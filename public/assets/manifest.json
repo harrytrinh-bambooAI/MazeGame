@@ -1,0 +1,964 @@
+{
+  "version": 1,
+  "frameSize": {
+    "sprite": 128,
+    "tile": 64,
+    "icon": 64
+  },
+  "spriteAnchor": {
+    "x": 64,
+    "y": 112
+  },
+  "atlases": [
+    {
+      "key": "creep_bo_phao",
+      "group": "creep_bo_phao",
+      "png": {
+        "1": "atlases/creep_bo_phao.png",
+        "2": "atlases/creep_bo_phao@2x.png"
+      },
+      "json": {
+        "1": "atlases/creep_bo_phao.json",
+        "2": "atlases/creep_bo_phao@2x.json"
+      }
+    },
+    {
+      "key": "creep_soi_thep",
+      "group": "creep_soi_thep",
+      "png": {
+        "1": "atlases/creep_soi_thep.png",
+        "2": "atlases/creep_soi_thep@2x.png"
+      },
+      "json": {
+        "1": "atlases/creep_soi_thep.json",
+        "2": "atlases/creep_soi_thep@2x.json"
+      }
+    },
+    {
+      "key": "creep_te_te",
+      "group": "creep_te_te",
+      "png": {
+        "1": "atlases/creep_te_te.png",
+        "2": "atlases/creep_te_te@2x.png"
+      },
+      "json": {
+        "1": "atlases/creep_te_te.json",
+        "2": "atlases/creep_te_te@2x.json"
+      }
+    },
+    {
+      "key": "guardian_m",
+      "group": "guardian_m",
+      "png": {
+        "1": "atlases/guardian_m.png",
+        "2": "atlases/guardian_m@2x.png"
+      },
+      "json": {
+        "1": "atlases/guardian_m.json",
+        "2": "atlases/guardian_m@2x.json"
+      }
+    },
+    {
+      "key": "icons_core",
+      "group": "icons_core",
+      "png": {
+        "1": "atlases/icons_core.png",
+        "2": "atlases/icons_core@2x.png"
+      },
+      "json": {
+        "1": "atlases/icons_core.json",
+        "2": "atlases/icons_core@2x.json"
+      }
+    },
+    {
+      "key": "tiles_forest",
+      "group": "tiles_forest",
+      "png": {
+        "1": "atlases/tiles_forest.png",
+        "2": "atlases/tiles_forest@2x.png"
+      },
+      "json": {
+        "1": "atlases/tiles_forest.json",
+        "2": "atlases/tiles_forest@2x.json"
+      }
+    }
+  ],
+  "clips": [
+    {
+      "key": "creep_bo_phao.attack.down",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "attack_down/00",
+        "attack_down/01",
+        "attack_down/02",
+        "attack_down/03"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "creep_bo_phao.attack.side",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "attack_side/00",
+        "attack_side/01",
+        "attack_side/02",
+        "attack_side/03"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "creep_bo_phao.attack.up",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "attack_up/00",
+        "attack_up/01",
+        "attack_up/02",
+        "attack_up/03"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "creep_bo_phao.defeat.down",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "defeat_down/00",
+        "defeat_down/01",
+        "defeat_down/02",
+        "defeat_down/03",
+        "defeat_down/04",
+        "defeat_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_bo_phao.hurt.down",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_bo_phao.hurt.side",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_bo_phao.hurt.up",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_bo_phao.idle.down",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "creep_bo_phao.idle.side",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "creep_bo_phao.idle.up",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "creep_bo_phao.move.down",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "move_down/00",
+        "move_down/01",
+        "move_down/02",
+        "move_down/03",
+        "move_down/04",
+        "move_down/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "creep_bo_phao.move.side",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "move_side/00",
+        "move_side/01",
+        "move_side/02",
+        "move_side/03",
+        "move_side/04",
+        "move_side/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "creep_bo_phao.move.up",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "move_up/00",
+        "move_up/01",
+        "move_up/02",
+        "move_up/03",
+        "move_up/04",
+        "move_up/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "creep_bo_phao.projectile.side",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "projectile_side/00",
+        "projectile_side/01",
+        "projectile_side/02",
+        "projectile_side/03"
+      ],
+      "fps": 16,
+      "loop": true
+    },
+    {
+      "key": "creep_bo_phao.telegraph.down",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "telegraph_down/00",
+        "telegraph_down/01",
+        "telegraph_down/02"
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "key": "creep_bo_phao.telegraph.side",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "telegraph_side/00",
+        "telegraph_side/01",
+        "telegraph_side/02"
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "key": "creep_bo_phao.telegraph.up",
+      "atlas": "creep_bo_phao",
+      "frames": [
+        "telegraph_up/00",
+        "telegraph_up/01",
+        "telegraph_up/02"
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "key": "creep_soi_thep.attack.down",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "attack_down/00",
+        "attack_down/01",
+        "attack_down/02",
+        "attack_down/03"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "creep_soi_thep.attack.side",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "attack_side/00",
+        "attack_side/01",
+        "attack_side/02",
+        "attack_side/03"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "creep_soi_thep.attack.up",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "attack_up/00",
+        "attack_up/01",
+        "attack_up/02",
+        "attack_up/03"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "creep_soi_thep.defeat.down",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "defeat_down/00",
+        "defeat_down/01",
+        "defeat_down/02",
+        "defeat_down/03",
+        "defeat_down/04",
+        "defeat_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_soi_thep.hurt.down",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_soi_thep.hurt.side",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_soi_thep.hurt.up",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_soi_thep.idle.down",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "creep_soi_thep.idle.side",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "creep_soi_thep.idle.up",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "creep_soi_thep.move.down",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "move_down/00",
+        "move_down/01",
+        "move_down/02",
+        "move_down/03",
+        "move_down/04",
+        "move_down/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "creep_soi_thep.move.side",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "move_side/00",
+        "move_side/01",
+        "move_side/02",
+        "move_side/03",
+        "move_side/04",
+        "move_side/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "creep_soi_thep.move.up",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "move_up/00",
+        "move_up/01",
+        "move_up/02",
+        "move_up/03",
+        "move_up/04",
+        "move_up/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "creep_soi_thep.telegraph.down",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "telegraph_down/00",
+        "telegraph_down/01",
+        "telegraph_down/02"
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "key": "creep_soi_thep.telegraph.side",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "telegraph_side/00",
+        "telegraph_side/01",
+        "telegraph_side/02"
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "key": "creep_soi_thep.telegraph.up",
+      "atlas": "creep_soi_thep",
+      "frames": [
+        "telegraph_up/00",
+        "telegraph_up/01",
+        "telegraph_up/02"
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "key": "creep_te_te.attack.down",
+      "atlas": "creep_te_te",
+      "frames": [
+        "attack_down/00",
+        "attack_down/01",
+        "attack_down/02",
+        "attack_down/03"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "creep_te_te.attack.side",
+      "atlas": "creep_te_te",
+      "frames": [
+        "attack_side/00",
+        "attack_side/01",
+        "attack_side/02",
+        "attack_side/03"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "creep_te_te.attack.up",
+      "atlas": "creep_te_te",
+      "frames": [
+        "attack_up/00",
+        "attack_up/01",
+        "attack_up/02",
+        "attack_up/03"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "creep_te_te.defeat.down",
+      "atlas": "creep_te_te",
+      "frames": [
+        "defeat_down/00",
+        "defeat_down/01",
+        "defeat_down/02",
+        "defeat_down/03",
+        "defeat_down/04",
+        "defeat_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_te_te.hurt.down",
+      "atlas": "creep_te_te",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_te_te.hurt.side",
+      "atlas": "creep_te_te",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_te_te.hurt.up",
+      "atlas": "creep_te_te",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_te_te.idle.down",
+      "atlas": "creep_te_te",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "creep_te_te.idle.side",
+      "atlas": "creep_te_te",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "creep_te_te.idle.up",
+      "atlas": "creep_te_te",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "creep_te_te.move.down",
+      "atlas": "creep_te_te",
+      "frames": [
+        "move_down/00",
+        "move_down/01",
+        "move_down/02",
+        "move_down/03",
+        "move_down/04",
+        "move_down/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "creep_te_te.move.side",
+      "atlas": "creep_te_te",
+      "frames": [
+        "move_side/00",
+        "move_side/01",
+        "move_side/02",
+        "move_side/03",
+        "move_side/04",
+        "move_side/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "creep_te_te.move.up",
+      "atlas": "creep_te_te",
+      "frames": [
+        "move_up/00",
+        "move_up/01",
+        "move_up/02",
+        "move_up/03",
+        "move_up/04",
+        "move_up/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "creep_te_te.telegraph.down",
+      "atlas": "creep_te_te",
+      "frames": [
+        "telegraph_down/00",
+        "telegraph_down/01",
+        "telegraph_down/02"
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "key": "creep_te_te.telegraph.side",
+      "atlas": "creep_te_te",
+      "frames": [
+        "telegraph_side/00",
+        "telegraph_side/01",
+        "telegraph_side/02"
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "key": "creep_te_te.telegraph.up",
+      "atlas": "creep_te_te",
+      "frames": [
+        "telegraph_up/00",
+        "telegraph_up/01",
+        "telegraph_up/02"
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "key": "guardian_m.attack_sword.down",
+      "atlas": "guardian_m",
+      "frames": [
+        "attack_sword_down/00",
+        "attack_sword_down/01",
+        "attack_sword_down/02",
+        "attack_sword_down/03",
+        "attack_sword_down/04",
+        "attack_sword_down/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "guardian_m.attack_sword.side",
+      "atlas": "guardian_m",
+      "frames": [
+        "attack_sword_side/00",
+        "attack_sword_side/01",
+        "attack_sword_side/02",
+        "attack_sword_side/03",
+        "attack_sword_side/04",
+        "attack_sword_side/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "guardian_m.attack_sword.up",
+      "atlas": "guardian_m",
+      "frames": [
+        "attack_sword_up/00",
+        "attack_sword_up/01",
+        "attack_sword_up/02",
+        "attack_sword_up/03",
+        "attack_sword_up/04",
+        "attack_sword_up/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "guardian_m.block.down",
+      "atlas": "guardian_m",
+      "frames": [
+        "block_down/00",
+        "block_down/01",
+        "block_down/02",
+        "block_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "guardian_m.block.side",
+      "atlas": "guardian_m",
+      "frames": [
+        "block_side/00",
+        "block_side/01",
+        "block_side/02",
+        "block_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "guardian_m.block.up",
+      "atlas": "guardian_m",
+      "frames": [
+        "block_up/00",
+        "block_up/01",
+        "block_up/02",
+        "block_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "guardian_m.hurt.down",
+      "atlas": "guardian_m",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "guardian_m.hurt.side",
+      "atlas": "guardian_m",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "guardian_m.hurt.up",
+      "atlas": "guardian_m",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "guardian_m.idle.down",
+      "atlas": "guardian_m",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "guardian_m.idle.side",
+      "atlas": "guardian_m",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "guardian_m.idle.up",
+      "atlas": "guardian_m",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "guardian_m.levelup.down",
+      "atlas": "guardian_m",
+      "frames": [
+        "levelup_down/00",
+        "levelup_down/01",
+        "levelup_down/02",
+        "levelup_down/03",
+        "levelup_down/04",
+        "levelup_down/05",
+        "levelup_down/06",
+        "levelup_down/07"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "guardian_m.rescued.down",
+      "atlas": "guardian_m",
+      "frames": [
+        "rescued_down/00",
+        "rescued_down/01",
+        "rescued_down/02",
+        "rescued_down/03",
+        "rescued_down/04",
+        "rescued_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "guardian_m.run.down",
+      "atlas": "guardian_m",
+      "frames": [
+        "run_down/00",
+        "run_down/01",
+        "run_down/02",
+        "run_down/03",
+        "run_down/04",
+        "run_down/05",
+        "run_down/06",
+        "run_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "guardian_m.run.side",
+      "atlas": "guardian_m",
+      "frames": [
+        "run_side/00",
+        "run_side/01",
+        "run_side/02",
+        "run_side/03",
+        "run_side/04",
+        "run_side/05",
+        "run_side/06",
+        "run_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "guardian_m.run.up",
+      "atlas": "guardian_m",
+      "frames": [
+        "run_up/00",
+        "run_up/01",
+        "run_up/02",
+        "run_up/03",
+        "run_up/04",
+        "run_up/05",
+        "run_up/06",
+        "run_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    }
+  ],
+  "bundles": {
+    "core": [
+      "guardian_m",
+      "icons_core"
+    ],
+    "forest": [
+      "creep_bo_phao",
+      "creep_soi_thep",
+      "creep_te_te",
+      "tiles_forest"
+    ]
+  }
+}

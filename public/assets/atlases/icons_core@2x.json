@@ -1,0 +1,355 @@
+{
+ "frames": {
+  "coin": {
+   "frame": {
+    "x": 2,
+    "y": 381,
+    "w": 104,
+    "h": 106
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 12,
+    "y": 14,
+    "w": 104,
+    "h": 106
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "exp": {
+   "frame": {
+    "x": 2,
+    "y": 134,
+    "w": 120,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 4,
+    "w": 120,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "heart": {
+   "frame": {
+    "x": 218,
+    "y": 381,
+    "w": 104,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 12,
+    "y": 14,
+    "w": 104,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "hint_arrow": {
+   "frame": {
+    "x": 242,
+    "y": 2,
+    "w": 104,
+    "h": 124
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 12,
+    "y": 4,
+    "w": 104,
+    "h": 124
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "key_leaf": {
+   "frame": {
+    "x": 350,
+    "y": 2,
+    "w": 120,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 0,
+    "w": 120,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "mana": {
+   "frame": {
+    "x": 126,
+    "y": 134,
+    "w": 120,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 4,
+    "w": 120,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "pause": {
+   "frame": {
+    "x": 250,
+    "y": 134,
+    "w": 120,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 4,
+    "w": 120,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "potion_hp": {
+   "frame": {
+    "x": 2,
+    "y": 258,
+    "w": 88,
+    "h": 119
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 20,
+    "y": 1,
+    "w": 88,
+    "h": 119
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "potion_mana": {
+   "frame": {
+    "x": 94,
+    "y": 258,
+    "w": 88,
+    "h": 119
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 20,
+    "y": 1,
+    "w": 88,
+    "h": 119
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "quest_marker": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 120,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 0,
+    "w": 120,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "rarity_common": {
+   "frame": {
+    "x": 414,
+    "y": 381,
+    "w": 80,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 24,
+    "y": 24,
+    "w": 80,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "rarity_legendary": {
+   "frame": {
+    "x": 186,
+    "y": 258,
+    "w": 112,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 8,
+    "y": 8,
+    "w": 112,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "rarity_mythic": {
+   "frame": {
+    "x": 374,
+    "y": 134,
+    "w": 120,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 4,
+    "w": 120,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "rarity_rare": {
+   "frame": {
+    "x": 326,
+    "y": 381,
+    "w": 84,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 22,
+    "y": 16,
+    "w": 84,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "rarity_uncommon": {
+   "frame": {
+    "x": 110,
+    "y": 381,
+    "w": 104,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 12,
+    "y": 12,
+    "w": 104,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "return_scroll": {
+   "frame": {
+    "x": 302,
+    "y": 258,
+    "w": 112,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 8,
+    "y": 8,
+    "w": 112,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "skill_frame": {
+   "frame": {
+    "x": 126,
+    "y": 2,
+    "w": 112,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 8,
+    "y": 0,
+    "w": 112,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  }
+ },
+ "meta": {
+  "app": "tools/asset-pipeline",
+  "version": "1",
+  "image": "icons_core@2x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 496,
+   "h": 489
+  },
+  "scale": "2"
+ }
+}

@@ -1,6 +1,9 @@
 // Nạp + kiểm dữ liệu nội dung. Domain nhận đối tượng Content qua tham số (dễ thay khi test).
 import { z } from 'zod';
 import classesJson from './data/classes.json';
+import combatJson from './data/combat.json';
+import enemiesJson from './data/enemies.json';
+import forest01 from './data/levels/forest_01.json';
 import metaJson from './data/meta.json';
 import progressionJson from './data/progression.json';
 import raritiesJson from './data/rarities.json';
@@ -9,6 +12,9 @@ import slotsJson from './data/slots.json';
 import weaponTypesJson from './data/weaponTypes.json';
 import {
   ClassSchema,
+  CombatSchema,
+  EnemySchema,
+  LevelSchema,
   MetaSchema,
   ProgressionSchema,
   RaritySchema,
@@ -17,6 +23,9 @@ import {
   WeaponTypeSchema,
   type ClassDef,
   type ClassId,
+  type CombatDef,
+  type EnemyDef,
+  type LevelData,
   type Progression,
   type RarityDef,
   type RarityId,
@@ -36,6 +45,9 @@ export interface RawContent {
   slots: unknown;
   rarities: unknown;
   regions: unknown;
+  combat: unknown;
+  enemies: unknown;
+  levels: unknown;
 }
 
 export interface Content {
@@ -48,6 +60,9 @@ export interface Content {
   rarityById: ReadonlyMap<RarityId, RarityDef>;
   regions: readonly RegionDef[];
   regionById: ReadonlyMap<string, RegionDef>;
+  combat: CombatDef;
+  enemies: ReadonlyMap<string, EnemyDef>;
+  levels: ReadonlyMap<string, LevelData>;
 }
 
 export class ContentError extends Error {}
@@ -77,7 +92,12 @@ export function buildContent(raw: RawContent): Content {
   const rarities = parse('rarities', z.array(RaritySchema), raw.rarities).sort((a, b) => a.tier - b.tier);
   const regions = parse('regions', z.array(RegionSchema), raw.regions).sort((a, b) => a.index - b.index);
 
+  const combat = parse('combat', CombatSchema, raw.combat);
+  const enemyList = parse('enemies', z.array(EnemySchema), raw.enemies);
   const classes = byId(classesList, 'classes');
+  const enemies = byId(enemyList, 'enemies');
+  const levelList = parse('levels', z.array(LevelSchema), raw.levels);
+  const levels = byId(levelList, 'levels');
   const weaponTypes = byId(weaponList, 'weaponTypes');
   byId(slots, 'slots');
   const rarityById = byId(rarities, 'rarities');
@@ -101,6 +121,20 @@ export function buildContent(raw: RawContent): Content {
     if (hi > progression.maxLevel) errors.push(`Vùng ${r.id}: vượt cấp tối đa`);
     prevMax = hi;
   }
+  for (const e of enemyList) {
+    if (!regionById.has(e.regionId)) errors.push(`Quái ${e.id}: vùng ${e.regionId} không tồn tại`);
+    if (e.attack.telegraphMs < combat.minTelegraphMs)
+      errors.push(`Quái ${e.id}: báo trước ${e.attack.telegraphMs}ms < tối thiểu ${combat.minTelegraphMs}ms`);
+    if (e.gold.min > e.gold.max) errors.push(`Quái ${e.id}: vàng min > max`);
+  }
+  for (const l of levelList) {
+    const region = regionById.get(l.regionId);
+    if (!region?.levelRange) errors.push(`Màn ${l.id}: vùng ${l.regionId} không có quái`);
+    else if (l.level < region.levelRange[0] || l.level > region.levelRange[1])
+      errors.push(`Màn ${l.id}: cấp ${l.level} ngoài khoảng vùng (MAP-01)`);
+    const width = l.rows[0]!.length;
+    if (l.rows.some((r) => r.length !== width)) errors.push(`Màn ${l.id}: các hàng không cùng độ dài`);
+  }
   if (errors.length) throw new ContentError(errors.join('\n'));
 
   return {
@@ -113,6 +147,9 @@ export function buildContent(raw: RawContent): Content {
     rarityById,
     regions,
     regionById,
+    combat,
+    enemies,
+    levels,
   };
 }
 
@@ -124,6 +161,9 @@ export const RAW_CONTENT: RawContent = {
   slots: slotsJson,
   rarities: raritiesJson,
   regions: regionsJson,
+  combat: combatJson,
+  enemies: enemiesJson,
+  levels: [forest01],
 };
 
 let cached: Content | undefined;

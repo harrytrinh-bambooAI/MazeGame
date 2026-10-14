@@ -39,3 +39,15 @@ describe('content', () => {
     expect(() => buildContent({ ...RAW_CONTENT, regions })).toThrow(/chồng lấn/);
   });
 });
+
+describe('quái & chiến đấu', () => {
+  it('mọi đòn quái báo trước đủ lâu', () => {
+    const c = getContent();
+    for (const e of c.enemies.values()) expect(e.attack.telegraphMs).toBeGreaterThanOrEqual(c.combat.minTelegraphMs);
+  });
+  it('từ chối quái báo trước quá ngắn', () => {
+    const enemies = structuredClone(RAW_CONTENT.enemies) as { attack: { telegraphMs: number } }[];
+    enemies[0]!.attack.telegraphMs = 100;
+    expect(() => buildContent({ ...RAW_CONTENT, enemies })).toThrow(/báo trước/);
+  });
+});

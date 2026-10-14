@@ -121,3 +121,7 @@ Mục đánh dấu (*) = agent không đề xuất cụ thể, Claude chọn m�
 ## Màu khiên (user chốt 2026-10-14)
 - MỌI khiên thân màu nghề: Hộ vệ #2F6BFF / mặt tối #1E4BC2 / neon + lõi #2DE2FF; Xạ thủ #2E8B57 / #1F6B42 / #FF7A1A; Pháp sư #6A3DE8 / #4E2BB8 / #FFD23F. Bỏ kiểu thân thép tối #232A45. Ngoại lệ: khiên tháp Bình Minh (món 7 của bộ Vệ Binh) giữ màu bộ, ô khóa xám, khiên quái/boss. Khiên lục giác nhỏ ở phương án B bộ Vệ Binh cũng đổi theo màu Hộ vệ (user).
 - Mockup thẻ Nhân vật option A ở inventory là Hộ vệ: vũ khí đổi thành Kiếm 1 tay / Búa 2 tay (thay Gậy Sao Băng / Quyền trượng).
+
+## Code — E3/E4 (2026-10-15)
+- Quái Map 1 (Rừng): **A · Thú máy rừng** (*, đề xuất của bảng): Sói Thép Rêu (cận chiến, lao theo làn), Bọ Pháo Lá (đánh xa, giữ 4–5 ô), Tê Tê Giáp Lá (giáp trước, mở giáp 1,5 s sau khi húc). Hỗ trợ & tinh anh làm sau.
+- Cổng lối thoát Rừng màu lime (theo màu cổng vùng); đồng xu tròn khắc lục giác (không lẫn Huyền thoại).

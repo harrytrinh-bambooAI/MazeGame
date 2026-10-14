@@ -97,3 +97,92 @@ export const RegionSchema = z.object({
   hasDayNight: z.boolean(),
 });
 export type RegionDef = z.infer<typeof RegionSchema>;
+
+const scaled = z.object({ base: z.number(), perLevel: z.number() });
+
+export const EnemyRole = z.enum(['melee', 'ranged', 'shield', 'support', 'elite']);
+export type EnemyRole = z.infer<typeof EnemyRole>;
+
+export const EnemySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  regionId: z.string(),
+  role: EnemyRole,
+  /** Khóa AI trong BehaviorRegistry của sim. */
+  behavior: z.string(),
+  /** Atlas sprite (manifest); null = hình tạm. */
+  atlas: z.string().nullable(),
+  radius: z.number().positive(),
+  speed: z.number().positive(),
+  chaseSpeed: z.number().positive(),
+  /** Tầm phát hiện (ô). */
+  sightTiles: z.number().positive(),
+  hp: scaled,
+  atk: scaled,
+  def: scaled,
+  exp: scaled,
+  gold: z.object({ min: z.number().int(), max: z.number().int(), perLevel: z.number() }),
+  attack: z.object({
+    /** Khoảng cách bắt đầu ra đòn (ô). */
+    triggerTiles: z.number().positive(),
+    telegraphMs: z.number().int(),
+    activeMs: z.number().int(),
+    recoverMs: z.number().int(),
+    cooldownMs: z.number().int(),
+    /** Lao: quãng lao (ô) & tốc độ; đạn: tốc độ, bán kính, tầm (ô); khiên: góc chặn phía trước. */
+    dashTiles: z.number().optional(),
+    dashSpeed: z.number().optional(),
+    hitRadius: z.number().optional(),
+    projectileSpeed: z.number().optional(),
+    projectileRadius: z.number().optional(),
+    projectileRangeTiles: z.number().optional(),
+    keepDistanceTiles: z.number().optional(),
+    knockback: z.number(),
+  }),
+  shield: z.object({ frontArcDeg: z.number(), openMs: z.number().int() }).optional(),
+});
+export type EnemyDef = z.infer<typeof EnemySchema>;
+
+export const CombatSchema = z.object({
+  /** Mọi đòn quái phải báo trước ít nhất chừng này (Docs/PLAN 4.5) — kiểm khi nạp nội dung. */
+  minTelegraphMs: z.number().int(),
+  hero: z.object({
+    radius: z.number(),
+    iframesMs: z.number().int(),
+    knockbackSpeed: z.number(),
+    knockbackMs: z.number().int(),
+    inputBufferMs: z.number().int(),
+    respawnMs: z.number().int(),
+  }),
+  sword: z.object({
+    range: z.number(),
+    arcDeg: z.number(),
+    windupMs: z.number().int(),
+    recoverMs: z.number().int(),
+    moveFactor: z.number(),
+    knockback: z.number(),
+    hitstopMs: z.number().int(),
+  }),
+  enemyHurtStunMs: z.number().int(),
+  enemyKnockbackMs: z.number().int(),
+  trap: z.object({
+    hiddenMs: z.number().int(),
+    warnMs: z.number().int(),
+    activeMs: z.number().int(),
+    retractMs: z.number().int(),
+    damagePctMaxHp: z.number(),
+  }),
+  chestGold: scaled,
+  chestExp: scaled,
+});
+export type CombatDef = z.infer<typeof CombatSchema>;
+
+export const LevelSchema = z.object({
+  id: z.string(),
+  regionId: z.string(),
+  level: z.number().int().min(1),
+  name: z.string(),
+  /** Bố cục dạng chữ — xem sim/level.ts parseAsciiLevel. */
+  rows: z.array(z.string()).min(3),
+});
+export type LevelData = z.infer<typeof LevelSchema>;
