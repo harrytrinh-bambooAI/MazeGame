@@ -1,0 +1,129 @@
+// Backend chạy ngay trên máy: domain + StorageAdapter (IndexedDB). Không cần mạng, không cần tài khoản.
+import type { Content } from '@/content';
+import { EventBus } from '@/core/eventBus';
+import { newRequestId, uuidFrom } from '@/core/ids';
+import { Rng } from '@/core/rng';
+import { newCharacter, type NewCharacterInput } from '@/domain/character/character';
+import { SAVE_VERSION } from '@/domain/records';
+import { makeBundle, readBundle, SaveFormatError, validateData } from '@/storage/saveBundle';
+import type { StorageAdapter } from '@/storage/types';
+import type { CommandInput, GameService, ServiceEvent } from '../GameService';
+import { CommandProcessor } from '../processor';
+
+const BACKUP_SLOTS = 2;
+
+export interface LocalServiceOptions {
+  allowDev: boolean;
+  now?: () => number;
+}
+
+export class LocalGameService implements GameService {
+  private processor: CommandProcessor;
+  private bus = new EventBus<{ e: ServiceEvent }>();
+  private now: () => number;
+
+  constructor(
+    private storage: StorageAdapter,
+    private content: Content,
+    opts: LocalServiceOptions,
+  ) {
+    this.now = opts.now ?? Date.now;
+    this.processor = new CommandProcessor(storage, content, { allowDev: opts.allowDev, now: this.now });
+  }
+
+  async init() {
+    const version = (await this.storage.getMeta<number>('saveVersion')) ?? SAVE_VERSION;
+    const data = await this.storage.exportData();
+    const errors = version > SAVE_VERSION ? ['Dữ liệu từ phiên bản game mới hơn'] : validateData(data);
+    if (errors.length && data.characters.length) {
+      const restored = await this.restoreFromBackup();
+      this.emit({ type: 'save.restored', reason: restored ? errors.join('; ') : 'Không có bản sao lưu hợp lệ' });
+      if (!restored) this.emit({ type: 'save.error', message: errors.join('\n') });
+    }
+    await this.storage.setMeta('saveVersion', SAVE_VERSION);
+    if ((await this.storage.readBackups()).length === 0 && data.characters.length) await this.backupNow();
+  }
+
+  private async restoreFromBackup(): Promise<boolean> {
+    const backups = (await this.storage.readBackups()).sort((a, b) => b.at - a.at);
+    for (const b of backups) {
+      try {
+        const data = readBundle(b.bundle);
+        if (validateData(data).length) continue;
+        await this.storage.replaceAll(data);
+        return true;
+      } catch {
+        // thử bản cũ hơn
+      }
+    }
+    return false;
+  }
+
+  listCharacters() {
+    return this.storage.listCharacters();
+  }
+
+  async createCharacter(input: NewCharacterInput) {
+    const requestId = newRequestId();
+    const id = uuidFrom(new Rng(requestId));
+    const rec = newCharacter(this.content, input, id, this.now());
+    await this.storage.commit([{ store: 'characters', op: 'put', value: rec }]);
+    return rec;
+  }
+
+  async deleteCharacter(charId: string) {
+    this.processor.close(charId);
+    await this.storage.deleteCharacter(charId);
+  }
+
+  async openCharacter(charId: string) {
+    const v = await this.processor.open(charId);
+    if (!v) throw new Error('Không tìm thấy nhân vật.');
+    return v;
+  }
+
+  view(charId: string) {
+    return this.processor.view(charId);
+  }
+
+  async dispatch<R = unknown>(cmd: CommandInput) {
+    const out = await this.processor.dispatch<R>(cmd);
+    if (out.ok) for (const event of out.events) this.emit({ type: 'domain', charId: cmd.charId, event });
+    return out;
+  }
+
+  onEvent(listener: (e: ServiceEvent) => void) {
+    return this.bus.on('e', listener);
+  }
+
+  private emit(e: ServiceEvent) {
+    this.bus.emit('e', e);
+  }
+
+  async backupNow() {
+    const backups = await this.storage.readBackups();
+    const newest = backups.sort((a, b) => b.at - a.at)[0];
+    const slot = newest ? (newest.slot + 1) % BACKUP_SLOTS : 0;
+    const at = Math.max(this.now(), (newest?.at ?? 0) + 1);
+    await this.storage.writeBackup({ slot, at, bundle: makeBundle(await this.storage.exportData(), at) });
+  }
+
+  async exportSave() {
+    return JSON.stringify(makeBundle(await this.storage.exportData(), this.now()));
+  }
+
+  async importSave(text: string) {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(text);
+    } catch {
+      throw new SaveFormatError('File save không đọc được.');
+    }
+    const data = readBundle(raw);
+    const errors = validateData(data);
+    if (errors.length) throw new SaveFormatError(errors.join('\n'));
+    await this.backupNow(); // giữ đường lui trước khi ghi đè
+    for (const c of await this.storage.listCharacters()) this.processor.close(c.id);
+    await this.storage.replaceAll(data);
+  }
+}

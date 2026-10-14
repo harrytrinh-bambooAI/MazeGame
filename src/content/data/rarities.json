@@ -1,0 +1,7 @@
+[
+  { "id": "common", "name": "Thường", "tier": 0, "color": "#C9D1DE", "shape": "square", "affixCount": 0, "statMultiplier": 1.0, "priceMultiplier": 1 },
+  { "id": "uncommon", "name": "Tốt", "tier": 1, "color": "#2DE2FF", "shape": "diamond", "affixCount": 1, "statMultiplier": 1.15, "priceMultiplier": 2.5 },
+  { "id": "rare", "name": "Hiếm", "tier": 2, "color": "#B266FF", "shape": "hexagon", "affixCount": 2, "statMultiplier": 1.35, "priceMultiplier": 6 },
+  { "id": "legendary", "name": "Huyền thoại", "tier": 3, "color": "#FF9F1A", "shape": "star4", "affixCount": 3, "statMultiplier": 1.6, "priceMultiplier": 15 },
+  { "id": "mythic", "name": "Thần thoại", "tier": 4, "color": "#F2FBFF", "shape": "star8", "affixCount": 4, "statMultiplier": 1.9, "priceMultiplier": 35 }
+]

@@ -1,0 +1,14 @@
+{
+  "maxLevel": 50,
+  "expCurve": { "a": 100, "b": 40, "c": 10 },
+  "speedMilestones": [10, 20, 30, 40, 50],
+  "speedBonusPerMilestone": 0.02,
+  "speedMaxMultiplier": 1.3,
+  "skillUnlocks": [
+    { "level": 3, "unlock": "skill_k_intro" },
+    { "level": 10, "unlock": "pet_quest" },
+    { "level": 20, "unlock": "pack_1" },
+    { "level": 40, "unlock": "pack_2" },
+    { "level": 50, "unlock": "pack_3" }
+  ]
+}

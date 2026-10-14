@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
-import { COLORS, GAME_HEIGHT, GAME_WIDTH } from './config';
-import { BootScene } from './scenes/BootScene';
-import { MenuScene } from './scenes/MenuScene';
-import { GameScene } from './scenes/GameScene';
-import { UIScene } from './scenes/UIScene';
-import { GameOverScene } from './scenes/GameOverScene';
+import { COLORS, GAME_HEIGHT, GAME_WIDTH } from './proto/config';
+import { BootScene } from './proto/scenes/BootScene';
+import { MenuScene } from './proto/scenes/MenuScene';
+import { GameScene } from './proto/scenes/GameScene';
+import { UIScene } from './proto/scenes/UIScene';
+import { GameOverScene } from './proto/scenes/GameOverScene';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

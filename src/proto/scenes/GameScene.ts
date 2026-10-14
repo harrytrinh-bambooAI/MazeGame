@@ -40,7 +40,7 @@ export class GameScene extends Phaser.Scene {
     this.input.keyboard!.on('keydown-M', () => { Sfx.muted = !Sfx.muted; });
   }
 
-  update(time: number) {
+  override update(time: number) {
     if (this.ended) return;
 
     if (this.player.tick(time, this.controls.read())) this.swingSword(time);

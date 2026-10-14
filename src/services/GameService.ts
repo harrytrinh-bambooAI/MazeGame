@@ -1,0 +1,33 @@
+// Cổng backend duy nhất mà game/UI được dùng. Bản local (IndexedDB) và bản cloud (HTTP) cùng interface này,
+// nên chuyển sang server không phải sửa game/UI.
+import type { BaseCommand, CharacterView, DomainEvent } from '@/domain/commands/types';
+import type { NewCharacterInput } from '@/domain/character/character';
+import type { CharacterRecord } from '@/domain/records';
+import type { CommandOutcome } from './processor';
+
+export type { CommandOutcome };
+
+export type ServiceEvent =
+  | { type: 'domain'; charId: string; event: DomainEvent }
+  | { type: 'save.restored'; reason: string }
+  | { type: 'save.error'; message: string };
+
+/** Lệnh gửi từ giao diện: requestId do client sinh (newRequestId) để gửi lại an toàn. */
+export type CommandInput = BaseCommand & Record<string, unknown>;
+
+export interface GameService {
+  /** Khởi tạo: mở DB, kiểm toàn vẹn, khôi phục backup nếu cần. */
+  init(): Promise<void>;
+  listCharacters(): Promise<CharacterRecord[]>;
+  createCharacter(input: NewCharacterInput): Promise<CharacterRecord>;
+  deleteCharacter(charId: string): Promise<void>;
+  /** Mở nhân vật để chơi. Sau đó `view()` đọc đồng bộ từ bộ nhớ. */
+  openCharacter(charId: string): Promise<CharacterView>;
+  view(charId: string): CharacterView | undefined;
+  dispatch<R = unknown>(cmd: CommandInput): Promise<CommandOutcome<R>>;
+  onEvent(listener: (e: ServiceEvent) => void): () => void;
+  /** Ghi bản sao lưu xoay vòng (gọi ở điểm an toàn). */
+  backupNow(): Promise<void>;
+  exportSave(): Promise<string>;
+  importSave(text: string): Promise<void>;
+}

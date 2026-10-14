@@ -1,0 +1,8 @@
+[
+  { "id": "village", "index": 0, "name": "Làng Đom Đóm", "levelRange": null, "mazeSize": null, "gateColor": "#7FE0C2", "bossId": null, "hasDayNight": false },
+  { "id": "forest", "index": 1, "name": "Rừng Đom Đóm", "levelRange": [1, 10], "mazeSize": 25, "gateColor": "#9BFF3C", "bossId": "moss_bear", "hasDayNight": true },
+  { "id": "crystal_mine", "index": 2, "name": "Mỏ Pha Lê", "levelRange": [11, 20], "mazeSize": 35, "gateColor": "#2DE2FF", "bossId": "crystal_crab", "hasDayNight": true },
+  { "id": "mist_swamp", "index": 3, "name": "Đầm Lầy Sương", "levelRange": [21, 30], "mazeSize": 45, "gateColor": "#FF6FB5", "bossId": "giant_mushroom", "hasDayNight": true },
+  { "id": "gear_citadel", "index": 4, "name": "Thành Cổ Bánh Răng", "levelRange": [31, 40], "mazeSize": 55, "gateColor": "#D08A4E", "bossId": "mech_knight", "hasDayNight": true },
+  { "id": "sun_moon_castle", "index": 5, "name": "Lâu Đài Nhật Nguyệt", "levelRange": [41, 50], "mazeSize": 65, "gateColor": "#FFD23F", "bossId": "eclipse_dragon", "hasDayNight": true }
+]

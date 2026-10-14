@@ -1,0 +1,10 @@
+[
+  { "id": "sword", "name": "Kiếm", "hands": 1, "ranged": false },
+  { "id": "hammer", "name": "Búa", "hands": 2, "ranged": false },
+  { "id": "bow", "name": "Cung", "hands": 2, "ranged": true },
+  { "id": "crossbow", "name": "Nỏ", "hands": 2, "ranged": true },
+  { "id": "beam_cannon", "name": "Pháo tia sáng", "hands": 2, "ranged": true },
+  { "id": "gun", "name": "Súng ánh sáng", "hands": 1, "ranged": true },
+  { "id": "wand", "name": "Gậy phép", "hands": 1, "ranged": true },
+  { "id": "scepter", "name": "Quyền trượng", "hands": 2, "ranged": true }
+]
