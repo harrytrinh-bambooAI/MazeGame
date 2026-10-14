@@ -483,6 +483,16 @@ export class World {
     }
   }
 
+  /** Thêm quái lúc chạy (công cụ dev / kịch bản đo hiệu năng). */
+  spawnEnemy(enemyId: string, tx: number, ty: number): Enemy {
+    const def = this.content.enemies.get(enemyId);
+    if (!def) throw new Error(`Quái lạ ${enemyId}`);
+    const uid = this.enemies.reduce((m, e) => Math.max(m, e.uid), 0) + 1;
+    const e = new Enemy(uid, `dev${uid}`, def, this.level.level, center({ tx, ty }));
+    this.enemies.push(e);
+    return e;
+  }
+
   get aliveEnemies() {
     return this.enemies.filter((e) => e.alive).length;
   }

@@ -1,6 +1,6 @@
 [
   {
-    "id": "moss_wolf", "name": "Sói Thép Rêu", "regionId": "forest", "role": "melee", "behavior": "dasher", "atlas": null,
+    "id": "moss_wolf", "name": "Sói Thép Rêu", "regionId": "forest", "role": "melee", "behavior": "dasher", "atlas": "creep_soi_thep",
     "radius": 16, "speed": 60, "chaseSpeed": 110, "sightTiles": 6,
     "hp": { "base": 28, "perLevel": 9 }, "atk": { "base": 9, "perLevel": 2.2 }, "def": { "base": 2, "perLevel": 0.8 },
     "exp": { "base": 22, "perLevel": 9 }, "gold": { "min": 2, "max": 5, "perLevel": 0.15 },
@@ -8,7 +8,7 @@
                 "dashTiles": 3.5, "dashSpeed": 520, "hitRadius": 20, "knockback": 320 }
   },
   {
-    "id": "leaf_beetle", "name": "Bọ Pháo Lá", "regionId": "forest", "role": "ranged", "behavior": "shooter", "atlas": null,
+    "id": "leaf_beetle", "name": "Bọ Pháo Lá", "regionId": "forest", "role": "ranged", "behavior": "shooter", "atlas": "creep_bo_phao",
     "radius": 15, "speed": 55, "chaseSpeed": 80, "sightTiles": 7,
     "hp": { "base": 20, "perLevel": 7 }, "atk": { "base": 8, "perLevel": 2 }, "def": { "base": 1, "perLevel": 0.6 },
     "exp": { "base": 24, "perLevel": 9 }, "gold": { "min": 2, "max": 6, "perLevel": 0.15 },
@@ -16,7 +16,7 @@
                 "projectileSpeed": 200, "projectileRadius": 8, "projectileRangeTiles": 8, "keepDistanceTiles": 4.5, "knockback": 220 }
   },
   {
-    "id": "leaf_pangolin", "name": "Tê Tê Giáp Lá", "regionId": "forest", "role": "shield", "behavior": "rammer", "atlas": null,
+    "id": "leaf_pangolin", "name": "Tê Tê Giáp Lá", "regionId": "forest", "role": "shield", "behavior": "rammer", "atlas": "creep_te_te",
     "radius": 18, "speed": 45, "chaseSpeed": 70, "sightTiles": 5,
     "hp": { "base": 36, "perLevel": 11 }, "atk": { "base": 10, "perLevel": 2.4 }, "def": { "base": 4, "perLevel": 1.2 },
     "exp": { "base": 30, "perLevel": 11 }, "gold": { "min": 3, "max": 7, "perLevel": 0.15 },

@@ -1,0 +1,218 @@
+import { useCallback, useState } from 'preact/hooks';
+import type { App, RunSummary } from '@/app/App';
+import type { ClassId } from '@/content';
+import type { CharacterRecord, Gender } from '@/domain/records';
+import { useKeyboardNav, useStore } from './hooks';
+
+const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
+  guardian: { blurb: 'Cận chiến, khiên chắc, đẩy lùi quái.', ready: true },
+  ranger: { blurb: 'Bắn xa, cơ động, đặt bẫy.', ready: false },
+  mage: { blurb: 'Phép diện rộng, nhiều mana.', ready: false },
+};
+
+export function Root({ app }: { app: App }) {
+  const screen = useStore(app.store, (s) => s.screen);
+  return (
+    <>
+      {screen === 'loading' && <div class="overlay center"><div class="loading">Đang tải…</div></div>}
+      {screen === 'title' && <Title app={app} />}
+      {screen === 'paused' && <Pause app={app} />}
+      {screen === 'victory' && <Victory app={app} />}
+      <Toasts app={app} />
+      <SaveBanner app={app} />
+    </>
+  );
+}
+
+function Title({ app }: { app: App }) {
+  const characters = useStore(app.store, (s) => s.characters);
+  const [creating, setCreating] = useState(false);
+  if (creating || characters.length === 0) return <CreateCharacter app={app} onBack={characters.length ? () => setCreating(false) : undefined} />;
+  return <CharacterList app={app} characters={characters} onNew={() => setCreating(true)} />;
+}
+
+function CharacterList({ app, characters, onNew }: { app: App; characters: CharacterRecord[]; onNew: () => void }) {
+  const ref = useKeyboardNav();
+  return (
+    <div class="overlay center" ref={ref}>
+      <div class="panel">
+        <div class="eyebrow">Đội Thám Hiểm Ánh Sáng</div>
+        <h1>Mê Cung Ánh Sáng</h1>
+        <div class="list">
+          {characters.map((c) => (
+            <button key={c.id} class="card-btn" data-nav data-testid="continue" onClick={() => void app.play(c.id)}>
+              <span class={`badge ${c.classId}`}>{c.level}</span>
+              <span class="grow">
+                <b>{c.name}</b>
+                <small>
+                  {app.content.classes.get(c.classId)?.name} · Cấp {c.level} · {c.gold.toLocaleString('vi-VN')} vàng
+                </small>
+              </span>
+              <span class="go">Chơi tiếp ▶</span>
+            </button>
+          ))}
+        </div>
+        <button class="btn ghost" data-nav onClick={onNew}>
+          + Nhân vật mới
+        </button>
+        <Help />
+      </div>
+    </div>
+  );
+}
+
+function CreateCharacter({ app, onBack }: { app: App; onBack?: () => void }) {
+  const [classId, setClassId] = useState<ClassId>('guardian');
+  const [gender, setGender] = useState<Gender>('male');
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const back = useCallback(() => onBack?.(), [onBack]);
+  const ref = useKeyboardNav(onBack ? back : undefined);
+  const start = async () => {
+    if (busy) return;
+    setBusy(true);
+    const c = await app.createCharacter({ name: name || app.content.classes.get(classId)!.name, classId, gender });
+    await app.play(c.id);
+  };
+  return (
+    <div class="overlay center" ref={ref}>
+      <div class="panel wide">
+        <div class="eyebrow">Chọn nghề</div>
+        <h2>Bạn là ai trong Đội Thám Hiểm?</h2>
+        <div class="classes">
+          {[...app.content.classes.values()].map((c) => {
+            const info = CLASS_INFO[c.id];
+            return (
+              <button
+                key={c.id}
+                class={`class-card ${classId === c.id ? 'selected' : ''}`}
+                style={{ '--class-color': c.color }}
+                data-nav
+                data-autofocus={c.id === 'guardian' ? true : undefined}
+                disabled={!info.ready}
+                onClick={() => setClassId(c.id)}
+              >
+                <span class="class-name">{c.name}</span>
+                <span class="class-blurb">{info.blurb}</span>
+                {!info.ready && <span class="soon">Sắp có</span>}
+              </button>
+            );
+          })}
+        </div>
+        <div class="row">
+          {(['male', 'female'] as const).map((g) => (
+            <button key={g} class={`chip ${gender === g ? 'selected' : ''}`} data-nav onClick={() => setGender(g)}>
+              {g === 'male' ? 'Nam' : 'Nữ'}
+            </button>
+          ))}
+          <input
+            class="name"
+            data-nav
+            maxLength={24}
+            placeholder="Tên của bạn"
+            value={name}
+            onInput={(e) => setName((e.target as HTMLInputElement).value)}
+            onKeyDown={(e) => e.key === 'Enter' && void start()}
+          />
+        </div>
+        <div class="row end">
+          {onBack && (
+            <button class="btn ghost" data-nav onClick={onBack}>
+              Quay lại
+            </button>
+          )}
+          <button class="btn primary" data-nav data-testid="start" disabled={busy} onClick={() => void start()}>
+            Bắt đầu phiêu lưu ▶
+          </button>
+        </div>
+        <Help />
+      </div>
+    </div>
+  );
+}
+
+function Help() {
+  return (
+    <div class="help">
+      <span><kbd>W A S D</kbd> / <kbd>←↑↓→</kbd> di chuyển</span>
+      <span><kbd>J</kbd> đánh</span>
+      <span><kbd>E</kbd> tương tác</span>
+      <span><kbd>Esc</kbd> tạm dừng</span>
+    </div>
+  );
+}
+
+function Pause({ app }: { app: App }) {
+  const resume = useCallback(() => app.resume(), [app]);
+  const ref = useKeyboardNav(resume);
+  return (
+    <div class="overlay center dim" ref={ref}>
+      <div class="panel">
+        <div class="eyebrow">Tạm dừng</div>
+        <h2>Nghỉ một chút nhé!</h2>
+        <p class="muted">Đồng hồ trong mê cung đã dừng. Vàng và đồ bạn nhận đều đã được lưu.</p>
+        <button class="btn primary" data-nav data-testid="resume" onClick={resume}>
+          Chơi tiếp
+        </button>
+        <button class="btn ghost" data-nav onClick={() => void app.quitToTitle()}>
+          Về màn hình chính
+        </button>
+        <Help />
+      </div>
+    </div>
+  );
+}
+
+const fmtTime = (ms: number) => {
+  const s = Math.round(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+function Victory({ app }: { app: App }) {
+  const summary = useStore(app.store, (s) => s.summary) as RunSummary | null;
+  const ref = useKeyboardNav();
+  const charId = useStore(app.store, (s) => s.charId);
+  const levelId = useStore(app.store, (s) => s.levelId);
+  if (!summary) return null;
+  return (
+    <div class="overlay center dim" ref={ref}>
+      <div class="panel">
+        <div class="eyebrow">Hoàn thành</div>
+        <h2>{summary.levelName}</h2>
+        <div class="stats">
+          <div><b>{fmtTime(summary.timeMs)}</b><small>Thời gian</small></div>
+          <div><b class="exp">+{summary.exp}</b><small>EXP</small></div>
+          <div><b class="gold">+{summary.gold}</b><small>vàng</small></div>
+          <div><b>{summary.defeated}</b><small>quái hạ</small></div>
+          <div><b>{summary.chests}</b><small>rương</small></div>
+        </div>
+        <button class="btn primary" data-nav data-testid="replay" onClick={() => charId && void app.play(charId, levelId ?? undefined)}>
+          Chơi lại mê cung
+        </button>
+        <button class="btn ghost" data-nav onClick={() => void app.quitToTitle()}>
+          Về màn hình chính
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Toasts({ app }: { app: App }) {
+  const toasts = useStore(app.store, (s) => s.toasts);
+  return (
+    <div class="toasts" aria-live="polite">
+      {toasts.map((t) => (
+        <div key={t.id} class={`toast ${t.tone}`}>
+          {t.text}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SaveBanner({ app }: { app: App }) {
+  const mode = useStore(app.store, (s) => s.saveMode);
+  const error = useStore(app.store, (s) => s.error);
+  if (mode === 'idb' && !error) return null;
+  return <div class="banner">{error ?? 'Trình duyệt đang chặn bộ nhớ — chơi được nhưng tiến trình sẽ không được lưu.'}</div>;
+}

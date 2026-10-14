@@ -13,7 +13,9 @@ Kế hoạch: `Docs/PLAN.md` (đã duyệt 2026-10-15). User: lưu DB local trư
 | `npm run dev` | chạy game http://localhost:5173 |
 | `npm run check` | typecheck → boundaries → vitest |
 | `npm run assets` | build atlas từ `art/` (E4) |
-| `npm run e2e` | Playwright (E3+) |
+| `npm run e2e` | Playwright: e2e (bàn phím, lưu/tải, bot chơi hết màn) + perf |
+| F3 trong game | bảng hiệu năng |
+| `?dev` trên URL | bật `window.__mca` (hook test) ở bản build |
 
 ## Trạng thái Epic
 Ký hiệu: `[x]` xong · `[~]` đang làm · `[ ]` chưa
@@ -23,9 +25,9 @@ Ký hiệu: `[x]` xong · `[~]` đang làm · `[ ]` chưa
 | E0 | git, cấu trúc lớp, Vitest, kiểm ranh giới lớp, scripts | [x] (Playwright, perf HUD, CI: làm cùng E3) |
 | E1 | RNG seed, schema nội dung (zod), EXP/cấp/chỉ số | [x] lõi — dữ liệu đồ/quái/loot thêm dần ở E3, E7 |
 | E2 | Lưu trữ: StorageAdapter (IndexedDB + bộ nhớ), lệnh/sổ giao dịch, chống trùng, backup 2 khe, xuất/nhập, migration | [x] |
-| E3 | Gameplay lõi Hộ vệ + maze nhỏ | [ ] |
-| E4a | Pipeline ảnh + sprite Hộ vệ nam | [~] agent |
-| E4b | Tileset Rừng, 3 quái Rừng, icon | [~] agent |
+| E3 | Gameplay lõi Hộ vệ + màn forest_01 (sim tách Phaser, HUD, menu Preact, thưởng, điểm an toàn, e2e, perf, bot) | [x] |
+| E4a | Pipeline ảnh (`npm run assets`) + Hộ vệ nam 86 khung | [x] — còn transform, búa, Hộ vệ nữ |
+| E4b | Tileset Rừng 46, 3 quái Rừng, 17 icon | [x] — còn quái hỗ trợ/tinh anh, đạo cụ môi trường |
 | E5–E17 | xem PLAN | [ ] |
 
 ## Kiến trúc đã dựng (tóm tắt)
@@ -34,7 +36,8 @@ Ký hiệu: `[x]` xong · `[~]` đang làm · `[ ]` chưa
 - `src/domain` hàm thuần: `character/` (progression, stats, newCharacter), `commands/` (types, ChangeSet, registry, lệnh), `records.ts` (bản ghi lưu bền + zod).
 - `src/storage` `StorageAdapter`: `IdbStorage`, `MemoryStorage`; `saveBundle` (checksum FNV, migration, validate).
 - `src/services` `GameService` (cổng duy nhất cho game/UI), `CommandProcessor` (dùng lại cho server), `LocalGameService`.
-- `src/proto` prototype cũ — sẽ bị thay ở E3.
+- `src/sim` mô phỏng thuần (bước cố định 60 Hz, xác định): lưới + va chạm tròn trượt góc, FlowField, Hero, Enemy + BehaviorRegistry (dasher/shooter/rammer), đạn, bẫy chu kỳ, tương tác, `validate.ts` (màn giải được), `bot.ts` (tự chơi).
+- `src/app` App (store + bus) nối GameService ↔ game ↔ UI. `src/game` Phaser: Boot/Maze/Hud scene, LevelView (tilemap dựng từ atlas, tường bitmask), ActorView, FxView (vùng báo trước cam, số sát thương, tia lửa), InputMap (đổi phím + cảm ứng), Sfx tạm, PerfMonitor, testHooks. `src/ui` Preact: tiêu đề, tạo nhân vật, tạm dừng, kết quả, thông báo.
 - `tools/check-boundaries.mjs` kiểm quy tắc import giữa các lớp (thay dependency-cruiser vì TypeScript 7 không còn JS API).
 
 ## Quyết định tự chốt (theo đề xuất)
@@ -45,7 +48,22 @@ Ký hiệu: `[x]` xong · `[~]` đang làm · `[ ]` chưa
 - Mã vùng: village, forest, crystal_mine, mist_swamp, gear_citadel, sun_moon_castle.
 - Lệnh thất bại (không đủ vàng…) không ghi sổ → gửi lại cùng requestId được đánh giá lại; lệnh thành công gửi lại trả kết quả cũ.
 - Bản sao lưu ghi ở điểm an toàn (`backupNow`) và lần đầu mở game, không ghi sau mỗi lệnh (tránh tốn thời gian với balo lớn).
-- Ảnh: tỉ lệ render 1× hoặc 2× tùy màn hình; sprite 3 hướng (xuống/ngang/lên), trái = lật ngang (theo bảng Hoạt ảnh).
+- Ảnh: tỉ lệ render 1× hoặc 2× tùy màn hình (`?res=1|2` để ép); sprite 3 hướng (xuống/ngang/lên), trái = lật ngang (theo bảng Hoạt ảnh).
+- Mô phỏng tự viết (không dùng Arcade physics) để chạy được trong test/bot và xác định; Phaser chỉ vẽ + nội suy.
+- Quái không gây sát thương khi chạm thường — chỉ trong đòn đã báo trước (công bằng cho trẻ). Đòn đang báo trước không bị ngắt khi trúng đòn (chỉ bị đẩy).
+- Ngắm hỗ trợ: chém tự xoay về quái gần nhất trong ±60°. Đệm phím 150 ms. Khi bị hạ: quái còn sống về chỗ & hồi máu, quái đã hạ giữ nguyên, chìa giữ nguyên.
+- Khóa thưởng theo lượt chơi (`run:<id>:<spawn>`) — chơi lại màn được thưởng lại; trong một lượt không nhận trùng. Lưu giữa màn (tiếp tục đúng chỗ) để E5 (maze_instance).
+- Ghép vào: rương cho vàng + EXP (đồ rơi ở E7). Chỉ Hộ vệ chơi được; Xạ thủ/Pháp sư hiện "Sắp có" (E11). Nữ dùng tạm sprite nam tới khi có atlas guardian_f.
+- Font Baloo 2 / Be Vietnam Pro tải từ Google Fonts (E17 đóng gói offline).
+
+## Số đo hiệu năng
+| Ngày | Kịch bản | Máy | Xử lý game p95 | Khung p95 | Khung > 50 ms |
+|---|---|---|---|---|---|
+| 2026-10-15 | PERF-01: 40 quái + đạn, bot chém liên tục | Chromium headless (Mac, không GPU) | 0,3 ms | 23 ms* | 0 |
+| 2026-10-15 | PERF-00: màn thường | như trên | 0,1 ms | 25 ms* | 0 |
+
+\* Headless tự giới hạn ~48 fps nên "khung p95" không phản ánh game; chỉ số đáng tin là "xử lý game". Cần đo lại trên laptop/tablet thật (mở F3).
 
 ## Nhật ký
 - 2026-10-15: Plan duyệt. git init + commit gốc. E0, E1 (lõi), E2 xong — 42 test xanh (gồm property test bất biến vàng = sổ giao dịch, chạy trên cả IndexedDB giả lập và bộ nhớ). E4a/E4b giao 2 agent chạy nền.
+- 2026-10-15: E4a/E4b xong (agent). E3 xong: tách mô phỏng `src/sim` khỏi Phaser; màn forest_01 25×25 (3 chìa/3 cửa, 3 rương, 10 quái, bẫy gai, 3 điểm an toàn). Bot hoàn thành màn ~1,2 phút, bị hạ ≤1 lần (3 seed). Trong trình duyệt: e2e bàn phím (CORE-01), lưu/tải (SAVE-01), bot chơi tới màn Hoàn thành. 84 unit test + 5 Playwright xanh. Build 383 KB gzip.

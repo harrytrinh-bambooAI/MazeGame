@@ -1,0 +1,88 @@
+// Âm thanh tạm tổng hợp bằng WebAudio (phong cách "năng lượng & kim loại"). E13 thay bằng file thật
+// cùng tên sự kiện. Giới hạn số âm cùng lúc để đông quái không bị ồn.
+import Phaser from 'phaser';
+
+const MAX_VOICES = 10;
+
+export class Sfx {
+  static muted = false;
+  private voices = 0;
+
+  constructor(private scene: Phaser.Scene) {}
+
+  swing() {
+    this.tone(520, 0.08, 'triangle', 160, 0, 0.05);
+  }
+  hit() {
+    this.tone(240, 0.09, 'square', 90, 0, 0.06);
+    this.tone(1400, 0.04, 'sawtooth', 600, 0, 0.025);
+  }
+  clang() {
+    this.tone(1800, 0.12, 'square', 1500, 0, 0.04);
+    this.tone(2600, 0.1, 'triangle', 2400, 0.01, 0.03);
+  }
+  defeat() {
+    this.tone(700, 0.18, 'sine', 1400, 0, 0.06);
+  }
+  coin() {
+    this.tone(1180, 0.06, 'square', undefined, 0, 0.035);
+    this.tone(1760, 0.1, 'square', undefined, 0.06, 0.035);
+  }
+  hurt() {
+    this.tone(300, 0.22, 'sawtooth', 80, 0, 0.06);
+  }
+  telegraph() {
+    this.tone(180, 0.35, 'sawtooth', 420, 0, 0.025);
+  }
+  shoot() {
+    this.tone(900, 0.1, 'square', 300, 0, 0.03);
+  }
+  step() {
+    this.tone(120, 0.04, 'triangle', 80, 0, 0.025);
+  }
+  key() {
+    [988, 1319, 1976].forEach((f, i) => this.tone(f, 0.1, 'triangle', undefined, i * 0.06, 0.05));
+  }
+  door() {
+    this.tone(160, 0.25, 'sawtooth', 320, 0, 0.04);
+  }
+  locked() {
+    this.tone(200, 0.12, 'square', 150, 0, 0.04);
+  }
+  chest() {
+    [523, 784, 1047].forEach((f, i) => this.tone(f, 0.14, 'square', undefined, i * 0.08, 0.04));
+  }
+  heal() {
+    [440, 660, 880].forEach((f, i) => this.tone(f, 0.16, 'sine', undefined, i * 0.07, 0.05));
+  }
+  levelUp() {
+    [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.18, 'square', undefined, i * 0.09, 0.045));
+  }
+  win() {
+    [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.2, 'square', undefined, i * 0.12, 0.05));
+  }
+  rescued() {
+    [784, 659, 523].forEach((f, i) => this.tone(f, 0.2, 'triangle', undefined, i * 0.14, 0.05));
+  }
+
+  private tone(freq: number, duration: number, type: OscillatorType, slideTo?: number, delay = 0, volume = 0.06) {
+    if (Sfx.muted || this.voices >= MAX_VOICES) return;
+    const manager = this.scene.sound;
+    if (!(manager instanceof Phaser.Sound.WebAudioSoundManager)) return;
+    const ctx = manager.context;
+    if (ctx.state !== 'running') return;
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + duration);
+    gain.gain.setValueAtTime(volume, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + duration);
+    this.voices++;
+    osc.onended = () => this.voices--;
+  }
+}

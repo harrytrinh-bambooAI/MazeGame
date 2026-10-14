@@ -1,0 +1,349 @@
+/* Token theo Design/_kit/STYLE.md */
+:root {
+  --bg: #14122b;
+  --card: #222750;
+  --line: #2f3566;
+  --text: #f4f1e8;
+  --muted: #c9c6e0;
+  --eyebrow: #ffc857;
+  --cyan: #2de2ff;
+  --orange: #ff7a1a;
+  --lime: #9bff3c;
+  --gold: #ffd23f;
+  --font: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  --font-title: 'Baloo 2', 'Trebuchet MS', sans-serif;
+  /* Cỡ chữ phóng to được (Input 18.1) — E14 đưa vào cài đặt. */
+  --scale: 1;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #0b0a19;
+  overflow: hidden;
+  font-family: var(--font);
+  color: var(--text);
+}
+#game {
+  position: fixed;
+  inset: 0;
+}
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-size: calc(18px * var(--scale));
+}
+#ui > * {
+  pointer-events: auto;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  background: radial-gradient(ellipse at center, #222750cc 0%, #0b0a19f2 70%);
+}
+.overlay.dim {
+  background: #0b0a19b3;
+}
+.center {
+  align-items: center;
+  justify-content: center;
+}
+.loading {
+  font-family: var(--font-title);
+  font-size: 2em;
+}
+
+.panel {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  padding: 28px 32px;
+  min-width: 420px;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 20px 60px #0008;
+}
+.panel.wide {
+  max-width: 900px;
+}
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--eyebrow);
+  font-weight: 800;
+  font-size: 0.8em;
+}
+h1,
+h2 {
+  font-family: var(--font-title);
+  font-weight: 800;
+  margin: 0 0 8px;
+  line-height: 1.1;
+}
+h1 {
+  font-size: 2.8em;
+  background: linear-gradient(90deg, var(--cyan), var(--lime));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+h2 {
+  font-size: 1.8em;
+}
+.muted {
+  color: var(--muted);
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+.btn {
+  border-radius: 14px;
+  padding: 12px 20px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 2px solid var(--line);
+  background: #1c2045;
+}
+.btn.primary {
+  background: linear-gradient(180deg, #ff9a3c, var(--orange));
+  border-color: #ffb36b;
+  color: #14122b;
+}
+.btn.ghost:hover,
+.card-btn:hover {
+  border-color: var(--cyan);
+}
+.btn:disabled {
+  opacity: 0.5;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  background: #1c2045;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.card-btn small {
+  display: block;
+  color: var(--muted);
+}
+.grow {
+  flex: 1;
+}
+.go {
+  color: var(--cyan);
+  font-weight: 800;
+}
+.badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 1.3em;
+  border: 3px solid #2f6bff;
+}
+.badge.ranger {
+  border-color: #2e8b57;
+}
+.badge.mage {
+  border-color: #6a3de8;
+}
+
+.classes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.class-card {
+  position: relative;
+  background: #1c2045;
+  border: 3px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 14px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 120px;
+}
+.class-card.selected {
+  border-color: var(--class-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--class-color) 40%, transparent), 0 0 24px var(--class-color);
+}
+.class-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.class-name {
+  font-family: var(--font-title);
+  font-size: 1.5em;
+  font-weight: 800;
+  color: var(--class-color);
+}
+.class-blurb {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.soon {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 0.7em;
+  font-weight: 800;
+  background: var(--line);
+  border-radius: 8px;
+  padding: 2px 8px;
+}
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.row.end {
+  justify-content: flex-end;
+}
+.chip {
+  border: 2px solid var(--line);
+  background: #1c2045;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chip.selected {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.name {
+  flex: 1;
+  background: #14122b;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--muted);
+  font-size: 0.8em;
+  margin-top: 6px;
+}
+kbd {
+  background: #14122b;
+  border: 1px solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-family: var(--font);
+  font-weight: 700;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 8px 0;
+}
+.stats div {
+  background: #1c2045;
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+}
+.stats b {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 1.3em;
+}
+.stats small {
+  color: var(--muted);
+}
+.exp {
+  color: var(--lime);
+}
+.gold {
+  color: var(--gold);
+}
+
+.toasts {
+  position: absolute;
+  top: 130px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  pointer-events: none !important;
+}
+.toast {
+  background: #14122be6;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 16px;
+  font-weight: 700;
+  animation: toast-in 0.2s ease-out;
+}
+.toast.reward {
+  border-color: var(--lime);
+}
+.toast.warn {
+  border-color: var(--orange);
+}
+.toast.level {
+  border-color: var(--gold);
+  color: var(--gold);
+  font-family: var(--font-title);
+  font-size: 1.3em;
+}
+@keyframes toast-in {
+  from {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+}
+.banner {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #ff7a1ae6;
+  color: #14122b;
+  font-weight: 800;
+  text-align: center;
+  padding: 6px;
+  white-space: pre-line;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

@@ -1,28 +1,36 @@
-import Phaser from 'phaser';
-import { COLORS, GAME_HEIGHT, GAME_WIDTH } from './proto/config';
-import { BootScene } from './proto/scenes/BootScene';
-import { MenuScene } from './proto/scenes/MenuScene';
-import { GameScene } from './proto/scenes/GameScene';
-import { UIScene } from './proto/scenes/UIScene';
-import { GameOverScene } from './proto/scenes/GameOverScene';
+// Khởi động: chọn nơi lưu (IndexedDB, dự phòng bộ nhớ) → GameService local → App → Phaser + giao diện.
+import { App } from '@/app/App';
+import { getContent } from '@/content';
+import { createGame } from '@/game/createGame';
+import { LocalGameService } from '@/services/local/LocalGameService';
+import { IdbStorage } from '@/storage/idbStorage';
+import { MemoryStorage } from '@/storage/memoryStorage';
+import type { StorageAdapter } from '@/storage/types';
+import { mountUi } from '@/ui/mount';
 
-const game = new Phaser.Game({
-  type: Phaser.AUTO,
-  parent: 'game',
-  width: GAME_WIDTH,
-  height: GAME_HEIGHT,
-  backgroundColor: COLORS.background,
-  scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
-  },
-  physics: {
-    default: 'arcade',
-    arcade: { debug: false },
-  },
-  input: { activePointers: 3 },
-  scene: [BootScene, MenuScene, GameScene, UIScene, GameOverScene],
-});
+const devMode = import.meta.env.DEV || import.meta.env.MODE === 'test' || new URLSearchParams(location.search).has('dev');
 
-// Tiện debug trong console trình duyệt (chỉ khi chạy npm run dev)
-if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;
+async function openStorage(): Promise<{ storage: StorageAdapter; mode: 'idb' | 'memory' }> {
+  try {
+    return { storage: await IdbStorage.open(), mode: 'idb' };
+  } catch (e) {
+    console.warn('IndexedDB không dùng được, chuyển sang chế độ không lưu', e);
+    return { storage: new MemoryStorage(), mode: 'memory' };
+  }
+}
+
+async function main() {
+  const content = getContent();
+  const { storage, mode } = await openStorage();
+  const service = new LocalGameService(storage, content, { allowDev: devMode });
+  const app = new App(service, content, mode, devMode);
+  mountUi(app, document.getElementById('ui')!);
+  await createGame(app, 'game');
+  await app.boot();
+  // Tạm dừng thật khi rời tab (Input 18.4).
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) app.pause();
+  });
+}
+
+void main();
