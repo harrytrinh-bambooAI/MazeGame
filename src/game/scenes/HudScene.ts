@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
+import { Tile } from '@/sim/grid';
 import { frameSource } from '../assets/AssetLoader';
 import { COLORS, FONT, FONT_TITLE, RES, VIEW_H, VIEW_W } from '../config';
 import type { MazeScene } from './MazeScene';
@@ -32,6 +33,10 @@ export class HudScene extends Phaser.Scene {
   private skillK!: Phaser.GameObjects.Container;
   private hurtVignette!: Phaser.GameObjects.Rectangle;
   private showPerf = false;
+  private mini?: { tex: Phaser.Textures.CanvasTexture; img: Phaser.GameObjects.Image; data: ImageData; scale: number; version: number; dot: Phaser.GameObjects.Arc };
+  private clockIcon!: Phaser.GameObjects.Graphics;
+  private bossBar?: { g: Phaser.GameObjects.Graphics; name: Phaser.GameObjects.Text };
+  private clockText!: Phaser.GameObjects.Text;
 
   constructor() {
     super('Hud');
@@ -85,6 +90,17 @@ export class HudScene extends Phaser.Scene {
     this.text(VIEW_W - 308, 28, 15, '#FF7A1A').setText('MỤC TIÊU');
     this.objective = this.text(VIEW_W - 330, 52, 17);
 
+    // Đồng hồ ngày/đêm + bản đồ nhỏ (dưới khung mục tiêu).
+    this.clockIcon = this.add.graphics();
+    this.clockText = this.text(VIEW_W - 300, 102, 15, '#C9C6E0');
+    this.buildMinimap();
+    if (this.maze.world.boss) {
+      this.bossBar = {
+        g: this.add.graphics().setVisible(false),
+        name: this.text(VIEW_W / 2, 30, 18, '#FFFFFF', true).setOrigin(0.5).setVisible(false),
+      };
+    }
+
     this.prompt = this.text(VIEW_W / 2, VIEW_H - 120, 22, '#FFFFFF').setOrigin(0.5).setVisible(false);
 
     // Ô kỹ năng: J (đánh thường), K (mở ở cấp 3).
@@ -104,6 +120,96 @@ export class HudScene extends Phaser.Scene {
     this.maze.events.on('heroHurt', this.onHurt, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.maze.events.off('heroHurt', this.onHurt, this));
     if (this.sys.game.device.input.touch) this.maze.input2.attachTouch(this);
+  }
+
+  private buildMinimap() {
+    const w = this.maze.world;
+    if (!w) return;
+    const { w: gw, h: gh } = w.grid;
+    const scale = Math.max(2, Math.min(6, Math.floor(180 / Math.max(gw, gh))));
+    const key = `minimap:${w.level.id}:${Date.now()}`;
+    const tex = this.textures.createCanvas(key, gw, gh)!;
+    const x = VIEW_W - 20 - gw * scale;
+    const y = 132;
+    this.add.rectangle(x - 6, y - 6, gw * scale + 12, gh * scale + 12, 0x14122b, 0.72).setOrigin(0).setStrokeStyle(2, COLORS.cyan, 0.4);
+    const img = this.add.image(x, y, key).setOrigin(0).setDisplaySize(gw * scale, gh * scale);
+    tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    const dot = this.add.circle(0, 0, Math.max(3, scale), 0xffffff).setStrokeStyle(2, 0x14122b);
+    this.mini = { tex, img, data: tex.context.createImageData(gw, gh), scale, version: -1, dot };
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => tex.destroy());
+  }
+
+  private updateMinimap() {
+    const m = this.mini;
+    const w = this.maze.world;
+    if (!m || !w) return;
+    const h = w.hero;
+    m.dot.setPosition(m.img.x + (h.pos.x / 64) * m.scale, m.img.y + (h.pos.y / 64) * m.scale);
+    const v = w.vision;
+    if (v.version === m.version) return;
+    m.version = v.version;
+    const px = m.data.data;
+    const special = new Map<number, number[]>();
+    for (const s of w.safes) special.set(s.ty * w.grid.w + s.tx, [45, 226, 255]);
+    for (const s of w.exits) special.set(s.ty * w.grid.w + s.tx, [155, 255, 60]);
+    for (let i = 0; i < v.explored.length; i++) {
+      const o = i * 4;
+      if (!v.explored[i]) {
+        px[o + 3] = 0;
+        continue;
+      }
+      const t = w.grid.tiles[i]!;
+      const c = special.get(i) ?? (t === Tile.Wall ? [70, 110, 80] : t === Tile.Door ? [255, 122, 26] : [22, 36, 26]);
+      px[o] = c[0]!;
+      px[o + 1] = c[1]!;
+      px[o + 2] = c[2]!;
+      px[o + 3] = v.visible[i] || t !== Tile.Floor ? 255 : 200;
+    }
+    m.tex.context.putImageData(m.data, 0, 0);
+    m.tex.refresh();
+  }
+
+  private updateBossBar() {
+    const b = this.maze.world.boss;
+    const bar = this.bossBar;
+    if (!b || !bar) return;
+    const show = b.state !== 'dormant' && b.alive;
+    bar.g.setVisible(show);
+    bar.name.setVisible(show);
+    if (!show) return;
+    const w = 420;
+    const x = VIEW_W / 2 - w / 2;
+    const y = 48;
+    const g = bar.g.clear();
+    g.fillStyle(0x14122b, 0.85).fillRoundedRect(x - 6, y - 6, w + 12, 26, 8);
+    g.fillStyle(0x3a1d5c).fillRoundedRect(x, y, w, 14, 5);
+    g.fillStyle(b.exposed ? 0xffd23f : 0xc08bff).fillRoundedRect(x, y, w * (b.hp / b.maxHp), 14, 5);
+    g.lineStyle(2, 0xffffff, 0.8).lineBetween(x + w * 0.5, y - 3, x + w * 0.5, y + 17); // mốc GĐ2
+    const label = b.state === 'phase_change' ? 'BIẾN HÌNH!' : b.exposed ? 'LÕI LỘ — ĐÁNH NGAY!' : `Gấu Rêu · Giai đoạn ${b.phase}`;
+    bar.name.setText(label).setColor(b.exposed ? '#FFD23F' : '#FFFFFF');
+  }
+
+  private updateClock() {
+    const w = this.maze.world;
+    const g = this.clockIcon.clear();
+    const cx = VIEW_W - 318;
+    const cy = 112;
+    if (!w.hasDayNight) {
+      this.clockText.setText('');
+      return;
+    }
+    const c = w.clock;
+    const night = c.phase === 'night' || c.phase === 'dusk';
+    if (night) {
+      g.fillStyle(0xc9d1ff).fillCircle(cx, cy, 9);
+      g.fillStyle(0x14122b).fillCircle(cx + 5, cy - 3, 8);
+    } else {
+      const blink = c.nightSoon && Math.floor(this.time.now / 400) % 2 === 0;
+      g.fillStyle(blink ? COLORS.orange : COLORS.gold).fillCircle(cx, cy, 8);
+    }
+    const s = Math.ceil(c.untilSwitchMs / 1000);
+    const mmss = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    this.clockText.setText(night ? `Đêm · trời sáng sau ${mmss}` : c.nightSoon ? `Sắp tối · ${mmss}` : `Ngày · còn ${mmss}`);
   }
 
   private skillSlot(x: number, y: number, key: string, label: string, enabled: boolean) {
@@ -151,6 +257,10 @@ export class HudScene extends Phaser.Scene {
 
     const left = w.aliveEnemies;
     this.objective.setText(left > 0 ? `Tìm lối thoát · còn ${left} quái` : 'Tìm lối thoát (cổng xanh lá)');
+
+    this.updateMinimap();
+    this.updateClock();
+    this.updateBossBar();
 
     const near = h.state !== 'down' ? w.nearbyInteractable() : null;
     let prompt = near ? PROMPT[near.kind]! : '';

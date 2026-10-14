@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'preact/hooks';
+import { useCallback, useEffect, useState } from 'preact/hooks';
 import type { App, RunSummary } from '@/app/App';
 import type { ClassId } from '@/content';
 import type { CharacterRecord, Gender } from '@/domain/records';
@@ -32,6 +32,71 @@ function Title({ app }: { app: App }) {
 }
 
 function CharacterList({ app, characters, onNew }: { app: App; characters: CharacterRecord[]; onNew: () => void }) {
+  const [picked, setPicked] = useState<CharacterRecord | null>(null);
+  if (picked) return <Journeys app={app} character={picked} onBack={() => setPicked(null)} />;
+  return <CharacterPicker app={app} characters={characters} onNew={onNew} onPick={setPicked} />;
+}
+
+function Journeys({ app, character, onBack }: { app: App; character: CharacterRecord; onBack: () => void }) {
+  const ref = useKeyboardNav(onBack);
+  const [active, setActive] = useState(false);
+  useEffect(() => {
+    void app.service.openCharacter(character.id).then(() => setActive(!!app.activeMaze(character.id)));
+  }, [app, character.id]);
+  return (
+    <div class="overlay center" ref={ref}>
+      <div class="panel">
+        <div class="eyebrow">{character.name} · Cấp {character.level}</div>
+        <h2>Chọn hành trình</h2>
+        {active && (
+          <button class="card-btn" data-nav data-autofocus data-testid="journey-resume" onClick={() => void app.resumeMaze(character.id)}>
+            <span class="grow">
+              <b>Tiếp tục mê cung đang dở</b>
+              <small>Vào lại ở điểm an toàn gần nhất · cửa, rương, quái đã hạ được giữ nguyên</small>
+            </span>
+            <span class="go">Tiếp ▶</span>
+          </button>
+        )}
+        <button class="card-btn" data-nav data-testid="journey-maze" onClick={() => void app.play(character.id, app.newMazeId('forest'))}>
+          <span class="grow">
+            <b>Rừng Đom Đóm · Mê cung mới</b>
+            <small>Bố cục ngẫu nhiên mỗi lần · quái cấp 1–10</small>
+          </span>
+          <span class="go">Vào ▶</span>
+        </button>
+        <button class="card-btn" data-nav data-testid="journey-tutorial" onClick={() => void app.play(character.id, 'forest_01')}>
+          <span class="grow">
+            <b>Rừng Đom Đóm · Lối Vào</b>
+            <small>Màn làm sẵn — hợp để làm quen</small>
+          </span>
+          <span class="go">Vào ▶</span>
+        </button>
+        <button class="card-btn" data-nav data-testid="journey-boss" onClick={() => void app.play(character.id, 'boss:forest')}>
+          <span class="grow">
+            <b>Hang Gấu Rêu · Boss</b>
+            <small>{character.level >= 8 ? 'Thanh tẩy Gấu Rêu để mở Xưởng chế tạo' : `Khuyên cấp 8 trở lên (bạn đang cấp ${character.level})`}</small>
+          </span>
+          <span class="go">Vào ▶</span>
+        </button>
+        <button class="btn ghost" data-nav onClick={onBack}>
+          Quay lại
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CharacterPicker({
+  app,
+  characters,
+  onNew,
+  onPick,
+}: {
+  app: App;
+  characters: CharacterRecord[];
+  onNew: () => void;
+  onPick: (c: CharacterRecord) => void;
+}) {
   const ref = useKeyboardNav();
   return (
     <div class="overlay center" ref={ref}>
@@ -40,7 +105,7 @@ function CharacterList({ app, characters, onNew }: { app: App; characters: Chara
         <h1>Mê Cung Ánh Sáng</h1>
         <div class="list">
           {characters.map((c) => (
-            <button key={c.id} class="card-btn" data-nav data-testid="continue" onClick={() => void app.play(c.id)}>
+            <button key={c.id} class="card-btn" data-nav data-testid="continue" onClick={() => onPick(c)}>
               <span class={`badge ${c.classId}`}>{c.level}</span>
               <span class="grow">
                 <b>{c.name}</b>
@@ -186,8 +251,11 @@ function Victory({ app }: { app: App }) {
           <div><b>{summary.defeated}</b><small>quái hạ</small></div>
           <div><b>{summary.chests}</b><small>rương</small></div>
         </div>
-        <button class="btn primary" data-nav data-testid="replay" onClick={() => charId && void app.play(charId, levelId ?? undefined)}>
-          Chơi lại mê cung
+        <button class="btn primary" data-nav data-testid="new-maze" onClick={() => charId && void app.play(charId, app.newMazeId('forest'))}>
+          Mê cung mới ▶
+        </button>
+        <button class="btn ghost" data-nav data-testid="replay" onClick={() => charId && void app.play(charId, levelId ?? undefined)}>
+          Chơi lại bố cục này
         </button>
         <button class="btn ghost" data-nav onClick={() => void app.quitToTitle()}>
           Về màn hình chính

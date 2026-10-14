@@ -21,7 +21,11 @@ export interface GameService {
   listCharacters(): Promise<CharacterRecord[]>;
   createCharacter(input: NewCharacterInput): Promise<CharacterRecord>;
   deleteCharacter(charId: string): Promise<void>;
-  /** Mở nhân vật để chơi. Sau đó `view()` đọc đồng bộ từ bộ nhớ. */
+  /**
+   * Mở nhân vật để chơi. Sau đó `view()` đọc đồng bộ từ bộ nhớ: character, items (gồm cả món SOLD để mua lại),
+   * stacks, grants, sales (lịch sử bán), shop (lượt ghé + kệ ghim), mazes (mê cung đang dở theo mazeKey).
+   * Truy vấn balo/tự bán/xưởng là hàm thuần trong domain (inventory/query, autosell, craft) chạy trên view này.
+   */
   openCharacter(charId: string): Promise<CharacterView>;
   view(charId: string): CharacterView | undefined;
   dispatch<R = unknown>(cmd: CommandInput): Promise<CommandOutcome<R>>;

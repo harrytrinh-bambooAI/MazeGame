@@ -3,7 +3,16 @@
 // Handler là hàm thuần, KHÔNG được sửa view; mọi thay đổi trả về qua `changes`.
 import type { Content } from '@/content';
 import type { Rng } from '@/core/rng';
-import type { Change, CharacterRecord, GrantRecord, ItemRecord, StackRecord } from '../records';
+import type {
+  Change,
+  CharacterRecord,
+  GrantRecord,
+  ItemRecord,
+  MazeRecord,
+  SaleRecord,
+  ShopRecord,
+  StackRecord,
+} from '../records';
 
 export interface CharacterView {
   readonly character: Readonly<CharacterRecord>;
@@ -12,6 +21,12 @@ export interface CharacterView {
   readonly stacks: ReadonlyMap<string, Readonly<StackRecord>>;
   /** key nguồn thưởng đã cấp. */
   readonly grants: ReadonlyMap<string, Readonly<GrantRecord>>;
+  /** Lịch sử bán theo id giao dịch bán. */
+  readonly sales: ReadonlyMap<string, Readonly<SaleRecord>>;
+  /** Cửa hàng: lượt ghé hiện tại + kệ ghim (chưa mở lần nào → undefined). */
+  readonly shop: Readonly<ShopRecord> | undefined;
+  /** Mê cung đang chơi dở theo mazeKey (đọc để "Tiếp tục"). */
+  readonly mazes: ReadonlyMap<string, Readonly<MazeRecord>>;
 }
 
 export interface CommandContext {

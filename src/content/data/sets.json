@@ -1,0 +1,29 @@
+[
+  {
+    "id": "dawn_guard", "name": "Vệ Binh Bình Minh", "classAffinity": "guardian",
+    "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "shield"],
+    "bonuses": [
+      { "pieces": 2, "text": "Tăng HP", "effects": [{ "stat": "hp", "kind": "pct", "value": 0.08 }] },
+      { "pieces": 4, "text": "Tăng hiệu quả phòng thủ", "effects": [{ "stat": "def", "kind": "pct", "value": 0.12 }] },
+      { "pieces": 6, "text": "Khiên định kỳ khi chịu đòn", "effects": [{ "special": "periodic_shield", "value": 0.1, "cooldownMs": 8000 }] }
+    ]
+  },
+  {
+    "id": "wind_traveler", "name": "Lữ Khách Gió", "classAffinity": "ranger",
+    "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots"],
+    "bonuses": [
+      { "pieces": 2, "text": "Tăng cơ động trong giới hạn", "effects": [{ "stat": "speed", "kind": "pct", "value": 0.04 }] },
+      { "pieces": 4, "text": "Tăng hiệu quả đánh xa", "effects": [{ "stat": "rangedDamage", "kind": "pct", "value": 0.1 }] },
+      { "pieces": 6, "text": "Đòn đủ điều kiện xuyên mục tiêu", "effects": [{ "special": "pierce", "value": 0.5, "cooldownMs": 0 }] }
+    ]
+  },
+  {
+    "id": "starlight", "name": "Tinh Tú", "classAffinity": "mage",
+    "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots"],
+    "bonuses": [
+      { "pieces": 2, "text": "Tăng mana", "effects": [{ "stat": "mana", "kind": "pct", "value": 0.12 }] },
+      { "pieces": 4, "text": "Giảm chi phí kỹ năng", "effects": [{ "stat": "skillCost", "kind": "pct", "value": -0.1 }] },
+      { "pieces": 6, "text": "Kỹ năng kích hoạt phép hỗ trợ", "effects": [{ "special": "bonus_spell", "value": 0.3, "cooldownMs": 6000 }] }
+    ]
+  }
+]

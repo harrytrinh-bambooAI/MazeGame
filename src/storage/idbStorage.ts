@@ -1,6 +1,8 @@
 // Lưu trữ IndexedDB (bản local). Mỗi commit = 1 transaction trên mọi store liên quan → nguyên tử.
 import { recordKey, type Change, type StoreName } from '@/domain/records';
 import {
+  CHAR_STORES,
+  SESSION_STORES,
   STORE_NAMES,
   emptySaveData,
   type BackupRecord,
@@ -21,6 +23,12 @@ const SCHEMA_STEPS: ((db: IDBDatabase) => void)[] = [
     db.createObjectStore('grants').createIndex('charId', 'charId');
     db.createObjectStore('meta');
     db.createObjectStore('backups');
+  },
+  // v2 (E7–E9): lịch sử bán, cửa hàng, mê cung đang dở.
+  (db) => {
+    db.createObjectStore('sales').createIndex('charId', 'charId');
+    db.createObjectStore('shops').createIndex('charId', 'charId');
+    db.createObjectStore('mazes').createIndex('charId', 'charId');
   },
 ];
 
@@ -57,16 +65,15 @@ export class IdbStorage implements StorageAdapter {
   }
 
   async loadCharacterState(charId: string) {
-    const tx = this.db.transaction(['characters', 'items', 'stacks', 'grants'], 'readonly');
-    const byChar = (s: 'items' | 'stacks' | 'grants') => req(tx.objectStore(s).index('charId').getAll(charId));
-    const [character, items, stacks, grants] = await Promise.all([
+    const tx = this.db.transaction(['characters', ...SESSION_STORES], 'readonly');
+    const [character, ...rest] = await Promise.all([
       req(tx.objectStore('characters').get(charId)),
-      byChar('items'),
-      byChar('stacks'),
-      byChar('grants'),
+      ...SESSION_STORES.map((s) => req(tx.objectStore(s).index('charId').getAll(charId))),
     ]);
     if (!character) return null;
-    return { character, items, stacks, grants } as LoadedCharacterState;
+    const out: Record<string, unknown> = { character };
+    SESSION_STORES.forEach((s, i) => (out[s] = rest[i]));
+    return out as unknown as LoadedCharacterState;
   }
 
   async findLedger(requestId: string) {
@@ -94,11 +101,11 @@ export class IdbStorage implements StorageAdapter {
   }
 
   async deleteCharacter(charId: string) {
-    const stores: StoreName[] = ['characters', 'items', 'stacks', 'ledger', 'grants'];
+    const stores: StoreName[] = ['characters', ...CHAR_STORES];
     const tx = this.db.transaction(stores, 'readwrite');
     const finished = done(tx);
     tx.objectStore('characters').delete(charId);
-    for (const s of ['items', 'stacks', 'ledger', 'grants'] as const) {
+    for (const s of CHAR_STORES) {
       const keys = await req(tx.objectStore(s).index('charId').getAllKeys(charId));
       for (const k of keys) tx.objectStore(s).delete(k);
     }

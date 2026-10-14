@@ -1,0 +1,95 @@
+// Thông số sinh mê cung theo vùng [cân bằng]. Độ khó tăng bằng số chặng khóa, vòng nối, phòng, bẫy,
+// mật độ quái — không chỉ tăng diện tích (Input 8.1). TODO: chuyển sang content/data khi E7–E9 xong phần content.
+
+export interface MazeGenParams {
+  /** Kích thước tham chiếu (ô) — thực tế làm tròn theo lưới ô lớn. */
+  size: number;
+  /** Cạnh ô lớn (gồm 1 tường). */
+  cellSize: number;
+  /** Số cửa khóa trên tuyến chính (chia maze thành locks+1 chặng). */
+  locks: number;
+  /** Xác suất thêm vòng nối giữa hai ô lớn kề nhau cùng chặng. */
+  loopChance: number;
+  /** Xác suất phá hẳn tường giữa hai ô đã nối (tạo phòng rộng). */
+  mergeChance: number;
+  /** Số rương thường (đặt ở ngõ cụt ngoài tuyến chính). */
+  chests: number;
+  /** Xác suất một ô lớn (ngoài ô an toàn) có nhóm quái. */
+  enemyCellChance: number;
+  /** Số quái mỗi nhóm [min, max]. */
+  groupSize: [number, number];
+  /** Quái của vùng và trọng số xuất hiện. */
+  enemies: Record<string, number>;
+  /** Xác suất đặt bẫy gai ở lối nối hai ô. */
+  trapChance: number;
+  /** Xác suất đặt chướng ngại trong ô (cột, tường ngắn). */
+  obstacleChance: number;
+}
+
+export const REGION_MAZE_PARAMS: Record<string, MazeGenParams> = {
+  forest: {
+    size: 25,
+    cellSize: 5,
+    locks: 2,
+    loopChance: 0.12,
+    mergeChance: 0.18,
+    chests: 3,
+    enemyCellChance: 0.32,
+    groupSize: [1, 2],
+    enemies: { moss_wolf: 4, leaf_beetle: 3, leaf_pangolin: 2 },
+    trapChance: 0.12,
+    obstacleChance: 0.35,
+  },
+  crystal_mine: {
+    size: 35,
+    cellSize: 6,
+    locks: 3,
+    loopChance: 0.18,
+    mergeChance: 0.15,
+    chests: 4,
+    enemyCellChance: 0.35,
+    groupSize: [2, 3],
+    enemies: { moss_wolf: 1 }, // TODO E15: quái Mỏ Pha Lê
+    trapChance: 0.15,
+    obstacleChance: 0.4,
+  },
+  mist_swamp: {
+    size: 45,
+    cellSize: 6,
+    locks: 3,
+    loopChance: 0.22,
+    mergeChance: 0.12,
+    chests: 5,
+    enemyCellChance: 0.3,
+    groupSize: [2, 4],
+    enemies: { moss_wolf: 1 },
+    trapChance: 0.18,
+    obstacleChance: 0.4,
+  },
+  gear_citadel: {
+    size: 55,
+    cellSize: 6,
+    locks: 4,
+    loopChance: 0.25,
+    mergeChance: 0.1,
+    chests: 6,
+    enemyCellChance: 0.26,
+    groupSize: [2, 4],
+    enemies: { moss_wolf: 1 },
+    trapChance: 0.22,
+    obstacleChance: 0.45,
+  },
+  sun_moon_castle: {
+    size: 65,
+    cellSize: 6,
+    locks: 5,
+    loopChance: 0.28,
+    mergeChance: 0.1,
+    chests: 7,
+    enemyCellChance: 0.24,
+    groupSize: [2, 4],
+    enemies: { moss_wolf: 1 },
+    trapChance: 0.25,
+    obstacleChance: 0.45,
+  },
+};

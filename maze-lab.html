@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Maze Lab · Mê Cung Ánh Sáng</title>
+    <style>
+      body { margin: 0; background: #14122b; color: #f4f1e8; font: 14px system-ui, sans-serif; display: flex; gap: 16px; padding: 16px; }
+      aside { width: 280px; display: flex; flex-direction: column; gap: 8px; }
+      select, input, button { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid #2f3566; background: #222750; color: inherit; }
+      pre { background: #222750; padding: 10px; border-radius: 8px; white-space: pre-wrap; }
+      canvas { image-rendering: pixelated; border: 2px solid #2f3566; border-radius: 8px; }
+      .legend span { display: inline-block; margin-right: 8px; }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h2 style="margin:0">Maze Lab</h2>
+      <label>Vùng <select id="region"></select></label>
+      <label>Seed <input id="seed" value="1" /></label>
+      <div style="display:flex;gap:6px"><button id="prev">◀</button><button id="go">Sinh</button><button id="next">▶</button></div>
+      <label><input type="checkbox" id="path" checked /> Hiện đường giải</label>
+      <pre id="stats"></pre>
+      <div class="legend">
+        <span style="color:#2de2ff">■ an toàn</span><span style="color:#9bff3c">■ lối thoát</span><span style="color:#ffd23f">■ rương</span>
+        <span style="color:#7fff7f">◆ chìa</span><span style="color:#ff7a1a">■ cửa</span><span style="color:#ff4d4d">● quái</span><span style="color:#c08bff">▲ bẫy</span>
+      </div>
+    </aside>
+    <canvas id="c"></canvas>
+    <script type="module" src="/src/dev/mazeLab.ts"></script>
+  </body>
+</html>

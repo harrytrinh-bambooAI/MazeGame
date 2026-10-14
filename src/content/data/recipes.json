@@ -1,0 +1,42 @@
+[
+  {
+    "id": "tutorial_moss", "name": "Rèn hướng dẫn · Vũ khí Rêu Sáng", "tutorial": true, "rarity": "uncommon", "level": 10,
+    "output": { "byClass": { "guardian": "craft_moss_sword", "ranger": "craft_moss_bow", "mage": "craft_moss_wand" } },
+    "materials": { "moss_shard": 2 }, "feeRate": 0, "unlockText": "Nhiệm vụ Ánh Lửa Trong Xưởng (một lần)"
+  },
+  {
+    "id": "moss_weapon", "name": "Vũ khí Rêu Sáng", "tutorial": false, "rarity": "uncommon", "level": 10,
+    "output": { "byClass": { "guardian": "craft_moss_sword", "ranger": "craft_moss_bow", "mage": "craft_moss_wand" } },
+    "materials": { "moss_shard": 4 }, "feeRate": 0.25, "unlockText": "Nhiệm vụ xưởng vùng 1"
+  },
+  {
+    "id": "moss_armor", "name": "Áo Rêu Sáng", "tutorial": false, "rarity": "uncommon", "level": 10,
+    "output": { "templateId": "craft_moss_armor" },
+    "materials": { "moss_shard": 4 }, "feeRate": 0.25, "unlockText": "Nhiệm vụ xưởng vùng 1"
+  },
+  {
+    "id": "crystal_armor", "name": "Giáp Pha Lê", "tutorial": false, "rarity": "rare", "level": 20,
+    "output": { "templateId": "craft_crystal_armor" },
+    "materials": { "crystal_shard": 6, "crystal_core": 1 }, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 2"
+  },
+  {
+    "id": "crystal_boots", "name": "Giày Pha Lê", "tutorial": false, "rarity": "rare", "level": 20,
+    "output": { "templateId": "craft_crystal_boots" },
+    "materials": { "crystal_shard": 6, "crystal_core": 1 }, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 2"
+  },
+  {
+    "id": "mist_shield", "name": "Khiên Sương Mù", "tutorial": false, "rarity": "legendary", "level": 30,
+    "output": { "templateId": "craft_mist_shield" },
+    "materials": { "mist_shard": 12, "swamp_core": 2 }, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 3"
+  },
+  {
+    "id": "citadel_set_armor", "name": "Áo bộ Thành Cổ", "tutorial": false, "rarity": "legendary", "level": 40,
+    "output": { "byClass": { "guardian": "set_dawn_guard_armor", "ranger": "set_wind_traveler_armor", "mage": "set_starlight_armor" } },
+    "materials": { "gear_shard": 16, "gear_core": 3 }, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4"
+  },
+  {
+    "id": "sunmoon_armor", "name": "Giáp Nhật Nguyệt", "tutorial": false, "rarity": "mythic", "level": 50,
+    "output": { "templateId": "craft_sunmoon_armor" },
+    "materials": { "sunmoon_shard": 20, "sunmoon_core": 4 }, "feeRate": 0.25, "unlockText": "Nhiệm vụ chinh phục vùng 5"
+  }
+]

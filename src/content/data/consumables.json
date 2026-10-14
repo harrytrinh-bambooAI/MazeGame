@@ -1,0 +1,9 @@
+[
+  { "id": "hp_potion", "name": "Bình hồi phục", "effect": { "type": "heal_hp", "amount": 0.35 }, "note": "hồi 35% HP tối đa [cân bằng]" },
+  { "id": "mana_potion", "name": "Bình năng lượng", "effect": { "type": "heal_mana", "amount": 0.4 }, "note": "hồi 40% mana tối đa [cân bằng]" },
+  { "id": "lantern", "name": "Đèn lồng", "effect": { "type": "vision", "amount": 2, "durationMs": 60000, "stacking": "refresh" }, "note": "+2 ô tầm nhìn 60 giây [cân bằng]" },
+  { "id": "wind_boots", "name": "Giày gió", "effect": { "type": "speed", "amount": 0.15, "durationMs": 20000, "stacking": "refresh" }, "note": "+15% tốc độ 20 giây, vẫn chịu trần tốc độ [cân bằng]" },
+  { "id": "bubble_shield", "name": "Khiên bong bóng", "effect": { "type": "shield", "amount": 0.3, "durationMs": 15000, "stacking": "replace" }, "note": "hấp thụ 30% HP tối đa trong 15 giây [cân bằng]" },
+  { "id": "firefly_compass", "name": "La bàn đom đóm", "effect": { "type": "hint", "amount": 1, "durationMs": 30000, "stacking": "refresh" }, "note": "chỉ hướng mục tiêu 30 giây [cân bằng]" },
+  { "id": "stabilizer_charm", "name": "Bùa ổn định", "effect": { "type": "freeze_walls", "amount": 1, "durationMs": 20000, "stacking": "refresh" }, "note": "tạm ngừng 1 cơ chế tường động 20 giây [cân bằng]" }
+]

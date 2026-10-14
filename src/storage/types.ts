@@ -4,6 +4,9 @@ import type {
   GrantRecord,
   ItemRecord,
   LedgerRecord,
+  MazeRecord,
+  SaleRecord,
+  ShopRecord,
   StackRecord,
   StoreName,
   StoreRecordMap,
@@ -14,6 +17,10 @@ export interface LoadedCharacterState {
   items: ItemRecord[];
   stacks: StackRecord[];
   grants: GrantRecord[];
+  sales: SaleRecord[];
+  /** Bản ghi cửa hàng (0 hoặc 1). */
+  shops: ShopRecord[];
+  mazes: MazeRecord[];
 }
 
 export type SaveData = { [S in StoreName]: StoreRecordMap[S][] };
@@ -53,6 +60,20 @@ export interface StorageAdapter {
   close(): void;
 }
 
-export const STORE_NAMES: readonly StoreName[] = ['characters', 'items', 'stacks', 'ledger', 'grants'];
+export const STORE_NAMES: readonly StoreName[] = ['characters', 'items', 'stacks', 'ledger', 'grants', 'sales', 'shops', 'mazes'];
 
-export const emptySaveData = (): SaveData => ({ characters: [], items: [], stacks: [], ledger: [], grants: [] });
+/** Store chứa dữ liệu riêng của nhân vật (có trường charId). */
+export const CHAR_STORES = ['items', 'stacks', 'ledger', 'grants', 'sales', 'shops', 'mazes'] as const;
+/** Store nạp vào phiên chơi khi mở nhân vật (sổ giao dịch không nạp). */
+export const SESSION_STORES = ['items', 'stacks', 'grants', 'sales', 'shops', 'mazes'] as const;
+
+export const emptySaveData = (): SaveData => ({
+  characters: [],
+  items: [],
+  stacks: [],
+  ledger: [],
+  grants: [],
+  sales: [],
+  shops: [],
+  mazes: [],
+});

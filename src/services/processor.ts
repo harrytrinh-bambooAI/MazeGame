@@ -11,6 +11,9 @@ import {
   type GrantRecord,
   type ItemRecord,
   type LedgerRecord,
+  type MazeRecord,
+  type SaleRecord,
+  type ShopRecord,
   type StackRecord,
 } from '@/domain/records';
 import type { LoadedCharacterState, StorageAdapter } from '@/storage/types';
@@ -25,6 +28,10 @@ class Session implements CharacterView {
   /** Khóa theo key vật phẩm (không gồm charId) để handler tra nhanh. */
   stacks = new Map<string, StackRecord>();
   grants = new Map<string, GrantRecord>();
+  sales = new Map<string, SaleRecord>();
+  shop: ShopRecord | undefined;
+  /** Khóa theo mazeKey. */
+  mazes = new Map<string, MazeRecord>();
   queue: Promise<unknown> = Promise.resolve();
 
   constructor(state: LoadedCharacterState) {
@@ -32,6 +39,9 @@ class Session implements CharacterView {
     for (const i of state.items) this.items.set(i.id, i);
     for (const s of state.stacks) this.stacks.set(s.key, s);
     for (const g of state.grants) this.grants.set(g.key, g);
+    for (const s of state.sales ?? []) this.sales.set(s.id, s);
+    this.shop = state.shops?.[0];
+    for (const m of state.mazes ?? []) this.mazes.set(m.mazeKey, m);
   }
 
   apply(changes: readonly Change[]) {
@@ -50,6 +60,17 @@ class Session implements CharacterView {
           break;
         case 'grants':
           if (ch.op === 'put') this.grants.set(ch.value.key, ch.value);
+          break;
+        case 'sales':
+          if (ch.op === 'put') this.sales.set(ch.value.id, ch.value);
+          else this.sales.delete(ch.key);
+          break;
+        case 'shops':
+          this.shop = ch.op === 'put' ? ch.value : undefined;
+          break;
+        case 'mazes':
+          if (ch.op === 'put') this.mazes.set(ch.value.mazeKey, ch.value);
+          else this.mazes.delete(ch.key.slice(ch.key.indexOf('|') + 1));
           break;
         case 'ledger':
           break;
@@ -159,8 +180,12 @@ export class CommandProcessor {
       if (ch.store === 'items') {
         if (ch.op === 'delete') itemsOut.push(ch.key);
         else {
+          // Món mới vào balo → itemsIn; đổi trạng thái OWNED↔SOLD → in/out. Món nhặt rồi tự bán ngay: cả in lẫn out.
           const before = s.items.get(ch.value.id);
-          if (!before || before.state !== ch.value.state) (ch.value.state === 'OWNED' ? itemsIn : itemsOut).push(ch.value.id);
+          if (!before) {
+            itemsIn.push(ch.value.id);
+            if (ch.value.state !== 'OWNED') itemsOut.push(ch.value.id);
+          } else if (before.state !== ch.value.state) (ch.value.state === 'OWNED' ? itemsIn : itemsOut).push(ch.value.id);
         }
       }
       if (ch.store === 'stacks' && ch.op === 'put') {

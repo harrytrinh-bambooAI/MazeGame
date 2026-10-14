@@ -23,10 +23,10 @@ export class BootScene extends Phaser.Scene {
     makePlaceholders(this);
     createAnimations(this);
     const app = this.registry.get('app') as App;
-    const start = ({ charId, levelId }: { charId: string; levelId: string }) => {
+    const start = (data: { charId: string; levelId: string; resume?: { runId: string; state: unknown } }) => {
       this.scene.stop('Hud');
       this.scene.stop('Maze');
-      this.scene.launch('Maze', { app, charId, levelId });
+      this.scene.launch('Maze', { app, ...data });
     };
     app.bus.on('startLevel', start);
     app.bus.on('quitToTitle', () => {

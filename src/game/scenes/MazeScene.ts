@@ -3,17 +3,18 @@ import Phaser from 'phaser';
 import type { App } from '@/app/App';
 import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
-import { finalStats } from '@/domain/character/stats';
+import { characterStats } from '@/domain/items/equipment';
 import { TILE } from '@/sim/grid';
-import { parseAsciiLevel } from '@/sim/level';
+import { levelRegion, resolveLevel } from '@/sim/resolveLevel';
 import type { SimEvent } from '@/sim/types';
-import { STEP_MS, World } from '@/sim/world';
+import { STEP_MS, World, type WorldSnapshot } from '@/sim/world';
 import { createAnimations, queueBundle } from '../assets/AssetLoader';
 import { Sfx } from '../audio/Sfx';
-import { RES } from '../config';
+import { DEPTH, RES } from '../config';
 import { PerfMonitor } from '../dev/PerfMonitor';
 import { InputMap } from '../input/InputMap';
-import { EnemyView, HeroView } from '../view/ActorView';
+import { BossView, EnemyView, HeroView } from '../view/ActorView';
+import { FogView } from '../view/FogView';
 import { FxView } from '../view/FxView';
 import { LevelView } from '../view/LevelView';
 
@@ -21,9 +22,14 @@ export interface MazeSceneData {
   app: App;
   charId: string;
   levelId: string;
+  /** Tiếp tục lượt chơi dở: giữ runId (khóa thưởng không đổi → không nhận trùng) + ảnh chụp trạng thái. */
+  resume?: { runId: string; state: unknown };
 }
 
+const AUTOSAVE_MS = 30_000;
+
 const MAX_STEPS_PER_FRAME = 6;
+const MAX_STEPS_FAST = 40;
 
 export class MazeScene extends Phaser.Scene {
   app!: App;
@@ -35,6 +41,12 @@ export class MazeScene extends Phaser.Scene {
   private heroView!: HeroView;
   private enemyViews = new Map<number, EnemyView>();
   private fx!: FxView;
+  private fog!: FogView;
+  private bossView: BossView | null = null;
+  private slowGfx!: Phaser.GameObjects.Graphics;
+  private slowDrawn = 0;
+  private stunTipShown = false;
+  private lastSaveAt = 0;
   private sfx!: Sfx;
   private acc = 0;
   private paused = false;
@@ -43,6 +55,8 @@ export class MazeScene extends Phaser.Scene {
   private unsubs: (() => void)[] = [];
   /** Bật bởi hook test: anh hùng không mất máu. */
   god = false;
+  /** Hook test: tua nhanh mô phỏng (1 = thời gian thật). */
+  timeScale = 1;
 
   constructor() {
     super('Maze');
@@ -55,33 +69,47 @@ export class MazeScene extends Phaser.Scene {
     this.paused = false;
     this.finished = false;
     this.enemyViews.clear();
-    this.runId = uuidFrom(new Rng(`${data.charId}:${data.levelId}:${Date.now()}`));
+    this.runId = data.resume?.runId ?? uuidFrom(new Rng(`${data.charId}:${data.levelId}:${Date.now()}`));
+    this.lastSaveAt = 0;
   }
 
   preload() {
-    const level = this.app.content.levels.get(this.data_.levelId)!;
-    queueBundle(this, level.regionId);
+    queueBundle(this, levelRegion(this.app.content, this.data_.levelId));
   }
 
   create() {
     createAnimations(this);
     const { app } = this;
     const content = app.content;
-    const levelData = content.levels.get(this.data_.levelId)!;
-    const level = parseAsciiLevel(levelData.id, levelData.regionId, levelData.level, levelData.rows);
     const char = app.service.view(this.data_.charId)!.character;
-    const cls = content.classes.get(char.classId)!;
+    const resolved = resolveLevel(content, this.data_.levelId, char.level);
+    const level = resolved.level;
+    app.setRunName(resolved.name);
     this.world = new World(level, content, {
       seed: this.runId,
-      heroStats: finalStats(cls, content.progression, char.level, []),
+      heroStats: characterStats(content, char, app.service.view(this.data_.charId)!.items),
     });
 
-    this.levelView = new LevelView(this, this.world, `tiles_${levelData.regionId}`);
+    if (this.data_.resume?.state) {
+      try {
+        this.world.restore(this.data_.resume.state as WorldSnapshot);
+        app.toast('Tiếp tục hành trình từ điểm an toàn gần nhất.', 'info');
+      } catch (e) {
+        console.warn('Không khôi phục được lượt chơi dở', e);
+      }
+    }
+    this.levelView = new LevelView(this, this.world, `tiles_${level.regionId}`);
     const heroAtlas = `${char.classId}_${char.gender === 'male' ? 'm' : 'f'}`;
     this.heroView = new HeroView(this, this.textures.exists(heroAtlas) ? heroAtlas : 'guardian_m', this.world.hero);
     for (const e of this.world.enemies) this.enemyViews.set(e.uid, new EnemyView(this, e));
     const shooter = this.world.enemies.find((e) => e.def.attack.projectileSpeed)?.def.atlas ?? null;
     this.fx = new FxView(this, shooter);
+    this.fog = new FogView(this, this.world);
+    this.bossView = null;
+    this.slowDrawn = 0;
+    this.stunTipShown = false;
+    if (this.world.boss) this.bossView = new BossView(this, 'boss_moss_bear-0', this.world.boss);
+    this.slowGfx = this.add.graphics().setDepth(DEPTH.floorObjects + 2);
     this.sfx = new Sfx(this);
 
     const cam = this.cameras.main;
@@ -90,7 +118,7 @@ export class MazeScene extends Phaser.Scene {
     cam.setBounds(-TILE * 3, -TILE * 2.5, level.grid.w * TILE + TILE * 6, level.grid.h * TILE + TILE * 5);
     cam.startFollow(this.heroView.sprite, false, 0.14, 0.14, 0, 30);
     cam.setDeadzone(48, 32);
-    cam.setBackgroundColor(0x0d1a12);
+    cam.setBackgroundColor(0x080a12);
 
     this.input2 = new InputMap(this);
     this.input2.onPause = () => app.pause();
@@ -104,6 +132,7 @@ export class MazeScene extends Phaser.Scene {
         this.acc = 0;
       }),
       app.bus.on('levelUp', () => this.onLevelUp()),
+      app.bus.on('saveNow', () => this.saveProgress()),
     );
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       for (const u of this.unsubs) u();
@@ -118,27 +147,34 @@ export class MazeScene extends Phaser.Scene {
     this.perf.record(delta);
     if (this.paused || this.finished) return;
     const t0 = performance.now();
-    this.acc += Math.min(delta, 100);
+    this.acc += Math.min(delta, 100) * this.timeScale;
+    const maxSteps = this.timeScale > 1 ? MAX_STEPS_FAST : MAX_STEPS_PER_FRAME;
     let steps = 0;
-    while (this.acc >= STEP_MS && steps < MAX_STEPS_PER_FRAME) {
+    while (this.acc >= STEP_MS && steps < maxSteps) {
       if (this.god) this.world.hero.hp = this.world.hero.maxHp;
+      this.events.emit('prestep');
       this.world.step(this.input2.consume());
       for (const ev of this.world.drainEvents()) this.onSimEvent(ev);
       this.acc -= STEP_MS;
       steps++;
     }
-    if (steps === MAX_STEPS_PER_FRAME) this.acc = 0; // máy quá chậm: bỏ nợ thời gian thay vì "tua nhanh"
+    if (steps === maxSteps) this.acc = 0;
+    if (this.world.time - this.lastSaveAt >= AUTOSAVE_MS) this.saveProgress(); // máy quá chậm: bỏ nợ thời gian thay vì "tua nhanh"
     const alpha = this.acc / STEP_MS;
     const now = this.world.time;
     this.heroView.update(this.world.hero, alpha, now);
     for (const e of this.world.enemies) {
       let v = this.enemyViews.get(e.uid);
       if (!v) this.enemyViews.set(e.uid, (v = new EnemyView(this, e)));
-      if (v.update(e, alpha, now) && !e.alive) this.enemyViews.delete(e.uid);
+      if (v.update(e, alpha, now, this.world.vision.isVisible(e.pos.x, e.pos.y)) && !e.alive) this.enemyViews.delete(e.uid);
     }
+    const boss = this.world.boss;
+    if (boss && this.bossView) this.bossView.update(boss, alpha, now, this.world.vision.isVisible(boss.pos.x, boss.pos.y));
+    if (this.world.slowTiles.size !== this.slowDrawn) this.drawSlowZones();
     this.fx.syncProjectiles(this.world.projectiles, alpha);
     this.fx.update(now);
     this.levelView.sync();
+    this.fog.update();
     this.perf.recordWork(performance.now() - t0);
   }
 
@@ -238,19 +274,84 @@ export class MazeScene extends Phaser.Scene {
       case 'safeEntered':
         sfx.heal();
         void app.atSafePoint();
+        this.saveProgress();
         if (this.world.time > 100) app.toast('Điểm an toàn: hồi phục & đã lưu.', 'info');
         break;
+      case 'exitLocked':
+        sfx.locked();
+        app.toast('Cổng còn bị Bóng Tối khóa — hãy thanh tẩy Gấu Rêu trước!', 'warn');
+        break;
+      case 'bossAwake':
+        app.toast(`${ev.name} thức giấc! Đi ra khỏi vùng cam để né đòn.`, 'warn');
+        this.cameras.main.shake(400, 0.006);
+        this.events.emit('bossAwake');
+        break;
+      case 'bossHit':
+        fx.number(ev.x, ev.y - 40, ev.exposed ? `${ev.damage}!` : String(ev.damage), ev.exposed ? '#FFD23F' : '#FFFFFF', ev.exposed);
+        fx.burst(ev.x, ev.y - 20, ev.exposed ? 0xc08bff : 0x2de2ff, ev.exposed ? 14 : 8);
+        this.bossView?.flash(now);
+        sfx.hit();
+        break;
+      case 'bossPhase':
+        app.toast('Gấu Rêu biến hình! Coi chừng Pháo Bào Tử và rêu tối làm chậm.', 'warn');
+        this.cameras.main.shake(600, 0.006);
+        break;
+      case 'bossStunned':
+        fx.burst(ev.x, ev.y, 0xffd23f, 20);
+        this.cameras.main.shake(250, 0.008);
+        sfx.clang();
+        if (!this.stunTipShown) {
+          this.stunTipShown = true;
+          app.toast('Gấu đâm vào cột và bị choáng — lõi lộ ra, đánh ngay!', 'reward');
+        }
+        break;
+      case 'bossSlam':
+        this.cameras.main.shake(220, 0.007);
+        fx.burst(ev.x, ev.y, 0x9bff3c, 14);
+        break;
+      case 'bossSpore':
+        fx.burst(ev.x, ev.y, 0x9bff3c, 10);
+        break;
+      case 'bossDefeated':
+        sfx.levelUp();
+        fx.burst(ev.x, ev.y, 0x2de2ff, 40);
+        app.toast('THANH TẨY! Gấu Rêu trở lại làm hộ vệ của rừng.', 'level');
+        void app.bossDefeated({ bossId: ev.bossId, key: this.key(ev.spawnId), regionId: this.world.level.regionId, level: ev.level }).then((r) => {
+          if (!r) return;
+          fx.number(ev.x, ev.y - 60, `+${r.exp} EXP`, '#9BFF3C', true);
+          this.time.delayedCall(250, () => fx.number(ev.x, ev.y - 30, `+${r.gold} vàng`, '#FFD23F', true));
+        });
+        break;
       case 'hint':
+        if (ev.text === 'nightfall') app.toast('Màn đêm buông xuống — tầm nhìn thu hẹp. Đi gần trạm an toàn để thấy rõ hơn.', 'warn');
+        else if (ev.text === 'daybreak') app.toast('Trời sáng rồi!', 'info');
+        break;
       case 'enemyAttack':
         break;
     }
   }
 
+  /** Lưu lượt chơi dở (nền, không chặn khung hình). */
+  saveProgress() {
+    if (!this.world || this.finished) return;
+    this.lastSaveAt = this.world.time;
+    void this.app.saveMaze(this.data_.levelId, this.runId, this.world.snapshot());
+  }
+
+  /** Rêu tối GĐ2: mảng tím #8A2BE2 mờ (bảng boss). */
+  private drawSlowZones() {
+    const g = this.slowGfx.clear();
+    const { w } = this.world.grid;
+    g.fillStyle(0x8a2be2, 0.45);
+    for (const i of this.world.slowTiles) g.fillRect((i % w) * TILE, Math.floor(i / w) * TILE, TILE, TILE);
+    this.slowDrawn = this.world.slowTiles.size;
+    this.tweens.add({ targets: g, alpha: { from: 0, to: 1 }, duration: 600 });
+  }
+
   private onLevelUp() {
     const char = this.app.character;
     if (!char) return;
-    const cls = this.app.content.classes.get(char.classId)!;
-    const s = finalStats(cls, this.app.content.progression, char.level, []);
+    const s = characterStats(this.app.content, char, this.app.service.view(char.id)!.items);
     const h = this.world.hero;
     Object.assign(h, { maxHp: s.hp, hp: s.hp, maxMana: s.mana, mana: s.mana, atk: s.atk, def: s.def, speed: s.speed });
     this.fx.burst(h.pos.x, h.pos.y, 0xffd23f, 24);

@@ -3,14 +3,30 @@
 import type { Content } from '@/content';
 import { Rng } from '@/core/rng';
 import { mitigate, type Stats } from '@/domain/character/stats';
+import { Boss } from './boss';
 import { Enemy, getBehavior } from './enemy';
 import { FlowField } from './flowField';
 import { Grid, Tile, TILE, type Vec } from './grid';
 import { Hero } from './hero';
 import type { LevelDef, Spawn } from './level';
 import type { HeroInput, SimEvent } from './types';
+import { clockAt, DAY_NIGHT, Vision, type ClockState } from './vision';
 
 export const STEP_MS = 1000 / 60;
+
+export interface WorldSnapshot {
+  v: 1;
+  time: number;
+  hero: { x: number; y: number; hp: number; mana: number; keys: number };
+  checkpoint: Vec;
+  openedDoors: string[];
+  openedChests: string[];
+  takenKeys: string[];
+  defeated: string[];
+  explored?: string;
+  bossDefeated?: boolean;
+  bossPhase2?: boolean;
+}
 
 export interface Projectile {
   id: number;
@@ -56,6 +72,16 @@ export class World {
   readonly traps: Trap[] = [];
   readonly safes: Spawn[] = [];
   readonly exits: Spawn[] = [];
+  boss: Boss | null = null;
+  private pillars = new Set<number>();
+  /** Ô rêu tối đang bật (đi chậm). */
+  readonly slowTiles = new Set<number>();
+  private mossSpawns: Spawn[] = [];
+  readonly vision: Vision;
+  readonly hasDayNight: boolean;
+  clock: ClockState;
+  /** Bán kính nhìn hiện tại (ô) — co giãn mượt theo ngày đêm. */
+  visionRadius: number = DAY_NIGHT.dayRadius;
   time = 0;
   tick = 0;
   private events: SimEvent[] = [];
@@ -99,11 +125,40 @@ export class World {
         case 'exit':
           this.exits.push(s);
           break;
+        case 'boss':
+          this.boss = new Boss(level.level, center(s), s.id);
+          break;
+        case 'pillar':
+          this.pillars.add(s.ty * level.grid.w + s.tx);
+          break;
+        case 'moss':
+          this.mossSpawns.push(s);
+          break;
         case 'hero':
           break;
       }
     }
     this.flow.update(Grid.tileOf(this.hero.pos.x), Grid.tileOf(this.hero.pos.y), true);
+    this.hasDayNight = content.regionById.get(level.regionId)?.hasDayNight ?? false;
+    this.clock = clockAt(0, this.hasDayNight);
+    this.vision = new Vision(this.grid, [
+      ...this.safes.map((s) => ({ pos: center(s), radius: 2.5 })),
+      ...this.exits.map((s) => ({ pos: center(s), radius: 2 })),
+      // Phòng boss luôn sáng — trẻ phải thấy rõ đòn và cột để nấp.
+      ...level.spawns.filter((s) => s.kind === 'boss').map((s) => ({ pos: center(s), radius: 9 })),
+    ]);
+    this.updateVision();
+  }
+
+  private updateVision() {
+    const prevNight = this.clock.phase === 'night' || this.clock.phase === 'dusk';
+    this.clock = clockAt(this.time, this.hasDayNight);
+    const nowNight = this.clock.phase === 'night' || this.clock.phase === 'dusk';
+    if (nowNight !== prevNight) this.emit({ type: 'hint', text: nowNight ? 'nightfall' : 'daybreak' });
+    const target = DAY_NIGHT.dayRadius + (DAY_NIGHT.nightRadius - DAY_NIGHT.dayRadius) * this.clock.nightness;
+    // Làm tròn 0,5 ô để không tính lại tầm nhìn mỗi bước khi đang co giãn.
+    this.visionRadius = Math.round(target * 2) / 2;
+    this.vision.update(this.hero.pos, this.visionRadius);
   }
 
   emit(e: SimEvent) {
@@ -128,12 +183,24 @@ export class World {
       e.prev.x = e.pos.x;
       e.prev.y = e.pos.y;
     }
+    if (this.boss) {
+      this.boss.prev.x = this.boss.pos.x;
+      this.boss.prev.y = this.boss.pos.y;
+    }
     this.updateHero(input, dt);
     this.flow.update(Grid.tileOf(h.pos.x), Grid.tileOf(h.pos.y));
-    for (const e of this.enemies) if (e.alive) getBehavior(e.def.behavior)(e, this, dt);
+    // Quái ở xa và chưa phát hiện người chơi thì "ngủ" — mê cung lớn trăm quái vẫn nhẹ.
+    const wake = 16 * TILE;
+    for (const e of this.enemies) {
+      if (!e.alive) continue;
+      if (!e.aggro && Math.abs(e.pos.x - h.pos.x) + Math.abs(e.pos.y - h.pos.y) > wake * 1.4) continue;
+      getBehavior(e.def.behavior)(e, this, dt);
+    }
+    if (this.boss) this.boss.update(this, dt);
     this.separate();
     this.updateProjectiles(dt);
     this.updateTraps();
+    this.updateVision();
   }
 
   // ------------------------------------------------------------------ anh hùng
@@ -179,7 +246,8 @@ export class World {
     if (now < h.knock.until) {
       this.grid.moveCircle(h.pos, h.radius, (h.knock.vx * dt) / 1000, (h.knock.vy * dt) / 1000);
     } else if (h.state !== 'hurt') {
-      const factor = h.state === 'attack' ? cfg.sword.moveFactor : 1;
+      const slow = this.slowTiles.has(Grid.tileOf(h.pos.y) * this.grid.w + Grid.tileOf(h.pos.x)) ? 0.55 : 1;
+      const factor = (h.state === 'attack' ? cfg.sword.moveFactor : 1) * slow;
       const step = (h.speed * factor * dt) / 1000;
       if (len > 0.1) {
         if (h.state !== 'attack') h.setFacing(mx, my);
@@ -218,6 +286,11 @@ export class World {
         best = e;
       }
     }
+    const b = this.boss;
+    if (b?.alive && b.state !== 'dormant') {
+      const d = Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y);
+      if (d <= range + b.radius && (!best || d < bestScore)) best = b as unknown as Enemy;
+    }
     if (best) h.setFacing(best.pos.x - h.pos.x, best.pos.y - h.pos.y);
   }
 
@@ -235,6 +308,29 @@ export class World {
       if (!this.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y)) continue;
       this.hitEnemy(e, h.atk, h.pos, sw.knockback, sw.hitstopMs);
     }
+    const b = this.boss;
+    if (b?.alive) {
+      const dx = b.pos.x - h.pos.x;
+      const dy = b.pos.y - h.pos.y;
+      const d = Math.hypot(dx, dy);
+      if (d <= sw.range + b.radius && (d <= b.radius || (dx * h.facing.x + dy * h.facing.y) / d >= halfArc)) {
+        if (b.invulnerable) this.emit({ type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+        else {
+          const exposed = b.exposed;
+          const dmg = b.takeHit(this, Math.round(h.atk * (0.9 + this.rng.next() * 0.2)));
+          this.emit({ type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive });
+        }
+      }
+    }
+  }
+
+  isPillar(tx: number, ty: number): boolean {
+    return this.pillars.has(ty * this.grid.w + tx);
+  }
+
+  /** GĐ2 boss: rêu tối lan ra các góc. */
+  spawnSlowZones() {
+    for (const m of this.mossSpawns) this.slowTiles.add(m.ty * this.grid.w + m.tx);
   }
 
   hitEnemy(e: Enemy, atk: number, from: Vec, knockback: number, hitstopMs: number) {
@@ -305,6 +401,7 @@ export class World {
     h.iframesUntil = this.time + 2000;
     h.setState('idle', this.time);
     for (const e of this.enemies) e.reset(this.time);
+    this.boss?.reset(this.time);
     this.projectiles.length = 0;
     this.emit({ type: 'heroRespawn' });
   }
@@ -359,12 +456,16 @@ export class World {
         h.keys--;
         this.grid.set(door.tx, door.ty, Tile.Floor);
         this.flow.update(Grid.tileOf(h.pos.x), Grid.tileOf(h.pos.y), true);
+        this.vision.bakeStatic();
         this.emit({ type: 'doorOpened', spawnId: door.id });
       } else this.emit({ type: 'doorLocked', spawnId: door.id });
       return;
     }
     const exit = this.exits.find(near);
-    if (exit) this.emit({ type: 'exitReached', spawnId: exit.id });
+    if (exit) {
+      if (this.boss?.alive) this.emit({ type: 'exitLocked', spawnId: exit.id });
+      else this.emit({ type: 'exitReached', spawnId: exit.id });
+    }
   }
 
   /** Vật tương tác được đang ở gần (để HUD hiện "Nhấn E"). */
@@ -491,6 +592,53 @@ export class World {
     const e = new Enemy(uid, `dev${uid}`, def, this.level.level, center({ tx, ty }));
     this.enemies.push(e);
     return e;
+  }
+
+  /** Ảnh chụp trạng thái để lưu khi đang chơi dở (bố cục sinh lại từ seed, chỉ lưu phần thay đổi). */
+  snapshot(): WorldSnapshot {
+    const h = this.hero;
+    return {
+      v: 1,
+      time: Math.round(this.time),
+      hero: { x: Math.round(h.pos.x), y: Math.round(h.pos.y), hp: h.hp, mana: h.mana, keys: h.keys },
+      checkpoint: { x: h.checkpoint.x, y: h.checkpoint.y },
+      openedDoors: this.doors.filter((d) => this.grid.get(d.tx, d.ty) !== Tile.Door).map((d) => d.id),
+      openedChests: this.chests.filter((c) => c.opened).map((c) => c.spawn.id),
+      takenKeys: this.level.spawns.filter((s) => s.kind === 'key' && !this.keysOnGround.includes(s)).map((s) => s.id),
+      defeated: this.enemies.filter((e) => !e.alive).map((e) => e.spawnId),
+      explored: this.vision.exploredBase64(),
+      bossDefeated: this.boss ? !this.boss.alive : undefined,
+      bossPhase2: this.boss?.phase === 2 || undefined,
+    };
+  }
+
+  restore(s: WorldSnapshot) {
+    const h = this.hero;
+    this.time = s.time;
+    h.checkpoint = { ...s.checkpoint };
+    // Vào lại luôn ở điểm an toàn gần nhất (an toàn hơn vị trí cũ có thể đang giữa trận).
+    h.pos = { ...s.checkpoint };
+    h.prev = { ...s.checkpoint };
+    h.hp = Math.max(1, Math.min(h.maxHp, s.hero.hp));
+    h.mana = Math.min(h.maxMana, s.hero.mana);
+    h.keys = s.hero.keys;
+    for (const id of s.openedDoors) {
+      const d = this.doors.find((x) => x.id === id);
+      if (d) this.grid.set(d.tx, d.ty, Tile.Floor);
+    }
+    for (const c of this.chests) if (s.openedChests.includes(c.spawn.id)) c.opened = true;
+    for (let i = this.keysOnGround.length - 1; i >= 0; i--) if (s.takenKeys.includes(this.keysOnGround[i]!.id)) this.keysOnGround.splice(i, 1);
+    for (const e of this.enemies) if (s.defeated.includes(e.spawnId)) e.setState('dead', this.time);
+    this.flow.update(Grid.tileOf(h.pos.x), Grid.tileOf(h.pos.y), true);
+    if (s.explored) this.vision.loadExplored(s.explored);
+    if (this.boss && s.bossDefeated) this.boss.set('defeated', this.time);
+    else if (this.boss && s.bossPhase2) {
+      this.boss.phase = 2;
+      this.spawnSlowZones();
+      this.boss.reset(this.time);
+    }
+    this.vision.bakeStatic();
+    this.updateVision();
   }
 
   get aliveEnemies() {

@@ -1,0 +1,8 @@
+{
+  "_note": "Nhiệm vụ mốc mở tính năng (Input 11.4, 16.2). Hệ nhiệm vụ đầy đủ ở E10.",
+  "workshop": {
+    "id": "workshop_unlock", "name": "Ánh Lửa Trong Xưởng", "requiresBoss": "moss_bear",
+    "grantFlags": ["workshop_unlocked", "recipe:moss_weapon", "recipe:moss_armor"],
+    "tutorialRecipe": "tutorial_moss"
+  }
+}

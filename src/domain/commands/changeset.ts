@@ -1,6 +1,16 @@
 // Trình dựng thay đổi cho handler: đọc qua lớp phủ (view + thay đổi đang dựng), cuối cùng
 // xuất danh sách Change nguyên tử. Không bao giờ sửa view gốc.
-import type { Change, CharacterRecord, GrantRecord, ItemRecord, StackRecord } from '../records';
+import {
+  mazeId,
+  type Change,
+  type CharacterRecord,
+  type GrantRecord,
+  type ItemRecord,
+  type MazeRecord,
+  type SaleRecord,
+  type ShopRecord,
+  type StackRecord,
+} from '../records';
 import type { CharacterView, CommandContext, DomainEvent, HandlerOutput } from './types';
 
 export class ChangeSet {
@@ -9,6 +19,11 @@ export class ChangeSet {
   private items = new Map<string, ItemRecord>();
   private stacks = new Map<string, number>();
   private grants: GrantRecord[] = [];
+  private sales = new Map<string, SaleRecord>();
+  private shopRec: ShopRecord | undefined;
+  private shopDirty = false;
+  /** mazeKey → bản ghi mới, hoặc null = xóa. */
+  private mazes = new Map<string, MazeRecord | null>();
   readonly events: DomainEvent[] = [];
 
   constructor(
@@ -16,6 +31,12 @@ export class ChangeSet {
     private ctx: CommandContext,
   ) {
     this.char = structuredClone(view.character) as CharacterRecord;
+    this.shopRec = view.shop ? (structuredClone(view.shop) as ShopRecord) : undefined;
+  }
+
+  /** Trạng thái gốc (chỉ đọc) trước lệnh. */
+  get baseView(): CharacterView {
+    return this.view;
   }
 
   get character(): Readonly<CharacterRecord> {
@@ -65,6 +86,53 @@ export class ChangeSet {
     this.items.set(item.id, item);
   }
 
+  /** Món đã sửa trong lệnh này (để duyệt cùng view gốc). */
+  touchedItems(): IterableIterator<ItemRecord> {
+    return this.items.values();
+  }
+
+  getSale(id: string): Readonly<SaleRecord> | undefined {
+    return this.sales.get(id) ?? this.view.sales.get(id);
+  }
+
+  putSale(sale: SaleRecord): void {
+    this.sales.set(sale.id, sale);
+  }
+
+  /** Bản nháp cửa hàng (sửa trực tiếp rồi gọi putShop). */
+  get shop(): ShopRecord | undefined {
+    return this.shopRec;
+  }
+
+  putShop(shop: ShopRecord): void {
+    this.shopRec = shop;
+    this.shopDirty = true;
+  }
+
+  getMaze(mazeKey: string): Readonly<MazeRecord> | undefined {
+    const m = this.mazes.get(mazeKey);
+    return m === null ? undefined : (m ?? this.view.mazes.get(mazeKey));
+  }
+
+  putMaze(maze: MazeRecord): void {
+    this.mazes.set(maze.mazeKey, maze);
+  }
+
+  deleteMaze(mazeKey: string): void {
+    this.mazes.set(mazeKey, null);
+  }
+
+  hasFlag(flag: string): boolean {
+    return this.char.flags[flag] === true;
+  }
+
+  setFlags(add: readonly string[], remove: readonly string[] = []): void {
+    const flags = { ...this.char.flags };
+    for (const f of remove) delete flags[f];
+    for (const f of add) flags[f] = true;
+    this.patchCharacter({ flags });
+  }
+
   isGranted(key: string): boolean {
     return this.view.grants.has(key) || this.grants.some((g) => g.key === key);
   }
@@ -87,6 +155,12 @@ export class ChangeSet {
       out.push({ store: 'stacks', op: 'put', value: rec });
     }
     for (const g of this.grants) out.push({ store: 'grants', op: 'put', value: g });
+    for (const sale of this.sales.values()) out.push({ store: 'sales', op: 'put', value: sale });
+    if (this.shopDirty && this.shopRec) out.push({ store: 'shops', op: 'put', value: this.shopRec });
+    for (const [key, m] of this.mazes) {
+      if (m) out.push({ store: 'mazes', op: 'put', value: m });
+      else if (this.view.mazes.has(key)) out.push({ store: 'mazes', op: 'delete', key: mazeId(this.char.id, key) });
+    }
     return out;
   }
 

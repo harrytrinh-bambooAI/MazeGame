@@ -1,6 +1,17 @@
 // Đóng gói / kiểm tra / nâng phiên bản dữ liệu save.
 import { z } from 'zod';
-import { CharacterRecord, GrantRecord, ItemRecord, LedgerRecord, SAVE_VERSION, StackRecord } from '@/domain/records';
+import {
+  CharacterRecord,
+  DEFAULT_AUTOSELL,
+  GrantRecord,
+  ItemRecord,
+  LedgerRecord,
+  MazeRecord,
+  SAVE_VERSION,
+  SaleRecord,
+  ShopRecord,
+  StackRecord,
+} from '@/domain/records';
 import type { SaveBundle, SaveData } from './types';
 
 /** FNV-1a 32-bit, đủ để phát hiện hỏng dữ liệu (không phải bảo mật). */
@@ -22,7 +33,24 @@ export interface Migration {
   from: number;
   migrate(data: Record<string, unknown[]>): Record<string, unknown[]>;
 }
-export const MIGRATIONS: Migration[] = [];
+export const MIGRATIONS: Migration[] = [
+  {
+    // v1 → v2 (E7–E9): thêm thuộc tính phụ/giá đã trả/cờ "không cần" cho món, chính sách tự bán (mặc định tắt),
+    // và các store mới.
+    from: 1,
+    migrate(d) {
+      const obj = (x: unknown) => x as Record<string, unknown>;
+      return {
+        ...d,
+        characters: (d['characters'] ?? []).map((c) => ({ autosell: structuredClone(DEFAULT_AUTOSELL), ...obj(c) })),
+        items: (d['items'] ?? []).map((i) => ({ affixes: [], paidPrice: null, junk: false, ...obj(i) })),
+        sales: d['sales'] ?? [],
+        shops: d['shops'] ?? [],
+        mazes: d['mazes'] ?? [],
+      };
+    },
+  },
+];
 
 export function migrateData(data: Record<string, unknown[]>, fromVersion: number, migrations = MIGRATIONS) {
   let v = fromVersion;
@@ -42,6 +70,9 @@ const SaveDataSchema = z.object({
   stacks: z.array(StackRecord),
   ledger: z.array(LedgerRecord),
   grants: z.array(GrantRecord),
+  sales: z.array(SaleRecord),
+  shops: z.array(ShopRecord),
+  mazes: z.array(MazeRecord),
 });
 
 export class SaveFormatError extends Error {}
@@ -73,10 +104,14 @@ export function validateData(data: SaveData): string[] {
   const chars = new Set(data.characters.map((c) => c.id));
   const itemIds = new Set(data.items.map((i) => i.id));
   for (const it of data.items) if (!chars.has(it.charId)) errors.push(`Vật phẩm ${it.id} không có chủ`);
+  const owned = new Map(data.items.map((i) => [i.id, i]));
   for (const c of data.characters) {
     for (const [slot, id] of Object.entries(c.equipment)) {
       if (!itemIds.has(id)) errors.push(`${c.name}: ô ${slot} trỏ tới vật phẩm không tồn tại`);
+      else if (owned.get(id)!.state !== 'OWNED' || owned.get(id)!.charId !== c.id) errors.push(`${c.name}: ô ${slot} trỏ tới món không sở hữu`);
     }
   }
+  for (const s of data.sales) if (!itemIds.has(s.itemId)) errors.push(`Lịch sử bán ${s.id}: món không tồn tại`);
+  for (const r of [...data.sales, ...data.shops, ...data.mazes]) if (!chars.has(r.charId)) errors.push('Bản ghi không có chủ');
   return errors;
 }

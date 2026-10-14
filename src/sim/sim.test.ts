@@ -165,3 +165,25 @@ describe('tương tác', () => {
     expect(events.some((e) => e.type === 'exitReached')).toBe(true);
   });
 });
+
+describe('lưu giữa màn', () => {
+  it('snapshot → restore giữ cửa, rương, chìa, quái đã hạ; vào lại ở điểm an toàn', () => {
+    const rows = ['#########', '#P.K.C.W#', '###D#####', '#..X....#', '#########'];
+    const a = world(rows);
+    a.hero.keys = 1;
+    a.grid.set(3, 2, Tile.Floor);
+    a.chests[0]!.opened = true;
+    a.keysOnGround.length = 0;
+    a.enemies[0]!.setState('dead', 0);
+    a.step(NO_INPUT);
+    const snap = JSON.parse(JSON.stringify(a.snapshot()));
+    const b = world(rows);
+    b.restore(snap);
+    expect(b.grid.get(3, 2)).toBe(Tile.Floor);
+    expect(b.chests[0]!.opened).toBe(true);
+    expect(b.keysOnGround).toHaveLength(0);
+    expect(b.aliveEnemies).toBe(0);
+    expect(b.hero.keys).toBe(1);
+    expect(b.hero.pos).toEqual(b.hero.checkpoint);
+  });
+});

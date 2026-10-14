@@ -11,6 +11,42 @@
   },
   "atlases": [
     {
+      "key": "boss_moss_bear-0",
+      "group": "boss_moss_bear",
+      "png": {
+        "1": "atlases/boss_moss_bear-0.png",
+        "2": "atlases/boss_moss_bear-0@2x.png"
+      },
+      "json": {
+        "1": "atlases/boss_moss_bear-0.json",
+        "2": "atlases/boss_moss_bear-0@2x.json"
+      }
+    },
+    {
+      "key": "boss_moss_bear-1",
+      "group": "boss_moss_bear",
+      "png": {
+        "1": "atlases/boss_moss_bear-1.png",
+        "2": "atlases/boss_moss_bear-1@2x.png"
+      },
+      "json": {
+        "1": "atlases/boss_moss_bear-1.json",
+        "2": "atlases/boss_moss_bear-1@2x.json"
+      }
+    },
+    {
+      "key": "boss_moss_bear-2",
+      "group": "boss_moss_bear",
+      "png": {
+        "1": "atlases/boss_moss_bear-2.png",
+        "2": "atlases/boss_moss_bear-2@2x.png"
+      },
+      "json": {
+        "1": "atlases/boss_moss_bear-2.json",
+        "2": "atlases/boss_moss_bear-2@2x.json"
+      }
+    },
+    {
       "key": "creep_bo_phao",
       "group": "creep_bo_phao",
       "png": {
@@ -71,6 +107,18 @@
       }
     },
     {
+      "key": "icons_items",
+      "group": "icons_items",
+      "png": {
+        "1": "atlases/icons_items.png",
+        "2": "atlases/icons_items@2x.png"
+      },
+      "json": {
+        "1": "atlases/icons_items.json",
+        "2": "atlases/icons_items@2x.json"
+      }
+    },
+    {
       "key": "tiles_forest",
       "group": "tiles_forest",
       "png": {
@@ -84,6 +132,590 @@
     }
   ],
   "clips": [
+    {
+      "key": "boss_moss_bear.attack_charge.down",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "attack_charge_down/00",
+        "attack_charge_down/01",
+        "attack_charge_down/02",
+        "attack_charge_down/03"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "hit"
+      }
+    },
+    {
+      "key": "boss_moss_bear.attack_charge.side",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "attack_charge_side/00",
+        "attack_charge_side/01",
+        "attack_charge_side/02",
+        "attack_charge_side/03"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "hit"
+      }
+    },
+    {
+      "key": "boss_moss_bear.attack_charge.up",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "attack_charge_up/00",
+        "attack_charge_up/01",
+        "attack_charge_up/02",
+        "attack_charge_up/03"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "hit"
+      }
+    },
+    {
+      "key": "boss_moss_bear.attack_charge_p2.down",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "attack_charge_p2_down/00",
+        "attack_charge_p2_down/01",
+        "attack_charge_p2_down/02",
+        "attack_charge_p2_down/03"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "hit"
+      }
+    },
+    {
+      "key": "boss_moss_bear.attack_charge_p2.side",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "attack_charge_p2_side/00",
+        "attack_charge_p2_side/01",
+        "attack_charge_p2_side/02",
+        "attack_charge_p2_side/03"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "hit"
+      }
+    },
+    {
+      "key": "boss_moss_bear.attack_charge_p2.up",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "attack_charge_p2_up/00",
+        "attack_charge_p2_up/01",
+        "attack_charge_p2_up/02",
+        "attack_charge_p2_up/03"
+      ],
+      "fps": 14,
+      "loop": true,
+      "events": {
+        "0": "hit"
+      }
+    },
+    {
+      "key": "boss_moss_bear.attack_roar.down",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "attack_roar_down/00",
+        "attack_roar_down/01",
+        "attack_roar_down/02",
+        "attack_roar_down/03"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "boss_moss_bear.attack_slam.down",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "attack_slam_down/00",
+        "attack_slam_down/01",
+        "attack_slam_down/02",
+        "attack_slam_down/03"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "boss_moss_bear.attack_slam.side",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "attack_slam_side/00",
+        "attack_slam_side/01",
+        "attack_slam_side/02",
+        "attack_slam_side/03"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "boss_moss_bear.attack_slam.up",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "attack_slam_up/00",
+        "attack_slam_up/01",
+        "attack_slam_up/02",
+        "attack_slam_up/03"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "boss_moss_bear.defeat.down",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "defeat_down/00",
+        "defeat_down/01",
+        "defeat_down/02",
+        "defeat_down/03",
+        "defeat_down/04",
+        "defeat_down/05",
+        "defeat_down/06",
+        "defeat_down/07"
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.hurt.down",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.hurt.side",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.hurt.up",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.hurt_p2.down",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "hurt_p2_down/00",
+        "hurt_p2_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.hurt_p2.side",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "hurt_p2_side/00",
+        "hurt_p2_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.hurt_p2.up",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "hurt_p2_up/00",
+        "hurt_p2_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.idle.down",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.idle.side",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.idle.up",
+      "atlas": "boss_moss_bear-0",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.idle_p2.down",
+      "atlas": "boss_moss_bear-1",
+      "frames": [
+        "idle_p2_down/00",
+        "idle_p2_down/01",
+        "idle_p2_down/02",
+        "idle_p2_down/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.idle_p2.side",
+      "atlas": "boss_moss_bear-1",
+      "frames": [
+        "idle_p2_side/00",
+        "idle_p2_side/01",
+        "idle_p2_side/02",
+        "idle_p2_side/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.idle_p2.up",
+      "atlas": "boss_moss_bear-1",
+      "frames": [
+        "idle_p2_up/00",
+        "idle_p2_up/01",
+        "idle_p2_up/02",
+        "idle_p2_up/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.move.down",
+      "atlas": "boss_moss_bear-1",
+      "frames": [
+        "move_down/00",
+        "move_down/01",
+        "move_down/02",
+        "move_down/03",
+        "move_down/04",
+        "move_down/05"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.move.side",
+      "atlas": "boss_moss_bear-1",
+      "frames": [
+        "move_side/00",
+        "move_side/01",
+        "move_side/02",
+        "move_side/03",
+        "move_side/04",
+        "move_side/05"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.move.up",
+      "atlas": "boss_moss_bear-1",
+      "frames": [
+        "move_up/00",
+        "move_up/01",
+        "move_up/02",
+        "move_up/03",
+        "move_up/04",
+        "move_up/05"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.move_p2.down",
+      "atlas": "boss_moss_bear-1",
+      "frames": [
+        "move_p2_down/00",
+        "move_p2_down/01",
+        "move_p2_down/02",
+        "move_p2_down/03",
+        "move_p2_down/04",
+        "move_p2_down/05"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.move_p2.side",
+      "atlas": "boss_moss_bear-1",
+      "frames": [
+        "move_p2_side/00",
+        "move_p2_side/01",
+        "move_p2_side/02",
+        "move_p2_side/03",
+        "move_p2_side/04",
+        "move_p2_side/05"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.move_p2.up",
+      "atlas": "boss_moss_bear-1",
+      "frames": [
+        "move_p2_up/00",
+        "move_p2_up/01",
+        "move_p2_up/02",
+        "move_p2_up/03",
+        "move_p2_up/04",
+        "move_p2_up/05"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.phase_change.down",
+      "atlas": "boss_moss_bear-1",
+      "frames": [
+        "phase_change_down/00",
+        "phase_change_down/01",
+        "phase_change_down/02",
+        "phase_change_down/03",
+        "phase_change_down/04",
+        "phase_change_down/05",
+        "phase_change_down/06",
+        "phase_change_down/07"
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.stunned.down",
+      "atlas": "boss_moss_bear-1",
+      "frames": [
+        "stunned_down/00",
+        "stunned_down/01",
+        "stunned_down/02",
+        "stunned_down/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.stunned.side",
+      "atlas": "boss_moss_bear-1",
+      "frames": [
+        "stunned_side/00",
+        "stunned_side/01",
+        "stunned_side/02",
+        "stunned_side/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.stunned.up",
+      "atlas": "boss_moss_bear-1",
+      "frames": [
+        "stunned_up/00",
+        "stunned_up/01",
+        "stunned_up/02",
+        "stunned_up/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.stunned_p2.down",
+      "atlas": "boss_moss_bear-1",
+      "frames": [
+        "stunned_p2_down/00",
+        "stunned_p2_down/01",
+        "stunned_p2_down/02",
+        "stunned_p2_down/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.stunned_p2.side",
+      "atlas": "boss_moss_bear-1",
+      "frames": [
+        "stunned_p2_side/00",
+        "stunned_p2_side/01",
+        "stunned_p2_side/02",
+        "stunned_p2_side/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.stunned_p2.up",
+      "atlas": "boss_moss_bear-2",
+      "frames": [
+        "stunned_p2_up/00",
+        "stunned_p2_up/01",
+        "stunned_p2_up/02",
+        "stunned_p2_up/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "boss_moss_bear.telegraph_charge.down",
+      "atlas": "boss_moss_bear-2",
+      "frames": [
+        "telegraph_charge_down/00",
+        "telegraph_charge_down/01",
+        "telegraph_charge_down/02"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.telegraph_charge.side",
+      "atlas": "boss_moss_bear-2",
+      "frames": [
+        "telegraph_charge_side/00",
+        "telegraph_charge_side/01",
+        "telegraph_charge_side/02"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.telegraph_charge.up",
+      "atlas": "boss_moss_bear-2",
+      "frames": [
+        "telegraph_charge_up/00",
+        "telegraph_charge_up/01",
+        "telegraph_charge_up/02"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.telegraph_charge_p2.down",
+      "atlas": "boss_moss_bear-2",
+      "frames": [
+        "telegraph_charge_p2_down/00",
+        "telegraph_charge_p2_down/01",
+        "telegraph_charge_p2_down/02"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.telegraph_charge_p2.side",
+      "atlas": "boss_moss_bear-2",
+      "frames": [
+        "telegraph_charge_p2_side/00",
+        "telegraph_charge_p2_side/01",
+        "telegraph_charge_p2_side/02"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.telegraph_charge_p2.up",
+      "atlas": "boss_moss_bear-2",
+      "frames": [
+        "telegraph_charge_p2_up/00",
+        "telegraph_charge_p2_up/01",
+        "telegraph_charge_p2_up/02"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.telegraph_roar.down",
+      "atlas": "boss_moss_bear-2",
+      "frames": [
+        "telegraph_roar_down/00",
+        "telegraph_roar_down/01",
+        "telegraph_roar_down/02",
+        "telegraph_roar_down/03"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.telegraph_slam.down",
+      "atlas": "boss_moss_bear-2",
+      "frames": [
+        "telegraph_slam_down/00",
+        "telegraph_slam_down/01",
+        "telegraph_slam_down/02",
+        "telegraph_slam_down/03"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.telegraph_slam.side",
+      "atlas": "boss_moss_bear-2",
+      "frames": [
+        "telegraph_slam_side/00",
+        "telegraph_slam_side/01",
+        "telegraph_slam_side/02",
+        "telegraph_slam_side/03"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "key": "boss_moss_bear.telegraph_slam.up",
+      "atlas": "boss_moss_bear-2",
+      "frames": [
+        "telegraph_slam_up/00",
+        "telegraph_slam_up/01",
+        "telegraph_slam_up/02",
+        "telegraph_slam_up/03"
+      ],
+      "fps": 8,
+      "loop": false
+    },
     {
       "key": "creep_bo_phao.attack.down",
       "atlas": "creep_bo_phao",
@@ -952,9 +1584,13 @@
   "bundles": {
     "core": [
       "guardian_m",
-      "icons_core"
+      "icons_core",
+      "icons_items"
     ],
     "forest": [
+      "boss_moss_bear-0",
+      "boss_moss_bear-1",
+      "boss_moss_bear-2",
       "creep_bo_phao",
       "creep_soi_thep",
       "creep_te_te",

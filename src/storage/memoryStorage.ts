@@ -1,6 +1,7 @@
 // Lưu trữ trong bộ nhớ — dùng cho test và chế độ chơi không lưu. Hành vi nguyên tử giống IndexedDB.
 import { recordKey, type Change, type StoreName } from '@/domain/records';
-import { STORE_NAMES, emptySaveData, type BackupRecord, type SaveData, type StorageAdapter } from './types';
+import type { LoadedCharacterState } from './types';
+import { CHAR_STORES, SESSION_STORES, STORE_NAMES, emptySaveData, type BackupRecord, type SaveData, type StorageAdapter } from './types';
 
 type Stores = Record<StoreName, Map<string, unknown>>;
 
@@ -22,13 +23,13 @@ export class MemoryStorage implements StorageAdapter {
   async loadCharacterState(charId: string) {
     const character = this.stores.characters.get(charId);
     if (!character) return null;
-    const mine = <S extends 'items' | 'stacks' | 'grants'>(s: S) => this.all(s).filter((r) => r.charId === charId) as SaveData[S];
-    return {
-      character: structuredClone(character) as SaveData['characters'][number],
-      items: mine('items'),
-      stacks: mine('stacks'),
-      grants: mine('grants'),
-    };
+    const out: Record<string, unknown> = { character: structuredClone(character) };
+    for (const s of SESSION_STORES) {
+      const list: unknown[] = [];
+      for (const v of this.stores[s].values()) if ((v as { charId: string }).charId === charId) list.push(structuredClone(v));
+      out[s] = list;
+    }
+    return out as unknown as LoadedCharacterState;
   }
 
   async findLedger(requestId: string) {
@@ -52,7 +53,7 @@ export class MemoryStorage implements StorageAdapter {
 
   async deleteCharacter(charId: string) {
     this.stores.characters.delete(charId);
-    for (const s of ['items', 'stacks', 'grants', 'ledger'] as const) {
+    for (const s of CHAR_STORES) {
       for (const [k, v] of this.stores[s]) if ((v as { charId: string }).charId === charId) this.stores[s].delete(k);
     }
   }

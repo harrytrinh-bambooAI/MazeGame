@@ -41,8 +41,10 @@ export interface AppState {
 
 export interface AppEvents extends Record<string, unknown> {
   /** Game bắt đầu chạy màn. */
-  startLevel: { charId: string; levelId: string };
+  startLevel: { charId: string; levelId: string; resume?: { runId: string; state: unknown } };
   pause: undefined;
+  /** Yêu cầu game lưu mê cung đang chơi ngay (tạm dừng, rời tab, về màn chính). */
+  saveNow: undefined;
   resume: undefined;
   quitToTitle: undefined;
   /** Nhân vật đổi (vàng, cấp…) — HUD đọc lại. */
@@ -51,6 +53,7 @@ export interface AppEvents extends Record<string, unknown> {
 }
 
 let toastSeq = 1;
+const ACTIVE_MAZE = 'active';
 
 export class App {
   readonly store: Store<AppState>;
@@ -110,17 +113,45 @@ export class App {
     return c;
   }
 
-  async play(charId: string, levelId = 'forest_01') {
+  /** Mê cung đang chơi dở của nhân vật (1 lượt / nhân vật). */
+  activeMaze(charId: string) {
+    return this.service.view(charId)?.mazes.get(ACTIVE_MAZE);
+  }
+
+  async saveMaze(levelId: string, runId: string, state: unknown) {
+    const charId = this.store.get().charId;
+    if (!charId) return;
+    await this.service.dispatch({ type: 'maze.save', charId, requestId: newRequestId(), mazeKey: ACTIVE_MAZE, levelId, seed: levelId, runId, state });
+  }
+
+  async endMaze() {
+    const charId = this.store.get().charId;
+    if (charId) await this.service.dispatch({ type: 'maze.end', charId, requestId: newRequestId(), mazeKey: ACTIVE_MAZE });
+  }
+
+  async resumeMaze(charId: string) {
     await this.service.openCharacter(charId);
+    const m = this.activeMaze(charId);
+    if (!m) return this.play(charId);
+    return this.play(charId, m.levelId, { runId: m.runId, state: m.state });
+  }
+
+  async play(charId: string, levelId = 'forest_01', resume?: { runId: string; state: unknown }) {
+    await this.service.openCharacter(charId);
+    // Bắt đầu màn mới thì bỏ lượt dở cũ (người chơi đã chọn hành trình khác).
+    if (!resume && this.activeMaze(charId)) {
+      await this.service.dispatch({ type: 'maze.end', charId, requestId: newRequestId(), mazeKey: ACTIVE_MAZE });
+    }
     const level = this.content.levels.get(levelId);
-    this.run = { levelName: level?.name ?? levelId, timeMs: 0, exp: 0, gold: 0, defeated: 0, chests: 0, rescues: 0 };
+    this.run = { levelName: level?.name ?? 'Mê cung', timeMs: 0, exp: 0, gold: 0, defeated: 0, chests: 0, rescues: 0 };
     this.runStart = performance.now();
     this.store.set({ screen: 'playing', charId, levelId, summary: null });
-    this.bus.emit('startLevel', { charId, levelId });
+    this.bus.emit('startLevel', { charId, levelId, resume });
   }
 
   pause() {
     if (this.store.get().screen !== 'playing') return;
+    this.bus.emit('saveNow', undefined);
     this.store.set({ screen: 'paused' });
     this.bus.emit('pause', undefined);
   }
@@ -132,6 +163,7 @@ export class App {
   }
 
   async quitToTitle() {
+    this.bus.emit('saveNow', undefined);
     this.bus.emit('quitToTitle', undefined);
     await this.service.backupNow().catch(() => {});
     await this.refreshCharacters();
@@ -147,6 +179,7 @@ export class App {
       this.toast('Không nhận được thưởng: ' + out.error.message, 'warn');
       return null;
     }
+    if (!out.value.duplicate && out.value.items.length > 0) this.toast(out.value.summary.text, 'reward');
     if (!out.value.duplicate && this.run) {
       this.run.exp += out.value.exp;
       this.run.gold += out.value.gold;
@@ -155,6 +188,17 @@ export class App {
     }
     this.emitCharacter();
     return out.value;
+  }
+
+  /** Thanh tẩy boss: nhận thưởng boss (nguyên liệu bảo đảm…) rồi mốc nhiệm vụ "Ánh Lửa Trong Xưởng" (mở xưởng). */
+  async bossDefeated(src: { bossId: string; key: string; regionId: string; level: number }): Promise<RewardResult | null> {
+    const r = await this.claim({ kind: 'boss', ...src });
+    const charId = this.store.get().charId;
+    if (charId && src.bossId === 'moss_bear') {
+      const out = await this.service.dispatch<{ alreadyUnlocked: boolean }>({ type: 'quest.workshopUnlock', charId, requestId: newRequestId() });
+      if (out.ok && !out.value.alreadyUnlocked) this.toast('Xưởng chế tạo đã mở! Về Căn cứ để rèn đồ từ Mảnh Rêu Sáng.', 'reward');
+    }
+    return r;
   }
 
   /** Vào điểm an toàn: hồi phục + lưu bản sao (Input 9.2). */
@@ -166,12 +210,22 @@ export class App {
     this.emitCharacter();
   }
 
+  setRunName(name: string) {
+    if (this.run) this.run.levelName = name;
+  }
+
+  /** Mê cung ngẫu nhiên mới của vùng (seed mới mỗi lần). */
+  newMazeId(regionId = 'forest') {
+    return `gen:${regionId}:${newRequestId().slice(0, 8)}`;
+  }
+
   noteRescue() {
     if (this.run) this.run.rescues++;
   }
 
   async completeLevel() {
     if (!this.run) return;
+    await this.endMaze();
     this.run.timeMs = performance.now() - this.runStart;
     await this.service.backupNow().catch(() => {});
     this.store.set({ screen: 'victory', summary: { ...this.run } });

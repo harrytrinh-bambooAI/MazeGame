@@ -1,0 +1,31 @@
+{
+  "_note": "Input 13.2: tách 'có trang bị không' và 'độ hiếm khi đã có'. Mỗi hàng rarityWeights cộng 100. Các số không có trong Input là [cân bằng].",
+  "sources": {
+    "enemy": { "equipChance": 0.2, "rarityWeights": { "common": 70, "uncommon": 24, "rare": 5.5, "legendary": 0.48, "mythic": 0.02 }, "consumableChance": 0.06 },
+    "elite": { "equipChance": 0.6, "rarityWeights": { "common": 45, "uncommon": 35, "rare": 17, "legendary": 2.8, "mythic": 0.2 }, "consumableChance": 0.15 },
+    "boss": { "equipChance": 1, "rarityWeights": { "common": 0, "uncommon": 45, "rare": 40, "legendary": 14, "mythic": 1 }, "consumableChance": 0.5 },
+    "chest": { "equipChance": 0.5, "rarityWeights": { "common": 60, "uncommon": 30, "rare": 9, "legendary": 0.9, "mythic": 0.1 }, "consumableChance": 0.5 },
+    "treasure": { "equipChance": 1, "rarityWeights": { "common": 0, "uncommon": 35, "rare": 45, "legendary": 18, "mythic": 2 }, "consumableChance": 0.6 }
+  },
+  "classBias": 0.7,
+  "consumableDrops": [
+    { "id": "hp_potion", "weight": 50 },
+    { "id": "mana_potion", "weight": 30 },
+    { "id": "lantern", "weight": 8 },
+    { "id": "wind_boots", "weight": 5 },
+    { "id": "bubble_shield", "weight": 4 },
+    { "id": "firefly_compass", "weight": 2 },
+    { "id": "stabilizer_charm", "weight": 1 }
+  ],
+  "elite": { "expMultiplier": 2.5, "goldMultiplier": 2.5 },
+  "boss": {
+    "exp": { "base": 400, "perLevel": 120 },
+    "gold": { "base": 80, "perLevel": 30 },
+    "shards": [2, 3],
+    "badges": 1,
+    "badgesPerCore": 4,
+    "coreChance": 0.2,
+    "bonusEquipChance": 0.25
+  },
+  "treasure": { "expMultiplier": 2, "goldMultiplier": 3 }
+}

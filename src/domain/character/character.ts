@@ -1,5 +1,5 @@
 import type { ClassId, Content } from '@/content';
-import type { CharacterRecord, Gender } from '../records';
+import { DEFAULT_AUTOSELL, type CharacterRecord, type Gender } from '../records';
 import { baseStats } from './stats';
 
 export interface NewCharacterInput {
@@ -36,5 +36,6 @@ export function newCharacter(content: Content, input: NewCharacterInput, id: str
     createdAt: now,
     updatedAt: now,
     contentVersion: content.contentVersion,
+    autosell: { ...DEFAULT_AUTOSELL, rarities: [...DEFAULT_AUTOSELL.rarities] },
   };
 }

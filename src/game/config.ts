@@ -31,6 +31,10 @@ export const DEPTH = {
   floorObjects: 15,
   telegraph: 20,
   actors: 100,
+  /** Lớp tối phủ trên nhân vật/tường. */
+  fog: 90_000,
+  /** Vùng báo trước nằm TRÊN lớp tối — ban đêm vẫn thấy đòn sắp tới (công bằng). */
+  telegraphTop: 95_000,
   fx: 100_000,
   overlay: 200_000,
 } as const;

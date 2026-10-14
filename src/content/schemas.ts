@@ -186,3 +186,161 @@ export const LevelSchema = z.object({
   rows: z.array(z.string()).min(3),
 });
 export type LevelData = z.infer<typeof LevelSchema>;
+
+// ───────────────────────── Trang bị, loot, cửa hàng, chế tạo (E7–E9) ─────────────────────────
+
+/** Chỉ số trên trang bị. hp/mana/atk/def cộng phẳng; speed & cdr là phần trăm (0,02 = 2%); manaRegen mana/giây. */
+export const ItemStatId = z.enum(['hp', 'mana', 'atk', 'def', 'speed', 'manaRegen', 'cdr']);
+export type ItemStatId = z.infer<typeof ItemStatId>;
+
+export const ItemTemplateSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  slot: SlotId,
+  /** Chỉ vũ khí có; nghề dùng được suy từ danh sách vũ khí của nghề. */
+  weaponType: WeaponType.nullable(),
+  setId: z.string().nullable(),
+  /** Dải cấp yêu cầu mẫu này có thể có. */
+  minLevel: z.number().int().min(1),
+  maxLevel: z.number().int().min(1),
+  /** Chỉ là đầu ra công thức — không rơi, không bán ở quầy ngẫu nhiên. */
+  craftOnly: z.boolean(),
+});
+export type ItemTemplate = z.infer<typeof ItemTemplateSchema>;
+
+const scaledStat = z.object({ stat: ItemStatId, base: z.number(), perLevel: z.number() });
+const slotRecord = <T extends z.ZodType>(v: T) => z.partialRecord(SlotId, v);
+
+export const CraftVariantId = z.enum(['attack', 'defense', 'energy']);
+export type CraftVariantId = z.infer<typeof CraftVariantId>;
+
+export const ItemizationSchema = z.object({
+  baseVariance: z.tuple([z.number().positive(), z.number().positive()]),
+  affixVariance: z.tuple([z.number().positive(), z.number().positive()]),
+  slotStats: slotRecord(z.array(scaledStat).min(1)),
+  weaponStats: z.partialRecord(WeaponType, z.array(scaledStat).min(1)),
+  affixes: z.record(ItemStatId, z.object({ name: z.string(), base: z.number(), perLevel: z.number(), decimals: z.number().int().min(0) })),
+  slotAffixPool: slotRecord(z.array(ItemStatId).min(1)),
+  classStats: z.record(ClassId, z.array(ItemStatId).min(1)),
+  craftVariants: z.record(CraftVariantId, z.object({ name: z.string(), affixes: z.array(ItemStatId).min(1) })),
+  defaultVariant: z.record(ClassId, CraftVariantId),
+  /** Hệ số hiệu ứng bộ nội suy theo độ hiếm TRUNG BÌNH của các món bộ đang mặc (Input 12.4): [Thường, Thần thoại]. */
+  setRarityScale: z.tuple([z.number().positive(), z.number().positive()]),
+  price: z.object({
+    base: z.number().positive(),
+    perLevel: z.number().min(0),
+    slotFactor: slotRecord(z.number().positive()),
+    setMultiplier: z.number().min(1),
+    sellRate: z.number().min(0).max(1),
+    craftFeeRate: z.number().min(0),
+  }),
+});
+export type Itemization = z.infer<typeof ItemizationSchema>;
+
+/** Hiệu ứng bộ: cộng chỉ số (gồm chỉ số phụ rangedDamage/skillCost) hoặc hiệu ứng đặc biệt cho sim. */
+export const SetEffectSchema = z.union([
+  z.object({ stat: z.string(), kind: z.enum(['flat', 'pct']), value: z.number() }),
+  z.object({ special: z.string(), value: z.number(), cooldownMs: z.number().int().min(0) }),
+]);
+export type SetEffect = z.infer<typeof SetEffectSchema>;
+
+export const EquipmentSetSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  classAffinity: ClassId,
+  slots: z.array(SlotId).min(2),
+  bonuses: z.array(z.object({ pieces: z.number().int().min(1), text: z.string(), effects: z.array(SetEffectSchema).min(1) })),
+});
+export type EquipmentSetDef = z.infer<typeof EquipmentSetSchema>;
+
+export const MaterialSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  regionId: z.string(),
+  kind: z.enum(['shard', 'core', 'badge']),
+});
+export type MaterialDef = z.infer<typeof MaterialSchema>;
+
+export const ConsumableSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  effect: z.object({
+    type: z.string(),
+    amount: z.number(),
+    durationMs: z.number().int().optional(),
+    /** Hiệu ứng trùng: gia hạn hoặc thay thế, không cộng dồn (Input 13.4). */
+    stacking: z.enum(['refresh', 'replace']).optional(),
+  }),
+  note: z.string().optional(),
+});
+export type ConsumableDef = z.infer<typeof ConsumableSchema>;
+
+const rarityWeights = z.record(RarityId, z.number().min(0));
+export type RarityWeights = z.infer<typeof rarityWeights>;
+
+export const LootSourceKind = z.enum(['enemy', 'elite', 'boss', 'chest', 'treasure']);
+export type LootSourceKind = z.infer<typeof LootSourceKind>;
+
+export const LootSchema = z.object({
+  sources: z.record(
+    LootSourceKind,
+    z.object({ equipChance: z.number().min(0).max(1), rarityWeights, consumableChance: z.number().min(0).max(1) }),
+  ),
+  /** Xác suất món rơi thuộc nghề người nhận (phần còn lại: bất kỳ nghề). */
+  classBias: z.number().min(0).max(1),
+  consumableDrops: z.array(z.object({ id: z.string(), weight: z.number().positive() })).min(1),
+  elite: z.object({ expMultiplier: z.number().positive(), goldMultiplier: z.number().positive() }),
+  boss: z.object({
+    exp: z.object({ base: z.number(), perLevel: z.number() }),
+    gold: z.object({ base: z.number(), perLevel: z.number() }),
+    shards: z.tuple([z.number().int().min(2), z.number().int().min(2)]),
+    badges: z.number().int().min(1),
+    /** Đổi N huy hiệu → 1 lõi cùng vùng (Input 16.5). */
+    badgesPerCore: z.number().int().min(1),
+    coreChance: z.number().min(0).max(1),
+    bonusEquipChance: z.number().min(0).max(1),
+  }),
+  treasure: z.object({ expMultiplier: z.number().positive(), goldMultiplier: z.number().positive() }),
+});
+export type LootConfig = z.infer<typeof LootSchema>;
+
+export const ShopSchema = z.object({
+  offerCount: z.number().int().min(1),
+  minUsable: z.number().int().min(0),
+  maxAboveLevel: z.number().int().min(0),
+  usableLevelSpan: z.number().int().min(0),
+  futureChance: z.number().min(0).max(1),
+  maxOtherClass: z.number().int().min(0),
+  maxPins: z.number().int().min(0),
+  rarityWeights,
+  counter: z.array(z.object({ consumableId: z.string(), price: z.number().int().positive() })),
+});
+export type ShopConfig = z.infer<typeof ShopSchema>;
+
+export const RecipeSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  /** Lượt hướng dẫn miễn phí — dùng đúng 1 lần, mở bằng nhiệm vụ xưởng. */
+  tutorial: z.boolean(),
+  rarity: RarityId,
+  /** Cấp yêu cầu của món đầu ra (phiên bản công thức). */
+  level: z.number().int().min(1),
+  output: z.union([z.object({ templateId: z.string() }), z.object({ byClass: z.record(ClassId, z.string()) })]),
+  /** id nguyên liệu → số lượng. */
+  materials: z.record(z.string(), z.number().int().positive()),
+  /** Phí = feeRate × giá mua tham chiếu của món (làm tròn lên). */
+  feeRate: z.number().min(0),
+  unlockText: z.string(),
+});
+export type RecipeDef = z.infer<typeof RecipeSchema>;
+
+export const QuestsSchema = z.object({
+  workshop: z.object({
+    id: z.string(),
+    name: z.string(),
+    requiresBoss: z.string(),
+    grantFlags: z.array(z.string()),
+    tutorialRecipe: z.string(),
+  }),
+});
+export type QuestsConfig = z.infer<typeof QuestsSchema>;

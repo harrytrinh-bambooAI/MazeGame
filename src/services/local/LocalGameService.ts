@@ -5,8 +5,8 @@ import { newRequestId, uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
 import { newCharacter, type NewCharacterInput } from '@/domain/character/character';
 import { SAVE_VERSION } from '@/domain/records';
-import { makeBundle, readBundle, SaveFormatError, validateData } from '@/storage/saveBundle';
-import type { StorageAdapter } from '@/storage/types';
+import { makeBundle, migrateData, readBundle, SaveFormatError, validateData } from '@/storage/saveBundle';
+import type { SaveData, StorageAdapter } from '@/storage/types';
 import type { CommandInput, GameService, ServiceEvent } from '../GameService';
 import { CommandProcessor } from '../processor';
 
@@ -33,8 +33,19 @@ export class LocalGameService implements GameService {
 
   async init() {
     const version = (await this.storage.getMeta<number>('saveVersion')) ?? SAVE_VERSION;
-    const data = await this.storage.exportData();
-    const errors = version > SAVE_VERSION ? ['Dữ liệu từ phiên bản game mới hơn'] : validateData(data);
+    let data = await this.storage.exportData();
+    let migrateError: string | null = null;
+    if (version < SAVE_VERSION && data.characters.length) {
+      // Nâng dữ liệu đang có trong DB lên hình dạng mới (bản sao lưu cũ vẫn giữ nguyên, readBundle tự nâng).
+      try {
+        data = migrateData(data as unknown as Record<string, unknown[]>, version) as unknown as SaveData;
+        if (!validateData(data).length) await this.storage.replaceAll(data);
+      } catch (e) {
+        migrateError = `Nâng cấp dữ liệu lỗi: ${e instanceof Error ? e.message : String(e)}`;
+      }
+    }
+    const errors =
+      version > SAVE_VERSION ? ['Dữ liệu từ phiên bản game mới hơn'] : migrateError ? [migrateError] : validateData(data);
     if (errors.length && data.characters.length) {
       const restored = await this.restoreFromBackup();
       this.emit({ type: 'save.restored', reason: restored ? errors.join('; ') : 'Không có bản sao lưu hợp lệ' });

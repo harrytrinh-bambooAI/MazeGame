@@ -19,6 +19,8 @@ export interface TestHooks {
   stress(n: number): number;
   /** Bot tự chơi (cùng bot của test mô phỏng) — lái input mỗi khung hình. */
   autoplay(on: boolean): void;
+  /** Tua nhanh mô phỏng (bot chạy theo từng bước mô phỏng, không theo khung hình). */
+  speed(x: number): void;
   perfReset(): void;
   perf(): ReturnType<MazeScene['perf']['stats']> | null;
   state(): unknown;
@@ -36,6 +38,7 @@ export function installTestHooks(app: App, game: Phaser.Game) {
     return s && s.sys.isActive() && s.world ? s : null;
   };
   let bot: Bot | null = null;
+  let botScene: MazeScene | null = null;
   const botStep = () => {
     const m = maze();
     if (m && bot) m.input2.override = bot.input();
@@ -77,15 +80,20 @@ export function installTestHooks(app: App, game: Phaser.Game) {
       return made;
     },
     autoplay: (on) => {
-      game.events.off('prestep', botStep);
-      bot = null;
       const m = maze();
+      botScene?.events.off('prestep', botStep);
+      bot = null;
       if (!on || !m) {
         if (m) m.input2.override = null;
         return;
       }
       bot = new Bot(m.world);
-      game.events.on('prestep', botStep);
+      botScene = m;
+      m.events.on('prestep', botStep);
+    },
+    speed: (x) => {
+      const m = maze();
+      if (m) m.timeScale = x;
     },
     perfReset: () => maze()?.perf.reset(),
     perf: () => maze()?.perf.stats() ?? null,

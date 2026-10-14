@@ -98,6 +98,10 @@ export class LevelView {
       const p = c(t.spawn);
       this.spikes.set(t.spawn.id, this.img(p.x, p.y, 'spike_0', 0xff7a1a).setDepth(DEPTH.floorObjects));
     }
+    for (const s of w.level.spawns.filter((x) => x.kind === 'pillar')) {
+      const p = c(s);
+      this.img(p.x, p.y - 8, 'light_pillar_off', 0x666688).setDepth(DEPTH.actors + p.y);
+    }
     for (const s of w.exits) {
       const p = c(s);
       this.img(p.x, p.y, 'exit_open', 0x9bff3c).setDepth(DEPTH.actors + p.y);

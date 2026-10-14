@@ -35,6 +35,8 @@ test('SAVE-01 · tải lại trang vẫn còn nhân vật và vàng', async ({ p
   await expect(card).toContainText('123 vàng');
   await card.focus();
   await page.keyboard.press('Enter');
+  await page.getByTestId('journey-maze').focus();
+  await page.keyboard.press('Enter');
   await waitForMaze(page);
   expect((await state(page)).gold).toBe(123);
 });
@@ -44,11 +46,97 @@ test('E3 · bot chơi hết forest_01 trong trình duyệt: thưởng được l
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await newGameByKeyboard(page, 'Bot');
-  await page.evaluate(() => window.__mca!.autoplay(true));
+  await page.evaluate(() => {
+    window.__mca!.autoplay(true);
+    window.__mca!.speed(4);
+  });
   await expect(page.getByText('Hoàn thành')).toBeVisible({ timeout: 200_000 });
   await page.screenshot({ path: 'test-results/victory.png' });
   const s = await state(page);
   expect(s.gold).toBeGreaterThan(0);
   expect(s.level).toBeGreaterThanOrEqual(2);
   expect(errors).toEqual([]);
+});
+
+test('E5 · mê cung ngẫu nhiên trong trình duyệt: bot chơi hết', async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await newGameByKeyboard(page, 'Gen');
+  await page.evaluate(async () => {
+    const app = window.__mca!.app;
+    await app.play(app.store.get().charId!, 'gen:forest:e2e-seed');
+  });
+  await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:e2e-seed');
+  await page.evaluate(() => {
+    window.__mca!.autoplay(true);
+    window.__mca!.speed(4);
+  });
+  await expect(page.getByText('Hoàn thành')).toBeVisible({ timeout: 200_000 });
+  await page.screenshot({ path: 'test-results/victory-gen.png' });
+  expect(errors).toEqual([]);
+});
+
+test('E9 · boss Gấu Rêu: bot thắng, nhận nguyên liệu, mở xưởng', async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await newGameByKeyboard(page, 'Boss');
+  await page.evaluate(async () => {
+    const app = window.__mca!.app;
+    const charId = app.store.get().charId!;
+    await app.service.dispatch({ type: 'dev.grant', charId, requestId: crypto.randomUUID(), exp: 40_000 });
+    await app.play(charId, 'boss:forest');
+  });
+  await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'boss:forest');
+  await page.evaluate(() => {
+    window.__mca!.autoplay(true);
+    window.__mca!.speed(3);
+  });
+  await page.waitForFunction(() => window.__mca!.maze()?.world.boss?.phase === 2, null, { timeout: 120_000 });
+  await page.evaluate(() => window.__mca!.speed(1));
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: 'test-results/boss-phase2.png' });
+  await page.evaluate(() => window.__mca!.speed(3));
+  await expect(page.getByText('Hoàn thành')).toBeVisible({ timeout: 200_000 });
+  const flags = await page.evaluate(() => window.__mca!.app.character!.flags);
+  expect(flags['workshop_unlocked']).toBe(true);
+  const shards = await page.evaluate(() => {
+    const app = window.__mca!.app;
+    const v = app.service.view(app.store.get().charId!)!;
+    return [...v.stacks.values()].filter((s) => s.key.includes('forest')).map((s) => `${s.key}=${s.qty}`);
+  });
+  console.log('boss loot', shards);
+  expect(shards.length).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
+test('E5 · lưu giữa màn: tải lại trang → tiếp tục, rương đã mở giữ nguyên, không nhận thưởng trùng', async ({ page }) => {
+  await newGameByKeyboard(page, 'Save');
+  await page.evaluate(async () => {
+    const app = window.__mca!.app;
+    await app.play(app.store.get().charId!, 'gen:forest:save-1');
+  });
+  await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:save-1');
+  // Mở rương đầu tiên bằng cách dịch chuyển tới cạnh nó.
+  const goldAfterChest = await page.evaluate(async () => {
+    const m = window.__mca!.maze()!;
+    const chest = m.world.chests[0]!.spawn;
+    window.__mca!.teleport(chest.tx, chest.ty + 1);
+    window.__mca!.setInput({ mx: 0, my: 0, attack: false, interact: true });
+    await new Promise((r) => setTimeout(r, 400));
+    window.__mca!.setInput(null);
+    await new Promise((r) => setTimeout(r, 300));
+    m.saveProgress();
+    await new Promise((r) => setTimeout(r, 300));
+    return window.__mca!.app.character!.gold;
+  });
+  expect(goldAfterChest).toBeGreaterThan(0);
+  await page.reload();
+  await page.getByTestId('continue').filter({ hasText: 'Save' }).click();
+  await page.getByTestId('journey-resume').click();
+  await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:save-1');
+  const r = await page.evaluate(() => ({ opened: window.__mca!.maze()!.world.chests[0]!.opened, gold: window.__mca!.app.character!.gold }));
+  expect(r.opened).toBe(true);
+  expect(r.gold).toBe(goldAfterChest);
 });

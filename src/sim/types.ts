@@ -18,7 +18,8 @@ export const NO_INPUT: HeroInput = { mx: 0, my: 0, attack: false, interact: fals
 export type TelegraphShape =
   | { type: 'lane'; from: Vec; dir: Vec; length: number; width: number }
   | { type: 'fan'; from: Vec; dir: Vec; radius: number; arcDeg: number }
-  | { type: 'aim'; from: Vec; dir: Vec; length: number };
+  | { type: 'aim'; from: Vec; dir: Vec; length: number }
+  | { type: 'circle'; from: Vec; radius: number };
 
 /** Sự kiện mô phỏng → lớp trình bày (hình, âm thanh) và lớp ứng dụng (thưởng, lưu). */
 export type SimEvent =
@@ -40,4 +41,12 @@ export type SimEvent =
   | { type: 'doorLocked'; spawnId: string }
   | { type: 'exitReached'; spawnId: string }
   | { type: 'safeEntered'; spawnId: string }
-  | { type: 'hint'; text: string };
+  | { type: 'hint'; text: string }
+  | { type: 'exitLocked'; spawnId: string }
+  | { type: 'bossAwake'; name: string }
+  | { type: 'bossHit'; damage: number; x: number; y: number; exposed: boolean; killed: boolean }
+  | { type: 'bossPhase'; phase: number }
+  | { type: 'bossStunned'; x: number; y: number }
+  | { type: 'bossSlam'; x: number; y: number }
+  | { type: 'bossSpore'; x: number; y: number }
+  | { type: 'bossDefeated'; bossId: string; spawnId: string; level: number; x: number; y: number };

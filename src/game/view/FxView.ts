@@ -33,7 +33,7 @@ export class FxView {
   }
 
   telegraph(shape: TelegraphShape, now: number, duration: number) {
-    const g = this.scene.add.graphics().setDepth(DEPTH.telegraph);
+    const g = this.scene.add.graphics().setDepth(DEPTH.telegraphTop);
     this.telegraphs.push({ g, shape, start: now, duration });
   }
 
@@ -111,8 +111,15 @@ export class FxView {
 function drawTelegraph(g: Phaser.GameObjects.Graphics, s: TelegraphShape, k: number) {
   g.clear();
   const pulse = 0.55 + 0.25 * Math.sin(k * Math.PI * 6);
-  const ang = Math.atan2(s.dir.y, s.dir.x);
   g.lineStyle(3, COLORS.orange, pulse);
+  if (s.type === 'circle') {
+    // Lấp dần từ mép vào tâm; đầy = gây sát thương (bảng boss).
+    g.fillStyle(COLORS.orange, 0.16).fillCircle(s.from.x, s.from.y, s.radius);
+    g.fillStyle(COLORS.orange, 0.38).fillCircle(s.from.x, s.from.y, s.radius * k);
+    g.strokeCircle(s.from.x, s.from.y, s.radius);
+    return;
+  }
+  const ang = Math.atan2(s.dir.y, s.dir.x);
   if (s.type === 'lane') {
     const pts = rect(s.from.x, s.from.y, ang, s.length, s.width);
     g.fillStyle(COLORS.orange, 0.16).fillPoints(pts, true);

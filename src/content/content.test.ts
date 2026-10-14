@@ -51,3 +51,41 @@ describe('quái & chiến đấu', () => {
     expect(() => buildContent({ ...RAW_CONTENT, enemies })).toThrow(/báo trước/);
   });
 });
+
+describe('trang bị, loot, cửa hàng, chế tạo', () => {
+  it('đủ mẫu đồ cho mọi ô × mọi cấp 1–50 (mọi độ hiếm), vũ khí cho mọi nghề', () => {
+    const c = getContent();
+    expect(c.itemTemplateList.length).toBeGreaterThan(100);
+    expect(c.sets.size).toBe(3);
+    expect(c.materialsByRegion.size).toBe(5);
+  });
+
+  it('báo lỗi khi thiếu mẫu ở một dải cấp (Input 15.3)', () => {
+    const items = (structuredClone(RAW_CONTENT.items) as { id: string }[]).filter((t) => t.id !== 'swamp_ring');
+    expect(() => buildContent({ ...RAW_CONTENT, items })).toThrow(/Không có mẫu ring cấp 21 cho độ hiếm common/);
+  });
+
+  it('báo lỗi khi thiếu vũ khí cho một nghề ở một dải cấp', () => {
+    const items = (structuredClone(RAW_CONTENT.items) as { id: string }[]).filter((t) => !['citadel_wand', 'citadel_scepter'].includes(t.id));
+    expect(() => buildContent({ ...RAW_CONTENT, items })).toThrow(/vũ khí cấp 31 cho nghề mage/);
+  });
+
+  it('bảng tỉ lệ loot/shop phải cộng 100%', () => {
+    const shop = structuredClone(RAW_CONTENT.shop) as { rarityWeights: Record<string, number> };
+    shop.rarityWeights['mythic'] = 1;
+    expect(() => buildContent({ ...RAW_CONTENT, shop })).toThrow(/không cộng 100%/);
+  });
+
+  it('công thức trỏ đúng nguyên liệu/mẫu; phí craft ≥ giá bán lại', () => {
+    const recipes = structuredClone(RAW_CONTENT.recipes) as { materials: Record<string, number>; feeRate: number }[];
+    recipes[1]!.materials = { unknown_mat: 1 };
+    recipes[2]!.feeRate = 0.1;
+    expect(() => buildContent({ ...RAW_CONTENT, recipes })).toThrow(/nguyên liệu unknown_mat lạ[\s\S]*vòng lặp tạo vàng/);
+  });
+
+  it('thuộc tính phụ đủ cho Thần thoại (4) ở mọi ô × nghề mà không cần thuộc tính vô dụng', () => {
+    const it = structuredClone(RAW_CONTENT.itemization) as { slotAffixPool: Record<string, string[]> };
+    it.slotAffixPool['pants'] = ['def', 'hp'];
+    expect(() => buildContent({ ...RAW_CONTENT, itemization: it })).toThrow(/pants × nghề guardian/);
+  });
+});

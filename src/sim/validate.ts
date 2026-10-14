@@ -45,7 +45,7 @@ export function validateLevel(level: LevelDef): ValidationReport {
   const at = (x: number, y: number) => y * grid.w + x;
   const hero = level.spawns.find((s) => s.kind === 'hero')!;
   for (const s of level.spawns) {
-    if (s.kind !== 'door' && grid.isSolid(s.tx, s.ty)) errors.push(`${s.id} nằm trong tường`);
+    if (s.kind !== 'door' && s.kind !== 'pillar' && grid.isSolid(s.tx, s.ty)) errors.push(`${s.id} nằm trong tường`);
   }
   // Viền ngoài phải kín.
   for (let x = 0; x < grid.w; x++) if (!grid.isWall(x, 0) || !grid.isWall(x, grid.h - 1)) errors.push(`Viền hở tại cột ${x}`);
@@ -82,7 +82,7 @@ export function validateLevel(level: LevelDef): ValidationReport {
   for (const d of doors) if (grid.get(d.tx, d.ty) === Tile.Door) errors.push(`Cửa ${d.id} không mở được`);
   let pathToExit = -1;
   for (const s of level.spawns) {
-    if (s.kind === 'door') continue;
+    if (s.kind === 'door' || s.kind === 'pillar') continue;
     const d = dist[at(s.tx, s.ty)]!;
     if (d < 0) errors.push(`${s.id} (${s.kind}) không tới được`);
     if (s.kind === 'exit') pathToExit = Math.max(pathToExit, d);

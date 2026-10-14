@@ -10,6 +10,16 @@ import raritiesJson from './data/rarities.json';
 import regionsJson from './data/regions.json';
 import slotsJson from './data/slots.json';
 import weaponTypesJson from './data/weaponTypes.json';
+import itemsJson from './data/items.json';
+import itemizationJson from './data/itemization.json';
+import setsJson from './data/sets.json';
+import materialsJson from './data/materials.json';
+import consumablesJson from './data/consumables.json';
+import lootJson from './data/loot.json';
+import shopJson from './data/shop.json';
+import recipesJson from './data/recipes.json';
+import questsJson from './data/quests.json';
+import { validateEconomy } from './validateEconomy';
 import {
   ClassSchema,
   CombatSchema,
@@ -21,6 +31,24 @@ import {
   RegionSchema,
   SlotSchema,
   WeaponTypeSchema,
+  ItemTemplateSchema,
+  ItemizationSchema,
+  EquipmentSetSchema,
+  MaterialSchema,
+  ConsumableSchema,
+  LootSchema,
+  ShopSchema,
+  RecipeSchema,
+  QuestsSchema,
+  type ItemTemplate,
+  type Itemization,
+  type EquipmentSetDef,
+  type MaterialDef,
+  type ConsumableDef,
+  type LootConfig,
+  type ShopConfig,
+  type RecipeDef,
+  type QuestsConfig,
   type ClassDef,
   type ClassId,
   type CombatDef,
@@ -36,6 +64,7 @@ import {
 } from './schemas';
 
 export * from './schemas';
+export { templateClasses } from './validateEconomy';
 
 export interface RawContent {
   meta: unknown;
@@ -48,6 +77,22 @@ export interface RawContent {
   combat: unknown;
   enemies: unknown;
   levels: unknown;
+  items: unknown;
+  itemization: unknown;
+  sets: unknown;
+  materials: unknown;
+  consumables: unknown;
+  loot: unknown;
+  shop: unknown;
+  recipes: unknown;
+  quests: unknown;
+}
+
+/** Bộ nguyên liệu của một vùng (Input 16.4). */
+export interface RegionMaterials {
+  shard: MaterialDef;
+  core: MaterialDef;
+  badge: MaterialDef;
 }
 
 export interface Content {
@@ -63,6 +108,17 @@ export interface Content {
   combat: CombatDef;
   enemies: ReadonlyMap<string, EnemyDef>;
   levels: ReadonlyMap<string, LevelData>;
+  itemTemplates: ReadonlyMap<string, ItemTemplate>;
+  itemTemplateList: readonly ItemTemplate[];
+  itemization: Itemization;
+  sets: ReadonlyMap<string, EquipmentSetDef>;
+  materials: ReadonlyMap<string, MaterialDef>;
+  materialsByRegion: ReadonlyMap<string, RegionMaterials>;
+  consumables: ReadonlyMap<string, ConsumableDef>;
+  loot: LootConfig;
+  shop: ShopConfig;
+  recipes: ReadonlyMap<string, RecipeDef>;
+  quests: QuestsConfig;
 }
 
 export class ContentError extends Error {}
@@ -135,6 +191,45 @@ export function buildContent(raw: RawContent): Content {
     const width = l.rows[0]!.length;
     if (l.rows.some((r) => r.length !== width)) errors.push(`Màn ${l.id}: các hàng không cùng độ dài`);
   }
+  const itemTemplateList = parse('items', z.array(ItemTemplateSchema), raw.items);
+  const itemTemplates = byId(itemTemplateList, 'items');
+  const itemization = parse('itemization', ItemizationSchema, raw.itemization);
+  const sets = byId(parse('sets', z.array(EquipmentSetSchema), raw.sets), 'sets');
+  const materials = byId(parse('materials', z.array(MaterialSchema), raw.materials), 'materials');
+  const consumables = byId(parse('consumables', z.array(ConsumableSchema), raw.consumables), 'consumables');
+  const loot = parse('loot', LootSchema, raw.loot);
+  const shop = parse('shop', ShopSchema, raw.shop);
+  const recipes = byId(parse('recipes', z.array(RecipeSchema), raw.recipes), 'recipes');
+  const quests = parse('quests', QuestsSchema, raw.quests);
+  const materialsByRegion = new Map<string, RegionMaterials>();
+  for (const r of regions) {
+    if (!r.levelRange) continue;
+    const of = (kind: MaterialDef['kind']) => [...materials.values()].filter((m) => m.regionId === r.id && m.kind === kind);
+    const [shard, core, badge] = [of('shard'), of('core'), of('badge')];
+    if (shard.length !== 1 || core.length !== 1 || badge.length !== 1)
+      errors.push(`Vùng ${r.id}: cần đúng 1 mảnh, 1 lõi, 1 huy hiệu (Input 16.4)`);
+    else materialsByRegion.set(r.id, { shard: shard[0]!, core: core[0]!, badge: badge[0]! });
+  }
+  errors.push(
+    ...validateEconomy({
+      progression,
+      classes,
+      weaponTypes,
+      slots,
+      rarities,
+      regions,
+      regionById,
+      itemTemplateList,
+      itemization,
+      sets,
+      materials,
+      consumables,
+      loot,
+      shop,
+      recipes,
+      quests,
+    }),
+  );
   if (errors.length) throw new ContentError(errors.join('\n'));
 
   return {
@@ -150,6 +245,17 @@ export function buildContent(raw: RawContent): Content {
     combat,
     enemies,
     levels,
+    itemTemplates,
+    itemTemplateList,
+    itemization,
+    sets,
+    materials,
+    materialsByRegion,
+    consumables,
+    loot,
+    shop,
+    recipes,
+    quests,
   };
 }
 
@@ -164,6 +270,15 @@ export const RAW_CONTENT: RawContent = {
   combat: combatJson,
   enemies: enemiesJson,
   levels: [forest01],
+  items: itemsJson,
+  itemization: itemizationJson,
+  sets: setsJson,
+  materials: materialsJson,
+  consumables: consumablesJson,
+  loot: lootJson,
+  shop: shopJson,
+  recipes: recipesJson,
+  quests: questsJson,
 };
 
 let cached: Content | undefined;

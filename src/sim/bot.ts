@@ -69,6 +69,10 @@ export class Bot {
     if (h.state === 'down') return { mx: 0, my: 0, attack: false, interact: false };
     this.interactToggle = !this.interactToggle;
 
+    // 0. Boss: né vùng cam trước, đánh khi an toàn.
+    const boss = w.boss;
+    if (boss?.alive && boss.state !== 'dormant') return this.fightBoss();
+
     // 1. Đánh quái ở gần (trong tầm nhìn).
     let target = null as null | { pos: Vec; d: number };
     for (const e of w.enemies) {
@@ -111,5 +115,44 @@ export class Bot {
       return { mx: -dy, my: dx, attack: false, interact: false };
     }
     return { mx: near && plan.dist === 0 ? dx * 0.3 : dx, my: near && plan.dist === 0 ? dy * 0.3 : dy, attack: false, interact: near && this.interactToggle };
+  }
+
+  private fightBoss(): HeroInput {
+    const w = this.w;
+    const h = w.hero;
+    const b = w.boss!;
+    const dx = b.pos.x - h.pos.x;
+    const dy = b.pos.y - h.pos.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const away = { x: -dx / d, y: -dy / d };
+    const move = (x: number, y: number, attack = false): HeroInput => ({ mx: x, my: y, attack, interact: false });
+    switch (b.state) {
+      case 'telegraph_charge':
+      case 'charge': {
+        // Bước ngang khỏi dải húc (chọn phía còn chỗ).
+        const perp = { x: -b.chargeDir.y, y: b.chargeDir.x };
+        const side = (h.pos.x - b.pos.x) * perp.x + (h.pos.y - b.pos.y) * perp.y >= 0 ? 1 : -1;
+        const lateral = Math.abs((h.pos.x - b.pos.x) * perp.x + (h.pos.y - b.pos.y) * perp.y);
+        if (lateral > b.radius + h.radius + 24) return move(0, 0);
+        const probe = { x: h.pos.x + perp.x * side * 40, y: h.pos.y + perp.y * side * 40 };
+        const s = w.grid.isSolid(Math.floor(probe.x / 64), Math.floor(probe.y / 64)) ? -side : side;
+        return move(perp.x * s, perp.y * s);
+      }
+      case 'telegraph_slam':
+        return move(away.x, away.y);
+      case 'telegraph_cannon': {
+        const hit = b.cannonTargets.find((t) => Math.hypot(t.x - h.pos.x, t.y - h.pos.y) < 54 + h.radius + 12);
+        if (!hit) return move(0, 0);
+        const ax = h.pos.x - hit.x;
+        const ay = h.pos.y - hit.y;
+        const al = Math.hypot(ax, ay) || 1;
+        return move(ax / al, ay / al);
+      }
+      default: {
+        const reach = b.radius + 60;
+        if (d > reach) return move(dx / d, dy / d);
+        return move(0, 0, true);
+      }
+    }
   }
 }

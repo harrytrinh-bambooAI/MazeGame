@@ -1,0 +1,17 @@
+[
+  { "id": "moss_shard", "name": "Mảnh Rêu Sáng", "regionId": "forest", "kind": "shard" },
+  { "id": "forest_core", "name": "Lõi Rừng", "regionId": "forest", "kind": "core" },
+  { "id": "forest_badge", "name": "Huy hiệu Rừng", "regionId": "forest", "kind": "badge" },
+  { "id": "crystal_shard", "name": "Mảnh Pha Lê", "regionId": "crystal_mine", "kind": "shard" },
+  { "id": "crystal_core", "name": "Lõi Pha Lê", "regionId": "crystal_mine", "kind": "core" },
+  { "id": "mine_badge", "name": "Huy hiệu Mỏ", "regionId": "crystal_mine", "kind": "badge" },
+  { "id": "mist_shard", "name": "Mảnh Sương", "regionId": "mist_swamp", "kind": "shard" },
+  { "id": "swamp_core", "name": "Lõi Đầm Lầy", "regionId": "mist_swamp", "kind": "core" },
+  { "id": "swamp_badge", "name": "Huy hiệu Đầm Lầy", "regionId": "mist_swamp", "kind": "badge" },
+  { "id": "gear_shard", "name": "Mảnh Cơ Khí", "regionId": "gear_citadel", "kind": "shard" },
+  { "id": "gear_core", "name": "Lõi Bánh Răng", "regionId": "gear_citadel", "kind": "core" },
+  { "id": "citadel_badge", "name": "Huy hiệu Thành Cổ", "regionId": "gear_citadel", "kind": "badge" },
+  { "id": "sunmoon_shard", "name": "Mảnh Nhật Nguyệt", "regionId": "sun_moon_castle", "kind": "shard" },
+  { "id": "sunmoon_core", "name": "Lõi Nhật Nguyệt", "regionId": "sun_moon_castle", "kind": "core" },
+  { "id": "sunmoon_badge", "name": "Huy hiệu Nhật Nguyệt", "regionId": "sun_moon_castle", "kind": "badge" }
+]

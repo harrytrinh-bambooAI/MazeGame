@@ -1,0 +1,333 @@
+// Bộ sinh mê cung theo seed (E5). Ý tưởng: lưới ô lớn (mỗi ô 5×5 nền + tường 1) → cây khung ngẫu nhiên
+// ("growing tree": nửa DFS hành lang dài, nửa nhánh) → tuyến chính từ xuất phát tới ô xa nhất → đặt cửa khóa
+// trên tuyến chính chia chặng → thêm vòng nối CHỈ trong cùng chặng (không lách qua cửa) → phòng rộng, chướng ngại,
+// chìa ở ngõ cụt của chặng trước cửa, rương ở ngõ cụt, quái, bẫy, điểm an toàn đầu mỗi chặng.
+// Kết quả luôn qua validateLevel; sai thì sinh lại với seed phụ (không bao giờ trả màn không giải được).
+import { Rng } from '@/core/rng';
+import { Grid, Tile } from '../grid';
+import type { LevelDef, Spawn, SpawnKind } from '../level';
+import { validateLevel, type ValidationReport } from '../validate';
+import type { MazeGenParams } from './params';
+
+export interface MazeGenOptions {
+  id: string;
+  regionId: string;
+  seed: string;
+  /** Cấp quái của màn (đã kẹp vào khoảng vùng). */
+  level: number;
+  params: MazeGenParams;
+}
+
+export interface MazeMetrics {
+  width: number;
+  cells: number;
+  /** Số ô lớn trên tuyến chính. */
+  mainPathCells: number;
+  /** Độ dài đường ngắn nhất xuất phát → lối thoát (ô) khi mọi cửa mở. */
+  pathToExit: number;
+  deadEnds: number;
+  junctions: number;
+  loops: number;
+  locks: number;
+  chests: number;
+  enemies: number;
+  attempts: number;
+}
+
+export interface GeneratedMaze {
+  level: LevelDef;
+  metrics: MazeMetrics;
+  report: ValidationReport;
+}
+
+type Cell = number; // chỉ số = cy * cols + cx
+const DIRS = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+] as const;
+
+/** Mẫu chướng ngại trong 3×3 giữa ô (toạ độ cục bộ 1..3) — luôn chừa vòng ngoài để các lối nối thông nhau. */
+const OBSTACLES: [number, number][][] = [
+  [[2, 2]],
+  [
+    [1, 1],
+    [3, 3],
+  ],
+  [
+    [1, 3],
+    [3, 1],
+  ],
+  [
+    [1, 1],
+    [1, 3],
+    [3, 1],
+    [3, 3],
+  ],
+  [
+    [2, 1],
+    [2, 2],
+    [2, 3],
+  ],
+  [
+    [1, 2],
+    [2, 2],
+    [3, 2],
+  ],
+];
+
+export function generateMaze(opts: MazeGenOptions): GeneratedMaze {
+  let lastErrors: string[] = [];
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const g = tryGenerate(opts, attempt === 0 ? opts.seed : `${opts.seed}:r${attempt}`);
+    g.metrics.attempts = attempt + 1;
+    if (g.report.ok) return g;
+    lastErrors = g.report.errors;
+  }
+  throw new Error(`Không sinh được mê cung hợp lệ cho seed ${opts.seed}: ${lastErrors.join('; ')}`);
+}
+
+function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
+  const p = opts.params;
+  const rng = new Rng(seed);
+  const S = p.cellSize;
+  const cols = Math.max(3, Math.round((p.size - 1) / S));
+  const rows = cols;
+  const W = cols * S + 1;
+  const H = rows * S + 1;
+  const n = cols * rows;
+  const cx = (c: Cell) => c % cols;
+  const cy = (c: Cell) => Math.floor(c / cols);
+  const neighbors = (c: Cell): Cell[] =>
+    DIRS.map(([dx, dy]) => [cx(c) + dx, cy(c) + dy] as const)
+      .filter(([x, y]) => x >= 0 && y >= 0 && x < cols && y < rows)
+      .map(([x, y]) => y * cols + x);
+  const edgeKey = (a: Cell, b: Cell) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+
+  // 1. Cây khung "growing tree".
+  const adj: Set<Cell>[] = Array.from({ length: n }, () => new Set());
+  const borderCells = Array.from({ length: n }, (_, i) => i).filter((c) => cx(c) === 0 || cy(c) === 0 || cx(c) === cols - 1 || cy(c) === rows - 1);
+  const start = rng.pick(borderCells);
+  const visited = new Uint8Array(n);
+  const active: Cell[] = [start];
+  visited[start] = 1;
+  while (active.length) {
+    const idx = rng.chance(0.65) ? active.length - 1 : rng.int(0, active.length - 1);
+    const c = active[idx]!;
+    const free = neighbors(c).filter((nb) => !visited[nb]);
+    if (!free.length) {
+      active.splice(idx, 1);
+      continue;
+    }
+    const nb = rng.pick(free);
+    adj[c]!.add(nb);
+    adj[nb]!.add(c);
+    visited[nb] = 1;
+    active.push(nb);
+  }
+
+  // 2. Tuyến chính: tới ô xa nhất trên cây.
+  const treeBfs = (from: Cell, block?: Set<string>) => {
+    const dist = new Int32Array(n).fill(-1);
+    const prev = new Int32Array(n).fill(-1);
+    const q = [from];
+    dist[from] = 0;
+    for (let h = 0; h < q.length; h++) {
+      const c = q[h]!;
+      for (const nb of adj[c]!) {
+        if (dist[nb] !== -1 || block?.has(edgeKey(c, nb))) continue;
+        dist[nb] = dist[c]! + 1;
+        prev[nb] = c;
+        q.push(nb);
+      }
+    }
+    return { dist, prev };
+  };
+  const { dist: d0, prev: p0 } = treeBfs(start);
+  let exit = start;
+  for (let c = 0; c < n; c++) if (d0[c]! > d0[exit]!) exit = c;
+  const mainPath: Cell[] = [];
+  for (let c = exit; c !== -1; c = p0[c]!) mainPath.unshift(c);
+  const onMain = new Set(mainPath);
+
+  // 3. Cửa khóa trên tuyến chính → chặng.
+  const locks = Math.max(0, Math.min(p.locks, mainPath.length - 2));
+  const lockEdges: [Cell, Cell][] = [];
+  for (let i = 1; i <= locks; i++) {
+    const j = Math.max(1, Math.round((i * mainPath.length) / (locks + 1)));
+    lockEdges.push([mainPath[j - 1]!, mainPath[j]!]);
+  }
+  const lockSet = new Set(lockEdges.map(([a, b]) => edgeKey(a, b)));
+  const zone = new Int32Array(n).fill(-1);
+  {
+    zone[start] = 0;
+    const stack = [start];
+    while (stack.length) {
+      const c = stack.pop()!;
+      for (const nb of adj[c]!) {
+        if (zone[nb] !== -1) continue;
+        zone[nb] = zone[c]! + (lockSet.has(edgeKey(c, nb)) ? 1 : 0);
+        stack.push(nb);
+      }
+    }
+  }
+
+  // 4. Vòng nối trong cùng chặng (không tạo đường vòng qua cửa khóa).
+  let loops = 0;
+  for (let c = 0; c < n; c++) {
+    for (const nb of neighbors(c)) {
+      if (nb < c || adj[c]!.has(nb) || zone[c] !== zone[nb] || !rng.chance(p.loopChance)) continue;
+      adj[c]!.add(nb);
+      adj[nb]!.add(c);
+      loops++;
+    }
+  }
+
+  // 5. Khắc ô.
+  const grid = new Grid(W, H);
+  grid.tiles.fill(Tile.Wall);
+  const inner = S - 1;
+  const ox = (c: Cell) => cx(c) * S + 1;
+  const oy = (c: Cell) => cy(c) * S + 1;
+  for (let c = 0; c < n; c++) {
+    for (let y = 0; y < inner; y++) for (let x = 0; x < inner; x++) grid.set(ox(c) + x, oy(c) + y, Tile.Floor);
+  }
+  const spawns: Spawn[] = [];
+  const counters: Partial<Record<SpawnKind, number>> = {};
+  const used = new Set<string>();
+  const add = (kind: SpawnKind, tx: number, ty: number, extra: Partial<Spawn> = {}) => {
+    const k = (counters[kind] = (counters[kind] ?? 0) + 1);
+    spawns.push({ id: `${kind}${k}`, kind, tx, ty, ...extra });
+    used.add(`${tx},${ty}`);
+  };
+  const openings: { a: Cell; b: Cell; tiles: [number, number][] }[] = [];
+  const done = new Set<string>();
+  for (let a = 0; a < n; a++) {
+    for (const b of adj[a]!) {
+      const key = edgeKey(a, b);
+      if (done.has(key)) continue;
+      done.add(key);
+      const horizontal = cy(a) === cy(b); // hai ô cạnh nhau theo trục x → tường dọc
+      const lo = Math.min(a, b);
+      const wallX = horizontal ? (cx(lo) + 1) * S : 0;
+      const wallY = horizontal ? 0 : (cy(lo) + 1) * S;
+      const isLock = lockSet.has(key);
+      const merge = !isLock && rng.chance(p.mergeChance);
+      const width = isLock ? 1 : merge ? inner : rng.pick([1, 2, 2, 3]);
+      const offset = merge ? 0 : rng.int(0, inner - width);
+      const tiles: [number, number][] = [];
+      for (let k = 0; k < width; k++) {
+        const tx = horizontal ? wallX : ox(lo) + offset + k;
+        const ty = horizontal ? oy(lo) + offset + k : wallY;
+        grid.set(tx, ty, isLock ? Tile.Door : Tile.Floor);
+        tiles.push([tx, ty]);
+      }
+      if (isLock) add('door', tiles[0]![0], tiles[0]![1]);
+      else if (!merge) openings.push({ a, b, tiles });
+    }
+  }
+
+  // 6. Ô đặc biệt.
+  const center = (c: Cell): [number, number] => [ox(c) + Math.floor(inner / 2), oy(c) + Math.floor(inner / 2)];
+  const zoneEntries = new Set<Cell>(lockEdges.map(([a, b]) => (zone[a]! > zone[b]! ? a : b)));
+  const deg = (c: Cell) => adj[c]!.size;
+  const deadEnds = Array.from({ length: n }, (_, i) => i).filter((c) => deg(c) === 1 && c !== start && c !== exit);
+  const special = new Set<Cell>([start, exit, ...zoneEntries]);
+
+  const [sx, sy] = center(start);
+  add('hero', sx, sy);
+  add('safe', sx, sy);
+  const [ex, ey] = center(exit);
+  add('exit', ex, ey);
+  for (const c of zoneEntries) {
+    const [x, y] = center(c);
+    add('safe', x, y);
+  }
+
+  // Chìa: chặng k (trước cửa k), ưu tiên ngõ cụt ngoài tuyến chính, xa lối vào chặng.
+  const { dist: dStart } = treeBfs(start);
+  const keyCells = new Set<Cell>();
+  lockEdges.forEach((_, k) => {
+    const inZone = Array.from({ length: n }, (_, i) => i).filter((c) => zone[c] === k && !special.has(c) && !keyCells.has(c));
+    const preferred = inZone.filter((c) => deg(c) === 1 && !onMain.has(c));
+    const pool = preferred.length ? preferred : inZone.length ? inZone : [start];
+    const cell = pool.reduce((best, c) => (dStart[c]! > dStart[best]! ? c : best), pool[0]!);
+    keyCells.add(cell);
+    const [x, y] = center(cell);
+    add('key', cell === start ? x + 1 : x, y);
+  });
+
+  // Rương: ngõ cụt còn lại, xa xuất phát trước.
+  // Thiếu ngõ cụt thì dùng ô nhánh ngoài tuyến chính, rồi ô bất kỳ ngoài tuyến chính.
+  const chestPool = [
+    ...deadEnds.filter((c) => !keyCells.has(c)).sort((a, b) => dStart[b]! - dStart[a]!),
+    ...Array.from({ length: n }, (_, i) => i)
+      .filter((c) => !onMain.has(c) && deg(c) > 1 && !special.has(c) && !keyCells.has(c))
+      .sort((a, b) => dStart[b]! - dStart[a]!),
+    ...mainPath.filter((c) => !special.has(c) && !keyCells.has(c)).reverse(),
+  ];
+  const chestCells = [...new Set(chestPool)].slice(0, p.chests);
+  for (const c of chestCells) {
+    const [x, y] = center(c);
+    add('chest', x, y);
+  }
+
+  // Chướng ngại (không đặt ở ô có vật đặt giữa ô).
+  for (let c = 0; c < n; c++) {
+    if (inner < 5 || special.has(c) || keyCells.has(c) || chestCells.includes(c) || !rng.chance(p.obstacleChance)) continue;
+    for (const [lx, ly] of rng.pick(OBSTACLES)) grid.set(ox(c) + lx, oy(c) + ly, Tile.Wall);
+  }
+
+  // Quái.
+  const freeTiles = (c: Cell) => {
+    const out: [number, number][] = [];
+    for (let y = 0; y < inner; y++)
+      for (let x = 0; x < inner; x++) {
+        const tx = ox(c) + x;
+        const ty = oy(c) + y;
+        if (!grid.isSolid(tx, ty) && !used.has(`${tx},${ty}`)) out.push([tx, ty]);
+      }
+    return out;
+  };
+  const enemyIds = Object.keys(p.enemies);
+  const weights = enemyIds.map((id) => p.enemies[id]!);
+  let enemyCount = 0;
+  for (let c = 0; c < n; c++) {
+    if (special.has(c) || !rng.chance(p.enemyCellChance)) continue;
+    const count = rng.int(p.groupSize[0], p.groupSize[1]);
+    const tiles = rng.shuffle(freeTiles(c));
+    for (let i = 0; i < count && i < tiles.length; i++) {
+      const [x, y] = tiles[i]!;
+      add('enemy', x, y, { enemyId: enemyIds[rng.weightedIndex(weights)]! });
+      enemyCount++;
+    }
+  }
+
+  // Bẫy gai ở lối nối rộng (≥2 ô) → luôn có cách né hoặc canh nhịp.
+  for (const o of openings) {
+    if (o.tiles.length < 2 || !rng.chance(p.trapChance)) continue;
+    const [x, y] = rng.pick(o.tiles);
+    if (!used.has(`${x},${y}`)) add('spike', x, y, { phaseMs: rng.int(0, 2) * 400 });
+  }
+
+  const level: LevelDef = { id: opts.id, regionId: opts.regionId, level: opts.level, grid, spawns };
+  const report = validateLevel(level);
+  return {
+    level,
+    report,
+    metrics: {
+      width: W,
+      cells: n,
+      mainPathCells: mainPath.length,
+      pathToExit: report.pathToExit,
+      deadEnds: deadEnds.length,
+      junctions: Array.from({ length: n }, (_, i) => i).filter((c) => deg(c) >= 3).length,
+      loops,
+      locks,
+      chests: chestCells.length,
+      enemies: enemyCount,
+      attempts: 1,
+    },
+  };
+}

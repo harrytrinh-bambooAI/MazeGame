@@ -46,3 +46,24 @@ describe('reward.claim', () => {
     expect(r.ok).toBe(false);
   });
 });
+
+describe('reward.claim — boss (Input 16.5)', () => {
+  it('mỗi chiến thắng: ≥ 2 mảnh + 1 huy hiệu bảo đảm; lõi ~20% độc lập', async () => {
+    const { svc, charId } = await setup();
+    let cores = 0;
+    const N = 1_500;
+    for (let i = 0; i < N; i++) {
+      const r = await svc.dispatch<{ stacks: { key: string; qty: number }[]; items: unknown[] }>(
+        claim(charId, { kind: 'boss', key: `run${i}:boss`, bossId: 'moss_bear', regionId: 'forest', level: 10 }),
+      );
+      if (!r.ok) throw new Error(r.error.message);
+      const s = Object.fromEntries(r.value.stacks.map((x) => [x.key, x.qty]));
+      expect(s['mat:moss_shard']).toBeGreaterThanOrEqual(2);
+      expect(s['mat:forest_badge']).toBe(1);
+      expect(r.value.items.length).toBeGreaterThanOrEqual(1);
+      cores += s['mat:forest_core'] ?? 0;
+    }
+    expect(cores / N).toBeGreaterThan(0.16);
+    expect(cores / N).toBeLessThan(0.24);
+  }, 60_000);
+});

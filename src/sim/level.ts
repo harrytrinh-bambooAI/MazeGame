@@ -1,7 +1,7 @@
 // Định nghĩa màn chơi (bố cục + điểm sinh). Bộ sinh maze (E5) sẽ xuất cùng định dạng này.
 import { Grid, Tile } from './grid';
 
-export type SpawnKind = 'hero' | 'safe' | 'exit' | 'chest' | 'key' | 'door' | 'enemy' | 'spike';
+export type SpawnKind = 'hero' | 'safe' | 'exit' | 'chest' | 'key' | 'door' | 'enemy' | 'spike' | 'boss' | 'pillar' | 'moss';
 
 export interface Spawn {
   /** Id ổn định trong màn (dùng làm khóa phần thưởng, khóa lưu trạng thái). */
@@ -27,7 +27,8 @@ const ENEMY_CHARS: Record<string, string> = { W: 'moss_wolf', B: 'leaf_beetle', 
 
 /**
  * Đọc màn từ chữ: # tường · . nền · P anh hùng (kèm điểm an toàn) · S điểm an toàn · X lối thoát ·
- * C rương · K chìa · D cửa · ^ bẫy gai · W/B/T quái Rừng.
+ * C rương · K chìa · D cửa · ^ bẫy gai · W/B/T quái Rừng · G boss của vùng · O cột tàn tích (đặc) ·
+ * M ô rêu tối (chỉ bật ở GĐ2 của boss).
  */
 export function parseAsciiLevel(id: string, regionId: string, level: number, rows: string[]): LevelDef {
   const h = rows.length;
@@ -54,6 +55,11 @@ export function parseAsciiLevel(id: string, regionId: string, level: number, row
       else if (ch === 'C') add('chest', tx, ty);
       else if (ch === 'K') add('key', tx, ty);
       else if (ch === '^') add('spike', tx, ty, { phaseMs: ((tx + ty) % 3) * 400 });
+      else if (ch === 'G') add('boss', tx, ty);
+      else if (ch === 'O') {
+        grid.set(tx, ty, Tile.Wall);
+        add('pillar', tx, ty);
+      } else if (ch === 'M') add('moss', tx, ty);
       else if (ENEMY_CHARS[ch]) add('enemy', tx, ty, { enemyId: ENEMY_CHARS[ch] });
     }
   });
