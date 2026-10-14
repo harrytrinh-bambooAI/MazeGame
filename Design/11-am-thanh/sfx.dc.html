@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hiệu ứng âm thanh (nghe thử)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&amp;family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1600px; height: 5400px; box-sizing: border-box; padding: 56px 64px; background: #161A33; color: #F4F1E8; font-family: 'Be Vietnam Pro', system-ui, sans-serif; display: flex; flex-direction: column; gap: 40px">
+  <header style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <span style="font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: #FFC857; font-weight: 600">11 · Âm thanh · SFX</span>
+      <span style="background: #9BFF3C; color: #14240A; padding: 5px 14px; border-radius: 999px; font-weight: 700; font-size: 14px">Theo hướng A đã chốt</span>
+      <span style="background: #7FE0C2; color: #12302A; padding: 5px 14px; border-radius: 999px; font-weight: 700; font-size: 14px">Bảng tương tác</span>
+    </div>
+    <h1 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 64px; line-height: 1; font-weight: 800">Hiệu ứng âm thanh (nghe thử)</h1>
+    <p style="margin: 0; max-width: 1080px; font-size: 20px; line-height: 1.5; color: #C9C6E0">Bấm "Nghe" để so sánh 3 bộ âm cho cùng 9 khoảnh khắc: chém năng lượng, va chạm kim loại, nạp năng lượng, laser và âm "Biến hình" gốc của game. Âm được tổng hợp ngay trong trình duyệt (không tải file), ngắn và nhỏ — chỉ là bản phác để chọn chất liệu, không phải âm thành phẩm.</p>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="background: #1C2045; border: 2px solid #2F3566; border-radius: 999px; padding: 8px 18px; font-size: 16px; color: #F4F1E8"><strong style="color: #7FE0C2">Đang phát:</strong> {{ playing }}</span>
+      <span style="font-size: 14px; color: #9EA3D6">Âm lượng tối đa 0,15 · bao âm ngắn · dùng Tab rồi Enter/Space để nghe bằng bàn phím.</span>
+    </div>
+  </header>
+
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px">
+    <div style="background: #1C2045; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 14px; color: #9EA3D6">Bộ A · hình sóng "Đánh thường"</span>
+      <div style="height: 170px; border-radius: 12px; overflow: hidden">
+<svg role="img" aria-label="Hình sóng bộ A: luồng nhiễu vút dâng lên rồi tiếng keng kim loại ngân tắt dần, màu cyan" viewBox="0 0 440 170" width="100%" height="100%">
+<defs><linearGradient id="sf-a-sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2DE2FF" stop-opacity="0.2"></stop><stop offset="1" stop-color="#2DE2FF"></stop></linearGradient></defs>
+<rect width="440" height="170" fill="#121633"></rect>
+<path d="M0 85 H440" stroke="#2F3566" stroke-width="2"></path>
+<path d="M20 85 L30 78 L38 92 L46 70 L54 100 L62 62 L70 108 L78 56 L86 114 L94 52 L102 118 L110 58 L118 112 L126 70 L134 100 L142 80 L150 90 L158 85" fill="none" stroke="url(#sf-a-sweep)" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M160 85 L166 30 L172 140 L178 36 L184 134 L190 44 L196 126 L202 52 L208 118 L214 58 L220 112 L226 64 L232 106 L238 68 L244 102 L250 72 L256 98 L262 75 L268 95 L274 77 L280 93 L290 80 L300 90 L310 82 L320 88 L340 84 L360 86 L420 85" fill="none" stroke="#DDE6F5" stroke-width="3" stroke-linejoin="round"></path>
+<g font-family="Be Vietnam Pro, system-ui, sans-serif" font-size="13" font-weight="700"><text x="40" y="160" fill="#2DE2FF">vút năng lượng</text><text x="190" y="160" fill="#DDE6F5">keng kim loại</text></g>
+<g font-family="Baloo 2, Trebuchet MS, sans-serif" font-size="22" font-weight="800" font-style="italic" fill="#FFD23F" stroke="#14122B" stroke-width="1.5"><text x="320" y="40">XOẸT!</text></g>
+</svg>
+      </div>
+    </div>
+    <div style="background: #1C2045; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 14px; color: #9EA3D6">Bộ B · hình sóng "Đánh thường"</span>
+      <div style="height: 170px; border-radius: 12px; overflow: hidden">
+<svg role="img" aria-label="Hình sóng bộ B: cú vung trầm nặng và tiếng cạch kim loại dày, màu cam đồng" viewBox="0 0 440 170" width="100%" height="100%">
+<rect width="440" height="170" fill="#1A1430"></rect>
+<path d="M0 85 H440" stroke="#2F3566" stroke-width="2"></path>
+<path d="M20 85 C40 85 50 40 70 40 C90 40 100 130 120 130 C140 130 150 48 170 48 C190 48 200 122 220 122 C240 122 250 60 270 60 C290 60 300 110 320 110 C340 110 350 76 370 76 C390 76 400 92 420 85" fill="none" stroke="#FF7A1A" stroke-width="5"></path>
+<path d="M200 85 L206 58 L212 112 L218 64 L224 106 L230 70 L236 100 L242 76 L248 94 L254 80 L260 90" fill="none" stroke="#E6B84A" stroke-width="3" stroke-linejoin="round"></path>
+<g font-family="Be Vietnam Pro, system-ui, sans-serif" font-size="13" font-weight="700"><text x="40" y="160" fill="#FF7A1A">vung trầm</text><text x="200" y="160" fill="#E6B84A">cạch kim loại dày</text></g>
+<g font-family="Baloo 2, Trebuchet MS, sans-serif" font-size="22" font-weight="800" font-style="italic" fill="#FFD23F" stroke="#14122B" stroke-width="1.5"><text x="330" y="40">BỤP!</text></g>
+</svg>
+      </div>
+    </div>
+    <div style="background: #1C2045; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 14px; color: #9EA3D6">Bộ C · hình sóng "Đánh thường"</span>
+      <div style="height: 170px; border-radius: 12px; overflow: hidden">
+<svg role="img" aria-label="Hình sóng bộ C: sóng vuông tần số tụt nhanh từ cao xuống thấp, màu xanh lime" viewBox="0 0 440 170" width="100%" height="100%">
+<rect width="440" height="170" fill="#0F1428"></rect>
+<path d="M0 85 H440" stroke="#2F3566" stroke-width="2"></path>
+<path d="M20 50 H30 V120 H40 V50 H52 V120 H64 V50 H80 V120 H96 V50 H116 V120 H138 V50 H164 V120 H194 V50 H228 V120 H268 V50 H312 V120 H360 V85 H420" fill="none" stroke="#9BFF3C" stroke-width="4" stroke-linejoin="miter"></path>
+<g font-family="Be Vietnam Pro, system-ui, sans-serif" font-size="13" font-weight="700"><text x="20" y="160" fill="#9BFF3C">sóng vuông tụt cao độ 880 → 220 Hz</text></g>
+<g font-family="Baloo 2, Trebuchet MS, sans-serif" font-size="22" font-weight="800" font-style="italic" fill="#FFD23F" stroke="#14122B" stroke-width="1.5"><text x="350" y="40">PIU!</text></g>
+</svg>
+      </div>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; align-items: start">
+    <sc-for list="{{ sets }}" as="set" hint-placeholder-count="3">
+      <div style="{{ set.cardStyle }}">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 28px; font-weight: 800">{{ set.name }}</h2>
+          <span style="{{ set.badgeStyle }}">{{ set.badge }}</span>
+        </div>
+        <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #C9C6E0">{{ set.tagline }}</p>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{ set.sounds }}" as="snd" hint-placeholder-count="9"><button type="button" onClick="{{ snd.play }}" style="background: #1C2045; color: #F4F1E8; border: 2px solid #2F3566; border-radius: 12px; padding: 10px 12px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer">Nghe · {{ snd.label }}</button></sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{ set.points }}" as="pt" hint-placeholder-count="3"><div style="font-size: 15px; line-height: 1.5; color: #C9C6E0; border-left: 3px solid #7FE0C2; padding-left: 10px">{{ pt.text }}</div></sc-for>
+        </div>
+        <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #F4F1E8"><strong style="color: #FFC857">Đánh đổi:</strong> {{ set.tradeoff }}</p>
+      </div>
+    </sc-for>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 32px; font-weight: 800">Danh mục SFX đầy đủ · theo A Năng lượng &amp; kim loại</h2>
+      <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #C9C6E0; max-width: 1200px">Mã trùng tên clip/hiệu ứng ở bảng Hoạt ảnh và VFX để lập trình gọi đúng khung sự kiện. Thời lượng là đề xuất sản xuất. Âm lặp nhiều (đánh, trúng, bước chân, nhặt vàng) có 3–4 biến thể cao độ xoay vòng để không nhàm tai.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start">
+      <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 8px 20px 16px; box-sizing: border-box">
+        <table style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; color: #C9C6E0">
+          <thead><tr style="text-align: left; color: #9EA3D6; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em"><th style="padding: 12px 8px; width: 170px">Âm · mã</th><th style="padding: 12px 8px">Mô tả</th><th style="padding: 12px 8px; width: 88px">Thời lượng</th></tr></thead>
+          <tbody>
+            <tr><td colspan="3" style="padding: 12px 8px 6px; color: #FFC857; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; border-top: 2px solid #2F3566">Nhân vật</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Bước chân giáp</strong><br><span style="color: #7FE0C2; font-size: 12px">step_metal</span></td><td style="padding: 9px 8px">Khung 1 và 4 của run; 4 nền: cỏ, đá, bùn, sàn sắt. Nhỏ, không át nhạc.</td><td style="padding: 9px 8px">0,1 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Servo chuẩn bị</strong><br><span style="color: #7FE0C2; font-size: 12px">servo_small</span></td><td style="padding: 9px 8px">Tiếng khớp máy nhẹ ở khung chuẩn bị đòn.</td><td style="padding: 9px 8px">0,15 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Biến hình</strong><br><span style="color: #7FE0C2; font-size: 12px">transform</span></td><td style="padding: 9px 8px">Lõi bừng sáng → nạp dâng → 3 tiếng khóa giáp → hợp âm sáng. Khớp 12 khung. Bản rút gọn khi đang chiến đấu.</td><td style="padding: 9px 8px">1,0 giây · rút gọn 0,35</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Anh hùng bị trúng</strong><br><span style="color: #7FE0C2; font-size: 12px">hero_hurt</span></td><td style="padding: 9px 8px">Giáp "cạch" + nhiễu điện ngắn; không tiếng kêu đau.</td><td style="padding: 9px 8px">0,2 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Hồi máu · hồi mana</strong><br><span style="color: #7FE0C2; font-size: 12px">heal_hp · heal_mp</span></td><td style="padding: 9px 8px">Hợp âm đi lên + lấp lánh; mana thấp hơn một quãng năm.</td><td style="padding: 9px 8px">0,45 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Lên cấp</strong><br><span style="color: #7FE0C2; font-size: 12px">levelup</span></td><td style="padding: 9px 8px">Arpeggio đi lên, hợp âm ngân trùng khung 6 (tiếp đất) của clip level-up.</td><td style="padding: 9px 8px">0,9 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Được giải cứu</strong><br><span style="color: #7FE0C2; font-size: 12px">rescue</span></td><td style="padding: 9px 8px">Bong bóng ánh sáng "vù" bao lấy, bay lên mềm; không âm thất bại.</td><td style="padding: 9px 8px">1,3 giây</td></tr>
+
+            <tr><td colspan="3" style="padding: 14px 8px 6px; color: #FFC857; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; border-top: 2px solid #2F3566">Chiến đấu</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Vung vũ khí cận chiến</strong><br><span style="color: #7FE0C2; font-size: 12px">swing_energy</span></td><td style="padding: 9px 8px">"Vút" năng lượng; kiếm sắc, búa trầm hơn. 3 biến thể cao độ.</td><td style="padding: 9px 8px">0,2 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Bắn tia sáng</strong><br><span style="color: #7FE0C2; font-size: 12px">shot_light · bow_release</span></td><td style="padding: 9px 8px">Súng ánh sáng: "piu" laser mềm, không tiếng súng thật. Cung/nỏ: "vút" synth sắc.</td><td style="padding: 9px 8px">0,15–0,2 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Cầu Sáng</strong><br><span style="color: #7FE0C2; font-size: 12px">orb_cast</span></td><td style="padding: 9px 8px">Đánh thường Pháp sư: "vút" synth + chuông pha lê nhỏ.</td><td style="padding: 9px 8px">0,2 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Trúng đòn</strong><br><span style="color: #7FE0C2; font-size: 12px">hit_metal</span></td><td style="padding: 9px 8px">Đi cùng hit_spark: "keng" kim loại + tia điện; im 60–80 ms theo hit-stop rồi ngân.</td><td style="padding: 9px 8px">0,25 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Chí mạng</strong><br><span style="color: #7FE0C2; font-size: 12px">hit_crit</span></td><td style="padding: 9px 8px">"Xoẹt" dài + sóng xung kích trầm; dùng chung khi có chữ hiệu ứng.</td><td style="padding: 9px 8px">0,35 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Chặn bằng khiên</strong><br><span style="color: #7FE0C2; font-size: 12px">shield_block</span></td><td style="padding: 9px 8px">"Tinh" sáng ngắn trên nền "đang" kim loại.</td><td style="padding: 9px 8px">0,2 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Kỹ năng sẵn sàng · hết mana</strong><br><span style="color: #7FE0C2; font-size: 12px">skill_ready · mana_empty</span></td><td style="padding: 9px 8px">"Ping" nhỏ khi hồi chiêu xong; hết mana: "tịt" mềm, không buzz gắt.</td><td style="padding: 9px 8px">0,15 giây</td></tr>
+
+            <tr><td colspan="3" style="padding: 14px 8px 6px; color: #FFC857; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; border-top: 2px solid #2F3566">Quái</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Quái phát hiện</strong><br><span style="color: #7FE0C2; font-size: 12px">enemy_alert</span></td><td style="padding: 9px 8px">"Bíp" điện tử ngắn, mắt đỏ bật — báo hiệu, không gầm dọa.</td><td style="padding: 9px 8px">0,2 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Quái chuẩn bị đòn</strong><br><span style="color: #7FE0C2; font-size: 12px">enemy_windup</span></td><td style="padding: 9px 8px">Tiếng nạp ngắn bắt đầu cùng telegraph, dài đúng thời gian vùng lấp (2–4 khung).</td><td style="padding: 9px 8px">0,2–0,4 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Quái tấn công</strong><br><span style="color: #7FE0C2; font-size: 12px">enemy_attack_*</span></td><td style="padding: 9px 8px">Cận chiến "bụp" kim loại; đánh xa "phụt" đạn tím có tiếng bay nghe được hướng.</td><td style="padding: 9px 8px">0,2–0,3 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Quái bị trúng</strong><br><span style="color: #7FE0C2; font-size: 12px">enemy_hurt</span></td><td style="padding: 9px 8px">"Cạch" vỏ giáp nhỏ + nhiễu điện; khác chất liệu theo vùng (gỗ, pha lê, nấm, đồng, đá trắng).</td><td style="padding: 9px 8px">0,12 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Hạ quái</strong><br><span style="color: #7FE0C2; font-size: 12px">defeat_shatter</span></td><td style="padding: 9px 8px">Tắt nguồn "vù…", vỡ giáp leng keng, tia điện, rồi "tinh" thanh tẩy khi hóa ánh sáng.</td><td style="padding: 9px 8px">0,6 giây</td></tr>
+
+            <tr><td colspan="3" style="padding: 14px 8px 6px; color: #FFC857; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; border-top: 2px solid #2F3566">Boss</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Boss khởi động</strong><br><span style="color: #7FE0C2; font-size: 12px">boss_intro</span></td><td style="padding: 9px 8px">Động cơ khởi động, đèn bật từng tầng — ngầu, không gầm hù.</td><td style="padding: 9px 8px">1,5 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Báo trước đòn boss</strong><br><span style="color: #7FE0C2; font-size: 12px">boss_warn</span></td><td style="padding: 9px 8px">Nạp năng lượng dâng cao độ + 3 tiếng bíp nhịp đều; kết thúc đúng lúc vùng lấp đầy.</td><td style="padding: 9px 8px">0,5–1+ giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Boss biến hình</strong><br><span style="color: #7FE0C2; font-size: 12px">boss_phase</span></td><td style="padding: 9px 8px">Servo lớn, giáp mở "cạch cạch", "vrừm" năng lượng; đi cùng fill trống của nhạc.</td><td style="padding: 9px 8px">1,5–2 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Vỡ khiên boss · thanh tẩy</strong><br><span style="color: #7FE0C2; font-size: 12px">boss_shield_break · boss_purify</span></td><td style="padding: 9px 8px">Vỡ khiên: "bùm" pha lê; thanh tẩy: xì hơi dài, servo tắt, chuông theo vùng.</td><td style="padding: 9px 8px">0,5 · 2–3 giây</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 8px 20px 16px; box-sizing: border-box">
+        <table style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; color: #C9C6E0">
+          <thead><tr style="text-align: left; color: #9EA3D6; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em"><th style="padding: 12px 8px; width: 170px">Âm · mã</th><th style="padding: 12px 8px">Mô tả</th><th style="padding: 12px 8px; width: 88px">Thời lượng</th></tr></thead>
+          <tbody>
+            <tr><td colspan="3" style="padding: 12px 8px 6px; color: #FFC857; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; border-top: 2px solid #2F3566">Vật phẩm</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Nhặt vàng</strong><br><span style="color: #7FE0C2; font-size: 12px">gold_pick</span></td><td style="padding: 9px 8px">"Tinh" kim loại sáng; nhặt liên tiếp tăng cao độ tối đa 5 bậc rồi giữ.</td><td style="padding: 9px 8px">0,15 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Đồ rơi theo độ hiếm</strong><br><span style="color: #7FE0C2; font-size: 12px">drop_pop_1…5</span></td><td style="padding: 9px 8px">Thường "cạch"; Tốt thêm chuông; Hiếm 2 nốt; Huyền thoại hợp âm; Thần thoại hợp âm + ngân bạch kim.</td><td style="padding: 9px 8px">0,2–0,8 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Cột sáng</strong><br><span style="color: #7FE0C2; font-size: 12px">beam_idle</span></td><td style="padding: 9px 8px">Ù rất nhỏ, lặp; chỉ từ Hiếm trở lên; nghe theo vị trí trái/phải.</td><td style="padding: 9px 8px">lặp</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Mở rương</strong><br><span style="color: #7FE0C2; font-size: 12px">chest_open</span></td><td style="padding: 9px 8px">Khóa lục giác xoay "cạch-cạch", servo bật nắp, lấp lánh theo độ hiếm cao nhất.</td><td style="padding: 9px 8px">0,6 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Mặc trang bị</strong><br><span style="color: #7FE0C2; font-size: 12px">equip_*</span></td><td style="padding: 9px 8px">Giáp "cạch" khóa khớp; vũ khí rút "xoẹt"; khiên tự cất khi cầm vũ khí 2 tay: "cạch" nhỏ.</td><td style="padding: 9px 8px">0,25 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Cuộn Về Làng</strong><br><span style="color: #7FE0C2; font-size: 12px">recall_teleport</span></td><td style="padding: 9px 8px">Cuộn mở, vòng dịch chuyển quay nạp, "vụt" biến mất; tới nơi: "vụt" ngược + ngân nhẹ.</td><td style="padding: 9px 8px">1,2 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Chế tạo thành công</strong><br><span style="color: #7FE0C2; font-size: 12px">craft_done</span></td><td style="padding: 9px 8px">Búa đe 3 nhịp + hợp âm sáng; không âm "thất bại" vì craft không trượt.</td><td style="padding: 9px 8px">1,2 giây</td></tr>
+
+            <tr><td colspan="3" style="padding: 14px 8px 6px; color: #FFC857; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; border-top: 2px solid #2F3566">Giao diện</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Di chuyển · chọn · trở về</strong><br><span style="color: #7FE0C2; font-size: 12px">ui_move · ui_select · ui_back</span></td><td style="padding: 9px 8px">Tick rất ngắn; chọn = "bíp" sáng; trở về (Esc) thấp hơn một quãng.</td><td style="padding: 9px 8px">0,04–0,08 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Đổi thẻ (Tab)</strong><br><span style="color: #7FE0C2; font-size: 12px">ui_tab</span></td><td style="padding: 9px 8px">"Xoạt" trượt bảng giáp.</td><td style="padding: 9px 8px">0,1 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Không dùng được</strong><br><span style="color: #7FE0C2; font-size: 12px">ui_locked</span></td><td style="padding: 9px 8px">"Tịt" mềm 2 nốt đi xuống; luôn kèm chữ lý do (chưa đủ cấp, sai nghề).</td><td style="padding: 9px 8px">0,15 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Mua · bán · ghim</strong><br><span style="color: #7FE0C2; font-size: 12px">ui_buy · ui_sell · ui_pin</span></td><td style="padding: 9px 8px">Tiếng xu ngắn; ghim "cạch". Không âm thưởng khi làm mới quầy (mục 15.7).</td><td style="padding: 9px 8px">0,1–0,3 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Nhiệm vụ</strong><br><span style="color: #7FE0C2; font-size: 12px">quest_update · quest_done</span></td><td style="padding: 9px 8px">Cập nhật tiến độ: 2 nốt; hoàn thành: hợp âm + motif chủ đề ngắn.</td><td style="padding: 9px 8px">0,4 · 0,8 giây</td></tr>
+
+            <tr><td colspan="3" style="padding: 14px 8px 6px; color: #FFC857; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; border-top: 2px solid #2F3566">Môi trường</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Cửa · công tắc · xe mỏ</strong><br><span style="color: #7FE0C2; font-size: 12px">door_open · switch · minecart</span></td><td style="padding: 9px 8px">Cửa trượt thủy lực; công tắc "cạch" + đèn bật; xe mỏ lăn trên ray (lặp khi chạy).</td><td style="padding: 9px 8px">0,15–0,5 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Tường di chuyển</strong><br><span style="color: #7FE0C2; font-size: 12px">wall_shift</span></td><td style="padding: 9px 8px">Ầm ì nhỏ trong thời gian báo trước [chờ cân bằng] rồi trượt "rầm" ngắn; nghe được hướng.</td><td style="padding: 9px 8px">báo trước + 0,5</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Điểm an toàn · lưu</strong><br><span style="color: #7FE0C2; font-size: 12px">safe_dome · save</span></td><td style="padding: 9px 8px">Vòm dựng "vùm" + ù rất nhỏ khi ở trong; "Đã lưu" = 2 nốt sáng.</td><td style="padding: 9px 8px">0,4 · 0,3 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Âm nền vùng</strong><br><span style="color: #7FE0C2; font-size: 12px">amb_m1…m5</span></td><td style="padding: 9px 8px">Rừng: gió, đom đóm điện; Mỏ: giọt nước, khoan xa; Đầm: bọt bùn; Thành Cổ: bánh răng, hơi nước; Lâu Đài: gió cao, chuông xa.</td><td style="padding: 9px 8px">lặp 30–60 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Pet</strong><br><span style="color: #7FE0C2; font-size: 12px">pet_drone · pet_fox · pet_turtle</span></td><td style="padding: 9px 8px">Drone Đom Đóm vo nhẹ; Cáo Máy bước đệm + "vụt" khi dịch chuyển bắt kịp; Rùa Pha Lê ngân pha lê. Báo bí mật: chung 1 tiếng "tinh".</td><td style="padding: 9px 8px">0,2–0,5 giây</td></tr>
+
+            <tr><td colspan="3" style="padding: 14px 8px 6px; color: #FFC857; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; border-top: 2px solid #2F3566">Ngày / đêm</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Đêm sắp đến</strong><br><span style="color: #7FE0C2; font-size: 12px">night_warn</span></td><td style="padding: 9px 8px">Chuông trầm 2 tiếng + gió, cùng biểu tượng trăng và chữ trên HUD.</td><td style="padding: 9px 8px">1,5 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Vào đêm · bình minh</strong><br><span style="color: #7FE0C2; font-size: 12px">night_fall · day_break</span></td><td style="padding: 9px 8px">Âm nền đổi lớp đêm (côn trùng năng lượng, gió thấp); bình minh: hợp âm sáng.</td><td style="padding: 9px 8px">1,5 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Đĩa nhật / nguyệt</strong><br><span style="color: #7FE0C2; font-size: 12px">sun_moon_disc</span></td><td style="padding: 9px 8px">Map 5: xoay đĩa đổi pha không cần chờ — bánh răng + "vù" chuyển pha.</td><td style="padding: 9px 8px">1,0 giây</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 8px 20px 16px; box-sizing: border-box">
+      <table style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; color: #C9C6E0">
+        <thead><tr style="text-align: left; color: #9EA3D6; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em"><th style="padding: 12px 8px; width: 210px">Âm · mã · theo nghề</th><th style="padding: 12px 8px; width: 190px">Nghề / vũ khí</th><th style="padding: 12px 8px">Mô tả</th><th style="padding: 12px 8px; width: 150px">Thời lượng</th></tr></thead>
+        <tbody>
+            <tr><td colspan="4" style="padding: 12px 8px 6px; color: #FFC857; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; border-top: 2px solid #2F3566">Biến hình theo nghề · chung nền nạp, khác motif</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Biến hình · Hộ vệ</strong><br><span style="color: #7FE0C2; font-size: 12px">transform_guardian</span></td><td style="padding: 9px 8px"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #2DE2FF; border: 1.5px solid #14122B"></span> Hộ vệ</td><td style="padding: 9px 8px">Nền nạp chung → motif 3 nốt đi lên theo quãng 4, chắc và chậm; 3 tiếng khóa giáp nặng "cạch" trầm; kết hợp âm dày.</td><td style="padding: 9px 8px">1,0 giây · rút gọn 0,35</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Biến hình · Xạ thủ</strong><br><span style="color: #7FE0C2; font-size: 12px">transform_ranger</span></td><td style="padding: 9px 8px"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #FF7A1A; border: 1.5px solid #14122B"></span> Xạ thủ</td><td style="padding: 9px 8px">Nền nạp chung → arpeggio 4 nốt nhanh đi lên, tiếng "vút" quét lên khớp vạch chữ V của VFX; khóa giáp nhẹ "tách".</td><td style="padding: 9px 8px">1,0 giây · rút gọn 0,35</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Biến hình · Pháp sư</strong><br><span style="color: #7FE0C2; font-size: 12px">transform_mage</span></td><td style="padding: 9px 8px"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #FFD23F; border: 1.5px solid #14122B"></span> Pháp sư</td><td style="padding: 9px 8px">Nền nạp chung → chuông pha lê lượn lên–xuống–lên như vòng quỹ đạo, pad ngân; khóa giáp bằng tiếng "ting" ngân.</td><td style="padding: 9px 8px">1,0 giây · rút gọn 0,35</td></tr>
+            <tr><td colspan="4" style="padding: 12px 8px 6px; color: #FFC857; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; border-top: 2px solid #2F3566">Bước chân theo nghề · thay step_metal</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Bước chân giáp nặng</strong><br><span style="color: #7FE0C2; font-size: 12px">step_heavy</span></td><td style="padding: 9px 8px"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #2DE2FF; border: 1.5px solid #14122B"></span> Hộ vệ</td><td style="padding: 9px 8px">"Cộp" kim loại trầm, thêm lớp rung thấp rất nhỏ; khung 1 và 5 của run 8 khung; 4 nền như step_metal.</td><td style="padding: 9px 8px">0,12 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Bước chân giáp nhẹ</strong><br><span style="color: #7FE0C2; font-size: 12px">step_light</span></td><td style="padding: 9px 8px"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #FF7A1A; border: 1.5px solid #14122B"></span> Xạ thủ</td><td style="padding: 9px 8px">"Tạch" đế giày da + khóa nhỏ, cao và nhanh hơn; hợp tốc độ nền nhỉnh hơn của Xạ thủ.</td><td style="padding: 9px 8px">0,08 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Bước chân áo choàng</strong><br><span style="color: #7FE0C2; font-size: 12px">step_robe</span></td><td style="padding: 9px 8px"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #FFD23F; border: 1.5px solid #14122B"></span> Pháp sư</td><td style="padding: 9px 8px">Đế ủng mềm + tiếng sột áo choàng rất nhỏ; không leng keng để khỏi lẫn với nhặt vàng.</td><td style="padding: 9px 8px">0,1 giây</td></tr>
+            <tr><td colspan="4" style="padding: 12px 8px 6px; color: #FFC857; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; border-top: 2px solid #2F3566">Vũ khí còn thiếu</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Búa nện</strong><br><span style="color: #7FE0C2; font-size: 12px">hammer_slam</span></td><td style="padding: 9px 8px"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #2DE2FF; border: 1.5px solid #14122B"></span> Hộ vệ · búa</td><td style="padding: 9px 8px">"Xì" piston ở khung 2–4, "bùm" trầm khi chạm đất khung 5, im theo hit-stop rồi vang ngắn; đi cùng slam_wave.</td><td style="padding: 9px 8px">0,6 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Nỏ bắn · nạp lại</strong><br><span style="color: #7FE0C2; font-size: 12px">xbow_fire · xbow_reload</span></td><td style="padding: 9px 8px"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #FF7A1A; border: 1.5px solid #14122B"></span> Xạ thủ · nỏ</td><td style="padding: 9px 8px">Bắn: "cạch–vút" cơ khí ngắn. Nạp lại: trống tên quay "rè–cạch" mỗi nấc, khớp clip reload 6 khung.</td><td style="padding: 9px 8px">0,15 · 0,5 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Pháo tia sáng</strong><br><span style="color: #7FE0C2; font-size: 12px">beam_charge · beam_fire</span></td><td style="padding: 9px 8px"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #FF7A1A; border: 1.5px solid #14122B"></span> Xạ thủ · pháo</td><td style="padding: 9px 8px">Nạp: "ù" dâng cao độ khớp khung 2–5; nhả: "oành" tia sáng ngân rồi tắt mềm. Không tiếng nổ thật.</td><td style="padding: 9px 8px">0,35 + 0,4 giây</td></tr>
+            <tr style="border-top: 1px solid #2F3566; vertical-align: top"><td style="padding: 9px 8px"><strong style="color: #F4F1E8">Quyền trượng · Cầu Sáng</strong><br><span style="color: #7FE0C2; font-size: 12px">scepter_cast</span></td><td style="padding: 9px 8px"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #FFD23F; border: 1.5px solid #14122B"></span> Pháp sư · quyền trượng</td><td style="padding: 9px 8px">Lõi vương miện xoay: tiếng ngân dâng 0,33 giây, rồi "vụt" trầm hơn orb_cast; trúng: chuông pha lê lớn hơn.</td><td style="padding: 9px 8px">0,7 giây</td></tr>
+        </tbody>
+      </table>
+      <p style="margin: 8px 8px 0; font-size: 13px; line-height: 1.5; color: #9EA3D6">Âm vũ khí khác (kiếm, cung, súng, gậy) đã có ở nhóm Chiến đấu. Nam và nữ dùng chung toàn bộ SFX. Motif biến hình là sáng tác gốc của game, không mô phỏng âm thanh có bản quyền.</p>
+    </div>
+  </section>
+
+  <section style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 32px; font-weight: 800">Giọng đọc tiếng Việt · nhóm câu cần thu</h2>
+      <span style="background: #7FE0C2; color: #12302A; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700">mục 18.1</span>
+    </div>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #C9C6E0; max-width: 1200px">Đọc rõ, chậm vừa, giọng tự tin như người chỉ huy đội anh hùng. Mọi câu đọc đều có chữ trên màn hình; bật/tắt riêng ở thanh "Giọng đọc". Số câu cụ thể [chờ cân bằng].</p>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+      <div style="background: #1C2045; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">1 · Hướng dẫn điều khiển</strong><span style="font-size: 14px; line-height: 1.5; color: #C9C6E0">"Dùng W A S D hoặc phím mũi tên để di chuyển." · "Nhấn J để đánh." · "Nhấn E để mở rương." · phím kỹ năng khi mở.</span></div>
+      <div style="background: #1C2045; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">2 · Nhiệm vụ &amp; gợi ý</strong><span style="font-size: 14px; line-height: 1.5; color: #C9C6E0">Đọc mục tiêu nổi bật và gợi ý: "Tìm chìa khóa hình lá." · "Chìa khóa ở gần hồ nước." · 15 loại nhiệm vụ × mẫu câu.</span></div>
+      <div style="background: #1C2045; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">3 · Cảnh báo &amp; trạng thái</strong><span style="font-size: 14px; line-height: 1.5; color: #C9C6E0">"Đêm sắp đến." · "Tường đang di chuyển." · "Đã lưu." · "Bạn đã được giải cứu! Cấp, vàng và đồ vẫn còn nguyên."</span></div>
+      <div style="background: #1C2045; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">4 · Mốc tiến trình</strong><span style="font-size: 14px; line-height: 1.5; color: #C9C6E0">Lên cấp, mở kỹ năng (đọc tên kỹ năng), mở vùng mới, mở pet ở cấp 10, mở xưởng, thanh tẩy boss.</span></div>
+      <div style="background: #1C2045; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">5 · Chọn nghề &amp; biến hình</strong><span style="font-size: 14px; line-height: 1.5; color: #C9C6E0">"Hộ vệ" · "Xạ thủ" · "Pháp sư" (nam/nữ) · khẩu hiệu ngắn "Lõi Ánh Sáng, kích hoạt!" — gốc của game.</span></div>
+      <div style="background: #1C2045; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">6 · NPC căn cứ</strong><span style="font-size: 14px; line-height: 1.5; color: #C9C6E0">2–3 câu chào/giới thiệu mỗi người: Quân nhu Bảo, Bác Thiết, Trưởng làng Hải, Kỹ sư Lan, Thợ mỏ Đá, Robot Bin (giọng máy qua bộ lọc).</span></div>
+      <div style="background: #1C2045; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">7 · Giao diện &amp; giao dịch</strong><span style="font-size: 14px; line-height: 1.5; color: #C9C6E0">Đọc tên mục khi di chuyển menu (tùy chọn), giá, "Chưa đủ cấp", "Đồ đã khóa — không tự bán", xác nhận mua/craft.</span></div>
+      <div style="background: #1C2045; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">8 · Boss (lời dẫn)</strong><span style="font-size: 14px; line-height: 1.5; color: #C9C6E0">Một câu dẫn trước trận và một câu gợi cơ chế mỗi giai đoạn ("Đánh vào cột pha lê!"); boss không nói câu dọa.</span></div>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px">
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex"><span style="background: #7FE0C2; color: #12302A; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700">Hoạt ảnh</span></div>
+      <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; color: #C9C6E0">
+        <li>Rig phát sự kiện, SFX gọi đúng khung: attack khung 3 → hit_metal; run khung 1 và 5 → step_heavy / step_light / step_robe; transform 12 khung → transform.</li>
+        <li>Quái: khung chuẩn bị đầu tiên → enemy_windup cùng lúc telegraph.</li>
+      </ul>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex"><span style="background: #7FE0C2; color: #12302A; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700">Hiệu ứng (VFX)</span></div>
+      <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; color: #C9C6E0">
+        <li>Mã SFX theo tên hiệu ứng: hit_spark ↔ hit_metal, defeat_shatter, chest_open, safe_dome, wall_shift, rescue, transform_fx ↔ transform.</li>
+        <li>Thông tin chơi luôn có cả hình và tiếng: vùng báo trước + boss_warn; không chỉ dựa vào âm.</li>
+      </ul>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex"><span style="background: #7FE0C2; color: #12302A; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700">Âm thanh</span></div>
+      <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; color: #C9C6E0">
+        <li>Ưu tiên khi đông âm: báo trước đòn &gt; trúng anh hùng &gt; đòn của anh hùng &gt; nhặt đồ &gt; âm nền; tối đa ~12 âm cùng lúc, 3 bản sao mỗi mã.</li>
+        <li>Xuất OGG/WAV 44,1 kHz mono (âm vị trí) hoặc stereo (giao diện); không âm nào vượt độ to của báo trước đòn boss.</li>
+      </ul>
+    </div>
+  </section>
+
+  <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9EA3D6">Âm nghe thử là bản tổng hợp WebAudio để chọn chất liệu, không phải âm thành phẩm. Chỉ lấy cảm hứng không khí phim siêu anh hùng/robot; không mô phỏng âm thanh đặc trưng có bản quyền (ví dụ tiếng biến hình của các thương hiệu robot). Thời lượng là đề xuất sản xuất; thời gian báo trước tường và số câu giọng đọc [chờ cân bằng].</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":5400}}'>
+const SOUND_LIST = [
+  { id: 'attack', label: 'Đánh thường' },
+  { id: 'hit', label: 'Trúng đòn' },
+  { id: 'gold', label: 'Nhặt vàng' },
+  { id: 'levelup', label: 'Lên cấp' },
+  { id: 'chest', label: 'Mở rương' },
+  { id: 'bosswarn', label: 'Báo trước đòn boss' },
+  { id: 'heal', label: 'Hồi máu' },
+  { id: 'ui', label: 'Giao diện chọn' },
+  { id: 'transform', label: 'Biến hình' }
+];
+
+const CARD = 'background: #222750; border-radius: 24px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; ';
+const BADGE_ON = 'background: #FFC857; color: #1B1F3B; padding: 5px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; white-space: nowrap';
+const BADGE_OFF = 'display: none';
+
+const SETS = [
+  {
+    id: 'a',
+    name: 'A · Năng lượng & kim loại',
+    badge: 'Đề xuất',
+    badgeStyle: BADGE_ON,
+    cardStyle: CARD + 'border: 2px solid #FFC857',
+    tagline: 'Synth năng lượng sắc (vút, laser, nạp dâng) đặt trên va chạm kim loại sáng (keng, cạch khóa giáp). Cùng chất với nhạc A Điện tử hành động.',
+    points: [
+      { text: 'Khớp các dải Âm thanh đã viết ở bảng Kỹ năng ba nghề ("vút" năng lượng + "keng" kim loại).' },
+      { text: 'Phân phe rõ: anh hùng = năng lượng sáng; quái = kim loại vỡ + nhiễu điện.' },
+      { text: 'Biến hình: nạp dâng + 3 tiếng khóa giáp + hợp âm trưởng — đặc trưng riêng của game.' }
+    ],
+    tradeoff: 'Nhiều tần số cao (keng, lấp lánh) dễ chói khi đông quái — cần biến thể cao độ, giới hạn số âm cùng lúc và lọc bớt treble ở âm lặp nhiều.',
+    sounds: SOUND_LIST
+  },
+  {
+    id: 'b',
+    name: 'B · Cơ khí nặng',
+    badge: '',
+    badgeStyle: BADGE_OFF,
+    cardStyle: CARD + 'border: 2px solid #2F3566',
+    tagline: 'Servo, piston, đe sắt, xì hơi: cú đánh trầm và dày như robot khổng lồ. Hợp nhạc B Rock dàn nhạc.',
+    points: [
+      { text: 'Cảm giác "nặng ký" mạnh nhất, đặc biệt cho Hộ vệ và boss biến hình.' },
+      { text: 'Ít tần số cao nên đỡ mệt tai khi chơi lâu.' },
+      { text: 'Hợp Thành Cổ Bánh Răng và Mỏ Pha Lê.' }
+    ],
+    tradeoff: 'Trầm dày dễ đục trên loa laptop/tai nghe rẻ và lấn nhạc nền; Pháp sư và Xạ thủ súng ánh sáng mất chất "năng lượng"; ít cảm giác thưởng vui khi nhặt đồ.',
+    sounds: SOUND_LIST
+  },
+  {
+    id: 'c',
+    name: 'C · Chiptune hiện đại',
+    badge: '',
+    badgeStyle: BADGE_OFF,
+    cardStyle: CARD + 'border: 2px solid #2F3566',
+    tagline: 'Sóng vuông, tam giác và nhiễu với bước cao độ rõ — rất dễ nhận ra, nhẹ, có thể tổng hợp trực tiếp trong game. Hợp nhạc C.',
+    points: [
+      { text: 'Đọc thông tin cực rõ: mỗi âm một hình giai điệu riêng.' },
+      { text: 'Gần như không tốn dung lượng, làm và sửa nhanh.' },
+      { text: 'Trẻ nhỏ thấy vui, dễ nhớ.' }
+    ],
+    tradeoff: 'Thiếu trọng lượng và chất kim loại nên khó "ngầu" như siêu anh hùng/robot; đọc như game retro, lệch với hình vector cel-shading; âm vuông chói khi nghe lâu.',
+    sounds: SOUND_LIST
+  }
+];
+
+function arp(w, freqs, t0, step, d, v, extra) {
+  return freqs.map((f, i) => Object.assign({ w: w, f: f, t: t0 + i * step, d: d, v: v }, extra || {}));
+}
+
+const RECIPES = {
+  a: {
+    attack: [
+      { w: 'noise', d: 0.2, v: 0.45, a: 0.03, fl: 'bandpass', ff: 700, ff2: 5000, q: 1.4 },
+      { w: 'sawtooth', f: 260, f2: 1100, d: 0.14, v: 0.18, fl: 'lowpass', ff: 2500 },
+      { w: 'triangle', f: 1860, t: 0.09, d: 0.16, v: 0.2 },
+      { w: 'sine', f: 2790, t: 0.09, d: 0.12, v: 0.1 }
+    ],
+    hit: [
+      { w: 'noise', d: 0.1, v: 0.4, fl: 'lowpass', ff: 4000 },
+      { w: 'square', f: 200, f2: 60, d: 0.14, v: 0.2, fl: 'lowpass', ff: 1500 },
+      { w: 'triangle', f: 1240, d: 0.28, v: 0.12 },
+      { w: 'triangle', f: 1790, d: 0.24, v: 0.1 },
+      { w: 'sine', f: 2630, d: 0.2, v: 0.08 }
+    ],
+    gold: [
+      { w: 'triangle', f: 1568, d: 0.09, v: 0.3 },
+      { w: 'triangle', f: 2093, t: 0.07, d: 0.25, v: 0.3 },
+      { w: 'sine', f: 4186, t: 0.07, d: 0.18, v: 0.08 }
+    ],
+    levelup: [].concat(
+      [{ w: 'noise', d: 0.3, v: 0.12, a: 0.25, fl: 'highpass', ff: 2000, ff2: 8000 }],
+      arp('sawtooth', [523.25, 659.25, 783.99, 1046.5], 0, 0.08, 0.22, 0.2, { fl: 'lowpass', ff: 3000 }),
+      arp('sawtooth', [523.25, 783.99, 1046.5], 0.32, 0, 0.6, 0.14, { fl: 'lowpass', ff: 3000, a: 0.02 }),
+      [{ w: 'sine', f: 2093, t: 0.32, d: 0.5, v: 0.08 }]
+    ),
+    chest: [
+      { w: 'noise', d: 0.04, v: 0.4, fl: 'highpass', ff: 3000 },
+      { w: 'square', f: 140, d: 0.06, v: 0.15, fl: 'lowpass', ff: 1200 },
+      { w: 'noise', t: 0.12, d: 0.04, v: 0.35, fl: 'highpass', ff: 3000 },
+      { w: 'sawtooth', f: 180, f2: 420, t: 0.14, d: 0.26, v: 0.12, a: 0.05, fl: 'lowpass', ff: 1400 },
+      { w: 'triangle', f: 1318.5, t: 0.36, d: 0.3, v: 0.15 },
+      { w: 'triangle', f: 1760, t: 0.42, d: 0.3, v: 0.15 },
+      { w: 'triangle', f: 2637, t: 0.48, d: 0.4, v: 0.15 },
+      { w: 'noise', t: 0.36, d: 0.4, v: 0.1, a: 0.05, fl: 'highpass', ff: 7000 }
+    ],
+    bosswarn: [
+      { w: 'sawtooth', f: 110, f2: 440, d: 0.9, v: 0.2, a: 0.6, fl: 'lowpass', ff: 600, ff2: 3000 },
+      { w: 'sawtooth', f: 111.5, f2: 446, d: 0.9, v: 0.15, a: 0.6, fl: 'lowpass', ff: 600, ff2: 3000 },
+      { w: 'noise', d: 0.9, v: 0.12, a: 0.6, fl: 'bandpass', ff: 400, ff2: 4000, q: 2 },
+      { w: 'square', f: 880, d: 0.08, v: 0.12, fl: 'lowpass', ff: 3000 },
+      { w: 'square', f: 880, t: 0.3, d: 0.08, v: 0.12, fl: 'lowpass', ff: 3000 },
+      { w: 'square', f: 880, t: 0.6, d: 0.08, v: 0.12, fl: 'lowpass', ff: 3000 }
+    ],
+    heal: [
+      { w: 'sine', f: 523.25, f2: 783.99, d: 0.45, v: 0.3, a: 0.04 },
+      { w: 'triangle', f: 1046.5, t: 0.1, d: 0.4, v: 0.14, a: 0.03 },
+      { w: 'triangle', f: 1568, t: 0.2, d: 0.4, v: 0.1 },
+      { w: 'noise', d: 0.45, v: 0.08, a: 0.1, fl: 'highpass', ff: 6000 }
+    ],
+    ui: [
+      { w: 'square', f: 1200, d: 0.045, v: 0.15, fl: 'lowpass', ff: 4000 },
+      { w: 'sine', f: 2400, d: 0.035, v: 0.1 }
+    ],
+    transform: [].concat(
+      [
+        { w: 'sawtooth', f: 80, f2: 320, d: 0.9, v: 0.16, a: 0.5, fl: 'lowpass', ff: 400, ff2: 2500 },
+        { w: 'noise', d: 0.9, v: 0.14, a: 0.6, fl: 'bandpass', ff: 300, ff2: 5000, q: 1.5 }
+      ],
+      arp('noise', [0, 0, 0], 0.3, 0.2, 0.035, 0.25, { fl: 'highpass', ff: 2500 }),
+      arp('triangle', [1500, 1500, 1500], 0.3, 0.2, 0.06, 0.1),
+      arp('sawtooth', [261.63, 392, 523.25], 0.92, 0, 0.55, 0.12, { fl: 'lowpass', ff: 3000, a: 0.02 }),
+      [
+        { w: 'sine', f: 2093, t: 0.95, d: 0.45, v: 0.08 },
+        { w: 'noise', t: 0.92, d: 0.4, v: 0.08, fl: 'highpass', ff: 7000 }
+      ]
+    )
+  },
+  b: {
+    attack: [
+      { w: 'noise', d: 0.22, v: 0.4, a: 0.04, fl: 'lowpass', ff: 400, ff2: 2200 },
+      { w: 'square', f: 95, f2: 55, d: 0.16, v: 0.2, fl: 'lowpass', ff: 800 },
+      { w: 'triangle', f: 880, t: 0.12, d: 0.12, v: 0.15 },
+      { w: 'triangle', f: 1320, t: 0.12, d: 0.1, v: 0.08 }
+    ],
+    hit: [
+      { w: 'noise', d: 0.12, v: 0.4, fl: 'lowpass', ff: 1800 },
+      { w: 'sine', f: 130, f2: 40, d: 0.22, v: 0.35 },
+      { w: 'triangle', f: 523, d: 0.35, v: 0.08 },
+      { w: 'triangle', f: 829, d: 0.3, v: 0.07 },
+      { w: 'triangle', f: 1171, d: 0.25, v: 0.06 }
+    ],
+    gold: [
+      { w: 'noise', d: 0.03, v: 0.2, fl: 'highpass', ff: 4000 },
+      { w: 'square', f: 660, d: 0.06, v: 0.15, fl: 'lowpass', ff: 2500 },
+      { w: 'square', f: 990, t: 0.05, d: 0.14, v: 0.15, fl: 'lowpass', ff: 2500 },
+      { w: 'triangle', f: 1480, t: 0.05, d: 0.15, v: 0.12 }
+    ],
+    levelup: [].concat(
+      arp('sawtooth', [196, 261.63, 329.63, 392], 0, 0.1, 0.28, 0.18, { fl: 'lowpass', ff: 1600 }),
+      [{ w: 'sine', f: 80, f2: 45, t: 0.3, d: 0.3, v: 0.25 }],
+      arp('sawtooth', [196, 246.94, 293.66, 392], 0.4, 0, 0.6, 0.08, { fl: 'lowpass', ff: 1800, a: 0.02 })
+    ),
+    chest: [
+      { w: 'noise', d: 0.05, v: 0.35, fl: 'highpass', ff: 2500 },
+      { w: 'sawtooth', f: 140, f2: 280, t: 0.03, d: 0.35, v: 0.15, a: 0.05, fl: 'lowpass', ff: 900 },
+      { w: 'noise', t: 0.38, d: 0.06, v: 0.35, fl: 'highpass', ff: 2500 },
+      { w: 'triangle', f: 330, t: 0.4, d: 0.45, v: 0.15 },
+      { w: 'triangle', f: 495, t: 0.4, d: 0.45, v: 0.12 },
+      { w: 'noise', t: 0.4, d: 0.5, v: 0.12, a: 0.02, fl: 'bandpass', ff: 3000, q: 0.8 }
+    ],
+    bosswarn: [
+      { w: 'sine', f: 55, f2: 110, d: 0.85, v: 0.25, a: 0.5 },
+      { w: 'sawtooth', f: 220, d: 0.35, v: 0.15, a: 0.06, fl: 'lowpass', ff: 1100 },
+      { w: 'sawtooth', f: 330, d: 0.35, v: 0.1, a: 0.06, fl: 'lowpass', ff: 1100 },
+      { w: 'sawtooth', f: 220, t: 0.45, d: 0.35, v: 0.15, a: 0.06, fl: 'lowpass', ff: 1100 },
+      { w: 'sawtooth', f: 330, t: 0.45, d: 0.35, v: 0.1, a: 0.06, fl: 'lowpass', ff: 1100 }
+    ],
+    heal: [
+      { w: 'noise', d: 0.3, v: 0.15, a: 0.02, fl: 'bandpass', ff: 2000, q: 1 },
+      { w: 'sine', f: 392, f2: 587.33, t: 0.05, d: 0.5, v: 0.3, a: 0.05 },
+      { w: 'triangle', f: 784, t: 0.15, d: 0.4, v: 0.1 }
+    ],
+    ui: [
+      { w: 'noise', d: 0.02, v: 0.3, fl: 'highpass', ff: 2000 },
+      { w: 'square', f: 420, d: 0.035, v: 0.1, fl: 'lowpass', ff: 2000 }
+    ],
+    transform: [].concat(
+      [
+        { w: 'sawtooth', f: 100, f2: 200, d: 0.28, v: 0.13, a: 0.05, fl: 'lowpass', ff: 1000 },
+        { w: 'sawtooth', f: 150, f2: 300, t: 0.3, d: 0.28, v: 0.13, a: 0.05, fl: 'lowpass', ff: 1000 },
+        { w: 'sawtooth', f: 200, f2: 400, t: 0.6, d: 0.28, v: 0.13, a: 0.05, fl: 'lowpass', ff: 1000 }
+      ],
+      arp('noise', [0, 0, 0], 0.28, 0.3, 0.06, 0.3, { fl: 'lowpass', ff: 2500 }),
+      arp('triangle', [620, 620, 620], 0.28, 0.3, 0.2, 0.1),
+      arp('sawtooth', [65.41, 98, 130.81], 0.9, 0, 0.6, 0.1, { fl: 'lowpass', ff: 900, a: 0.02 }),
+      [{ w: 'noise', t: 0.95, d: 0.45, v: 0.12, a: 0.03, fl: 'bandpass', ff: 2500, q: 0.8 }]
+    )
+  },
+  c: {
+    attack: [
+      { w: 'square', f: 880, f2: 220, d: 0.1, v: 0.2 },
+      { w: 'noise', d: 0.05, v: 0.15, fl: 'highpass', ff: 3000 }
+    ],
+    hit: [
+      { w: 'noise', d: 0.1, v: 0.3, fl: 'lowpass', ff: 6000 },
+      { w: 'square', f: 220, f2: 110, d: 0.08, v: 0.2 }
+    ],
+    gold: [
+      { w: 'square', f: 1174.66, d: 0.06, v: 0.15 },
+      { w: 'square', f: 1567.98, t: 0.06, d: 0.22, v: 0.15 }
+    ],
+    levelup: [].concat(
+      arp('square', [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568], 0, 0.05, 0.06, 0.15),
+      [
+        { w: 'square', f: 1046.5, t: 0.3, d: 0.35, v: 0.15 },
+        { w: 'triangle', f: 130.81, t: 0.3, d: 0.35, v: 0.3 }
+      ]
+    ),
+    chest: [].concat(
+      arp('square', [329.63, 440, 554.37, 659.25], 0, 0.06, 0.07, 0.15),
+      [
+        { w: 'noise', t: 0.24, d: 0.06, v: 0.15, fl: 'highpass', ff: 3000 },
+        { w: 'square', f: 1318.5, t: 0.3, d: 0.25, v: 0.12 }
+      ]
+    ),
+    bosswarn: [].concat(
+      arp('square', [440, 660, 440, 660], 0, 0.12, 0.1, 0.13),
+      [{ w: 'triangle', f: 110, f2: 220, d: 0.9, v: 0.3, a: 0.4 }]
+    ),
+    heal: [].concat(
+      arp('triangle', [523.25, 659.25, 783.99, 1046.5], 0, 0.07, 0.12, 0.3),
+      [{ w: 'square', f: 2093, t: 0.28, d: 0.15, v: 0.08 }]
+    ),
+    ui: [
+      { w: 'square', f: 1568, d: 0.03, v: 0.15 }
+    ],
+    transform: [].concat(
+      [
+        { w: 'square', f: 110, f2: 880, d: 0.7, v: 0.12, a: 0.1 },
+        { w: 'triangle', f: 55, f2: 220, d: 0.7, v: 0.3, a: 0.1 },
+        { w: 'noise', t: 0.7, d: 0.1, v: 0.12, fl: 'highpass', ff: 3000 }
+      ],
+      arp('square', [523.25, 659.25, 783.99, 1046.5], 0.72, 0.05, 0.08, 0.14),
+      arp('square', [1046.5, 1568], 0.95, 0, 0.4, 0.1)
+    )
+  }
+};
+
+const MASTER_VOLUME = 0.15;
+
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    return {
+      playing: st.playing || 'chưa phát âm nào',
+      sets: SETS.map(s => ({ ...s, sounds: s.sounds.map(x => ({ ...x, play: () => this.play(s.id, x.id) })) }))
+    };
+  }
+
+  noiseBuffer(ctx) {
+    if (!this.noiseBuf) {
+      const len = Math.floor(ctx.sampleRate * 1);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      this.noiseBuf = buf;
+    }
+    return this.noiseBuf;
+  }
+
+  voice(ctx, out, t0, e) {
+    const st = t0 + (e.t || 0);
+    const d = e.d;
+    const a = Math.min(e.a || 0.005, d * 0.6);
+    const peak = Math.max(0.0002, Math.min(e.v, 1));
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, st);
+    g.gain.linearRampToValueAtTime(peak, st + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, st + d);
+    let src;
+    if (e.w === 'noise') {
+      src = ctx.createBufferSource();
+      src.buffer = this.noiseBuffer(ctx);
+      src.loop = true;
+    } else {
+      src = ctx.createOscillator();
+      src.type = e.w;
+      src.frequency.setValueAtTime(e.f, st);
+      if (e.f2) src.frequency.exponentialRampToValueAtTime(e.f2, st + d);
+    }
+    let node = src;
+    if (e.fl) {
+      const fl = ctx.createBiquadFilter();
+      fl.type = e.fl;
+      fl.frequency.setValueAtTime(e.ff, st);
+      if (e.ff2) fl.frequency.exponentialRampToValueAtTime(e.ff2, st + d);
+      fl.Q.value = e.q || 0.8;
+      node.connect(fl);
+      node = fl;
+    }
+    node.connect(g);
+    g.connect(out);
+    src.start(st);
+    src.stop(st + d + 0.05);
+  }
+
+  play(setId, soundId) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = this.ctx || new AC();
+    const ctx = this.ctx;
+    if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+    if (!this.master) {
+      this.master = ctx.createGain();
+      this.master.gain.value = MASTER_VOLUME;
+      this.master.connect(ctx.destination);
+    }
+    const recipe = (RECIPES[setId] || {})[soundId] || [];
+    const t0 = ctx.currentTime + 0.02;
+    recipe.forEach(e => this.voice(ctx, this.master, t0, e));
+    const set = SETS.find(s => s.id === setId);
+    const snd = SOUND_LIST.find(x => x.id === soundId);
+    if (set && snd) this.setState({ playing: set.name + ' — ' + snd.label });
+  }
+}
+</script>
+</body>
+</html>

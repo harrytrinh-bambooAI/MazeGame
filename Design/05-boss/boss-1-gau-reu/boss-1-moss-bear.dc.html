@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Boss 1 · Gấu Rêu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&amp;family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1600px; height: 4300px; box-sizing: border-box; padding: 56px 64px; background: #161A33; color: #F4F1E8; font-family: 'Be Vietnam Pro', system-ui, sans-serif; display: flex; flex-direction: column; gap: 40px">
+
+  <header style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <span style="font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: #FFC857; font-weight: 600">05 · Boss · Vùng 1 · Rừng Đom Đóm</span>
+      <span style="background: #2F3566; color: #9BFF3C; padding: 5px 14px; border-radius: 999px; font-weight: 700; font-size: 14px">Cấp 10 · 2 giai đoạn</span>
+    </div>
+    <h1 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 64px; line-height: 1; font-weight: 800">Boss 1 · Gấu Rêu</h1>
+    <p style="margin: 0; max-width: 1000px; font-size: 20px; line-height: 1.5; color: #C9C6E0">Boss tuyến chính cấp 10 của Rừng Đom Đóm (maze 25 × 25 ô, chìa khóa, nhánh ngắn, bẫy rõ). Khi Đèn Trụ mất sáng, cỗ máy gấu hộ vệ cổ xưa của khu rừng bị Bóng Tối nhiễm vào lõi: giáp phủ rêu tím, mắt đỏ cam, lao vào bất cứ ai tới gần. Trận boss đầu tiên của trẻ: 2 giai đoạn, đòn chậm, báo trước rõ, không cần combo phím nhanh.</p>
+  </header>
+
+  <section style="display: flex; flex-direction: column; gap: 20px">
+    <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 32px; font-weight: 800">Ngoại hình · 3 hướng theo khung máy và lối đánh</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px">
+
+      <article style="background: #222750; border: 2px solid #FFC857; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+          <h3 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 28px; font-weight: 800">A · Gấu Xe Tăng Rêu</h3>
+          <span style="background: #FFC857; color: #1B1F3B; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 14px">Đề xuất</span>
+        </div>
+        <div style="height: 340px; border-radius: 16px; overflow: hidden; background: #10291C">
+          <svg role="img" aria-label="Gấu mech bốn chân thân như xe tăng, mai lưng phủ rêu, ống xả phun khói tím, kính mắt đỏ cam; anh hùng Hộ vệ nhỏ đứng cạnh chỉ cao tới vai gấu" viewBox="0 0 424 340" width="100%" height="100%">
+            <defs>
+              <radialGradient id="b1-a-eye"><stop offset="0" stop-color="#FFD0C2"></stop><stop offset="0.4" stop-color="#FF4D2E" stop-opacity="0.85"></stop><stop offset="1" stop-color="#FF4D2E" stop-opacity="0"></stop></radialGradient>
+              <radialGradient id="b1-a-dark"><stop offset="0" stop-color="#8A2BE2" stop-opacity="0.5"></stop><stop offset="1" stop-color="#8A2BE2" stop-opacity="0"></stop></radialGradient>
+              <filter id="b1-a-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
+            </defs>
+            <rect width="424" height="340" fill="#10291C"></rect>
+            <path d="M8 0 L44 0 L40 262 L12 262 Z" fill="#163B27"></path>
+            <path d="M296 0 L318 0 L316 262 L298 262 Z" fill="#163B27"></path>
+            <g stroke="#14122B" stroke-width="3" stroke-linejoin="round">
+              <path d="M392 56 L424 56 L424 266 L388 266 Z" fill="#3B4250"></path>
+              <path d="M386 56 L424 56 L424 72 L384 78 Z" fill="#2F8F4E"></path>
+            </g>
+            <path d="M406 90 L406 250" stroke="#9BFF3C" stroke-width="3" opacity="0.6"></path>
+            <path d="M0 262 L424 262 L424 340 L0 340 Z" fill="#1A3A25"></path>
+            <path d="M0 262 L424 262" stroke="#2F8F4E" stroke-width="4"></path>
+            <g fill="#9BFF3C"><circle cx="120" cy="40" r="3"></circle><circle cx="64" cy="96" r="2.5"></circle><circle cx="250" cy="30" r="3"></circle><circle cx="378" cy="24" r="2.5"></circle></g>
+            <circle cx="290" cy="160" r="150" fill="url(#b1-a-dark)"></circle>
+
+            <ellipse cx="272" cy="298" rx="140" ry="14" fill="#000" opacity="0.3"></ellipse>
+            <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+              <path d="M214 222 L246 222 L250 288 L214 288 Z" fill="#1A2036"></path>
+              <path d="M346 222 L378 222 L384 288 L348 288 Z" fill="#1A2036"></path>
+              <path d="M322 66 L338 66 L340 98 L322 100 Z" fill="#8C97AD"></path>
+              <path d="M350 72 L366 72 L366 102 L350 102 Z" fill="#8C97AD"></path>
+              <path d="M168 150 L224 112 L356 106 L404 142 L404 226 L364 248 L196 248 L166 214 Z" fill="#5B6478"></path>
+              <path d="M166 200 L404 196 L404 226 L364 248 L196 248 L166 214 Z" fill="#3A4258"></path>
+              <path d="M196 124 L234 96 L348 90 L394 124 L384 152 L212 158 Z" fill="#2F8F4E"></path>
+              <path d="M300 92 L348 90 L394 124 L384 152 L300 155 Z" fill="#1F5F38"></path>
+            </g>
+            <g stroke="#14122B" stroke-width="2" fill="none">
+              <path d="M250 98 L244 156"></path><path d="M300 92 L300 155"></path><path d="M346 92 L356 152"></path>
+              <path d="M232 160 L232 244"></path><path d="M300 158 L300 246"></path><path d="M362 152 L362 240"></path>
+            </g>
+            <path d="M184 158 L230 128 L352 120" fill="none" stroke="#DDE6F5" stroke-width="3"></path>
+            <path d="M210 122 L218 112 L226 120 L236 106 L246 118" fill="none" stroke="#9BFF3C" stroke-width="2.5" opacity="0.7"></path>
+            <path d="M186 210 L384 204" stroke="#8A2BE2" stroke-width="7" opacity="0.7" filter="url(#b1-a-blur)"></path>
+            <path d="M186 210 L384 204" stroke="#8A2BE2" stroke-width="3.5"></path>
+            <path d="M262 102 L274 120 L264 134 L276 150" fill="none" stroke="#8A2BE2" stroke-width="7" opacity="0.6" filter="url(#b1-a-blur)"></path>
+            <path d="M262 102 L274 120 L264 134 L276 150" fill="none" stroke="#C58BFF" stroke-width="3" stroke-linecap="round"></path>
+            <g fill="#8A2BE2" opacity="0.45"><circle cx="330" cy="52" r="8"></circle><circle cx="344" cy="34" r="11"></circle><circle cx="362" cy="56" r="7"></circle></g>
+            <path d="M262 176 L276 168 L290 176 L290 192 L276 200 L262 192 Z" fill="#2A1747" stroke="#14122B" stroke-width="3"></path>
+            <path d="M270 180 L276 176 L282 180 L282 188 L276 192 L270 188 Z" fill="#8A2BE2"></path>
+            <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+              <path d="M196 226 L238 226 L242 284 L192 284 Z" fill="#232A45"></path>
+              <path d="M182 280 L246 280 L250 298 L176 298 Z" fill="#8C97AD"></path>
+              <path d="M336 226 L378 226 L384 284 L334 284 Z" fill="#232A45"></path>
+              <path d="M324 280 L390 280 L394 298 L318 298 Z" fill="#8C97AD"></path>
+              <path d="M178 286 L162 298 L180 298 Z" fill="#DDE6F5" stroke-width="2.5"></path>
+              <path d="M320 286 L304 298 L322 298 Z" fill="#DDE6F5" stroke-width="2.5"></path>
+              <circle cx="217" cy="238" r="9" fill="#8C97AD"></circle>
+              <circle cx="357" cy="238" r="9" fill="#8C97AD"></circle>
+              <path d="M188 140 L216 150 L216 206 L196 214 Z" fill="#1F5F38"></path>
+              <path d="M92 150 L114 122 L172 114 L200 144 L200 200 L174 218 L122 218 L94 198 L82 172 Z" fill="#5B6478"></path>
+              <path d="M150 116 L172 114 L200 144 L200 200 L174 218 L150 218 Z" fill="#3A4258"></path>
+              <path d="M118 124 L124 92 L148 118 Z" fill="#2F8F4E"></path>
+              <path d="M158 116 L174 88 L190 126 Z" fill="#1F5F38"></path>
+              <path d="M66 168 L116 164 L122 206 L80 208 L68 190 Z" fill="#8C97AD"></path>
+              <path d="M96 140 L160 132 L158 140 L98 146 Z" fill="#232A45"></path>
+            </g>
+            <path d="M80 182 L116 180" stroke="#14122B" stroke-width="2"></path>
+            <path d="M82 194 L118 192" stroke="#14122B" stroke-width="2"></path>
+            <circle cx="128" cy="152" r="28" fill="url(#b1-a-eye)"></circle>
+            <path d="M100 148 L156 142 L154 156 L104 160 Z" fill="#FF4D2E" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+            <path d="M110 151 L134 148 L134 152 L112 155 Z" fill="#FFE2D9"></path>
+            <path d="M120 120 L168 116" stroke="#DDE6F5" stroke-width="2.5"></path>
+
+            <g transform="translate(46 306) scale(0.58)">
+              <ellipse cx="0" cy="0" rx="36" ry="7" fill="#000" opacity="0.3"></ellipse>
+              <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+                <path d="M-18 -54 L-4 -54 L-6 -14 L-20 -14 Z" fill="#232A45"></path>
+                <path d="M-28 -16 L-4 -16 L-2 0 L-32 0 Z" fill="#2F6BFF"></path>
+                <path d="M4 -54 L18 -54 L24 -14 L10 -14 Z" fill="#232A45"></path>
+                <path d="M8 -18 L30 -20 L34 0 L6 0 Z" fill="#2F6BFF"></path>
+                <path d="M-30 -106 L30 -106 L20 -66 L14 -52 L-14 -52 L-20 -66 Z" fill="#2F6BFF"></path>
+                <path d="M0 -106 L30 -106 L20 -66 L14 -52 L0 -52 Z" fill="#1E4BC2"></path>
+                <path d="M-14 -62 L14 -62 L13 -52 L-13 -52 Z" fill="#FF7A1A" stroke-width="2.5"></path>
+                <path d="M-42 -94 L-30 -94 L-32 -68 L-44 -68 Z" fill="#232A45"></path>
+                <path d="M-48 -70 L-28 -70 L-30 -54 L-46 -54 Z" fill="#2F6BFF"></path>
+                <path d="M30 -94 L42 -94 L46 -68 L34 -68 Z" fill="#232A45"></path>
+                <path d="M44 -66 L70 -150 L78 -146 L52 -62 Z" fill="#2DE2FF"></path>
+                <path d="M30 -70 L50 -72 L50 -56 L32 -54 Z" fill="#2F6BFF"></path>
+                <path d="M-46 -110 L-26 -114 L-22 -98 L-42 -92 Z" fill="#8C97AD"></path>
+                <path d="M26 -114 L46 -110 L42 -92 L22 -98 Z" fill="#8C97AD"></path>
+              </g>
+              <circle cx="0" cy="-86" r="16" fill="#2DE2FF" opacity="0.35"></circle>
+              <path d="M0 -95 L8 -90.5 L8 -81.5 L0 -77 L-8 -81.5 L-8 -90.5 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+              <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+                <path d="M-5 -152 L0 -168 L5 -152 Z" fill="#FF7A1A"></path>
+                <path d="M-24 -128 L-18 -148 L0 -156 L18 -148 L24 -128 L18 -110 L0 -104 L-18 -110 Z" fill="#2F6BFF"></path>
+                <path d="M0 -156 L18 -148 L24 -128 L18 -110 L0 -104 Z" fill="#1E4BC2"></path>
+                <path d="M-15 -130 L15 -130 L12 -114 L0 -108 L-12 -114 Z" fill="#F1C6A0"></path>
+                <path d="M-21 -136 L21 -136 L19 -126 L-19 -126 Z" fill="#2DE2FF"></path>
+              </g>
+              <path d="M-14 -131 L-4 -134 L-4 -131 Z" fill="#FFFFFF"></path>
+              <path d="M4 -134 L14 -131 L4 -131 Z" fill="#FFFFFF"></path>
+              <path d="M-5 -116 Q1 -113 7 -118" fill="none" stroke="#14122B" stroke-width="2.5" stroke-linecap="round"></path>
+            </g>
+          </svg>
+        </div>
+        <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; line-height: 1.45; color: #C9C6E0">
+          <li>Khung máy bốn chân thấp và nặng như xe tăng; mai lưng là giáp cổ phủ rêu, hai ống xả phun khói tím khi nạp đòn.</li>
+          <li>Hình khối dài, đầu chĩa về một hướng — trẻ nhìn đầu là biết gấu sắp húc về đâu.</li>
+          <li>Biến hình rõ nhất: từ bốn chân đứng bật dậy hai chân, giáp ngực mở ra lộ lõi tím.</li>
+        </ul>
+        <p style="margin: 0; font-size: 16px; line-height: 1.45; color: #F4F1E8"><strong style="color: #FFC857">Đánh đổi:</strong> dạng bốn chân thấp, ở giai đoạn 1 kém "cao lớn" hơn B; cần intro đứng dậy gầm động cơ để tạo uy ngay từ đầu.</p>
+      </article>
+
+      <article style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+          <h3 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 28px; font-weight: 800">B · Gấu Golem Tàn Tích</h3>
+        </div>
+        <div style="height: 340px; border-radius: 16px; overflow: hidden; background: #0F2A22">
+          <svg role="img" aria-label="Gấu golem đứng thẳng ghép từ khối đá công nghệ cổ, vai và nắm đấm khổng lồ phủ rêu, mạch neon xanh lime bị tím xâm lấn, mắt đỏ cam; anh hùng nhỏ đứng cạnh nắm đấm" viewBox="0 0 424 340" width="100%" height="100%">
+            <defs>
+              <radialGradient id="b1-b-core"><stop offset="0" stop-color="#E8CCFF"></stop><stop offset="0.4" stop-color="#8A2BE2" stop-opacity="0.85"></stop><stop offset="1" stop-color="#8A2BE2" stop-opacity="0"></stop></radialGradient>
+              <radialGradient id="b1-b-eye"><stop offset="0" stop-color="#FFD0C2"></stop><stop offset="0.4" stop-color="#FF4D2E" stop-opacity="0.8"></stop><stop offset="1" stop-color="#FF4D2E" stop-opacity="0"></stop></radialGradient>
+              <filter id="b1-b-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
+            </defs>
+            <rect width="424" height="340" fill="#0F2A22"></rect>
+            <g stroke="#14122B" stroke-width="3" stroke-linejoin="round">
+              <path d="M0 120 L40 110 L44 266 L0 266 Z" fill="#2E3542"></path>
+              <path d="M360 140 L400 134 L404 266 L362 266 Z" fill="#2E3542"></path>
+              <path d="M0 110 L42 104 L44 118 L0 126 Z" fill="#2F8F4E"></path>
+            </g>
+            <path d="M20 140 L20 250" stroke="#9BFF3C" stroke-width="3" opacity="0.5"></path>
+            <path d="M0 264 L424 264 L424 340 L0 340 Z" fill="#1A3A25"></path>
+            <path d="M0 264 L424 264" stroke="#2F8F4E" stroke-width="4"></path>
+            <g fill="#9BFF3C"><circle cx="96" cy="44" r="3"></circle><circle cx="340" cy="60" r="2.5"></circle><circle cx="400" cy="100" r="3"></circle></g>
+
+            <ellipse cx="262" cy="300" rx="146" ry="14" fill="#000" opacity="0.3"></ellipse>
+            <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+              <path d="M210 236 L248 236 L250 288 L204 288 Z" fill="#4A5160"></path>
+              <path d="M276 236 L314 236 L320 288 L274 288 Z" fill="#4A5160"></path>
+              <path d="M192 282 L254 282 L256 300 L186 300 Z" fill="#6B7282"></path>
+              <path d="M270 282 L332 282 L338 300 L268 300 Z" fill="#6B7282"></path>
+              <path d="M186 108 L338 108 L326 200 L304 244 L220 244 L198 200 Z" fill="#6B7282"></path>
+              <path d="M262 108 L338 108 L326 200 L304 244 L262 244 Z" fill="#4A5160"></path>
+            </g>
+            <g stroke="#14122B" stroke-width="2.5" fill="none">
+              <path d="M196 150 L330 150"></path><path d="M204 198 L322 198"></path><path d="M240 108 L236 150"></path><path d="M290 150 L294 198"></path>
+            </g>
+            <circle cx="262" cy="174" r="34" fill="url(#b1-b-core)"></circle>
+            <path d="M262 160 L276 168 L276 182 L262 190 L248 182 L248 168 Z" fill="#8A2BE2" stroke="#14122B" stroke-width="3"></path>
+            <path d="M248 160 L248 190 M262 156 L262 194 M276 160 L276 190" stroke="#4A5160" stroke-width="4"></path>
+            <path d="M210 128 L236 128 L236 140" fill="none" stroke="#9BFF3C" stroke-width="7" opacity="0.5" filter="url(#b1-b-blur)"></path>
+            <path d="M210 128 L236 128 L236 140" fill="none" stroke="#9BFF3C" stroke-width="3.5"></path>
+            <path d="M288 140 L288 128 L314 128" fill="none" stroke="#8A2BE2" stroke-width="7" opacity="0.6" filter="url(#b1-b-blur)"></path>
+            <path d="M288 140 L288 128 L314 128" fill="none" stroke="#C58BFF" stroke-width="3.5"></path>
+            <path d="M222 214 L250 214 L262 228 L274 214 L302 214" fill="none" stroke="#C58BFF" stroke-width="3.5"></path>
+            <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+              <path d="M118 156 L176 158 L182 236 L170 266 L112 266 L102 236 Z" fill="#6B7282"></path>
+              <path d="M146 157 L176 158 L182 236 L170 266 L146 266 Z" fill="#4A5160"></path>
+              <path d="M96 250 L184 250 L188 294 L92 294 Z" fill="#4A5160"></path>
+              <path d="M400 156 L346 158 L340 236 L350 266 L408 266 L416 236 Z" fill="#4A5160"></path>
+              <path d="M338 250 L418 250 L420 294 L336 294 Z" fill="#3A4150"></path>
+              <path d="M130 98 L196 90 L210 138 L184 166 L128 158 L114 124 Z" fill="#6B7282"></path>
+              <path d="M394 98 L328 90 L314 138 L340 166 L396 158 L410 124 Z" fill="#4A5160"></path>
+              <path d="M124 104 L194 92 L198 110 L120 122 Z" fill="#2F8F4E"></path>
+              <path d="M400 104 L330 92 L326 110 L404 122 Z" fill="#1F5F38"></path>
+              <path d="M232 68 L292 68 L304 96 L292 120 L232 120 L220 96 Z" fill="#6B7282"></path>
+              <path d="M262 68 L292 68 L304 96 L292 120 L262 120 Z" fill="#4A5160"></path>
+              <path d="M226 72 L230 48 L250 68 Z" fill="#2F8F4E"></path>
+              <path d="M298 72 L294 48 L274 68 Z" fill="#1F5F38"></path>
+            </g>
+            <path d="M110 268 L110 290 M128 268 L128 292 M146 268 L146 292 M164 268 L164 292" stroke="#14122B" stroke-width="2.5"></path>
+            <path d="M126 112 L194 100" stroke="#9BFF3C" stroke-width="2.5" opacity="0.7"></path>
+            <path d="M122 186 L136 204 L128 222 L144 240" fill="none" stroke="#C58BFF" stroke-width="3" stroke-linecap="round"></path>
+            <path d="M384 176 L370 196 L382 216" fill="none" stroke="#C58BFF" stroke-width="3" stroke-linecap="round"></path>
+            <circle cx="262" cy="96" r="30" fill="url(#b1-b-eye)"></circle>
+            <path d="M236 90 L256 94 L254 102 L236 100 Z" fill="#FF4D2E" stroke="#14122B" stroke-width="2.5"></path>
+            <path d="M288 90 L268 94 L270 102 L288 100 Z" fill="#FF4D2E" stroke="#14122B" stroke-width="2.5"></path>
+            <path d="M136 120 L184 112 M318 112 L388 120" stroke="#DDE6F5" stroke-width="2.5"></path>
+
+            <g transform="translate(50 306) scale(0.58)">
+              <ellipse cx="0" cy="0" rx="36" ry="7" fill="#000" opacity="0.3"></ellipse>
+              <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+                <path d="M-18 -54 L-4 -54 L-6 -14 L-20 -14 Z" fill="#232A45"></path>
+                <path d="M-28 -16 L-4 -16 L-2 0 L-32 0 Z" fill="#2F6BFF"></path>
+                <path d="M4 -54 L18 -54 L24 -14 L10 -14 Z" fill="#232A45"></path>
+                <path d="M8 -18 L30 -20 L34 0 L6 0 Z" fill="#2F6BFF"></path>
+                <path d="M-30 -106 L30 -106 L20 -66 L14 -52 L-14 -52 L-20 -66 Z" fill="#2F6BFF"></path>
+                <path d="M0 -106 L30 -106 L20 -66 L14 -52 L0 -52 Z" fill="#1E4BC2"></path>
+                <path d="M-14 -62 L14 -62 L13 -52 L-13 -52 Z" fill="#FF7A1A" stroke-width="2.5"></path>
+                <path d="M-42 -94 L-30 -94 L-32 -68 L-44 -68 Z" fill="#232A45"></path>
+                <path d="M-48 -70 L-28 -70 L-30 -54 L-46 -54 Z" fill="#2F6BFF"></path>
+                <path d="M30 -94 L42 -94 L46 -68 L34 -68 Z" fill="#232A45"></path>
+                <path d="M44 -66 L70 -150 L78 -146 L52 -62 Z" fill="#2DE2FF"></path>
+                <path d="M30 -70 L50 -72 L50 -56 L32 -54 Z" fill="#2F6BFF"></path>
+                <path d="M-46 -110 L-26 -114 L-22 -98 L-42 -92 Z" fill="#8C97AD"></path>
+                <path d="M26 -114 L46 -110 L42 -92 L22 -98 Z" fill="#8C97AD"></path>
+              </g>
+              <circle cx="0" cy="-86" r="16" fill="#2DE2FF" opacity="0.35"></circle>
+              <path d="M0 -95 L8 -90.5 L8 -81.5 L0 -77 L-8 -81.5 L-8 -90.5 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+              <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+                <path d="M-5 -152 L0 -168 L5 -152 Z" fill="#FF7A1A"></path>
+                <path d="M-24 -128 L-18 -148 L0 -156 L18 -148 L24 -128 L18 -110 L0 -104 L-18 -110 Z" fill="#2F6BFF"></path>
+                <path d="M0 -156 L18 -148 L24 -128 L18 -110 L0 -104 Z" fill="#1E4BC2"></path>
+                <path d="M-15 -130 L15 -130 L12 -114 L0 -108 L-12 -114 Z" fill="#F1C6A0"></path>
+                <path d="M-21 -136 L21 -136 L19 -126 L-19 -126 Z" fill="#2DE2FF"></path>
+              </g>
+              <path d="M-14 -131 L-4 -134 L-4 -131 Z" fill="#FFFFFF"></path>
+              <path d="M4 -134 L14 -131 L4 -131 Z" fill="#FFFFFF"></path>
+              <path d="M-5 -116 Q1 -113 7 -118" fill="none" stroke="#14122B" stroke-width="2.5" stroke-linecap="round"></path>
+            </g>
+          </svg>
+        </div>
+        <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; line-height: 1.45; color: #C9C6E0">
+          <li>Ghép từ các khối đá của tàn tích công nghệ cổ, rêu mọc trong khe; mạch neon lime đang bị tím nuốt dần.</li>
+          <li>Đứng thẳng, vai và nắm đấm cực lớn, đầu nhỏ thụt giữa hai vai — dáng "lực sĩ" oai nhất trong ba hướng.</li>
+          <li>Đòn đấm đất làm trồi cột đá thành hàng; lõi tím nằm sau lồng đá giữa ngực.</li>
+        </ul>
+        <p style="margin: 0; font-size: 16px; line-height: 1.45; color: #F4F1E8"><strong style="color: #FFC857">Đánh đổi:</strong> chất đá ít "máy biến hình", khó có cảnh mở giáp ấn tượng; nhiều khối rời tốn công rig, và cột đá theo hàng khó đọc hơn cho trẻ lần đầu đánh boss.</p>
+      </article>
+
+      <article style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+          <h3 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 28px; font-weight: 800">C · Gấu Ninja Lá Thép</h3>
+        </div>
+        <div style="height: 340px; border-radius: 16px; overflow: hidden; background: #0E2620">
+          <svg role="img" aria-label="Gấu mech thân gọn đang chồm tới, móng vuốt là các lưỡi thép hình lá, áo choàng rêu bay phía sau, mặt nạ kính đỏ cam; anh hùng nhỏ đứng trước mặt" viewBox="0 0 424 340" width="100%" height="100%">
+            <defs>
+              <radialGradient id="b1-c-eye"><stop offset="0" stop-color="#FFD0C2"></stop><stop offset="0.4" stop-color="#FF4D2E" stop-opacity="0.8"></stop><stop offset="1" stop-color="#FF4D2E" stop-opacity="0"></stop></radialGradient>
+              <filter id="b1-c-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"></feGaussianBlur></filter>
+            </defs>
+            <rect width="424" height="340" fill="#0E2620"></rect>
+            <path d="M330 0 L352 0 L350 264 L332 264 Z" fill="#163B27"></path>
+            <g stroke="#9BFF3C" stroke-width="3" stroke-linecap="round" opacity="0.3">
+              <path d="M250 40 L420 0"></path><path d="M300 70 L424 40"></path><path d="M360 230 L424 214"></path><path d="M240 20 L330 0"></path>
+            </g>
+            <path d="M0 264 L424 264 L424 340 L0 340 Z" fill="#1A3A25"></path>
+            <path d="M0 264 L424 264" stroke="#2F8F4E" stroke-width="4"></path>
+            <g fill="#9BFF3C"><circle cx="40" cy="40" r="3"></circle><circle cx="160" cy="30" r="2.5"></circle><circle cx="400" cy="140" r="3"></circle></g>
+
+            <ellipse cx="262" cy="300" rx="116" ry="12" fill="#000" opacity="0.3"></ellipse>
+            <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+              <path d="M300 116 L412 94 L392 128 L416 158 L374 168 L394 206 L320 200 Z" fill="#2F8F4E"></path>
+              <path d="M340 110 L412 94 L392 128 L416 158 L374 168 L394 206 L350 202 Z" fill="#1F5F38"></path>
+              <path d="M292 200 L340 236 L350 290 L326 290 L318 254 L276 228 Z" fill="#5B6478"></path>
+              <path d="M316 286 L370 286 L372 300 L312 300 Z" fill="#232A45"></path>
+              <path d="M290 140 L330 96 L344 106 L308 156 Z" fill="#232A45"></path>
+              <path d="M330 98 L346 46 L346 100 Z" fill="#DDE6F5"></path>
+              <path d="M338 102 L374 62 L350 108 Z" fill="#8C97AD"></path>
+              <path d="M200 140 L270 110 L330 140 L320 210 L260 232 L214 206 Z" fill="#232A45"></path>
+              <path d="M214 150 L262 128 L290 150 L276 196 L226 196 Z" fill="#5B6478"></path>
+              <path d="M262 128 L290 150 L276 196 L256 196 Z" fill="#3A4258"></path>
+              <path d="M228 210 L200 248 L210 290 L232 290 L232 256 L254 228 Z" fill="#5B6478"></path>
+              <path d="M186 286 L240 286 L242 300 L180 300 Z" fill="#232A45"></path>
+              <path d="M206 160 L170 186 L150 206 L164 218 L196 196 L226 180 Z" fill="#232A45"></path>
+              <path d="M150 202 L96 194 L146 212 Z" fill="#DDE6F5"></path>
+              <path d="M150 210 L100 224 L150 218 Z" fill="#DDE6F5"></path>
+              <path d="M156 216 L120 250 L162 222 Z" fill="#8C97AD"></path>
+              <path d="M150 112 L182 92 L230 98 L240 130 L222 152 L176 154 L150 136 Z" fill="#232A45"></path>
+              <path d="M186 96 L194 62 L208 96 Z" fill="#5B6478"></path>
+              <path d="M212 98 L230 68 L232 104 Z" fill="#3A4258"></path>
+              <path d="M136 126 L168 122 L172 146 L146 150 Z" fill="#5B6478"></path>
+            </g>
+            <path d="M100 196 L148 204" stroke="#9BFF3C" stroke-width="2" opacity="0.9"></path>
+            <path d="M104 222 L148 214" stroke="#9BFF3C" stroke-width="2" opacity="0.9"></path>
+            <path d="M232 160 L250 176 L240 192" fill="none" stroke="#8A2BE2" stroke-width="7" opacity="0.6" filter="url(#b1-c-blur)"></path>
+            <path d="M232 160 L250 176 L240 192" fill="none" stroke="#C58BFF" stroke-width="3" stroke-linecap="round"></path>
+            <path d="M296 150 L314 196" stroke="#8A2BE2" stroke-width="3.5"></path>
+            <path d="M220 134 L262 120" stroke="#DDE6F5" stroke-width="2.5"></path>
+            <circle cx="184" cy="122" r="24" fill="url(#b1-c-eye)"></circle>
+            <path d="M156 118 L212 110 L210 124 L160 130 Z" fill="#FF4D2E" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+            <path d="M166 120 L190 117 L190 121 L168 124 Z" fill="#FFE2D9"></path>
+
+            <g transform="translate(50 306) scale(0.6)">
+              <ellipse cx="0" cy="0" rx="36" ry="7" fill="#000" opacity="0.3"></ellipse>
+              <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+                <path d="M-18 -54 L-4 -54 L-6 -14 L-20 -14 Z" fill="#232A45"></path>
+                <path d="M-28 -16 L-4 -16 L-2 0 L-32 0 Z" fill="#2F6BFF"></path>
+                <path d="M4 -54 L18 -54 L24 -14 L10 -14 Z" fill="#232A45"></path>
+                <path d="M8 -18 L30 -20 L34 0 L6 0 Z" fill="#2F6BFF"></path>
+                <path d="M-30 -106 L30 -106 L20 -66 L14 -52 L-14 -52 L-20 -66 Z" fill="#2F6BFF"></path>
+                <path d="M0 -106 L30 -106 L20 -66 L14 -52 L0 -52 Z" fill="#1E4BC2"></path>
+                <path d="M-14 -62 L14 -62 L13 -52 L-13 -52 Z" fill="#FF7A1A" stroke-width="2.5"></path>
+                <path d="M-42 -94 L-30 -94 L-32 -68 L-44 -68 Z" fill="#232A45"></path>
+                <path d="M-48 -70 L-28 -70 L-30 -54 L-46 -54 Z" fill="#2F6BFF"></path>
+                <path d="M30 -94 L42 -94 L46 -68 L34 -68 Z" fill="#232A45"></path>
+                <path d="M44 -66 L70 -150 L78 -146 L52 -62 Z" fill="#2DE2FF"></path>
+                <path d="M30 -70 L50 -72 L50 -56 L32 -54 Z" fill="#2F6BFF"></path>
+                <path d="M-46 -110 L-26 -114 L-22 -98 L-42 -92 Z" fill="#8C97AD"></path>
+                <path d="M26 -114 L46 -110 L42 -92 L22 -98 Z" fill="#8C97AD"></path>
+              </g>
+              <circle cx="0" cy="-86" r="16" fill="#2DE2FF" opacity="0.35"></circle>
+              <path d="M0 -95 L8 -90.5 L8 -81.5 L0 -77 L-8 -81.5 L-8 -90.5 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+              <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+                <path d="M-5 -152 L0 -168 L5 -152 Z" fill="#FF7A1A"></path>
+                <path d="M-24 -128 L-18 -148 L0 -156 L18 -148 L24 -128 L18 -110 L0 -104 L-18 -110 Z" fill="#2F6BFF"></path>
+                <path d="M0 -156 L18 -148 L24 -128 L18 -110 L0 -104 Z" fill="#1E4BC2"></path>
+                <path d="M-15 -130 L15 -130 L12 -114 L0 -108 L-12 -114 Z" fill="#F1C6A0"></path>
+                <path d="M-21 -136 L21 -136 L19 -126 L-19 -126 Z" fill="#2DE2FF"></path>
+              </g>
+              <path d="M-14 -131 L-4 -134 L-4 -131 Z" fill="#FFFFFF"></path>
+              <path d="M4 -134 L14 -131 L4 -131 Z" fill="#FFFFFF"></path>
+              <path d="M-5 -116 Q1 -113 7 -118" fill="none" stroke="#14122B" stroke-width="2.5" stroke-linecap="round"></path>
+            </g>
+          </svg>
+        </div>
+        <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; line-height: 1.45; color: #C9C6E0">
+          <li>Khung máy gọn và thấp người, áo choàng rêu bay phía sau, móng vuốt là các lưỡi thép hình lá viền lime.</li>
+          <li>Tính cách lanh lợi kiểu sát thủ rừng: nhảy vồ, chém chéo, biến mất vào bụi rồi lao ra.</li>
+          <li>Biến hình: gập lưỡi lá thành khiên tròn rồi bung ra thành "cánh quạt lá" xoay quanh người.</li>
+        </ul>
+        <p style="margin: 0; font-size: 16px; line-height: 1.45; color: #F4F1E8"><strong style="color: #FFC857">Đánh đổi:</strong> ngầu và nhanh nhất nhưng nhịp nhanh kéo theo tín hiệu ngắn, khó với boss đầu tiên; thân sẫm màu dễ lẫn vào nền rừng tối.</p>
+      </article>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 32px; font-weight: 800">Giai đoạn chiến đấu · theo A</h2>
+      <p style="margin: 0; max-width: 1100px; font-size: 18px; line-height: 1.5; color: #C9C6E0">Phòng boss là khoảng rừng có 4 cột tàn tích cổ. Mỗi đòn đều có vùng cam trên đất và tiếng nạp 0,8–1 giây; chỉ cần đi bộ ra khỏi vùng cam là an toàn. Giữa hai giai đoạn gấu biến hình 2 giây — bất tử và không đánh người chơi. Độ khó cao: thêm 1 lần húc liên tiếp và rút ngắn quãng nghỉ, không chỉ tăng HP.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; color: #C9C6E0">
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 14px; border-radius: 4px; background: #5B6478; border: 2px solid #14122B"></span>Boss</span>
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #2F6BFF; border: 3px solid #2DE2FF"></span>Bạn</span>
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 24px; height: 14px; border-radius: 4px; background: rgba(255,122,26,0.35); border: 2px dashed #FF7A1A"></span>Vùng báo trước</span>
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 16px; height: 16px; border-radius: 3px; background: #3B4250; border: 2px solid #9BFF3C"></span>Cột tàn tích (nấp, làm boss choáng)</span>
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 24px; height: 14px; border-radius: 4px; background: rgba(138,43,226,0.45)"></span>Rêu tối (đi chậm)</span>
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 24px; height: 0; border-top: 3px dashed #F4F1E8"></span>Hướng né</span>
+      </div>
+    </div>
+
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <div style="height: 320px; border-radius: 16px; overflow: hidden; background: #10291C">
+        <svg role="img" aria-label="Chuỗi biến hình của Gấu Rêu: dạng xe tăng bốn chân, mũi tên biến hình hai giây, rồi dạng chiến đấu đứng hai chân với giáp ngực mở lộ lõi tím và bệ pháo trên vai" viewBox="0 0 1424 320" width="100%" height="100%">
+          <defs>
+            <radialGradient id="b1-t-eye"><stop offset="0" stop-color="#FFD0C2"></stop><stop offset="0.4" stop-color="#FF4D2E" stop-opacity="0.85"></stop><stop offset="1" stop-color="#FF4D2E" stop-opacity="0"></stop></radialGradient>
+            <radialGradient id="b1-t-core"><stop offset="0" stop-color="#F0DDFF"></stop><stop offset="0.35" stop-color="#8A2BE2" stop-opacity="0.9"></stop><stop offset="1" stop-color="#8A2BE2" stop-opacity="0"></stop></radialGradient>
+            <filter id="b1-t-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
+          </defs>
+          <rect width="1424" height="320" fill="#10291C"></rect>
+          <path d="M0 290 L1424 290 L1424 320 L0 320 Z" fill="#1A3A25"></path>
+          <path d="M0 290 L1424 290" stroke="#2F8F4E" stroke-width="4"></path>
+
+          <g transform="translate(60 -4)">
+            <ellipse cx="272" cy="298" rx="140" ry="14" fill="#000" opacity="0.3"></ellipse>
+            <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+              <path d="M214 222 L246 222 L250 288 L214 288 Z" fill="#1A2036"></path>
+              <path d="M346 222 L378 222 L384 288 L348 288 Z" fill="#1A2036"></path>
+              <path d="M322 66 L338 66 L340 98 L322 100 Z" fill="#8C97AD"></path>
+              <path d="M350 72 L366 72 L366 102 L350 102 Z" fill="#8C97AD"></path>
+              <path d="M168 150 L224 112 L356 106 L404 142 L404 226 L364 248 L196 248 L166 214 Z" fill="#5B6478"></path>
+              <path d="M166 200 L404 196 L404 226 L364 248 L196 248 L166 214 Z" fill="#3A4258"></path>
+              <path d="M196 124 L234 96 L348 90 L394 124 L384 152 L212 158 Z" fill="#2F8F4E"></path>
+              <path d="M300 92 L348 90 L394 124 L384 152 L300 155 Z" fill="#1F5F38"></path>
+              <path d="M196 226 L238 226 L242 284 L192 284 Z" fill="#232A45"></path>
+              <path d="M182 280 L246 280 L250 298 L176 298 Z" fill="#8C97AD"></path>
+              <path d="M336 226 L378 226 L384 284 L334 284 Z" fill="#232A45"></path>
+              <path d="M324 280 L390 280 L394 298 L318 298 Z" fill="#8C97AD"></path>
+              <path d="M188 140 L216 150 L216 206 L196 214 Z" fill="#1F5F38"></path>
+              <path d="M92 150 L114 122 L172 114 L200 144 L200 200 L174 218 L122 218 L94 198 L82 172 Z" fill="#5B6478"></path>
+              <path d="M150 116 L172 114 L200 144 L200 200 L174 218 L150 218 Z" fill="#3A4258"></path>
+              <path d="M118 124 L124 92 L148 118 Z" fill="#2F8F4E"></path>
+              <path d="M158 116 L174 88 L190 126 Z" fill="#1F5F38"></path>
+              <path d="M66 168 L116 164 L122 206 L80 208 L68 190 Z" fill="#8C97AD"></path>
+            </g>
+            <path d="M186 210 L384 204" stroke="#C58BFF" stroke-width="3.5"></path>
+            <path d="M262 102 L274 120 L264 134 L276 150" fill="none" stroke="#C58BFF" stroke-width="3" stroke-linecap="round"></path>
+            <circle cx="128" cy="152" r="26" fill="url(#b1-t-eye)"></circle>
+            <path d="M100 148 L156 142 L154 156 L104 160 Z" fill="#FF4D2E" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+            <path d="M184 158 L230 128 L352 120" fill="none" stroke="#DDE6F5" stroke-width="3"></path>
+          </g>
+          <text x="80" y="40" font-family="'Baloo 2', 'Trebuchet MS', sans-serif" font-size="26" font-weight="800" fill="#F4F1E8">GĐ1 · Dạng Xe Tăng</text>
+
+          <g stroke="#FFD23F" stroke-width="3" stroke-linecap="round" opacity="0.5">
+            <path d="M560 120 L600 104"></path><path d="M560 220 L600 236"></path><path d="M740 104 L780 120"></path><path d="M740 236 L780 220"></path>
+          </g>
+          <path d="M580 170 L740 170" stroke="#FFD23F" stroke-width="10" opacity="0.5" filter="url(#b1-t-blur)"></path>
+          <path d="M580 170 L740 170" stroke="#FFD23F" stroke-width="7" stroke-linecap="round"></path>
+          <path d="M736 148 L776 170 L736 192 Z" fill="#FFD23F" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+          <text x="560" y="146" font-family="'Baloo 2', 'Trebuchet MS', sans-serif" font-size="40" font-weight="800" font-style="italic" fill="#FFD23F" stroke="#14122B" stroke-width="6" paint-order="stroke" transform="rotate(-5 560 146)">BIẾN HÌNH!</text>
+          <text x="572" y="222" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="16" fill="#C9C6E0">2 giây · bất tử · không đánh người chơi</text>
+
+          <ellipse cx="1060" cy="300" rx="140" ry="14" fill="#000" opacity="0.3"></ellipse>
+          <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+            <path d="M1004 220 L1046 220 L1044 288 L996 288 Z" fill="#232A45"></path>
+            <path d="M1074 220 L1116 220 L1124 288 L1076 288 Z" fill="#232A45"></path>
+            <path d="M982 282 L1052 282 L1054 302 L976 302 Z" fill="#8C97AD"></path>
+            <path d="M1068 282 L1138 282 L1144 302 L1066 302 Z" fill="#8C97AD"></path>
+            <path d="M980 100 L1140 100 L1126 190 L1100 230 L1020 230 L994 190 Z" fill="#5B6478"></path>
+            <path d="M1060 100 L1140 100 L1126 190 L1100 230 L1060 230 Z" fill="#3A4258"></path>
+            <path d="M990 116 L950 104 L944 176 L986 186 Z" fill="#2F8F4E"></path>
+            <path d="M1130 116 L1170 104 L1176 176 L1134 186 Z" fill="#1F5F38"></path>
+            <path d="M1020 120 L1100 120 L1092 186 L1028 186 Z" fill="#14122B"></path>
+          </g>
+          <circle cx="1060" cy="158" r="48" fill="url(#b1-t-core)"></circle>
+          <path d="M1060 134 L1082 146 L1082 170 L1060 182 L1038 170 L1038 146 Z" fill="#8A2BE2" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+          <path d="M1060 144 L1072 151 L1072 165 L1060 172 L1048 165 L1048 151 Z" fill="#E8CCFF"></path>
+          <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+            <path d="M946 110 L978 104 L984 200 L956 214 L930 196 Z" fill="#232A45"></path>
+            <path d="M922 194 L972 196 L976 234 L918 232 Z" fill="#8C97AD"></path>
+            <path d="M920 232 L924 254 L934 232 Z" fill="#DDE6F5" stroke-width="2.5"></path>
+            <path d="M940 233 L946 256 L954 233 Z" fill="#DDE6F5" stroke-width="2.5"></path>
+            <path d="M1174 110 L1142 104 L1136 200 L1164 214 L1190 196 Z" fill="#232A45"></path>
+            <path d="M1198 194 L1148 196 L1144 234 L1202 232 Z" fill="#8C97AD"></path>
+            <path d="M1200 232 L1196 254 L1186 232 Z" fill="#DDE6F5" stroke-width="2.5"></path>
+            <path d="M1180 233 L1174 256 L1166 233 Z" fill="#DDE6F5" stroke-width="2.5"></path>
+            <path d="M1120 62 L1180 54 L1188 94 L1126 102 Z" fill="#5B6478"></path>
+            <path d="M1132 40 L1146 38 L1148 60 L1134 62 Z" fill="#8C97AD"></path>
+            <path d="M1152 36 L1166 34 L1168 58 L1154 60 Z" fill="#8C97AD"></path>
+            <path d="M944 84 L1000 76 L1004 104 L940 112 Z" fill="#2F8F4E"></path>
+            <path d="M1016 40 L1104 40 L1116 72 L1100 100 L1020 100 L1004 72 Z" fill="#5B6478"></path>
+            <path d="M1060 40 L1104 40 L1116 72 L1100 100 L1060 100 Z" fill="#3A4258"></path>
+            <path d="M1016 44 L1022 14 L1044 40 Z" fill="#2F8F4E"></path>
+            <path d="M1104 44 L1098 14 L1076 40 Z" fill="#1F5F38"></path>
+            <path d="M1036 84 L1084 84 L1078 98 L1042 98 Z" fill="#8C97AD"></path>
+          </g>
+          <circle cx="1060" cy="69" r="36" fill="url(#b1-t-eye)"></circle>
+          <path d="M1020 62 L1100 62 L1096 76 L1024 76 Z" fill="#FF4D2E" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+          <path d="M1034 66 L1070 66 L1070 70 L1036 70 Z" fill="#FFE2D9"></path>
+          <g fill="#C58BFF"><circle cx="1139" cy="36" r="5"></circle><circle cx="1159" cy="32" r="5"></circle></g>
+          <path d="M1025 230 L1020 286 M1095 230 L1100 286" stroke="#C58BFF" stroke-width="3.5"></path>
+          <g stroke="#FFD23F" stroke-width="3" stroke-linecap="round">
+            <path d="M940 120 L912 112"></path><path d="M1180 120 L1208 112"></path><path d="M936 150 L906 152"></path><path d="M1184 150 L1214 152"></path>
+          </g>
+          <text x="1236" y="40" font-family="'Baloo 2', 'Trebuchet MS', sans-serif" font-size="26" font-weight="800" fill="#F4F1E8">GĐ2 · Dạng</text>
+          <text x="1236" y="70" font-family="'Baloo 2', 'Trebuchet MS', sans-serif" font-size="26" font-weight="800" fill="#F4F1E8">Chiến Đấu</text>
+          <text x="1236" y="100" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="15" fill="#C9C6E0">Lõi tím lộ ra</text>
+        </svg>
+      </div>
+      <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #9EA3D6">Biến hình: chân trước gập lên làm tay, mai rêu trượt xuống lưng, hai cửa giáp ngực mở như cánh cửa, bệ pháo bung trên vai phải. Khung hình gồm 3 nhịp rõ (đứng dậy · mở ngực · khóa pháo) để trẻ thấy "gấu đã đổi dạng".</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px">
+
+      <article style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+          <h3 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 26px; font-weight: 800">Giai đoạn 1 · Dạng Xe Tăng</h3>
+          <span style="background: #2F3566; color: #FFC857; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 700">HP 100% → 50% [chờ cân bằng]</span>
+        </div>
+        <div style="height: 280px; border-radius: 16px; overflow: hidden; background: #0E2018">
+          <svg role="img" aria-label="Sơ đồ nhìn từ trên: gấu dạng xe tăng ở bên phải chĩa đầu sang trái, dải cam báo húc chạy tới cột tàn tích; người chơi bước lên trên né, gấu đâm cột và choáng 3 giây" viewBox="0 0 674 280" width="100%" height="100%">
+            <rect width="674" height="280" fill="#0E2018"></rect>
+            <rect x="20" y="16" width="634" height="248" rx="28" fill="#1A3A25" stroke="#14122B" stroke-width="4"></rect>
+            <g stroke="#14122B" stroke-width="3" stroke-linejoin="round" fill="#3B4250">
+              <rect x="132" y="62" width="36" height="36" rx="4"></rect>
+              <rect x="506" y="62" width="36" height="36" rx="4"></rect>
+              <rect x="132" y="182" width="36" height="36" rx="4"></rect>
+              <rect x="506" y="182" width="36" height="36" rx="4"></rect>
+            </g>
+            <g fill="none" stroke="#9BFF3C" stroke-width="2.5"><rect x="140" y="70" width="20" height="20"></rect><rect x="514" y="70" width="20" height="20"></rect><rect x="140" y="190" width="20" height="20"></rect><rect x="514" y="190" width="20" height="20"></rect></g>
+            <rect x="170" y="172" width="290" height="56" rx="8" fill="#FF7A1A" fill-opacity="0.32" stroke="#FF7A1A" stroke-width="3" stroke-dasharray="10 6"></rect>
+            <path d="M440 200 L190 200" stroke="#FF7A1A" stroke-width="3" opacity="0.8"></path>
+            <path d="M200 190 L184 200 L200 210" fill="none" stroke="#FF7A1A" stroke-width="3"></path>
+            <g stroke="#14122B" stroke-width="3" stroke-linejoin="round">
+              <path d="M466 172 L556 172 L566 184 L566 216 L556 228 L466 228 Z" fill="#5B6478"></path>
+              <path d="M476 178 L548 178 L548 222 L476 222 Z" fill="#2F8F4E"></path>
+              <path d="M430 182 L466 180 L466 220 L430 218 L422 200 Z" fill="#5B6478"></path>
+            </g>
+            <path d="M428 192 L428 208" stroke="#FF4D2E" stroke-width="5"></path>
+            <path d="M500 182 L512 198 L504 214" fill="none" stroke="#C58BFF" stroke-width="3"></path>
+            <g opacity="0.45" stroke="#14122B" stroke-width="2" stroke-dasharray="6 4">
+              <path d="M170 176 L234 176 L234 224 L170 224 Z" fill="#5B6478"></path>
+            </g>
+            <g fill="#FFD23F" stroke="#14122B" stroke-width="1.5"><path d="M180 152 L184 160 L192 160 L186 166 L188 174 L180 169 L172 174 L174 166 L168 160 L176 160 Z"></path><path d="M210 148 L213 154 L219 154 L214 158 L216 164 L210 160 L204 164 L206 158 L201 154 L207 154 Z"></path></g>
+            <circle cx="262" cy="200" r="11" fill="#2F6BFF" stroke="#2DE2FF" stroke-width="3"></circle>
+            <path d="M262 186 L262 128" stroke="#F4F1E8" stroke-width="3" stroke-dasharray="8 6"></path>
+            <path d="M252 138 L262 124 L272 138" fill="none" stroke="#F4F1E8" stroke-width="3"></path>
+            <circle cx="262" cy="112" r="11" fill="#2F6BFF" stroke="#2DE2FF" stroke-width="3" opacity="0.6"></circle>
+            <text x="300" y="164" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="15" font-weight="700" fill="#FFB27A">Húc Lao · 1 giây báo</text>
+            <text x="64" y="252" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" fill="#FFD23F">Đâm cột → choáng 3 giây</text>
+            <text x="282" y="118" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" fill="#F4F1E8">Bước ngang khỏi dải cam</text>
+          </svg>
+        </div>
+        <dl style="margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 1.5">
+          <div><dt style="color: #FFC857; font-weight: 700">Đòn</dt><dd style="margin: 0; color: #C9C6E0"><strong style="color: #F4F1E8">Húc Lao</strong> — hạ đầu, lao thẳng về phía người chơi tới khi chạm tường hoặc cột. <strong style="color: #F4F1E8">Dậm Xích</strong> — chỉ dùng khi người chơi đứng sát, vòng cam nhỏ quanh thân.</dd></div>
+          <div><dt style="color: #FFC857; font-weight: 700">Báo trước (hình + tiếng)</dt><dd style="margin: 0; color: #C9C6E0">Húc: kính mắt sáng đỏ, ống xả phụt khói tím, dải cam lấp dần trong 1 giây + tiếng động cơ rú lên dần. Dậm: hai chân trước nhấc cao 0,8 giây + tiếng servo rít và "bíp" nạp + vòng cam quanh thân.</dd></div>
+          <div><dt style="color: #FFC857; font-weight: 700">Cách xử lý</dt><dd style="margin: 0; color: #C9C6E0">Đi bộ sang ngang khỏi dải cam. Mẹo: đứng trước một cột tàn tích — gấu đâm vào cột, choáng 3 giây (tia điện vàng chạy quanh đầu, nắp lưng bật hở), đây là lúc đánh thoải mái.</dd></div>
+        </dl>
+      </article>
+
+      <article style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+          <h3 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 26px; font-weight: 800">Giai đoạn 2 · Dạng Chiến Đấu</h3>
+          <span style="background: #2F3566; color: #FFC857; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 700">HP 50% → 0% [chờ cân bằng]</span>
+        </div>
+        <div style="height: 280px; border-radius: 16px; overflow: hidden; background: #0E2018">
+          <svg role="img" aria-label="Sơ đồ nhìn từ trên: gấu đứng giữa phòng với lõi tím lộ, ba vòng cam pháo bào tử rơi quanh người chơi, rêu tối tím phủ hai góc phòng, người chơi đi tới khoảng cỏ an toàn" viewBox="0 0 674 280" width="100%" height="100%">
+            <rect width="674" height="280" fill="#0E2018"></rect>
+            <rect x="20" y="16" width="634" height="248" rx="28" fill="#1A3A25" stroke="#14122B" stroke-width="4"></rect>
+            <path d="M48 16 L230 16 L170 90 L20 110 L20 44 Q20 16 48 16 Z" fill="#8A2BE2" fill-opacity="0.45"></path>
+            <path d="M654 170 L654 236 Q654 264 626 264 L450 264 L520 186 Z" fill="#8A2BE2" fill-opacity="0.45"></path>
+            <g stroke="#14122B" stroke-width="3" stroke-linejoin="round" fill="#3B4250">
+              <rect x="132" y="62" width="36" height="36" rx="4"></rect>
+              <rect x="506" y="62" width="36" height="36" rx="4"></rect>
+              <rect x="132" y="182" width="36" height="36" rx="4"></rect>
+              <rect x="506" y="182" width="36" height="36" rx="4"></rect>
+            </g>
+            <g fill="none" stroke="#9BFF3C" stroke-width="2.5"><rect x="140" y="70" width="20" height="20"></rect><rect x="514" y="70" width="20" height="20"></rect><rect x="140" y="190" width="20" height="20"></rect><rect x="514" y="190" width="20" height="20"></rect></g>
+            <g stroke="#14122B" stroke-width="3" stroke-linejoin="round">
+              <path d="M300 106 L374 106 L384 140 L374 174 L300 174 L290 140 Z" fill="#5B6478"></path>
+              <path d="M280 110 L300 114 L300 166 L280 170 Z" fill="#2F8F4E"></path>
+              <path d="M394 110 L374 114 L374 166 L394 170 Z" fill="#1F5F38"></path>
+              <path d="M337 128 L349 135 L349 147 L337 154 L325 147 L325 135 Z" fill="#8A2BE2"></path>
+              <path d="M360 96 L392 96 L392 112 L360 112 Z" fill="#8C97AD"></path>
+            </g>
+            <path d="M296 130 L296 150" stroke="#FF4D2E" stroke-width="5"></path>
+            <g fill="#FF7A1A" fill-opacity="0.32" stroke="#FF7A1A" stroke-width="3" stroke-dasharray="8 5">
+              <circle cx="214" cy="176" r="30"></circle>
+              <circle cx="260" cy="226" r="30"></circle>
+              <circle cx="460" cy="120" r="30"></circle>
+            </g>
+            <path d="M196 158 L232 194 M232 158 L196 194" stroke="#FF7A1A" stroke-width="2.5" opacity="0.7"></path>
+            <circle cx="236" cy="200" r="11" fill="#2F6BFF" stroke="#2DE2FF" stroke-width="3"></circle>
+            <path d="M248 196 L320 214" stroke="#F4F1E8" stroke-width="3" stroke-dasharray="8 6"></path>
+            <path d="M310 204 L326 216 L308 222" fill="none" stroke="#F4F1E8" stroke-width="3"></path>
+            <circle cx="338" cy="218" r="22" fill="#9BFF3C" fill-opacity="0.18" stroke="#9BFF3C" stroke-width="2" stroke-dasharray="4 4"></circle>
+            <text x="404" y="74" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="15" font-weight="700" fill="#FFB27A">Pháo Bào Tử · 3–4 vòng</text>
+            <text x="40" y="132" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" fill="#E0C4FF">Rêu tối</text>
+            <text x="370" y="232" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" fill="#C8FF9A">Chỗ trống an toàn</text>
+          </svg>
+        </div>
+        <dl style="margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 1.5">
+          <div><dt style="color: #FFC857; font-weight: 700">Chuyển giai đoạn</dt><dd style="margin: 0; color: #C9C6E0">Biến hình 2 giây (bất tử, không gây sát thương); khi khóa pháo xong, rêu tối lan ra 2 góc phòng thành nền đi chậm.</dd></div>
+          <div><dt style="color: #FFC857; font-weight: 700">Đòn</dt><dd style="margin: 0; color: #C9C6E0"><strong style="color: #F4F1E8">Pháo Bào Tử</strong> — bệ pháo vai bắn 3–4 quả cầu rêu, rơi đúng các vòng cam. <strong style="color: #F4F1E8">Húc Lao ×2</strong> — chạy hai chân; dải cam thứ hai chỉ hiện khi lần húc đầu đã dừng.</dd></div>
+          <div><dt style="color: #FFC857; font-weight: 700">Báo trước (hình + tiếng)</dt><dd style="margin: 0; color: #C9C6E0">Bệ pháo nâng nòng, lõi ngực sáng dần 1 giây; mỗi vòng cam hiện kèm một tiếng "bíp" nạp riêng. Húc giữ tín hiệu như giai đoạn 1.</dd></div>
+          <div><dt style="color: #FFC857; font-weight: 700">Cách xử lý</dt><dd style="margin: 0; color: #C9C6E0">Đứng ở cỏ xanh không có vòng cam, tránh rêu tối. Sau mỗi loạt pháo, ống xả xì hơi 2 giây — lõi ngực lộ rõ, đánh vào lúc này. Cột tàn tích vẫn làm gấu choáng sau mỗi lần húc.</dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 20px">
+    <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 32px; font-weight: 800">Thanh tẩy &amp; phần thưởng</h2>
+    <div style="display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px">
+      <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div style="height: 340px; border-radius: 16px; overflow: hidden; background: #10291C">
+          <svg role="img" aria-label="Gấu mech tắt nguồn ngồi xuống, mảnh giáp tím vỡ ra bay lên hóa mảnh sáng cyan, lõi ngực chuyển sang ánh sáng cyan, Đèn Trụ phía sau bừng sáng xanh lime, anh hùng giơ tay chiến thắng" viewBox="0 0 784 340" width="100%" height="100%">
+            <defs>
+              <radialGradient id="b1-p-pure"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="0.3" stop-color="#2DE2FF" stop-opacity="0.9"></stop><stop offset="1" stop-color="#2DE2FF" stop-opacity="0"></stop></radialGradient>
+              <radialGradient id="b1-p-lamp"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="0.3" stop-color="#9BFF3C" stop-opacity="0.85"></stop><stop offset="1" stop-color="#9BFF3C" stop-opacity="0"></stop></radialGradient>
+              <filter id="b1-p-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter>
+            </defs>
+            <rect width="784" height="340" fill="#10291C"></rect>
+            <g stroke="#9BFF3C" stroke-width="3" opacity="0.25" stroke-linecap="round">
+              <path d="M676 70 L560 0"></path><path d="M676 70 L784 10"></path><path d="M676 70 L784 120"></path><path d="M676 70 L600 140"></path>
+            </g>
+            <path d="M0 290 L784 290 L784 340 L0 340 Z" fill="#1A3A25"></path>
+            <path d="M0 290 L784 290" stroke="#2F8F4E" stroke-width="4"></path>
+            <circle cx="676" cy="76" r="80" fill="url(#b1-p-lamp)"></circle>
+            <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+              <path d="M652 300 L700 300 L692 124 L660 124 Z" fill="#3B4250"></path>
+              <path d="M646 124 L706 124 L696 98 L656 98 Z" fill="#232A45"></path>
+              <path d="M676 34 L696 70 L676 100 L656 70 Z" fill="#9BFF3C"></path>
+            </g>
+            <path d="M676 46 L688 70 L676 88 Z" fill="#E9FFD6"></path>
+            <path d="M676 140 L676 284" stroke="#9BFF3C" stroke-width="3"></path>
+
+            <circle cx="400" cy="178" r="110" fill="url(#b1-p-pure)" opacity="0.7"></circle>
+            <ellipse cx="400" cy="304" rx="150" ry="14" fill="#000" opacity="0.3"></ellipse>
+            <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+              <path d="M310 250 L380 250 L384 292 L300 300 Z" fill="#232A45"></path>
+              <path d="M420 250 L490 250 L500 300 L416 292 Z" fill="#232A45"></path>
+              <path d="M296 270 L352 266 L356 304 L292 306 Z" fill="#8C97AD"></path>
+              <path d="M448 266 L504 270 L508 306 L444 304 Z" fill="#8C97AD"></path>
+              <path d="M330 130 L470 130 L460 210 L440 252 L360 252 L340 210 Z" fill="#5B6478"></path>
+              <path d="M400 130 L470 130 L460 210 L440 252 L400 252 Z" fill="#3A4258"></path>
+              <path d="M300 140 L332 136 L338 236 L306 244 L290 200 Z" fill="#232A45"></path>
+              <path d="M290 228 L340 228 L342 256 L288 258 Z" fill="#8C97AD"></path>
+              <path d="M500 140 L468 136 L462 236 L494 244 L510 200 Z" fill="#232A45"></path>
+              <path d="M510 228 L460 228 L458 256 L512 258 Z" fill="#8C97AD"></path>
+              <path d="M300 118 L350 110 L354 136 L296 144 Z" fill="#2F8F4E"></path>
+              <path d="M500 118 L450 110 L446 136 L504 144 Z" fill="#1F5F38"></path>
+              <path d="M356 70 L444 70 L456 100 L440 128 L360 128 L344 100 Z" fill="#5B6478"></path>
+              <path d="M400 70 L444 70 L456 100 L440 128 L400 128 Z" fill="#3A4258"></path>
+              <path d="M358 74 L364 44 L386 70 Z" fill="#2F8F4E"></path>
+              <path d="M442 74 L436 44 L414 70 Z" fill="#1F5F38"></path>
+              <path d="M376 110 L424 110 L418 124 L382 124 Z" fill="#8C97AD"></path>
+              <path d="M362 90 L438 90 L434 102 L366 102 Z" fill="#2DE2FF"></path>
+            </g>
+            <path d="M372 94 L398 94 L398 98 L372 98 Z" fill="#E9FDFF"></path>
+            <circle cx="400" cy="178" r="34" fill="url(#b1-p-pure)"></circle>
+            <path d="M400 160 L416 169 L416 187 L400 196 L384 187 L384 169 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+            <path d="M400 168 L408 172.5 L408 183.5 L400 188 L392 183.5 L392 172.5 Z" fill="#FFFFFF"></path>
+            <path d="M344 214 L456 214" stroke="#2DE2FF" stroke-width="3.5"></path>
+            <g fill="#9BFF3C"><circle cx="318" cy="118" r="3"></circle><circle cx="482" cy="116" r="3"></circle><circle cx="330" cy="126" r="2.5"></circle></g>
+
+            <g stroke="#14122B" stroke-width="2.5" stroke-linejoin="round">
+              <path d="M300 60 L312 70 L300 80 L288 70 Z" fill="#2DE2FF"></path>
+              <path d="M490 40 L504 52 L490 64 L476 52 Z" fill="#2DE2FF"></path>
+              <path d="M530 110 L540 118 L530 126 L520 118 Z" fill="#E9FDFF"></path>
+              <path d="M260 120 L270 130 L260 140 L250 130 Z" fill="#B266FF"></path>
+              <path d="M440 26 L450 34 L440 42 L430 34 Z" fill="#E9FDFF"></path>
+              <path d="M352 30 L362 40 L352 50 L342 40 Z" fill="#B266FF"></path>
+            </g>
+            <g stroke="#2DE2FF" stroke-width="2.5" stroke-linecap="round" opacity="0.8">
+              <path d="M300 92 L300 106"></path><path d="M490 76 L490 92"></path><path d="M260 152 L260 166"></path>
+            </g>
+            <g fill="#8A2BE2" opacity="0.3"><circle cx="420" cy="40" r="12"></circle><circle cx="380" cy="20" r="9"></circle></g>
+
+            <g transform="translate(150 312) scale(0.74)">
+              <ellipse cx="0" cy="0" rx="36" ry="7" fill="#000" opacity="0.3"></ellipse>
+              <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+                <path d="M-18 -54 L-4 -54 L-6 -14 L-20 -14 Z" fill="#232A45"></path>
+                <path d="M-28 -16 L-4 -16 L-2 0 L-32 0 Z" fill="#2F6BFF"></path>
+                <path d="M4 -54 L18 -54 L24 -14 L10 -14 Z" fill="#232A45"></path>
+                <path d="M8 -18 L30 -20 L34 0 L6 0 Z" fill="#2F6BFF"></path>
+                <path d="M-30 -106 L30 -106 L20 -66 L14 -52 L-14 -52 L-20 -66 Z" fill="#2F6BFF"></path>
+                <path d="M0 -106 L30 -106 L20 -66 L14 -52 L0 -52 Z" fill="#1E4BC2"></path>
+                <path d="M-14 -62 L14 -62 L13 -52 L-13 -52 Z" fill="#FF7A1A" stroke-width="2.5"></path>
+                <path d="M-42 -94 L-30 -94 L-32 -68 L-44 -68 Z" fill="#232A45"></path>
+                <path d="M-48 -70 L-28 -70 L-30 -54 L-46 -54 Z" fill="#2F6BFF"></path>
+                <path d="M30 -98 L42 -104 L50 -136 L38 -138 Z" fill="#232A45"></path>
+                <path d="M34 -154 L54 -156 L56 -136 L36 -134 Z" fill="#2F6BFF"></path>
+                <path d="M-46 -110 L-26 -114 L-22 -98 L-42 -92 Z" fill="#8C97AD"></path>
+                <path d="M26 -114 L46 -110 L42 -92 L22 -98 Z" fill="#8C97AD"></path>
+              </g>
+              <circle cx="0" cy="-86" r="18" fill="#2DE2FF" opacity="0.4"></circle>
+              <path d="M0 -95 L8 -90.5 L8 -81.5 L0 -77 L-8 -81.5 L-8 -90.5 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+              <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+                <path d="M-5 -152 L0 -168 L5 -152 Z" fill="#FF7A1A"></path>
+                <path d="M-24 -128 L-18 -148 L0 -156 L18 -148 L24 -128 L18 -110 L0 -104 L-18 -110 Z" fill="#2F6BFF"></path>
+                <path d="M0 -156 L18 -148 L24 -128 L18 -110 L0 -104 Z" fill="#1E4BC2"></path>
+                <path d="M-15 -130 L15 -130 L12 -114 L0 -108 L-12 -114 Z" fill="#F1C6A0"></path>
+                <path d="M-21 -136 L21 -136 L19 -126 L-19 -126 Z" fill="#2DE2FF"></path>
+              </g>
+              <path d="M-14 -131 L-4 -134 L-4 -131 Z" fill="#FFFFFF"></path>
+              <path d="M4 -134 L14 -131 L4 -131 Z" fill="#FFFFFF"></path>
+              <path d="M-6 -117 Q1 -112 8 -118" fill="none" stroke="#14122B" stroke-width="2.5" stroke-linecap="round"></path>
+            </g>
+            <text x="40" y="58" font-family="'Baloo 2', 'Trebuchet MS', sans-serif" font-size="46" font-weight="800" font-style="italic" fill="#2DE2FF" stroke="#14122B" stroke-width="6" paint-order="stroke" transform="rotate(-6 40 58)">THANH TẨY!</text>
+          </svg>
+        </div>
+        <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #C9C6E0"><strong style="color: #F4F1E8">Đề xuất:</strong> khi HP về 0, gấu không ngã gục. Động cơ tắt dần, giáp rêu tím vỡ thành mảnh sáng kèm tia điện nhỏ, lõi ngực chuyển từ tím sang cyan. Gấu ngồi xuống, kính mắt đổi màu xanh hiền, rêu xanh lại và đom đóm năng lượng bay ra — trở lại làm cỗ máy hộ vệ của rừng, đứng gác cạnh Đèn Trụ vừa sáng lại. Lần chơi lại, gấu "bị Bóng Tối nhiễm lại" — không có cái chết.</p>
+      </div>
+      <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h3 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 24px; font-weight: 800">Phần thưởng mỗi chiến thắng hợp lệ</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.4">
+          <div style="display: flex; align-items: center; gap: 14px; background: #1C2045; border-radius: 14px; padding: 10px 14px">
+            <svg role="img" aria-label="Biểu tượng EXP" viewBox="0 0 44 44" width="44" height="44"><path d="M22 4 L38 13 L38 31 L22 40 L6 31 L6 13 Z" fill="#9BFF3C" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path><text x="22" y="27" text-anchor="middle" font-family="'Baloo 2', 'Trebuchet MS', sans-serif" font-size="12" font-weight="800" fill="#14240A">EXP</text></svg>
+            <div style="flex: 1"><div style="font-weight: 700">EXP</div><div style="color: #9EA3D6; font-size: 14px">Theo cấu hình boss cấp 10 [chờ cân bằng]</div></div>
+            <span style="background: #2F3566; color: #7FE0C2; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700">Bảo đảm</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px; background: #1C2045; border-radius: 14px; padding: 10px 14px">
+            <svg role="img" aria-label="Biểu tượng tiền vàng" viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="16" fill="#FFD23F" stroke="#14122B" stroke-width="3"></circle><path d="M22 12 L30 22 L22 32 L14 22 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2"></path></svg>
+            <div style="flex: 1"><div style="font-weight: 700">Tiền vàng</div><div style="color: #9EA3D6; font-size: 14px">Theo cấu hình [chờ cân bằng]</div></div>
+            <span style="background: #2F3566; color: #7FE0C2; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700">Bảo đảm</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px; background: #1C2045; border-radius: 14px; padding: 10px 14px">
+            <svg role="img" aria-label="Biểu tượng giáp vai" viewBox="0 0 44 44" width="44" height="44"><path d="M6 16 L22 8 L38 16 L34 34 L22 38 L10 34 Z" fill="#5B6478" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path><path d="M10 18 L22 12 L34 18 L32 24 L12 24 Z" fill="#2F8F4E" stroke="#14122B" stroke-width="2"></path><path d="M14 30 L30 30" stroke="#9BFF3C" stroke-width="2.5"></path></svg>
+            <div style="flex: 1"><div style="font-weight: 700">1 trang bị · ví dụ "Giáp Vai Gấu Rêu"</div><div style="color: #9EA3D6; font-size: 14px">Slot và độ hiếm theo bảng loot boss; nhãn độ hiếm luôn có chữ</div></div>
+            <span style="background: #2F3566; color: #7FE0C2; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700">Bảo đảm</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px; background: #1C2045; border-radius: 14px; padding: 10px 14px">
+            <svg role="img" aria-label="Biểu tượng Mảnh Rêu Sáng" viewBox="0 0 44 44" width="44" height="44"><path d="M22 6 L32 18 L26 38 L14 34 L10 16 Z" fill="#2F8F4E" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path><path d="M22 6 L32 18 L26 38 L22 30 Z" fill="#1F5F38"></path><path d="M16 18 L22 12 L26 20" fill="none" stroke="#9BFF3C" stroke-width="2.5"></path></svg>
+            <div style="flex: 1"><div style="font-weight: 700">Mảnh Rêu Sáng × ít nhất 2</div><div style="color: #9EA3D6; font-size: 14px">Nguyên liệu cơ bản vùng Rừng Đom Đóm</div></div>
+            <span style="background: #2F3566; color: #7FE0C2; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700">Bảo đảm</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px; background: #1C2045; border-radius: 14px; padding: 10px 14px">
+            <svg role="img" aria-label="Biểu tượng Huy hiệu Rừng" viewBox="0 0 44 44" width="44" height="44"><path d="M22 4 L36 10 L34 28 L22 40 L10 28 L8 10 Z" fill="#232A45" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path><path d="M22 10 L30 14 L29 26 L22 33 L15 26 L14 14 Z" fill="#2F8F4E"></path><path d="M22 14 L22 30 M22 22 L27 17 M22 25 L17 20" stroke="#9BFF3C" stroke-width="2.5" stroke-linecap="round"></path></svg>
+            <div style="flex: 1"><div style="font-weight: 700">Huy hiệu Rừng × 1</div><div style="color: #9EA3D6; font-size: 14px">4 Huy hiệu Rừng đổi 1 Lõi Rừng tại xưởng</div></div>
+            <span style="background: #2F3566; color: #7FE0C2; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700">Bảo đảm</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px; background: #1C2045; border-radius: 14px; padding: 10px 14px">
+            <svg role="img" aria-label="Biểu tượng Lõi Rừng" viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="18" fill="#9BFF3C" opacity="0.3"></circle><path d="M22 6 L36 14 L36 30 L22 38 L8 30 L8 14 Z" fill="#B266FF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path><path d="M22 14 L29 18 L29 26 L22 30 L15 26 L15 18 Z" fill="#9BFF3C"></path></svg>
+            <div style="flex: 1"><div style="font-weight: 700">+1 Lõi Rừng</div><div style="color: #9EA3D6; font-size: 14px">Nguyên liệu hiếm, độc lập với lượt rơi trang bị</div></div>
+            <span style="background: #FFC857; color: #1B1F3B; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700">20%</span>
+          </div>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9EA3D6">Có xác suất thêm: sách, trang bị bổ sung. Thưởng tự bay về người chơi và ghi nhận ngay; mỗi chiến thắng hợp lệ chỉ cấp thưởng một lần. Nguyên liệu vào ngăn Nguyên liệu, không bị tự bán.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px">
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex"><span style="background: #7FE0C2; color: #12302A; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700">Hoạt ảnh</span></div>
+      <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; color: #C9C6E0">
+        <li><strong style="color: #F4F1E8">intro</strong> · 24 khung · 12 fps · không lặp — nằm im phủ rêu, kính mắt bật sáng đỏ, đứng dậy gầm động cơ; boss bất tử, người chơi chưa bị đánh.</li>
+        <li><strong style="color: #F4F1E8">idle_xe_tang</strong> · 8 khung · 10 fps · lặp — thân rung theo động cơ, ống xả nhả khói.</li>
+        <li><strong style="color: #F4F1E8">walk</strong> · 8 khung · 10 fps · lặp (có bản 4 chân và 2 chân).</li>
+        <li><strong style="color: #F4F1E8">huc_lao</strong> · chuẩn bị 6 khung + lao 6 khung lặp · 12 fps — khung lao đầu tiên bắt đầu gây sát thương.</li>
+        <li><strong style="color: #F4F1E8">dam_xich</strong> · 10 khung · 12 fps — khung 1–5 nhấc chân, khung 7 chạm đất = sát thương.</li>
+        <li><strong style="color: #F4F1E8">phao_bao_tu</strong> · 12 khung · 12 fps — khung 1–6 nâng nòng nạp, khung 8 bắn.</li>
+        <li><strong style="color: #F4F1E8">bien_hinh</strong> · 24 khung · 12 fps (2 giây) — đứng dậy · mở ngực · khóa pháo; bất tử.</li>
+        <li><strong style="color: #F4F1E8">choang</strong> · 8 khung · 10 fps · lặp 3 giây — kính mắt nhấp nháy, tia điện vàng quanh đầu.</li>
+        <li><strong style="color: #F4F1E8">thanh_tay</strong> · 30 khung · 12 fps — tắt nguồn, giáp vỡ, ngồi xuống; nối sang idle_ho_ve 6 khung · 6 fps · lặp.</li>
+      </ul>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex"><span style="background: #7FE0C2; color: #12302A; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700">Hiệu ứng (VFX)</span></div>
+      <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; color: #C9C6E0">
+        <li>Vùng báo trước: viền cam #FF7A1A nét đứt, lấp dần từ mép vào tâm đúng thời gian báo; lấp đầy = gây sát thương.</li>
+        <li>Húc: speed lines, vệt đất và lá văng hai bên; đâm cột: chớp trắng 1 khung + sóng xung kích hình nhẫn + tia điện vàng.</li>
+        <li>Pháo bào tử: bóng tròn trên đất to dần trước khi quả rơi; chạm đất nổ thành bụi rêu xanh, không có lửa.</li>
+        <li>Rêu tối: mảng tím #8A2BE2 opacity .45 có vân năng lượng chạy chậm, kèm biểu tượng "chậm" khi đứng lên.</li>
+        <li>Biến hình: tia lửa hàn vàng ở các khớp, đường neon chạy dọc giáp theo thứ tự mở.</li>
+        <li>Thanh tẩy: mảnh giáp tím bay lên, đổi màu thành mảnh sáng cyan; Đèn Trụ bừng lime, vòng sáng lan khắp phòng.</li>
+        <li>Tùy chọn "Giảm chuyển động": tắt rung màn hình và chớp, giữ nguyên vùng báo trước.</li>
+      </ul>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex"><span style="background: #7FE0C2; color: #12302A; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700">Âm thanh</span></div>
+      <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; color: #C9C6E0">
+        <li>Nhạc boss "Gấu Thép Thức Giấc": rock dàn nhạc — guitar điện crunch nhẹ, dàn dây, kèn đồng, trống điện tử · 120 BPM · giọng thứ mạnh mẽ nhưng sáng.</li>
+        <li>Giai đoạn 2: thêm lớp synth bass và trống tom, kèn đồng chơi chủ đề; giữ nguyên BPM để trẻ không bị dồn.</li>
+        <li>Báo trước: Húc = động cơ rú lên dần 1 giây · Dậm = servo rít + "bíp" nạp · Pháo = mỗi vòng một "bíp" nạp năng lượng.</li>
+        <li>Biến hình: chuỗi tiếng kim loại "cạch – xoẹt – cạch" theo 3 nhịp, kết bằng tiếng khóa pháo.</li>
+        <li>Choáng: tiếng tia điện lách tách; trúng đòn: "keng" kim loại ngắn.</li>
+        <li>Gấu chỉ "gầm" bằng động cơ trầm — không la hét, không tiếng thú dữ.</li>
+        <li>Thanh tẩy: nhạc hạ dần, động cơ tắt "vù…", chuông sáng chơi chủ đề vùng và tiếng đom đóm lấp lánh.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":4300}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

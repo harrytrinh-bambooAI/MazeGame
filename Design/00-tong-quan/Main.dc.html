@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tổng quan thiết kế</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&amp;family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1600px; height: 1640px; box-sizing: border-box; padding: 64px; background: #161A33; color: #F4F1E8; font-family: 'Be Vietnam Pro', system-ui, sans-serif; display: flex; flex-direction: column; gap: 44px">
+
+  <header style="display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <div style="font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: #FFC857; font-weight: 600">00 · Tổng quan · Bản thiết kế v1.0 · 45 bảng</div>
+      <h1 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 88px; line-height: 0.95; font-weight: 800">Mê Cung Ánh Sáng</h1>
+      <p style="margin: 0; max-width: 900px; font-size: 21px; line-height: 1.5; color: #C9C6E0">Nhập vai hành động 2D nhìn từ trên xuống cho trẻ từ lớp 1. Ba nghề, năm vùng mê cung, ngày và đêm, quái, boss, đồ rơi, cửa hàng và xưởng chế tạo — dựng từ tài liệu context v1.1, phong cách siêu anh hùng và robot biến hình. Mọi bảng đã vẽ xong; option được chọn mang nhãn ĐÃ CHỐT. Nguồn quyết định: Design/_kit/DECISIONS.md.</p>
+    </div>
+    <svg role="img" aria-label="Đèn Trụ phát sáng với đom đóm bay quanh" viewBox="0 0 360 300" width="360" height="300">
+      <defs>
+        <radialGradient id="mn-glow"><stop offset="0" stop-color="#FFF6C2" stop-opacity="0.95"></stop><stop offset="0.45" stop-color="#FFC857" stop-opacity="0.35"></stop><stop offset="1" stop-color="#FFC857" stop-opacity="0"></stop></radialGradient>
+        <radialGradient id="mn-fly"><stop offset="0" stop-color="#FFF8C4"></stop><stop offset="1" stop-color="#FFE58A" stop-opacity="0"></stop></radialGradient>
+      </defs>
+      <circle cx="180" cy="96" r="120" fill="url(#mn-glow)"></circle>
+      <ellipse cx="180" cy="282" rx="80" ry="12" fill="#000" opacity="0.3"></ellipse>
+      <g stroke="#14122B" stroke-width="4" stroke-linejoin="round">
+        <path d="M120 280 L240 280 L226 254 L134 254 Z" fill="#3A4370"></path>
+        <rect x="160" y="140" width="40" height="116" rx="4" fill="#5B6796"></rect>
+        <path d="M140 140 L220 140 L208 122 L152 122 Z" fill="#3A4370"></path>
+        <path d="M148 122 Q148 54 180 40 Q212 54 212 122 Z" fill="#FFE58A"></path>
+        <path d="M164 122 Q164 72 180 62 Q196 72 196 122 Z" fill="#FFF8D6" stroke-width="0"></path>
+        <path d="M144 40 L216 40 L180 14 Z" fill="#2A3158"></path>
+        <path d="M168 150 L192 150 L198 170 L180 186 L162 170 Z" fill="#2DE2FF"></path>
+      </g>
+      <circle cx="58" cy="150" r="16" fill="url(#mn-fly)"></circle><circle cx="58" cy="150" r="3.5" fill="#FFE58A"></circle>
+      <circle cx="300" cy="70" r="14" fill="url(#mn-fly)"></circle><circle cx="300" cy="70" r="3" fill="#FFE58A"></circle>
+      <circle cx="316" cy="200" r="18" fill="url(#mn-fly)"></circle><circle cx="316" cy="200" r="4" fill="#FFE58A"></circle>
+      <circle cx="40" cy="60" r="12" fill="url(#mn-fly)"></circle><circle cx="40" cy="60" r="2.5" fill="#FFE58A"></circle>
+    </svg>
+  </header>
+
+  <section style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 22px; font-weight: 800; color: #FFC857">01 · Mỹ thuật</div>
+      <div style="font-size: 15px; line-height: 1.5; color: #C9C6E0">Đã chốt: Anh Hùng Ánh Sáng — giáp, năng lượng neon, robot biến hình.</div>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 22px; font-weight: 800; color: #FFC857">02 · Nhân vật</div>
+      <div style="font-size: 15px; line-height: 1.5; color: #C9C6E0">Hộ vệ · Xạ thủ · Pháp sư, mỗi nghề Nam / Nữ / Kỹ năng (icon B · Lõi Lục Giác). 3 pet — người chơi tự chọn.</div>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 22px; font-weight: 800; color: #FFC857">03 · Bản đồ</div>
+      <div style="font-size: 15px; line-height: 1.5; color: #C9C6E0">Làng (căn cứ vòng Đèn Trụ, Bệ Đồng Hành) → Map 1 Rừng → Map 2 Mỏ → Map 3 Đầm → Map 4 Thành Cổ → Map 5 Lâu Đài (pháo đài gương).</div>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 22px; font-weight: 800; color: #FFC857">04 · Quái</div>
+      <div style="font-size: 15px; line-height: 1.5; color: #C9C6E0">Mỗi map 5 vai trò: cận chiến, đánh xa, phòng thủ, hỗ trợ, tinh anh.</div>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 22px; font-weight: 800; color: #FFC857">05 · Boss</div>
+      <div style="font-size: 15px; line-height: 1.5; color: #C9C6E0">Gấu Rêu · Cua Xe Khoan · Nấm Lò Phản Ứng · Hiệp Sĩ Máy · Rồng Vành Nhật Thực — mỗi boss biến hình theo pha.</div>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 22px; font-weight: 800; color: #FFC857">06 · Vật phẩm</div>
+      <div style="font-size: 15px; line-height: 1.5; color: #C9C6E0">Bình HP/Mana, Cuộn Về Làng (vĩnh viễn, phím T), đồ hỗ trợ, nguyên liệu giáp &amp; lõi, sách, khung độ hiếm + biểu tượng hình dạng.</div>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 22px; font-weight: 800; color: #FFC857">07 · Trang bị</div>
+      <div style="font-size: 15px; line-height: 1.5; color: #C9C6E0">11 ô (thêm Giày, Khiên). 1 tay + khiên: kiếm, súng, gậy/đũa. 2 tay: búa, cung, nỏ, pháo tia, quyền trượng. 3 bộ đồ.</div>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 22px; font-weight: 800; color: #FFC857">08 · Cửa hàng</div>
+      <div style="font-size: 15px; line-height: 1.5; color: #C9C6E0">Cửa hàng 8 ô + kệ ghim, xưởng chế tạo, 6 NPC đội căn cứ.</div>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 22px; font-weight: 800; color: #FFC857">09 · Giao diện</div>
+      <div style="font-size: 15px; line-height: 1.5; color: #C9C6E0">HUD khi chơi, balo &amp; tự bán, màn hình chính, chọn nghề &amp; chọn pet.</div>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 22px; font-weight: 800; color: #FFC857">10 · Hoạt ảnh &amp; VFX</div>
+      <div style="font-size: 15px; line-height: 1.5; color: #C9C6E0">Cách sản xuất animation, dải khung hình, bộ hiệu ứng.</div>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 22px; font-weight: 800; color: #FFC857">11 · Âm thanh</div>
+      <div style="font-size: 15px; line-height: 1.5; color: #C9C6E0">Nhạc điện tử hành động (23 bản), SFX năng lượng &amp; kim loại — nghe thử trên bảng.</div>
+    </div>
+    <div style="background: #2A2F5C; border: 2px dashed #FFC857; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 22px; font-weight: 800; color: #FFC857">Chọn trang</div>
+      <div style="font-size: 15px; line-height: 1.5; color: #F4F1E8">Mỗi nhóm là một trang của canvas — chuyển trang ở thanh trên cùng.</div>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px">
+    <div style="background: #222750; border: 2px solid #FFC857; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 32px; font-weight: 800">Trạng thái</h2>
+      <ol style="margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 12px; font-size: 18px; line-height: 1.5; color: #C9C6E0">
+        <li><strong style="color: #F4F1E8">Mỹ thuật đã chốt:</strong> hướng A "Anh Hùng Ánh Sáng" — ngầu kiểu siêu anh hùng, robot biến hình. Mọi bảng vẽ theo hướng này.</li>
+        <li><strong style="color: #F4F1E8">Option đã chốt</strong> mang nhãn ĐÃ CHỐT; option còn lại giữ để tham khảo, không dùng.</li>
+        <li><strong style="color: #F4F1E8">Danh sách quyết định:</strong> Design/_kit/DECISIONS.md — nguồn sự thật, ghi đè tài liệu context nếu khác.</li>
+        <li><strong style="color: #F4F1E8">Số liệu</strong> ghi "[chờ cân bằng]" sẽ chốt khi làm gameplay.</li>
+      </ol>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-size: 32px; font-weight: 800">Đã chốt ngoài option · còn mở</h2>
+      <ul style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; font-size: 18px; line-height: 1.5; color: #C9C6E0">
+        <li><strong style="color: #F4F1E8">Súng ánh sáng</strong> — ĐÃ CHỐT: vũ khí thêm của Xạ thủ, 1 tay, đi được với khiên.</li>
+        <li><strong style="color: #F4F1E8">Giày</strong> — ĐÃ CHỐT: slot thứ 10.</li>
+        <li><strong style="color: #F4F1E8">Khiên</strong> — ĐÃ CHỐT: slot tay phụ riêng (ô 11); khóa khi cầm vũ khí 2 tay.</li>
+        <li><strong style="color: #F4F1E8">Quyền trượng</strong> — ĐÃ CHỐT: 2 tay, khác gậy/đũa phép 1 tay.</li>
+        <li><strong style="color: #F4F1E8">Cuộn Về Làng</strong> — ĐÃ CHỐT: luôn có, không mất; dịch chuyển giữa map và điểm dịch chuyển. Bị đánh khi kênh: ngắt, kênh lại ngay.</li>
+        <li><strong style="color: #F4F1E8">Còn mở:</strong> giọng đọc (vùng miền, số câu); số liệu cân bằng.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1640}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

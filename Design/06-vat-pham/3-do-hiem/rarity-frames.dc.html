@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Khung độ hiếm &amp; Đồ rơi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&amp;family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1600px; height: 4450px; box-sizing: border-box; padding: 56px 64px; background: #161A33; color: #F4F1E8; font-family: 'Be Vietnam Pro', system-ui, sans-serif; display: flex; flex-direction: column; gap: 40px">
+
+  <header style="display: flex; flex-direction: column; gap: 12px">
+    <span style="font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: #FFC857; font-weight: 600">06 · Vật phẩm · Độ hiếm</span>
+    <h1 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-weight: 800; font-size: 64px; line-height: 1">Khung độ hiếm &amp; Đồ rơi</h1>
+    <p style="margin: 0; max-width: 1080px; font-size: 20px; line-height: 1.5; color: #C9C6E0">Năm độ hiếm (mục 12.3) luôn hiện <strong style="color: #F4F1E8">tên + biểu tượng hình dạng + màu</strong> cùng lúc — không chỉ dựa vào màu (UI-01). Màu Huyền thoại luôn kèm nhãn để không nhầm với tiền vàng. Độ hiếm đổi khung, không đổi hình món đồ: cả 5 khung dưới đây chứa cùng một thanh kiếm. Đồ rơi đã được ghi nhận ngay; cột sáng và luồng bay chỉ để cảm nhận (mục 13.3).</p>
+  </header>
+
+  <section style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-weight: 800; font-size: 28px">Bảng chuẩn độ hiếm · dùng chung mọi bảng</h2>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px">
+      <div style="background: #1C2045; border-radius: 16px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; border-left: 8px solid #C9D1DE">
+        <svg role="img" aria-label="Biểu tượng vuông của độ hiếm Thường" viewBox="0 0 40 40" width="40" height="40"><path d="M10.64 10.64 L29.36 10.64 L29.36 29.36 L10.64 29.36 Z" fill="#C9D1DE" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <strong style="font-size: 19px; color: #C9D1DE">Thường</strong>
+          <span style="font-size: 14px; color: #9EA3D6">#C9D1DE · vuông</span>
+          <span style="font-size: 14px; color: #C9C6E0">0 thuộc tính phụ · ×1,00</span>
+        </div>
+      </div>
+      <div style="background: #1C2045; border-radius: 16px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; border-left: 8px solid #2DE2FF">
+        <svg role="img" aria-label="Biểu tượng thoi của độ hiếm Tốt" viewBox="0 0 40 40" width="40" height="40"><path d="M20 7 L33 20 L20 33 L7 20 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <strong style="font-size: 19px; color: #2DE2FF">Tốt</strong>
+          <span style="font-size: 14px; color: #9EA3D6">#2DE2FF · thoi</span>
+          <span style="font-size: 14px; color: #C9C6E0">1 thuộc tính phụ · ×1,15</span>
+        </div>
+      </div>
+      <div style="background: #1C2045; border-radius: 16px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; border-left: 8px solid #B266FF">
+        <svg role="img" aria-label="Biểu tượng lục giác của độ hiếm Hiếm" viewBox="0 0 40 40" width="40" height="40"><path d="M20 7 L31.3 13.5 L31.3 26.5 L20 33 L8.7 26.5 L8.7 13.5 Z" fill="#B266FF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <strong style="font-size: 19px; color: #D2A6FF">Hiếm</strong>
+          <span style="font-size: 14px; color: #9EA3D6">#B266FF · lục giác</span>
+          <span style="font-size: 14px; color: #C9C6E0">2 thuộc tính phụ · ×1,35</span>
+        </div>
+      </div>
+      <div style="background: #1C2045; border-radius: 16px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; border-left: 8px solid #FF9F1A">
+        <svg role="img" aria-label="Biểu tượng sao 4 cánh của độ hiếm Huyền thoại" viewBox="0 0 40 40" width="40" height="40"><path d="M20 4.4 L24.1 15.9 L35.6 20 L24.1 24.1 L20 35.6 L15.9 24.1 L4.4 20 L15.9 15.9 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <strong style="font-size: 19px; color: #FF9F1A">Huyền thoại</strong>
+          <span style="font-size: 14px; color: #9EA3D6">#FF9F1A · sao 4 cánh</span>
+          <span style="font-size: 14px; color: #C9C6E0">3 thuộc tính phụ · ×1,60</span>
+        </div>
+      </div>
+      <div style="background: #1C2045; border-radius: 16px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; border-left: 8px solid #9FF3FF">
+        <svg role="img" aria-label="Biểu tượng sao 8 cánh của độ hiếm Thần thoại" viewBox="0 0 40 40" width="40" height="40"><path d="M20 4.4 L23.1 12.6 L31 9 L27.4 16.9 L35.6 20 L27.4 23.1 L31 31 L23.1 27.4 L20 35.6 L16.9 27.4 L9 31 L12.6 23.1 L4.4 20 L12.6 16.9 L9 9 L16.9 12.6 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <strong style="font-size: 19px; color: #F2FBFF">Thần thoại</strong>
+          <span style="font-size: 14px; color: #9EA3D6">#F2FBFF · viền #9FF3FF · sao 8 cánh</span>
+          <span style="font-size: 14px; color: #C9C6E0">4 thuộc tính phụ · ×1,90</span>
+        </div>
+      </div>
+    </div>
+    <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #9EA3D6">Màu chữ trên nền tối: Hiếm dùng #D2A6FF (sáng hơn #B266FF để đủ tương phản). Nền ô: Thường #101836 · Tốt #10233F · Hiếm #1A1238 · Huyền thoại #2A1A08 · Thần thoại #1B2638. Hệ số chỉ số chỉ so sánh đồ cùng slot, loại và cấp yêu cầu.</p>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 24px">
+    <div style="background: #222750; border: 3px solid #FFC857; border-radius: 24px; padding: 24px; display: grid; grid-template-columns: 900px minmax(0, 1fr); gap: 28px; align-items: start">
+      <div style="border-radius: 16px; overflow: hidden; background: #1C2045">
+        <svg role="img" aria-label="Hướng A: năm ô vát hai góc chéo cùng một thanh kiếm năng lượng; viền và dải tên ở đáy theo màu độ hiếm, dải có biểu tượng hình dạng và chữ Thường, Tốt, Hiếm, Huyền thoại, Thần thoại; Huyền thoại và Thần thoại có quầng sáng; hàng dưới là bản 48 điểm ảnh bỏ chữ, giữ biểu tượng góc" viewBox="0 0 900 290" width="100%" height="290">
+<rect width="900" height="290" fill="#1C2045"></rect>
+<svg x="14" y="10" width="150" height="179.6" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#101836"></path>
+
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#C9D1DE"></path>
+<path d="M10.32 129.32 L19.68 129.32 L19.68 138.68 L10.32 138.68 Z" fill="#14122B" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path><text x="66" y="139" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" font-weight="800" fill="#14122B">Thường</text>
+<path d="M98.24 11.24 L109.76 11.24 L109.76 22.759999999999998 L98.24 22.759999999999998 Z" fill="#C9D1DE" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#C9D1DE" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg><svg x="192" y="10" width="150" height="179.6" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-3" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#10233F"></path>
+
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#2DE2FF"></path>
+<path d="M15 127.5 L21.5 134 L15 140.5 L8.5 134 Z" fill="#0A2730" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path><text x="66" y="139" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" font-weight="800" fill="#0A2730">Tốt</text>
+<path d="M104 9 L112 17 L104 25 L96 17 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#2DE2FF" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg><svg x="370" y="10" width="150" height="179.6" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-4" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#1A1238"></path>
+<path d="M2 16 L16 2 L46 2 L2 46 Z" fill="#B266FF" opacity="0.14"></path>
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#B266FF"></path>
+<path d="M15 127.5 L20.6 130.8 L20.6 137.3 L15 140.5 L9.4 137.3 L9.4 130.8 Z" fill="#170B2E" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path><text x="66" y="139" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" font-weight="800" fill="#170B2E">Hiếm</text>
+<path d="M104 9 L110.9 13 L110.9 21 L104 25 L97.1 21 L97.1 13 Z" fill="#B266FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#B266FF" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg><svg x="548" y="10" width="150" height="179.6" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-5" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs><path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#FF9F1A" stroke-width="9" opacity="0.7" filter="url(#rf-blur-5)"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#2A1A08"></path>
+<path d="M2 16 L16 2 L46 2 L2 46 Z" fill="#FF9F1A" opacity="0.14"></path>
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#FF9F1A"></path>
+<path d="M15 126.2 L17.1 131.9 L22.8 134 L17.1 136.1 L15 141.8 L12.9 136.1 L7.2 134 L12.9 131.9 Z" fill="#2A1503" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path><text x="66" y="139" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="12.5" font-weight="800" fill="#2A1503">Huyền thoại</text>
+<path d="M104 7.4 L106.5 14.5 L113.6 17 L106.5 19.5 L104 26.6 L101.5 19.5 L94.4 17 L101.5 14.5 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#FF9F1A" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg><svg x="726" y="10" width="150" height="179.6" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-6" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs><path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#9FF3FF" stroke-width="12" opacity="0.7" filter="url(#rf-blur-6)"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#1B2638"></path>
+<path d="M2 16 L16 2 L46 2 L2 46 Z" fill="#F2FBFF" opacity="0.14"></path>
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#F2FBFF"></path>
+<path d="M15 126.2 L16.5 130.3 L20.5 128.5 L18.7 132.5 L22.8 134 L18.7 135.5 L20.5 139.5 L16.5 137.7 L15 141.8 L13.5 137.7 L9.5 139.5 L11.3 135.5 L7.2 134 L11.3 132.5 L9.5 128.5 L13.5 130.3 Z" fill="#14122B" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path><text x="66" y="139" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="12.5" font-weight="800" fill="#14122B">Thần thoại</text>
+<path d="M104 7.4 L105.9 12.4 L110.8 10.2 L108.6 15.1 L113.6 17 L108.6 18.9 L110.8 23.8 L105.9 21.6 L104 26.6 L102.1 21.6 L97.2 23.8 L99.4 18.9 L94.4 17 L99.4 15.1 L97.2 10.2 L102.1 12.4 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#9FF3FF" stroke-width="5" stroke-linejoin="round"></path>
+<path d="M18 7 L113 7" stroke="#F2FBFF" stroke-width="1.5"></path>
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg>
+<path d="M14 202 L886 202" stroke="#2F3566" stroke-width="2"></path>
+<text x="14" y="244" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" fill="#9EA3D6">Ở 48px</text>
+<text x="14" y="262" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" fill="#9EA3D6">trong balo</text>
+<svg x="110" y="214" width="48" height="57.5" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-7" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#101836"></path>
+
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#C9D1DE"></path>
+
+<path d="M96.08 9.08 L111.92 9.08 L111.92 24.92 L96.08 24.92 Z" fill="#C9D1DE" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#C9D1DE" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg><svg x="176" y="214" width="48" height="57.5" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-8" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#10233F"></path>
+
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#2DE2FF"></path>
+
+<path d="M104 6 L115 17 L104 28 L93 17 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#2DE2FF" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg><svg x="242" y="214" width="48" height="57.5" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-9" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#1A1238"></path>
+<path d="M2 16 L16 2 L46 2 L2 46 Z" fill="#B266FF" opacity="0.14"></path>
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#B266FF"></path>
+
+<path d="M104 6 L113.5 11.5 L113.5 22.5 L104 28 L94.5 22.5 L94.5 11.5 Z" fill="#B266FF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#B266FF" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg><svg x="308" y="214" width="48" height="57.5" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-10" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs><path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#FF9F1A" stroke-width="9" opacity="0.7" filter="url(#rf-blur-10)"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#2A1A08"></path>
+<path d="M2 16 L16 2 L46 2 L2 46 Z" fill="#FF9F1A" opacity="0.14"></path>
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#FF9F1A"></path>
+
+<path d="M104 3.8 L107.5 13.5 L117.2 17 L107.5 20.5 L104 30.2 L100.5 20.5 L90.8 17 L100.5 13.5 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#FF9F1A" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg><svg x="374" y="214" width="48" height="57.5" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-11" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs><path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#9FF3FF" stroke-width="12" opacity="0.7" filter="url(#rf-blur-11)"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#1B2638"></path>
+<path d="M2 16 L16 2 L46 2 L2 46 Z" fill="#F2FBFF" opacity="0.14"></path>
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#F2FBFF"></path>
+
+<path d="M104 3.8 L106.6 10.7 L113.3 7.7 L110.3 14.4 L117.2 17 L110.3 19.6 L113.3 26.3 L106.6 23.3 L104 30.2 L101.4 23.3 L94.7 26.3 L97.7 19.6 L90.8 17 L97.7 14.4 L94.7 7.7 L101.4 10.7 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#9FF3FF" stroke-width="5" stroke-linejoin="round"></path>
+<path d="M18 7 L113 7" stroke="#F2FBFF" stroke-width="1.5"></path>
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg>
+</svg>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.15">A · Ô vát góc + dải tên</h2>
+          <span style="background: #FFC857; color: #1B1F3B; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700">ĐÃ CHỐT</span>
+        </div>
+        <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; color: #C9C6E0">
+        <li>Cùng hình ô vát 2 góc chéo với balo ở bảng Giao diện · Balo — chỉ chuẩn hóa, không phải vẽ lại.</li>
+        <li>Dải tên ở đáy tô màu độ hiếm, chữ tối + biểu tượng hình dạng; góc trên phải luôn có biểu tượng.</li>
+        <li>Nền ô nhuốm nhẹ màu bậc; từ Hiếm thêm vạt sáng góc; Huyền thoại và Thần thoại có quầng sáng ngoài.</li>
+        <li>Ở 48px bỏ dải chữ, giữ viền + biểu tượng góc phóng to — vẫn đọc được bậc.</li>
+      </ul>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #9EA3D6"><strong style="color: #F4F1E8">Đánh đổi:</strong> dải tên chiếm khoảng 1/5 chiều cao ô nên icon nhỏ lại; các bậc khác nhau chủ yếu ở màu và biểu tượng nhỏ, đồ Thần thoại ít "wow" hơn C.</p>
+      </div>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: grid; grid-template-columns: 900px minmax(0, 1fr); gap: 28px; align-items: start">
+      <div style="border-radius: 16px; overflow: hidden; background: #1C2045">
+        <svg role="img" aria-label="Hướng B: năm khung lục giác giống Lõi Ánh Sáng, viên đá ở đỉnh khung mang hình độ hiếm, tấm nhãn chữ bên dưới; cùng thanh kiếm ở giữa; hàng dưới bản 48 điểm ảnh" viewBox="0 0 900 290" width="100%" height="290">
+<rect width="900" height="290" fill="#1C2045"></rect>
+<svg x="14" y="10" width="150" height="179.6" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-12" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M60 8 L108.5 36 L108.5 92 L60 120 L11.5 92 L11.5 36 Z" fill="#101836" stroke="#C9D1DE" stroke-width="5" stroke-linejoin="round"></path>
+<path d="M60 18 L99.8 41 L99.8 87 L60 110 L20.2 87 L20.2 41 Z" fill="none" stroke="#C9D1DE" stroke-width="2" opacity="0.45"></path>
+<g transform="translate(22 26) scale(0.64)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M52.08 0.08000000000000007 L67.92 0.08000000000000007 L67.92 15.92 L52.08 15.92 Z" fill="#C9D1DE" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M14 128 L106 128 L98 148 L22 148 Z" fill="#C9D1DE" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<text x="60" y="143" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" font-weight="800" fill="#14122B">Thường</text></svg><svg x="192" y="10" width="150" height="179.6" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-13" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M60 8 L108.5 36 L108.5 92 L60 120 L11.5 92 L11.5 36 Z" fill="#10233F" stroke="#2DE2FF" stroke-width="5" stroke-linejoin="round"></path>
+<path d="M60 18 L99.8 41 L99.8 87 L60 110 L20.2 87 L20.2 41 Z" fill="none" stroke="#2DE2FF" stroke-width="2" opacity="0.45"></path>
+<g transform="translate(22 26) scale(0.64)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M60 -3 L71 8 L60 19 L49 8 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M14 128 L106 128 L98 148 L22 148 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<text x="60" y="143" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" font-weight="800" fill="#0A2730">Tốt</text></svg><svg x="370" y="10" width="150" height="179.6" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-14" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M60 8 L108.5 36 L108.5 92 L60 120 L11.5 92 L11.5 36 Z" fill="#1A1238" stroke="#B266FF" stroke-width="5" stroke-linejoin="round"></path>
+<path d="M60 18 L99.8 41 L99.8 87 L60 110 L20.2 87 L20.2 41 Z" fill="none" stroke="#B266FF" stroke-width="2" opacity="0.45"></path>
+<g transform="translate(22 26) scale(0.64)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M60 -3 L69.5 2.5 L69.5 13.5 L60 19 L50.5 13.5 L50.5 2.5 Z" fill="#B266FF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M14 128 L106 128 L98 148 L22 148 Z" fill="#B266FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<text x="60" y="143" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" font-weight="800" fill="#170B2E">Hiếm</text></svg><svg x="548" y="10" width="150" height="179.6" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-15" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs><path d="M60 8 L108.5 36 L108.5 92 L60 120 L11.5 92 L11.5 36 Z" fill="none" stroke="#FF9F1A" stroke-width="9" opacity="0.7" filter="url(#rf-blur-15)"></path>
+<path d="M60 8 L108.5 36 L108.5 92 L60 120 L11.5 92 L11.5 36 Z" fill="#2A1A08" stroke="#FF9F1A" stroke-width="5" stroke-linejoin="round"></path>
+<path d="M60 18 L99.8 41 L99.8 87 L60 110 L20.2 87 L20.2 41 Z" fill="none" stroke="#FF9F1A" stroke-width="2" opacity="0.45"></path>
+<g transform="translate(22 26) scale(0.64)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M60 -5.2 L63.5 4.5 L73.2 8 L63.5 11.5 L60 21.2 L56.5 11.5 L46.8 8 L56.5 4.5 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M14 128 L106 128 L98 148 L22 148 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<text x="60" y="143" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="12.5" font-weight="800" fill="#2A1503">Huyền thoại</text></svg><svg x="726" y="10" width="150" height="179.6" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-16" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs><path d="M60 8 L108.5 36 L108.5 92 L60 120 L11.5 92 L11.5 36 Z" fill="none" stroke="#9FF3FF" stroke-width="12" opacity="0.7" filter="url(#rf-blur-16)"></path>
+<path d="M60 8 L108.5 36 L108.5 92 L60 120 L11.5 92 L11.5 36 Z" fill="#1B2638" stroke="#9FF3FF" stroke-width="5" stroke-linejoin="round"></path>
+<path d="M60 18 L99.8 41 L99.8 87 L60 110 L20.2 87 L20.2 41 Z" fill="none" stroke="#F2FBFF" stroke-width="2" opacity="0.45"></path>
+<g transform="translate(22 26) scale(0.64)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M60 -5.2 L62.6 1.7 L69.3 -1.3 L66.3 5.4 L73.2 8 L66.3 10.6 L69.3 17.3 L62.6 14.3 L60 21.2 L57.4 14.3 L50.7 17.3 L53.7 10.6 L46.8 8 L53.7 5.4 L50.7 -1.3 L57.4 1.7 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M14 128 L106 128 L98 148 L22 148 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<text x="60" y="143" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="12.5" font-weight="800" fill="#14122B">Thần thoại</text></svg>
+<path d="M14 202 L886 202" stroke="#2F3566" stroke-width="2"></path>
+<text x="14" y="244" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" fill="#9EA3D6">Ở 48px</text>
+<text x="14" y="262" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" fill="#9EA3D6">trong balo</text>
+<svg x="110" y="214" width="48" height="57.5" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-17" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M60 8 L108.5 36 L108.5 92 L60 120 L11.5 92 L11.5 36 Z" fill="#101836" stroke="#C9D1DE" stroke-width="5" stroke-linejoin="round"></path>
+<path d="M60 18 L99.8 41 L99.8 87 L60 110 L20.2 87 L20.2 41 Z" fill="none" stroke="#C9D1DE" stroke-width="2" opacity="0.45"></path>
+<g transform="translate(22 26) scale(0.64)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M49.92 -2.08 L70.08 -2.08 L70.08 18.08 L49.92 18.08 Z" fill="#C9D1DE" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M14 128 L106 128 L98 148 L22 148 Z" fill="#C9D1DE" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+</svg><svg x="176" y="214" width="48" height="57.5" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-18" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M60 8 L108.5 36 L108.5 92 L60 120 L11.5 92 L11.5 36 Z" fill="#10233F" stroke="#2DE2FF" stroke-width="5" stroke-linejoin="round"></path>
+<path d="M60 18 L99.8 41 L99.8 87 L60 110 L20.2 87 L20.2 41 Z" fill="none" stroke="#2DE2FF" stroke-width="2" opacity="0.45"></path>
+<g transform="translate(22 26) scale(0.64)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M60 -6 L74 8 L60 22 L46 8 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M14 128 L106 128 L98 148 L22 148 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+</svg><svg x="242" y="214" width="48" height="57.5" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-19" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M60 8 L108.5 36 L108.5 92 L60 120 L11.5 92 L11.5 36 Z" fill="#1A1238" stroke="#B266FF" stroke-width="5" stroke-linejoin="round"></path>
+<path d="M60 18 L99.8 41 L99.8 87 L60 110 L20.2 87 L20.2 41 Z" fill="none" stroke="#B266FF" stroke-width="2" opacity="0.45"></path>
+<g transform="translate(22 26) scale(0.64)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M60 -6 L72.1 1 L72.1 15 L60 22 L47.9 15 L47.9 1 Z" fill="#B266FF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M14 128 L106 128 L98 148 L22 148 Z" fill="#B266FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+</svg><svg x="308" y="214" width="48" height="57.5" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-20" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs><path d="M60 8 L108.5 36 L108.5 92 L60 120 L11.5 92 L11.5 36 Z" fill="none" stroke="#FF9F1A" stroke-width="9" opacity="0.7" filter="url(#rf-blur-20)"></path>
+<path d="M60 8 L108.5 36 L108.5 92 L60 120 L11.5 92 L11.5 36 Z" fill="#2A1A08" stroke="#FF9F1A" stroke-width="5" stroke-linejoin="round"></path>
+<path d="M60 18 L99.8 41 L99.8 87 L60 110 L20.2 87 L20.2 41 Z" fill="none" stroke="#FF9F1A" stroke-width="2" opacity="0.45"></path>
+<g transform="translate(22 26) scale(0.64)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M60 -8.8 L64.5 3.5 L76.8 8 L64.5 12.5 L60 24.8 L55.5 12.5 L43.2 8 L55.5 3.5 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M14 128 L106 128 L98 148 L22 148 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+</svg><svg x="374" y="214" width="48" height="57.5" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-21" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs><path d="M60 8 L108.5 36 L108.5 92 L60 120 L11.5 92 L11.5 36 Z" fill="none" stroke="#9FF3FF" stroke-width="12" opacity="0.7" filter="url(#rf-blur-21)"></path>
+<path d="M60 8 L108.5 36 L108.5 92 L60 120 L11.5 92 L11.5 36 Z" fill="#1B2638" stroke="#9FF3FF" stroke-width="5" stroke-linejoin="round"></path>
+<path d="M60 18 L99.8 41 L99.8 87 L60 110 L20.2 87 L20.2 41 Z" fill="none" stroke="#F2FBFF" stroke-width="2" opacity="0.45"></path>
+<g transform="translate(22 26) scale(0.64)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M60 -8.8 L63.3 0 L71.9 -3.9 L68 4.7 L76.8 8 L68 11.3 L71.9 19.9 L63.3 16 L60 24.8 L56.7 16 L48.1 19.9 L52 11.3 L43.2 8 L52 4.7 L48.1 -3.9 L56.7 0 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M14 128 L106 128 L98 148 L22 148 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+</svg>
+</svg>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.15">B · Lục giác lõi năng lượng</h2>
+          
+        </div>
+        <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; color: #C9C6E0">
+        <li>Khung lục giác như Lõi Ánh Sáng — mỗi món đồ như một lõi năng lượng.</li>
+        <li>Viên đá ở đỉnh khung mang hình độ hiếm, đọc từ xa.</li>
+        <li>Rất "đồ quý", hợp chủ đề biến hình.</li>
+      </ul>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #9EA3D6"><strong style="color: #F4F1E8">Đánh đổi:</strong> lục giác bỏ phí góc, lưới balo phải đổi sang xếp so le; kiếm chéo bị cắt bớt; trùng hình với icon Lõi nguyên liệu ở bảng Nguyên liệu.</p>
+      </div>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: grid; grid-template-columns: 900px minmax(0, 1fr); gap: 28px; align-items: start">
+      <div style="border-radius: 16px; overflow: hidden; background: #1C2045">
+        <svg role="img" aria-label="Hướng C: năm khung chữ nhật có trang trí tăng dần theo bậc: Thường trơn, Tốt hai ngàm góc, Hiếm bốn ngàm góc, Huyền thoại thêm vây hai bên, Thần thoại thêm mào trên đỉnh có sao 8 cánh và quầng bạch kim; hàng dưới bản 48 điểm ảnh" viewBox="0 0 900 290" width="100%" height="290">
+<rect width="900" height="290" fill="#1C2045"></rect>
+<svg x="14" y="10" width="150" height="179.6" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-22" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter></defs>
+
+
+
+<path d="M8 8 L112 8 L112 142 L8 142 Z" fill="#101836" stroke="#C9D1DE" stroke-width="2.5" stroke-linejoin="round"></path>
+<g transform="translate(12 6) scale(0.8)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M8 120 L112 120 L112 142 L8 142 Z" fill="#000" opacity="0.35"></path>
+
+
+<path d="M54.24 14.24 L65.76 14.24 L65.76 25.759999999999998 L54.24 25.759999999999998 Z" fill="#C9D1DE" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<text x="60" y="136" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" font-weight="800" fill="#C9D1DE">Thường</text></svg><svg x="192" y="10" width="150" height="179.6" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-23" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter></defs>
+
+
+
+<path d="M8 8 L112 8 L112 142 L8 142 Z" fill="#10233F" stroke="#2DE2FF" stroke-width="4" stroke-linejoin="round"></path>
+<g transform="translate(12 6) scale(0.8)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M8 120 L112 120 L112 142 L8 142 Z" fill="#000" opacity="0.35"></path>
+<path d="M2 32 L2 2 L32 2 L32 11 L11 11 L11 32 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M118 118 L118 148 L88 148 L88 139 L109 139 L109 118 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+
+<path d="M60 12 L68 20 L60 28 L52 20 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<text x="60" y="136" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" font-weight="800" fill="#2DE2FF">Tốt</text></svg><svg x="370" y="10" width="150" height="179.6" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-24" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter></defs>
+
+
+
+<path d="M8 8 L112 8 L112 142 L8 142 Z" fill="#1A1238" stroke="#B266FF" stroke-width="4" stroke-linejoin="round"></path>
+<g transform="translate(12 6) scale(0.8)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M8 120 L112 120 L112 142 L8 142 Z" fill="#000" opacity="0.35"></path>
+<path d="M2 32 L2 2 L32 2 L32 11 L11 11 L11 32 Z" fill="#B266FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M118 118 L118 148 L88 148 L88 139 L109 139 L109 118 Z" fill="#B266FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M88 2 L118 2 L118 32 L109 32 L109 11 L88 11 Z" fill="#B266FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M2 118 L11 118 L11 139 L32 139 L32 148 L2 148 Z" fill="#B266FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M60 12 L66.9 16 L66.9 24 L60 28 L53.1 24 L53.1 16 Z" fill="#B266FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<text x="60" y="136" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" font-weight="800" fill="#D2A6FF">Hiếm</text></svg><svg x="548" y="10" width="150" height="179.6" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-25" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter></defs>
+
+<path d="M8 50 L-10 38 L-4 75 L-10 112 L8 100 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M112 50 L130 38 L124 75 L130 112 L112 100 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M-4 75 L8 75 M124 75 L112 75" stroke="#14122B" stroke-width="2"></path>
+
+<path d="M8 8 L112 8 L112 142 L8 142 Z" fill="#2A1A08" stroke="#FF9F1A" stroke-width="4" stroke-linejoin="round"></path>
+<g transform="translate(12 6) scale(0.8)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M8 120 L112 120 L112 142 L8 142 Z" fill="#000" opacity="0.35"></path>
+<path d="M2 32 L2 2 L32 2 L32 11 L11 11 L11 32 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M118 118 L118 148 L88 148 L88 139 L109 139 L109 118 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M88 2 L118 2 L118 32 L109 32 L109 11 L88 11 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M2 118 L11 118 L11 139 L32 139 L32 148 L2 148 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M60 10.4 L62.5 17.5 L69.6 20 L62.5 22.5 L60 29.6 L57.5 22.5 L50.4 20 L57.5 17.5 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<text x="60" y="136" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="12.5" font-weight="800" fill="#FF9F1A">Huyền thoại</text></svg><svg x="726" y="10" width="150" height="179.6" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-26" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter></defs>
+<path d="M8 8 L112 8 L112 142 L8 142 Z" fill="none" stroke="#9FF3FF" stroke-width="16" opacity="0.6" filter="url(#rf-blur-26)"></path>
+<path d="M8 50 L-10 38 L-4 75 L-10 112 L8 100 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M112 50 L130 38 L124 75 L130 112 L112 100 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M-4 75 L8 75 M124 75 L112 75" stroke="#14122B" stroke-width="2"></path>
+<path d="M36 8 L48 -6 L60 -14 L72 -6 L84 8 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M8 8 L112 8 L112 142 L8 142 Z" fill="#1B2638" stroke="#9FF3FF" stroke-width="4" stroke-linejoin="round"></path>
+<g transform="translate(12 6) scale(0.8)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M8 120 L112 120 L112 142 L8 142 Z" fill="#000" opacity="0.35"></path>
+<path d="M2 32 L2 2 L32 2 L32 11 L11 11 L11 32 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M118 118 L118 148 L88 148 L88 139 L109 139 L109 118 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M88 2 L118 2 L118 32 L109 32 L109 11 L88 11 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M2 118 L11 118 L11 139 L32 139 L32 148 L2 148 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M60 -12.6 L61.9 -7.6 L66.8 -9.8 L64.6 -4.9 L69.6 -3 L64.6 -1.1 L66.8 3.8 L61.9 1.6 L60 6.6 L58.1 1.6 L53.2 3.8 L55.4 -1.1 L50.4 -3 L55.4 -4.9 L53.2 -9.8 L58.1 -7.6 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<text x="60" y="136" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="12.5" font-weight="800" fill="#F2FBFF">Thần thoại</text></svg>
+<path d="M14 202 L886 202" stroke="#2F3566" stroke-width="2"></path>
+<text x="14" y="244" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" fill="#9EA3D6">Ở 48px</text>
+<text x="14" y="262" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" fill="#9EA3D6">trong balo</text>
+<svg x="110" y="214" width="48" height="57.5" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-27" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter></defs>
+
+
+
+<path d="M8 8 L112 8 L112 142 L8 142 Z" fill="#101836" stroke="#C9D1DE" stroke-width="2.5" stroke-linejoin="round"></path>
+<g transform="translate(12 6) scale(0.8)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M8 120 L112 120 L112 142 L8 142 Z" fill="#000" opacity="0.35"></path>
+
+
+<path d="M52.08 12.08 L67.92 12.08 L67.92 27.92 L52.08 27.92 Z" fill="#C9D1DE" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+</svg><svg x="176" y="214" width="48" height="57.5" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-28" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter></defs>
+
+
+
+<path d="M8 8 L112 8 L112 142 L8 142 Z" fill="#10233F" stroke="#2DE2FF" stroke-width="4" stroke-linejoin="round"></path>
+<g transform="translate(12 6) scale(0.8)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M8 120 L112 120 L112 142 L8 142 Z" fill="#000" opacity="0.35"></path>
+<path d="M2 32 L2 2 L32 2 L32 11 L11 11 L11 32 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M118 118 L118 148 L88 148 L88 139 L109 139 L109 118 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+
+<path d="M60 9 L71 20 L60 31 L49 20 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+</svg><svg x="242" y="214" width="48" height="57.5" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-29" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter></defs>
+
+
+
+<path d="M8 8 L112 8 L112 142 L8 142 Z" fill="#1A1238" stroke="#B266FF" stroke-width="4" stroke-linejoin="round"></path>
+<g transform="translate(12 6) scale(0.8)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M8 120 L112 120 L112 142 L8 142 Z" fill="#000" opacity="0.35"></path>
+<path d="M2 32 L2 2 L32 2 L32 11 L11 11 L11 32 Z" fill="#B266FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M118 118 L118 148 L88 148 L88 139 L109 139 L109 118 Z" fill="#B266FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M88 2 L118 2 L118 32 L109 32 L109 11 L88 11 Z" fill="#B266FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M2 118 L11 118 L11 139 L32 139 L32 148 L2 148 Z" fill="#B266FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M60 9 L69.5 14.5 L69.5 25.5 L60 31 L50.5 25.5 L50.5 14.5 Z" fill="#B266FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+</svg><svg x="308" y="214" width="48" height="57.5" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-30" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter></defs>
+
+<path d="M8 50 L-10 38 L-4 75 L-10 112 L8 100 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M112 50 L130 38 L124 75 L130 112 L112 100 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M-4 75 L8 75 M124 75 L112 75" stroke="#14122B" stroke-width="2"></path>
+
+<path d="M8 8 L112 8 L112 142 L8 142 Z" fill="#2A1A08" stroke="#FF9F1A" stroke-width="4" stroke-linejoin="round"></path>
+<g transform="translate(12 6) scale(0.8)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M8 120 L112 120 L112 142 L8 142 Z" fill="#000" opacity="0.35"></path>
+<path d="M2 32 L2 2 L32 2 L32 11 L11 11 L11 32 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M118 118 L118 148 L88 148 L88 139 L109 139 L109 118 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M88 2 L118 2 L118 32 L109 32 L109 11 L88 11 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M2 118 L11 118 L11 139 L32 139 L32 148 L2 148 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M60 6.8 L63.5 16.5 L73.2 20 L63.5 23.5 L60 33.2 L56.5 23.5 L46.8 20 L56.5 16.5 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+</svg><svg x="374" y="214" width="48" height="57.5" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-31" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter></defs>
+<path d="M8 8 L112 8 L112 142 L8 142 Z" fill="none" stroke="#9FF3FF" stroke-width="16" opacity="0.6" filter="url(#rf-blur-31)"></path>
+<path d="M8 50 L-10 38 L-4 75 L-10 112 L8 100 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M112 50 L130 38 L124 75 L130 112 L112 100 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M-4 75 L8 75 M124 75 L112 75" stroke="#14122B" stroke-width="2"></path>
+<path d="M36 8 L48 -6 L60 -14 L72 -6 L84 8 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M8 8 L112 8 L112 142 L8 142 Z" fill="#1B2638" stroke="#9FF3FF" stroke-width="4" stroke-linejoin="round"></path>
+<g transform="translate(12 6) scale(0.8)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M8 120 L112 120 L112 142 L8 142 Z" fill="#000" opacity="0.35"></path>
+<path d="M2 32 L2 2 L32 2 L32 11 L11 11 L11 32 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M118 118 L118 148 L88 148 L88 139 L109 139 L109 118 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M88 2 L118 2 L118 32 L109 32 L109 11 L88 11 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><path d="M2 118 L11 118 L11 139 L32 139 L32 148 L2 148 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M60 -16.2 L62.6 -9.3 L69.3 -12.3 L66.3 -5.6 L73.2 -3 L66.3 -0.4 L69.3 6.3 L62.6 3.3 L60 10.2 L57.4 3.3 L50.7 6.3 L53.7 -0.4 L46.8 -3 L53.7 -5.6 L50.7 -12.3 L57.4 -9.3 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+</svg>
+</svg>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.15">C · Khung giáp lên đời theo bậc</h2>
+          
+        </div>
+        <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; color: #C9C6E0">
+        <li>Trang trí tăng theo bậc: Thường trơn → Tốt 2 ngàm góc → Hiếm 4 ngàm → Huyền thoại thêm vây hai bên → Thần thoại thêm mào và quầng.</li>
+        <li>Đọc được bậc bằng hình dáng khung, kể cả khi không thấy màu.</li>
+        <li>Ngầu nhất, cảm giác "lên đời" như giáp biến hình.</li>
+      </ul>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #9EA3D6"><strong style="color: #F4F1E8">Đánh đổi:</strong> rối ở 48px; vây và mào tràn ra ngoài ô, đè lên ô bên cạnh trong lưới balo; 5 khung vẽ riêng, khó co giãn theo kích thước ô.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap">
+      <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-weight: 800; font-size: 32px">Đồ rơi trên đất theo độ hiếm</h2>
+      <span style="font-size: 15px; color: #9EA3D6">Chung cho mọi hướng khung · nhìn chéo từ trên xuống</span>
+    </div>
+    <div style="border-radius: 16px; overflow: hidden"><svg role="img" aria-label="Năm món kiếm giống nhau nằm trên đất, cột sáng cao dần theo độ hiếm: Thường chỉ lóe sáng, Tốt cột thấp cyan, Hiếm cột tím vừa có vòng đứt, Huyền thoại cột cam cao có tia tỏa, Thần thoại cột trắng bạch kim cao nhất có lấp lánh và biểu tượng sao 8 cánh" viewBox="0 0 1420 340" width="100%" height="340">
+<defs><filter id="rf-blur-32" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter><linearGradient id="rf-beam-thuong" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#C9D1DE" stop-opacity="0.85"></stop><stop offset="1" stop-color="#C9D1DE" stop-opacity="0"></stop></linearGradient><linearGradient id="rf-beam-tot" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2DE2FF" stop-opacity="0.85"></stop><stop offset="1" stop-color="#2DE2FF" stop-opacity="0"></stop></linearGradient><linearGradient id="rf-beam-hiem" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#B266FF" stop-opacity="0.85"></stop><stop offset="1" stop-color="#B266FF" stop-opacity="0"></stop></linearGradient><linearGradient id="rf-beam-huyen" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF9F1A" stop-opacity="0.85"></stop><stop offset="1" stop-color="#FF9F1A" stop-opacity="0"></stop></linearGradient><linearGradient id="rf-beam-than" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#9FF3FF" stop-opacity="0.85"></stop><stop offset="1" stop-color="#9FF3FF" stop-opacity="0"></stop></linearGradient></defs>
+<rect width="1420" height="340" fill="#14183A"></rect>
+<rect y="150" width="1420" height="135" fill="#1A2046"></rect>
+<path d="M0 150 L0 285" stroke="#262D52" stroke-width="2"></path><path d="M71 150 L71 285" stroke="#262D52" stroke-width="2"></path><path d="M142 150 L142 285" stroke="#262D52" stroke-width="2"></path><path d="M213 150 L213 285" stroke="#262D52" stroke-width="2"></path><path d="M284 150 L284 285" stroke="#262D52" stroke-width="2"></path><path d="M355 150 L355 285" stroke="#262D52" stroke-width="2"></path><path d="M426 150 L426 285" stroke="#262D52" stroke-width="2"></path><path d="M497 150 L497 285" stroke="#262D52" stroke-width="2"></path><path d="M568 150 L568 285" stroke="#262D52" stroke-width="2"></path><path d="M639 150 L639 285" stroke="#262D52" stroke-width="2"></path><path d="M710 150 L710 285" stroke="#262D52" stroke-width="2"></path><path d="M781 150 L781 285" stroke="#262D52" stroke-width="2"></path><path d="M852 150 L852 285" stroke="#262D52" stroke-width="2"></path><path d="M923 150 L923 285" stroke="#262D52" stroke-width="2"></path><path d="M994 150 L994 285" stroke="#262D52" stroke-width="2"></path><path d="M1065 150 L1065 285" stroke="#262D52" stroke-width="2"></path><path d="M1136 150 L1136 285" stroke="#262D52" stroke-width="2"></path><path d="M1207 150 L1207 285" stroke="#262D52" stroke-width="2"></path><path d="M1278 150 L1278 285" stroke="#262D52" stroke-width="2"></path><path d="M1349 150 L1349 285" stroke="#262D52" stroke-width="2"></path><path d="M1420 150 L1420 285" stroke="#262D52" stroke-width="2"></path><path d="M0 185 L1420 185" stroke="#262D52" stroke-width="2"></path><path d="M0 220 L1420 220" stroke="#262D52" stroke-width="2"></path><path d="M0 255 L1420 255" stroke="#262D52" stroke-width="2"></path>
+<ellipse cx="142" cy="250" rx="34" ry="9" fill="none" stroke="#C9D1DE" stroke-width="3" opacity="0.9"></ellipse><path d="M164 207 L165.8 214.2 L173 216 L165.8 217.8 L164 225 L162.2 217.8 L155 216 L162.2 214.2 Z" fill="#FFFFFF"></path><ellipse cx="142" cy="252" rx="26" ry="6" fill="#000" opacity="0.35"></ellipse><svg x="112" y="198" width="60" height="60" viewBox="0 0 120 120"><g stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g></svg><path d="M88.96 294.96 L99.04 294.96 L99.04 305.04 L88.96 305.04 Z" fill="#C9D1DE" stroke="#14122B" stroke-width="2" stroke-linejoin="round"></path><text x="108" y="305" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="16" font-weight="700" fill="#C9D1DE">Thường</text><text x="142" y="326" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="13" fill="#9EA3D6">Chỉ lóe sáng, không cột</text><path d="M408 250 L416 180 L436 180 L444 250 Z" fill="url(#rf-beam-tot)"></path><path d="M426 246 L426 190" stroke="#FFFFFF" stroke-width="2.5" opacity="0.7"></path><ellipse cx="426" cy="250" rx="38" ry="10" fill="none" stroke="#2DE2FF" stroke-width="3" opacity="0.9"></ellipse><ellipse cx="426" cy="252" rx="26" ry="6" fill="#000" opacity="0.35"></ellipse><svg x="396" y="198" width="60" height="60" viewBox="0 0 120 120"><g stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g></svg><path d="M378 293 L385 300 L378 307 L371 300 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="2" stroke-linejoin="round"></path><text x="392" y="305" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="16" font-weight="700" fill="#2DE2FF">Tốt</text><text x="426" y="326" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="13" fill="#9EA3D6">Cột sáng thấp</text><path d="M692 250 L700 130 L720 130 L728 250 Z" fill="url(#rf-beam-hiem)"></path><path d="M710 246 L710 140" stroke="#FFFFFF" stroke-width="2.5" opacity="0.7"></path><ellipse cx="710" cy="250" rx="42" ry="11" fill="none" stroke="#B266FF" stroke-width="3" opacity="0.9"></ellipse><ellipse cx="710" cy="250" rx="58" ry="15" fill="none" stroke="#B266FF" stroke-width="2" stroke-dasharray="6 8" opacity="0.7"></ellipse><ellipse cx="710" cy="252" rx="26" ry="6" fill="#000" opacity="0.35"></ellipse><svg x="680" y="198" width="60" height="60" viewBox="0 0 120 120"><g stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g></svg><path d="M662 293 L668.1 296.5 L668.1 303.5 L662 307 L655.9 303.5 L655.9 296.5 Z" fill="#B266FF" stroke="#14122B" stroke-width="2" stroke-linejoin="round"></path><text x="676" y="305" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="16" font-weight="700" fill="#D2A6FF">Hiếm</text><text x="710" y="326" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="13" fill="#9EA3D6">Cột vừa + vòng đứt</text><path d="M976 250 L984 80 L1004 80 L1012 250 Z" fill="url(#rf-beam-huyen)"></path><path d="M994 246 L994 90" stroke="#FFFFFF" stroke-width="2.5" opacity="0.7"></path><ellipse cx="994" cy="250" rx="46" ry="12" fill="none" stroke="#FF9F1A" stroke-width="3" opacity="0.9"></ellipse><ellipse cx="994" cy="250" rx="64" ry="16.5" fill="none" stroke="#FF9F1A" stroke-width="2" stroke-dasharray="6 8" opacity="0.7"></ellipse><g stroke="#FF9F1A" stroke-width="3" stroke-linecap="round" opacity="0.8"><path d="M964 220 L940 196"></path><path d="M1024 220 L1048 196"></path><path d="M954 242 L924 236"></path><path d="M1034 242 L1064 236"></path></g><ellipse cx="994" cy="252" rx="26" ry="6" fill="#000" opacity="0.35"></ellipse><svg x="964" y="198" width="60" height="60" viewBox="0 0 120 120"><g stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g></svg><path d="M946 291.6 L948.2 297.8 L954.4 300 L948.2 302.2 L946 308.4 L943.8 302.2 L937.6 300 L943.8 297.8 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2" stroke-linejoin="round"></path><text x="960" y="305" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="16" font-weight="700" fill="#FF9F1A">Huyền thoại</text><text x="994" y="326" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="13" fill="#9EA3D6">Cột cao + tia tỏa</text><path d="M1260 250 L1268 35 L1288 35 L1296 250 Z" fill="url(#rf-beam-than)"></path><path d="M1278 246 L1278 45" stroke="#FFFFFF" stroke-width="2.5" opacity="0.7"></path><ellipse cx="1278" cy="250" rx="50" ry="13" fill="none" stroke="#9FF3FF" stroke-width="3" opacity="0.9"></ellipse><ellipse cx="1278" cy="250" rx="70" ry="18" fill="none" stroke="#9FF3FF" stroke-width="2" stroke-dasharray="6 8" opacity="0.7"></ellipse><g stroke="#9FF3FF" stroke-width="3" stroke-linecap="round" opacity="0.8"><path d="M1248 220 L1224 196"></path><path d="M1308 220 L1332 196"></path><path d="M1238 242 L1208 236"></path><path d="M1318 242 L1348 236"></path></g><path d="M1218 121 L1219.9 128.1 L1227 130 L1219.9 131.9 L1218 139 L1216.1 131.9 L1209 130 L1216.1 128.1 Z" fill="#F2FBFF" stroke="#9FF3FF" stroke-width="1.5"></path><path d="M1330 79 L1332.3 87.7 L1341 90 L1332.3 92.3 L1330 101 L1327.7 92.3 L1319 90 L1327.7 87.7 Z" fill="#F2FBFF" stroke="#9FF3FF" stroke-width="1.5"></path><path d="M1244 47 L1245.5 52.5 L1251 54 L1245.5 55.5 L1244 61 L1242.5 55.5 L1237 54 L1242.5 52.5 Z" fill="#F2FBFF" stroke="#9FF3FF" stroke-width="1.5"></path><path d="M1348 163 L1349.5 168.5 L1355 170 L1349.5 171.5 L1348 177 L1346.5 171.5 L1341 170 L1346.5 168.5 Z" fill="#F2FBFF" stroke="#9FF3FF" stroke-width="1.5"></path><path d="M1204 184 L1205.3 188.7 L1210 190 L1205.3 191.3 L1204 196 L1202.7 191.3 L1198 190 L1202.7 188.7 Z" fill="#F2FBFF" stroke="#9FF3FF" stroke-width="1.5"></path><path d="M1308 12 L1309.7 18.3 L1316 20 L1309.7 21.7 L1308 28 L1306.3 21.7 L1300 20 L1306.3 18.3 Z" fill="#F2FBFF" stroke="#9FF3FF" stroke-width="1.5"></path><path d="M1278 6.6 L1280.8 14.1 L1288.2 10.8 L1284.9 18.2 L1292.4 21 L1284.9 23.8 L1288.2 31.2 L1280.8 27.9 L1278 35.4 L1275.2 27.9 L1267.8 31.2 L1271.1 23.8 L1263.6 21 L1271.1 18.2 L1267.8 10.8 L1275.2 14.1 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path><ellipse cx="1278" cy="252" rx="26" ry="6" fill="#000" opacity="0.35"></ellipse><svg x="1248" y="198" width="60" height="60" viewBox="0 0 120 120"><g stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g></svg><path d="M1230 291.6 L1231.7 296 L1235.9 294.1 L1234 298.3 L1238.4 300 L1234 301.7 L1235.9 305.9 L1231.7 304 L1230 308.4 L1228.3 304 L1224.1 305.9 L1226 301.7 L1221.6 300 L1226 298.3 L1224.1 294.1 L1228.3 296 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2" stroke-linejoin="round"></path><text x="1244" y="305" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="16" font-weight="700" fill="#F2FBFF">Thần thoại</text><text x="1278" y="326" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="13" fill="#9EA3D6">Cột cao nhất + lấp lánh bạch kim</text>
+</svg></div>
+    <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #9EA3D6">Cột sáng chỉ là hiển thị: đồ đã thuộc về người chơi. Hết thời gian hiệu ứng, rời phòng hay ban đêm không làm mất đồ. Ban đêm cột sáng vẫn xuyên qua lớp tối để người chơi biết có quà, nhưng không đổi tầm nhìn.</p>
+  </section>
+
+  <section style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 28px; align-items: start">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-weight: 800; font-size: 32px">Luồng bay về nhân vật</h2>
+      <div style="border-radius: 16px; overflow: hidden"><svg role="img" aria-label="Rương mở bung ra năm món đồ trong khung độ hiếm, các món bay theo vòng cung về anh hùng; món độ hiếm cao bay sau cùng và có vệt sáng dài hơn" viewBox="0 0 820 300" width="100%" height="300">
+<defs><filter id="rf-blur-33" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter></defs>
+<rect width="820" height="300" fill="#14183A"></rect>
+<ellipse cx="130" cy="236" rx="80" ry="12" fill="#000" opacity="0.35"></ellipse>
+<g stroke="#14122B" stroke-width="4.5" stroke-linejoin="round">
+<path d="M64 170 L196 170 L190 232 L70 232 Z" fill="#5B6478"></path>
+<path d="M130 170 L196 170 L190 232 L130 232 Z" fill="#3E4558"></path>
+<path d="M60 150 L200 150 L196 170 L64 170 Z" fill="#8C97AD"></path>
+<path d="M70 150 L84 96 L176 96 L190 150 Z" fill="#232A45"></path>
+<path d="M130 183 L141.3 189.5 L141.3 202.5 L130 209 L118.7 202.5 L118.7 189.5 Z" fill="#FFD23F"></path>
+</g>
+<circle cx="130" cy="150" r="40" fill="#FFD23F" opacity="0.35" filter="url(#rf-blur-33)"></circle>
+<path d="M140 140 Q330 0 690 150" fill="none" stroke="#C9D1DE" stroke-width="3" stroke-dasharray="3 10" stroke-linecap="round" opacity="0.6"></path>
+<path d="M150 150 Q380 40 690 160" fill="none" stroke="#2DE2FF" stroke-width="3" stroke-dasharray="3 10" stroke-linecap="round" opacity="0.7"></path>
+<path d="M150 160 Q420 280 690 176" fill="none" stroke="#FF9F1A" stroke-width="7" stroke-linecap="round" opacity="0.5" filter="url(#rf-blur-33)"></path>
+<path d="M150 160 Q420 280 690 176" fill="none" stroke="#FF9F1A" stroke-width="3" stroke-linecap="round"></path>
+<svg x="560" y="74" width="40" height="47.9" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-34" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#101836"></path>
+
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#C9D1DE"></path>
+
+<path d="M96.08 9.08 L111.92 9.08 L111.92 24.92 L96.08 24.92 Z" fill="#C9D1DE" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#C9D1DE" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg><svg x="470" y="92" width="40" height="47.9" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-35" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#10233F"></path>
+
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#2DE2FF"></path>
+
+<path d="M104 6 L115 17 L104 28 L93 17 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#2DE2FF" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg><svg x="300" y="172" width="40" height="47.9" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-36" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs><path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#FF9F1A" stroke-width="9" opacity="0.7" filter="url(#rf-blur-36)"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#2A1A08"></path>
+<path d="M2 16 L16 2 L46 2 L2 46 Z" fill="#FF9F1A" opacity="0.14"></path>
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#FF9F1A"></path>
+
+<path d="M104 3.8 L107.5 13.5 L117.2 17 L107.5 20.5 L104 30.2 L100.5 20.5 L90.8 17 L100.5 13.5 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#FF9F1A" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg>
+<g transform="translate(720 168)" stroke="#14122B" stroke-width="3.5" stroke-linejoin="round">
+<ellipse cx="0" cy="62" rx="32" ry="7" fill="#000" opacity="0.3" stroke-width="0"></ellipse>
+<path d="M-14 32 L-4 32 L-6 60 L-18 60 Z M4 32 L14 32 L18 60 L6 60 Z" fill="#232A45"></path>
+<path d="M-24 -4 L24 -4 L16 34 L-16 34 Z" fill="#2E8B57"></path>
+<path d="M0 -4 L24 -4 L16 34 L0 34 Z" fill="#1D6440"></path>
+<path d="M-30 -6 L-16 -10 L-14 6 L-28 10 Z M30 -6 L16 -10 L14 6 L28 10 Z" fill="#8C97AD"></path>
+<path d="M-15 -38 L0 -46 L15 -38 L15 -14 L0 -6 L-15 -14 Z" fill="#2E8B57"></path>
+<path d="M-13 -30 L13 -30 L11 -21 L-11 -21 Z" fill="#FF7A1A"></path>
+<path d="M0 5 L6.1 8.5 L6.1 15.5 L0 19 L-6.1 15.5 L-6.1 8.5 Z" fill="#2DE2FF"></path>
+</g>
+<circle cx="720" cy="180" r="30" fill="#2DE2FF" opacity="0.3" filter="url(#rf-blur-33)"></circle>
+<text x="40" y="34" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" fill="#9EA3D6">Rương mở · đồ đã được ghi nhận vào hồ sơ trước khi bay</text>
+<text x="640" y="270" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" fill="#9EA3D6">Bậc cao bay sau cùng</text>
+</svg></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <h3 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-weight: 800; font-size: 24px">Thông báo gộp</h3>
+      <div style="box-sizing: border-box; padding: 8px 12px; display: flex; gap: 12px; align-items: center; background: #2A1A08; border: 2px solid #FF9F1A; box-shadow: 0 0 14px rgba(255, 159, 26, 0.45); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%)">
+          <svg role="img" aria-label="Khung Huyền thoại thu nhỏ có kiếm" viewBox="-16 -16 152 182" width="44" height="53"><defs><filter id="rf-blur-1" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs><path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#FF9F1A" stroke-width="9" opacity="0.7" filter="url(#rf-blur-1)"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#2A1A08"></path>
+<path d="M2 16 L16 2 L46 2 L2 46 Z" fill="#FF9F1A" opacity="0.14"></path>
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#FF9F1A"></path>
+
+<path d="M104 3.8 L107.5 13.5 L117.2 17 L107.5 20.5 L104 30.2 L100.5 20.5 L90.8 17 L100.5 13.5 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#FF9F1A" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg>
+          <div style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 16px; font-weight: 700">Kiếm Bình Minh</span><span style="font-size: 14px; color: #FF9F1A; display: flex; align-items: center; gap: 6px"><svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14"><path d="M10 1.6 L12.2 7.8 L18.4 10 L12.2 12.2 L10 18.4 L7.8 12.2 L1.6 10 L7.8 7.8 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path></svg>Huyền thoại · Cấp 18</span></div>
+        </div>
+      <div style="box-sizing: border-box; padding: 8px 12px; display: flex; gap: 10px; align-items: center; background: rgba(9, 13, 34, 0.8); border: 2px solid #9BFF3C; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%)">
+          <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32"><path d="M16 2 L29 9 L29 23 L16 30 L3 23 L3 9 Z" fill="#14244F" stroke="#9BFF3C" stroke-width="2.5"></path><path d="M10 16 L15 21 L23 11" fill="none" stroke="#9BFF3C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <div style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 16px; font-weight: 700">Đã nhặt 8 món</span><span style="font-size: 14px; color: #C9D1DE">Giữ 6 · Tự bán 2 · +24 vàng</span></div>
+        </div>
+      <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.5; color: #C9C6E0">
+        <li>Mọi món trong cùng sự kiện thưởng gộp thành 1 thông báo (giống bảng HUD).</li>
+        <li>Hiếm trở lên có thêm thẻ riêng 2 giây phía trên, khung đúng màu + biểu tượng + chữ độ hiếm.</li>
+        <li>Bay so le 0,08 giây, bậc thấp trước, bậc cao bay sau cùng để dồn cảm xúc.</li>
+      </ul>
+      <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+          <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: #2A1A08; border: 2px solid #FF9F1A; color: #FF9F1A; font-size: 15px; font-weight: 700"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><path d="M10 1.6 L12.2 7.8 L18.4 10 L12.2 12.2 L10 18.4 L7.8 12.2 L1.6 10 L7.8 7.8 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path></svg>Huyền thoại</span>
+          <span style="font-size: 14px; color: #9EA3D6">khác với</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; color: #FFD23F; font-size: 15px; font-weight: 700"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="10" r="7.5" fill="#FFD23F" stroke="#14122B" stroke-width="2"></circle><path d="M10 6 L10 14" stroke="#14122B" stroke-width="2"></path></svg>+24 vàng</span>
+        </div>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px">
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-weight: 800; font-size: 28px">Kiểm tra không màu (UI-01)</h2>
+      <div style="border-radius: 16px; overflow: hidden"><svg role="img" aria-label="Năm khung hướng A ở chế độ đen trắng: vẫn phân biệt được nhờ chữ nhãn và biểu tượng vuông, thoi, lục giác, sao 4 cánh, sao 8 cánh" viewBox="0 0 672 150" width="100%" height="150">
+<defs><filter id="rf-gray-37"><feColorMatrix type="saturate" values="0"></feColorMatrix></filter></defs>
+<rect width="672" height="150" fill="#1C2045"></rect>
+<g filter="url(#rf-gray-37)"><svg x="12" y="10" width="112" height="134.1" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-38" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#101836"></path>
+
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#C9D1DE"></path>
+<path d="M10.32 129.32 L19.68 129.32 L19.68 138.68 L10.32 138.68 Z" fill="#14122B" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path><text x="66" y="139" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" font-weight="800" fill="#14122B">Thường</text>
+<path d="M98.24 11.24 L109.76 11.24 L109.76 22.759999999999998 L98.24 22.759999999999998 Z" fill="#C9D1DE" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#C9D1DE" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg><svg x="144" y="10" width="112" height="134.1" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-39" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#10233F"></path>
+
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#2DE2FF"></path>
+<path d="M15 127.5 L21.5 134 L15 140.5 L8.5 134 Z" fill="#0A2730" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path><text x="66" y="139" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" font-weight="800" fill="#0A2730">Tốt</text>
+<path d="M104 9 L112 17 L104 25 L96 17 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#2DE2FF" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg><svg x="276" y="10" width="112" height="134.1" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-40" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#1A1238"></path>
+<path d="M2 16 L16 2 L46 2 L2 46 Z" fill="#B266FF" opacity="0.14"></path>
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#B266FF"></path>
+<path d="M15 127.5 L20.6 130.8 L20.6 137.3 L15 140.5 L9.4 137.3 L9.4 130.8 Z" fill="#170B2E" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path><text x="66" y="139" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" font-weight="800" fill="#170B2E">Hiếm</text>
+<path d="M104 9 L110.9 13 L110.9 21 L104 25 L97.1 21 L97.1 13 Z" fill="#B266FF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#B266FF" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg><svg x="408" y="10" width="112" height="134.1" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-41" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs><path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#FF9F1A" stroke-width="9" opacity="0.7" filter="url(#rf-blur-41)"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#2A1A08"></path>
+<path d="M2 16 L16 2 L46 2 L2 46 Z" fill="#FF9F1A" opacity="0.14"></path>
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#FF9F1A"></path>
+<path d="M15 126.2 L17.1 131.9 L22.8 134 L17.1 136.1 L15 141.8 L12.9 136.1 L7.2 134 L12.9 131.9 Z" fill="#2A1503" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path><text x="66" y="139" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="12.5" font-weight="800" fill="#2A1503">Huyền thoại</text>
+<path d="M104 7.4 L106.5 14.5 L113.6 17 L106.5 19.5 L104 26.6 L101.5 19.5 L94.4 17 L101.5 14.5 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#FF9F1A" stroke-width="4" stroke-linejoin="round"></path>
+
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg><svg x="540" y="10" width="112" height="134.1" viewBox="-16 -16 152 182"><defs><filter id="rf-blur-42" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs><path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#9FF3FF" stroke-width="12" opacity="0.7" filter="url(#rf-blur-42)"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="#1B2638"></path>
+<path d="M2 16 L16 2 L46 2 L2 46 Z" fill="#F2FBFF" opacity="0.14"></path>
+<g transform="translate(10 4) scale(0.84)" stroke="#14122B" stroke-linejoin="round">
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="#9FF0FF" stroke-width="4.5"></path>
+<path d="M66 46 L94 20 L104 16 L98 32 L70 58 Z" fill="#2DE2FF" stroke-width="0"></path>
+<path d="M34 78 L88 22 L104 16 L98 32 L42 86 Z" fill="none" stroke-width="4.5"></path>
+<path d="M40 78 L92 24" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M24 68 L52 96 L45 103 L17 75 Z" fill="#FF7A1A" stroke-width="4"></path>
+<path d="M31 83 L37 89 L24 102 L18 96 Z" fill="#232A45" stroke-width="4"></path>
+<path d="M17 96.5 L22.6 99.8 L22.6 106.3 L17 109.5 L11.4 106.3 L11.4 99.8 Z" fill="#2DE2FF" stroke-width="3"></path>
+</g>
+<path d="M2 120 L118 120 L118 134 L104 148 L2 148 Z" fill="#F2FBFF"></path>
+<path d="M15 126.2 L16.5 130.3 L20.5 128.5 L18.7 132.5 L22.8 134 L18.7 135.5 L20.5 139.5 L16.5 137.7 L15 141.8 L13.5 137.7 L9.5 139.5 L11.3 135.5 L7.2 134 L11.3 132.5 L9.5 128.5 L13.5 130.3 Z" fill="#14122B" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path><text x="66" y="139" text-anchor="middle" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="12.5" font-weight="800" fill="#14122B">Thần thoại</text>
+<path d="M104 7.4 L105.9 12.4 L110.8 10.2 L108.6 15.1 L113.6 17 L108.6 18.9 L110.8 23.8 L105.9 21.6 L104 26.6 L102.1 21.6 L97.2 23.8 L99.4 18.9 L94.4 17 L99.4 15.1 L97.2 10.2 L102.1 12.4 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M16 2 L118 2 L118 134 L104 148 L2 148 L2 16 Z" fill="none" stroke="#9FF3FF" stroke-width="5" stroke-linejoin="round"></path>
+<path d="M18 7 L113 7" stroke="#F2FBFF" stroke-width="1.5"></path>
+<path d="M-1 18 L18 -1" stroke="#14122B" stroke-width="1.5" opacity="0.6"></path></svg></g>
+</svg></div>
+      <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.5; color: #C9C6E0">
+        <li>Bỏ hết màu vẫn phân biệt nhờ chữ và 5 hình: vuông · thoi · lục giác · sao 4 cánh · sao 8 cánh.</li>
+        <li>Số cánh/cạnh tăng theo bậc — trẻ học được "càng nhiều cánh càng hiếm".</li>
+        <li>Biểu tượng dùng chung ở balo, tooltip, cửa hàng, thông báo, bộ lọc.</li>
+      </ul>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-weight: 800; font-size: 28px">Tỉ lệ độ hiếm khi đã rơi trang bị</h2>
+      <table style="width: 100%; border-collapse: collapse; font-size: 15px">
+        <thead><tr><th style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: left; color: #9EA3D6; font-weight: 600">Nguồn</th><th style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9D1DE; font-weight: 700; white-space: nowrap"><svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14"><path d="M4.96 4.96 L15.04 4.96 L15.04 15.04 L4.96 15.04 Z" fill="#C9D1DE" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path></svg> Thường</th><th style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #2DE2FF; font-weight: 700; white-space: nowrap"><svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14"><path d="M10 3 L17 10 L10 17 L3 10 Z" fill="#2DE2FF" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path></svg> Tốt</th><th style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #D2A6FF; font-weight: 700; white-space: nowrap"><svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14"><path d="M10 3 L16.1 6.5 L16.1 13.5 L10 17 L3.9 13.5 L3.9 6.5 Z" fill="#B266FF" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path></svg> Hiếm</th><th style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #FF9F1A; font-weight: 700; white-space: nowrap"><svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14"><path d="M10 1.6 L12.2 7.8 L18.4 10 L12.2 12.2 L10 18.4 L7.8 12.2 L1.6 10 L7.8 7.8 Z" fill="#FF9F1A" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path></svg> Huyền thoại</th><th style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #F2FBFF; font-weight: 700; white-space: nowrap"><svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14"><path d="M10 1.6 L11.7 6 L15.9 4.1 L14 8.3 L18.4 10 L14 11.7 L15.9 15.9 L11.7 14 L10 18.4 L8.3 14 L4.1 15.9 L6 11.7 L1.6 10 L6 8.3 L4.1 4.1 L8.3 6 Z" fill="#F2FBFF" stroke="#14122B" stroke-width="1.5" stroke-linejoin="round"></path></svg> Thần thoại</th></tr></thead>
+        <tbody><tr><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; color: #F4F1E8">Quái thường</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">70%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">24%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">5,5%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">0,48%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">0,02%</td></tr><tr><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; color: #F4F1E8">Quái tinh anh</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">45%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">35%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">17%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">2,8%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">0,2%</td></tr><tr><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; color: #F4F1E8">Boss</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">0%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">45%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">40%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">14%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">1%</td></tr><tr><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; color: #F4F1E8">Rương thường</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">60%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">30%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">9%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">0,9%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">0,1%</td></tr><tr><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; color: #F4F1E8">Rương kho báu lớn</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">0%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">35%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">45%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">18%</td><td style="padding: 8px 10px; border-bottom: 1px solid #2F3566; text-align: right; color: #C9C6E0">2%</td></tr></tbody>
+      </table>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9EA3D6">Bảng khởi điểm thử nghiệm (mục 13.2), mỗi hàng cộng 100%. Xác suất có trang bị tính riêng: quái thường 20%, tinh anh 60%, boss bảo đảm ít nhất 1 món.</p>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px">
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex"><span style="background: #7FE0C2; color: #12302A; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700">Hoạt ảnh</span></div>
+      <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; color: #C9C6E0">
+        <li><code style="color: #F4F1E8">drop_pop</code> · 5 khung · 20 fps · không lặp · món bật lên rồi rơi xuống, khung 4 chạm đất.</li>
+        <li><code style="color: #F4F1E8">beam_idle</code> · 6 khung · 10 fps · lặp · cột sáng thở nhẹ; Thần thoại thêm lấp lánh 4 khung · 8 fps.</li>
+        <li><code style="color: #F4F1E8">fly_to_hero</code> · bezier 0,5–0,7 giây, so le 0,08 giây; khi tới nơi Lõi Ánh Sáng chớp 1 nhịp.</li>
+        <li>Ô balo: Huyền thoại và Thần thoại có dải sáng quét chéo 6 khung · 12 fps mỗi 4 giây; bậc dưới tĩnh.</li>
+      </ul>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex"><span style="background: #7FE0C2; color: #12302A; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700">Hiệu ứng (VFX)</span></div>
+      <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; color: #C9C6E0">
+        <li>Cột sáng: không / 70 / 120 / 170 / 215 px (tỉ lệ màn hình chuẩn); độ trong suốt giảm dần lên trên.</li>
+        <li>Vòng đất: Hiếm trở lên thêm vòng đứt xoay chậm; Huyền thoại thêm 4 tia tỏa; Thần thoại có hạt lấp lánh bạch kim #F2FBFF viền #9FF3FF.</li>
+        <li>Vệt bay theo màu bậc, Huyền thoại trở lên vệt dài gấp đôi có quầng.</li>
+        <li>"Giảm chuyển động": cột sáng tĩnh, bỏ lấp lánh và dải quét.</li>
+      </ul>
+    </div>
+    <div style="background: #222750; border: 2px solid #2F3566; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex"><span style="background: #7FE0C2; color: #12302A; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700">Âm thanh</span></div>
+      <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; color: #C9C6E0">
+        <li>Thường/Tốt: "tách" kim loại nhẹ, cao độ tăng nhẹ ở Tốt.</li>
+        <li>Hiếm: tiếng nạp năng lượng ngắn + bíp điện tử 2 nốt.</li>
+        <li>Huyền thoại: hợp âm synth đi lên + tiếng kim loại ngân; Thần thoại: thêm lớp "chuông" pha lê và ngân dài 1,2 giây.</li>
+        <li>Nhiều món một lúc: chỉ phát tiếng của bậc cao nhất, không chồng 8 tiếng.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section style="background: #222750; border: 2px solid #FFC857; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-weight: 800; font-size: 28px; color: #FFC857">[cần quyết định]</h2>
+    <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; color: #C9C6E0">
+        <li>Chọn kiểu khung ô: A (đề xuất), B hay C. Gợi ý kết hợp: A cho mọi ô lưới; trang trí vây/mào của C chỉ dùng ở thẻ phần thưởng lớn và tooltip của Huyền thoại, Thần thoại.</li>
+        <li>Chuẩn hóa bảng Vũ khí theo bảng này: ô kiểm tra 48px ở bảng Vũ khí đang bo tròn 10px, nền chung #141836 và Thần thoại nền sáng #F2FBFF — khác ô vát góc và nền nhuốm màu của bảng Balo.</li>
+        <li>Bộ 5 biểu tượng hình dạng (vuông, thoi, lục giác, sao 4, sao 8) là đề xuất mới — cần duyệt rồi áp lại vào Balo, Cửa hàng, HUD.</li>
+        <li>Tên món minh họa ("Kiếm Bình Minh") là tên tạm.</li>
+      </ul>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":4450}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

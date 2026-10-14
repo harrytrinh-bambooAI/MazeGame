@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mê Cung Ánh Sáng · Bảng thiết kế</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#161A33;--panel:#1C2045;--line:#2F3566;--ink:#F4F1E8;--sub:#9EA3D6;--cyan:#2DE2FF;--gold:#FFC857}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',system-ui,sans-serif}
+a{color:inherit}
+.app{display:grid;grid-template-columns:300px 1fr;height:100vh}
+aside{border-right:2px solid var(--line);overflow:auto;padding:20px 14px 40px;background:#141830}
+.brand{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px;line-height:1.1;margin:0 6px 4px}
+.brand-sub{color:var(--sub);font-size:13px;margin:0 6px 14px}
+.search{width:100%;padding:9px 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;margin-bottom:12px}
+.search:focus{outline:none;border-color:var(--cyan)}
+.modes{display:flex;gap:6px;margin-bottom:14px}
+.modes button{flex:1;padding:7px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--sub);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.modes button.on{border-color:var(--cyan);color:var(--ink)}
+.group{margin:14px 6px 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.item{display:block;width:100%;text-align:left;padding:7px 10px;border-radius:9px;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;line-height:1.3}
+.item:hover{background:var(--panel)}
+.item.on{background:#22305E;box-shadow:inset 3px 0 0 var(--cyan)}
+.item small{display:block;color:var(--sub);font-size:11px}
+main{position:relative;overflow:hidden;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:2px solid var(--line);background:#141830;flex:none}
+.bar h1{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:20px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .meta{color:var(--sub);font-size:13px;white-space:nowrap}
+.bar button,.bar a.btn{padding:6px 12px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.bar button:hover,.bar a.btn:hover{border-color:var(--cyan)}
+.note{color:#FF9F1A;font-size:12px}
+.viewer{flex:1;overflow:auto}
+.stage{margin:0 auto;position:relative;transform-origin:top left}
+.stage iframe{border:0;display:block;background:var(--bg);transform-origin:top left}
+.grid{flex:1;overflow:auto;padding:24px;display:none}
+.grid.on{display:block}
+.grid h2{font-family:'Baloo 2',sans-serif;font-size:20px;margin:22px 0 10px;color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;padding:0;color:var(--ink);font:inherit}
+.card:hover{border-color:var(--cyan)}
+.thumb{height:200px;overflow:hidden;position:relative;background:var(--bg)}
+.thumb iframe{border:0;width:1600px;height:1250px;transform:scale(.1625);transform-origin:top left;pointer-events:none;position:absolute;left:0;top:0}
+.card .cap{padding:10px 12px;font-size:14px;font-weight:600}
+.card .cap small{display:block;color:var(--sub);font-weight:400;font-size:12px}
+.hidden{display:none!important}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:11px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">Mê Cung Ánh Sáng</div>
+    <div class="brand-sub">45 bảng thiết kế · <kbd>←</kbd> <kbd>→</kbd> chuyển bảng</div>
+    <input class="search" id="q" placeholder="Tìm bảng…" autocomplete="off">
+    <div class="modes"><button id="mView" class="on">Xem từng bảng</button><button id="mGrid">Lưới tổng</button></div>
+    <nav id="nav"></nav>
+  </aside>
+  <main>
+    <div class="bar">
+      <h1 id="title"></h1>
+      <span class="note hidden" id="inote">Bảng tương tác — bấm "Nghe" để phát</span>
+      <span class="meta" id="meta"></span>
+      <button id="fit">Vừa khung</button>
+      <a class="btn" id="open" target="_blank">Mở riêng ↗</a>
+    </div>
+    <div class="viewer" id="viewer"><div class="stage" id="stage"><iframe id="frame" title="Bảng thiết kế"></iframe></div></div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+<script>
+const DATA = [{"group":"Tổng quan","items":[{"path":"00-tong-quan/Main.dc.html","title":"Tổng quan thiết kế","w":1600,"h":1640,"interactive":false}]},{"group":"01 · Định hướng mỹ thuật","items":[{"path":"01-dinh-huong-my-thuat/art-direction.dc.html","title":"Định hướng mỹ thuật · Đã chốt","w":1600,"h":1880,"interactive":false}]},{"group":"02 · Nhân vật","items":[{"path":"02-nhan-vat/1-ho-ve/guardian-skills.dc.html","title":"Hộ vệ · Kỹ năng","w":1600,"h":4500,"interactive":false},{"path":"02-nhan-vat/1-ho-ve/nam/guardian-male.dc.html","title":"Hộ vệ · Nam","w":1600,"h":4820,"interactive":false},{"path":"02-nhan-vat/1-ho-ve/nu/guardian-female.dc.html","title":"Hộ vệ · Nữ","w":1600,"h":4740,"interactive":false},{"path":"02-nhan-vat/2-xa-thu/nam/ranger-male.dc.html","title":"Xạ thủ · Nam","w":1600,"h":5000,"interactive":false},{"path":"02-nhan-vat/2-xa-thu/nu/ranger-female.dc.html","title":"Xạ thủ · Nữ","w":1600,"h":5030,"interactive":false},{"path":"02-nhan-vat/2-xa-thu/ranger-skills.dc.html","title":"Xạ thủ · Kỹ năng","w":1600,"h":4500,"interactive":false},{"path":"02-nhan-vat/3-phap-su/mage-skills.dc.html","title":"Pháp sư · Kỹ năng","w":1600,"h":4450,"interactive":false},{"path":"02-nhan-vat/3-phap-su/nam/mage-male.dc.html","title":"Pháp sư · Nam","w":1600,"h":4850,"interactive":false},{"path":"02-nhan-vat/3-phap-su/nu/mage-female.dc.html","title":"Pháp sư · Nữ","w":1600,"h":4740,"interactive":false},{"path":"02-nhan-vat/4-pet/pets.dc.html","title":"Pet đồng hành","w":1600,"h":3020,"interactive":false}]},{"group":"03 · Bản đồ","items":[{"path":"03-ban-do/0-lang-dom-dom/map-0-village.dc.html","title":"Làng Đom Đóm · Điểm an toàn","w":1600,"h":2980,"interactive":false},{"path":"03-ban-do/1-rung-dom-dom/map-1-forest.dc.html","title":"Map 1 · Rừng Đom Đóm","w":1600,"h":2780,"interactive":false},{"path":"03-ban-do/2-mo-pha-le/map-2-crystal-mine.dc.html","title":"Map 2 · Mỏ Pha Lê","w":1600,"h":2780,"interactive":false},{"path":"03-ban-do/3-dam-lay-suong/map-3-mist-swamp.dc.html","title":"Map 3 · Đầm Lầy Sương","w":1600,"h":2700,"interactive":false},{"path":"03-ban-do/4-thanh-co-banh-rang/map-4-gear-citadel.dc.html","title":"Map 4 · Thành Cổ Bánh Răng","w":1600,"h":2700,"interactive":false},{"path":"03-ban-do/5-lau-dai-nhat-nguyet/map-5-sun-moon-castle.dc.html","title":"Map 5 · Lâu Đài Nhật Nguyệt","w":1600,"h":2760,"interactive":false}]},{"group":"04 · Quái","items":[{"path":"04-quai/map-1-rung-dom-dom/creeps-1-forest.dc.html","title":"Quái · Map 1 Rừng Đom Đóm","w":1600,"h":2560,"interactive":false},{"path":"04-quai/map-2-mo-pha-le/creeps-2-crystal-mine.dc.html","title":"Quái · Map 2 Mỏ Pha Lê","w":1600,"h":2560,"interactive":false},{"path":"04-quai/map-3-dam-lay-suong/creeps-3-mist-swamp.dc.html","title":"Quái · Map 3 Đầm Lầy Sương","w":1600,"h":2700,"interactive":false},{"path":"04-quai/map-4-thanh-co-banh-rang/creeps-4-gear-citadel.dc.html","title":"Quái · Map 4 Thành Cổ Bánh Răng","w":1600,"h":2650,"interactive":false},{"path":"04-quai/map-5-lau-dai-nhat-nguyet/creeps-5-sun-moon-castle.dc.html","title":"Quái · Map 5 Lâu Đài Nhật Nguyệt","w":1600,"h":2650,"interactive":false}]},{"group":"05 · Boss","items":[{"path":"05-boss/boss-1-gau-reu/boss-1-moss-bear.dc.html","title":"Boss 1 · Gấu Rêu","w":1600,"h":4300,"interactive":false},{"path":"05-boss/boss-2-cua-pha-le/boss-2-crystal-crab.dc.html","title":"Boss 2 · Cua Pha Lê","w":1600,"h":4300,"interactive":false},{"path":"05-boss/boss-3-nam-khong-lo/boss-3-giant-mushroom.dc.html","title":"Boss 3 · Nấm Khổng Lồ","w":1600,"h":4200,"interactive":false},{"path":"05-boss/boss-4-hiep-si-may/boss-4-mech-knight.dc.html","title":"Boss 4 · Hiệp Sĩ Máy","w":1600,"h":4050,"interactive":false},{"path":"05-boss/boss-5-rong-nhat-thuc/boss-5-eclipse-dragon.dc.html","title":"Boss 5 · Rồng Nhật Thực","w":1600,"h":4250,"interactive":false}]},{"group":"06 · Vật phẩm","items":[{"path":"06-vat-pham/1-tieu-hao/consumables-potions.dc.html","title":"Vật phẩm tiêu hao · Bình & Cuộn","w":1600,"h":3100,"interactive":false},{"path":"06-vat-pham/1-tieu-hao/consumables-tools.dc.html","title":"Vật phẩm tiêu hao · Đồ hỗ trợ","w":1600,"h":2680,"interactive":false},{"path":"06-vat-pham/2-nguyen-lieu/materials-books.dc.html","title":"Nguyên liệu, Huy hiệu & Sách","w":1600,"h":4150,"interactive":false},{"path":"06-vat-pham/3-do-hiem/rarity-frames.dc.html","title":"Khung độ hiếm & Đồ rơi","w":1600,"h":4450,"interactive":false}]},{"group":"07 · Trang bị","items":[{"path":"07-trang-bi/1-vu-khi/weapons.dc.html","title":"Trang bị · Vũ khí","w":1600,"h":4400,"interactive":false},{"path":"07-trang-bi/2-giap/armor-accessories.dc.html","title":"Trang bị · Giáp & Phụ kiện","w":1600,"h":6200,"interactive":false},{"path":"07-trang-bi/3-bo-trang-bi/equipment-sets.dc.html","title":"Trang bị · Bộ trang bị","w":1600,"h":8800,"interactive":false}]},{"group":"08 · Cửa hàng","items":[{"path":"08-cua-hang/forge.dc.html","title":"Xưởng chế tạo","w":1600,"h":5710,"interactive":false},{"path":"08-cua-hang/npcs.dc.html","title":"NPC làng","w":1600,"h":4950,"interactive":false},{"path":"08-cua-hang/shop.dc.html","title":"Cửa hàng","w":1600,"h":5200,"interactive":false}]},{"group":"09 · Giao diện","items":[{"path":"09-giao-dien/hud.dc.html","title":"Giao diện khi chơi (HUD)","w":1600,"h":6150,"interactive":false},{"path":"09-giao-dien/inventory.dc.html","title":"Balo & Tự bán","w":1600,"h":6670,"interactive":false},{"path":"09-giao-dien/title-class-select.dc.html","title":"Màn hình chính & Chọn nghề","w":1600,"h":5700,"interactive":false}]},{"group":"10 · Hoạt ảnh & hiệu ứng","items":[{"path":"10-hoat-anh-hieu-ung/animation-sheet.dc.html","title":"Hoạt ảnh · Quy chuẩn","w":1600,"h":9040,"interactive":false},{"path":"10-hoat-anh-hieu-ung/vfx.dc.html","title":"Hiệu ứng (VFX)","w":1600,"h":9200,"interactive":false}]},{"group":"11 · Âm thanh","items":[{"path":"11-am-thanh/music.dc.html","title":"Âm nhạc","w":1600,"h":5300,"interactive":false},{"path":"11-am-thanh/sfx.dc.html","title":"Hiệu ứng âm thanh (nghe thử)","w":1600,"h":5400,"interactive":false}]}];
+const flat = DATA.flatMap(g => g.items.map(it => ({...it, group: g.group})));
+const nav = document.getElementById('nav'), frame = document.getElementById('frame'), stage = document.getElementById('stage'),
+      viewer = document.getElementById('viewer'), grid = document.getElementById('grid');
+let cur = 0, fit = true;
+
+DATA.forEach(g => {
+  const h = document.createElement('div'); h.className = 'group'; h.textContent = g.group; nav.append(h);
+  g.items.forEach(it => {
+    const i = flat.findIndex(f => f.path === it.path);
+    const b = document.createElement('button'); b.className = 'item'; b.dataset.i = i;
+    b.innerHTML = `${esc(it.title)}<small>${esc(it.path.split('/').pop())}</small>`;
+    b.onclick = () => { show(i); setMode('view'); };
+    nav.append(b);
+  });
+});
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function layout(){
+  const it = flat[cur]; const avail = viewer.clientWidth - 24;
+  const s = fit ? Math.min(1, avail / it.w) : 1;
+  frame.style.width = it.w + 'px'; frame.style.height = it.h + 'px';
+  frame.style.transform = `scale(${s})`;
+  stage.style.width = it.w * s + 'px'; stage.style.height = it.h * s + 'px';
+  document.getElementById('meta').textContent = `${it.w}×${it.h} · ${Math.round(s*100)}% · ${cur+1}/${flat.length}`;
+}
+function show(i){
+  cur = (i + flat.length) % flat.length; const it = flat[cur];
+  frame.src = it.path; viewer.scrollTop = 0;
+  document.getElementById('title').textContent = it.title;
+  document.getElementById('open').href = it.path;
+  document.getElementById('inote').classList.toggle('hidden', !it.interactive);
+  document.querySelectorAll('.item').forEach(b => b.classList.toggle('on', +b.dataset.i === cur));
+  document.querySelector(`.item[data-i="${cur}"]`)?.scrollIntoView({block:'nearest'});
+  history.replaceState(null, '', '#' + encodeURIComponent(it.path));
+  layout();
+}
+document.getElementById('fit').onclick = e => { fit = !fit; e.target.textContent = fit ? 'Vừa khung' : '100%'; layout(); };
+addEventListener('resize', layout);
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') show(cur + 1);
+  if (e.key === 'ArrowLeft') show(cur - 1);
+});
+
+let gridBuilt = false;
+function buildGrid(){
+  if (gridBuilt) return; gridBuilt = true;
+  DATA.forEach(g => {
+    const h = document.createElement('h2'); h.textContent = g.group; grid.append(h);
+    const c = document.createElement('div'); c.className = 'cards'; grid.append(c);
+    g.items.forEach(it => {
+      const i = flat.findIndex(f => f.path === it.path);
+      const card = document.createElement('button'); card.className = 'card'; card.dataset.i = i;
+      card.innerHTML = `<div class="thumb"><iframe loading="lazy" tabindex="-1" src="${it.path}" title=""></iframe></div><div class="cap">${esc(it.title)}<small>${it.w}×${it.h}</small></div>`;
+      card.onclick = () => { show(i); setMode('view'); };
+      c.append(card);
+    });
+  });
+}
+function setMode(m){
+  const g = m === 'grid';
+  if (g) buildGrid();
+  grid.classList.toggle('on', g); viewer.classList.toggle('hidden', g);
+  document.getElementById('mGrid').classList.toggle('on', g);
+  document.getElementById('mView').classList.toggle('on', !g);
+  if (!g) layout();
+}
+document.getElementById('mGrid').onclick = () => setMode('grid');
+document.getElementById('mView').onclick = () => setMode('view');
+
+document.getElementById('q').oninput = e => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.item').forEach(b => { const it = flat[+b.dataset.i];
+    b.classList.toggle('hidden', q && !(it.title + ' ' + it.path).toLowerCase().includes(q)); });
+  document.querySelectorAll('.group').forEach(h => { let n = h.nextElementSibling, any = false;
+    while (n && n.classList.contains('item')) { if (!n.classList.contains('hidden')) any = true; n = n.nextElementSibling; }
+    h.classList.toggle('hidden', !any); });
+};
+
+const start = flat.findIndex(f => '#' + encodeURIComponent(f.path) === location.hash);
+show(start >= 0 ? start : 0);
+</script>
+</body>
+</html>
