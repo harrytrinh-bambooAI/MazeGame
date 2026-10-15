@@ -7,6 +7,7 @@ import { Rng } from '@/core/rng';
 import { Grid, Tile } from '../grid';
 import type { LevelDef, Spawn, SpawnKind } from '../level';
 import { validateLevel, type ValidationReport } from '../validate';
+import type { QuestPlan } from '../quests';
 import type { MazeGenParams } from './params';
 
 export interface MazeGenOptions {
@@ -16,6 +17,8 @@ export interface MazeGenOptions {
   /** Cấp quái của màn (đã kẹp vào khoảng vùng). */
   level: number;
   params: MazeGenParams;
+  /** Nhiệm vụ phụ cần đặt vật thể (Input 11.1: 1–3 nhiệm vụ phụ mỗi maze). */
+  quests?: QuestPlan[];
 }
 
 export interface MazeMetrics {
@@ -273,9 +276,69 @@ function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
     add('chest', x, y);
   }
 
+  const enemyIds = Object.keys(p.enemies);
+  const weights = enemyIds.map((id) => p.enemies[id]!);
+  // Vật thể nhiệm vụ: mỗi vật một ô lớn riêng, rải đều theo khoảng cách từ xuất phát.
+  const qrng = rng.fork('quests');
+  const questCells = new Set<Cell>();
+  const guardPlans: { cell: Cell; questId: string; guardOf?: string; count: number; elite?: boolean; enemyId?: string }[] = [];
+  const freeCells = () =>
+    Array.from({ length: n }, (_, i) => i).filter((c) => !special.has(c) && !keyCells.has(c) && !chestCells.includes(c) && !questCells.has(c));
+  const spread = (k: number, prefer: (c: Cell) => boolean = () => true): Cell[] => {
+    const pool = freeCells().sort((a, b) => dStart[a]! - dStart[b]!);
+    const good = pool.filter(prefer);
+    const src = good.length >= k ? good : pool;
+    const out: Cell[] = [];
+    for (let i = 0; i < k && src.length; i++) {
+      const idx = Math.min(src.length - 1, Math.floor(((i + 0.5) / k) * src.length));
+      const cell = src.splice(idx, 1)[0]!;
+      out.push(cell);
+      questCells.add(cell);
+    }
+    return out;
+  };
+  for (const q of opts.quests ?? []) {
+    const guards = q.guards ?? 0;
+    const put = (kind: SpawnKind, c: Cell, extra: Partial<Spawn> = {}) => {
+      const [x, y] = center(c);
+      add(kind, x, y, { questId: q.id, ...extra });
+      return spawns[spawns.length - 1]!;
+    };
+    switch (q.templateId) {
+      case 'light_maze':
+        for (const c of spread(q.target)) put('light', c);
+        break;
+      case 'supplies':
+        for (const c of spread(q.target)) put('supply', c);
+        break;
+      case 'rescue':
+        for (const c of spread(q.target, (c) => deg(c) === 1)) {
+          const cage = put('cage', c);
+          guardPlans.push({ cell: c, questId: q.id, guardOf: cage.id, count: Math.max(1, guards) });
+        }
+        break;
+      case 'treasure': {
+        for (const c of spread(q.target)) put('clue', c);
+        const [tc] = spread(1, (c) => deg(c) === 1);
+        if (tc !== undefined) put('treasure', tc);
+        break;
+      }
+      case 'hunt_elite':
+        for (const c of spread(q.target, (c) => dStart[c]! > dStart[exit]! / 3)) {
+          guardPlans.push({ cell: c, questId: q.id, count: 1, elite: true });
+          if (guards) guardPlans.push({ cell: c, questId: q.id, count: Math.min(2, guards) });
+        }
+        break;
+    }
+    if (q.templateId !== 'rescue' && q.templateId !== 'hunt_elite' && guards > 0) {
+      const cells = [...questCells].slice(-guards);
+      for (const c of cells) guardPlans.push({ cell: c, questId: q.id, count: 1 });
+    }
+  }
+
   // Chướng ngại (không đặt ở ô có vật đặt giữa ô).
   for (let c = 0; c < n; c++) {
-    if (inner < 5 || special.has(c) || keyCells.has(c) || chestCells.includes(c) || !rng.chance(p.obstacleChance)) continue;
+    if (inner < 5 || special.has(c) || keyCells.has(c) || chestCells.includes(c) || questCells.has(c) || !rng.chance(p.obstacleChance)) continue;
     for (const [lx, ly] of rng.pick(OBSTACLES)) grid.set(ox(c) + lx, oy(c) + ly, Tile.Wall);
   }
 
@@ -290,11 +353,23 @@ function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
       }
     return out;
   };
-  const enemyIds = Object.keys(p.enemies);
-  const weights = enemyIds.map((id) => p.enemies[id]!);
   let enemyCount = 0;
+  // Quái canh / tinh anh của nhiệm vụ.
+  for (const g of guardPlans) {
+    const tiles = qrng.shuffle(freeTiles(g.cell));
+    for (let i = 0; i < g.count && i < tiles.length; i++) {
+      const [x, y] = tiles[i]!;
+      add('enemy', x, y, {
+        enemyId: g.elite ? (qrng.chance(0.5) ? 'moss_wolf' : 'leaf_pangolin') : enemyIds[qrng.weightedIndex(weights)]!,
+        questId: g.questId,
+        ...(g.guardOf ? { guardOf: g.guardOf } : {}),
+        ...(g.elite ? { elite: true } : {}),
+      });
+      enemyCount++;
+    }
+  }
   for (let c = 0; c < n; c++) {
-    if (special.has(c) || !rng.chance(p.enemyCellChance)) continue;
+    if (special.has(c) || questCells.has(c) || !rng.chance(p.enemyCellChance)) continue;
     const count = rng.int(p.groupSize[0], p.groupSize[1]);
     const tiles = rng.shuffle(freeTiles(c));
     for (let i = 0; i < count && i < tiles.length; i++) {
@@ -311,7 +386,7 @@ function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
     if (!used.has(`${x},${y}`)) add('spike', x, y, { phaseMs: rng.int(0, 2) * 400 });
   }
 
-  const level: LevelDef = { id: opts.id, regionId: opts.regionId, level: opts.level, grid, spawns };
+  const level: LevelDef = { id: opts.id, regionId: opts.regionId, level: opts.level, grid, spawns, quests: opts.quests };
   const report = validateLevel(level);
   return {
     level,

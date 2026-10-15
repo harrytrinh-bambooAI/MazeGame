@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { newGameByKeyboard } from './helpers';
+import { newGameByKeyboard, skipTutorials } from './helpers';
 
 // Ảnh chụp để duyệt bằng mắt (ngày / đêm / mê cung sinh). Không so pixel tự động ở bước này.
 test('VIS · ngày và đêm trong mê cung sinh', async ({ page }) => {
@@ -25,6 +25,7 @@ test('VIS · ngày và đêm trong mê cung sinh', async ({ page }) => {
 });
 
 test('VIS · Hộ vệ nữ cầm búa', async ({ page }) => {
+  await skipTutorials(page);
   await page.goto('/?res=1');
   await page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title');
   await page.evaluate(async () => {

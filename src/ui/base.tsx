@@ -48,6 +48,7 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
         { id: 'bag', label: 'Balo' },
         { id: 'shop', label: 'Cửa hàng' },
         { id: 'craft', label: workshop ? 'Xưởng' : 'Xưởng (khóa)' },
+        { id: 'pet', label: c.level >= 10 ? 'Đồng hành' : 'Đồng hành (cấp 10)' },
       ];
   return (
     <div class="overlay base" ref={ref}>
@@ -76,6 +77,7 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
         {tab === 'bag' && <BagTab app={app} />}
         {tab === 'shop' && <ShopTab app={app} />}
         {tab === 'craft' && <CraftTab app={app} />}
+        {tab === 'pet' && <PetTab app={app} />}
       </div>
     </div>
   );
@@ -634,6 +636,49 @@ function CraftTab({ app }: { app: App }) {
           <p class="muted">Chọn công thức để xem nguyên liệu và kết quả trước khi chế tạo.</p>
         )}
       </section>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Đồng hành (pet)
+
+const PETS = [
+  { id: 'drone', name: 'Drone Đom Đóm', move: 'Bay ngang vai, đi xuyên góc tường — bám sát nhất.', color: '#9BFF3C' },
+  { id: 'fox', name: 'Cáo Máy Đèn Lồng', move: 'Chạy bốn chân theo bạn; lạc xa thì hóa vệt sáng bắt kịp.', color: '#FF7A1A' },
+  { id: 'turtle', name: 'Rùa Pha Lê Hộ Tống', move: 'Lơ lửng trôi chậm bên cạnh — vùng sáng rộng nhất.', color: '#C08BFF' },
+] as const;
+
+function PetTab({ app }: { app: App }) {
+  const view = useChar(app)!;
+  const c = view.character;
+  if (c.level < 10) {
+    return (
+      <div class="base-body single">
+        <p>
+          Bạn đồng hành mở ở <b>cấp 10</b> (bạn đang cấp {c.level}). Ba pet có chức năng như nhau — soi sáng, báo bí mật gần, bắn tia hỗ trợ nhẹ — chỉ khác cách di chuyển. Chọn miễn phí, đổi được ở căn cứ bất cứ lúc nào.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div class="base-body single">
+      <p class="muted">Chọn bạn đồng hành yêu thích. Không có pet "mạnh hơn"; đổi miễn phí ở căn cứ. Pet không đói, không buồn khi bạn nghỉ.</p>
+      <div class="classes">
+        {PETS.map((p) => (
+          <button
+            key={p.id}
+            class={`class-card ${c.petId === p.id ? 'selected' : ''}`}
+            style={{ '--class-color': p.color }}
+            data-nav
+            data-testid={`pet-${p.id}`}
+            onClick={() => void app.cmd('pet.choose', { petId: p.id })}
+          >
+            <span class="class-name">{p.name}</span>
+            <span class="class-blurb">{p.move}</span>
+            {c.petId === p.id && <span class="soon">Đang đi cùng</span>}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

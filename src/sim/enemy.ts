@@ -39,18 +39,22 @@ export class Enemy {
     readonly def: EnemyDef,
     readonly level: number,
     pos: Vec,
+    /** Quái tinh anh: máu ×2,2, đòn ×1,3, to hơn [cân bằng]. */
+    readonly elite = false,
+    readonly questId?: string,
+    readonly guardOf?: string,
   ) {
     this.pos = { ...pos };
     this.prev = { ...pos };
     this.home = { ...pos };
     const s = enemyStats(def, level);
-    this.hp = this.maxHp = s.hp;
-    this.atk = s.atk;
+    this.hp = this.maxHp = Math.round(s.hp * (elite ? 2.2 : 1));
+    this.atk = Math.round(s.atk * (elite ? 1.3 : 1));
     this.defense = s.def;
   }
 
   get radius() {
-    return this.def.radius;
+    return this.def.radius * (this.elite ? 1.15 : 1);
   }
 
   get alive() {

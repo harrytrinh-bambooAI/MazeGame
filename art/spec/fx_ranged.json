@@ -1,0 +1,38 @@
+{
+  "atlas": "fx_ranged",
+  "bundle": "core",
+  "clips": {
+    "arrow": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 2
+    },
+    "arrow_pierce": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "gun_bolt": {
+      "fps": 18,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 2
+    },
+    "hit_ranger": {
+      "fps": 24,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    }
+  }
+}

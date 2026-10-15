@@ -66,3 +66,53 @@ export const devGrant: CommandHandler<DevGrantCommand, { levelsGained: number; i
   }
   return cs.ok('DEV_GRANT', { levelsGained, itemIds });
 };
+
+export interface StarterKitCommand extends BaseCommand {
+  type: 'character.starterKit';
+}
+
+/** Đồ khởi đầu theo nghề (nguồn STARTER, được bảo vệ khỏi tự bán) — chỉ cấp một lần. [cân bằng] */
+export const STARTER_KIT: Record<string, string[]> = {
+  guardian: ['forest_sword', 'forest_shield'],
+  ranger: ['forest_bow'],
+  mage: ['forest_wand', 'forest_shield'],
+};
+
+export const starterKit: CommandHandler<StarterKitCommand, { itemIds: string[] }> = (view, _cmd, ctx) => {
+  const cs = new ChangeSet(view, ctx);
+  if (cs.hasFlag('starter_kit')) return cs.ok('STARTER_KIT', { itemIds: [] });
+  const c = view.character;
+  const equipment = { ...c.equipment };
+  const itemIds: string[] = [];
+  for (const templateId of STARTER_KIT[c.classId] ?? []) {
+    if (!ctx.content.itemTemplates.has(templateId)) continue;
+    const spec = rollItemSpec(ctx.content, ctx.rng, { template: getTemplate(ctx.content, templateId), level: 1, rarity: 'common', forClass: c.classId });
+    const rec = makeItemRecord(spec, { id: ctx.newId(), charId: c.id, source: 'STARTER', now: ctx.now });
+    cs.putItem({ ...rec, isNew: false });
+    equipment[rec.slot] = rec.id;
+    itemIds.push(rec.id);
+  }
+  cs.patchCharacter({ equipment });
+  cs.setFlags(['starter_kit']);
+  cs.addStack('use:hp_potion', 3);
+  return cs.ok('STARTER_KIT', { itemIds });
+};
+
+export interface ChoosePetCommand extends BaseCommand {
+  type: 'pet.choose';
+  petId: 'drone' | 'fox' | 'turtle';
+}
+
+/** Mốc cấp mở pet (nhiệm vụ pet cấp 10 — Input 6.1). */
+export const PET_LEVEL = 10;
+
+/** Chọn / đổi pet: miễn phí, từ cấp 10. Chỉ đổi ở làng (App chặn khi đang trong mê cung). */
+export const choosePet: CommandHandler<ChoosePetCommand, { petId: string; first: boolean }> = (view, cmd, ctx) => {
+  if (!['drone', 'fox', 'turtle'].includes(cmd.petId)) return fail('BAD_REQUEST', 'Pet lạ.');
+  if (view.character.level < PET_LEVEL) return fail('LOCKED', `Pet mở ở cấp ${PET_LEVEL}.`);
+  const cs = new ChangeSet(view, ctx);
+  const first = view.character.petId === null;
+  cs.patchCharacter({ petId: cmd.petId });
+  if (first) cs.emit({ type: 'pet.first', petId: cmd.petId });
+  return cs.ok('PET_CHOOSE', { petId: cmd.petId, first });
+};

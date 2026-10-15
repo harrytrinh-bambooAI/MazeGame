@@ -1,7 +1,15 @@
 import { expect, type Page } from '@playwright/test';
 
 /** Tạo nhân vật Hộ vệ chỉ bằng bàn phím (CORE-01) và vào màn đầu. */
-export async function newGameByKeyboard(page: Page, name = 'Bao') {
+export const ALL_TUTORIALS = ['move', 'telegraph', 'loot', 'skillK', 'night', 'shop', 'autosell', 'workshop', 'pet'];
+
+/** Đánh dấu đã xem mọi hướng dẫn (test tập trung vào chức năng khác). */
+export async function skipTutorials(page: Page) {
+  await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids })), ALL_TUTORIALS);
+}
+
+export async function newGameByKeyboard(page: Page, name = 'Bao', opts: { tutorials?: boolean } = {}) {
+  if (!opts.tutorials) await skipTutorials(page);
   await page.goto('/?res=1');
   await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
   await expect(page.locator('.class-card').first()).toBeFocused(); // giao diện tự focus sau khi vẽ

@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import type { HeroInput } from '@/sim/types';
 import { COLORS, DEPTH, VIEW_H, VIEW_W } from '../config';
 
-export type Action = 'up' | 'down' | 'left' | 'right' | 'attack' | 'interact' | 'pause' | 'bag' | 'potion';
+export type Action = 'up' | 'down' | 'left' | 'right' | 'attack' | 'interact' | 'pause' | 'bag' | 'potion' | 'skillK' | 'skillL' | 'skillSpace';
 
 /** Phím mặc định (Input 3.1). Lưu tùy chỉnh ở cài đặt hồ sơ (E14). */
 export const DEFAULT_BINDINGS: Record<Action, string[]> = {
@@ -17,13 +17,16 @@ export const DEFAULT_BINDINGS: Record<Action, string[]> = {
   pause: ['ESC'],
   bag: ['TAB'],
   potion: ['H'],
+  skillK: ['K'],
+  skillL: ['L'],
+  skillSpace: ['SPACE'],
 };
 
 const JOY_R = 60;
 
 export class InputMap {
   private keys = new Map<Action, Phaser.Input.Keyboard.Key[]>();
-  private queued = { attack: false, interact: false };
+  private queued = { attack: false, interact: false, skill: null as 'K' | 'L' | 'SPACE' | null };
   private joy = { x: 0, y: 0, pointer: -1 };
   /** Test/bot ghi đè input (window.__mca). */
   override: HeroInput | null = null;
@@ -31,7 +34,11 @@ export class InputMap {
   onBag: (() => void) | null = null;
   onPotion: (() => void) | null = null;
 
-  constructor(scene: Phaser.Scene, bindings = DEFAULT_BINDINGS) {
+  /** Giữ phím đánh = đánh lặp (cài đặt). */
+  holdToAttack = true;
+
+  constructor(scene: Phaser.Scene, custom: Partial<Record<string, string[]>> = {}) {
+    const bindings = { ...DEFAULT_BINDINGS, ...custom } as Record<Action, string[]>;
     const kb = scene.input.keyboard!;
     for (const [action, codes] of Object.entries(bindings) as [Action, string[]][]) {
       const list = codes.map((c) => kb.addKey(c, true, false));
@@ -42,6 +49,9 @@ export class InputMap {
         if (action === 'pause') k.on('down', () => this.onPause?.());
         if (action === 'bag') k.on('down', () => this.onBag?.());
         if (action === 'potion') k.on('down', () => this.onPotion?.());
+        if (action === 'skillK') k.on('down', () => (this.queued.skill = 'K'));
+        if (action === 'skillL') k.on('down', () => (this.queued.skill = 'L'));
+        if (action === 'skillSpace') k.on('down', () => (this.queued.skill = 'SPACE'));
       }
     }
   }
@@ -54,7 +64,7 @@ export class InputMap {
   consume(): HeroInput {
     if (this.override) {
       const o = this.override;
-      this.override = { ...o, attack: false, interact: false };
+      this.override = { ...o, attack: false, interact: false, skill: null };
       return o;
     }
     let mx = (this.held('right') ? 1 : 0) - (this.held('left') ? 1 : 0);
@@ -63,14 +73,16 @@ export class InputMap {
       mx = this.joy.x;
       my = this.joy.y;
     }
-    const out = { mx, my, attack: this.queued.attack, interact: this.queued.interact };
+    const out = { mx, my, attack: this.queued.attack || (this.holdToAttack && this.held('attack')), interact: this.queued.interact, skill: this.queued.skill };
     this.queued.attack = this.queued.interact = false;
+    this.queued.skill = null;
     return out;
   }
 
   /** Bỏ mọi phím đang chờ (khi tạm dừng / chuyển cảnh). */
   clear() {
     this.queued.attack = this.queued.interact = false;
+    this.queued.skill = null;
     for (const list of this.keys.values()) for (const k of list) k.reset();
   }
 
@@ -117,6 +129,7 @@ export class InputMap {
     };
     button(VIEW_W - 110, VIEW_H - 110, 58, COLORS.orange, 'J', () => (this.queued.attack = true));
     button(VIEW_W - 230, VIEW_H - 70, 40, COLORS.cyan, 'E', () => (this.queued.interact = true));
+    button(VIEW_W - 110, VIEW_H - 230, 40, 0x6a3de8, 'K', () => (this.queued.skill = 'K'));
     button(VIEW_W - 50, 50, 28, 0x444466, 'II', () => this.onPause?.());
   }
 }

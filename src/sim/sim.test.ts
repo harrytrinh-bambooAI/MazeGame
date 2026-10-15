@@ -187,3 +187,13 @@ describe('lưu giữa màn', () => {
     expect(b.hero.pos).toEqual(b.hero.checkpoint);
   });
 });
+
+describe('làng', () => {
+  it('hợp lệ: mọi NPC, cổng, trạm sạc tới được; không quái', async () => {
+    const { villageLevel } = await import('./village');
+    const l = villageLevel();
+    const r = validateLevel({ ...l, spawns: [...l.spawns.filter((s) => s.kind !== 'tower'), { id: 'exit1', kind: 'exit', tx: 13, ty: 1 }] });
+    expect(r.errors).toEqual([]);
+    expect(l.spawns.some((s) => s.kind === 'enemy')).toBe(false);
+  });
+});

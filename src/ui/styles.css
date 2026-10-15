@@ -606,3 +606,36 @@ kbd {
   top: auto;
   bottom: 24px;
 }
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.settings h3 {
+  margin: 8px 0 4px;
+  font-family: var(--font-title);
+}
+.setting {
+  padding: 4px 0;
+}
+.setting select {
+  background: #14122b;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 6px;
+  color: inherit;
+}
+
+.tutorial-veil {
+  background: #0b0a1980;
+  z-index: 50;
+}
+.panel.tutorial {
+  border-color: var(--eyebrow);
+  max-width: 520px;
+}
+.panel.tutorial p {
+  font-size: 1.1em;
+  line-height: 1.5;
+}

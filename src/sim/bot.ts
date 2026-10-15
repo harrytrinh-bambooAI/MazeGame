@@ -1,5 +1,7 @@
 // Bot tự chơi (kiểm thử màn chơi): đi theo BFS tới mục tiêu gần nhất (chìa → cửa → rương → lối thoát),
 // đánh quái chặn đường. Không gian lận: dùng đúng HeroInput như người chơi.
+import type { Enemy } from './enemy';
+import { isComplete, questLogic } from './quests';
 import { Grid, Tile, TILE, type Vec } from './grid';
 import type { HeroInput } from './types';
 import { center, type World } from './world';
@@ -74,25 +76,48 @@ export class Bot {
     if (boss?.alive && boss.state !== 'dormant') return this.fightBoss();
 
     // 1. Đánh quái ở gần (trong tầm nhìn).
-    let target = null as null | { pos: Vec; d: number };
+    let target = null as null | { pos: Vec; d: number; enemy: Enemy };
     for (const e of w.enemies) {
       if (!e.alive) continue;
       const d = Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y);
-      if (d < 3 * TILE && (!target || d < target.d) && w.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y)) target = { pos: e.pos, d };
+      if (d < 3 * TILE && (!target || d < target.d) && w.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y)) target = { pos: e.pos, d, enemy: e };
     }
     if (target) {
       const dx = target.pos.x - h.pos.x;
       const dy = target.pos.y - h.pos.y;
       const len = Math.hypot(dx, dy) || 1;
+      const skill = h.skills.K && h.mana >= h.skills.K.manaCost && w.time >= (h.cooldownUntil.K ?? 0) ? ('K' as const) : null;
+      if (h.ranged) {
+        // Giữ khoảng 2–4 ô, bắn khi nhìn thấy. Quái giáp trước đang chặn: lại gần dụ nó húc, chờ giáp mở rồi bắn.
+        const shielded = target.enemy.shieldBlocks(h.pos, w.time);
+        const want = shielded ? 1.5 * 64 : 2.5 * 64;
+        // "Thấy" = đường đạn thông (tính cả bề rộng viên đạn), không chỉ tia nhìn.
+        const see = w.grid.clearPath(h.pos, target.pos, 9);
+        const mv = !see ? 1 : target.d < want ? -1 : target.d > want * 1.6 ? 1 : 0;
+        const canShoot = see && !shielded;
+        // Bắn thì quay mặt về quái (như người chơi thật); giữa hai phát mới lùi/tiến giữ khoảng cách.
+        if (canShoot && h.state !== 'attack' && h.state !== 'cast') {
+          return { mx: (dx / len) * 0.05, my: (dy / len) * 0.05, attack: true, interact: false, skill };
+        }
+        return { mx: (dx / len) * mv || (dx / len) * 0.01, my: (dy / len) * mv || (dy / len) * 0.01, attack: false, interact: false };
+      }
       const close = target.d < 80;
-      return { mx: close ? dx / len * 0.2 : dx / len, my: close ? dy / len * 0.2 : dy / len, attack: target.d < 95, interact: false };
+      return { mx: close ? dx / len * 0.2 : dx / len, my: close ? dy / len * 0.2 : dy / len, attack: target.d < 95, interact: false, skill: target.d < 120 ? skill : null };
     }
 
     // 2. Mục tiêu theo thứ tự ưu tiên.
     const keys = w.keysOnGround.map((k) => ({ tx: k.tx, ty: k.ty }));
     const doors = h.keys > 0 ? w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door) : [];
-    const chests = this.opts.chests === false ? [] : w.chests.filter((c) => !c.opened).map((c) => c.spawn);
-    let plan = this.bfsNext(keys, false) ?? this.bfsNext(doors, true) ?? this.bfsNext(chests, false);
+    const chests = this.opts.chests === false ? [] : w.chests.filter((c) => !c.opened && !c.hidden).map((c) => c.spawn);
+    const questTargets = w.quests
+      .filter((q) => !isComplete(q))
+      .flatMap((q) => questLogic(q.templateId).pending(q, w.level.spawns, w.questDone))
+      .filter((sp) => sp.kind !== 'enemy' || w.enemies.some((e) => e.alive && e.spawnId === sp.id));
+    const questGoals = questTargets.map((sp) => {
+      const e = w.enemies.find((x) => x.spawnId === sp.id);
+      return e ? { tx: Grid.tileOf(e.pos.x), ty: Grid.tileOf(e.pos.y) } : sp;
+    });
+    let plan = this.bfsNext(keys, false) ?? this.bfsNext(doors, true) ?? this.bfsNext(chests, false) ?? this.bfsNext(questGoals, false);
     if (!plan) plan = this.bfsNext(w.exits, false);
     if (!plan) return { mx: 0, my: 0, attack: false, interact: false };
 
@@ -149,9 +174,10 @@ export class Bot {
         return move(ax / al, ay / al);
       }
       default: {
-        const reach = b.radius + 60;
+        const reach = h.ranged ? 3.5 * 64 : b.radius + 60;
         if (d > reach) return move(dx / d, dy / d);
-        return move(0, 0, true);
+        if (h.ranged && d < 2 * 64) return move(-dx / d, -dy / d, true);
+        return move(dx / d * 0.01, dy / d * 0.01, true);
       }
     }
   }

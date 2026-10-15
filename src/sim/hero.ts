@@ -1,10 +1,12 @@
 // Anh hùng trong mô phỏng: di chuyển, đánh thường (đệm phím + ngắm hỗ trợ), bị đánh, được giải cứu.
-import type { CombatDef } from '@/content';
+import type { CombatDef, SkillDef } from '@/content';
 import type { Stats } from '@/domain/character/stats';
 import type { Vec } from './grid';
 import type { Facing4 } from './types';
 
-export type HeroState = 'idle' | 'run' | 'attack' | 'hurt' | 'down';
+export type HeroState = 'idle' | 'run' | 'attack' | 'cast' | 'hurt' | 'block' | 'down';
+export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'gun' | 'wand' | 'scepter';
+export const RANGED_WEAPONS: readonly HeroWeapon[] = ['bow', 'gun', 'wand', 'scepter'];
 
 export class Hero {
   pos: Vec;
@@ -22,10 +24,24 @@ export class Hero {
   atk: number;
   def: number;
   speed: number;
+  /** Hồi mana mỗi giây (nền + trang bị). */
+  manaRegen: number;
   readonly radius: number;
   keys = 0;
-  /** Kiểu đánh cận chiến theo vũ khí đang cầm. */
-  weapon: 'sword' | 'hammer' = 'sword';
+  /** Kiểu đánh thường theo vũ khí đang cầm. */
+  weapon: HeroWeapon = 'sword';
+  /** Đang cầm khiên (tự đỡ đòn trực diện khi không đánh). */
+  hasShield = false;
+  /** Kỹ năng gắn phím (theo nghề + cấp). */
+  skills: Partial<Record<SkillDef['key'], SkillDef>> = {};
+  cooldownUntil: Partial<Record<SkillDef['key'], number>> = {};
+  castSkill: SkillDef | null = null;
+  castAt = 0;
+  castDone = false;
+  /** Khiên Sao đang bật tới thời điểm này. */
+  starShieldUntil = 0;
+  starShieldArcDeg = 170;
+  blockUntil = 0;
   checkpoint: Vec;
 
   attackAt = -Infinity;
@@ -51,6 +67,7 @@ export class Hero {
     this.def = stats.def;
     this.speed = stats.speed;
     this.radius = cfg.hero.radius;
+    this.manaRegen = cfg.manaRegenPerSec;
   }
 
   setState(s: HeroState, now: number) {
@@ -72,7 +89,19 @@ export class Hero {
   }
 
   get attacking() {
-    return this.state === 'attack';
+    return this.state === 'attack' || this.state === 'cast';
+  }
+
+  get ranged() {
+    return RANGED_WEAPONS.includes(this.weapon);
+  }
+
+  /** Đòn đến từ `from` có nằm trong cung phía trước (độ) không. */
+  facesToward(from: Vec, arcDeg: number): boolean {
+    const dx = from.x - this.pos.x;
+    const dy = from.y - this.pos.y;
+    const len = Math.hypot(dx, dy) || 1;
+    return (dx * this.facing.x + dy * this.facing.y) / len >= Math.cos(((arcDeg / 2) * Math.PI) / 180);
   }
 
   invulnerable(now: number) {

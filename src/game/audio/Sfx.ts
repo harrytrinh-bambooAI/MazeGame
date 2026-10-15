@@ -6,6 +6,18 @@ const MAX_VOICES = 10;
 
 export class Sfx {
   static muted = false;
+  /** Bus âm lượng hiệu ứng (theo cài đặt). */
+  static volume = 1;
+  private static bus: GainNode | null = null;
+
+  static busFor(ctx: AudioContext): GainNode {
+    if (!Sfx.bus) {
+      Sfx.bus = ctx.createGain();
+      Sfx.bus.connect(ctx.destination);
+    }
+    Sfx.bus.gain.value = Sfx.muted ? 0 : Sfx.volume;
+    return Sfx.bus;
+  }
   private voices = 0;
 
   constructor(private scene: Phaser.Scene) {}
@@ -79,7 +91,7 @@ export class Sfx {
     if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + duration);
     gain.gain.setValueAtTime(volume, t);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    osc.connect(gain).connect(ctx.destination);
+    osc.connect(gain).connect(Sfx.busFor(ctx));
     osc.start(t);
     osc.stop(t + duration);
     this.voices++;

@@ -180,8 +180,43 @@ export const CombatSchema = z.object({
   }),
   chestGold: scaled,
   chestExp: scaled,
+  /** Đánh thường tầm xa theo vũ khí. */
+  ranged: z.record(
+    z.enum(['bow', 'gun', 'wand', 'scepter']),
+    z.object({
+      windupMs: z.number().int(),
+      recoverMs: z.number().int(),
+      moveFactor: z.number(),
+      projectileSpeed: z.number().positive(),
+      rangeTiles: z.number().positive(),
+      radius: z.number().positive(),
+      damageMul: z.number().positive(),
+      fx: z.string(),
+    }),
+  ),
+  shieldBlock: z.object({ frontArcDeg: z.number(), damageTaken: z.number().min(0).max(1) }),
+  manaRegenPerSec: z.number().min(0),
 });
 export type CombatDef = z.infer<typeof CombatSchema>;
+export type RangedKind = keyof CombatDef['ranged'];
+
+export const SkillSchema = z.object({
+  id: z.string(),
+  classId: ClassId,
+  name: z.string(),
+  key: z.enum(['K', 'L', 'SPACE']),
+  /** Mốc mở trong progression.skillUnlocks. */
+  unlock: z.string(),
+  manaCost: z.number().int().min(0),
+  cooldownMs: z.number().int().min(0),
+  /** Thời gian vung/nạp trước khi kỹ năng có hiệu lực. */
+  castMs: z.number().int().min(0),
+  /** Khóa hành vi trong SkillRegistry của sim. */
+  behavior: z.string(),
+  params: z.record(z.string(), z.union([z.number(), z.string()])),
+  desc: z.string(),
+});
+export type SkillDef = z.infer<typeof SkillSchema>;
 
 export const LevelSchema = z.object({
   id: z.string(),
@@ -340,7 +375,27 @@ export const RecipeSchema = z.object({
 });
 export type RecipeDef = z.infer<typeof RecipeSchema>;
 
+export const QuestDifficulty = z.enum(['medium', 'hard', 'very_hard']);
+export type QuestDifficulty = z.infer<typeof QuestDifficulty>;
+
+const questVariant = z.record(z.string(), z.number().int().min(0));
+export const QuestTemplateSchema = z.object({
+  id: z.string(),
+  /** Số thứ tự loại trong bảng 15 loại (Input 11.2). */
+  type: z.number().int().min(1).max(15),
+  name: z.string(),
+  regions: z.array(z.string()).min(1),
+  /** {n} = số lượng mục tiêu chính của biến thể. */
+  goal: z.string(),
+  hint: z.string(),
+  variants: z.object({ medium: questVariant, hard: questVariant, very_hard: questVariant }),
+});
+export type QuestTemplate = z.infer<typeof QuestTemplateSchema>;
+
 export const QuestsSchema = z.object({
+  difficulties: z.array(z.object({ id: QuestDifficulty, name: z.string(), rewardMul: z.number().positive() })).length(3),
+  reward: z.object({ exp: z.object({ base: z.number(), perLevel: z.number() }), gold: z.object({ base: z.number(), perLevel: z.number() }) }),
+  templates: z.array(QuestTemplateSchema),
   workshop: z.object({
     id: z.string(),
     name: z.string(),

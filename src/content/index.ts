@@ -4,6 +4,7 @@ import classesJson from './data/classes.json';
 import combatJson from './data/combat.json';
 import enemiesJson from './data/enemies.json';
 import forest01 from './data/levels/forest_01.json';
+import skillsJson from './data/skills.json';
 import metaJson from './data/meta.json';
 import progressionJson from './data/progression.json';
 import raritiesJson from './data/rarities.json';
@@ -25,6 +26,7 @@ import {
   CombatSchema,
   EnemySchema,
   LevelSchema,
+  SkillSchema,
   MetaSchema,
   ProgressionSchema,
   RaritySchema,
@@ -54,6 +56,7 @@ import {
   type CombatDef,
   type EnemyDef,
   type LevelData,
+  type SkillDef,
   type Progression,
   type RarityDef,
   type RarityId,
@@ -77,6 +80,7 @@ export interface RawContent {
   combat: unknown;
   enemies: unknown;
   levels: unknown;
+  skills: unknown;
   items: unknown;
   itemization: unknown;
   sets: unknown;
@@ -108,6 +112,7 @@ export interface Content {
   combat: CombatDef;
   enemies: ReadonlyMap<string, EnemyDef>;
   levels: ReadonlyMap<string, LevelData>;
+  skills: ReadonlyMap<string, SkillDef>;
   itemTemplates: ReadonlyMap<string, ItemTemplate>;
   itemTemplateList: readonly ItemTemplate[];
   itemization: Itemization;
@@ -154,12 +159,18 @@ export function buildContent(raw: RawContent): Content {
   const enemies = byId(enemyList, 'enemies');
   const levelList = parse('levels', z.array(LevelSchema), raw.levels);
   const levels = byId(levelList, 'levels');
+  const skillList = parse('skills', z.array(SkillSchema), raw.skills);
+  const skillErrors: string[] = [];
+  const skills = byId(skillList, 'skills');
+  for (const sk of skillList) {
+    if (!progression.skillUnlocks.some((u) => u.unlock === sk.unlock)) skillErrors.push(`Kỹ năng ${sk.id}: mốc mở ${sk.unlock} không có trong progression`);
+  }
   const weaponTypes = byId(weaponList, 'weaponTypes');
   byId(slots, 'slots');
   const rarityById = byId(rarities, 'rarities');
   const regionById = byId(regions, 'regions');
 
-  const errors: string[] = [];
+  const errors: string[] = [...skillErrors];
   for (const c of classesList) {
     for (const w of c.weapons) if (!weaponTypes.has(w)) errors.push(`Nghề ${c.id}: vũ khí ${w} chưa khai báo`);
     if (!c.weapons.includes(c.starterWeapon)) errors.push(`Nghề ${c.id}: vũ khí khởi đầu không nằm trong danh sách`);
@@ -245,6 +256,7 @@ export function buildContent(raw: RawContent): Content {
     combat,
     enemies,
     levels,
+    skills,
     itemTemplates,
     itemTemplateList,
     itemization,
@@ -270,6 +282,7 @@ export const RAW_CONTENT: RawContent = {
   combat: combatJson,
   enemies: enemiesJson,
   levels: [forest01],
+  skills: skillsJson,
   items: itemsJson,
   itemization: itemizationJson,
   sets: setsJson,

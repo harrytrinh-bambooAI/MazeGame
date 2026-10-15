@@ -74,12 +74,16 @@ export class LocalGameService implements GameService {
     return this.storage.listCharacters();
   }
 
-  async createCharacter(input: NewCharacterInput) {
+  async createCharacter(input: NewCharacterInput, opts: { starterKit?: boolean } = {}) {
     const requestId = newRequestId();
     const id = uuidFrom(new Rng(requestId));
     const rec = newCharacter(this.content, input, id, this.now());
     await this.storage.commit([{ store: 'characters', op: 'put', value: rec }]);
-    return rec;
+    if (!opts.starterKit) return rec;
+    // Đồ khởi đầu theo nghề (qua lệnh → có sổ giao dịch, chỉ cấp một lần).
+    await this.processor.open(rec.id);
+    const kit = await this.processor.dispatch({ type: 'character.starterKit', charId: rec.id, requestId: `${requestId}:kit` });
+    return kit.ok ? (this.processor.view(rec.id)!.character as typeof rec) : rec;
   }
 
   async deleteCharacter(charId: string) {

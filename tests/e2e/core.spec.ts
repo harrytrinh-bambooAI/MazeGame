@@ -39,10 +39,9 @@ test('SAVE-01 · tải lại trang vẫn còn nhân vật và vàng', async ({ p
   const card = page.getByTestId('continue').filter({ hasText: 'Lan' });
   await expect(card).toContainText('123 vàng');
   await card.focus();
-  await page.keyboard.press('Enter');
-  await page.getByTestId('journey-maze').focus();
-  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter'); // → vào làng
   await waitForMaze(page);
+  expect(await page.evaluate(() => window.__mca!.maze()!.world.level.id)).toBe('village');
   expect((await state(page)).gold).toBe(123);
 });
 
@@ -139,9 +138,27 @@ test('E5 · lưu giữa màn: tải lại trang → tiếp tục, rương đã m
   expect(goldAfterChest).toBeGreaterThan(0);
   await page.reload();
   await page.getByTestId('continue').filter({ hasText: 'Save' }).click();
+  await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'village');
+  await page.evaluate(() => window.__mca!.app.openJourneys());
   await page.getByTestId('journey-resume').click();
   await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:save-1');
   const r = await page.evaluate(() => ({ opened: window.__mca!.maze()!.world.chests[0]!.opened, gold: window.__mca!.app.character!.gold }));
   expect(r.opened).toBe(true);
   expect(r.gold).toBe(goldAfterChest);
+});
+
+test('E14 · hướng dẫn theo tình huống: hiện khi vào mê cung, tạm dừng, Enter để đóng, không hiện lại', async ({ page }) => {
+  await newGameByKeyboard(page, 'Tut', { tutorials: true });
+  await expect(page.getByText('Lên đường!')).toBeVisible();
+  const t0 = await page.evaluate(() => window.__mca!.maze()!.world.time);
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.__mca!.maze()!.world.time)).toBe(t0); // đang tạm dừng
+  await expect(page.getByTestId('tutorial-ok')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Lên đường!')).toBeHidden();
+  await page.reload();
+  await page.getByTestId('continue').first().click();
+  await page.waitForFunction(() => !!window.__mca?.maze());
+  await page.waitForTimeout(1000);
+  await expect(page.getByText('Lên đường!')).toBeHidden();
 });

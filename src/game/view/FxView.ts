@@ -1,7 +1,7 @@
 // Hiệu ứng: vùng báo trước (cam), số sát thương (có pool), tia lửa trúng đòn, đạn.
 import Phaser from 'phaser';
 import type { TelegraphShape } from '@/sim/types';
-import type { Projectile } from '@/sim/world';
+import type { HeroShot, Projectile } from '@/sim/world';
 import { COLORS, DEPTH, FONT, RES } from '../config';
 
 interface TelegraphFx {
@@ -65,6 +65,43 @@ export class FxView {
   burst(x: number, y: number, color: number, count = 10) {
     this.sparks.setParticleTint(color);
     this.sparks.explode(count, x, y - 24);
+  }
+
+  private shots = new Map<number, Phaser.GameObjects.Sprite>();
+
+  /** Đạn của anh hùng: tìm clip fx trong fx_ranged / fx_magic. */
+  syncHeroShots(list: readonly HeroShot[], alpha: number) {
+    const alive = new Set<number>();
+    for (const p of list) {
+      alive.add(p.id);
+      let s = this.shots.get(p.id);
+      if (!s) {
+        const atlas = ['fx_ranged', 'fx_magic'].find((a) => this.scene.anims.exists(`${a}.${p.fx}.side`));
+        s = atlas
+          ? this.scene.add.sprite(0, 0, atlas).play(`${atlas}.${p.fx}.side`).setScale(1 / RES)
+          : this.scene.add.sprite(0, 0, 'ph_dot').setTint(0xffd23f).setScale(0.8 / RES);
+        s.setRotation(Math.atan2(p.vel.y, p.vel.x));
+        this.shots.set(p.id, s);
+      }
+      // Khung đạn neo theo bóng dưới đất (y=112), viên đạn ở y≈64 → dời xuống để đạn trùng tâm va chạm.
+      s.setPosition(p.prev.x + (p.pos.x - p.prev.x) * alpha, p.prev.y + (p.pos.y - p.prev.y) * alpha + (s.texture.key === 'ph_dot' ? 0 : 48));
+      s.setDepth(DEPTH.actors + p.pos.y + 1);
+    }
+    for (const [id, s] of this.shots) {
+      if (!alive.has(id)) {
+        s.destroy();
+        this.shots.delete(id);
+      }
+    }
+  }
+
+  /** Hiệu ứng trúng/nổ một lần (hit_ranger, hit_magic, fire_burst). */
+  oneShot(fx: string, x: number, y: number, scale = 1) {
+    const atlas = ['fx_ranged', 'fx_magic'].find((a) => this.scene.anims.exists(`${a}.${fx}.side`));
+    if (!atlas) return this.burst(x, y, 0xffd23f, 10);
+    const s = this.scene.add.sprite(x, y + 24, atlas).setScale(scale / RES).setDepth(DEPTH.fx);
+    s.play(`${atlas}.${fx}.side`);
+    s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
   }
 
   syncProjectiles(list: readonly Projectile[], alpha: number) {

@@ -44,5 +44,54 @@
     "knockback": 420,
     "hitstopMs": 90,
     "damageMul": 1.35
-  }
+  },
+  "_note_ranged": "Đánh thường tầm xa theo vũ khí (bảng Hoạt ảnh: cung 6·14 nhả k3, súng 4·18 nhả k1, gậy 6·14 nhả k3, quyền trượng 8·12 nhả k4). Tốc độ đạn, tầm, hệ số sát thương [cân bằng]. Nỏ dùng thông số cung, pháo tia sáng dùng quyền trượng cho tới khi có art riêng.",
+  "ranged": {
+    "bow": {
+      "windupMs": 214,
+      "recoverMs": 214,
+      "moveFactor": 0.45,
+      "projectileSpeed": 560,
+      "rangeTiles": 7,
+      "radius": 7,
+      "damageMul": 1.0,
+      "fx": "arrow"
+    },
+    "gun": {
+      "windupMs": 56,
+      "recoverMs": 170,
+      "moveFactor": 0.6,
+      "projectileSpeed": 640,
+      "rangeTiles": 6,
+      "radius": 6,
+      "damageMul": 0.65,
+      "fx": "gun_bolt"
+    },
+    "wand": {
+      "windupMs": 214,
+      "recoverMs": 214,
+      "moveFactor": 0.45,
+      "projectileSpeed": 400,
+      "rangeTiles": 6,
+      "radius": 9,
+      "damageMul": 1.0,
+      "fx": "light_orb"
+    },
+    "scepter": {
+      "windupMs": 333,
+      "recoverMs": 333,
+      "moveFactor": 0.3,
+      "projectileSpeed": 320,
+      "rangeTiles": 7,
+      "radius": 14,
+      "damageMul": 1.5,
+      "fx": "light_orb_big"
+    }
+  },
+  "shieldBlock": {
+    "frontArcDeg": 120,
+    "damageTaken": 0.5,
+    "_note": "Có khiên + không đang đánh + đòn trực diện → tự đỡ, nhận 50% [cân bằng] (DECISIONS: clip block thay hurt)."
+  },
+  "manaRegenPerSec": 2
 }

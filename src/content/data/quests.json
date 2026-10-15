@@ -1,8 +1,163 @@
 {
-  "_note": "Nhiệm vụ mốc mở tính năng (Input 11.4, 16.2). Hệ nhiệm vụ đầy đủ ở E10.",
+  "_note": "Nhiệm vụ mốc (Input 11.4, 16.2) + mẫu nhiệm vụ phụ trong mê cung (Input 11.2). Số lượng, hệ số thưởng [cân bằng].",
   "workshop": {
-    "id": "workshop_unlock", "name": "Ánh Lửa Trong Xưởng", "requiresBoss": "moss_bear",
-    "grantFlags": ["workshop_unlocked", "recipe:moss_weapon", "recipe:moss_armor"],
+    "id": "workshop_unlock",
+    "name": "Ánh Lửa Trong Xưởng",
+    "requiresBoss": "moss_bear",
+    "grantFlags": [
+      "workshop_unlocked",
+      "recipe:moss_weapon",
+      "recipe:moss_armor"
+    ],
     "tutorialRecipe": "tutorial_moss"
-  }
+  },
+  "difficulties": [
+    {
+      "id": "medium",
+      "name": "Trung bình",
+      "rewardMul": 1.0
+    },
+    {
+      "id": "hard",
+      "name": "Khó",
+      "rewardMul": 1.25
+    },
+    {
+      "id": "very_hard",
+      "name": "Rất khó",
+      "rewardMul": 1.5
+    }
+  ],
+  "reward": {
+    "exp": {
+      "base": 60,
+      "perLevel": 22
+    },
+    "gold": {
+      "base": 30,
+      "perLevel": 12
+    }
+  },
+  "templates": [
+    {
+      "id": "light_maze",
+      "type": 9,
+      "name": "Thắp sáng mê cung",
+      "regions": [
+        "forest"
+      ],
+      "goal": "Kích hoạt {n} đèn trụ",
+      "hint": "Đèn trụ tắt là cột đá có rêu — đứng cạnh và nhấn E.",
+      "variants": {
+        "medium": {
+          "pillars": 3,
+          "guards": 0
+        },
+        "hard": {
+          "pillars": 4,
+          "guards": 2
+        },
+        "very_hard": {
+          "pillars": 5,
+          "guards": 4
+        }
+      }
+    },
+    {
+      "id": "rescue",
+      "type": 3,
+      "name": "Giải cứu người mắc kẹt",
+      "regions": [
+        "forest"
+      ],
+      "goal": "Giải cứu {n} cư dân",
+      "hint": "Hạ hết quái canh quanh lồng rồi nhấn E để mở lồng.",
+      "variants": {
+        "medium": {
+          "cages": 1,
+          "guards": 2
+        },
+        "hard": {
+          "cages": 2,
+          "guards": 2
+        },
+        "very_hard": {
+          "cages": 2,
+          "guards": 4
+        }
+      }
+    },
+    {
+      "id": "treasure",
+      "type": 1,
+      "name": "Tìm kho báu thất lạc",
+      "regions": [
+        "forest"
+      ],
+      "goal": "Tìm {n} mảnh bản đồ rồi mở rương kho báu",
+      "hint": "Mảnh bản đồ phát sáng cam — đọc đủ mảnh thì rương kho báu hiện ra.",
+      "variants": {
+        "medium": {
+          "clues": 1,
+          "guards": 0
+        },
+        "hard": {
+          "clues": 3,
+          "guards": 0
+        },
+        "very_hard": {
+          "clues": 3,
+          "guards": 3
+        }
+      }
+    },
+    {
+      "id": "supplies",
+      "type": 8,
+      "name": "Thu hồi vật tư",
+      "regions": [
+        "forest"
+      ],
+      "goal": "Nhặt {n} thùng vật tư",
+      "hint": "Thùng vật tư nằm rải rác ở các nhánh — đi qua là nhặt.",
+      "variants": {
+        "medium": {
+          "crates": 4,
+          "guards": 0
+        },
+        "hard": {
+          "crates": 6,
+          "guards": 2
+        },
+        "very_hard": {
+          "crates": 8,
+          "guards": 4
+        }
+      }
+    },
+    {
+      "id": "hunt_elite",
+      "type": 7,
+      "name": "Săn thủ lĩnh",
+      "regions": [
+        "forest"
+      ],
+      "goal": "Hạ {n} quái tinh anh",
+      "hint": "Quái tinh anh to hơn, có viền vàng — quan sát vùng cam rồi né.",
+      "variants": {
+        "medium": {
+          "elites": 1,
+          "guards": 0
+        },
+        "hard": {
+          "elites": 1,
+          "guards": 3
+        },
+        "very_hard": {
+          "elites": 2,
+          "guards": 3
+        }
+      }
+    }
+  ]
 }

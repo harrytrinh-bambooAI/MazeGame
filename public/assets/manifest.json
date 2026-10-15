@@ -83,6 +83,30 @@
       }
     },
     {
+      "key": "fx_magic",
+      "group": "fx_magic",
+      "png": {
+        "1": "atlases/fx_magic.png",
+        "2": "atlases/fx_magic@2x.png"
+      },
+      "json": {
+        "1": "atlases/fx_magic.json",
+        "2": "atlases/fx_magic@2x.json"
+      }
+    },
+    {
+      "key": "fx_ranged",
+      "group": "fx_ranged",
+      "png": {
+        "1": "atlases/fx_ranged.png",
+        "2": "atlases/fx_ranged@2x.png"
+      },
+      "json": {
+        "1": "atlases/fx_ranged.json",
+        "2": "atlases/fx_ranged@2x.json"
+      }
+    },
+    {
       "key": "guardian_f",
       "group": "guardian_f",
       "png": {
@@ -131,6 +155,126 @@
       }
     },
     {
+      "key": "mage_f-0",
+      "group": "mage_f",
+      "png": {
+        "1": "atlases/mage_f-0.png",
+        "2": "atlases/mage_f-0@2x.png"
+      },
+      "json": {
+        "1": "atlases/mage_f-0.json",
+        "2": "atlases/mage_f-0@2x.json"
+      }
+    },
+    {
+      "key": "mage_f-1",
+      "group": "mage_f",
+      "png": {
+        "1": "atlases/mage_f-1.png",
+        "2": "atlases/mage_f-1@2x.png"
+      },
+      "json": {
+        "1": "atlases/mage_f-1.json",
+        "2": "atlases/mage_f-1@2x.json"
+      }
+    },
+    {
+      "key": "mage_m-0",
+      "group": "mage_m",
+      "png": {
+        "1": "atlases/mage_m-0.png",
+        "2": "atlases/mage_m-0@2x.png"
+      },
+      "json": {
+        "1": "atlases/mage_m-0.json",
+        "2": "atlases/mage_m-0@2x.json"
+      }
+    },
+    {
+      "key": "mage_m-1",
+      "group": "mage_m",
+      "png": {
+        "1": "atlases/mage_m-1.png",
+        "2": "atlases/mage_m-1@2x.png"
+      },
+      "json": {
+        "1": "atlases/mage_m-1.json",
+        "2": "atlases/mage_m-1@2x.json"
+      }
+    },
+    {
+      "key": "pet_drone",
+      "group": "pet_drone",
+      "png": {
+        "1": "atlases/pet_drone.png",
+        "2": "atlases/pet_drone@2x.png"
+      },
+      "json": {
+        "1": "atlases/pet_drone.json",
+        "2": "atlases/pet_drone@2x.json"
+      }
+    },
+    {
+      "key": "pet_fox",
+      "group": "pet_fox",
+      "png": {
+        "1": "atlases/pet_fox.png",
+        "2": "atlases/pet_fox@2x.png"
+      },
+      "json": {
+        "1": "atlases/pet_fox.json",
+        "2": "atlases/pet_fox@2x.json"
+      }
+    },
+    {
+      "key": "pet_turtle",
+      "group": "pet_turtle",
+      "png": {
+        "1": "atlases/pet_turtle.png",
+        "2": "atlases/pet_turtle@2x.png"
+      },
+      "json": {
+        "1": "atlases/pet_turtle.json",
+        "2": "atlases/pet_turtle@2x.json"
+      }
+    },
+    {
+      "key": "props_quest",
+      "group": "props_quest",
+      "png": {
+        "1": "atlases/props_quest.png",
+        "2": "atlases/props_quest@2x.png"
+      },
+      "json": {
+        "1": "atlases/props_quest.json",
+        "2": "atlases/props_quest@2x.json"
+      }
+    },
+    {
+      "key": "ranger_f",
+      "group": "ranger_f",
+      "png": {
+        "1": "atlases/ranger_f.png",
+        "2": "atlases/ranger_f@2x.png"
+      },
+      "json": {
+        "1": "atlases/ranger_f.json",
+        "2": "atlases/ranger_f@2x.json"
+      }
+    },
+    {
+      "key": "ranger_m",
+      "group": "ranger_m",
+      "png": {
+        "1": "atlases/ranger_m.png",
+        "2": "atlases/ranger_m@2x.png"
+      },
+      "json": {
+        "1": "atlases/ranger_m.json",
+        "2": "atlases/ranger_m@2x.json"
+      }
+    },
+    {
       "key": "tiles_forest",
       "group": "tiles_forest",
       "png": {
@@ -140,6 +284,18 @@
       "json": {
         "1": "atlases/tiles_forest.json",
         "2": "atlases/tiles_forest@2x.json"
+      }
+    },
+    {
+      "key": "tiles_village",
+      "group": "tiles_village",
+      "png": {
+        "1": "atlases/tiles_village.png",
+        "2": "atlases/tiles_village@2x.png"
+      },
+      "json": {
+        "1": "atlases/tiles_village.json",
+        "2": "atlases/tiles_village@2x.json"
       }
     }
   ],
@@ -1341,6 +1497,127 @@
       "loop": false
     },
     {
+      "key": "fx_magic.fire_bolt.side",
+      "atlas": "fx_magic",
+      "frames": [
+        "fire_bolt_side/00",
+        "fire_bolt_side/01",
+        "fire_bolt_side/02",
+        "fire_bolt_side/03"
+      ],
+      "fps": 16,
+      "loop": true
+    },
+    {
+      "key": "fx_magic.fire_burst.side",
+      "atlas": "fx_magic",
+      "frames": [
+        "fire_burst_side/00",
+        "fire_burst_side/01",
+        "fire_burst_side/02",
+        "fire_burst_side/03",
+        "fire_burst_side/04",
+        "fire_burst_side/05"
+      ],
+      "fps": 20,
+      "loop": false
+    },
+    {
+      "key": "fx_magic.hit_magic.side",
+      "atlas": "fx_magic",
+      "frames": [
+        "hit_magic_side/00",
+        "hit_magic_side/01",
+        "hit_magic_side/02",
+        "hit_magic_side/03",
+        "hit_magic_side/04"
+      ],
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "key": "fx_magic.light_orb.side",
+      "atlas": "fx_magic",
+      "frames": [
+        "light_orb_side/00",
+        "light_orb_side/01",
+        "light_orb_side/02",
+        "light_orb_side/03"
+      ],
+      "fps": 14,
+      "loop": true
+    },
+    {
+      "key": "fx_magic.light_orb_big.side",
+      "atlas": "fx_magic",
+      "frames": [
+        "light_orb_big_side/00",
+        "light_orb_big_side/01",
+        "light_orb_big_side/02",
+        "light_orb_big_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "fx_magic.star_shield.side",
+      "atlas": "fx_magic",
+      "frames": [
+        "star_shield_side/00",
+        "star_shield_side/01",
+        "star_shield_side/02",
+        "star_shield_side/03",
+        "star_shield_side/04",
+        "star_shield_side/05"
+      ],
+      "fps": 14,
+      "loop": true
+    },
+    {
+      "key": "fx_ranged.arrow.side",
+      "atlas": "fx_ranged",
+      "frames": [
+        "arrow_side/00",
+        "arrow_side/01"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "fx_ranged.arrow_pierce.side",
+      "atlas": "fx_ranged",
+      "frames": [
+        "arrow_pierce_side/00",
+        "arrow_pierce_side/01",
+        "arrow_pierce_side/02",
+        "arrow_pierce_side/03"
+      ],
+      "fps": 16,
+      "loop": true
+    },
+    {
+      "key": "fx_ranged.gun_bolt.side",
+      "atlas": "fx_ranged",
+      "frames": [
+        "gun_bolt_side/00",
+        "gun_bolt_side/01"
+      ],
+      "fps": 18,
+      "loop": true
+    },
+    {
+      "key": "fx_ranged.hit_ranger.side",
+      "atlas": "fx_ranged",
+      "frames": [
+        "hit_ranger_side/00",
+        "hit_ranger_side/01",
+        "hit_ranger_side/02",
+        "hit_ranger_side/03"
+      ],
+      "fps": 24,
+      "loop": false
+    },
+    {
       "key": "guardian_f.attack_hammer.down",
       "atlas": "guardian_f",
       "frames": [
@@ -2149,14 +2426,2333 @@
         "0": "step",
         "4": "step"
       }
+    },
+    {
+      "key": "mage_f.attack_scepter.down",
+      "atlas": "mage_f-0",
+      "frames": [
+        "attack_scepter_down/00",
+        "attack_scepter_down/01",
+        "attack_scepter_down/02",
+        "attack_scepter_down/03",
+        "attack_scepter_down/04",
+        "attack_scepter_down/05",
+        "attack_scepter_down/06",
+        "attack_scepter_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_f.attack_scepter.side",
+      "atlas": "mage_f-0",
+      "frames": [
+        "attack_scepter_side/00",
+        "attack_scepter_side/01",
+        "attack_scepter_side/02",
+        "attack_scepter_side/03",
+        "attack_scepter_side/04",
+        "attack_scepter_side/05",
+        "attack_scepter_side/06",
+        "attack_scepter_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_f.attack_scepter.up",
+      "atlas": "mage_f-0",
+      "frames": [
+        "attack_scepter_up/00",
+        "attack_scepter_up/01",
+        "attack_scepter_up/02",
+        "attack_scepter_up/03",
+        "attack_scepter_up/04",
+        "attack_scepter_up/05",
+        "attack_scepter_up/06",
+        "attack_scepter_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_f.attack_wand.down",
+      "atlas": "mage_f-0",
+      "frames": [
+        "attack_wand_down/00",
+        "attack_wand_down/01",
+        "attack_wand_down/02",
+        "attack_wand_down/03",
+        "attack_wand_down/04",
+        "attack_wand_down/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "mage_f.attack_wand.side",
+      "atlas": "mage_f-0",
+      "frames": [
+        "attack_wand_side/00",
+        "attack_wand_side/01",
+        "attack_wand_side/02",
+        "attack_wand_side/03",
+        "attack_wand_side/04",
+        "attack_wand_side/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "mage_f.attack_wand.up",
+      "atlas": "mage_f-0",
+      "frames": [
+        "attack_wand_up/00",
+        "attack_wand_up/01",
+        "attack_wand_up/02",
+        "attack_wand_up/03",
+        "attack_wand_up/04",
+        "attack_wand_up/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "mage_f.block.down",
+      "atlas": "mage_f-0",
+      "frames": [
+        "block_down/00",
+        "block_down/01",
+        "block_down/02",
+        "block_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "mage_f.block.side",
+      "atlas": "mage_f-0",
+      "frames": [
+        "block_side/00",
+        "block_side/01",
+        "block_side/02",
+        "block_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "mage_f.block.up",
+      "atlas": "mage_f-0",
+      "frames": [
+        "block_up/00",
+        "block_up/01",
+        "block_up/02",
+        "block_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "mage_f.hurt.down",
+      "atlas": "mage_f-0",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "mage_f.hurt.side",
+      "atlas": "mage_f-0",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "mage_f.hurt.up",
+      "atlas": "mage_f-0",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "mage_f.idle.down",
+      "atlas": "mage_f-0",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_f.idle.side",
+      "atlas": "mage_f-0",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_f.idle.up",
+      "atlas": "mage_f-0",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_f.idle_scepter.down",
+      "atlas": "mage_f-0",
+      "frames": [
+        "idle_scepter_down/00",
+        "idle_scepter_down/01",
+        "idle_scepter_down/02",
+        "idle_scepter_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_f.idle_scepter.side",
+      "atlas": "mage_f-0",
+      "frames": [
+        "idle_scepter_side/00",
+        "idle_scepter_side/01",
+        "idle_scepter_side/02",
+        "idle_scepter_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_f.idle_scepter.up",
+      "atlas": "mage_f-0",
+      "frames": [
+        "idle_scepter_up/00",
+        "idle_scepter_up/01",
+        "idle_scepter_up/02",
+        "idle_scepter_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_f.levelup.down",
+      "atlas": "mage_f-0",
+      "frames": [
+        "levelup_down/00",
+        "levelup_down/01",
+        "levelup_down/02",
+        "levelup_down/03",
+        "levelup_down/04",
+        "levelup_down/05",
+        "levelup_down/06",
+        "levelup_down/07"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "mage_f.rescued.down",
+      "atlas": "mage_f-0",
+      "frames": [
+        "rescued_down/00",
+        "rescued_down/01",
+        "rescued_down/02",
+        "rescued_down/03",
+        "rescued_down/04",
+        "rescued_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "mage_f.run.down",
+      "atlas": "mage_f-0",
+      "frames": [
+        "run_down/00",
+        "run_down/01",
+        "run_down/02",
+        "run_down/03",
+        "run_down/04",
+        "run_down/05",
+        "run_down/06",
+        "run_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_f.run.side",
+      "atlas": "mage_f-0",
+      "frames": [
+        "run_side/00",
+        "run_side/01",
+        "run_side/02",
+        "run_side/03",
+        "run_side/04",
+        "run_side/05",
+        "run_side/06",
+        "run_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_f.run.up",
+      "atlas": "mage_f-0",
+      "frames": [
+        "run_up/00",
+        "run_up/01",
+        "run_up/02",
+        "run_up/03",
+        "run_up/04",
+        "run_up/05",
+        "run_up/06",
+        "run_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_f.run_scepter.down",
+      "atlas": "mage_f-0",
+      "frames": [
+        "run_scepter_down/00",
+        "run_scepter_down/01",
+        "run_scepter_down/02",
+        "run_scepter_down/03",
+        "run_scepter_down/04",
+        "run_scepter_down/05",
+        "run_scepter_down/06",
+        "run_scepter_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_f.run_scepter.side",
+      "atlas": "mage_f-0",
+      "frames": [
+        "run_scepter_side/00",
+        "run_scepter_side/01",
+        "run_scepter_side/02",
+        "run_scepter_side/03",
+        "run_scepter_side/04",
+        "run_scepter_side/05",
+        "run_scepter_side/06",
+        "run_scepter_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_f.run_scepter.up",
+      "atlas": "mage_f-0",
+      "frames": [
+        "run_scepter_up/00",
+        "run_scepter_up/01",
+        "run_scepter_up/02",
+        "run_scepter_up/03",
+        "run_scepter_up/04",
+        "run_scepter_up/05",
+        "run_scepter_up/06",
+        "run_scepter_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_f.skill_cast.down",
+      "atlas": "mage_f-0",
+      "frames": [
+        "skill_cast_down/00",
+        "skill_cast_down/01",
+        "skill_cast_down/02",
+        "skill_cast_down/03",
+        "skill_cast_down/04",
+        "skill_cast_down/05",
+        "skill_cast_down/06",
+        "skill_cast_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_f.skill_cast.side",
+      "atlas": "mage_f-0",
+      "frames": [
+        "skill_cast_side/00",
+        "skill_cast_side/01",
+        "skill_cast_side/02",
+        "skill_cast_side/03",
+        "skill_cast_side/04",
+        "skill_cast_side/05",
+        "skill_cast_side/06",
+        "skill_cast_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_f.skill_cast.up",
+      "atlas": "mage_f-1",
+      "frames": [
+        "skill_cast_up/00",
+        "skill_cast_up/01",
+        "skill_cast_up/02",
+        "skill_cast_up/03",
+        "skill_cast_up/04",
+        "skill_cast_up/05",
+        "skill_cast_up/06",
+        "skill_cast_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_m.attack_scepter.down",
+      "atlas": "mage_m-0",
+      "frames": [
+        "attack_scepter_down/00",
+        "attack_scepter_down/01",
+        "attack_scepter_down/02",
+        "attack_scepter_down/03",
+        "attack_scepter_down/04",
+        "attack_scepter_down/05",
+        "attack_scepter_down/06",
+        "attack_scepter_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_m.attack_scepter.side",
+      "atlas": "mage_m-0",
+      "frames": [
+        "attack_scepter_side/00",
+        "attack_scepter_side/01",
+        "attack_scepter_side/02",
+        "attack_scepter_side/03",
+        "attack_scepter_side/04",
+        "attack_scepter_side/05",
+        "attack_scepter_side/06",
+        "attack_scepter_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_m.attack_scepter.up",
+      "atlas": "mage_m-0",
+      "frames": [
+        "attack_scepter_up/00",
+        "attack_scepter_up/01",
+        "attack_scepter_up/02",
+        "attack_scepter_up/03",
+        "attack_scepter_up/04",
+        "attack_scepter_up/05",
+        "attack_scepter_up/06",
+        "attack_scepter_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_m.attack_wand.down",
+      "atlas": "mage_m-0",
+      "frames": [
+        "attack_wand_down/00",
+        "attack_wand_down/01",
+        "attack_wand_down/02",
+        "attack_wand_down/03",
+        "attack_wand_down/04",
+        "attack_wand_down/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "mage_m.attack_wand.side",
+      "atlas": "mage_m-0",
+      "frames": [
+        "attack_wand_side/00",
+        "attack_wand_side/01",
+        "attack_wand_side/02",
+        "attack_wand_side/03",
+        "attack_wand_side/04",
+        "attack_wand_side/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "mage_m.attack_wand.up",
+      "atlas": "mage_m-0",
+      "frames": [
+        "attack_wand_up/00",
+        "attack_wand_up/01",
+        "attack_wand_up/02",
+        "attack_wand_up/03",
+        "attack_wand_up/04",
+        "attack_wand_up/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "mage_m.block.down",
+      "atlas": "mage_m-0",
+      "frames": [
+        "block_down/00",
+        "block_down/01",
+        "block_down/02",
+        "block_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "mage_m.block.side",
+      "atlas": "mage_m-0",
+      "frames": [
+        "block_side/00",
+        "block_side/01",
+        "block_side/02",
+        "block_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "mage_m.block.up",
+      "atlas": "mage_m-0",
+      "frames": [
+        "block_up/00",
+        "block_up/01",
+        "block_up/02",
+        "block_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "mage_m.hurt.down",
+      "atlas": "mage_m-0",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "mage_m.hurt.side",
+      "atlas": "mage_m-0",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "mage_m.hurt.up",
+      "atlas": "mage_m-0",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "mage_m.idle.down",
+      "atlas": "mage_m-0",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_m.idle.side",
+      "atlas": "mage_m-0",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_m.idle.up",
+      "atlas": "mage_m-0",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_m.idle_scepter.down",
+      "atlas": "mage_m-0",
+      "frames": [
+        "idle_scepter_down/00",
+        "idle_scepter_down/01",
+        "idle_scepter_down/02",
+        "idle_scepter_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_m.idle_scepter.side",
+      "atlas": "mage_m-0",
+      "frames": [
+        "idle_scepter_side/00",
+        "idle_scepter_side/01",
+        "idle_scepter_side/02",
+        "idle_scepter_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_m.idle_scepter.up",
+      "atlas": "mage_m-0",
+      "frames": [
+        "idle_scepter_up/00",
+        "idle_scepter_up/01",
+        "idle_scepter_up/02",
+        "idle_scepter_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "mage_m.levelup.down",
+      "atlas": "mage_m-0",
+      "frames": [
+        "levelup_down/00",
+        "levelup_down/01",
+        "levelup_down/02",
+        "levelup_down/03",
+        "levelup_down/04",
+        "levelup_down/05",
+        "levelup_down/06",
+        "levelup_down/07"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "mage_m.rescued.down",
+      "atlas": "mage_m-0",
+      "frames": [
+        "rescued_down/00",
+        "rescued_down/01",
+        "rescued_down/02",
+        "rescued_down/03",
+        "rescued_down/04",
+        "rescued_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "mage_m.run.down",
+      "atlas": "mage_m-0",
+      "frames": [
+        "run_down/00",
+        "run_down/01",
+        "run_down/02",
+        "run_down/03",
+        "run_down/04",
+        "run_down/05",
+        "run_down/06",
+        "run_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_m.run.side",
+      "atlas": "mage_m-0",
+      "frames": [
+        "run_side/00",
+        "run_side/01",
+        "run_side/02",
+        "run_side/03",
+        "run_side/04",
+        "run_side/05",
+        "run_side/06",
+        "run_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_m.run.up",
+      "atlas": "mage_m-0",
+      "frames": [
+        "run_up/00",
+        "run_up/01",
+        "run_up/02",
+        "run_up/03",
+        "run_up/04",
+        "run_up/05",
+        "run_up/06",
+        "run_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_m.run_scepter.down",
+      "atlas": "mage_m-0",
+      "frames": [
+        "run_scepter_down/00",
+        "run_scepter_down/01",
+        "run_scepter_down/02",
+        "run_scepter_down/03",
+        "run_scepter_down/04",
+        "run_scepter_down/05",
+        "run_scepter_down/06",
+        "run_scepter_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_m.run_scepter.side",
+      "atlas": "mage_m-0",
+      "frames": [
+        "run_scepter_side/00",
+        "run_scepter_side/01",
+        "run_scepter_side/02",
+        "run_scepter_side/03",
+        "run_scepter_side/04",
+        "run_scepter_side/05",
+        "run_scepter_side/06",
+        "run_scepter_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_m.run_scepter.up",
+      "atlas": "mage_m-0",
+      "frames": [
+        "run_scepter_up/00",
+        "run_scepter_up/01",
+        "run_scepter_up/02",
+        "run_scepter_up/03",
+        "run_scepter_up/04",
+        "run_scepter_up/05",
+        "run_scepter_up/06",
+        "run_scepter_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "mage_m.skill_cast.down",
+      "atlas": "mage_m-0",
+      "frames": [
+        "skill_cast_down/00",
+        "skill_cast_down/01",
+        "skill_cast_down/02",
+        "skill_cast_down/03",
+        "skill_cast_down/04",
+        "skill_cast_down/05",
+        "skill_cast_down/06",
+        "skill_cast_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_m.skill_cast.side",
+      "atlas": "mage_m-0",
+      "frames": [
+        "skill_cast_side/00",
+        "skill_cast_side/01",
+        "skill_cast_side/02",
+        "skill_cast_side/03",
+        "skill_cast_side/04",
+        "skill_cast_side/05",
+        "skill_cast_side/06",
+        "skill_cast_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "mage_m.skill_cast.up",
+      "atlas": "mage_m-1",
+      "frames": [
+        "skill_cast_up/00",
+        "skill_cast_up/01",
+        "skill_cast_up/02",
+        "skill_cast_up/03",
+        "skill_cast_up/04",
+        "skill_cast_up/05",
+        "skill_cast_up/06",
+        "skill_cast_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "pet_drone.alert.down",
+      "atlas": "pet_drone",
+      "frames": [
+        "alert_down/00",
+        "alert_down/01",
+        "alert_down/02",
+        "alert_down/03",
+        "alert_down/04",
+        "alert_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "pet_drone.beam.down",
+      "atlas": "pet_drone",
+      "frames": [
+        "beam_down/00",
+        "beam_down/01",
+        "beam_down/02",
+        "beam_down/03",
+        "beam_down/04",
+        "beam_down/05"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "pet_drone.beam.side",
+      "atlas": "pet_drone",
+      "frames": [
+        "beam_side/00",
+        "beam_side/01",
+        "beam_side/02",
+        "beam_side/03",
+        "beam_side/04",
+        "beam_side/05"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "pet_drone.beam.up",
+      "atlas": "pet_drone",
+      "frames": [
+        "beam_up/00",
+        "beam_up/01",
+        "beam_up/02",
+        "beam_up/03",
+        "beam_up/04",
+        "beam_up/05"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "pet_drone.idle.down",
+      "atlas": "pet_drone",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03",
+        "idle_down/04",
+        "idle_down/05",
+        "idle_down/06",
+        "idle_down/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "pet_drone.idle.side",
+      "atlas": "pet_drone",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03",
+        "idle_side/04",
+        "idle_side/05",
+        "idle_side/06",
+        "idle_side/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "pet_drone.idle.up",
+      "atlas": "pet_drone",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03",
+        "idle_up/04",
+        "idle_up/05",
+        "idle_up/06",
+        "idle_up/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "pet_drone.move.down",
+      "atlas": "pet_drone",
+      "frames": [
+        "move_down/00",
+        "move_down/01",
+        "move_down/02",
+        "move_down/03",
+        "move_down/04",
+        "move_down/05",
+        "move_down/06",
+        "move_down/07"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "pet_drone.move.side",
+      "atlas": "pet_drone",
+      "frames": [
+        "move_side/00",
+        "move_side/01",
+        "move_side/02",
+        "move_side/03",
+        "move_side/04",
+        "move_side/05",
+        "move_side/06",
+        "move_side/07"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "pet_drone.move.up",
+      "atlas": "pet_drone",
+      "frames": [
+        "move_up/00",
+        "move_up/01",
+        "move_up/02",
+        "move_up/03",
+        "move_up/04",
+        "move_up/05",
+        "move_up/06",
+        "move_up/07"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "pet_fox.alert.down",
+      "atlas": "pet_fox",
+      "frames": [
+        "alert_down/00",
+        "alert_down/01",
+        "alert_down/02",
+        "alert_down/03",
+        "alert_down/04",
+        "alert_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "pet_fox.beam.down",
+      "atlas": "pet_fox",
+      "frames": [
+        "beam_down/00",
+        "beam_down/01",
+        "beam_down/02",
+        "beam_down/03",
+        "beam_down/04",
+        "beam_down/05"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "pet_fox.beam.side",
+      "atlas": "pet_fox",
+      "frames": [
+        "beam_side/00",
+        "beam_side/01",
+        "beam_side/02",
+        "beam_side/03",
+        "beam_side/04",
+        "beam_side/05"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "pet_fox.beam.up",
+      "atlas": "pet_fox",
+      "frames": [
+        "beam_up/00",
+        "beam_up/01",
+        "beam_up/02",
+        "beam_up/03",
+        "beam_up/04",
+        "beam_up/05"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "pet_fox.idle.down",
+      "atlas": "pet_fox",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03",
+        "idle_down/04",
+        "idle_down/05",
+        "idle_down/06",
+        "idle_down/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "pet_fox.idle.side",
+      "atlas": "pet_fox",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03",
+        "idle_side/04",
+        "idle_side/05",
+        "idle_side/06",
+        "idle_side/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "pet_fox.idle.up",
+      "atlas": "pet_fox",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03",
+        "idle_up/04",
+        "idle_up/05",
+        "idle_up/06",
+        "idle_up/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "pet_fox.move.down",
+      "atlas": "pet_fox",
+      "frames": [
+        "move_down/00",
+        "move_down/01",
+        "move_down/02",
+        "move_down/03",
+        "move_down/04",
+        "move_down/05",
+        "move_down/06",
+        "move_down/07"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "pet_fox.move.side",
+      "atlas": "pet_fox",
+      "frames": [
+        "move_side/00",
+        "move_side/01",
+        "move_side/02",
+        "move_side/03",
+        "move_side/04",
+        "move_side/05",
+        "move_side/06",
+        "move_side/07"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "pet_fox.move.up",
+      "atlas": "pet_fox",
+      "frames": [
+        "move_up/00",
+        "move_up/01",
+        "move_up/02",
+        "move_up/03",
+        "move_up/04",
+        "move_up/05",
+        "move_up/06",
+        "move_up/07"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "pet_turtle.alert.down",
+      "atlas": "pet_turtle",
+      "frames": [
+        "alert_down/00",
+        "alert_down/01",
+        "alert_down/02",
+        "alert_down/03",
+        "alert_down/04",
+        "alert_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "pet_turtle.beam.down",
+      "atlas": "pet_turtle",
+      "frames": [
+        "beam_down/00",
+        "beam_down/01",
+        "beam_down/02",
+        "beam_down/03",
+        "beam_down/04",
+        "beam_down/05"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "pet_turtle.beam.side",
+      "atlas": "pet_turtle",
+      "frames": [
+        "beam_side/00",
+        "beam_side/01",
+        "beam_side/02",
+        "beam_side/03",
+        "beam_side/04",
+        "beam_side/05"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "pet_turtle.beam.up",
+      "atlas": "pet_turtle",
+      "frames": [
+        "beam_up/00",
+        "beam_up/01",
+        "beam_up/02",
+        "beam_up/03",
+        "beam_up/04",
+        "beam_up/05"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "pet_turtle.idle.down",
+      "atlas": "pet_turtle",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03",
+        "idle_down/04",
+        "idle_down/05",
+        "idle_down/06",
+        "idle_down/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "pet_turtle.idle.side",
+      "atlas": "pet_turtle",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03",
+        "idle_side/04",
+        "idle_side/05",
+        "idle_side/06",
+        "idle_side/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "pet_turtle.idle.up",
+      "atlas": "pet_turtle",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03",
+        "idle_up/04",
+        "idle_up/05",
+        "idle_up/06",
+        "idle_up/07"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "pet_turtle.move.down",
+      "atlas": "pet_turtle",
+      "frames": [
+        "move_down/00",
+        "move_down/01",
+        "move_down/02",
+        "move_down/03",
+        "move_down/04",
+        "move_down/05",
+        "move_down/06",
+        "move_down/07"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "pet_turtle.move.side",
+      "atlas": "pet_turtle",
+      "frames": [
+        "move_side/00",
+        "move_side/01",
+        "move_side/02",
+        "move_side/03",
+        "move_side/04",
+        "move_side/05",
+        "move_side/06",
+        "move_side/07"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "pet_turtle.move.up",
+      "atlas": "pet_turtle",
+      "frames": [
+        "move_up/00",
+        "move_up/01",
+        "move_up/02",
+        "move_up/03",
+        "move_up/04",
+        "move_up/05",
+        "move_up/06",
+        "move_up/07"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "ranger_f.attack_bow.down",
+      "atlas": "ranger_f",
+      "frames": [
+        "attack_bow_down/00",
+        "attack_bow_down/01",
+        "attack_bow_down/02",
+        "attack_bow_down/03",
+        "attack_bow_down/04",
+        "attack_bow_down/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "ranger_f.attack_bow.side",
+      "atlas": "ranger_f",
+      "frames": [
+        "attack_bow_side/00",
+        "attack_bow_side/01",
+        "attack_bow_side/02",
+        "attack_bow_side/03",
+        "attack_bow_side/04",
+        "attack_bow_side/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "ranger_f.attack_bow.up",
+      "atlas": "ranger_f",
+      "frames": [
+        "attack_bow_up/00",
+        "attack_bow_up/01",
+        "attack_bow_up/02",
+        "attack_bow_up/03",
+        "attack_bow_up/04",
+        "attack_bow_up/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "ranger_f.attack_gun.down",
+      "atlas": "ranger_f",
+      "frames": [
+        "attack_gun_down/00",
+        "attack_gun_down/01",
+        "attack_gun_down/02",
+        "attack_gun_down/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "ranger_f.attack_gun.side",
+      "atlas": "ranger_f",
+      "frames": [
+        "attack_gun_side/00",
+        "attack_gun_side/01",
+        "attack_gun_side/02",
+        "attack_gun_side/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "ranger_f.attack_gun.up",
+      "atlas": "ranger_f",
+      "frames": [
+        "attack_gun_up/00",
+        "attack_gun_up/01",
+        "attack_gun_up/02",
+        "attack_gun_up/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "ranger_f.block.down",
+      "atlas": "ranger_f",
+      "frames": [
+        "block_down/00",
+        "block_down/01",
+        "block_down/02",
+        "block_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "ranger_f.block.side",
+      "atlas": "ranger_f",
+      "frames": [
+        "block_side/00",
+        "block_side/01",
+        "block_side/02",
+        "block_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "ranger_f.block.up",
+      "atlas": "ranger_f",
+      "frames": [
+        "block_up/00",
+        "block_up/01",
+        "block_up/02",
+        "block_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "ranger_f.hurt.down",
+      "atlas": "ranger_f",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "ranger_f.hurt.side",
+      "atlas": "ranger_f",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "ranger_f.hurt.up",
+      "atlas": "ranger_f",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "ranger_f.idle.down",
+      "atlas": "ranger_f",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "ranger_f.idle.side",
+      "atlas": "ranger_f",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "ranger_f.idle.up",
+      "atlas": "ranger_f",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "ranger_f.idle_gun.down",
+      "atlas": "ranger_f",
+      "frames": [
+        "idle_gun_down/00",
+        "idle_gun_down/01",
+        "idle_gun_down/02",
+        "idle_gun_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "ranger_f.idle_gun.side",
+      "atlas": "ranger_f",
+      "frames": [
+        "idle_gun_side/00",
+        "idle_gun_side/01",
+        "idle_gun_side/02",
+        "idle_gun_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "ranger_f.idle_gun.up",
+      "atlas": "ranger_f",
+      "frames": [
+        "idle_gun_up/00",
+        "idle_gun_up/01",
+        "idle_gun_up/02",
+        "idle_gun_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "ranger_f.levelup.down",
+      "atlas": "ranger_f",
+      "frames": [
+        "levelup_down/00",
+        "levelup_down/01",
+        "levelup_down/02",
+        "levelup_down/03",
+        "levelup_down/04",
+        "levelup_down/05",
+        "levelup_down/06",
+        "levelup_down/07"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "ranger_f.rescued.down",
+      "atlas": "ranger_f",
+      "frames": [
+        "rescued_down/00",
+        "rescued_down/01",
+        "rescued_down/02",
+        "rescued_down/03",
+        "rescued_down/04",
+        "rescued_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "ranger_f.run.down",
+      "atlas": "ranger_f",
+      "frames": [
+        "run_down/00",
+        "run_down/01",
+        "run_down/02",
+        "run_down/03",
+        "run_down/04",
+        "run_down/05",
+        "run_down/06",
+        "run_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "ranger_f.run.side",
+      "atlas": "ranger_f",
+      "frames": [
+        "run_side/00",
+        "run_side/01",
+        "run_side/02",
+        "run_side/03",
+        "run_side/04",
+        "run_side/05",
+        "run_side/06",
+        "run_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "ranger_f.run.up",
+      "atlas": "ranger_f",
+      "frames": [
+        "run_up/00",
+        "run_up/01",
+        "run_up/02",
+        "run_up/03",
+        "run_up/04",
+        "run_up/05",
+        "run_up/06",
+        "run_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "ranger_f.run_gun.down",
+      "atlas": "ranger_f",
+      "frames": [
+        "run_gun_down/00",
+        "run_gun_down/01",
+        "run_gun_down/02",
+        "run_gun_down/03",
+        "run_gun_down/04",
+        "run_gun_down/05",
+        "run_gun_down/06",
+        "run_gun_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "ranger_f.run_gun.side",
+      "atlas": "ranger_f",
+      "frames": [
+        "run_gun_side/00",
+        "run_gun_side/01",
+        "run_gun_side/02",
+        "run_gun_side/03",
+        "run_gun_side/04",
+        "run_gun_side/05",
+        "run_gun_side/06",
+        "run_gun_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "ranger_f.run_gun.up",
+      "atlas": "ranger_f",
+      "frames": [
+        "run_gun_up/00",
+        "run_gun_up/01",
+        "run_gun_up/02",
+        "run_gun_up/03",
+        "run_gun_up/04",
+        "run_gun_up/05",
+        "run_gun_up/06",
+        "run_gun_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "ranger_f.skill_bow.down",
+      "atlas": "ranger_f",
+      "frames": [
+        "skill_bow_down/00",
+        "skill_bow_down/01",
+        "skill_bow_down/02",
+        "skill_bow_down/03",
+        "skill_bow_down/04",
+        "skill_bow_down/05",
+        "skill_bow_down/06",
+        "skill_bow_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "ranger_f.skill_bow.side",
+      "atlas": "ranger_f",
+      "frames": [
+        "skill_bow_side/00",
+        "skill_bow_side/01",
+        "skill_bow_side/02",
+        "skill_bow_side/03",
+        "skill_bow_side/04",
+        "skill_bow_side/05",
+        "skill_bow_side/06",
+        "skill_bow_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "ranger_f.skill_bow.up",
+      "atlas": "ranger_f",
+      "frames": [
+        "skill_bow_up/00",
+        "skill_bow_up/01",
+        "skill_bow_up/02",
+        "skill_bow_up/03",
+        "skill_bow_up/04",
+        "skill_bow_up/05",
+        "skill_bow_up/06",
+        "skill_bow_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "ranger_m.attack_bow.down",
+      "atlas": "ranger_m",
+      "frames": [
+        "attack_bow_down/00",
+        "attack_bow_down/01",
+        "attack_bow_down/02",
+        "attack_bow_down/03",
+        "attack_bow_down/04",
+        "attack_bow_down/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "ranger_m.attack_bow.side",
+      "atlas": "ranger_m",
+      "frames": [
+        "attack_bow_side/00",
+        "attack_bow_side/01",
+        "attack_bow_side/02",
+        "attack_bow_side/03",
+        "attack_bow_side/04",
+        "attack_bow_side/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "ranger_m.attack_bow.up",
+      "atlas": "ranger_m",
+      "frames": [
+        "attack_bow_up/00",
+        "attack_bow_up/01",
+        "attack_bow_up/02",
+        "attack_bow_up/03",
+        "attack_bow_up/04",
+        "attack_bow_up/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "3": "release"
+      }
+    },
+    {
+      "key": "ranger_m.attack_gun.down",
+      "atlas": "ranger_m",
+      "frames": [
+        "attack_gun_down/00",
+        "attack_gun_down/01",
+        "attack_gun_down/02",
+        "attack_gun_down/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "ranger_m.attack_gun.side",
+      "atlas": "ranger_m",
+      "frames": [
+        "attack_gun_side/00",
+        "attack_gun_side/01",
+        "attack_gun_side/02",
+        "attack_gun_side/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "ranger_m.attack_gun.up",
+      "atlas": "ranger_m",
+      "frames": [
+        "attack_gun_up/00",
+        "attack_gun_up/01",
+        "attack_gun_up/02",
+        "attack_gun_up/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "ranger_m.block.down",
+      "atlas": "ranger_m",
+      "frames": [
+        "block_down/00",
+        "block_down/01",
+        "block_down/02",
+        "block_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "ranger_m.block.side",
+      "atlas": "ranger_m",
+      "frames": [
+        "block_side/00",
+        "block_side/01",
+        "block_side/02",
+        "block_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "ranger_m.block.up",
+      "atlas": "ranger_m",
+      "frames": [
+        "block_up/00",
+        "block_up/01",
+        "block_up/02",
+        "block_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "ranger_m.hurt.down",
+      "atlas": "ranger_m",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "ranger_m.hurt.side",
+      "atlas": "ranger_m",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "ranger_m.hurt.up",
+      "atlas": "ranger_m",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "ranger_m.idle.down",
+      "atlas": "ranger_m",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "ranger_m.idle.side",
+      "atlas": "ranger_m",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "ranger_m.idle.up",
+      "atlas": "ranger_m",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "ranger_m.idle_gun.down",
+      "atlas": "ranger_m",
+      "frames": [
+        "idle_gun_down/00",
+        "idle_gun_down/01",
+        "idle_gun_down/02",
+        "idle_gun_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "ranger_m.idle_gun.side",
+      "atlas": "ranger_m",
+      "frames": [
+        "idle_gun_side/00",
+        "idle_gun_side/01",
+        "idle_gun_side/02",
+        "idle_gun_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "ranger_m.idle_gun.up",
+      "atlas": "ranger_m",
+      "frames": [
+        "idle_gun_up/00",
+        "idle_gun_up/01",
+        "idle_gun_up/02",
+        "idle_gun_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "ranger_m.levelup.down",
+      "atlas": "ranger_m",
+      "frames": [
+        "levelup_down/00",
+        "levelup_down/01",
+        "levelup_down/02",
+        "levelup_down/03",
+        "levelup_down/04",
+        "levelup_down/05",
+        "levelup_down/06",
+        "levelup_down/07"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "ranger_m.rescued.down",
+      "atlas": "ranger_m",
+      "frames": [
+        "rescued_down/00",
+        "rescued_down/01",
+        "rescued_down/02",
+        "rescued_down/03",
+        "rescued_down/04",
+        "rescued_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "ranger_m.run.down",
+      "atlas": "ranger_m",
+      "frames": [
+        "run_down/00",
+        "run_down/01",
+        "run_down/02",
+        "run_down/03",
+        "run_down/04",
+        "run_down/05",
+        "run_down/06",
+        "run_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "ranger_m.run.side",
+      "atlas": "ranger_m",
+      "frames": [
+        "run_side/00",
+        "run_side/01",
+        "run_side/02",
+        "run_side/03",
+        "run_side/04",
+        "run_side/05",
+        "run_side/06",
+        "run_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "ranger_m.run.up",
+      "atlas": "ranger_m",
+      "frames": [
+        "run_up/00",
+        "run_up/01",
+        "run_up/02",
+        "run_up/03",
+        "run_up/04",
+        "run_up/05",
+        "run_up/06",
+        "run_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "ranger_m.run_gun.down",
+      "atlas": "ranger_m",
+      "frames": [
+        "run_gun_down/00",
+        "run_gun_down/01",
+        "run_gun_down/02",
+        "run_gun_down/03",
+        "run_gun_down/04",
+        "run_gun_down/05",
+        "run_gun_down/06",
+        "run_gun_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "ranger_m.run_gun.side",
+      "atlas": "ranger_m",
+      "frames": [
+        "run_gun_side/00",
+        "run_gun_side/01",
+        "run_gun_side/02",
+        "run_gun_side/03",
+        "run_gun_side/04",
+        "run_gun_side/05",
+        "run_gun_side/06",
+        "run_gun_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "ranger_m.run_gun.up",
+      "atlas": "ranger_m",
+      "frames": [
+        "run_gun_up/00",
+        "run_gun_up/01",
+        "run_gun_up/02",
+        "run_gun_up/03",
+        "run_gun_up/04",
+        "run_gun_up/05",
+        "run_gun_up/06",
+        "run_gun_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "ranger_m.skill_bow.down",
+      "atlas": "ranger_m",
+      "frames": [
+        "skill_bow_down/00",
+        "skill_bow_down/01",
+        "skill_bow_down/02",
+        "skill_bow_down/03",
+        "skill_bow_down/04",
+        "skill_bow_down/05",
+        "skill_bow_down/06",
+        "skill_bow_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "ranger_m.skill_bow.side",
+      "atlas": "ranger_m",
+      "frames": [
+        "skill_bow_side/00",
+        "skill_bow_side/01",
+        "skill_bow_side/02",
+        "skill_bow_side/03",
+        "skill_bow_side/04",
+        "skill_bow_side/05",
+        "skill_bow_side/06",
+        "skill_bow_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "ranger_m.skill_bow.up",
+      "atlas": "ranger_m",
+      "frames": [
+        "skill_bow_up/00",
+        "skill_bow_up/01",
+        "skill_bow_up/02",
+        "skill_bow_up/03",
+        "skill_bow_up/04",
+        "skill_bow_up/05",
+        "skill_bow_up/06",
+        "skill_bow_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
     }
   ],
   "bundles": {
     "core": [
+      "fx_magic",
+      "fx_ranged",
       "guardian_f",
       "guardian_m",
       "icons_core",
-      "icons_items"
+      "icons_items",
+      "mage_f-0",
+      "mage_f-1",
+      "mage_m-0",
+      "mage_m-1",
+      "pet_drone",
+      "pet_fox",
+      "pet_turtle",
+      "ranger_f",
+      "ranger_m",
+      "tiles_village"
     ],
     "forest": [
       "boss_moss_bear-0",
@@ -2165,6 +4761,7 @@
       "creep_bo_phao",
       "creep_soi_thep",
       "creep_te_te",
+      "props_quest",
       "tiles_forest"
     ]
   }

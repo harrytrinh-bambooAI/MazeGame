@@ -2,7 +2,7 @@
 // một lần, tải lại game hay gửi lại lệnh không nhận trùng (LOOT-02). Số thưởng do domain tính, không tin client.
 // Quy trình (Input 13.3): tạo sự kiện → ghi vàng/EXP/vật phẩm → phân loại → kiểm bảo vệ → tự bán món đủ điều kiện
 // → ghi giao dịch + tóm tắt "Đã nhặt N món · Giữ X · Tự bán Y · +Z vàng" (14.6).
-import type { LootSourceKind, RarityId, SlotId } from '@/content';
+import type { LootSourceKind, QuestDifficulty, RarityId, SlotId } from '@/content';
 import { autosellVerdict } from '../autosell/autosell';
 import { clampEnemyLevel, enemyExp, enemyRegion } from '../combat/enemyStats';
 import { bossFlag } from '../craft/craft';
@@ -16,7 +16,10 @@ import { applyExp } from './characterCommands';
 import { fail, type BaseCommand, type CommandHandler } from './types';
 
 export type RewardSource =
-  | { kind: 'enemy'; key: string; enemyId: string; level: number }
+  /** elite: quái tinh anh do nhiệm vụ "Săn thủ lĩnh" đặt (thưởng & loot bậc tinh anh). */
+  | { kind: 'enemy'; key: string; enemyId: string; level: number; elite?: boolean }
+  /** Hoàn thành nhiệm vụ phụ trong mê cung (Input 11.3): thưởng theo mẫu × độ khó; rương nhiệm vụ = bảng kho báu. */
+  | { kind: 'quest'; key: string; templateId: string; difficulty: QuestDifficulty; regionId: string; level: number }
   /** tier 'treasure' = rương nhiệm vụ/kho báu lớn (bảng 13.2). */
   | { kind: 'chest'; key: string; regionId: string; level: number; tier?: 'normal' | 'treasure' }
   | { kind: 'boss'; key: string; bossId: string; regionId: string; level: number };
@@ -102,7 +105,7 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     exp = enemyExp(def, level);
     const scale = 1 + def.gold.perLevel * (level - 1);
     gold = Math.round(ctx.rng.int(def.gold.min, def.gold.max) * scale);
-    lootKind = def.role === 'elite' ? 'elite' : 'enemy';
+    lootKind = def.role === 'elite' || src.elite ? 'elite' : 'enemy';
     if (lootKind === 'elite') {
       exp = Math.round(exp * content.loot.elite.expMultiplier);
       gold = Math.round(gold * content.loot.elite.goldMultiplier);
@@ -119,6 +122,18 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
       exp = Math.round(exp * content.loot.treasure.expMultiplier);
       gold = Math.round(gold * content.loot.treasure.goldMultiplier);
     }
+  } else if (src.kind === 'quest') {
+    const t = content.quests.templates.find((q) => q.id === src.templateId);
+    const diff = content.quests.difficulties.find((d) => d.id === src.difficulty);
+    const region = content.regionById.get(src.regionId);
+    if (!t || !diff || !region?.levelRange) return fail('BAD_REQUEST', `Nhiệm vụ lạ: ${src.templateId}`);
+    level = clampEnemyLevel(region, src.level);
+    const r = content.quests.reward;
+    exp = Math.round((r.exp.base + r.exp.perLevel * (level - 1)) * diff.rewardMul);
+    gold = Math.round((r.gold.base + r.gold.perLevel * (level - 1)) * diff.rewardMul);
+    lootKind = 'treasure';
+    // Nhớ loại vừa hoàn thành để lần sau không lặp ngay (Input 11.1).
+    cs.setFlags([`qlast:${t.id}`], Object.keys(cs.character.flags).filter((f) => f.startsWith('qlast:')));
   } else if (src.kind === 'boss') {
     const region = content.regionById.get(src.regionId);
     if (!region?.levelRange || region.bossId !== src.bossId) return fail('BAD_REQUEST', `Boss lạ: ${src.bossId}`);

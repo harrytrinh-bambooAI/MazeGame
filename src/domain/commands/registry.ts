@@ -1,5 +1,5 @@
 // Bảng lệnh → handler. Tính năng mới đăng ký handler ở đây (hoặc gọi registerCommand từ module của nó).
-import { devGrant, rest } from './characterCommands';
+import { choosePet, devGrant, rest, starterKit } from './characterCommands';
 import { craftMake, exchangeBadges, workshopUnlock } from './craftCommands';
 import {
   applyAutosell,
@@ -28,6 +28,8 @@ export function getHandler(type: string): CommandHandler<BaseCommand, unknown> |
 }
 
 registerCommand('character.rest', rest);
+registerCommand('character.starterKit', starterKit);
+registerCommand('pet.choose', choosePet);
 registerCommand('dev.grant', devGrant);
 registerCommand('reward.claim', claimReward);
 // E7 · balo & tự bán

@@ -1,7 +1,28 @@
 // Định nghĩa màn chơi (bố cục + điểm sinh). Bộ sinh maze (E5) sẽ xuất cùng định dạng này.
 import { Grid, Tile } from './grid';
 
-export type SpawnKind = 'hero' | 'safe' | 'exit' | 'chest' | 'key' | 'door' | 'enemy' | 'spike' | 'boss' | 'pillar' | 'moss';
+export type SpawnKind =
+  | 'hero'
+  | 'safe'
+  | 'exit'
+  | 'chest'
+  | 'key'
+  | 'door'
+  | 'enemy'
+  | 'spike'
+  | 'boss'
+  | 'pillar'
+  | 'moss'
+  // vật thể nhiệm vụ (quests.ts)
+  | 'light'
+  | 'cage'
+  | 'clue'
+  | 'treasure'
+  | 'supply'
+  // làng
+  | 'npc'
+  | 'gate'
+  | 'tower';
 
 export interface Spawn {
   /** Id ổn định trong màn (dùng làm khóa phần thưởng, khóa lưu trạng thái). */
@@ -12,6 +33,15 @@ export interface Spawn {
   enemyId?: string;
   /** Lệch pha bẫy (ms) để các bẫy liền nhau không bật cùng lúc. */
   phaseMs?: number;
+  /** Thuộc nhiệm vụ nào (vật thể nhiệm vụ, quái canh, quái tinh anh). */
+  questId?: string;
+  /** Quái tinh anh (nhiệm vụ Săn thủ lĩnh). */
+  elite?: boolean;
+  /** Quái canh của vật thể này (lồng): phải hạ hết mới mở được. */
+  guardOf?: string;
+  /** Làng: mã NPC / mã vùng của cổng. */
+  npcId?: string;
+  regionId?: string;
 }
 
 export interface LevelDef {
@@ -21,6 +51,8 @@ export interface LevelDef {
   level: number;
   grid: Grid;
   spawns: Spawn[];
+  /** Nhiệm vụ phụ của màn (bộ sinh đặt sẵn vật thể). */
+  quests?: import('./quests').QuestPlan[];
 }
 
 const ENEMY_CHARS: Record<string, string> = { W: 'moss_wolf', B: 'leaf_beetle', T: 'leaf_pangolin' };

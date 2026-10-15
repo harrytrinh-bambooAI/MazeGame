@@ -19,7 +19,8 @@ export interface GameService {
   /** Khởi tạo: mở DB, kiểm toàn vẹn, khôi phục backup nếu cần. */
   init(): Promise<void>;
   listCharacters(): Promise<CharacterRecord[]>;
-  createCharacter(input: NewCharacterInput): Promise<CharacterRecord>;
+  /** starterKit: cấp đồ khởi đầu theo nghề (vũ khí, khiên, 3 bình máu). */
+  createCharacter(input: NewCharacterInput, opts?: { starterKit?: boolean }): Promise<CharacterRecord>;
   deleteCharacter(charId: string): Promise<void>;
   /**
    * Mở nhân vật để chơi. Sau đó `view()` đọc đồng bộ từ bộ nhớ: character, items (gồm cả món SOLD để mua lại),

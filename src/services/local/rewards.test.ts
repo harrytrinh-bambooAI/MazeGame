@@ -67,3 +67,60 @@ describe('reward.claim — boss (Input 16.5)', () => {
     expect(cores / N).toBeLessThan(0.24);
   }, 60_000);
 });
+
+describe('đồ khởi đầu', () => {
+  it('mỗi nghề nhận vũ khí đúng loại (+ khiên nếu 1 tay), đã mặc sẵn, chỉ cấp một lần', async () => {
+    const svc = new LocalGameService(new MemoryStorage(), getContent(), { allowDev: true });
+    await svc.init();
+    for (const [classId, weapon, shield] of [
+      ['guardian', 'sword', true],
+      ['ranger', 'bow', false],
+      ['mage', 'wand', true],
+    ] as const) {
+      const c = await svc.createCharacter({ name: 'X', classId, gender: 'male' }, { starterKit: true });
+      const v = await svc.openCharacter(c.id);
+      const w = v.items.get(v.character.equipment.weapon!)!;
+      expect(getContent().itemTemplates.get(w.templateId)!.weaponType).toBe(weapon);
+      expect(!!v.character.equipment.shield).toBe(shield);
+      expect(w.source).toBe('STARTER');
+      const again = await svc.dispatch<{ itemIds: string[] }>({ type: 'character.starterKit', charId: c.id, requestId: newRequestId() });
+      expect(again.ok && again.value.itemIds).toEqual([]);
+    }
+  });
+});
+
+describe('thưởng nhiệm vụ', () => {
+  it('độ khó cao thưởng nhiều hơn (×1 / ×1,25 / ×1,5), mỗi nhiệm vụ chỉ một lần', async () => {
+    const { svc, charId } = await setup();
+    const exps: number[] = [];
+    for (const difficulty of ['medium', 'hard', 'very_hard']) {
+      const r = await svc.dispatch<{ exp: number; items: unknown[] }>(
+        claim(charId, { kind: 'quest', key: `q:${difficulty}`, templateId: 'light_maze', difficulty, regionId: 'forest', level: 3 }),
+      );
+      expect(r.ok).toBe(true);
+      if (r.ok) {
+        exps.push(r.value.exp);
+        expect(r.value.items.length).toBeGreaterThanOrEqual(1); // rương nhiệm vụ = bảng kho báu, luôn có đồ
+      }
+    }
+    expect(exps[1]! / exps[0]!).toBeCloseTo(1.25, 1);
+    expect(exps[2]! / exps[0]!).toBeCloseTo(1.5, 1);
+    const again = await svc.dispatch<{ duplicate: boolean }>(
+      claim(charId, { kind: 'quest', key: 'q:medium', templateId: 'light_maze', difficulty: 'medium', regionId: 'forest', level: 3 }),
+    );
+    expect(again.ok && again.value.duplicate).toBe(true);
+  });
+});
+
+describe('pet', () => {
+  it('khóa trước cấp 10; từ cấp 10 chọn miễn phí và đổi được', async () => {
+    const { svc, charId } = await setup();
+    const early = await svc.dispatch({ type: 'pet.choose', charId, requestId: newRequestId(), petId: 'fox' });
+    expect(early).toMatchObject({ ok: false, error: { code: 'LOCKED' } });
+    await svc.dispatch({ type: 'dev.grant', charId, requestId: newRequestId(), exp: 20_000 });
+    const gold = svc.view(charId)!.character.gold;
+    expect((await svc.dispatch({ type: 'pet.choose', charId, requestId: newRequestId(), petId: 'fox' })).ok).toBe(true);
+    expect((await svc.dispatch({ type: 'pet.choose', charId, requestId: newRequestId(), petId: 'turtle' })).ok).toBe(true);
+    expect(svc.view(charId)!.character).toMatchObject({ petId: 'turtle', gold });
+  });
+});

@@ -1,0 +1,59 @@
+[
+  {
+    "id": "star_shield_intro",
+    "classId": "guardian",
+    "name": "Khiên Sao · Nhập môn",
+    "key": "K",
+    "unlock": "skill_k_intro",
+    "manaCost": 15,
+    "cooldownMs": 6000,
+    "castMs": 250,
+    "behavior": "shield",
+    "params": {
+      "durationMs": 2200,
+      "frontArcDeg": 170
+    },
+    "desc": "Bật khiên lục giác chặn mọi đòn phía trước trong chốc lát."
+  },
+  {
+    "id": "leaf_arrow_intro",
+    "classId": "ranger",
+    "name": "Tên Xuyên Lá · Nhập môn",
+    "key": "K",
+    "unlock": "skill_k_intro",
+    "manaCost": 12,
+    "cooldownMs": 4000,
+    "castMs": 333,
+    "behavior": "power_shot",
+    "params": {
+      "damageMul": 2.4,
+      "projectileSpeed": 680,
+      "rangeTiles": 8,
+      "radius": 10,
+      "fx": "arrow_pierce",
+      "pierce": 0
+    },
+    "desc": "Nạp lực rồi bắn một mũi tên mạnh vào mục tiêu."
+  },
+  {
+    "id": "fire_spark",
+    "classId": "mage",
+    "name": "Tia Lửa",
+    "key": "K",
+    "unlock": "skill_k_intro",
+    "manaCost": 14,
+    "cooldownMs": 3500,
+    "castMs": 285,
+    "behavior": "power_shot",
+    "params": {
+      "damageMul": 1.9,
+      "projectileSpeed": 420,
+      "rangeTiles": 7,
+      "radius": 11,
+      "fx": "fire_bolt",
+      "aoeRadius": 72,
+      "aoeMul": 0.6
+    },
+    "desc": "Phóng đốm lửa vào mục tiêu gần nhất, nổ nhỏ quanh nó."
+  }
+]

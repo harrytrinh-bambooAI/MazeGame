@@ -99,6 +99,12 @@ export class Vision {
     return false;
   }
 
+  /** Thêm nguồn sáng cố định (đèn trụ vừa thắp) rồi tính lại. */
+  addSource(src: LightSource) {
+    this.sources.push(src);
+    this.bakeStatic();
+  }
+
   /** Ánh sáng cố định (trạm an toàn, lối thoát…) — chỉ tính lại khi bố cục đổi (cửa mở). */
   bakeStatic() {
     this.staticLight.fill(0);

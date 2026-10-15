@@ -31,8 +31,15 @@ export class HudScene extends Phaser.Scene {
   private prompt!: Phaser.GameObjects.Text;
   private perfText!: Phaser.GameObjects.Text;
   private skillK!: Phaser.GameObjects.Container;
+  private skillJ!: Phaser.GameObjects.Container;
+  private cdGfx!: Phaser.GameObjects.Graphics;
   private hurtVignette!: Phaser.GameObjects.Rectangle;
   private showPerf = false;
+  /** Gợi ý tìm đường: 0 tắt · 1 nhắc mục tiêu · 2 đánh dấu bản đồ · 3 mũi tên chỉ hướng (Input 18.3). */
+  private hintLevel = 1;
+  private objPanel!: Phaser.GameObjects.Rectangle;
+  private hintText!: Phaser.GameObjects.Text;
+  private hintGfx!: Phaser.GameObjects.Graphics;
   private mini?: { tex: Phaser.Textures.CanvasTexture; img: Phaser.GameObjects.Image; data: ImageData; scale: number; version: number; dot: Phaser.GameObjects.Arc };
   private clockIcon!: Phaser.GameObjects.Graphics;
   private bossBar?: { g: Phaser.GameObjects.Graphics; name: Phaser.GameObjects.Text };
@@ -85,10 +92,17 @@ export class HudScene extends Phaser.Scene {
     this.keyText = this.text(280, 112, 19, '#9BFF3C');
 
     // Mục tiêu (phải trên).
-    this.add.rectangle(VIEW_W - 20, 18, 330, 74, 0x14122b, 0.72).setOrigin(1, 0).setStrokeStyle(2, COLORS.orange, 0.6);
-    this.icon(VIEW_W - 326, 42, 'quest_marker', 24);
-    this.text(VIEW_W - 308, 28, 15, '#FF7A1A').setText('MỤC TIÊU');
-    this.objective = this.text(VIEW_W - 330, 52, 17);
+    this.objPanel = this.add.rectangle(VIEW_W - 20, 18, 380, 74, 0x14122b, 0.72).setOrigin(1, 0).setStrokeStyle(2, COLORS.orange, 0.6);
+    this.icon(VIEW_W - 376, 42, 'quest_marker', 24);
+    this.text(VIEW_W - 358, 28, 15, '#FF7A1A').setText('MỤC TIÊU  ·  G: gợi ý');
+    this.objective = this.text(VIEW_W - 380, 52, 15).setWordWrapWidth(360).setLineSpacing(4);
+    this.hintText = this.text(VIEW_W / 2, VIEW_H - 160, 17, '#FFD23F').setOrigin(0.5).setWordWrapWidth(640).setAlign('center');
+    this.hintGfx = this.add.graphics();
+    this.input.keyboard!.on('keydown-G', () => {
+      this.hintLevel = (this.hintLevel + 1) % 4;
+      const msg = ['Đã tắt gợi ý.', 'Gợi ý 1: nhắc mục tiêu.', 'Gợi ý 2: đánh dấu nơi cần tới trên bản đồ nhỏ.', 'Gợi ý 3: mũi tên chỉ hướng đi.'][this.hintLevel]!;
+      this.app.toast(msg, 'info');
+    });
 
     // Đồng hồ ngày/đêm + bản đồ nhỏ (dưới khung mục tiêu).
     this.clockIcon = this.add.graphics();
@@ -104,8 +118,9 @@ export class HudScene extends Phaser.Scene {
     this.prompt = this.text(VIEW_W / 2, VIEW_H - 120, 22, '#FFFFFF').setOrigin(0.5).setVisible(false);
 
     // Ô kỹ năng: J (đánh thường), K (mở ở cấp 3).
-    this.skillSlot(VIEW_W - 170, VIEW_H - 70, 'J', 'Chém', true);
+    this.skillJ = this.skillSlot(VIEW_W - 170, VIEW_H - 70, 'J', 'Chém', true);
     this.skillK = this.skillSlot(VIEW_W - 80, VIEW_H - 70, 'K', 'Cấp 3', false);
+    this.cdGfx = this.add.graphics();
 
     this.perfText = this.add
       .text(12, VIEW_H - 12, '', { fontFamily: 'monospace', fontSize: '13px', color: '#9BFF3C', backgroundColor: '#000000AA' })
@@ -189,6 +204,36 @@ export class HudScene extends Phaser.Scene {
     bar.name.setText(label).setColor(b.exposed ? '#FFD23F' : '#FFFFFF');
   }
 
+  private updateHint() {
+    const w = this.maze.world;
+    const g = this.hintGfx.clear();
+    const pendingQuest = w.quests.find((q) => q.step !== 'Hoàn thành!');
+    this.hintText.setText(this.hintLevel >= 1 && pendingQuest && w.hero.state !== 'down' ? `Gợi ý: ${pendingQuest.hint}` : '').setVisible(this.hintLevel >= 1);
+    if (this.hintLevel < 2) return;
+    const goal = w.nextGoal();
+    if (!goal) return;
+    const m = this.mini;
+    if (m) {
+      const blink = Math.floor(this.time.now / 300) % 2 === 0;
+      if (blink) g.lineStyle(2, COLORS.gold).strokeCircle(m.img.x + (goal.x / 64) * m.scale, m.img.y + (goal.y / 64) * m.scale, 6);
+    }
+    if (this.hintLevel < 3) return;
+    // Mũi tên quanh nhân vật (giữa màn hình) chỉ hướng tới mục tiêu.
+    const h = w.hero;
+    const ang = Math.atan2(goal.y - h.pos.y, goal.x - h.pos.x);
+    const cam = this.maze.cameras.main;
+    const sx = (h.pos.x - cam.worldView.x) * (VIEW_W / cam.worldView.width);
+    const sy = (h.pos.y - cam.worldView.y) * (VIEW_H / cam.worldView.height) - 30;
+    const r = 70;
+    const tx = sx + Math.cos(ang) * r;
+    const ty = sy + Math.sin(ang) * r;
+    g.fillStyle(COLORS.gold, 0.9).fillTriangle(
+      tx + Math.cos(ang) * 14, ty + Math.sin(ang) * 14,
+      tx + Math.cos(ang + 2.4) * 12, ty + Math.sin(ang + 2.4) * 12,
+      tx + Math.cos(ang - 2.4) * 12, ty + Math.sin(ang - 2.4) * 12,
+    );
+  }
+
   private updateClock() {
     const w = this.maze.world;
     const g = this.clockIcon.clear();
@@ -210,6 +255,32 @@ export class HudScene extends Phaser.Scene {
     const s = Math.ceil(c.untilSwitchMs / 1000);
     const mmss = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     this.clockText.setText(night ? `Đêm · trời sáng sau ${mmss}` : c.nightSoon ? `Sắp tối · ${mmss}` : `Ngày · còn ${mmss}`);
+  }
+
+  private updateSkillSlots() {
+    const h = this.maze.world.hero;
+    const jLabel: Record<string, string> = { sword: 'Chém', hammer: 'Nện', bow: 'Bắn', gun: 'Bắn', wand: 'Cầu Sáng', scepter: 'Cầu Sáng' };
+    (this.skillJ.list[2] as Phaser.GameObjects.Text).setText(jLabel[h.weapon] ?? 'Đánh');
+    const sk = h.skills.K;
+    const label = this.skillK.list[2] as Phaser.GameObjects.Text;
+    const g = this.cdGfx.clear();
+    if (!sk) {
+      this.skillK.setAlpha(0.45);
+      label.setText('Cấp 3');
+      return;
+    }
+    const now = this.maze.world.time;
+    const left = Math.max(0, (h.cooldownUntil.K ?? 0) - now);
+    const noMana = h.mana < sk.manaCost;
+    this.skillK.setAlpha(noMana ? 0.6 : 1);
+    label.setText(left > 0 ? `${(left / 1000).toFixed(1)}s` : `${sk.name.split(' ·')[0]} · ${sk.manaCost}`);
+    if (left > 0) {
+      // Lớp phủ hồi chiêu quét theo chiều kim đồng hồ.
+      const k = left / sk.cooldownMs;
+      const cx = this.skillK.x;
+      const cy = this.skillK.y;
+      g.fillStyle(0x000000, 0.55).slice(cx, cy, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k).fillPath();
+    }
   }
 
   private skillSlot(x: number, y: number, key: string, label: string, enabled: boolean) {
@@ -253,10 +324,17 @@ export class HudScene extends Phaser.Scene {
     this.hpText.setText(`${Math.ceil(h.hp)} / ${h.maxHp}`);
     this.goldText.setText((c?.gold ?? 0).toLocaleString('vi-VN'));
     this.keyText.setText(`× ${h.keys}`);
-    this.skillK.setAlpha(level >= 3 ? 1 : 0.45);
+    this.updateSkillSlots();
 
-    const left = w.aliveEnemies;
-    this.objective.setText(left > 0 ? `Tìm lối thoát · còn ${left} quái` : 'Tìm lối thoát (cổng xanh lá)');
+    const lines = [`▸ ${w.mainObjective()}`];
+    for (const q of w.quests) {
+      const done = q.step === 'Hoàn thành!';
+      const prog = q.templateId === 'treasure' && q.revealed ? q.step : `${q.goal} · ${Math.min(q.progress, q.target)}/${q.target}`;
+      lines.push(`${done ? '✓' : '◇'} ${q.name}${done ? ' — xong' : `: ${prog}`}`);
+    }
+    this.objective.setText(lines.join('\n'));
+    this.objPanel.setSize(380, 46 + this.objective.height);
+    this.updateHint();
 
     this.updateMinimap();
     this.updateClock();

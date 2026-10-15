@@ -4,9 +4,12 @@ import type { Content } from '@/content';
 import { Rng } from '@/core/rng';
 import { mitigate, type Stats } from '@/domain/character/stats';
 import { Boss } from './boss';
+import { Pet, type PetKind } from './pet';
 import { Enemy, getBehavior } from './enemy';
 import { FlowField } from './flowField';
 import { Grid, Tile, TILE, type Vec } from './grid';
+import { getSkill } from './skills';
+import { isComplete, newQuestState, questLogic, type QuestEventHook, type QuestState } from './quests';
 import { Hero } from './hero';
 import type { LevelDef, Spawn } from './level';
 import type { HeroInput, SimEvent } from './types';
@@ -26,6 +29,8 @@ export interface WorldSnapshot {
   explored?: string;
   bossDefeated?: boolean;
   bossPhase2?: boolean;
+  questDone?: string[];
+  quests?: { id: string; progress: number; done: boolean; revealed: boolean; step: string }[];
 }
 
 export interface Projectile {
@@ -40,9 +45,26 @@ export interface Projectile {
   rangeLeft: number;
 }
 
+export interface HeroShot {
+  id: number;
+  pos: Vec;
+  prev: Vec;
+  vel: Vec;
+  radius: number;
+  damage: number;
+  rangeLeft: number;
+  pierceLeft: number;
+  hit: Set<number>;
+  fx: string;
+  aoeRadius: number;
+  aoeDamage: number;
+}
+
 export interface Chest {
   spawn: Spawn;
   opened: boolean;
+  /** Rương kho báu nhiệm vụ: ẩn tới khi đọc đủ mảnh bản đồ. */
+  hidden: boolean;
 }
 export interface Trap {
   spawn: Spawn;
@@ -55,6 +77,8 @@ export interface WorldOptions {
   heroStats: Stats;
   /** Rương đã mở từ trước (khóa phần thưởng đã cấp) → hiện mở sẵn khi vào lại. */
   openedChests?: ReadonlySet<string>;
+  /** Pet đồng hành đã chọn (mở ở cấp 10). */
+  petId?: PetKind | null;
 }
 
 const INTERACT_RANGE = TILE * 0.95;
@@ -66,6 +90,7 @@ export class World {
   readonly hero: Hero;
   readonly enemies: Enemy[] = [];
   readonly projectiles: Projectile[] = [];
+  readonly heroShots: HeroShot[] = [];
   readonly chests: Chest[] = [];
   readonly keysOnGround: Spawn[] = [];
   readonly doors: Spawn[] = [];
@@ -73,6 +98,14 @@ export class World {
   readonly safes: Spawn[] = [];
   readonly exits: Spawn[] = [];
   boss: Boss | null = null;
+  pet: Pet | null = null;
+  readonly quests: QuestState[];
+  /** Vật thể nhiệm vụ đã làm xong (id spawn). */
+  readonly questDone = new Set<string>();
+  readonly questObjects: Spawn[] = [];
+  readonly supplies: Spawn[] = [];
+  /** Làng: NPC, cổng vùng, tháp. */
+  readonly npcs: Spawn[] = [];
   private pillars = new Set<number>();
   /** Ô rêu tối đang bật (đi chậm). */
   readonly slowTiles = new Set<number>();
@@ -104,11 +137,24 @@ export class World {
         case 'enemy': {
           const def = content.enemies.get(s.enemyId ?? '');
           if (!def) throw new Error(`Màn ${level.id}: quái lạ ${s.enemyId}`);
-          this.enemies.push(new Enemy(uid++, s.id, def, level.level, center(s)));
+          this.enemies.push(new Enemy(uid++, s.id, def, level.level, center(s), !!s.elite, s.questId, s.guardOf));
           break;
         }
         case 'chest':
-          this.chests.push({ spawn: s, opened: opts.openedChests?.has(s.id) ?? false });
+          this.chests.push({ spawn: s, opened: opts.openedChests?.has(s.id) ?? false, hidden: false });
+          break;
+        case 'treasure':
+          this.chests.push({ spawn: s, opened: false, hidden: true });
+          this.questObjects.push(s);
+          break;
+        case 'light':
+        case 'cage':
+        case 'clue':
+          this.questObjects.push(s);
+          break;
+        case 'supply':
+          this.supplies.push(s);
+          this.questObjects.push(s);
           break;
         case 'key':
           this.keysOnGround.push(s);
@@ -134,11 +180,18 @@ export class World {
         case 'moss':
           this.mossSpawns.push(s);
           break;
+        case 'npc':
+        case 'gate':
+        case 'tower':
+          this.npcs.push(s);
+          break;
         case 'hero':
           break;
       }
     }
     this.flow.update(Grid.tileOf(this.hero.pos.x), Grid.tileOf(this.hero.pos.y), true);
+    this.quests = (level.quests ?? []).map(newQuestState);
+    if (opts.petId) this.pet = new Pet(opts.petId, { x: this.hero.pos.x - TILE * 0.6, y: this.hero.pos.y });
     this.hasDayNight = content.regionById.get(level.regionId)?.hasDayNight ?? false;
     this.clock = clockAt(0, this.hasDayNight);
     this.vision = new Vision(this.grid, [
@@ -158,7 +211,8 @@ export class World {
     const target = DAY_NIGHT.dayRadius + (DAY_NIGHT.nightRadius - DAY_NIGHT.dayRadius) * this.clock.nightness;
     // Làm tròn 0,5 ô để không tính lại tầm nhìn mỗi bước khi đang co giãn.
     this.visionRadius = Math.round(target * 2) / 2;
-    this.vision.update(this.hero.pos, this.visionRadius);
+    // Pet chỉ CỘNG vùng sáng quanh nó (không có pet vẫn đủ tầm nhìn tối thiểu).
+    this.vision.update(this.hero.pos, this.visionRadius, this.pet ? [{ pos: this.pet.pos, radius: this.pet.def.light }] : []);
   }
 
   emit(e: SimEvent) {
@@ -197,13 +251,26 @@ export class World {
       getBehavior(e.def.behavior)(e, this, dt);
     }
     if (this.boss) this.boss.update(this, dt);
+    if (this.pet) {
+      this.pet.prev.x = this.pet.pos.x;
+      this.pet.prev.y = this.pet.pos.y;
+      if (this.hero.state !== 'down') this.pet.update(this, dt);
+    }
     this.separate();
     this.updateProjectiles(dt);
+    this.updateHeroShots(dt);
     this.updateTraps();
     this.updateVision();
   }
 
   // ------------------------------------------------------------------ anh hùng
+
+  /** Thông số đòn đánh thường theo vũ khí (cận chiến hoặc tầm xa). */
+  private swing() {
+    const h = this.hero;
+    const c = this.content.combat;
+    return h.weapon === 'sword' || h.weapon === 'hammer' ? c[h.weapon] : c.ranged[h.weapon];
+  }
 
   private updateHero(input: HeroInput, dt: number) {
     const h = this.hero;
@@ -214,25 +281,43 @@ export class World {
       if (now - h.downAt >= cfg.hero.respawnMs) this.respawnHero();
       return;
     }
+    h.mana = Math.min(h.maxMana, h.mana + (h.manaRegen * dt) / 1000);
     if (input.attack) h.attackBufferedAt = now;
+    const sw = this.swing();
 
-    // Kết thúc đòn đánh.
-    if (h.state === 'attack' && now - h.attackAt >= cfg[h.weapon].windupMs + cfg[h.weapon].recoverMs) h.setState('idle', now);
+    // Kết thúc đòn / kỹ năng / đỡ.
+    if (h.state === 'attack' && now - h.attackAt >= sw.windupMs + sw.recoverMs) h.setState('idle', now);
+    if (h.state === 'cast' && h.castSkill && now - h.castAt >= h.castSkill.castMs + 180) {
+      h.castSkill = null;
+      h.setState('idle', now);
+    }
     if (h.state === 'hurt' && now >= h.knock.until) h.setState('idle', now);
+    if (h.state === 'block' && now >= h.blockUntil) h.setState('idle', now);
+    const busy = h.state === 'attack' || h.state === 'cast' || h.state === 'hurt';
 
-    // Bắt đầu đòn (có đệm phím: bấm sớm trong lúc đang vung vẫn được tính).
-    if (h.state !== 'attack' && h.state !== 'hurt' && now - h.attackBufferedAt <= cfg.hero.inputBufferMs) {
+    // Kỹ năng (K / L / Space).
+    if (input.skill && !busy) this.tryCast(input.skill, input);
+
+    // Đánh thường (có đệm phím: bấm sớm trong lúc đang vung vẫn được tính).
+    if (!busy && h.state !== 'cast' && now - h.attackBufferedAt <= cfg.hero.inputBufferMs) {
       h.attackBufferedAt = -Infinity;
       if (input.mx || input.my) h.setFacing(input.mx, input.my);
-      this.aimAssist();
+      if (!h.ranged) this.aimAssist();
       h.attackAt = now;
       h.attackHitDone = false;
       h.setState('attack', now);
       this.emit({ type: 'heroAttack', facing: { ...h.facing } });
     }
-    if (h.state === 'attack' && !h.attackHitDone && now - h.attackAt >= cfg[h.weapon].windupMs) {
+    if (h.state === 'attack' && !h.attackHitDone && now - h.attackAt >= sw.windupMs) {
       h.attackHitDone = true;
-      this.swordHit();
+      if (h.ranged) {
+        const r = cfg.ranged[h.weapon as keyof typeof cfg.ranged];
+        this.fireHeroShot(this.aimRanged(r.rangeTiles), { speed: r.projectileSpeed, rangeTiles: r.rangeTiles, radius: r.radius, damageMul: r.damageMul, fx: r.fx, pierce: 0, aoeRadius: 0, aoeMul: 0 });
+      } else this.swordHit();
+    }
+    if (h.state === 'cast' && h.castSkill && !h.castDone && now - h.castAt >= h.castSkill.castMs) {
+      h.castDone = true;
+      getSkill(h.castSkill.behavior).release(this, h.castSkill);
     }
 
     // Di chuyển.
@@ -247,12 +332,13 @@ export class World {
       this.grid.moveCircle(h.pos, h.radius, (h.knock.vx * dt) / 1000, (h.knock.vy * dt) / 1000);
     } else if (h.state !== 'hurt') {
       const slow = this.slowTiles.has(Grid.tileOf(h.pos.y) * this.grid.w + Grid.tileOf(h.pos.x)) ? 0.55 : 1;
-      const factor = (h.state === 'attack' ? cfg[h.weapon].moveFactor : 1) * slow;
+      const factor = (h.state === 'attack' ? sw.moveFactor : h.state === 'cast' ? 0.3 : h.state === 'block' ? 0.5 : 1) * slow;
       const step = (h.speed * factor * dt) / 1000;
+      const locked = h.state === 'attack' || h.state === 'cast' || h.state === 'block';
       if (len > 0.1) {
-        if (h.state !== 'attack') h.setFacing(mx, my);
+        if (!locked) h.setFacing(mx, my);
         this.grid.moveCircle(h.pos, h.radius, mx * step, my * step);
-        if (h.state !== 'attack') h.setState('run', now);
+        if (!locked) h.setState('run', now);
         h.stride += step;
         if (h.stride >= TILE * 0.9) {
           h.stride = 0;
@@ -262,14 +348,136 @@ export class World {
     }
 
     this.pickUpKeys();
+    this.pickUpSupplies();
     this.checkSafe();
     if (input.interact) this.interact();
+  }
+
+  private tryCast(key: 'K' | 'L' | 'SPACE', input: HeroInput) {
+    const h = this.hero;
+    const skill = h.skills[key];
+    const now = this.time;
+    if (!skill) return this.emit({ type: 'skillFail', key, reason: 'locked' });
+    if (now < (h.cooldownUntil[key] ?? 0)) return this.emit({ type: 'skillFail', key, reason: 'cooldown' });
+    if (h.mana < skill.manaCost) return this.emit({ type: 'skillFail', key, reason: 'mana' });
+    h.mana -= skill.manaCost;
+    h.cooldownUntil[key] = now + skill.cooldownMs;
+    if (input.mx || input.my) h.setFacing(input.mx, input.my);
+    h.castSkill = skill;
+    h.castAt = now;
+    h.castDone = false;
+    h.setState('cast', now);
+    this.emit({ type: 'skillCast', key, skillId: skill.id, behavior: skill.behavior });
+  }
+
+  /** Hướng bắn hỗ trợ: quái/boss gần nhất trong tầm, ±50° hướng nhìn, không bị tường chặn (Input 3.2). */
+  aimRanged(rangeTiles: number): Vec {
+    const h = this.hero;
+    const range = rangeTiles * TILE;
+    let best: Vec | null = null;
+    let bestScore = Infinity;
+    const consider = (pos: Vec) => {
+      const dx = pos.x - h.pos.x;
+      const dy = pos.y - h.pos.y;
+      const d = Math.hypot(dx, dy);
+      if (d > range || d < 1) return;
+      const cos = (dx * h.facing.x + dy * h.facing.y) / d;
+      if (cos < 0.64 || !this.grid.lineOfSight(h.pos.x, h.pos.y, pos.x, pos.y)) return;
+      const score = d * (2 - cos);
+      if (score < bestScore) {
+        bestScore = score;
+        best = { x: dx / d, y: dy / d };
+      }
+    };
+    for (const e of this.enemies) if (e.alive) consider(e.pos);
+    if (this.boss?.alive && this.boss.state !== 'dormant') consider(this.boss.pos);
+    if (best) h.setFacing((best as Vec).x, (best as Vec).y);
+    return best ?? { ...h.facing };
+  }
+
+  fireHeroShot(dir: Vec, o: { speed: number; rangeTiles: number; radius: number; damageMul: number; fx: string; pierce: number; aoeRadius: number; aoeMul: number }) {
+    const h = this.hero;
+    const shot: HeroShot = {
+      id: this.nextProjectileId++,
+      pos: { x: h.pos.x + dir.x * (h.radius + 6), y: h.pos.y + dir.y * (h.radius + 6) },
+      prev: { x: h.pos.x, y: h.pos.y },
+      vel: { x: dir.x * o.speed, y: dir.y * o.speed },
+      radius: o.radius,
+      damage: Math.round(h.atk * o.damageMul),
+      rangeLeft: o.rangeTiles * TILE,
+      pierceLeft: o.pierce,
+      hit: new Set(),
+      fx: o.fx,
+      aoeRadius: o.aoeRadius,
+      aoeDamage: Math.round(h.atk * o.damageMul * o.aoeMul),
+    };
+    this.heroShots.push(shot);
+    this.emit({ type: 'heroShot', id: shot.id, fx: shot.fx });
+  }
+
+  private updateHeroShots(dt: number) {
+    for (let i = this.heroShots.length - 1; i >= 0; i--) {
+      const p = this.heroShots[i]!;
+      p.prev.x = p.pos.x;
+      p.prev.y = p.pos.y;
+      const sx = (p.vel.x * dt) / 1000;
+      const sy = (p.vel.y * dt) / 1000;
+      p.pos.x += sx;
+      p.pos.y += sy;
+      p.rangeLeft -= Math.hypot(sx, sy);
+      let gone = false;
+      let hitAt: Vec | null = null;
+      {
+        for (const e of this.enemies) {
+          if (!e.alive || p.hit.has(e.uid)) continue;
+          if (Math.hypot(e.pos.x - p.pos.x, e.pos.y - p.pos.y) > e.radius + p.radius) continue;
+          p.hit.add(e.uid);
+          hitAt = { ...e.pos };
+          // Đánh xa: hit-stop chỉ dừng quái (DECISIONS), đẩy nhẹ.
+          this.hitEnemy(e, p.damage, p.prev, 120, 60);
+          if (p.pierceLeft-- <= 0) {
+            gone = true;
+            break;
+          }
+        }
+        const b = this.boss;
+        if (!gone && b?.alive && !p.hit.has(-1) && Math.hypot(b.pos.x - p.pos.x, b.pos.y - p.pos.y) <= b.radius + p.radius) {
+          p.hit.add(-1);
+          if (b.invulnerable) this.emit({ type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+          else {
+            const exposed = b.exposed;
+            const dmg = b.takeHit(this, p.damage);
+            this.emit({ type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive });
+          }
+          hitAt = { ...b.pos };
+          gone = true;
+        }
+      }
+      if (!gone && (this.grid.isSolid(Grid.tileOf(p.pos.x), Grid.tileOf(p.pos.y)) || p.rangeLeft <= 0)) gone = true;
+      if (gone) {
+        if (hitAt) p.pos = hitAt;
+        if (p.aoeRadius > 0) this.explode(p);
+        this.heroShots.splice(i, 1);
+        this.emit({ type: 'heroShotGone', id: p.id, x: p.pos.x, y: p.pos.y, fx: p.fx, aoe: p.aoeRadius });
+      }
+    }
+  }
+
+  /** Nổ vùng nhỏ (Tia Lửa): trúng quái quanh điểm nổ, không xuyên tường. */
+  private explode(p: HeroShot) {
+    for (const e of this.enemies) {
+      if (!e.alive || p.hit.has(e.uid)) continue;
+      if (Math.hypot(e.pos.x - p.pos.x, e.pos.y - p.pos.y) > p.aoeRadius + e.radius) continue;
+      if (!this.grid.lineOfSight(p.prev.x, p.prev.y, e.pos.x, e.pos.y)) continue;
+      this.hitEnemy(e, p.aoeDamage, p.pos, 160, 40);
+    }
   }
 
   /** Ngắm hỗ trợ: xoay đòn về quái gần nhất trong tầm & trong ±60° hướng đang nhìn. */
   private aimAssist() {
     const h = this.hero;
-    const range = this.content.combat[this.hero.weapon].range + 40;
+    const sw = this.swing();
+    const range = ('range' in sw ? sw.range : 80) + 40;
     let best: Enemy | null = null;
     let bestScore = Infinity;
     for (const e of this.enemies) {
@@ -296,7 +504,7 @@ export class World {
 
   private swordHit() {
     const h = this.hero;
-    const sw = this.content.combat[h.weapon];
+    const sw = this.content.combat[h.weapon === 'hammer' ? 'hammer' : 'sword'];
     const atk = Math.round(h.atk * sw.damageMul);
     const halfArc = Math.cos(((sw.arcDeg / 2) * Math.PI) / 180);
     for (const e of this.enemies) {
@@ -356,7 +564,10 @@ export class World {
         level: e.level,
         x: e.pos.x,
         y: e.pos.y,
+        elite: e.elite,
       });
+      const spawn = this.level.spawns.find((x) => x.id === e.spawnId);
+      if (spawn) this.questHook('enemyDefeated', spawn);
       return;
     }
     e.freezeUntil = now + hitstopMs;
@@ -373,7 +584,16 @@ export class World {
     const h = this.hero;
     const now = this.time;
     if (h.invulnerable(now)) return;
-    const dmg = mitigate(atk, h.def);
+    // Khiên Sao: chặn hết đòn phía trước.
+    if (now < h.starShieldUntil && h.facesToward(from, h.starShieldArcDeg)) {
+      this.emit({ type: 'heroBlock', x: h.pos.x, y: h.pos.y, full: true });
+      return;
+    }
+    let mul = 1;
+    // Cầm khiên + không đang đánh + đòn trực diện → tự đỡ (clip block thay hurt), nhận ít sát thương hơn.
+    const sb = this.content.combat.shieldBlock;
+    if (h.hasShield && !h.attacking && h.facesToward(from, sb.frontArcDeg)) mul = sb.damageTaken;
+    const dmg = Math.max(1, Math.round(mitigate(atk, h.def) * mul));
     h.hp = Math.max(0, h.hp - dmg);
     this.emit({ type: 'heroHurt', damage: dmg, x: h.pos.x, y: h.pos.y });
     if (h.hp <= 0) {
@@ -385,6 +605,12 @@ export class World {
     }
     const cfg = this.content.combat.hero;
     h.iframesUntil = now + cfg.iframesMs;
+    if (mul < 1) {
+      this.emit({ type: 'heroBlock', x: h.pos.x, y: h.pos.y, full: false });
+      h.blockUntil = now + 250;
+      h.setState('block', now);
+      return;
+    }
     const dx = h.pos.x - from.x;
     const dy = h.pos.y - from.y;
     const len = Math.hypot(dx, dy) || 1;
@@ -403,7 +629,9 @@ export class World {
     h.setState('idle', this.time);
     for (const e of this.enemies) e.reset(this.time);
     this.boss?.reset(this.time);
+    if (this.pet) this.pet.pos = { x: h.checkpoint.x - TILE * 0.6, y: h.checkpoint.y };
     this.projectiles.length = 0;
+    this.heroShots.length = 0;
     this.emit({ type: 'heroRespawn' });
   }
 
@@ -420,6 +648,43 @@ export class World {
         this.emit({ type: 'keyTaken', spawnId: k.id });
       }
     }
+  }
+
+  private pickUpSupplies() {
+    const h = this.hero;
+    for (const s of this.supplies) {
+      if (this.questDone.has(s.id)) continue;
+      const c = center(s);
+      if (Math.hypot(c.x - h.pos.x, c.y - h.pos.y) <= h.radius + 22) {
+        this.emit({ type: 'supplyTaken', spawnId: s.id });
+        this.questHook('pickup', s);
+      }
+    }
+  }
+
+  guardsAlive(spawn: Spawn): number {
+    return this.enemies.filter((e) => e.alive && e.guardOf === spawn.id).length;
+  }
+
+  /** Báo sự kiện cho logic nhiệm vụ của vật thể; phát tiến độ / hoàn thành. */
+  private questHook(hook: QuestEventHook, spawn: Spawn) {
+    if (!spawn.questId) return;
+    const q = this.quests.find((x) => x.id === spawn.questId);
+    if (!q || isComplete(q)) return;
+    const wasRevealed = q.revealed;
+    const changed = questLogic(q.templateId).on(q, hook, spawn, { done: this.questDone, guardsAlive: (s) => this.guardsAlive(s) });
+    if (!changed) return;
+    if (!wasRevealed && q.revealed) {
+      const t = this.chests.find((c) => c.spawn.kind === 'treasure' && c.spawn.questId === q.id);
+      if (t) {
+        t.hidden = false;
+        this.emit({ type: 'questRevealed', questId: q.id, spawnId: t.spawn.id });
+      }
+    }
+    if (isComplete(q)) {
+      q.step = 'Hoàn thành!';
+      this.emit({ type: 'questComplete', questId: q.id, templateId: q.templateId, difficulty: q.difficulty, name: q.name });
+    } else this.emit({ type: 'questProgress', questId: q.id, progress: q.progress, target: q.target, step: q.step });
   }
 
   private checkSafe() {
@@ -444,11 +709,35 @@ export class World {
       const c = center(s);
       return Math.hypot(c.x - h.pos.x, c.y - h.pos.y) <= INTERACT_RANGE + h.radius;
     };
-    const chest = this.chests.find((c) => !c.opened && near(c.spawn));
+    const npc = this.npcs.find((n) => n.kind !== 'tower' && near(n));
+    if (npc) {
+      if (npc.kind === 'gate') this.emit({ type: 'gateUse', regionId: npc.regionId ?? '' });
+      else this.emit({ type: 'npcTalk', npcId: npc.npcId ?? '' });
+      return;
+    }
+    const obj = this.questObjects.find((o) => (o.kind === 'light' || o.kind === 'cage' || o.kind === 'clue') && !this.questDone.has(o.id) && near(o));
+    if (obj) {
+      if (obj.kind === 'cage') {
+        const guards = this.guardsAlive(obj);
+        if (guards > 0) {
+          this.emit({ type: 'cageGuarded', spawnId: obj.id, guards });
+          return;
+        }
+      }
+      this.questHook('interact', obj);
+      if (obj.kind === 'light') {
+        const c = center(obj);
+        this.vision.addSource({ pos: c, radius: 3.5 });
+        this.emit({ type: 'lightLit', spawnId: obj.id, x: c.x, y: c.y });
+      }
+      return;
+    }
+    const chest = this.chests.find((c) => !c.opened && !c.hidden && near(c.spawn));
     if (chest) {
       chest.opened = true;
       const c = center(chest.spawn);
-      this.emit({ type: 'chestOpened', spawnId: chest.spawn.id, x: c.x, y: c.y });
+      this.emit({ type: 'chestOpened', spawnId: chest.spawn.id, x: c.x, y: c.y, treasure: chest.spawn.kind === 'treasure' });
+      this.questHook('chestOpened', chest.spawn);
       return;
     }
     const door = this.doors.find((d) => this.grid.get(d.tx, d.ty) === Tile.Door && near(d));
@@ -470,13 +759,17 @@ export class World {
   }
 
   /** Vật tương tác được đang ở gần (để HUD hiện "Nhấn E"). */
-  nearbyInteractable(): { kind: 'chest' | 'door' | 'exit'; spawn: Spawn } | null {
+  nearbyInteractable(): { kind: 'chest' | 'door' | 'exit' | 'light' | 'cage' | 'clue' | 'npc' | 'gate'; spawn: Spawn } | null {
     const h = this.hero;
     const near = (s: Spawn) => {
       const c = center(s);
       return Math.hypot(c.x - h.pos.x, c.y - h.pos.y) <= INTERACT_RANGE + h.radius;
     };
-    const chest = this.chests.find((c) => !c.opened && near(c.spawn));
+    const npc = this.npcs.find((n) => n.kind !== 'tower' && near(n));
+    if (npc) return { kind: npc.kind as 'npc' | 'gate', spawn: npc };
+    const obj = this.questObjects.find((o) => (o.kind === 'light' || o.kind === 'cage' || o.kind === 'clue') && !this.questDone.has(o.id) && near(o));
+    if (obj) return { kind: obj.kind as 'light' | 'cage' | 'clue', spawn: obj };
+    const chest = this.chests.find((c) => !c.opened && !c.hidden && near(c.spawn));
     if (chest) return { kind: 'chest', spawn: chest.spawn };
     const door = this.doors.find((d) => this.grid.get(d.tx, d.ty) === Tile.Door && near(d));
     if (door) return { kind: 'door', spawn: door };
@@ -567,7 +860,12 @@ export class World {
         const dy = b.pos.y - a.pos.y;
         const min = a.radius + b.radius;
         const d2 = dx * dx + dy * dy;
-        if (d2 >= min * min || d2 < 1e-6) continue;
+        if (d2 >= min * min) continue;
+        if (d2 < 1e-6) {
+          // Trùng tâm: đẩy theo hướng xác định để tách ra.
+          this.grid.moveCircle(b.pos, b.radius, min * 0.5, min * 0.3);
+          continue;
+        }
         const d = Math.sqrt(d2);
         const push = (min - d) / 2;
         this.grid.moveCircle(a.pos, a.radius, (-dx / d) * push, (-dy / d) * push);
@@ -578,7 +876,9 @@ export class World {
       const dy = a.pos.y - h.pos.y;
       const min = a.radius + h.radius;
       const d2 = dx * dx + dy * dy;
-      if (d2 < min * min && d2 > 1e-6) {
+      if (d2 <= 1e-6) {
+        this.grid.moveCircle(a.pos, a.radius, -h.facing.x * min, -h.facing.y * min);
+      } else if (d2 < min * min) {
         const d = Math.sqrt(d2);
         this.grid.moveCircle(a.pos, a.radius, (dx / d) * (min - d), (dy / d) * (min - d));
       }
@@ -609,6 +909,8 @@ export class World {
       defeated: this.enemies.filter((e) => !e.alive).map((e) => e.spawnId),
       explored: this.vision.exploredBase64(),
       bossDefeated: this.boss ? !this.boss.alive : undefined,
+      questDone: [...this.questDone],
+      quests: this.quests.map((q) => ({ id: q.id, progress: q.progress, done: q.done, revealed: q.revealed, step: q.step })),
       bossPhase2: this.boss?.phase === 2 || undefined,
     };
   }
@@ -632,6 +934,13 @@ export class World {
     for (const e of this.enemies) if (s.defeated.includes(e.spawnId)) e.setState('dead', this.time);
     this.flow.update(Grid.tileOf(h.pos.x), Grid.tileOf(h.pos.y), true);
     if (s.explored) this.vision.loadExplored(s.explored);
+    for (const id of s.questDone ?? []) this.questDone.add(id);
+    for (const qs of s.quests ?? []) {
+      const q = this.quests.find((x) => x.id === qs.id);
+      if (q) Object.assign(q, qs);
+    }
+    for (const c of this.chests) if (c.spawn.kind === 'treasure') c.hidden = !this.quests.find((q) => q.id === c.spawn.questId)?.revealed;
+    for (const o of this.questObjects) if (o.kind === 'light' && this.questDone.has(o.id)) this.vision.addSource({ pos: center(o), radius: 3.5 });
     if (this.boss && s.bossDefeated) this.boss.set('defeated', this.time);
     else if (this.boss && s.bossPhase2) {
       this.boss.phase = 2;
@@ -640,6 +949,38 @@ export class World {
     }
     this.vision.bakeStatic();
     this.updateVision();
+  }
+
+  /** Mục tiêu chính hiện tại (chữ cho HUD). */
+  mainObjective(): string {
+    if (this.level.id === 'village') return 'Làng Đom Đóm · đi tới cổng Rừng (phía trên) để lên đường';
+    if (this.boss?.alive) return 'Thanh tẩy Gấu Rêu, rồi ra cổng';
+    const locked = this.doors.filter((d) => this.grid.get(d.tx, d.ty) === Tile.Door).length;
+    if (locked > 0) return `Tìm chìa khóa hình lá mở cổng · còn ${locked} cửa · có ${this.hero.keys} chìa`;
+    return 'Tìm lối thoát (cổng xanh lá)';
+  }
+
+  /** Mục tiêu kế tiếp gần nhất theo đường đi (cho gợi ý mức 2–3): vật nhiệm vụ → chìa → cửa → lối thoát. */
+  nextGoal(): { x: number; y: number; label: string } | null {
+    const cands: { tx: number; ty: number; label: string }[] = [];
+    for (const q of this.quests) {
+      if (isComplete(q)) continue;
+      for (const sp of questLogic(q.templateId).pending(q, this.level.spawns, this.questDone)) {
+        const e = this.enemies.find((x) => x.spawnId === sp.id);
+        if (e && !e.alive) continue;
+        cands.push(e ? { tx: Grid.tileOf(e.pos.x), ty: Grid.tileOf(e.pos.y), label: q.name } : { tx: sp.tx, ty: sp.ty, label: q.name });
+      }
+    }
+    for (const k of this.keysOnGround) cands.push({ tx: k.tx, ty: k.ty, label: 'Chìa khóa' });
+    if (this.hero.keys > 0) for (const d of this.doors) if (this.grid.get(d.tx, d.ty) === Tile.Door) cands.push({ tx: d.tx, ty: d.ty, label: 'Cửa khóa' });
+    const reach = (c: { tx: number; ty: number }) =>
+      Math.min(...[[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => this.flow.distanceAt(c.tx + dx!, c.ty + dy!)));
+    let best: { tx: number; ty: number; label: string } | undefined = cands
+      .map((c) => ({ c, d: reach(c) }))
+      .filter((x) => Number.isFinite(x.d))
+      .sort((a, b) => a.d - b.d)[0]?.c;
+    if (!best && !this.boss?.alive) best = this.exits[0] ? { tx: this.exits[0].tx, ty: this.exits[0].ty, label: 'Lối thoát' } : undefined;
+    return best ? { x: best.tx * TILE + TILE / 2, y: best.ty * TILE + TILE / 2, label: best.label } : null;
   }
 
   get aliveEnemies() {

@@ -1,0 +1,132 @@
+{
+  "atlas": "ranger_f",
+  "bundle": "core",
+  "clips": {
+    "idle": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4
+    },
+    "run": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 8,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    "attack_bow": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 6,
+      "events": {
+        "3": "release"
+      }
+    },
+    "skill_bow": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 8,
+      "events": {
+        "4": "release"
+      }
+    },
+    "idle_gun": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4
+    },
+    "run_gun": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 8,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    "attack_gun": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4,
+      "events": {
+        "1": "release"
+      }
+    },
+    "block": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4,
+      "events": {
+        "2": "block"
+      }
+    },
+    "hurt": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 2
+    },
+    "rescued": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 6
+    },
+    "levelup": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 8
+    }
+  }
+}
