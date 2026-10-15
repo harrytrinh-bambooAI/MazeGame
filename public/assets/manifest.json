@@ -203,6 +203,78 @@
       }
     },
     {
+      "key": "npc_bao",
+      "group": "npc_bao",
+      "png": {
+        "1": "atlases/npc_bao.png",
+        "2": "atlases/npc_bao@2x.png"
+      },
+      "json": {
+        "1": "atlases/npc_bao.json",
+        "2": "atlases/npc_bao@2x.json"
+      }
+    },
+    {
+      "key": "npc_bin",
+      "group": "npc_bin",
+      "png": {
+        "1": "atlases/npc_bin.png",
+        "2": "atlases/npc_bin@2x.png"
+      },
+      "json": {
+        "1": "atlases/npc_bin.json",
+        "2": "atlases/npc_bin@2x.json"
+      }
+    },
+    {
+      "key": "npc_da",
+      "group": "npc_da",
+      "png": {
+        "1": "atlases/npc_da.png",
+        "2": "atlases/npc_da@2x.png"
+      },
+      "json": {
+        "1": "atlases/npc_da.json",
+        "2": "atlases/npc_da@2x.json"
+      }
+    },
+    {
+      "key": "npc_hai",
+      "group": "npc_hai",
+      "png": {
+        "1": "atlases/npc_hai.png",
+        "2": "atlases/npc_hai@2x.png"
+      },
+      "json": {
+        "1": "atlases/npc_hai.json",
+        "2": "atlases/npc_hai@2x.json"
+      }
+    },
+    {
+      "key": "npc_lan",
+      "group": "npc_lan",
+      "png": {
+        "1": "atlases/npc_lan.png",
+        "2": "atlases/npc_lan@2x.png"
+      },
+      "json": {
+        "1": "atlases/npc_lan.json",
+        "2": "atlases/npc_lan@2x.json"
+      }
+    },
+    {
+      "key": "npc_thiet",
+      "group": "npc_thiet",
+      "png": {
+        "1": "atlases/npc_thiet.png",
+        "2": "atlases/npc_thiet@2x.png"
+      },
+      "json": {
+        "1": "atlases/npc_thiet.json",
+        "2": "atlases/npc_thiet@2x.json"
+      }
+    },
+    {
       "key": "pet_drone",
       "group": "pet_drone",
       "png": {
@@ -3352,6 +3424,150 @@
       }
     },
     {
+      "key": "npc_bao.idle.down",
+      "atlas": "npc_bao",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "npc_bao.talk.down",
+      "atlas": "npc_bao",
+      "frames": [
+        "talk_down/00",
+        "talk_down/01",
+        "talk_down/02",
+        "talk_down/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "npc_bin.idle.down",
+      "atlas": "npc_bin",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "npc_bin.talk.down",
+      "atlas": "npc_bin",
+      "frames": [
+        "talk_down/00",
+        "talk_down/01",
+        "talk_down/02",
+        "talk_down/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "npc_da.idle.down",
+      "atlas": "npc_da",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "npc_da.talk.down",
+      "atlas": "npc_da",
+      "frames": [
+        "talk_down/00",
+        "talk_down/01",
+        "talk_down/02",
+        "talk_down/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "npc_hai.idle.down",
+      "atlas": "npc_hai",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "npc_hai.talk.down",
+      "atlas": "npc_hai",
+      "frames": [
+        "talk_down/00",
+        "talk_down/01",
+        "talk_down/02",
+        "talk_down/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "npc_lan.idle.down",
+      "atlas": "npc_lan",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "npc_lan.talk.down",
+      "atlas": "npc_lan",
+      "frames": [
+        "talk_down/00",
+        "talk_down/01",
+        "talk_down/02",
+        "talk_down/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "npc_thiet.idle.down",
+      "atlas": "npc_thiet",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "npc_thiet.talk.down",
+      "atlas": "npc_thiet",
+      "frames": [
+        "talk_down/00",
+        "talk_down/01",
+        "talk_down/02",
+        "talk_down/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
       "key": "pet_drone.alert.down",
       "atlas": "pet_drone",
       "frames": [
@@ -4747,6 +4963,12 @@
       "mage_f-1",
       "mage_m-0",
       "mage_m-1",
+      "npc_bao",
+      "npc_bin",
+      "npc_da",
+      "npc_hai",
+      "npc_lan",
+      "npc_thiet",
       "pet_drone",
       "pet_fox",
       "pet_turtle",

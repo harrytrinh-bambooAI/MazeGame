@@ -338,11 +338,15 @@ function Victory({ app }: { app: App }) {
 
 function TutorialCard({ app }: { app: App }) {
   const id = useStore(app.store, (s) => s.tutorial);
+  if (!id || !TUTORIALS[id]) return null;
+  // key: mỗi thẻ mount lại → tự focus nút "Đã hiểu" (bàn phím dùng được ngay).
+  return <TutorialCardBody key={id} app={app} id={id} />;
+}
+
+function TutorialCardBody({ app, id }: { app: App; id: string }) {
   const close = useCallback(() => app.dismissTutorial(), [app]);
   const ref = useKeyboardNav(close);
-  if (!id) return null;
-  const t = TUTORIALS[id];
-  if (!t) return null;
+  const t = TUTORIALS[id]!;
   return (
     <div class="overlay center tutorial-veil" ref={ref}>
       <div class="panel tutorial" role="dialog" aria-label={t.title}>

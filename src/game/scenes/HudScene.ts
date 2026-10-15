@@ -35,12 +35,21 @@ export class HudScene extends Phaser.Scene {
   private cdGfx!: Phaser.GameObjects.Graphics;
   private hurtVignette!: Phaser.GameObjects.Rectangle;
   private showPerf = false;
+  private clockY = 112;
   /** Gợi ý tìm đường: 0 tắt · 1 nhắc mục tiêu · 2 đánh dấu bản đồ · 3 mũi tên chỉ hướng (Input 18.3). */
   private hintLevel = 1;
   private objPanel!: Phaser.GameObjects.Rectangle;
   private hintText!: Phaser.GameObjects.Text;
   private hintGfx!: Phaser.GameObjects.Graphics;
-  private mini?: { tex: Phaser.Textures.CanvasTexture; img: Phaser.GameObjects.Image; data: ImageData; scale: number; version: number; dot: Phaser.GameObjects.Arc };
+  private mini?: {
+    tex: Phaser.Textures.CanvasTexture;
+    img: Phaser.GameObjects.Image;
+    bg: Phaser.GameObjects.Rectangle;
+    data: ImageData;
+    scale: number;
+    version: number;
+    dot: Phaser.GameObjects.Arc;
+  };
   private clockIcon!: Phaser.GameObjects.Graphics;
   private bossBar?: { g: Phaser.GameObjects.Graphics; name: Phaser.GameObjects.Text };
   private clockText!: Phaser.GameObjects.Text;
@@ -100,6 +109,7 @@ export class HudScene extends Phaser.Scene {
     this.hintGfx = this.add.graphics();
     this.input.keyboard!.on('keydown-G', () => {
       this.hintLevel = (this.hintLevel + 1) % 4;
+      if (this.hintLevel >= 2) this.app.telemetry.count('hints');
       const msg = ['Đã tắt gợi ý.', 'Gợi ý 1: nhắc mục tiêu.', 'Gợi ý 2: đánh dấu nơi cần tới trên bản đồ nhỏ.', 'Gợi ý 3: mũi tên chỉ hướng đi.'][this.hintLevel]!;
       this.app.toast(msg, 'info');
     });
@@ -146,11 +156,11 @@ export class HudScene extends Phaser.Scene {
     const tex = this.textures.createCanvas(key, gw, gh)!;
     const x = VIEW_W - 20 - gw * scale;
     const y = 132;
-    this.add.rectangle(x - 6, y - 6, gw * scale + 12, gh * scale + 12, 0x14122b, 0.72).setOrigin(0).setStrokeStyle(2, COLORS.cyan, 0.4);
+    const bg = this.add.rectangle(x - 6, y - 6, gw * scale + 12, gh * scale + 12, 0x14122b, 0.72).setOrigin(0).setStrokeStyle(2, COLORS.cyan, 0.4);
     const img = this.add.image(x, y, key).setOrigin(0).setDisplaySize(gw * scale, gh * scale);
     tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
     const dot = this.add.circle(0, 0, Math.max(3, scale), 0xffffff).setStrokeStyle(2, 0x14122b);
-    this.mini = { tex, img, data: tex.context.createImageData(gw, gh), scale, version: -1, dot };
+    this.mini = { tex, img, bg, data: tex.context.createImageData(gw, gh), scale, version: -1, dot };
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => tex.destroy());
   }
 
@@ -238,7 +248,7 @@ export class HudScene extends Phaser.Scene {
     const w = this.maze.world;
     const g = this.clockIcon.clear();
     const cx = VIEW_W - 318;
-    const cy = 112;
+    const cy = this.clockY;
     if (!w.hasDayNight) {
       this.clockText.setText('');
       return;
@@ -334,6 +344,15 @@ export class HudScene extends Phaser.Scene {
     }
     this.objective.setText(lines.join('\n'));
     this.objPanel.setSize(380, 46 + this.objective.height);
+    // Đồng hồ + bản đồ nhỏ luôn nằm dưới khung mục tiêu (khung dài ra khi có nhiều nhiệm vụ).
+    const below = 18 + this.objPanel.height + 10;
+    this.clockText.setY(below);
+    this.clockY = below + 10;
+    if (this.mini) {
+      const my = below + (w.hasDayNight ? 30 : 4);
+      this.mini.bg.setY(my - 6);
+      this.mini.img.setY(my);
+    }
     this.updateHint();
 
     this.updateMinimap();

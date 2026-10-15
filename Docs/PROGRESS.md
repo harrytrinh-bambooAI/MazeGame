@@ -34,7 +34,13 @@ Ký hiệu: `[x]` xong · `[~]` đang làm · `[ ]` chưa
 | E8 | Cửa hàng 8 ô/lượt ghé, ≥4 dùng được, ghim 3, quầy thiết yếu | [x] |
 | E9 | Boss Gấu Rêu 2 giai đoạn (phòng boss), thưởng boss, nhiệm vụ mở xưởng, chế tạo + đổi huy hiệu | [x] — chuỗi nhiệm vụ thợ rèn vùng 2–5: E10 |
 | E4c | Boss Gấu Rêu 186 khung, 45 icon vật phẩm, Hộ vệ nữ, bộ clip búa (m/f) | [x] |
-| E10–E17 | xem PLAN | [ ] |
+| E10 | Nhiệm vụ phụ: 5 mẫu Vùng 1 × 3 độ khó (thắp sáng, giải cứu, kho báu, vật tư, săn thủ lĩnh), ObjectiveRegistry, đặt vật thể trong bộ sinh, không lặp loại vừa làm, gợi ý 3 mức (G), thưởng ×1/1,25/1,5 | [x] — 10 loại còn lại: E15 |
+| E11 | Xạ thủ (cung/súng), Pháp sư (gậy/quyền trượng), đạn + ngắm hỗ trợ, mana, kỹ năng K nhập môn 3 nghề (SkillRegistry), tự đỡ khiên, 3 pet (bám theo/vùng sáng/báo bí mật/tia hỗ trợ), đồ khởi đầu | [x] — gói 20/40/50: E15 |
+| E12 | Làng hub: quảng trường Đèn Trụ, 6 NPC → dịch vụ, Bệ Đồng Hành, cổng vùng, tháp 5 đoạn, chọn nhân vật → vào làng | [x] |
+| E13 | Nhạc tổng hợp 5 bài (tiêu đề/rừng ngày/đêm/boss/làng), crossfade 8 s, bus âm lượng | [x] — file âm thanh thật & giọng đọc: chờ |
+| E14 | Cài đặt (âm lượng, cỡ chữ, giảm chuyển động, giữ J, đổi phím, nhắc nghỉ), hướng dẫn theo tình huống 9 thẻ, Cẩm nang (Kỹ sư Lan), nhật ký chơi thử cục bộ | [x] |
+| M3 · chơi thử | Phiếu `Docs/PLAYTEST.md` + thống kê ở Cài đặt | [ ] cần người thật |
+| E15–E17 | xem PLAN | [ ] |
 
 ## Kiến trúc đã dựng (tóm tắt)
 - `src/core` RNG sfc32 có seed + fork, EventBus, uuid xác định.
@@ -73,6 +79,17 @@ Ký hiệu: `[x]` xong · `[~]` đang làm · `[ ]` chưa
 - Domain E7–E9 (agent): xem quyết định chi tiết trong lịch sử commit `9911e07` — 112 mẫu đồ, giá nền (40+14·(L−1))×hệ số ô, bộ đồ ×1,0–1,4 theo độ hiếm TB, boss 2–3 mảnh + 25% thêm đồ, cửa hàng 4 ô đầu luôn dùng được, SAVE_VERSION 2 (migration v1→v2).
 - Test hiệu năng chạy project `perf` có GPU (ANGLE/Metal) — headless không GPU không đo được khung hình.
 
+## Thêm ở M3 (tự chốt)
+- Kỹ năng K (mana/hồi chiêu [cân bằng]): Khiên Sao 15/6 s chặn trước mặt 2,2 s; Tên Xuyên Lá 12/4 s ×2,4; Tia Lửa 14/3,5 s ×1,9 + nổ 72px ×0,6. Hồi mana nền 2/s.
+- Khiên: cầm khiên + không đang đánh + đòn trực diện (120°) → nhận 50%, clip block thay hurt.
+- Đồ khởi đầu: Hộ vệ kiếm+khiên, Xạ thủ cung, Pháp sư gậy+khiên, +3 bình máu (nguồn STARTER).
+- Nỏ dùng thông số/clip cung, pháo tia sáng dùng quyền trượng tới khi có art riêng.
+- Pet: Drone bay xuyên tường, Cáo theo đường + dịch chuyển khi xa >6 ô, Rùa trôi cạnh, sáng nhất (3,5 ô); báo bí mật trong 5 ô; tia hỗ trợ 25% ATK mỗi 2,5 s. Chọn/đổi miễn phí ở Căn cứ/Bệ Đồng Hành từ cấp 10.
+- Nhiệm vụ: id màn mã hóa nhiệm vụ (`gen:forest:<seed>|q=…`) → tải lại/tiếp tục đúng; rương kho báu thưởng qua nhiệm vụ (bảng kho báu); quái tinh anh HP ×2,2, đòn ×1,3.
+- Làng không ngày đêm, không quái, không lưu lượt (vào làng giữ lượt mê cung dở). Cổng vùng 2–5 khóa.
+- Cài đặt theo thiết bị lưu localStorage (không thuộc save nhân vật). Nhật ký chơi thử cục bộ, không gửi đi.
+- Âm nhạc: tổng hợp WebAudio, lập lịch trước 0,12 s (không lệch nhịp khi game nặng); thay file thật giữ id bài.
+
 ## Số đo hiệu năng
 | Ngày | Kịch bản | Máy | Xử lý game p95 | Khung p95 | Khung > 50 ms |
 |---|---|---|---|---|---|
@@ -80,6 +97,7 @@ Ký hiệu: `[x]` xong · `[~]` đang làm · `[ ]` chưa
 | 2026-10-15 | PERF-00: màn thường | như trên | 0,1 ms | 25 ms* | 0 |
 | 2026-10-15 | PERF-01 (sau M2: lớp tối, bản đồ nhỏ) | Chromium + GPU Metal (Mac) | 0,6 ms | **16,67 ms (60 fps)** | 0 |
 | 2026-10-15 | PERF-00 | như trên | 0,1 ms | 16,68 ms | 0 |
+| 2026-10-16 | PERF-01 sau M3 (đạn người chơi, pet, nhiệm vụ) | Chromium + GPU Metal | 0,9 ms | 16,67 ms (60 fps) | 0 |
 
 \* Headless tự giới hạn ~48 fps nên "khung p95" không phản ánh game; chỉ số đáng tin là "xử lý game". Cần đo lại trên laptop/tablet thật (mở F3).
 
@@ -87,3 +105,5 @@ Ký hiệu: `[x]` xong · `[~]` đang làm · `[ ]` chưa
 - 2026-10-15: Plan duyệt. git init + commit gốc. E0, E1 (lõi), E2 xong — 42 test xanh (gồm property test bất biến vàng = sổ giao dịch, chạy trên cả IndexedDB giả lập và bộ nhớ). E4a/E4b giao 2 agent chạy nền.
 - 2026-10-15: E4a/E4b xong (agent). E3 xong: tách mô phỏng `src/sim` khỏi Phaser; màn forest_01 25×25 (3 chìa/3 cửa, 3 rương, 10 quái, bẫy gai, 3 điểm an toàn). Bot hoàn thành màn ~1,2 phút, bị hạ ≤1 lần (3 seed). Trong trình duyệt: e2e bàn phím (CORE-01), lưu/tải (SAVE-01), bot chơi tới màn Hoàn thành. 84 unit test + 5 Playwright xanh. Build 383 KB gzip.
 - 2026-10-15: M2 xong (E5–E9 + art). 205 unit test (gồm 5.000 mê cung/CI, bot 20 mê cung, bot thắng boss, chi-bình-phương loot/shop, property test kinh tế 10.000 bước) + 11 Playwright (bàn phím, lưu/tải, lưu giữa màn, bot hết màn ngẫu nhiên, boss, Căn cứ, ảnh ngày/đêm). Build 418 KB gzip. Sửa test chập chờn: chờ focus/poll thay vì chờ cố định.
+- 2026-10-16: M3 code xong (E10–E14) + art Xạ thủ, Pháp sư, hiệu ứng, 3 pet, đồ vật nhiệm vụ, tileset làng. 2 agent art dừng do hết hạn mức phiên; phần đã vẽ dùng được, NPC giao lại. 270+ unit test (bot 3 nghề × mê cung, boss 3 nghề, 15 tổ hợp nhiệm vụ, pet, 300 mê cung có nhiệm vụ).
+- 2026-10-16: M3 code + art hoàn tất (NPC làng xong). 282 unit + 14 e2e + 2 perf xanh; build 439 KB gzip. Sửa: thẻ hướng dẫn tự focus, làng sáng toàn bộ, HUD xếp đồng hồ/bản đồ dưới khung mục tiêu, helper e2e chọn ô tên bằng ↓ tới khi có focus. Còn: chơi thử với trẻ (Docs/PLAYTEST.md).

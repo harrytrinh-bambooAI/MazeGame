@@ -200,6 +200,7 @@ export class World {
       // Phòng boss luôn sáng — trẻ phải thấy rõ đòn và cột để nấp.
       ...level.spawns.filter((s) => s.kind === 'boss').map((s) => ({ pos: center(s), radius: 9 })),
     ]);
+    if (level.regionId === 'village') this.vision.lightAll();
     this.updateVision();
   }
 

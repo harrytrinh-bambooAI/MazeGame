@@ -128,3 +128,8 @@ Mục đánh dấu (*) = agent không đề xuất cụ thể, Claude chọn m�
 - Boss 1 dùng khung 128 chung, game phóng 1,5×; thêm clip GĐ2 `*_p2` (dạng 2 chân) (*). Pháo Bào Tử dùng clip telegraph_roar/attack_roar.
 - Hộ vệ nữ: kính chắn đẩy lên trán, tóc đỏ nâu đuôi ngựa trễ 1 khung, thân ×0,94 (*). Cầm búa 2 tay: khiên ẩn, clip idle_hammer/run_hammer/attack_hammer (*).
 - Icon vũ khí giữ màu nghề chủ; icon giáp thép trung tính + điểm cyan để tô màu nghề (*).
+
+## M3 (2026-10-16, tự chốt *)
+- Xạ thủ nữ dùng chung tư thế ngang của nam, đổi đầu/bím; cung ở tay trái nhân vật. Pháp sư cao ~90px như Hộ vệ; quyền trượng mặt trước/sau phóng 1,3× cho dễ đọc.
+- NPC: Bảo cam (thùng tiếp tế + bảng holo + tai nghe), Thiết đồng, Hải vàng (áo choàng chỉ huy), Lan lime (cờ lê + tablet hologram), Đá tím (cuốc pha lê), Bin cyan (robot thấp ~67px). Không NPC nào mắt đỏ.
+- Tháp Đèn Trụ: 9 ô `tower_0..8` lát 3×3 + cột năng lượng 5 đoạn (màu cổng vùng) vẽ bằng game.

@@ -99,6 +99,17 @@ export class Vision {
     return false;
   }
 
+  /** Nơi an toàn sáng hoàn toàn (làng): mọi ô thấy & đã khám phá. */
+  lightAll() {
+    this.light.fill(1);
+    this.visible.fill(1);
+    this.explored.fill(1);
+    this.lastKey = 'all';
+    this.fullyLit = true;
+    this.version++;
+  }
+  private fullyLit = false;
+
   /** Thêm nguồn sáng cố định (đèn trụ vừa thắp) rồi tính lại. */
   addSource(src: LightSource) {
     this.sources.push(src);
@@ -135,6 +146,7 @@ export class Vision {
 
   /** Cập nhật theo vị trí anh hùng + bán kính hiện tại. Trả true nếu có thay đổi. */
   update(hero: Vec, radius: number, extra: LightSource[] = []): boolean {
+    if (this.fullyLit) return false;
     const key = `${Grid.tileOf(hero.x)},${Grid.tileOf(hero.y)},${radius.toFixed(1)},${extra.map((e) => `${Grid.tileOf(e.pos.x)}:${Grid.tileOf(e.pos.y)}`).join()}`;
     if (key === this.lastKey) return false;
     this.lastKey = key;

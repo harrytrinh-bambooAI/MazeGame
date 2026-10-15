@@ -11,6 +11,7 @@ import { encodeQuests, pickQuests } from '@/domain/quest/specs';
 import type { GameService } from '@/services/GameService';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { createStore, type Store } from './store';
+import { Telemetry } from './telemetry';
 import { TUTORIALS } from './tutorials';
 
 export type Screen = 'loading' | 'title' | 'playing' | 'paused' | 'victory' | 'base' | 'bag' | 'settings' | 'journeys' | 'help';
@@ -75,6 +76,7 @@ const ACTIVE_MAZE = 'active';
 export class App {
   readonly store: Store<AppState>;
   readonly bus = new EventBus<AppEvents>();
+  readonly telemetry = new Telemetry();
   private run: RunSummary | null = null;
   private runStart = 0;
 
@@ -174,6 +176,7 @@ export class App {
     this.run = { levelName: level?.name ?? 'Mê cung', timeMs: 0, exp: 0, gold: 0, defeated: 0, chests: 0, rescues: 0 };
     this.runStart = performance.now();
     this.store.set({ screen: 'playing', charId, levelId, summary: null });
+    this.telemetry.startRun(levelId);
     this.bus.emit('startLevel', { charId, levelId, resume });
   }
 
@@ -198,7 +201,10 @@ export class App {
   /** Căn cứ (giữa các hành trình): balo, cửa hàng, xưởng. Làng thật ở E12. */
   async openBase(charId: string, tab: BaseTab = 'bag') {
     await this.service.openCharacter(charId);
-    if (tab === 'shop') setTimeout(() => this.tutorial('shop'), 300);
+    if (tab === 'shop') {
+      this.telemetry.bump('shopOpens');
+      setTimeout(() => this.tutorial('shop'), 300);
+    }
     if (tab === 'craft') setTimeout(() => this.tutorial('workshop'), 300);
     if (this.store.get().inVillage) this.bus.emit('pause', undefined);
     this.store.set({ screen: 'base', charId, baseTab: tab });
@@ -316,6 +322,7 @@ export class App {
     const st = this.store.get();
     if (st.settings.tutorialSeen.includes(id) || st.tutorial || !TUTORIALS[id]) return;
     if (st.screen === 'playing') this.bus.emit('pause', undefined);
+    this.telemetry.bump('tutorialsShown');
     this.store.set({ tutorial: id });
   }
 
@@ -359,6 +366,7 @@ export class App {
   async quitToTitle() {
     this.bus.emit('saveNow', undefined);
     this.bus.emit('quitToTitle', undefined);
+    this.telemetry.endRun(false);
     this.store.set({ inVillage: false });
     await this.service.backupNow().catch(() => {});
     await this.refreshCharacters();
@@ -374,6 +382,9 @@ export class App {
       this.toast('Không nhận được thưởng: ' + out.error.message, 'warn');
       return null;
     }
+    if (!out.value.duplicate && out.value.summary.autoSold) this.telemetry.bump('autoSold', out.value.summary.autoSold);
+    if (!out.value.duplicate && source.kind === 'chest') this.telemetry.count('chests');
+    if (!out.value.duplicate && source.kind === 'quest') this.telemetry.count('questsDone');
     if (!out.value.duplicate && out.value.items.length > 0) {
       this.toast(out.value.summary.text, 'reward');
       this.tutorial('loot');
@@ -434,6 +445,7 @@ export class App {
   }
 
   noteRescue() {
+    this.telemetry.count('downs');
     if (this.run) this.run.rescues++;
   }
 
@@ -441,6 +453,7 @@ export class App {
     if (!this.run) return;
     await this.endMaze();
     this.run.timeMs = performance.now() - this.runStart;
+    this.telemetry.endRun(true, this.run.timeMs);
     await this.service.backupNow().catch(() => {});
     this.store.set({ screen: 'victory', summary: { ...this.run } });
   }

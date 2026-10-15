@@ -69,3 +69,27 @@ describe('Boss Gấu Rêu', () => {
     expect(w.boss!.hp).toBe(Math.round(w.boss!.maxHp * MOSS_BEAR.phase2At));
   });
 });
+
+describe('Boss với mọi nghề', () => {
+  for (const [cls, weapon, shield] of [['ranger', 'bow', false], ['mage', 'wand', true], ['guardian', 'hammer', false]] as const) {
+    it(`${cls} (${weapon}) thắng được Gấu Rêu ở cấp 10`, () => {
+      const arena = bossArena('forest', 10)!;
+      const w = new World(arena.level, content, { seed: cls, heroStats: baseStats(content.classes.get(cls)!, content.progression, 10) });
+      w.hero.weapon = weapon;
+      w.hero.hasShield = shield;
+      const bot = new Bot(w);
+      let done = false;
+      let downs = 0;
+      for (let i = 0; i < 60 * 60 * 8 && !done; i++) {
+        w.step(bot.input());
+        for (const e of w.drainEvents()) {
+          if (e.type === 'exitReached') done = true;
+          if (e.type === 'heroDown') downs++;
+        }
+      }
+      console.log(`boss/${cls}: ${(w.time / 60000).toFixed(1)} phút, bị hạ ${downs}`);
+      expect(done).toBe(true);
+      expect(downs).toBeLessThanOrEqual(3);
+    });
+  }
+});

@@ -14,9 +14,10 @@ export async function newGameByKeyboard(page: Page, name = 'Bao', opts: { tutori
   await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
   await expect(page.locator('.class-card').first()).toBeFocused(); // giao diện tự focus sau khi vẽ
   await page.keyboard.press('Enter'); // chọn Hộ vệ
-  await page.keyboard.press('ArrowDown'); // Nam
-  await page.keyboard.press('ArrowDown'); // Nữ
-  await page.keyboard.press('ArrowDown'); // ô tên
+  // Chỉ dùng bàn phím: ↓ cho tới ô nhập tên (số nút ở giữa có thể đổi khi thêm nghề).
+  for (let i = 0; i < 10 && !(await page.locator('input.name').evaluate((el) => el === document.activeElement)); i++) {
+    await page.keyboard.press('ArrowDown');
+  }
   await page.keyboard.type(name);
   await page.keyboard.press('Enter');
   await waitForMaze(page);

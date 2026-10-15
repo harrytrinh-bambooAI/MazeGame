@@ -97,10 +97,43 @@ export function SettingsScreen({ app }: { app: App }) {
             </button>
           </section>
         </div>
+        <PlaytestPanel app={app} />
         <button class="btn primary" data-nav data-testid="settings-close" onClick={back}>
           Xong
         </button>
       </div>
     </div>
+  );
+}
+
+/** Nhật ký chơi thử (phụ huynh / nhóm phát triển): chỉ số cục bộ, xuất JSON để gửi nhóm cân bằng nếu muốn. */
+function PlaytestPanel({ app }: { app: App }) {
+  const [, force] = useState(0);
+  const s = app.telemetry.summary();
+  const exportJson = () => {
+    const blob = new Blob([JSON.stringify(app.telemetry.data, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'me-cung-anh-sang-choi-thu.json';
+    a.click();
+  };
+  return (
+    <details class="playtest">
+      <summary data-nav>Thống kê chơi thử (cho phụ huynh)</summary>
+      <p class="muted small">Chỉ lưu trên máy này, không gửi đi đâu, không có thông tin cá nhân.</p>
+      <ul class="stats-list">
+        <li><span>Số lượt chơi / hoàn thành</span><b>{s.runs} / {s.completed}</b></li>
+        <li><span>Thời gian TB một mê cung</span><b>{s.avgMinutes.toFixed(1)} phút</b></li>
+        <li><span>Bị hạ TB mỗi lượt</span><b>{s.downsPerRun.toFixed(1)}</b></li>
+        <li><span>Dùng gợi ý chỉ đường TB mỗi lượt</span><b>{s.hintsPerRun.toFixed(1)}</b></li>
+        <li><span>Nhiệm vụ phụ đã xong</span><b>{s.questsDone}</b></li>
+        <li><span>Số lần mở cửa hàng</span><b>{s.shopOpens}</b></li>
+        <li><span>Món tự bán</span><b>{s.autoSold}</b></li>
+      </ul>
+      <div class="row">
+        <button class="btn ghost" data-nav onClick={exportJson}>Xuất file</button>
+        <button class="btn ghost" data-nav onClick={() => (app.telemetry.reset(), force((n) => n + 1))}>Xóa thống kê</button>
+      </div>
+    </details>
   );
 }
