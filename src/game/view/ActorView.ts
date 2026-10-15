@@ -74,11 +74,11 @@ export class HeroView extends BaseView {
       case 'attack': {
         const restart = h.attackAt !== this.lastAttackAt;
         this.lastAttackAt = h.attackAt;
-        this.play('attack_sword', h.facing4, restart);
+        this.play(h.weapon === 'hammer' ? 'attack_hammer' : 'attack_sword', h.facing4, restart);
         break;
       }
       case 'run':
-        this.play('run', h.facing4);
+        this.play(h.weapon === 'hammer' ? 'run_hammer' : 'run', h.facing4);
         break;
       case 'hurt':
         this.play('hurt', h.facing4);
@@ -87,7 +87,7 @@ export class HeroView extends BaseView {
         this.play('rescued', 'down');
         break;
       default:
-        this.play('idle', h.facing4);
+        this.play(h.weapon === 'hammer' ? 'idle_hammer' : 'idle', h.facing4);
     }
     // Nhấp nháy khi đang bất tử sau trúng đòn.
     const blinking = now < h.iframesUntil && h.state !== 'down';

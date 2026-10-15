@@ -143,6 +143,18 @@ export const EnemySchema = z.object({
 });
 export type EnemyDef = z.infer<typeof EnemySchema>;
 
+const meleeSwing = z.object({
+  range: z.number(),
+  arcDeg: z.number(),
+  windupMs: z.number().int(),
+  recoverMs: z.number().int(),
+  moveFactor: z.number(),
+  knockback: z.number(),
+  hitstopMs: z.number().int(),
+  /** Hệ số sát thương so với chỉ số Tấn công [cân bằng]. */
+  damageMul: z.number().positive(),
+});
+
 export const CombatSchema = z.object({
   /** Mọi đòn quái phải báo trước ít nhất chừng này (Docs/PLAN 4.5) — kiểm khi nạp nội dung. */
   minTelegraphMs: z.number().int(),
@@ -154,15 +166,9 @@ export const CombatSchema = z.object({
     inputBufferMs: z.number().int(),
     respawnMs: z.number().int(),
   }),
-  sword: z.object({
-    range: z.number(),
-    arcDeg: z.number(),
-    windupMs: z.number().int(),
-    recoverMs: z.number().int(),
-    moveFactor: z.number(),
-    knockback: z.number(),
-    hitstopMs: z.number().int(),
-  }),
+  /** Đánh thường cận chiến theo loại vũ khí (kiếm 6 khung·14 fps hit k2; búa 8·12 hit k4 — bảng Hoạt ảnh). */
+  sword: meleeSwing,
+  hammer: meleeSwing,
   enemyHurtStunMs: z.number().int(),
   enemyKnockbackMs: z.number().int(),
   trap: z.object({

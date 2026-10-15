@@ -125,3 +125,6 @@ Mục đánh dấu (*) = agent không đề xuất cụ thể, Claude chọn m�
 ## Code — E3/E4 (2026-10-15)
 - Quái Map 1 (Rừng): **A · Thú máy rừng** (*, đề xuất của bảng): Sói Thép Rêu (cận chiến, lao theo làn), Bọ Pháo Lá (đánh xa, giữ 4–5 ô), Tê Tê Giáp Lá (giáp trước, mở giáp 1,5 s sau khi húc). Hỗ trợ & tinh anh làm sau.
 - Cổng lối thoát Rừng màu lime (theo màu cổng vùng); đồng xu tròn khắc lục giác (không lẫn Huyền thoại).
+- Boss 1 dùng khung 128 chung, game phóng 1,5×; thêm clip GĐ2 `*_p2` (dạng 2 chân) (*). Pháo Bào Tử dùng clip telegraph_roar/attack_roar.
+- Hộ vệ nữ: kính chắn đẩy lên trán, tóc đỏ nâu đuôi ngựa trễ 1 khung, thân ×0,94 (*). Cầm búa 2 tay: khiên ẩn, clip idle_hammer/run_hammer/attack_hammer (*).
+- Icon vũ khí giữ màu nghề chủ; icon giáp thép trung tính + điểm cyan để tô màu nghề (*).

@@ -7,13 +7,18 @@ test('CORE-01 · tạo nhân vật, di chuyển, đánh, tạm dừng — chỉ 
   await newGameByKeyboard(page);
   const before = await page.evaluate(() => window.__mca!.heroTile());
   await page.keyboard.down('KeyS');
-  await page.waitForTimeout(600);
+  await expect.poll(async () => (await page.evaluate(() => window.__mca!.heroTile()))!.ty, { timeout: 5000 }).toBeGreaterThan(before!.ty);
   await page.keyboard.up('KeyS');
-  const after = await page.evaluate(() => window.__mca!.heroTile());
-  expect(after!.ty).toBeGreaterThan(before!.ty);
+  // Đánh: ghi nhận sự kiện heroAttack thay vì canh đúng khung hình (máy chậm vẫn ổn định).
+  await page.evaluate(() => {
+    const m = window.__mca!.maze()!;
+    (window as unknown as { __attacks: number }).__attacks = 0;
+    m.events.on('prestep', () => {
+      if (m.world.hero.state === 'attack') (window as unknown as { __attacks: number }).__attacks++;
+    });
+  });
   await page.keyboard.press('KeyJ');
-  await page.waitForTimeout(100);
-  expect((await state(page)).hero!.state).toBe('attack');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __attacks: number }).__attacks), { timeout: 3000 }).toBeGreaterThan(0);
 
   await page.keyboard.press('Escape');
   await expect(page.getByText('Nghỉ một chút nhé!')).toBeVisible();

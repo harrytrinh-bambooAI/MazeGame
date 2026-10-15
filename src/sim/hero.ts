@@ -24,6 +24,8 @@ export class Hero {
   speed: number;
   readonly radius: number;
   keys = 0;
+  /** Kiểu đánh cận chiến theo vũ khí đang cầm. */
+  weapon: 'sword' | 'hammer' = 'sword';
   checkpoint: Vec;
 
   attackAt = -Infinity;

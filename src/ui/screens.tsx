@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'preact/hooks';
 import type { App, RunSummary } from '@/app/App';
 import type { ClassId } from '@/content';
 import type { CharacterRecord, Gender } from '@/domain/records';
+import { BaseScreen } from './base';
 import { useKeyboardNav, useStore } from './hooks';
 
 const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
@@ -18,6 +19,8 @@ export function Root({ app }: { app: App }) {
       {screen === 'title' && <Title app={app} />}
       {screen === 'paused' && <Pause app={app} />}
       {screen === 'victory' && <Victory app={app} />}
+      {screen === 'base' && <BaseScreen app={app} inMaze={false} />}
+      {screen === 'bag' && <BaseScreen app={app} inMaze={true} />}
       <Toasts app={app} />
       <SaveBanner app={app} />
     </>
@@ -77,6 +80,9 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
             <small>{character.level >= 8 ? 'Thanh tẩy Gấu Rêu để mở Xưởng chế tạo' : `Khuyên cấp 8 trở lên (bạn đang cấp ${character.level})`}</small>
           </span>
           <span class="go">Vào ▶</span>
+        </button>
+        <button class="btn" data-nav data-testid="open-base" onClick={() => void app.openBase(character.id)}>
+          Căn cứ · Balo · Cửa hàng · Xưởng
         </button>
         <button class="btn ghost" data-nav onClick={onBack}>
           Quay lại
@@ -202,6 +208,8 @@ function Help() {
       <span><kbd>W A S D</kbd> / <kbd>←↑↓→</kbd> di chuyển</span>
       <span><kbd>J</kbd> đánh</span>
       <span><kbd>E</kbd> tương tác</span>
+      <span><kbd>H</kbd> bình máu</span>
+      <span><kbd>Tab</kbd> balo</span>
       <span><kbd>Esc</kbd> tạm dừng</span>
     </div>
   );
@@ -256,6 +264,9 @@ function Victory({ app }: { app: App }) {
         </button>
         <button class="btn ghost" data-nav data-testid="replay" onClick={() => charId && void app.play(charId, levelId ?? undefined)}>
           Chơi lại bố cục này
+        </button>
+        <button class="btn ghost" data-nav data-testid="victory-base" onClick={() => charId && void app.openBase(charId)}>
+          Về Căn cứ (balo, cửa hàng, xưởng)
         </button>
         <button class="btn ghost" data-nav onClick={() => void app.quitToTitle()}>
           Về màn hình chính

@@ -28,7 +28,13 @@ Ký hiệu: `[x]` xong · `[~]` đang làm · `[ ]` chưa
 | E3 | Gameplay lõi Hộ vệ + màn forest_01 (sim tách Phaser, HUD, menu Preact, thưởng, điểm an toàn, e2e, perf, bot) | [x] |
 | E4a | Pipeline ảnh (`npm run assets`) + Hộ vệ nam 86 khung | [x] — còn transform, búa, Hộ vệ nữ |
 | E4b | Tileset Rừng 46, 3 quái Rừng, 17 icon | [x] — còn quái hỗ trợ/tinh anh, đạo cụ môi trường |
-| E5–E17 | xem PLAN | [ ] |
+| E5 | Sinh mê cung theo seed (5 vùng), validator, Maze Lab (`/maze-lab.html`), lưu & tiếp tục giữa màn | [x] — tường động/công tắc làm cùng vùng 2–4 (E15) |
+| E6 | Tầm nhìn theo ô (tường che), ngày 5'/đêm 5' co dần, lớp tối, bản đồ nhỏ, đồng hồ HUD | [x] — đèn lồng/pet tăng sáng: E11 |
+| E7 | Đồ rơi 2 bước, tự nhặt, balo vô hạn (lọc/tìm/trang), mặc/tháo 11 ô, tự bán (bảo vệ trước), lịch sử + mua lại, bình máu (H) | [x] |
+| E8 | Cửa hàng 8 ô/lượt ghé, ≥4 dùng được, ghim 3, quầy thiết yếu | [x] |
+| E9 | Boss Gấu Rêu 2 giai đoạn (phòng boss), thưởng boss, nhiệm vụ mở xưởng, chế tạo + đổi huy hiệu | [x] — chuỗi nhiệm vụ thợ rèn vùng 2–5: E10 |
+| E4c | Boss Gấu Rêu 186 khung, 45 icon vật phẩm, Hộ vệ nữ, bộ clip búa (m/f) | [x] |
+| E10–E17 | xem PLAN | [ ] |
 
 ## Kiến trúc đã dựng (tóm tắt)
 - `src/core` RNG sfc32 có seed + fork, EventBus, uuid xác định.
@@ -56,14 +62,28 @@ Ký hiệu: `[x]` xong · `[~]` đang làm · `[ ]` chưa
 - Ghép vào: rương cho vàng + EXP (đồ rơi ở E7). Chỉ Hộ vệ chơi được; Xạ thủ/Pháp sư hiện "Sắp có" (E11). Nữ dùng tạm sprite nam tới khi có atlas guardian_f.
 - Font Baloo 2 / Be Vietnam Pro tải từ Google Fonts (E17 đóng gói offline).
 
+## Thêm ở M2 (tự chốt)
+- Mê cung: lưới ô lớn (Rừng ô 4×4, vùng khác 5×5) + cây khung "growing tree" + cửa khóa chia chặng trên tuyến chính + vòng nối chỉ trong cùng chặng (không lách qua cửa). Chìa ở ngõ cụt chặng trước cửa, rương ở ngõ cụt. Thông số `src/sim/maze/params.ts` (sẽ chuyển sang content).
+- Quái ở xa >~22 ô và chưa phát hiện người chơi thì "ngủ" (không chạy AI).
+- Lưu giữa màn: 1 lượt dở/nhân vật; lưu ở điểm an toàn, mỗi 30 s, khi tạm dừng/mở balo/rời tab/về màn chính. Vào lại ở điểm an toàn gần nhất; giữ runId → khóa thưởng không đổi (không nhận trùng).
+- Ngày đêm: ngày 9 ô, đêm 4,5 ô, co dần 45 s, báo trước 20 s. Đèn cố định: trạm an toàn 2,5 ô, lối thoát 2 ô, phòng boss 9 ô. Quái ngoài tầm nhìn ẩn; đang báo trước thì hiện mờ; vùng cam luôn vẽ trên lớp tối.
+- Boss: GĐ2 giữ mốc 50% HP nếu người chơi bị hạ; phòng boss sáng; cổng thoát khóa tới khi thanh tẩy. Boss phóng to 1,5× (khung chung 128).
+- Căn cứ (DOM): Balo/Cửa hàng/Xưởng giữa các hành trình; Tab mở Balo trong mê cung (dừng đồng hồ). Làng thật ở E12.
+- Búa (2 tay): đòn chậm hơn (hit 333 ms), tầm 86, cung 200°, ×1,35 sát thương, đẩy lùi mạnh [cân bằng].
+- Domain E7–E9 (agent): xem quyết định chi tiết trong lịch sử commit `9911e07` — 112 mẫu đồ, giá nền (40+14·(L−1))×hệ số ô, bộ đồ ×1,0–1,4 theo độ hiếm TB, boss 2–3 mảnh + 25% thêm đồ, cửa hàng 4 ô đầu luôn dùng được, SAVE_VERSION 2 (migration v1→v2).
+- Test hiệu năng chạy project `perf` có GPU (ANGLE/Metal) — headless không GPU không đo được khung hình.
+
 ## Số đo hiệu năng
 | Ngày | Kịch bản | Máy | Xử lý game p95 | Khung p95 | Khung > 50 ms |
 |---|---|---|---|---|---|
 | 2026-10-15 | PERF-01: 40 quái + đạn, bot chém liên tục | Chromium headless (Mac, không GPU) | 0,3 ms | 23 ms* | 0 |
 | 2026-10-15 | PERF-00: màn thường | như trên | 0,1 ms | 25 ms* | 0 |
+| 2026-10-15 | PERF-01 (sau M2: lớp tối, bản đồ nhỏ) | Chromium + GPU Metal (Mac) | 0,6 ms | **16,67 ms (60 fps)** | 0 |
+| 2026-10-15 | PERF-00 | như trên | 0,1 ms | 16,68 ms | 0 |
 
 \* Headless tự giới hạn ~48 fps nên "khung p95" không phản ánh game; chỉ số đáng tin là "xử lý game". Cần đo lại trên laptop/tablet thật (mở F3).
 
 ## Nhật ký
 - 2026-10-15: Plan duyệt. git init + commit gốc. E0, E1 (lõi), E2 xong — 42 test xanh (gồm property test bất biến vàng = sổ giao dịch, chạy trên cả IndexedDB giả lập và bộ nhớ). E4a/E4b giao 2 agent chạy nền.
 - 2026-10-15: E4a/E4b xong (agent). E3 xong: tách mô phỏng `src/sim` khỏi Phaser; màn forest_01 25×25 (3 chìa/3 cửa, 3 rương, 10 quái, bẫy gai, 3 điểm an toàn). Bot hoàn thành màn ~1,2 phút, bị hạ ≤1 lần (3 seed). Trong trình duyệt: e2e bàn phím (CORE-01), lưu/tải (SAVE-01), bot chơi tới màn Hoàn thành. 84 unit test + 5 Playwright xanh. Build 383 KB gzip.
+- 2026-10-15: M2 xong (E5–E9 + art). 205 unit test (gồm 5.000 mê cung/CI, bot 20 mê cung, bot thắng boss, chi-bình-phương loot/shop, property test kinh tế 10.000 bước) + 11 Playwright (bàn phím, lưu/tải, lưu giữa màn, bot hết màn ngẫu nhiên, boss, Căn cứ, ảnh ngày/đêm). Build 418 KB gzip. Sửa test chập chờn: chờ focus/poll thay vì chờ cố định.

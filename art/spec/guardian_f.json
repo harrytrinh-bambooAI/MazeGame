@@ -1,0 +1,119 @@
+{
+  "atlas": "guardian_f",
+  "bundle": "core",
+  "clips": {
+    "idle": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4
+    },
+    "run": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 8,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    "attack_sword": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 6,
+      "events": {
+        "2": "hit"
+      }
+    },
+    "hurt": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 2
+    },
+    "block": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4,
+      "events": {
+        "2": "block"
+      }
+    },
+    "rescued": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 6
+    },
+    "levelup": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 8
+    },
+    "attack_hammer": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 8,
+      "events": {
+        "4": "hit"
+      }
+    },
+    "idle_hammer": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4
+    },
+    "run_hammer": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 8,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    }
+  }
+}

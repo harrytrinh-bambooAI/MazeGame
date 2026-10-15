@@ -1,10 +1,48 @@
 {
   "minTelegraphMs": 600,
-  "hero": { "radius": 14, "iframesMs": 1000, "knockbackSpeed": 340, "knockbackMs": 150, "inputBufferMs": 150, "respawnMs": 1400 },
-  "sword": { "range": 74, "arcDeg": 150, "windupMs": 140, "recoverMs": 220, "moveFactor": 0.35, "knockback": 300, "hitstopMs": 60 },
+  "hero": {
+    "radius": 14,
+    "iframesMs": 1000,
+    "knockbackSpeed": 340,
+    "knockbackMs": 150,
+    "inputBufferMs": 150,
+    "respawnMs": 1400
+  },
+  "sword": {
+    "range": 74,
+    "arcDeg": 150,
+    "windupMs": 140,
+    "recoverMs": 220,
+    "moveFactor": 0.35,
+    "knockback": 300,
+    "hitstopMs": 60,
+    "damageMul": 1.0
+  },
   "enemyHurtStunMs": 260,
   "enemyKnockbackMs": 140,
-  "trap": { "hiddenMs": 1600, "warnMs": 700, "activeMs": 600, "retractMs": 300, "damagePctMaxHp": 0.12 },
-  "chestGold": { "base": 20, "perLevel": 6 },
-  "chestExp": { "base": 30, "perLevel": 12 }
+  "trap": {
+    "hiddenMs": 1600,
+    "warnMs": 700,
+    "activeMs": 600,
+    "retractMs": 300,
+    "damagePctMaxHp": 0.12
+  },
+  "chestGold": {
+    "base": 20,
+    "perLevel": 6
+  },
+  "chestExp": {
+    "base": 30,
+    "perLevel": 12
+  },
+  "hammer": {
+    "range": 86,
+    "arcDeg": 200,
+    "windupMs": 333,
+    "recoverMs": 340,
+    "moveFactor": 0.2,
+    "knockback": 420,
+    "hitstopMs": 90,
+    "damageMul": 1.35
+  }
 }

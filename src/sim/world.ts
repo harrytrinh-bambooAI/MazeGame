@@ -217,7 +217,7 @@ export class World {
     if (input.attack) h.attackBufferedAt = now;
 
     // Kết thúc đòn đánh.
-    if (h.state === 'attack' && now - h.attackAt >= cfg.sword.windupMs + cfg.sword.recoverMs) h.setState('idle', now);
+    if (h.state === 'attack' && now - h.attackAt >= cfg[h.weapon].windupMs + cfg[h.weapon].recoverMs) h.setState('idle', now);
     if (h.state === 'hurt' && now >= h.knock.until) h.setState('idle', now);
 
     // Bắt đầu đòn (có đệm phím: bấm sớm trong lúc đang vung vẫn được tính).
@@ -230,7 +230,7 @@ export class World {
       h.setState('attack', now);
       this.emit({ type: 'heroAttack', facing: { ...h.facing } });
     }
-    if (h.state === 'attack' && !h.attackHitDone && now - h.attackAt >= cfg.sword.windupMs) {
+    if (h.state === 'attack' && !h.attackHitDone && now - h.attackAt >= cfg[h.weapon].windupMs) {
       h.attackHitDone = true;
       this.swordHit();
     }
@@ -247,7 +247,7 @@ export class World {
       this.grid.moveCircle(h.pos, h.radius, (h.knock.vx * dt) / 1000, (h.knock.vy * dt) / 1000);
     } else if (h.state !== 'hurt') {
       const slow = this.slowTiles.has(Grid.tileOf(h.pos.y) * this.grid.w + Grid.tileOf(h.pos.x)) ? 0.55 : 1;
-      const factor = (h.state === 'attack' ? cfg.sword.moveFactor : 1) * slow;
+      const factor = (h.state === 'attack' ? cfg[h.weapon].moveFactor : 1) * slow;
       const step = (h.speed * factor * dt) / 1000;
       if (len > 0.1) {
         if (h.state !== 'attack') h.setFacing(mx, my);
@@ -269,7 +269,7 @@ export class World {
   /** Ngắm hỗ trợ: xoay đòn về quái gần nhất trong tầm & trong ±60° hướng đang nhìn. */
   private aimAssist() {
     const h = this.hero;
-    const range = this.content.combat.sword.range + 40;
+    const range = this.content.combat[this.hero.weapon].range + 40;
     let best: Enemy | null = null;
     let bestScore = Infinity;
     for (const e of this.enemies) {
@@ -296,7 +296,8 @@ export class World {
 
   private swordHit() {
     const h = this.hero;
-    const sw = this.content.combat.sword;
+    const sw = this.content.combat[h.weapon];
+    const atk = Math.round(h.atk * sw.damageMul);
     const halfArc = Math.cos(((sw.arcDeg / 2) * Math.PI) / 180);
     for (const e of this.enemies) {
       if (!e.alive) continue;
@@ -306,7 +307,7 @@ export class World {
       if (d > sw.range + e.radius) continue;
       if (d > e.radius && (dx * h.facing.x + dy * h.facing.y) / d < halfArc) continue;
       if (!this.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y)) continue;
-      this.hitEnemy(e, h.atk, h.pos, sw.knockback, sw.hitstopMs);
+      this.hitEnemy(e, atk, h.pos, sw.knockback, sw.hitstopMs);
     }
     const b = this.boss;
     if (b?.alive) {
@@ -317,7 +318,7 @@ export class World {
         if (b.invulnerable) this.emit({ type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
         else {
           const exposed = b.exposed;
-          const dmg = b.takeHit(this, Math.round(h.atk * (0.9 + this.rng.next() * 0.2)));
+          const dmg = b.takeHit(this, Math.round(atk * (0.9 + this.rng.next() * 0.2)));
           this.emit({ type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive });
         }
       }

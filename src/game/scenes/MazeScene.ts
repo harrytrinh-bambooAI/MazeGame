@@ -90,6 +90,7 @@ export class MazeScene extends Phaser.Scene {
       heroStats: characterStats(content, char, app.service.view(this.data_.charId)!.items),
     });
 
+    this.applyWeapon();
     if (this.data_.resume?.state) {
       try {
         this.world.restore(this.data_.resume.state as WorldSnapshot);
@@ -122,6 +123,8 @@ export class MazeScene extends Phaser.Scene {
 
     this.input2 = new InputMap(this);
     this.input2.onPause = () => app.pause();
+    this.input2.onBag = () => app.openBag();
+    this.input2.onPotion = () => void this.drinkPotion();
     this.unsubs.push(
       app.bus.on('pause', () => {
         this.paused = true;
@@ -132,6 +135,7 @@ export class MazeScene extends Phaser.Scene {
         this.acc = 0;
       }),
       app.bus.on('levelUp', () => this.onLevelUp()),
+      app.bus.on('characterChanged', () => this.refreshStats()),
       app.bus.on('saveNow', () => this.saveProgress()),
     );
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -346,6 +350,47 @@ export class MazeScene extends Phaser.Scene {
     for (const i of this.world.slowTiles) g.fillRect((i % w) * TILE, Math.floor(i / w) * TILE, TILE, TILE);
     this.slowDrawn = this.world.slowTiles.size;
     this.tweens.add({ targets: g, alpha: { from: 0, to: 1 }, duration: 600 });
+  }
+
+  /** H: dùng bình hồi phục (Input 3.1). Không phí bình khi đầy máu. */
+  private async drinkPotion() {
+    const h = this.world.hero;
+    if (this.paused || h.state === 'down') return;
+    if (h.hp >= h.maxHp) {
+      this.app.toast('Máu đang đầy.', 'info');
+      return;
+    }
+    const r = await this.app.cmd<{ effect: { type: string; amount: number }; left: number }>('inventory.useConsumable', { consumableId: 'hp_potion' });
+    if (!r) return;
+    const heal = Math.round(h.maxHp * r.effect.amount);
+    h.hp = Math.min(h.maxHp, h.hp + heal);
+    this.fx.number(h.pos.x, h.pos.y, `+${heal}`, '#3FE07F', true);
+    this.fx.burst(h.pos.x, h.pos.y, 0x3fe07f, 12);
+    this.sfx.heal();
+    this.app.toast(`Bình hồi phục: còn ${r.left}.`, 'info');
+  }
+
+  /** Kiểu đánh theo vũ khí đang cầm (búa 2 tay → bộ clip & nhịp búa). */
+  private applyWeapon() {
+    const char = this.app.character;
+    const view = char ? this.app.service.view(char.id) : undefined;
+    const weaponId = char?.equipment.weapon;
+    const item = weaponId ? view?.items.get(weaponId) : undefined;
+    const type = item ? this.app.content.itemTemplates.get(item.templateId)?.weaponType : undefined;
+    this.world.hero.weapon = type === 'hammer' ? 'hammer' : 'sword';
+  }
+
+  /** Đổi trang bị → cập nhật chỉ số anh hùng (giữ tỉ lệ máu). */
+  private refreshStats() {
+    const char = this.app.character;
+    if (!char || !this.world) return;
+    this.applyWeapon();
+    const s = characterStats(this.app.content, char, this.app.service.view(char.id)!.items);
+    const h = this.world.hero;
+    const hpRatio = h.hp / h.maxHp;
+    Object.assign(h, { maxHp: s.hp, maxMana: s.mana, atk: s.atk, def: s.def, speed: s.speed });
+    h.hp = Math.max(1, Math.round(s.hp * hpRatio));
+    h.mana = Math.min(h.mana, s.mana);
   }
 
   private onLevelUp() {

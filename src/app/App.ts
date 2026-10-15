@@ -9,7 +9,8 @@ import type { CharacterRecord } from '@/domain/records';
 import type { GameService } from '@/services/GameService';
 import { createStore, type Store } from './store';
 
-export type Screen = 'loading' | 'title' | 'playing' | 'paused' | 'victory';
+export type Screen = 'loading' | 'title' | 'playing' | 'paused' | 'victory' | 'base' | 'bag';
+export type BaseTab = 'bag' | 'shop' | 'craft';
 
 export interface Toast {
   id: number;
@@ -37,6 +38,9 @@ export interface AppState {
   toasts: Toast[];
   summary: RunSummary | null;
   error: string | null;
+  /** Tăng sau mỗi lệnh thành công — UI đọc lại view của nhân vật. */
+  rev: number;
+  baseTab: BaseTab;
 }
 
 export interface AppEvents extends Record<string, unknown> {
@@ -76,6 +80,8 @@ export class App {
       toasts: [],
       summary: null,
       error: null,
+      rev: 0,
+      baseTab: 'bag',
     });
     service.onEvent((e) => {
       if (e.type === 'save.restored') this.toast('Dữ liệu lỗi đã được khôi phục từ bản sao lưu.', 'warn');
@@ -147,6 +153,49 @@ export class App {
     this.runStart = performance.now();
     this.store.set({ screen: 'playing', charId, levelId, summary: null });
     this.bus.emit('startLevel', { charId, levelId, resume });
+  }
+
+  /** Gửi lệnh của nhân vật đang chọn; lỗi → thông báo tiếng Việt. Trả kết quả hoặc null. */
+  async cmd<R = unknown>(type: string, params: Record<string, unknown> = {}): Promise<R | null> {
+    const charId = this.store.get().charId;
+    if (!charId) return null;
+    const out = await this.service.dispatch<R>({ type, charId, requestId: newRequestId(), ...params });
+    if (!out.ok) {
+      this.toast(out.error.message, 'warn');
+      return null;
+    }
+    this.bump();
+    return out.value;
+  }
+
+  bump() {
+    this.store.set((s) => ({ rev: s.rev + 1 }));
+    this.emitCharacter();
+  }
+
+  /** Căn cứ (giữa các hành trình): balo, cửa hàng, xưởng. Làng thật ở E12. */
+  async openBase(charId: string, tab: BaseTab = 'bag') {
+    await this.service.openCharacter(charId);
+    this.store.set({ screen: 'base', charId, baseTab: tab });
+  }
+
+  closeBase() {
+    this.store.set({ screen: 'title' });
+  }
+
+  /** Mở balo khi đang chơi (Tab) — tạm dừng mô phỏng, đồng hồ ngày đêm dừng. */
+  openBag() {
+    if (this.store.get().screen !== 'playing') return;
+    this.bus.emit('saveNow', undefined);
+    this.bus.emit('pause', undefined);
+    this.store.set({ screen: 'bag', baseTab: 'bag' });
+  }
+
+  closeBag() {
+    if (this.store.get().screen !== 'bag') return;
+    this.store.set({ screen: 'playing' });
+    this.emitCharacter();
+    this.bus.emit('resume', undefined);
   }
 
   pause() {
@@ -238,7 +287,7 @@ export class App {
     return new Set(view ? view.grants.keys() : []);
   }
 
-  private emitCharacter() {
+  emitCharacter() {
     const c = this.character;
     if (c) this.bus.emit('characterChanged', c);
   }

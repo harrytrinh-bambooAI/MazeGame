@@ -18,7 +18,7 @@ const ALLOWED = {
   sim: ['core', 'content', 'domain'],
   app: ['core', 'content', 'domain', 'services', 'storage'],
   game: ['core', 'content', 'domain', 'sim', 'app', 'assets'],
-  ui: ['core', 'content', 'domain', 'app'],
+  ui: ['core', 'content', 'domain', 'app', 'assets'],
   assets: ['core'],
   dev: ['*'],
 };

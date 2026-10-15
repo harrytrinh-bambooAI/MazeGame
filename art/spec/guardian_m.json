@@ -77,6 +77,43 @@
         "down"
       ],
       "frames": 8
+    },
+    "attack_hammer": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 8,
+      "events": {
+        "4": "hit"
+      }
+    },
+    "idle_hammer": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4
+    },
+    "run_hammer": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 8,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
     }
   }
 }

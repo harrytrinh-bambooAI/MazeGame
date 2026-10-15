@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import type { HeroInput } from '@/sim/types';
 import { COLORS, DEPTH, VIEW_H, VIEW_W } from '../config';
 
-export type Action = 'up' | 'down' | 'left' | 'right' | 'attack' | 'interact' | 'pause';
+export type Action = 'up' | 'down' | 'left' | 'right' | 'attack' | 'interact' | 'pause' | 'bag' | 'potion';
 
 /** Phím mặc định (Input 3.1). Lưu tùy chỉnh ở cài đặt hồ sơ (E14). */
 export const DEFAULT_BINDINGS: Record<Action, string[]> = {
@@ -15,6 +15,8 @@ export const DEFAULT_BINDINGS: Record<Action, string[]> = {
   attack: ['J'],
   interact: ['E'],
   pause: ['ESC'],
+  bag: ['TAB'],
+  potion: ['H'],
 };
 
 const JOY_R = 60;
@@ -26,6 +28,8 @@ export class InputMap {
   /** Test/bot ghi đè input (window.__mca). */
   override: HeroInput | null = null;
   onPause: (() => void) | null = null;
+  onBag: (() => void) | null = null;
+  onPotion: (() => void) | null = null;
 
   constructor(scene: Phaser.Scene, bindings = DEFAULT_BINDINGS) {
     const kb = scene.input.keyboard!;
@@ -36,6 +40,8 @@ export class InputMap {
         if (action === 'attack') k.on('down', () => (this.queued.attack = true));
         if (action === 'interact') k.on('down', () => (this.queued.interact = true));
         if (action === 'pause') k.on('down', () => this.onPause?.());
+        if (action === 'bag') k.on('down', () => this.onBag?.());
+        if (action === 'potion') k.on('down', () => this.onPotion?.());
       }
     }
   }
