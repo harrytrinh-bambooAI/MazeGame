@@ -20,6 +20,8 @@ export interface MazeGenParams {
   groupSize: [number, number];
   /** Quái của vùng và trọng số xuất hiện. */
   enemies: Record<string, number>;
+  /** Quái được chọn làm tinh anh (nhiệm vụ Săn thủ lĩnh); mặc định mọi quái vùng. */
+  elites?: string[];
   /** Xác suất đặt bẫy gai ở lối nối hai ô. */
   trapChance: number;
   /** Xác suất đặt chướng ngại trong ô (cột, tường ngắn). */
@@ -37,6 +39,7 @@ export const REGION_MAZE_PARAMS: Record<string, MazeGenParams> = {
     enemyCellChance: 0.32,
     groupSize: [1, 2],
     enemies: { moss_wolf: 4, leaf_beetle: 3, leaf_pangolin: 2 },
+    elites: ['moss_wolf', 'leaf_pangolin'],
     trapChance: 0.12,
     obstacleChance: 0.35,
   },

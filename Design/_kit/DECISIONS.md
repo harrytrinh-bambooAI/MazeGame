@@ -133,3 +133,11 @@ Mục đánh dấu (*) = agent không đề xuất cụ thể, Claude chọn m�
 - Xạ thủ nữ dùng chung tư thế ngang của nam, đổi đầu/bím; cung ở tay trái nhân vật. Pháp sư cao ~90px như Hộ vệ; quyền trượng mặt trước/sau phóng 1,3× cho dễ đọc.
 - NPC: Bảo cam (thùng tiếp tế + bảng holo + tai nghe), Thiết đồng, Hải vàng (áo choàng chỉ huy), Lan lime (cờ lê + tablet hologram), Đá tím (cuốc pha lê), Bin cyan (robot thấp ~67px). Không NPC nào mắt đỏ.
 - Tháp Đèn Trụ: 9 ô `tower_0..8` lát 3×3 + cột năng lượng 5 đoạn (màu cổng vùng) vẽ bằng game.
+
+## Nhân vật nữ v2 — nữ tính hơn (2026-10-17, user yêu cầu; GHI ĐÈ "nữ chỉ đổi đầu/tóc/thân hẹp ~6%")
+- Phản hồi: bản nữ cũ gần như giống nam (chỉ khác tóc nâu đỏ tối, dáng cứng). Nay nữ có **màu tóc nổi bật**, **váy giáp**, eo thon, viền vàng hồng, môi–mi–má hồng; vẫn giữ tông siêu anh hùng/robot, màu nghề, rig/số khung/fps/clip dùng chung với nam.
+- Hộ vệ nữ: tóc hồng sen `#E0457B` (bóng `#A82D5C`, sáng `#FF8DB5`), đuôi ngựa dài + nơ vàng hồng, hai lọn mái ôm má; váy giáp xanh xếp nếp viền vàng hồng `#FF9FB8`; vây mũ vàng hồng.
+- Xạ thủ nữ: tóc vàng mật ong `#F2C14E`, bím + nơ cam lớn; váy lá ngắn viền cam răng cưa, nơ cam + nút vàng sau lưng.
+- Pháp sư nữ: tóc tím bạc `#E3C4FF` (bóng `#B58AE8`), hai lọn dài ôm mặt, bím kết ruy băng vàng, kẹp sao vàng; váy xòe viền vàng răng cưa + bùa sao, nơ hồng vàng ở eo (hướng ngang).
+- Chung: môi `#D63A6E`, má `#FF8DB5` 55%, mi dài; thân hẹp ~10% (trước 6%).
+- Nguồn code: `art/src/{guardian,ranger,mage}_f.mjs`; bảng `Design/02-nhan-vat/*/nu/*-female.dc.html` có mục "Cập nhật v2" ở đầu trang (ảnh sprite thật `*-female-v2.png`).

@@ -11,6 +11,8 @@ import { levelRegion, resolveLevel } from '@/sim/resolveLevel';
 import type { SimEvent } from '@/sim/types';
 import { STEP_MS, World, type WorldSnapshot } from '@/sim/world';
 import { createAnimations, queueBundle } from '../assets/AssetLoader';
+import { TRACKS } from '../audio/tracks';
+import { createMechViews, type MechView } from '../view/mech';
 import type { AudioDirector } from '../audio/AudioDirector';
 import { Sfx } from '../audio/Sfx';
 import { DEPTH, RES } from '../config';
@@ -41,6 +43,7 @@ export class MazeScene extends Phaser.Scene {
   readonly perf = new PerfMonitor();
   private data_!: MazeSceneData;
   private levelView!: LevelView;
+  private mechViews: MechView[] = [];
   private heroView!: HeroView;
   private enemyViews = new Map<number, EnemyView>();
   private fx!: FxView;
@@ -109,6 +112,7 @@ export class MazeScene extends Phaser.Scene {
       }
     }
     this.levelView = new LevelView(this, this.world, `tiles_${level.regionId}`);
+    this.mechViews = createMechViews(this, this.world);
     if (this.isVillage) this.levelView.drawTower(Object.keys(char.flags).filter((f) => f.startsWith('boss:')).length);
     const heroAtlas = `${char.classId}_${char.gender === 'male' ? 'm' : 'f'}`;
     const hasAtlas = (k: string) => this.textures.exists(k) || this.textures.exists(`${k}-0`);
@@ -173,7 +177,10 @@ export class MazeScene extends Phaser.Scene {
       if (this.god) this.world.hero.hp = this.world.hero.maxHp;
       this.events.emit('prestep');
       this.world.step(this.input2.consume());
-      for (const ev of this.world.drainEvents()) this.onSimEvent(ev);
+      for (const ev of this.world.drainEvents()) {
+        this.onSimEvent(ev);
+        for (const v of this.mechViews) v.onEvent?.(ev);
+      }
       this.acc -= STEP_MS;
       steps++;
     }
@@ -196,6 +203,7 @@ export class MazeScene extends Phaser.Scene {
     this.fx.syncHeroShots(this.world.heroShots, alpha);
     this.fx.update(now);
     this.levelView.sync();
+    for (const v of this.mechViews) v.update(alpha, now);
     this.fog.update();
     this.levelView.questDoneAll(this.world.questDone);
     this.perf.recordWork(performance.now() - t0);
@@ -462,7 +470,8 @@ export class MazeScene extends Phaser.Scene {
     const boss = this.world.boss;
     if (boss && boss.state !== 'dormant' && boss.alive) return audio.setMazeTrack('boss', 1500);
     const night = this.world.clock.phase === 'night' || this.world.clock.phase === 'dusk';
-    audio.setMazeTrack(night ? 'forest_night' : 'forest_day', 8000);
+    const id = `${this.world.level.regionId}_${night ? 'night' : 'day'}`;
+    audio.setMazeTrack(TRACKS[id] ? id : night ? 'forest_night' : 'forest_day', 8000);
   }
 
   /** Lưu lượt chơi dở (nền, không chặn khung hình). */
