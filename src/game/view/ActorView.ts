@@ -1,6 +1,6 @@
 // Sprite cho anh hùng & quái: chọn clip theo trạng thái + hướng, nội suy vị trí giữa các bước mô phỏng.
 import Phaser from 'phaser';
-import type { Boss, BossState } from '@/sim/boss';
+import type { BossBase } from '@/sim/boss';
 import type { Enemy } from '@/sim/enemy';
 import type { Pet } from '@/sim/pet';
 import type { Hero, HeroWeapon } from '@/sim/hero';
@@ -35,7 +35,8 @@ abstract class BaseView {
     if (!this.atlas) return;
     const anims = this.scene.anims;
     const base = this.atlas.replace(/-\d+$/, '');
-    const key = [facing, 'side', 'down'].map((f) => `${base}.${clipName}.${f}`).find((k) => anims.exists(k));
+    // Thiếu clip (art chưa vẽ) → dùng idle thay vì đứng hình.
+    const key = [clipName, 'idle'].flatMap((c) => [facing, 'side', 'down'].map((f) => `${base}.${c}.${f}`)).find((k) => anims.exists(k));
     if (!key) return;
     if (key !== this.currentAnim || restart) {
       this.currentAnim = key;
@@ -205,43 +206,25 @@ export class EnemyView extends BaseView {
   }
 }
 
-const BOSS_CLIP: Record<BossState, string> = {
-  dormant: 'idle',
-  idle: 'idle',
-  walk: 'move',
-  telegraph_charge: 'telegraph_charge',
-  charge: 'attack_charge',
-  telegraph_slam: 'telegraph_slam',
-  slam: 'attack_slam',
-  telegraph_cannon: 'telegraph_roar',
-  vent: 'attack_roar',
-  stunned: 'stunned',
-  recover: 'idle',
-  phase_change: 'phase_change',
-  defeated: 'defeat',
-};
-/** Clip có bản dạng 2 chân (GĐ2) theo atlas. */
-const P2 = new Set(['idle', 'move', 'telegraph_charge', 'attack_charge', 'hurt', 'stunned']);
-
 export class BossView extends BaseView {
   private shown = 1;
-  private lastState: BossState | null = null;
+  private lastState = '';
+  private readonly scale: number;
 
-  constructor(scene: Phaser.Scene, atlas: string, boss: Boss) {
-    super(scene, atlas, 'ph_enemy', boss.pos.x, boss.pos.y);
-    this.sprite.setScale(1.5 / RES);
+  constructor(scene: Phaser.Scene, boss: BossBase) {
+    super(scene, boss.spec.atlas, 'ph_enemy', boss.pos.x, boss.pos.y);
+    this.scale = boss.spec.scale ?? 1.5;
+    this.sprite.setScale(this.scale / RES);
   }
 
-  update(b: Boss, alpha: number, now: number, visible: boolean) {
+  update(b: BossBase, alpha: number, now: number, visible: boolean) {
     this.place(b.prev, b.pos, alpha, b.facing4 === 'side' && b.flipX, now);
-    this.sprite.setScale(1.5 / RES);
+    this.sprite.setScale(this.scale / RES);
     this.sprite.y += 8;
-    const name = BOSS_CLIP[b.state];
-    const clip = b.phase === 2 && P2.has(name) ? `${name}_p2` : name;
-    const restart = b.state !== this.lastState && (b.state === 'charge' || b.state.startsWith('telegraph'));
+    const c = b.clip();
+    const restart = b.state !== this.lastState && !!c.restart;
     this.lastState = b.state;
-    const facing = name === 'phase_change' || name === 'defeat' || name.endsWith('roar') ? 'down' : b.facing4;
-    this.play(clip, facing, restart);
+    this.play(c.name, c.facing ?? b.facing4, restart);
     const target = visible || b.state !== 'dormant' ? 1 : 0;
     this.shown += (target - this.shown) * 0.2;
     this.sprite.setAlpha(this.shown);

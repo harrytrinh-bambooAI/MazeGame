@@ -48,6 +48,8 @@ export interface AppState {
   baseTab: BaseTab;
   /** Độ khó nhiệm vụ phụ người chơi chọn (Input 11.1: Trung bình / Khó / Rất khó). */
   questDifficulty: QuestDifficulty;
+  /** Vùng đang chọn ở màn Hành trình (null = vùng mới nhất đã mở). */
+  journeyRegion: string | null;
   settings: Settings;
   /** Màn hình trước khi mở Cài đặt (để quay lại). */
   settingsReturn: Screen;
@@ -98,6 +100,7 @@ export class App {
       rev: 0,
       baseTab: 'bag',
       questDifficulty: 'medium',
+      journeyRegion: null,
       settings: loadSettings(),
       settingsReturn: 'title',
       inVillage: false,
@@ -229,9 +232,9 @@ export class App {
     this.store.set({ inVillage: true });
   }
 
-  openJourneys() {
+  openJourneys(regionId?: string) {
     this.bus.emit('pause', undefined);
-    this.store.set({ screen: 'journeys' });
+    this.store.set({ screen: 'journeys', ...(regionId ? { journeyRegion: regionId } : {}) });
   }
 
   openHelp() {
@@ -262,7 +265,12 @@ export class App {
         this.toast(`Trưởng làng Hải: "${this.nextStoryStep()}"`, 'level');
         return;
       case 'da':
-        this.toast('Thợ mỏ Đá: "Mỏ Pha Lê còn bị Bóng Tối phong tỏa. Thắp sáng lại Rừng trước đã!"', 'info');
+        this.toast(
+          this.character?.unlockedRegions.includes('crystal_mine')
+            ? 'Thợ mỏ Đá: "Trong Mỏ Pha Lê, giẫm lên công tắc để mở cửa pha lê cùng màu. Coi chừng xe mỏ chạy trên ray!"'
+            : 'Thợ mỏ Đá: "Mỏ Pha Lê còn bị Bóng Tối phong tỏa. Thắp sáng lại Rừng trước đã!"',
+          'info',
+        );
         return;
     }
   }
@@ -271,13 +279,18 @@ export class App {
   nextStoryStep(): string {
     const c = this.character;
     if (!c) return '';
-    if (!c.flags['boss:moss_bear']) {
-      if (c.level < 8) return `Luyện tập ở Rừng Đom Đóm tới cấp 8 (bạn đang cấp ${c.level}), rồi vào Hang Gấu Rêu.`;
-      return 'Bạn đã đủ mạnh! Vào Hang Gấu Rêu (cổng Rừng, phía trên) để thanh tẩy Gấu Rêu.';
-    }
+    // Vùng cao nhất đã mở mà boss chưa bị thanh tẩy.
+    const open = this.content.regions.filter((r) => r.bossId && c.unlockedRegions.includes(r.id));
+    const cur = open.find((r) => !c.flags[`boss:${r.bossId}`]);
     if (c.level >= 10 && !c.petId) return 'Tới Bệ Đồng Hành cạnh Trạm sạc để chọn bạn đồng hành!';
     if (c.flags['craft_tutorial:available'] && !c.flags['craft_tutorial:done']) return 'Bác Thiết đã sửa xong lò — vào Xưởng chế tạo món đầu tiên miễn phí!';
-    return 'Đèn Trụ Rừng đã sáng lại! Mỏ Pha Lê sẽ mở ở chuyến phiêu lưu sau. Hãy tiếp tục luyện tập và săn đồ.';
+    if (cur?.levelRange) {
+      const ready = Math.max(1, cur.levelRange[1] - 2);
+      if (c.level < ready) return `Luyện tập ở ${cur.name} tới cấp ${ready} (bạn đang cấp ${c.level}), rồi vào ${cur.lairName}.`;
+      return `Bạn đã đủ mạnh! Vào ${cur.lairName} (cổng ${cur.name}) để thanh tẩy ${cur.bossName}.`;
+    }
+    if (open.length > 0 && !cur) return 'Cả năm Đèn Trụ đã sáng! Làng Đom Đóm bình yên. Hãy tiếp tục săn đồ Thần thoại và luyện tới cấp 50.';
+    return 'Hãy lên đường qua cổng Rừng!';
   }
 
   /** Mở balo khi đang chơi (Tab) — tạm dừng mô phỏng, đồng hồ ngày đêm dừng. */
@@ -406,6 +419,10 @@ export class App {
   async bossDefeated(src: { bossId: string; key: string; regionId: string; level: number }): Promise<RewardResult | null> {
     const r = await this.claim({ kind: 'boss', ...src });
     const charId = this.store.get().charId;
+    if (r?.unlockedRegion) {
+      const next = this.content.regionById.get(r.unlockedRegion);
+      if (next) this.toast(`Cổng ${next.name} đã mở! Về làng, đi qua cổng để lên đường.`, 'reward');
+    }
     if (charId && src.bossId === 'moss_bear') {
       const out = await this.service.dispatch<{ alreadyUnlocked: boolean }>({ type: 'quest.workshopUnlock', charId, requestId: newRequestId() });
       if (out.ok && !out.value.alreadyUnlocked) this.toast('Xưởng chế tạo đã mở! Về Căn cứ để rèn đồ từ Mảnh Rêu Sáng.', 'reward');

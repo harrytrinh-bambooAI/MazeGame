@@ -120,7 +120,7 @@ export class MazeScene extends Phaser.Scene {
     this.bossView = null;
     this.slowDrawn = 0;
     this.stunTipShown = false;
-    if (this.world.boss) this.bossView = new BossView(this, 'boss_moss_bear', this.world.boss);
+    if (this.world.boss) this.bossView = new BossView(this, this.world.boss);
     this.petView = this.world.pet ? new PetView(this, this.world.pet) : null;
     this.slowGfx = this.add.graphics().setDepth(DEPTH.floorObjects + 2);
     this.sfx = new Sfx(this);
@@ -386,13 +386,11 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'gateUse': {
         const c = app.character;
-        if (ev.regionId === 'forest' || c?.unlockedRegions.includes(ev.regionId)) {
-          if (ev.regionId === 'forest') app.openJourneys();
-          else app.toast('Vùng này sẽ mở ở chuyến phiêu lưu sau.', 'info');
-        } else {
+        if (ev.regionId === 'forest' || c?.unlockedRegions.includes(ev.regionId)) app.openJourneys(ev.regionId);
+        else {
           sfx.locked();
           const name = app.content.regionById.get(ev.regionId)?.name ?? '';
-          app.toast(`Cổng ${name} còn khóa — vượt lối thoát vùng trước để mở.`, 'warn');
+          app.toast(`Cổng ${name} còn khóa — thanh tẩy boss vùng trước để mở.`, 'warn');
         }
         break;
       }

@@ -117,7 +117,8 @@ export class Bot {
       const e = w.enemies.find((x) => x.spawnId === sp.id);
       return e ? { tx: Grid.tileOf(e.pos.x), ty: Grid.tileOf(e.pos.y) } : sp;
     });
-    let plan = this.bfsNext(keys, false) ?? this.bfsNext(doors, true) ?? this.bfsNext(chests, false) ?? this.bfsNext(questGoals, false);
+    const mech = w.mechGoals();
+    let plan = this.bfsNext(keys, false) ?? this.bfsNext(mech, true) ?? this.bfsNext(doors, true) ?? this.bfsNext(chests, false) ?? this.bfsNext(questGoals, false);
     if (!plan) plan = this.bfsNext(w.exits, false);
     if (!plan) return { mx: 0, my: 0, attack: false, interact: false };
 
@@ -142,43 +143,73 @@ export class Bot {
     return { mx: near && plan.dist === 0 ? dx * 0.3 : dx, my: near && plan.dist === 0 ? dy * 0.3 : dy, attack: false, interact: near && this.interactToggle };
   }
 
+  /** Boss bất kỳ: đứng trong vùng cam → chạy tới chỗ an toàn gần nhất; còn lại áp sát/giữ tầm và đánh,
+   *  không bước vào vùng cam. Boss có cơ chế riêng (công tắc, gương…) gợi ý qua botHint(). */
   private fightBoss(): HeroInput {
     const w = this.w;
     const h = w.hero;
     const b = w.boss!;
+    const move = (x: number, y: number, attack = false, interact = false): HeroInput => ({ mx: x, my: y, attack, interact });
+    const toward = (p: Vec, attack = false, interact = false) => {
+      const dx = p.x - h.pos.x;
+      const dy = p.y - h.pos.y;
+      const d = Math.hypot(dx, dy) || 1;
+      return move(dx / d, dy / d, attack, interact);
+    };
+    if (w.inDanger(h.pos, h.radius + 6)) {
+      const safe = this.safeSpot();
+      if (safe) return toward(safe);
+    }
+    const hint = b.botHint?.(w);
+    if (hint) {
+      const d = Math.hypot(hint.goal.x - h.pos.x, hint.goal.y - h.pos.y);
+      if (d > TILE * 0.7) {
+        const step = this.bfsNext([{ tx: Grid.tileOf(hint.goal.x), ty: Grid.tileOf(hint.goal.y) }], false);
+        const aim = step && step.dist > 0 ? step.next : hint.goal;
+        const mv = toward(aim);
+        if (!w.inDanger({ x: h.pos.x + mv.mx * 24, y: h.pos.y + mv.my * 24 }, h.radius)) return mv;
+        return move(0, 0);
+      }
+      if (hint.interact) return move(0, 0, false, this.interactToggle);
+      if (hint.attack) return { ...toward(hint.attack), mx: 0.01 * Math.sign(hint.attack.x - h.pos.x), my: 0.01 * Math.sign(hint.attack.y - h.pos.y), attack: true };
+    }
     const dx = b.pos.x - h.pos.x;
     const dy = b.pos.y - h.pos.y;
     const d = Math.hypot(dx, dy) || 1;
-    const away = { x: -dx / d, y: -dy / d };
-    const move = (x: number, y: number, attack = false): HeroInput => ({ mx: x, my: y, attack, interact: false });
-    switch (b.state) {
-      case 'telegraph_charge':
-      case 'charge': {
-        // Bước ngang khỏi dải húc (chọn phía còn chỗ).
-        const perp = { x: -b.chargeDir.y, y: b.chargeDir.x };
-        const side = (h.pos.x - b.pos.x) * perp.x + (h.pos.y - b.pos.y) * perp.y >= 0 ? 1 : -1;
-        const lateral = Math.abs((h.pos.x - b.pos.x) * perp.x + (h.pos.y - b.pos.y) * perp.y);
-        if (lateral > b.radius + h.radius + 24) return move(0, 0);
-        const probe = { x: h.pos.x + perp.x * side * 40, y: h.pos.y + perp.y * side * 40 };
-        const s = w.grid.isSolid(Math.floor(probe.x / 64), Math.floor(probe.y / 64)) ? -side : side;
-        return move(perp.x * s, perp.y * s);
+    const reach = h.ranged ? 3.5 * TILE : b.radius + 60;
+    let mv: HeroInput;
+    if (d > reach) mv = move(dx / d, dy / d);
+    else if (h.ranged && d < 2 * TILE) mv = move(-dx / d, -dy / d, true);
+    else return move((dx / d) * 0.01, (dy / d) * 0.01, !b.invulnerable);
+    // Không tự bước vào vùng cam.
+    if (w.inDanger({ x: h.pos.x + mv.mx * 28, y: h.pos.y + mv.my * 28 }, h.radius)) return move(0, 0, d <= reach + 20);
+    return mv;
+  }
+
+  /** Điểm gần nhất không nằm trong vùng cam, đi thẳng tới được. */
+  private safeSpot(): Vec | null {
+    const w = this.w;
+    const h = w.hero;
+    const b = w.boss;
+    let best: Vec | null = null;
+    let bestScore = Infinity;
+    for (const r of [0.8, 1.2, 1.7, 2.3, 3, 4, 5]) {
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        const p = { x: h.pos.x + Math.cos(a) * r * TILE, y: h.pos.y + Math.sin(a) * r * TILE };
+        if (w.grid.isSolid(Grid.tileOf(p.x), Grid.tileOf(p.y))) continue;
+        if (!w.grid.clearPath(h.pos, p, h.radius)) continue;
+        if (w.inDanger(p, h.radius + 10)) continue;
+        // Gần nhất; hơi ưu tiên chỗ không quá sát boss.
+        const nearBoss = b ? Math.max(0, 2 * TILE - Math.hypot(p.x - b.pos.x, p.y - b.pos.y)) : 0;
+        const score = r * TILE + nearBoss * 0.5;
+        if (score < bestScore) {
+          bestScore = score;
+          best = p;
+        }
       }
-      case 'telegraph_slam':
-        return move(away.x, away.y);
-      case 'telegraph_cannon': {
-        const hit = b.cannonTargets.find((t) => Math.hypot(t.x - h.pos.x, t.y - h.pos.y) < 54 + h.radius + 12);
-        if (!hit) return move(0, 0);
-        const ax = h.pos.x - hit.x;
-        const ay = h.pos.y - hit.y;
-        const al = Math.hypot(ax, ay) || 1;
-        return move(ax / al, ay / al);
-      }
-      default: {
-        const reach = h.ranged ? 3.5 * 64 : b.radius + 60;
-        if (d > reach) return move(dx / d, dy / d);
-        if (h.ranged && d < 2 * 64) return move(-dx / d, -dy / d, true);
-        return move(dx / d * 0.01, dy / d * 0.01, true);
-      }
+      if (best) return best;
     }
+    return best;
   }
 }

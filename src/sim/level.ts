@@ -22,7 +22,9 @@ export type SpawnKind =
   // làng
   | 'npc'
   | 'gate'
-  | 'tower';
+  | 'tower'
+  // cơ chế vùng (src/sim/mechanisms) — module tự đăng ký loại của mình
+  | (string & {});
 
 export interface Spawn {
   /** Id ổn định trong màn (dùng làm khóa phần thưởng, khóa lưu trạng thái). */
@@ -42,6 +44,10 @@ export interface Spawn {
   /** Làng: mã NPC / mã vùng của cổng. */
   npcId?: string;
   regionId?: string;
+  /** Boss của phòng (mặc định boss của vùng). */
+  bossId?: string;
+  /** Tham số riêng của cơ chế vùng (nhóm công tắc, hướng ray, chu kỳ…). */
+  data?: Record<string, string | number>;
 }
 
 export interface LevelDef {

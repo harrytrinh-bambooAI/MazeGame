@@ -156,6 +156,14 @@ function drawTelegraph(g: Phaser.GameObjects.Graphics, s: TelegraphShape, k: num
     g.strokeCircle(s.from.x, s.from.y, s.radius);
     return;
   }
+  if (s.type === 'ring') {
+    // Sóng lan: vành cam, lòng vòng trong để trống (chỗ an toàn).
+    const mid = (s.inner + s.radius) / 2;
+    g.lineStyle(s.radius - s.inner, COLORS.orange, 0.16).strokeCircle(s.from.x, s.from.y, mid);
+    g.lineStyle((s.radius - s.inner) * k, COLORS.orange, 0.35).strokeCircle(s.from.x, s.from.y, mid);
+    g.lineStyle(3, COLORS.orange, pulse).strokeCircle(s.from.x, s.from.y, s.radius).strokeCircle(s.from.x, s.from.y, s.inner);
+    return;
+  }
   const ang = Math.atan2(s.dir.y, s.dir.x);
   if (s.type === 'lane') {
     const pts = rect(s.from.x, s.from.y, ang, s.length, s.width);

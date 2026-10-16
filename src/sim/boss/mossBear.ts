@@ -1,21 +1,25 @@
-// Boss Gấu Rêu (Design/05-boss/boss-1-gau-reu, option A "Gấu Xe Tăng Rêu").
+// Boss 1 · Gấu Rêu (Design/05-boss/boss-1-gau-reu, option A "Gấu Xe Tăng Rêu").
 // GĐ1 (xe tăng): Húc Lao (báo 1 s, đâm cột → choáng 3 s), Dậm Xích (khi người chơi sát, báo 0,8 s).
 // 50% HP: biến hình 2 s (bất tử, không đánh) → GĐ2 (2 chân): Pháo Bào Tử 3–4 vòng (báo 1 s, sau đó lõi lộ 2 s),
 // Húc Lao ×2 (dải thứ 2 chỉ hiện khi lần 1 dừng); rêu tối lan ra 2 góc (đi chậm).
 // Số liệu [cân bằng]; độ khó cao thêm 1 lần húc & rút nghỉ, không chỉ tăng HP.
-import { mitigate } from '@/domain/character/stats';
-import { Grid, TILE, type Vec } from './grid';
-import type { Facing4 } from './types';
-import type { World } from './world';
+import { Grid, TILE, type Vec } from '../grid';
+import type { World } from '../world';
+import { BossBase, registerBoss, type BossClip, type BossDef } from './base';
 
 export const MOSS_BEAR = {
   id: 'moss_bear',
   name: 'Gấu Rêu',
   atlas: 'boss_moss_bear',
+  regionId: 'forest',
   radius: 34,
   hp: { base: 700, perLevel: 60 },
   atk: { base: 14, perLevel: 3 },
   def: { base: 6, perLevel: 1 },
+  phases: [0.5],
+  phaseChangeMs: 2000,
+  exposedDamageMul: 1.5,
+  aggroTiles: 6,
   walkSpeed: 70,
   chargeSpeed: 460,
   chargeTelegraphMs: 1000,
@@ -26,133 +30,65 @@ export const MOSS_BEAR = {
   cannonRadius: 54,
   ventMs: 2000,
   stunMs: 3000,
-  phaseChangeMs: 2000,
   restMs: 900,
-  exposedDamageMul: 1.5,
   phase2At: 0.5,
-  aggroTiles: 6,
-} as const;
+} as const satisfies BossDef & Record<string, unknown>;
 
-export type BossState =
-  | 'dormant'
-  | 'idle'
-  | 'walk'
-  | 'telegraph_charge'
-  | 'charge'
-  | 'telegraph_slam'
-  | 'slam'
-  | 'telegraph_cannon'
-  | 'vent'
-  | 'stunned'
-  | 'recover'
-  | 'phase_change'
-  | 'defeated';
+const CLIP: Record<string, string> = {
+  dormant: 'idle',
+  idle: 'idle',
+  walk: 'move',
+  telegraph_charge: 'telegraph_charge',
+  charge: 'attack_charge',
+  telegraph_slam: 'telegraph_slam',
+  slam: 'attack_slam',
+  telegraph_cannon: 'telegraph_roar',
+  vent: 'attack_roar',
+  stunned: 'stunned',
+  recover: 'idle',
+  phase_change: 'phase_change',
+  defeated: 'defeat',
+};
+/** Clip có bản dạng 2 chân (GĐ2). */
+const P2 = new Set(['idle', 'move', 'telegraph_charge', 'attack_charge', 'hurt', 'stunned']);
 
-export class Boss {
-  pos: Vec;
-  prev: Vec;
-  home: Vec;
-  facing: Vec = { x: 0, y: 1 };
-  facing4: Facing4 = 'down';
-  flipX = false;
-  state: BossState = 'dormant';
-  stateSince = 0;
-  stateUntil = 0;
-  phase: 1 | 2 = 1;
-  hp: number;
-  readonly maxHp: number;
-  readonly atk: number;
-  readonly def: number;
-  readonly radius = MOSS_BEAR.radius;
+export class MossBear extends BossBase {
   chargeDir: Vec = { x: 0, y: 1 };
   chargesLeft = 0;
   chargeHit = false;
   cannonTargets: Vec[] = [];
   nextMove: 'charge' | 'cannon' = 'charge';
 
-  constructor(
-    readonly level: number,
-    pos: Vec,
-    readonly spawnId: string,
-  ) {
-    this.pos = { ...pos };
-    this.prev = { ...pos };
-    this.home = { ...pos };
-    const at = (s: { base: number; perLevel: number }) => Math.round(s.base + s.perLevel * (level - 1));
-    this.hp = this.maxHp = at(MOSS_BEAR.hp);
-    this.atk = at(MOSS_BEAR.atk);
-    this.def = at(MOSS_BEAR.def);
+  constructor(level: number, pos: Vec, spawnId: string) {
+    super(MOSS_BEAR, level, pos, spawnId);
   }
 
-  get alive() {
-    return this.state !== 'defeated';
-  }
-
-  /** Bất tử khi đang ngủ / biến hình. */
-  get invulnerable() {
-    return this.state === 'dormant' || this.state === 'phase_change' || this.state === 'defeated';
-  }
-
-  /** Lõi lộ → nhận thêm sát thương. */
-  get exposed() {
+  override get exposed() {
     return this.state === 'stunned' || this.state === 'vent';
   }
 
-  set(state: BossState, now: number, ms = 0) {
-    this.state = state;
-    this.stateSince = now;
-    this.stateUntil = now + ms;
+  clip(): BossClip {
+    const name = CLIP[this.state] ?? 'idle';
+    const clip = this.phase === 2 && P2.has(name) ? `${name}_p2` : name;
+    const still = name === 'phase_change' || name === 'defeat' || name.endsWith('roar');
+    return { name: clip, facing: still ? 'down' : this.facing4, restart: this.state === 'charge' || this.state.startsWith('telegraph') };
   }
 
-  face(dx: number, dy: number) {
-    const len = Math.hypot(dx, dy);
-    if (len < 1e-6) return;
-    this.facing = { x: dx / len, y: dy / len };
-    if (Math.abs(this.facing.x) >= 0.38) {
-      this.facing4 = 'side';
-      this.flipX = this.facing.x < 0;
-    } else this.facing4 = this.facing.y < 0 ? 'up' : 'down';
+  protected override onPhase(w: World) {
+    w.spawnSlowZones();
   }
 
-  /** Nhận đòn; trả về sát thương thực (0 nếu bất tử). */
-  takeHit(w: World, atk: number): number {
-    if (this.invulnerable) return 0;
-    const dmg = Math.round(mitigate(atk, this.def) * (this.exposed ? MOSS_BEAR.exposedDamageMul : 1));
-    this.hp = Math.max(0, this.hp - dmg);
-    if (this.state === 'idle' || this.state === 'walk') this.state = 'walk';
-    if (this.hp <= 0) {
-      this.set('defeated', w.time);
-      w.emit({ type: 'bossDefeated', bossId: MOSS_BEAR.id, spawnId: this.spawnId, level: this.level, x: this.pos.x, y: this.pos.y });
-    } else if (this.phase === 1 && this.hp <= this.maxHp * MOSS_BEAR.phase2At) {
-      this.phase = 2;
-      this.set('phase_change', w.time, MOSS_BEAR.phaseChangeMs);
-      w.emit({ type: 'bossPhase', phase: 2 });
-    }
-    return dmg;
+  protected override onReset() {
+    this.chargesLeft = 0;
   }
 
-  update(w: World, dt: number) {
+  protected act(w: World, dt: number) {
     const B = MOSS_BEAR;
     const h = w.hero;
     const now = w.time;
     const toHero = { x: h.pos.x - this.pos.x, y: h.pos.y - this.pos.y };
     const dist = Math.hypot(toHero.x, toHero.y);
-
     switch (this.state) {
-      case 'defeated':
-        return;
-      case 'dormant':
-        if (h.state !== 'down' && dist < B.aggroTiles * TILE && w.grid.lineOfSight(this.pos.x, this.pos.y, h.pos.x, h.pos.y)) {
-          this.set('recover', now, 1200); // "thức dậy" — chưa đánh ngay
-          w.emit({ type: 'bossAwake', name: B.name });
-        }
-        return;
-      case 'phase_change':
-        if (now >= this.stateUntil) {
-          w.spawnSlowZones();
-          this.set('recover', now, B.restMs);
-        }
-        return;
       case 'stunned':
       case 'vent':
       case 'recover':
@@ -174,6 +110,7 @@ export class Boss {
         }
         const moved = Math.hypot(this.pos.x - before.x, this.pos.y - before.y);
         if (hitWall && moved < step * 0.5) {
+          w.clearDangers(this);
           const ahead = { x: this.pos.x + this.chargeDir.x * (this.radius + 12), y: this.pos.y + this.chargeDir.y * (this.radius + 12) };
           if (w.isPillar(Grid.tileOf(ahead.x), Grid.tileOf(ahead.y))) {
             this.set('stunned', now, B.stunMs);
@@ -186,7 +123,10 @@ export class Boss {
             this.chargesLeft = 0;
             this.set('recover', now, B.restMs);
           }
-        } else if (now >= this.stateUntil) this.set('recover', now, B.restMs);
+        } else if (now >= this.stateUntil) {
+          w.clearDangers(this);
+          this.set('recover', now, B.restMs);
+        }
         return;
       }
       case 'telegraph_slam':
@@ -208,17 +148,12 @@ export class Boss {
           this.set('vent', now, B.ventMs);
         }
         return;
-      case 'idle':
-      case 'walk': {
-        if (h.state === 'down') {
-          this.set('idle', now);
-          return;
-        }
-        // Chọn đòn.
+      default: {
+        // idle / walk: chọn đòn.
         if (this.phase === 1 && dist < B.slamRangeTiles * TILE) {
           this.face(toHero.x, toHero.y);
           this.set('telegraph_slam', now, B.slamTelegraphMs);
-          w.emit({ type: 'telegraph', uid: -1, shape: { type: 'circle', from: { ...this.pos }, radius: B.slamRadius }, durationMs: B.slamTelegraphMs });
+          this.warn(w, { type: 'circle', from: { ...this.pos }, radius: B.slamRadius }, B.slamTelegraphMs);
           return;
         }
         if (now - this.stateSince > 700) {
@@ -237,7 +172,6 @@ export class Boss {
         this.face(toHero.x, toHero.y);
         const s = (B.walkSpeed * dt) / 1000;
         if (dist > this.radius * 2) w.grid.moveCircle(this.pos, this.radius, (toHero.x / dist) * s, (toHero.y / dist) * s);
-        return;
       }
     }
   }
@@ -258,12 +192,8 @@ export class Boss {
       probe.y += this.chargeDir.y * 16;
       length += 16;
     }
-    w.emit({
-      type: 'telegraph',
-      uid: -1,
-      shape: { type: 'lane', from: { ...this.pos }, dir: { ...this.chargeDir }, length: length + this.radius, width: this.radius * 2 },
-      durationMs: MOSS_BEAR.chargeTelegraphMs,
-    });
+    // Dải giữ tới khi cú húc dừng (bot/AI biết còn nguy hiểm).
+    this.warn(w, { type: 'lane', from: { ...this.pos }, dir: { ...this.chargeDir }, length: length + this.radius, width: this.radius * 2 }, MOSS_BEAR.chargeTelegraphMs, 2500);
   }
 
   private beginCannon(w: World) {
@@ -279,18 +209,8 @@ export class Boss {
     }
     this.face(h.pos.x - this.pos.x, h.pos.y - this.pos.y);
     this.set('telegraph_cannon', w.time, MOSS_BEAR.cannonTelegraphMs);
-    for (const t of this.cannonTargets) {
-      w.emit({ type: 'telegraph', uid: -1, shape: { type: 'circle', from: t, radius: MOSS_BEAR.cannonRadius }, durationMs: MOSS_BEAR.cannonTelegraphMs });
-    }
-  }
-
-  /** Người chơi được giải cứu: boss về chỗ. Đã sang GĐ2 thì giữ mốc GĐ2 (50% HP) — không bắt đánh lại từ đầu. */
-  reset(now: number) {
-    if (!this.alive) return;
-    this.pos = { ...this.home };
-    this.prev = { ...this.home };
-    this.hp = this.phase === 2 ? Math.round(this.maxHp * MOSS_BEAR.phase2At) : this.maxHp;
-    this.chargesLeft = 0;
-    this.set('dormant', now);
+    for (const t of this.cannonTargets) this.warn(w, { type: 'circle', from: t, radius: MOSS_BEAR.cannonRadius }, MOSS_BEAR.cannonTelegraphMs);
   }
 }
+
+registerBoss(MOSS_BEAR, MossBear);

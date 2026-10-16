@@ -94,6 +94,11 @@ export const RegionSchema = z.object({
   mazeSize: z.number().int().nullable(),
   gateColor: z.string(),
   bossId: z.string().nullable(),
+  /** Tên boss & phòng boss (hiện ở Hành trình). */
+  bossName: z.string().nullable().default(null),
+  lairName: z.string().nullable().default(null),
+  /** Một dòng mô tả cơ chế riêng của vùng (Hành trình / Cẩm nang). */
+  blurb: z.string().default(''),
   hasDayNight: z.boolean(),
 });
 export type RegionDef = z.infer<typeof RegionSchema>;

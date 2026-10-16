@@ -87,6 +87,11 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
   const ref = useKeyboardNav(onBack);
   const [active, setActive] = useState(false);
   const diff = useStore(app.store, (s) => s.questDifficulty);
+  const picked = useStore(app.store, (s) => s.journeyRegion);
+  const regions = app.content.regions.filter((r) => r.levelRange && character.unlockedRegions.includes(r.id));
+  const region = regions.find((r) => r.id === picked) ?? regions[regions.length - 1] ?? app.content.regionById.get('forest')!;
+  const nextRegion = app.content.regions.find((r) => r.index === region.index + 1);
+  const bossLevel = Math.max(1, (region.levelRange?.[1] ?? 10) - 2);
   useEffect(() => {
     void app.service.openCharacter(character.id).then(() => setActive(!!app.activeMaze(character.id)));
   }, [app, character.id]);
@@ -112,27 +117,61 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
             </button>
           ))}
         </div>
-        <button class="card-btn" data-nav data-testid="journey-maze" onClick={() => void app.play(character.id, app.newMazeId('forest'))}>
+        {regions.length > 1 && (
+          <div class="row" role="tablist">
+            {regions.map((r) => (
+              <button
+                key={r.id}
+                class={`chip ${region.id === r.id ? 'selected' : ''}`}
+                style={{ borderColor: r.gateColor }}
+                data-nav
+                data-testid={`journey-region-${r.id}`}
+                onClick={() => app.store.set({ journeyRegion: r.id })}
+              >
+                {r.name}
+              </button>
+            ))}
+          </div>
+        )}
+        <button class="card-btn" data-nav data-testid="journey-maze" onClick={() => void app.play(character.id, app.newMazeId(region.id))}>
           <span class="grow">
-            <b>Rừng Đom Đóm · Mê cung mới</b>
-            <small>Bố cục ngẫu nhiên · 1–2 nhiệm vụ phụ · quái cấp 1–10</small>
+            <b>{region.name} · Mê cung mới</b>
+            <small>
+              Bố cục ngẫu nhiên · 1–2 nhiệm vụ phụ · quái cấp {region.levelRange?.[0]}–{region.levelRange?.[1]}
+              {region.blurb ? ` · ${region.blurb}` : ''}
+            </small>
           </span>
           <span class="go">Vào ▶</span>
         </button>
-        <button class="card-btn" data-nav data-testid="journey-tutorial" onClick={() => void app.play(character.id, 'forest_01')}>
-          <span class="grow">
-            <b>Rừng Đom Đóm · Lối Vào</b>
-            <small>Màn làm sẵn — hợp để làm quen</small>
-          </span>
-          <span class="go">Vào ▶</span>
-        </button>
-        <button class="card-btn" data-nav data-testid="journey-boss" onClick={() => void app.play(character.id, 'boss:forest')}>
-          <span class="grow">
-            <b>Hang Gấu Rêu · Boss</b>
-            <small>{character.level >= 8 ? 'Thanh tẩy Gấu Rêu để mở Xưởng chế tạo' : `Khuyên cấp 8 trở lên (bạn đang cấp ${character.level})`}</small>
-          </span>
-          <span class="go">Vào ▶</span>
-        </button>
+        {region.id === 'forest' && (
+          <button class="card-btn" data-nav data-testid="journey-tutorial" onClick={() => void app.play(character.id, 'forest_01')}>
+            <span class="grow">
+              <b>Rừng Đom Đóm · Lối Vào</b>
+              <small>Màn làm sẵn — hợp để làm quen</small>
+            </span>
+            <span class="go">Vào ▶</span>
+          </button>
+        )}
+        {region.bossId && (
+          <button class="card-btn" data-nav data-testid="journey-boss" onClick={() => void app.play(character.id, `boss:${region.id}`)}>
+            <span class="grow">
+              <b>
+                {region.lairName} · Boss {region.bossName}
+                {character.flags[`boss:${region.bossId}`] ? ' ✓' : ''}
+              </b>
+              <small>
+                {character.level >= bossLevel
+                  ? character.flags[`boss:${region.bossId}`]
+                    ? 'Đã thanh tẩy — đánh lại để săn đồ boss'
+                    : nextRegion
+                      ? `Thanh tẩy ${region.bossName} để mở ${nextRegion.name}`
+                      : `Thanh tẩy ${region.bossName} để thắp sáng Đèn Trụ cuối cùng`
+                  : `Khuyên cấp ${bossLevel} trở lên (bạn đang cấp ${character.level})`}
+              </small>
+            </span>
+            <span class="go">Vào ▶</span>
+          </button>
+        )}
         <button class="btn" data-nav data-testid="open-base" onClick={() => void app.openBase(character.id)}>
           Căn cứ · Balo · Cửa hàng · Xưởng
         </button>

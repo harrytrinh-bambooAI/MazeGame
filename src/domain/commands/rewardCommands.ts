@@ -64,6 +64,8 @@ export interface RewardResult {
   items: RewardItem[];
   stacks: { key: string; name: string; qty: number }[];
   summary: RewardSummary;
+  /** Vùng vừa mở nhờ thanh tẩy boss. */
+  unlockedRegion?: string;
 }
 
 const EMPTY_SUMMARY: RewardSummary = { picked: 0, kept: 0, autoSold: 0, gold: 0, text: '' };
@@ -97,6 +99,7 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
   let gold: number;
   let level: number;
   let lootKind: LootSourceKind;
+  let unlockedRegion: string | undefined;
   const stacks: Record<string, number> = {};
   if (src.kind === 'enemy') {
     const def = content.enemies.get(src.enemyId);
@@ -151,6 +154,12 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
       if (matRng.chance(b.coreChance)) stacks[matKey(mats.core.id)] = 1;
     }
     cs.setFlags([bossFlag(src.bossId)]);
+    // Thanh tẩy boss mở vùng kế tiếp (cổng làng sáng lên).
+    const next = content.regions.find((r) => r.index === region.index + 1);
+    if (next && !cs.character.unlockedRegions.includes(next.id)) {
+      cs.patchCharacter({ unlockedRegions: [...cs.character.unlockedRegions, next.id] });
+      unlockedRegion = next.id;
+    }
   } else {
     return fail('BAD_REQUEST', 'Loại nguồn thưởng lạ.');
   }
@@ -207,5 +216,6 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     items,
     stacks: stackList,
     summary,
+    unlockedRegion,
   });
 };

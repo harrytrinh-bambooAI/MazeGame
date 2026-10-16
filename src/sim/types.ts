@@ -21,7 +21,9 @@ export type TelegraphShape =
   | { type: 'lane'; from: Vec; dir: Vec; length: number; width: number }
   | { type: 'fan'; from: Vec; dir: Vec; radius: number; arcDeg: number }
   | { type: 'aim'; from: Vec; dir: Vec; length: number }
-  | { type: 'circle'; from: Vec; radius: number };
+  | { type: 'circle'; from: Vec; radius: number }
+  /** Vành khuyên (sóng lan): an toàn ở trong vòng `inner` hoặc ngoài `radius`. */
+  | { type: 'ring'; from: Vec; inner: number; radius: number };
 
 /** Sự kiện mô phỏng → lớp trình bày (hình, âm thanh) và lớp ứng dụng (thưởng, lưu). */
 export type SimEvent =
@@ -68,4 +70,6 @@ export type SimEvent =
   | { type: 'bossStunned'; x: number; y: number }
   | { type: 'bossSlam'; x: number; y: number }
   | { type: 'bossSpore'; x: number; y: number }
+  /** Hiệu ứng riêng của boss vùng mới (tên hiệu ứng do module boss đặt). */
+  | { type: 'bossFx'; fx: string; x: number; y: number; dir?: Vec; radius?: number }
   | { type: 'bossDefeated'; bossId: string; spawnId: string; level: number; x: number; y: number };

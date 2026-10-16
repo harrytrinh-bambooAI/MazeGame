@@ -6,6 +6,8 @@ export const Tile = {
   Wall: 1,
   /** Cửa đóng — đặc như tường cho tới khi mở. */
   Door: 2,
+  /** Chắn bởi cơ chế vùng (cửa pha lê, cầu gãy, tường đổi chỗ…) — đặc, module tự vẽ & tự mở. */
+  Gate: 3,
 } as const;
 export type TileKind = (typeof Tile)[keyof typeof Tile];
 

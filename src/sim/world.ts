@@ -3,7 +3,9 @@
 import type { Content } from '@/content';
 import { Rng } from '@/core/rng';
 import { mitigate, type Stats } from '@/domain/character/stats';
-import { Boss } from './boss';
+import { createBoss, type BossBase } from './boss';
+import { inShape } from './shapes';
+import { mechanismForKind, type MechGoal, type MechanismInstance, type MechanismModule } from './mechanisms';
 import { Pet, type PetKind } from './pet';
 import { Enemy, getBehavior } from './enemy';
 import { FlowField } from './flowField';
@@ -12,7 +14,7 @@ import { getSkill } from './skills';
 import { isComplete, newQuestState, questLogic, type QuestEventHook, type QuestState } from './quests';
 import { Hero } from './hero';
 import type { LevelDef, Spawn } from './level';
-import type { HeroInput, SimEvent } from './types';
+import type { HeroInput, SimEvent, TelegraphShape } from './types';
 import { clockAt, DAY_NIGHT, Vision, type ClockState } from './vision';
 
 export const STEP_MS = 1000 / 60;
@@ -28,9 +30,13 @@ export interface WorldSnapshot {
   defeated: string[];
   explored?: string;
   bossDefeated?: boolean;
+  /** Bản lưu cũ (Gấu Rêu 2 pha). */
   bossPhase2?: boolean;
+  bossPhase?: number;
   questDone?: string[];
   quests?: { id: string; progress: number; done: boolean; revealed: boolean; step: string }[];
+  /** Trạng thái cơ chế vùng theo id module. */
+  mech?: Record<string, unknown>;
 }
 
 export interface Projectile {
@@ -72,6 +78,13 @@ export interface Trap {
   phase: 'hidden' | 'warn' | 'active' | 'retract';
 }
 
+/** Vùng nguy hiểm đang báo trước (cam) — để bot và AI biết né; lớp vẽ dùng sự kiện telegraph. */
+export interface Danger {
+  shape: TelegraphShape;
+  until: number;
+  owner: unknown;
+}
+
 export interface WorldOptions {
   seed: string;
   heroStats: Stats;
@@ -97,7 +110,10 @@ export class World {
   readonly traps: Trap[] = [];
   readonly safes: Spawn[] = [];
   readonly exits: Spawn[] = [];
-  boss: Boss | null = null;
+  boss: BossBase | null = null;
+  readonly dangers: Danger[] = [];
+  /** Cơ chế riêng của vùng (module đăng ký theo loại điểm sinh). */
+  readonly mechs: { id: string; inst: MechanismInstance }[] = [];
   pet: Pet | null = null;
   readonly quests: QuestState[];
   /** Vật thể nhiệm vụ đã làm xong (id spawn). */
@@ -132,6 +148,7 @@ export class World {
     const heroSpawn = level.spawns.find((s) => s.kind === 'hero')!;
     this.hero = new Hero(center(heroSpawn), opts.heroStats, content.combat);
     let uid = 1;
+    const mechSpawns = new Map<MechanismModule, Spawn[]>();
     for (const s of level.spawns) {
       switch (s.kind) {
         case 'enemy': {
@@ -171,9 +188,12 @@ export class World {
         case 'exit':
           this.exits.push(s);
           break;
-        case 'boss':
-          this.boss = new Boss(level.level, center(s), s.id);
+        case 'boss': {
+          const bossId = s.bossId ?? content.regionById.get(level.regionId)?.bossId;
+          if (!bossId) throw new Error(`Màn ${level.id}: vùng ${level.regionId} không có boss`);
+          this.boss = createBoss(bossId, level.level, center(s), s.id);
           break;
+        }
         case 'pillar':
           this.pillars.add(s.ty * level.grid.w + s.tx);
           break;
@@ -187,8 +207,14 @@ export class World {
           break;
         case 'hero':
           break;
+        default: {
+          const mod = mechanismForKind(s.kind);
+          if (!mod) throw new Error(`Màn ${level.id}: loại vật lạ ${s.kind}`);
+          mechSpawns.set(mod, [...(mechSpawns.get(mod) ?? []), s]);
+        }
       }
     }
+    for (const [mod, list] of mechSpawns) this.mechs.push({ id: mod.id, inst: mod.create(this, list) });
     this.flow.update(Grid.tileOf(this.hero.pos.x), Grid.tileOf(this.hero.pos.y), true);
     this.quests = (level.quests ?? []).map(newQuestState);
     if (opts.petId) this.pet = new Pet(opts.petId, { x: this.hero.pos.x - TILE * 0.6, y: this.hero.pos.y });
@@ -209,7 +235,9 @@ export class World {
     this.clock = clockAt(this.time, this.hasDayNight);
     const nowNight = this.clock.phase === 'night' || this.clock.phase === 'dusk';
     if (nowNight !== prevNight) this.emit({ type: 'hint', text: nowNight ? 'nightfall' : 'daybreak' });
-    const target = DAY_NIGHT.dayRadius + (DAY_NIGHT.nightRadius - DAY_NIGHT.dayRadius) * this.clock.nightness;
+    let mul = 1;
+    for (const m of this.mechs) mul = Math.min(mul, m.inst.visionMul?.(this) ?? 1);
+    const target = (DAY_NIGHT.dayRadius + (DAY_NIGHT.nightRadius - DAY_NIGHT.dayRadius) * this.clock.nightness) * mul;
     // Làm tròn 0,5 ô để không tính lại tầm nhìn mỗi bước khi đang co giãn.
     this.visionRadius = Math.round(target * 2) / 2;
     // Pet chỉ CỘNG vùng sáng quanh nó (không có pet vẫn đủ tầm nhìn tối thiểu).
@@ -218,6 +246,22 @@ export class World {
 
   emit(e: SimEvent) {
     this.events.push(e);
+  }
+
+  /** Báo trước vùng đòn: vẽ cam (sự kiện) + ghi vào danh sách nguy hiểm tới hết durationMs + lingerMs. */
+  warn(shape: TelegraphShape, durationMs: number, lingerMs = 0, owner: unknown = null) {
+    this.dangers.push({ shape, until: this.time + durationMs + lingerMs, owner });
+    this.emit({ type: 'telegraph', uid: -1, shape, durationMs });
+  }
+
+  /** Bỏ các vùng nguy hiểm của một chủ (đòn đã kết thúc sớm). */
+  clearDangers(owner: unknown) {
+    for (let i = this.dangers.length - 1; i >= 0; i--) if (this.dangers[i]!.owner === owner) this.dangers.splice(i, 1);
+  }
+
+  /** Điểm có nằm trong vùng đang báo trước nào không. */
+  inDanger(p: Vec, pad = 0): boolean {
+    return this.dangers.some((d) => inShape(d.shape, p, pad));
   }
 
   /** Lấy và xóa sự kiện tích lũy từ lần gọi trước. */
@@ -243,6 +287,7 @@ export class World {
       this.boss.prev.y = this.boss.pos.y;
     }
     this.updateHero(input, dt);
+    for (const m of this.mechs) m.inst.update?.(this, dt);
     this.flow.update(Grid.tileOf(h.pos.x), Grid.tileOf(h.pos.y));
     // Quái ở xa và chưa phát hiện người chơi thì "ngủ" — mê cung lớn trăm quái vẫn nhẹ.
     const wake = 16 * TILE;
@@ -251,6 +296,7 @@ export class World {
       if (!e.aggro && Math.abs(e.pos.x - h.pos.x) + Math.abs(e.pos.y - h.pos.y) > wake * 1.4) continue;
       getBehavior(e.def.behavior)(e, this, dt);
     }
+    for (let i = this.dangers.length - 1; i >= 0; i--) if (this.dangers[i]!.until <= this.time) this.dangers.splice(i, 1);
     if (this.boss) this.boss.update(this, dt);
     if (this.pet) {
       this.pet.prev.x = this.pet.pos.x;
@@ -332,7 +378,7 @@ export class World {
     if (now < h.knock.until) {
       this.grid.moveCircle(h.pos, h.radius, (h.knock.vx * dt) / 1000, (h.knock.vy * dt) / 1000);
     } else if (h.state !== 'hurt') {
-      const slow = this.slowTiles.has(Grid.tileOf(h.pos.y) * this.grid.w + Grid.tileOf(h.pos.x)) ? 0.55 : 1;
+      const slow = this.speedMulAt(Grid.tileOf(h.pos.x), Grid.tileOf(h.pos.y));
       const factor = (h.state === 'attack' ? sw.moveFactor : h.state === 'cast' ? 0.3 : h.state === 'block' ? 0.5 : 1) * slow;
       const step = (h.speed * factor * dt) / 1000;
       const locked = h.state === 'attack' || h.state === 'cast' || h.state === 'block';
@@ -534,6 +580,24 @@ export class World {
     }
   }
 
+  /** Hệ số tốc độ tại ô (rêu tối của boss, bùn…). */
+  speedMulAt(tx: number, ty: number): number {
+    let mul = this.slowTiles.has(ty * this.grid.w + tx) ? 0.55 : 1;
+    for (const m of this.mechs) mul = Math.min(mul, m.inst.speedMul?.(tx, ty) ?? 1);
+    return mul;
+  }
+
+  /** Lưới vừa đổi (cửa mở, cầu sửa, tường dịch) → tính lại đường đi và tầm nhìn tĩnh. */
+  gridChanged() {
+    this.flow.update(Grid.tileOf(this.hero.pos.x), Grid.tileOf(this.hero.pos.y), true);
+    this.vision.bakeStatic();
+  }
+
+  /** Việc cơ chế vùng đang chờ người chơi làm (gợi ý / bot). */
+  mechGoals(): MechGoal[] {
+    return this.mechs.flatMap((m) => m.inst.goals?.(this) ?? []);
+  }
+
   isPillar(tx: number, ty: number): boolean {
     return this.pillars.has(ty * this.grid.w + tx);
   }
@@ -633,6 +697,8 @@ export class World {
     if (this.pet) this.pet.pos = { x: h.checkpoint.x - TILE * 0.6, y: h.checkpoint.y };
     this.projectiles.length = 0;
     this.heroShots.length = 0;
+    this.dangers.length = 0;
+    for (const m of this.mechs) m.inst.onRespawn?.(this);
     this.emit({ type: 'heroRespawn' });
   }
 
@@ -716,6 +782,7 @@ export class World {
       else this.emit({ type: 'npcTalk', npcId: npc.npcId ?? '' });
       return;
     }
+    for (const m of this.mechs) if (m.inst.interact?.(this, near)) return;
     const obj = this.questObjects.find((o) => (o.kind === 'light' || o.kind === 'cage' || o.kind === 'clue') && !this.questDone.has(o.id) && near(o));
     if (obj) {
       if (obj.kind === 'cage') {
@@ -760,16 +827,20 @@ export class World {
   }
 
   /** Vật tương tác được đang ở gần (để HUD hiện "Nhấn E"). */
-  nearbyInteractable(): { kind: 'chest' | 'door' | 'exit' | 'light' | 'cage' | 'clue' | 'npc' | 'gate'; spawn: Spawn } | null {
+  nearbyInteractable(): { kind: string; spawn: Spawn } | null {
     const h = this.hero;
     const near = (s: Spawn) => {
       const c = center(s);
       return Math.hypot(c.x - h.pos.x, c.y - h.pos.y) <= INTERACT_RANGE + h.radius;
     };
     const npc = this.npcs.find((n) => n.kind !== 'tower' && near(n));
-    if (npc) return { kind: npc.kind as 'npc' | 'gate', spawn: npc };
+    if (npc) return { kind: npc.kind, spawn: npc };
+    for (const m of this.mechs) {
+      const n = m.inst.nearby?.(this, near);
+      if (n) return n;
+    }
     const obj = this.questObjects.find((o) => (o.kind === 'light' || o.kind === 'cage' || o.kind === 'clue') && !this.questDone.has(o.id) && near(o));
-    if (obj) return { kind: obj.kind as 'light' | 'cage' | 'clue', spawn: obj };
+    if (obj) return { kind: obj.kind, spawn: obj };
     const chest = this.chests.find((c) => !c.opened && !c.hidden && near(c.spawn));
     if (chest) return { kind: 'chest', spawn: chest.spawn };
     const door = this.doors.find((d) => this.grid.get(d.tx, d.ty) === Tile.Door && near(d));
@@ -912,7 +983,8 @@ export class World {
       bossDefeated: this.boss ? !this.boss.alive : undefined,
       questDone: [...this.questDone],
       quests: this.quests.map((q) => ({ id: q.id, progress: q.progress, done: q.done, revealed: q.revealed, step: q.step })),
-      bossPhase2: this.boss?.phase === 2 || undefined,
+      bossPhase: this.boss && this.boss.phase > 1 ? this.boss.phase : undefined,
+      mech: this.mechs.length ? Object.fromEntries(this.mechs.map((m) => [m.id, m.inst.snapshot?.() ?? null])) : undefined,
     };
   }
 
@@ -935,6 +1007,7 @@ export class World {
     for (const e of this.enemies) if (s.defeated.includes(e.spawnId)) e.setState('dead', this.time);
     this.flow.update(Grid.tileOf(h.pos.x), Grid.tileOf(h.pos.y), true);
     if (s.explored) this.vision.loadExplored(s.explored);
+    for (const m of this.mechs) if (s.mech?.[m.id] != null) m.inst.restore?.(this, s.mech[m.id]);
     for (const id of s.questDone ?? []) this.questDone.add(id);
     for (const qs of s.quests ?? []) {
       const q = this.quests.find((x) => x.id === qs.id);
@@ -943,11 +1016,7 @@ export class World {
     for (const c of this.chests) if (c.spawn.kind === 'treasure') c.hidden = !this.quests.find((q) => q.id === c.spawn.questId)?.revealed;
     for (const o of this.questObjects) if (o.kind === 'light' && this.questDone.has(o.id)) this.vision.addSource({ pos: center(o), radius: 3.5 });
     if (this.boss && s.bossDefeated) this.boss.set('defeated', this.time);
-    else if (this.boss && s.bossPhase2) {
-      this.boss.phase = 2;
-      this.spawnSlowZones();
-      this.boss.reset(this.time);
-    }
+    else if (this.boss && (s.bossPhase ?? (s.bossPhase2 ? 2 : 1)) > 1) this.boss.restorePhase(this, s.bossPhase ?? 2);
     this.vision.bakeStatic();
     this.updateVision();
   }
@@ -955,7 +1024,7 @@ export class World {
   /** Mục tiêu chính hiện tại (chữ cho HUD). */
   mainObjective(): string {
     if (this.level.id === 'village') return 'Làng Đom Đóm · đi tới cổng Rừng (phía trên) để lên đường';
-    if (this.boss?.alive) return 'Thanh tẩy Gấu Rêu, rồi ra cổng';
+    if (this.boss?.alive) return `Thanh tẩy ${this.boss.spec.name}, rồi ra cổng`;
     const locked = this.doors.filter((d) => this.grid.get(d.tx, d.ty) === Tile.Door).length;
     if (locked > 0) return `Tìm chìa khóa hình lá mở cổng · còn ${locked} cửa · có ${this.hero.keys} chìa`;
     return 'Tìm lối thoát (cổng xanh lá)';
@@ -973,6 +1042,7 @@ export class World {
       }
     }
     for (const k of this.keysOnGround) cands.push({ tx: k.tx, ty: k.ty, label: 'Chìa khóa' });
+    for (const g of this.mechGoals()) cands.push(g);
     if (this.hero.keys > 0) for (const d of this.doors) if (this.grid.get(d.tx, d.ty) === Tile.Door) cands.push({ tx: d.tx, ty: d.ty, label: 'Cửa khóa' });
     const reach = (c: { tx: number; ty: number }) =>
       Math.min(...[[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => this.flow.distanceAt(c.tx + dx!, c.ty + dy!)));
