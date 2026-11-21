@@ -3,6 +3,7 @@
 // trên tuyến chính chia chặng → thêm vòng nối CHỈ trong cùng chặng (không lách qua cửa) → phòng rộng, chướng ngại,
 // chìa ở ngõ cụt của chặng trước cửa, rương ở ngõ cụt, quái, bẫy, điểm an toàn đầu mỗi chặng.
 // Kết quả luôn qua validateLevel; sai thì sinh lại với seed phụ (không bao giờ trả màn không giải được).
+import './regions';
 import { Rng } from '@/core/rng';
 import { Grid, Tile } from '../grid';
 import type { LevelDef, Spawn, SpawnKind } from '../level';
@@ -20,6 +21,22 @@ export interface MazeGenOptions {
   params: MazeGenParams;
   /** Nhiệm vụ phụ cần đặt vật thể (Input 11.1: 1–3 nhiệm vụ phụ mỗi maze). */
   quests?: QuestPlan[];
+  /** Hàng `combat.partyScale[n]` (kích thước, mật độ quái/bẫy, bề rộng lối nối). Vắng = một mình (mọi hệ số 1). */
+  party?: MazeParty;
+}
+
+/** Phần của `partyScale` mà bộ sinh dùng. */
+export interface MazeParty {
+  enemyCountMul: number;
+  groupSizeAdd: number;
+  guardCountMul: number;
+  enemyCapLevel: number | null;
+  hazardRateMul: number;
+  trapChanceMul: number;
+  mazeSizeMul: number;
+  cellSizeAdd: number;
+  corridorWidthMin: number;
+  mergeChanceMul: number;
 }
 
 export interface MazeMetrics {
@@ -95,8 +112,10 @@ export function generateMaze(opts: MazeGenOptions): GeneratedMaze {
 function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
   const p = opts.params;
   const rng = new Rng(seed);
-  const S = p.cellSize;
-  const cols = Math.max(3, Math.round((p.size - 1) / S));
+  const party = opts.party;
+  const S = p.cellSize + (party?.cellSizeAdd ?? 0);
+  const size = party ? Math.round(p.size * party.mazeSizeMul) : p.size;
+  const cols = Math.max(3, Math.round((size - 1) / S));
   const rows = cols;
   const W = cols * S + 1;
   const H = rows * S + 1;
@@ -218,8 +237,8 @@ function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
       const wallX = horizontal ? (cx(lo) + 1) * S : 0;
       const wallY = horizontal ? 0 : (cy(lo) + 1) * S;
       const isLock = lockSet.has(key);
-      const merge = !isLock && rng.chance(p.mergeChance);
-      const width = isLock ? 1 : merge ? inner : rng.pick([1, 2, 2, 3]);
+      const merge = !isLock && rng.chance(party ? Math.min(0.9, p.mergeChance * party.mergeChanceMul) : p.mergeChance);
+      const width = isLock ? 1 : merge ? inner : Math.min(inner, Math.max(party?.corridorWidthMin ?? 1, rng.pick([1, 2, 2, 3])));
       const offset = merge ? 0 : rng.int(0, inner - width);
       const tiles: [number, number][] = [];
       for (let k = 0; k < width; k++) {
@@ -373,6 +392,7 @@ function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
       spawns,
       used,
       reserved: new Set<Cell>([...special, ...keyCells, ...chestCells, ...questCells]),
+      important: new Set<Cell>([...special, ...keyCells, ...questCells]),
       add: (kind, tx, ty, extra = {}) => {
         add(kind, tx, ty, extra);
         return spawns[spawns.length - 1]!;
@@ -383,6 +403,7 @@ function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
       },
       freeTiles,
       level: opts.level,
+      hazardMul: party?.hazardRateMul ?? 1,
     };
     decorate(ctx);
   }
@@ -392,7 +413,8 @@ function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
   // Quái canh / tinh anh của nhiệm vụ.
   for (const g of guardPlans) {
     const tiles = qrng.shuffle(freeTiles(g.cell));
-    for (let i = 0; i < g.count && i < tiles.length; i++) {
+    const gcount = g.elite || !party ? g.count : Math.max(1, Math.round(g.count * party.guardCountMul));
+    for (let i = 0; i < gcount && i < tiles.length; i++) {
       const [x, y] = tiles[i]!;
       add('enemy', x, y, {
         enemyId: g.elite ? qrng.pick(p.elites ?? enemyIds) : enemyIds[qrng.weightedIndex(weights)]!,
@@ -403,20 +425,34 @@ function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
       enemyCount++;
     }
   }
+  // Quái thường: lập kế hoạch trước (cùng thứ tự gọi rng như cũ) rồi mới đặt, để áp trần số quái mà không thiên vị ô cuối bản đồ.
+  const planned: [number, number, string][] = [];
+  const cellChance = party ? Math.min(0.9, p.enemyCellChance * party.enemyCountMul) : p.enemyCellChance;
+  const groupMax = p.groupSize[1] + (party?.groupSizeAdd ?? 0);
   for (let c = 0; c < n; c++) {
-    if (special.has(c) || questCells.has(c) || !rng.chance(p.enemyCellChance)) continue;
-    const count = rng.int(p.groupSize[0], p.groupSize[1]);
+    if (special.has(c) || questCells.has(c) || !rng.chance(cellChance)) continue;
+    const count = rng.int(p.groupSize[0], groupMax);
     const tiles = rng.shuffle(freeTiles(c));
     for (let i = 0; i < count && i < tiles.length; i++) {
       const [x, y] = tiles[i]!;
-      add('enemy', x, y, { enemyId: enemyIds[rng.weightedIndex(weights)]! });
-      enemyCount++;
+      planned.push([x, y, enemyIds[rng.weightedIndex(weights)]!]);
     }
+  }
+  const cap = party?.enemyCapLevel ?? null;
+  if (cap !== null && enemyCount + planned.length > cap) {
+    const drop = enemyCount + planned.length - cap;
+    const order = rng.fork('cap').shuffle(planned.map((_, i) => i)).slice(0, Math.min(drop, planned.length));
+    const gone = new Set(order);
+    for (let i = planned.length - 1; i >= 0; i--) if (gone.has(i)) planned.splice(i, 1);
+  }
+  for (const [x, y, enemyId] of planned) {
+    add('enemy', x, y, { enemyId });
+    enemyCount++;
   }
 
   // Bẫy gai ở lối nối rộng (≥2 ô) → luôn có cách né hoặc canh nhịp.
   for (const o of openings) {
-    if (o.tiles.length < 2 || !rng.chance(p.trapChance)) continue;
+    if (o.tiles.length < 2 || !rng.chance(party ? Math.min(0.9, p.trapChance * party.trapChanceMul) : p.trapChance)) continue;
     const [x, y] = rng.pick(o.tiles);
     if (!used.has(`${x},${y}`)) add('spike', x, y, { phaseMs: rng.int(0, 2) * 400 });
   }

@@ -1,0 +1,78 @@
+{
+ "captions": [
+  {
+   "text": "Chiều ấy, ba bạn nhỏ đi về trên một con đường rất quen.",
+   "x": 30,
+   "y": 112,
+   "maxw": 400
+  }
+ ],
+ "bubbles": [
+  {
+   "who": "BƠ",
+   "color": "#2E9E5B",
+   "text": "Qua góc này là tới làng!",
+   "x": 690,
+   "y": 112,
+   "maxw": 300,
+   "tail": [
+    880,
+    265
+   ]
+  },
+  {
+   "who": "KEM",
+   "color": "#8A3FE0",
+   "text": "Cây này em chào ba lần rồi.",
+   "x": 450,
+   "y": 862,
+   "maxw": 280,
+   "tail": [
+    345,
+    1030
+   ]
+  },
+  {
+   "who": "BƠ",
+   "color": "#2E9E5B",
+   "text": "Ừm… chắc mình vừa đi một vòng.",
+   "x": 520,
+   "y": 1230,
+   "maxw": 300,
+   "tail": [
+    850,
+    1150
+   ]
+  },
+  {
+   "who": "SỮA",
+   "color": "#2F6BFF",
+   "text": "Khoan! Tường đang chuyển động!",
+   "x": 600,
+   "y": 1385,
+   "maxw": 290,
+   "tail": [
+    420,
+    1480
+   ]
+  }
+ ],
+ "sfx": [
+  {
+   "text": "RỪ…",
+   "x": 272,
+   "y": 1575,
+   "size": 80,
+   "rot": -8,
+   "color": "#FF7A1A"
+  },
+  {
+   "text": "RỪ… RỪ…",
+   "x": 790,
+   "y": 1800,
+   "size": 100,
+   "rot": -10,
+   "color": "#FF7A1A"
+  }
+ ]
+}

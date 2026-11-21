@@ -1,0 +1,5 @@
+{
+  "stickers": { "normalKills": 10, "eliteKills": 3, "bossPurify": 1 },
+  "petGrowth": { "bossPoints": 3, "questPoints": 1, "stageAt": [2, 8, 18] },
+  "forge": { "beats": 3, "closeMs": 1500, "gapMs": 650, "windowMs": 320 }
+}

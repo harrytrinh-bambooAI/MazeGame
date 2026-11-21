@@ -1,0 +1,39 @@
+{
+  "_note": "Input 15.2–15.6. usableLevelSpan, futureChance, maxOtherClass, giá quầy cố định là [cân bằng].",
+  "offerCount": 8,
+  "minUsable": 4,
+  "maxAboveLevel": 3,
+  "usableLevelSpan": 4,
+  "futureChance": 0.5,
+  "maxOtherClass": 2,
+  "maxPins": 3,
+  "rarityWeights": {
+    "common": 55,
+    "uncommon": 30,
+    "rare": 12,
+    "legendary": 2.8,
+    "mythic": 0.2
+  },
+  "counter": [
+    {
+      "consumableId": "hp_potion",
+      "price": 30
+    },
+    {
+      "consumableId": "mana_potion",
+      "price": 30
+    },
+    {
+      "consumableId": "lantern",
+      "price": 60
+    },
+    {
+      "consumableId": "wind_boots",
+      "price": 80
+    },
+    {
+      "consumableId": "bubble_shield",
+      "price": 90
+    }
+  ]
+}

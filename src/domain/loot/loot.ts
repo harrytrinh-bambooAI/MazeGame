@@ -51,3 +51,18 @@ export function rollLoot(content: Content, rng: Rng, input: { kind: LootSourceKi
   }
   return out;
 }
+
+/** Món bộ vùng (B10): chọn đều một ô của bộ có `regionId` = vùng; null nếu vùng chưa có bộ hoặc không có mẫu hợp cấp. */
+export function rollRegionSetPiece(
+  content: Content,
+  rng: Rng,
+  input: { regionId: string; level: number; rarity: RarityId; classId: ClassId },
+): ItemSpec | null {
+  const set = [...content.sets.values()].find((s) => s.regionId === input.regionId);
+  if (!set) return null;
+  const templates = set.slots
+    .map((slot) => content.itemTemplates.get(`set_${set.id}_${slot}`))
+    .filter((t): t is NonNullable<typeof t> => !!t && t.minLevel <= input.level && input.level <= t.maxLevel && usableByClass(content, t, input.classId));
+  if (templates.length === 0) return null;
+  return rollItemSpec(content, rng, { template: rng.pick(templates), level: input.level, rarity: input.rarity, forClass: input.classId });
+}

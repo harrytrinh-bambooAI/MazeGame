@@ -1,0 +1,5265 @@
+{
+ "_note": "Nhiệm vụ cốt truyện: 40 MQ + 30 SQ + EP01 theo Story/06_Du_lieu_quest_va_tap.json (bible v1.2, 22/10/2026). Thoại = \"Thoại gợi ý\" nguyên văn trong Story/01_Kich_ban_tap_chinh.md và 02_Kich_ban_tap_phu.md. Stage/grants sửa tay được.",
+ "dialogues": {
+  "MQ01-01": {
+   "intro": [
+    {
+     "who": "Bơ",
+     "text": "Mình vừa đi qua đây mà!"
+    },
+    {
+     "who": "Sữa",
+     "text": "Con đường… vừa đổi ý."
+    },
+    {
+     "who": "Kem",
+     "text": "Mình đổi đường. Đừng đấu sức với tường."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Tí Tách",
+     "text": "Tớ cũng đang lạc."
+    },
+    {
+     "who": "Bơ",
+     "text": "Vậy mình tìm đường cùng nhau."
+    },
+    {
+     "who": "Sữa",
+     "text": "Có nhóm rồi! Vẫn lạc, nhưng có nhóm."
+    }
+   ]
+  },
+  "MQ01-02": {
+   "intro": [
+    {
+     "who": "Kem",
+     "text": "La bàn này không chỉ phương Bắc?"
+    },
+    {
+     "who": "Bác Lâm",
+     "text": "Nó đang chờ năm dấu sáng."
+    },
+    {
+     "who": "Bơ",
+     "text": "Bản đồ còn chỗ trống. Cho chúng cháu vẽ tiếp nhé!"
+    }
+   ],
+   "outro": []
+  },
+  "MQ01-03": {
+   "intro": [
+    {
+     "who": "Kem",
+     "text": "Để mình thử một phép…"
+    },
+    {
+     "who": "Bơ",
+     "text": "Cửa có công tắc bên này."
+    },
+    {
+     "who": "Kem",
+     "text": "Phép lịch sự nhất: mở đúng chỗ."
+    },
+    {
+     "who": "Cánh cửa",
+     "text": "Đóng lại thì sẽ an toàn."
+    }
+   ],
+   "outro": []
+  },
+  "MQ01-04": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Để cháu!"
+    },
+    {
+     "who": "Kem",
+     "text": "Chốt vẫn khóa."
+    },
+    {
+     "who": "Sữa",
+     "text": "Cháu khởi động… hơi sớm."
+    },
+    {
+     "who": "Cô Bông",
+     "text": "Biết dừng lại cũng là giúp cô đấy."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Món này đẹp thật."
+    },
+    {
+     "who": "Cô Bông",
+     "text": "Cứ ghim lại. Dành đủ tiền rồi tính."
+    },
+    {
+     "who": "Sữa",
+     "text": "Còn dấu chân này?"
+    },
+    {
+     "who": "Cô Bông",
+     "text": "Bác Mộc chưa về…"
+    }
+   ]
+  },
+  "SQ-THU-01": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Thư có bị lạc không?"
+    },
+    {
+     "who": "Bơ",
+     "text": "Có. Mình đi tìm đường cho thư."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Kem",
+     "text": "Ba lá. Đủ cả rồi."
+    },
+    {
+     "who": "Sữa",
+     "text": "Balo giữ thư. Mình giữ lời hứa."
+    },
+    {
+     "who": "Bác Lâm",
+     "text": "Những lá thư đã tới nơi."
+    },
+    {
+     "who": "Bơ",
+     "text": "Còn người đưa thư đang… nghỉ chân."
+    }
+   ]
+  },
+  "SQ-BUON-01": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Bánh này thì còn!"
+    },
+    {
+     "who": "Cô Bông",
+     "text": "Bánh xe cơ, Sữa ơi."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Có vệt lăn ở đây."
+    },
+    {
+     "who": "Kem",
+     "text": "Bánh xe không tự đi dạo."
+    },
+    {
+     "who": "Cô Bông",
+     "text": "Có bánh xe rồi, hàng sẽ đi xa hơn."
+    },
+    {
+     "who": "Sữa",
+     "text": "Còn bánh của cháu thì… đi vào bụng."
+    }
+   ]
+  },
+  "MQ02-01": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Bác ở trong cây ạ?"
+    },
+    {
+     "who": "Bác Mộc",
+     "text": "Ừ. Nhưng bác không định mở xưởng ở đây."
+    },
+    {
+     "who": "Bác Mộc",
+     "text": "Gấu đã cứu bác. Vòng gai mới đáng lo."
+    }
+   ],
+   "outro": []
+  },
+  "MQ02-02": {
+   "intro": [
+    {
+     "who": "Bơ",
+     "text": "Đồ mất ở đây hết này."
+    },
+    {
+     "who": "Kem",
+     "text": "Không phải kho của kẻ trộm. Là chỗ trú mưa."
+    },
+    {
+     "who": "Sữa",
+     "text": "Mình đã đoán hơi nhanh."
+    }
+   ],
+   "outro": []
+  },
+  "MQ02-03": {
+   "intro": [
+    {
+     "who": "Tí Tách",
+     "text": "Gấu muốn về nhà."
+    },
+    {
+     "who": "Sữa",
+     "text": "Mình mở đường trước."
+    },
+    {
+     "who": "Kem",
+     "text": "Lần này, đừng bỏ qua dấu báo."
+    }
+   ],
+   "outro": []
+  },
+  "MQ02-04": {
+   "intro": [
+    {
+     "who": "Bơ",
+     "text": "Chờ dấu báo… rồi sang bên!"
+    },
+    {
+     "who": "Sữa",
+     "text": "Đánh nút khóa, không phải đánh giận!"
+    },
+    {
+     "who": "Kem",
+     "text": "Mình hiểu. Vòng khóa thì chưa."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Tí Tách",
+     "text": "Tớ ở lại nhé?"
+    },
+    {
+     "who": "Sữa",
+     "text": "Cậu vẫn luôn có chỗ bên cạnh mà."
+    },
+    {
+     "who": "Bơ",
+     "text": "Giờ có thêm huy hiệu đồng hành!"
+    },
+    {
+     "who": "Bác Mộc",
+     "text": "Lò đã sáng. Muốn thử hay để sau đều được."
+    },
+    {
+     "who": "Kem",
+     "text": "Lối ra ở đây!"
+    },
+    {
+     "who": "Sữa",
+     "text": "Lần này mình đi đúng. Có kiểm tra rồi."
+    }
+   ]
+  },
+  "SQ-BANDO-01": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Phòng này không có cửa trước."
+    },
+    {
+     "who": "Bơ",
+     "text": "Vậy thử nhìn bên cạnh."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Kem",
+     "text": "Chìa ở trước cửa khóa. Hợp lý!"
+    },
+    {
+     "who": "Sữa",
+     "text": "Lần này chiếc chìa cũng không chơi trốn tìm quá khó."
+    },
+    {
+     "who": "Bác Lâm",
+     "text": "Chỗ này để cháu tự ghi."
+    },
+    {
+     "who": "Bơ",
+     "text": "Cháu ghi: đã tìm ra!"
+    }
+   ]
+  },
+  "SQ-PET-01": {
+   "intro": [
+    {
+     "who": "Tí Tách",
+     "text": "Hồi đó tớ chỉ biết chớp sáng."
+    },
+    {
+     "who": "Sữa",
+     "text": "Giờ cậu còn biết làm bọn tớ cười."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Gọi cậu là Đèn Siêu Bự nhé?"
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Tớ xin cái tên vừa người thôi."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Tí Tách vẫn là tớ."
+    },
+    {
+     "who": "Kem",
+     "text": "Vậy tụi mình nhớ đúng tên rồi."
+    }
+   ]
+  },
+  "SQ-REN-01": {
+   "intro": [
+    {
+     "who": "Bác Mộc",
+     "text": "Hôm nay học đọc bản vẽ."
+    },
+    {
+     "who": "Sữa",
+     "text": "Cháu đã đọc chữ “khiên” rất kỹ."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Kem",
+     "text": "Khóa này giữ món đồ."
+    },
+    {
+     "who": "Bơ",
+     "text": "Không giữ người ở lại."
+    },
+    {
+     "who": "Sữa",
+     "text": "Khóa dùng đúng việc rồi!"
+    },
+    {
+     "who": "Bác Mộc",
+     "text": "Dấu này nhắc bác ai đã giúp mình."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Nhỏ mà nhớ được chuyện lớn."
+    }
+   ]
+  },
+  "SQ-CANH-01": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Gấu ở đây… mà trong kia cũng có gấu?"
+    },
+    {
+     "who": "Kem",
+     "text": "Một bên là hình tập luyện."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Nhớ cú vồ này chứ?"
+    },
+    {
+     "who": "Sữa",
+     "text": "Nhớ. Lần này mình nhớ trước khi nó tới!"
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Mái rộng quá!"
+    },
+    {
+     "who": "Bơ",
+     "text": "Để ai cần cũng có chỗ."
+    }
+   ]
+  },
+  "MQ03-01": {
+   "intro": [
+    {
+     "who": "Bơ",
+     "text": "Xe đi một hướng, ánh sáng đi một hướng."
+    },
+    {
+     "who": "Sữa",
+     "text": "Chắc ánh sáng quên đồ."
+    },
+    {
+     "who": "Kem",
+     "text": "Có ai đó đã đảo đường truyền."
+    }
+   ],
+   "outro": []
+  },
+  "MQ03-02": {
+   "intro": [
+    {
+     "who": "Cô Bông",
+     "text": "Cô không đặt chuyến hàng này."
+    },
+    {
+     "who": "Bơ",
+     "text": "Đơn dài ghê!"
+    },
+    {
+     "who": "Cô Bông",
+     "text": "Dài chưa chắc đúng. Để cô kiểm tra."
+    }
+   ],
+   "outro": []
+  },
+  "MQ03-03": {
+   "intro": [
+    {
+     "who": "Tí Tách",
+     "text": "Có thêm tớ kìa!"
+    },
+    {
+     "who": "Kem",
+     "text": "Là bóng trong gương thôi."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Vậy tớ vẫn chỉ xin một phần quà."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Đường này dẫn tới sương."
+    },
+    {
+     "who": "Sữa",
+     "text": "Mình đi tiếp luôn?"
+    },
+    {
+     "who": "Kem",
+     "text": "Phải sửa mỏ trước. Đường sáng còn đứt."
+    }
+   ]
+  },
+  "MQ03-04": {
+   "intro": [
+    {
+     "who": "Bơ",
+     "text": "Kẹp mở!"
+    },
+    {
+     "who": "Sữa",
+     "text": "Mình mở lối!"
+    },
+    {
+     "who": "Kem",
+     "text": "Cứ từ từ. Kính vỡ thì khó dọn lắm."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Ngài Khép Cổng",
+     "text": "Đứng yên là không thể đi lạc."
+    },
+    {
+     "who": "Bơ",
+     "text": "Nhưng cũng không về được nhà."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Dưới kia có ai đang cần giúp."
+    }
+   ]
+  },
+  "SQ-THU-02": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Con tem bé mà đi xa thật."
+    },
+    {
+     "who": "Bơ",
+     "text": "Nhờ người mang biết xem đường."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Kem",
+     "text": "Đó là bóng cậu."
+    },
+    {
+     "who": "Sữa",
+     "text": "Ừ. Bạn ấy cũng lễ phép ghê."
+    },
+    {
+     "who": "Thợ mỏ",
+     "text": "Hôm đó, có người cầm đèn chờ chúng tôi."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Chờ nhau cũng là giúp nhau."
+    }
+   ]
+  },
+  "SQ-BUON-02": {
+   "intro": [
+    {
+     "who": "Cô Bông",
+     "text": "Chậm một chút cũng được."
+    },
+    {
+     "who": "Sữa",
+     "text": "Cháu sẽ nhanh… trong việc kiểm tra cho kỹ."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Tí Tách",
+     "text": "Tớ thấy mình làm việc khắp xe!"
+    },
+    {
+     "who": "Kem",
+     "text": "Bóng thì không được tính công đâu nhé."
+    },
+    {
+     "who": "Cô Bông",
+     "text": "Cảm ơn các cháu. Gương còn nguyên!"
+    },
+    {
+     "who": "Bơ",
+     "text": "Tốt. Không ai phải quét cả xe pha lê."
+    }
+   ]
+  },
+  "MQ04-01": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Nhiều pha lê quá!"
+    },
+    {
+     "who": "Bơ",
+     "text": "Nhìn kỹ. Cua đang che cho chúng."
+    },
+    {
+     "who": "Kem",
+     "text": "Vậy mình phải chọn đúng chỗ đánh."
+    }
+   ],
+   "outro": []
+  },
+  "MQ04-02": {
+   "intro": [
+    {
+     "who": "Tí Tách",
+     "text": "Lại cả đàn tớ!"
+    },
+    {
+     "who": "Cô Bông",
+     "text": "Gương đủ rồi. Chỉ cần một cậu chỉ đường."
+    },
+    {
+     "who": "Bơ",
+     "text": "Xe chờ ở đây. Mình mở ga trước."
+    }
+   ],
+   "outro": []
+  },
+  "MQ04-03": {
+   "intro": [
+    {
+     "who": "Kem",
+     "text": "Hai lời nhắn không giống nhau."
+    },
+    {
+     "who": "Sữa",
+     "text": "Mình lưu lại, rồi giúp cua trước."
+    },
+    {
+     "who": "Bơ",
+     "text": "Và nghỉ một lát. Đầu óc cũng cần trạm nghỉ."
+    }
+   ],
+   "outro": []
+  },
+  "MQ04-04": {
+   "intro": [
+    {
+     "who": "Bơ",
+     "text": "Càng sắp xuống!"
+    },
+    {
+     "who": "Sữa",
+     "text": "Kế hoạch rất gọn. Cái càng hơi to."
+    },
+    {
+     "who": "Kem",
+     "text": "Đúng rồi, đánh chốt đang sáng!"
+    }
+   ],
+   "outro": [
+    {
+     "who": "Tí Tách",
+     "text": "Không ai bị bỏ lại."
+    },
+    {
+     "who": "Kem",
+     "text": "Tia sáng có thể chia ra. Không nhất thiết giành nhau."
+    },
+    {
+     "who": "Sữa",
+     "text": "Mạnh hơn rồi!"
+    },
+    {
+     "who": "Bơ",
+     "text": "Giờ dùng cho đúng."
+    },
+    {
+     "who": "Kem",
+     "text": "Trước tiên: đúng đường ra."
+    }
+   ]
+  },
+  "SQ-PET-02": {
+   "intro": [
+    {
+     "who": "Tí Tách",
+     "text": "Bóng tớ có gì lạ ấy."
+    },
+    {
+     "who": "Sữa",
+     "text": "Chắc hôm nay cậu chải cánh khác?"
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Nhìn ký hiệu ở khung gương."
+    },
+    {
+     "who": "Kem",
+     "text": "Bóng dài không có nghĩa là lớn thêm ba cấp."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Tớ soi thêm một đoạn nhé!"
+    },
+    {
+     "who": "Bơ",
+     "text": "Đúng đoạn đang cần nhìn là tốt rồi."
+    }
+   ]
+  },
+  "SQ-BANDO-02": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Sao ở dưới đất à?"
+    },
+    {
+     "who": "Kem",
+     "text": "Là dấu sao. Mình chưa đào lên trời."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Thử tia này trước."
+    },
+    {
+     "who": "Sữa",
+     "text": "Lần này mình không xoay cả ba cùng lúc nữa."
+    },
+    {
+     "who": "Kem",
+     "text": "Chọn thứ mình đang cần nhé."
+    },
+    {
+     "who": "Bơ",
+     "text": "Và nhớ vẽ lối về trước khi mê ngắm rương."
+    }
+   ]
+  },
+  "SQ-REN-02": {
+   "intro": [
+    {
+     "who": "Bác Mộc",
+     "text": "Ta học cách vỏ cua dẫn sáng."
+    },
+    {
+     "who": "Sữa",
+     "text": "Không phải mượn luôn vỏ của bạn ấy ạ?"
+    },
+    {
+     "who": "Bác Mộc",
+     "text": "Chính xác."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Nét này là đường sáng."
+    },
+    {
+     "who": "Sữa",
+     "text": "Ừ, mình cũng định nói thế… sau khi ăn."
+    },
+    {
+     "who": "Bác Mộc",
+     "text": "Biết cách làm rồi. Giờ tích đủ vật liệu."
+    },
+    {
+     "who": "Kem",
+     "text": "Bản vẽ ở lại. Mình có thể quay lại sau."
+    }
+   ]
+  },
+  "SQ-CANH-02": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Hôm nay giữ gương."
+    },
+    {
+     "who": "Bơ",
+     "text": "Gương không tự né được đâu."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Kem",
+     "text": "Bên này còn lối!"
+    },
+    {
+     "who": "Sữa",
+     "text": "Mình đỡ đúng chỗ. Không chắn hết."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Hồ giống bầu trời nhỏ."
+    },
+    {
+     "who": "Bơ",
+     "text": "Và lần này mình ngắm mà không phải né càng."
+    }
+   ]
+  },
+  "MQ05-01": {
+   "intro": [
+    {
+     "who": "Bà Sậy",
+     "text": "Sương che mắt, không che hết đường."
+    },
+    {
+     "who": "Sữa",
+     "text": "Cháu vừa chào… cái cọc."
+    },
+    {
+     "who": "Bà Sậy",
+     "text": "Cọc cũng chỉ đường rất chăm."
+    }
+   ],
+   "outro": []
+  },
+  "MQ05-02": {
+   "intro": [
+    {
+     "who": "Miên",
+     "text": "Nhà mình ở bên này… lúc nãy."
+    },
+    {
+     "who": "Bơ",
+     "text": "Hòm thư vẫn ở chỗ cũ!"
+    },
+    {
+     "who": "Kem",
+     "text": "Tốt. Mình cần một dấu mốc không đi chơi."
+    }
+   ],
+   "outro": []
+  },
+  "MQ05-03": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Cháu mang hết nhé!"
+    },
+    {
+     "who": "Bà Sậy",
+     "text": "Mang từng bước thôi. Cầu còn chưa có chỗ đặt."
+    },
+    {
+     "who": "Bơ",
+     "text": "Kế hoạch trước, đồ đạc sau."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Sữa",
+     "text": "Ai giữ nút khi mọi người qua?"
+    },
+    {
+     "who": "Kem",
+     "text": "Chiếc chốt. Bạn ấy rất kiên nhẫn."
+    },
+    {
+     "who": "Bơ",
+     "text": "Không đi lạc, không xin ăn vặt."
+    }
+   ]
+  },
+  "MQ05-04": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Cậu ấy tập trống nhiệt tình quá."
+    },
+    {
+     "who": "Bơ",
+     "text": "Né trước, khen sau!"
+    },
+    {
+     "who": "Kem",
+     "text": "Xong rồi. Mình xem lại nhịp một lần nhé."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Ngài Khép Cổng",
+     "text": "Không ai được đi."
+    },
+    {
+     "who": "Bà Sậy",
+     "text": "Có người đang chờ ở phía kia."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Mái che đó… lớn thật."
+    }
+   ]
+  },
+  "SQ-THU-03": {
+   "intro": [
+    {
+     "who": "Miên",
+     "text": "Có phải người ta quên mình không?"
+    },
+    {
+     "who": "Bơ",
+     "text": "Mình tìm đường cho thư trước nhé."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Sữa",
+     "text": "Đúng nhà, chưa đúng phía!"
+    },
+    {
+     "who": "Kem",
+     "text": "Đi theo đường đang mở, đừng nhảy qua nước."
+    },
+    {
+     "who": "Miên",
+     "text": "Thì ra thư vẫn đang tìm đường."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Giờ có đường rồi. Cả lời chào cũng tới."
+    }
+   ]
+  },
+  "SQ-BUON-03": {
+   "intro": [
+    {
+     "who": "Cô Bông",
+     "text": "Ba kiện, ba hình khác nhau."
+    },
+    {
+     "who": "Sữa",
+     "text": "Kiện có bánh để cháu… kiểm tra nhãn."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Kiện cuối rồi!"
+    },
+    {
+     "who": "Kem",
+     "text": "Còn giữ bến. Vui mừng sau đợt này nhé."
+    },
+    {
+     "who": "Cô Bông",
+     "text": "Chợ đông lại rồi."
+    },
+    {
+     "who": "Sữa",
+     "text": "Cả việc xếp hàng mua bánh nữa."
+    },
+    {
+     "who": "Bơ",
+     "text": "Lần này xếp đúng hàng nhé."
+    }
+   ]
+  },
+  "MQ06-01": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Mình tưởng nó muốn phủ kín làng."
+    },
+    {
+     "who": "Bà Sậy",
+     "text": "Nó vẫn cố che mưa cho mọi người."
+    },
+    {
+     "who": "Bơ",
+     "text": "Vậy mình giúp nó thở trước."
+    }
+   ],
+   "outro": []
+  },
+  "MQ06-02": {
+   "intro": [
+    {
+     "who": "Bác Mộc",
+     "text": "Chừa một khoảng cho khí đi."
+    },
+    {
+     "who": "Sữa",
+     "text": "Áo giáp cháu cũng cần câu này."
+    },
+    {
+     "who": "Kem",
+     "text": "Và cả bài giải. Đừng nhét mọi thứ một chỗ."
+    }
+   ],
+   "outro": []
+  },
+  "MQ06-03": {
+   "intro": [
+    {
+     "who": "Ngài Khép Cổng",
+     "text": "Ta sẽ cất đường đi."
+    },
+    {
+     "who": "Bơ",
+     "text": "Nhưng còn người đang chờ bên kia?"
+    },
+    {
+     "who": "Sữa",
+     "text": "Cất đường không giúp họ về nhà."
+    }
+   ],
+   "outro": []
+  },
+  "MQ06-04": {
+   "intro": [
+    {
+     "who": "Bơ",
+     "text": "Vào vùng sạch!"
+    },
+    {
+     "who": "Sữa",
+     "text": "Đừng đập mái! Đập khóa!"
+    },
+    {
+     "who": "Kem",
+     "text": "Đúng nhịp rồi."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Miên",
+     "text": "Mình nhìn thấy trăng rồi!"
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Đèn nhỏ vẫn có phần việc của mình."
+    },
+    {
+     "who": "Sữa",
+     "text": "Bộ mới vừa hơn thật."
+    },
+    {
+     "who": "Bơ",
+     "text": "Vừa sức hay vừa bụng?"
+    },
+    {
+     "who": "Sữa",
+     "text": "Cả hai. Đi tiếp nào."
+    }
+   ]
+  },
+  "SQ-PET-03": {
+   "intro": [
+    {
+     "who": "Tí Tách",
+     "text": "Tớ cố sáng thêm nữa nhé?"
+    },
+    {
+     "who": "Bơ",
+     "text": "Chỗ này cần dịu một chút thôi."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Sữa",
+     "text": "Đèn bé, giúp việc không bé."
+    },
+    {
+     "who": "Kem",
+     "text": "Và bọn mình cuối cùng thấy bậc cửa."
+    },
+    {
+     "who": "Miên",
+     "text": "Chừng này đủ rồi."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Vậy tớ đứng đúng đây nhé!"
+    }
+   ]
+  },
+  "SQ-BANDO-03": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Vườn ở dưới nước à?"
+    },
+    {
+     "who": "Bơ",
+     "text": "Bóng của vườn thôi. Đường vào ở trên bờ."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Kem",
+     "text": "Chỉnh phòng này thôi."
+    },
+    {
+     "who": "Sữa",
+     "text": "Tốt. Mình không muốn xoay cả mặt trời."
+    },
+    {
+     "who": "Bơ",
+     "text": "Ai đó để sẵn đồ cho người cần giúp."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Một cách giữ đèn, ngay cả khi không đứng đây."
+    }
+   ]
+  },
+  "SQ-REN-03": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Áo này bảo vệ kín quá."
+    },
+    {
+     "who": "Bác Mộc",
+     "text": "Ta cần bảo vệ, không cần đóng hộp cháu."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Kem",
+     "text": "Để một lối cho khí đi."
+    },
+    {
+     "who": "Bơ",
+     "text": "Cả bản thiết kế cũng cần đường ra."
+    },
+    {
+     "who": "Bác Mộc",
+     "text": "Nhìn kết quả trước rồi hãy chế tạo."
+    },
+    {
+     "who": "Sữa",
+     "text": "Vậy không có màn bất ngờ áo chật?"
+    }
+   ]
+  },
+  "SQ-CANH-03": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Hôm nay tập né mưa hay né bào tử?"
+    },
+    {
+     "who": "Bơ",
+     "text": "Trong kia là bào tử. Ngoài này mới là mưa."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Kem",
+     "text": "Vùng sạch mới ở bên phải."
+    },
+    {
+     "who": "Sữa",
+     "text": "Đã thấy. Lần này mình không ở lại nói hết câu!"
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Trú xong rồi đi tiếp được chứ?"
+    },
+    {
+     "who": "Bơ",
+     "text": "Được. Mái che đâu phải cái lồng."
+    }
+   ]
+  },
+  "MQ07-01": {
+   "intro": [
+    {
+     "who": "Ốc Vít",
+     "text": "Đường về… đang bị khóa."
+    },
+    {
+     "who": "Bơ",
+     "text": "Cả trong đầu cậu nữa à?"
+    },
+    {
+     "who": "Ốc Vít",
+     "text": "Hình như vậy."
+    }
+   ],
+   "outro": []
+  },
+  "MQ07-02": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Cái ghế bình tĩnh hơn mình."
+    },
+    {
+     "who": "Kem",
+     "text": "Vì nó đang ở điểm neo."
+    },
+    {
+     "who": "Bơ",
+     "text": "Mình học cái ghế ở điểm đó thôi nhé."
+    }
+   ],
+   "outro": []
+  },
+  "MQ07-03": {
+   "intro": [
+    {
+     "who": "Ốc Vít",
+     "text": "Chọn một cửa?"
+    },
+    {
+     "who": "Sữa",
+     "text": "Tìm cách giữ cửa đã."
+    },
+    {
+     "who": "Bơ",
+     "text": "Mình giúp được cả hai."
+    }
+   ],
+   "outro": []
+  },
+  "MQ07-04": {
+   "intro": [
+    {
+     "who": "Kem",
+     "text": "Đường vào xong. Giờ nhìn đường ra."
+    },
+    {
+     "who": "Sữa",
+     "text": "Kế hoạch lần này có cả lúc về!"
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Không có đêm nữa?"
+    },
+    {
+     "who": "Ốc Vít",
+     "text": "Trên bản vẽ là thế."
+    },
+    {
+     "who": "Sữa",
+     "text": "Nhưng mình chưa hề đồng ý."
+    },
+    {
+     "who": "Ốc Vít",
+     "text": "Biển này ghi: đi được."
+    },
+    {
+     "who": "Kem",
+     "text": "Mình vừa kiểm tra rồi."
+    },
+    {
+     "who": "Bơ",
+     "text": "Một khởi đầu tốt."
+    }
+   ]
+  },
+  "SQ-THU-04": {
+   "intro": [
+    {
+     "who": "Ốc Vít",
+     "text": "Mục người nhận đang trống."
+    },
+    {
+     "who": "Sữa",
+     "text": "Vậy mình tìm, không tự điền bừa."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Người Giữ Lối…"
+    },
+    {
+     "who": "Kem",
+     "text": "Cái tên khác với những gì đang xảy ra."
+    },
+    {
+     "who": "Ốc Vít",
+     "text": "Tôi sẽ giữ đúng chỗ."
+    },
+    {
+     "who": "Sữa",
+     "text": "Lần này cậu giữ một lời cảm ơn, không giữ cửa đóng."
+    }
+   ]
+  },
+  "SQ-BUON-04": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Thành phố này xoay chăm quá."
+    },
+    {
+     "who": "Cô Bông",
+     "text": "Vậy mình càng phải kiểm tra chốt."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Ốc Vít",
+     "text": "Rẽ theo mũi tên mới."
+    },
+    {
+     "who": "Bơ",
+     "text": "Tốt. Đường đổi thì biển cũng phải đúng."
+    },
+    {
+     "who": "Cô Bông",
+     "text": "Đã tới nơi, lại có đường về."
+    },
+    {
+     "who": "Sữa",
+     "text": "Chuyến hàng hai chiều. Bánh thì chỉ một chiều."
+    }
+   ]
+  },
+  "MQ08-01": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Đó là cùng một bàn tay sao?"
+    },
+    {
+     "who": "Ốc Vít",
+     "text": "Đúng. Từng cầm đèn, không chỉ cầm khóa."
+    }
+   ],
+   "outro": []
+  },
+  "MQ08-02": {
+   "intro": [
+    {
+     "who": "Ngài Khép Cổng",
+     "text": "Ta không muốn ai lạc thêm."
+    },
+    {
+     "who": "Bơ",
+     "text": "Nhưng có người vẫn đang mắc kẹt."
+    },
+    {
+     "who": "Kem",
+     "text": "Mình phải mở đường cho họ."
+    }
+   ],
+   "outro": []
+  },
+  "MQ08-03": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Mình cũng từng đứng chắn hơi nhiều."
+    },
+    {
+     "who": "Bơ",
+     "text": "Giờ cậu biết chừa đường rồi."
+    },
+    {
+     "who": "Sữa",
+     "text": "Cho bạn đi, và cho mình sửa."
+    }
+   ],
+   "outro": []
+  },
+  "MQ08-04": {
+   "intro": [
+    {
+     "who": "Kem",
+     "text": "Khiên qua rồi!"
+    },
+    {
+     "who": "Sữa",
+     "text": "Tới chốt phía sau!"
+    },
+    {
+     "who": "Bơ",
+     "text": "Đừng chạy trước dấu báo."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Ốc Vít",
+     "text": "Cửa đã mở."
+    },
+    {
+     "who": "Hiệp Sĩ Máy",
+     "text": "Mời đi qua."
+    },
+    {
+     "who": "Sữa",
+     "text": "Lần này, cái khiên đang giúp một con đường."
+    },
+    {
+     "who": "Bơ",
+     "text": "Bốn dấu cùng chỉ một nơi."
+    },
+    {
+     "who": "Kem",
+     "text": "Mình tới đó bằng cầu."
+    },
+    {
+     "who": "Sữa",
+     "text": "Tốt. Mình chưa biết bay."
+    }
+   ]
+  },
+  "SQ-PET-04": {
+   "intro": [
+    {
+     "who": "Tí Tách",
+     "text": "Tớ nghe… một nhịp quen."
+    },
+    {
+     "who": "Kem",
+     "text": "Mình ghi lại từng đoạn nhé."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Nghe như có ai đang nhờ giúp."
+    },
+    {
+     "who": "Sữa",
+     "text": "Không giống loa chỉ biết bảo đứng yên."
+    },
+    {
+     "who": "Ốc Vít",
+     "text": "Một, hai, tích."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Tách!"
+    },
+    {
+     "who": "Bơ",
+     "text": "Được rồi, nhớ nhìn đường nữa nhé."
+    }
+   ]
+  },
+  "SQ-BANDO-04": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Mình chờ ở đây à?"
+    },
+    {
+     "who": "Kem",
+     "text": "Không. Mười ba là số phòng."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Bản đồ còn một lối dự phòng."
+    },
+    {
+     "who": "Sữa",
+     "text": "Vậy mình thử đúng lối, không thử đập tường."
+    },
+    {
+     "who": "Kem",
+     "text": "Người vẽ bản đồ đã chừa đường khi máy sai."
+    },
+    {
+     "who": "Bơ",
+     "text": "Khôn ngoan hơn khóa hết cửa."
+    }
+   ]
+  },
+  "SQ-REN-04": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Mặc cả sáu áo à?"
+    },
+    {
+     "who": "Bác Mộc",
+     "text": "Sáu món ở sáu chỗ khác nhau, cháu ạ."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Kem",
+     "text": "Đổi món này sẽ mất một mốc bộ."
+    },
+    {
+     "who": "Bơ",
+     "text": "Vậy đọc bảng rồi mới quyết."
+    },
+    {
+     "who": "Ốc Vít",
+     "text": "Các khớp hỗ trợ nhau mà không khóa cử động."
+    },
+    {
+     "who": "Sữa",
+     "text": "Áo giáp đã hiểu bài rồi."
+    }
+   ]
+  },
+  "SQ-CANH-04": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Hôm nay không chỉ đứng chắn."
+    },
+    {
+     "who": "Hiệp Sĩ Máy",
+     "text": "Đúng. Hãy giữ một lối đi."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Hình nhân cuối rồi!"
+    },
+    {
+     "who": "Kem",
+     "text": "Đợi khiên qua, rồi mở chốt."
+    },
+    {
+     "who": "Hiệp Sĩ Máy",
+     "text": "Chúc đi đường an toàn."
+    },
+    {
+     "who": "Sữa",
+     "text": "Cảm ơn! Tay chào không cần giữ như cái khiên đâu ạ."
+    }
+   ]
+  },
+  "MQ09-01": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Còn thiếu một dấu."
+    },
+    {
+     "who": "Kem",
+     "text": "Đúng. Không thể tự vẽ thêm cho đủ."
+    },
+    {
+     "who": "Bơ",
+     "text": "Vậy mình tìm lời giải tiếp."
+    }
+   ],
+   "outro": []
+  },
+  "MQ09-02": {
+   "intro": [
+    {
+     "who": "Tí Tách",
+     "text": "Tớ sáng thế này đủ chưa?"
+    },
+    {
+     "who": "Bơ",
+     "text": "Đủ thấy đường rồi."
+    },
+    {
+     "who": "Sữa",
+     "text": "Và đủ để thấy mình đang đứng nhầm luống."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Ngài Khép Cổng",
+     "text": "Ở đây sẽ luôn an toàn."
+    },
+    {
+     "who": "Kem",
+     "text": "Cửa ra ở đâu?"
+    },
+    {
+     "who": "Ngài Khép Cổng",
+     "text": "Các bạn không cần ra."
+    }
+   ]
+  },
+  "MQ09-03": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Mình chào cái ghế này ba lần rồi."
+    },
+    {
+     "who": "Bơ",
+     "text": "Lần này đừng đi theo cửa giống nhau nữa."
+    },
+    {
+     "who": "Kem",
+     "text": "Điểm neo ở phía kia."
+    }
+   ],
+   "outro": []
+  },
+  "MQ09-04": {
+   "intro": [
+    {
+     "who": "Bơ",
+     "text": "Đây là hình chiếu bảo vệ cửa!"
+    },
+    {
+     "who": "Sữa",
+     "text": "Mở lối tới rồng trước!"
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Nhịp này… tớ thấy quen."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Tí Tách",
+     "text": "Tớ là một lời gọi giúp đỡ à?"
+    },
+    {
+     "who": "Kem",
+     "text": "Và giờ cậu là bạn của bọn tớ."
+    },
+    {
+     "who": "Bơ",
+     "text": "Mình sẽ tìm cách giúp, cùng nhau."
+    }
+   ]
+  },
+  "SQ-THU-05": {
+   "intro": [
+    {
+     "who": "Bơ",
+     "text": "Mang bản sao để bản gốc không thất lạc."
+    },
+    {
+     "who": "Sữa",
+     "text": "Kế hoạch có dự phòng rồi!"
+    }
+   ],
+   "outro": [
+    {
+     "who": "Người Giữ Lối",
+     "text": "Ta nghe thấy. Nhưng bên ngoài vẫn nguy hiểm."
+    },
+    {
+     "who": "Kem",
+     "text": "Mọi người vẫn cần được đi về."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Thư đã đến."
+    },
+    {
+     "who": "Bơ",
+     "text": "Giờ còn những con đường cần mở."
+    }
+   ]
+  },
+  "SQ-BUON-05": {
+   "intro": [
+    {
+     "who": "Cô Bông",
+     "text": "Chọn đường chắc trước, cô sẽ chờ."
+    },
+    {
+     "who": "Sữa",
+     "text": "Chuyến này mình có kế hoạch thật."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Đường này thông!"
+    },
+    {
+     "who": "Kem",
+     "text": "Nhớ mở cả đường quay lại."
+    },
+    {
+     "who": "Cô Bông",
+     "text": "Không để các cháu lo một mình đâu."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Đội mình đông hơn cả số chỗ trên xe rồi!"
+    }
+   ]
+  },
+  "MQ10-01": {
+   "intro": [
+    {
+     "who": "Cô Bông",
+     "text": "Tuyến tiếp tế đã sẵn sàng!"
+    },
+    {
+     "who": "Bác Mộc",
+     "text": "Xưởng nghe rõ."
+    },
+    {
+     "who": "Ốc Vít",
+     "text": "Lần này, mũi tên chỉ lối mở."
+    }
+   ],
+   "outro": []
+  },
+  "MQ10-02": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Cửa này lại khóa!"
+    },
+    {
+     "who": "Bơ",
+     "text": "Đường dự phòng bên này."
+    },
+    {
+     "who": "Kem",
+     "text": "Lần này mình đã đọc cả hai mặt bản đồ."
+    }
+   ],
+   "outro": []
+  },
+  "MQ10-03": {
+   "intro": [
+    {
+     "who": "Tí Tách",
+     "text": "Mình có phải tắt đi không?"
+    },
+    {
+     "who": "Bác Mộc",
+     "text": "Không. Ta đã nối thêm đường cho ánh sáng."
+    },
+    {
+     "who": "Kem",
+     "text": "Lần này, không ai phải làm một mình."
+    }
+   ],
+   "outro": []
+  },
+  "MQ10-04": {
+   "intro": [
+    {
+     "who": "Bơ",
+     "text": "Đợi dấu báo!"
+    },
+    {
+     "who": "Sữa",
+     "text": "Giữ lối cho nhau!"
+    },
+    {
+     "who": "Kem",
+     "text": "Đánh khóa, bảo vệ mạch đèn!"
+    }
+   ],
+   "outro": [
+    {
+     "who": "Người Giữ Lối",
+     "text": "Ta đã làm nhiều người không về được nhà."
+    },
+    {
+     "who": "Bơ",
+     "text": "Vậy bắt đầu sửa từ con đường này nhé."
+    },
+    {
+     "who": "Sữa",
+     "text": "Đường về mở rồi."
+    },
+    {
+     "who": "Người Giữ Lối",
+     "text": "Cửa sẽ có tay mở từ hai phía."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Mai mình lại khám phá nhé. Hôm nay… nghỉ đã!"
+    }
+   ]
+  },
+  "SQ-PET-05": {
+   "intro": [
+    {
+     "who": "Rồng Nhật Thực",
+     "text": "Con đã tìm được những người bạn."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Và nhiều con đường nữa!"
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Chỗ nào cậu thích?"
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Chỗ nhìn thấy mọi người trở về."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Có nhà rồi. Mai vẫn được đi chơi chứ?"
+    },
+    {
+     "who": "Sữa",
+     "text": "Có đường về thì càng vui mà."
+    }
+   ]
+  },
+  "SQ-BANDO-05": {
+   "intro": [
+    {
+     "who": "Kem",
+     "text": "Kho này khác trụ chính."
+    },
+    {
+     "who": "Sữa",
+     "text": "Tốt. Mình vừa cứu xong trụ rồi."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Bơ",
+     "text": "Còn chỗ trống trên bản đồ."
+    },
+    {
+     "who": "Sữa",
+     "text": "Và còn việc để đôi chân làm."
+    },
+    {
+     "who": "Bác Lâm",
+     "text": "Chừa một khoảng cho người đi sau nhé."
+    },
+    {
+     "who": "Bơ",
+     "text": "Dạ. Nhưng lối về cháu sẽ vẽ thật rõ."
+    }
+   ]
+  },
+  "SQ-REN-05": {
+   "intro": [
+    {
+     "who": "Người Giữ Lối",
+     "text": "Lần này cửa mở được từ bên trong."
+    },
+    {
+     "who": "Bác Mộc",
+     "text": "Ta sẽ kiểm tra từng chốt."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Sữa",
+     "text": "Cháu muốn nhìn món hoàn thành trước."
+    },
+    {
+     "who": "Bác Mộc",
+     "text": "Được. Chế tạo không phải đoán mò."
+    },
+    {
+     "who": "Kem",
+     "text": "Còn nhiều món để tự làm."
+    },
+    {
+     "who": "Bơ",
+     "text": "Nhưng mình không cần có hết ngay hôm nay."
+    }
+   ]
+  },
+  "SQ-CANH-05": {
+   "intro": [
+    {
+     "who": "Sữa",
+     "text": "Hôm nay rồng thật cổ vũ cho mình?"
+    },
+    {
+     "who": "Bơ",
+     "text": "Ừ. Còn hình vọng vẫn đánh rất nghiêm túc."
+    }
+   ],
+   "outro": [
+    {
+     "who": "Kem",
+     "text": "Chuyển giai đoạn. Nhìn lại đường rút!"
+    },
+    {
+     "who": "Sữa",
+     "text": "Đã thấy. Bài học này mình nhớ."
+    },
+    {
+     "who": "Tí Tách",
+     "text": "Mai mình đi đâu?"
+    },
+    {
+     "who": "Bơ",
+     "text": "Mai hãy chọn. Hôm nay cả đội nghỉ đã."
+    }
+   ]
+  }
+ },
+ "npcs": {
+  "lam": {
+   "name": "Bác Lâm",
+   "role": "Giữ trạm bản đồ · La Bàn Năm Nhịp"
+  },
+  "bong": {
+   "name": "Cô Bông",
+   "role": "Quân nhu · Xe tiếp tế"
+  },
+  "moc": {
+   "name": "Bác Mộc",
+   "role": "Thợ rèn · Xưởng"
+  },
+  "bear": {
+   "name": "Gấu Rêu",
+   "role": "Người canh đèn"
+  },
+  "titach": {
+   "name": "Tí Tách",
+   "role": "Đốm sáng đồng hành"
+  },
+  "da": {
+   "name": "Thợ mỏ Đá",
+   "role": "Mỏ Pha Lê"
+  },
+  "say": {
+   "name": "Bà Sậy",
+   "role": "Bến Sậy · Đầm Lầy Sương"
+  },
+  "mien": {
+   "name": "Miên",
+   "role": "Trạm tiếp tế Đầm Lầy"
+  },
+  "ocvit": {
+   "name": "Ốc Vít",
+   "role": "Người máy Thành Cổ"
+  },
+  "guardian": {
+   "name": "Người Giữ Lối",
+   "role": "Lâu Đài Nhật Nguyệt"
+  }
+ },
+ "quests": [
+  {
+   "id": "MQ01-01",
+   "kind": "main",
+   "chapter": 1,
+   "episode": "1.0",
+   "region": "forest",
+   "title": "Bức tường biết đi",
+   "giver": "lam",
+   "minLevel": 1,
+   "prereq": [],
+   "exp": 150,
+   "gold": 10,
+   "steps": [
+    "Nhận vũ khí trắng cấp 1 trước trận đánh đầu tiên; học di chuyển và đánh thường.",
+    "Mở đường qua một nhóm quái nhỏ, quan sát tiền và đồ được tự nhặt.",
+    "Đi tới trạm đèn cùng đốm sáng Tí Tách; dùng điểm an toàn."
+   ],
+   "stages": [
+    {
+     "type": "defeat",
+     "label": "Mở đường qua nhóm quái nhỏ",
+     "target": 3
+    },
+    {
+     "type": "visit",
+     "label": "Tới trạm đèn gặp Tí Tách",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "station"
+    }
+   ],
+   "grants": {
+    "flags": [
+     "ally:ti_tach"
+    ]
+   },
+   "guide": "Đi theo những cọc đèn tới trạm nghỉ. Nhấn J để đánh quái chặn đường.",
+   "rewardText": "150 EXP + 10 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ01-02",
+   "kind": "main",
+   "chapter": 1,
+   "episode": "1.0",
+   "region": "forest",
+   "title": "La bàn không có phương Bắc",
+   "giver": "lam",
+   "minLevel": 2,
+   "prereq": [
+    "MQ01-01"
+   ],
+   "exp": 220,
+   "gold": 10,
+   "steps": [
+    "Gặp bác Lâm và nhận La Bàn Năm Nhịp ở ngăn vật phẩm nhiệm vụ.",
+    "Bật ba cọc đèn được đánh dấu bằng hình lá, giọt nước và ngôi sao.",
+    "So sánh dấu mốc với bản đồ rồi tìm lối về trạm; không cần thuộc các hướng địa lý."
+   ],
+   "stages": [
+    {
+     "type": "light",
+     "label": "Bật ba cọc đèn: lá, giọt nước, ngôi sao",
+     "target": 3
+    }
+   ],
+   "grants": {
+    "flags": [
+     "item:compass",
+     "compass:0"
+    ]
+   },
+   "guide": "Thắp ba cọc đèn. Hãy nhìn cả hình trên cọc, không chỉ màu sắc.",
+   "rewardText": "220 EXP + 10 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ01-03",
+   "kind": "main",
+   "chapter": 1,
+   "episode": "1.0",
+   "region": "forest",
+   "title": "Ánh sáng bé bằng hạt đậu",
+   "giver": "lam",
+   "minLevel": 3,
+   "prereq": [
+    "MQ01-02"
+   ],
+   "exp": 310,
+   "gold": 10,
+   "steps": [
+    "Thử kỹ năng nhập môn trên mục tiêu hướng dẫn; bình mana được cấp miễn phí.",
+    "Dùng công tắc môi trường để vượt cửa gai, bất kể nghề.",
+    "Lấy mảnh bảng chỉ đường sau phòng bẫy và mang đến cổng phụ."
+   ],
+   "stages": [
+    {
+     "type": "skill",
+     "label": "Thử kỹ năng nhập môn (phím K) lên bia tập",
+     "target": 1
+    },
+    {
+     "type": "visit",
+     "label": "Gạt công tắc mở cửa gai",
+     "target": 1,
+     "mark": "lever"
+    },
+    {
+     "type": "pickup",
+     "label": "Lấy mảnh bảng chỉ đường sau phòng bẫy",
+     "target": 1,
+     "after": [
+      1
+     ]
+    },
+    {
+     "type": "visit",
+     "label": "Mang mảnh bảng tới cổng phụ",
+     "target": 1,
+     "after": [
+      2
+     ],
+     "mark": "gate"
+    }
+   ],
+   "grants": {
+    "flags": [
+     "skill:intro_tried"
+    ]
+   },
+   "guide": "Dùng công tắc để mở cửa gai. Bạn không cần một loại phép đặc biệt.",
+   "rewardText": "310 EXP + 10 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ01-04",
+   "kind": "main",
+   "chapter": 1,
+   "episode": "1.0",
+   "region": "forest",
+   "title": "Chuyến xe mắc trong rễ",
+   "giver": "lam",
+   "minLevel": 4,
+   "prereq": [
+    "MQ01-03"
+   ],
+   "exp": 420,
+   "gold": 20,
+   "steps": [
+    "Mở chốt giữ xe của cô Bông và dọn đường về trại.",
+    "Hộ tống xe qua hai điểm dừng; xe luôn chờ khi người chơi xem hướng dẫn.",
+    "Mở quầy hàng, thử xem so sánh và ghim một món; không bắt buộc mua hoặc bật tự bán."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Mở chốt giữ xe của cô Bông",
+     "target": 1,
+     "mark": "latch"
+    },
+    {
+     "type": "defeat",
+     "label": "Dọn quái chắn đường về trại",
+     "target": 3,
+     "after": [
+      0
+     ]
+    },
+    {
+     "type": "escort",
+     "label": "Hộ tống xe qua hai điểm dừng về trại",
+     "target": 2,
+     "after": [
+      0
+     ]
+    }
+   ],
+   "grants": {
+    "flags": [
+     "shop:open"
+    ],
+    "milestone": {
+     "level": 5,
+     "rarity": "uncommon",
+     "title": "Mầm Sáng",
+     "set": [],
+     "other": [
+      "helmet",
+      "armor"
+     ]
+    }
+   },
+   "guide": "Đưa xe của cô Bông về trại. Bạn có thể ghim món muốn mua để dành tiền sau.",
+   "rewardText": "420 EXP + 20 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ02-01",
+   "kind": "main",
+   "chapter": 2,
+   "episode": "2.0",
+   "region": "forest",
+   "title": "Tiếng búa dưới lòng cây",
+   "giver": "moc",
+   "minLevel": 5,
+   "prereq": [
+    "MQ01-04"
+   ],
+   "exp": 550,
+   "gold": 20,
+   "steps": [
+    "Theo tiếng búa và mở cửa hốc cây.",
+    "Giải cứu bác Mộc bằng cách tắt chốt bẫy rồi dọn nhóm quái.",
+    "Đưa bác tới xưởng tạm; đồ nghề cần thiết là vật phẩm nhiệm vụ có sẵn."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Mở cửa hốc cây theo tiếng búa",
+     "target": 1,
+     "mark": "door"
+    },
+    {
+     "type": "visit",
+     "label": "Tắt chốt bẫy",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "latch"
+    },
+    {
+     "type": "rescue",
+     "label": "Dọn quái canh và giải cứu bác Mộc",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "guards": 3
+    }
+   ],
+   "grants": {
+    "flags": [
+     "npc:moc_rescued"
+    ]
+   },
+   "guide": "Tìm bác Mộc trong hốc cây. Tắt bẫy trước khi mở cửa.",
+   "rewardText": "550 EXP + 20 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ02-02",
+   "kind": "main",
+   "chapter": 2,
+   "episode": "2.0",
+   "region": "forest",
+   "title": "Dấu chân đi ngược",
+   "giver": "moc",
+   "minLevel": 6,
+   "prereq": [
+    "MQ02-01"
+   ],
+   "exp": 700,
+   "gold": 30,
+   "steps": [
+    "So sánh dấu chân, đồ rơi và nhánh cây gãy tại ba vị trí.",
+    "Dùng dấu vết để phân biệt đường đi thật với nhánh đánh lạc hướng.",
+    "Tìm những cư dân đang trú dưới tán cây và dẫn họ tới trạm an toàn."
+   ],
+   "stages": [
+    {
+     "type": "clue",
+     "label": "So sánh dấu chân, đồ rơi, nhánh gãy",
+     "target": 3
+    },
+    {
+     "type": "rescue",
+     "label": "Dẫn cư dân trú dưới tán cây tới trạm",
+     "target": 2,
+     "after": [
+      0
+     ],
+     "guards": 2
+    }
+   ],
+   "grants": {
+    "flags": [
+     "story:footprints"
+    ]
+   },
+   "guide": "Tìm ba dấu vết. Dấu chân lớn không phải lúc nào cũng dẫn tới nguy hiểm.",
+   "rewardText": "700 EXP + 30 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ02-03",
+   "kind": "main",
+   "chapter": 2,
+   "episode": "2.0",
+   "region": "forest",
+   "title": "Lối về của gấu",
+   "giver": "moc",
+   "minLevel": 7,
+   "prereq": [
+    "MQ02-02"
+   ],
+   "exp": 870,
+   "gold": 40,
+   "steps": [
+    "Thắp hai đèn dẫn về hang cũ của Gấu Rêu.",
+    "Tắt cổng sinh quái cung cấp năng lượng cho vòng gai.",
+    "Mở điểm an toàn trước đấu trường và học dấu hiệu báo đòn của gấu qua một mô hình."
+   ],
+   "stages": [
+    {
+     "type": "light",
+     "label": "Thắp hai đèn dẫn về hang Gấu Rêu",
+     "target": 2
+    },
+    {
+     "type": "spawner",
+     "label": "Tắt cổng sinh quái cấp năng lượng cho vòng gai",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "spawner"
+    },
+    {
+     "type": "visit",
+     "label": "Tới mô hình gấu để học dấu báo đòn",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "dummy"
+    }
+   ],
+   "grants": {
+    "flags": [
+     "story:bear_lair_open"
+    ]
+   },
+   "guide": "Tắt cổng quái rồi thắp đèn trước hang. Hãy nghỉ ở trạm trước trận đấu.",
+   "rewardText": "870 EXP + 40 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ02-04",
+   "kind": "main",
+   "chapter": 2,
+   "episode": "2.0",
+   "region": "forest",
+   "title": "Ánh Lửa Trong Xưởng",
+   "giver": "moc",
+   "minLevel": 8,
+   "prereq": [
+    "MQ02-03"
+   ],
+   "exp": 2330,
+   "gold": 50,
+   "steps": [
+    "Đánh bại Gấu Rêu cấp 10 bằng cách né đòn rồi phá các nút khóa; không giết gấu.",
+    "Nhận ít nhất 2 Mảnh Rêu Sáng và 1 Huy hiệu Rừng; khôi phục Đèn Trụ thứ nhất.",
+    "Nhận EXP ở trạm Đèn Trụ để đạt ít nhất cấp 10; Tí Tách chính thức trở thành pet.",
+    "Khôi phục xưởng, nhận công thức và lượt craft hướng dẫn; thao tác craft thử có thể bỏ qua.",
+    "Tìm Lối Rễ Sáng và tương tác rời mê cung để mở vùng 2."
+   ],
+   "stages": [
+    {
+     "type": "boss",
+     "label": "Né đòn, phá các nút khóa để cứu Gấu Rêu",
+     "target": 1
+    }
+   ],
+   "grants": {
+    "flags": [
+     "compass:1"
+    ],
+    "note": "Tí Tách thành pet, xưởng, công thức, Lối Rễ Sáng do luồng boss hiện có đảm nhiệm",
+    "milestone": {
+     "level": 10,
+     "rarity": "uncommon",
+     "title": "Rễ Bền",
+     "set": [],
+     "other": [
+      "pants",
+      "belt",
+      "gloves"
+     ]
+    }
+   },
+   "guide": "Phá nút khóa để giúp Gấu Rêu. Sau đó tìm Lối Rễ Sáng để mở vùng mới.",
+   "rewardText": "2.330 EXP + 50 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ03-01",
+   "kind": "main",
+   "chapter": 3,
+   "episode": "3.0",
+   "region": "crystal_mine",
+   "title": "Đường ray dưới khu rừng",
+   "giver": "da",
+   "minLevel": 10,
+   "prereq": [
+    "MQ02-04"
+   ],
+   "exp": 1500,
+   "gold": 70,
+   "steps": [
+    "Dùng Ấn Dẫn Lối qua tương tác E để nhận ra ray thật.",
+    "Chuyển hai ghi đường ray, mở tuyến xe tới Sảnh Mỏ.",
+    "Đưa thợ mỏ tới điểm an toàn đầu vùng; vật liệu sửa ray được đặt cố định tại hiện trường."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Dùng Ấn Dẫn Lối nhận ra ray thật",
+     "target": 1,
+     "mark": "rail"
+    },
+    {
+     "type": "rotate",
+     "label": "Chuyển hai ghi đường ray",
+     "target": 2,
+     "after": [
+      0
+     ],
+     "mark": "rail",
+     "states": 2
+    },
+    {
+     "type": "rescue",
+     "label": "Đưa thợ mỏ tới điểm an toàn đầu vùng",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "guards": 2
+    }
+   ],
+   "grants": {},
+   "guide": "Xoay ghi đường ray để nối tới Sảnh Mỏ. Đi theo biển có hình chiếc cuốc.",
+   "rewardText": "1.500 EXP + 70 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ03-02",
+   "kind": "main",
+   "chapter": 3,
+   "episode": "3.0",
+   "region": "crystal_mine",
+   "title": "Quầy hàng sau cửa kính",
+   "giver": "da",
+   "minLevel": 11,
+   "prereq": [
+    "MQ03-01"
+   ],
+   "exp": 1750,
+   "gold": 80,
+   "steps": [
+    "Mở cửa kính bằng ba công tắc có ký hiệu.",
+    "Bảo vệ thợ mỏ chuyển hàng thiết yếu qua hành lang.",
+    "Khôi phục trạm tiếp tế của cô Bông; không yêu cầu mua món bất kỳ."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Mở cửa kính bằng ba công tắc có ký hiệu",
+     "target": 3,
+     "mark": "switch"
+    },
+    {
+     "type": "escort",
+     "label": "Bảo vệ thợ mỏ chuyển hàng qua hành lang",
+     "target": 2,
+     "after": [
+      0
+     ]
+    },
+    {
+     "type": "visit",
+     "label": "Khôi phục trạm tiếp tế của cô Bông",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "station"
+    }
+   ],
+   "grants": {},
+   "guide": "Mở cửa cho đoàn thợ mỏ. Quầy hàng sẽ hoạt động khi tuyến tiếp tế an toàn.",
+   "rewardText": "1.750 EXP + 80 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ03-03",
+   "kind": "main",
+   "chapter": 3,
+   "episode": "3.0",
+   "region": "crystal_mine",
+   "title": "Ba tia sáng đi lạc",
+   "giver": "da",
+   "minLevel": 12,
+   "prereq": [
+    "MQ03-02"
+   ],
+   "exp": 2020,
+   "gold": 100,
+   "steps": [
+    "Xoay ba gương để nối nguồn sáng với các đích có cùng biểu tượng.",
+    "Mở đường sang phòng bên, tìm sơ đồ mạch bị đảo chiều.",
+    "Tắt một nguồn nhiễu để giảm số bẫy trên tuyến chính."
+   ],
+   "stages": [
+    {
+     "type": "rotate",
+     "label": "Xoay ba gương nối nguồn sáng với đích",
+     "target": 3,
+     "mark": "mirror",
+     "states": 4
+    },
+    {
+     "type": "pickup",
+     "label": "Tìm sơ đồ mạch bị đảo chiều",
+     "target": 1,
+     "after": [
+      0
+     ]
+    },
+    {
+     "type": "spawner",
+     "label": "Tắt một nguồn nhiễu",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "spawner"
+    }
+   ],
+   "grants": {},
+   "guide": "Nối tia sáng tới đúng hình ở cuối đường. Bạn có thể đặt lại gương khi cần.",
+   "rewardText": "2.020 EXP + 100 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ03-04",
+   "kind": "main",
+   "chapter": 3,
+   "episode": "3.0",
+   "region": "crystal_mine",
+   "title": "Tiếng nói trong loa đá",
+   "giver": "da",
+   "minLevel": 13,
+   "prereq": [
+    "MQ03-03"
+   ],
+   "exp": 4930,
+   "gold": 110,
+   "steps": [
+    "Vượt hai phòng đổi hướng ánh sáng có điểm nghỉ giữa chặng.",
+    "Đánh miniboss Bọ Kẹp Kính cấp 15 và ngắt bộ phát khóa.",
+    "Thu bản ghi cố định trong máy rồi mở giếng xuống mỏ sâu."
+   ],
+   "stages": [
+    {
+     "type": "defeat",
+     "label": "Vượt hai phòng đổi hướng ánh sáng",
+     "target": 4
+    },
+    {
+     "type": "elite",
+     "label": "Đánh Bọ Kẹp Kính và ngắt bộ phát khóa",
+     "target": 1,
+     "after": [
+      0
+     ]
+    },
+    {
+     "type": "pickup",
+     "label": "Thu bản ghi cố định trong máy",
+     "target": 1,
+     "after": [
+      1
+     ]
+    }
+   ],
+   "grants": {
+    "milestone": {
+     "level": 15,
+     "rarity": "rare",
+     "title": "Pha Lê",
+     "set": [],
+     "other": [
+      "ring",
+      "necklace"
+     ]
+    }
+   },
+   "guide": "Tắt bộ phát trên tháp. Hãy né đòn kẹp trước khi tiến lại gần.",
+   "rewardText": "4.930 EXP + 110 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ04-01",
+   "kind": "main",
+   "chapter": 4,
+   "episode": "4.0",
+   "region": "crystal_mine",
+   "title": "Chiếc nôi dưới lòng mỏ",
+   "giver": "da",
+   "minLevel": 15,
+   "prereq": [
+    "MQ03-04"
+   ],
+   "exp": 2950,
+   "gold": 140,
+   "steps": [
+    "Khảo sát ba cụm pha lê non mà cua đang bảo vệ.",
+    "Dọn vật cản để thợ mỏ rời khu nguy hiểm.",
+    "Dùng sơ đồ có sẵn xác định các mấu khóa trên lớp vỏ cua."
+   ],
+   "stages": [
+    {
+     "type": "clue",
+     "label": "Khảo sát ba cụm pha lê non",
+     "target": 3
+    },
+    {
+     "type": "rescue",
+     "label": "Dọn vật cản để thợ mỏ rời khu nguy hiểm",
+     "target": 2,
+     "after": [
+      0
+     ],
+     "guards": 2
+    },
+    {
+     "type": "visit",
+     "label": "Xác định các mấu khóa trên vỏ cua",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "schematic"
+    }
+   ],
+   "grants": {},
+   "guide": "Quan sát các cụm pha lê. Đừng đánh vào tinh thể non.",
+   "rewardText": "2.950 EXP + 140 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ04-02",
+   "kind": "main",
+   "chapter": 4,
+   "episode": "4.0",
+   "region": "crystal_mine",
+   "title": "Chuyến tàu chở bình minh",
+   "giver": "da",
+   "minLevel": 16,
+   "prereq": [
+    "MQ04-01"
+   ],
+   "exp": 3300,
+   "gold": 160,
+   "steps": [
+    "Hộ tống xe chở gương phản xạ qua ba ga.",
+    "Tắt bẫy tại mỗi ga trước khi cho xe đi tiếp.",
+    "Dựng gương an toàn quanh giếng trung tâm."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Tắt bẫy tại mỗi ga",
+     "target": 3,
+     "mark": "switch"
+    },
+    {
+     "type": "escort",
+     "label": "Hộ tống xe chở gương qua ba ga",
+     "target": 3,
+     "after": [
+      0
+     ]
+    },
+    {
+     "type": "rotate",
+     "label": "Dựng gương an toàn quanh giếng",
+     "target": 3,
+     "after": [
+      1
+     ],
+     "mark": "mirror",
+     "states": 4
+    }
+   ],
+   "grants": {},
+   "guide": "Dừng ở từng ga để mở đường. Xe sẽ chờ bạn tắt bẫy.",
+   "rewardText": "3.300 EXP + 160 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ04-03",
+   "kind": "main",
+   "chapter": 4,
+   "episode": "4.0",
+   "region": "crystal_mine",
+   "title": "Khóa ánh sáng",
+   "giver": "da",
+   "minLevel": 17,
+   "prereq": [
+    "MQ04-02"
+   ],
+   "exp": 3670,
+   "gold": 180,
+   "steps": [
+    "Đóng hai cổng sinh quái liên kết với giếng.",
+    "Giải câu đố phân phối nguồn giữa cửa đi và lá chắn.",
+    "Mở trạm an toàn trước Cua Pha Lê."
+   ],
+   "stages": [
+    {
+     "type": "spawner",
+     "label": "Đóng hai cổng sinh quái liên kết với giếng",
+     "target": 2,
+     "mark": "spawner"
+    },
+    {
+     "type": "visit",
+     "label": "Phân phối nguồn giữa cửa đi và lá chắn",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "power"
+    },
+    {
+     "type": "visit",
+     "label": "Mở trạm an toàn trước Cua Pha Lê",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "station"
+    }
+   ],
+   "grants": {},
+   "guide": "Đóng hai cổng quái. Chia nguồn sáng để mở đường tới giếng.",
+   "rewardText": "3.670 EXP + 180 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ04-04",
+   "kind": "main",
+   "chapter": 4,
+   "episode": "4.0",
+   "region": "crystal_mine",
+   "title": "Lăng kính và lời hứa",
+   "giver": "da",
+   "minLevel": 18,
+   "prereq": [
+    "MQ04-03"
+   ],
+   "exp": 8530,
+   "gold": 200,
+   "steps": [
+    "Đánh Cua Pha Lê cấp 20; dùng gương môi trường để phản tín hiệu khóa rồi đánh các mấu lộ ra.",
+    "Nhận vật liệu boss, khôi phục Đèn Trụ thứ hai và nhận Lăng Kính Truyền Sáng.",
+    "Nhận EXP trước nghi thức nghề; ở cấp 20 mở gói kỹ năng I bảo đảm.",
+    "Nhận đồ mốc và tìm Cửa Thang Nước để mở vùng 3."
+   ],
+   "stages": [
+    {
+     "type": "boss",
+     "label": "Dùng gương môi trường đánh Cua Pha Lê",
+     "target": 1
+    }
+   ],
+   "grants": {
+    "flags": [
+     "compass:2"
+    ],
+    "note": "Lăng Kính Truyền Sáng; gói kỹ năng I ở cấp 20",
+    "milestone": {
+     "level": 20,
+     "rarity": "rare",
+     "title": "Truyền Sáng",
+     "set": [
+      "helmet",
+      "armor"
+     ],
+     "other": []
+    }
+   },
+   "guide": "Dùng gương phá khóa trên vỏ cua. Sau nghi thức, tìm lối ra bên thang nước.",
+   "rewardText": "8.530 EXP + 200 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ05-01",
+   "kind": "main",
+   "chapter": 5,
+   "episode": "5.0",
+   "region": "mist_swamp",
+   "title": "Bến đò chưa có trên bản đồ",
+   "giver": "say",
+   "minLevel": 20,
+   "prereq": [
+    "MQ04-04"
+   ],
+   "exp": 4900,
+   "gold": 240,
+   "steps": [
+    "Dùng lăng kính nhận ra các cọc bến trong sương.",
+    "Mở neo và đưa bà Sậy về bến an toàn.",
+    "Nối ba đèn mốc để không lạc khi đêm xuống."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Nhận ra các cọc bến trong sương bằng lăng kính",
+     "target": 3,
+     "mark": "dock"
+    },
+    {
+     "type": "rescue",
+     "label": "Mở neo, đưa bà Sậy về bến an toàn",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "guards": 2
+    },
+    {
+     "type": "light",
+     "label": "Nối ba đèn mốc",
+     "target": 3,
+     "after": [
+      1
+     ]
+    }
+   ],
+   "grants": {},
+   "guide": "Soi lăng kính vào cọc bến. Đi theo các cọc có hình con thuyền.",
+   "rewardText": "4.900 EXP + 240 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ05-02",
+   "kind": "main",
+   "chapter": 5,
+   "episode": "5.0",
+   "region": "mist_swamp",
+   "title": "Những ngôi nhà đang đổi chỗ",
+   "giver": "say",
+   "minLevel": 21,
+   "prereq": [
+    "MQ05-01"
+   ],
+   "exp": 5350,
+   "gold": 260,
+   "steps": [
+    "Đối chiếu biển tên của ba ngôi nhà với bản đồ.",
+    "Ổn định một vòng hành lang đang đổi vị trí và dẫn cư dân qua.",
+    "Mở trạm tiếp tế; trò chuyện với Miên và nhận bản đồ nhà dân bắt buộc."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Đối chiếu biển tên ba ngôi nhà với bản đồ",
+     "target": 3,
+     "mark": "sign"
+    },
+    {
+     "type": "anchor",
+     "label": "Ổn định vòng hành lang đang đổi vị trí",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "anchor"
+    },
+    {
+     "type": "escort",
+     "label": "Dẫn cư dân qua",
+     "target": 2,
+     "after": [
+      1
+     ]
+    },
+    {
+     "type": "visit",
+     "label": "Trò chuyện với Miên, nhận bản đồ nhà dân",
+     "target": 1,
+     "after": [
+      2
+     ],
+     "mark": "station"
+    }
+   ],
+   "grants": {},
+   "guide": "Tìm nhà theo hình trên biển. Bật máy ổn định trước khi dẫn người qua.",
+   "rewardText": "5.350 EXP + 260 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ05-03",
+   "kind": "main",
+   "chapter": 5,
+   "episode": "5.0",
+   "region": "mist_swamp",
+   "title": "Cây cầu bằng lời hứa",
+   "giver": "say",
+   "minLevel": 22,
+   "prereq": [
+    "MQ05-02"
+   ],
+   "exp": 5820,
+   "gold": 290,
+   "steps": [
+    "Thu hai bộ phận cầu đặt cố định ở hai phòng lân cận.",
+    "Đổi tuyến áp lực nước rồi lắp cầu cùng cư dân.",
+    "Giữ công tắc cho chuyến qua cầu đầu tiên bằng cơ cấu chốt, không cần đồng đội."
+   ],
+   "stages": [
+    {
+     "type": "pickup",
+     "label": "Thu hai bộ phận cầu ở hai phòng lân cận",
+     "target": 2
+    },
+    {
+     "type": "rotate",
+     "label": "Đổi tuyến áp lực nước",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "valve",
+     "states": 4
+    },
+    {
+     "type": "visit",
+     "label": "Giữ công tắc cho chuyến qua cầu đầu tiên",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "latch"
+    }
+   ],
+   "grants": {},
+   "guide": "Tìm bộ phận cầu rồi mở đường nước. Chiếc chốt sẽ giữ công tắc giúp bạn.",
+   "rewardText": "5.820 EXP + 290 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ05-04",
+   "kind": "main",
+   "chapter": 5,
+   "episode": "5.0",
+   "region": "mist_swamp",
+   "title": "Bài hát của những chiếc nấm",
+   "giver": "say",
+   "minLevel": 23,
+   "prereq": [
+    "MQ05-03"
+   ],
+   "exp": 13130,
+   "gold": 310,
+   "steps": [
+    "Quan sát chuỗi ký hiệu nhịp trên nấm đèn; có nút xem lại.",
+    "Bật ba đèn theo thứ tự, không yêu cầu bấm nhanh hoặc nghe chính xác.",
+    "Đánh miniboss Ếch Trống cấp 25 đang bị tín hiệu nhiễu kích động."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Quan sát chuỗi ký hiệu nhịp trên nấm đèn",
+     "target": 1,
+     "mark": "rhythm"
+    },
+    {
+     "type": "sequence",
+     "label": "Bật ba đèn theo thứ tự",
+     "target": 3,
+     "after": [
+      0
+     ],
+     "mark": "light"
+    },
+    {
+     "type": "elite",
+     "label": "Đánh Ếch Trống đang bị tín hiệu nhiễu kích động",
+     "target": 1,
+     "after": [
+      1
+     ]
+    }
+   ],
+   "grants": {
+    "milestone": {
+     "level": 25,
+     "rarity": "rare",
+     "title": "Sương Êm",
+     "set": [],
+     "other": [
+      "pants",
+      "belt",
+      "gloves",
+      "ring"
+     ]
+    }
+   },
+   "guide": "Nhìn thứ tự các hình sáng lên rồi bật lại. Không cần làm thật nhanh.",
+   "rewardText": "13.130 EXP + 310 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ06-01",
+   "kind": "main",
+   "chapter": 6,
+   "episode": "6.0",
+   "region": "mist_swamp",
+   "title": "Ngôi làng dưới tán nấm",
+   "giver": "mien",
+   "minLevel": 25,
+   "prereq": [
+    "MQ05-04"
+   ],
+   "exp": 7350,
+   "gold": 360,
+   "steps": [
+    "Tìm ba lối thông khí bị chặn quanh làng.",
+    "Giải cứu cư dân mắc bên ngoài rồi mở điểm an toàn dưới mái nấm.",
+    "Quan sát chân nấm bị các vòng cơ khí giữ chặt."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Tìm ba lối thông khí bị chặn",
+     "target": 3,
+     "mark": "vent"
+    },
+    {
+     "type": "rescue",
+     "label": "Giải cứu cư dân mắc bên ngoài",
+     "target": 2,
+     "after": [
+      0
+     ],
+     "guards": 2
+    },
+    {
+     "type": "visit",
+     "label": "Quan sát chân nấm bị vòng cơ khí giữ chặt",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "schematic"
+    }
+   ],
+   "grants": {},
+   "guide": "Mở lối thông khí quanh làng. Đừng phá những cây nấm đang làm mái che.",
+   "rewardText": "7.350 EXP + 360 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ06-02",
+   "kind": "main",
+   "chapter": 6,
+   "episode": "6.0",
+   "region": "mist_swamp",
+   "title": "Ba trạm thở",
+   "giver": "mien",
+   "minLevel": 26,
+   "prereq": [
+    "MQ06-01"
+   ],
+   "exp": 7900,
+   "gold": 390,
+   "steps": [
+    "Chia luồng sương qua ba trạm bằng van có ký hiệu.",
+    "Chọn một trong hai tuyến khám phá rồi mở van trung tâm.",
+    "Dựng các vùng không khí sạch để chuẩn bị trận boss."
+   ],
+   "stages": [
+    {
+     "type": "rotate",
+     "label": "Chia luồng sương qua ba trạm",
+     "target": 3,
+     "mark": "valve",
+     "states": 4
+    },
+    {
+     "type": "rotate",
+     "label": "Mở van trung tâm",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "valve",
+     "states": 4
+    },
+    {
+     "type": "light",
+     "label": "Dựng các vùng không khí sạch",
+     "target": 2,
+     "after": [
+      1
+     ]
+    }
+   ],
+   "grants": {},
+   "guide": "Mở ba trạm thở. Các vùng sáng là nơi tránh bào tử.",
+   "rewardText": "7.900 EXP + 390 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ06-03",
+   "kind": "main",
+   "chapter": 6,
+   "episode": "6.0",
+   "region": "mist_swamp",
+   "title": "Lời nhắn trong mưa",
+   "giver": "mien",
+   "minLevel": 27,
+   "prereq": [
+    "MQ06-02"
+   ],
+   "exp": 8470,
+   "gold": 420,
+   "steps": [
+    "Tìm bản ghi điều khiển đặt trong tháp, không phụ thuộc loot.",
+    "So sánh hai mệnh lệnh bằng biểu tượng và lời đọc.",
+    "Tắt bộ phát phụ rồi mở trạm nghỉ trước boss."
+   ],
+   "stages": [
+    {
+     "type": "pickup",
+     "label": "Tìm bản ghi điều khiển trong tháp",
+     "target": 1
+    },
+    {
+     "type": "visit",
+     "label": "So sánh hai mệnh lệnh",
+     "target": 2,
+     "after": [
+      0
+     ],
+     "mark": "sign"
+    },
+    {
+     "type": "spawner",
+     "label": "Tắt bộ phát phụ",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "spawner"
+    }
+   ],
+   "grants": {},
+   "guide": "Tắt loa khóa đường. Bản ghi sẽ được lưu để bạn xem lại.",
+   "rewardText": "8.470 EXP + 420 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ06-04",
+   "kind": "main",
+   "chapter": 6,
+   "episode": "6.0",
+   "region": "mist_swamp",
+   "title": "Nhịp Sương thức giấc",
+   "giver": "mien",
+   "minLevel": 28,
+   "prereq": [
+    "MQ06-03"
+   ],
+   "exp": 18730,
+   "gold": 450,
+   "steps": [
+    "Đánh Nấm Khổng Lồ cấp 30: trú ở vùng khí sạch, tắt vòng khóa và tấn công khi lõi khóa lộ ra.",
+    "Nhận vật liệu boss, khôi phục Đèn Trụ thứ ba và Nhịp Sương.",
+    "Nhận EXP và trang bị mốc cấp 30.",
+    "Dùng Nhịp Sương tại Cổng Rễ Đồng rồi tìm lối thoát sang Thành Cổ."
+   ],
+   "stages": [
+    {
+     "type": "boss",
+     "label": "Trú vùng khí sạch, tắt vòng khóa, đánh khi lõi lộ ra",
+     "target": 1
+    }
+   ],
+   "grants": {
+    "flags": [
+     "compass:3"
+    ],
+    "note": "Nhịp Sương",
+    "milestone": {
+     "level": 30,
+     "rarity": "legendary",
+     "title": "Nhịp Sống",
+     "set": [
+      "helmet",
+      "armor",
+      "belt",
+      "gloves"
+     ],
+     "other": []
+    }
+   },
+   "guide": "Đứng trong vùng khí sạch khi bào tử tràn ra. Phá các vòng khóa để giúp nấm.",
+   "rewardText": "18.730 EXP + 450 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ07-01",
+   "kind": "main",
+   "chapter": 7,
+   "episode": "7.0",
+   "region": "gear_citadel",
+   "title": "Người máy quên đường về",
+   "giver": "ocvit",
+   "minLevel": 30,
+   "prereq": [
+    "MQ06-04"
+   ],
+   "exp": 10300,
+   "gold": 510,
+   "steps": [
+    "Dùng Nhịp Sương đánh thức cổng nhận tín hiệu sống.",
+    "Nhặt ba chi tiết sửa chữa đặt sẵn để khởi động Ốc Vít.",
+    "Dẫn Ốc Vít tới bảng điều khiển quảng trường."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Dùng Nhịp Sương đánh thức cổng",
+     "target": 1,
+     "mark": "gate"
+    },
+    {
+     "type": "pickup",
+     "label": "Nhặt ba chi tiết sửa chữa",
+     "target": 3,
+     "after": [
+      0
+     ]
+    },
+    {
+     "type": "escort",
+     "label": "Dẫn Ốc Vít tới bảng điều khiển quảng trường",
+     "target": 1,
+     "after": [
+      1
+     ]
+    }
+   ],
+   "grants": {},
+   "guide": "Tìm ba chi tiết quanh quảng trường để giúp Ốc Vít.",
+   "rewardText": "10.300 EXP + 510 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ07-02",
+   "kind": "main",
+   "chapter": 7,
+   "episode": "7.0",
+   "region": "gear_citadel",
+   "title": "Phố xoay ba lần",
+   "giver": "ocvit",
+   "minLevel": 31,
+   "prereq": [
+    "MQ07-01"
+   ],
+   "exp": 10950,
+   "gold": 540,
+   "steps": [
+    "Học báo trước tường đổi chỗ qua một đoạn không có quái.",
+    "Dùng hai điểm neo để giữ đường tới trạm tiếp tế.",
+    "Vượt ba phòng xoay với bản đồ cập nhật sau mỗi lần biến đổi."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Học báo trước tường đổi chỗ",
+     "target": 1,
+     "mark": "dummy"
+    },
+    {
+     "type": "anchor",
+     "label": "Dùng hai điểm neo giữ đường",
+     "target": 2,
+     "after": [
+      0
+     ],
+     "mark": "anchor"
+    },
+    {
+     "type": "visit",
+     "label": "Vượt ba phòng xoay",
+     "target": 3,
+     "after": [
+      1
+     ],
+     "mark": "room"
+    }
+   ],
+   "grants": {},
+   "guide": "Đợi tường dừng rồi đi tiếp. Điểm neo sẽ giữ một lối an toàn.",
+   "rewardText": "10.950 EXP + 540 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ07-03",
+   "kind": "main",
+   "chapter": 7,
+   "episode": "7.0",
+   "region": "gear_citadel",
+   "title": "Một cánh cửa, hai người chờ",
+   "giver": "ocvit",
+   "minLevel": 32,
+   "prereq": [
+    "MQ07-02"
+   ],
+   "exp": 11620,
+   "gold": 580,
+   "steps": [
+    "Mở hai phòng có cư dân đang chờ được giúp.",
+    "Tìm chốt giữ cửa để có thể cứu lần lượt cả hai, không cần chọn bỏ một người.",
+    "Khôi phục tuyến đưa vật tư tới tháp điều khiển."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Tìm chốt giữ cửa",
+     "target": 1,
+     "mark": "latch"
+    },
+    {
+     "type": "rescue",
+     "label": "Giải cứu hai cư dân đang chờ",
+     "target": 2,
+     "after": [
+      0
+     ],
+     "guards": 2
+    },
+    {
+     "type": "visit",
+     "label": "Khôi phục tuyến vật tư tới tháp",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "station"
+    }
+   ],
+   "grants": {},
+   "guide": "Tìm chiếc chốt để giữ cửa. Bạn có thể giúp cả hai người.",
+   "rewardText": "11.620 EXP + 580 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ07-04",
+   "kind": "main",
+   "chapter": 7,
+   "episode": "7.0",
+   "region": "gear_citadel",
+   "title": "Bản vẽ ngày không có đêm",
+   "giver": "ocvit",
+   "minLevel": 33,
+   "prereq": [
+    "MQ07-03"
+   ],
+   "exp": 25330,
+   "gold": 610,
+   "steps": [
+    "Vượt mạng bẫy bánh răng và tắt các đầu phát theo thứ tự.",
+    "Đánh miniboss Tháp Canh Bánh Răng cấp 35.",
+    "Lấy bản vẽ Ngày Vĩnh Cửu và mở đường vào khu bảo tàng."
+   ],
+   "stages": [
+    {
+     "type": "sequence",
+     "label": "Tắt các đầu phát theo thứ tự",
+     "target": 3,
+     "mark": "switch"
+    },
+    {
+     "type": "elite",
+     "label": "Đánh Tháp Canh Bánh Răng",
+     "target": 1,
+     "after": [
+      0
+     ]
+    },
+    {
+     "type": "pickup",
+     "label": "Lấy bản vẽ Ngày Vĩnh Cửu",
+     "target": 1,
+     "after": [
+      1
+     ]
+    }
+   ],
+   "grants": {
+    "milestone": {
+     "level": 35,
+     "rarity": "legendary",
+     "title": "Bánh Răng",
+     "set": [],
+     "other": [
+      "pants",
+      "ring",
+      "necklace"
+     ]
+    }
+   },
+   "guide": "Tắt đầu phát trước khi đánh tháp canh. Tìm bản vẽ trong phòng điều khiển.",
+   "rewardText": "25.330 EXP + 610 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ08-01",
+   "kind": "main",
+   "chapter": 8,
+   "episode": "8.0",
+   "region": "gear_citadel",
+   "title": "Bảo tàng những lối về",
+   "giver": "ocvit",
+   "minLevel": 35,
+   "prereq": [
+    "MQ07-04"
+   ],
+   "exp": 13750,
+   "gold": 680,
+   "steps": [
+    "Khôi phục ba hình chiếu về lịch sử Đèn Trụ.",
+    "Ghép bản đồ trước và sau cơn bão làm hỏng mạng tín hiệu.",
+    "Mở kho tư liệu của Người Giữ Lối."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Khôi phục ba hình chiếu lịch sử Đèn Trụ",
+     "target": 3,
+     "mark": "hologram"
+    },
+    {
+     "type": "clue",
+     "label": "Ghép bản đồ trước và sau cơn bão",
+     "target": 2,
+     "after": [
+      0
+     ]
+    },
+    {
+     "type": "visit",
+     "label": "Mở kho tư liệu của Người Giữ Lối",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "gate"
+    }
+   ],
+   "grants": {},
+   "guide": "Bật ba hình chiếu. Hãy xem những con đường đã thay đổi sau cơn bão.",
+   "rewardText": "13.750 EXP + 680 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ08-02",
+   "kind": "main",
+   "chapter": 8,
+   "episode": "8.0",
+   "region": "gear_citadel",
+   "title": "Bản mệnh lệnh bị cắt",
+   "giver": "ocvit",
+   "minLevel": 36,
+   "prereq": [
+    "MQ08-01"
+   ],
+   "exp": 14500,
+   "gold": 720,
+   "steps": [
+    "Tìm ba phần bản ghi cố định và đặt đúng thứ tự.",
+    "Khôi phục thông điệp “Hãy giúp mọi người tìm được đường về”.",
+    "Gửi bản ghi tới mạng thành phố; phát hiện quyền điều khiển vẫn bị khóa."
+   ],
+   "stages": [
+    {
+     "type": "pickup",
+     "label": "Tìm ba phần bản ghi",
+     "target": 3
+    },
+    {
+     "type": "sequence",
+     "label": "Đặt đúng thứ tự, khôi phục thông điệp",
+     "target": 3,
+     "after": [
+      0
+     ],
+     "mark": "post"
+    },
+    {
+     "type": "visit",
+     "label": "Gửi bản ghi tới mạng thành phố",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "station"
+    }
+   ],
+   "grants": {},
+   "guide": "Ghép ba phần bản ghi. Gửi thông điệp đúng tới các cổng.",
+   "rewardText": "14.500 EXP + 720 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ08-03",
+   "kind": "main",
+   "chapter": 8,
+   "episode": "8.0",
+   "region": "gear_citadel",
+   "title": "Chiếc khiên không biết hạ xuống",
+   "giver": "ocvit",
+   "minLevel": 37,
+   "prereq": [
+    "MQ08-02"
+   ],
+   "exp": 15270,
+   "gold": 760,
+   "steps": [
+    "Tắt hai nguồn lệnh phụ bảo vệ khiên của Hiệp Sĩ Máy.",
+    "Vượt phòng tập mô phỏng các hướng chắn khiên.",
+    "Mở điểm an toàn trước sân chính."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Tắt hai nguồn lệnh phụ",
+     "target": 2,
+     "mark": "spawner"
+    },
+    {
+     "type": "defeat",
+     "label": "Vượt phòng tập mô phỏng khiên",
+     "target": 3,
+     "after": [
+      0
+     ]
+    },
+    {
+     "type": "visit",
+     "label": "Mở điểm an toàn trước sân chính",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "station"
+    }
+   ],
+   "grants": {},
+   "guide": "Đi vòng tới nguồn lệnh phía sau khiên. Tắt hai nguồn trước trận chính.",
+   "rewardText": "15.270 EXP + 760 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ08-04",
+   "kind": "main",
+   "chapter": 8,
+   "episode": "8.0",
+   "region": "gear_citadel",
+   "title": "Mệnh lệnh được chọn lại",
+   "giver": "ocvit",
+   "minLevel": 38,
+   "prereq": [
+    "MQ08-03"
+   ],
+   "exp": 32930,
+   "gold": 800,
+   "steps": [
+    "Đánh Hiệp Sĩ Máy cấp 40: tránh khiên quét, vòng tới bộ khóa khi nó quá tải.",
+    "Nhận vật liệu boss, khôi phục Đèn Trụ thứ tư và Bánh Răng Tự Do.",
+    "Nhận EXP trước nghi thức cấp 40, mở gói kỹ năng II và trang bị mốc.",
+    "Tìm lối thoát qua Cầu Trời để mở vùng 5."
+   ],
+   "stages": [
+    {
+     "type": "boss",
+     "label": "Tránh khiên quét, vòng tới bộ khóa khi quá tải",
+     "target": 1
+    }
+   ],
+   "grants": {
+    "flags": [
+     "compass:4"
+    ],
+    "note": "Bánh Răng Tự Do; gói kỹ năng II ở cấp 40",
+    "milestone": {
+     "level": 40,
+     "rarity": "legendary",
+     "title": "Tự Do",
+     "set": [
+      "helmet",
+      "armor",
+      "belt",
+      "pants",
+      "gloves",
+      "boots"
+     ],
+     "other": []
+    }
+   },
+   "guide": "Né khiên quét rồi đánh bộ khóa đang lộ ra. Tìm Cầu Trời sau nghi thức.",
+   "rewardText": "32.930 EXP + 800 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ09-01",
+   "kind": "main",
+   "chapter": 9,
+   "episode": "9.0",
+   "region": "sun_moon_castle",
+   "title": "Năm cánh cửa và bốn chiếc ấn",
+   "giver": "guardian",
+   "minLevel": 40,
+   "prereq": [
+    "MQ08-04"
+   ],
+   "exp": 17700,
+   "gold": 880,
+   "steps": [
+    "Dùng bốn ấn cốt truyện mở bốn chốt của tiền sảnh.",
+    "Giải câu đố kết hợp đèn, gương, nhịp và bánh răng đã học.",
+    "Mở điểm an toàn trước chốt thứ năm còn khóa."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Dùng bốn ấn mở bốn chốt",
+     "target": 4,
+     "mark": "latch"
+    },
+    {
+     "type": "visit",
+     "label": "Giải câu đố kết hợp đèn, gương, nhịp, bánh răng",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "power"
+    },
+    {
+     "type": "visit",
+     "label": "Mở điểm an toàn trước chốt thứ năm",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "station"
+    }
+   ],
+   "grants": {},
+   "guide": "Dùng bốn ấn ở các chốt tương ứng. Các dấu hình sẽ nhắc cách sử dụng.",
+   "rewardText": "17.700 EXP + 880 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ09-02",
+   "kind": "main",
+   "chapter": 9,
+   "episode": "9.0",
+   "region": "sun_moon_castle",
+   "title": "Đêm không phải là kẻ thù",
+   "giver": "guardian",
+   "minLevel": 41,
+   "prereq": [
+    "MQ09-01"
+   ],
+   "exp": 18550,
+   "gold": 920,
+   "steps": [
+    "Mở ba trụ đèn thấp để tìm đường mà không chiếu sáng toàn bộ vườn.",
+    "Giúp các sinh vật hoạt động ban đêm tránh vùng tín hiệu khóa.",
+    "Điều chỉnh gương ngày/đêm trong phòng thử nghiệm bằng công tắc, không chờ đồng hồ."
+   ],
+   "stages": [
+    {
+     "type": "light",
+     "label": "Mở ba trụ đèn thấp",
+     "target": 3
+    },
+    {
+     "type": "rescue",
+     "label": "Giúp sinh vật ban đêm tránh vùng tín hiệu khóa",
+     "target": 2,
+     "after": [
+      0
+     ],
+     "guards": 2
+    },
+    {
+     "type": "rotate",
+     "label": "Điều chỉnh gương ngày/đêm",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "mirror",
+     "states": 4
+    }
+   ],
+   "grants": {},
+   "guide": "Thắp đèn ven đường. Không cần làm cả khu vườn sáng như ban ngày.",
+   "rewardText": "18.550 EXP + 920 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ09-03",
+   "kind": "main",
+   "chapter": 9,
+   "episode": "9.0",
+   "region": "sun_moon_castle",
+   "title": "Lời mời ở lại mãi mãi",
+   "giver": "guardian",
+   "minLevel": 42,
+   "prereq": [
+    "MQ09-02"
+   ],
+   "exp": 19420,
+   "gold": 970,
+   "steps": [
+    "Đi qua một phòng nghỉ do Ngài Khép Cổng tạo ra.",
+    "Tìm dấu chỉ rằng mọi cửa ra đều quay về cùng phòng.",
+    "Dùng điểm neo và gương mở một lối thoát có thật."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Đi qua phòng nghỉ do Ngài Khép Cổng tạo ra",
+     "target": 1,
+     "mark": "room"
+    },
+    {
+     "type": "clue",
+     "label": "Tìm dấu chỉ mọi cửa ra quay về cùng phòng",
+     "target": 1,
+     "after": [
+      0
+     ]
+    },
+    {
+     "type": "visit",
+     "label": "Dùng điểm neo và gương mở lối thoát thật",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "anchor"
+    }
+   ],
+   "grants": {},
+   "guide": "Tìm cánh cửa dẫn ra ngoài thật sự. Gương và điểm neo sẽ giúp bạn.",
+   "rewardText": "19.420 EXP + 970 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ09-04",
+   "kind": "main",
+   "chapter": 9,
+   "episode": "9.0",
+   "region": "sun_moon_castle",
+   "title": "Con rồng sau chiếc mặt nạ",
+   "giver": "guardian",
+   "minLevel": 43,
+   "prereq": [
+    "MQ09-03"
+   ],
+   "exp": 41530,
+   "gold": 1010,
+   "steps": [
+    "Đánh miniboss Bóng Khóa cấp 45, một hình chiếu bảo vệ ban công.",
+    "Dùng la bàn nhận tín hiệu từ Rồng Nhật Thực.",
+    "Mở đường về trạm liên lạc để chuẩn bị giải cứu."
+   ],
+   "stages": [
+    {
+     "type": "elite",
+     "label": "Đánh Bóng Khóa bảo vệ ban công",
+     "target": 1
+    },
+    {
+     "type": "visit",
+     "label": "Dùng la bàn nhận tín hiệu từ Rồng",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "compass"
+    },
+    {
+     "type": "visit",
+     "label": "Mở đường về trạm liên lạc",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "station"
+    }
+   ],
+   "grants": {
+    "milestone": {
+     "level": 45,
+     "rarity": "legendary",
+     "title": "Trăng Sao",
+     "set": [
+      "helmet",
+      "armor"
+     ],
+     "other": [
+      "ring"
+     ]
+    }
+   },
+   "guide": "Phá Bóng Khóa để tới ban công. Đưa la bàn lại gần dấu rồng.",
+   "rewardText": "41.530 EXP + 1.010 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ10-01",
+   "kind": "main",
+   "chapter": 10,
+   "episode": "10.0",
+   "region": "sun_moon_castle",
+   "title": "Những bàn tay từ năm vùng",
+   "giver": "lam",
+   "minLevel": 45,
+   "prereq": [
+    "MQ09-04"
+   ],
+   "exp": 22150,
+   "gold": 1100,
+   "steps": [
+    "Gửi tín hiệu tới bốn vùng đã được cứu trên tuyến chính.",
+    "Kích hoạt lần lượt bốn trụ hỗ trợ trong lâu đài; NPC đáp lại qua thiết bị.",
+    "Bảo vệ trạm trung tâm trước một đợt quái có cảnh báo rõ."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Gửi tín hiệu tới bốn vùng đã được cứu",
+     "target": 4,
+     "mark": "post"
+    },
+    {
+     "type": "sequence",
+     "label": "Kích hoạt lần lượt bốn trụ hỗ trợ",
+     "target": 4,
+     "after": [
+      0
+     ],
+     "mark": "light"
+    },
+    {
+     "type": "defeat",
+     "label": "Bảo vệ trạm trung tâm trước một đợt quái",
+     "target": 6,
+     "after": [
+      1
+     ]
+    }
+   ],
+   "grants": {},
+   "guide": "Gọi các trạm đã được cứu. Bạn có thể bật từng trụ, không cần đồng đội.",
+   "rewardText": "22.150 EXP + 1.100 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ10-02",
+   "kind": "main",
+   "chapter": 10,
+   "episode": "10.0",
+   "region": "sun_moon_castle",
+   "title": "Mở đường cho ngày mai",
+   "giver": "lam",
+   "minLevel": 46,
+   "prereq": [
+    "MQ10-01"
+   ],
+   "exp": 47170,
+   "gold": 1150,
+   "steps": [
+    "Vượt bốn phòng kết hợp cơ chế cũ, chia thành hai chặng có điểm nghỉ.",
+    "Đánh hai miniboss cấp 47 và 48 để mở các tuyến tiếp năng lượng.",
+    "Khôi phục mạch thử nối tới phòng nghi thức."
+   ],
+   "stages": [
+    {
+     "type": "defeat",
+     "label": "Vượt bốn phòng kết hợp cơ chế cũ",
+     "target": 4
+    },
+    {
+     "type": "elite",
+     "label": "Đánh hai miniboss mở tuyến tiếp năng lượng",
+     "target": 2,
+     "after": [
+      0
+     ]
+    },
+    {
+     "type": "visit",
+     "label": "Khôi phục mạch thử nối tới phòng nghi thức",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "power"
+    }
+   ],
+   "grants": {},
+   "guide": "Nối các trạm theo dấu trên la bàn. Nghỉ ở điểm sáng giữa hai chặng.",
+   "rewardText": "47.170 EXP + 1.150 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ10-03",
+   "kind": "main",
+   "chapter": 10,
+   "episode": "10.0",
+   "region": "sun_moon_castle",
+   "title": "Năm nhịp cùng một hướng",
+   "giver": "lam",
+   "minLevel": 48,
+   "prereq": [
+    "MQ10-02"
+   ],
+   "exp": 51130,
+   "gold": 1250,
+   "steps": [
+    "Đồng bộ bốn ấn với tín hiệu cầu cứu của Rồng; đây chưa phải khôi phục Đèn Trụ thứ năm.",
+    "Hoàn thành ba thử thách luyện tập, nhận tổng 51.130 EXP cố định trước khi kiểm tra cấp nghi thức.",
+    "Khi đạt cấp 50, mở gói kỹ năng III bảo đảm và thử trên mục tiêu tập.",
+    "Nhận gói trang bị vàng cấp 50 rồi mở đường tới đấu trường cuối."
+   ],
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Đồng bộ bốn ấn với tín hiệu cầu cứu của Rồng",
+     "target": 4,
+     "mark": "latch"
+    },
+    {
+     "type": "defeat",
+     "label": "Hoàn thành ba thử thách luyện tập",
+     "target": 3,
+     "after": [
+      0
+     ]
+    },
+    {
+     "type": "skill",
+     "label": "Thử gói kỹ năng III trên mục tiêu tập",
+     "target": 1,
+     "after": [
+      1
+     ]
+    }
+   ],
+   "grants": {
+    "note": "Gói kỹ năng III khi đạt cấp 50",
+    "milestone": {
+     "level": 50,
+     "rarity": "legendary",
+     "title": "Hợp Nhịp",
+     "set": [
+      "helmet",
+      "armor",
+      "belt",
+      "pants",
+      "gloves",
+      "boots"
+     ],
+     "other": [
+      "ring"
+     ]
+    }
+   },
+   "guide": "Nối bốn ấn với tín hiệu của rồng. Nhận kỹ năng mới rồi thử ở sân tập.",
+   "rewardText": "51.130 EXP + 1.250 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "MQ10-04",
+   "kind": "main",
+   "chapter": 10,
+   "episode": "10.0",
+   "region": "sun_moon_castle",
+   "title": "Cánh cửa dành cho tất cả",
+   "giver": "lam",
+   "minLevel": 50,
+   "prereq": [
+    "MQ10-03"
+   ],
+   "exp": 0,
+   "gold": 1350,
+   "steps": [
+    "Đánh Rồng Nhật Thực cấp 50 trong ba giai đoạn: tránh đòn, giải phóng các nút khóa, bảo vệ mạch đèn.",
+    "Tách vòng điều khiển để giải cứu rồng; vô hiệu quyền đóng cửa cưỡng ép của Ngài Khép Cổng.",
+    "Khôi phục Đèn Trụ thứ năm, hoàn tất la bàn và nhận phần thưởng cuối.",
+    "Tìm Cổng Bình Minh rồi tương tác bước ra để xác nhận hoàn thành chiến dịch."
+   ],
+   "stages": [
+    {
+     "type": "boss",
+     "label": "Đánh Rồng Nhật Thực qua ba giai đoạn, tách vòng điều khiển",
+     "target": 1
+    },
+    {
+     "type": "visit",
+     "label": "Bước ra Cổng Bình Minh",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "dawn"
+    }
+   ],
+   "grants": {
+    "flags": [
+     "compass:5",
+     "campaign:complete"
+    ],
+    "milestone": {
+     "level": 50,
+     "rarity": "mythic",
+     "title": "Bình Minh",
+     "set": [],
+     "other": []
+    }
+   },
+   "guide": "Phá các nút khóa khi chúng lộ ra. Sau chiến thắng, hãy bước qua Cổng Bình Minh.",
+   "rewardText": "0 EXP + 1.350 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
+  },
+  {
+   "id": "SQ-THU-01",
+   "kind": "side",
+   "chapter": 1,
+   "episode": "1.1",
+   "region": "forest",
+   "title": "Chiếc hòm thư dưới rễ",
+   "giver": "lam",
+   "minLevel": 4,
+   "prereq": [
+    "MQ01-03"
+   ],
+   "exp": 60,
+   "gold": 80,
+   "steps": [
+    "Tìm hòm thư mắc dưới rễ, nhận ba thư nhiệm vụ được bảo vệ và giao về trạm của bác Lâm."
+   ],
+   "rewardText": "80 vàng + 60 EXP. Sổ Tem Đường Về và 1 trang sách kỹ năng.",
+   "stages": [
+    {
+     "type": "pickup",
+     "label": "Tìm ba lá thư trong hòm kẹt dưới rễ",
+     "target": 3,
+     "guards": 2
+    },
+    {
+     "type": "visit",
+     "label": "Mang thư về trạm bác Lâm",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "post"
+    }
+   ],
+   "grants": {
+    "flags": [
+     "item:stamp_book"
+    ],
+    "pages": 1
+   }
+  },
+  {
+   "id": "SQ-BUON-01",
+   "kind": "side",
+   "chapter": 1,
+   "episode": "1.2",
+   "region": "forest",
+   "title": "Bánh xe của cô Bông",
+   "giver": "bong",
+   "minLevel": 5,
+   "prereq": [
+    "MQ01-04"
+   ],
+   "exp": 80,
+   "gold": 160,
+   "steps": [
+    "Tìm bánh xe bị quái trộm kéo vào ngõ phụ và đưa xe trở lại đường mòn."
+   ],
+   "rewardText": "160 vàng + 80 EXP. Thưởng vàng theo ngân sách nhánh buôn cộng thêm 50%; 2 bình hồi phục và thẻ tên xe hàng.",
+   "stages": [
+    {
+     "type": "elite",
+     "label": "Hạ quái trộm kéo bánh xe",
+     "target": 1
+    },
+    {
+     "type": "pickup",
+     "label": "Thu hồi bánh xe",
+     "target": 1,
+     "after": [
+      0
+     ]
+    }
+   ],
+   "grants": {
+    "stacks": {
+     "use:hp_potion": 2
+    },
+    "flags": [
+     "item:cart_tag"
+    ]
+   }
+  },
+  {
+   "id": "SQ-BANDO-01",
+   "kind": "side",
+   "chapter": 2,
+   "episode": "2.1",
+   "region": "forest",
+   "title": "Căn phòng không có cửa trước",
+   "giver": "lam",
+   "minLevel": 8,
+   "prereq": [
+    "MQ02-03"
+   ],
+   "exp": 190,
+   "gold": 290,
+   "steps": [
+    "Tìm ba dấu lá chỉ một lối vào bên hông, giải công tắc rồi mở rương bằng chìa khóa đặt hợp lệ trong nhánh."
+   ],
+   "rewardText": "290 vàng + 190 EXP. Rương chọn 1 món tím cấp 8 ở slot phù hợp và mảnh bản đồ lưu niệm.",
+   "stages": [
+    {
+     "type": "clue",
+     "label": "Tìm ba dấu lá chỉ lối vào bên hông",
+     "target": 3
+    },
+    {
+     "type": "visit",
+     "label": "Gạt công tắc mở lối",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "lever"
+    },
+    {
+     "type": "treasure",
+     "label": "Mở rương bằng chìa đặt trong nhánh",
+     "target": 1,
+     "after": [
+      1
+     ]
+    }
+   ],
+   "grants": {
+    "flags": [
+     "item:souvenir_map"
+    ],
+    "chest": {
+     "rarity": "rare",
+     "level": 8,
+     "options": [
+      "weapon",
+      "helmet",
+      "armor",
+      "gloves"
+     ]
+    }
+   }
+  },
+  {
+   "id": "SQ-PET-01",
+   "kind": "side",
+   "chapter": 2,
+   "episode": "2.2",
+   "region": "forest",
+   "title": "Tên của một đốm sáng",
+   "giver": "titach",
+   "minLevel": 10,
+   "prereq": [
+    "MQ02-04"
+   ],
+   "exp": 220,
+   "gold": 300,
+   "steps": [
+    "Dẫn Tí Tách qua ba dấu mốc gợi lại cuộc gặp đầu tiên và chọn một biệt danh hiển thị tùy ý."
+   ],
+   "rewardText": "300 vàng + 220 EXP. Ngoại hình pet Lá Non và hiệu ứng biểu cảm; pet cơ bản đã được main quest tặng trước đó.",
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Dẫn Tí Tách qua ba dấu mốc kỷ niệm",
+     "target": 3,
+     "mark": "memory"
+    }
+   ],
+   "grants": {
+    "flags": [
+     "pet_skin:leaf"
+    ]
+   }
+  },
+  {
+   "id": "SQ-REN-01",
+   "kind": "side",
+   "chapter": 2,
+   "episode": "2.3",
+   "region": "forest",
+   "title": "Dấu búa đầu tiên",
+   "giver": "moc",
+   "minLevel": 10,
+   "prereq": [
+    "MQ02-04"
+   ],
+   "exp": 220,
+   "gold": 300,
+   "steps": [
+    "Mang bản vẽ cố định trong xưởng về bàn rèn, xem mẫu chế tạo và thử khóa một món đồ khỏi tự bán; không bắt buộc bật tự bán."
+   ],
+   "rewardText": "300 vàng + 220 EXP. Mở thêm công thức xanh cấp 10 cho mũ, áo và vũ khí hợp nghề; ngoại hình dấu rèn lá.",
+   "stages": [
+    {
+     "type": "pickup",
+     "label": "Mang bản vẽ trong xưởng về bàn rèn",
+     "target": 1
+    }
+   ],
+   "grants": {
+    "flags": [
+     "recipe:moss_weapon",
+     "recipe:moss_armor"
+    ]
+   }
+  },
+  {
+   "id": "SQ-CANH-01",
+   "kind": "side",
+   "chapter": 2,
+   "episode": "2.4",
+   "region": "forest",
+   "title": "Lời nhờ của Gấu Rêu",
+   "giver": "bear",
+   "minLevel": 10,
+   "prereq": [
+    "MQ02-04"
+   ],
+   "exp": 280,
+   "gold": 420,
+   "steps": [
+    "Vào đấu trường ký ức ở trụ rừng, thắng biến thể Gấu Rêu và dọn một cổng nhiễu còn sót."
+   ],
+   "rewardText": "420 vàng + 280 EXP. Ngoài loot boss chuẩn: thưởng lần đầu thêm 2 Mảnh Rêu Sáng và 1 Huy hiệu Rừng; huy hiệu ngoại hình Lá Chắn.",
+   "stages": [
+    {
+     "type": "boss",
+     "label": "Thắng hình vọng Gấu Rêu trong đấu trường ký ức",
+     "target": 1
+    },
+    {
+     "type": "visit",
+     "label": "Dọn một cổng nhiễu còn sót",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "spawner"
+    }
+   ],
+   "grants": {
+    "stacks": {
+     "mat:moss_shard": 2,
+     "mat:forest_badge": 1
+    },
+    "flags": [
+     "badge_skin:shield"
+    ]
+   }
+  },
+  {
+   "id": "SQ-THU-02",
+   "kind": "side",
+   "chapter": 3,
+   "episode": "3.1",
+   "region": "crystal_mine",
+   "title": "Lá thư xuyên pha lê",
+   "giver": "lam",
+   "minLevel": 13,
+   "prereq": [
+    "MQ03-03",
+    "SQ-THU-01"
+   ],
+   "exp": 340,
+   "gold": 460,
+   "steps": [
+    "Theo hình con tem qua hai phòng gương, tìm nhân viên trạm thư và giao thư cho một thợ mỏ."
+   ],
+   "rewardText": "460 vàng + 340 EXP. 2 trang sách kỹ năng và tem Pha Lê.",
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Theo con tem qua hai phòng gương",
+     "target": 2,
+     "mark": "stamp"
+    },
+    {
+     "type": "visit",
+     "label": "Giao thư cho thợ mỏ",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "post"
+    }
+   ],
+   "grants": {
+    "pages": 2,
+    "flags": [
+     "item:stamp_crystal"
+    ]
+   }
+  },
+  {
+   "id": "SQ-BUON-02",
+   "kind": "side",
+   "chapter": 3,
+   "episode": "3.2",
+   "region": "crystal_mine",
+   "title": "Đoàn xe qua cầu kính",
+   "giver": "bong",
+   "minLevel": 12,
+   "prereq": [
+    "MQ03-02",
+    "SQ-BUON-01"
+   ],
+   "exp": 370,
+   "gold": 840,
+   "steps": [
+    "Mở hai ghi ray phụ và hộ tống lô gương qua cầu; xe có các điểm dừng an toàn."
+   ],
+   "rewardText": "840 vàng + 370 EXP. Thưởng vàng nhánh buôn cộng thêm 50%; rương chọn 1 món xanh cấp 12, không phải vũ khí cốt truyện.",
+   "stages": [
+    {
+     "type": "rotate",
+     "label": "Mở hai ghi ray phụ",
+     "target": 2,
+     "mark": "rail",
+     "states": 2
+    },
+    {
+     "type": "escort",
+     "label": "Hộ tống lô gương qua cầu kính",
+     "target": 2,
+     "after": [
+      0
+     ]
+    }
+   ],
+   "grants": {
+    "chest": {
+     "rarity": "uncommon",
+     "level": 12,
+     "options": [
+      "weapon",
+      "helmet",
+      "armor",
+      "boots"
+     ]
+    }
+   }
+  },
+  {
+   "id": "SQ-PET-02",
+   "kind": "side",
+   "chapter": 4,
+   "episode": "4.1",
+   "region": "crystal_mine",
+   "title": "Bóng mình trong pha lê",
+   "giver": "titach",
+   "minLevel": 16,
+   "prereq": [
+    "MQ04-01",
+    "SQ-PET-01"
+   ],
+   "exp": 490,
+   "gold": 660,
+   "steps": [
+    "Tìm hình phản chiếu đúng ở ba ngách gương; có ký hiệu phân biệt, không chỉ đổi màu."
+   ],
+   "rewardText": "660 vàng + 490 EXP. Mở lựa chọn nội tại khám phá Soi Đường: +1 ô tầm sáng khi dùng biến thể này; không cộng dồn qua mỗi quest.",
+   "stages": [
+    {
+     "type": "clue",
+     "label": "Tìm hình phản chiếu đúng ở ba ngách gương",
+     "target": 3
+    }
+   ],
+   "grants": {
+    "flags": [
+     "pet_trait:soi_duong"
+    ]
+   }
+  },
+  {
+   "id": "SQ-BANDO-02",
+   "kind": "side",
+   "chapter": 4,
+   "episode": "4.2",
+   "region": "crystal_mine",
+   "title": "Ngôi sao dưới lòng đất",
+   "giver": "lam",
+   "minLevel": 18,
+   "prereq": [
+    "MQ04-03",
+    "SQ-BANDO-01"
+   ],
+   "exp": 760,
+   "gold": 1130,
+   "steps": [
+    "Ghép ba mảnh sơ đồ trong mỏ, xoay gương và mở phòng kho báu hình sao."
+   ],
+   "rewardText": "1.130 vàng + 760 EXP. Rương chọn 1 món tím cấp 18 thuộc bộ hợp nghề hoặc 3 trang sách.",
+   "stages": [
+    {
+     "type": "clue",
+     "label": "Ghép ba mảnh sơ đồ trong mỏ",
+     "target": 3
+    },
+    {
+     "type": "rotate",
+     "label": "Xoay gương",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "mirror",
+     "states": 4
+    },
+    {
+     "type": "treasure",
+     "label": "Mở phòng kho báu hình sao",
+     "target": 1,
+     "after": [
+      1
+     ]
+    }
+   ],
+   "grants": {
+    "chest": {
+     "rarity": "rare",
+     "level": 18,
+     "options": [
+      "set:helmet",
+      "set:armor",
+      "set:gloves",
+      "pages:3"
+     ]
+    }
+   }
+  },
+  {
+   "id": "SQ-REN-02",
+   "kind": "side",
+   "chapter": 4,
+   "episode": "4.3",
+   "region": "crystal_mine",
+   "title": "Pha lê giữ được một lời hứa",
+   "giver": "moc",
+   "minLevel": 20,
+   "prereq": [
+    "MQ04-04",
+    "SQ-REN-01"
+   ],
+   "exp": 730,
+   "gold": 980,
+   "steps": [
+    "Dùng chiến tích Cua Pha Lê đã lưu để mở bài thử gương trong xưởng và phục hồi một bản thiết kế."
+   ],
+   "rewardText": "980 vàng + 730 EXP. Mở nhóm công thức tím cấp 20: 6 Mảnh Pha Lê + 1 Lõi Pha Lê và phí theo v1.1 cho công thức mẫu.",
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Mở bài thử gương trong xưởng",
+     "target": 1,
+     "mark": "forge"
+    },
+    {
+     "type": "pickup",
+     "label": "Phục hồi bản thiết kế",
+     "target": 1,
+     "after": [
+      0
+     ]
+    }
+   ],
+   "grants": {
+    "flags": [
+     "recipe:crystal_armor",
+     "recipe:crystal_boots"
+    ]
+   }
+  },
+  {
+   "id": "SQ-CANH-02",
+   "kind": "side",
+   "chapter": 4,
+   "episode": "4.4",
+   "region": "crystal_mine",
+   "title": "Lớp vỏ của lòng tin",
+   "giver": "bear",
+   "minLevel": 20,
+   "prereq": [
+    "MQ04-04",
+    "SQ-CANH-01"
+   ],
+   "exp": 910,
+   "gold": 1370,
+   "steps": [
+    "Bảo vệ gương trong một bài tập với hình vọng Cua Pha Lê rồi ngắt cổng nhiễu của mỏ."
+   ],
+   "rewardText": "1.370 vàng + 910 EXP. Ngoài loot boss chuẩn: lần đầu thêm 2 Mảnh Pha Lê và 1 Huy hiệu Mỏ.",
+   "stages": [
+    {
+     "type": "boss",
+     "label": "Bảo vệ gương trước hình vọng Cua Pha Lê",
+     "target": 1
+    },
+    {
+     "type": "visit",
+     "label": "Ngắt cổng nhiễu của mỏ",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "spawner"
+    }
+   ],
+   "grants": {
+    "stacks": {
+     "mat:crystal_shard": 2,
+     "mat:mine_badge": 1
+    }
+   }
+  },
+  {
+   "id": "SQ-THU-03",
+   "kind": "side",
+   "chapter": 5,
+   "episode": "5.1",
+   "region": "mist_swamp",
+   "title": "Người nhận ở bên kia sương",
+   "giver": "lam",
+   "minLevel": 23,
+   "prereq": [
+    "MQ05-03",
+    "SQ-THU-02"
+   ],
+   "exp": 1180,
+   "gold": 1760,
+   "steps": [
+    "Đối chiếu biển nhà với bản đồ, tìm người nhận khi các hành lang đổi chỗ và trao thư tại Bến Sậy."
+   ],
+   "rewardText": "1.760 vàng + 1.180 EXP. Sách biến thể hợp nghề đã mở gói I, cộng 2 trang sách; không thêm slot kỹ năng.",
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Đối chiếu biển nhà với bản đồ",
+     "target": 3,
+     "mark": "sign"
+    },
+    {
+     "type": "visit",
+     "label": "Trao thư tại Bến Sậy",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "post"
+    }
+   ],
+   "grants": {
+    "pages": 2,
+    "stacks": {
+     "book:variant_1": 1
+    }
+   }
+  },
+  {
+   "id": "SQ-BUON-03",
+   "kind": "side",
+   "chapter": 5,
+   "episode": "5.2",
+   "region": "mist_swamp",
+   "title": "Phiên chợ nổi không thất lạc",
+   "giver": "bong",
+   "minLevel": 22,
+   "prereq": [
+    "MQ05-02",
+    "SQ-BUON-02"
+   ],
+   "exp": 1090,
+   "gold": 2440,
+   "steps": [
+    "Thu hồi ba kiện hàng được đánh dấu tại các nhánh đầm lầy rồi bảo vệ bến qua hai đợt quái."
+   ],
+   "rewardText": "2.440 vàng + 1.090 EXP. Thưởng vàng nhánh buôn cộng thêm 50%; rương chọn 1 phụ kiện tím cấp 22.",
+   "stages": [
+    {
+     "type": "pickup",
+     "label": "Thu hồi ba kiện hàng đánh dấu",
+     "target": 3,
+     "guards": 2
+    },
+    {
+     "type": "defeat",
+     "label": "Bảo vệ bến qua hai đợt quái",
+     "target": 2,
+     "after": [
+      0
+     ]
+    }
+   ],
+   "grants": {
+    "chest": {
+     "rarity": "rare",
+     "level": 22,
+     "options": [
+      "ring",
+      "necklace"
+     ]
+    }
+   }
+  },
+  {
+   "id": "SQ-PET-03",
+   "kind": "side",
+   "chapter": 6,
+   "episode": "6.1",
+   "region": "mist_swamp",
+   "title": "Đốm sáng không cần tỏa thật to",
+   "giver": "titach",
+   "minLevel": 26,
+   "prereq": [
+    "MQ06-01",
+    "SQ-PET-02"
+   ],
+   "exp": 1480,
+   "gold": 2210,
+   "steps": [
+    "Tìm các sinh vật nhỏ cần ánh sáng dịu, đặt đèn ở vị trí phù hợp rồi đưa chúng về vùng an toàn."
+   ],
+   "rewardText": "2.210 vàng + 1.480 EXP. Ngoại hình Sương Nhẹ và biến thể pet báo rương bằng biểu cảm, không chỉ thẳng toàn bộ đường giải.",
+   "stages": [
+    {
+     "type": "rescue",
+     "label": "Đưa sinh vật nhỏ về vùng an toàn",
+     "target": 3,
+     "guards": 1
+    },
+    {
+     "type": "light",
+     "label": "Đặt đèn ánh sáng dịu đúng vị trí",
+     "target": 2
+    }
+   ],
+   "grants": {
+    "flags": [
+     "pet_skin:mist"
+    ]
+   }
+  },
+  {
+   "id": "SQ-BANDO-03",
+   "kind": "side",
+   "chapter": 6,
+   "episode": "6.2",
+   "region": "mist_swamp",
+   "title": "Khu vườn chỉ có trong bóng nước",
+   "giver": "lam",
+   "minLevel": 28,
+   "prereq": [
+    "MQ06-03",
+    "SQ-BANDO-02"
+   ],
+   "exp": 2030,
+   "gold": 3260,
+   "steps": [
+    "Dùng phản chiếu nhận ra lối đi phụ, tắt bẫy theo nhịp và giải câu đố mở rương; có công tắc ánh sáng cục bộ."
+   ],
+   "rewardText": "3.260 vàng + 2.030 EXP. Rương chọn 1 món vàng cấp 28 ở slot thiếu hoặc 1 sách biến thể gói I.",
+   "stages": [
+    {
+     "type": "rotate",
+     "label": "Nhận ra lối phụ bằng phản chiếu",
+     "target": 1,
+     "mark": "mirror",
+     "states": 4
+    },
+    {
+     "type": "visit",
+     "label": "Tắt bẫy theo nhịp",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "switch"
+    },
+    {
+     "type": "treasure",
+     "label": "Giải đố mở rương",
+     "target": 1,
+     "after": [
+      1
+     ]
+    }
+   ],
+   "grants": {
+    "chest": {
+     "rarity": "legendary",
+     "level": 28,
+     "options": [
+      "missing",
+      "book:variant_1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "SQ-REN-03",
+   "kind": "side",
+   "chapter": 6,
+   "episode": "6.3",
+   "region": "mist_swamp",
+   "title": "Áo cho người đi qua sương",
+   "giver": "moc",
+   "minLevel": 30,
+   "prereq": [
+    "MQ06-04",
+    "SQ-REN-02"
+   ],
+   "exp": 1930,
+   "gold": 2880,
+   "steps": [
+    "Tìm ba bản đo luồng sương tại đường phụ đã mở, đưa về và giải mô hình xếp lớp bảo vệ."
+   ],
+   "rewardText": "2.880 vàng + 1.930 EXP. Mở công thức vàng cấp 30: mẫu 12 Mảnh Sương + 2 Lõi Đầm Lầy; thêm biến thể thuộc tính có thể chọn trước.",
+   "stages": [
+    {
+     "type": "pickup",
+     "label": "Tìm ba bản đo luồng sương",
+     "target": 3
+    },
+    {
+     "type": "visit",
+     "label": "Giải mô hình xếp lớp bảo vệ",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "forge"
+    }
+   ],
+   "grants": {
+    "flags": [
+     "recipe:mist_shield"
+    ]
+   }
+  },
+  {
+   "id": "SQ-CANH-03",
+   "kind": "side",
+   "chapter": 6,
+   "episode": "6.4",
+   "region": "mist_swamp",
+   "title": "Mái nấm cho người đi đường",
+   "giver": "bear",
+   "minLevel": 30,
+   "prereq": [
+    "MQ06-04",
+    "SQ-CANH-02"
+   ],
+   "exp": 2310,
+   "gold": 3700,
+   "steps": [
+    "Thắng hình vọng Nấm Khổng Lồ với các vùng trú thay đổi có báo trước, rồi mở một cổng thông khí phụ."
+   ],
+   "rewardText": "3.700 vàng + 2.310 EXP. Ngoài loot boss chuẩn: lần đầu thêm 2 Mảnh Sương, 1 Huy hiệu Đầm Lầy và ngoại hình mái trại nấm.",
+   "stages": [
+    {
+     "type": "boss",
+     "label": "Thắng hình vọng Nấm Khổng Lồ",
+     "target": 1
+    },
+    {
+     "type": "visit",
+     "label": "Mở cổng thông khí phụ",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "spawner"
+    }
+   ],
+   "grants": {
+    "stacks": {
+     "mat:mist_shard": 2,
+     "mat:swamp_badge": 1
+    },
+    "flags": [
+     "camp_skin:mushroom"
+    ]
+   }
+  },
+  {
+   "id": "SQ-THU-04",
+   "kind": "side",
+   "chapter": 7,
+   "episode": "7.1",
+   "region": "gear_citadel",
+   "title": "Tấm thiệp không ghi người nhận",
+   "giver": "lam",
+   "minLevel": 33,
+   "prereq": [
+    "MQ07-03",
+    "SQ-THU-03"
+   ],
+   "exp": 2300,
+   "gold": 3440,
+   "steps": [
+    "Tìm ba dấu trạm thư cổ trong thành phố, ghép địa chỉ và đặt thiệp tại bảo tàng ngoài."
+   ],
+   "rewardText": "3.440 vàng + 2.300 EXP. 3 trang sách và tranh trang trí Lối Về.",
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Tìm ba dấu trạm thư cổ",
+     "target": 3,
+     "mark": "stamp"
+    },
+    {
+     "type": "visit",
+     "label": "Đặt thiệp tại bảo tàng ngoài",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "post"
+    }
+   ],
+   "grants": {
+    "pages": 3,
+    "flags": [
+     "deco:loi_ve"
+    ]
+   }
+  },
+  {
+   "id": "SQ-BUON-04",
+   "kind": "side",
+   "chapter": 7,
+   "episode": "7.2",
+   "region": "gear_citadel",
+   "title": "Xe hàng qua phố xoay",
+   "giver": "bong",
+   "minLevel": 32,
+   "prereq": [
+    "MQ07-02",
+    "SQ-BUON-03"
+   ],
+   "exp": 2170,
+   "gold": 4880,
+   "steps": [
+    "Dùng điểm neo giữ hai đoạn phố, chuyển hàng qua từng chặng rồi mở đường quay về."
+   ],
+   "rewardText": "4.880 vàng + 2.170 EXP. Thưởng vàng nhánh buôn cộng thêm 50%; rương chọn 1 món tím cấp 32 hoặc 4 trang sách.",
+   "stages": [
+    {
+     "type": "anchor",
+     "label": "Dùng điểm neo giữ hai đoạn phố",
+     "target": 2,
+     "mark": "anchor"
+    },
+    {
+     "type": "escort",
+     "label": "Chuyển hàng qua từng chặng",
+     "target": 2,
+     "after": [
+      0
+     ]
+    }
+   ],
+   "grants": {
+    "chest": {
+     "rarity": "rare",
+     "level": 32,
+     "options": [
+      "weapon",
+      "helmet",
+      "armor",
+      "pages:4"
+     ]
+    }
+   }
+  },
+  {
+   "id": "SQ-PET-04",
+   "kind": "side",
+   "chapter": 8,
+   "episode": "8.1",
+   "region": "gear_citadel",
+   "title": "Tiếng tích tắc trong trí nhớ",
+   "giver": "titach",
+   "minLevel": 36,
+   "prereq": [
+    "MQ08-01",
+    "SQ-PET-03"
+   ],
+   "exp": 2710,
+   "gold": 4050,
+   "steps": [
+    "Theo phản ứng của Tí Tách tới ba phòng máy phụ và ghép một tín hiệu ký ức bằng hình."
+   ],
+   "rewardText": "4.050 vàng + 2.710 EXP. Ngoại hình Bánh Răng Nhỏ và một biểu cảm tương tác với Ốc Vít; không mở kỹ năng chiến đấu thứ tư.",
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Theo Tí Tách tới ba phòng máy phụ",
+     "target": 3,
+     "mark": "memory"
+    },
+    {
+     "type": "visit",
+     "label": "Ghép tín hiệu ký ức",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "post"
+    }
+   ],
+   "grants": {
+    "flags": [
+     "pet_skin:gear"
+    ]
+   }
+  },
+  {
+   "id": "SQ-BANDO-04",
+   "kind": "side",
+   "chapter": 8,
+   "episode": "8.2",
+   "region": "gear_citadel",
+   "title": "Căn phòng ở phút thứ mười ba",
+   "giver": "lam",
+   "minLevel": 38,
+   "prereq": [
+    "MQ08-03",
+    "SQ-BANDO-03"
+   ],
+   "exp": 3610,
+   "gold": 5780,
+   "steps": [
+    "Xoay một mặt số có ô số 13 là ký hiệu phòng bí mật; giải chuỗi điểm neo, không chờ 13 phút hay thời gian thật."
+   ],
+   "rewardText": "5.780 vàng + 3.610 EXP. Rương chọn 1 món vàng cấp 38 thuộc bộ hoặc 1 sách biến thể hiện dùng.",
+   "stages": [
+    {
+     "type": "rotate",
+     "label": "Xoay mặt số tới ô 13",
+     "target": 1,
+     "mark": "dial",
+     "states": 16,
+     "goal": 13
+    },
+    {
+     "type": "sequence",
+     "label": "Giải chuỗi điểm neo",
+     "target": 3,
+     "after": [
+      0
+     ],
+     "mark": "anchor"
+    }
+   ],
+   "grants": {
+    "chest": {
+     "rarity": "legendary",
+     "level": 38,
+     "options": [
+      "set:helmet",
+      "set:armor",
+      "set:pants",
+      "book:variant"
+     ]
+    }
+   }
+  },
+  {
+   "id": "SQ-REN-04",
+   "kind": "side",
+   "chapter": 8,
+   "episode": "8.3",
+   "region": "gear_citadel",
+   "title": "Sáu mảnh, một nhịp",
+   "giver": "moc",
+   "minLevel": 40,
+   "prereq": [
+    "MQ08-04",
+    "SQ-REN-03"
+   ],
+   "exp": 3310,
+   "gold": 4950,
+   "steps": [
+    "Tìm bản thiết kế bộ ở phòng phụ Thành Cổ và thử mô hình phối 2/4/6 món tại xưởng."
+   ],
+   "rewardText": "4.950 vàng + 3.310 EXP. Mở công thức vàng/đồ bộ cấp 40: mẫu 16 Mảnh Cơ Khí + 3 Lõi Bánh Răng; không bắt buộc mặc đủ sáu món để nhận.",
+   "stages": [
+    {
+     "type": "pickup",
+     "label": "Tìm bản thiết kế bộ ở phòng phụ",
+     "target": 1
+    },
+    {
+     "type": "visit",
+     "label": "Thử mô hình phối 2/4/6 món tại xưởng",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "forge"
+    }
+   ],
+   "grants": {
+    "flags": [
+     "recipe:citadel_set_armor"
+    ]
+   }
+  },
+  {
+   "id": "SQ-CANH-04",
+   "kind": "side",
+   "chapter": 8,
+   "episode": "8.4",
+   "region": "gear_citadel",
+   "title": "Hiệp sĩ chọn đứng phía nào",
+   "giver": "bear",
+   "minLevel": 40,
+   "prereq": [
+    "MQ08-04",
+    "SQ-CANH-03"
+   ],
+   "exp": 3980,
+   "gold": 6370,
+   "steps": [
+    "Đấu tập với hình vọng Hiệp Sĩ Máy, mở cửa cho các hình nhân đi qua trong khi xử lý đòn khiên."
+   ],
+   "rewardText": "6.370 vàng + 3.980 EXP. Ngoài loot boss chuẩn: lần đầu thêm 2 Mảnh Cơ Khí, 1 Huy hiệu Thành Cổ và biểu cảm chào hiệp sĩ.",
+   "stages": [
+    {
+     "type": "boss",
+     "label": "Đấu tập hình vọng Hiệp Sĩ Máy",
+     "target": 1
+    },
+    {
+     "type": "visit",
+     "label": "Mở cửa cho các hình nhân đi qua",
+     "target": 2,
+     "after": [
+      0
+     ],
+     "mark": "latch"
+    }
+   ],
+   "grants": {
+    "stacks": {
+     "mat:gear_shard": 2,
+     "mat:citadel_badge": 1
+    }
+   }
+  },
+  {
+   "id": "SQ-THU-05",
+   "kind": "side",
+   "chapter": 9,
+   "episode": "9.1",
+   "region": "sun_moon_castle",
+   "title": "Địa chỉ của một lời cảm ơn",
+   "giver": "lam",
+   "minLevel": 43,
+   "prereq": [
+    "MQ09-03",
+    "SQ-THU-04"
+   ],
+   "exp": 3040,
+   "gold": 4060,
+   "steps": [
+    "Đưa bản sao thiệp đến đài phát thư của lâu đài, mở đường cho một bó thư đang mắc ở cổng rồi lưu bản gốc tại trạm."
+   ],
+   "rewardText": "4.060 vàng + 3.040 EXP. Sách biến thể gói II phù hợp nghề, 4 trang sách và ngoại hình hòm thư làng.",
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Đưa bản sao thiệp tới đài phát thư",
+     "target": 1,
+     "mark": "post"
+    },
+    {
+     "type": "defeat",
+     "label": "Mở đường cho bó thư mắc ở cổng",
+     "target": 3,
+     "after": [
+      0
+     ]
+    },
+    {
+     "type": "visit",
+     "label": "Lưu bản gốc tại trạm",
+     "target": 1,
+     "after": [
+      1
+     ],
+     "mark": "station"
+    }
+   ],
+   "grants": {
+    "pages": 4,
+    "flags": [
+     "deco:mailbox"
+    ],
+    "stacks": {
+     "book:variant_2": 1
+    }
+   }
+  },
+  {
+   "id": "SQ-BUON-05",
+   "kind": "side",
+   "chapter": 9,
+   "episode": "9.2",
+   "region": "sun_moon_castle",
+   "title": "Chuyến hàng lên lâu đài",
+   "giver": "bong",
+   "minLevel": 42,
+   "prereq": [
+    "MQ09-02",
+    "SQ-BUON-04"
+   ],
+   "exp": 4360,
+   "gold": 10480,
+   "steps": [
+    "Chọn tuyến cho đoàn tiếp tế, mở hai chốt cổng và bảo vệ hàng ở ba điểm dừng không có đếm ngược bắt buộc."
+   ],
+   "rewardText": "10.480 vàng + 4.360 EXP. Thưởng vàng nhánh buôn cộng thêm 50%; rương chọn 1 phụ kiện vàng cấp 42 và ngoại hình xe Bình Minh.",
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Mở hai chốt cổng",
+     "target": 2,
+     "mark": "latch"
+    },
+    {
+     "type": "escort",
+     "label": "Bảo vệ hàng ở ba điểm dừng",
+     "target": 3,
+     "after": [
+      0
+     ]
+    }
+   ],
+   "grants": {
+    "chest": {
+     "rarity": "legendary",
+     "level": 42,
+     "options": [
+      "ring",
+      "necklace"
+     ]
+    },
+    "flags": [
+     "cart_skin:dawn"
+    ]
+   }
+  },
+  {
+   "id": "SQ-PET-05",
+   "kind": "side",
+   "chapter": 10,
+   "episode": "10.1",
+   "region": "sun_moon_castle",
+   "title": "Nhà không chỉ là nơi bắt đầu",
+   "giver": "titach",
+   "minLevel": 46,
+   "prereq": [
+    "MQ10-01",
+    "SQ-PET-04"
+   ],
+   "exp": 3460,
+   "gold": 4620,
+   "steps": [
+    "Đưa tín hiệu thăm hỏi từ Rồng tới Tí Tách qua một trạm phụ đã ổn định, rồi chọn nơi đặt tổ đèn ở làng."
+   ],
+   "rewardText": "4.620 vàng + 3.460 EXP. Ngoại hình Nhật Nguyệt và tổ đèn ở làng; các nội tại pet là lựa chọn thay thế, không cộng sức mạnh vô hạn.",
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Chuyển tín hiệu thăm hỏi qua trạm phụ",
+     "target": 1,
+     "mark": "post"
+    },
+    {
+     "type": "visit",
+     "label": "Chọn nơi đặt tổ đèn ở làng",
+     "target": 1,
+     "after": [
+      0
+     ],
+     "mark": "station"
+    }
+   ],
+   "grants": {
+    "flags": [
+     "pet_skin:sunmoon",
+     "deco:lamp_nest"
+    ]
+   }
+  },
+  {
+   "id": "SQ-BANDO-05",
+   "kind": "side",
+   "chapter": 10,
+   "episode": "10.2",
+   "region": "sun_moon_castle",
+   "title": "Đường viền thứ năm",
+   "giver": "lam",
+   "minLevel": 48,
+   "prereq": [
+    "MQ10-02",
+    "SQ-BANDO-04"
+   ],
+   "exp": 5630,
+   "gold": 9020,
+   "steps": [
+    "Kết hợp bốn kiểu ký hiệu đã tìm qua các vùng, mở mê cung phụ trong lâu đài và vượt một thủ lĩnh bảo vệ kho."
+   ],
+   "rewardText": "9.020 vàng + 5.630 EXP. Rương chọn 1 phụ kiện vàng cấp 48, sách biến thể gói II và ngoại hình La Bàn Năm Nhịp.",
+   "stages": [
+    {
+     "type": "clue",
+     "label": "Kết hợp bốn kiểu ký hiệu đã tìm",
+     "target": 4
+    },
+    {
+     "type": "elite",
+     "label": "Vượt thủ lĩnh bảo vệ kho",
+     "target": 1,
+     "after": [
+      0
+     ]
+    }
+   ],
+   "grants": {
+    "chest": {
+     "rarity": "legendary",
+     "level": 48,
+     "options": [
+      "ring",
+      "necklace"
+     ]
+    },
+    "flags": [
+     "compass_skin:five"
+    ],
+    "stacks": {
+     "book:variant_2": 1
+    }
+   }
+  },
+  {
+   "id": "SQ-REN-05",
+   "kind": "side",
+   "chapter": 10,
+   "episode": "10.3",
+   "region": "sun_moon_castle",
+   "title": "Lò rèn đón bình minh",
+   "giver": "moc",
+   "minLevel": 50,
+   "prereq": [
+    "MQ10-04",
+    "SQ-REN-04"
+   ],
+   "exp": 0,
+   "gold": 7580,
+   "steps": [
+    "Dùng chiến tích giải cứu Rồng đã lưu, mở phòng thử an toàn ở lâu đài và đưa bản rèn Nhật Nguyệt về xưởng."
+   ],
+   "rewardText": "7.580 vàng + 0 EXP. Mở công thức bạch kim cấp 50: mẫu 20 Mảnh Nhật Nguyệt + 4 Lõi Nhật Nguyệt; nhận huy hiệu ngoại hình thợ rèn, không tặng đủ nguyên liệu miễn phí.",
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Mở phòng thử an toàn ở lâu đài",
+     "target": 1,
+     "mark": "forge"
+    },
+    {
+     "type": "pickup",
+     "label": "Đưa bản rèn Nhật Nguyệt về xưởng",
+     "target": 1,
+     "after": [
+      0
+     ]
+    }
+   ],
+   "grants": {
+    "flags": [
+     "recipe:sunmoon_armor"
+    ]
+   }
+  },
+  {
+   "id": "SQ-CANH-05",
+   "kind": "side",
+   "chapter": 10,
+   "episode": "10.4",
+   "region": "sun_moon_castle",
+   "title": "Người canh giữ cả ngày lẫn đêm",
+   "giver": "bear",
+   "minLevel": 50,
+   "prereq": [
+    "MQ10-04",
+    "SQ-CANH-04"
+   ],
+   "exp": 0,
+   "gold": 9750,
+   "steps": [
+    "Hoàn thành thử thách hình vọng Rồng Nhật Thực với ba giai đoạn có biến thể; không yêu cầu đồ bạch kim."
+   ],
+   "rewardText": "9.750 vàng + 0 EXP. Ngoài loot boss chuẩn: lần đầu thêm 2 Mảnh Nhật Nguyệt, 1 Huy hiệu Nhật Nguyệt và ngoại hình cánh đèn; không EXP ở cấp 50.",
+   "stages": [
+    {
+     "type": "boss",
+     "label": "Hoàn thành thử thách hình vọng Rồng Nhật Thực",
+     "target": 1
+    }
+   ],
+   "grants": {
+    "stacks": {
+     "mat:sunmoon_shard": 2,
+     "mat:sunmoon_badge": 1
+    },
+    "flags": [
+     "wing_skin:lamp"
+    ]
+   }
+  },
+  {
+   "id": "EP01",
+   "kind": "epilogue",
+   "chapter": 10,
+   "episode": "10.0",
+   "region": "village",
+   "title": "Lễ Hội Những Lối Về",
+   "giver": "lam",
+   "minLevel": 50,
+   "prereq": [
+    "MQ10-04"
+   ],
+   "exp": 0,
+   "gold": 0,
+   "steps": [
+    "Trở về làng, xem năm trụ đèn thu nhỏ cùng sáng.",
+    "Gặp những người đã cứu.",
+    "Đặt la bàn hoàn chỉnh lên bàn bản đồ."
+   ],
+   "rewardText": "Danh hiệu Người Mở Lối, trang phục lễ hội và thư viện xem lại các cảnh đã mở. Không thêm chỉ số ngoài cấp 50.",
+   "stages": [
+    {
+     "type": "visit",
+     "label": "Gặp những người đã cứu ở làng",
+     "target": 1
+    }
+   ],
+   "grants": {
+    "flags": [
+     "title:nguoi_mo_loi",
+     "outfit:festival",
+     "library:scenes"
+    ]
+   }
+  }
+ ]
+}

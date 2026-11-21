@@ -1,6 +1,6 @@
 // Bảng lệnh → handler. Tính năng mới đăng ký handler ở đây (hoặc gọi registerCommand từ module của nó).
-import { choosePet, devGrant, rest, starterKit } from './characterCommands';
-import { craftMake, exchangeBadges, workshopUnlock } from './craftCommands';
+import { choosePet, devGrant, playtime, rest, setCartName, setPetSkin, starterKit } from './characterCommands';
+import { craftMake, craftSparkle, exchangeBadges, workshopUnlock } from './craftCommands';
 import {
   applyAutosell,
   buyback,
@@ -13,6 +13,10 @@ import {
 } from './itemCommands';
 import { mazeEnd, mazeSave } from './mazeCommands';
 import { claimReward } from './rewardCommands';
+import { addFireflies, claimBossPick } from './wave1bCommands';
+import { storyMark } from './storyCommands';
+import { cheatApply } from './cheatCommands';
+import { runeCraft, runeEquip, skillLearnVariant, skillSetForm, skillUpgrade } from './skillBookCommands';
 import { buyConsumable, buyOffer, openShop, pinOffer, unpinOffer } from './shopCommands';
 import type { BaseCommand, CommandHandler } from './types';
 
@@ -29,7 +33,13 @@ export function getHandler(type: string): CommandHandler<BaseCommand, unknown> |
 
 registerCommand('character.rest', rest);
 registerCommand('character.starterKit', starterKit);
+registerCommand('character.playtime', playtime);
+registerCommand('character.fireflies', addFireflies);
+registerCommand('boss.pick', claimBossPick);
 registerCommand('pet.choose', choosePet);
+registerCommand('pet.skin', setPetSkin);
+registerCommand('cart.name', setCartName);
+registerCommand('craft.sparkle', craftSparkle);
 registerCommand('dev.grant', devGrant);
 registerCommand('reward.claim', claimReward);
 // E7 · balo & tự bán
@@ -54,3 +64,13 @@ registerCommand('quest.workshopUnlock', workshopUnlock);
 // Mê cung đang dở
 registerCommand('maze.save', mazeSave);
 registerCommand('maze.end', mazeEnd);
+// Cốt truyện ngoài mê cung (EP01)
+registerCommand('story.mark', storyMark);
+// Sách kỹ năng: bậc / biến thể / Ấn (Docs/product/PROPOSAL-SACH.md)
+registerCommand('skill.upgrade', skillUpgrade);
+registerCommand('skill.learnVariant', skillLearnVariant);
+registerCommand('skill.setForm', skillSetForm);
+registerCommand('rune.craft', runeCraft);
+registerCommand('rune.equip', runeEquip);
+// Chế độ kiểm thử (cheat) — bật trong Cài đặt bằng mã
+registerCommand('cheat.apply', cheatApply);

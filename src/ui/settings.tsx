@@ -1,7 +1,13 @@
 // Cài đặt (E14): âm thanh, cỡ chữ, giảm chuyển động, đánh lặp, đổi phím, nhắc nghỉ. Thao tác bằng bàn phím.
+import { ReadAloudRow } from './readAloud';
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
-import { useKeyboardNav, useStore } from './hooks';
+import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
+import { CheatSettings } from './cheats';
+import { ConfigPanelButton } from './configPanel';
+import { ErrorLogPanel } from './errorPanel';
+import { SessionLogPanel } from './logPanel';
+import { APP_VERSION } from '@/app/version';
 
 const ACTIONS: { id: string; name: string; def: string[] }[] = [
   { id: 'up', name: 'Đi lên', def: ['W', 'UP'] },
@@ -39,6 +45,10 @@ export function SettingsScreen({ app }: { app: App }) {
     window.addEventListener('keydown', onKey, { capture: true });
     return () => window.removeEventListener('keydown', onKey, { capture: true });
   }, [rebinding]);
+  const phone = usePhoneLand();
+  const [tab, setTab] = useState<'sound' | 'touch' | 'display' | 'keys' | 'adv'>('sound');
+  // Điện thoại ngang: nhãn có biểu tượng, bỏ chú thích dài.
+  const L = (ic: string, t: string) => (phone ? `${ic} ${t}` : t);
   const slider = (label: string, value: number, set: (v: number) => void, min = 0, max = 1, step = 0.1) => (
     <label class="row setting">
       <span class="grow">{label}</span>
@@ -50,11 +60,148 @@ export function SettingsScreen({ app }: { app: App }) {
     <label class="row setting">
       <span class="grow">
         {label}
-        {note && <small class="muted"> — {note}</small>}
+        {note && !phone && <small class="muted"> — {note}</small>}
       </span>
       <input type="checkbox" data-nav checked={value} onChange={() => set(!value)} />
     </label>
   );
+  const sound = (
+    <>
+      {slider(L('🎵', 'Nhạc'), s.musicVolume, (v) => app.updateSettings({ musicVolume: v }))}
+      {slider(L('🔔', 'Hiệu ứng'), s.sfxVolume, (v) => app.updateSettings({ sfxVolume: v }))}
+      {toggle(L('🔇', 'Tắt tiếng'), s.muted, (v) => app.updateSettings({ muted: v }))}
+      <ReadAloudRow app={app} />
+    </>
+  );
+  const textRows = (
+    <>
+      {slider(L('🔠', 'Cỡ chữ'), s.textScale, (v) => app.updateSettings({ textScale: v }), 0.9, 1.5, 0.1)}
+      {toggle(L('🌀', 'Giảm chuyển động'), s.reduceMotion, (v) => app.updateSettings({ reduceMotion: v }), 'tắt rung màn hình')}
+    </>
+  );
+  const holdRow = toggle(L('⚔️', 'Giữ J để đánh liên tục'), s.holdToAttack, (v) => app.updateSettings({ holdToAttack: v }));
+  const touchRows = (
+    <>
+      <label class="row setting">
+        <span class="grow">
+          {L('📱', 'Nút cảm ứng')} {!phone && <small class="muted">— cần điều khiển và nút trên màn hình</small>}
+        </span>
+        <select data-nav data-testid="touch-setting" value={s.touchControls ?? 'auto'} onChange={(e) => app.updateSettings({ touchControls: (e.target as HTMLSelectElement).value as 'auto' | 'on' | 'off' })}>
+          <option value="auto">Tự động</option>
+          <option value="on">Bật</option>
+          <option value="off">Tắt</option>
+        </select>
+      </label>
+      {s.touchControls !== 'off' && (
+        <>
+          <label class="row setting">
+            <span class="grow">{L('🔘', 'Cỡ nút cảm ứng')}</span>
+            <select data-nav data-testid="touch-size" value={s.touchSize ?? 'M'} onChange={(e) => app.updateSettings({ touchSize: (e.target as HTMLSelectElement).value as 'S' | 'M' | 'L' })}>
+              <option value="S">Nhỏ</option>
+              <option value="M">Vừa</option>
+              <option value="L">Lớn</option>
+            </select>
+          </label>
+          {slider(L('👻', 'Độ đậm nút'), s.touchOpacity ?? 0.85, (v) => app.updateSettings({ touchOpacity: v }), 0.4, 1, 0.05)}
+          {toggle(L('🤚', 'Tay trái'), s.touchLefty ?? false, (v) => app.updateSettings({ touchLefty: v }), 'cần điều khiển bên phải, nút đánh bên trái')}
+        </>
+      )}
+    </>
+  );
+  const hapticsRow = toggle(L('📳', 'Rung khi chạm'), s.haptics ?? true, (v) => app.updateSettings({ haptics: v }), 'rung nhẹ khi bị đánh / dùng kỹ năng (nếu máy hỗ trợ)');
+  const fsRow = document.fullscreenEnabled && (
+    <button class="btn ghost" data-nav onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}))}>
+      {phone ? '⛶ Toàn màn hình' : 'Bật / tắt toàn màn hình'}
+    </button>
+  );
+  const breakRow = (
+    <label class="row setting">
+      <span class="grow">
+        {L('⏰', 'Nhắc nghỉ')} {!phone && <small class="muted">— do phụ huynh đặt</small>}
+      </span>
+      <select data-nav value={s.breakReminderMin} onChange={(e) => app.updateSettings({ breakReminderMin: Number((e.target as HTMLSelectElement).value) })}>
+        <option value={0}>Tắt</option>
+        <option value={20}>Sau 20 phút</option>
+        <option value={30}>Sau 30 phút</option>
+        <option value={45}>Sau 45 phút</option>
+      </select>
+    </label>
+  );
+  const keys = (
+    <>
+      {ACTIONS.map((a) => (
+        <div key={a.id} class="row setting">
+          <span class="grow">{a.name}</span>
+          <button class="chip" data-nav onClick={() => setRebinding(a.id)}>
+            {rebinding === a.id ? 'Bấm phím mới…' : (s.bindings[a.id] ?? a.def).join(' / ')}
+          </button>
+        </div>
+      ))}
+      <button class="btn ghost" data-nav onClick={() => app.updateSettings({ bindings: {} })}>
+        Về phím mặc định
+      </button>
+    </>
+  );
+  const adv = (
+    <>
+      <PlaytestPanel app={app} />
+      <CheatSettings app={app} />
+      <ConfigPanelButton app={app} />
+      <ErrorLogPanel />
+      <SessionLogPanel app={app} />
+      <p class="muted small" data-testid="app-version">Phiên bản {APP_VERSION}</p>
+    </>
+  );
+  const close = (
+    <button class="btn primary" data-nav data-testid="settings-close" onClick={back}>
+      Xong
+    </button>
+  );
+  if (phone) {
+    const TABS = [
+      ['sound', '🔊', 'Âm thanh'],
+      ['touch', '📱', 'Cảm ứng'],
+      ['display', '👁', 'Hiển thị'],
+      ['keys', '⌨️', 'Phím'],
+      ['adv', '🛠', 'Phụ huynh'],
+    ] as const;
+    return (
+      <div class="overlay center dim" ref={ref}>
+        <div class="panel wide settings settings-phone">
+          <div class="settings-bar">
+            <h2>⚙️</h2>
+            <div class="settings-tabs" role="tablist">
+              {TABS.map(([id, ic, name]) => (
+                <button key={id} role="tab" aria-selected={tab === id} aria-label={name} class={`chip ${tab === id ? 'selected' : ''}`} data-nav data-testid={`settings-tab-${id}`} onClick={() => setTab(id)}>
+                  {ic} {name}
+                </button>
+              ))}
+            </div>
+            {close}
+          </div>
+          <div class={`settings-pane ${tab}`}>
+            {tab === 'sound' && sound}
+            {tab === 'touch' && (
+              <>
+                {touchRows}
+                {hapticsRow}
+                {holdRow}
+              </>
+            )}
+            {tab === 'display' && (
+              <>
+                {textRows}
+                {breakRow}
+                {fsRow}
+              </>
+            )}
+            {tab === 'keys' && keys}
+            {tab === 'adv' && adv}
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div class="overlay center dim" ref={ref}>
       <div class="panel wide settings">
@@ -63,44 +210,22 @@ export function SettingsScreen({ app }: { app: App }) {
         <div class="settings-grid">
           <section>
             <h3>Âm thanh</h3>
-            {slider('Nhạc', s.musicVolume, (v) => app.updateSettings({ musicVolume: v }))}
-            {slider('Hiệu ứng', s.sfxVolume, (v) => app.updateSettings({ sfxVolume: v }))}
-            {toggle('Tắt tiếng', s.muted, (v) => app.updateSettings({ muted: v }))}
+            {sound}
             <h3>Hiển thị & hỗ trợ</h3>
-            {slider('Cỡ chữ', s.textScale, (v) => app.updateSettings({ textScale: v }), 0.9, 1.5, 0.1)}
-            {toggle('Giảm chuyển động', s.reduceMotion, (v) => app.updateSettings({ reduceMotion: v }), 'tắt rung màn hình')}
-            {toggle('Giữ J để đánh liên tục', s.holdToAttack, (v) => app.updateSettings({ holdToAttack: v }))}
-            <label class="row setting">
-              <span class="grow">
-                Nhắc nghỉ <small class="muted">— do phụ huynh đặt</small>
-              </span>
-              <select data-nav value={s.breakReminderMin} onChange={(e) => app.updateSettings({ breakReminderMin: Number((e.target as HTMLSelectElement).value) })}>
-                <option value={0}>Tắt</option>
-                <option value={20}>Sau 20 phút</option>
-                <option value={30}>Sau 30 phút</option>
-                <option value={45}>Sau 45 phút</option>
-              </select>
-            </label>
+            {textRows}
+            {holdRow}
+            {touchRows}
+            {hapticsRow}
+            {fsRow}
+            {breakRow}
           </section>
           <section>
             <h3>Phím</h3>
-            {ACTIONS.map((a) => (
-              <div key={a.id} class="row setting">
-                <span class="grow">{a.name}</span>
-                <button class="chip" data-nav onClick={() => setRebinding(a.id)}>
-                  {rebinding === a.id ? 'Bấm phím mới…' : (s.bindings[a.id] ?? a.def).join(' / ')}
-                </button>
-              </div>
-            ))}
-            <button class="btn ghost" data-nav onClick={() => app.updateSettings({ bindings: {} })}>
-              Về phím mặc định
-            </button>
+            {keys}
           </section>
         </div>
-        <PlaytestPanel app={app} />
-        <button class="btn primary" data-nav data-testid="settings-close" onClick={back}>
-          Xong
-        </button>
+        {adv}
+        {close}
       </div>
     </div>
   );

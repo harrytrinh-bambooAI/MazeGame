@@ -3,16 +3,20 @@
 // Quy trình (Input 13.3): tạo sự kiện → ghi vàng/EXP/vật phẩm → phân loại → kiểm bảo vệ → tự bán món đủ điều kiện
 // → ghi giao dịch + tóm tắt "Đã nhặt N món · Giữ X · Tự bán Y · +Z vàng" (14.6).
 import type { LootSourceKind, QuestDifficulty, RarityId, SlotId } from '@/content';
+import { killPatch, petPointsFor } from '../album';
 import { autosellVerdict } from '../autosell/autosell';
 import { clampEnemyLevel, enemyExp, enemyRegion } from '../combat/enemyStats';
 import { bossFlag } from '../craft/craft';
 import { matKey } from '../inventory/keys';
+import { storyFlag, storyStatus } from '../story/story';
 import { sellInto } from '../inventory/selling';
 import { stackName } from '../inventory/query';
-import { itemName, makeItemRecord } from '../items/items';
-import { rollLoot } from '../loot/loot';
+import { itemName, makeItemRecord, pickTemplate, rollItemSpec, type ItemSpec } from '../items/items';
+import { chestPick, milestoneSpecs } from '../story/milestone';
+import { rollEquipment, rollLoot, rollRegionSetPiece } from '../loot/loot';
 import { ChangeSet } from './changeset';
 import { applyExp } from './characterCommands';
+import { expToNext } from '../character/progression';
 import { fail, type BaseCommand, type CommandHandler } from './types';
 
 export type RewardSource =
@@ -22,7 +26,10 @@ export type RewardSource =
   | { kind: 'quest'; key: string; templateId: string; difficulty: QuestDifficulty; regionId: string; level: number }
   /** tier 'treasure' = rương nhiệm vụ/kho báu lớn (bảng 13.2). */
   | { kind: 'chest'; key: string; regionId: string; level: number; tier?: 'normal' | 'treasure' }
-  | { kind: 'boss'; key: string; bossId: string; regionId: string; level: number };
+  /** difficulty: biến thể boss độ khó cao (`boss:<vùng>|d=…`) → EXP ×rewardMul, vàng ×goldMul như hợp đồng. */
+  | { kind: 'boss'; key: string; bossId: string; regionId: string; level: number; difficulty?: QuestDifficulty }
+  /** Hoàn thành nhiệm vụ cốt truyện (Story/): EXP/vàng/quà cố định theo content.story, chỉ một lần mỗi nhân vật. */
+  | { kind: 'story'; key: string; storyId: string; /** Lựa chọn của rương "chọn 1" (một trong grants.chest.options). */ pick?: string };
 
 export interface ClaimRewardCommand extends BaseCommand {
   type: 'reward.claim';
@@ -98,7 +105,9 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
   let exp: number;
   let gold: number;
   let level: number;
-  let lootKind: LootSourceKind;
+  let lootKind: LootSourceKind | null;
+  /** Quà nhiệm vụ cốt truyện: nguồn QUEST, vào thẳng balo, không qua tự bán (bible 7.2 / 15.4). */
+  const questEquip: ItemSpec[] = [];
   let unlockedRegion: string | undefined;
   const stacks: Record<string, number> = {};
   if (src.kind === 'enemy') {
@@ -132,9 +141,13 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     if (!t || !diff || !region?.levelRange) return fail('BAD_REQUEST', `Nhiệm vụ lạ: ${src.templateId}`);
     level = clampEnemyLevel(region, src.level);
     const r = content.quests.reward;
-    exp = Math.round((r.exp.base + r.exp.perLevel * (level - 1)) * diff.rewardMul);
-    gold = Math.round((r.gold.base + r.gold.perLevel * (level - 1)) * diff.rewardMul);
+    const floor10 = (v: number) => Math.floor(v / 10) * 10;
+    gold = Math.round(r.goldShare * floor10((r.gold.a + r.gold.b * level + r.gold.c * level * level) * diff.goldMul));
+    exp = level >= content.progression.maxLevel ? 0 : Math.round(r.expShare * floor10(r.expRate * expToNext(content.progression, level) * diff.rewardMul));
     lootKind = 'treasure';
+    // Mẫu có thưởng "sách" (RQ02/03/06/09/14): trang sách kỹ năng theo độ khó.
+    const pg = r.pages && r.pages.templates.includes(t.id) ? (r.pages.byDifficulty[diff.id] ?? 0) : 0;
+    if (pg > 0) stacks['page:skill'] = (stacks['page:skill'] ?? 0) + pg;
     // Nhớ loại vừa hoàn thành để lần sau không lặp ngay (Input 11.1).
     cs.setFlags([`qlast:${t.id}`], Object.keys(cs.character.flags).filter((f) => f.startsWith('qlast:')));
   } else if (src.kind === 'boss') {
@@ -142,14 +155,17 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     if (!region?.levelRange || region.bossId !== src.bossId) return fail('BAD_REQUEST', `Boss lạ: ${src.bossId}`);
     level = clampEnemyLevel(region, src.level);
     const b = content.loot.boss;
-    exp = Math.round(b.exp.base + b.exp.perLevel * (level - 1));
-    gold = Math.round(b.gold.base + b.gold.perLevel * (level - 1));
+    const bd = content.quests.difficulties.find((d) => d.id === (src.difficulty ?? 'medium'));
+    exp = Math.round((b.exp.base + b.exp.perLevel * (level - 1)) * (bd?.rewardMul ?? 1));
+    gold = Math.round((b.gold.base + b.gold.perLevel * (level - 1)) * (bd?.goldMul ?? 1));
     lootKind = 'boss';
     // Nguyên liệu bảo đảm: ≥ 2 mảnh + huy hiệu; lõi hiếm 20% độc lập với lượt rơi trang bị (Input 16.5).
     const mats = content.materialsByRegion.get(region.id);
     if (mats) {
       const matRng = ctx.rng.fork('boss-mats');
-      stacks[matKey(mats.shard.id)] = matRng.int(b.shards[0], b.shards[1]);
+      // Vùng sau rơi nhiều mảnh hơn (công thức vùng sau cần nhiều mảnh hơn — Docs/balance/BALANCE.md).
+      const extra = b.shardsPerRegion * Math.max(0, region.index - 1);
+      stacks[matKey(mats.shard.id)] = matRng.int(b.shards[0], b.shards[1]) + extra;
       stacks[matKey(mats.badge.id)] = b.badges;
       if (matRng.chance(b.coreChance)) stacks[matKey(mats.core.id)] = 1;
     }
@@ -160,27 +176,90 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
       cs.patchCharacter({ unlockedRegions: [...cs.character.unlockedRegions, next.id] });
       unlockedRegion = next.id;
     }
+  } else if (src.kind === 'story') {
+    const q = content.storyById.get(src.storyId);
+    if (!q) return fail('BAD_REQUEST', `Nhiệm vụ cốt truyện lạ: ${src.storyId}`);
+    if (src.key !== storyFlag(q.id)) return fail('BAD_REQUEST', 'Khóa thưởng cốt truyện sai.');
+    const st = storyStatus(content, view.character, q);
+    if (st === 'need_prereq' || st === 'need_level') return fail('LOCKED', 'Chưa đủ điều kiện nhận nhiệm vụ này.');
+    level = q.minLevel;
+    exp = q.exp;
+    gold = q.gold;
+    lootKind = null; // thưởng cố định, không có lượt rơi ngẫu nhiên
+    const g = q.grants;
+    cs.setFlags([storyFlag(q.id), ...(g.flags ?? [])]);
+    for (const [k, qty] of Object.entries(g.stacks ?? {})) stacks[k] = qty; // khóa dạng "mat:…" / "use:…"
+    const gr = ctx.rng.fork('story-gear');
+    const classId = view.character.classId;
+    for (const slot of g.gear?.slots ?? []) {
+      const t = pickTemplate(content, gr, { level: g.gear!.level, classId, slot: slot as SlotId });
+      if (t) questEquip.push(rollItemSpec(content, gr, { template: t, level: g.gear!.level, rarity: g.gear!.rarity as RarityId, forClass: classId }));
+    }
+    if (g.milestone) {
+      const wId = view.character.equipment.weapon;
+      const wItem = wId ? view.items.get(wId) : undefined;
+      const wt = wItem ? (content.itemTemplates.get(wItem.templateId)?.weaponType ?? null) : null;
+      questEquip.push(...milestoneSpecs(content, g.milestone, classId, wt));
+    }
+    if (g.pages) stacks['page:skill'] = (stacks['page:skill'] ?? 0) + g.pages;
+    if (g.chest) {
+      const opts = g.chest.options;
+      if (!opts?.length) questEquip.push(rollEquipment(content, gr, { level: g.chest.level, rarity: g.chest.rarity as RarityId, classId, forceClass: true }));
+      else {
+        // Rương "chọn 1": chỉ cấp đúng lựa chọn đã chọn (mặc định lựa chọn đầu).
+        const pick = src.pick ?? opts[0]!;
+        if (!opts.includes(pick)) return fail('BAD_REQUEST', 'Lựa chọn rương không hợp lệ.');
+        const r = chestPick(content, gr, view, pick, g.chest.level, g.chest.rarity as RarityId);
+        if (r.spec) questEquip.push(r.spec);
+        for (const [k, n] of Object.entries(r.stacks)) stacks[k] = (stacks[k] ?? 0) + n;
+      }
+    }
   } else {
     return fail('BAD_REQUEST', 'Loại nguồn thưởng lạ.');
   }
 
   cs.markGranted(src.key);
+  // Đợt 3A (thuần trang trí): đếm quái cho Sổ Quái; chiến công cho pet đang đi cùng. Không đổi thưởng.
+  if (src.kind === 'enemy') {
+    const def = content.enemies.get(src.enemyId);
+    cs.patchCharacter(killPatch(cs.character, src.enemyId, !!src.elite || def?.role === 'elite'));
+  }
+  const petId = cs.character.petId;
+  if ((src.kind === 'boss' || src.kind === 'quest') && petId) {
+    const pts = petPointsFor(content, src.kind);
+    cs.patchCharacter({ petDeeds: { ...(cs.character.petDeeds ?? {}), [petId]: (cs.character.petDeeds?.[petId] ?? 0) + pts } });
+  }
   cs.addGold(gold);
-  const levelsGained = applyExp(cs, exp, content.progression);
+  const levelBefore = cs.character.level;
+  const levelsGained = applyExp(cs, exp, content.progression, content);
+  if (src.kind === 'story') {
+    // Nghi thức kỹ năng (MQ04-04/08-04/10-03): người đã đủ cấp từ trước nhận gói ngay khi xong nghi thức.
+    for (const u of content.progression.skillUnlocks) {
+      if (u.story === src.storyId && u.level <= levelBefore) cs.emit({ type: 'character.unlock', unlock: u.unlock });
+    }
+  }
 
   // Đồ rơi: tự nhặt ngay (ghi thẳng vào balo) — hiệu ứng bay về chỉ là hình (LOOT-01).
-  const loot = rollLoot(content, ctx.rng.fork('loot'), { kind: lootKind, level, classId: view.character.classId });
+  const loot = lootKind ? rollLoot(content, ctx.rng.fork('loot'), { kind: lootKind, level, classId: view.character.classId }) : { equipment: [], stacks: {} as Record<string, number> };
+  // Boss: món bảo đảm có `regionSetChance` là món bộ vùng (B10), giữ độ hiếm đã quay.
+  if (src.kind === 'boss' && loot.equipment[0]) {
+    const setRng = ctx.rng.fork('boss-set');
+    if (setRng.chance(content.loot.boss.regionSetChance)) {
+      const piece = rollRegionSetPiece(content, setRng, { regionId: src.regionId, level, rarity: loot.equipment[0].rarity, classId: view.character.classId });
+      if (piece) loot.equipment[0] = piece;
+    }
+  }
   for (const [k, q] of Object.entries(loot.stacks)) stacks[k] = (stacks[k] ?? 0) + q;
   for (const [k, q] of Object.entries(stacks)) cs.addStack(k, q);
 
   const policy = cs.character.autosell;
   const items: RewardItem[] = [];
   let autoSellGold = 0;
-  for (const spec of loot.equipment) {
-    const item = makeItemRecord(spec, { id: ctx.newId(), charId: view.character.id, source: 'DROP', now: ctx.now });
+  for (const [spec, quest] of [...questEquip.map((x) => [x, true] as const), ...loot.equipment.map((x) => [x, false] as const)]) {
+    const item = makeItemRecord(spec, { id: ctx.newId(), charId: view.character.id, source: quest ? 'QUEST' : 'DROP', now: ctx.now });
     cs.putItem(item);
-    // Bảo vệ trước, quy tắc sau — chỉ xét món vừa nhặt; không quét lại balo cũ.
-    const v = policy.enabled ? autosellVerdict(content, cs.character, view.items, item, policy) : null;
+    // Bảo vệ trước, quy tắc sau — chỉ xét món vừa nhặt; không quét lại balo cũ. Quà nhiệm vụ không bao giờ tự bán.
+    const v = policy.enabled && !quest ? autosellVerdict(content, cs.character, view.items, item, policy) : null;
     let soldFor = 0;
     if (v?.sell) {
       soldFor = sellInto(cs, ctx, item, v.gold, true).gold;

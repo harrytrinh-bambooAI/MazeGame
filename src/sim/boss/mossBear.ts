@@ -5,7 +5,7 @@
 // Số liệu [cân bằng]; độ khó cao thêm 1 lần húc & rút nghỉ, không chỉ tăng HP.
 import { Grid, TILE, type Vec } from '../grid';
 import type { World } from '../world';
-import { BossBase, registerBoss, type BossClip, type BossDef } from './base';
+import { BossBase, registerBoss, type BossClip, type BossDef, type BossDifficulty } from './base';
 
 export const MOSS_BEAR = {
   id: 'moss_bear',
@@ -58,6 +58,9 @@ export class MossBear extends BossBase {
   chargeHit = false;
   cannonTargets: Vec[] = [];
   nextMove: 'charge' | 'cannon' = 'charge';
+  /** Độ khó cao: +1 lần húc mỗi giai đoạn (rất khó), +1 vòng pháo, nghỉ ngắn hơn; báo trước giữ nguyên. */
+  private extraCharges = 0;
+  private extraCannon = 0;
 
   constructor(level: number, pos: Vec, spawnId: string) {
     super(MOSS_BEAR, level, pos, spawnId);
@@ -82,9 +85,19 @@ export class MossBear extends BossBase {
     this.chargesLeft = 0;
   }
 
+  protected override onDifficulty(_w: World, d: BossDifficulty) {
+    this.extraCharges = d === 'very_hard' ? 1 : 0;
+    this.extraCannon = 1;
+  }
+
+  /** Nghỉ sau đòn theo độ khó. */
+  private get rest() {
+    return Math.round(MOSS_BEAR.restMs * this.restK * this.restMul);
+  }
+
   protected act(w: World, dt: number) {
     const B = MOSS_BEAR;
-    const h = w.hero;
+    const h = this.target(w);
     const now = w.time;
     const toHero = { x: h.pos.x - this.pos.x, y: h.pos.y - this.pos.y };
     const dist = Math.hypot(toHero.x, toHero.y);
@@ -104,9 +117,13 @@ export class MossBear extends BossBase {
         const step = (B.chargeSpeed * dt) / 1000;
         const before = { ...this.pos };
         const hitWall = w.grid.moveCircle(this.pos, this.radius, this.chargeDir.x * step, this.chargeDir.y * step);
-        if (!this.chargeHit && Math.hypot(h.pos.x - this.pos.x, h.pos.y - this.pos.y) <= this.radius + h.radius) {
-          this.chargeHit = true;
-          w.damageHero(this.atk, before, 420);
+        if (!this.chargeHit) {
+          // Húc trúng bé nào chạm thân boss (đòn húc chỉ trúng một lần mỗi cú).
+          for (const x of w.heroes) {
+            if (x.state === 'down' || Math.hypot(x.pos.x - this.pos.x, x.pos.y - this.pos.y) > this.radius + x.radius) continue;
+            this.chargeHit = true;
+            w.damageHero(this.atk, before, 420, x);
+          }
         }
         const moved = Math.hypot(this.pos.x - before.x, this.pos.y - before.y);
         if (hitWall && moved < step * 0.5) {
@@ -121,28 +138,28 @@ export class MossBear extends BossBase {
             this.beginCharge(w);
           } else {
             this.chargesLeft = 0;
-            this.set('recover', now, B.restMs);
+            this.set('recover', now, this.rest);
           }
         } else if (now >= this.stateUntil) {
           w.clearDangers(this);
-          this.set('recover', now, B.restMs);
+          this.set('recover', now, this.rest);
         }
         return;
       }
       case 'telegraph_slam':
         if (now >= this.stateUntil) {
-          if (Math.hypot(h.pos.x - this.pos.x, h.pos.y - this.pos.y) <= B.slamRadius + h.radius * 0.5) w.damageHero(this.atk, this.pos, 380);
+          for (const x of w.heroes) if (x.state !== 'down' && Math.hypot(x.pos.x - this.pos.x, x.pos.y - this.pos.y) <= B.slamRadius + x.radius * 0.5) w.damageHero(this.atk, this.pos, 380, x);
           w.emit({ type: 'bossSlam', x: this.pos.x, y: this.pos.y });
           this.set('slam', now, 350);
         }
         return;
       case 'slam':
-        if (now >= this.stateUntil) this.set('recover', now, B.restMs);
+        if (now >= this.stateUntil) this.set('recover', now, this.rest);
         return;
       case 'telegraph_cannon':
         if (now >= this.stateUntil) {
           for (const t of this.cannonTargets) {
-            if (Math.hypot(h.pos.x - t.x, h.pos.y - t.y) <= B.cannonRadius + h.radius * 0.5) w.damageHero(this.atk, t, 300);
+            for (const x of w.heroes) if (x.state !== 'down' && Math.hypot(x.pos.x - t.x, x.pos.y - t.y) <= B.cannonRadius + x.radius * 0.5) w.damageHero(this.atk, t, 300, x);
             w.emit({ type: 'bossSpore', x: t.x, y: t.y });
           }
           this.set('vent', now, B.ventMs);
@@ -162,7 +179,8 @@ export class MossBear extends BossBase {
             this.beginCannon(w);
           } else {
             if (this.phase === 2) this.nextMove = 'cannon';
-            this.chargesLeft = this.phase === 2 ? 2 : 1;
+            // Khó: GĐ2 húc 3 lần; rất khó: GĐ1 húc 2, GĐ2 húc 3.
+            this.chargesLeft = (this.phase === 2 ? 2 : 1) + (this.difficulty === 'medium' ? 0 : this.phase === 2 ? 1 : this.extraCharges);
             this.beginCharge(w);
           }
           return;
@@ -177,7 +195,7 @@ export class MossBear extends BossBase {
   }
 
   private beginCharge(w: World) {
-    const h = w.hero;
+    const h = this.target(w);
     const dx = h.pos.x - this.pos.x;
     const dy = h.pos.y - this.pos.y;
     const len = Math.hypot(dx, dy) || 1;
@@ -197,8 +215,8 @@ export class MossBear extends BossBase {
   }
 
   private beginCannon(w: World) {
-    const h = w.hero;
-    const n = 3 + (w.rng.chance(0.5) ? 1 : 0);
+    const h = this.target(w);
+    const n = 3 + (w.rng.chance(0.5) ? 1 : 0) + this.extraCannon;
     // Một vòng đúng chỗ người chơi, các vòng còn lại quanh đó — luôn chừa chỗ trống an toàn.
     this.cannonTargets = [{ ...h.pos }];
     for (let i = 1; i < n; i++) {

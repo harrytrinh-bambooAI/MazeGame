@@ -1,0 +1,134 @@
+{
+  "atlas": "fx_enemies",
+  "bundle": "core",
+  "clips": {
+    "shard": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 2
+    },
+    "rivet": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 2
+    },
+    "spore_ball": {
+      "fps": 10,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 2
+    },
+    "beam": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "repair": {
+      "fps": 14,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "shockwave": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "spore_cloud": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "heal_ring": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "saw": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "emerge": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "transform": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "ward": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "ward_break": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "badge_sun": {
+      "fps": 6,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 2
+    },
+    "badge_moon": {
+      "fps": 6,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 2
+    },
+    "swap": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    }
+  }
+}

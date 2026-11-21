@@ -1,16 +1,12 @@
-// Pet đồng hành (Design/02-nhan-vat/4-pet, DECISIONS: 3 pet người chơi tự chọn, chức năng cốt lõi giống nhau).
-// Khác nhau ở cách di chuyển: Drone bay xuyên góc tường; Cáo chạy theo đường, tụt xa thì dịch chuyển bắt kịp;
-// Rùa trôi chậm bên cạnh. Chung: cộng vùng sáng, báo bí mật gần ("!"), tia hỗ trợ nhẹ. Số liệu [cân bằng].
+// Pet đồng hành (Design/02-nhan-vat/4-pet; PET-01 chốt 2026-10-24: Tí Tách là pet thứ 4). Chức năng cốt lõi giống nhau,
+// khác cách di chuyển: Drone bay xuyên góc tường; Cáo chạy theo đường, tụt xa thì dịch chuyển bắt kịp; Rùa trôi chậm bên cạnh;
+// Tí Tách bay phía trước như dẫn đường. Chung: cộng vùng sáng, báo bí mật gần ("!"), tia hỗ trợ nhẹ.
+// Số liệu ở content `pets.json` [cân bằng].
+import type { PetDef } from '@/content';
 import { Grid, TILE, type Vec } from './grid';
 import type { World } from './world';
 
-export type PetKind = 'drone' | 'fox' | 'turtle';
-
-export const PET_DEFS: Record<PetKind, { name: string; speed: number; light: number; flies: boolean; side: number; behind: number }> = {
-  drone: { name: 'Drone Đom Đóm', speed: 260, light: 2.5, flies: true, side: 0.6, behind: 0.7 },
-  fox: { name: 'Cáo Máy Đèn Lồng', speed: 250, light: 2.5, flies: false, side: 0, behind: 1 },
-  turtle: { name: 'Rùa Pha Lê Hộ Tống', speed: 150, light: 3.5, flies: false, side: 1, behind: 0.2 },
-};
+export type PetKind = string;
 
 export const PET_SECRET_TILES = 5;
 const BEAM_EVERY_MS = 2500;
@@ -31,17 +27,16 @@ export class Pet {
   constructor(
     readonly kind: PetKind,
     start: Vec,
+    readonly def: PetDef,
+    /** Chỗ của chủ (mỗi anh hùng một pet; pet không thu hút quái). */
+    readonly ownerSeat = 0,
   ) {
     this.pos = { ...start };
     this.prev = { ...start };
   }
 
-  get def() {
-    return PET_DEFS[this.kind];
-  }
-
   update(w: World, dt: number) {
-    const h = w.hero;
+    const h = w.heroes[this.ownerSeat]!;
     const d = this.def;
     // Điểm muốn đứng: sau lưng / bên cạnh anh hùng.
     const target = {
@@ -87,7 +82,7 @@ export class Pet {
         this.stateUntil = now + 400;
         this.face(e.pos.x - this.pos.x, e.pos.y - this.pos.y);
         w.emit({ type: 'petBeam', fromX: this.pos.x, fromY: this.pos.y, toX: e.pos.x, toY: e.pos.y });
-        w.hitEnemy(e, Math.max(1, Math.round(h.atk * 0.25)), this.pos, 60, 30);
+        w.hitEnemy(e, Math.max(1, Math.round(h.atk * 0.25)), this.pos, 60, 30, { seat: this.ownerSeat });
       }
     }
   }
@@ -95,7 +90,8 @@ export class Pet {
   /** Báo hướng bí mật gần (rương chưa mở, mảnh bản đồ, thùng vật tư) — chỉ báo, không tự mở. */
   private detectSecrets(w: World) {
     const r = PET_SECRET_TILES * TILE;
-    const near = (t: { tx: number; ty: number }) => Math.hypot(t.tx * TILE + TILE / 2 - w.hero.pos.x, t.ty * TILE + TILE / 2 - w.hero.pos.y) < r;
+    const owner = w.heroes[this.ownerSeat]!;
+    const near = (t: { tx: number; ty: number }) => Math.hypot(t.tx * TILE + TILE / 2 - owner.pos.x, t.ty * TILE + TILE / 2 - owner.pos.y) < r;
     const secrets = [
       ...w.chests.filter((c) => !c.opened && !c.hidden).map((c) => c.spawn),
       ...w.questObjects.filter((o) => (o.kind === 'clue' || o.kind === 'supply') && !w.questDone.has(o.id)),

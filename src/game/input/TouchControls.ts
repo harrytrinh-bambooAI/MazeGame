@@ -1,0 +1,542 @@
+// Lớp nút cảm ứng v2 (D4, Docs/platform/MOBILE.md) — DOM nằm trên canvas để to, đa chạm và chừa vùng tai thỏ.
+// • Cần ảo nổi ở nửa trái (vòng nghỉ mờ chỉ chỗ), cụm phải: J lớn + K/L/Space xếp cung quanh J, E nổi bật khi có thứ
+//   tương tác, bình máu (có số lượng) cạnh E; hàng trên giữa: Dừng · Balo · Gợi ý (đặt vào khe trống giữa hai khung HUD).
+// • Vị trí tính bằng JS theo chiều cao màn (tối thiểu 52px), cỡ Nhỏ/Vừa/Lớn, độ đậm, đổi bên cho tay trái.
+// • Vùng chạm phủ lên HUD: bản đồ nhỏ (chạm = bản đồ lớn) và khung mục tiêu (chạm = mở/thu) — HUD báo vị trí.
+// Ghi vào InputMap — cùng đường với bàn phím.
+import { onSafeAreaChange, safeArea } from '@/app/safeArea';
+import { TOUCH_PATHS } from './actions';
+import type { InputMap } from './InputMap';
+
+export interface SlotView {
+  label: string;
+  /** Khung icon kỹ năng đã cắt sẵn từ atlas (null = chỉ hiện chữ phím). */
+  icon: { id: string; src: CanvasImageSource; x: number; y: number; w: number; h: number } | null;
+  /** Phần hồi chiêu còn lại 0..1. */
+  cd: number;
+  dim: boolean;
+  locked: boolean;
+}
+
+export interface TouchOptions {
+  size: 'S' | 'M' | 'L';
+  opacity: number;
+  lefty: boolean;
+  haptics: boolean;
+}
+
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+type SlotKey = 'J' | 'K' | 'L' | 'SPACE';
+type Hotspot = 'map' | 'objective';
+const DEAD = 0.18;
+const SIZE_K: Record<TouchOptions['size'], number> = { S: 0.86, M: 1, L: 1.18 };
+/** Cỡ nút tối thiểu (CSS px) — D4. */
+export const TB_MIN = 52;
+
+interface Callbacks {
+  onPause: () => void;
+  onBag: () => void;
+  onPotion: () => void;
+  onHint: () => void;
+  onMap: () => void;
+  onMapClose: () => void;
+  onObjective: () => void;
+  /** Nút Giúp (chỉ hiện khi chơi cùng bạn). */
+  onHelp?: () => void;
+}
+
+function union(rs: Rect[]): Rect {
+  const x0 = Math.min(...rs.map((r) => r.x));
+  const y0 = Math.min(...rs.map((r) => r.y));
+  const x1 = Math.max(...rs.map((r) => r.x + r.w));
+  const y1 = Math.max(...rs.map((r) => r.y + r.h));
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+export class TouchControls {
+  private root: HTMLElement;
+  private zone: HTMLElement;
+  private rest: HTMLElement;
+  private base: HTMLElement;
+  private thumb: HTMLElement;
+  private slots = new Map<SlotKey, { el: HTMLElement; label: HTMLElement; canvas: HTMLCanvasElement; icon: string; cd: number }>();
+  private interactEl: HTMLElement;
+  private potionEl: HTMLElement;
+  private potionBadge: HTMLElement;
+  /** Nút Giúp: chỉ có khi chơi cùng bạn (ẩn khi chơi một mình). */
+  private helpEl: HTMLElement;
+  private party = false;
+  private top: HTMLElement[] = [];
+  private hot = new Map<Hotspot, HTMLElement>();
+  private hotRects = new Map<Hotspot, Rect | null>();
+  private mapClose: HTMLElement;
+  private joyPointer = -1;
+  private joyR = 56;
+  private origin = { x: 0, y: 0 };
+  private active = false;
+  private mapOpen = false;
+  private opts: TouchOptions = { size: 'M', opacity: 0.85, lefty: false, haptics: true };
+  /** Khe trống trên cùng (CSS px, giữa khung trạng thái và khung mục tiêu) cho hàng Dừng/Balo/Gợi ý. */
+  private topBand: { x0: number; x1: number } | null = null;
+  private onResize = () => this.layout();
+  private offSafeArea: () => void = () => {};
+  private sa = { t: 0, r: 0, b: 0, l: 0 };
+  private potionCount = -1;
+  private geo = { rest: { x: 0, y: 0, w: 0, h: 0 }, cluster: { x: 0, y: 0, w: 0, h: 0 }, top: { x: 0, y: 0, w: 0, h: 0 } };
+
+  constructor(private input: InputMap, private cb: Callbacks, host: HTMLElement) {
+    this.root = document.createElement('div');
+    this.root.className = 'touch-controls';
+    this.root.dataset['testid'] = 'touch-controls';
+    this.root.hidden = true;
+    this.root.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    this.zone = this.add('div', 'tj-zone');
+    this.zone.dataset['testid'] = TOUCH_PATHS.up;
+    this.rest = this.add('div', 'tj-hint');
+    this.rest.innerHTML = '<i></i><i></i><i></i><i></i>';
+    this.base = this.add('div', 'tj-base');
+    this.thumb = this.add('div', 'tj-thumb');
+    this.base.hidden = this.thumb.hidden = true;
+    this.bindJoystick();
+
+    // Vùng chạm trên HUD (thêm sau vùng cần ảo → nằm trên, chạm không thành kéo cần).
+    for (const [id, testid, label] of [
+      ['map', TOUCH_PATHS.map, 'Bản đồ lớn'],
+      ['objective', 'touch-objective', 'Mở/thu mục tiêu'],
+    ] as const) {
+      const el = this.button('th-hot', testid);
+      el.setAttribute('aria-label', label);
+      el.hidden = true;
+      this.hot.set(id, el);
+      this.hold(el, () => (id === 'map' ? this.cb.onMap() : this.cb.onObjective()), () => {}, 0);
+    }
+
+    const slotDef: [SlotKey, string, string][] = [
+      ['J', 'tb-j', 'J'],
+      ['K', 'tb-k', 'K'],
+      ['L', 'tb-l', 'L'],
+      ['SPACE', 'tb-s', '␣'],
+    ];
+    const testids: Record<SlotKey, string> = { J: TOUCH_PATHS.attack, K: TOUCH_PATHS.skillK, L: TOUCH_PATHS.skillL, SPACE: TOUCH_PATHS.skillSpace };
+    for (const [key, cls, glyph] of slotDef) {
+      const el = this.button(`tb tb-skill ${cls}`, testids[key]);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 64;
+      canvas.className = 'tb-icon';
+      canvas.hidden = true;
+      const k = document.createElement('span');
+      k.className = 'tb-key';
+      k.textContent = glyph;
+      const label = document.createElement('span');
+      label.className = 'tb-label';
+      el.append(canvas, k, label);
+      this.slots.set(key, { el, label, canvas, icon: '', cd: -1 });
+      if (key === 'J') this.hold(el, () => ((this.input.touch.attackHeld = true), this.input.press('attack')), () => (this.input.touch.attackHeld = false), 12);
+      else this.hold(el, () => this.input.press(key), () => {}, 16);
+    }
+    this.interactEl = this.button('tb tb-e', TOUCH_PATHS.interact, 'E', 'Dùng');
+    // Giữ nút E cạnh bạn đã ngã = cứu (đội); một chạm vẫn là tương tác như cũ.
+    this.hold(this.interactEl, () => (this.input.press('interact'), (this.input.touch.interactHeld = true)), () => (this.input.touch.interactHeld = false), 14);
+    this.potionEl = this.button('tb tb-util tb-potion', TOUCH_PATHS.potion, '✚', 'Máu');
+    this.potionBadge = document.createElement('b');
+    this.potionBadge.className = 'tb-badge';
+    this.potionBadge.hidden = true;
+    this.potionEl.append(this.potionBadge);
+    this.hold(this.potionEl, () => this.cb.onPotion(), () => {}, 14);
+    this.helpEl = this.button('tb tb-util tb-help', TOUCH_PATHS.help, '🤝');
+    this.helpEl.hidden = true;
+    this.hold(this.helpEl, () => this.cb.onHelp?.(), () => {}, 14);
+    const pause = this.button('tb tb-util tb-top tb-pause', TOUCH_PATHS.pause, 'II', 'Dừng');
+    this.hold(pause, () => this.cb.onPause(), () => {}, 8);
+    const bag = this.button('tb tb-util tb-top tb-bag', TOUCH_PATHS.bag, '▣', 'Balo');
+    this.hold(bag, () => this.cb.onBag(), () => {}, 8);
+    const hint = this.button('tb tb-util tb-top tb-hint', TOUCH_PATHS.hint, '?', 'Gợi ý');
+    this.hold(hint, () => this.cb.onHint(), () => {}, 8);
+    this.top = [pause, bag, hint];
+
+    // Bản đồ lớn đang mở: cả màn là nút đóng (mọi nút khác ẩn).
+    this.mapClose = this.button('th-map-close', 'touch-map-close');
+    this.mapClose.setAttribute('aria-label', 'Đóng bản đồ');
+    this.hold(this.mapClose, () => this.cb.onMapClose(), () => {}, 0);
+
+    host.append(this.root);
+    window.addEventListener('resize', this.onResize);
+    window.visualViewport?.addEventListener('resize', this.onResize);
+    this.offSafeArea = onSafeAreaChange(this.onResize); // xoay 180° / vào-ra toàn màn hình: tai thỏ đổi bên
+    this.layout();
+  }
+
+  private add<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string) {
+    const el = document.createElement(tag);
+    el.className = cls;
+    this.root.append(el);
+    return el;
+  }
+
+  private button(cls: string, testid: string, glyph?: string, label?: string) {
+    const el = this.add('button', cls);
+    el.type = 'button';
+    el.tabIndex = -1;
+    el.dataset['testid'] = testid;
+    if (glyph) {
+      const k = document.createElement('span');
+      k.className = 'tb-key';
+      k.textContent = glyph;
+      el.append(k);
+    }
+    if (label) {
+      const l = document.createElement('span');
+      l.className = 'tb-label';
+      l.textContent = label;
+      el.append(l);
+    }
+    el.setAttribute('aria-label', label ?? glyph ?? testid);
+    return el;
+  }
+
+  private buzz(ms: number) {
+    if (!ms || !this.opts.haptics) return;
+    try {
+      if (typeof navigator.vibrate === 'function') navigator.vibrate(ms);
+    } catch {
+      // Trình duyệt chặn rung — bỏ qua.
+    }
+  }
+
+  /** Nhấn giữ độc lập từng ngón (pointer capture) — vừa đi vừa đánh được. */
+  private hold(el: HTMLElement, down: () => void, up: () => void, buzz: number) {
+    let id = -1;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (id >= 0) return;
+      id = e.pointerId;
+      try {
+        el.setPointerCapture(id);
+      } catch {
+        /* bỏ qua */
+      }
+      el.classList.add('down');
+      this.buzz(buzz);
+      down();
+    });
+    const end = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      id = -1;
+      el.classList.remove('down');
+      up();
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
+  }
+
+  private bindJoystick() {
+    const z = this.zone;
+    z.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (this.joyPointer >= 0) return;
+      this.joyPointer = e.pointerId;
+      try {
+        z.setPointerCapture(e.pointerId);
+      } catch {
+        /* bỏ qua */
+      }
+      // Đế cần nổi theo ngón, nhưng không tràn ra ngoài mép màn hình.
+      const r = z.getBoundingClientRect();
+      const R = this.joyR;
+      const m = this.sa; // đế cần không chui vào tai thỏ / thanh home
+      const x0 = Math.max(r.left, m.l) + R + 8;
+      const x1 = Math.min(r.right, window.innerWidth - m.r) - R - 8;
+      const y0 = Math.max(r.top, m.t) + R + 8;
+      const y1 = Math.min(r.bottom, window.innerHeight - m.b) - R - 8;
+      this.origin = { x: Math.max(x0, Math.min(x1, e.clientX)), y: Math.max(y0, Math.min(y1, e.clientY)) };
+      this.place(this.base, this.origin.x, this.origin.y);
+      this.place(this.thumb, this.origin.x, this.origin.y);
+      this.base.hidden = this.thumb.hidden = false;
+      this.rest.classList.add('used');
+      this.input.touch.active = true;
+      this.move(e);
+    });
+    z.addEventListener('pointermove', (e) => e.pointerId === this.joyPointer && this.move(e));
+    const end = (e: PointerEvent) => e.pointerId === this.joyPointer && this.releaseJoystick();
+    z.addEventListener('pointerup', end);
+    z.addEventListener('pointercancel', end);
+    z.addEventListener('lostpointercapture', end);
+  }
+
+  private move(e: PointerEvent) {
+    const R = this.joyR;
+    let dx = e.clientX - this.origin.x;
+    let dy = e.clientY - this.origin.y;
+    const len = Math.hypot(dx, dy);
+    if (len > R) {
+      dx = (dx / len) * R;
+      dy = (dy / len) * R;
+    }
+    this.place(this.thumb, this.origin.x + dx, this.origin.y + dy);
+    const n = Math.min(1, len / R);
+    if (n < DEAD) {
+      this.input.touch.mx = this.input.touch.my = 0;
+    } else {
+      this.input.touch.mx = (dx / Math.max(len, 1)) * n;
+      this.input.touch.my = (dy / Math.max(len, 1)) * n;
+    }
+  }
+
+  private place(el: HTMLElement, x: number, y: number) {
+    el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+  }
+
+  private releaseJoystick() {
+    this.joyPointer = -1;
+    this.input.touch.active = false;
+    this.input.touch.mx = this.input.touch.my = 0;
+    this.base.hidden = this.thumb.hidden = true;
+    this.rest.classList.remove('used');
+  }
+
+  /** Lề nút = vùng an toàn (tai thỏ / thanh home / lỗ camera, nguồn chung `safeArea()`) + khoảng thở tối thiểu. */
+  private margins() {
+    const v = safeArea();
+    return { t: Math.max(8, v.t + 4), r: Math.max(14, v.r + 6), b: Math.max(12, v.b + 4), l: Math.max(14, v.l + 6) };
+  }
+
+  private box(el: HTMLElement, cx: number, cy: number, size: number): Rect {
+    const r = { x: Math.round(cx - size / 2), y: Math.round(cy - size / 2), w: Math.round(size), h: Math.round(size) };
+    el.style.width = el.style.height = `${r.w}px`;
+    el.style.left = `${r.x}px`;
+    el.style.top = `${r.y}px`;
+    return r;
+  }
+
+  /** Đặt vị trí mọi nút theo cỡ màn + cài đặt (gọi khi đổi cỡ / xoay / đổi cài đặt). */
+  layout() {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const sa = (this.sa = this.margins());
+    const k = SIZE_K[this.opts.size] ?? 1;
+    // Theo chiều cao màn; cửa sổ hẹp (iPad Split View/Stage Manager) thì theo chiều ngang để hai cụm không chạm nhau.
+    const tb = Math.max(TB_MIN, Math.min(96, Math.min(H, W / 1.5) * 0.15 * k));
+    const J = tb * 1.5;
+    const gap = Math.max(6, tb * 0.12);
+    const side = this.opts.lefty ? -1 : 1; // 1: cụm đánh bên phải
+    const jx = side > 0 ? W - sa.r - J / 2 : sa.l + J / 2;
+    const jy = H - sa.b - J / 2;
+    const r = J / 2 + tb / 2 + gap;
+    // Góc tính từ chiều sang phải, ngược chiều kim đồng hồ (180° = bên trái J); tay trái thì lật ngang.
+    const at = (deg: number) => ({ x: jx + side * r * Math.cos((deg * Math.PI) / 180), y: jy - r * Math.sin((deg * Math.PI) / 180) });
+    this.root.style.setProperty('--tb', `${tb}px`);
+    this.root.style.setProperty('--tb-alpha', String(Math.max(0.35, Math.min(1, this.opts.opacity))));
+    this.root.classList.toggle('lefty', this.opts.lefty);
+
+    const rs: Rect[] = [this.box(this.slots.get('J')!.el, jx, jy, J)];
+    const K = at(180);
+    const L = at(135);
+    const S = at(90);
+    rs.push(this.box(this.slots.get('K')!.el, K.x, K.y, tb));
+    rs.push(this.box(this.slots.get('L')!.el, L.x, L.y, tb));
+    rs.push(this.box(this.slots.get('SPACE')!.el, S.x, S.y, tb));
+    // E: bên ngoài K, cùng hàng đáy, to hơn chút để dễ thấy.
+    const E = tb * 1.08;
+    const ex = K.x - side * (tb / 2 + gap + E / 2);
+    rs.push(this.box(this.interactEl, ex, jy + (J - E) / 2 - tb * 0.08, E));
+    // Bình máu: ngay trên E (trong tầm ngón cái, không đè cung K/L/Space).
+    const P = Math.max(TB_MIN, tb * 0.9);
+    const potionY = jy + (J - E) / 2 - tb * 0.08 - E / 2 - gap - P / 2;
+    rs.push(this.box(this.potionEl, ex, potionY, P));
+    // Nút Giúp (chỉ đội): cột ngay trên bình máu, cùng x — ngoài cung K/L/Space, ngoài cần ảo, dưới hàng Dừng/Balo/Gợi ý. ≥ 56 px.
+    const HB = Math.max(56, tb);
+    const hr = this.box(this.helpEl, ex, potionY - P / 2 - gap - HB / 2, HB);
+    if (this.party) rs.push(hr);
+    this.geo.cluster = union(rs);
+
+    // Hàng trên: Dừng · Balo · Gợi ý — trong khe trống giữa hai khung HUD (HUD báo), mặc định giữa màn.
+    const n = this.top.length;
+    const band = this.topBand ?? { x0: W * 0.3, x1: W * 0.7 };
+    const U = Math.max(TB_MIN, Math.min(tb, (band.x1 - band.x0 - (n - 1) * gap) / n));
+    const rowW = n * U + (n - 1) * gap;
+    let x0 = (band.x0 + band.x1) / 2 - rowW / 2;
+    x0 = Math.max(sa.l, Math.min(W - sa.r - rowW, x0));
+    this.geo.top = union(this.top.map((el, i) => this.box(el, x0 + U / 2 + i * (U + gap), sa.t + U / 2, U)));
+
+    // Cần ảo: nửa màn phía còn lại; vòng nghỉ ở góc dưới.
+    const zoneW = W * 0.5;
+    this.zone.style.left = side > 0 ? '0px' : `${W - zoneW}px`;
+    this.zone.style.width = `${zoneW}px`;
+    this.zone.style.top = '0px';
+    this.zone.style.height = `${H}px`;
+    this.joyR = tb * 0.95;
+    const ring = this.joyR * 2;
+    const rx = side > 0 ? sa.l + 12 + ring / 2 : W - sa.r - 12 - ring / 2;
+    this.geo.rest = this.box(this.rest, rx, H - sa.b - 6 - ring / 2, ring);
+    // Khe trống đáy màn giữa vòng cần ảo và cụm nút → CSS đặt thông báo nhanh (toast) vào đây, không đè nút.
+    const left = side > 0 ? this.geo.rest : this.geo.cluster;
+    const right = side > 0 ? this.geo.cluster : this.geo.rest;
+    const de = document.documentElement.style;
+    de.setProperty('--tc-free-l', `${Math.round(left.x + left.w + 8)}px`);
+    de.setProperty('--tc-free-r', `${Math.round(W - right.x + 8)}px`);
+    this.base.style.width = this.base.style.height = `${ring}px`;
+    this.thumb.style.width = this.thumb.style.height = `${Math.round(tb * 0.9)}px`;
+    this.placeHotspots();
+  }
+
+  private placeHotspots() {
+    for (const [id, el] of this.hot) {
+      const r = this.hotRects.get(id);
+      el.hidden = !r || this.mapOpen;
+      if (!r) continue;
+      el.style.left = `${Math.round(r.x)}px`;
+      el.style.top = `${Math.round(r.y)}px`;
+      el.style.width = `${Math.round(r.w)}px`;
+      el.style.height = `${Math.round(r.h)}px`;
+    }
+  }
+
+  /** Cài đặt người chơi (cỡ/độ đậm/tay trái/rung). */
+  setOptions(o: TouchOptions) {
+    if (o.size === this.opts.size && o.opacity === this.opts.opacity && o.lefty === this.opts.lefty && o.haptics === this.opts.haptics) return;
+    const relayout = o.size !== this.opts.size || o.lefty !== this.opts.lefty;
+    this.opts = { ...o };
+    if (relayout) this.layout();
+    else this.root.style.setProperty('--tb-alpha', String(Math.max(0.35, Math.min(1, o.opacity))));
+  }
+
+  get lefty() {
+    return this.opts.lefty;
+  }
+
+  /** HUD báo khe trống trên cùng (CSS px) để đặt hàng Dừng/Balo/Gợi ý không đè khung. */
+  setTopBand(band: { x0: number; x1: number } | null) {
+    const same = band && this.topBand && Math.abs(band.x0 - this.topBand.x0) < 1 && Math.abs(band.x1 - this.topBand.x1) < 1;
+    if (same || (!band && !this.topBand)) return;
+    this.topBand = band;
+    this.layout();
+  }
+
+  /** HUD báo vị trí (CSS px) bản đồ nhỏ / khung mục tiêu để phủ vùng chạm; null = ẩn. */
+  setHotspot(id: Hotspot, r: Rect | null) {
+    const cur = this.hotRects.get(id);
+    if (cur === r || (cur && r && Math.abs(cur.x - r.x) < 1 && Math.abs(cur.y - r.y) < 1 && Math.abs(cur.w - r.w) < 1 && Math.abs(cur.h - r.h) < 1)) return;
+    this.hotRects.set(id, r);
+    this.placeHotspots();
+  }
+
+  /** Hình học lớp nút (CSS px, tính sẵn ở layout — không đọc DOM): vòng nghỉ cần ảo, cụm nút đánh, hàng nút trên. */
+  geometry(): { rest: Rect; cluster: Rect; top: Rect; lefty: boolean } {
+    return { ...this.geo, lefty: this.opts.lefty };
+  }
+
+  /** Khung (CSS px) các nút đang hiện — HUD tránh đặt bản đồ/chữ dưới các nút này, test kiểm chồng lấn. */
+  buttonRects(): { id: string; r: Rect }[] {
+    return [...this.root.querySelectorAll<HTMLElement>('.tb, .tj-hint')]
+      .filter((el) => !el.hidden)
+      .map((el) => {
+        const b = el.getBoundingClientRect();
+        return { id: el.dataset['testid'] ?? el.className, r: { x: b.left, y: b.top, w: b.width, h: b.height } };
+      });
+  }
+
+  /** Bản đồ lớn mở: ẩn mọi nút, cả màn là nút đóng. */
+  setMapOpen(on: boolean) {
+    if (on === this.mapOpen) return;
+    this.mapOpen = on;
+    this.root.classList.toggle('map-open', on);
+    if (on) {
+      this.releaseJoystick();
+      this.input.touch.attackHeld = false;
+    }
+    this.placeHotspots();
+  }
+
+  /** Hiện/ẩn (ẩn khi có bảng che: tạm dừng, balo, hội thoại…) — ẩn thì nhả mọi ngón. */
+  setActive(on: boolean) {
+    if (on === this.active) return;
+    this.active = on;
+    this.root.hidden = !on;
+    document.body.classList.toggle('touch-on', on);
+    if (on) this.layout();
+    else {
+      this.releaseJoystick();
+      this.input.touch.attackHeld = false;
+      this.input.touch.interactHeld = false;
+      for (const s of this.slots.values()) s.el.classList.remove('down');
+    }
+  }
+
+  setSlot(key: SlotKey, v: SlotView) {
+    const s = this.slots.get(key)!;
+    if (s.label.textContent !== v.label) s.label.textContent = v.label;
+    s.el.classList.toggle('dim', v.dim);
+    s.el.classList.toggle('locked', v.locked);
+    const cd = Math.round(v.cd * 360);
+    if (cd !== s.cd) {
+      s.cd = cd;
+      s.el.style.setProperty('--cd', `${cd}deg`);
+      s.el.classList.toggle('cooling', cd > 0);
+    }
+    const id = v.icon?.id ?? '';
+    if (id !== s.icon) {
+      s.icon = id;
+      s.canvas.hidden = !v.icon;
+      s.el.classList.toggle('has-icon', !!v.icon);
+      if (v.icon) {
+        const g = s.canvas.getContext('2d')!;
+        g.clearRect(0, 0, 64, 64);
+        g.drawImage(v.icon.src, v.icon.x, v.icon.y, v.icon.w, v.icon.h, 0, 0, 64, 64);
+      }
+    }
+  }
+
+  /** Có thứ để tương tác gần đó → nút E sáng, to lên; nhãn ngắn theo việc (Mở/Nói/Gạt…). */
+  setInteractReady(on: boolean, label = 'Dùng') {
+    this.interactEl.classList.toggle('ready', on);
+    const l = this.interactEl.querySelector('.tb-label')!;
+    const want = on ? label : 'Dùng';
+    if (l.textContent !== want) l.textContent = want;
+  }
+
+  /** Bật/tắt nút Giúp (chỉ khi đang chơi cùng bạn). */
+  setParty(on: boolean) {
+    if (on === this.party) return;
+    this.party = on;
+    this.helpEl.hidden = !on;
+    this.layout();
+  }
+
+  /** Trạng thái nút Giúp: sáng khi có bạn trong tầm thiếu máu và còn bình; xám kèm biểu tượng lý do; `cd` = phần hồi chiêu còn lại 0..1. */
+  setHelp(ready: boolean, glyph: string, cd: number) {
+    this.helpEl.classList.toggle('dim', !ready);
+    this.helpEl.classList.toggle('ready', ready);
+    const k = this.helpEl.querySelector('.tb-key')!;
+    if (k.textContent !== glyph) k.textContent = glyph;
+    const deg = Math.round(Math.max(0, Math.min(1, cd)) * 360);
+    this.helpEl.style.setProperty('--cd', `${deg}deg`);
+    this.helpEl.classList.toggle('cooling', deg > 0);
+  }
+
+  /** Số bình máu còn (−1 = không rõ). Hết bình → nút mờ. */
+  setPotionCount(n: number) {
+    if (n === this.potionCount) return;
+    this.potionCount = n;
+    this.potionBadge.hidden = n < 0;
+    this.potionBadge.textContent = n > 99 ? '99+' : String(n);
+    this.potionEl.classList.toggle('dim', n === 0);
+  }
+
+  destroy() {
+    this.setActive(false);
+    window.removeEventListener('resize', this.onResize);
+    window.visualViewport?.removeEventListener('resize', this.onResize);
+    this.offSafeArea();
+    document.documentElement.style.removeProperty('--tc-free-l');
+    document.documentElement.style.removeProperty('--tc-free-r');
+    this.root.remove();
+  }
+}

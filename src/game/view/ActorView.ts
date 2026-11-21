@@ -31,12 +31,12 @@ abstract class BaseView {
   }
 
   /** Phát clip "<atlas>.<clip>.<facing>"; thiếu hướng thì thử 'side' rồi 'down'. Atlas chia trang (<atlas>-0…) vẫn tìm được. */
-  protected play(clipName: string, facing: Facing4, restart = false) {
+  protected play(clipName: string | string[], facing: Facing4, restart = false) {
     if (!this.atlas) return;
     const anims = this.scene.anims;
     const base = this.atlas.replace(/-\d+$/, '');
-    // Thiếu clip (art chưa vẽ) → dùng idle thay vì đứng hình.
-    const key = [clipName, 'idle'].flatMap((c) => [facing, 'side', 'down'].map((f) => `${base}.${c}.${f}`)).find((k) => anims.exists(k));
+    // Thiếu clip (art chưa vẽ) → dùng idle thay vì đứng hình. Nhiều tên = thử lần lượt (vd clip theo giai đoạn trước).
+    const key = [...(Array.isArray(clipName) ? clipName : [clipName]), 'idle'].flatMap((c) => [facing, 'side', 'down'].map((f) => `${base}.${c}.${f}`)).find((k) => anims.exists(k));
     if (!key) return;
     if (key !== this.currentAnim || restart) {
       this.currentAnim = key;
@@ -83,6 +83,33 @@ export class HeroView extends BaseView {
 
   constructor(scene: Phaser.Scene, atlas: string, hero: Hero) {
     super(scene, atlas, 'ph_actor', hero.pos.x, hero.pos.y);
+    this.hpBar = scene.add.graphics().setDepth(DEPTH.fx - 1);
+  }
+
+  private hpBar: Phaser.GameObjects.Graphics;
+  private lastBarKey = '';
+
+  /** Thanh máu trên đầu anh hùng (giống quái, nhưng luôn hiện, rộng hơn, xanh lá → vàng → đỏ khi nguy). */
+  private updateHpBar(h: Hero) {
+    const frac = Math.max(0, Math.min(1, h.hp / (h.maxHp || 1)));
+    const x = Math.round(this.sprite.x - 24);
+    const y = Math.round(this.sprite.y - (this.atlas ? 90 : 60));
+    const key = `${x},${y},${frac.toFixed(3)},${h.state === 'down'}`;
+    if (key === this.lastBarKey) return;
+    this.lastBarKey = key;
+    const g = this.hpBar.clear();
+    if (h.state === 'down') return;
+    const color = frac > 0.5 ? 0x4dff88 : frac > 0.25 ? 0xffd23f : 0xff4d4d;
+    g.fillStyle(0x000000, 0.7).fillRect(x - 2, y - 2, 52, 10);
+    g.fillStyle(0x2a2f45, 1).fillRect(x, y, 48, 6);
+    if (frac > 0) g.fillStyle(color, 1).fillRect(x, y, Math.max(2, 48 * frac), 6);
+    g.fillStyle(0xffffff, 0.25).fillRect(x, y, 48 * frac, 2);
+  }
+
+  override destroy() {
+    this.hpBar.destroy();
+    this.shieldFx?.destroy();
+    super.destroy();
   }
 
   update(h: Hero, alpha: number, now: number) {
@@ -120,6 +147,7 @@ export class HeroView extends BaseView {
     const blinking = now < h.iframesUntil && h.state !== 'down';
     this.sprite.setAlpha(blinking ? (Math.floor(now / 80) % 2 ? 0.45 : 1) : 1);
     this.updateShield(h, now);
+    this.updateHpBar(h);
   }
 
   /** Khiên Sao: lục giác năng lượng trước mặt khi đang bật. */
@@ -155,6 +183,7 @@ export class EnemyView extends BaseView {
   ) {
     super(scene, enemy.def.atlas, 'ph_enemy', enemy.pos.x, enemy.pos.y);
     this.hpBar = scene.add.graphics().setDepth(DEPTH.fx - 1);
+    if (!this.atlas && enemy.def.tint !== undefined) this.sprite.setTint(enemy.def.tint);
     if (enemy.elite) {
       this.sprite.setScale(1.3 / RES);
       this.sprite.preFX?.addGlow(0xffd23f, 4, 0, false, 0.1, 12);
@@ -163,17 +192,21 @@ export class EnemyView extends BaseView {
 
   private shown = 1;
 
-  update(e: Enemy, alpha: number, now: number, visible = true): boolean {
+  update(e: Enemy, alpha: number, now: number, visible = true, shell: readonly ('physical' | 'magic')[] | null = null): boolean {
     if (this.dying) return true;
     this.place(e.prev, e.pos, alpha, e.facing4 === 'side' && e.flipX, now);
     if (e.elite) this.sprite.setScale(1.3 / RES);
     // Ngoài tầm nhìn: ẩn dần; đang báo trước thì vẫn hiện mờ (ban đêm chỉ thấy mắt đỏ + vùng cam).
-    const target = visible ? 1 : e.state === 'telegraph' || e.state === 'attack' ? 0.55 : 0;
+    // Đang chui đất / bay lên: chỉ còn bóng mờ (vòng cam chỗ trồi lên đã hiện).
+    const target = e.hidden ? 0.12 : visible ? 1 : e.state === 'telegraph' || e.state === 'attack' ? 0.55 : 0;
     this.shown += (target - this.shown) * 0.2;
     this.sprite.setAlpha(this.shown);
     if (!e.alive) {
       this.dying = true;
       this.hpBar.destroy();
+      this.wardFx?.setVisible(false);
+      this.shellBadge?.setVisible(false);
+      this.shellSwap?.setVisible(false);
       this.play('defeat', 'down');
       this.scene.tweens.add({
         targets: this.sprite,
@@ -188,7 +221,11 @@ export class EnemyView extends BaseView {
     const anim =
       e.state === 'telegraph' ? 'telegraph' : e.state === 'attack' ? 'attack' : e.state === 'hurt' ? 'hurt' : moving || this.wasMoving ? 'move' : 'idle';
     this.wasMoving = moving;
-    this.play(anim, e.facing4);
+    // Tinh anh biến hình: clip transform (thiếu → telegraph).
+    if (e.state === 'transform') this.play(['transform', 'telegraph'], 'down');
+    else this.play(anim, e.facing4);
+    this.updateWard(e, visible);
+    this.updateShell(e, visible, shell);
     // Thanh máu nhỏ chỉ hiện khi đã mất máu.
     this.hpBar.clear();
     if (e.hp < e.maxHp && visible) {
@@ -200,8 +237,71 @@ export class EnemyView extends BaseView {
     return false;
   }
 
+  private wardFx: Phaser.GameObjects.Sprite | null = null;
+  private shellBadge: Phaser.GameObjects.Sprite | null = null;
+  private shellSwap: Phaser.GameObjects.Sprite | null = null;
+  private shellMode: 'day' | 'night' | null = null;
+  private tintedShell = false;
+
+  /**
+   * Rùa Long Khó: mai đổi theo ngày/đêm. Huy hiệu mặt trời (vàng, chỉ dội đạn vật lý) / mặt trăng (tím, dội cả phép) trên đầu +
+   * mai nhuốm màu tương ứng + clip `swap` một lần khi chuyển. `shell` = loại đạn đang dội (null = quái này không có biến thể Khó).
+   * Thiếu art → chỉ nhuốm màu (và huy hiệu bằng chấm màu).
+   */
+  private updateShell(e: Enemy, visible: boolean, shell: readonly ('physical' | 'magic')[] | null) {
+    if (!shell || !visible || e.hidden) {
+      this.shellBadge?.setVisible(false);
+      if (this.tintedShell) {
+        this.sprite.clearTint();
+        this.tintedShell = false;
+      }
+      if (!shell) this.shellMode = null;
+      return;
+    }
+    const mode = shell.includes('magic') ? 'night' : 'day';
+    const col = mode === 'night' ? 0x9b7bff : 0xffc83d;
+    const key = `fx_enemies.badge_${mode === 'night' ? 'moon' : 'sun'}.side`;
+    if (!this.shellBadge) this.shellBadge = this.scene.add.sprite(0, 0, 'fx_enemies');
+    const b = this.shellBadge;
+    if (this.scene.anims.exists(key)) b.play(key, true).setScale(1 / RES).clearTint();
+    else b.setTexture('ph_dot').setTint(col).setScale(0.9).stop();
+    b.setVisible(true).setAlpha(this.sprite.alpha).setPosition(this.sprite.x, this.sprite.y - (this.atlas ? 108 : 78)).setDepth(this.sprite.depth + 2);
+    // Nhuốm màu mai (nhân với màu gốc): ngày vàng ấm, đêm tím.
+    this.sprite.setTint(mode === 'night' ? 0xb9a2ff : 0xffe08a);
+    this.tintedShell = true;
+    if (this.shellMode && this.shellMode !== mode) {
+      this.scene.events.emit('shellSwap', mode);
+      const swap = 'fx_enemies.swap.side';
+      if (this.scene.anims.exists(swap)) {
+        this.shellSwap ??= this.scene.add.sprite(0, 0, 'fx_enemies');
+        this.shellSwap.setVisible(true).setScale((e.radius * 3.4) / 54 / RES).play(swap).once('animationcomplete', () => this.shellSwap?.setVisible(false));
+      }
+    }
+    this.shellMode = mode;
+    if (this.shellSwap?.visible) this.shellSwap.setPosition(this.sprite.x, this.sprite.y + 48 - 40).setDepth(this.sprite.depth + 1);
+  }
+
+  /** Khiên pha lê (Trụ Cộng Hưởng) bọc quái: lục giác tím quanh thân khi còn khiên. */
+  private updateWard(e: Enemy, visible: boolean) {
+    const on = e.ward > 0 && visible && !e.hidden;
+    if (!on) {
+      this.wardFx?.setVisible(false);
+      return;
+    }
+    if (!this.wardFx) {
+      const key = 'fx_enemies.ward.side';
+      this.wardFx = this.scene.anims.exists(key)
+        ? this.scene.add.sprite(0, 0, 'fx_enemies').play(key).setScale(1 / RES)
+        : this.scene.add.sprite(0, 0, 'ph_dot').setTint(0xb266ff).setAlpha(0.5).setScale(3);
+    }
+    this.wardFx.setVisible(true).setPosition(this.sprite.x, this.sprite.y + 48 - 40).setDepth(this.sprite.depth + 1);
+  }
+
   override destroy() {
     this.hpBar.destroy();
+    this.wardFx?.destroy();
+    this.shellBadge?.destroy();
+    this.shellSwap?.destroy();
     super.destroy();
   }
 }
@@ -215,31 +315,113 @@ export class BossView extends BaseView {
     super(scene, boss.spec.atlas, 'ph_enemy', boss.pos.x, boss.pos.y);
     this.scale = boss.spec.scale ?? 1.5;
     this.sprite.setScale(this.scale / RES);
+    this.tint = boss.spec.tint ?? null;
   }
+
+  private tint: number | null = null;
 
   update(b: BossBase, alpha: number, now: number, visible: boolean) {
     this.place(b.prev, b.pos, alpha, b.facing4 === 'side' && b.flipX, now);
     this.sprite.setScale(this.scale / RES);
     this.sprite.y += 8;
+    if (!this.atlas && this.tint !== null && !this.sprite.isTinted) this.sprite.setTint(this.tint);
     const c = b.clip();
     const restart = b.state !== this.lastState && !!c.restart;
     this.lastState = b.state;
-    this.play(c.name, c.facing ?? b.facing4, restart);
-    const target = visible || b.state !== 'dormant' ? 1 : 0;
+    // Hình dạng theo giai đoạn (art boss vùng có clip <tên>_p2/_p3).
+    const names = b.phase > 1 && !c.name.endsWith(`_p${b.phase}`) ? [`${c.name}_p${b.phase}`, c.name] : [c.name];
+    this.play(names, c.facing ?? b.facing4, restart);
+    const target = (visible || b.state !== 'dormant' ? 1 : 0) * (b.echo ? 0.8 : 1); // hình vọng: hơi trong suốt
     this.shown += (target - this.shown) * 0.2;
     this.sprite.setAlpha(this.shown);
   }
 }
 
 export class PetView extends BaseView {
-  constructor(scene: Phaser.Scene, pet: Pet) {
+  /** Phụ kiện của ngoại hình (atlas `pet_skins`, khung `skin_<id>`) vẽ trên pet; thiếu khung → chỉ tô màu. */
+  private accessory: Phaser.GameObjects.Image | null = null;
+  private headY = -52;
+  /** Chặng "ánh sáng" 0–3 (đợt 3A, thuần hình): to hơn, vệt sáng dài hơn, quầng sáng. Không ảnh hưởng mô phỏng. */
+  private stage = 0;
+  private baseScale: number;
+  private color: number;
+  private trail: { x: number; y: number }[] = [];
+  private glow: Phaser.GameObjects.Graphics;
+
+  constructor(scene: Phaser.Scene, pet: Pet, skin?: { id: string; tint: string }, stage = 0) {
     super(scene, `pet_${pet.kind}`, 'ph_dot', pet.pos.x, pet.pos.y);
-    if (!this.atlas) this.sprite.setTint(pet.kind === 'turtle' ? 0xc08bff : pet.kind === 'fox' ? 0xff7a1a : 0x9bff3c).setScale(1.6 / RES);
+    if (!this.atlas) this.sprite.setTint(Phaser.Display.Color.HexStringToColor(pet.def.color).color).setScale(1.6 / RES);
+    this.baseScale = this.sprite.scaleX;
+    this.color = Phaser.Display.Color.HexStringToColor(pet.def.color).color;
+    this.glow = scene.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
+    if (skin) {
+      // Ngoại hình = tô màu pet + phụ kiện trên đầu (atlas pet_skins); thiếu khung → chỉ tô màu.
+      this.sprite.setTint(Phaser.Display.Color.HexStringToColor(skin.tint).color);
+      if (scene.textures.exists('pet_skins') && scene.textures.get('pet_skins').has(`skin_${skin.id}`))
+        this.accessory = scene.add.image(pet.pos.x, pet.pos.y, 'pet_skins', `skin_${skin.id}`).setScale(1 / RES);
+    }
+    this.headY = pet.def.headY;
+    this.setStage(stage);
+  }
+
+  get currentStage() {
+    return this.stage;
+  }
+
+  /** Đặt chặng: to hơn một chút (+9%/chặng). */
+  setStage(n: number) {
+    this.stage = Math.max(0, Math.min(3, Math.round(n)));
+    this.sprite.setScale(this.baseScale * (1 + 0.09 * this.stage));
+    if (this.accessory) this.accessory.setScale((1 / RES) * (1 + 0.09 * this.stage));
   }
 
   update(p: Pet, alpha: number, now: number) {
     this.place(p.prev, p.pos, alpha, p.facing4 === 'side' && p.flipX, now);
-    if (p.kind !== 'fox' && this.atlas) this.sprite.y -= 6 + Math.sin(now / 300) * 3; // bay / lơ lửng
+    if (p.def.flies || (p.kind !== 'fox' && this.atlas)) this.sprite.y -= 6 + Math.sin(now / 300) * 3; // bay / lơ lửng
     this.play(p.state === 'alert' ? 'alert' : p.state === 'beam' ? 'beam' : p.moving ? 'move' : 'idle', p.state === 'alert' ? 'down' : p.facing4);
+    if (this.accessory) this.accessory.setPosition(this.sprite.x, this.sprite.y + this.headY - 10).setDepth(this.sprite.depth + 1).setVisible(this.sprite.visible).setAlpha(this.sprite.alpha);
+    this.drawGlow(now);
+  }
+
+  /** Vệt sáng + quầng theo chặng (chặng 0: không vẽ gì → giống hệt trước đây). */
+  private drawGlow(now: number) {
+    const g = this.glow;
+    g.clear();
+    if (this.stage === 0 || !this.sprite.visible) {
+      this.trail.length = 0;
+      return;
+    }
+    const cx = this.sprite.x;
+    const cy = this.sprite.y + this.headY * 0.45;
+    const last = this.trail[this.trail.length - 1];
+    if (!last || Math.hypot(cx - last.x, cy - last.y) > 3) this.trail.push({ x: cx, y: cy });
+    const keep = 4 + this.stage * 4; // 8 / 12 / 16 điểm
+    while (this.trail.length > keep) this.trail.shift();
+    g.setDepth(this.sprite.depth - 0.5);
+    const n = this.trail.length;
+    this.trail.forEach((pt, k) => {
+      const f = (k + 1) / n;
+      g.fillStyle(this.color, 0.1 + 0.4 * f * f);
+      g.fillCircle(pt.x, pt.y, 2 + f * (3 + this.stage * 1.5));
+    });
+    const pulse = 0.5 + 0.5 * Math.sin(now / 420);
+    if (this.stage >= 2) {
+      g.fillStyle(this.color, 0.1 + 0.05 * pulse);
+      g.fillCircle(cx, cy, 20 + this.stage * 4);
+    }
+    if (this.stage >= 3) {
+      // Tia lấp lánh quay quanh pet.
+      for (let k = 0; k < 3; k++) {
+        const a = now / 500 + (k * Math.PI * 2) / 3;
+        g.fillStyle(0xffffff, 0.55 + 0.35 * Math.sin(now / 200 + k));
+        g.fillCircle(cx + Math.cos(a) * 26, cy + Math.sin(a) * 18, 2.2);
+      }
+    }
+  }
+
+  override destroy() {
+    this.glow.destroy();
+    this.accessory?.destroy();
+    super.destroy();
   }
 }

@@ -20,7 +20,12 @@ import lootJson from './data/loot.json';
 import shopJson from './data/shop.json';
 import recipesJson from './data/recipes.json';
 import questsJson from './data/quests.json';
+import storyJson from './data/story.json';
+import npcsJson from './data/npcs.json';
+import petsJson from './data/pets.json';
+import albumJson from './data/album.json';
 import { validateEconomy } from './validateEconomy';
+import { buildWithOverrides, fetchFileOverrides, NAMES_FILE_URL, OVERRIDES_FILE_URL, readLocalOverrides, type OverrideResult } from './overrides';
 import {
   ClassSchema,
   CombatSchema,
@@ -42,6 +47,15 @@ import {
   ShopSchema,
   RecipeSchema,
   QuestsSchema,
+  StorySchema,
+  NpcSchema,
+  PetsSchema,
+  AlbumSchema,
+  type AlbumConfig,
+  type NpcDef,
+  type PetsConfig,
+  type StoryConfig,
+  type StoryQuest,
   type ItemTemplate,
   type Itemization,
   type EquipmentSetDef,
@@ -90,6 +104,10 @@ export interface RawContent {
   shop: unknown;
   recipes: unknown;
   quests: unknown;
+  story: unknown;
+  npcs: unknown;
+  pets: unknown;
+  album?: unknown;
 }
 
 /** Bộ nguyên liệu của một vùng (Input 16.4). */
@@ -101,6 +119,8 @@ export interface RegionMaterials {
 
 export interface Content {
   contentVersion: number;
+  /** Mã bật chế độ kiểm thử (meta.json). */
+  cheatUnlockCode: string;
   progression: Progression;
   classes: ReadonlyMap<ClassId, ClassDef>;
   weaponTypes: ReadonlyMap<WeaponType, WeaponTypeDef>;
@@ -124,6 +144,16 @@ export interface Content {
   shop: ShopConfig;
   recipes: ReadonlyMap<string, RecipeDef>;
   quests: QuestsConfig;
+  story: StoryConfig;
+  storyById: ReadonlyMap<string, StoryQuest>;
+  /** NPC theo mã làng/sprite (tên đổi được trong npcs.json hoặc file tên gọi). */
+  npcs: ReadonlyMap<string, NpcDef>;
+  pets: PetsConfig;
+  petById: ReadonlyMap<string, PetsConfig['pets'][number]>;
+  /** Đợt 3A: ngưỡng Sổ Quái, chặng pet, nhịp rèn. */
+  album: AlbumConfig;
+  /** Tên người nói trong thoại kịch bản → tên đang cấu hình (khi đổi tên NPC; thoại giữ nguyên văn, chỉ đổi nhãn người nói). */
+  speakerRename: ReadonlyMap<string, string>;
 }
 
 export class ContentError extends Error {}
@@ -212,6 +242,26 @@ export function buildContent(raw: RawContent): Content {
   const shop = parse('shop', ShopSchema, raw.shop);
   const recipes = byId(parse('recipes', z.array(RecipeSchema), raw.recipes), 'recipes');
   const quests = parse('quests', QuestsSchema, raw.quests);
+  const storyRaw = parse('story', StorySchema, raw.story);
+  const npcs = byId(parse('npcs', z.array(NpcSchema), raw.npcs), 'npcs');
+  // Tên/vai NPC lấy từ npcs.json (một nguồn): người nói trong story.json theo `storyId`.
+  const story = { ...storyRaw, npcs: { ...storyRaw.npcs } };
+  const speakerRename = new Map<string, string>();
+  for (const n of npcs.values()) {
+    if (!n.storyId) continue;
+    const old = storyRaw.npcs[n.storyId]?.name;
+    if (old && old !== n.name) speakerRename.set(old, n.name);
+    story.npcs[n.storyId] = { name: n.name, role: n.role || story.npcs[n.storyId]?.role || '' };
+  }
+  const storyById = byId(story.quests, 'story');
+  const pets = parse('pets', PetsSchema, raw.pets);
+  const petById = byId(pets.pets, 'pets');
+  byId(pets.skins, 'pets.skins');
+  const album = parse('album', AlbumSchema, raw.album ?? albumJson);
+  for (const n of npcs.values()) {
+    if (n.region && !regionById.has(n.region)) errors.push(`NPC ${n.id}: vùng ${n.region} không tồn tại`);
+    if (n.service !== 'none' && !n.at) errors.push(`NPC ${n.id}: thiếu ô đứng trong làng (at)`);
+  }
   const materialsByRegion = new Map<string, RegionMaterials>();
   for (const r of regions) {
     if (!r.levelRange) continue;
@@ -245,6 +295,7 @@ export function buildContent(raw: RawContent): Content {
 
   return {
     contentVersion: meta.contentVersion,
+    cheatUnlockCode: meta.cheatUnlockCode,
     progression,
     classes,
     weaponTypes,
@@ -268,6 +319,13 @@ export function buildContent(raw: RawContent): Content {
     shop,
     recipes,
     quests,
+    story,
+    storyById,
+    npcs,
+    pets,
+    petById,
+    album,
+    speakerRename,
   };
 }
 
@@ -292,10 +350,75 @@ export const RAW_CONTENT: RawContent = {
   shop: shopJson,
   recipes: recipesJson,
   quests: questsJson,
+  story: storyJson,
+  npcs: npcsJson,
+  pets: petsJson,
+  album: albumJson,
 };
 
 let cached: Content | undefined;
-/** Nội dung mặc định của game (kiểm một lần, dùng lại). */
+interface OverrideState {
+  error: string | null;
+  files: string[];
+  /** Các lớp ghi đè đã nạp (file config, localStorage). */
+  layers: unknown[];
+  /** Dữ liệu thô đang dùng (đã gộp). */
+  raw: RawContent;
+}
+let overrideState: OverrideState = { error: null, files: [], layers: [], raw: RAW_CONTENT };
+/** Nội dung của game (kiểm một lần, dùng lại) — đã áp ghi đè nếu main.ts gọi setContentOverrides trước. */
 export function getContent(): Content {
   return (cached ??= buildContent(RAW_CONTENT));
 }
+
+/**
+ * Áp các lớp ghi đè (thứ tự: file config → localStorage) và thay nội dung mà getContent() trả về.
+ * Phải gọi TRƯỚC khi App/service nhận Content (chỗ đã giữ bản cũ sẽ không đổi). Lỗi → dùng dữ liệu gốc, trả `error`.
+ */
+export function setContentOverrides(...layers: unknown[]): OverrideResult {
+  const r = buildWithOverrides(RAW_CONTENT, layers, buildContent);
+  cached = r.content;
+  overrideState = { error: r.error, files: r.files, layers, raw: r.raw };
+  return r;
+}
+
+/** Thử ghi đè mà không đổi nội dung đang dùng (bảng cấu hình: nút "Kiểm tra"). */
+export function tryContentOverrides(...layers: unknown[]): OverrideResult {
+  return buildWithOverrides(RAW_CONTENT, layers, buildContent);
+}
+
+/** Trạng thái ghi đè lần nạp gần nhất (file nào đang bị ghi đè, lỗi nếu có). */
+export function contentOverrideState() {
+  return overrideState;
+}
+
+/** Nạp ghi đè: public/config/ten-goi.json (tên gọi) → public/config/overrides.json → localStorage, rồi áp vào getContent(). Không bao giờ ném lỗi. */
+export async function loadContentOverrides(): Promise<OverrideResult> {
+  const fileErrors: string[] = [];
+  const read = async (url: string) => {
+    try {
+      return await fetchFileOverrides(url);
+    } catch (e) {
+      fileErrors.push(e instanceof Error ? e.message : String(e));
+      return {};
+    }
+  };
+  const [names, file] = await Promise.all([read(NAMES_FILE_URL), read(OVERRIDES_FILE_URL)]);
+  const r = setContentOverrides(names, file, readLocalOverrides());
+  if (fileErrors.length) {
+    const fileError = fileErrors.join('\n');
+    const error = r.error ? `${fileError}\n${r.error}` : `${fileError} (bỏ qua file này)`;
+    overrideState = { ...overrideState, error };
+    return { ...r, error };
+  }
+  return r;
+}
+
+export {
+  applyOverrides,
+  OVERRIDES_STORAGE_KEY,
+  readLocalOverrides,
+  writeLocalOverrides,
+  type ContentOverrides,
+  type OverrideResult,
+} from './overrides';

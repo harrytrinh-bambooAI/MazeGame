@@ -6,3 +6,13 @@ test-results
 playwright-report
 coverage
 *.local
+test-results-touch/
+
+# Nhật ký phiên chơi (dev, Docs/engineering/LOGGING.md)
+logs/
+test-results-stage2/
+
+# Kết quả test các agent, worktree của Claude
+test-results-*/
+.claude/
+*.iml

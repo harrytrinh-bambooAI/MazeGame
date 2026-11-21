@@ -86,7 +86,7 @@ export function validateEconomy(c: EconomyInput): string[] {
 
   // Mỗi độ hiếm có mẫu đồ ở mọi dải cấp hợp lệ (Input 15.3): mọi độ hiếm sinh được từ mọi mẫu,
   // nên kiểm từng cấp × từng ô × từng nghề (vũ khí) có ít nhất một mẫu rơi/bán được.
-  const droppable = c.itemTemplateList.filter((t) => !t.craftOnly);
+  const droppable = c.itemTemplateList.filter((t) => !t.craftOnly && !t.questOnly);
   for (let lv = 1; lv <= maxLevel; lv++) {
     for (const slot of equipSlots) {
       const covers = droppable.filter((t) => t.slot === slot && t.minLevel <= lv && lv <= t.maxLevel);
@@ -113,7 +113,14 @@ export function validateEconomy(c: EconomyInput): string[] {
     for (const slot of s.slots) {
       const def = c.slots.find((x) => x.id === slot);
       if (!def || (!def.inSet && slot !== 'shield')) errors.push(`Bộ ${s.id}: ô ${slot} không thuộc bộ giáp (DECISIONS)`);
+      // Quà mốc / rương "món bộ" / boss bộ vùng tìm mẫu theo tên `set_<bộ>_<ô>`.
+      const t = c.itemTemplateList.find((x) => x.id === `set_${s.id}_${slot}`);
+      if (!t || t.setId !== s.id || t.slot !== slot) errors.push(`Bộ ${s.id}: thiếu mẫu set_${s.id}_${slot}`);
     }
+    // SLOT-01 (A4): bộ chính gồm cả giày và dây chuyền.
+    for (const slot of c.slots.filter((x) => x.inSet)) if (!s.slots.includes(slot.id)) errors.push(`Bộ ${s.id}: thiếu ô ${slot.id}`);
+    if (!s.classAffinity && !s.regionId) errors.push(`Bộ ${s.id}: cần classAffinity (bộ nghề) hoặc regionId (bộ vùng)`);
+    if (s.regionId && !c.regionById.has(s.regionId)) errors.push(`Bộ ${s.id}: vùng ${s.regionId} lạ`);
   }
 
   // ── Bảng tỉ lệ: mỗi hàng cộng 100%
@@ -146,6 +153,19 @@ export function validateEconomy(c: EconomyInput): string[] {
     }
     for (const m of Object.keys(r.materials)) if (!c.materials.has(m)) errors.push(`${where}: nguyên liệu ${m} lạ`);
     if (!r.tutorial && r.feeRate < it.price.sellRate) errors.push(`${where}: phí craft < giá bán lại → có vòng lặp tạo vàng (Input 17.2)`);
+    if (r.unlockFlag && (!r.unlockFlag.startsWith('recipe:') || !c.recipes.has(r.unlockFlag.slice(7))))
+      errors.push(`${where}: cờ mở ${r.unlockFlag} phải là "recipe:<công thức có thật>"`);
+  }
+
+  // B9: vùng 2–5 có công thức vũ khí + đủ món bộ vùng ở xưởng.
+  const outIds = (r: RecipeDef) => ('templateId' in r.output ? [r.output.templateId] : Object.values(r.output.byClass));
+  const crafted = new Set([...c.recipes.values()].flatMap(outIds));
+  for (const s of c.sets.values()) {
+    const reg = s.regionId ? c.regionById.get(s.regionId) : undefined;
+    if (!reg || reg.index < 2) continue;
+    for (const slot of s.slots) if (!crafted.has(`set_${s.id}_${slot}`)) errors.push(`Bộ vùng ${s.id}: chưa có công thức cho ô ${slot}`);
+    const weapons = [...c.recipes.values()].filter((r) => 'byClass' in r.output && Object.values(r.output.byClass).some((tid) => templates.get(tid)?.weaponType) && r.level === reg.levelRange?.[1]);
+    if (weapons.length === 0) errors.push(`Vùng ${reg.id}: chưa có công thức vũ khí cấp ${reg.levelRange?.[1]}`);
   }
 
   // ── Nhiệm vụ xưởng

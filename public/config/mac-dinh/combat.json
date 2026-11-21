@@ -1,0 +1,145 @@
+{
+  "minTelegraphMs": 600,
+  "hero": {
+    "radius": 14,
+    "iframesMs": 1000,
+    "knockbackSpeed": 340,
+    "knockbackMs": 150,
+    "inputBufferMs": 150,
+    "respawnMs": 1400
+  },
+  "sword": {
+    "range": 74,
+    "arcDeg": 150,
+    "windupMs": 140,
+    "recoverMs": 220,
+    "moveFactor": 0.35,
+    "knockback": 300,
+    "hitstopMs": 60,
+    "damageMul": 1
+  },
+  "enemyHurtStunMs": 260,
+  "enemyKnockbackMs": 140,
+  "trap": {
+    "hiddenMs": 1600,
+    "warnMs": 700,
+    "activeMs": 600,
+    "retractMs": 300,
+    "damagePctMaxHp": 0.12
+  },
+  "chestGold": {
+    "base": 20,
+    "perLevel": 6
+  },
+  "chestExp": {
+    "base": 30,
+    "perLevel": 12
+  },
+  "hammer": {
+    "range": 86,
+    "arcDeg": 200,
+    "windupMs": 333,
+    "recoverMs": 340,
+    "moveFactor": 0.2,
+    "knockback": 420,
+    "hitstopMs": 90,
+    "damageMul": 1.35
+  },
+  "_note_ranged": "Đánh thường tầm xa theo vũ khí (bảng Hoạt ảnh: cung 6·14 nhả k3, súng 4·18 nhả k1, gậy 6·14 nhả k3, quyền trượng 8·12 nhả k4). Tốc độ đạn, tầm, hệ số sát thương [cân bằng]. Nỏ dùng thông số cung, pháo tia sáng dùng quyền trượng cho tới khi có art riêng.",
+  "ranged": {
+    "bow": {
+      "windupMs": 214,
+      "recoverMs": 214,
+      "moveFactor": 0.45,
+      "projectileSpeed": 560,
+      "rangeTiles": 7,
+      "radius": 7,
+      "damageMul": 1,
+      "fx": "arrow"
+    },
+    "gun": {
+      "windupMs": 56,
+      "recoverMs": 170,
+      "moveFactor": 0.6,
+      "projectileSpeed": 640,
+      "rangeTiles": 6,
+      "radius": 6,
+      "damageMul": 0.65,
+      "fx": "gun_bolt"
+    },
+    "wand": {
+      "windupMs": 214,
+      "recoverMs": 214,
+      "moveFactor": 0.45,
+      "projectileSpeed": 400,
+      "rangeTiles": 6,
+      "radius": 9,
+      "damageMul": 1,
+      "fx": "light_orb"
+    },
+    "scepter": {
+      "windupMs": 333,
+      "recoverMs": 333,
+      "moveFactor": 0.3,
+      "projectileSpeed": 320,
+      "rangeTiles": 7,
+      "radius": 14,
+      "damageMul": 1.5,
+      "fx": "light_orb_big"
+    }
+  },
+  "shieldBlock": {
+    "frontArcDeg": 120,
+    "damageTaken": 0.5,
+    "_note": "Có khiên + không đang đánh + đòn trực diện → tự đỡ, nhận 50% [cân bằng] (DECISIONS: clip block thay hurt)."
+  },
+  "manaRegenPerSec": 2,
+  "gear": {
+    "_note": "Chỉ số phụ + hiệu ứng 6 món bộ nghề trong sim (Docs/balance/BALANCE.md). Trần: giảm hồi chiêu ≤ 40%, giảm mana ≤ 50%, sát thương đạn ≤ +100%, hồi mana từ đồ ≤ +6/giây (đồ Huyền thoại cấp 50 cộng tới ~13/giây → mana gần như vô hạn). Khiên định kỳ giữ shieldMs; xuyên: đạn đánh thường xuyên +1 quái, sát thương sau xuyên ×value (≥ pierceMinMul); phép hỗ trợ: sao rơi atk × value × bonusSpellAtkMul [cân bằng].",
+    "cdrCap": 0.4,
+    "skillCostCap": 0.5,
+    "rangedDamageCap": 1,
+    "manaRegenCap": 6,
+    "shieldMs": 5000,
+    "pierceMinMul": 0.3,
+    "bonusSpellAtkMul": 4,
+    "bonusSpellRangeTiles": 7,
+    "bonusSpellRadiusTiles": 0.9
+  },
+  "dayNight": {
+    "dayMs": 300000,
+    "nightMs": 300000,
+    "transitionMs": 45000,
+    "dayRadius": 9,
+    "nightRadius": 4.5,
+    "warnMs": 20000
+  },
+  "_note_bossScale": "Hệ số nhân HP/Tấn công/Phòng thủ boss theo id so với số gốc trong sim/boss (cân bằng cấp 10–50, Docs/balance/BALANCE.md) [cân bằng].",
+  "bossScale": {
+    "moss_bear": {
+      "hp": 4.5,
+      "atk": 1.6,
+      "def": 1
+    },
+    "crystal_crab": {
+      "hp": 2,
+      "atk": 2.4,
+      "def": 1
+    },
+    "giant_mushroom": {
+      "hp": 4.5,
+      "atk": 3.6,
+      "def": 1
+    },
+    "mech_knight": {
+      "hp": 2.7,
+      "atk": 4,
+      "def": 1
+    },
+    "eclipse_dragon": {
+      "hp": 2.9,
+      "atk": 4.3,
+      "def": 1
+    }
+  }
+}

@@ -12,6 +12,20 @@ export function sanitizeName(name: string): string {
   return name.replace(/\s+/g, ' ').trim().slice(0, 24);
 }
 
+/** Khóa so trùng tên người chơi: bỏ khoảng trắng thừa, không phân biệt hoa/thường (giữ dấu: "Bảo" ≠ "Bao"). */
+export function nameKey(name: string): string {
+  return sanitizeName(name).normalize('NFC').toLocaleLowerCase('vi');
+}
+
+/** Lỗi tên người chơi (để trống / trùng) — câu báo tiếng Việt, hoặc null nếu dùng được. */
+export function nameProblem(name: string, existing: readonly { id: string; name: string }[], exceptId?: string): string | null {
+  const clean = sanitizeName(name);
+  if (!clean) return 'Hãy nhập tên người chơi.';
+  const key = nameKey(clean);
+  const other = existing.find((c) => c.id !== exceptId && nameKey(c.name) === key);
+  return other ? `Đã có người chơi tên "${other.name}" — chọn tên khác nhé.` : null;
+}
+
 export function newCharacter(content: Content, input: NewCharacterInput, id: string, now: number): CharacterRecord {
   const cls = content.classes.get(input.classId);
   if (!cls) throw new Error(`Nghề không tồn tại: ${input.classId}`);

@@ -1,0 +1,303 @@
+// Ván chơi chung headless: một host (World chuẩn) + hai client (World phản chiếu) qua relay giả trong bộ nhớ (src/net/fake.ts).
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getContent } from '@/content';
+import { skillsFor } from '@/domain/character/skills';
+import { referenceHeroGear, referenceHeroStats } from '@/domain/testing/heroes';
+import { FakeNetwork } from '@/net/fake';
+import { LanSession } from '@/net/session';
+import { SeatSummary } from '@/net/protocol';
+import { parseAsciiLevel } from '@/sim/level';
+import { resolveLevel } from '@/sim/resolveLevel';
+import type { HeroInput, SimEvent } from '@/sim/types';
+import { World } from '@/sim/world';
+import { ClientLink, HostLink, partyInfoFromSession } from './link';
+import { baseOf, seatFromBase, seatFromSummary } from './summary';
+
+const content = getContent();
+const flush = async () => {
+  for (let i = 0; i < 25; i++) await Promise.resolve();
+};
+const CLASSES = ['guardian', 'ranger', 'mage'] as const;
+const WEAPON = { guardian: 'sword', ranger: 'bow', mage: 'wand' } as const;
+const LEVEL = 'gen:forest:link1';
+const LV = 10;
+
+function summaryOf(cls: (typeof CLASSES)[number]): SeatSummary {
+  const sk = skillsFor(content, cls, LV);
+  const gear = referenceHeroGear(content, cls, LV);
+  return SeatSummary.parse({
+    stats: referenceHeroStats(content, cls, LV),
+    weapon: WEAPON[cls],
+    shield: cls === 'guardian',
+    pet: null,
+    skills: Object.fromEntries(Object.entries(sk).map(([k, s]) => [k, { id: s.id, classId: s.classId, name: s.name, key: s.key, unlock: s.unlock, manaCost: s.manaCost, cooldownMs: s.cooldownMs, castMs: s.castMs, behavior: s.behavior, params: s.params, desc: s.desc }])),
+    gear: { rangedDamage: gear.rangedDamage, skillCost: gear.skillCost, cdr: gear.cdr, manaRegen: gear.manaRegen, specials: gear.specials },
+    potionPct: 0.35,
+  });
+}
+
+const idle: HeroInput = { mx: 0, my: 0, attack: false, interact: false };
+
+interface Rig {
+  net: FakeNetwork;
+  sessions: LanSession[];
+  host: HostLink;
+  clients: ClientLink[];
+  hostWorld: World;
+  mirrors: World[];
+  now: { t: number };
+  events: SimEvent[][];
+  hostEvents: SimEvent[];
+  hist: { t: number; pos: { x: number; y: number }[] }[];
+  /** Một bước sim ở host + một khung hình ở mỗi client. */
+  tick(opts?: { host?: HeroInput; clients?: (HeroInput | null)[]; revive?: boolean[] }): Promise<void>;
+}
+
+const ARENA = ['#'.repeat(40), ...Array.from({ length: 14 }, (_, i) => (i === 6 ? '#.....P' + '.'.repeat(26) + '#' : '#' + '.'.repeat(38) + '#')), '#'.repeat(40)];
+
+async function rig(open = false): Promise<Rig> {
+  const net = new FakeNetwork();
+  const now = { t: 1000 };
+  const sums = CLASSES.map(summaryOf);
+  const profile = (i: number) => ({ cls: CLASSES[i]!, g: 'm' as const, n: ['Bơ', 'Sữa', 'Kem'][i]!, lv: LV });
+  const sessions = CLASSES.map((_, i) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: profile(i), summary: sums[i], pingMs: 1000, graceMs: 20_000 }));
+  sessions[0]!.create();
+  await flush();
+  for (const s of sessions.slice(1)) {
+    s.join(sessions[0]!.room.code!);
+    await flush();
+    s.setReady(true);
+    await flush();
+  }
+  const members = sessions[0]!.room.members;
+  expect(members.every((m) => m.sum)).toBe(true); // hồ sơ + tóm tắt của mọi bạn đã tới host
+  const mk = () => (open ? parseAsciiLevel('t', 'forest', LV, ARENA) : resolveLevel(content, LEVEL, LV).level);
+  const level = mk();
+  const start = { level: LEVEL, lv: LV, seed: 'link-seed', seats: sums.map(baseOf) };
+  expect(sessions[0]!.start(start)).toBe(true);
+  await flush();
+  const infos = sessions.map((s) => partyInfoFromSession(s)!);
+  expect(infos.every((i) => i && i.start.seed === 'link-seed')).toBe(true);
+  const hostSums = infos[0]!.party.map((ls) => sessions[0]!.room.members.find((m) => m.seat === ls)!.sum);
+  const hostWorld = new World(level, content, { seed: start.seed, party: hostSums.map((s) => seatFromSummary(s!)) });
+  const clock = { now: () => now.t };
+  const host = new HostLink(sessions[0]!, infos[0]!, hostSums, clock);
+  host.attach(hostWorld);
+  const mirrors: World[] = [];
+  const clients: ClientLink[] = [];
+  for (const i of [1, 2]) {
+    const m = new World(mk(), content, { seed: start.seed, party: start.seats.map(seatFromBase) });
+    const c = new ClientLink(sessions[i]!, infos[i]!, clock);
+    c.attach(m);
+    mirrors.push(m);
+    clients.push(c);
+  }
+  await flush();
+  const events: SimEvent[][] = [[], []];
+  const hostEvents: SimEvent[] = [];
+  const hist: Rig['hist'] = [];
+  const r: Rig = {
+    net,
+    sessions,
+    host,
+    clients,
+    hostWorld,
+    mirrors,
+    now,
+    events,
+    hostEvents,
+    hist,
+    async tick(o = {}) {
+      now.t += 1000 / 60;
+      if (!host.paused) {
+        hostWorld.step(host.inputs(o.host ?? idle));
+        hostEvents.push(...hostWorld.drainEvents());
+        host.afterStep();
+        hist.push({ t: hostWorld.time, pos: hostWorld.heroes.map((h) => ({ x: h.pos.x, y: h.pos.y })) });
+      }
+      if (hostWorld.tick % 3 === 0) await flush();
+      clients.forEach((c, i) => {
+        events[i]!.push(...c.frame(1000 / 60));
+        const inp = o.clients?.[i];
+        if (inp !== undefined && inp !== null) c.push(inp, !!o.revive?.[i]);
+        else c.push(idle, !!o.revive?.[i]);
+      });
+    },
+  };
+  return r;
+}
+
+const histAt = (r: Rig, t: number) => {
+  const h = r.hist;
+  let lo = 0;
+  for (let i = 0; i < h.length; i++) if (h[i]!.t <= t) lo = i;
+  const a = h[lo]!;
+  const b = h[Math.min(lo + 1, h.length - 1)]!;
+  const k = b.t > a.t ? (t - a.t) / (b.t - a.t) : 0;
+  return a.pos.map((p, i) => ({ x: p.x + (b.pos[i]!.x - p.x) * k, y: p.y + (b.pos[i]!.y - p.y) * k }));
+};
+
+describe('chơi chung 3 người · host + 2 client trên relay giả', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('client nhận ảnh đầy đủ, World phản chiếu theo sát host (nội suy trễ ~100 ms) và cạnh lên đánh/tương tác đến đúng một lần', async () => {
+    const r = await rig();
+    for (let i = 0; i < 20; i++) await r.tick();
+    expect(r.clients.every((c) => c.ready)).toBe(true);
+    // Client 1 đi sang phải, client 2 đi xuống; host đi trái. Client 1 bấm đánh MỘT lần (cạnh lên).
+    let attackSent = false;
+    for (let i = 0; i < 240; i++) {
+      const c1: HeroInput = { mx: 1, my: 0, attack: !attackSent && i === 60, interact: false };
+      if (i === 60) attackSent = true;
+      await r.tick({ host: { ...idle, mx: -1 }, clients: [c1, { ...idle, my: 1 }] });
+    }
+    const h1 = r.hostWorld.heroes[1]!;
+    const h2 = r.hostWorld.heroes[2]!;
+    expect(h1.pos.x).toBeGreaterThan(r.hostWorld.heroes[0]!.pos.x);
+    // đánh: đúng một sự kiện heroAttack của chỗ 1 (host nhận 1 cạnh lên, giữ tới khi sim dùng)
+    expect(r.hostEvents.filter((e) => e.type === 'heroAttack' && e.seat === 1).length).toBe(1);
+    // World phản chiếu: các bạn khác khớp host tại thời điểm hiển thị (trong 8 px); chính mình bám ảnh mới nhất (trong 60 px).
+    r.clients.forEach((c, i) => {
+      const m = r.mirrors[i]!;
+      const expected = histAt(r, m.time);
+      m.heroes.forEach((h, seat) => {
+        const tol = seat === i + 1 ? 60 : 8;
+        expect(Math.hypot(h.pos.x - expected[seat]!.x, h.pos.y - expected[seat]!.y), `client ${i + 1} thấy chỗ ${seat}`).toBeLessThan(tol);
+      });
+      expect(m.hero).toBe(m.heroes[i + 1]); // viewSeat = chỗ của mình
+      expect(c.state()).toBe('ok');
+    });
+    // Sự kiện tới client (cho âm thanh/hiệu ứng): thấy cú đánh của chỗ 1 ở cả hai client
+    for (const evs of r.events) expect(evs.some((e) => e.type === 'heroAttack' && e.seat === 1)).toBe(true);
+    expect(h2.pos.y).toBeGreaterThan(h1.pos.y - 1e3);
+    // băng thông thực của host
+    const secs = r.hostWorld.time / 1000;
+    console.log(`HOST ${Math.round(r.host.stats.bytes / secs / 1024 * 10) / 10} KB/s phát (1 tin '*' → relay nhân 2), max ${r.host.stats.maxBytes} B/tin, ${r.host.stats.snaps} tin, ${r.host.stats.fulls} ảnh đầy đủ`);
+    expect(r.host.stats.maxBytes).toBeLessThan(15_000);
+    expect(r.host.stats.oversize).toBe(0);
+    // Không có bão `need`: ảnh đầy đủ gửi riêng một máy không được làm lỗ hổng số thứ tự ở máy kia.
+    for (const c of r.clients) expect(c.stats.resyncs, 'xin ảnh đầy đủ lại quá nhiều').toBeLessThanOrEqual(2);
+  });
+
+  it('gói input cũ/trùng bị bỏ; cần thả (gói dừng) thì anh hùng đứng lại; gói im quá 400 ms cũng dừng', async () => {
+    const r = await rig(true);
+    for (let i = 0; i < 10; i++) await r.tick();
+    for (let i = 0; i < 60; i++) await r.tick({ clients: [{ ...idle, mx: 1 }, null] });
+    const x1 = r.hostWorld.heroes[1]!.pos.x;
+    for (let i = 0; i < 40; i++) await r.tick({ clients: [{ ...idle, mx: 0 }, null] });
+    const x2 = r.hostWorld.heroes[1]!.pos.x;
+    expect(x2).toBeGreaterThan(x1);
+    for (let i = 0; i < 30; i++) await r.tick();
+    expect(Math.abs(r.hostWorld.heroes[1]!.pos.x - x2)).toBeLessThan(1);
+    // gói giả tick cũ
+    const before = r.host.stats.staleDropped;
+    r.sessions[1]!.sendApp({ k: 'in', tick: 0, mx: 1, my: 0, f: 0 }, 0);
+    await flush();
+    expect(r.host.stats.staleDropped).toBe(before + 1);
+    // client 1 "im lặng" (không gửi nữa) khi cần đang ở mx=1 → host dừng sau 400 ms
+    for (let i = 0; i < 20; i++) await r.tick({ clients: [{ ...idle, mx: 1 }, null] });
+    r.sessions[1]!.sendApp({ k: 'in', tick: 99999, mx: 1, my: 0, f: 0 }, 0);
+    await flush();
+    const xs = r.hostWorld.heroes[1]!.pos.x;
+    r.clients[0]!.close(); // thôi gửi
+    for (let i = 0; i < 90; i++) await r.tick();
+    const moved = r.hostWorld.heroes[1]!.pos.x - xs;
+    expect(moved).toBeLessThan(260 * 0.6); // ≤ ~0,4 s đi tiếp rồi dừng
+  });
+
+  it('ngã + cứu: client giữ nút cứu (cờ giữ theo mức) cạnh bạn ngã → bạn dậy; Giúp: host kiểm, trả helpOk, client giữ bình tới khi có helpOk', async () => {
+    const r = await rig(true);
+    for (let i = 0; i < 10; i++) await r.tick();
+    const w = r.hostWorld;
+    // Gom ba bé lại gần nhau, bé 2 ngã.
+    for (const h of w.heroes) {
+      h.pos = { x: w.heroes[0]!.pos.x + h.seat * 40, y: w.heroes[0]!.pos.y };
+      h.prev = { ...h.pos };
+    }
+    w.heroes[2]!.hp = 1; // (bảo hiểm "không ai bị một phát" của đội: hạ máu trước rồi mới đánh)
+    w.damageHero(1e9, { x: 0, y: 0 }, 0, w.heroes[2]!);
+    expect(w.heroes[2]!.state).toBe('down');
+    for (let i = 0; i < 30; i++) await r.tick();
+    expect(r.mirrors[0]!.heroes[2]!.state).toBe('down'); // client thấy bạn ngã
+    // client 1 (chỗ 1) giữ nút cứu 1,5 s+
+    for (let i = 0; i < 140; i++) await r.tick({ clients: [{ ...idle }, null], revive: [true, false] });
+    expect(w.heroes[2]!.state).not.toBe('down');
+    expect(r.hostEvents.some((e) => e.type === 'heroRevived' && e.seat === 2 && e.by === 1)).toBe(true);
+    for (let i = 0; i < 30; i++) await r.tick();
+    expect(r.mirrors[1]!.heroes[2]!.state).not.toBe('down');
+    // Giúp: bé 2 bị thương, chỗ 1 bấm Giúp
+    w.heroes[2]!.hp = Math.round(w.heroes[2]!.maxHp * 0.3);
+    const hp0 = w.heroes[2]!.hp;
+    r.clients[0]!.help(2);
+    for (let i = 0; i < 20; i++) await r.tick();
+    const ok = r.events[0]!.find((e) => e.type === 'helpOk');
+    expect(ok && ok.type === 'helpOk' && ok.from === 1 && ok.to === 2).toBe(true);
+    expect(w.heroes[2]!.hp).toBeGreaterThan(hp0);
+    expect(w.heroes[2]!.hp - hp0).toBeLessThanOrEqual(Math.round(w.heroes[2]!.maxHp * 0.35) + 1); // healPct = potionPct của người cho (0,35)
+    // Giúp lần hai ngay → hồi chiêu → helpNo
+    r.clients[0]!.help(2);
+    for (let i = 0; i < 20; i++) await r.tick();
+    expect(r.events[0]!.some((e) => e.type === 'helpNo' && e.reason === 'cooldown')).toBe(true);
+  });
+
+  it('client rớt mạng: host gỡ chỗ (bóng), nối lại bằng chỗ cũ → nhận ảnh đầy đủ và World phản chiếu khớp host', async () => {
+    const r = await rig(true);
+    for (let i = 0; i < 30; i++) await r.tick({ clients: [{ ...idle, mx: 1 }, null] });
+    r.net.all[2]!.drop(); // client 1 (socket thứ 3 trong `all`: 0 = host, 1 = client 1 …)
+    await flush();
+    // thứ tự `all`: [host, c1, c2]; drop(2) = client 2? kiểm bằng trạng thái phòng
+    const away = r.sessions[0]!.room.members.filter((m) => m.away).map((m) => m.seat);
+    expect(away.length).toBe(1);
+    const lost = away[0]!;
+    expect(r.hostWorld.heroes[lost]!.removed).toBe(true);
+    for (let i = 0; i < 120; i++) await r.tick();
+    const resyncs0 = r.clients[lost - 1]!.stats.resyncs;
+    // nối lại tự động (backoff) rồi xin ảnh đầy đủ
+    for (let i = 0; i < 12; i++) {
+      await vi.advanceTimersByTimeAsync(300);
+      await flush();
+      await r.tick();
+    }
+    for (let i = 0; i < 60; i++) await r.tick();
+    expect(r.sessions[0]!.room.members.find((m) => m.seat === lost)?.away).toBe(false);
+    expect(r.hostWorld.heroes[lost]!.removed).toBe(false);
+    expect(r.clients[lost - 1]!.stats.resyncs).toBeGreaterThan(resyncs0);
+    const m = r.mirrors[lost - 1]!;
+    expect(r.clients[lost - 1]!.state()).toBe('ok');
+    const expected = histAt(r, m.time);
+    m.heroes.forEach((h, seat) => {
+      if (seat === lost) return;
+      expect(Math.hypot(h.pos.x - expected[seat]!.x, h.pos.y - expected[seat]!.y)).toBeLessThan(10);
+    });
+    expect(m.heroes[lost]!.removed).toBe(false);
+  });
+
+  it('host rớt mạng: host tạm dừng sim, client hiện 📡 (stalled); host nối lại → chạy tiếp; quá hạn → client nhận "đóng"', async () => {
+    const r = await rig();
+    for (let i = 0; i < 40; i++) await r.tick();
+    const ends: string[] = [];
+    r.clients[0]!.onEnd((w) => ends.push(w));
+    r.net.all[0]!.drop();
+    await flush();
+    expect(r.host.paused).toBe(true);
+    const t0 = r.hostWorld.tick;
+    for (let i = 0; i < 100; i++) await r.tick();
+    expect(r.hostWorld.tick).toBe(t0); // host không chạy sim khi mất relay
+    expect(r.clients[0]!.state()).toBe('stalled');
+    for (let i = 0; i < 12; i++) {
+      await vi.advanceTimersByTimeAsync(300);
+      await flush();
+      await r.tick();
+    }
+    for (let i = 0; i < 40; i++) await r.tick();
+    expect(r.host.paused).toBe(false);
+    expect(r.hostWorld.tick).toBeGreaterThan(t0);
+    expect(r.clients[0]!.state()).toBe('ok');
+    expect(ends).toEqual([]);
+    // Host bấm kết thúc → mọi client nhận `end`
+    r.host.end('win');
+    await flush();
+    expect(ends).toEqual(['win']);
+  });
+});

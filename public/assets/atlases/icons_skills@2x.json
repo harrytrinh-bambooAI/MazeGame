@@ -1,0 +1,315 @@
+{
+ "frames": {
+  "fireball_1": {
+   "frame": {
+    "x": 264,
+    "y": 2,
+    "w": 123,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 5,
+    "y": 1,
+    "w": 123,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "fireball_1_v": {
+   "frame": {
+    "x": 2,
+    "y": 261,
+    "w": 123,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 8,
+    "w": 123,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "ice_ring_2": {
+   "frame": {
+    "x": 378,
+    "y": 134,
+    "w": 120,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 3,
+    "w": 120,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "ice_ring_2_v": {
+   "frame": {
+    "x": 253,
+    "y": 261,
+    "w": 126,
+    "h": 116
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 12,
+    "w": 126,
+    "h": 116
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "leaf_arrow_1": {
+   "frame": {
+    "x": 126,
+    "y": 134,
+    "w": 122,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 6,
+    "y": 0,
+    "w": 122,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "leaf_arrow_1_v": {
+   "frame": {
+    "x": 518,
+    "y": 2,
+    "w": 126,
+    "h": 126
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 0,
+    "w": 126,
+    "h": 126
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "light_dome_3": {
+   "frame": {
+    "x": 383,
+    "y": 261,
+    "w": 120,
+    "h": 116
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 12,
+    "w": 120,
+    "h": 116
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "light_storm_3": {
+   "frame": {
+    "x": 2,
+    "y": 134,
+    "w": 120,
+    "h": 123
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 5,
+    "w": 120,
+    "h": 123
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "star_rain_3": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 126,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 0,
+    "w": 126,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "star_shield_1": {
+   "frame": {
+    "x": 252,
+    "y": 134,
+    "w": 122,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 6,
+    "w": 122,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "star_shield_1_v": {
+   "frame": {
+    "x": 502,
+    "y": 134,
+    "w": 127,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 8,
+    "w": 127,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "thunder_step_2": {
+   "frame": {
+    "x": 391,
+    "y": 2,
+    "w": 123,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 5,
+    "y": 1,
+    "w": 123,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "thunder_step_2_v": {
+   "frame": {
+    "x": 132,
+    "y": 2,
+    "w": 128,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 1,
+    "w": 128,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "vine_trap_2": {
+   "frame": {
+    "x": 129,
+    "y": 261,
+    "w": 120,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 4,
+    "w": 120,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "vine_trap_2_v": {
+   "frame": {
+    "x": 507,
+    "y": 261,
+    "w": 112,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 8,
+    "y": 12,
+    "w": 112,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  }
+ },
+ "meta": {
+  "app": "tools/asset-pipeline",
+  "version": "1",
+  "image": "icons_skills@2x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 656,
+   "h": 383
+  },
+  "scale": "2"
+ }
+}

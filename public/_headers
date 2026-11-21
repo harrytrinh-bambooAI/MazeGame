@@ -1,0 +1,32 @@
+# Cấu hình header cho hosting tĩnh kiểu Netlify / Cloudflare Pages (file này được chép vào dist/).
+# GitHub Pages không đọc file này (xem Docs/platform/RELEASE.md).
+
+# Mặc định: luôn kiểm tra lại với máy chủ (ETag), an toàn khi cập nhật.
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+
+# JS/CSS/font có mã băm trong tên: không bao giờ đổi nội dung → cache vĩnh viễn.
+/build/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Điểm vào + service worker + cấu hình: không cache (để bản mới / chỉnh cấu hình có hiệu lực ngay).
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+  Content-Type: text/javascript; charset=utf-8
+/config/*
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+  Content-Type: application/manifest+json; charset=utf-8
+/assets/manifest.json
+  Cache-Control: no-cache
+
+# Atlas (không băm tên, nặng): kiểm tra lại bằng ETag; service worker đã giữ bản offline.
+/assets/atlases/*
+  Cache-Control: public, max-age=0, must-revalidate

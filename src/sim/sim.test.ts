@@ -191,9 +191,25 @@ describe('lưu giữa màn', () => {
 describe('làng', () => {
   it('hợp lệ: mọi NPC, cổng, trạm sạc tới được; không quái', async () => {
     const { villageLevel } = await import('./village');
-    const l = villageLevel();
-    const r = validateLevel({ ...l, spawns: [...l.spawns.filter((s) => s.kind !== 'tower'), { id: 'exit1', kind: 'exit', tx: 13, ty: 1 }] });
+    const l = villageLevel(content);
+    const r = validateLevel({ ...l, spawns: [...l.spawns.filter((s) => s.kind !== 'tower' && s.kind !== 'deco'), { id: 'exit1', kind: 'exit', tx: 13, ty: 1 }] });
     expect(r.errors).toEqual([]);
     expect(l.spawns.some((s) => s.kind === 'enemy')).toBe(false);
+    // Không chồng ô: NPC, trang trí, cổng, trạm sạc, chỗ xuất phát mỗi thứ một ô sàn.
+    const cells = l.spawns.filter((s) => s.kind !== 'tower').map((s) => `${s.tx},${s.ty}`);
+    expect(new Set(cells).size).toBe(cells.length);
+    for (const s of l.spawns.filter((x) => x.kind === 'npc' || x.kind === 'deco')) expect(l.grid.isSolid(s.tx, s.ty)).toBe(false);
+  });
+
+  it('NPC trạm vùng chỉ có mặt khi vùng đã mở; trang trí theo cờ', async () => {
+    const { villageLevel } = await import('./village');
+    const ids = (who: { unlockedRegions: string[]; flags: Record<string, true> }) => villageLevel(content, who).spawns.map((s) => s.id);
+    const fresh = ids({ unlockedRegions: ['village', 'forest'], flags: {} });
+    expect(fresh).toContain('npc_hai');
+    expect(fresh).not.toContain('npc_say');
+    expect(fresh).not.toContain('npc_bear');
+    expect(fresh).not.toContain('deco_mailbox');
+    const later = ids({ unlockedRegions: ['village', 'forest', 'mist_swamp'], flags: { 'boss:moss_bear': true, 'deco:mailbox': true } });
+    expect(later).toEqual(expect.arrayContaining(['npc_say', 'npc_mien', 'npc_bear', 'deco_mailbox']));
   });
 });

@@ -23,6 +23,7 @@ export type SpawnKind =
   | 'npc'
   | 'gate'
   | 'tower'
+  | 'deco'
   // cơ chế vùng (src/sim/mechanisms) — module tự đăng ký loại của mình
   | (string & {});
 
@@ -66,7 +67,7 @@ const ENEMY_CHARS: Record<string, string> = { W: 'moss_wolf', B: 'leaf_beetle', 
 /**
  * Đọc màn từ chữ: # tường · . nền · P anh hùng (kèm điểm an toàn) · S điểm an toàn · X lối thoát ·
  * C rương · K chìa · D cửa · ^ bẫy gai · W/B/T quái Rừng · G boss của vùng · O cột tàn tích (đặc) ·
- * M ô rêu tối (chỉ bật ở GĐ2 của boss).
+ * M ô rêu tối (chỉ bật ở GĐ2 của boss) · ~ nước/hố (không đi được, nhìn/bắn qua được) · a–z đồ vật phòng boss (kind 'bprop', data.tag = chữ; module boss tự đọc).
  */
 export function parseAsciiLevel(id: string, regionId: string, level: number, rows: string[]): LevelDef {
   const h = rows.length;
@@ -98,6 +99,8 @@ export function parseAsciiLevel(id: string, regionId: string, level: number, row
         grid.set(tx, ty, Tile.Wall);
         add('pillar', tx, ty);
       } else if (ch === 'M') add('moss', tx, ty);
+      else if (ch === '~') grid.set(tx, ty, Tile.Pit);
+      else if (ch >= 'a' && ch <= 'z') add('bprop', tx, ty, { data: { tag: ch, decor: 1 } });
       else if (ENEMY_CHARS[ch]) add('enemy', tx, ty, { enemyId: ENEMY_CHARS[ch] });
     }
   });

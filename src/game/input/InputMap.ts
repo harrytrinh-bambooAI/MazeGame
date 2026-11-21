@@ -2,32 +2,15 @@
 // tới khi bước mô phỏng kế tiếp tiêu thụ → bấm rất nhanh vẫn không mất.
 import Phaser from 'phaser';
 import type { HeroInput } from '@/sim/types';
-import { COLORS, DEPTH, VIEW_H, VIEW_W } from '../config';
 
-export type Action = 'up' | 'down' | 'left' | 'right' | 'attack' | 'interact' | 'pause' | 'bag' | 'potion' | 'skillK' | 'skillL' | 'skillSpace';
-
-/** Phím mặc định (Input 3.1). Lưu tùy chỉnh ở cài đặt hồ sơ (E14). */
-export const DEFAULT_BINDINGS: Record<Action, string[]> = {
-  up: ['W', 'UP'],
-  down: ['S', 'DOWN'],
-  left: ['A', 'LEFT'],
-  right: ['D', 'RIGHT'],
-  attack: ['J'],
-  interact: ['E'],
-  pause: ['ESC'],
-  bag: ['TAB'],
-  potion: ['H'],
-  skillK: ['K'],
-  skillL: ['L'],
-  skillSpace: ['SPACE'],
-};
-
-const JOY_R = 60;
+import { DEFAULT_BINDINGS, type Action } from './actions';
+export { DEFAULT_BINDINGS, type Action } from './actions';
 
 export class InputMap {
   private keys = new Map<Action, Phaser.Input.Keyboard.Key[]>();
   private queued = { attack: false, interact: false, skill: null as 'K' | 'L' | 'SPACE' | null };
-  private joy = { x: 0, y: 0, pointer: -1 };
+  /** Cần điều khiển ảo + nút đánh đang giữ (ghi bởi TouchControls). */
+  touch = { mx: 0, my: 0, active: false, attackHeld: false, interactHeld: false };
   /** Test/bot ghi đè input (window.__mca). */
   override: HeroInput | null = null;
   onPause: (() => void) | null = null;
@@ -60,6 +43,11 @@ export class InputMap {
     return this.keys.get(a)!.some((k) => k.isDown);
   }
 
+  /** Đang GIỮ nút tương tác (phím E hoặc nút E cảm ứng) — cứu bạn ngã trong đội. */
+  interactHeld(): boolean {
+    return this.held('interact') || this.touch.interactHeld;
+  }
+
   /** Đọc input cho một bước mô phỏng; nút bấm được tiêu thụ. */
   consume(): HeroInput {
     if (this.override) {
@@ -69,11 +57,11 @@ export class InputMap {
     }
     let mx = (this.held('right') ? 1 : 0) - (this.held('left') ? 1 : 0);
     let my = (this.held('down') ? 1 : 0) - (this.held('up') ? 1 : 0);
-    if (this.joy.pointer >= 0) {
-      mx = this.joy.x;
-      my = this.joy.y;
+    if (this.touch.active) {
+      mx = this.touch.mx;
+      my = this.touch.my;
     }
-    const out = { mx, my, attack: this.queued.attack || (this.holdToAttack && this.held('attack')), interact: this.queued.interact, skill: this.queued.skill };
+    const out = { mx, my, attack: this.queued.attack || (this.holdToAttack && (this.held('attack') || this.touch.attackHeld)), interact: this.queued.interact, skill: this.queued.skill };
     this.queued.attack = this.queued.interact = false;
     this.queued.skill = null;
     return out;
@@ -84,52 +72,14 @@ export class InputMap {
     this.queued.attack = this.queued.interact = false;
     this.queued.skill = null;
     for (const list of this.keys.values()) for (const k of list) k.reset();
+    this.touch.attackHeld = false;
+    this.touch.interactHeld = false;
   }
 
-  /** Nút cảm ứng vẽ trên scene HUD (camera không cuộn). Chỉ gọi khi thiết bị có cảm ứng. */
-  attachTouch(s: Phaser.Scene) {
-    const ui = <T extends Phaser.GameObjects.Components.Depth>(o: T) => o.setDepth(DEPTH.overlay);
-    const base = ui(s.add.circle(0, 0, JOY_R, 0xffffff, 0.12).setStrokeStyle(3, 0xffffff, 0.35).setVisible(false));
-    const thumb = ui(s.add.circle(0, 0, 26, 0xffffff, 0.4).setVisible(false));
-    const toWorld = (p: Phaser.Input.Pointer) => s.cameras.main.getWorldPoint(p.x, p.y);
-    s.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      const { x, y } = toWorld(p);
-      if (this.joy.pointer >= 0 || x > VIEW_W / 2) return;
-      this.joy.pointer = p.id;
-      base.setPosition(x, y).setVisible(true);
-      thumb.setPosition(x, y).setVisible(true);
-    });
-    s.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (p.id !== this.joy.pointer) return;
-      const { x, y } = toWorld(p);
-      const v = new Phaser.Math.Vector2(x - base.x, y - base.y).limit(JOY_R);
-      thumb.setPosition(base.x + v.x, base.y + v.y);
-      v.scale(1 / JOY_R);
-      this.joy.x = v.length() < 0.2 ? 0 : v.x;
-      this.joy.y = v.length() < 0.2 ? 0 : v.y;
-    });
-    const release = (p: Phaser.Input.Pointer) => {
-      if (p.id !== this.joy.pointer) return;
-      this.joy = { x: 0, y: 0, pointer: -1 };
-      base.setVisible(false);
-      thumb.setVisible(false);
-    };
-    s.input.on('pointerup', release);
-    s.input.on('pointerupoutside', release);
-
-    const button = (x: number, y: number, r: number, color: number, label: string, onDown: () => void) => {
-      const c = ui(s.add.circle(x, y, r, color, 0.6).setStrokeStyle(4, 0xffffff, 0.8).setInteractive());
-      ui(s.add.text(x, y, label, { fontSize: '22px', fontStyle: 'bold', color: '#fff' }).setOrigin(0.5));
-      c.on('pointerdown', () => {
-        onDown();
-        c.setScale(0.9);
-      });
-      c.on('pointerup', () => c.setScale(1));
-      c.on('pointerout', () => c.setScale(1));
-    };
-    button(VIEW_W - 110, VIEW_H - 110, 58, COLORS.orange, 'J', () => (this.queued.attack = true));
-    button(VIEW_W - 230, VIEW_H - 70, 40, COLORS.cyan, 'E', () => (this.queued.interact = true));
-    button(VIEW_W - 110, VIEW_H - 230, 40, 0x6a3de8, 'K', () => (this.queued.skill = 'K'));
-    button(VIEW_W - 50, 50, 28, 0x444466, 'II', () => this.onPause?.());
+  /** Nút cảm ứng (DOM, xem TouchControls) gọi vào đây — cùng hàng chờ với phím nên bấm nhanh không mất. */
+  press(action: 'attack' | 'interact' | 'K' | 'L' | 'SPACE') {
+    if (action === 'attack') this.queued.attack = true;
+    else if (action === 'interact') this.queued.interact = true;
+    else this.queued.skill = action;
   }
 }

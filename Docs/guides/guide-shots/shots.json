@@ -1,0 +1,573 @@
+{
+ "title": {
+  "file": "title.jpg",
+  "caption": "Màn mở đầu có hoạt cảnh: logo, ba anh hùng và nút Bắt đầu.",
+  "group": "menu",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720
+ },
+ "register": {
+  "file": "register.jpg",
+  "caption": "Tạo hồ sơ: đặt tên, chọn nghề và nhân vật nam/nữ.",
+  "group": "menu",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720
+ },
+ "village": {
+  "file": "village.jpg",
+  "caption": "Làng Đom Đóm: tháp Đèn Trụ, cư dân và các dịch vụ quanh quảng trường.",
+  "group": "village",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720
+ },
+ "dialogue": {
+  "file": "dialogue.jpg",
+  "caption": "Hội thoại cốt truyện với Bác Lâm — lời thoại lấy từ kịch bản đã duyệt.",
+  "group": "village",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720
+ },
+ "journeys": {
+  "file": "journeys.jpg",
+  "caption": "Chọn hành trình: tiếp tục nhiệm vụ chính, hợp đồng vùng và độ khó.",
+  "group": "village",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720
+ },
+ "bag": {
+  "file": "bag.jpg",
+  "caption": "Balo: đồ tự vào túi, lọc theo loại, so sánh chỉ số và mặc ngay.",
+  "group": "items",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720
+ },
+ "shop": {
+  "file": "shop.jpg",
+  "caption": "Cửa hàng của Cô Bông: 8 món mỗi lần mở, ghim món muốn tích góp.",
+  "group": "items",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720
+ },
+ "craft": {
+  "file": "craft.jpg",
+  "caption": "Xưởng của Bác Mộc: chọn công thức, xem trước món nhận được, chế tạo luôn thành công.",
+  "group": "items",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720
+ },
+ "pet-tab": {
+  "file": "pet-tab.jpg",
+  "caption": "Bệ Đồng Hành: chọn bạn đồng hành và ngoại hình pet.",
+  "group": "items",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720
+ },
+ "region-forest": {
+  "file": "region-forest.jpg",
+  "caption": "Rừng Đom Đóm — khám phá mê cung ban ngày, bạn đồng hành Cáo Máy đi theo.",
+  "group": "regions",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "forest"
+ },
+ "mech-forest": {
+  "file": "mech-forest.jpg",
+  "caption": "Rừng Đom Đóm — cơ chế đặc trưng của vùng.",
+  "group": "regions",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "forest",
+  "mech": "chest"
+ },
+ "region-crystal_mine": {
+  "file": "region-crystal_mine.jpg",
+  "caption": "Mỏ Pha Lê — khám phá mê cung ban ngày, bạn đồng hành Cáo Máy đi theo.",
+  "group": "regions",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "crystal_mine"
+ },
+ "mech-crystal_mine": {
+  "file": "mech-crystal_mine.jpg",
+  "caption": "Mỏ Pha Lê — cơ chế đặc trưng của vùng.",
+  "group": "regions",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "crystal_mine",
+  "mech": "cdoor"
+ },
+ "region-mist_swamp": {
+  "file": "region-mist_swamp.jpg",
+  "caption": "Đầm Lầy Sương — khám phá mê cung ban ngày, bạn đồng hành Cáo Máy đi theo.",
+  "group": "regions",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "mist_swamp"
+ },
+ "mech-mist_swamp": {
+  "file": "mech-mist_swamp.jpg",
+  "caption": "Đầm Lầy Sương — cơ chế đặc trưng của vùng.",
+  "group": "regions",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "mist_swamp",
+  "mech": "mlamp"
+ },
+ "region-gear_citadel": {
+  "file": "region-gear_citadel.jpg",
+  "caption": "Thành Cổ Bánh Răng — khám phá mê cung ban ngày, bạn đồng hành Cáo Máy đi theo.",
+  "group": "regions",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "gear_citadel"
+ },
+ "mech-gear_citadel": {
+  "file": "mech-gear_citadel.jpg",
+  "caption": "Thành Cổ Bánh Răng — cơ chế đặc trưng của vùng.",
+  "group": "regions",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "gear_citadel",
+  "mech": "gwall"
+ },
+ "region-sun_moon_castle": {
+  "file": "region-sun_moon_castle.jpg",
+  "caption": "Lâu Đài Nhật Nguyệt — khám phá mê cung ban ngày, bạn đồng hành Cáo Máy đi theo.",
+  "group": "regions",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "sun_moon_castle"
+ },
+ "mech-sun_moon_castle": {
+  "file": "mech-sun_moon_castle.jpg",
+  "caption": "Lâu Đài Nhật Nguyệt — cơ chế đặc trưng của vùng.",
+  "group": "regions",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "sun_moon_castle",
+  "mech": "pdoor"
+ },
+ "night": {
+  "file": "night.jpg",
+  "caption": "Ban đêm: tầm nhìn co lại quanh anh hùng; pet và đèn trụ soi sáng thêm.",
+  "group": "regions",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720
+ },
+ "hint": {
+  "file": "hint.jpg",
+  "caption": "Gợi ý mức 3: mũi tên chỉ hướng đi tới mục tiêu.",
+  "group": "play",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720
+ },
+ "bigmap": {
+  "file": "bigmap.jpg",
+  "caption": "Bản đồ lớn (phím M hoặc chạm bản đồ nhỏ): chỉ hiện phần đã khám phá.",
+  "group": "play",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720
+ },
+ "attack-guardian": {
+  "file": "attack-guardian.jpg",
+  "caption": "Hộ vệ chém kiếm — vòng cung trước mặt, quái bị đẩy lùi.",
+  "group": "combat",
+  "kind": "desktop",
+  "w": 800,
+  "h": 450,
+  "classId": "guardian"
+ },
+ "skill-guardian-k": {
+  "file": "skill-guardian-k.jpg",
+  "caption": "Khiên Sao (K): khiên lục giác chặn đòn phía trước rồi phản công.",
+  "group": "combat",
+  "kind": "desktop",
+  "w": 800,
+  "h": 450,
+  "classId": "guardian"
+ },
+ "skill-guardian-l": {
+  "file": "skill-guardian-l.jpg",
+  "caption": "Bước Chân Sấm (L): lao ngắn, đẩy quái sang hai bên.",
+  "group": "combat",
+  "kind": "desktop",
+  "w": 800,
+  "h": 450,
+  "classId": "guardian"
+ },
+ "skill-guardian-space": {
+  "file": "skill-guardian-space.jpg",
+  "caption": "Hộ Thần Ánh Sáng (Space): vòm lục giác che mọi phía.",
+  "group": "combat",
+  "kind": "desktop",
+  "w": 800,
+  "h": 450,
+  "classId": "guardian"
+ },
+ "strip-guardian-0": {
+  "file": "strip-guardian-0.jpg",
+  "caption": "",
+  "group": "strip",
+  "kind": "frame",
+  "w": 360,
+  "h": 240,
+  "strip": "guardian",
+  "index": 0
+ },
+ "strip-guardian-1": {
+  "file": "strip-guardian-1.jpg",
+  "caption": "",
+  "group": "strip",
+  "kind": "frame",
+  "w": 360,
+  "h": 240,
+  "strip": "guardian",
+  "index": 1
+ },
+ "strip-guardian-2": {
+  "file": "strip-guardian-2.jpg",
+  "caption": "",
+  "group": "strip",
+  "kind": "frame",
+  "w": 360,
+  "h": 240,
+  "strip": "guardian",
+  "index": 2
+ },
+ "strip-guardian-3": {
+  "file": "strip-guardian-3.jpg",
+  "caption": "",
+  "group": "strip",
+  "kind": "frame",
+  "w": 360,
+  "h": 240,
+  "strip": "guardian",
+  "index": 3
+ },
+ "strip-guardian-4": {
+  "file": "strip-guardian-4.jpg",
+  "caption": "",
+  "group": "strip",
+  "kind": "frame",
+  "w": 360,
+  "h": 240,
+  "strip": "guardian",
+  "index": 4
+ },
+ "strip-guardian-5": {
+  "file": "strip-guardian-5.jpg",
+  "caption": "",
+  "group": "strip",
+  "kind": "frame",
+  "w": 360,
+  "h": 240,
+  "strip": "guardian",
+  "index": 5
+ },
+ "attack-ranger": {
+  "file": "attack-ranger.jpg",
+  "caption": "Xạ thủ bắn tên — ngắm hỗ trợ tự xoay về quái gần nhất.",
+  "group": "combat",
+  "kind": "desktop",
+  "w": 800,
+  "h": 450,
+  "classId": "ranger"
+ },
+ "skill-ranger-k": {
+  "file": "skill-ranger-k.jpg",
+  "caption": "Tên Xuyên Lá (K): mũi tên xuyên mọi quái trên đường thẳng.",
+  "group": "combat",
+  "kind": "desktop",
+  "w": 800,
+  "h": 450,
+  "classId": "ranger"
+ },
+ "skill-ranger-l": {
+  "file": "skill-ranger-l.jpg",
+  "caption": "Bẫy Dây Leo (L): lưới làm chậm mọi quái trong vùng.",
+  "group": "combat",
+  "kind": "desktop",
+  "w": 800,
+  "h": 450,
+  "classId": "ranger"
+ },
+ "skill-ranger-space": {
+  "file": "skill-ranger-space.jpg",
+  "caption": "Mưa Sao (Space): ba đợt sao rơi xuống vùng trước mặt.",
+  "group": "combat",
+  "kind": "desktop",
+  "w": 800,
+  "h": 450,
+  "classId": "ranger"
+ },
+ "attack-mage": {
+  "file": "attack-mage.jpg",
+  "caption": "Pháp sư phóng cầu sáng từ gậy phép.",
+  "group": "combat",
+  "kind": "desktop",
+  "w": 800,
+  "h": 450,
+  "classId": "mage"
+ },
+ "skill-mage-k": {
+  "file": "skill-mage-k.jpg",
+  "caption": "Cầu Lửa (K): nổ vùng nhỏ quanh mục tiêu.",
+  "group": "combat",
+  "kind": "desktop",
+  "w": 800,
+  "h": 450,
+  "classId": "mage"
+ },
+ "skill-mage-l": {
+  "file": "skill-mage-l.jpg",
+  "caption": "Vòng Băng (L): quái bước vào bị làm chậm.",
+  "group": "combat",
+  "kind": "desktop",
+  "w": 800,
+  "h": 450,
+  "classId": "mage"
+ },
+ "skill-mage-space": {
+  "file": "skill-mage-space.jpg",
+  "caption": "Bão Ánh Sáng (Space): ba đợt cột sáng giáng xuống.",
+  "group": "combat",
+  "kind": "desktop",
+  "w": 800,
+  "h": 450,
+  "classId": "mage"
+ },
+ "strip-mage-0": {
+  "file": "strip-mage-0.jpg",
+  "caption": "",
+  "group": "strip",
+  "kind": "frame",
+  "w": 360,
+  "h": 240,
+  "strip": "mage",
+  "index": 0
+ },
+ "strip-mage-1": {
+  "file": "strip-mage-1.jpg",
+  "caption": "",
+  "group": "strip",
+  "kind": "frame",
+  "w": 360,
+  "h": 240,
+  "strip": "mage",
+  "index": 1
+ },
+ "strip-mage-2": {
+  "file": "strip-mage-2.jpg",
+  "caption": "",
+  "group": "strip",
+  "kind": "frame",
+  "w": 360,
+  "h": 240,
+  "strip": "mage",
+  "index": 2
+ },
+ "strip-mage-3": {
+  "file": "strip-mage-3.jpg",
+  "caption": "",
+  "group": "strip",
+  "kind": "frame",
+  "w": 360,
+  "h": 240,
+  "strip": "mage",
+  "index": 3
+ },
+ "strip-mage-4": {
+  "file": "strip-mage-4.jpg",
+  "caption": "",
+  "group": "strip",
+  "kind": "frame",
+  "w": 360,
+  "h": 240,
+  "strip": "mage",
+  "index": 4
+ },
+ "strip-mage-5": {
+  "file": "strip-mage-5.jpg",
+  "caption": "",
+  "group": "strip",
+  "kind": "frame",
+  "w": 360,
+  "h": 240,
+  "strip": "mage",
+  "index": 5
+ },
+ "boss-forest": {
+  "file": "boss-forest.jpg",
+  "caption": "Gấu Rêu — vùng cam báo trước đòn, thanh máu boss ở trên cùng.",
+  "group": "boss",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "forest"
+ },
+ "boss-forest-p2": {
+  "file": "boss-forest-p2.jpg",
+  "caption": "Gấu Rêu — giai đoạn sau: boss biến hình, đòn đánh và cơ chế phòng thay đổi.",
+  "group": "boss",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "forest"
+ },
+ "victory-forest": {
+  "file": "victory-forest.jpg",
+  "caption": "Thanh tẩy Gấu Rêu: bảng thưởng với EXP, vàng, trang bị và nguyên liệu boss.",
+  "group": "boss",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "forest"
+ },
+ "boss-crystal_mine": {
+  "file": "boss-crystal_mine.jpg",
+  "caption": "Cua Xe Khoan — vùng cam báo trước đòn, thanh máu boss ở trên cùng.",
+  "group": "boss",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "crystal_mine"
+ },
+ "boss-crystal_mine-p2": {
+  "file": "boss-crystal_mine-p2.jpg",
+  "caption": "Cua Xe Khoan — giai đoạn sau: boss biến hình, đòn đánh và cơ chế phòng thay đổi.",
+  "group": "boss",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "crystal_mine"
+ },
+ "boss-mist_swamp": {
+  "file": "boss-mist_swamp.jpg",
+  "caption": "Nấm Lò Phản Ứng — vùng cam báo trước đòn, thanh máu boss ở trên cùng.",
+  "group": "boss",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "mist_swamp"
+ },
+ "boss-mist_swamp-p2": {
+  "file": "boss-mist_swamp-p2.jpg",
+  "caption": "Nấm Lò Phản Ứng — giai đoạn sau: boss biến hình, đòn đánh và cơ chế phòng thay đổi.",
+  "group": "boss",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "mist_swamp"
+ },
+ "boss-gear_citadel": {
+  "file": "boss-gear_citadel.jpg",
+  "caption": "Hiệp Sĩ Máy — vùng cam báo trước đòn, thanh máu boss ở trên cùng.",
+  "group": "boss",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "gear_citadel"
+ },
+ "boss-gear_citadel-p2": {
+  "file": "boss-gear_citadel-p2.jpg",
+  "caption": "Hiệp Sĩ Máy — giai đoạn sau: boss biến hình, đòn đánh và cơ chế phòng thay đổi.",
+  "group": "boss",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "gear_citadel"
+ },
+ "boss-sun_moon_castle": {
+  "file": "boss-sun_moon_castle.jpg",
+  "caption": "Rồng Vành Nhật Thực — vùng cam báo trước đòn, thanh máu boss ở trên cùng.",
+  "group": "boss",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "sun_moon_castle"
+ },
+ "boss-sun_moon_castle-p2": {
+  "file": "boss-sun_moon_castle-p2.jpg",
+  "caption": "Rồng Vành Nhật Thực — giai đoạn sau: boss biến hình, đòn đánh và cơ chế phòng thay đổi.",
+  "group": "boss",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "sun_moon_castle"
+ },
+ "victory-sun_moon_castle": {
+  "file": "victory-sun_moon_castle.jpg",
+  "caption": "Thanh tẩy Rồng Vành Nhật Thực: bảng thưởng với EXP, vàng, trang bị và nguyên liệu boss.",
+  "group": "boss",
+  "kind": "desktop",
+  "w": 1280,
+  "h": 720,
+  "region": "sun_moon_castle"
+ },
+ "phone-maze": {
+  "file": "phone-maze.jpg",
+  "caption": "Điện thoại cầm ngang: cần điều khiển ảo bên trái, nút J/K/L/Space, E và bình máu bên phải.",
+  "group": "mobile",
+  "kind": "phone",
+  "w": 844,
+  "h": 390
+ },
+ "phone-bag": {
+  "file": "phone-bag.jpg",
+  "caption": "Balo trên điện thoại: bố cục một cột, nút lớn dễ chạm.",
+  "group": "mobile",
+  "kind": "phone",
+  "w": 844,
+  "h": 390
+ },
+ "tablet-maze": {
+  "file": "tablet-maze.jpg",
+  "caption": "Máy tính bảng: mê cung Thành Cổ Bánh Răng với lớp nút cảm ứng.",
+  "group": "mobile",
+  "kind": "tablet",
+  "w": 1180,
+  "h": 820
+ },
+ "skillfx-ranger-space": {
+  "file": "skillfx-ranger-space.jpg",
+  "caption": "Mưa Sao (Space): ngôi sao vàng giáng xuống vùng trước mặt Xạ thủ.",
+  "group": "skills",
+  "kind": "desktop",
+  "w": 800,
+  "h": 450,
+  "classId": "ranger",
+  "key": "SPACE"
+ },
+ "skillfx-mage-l": {
+  "file": "skillfx-mage-l.jpg",
+  "caption": "Vòng Băng (L): vòng băng xanh có gai pha lê, quái bước vào bị làm chậm.",
+  "group": "skills",
+  "kind": "desktop",
+  "w": 800,
+  "h": 450,
+  "classId": "mage",
+  "key": "L"
+ }
+}

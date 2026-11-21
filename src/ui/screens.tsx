@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
-import type { App, RunSummary } from '@/app/App';
+import type { App } from '@/app/App';
 import type { ClassId } from '@/content';
 import type { CharacterRecord, Gender } from '@/domain/records';
+import { nameKey } from '@/domain/character/character';
+import { titleOf } from '@/domain/character/collection';
 import { BaseScreen } from './base';
+import { Icon } from './icons';
 import { SettingsScreen } from './settings';
+import { CheatConsole } from './cheats';
+import { DebugChip } from './debug';
+import { StationScreen } from './station';
 import { TUTORIALS } from '@/app/tutorials';
-import { useKeyboardNav, useStore } from './hooks';
+import { CoachOverlay, CoachTools } from './coach';
+import { SpeakButton, useAutoRead } from './readAloud';
+import { ART_IDS, TutorialArt } from './tutorialArt';
+import { onTouchDetected, touchActive, windowAdvice } from '@/app/touch';
+import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
+import { bossQuestFor, missingPrereqs, openStory, storyDone } from '@/domain/story/story';
 
 const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
   guardian: { blurb: 'Cận chiến, khiên chắc, đẩy lùi quái.', ready: true },
@@ -13,8 +24,23 @@ const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
   mage: { blurb: 'Phép diện rộng, nhiều mana.', ready: true },
 };
 
+import { Splash } from './splash';
+import { Victory } from './victory';
+import { BossPick } from './bossPick';
+import { ParentCorner } from './parentCorner';
+import { RestNudge } from './restNudge';
+import { FireflyTotal } from './fireflyCard';
+import { InstallButton, IosInstallSheet } from './shell';
+import { enterAppMode, maybeShowIosHint } from './appShell';
+import { APP_VERSION } from '@/app/version';
+
 export function Root({ app }: { app: App }) {
   const screen = useStore(app.store, (s) => s.screen);
+  const splash = useStore(app.store, (s) => s.splash);
+  useEffect(() => {
+    // iOS trình duyệt: hướng dẫn "Thêm vào Màn hình chính" một lần, ở màn tiêu đề (không chen vào splash/màn chơi).
+    if (screen === 'title' && !splash) maybeShowIosHint();
+  }, [screen, splash]);
   return (
     <>
       {screen === 'loading' && <div class="overlay center"><div class="loading">Đang tải…</div></div>}
@@ -26,23 +52,60 @@ export function Root({ app }: { app: App }) {
       {screen === 'settings' && <SettingsScreen app={app} />}
       {screen === 'journeys' && <JourneysOverlay app={app} />}
       {screen === 'help' && <HelpScreen app={app} />}
+      {screen === 'station' && <StationScreen app={app} />}
+      <RestNudge app={app} />
+      <BossPick app={app} />
+      <ParentCorner app={app} />
       <TextScale app={app} />
+      <RotateHint app={app} />
       <TutorialCard app={app} />
+      <CoachOverlay app={app} />
+      <StoryDialog app={app} />
+      <CheatConsole app={app} />
+      {import.meta.env.DEV && <DebugChip app={app} />}
       <Toasts app={app} />
       <SaveBanner app={app} />
+      <IosInstallSheet />
+      {splash && <Splash app={app} />}
     </>
   );
+}
+
+/** Có chỗ ngồi LAN đã lưu (còn hạn ~2,5 phút) → nút "↩ Về đội". Chỉ đọc khóa thô để không kéo mã mạng vào gói chính. */
+function hasSavedSeat(): boolean {
+  try {
+    const raw = localStorage.getItem('mca.lan.seat.v1');
+    const at = raw ? Number((JSON.parse(raw) as { at?: number }).at) : 0;
+    return at > 0 && Date.now() - at < 150_000;
+  } catch {
+    return false;
+  }
+}
+
+/** Sảnh chơi cùng — tải khi mở lần đầu (mã mạng + giao diện nằm ở gói riêng). */
+function LobbyHost({ app, onClose, region }: { app: App; onClose: () => void; region?: string }) {
+  const [mod, setMod] = useState<typeof import('./lobby') | null>(null);
+  useEffect(() => {
+    let live = true;
+    void import('./lobby').then((m) => live && setMod(m));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return mod ? <mod.Lobby app={app} onClose={onClose} initialRegion={region} /> : <div class="overlay center"><div class="loading">…</div></div>;
 }
 
 function Title({ app }: { app: App }) {
   const characters = useStore(app.store, (s) => s.characters);
   const [creating, setCreating] = useState(false);
+  const [lobby, setLobby] = useState(() => new URLSearchParams(location.search).has('lobby'));
+  if (lobby && characters.length) return <LobbyHost app={app} onClose={() => setLobby(false)} />;
   if (creating || characters.length === 0) return <CreateCharacter app={app} onBack={characters.length ? () => setCreating(false) : undefined} />;
-  return <CharacterList app={app} characters={characters} onNew={() => setCreating(true)} />;
+  return <CharacterList app={app} characters={characters} onNew={() => setCreating(true)} onLobby={() => setLobby(true)} />;
 }
 
-function CharacterList({ app, characters, onNew }: { app: App; characters: CharacterRecord[]; onNew: () => void }) {
-  return <CharacterPicker app={app} characters={characters} onNew={onNew} onPick={(c) => void app.enterVillage(c.id)} />;
+function CharacterList({ app, characters, onNew, onLobby }: { app: App; characters: CharacterRecord[]; onNew: () => void; onLobby: () => void }) {
+  return <CharacterPicker app={app} characters={characters} onNew={onNew} onLobby={onLobby} onPick={(c) => (enterAppMode(), void app.enterVillage(c.id))} />;
 }
 
 function JourneysOverlay({ app }: { app: App }) {
@@ -56,6 +119,40 @@ function JourneysOverlay({ app }: { app: App }) {
 function HelpScreen({ app }: { app: App }) {
   const back = useCallback(() => app.backToVillageOr('title'), [app]);
   const ref = useKeyboardNav(back);
+  const phone = usePhoneLand();
+  if (phone)
+    return (
+      <div class="overlay center dim" ref={ref}>
+        <div class="panel wide help-phone">
+          <div class="help-bar">
+            <h2>❓ Cẩm nang</h2>
+            <button class="btn primary" data-nav data-autofocus onClick={back}>
+              Đã hiểu
+            </button>
+          </div>
+          <div class="help-tiles">
+            <section>
+              <h3>🕹 Điều khiển</h3>
+              <p>Cần ảo bên trái để đi. Nút to để đánh. Nút nhỏ: kỹ năng, nói chuyện, bình máu, gợi ý.</p>
+            </section>
+            <section>
+              <h3>⚔️ Chiến đấu</h3>
+              <p>
+                Vùng <b style={{ color: '#FF7A1A' }}>cam</b> trên đất là đòn sắp tới — bước ra khỏi vùng cam! Kỹ năng tốn mana 🔷.
+              </p>
+            </section>
+            <section>
+              <h3>🧭 Khám phá</h3>
+              <p>🗝 mở cửa khóa. Trạm sạc (vòng xanh) hồi máu và lưu. Bị hạ thì về trạm gần nhất, đồ vẫn còn. Ban đêm: đứng gần đèn.</p>
+            </section>
+            <section>
+              <h3>🎒 Đồ đạc</h3>
+              <p>Đồ rơi tự vào balo. Cửa hàng đổi hàng mỗi lần mở — ghim 📌 món muốn mua. Lạc đường? Bấm nút gợi ý 💡.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+    );
   return (
     <div class="overlay center dim" ref={ref}>
       <div class="panel wide">
@@ -85,37 +182,71 @@ function HelpScreen({ app }: { app: App }) {
 
 function Journeys({ app, character, onBack }: { app: App; character: CharacterRecord; onBack: () => void }) {
   const ref = useKeyboardNav(onBack);
+  const phone = usePhoneLand();
+  const [jtab, setJtab] = useState<'go' | 'story'>('go');
   const [active, setActive] = useState(false);
+  const [partyLobby, setPartyLobby] = useState(false);
   const diff = useStore(app.store, (s) => s.questDifficulty);
   const picked = useStore(app.store, (s) => s.journeyRegion);
   const regions = app.content.regions.filter((r) => r.levelRange && character.unlockedRegions.includes(r.id));
   const region = regions.find((r) => r.id === picked) ?? regions[regions.length - 1] ?? app.content.regionById.get('forest')!;
   const nextRegion = app.content.regions.find((r) => r.index === region.index + 1);
   const bossLevel = Math.max(1, (region.levelRange?.[1] ?? 10) - 2);
+  // Trận boss là mốc cốt truyện: phải xong các nhiệm vụ dẫn tới hang (nhân vật đã thanh tẩy rồi thì luôn vào lại được).
+  const bossQuest = bossQuestFor(app.content, region.id);
+  const bossBlock = bossQuest && !character.flags[`boss:${region.bossId}`] ? missingPrereqs(app.content, character, bossQuest)[0] : undefined;
   useEffect(() => {
     void app.service.openCharacter(character.id).then(() => setActive(!!app.activeMaze(character.id)));
   }, [app, character.id]);
+  const resumeCard = active && (
+      <button class="card-btn" data-nav data-autofocus data-testid="journey-resume" onClick={() => void app.resumeMaze(character.id)}>
+        <span class="grow">
+          <b>Tiếp tục mê cung đang dở</b>
+          <small>Vào lại ở điểm an toàn gần nhất · cửa, rương, quái đã hạ được giữ nguyên</small>
+        </span>
+        <span class="go">Tiếp ▶</span>
+      </button>
+    );
+  if (partyLobby) return <LobbyHost app={app} region={region.id} onClose={() => setPartyLobby(false)} />;
   return (
     <div class="overlay center" ref={ref}>
-      <div class="panel">
-        <div class="eyebrow">{character.name} · Cấp {character.level}</div>
-        <h2>Chọn hành trình</h2>
-        {active && (
-          <button class="card-btn" data-nav data-autofocus data-testid="journey-resume" onClick={() => void app.resumeMaze(character.id)}>
-            <span class="grow">
-              <b>Tiếp tục mê cung đang dở</b>
-              <small>Vào lại ở điểm an toàn gần nhất · cửa, rương, quái đã hạ được giữ nguyên</small>
-            </span>
-            <span class="go">Tiếp ▶</span>
-          </button>
+      <div class={`panel journeys${phone ? ' journeys-phone' : ''}`}>
+        {phone ? (
+          <div class="journeys-bar">
+            <h2>🧭 {character.name}</h2>
+            <div class="journeys-tabs" role="tablist">
+              <button role="tab" aria-selected={jtab === 'go'} class={`chip ${jtab === 'go' ? 'selected' : ''}`} data-nav data-testid="journeys-tab-go" onClick={() => setJtab('go')}>
+                🗺 Mê cung
+              </button>
+              <button role="tab" aria-selected={jtab === 'story'} class={`chip ${jtab === 'story' ? 'selected' : ''}`} data-nav data-testid="journeys-tab-story" onClick={() => setJtab('story')}>
+                📜 Cốt truyện
+              </button>
+            </div>
+            <button class="btn" data-nav data-testid="open-base" aria-label="Căn cứ, Balo, Cửa hàng, Xưởng" onClick={() => void app.openBase(character.id)}>
+              🎒 Căn cứ
+            </button>
+            <button class="btn ghost" data-nav aria-label="Quay lại" onClick={onBack}>
+              ◀
+            </button>
+          </div>
+        ) : (
+          <>
+            <div class="eyebrow">{character.name} · Cấp {character.level}</div>
+            <h2>Chọn hành trình</h2>
+          </>
         )}
+        {!phone && resumeCard}
         <div class="row">
-          <small class="muted">Độ khó nhiệm vụ phụ:</small>
+          <small class="muted">{phone ? '🎯' : 'Độ khó nhiệm vụ phụ:'}</small>
           {app.content.quests.difficulties.map((d) => (
             <button key={d.id} class={`chip ${diff === d.id ? 'selected' : ''}`} data-nav onClick={() => app.store.set({ questDifficulty: d.id })}>
-              {d.name} {d.rewardMul > 1 ? `· thưởng ×${String(d.rewardMul).replace('.', ',')}` : ''}
+              {d.name} {d.rewardMul > 1 ? `${phone ? '' : '· thưởng '}×${String(d.rewardMul).replace('.', ',')}` : ''}
             </button>
           ))}
+          <span class="grow" />
+          <button class="chip party-chip" data-nav data-testid="journey-party" aria-label={`Chơi cùng bạn · ${region.name}`} title="Chơi cùng bạn (cùng Wi-Fi, mã 4 số)" onClick={() => setPartyLobby(true)}>
+            👥{phone ? '' : ' Chơi cùng bạn'}
+          </button>
         </div>
         {regions.length > 1 && (
           <div class="row" role="tablist">
@@ -133,6 +264,11 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
             ))}
           </div>
         )}
+        <div class="journey-story" hidden={phone && jtab !== 'story'}>
+          <StoryPanel app={app} character={character} regionId={region.id} />
+        </div>
+        <div class="journey-go" hidden={phone && jtab !== 'go'}>
+        {phone && resumeCard}
         <button class="card-btn" data-nav data-testid="journey-maze" onClick={() => void app.play(character.id, app.newMazeId(region.id))}>
           <span class="grow">
             <b>{region.name} · Mê cung mới</b>
@@ -153,14 +289,16 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
           </button>
         )}
         {region.bossId && (
-          <button class="card-btn" data-nav data-testid="journey-boss" onClick={() => void app.play(character.id, `boss:${region.id}`)}>
+          <button class="card-btn" data-nav data-testid="journey-boss" disabled={!!bossBlock} onClick={() => void app.play(character.id, `boss:${region.id}${diff !== 'medium' ? `|d=${diff}` : ''}`)}>
             <span class="grow">
               <b>
                 {region.lairName} · Boss {region.bossName}
                 {character.flags[`boss:${region.bossId}`] ? ' ✓' : ''}
               </b>
               <small>
-                {character.level >= bossLevel
+                {bossBlock
+                  ? `Hoàn thành "${bossBlock.title}" trước để tới hang`
+                  : character.level >= bossLevel
                   ? character.flags[`boss:${region.bossId}`]
                     ? 'Đã thanh tẩy — đánh lại để săn đồ boss'
                     : nextRegion
@@ -172,78 +310,325 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
             <span class="go">Vào ▶</span>
           </button>
         )}
-        <button class="btn" data-nav data-testid="open-base" onClick={() => void app.openBase(character.id)}>
-          Căn cứ · Balo · Cửa hàng · Xưởng
-        </button>
-        <button class="btn ghost" data-nav onClick={onBack}>
-          Quay lại
-        </button>
+        </div>
+        {!phone && (
+          <>
+            <button class="btn" data-nav data-testid="open-base" onClick={() => void app.openBase(character.id)}>
+              Căn cứ · Balo · Cửa hàng · Xưởng
+            </button>
+            <button class="btn ghost" data-nav onClick={onBack}>
+              Quay lại
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
 }
 
+
+/** Nhiệm vụ cốt truyện của vùng: chính ★ (một nhiệm vụ kế tiếp) + phụ (đủ tiền đề). Thưởng cố định, nhận một lần. */
+/** Thư viện cảnh (quà EP01, bible 12.2): xem lại thoại của các nhiệm vụ đã xong. */
+function SceneLibrary({ app, character }: { app: App; character: CharacterRecord }) {
+  if (!character.flags['library:scenes']) return null;
+  const done = app.content.story.quests.filter((q) => app.content.story.dialogues[q.id] && storyDone(app.content, character, q));
+  return (
+    <details class="scene-library" data-testid="scene-library">
+      <summary>Thư viện cảnh · {done.length} cảnh</summary>
+      {done.map((q) => (
+        <button key={q.id} class="chip" data-nav onClick={() => app.replayScene(q.id)}>
+          {q.episode} · {q.title}
+        </button>
+      ))}
+    </details>
+  );
+}
+
+function StoryPanel({ app, character, regionId }: { app: App; character: CharacterRecord; regionId: string }) {
+  const open = openStory(app.content, character, regionId);
+  const main = open.filter((o) => o.quest.kind === 'main').slice(0, 1);
+  const side = open.filter((o) => o.quest.kind === 'side');
+  const list = [...main, ...side];
+  const mainDone = app.content.story.quests.filter((q) => q.kind === 'main' && storyDone(app.content, character, q)).length;
+  const compass = app.content.regions.filter((r) => r.bossId && character.flags[`boss:${r.bossId}`]).length; // mỗi boss thanh tẩy = một Đèn Trụ = một ô la bàn
+  const doneCount = app.content.story.quests.filter((q) => q.region === regionId && storyDone(app.content, character, q)).length;
+  const total = app.content.story.quests.filter((q) => q.region === regionId).length;
+  if (list.length === 0)
+    return (
+      <>
+        <small class="muted" data-testid="story-empty">
+          Nhiệm vụ cốt truyện vùng này: {doneCount}/{total} xong.
+        </small>
+        <SceneLibrary app={app} character={character} />
+      </>
+    );
+  return (
+    <div class="story-panel" data-testid="story-panel">
+      <SceneLibrary app={app} character={character} />
+      <div class="eyebrow">
+        Nhiệm vụ cốt truyện · vùng {doneCount}/{total} · chiến dịch chính {mainDone}/40
+        {(character.flags['item:compass'] || compass > 0) && (
+          <span data-testid="compass" title="La Bàn Năm Nhịp: mỗi Đèn Trụ khôi phục thắp sáng một ô">
+            {' '}
+            · La bàn {'●'.repeat(compass)}
+            {'○'.repeat(5 - compass)}
+          </span>
+        )}
+      </div>
+      {list.map(({ quest: q, status }) => (
+        <button
+          key={q.id}
+          class="card-btn"
+          data-nav
+          data-testid={`story-start-${q.id}`}
+          disabled={status !== 'available'}
+          onClick={() => app.startStory(character.id, q.id)}
+        >
+          <span class="grow">
+            <b>
+              {q.kind === 'main' ? '★ ' : '◆ '}
+              {q.title}
+            </b>
+            <small>
+              {status === 'need_level' ? `Cần cấp ${q.minLevel} (bạn cấp ${character.level}) · ` : ''}
+              {q.guide ?? q.steps.slice(0, 2).join(' · ')} · +{q.exp.toLocaleString('vi-VN')} EXP · +{q.gold.toLocaleString('vi-VN')} vàng
+            </small>
+          </span>
+          <span class="go">{status === 'available' ? 'Nhận ▶' : '🔒'}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+
+const fmtPlay = (ms: number) => {
+  const m = Math.floor(ms / 60_000);
+  if (m < 1) return 'mới bắt đầu';
+  const h = Math.floor(m / 60);
+  return h ? `${h} giờ ${m % 60} phút` : `${m} phút`;
+};
+
+const fmtAgo = (at: number) => {
+  const d = new Date(at);
+  const now = new Date();
+  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const days = Math.floor((new Date(now.toDateString()).getTime() - new Date(d.toDateString()).getTime()) / 86_400_000);
+  if (days <= 0) return `hôm nay ${hm}`;
+  if (days === 1) return `hôm qua ${hm}`;
+  if (days < 7) return `${days} ngày trước`;
+  return d.toLocaleDateString('vi-VN');
+};
+
+/** Màn chọn người chơi: mỗi người một thẻ (tên, nghề, cấp, tiến độ, trang bị, giờ chơi, điểm lưu). Không mật khẩu. */
 function CharacterPicker({
   app,
   characters,
   onNew,
+  onLobby,
   onPick,
 }: {
   app: App;
   characters: CharacterRecord[];
   onNew: () => void;
+  onLobby: () => void;
   onPick: (c: CharacterRecord) => void;
 }) {
   const ref = useKeyboardNav();
+  const accounts = useStore(app.store, (s) => s.accounts);
+  const [removing, setRemoving] = useState<CharacterRecord | null>(null);
+  const phone = usePhoneLand();
+  if (removing) return <DeleteAccount app={app} character={removing} onDone={() => setRemoving(null)} />;
   return (
     <div class="overlay center" ref={ref}>
-      <div class="panel">
+      <div class={`panel wide accounts-panel${phone ? ' accounts-phone' : ''}`}>
         <div class="eyebrow">Đội Thám Hiểm Ánh Sáng</div>
         <h1>Mê Cung Ánh Sáng</h1>
-        <div class="list">
-          {characters.map((c) => (
-            <button key={c.id} class="card-btn" data-nav data-testid="continue" onClick={() => onPick(c)}>
-              <span class={`badge ${c.classId}`}>{c.level}</span>
-              <span class="grow">
-                <b>{c.name}</b>
-                <small>
-                  {app.content.classes.get(c.classId)?.name} · Cấp {c.level} · {c.gold.toLocaleString('vi-VN')} vàng
-                </small>
-              </span>
-              <span class="go">Chơi tiếp ▶</span>
-            </button>
-          ))}
+        <h3 class="accounts-title">Ai đang chơi? · {characters.length} người chơi</h3>
+        <div class="accounts">
+          {characters.map((c) => {
+            const a = accounts[c.id];
+            const cls = app.content.classes.get(c.classId);
+            return (
+              <div key={c.id} class="account" style={{ '--class-color': cls?.color ?? '#2de2ff' }}>
+                <button class="card-btn account-main" data-nav data-testid="continue" onClick={() => onPick(c)}>
+                  <span class={`portrait ${c.classId}`} data-testid="account-portrait">
+                    <Icon atlas="icons_portraits" frame={`${c.classId}_${c.gender}`} size={60} title={`${cls?.name ?? ''} ${c.gender === 'female' ? 'nữ' : 'nam'}`} />
+                    <span class="portrait-level">{c.level}</span>
+                  </span>
+                  <span class="grow">
+                    <b class="account-name">{c.name}</b>
+                    {titleOf(c) && <span class="account-title"> « {titleOf(c)} »</span>}
+                    <small>
+                      {cls?.name} {c.gender === 'female' ? 'nữ' : 'nam'} · Cấp {c.level} · {c.gold.toLocaleString('vi-VN')} vàng
+                    </small>
+                    {a && (
+                      <span class="exp-bar" title={`EXP ${Math.round(a.expPct * 100)}% tới cấp sau`}>
+                        <span style={{ width: `${Math.round(a.expPct * 100)}%` }} />
+                      </span>
+                    )}
+                  </span>
+                  {(c.fireflies ?? 0) > 0 && <FireflyTotal n={c.fireflies ?? 0} testid="account-fireflies" />}
+                  <span class="go">Chơi tiếp ▶</span>
+                </button>
+                {a && (
+                  <div class="account-info" data-testid="account-info">
+                    <span title="Nhiệm vụ chính đã xong">★ Chính {a.mainDone}/{a.mainTotal}</span>
+                    <span title="Nhiệm vụ phụ cốt truyện đã xong">◆ Phụ {a.sideDone}</span>
+                    <span title="Boss đã thanh tẩy (Đèn Trụ)">
+                      Đèn Trụ {'●'.repeat(a.bosses)}
+                      {'○'.repeat(Math.max(0, a.bossTotal - a.bosses))}
+                    </span>
+                    <span class="ai-x" title="Vùng xa nhất đã mở">⛰ {a.frontier}</span>
+                    <span class="ai-x" title="Trang bị đang mặc">
+                      🛡 {a.equipped}/{a.slots} ô
+                      {a.bestRarity && (
+                        <>
+                          {' · '}
+                          <b style={{ color: a.bestRarity.color }}>{a.bestRarity.name}</b>
+                        </>
+                      )}
+                    </span>
+                    {c.petId && <span class="ai-x">🐾 {app.content.petById.get(c.petId)?.name ?? c.petId}</span>}
+                    <span title="Tổng thời gian chơi">⏱ {fmtPlay(a.playMs)}</span>
+                    <span class="ai-x" title="Lần chơi gần nhất">🕘 {fmtAgo(a.lastPlayedAt)}</span>
+                    <span class="save-point" data-testid="save-point" title="Điểm lưu: chơi tiếp sẽ bắt đầu từ đây">
+                      💾 {a.savePoint.kind === 'maze' ? `Mê cung dở: ${a.savePoint.place}${phone ? '' : ' (vào lại ở trạm sạc gần nhất)'}` : `Ở ${a.savePoint.place}`}
+                    </span>
+                    {c.flags['cheated'] && <span class="muted">· đã dùng cheat</span>}
+                  </div>
+                )}
+                <button class="btn ghost small account-del" data-nav data-testid="account-delete" title={`Xóa người chơi ${c.name}`} onClick={() => setRemoving(c)}>
+                  Xóa
+                </button>
+              </div>
+            );
+          })}
         </div>
-        <button class="btn ghost" data-nav onClick={onNew}>
-          + Nhân vật mới
+        <button class="btn primary" data-nav data-testid="new-player" onClick={onNew}>
+          + Người chơi mới
         </button>
-        <button class="btn ghost" data-nav onClick={() => app.openSettings()}>
-          Cài đặt
-        </button>
-        <Help />
+        <div class="row accounts-foot">
+          <button class={`btn ${hasSavedSeat() ? 'primary' : 'ghost'}`} data-nav data-testid="open-lobby" aria-label="Chơi cùng bạn" onClick={onLobby}>
+            {hasSavedSeat() ? '↩ 👥 Về đội' : '👥 Chơi cùng'}
+          </button>
+          <button class="btn ghost grow" data-nav onClick={() => app.openSettings()}>
+            Cài đặt
+          </button>
+          <InstallButton />
+        </div>
+        <p class="small muted">
+          Mỗi người chơi có tiến độ riêng: nhiệm vụ, cấp, trang bị, vàng, mê cung đang dở và hướng dẫn đã xem. Mọi thứ tự lưu trên máy này.{' '}
+          <span class="app-version">Phiên bản {APP_VERSION}</span>
+        </p>
       </div>
     </div>
   );
 }
 
+/** Xác nhận xóa người chơi: gõ lại đúng tên (tránh bé bấm nhầm). Có sao lưu tự động trước khi xóa. */
+function DeleteAccount({ app, character, onDone }: { app: App; character: CharacterRecord; onDone: () => void }) {
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const ref = useKeyboardNav(onDone);
+  const ok = nameKey(typed) === nameKey(character.name);
+  return (
+    <div class="overlay center" ref={ref}>
+      <div class="panel">
+        <div class="eyebrow">Xóa người chơi</div>
+        <h2>Xóa "{character.name}"?</h2>
+        <p class="muted">Toàn bộ tiến độ của {character.name} (cấp {character.level}, nhiệm vụ, trang bị, vàng) sẽ bị xóa khỏi máy này. Gõ lại tên để xác nhận.</p>
+        <input
+          class="name"
+          data-nav
+          data-autofocus
+          data-testid="delete-confirm-name"
+          value={typed}
+          placeholder={character.name}
+          onInput={(e) => setTyped((e.target as HTMLInputElement).value)}
+          onKeyDown={(e) => e.stopPropagation()}
+        />
+        <div class="row end">
+          <button class="btn ghost" data-nav onClick={onDone}>
+            Không xóa
+          </button>
+          <button
+            class="btn danger"
+            data-nav
+            data-testid="delete-confirm"
+            disabled={!ok || busy}
+            onClick={async () => {
+              setBusy(true);
+              await app.deleteAccount(character.id);
+              onDone();
+            }}
+          >
+            Xóa vĩnh viễn
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Tên/giới tính gợi ý theo bộ ba anh em trong kịch bản (Story/05_Quy_tac…): Sữa — Hộ vệ nam, Bơ — Xạ thủ nam, Kem — Pháp sư nữ.
+ *  Chỉ là gợi ý — người chơi tự nhập tên của mình. */
+const HERO_PRESET: Record<string, { name: string; gender: Gender }> = {
+  guardian: { name: 'Sữa', gender: 'male' },
+  ranger: { name: 'Bơ', gender: 'male' },
+  mage: { name: 'Kem', gender: 'female' },
+};
+
+/** Đăng ký người chơi mới: chỉ cần tên (không mật khẩu), kiểm trùng ngay khi gõ. Nghề & giới tính có mặc định. */
 function CreateCharacter({ app, onBack }: { app: App; onBack?: () => void }) {
   const [classId, setClassId] = useState<ClassId>('guardian');
   const [gender, setGender] = useState<Gender>('male');
   const [name, setName] = useState('');
+  const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const back = useCallback(() => onBack?.(), [onBack]);
   const ref = useKeyboardNav(onBack ? back : undefined);
+  const problem = app.nameProblem(name);
   const start = async () => {
-    if (busy) return;
+    setTouched(true);
+    if (busy || problem) return;
+    enterAppMode(); // ngay trong sự kiện chạm/phím: toàn màn hình + khóa ngang (trình duyệt trên máy cảm ứng)
     setBusy(true);
-    const c = await app.createCharacter({ name: name || app.content.classes.get(classId)!.name, classId, gender });
-    await app.play(c.id);
+    try {
+      const c = await app.createCharacter({ name, classId, gender });
+      await app.play(c.id);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setBusy(false);
+    }
   };
+  const msg = error || (name.trim() ? problem : touched ? problem : null);
   return (
     <div class="overlay center" ref={ref}>
-      <div class="panel wide">
-        <div class="eyebrow">Chọn nghề</div>
+      <div class="panel wide register-panel">
+        <div class="eyebrow">Đăng ký người chơi mới · không cần mật khẩu</div>
         <h2>Bạn là ai trong Đội Thám Hiểm?</h2>
+        <label class="register">
+          <span>Tên người chơi</span>
+          <input
+            class="name"
+            data-nav
+            data-autofocus
+            data-testid="register-name"
+            maxLength={24}
+            placeholder={`Ví dụ: ${HERO_PRESET[classId]?.name ?? 'Sữa'}`}
+            value={name}
+            onInput={(e) => {
+              setName((e.target as HTMLInputElement).value);
+              setError('');
+            }}
+            onKeyDown={(e) => e.key === 'Enter' && void start()}
+          />
+          <small class={msg ? 'warn' : name.trim() ? 'ok' : 'muted'} data-testid="register-msg">
+            {msg ?? (name.trim() ? '✓ Tên dùng được' : 'Nhập tên của bạn rồi bấm Bắt đầu — chọn nghề bên dưới nếu muốn.')}
+          </small>
+        </label>
         <div class="classes">
           {[...app.content.classes.values()].map((c) => {
             const info = CLASS_INFO[c.id];
@@ -253,9 +638,12 @@ function CreateCharacter({ app, onBack }: { app: App; onBack?: () => void }) {
                 class={`class-card ${classId === c.id ? 'selected' : ''}`}
                 style={{ '--class-color': c.color }}
                 data-nav
-                data-autofocus={c.id === 'guardian' ? true : undefined}
                 disabled={!info.ready}
-                onClick={() => setClassId(c.id)}
+                onClick={() => {
+                  setClassId(c.id);
+                  const p = HERO_PRESET[c.id];
+                  if (p) setGender(p.gender);
+                }}
               >
                 <span class="class-name">{c.name}</span>
                 <span class="class-blurb">{info.blurb}</span>
@@ -264,31 +652,25 @@ function CreateCharacter({ app, onBack }: { app: App; onBack?: () => void }) {
             );
           })}
         </div>
+        <div class="register-foot">
         <div class="row">
           {(['male', 'female'] as const).map((g) => (
             <button key={g} class={`chip ${gender === g ? 'selected' : ''}`} data-nav onClick={() => setGender(g)}>
               {g === 'male' ? 'Nam' : 'Nữ'}
             </button>
           ))}
-          <input
-            class="name"
-            data-nav
-            maxLength={24}
-            placeholder="Tên của bạn"
-            value={name}
-            onInput={(e) => setName((e.target as HTMLInputElement).value)}
-            onKeyDown={(e) => e.key === 'Enter' && void start()}
-          />
         </div>
-        <div class="row end">
+        <div class="row end actions-sticky">
+          <InstallButton />
           {onBack && (
             <button class="btn ghost" data-nav onClick={onBack}>
               Quay lại
             </button>
           )}
-          <button class="btn primary" data-nav data-testid="start" disabled={busy} onClick={() => void start()}>
+          <button class="btn primary" data-nav data-testid="start" disabled={busy || !!problem} onClick={() => void start()}>
             Bắt đầu phiêu lưu ▶
           </button>
+        </div>
         </div>
         <Help />
       </div>
@@ -313,63 +695,40 @@ function Help() {
 
 function Pause({ app }: { app: App }) {
   const resume = useCallback(() => app.resume(), [app]);
-  const ref = useKeyboardNav(resume);
+  const parentOpen = useStore(app.store, (s) => s.parentOpen);
+  const rest = useStore(app.store, (s) => s.restNudge);
+  const ref = useKeyboardNav(parentOpen ? undefined : resume);
   return (
     <div class="overlay center dim" ref={ref}>
-      <div class="panel">
-        <div class="eyebrow">Tạm dừng</div>
+      <div class="panel pause-panel">
+        <div class="eyebrow">Tạm dừng · {app.character?.name}</div>
         <h2>Nghỉ một chút nhé!</h2>
         <p class="muted">Đồng hồ trong mê cung đã dừng. Vàng và đồ bạn nhận đều đã được lưu.</p>
         <button class="btn primary" data-nav data-testid="resume" onClick={resume}>
           Chơi tiếp
         </button>
+        <div class="btn-grid">
         <button class="btn ghost" data-nav onClick={() => app.openSettings()}>
           Cài đặt
         </button>
-        <button class="btn ghost" data-nav onClick={() => void app.quitToTitle()}>
-          Về màn hình chính
+        <button class="btn ghost" data-nav data-testid="switch-player" onClick={() => void app.switchPlayer()}>
+          Đổi người chơi (đã lưu tiến độ)
         </button>
-        <Help />
-      </div>
-    </div>
-  );
-}
-
-const fmtTime = (ms: number) => {
-  const s = Math.round(ms / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
-
-function Victory({ app }: { app: App }) {
-  const summary = useStore(app.store, (s) => s.summary) as RunSummary | null;
-  const ref = useKeyboardNav();
-  const charId = useStore(app.store, (s) => s.charId);
-  const levelId = useStore(app.store, (s) => s.levelId);
-  if (!summary) return null;
-  return (
-    <div class="overlay center dim" ref={ref}>
-      <div class="panel">
-        <div class="eyebrow">Hoàn thành</div>
-        <h2>{summary.levelName}</h2>
-        <div class="stats">
-          <div><b>{fmtTime(summary.timeMs)}</b><small>Thời gian</small></div>
-          <div><b class="exp">+{summary.exp}</b><small>EXP</small></div>
-          <div><b class="gold">+{summary.gold}</b><small>vàng</small></div>
-          <div><b>{summary.defeated}</b><small>quái hạ</small></div>
-          <div><b>{summary.chests}</b><small>rương</small></div>
+        <InstallButton />
         </div>
-        <button class="btn primary" data-nav data-testid="new-maze" onClick={() => charId && void app.play(charId, app.newMazeId('forest'))}>
-          Mê cung mới ▶
-        </button>
-        <button class="btn ghost" data-nav data-testid="replay" onClick={() => charId && void app.play(charId, levelId ?? undefined)}>
-          Chơi lại bố cục này
-        </button>
-        <button class="btn ghost" data-nav data-testid="victory-village" onClick={() => charId && void app.enterVillage(charId)}>
-          Về làng (cửa hàng, xưởng, pet)
-        </button>
-        <button class="btn ghost" data-nav onClick={() => void app.quitToTitle()}>
-          Về màn hình chính
-        </button>
+        <div class="pause-extra">
+          {rest && (
+            <button class="btn primary pause-rest" data-nav data-testid="pause-rest-village" aria-label="Về làng" onClick={() => void app.restGoVillage()}>
+              😴 🏡
+            </button>
+          )}
+          <button class="btn ghost pause-lock" data-nav data-testid="parent-lock" aria-label="Góc phụ huynh" onClick={() => app.openParent()}>
+            🔒
+          </button>
+        </div>
+        <CoachTools app={app} />
+        <Help />
+        <small class="muted app-version" data-testid="pause-version">Phiên bản {APP_VERSION}</small>
       </div>
     </div>
   );
@@ -385,24 +744,137 @@ function TutorialCard({ app }: { app: App }) {
 function TutorialCardBody({ app, id }: { app: App; id: string }) {
   const close = useCallback(() => app.dismissTutorial(), [app]);
   const ref = useKeyboardNav(close);
-  const t = TUTORIALS[id]!;
+  const [reading, setReading] = useState(false);
+  const setting = useStore(app.store, (st) => st.settings.touchControls);
+  const touch = touchActive(setting);
+  const rm = useStore(app.store, (st) => st.settings.reduceMotion);
+  const base = TUTORIALS[id]!;
+  // Máy cảm ứng: đổi lời hướng dẫn phím thành thao tác chạm.
+  const t = touch && id === 'move' ? { ...base, body: 'Đặt ngón tay ở nửa trái màn hình rồi kéo để đi. Chạm nút J để đánh; nút E để mở rương, cửa và nói chuyện.', keys: undefined } : base;
+  const short = !touch && id === 'move' ? 'Bấm W A S D để đi, J để đánh.' : t.short;
+  const spoken = `${t.title}. ${short}`;
+  useAutoRead(app, spoken);
+  const art = <TutorialArt id={id} touch={touch} />;
+  const hasArt = ART_IDS.includes(id);
   return (
     <div class="overlay center tutorial-veil" ref={ref}>
-      <div class="panel tutorial" role="dialog" aria-label={t.title}>
-        <div class="eyebrow">Hướng dẫn</div>
-        <h2>{t.title}</h2>
-        <p>{t.body}</p>
-        {t.keys && (
-          <div class="row">
-            {t.keys.map((k) => (
-              <kbd key={k}>{k}</kbd>
+      <div class={`panel tutorial pic${rm ? ' rm' : ''}${hasArt ? '' : ' nopic'}${reading ? ' reading' : ''}`} role="dialog" aria-label={t.title} data-testid="tutorial-card">
+        {hasArt && !reading && <div class="tut-art" data-testid="tutorial-art">{art}</div>}
+        <div class="tut-side">
+          <h2>{t.title}</h2>
+          <p class="tut-short">{reading || !hasArt ? t.body : short}</p>
+          {!touch && t.keys && !reading && (
+            <div class="row">
+              {t.keys.map((k) => (
+                <kbd key={k}>{k}</kbd>
+              ))}
+            </div>
+          )}
+          <div class="tut-actions">
+            <SpeakButton text={reading ? `${t.title}. ${t.body}` : spoken} testid="tutorial-speak" />
+            {hasArt && (
+              <button type="button" class="tut-read" data-nav data-testid="tutorial-read" aria-pressed={reading} onClick={() => setReading((v) => !v)}>
+                <span aria-hidden="true">{reading ? '🖼️' : '📖'}</span> {reading ? 'Xem hình' : 'Đọc'}
+              </button>
+            )}
+            <button class="btn primary tut-ok" data-nav data-autofocus data-testid="tutorial-ok" onClick={close}>
+              <span class="tut-tick" aria-hidden="true">✅</span> Đã hiểu
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+/** Hội thoại cốt truyện: NPC nói từng câu; Enter/Space/nhấn nút để sang câu kế. */
+function StoryDialog({ app }: { app: App }) {
+  const d = useStore(app.store, (s) => s.dialogue);
+  if (!d) return null;
+  return <StoryDialogBody key={d.title + d.lines.length} app={app} d={d} />;
+}
+
+function StoryDialogBody({ app, d }: { app: App; d: NonNullable<ReturnType<typeof app.store.get>['dialogue']> }) {
+  const [i, setI] = useState(0);
+  const last = i >= d.lines.length - 1;
+  const next = useCallback(() => (last ? app.closeDialogue() : setI((n) => n + 1)), [app, last]);
+  const ref = useKeyboardNav(d.choices?.length ? undefined : () => app.closeDialogue());
+  const line = d.lines[i]!;
+  const speaker = app.content.speakerRename.get(line.who) ?? line.who;
+  useAutoRead(app, `${speaker}. ${line.text}`); // đọc to nguyên văn: tên người nói + câu thoại
+  return (
+    <div class="overlay center tutorial-veil" ref={ref}>
+      <div
+        class="panel tutorial story-dialog"
+        role="dialog"
+        aria-label={d.title}
+        data-testid="story-dialog"
+        onClick={(e) => {
+          // Chạm vào khung hội thoại (không phải nút) = sang câu kế; có lựa chọn thì chỉ chọn bằng nút.
+          if (!(e.target as HTMLElement).closest('button') && !(last && d.choices?.length)) next();
+        }}
+      >
+        <div class="eyebrow">{d.title}</div>
+        <h2 class="dlg-who">
+          {speaker}
+          <SpeakButton text={`${speaker}. ${line.text}`} testid="dialogue-speak" />
+        </h2>
+        <p>{line.text}</p>
+        <small class="muted">
+          {i + 1}/{d.lines.length}
+        </small>
+        {last && d.choices?.length ? (
+          <div class="choices">
+            {d.choices.map((c, k) => (
+              <button key={c.value} class="btn primary" data-nav data-autofocus={k === 0 ? true : undefined} data-testid={`story-choice-${c.value}`} onClick={() => app.chooseDialogue(c.value)}>
+                {c.label}
+              </button>
             ))}
           </div>
+        ) : (
+          <button class="btn primary" data-nav data-autofocus data-testid="story-next" onClick={next}>
+            {last ? (d.doneLabel ?? 'Xong') : 'Tiếp ▶'}
+          </button>
         )}
-        <button class="btn primary" data-nav data-autofocus data-testid="tutorial-ok" onClick={close}>
-          Đã hiểu
-        </button>
       </div>
+    </div>
+  );
+}
+
+/** Máy cảm ứng đang để dọc → nhắc xoay ngang (game chỉ chơi ngang). */
+function RotateHint({ app }: { app: App }) {
+  const setting = useStore(app.store, (s) => s.settings.touchControls);
+  const [, force] = useState(0);
+  useEffect(() => {
+    const mq = window.matchMedia('(orientation: portrait)');
+    const f = () => force((n) => n + 1);
+    mq.addEventListener('change', f);
+    window.addEventListener('resize', f);
+    const off = onTouchDetected(f);
+    return () => {
+      mq.removeEventListener('change', f);
+      window.removeEventListener('resize', f);
+      off();
+    };
+  }, []);
+  const advice = touchActive(setting) ? windowAdvice() : null;
+  if (!advice) return null;
+  if (advice === 'narrow')
+    return (
+      <div class="rotate-hint narrow" role="alert" data-testid="narrow-hint">
+        <div class="win">
+          <i />
+        </div>
+        <b>Mở rộng cửa sổ nhé!</b>
+        <span class="muted">Cửa sổ đang hẹp quá. Kéo thanh giữa hai ứng dụng để game rộng hơn, hoặc mở game toàn màn hình.</span>
+      </div>
+    );
+  return (
+    <div class="rotate-hint" role="alert" data-testid="rotate-hint">
+      <div class="phone" />
+      <b>Xoay ngang màn hình nhé!</b>
+      <span class="muted">Mê Cung Ánh Sáng chơi đẹp nhất khi máy nằm ngang.</span>
     </div>
   );
 }

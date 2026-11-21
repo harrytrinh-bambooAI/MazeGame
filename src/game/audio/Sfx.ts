@@ -43,6 +43,12 @@ export class Sfx {
   hurt() {
     this.tone(300, 0.22, 'sawtooth', 80, 0, 0.06);
   }
+  /** Mai Rùa Long đổi ngày↔đêm: ngày = hai nốt sáng đi lên, đêm = hai nốt trầm đi xuống. */
+  shellSwap(night: boolean) {
+    const f = night ? [660, 440] : [440, 660];
+    f.forEach((x, i) => this.tone(x, 0.14, night ? 'sine' : 'triangle', undefined, i * 0.08, 0.045));
+    this.tone(night ? 1200 : 1800, 0.18, 'sine', night ? 700 : 2400, 0.04, 0.02);
+  }
   telegraph() {
     this.tone(180, 0.35, 'sawtooth', 420, 0, 0.025);
   }
@@ -66,6 +72,11 @@ export class Sfx {
   }
   heal() {
     [440, 660, 880].forEach((f, i) => this.tone(f, 0.16, 'sine', undefined, i * 0.07, 0.05));
+  }
+  /** Tiếng hót của Tí Tách theo chặng (đợt 3A): chặng càng cao càng nhiều nốt, càng cao. Chỉ âm thanh. */
+  chirp(stage: number) {
+    const notes = [[1180, 1560], [1000, 1250, 1670], [1000, 1250, 1500, 2000]][Math.max(1, Math.min(3, stage)) - 1]!;
+    notes.forEach((f, i) => this.tone(f, 0.11, 'sine', f * 1.15, i * 0.07, 0.05));
   }
   levelUp() {
     [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.18, 'square', undefined, i * 0.09, 0.045));

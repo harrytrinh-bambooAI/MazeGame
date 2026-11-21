@@ -1,0 +1,372 @@
+// Bộ trang trí mê cung theo vùng: đổi một số cửa khóa thành khóa cơ chế (Docs/product/M4-REGIONS.md).
+import { registerMazeDecorator } from './decorate';
+import { Tile } from '../grid';
+import { encodeRail } from '../mechanisms/minecart';
+
+/** Mỏ Pha Lê: cửa khóa thứ 2 trở đi (xen kẽ) → cửa pha lê + công tắc (đặt ở chỗ chìa cũ, luôn ở chặng trước cửa). */
+registerMazeDecorator('crystal_mine', (ctx) => {
+  ctx.locks.forEach((lk, i) => {
+    if (i % 2 === 0) return;
+    const group = `g${i}`;
+    ctx.remove(lk.door);
+    ctx.remove(lk.key);
+    ctx.grid.set(lk.door.tx, lk.door.ty, Tile.Wall);
+    ctx.add('cdoor', lk.door.tx, lk.door.ty, { data: { blocks: group, color: 'cyan' } });
+    ctx.add('cswitch', lk.key.tx, lk.key.ty, { data: { opens: group, color: 'cyan' } });
+  });
+});
+
+/** Đầm Lầy Sương: rải bãi bùn và vùng sương vào ô lớn thường (không đè ô có vật). */
+registerMazeDecorator('mist_swamp', (ctx) => {
+  for (let c = 0; c < ctx.cols * ctx.rows; c++) {
+    if (ctx.reserved.has(c)) continue;
+    const roll = ctx.rng.next();
+    const kind = roll < 0.22 ? 'mud' : roll < 0.4 ? 'fog' : null;
+    const tiles = kind ? ctx.freeTiles(c) : [];
+    if (!kind || tiles.length === 0) continue;
+    const [tx, ty] = ctx.rng.pick(tiles);
+    ctx.add(kind, tx, ty, { data: { r: kind === 'mud' ? 1.8 : 2.6, decor: 1 } });
+    // Sương có đèn xua sương ở mép (bật E → sương bán kính 3 ô tan).
+    if (kind === 'fog') {
+      const edge = tiles.filter(([x, y]) => Math.abs(x - tx) + Math.abs(y - ty) >= 2 && !ctx.used.has(`${x},${y}`));
+      if (edge.length) {
+        const [lx, ly] = ctx.rng.pick(edge);
+        ctx.add('mlamp', lx, ly, { data: { decor: 1 } });
+      }
+    }
+  }
+});
+
+/** Thành Cổ: một phần lối nối rộng thành "tường đổi chỗ" theo nhịp (cả lối đóng/mở cùng lúc, lệch pha giữa các lối). */
+registerMazeDecorator('gear_citadel', (ctx) => {
+  let k = 0;
+  for (const o of ctx.openings) {
+    if (!ctx.rng.chance(0.3) || o.tiles.length > 4) continue;
+    const phase = (k++ % 4) * 2000;
+    for (const [tx, ty] of o.tiles) ctx.add('gwall', tx, ty, { data: { phase, decor: 1 } });
+  }
+});
+
+/** Lâu Đài: lối nối hẹp thành cửa Nguyệt (mở khi đĩa ở pha Nguyệt); mỗi cửa có đĩa đổi pha ở CẢ HAI phía (không bao giờ kẹt). */
+registerMazeDecorator('sun_moon_castle', (ctx) => {
+  let k = 0;
+  for (const o of ctx.openings) {
+    if (!ctx.rng.chance(0.25) || o.tiles.length > 4) continue;
+    const sides = [o.a, o.b].map((c) => ctx.freeTiles(c)).filter((t) => t.length > 0);
+    if (sides.length < 2) continue;
+    // Mọi cửa mở ở pha Nguyệt (mặc định Nhật = đóng): bấm đĩa một lần là mở hết — không bao giờ cần đổi pha nhiều lần (bot/trẻ nhỏ không bị kẹt).
+    // Module vẫn hỗ trợ cửa 'sun' để làm câu đố phức tạp hơn sau này.
+    const when = 'moon';
+    k++;
+    for (const [tx, ty] of o.tiles) ctx.add('pdoor', tx, ty, { data: { when, decor: 1 } });
+    for (const t of sides) {
+      const [tx, ty] = ctx.rng.pick(t);
+      ctx.add('pdisk', tx, ty, { data: { decor: 1 } });
+    }
+  }
+});
+
+/** Bẫy chu kỳ theo vùng (đá rơi / bùn phun / búa piston / tia nắng): rải vào ô lớn thường, không đè vật, không chặn đường. */
+function hazards(variant: string, rate: number) {
+  return (ctx: Parameters<Parameters<typeof registerMazeDecorator>[1]>[0]) => {
+    let k = 0;
+    // Bẫy cách nhau ≥ 4 ô (kể cả bẫy loại khác): không bao giờ có hai vùng lệch pha che kín một lối (luôn có nhịp đi qua).
+    const placed = ctx.spawns.filter((s) => s.kind === 'hazard').map((s) => [s.tx, s.ty] as const);
+    for (let c = 0; c < ctx.cols * ctx.rows; c++) {
+      if (ctx.reserved.has(c) || !ctx.rng.chance(Math.min(0.9, rate * ctx.hazardMul))) continue;
+      const tiles = ctx.freeTiles(c).filter(([x, y]) => placed.every(([px, py]) => Math.abs(px - x) + Math.abs(py - y) >= 4 + (variant === 'minecart' ? 3 : 0)));
+      if (tiles.length === 0) continue;
+      const [tx, ty] = ctx.rng.pick(tiles);
+      placed.push([tx, ty]);
+      const data: Record<string, string | number> = { variant, phase: (k++ % 4) * 900, decor: 1 };
+      if (variant === 'sunbeam' || variant === 'minecart') {
+        // Tia dọc theo hướng có sàn trống (để tia nằm trên lối đi).
+        const reach = variant === 'minecart' ? 4 : 2;
+        const dirs = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).filter(([dx, dy]) => Array.from({ length: reach }, (_, i) => i + 1).every((i) => !ctx.grid.isSolid(tx + i * dx, ty + i * dy)));
+        if (dirs.length === 0) continue;
+        const [dx, dy] = ctx.rng.pick([...dirs]);
+        data['dx'] = dx;
+        data['dy'] = dy;
+      }
+      const hz = ctx.add('hazard', tx, ty, { data });
+      if (variant === 'piston') {
+        // Cần gạt tắt búa: ô trống cùng ô lớn, cách búa 2–3 ô (ngoài vùng đập).
+        const spots = ctx.freeTiles(c).filter(([x, y]) => {
+          const d = Math.abs(x - tx) + Math.abs(y - ty);
+          return d >= 2 && d <= 3 && !ctx.used.has(`${x},${y}`);
+        });
+        if (spots.length) {
+          const [lx, ly] = ctx.rng.pick(spots);
+          ctx.add('hlever', lx, ly, { data: { target: hz.id, decor: 1 } });
+        }
+      }
+    }
+  };
+}
+
+/** Mỏ: đống đá chắn lối vào ngõ cụt có rương; ray thẳng trong ô lớn phía trước dẫn tới đá, giữa ray có bộ ghi rẽ sang
+ *  nhánh cụt (mặc định chọn nhánh cụt). Gạt bộ ghi → đẩy xe → xe phá đá. Tối đa 2 chỗ. */
+registerMazeDecorator('crystal_mine', (ctx) => {
+  if (ctx.inner < 3) return;
+  const cellOf = (tx: number, ty: number) => Math.floor((tx - ctx.ox(0)) / ctx.cellSize) + Math.floor((ty - ctx.oy(0)) / ctx.cellSize) * ctx.cols;
+  const chestCell = (c: number) => ctx.spawns.some((s) => s.kind === 'chest' && cellOf(s.tx, s.ty) === c);
+  const otherStuff = (c: number) => ctx.spawns.some((s) => s.kind !== 'chest' && s.kind !== 'enemy' && !s.data?.decor && cellOf(s.tx, s.ty) === c);
+  const free = (tx: number, ty: number) => !ctx.grid.isSolid(tx, ty) && !ctx.used.has(`${tx},${ty}`);
+  let n = 0;
+  for (const o of ctx.openings) {
+    if (n >= 2) break;
+    if (o.tiles.some(([x, y]) => ctx.used.has(`${x},${y}`))) continue;
+    const leaf = [o.a, o.b].find((c) => ctx.adj[c]!.size === 1 && !ctx.onMain.has(c) && !ctx.important.has(c) && chestCell(c) && !otherStuff(c));
+    if (leaf === undefined) continue;
+    const from = leaf === o.a ? o.b : o.a;
+    if (ctx.reserved.has(from) || from === ctx.start || from === ctx.exit) continue;
+    const dx = Math.sign((leaf % ctx.cols) - (from % ctx.cols));
+    const dy = Math.sign(Math.floor(leaf / ctx.cols) - Math.floor(from / ctx.cols));
+    const [ox, oy] = o.tiles[0]!;
+    const x0 = ctx.ox(from);
+    const y0 = ctx.oy(from);
+    const inCell = (x: number, y: number) => x >= x0 && y >= y0 && x < x0 + ctx.inner && y < y0 + ctx.inner;
+    // Ray chính: hết chiều ô lớn theo hướng tới lá, ô cuối sát đống đá.
+    const main = Array.from({ length: ctx.inner }, (_, i) => [ox - dx * (ctx.inner - i), oy - dy * (ctx.inner - i)] as [number, number]);
+    if (!main.every(([x, y]) => inCell(x, y) && free(x, y))) continue;
+    const j = Math.floor(ctx.inner / 2);
+    const [jx, jy] = main[j]!;
+    // Nhánh rẽ vuông góc từ bộ ghi tới mép ô lớn; bộ ghi đặt phía đối diện (hoặc ô trống bất kỳ).
+    let alt: [number, number][] = [];
+    let side: [number, number] = [0, 0];
+    for (const [px, py] of ctx.rng.chance(0.5) ? [[dy, dx], [-dy, -dx]] : [[-dy, -dx], [dy, dx]]) {
+      const t: [number, number][] = [];
+      for (let k = 1; inCell(jx + px! * k, jy + py! * k); k++) t.push([jx + px! * k, jy + py! * k]);
+      if (t.length >= 1 && t.every(([x, y]) => free(x, y))) {
+        alt = t;
+        side = [px!, py!];
+        break;
+      }
+    }
+    if (alt.length === 0) continue;
+    const rail = new Set([...main, ...alt].map(([x, y]) => `${x},${y}`));
+    const spots = ctx.freeTiles(from).filter(([x, y]) => !rail.has(`${x},${y}`));
+    // Xe / bộ ghi / nút đặt lại cách nhau ≥ 2 ô (Chebyshev) để phím E không bấm nhầm vật bên cạnh.
+    const far = (a: readonly number[], b: readonly number[]) => Math.max(Math.abs(a[0]! - b[0]!), Math.abs(a[1]! - b[1]!)) >= 2;
+    const opp = spots.find(([x, y]) => x === jx - side[0] && y === jy - side[1]);
+    const sw = opp && far(opp, main[0]!) ? opp : spots.find((t) => far(t, main[0]!));
+    const rs = sw && spots.find((t) => far(t, main[0]!) && far(t, sw));
+    if (!sw || !rs) continue;
+    const group = `mc${n++}`;
+    for (const [tx, ty] of o.tiles) ctx.add('mrubble', tx, ty, { data: { blocks: group } });
+    ctx.add('mcart', main[0]![0], main[0]![1], { data: { opens: group, rail: encodeRail(main), alt: encodeRail(alt), j, straight: 0 } });
+    ctx.add('mswitch', sw[0], sw[1], { data: { opens: group } });
+    ctx.add('mreset', rs[0], rs[1], { data: { group, decor: 1 } });
+    for (const k of rail) ctx.used.add(k);
+    ctx.reserved.add(from);
+  }
+});
+registerMazeDecorator('crystal_mine', hazards('rockfall', 0.1));
+registerMazeDecorator('crystal_mine', hazards('minecart', 0.08));
+/** Đầm: cầu gãy chặn lối vào ngõ cụt có rương; bộ phận cầu ở một ô lớn khác cùng chặng (không sau cầu đó). Tối đa 2 cầu. */
+registerMazeDecorator('mist_swamp', (ctx) => {
+  const cellOf = (tx: number, ty: number) => Math.floor((tx - ctx.ox(0)) / ctx.cellSize) + Math.floor((ty - ctx.oy(0)) / ctx.cellSize) * ctx.cols;
+  const chestCell = (c: number) => ctx.spawns.some((s) => s.kind === 'chest' && cellOf(s.tx, s.ty) === c);
+  const otherStuff = (c: number) => ctx.spawns.some((s) => s.kind !== 'chest' && s.kind !== 'enemy' && !s.data?.decor && cellOf(s.tx, s.ty) === c);
+  let n = 0;
+  for (const o of ctx.openings) {
+    if (n >= 2) break;
+    if (o.tiles.some(([x, y]) => ctx.used.has(`${x},${y}`))) continue;
+    const leaf = [o.a, o.b].find((c) => ctx.adj[c]!.size === 1 && !ctx.onMain.has(c) && !ctx.important.has(c) && chestCell(c) && !otherStuff(c));
+    if (leaf === undefined) continue;
+    const from = leaf === o.a ? o.b : o.a;
+    // Ô đặt bộ phận: ô lớn khác, cùng chặng hoặc chặng trước, còn ô trống, không phải lá vừa chọn.
+    const cands = [];
+    for (let c = 0; c < ctx.cols * ctx.rows; c++) if (c !== leaf && ctx.zone[c]! <= ctx.zone[from]! && !ctx.reserved.has(c) && ctx.freeTiles(c).length > 0) cands.push(c);
+    if (cands.length === 0) continue;
+    const pc = ctx.rng.pick(cands);
+    const group = `br${n++}`;
+    for (const [tx, ty] of o.tiles) ctx.add('bgap', tx, ty, { data: { blocks: group } });
+    const [px, py] = ctx.rng.pick(ctx.freeTiles(pc));
+    ctx.add('bpart', px, py, { data: { opens: group } });
+    ctx.reserved.add(pc);
+  }
+});
+registerMazeDecorator('mist_swamp', hazards('geyser', 0.1));
+registerMazeDecorator('gear_citadel', hazards('piston', 0.12));
+/** Thành Cổ: băng chuyền 3 ô đẩy theo mũi tên (đi ngược được nhưng chậm) — đặt trong ô lớn thường. */
+registerMazeDecorator('gear_citadel', (ctx) => {
+  for (let c = 0; c < ctx.cols * ctx.rows; c++) {
+    if (ctx.reserved.has(c) || !ctx.rng.chance(0.12) || ctx.inner < 3) continue;
+    const horiz = ctx.rng.chance(0.5);
+    const sign = ctx.rng.chance(0.5) ? 1 : -1;
+    const x0 = ctx.ox(c);
+    const y0 = ctx.oy(c);
+    const mid = Math.floor(ctx.inner / 2);
+    const tiles = Array.from({ length: ctx.inner }, (_, i) => (horiz ? [x0 + i, y0 + mid] : [x0 + mid, y0 + i]) as [number, number]);
+    if (tiles.some(([x, y]) => ctx.grid.isSolid(x, y) || ctx.used.has(`${x},${y}`))) continue;
+    for (const [x, y] of tiles) ctx.add('conveyor', x, y, { data: { dx: horiz ? sign : 0, dy: horiz ? 0 : sign, decor: 1 } });
+  }
+});
+/** Lâu Đài: chuỗi ánh sáng chắn lối vào ngõ cụt có rương — thấu kính, gương, bộ thu đặt trong ô lớn phía trước (tối đa 2). */
+registerMazeDecorator('sun_moon_castle', (ctx) => {
+  const cellOf = (tx: number, ty: number) => Math.floor((tx - ctx.ox(0)) / ctx.cellSize) + Math.floor((ty - ctx.oy(0)) / ctx.cellSize) * ctx.cols;
+  const chestCell = (c: number) => ctx.spawns.some((s) => s.kind === 'chest' && cellOf(s.tx, s.ty) === c);
+  const otherStuff = (c: number) => ctx.spawns.some((s) => s.kind !== 'chest' && s.kind !== 'enemy' && !s.data?.decor && cellOf(s.tx, s.ty) === c);
+  const free = (tx: number, ty: number) => !ctx.grid.isSolid(tx, ty) && !ctx.used.has(`${tx},${ty}`);
+  let n = 0;
+  for (const o of ctx.openings) {
+    if (n >= 2 || ctx.inner < 3) break;
+    if (o.tiles.some(([x, y]) => ctx.used.has(`${x},${y}`))) continue;
+    const leaf = [o.a, o.b].find((c) => ctx.adj[c]!.size === 1 && !ctx.onMain.has(c) && !ctx.important.has(c) && chestCell(c) && !otherStuff(c));
+    if (leaf === undefined) continue;
+    const from = leaf === o.a ? o.b : o.a;
+    if (ctx.reserved.has(from) || from === ctx.start || from === ctx.exit) continue;
+    const x0 = ctx.ox(from);
+    const y0 = ctx.oy(from);
+    const x1 = x0 + ctx.inner - 1;
+    const y1 = y0 + ctx.inner - 1;
+    // Thấu kính góc trên-trái chiếu sang phải → gương góc trên-phải → bộ thu góc dưới-phải (gương ban đầu chỉ lên).
+    if (![[x0, y0], [x1, y0], [x1, y1]].every(([x, y]) => free(x!, y!))) continue;
+    // Đường tia phải thông: hàng trên (thấu kính → gương) và cột phải (gương → bộ thu); không có đĩa Nhật/Nguyệt sát gương.
+    const row = Array.from({ length: x1 - x0 + 1 }, (_, i) => [x0 + i, y0] as const);
+    const col = Array.from({ length: y1 - y0 + 1 }, (_, i) => [x1, y0 + i] as const);
+    if ([...row, ...col].some(([x, y]) => ctx.grid.isSolid(x, y))) continue;
+    if (ctx.spawns.some((sp) => sp.kind === 'pdisk' && Math.abs(sp.tx - x1) + Math.abs(sp.ty - y0) <= 2)) continue;
+    const group = `lc${n++}`;
+    for (const [tx, ty] of o.tiles) ctx.add('lgate', tx, ty, { data: { blocks: group } });
+    ctx.add('lens', x0, y0, { data: { group, dir: 3, decor: 1 } });
+    ctx.add('lmirror', x1, y0, { data: { opens: group, start: 2 } });
+    ctx.add('receptor', x1, y1, { data: { group, decor: 1 } });
+    ctx.reserved.add(from);
+  }
+});
+registerMazeDecorator('sun_moon_castle', hazards('sunbeam', 0.12));
+/** Thành Cổ: phòng xoay 3 × 3 trong ngõ cụt có rương (tối đa 2). Đĩa chữ T (luôn mở 3 cạnh), lối vào một phía,
+ *  ngăn rương ở phía vuông góc; mỗi phía có cần gạt + nút lime đặt lại cạnh cần chính → đứng đâu cũng không bị nhốt. */
+registerMazeDecorator('gear_citadel', (ctx) => {
+  if (ctx.inner !== 5) return;
+  const cellOf = (tx: number, ty: number) => Math.floor((tx - ctx.ox(0)) / ctx.cellSize) + Math.floor((ty - ctx.oy(0)) / ctx.cellSize) * ctx.cols;
+  const chestOf = (c: number) => ctx.spawns.find((s) => s.kind === 'chest' && cellOf(s.tx, s.ty) === c);
+  const otherStuff = (c: number) => ctx.spawns.some((s) => s.kind !== 'chest' && s.kind !== 'enemy' && cellOf(s.tx, s.ty) === c);
+  let n = 0;
+  for (const o of ctx.openings) {
+    if (n >= 2) break;
+    if (o.tiles.some(([x, y]) => ctx.used.has(`${x},${y}`))) continue;
+    const leaf = [o.a, o.b].find((c) => ctx.adj[c]!.size === 1 && !ctx.onMain.has(c) && !ctx.important.has(c) && chestOf(c) && !otherStuff(c));
+    if (leaf === undefined) continue;
+    const chest = chestOf(leaf)!;
+    const x0 = ctx.ox(leaf);
+    const y0 = ctx.oy(leaf);
+    // Khung chuẩn: lối vào ở cột u = 0 (phía Tây); quay theo phía thật của lối nối (phép quay, giữ chiều kim đồng hồ).
+    const [ox0, oy0] = o.tiles[0]!;
+    const side = ox0 < x0 ? 'W' : ox0 > x0 + 4 ? 'E' : oy0 < y0 ? 'N' : 'S';
+    const T = (u: number, v: number): [number, number] =>
+      side === 'W' ? [x0 + u, y0 + v] : side === 'E' ? [x0 + 4 - u, y0 + 4 - v] : side === 'N' ? [x0 + 4 - v, y0 + u] : [x0 + v, y0 + 4 - u];
+    let clean = true;
+    for (let v = 0; v < 5; v++)
+      for (let u = 0; u < 5; u++) {
+        const [x, y] = T(u, v);
+        if (ctx.grid.isSolid(x, y) || (ctx.used.has(`${x},${y}`) && !(x === chest.tx && y === chest.ty))) clean = false;
+      }
+    if (!clean) continue;
+    // Ngăn rương ở hàng v = vp (u = 2..4), nối với cạnh đĩa (2, vp±1). Cột u = 0 là hành lang vào, nối cạnh Tây (1,2).
+    const vp = ctx.rng.chance(0.5) ? 0 : 4;
+    const pocketEdge: [number, number] = [2, vp === 0 ? 1 : 3];
+    const solvedClosed: [number, number] = [3, 2]; // đóng cạnh Đông → Tây + phía ngăn rương cùng mở
+    const initClosed: [number, number] = ctx.rng.chance(0.5) ? [1, 2] : pocketEdge;
+    const open = (u: number, v: number, closed: [number, number]) => {
+      if (u < 0 || v < 0 || u > 4 || v > 4) return false;
+      if (u === 0) return true;
+      if (u <= 3 && v >= 1 && v <= 3) return !((u !== 2 && v !== 2) || (u === closed[0] && v === closed[1]));
+      return v === vp && u >= 2;
+    };
+    // BFS kiểm: trạng thái giải được tới rương; trạng thái đầu thì chưa (có ý nghĩa gạt).
+    const reach = (closed: [number, number]) => {
+      const seen = new Set(['0,2']);
+      const q: [number, number][] = [[0, 2]];
+      for (let h = 0; h < q.length; h++) {
+        const [u, v] = q[h]!;
+        for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const k = `${u + du},${v + dv}`;
+          if (!seen.has(k) && open(u + du, v + dv, closed)) {
+            seen.add(k);
+            q.push([u + du, v + dv]);
+          }
+        }
+      }
+      return seen.has(`4,${vp}`);
+    };
+    if (!reach(solvedClosed) || reach(initClosed)) continue;
+    for (let v = 0; v < 5; v++)
+      for (let u = 0; u < 5; u++) {
+        const [x, y] = T(u, v);
+        if (!open(u, v, initClosed)) ctx.grid.set(x, y, Tile.Wall);
+      }
+    const [cx, cy] = T(2, 2);
+    let mask = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!ctx.grid.isSolid(cx + dx, cy + dy)) mask |= 1 << ((dy + 1) * 3 + (dx + 1));
+    // Rương dời vào ngăn sau đĩa.
+    ctx.used.delete(`${chest.tx},${chest.ty}`);
+    [chest.tx, chest.ty] = T(4, vp);
+    ctx.used.add(`${chest.tx},${chest.ty}`);
+    const room = `rr${n++}`;
+    const group = `rot_${room}`;
+    ctx.add('rroom', cx, cy, { data: { room, mask, chest: chest.id, decor: 1 } });
+    ctx.add('rlever', ...T(0, 2), { data: { room, opens: group } });
+    ctx.add('rlever', ...T(2, vp), { data: { room, decor: 1 } });
+    ctx.add('rreset', ...T(0, 4 - vp), { data: { room, decor: 1 } });
+    ctx.add('rgate', ...T(initClosed[0], initClosed[1]), { data: { room, blocks: group } });
+    ctx.reserved.add(leaf);
+  }
+});
+/** Lâu Đài: đường nhiều lớp — cầu tầng trên (5 ô, chật thì 3 ô) vắt qua tường giữa hai ô lớn KHÔNG nối nhau, cùng chặng,
+ *  cầu thang ở hai đầu (mechanisms/layers.ts). Tầng dưới giữ nguyên → cầu chỉ là lối tắt, không bao giờ bắt buộc, không
+ *  vượt cửa khóa (cùng chặng), không vào ngõ cụt đang chắn bởi cơ chế. Ưu tiên lối tắt vào ngõ cụt có rương. Tối đa 3 cầu. */
+registerMazeDecorator('sun_moon_castle', (ctx) => {
+  if (ctx.inner < 3) return;
+  const cellOf = (tx: number, ty: number) => Math.floor((tx - ctx.ox(0)) / ctx.cellSize) + Math.floor((ty - ctx.oy(0)) / ctx.cellSize) * ctx.cols;
+  const plain = new Set(['chest', 'enemy', 'key', 'safe', 'hero', 'exit', 'light', 'cage', 'clue', 'treasure', 'supply', 'spike', 'hazard', 'pdisk', 'pdoor']);
+  const busy = (c: number) => ctx.spawns.some((s) => !plain.has(s.kind) && cellOf(s.tx, s.ty) === c);
+  const blockTiles = new Set(ctx.spawns.filter((s) => s.data?.blocks !== undefined).map((s) => `${s.tx},${s.ty}`));
+  const gatedLeaf = (c: number) => ctx.adj[c]!.size === 1 && ctx.openings.some((o) => (o.a === c || o.b === c) && o.tiles.some(([x, y]) => blockTiles.has(`${x},${y}`)));
+  const chestLeaf = (c: number) => ctx.adj[c]!.size === 1 && !ctx.onMain.has(c) && ctx.spawns.some((s) => s.kind === 'chest' && cellOf(s.tx, s.ty) === c);
+  const hazards = ctx.spawns.filter((s) => s.kind === 'hazard');
+  const ok = (c: number) => c !== ctx.start && c !== ctx.exit && !busy(c) && !gatedLeaf(c);
+  const cands: { a: number; b: number; horiz: boolean; score: number }[] = [];
+  for (let a = 0; a < ctx.cols * ctx.rows; a++) {
+    for (const horiz of [true, false]) {
+      if (horiz ? a % ctx.cols === ctx.cols - 1 : a + ctx.cols >= ctx.cols * ctx.rows) continue;
+      const b = horiz ? a + 1 : a + ctx.cols;
+      if (ctx.adj[a]!.has(b) || ctx.zone[a] !== ctx.zone[b] || !ok(a) || !ok(b)) continue;
+      cands.push({ a, b, horiz, score: (chestLeaf(a) || chestLeaf(b) ? 1 : 0) + ctx.rng.next() * 0.5 });
+    }
+  }
+  cands.sort((p, q) => q.score - p.score);
+  const taken = new Set<number>();
+  let n = 0;
+  for (const { a, b, horiz } of cands) {
+    if (n >= 3) break;
+    if (taken.has(a) || taken.has(b)) continue;
+    const wallX = ctx.ox(a) + ctx.inner;
+    const wallY = ctx.oy(a) + ctx.inner;
+    let path: [number, number][] | null = null;
+    for (const len of ctx.inner >= 4 ? [5, 3] : [3]) {
+      const h = (len - 1) / 2;
+      for (const k of ctx.rng.shuffle(Array.from({ length: ctx.inner }, (_, i) => i))) {
+        const p = Array.from({ length: len }, (_, i) => (horiz ? [wallX + i - h, ctx.oy(a) + k] : [ctx.ox(a) + k, wallY + i - h]) as [number, number]);
+        const good = p.every(([x, y], i) =>
+          i === h ? ctx.grid.get(x, y) === Tile.Wall : !ctx.grid.isSolid(x, y) && !ctx.used.has(`${x},${y}`) && hazards.every((z) => Math.abs(z.tx - x) + Math.abs(z.ty - y) >= 3),
+        );
+        if (good) {
+          path = p;
+          break;
+        }
+      }
+      if (path) break;
+    }
+    if (!path) continue;
+    const id = `lb${n++}`;
+    const enc = encodeRail(path);
+    ctx.add('lstair', path[0]![0], path[0]![1], { data: { bridge: id, path: enc, decor: 1 } });
+    ctx.add('lstair', path[path.length - 1]![0], path[path.length - 1]![1], { data: { bridge: id, path: enc, decor: 1 } });
+    for (const [x, y] of path) ctx.used.add(`${x},${y}`);
+    taken.add(a);
+    taken.add(b);
+  }
+});

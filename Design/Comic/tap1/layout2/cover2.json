@@ -1,0 +1,41 @@
+{
+ "title": {
+  "show": false
+ },
+ "sfx": [
+  {
+   "text": "Ai đã để lại",
+   "x": 540,
+   "y": 170,
+   "size": 85,
+   "rot": -2,
+   "color": "#fff"
+  },
+  {
+   "text": "dấu chân khổng lồ?",
+   "x": 540,
+   "y": 270,
+   "size": 85,
+   "rot": -2,
+   "color": "#FFD23F"
+  }
+ ],
+ "badges": [
+  {
+   "text": "TẬP 2 — GẤU RÊU KHÔNG PHẢI KẺ TRỘM",
+   "x": 0,
+   "y": 330,
+   "color": "#FFD23F",
+   "size": 30,
+   "cx": 540
+  },
+  {
+   "text": "Sắp ra mắt",
+   "x": 0,
+   "y": 1835,
+   "color": "#2DE2FF",
+   "size": 28,
+   "cx": 540
+  }
+ ]
+}

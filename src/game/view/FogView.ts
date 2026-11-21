@@ -36,7 +36,8 @@ export class FogView {
     this.lastVersion = v.version;
     this.lastNight = night;
     const px = this.data.data;
-    const maxVisibleDark = lerp(0.5, 0.9, night);
+    // Docs/M4-REGIONS: đêm phủ tối tới ~.6 trong vùng đang thấy (trước đây .9 → mép tầm nhìn tối hơn cả ô đã nhớ, vòng sáng trông chỉ ~3,5 ô).
+    const maxVisibleDark = lerp(0.5, 0.62, night);
     const memoryDark = lerp(0.5, 0.82, night);
     // Màu tối: đêm ngả xanh tím.
     const r = Math.round(lerp(8, 6, night));

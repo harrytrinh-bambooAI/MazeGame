@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+// Chân dung nhân vật cho thẻ tài khoản (CharacterPicker) → art/icons/icons_portraits/<classId>_<gender>.svg (64×64, bundle core).
+// Lấy thẳng khung idle_down/00 của sprite anh hùng (art/sprites/<nghề>_<m|f>) — cắt đầu + vai, phóng to — đặt trong
+// huy hiệu lục giác màu nghề (Hộ vệ lam, Xạ thủ lá, Pháp sư tím), viền mực đậm + vạch neon, nền tối có quầng sáng.
+// Chạy SAU khi sinh sprite anh hùng: node art/src/portraits.mjs && npm run assets
+import fs from 'node:fs';
+import nodePath from 'node:path';
+import { ART_ROOT, C, Svg, cleanDir, line, ngon, poly, polyline, writeArt } from './lib.mjs';
+
+const ATLAS = 'icons_portraits';
+const CLASSES = {
+  guardian: { col: '#2F6BFF', dark: '#14214F', acc: C.cyan },
+  ranger: { col: '#2E8B57', dark: '#0F2E1F', acc: C.orange },
+  mage: { col: '#6A3DE8', dark: '#22134F', acc: C.gold },
+};
+const GENDERS = { male: 'm', female: 'f' };
+// Vùng cắt trong khung sprite 128 (đầu + vai), theo nghề (mũ trùm pháp sư cao hơn).
+const CROP = { guardian: { cx: 64, cy: 43, size: 60 }, ranger: { cx: 64, cy: 45, size: 60 }, mage: { cx: 64, cy: 46, size: 64 } };
+
+function inner(svgText, prefix) {
+  const open = svgText.indexOf('>', svgText.indexOf('<svg'));
+  const body = svgText.slice(open + 1, svgText.lastIndexOf('</svg>'));
+  // Đổi id để không trùng gradient của khung chân dung.
+  return body.replace(/id="/g, `id="${prefix}`).replace(/url\(#/g, `url(#${prefix}`).replace(/href="#/g, `href="#${prefix}`);
+}
+
+let n = 0;
+cleanDir(`icons/${ATLAS}`);
+for (const [cls, K] of Object.entries(CLASSES)) {
+  for (const [gender, g1] of Object.entries(GENDERS)) {
+    const src = fs.readFileSync(nodePath.join(ART_ROOT, `sprites/${cls}_${g1}/idle_down/00.svg`), 'utf8');
+    const s = new Svg(64);
+    const hex = ngon(32, 32, 31, 6, -90);
+    const clip = s.id('pc');
+    s.defs.push(`<clipPath id="${clip}"><polygon points="${ngon(32, 32, 29, 6, -90).map((p) => p.join(',')).join(' ')}"/></clipPath>`);
+    // Nền: lục giác tối màu nghề + quầng sáng sau đầu + vạch tốc độ chéo (chất truyện tranh).
+    s.add(poly(hex, K.dark, { sw: 0 }));
+    const bg = [s.glow(32, 26, 30, K.col, 0.9), s.glow(32, 22, 14, K.acc, 0.35)];
+    for (const x of [-6, 6, 18, 46, 58, 70]) bg.push(line(x, 64, x + 22, 0, K.col, 3, { op: 0.35 }));
+    const c = CROP[cls];
+    const k = 64 / c.size;
+    const hero = `<g transform="translate(${32 - c.cx * k} ${32 - c.cy * k}) scale(${k})">${inner(src, `${cls}${g1}-`)}</g>`;
+    s.add(`<g clip-path="url(#${clip})">${bg.join('')}${hero}</g>`);
+    // Viền: mực đậm + vành màu nghề + vạch neon nửa trên trái.
+    s.add(poly(hex, 'none', { sw: 4.5 }));
+    s.add(poly(ngon(32, 32, 28.6, 6, -90), 'none', { sw: 1.8, stroke: K.col }));
+    s.add(polyline([hex[4], hex[5], hex[0]], K.acc, 2));
+    writeArt(`icons/${ATLAS}/${cls}_${gender}.svg`, String(s));
+    n++;
+  }
+}
+writeArt(`spec/${ATLAS}.json`, JSON.stringify({ atlas: ATLAS, bundle: 'core' }, null, 2) + '\n');
+console.log(`✓ ${ATLAS}: ${n} chân dung`);

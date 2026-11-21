@@ -1,6 +1,7 @@
 // Mặc/tháo đồ theo 11 ô + quy tắc tay (DECISIONS), và modifier chỉ số từ trang bị + hiệu ứng bộ
 // cho finalStats (Input 4.2, 12.4). Mỗi nguồn ("item:<id>", "set:<id>:<mốc>") chỉ tính một lần.
 import type { ClassId, Content, SetEffect, SlotId, StatId } from '@/content';
+import { unlockedSet } from '../character/skills';
 import { finalStats, type StatModifier, type Stats } from '../character/stats';
 import type { CharacterRecord, ItemRecord } from '../records';
 import { isTwoHanded, rarityTier, totalStats, usableByClass } from './items';
@@ -144,15 +145,59 @@ function applySetEffect(
   else addExtra(e.stat, value);
 }
 
+/**
+ * Phần trang bị mà mô phỏng chiến đấu dùng ngoài 5 chỉ số chính: chỉ số phụ (tỉ lệ thô, sim tự kẹp trần)
+ * + hiệu ứng đặc biệt 6 món bộ nghề (periodic_shield / pierce / bonus_spell).
+ */
+export interface CombatGear {
+  /** +% sát thương đạn của anh hùng (0,1 = +10%). */
+  rangedDamage: number;
+  /** % thay đổi mana kỹ năng (−0,1 = rẻ hơn 10%). */
+  skillCost: number;
+  /** % giảm hồi chiêu kỹ năng. */
+  cdr: number;
+  /** Mana hồi thêm mỗi giây. */
+  manaRegen: number;
+  specials: { id: string; value: number; cooldownMs: number }[];
+}
+
+export const NO_GEAR: CombatGear = { rangedDamage: 0, skillCost: 0, cdr: 0, manaRegen: 0, specials: [] };
+
+export function combatGear(b: Pick<EquipmentBonuses, 'extras' | 'specials'>): CombatGear {
+  const x = (k: string) => b.extras[k] ?? 0;
+  return {
+    rangedDamage: x('rangedDamage'),
+    skillCost: x('skillCost'),
+    cdr: x('cdr'),
+    manaRegen: x('manaRegen'),
+    specials: b.specials.map((s) => ({ id: s.id, value: s.value, cooldownMs: s.cooldownMs })),
+  };
+}
+
+/** Trang bị chiến đấu của nhân vật (đưa vào World qua `heroGear`). */
+export function characterGear(content: Content, character: Pick<CharacterRecord, 'equipment'>, items: ItemLookup): CombatGear {
+  return combatGear(equipmentBonuses(content, character, items));
+}
+
+/** Nội tại của các gói kỹ năng đã mở (theo cấp) — cộng dồn, mỗi gói một nguồn. */
+export function passiveMods(content: Content, character: Pick<CharacterRecord, 'classId' | 'level'> & { flags?: CharacterRecord['flags'] }): StatModifier[] {
+  const unlocked = unlockedSet(content, character.level, character.flags);
+  return content.progression.passives
+    .filter((p) => p.classId === character.classId && unlocked.has(p.unlock))
+    .flatMap((p) => p.mods.map((m) => ({ stat: m.stat, kind: m.kind, value: m.value, source: `passive:${p.classId}:${p.unlock}` })));
+}
+
 /** Chỉ số cuối của nhân vật gồm trang bị + bộ (+ modifier tạm thời truyền thêm). */
 export function characterStats(
   content: Content,
-  character: Pick<CharacterRecord, 'classId' | 'level' | 'equipment'>,
+  character: Pick<CharacterRecord, 'classId' | 'level' | 'equipment'> & { flags?: CharacterRecord['flags']; cheatStats?: CharacterRecord['cheatStats'] },
   items: ItemLookup,
   extraMods: readonly StatModifier[] = [],
 ): Stats {
   const cls = content.classes.get(character.classId)!;
-  return finalStats(cls, content.progression, character.level, [...equipmentBonuses(content, character, items).mods, ...extraMods]);
+  // Chỉ số cộng thêm từ chế độ kiểm thử (cheat) — phẳng.
+  const cheat: StatModifier[] = Object.entries(character.cheatStats ?? {}).map(([stat, value]) => ({ stat: stat as StatModifier['stat'], kind: 'flat', value: value ?? 0, source: 'cheat' }));
+  return finalStats(cls, content.progression, character.level, [...equipmentBonuses(content, character, items).mods, ...passiveMods(content, character), ...cheat, ...extraMods]);
 }
 
 /** Thuộc tính liên quan nghề (dùng so sánh "có cải thiện không"). */

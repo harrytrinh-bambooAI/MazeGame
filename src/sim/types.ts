@@ -12,6 +12,14 @@ export interface HeroInput {
   interact: boolean;
   /** Vừa bấm phím kỹ năng (K / L / Space). */
   skill?: 'K' | 'L' | 'SPACE' | null;
+  /** Đang GIỮ nút cứu (đội ≥ 2): đứng sát một bạn đã ngã đủ `REVIVE_CHANNEL_MS` thì bạn dậy. Giữ thì không đánh/dùng kỹ năng. */
+  revive?: boolean;
+  /**
+   * Lệnh "Giúp" (Docs/platform/MULTIPLAYER.md §B), kích hoạt theo cạnh: dùng bình của MÌNH cho bạn. `target` vắng = bạn gần nhất trong tầm có tỉ lệ máu thấp nhất.
+   * `healPct` = phần trăm máu tối đa của NGƯỜI NHẬN mà bình hồi (host đọc từ bình trong túi người cho; kẹp 0..1). Sim chỉ kiểm điều kiện và áp hồi;
+   * trừ bình là việc của máy người cho sau khi nhận sự kiện `helpOk`.
+   */
+  help?: { target?: number; healPct: number } | null;
 }
 
 export const NO_INPUT: HeroInput = { mx: 0, my: 0, attack: false, interact: false };
@@ -22,54 +30,96 @@ export type TelegraphShape =
   | { type: 'fan'; from: Vec; dir: Vec; radius: number; arcDeg: number }
   | { type: 'aim'; from: Vec; dir: Vec; length: number }
   | { type: 'circle'; from: Vec; radius: number }
-  /** Vành khuyên (sóng lan): an toàn ở trong vòng `inner` hoặc ngoài `radius`. */
-  | { type: 'ring'; from: Vec; inner: number; radius: number };
+  /** Vành khuyên (sóng lan): an toàn ở trong vòng `inner`, ngoài `radius`, hoặc trong khe `gap` (nếu có). */
+  | { type: 'ring'; from: Vec; inner: number; radius: number; gap?: { dir: Vec; deg: number; /** Số khe chia đều quanh vòng (mặc định 1). */ count?: number } };
 
 /** Sự kiện mô phỏng → lớp trình bày (hình, âm thanh) và lớp ứng dụng (thưởng, lưu). */
 export type SimEvent =
-  | { type: 'heroAttack'; facing: Vec }
-  | { type: 'heroStep' }
-  | { type: 'enemyHit'; uid: number; damage: number; x: number; y: number; killed: boolean }
+  | { type: 'heroAttack'; facing: Vec; seat?: number }
+  | { type: 'heroStep'; seat?: number }
+  | { type: 'enemyHit'; uid: number; damage: number; x: number; y: number; killed: boolean; seat?: number }
   | { type: 'blocked'; uid: number; x: number; y: number }
-  | { type: 'enemyDefeated'; uid: number; enemyId: string; spawnId: string; level: number; x: number; y: number; elite: boolean }
+  /** `seat` = bé hạ gục; `credit` = các chỗ được ghi công/nhận EXP (còn sống, trong 14 ô, luôn gồm bé hạ gục) — mỗi máy chỉ nhận phần của mình. */
+  | { type: 'enemyDefeated'; uid: number; enemyId: string; spawnId: string; level: number; x: number; y: number; elite: boolean; seat?: number; credit?: number[] }
   | { type: 'telegraph'; uid: number; shape: TelegraphShape; durationMs: number }
   | { type: 'enemyAttack'; uid: number }
+  /**
+   * Hiệu ứng đòn riêng của quái vùng 2–5 (enemyAttacks.ts): sóng xung kích, bào tử rơi, mây bào tử, tia, chui đất/trồi lên,
+   * bay lên/đáp, khiên pha lê, vòng hồi, tia sửa chữa, biến hình. `x2,y2` = điểm đích (bào tử, tia, tia sửa); `ms` = thời lượng.
+   */
+  | { type: 'enemyFx'; uid: number; fx: string; x: number; y: number; x2?: number; y2?: number; radius?: number; ms?: number; dir?: Vec }
   | { type: 'projectileFired'; id: number }
   | { type: 'projectileGone'; id: number; x: number; y: number; hitHero: boolean }
-  | { type: 'heroHurt'; damage: number; x: number; y: number }
-  | { type: 'heroDown' }
-  | { type: 'heroRespawn' }
-  | { type: 'chestOpened'; spawnId: string; x: number; y: number; treasure: boolean }
-  | { type: 'questProgress'; questId: string; progress: number; target: number; step: string }
-  | { type: 'questComplete'; questId: string; templateId: string; difficulty: string; name: string }
+  | { type: 'heroHurt'; damage: number; x: number; y: number; seat?: number }
+  | { type: 'heroDown'; seat?: number }
+  | { type: 'heroRespawn'; seat?: number }
+  | { type: 'chestOpened'; spawnId: string; x: number; y: number; treasure: boolean; seat?: number }
+  | { type: 'questProgress'; questId: string; progress: number; target: number; step: string; seat?: number }
+  | { type: 'questComplete'; questId: string; templateId: string; difficulty: string; name: string; storyId?: string; /** Bước của hợp đồng nhiều bước (chưa nhận thưởng). */ stepOf?: string; /** Bé làm xong bước cuối. */ seat?: number; /** Các chỗ có mặt (còn sống, trong 14 ô) lúc hoàn thành. */ credit?: number[] }
+  /** Mọi bước của một nhiệm vụ cốt truyện đã xong. */
+  | { type: 'storyComplete'; storyId: string }
+  /** Bước còn khóa (cần xong bước trước). */
+  | { type: 'questLocked'; questId: string; goal: string; needs: string; seat?: number }
+  | { type: 'cartStop'; x: number; y: number; index: number }
+  /** Kỹ năng vùng: dash / làm chậm / báo vùng rơi. */
+  | { type: 'zoneOn'; x: number; y: number; radius: number; ms: number; fx: string }
+  | { type: 'strike'; x: number; y: number; radius: number; fx: string }
   | { type: 'questRevealed'; questId: string; spawnId: string }
   | { type: 'cageGuarded'; spawnId: string; guards: number }
-  | { type: 'lightLit'; spawnId: string; x: number; y: number }
-  | { type: 'supplyTaken'; spawnId: string }
+  | { type: 'lightLit'; spawnId: string; x: number; y: number; seat?: number }
+  | { type: 'supplyTaken'; spawnId: string; seat?: number }
   | { type: 'petTeleport'; x: number; y: number }
-  | { type: 'npcTalk'; npcId: string }
-  | { type: 'gateUse'; regionId: string }
+  | { type: 'npcTalk'; npcId: string; seat?: number }
+  | { type: 'gateUse'; regionId: string; seat?: number }
   | { type: 'petAlert'; x: number; y: number; targetX: number; targetY: number }
   | { type: 'petBeam'; fromX: number; fromY: number; toX: number; toY: number }
-  | { type: 'keyTaken'; spawnId: string }
-  | { type: 'doorOpened'; spawnId: string }
-  | { type: 'doorLocked'; spawnId: string }
-  | { type: 'exitReached'; spawnId: string }
-  | { type: 'safeEntered'; spawnId: string }
+  | { type: 'keyTaken'; spawnId: string; seat?: number }
+  | { type: 'doorOpened'; spawnId: string; seat?: number }
+  | { type: 'doorLocked'; spawnId: string; seat?: number }
+  | { type: 'exitReached'; spawnId: string; seat?: number }
+  | { type: 'safeEntered'; spawnId: string; healed: boolean; seat?: number }
   | { type: 'hint'; text: string }
-  | { type: 'exitLocked'; spawnId: string }
-  | { type: 'heroShot'; id: number; fx: string }
+  | { type: 'exitLocked'; spawnId: string; seat?: number }
+  | { type: 'heroShot'; id: number; fx: string; seat?: number }
   | { type: 'heroShotGone'; id: number; x: number; y: number; fx: string; aoe: number }
-  | { type: 'skillCast'; key: string; skillId: string; behavior: string }
-  | { type: 'skillFail'; key: string; reason: 'mana' | 'cooldown' | 'locked' }
-  | { type: 'shieldOn'; untilMs: number }
-  | { type: 'heroBlock'; x: number; y: number; full: boolean }
+  | { type: 'skillCast'; key: string; skillId: string; behavior: string; seat?: number }
+  | { type: 'skillFail'; key: string; reason: 'mana' | 'cooldown' | 'locked'; seat?: number }
+  | { type: 'shieldOn'; untilMs: number; seat?: number }
+  /** Biến thể kỹ năng (Docs/product/PROPOSAL-SACH.md): tường tạm Khiên Neo / Tường Băng (đoạn x1,y1 → x2,y2). */
+  | { type: 'barrierOn'; id: number; x1: number; y1: number; x2: number; y2: number; ms: number; fx: 'anchor' | 'ice'; seat?: number }
+  /** Tường kỹ năng chặn một đạn / một đòn. */
+  | { type: 'barrierBlock'; x: number; y: number; fx: string }
+  /** Bẫy trói Dây Trói: đặt / mất (hit = đã trói được quái). */
+  | { type: 'rootOn'; id: number; x: number; y: number; radius: number; ms: number; seat?: number }
+  | { type: 'rootOff'; id: number; x: number; y: number; hit: boolean }
+  /** Lửa Nảy nảy sang quái kế tiếp. */
+  | { type: 'skillBounce'; fromX: number; fromY: number; toX: number; toY: number; seat?: number }
+  /** Quái bị choáng/trói (Sấm Rền, Dây Trói, Ấn Choáng). */
+  | { type: 'enemyStunned'; uid: number; x: number; y: number; ms: number }
+  /** Ấn Hồi: hồi máu khi đòn kỹ năng trúng. */
+  | { type: 'heroHeal'; amount: number; x: number; y: number; seat?: number }
+  | { type: 'heroBlock'; x: number; y: number; full: boolean; seat?: number }
+  /** Khiên định kỳ (bộ Vệ Binh 6 món): bật (absorbed 0) / hút đòn (`amount` còn lại, on=false khi vỡ). */
+  | { type: 'gearShield'; on: boolean; amount: number; absorbed: number; x: number; y: number; seat?: number }
   | { type: 'bossAwake'; name: string }
-  | { type: 'bossHit'; damage: number; x: number; y: number; exposed: boolean; killed: boolean }
+  | { type: 'bossHit'; damage: number; x: number; y: number; exposed: boolean; killed: boolean; seat?: number }
   | { type: 'bossPhase'; phase: number }
   | { type: 'bossStunned'; x: number; y: number }
   | { type: 'bossSlam'; x: number; y: number }
   | { type: 'bossSpore'; x: number; y: number }
   /** Hiệu ứng riêng của boss vùng mới (tên hiệu ứng do module boss đặt). */
   | { type: 'bossFx'; fx: string; x: number; y: number; dir?: Vec; radius?: number }
-  | { type: 'bossDefeated'; bossId: string; spawnId: string; level: number; x: number; y: number };
+  | { type: 'bossDefeated'; bossId: string; spawnId: string; level: number; x: number; y: number; /** Biến thể độ khó cao (`boss:<vùng>|d=…`). */ difficulty?: 'hard' | 'very_hard'; seat?: number; credit?: number[] }
+  // ---- Đội nhiều anh hùng (Giai đoạn 1.1) ----
+  /** Cả đội ngã (hết chỗ còn đứng) → sau `respawnMs` đặt lại màn như khi chơi một mình. */
+  | { type: 'partyWipe' }
+  /** Bạn đứng dậy: `by` = chỗ cứu, −1 = tự dậy ở dấu an toàn (hết giờ), −2 = nối lại ván. */
+  | { type: 'heroRevived'; seat: number; by: number; hp: number; x: number; y: number }
+  | { type: 'reviveStart'; seat: number; by: number }
+  | { type: 'reviveCancel'; seat: number }
+  /** Lệnh Giúp: được (host trừ bình ở máy người cho) / không được (lý do để nút xám hiện biểu tượng). */
+  | { type: 'helpOk'; from: number; to: number; heal: number }
+  | { type: 'helpNo'; from: number; reason: 'giver_down' | 'cooldown' | 'no_target' | 'out_of_range' | 'full_hp' | 'bad_target' }
+  /** Chỗ bị gỡ (rớt mạng): anh hùng đứng yên như bóng, quái bỏ qua, không tính vào "cả đội ngã". */
+  | { type: 'seatLost'; seat: number }
+  | { type: 'seatBack'; seat: number };

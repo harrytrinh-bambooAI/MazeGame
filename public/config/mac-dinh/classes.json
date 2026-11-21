@@ -1,0 +1,76 @@
+[
+  {
+    "id": "guardian",
+    "name": "Hộ vệ",
+    "color": "#2F6BFF",
+    "baseStats": {
+      "hp": 120,
+      "mana": 40,
+      "atk": 10,
+      "def": 8
+    },
+    "growth": {
+      "hp": 14,
+      "mana": 2,
+      "atk": 2,
+      "def": 1.6
+    },
+    "baseSpeed": 200,
+    "weapons": [
+      "sword",
+      "hammer"
+    ],
+    "starterWeapon": "sword",
+    "basicAttack": "slash"
+  },
+  {
+    "id": "ranger",
+    "name": "Xạ thủ",
+    "color": "#2E8B57",
+    "baseStats": {
+      "hp": 95,
+      "mana": 50,
+      "atk": 12,
+      "def": 5
+    },
+    "growth": {
+      "hp": 10,
+      "mana": 3,
+      "atk": 2.6,
+      "def": 1
+    },
+    "baseSpeed": 215,
+    "weapons": [
+      "bow",
+      "crossbow",
+      "beam_cannon",
+      "gun"
+    ],
+    "starterWeapon": "bow",
+    "basicAttack": "arrow"
+  },
+  {
+    "id": "mage",
+    "name": "Pháp sư",
+    "color": "#6A3DE8",
+    "baseStats": {
+      "hp": 85,
+      "mana": 90,
+      "atk": 11,
+      "def": 4
+    },
+    "growth": {
+      "hp": 9,
+      "mana": 6,
+      "atk": 2.4,
+      "def": 0.9
+    },
+    "baseSpeed": 200,
+    "weapons": [
+      "wand",
+      "scepter"
+    ],
+    "starterWeapon": "wand",
+    "basicAttack": "light_orb"
+  }
+]

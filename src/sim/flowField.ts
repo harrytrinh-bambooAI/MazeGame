@@ -28,18 +28,49 @@ export class FlowField {
     this.queue = new Int32Array(grid.w * grid.h);
   }
 
-  /** Tính lại nếu mục tiêu đổi ô (hoặc ép buộc khi cửa mở). */
+  private readonly t1x = [0];
+  private readonly t1y = [0];
+  private keyX: number[] = [];
+  private keyY: number[] = [];
+
+  /** Một đích — giữ cho mã cũ (cơ chế, cửa mở). Đội nhiều anh hùng dùng `setTargets`. */
   update(tx: number, ty: number, force = false): void {
-    if (!force && tx === this.targetTx && ty === this.targetTy) return;
-    this.targetTx = tx;
-    this.targetTy = ty;
+    this.t1x[0] = tx;
+    this.t1y[0] = ty;
+    this.setTargets(this.t1x, this.t1y, 1, force);
+  }
+
+  /**
+   * Nhiều đích (đội): BFS nhiều nguồn → mỗi ô giữ khoảng cách tới anh hùng GẦN NHẤT theo đường đi thật (mỗi nguồn lan tối đa `maxDist`).
+   * Tốn cỡ một BFS (mỗi ô vào hàng đợi đúng một lần), chỉ tính lại khi tập ô đích đổi (hoặc ép buộc). 1 đích = giống hệt trước đây.
+   */
+  setTargets(xs: ArrayLike<number>, ys: ArrayLike<number>, n: number, force = false): void {
+    if (!force && n === this.keyX.length) {
+      let same = true;
+      for (let i = 0; i < n; i++) if (xs[i] !== this.keyX[i] || ys[i] !== this.keyY[i]) same = false;
+      if (same) return;
+    }
+    this.keyX.length = n;
+    this.keyY.length = n;
+    for (let i = 0; i < n; i++) {
+      this.keyX[i] = xs[i]!;
+      this.keyY[i] = ys[i]!;
+    }
+    this.targetTx = n > 0 ? xs[0]! : -1;
+    this.targetTy = n > 0 ? ys[0]! : -1;
     const { w, h } = this.grid;
     this.dist.fill(UNREACHED);
-    if (this.grid.isSolid(tx, ty)) return;
     let head = 0;
     let tail = 0;
-    this.dist[ty * w + tx] = 0;
-    this.queue[tail++] = ty * w + tx;
+    for (let i = 0; i < n; i++) {
+      const tx = xs[i]!;
+      const ty = ys[i]!;
+      if (this.grid.isSolid(tx, ty)) continue;
+      const si = ty * w + tx;
+      if (this.dist[si] !== UNREACHED) continue;
+      this.dist[si] = 0;
+      this.queue[tail++] = si;
+    }
     while (head < tail) {
       const cur = this.queue[head++]!;
       const cx = cur % w;

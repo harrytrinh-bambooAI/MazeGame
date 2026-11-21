@@ -1,0 +1,47 @@
+{
+ "title": {
+  "show": false
+ },
+ "sfx": [
+  {
+   "text": "MÊ CUNG",
+   "x": 540,
+   "y": 215,
+   "size": 125,
+   "rot": -3,
+   "color": "#fff"
+  },
+  {
+   "text": "ÁNH SÁNG",
+   "x": 540,
+   "y": 360,
+   "size": 175,
+   "rot": -3,
+   "color": "#FFD23F"
+  },
+  {
+   "text": "TẬP 1",
+   "x": 540,
+   "y": 450,
+   "size": 80,
+   "rot": 0,
+   "color": "#2DE2FF"
+  }
+ ],
+ "badges": [
+  {
+   "text": "ĐÊM CHIẾC ĐÈN ĐI LẠC",
+   "cx": 540,
+   "y": 480,
+   "color": "#FFD23F",
+   "size": 34
+  },
+  {
+   "text": "Ba anh em — một thế giới lớn",
+   "cx": 540,
+   "y": 1840,
+   "color": "#2DE2FF",
+   "size": 28
+  }
+ ]
+}

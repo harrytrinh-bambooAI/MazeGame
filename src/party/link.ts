@@ -1,0 +1,527 @@
+// Dây nối ván chơi chung (Giai đoạn 2): HostLink chạy cạnh World chuẩn của host, ClientLink nuôi World phản chiếu của máy khác.
+// Thuần TypeScript (không Phaser/DOM): đồng hồ được truyền vào nên test chạy bằng relay giả + đồng hồ giả.
+import type { LanSession } from '@/net/session';
+import type { AppMsg, HeroProfile, SeatSummary, StartInfo } from '@/net/protocol';
+import { assembleInputs } from '@/sim/party';
+import { emptyFrame, mergeExplored, mergeSnap, NetMirror, type NetFrame } from '@/sim/netSnapshot';
+import { NO_INPUT, type HeroInput, type SimEvent } from '@/sim/types';
+import type { World } from '@/sim/world';
+
+/** Thông tin ván đã chốt (từ lệnh Bắt đầu). `party[i]` = chỗ trong phòng của anh hùng thứ i trong sim. */
+export interface PartyInfo {
+  isHost: boolean;
+  party: number[];
+  /** Chỗ trong sim của máy này. */
+  mySeat: number;
+  start: StartInfo;
+  profiles: (HeroProfile | null)[];
+}
+
+/** Dựng thông tin ván từ phòng đã `started`; null nếu chưa đủ (client chưa nhận `g`). */
+export function partyInfoFromSession(s: LanSession): PartyInfo | null {
+  const r = s.room;
+  if (r.phase !== 'started' || !r.startInfo) return null;
+  const mySeat = r.party.indexOf(r.me);
+  if (mySeat < 0) return null;
+  return { isHost: r.me === r.host, party: [...r.party], mySeat, start: r.startInfo, profiles: r.party.map((ls) => r.members.find((m) => m.seat === ls)?.hero ?? null) };
+}
+
+export const SNAP_EVERY_TICKS = 3; // 20 Hz
+export const FULL_EVERY_MS = 8000;
+/** Độ trễ nội suy phía client (ms): hai ảnh 50 ms + chút dư cho mạng giật. */
+export const INTERP_MS = 100;
+export const STALL_MS = 700;
+const MAX_SNAP_CHARS = 15_000; // relay giới hạn 16 KB/tin
+
+export const F_ATTACK = 1;
+export const F_INTERACT = 2;
+export const F_K = 4;
+export const F_L = 8;
+export const F_SPACE = 16;
+export const F_REVIVE = 32;
+
+export interface LinkClock {
+  now(): number;
+}
+
+export type LinkState = 'ok' | 'stalled' | 'closed';
+
+export interface LinkCommon {
+  readonly role: 'host' | 'client';
+  readonly info: PartyInfo;
+  state(): LinkState;
+  /** Gọi khi ván phải kết thúc (host gửi `end`, hoặc phòng đóng). */
+  onEnd(fn: (why: 'win' | 'quit' | 'closed') => void): () => void;
+  close(): void;
+}
+
+// ------------------------------------------------------------------------------------------------ HOST
+
+interface Remote {
+  lobbySeat: number;
+  seat: number;
+  mx: number;
+  my: number;
+  revive: boolean;
+  /** Giờ (host) nhận gói gần nhất — quá hạn thì coi như thả cần. */
+  at: number;
+  lastTick: number;
+  attack: boolean;
+  interact: boolean;
+  skill: 'K' | 'L' | 'SPACE' | null;
+  help: { target?: number } | null;
+  away: boolean;
+}
+
+const HELD_STALE_MS = 400;
+
+export class HostLink implements LinkCommon {
+  readonly role = 'host' as const;
+  private remotes = new Map<number, Remote>();
+  private world: World | null = null;
+  private seq = 0;
+  private offs: (() => void)[] = [];
+  private endFns = new Set<(why: 'win' | 'quit' | 'closed') => void>();
+  private ticks = 0;
+  private lastFullAt = 0;
+  private closed = false;
+  /** Số liệu để đo băng thông. */
+  readonly stats = { snaps: 0, bytes: 0, maxBytes: 0, fulls: 0, inputsIn: 0, staleDropped: 0, oversize: 0 };
+  /** Anh hùng của máy host đang gửi lệnh Giúp (đã chốt ở lần gọi `inputs`). */
+  private localHelp: { target?: number } | null = null;
+
+  constructor(
+    private session: LanSession,
+    readonly info: PartyInfo,
+    /** Tóm tắt đầy đủ theo chỗ trong sim (host dựng World từ đây; cũng cần `potionPct` cho nút Giúp). */
+    private sums: readonly (SeatSummary | undefined)[],
+    private clock: LinkClock = { now: () => performance.now() },
+  ) {
+    info.party.forEach((ls, seat) => {
+      if (ls !== session.room.me) this.remotes.set(ls, { lobbySeat: ls, seat, mx: 0, my: 0, revive: false, at: 0, lastTick: -1, attack: false, interact: false, skill: null, help: null, away: false });
+    });
+    this.offs.push(session.onApp((from, d) => this.onMsg(from, d)));
+    this.offs.push(session.subscribe(() => this.onRoom()));
+  }
+
+  attach(world: World) {
+    this.world = world;
+    world.netTap = true;
+    world.netSnapshot(); // tạo bộ mã hóa ở tick 0: delta đầu tiên tính từ lúc dựng màn
+    this.lastFullAt = this.clock.now();
+    this.onRoom();
+    // Máy nào đã dựng xong màn thì nhận ảnh đầu ngay; máy dựng sau sẽ tự xin (`need`).
+    this.sendFull('*');
+  }
+
+  state(): LinkState {
+    return this.closed ? 'closed' : this.session.connState === 'open' ? 'ok' : 'stalled';
+  }
+
+  /** Host mất kết nối với relay: dừng sim cho mọi người (ván "tạm dừng") cho tới khi nối lại. */
+  get paused(): boolean {
+    return this.session.connState !== 'open';
+  }
+
+  onEnd(fn: (why: 'win' | 'quit' | 'closed') => void) {
+    this.endFns.add(fn);
+    return () => this.endFns.delete(fn);
+  }
+
+  private onMsg(from: number, d: AppMsg) {
+    const r = this.remotes.get(from);
+    if (!r) return;
+    if (d.k === 'in') {
+      if (d.tick <= r.lastTick) {
+        this.stats.staleDropped++;
+        return; // gói cũ/trùng (nối lại, đảo thứ tự)
+      }
+      r.lastTick = d.tick;
+      r.mx = d.mx;
+      r.my = d.my;
+      r.revive = (d.f & F_REVIVE) !== 0;
+      r.at = this.clock.now();
+      // Cạnh lên: giữ tới khi sim dùng (sim chạy 60 Hz, gói tới 30 Hz).
+      if (d.f & F_ATTACK) r.attack = true;
+      if (d.f & F_INTERACT) r.interact = true;
+      if (d.f & F_K) r.skill = 'K';
+      else if (d.f & F_L) r.skill = 'L';
+      else if (d.f & F_SPACE) r.skill = 'SPACE';
+      this.stats.inputsIn++;
+    } else if (d.k === 'helpUse') {
+      r.help = d.t === undefined ? {} : { target: d.t };
+    } else if (d.k === 'potion') {
+      this.drink(r.seat);
+    } else if (d.k === 'need') {
+      this.sendFull(r.lobbySeat);
+    }
+  }
+
+  /** Rớt/nối lại: gỡ chỗ (bóng đứng yên) / trả chỗ + gửi ảnh đầy đủ. */
+  private onRoom() {
+    const w = this.world;
+    if (!w) return;
+    for (const m of this.session.room.members) {
+      const r = this.remotes.get(m.seat);
+      if (!r || r.away === m.away) continue;
+      r.away = m.away;
+      if (m.away) {
+        w.removeSeat(r.seat);
+        r.mx = r.my = 0;
+        r.revive = false;
+        r.attack = r.interact = false;
+        r.skill = null;
+        r.help = null;
+      } else {
+        r.lastTick = -1; // client nối lại đếm gói từ đầu
+        w.rejoinSeat(r.seat);
+        this.sendFull(r.lobbySeat);
+      }
+    }
+    const left = this.info.party.filter((ls) => ls !== this.session.room.me).some((ls) => !this.session.room.members.some((m) => m.seat === ls));
+    if (left) {
+      for (const m of this.remotes.values()) if (!this.session.room.members.some((x) => x.seat === m.lobbySeat) && !w.heroes[m.seat]!.removed) w.removeSeat(m.seat);
+    }
+    if (this.session.room.phase === 'closed' && !this.closed) this.finish('closed');
+  }
+
+  /** Chỗ `seat` vừa uống bình của mình (máy đó đã trừ bình): hồi `potionPct` máu tối đa nếu còn đứng. Bình là đồ của người chơi, sim không có túi nên host áp thẳng. */
+  drink(seat: number) {
+    const w = this.world;
+    const h = w?.heroes[seat];
+    if (!w || !h || h.state === 'down' || h.removed) return;
+    const heal = Math.min(h.maxHp - h.hp, Math.max(1, Math.round(h.maxHp * (this.sums[seat]?.potionPct ?? 0.35))));
+    if (heal <= 0) return;
+    h.hp += heal;
+    w.emit({ type: 'heroHeal', amount: heal, x: h.pos.x, y: h.pos.y, seat });
+  }
+
+  /** Cả đội đứng ở cổng ra (mọi bé còn đứng) — một bé bấm E ở cổng chưa đủ để kết thúc màn. */
+  exitOk(): boolean {
+    return !!this.world && this.world.allAtExit();
+  }
+
+  /** Nút Giúp của chính host (chỗ của host trong sim = 0). */
+  helpLocal(target?: number) {
+    this.localHelp = target === undefined ? {} : { target };
+  }
+
+  /** Input mọi chỗ cho bước sim kế tiếp, theo thứ tự chỗ (host chỗ `mySeat` dùng `local`). */
+  inputs(local: HeroInput): HeroInput[] {
+    const now = this.clock.now();
+    const n = this.info.party.length;
+    const items: { seat: number; input: HeroInput }[] = [];
+    const mine: HeroInput = { ...local };
+    if (this.localHelp) {
+      mine.help = { ...this.localHelp, healPct: this.sums[this.info.mySeat]?.potionPct ?? 0 };
+      this.localHelp = null;
+    } else mine.help = null;
+    items.push({ seat: this.info.mySeat, input: mine });
+    for (const r of this.remotes.values()) {
+      const fresh = now - r.at <= HELD_STALE_MS;
+      const input: HeroInput = {
+        mx: fresh ? r.mx : 0,
+        my: fresh ? r.my : 0,
+        attack: r.attack,
+        interact: r.interact,
+        skill: r.skill,
+        revive: fresh && r.revive,
+        help: r.help ? { ...r.help, healPct: this.sums[r.seat]?.potionPct ?? 0 } : null,
+      };
+      r.attack = r.interact = false;
+      r.skill = null;
+      r.help = null;
+      items.push({ seat: r.seat, input });
+    }
+    return assembleInputs(n, items, NO_INPUT);
+  }
+
+  /** Gọi sau mỗi `world.step`: cứ 3 tick phát một ảnh delta + sự kiện. */
+  afterStep() {
+    const w = this.world;
+    if (!w || this.closed) return;
+    if (++this.ticks % SNAP_EVERY_TICKS !== 0) return;
+    const now = this.clock.now();
+    const full = now - this.lastFullAt >= FULL_EVERY_MS;
+    let d = w.netSnapshot();
+    if (full) {
+      d = w.netFull();
+      this.lastFullAt = now;
+      this.stats.fulls++;
+    }
+    const ev = w.takeNetEvents().map((e) => (e['type'] === 'exitReached' && !this.exitOk() ? { type: 'hint', text: 'waitExit' } : e));
+    this.send({ k: 'snap', n: this.seq++, ...(full ? { full: true } : {}), d: d as unknown as Record<string, unknown>, ...(ev.length ? { ev } : {}) }, '*');
+  }
+
+  private sendFull(lobbySeat: number | '*') {
+    const w = this.world;
+    if (!w) return;
+    this.stats.fulls++;
+    // Ảnh đầy đủ gửi riêng một máy KHÔNG tiêu số thứ tự phát sóng (máy khác sẽ thấy lỗ hổng → xin ảnh đầy đủ lại → bão `need`): mang số của tin phát sóng gần nhất.
+    const n = lobbySeat === '*' ? this.seq++ : Math.max(0, this.seq - 1);
+    this.send({ k: 'snap', n, full: true, d: w.netFull() as unknown as Record<string, unknown> }, lobbySeat);
+  }
+
+  private send(d: AppMsg, to: number | '*') {
+    const text = JSON.stringify(d);
+    const len = text.length;
+    this.stats.snaps++;
+    this.stats.bytes += len;
+    this.stats.maxBytes = Math.max(this.stats.maxBytes, len);
+    if (len > MAX_SNAP_CHARS) this.stats.oversize++; // relay/cliente sẽ bỏ: ghi để biết (ảnh đầy đủ lần sau có thể nhỏ hơn)
+    this.session.sendApp(d, to);
+  }
+
+  /** Báo cả đội ván kết thúc. */
+  end(why: 'win' | 'quit') {
+    if (this.closed) return;
+    this.session.sendApp({ k: 'end', why }, '*');
+    this.finish(why);
+  }
+
+  private finish(why: 'win' | 'quit' | 'closed') {
+    this.closed = true;
+    for (const f of [...this.endFns]) f(why);
+  }
+
+  close() {
+    this.closed = true;
+    for (const o of this.offs) o();
+    this.offs = [];
+    if (this.world) this.world.netTap = false;
+  }
+}
+
+// ------------------------------------------------------------------------------------------------ CLIENT
+
+export class ClientLink implements LinkCommon {
+  readonly role = 'client' as const;
+  private frames: NetFrame[] = [];
+  private newest: NetFrame | null = null;
+  private pendingEv: { t: number; ev: SimEvent[] }[] = [];
+  private renderT = 0;
+  private haveRender = false;
+  private lastSnapAt = 0;
+  private lastN = -1;
+  private needAt = -1e9;
+  private world: World | null = null;
+  private mirror: NetMirror | null = null;
+  private offs: (() => void)[] = [];
+  private endFns = new Set<(why: 'win' | 'quit' | 'closed') => void>();
+  private closed = false;
+  private seq = 0;
+  // Gom input giữa hai lần gửi: cạnh lên giữ tới khi gửi.
+  private acc = { mx: 0, my: 0, revive: false, attack: false, interact: false, skill: null as 'K' | 'L' | 'SPACE' | null };
+  private lastSentF = 0;
+  private lastSentMx = 0;
+  private lastSentMy = 0;
+  private lastSendAt = -1e9;
+  /** Vị trí hiển thị làm mượt của chính mình. */
+  private selfPos: { x: number; y: number } | null = null;
+  readonly stats = { snaps: 0, bytes: 0, resyncs: 0, applyErrors: 0, sentInputs: 0 };
+  /** true từ khi nhận ảnh đầy đủ đầu tiên (trước đó World phản chiếu chưa có dữ liệu). */
+  ready = false;
+  private resyncing = true;
+
+  constructor(
+    private session: LanSession,
+    readonly info: PartyInfo,
+    private clock: LinkClock = { now: () => performance.now() },
+  ) {
+    this.offs.push(session.onApp((from, d) => this.onMsg(from, d)));
+    this.offs.push(session.subscribe(() => this.onRoom()));
+  }
+
+  attach(world: World) {
+    this.world = world;
+    this.mirror = new NetMirror(world); // ngay sau khi dựng màn (tick 0)
+    world.viewSeat = this.info.mySeat;
+    this.lastSnapAt = this.clock.now();
+    this.requestFull();
+  }
+
+  state(): LinkState {
+    if (this.closed) return 'closed';
+    if (this.session.connState !== 'open') return 'stalled';
+    return this.clock.now() - this.lastSnapAt > STALL_MS ? 'stalled' : 'ok';
+  }
+
+  onEnd(fn: (why: 'win' | 'quit' | 'closed') => void) {
+    this.endFns.add(fn);
+    return () => this.endFns.delete(fn);
+  }
+
+  /** Xin host gửi lại ảnh đầy đủ (sau nối lại, thiếu số thứ tự). */
+  requestFull() {
+    const now = this.clock.now();
+    if (now - this.needAt < 500) return;
+    this.needAt = now;
+    this.resyncing = true;
+    this.stats.resyncs++;
+    this.session.sendApp({ k: 'need' }, this.info.party[this.hostSeatIndex()] ?? 0);
+  }
+  private hostSeatIndex() {
+    return Math.max(0, this.info.party.indexOf(this.session.room.host));
+  }
+
+  private wasOpen = true;
+  private onRoom() {
+    const r = this.session.room;
+    if (r.phase === 'closed' && !this.closed) this.finish('closed');
+    // Nối lại sau khi rớt: bỏ nền cũ, xin ảnh đầy đủ (và bỏ qua delta tới trước ảnh đó).
+    const open = this.session.connState === 'open';
+    if (open && !this.wasOpen && !this.closed) {
+      this.needAt = -1e9;
+      this.requestFull();
+    }
+    this.wasOpen = open;
+  }
+
+  private onMsg(from: number, d: AppMsg) {
+    if (from !== this.session.room.host) return; // chỉ nghe host
+    if (d.k === 'end') return this.finish(d.why);
+    if (d.k !== 'snap') return;
+    const w = this.world;
+    if (!w) return;
+    try {
+      const full = d.full === true;
+      if (!full && (this.resyncing || (this.lastN >= 0 && d.n !== this.lastN + 1))) {
+        if (!this.resyncing) this.requestFull();
+        if (this.resyncing) return; // chưa có nền để áp delta
+      }
+      this.lastN = d.n;
+      const now = this.clock.now();
+      this.lastSnapAt = now;
+      this.stats.snaps++;
+      const frame = mergeSnap(this.newest ?? emptyFrame(), d.d);
+      if (full) {
+        if (this.resyncing) {
+          // Nối lại / lần đầu: bỏ bộ đệm cũ, bắt đầu nội suy từ ảnh này.
+          this.frames = [];
+          this.pendingEv = [];
+          this.haveRender = false;
+        }
+        this.resyncing = false;
+        this.ready = true;
+        if (frame.ex) mergeExplored(w, frame.ex);
+      }
+      this.newest = frame;
+      this.frames.push(frame);
+      if (this.frames.length > 16) this.frames.shift();
+      if (d.ev?.length) this.pendingEv.push({ t: frame.t, ev: d.ev as unknown as SimEvent[] });
+    } catch {
+      this.stats.applyErrors++;
+      this.requestFull();
+    }
+  }
+
+  /**
+   * Mỗi khung hình: ghi trạng thái nội suy vào World phản chiếu và trả sự kiện đã "tới giờ" (cho âm thanh/hiệu ứng/thưởng).
+   * `dtMs` = thời gian thật kể từ khung trước.
+   */
+  frame(dtMs: number): SimEvent[] {
+    const w = this.world;
+    const nf = this.newest;
+    if (!w || !nf || !this.ready) return [];
+    const target = nf.t - INTERP_MS;
+    if (!this.haveRender) {
+      this.renderT = Math.max(this.frames[0]?.t ?? nf.t, target);
+      this.haveRender = true;
+    } else {
+      this.renderT += dtMs;
+      const err = target - this.renderT;
+      if (Math.abs(err) > 200) this.renderT = target;
+      else this.renderT += err * 0.05; // kéo mượt về đúng độ trễ, không giật
+    }
+    if (this.renderT > nf.t) this.renderT = nf.t; // hết ảnh mới: đứng yên chờ, không ngoại suy
+    // Bỏ khung cũ hơn A.
+    let ai = 0;
+    for (let i = 0; i < this.frames.length; i++) if (this.frames[i]!.t <= this.renderT) ai = i;
+    if (ai > 0) this.frames.splice(0, ai);
+    const a = this.frames[0]!;
+    const b = this.frames[1] ?? null;
+    const k = b && b.t > a.t ? Math.min(1, Math.max(0, (this.renderT - a.t) / (b.t - a.t))) : 0;
+    try {
+      this.mirror!.apply(a, b, k, this.renderT);
+      this.smoothSelf(w, nf, dtMs);
+      w.netRefresh();
+    } catch {
+      this.stats.applyErrors++;
+    }
+    const out: SimEvent[] = [];
+    while (this.pendingEv.length && this.pendingEv[0]!.t <= this.renderT) out.push(...this.pendingEv.shift()!.ev);
+    return out;
+  }
+
+  /** Chính mình: bám ảnh mới nhất bằng làm mượt nhanh (~60 ms) thay vì trễ nội suy 100 ms. */
+  private smoothSelf(w: World, nf: NetFrame, dtMs: number) {
+    const me = w.heroes[this.info.mySeat];
+    const r = nf.h[this.info.mySeat];
+    if (!me || !r || me.state === 'down') {
+      this.selfPos = null;
+      return;
+    }
+    const tx = Number(r['x']);
+    const ty = Number(r['y']);
+    if (!Number.isFinite(tx) || !Number.isFinite(ty)) return;
+    if (!this.selfPos || Math.hypot(this.selfPos.x - tx, this.selfPos.y - ty) > 220) this.selfPos = { x: tx, y: ty };
+    else {
+      const k = 1 - Math.exp(-dtMs / 60);
+      this.selfPos.x += (tx - this.selfPos.x) * k;
+      this.selfPos.y += (ty - this.selfPos.y) * k;
+    }
+    me.pos.x = me.prev.x = this.selfPos.x;
+    me.pos.y = me.prev.y = this.selfPos.y;
+  }
+
+  /** Nhận input mỗi khung hình từ InputMap; gửi ~30 Hz (10 Hz khi đứng yên), cạnh lên gửi ngay. */
+  push(input: HeroInput, revive: boolean) {
+    const a = this.acc;
+    a.mx = input.mx;
+    a.my = input.my;
+    a.revive = revive;
+    if (input.attack) a.attack = true;
+    if (input.interact) a.interact = true;
+    if (input.skill) a.skill = input.skill;
+    const now = this.clock.now();
+    const f = (a.attack ? F_ATTACK : 0) | (a.interact ? F_INTERACT : 0) | (a.skill === 'K' ? F_K : a.skill === 'L' ? F_L : a.skill === 'SPACE' ? F_SPACE : 0) | (a.revive ? F_REVIVE : 0);
+    const moving = a.mx !== 0 || a.my !== 0;
+    const edge = (f & 31) !== 0;
+    const changed = f !== this.lastSentF || Math.abs(a.mx - this.lastSentMx) > 0.02 || Math.abs(a.my - this.lastSentMy) > 0.02;
+    const since = now - this.lastSendAt;
+    if (!(since >= (moving || f ? 33 : 100) || (changed && since >= 12) || (edge && since >= 8))) return;
+    this.lastSendAt = now;
+    this.lastSentF = f;
+    this.lastSentMx = a.mx;
+    this.lastSentMy = a.my;
+    this.stats.sentInputs++;
+    const r2 = (v: number) => Math.round(Math.max(-1, Math.min(1, v)) * 100) / 100;
+    this.session.sendApp({ k: 'in', tick: this.seq++, mx: r2(a.mx), my: r2(a.my), f }, this.info.party[this.hostSeatIndex()] ?? 0);
+    a.attack = a.interact = false;
+    a.skill = null;
+  }
+
+  /** Đã uống bình của mình: báo host hồi máu (client đã tự trừ bình). */
+  potion() {
+    this.session.sendApp({ k: 'potion' }, this.info.party[this.hostSeatIndex()] ?? 0);
+  }
+
+  /** Nút Giúp: host kiểm; kết quả tới bằng sự kiện helpOk/helpNo. */
+  help(target?: number) {
+    this.session.sendApp({ k: 'helpUse', ...(target === undefined ? {} : { t: target }) }, this.info.party[this.hostSeatIndex()] ?? 0);
+  }
+
+  private finish(why: 'win' | 'quit' | 'closed') {
+    if (this.closed) return;
+    this.closed = true;
+    for (const f of [...this.endFns]) f(why);
+  }
+
+  close() {
+    this.closed = true;
+    for (const o of this.offs) o();
+    this.offs = [];
+  }
+}
+
+export type PartyLink = HostLink | ClientLink;

@@ -18,6 +18,17 @@ export interface QuestPlan {
   target: number;
   /** Số quái canh của biến thể. */
   guards?: number;
+  /** Nhiệm vụ cốt truyện: id nhiệm vụ cha (Story/). Mọi bước cùng storyId xong → nhận thưởng cố định một lần. */
+  storyId?: string;
+  /** Bước cốt truyện: id các bước phải xong trước khi gạt/nhặt/mở được. */
+  after?: string[];
+  /** Loại điểm tương tác của bước "visit" (lever, latch, station…). */
+  mark?: string;
+  /** Bước của hợp đồng nhiều bước (RQ): thưởng một lần khi xong cả nhóm, theo mẫu `templateId` của nhóm. */
+  group?: { id: string; templateId: string };
+  /** Bước xoay (rotate): số nấc mỗi vật, nấc đích cố định (mặc định mỗi vật một đích theo ký hiệu). */
+  states?: number;
+  goalState?: number;
 }
 
 export interface QuestState extends QuestPlan {
@@ -27,6 +38,8 @@ export interface QuestState extends QuestPlan {
   revealed: boolean;
   /** Bước hiện tại để hiển thị/gợi ý (vd "Mở rương kho báu"). */
   step: string;
+  /** Trạng thái riêng từng vật (góc xoay của gương/van/mặt số…), lưu cùng bản lưu giữa màn. */
+  vals?: Record<string, number>;
 }
 
 export type QuestEventHook = 'interact' | 'pickup' | 'enemyDefeated' | 'chestOpened';
@@ -58,7 +71,12 @@ export interface QuestLogic {
   complete?(q: QuestState): boolean;
   /** Spawn của nhiệm vụ còn cần làm (để gợi ý mức 2–3 chỉ đường). */
   pending(q: QuestState, spawns: Spawn[], done: ReadonlySet<string>): Spawn[];
-  on(q: QuestState, hook: QuestEventHook, spawn: Spawn, ctx: { done: Set<string>; guardsAlive: (spawn: Spawn) => number }): boolean;
+  on(
+    q: QuestState,
+    hook: QuestEventHook,
+    spawn: Spawn,
+    ctx: { done: Set<string>; guardsAlive: (spawn: Spawn) => number; /** id vật thể thuộc bước (bước thứ tự cần tắt lại). */ nodesOf?: (q: QuestState) => string[] },
+  ): boolean;
 }
 
 const registry = new Map<string, QuestLogic>();
@@ -161,6 +179,221 @@ registerQuestLogic('treasure', {
   },
 });
 
+
+// ---------------------------------------------------------------- Bước nhiệm vụ cốt truyện (Story/)
+// Mỗi bước của một nhiệm vụ cốt truyện là một QuestPlan có templateId `st_<loại>` (đăng ký dưới đây).
+// Bước dùng lại logic có sẵn (đèn, lồng, thùng, tinh anh) hoặc logic mới (điểm tương tác, hạ quái, hộ tống, rương, boss, kỹ năng).
+
+registerQuestLogic('st_light', questLogic('light_maze'));
+registerQuestLogic('st_rescue', questLogic('rescue'));
+registerQuestLogic('st_pickup', questLogic('supplies'));
+registerQuestLogic('st_elite', questLogic('hunt_elite'));
+registerQuestLogic('st_clue', countLogic('clue', 'interact', ''));
+
+/** Điểm tương tác có nhãn (công tắc, chốt, trạm, hộp thư…): đứng cạnh + E. */
+registerQuestLogic('st_visit', {
+  targetKey: '',
+  place(ctx, q) {
+    for (const c of ctx.spread(q.target)) ctx.put('beacon', c, { data: { label: q.goal, mark: q.mark ?? 'visit' } });
+  },
+  pending: (q, spawns, done) => mine(q, spawns, 'beacon').filter((s) => !done.has(s.id)),
+  on(q, h, spawn, ctx) {
+    if (h !== 'interact' || spawn.kind !== 'beacon' || ctx.done.has(spawn.id)) return false;
+    ctx.done.add(spawn.id);
+    q.progress++;
+    return true;
+  },
+});
+
+/** Hạ N quái canh (mỗi ô một con) — đếm theo quái thuộc bước. */
+registerQuestLogic('st_defeat', {
+  targetKey: '',
+  placesGuards: true,
+  place(ctx, q) {
+    for (const c of ctx.spread(q.target, (c) => ctx.dist(c) > 0)) ctx.guard(c, 1);
+  },
+  pending: (q, spawns, done) => spawns.filter((s) => s.questId === q.id && s.kind === 'enemy' && !done.has(s.id)),
+  on(q, h, spawn, ctx) {
+    if (h !== 'enemyDefeated' || spawn.kind !== 'enemy' || ctx.done.has(spawn.id)) return false;
+    ctx.done.add(spawn.id);
+    q.progress++;
+    return true;
+  },
+});
+
+/** Hộ tống xe: xe theo người chơi khi ở gần, chờ khi xa; tiến độ = số điểm dừng xe đã qua. */
+registerQuestLogic('st_escort', {
+  targetKey: '',
+  place(ctx, q) {
+    const [start] = ctx.spread(1, (c) => ctx.dist(c) <= 2);
+    if (start !== undefined) ctx.put('cart', start);
+    for (const c of ctx.spread(q.target, (c) => ctx.dist(c) > 2)) ctx.put('stop', c);
+  },
+  pending: (q, spawns, done) => mine(q, spawns, 'stop').filter((s) => !done.has(s.id)),
+  on(q, h, spawn, ctx) {
+    if (h !== 'interact' || spawn.kind !== 'stop' || ctx.done.has(spawn.id)) return false;
+    ctx.done.add(spawn.id);
+    q.progress++;
+    return true;
+  },
+});
+
+/** Rương ẩn: hiện khi các bước trước xong; hoàn thành khi mở. */
+registerQuestLogic('st_treasure', {
+  targetKey: '',
+  complete: (q) => q.done,
+  place(ctx) {
+    const [c] = ctx.spread(1, (c) => ctx.deg(c) === 1);
+    if (c !== undefined) ctx.put('treasure', c);
+  },
+  pending: (q, spawns, done) => mine(q, spawns, 'treasure').filter((s) => !done.has(s.id)),
+  on(q, h, spawn, ctx) {
+    if (h !== 'chestOpened' || spawn.kind !== 'treasure' || !q.revealed || ctx.done.has(spawn.id)) return false;
+    ctx.done.add(spawn.id);
+    q.progress = 1;
+    q.done = true;
+    return true;
+  },
+});
+
+/** Xoay vật (gương, van, ghi ray, mặt số): mỗi E xoay một nấc; đúng nấc đích (theo ký hiệu) → vật khóa lại, +1.
+ *  Không cần phân biệt màu: đích hiện bằng ký hiệu/mũi tên. */
+registerQuestLogic('st_rotate', {
+  targetKey: '',
+  place(ctx, q) {
+    const n = Math.max(2, q.states ?? 4);
+    for (const c of ctx.spread(q.target)) {
+      const target = q.goalState ?? (c * 7 + 3) % n;
+      const start = q.goalState !== undefined ? 0 : (target + 1 + (c % (n - 1))) % n;
+      ctx.put('rotor', c, { data: { label: q.goal, mark: q.mark ?? 'mirror', states: n, target, start } });
+    }
+  },
+  pending: (q, spawns, done) => mine(q, spawns, 'rotor').filter((s) => !done.has(s.id)),
+  on(q, h, spawn, ctx) {
+    if (h !== 'interact' || spawn.kind !== 'rotor' || ctx.done.has(spawn.id)) return false;
+    const n = Number(spawn.data?.states ?? 4);
+    const vals = (q.vals ??= {});
+    const cur = vals[spawn.id] ?? Number(spawn.data?.start ?? 0);
+    vals[spawn.id] = (cur + 1) % n;
+    if (vals[spawn.id] !== Number(spawn.data?.target ?? 0)) return false; // mới xoay, chưa khớp
+    ctx.done.add(spawn.id);
+    q.progress++;
+    return true;
+  },
+});
+
+/** Theo thứ tự (đầu phát, trụ đèn, điểm neo có số): bật đúng số kế tiếp; sai → làm lại từ số 1 (không cần nhanh). */
+registerQuestLogic('st_sequence', {
+  targetKey: '',
+  place(ctx, q) {
+    ctx.spread(q.target).forEach((c, i) => ctx.put('node', c, { data: { label: q.goal, mark: q.mark ?? 'switch', order: i + 1 } }));
+  },
+  pending: (q, spawns, done) => mine(q, spawns, 'node').filter((s) => !done.has(s.id) && Number(s.data?.order) === q.progress + 1),
+  on(q, h, spawn, ctx) {
+    if (h !== 'interact' || spawn.kind !== 'node' || ctx.done.has(spawn.id)) return false;
+    if (Number(spawn.data?.order) === q.progress + 1) {
+      ctx.done.add(spawn.id);
+      q.progress++;
+      q.step = q.goal;
+      return true;
+    }
+    // Sai thứ tự: tắt lại các vật đã bật của bước này.
+    for (const id of [...ctx.done]) if (id.startsWith('node') && ctx.nodesOf?.(q).includes(id)) ctx.done.delete(id);
+    q.progress = 0;
+    q.step = `Sai thứ tự — bắt đầu lại từ số 1 (${q.goal})`;
+    return true;
+  },
+});
+
+/** Cổng sinh quái thật: còn mở thì cứ vài giây sinh thêm quái (World), đứng cạnh + E để đóng. */
+registerQuestLogic('st_spawner', {
+  targetKey: '',
+  place(ctx, q) {
+    for (const c of ctx.spread(q.target, (c) => ctx.dist(c) > 1)) ctx.put('spawner', c, { data: { label: q.goal, mark: 'spawner' } });
+  },
+  pending: (q, spawns, done) => mine(q, spawns, 'spawner').filter((s) => !done.has(s.id)),
+  on(q, h, spawn, ctx) {
+    if (h !== 'interact' || spawn.kind !== 'spawner' || ctx.done.has(spawn.id)) return false;
+    ctx.done.add(spawn.id);
+    q.progress++;
+    return true;
+  },
+});
+
+/** Điểm neo: bật (E) → giữ các tường đổi chỗ quanh đó luôn mở (Thành Cổ); vùng khác = ổn định lối đi. */
+registerQuestLogic('st_anchor', {
+  targetKey: '',
+  place(ctx, q) {
+    for (const c of ctx.spread(q.target)) ctx.put('anchor', c, { data: { label: q.goal, mark: 'anchor' } });
+  },
+  pending: (q, spawns, done) => mine(q, spawns, 'anchor').filter((s) => !done.has(s.id)),
+  on(q, h, spawn, ctx) {
+    if (h !== 'interact' || spawn.kind !== 'anchor' || ctx.done.has(spawn.id)) return false;
+    ctx.done.add(spawn.id);
+    q.progress++;
+    return true;
+  },
+});
+
+/** Bước chỉ chờ sự kiện của thế giới (hạ boss, dùng kỹ năng) — không đặt vật thể. */
+const eventLogic: QuestLogic = { targetKey: '', place() {}, pending: () => [], on: () => false };
+registerQuestLogic('st_boss', eventLogic);
+registerQuestLogic('st_skill', eventLogic);
+
+/** Dựng các bước của một nhiệm vụ cốt truyện thành kế hoạch (id `s1`, `s2`…). */
+export function buildStoryPlans(content: import('@/content').Content, storyId: string): QuestPlan[] {
+  const sq = content.storyById.get(storyId);
+  if (!sq) throw new Error(`Nhiệm vụ cốt truyện không tồn tại: ${storyId}`);
+  return sq.stages.map((st, i) => ({
+    id: `s${i + 1}`,
+    templateId: `st_${st.type}`,
+    difficulty: 'medium' as QuestDifficulty,
+    name: sq.title,
+    goal: st.label,
+    hint: stageHint(st.type),
+    target: st.target,
+    guards: st.guards ?? 0,
+    storyId,
+    after: (st.after ?? []).map((a) => `s${a + 1}`),
+    mark: st.mark,
+    ...(st.states ? { states: st.states } : {}),
+    ...(st.goal !== undefined ? { goalState: st.goal } : {}),
+  }));
+}
+
+function stageHint(type: string): string {
+  switch (type) {
+    case 'defeat':
+      return 'Quan sát vùng cam báo đòn, né sang ô trống rồi đánh.';
+    case 'light':
+      return 'Đèn tắt là cột đá có rêu — đứng cạnh và nhấn E.';
+    case 'rescue':
+      return 'Hạ hết quái canh quanh lồng rồi nhấn E để mở lồng.';
+    case 'pickup':
+      return 'Vật phát sáng nằm ở nhánh phụ — đi qua là nhặt.';
+    case 'clue':
+      return 'Dấu hiệu phát sáng cam — đứng cạnh và nhấn E.';
+    case 'elite':
+      return 'Quái tinh anh có viền vàng — né đòn rồi phản công.';
+    case 'escort':
+      return 'Xe đi theo bạn khi ở gần và chờ khi bạn đi xa. Dẫn xe qua các điểm dừng.';
+    case 'boss':
+      return 'Né đòn theo vùng cam, đánh khi nút khóa lộ ra.';
+    case 'skill':
+      return 'Bấm K để dùng kỹ năng (cần đủ mana).';
+    case 'rotate':
+      return 'Đứng cạnh và nhấn E để xoay từng nấc, tới khi mũi tên chỉ đúng ký hiệu đích.';
+    case 'sequence':
+      return 'Bật theo số 1 → 2 → 3… Bật sai số thì làm lại từ số 1 — không cần vội.';
+    case 'spawner':
+      return 'Cổng tím còn mở thì quái cứ kéo ra — tới sát cổng, nhấn E để đóng.';
+    case 'anchor':
+      return 'Nhấn E ở điểm neo: các tường đổi chỗ quanh đó sẽ đứng yên, giữ lối an toàn.';
+    default:
+      return 'Tới dấu hiệu phát sáng rồi nhấn E.';
+  }
+}
+
 /** Hoàn thành khi đủ số lượng (trừ mẫu có luật riêng, vd kho báu: khi mở rương). */
 export function isComplete(q: QuestState): boolean {
   const l = registry.get(q.templateId);
@@ -171,11 +404,30 @@ export function newQuestState(p: QuestPlan): QuestState {
   return { ...p, progress: 0, done: false, revealed: false, step: p.goal };
 }
 
-/** Dựng kế hoạch nhiệm vụ từ mẫu nội dung. */
+/** Dựng kế hoạch nhiệm vụ từ mẫu nội dung. Hợp đồng nhiều bước → mỗi bước một kế hoạch `q<i>s<j>` cùng nhóm `q<i>`. */
 export function buildQuestPlans(content: import('@/content').Content, specs: QuestSpec[]): QuestPlan[] {
   return specs.flatMap((sp, i) => {
     const t = content.quests.templates.find((x) => x.id === sp.templateId);
     if (!t) return [];
+    const stages = t.stages?.[sp.difficulty];
+    if (stages) {
+      const gid = `q${i + 1}`;
+      return stages.map((st, j) => ({
+        id: `${gid}s${j + 1}`,
+        templateId: `st_${st.type}`,
+        difficulty: sp.difficulty,
+        name: t.name,
+        goal: st.label,
+        hint: t.hint,
+        target: st.target,
+        guards: st.guards ?? 0,
+        after: (st.after ?? []).map((a) => `${gid}s${a + 1}`),
+        mark: st.mark,
+        ...(st.states ? { states: st.states } : {}),
+        ...(st.goal !== undefined ? { goalState: st.goal } : {}),
+        group: { id: gid, templateId: t.id },
+      }));
+    }
     const v = t.variants[sp.difficulty];
     const target = v[registry.get(t.id)?.targetKey ?? ''] ?? 1;
     return [{ id: `q${i + 1}`, templateId: t.id, difficulty: sp.difficulty, name: t.name, goal: t.goal.replace('{n}', String(target)), hint: t.hint, target, guards: v['guards'] ?? 0 }];

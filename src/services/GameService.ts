@@ -35,4 +35,10 @@ export interface GameService {
   backupNow(): Promise<void>;
   exportSave(): Promise<string>;
   importSave(text: string): Promise<void>;
+  /** JSON một nhân vật (bảng cấu hình kiểm thử) — sửa tay được, kiểm bằng schema khi nhập. */
+  exportCharacter(charId: string): Promise<string>;
+  /** Kiểm JSON nhân vật mà không ghi. */
+  checkCharacter(text: string): Promise<{ id: string; name: string; replaces: boolean }>;
+  /** Nhập JSON nhân vật: cùng id → thay, id mới → thêm. */
+  importCharacter(text: string): Promise<{ id: string; name: string }>;
 }

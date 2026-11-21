@@ -1,0 +1,134 @@
+{
+  "atlas": "fx_skills",
+  "bundle": "core",
+  "clips": {
+    "star_shield_1": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "leaf_arrow_1": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "fireball_1": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "thunder_step_2": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "vine_trap_2": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "ice_ring_2": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "light_dome_3": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "star_rain_3": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "light_storm_3": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "star_shield_1_v": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "ice_ring_2_v": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "thunder_step_2_v": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "leaf_arrow_1_v": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "vine_trap_2_v": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "vine_trap_2_v_bind": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "fireball_1_v": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    }
+  }
+}

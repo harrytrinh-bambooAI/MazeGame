@@ -1,0 +1,108 @@
+{
+ "title": {
+  "text": "BA CỌC ĐÈN ĐẦU TIÊN"
+ },
+ "bubbles": [
+  {
+   "who": "SỮA",
+   "whoColor": "#2F6BFF",
+   "text": "Hình lá. Đúng rồi!",
+   "x": 25,
+   "y": 500,
+   "w": 330,
+   "size": 26,
+   "tail": [
+    150,
+    420
+   ]
+  },
+  {
+   "who": "BƠ",
+   "whoColor": "#2E9E5B",
+   "text": "Đến giọt nước!",
+   "x": 370,
+   "y": 500,
+   "w": 330,
+   "size": 26,
+   "tail": [
+    520,
+    420
+   ]
+  },
+  {
+   "who": "KEM",
+   "whoColor": "#8A3FE0",
+   "text": "Đủ ba rồi!",
+   "x": 730,
+   "y": 500,
+   "w": 320,
+   "size": 26,
+   "tail": [
+    870,
+    420
+   ]
+  },
+  {
+   "who": "KEM",
+   "whoColor": "#8A3FE0",
+   "text": "Anh xoay bản đồ thử đi.",
+   "x": 560,
+   "y": 700,
+   "w": 440,
+   "size": 30,
+   "tail": [
+    700,
+    860
+   ]
+  },
+  {
+   "who": "BƠ",
+   "whoColor": "#2E9E5B",
+   "text": "À. Lần này không phải đường sai.",
+   "x": 20,
+   "y": 1120,
+   "w": 380,
+   "size": 30,
+   "tail": [
+    300,
+    1000
+   ]
+  },
+  {
+   "who": "BÁC LÂM",
+   "whoColor": "#8A5A1E",
+   "text": "Tốt! Các cháu đã tự tìm được đường về.",
+   "x": 40,
+   "y": 1340,
+   "w": 520,
+   "size": 28,
+   "tail": [
+    700,
+    1480
+   ]
+  },
+  {
+   "who": "BÁC LÂM",
+   "whoColor": "#8A5A1E",
+   "text": "Giờ mình tập bước tiếp theo nhé.",
+   "x": 600,
+   "y": 1700,
+   "w": 430,
+   "size": 28,
+   "tail": [
+    800,
+    1610
+   ]
+  }
+ ],
+ "sfx": [],
+ "badges": [
+  {
+   "text": "CẤP 3 — MỞ NĂNG LỰC NHẬP MÔN",
+   "x": 150,
+   "y": 1810,
+   "w": 780,
+   "color": "#FFD23F"
+  }
+ ]
+}

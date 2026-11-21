@@ -24,8 +24,10 @@
     "shards": [2, 3],
     "badges": 1,
     "badgesPerCore": 4,
-    "coreChance": 0.2,
-    "bonusEquipChance": 0.25
+    "coreChance": 0.25,
+    "bonusEquipChance": 0.25,
+    "shardsPerRegion": 1,
+    "regionSetChance": 0.35
   },
   "treasure": { "expMultiplier": 2, "goldMultiplier": 3 }
 }

@@ -48,7 +48,7 @@ describe('reward.claim', () => {
 });
 
 describe('reward.claim — boss (Input 16.5)', () => {
-  it('mỗi chiến thắng: ≥ 2 mảnh + 1 huy hiệu bảo đảm; lõi ~20% độc lập', async () => {
+  it('mỗi chiến thắng: ≥ 2 mảnh + 1 huy hiệu bảo đảm; lõi theo coreChance, độc lập', async () => {
     const { svc, charId } = await setup();
     let cores = 0;
     const N = 1_500;
@@ -63,8 +63,26 @@ describe('reward.claim — boss (Input 16.5)', () => {
       expect(r.value.items.length).toBeGreaterThanOrEqual(1);
       cores += s['mat:forest_core'] ?? 0;
     }
-    expect(cores / N).toBeGreaterThan(0.16);
-    expect(cores / N).toBeLessThan(0.24);
+    const p = getContent().loot.boss.coreChance;
+    expect(cores / N).toBeGreaterThan(p - 0.04);
+    expect(cores / N).toBeLessThan(p + 0.04);
+  }, 60_000);
+
+  it('boss vùng sau: thêm mảnh theo vùng; món bảo đảm đôi khi là món bộ vùng (B10)', async () => {
+    const { svc, charId } = await setup();
+    const b = getContent().loot.boss;
+    let setPieces = 0;
+    const N = 300;
+    for (let i = 0; i < N; i++) {
+      const r = await svc.dispatch<{ stacks: { key: string; qty: number }[]; items: { setId: string | null }[] }>(
+        claim(charId, { kind: 'boss', key: `mine${i}:boss`, bossId: 'crystal_crab', regionId: 'crystal_mine', level: 20 }),
+      );
+      if (!r.ok) throw new Error(r.error.message);
+      const s = Object.fromEntries(r.value.stacks.map((x) => [x.key, x.qty]));
+      expect(s['mat:crystal_shard']).toBeGreaterThanOrEqual(b.shards[0] + b.shardsPerRegion);
+      if (r.value.items[0]?.setId === 'mine_crystal') setPieces++;
+    }
+    expect(setPieces / N).toBeGreaterThan(b.regionSetChance - 0.08);
   }, 60_000);
 });
 
@@ -77,7 +95,7 @@ describe('đồ khởi đầu', () => {
       ['ranger', 'bow', false],
       ['mage', 'wand', true],
     ] as const) {
-      const c = await svc.createCharacter({ name: 'X', classId, gender: 'male' }, { starterKit: true });
+      const c = await svc.createCharacter({ name: `X-${classId}`, classId, gender: 'male' }, { starterKit: true });
       const v = await svc.openCharacter(c.id);
       const w = v.items.get(v.character.equipment.weapon!)!;
       expect(getContent().itemTemplates.get(w.templateId)!.weaponType).toBe(weapon);
@@ -122,5 +140,142 @@ describe('pet', () => {
     expect((await svc.dispatch({ type: 'pet.choose', charId, requestId: newRequestId(), petId: 'fox' })).ok).toBe(true);
     expect((await svc.dispatch({ type: 'pet.choose', charId, requestId: newRequestId(), petId: 'turtle' })).ok).toBe(true);
     expect(svc.view(charId)!.character).toMatchObject({ petId: 'turtle', gold });
+  });
+});
+
+describe('thưởng nhiệm vụ cốt truyện (Story/)', () => {
+  type R = { duplicate: boolean; exp: number; baseGold: number; items: { slot: string; rarity: string; level: number; name: string; templateId: string }[]; stacks: { key: string; qty: number }[] };
+  const story = (storyId: string) => ({ kind: 'story', key: `story:${storyId}`, storyId });
+  const mains = getContent().story.quests.filter((q) => q.kind === 'main').map((q) => q.id);
+  /** Làm tuần tự tuyến chính tới trước `id` (đủ tiền đề + cấp như đường chuẩn). */
+  async function chainTo(svc: LocalGameService, charId: string, id: string) {
+    for (const q of mains.slice(0, mains.indexOf(id))) await svc.dispatch(claim(charId, story(q)));
+  }
+
+  it('EXP/vàng cố định đúng bản gốc, cờ hoàn thành, chỉ một lần', async () => {
+    const { svc, charId } = await setup();
+    const r = await svc.dispatch<R>(claim(charId, story('MQ01-01')));
+    expect(r.ok && [r.value.exp, r.value.baseGold]).toEqual([150, 10]);
+    const c = svc.view(charId)!.character;
+    expect(c.flags['story:MQ01-01']).toBe(true);
+    expect(c.flags['ally:ti_tach']).toBe(true);
+    expect(c.gold).toBe(10);
+    const again = await svc.dispatch<R>(claim(charId, story('MQ01-01')));
+    expect(again.ok && again.value.duplicate).toBe(true);
+    expect(svc.view(charId)!.character.gold).toBe(10);
+  });
+
+  it('chuỗi MQ chặng 1 → cấp 5 đúng như hồ sơ (1.100 EXP)', async () => {
+    const { svc, charId } = await setup();
+    for (const id of ['MQ01-01', 'MQ01-02', 'MQ01-03', 'MQ01-04']) await svc.dispatch(claim(charId, story(id)));
+    expect(svc.view(charId)!.character.level).toBe(5);
+  });
+
+  it('không nhận thưởng khi chưa đủ tiền đề (bible 4.1)', async () => {
+    const { svc, charId } = await setup();
+    const r = await svc.dispatch(claim(charId, story('MQ01-04')));
+    expect(r.ok).toBe(false);
+  });
+
+  it('quà mốc MQ01-04 (bible 7.1): Vũ khí Dẫn Lối "Mầm Sáng" + mũ + áo xanh cấp 5, nguồn QUEST; khóa sai bị từ chối', async () => {
+    const { svc, charId } = await setup();
+    await chainTo(svc, charId, 'MQ01-04');
+    const r = await svc.dispatch<R>(claim(charId, story('MQ01-04')));
+    expect(r.ok && r.value.items.map((i) => i.slot).sort()).toEqual(['armor', 'helmet', 'weapon']);
+    const items = r.ok ? r.value.items : [];
+    expect(items.every((i) => i.rarity === 'uncommon' && i.level === 5)).toBe(true);
+    expect(items.find((i) => i.slot === 'weapon')).toMatchObject({ templateId: 'guide_sword', name: 'Kiếm Dẫn Lối · Mầm Sáng' });
+    const view = svc.view(charId)!;
+    expect([...view.items.values()].filter((i) => i.source === 'QUEST')).toHaveLength(3);
+    const bad = await svc.dispatch(claim(charId, { kind: 'story', key: 'story:khac', storyId: 'MQ01-04' }));
+    expect(bad.ok).toBe(false);
+  });
+
+  it('cả tuyến chính: đủ bảng quà mốc, bộ theo nghề đạt 6 món ở MQ08-04, bạch kim chỉ 1 vũ khí ở MQ10-04', async () => {
+    const { svc, charId } = await setup();
+    const got: Record<string, R['items']> = {};
+    for (const id of mains) {
+      const r = await svc.dispatch<R>(claim(charId, story(id)));
+      if (r.ok) got[id] = r.value.items;
+    }
+    expect(svc.view(charId)!.character.level).toBe(50);
+    expect(got['MQ08-04']!.filter((i) => i.slot !== 'weapon')).toHaveLength(6);
+    const view = svc.view(charId)!;
+    const set40 = [...view.items.values()].filter((i) => i.setId === 'dawn_guard' && i.level === 40);
+    expect(set40).toHaveLength(6);
+    expect(got['MQ10-04']!.map((i) => [i.slot, i.rarity])).toEqual([['weapon', 'mythic']]);
+    expect(got['MQ10-03']!.every((i) => i.level === 50 && i.rarity === 'legendary')).toBe(true);
+  });
+
+  it('gói kỹ năng chờ nghi thức (bible 4.3): đủ cấp 20 nhờ side vẫn chưa có gói I cho tới khi xong MQ04-04', async () => {
+    const { svc, charId } = await setup();
+    await chainTo(svc, charId, 'MQ04-04');
+    await svc.dispatch({ type: 'dev.grant', charId, requestId: newRequestId(), exp: 20_000 });
+    const content = getContent();
+    const { skillsFor } = await import('@/domain/character/skills');
+    let c = svc.view(charId)!.character;
+    expect(c.level).toBeGreaterThanOrEqual(20);
+    expect(skillsFor(content, c.classId, c.level, c.flags).K?.unlock).toBe('skill_k_intro');
+    await svc.dispatch(claim(charId, story('MQ04-04')));
+    c = svc.view(charId)!.character;
+    expect(skillsFor(content, c.classId, c.level, c.flags).K?.unlock).toBe('pack_1');
+  });
+
+  it('thưởng lần đầu nhánh Canh đèn: +2 Mảnh Rêu Sáng, +1 Huy hiệu Rừng', async () => {
+    const { svc, charId } = await setup();
+    await chainTo(svc, charId, 'MQ03-01');
+    const r = await svc.dispatch<R>(claim(charId, story('SQ-CANH-01')));
+    const s = Object.fromEntries((r.ok ? r.value.stacks : []).map((x) => [x.key, x.qty]));
+    expect(s).toMatchObject({ 'mat:moss_shard': 2, 'mat:forest_badge': 1 });
+  });
+
+  /** Đủ điều kiện nhận `id`: làm tuần tự MQ tới khi đủ cấp + tiền đề, làm cả SQ tiền đề (đệ quy). */
+  async function readyFor(svc: LocalGameService, charId: string, id: string) {
+    const content = getContent();
+    const q = content.storyById.get(id)!;
+    for (const p of q.prereq) {
+      if (svc.view(charId)!.character.flags[`story:${p}`]) continue;
+      await readyFor(svc, charId, p);
+      await svc.dispatch(claim(charId, story(p)));
+    }
+    for (const m of mains) {
+      const c = svc.view(charId)!.character;
+      if (c.level >= q.minLevel) break;
+      if (!c.flags[`story:${m}`]) await svc.dispatch(claim(charId, story(m)));
+    }
+  }
+
+  it('rương "chọn 1" (bible 8.2): chỉ nhận đúng lựa chọn; trang sách thành vật phẩm; lựa chọn lạ bị từ chối', async () => {
+    const { svc, charId } = await setup();
+    await readyFor(svc, charId, 'SQ-BANDO-02');
+    const bad = await svc.dispatch(claim(charId, { ...story('SQ-BANDO-02'), pick: 'weapon' }));
+    expect(bad.ok).toBe(false);
+    const r = await svc.dispatch<R>(claim(charId, { ...story('SQ-BANDO-02'), pick: 'pages:3' }));
+    expect(r.ok && r.value.items).toHaveLength(0);
+    const s = Object.fromEntries((r.ok ? r.value.stacks : []).map((x) => [x.key, x.qty]));
+    expect(s['page:skill']).toBe(3);
+  });
+
+  it('rương chọn món bộ: đúng ô, đúng bộ của nghề', async () => {
+    const { svc, charId } = await setup();
+    await readyFor(svc, charId, 'SQ-BANDO-02');
+    const r = await svc.dispatch<R>(claim(charId, { ...story('SQ-BANDO-02'), pick: 'set:gloves' }));
+    expect(r.ok && r.value.items.map((i) => [i.slot, i.templateId])).toEqual([['gloves', 'set_dawn_guard_gloves']]);
+  });
+
+  it('EP01: sau MQ10-04, gặp ba người ở làng rồi mới hoàn thành; 0 EXP, danh hiệu', async () => {
+    const { svc, charId } = await setup();
+    for (const id of mains) await svc.dispatch(claim(charId, story(id)));
+    const mark = (m: string) => svc.dispatch({ type: 'story.mark', charId, requestId: newRequestId(), storyId: 'EP01', mark: m });
+    for (const m of ['bao', 'thiet', 'da']) expect((await mark(m)).ok).toBe(true);
+    const r = await svc.dispatch<R>(claim(charId, story('EP01')));
+    expect(r.ok && r.value.exp).toBe(0);
+    expect(svc.view(charId)!.character.flags['title:nguoi_mo_loi']).toBe(true);
+  });
+
+  it('EP01 chưa nhận được trước khi xong chiến dịch', async () => {
+    const { svc, charId } = await setup();
+    const r = await svc.dispatch({ type: 'story.mark', charId, requestId: newRequestId(), storyId: 'EP01', mark: 'bao' });
+    expect(r.ok).toBe(false);
   });
 });

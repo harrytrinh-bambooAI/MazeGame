@@ -1,0 +1,954 @@
+{
+  "_note": "Hợp đồng ngẫu nhiên RQ01–RQ15 (Story bible v1.2 mục 10 / 04_Side_quest_va_RQ.md): ngữ cảnh vùng, tiến trình Trung bình → Khó → Rất khó. Mẫu có `stages` là hợp đồng nhiều bước (dùng các bước st_* như nhiệm vụ cốt truyện). Thưởng: 35% vàng / 50% EXP ngân sách side cùng cấp & độ khó (bible 8.2, 10). Số lượng [cân bằng].",
+  "workshop": {
+    "id": "workshop_unlock",
+    "name": "Ánh Lửa Trong Xưởng",
+    "requiresBoss": "moss_bear",
+    "grantFlags": [
+      "workshop_unlocked",
+      "recipe:moss_weapon",
+      "recipe:moss_armor"
+    ],
+    "tutorialRecipe": "tutorial_moss"
+  },
+  "difficulties": [
+    {
+      "id": "medium",
+      "name": "Trung bình",
+      "rewardMul": 1,
+      "goldMul": 1
+    },
+    {
+      "id": "hard",
+      "name": "Khó",
+      "rewardMul": 1.25,
+      "goldMul": 1.4
+    },
+    {
+      "id": "very_hard",
+      "name": "Rất khó",
+      "rewardMul": 1.5,
+      "goldMul": 1.8
+    }
+  ],
+  "reward": {
+    "goldShare": 0.35,
+    "expShare": 0.5,
+    "expRate": 0.15,
+    "gold": {
+      "a": 20,
+      "b": 8,
+      "c": 2
+    },
+    "pages": {
+      "templates": [
+        "find_key",
+        "rescue",
+        "close_spawner",
+        "light_maze",
+        "energy_gem"
+      ],
+      "byDifficulty": {
+        "medium": 1,
+        "hard": 1,
+        "very_hard": 2
+      }
+    }
+  },
+  "templates": [
+    {
+      "id": "treasure",
+      "type": 1,
+      "name": "Tìm kho báu thất lạc",
+      "regions": [
+        "forest",
+        "crystal_mine",
+        "mist_swamp",
+        "gear_citadel",
+        "sun_moon_castle"
+      ],
+      "goal": "Tìm {n} mảnh bản đồ rồi mở rương kho báu",
+      "hint": "Mảnh bản đồ phát sáng cam — đọc đủ mảnh thì rương kho báu hiện ra.",
+      "variants": {
+        "medium": {
+          "clues": 1,
+          "guards": 0
+        },
+        "hard": {
+          "clues": 3,
+          "guards": 0
+        },
+        "very_hard": {
+          "clues": 3,
+          "guards": 3
+        }
+      }
+    },
+    {
+      "id": "find_key",
+      "type": 2,
+      "name": "Tìm chìa khóa",
+      "regions": [
+        "forest",
+        "crystal_mine",
+        "mist_swamp",
+        "gear_citadel",
+        "sun_moon_castle"
+      ],
+      "goal": "Tìm chìa mở cửa phụ",
+      "hint": "Chìa nằm ở nhánh phụ — đi qua là nhặt; cửa phụ không phải cổng mở vùng.",
+      "variants": {
+        "medium": {
+          "guards": 0
+        },
+        "hard": {
+          "guards": 0
+        },
+        "very_hard": {
+          "guards": 0
+        }
+      },
+      "stages": {
+        "medium": [
+          {
+            "type": "pickup",
+            "label": "Tìm chìa cửa phụ",
+            "target": 1
+          },
+          {
+            "type": "treasure",
+            "label": "Mở cửa phụ",
+            "target": 1,
+            "after": [
+              0
+            ]
+          }
+        ],
+        "hard": [
+          {
+            "type": "pickup",
+            "label": "Tìm chìa ở hai nhánh",
+            "target": 2
+          },
+          {
+            "type": "treasure",
+            "label": "Mở cửa phụ",
+            "target": 1,
+            "after": [
+              0
+            ]
+          }
+        ],
+        "very_hard": [
+          {
+            "type": "visit",
+            "label": "Gạt chuỗi công tắc",
+            "target": 2,
+            "mark": "switch"
+          },
+          {
+            "type": "pickup",
+            "label": "Tìm chìa ở hai nhánh",
+            "target": 2,
+            "after": [
+              0
+            ]
+          },
+          {
+            "type": "treasure",
+            "label": "Mở cửa phụ",
+            "target": 1,
+            "after": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rescue",
+      "type": 3,
+      "name": "Giải cứu người mắc kẹt",
+      "regions": [
+        "forest",
+        "crystal_mine",
+        "mist_swamp",
+        "gear_citadel",
+        "sun_moon_castle"
+      ],
+      "goal": "Giải cứu {n} cư dân",
+      "hint": "Hạ hết quái canh quanh lồng rồi nhấn E để mở lồng.",
+      "variants": {
+        "medium": {
+          "cages": 1,
+          "guards": 2
+        },
+        "hard": {
+          "cages": 2,
+          "guards": 2
+        },
+        "very_hard": {
+          "cages": 2,
+          "guards": 4
+        }
+      }
+    },
+    {
+      "id": "escort",
+      "type": 4,
+      "name": "Hộ tống",
+      "regions": [
+        "forest",
+        "crystal_mine",
+        "mist_swamp",
+        "gear_citadel",
+        "sun_moon_castle"
+      ],
+      "goal": "Dẫn xe tiếp tế qua các ga",
+      "hint": "Xe đi theo khi bạn ở gần và chờ khi bạn đi xa.",
+      "variants": {
+        "medium": {
+          "guards": 0
+        },
+        "hard": {
+          "guards": 0
+        },
+        "very_hard": {
+          "guards": 0
+        }
+      },
+      "stages": {
+        "medium": [
+          {
+            "type": "escort",
+            "label": "Dẫn xe qua tuyến ngắn",
+            "target": 1
+          }
+        ],
+        "hard": [
+          {
+            "type": "escort",
+            "label": "Dẫn xe qua nhiều ga",
+            "target": 3
+          }
+        ],
+        "very_hard": [
+          {
+            "type": "visit",
+            "label": "Chọn tuyến cho xe",
+            "target": 1,
+            "mark": "switch"
+          },
+          {
+            "type": "defeat",
+            "label": "Dọn vật cản trên tuyến",
+            "target": 3
+          },
+          {
+            "type": "escort",
+            "label": "Dẫn xe qua nhiều ga",
+            "target": 3,
+            "after": [
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "defend_gate",
+      "type": 5,
+      "name": "Bảo vệ cổng",
+      "regions": [
+        "forest",
+        "mist_swamp",
+        "gear_citadel"
+      ],
+      "goal": "Giữ cổng an toàn",
+      "hint": "Tới cổng trước, rồi hạ quái kéo tới.",
+      "variants": {
+        "medium": {
+          "guards": 0
+        },
+        "hard": {
+          "guards": 0
+        },
+        "very_hard": {
+          "guards": 0
+        }
+      },
+      "stages": {
+        "medium": [
+          {
+            "type": "visit",
+            "label": "Tới cổng cần bảo vệ",
+            "target": 1,
+            "mark": "gate"
+          },
+          {
+            "type": "defeat",
+            "label": "Chặn quái một hướng",
+            "target": 3,
+            "after": [
+              0
+            ]
+          }
+        ],
+        "hard": [
+          {
+            "type": "visit",
+            "label": "Tới cổng cần bảo vệ",
+            "target": 1,
+            "mark": "gate"
+          },
+          {
+            "type": "defeat",
+            "label": "Chặn quái hai hướng",
+            "target": 5,
+            "after": [
+              0
+            ]
+          }
+        ],
+        "very_hard": [
+          {
+            "type": "pickup",
+            "label": "Thu vật liệu sửa cổng",
+            "target": 2
+          },
+          {
+            "type": "visit",
+            "label": "Sửa cổng",
+            "target": 1,
+            "after": [
+              0
+            ],
+            "mark": "gate"
+          },
+          {
+            "type": "defeat",
+            "label": "Phân tuyến và chặn quái",
+            "target": 5,
+            "after": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "close_spawner",
+      "type": 6,
+      "name": "Đóng cổng quái",
+      "regions": [
+        "forest",
+        "crystal_mine",
+        "mist_swamp",
+        "gear_citadel",
+        "sun_moon_castle"
+      ],
+      "goal": "Tắt thiết bị nhiễu sinh quái",
+      "hint": "Cổng nhiễu là thiết bị còn sót — đứng cạnh và nhấn E để tắt.",
+      "variants": {
+        "medium": {
+          "guards": 0
+        },
+        "hard": {
+          "guards": 0
+        },
+        "very_hard": {
+          "guards": 0
+        }
+      },
+      "stages": {
+        "medium": [
+          {
+            "type": "spawner",
+            "label": "Tắt cổng quái",
+            "target": 1,
+            "mark": "spawner"
+          }
+        ],
+        "hard": [
+          {
+            "type": "spawner",
+            "label": "Tắt nhiều nguồn nhiễu",
+            "target": 3,
+            "mark": "spawner"
+          }
+        ],
+        "very_hard": [
+          {
+            "type": "defeat",
+            "label": "Hạ quái bảo vệ",
+            "target": 3
+          },
+          {
+            "type": "spawner",
+            "label": "Tắt các nguồn theo thứ tự",
+            "target": 3,
+            "after": [
+              0
+            ],
+            "mark": "spawner"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hunt_elite",
+      "type": 7,
+      "name": "Săn thủ lĩnh",
+      "regions": [
+        "forest",
+        "crystal_mine",
+        "mist_swamp",
+        "gear_citadel",
+        "sun_moon_castle"
+      ],
+      "goal": "Hạ {n} quái tinh anh",
+      "hint": "Quái tinh anh to hơn, có viền vàng — quan sát vùng cam rồi né.",
+      "variants": {
+        "medium": {
+          "elites": 1,
+          "guards": 0
+        },
+        "hard": {
+          "elites": 1,
+          "guards": 3
+        },
+        "very_hard": {
+          "elites": 2,
+          "guards": 3
+        }
+      }
+    },
+    {
+      "id": "supplies",
+      "type": 8,
+      "name": "Thu hồi vật tư",
+      "regions": [
+        "forest",
+        "crystal_mine",
+        "mist_swamp",
+        "gear_citadel",
+        "sun_moon_castle"
+      ],
+      "goal": "Nhặt {n} thùng vật tư",
+      "hint": "Thùng vật tư nằm rải rác ở các nhánh — đi qua là nhặt.",
+      "variants": {
+        "medium": {
+          "crates": 4,
+          "guards": 0
+        },
+        "hard": {
+          "crates": 6,
+          "guards": 2
+        },
+        "very_hard": {
+          "crates": 8,
+          "guards": 4
+        }
+      }
+    },
+    {
+      "id": "light_maze",
+      "type": 9,
+      "name": "Thắp sáng mê cung",
+      "regions": [
+        "forest",
+        "crystal_mine",
+        "mist_swamp",
+        "gear_citadel",
+        "sun_moon_castle"
+      ],
+      "goal": "Kích hoạt {n} đèn trụ",
+      "hint": "Đèn trụ tắt là cột đá có rêu — đứng cạnh và nhấn E.",
+      "variants": {
+        "medium": {
+          "pillars": 3,
+          "guards": 0
+        },
+        "hard": {
+          "pillars": 4,
+          "guards": 2
+        },
+        "very_hard": {
+          "pillars": 5,
+          "guards": 4
+        }
+      }
+    },
+    {
+      "id": "repair",
+      "type": 10,
+      "name": "Sửa cầu/xe mỏ",
+      "regions": [
+        "crystal_mine",
+        "mist_swamp",
+        "gear_citadel"
+      ],
+      "goal": "Sửa cầu phụ / xe mỏ",
+      "hint": "Nhặt bộ phận trước rồi lắp vào chỗ phát sáng.",
+      "variants": {
+        "medium": {
+          "guards": 0
+        },
+        "hard": {
+          "guards": 0
+        },
+        "very_hard": {
+          "guards": 0
+        }
+      },
+      "stages": {
+        "medium": [
+          {
+            "type": "pickup",
+            "label": "Thu hai bộ phận",
+            "target": 2
+          },
+          {
+            "type": "visit",
+            "label": "Lắp bộ phận",
+            "target": 1,
+            "after": [
+              0
+            ],
+            "mark": "bridge"
+          }
+        ],
+        "hard": [
+          {
+            "type": "pickup",
+            "label": "Thu hai bộ phận",
+            "target": 2
+          },
+          {
+            "type": "visit",
+            "label": "Lắp đúng vị trí",
+            "target": 2,
+            "after": [
+              0
+            ],
+            "mark": "bridge"
+          }
+        ],
+        "very_hard": [
+          {
+            "type": "pickup",
+            "label": "Thu hai bộ phận",
+            "target": 2
+          },
+          {
+            "type": "visit",
+            "label": "Lắp đúng vị trí",
+            "target": 2,
+            "after": [
+              0
+            ],
+            "mark": "bridge"
+          },
+          {
+            "type": "visit",
+            "label": "Chuyển mạch",
+            "target": 1,
+            "after": [
+              1
+            ],
+            "mark": "switch"
+          },
+          {
+            "type": "defeat",
+            "label": "Bảo vệ chỗ sửa",
+            "target": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "cipher",
+      "type": 11,
+      "name": "Mật mã cổ",
+      "regions": [
+        "crystal_mine",
+        "gear_citadel",
+        "sun_moon_castle"
+      ],
+      "goal": "Giải mật mã mở phòng phụ",
+      "hint": "Tìm các mảnh ký hiệu rồi mở phòng phụ.",
+      "variants": {
+        "medium": {
+          "guards": 0
+        },
+        "hard": {
+          "guards": 0
+        },
+        "very_hard": {
+          "guards": 0
+        }
+      },
+      "stages": {
+        "medium": [
+          {
+            "type": "clue",
+            "label": "Ghép hình ký hiệu",
+            "target": 2
+          },
+          {
+            "type": "treasure",
+            "label": "Mở phòng phụ",
+            "target": 1,
+            "after": [
+              0
+            ]
+          }
+        ],
+        "hard": [
+          {
+            "type": "clue",
+            "label": "Tìm ký hiệu ở nhiều phòng",
+            "target": 4
+          },
+          {
+            "type": "treasure",
+            "label": "Mở phòng phụ",
+            "target": 1,
+            "after": [
+              0
+            ]
+          }
+        ],
+        "very_hard": [
+          {
+            "type": "clue",
+            "label": "Tìm ký hiệu ở nhiều phòng",
+            "target": 3
+          },
+          {
+            "type": "sequence",
+            "label": "Xoay mặt số theo thứ tự",
+            "target": 3,
+            "after": [
+              0
+            ],
+            "mark": "dial"
+          },
+          {
+            "type": "treasure",
+            "label": "Mở phòng phụ",
+            "target": 1,
+            "after": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "trap_corridor",
+      "type": 12,
+      "name": "Hành lang bẫy",
+      "regions": [
+        "forest",
+        "crystal_mine",
+        "mist_swamp",
+        "gear_citadel",
+        "sun_moon_castle"
+      ],
+      "goal": "Vượt hành lang bẫy",
+      "hint": "Bẫy luôn báo trước — chờ bẫy thu rồi đi, hoặc tìm cơ cấu để tắt.",
+      "variants": {
+        "medium": {
+          "guards": 0
+        },
+        "hard": {
+          "guards": 0
+        },
+        "very_hard": {
+          "guards": 0
+        }
+      },
+      "stages": {
+        "medium": [
+          {
+            "type": "visit",
+            "label": "Tắt cơ cấu bẫy",
+            "target": 1,
+            "mark": "switch"
+          }
+        ],
+        "hard": [
+          {
+            "type": "visit",
+            "label": "Tắt hai cơ cấu bẫy",
+            "target": 2,
+            "mark": "switch"
+          }
+        ],
+        "very_hard": [
+          {
+            "type": "visit",
+            "label": "Chọn tuyến và tắt bẫy",
+            "target": 2,
+            "mark": "switch"
+          },
+          {
+            "type": "defeat",
+            "label": "Dọn quái trong hành lang",
+            "target": 3,
+            "after": [
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "thief",
+      "type": 13,
+      "name": "Quái trộm đồ",
+      "regions": [
+        "forest",
+        "crystal_mine",
+        "mist_swamp",
+        "gear_citadel",
+        "sun_moon_castle"
+      ],
+      "goal": "Lấy lại vật tư bị trộm",
+      "hint": "Theo dấu, hạ quái trộm rồi nhặt lại vật tư của NPC.",
+      "variants": {
+        "medium": {
+          "guards": 0
+        },
+        "hard": {
+          "guards": 0
+        },
+        "very_hard": {
+          "guards": 0
+        }
+      },
+      "stages": {
+        "medium": [
+          {
+            "type": "clue",
+            "label": "Theo dấu quái trộm",
+            "target": 1
+          },
+          {
+            "type": "elite",
+            "label": "Hạ quái trộm",
+            "target": 1,
+            "after": [
+              0
+            ]
+          },
+          {
+            "type": "pickup",
+            "label": "Nhặt lại vật tư",
+            "target": 1,
+            "after": [
+              1
+            ]
+          }
+        ],
+        "hard": [
+          {
+            "type": "clue",
+            "label": "Theo dấu (coi chừng dấu giả)",
+            "target": 3
+          },
+          {
+            "type": "elite",
+            "label": "Hạ quái trộm",
+            "target": 1,
+            "after": [
+              0
+            ]
+          },
+          {
+            "type": "pickup",
+            "label": "Nhặt lại vật tư",
+            "target": 1,
+            "after": [
+              1
+            ]
+          }
+        ],
+        "very_hard": [
+          {
+            "type": "clue",
+            "label": "Theo dấu (coi chừng dấu giả)",
+            "target": 3
+          },
+          {
+            "type": "visit",
+            "label": "Chặn các lối thoát",
+            "target": 2,
+            "after": [
+              0
+            ],
+            "mark": "gate"
+          },
+          {
+            "type": "elite",
+            "label": "Hạ quái trộm",
+            "target": 1,
+            "after": [
+              1
+            ]
+          },
+          {
+            "type": "pickup",
+            "label": "Nhặt lại vật tư",
+            "target": 1,
+            "after": [
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "energy_gem",
+      "type": 14,
+      "name": "Ngọc năng lượng",
+      "regions": [
+        "forest",
+        "crystal_mine",
+        "mist_swamp",
+        "gear_citadel",
+        "sun_moon_castle"
+      ],
+      "goal": "Đưa ngọc năng lượng tới trạm",
+      "hint": "Nhặt ngọc rồi đặt vào trạm phát sáng.",
+      "variants": {
+        "medium": {
+          "guards": 0
+        },
+        "hard": {
+          "guards": 0
+        },
+        "very_hard": {
+          "guards": 0
+        }
+      },
+      "stages": {
+        "medium": [
+          {
+            "type": "pickup",
+            "label": "Nhặt ngọc năng lượng",
+            "target": 1
+          },
+          {
+            "type": "visit",
+            "label": "Đặt ngọc vào trạm",
+            "target": 1,
+            "after": [
+              0
+            ],
+            "mark": "power"
+          }
+        ],
+        "hard": [
+          {
+            "type": "visit",
+            "label": "Mở đường trước",
+            "target": 1,
+            "mark": "switch"
+          },
+          {
+            "type": "pickup",
+            "label": "Nhặt ngọc năng lượng",
+            "target": 1,
+            "after": [
+              0
+            ]
+          },
+          {
+            "type": "visit",
+            "label": "Đặt ngọc vào trạm",
+            "target": 1,
+            "after": [
+              1
+            ],
+            "mark": "power"
+          }
+        ],
+        "very_hard": [
+          {
+            "type": "pickup",
+            "label": "Nhặt ngọc năng lượng",
+            "target": 2
+          },
+          {
+            "type": "sequence",
+            "label": "Nạp nhiều trạm theo trình tự",
+            "target": 3,
+            "after": [
+              0
+            ],
+            "mark": "power"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stabilize",
+      "type": 15,
+      "name": "Ổn định maze",
+      "regions": [
+        "mist_swamp",
+        "gear_citadel",
+        "sun_moon_castle"
+      ],
+      "goal": "Bật máy ổn định lối đi",
+      "hint": "Máy ổn định giữ một lối an toàn — đứng cạnh và nhấn E.",
+      "variants": {
+        "medium": {
+          "guards": 0
+        },
+        "hard": {
+          "guards": 0
+        },
+        "very_hard": {
+          "guards": 0
+        }
+      },
+      "stages": {
+        "medium": [
+          {
+            "type": "anchor",
+            "label": "Bật máy ổn định",
+            "target": 1,
+            "mark": "anchor"
+          }
+        ],
+        "hard": [
+          {
+            "type": "anchor",
+            "label": "Bật hai máy ổn định",
+            "target": 2,
+            "mark": "anchor"
+          }
+        ],
+        "very_hard": [
+          {
+            "type": "anchor",
+            "label": "Bật nhiều máy ổn định",
+            "target": 3,
+            "mark": "anchor"
+          },
+          {
+            "type": "defeat",
+            "label": "Giữ phòng bảo vệ",
+            "target": 3,
+            "after": [
+              0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

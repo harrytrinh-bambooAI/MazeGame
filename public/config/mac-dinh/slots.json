@@ -1,0 +1,57 @@
+[
+  {
+    "id": "helmet",
+    "name": "Mũ",
+    "inSet": true
+  },
+  {
+    "id": "armor",
+    "name": "Áo",
+    "inSet": true
+  },
+  {
+    "id": "belt",
+    "name": "Dây lưng",
+    "inSet": true
+  },
+  {
+    "id": "pants",
+    "name": "Quần",
+    "inSet": true
+  },
+  {
+    "id": "gloves",
+    "name": "Bao tay",
+    "inSet": true
+  },
+  {
+    "id": "boots",
+    "name": "Giày",
+    "inSet": true
+  },
+  {
+    "id": "weapon",
+    "name": "Vũ khí",
+    "inSet": false
+  },
+  {
+    "id": "shield",
+    "name": "Khiên",
+    "inSet": false
+  },
+  {
+    "id": "ring",
+    "name": "Nhẫn",
+    "inSet": false
+  },
+  {
+    "id": "necklace",
+    "name": "Dây chuyền",
+    "inSet": true
+  },
+  {
+    "id": "pet",
+    "name": "Pet",
+    "inSet": false
+  }
+]

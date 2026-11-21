@@ -1,0 +1,2586 @@
+{
+  "schema": "editorial-quest-export-1.0",
+  "snapshot_date": "2026-10-22",
+  "not_engine_import_schema": true,
+  "sources": [
+    "me_cung_anh_sang_quest_story_bible_v1_2.md",
+    "02_de_cuong_150_trang.md",
+    "Context_cac_tap_phu.md",
+    "00_Context_tu_luyen_va_lien_ket.md",
+    "01_context_phan_tap_v1_4.md",
+    "me_cung_anh_sang_game_context_v1_1.md"
+  ],
+  "characters": [
+    {
+      "name": "Bơ",
+      "class": "Xạ thủ",
+      "gender": "nam",
+      "school_grade": 3,
+      "family_role": "anh cả",
+      "symbol": "Lá"
+    },
+    {
+      "name": "Sữa",
+      "class": "Hộ vệ",
+      "gender": "nam",
+      "school_grade": 2,
+      "family_role": "anh hai",
+      "symbol": "Giọt nước"
+    },
+    {
+      "name": "Kem",
+      "class": "Pháp sư",
+      "gender": "nữ",
+      "age": 6,
+      "family_role": "em út",
+      "symbol": "Ngôi sao"
+    }
+  ],
+  "main_quests": [
+    {
+      "id": "MQ01-01",
+      "type": "MAIN",
+      "title": "Bức tường biết đi",
+      "episode_id": "1.0",
+      "required_level": 1,
+      "prerequisite_text": "cấp 1; Không; đây là nhiệm vụ đầu tiên.",
+      "prerequisite_quest_ids": [],
+      "location": "Cổng Làng Đom Đóm → Lối Rễ Non.",
+      "objectives": [
+        "Nhận vũ khí trắng cấp 1 trước trận đánh đầu tiên; học di chuyển và đánh thường.",
+        "Mở đường qua một nhóm quái nhỏ, quan sát tiền và đồ được tự nhặt.",
+        "Đi tới trạm đèn cùng đốm sáng Tí Tách; dùng điểm an toàn."
+      ],
+      "reward_exp": 150,
+      "reward_gold": 10,
+      "reward_source_text": "150 EXP + 10 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 2,
+      "story": "Một bức tường trượt ngang giữa con đường về nhà. Tí Tách xuất hiện từ chiếc đèn hỏng, nhưng cũng không biết vì sao mê cung đổi chỗ.",
+      "unlocks": "Mở trạm nghỉ đầu tiên và nhật ký nhiệm vụ. Tí Tách mới là bạn đi cùng cốt truyện, chưa chiếm slot pet.",
+      "player_guidance": "> Đi theo những cọc đèn tới trạm nghỉ. Nhấn J để đánh quái chặn đường.",
+      "comic_scene_seed": "Toàn cảnh đường làng gấp lại như một tấm bản đồ; Tí Tách lúng túng chỉ hai hướng cùng lúc.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ01-01 — Bức tường biết đi\n\n**Yêu cầu:** cấp 1; Không; đây là nhiệm vụ đầu tiên.  \n**Địa điểm:** Cổng Làng Đom Đóm → Lối Rễ Non.  \n**Thưởng cố định:** 150 EXP + 10 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 2.\n\n**Mục tiêu gameplay:**\n\n1. Nhận vũ khí trắng cấp 1 trước trận đánh đầu tiên; học di chuyển và đánh thường.\n2. Mở đường qua một nhóm quái nhỏ, quan sát tiền và đồ được tự nhặt.\n3. Đi tới trạm đèn cùng đốm sáng Tí Tách; dùng điểm an toàn.\n\n**Diễn biến truyện:** Một bức tường trượt ngang giữa con đường về nhà. Tí Tách xuất hiện từ chiếc đèn hỏng, nhưng cũng không biết vì sao mê cung đổi chỗ.\n\n**Thay đổi và mở khóa:** Mở trạm nghỉ đầu tiên và nhật ký nhiệm vụ. Tí Tách mới là bạn đi cùng cốt truyện, chưa chiếm slot pet.\n\n**Hướng dẫn cho người chơi:**\n\n> Đi theo những cọc đèn tới trạm nghỉ. Nhấn J để đánh quái chặn đường.\n\n**Hạt nhân cảnh truyện tranh:** Toàn cảnh đường làng gấp lại như một tấm bản đồ; Tí Tách lúng túng chỉ hai hướng cùng lúc."
+    },
+    {
+      "id": "MQ01-02",
+      "type": "MAIN",
+      "title": "La bàn không có phương Bắc",
+      "episode_id": "1.0",
+      "required_level": 2,
+      "prerequisite_text": "cấp 2; MQ01-01 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ01-01"
+      ],
+      "location": "Trạm Bản Đồ → Vườn Cọc Đèn.",
+      "objectives": [
+        "Gặp bác Lâm và nhận La Bàn Năm Nhịp ở ngăn vật phẩm nhiệm vụ.",
+        "Bật ba cọc đèn được đánh dấu bằng hình lá, giọt nước và ngôi sao.",
+        "So sánh dấu mốc với bản đồ rồi tìm lối về trạm; không cần thuộc các hướng địa lý."
+      ],
+      "reward_exp": 220,
+      "reward_gold": 10,
+      "reward_source_text": "220 EXP + 10 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 3,
+      "story": "Chiếc la bàn có năm ô trống. Bác Lâm nhận ra đèn trong rừng không hỏng riêng lẻ: chúng mất liên lạc với cả mạng Đèn Trụ.",
+      "unlocks": "Bản đồ lưu đường đã khám phá. Sau khi nhận EXP đạt cấp 3, tự mở kỹ năng nhập môn để thử ở nhiệm vụ tiếp theo.",
+      "player_guidance": "> Thắp ba cọc đèn. Hãy nhìn cả hình trên cọc, không chỉ màu sắc.",
+      "comic_scene_seed": "Năm ô trên la bàn lóe lên rồi tắt; bác Lâm cất một bản đồ cũ có dấu bánh răng.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ01-02 — La bàn không có phương Bắc\n\n**Yêu cầu:** cấp 2; MQ01-01 đã hoàn thành.  \n**Địa điểm:** Trạm Bản Đồ → Vườn Cọc Đèn.  \n**Thưởng cố định:** 220 EXP + 10 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 3.\n\n**Mục tiêu gameplay:**\n\n1. Gặp bác Lâm và nhận La Bàn Năm Nhịp ở ngăn vật phẩm nhiệm vụ.\n2. Bật ba cọc đèn được đánh dấu bằng hình lá, giọt nước và ngôi sao.\n3. So sánh dấu mốc với bản đồ rồi tìm lối về trạm; không cần thuộc các hướng địa lý.\n\n**Diễn biến truyện:** Chiếc la bàn có năm ô trống. Bác Lâm nhận ra đèn trong rừng không hỏng riêng lẻ: chúng mất liên lạc với cả mạng Đèn Trụ.\n\n**Thay đổi và mở khóa:** Bản đồ lưu đường đã khám phá. Sau khi nhận EXP đạt cấp 3, tự mở kỹ năng nhập môn để thử ở nhiệm vụ tiếp theo.\n\n**Hướng dẫn cho người chơi:**\n\n> Thắp ba cọc đèn. Hãy nhìn cả hình trên cọc, không chỉ màu sắc.\n\n**Hạt nhân cảnh truyện tranh:** Năm ô trên la bàn lóe lên rồi tắt; bác Lâm cất một bản đồ cũ có dấu bánh răng."
+    },
+    {
+      "id": "MQ01-03",
+      "type": "MAIN",
+      "title": "Ánh sáng bé bằng hạt đậu",
+      "episode_id": "1.0",
+      "required_level": 3,
+      "prerequisite_text": "cấp 3; MQ01-02 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ01-02"
+      ],
+      "location": "Vườn Cọc Đèn → Hành Lang Gai Mềm.",
+      "objectives": [
+        "Thử kỹ năng nhập môn trên mục tiêu hướng dẫn; bình mana được cấp miễn phí.",
+        "Dùng công tắc môi trường để vượt cửa gai, bất kể nghề.",
+        "Lấy mảnh bảng chỉ đường sau phòng bẫy và mang đến cổng phụ."
+      ],
+      "reward_exp": 310,
+      "reward_gold": 10,
+      "reward_source_text": "310 EXP + 10 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 4,
+      "story": "Mặt sau bảng có một dấu khóa lạ: một bàn tay máy đang nắm chặt chùm chìa khóa. Cánh cửa nói: “Đóng lại thì sẽ an toàn.”",
+      "unlocks": "Mở nhật ký manh mối và hướng dẫn gợi ý ba mức. Chưa giải thích danh tính chủ nhân dấu khóa.",
+      "player_guidance": "> Dùng công tắc để mở cửa gai. Bạn không cần một loại phép đặc biệt.",
+      "comic_scene_seed": "Nhân vật thắng một chướng ngại nhỏ; bóng ổ khóa trên tường trông lớn hơn chính cánh cửa.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ01-03 — Ánh sáng bé bằng hạt đậu\n\n**Yêu cầu:** cấp 3; MQ01-02 đã hoàn thành.  \n**Địa điểm:** Vườn Cọc Đèn → Hành Lang Gai Mềm.  \n**Thưởng cố định:** 310 EXP + 10 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 4.\n\n**Mục tiêu gameplay:**\n\n1. Thử kỹ năng nhập môn trên mục tiêu hướng dẫn; bình mana được cấp miễn phí.\n2. Dùng công tắc môi trường để vượt cửa gai, bất kể nghề.\n3. Lấy mảnh bảng chỉ đường sau phòng bẫy và mang đến cổng phụ.\n\n**Diễn biến truyện:** Mặt sau bảng có một dấu khóa lạ: một bàn tay máy đang nắm chặt chùm chìa khóa. Cánh cửa nói: “Đóng lại thì sẽ an toàn.”\n\n**Thay đổi và mở khóa:** Mở nhật ký manh mối và hướng dẫn gợi ý ba mức. Chưa giải thích danh tính chủ nhân dấu khóa.\n\n**Hướng dẫn cho người chơi:**\n\n> Dùng công tắc để mở cửa gai. Bạn không cần một loại phép đặc biệt.\n\n**Hạt nhân cảnh truyện tranh:** Nhân vật thắng một chướng ngại nhỏ; bóng ổ khóa trên tường trông lớn hơn chính cánh cửa."
+    },
+    {
+      "id": "MQ01-04",
+      "type": "MAIN",
+      "title": "Chuyến xe mắc trong rễ",
+      "episode_id": "1.0",
+      "required_level": 4,
+      "prerequisite_text": "cấp 4; MQ01-03 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ01-03"
+      ],
+      "location": "Cổng Phụ → Bãi Xe Hạt Dẻ.",
+      "objectives": [
+        "Mở chốt giữ xe của cô Bông và dọn đường về trại.",
+        "Hộ tống xe qua hai điểm dừng; xe luôn chờ khi người chơi xem hướng dẫn.",
+        "Mở quầy hàng, thử xem so sánh và ghim một món; không bắt buộc mua hoặc bật tự bán."
+      ],
+      "reward_exp": 420,
+      "reward_gold": 20,
+      "reward_source_text": "420 EXP + 20 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 5,
+      "story": "Cô Bông tìm thấy búa của bác Mộc cạnh một dấu chân gấu. Người trong làng tưởng gấu đã lấy trộm đồ, nhưng vết kéo xe lại hướng về nơi trú mưa.",
+      "unlocks": "Mở cửa hàng vùng 1 và phần thưởng mốc cấp 5. Hướng dẫn tự bán là lựa chọn, mặc định vẫn tắt.",
+      "player_guidance": "> Đưa xe của cô Bông về trại. Bạn có thể ghim món muốn mua để dành tiền sau.",
+      "comic_scene_seed": "Cửa hàng mở dưới một mái bạt rực sáng; ngoài bìa rừng, dấu chân khổng lồ biến mất dưới rễ cây.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ01-04 — Chuyến xe mắc trong rễ\n\n**Yêu cầu:** cấp 4; MQ01-03 đã hoàn thành.  \n**Địa điểm:** Cổng Phụ → Bãi Xe Hạt Dẻ.  \n**Thưởng cố định:** 420 EXP + 20 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 5.\n\n**Mục tiêu gameplay:**\n\n1. Mở chốt giữ xe của cô Bông và dọn đường về trại.\n2. Hộ tống xe qua hai điểm dừng; xe luôn chờ khi người chơi xem hướng dẫn.\n3. Mở quầy hàng, thử xem so sánh và ghim một món; không bắt buộc mua hoặc bật tự bán.\n\n**Diễn biến truyện:** Cô Bông tìm thấy búa của bác Mộc cạnh một dấu chân gấu. Người trong làng tưởng gấu đã lấy trộm đồ, nhưng vết kéo xe lại hướng về nơi trú mưa.\n\n**Thay đổi và mở khóa:** Mở cửa hàng vùng 1 và phần thưởng mốc cấp 5. Hướng dẫn tự bán là lựa chọn, mặc định vẫn tắt.\n\n**Hướng dẫn cho người chơi:**\n\n> Đưa xe của cô Bông về trại. Bạn có thể ghim món muốn mua để dành tiền sau.\n\n**Hạt nhân cảnh truyện tranh:** Cửa hàng mở dưới một mái bạt rực sáng; ngoài bìa rừng, dấu chân khổng lồ biến mất dưới rễ cây.\n\n**Móc nối sang chặng sau:** Cô Bông cho biết bác Mộc chưa trở về từ khu rừng sâu. Chỉ bác mới đọc được dấu khóa khắc trên cổng làng.\n\n---"
+    },
+    {
+      "id": "MQ02-01",
+      "type": "MAIN",
+      "title": "Tiếng búa dưới lòng cây",
+      "episode_id": "2.0",
+      "required_level": 5,
+      "prerequisite_text": "cấp 5; MQ01-04 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ01-04"
+      ],
+      "location": "Hốc Rễ Lớn → Xưởng Tạm.",
+      "objectives": [
+        "Theo tiếng búa và mở cửa hốc cây.",
+        "Giải cứu bác Mộc bằng cách tắt chốt bẫy rồi dọn nhóm quái.",
+        "Đưa bác tới xưởng tạm; đồ nghề cần thiết là vật phẩm nhiệm vụ có sẵn."
+      ],
+      "reward_exp": 550,
+      "reward_gold": 20,
+      "reward_source_text": "550 EXP + 20 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 6,
+      "story": "Bác Mộc kể Gấu Rêu đã đẩy mình vào hốc cây trước khi một bức tường đổ xuống. Vòng gai phát sáng trên cổ gấu mới là thứ bất thường.",
+      "unlocks": "Bác Mộc trở thành NPC thường trực; xưởng chưa hoạt động. Người chơi nhận hướng dẫn quan sát dấu hiệu khống chế.",
+      "player_guidance": "> Tìm bác Mộc trong hốc cây. Tắt bẫy trước khi mở cửa.",
+      "comic_scene_seed": "Bàn tay gấu to lớn che phía trên một người thợ rèn nhỏ bé trong đoạn hồi tưởng.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ02-01 — Tiếng búa dưới lòng cây\n\n**Yêu cầu:** cấp 5; MQ01-04 đã hoàn thành.  \n**Địa điểm:** Hốc Rễ Lớn → Xưởng Tạm.  \n**Thưởng cố định:** 550 EXP + 20 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 6.\n\n**Mục tiêu gameplay:**\n\n1. Theo tiếng búa và mở cửa hốc cây.\n2. Giải cứu bác Mộc bằng cách tắt chốt bẫy rồi dọn nhóm quái.\n3. Đưa bác tới xưởng tạm; đồ nghề cần thiết là vật phẩm nhiệm vụ có sẵn.\n\n**Diễn biến truyện:** Bác Mộc kể Gấu Rêu đã đẩy mình vào hốc cây trước khi một bức tường đổ xuống. Vòng gai phát sáng trên cổ gấu mới là thứ bất thường.\n\n**Thay đổi và mở khóa:** Bác Mộc trở thành NPC thường trực; xưởng chưa hoạt động. Người chơi nhận hướng dẫn quan sát dấu hiệu khống chế.\n\n**Hướng dẫn cho người chơi:**\n\n> Tìm bác Mộc trong hốc cây. Tắt bẫy trước khi mở cửa.\n\n**Hạt nhân cảnh truyện tranh:** Bàn tay gấu to lớn che phía trên một người thợ rèn nhỏ bé trong đoạn hồi tưởng."
+    },
+    {
+      "id": "MQ02-02",
+      "type": "MAIN",
+      "title": "Dấu chân đi ngược",
+      "episode_id": "2.0",
+      "required_level": 6,
+      "prerequisite_text": "cấp 6; MQ02-01 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ02-01"
+      ],
+      "location": "Suối Cạn → Bãi Nấm Non.",
+      "objectives": [
+        "So sánh dấu chân, đồ rơi và nhánh cây gãy tại ba vị trí.",
+        "Dùng dấu vết để phân biệt đường đi thật với nhánh đánh lạc hướng.",
+        "Tìm những cư dân đang trú dưới tán cây và dẫn họ tới trạm an toàn."
+      ],
+      "reward_exp": 700,
+      "reward_gold": 30,
+      "reward_source_text": "700 EXP + 30 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 7,
+      "story": "Những đồ vật bị cho là “đánh cắp” được xếp thành chỗ trú. Gấu Rêu đã đưa người bị lạc khỏi các đoạn đường biến đổi.",
+      "unlocks": "Mở lối tắt nối xưởng tạm với trạm nghỉ; cư dân được cứu có mặt trong các cảnh làng về sau.",
+      "player_guidance": "> Tìm ba dấu vết. Dấu chân lớn không phải lúc nào cũng dẫn tới nguy hiểm.",
+      "comic_scene_seed": "Một tổ trú mưa ghép bằng thùng hàng bị mất, bên trong là những chiếc đèn của trẻ nhỏ.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ02-02 — Dấu chân đi ngược\n\n**Yêu cầu:** cấp 6; MQ02-01 đã hoàn thành.  \n**Địa điểm:** Suối Cạn → Bãi Nấm Non.  \n**Thưởng cố định:** 700 EXP + 30 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 7.\n\n**Mục tiêu gameplay:**\n\n1. So sánh dấu chân, đồ rơi và nhánh cây gãy tại ba vị trí.\n2. Dùng dấu vết để phân biệt đường đi thật với nhánh đánh lạc hướng.\n3. Tìm những cư dân đang trú dưới tán cây và dẫn họ tới trạm an toàn.\n\n**Diễn biến truyện:** Những đồ vật bị cho là “đánh cắp” được xếp thành chỗ trú. Gấu Rêu đã đưa người bị lạc khỏi các đoạn đường biến đổi.\n\n**Thay đổi và mở khóa:** Mở lối tắt nối xưởng tạm với trạm nghỉ; cư dân được cứu có mặt trong các cảnh làng về sau.\n\n**Hướng dẫn cho người chơi:**\n\n> Tìm ba dấu vết. Dấu chân lớn không phải lúc nào cũng dẫn tới nguy hiểm.\n\n**Hạt nhân cảnh truyện tranh:** Một tổ trú mưa ghép bằng thùng hàng bị mất, bên trong là những chiếc đèn của trẻ nhỏ."
+    },
+    {
+      "id": "MQ02-03",
+      "type": "MAIN",
+      "title": "Lối về của gấu",
+      "episode_id": "2.0",
+      "required_level": 7,
+      "prerequisite_text": "cấp 7; MQ02-02 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ02-02"
+      ],
+      "location": "Bãi Nấm Non → Vòng Rễ Cổ.",
+      "objectives": [
+        "Thắp hai đèn dẫn về hang cũ của Gấu Rêu.",
+        "Tắt cổng sinh quái cung cấp năng lượng cho vòng gai.",
+        "Mở điểm an toàn trước đấu trường và học dấu hiệu báo đòn của gấu qua một mô hình."
+      ],
+      "reward_exp": 870,
+      "reward_gold": 40,
+      "reward_source_text": "870 EXP + 40 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 8,
+      "story": "Vòng gai nhận lệnh từ xa, không phải lời nguyền tự nhiên. Trên bộ phát cũng có hình bàn tay máy cầm chìa khóa.",
+      "unlocks": "Đấu trường Gấu Rêu được mở. Không yêu cầu quái rơi một chìa khóa ngẫu nhiên.",
+      "player_guidance": "> Tắt cổng quái rồi thắp đèn trước hang. Hãy nghỉ ở trạm trước trận đấu.",
+      "comic_scene_seed": "Một sợi sáng tối kéo từ vòng gai trên cổ gấu xuống đường hầm bỏ hoang.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ02-03 — Lối về của gấu\n\n**Yêu cầu:** cấp 7; MQ02-02 đã hoàn thành.  \n**Địa điểm:** Bãi Nấm Non → Vòng Rễ Cổ.  \n**Thưởng cố định:** 870 EXP + 40 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 8.\n\n**Mục tiêu gameplay:**\n\n1. Thắp hai đèn dẫn về hang cũ của Gấu Rêu.\n2. Tắt cổng sinh quái cung cấp năng lượng cho vòng gai.\n3. Mở điểm an toàn trước đấu trường và học dấu hiệu báo đòn của gấu qua một mô hình.\n\n**Diễn biến truyện:** Vòng gai nhận lệnh từ xa, không phải lời nguyền tự nhiên. Trên bộ phát cũng có hình bàn tay máy cầm chìa khóa.\n\n**Thay đổi và mở khóa:** Đấu trường Gấu Rêu được mở. Không yêu cầu quái rơi một chìa khóa ngẫu nhiên.\n\n**Hướng dẫn cho người chơi:**\n\n> Tắt cổng quái rồi thắp đèn trước hang. Hãy nghỉ ở trạm trước trận đấu.\n\n**Hạt nhân cảnh truyện tranh:** Một sợi sáng tối kéo từ vòng gai trên cổ gấu xuống đường hầm bỏ hoang."
+    },
+    {
+      "id": "MQ02-04",
+      "type": "MAIN",
+      "title": "Ánh Lửa Trong Xưởng",
+      "episode_id": "2.0",
+      "required_level": 8,
+      "prerequisite_text": "cấp 8; MQ02-03 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ02-03"
+      ],
+      "location": "Hang Gấu Rêu → Đèn Trụ Rừng → Xưởng Mộc → Lối Rễ Sáng.",
+      "objectives": [
+        "Đánh bại Gấu Rêu cấp 10 bằng cách né đòn rồi phá các nút khóa; không giết gấu.",
+        "Nhận ít nhất 2 Mảnh Rêu Sáng và 1 Huy hiệu Rừng; khôi phục Đèn Trụ thứ nhất.",
+        "Nhận EXP ở trạm Đèn Trụ để đạt ít nhất cấp 10; Tí Tách chính thức trở thành pet.",
+        "Khôi phục xưởng, nhận công thức và lượt craft hướng dẫn; thao tác craft thử có thể bỏ qua.",
+        "Tìm Lối Rễ Sáng và tương tác rời mê cung để mở vùng 2."
+      ],
+      "reward_exp": 2330,
+      "reward_gold": 50,
+      "reward_source_text": "2.330 EXP + 50 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 10,
+      "story": "Ấn Dẫn Lối đầu tiên hiện trên la bàn. Khi lò rèn sáng lại, đường ray dưới rừng phát ra tiếng ngân từ Mỏ Pha Lê.",
+      "unlocks": "Mở pet, xưởng và quyền craft vĩnh viễn. Lượt hướng dẫn dùng 2 Mảnh Rêu Sáng, miễn phí vàng, tạo đồ xanh hợp nghề; không khóa nhiệm vụ chính vào việc đã craft.",
+      "player_guidance": "> Phá nút khóa để giúp Gấu Rêu. Sau đó tìm Lối Rễ Sáng để mở vùng mới.",
+      "comic_scene_seed": "Gấu Rêu nằm ngủ cạnh xưởng vừa sáng lửa; một đoàn xe mỏ không người chạy ngang dưới gốc cây.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ02-04 — Ánh Lửa Trong Xưởng\n\n**Yêu cầu:** cấp 8; MQ02-03 đã hoàn thành.  \n**Địa điểm:** Hang Gấu Rêu → Đèn Trụ Rừng → Xưởng Mộc → Lối Rễ Sáng.  \n**Thưởng cố định:** 2.330 EXP + 50 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 10.\n\n**Mục tiêu gameplay:**\n\n1. Đánh bại Gấu Rêu cấp 10 bằng cách né đòn rồi phá các nút khóa; không giết gấu.\n2. Nhận ít nhất 2 Mảnh Rêu Sáng và 1 Huy hiệu Rừng; khôi phục Đèn Trụ thứ nhất.\n3. Nhận EXP ở trạm Đèn Trụ để đạt ít nhất cấp 10; Tí Tách chính thức trở thành pet.\n4. Khôi phục xưởng, nhận công thức và lượt craft hướng dẫn; thao tác craft thử có thể bỏ qua.\n5. Tìm Lối Rễ Sáng và tương tác rời mê cung để mở vùng 2.\n\n**Diễn biến truyện:** Ấn Dẫn Lối đầu tiên hiện trên la bàn. Khi lò rèn sáng lại, đường ray dưới rừng phát ra tiếng ngân từ Mỏ Pha Lê.\n\n**Thay đổi và mở khóa:** Mở pet, xưởng và quyền craft vĩnh viễn. Lượt hướng dẫn dùng 2 Mảnh Rêu Sáng, miễn phí vàng, tạo đồ xanh hợp nghề; không khóa nhiệm vụ chính vào việc đã craft.\n\n**Hướng dẫn cho người chơi:**\n\n> Phá nút khóa để giúp Gấu Rêu. Sau đó tìm Lối Rễ Sáng để mở vùng mới.\n\n**Hạt nhân cảnh truyện tranh:** Gấu Rêu nằm ngủ cạnh xưởng vừa sáng lửa; một đoàn xe mỏ không người chạy ngang dưới gốc cây.\n\n**Móc nối sang chặng sau:** Ấn Dẫn Lối đánh thức đường ray cũ dưới rừng. Đèn Trụ chỉ sáng tại chỗ vì nguồn pha lê truyền sáng ở Mỏ Pha Lê đã bị khóa.\n\n---"
+    },
+    {
+      "id": "MQ03-01",
+      "type": "MAIN",
+      "title": "Đường ray dưới khu rừng",
+      "episode_id": "3.0",
+      "required_level": 10,
+      "prerequisite_text": "cấp 10; MQ02-04 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ02-04"
+      ],
+      "location": "Ga Rễ Sáng → Sảnh Mỏ.",
+      "objectives": [
+        "Dùng Ấn Dẫn Lối qua tương tác E để nhận ra ray thật.",
+        "Chuyển hai ghi đường ray, mở tuyến xe tới Sảnh Mỏ.",
+        "Đưa thợ mỏ tới điểm an toàn đầu vùng; vật liệu sửa ray được đặt cố định tại hiện trường."
+      ],
+      "reward_exp": 1500,
+      "reward_gold": 70,
+      "reward_source_text": "1.500 EXP + 70 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 11,
+      "story": "Pha lê vẫn sáng, nhưng ánh sáng không tới được đèn đường. Có ai đó đã đảo chiều cả hệ thống truyền dẫn.",
+      "unlocks": "Cập nhật công cụ cốt truyện trên la bàn; không thêm phím kỹ năng hoặc slot trang bị. Quái vùng này có cấp 11–20 dù nhiệm vụ đầu mở từ cấp 10.",
+      "player_guidance": "> Xoay ghi đường ray để nối tới Sảnh Mỏ. Đi theo biển có hình chiếc cuốc.",
+      "comic_scene_seed": "Các vệt sáng chảy ngược dưới chân đoàn xe, như những dòng sông nhỏ bị kéo về lòng đất.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ03-01 — Đường ray dưới khu rừng\n\n**Yêu cầu:** cấp 10; MQ02-04 đã hoàn thành.  \n**Địa điểm:** Ga Rễ Sáng → Sảnh Mỏ.  \n**Thưởng cố định:** 1.500 EXP + 70 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 11.\n\n**Mục tiêu gameplay:**\n\n1. Dùng Ấn Dẫn Lối qua tương tác E để nhận ra ray thật.\n2. Chuyển hai ghi đường ray, mở tuyến xe tới Sảnh Mỏ.\n3. Đưa thợ mỏ tới điểm an toàn đầu vùng; vật liệu sửa ray được đặt cố định tại hiện trường.\n\n**Diễn biến truyện:** Pha lê vẫn sáng, nhưng ánh sáng không tới được đèn đường. Có ai đó đã đảo chiều cả hệ thống truyền dẫn.\n\n**Thay đổi và mở khóa:** Cập nhật công cụ cốt truyện trên la bàn; không thêm phím kỹ năng hoặc slot trang bị. Quái vùng này có cấp 11–20 dù nhiệm vụ đầu mở từ cấp 10.\n\n**Hướng dẫn cho người chơi:**\n\n> Xoay ghi đường ray để nối tới Sảnh Mỏ. Đi theo biển có hình chiếc cuốc.\n\n**Hạt nhân cảnh truyện tranh:** Các vệt sáng chảy ngược dưới chân đoàn xe, như những dòng sông nhỏ bị kéo về lòng đất."
+    },
+    {
+      "id": "MQ03-02",
+      "type": "MAIN",
+      "title": "Quầy hàng sau cửa kính",
+      "episode_id": "3.0",
+      "required_level": 11,
+      "prerequisite_text": "cấp 11; MQ03-01 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ03-01"
+      ],
+      "location": "Sảnh Mỏ → Chợ Thợ Mỏ.",
+      "objectives": [
+        "Mở cửa kính bằng ba công tắc có ký hiệu.",
+        "Bảo vệ thợ mỏ chuyển hàng thiết yếu qua hành lang.",
+        "Khôi phục trạm tiếp tế của cô Bông; không yêu cầu mua món bất kỳ."
+      ],
+      "reward_exp": 1750,
+      "reward_gold": 80,
+      "reward_source_text": "1.750 EXP + 80 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 12,
+      "story": "Trong thùng hàng có phiếu chuyển toàn bộ gương dẫn sáng tới một dự án mang tên “Ngày Vĩnh Cửu”. Cô Bông chưa từng nhận đơn đó.",
+      "unlocks": "Mở cửa hàng vùng 2 và điểm nhận tiếp các chuỗi quest phụ vùng này.",
+      "player_guidance": "> Mở cửa cho đoàn thợ mỏ. Quầy hàng sẽ hoạt động khi tuyến tiếp tế an toàn.",
+      "comic_scene_seed": "Những phiếu giao hàng bay thành một dải dài, tất cả cùng mang dấu bàn tay máy.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ03-02 — Quầy hàng sau cửa kính\n\n**Yêu cầu:** cấp 11; MQ03-01 đã hoàn thành.  \n**Địa điểm:** Sảnh Mỏ → Chợ Thợ Mỏ.  \n**Thưởng cố định:** 1.750 EXP + 80 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 12.\n\n**Mục tiêu gameplay:**\n\n1. Mở cửa kính bằng ba công tắc có ký hiệu.\n2. Bảo vệ thợ mỏ chuyển hàng thiết yếu qua hành lang.\n3. Khôi phục trạm tiếp tế của cô Bông; không yêu cầu mua món bất kỳ.\n\n**Diễn biến truyện:** Trong thùng hàng có phiếu chuyển toàn bộ gương dẫn sáng tới một dự án mang tên “Ngày Vĩnh Cửu”. Cô Bông chưa từng nhận đơn đó.\n\n**Thay đổi và mở khóa:** Mở cửa hàng vùng 2 và điểm nhận tiếp các chuỗi quest phụ vùng này.\n\n**Hướng dẫn cho người chơi:**\n\n> Mở cửa cho đoàn thợ mỏ. Quầy hàng sẽ hoạt động khi tuyến tiếp tế an toàn.\n\n**Hạt nhân cảnh truyện tranh:** Những phiếu giao hàng bay thành một dải dài, tất cả cùng mang dấu bàn tay máy."
+    },
+    {
+      "id": "MQ03-03",
+      "type": "MAIN",
+      "title": "Ba tia sáng đi lạc",
+      "episode_id": "3.0",
+      "required_level": 12,
+      "prerequisite_text": "cấp 12; MQ03-02 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ03-02"
+      ],
+      "location": "Chợ Thợ Mỏ → Phòng Gương.",
+      "objectives": [
+        "Xoay ba gương để nối nguồn sáng với các đích có cùng biểu tượng.",
+        "Mở đường sang phòng bên, tìm sơ đồ mạch bị đảo chiều.",
+        "Tắt một nguồn nhiễu để giảm số bẫy trên tuyến chính."
+      ],
+      "reward_exp": 2020,
+      "reward_gold": 100,
+      "reward_source_text": "2.020 EXP + 100 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 13,
+      "story": "Dòng sáng bị hút theo một đường ống đi qua Đầm Lầy Sương. Mỏ là mắt xích đầu, chưa phải nơi phát lệnh.",
+      "unlocks": "Mở bản đồ mạng truyền sáng; trò chơi không yêu cầu phân biệt màu để giải câu đố.",
+      "player_guidance": "> Nối tia sáng tới đúng hình ở cuối đường. Bạn có thể đặt lại gương khi cần.",
+      "comic_scene_seed": "Bóng các nhân vật phản chiếu thành nhiều bản sao trên tường pha lê; một bản phản chiếu bị ổ khóa che mất.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ03-03 — Ba tia sáng đi lạc\n\n**Yêu cầu:** cấp 12; MQ03-02 đã hoàn thành.  \n**Địa điểm:** Chợ Thợ Mỏ → Phòng Gương.  \n**Thưởng cố định:** 2.020 EXP + 100 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 13.\n\n**Mục tiêu gameplay:**\n\n1. Xoay ba gương để nối nguồn sáng với các đích có cùng biểu tượng.\n2. Mở đường sang phòng bên, tìm sơ đồ mạch bị đảo chiều.\n3. Tắt một nguồn nhiễu để giảm số bẫy trên tuyến chính.\n\n**Diễn biến truyện:** Dòng sáng bị hút theo một đường ống đi qua Đầm Lầy Sương. Mỏ là mắt xích đầu, chưa phải nơi phát lệnh.\n\n**Thay đổi và mở khóa:** Mở bản đồ mạng truyền sáng; trò chơi không yêu cầu phân biệt màu để giải câu đố.\n\n**Hướng dẫn cho người chơi:**\n\n> Nối tia sáng tới đúng hình ở cuối đường. Bạn có thể đặt lại gương khi cần.\n\n**Hạt nhân cảnh truyện tranh:** Bóng các nhân vật phản chiếu thành nhiều bản sao trên tường pha lê; một bản phản chiếu bị ổ khóa che mất."
+    },
+    {
+      "id": "MQ03-04",
+      "type": "MAIN",
+      "title": "Tiếng nói trong loa đá",
+      "episode_id": "3.0",
+      "required_level": 13,
+      "prerequisite_text": "cấp 13; MQ03-03 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ03-03"
+      ],
+      "location": "Phòng Gương → Tháp Chuyển Sáng.",
+      "objectives": [
+        "Vượt hai phòng đổi hướng ánh sáng có điểm nghỉ giữa chặng.",
+        "Đánh miniboss Bọ Kẹp Kính cấp 15 và ngắt bộ phát khóa.",
+        "Thu bản ghi cố định trong máy rồi mở giếng xuống mỏ sâu."
+      ],
+      "reward_exp": 4930,
+      "reward_gold": 110,
+      "reward_source_text": "4.930 EXP + 110 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 15,
+      "story": "Lần đầu nghe tiếng Ngài Khép Cổng: “Đứng yên là không thể đi lạc.” Bản ghi cho biết Cua Pha Lê đang giữ lăng kính trung tâm.",
+      "unlocks": "Mở tầng mỏ sâu và thưởng mốc cấp 15. Miniboss không thay thế boss vùng hoặc điều kiện mở vùng kế tiếp.",
+      "player_guidance": "> Tắt bộ phát trên tháp. Hãy né đòn kẹp trước khi tiến lại gần.",
+      "comic_scene_seed": "Một khuôn mặt bằng ổ khóa hiện trên loa đá; phía sau là hình mặt trời bị ghim đứng yên.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ03-04 — Tiếng nói trong loa đá\n\n**Yêu cầu:** cấp 13; MQ03-03 đã hoàn thành.  \n**Địa điểm:** Phòng Gương → Tháp Chuyển Sáng.  \n**Thưởng cố định:** 4.930 EXP + 110 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 15.\n\n**Mục tiêu gameplay:**\n\n1. Vượt hai phòng đổi hướng ánh sáng có điểm nghỉ giữa chặng.\n2. Đánh miniboss Bọ Kẹp Kính cấp 15 và ngắt bộ phát khóa.\n3. Thu bản ghi cố định trong máy rồi mở giếng xuống mỏ sâu.\n\n**Diễn biến truyện:** Lần đầu nghe tiếng Ngài Khép Cổng: “Đứng yên là không thể đi lạc.” Bản ghi cho biết Cua Pha Lê đang giữ lăng kính trung tâm.\n\n**Thay đổi và mở khóa:** Mở tầng mỏ sâu và thưởng mốc cấp 15. Miniboss không thay thế boss vùng hoặc điều kiện mở vùng kế tiếp.\n\n**Hướng dẫn cho người chơi:**\n\n> Tắt bộ phát trên tháp. Hãy né đòn kẹp trước khi tiến lại gần.\n\n**Hạt nhân cảnh truyện tranh:** Một khuôn mặt bằng ổ khóa hiện trên loa đá; phía sau là hình mặt trời bị ghim đứng yên.\n\n**Móc nối sang chặng sau:** Bộ phát lộ ra một giếng pha lê bị phong tỏa. Muốn giải phóng dòng sáng, phải tìm được người canh giữ bên dưới: Cua Pha Lê.\n\n---"
+    },
+    {
+      "id": "MQ04-01",
+      "type": "MAIN",
+      "title": "Chiếc nôi dưới lòng mỏ",
+      "episode_id": "4.0",
+      "required_level": 15,
+      "prerequisite_text": "cấp 15; MQ03-04 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ03-04"
+      ],
+      "location": "Giếng Pha Lê → Hồ Tinh Thể.",
+      "objectives": [
+        "Khảo sát ba cụm pha lê non mà cua đang bảo vệ.",
+        "Dọn vật cản để thợ mỏ rời khu nguy hiểm.",
+        "Dùng sơ đồ có sẵn xác định các mấu khóa trên lớp vỏ cua."
+      ],
+      "reward_exp": 2950,
+      "reward_gold": 140,
+      "reward_source_text": "2.950 EXP + 140 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 16,
+      "story": "Cua không tích trữ kho báu: nó đang che chở những tinh thể nuôi sáng cả vùng. Bộ điều khiển khiến nó coi mọi người là kẻ phá hoại.",
+      "unlocks": "Đánh dấu mục tiêu hợp lệ cho trận boss; vật thể cần bảo vệ được phân biệt bằng hình và chuyển động.",
+      "player_guidance": "> Quan sát các cụm pha lê. Đừng đánh vào tinh thể non.",
+      "comic_scene_seed": "Dưới lớp vỏ cứng là một hồ sáng như bầu trời đầy sao.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ04-01 — Chiếc nôi dưới lòng mỏ\n\n**Yêu cầu:** cấp 15; MQ03-04 đã hoàn thành.  \n**Địa điểm:** Giếng Pha Lê → Hồ Tinh Thể.  \n**Thưởng cố định:** 2.950 EXP + 140 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 16.\n\n**Mục tiêu gameplay:**\n\n1. Khảo sát ba cụm pha lê non mà cua đang bảo vệ.\n2. Dọn vật cản để thợ mỏ rời khu nguy hiểm.\n3. Dùng sơ đồ có sẵn xác định các mấu khóa trên lớp vỏ cua.\n\n**Diễn biến truyện:** Cua không tích trữ kho báu: nó đang che chở những tinh thể nuôi sáng cả vùng. Bộ điều khiển khiến nó coi mọi người là kẻ phá hoại.\n\n**Thay đổi và mở khóa:** Đánh dấu mục tiêu hợp lệ cho trận boss; vật thể cần bảo vệ được phân biệt bằng hình và chuyển động.\n\n**Hướng dẫn cho người chơi:**\n\n> Quan sát các cụm pha lê. Đừng đánh vào tinh thể non.\n\n**Hạt nhân cảnh truyện tranh:** Dưới lớp vỏ cứng là một hồ sáng như bầu trời đầy sao."
+    },
+    {
+      "id": "MQ04-02",
+      "type": "MAIN",
+      "title": "Chuyến tàu chở bình minh",
+      "episode_id": "4.0",
+      "required_level": 16,
+      "prerequisite_text": "cấp 16; MQ04-01 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ04-01"
+      ],
+      "location": "Hồ Tinh Thể → Ga Gương.",
+      "objectives": [
+        "Hộ tống xe chở gương phản xạ qua ba ga.",
+        "Tắt bẫy tại mỗi ga trước khi cho xe đi tiếp.",
+        "Dựng gương an toàn quanh giếng trung tâm."
+      ],
+      "reward_exp": 3300,
+      "reward_gold": 160,
+      "reward_source_text": "3.300 EXP + 160 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 17,
+      "story": "Bác Mộc chế được gương phản xạ tín hiệu khóa thay vì phá vỏ cua. Một cách đánh mới được mở bằng công trình chung, không phải đồ hiếm.",
+      "unlocks": "Tạo các vị trí phản xạ dùng trong đấu trường. NPC và xe không tiến khi trò chơi tạm dừng.",
+      "player_guidance": "> Dừng ở từng ga để mở đường. Xe sẽ chờ bạn tắt bẫy.",
+      "comic_scene_seed": "Cả đoàn dùng áo che những gương mới khỏi bụi, trong khi Tí Tách nhìn thấy hàng chục bản sao của mình.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ04-02 — Chuyến tàu chở bình minh\n\n**Yêu cầu:** cấp 16; MQ04-01 đã hoàn thành.  \n**Địa điểm:** Hồ Tinh Thể → Ga Gương.  \n**Thưởng cố định:** 3.300 EXP + 160 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 17.\n\n**Mục tiêu gameplay:**\n\n1. Hộ tống xe chở gương phản xạ qua ba ga.\n2. Tắt bẫy tại mỗi ga trước khi cho xe đi tiếp.\n3. Dựng gương an toàn quanh giếng trung tâm.\n\n**Diễn biến truyện:** Bác Mộc chế được gương phản xạ tín hiệu khóa thay vì phá vỏ cua. Một cách đánh mới được mở bằng công trình chung, không phải đồ hiếm.\n\n**Thay đổi và mở khóa:** Tạo các vị trí phản xạ dùng trong đấu trường. NPC và xe không tiến khi trò chơi tạm dừng.\n\n**Hướng dẫn cho người chơi:**\n\n> Dừng ở từng ga để mở đường. Xe sẽ chờ bạn tắt bẫy.\n\n**Hạt nhân cảnh truyện tranh:** Cả đoàn dùng áo che những gương mới khỏi bụi, trong khi Tí Tách nhìn thấy hàng chục bản sao của mình."
+    },
+    {
+      "id": "MQ04-03",
+      "type": "MAIN",
+      "title": "Khóa ánh sáng",
+      "episode_id": "4.0",
+      "required_level": 17,
+      "prerequisite_text": "cấp 17; MQ04-02 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ04-02"
+      ],
+      "location": "Ga Gương → Vành Đai Giếng.",
+      "objectives": [
+        "Đóng hai cổng sinh quái liên kết với giếng.",
+        "Giải câu đố phân phối nguồn giữa cửa đi và lá chắn.",
+        "Mở trạm an toàn trước Cua Pha Lê."
+      ],
+      "reward_exp": 3670,
+      "reward_gold": 180,
+      "reward_source_text": "3.670 EXP + 180 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 18,
+      "story": "Một đoạn thông điệp cũ trong máy nói “giúp mọi người tìm đường về”, trái ngược với mệnh lệnh đang phát. Có điều gì đã thay đổi ở người giữ cổng.",
+      "unlocks": "Mở trận boss và lưu thông điệp cũ vào hồ sơ chính, không đặt manh mối thiết yếu trong quest phụ.",
+      "player_guidance": "> Đóng hai cổng quái. Chia nguồn sáng để mở đường tới giếng.",
+      "comic_scene_seed": "Hai câu lệnh chồng lên nhau trên mặt kính: một chỉ đường về, một chỉ hình cánh cửa đóng.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ04-03 — Khóa ánh sáng\n\n**Yêu cầu:** cấp 17; MQ04-02 đã hoàn thành.  \n**Địa điểm:** Ga Gương → Vành Đai Giếng.  \n**Thưởng cố định:** 3.670 EXP + 180 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 18.\n\n**Mục tiêu gameplay:**\n\n1. Đóng hai cổng sinh quái liên kết với giếng.\n2. Giải câu đố phân phối nguồn giữa cửa đi và lá chắn.\n3. Mở trạm an toàn trước Cua Pha Lê.\n\n**Diễn biến truyện:** Một đoạn thông điệp cũ trong máy nói “giúp mọi người tìm đường về”, trái ngược với mệnh lệnh đang phát. Có điều gì đã thay đổi ở người giữ cổng.\n\n**Thay đổi và mở khóa:** Mở trận boss và lưu thông điệp cũ vào hồ sơ chính, không đặt manh mối thiết yếu trong quest phụ.\n\n**Hướng dẫn cho người chơi:**\n\n> Đóng hai cổng quái. Chia nguồn sáng để mở đường tới giếng.\n\n**Hạt nhân cảnh truyện tranh:** Hai câu lệnh chồng lên nhau trên mặt kính: một chỉ đường về, một chỉ hình cánh cửa đóng."
+    },
+    {
+      "id": "MQ04-04",
+      "type": "MAIN",
+      "title": "Lăng kính và lời hứa",
+      "episode_id": "4.0",
+      "required_level": 18,
+      "prerequisite_text": "cấp 18; MQ04-03 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ04-03"
+      ],
+      "location": "Giếng Trung Tâm → Đèn Trụ Mỏ → Cửa Thang Nước.",
+      "objectives": [
+        "Đánh Cua Pha Lê cấp 20; dùng gương môi trường để phản tín hiệu khóa rồi đánh các mấu lộ ra.",
+        "Nhận vật liệu boss, khôi phục Đèn Trụ thứ hai và nhận Lăng Kính Truyền Sáng.",
+        "Nhận EXP trước nghi thức nghề; ở cấp 20 mở gói kỹ năng I bảo đảm.",
+        "Nhận đồ mốc và tìm Cửa Thang Nước để mở vùng 3."
+      ],
+      "reward_exp": 8530,
+      "reward_gold": 200,
+      "reward_source_text": "8.530 EXP + 200 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 20,
+      "story": "Khi ánh sáng được chia đúng hướng, cua bình tĩnh lại. Trong la bàn, lăng kính hiện một con đường nước dẫn vào đầm lầy.",
+      "unlocks": "Mở gói I, hai món bộ đầu tiên và vùng 3 sau thao tác rời maze. Công thức nâng cao có chuỗi phụ riêng, không là điều kiện tiếp tục.",
+      "player_guidance": "> Dùng gương phá khóa trên vỏ cua. Sau nghi thức, tìm lối ra bên thang nước.",
+      "comic_scene_seed": "Cua nâng chiếc càng thành một cây cầu; tia sáng xuyên qua lăng kính chiếu tới màn sương xa.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ04-04 — Lăng kính và lời hứa\n\n**Yêu cầu:** cấp 18; MQ04-03 đã hoàn thành.  \n**Địa điểm:** Giếng Trung Tâm → Đèn Trụ Mỏ → Cửa Thang Nước.  \n**Thưởng cố định:** 8.530 EXP + 200 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 20.\n\n**Mục tiêu gameplay:**\n\n1. Đánh Cua Pha Lê cấp 20; dùng gương môi trường để phản tín hiệu khóa rồi đánh các mấu lộ ra.\n2. Nhận vật liệu boss, khôi phục Đèn Trụ thứ hai và nhận Lăng Kính Truyền Sáng.\n3. Nhận EXP trước nghi thức nghề; ở cấp 20 mở gói kỹ năng I bảo đảm.\n4. Nhận đồ mốc và tìm Cửa Thang Nước để mở vùng 3.\n\n**Diễn biến truyện:** Khi ánh sáng được chia đúng hướng, cua bình tĩnh lại. Trong la bàn, lăng kính hiện một con đường nước dẫn vào đầm lầy.\n\n**Thay đổi và mở khóa:** Mở gói I, hai món bộ đầu tiên và vùng 3 sau thao tác rời maze. Công thức nâng cao có chuỗi phụ riêng, không là điều kiện tiếp tục.\n\n**Hướng dẫn cho người chơi:**\n\n> Dùng gương phá khóa trên vỏ cua. Sau nghi thức, tìm lối ra bên thang nước.\n\n**Hạt nhân cảnh truyện tranh:** Cua nâng chiếc càng thành một cây cầu; tia sáng xuyên qua lăng kính chiếu tới màn sương xa.\n\n**Móc nối sang chặng sau:** Lăng Kính Truyền Sáng cho thấy đường năng lượng chìm trong sương. Phải tới Đầm Lầy để tìm lại nhịp truyền đang bị lệch.\n\n---"
+    },
+    {
+      "id": "MQ05-01",
+      "type": "MAIN",
+      "title": "Bến đò chưa có trên bản đồ",
+      "episode_id": "5.0",
+      "required_level": 20,
+      "prerequisite_text": "cấp 20; MQ04-04 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ04-04"
+      ],
+      "location": "Cửa Thang Nước → Bến Sậy.",
+      "objectives": [
+        "Dùng lăng kính nhận ra các cọc bến trong sương.",
+        "Mở neo và đưa bà Sậy về bến an toàn.",
+        "Nối ba đèn mốc để không lạc khi đêm xuống."
+      ],
+      "reward_exp": 4900,
+      "reward_gold": 240,
+      "reward_source_text": "4.900 EXP + 240 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 21,
+      "story": "Bà Sậy nghe những âm thanh khác nhau từ cùng một ngọn đèn. Sương chỉ làm khó nhìn; tín hiệu khóa mới khiến đường đi mất ổn định.",
+      "unlocks": "Mở bến an toàn vùng 3. Không đồng nhất đêm hoặc sương tự nhiên với cái ác.",
+      "player_guidance": "> Soi lăng kính vào cọc bến. Đi theo các cọc có hình con thuyền.",
+      "comic_scene_seed": "Một bến đò dần xuất hiện trong hình phản chiếu trước khi hiện ra ngoài đời.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ05-01 — Bến đò chưa có trên bản đồ\n\n**Yêu cầu:** cấp 20; MQ04-04 đã hoàn thành.  \n**Địa điểm:** Cửa Thang Nước → Bến Sậy.  \n**Thưởng cố định:** 4.900 EXP + 240 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 21.\n\n**Mục tiêu gameplay:**\n\n1. Dùng lăng kính nhận ra các cọc bến trong sương.\n2. Mở neo và đưa bà Sậy về bến an toàn.\n3. Nối ba đèn mốc để không lạc khi đêm xuống.\n\n**Diễn biến truyện:** Bà Sậy nghe những âm thanh khác nhau từ cùng một ngọn đèn. Sương chỉ làm khó nhìn; tín hiệu khóa mới khiến đường đi mất ổn định.\n\n**Thay đổi và mở khóa:** Mở bến an toàn vùng 3. Không đồng nhất đêm hoặc sương tự nhiên với cái ác.\n\n**Hướng dẫn cho người chơi:**\n\n> Soi lăng kính vào cọc bến. Đi theo các cọc có hình con thuyền.\n\n**Hạt nhân cảnh truyện tranh:** Một bến đò dần xuất hiện trong hình phản chiếu trước khi hiện ra ngoài đời."
+    },
+    {
+      "id": "MQ05-02",
+      "type": "MAIN",
+      "title": "Những ngôi nhà đang đổi chỗ",
+      "episode_id": "5.0",
+      "required_level": 21,
+      "prerequisite_text": "cấp 21; MQ05-01 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ05-01"
+      ],
+      "location": "Bến Sậy → Xóm Bè.",
+      "objectives": [
+        "Đối chiếu biển tên của ba ngôi nhà với bản đồ.",
+        "Ổn định một vòng hành lang đang đổi vị trí và dẫn cư dân qua.",
+        "Mở trạm tiếp tế; trò chuyện với Miên và nhận bản đồ nhà dân bắt buộc."
+      ],
+      "reward_exp": 5350,
+      "reward_gold": 260,
+      "reward_source_text": "5.350 EXP + 260 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 22,
+      "story": "Miên giữ một lá thư chưa gửi, nhưng manh mối chính nằm ngay trên bản đồ của xóm: những căn nhà dịch chuyển theo cùng một nhịp sai.",
+      "unlocks": "Mở cửa hàng vùng 3 và nội dung phụ về thư từ. Không buộc nhận chuỗi thư để có thông tin chính.",
+      "player_guidance": "> Tìm nhà theo hình trên biển. Bật máy ổn định trước khi dẫn người qua.",
+      "comic_scene_seed": "Miên vẫy tay từ hiên nhà vừa trượt sang bờ đối diện; mọi người bật cười khi chiếc hòm thư vẫn đứng yên.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ05-02 — Những ngôi nhà đang đổi chỗ\n\n**Yêu cầu:** cấp 21; MQ05-01 đã hoàn thành.  \n**Địa điểm:** Bến Sậy → Xóm Bè.  \n**Thưởng cố định:** 5.350 EXP + 260 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 22.\n\n**Mục tiêu gameplay:**\n\n1. Đối chiếu biển tên của ba ngôi nhà với bản đồ.\n2. Ổn định một vòng hành lang đang đổi vị trí và dẫn cư dân qua.\n3. Mở trạm tiếp tế; trò chuyện với Miên và nhận bản đồ nhà dân bắt buộc.\n\n**Diễn biến truyện:** Miên giữ một lá thư chưa gửi, nhưng manh mối chính nằm ngay trên bản đồ của xóm: những căn nhà dịch chuyển theo cùng một nhịp sai.\n\n**Thay đổi và mở khóa:** Mở cửa hàng vùng 3 và nội dung phụ về thư từ. Không buộc nhận chuỗi thư để có thông tin chính.\n\n**Hướng dẫn cho người chơi:**\n\n> Tìm nhà theo hình trên biển. Bật máy ổn định trước khi dẫn người qua.\n\n**Hạt nhân cảnh truyện tranh:** Miên vẫy tay từ hiên nhà vừa trượt sang bờ đối diện; mọi người bật cười khi chiếc hòm thư vẫn đứng yên."
+    },
+    {
+      "id": "MQ05-03",
+      "type": "MAIN",
+      "title": "Cây cầu bằng lời hứa",
+      "episode_id": "5.0",
+      "required_level": 22,
+      "prerequisite_text": "cấp 22; MQ05-02 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ05-02"
+      ],
+      "location": "Xóm Bè → Cầu Sậy.",
+      "objectives": [
+        "Thu hai bộ phận cầu đặt cố định ở hai phòng lân cận.",
+        "Đổi tuyến áp lực nước rồi lắp cầu cùng cư dân.",
+        "Giữ công tắc cho chuyến qua cầu đầu tiên bằng cơ cấu chốt, không cần đồng đội."
+      ],
+      "reward_exp": 5820,
+      "reward_gold": 290,
+      "reward_source_text": "5.820 EXP + 290 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 23,
+      "story": "Cư dân tự mở lại đường đi trong khi loa máy liên tục bảo họ ở yên. Ngài Khép Cổng bắt đầu nhận ra người chơi không làm theo mệnh lệnh.",
+      "unlocks": "Tạo đường tắt lâu dài giữa Bến Sậy và vùng giữa đầm lầy; không tiêu hao nguyên liệu boss để sửa cầu chính.",
+      "player_guidance": "> Tìm bộ phận cầu rồi mở đường nước. Chiếc chốt sẽ giữ công tắc giúp bạn.",
+      "comic_scene_seed": "Chiếc cầu nối lại hai lời chào bị ngắt giữa chừng.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ05-03 — Cây cầu bằng lời hứa\n\n**Yêu cầu:** cấp 22; MQ05-02 đã hoàn thành.  \n**Địa điểm:** Xóm Bè → Cầu Sậy.  \n**Thưởng cố định:** 5.820 EXP + 290 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 23.\n\n**Mục tiêu gameplay:**\n\n1. Thu hai bộ phận cầu đặt cố định ở hai phòng lân cận.\n2. Đổi tuyến áp lực nước rồi lắp cầu cùng cư dân.\n3. Giữ công tắc cho chuyến qua cầu đầu tiên bằng cơ cấu chốt, không cần đồng đội.\n\n**Diễn biến truyện:** Cư dân tự mở lại đường đi trong khi loa máy liên tục bảo họ ở yên. Ngài Khép Cổng bắt đầu nhận ra người chơi không làm theo mệnh lệnh.\n\n**Thay đổi và mở khóa:** Tạo đường tắt lâu dài giữa Bến Sậy và vùng giữa đầm lầy; không tiêu hao nguyên liệu boss để sửa cầu chính.\n\n**Hướng dẫn cho người chơi:**\n\n> Tìm bộ phận cầu rồi mở đường nước. Chiếc chốt sẽ giữ công tắc giúp bạn.\n\n**Hạt nhân cảnh truyện tranh:** Chiếc cầu nối lại hai lời chào bị ngắt giữa chừng."
+    },
+    {
+      "id": "MQ05-04",
+      "type": "MAIN",
+      "title": "Bài hát của những chiếc nấm",
+      "episode_id": "5.0",
+      "required_level": 23,
+      "prerequisite_text": "cấp 23; MQ05-03 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ05-03"
+      ],
+      "location": "Cầu Sậy → Vườn Nấm Ngân.",
+      "objectives": [
+        "Quan sát chuỗi ký hiệu nhịp trên nấm đèn; có nút xem lại.",
+        "Bật ba đèn theo thứ tự, không yêu cầu bấm nhanh hoặc nghe chính xác.",
+        "Đánh miniboss Ếch Trống cấp 25 đang bị tín hiệu nhiễu kích động."
+      ],
+      "reward_exp": 13130,
+      "reward_gold": 310,
+      "reward_source_text": "13.130 EXP + 310 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 25,
+      "story": "Nhịp đúng cho thấy một vùng rộng được Nấm Khổng Lồ che chở. Cùng lúc, tín hiệu khóa chuyển từ “ở yên” sang “không ai được đi”.",
+      "unlocks": "Mở đường tới Tán Nấm Lớn và thưởng cấp 25. Lưu nhịp đúng để các chương sau có thể dùng lại như ký hiệu quen thuộc.",
+      "player_guidance": "> Nhìn thứ tự các hình sáng lên rồi bật lại. Không cần làm thật nhanh.",
+      "comic_scene_seed": "Nấm phát sáng như các nốt nhạc trên mặt nước; một nốt bị chiếc khóa đen giữ lại.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ05-04 — Bài hát của những chiếc nấm\n\n**Yêu cầu:** cấp 23; MQ05-03 đã hoàn thành.  \n**Địa điểm:** Cầu Sậy → Vườn Nấm Ngân.  \n**Thưởng cố định:** 13.130 EXP + 310 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 25.\n\n**Mục tiêu gameplay:**\n\n1. Quan sát chuỗi ký hiệu nhịp trên nấm đèn; có nút xem lại.\n2. Bật ba đèn theo thứ tự, không yêu cầu bấm nhanh hoặc nghe chính xác.\n3. Đánh miniboss Ếch Trống cấp 25 đang bị tín hiệu nhiễu kích động.\n\n**Diễn biến truyện:** Nhịp đúng cho thấy một vùng rộng được Nấm Khổng Lồ che chở. Cùng lúc, tín hiệu khóa chuyển từ “ở yên” sang “không ai được đi”.\n\n**Thay đổi và mở khóa:** Mở đường tới Tán Nấm Lớn và thưởng cấp 25. Lưu nhịp đúng để các chương sau có thể dùng lại như ký hiệu quen thuộc.\n\n**Hướng dẫn cho người chơi:**\n\n> Nhìn thứ tự các hình sáng lên rồi bật lại. Không cần làm thật nhanh.\n\n**Hạt nhân cảnh truyện tranh:** Nấm phát sáng như các nốt nhạc trên mặt nước; một nốt bị chiếc khóa đen giữ lại.\n\n**Móc nối sang chặng sau:** Những trạm dẫn sáng của đầm lầy phát sai nhịp. Nguồn nhịp nằm dưới tán Nấm Khổng Lồ, nơi một ngôi làng đang trú ẩn.\n\n---"
+    },
+    {
+      "id": "MQ06-01",
+      "type": "MAIN",
+      "title": "Ngôi làng dưới tán nấm",
+      "episode_id": "6.0",
+      "required_level": 25,
+      "prerequisite_text": "cấp 25; MQ05-04 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ05-04"
+      ],
+      "location": "Tán Nấm Lớn → Làng Dưới Mái.",
+      "objectives": [
+        "Tìm ba lối thông khí bị chặn quanh làng.",
+        "Giải cứu cư dân mắc bên ngoài rồi mở điểm an toàn dưới mái nấm.",
+        "Quan sát chân nấm bị các vòng cơ khí giữ chặt."
+      ],
+      "reward_exp": 7350,
+      "reward_gold": 360,
+      "reward_source_text": "7.350 EXP + 360 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 26,
+      "story": "Nấm Khổng Lồ không muốn phủ kín làng; các vòng khóa khiến nó không điều khiển được bào tử. Nó vẫn cố dùng tán che mưa cho cư dân.",
+      "unlocks": "Mở trại dưới tán nấm; người dân giữ vai trò ở phần cuối chiến dịch.",
+      "player_guidance": "> Mở lối thông khí quanh làng. Đừng phá những cây nấm đang làm mái che.",
+      "comic_scene_seed": "Bên ngoài là một sinh vật đáng sợ; nhìn từ trong làng, tán của nó lại là mái nhà ấm áp.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ06-01 — Ngôi làng dưới tán nấm\n\n**Yêu cầu:** cấp 25; MQ05-04 đã hoàn thành.  \n**Địa điểm:** Tán Nấm Lớn → Làng Dưới Mái.  \n**Thưởng cố định:** 7.350 EXP + 360 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 26.\n\n**Mục tiêu gameplay:**\n\n1. Tìm ba lối thông khí bị chặn quanh làng.\n2. Giải cứu cư dân mắc bên ngoài rồi mở điểm an toàn dưới mái nấm.\n3. Quan sát chân nấm bị các vòng cơ khí giữ chặt.\n\n**Diễn biến truyện:** Nấm Khổng Lồ không muốn phủ kín làng; các vòng khóa khiến nó không điều khiển được bào tử. Nó vẫn cố dùng tán che mưa cho cư dân.\n\n**Thay đổi và mở khóa:** Mở trại dưới tán nấm; người dân giữ vai trò ở phần cuối chiến dịch.\n\n**Hướng dẫn cho người chơi:**\n\n> Mở lối thông khí quanh làng. Đừng phá những cây nấm đang làm mái che.\n\n**Hạt nhân cảnh truyện tranh:** Bên ngoài là một sinh vật đáng sợ; nhìn từ trong làng, tán của nó lại là mái nhà ấm áp."
+    },
+    {
+      "id": "MQ06-02",
+      "type": "MAIN",
+      "title": "Ba trạm thở",
+      "episode_id": "6.0",
+      "required_level": 26,
+      "prerequisite_text": "cấp 26; MQ06-01 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ06-01"
+      ],
+      "location": "Làng Dưới Mái → Vòng Kênh Sương.",
+      "objectives": [
+        "Chia luồng sương qua ba trạm bằng van có ký hiệu.",
+        "Chọn một trong hai tuyến khám phá rồi mở van trung tâm.",
+        "Dựng các vùng không khí sạch để chuẩn bị trận boss."
+      ],
+      "reward_exp": 7900,
+      "reward_gold": 390,
+      "reward_source_text": "7.900 EXP + 390 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 27,
+      "story": "Bác Mộc và bà Sậy phối hợp được một máy điều nhịp nhỏ. Đường đi mở ra nhờ nhiều người góp một phần, không nhờ một nhân vật mạnh vô hạn.",
+      "unlocks": "Tạo vùng trú ẩn trong đấu trường; lựa chọn tuyến không làm mất quyền nhận EXP chính.",
+      "player_guidance": "> Mở ba trạm thở. Các vùng sáng là nơi tránh bào tử.",
+      "comic_scene_seed": "Luồng sương uốn thành ba dải rồi nhập lại theo một nhịp bình tĩnh.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ06-02 — Ba trạm thở\n\n**Yêu cầu:** cấp 26; MQ06-01 đã hoàn thành.  \n**Địa điểm:** Làng Dưới Mái → Vòng Kênh Sương.  \n**Thưởng cố định:** 7.900 EXP + 390 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 27.\n\n**Mục tiêu gameplay:**\n\n1. Chia luồng sương qua ba trạm bằng van có ký hiệu.\n2. Chọn một trong hai tuyến khám phá rồi mở van trung tâm.\n3. Dựng các vùng không khí sạch để chuẩn bị trận boss.\n\n**Diễn biến truyện:** Bác Mộc và bà Sậy phối hợp được một máy điều nhịp nhỏ. Đường đi mở ra nhờ nhiều người góp một phần, không nhờ một nhân vật mạnh vô hạn.\n\n**Thay đổi và mở khóa:** Tạo vùng trú ẩn trong đấu trường; lựa chọn tuyến không làm mất quyền nhận EXP chính.\n\n**Hướng dẫn cho người chơi:**\n\n> Mở ba trạm thở. Các vùng sáng là nơi tránh bào tử.\n\n**Hạt nhân cảnh truyện tranh:** Luồng sương uốn thành ba dải rồi nhập lại theo một nhịp bình tĩnh."
+    },
+    {
+      "id": "MQ06-03",
+      "type": "MAIN",
+      "title": "Lời nhắn trong mưa",
+      "episode_id": "6.0",
+      "required_level": 27,
+      "prerequisite_text": "cấp 27; MQ06-02 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ06-02"
+      ],
+      "location": "Vòng Kênh Sương → Tháp Nghe Mưa.",
+      "objectives": [
+        "Tìm bản ghi điều khiển đặt trong tháp, không phụ thuộc loot.",
+        "So sánh hai mệnh lệnh bằng biểu tượng và lời đọc.",
+        "Tắt bộ phát phụ rồi mở trạm nghỉ trước boss."
+      ],
+      "reward_exp": 8470,
+      "reward_gold": 420,
+      "reward_source_text": "8.470 EXP + 420 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 28,
+      "story": "Ngài Khép Cổng nói trực tiếp: “Nếu đường khiến các bạn lạc, ta sẽ cất đường đi.” Ý định bảo vệ của hắn là thật; cách thực hiện gây hại.",
+      "unlocks": "Mở hồ sơ động cơ của đối thủ. Không yêu cầu trẻ chọn một câu trả lời đạo đức để nhận đúng phần thưởng.",
+      "player_guidance": "> Tắt loa khóa đường. Bản ghi sẽ được lưu để bạn xem lại.",
+      "comic_scene_seed": "Giọng nói dịu dàng vang lên từ một cánh cổng đang đóng trước những người cần đi qua.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ06-03 — Lời nhắn trong mưa\n\n**Yêu cầu:** cấp 27; MQ06-02 đã hoàn thành.  \n**Địa điểm:** Vòng Kênh Sương → Tháp Nghe Mưa.  \n**Thưởng cố định:** 8.470 EXP + 420 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 28.\n\n**Mục tiêu gameplay:**\n\n1. Tìm bản ghi điều khiển đặt trong tháp, không phụ thuộc loot.\n2. So sánh hai mệnh lệnh bằng biểu tượng và lời đọc.\n3. Tắt bộ phát phụ rồi mở trạm nghỉ trước boss.\n\n**Diễn biến truyện:** Ngài Khép Cổng nói trực tiếp: “Nếu đường khiến các bạn lạc, ta sẽ cất đường đi.” Ý định bảo vệ của hắn là thật; cách thực hiện gây hại.\n\n**Thay đổi và mở khóa:** Mở hồ sơ động cơ của đối thủ. Không yêu cầu trẻ chọn một câu trả lời đạo đức để nhận đúng phần thưởng.\n\n**Hướng dẫn cho người chơi:**\n\n> Tắt loa khóa đường. Bản ghi sẽ được lưu để bạn xem lại.\n\n**Hạt nhân cảnh truyện tranh:** Giọng nói dịu dàng vang lên từ một cánh cổng đang đóng trước những người cần đi qua."
+    },
+    {
+      "id": "MQ06-04",
+      "type": "MAIN",
+      "title": "Nhịp Sương thức giấc",
+      "episode_id": "6.0",
+      "required_level": 28,
+      "prerequisite_text": "cấp 28; MQ06-03 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ06-03"
+      ],
+      "location": "Lõi Tán Nấm → Đèn Trụ Đầm Lầy → Cổng Rễ Đồng.",
+      "objectives": [
+        "Đánh Nấm Khổng Lồ cấp 30: trú ở vùng khí sạch, tắt vòng khóa và tấn công khi lõi khóa lộ ra.",
+        "Nhận vật liệu boss, khôi phục Đèn Trụ thứ ba và Nhịp Sương.",
+        "Nhận EXP và trang bị mốc cấp 30.",
+        "Dùng Nhịp Sương tại Cổng Rễ Đồng rồi tìm lối thoát sang Thành Cổ."
+      ],
+      "reward_exp": 18730,
+      "reward_gold": 450,
+      "reward_source_text": "18.730 EXP + 450 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 30,
+      "story": "Khi tự do, Nấm Khổng Lồ mở tán cho ánh trăng lọt xuống. Nhịp Sương trong la bàn đánh thức một cánh cổng cơ khí phủ rễ.",
+      "unlocks": "Mở vùng 4 sau lối thoát; lần đầu nhận vũ khí vàng bảo đảm và đạt mốc bốn món bộ.",
+      "player_guidance": "> Đứng trong vùng khí sạch khi bào tử tràn ra. Phá các vòng khóa để giúp nấm.",
+      "comic_scene_seed": "Ánh trăng chiếu qua một tán nấm khổng lồ đang hé mở; xa xa, các bánh răng bắt đầu quay.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ06-04 — Nhịp Sương thức giấc\n\n**Yêu cầu:** cấp 28; MQ06-03 đã hoàn thành.  \n**Địa điểm:** Lõi Tán Nấm → Đèn Trụ Đầm Lầy → Cổng Rễ Đồng.  \n**Thưởng cố định:** 18.730 EXP + 450 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 30.\n\n**Mục tiêu gameplay:**\n\n1. Đánh Nấm Khổng Lồ cấp 30: trú ở vùng khí sạch, tắt vòng khóa và tấn công khi lõi khóa lộ ra.\n2. Nhận vật liệu boss, khôi phục Đèn Trụ thứ ba và Nhịp Sương.\n3. Nhận EXP và trang bị mốc cấp 30.\n4. Dùng Nhịp Sương tại Cổng Rễ Đồng rồi tìm lối thoát sang Thành Cổ.\n\n**Diễn biến truyện:** Khi tự do, Nấm Khổng Lồ mở tán cho ánh trăng lọt xuống. Nhịp Sương trong la bàn đánh thức một cánh cổng cơ khí phủ rễ.\n\n**Thay đổi và mở khóa:** Mở vùng 4 sau lối thoát; lần đầu nhận vũ khí vàng bảo đảm và đạt mốc bốn món bộ.\n\n**Hướng dẫn cho người chơi:**\n\n> Đứng trong vùng khí sạch khi bào tử tràn ra. Phá các vòng khóa để giúp nấm.\n\n**Hạt nhân cảnh truyện tranh:** Ánh trăng chiếu qua một tán nấm khổng lồ đang hé mở; xa xa, các bánh răng bắt đầu quay.\n\n**Móc nối sang chặng sau:** Nhịp Sương mở được cổng sống của Thành Cổ. Các lệnh khóa được tạo tại đó; lần này đội không chỉ sửa hậu quả mà đi tìm nguồn lệnh.\n\n---"
+    },
+    {
+      "id": "MQ07-01",
+      "type": "MAIN",
+      "title": "Người máy quên đường về",
+      "episode_id": "7.0",
+      "required_level": 30,
+      "prerequisite_text": "cấp 30; MQ06-04 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ06-04"
+      ],
+      "location": "Cổng Rễ Đồng → Quảng Trường Ốc Vít.",
+      "objectives": [
+        "Dùng Nhịp Sương đánh thức cổng nhận tín hiệu sống.",
+        "Nhặt ba chi tiết sửa chữa đặt sẵn để khởi động Ốc Vít.",
+        "Dẫn Ốc Vít tới bảng điều khiển quảng trường."
+      ],
+      "reward_exp": 10300,
+      "reward_gold": 510,
+      "reward_source_text": "10.300 EXP + 510 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 31,
+      "story": "Ốc Vít nhớ mình từng đưa người lạc về nhà. Nay lệnh duy nhất còn lại là đóng cổng, nên nó không biết “về nhà” nghĩa là đi hướng nào.",
+      "unlocks": "Mở NPC kỹ thuật vùng 4; vật liệu sửa chữa nhiệm vụ không trùng nguyên liệu craft.",
+      "player_guidance": "> Tìm ba chi tiết quanh quảng trường để giúp Ốc Vít.",
+      "comic_scene_seed": "Người máy nhỏ quay tại chỗ vì mũi tên nào trong đầu cũng trỏ tới một chiếc khóa.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ07-01 — Người máy quên đường về\n\n**Yêu cầu:** cấp 30; MQ06-04 đã hoàn thành.  \n**Địa điểm:** Cổng Rễ Đồng → Quảng Trường Ốc Vít.  \n**Thưởng cố định:** 10.300 EXP + 510 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 31.\n\n**Mục tiêu gameplay:**\n\n1. Dùng Nhịp Sương đánh thức cổng nhận tín hiệu sống.\n2. Nhặt ba chi tiết sửa chữa đặt sẵn để khởi động Ốc Vít.\n3. Dẫn Ốc Vít tới bảng điều khiển quảng trường.\n\n**Diễn biến truyện:** Ốc Vít nhớ mình từng đưa người lạc về nhà. Nay lệnh duy nhất còn lại là đóng cổng, nên nó không biết “về nhà” nghĩa là đi hướng nào.\n\n**Thay đổi và mở khóa:** Mở NPC kỹ thuật vùng 4; vật liệu sửa chữa nhiệm vụ không trùng nguyên liệu craft.\n\n**Hướng dẫn cho người chơi:**\n\n> Tìm ba chi tiết quanh quảng trường để giúp Ốc Vít.\n\n**Hạt nhân cảnh truyện tranh:** Người máy nhỏ quay tại chỗ vì mũi tên nào trong đầu cũng trỏ tới một chiếc khóa."
+    },
+    {
+      "id": "MQ07-02",
+      "type": "MAIN",
+      "title": "Phố xoay ba lần",
+      "episode_id": "7.0",
+      "required_level": 31,
+      "prerequisite_text": "cấp 31; MQ07-01 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ07-01"
+      ],
+      "location": "Quảng Trường Ốc Vít → Phố Đồng Hồ.",
+      "objectives": [
+        "Học báo trước tường đổi chỗ qua một đoạn không có quái.",
+        "Dùng hai điểm neo để giữ đường tới trạm tiếp tế.",
+        "Vượt ba phòng xoay với bản đồ cập nhật sau mỗi lần biến đổi."
+      ],
+      "reward_exp": 10950,
+      "reward_gold": 540,
+      "reward_source_text": "10.950 EXP + 540 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 32,
+      "story": "Những dấu mốc ổn định vẫn còn dưới lớp biển “cấm đi”. Thành phố chưa mất đường; đường bị chủ ý giấu khỏi người dân.",
+      "unlocks": "Mở cửa hàng vùng 4 và các điểm neo dùng cho quest phụ; luôn kiểm tra lại tính giải được của maze.",
+      "player_guidance": "> Đợi tường dừng rồi đi tiếp. Điểm neo sẽ giữ một lối an toàn.",
+      "comic_scene_seed": "Một con phố xoay như mặt đồng hồ, còn chiếc ghế có người đang đọc sách đứng yên trên điểm neo.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ07-02 — Phố xoay ba lần\n\n**Yêu cầu:** cấp 31; MQ07-01 đã hoàn thành.  \n**Địa điểm:** Quảng Trường Ốc Vít → Phố Đồng Hồ.  \n**Thưởng cố định:** 10.950 EXP + 540 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 32.\n\n**Mục tiêu gameplay:**\n\n1. Học báo trước tường đổi chỗ qua một đoạn không có quái.\n2. Dùng hai điểm neo để giữ đường tới trạm tiếp tế.\n3. Vượt ba phòng xoay với bản đồ cập nhật sau mỗi lần biến đổi.\n\n**Diễn biến truyện:** Những dấu mốc ổn định vẫn còn dưới lớp biển “cấm đi”. Thành phố chưa mất đường; đường bị chủ ý giấu khỏi người dân.\n\n**Thay đổi và mở khóa:** Mở cửa hàng vùng 4 và các điểm neo dùng cho quest phụ; luôn kiểm tra lại tính giải được của maze.\n\n**Hướng dẫn cho người chơi:**\n\n> Đợi tường dừng rồi đi tiếp. Điểm neo sẽ giữ một lối an toàn.\n\n**Hạt nhân cảnh truyện tranh:** Một con phố xoay như mặt đồng hồ, còn chiếc ghế có người đang đọc sách đứng yên trên điểm neo."
+    },
+    {
+      "id": "MQ07-03",
+      "type": "MAIN",
+      "title": "Một cánh cửa, hai người chờ",
+      "episode_id": "7.0",
+      "required_level": 32,
+      "prerequisite_text": "cấp 32; MQ07-02 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ07-02"
+      ],
+      "location": "Phố Đồng Hồ → Cửa Đôi.",
+      "objectives": [
+        "Mở hai phòng có cư dân đang chờ được giúp.",
+        "Tìm chốt giữ cửa để có thể cứu lần lượt cả hai, không cần chọn bỏ một người.",
+        "Khôi phục tuyến đưa vật tư tới tháp điều khiển."
+      ],
+      "reward_exp": 11620,
+      "reward_gold": 580,
+      "reward_source_text": "11.620 EXP + 580 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 33,
+      "story": "Ốc Vít học được rằng một cánh cửa không nhất thiết phải chỉ mở cho một phía. Cách làm này trở thành mô hình giải cứu trong chương cuối.",
+      "unlocks": "Tạo cờ cứu dân trên tuyến chính cho cảnh tập hợp cuối; lựa chọn thứ tự chỉ đổi lời thoại.",
+      "player_guidance": "> Tìm chiếc chốt để giữ cửa. Bạn có thể giúp cả hai người.",
+      "comic_scene_seed": "Hai bàn tay từ hai phía cùng đỡ một thanh chốt nhỏ hơn nhiều so với cánh cửa.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ07-03 — Một cánh cửa, hai người chờ\n\n**Yêu cầu:** cấp 32; MQ07-02 đã hoàn thành.  \n**Địa điểm:** Phố Đồng Hồ → Cửa Đôi.  \n**Thưởng cố định:** 11.620 EXP + 580 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 33.\n\n**Mục tiêu gameplay:**\n\n1. Mở hai phòng có cư dân đang chờ được giúp.\n2. Tìm chốt giữ cửa để có thể cứu lần lượt cả hai, không cần chọn bỏ một người.\n3. Khôi phục tuyến đưa vật tư tới tháp điều khiển.\n\n**Diễn biến truyện:** Ốc Vít học được rằng một cánh cửa không nhất thiết phải chỉ mở cho một phía. Cách làm này trở thành mô hình giải cứu trong chương cuối.\n\n**Thay đổi và mở khóa:** Tạo cờ cứu dân trên tuyến chính cho cảnh tập hợp cuối; lựa chọn thứ tự chỉ đổi lời thoại.\n\n**Hướng dẫn cho người chơi:**\n\n> Tìm chiếc chốt để giữ cửa. Bạn có thể giúp cả hai người.\n\n**Hạt nhân cảnh truyện tranh:** Hai bàn tay từ hai phía cùng đỡ một thanh chốt nhỏ hơn nhiều so với cánh cửa."
+    },
+    {
+      "id": "MQ07-04",
+      "type": "MAIN",
+      "title": "Bản vẽ ngày không có đêm",
+      "episode_id": "7.0",
+      "required_level": 33,
+      "prerequisite_text": "cấp 33; MQ07-03 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ07-03"
+      ],
+      "location": "Cửa Đôi → Tháp Điều Khiển Ngoài.",
+      "objectives": [
+        "Vượt mạng bẫy bánh răng và tắt các đầu phát theo thứ tự.",
+        "Đánh miniboss Tháp Canh Bánh Răng cấp 35.",
+        "Lấy bản vẽ Ngày Vĩnh Cửu và mở đường vào khu bảo tàng."
+      ],
+      "reward_exp": 25330,
+      "reward_gold": 610,
+      "reward_source_text": "25.330 EXP + 610 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 35,
+      "story": "Ngài Khép Cổng muốn khóa Rồng Nhật Thực để dừng nhịp ngày đêm, rồi đóng băng mọi con đường. Đó là kế hoạch chưa hoàn thành; chu kỳ game vẫn tiếp diễn.",
+      "unlocks": "Mở bảo tàng và thưởng cấp 35. Xác nhận hiểm họa chính mà không dùng đếm ngược thời gian thực.",
+      "player_guidance": "> Tắt đầu phát trước khi đánh tháp canh. Tìm bản vẽ trong phòng điều khiển.",
+      "comic_scene_seed": "Trên bản vẽ, mặt trời bị giữ bằng một ổ khóa lớn còn phía dưới không còn cánh cửa nào mở.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ07-04 — Bản vẽ ngày không có đêm\n\n**Yêu cầu:** cấp 33; MQ07-03 đã hoàn thành.  \n**Địa điểm:** Cửa Đôi → Tháp Điều Khiển Ngoài.  \n**Thưởng cố định:** 25.330 EXP + 610 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 35.\n\n**Mục tiêu gameplay:**\n\n1. Vượt mạng bẫy bánh răng và tắt các đầu phát theo thứ tự.\n2. Đánh miniboss Tháp Canh Bánh Răng cấp 35.\n3. Lấy bản vẽ Ngày Vĩnh Cửu và mở đường vào khu bảo tàng.\n\n**Diễn biến truyện:** Ngài Khép Cổng muốn khóa Rồng Nhật Thực để dừng nhịp ngày đêm, rồi đóng băng mọi con đường. Đó là kế hoạch chưa hoàn thành; chu kỳ game vẫn tiếp diễn.\n\n**Thay đổi và mở khóa:** Mở bảo tàng và thưởng cấp 35. Xác nhận hiểm họa chính mà không dùng đếm ngược thời gian thực.\n\n**Hướng dẫn cho người chơi:**\n\n> Tắt đầu phát trước khi đánh tháp canh. Tìm bản vẽ trong phòng điều khiển.\n\n**Hạt nhân cảnh truyện tranh:** Trên bản vẽ, mặt trời bị giữ bằng một ổ khóa lớn còn phía dưới không còn cánh cửa nào mở.\n\n**Móc nối sang chặng sau:** Bản vẽ Ngày Vĩnh Cửu chỉ tới bảo tàng cũ. Muốn ngăn kế hoạch, đội phải biết người đã tạo ra nó và giành lại quyền điều khiển thành phố.\n\n---"
+    },
+    {
+      "id": "MQ08-01",
+      "type": "MAIN",
+      "title": "Bảo tàng những lối về",
+      "episode_id": "8.0",
+      "required_level": 35,
+      "prerequisite_text": "cấp 35; MQ07-04 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ07-04"
+      ],
+      "location": "Bảo Tàng Lối Về → Nhà Trưng Bày Đèn.",
+      "objectives": [
+        "Khôi phục ba hình chiếu về lịch sử Đèn Trụ.",
+        "Ghép bản đồ trước và sau cơn bão làm hỏng mạng tín hiệu.",
+        "Mở kho tư liệu của Người Giữ Lối."
+      ],
+      "reward_exp": 13750,
+      "reward_gold": 680,
+      "reward_source_text": "13.750 EXP + 680 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 36,
+      "story": "Đối thủ từng là Người Giữ Lối, một người máy dẫn đường tốt bụng. Mất liên lạc sau bão khiến nó xem mọi tuyến chưa biết là không an toàn.",
+      "unlocks": "Cung cấp toàn bộ thông tin lịch sử cần cho tuyến chính, kể cả khi chưa làm bất kỳ quest phụ nào.",
+      "player_guidance": "> Bật ba hình chiếu. Hãy xem những con đường đã thay đổi sau cơn bão.",
+      "comic_scene_seed": "Hình chiếu xưa cho thấy chính bàn tay máy từng nắm tay trẻ nhỏ để dẫn qua cầu.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ08-01 — Bảo tàng những lối về\n\n**Yêu cầu:** cấp 35; MQ07-04 đã hoàn thành.  \n**Địa điểm:** Bảo Tàng Lối Về → Nhà Trưng Bày Đèn.  \n**Thưởng cố định:** 13.750 EXP + 680 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 36.\n\n**Mục tiêu gameplay:**\n\n1. Khôi phục ba hình chiếu về lịch sử Đèn Trụ.\n2. Ghép bản đồ trước và sau cơn bão làm hỏng mạng tín hiệu.\n3. Mở kho tư liệu của Người Giữ Lối.\n\n**Diễn biến truyện:** Đối thủ từng là Người Giữ Lối, một người máy dẫn đường tốt bụng. Mất liên lạc sau bão khiến nó xem mọi tuyến chưa biết là không an toàn.\n\n**Thay đổi và mở khóa:** Cung cấp toàn bộ thông tin lịch sử cần cho tuyến chính, kể cả khi chưa làm bất kỳ quest phụ nào.\n\n**Hướng dẫn cho người chơi:**\n\n> Bật ba hình chiếu. Hãy xem những con đường đã thay đổi sau cơn bão.\n\n**Hạt nhân cảnh truyện tranh:** Hình chiếu xưa cho thấy chính bàn tay máy từng nắm tay trẻ nhỏ để dẫn qua cầu."
+    },
+    {
+      "id": "MQ08-02",
+      "type": "MAIN",
+      "title": "Bản mệnh lệnh bị cắt",
+      "episode_id": "8.0",
+      "required_level": 36,
+      "prerequisite_text": "cấp 36; MQ08-01 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ08-01"
+      ],
+      "location": "Kho Tư Liệu → Phòng Ký Ức.",
+      "objectives": [
+        "Tìm ba phần bản ghi cố định và đặt đúng thứ tự.",
+        "Khôi phục thông điệp “Hãy giúp mọi người tìm được đường về”.",
+        "Gửi bản ghi tới mạng thành phố; phát hiện quyền điều khiển vẫn bị khóa."
+      ],
+      "reward_exp": 14500,
+      "reward_gold": 720,
+      "reward_source_text": "14.500 EXP + 720 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 37,
+      "story": "Đối thủ vẫn lựa chọn kiểm soát sau khi nghe ký ức, vì sợ sai thêm lần nữa. Không thể giải quyết chỉ bằng đọc một câu thần chú hoặc sửa một chữ.",
+      "unlocks": "Mở đối thoại với Ngài Khép Cổng và con đường tới Hiệp Sĩ Máy; không biến hiểu động cơ thành tha thứ tức thì.",
+      "player_guidance": "> Ghép ba phần bản ghi. Gửi thông điệp đúng tới các cổng.",
+      "comic_scene_seed": "Cánh tay máy chạm vào hình chiếu của chính mình nhưng vẫn không buông chìa khóa.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ08-02 — Bản mệnh lệnh bị cắt\n\n**Yêu cầu:** cấp 36; MQ08-01 đã hoàn thành.  \n**Địa điểm:** Kho Tư Liệu → Phòng Ký Ức.  \n**Thưởng cố định:** 14.500 EXP + 720 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 37.\n\n**Mục tiêu gameplay:**\n\n1. Tìm ba phần bản ghi cố định và đặt đúng thứ tự.\n2. Khôi phục thông điệp “Hãy giúp mọi người tìm được đường về”.\n3. Gửi bản ghi tới mạng thành phố; phát hiện quyền điều khiển vẫn bị khóa.\n\n**Diễn biến truyện:** Đối thủ vẫn lựa chọn kiểm soát sau khi nghe ký ức, vì sợ sai thêm lần nữa. Không thể giải quyết chỉ bằng đọc một câu thần chú hoặc sửa một chữ.\n\n**Thay đổi và mở khóa:** Mở đối thoại với Ngài Khép Cổng và con đường tới Hiệp Sĩ Máy; không biến hiểu động cơ thành tha thứ tức thì.\n\n**Hướng dẫn cho người chơi:**\n\n> Ghép ba phần bản ghi. Gửi thông điệp đúng tới các cổng.\n\n**Hạt nhân cảnh truyện tranh:** Cánh tay máy chạm vào hình chiếu của chính mình nhưng vẫn không buông chìa khóa."
+    },
+    {
+      "id": "MQ08-03",
+      "type": "MAIN",
+      "title": "Chiếc khiên không biết hạ xuống",
+      "episode_id": "8.0",
+      "required_level": 37,
+      "prerequisite_text": "cấp 37; MQ08-02 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ08-02"
+      ],
+      "location": "Phòng Ký Ức → Sân Hiệp Sĩ.",
+      "objectives": [
+        "Tắt hai nguồn lệnh phụ bảo vệ khiên của Hiệp Sĩ Máy.",
+        "Vượt phòng tập mô phỏng các hướng chắn khiên.",
+        "Mở điểm an toàn trước sân chính."
+      ],
+      "reward_exp": 15270,
+      "reward_gold": 760,
+      "reward_source_text": "15.270 EXP + 760 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 38,
+      "story": "Hiệp Sĩ Máy đang cố giữ cổng cho những cư dân còn mắc kẹt, nhưng lệnh từ trung tâm luôn buộc khiên đóng lại.",
+      "unlocks": "Chuẩn bị đấu trường với cửa thoát rõ ràng; không yêu cầu tốc độ chạy hoặc kỹ năng của riêng một nghề.",
+      "player_guidance": "> Đi vòng tới nguồn lệnh phía sau khiên. Tắt hai nguồn trước trận chính.",
+      "comic_scene_seed": "Một hiệp sĩ khổng lồ gắng mở bàn tay trong khi bánh răng trên vai kéo nó khép lại.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ08-03 — Chiếc khiên không biết hạ xuống\n\n**Yêu cầu:** cấp 37; MQ08-02 đã hoàn thành.  \n**Địa điểm:** Phòng Ký Ức → Sân Hiệp Sĩ.  \n**Thưởng cố định:** 15.270 EXP + 760 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 38.\n\n**Mục tiêu gameplay:**\n\n1. Tắt hai nguồn lệnh phụ bảo vệ khiên của Hiệp Sĩ Máy.\n2. Vượt phòng tập mô phỏng các hướng chắn khiên.\n3. Mở điểm an toàn trước sân chính.\n\n**Diễn biến truyện:** Hiệp Sĩ Máy đang cố giữ cổng cho những cư dân còn mắc kẹt, nhưng lệnh từ trung tâm luôn buộc khiên đóng lại.\n\n**Thay đổi và mở khóa:** Chuẩn bị đấu trường với cửa thoát rõ ràng; không yêu cầu tốc độ chạy hoặc kỹ năng của riêng một nghề.\n\n**Hướng dẫn cho người chơi:**\n\n> Đi vòng tới nguồn lệnh phía sau khiên. Tắt hai nguồn trước trận chính.\n\n**Hạt nhân cảnh truyện tranh:** Một hiệp sĩ khổng lồ gắng mở bàn tay trong khi bánh răng trên vai kéo nó khép lại."
+    },
+    {
+      "id": "MQ08-04",
+      "type": "MAIN",
+      "title": "Mệnh lệnh được chọn lại",
+      "episode_id": "8.0",
+      "required_level": 38,
+      "prerequisite_text": "cấp 38; MQ08-03 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ08-03"
+      ],
+      "location": "Sân Hiệp Sĩ → Đèn Trụ Thành Cổ → Cầu Trời.",
+      "objectives": [
+        "Đánh Hiệp Sĩ Máy cấp 40: tránh khiên quét, vòng tới bộ khóa khi nó quá tải.",
+        "Nhận vật liệu boss, khôi phục Đèn Trụ thứ tư và Bánh Răng Tự Do.",
+        "Nhận EXP trước nghi thức cấp 40, mở gói kỹ năng II và trang bị mốc.",
+        "Tìm lối thoát qua Cầu Trời để mở vùng 5."
+      ],
+      "reward_exp": 32930,
+      "reward_gold": 800,
+      "reward_source_text": "32.930 EXP + 800 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 40,
+      "story": "Hiệp Sĩ tự hạ khiên để dân đi qua. Bốn ấn trên la bàn cùng chỉ lên lâu đài, nơi có tiếng đập cánh phía sau những ổ khóa.",
+      "unlocks": "Mở gói II, mốc sáu món bộ và vùng 5 sau lối thoát. Đường chính không yêu cầu hoàn thành bộ hoặc craft.",
+      "player_guidance": "> Né khiên quét rồi đánh bộ khóa đang lộ ra. Tìm Cầu Trời sau nghi thức.",
+      "comic_scene_seed": "Chiếc khiên trở thành đầu cầu; bầu trời phía trên lâu đài có bóng một con rồng bị giữ lại.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ08-04 — Mệnh lệnh được chọn lại\n\n**Yêu cầu:** cấp 38; MQ08-03 đã hoàn thành.  \n**Địa điểm:** Sân Hiệp Sĩ → Đèn Trụ Thành Cổ → Cầu Trời.  \n**Thưởng cố định:** 32.930 EXP + 800 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 40.\n\n**Mục tiêu gameplay:**\n\n1. Đánh Hiệp Sĩ Máy cấp 40: tránh khiên quét, vòng tới bộ khóa khi nó quá tải.\n2. Nhận vật liệu boss, khôi phục Đèn Trụ thứ tư và Bánh Răng Tự Do.\n3. Nhận EXP trước nghi thức cấp 40, mở gói kỹ năng II và trang bị mốc.\n4. Tìm lối thoát qua Cầu Trời để mở vùng 5.\n\n**Diễn biến truyện:** Hiệp Sĩ tự hạ khiên để dân đi qua. Bốn ấn trên la bàn cùng chỉ lên lâu đài, nơi có tiếng đập cánh phía sau những ổ khóa.\n\n**Thay đổi và mở khóa:** Mở gói II, mốc sáu món bộ và vùng 5 sau lối thoát. Đường chính không yêu cầu hoàn thành bộ hoặc craft.\n\n**Hướng dẫn cho người chơi:**\n\n> Né khiên quét rồi đánh bộ khóa đang lộ ra. Tìm Cầu Trời sau nghi thức.\n\n**Hạt nhân cảnh truyện tranh:** Chiếc khiên trở thành đầu cầu; bầu trời phía trên lâu đài có bóng một con rồng bị giữ lại.\n\n**Móc nối sang chặng sau:** Bánh Răng Tự Do mở đường lên lâu đài, nhưng lõi điều khiển cuối cùng vẫn nằm trên vòng khóa của Rồng Nhật Thực.\n\n---"
+    },
+    {
+      "id": "MQ09-01",
+      "type": "MAIN",
+      "title": "Năm cánh cửa và bốn chiếc ấn",
+      "episode_id": "9.0",
+      "required_level": 40,
+      "prerequisite_text": "cấp 40; MQ08-04 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ08-04"
+      ],
+      "location": "Cầu Trời → Tiền Sảnh Nhật Nguyệt.",
+      "objectives": [
+        "Dùng bốn ấn cốt truyện mở bốn chốt của tiền sảnh.",
+        "Giải câu đố kết hợp đèn, gương, nhịp và bánh răng đã học.",
+        "Mở điểm an toàn trước chốt thứ năm còn khóa."
+      ],
+      "reward_exp": 17700,
+      "reward_gold": 880,
+      "reward_source_text": "17.700 EXP + 880 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 41,
+      "story": "Bốn vùng không phải bốn câu chuyện rời: mỗi vùng cung cấp một chức năng mà lâu đài đang thiếu. Ô thứ năm trên la bàn vẫn trống.",
+      "unlocks": "Mở tiền sảnh vùng 5; công cụ cốt truyện không bị tiêu thụ sau mỗi lần dùng.",
+      "player_guidance": "> Dùng bốn ấn ở các chốt tương ứng. Các dấu hình sẽ nhắc cách sử dụng.",
+      "comic_scene_seed": "Bốn hình tượng từ những nơi đã đi qua lần lượt sáng trên một cánh cửa khổng lồ.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ09-01 — Năm cánh cửa và bốn chiếc ấn\n\n**Yêu cầu:** cấp 40; MQ08-04 đã hoàn thành.  \n**Địa điểm:** Cầu Trời → Tiền Sảnh Nhật Nguyệt.  \n**Thưởng cố định:** 17.700 EXP + 880 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 41.\n\n**Mục tiêu gameplay:**\n\n1. Dùng bốn ấn cốt truyện mở bốn chốt của tiền sảnh.\n2. Giải câu đố kết hợp đèn, gương, nhịp và bánh răng đã học.\n3. Mở điểm an toàn trước chốt thứ năm còn khóa.\n\n**Diễn biến truyện:** Bốn vùng không phải bốn câu chuyện rời: mỗi vùng cung cấp một chức năng mà lâu đài đang thiếu. Ô thứ năm trên la bàn vẫn trống.\n\n**Thay đổi và mở khóa:** Mở tiền sảnh vùng 5; công cụ cốt truyện không bị tiêu thụ sau mỗi lần dùng.\n\n**Hướng dẫn cho người chơi:**\n\n> Dùng bốn ấn ở các chốt tương ứng. Các dấu hình sẽ nhắc cách sử dụng.\n\n**Hạt nhân cảnh truyện tranh:** Bốn hình tượng từ những nơi đã đi qua lần lượt sáng trên một cánh cửa khổng lồ."
+    },
+    {
+      "id": "MQ09-02",
+      "type": "MAIN",
+      "title": "Đêm không phải là kẻ thù",
+      "episode_id": "9.0",
+      "required_level": 41,
+      "prerequisite_text": "cấp 41; MQ09-01 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ09-01"
+      ],
+      "location": "Tiền Sảnh → Vườn Trăng.",
+      "objectives": [
+        "Mở ba trụ đèn thấp để tìm đường mà không chiếu sáng toàn bộ vườn.",
+        "Giúp các sinh vật hoạt động ban đêm tránh vùng tín hiệu khóa.",
+        "Điều chỉnh gương ngày/đêm trong phòng thử nghiệm bằng công tắc, không chờ đồng hồ."
+      ],
+      "reward_exp": 18550,
+      "reward_gold": 920,
+      "reward_source_text": "18.550 EXP + 920 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 42,
+      "story": "Trong Vườn Trăng, những sinh vật hiền lành chỉ xuất hiện lúc tối. Ngày Vĩnh Cửu sẽ tước đi nơi sống của chúng chứ không làm thế giới an toàn hơn.",
+      "unlocks": "Mở trạm tiếp tế cuối và bằng chứng trực quan về giá trị của đêm. Đồng hồ thế giới không bị công tắc phòng thử thay đổi.",
+      "player_guidance": "> Thắp đèn ven đường. Không cần làm cả khu vườn sáng như ban ngày.",
+      "comic_scene_seed": "Các đốm sáng nhỏ dẫn qua một khu vườn đẹp hơn khi không bị chiếu rực.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ09-02 — Đêm không phải là kẻ thù\n\n**Yêu cầu:** cấp 41; MQ09-01 đã hoàn thành.  \n**Địa điểm:** Tiền Sảnh → Vườn Trăng.  \n**Thưởng cố định:** 18.550 EXP + 920 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 42.\n\n**Mục tiêu gameplay:**\n\n1. Mở ba trụ đèn thấp để tìm đường mà không chiếu sáng toàn bộ vườn.\n2. Giúp các sinh vật hoạt động ban đêm tránh vùng tín hiệu khóa.\n3. Điều chỉnh gương ngày/đêm trong phòng thử nghiệm bằng công tắc, không chờ đồng hồ.\n\n**Diễn biến truyện:** Trong Vườn Trăng, những sinh vật hiền lành chỉ xuất hiện lúc tối. Ngày Vĩnh Cửu sẽ tước đi nơi sống của chúng chứ không làm thế giới an toàn hơn.\n\n**Thay đổi và mở khóa:** Mở trạm tiếp tế cuối và bằng chứng trực quan về giá trị của đêm. Đồng hồ thế giới không bị công tắc phòng thử thay đổi.\n\n**Hướng dẫn cho người chơi:**\n\n> Thắp đèn ven đường. Không cần làm cả khu vườn sáng như ban ngày.\n\n**Hạt nhân cảnh truyện tranh:** Các đốm sáng nhỏ dẫn qua một khu vườn đẹp hơn khi không bị chiếu rực."
+    },
+    {
+      "id": "MQ09-03",
+      "type": "MAIN",
+      "title": "Lời mời ở lại mãi mãi",
+      "episode_id": "9.0",
+      "required_level": 42,
+      "prerequisite_text": "cấp 42; MQ09-02 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ09-02"
+      ],
+      "location": "Vườn Trăng → Phòng Cửa Êm.",
+      "objectives": [
+        "Đi qua một phòng nghỉ do Ngài Khép Cổng tạo ra.",
+        "Tìm dấu chỉ rằng mọi cửa ra đều quay về cùng phòng.",
+        "Dùng điểm neo và gương mở một lối thoát có thật."
+      ],
+      "reward_exp": 19420,
+      "reward_gold": 970,
+      "reward_source_text": "19.420 EXP + 970 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 43,
+      "story": "Đối thủ hứa nơi đây không có nguy hiểm, nhưng cũng không có quyền rời đi. Người chơi chọn thứ tự thử cửa, không bị gài chọn một kết thúc xấu vĩnh viễn.",
+      "unlocks": "Mở đường tới phòng quan sát rồng; không tịch thu tiền, pet hoặc trang bị để tạo kịch tính.",
+      "player_guidance": "> Tìm cánh cửa dẫn ra ngoài thật sự. Gương và điểm neo sẽ giúp bạn.",
+      "comic_scene_seed": "Một căn phòng quá hoàn hảo, với nhiều cửa giống nhau nhưng không cửa nào có tay nắm phía trong.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ09-03 — Lời mời ở lại mãi mãi\n\n**Yêu cầu:** cấp 42; MQ09-02 đã hoàn thành.  \n**Địa điểm:** Vườn Trăng → Phòng Cửa Êm.  \n**Thưởng cố định:** 19.420 EXP + 970 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 43.\n\n**Mục tiêu gameplay:**\n\n1. Đi qua một phòng nghỉ do Ngài Khép Cổng tạo ra.\n2. Tìm dấu chỉ rằng mọi cửa ra đều quay về cùng phòng.\n3. Dùng điểm neo và gương mở một lối thoát có thật.\n\n**Diễn biến truyện:** Đối thủ hứa nơi đây không có nguy hiểm, nhưng cũng không có quyền rời đi. Người chơi chọn thứ tự thử cửa, không bị gài chọn một kết thúc xấu vĩnh viễn.\n\n**Thay đổi và mở khóa:** Mở đường tới phòng quan sát rồng; không tịch thu tiền, pet hoặc trang bị để tạo kịch tính.\n\n**Hướng dẫn cho người chơi:**\n\n> Tìm cánh cửa dẫn ra ngoài thật sự. Gương và điểm neo sẽ giúp bạn.\n\n**Hạt nhân cảnh truyện tranh:** Một căn phòng quá hoàn hảo, với nhiều cửa giống nhau nhưng không cửa nào có tay nắm phía trong."
+    },
+    {
+      "id": "MQ09-04",
+      "type": "MAIN",
+      "title": "Con rồng sau chiếc mặt nạ",
+      "episode_id": "9.0",
+      "required_level": 43,
+      "prerequisite_text": "cấp 43; MQ09-03 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ09-03"
+      ],
+      "location": "Phòng Quan Sát → Ban Công Nhật Thực.",
+      "objectives": [
+        "Đánh miniboss Bóng Khóa cấp 45, một hình chiếu bảo vệ ban công.",
+        "Dùng la bàn nhận tín hiệu từ Rồng Nhật Thực.",
+        "Mở đường về trạm liên lạc để chuẩn bị giải cứu."
+      ],
+      "reward_exp": 41530,
+      "reward_gold": 1010,
+      "reward_source_text": "41.530 EXP + 1.010 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 45,
+      "story": "Tí Tách là đốm tín hiệu được Rồng gửi đi trước khi bị khóa. Nó đã lớn thành một người bạn riêng, không phải viên pin phải biến mất để cứu rồng.",
+      "unlocks": "Mở kế hoạch giải cứu cuối và thưởng cấp 45. Bí mật về Tí Tách được biết qua main quest dù bỏ chuỗi pet.",
+      "player_guidance": "> Phá Bóng Khóa để tới ban công. Đưa la bàn lại gần dấu rồng.",
+      "comic_scene_seed": "Một con mắt rồng khổng lồ dịu lại khi phản chiếu ánh sáng nhỏ bé của Tí Tách.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ09-04 — Con rồng sau chiếc mặt nạ\n\n**Yêu cầu:** cấp 43; MQ09-03 đã hoàn thành.  \n**Địa điểm:** Phòng Quan Sát → Ban Công Nhật Thực.  \n**Thưởng cố định:** 41.530 EXP + 1.010 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 45.\n\n**Mục tiêu gameplay:**\n\n1. Đánh miniboss Bóng Khóa cấp 45, một hình chiếu bảo vệ ban công.\n2. Dùng la bàn nhận tín hiệu từ Rồng Nhật Thực.\n3. Mở đường về trạm liên lạc để chuẩn bị giải cứu.\n\n**Diễn biến truyện:** Tí Tách là đốm tín hiệu được Rồng gửi đi trước khi bị khóa. Nó đã lớn thành một người bạn riêng, không phải viên pin phải biến mất để cứu rồng.\n\n**Thay đổi và mở khóa:** Mở kế hoạch giải cứu cuối và thưởng cấp 45. Bí mật về Tí Tách được biết qua main quest dù bỏ chuỗi pet.\n\n**Hướng dẫn cho người chơi:**\n\n> Phá Bóng Khóa để tới ban công. Đưa la bàn lại gần dấu rồng.\n\n**Hạt nhân cảnh truyện tranh:** Một con mắt rồng khổng lồ dịu lại khi phản chiếu ánh sáng nhỏ bé của Tí Tách.\n\n**Móc nối sang chặng sau:** Tí Tách mang tín hiệu cầu cứu do Rồng gửi đi, nhưng không đủ sức mở vòng khóa một mình. Bốn vùng cần cùng nối lại mạng Đèn Trụ.\n\n---"
+    },
+    {
+      "id": "MQ10-01",
+      "type": "MAIN",
+      "title": "Những bàn tay từ năm vùng",
+      "episode_id": "10.0",
+      "required_level": 45,
+      "prerequisite_text": "cấp 45; MQ09-04 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ09-04"
+      ],
+      "location": "Trạm Liên Lạc → Bốn Trụ Tiếp Ứng.",
+      "objectives": [
+        "Gửi tín hiệu tới bốn vùng đã được cứu trên tuyến chính.",
+        "Kích hoạt lần lượt bốn trụ hỗ trợ trong lâu đài; NPC đáp lại qua thiết bị.",
+        "Bảo vệ trạm trung tâm trước một đợt quái có cảnh báo rõ."
+      ],
+      "reward_exp": 22150,
+      "reward_gold": 1100,
+      "reward_source_text": "22.150 EXP + 1.100 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 46,
+      "story": "Cư dân và những người canh đèn cùng giúp một phần. Quest phụ đã làm sẽ thêm người, lời thoại hoặc lối phụ, nhưng bốn trụ luôn hoạt động nhờ tiến trình chính.",
+      "unlocks": "Nhận EXP đủ từ cấp 45 lên 46 theo đường chuẩn. Lưu một cảnh tập hợp phụ thuộc lựa chọn phụ nhưng không thay điều kiện thắng.",
+      "player_guidance": "> Gọi các trạm đã được cứu. Bạn có thể bật từng trụ, không cần đồng đội.",
+      "comic_scene_seed": "Bốn khung hình song song cho thấy một cú búa, một chiếc gương, một nhịp sương và một bàn tay máy cùng đáp lại.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ10-01 — Những bàn tay từ năm vùng\n\n**Yêu cầu:** cấp 45; MQ09-04 đã hoàn thành.  \n**Địa điểm:** Trạm Liên Lạc → Bốn Trụ Tiếp Ứng.  \n**Thưởng cố định:** 22.150 EXP + 1.100 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 46.\n\n**Mục tiêu gameplay:**\n\n1. Gửi tín hiệu tới bốn vùng đã được cứu trên tuyến chính.\n2. Kích hoạt lần lượt bốn trụ hỗ trợ trong lâu đài; NPC đáp lại qua thiết bị.\n3. Bảo vệ trạm trung tâm trước một đợt quái có cảnh báo rõ.\n\n**Diễn biến truyện:** Cư dân và những người canh đèn cùng giúp một phần. Quest phụ đã làm sẽ thêm người, lời thoại hoặc lối phụ, nhưng bốn trụ luôn hoạt động nhờ tiến trình chính.\n\n**Thay đổi và mở khóa:** Nhận EXP đủ từ cấp 45 lên 46 theo đường chuẩn. Lưu một cảnh tập hợp phụ thuộc lựa chọn phụ nhưng không thay điều kiện thắng.\n\n**Hướng dẫn cho người chơi:**\n\n> Gọi các trạm đã được cứu. Bạn có thể bật từng trụ, không cần đồng đội.\n\n**Hạt nhân cảnh truyện tranh:** Bốn khung hình song song cho thấy một cú búa, một chiếc gương, một nhịp sương và một bàn tay máy cùng đáp lại."
+    },
+    {
+      "id": "MQ10-02",
+      "type": "MAIN",
+      "title": "Mở đường cho ngày mai",
+      "episode_id": "10.0",
+      "required_level": 46,
+      "prerequisite_text": "cấp 46; MQ10-01 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ10-01"
+      ],
+      "location": "Bốn Trụ Tiếp Ứng → Hành Lang Nhật Nguyệt.",
+      "objectives": [
+        "Vượt bốn phòng kết hợp cơ chế cũ, chia thành hai chặng có điểm nghỉ.",
+        "Đánh hai miniboss cấp 47 và 48 để mở các tuyến tiếp năng lượng.",
+        "Khôi phục mạch thử nối tới phòng nghi thức."
+      ],
+      "reward_exp": 47170,
+      "reward_gold": 1150,
+      "reward_source_text": "47.170 EXP + 1.150 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 48,
+      "story": "Ngài Khép Cổng cố khóa những lối riêng lẻ, nhưng các đường dự phòng do cư dân mở ra giữ mạng đèn hoạt động.",
+      "unlocks": "EXP cố định 47.170 được chia theo các checkpoint, không dồn tới sau trùm cuối. Đường chuẩn đạt cấp 48 trước nhiệm vụ kế tiếp.",
+      "player_guidance": "> Nối các trạm theo dấu trên la bàn. Nghỉ ở điểm sáng giữa hai chặng.",
+      "comic_scene_seed": "Mỗi con đường bị khóa lại được nối bằng một cây cầu nhỏ mà người dân cùng dựng.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ10-02 — Mở đường cho ngày mai\n\n**Yêu cầu:** cấp 46; MQ10-01 đã hoàn thành.  \n**Địa điểm:** Bốn Trụ Tiếp Ứng → Hành Lang Nhật Nguyệt.  \n**Thưởng cố định:** 47.170 EXP + 1.150 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 48.\n\n**Mục tiêu gameplay:**\n\n1. Vượt bốn phòng kết hợp cơ chế cũ, chia thành hai chặng có điểm nghỉ.\n2. Đánh hai miniboss cấp 47 và 48 để mở các tuyến tiếp năng lượng.\n3. Khôi phục mạch thử nối tới phòng nghi thức.\n\n**Diễn biến truyện:** Ngài Khép Cổng cố khóa những lối riêng lẻ, nhưng các đường dự phòng do cư dân mở ra giữ mạng đèn hoạt động.\n\n**Thay đổi và mở khóa:** EXP cố định 47.170 được chia theo các checkpoint, không dồn tới sau trùm cuối. Đường chuẩn đạt cấp 48 trước nhiệm vụ kế tiếp.\n\n**Hướng dẫn cho người chơi:**\n\n> Nối các trạm theo dấu trên la bàn. Nghỉ ở điểm sáng giữa hai chặng.\n\n**Hạt nhân cảnh truyện tranh:** Mỗi con đường bị khóa lại được nối bằng một cây cầu nhỏ mà người dân cùng dựng."
+    },
+    {
+      "id": "MQ10-03",
+      "type": "MAIN",
+      "title": "Năm nhịp cùng một hướng",
+      "episode_id": "10.0",
+      "required_level": 48,
+      "prerequisite_text": "cấp 48; MQ10-02 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ10-02"
+      ],
+      "location": "Phòng Nghi Thức → Sân Thử Ánh Sáng.",
+      "objectives": [
+        "Đồng bộ bốn ấn với tín hiệu cầu cứu của Rồng; đây chưa phải khôi phục Đèn Trụ thứ năm.",
+        "Hoàn thành ba thử thách luyện tập, nhận tổng 51.130 EXP cố định trước khi kiểm tra cấp nghi thức.",
+        "Khi đạt cấp 50, mở gói kỹ năng III bảo đảm và thử trên mục tiêu tập.",
+        "Nhận gói trang bị vàng cấp 50 rồi mở đường tới đấu trường cuối."
+      ],
+      "reward_exp": 51130,
+      "reward_gold": 1250,
+      "reward_source_text": "51.130 EXP + 1.250 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 50,
+      "story": "Tí Tách không phải tan biến: tín hiệu được truyền qua cả mạng đèn, không lấy hết ánh sáng của một người bạn. Mọi nhân vật đều góp sức thay vì chờ một phép màu.",
+      "unlocks": "Bảo đảm đạt cấp 50 và có gói III trước MQ10-04. Không cần thắng rồng, có lõi hiếm hay hoàn thành quest phụ để mở nghi thức.",
+      "player_guidance": "> Nối bốn ấn với tín hiệu của rồng. Nhận kỹ năng mới rồi thử ở sân tập.",
+      "comic_scene_seed": "Năm nhịp sáng cùng hiện lên trên la bàn; Tí Tách vẫn ở nguyên trên vai người bạn.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ10-03 — Năm nhịp cùng một hướng\n\n**Yêu cầu:** cấp 48; MQ10-02 đã hoàn thành.  \n**Địa điểm:** Phòng Nghi Thức → Sân Thử Ánh Sáng.  \n**Thưởng cố định:** 51.130 EXP + 1.250 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 50.\n\n**Mục tiêu gameplay:**\n\n1. Đồng bộ bốn ấn với tín hiệu cầu cứu của Rồng; đây chưa phải khôi phục Đèn Trụ thứ năm.\n2. Hoàn thành ba thử thách luyện tập, nhận tổng 51.130 EXP cố định trước khi kiểm tra cấp nghi thức.\n3. Khi đạt cấp 50, mở gói kỹ năng III bảo đảm và thử trên mục tiêu tập.\n4. Nhận gói trang bị vàng cấp 50 rồi mở đường tới đấu trường cuối.\n\n**Diễn biến truyện:** Tí Tách không phải tan biến: tín hiệu được truyền qua cả mạng đèn, không lấy hết ánh sáng của một người bạn. Mọi nhân vật đều góp sức thay vì chờ một phép màu.\n\n**Thay đổi và mở khóa:** Bảo đảm đạt cấp 50 và có gói III trước MQ10-04. Không cần thắng rồng, có lõi hiếm hay hoàn thành quest phụ để mở nghi thức.\n\n**Hướng dẫn cho người chơi:**\n\n> Nối bốn ấn với tín hiệu của rồng. Nhận kỹ năng mới rồi thử ở sân tập.\n\n**Hạt nhân cảnh truyện tranh:** Năm nhịp sáng cùng hiện lên trên la bàn; Tí Tách vẫn ở nguyên trên vai người bạn."
+    },
+    {
+      "id": "MQ10-04",
+      "type": "MAIN",
+      "title": "Cánh cửa dành cho tất cả",
+      "episode_id": "10.0",
+      "required_level": 50,
+      "prerequisite_text": "cấp 50; MQ10-03 đã hoàn thành.",
+      "prerequisite_quest_ids": [
+        "MQ10-03"
+      ],
+      "location": "Đấu Trường Nhật Thực → Đèn Trụ Trung Tâm → Cổng Bình Minh.",
+      "objectives": [
+        "Đánh Rồng Nhật Thực cấp 50 trong ba giai đoạn: tránh đòn, giải phóng các nút khóa, bảo vệ mạch đèn.",
+        "Tách vòng điều khiển để giải cứu rồng; vô hiệu quyền đóng cửa cưỡng ép của Ngài Khép Cổng.",
+        "Khôi phục Đèn Trụ thứ năm, hoàn tất la bàn và nhận phần thưởng cuối.",
+        "Tìm Cổng Bình Minh rồi tương tác bước ra để xác nhận hoàn thành chiến dịch."
+      ],
+      "reward_exp": 0,
+      "reward_gold": 1350,
+      "reward_source_text": "0 EXP + 1.350 vàng, cộng mở khóa/quà mốc được nêu dưới đây.",
+      "minimum_level_after_quest": 50,
+      "story": "Người Giữ Lối phải cùng sửa các con đường mình đã khóa. Đêm vẫn đến, nhưng giờ mọi người biết có đường về và có quyền lựa chọn hành trình.",
+      "unlocks": "Không thưởng EXP vì đã cấp 50. Nhận vũ khí bạch kim cấp 50, nguyên liệu boss hợp lệ và mở hậu truyện. Ba giai đoạn chơi được bằng cả ba nghề.",
+      "player_guidance": "> Phá các nút khóa khi chúng lộ ra. Sau chiến thắng, hãy bước qua Cổng Bình Minh.",
+      "comic_scene_seed": "Ổ khóa lớn mở thành hình một cánh cửa; phía bên kia là bình minh, còn trên vai nhân vật vẫn có một đốm sáng nhỏ.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### MQ10-04 — Cánh cửa dành cho tất cả\n\n**Yêu cầu:** cấp 50; MQ10-03 đã hoàn thành.  \n**Địa điểm:** Đấu Trường Nhật Thực → Đèn Trụ Trung Tâm → Cổng Bình Minh.  \n**Thưởng cố định:** 0 EXP + 1.350 vàng, cộng mở khóa/quà mốc được nêu dưới đây. **Cấp tối thiểu sau chặng theo đường chuẩn:** 50.\n\n**Mục tiêu gameplay:**\n\n1. Đánh Rồng Nhật Thực cấp 50 trong ba giai đoạn: tránh đòn, giải phóng các nút khóa, bảo vệ mạch đèn.\n2. Tách vòng điều khiển để giải cứu rồng; vô hiệu quyền đóng cửa cưỡng ép của Ngài Khép Cổng.\n3. Khôi phục Đèn Trụ thứ năm, hoàn tất la bàn và nhận phần thưởng cuối.\n4. Tìm Cổng Bình Minh rồi tương tác bước ra để xác nhận hoàn thành chiến dịch.\n\n**Diễn biến truyện:** Người Giữ Lối phải cùng sửa các con đường mình đã khóa. Đêm vẫn đến, nhưng giờ mọi người biết có đường về và có quyền lựa chọn hành trình.\n\n**Thay đổi và mở khóa:** Không thưởng EXP vì đã cấp 50. Nhận vũ khí bạch kim cấp 50, nguyên liệu boss hợp lệ và mở hậu truyện. Ba giai đoạn chơi được bằng cả ba nghề.\n\n**Hướng dẫn cho người chơi:**\n\n> Phá các nút khóa khi chúng lộ ra. Sau chiến thắng, hãy bước qua Cổng Bình Minh.\n\n**Hạt nhân cảnh truyện tranh:** Ổ khóa lớn mở thành hình một cánh cửa; phía bên kia là bình minh, còn trên vai nhân vật vẫn có một đốm sáng nhỏ.\n\n**Móc nối sang chặng sau:** Khép lại hành trình: mở Cổng Bình Minh và trở về lễ hội. Mê cung còn lại là khu thám hiểm có quản lý và thử thách ký ức, không phủ nhận chiến thắng.\n\n---"
+    }
+  ],
+  "side_quests": [
+    {
+      "id": "SQ-THU-01",
+      "type": "SIDE",
+      "title": "Chiếc hòm thư dưới rễ",
+      "chain": "THU",
+      "required_level": 4,
+      "region": "Rừng Đom Đóm",
+      "difficulty": "Trung bình",
+      "prerequisite_text": "MQ01-03.",
+      "prerequisite_quest_ids": [
+        "MQ01-03"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Tìm hòm thư mắc dưới rễ, nhận ba thư nhiệm vụ được bảo vệ và giao về trạm của bác Lâm.",
+      "story": "Một bức vẽ cũ cho thấy bàn tay máy cầm đèn, chưa hé danh tính. Dấu bưu trạm dẫn tới mỏ.",
+      "reward_exp": 60,
+      "reward_gold": 80,
+      "reward_source_text": "80 vàng + 60 EXP. Sổ Tem Đường Về và 1 trang sách kỹ năng.",
+      "callback": "Bản vẽ xuất hiện trên tường cửa hàng; mở đầu hành trình thư ở vùng 2.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-THU-01 — Chiếc hòm thư dưới rễ\n\n**Vùng:** Rừng Đom Đóm. **Cấp yêu cầu:** 4. **Độ khó cơ sở:** Trung bình.  \n**Tiền đề:** MQ01-03. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Tìm hòm thư mắc dưới rễ, nhận ba thư nhiệm vụ được bảo vệ và giao về trạm của bác Lâm.\n\n**Truyện và khám phá:** Một bức vẽ cũ cho thấy bàn tay máy cầm đèn, chưa hé danh tính. Dấu bưu trạm dẫn tới mỏ.\n\n**Thưởng bảo đảm:** 80 vàng + 60 EXP. Sổ Tem Đường Về và 1 trang sách kỹ năng.\n\n**Liên kết/cảnh đáp lại:** Bản vẽ xuất hiện trên tường cửa hàng; mở đầu hành trình thư ở vùng 2.",
+      "episode_id": "1.1"
+    },
+    {
+      "id": "SQ-THU-02",
+      "type": "SIDE",
+      "title": "Lá thư xuyên pha lê",
+      "chain": "THU",
+      "required_level": 13,
+      "region": "Mỏ Pha Lê",
+      "difficulty": "Trung bình",
+      "prerequisite_text": "MQ03-03, SQ-THU-01.",
+      "prerequisite_quest_ids": [
+        "MQ03-03",
+        "SQ-THU-01"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Theo hình con tem qua hai phòng gương, tìm nhân viên trạm thư và giao thư cho một thợ mỏ.",
+      "story": "Thợ mỏ nhớ một người máy từng đứng cả đêm soi đường cho đoàn xe, đối lập với mệnh lệnh đóng cửa hiện tại.",
+      "reward_exp": 340,
+      "reward_gold": 460,
+      "reward_source_text": "460 vàng + 340 EXP. 2 trang sách kỹ năng và tem Pha Lê.",
+      "callback": "Thợ mỏ gửi lời cảm ơn tới bến đò; có lời thoại thêm khi cô Bông mở tuyến hàng vùng 2.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-THU-02 — Lá thư xuyên pha lê\n\n**Vùng:** Mỏ Pha Lê. **Cấp yêu cầu:** 13. **Độ khó cơ sở:** Trung bình.  \n**Tiền đề:** MQ03-03, SQ-THU-01. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Theo hình con tem qua hai phòng gương, tìm nhân viên trạm thư và giao thư cho một thợ mỏ.\n\n**Truyện và khám phá:** Thợ mỏ nhớ một người máy từng đứng cả đêm soi đường cho đoàn xe, đối lập với mệnh lệnh đóng cửa hiện tại.\n\n**Thưởng bảo đảm:** 460 vàng + 340 EXP. 2 trang sách kỹ năng và tem Pha Lê.\n\n**Liên kết/cảnh đáp lại:** Thợ mỏ gửi lời cảm ơn tới bến đò; có lời thoại thêm khi cô Bông mở tuyến hàng vùng 2.",
+      "episode_id": "3.1"
+    },
+    {
+      "id": "SQ-THU-03",
+      "type": "SIDE",
+      "title": "Người nhận ở bên kia sương",
+      "chain": "THU",
+      "required_level": 23,
+      "region": "Đầm Lầy Sương",
+      "difficulty": "Khó",
+      "prerequisite_text": "MQ05-03, SQ-THU-02.",
+      "prerequisite_quest_ids": [
+        "MQ05-03",
+        "SQ-THU-02"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Đối chiếu biển nhà với bản đồ, tìm người nhận khi các hành lang đổi chỗ và trao thư tại Bến Sậy.",
+      "story": "Miên nhận ra bức thư mình tưởng bị quên thực ra mắc kẹt vì đường bị khóa, không phải vì không ai quan tâm.",
+      "reward_exp": 1180,
+      "reward_gold": 1760,
+      "reward_source_text": "1.760 vàng + 1.180 EXP. Sách biến thể hợp nghề đã mở gói I, cộng 2 trang sách; không thêm slot kỹ năng.",
+      "callback": "Miên vẽ một tấm thiệp cho Người Giữ Lối. Nếu đã làm nhánh pet ở vùng 3, thêm cảnh Tí Tách giúp soi bàn viết.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-THU-03 — Người nhận ở bên kia sương\n\n**Vùng:** Đầm Lầy Sương. **Cấp yêu cầu:** 23. **Độ khó cơ sở:** Khó.  \n**Tiền đề:** MQ05-03, SQ-THU-02. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Đối chiếu biển nhà với bản đồ, tìm người nhận khi các hành lang đổi chỗ và trao thư tại Bến Sậy.\n\n**Truyện và khám phá:** Miên nhận ra bức thư mình tưởng bị quên thực ra mắc kẹt vì đường bị khóa, không phải vì không ai quan tâm.\n\n**Thưởng bảo đảm:** 1.760 vàng + 1.180 EXP. Sách biến thể hợp nghề đã mở gói I, cộng 2 trang sách; không thêm slot kỹ năng.\n\n**Liên kết/cảnh đáp lại:** Miên vẽ một tấm thiệp cho Người Giữ Lối. Nếu đã làm nhánh pet ở vùng 3, thêm cảnh Tí Tách giúp soi bàn viết.",
+      "episode_id": "5.1"
+    },
+    {
+      "id": "SQ-THU-04",
+      "type": "SIDE",
+      "title": "Tấm thiệp không ghi người nhận",
+      "chain": "THU",
+      "required_level": 33,
+      "region": "Thành Cổ Bánh Răng",
+      "difficulty": "Khó",
+      "prerequisite_text": "MQ07-03, SQ-THU-03.",
+      "prerequisite_quest_ids": [
+        "MQ07-03",
+        "SQ-THU-03"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Tìm ba dấu trạm thư cổ trong thành phố, ghép địa chỉ và đặt thiệp tại bảo tàng ngoài.",
+      "story": "Một biển tên cũ ghi “Người Giữ Lối”; thông tin này là hé lộ phụ, không thay cho giải thích đầy đủ ở chương 8.",
+      "reward_exp": 2300,
+      "reward_gold": 3440,
+      "reward_source_text": "3.440 vàng + 2.300 EXP. 3 trang sách và tranh trang trí Lối Về.",
+      "callback": "Ốc Vít giữ tấm thiệp; nếu hoàn thành trước MQ08-02, thiệp xuất hiện cạnh máy chiếu ký ức.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-THU-04 — Tấm thiệp không ghi người nhận\n\n**Vùng:** Thành Cổ Bánh Răng. **Cấp yêu cầu:** 33. **Độ khó cơ sở:** Khó.  \n**Tiền đề:** MQ07-03, SQ-THU-03. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Tìm ba dấu trạm thư cổ trong thành phố, ghép địa chỉ và đặt thiệp tại bảo tàng ngoài.\n\n**Truyện và khám phá:** Một biển tên cũ ghi “Người Giữ Lối”; thông tin này là hé lộ phụ, không thay cho giải thích đầy đủ ở chương 8.\n\n**Thưởng bảo đảm:** 3.440 vàng + 2.300 EXP. 3 trang sách và tranh trang trí Lối Về.\n\n**Liên kết/cảnh đáp lại:** Ốc Vít giữ tấm thiệp; nếu hoàn thành trước MQ08-02, thiệp xuất hiện cạnh máy chiếu ký ức.",
+      "episode_id": "7.1"
+    },
+    {
+      "id": "SQ-THU-05",
+      "type": "SIDE",
+      "title": "Địa chỉ của một lời cảm ơn",
+      "chain": "THU",
+      "required_level": 43,
+      "region": "Lâu Đài Nhật Nguyệt",
+      "difficulty": "Trung bình",
+      "prerequisite_text": "MQ09-03, SQ-THU-04.",
+      "prerequisite_quest_ids": [
+        "MQ09-03",
+        "SQ-THU-04"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Đưa bản sao thiệp đến đài phát thư của lâu đài, mở đường cho một bó thư đang mắc ở cổng rồi lưu bản gốc tại trạm.",
+      "story": "Người Giữ Lối có thể nghe lời cảm ơn nhưng chưa chịu buông quyền kiểm soát. Cảm thông không tự giải quyết xung đột chính.",
+      "reward_exp": 3040,
+      "reward_gold": 4060,
+      "reward_source_text": "4.060 vàng + 3.040 EXP. Sách biến thể gói II phù hợp nghề, 4 trang sách và ngoại hình hòm thư làng.",
+      "callback": "Khi kết thúc chiến dịch, Người Giữ Lối tự đi giao thư. Làm muộn sau kết thúc sẽ xem phiên bản hồi tưởng và cảnh giao thư mới.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-THU-05 — Địa chỉ của một lời cảm ơn\n\n**Vùng:** Lâu Đài Nhật Nguyệt. **Cấp yêu cầu:** 43. **Độ khó cơ sở:** Trung bình.  \n**Tiền đề:** MQ09-03, SQ-THU-04. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Đưa bản sao thiệp đến đài phát thư của lâu đài, mở đường cho một bó thư đang mắc ở cổng rồi lưu bản gốc tại trạm.\n\n**Truyện và khám phá:** Người Giữ Lối có thể nghe lời cảm ơn nhưng chưa chịu buông quyền kiểm soát. Cảm thông không tự giải quyết xung đột chính.\n\n**Thưởng bảo đảm:** 4.060 vàng + 3.040 EXP. Sách biến thể gói II phù hợp nghề, 4 trang sách và ngoại hình hòm thư làng.\n\n**Liên kết/cảnh đáp lại:** Khi kết thúc chiến dịch, Người Giữ Lối tự đi giao thư. Làm muộn sau kết thúc sẽ xem phiên bản hồi tưởng và cảnh giao thư mới.\n\n---",
+      "episode_id": "9.1"
+    },
+    {
+      "id": "SQ-BUON-01",
+      "type": "SIDE",
+      "title": "Bánh xe của cô Bông",
+      "chain": "BUON",
+      "required_level": 5,
+      "region": "Rừng Đom Đóm",
+      "difficulty": "Trung bình",
+      "prerequisite_text": "MQ01-04.",
+      "prerequisite_quest_ids": [
+        "MQ01-04"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Tìm bánh xe bị quái trộm kéo vào ngõ phụ và đưa xe trở lại đường mòn.",
+      "story": "Cô Bông hứa mở các trạm tiếp tế dọc hành trình, không chỉ bán hàng ở một chỗ.",
+      "reward_exp": 80,
+      "reward_gold": 160,
+      "reward_source_text": "160 vàng + 80 EXP. Thưởng vàng theo ngân sách nhánh buôn cộng thêm 50%; 2 bình hồi phục và thẻ tên xe hàng.",
+      "callback": "Xe được sửa xuất hiện trong mỏ; mở phần tiếp theo của chuỗi buôn.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-BUON-01 — Bánh xe của cô Bông\n\n**Vùng:** Rừng Đom Đóm. **Cấp yêu cầu:** 5. **Độ khó cơ sở:** Trung bình.  \n**Tiền đề:** MQ01-04. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Tìm bánh xe bị quái trộm kéo vào ngõ phụ và đưa xe trở lại đường mòn.\n\n**Truyện và khám phá:** Cô Bông hứa mở các trạm tiếp tế dọc hành trình, không chỉ bán hàng ở một chỗ.\n\n**Thưởng bảo đảm:** 160 vàng + 80 EXP. Thưởng vàng theo ngân sách nhánh buôn cộng thêm 50%; 2 bình hồi phục và thẻ tên xe hàng.\n\n**Liên kết/cảnh đáp lại:** Xe được sửa xuất hiện trong mỏ; mở phần tiếp theo của chuỗi buôn.",
+      "episode_id": "1.2"
+    },
+    {
+      "id": "SQ-BUON-02",
+      "type": "SIDE",
+      "title": "Đoàn xe qua cầu kính",
+      "chain": "BUON",
+      "required_level": 12,
+      "region": "Mỏ Pha Lê",
+      "difficulty": "Khó",
+      "prerequisite_text": "MQ03-02, SQ-BUON-01.",
+      "prerequisite_quest_ids": [
+        "MQ03-02",
+        "SQ-BUON-01"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Mở hai ghi ray phụ và hộ tống lô gương qua cầu; xe có các điểm dừng an toàn.",
+      "story": "Những chiếc gương do người chơi cứu trở thành đồ trang trí ở xưởng và giúp câu chuyện sửa mỏ có tính liên tục.",
+      "reward_exp": 370,
+      "reward_gold": 840,
+      "reward_source_text": "840 vàng + 370 EXP. Thưởng vàng nhánh buôn cộng thêm 50%; rương chọn 1 món xanh cấp 12, không phải vũ khí cốt truyện.",
+      "callback": "Nếu làm trước MQ04-02, đổi lời thoại về nguồn gương; không làm thì thợ mỏ luôn có bộ gương dự phòng.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-BUON-02 — Đoàn xe qua cầu kính\n\n**Vùng:** Mỏ Pha Lê. **Cấp yêu cầu:** 12. **Độ khó cơ sở:** Khó.  \n**Tiền đề:** MQ03-02, SQ-BUON-01. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Mở hai ghi ray phụ và hộ tống lô gương qua cầu; xe có các điểm dừng an toàn.\n\n**Truyện và khám phá:** Những chiếc gương do người chơi cứu trở thành đồ trang trí ở xưởng và giúp câu chuyện sửa mỏ có tính liên tục.\n\n**Thưởng bảo đảm:** 840 vàng + 370 EXP. Thưởng vàng nhánh buôn cộng thêm 50%; rương chọn 1 món xanh cấp 12, không phải vũ khí cốt truyện.\n\n**Liên kết/cảnh đáp lại:** Nếu làm trước MQ04-02, đổi lời thoại về nguồn gương; không làm thì thợ mỏ luôn có bộ gương dự phòng.",
+      "episode_id": "3.2"
+    },
+    {
+      "id": "SQ-BUON-03",
+      "type": "SIDE",
+      "title": "Phiên chợ nổi không thất lạc",
+      "chain": "BUON",
+      "required_level": 22,
+      "region": "Đầm Lầy Sương",
+      "difficulty": "Khó",
+      "prerequisite_text": "MQ05-02, SQ-BUON-02.",
+      "prerequisite_quest_ids": [
+        "MQ05-02",
+        "SQ-BUON-02"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Thu hồi ba kiện hàng được đánh dấu tại các nhánh đầm lầy rồi bảo vệ bến qua hai đợt quái.",
+      "story": "Người chơi nối những gia đình vừa tìm được nhau với nguồn thực phẩm và vật dụng.",
+      "reward_exp": 1090,
+      "reward_gold": 2440,
+      "reward_source_text": "2.440 vàng + 1.090 EXP. Thưởng vàng nhánh buôn cộng thêm 50%; rương chọn 1 phụ kiện tím cấp 22.",
+      "callback": "Chợ nổi sáng đèn trong các cảnh sau; mở tuyến vận chuyển tới Thành Cổ.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-BUON-03 — Phiên chợ nổi không thất lạc\n\n**Vùng:** Đầm Lầy Sương. **Cấp yêu cầu:** 22. **Độ khó cơ sở:** Khó.  \n**Tiền đề:** MQ05-02, SQ-BUON-02. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Thu hồi ba kiện hàng được đánh dấu tại các nhánh đầm lầy rồi bảo vệ bến qua hai đợt quái.\n\n**Truyện và khám phá:** Người chơi nối những gia đình vừa tìm được nhau với nguồn thực phẩm và vật dụng.\n\n**Thưởng bảo đảm:** 2.440 vàng + 1.090 EXP. Thưởng vàng nhánh buôn cộng thêm 50%; rương chọn 1 phụ kiện tím cấp 22.\n\n**Liên kết/cảnh đáp lại:** Chợ nổi sáng đèn trong các cảnh sau; mở tuyến vận chuyển tới Thành Cổ.",
+      "episode_id": "5.2"
+    },
+    {
+      "id": "SQ-BUON-04",
+      "type": "SIDE",
+      "title": "Xe hàng qua phố xoay",
+      "chain": "BUON",
+      "required_level": 32,
+      "region": "Thành Cổ Bánh Răng",
+      "difficulty": "Khó",
+      "prerequisite_text": "MQ07-02, SQ-BUON-03.",
+      "prerequisite_quest_ids": [
+        "MQ07-02",
+        "SQ-BUON-03"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Dùng điểm neo giữ hai đoạn phố, chuyển hàng qua từng chặng rồi mở đường quay về.",
+      "story": "Ốc Vít có dịp dùng khả năng dẫn đường thay vì đóng cổng.",
+      "reward_exp": 2170,
+      "reward_gold": 4880,
+      "reward_source_text": "4.880 vàng + 2.170 EXP. Thưởng vàng nhánh buôn cộng thêm 50%; rương chọn 1 món tím cấp 32 hoặc 4 trang sách.",
+      "callback": "Nếu đã làm chuỗi rèn tới vùng 3, xe có biển Xưởng Mộc; chỉ khác hình ảnh, không cần thêm điều kiện.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-BUON-04 — Xe hàng qua phố xoay\n\n**Vùng:** Thành Cổ Bánh Răng. **Cấp yêu cầu:** 32. **Độ khó cơ sở:** Khó.  \n**Tiền đề:** MQ07-02, SQ-BUON-03. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Dùng điểm neo giữ hai đoạn phố, chuyển hàng qua từng chặng rồi mở đường quay về.\n\n**Truyện và khám phá:** Ốc Vít có dịp dùng khả năng dẫn đường thay vì đóng cổng.\n\n**Thưởng bảo đảm:** 4.880 vàng + 2.170 EXP. Thưởng vàng nhánh buôn cộng thêm 50%; rương chọn 1 món tím cấp 32 hoặc 4 trang sách.\n\n**Liên kết/cảnh đáp lại:** Nếu đã làm chuỗi rèn tới vùng 3, xe có biển Xưởng Mộc; chỉ khác hình ảnh, không cần thêm điều kiện.",
+      "episode_id": "7.2"
+    },
+    {
+      "id": "SQ-BUON-05",
+      "type": "SIDE",
+      "title": "Chuyến hàng lên lâu đài",
+      "chain": "BUON",
+      "required_level": 42,
+      "region": "Lâu Đài Nhật Nguyệt",
+      "difficulty": "Rất khó",
+      "prerequisite_text": "MQ09-02, SQ-BUON-04.",
+      "prerequisite_quest_ids": [
+        "MQ09-02",
+        "SQ-BUON-04"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Chọn tuyến cho đoàn tiếp tế, mở hai chốt cổng và bảo vệ hàng ở ba điểm dừng không có đếm ngược bắt buộc.",
+      "story": "Những người từng được giúp không chờ anh hùng cứu tiếp; họ chủ động mang đồ lên hỗ trợ.",
+      "reward_exp": 4360,
+      "reward_gold": 10480,
+      "reward_source_text": "10.480 vàng + 4.360 EXP. Thưởng vàng nhánh buôn cộng thêm 50%; rương chọn 1 phụ kiện vàng cấp 42 và ngoại hình xe Bình Minh.",
+      "callback": "Thêm xe tiếp tế và lời thoại trong MQ10-01; trạm hồi phục chính vẫn tồn tại khi bỏ qua nhánh này.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-BUON-05 — Chuyến hàng lên lâu đài\n\n**Vùng:** Lâu Đài Nhật Nguyệt. **Cấp yêu cầu:** 42. **Độ khó cơ sở:** Rất khó.  \n**Tiền đề:** MQ09-02, SQ-BUON-04. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Chọn tuyến cho đoàn tiếp tế, mở hai chốt cổng và bảo vệ hàng ở ba điểm dừng không có đếm ngược bắt buộc.\n\n**Truyện và khám phá:** Những người từng được giúp không chờ anh hùng cứu tiếp; họ chủ động mang đồ lên hỗ trợ.\n\n**Thưởng bảo đảm:** 10.480 vàng + 4.360 EXP. Thưởng vàng nhánh buôn cộng thêm 50%; rương chọn 1 phụ kiện vàng cấp 42 và ngoại hình xe Bình Minh.\n\n**Liên kết/cảnh đáp lại:** Thêm xe tiếp tế và lời thoại trong MQ10-01; trạm hồi phục chính vẫn tồn tại khi bỏ qua nhánh này.\n\n---",
+      "episode_id": "9.2"
+    },
+    {
+      "id": "SQ-REN-01",
+      "type": "SIDE",
+      "title": "Dấu búa đầu tiên",
+      "chain": "REN",
+      "required_level": 10,
+      "region": "Rừng Đom Đóm",
+      "difficulty": "Trung bình",
+      "prerequisite_text": "MQ02-04.",
+      "prerequisite_quest_ids": [
+        "MQ02-04"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Mang bản vẽ cố định trong xưởng về bàn rèn, xem mẫu chế tạo và thử khóa một món đồ khỏi tự bán; không bắt buộc bật tự bán.",
+      "story": "Bác Mộc đặt biểu tượng chiếc lá lên món đồ đầu tiên để nhớ Gấu Rêu đã cứu mình.",
+      "reward_exp": 220,
+      "reward_gold": 300,
+      "reward_source_text": "300 vàng + 220 EXP. Mở thêm công thức xanh cấp 10 cho mũ, áo và vũ khí hợp nghề; ngoại hình dấu rèn lá.",
+      "callback": "Xưởng đã mở từ main quest. Quest này không mở lại xưởng và không cấp thêm lượt craft hướng dẫn miễn phí.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-REN-01 — Dấu búa đầu tiên\n\n**Vùng:** Rừng Đom Đóm. **Cấp yêu cầu:** 10. **Độ khó cơ sở:** Trung bình.  \n**Tiền đề:** MQ02-04. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Mang bản vẽ cố định trong xưởng về bàn rèn, xem mẫu chế tạo và thử khóa một món đồ khỏi tự bán; không bắt buộc bật tự bán.\n\n**Truyện và khám phá:** Bác Mộc đặt biểu tượng chiếc lá lên món đồ đầu tiên để nhớ Gấu Rêu đã cứu mình.\n\n**Thưởng bảo đảm:** 300 vàng + 220 EXP. Mở thêm công thức xanh cấp 10 cho mũ, áo và vũ khí hợp nghề; ngoại hình dấu rèn lá.\n\n**Liên kết/cảnh đáp lại:** Xưởng đã mở từ main quest. Quest này không mở lại xưởng và không cấp thêm lượt craft hướng dẫn miễn phí.",
+      "episode_id": "2.3"
+    },
+    {
+      "id": "SQ-REN-02",
+      "type": "SIDE",
+      "title": "Pha lê giữ được một lời hứa",
+      "chain": "REN",
+      "required_level": 20,
+      "region": "Mỏ Pha Lê",
+      "difficulty": "Trung bình",
+      "prerequisite_text": "MQ04-04, SQ-REN-01.",
+      "prerequisite_quest_ids": [
+        "MQ04-04",
+        "SQ-REN-01"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Dùng chiến tích Cua Pha Lê đã lưu để mở bài thử gương trong xưởng và phục hồi một bản thiết kế.",
+      "story": "Công thức mới mô phỏng cách vỏ cua phân tán ánh sáng, không yêu cầu lấy bộ phận sống của cua.",
+      "reward_exp": 730,
+      "reward_gold": 980,
+      "reward_source_text": "980 vàng + 730 EXP. Mở nhóm công thức tím cấp 20: 6 Mảnh Pha Lê + 1 Lõi Pha Lê và phí theo v1.1 cho công thức mẫu.",
+      "callback": "Nguyên liệu không bị trừ khi mở công thức; chiến tích đã đạt được chấp nhận kể cả đồ rơi đã dùng.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-REN-02 — Pha lê giữ được một lời hứa\n\n**Vùng:** Mỏ Pha Lê. **Cấp yêu cầu:** 20. **Độ khó cơ sở:** Trung bình.  \n**Tiền đề:** MQ04-04, SQ-REN-01. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Dùng chiến tích Cua Pha Lê đã lưu để mở bài thử gương trong xưởng và phục hồi một bản thiết kế.\n\n**Truyện và khám phá:** Công thức mới mô phỏng cách vỏ cua phân tán ánh sáng, không yêu cầu lấy bộ phận sống của cua.\n\n**Thưởng bảo đảm:** 980 vàng + 730 EXP. Mở nhóm công thức tím cấp 20: 6 Mảnh Pha Lê + 1 Lõi Pha Lê và phí theo v1.1 cho công thức mẫu.\n\n**Liên kết/cảnh đáp lại:** Nguyên liệu không bị trừ khi mở công thức; chiến tích đã đạt được chấp nhận kể cả đồ rơi đã dùng.",
+      "episode_id": "4.3"
+    },
+    {
+      "id": "SQ-REN-03",
+      "type": "SIDE",
+      "title": "Áo cho người đi qua sương",
+      "chain": "REN",
+      "required_level": 30,
+      "region": "Đầm Lầy Sương",
+      "difficulty": "Khó",
+      "prerequisite_text": "MQ06-04, SQ-REN-02.",
+      "prerequisite_quest_ids": [
+        "MQ06-04",
+        "SQ-REN-02"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Tìm ba bản đo luồng sương tại đường phụ đã mở, đưa về và giải mô hình xếp lớp bảo vệ.",
+      "story": "Bác Mộc học cách tạo khoảng thở thay vì làm áo giáp ngày càng kín, phản chiếu chủ đề bảo vệ không phải giam giữ.",
+      "reward_exp": 1930,
+      "reward_gold": 2880,
+      "reward_source_text": "2.880 vàng + 1.930 EXP. Mở công thức vàng cấp 30: mẫu 12 Mảnh Sương + 2 Lõi Đầm Lầy; thêm biến thể thuộc tính có thể chọn trước.",
+      "callback": "Nếu hoàn thành nhánh bảo vệ Nấm Khổng Lồ, thêm chi tiết mái nấm trên ngoại hình; không thay ngân sách chỉ số.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-REN-03 — Áo cho người đi qua sương\n\n**Vùng:** Đầm Lầy Sương. **Cấp yêu cầu:** 30. **Độ khó cơ sở:** Khó.  \n**Tiền đề:** MQ06-04, SQ-REN-02. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Tìm ba bản đo luồng sương tại đường phụ đã mở, đưa về và giải mô hình xếp lớp bảo vệ.\n\n**Truyện và khám phá:** Bác Mộc học cách tạo khoảng thở thay vì làm áo giáp ngày càng kín, phản chiếu chủ đề bảo vệ không phải giam giữ.\n\n**Thưởng bảo đảm:** 2.880 vàng + 1.930 EXP. Mở công thức vàng cấp 30: mẫu 12 Mảnh Sương + 2 Lõi Đầm Lầy; thêm biến thể thuộc tính có thể chọn trước.\n\n**Liên kết/cảnh đáp lại:** Nếu hoàn thành nhánh bảo vệ Nấm Khổng Lồ, thêm chi tiết mái nấm trên ngoại hình; không thay ngân sách chỉ số.",
+      "episode_id": "6.3"
+    },
+    {
+      "id": "SQ-REN-04",
+      "type": "SIDE",
+      "title": "Sáu mảnh, một nhịp",
+      "chain": "REN",
+      "required_level": 40,
+      "region": "Thành Cổ Bánh Răng",
+      "difficulty": "Khó",
+      "prerequisite_text": "MQ08-04, SQ-REN-03.",
+      "prerequisite_quest_ids": [
+        "MQ08-04",
+        "SQ-REN-03"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Tìm bản thiết kế bộ ở phòng phụ Thành Cổ và thử mô hình phối 2/4/6 món tại xưởng.",
+      "story": "Ốc Vít và bác Mộc tạo các khớp giáp biết hỗ trợ nhau, không cần khóa mọi cử động.",
+      "reward_exp": 3310,
+      "reward_gold": 4950,
+      "reward_source_text": "4.950 vàng + 3.310 EXP. Mở công thức vàng/đồ bộ cấp 40: mẫu 16 Mảnh Cơ Khí + 3 Lõi Bánh Răng; không bắt buộc mặc đủ sáu món để nhận.",
+      "callback": "Cho xem trước tác động khi đổi bộ; main quest vẫn tự cung cấp bộ khung cân bằng.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-REN-04 — Sáu mảnh, một nhịp\n\n**Vùng:** Thành Cổ Bánh Răng. **Cấp yêu cầu:** 40. **Độ khó cơ sở:** Khó.  \n**Tiền đề:** MQ08-04, SQ-REN-03. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Tìm bản thiết kế bộ ở phòng phụ Thành Cổ và thử mô hình phối 2/4/6 món tại xưởng.\n\n**Truyện và khám phá:** Ốc Vít và bác Mộc tạo các khớp giáp biết hỗ trợ nhau, không cần khóa mọi cử động.\n\n**Thưởng bảo đảm:** 4.950 vàng + 3.310 EXP. Mở công thức vàng/đồ bộ cấp 40: mẫu 16 Mảnh Cơ Khí + 3 Lõi Bánh Răng; không bắt buộc mặc đủ sáu món để nhận.\n\n**Liên kết/cảnh đáp lại:** Cho xem trước tác động khi đổi bộ; main quest vẫn tự cung cấp bộ khung cân bằng.",
+      "episode_id": "8.3"
+    },
+    {
+      "id": "SQ-REN-05",
+      "type": "SIDE",
+      "title": "Lò rèn đón bình minh",
+      "chain": "REN",
+      "required_level": 50,
+      "region": "Lâu Đài Nhật Nguyệt",
+      "difficulty": "Khó",
+      "prerequisite_text": "MQ10-04, SQ-REN-04.",
+      "prerequisite_quest_ids": [
+        "MQ10-04",
+        "SQ-REN-04"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Dùng chiến tích giải cứu Rồng đã lưu, mở phòng thử an toàn ở lâu đài và đưa bản rèn Nhật Nguyệt về xưởng.",
+      "story": "Người Giữ Lối góp thiết kế cổng lò rèn mới như một phần sửa sai, dưới sự giám sát của cư dân.",
+      "reward_exp": 0,
+      "reward_gold": 7580,
+      "reward_source_text": "7.580 vàng + 0 EXP. Mở công thức bạch kim cấp 50: mẫu 20 Mảnh Nhật Nguyệt + 4 Lõi Nhật Nguyệt; nhận huy hiệu ngoại hình thợ rèn, không tặng đủ nguyên liệu miễn phí.",
+      "callback": "Mở mục tiêu endgame cho nhiều slot; giữ phí craft 25% giá tham chiếu và kết quả thành công 100%.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-REN-05 — Lò rèn đón bình minh\n\n**Vùng:** Lâu Đài Nhật Nguyệt. **Cấp yêu cầu:** 50. **Độ khó cơ sở:** Khó.  \n**Tiền đề:** MQ10-04, SQ-REN-04. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Dùng chiến tích giải cứu Rồng đã lưu, mở phòng thử an toàn ở lâu đài và đưa bản rèn Nhật Nguyệt về xưởng.\n\n**Truyện và khám phá:** Người Giữ Lối góp thiết kế cổng lò rèn mới như một phần sửa sai, dưới sự giám sát của cư dân.\n\n**Thưởng bảo đảm:** 7.580 vàng + 0 EXP. Mở công thức bạch kim cấp 50: mẫu 20 Mảnh Nhật Nguyệt + 4 Lõi Nhật Nguyệt; nhận huy hiệu ngoại hình thợ rèn, không tặng đủ nguyên liệu miễn phí.\n\n**Liên kết/cảnh đáp lại:** Mở mục tiêu endgame cho nhiều slot; giữ phí craft 25% giá tham chiếu và kết quả thành công 100%.\n\n---",
+      "episode_id": "10.3"
+    },
+    {
+      "id": "SQ-PET-01",
+      "type": "SIDE",
+      "title": "Tên của một đốm sáng",
+      "chain": "PET",
+      "required_level": 10,
+      "region": "Rừng Đom Đóm",
+      "difficulty": "Trung bình",
+      "prerequisite_text": "MQ02-04.",
+      "prerequisite_quest_ids": [
+        "MQ02-04"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Dẫn Tí Tách qua ba dấu mốc gợi lại cuộc gặp đầu tiên và chọn một biệt danh hiển thị tùy ý.",
+      "story": "Tí Tách quyết định ở lại vì đã có bạn, không phải vì bị trói vào vật phẩm.",
+      "reward_exp": 220,
+      "reward_gold": 300,
+      "reward_source_text": "300 vàng + 220 EXP. Ngoại hình pet Lá Non và hiệu ứng biểu cảm; pet cơ bản đã được main quest tặng trước đó.",
+      "callback": "Tên cốt truyện vẫn là Tí Tách trong hồ sơ; biệt danh riêng không đổi danh tính dùng cho comic.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-PET-01 — Tên của một đốm sáng\n\n**Vùng:** Rừng Đom Đóm. **Cấp yêu cầu:** 10. **Độ khó cơ sở:** Trung bình.  \n**Tiền đề:** MQ02-04. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Dẫn Tí Tách qua ba dấu mốc gợi lại cuộc gặp đầu tiên và chọn một biệt danh hiển thị tùy ý.\n\n**Truyện và khám phá:** Tí Tách quyết định ở lại vì đã có bạn, không phải vì bị trói vào vật phẩm.\n\n**Thưởng bảo đảm:** 300 vàng + 220 EXP. Ngoại hình pet Lá Non và hiệu ứng biểu cảm; pet cơ bản đã được main quest tặng trước đó.\n\n**Liên kết/cảnh đáp lại:** Tên cốt truyện vẫn là Tí Tách trong hồ sơ; biệt danh riêng không đổi danh tính dùng cho comic.",
+      "episode_id": "2.2"
+    },
+    {
+      "id": "SQ-PET-02",
+      "type": "SIDE",
+      "title": "Bóng mình trong pha lê",
+      "chain": "PET",
+      "required_level": 16,
+      "region": "Mỏ Pha Lê",
+      "difficulty": "Trung bình",
+      "prerequisite_text": "MQ04-01, SQ-PET-01.",
+      "prerequisite_quest_ids": [
+        "MQ04-01",
+        "SQ-PET-01"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Tìm hình phản chiếu đúng ở ba ngách gương; có ký hiệu phân biệt, không chỉ đổi màu.",
+      "story": "Tí Tách lần đầu nhận ra ánh sáng của mình phản ứng với một hình cánh rồng nhưng chưa hiểu nguyên nhân.",
+      "reward_exp": 490,
+      "reward_gold": 660,
+      "reward_source_text": "660 vàng + 490 EXP. Mở lựa chọn nội tại khám phá Soi Đường: +1 ô tầm sáng khi dùng biến thể này; không cộng dồn qua mỗi quest.",
+      "callback": "Nội tại là hỗ trợ tùy chọn, không phải điều kiện để đi đêm hoặc giải main quest.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-PET-02 — Bóng mình trong pha lê\n\n**Vùng:** Mỏ Pha Lê. **Cấp yêu cầu:** 16. **Độ khó cơ sở:** Trung bình.  \n**Tiền đề:** MQ04-01, SQ-PET-01. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Tìm hình phản chiếu đúng ở ba ngách gương; có ký hiệu phân biệt, không chỉ đổi màu.\n\n**Truyện và khám phá:** Tí Tách lần đầu nhận ra ánh sáng của mình phản ứng với một hình cánh rồng nhưng chưa hiểu nguyên nhân.\n\n**Thưởng bảo đảm:** 660 vàng + 490 EXP. Mở lựa chọn nội tại khám phá Soi Đường: +1 ô tầm sáng khi dùng biến thể này; không cộng dồn qua mỗi quest.\n\n**Liên kết/cảnh đáp lại:** Nội tại là hỗ trợ tùy chọn, không phải điều kiện để đi đêm hoặc giải main quest.",
+      "episode_id": "4.1"
+    },
+    {
+      "id": "SQ-PET-03",
+      "type": "SIDE",
+      "title": "Đốm sáng không cần tỏa thật to",
+      "chain": "PET",
+      "required_level": 26,
+      "region": "Đầm Lầy Sương",
+      "difficulty": "Khó",
+      "prerequisite_text": "MQ06-01, SQ-PET-02.",
+      "prerequisite_quest_ids": [
+        "MQ06-01",
+        "SQ-PET-02"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Tìm các sinh vật nhỏ cần ánh sáng dịu, đặt đèn ở vị trí phù hợp rồi đưa chúng về vùng an toàn.",
+      "story": "Tí Tách thôi cố chiếu sáng cả đầm lầy và học rằng một vùng sáng nhỏ đúng chỗ cũng đủ giúp bạn.",
+      "reward_exp": 1480,
+      "reward_gold": 2210,
+      "reward_source_text": "2.210 vàng + 1.480 EXP. Ngoại hình Sương Nhẹ và biến thể pet báo rương bằng biểu cảm, không chỉ thẳng toàn bộ đường giải.",
+      "callback": "Kết hợp với SQ-THU-03 mở cảnh ngắn soi thư cho Miên; xem lại được sau khi hoàn thành cả hai.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-PET-03 — Đốm sáng không cần tỏa thật to\n\n**Vùng:** Đầm Lầy Sương. **Cấp yêu cầu:** 26. **Độ khó cơ sở:** Khó.  \n**Tiền đề:** MQ06-01, SQ-PET-02. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Tìm các sinh vật nhỏ cần ánh sáng dịu, đặt đèn ở vị trí phù hợp rồi đưa chúng về vùng an toàn.\n\n**Truyện và khám phá:** Tí Tách thôi cố chiếu sáng cả đầm lầy và học rằng một vùng sáng nhỏ đúng chỗ cũng đủ giúp bạn.\n\n**Thưởng bảo đảm:** 2.210 vàng + 1.480 EXP. Ngoại hình Sương Nhẹ và biến thể pet báo rương bằng biểu cảm, không chỉ thẳng toàn bộ đường giải.\n\n**Liên kết/cảnh đáp lại:** Kết hợp với SQ-THU-03 mở cảnh ngắn soi thư cho Miên; xem lại được sau khi hoàn thành cả hai.",
+      "episode_id": "6.1"
+    },
+    {
+      "id": "SQ-PET-04",
+      "type": "SIDE",
+      "title": "Tiếng tích tắc trong trí nhớ",
+      "chain": "PET",
+      "required_level": 36,
+      "region": "Thành Cổ Bánh Răng",
+      "difficulty": "Khó",
+      "prerequisite_text": "MQ08-01, SQ-PET-03.",
+      "prerequisite_quest_ids": [
+        "MQ08-01",
+        "SQ-PET-03"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Theo phản ứng của Tí Tách tới ba phòng máy phụ và ghép một tín hiệu ký ức bằng hình.",
+      "story": "Ký ức là âm thanh gọi đường, không phải tiếng ra lệnh. Nó báo trước sự khác nhau giữa Rồng và người đang khống chế.",
+      "reward_exp": 2710,
+      "reward_gold": 4050,
+      "reward_source_text": "4.050 vàng + 2.710 EXP. Ngoại hình Bánh Răng Nhỏ và một biểu cảm tương tác với Ốc Vít; không mở kỹ năng chiến đấu thứ tư.",
+      "callback": "Thêm lời thoại tại ban công rồng; tiết lộ đầy đủ vẫn nằm ở MQ09-04.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-PET-04 — Tiếng tích tắc trong trí nhớ\n\n**Vùng:** Thành Cổ Bánh Răng. **Cấp yêu cầu:** 36. **Độ khó cơ sở:** Khó.  \n**Tiền đề:** MQ08-01, SQ-PET-03. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Theo phản ứng của Tí Tách tới ba phòng máy phụ và ghép một tín hiệu ký ức bằng hình.\n\n**Truyện và khám phá:** Ký ức là âm thanh gọi đường, không phải tiếng ra lệnh. Nó báo trước sự khác nhau giữa Rồng và người đang khống chế.\n\n**Thưởng bảo đảm:** 4.050 vàng + 2.710 EXP. Ngoại hình Bánh Răng Nhỏ và một biểu cảm tương tác với Ốc Vít; không mở kỹ năng chiến đấu thứ tư.\n\n**Liên kết/cảnh đáp lại:** Thêm lời thoại tại ban công rồng; tiết lộ đầy đủ vẫn nằm ở MQ09-04.",
+      "episode_id": "8.1"
+    },
+    {
+      "id": "SQ-PET-05",
+      "type": "SIDE",
+      "title": "Nhà không chỉ là nơi bắt đầu",
+      "chain": "PET",
+      "required_level": 46,
+      "region": "Lâu Đài Nhật Nguyệt",
+      "difficulty": "Trung bình",
+      "prerequisite_text": "MQ10-01, SQ-PET-04.",
+      "prerequisite_quest_ids": [
+        "MQ10-01",
+        "SQ-PET-04"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Đưa tín hiệu thăm hỏi từ Rồng tới Tí Tách qua một trạm phụ đã ổn định, rồi chọn nơi đặt tổ đèn ở làng.",
+      "story": "Tí Tách có thể nhớ nguồn gốc và vẫn chọn tiếp tục đồng hành. Không có lựa chọn buộc pet biến mất để cứu thế giới.",
+      "reward_exp": 3460,
+      "reward_gold": 4620,
+      "reward_source_text": "4.620 vàng + 3.460 EXP. Ngoại hình Nhật Nguyệt và tổ đèn ở làng; các nội tại pet là lựa chọn thay thế, không cộng sức mạnh vô hạn.",
+      "callback": "Trong lễ hội, Rồng ghé thăm tổ đèn. Người bỏ qua quest vẫn giữ pet và nhận kết thúc chính đầy đủ.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-PET-05 — Nhà không chỉ là nơi bắt đầu\n\n**Vùng:** Lâu Đài Nhật Nguyệt. **Cấp yêu cầu:** 46. **Độ khó cơ sở:** Trung bình.  \n**Tiền đề:** MQ10-01, SQ-PET-04. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Đưa tín hiệu thăm hỏi từ Rồng tới Tí Tách qua một trạm phụ đã ổn định, rồi chọn nơi đặt tổ đèn ở làng.\n\n**Truyện và khám phá:** Tí Tách có thể nhớ nguồn gốc và vẫn chọn tiếp tục đồng hành. Không có lựa chọn buộc pet biến mất để cứu thế giới.\n\n**Thưởng bảo đảm:** 4.620 vàng + 3.460 EXP. Ngoại hình Nhật Nguyệt và tổ đèn ở làng; các nội tại pet là lựa chọn thay thế, không cộng sức mạnh vô hạn.\n\n**Liên kết/cảnh đáp lại:** Trong lễ hội, Rồng ghé thăm tổ đèn. Người bỏ qua quest vẫn giữ pet và nhận kết thúc chính đầy đủ.\n\n---",
+      "episode_id": "10.1"
+    },
+    {
+      "id": "SQ-BANDO-01",
+      "type": "SIDE",
+      "title": "Căn phòng không có cửa trước",
+      "chain": "BANDO",
+      "required_level": 8,
+      "region": "Rừng Đom Đóm",
+      "difficulty": "Khó",
+      "prerequisite_text": "MQ02-03.",
+      "prerequisite_quest_ids": [
+        "MQ02-03"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Tìm ba dấu lá chỉ một lối vào bên hông, giải công tắc rồi mở rương bằng chìa khóa đặt hợp lệ trong nhánh.",
+      "story": "Bác Lâm để trống nơi này vì muốn người học việc tự ghi dấu khám phá đầu tiên.",
+      "reward_exp": 190,
+      "reward_gold": 290,
+      "reward_source_text": "290 vàng + 190 EXP. Rương chọn 1 món tím cấp 8 ở slot phù hợp và mảnh bản đồ lưu niệm.",
+      "callback": "Dấu rương có biểu tượng pha lê, dẫn tới phòng phụ ở vùng 2; không phải chìa khóa cho cổng chính.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-BANDO-01 — Căn phòng không có cửa trước\n\n**Vùng:** Rừng Đom Đóm. **Cấp yêu cầu:** 8. **Độ khó cơ sở:** Khó.  \n**Tiền đề:** MQ02-03. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Tìm ba dấu lá chỉ một lối vào bên hông, giải công tắc rồi mở rương bằng chìa khóa đặt hợp lệ trong nhánh.\n\n**Truyện và khám phá:** Bác Lâm để trống nơi này vì muốn người học việc tự ghi dấu khám phá đầu tiên.\n\n**Thưởng bảo đảm:** 290 vàng + 190 EXP. Rương chọn 1 món tím cấp 8 ở slot phù hợp và mảnh bản đồ lưu niệm.\n\n**Liên kết/cảnh đáp lại:** Dấu rương có biểu tượng pha lê, dẫn tới phòng phụ ở vùng 2; không phải chìa khóa cho cổng chính.",
+      "episode_id": "2.1"
+    },
+    {
+      "id": "SQ-BANDO-02",
+      "type": "SIDE",
+      "title": "Ngôi sao dưới lòng đất",
+      "chain": "BANDO",
+      "required_level": 18,
+      "region": "Mỏ Pha Lê",
+      "difficulty": "Khó",
+      "prerequisite_text": "MQ04-03, SQ-BANDO-01.",
+      "prerequisite_quest_ids": [
+        "MQ04-03",
+        "SQ-BANDO-01"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Ghép ba mảnh sơ đồ trong mỏ, xoay gương và mở phòng kho báu hình sao.",
+      "story": "Những người thợ cũ từng dùng dấu sao để đánh dấu đường đi an toàn lúc mất đèn.",
+      "reward_exp": 760,
+      "reward_gold": 1130,
+      "reward_source_text": "1.130 vàng + 760 EXP. Rương chọn 1 món tím cấp 18 thuộc bộ hợp nghề hoặc 3 trang sách.",
+      "callback": "Mặt sau sơ đồ vẽ một vườn sương; mở điểm tìm kiếm của phần sau.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-BANDO-02 — Ngôi sao dưới lòng đất\n\n**Vùng:** Mỏ Pha Lê. **Cấp yêu cầu:** 18. **Độ khó cơ sở:** Khó.  \n**Tiền đề:** MQ04-03, SQ-BANDO-01. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Ghép ba mảnh sơ đồ trong mỏ, xoay gương và mở phòng kho báu hình sao.\n\n**Truyện và khám phá:** Những người thợ cũ từng dùng dấu sao để đánh dấu đường đi an toàn lúc mất đèn.\n\n**Thưởng bảo đảm:** 1.130 vàng + 760 EXP. Rương chọn 1 món tím cấp 18 thuộc bộ hợp nghề hoặc 3 trang sách.\n\n**Liên kết/cảnh đáp lại:** Mặt sau sơ đồ vẽ một vườn sương; mở điểm tìm kiếm của phần sau.",
+      "episode_id": "4.2"
+    },
+    {
+      "id": "SQ-BANDO-03",
+      "type": "SIDE",
+      "title": "Khu vườn chỉ có trong bóng nước",
+      "chain": "BANDO",
+      "required_level": 28,
+      "region": "Đầm Lầy Sương",
+      "difficulty": "Rất khó",
+      "prerequisite_text": "MQ06-03, SQ-BANDO-02.",
+      "prerequisite_quest_ids": [
+        "MQ06-03",
+        "SQ-BANDO-02"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Dùng phản chiếu nhận ra lối đi phụ, tắt bẫy theo nhịp và giải câu đố mở rương; có công tắc ánh sáng cục bộ.",
+      "story": "Kho báu là đồ dự phòng của người canh đèn cho người đi lạc, không phải đồ cướp của cư dân.",
+      "reward_exp": 2030,
+      "reward_gold": 3260,
+      "reward_source_text": "3.260 vàng + 2.030 EXP. Rương chọn 1 món vàng cấp 28 ở slot thiếu hoặc 1 sách biến thể gói I.",
+      "callback": "Tìm được ký hiệu bánh răng năm cánh dẫn tới kho phụ của Thành Cổ.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-BANDO-03 — Khu vườn chỉ có trong bóng nước\n\n**Vùng:** Đầm Lầy Sương. **Cấp yêu cầu:** 28. **Độ khó cơ sở:** Rất khó.  \n**Tiền đề:** MQ06-03, SQ-BANDO-02. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Dùng phản chiếu nhận ra lối đi phụ, tắt bẫy theo nhịp và giải câu đố mở rương; có công tắc ánh sáng cục bộ.\n\n**Truyện và khám phá:** Kho báu là đồ dự phòng của người canh đèn cho người đi lạc, không phải đồ cướp của cư dân.\n\n**Thưởng bảo đảm:** 3.260 vàng + 2.030 EXP. Rương chọn 1 món vàng cấp 28 ở slot thiếu hoặc 1 sách biến thể gói I.\n\n**Liên kết/cảnh đáp lại:** Tìm được ký hiệu bánh răng năm cánh dẫn tới kho phụ của Thành Cổ.",
+      "episode_id": "6.2"
+    },
+    {
+      "id": "SQ-BANDO-04",
+      "type": "SIDE",
+      "title": "Căn phòng ở phút thứ mười ba",
+      "chain": "BANDO",
+      "required_level": 38,
+      "region": "Thành Cổ Bánh Răng",
+      "difficulty": "Rất khó",
+      "prerequisite_text": "MQ08-03, SQ-BANDO-03.",
+      "prerequisite_quest_ids": [
+        "MQ08-03",
+        "SQ-BANDO-03"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Xoay một mặt số có ô số 13 là ký hiệu phòng bí mật; giải chuỗi điểm neo, không chờ 13 phút hay thời gian thật.",
+      "story": "Kiến trúc sư cố ý để một lối ngoài trật tự máy móc, dành cho trường hợp bản đồ chính sai.",
+      "reward_exp": 3610,
+      "reward_gold": 5780,
+      "reward_source_text": "5.780 vàng + 3.610 EXP. Rương chọn 1 món vàng cấp 38 thuộc bộ hoặc 1 sách biến thể hiện dùng.",
+      "callback": "Kết hợp SQ-REN-04 mở ngoại hình giáp Bản Đồ Đồng; không tặng thêm cấp hoặc thuộc tính ẩn.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-BANDO-04 — Căn phòng ở phút thứ mười ba\n\n**Vùng:** Thành Cổ Bánh Răng. **Cấp yêu cầu:** 38. **Độ khó cơ sở:** Rất khó.  \n**Tiền đề:** MQ08-03, SQ-BANDO-03. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Xoay một mặt số có ô số 13 là ký hiệu phòng bí mật; giải chuỗi điểm neo, không chờ 13 phút hay thời gian thật.\n\n**Truyện và khám phá:** Kiến trúc sư cố ý để một lối ngoài trật tự máy móc, dành cho trường hợp bản đồ chính sai.\n\n**Thưởng bảo đảm:** 5.780 vàng + 3.610 EXP. Rương chọn 1 món vàng cấp 38 thuộc bộ hoặc 1 sách biến thể hiện dùng.\n\n**Liên kết/cảnh đáp lại:** Kết hợp SQ-REN-04 mở ngoại hình giáp Bản Đồ Đồng; không tặng thêm cấp hoặc thuộc tính ẩn.",
+      "episode_id": "8.2"
+    },
+    {
+      "id": "SQ-BANDO-05",
+      "type": "SIDE",
+      "title": "Đường viền thứ năm",
+      "chain": "BANDO",
+      "required_level": 48,
+      "region": "Lâu Đài Nhật Nguyệt",
+      "difficulty": "Rất khó",
+      "prerequisite_text": "MQ10-02, SQ-BANDO-04.",
+      "prerequisite_quest_ids": [
+        "MQ10-02",
+        "SQ-BANDO-04"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Kết hợp bốn kiểu ký hiệu đã tìm qua các vùng, mở mê cung phụ trong lâu đài và vượt một thủ lĩnh bảo vệ kho.",
+      "story": "Bác Lâm thừa nhận bản đồ tốt không phải bản đồ đã vẽ kín, mà là bản đồ còn chỗ cho người khác thêm đường.",
+      "reward_exp": 5630,
+      "reward_gold": 9020,
+      "reward_source_text": "9.020 vàng + 5.630 EXP. Rương chọn 1 phụ kiện vàng cấp 48, sách biến thể gói II và ngoại hình La Bàn Năm Nhịp.",
+      "callback": "Hoàn tất bộ bản đồ treo ở làng. Không đặt Ấn thứ năm của truyện chính trong rương này.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-BANDO-05 — Đường viền thứ năm\n\n**Vùng:** Lâu Đài Nhật Nguyệt. **Cấp yêu cầu:** 48. **Độ khó cơ sở:** Rất khó.  \n**Tiền đề:** MQ10-02, SQ-BANDO-04. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Kết hợp bốn kiểu ký hiệu đã tìm qua các vùng, mở mê cung phụ trong lâu đài và vượt một thủ lĩnh bảo vệ kho.\n\n**Truyện và khám phá:** Bác Lâm thừa nhận bản đồ tốt không phải bản đồ đã vẽ kín, mà là bản đồ còn chỗ cho người khác thêm đường.\n\n**Thưởng bảo đảm:** 9.020 vàng + 5.630 EXP. Rương chọn 1 phụ kiện vàng cấp 48, sách biến thể gói II và ngoại hình La Bàn Năm Nhịp.\n\n**Liên kết/cảnh đáp lại:** Hoàn tất bộ bản đồ treo ở làng. Không đặt Ấn thứ năm của truyện chính trong rương này.\n\n---",
+      "episode_id": "10.2"
+    },
+    {
+      "id": "SQ-CANH-01",
+      "type": "SIDE",
+      "title": "Lời nhờ của Gấu Rêu",
+      "chain": "CANH",
+      "required_level": 10,
+      "region": "Rừng Đom Đóm",
+      "difficulty": "Khó",
+      "prerequisite_text": "MQ02-04.",
+      "prerequisite_quest_ids": [
+        "MQ02-04"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Vào đấu trường ký ức ở trụ rừng, thắng biến thể Gấu Rêu và dọn một cổng nhiễu còn sót.",
+      "story": "Gấu thật giúp chuẩn bị đấu trường; người chơi đánh hình vọng do trụ tạo ra, không làm hại bạn vừa cứu.",
+      "reward_exp": 280,
+      "reward_gold": 420,
+      "reward_source_text": "420 vàng + 280 EXP. Ngoài loot boss chuẩn: thưởng lần đầu thêm 2 Mảnh Rêu Sáng và 1 Huy hiệu Rừng; huy hiệu ngoại hình Lá Chắn.",
+      "callback": "Gấu dựng thêm một mái trú ở rừng và xuất hiện trong cảnh hỗ trợ cuối.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-CANH-01 — Lời nhờ của Gấu Rêu\n\n**Vùng:** Rừng Đom Đóm. **Cấp yêu cầu:** 10. **Độ khó cơ sở:** Khó.  \n**Tiền đề:** MQ02-04. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Vào đấu trường ký ức ở trụ rừng, thắng biến thể Gấu Rêu và dọn một cổng nhiễu còn sót.\n\n**Truyện và khám phá:** Gấu thật giúp chuẩn bị đấu trường; người chơi đánh hình vọng do trụ tạo ra, không làm hại bạn vừa cứu.\n\n**Thưởng bảo đảm:** 420 vàng + 280 EXP. Ngoài loot boss chuẩn: thưởng lần đầu thêm 2 Mảnh Rêu Sáng và 1 Huy hiệu Rừng; huy hiệu ngoại hình Lá Chắn.\n\n**Liên kết/cảnh đáp lại:** Gấu dựng thêm một mái trú ở rừng và xuất hiện trong cảnh hỗ trợ cuối.",
+      "episode_id": "2.4"
+    },
+    {
+      "id": "SQ-CANH-02",
+      "type": "SIDE",
+      "title": "Lớp vỏ của lòng tin",
+      "chain": "CANH",
+      "required_level": 20,
+      "region": "Mỏ Pha Lê",
+      "difficulty": "Khó",
+      "prerequisite_text": "MQ04-04, SQ-CANH-01.",
+      "prerequisite_quest_ids": [
+        "MQ04-04",
+        "SQ-CANH-01"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Bảo vệ gương trong một bài tập với hình vọng Cua Pha Lê rồi ngắt cổng nhiễu của mỏ.",
+      "story": "Cua cho phép cư dân tới gần hồ pha lê non sau khi họ học cách dẫn sáng mà không phá nó.",
+      "reward_exp": 910,
+      "reward_gold": 1370,
+      "reward_source_text": "1.370 vàng + 910 EXP. Ngoài loot boss chuẩn: lần đầu thêm 2 Mảnh Pha Lê và 1 Huy hiệu Mỏ.",
+      "callback": "Mở phòng cảnh quan hồ pha lê; vật liệu dùng trực tiếp cho công thức đã mở ở nhánh rèn.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-CANH-02 — Lớp vỏ của lòng tin\n\n**Vùng:** Mỏ Pha Lê. **Cấp yêu cầu:** 20. **Độ khó cơ sở:** Khó.  \n**Tiền đề:** MQ04-04, SQ-CANH-01. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Bảo vệ gương trong một bài tập với hình vọng Cua Pha Lê rồi ngắt cổng nhiễu của mỏ.\n\n**Truyện và khám phá:** Cua cho phép cư dân tới gần hồ pha lê non sau khi họ học cách dẫn sáng mà không phá nó.\n\n**Thưởng bảo đảm:** 1.370 vàng + 910 EXP. Ngoài loot boss chuẩn: lần đầu thêm 2 Mảnh Pha Lê và 1 Huy hiệu Mỏ.\n\n**Liên kết/cảnh đáp lại:** Mở phòng cảnh quan hồ pha lê; vật liệu dùng trực tiếp cho công thức đã mở ở nhánh rèn.",
+      "episode_id": "4.4"
+    },
+    {
+      "id": "SQ-CANH-03",
+      "type": "SIDE",
+      "title": "Mái nấm cho người đi đường",
+      "chain": "CANH",
+      "required_level": 30,
+      "region": "Đầm Lầy Sương",
+      "difficulty": "Rất khó",
+      "prerequisite_text": "MQ06-04, SQ-CANH-02.",
+      "prerequisite_quest_ids": [
+        "MQ06-04",
+        "SQ-CANH-02"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Thắng hình vọng Nấm Khổng Lồ với các vùng trú thay đổi có báo trước, rồi mở một cổng thông khí phụ.",
+      "story": "Nấm tạo nơi trú mưa tự nguyện thay vì giữ mọi người dưới tán.",
+      "reward_exp": 2310,
+      "reward_gold": 3700,
+      "reward_source_text": "3.700 vàng + 2.310 EXP. Ngoài loot boss chuẩn: lần đầu thêm 2 Mảnh Sương, 1 Huy hiệu Đầm Lầy và ngoại hình mái trại nấm.",
+      "callback": "Thêm lối phụ và hình ảnh tiếp ứng trong MQ10-01, không giảm hoặc thay EXP chính.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-CANH-03 — Mái nấm cho người đi đường\n\n**Vùng:** Đầm Lầy Sương. **Cấp yêu cầu:** 30. **Độ khó cơ sở:** Rất khó.  \n**Tiền đề:** MQ06-04, SQ-CANH-02. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Thắng hình vọng Nấm Khổng Lồ với các vùng trú thay đổi có báo trước, rồi mở một cổng thông khí phụ.\n\n**Truyện và khám phá:** Nấm tạo nơi trú mưa tự nguyện thay vì giữ mọi người dưới tán.\n\n**Thưởng bảo đảm:** 3.700 vàng + 2.310 EXP. Ngoài loot boss chuẩn: lần đầu thêm 2 Mảnh Sương, 1 Huy hiệu Đầm Lầy và ngoại hình mái trại nấm.\n\n**Liên kết/cảnh đáp lại:** Thêm lối phụ và hình ảnh tiếp ứng trong MQ10-01, không giảm hoặc thay EXP chính.",
+      "episode_id": "6.4"
+    },
+    {
+      "id": "SQ-CANH-04",
+      "type": "SIDE",
+      "title": "Hiệp sĩ chọn đứng phía nào",
+      "chain": "CANH",
+      "required_level": 40,
+      "region": "Thành Cổ Bánh Răng",
+      "difficulty": "Rất khó",
+      "prerequisite_text": "MQ08-04, SQ-CANH-03.",
+      "prerequisite_quest_ids": [
+        "MQ08-04",
+        "SQ-CANH-03"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Đấu tập với hình vọng Hiệp Sĩ Máy, mở cửa cho các hình nhân đi qua trong khi xử lý đòn khiên.",
+      "story": "Hiệp sĩ thật học bảo vệ một lối mở, không chỉ đứng chắn trước một lối đóng.",
+      "reward_exp": 3980,
+      "reward_gold": 6370,
+      "reward_source_text": "6.370 vàng + 3.980 EXP. Ngoài loot boss chuẩn: lần đầu thêm 2 Mảnh Cơ Khí, 1 Huy hiệu Thành Cổ và biểu cảm chào hiệp sĩ.",
+      "callback": "Hiệp sĩ giữ một cây cầu trong cảnh tập hợp cuối; hai cách chơi đều giữ nguyên tuyến chính.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-CANH-04 — Hiệp sĩ chọn đứng phía nào\n\n**Vùng:** Thành Cổ Bánh Răng. **Cấp yêu cầu:** 40. **Độ khó cơ sở:** Rất khó.  \n**Tiền đề:** MQ08-04, SQ-CANH-03. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Đấu tập với hình vọng Hiệp Sĩ Máy, mở cửa cho các hình nhân đi qua trong khi xử lý đòn khiên.\n\n**Truyện và khám phá:** Hiệp sĩ thật học bảo vệ một lối mở, không chỉ đứng chắn trước một lối đóng.\n\n**Thưởng bảo đảm:** 6.370 vàng + 3.980 EXP. Ngoài loot boss chuẩn: lần đầu thêm 2 Mảnh Cơ Khí, 1 Huy hiệu Thành Cổ và biểu cảm chào hiệp sĩ.\n\n**Liên kết/cảnh đáp lại:** Hiệp sĩ giữ một cây cầu trong cảnh tập hợp cuối; hai cách chơi đều giữ nguyên tuyến chính.",
+      "episode_id": "8.4"
+    },
+    {
+      "id": "SQ-CANH-05",
+      "type": "SIDE",
+      "title": "Người canh giữ cả ngày lẫn đêm",
+      "chain": "CANH",
+      "required_level": 50,
+      "region": "Lâu Đài Nhật Nguyệt",
+      "difficulty": "Rất khó",
+      "prerequisite_text": "MQ10-04, SQ-CANH-04.",
+      "prerequisite_quest_ids": [
+        "MQ10-04",
+        "SQ-CANH-04"
+      ],
+      "repeat_rule": "Không; thưởng truyện một lần.",
+      "objective": "Hoàn thành thử thách hình vọng Rồng Nhật Thực với ba giai đoạn có biến thể; không yêu cầu đồ bạch kim.",
+      "story": "Rồng và Người Giữ Lối cùng tạo cuộc tập luyện để kiểm tra các đường thoát mới.",
+      "reward_exp": 0,
+      "reward_gold": 9750,
+      "reward_source_text": "9.750 vàng + 0 EXP. Ngoài loot boss chuẩn: lần đầu thêm 2 Mảnh Nhật Nguyệt, 1 Huy hiệu Nhật Nguyệt và ngoại hình cánh đèn; không EXP ở cấp 50.",
+      "callback": "Mở điểm chơi lại cuối game, giữ trần quái 50 và không phát sinh cấp sức mạnh mới.",
+      "source_file": "me_cung_anh_sang_quest_story_bible_v1_2.md",
+      "source_markdown": "#### SQ-CANH-05 — Người canh giữ cả ngày lẫn đêm\n\n**Vùng:** Lâu Đài Nhật Nguyệt. **Cấp yêu cầu:** 50. **Độ khó cơ sở:** Rất khó.  \n**Tiền đề:** MQ10-04, SQ-CANH-04. **Lặp:** Không; thưởng truyện một lần.\n\n**Việc cần làm:** Hoàn thành thử thách hình vọng Rồng Nhật Thực với ba giai đoạn có biến thể; không yêu cầu đồ bạch kim.\n\n**Truyện và khám phá:** Rồng và Người Giữ Lối cùng tạo cuộc tập luyện để kiểm tra các đường thoát mới.\n\n**Thưởng bảo đảm:** 9.750 vàng + 0 EXP. Ngoài loot boss chuẩn: lần đầu thêm 2 Mảnh Nhật Nguyệt, 1 Huy hiệu Nhật Nguyệt và ngoại hình cánh đèn; không EXP ở cấp 50.\n\n**Liên kết/cảnh đáp lại:** Mở điểm chơi lại cuối game, giữ trần quái 50 và không phát sinh cấp sức mạnh mới.\n\n---",
+      "episode_id": "10.4"
+    }
+  ],
+  "random_templates": [
+    {
+      "id": "RQ01",
+      "type": "RANDOM_TEMPLATE",
+      "title": "Tìm kho báu",
+      "context": "Hòm đồ người thám hiểm tại mọi vùng",
+      "difficulty_progression": "Một manh mối → ghép bản đồ → mật mã và phòng bảo vệ",
+      "primary_reward_types": "Vàng, rương đồ"
+    },
+    {
+      "id": "RQ02",
+      "type": "RANDOM_TEMPLATE",
+      "title": "Tìm chìa khóa",
+      "context": "Cửa phụ, không phải cổng mở vùng",
+      "difficulty_progression": "Một chìa → hai nhánh → chuỗi công tắc/cửa",
+      "primary_reward_types": "Rương, sách"
+    },
+    {
+      "id": "RQ03",
+      "type": "RANDOM_TEMPLATE",
+      "title": "Giải cứu",
+      "context": "Cư dân vãng lai có vai trò phù hợp trạng thái vùng",
+      "difficulty_progression": "Một vị trí → hai vị trí → khóa nhiều bước và tiếp viện",
+      "primary_reward_types": "Vàng, sách/trang sách"
+    },
+    {
+      "id": "RQ04",
+      "type": "RANDOM_TEMPLATE",
+      "title": "Hộ tống",
+      "context": "Thợ mỏ, người đưa thư, xe tiếp tế",
+      "difficulty_progression": "Tuyến ngắn → nhiều ga → lựa chọn tuyến và vật cản",
+      "primary_reward_types": "Nhiều vàng"
+    },
+    {
+      "id": "RQ05",
+      "type": "RANDOM_TEMPLATE",
+      "title": "Bảo vệ cổng",
+      "context": "Trại rừng, bến đò, cầu Thành Cổ",
+      "difficulty_progression": "Một hướng → hai hướng → sửa cổng và phân tuyến",
+      "primary_reward_types": "Vàng, đồ hỗ trợ"
+    },
+    {
+      "id": "RQ06",
+      "type": "RANDOM_TEMPLATE",
+      "title": "Đóng cổng quái",
+      "context": "Thiết bị nhiễu hoặc tàn dư sau cốt truyện",
+      "difficulty_progression": "Một cổng → nhiều nguồn → thứ tự tắt và quái bảo vệ",
+      "primary_reward_types": "Đồ, sách"
+    },
+    {
+      "id": "RQ07",
+      "type": "RANDOM_TEMPLATE",
+      "title": "Săn thủ lĩnh",
+      "context": "Quái tinh anh; boss ký ức khi đã mở đấu trường",
+      "difficulty_progression": "Một cơ chế → hai giai đoạn → cơ chế phòng kết hợp",
+      "primary_reward_types": "Loot chiến đấu; vật liệu chỉ khi đúng nguồn boss"
+    },
+    {
+      "id": "RQ08",
+      "type": "RANDOM_TEMPLATE",
+      "title": "Thu hồi vật tư",
+      "context": "Hàng bị rơi trong một chuyến vận chuyển",
+      "difficulty_progression": "Một cụm → nhiều nhánh → chọn tuyến mang hàng",
+      "primary_reward_types": "Vàng, vật phẩm hỗ trợ"
+    },
+    {
+      "id": "RQ09",
+      "type": "RANDOM_TEMPLATE",
+      "title": "Thắp sáng",
+      "context": "Đèn dẫn đường cần sửa; không khôi phục lại Đèn Trụ chính",
+      "difficulty_progression": "Bật đèn → tìm nguồn → nối mạng phụ",
+      "primary_reward_types": "Sách, rương"
+    },
+    {
+      "id": "RQ10",
+      "type": "RANDOM_TEMPLATE",
+      "title": "Sửa cầu/xe mỏ",
+      "context": "Mỏ, đầm, Thành Cổ",
+      "difficulty_progression": "Hai bộ phận → lắp đúng vị trí → chuyển mạch và bảo vệ",
+      "primary_reward_types": "Vàng, bản đồ phụ"
+    },
+    {
+      "id": "RQ11",
+      "type": "RANDOM_TEMPLATE",
+      "title": "Mật mã cổ",
+      "context": "Phòng phụ tại mỏ, Thành Cổ, lâu đài",
+      "difficulty_progression": "Ghép hình → nhiều phòng → suy luận thứ tự",
+      "primary_reward_types": "Rương chất lượng tốt"
+    },
+    {
+      "id": "RQ12",
+      "type": "RANDOM_TEMPLATE",
+      "title": "Hành lang bẫy",
+      "context": "Mọi vùng, đúng cơ chế đã được dạy",
+      "difficulty_progression": "Một bẫy → hai bẫy → chọn/tắt tuyến",
+      "primary_reward_types": "Vàng, đồ hỗ trợ"
+    },
+    {
+      "id": "RQ13",
+      "type": "RANDOM_TEMPLATE",
+      "title": "Quái trộm đồ",
+      "context": "Quái lấy vật tư của NPC, không lấy đồ quý khỏi balo người chơi",
+      "difficulty_progression": "Theo dấu → dấu giả → chặn các lối thoát",
+      "primary_reward_types": "Vàng, rương nhỏ"
+    },
+    {
+      "id": "RQ14",
+      "type": "RANDOM_TEMPLATE",
+      "title": "Ngọc năng lượng",
+      "context": "Vận chuyển nguồn phụ tại mọi vùng",
+      "difficulty_progression": "Một trạm → mở đường trước → nhiều trạm theo trình tự",
+      "primary_reward_types": "Sách, đồ"
+    },
+    {
+      "id": "RQ15",
+      "type": "RANDOM_TEMPLATE",
+      "title": "Ổn định maze",
+      "context": "Đầm, Thành Cổ, lâu đài",
+      "difficulty_progression": "Một máy → hai máy → nhiều máy và phòng bảo vệ",
+      "primary_reward_types": "Vàng, rương"
+    }
+  ],
+  "epilogue": {
+    "id": "EP01",
+    "title": "Lễ Hội Những Lối Về",
+    "required_level": 50,
+    "reward_exp": 0,
+    "source_markdown": "### 12.2. EP01 — Lễ Hội Những Lối Về\n\n**Yêu cầu:** cấp 50 và MQ10-04 đã hoàn thành, bao gồm đi qua Cổng Bình Minh. **EXP:** 0. **Loại:** nhiệm vụ kết truyện một lần, không tính vào 40 main quest tăng cấp.\n\nNgười chơi trở về làng, xem năm trụ đèn thu nhỏ cùng sáng, gặp những người đã cứu và đặt la bàn hoàn chỉnh lên bàn bản đồ. Người Giữ Lối sửa một biển chỉ đường bị chính mình tháo. Tí Tách đậu cạnh người chơi; Rồng bay qua trong một buổi tối bình thường.\n\nPhần thưởng là danh hiệu **Người Mở Lối**, trang phục lễ hội và thư viện xem lại các cảnh đã mở. Không thêm chỉ số ngoài cấp 50. Làm thêm side sau lễ hội cập nhật trang trí và mở cảnh nhỏ tại thư viện hoặc lần ghé làng sau, không buộc làm lại kết thúc.\n\nKết thúc chính giống nhau về sự thật: giải cứu Rồng, dừng Ngày Vĩnh Cửu, mở lại quyền đi lại và giữ Tí Tách. Side làm thay đổi ai xuất hiện, lời cảm ơn, công trình và kỷ vật, không biến người bỏ side thành người nhận “kết thúc kém”.\n\n"
+  },
+  "comic_extension": {
+    "episode_id": "1.3",
+    "title": "Ba nhịp trước bước chân",
+    "template_id": "RQ12",
+    "proposed_level": 5,
+    "reward_exp": null,
+    "reward_gold": null,
+    "status": "Tập đã nằm trong kế hoạch xuất bản; biến thể game/định lượng thưởng chưa chốt"
+  },
+  "episodes": [
+    {
+      "episode_id": "1.0",
+      "title": "Đêm chiếc đèn đi lạc",
+      "type": "main",
+      "region": "Rừng Đom Đóm",
+      "quest_ids": [
+        "MQ01-01",
+        "MQ01-02",
+        "MQ01-03",
+        "MQ01-04"
+      ],
+      "minimum_book_pages": 14,
+      "story_pages": 12,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "1.1",
+      "title": "Chiếc hòm thư dưới rễ",
+      "type": "side",
+      "region": "Rừng Đom Đóm",
+      "quest_ids": [
+        "SQ-THU-01"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "panel_script_exists",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "1.2",
+      "title": "Bánh xe của cô Bông",
+      "type": "side",
+      "region": "Rừng Đom Đóm",
+      "quest_ids": [
+        "SQ-BUON-01"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "panel_script_exists",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "1.3",
+      "title": "Ba nhịp trước bước chân",
+      "type": "side",
+      "region": "Rừng Đom Đóm",
+      "quest_ids": [
+        "RQ12"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "panel_script_exists",
+      "game_config_status": "unapproved_RQ12_variant"
+    },
+    {
+      "episode_id": "2.0",
+      "title": "Gấu Rêu không phải kẻ trộm",
+      "type": "main",
+      "region": "Rừng Đom Đóm",
+      "quest_ids": [
+        "MQ02-01",
+        "MQ02-02",
+        "MQ02-03",
+        "MQ02-04"
+      ],
+      "minimum_book_pages": 14,
+      "story_pages": 12,
+      "cover_pages": 2,
+      "script_detail": "panel_script_exists",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "2.1",
+      "title": "Căn phòng không có cửa trước",
+      "type": "side",
+      "region": "Rừng Đom Đóm",
+      "quest_ids": [
+        "SQ-BANDO-01"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "2.2",
+      "title": "Tên của một đốm sáng",
+      "type": "side",
+      "region": "Rừng Đom Đóm",
+      "quest_ids": [
+        "SQ-PET-01"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "2.3",
+      "title": "Dấu búa đầu tiên",
+      "type": "side",
+      "region": "Rừng Đom Đóm",
+      "quest_ids": [
+        "SQ-REN-01"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "2.4",
+      "title": "Lời nhờ của Gấu Rêu",
+      "type": "side",
+      "region": "Rừng Đom Đóm",
+      "quest_ids": [
+        "SQ-CANH-01"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "3.0",
+      "title": "Những viên pha lê không chịu sáng",
+      "type": "main",
+      "region": "Mỏ Pha Lê",
+      "quest_ids": [
+        "MQ03-01",
+        "MQ03-02",
+        "MQ03-03",
+        "MQ03-04"
+      ],
+      "minimum_book_pages": 14,
+      "story_pages": 12,
+      "cover_pages": 2,
+      "script_detail": "panel_script_exists",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "3.1",
+      "title": "Lá thư xuyên pha lê",
+      "type": "side",
+      "region": "Mỏ Pha Lê",
+      "quest_ids": [
+        "SQ-THU-02"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "3.2",
+      "title": "Đoàn xe qua cầu kính",
+      "type": "side",
+      "region": "Mỏ Pha Lê",
+      "quest_ids": [
+        "SQ-BUON-02"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "4.0",
+      "title": "Trái tim trong lớp vỏ pha lê",
+      "type": "main",
+      "region": "Mỏ Pha Lê",
+      "quest_ids": [
+        "MQ04-01",
+        "MQ04-02",
+        "MQ04-03",
+        "MQ04-04"
+      ],
+      "minimum_book_pages": 14,
+      "story_pages": 12,
+      "cover_pages": 2,
+      "script_detail": "panel_script_exists",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "4.1",
+      "title": "Bóng mình trong pha lê",
+      "type": "side",
+      "region": "Mỏ Pha Lê",
+      "quest_ids": [
+        "SQ-PET-02"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "4.2",
+      "title": "Ngôi sao dưới lòng đất",
+      "type": "side",
+      "region": "Mỏ Pha Lê",
+      "quest_ids": [
+        "SQ-BANDO-02"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "4.3",
+      "title": "Pha lê giữ được một lời hứa",
+      "type": "side",
+      "region": "Mỏ Pha Lê",
+      "quest_ids": [
+        "SQ-REN-02"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "4.4",
+      "title": "Lớp vỏ của lòng tin",
+      "type": "side",
+      "region": "Mỏ Pha Lê",
+      "quest_ids": [
+        "SQ-CANH-02"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "5.0",
+      "title": "Lá thư trong sương",
+      "type": "main",
+      "region": "Đầm Lầy Sương",
+      "quest_ids": [
+        "MQ05-01",
+        "MQ05-02",
+        "MQ05-03",
+        "MQ05-04"
+      ],
+      "minimum_book_pages": 14,
+      "story_pages": 12,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "5.1",
+      "title": "Người nhận ở bên kia sương",
+      "type": "side",
+      "region": "Đầm Lầy Sương",
+      "quest_ids": [
+        "SQ-THU-03"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "5.2",
+      "title": "Phiên chợ nổi không thất lạc",
+      "type": "side",
+      "region": "Đầm Lầy Sương",
+      "quest_ids": [
+        "SQ-BUON-03"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "6.0",
+      "title": "Người khổng lồ đang che mưa",
+      "type": "main",
+      "region": "Đầm Lầy Sương",
+      "quest_ids": [
+        "MQ06-01",
+        "MQ06-02",
+        "MQ06-03",
+        "MQ06-04"
+      ],
+      "minimum_book_pages": 14,
+      "story_pages": 12,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "6.1",
+      "title": "Đốm sáng không cần tỏa thật to",
+      "type": "side",
+      "region": "Đầm Lầy Sương",
+      "quest_ids": [
+        "SQ-PET-03"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "6.2",
+      "title": "Khu vườn chỉ có trong bóng nước",
+      "type": "side",
+      "region": "Đầm Lầy Sương",
+      "quest_ids": [
+        "SQ-BANDO-03"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "6.3",
+      "title": "Áo cho người đi qua sương",
+      "type": "side",
+      "region": "Đầm Lầy Sương",
+      "quest_ids": [
+        "SQ-REN-03"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "6.4",
+      "title": "Mái nấm cho người đi đường",
+      "type": "side",
+      "region": "Đầm Lầy Sương",
+      "quest_ids": [
+        "SQ-CANH-03"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "7.0",
+      "title": "Thành phố của những cánh cửa đóng",
+      "type": "main",
+      "region": "Thành Cổ Bánh Răng",
+      "quest_ids": [
+        "MQ07-01",
+        "MQ07-02",
+        "MQ07-03",
+        "MQ07-04"
+      ],
+      "minimum_book_pages": 14,
+      "story_pages": 12,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "7.1",
+      "title": "Tấm thiệp không ghi người nhận",
+      "type": "side",
+      "region": "Thành Cổ Bánh Răng",
+      "quest_ids": [
+        "SQ-THU-04"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "7.2",
+      "title": "Xe hàng qua phố xoay",
+      "type": "side",
+      "region": "Thành Cổ Bánh Răng",
+      "quest_ids": [
+        "SQ-BUON-04"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "8.0",
+      "title": "Tên thật của Ngài Khép Cổng",
+      "type": "main",
+      "region": "Thành Cổ Bánh Răng",
+      "quest_ids": [
+        "MQ08-01",
+        "MQ08-02",
+        "MQ08-03",
+        "MQ08-04"
+      ],
+      "minimum_book_pages": 14,
+      "story_pages": 12,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "8.1",
+      "title": "Tiếng tích tắc trong trí nhớ",
+      "type": "side",
+      "region": "Thành Cổ Bánh Răng",
+      "quest_ids": [
+        "SQ-PET-04"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "8.2",
+      "title": "Căn phòng ở phút thứ mười ba",
+      "type": "side",
+      "region": "Thành Cổ Bánh Răng",
+      "quest_ids": [
+        "SQ-BANDO-04"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "8.3",
+      "title": "Sáu mảnh, một nhịp",
+      "type": "side",
+      "region": "Thành Cổ Bánh Răng",
+      "quest_ids": [
+        "SQ-REN-04"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "8.4",
+      "title": "Hiệp sĩ chọn đứng phía nào",
+      "type": "side",
+      "region": "Thành Cổ Bánh Răng",
+      "quest_ids": [
+        "SQ-CANH-04"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "9.0",
+      "title": "Lâu đài nhìn xuống mọi con đường",
+      "type": "main",
+      "region": "Lâu Đài Nhật Nguyệt",
+      "quest_ids": [
+        "MQ09-01",
+        "MQ09-02",
+        "MQ09-03",
+        "MQ09-04"
+      ],
+      "minimum_book_pages": 14,
+      "story_pages": 12,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "9.1",
+      "title": "Địa chỉ của một lời cảm ơn",
+      "type": "side",
+      "region": "Lâu Đài Nhật Nguyệt",
+      "quest_ids": [
+        "SQ-THU-05"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "9.2",
+      "title": "Chuyến hàng lên lâu đài",
+      "type": "side",
+      "region": "Lâu Đài Nhật Nguyệt",
+      "quest_ids": [
+        "SQ-BUON-05"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "10.0",
+      "title": "Bình minh không khóa cửa",
+      "type": "main",
+      "region": "Lâu Đài Nhật Nguyệt",
+      "quest_ids": [
+        "MQ10-01",
+        "MQ10-02",
+        "MQ10-03",
+        "MQ10-04"
+      ],
+      "minimum_book_pages": 14,
+      "story_pages": 12,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "10.1",
+      "title": "Nhà không chỉ là nơi bắt đầu",
+      "type": "side",
+      "region": "Lâu Đài Nhật Nguyệt",
+      "quest_ids": [
+        "SQ-PET-05"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "10.2",
+      "title": "Đường viền thứ năm",
+      "type": "side",
+      "region": "Lâu Đài Nhật Nguyệt",
+      "quest_ids": [
+        "SQ-BANDO-05"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "10.3",
+      "title": "Lò rèn đón bình minh",
+      "type": "side",
+      "region": "Lâu Đài Nhật Nguyệt",
+      "quest_ids": [
+        "SQ-REN-05"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    },
+    {
+      "episode_id": "10.4",
+      "title": "Người canh giữ cả ngày lẫn đêm",
+      "type": "side",
+      "region": "Lâu Đài Nhật Nguyệt",
+      "quest_ids": [
+        "SQ-CANH-05"
+      ],
+      "minimum_book_pages": 8,
+      "story_pages": 6,
+      "cover_pages": 2,
+      "script_detail": "scene_outline_with_suggested_dialogue",
+      "game_config_status": "source_v1_2_proposal_not_playtested"
+    }
+  ]
+}

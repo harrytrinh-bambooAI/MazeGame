@@ -1,0 +1,82 @@
+{
+ "title": {
+  "text": "BA BẠN GẶP ĐÈN LẠC"
+ },
+ "bubbles": [
+  {
+   "who": "KEM",
+   "whoColor": "#8A3FE0",
+   "text": "Lần này thì đúng là đường đi lạc.",
+   "x": 420,
+   "y": 120,
+   "w": 460,
+   "size": 30,
+   "tail": [
+    650,
+    340
+   ]
+  },
+  {
+   "who": "TIẾNG NÓI",
+   "whoColor": "#555",
+   "text": "Có ai ở ngoài không?",
+   "x": 40,
+   "y": 1075,
+   "w": 360,
+   "size": 30,
+   "tail": [
+    400,
+    1175
+   ]
+  },
+  {
+   "who": "KEM",
+   "whoColor": "#8A3FE0",
+   "text": "Có ai ở trong đèn kìa!",
+   "x": 40,
+   "y": 1250,
+   "w": 420,
+   "size": 30,
+   "tail": [
+    760,
+    1300
+   ]
+  },
+  {
+   "who": "BƠ",
+   "whoColor": "#2E9E5B",
+   "text": "Cậu biết đường về chứ?",
+   "x": 40,
+   "y": 1410,
+   "w": 430,
+   "size": 30,
+   "tail": [
+    880,
+    1500
+   ]
+  },
+  {
+   "who": "TÍ TÁCH",
+   "whoColor": "#0AA5B8",
+   "text": "Tớ biết… là tớ cũng đang lạc.",
+   "x": 40,
+   "y": 1760,
+   "w": 470,
+   "size": 30,
+   "tail": [
+    420,
+    1700
+   ]
+  }
+ ],
+ "sfx": [
+  {
+   "text": "CẠCH!",
+   "x": 300,
+   "y": 900,
+   "size": 140,
+   "rot": -10,
+   "color": "#FFD23F"
+  }
+ ]
+}

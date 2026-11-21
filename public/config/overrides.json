@@ -1,0 +1,10 @@
+{
+  "_huong_dan": "File ghi đè dữ liệu game khi chơi thử / chỉnh độ khó cho bé. Sửa file này bằng trình soạn thảo rồi TẢI LẠI trang (F5) — không cần build lại. Mỗi khóa là tên một file dữ liệu (bỏ .json): skills, progression, items, itemization, sets, enemies, combat, story, quests, shop, loot, consumables, classes, regions, materials, recipes, rarities, slots, weaponTypes, meta, levels. Bản đầy đủ để tra tên trường: public/config/mac-dinh/<tên>.json (chạy: npm run config:export). QUY TẮC GỘP: (1) Mảng mà phần tử có \"id\" → gộp theo id, chỉ cần ghi {\"id\": ..., trường muốn đổi}; id chưa có → thêm mới; {\"id\": ..., \"_remove\": true} → xóa (bị chặn nếu chỗ khác còn dùng id đó). (2) Object → gộp sâu, chỉ ghi khóa muốn đổi. (3) Mảng không có id (vd progression.skillUnlocks, shop.counter) → phải ghi lại CẢ mảng. (4) Số/chữ → thay. Khóa bắt đầu bằng \"_\" ở cấp này (như _huong_dan, _vi_du) bị bỏ qua. Nếu dữ liệu sau khi gộp không hợp lệ, game dùng dữ liệu mặc định và hiện thông báo lỗi (file nào, trường nào). Ghi đè trong game (Cài đặt › Cấu hình dữ liệu) được áp SAU file này. Muốn dùng một ví dụ: chép khối bên trong _vi_du ra ngoài cấp cao nhất. Hướng dẫn chi tiết: Docs/engineering/CONFIG.md.",
+  "_vi_du": {
+    "_mo_ta": "Làm game dễ hơn cho bé nhỏ: quái Sói Thép Rêu yếu hơn, EXP lên cấp ít hơn, kỹ năng Khiên Sao rẻ mana, ngày dài 10 phút.",
+    "enemies": [{ "id": "moss_wolf", "atk": { "base": 5, "perLevel": 1.2 }, "hp": { "base": 20 } }],
+    "progression": { "expCurve": { "a": 60, "b": 25, "c": 6 } },
+    "skills": [{ "id": "star_shield_intro", "name": "Khiên Sao Bé", "manaCost": 5, "params": { "durationMs": 3500 } }],
+    "combat": { "trap": { "damagePctMaxHp": 0.06 }, "dayNight": { "dayMs": 600000 } }
+  }
+}

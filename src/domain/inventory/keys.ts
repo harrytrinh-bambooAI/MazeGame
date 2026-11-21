@@ -15,6 +15,7 @@ export function stackGroup(key: string): StackGroup {
       return 'material';
     case 'book':
     case 'page':
+    case 'rune':
       return 'book';
     case 'quest':
       return 'quest';

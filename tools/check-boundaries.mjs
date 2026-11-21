@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Kiểm quy tắc phụ thuộc giữa các lớp (Docs/PLAN.md mục 1.1). Vi phạm → exit 1.
+// Kiểm quy tắc phụ thuộc giữa các lớp (Docs/product/PLAN.md mục 1.1). Vi phạm → exit 1.
 // Chạy: node tools/check-boundaries.mjs
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -16,10 +16,17 @@ const ALLOWED = {
   storage: ['core', 'content', 'domain'],
   services: ['core', 'content', 'domain', 'storage'],
   sim: ['core', 'content', 'domain'],
-  app: ['core', 'content', 'domain', 'services', 'storage'],
-  game: ['core', 'content', 'domain', 'sim', 'app', 'assets'],
-  ui: ['core', 'content', 'domain', 'app', 'assets'],
+  app: ['core', 'content', 'domain', 'services', 'storage', 'party'],
+  game: ['core', 'content', 'domain', 'sim', 'app', 'assets', 'party'],
+  ui: ['core', 'content', 'domain', 'app', 'assets', 'net', 'party'],
+  // Chơi chung (Giai đoạn 2): dán lớp mạng với sim (host chạy World, client dựng World phản chiếu). Không Phaser/Preact.
+  party: ['core', 'content', 'domain', 'sim', 'net'],
+  // Lớp mạng LAN: thuần TypeScript (giao thức, kết nối, phòng); chỉ cần core. sim KHÔNG được import net.
+  net: ['core'],
   assets: ['core'],
+  // Bản thử renderer 3D (three.js, Docs/design-art/RENDER3D.md): chỉ ĐỌC sim/content/core; app cho bus/claim/lưu; game chỉ để dùng lại
+  // lớp nút cảm ứng DOM (game/input, không Phaser). sim/app không được import render3d.
+  render3d: ['core', 'content', 'domain', 'sim', 'app', 'game'],
   dev: ['*'],
 };
 /** Thư viện cấm theo lớp: logic thuần không được dính engine/giao diện. */
@@ -30,9 +37,12 @@ const FORBIDDEN_PKGS = {
   storage: ['phaser', 'preact'],
   services: ['phaser', 'preact'],
   sim: ['phaser', 'preact'],
+  net: ['phaser', 'preact'],
+  party: ['phaser', 'preact'],
   app: ['phaser', 'preact'],
   ui: ['phaser'],
   game: ['preact'],
+  render3d: ['phaser', 'preact'],
 };
 
 function walk(dir) {

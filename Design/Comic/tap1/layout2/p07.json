@@ -1,0 +1,94 @@
+{
+ "bubbles": [
+  {
+   "who": "BÁC LÂM",
+   "color": "#8A5A1E",
+   "text": "Thử ở sân tập trước nhé.",
+   "x": 560,
+   "y": 100,
+   "maxw": 250,
+   "tail": [
+    830,
+    200
+   ]
+  },
+  {
+   "who": "KEM",
+   "color": "#8A3FE0",
+   "text": "Từng bước một!",
+   "x": 30,
+   "y": 540,
+   "maxw": 300,
+   "tail": [
+    260,
+    520
+   ]
+  },
+  {
+   "who": "KEM",
+   "color": "#8A3FE0",
+   "text": "Có cần dùng phép không?",
+   "x": 330,
+   "y": 665,
+   "maxw": 280,
+   "tail": [
+    290,
+    800
+   ]
+  },
+  {
+   "who": "BƠ",
+   "color": "#2E9E5B",
+   "text": "Thử công tắc trước đã.",
+   "x": 650,
+   "y": 665,
+   "maxw": 310,
+   "tail": [
+    900,
+    790
+   ]
+  },
+  {
+   "who": "KEM",
+   "color": "#8A3FE0",
+   "text": "À. Cửa này không cần pháp sư.",
+   "x": 190,
+   "y": 1305,
+   "maxw": 300,
+   "tail": [
+    250,
+    1430
+   ]
+  },
+  {
+   "who": "SỮA",
+   "color": "#2F6BFF",
+   "text": "Nhưng đội mình thì cần.",
+   "x": 530,
+   "y": 1305,
+   "maxw": 300,
+   "tail": [
+    640,
+    1440
+   ]
+  }
+ ],
+ "sfx": [
+  {
+   "text": "TÁCH!",
+   "x": 640,
+   "y": 440,
+   "size": 85,
+   "rot": -8,
+   "color": "#FFD23F"
+  },
+  {
+   "text": "CẠCH!",
+   "x": 112,
+   "y": 1392,
+   "size": 68,
+   "rot": -10,
+   "color": "#FFD23F"
+  }
+ ]
+}

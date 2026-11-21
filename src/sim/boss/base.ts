@@ -2,9 +2,15 @@
 // Phần chung: ngủ → thức khi thấy người chơi, nhận đòn, chuyển pha theo ngưỡng HP (bất tử lúc biến hình),
 // người chơi bị hạ → boss về chỗ nhưng GIỮ mốc pha đã đạt (không bắt đánh lại từ đầu).
 import { mitigate } from '@/domain/character/stats';
-import { TILE, type Vec } from '../grid';
+import { Grid, TILE, type Vec } from '../grid';
+import type { Hero } from '../hero';
 import type { Facing4, TelegraphShape } from '../types';
 import type { World } from '../world';
+import { echoTrialFor, type EchoTrial } from './echoTrials';
+import { EXTRA_BY_BOSS, PartyExtra } from './partyPatterns';
+
+export type BossDifficulty = 'medium' | 'hard' | 'very_hard';
+const DIFF_LABEL: Record<BossDifficulty, string> = { medium: 'Trung bình', hard: 'Khó', very_hard: 'Rất khó' };
 
 export interface BossDef {
   id: string;
@@ -24,6 +30,22 @@ export interface BossDef {
   aggroTiles: number;
   /** Tỉ lệ vẽ (khung 128 chung). */
   scale?: number;
+  /** Tô màu khi chưa có art riêng. */
+  tint?: number;
+}
+
+/** Đồ vật trong phòng boss để lớp hiển thị vẽ (ray, công tắc, xe mỏ, đèn, cầu, gương…). Tọa độ px. */
+export interface BossProp {
+  kind: string;
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  /** Đang sáng / đang bật. */
+  on?: boolean;
+  /** Tiến độ 0..1 (giữ công tắc, nứt cột, thắp đèn…). */
+  p?: number;
+  dir?: Vec;
 }
 
 /** Clip cho lớp hiển thị (sim chỉ nói "đang làm gì", Phaser tự tra khung). */
@@ -46,10 +68,13 @@ export abstract class BossBase {
   stateUntil = 0;
   phase = 1;
   hp: number;
-  readonly maxHp: number;
-  readonly atk: number;
+  maxHp: number;
+  atk: number;
   readonly def: number;
   readonly radius: number;
+  /** Đội nhiều anh hùng: chỗ đang bị nhắm (chọn theo đe dọa − khoảng cách, dính 2 s — xem `World.pickTarget`). */
+  targetSeat = -1;
+  targetUntil = 0;
 
   constructor(
     readonly spec: BossDef,
@@ -69,6 +94,107 @@ export abstract class BossBase {
 
   get id() {
     return this.spec.id;
+  }
+
+  /** Hình vọng ở đấu trường ký ức (SQ-CANH, bible 12.1/12.3): người canh đèn đã được cứu, đây chỉ là bài luyện tập. */
+  echo = false;
+
+  /** Biến thể độ khó cao (Journeys chọn "Khó"/"Rất khó" → `boss:<vùng>|d=…`). */
+  difficulty: BossDifficulty = 'medium';
+
+  get displayName() {
+    const base = this.echo ? `Hình vọng ${this.spec.name}` : this.spec.name;
+    return this.difficulty === 'medium' ? base : `${base} · ${DIFF_LABEL[this.difficulty]}`;
+  }
+
+  /** Hệ số rút quãng nghỉ / sơ hở theo độ khó (M4: "rút ngắn quãng nghỉ, không rút ngắn báo trước"). */
+  get restK() {
+    return this.difficulty === 'very_hard' ? 0.6 : this.difficulty === 'hard' ? 0.75 : 1;
+  }
+
+  /**
+   * Biến thể độ khó cao: đòn mạnh hơn (rất khó thêm chút máu) + mỗi boss thêm đòn/cơ chế riêng (`onDifficulty`). Báo trước giữ nguyên.
+   * Rất khó: vào giai đoạn 2 gọi thêm 2 quái của vùng (một lần mỗi trận).
+   */
+  makeHard(w: World, d: BossDifficulty) {
+    if (d === 'medium') return;
+    this.difficulty = d;
+    const k = d === 'very_hard' ? { hp: 1.1, atk: 1.2 } : { hp: 1, atk: 1.1 }; // khó hơn nhờ đòn/nhịp, không chỉ dày máu
+    this.hp = this.maxHp = Math.round(this.maxHp * k.hp);
+    this.atk = Math.round(this.atk * k.atk);
+    this.onDifficulty(w, d);
+  }
+
+  /** Đội ≥ 2 (`partyScale`): nhân quãng nghỉ giữa đòn (PatternBoss tự nhân vào `restMs`; Gấu Rêu qua `restMul`). */
+  restMul = 1;
+  /** Số quái phụ gọi ở giai đoạn 2 theo `bossAdds` (0 = chỉ luật Rất khó cũ). */
+  partyAdds = 0;
+  /** Mẫu đòn phối hợp riêng của boss (đội ≥ 2), null khi một mình. */
+  extra: PartyExtra | null = null;
+
+  /** Áp hàng `partyScale` (HP/sát thương đã nhân ở `createBoss`; đây là phần mẫu đòn/quái phụ/nhịp). Hàng n = 1 không đổi gì. */
+  applyParty(row: { bossRestMul: number; bossAdds: number; bossExtraPatterns: number }) {
+    this.restMul = row.bossRestMul;
+    this.partyAdds = row.bossAdds;
+    const kind = EXTRA_BY_BOSS[this.spec.id];
+    if (row.bossExtraPatterns > 0 && kind) this.extra = new PartyExtra(kind);
+    if (row.bossRestMul !== 1) this.onPartyRest(row.bossRestMul);
+  }
+
+  /** Module có bảng nhịp riêng (PatternBoss) nhân vào đây. */
+  protected onPartyRest(_mul: number) {}
+
+  private addsDone = false;
+
+  /** Rất khó: 2 quái vùng (cận chiến + đánh xa) xuất hiện ở mép phòng, xa người chơi, khi boss sang giai đoạn 2. */
+  private spawnAdds(w: World) {
+    const count = Math.max(this.difficulty === 'very_hard' ? 2 : 0, this.partyAdds);
+    if (count === 0 || this.addsDone) return;
+    this.addsDone = true;
+    const defs = [...w.content.enemies.values()].filter((e) => e.regionId === this.spec.regionId);
+    const pick = Array.from({ length: count }, (_, i) => defs.find((e) => e.role === (i % 2 === 0 ? 'melee' : 'ranged'))).filter((e) => !!e);
+    const hs = w.heroes.map((x) => x.pos);
+    const spots: Vec[] = [];
+    for (let ty = 1; ty < w.grid.h - 1; ty++)
+      for (let tx = 1; tx < w.grid.w - 1; tx++) {
+        const c = { x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE };
+        if (w.grid.isSolid(tx, ty) || w.isSoftWall(tx, ty) || hs.some((h) => Math.hypot(c.x - h.x, c.y - h.y) < 5 * TILE) || Math.hypot(c.x - this.pos.x, c.y - this.pos.y) < 3 * TILE) continue;
+        if (![[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => !w.grid.isSolid(tx + dx!, ty + dy!))) continue;
+        spots.push(c);
+      }
+    pick.forEach((def, i) => {
+      const s = spots[Math.floor(((i + 0.5) / pick.length) * spots.length)];
+      if (!s) return;
+      const e = w.spawnEnemy(def.id, Grid.tileOf(s.x), Grid.tileOf(s.y));
+      e.aggro = true;
+      w.emit({ type: 'bossFx', fx: 'adds', x: s.x, y: s.y });
+    });
+  }
+
+  /** Bài tập riêng của hình vọng (SQ-CANH-02/03/04, `echoTrials.ts`). */
+  trial: EchoTrial | null = null;
+
+  /** Biến thể hình vọng: nhịp nhanh hơn (rút quãng nghỉ), KHÔNG rút ngắn báo trước (M4: độ khó cao); kèm bài tập theo nhiệm vụ. */
+  makeEcho(w?: World, questId?: string) {
+    this.echo = true;
+    if (w && questId) this.trial = echoTrialFor(questId, w, this);
+  }
+
+  /** Đồ vật phòng boss + của bài tập (lớp hiển thị gọi hàm này). */
+  allProps(w: World): BossProp[] {
+    const own = this.props(w);
+    return this.trial && this.alive ? [...own, ...this.trial.props(w, this)] : own;
+  }
+
+  /** Gợi ý HUD: bài tập đang báo trước thì ưu tiên. */
+  allTip(w: World): string | null {
+    return (this.trial && this.alive && this.state !== 'dormant' ? this.trial.tip(w, this) : null) ?? this.tip(w);
+  }
+
+  /** Gợi ý bot: bài tập đang cần (che gương, trú mưa, mở cửa) thì ưu tiên. */
+  hint(w: World, h: Hero = w.hero): { goal: Vec; interact?: boolean; attack?: Vec; hold?: boolean } | null {
+    const t = this.trial && this.state !== 'dormant' ? this.trial.botHint(w, this, h) : null;
+    return t ?? this.botHint?.(w, h) ?? null;
   }
 
   get alive() {
@@ -106,12 +232,19 @@ export abstract class BossBase {
     } else this.facing4 = this.facing.y < 0 ? 'up' : 'down';
   }
 
+  /** Mục tiêu hiện tại của boss (một mình = anh hùng duy nhất). Đòn nhắm (húc, mưa, tia) hướng vào bé này; đòn vùng trúng MỌI bé trong hình. */
+  target(w: World): Hero {
+    return w.pickTarget(this.pos, this, 0);
+  }
+
   faceHero(w: World) {
-    this.face(w.hero.pos.x - this.pos.x, w.hero.pos.y - this.pos.y);
+    const h = this.target(w);
+    this.face(h.pos.x - this.pos.x, h.pos.y - this.pos.y);
   }
 
   distToHero(w: World) {
-    return Math.hypot(w.hero.pos.x - this.pos.x, w.hero.pos.y - this.pos.y);
+    const h = this.target(w);
+    return Math.hypot(h.pos.x - this.pos.x, h.pos.y - this.pos.y);
   }
 
   /** Mốc HP của pha hiện tại (để về chỗ không mất tiến độ). */
@@ -120,23 +253,29 @@ export abstract class BossBase {
   }
 
   /** Nhận đòn; trả về sát thương thực (0 nếu bất tử). */
-  takeHit(w: World, atk: number): number {
+  takeHit(w: World, atk: number, seat = 0): number {
     if (this.invulnerable) return 0;
-    const dmg = Math.round(mitigate(atk, this.def) * (this.exposed ? this.spec.exposedDamageMul : 1));
+    if (this.shieldBlocks(w, w.heroes[seat] ?? w.hero)) {
+      w.emit({ type: 'bossFx', fx: 'shield_block', x: this.pos.x + this.facing.x * this.radius, y: this.pos.y + this.facing.y * this.radius });
+      return 0; // nơi gọi phát 'blocked'
+    }
+    const dmg = Math.round(mitigate(atk, this.def) * (this.exposed ? this.spec.exposedDamageMul : 1) * (this.trial?.damageMul(w, this) ?? 1));
     this.hp = Math.max(0, this.hp - dmg);
     this.onHit(w);
     if (this.hp <= 0) {
       this.set('defeated', w.time);
       w.clearDangers(this);
       this.onDefeated(w);
-      w.emit({ type: 'bossDefeated', bossId: this.spec.id, spawnId: this.spawnId, level: this.level, x: this.pos.x, y: this.pos.y });
+      w.emit({ type: 'bossDefeated', bossId: this.spec.id, spawnId: this.spawnId, level: this.level, x: this.pos.x, y: this.pos.y, ...(this.difficulty !== 'medium' ? { difficulty: this.difficulty } : {}), seat, credit: w.creditSeats(this.pos, seat) });
     } else {
       const next = this.spec.phases[this.phase - 1];
       if (next !== undefined && this.hp <= this.maxHp * next) {
         this.phase++;
         w.clearDangers(this);
+        this.extra?.cancel();
         this.set('phase_change', w.time, this.spec.phaseChangeMs);
         w.emit({ type: 'bossPhase', phase: this.phase });
+        if (this.phase === 2) this.spawnAdds(w);
       }
     }
     return dmg;
@@ -148,11 +287,12 @@ export abstract class BossBase {
       case 'defeated':
         return;
       case 'dormant': {
-        const h = w.hero;
-        if (h.state !== 'down' && this.distToHero(w) < this.spec.aggroTiles * TILE && w.grid.lineOfSight(this.pos.x, this.pos.y, h.pos.x, h.pos.y)) {
+        // Thức khi BẤT KỲ bé còn đứng thấy được trong tầm.
+        const seen = w.targetPool.some((h) => h.state !== 'down' && Math.hypot(h.pos.x - this.pos.x, h.pos.y - this.pos.y) < this.spec.aggroTiles * TILE && w.grid.lineOfSight(this.pos.x, this.pos.y, h.pos.x, h.pos.y));
+        if (seen) {
           this.set('recover', now, 1200); // "thức dậy" — chưa đánh ngay
           this.onAwake(w);
-          w.emit({ type: 'bossAwake', name: this.spec.name });
+          w.emit({ type: 'bossAwake', name: this.displayName });
         }
         return;
       }
@@ -163,10 +303,12 @@ export abstract class BossBase {
         }
         return;
     }
-    if (w.hero.state === 'down') {
+    if (w.targetPool.every((h) => h.state === 'down')) {
       if (this.state !== 'idle') this.set('idle', now);
       return;
     }
+    this.trial?.update(w, this);
+    this.extra?.update(w, this);
     this.act(w, dt);
   }
 
@@ -181,7 +323,10 @@ export abstract class BossBase {
     this.pos = { ...this.home };
     this.prev = { ...this.home };
     this.hp = this.phaseHp();
+    this.targetSeat = -1;
+    this.extra?.cancel();
     this.set('dormant', now);
+    this.trial?.onReset();
     this.onReset();
   }
 
@@ -193,7 +338,42 @@ export abstract class BossBase {
   }
 
   /** Gợi ý cho bot test: tới điểm nào / tương tác / đánh vật gì (boss có cơ chế phòng). */
-  botHint?(w: World): { goal: Vec; interact?: boolean; attack?: Vec } | null;
+  botHint?(w: World, h: Hero): { goal: Vec; interact?: boolean; attack?: Vec; hold?: boolean } | null;
+
+  /** Đồ vật phòng boss để vẽ (mặc định không có). */
+  props(_w: World): BossProp[] {
+    return [];
+  }
+
+  /** Giới hạn tầm nhìn (ô) khi phòng tối/sương; null = không giới hạn. */
+  visionCap(_w: World): number | null {
+    return null;
+  }
+
+  /** Nguồn sáng thêm (đèn đã thắp). */
+  lights(_w: World): { pos: Vec; radius: number }[] {
+    return [];
+  }
+
+  /** Vận tốc (px/s) kéo anh hùng `h` (sàn xoay…); null = không. Tính riêng từng bé theo vị trí của bé. */
+  heroPush(_w: World, _h: Hero): Vec | null {
+    return null;
+  }
+
+  /** Khiên chặn đòn của người chơi (VD đánh từ phía trước). */
+  protected shieldBlocks(_w: World, _attacker: Hero): boolean {
+    return false;
+  }
+
+  /** Hệ số tốc độ người chơi tại điểm p (bùn tím…). */
+  heroSpeedMul(_w: World, _p: Vec): number {
+    return 1;
+  }
+
+  /** Dòng gợi ý cơ chế cho HUD (VD "Giẫm công tắc cùng hàng ray!"). */
+  tip(_w: World): string | null {
+    return null;
+  }
 
   /** Hành vi theo trạng thái riêng (đã lọc ngủ/biến hình/hạ/người chơi bị hạ). */
   protected abstract act(w: World, dt: number): void;
@@ -203,9 +383,12 @@ export abstract class BossBase {
   protected onDefeated(_w: World) {}
   /** Vừa sang pha mới (sau biến hình) — đổi phòng, bật vùng chậm… */
   protected onPhase(_w: World, _phase: number) {}
+  /** Biến thể độ khó cao: module chỉnh đòn riêng (thêm lượt bổ nhào, nhịp tường…). */
+  protected onDifficulty(_w: World, _d: BossDifficulty) {}
   protected onReset() {}
 }
 
+type PartyBossRow = { bossHpMul: number; bossDamageMul: number; bossRestMul: number; bossAdds: number; bossExtraPatterns: number };
 type BossCtor = new (level: number, pos: Vec, spawnId: string) => BossBase;
 const REGISTRY = new Map<string, { def: BossDef; ctor: BossCtor }>();
 
@@ -213,10 +396,25 @@ export function registerBoss(def: BossDef, ctor: BossCtor) {
   REGISTRY.set(def.id, { def, ctor });
 }
 
-export function createBoss(id: string, level: number, pos: Vec, spawnId: string): BossBase {
+export function createBoss(id: string, level: number, pos: Vec, spawnId: string, scale?: { hp: number; atk: number; def: number }, party?: PartyBossRow): BossBase {
   const b = REGISTRY.get(id);
   if (!b) throw new Error(`Boss chưa đăng ký: ${id}`);
-  return new b.ctor(level, pos, spawnId);
+  const boss = new b.ctor(level, pos, spawnId);
+  // Hệ số cân bằng từ content (combat.bossScale — ghi đè được lúc chạy, Docs/balance/BALANCE.md).
+  if (scale) {
+    const m = boss as { hp: number; maxHp: number; atk: number; def: number };
+    m.hp = m.maxHp = Math.round(m.maxHp * scale.hp);
+    m.atk = Math.round(m.atk * scale.atk);
+    m.def = Math.round(m.def * scale.def);
+  }
+  // Cân bằng theo số người: dày máu/đòn thêm và mẫu đòn phối hợp. Hàng n = 1 (nhân 1, 0 mẫu) không đổi gì.
+  if (party) {
+    const m = boss as { hp: number; maxHp: number; atk: number };
+    if (party.bossHpMul !== 1) m.hp = m.maxHp = Math.round(m.maxHp * party.bossHpMul);
+    if (party.bossDamageMul !== 1) m.atk = Math.round(m.atk * party.bossDamageMul);
+    boss.applyParty(party);
+  }
+  return boss;
 }
 
 export function bossDef(id: string): BossDef | undefined {

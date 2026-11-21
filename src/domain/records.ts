@@ -9,7 +9,8 @@ export const SAVE_VERSION = 2;
 export const Gender = z.enum(['male', 'female']);
 export type Gender = z.infer<typeof Gender>;
 
-export const PetId = z.enum(['drone', 'fox', 'turtle']);
+/** Mã pet (danh sách ở content `pets.json`; lệnh pet.choose kiểm mã có thật). */
+export const PetId = z.string().min(1);
 export type PetId = z.infer<typeof PetId>;
 
 /** Tự bán: MẶC ĐỊNH TẮT; chỉ cho phép Thường/Tốt (Input 14.3). */
@@ -39,6 +40,21 @@ export const CharacterRecord = z.object({
   updatedAt: z.number(),
   contentVersion: z.number().int(),
   autosell: AutoSellPolicy,
+  /** Chỉ số cộng thêm từ cheat/kiểm thử (phẳng). Vắng = không có. */
+  cheatStats: z.partialRecord(z.enum(['hp', 'mana', 'atk', 'def', 'speed']), z.number()).optional(),
+  /** Ngoại hình pet đang dùng (mã trong pets.json → skins; cần cờ mở khóa). Vắng = mặc định. */
+  petSkin: z.string().optional(),
+  /** Tên tự đặt cho xe hàng (thẻ tên xe — SQ-BUON-01). */
+  cartName: z.string().max(16).optional(),
+  /** Tổng thời gian đã chơi (ms) — hiện ở màn chọn người chơi. Vắng = 0 (save cũ). */
+  playMs: z.number().int().min(0).optional(),
+  /** Tổng số đom đóm nhận ở thẻ cuối chuyến (0–3 mỗi chuyến). Vắng = 0 (save cũ). */
+  fireflies: z.number().int().min(0).optional(),
+  /** Sổ Quái (đợt 3A): số quái hạ theo mã loài / số tinh anh hạ. Vắng = 0 (save cũ). Thuần trang trí. */
+  kills: z.record(z.string(), z.number().int().min(0)).optional(),
+  eliteKills: z.record(z.string(), z.number().int().min(0)).optional(),
+  /** Điểm chiến công theo pet (đợt 3A) → chặng "ánh sáng" 0–3. Vắng = 0 (save cũ). */
+  petDeeds: z.record(z.string(), z.number().int().min(0)).optional(),
 });
 export type CharacterRecord = z.infer<typeof CharacterRecord>;
 
@@ -56,6 +72,8 @@ export const ItemRecord = z.object({
   rarity: RarityId,
   slot: SlotId,
   setId: z.string().nullable(),
+  /** Tên phiên bản của quà mốc (vd "Mầm Sáng") — hiện sau tên món. */
+  title: z.string().optional(),
   /** Thuộc tính thực tế đã sinh — không tính lại khi cân bằng đổi (Input 20.3). */
   stats: z.array(StatLine),
   /** Thuộc tính phụ (0–4 theo độ hiếm). */
@@ -68,6 +86,8 @@ export const ItemRecord = z.object({
   /** Người chơi đánh dấu "không cần" → bỏ bảo vệ theo nguồn (Input 14.4). */
   junk: z.boolean(),
   isNew: z.boolean(),
+  /** Viền lấp lánh (rèn theo nhịp 3/3) — chỉ để ngắm, không đổi chỉ số hay giá. Vắng = không. */
+  sparkle: z.boolean().optional(),
   state: z.enum(['OWNED', 'SOLD']),
   acquiredAt: z.number(),
 });

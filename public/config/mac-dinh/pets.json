@@ -1,0 +1,79 @@
+{
+  "minLevel": 10,
+  "pets": [
+    {
+      "id": "drone",
+      "name": "Drone Đom Đóm",
+      "move": "Bay ngang vai, đi xuyên góc tường — bám sát nhất.",
+      "color": "#9BFF3C",
+      "speed": 260,
+      "light": 2.5,
+      "flies": true,
+      "side": 0.6,
+      "behind": 0.7,
+      "headY": -58
+    },
+    {
+      "id": "fox",
+      "name": "Cáo Máy Đèn Lồng",
+      "move": "Chạy bốn chân theo bạn; lạc xa thì hóa vệt sáng bắt kịp.",
+      "color": "#FF7A1A",
+      "speed": 250,
+      "light": 2.5,
+      "flies": false,
+      "side": 0,
+      "behind": 1,
+      "headY": -52
+    },
+    {
+      "id": "turtle",
+      "name": "Rùa Pha Lê Hộ Tống",
+      "move": "Lơ lửng trôi chậm bên cạnh — vùng sáng rộng nhất.",
+      "color": "#C08BFF",
+      "speed": 150,
+      "light": 3.5,
+      "flies": false,
+      "side": 1,
+      "behind": 0.2,
+      "headY": -50
+    },
+    {
+      "id": "titach",
+      "name": "Tí Tách",
+      "move": "Đốm sáng cánh lá bay trước mặt bạn nửa bước, như đang dẫn đường.",
+      "color": "#FFD23F",
+      "speed": 280,
+      "light": 3,
+      "flies": true,
+      "side": 0.3,
+      "behind": -0.7,
+      "headY": -58
+    }
+  ],
+  "skins": [
+    {
+      "id": "leaf",
+      "name": "Lá Non",
+      "tint": "#B8FF8A",
+      "flag": "pet_skin:leaf"
+    },
+    {
+      "id": "mist",
+      "name": "Sương Nhẹ",
+      "tint": "#BFF7EE",
+      "flag": "pet_skin:mist"
+    },
+    {
+      "id": "gear",
+      "name": "Bánh Răng Nhỏ",
+      "tint": "#E8B070",
+      "flag": "pet_skin:gear"
+    },
+    {
+      "id": "sunmoon",
+      "name": "Nhật Nguyệt",
+      "tint": "#FFE7A0",
+      "flag": "pet_skin:sunmoon"
+    }
+  ]
+}

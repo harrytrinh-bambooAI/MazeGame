@@ -170,12 +170,12 @@ const goggles = (c, s) =>
 function human(n, s) {
   const up = (...c) => G(`translate(0,${f1(s.bob)})`, ...c);
   const head = G(rotAt(s.head, 0, -212), face(n, s), n.head(s));
-  return frameSvg(
+  const body =
     (n.back ? up(n.back(s)) : '') +
-      legs(n) +
-      (n.skirt ? up(n.skirt(s)) : '') +
-      up(torso(n, s), pads(n), n.armL ? n.armL(s) : armL(n, s), n.armR ? n.armR(s) : armR(n, s), head, n.front ? n.front(s) : ''),
-  );
+    legs(n) +
+    (n.skirt ? up(n.skirt(s)) : '') +
+    up(torso(n, s), pads(n), n.armL ? n.armL(s) : armL(n, s), n.armR ? n.armR(s) : armR(n, s), head, n.front ? n.front(s) : '');
+  return frameSvg(n.scale ? G(`scale(${n.scale})`, body) : body, 62 * (n.scale ?? 1));
 }
 
 // ───────────────────────── 6 NPC ─────────────────────────
@@ -403,11 +403,250 @@ function bin(s) {
   return frameSvg(G(`scale(${f1(k)})`, treads, G(`translate(0,${f1(bob)})`, armLs, body, armRs, head)), 58 * k);
 }
 
+// ───────────────────────── NPC vùng (Đầm Lầy Sương · Thành Cổ · Lâu Đài · Gấu Rêu) ─────────────────────────
+const MIST = '#BFF7EE';
+const SWAMP_PINK = '#FF4D8D';
+/** Đèn sương lục giác treo (Bà Sậy): quầng trắng-ngọc, nhịp sáng theo s.pulse. */
+const mistLamp = (s, x, y, r = 20) =>
+  L(`M${x} ${y - r - 26} L${x} ${y - r - 6}`, '#3E4659', 5) +
+  glow(x, y, r * 2 + 6 * s.pulse, MIST, 0.45 + 0.3 * s.pulse) +
+  P(`M${x - r * 0.7} ${y - r - 8} L${x + r * 0.7} ${y - r - 8} L${x + r * 0.5} ${y - r + 2} L${x - r * 0.5} ${y - r + 2} Z`, '#5B6478', 3) +
+  P(hexD(x, y, r), '#2E6A5A', 4) +
+  P(hexD(x, y, r * 0.66), MIST, 3) +
+  P(hexD(x, y, r * 0.28), '#FFFFFF', 0) +
+  P(`M${x - r * 0.5} ${y + r + 2} L${x + r * 0.5} ${y + r + 2} L${x} ${y + r + 12} Z`, '#5B6478', 3);
+
+// Bà Sậy · giữ bến Bến Sậy (Đầm Lầy Sương): nón sậy rộng vành thép, tóc bạc búi, đèn sương, sào chống đầu tấm thép.
+NPCS.say = {
+  body: ['#2E6A5A', '#1F4A40', '#3E7F6C'],
+  accent: SWAMP_PINK,
+  skin: '#E0B48E',
+  skinD: '#C49470',
+  brow: '#C9D1DE',
+  pads: ['#8C97AD', '#DDE6F5', '#5B6478', '#8C97AD'],
+  // Váy dài + 2 nẹp thép tấm (đồ nghề đò).
+  skirt: () =>
+    P('M-46 -116 L46 -116 L60 -34 L-60 -34 Z', '#1F4A40') +
+    P('M0 -116 L46 -116 L60 -34 L0 -34 Z', '#000000', 0, ' opacity="0.22"') +
+    P('M-56 -62 L56 -62 L59 -44 L-59 -44 Z', '#8C97AD', 3) +
+    L('M-50 -53 L-34 -53 M-12 -53 L12 -53 M34 -53 L50 -53', '#5B6478', 3) +
+    L('M-60 -36 L60 -36', SWAMP_PINK, 4),
+  armL: (s) => armL(NPCS.say, s, G('translate(-68 -104)', mistLamp(s, 0, 40))),
+  // Sào chống: cán thép dài chạm đất, đầu dưới là tấm thép phẳng (mái chèo), nút hồng.
+  armR: (s) =>
+    G(rotAt(s.armR * 0.5, ...SH_R),
+      P('M82 -176 L56 -180 L56 -128 L80 -124 Z', '#1F4A40') +
+      G('translate(76 -116) rotate(4)',
+        P('M-5 112 L5 112 L6 -200 L-6 -200 Z', '#5B6478', 4) +
+        P('M-16 112 L16 112 L14 150 L-14 150 Z', '#8C97AD', 4) +
+        L('M-8 122 L8 122 M-8 134 L8 134', '#5B6478', 3) +
+        P(hexD(0, -206, 9), SWAMP_PINK, 3) +
+        L('M-4 -150 L-4 -90', '#DDE6F5', 2.5)) +
+      P('M86 -132 L52 -136 L50 -104 L84 -100 Z', '#5B6478')),
+  head: (s) =>
+    // tóc bạc búi hai bên mặt
+    P('M-40 -270 L-46 -238 L-34 -246 Z', '#C9D1DE', 3) + P('M40 -270 L46 -238 L34 -246 Z', '#C9D1DE', 3) +
+    L('M-30 -238 L-22 -234 M30 -238 L22 -234', '#B98258', 2.5) +
+    // nón sậy: chóp nón rộng + vạch đan + vành thép + phù hiệu hồng
+    P('M-98 -268 L0 -336 L98 -268 L70 -258 L-70 -258 Z', '#C9A86A') +
+    P('M0 -336 L98 -268 L70 -258 L0 -258 Z', '#9C7E45', 0, ' opacity="0.7"') +
+    L('M-60 -268 L-10 -322 M-30 -264 L0 -330 M0 -260 L10 -322 M30 -264 L30 -310 M60 -268 L46 -296', '#8A6A35', 2.5) +
+    L('M-98 -268 L-70 -258 L70 -258 L98 -268', '#8C97AD', 6) +
+    P(hexD(0, -282, 8), SWAMP_PINK, 2.5, ` opacity="${f1(0.75 + 0.25 * s.pulse)}"`),
+};
+
+// Miên · giữ trạm tiếp tế đầm lầy: áo mưa choàng vai, ba lô thùng tiếp tế cao quá đầu, bộ đàm (đèn hồng).
+NPCS.mien = {
+  body: ['#3B4566', '#2A3150', '#4A5578'],
+  accent: SWAMP_PINK,
+  back: () =>
+    // ba lô khung thép + thùng hàng + cuộn lều trên đỉnh
+    P('M-62 -300 L62 -300 L66 -150 L-66 -150 Z', '#6B4A3A') +
+    P('M0 -300 L62 -300 L66 -150 L0 -150 Z', '#000000', 0, ' opacity="0.22"') +
+    L('M-62 -260 L62 -260', '#FF7A1A', 6) +
+    P('M-70 -330 L70 -330 L70 -300 L-70 -300 Z', '#2E6A5A', 4) +
+    L('M-40 -330 L-40 -300 M40 -330 L40 -300', '#1F4A40', 3) +
+    L('M-58 -310 L-58 -150 M58 -310 L58 -150', '#5B6478', 5),
+  armL: (s) => armL(NPCS.mien, s),
+  // Tay phải cầm bộ đàm sát mặt khi nói, buông xuống khi đứng.
+  armR: (s) => {
+    const talk = s.clip === 'talk';
+    const led = talk ? [1, 0.4, 1, 0.6][s.i] : 0.4 + 0.4 * s.pulse;
+    const radio = G('translate(68 -116)',
+      L('M10 -30 L16 -70', '#232A45', 4) + P(hexD(16, -72, 4), SWAMP_PINK, 2) +
+      P('M-8 -34 L18 -34 L18 6 L-8 6 Z', '#232A45', 4) +
+      P('M-3 -28 L13 -28 L13 -16 L-3 -16 Z', '#2DE2FF', 0, ` opacity="${f1(0.5 + 0.4 * led)}"`) +
+      L('M-2 -8 L12 -8 M-2 -2 L12 -2', '#5B6478', 2.5) +
+      glow(10, -40, 8, SWAMP_PINK, 0.7 * led));
+    return G(rotAt(talk ? -38 + s.armR * 0.4 : 0, ...SH_R),
+      P('M82 -176 L56 -180 L56 -128 L80 -124 Z', NPCS.mien.body[1]) + P('M86 -132 L52 -136 L50 -104 L84 -100 Z', '#5B6478') + radio);
+  },
+  // Áo mưa choàng vai (xanh rêu bóng, viền hồng) — phủ vai & bắp tay.
+  front: (s) =>
+    P('M-100 -170 L-44 -206 L0 -198 L44 -206 L100 -170 L90 -150 L50 -164 L0 -156 L-50 -164 L-90 -150 Z', '#3E8C78') +
+    P('M0 -198 L44 -206 L100 -170 L90 -150 L50 -164 L0 -156 Z', '#000000', 0, ' opacity="0.2"') +
+    L('M-90 -150 L-50 -164 L0 -156 L50 -164 L90 -150', SWAMP_PINK, 4, ` opacity="${f1(0.8 + 0.2 * s.pulse)}"`) +
+    L('M-80 -178 L-40 -196', '#9FE8D4', 3, ' opacity="0.7"') +
+    P(hexD(0, -186, 7), '#DDE6F5', 2.5),
+  head: (s) =>
+    // mũ trùm áo mưa bỏ xuống sau gáy + tóc ngắn + kẹp tóc hồng
+    P('M-50 -244 L-56 -274 L-30 -300 L30 -300 L56 -274 L50 -244 L36 -264 L-36 -264 Z', '#3E8C78', 4) +
+    hairSpike('#2A1E3A') +
+    P(hexD(32, -290, 6), SWAMP_PINK, 2.5, ` opacity="${f1(0.8 + 0.2 * s.pulse)}"`),
+};
+
+// Người Giữ Lối · Lâu Đài Nhật Nguyệt: giáp đá trắng viền vàng, áo choàng nửa mặt trời / nửa mặt trăng,
+// mũ trụ mào nhật-nguyệt, gậy đỉnh vòng. Cao hơn người ~12%; uy nghi, không phản diện (mắt thường, không đỏ).
+const SUN = '#FFB627', SUN_D = '#E07A10', MOON = '#2B1E6B', MOON_L = '#4A3AA0', GOLD = '#E6B84A';
+NPCS.guardian = {
+  scale: 1.12,
+  body: ['#E6E9F5', '#B9BFD3', '#F4F6FC'],
+  accent: GOLD,
+  buckle: GOLD,
+  boot: [GOLD, '#B88A2A'],
+  leg: '#B9BFD3',
+  legD: '#8E97A8',
+  pads: [GOLD, '#FFF1C2', '#B88A2A', GOLD],
+  back: (s) =>
+    // nửa trái mặt trời (vàng cam, tia) · nửa phải mặt trăng (chàm, sao)
+    P('M0 -210 L-90 -204 L-108 -40 L-60 -20 L0 -30 Z', SUN) +
+    L('M-20 -190 L-70 -60 M-44 -196 L-96 -80 M-8 -150 L-30 -40', SUN_D, 5) +
+    P('M0 -210 L90 -204 L108 -40 L60 -20 L0 -30 Z', MOON) +
+    P('M62 -150 A22 22 0 1 0 84 -112 A16 16 0 1 1 62 -150 Z', '#DDE6F5', 2.5) +
+    P(hexD(40, -80, 5), '#FFF1C2', 0, ` opacity="${f1(0.6 + 0.4 * s.pulse)}"`) +
+    P(hexD(76, -60, 4), '#FFF1C2', 0, ` opacity="${f1(1 - 0.4 * s.pulse)}"`) +
+    L('M-108 -40 L-60 -20 L0 -30 L60 -20 L108 -40', GOLD, 5),
+  skirt: () =>
+    P('M-48 -116 L48 -116 L58 -56 L-58 -56 Z', '#E6E9F5') +
+    P('M0 -116 L48 -116 L58 -56 L0 -56 Z', '#B9BFD3', 0) +
+    L('M-58 -56 L58 -56 M0 -114 L0 -58', GOLD, 4.5),
+  armL: (s) => armL(NPCS.guardian, s),
+  // Gậy cao: cán đồng-vàng, đỉnh là vòng tròn ôm đĩa nhật-nguyệt.
+  armR: (s) =>
+    G(rotAt(s.armR * 0.4, ...SH_R),
+      P('M82 -176 L56 -180 L56 -128 L80 -124 Z', '#B9BFD3') +
+      G('translate(70 -116)',
+        P('M-5 112 L5 112 L5 -176 L-5 -176 Z', '#B88A2A', 4) +
+        glow(0, -206, 30 + 6 * s.pulse, '#FFF1C2', 0.35 + 0.3 * s.pulse) +
+        `<circle cx="0" cy="-206" r="28" fill="none" stroke="${INK}" stroke-width="${f1(13 * K)}"/>` +
+        `<circle cx="0" cy="-206" r="28" fill="none" stroke="${GOLD}" stroke-width="${f1(6.5 * K)}"/>` +
+        P('M0 -220 A14 14 0 0 0 0 -192 Z', SUN, 3) + P('M0 -220 A14 14 0 0 1 0 -192 Z', MOON_L, 3) +
+        P('M-12 -176 L12 -176 L8 -168 L-8 -168 Z', GOLD, 3)) +
+      P('M86 -132 L52 -136 L50 -104 L84 -100 Z', '#B9BFD3')),
+  head: (s) =>
+    // mũ trụ đá trắng: chụp đầu + má che + mào nửa mặt trời / nửa trăng khuyết
+    P('M-46 -250 L-48 -290 L-26 -316 L26 -316 L48 -290 L46 -250 L36 -262 L36 -276 L-36 -276 L-36 -262 Z', '#E6E9F5') +
+    P('M0 -316 L26 -316 L48 -290 L46 -250 L36 -262 L36 -276 L0 -276 Z', '#B9BFD3', 0) +
+    L('M-48 -290 L-26 -316 L26 -316 L48 -290', GOLD, 4) +
+    L('M-36 -276 L36 -276', GOLD, 4) +
+    glow(0, -322, 18, '#FFF1C2', 0.3 + 0.3 * s.pulse) +
+    P('M0 -342 A20 20 0 0 0 0 -302 Z', SUN, 3.5) + P('M0 -342 A20 20 0 0 1 0 -302 L0 -310 A12 12 0 0 0 0 -334 Z', MOON_L, 3.5) +
+    P(hexD(0, -322, 4), '#FFFFFF', 0),
+};
+
+// Ốc Vít · robot nhỏ Thành Cổ: đầu là mũ đinh vít (rãnh chữ thập), thân đồng thau, mắt cyan tròn, chìa vặn dây cót sau lưng (quay).
+function ocvit(s) {
+  const k = 0.95;
+  const bob = s.bob * 0.6;
+  const BR = '#C98A3A', BR_D = '#8A5222', BR_L = '#E8B070';
+  // chìa dây cót: 2 tai nhìn từ trước, độ dày theo góc quay
+  const turn = [1, 0.55, 0.15, 0.55][s.i];
+  const key =
+    L('M30 -96 L74 -96', '#5B6478', 7) +
+    P(`M74 -96 L${f1(84)} ${f1(-96 - 26 * turn)} L96 ${f1(-96 - 22 * turn)} L90 -96 L96 ${f1(-96 + 22 * turn)} L84 ${f1(-96 + 26 * turn)} Z`, BR_L, 4);
+  const feet =
+    P('M-36 -30 L-10 -30 L-8 0 L-42 0 Z', BR_D) + P('M36 -30 L10 -30 L8 0 L42 0 Z', BR_D) +
+    L('M-36 -22 L-12 -22 M36 -22 L12 -22', '#5B6478', 3);
+  const body =
+    P('M-46 -126 L46 -126 L54 -78 L40 -30 L-40 -30 L-54 -78 Z', BR) +
+    P('M0 -126 L46 -126 L54 -78 L40 -30 L0 -30 Z', BR_D, 0, ' opacity="0.55"') +
+    L('M-38 -118 L-8 -118', '#FFE0B0', 3, ' opacity="0.8"') +
+    [[-36, -110], [36, -110], [-30, -42], [30, -42]].map(([x, y]) => P(hexD(x, y, 4), '#5B6478', 2)).join('') +
+    // đồng hồ áp suất cyan ở ngực
+    glow(0, -78, 16 + 4 * s.pulse, '#2DE2FF', 0.4 + 0.3 * s.pulse) +
+    P('M-14 -78 A14 14 0 1 0 14 -78 A14 14 0 1 0 -14 -78 Z', '#0B1030', 3.5) +
+    L(`M0 -78 L${f1(8 * Math.cos(-0.6 - s.i * 0.5))} ${f1(-78 + 8 * Math.sin(-0.6 - s.i * 0.5))}`, '#2DE2FF', 3.5);
+  const armLs = G(rotAt(s.armL, -46, -112),
+    P('M-46 -116 L-72 -100 L-74 -66 L-62 -64 L-60 -92 L-44 -100 Z', '#5B6478', 4) +
+    P('M-80 -66 L-60 -68 L-58 -50 L-70 -44 L-82 -52 Z', BR_L, 3.5));
+  // tay phải cầm tua vít nhỏ, khi nói giơ lên vẫy
+  const armRs = G(rotAt(s.clip === 'talk' ? s.armR * 1.6 : s.joint * 0.5, 46, -112),
+    P('M46 -116 L72 -100 L74 -66 L62 -64 L60 -92 L44 -100 Z', '#5B6478', 4) +
+    P('M80 -66 L60 -68 L58 -50 L70 -44 L82 -52 Z', BR_L, 3.5) +
+    P('M66 -50 L74 -50 L74 -26 L66 -26 Z', '#2DE2FF', 3) + P('M68 -26 L72 -26 L71 -8 L69 -8 Z', '#DDE6F5', 2.5));
+  const eye = s.clip === 'talk' ? [1, 0.75, 1.1, 0.85][s.i] : 1;
+  const head = G(rotAt(s.head * 1.5, 0, -128),
+    P('M-36 -128 L-40 -176 L40 -176 L36 -128 Z', BR) +
+    P('M0 -128 L0 -176 L40 -176 L36 -128 Z', BR_D, 0, ' opacity="0.55"') +
+    // mắt cyan tròn trong hốc thép
+    P('M-20 -152 A20 20 0 1 0 20 -152 A20 20 0 1 0 -20 -152 Z', '#3E4659', 4) +
+    glow(0, -152, 16 * eye, '#2DE2FF', 0.75) +
+    P(`M${f1(-11 * eye)} -152 A${f1(11 * eye)} ${f1(11 * eye)} 0 1 0 ${f1(11 * eye)} -152 A${f1(11 * eye)} ${f1(11 * eye)} 0 1 0 ${f1(-11 * eye)} -152 Z`, '#2DE2FF', 3) +
+    P('M-4 -160 L2 -160 L0 -154 Z', '#FFFFFF', 0) +
+    // mũ đinh vít: đĩa dẹt + rãnh chữ thập
+    P('M-50 -178 A50 16 0 1 0 50 -178 A50 16 0 1 0 -50 -178 Z', '#8C97AD', 5) +
+    P('M-50 -178 A50 16 0 0 0 50 -178 L50 -186 A50 16 0 0 1 -50 -186 Z', '#5B6478', 4) +
+    P('M-50 -186 A50 16 0 1 0 50 -186 A50 16 0 1 0 -50 -186 Z', '#DDE6F5', 5) +
+    L('M-26 -186 L26 -186', INK, 7) + L('M-10 -194 L10 -178', INK, 7));
+  return frameSvg(G(`scale(${k})`, key, feet, G(`translate(0,${f1(bob)})`, armLs, body, armRs, head)), 56 * k);
+}
+
+// Gấu Rêu (dạng NPC làng, đã thanh tẩy): robot gấu giữ đèn, nhỏ hơn boss, rêu xanh trên vai/đầu, kính cyan hiền, đèn lồng trên lưng.
+function bear(s) {
+  const B = { body: '#4A5372', bodyD: '#30374F', head: '#7A849C', headD: '#565F78', headHi: '#C3CBDB', moss: '#3FAF5E', mossD: '#2A7A44', mossHi: '#7FD49A', leg: '#2B3149', foot: '#B4BDCF' };
+  const k = 1.0;
+  const bob = s.bob * 0.8;
+  const lamp = s.clip === 'talk' ? [1, 0.7, 1, 0.8][s.i] : 0.7 + 0.3 * s.pulse;
+  const back =
+    L('M48 -212 L82 -330', INK, 15) + L('M48 -212 L82 -330', '#8C97AD', 7) +
+    glow(86, -350, 34 + 6 * lamp, '#FFD23F', 0.35 + 0.35 * lamp) +
+    P('M72 -384 L100 -384 L96 -374 L76 -374 Z', '#5B6478', 3) +
+    P(hexD(86, -350, 22), '#FFD23F', 4) +
+    P(hexD(86, -350, 12), '#FFF3B0', 0, ` opacity="${f1(0.6 + 0.4 * lamp)}"`) +
+    P(hexD(86, -350, 5), '#FFFFFF', 0);
+  const legs =
+    P('M-70 -76 L-22 -76 L-20 -14 L-72 -14 Z', B.leg) + P('M70 -76 L22 -76 L20 -14 L72 -14 Z', '#1D2236') +
+    P('M-80 -20 L-14 -20 L-12 0 L-84 0 Z', B.foot) + P('M80 -20 L14 -20 L12 0 L84 0 Z', '#7B859B');
+  const body =
+    P('M-92 -226 L92 -226 L102 -128 L82 -66 L-82 -66 L-102 -128 Z', B.body) +
+    P('M0 -226 L92 -226 L102 -128 L82 -66 L0 -66 Z', B.bodyD, 0) +
+    P('M-44 -176 L44 -176 L40 -92 L-40 -92 Z', '#8C97AD', 4) +
+    glow(0, -138, 24 + 5 * s.pulse, '#2DE2FF', 0.4 + 0.3 * s.pulse) +
+    P(hexD(0, -138, 16), '#2DE2FF', 3.5) + P(hexD(0, -138, 7), '#FFFFFF', 0) +
+    // áo rêu choàng vai
+    P('M-102 -228 L-60 -252 L0 -246 L60 -252 L102 -228 L94 -194 L66 -206 L40 -186 L10 -202 L-20 -184 L-50 -204 L-74 -190 L-94 -196 Z', B.moss) +
+    P('M10 -246 L60 -252 L102 -228 L94 -194 L66 -206 L40 -186 L10 -202 Z', B.mossD, 0, ' opacity="0.8"') +
+    L('M-80 -232 L-40 -244', B.mossHi, 4);
+  const arm = (sx, rot, fill) =>
+    G(rotAt(rot, sx * 92, -212),
+      P(`M${sx * 88} -222 L${sx * 128} -204 L${sx * 132} -116 L${sx * 100} -106 L${sx * 92} -160 Z`, fill) +
+      P(`M${sx * 98} -120 L${sx * 136} -124 L${sx * 138} -96 L${sx * 126} -86 L${sx * 112} -96 L${sx * 98} -90 Z`, '#B4BDCF', 4));
+  const mouthOpen = s.clip === 'talk' ? [1, 0.5, 1, 0][s.i] : 0;
+  const head = G(rotAt(s.head, 0, -236),
+    // tai
+    P('M-74 -326 A18 18 0 1 0 -38 -326 A18 18 0 1 0 -74 -326 Z', B.head) + P('M-62 -326 A6 6 0 1 0 -50 -326 A6 6 0 1 0 -62 -326 Z', '#2DE2FF', 2) +
+    P('M38 -326 A18 18 0 1 0 74 -326 A18 18 0 1 0 38 -326 Z', B.headD) + P('M50 -326 A6 6 0 1 0 62 -326 A6 6 0 1 0 50 -326 Z', '#2DE2FF', 2) +
+    P('M-58 -318 L58 -318 L70 -276 L52 -236 L-52 -236 L-70 -276 Z', B.head) +
+    P('M0 -318 L58 -318 L70 -276 L52 -236 L0 -236 Z', B.headD, 0) +
+    // mũ rêu
+    P('M-60 -316 L-40 -334 L0 -340 L40 -334 L60 -316 L44 -306 L20 -314 L-6 -304 L-30 -314 L-50 -304 Z', B.moss, 4) +
+    // kính cyan + mắt cong hiền
+    P('M-50 -296 L50 -296 L46 -274 L-46 -274 Z', '#0B1030', 4) +
+    glow(0, -285, 18, '#2DE2FF', 0.5) +
+    L('M-34 -282 L-26 -290 L-16 -282 M16 -282 L26 -290 L34 -282', '#2DE2FF', 5) +
+    // mõm
+    P('M-26 -272 L26 -272 L22 -242 L-22 -242 Z', B.headHi, 4) +
+    P('M-8 -270 L8 -270 L0 -262 Z', INK, 0) +
+    (mouthOpen ? P(`M-12 -254 L12 -254 L8 ${f1(-254 + 8 * mouthOpen)} L-8 ${f1(-254 + 8 * mouthOpen)} Z`, '#3A1E2A', 2.5) : L('M-12 -252 L0 -248 L12 -252', INK, 4)));
+  return frameSvg(G(`scale(${k})`, legs, G(`translate(0,${f1(bob)})`, back, arm(-1, s.armL, B.body), body, arm(1, s.clip === 'talk' ? s.armR * 1.6 : 0, B.bodyD), head)), 84);
+}
+
 // ───────────────────────── Xuất ─────────────────────────
-const IDS = ['bao', 'thiet', 'hai', 'lan', 'bin', 'da'];
+const IDS = ['bao', 'thiet', 'hai', 'lan', 'bin', 'da', 'say', 'mien', 'ocvit', 'guardian', 'bear'];
+const CUSTOM = { bin, ocvit, bear };
 for (const id of IDS) {
   const atlas = `npc_${id}`;
-  const draw = id === 'bin' ? bin : (s) => human(NPCS[id], s);
+  const draw = CUSTOM[id] ?? ((s) => human(NPCS[id], s));
   const frames = { idle_down: IDLE.map(draw), talk_down: TALK.map(draw) };
   for (const [clip, c] of Object.entries(CLIPS))
     for (const fc of c.facings)

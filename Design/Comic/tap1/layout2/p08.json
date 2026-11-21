@@ -1,0 +1,98 @@
+{
+ "bubbles": [
+  {
+   "who": "BƠ",
+   "color": "#2E9E5B",
+   "text": "Chờ dấu báo tắt đã.",
+   "x": 800,
+   "y": 105,
+   "maxw": 260,
+   "tail": [
+    720,
+    175
+   ]
+  },
+  {
+   "who": "SỮA",
+   "color": "#2F6BFF",
+   "text": "Ừ. Mình thấy rồi.",
+   "x": 30,
+   "y": 105,
+   "maxw": 220,
+   "tail": [
+    290,
+    200
+   ]
+  },
+  {
+   "who": "KEM",
+   "color": "#8A3FE0",
+   "text": "Có mảnh bảng ở kia!",
+   "x": 280,
+   "y": 870,
+   "maxw": 320,
+   "tail": [
+    440,
+    1010
+   ]
+  },
+  {
+   "who": "KEM",
+   "color": "#8A3FE0",
+   "text": "Ai đóng dấu này nhỉ?",
+   "x": 640,
+   "y": 1185,
+   "maxw": 250,
+   "tail": [
+    920,
+    1170
+   ]
+  },
+  {
+   "who": "CÁNH CỬA",
+   "color": "#3A5A9A",
+   "text": "Đóng lại thì sẽ an toàn.",
+   "x": 250,
+   "y": 1340,
+   "maxw": 300,
+   "tail": [
+    190,
+    1400
+   ]
+  },
+  {
+   "who": "CÔ BÔNG (xa)",
+   "color": "#D26A1E",
+   "text": "Có ai không? Giúp cô với!",
+   "x": 720,
+   "y": 1380,
+   "maxw": 320,
+   "tail": [
+    850,
+    1580
+   ]
+  },
+  {
+   "who": "SỮA",
+   "color": "#2F6BFF",
+   "text": "Nhưng ngoài kia vẫn còn người!",
+   "x": 40,
+   "y": 1800,
+   "maxw": 320,
+   "tail": [
+    400,
+    1790
+   ]
+  }
+ ],
+ "sfx": [
+  {
+   "text": "RÈ…",
+   "x": 210,
+   "y": 1520,
+   "size": 75,
+   "rot": -6,
+   "color": "#7FE8FF"
+  }
+ ]
+}

@@ -1,0 +1,238 @@
+{
+  "atlas": "boss_giant_mushroom",
+  "bundle": "mist_swamp",
+  "clips": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 4
+    },
+    "move": {
+      "fps": 10,
+      "loop": true,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 6
+    },
+    "attack": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 4
+    },
+    "stunned": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 4
+    },
+    "phase_change": {
+      "fps": 6,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 6
+    },
+    "defeat": {
+      "fps": 8,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 8
+    },
+    "telegraph_slam": {
+      "fps": 6,
+      "loop": false,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 3
+    },
+    "telegraph_rain": {
+      "fps": 6,
+      "loop": false,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 3
+    },
+    "telegraph_cross": {
+      "fps": 6,
+      "loop": false,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 3
+    },
+    "telegraph_wave": {
+      "fps": 6,
+      "loop": false,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 3
+    },
+    "idle_p2": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 4
+    },
+    "move_p2": {
+      "fps": 10,
+      "loop": true,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 6
+    },
+    "attack_p2": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 4
+    },
+    "stunned_p2": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 4
+    },
+    "telegraph_slam_p2": {
+      "fps": 6,
+      "loop": false,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 3
+    },
+    "telegraph_rain_p2": {
+      "fps": 6,
+      "loop": false,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 3
+    },
+    "telegraph_cross_p2": {
+      "fps": 6,
+      "loop": false,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 3
+    },
+    "telegraph_wave_p2": {
+      "fps": 6,
+      "loop": false,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 3
+    },
+    "idle_p3": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 4
+    },
+    "move_p3": {
+      "fps": 10,
+      "loop": true,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 6
+    },
+    "attack_p3": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 4
+    },
+    "stunned_p3": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 4
+    },
+    "telegraph_slam_p3": {
+      "fps": 6,
+      "loop": false,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 3
+    },
+    "telegraph_rain_p3": {
+      "fps": 6,
+      "loop": false,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 3
+    },
+    "telegraph_cross_p3": {
+      "fps": 6,
+      "loop": false,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 3
+    },
+    "telegraph_wave_p3": {
+      "fps": 6,
+      "loop": false,
+      "facings": [
+        "down",
+        "side"
+      ],
+      "frames": 3
+    }
+  }
+}

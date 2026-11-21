@@ -1,0 +1,124 @@
+// Sprite hoạt họa từ atlas nhân vật/quái (không phải icon): lặp một clip bằng cách đổi khung (CSS background trên atlas của game).
+// Dùng cho Sổ Quái (tem) và các tranh nhỏ khác. Giảm chuyển động → đứng ở khung đầu.
+import { useEffect, useState } from 'preact/hooks';
+import type { AssetManifest } from '@/assets/types';
+
+interface SFrame {
+  url: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  ox: number;
+  oy: number;
+  sw: number;
+  sh: number;
+  sheetW: number;
+  sheetH: number;
+}
+interface Json {
+  frames: Record<string, { frame: { x: number; y: number; w: number; h: number }; spriteSourceSize: { x: number; y: number }; sourceSize: { w: number; h: number } }>;
+  meta: { size: { w: number; h: number } };
+}
+
+const scale = (window.devicePixelRatio ?? 1) >= 1.5 ? '2' : '1';
+/** group → clip → các khung theo thứ tự. */
+const groups = new Map<string, Map<string, SFrame[]>>();
+const pending = new Map<string, Promise<void>>();
+let manifest: Promise<AssetManifest> | null = null;
+
+export function loadGroup(group: string): Promise<void> {
+  if (groups.has(group)) return Promise.resolve();
+  let p = pending.get(group);
+  if (!p) {
+    p = (async () => {
+      try {
+        const m = await (manifest ??= fetch('assets/manifest.json').then((r) => r.json() as Promise<AssetManifest>));
+        const clips = new Map<string, SFrame[]>();
+        for (const a of m.atlases.filter((x) => (x.group ?? x.key) === group)) {
+          const j = (await (await fetch(`assets/${a.json[scale]}`)).json()) as Json;
+          for (const [name, f] of Object.entries(j.frames)) {
+            const i = name.lastIndexOf('/');
+            const clip = name.slice(0, i);
+            const list = clips.get(clip) ?? [];
+            list[Number(name.slice(i + 1))] = {
+              url: `assets/${a.png[scale]}`,
+              ...f.frame,
+              ox: f.spriteSourceSize.x,
+              oy: f.spriteSourceSize.y,
+              sw: f.sourceSize.w,
+              sh: f.sourceSize.h,
+              sheetW: j.meta.size.w,
+              sheetH: j.meta.size.h,
+            };
+            clips.set(clip, list);
+          }
+        }
+        groups.set(group, clips);
+      } catch (e) {
+        console.warn('Không tải được atlas', group, e);
+        groups.set(group, new Map());
+      }
+    })();
+    pending.set(group, p);
+  }
+  return p;
+}
+
+/** Clip đầu tiên có trong atlas (theo thứ tự ưu tiên); chưa tải → null. */
+export function pickClip(group: string, names: string[]): string | null {
+  const g = groups.get(group);
+  return g ? (names.find((n) => g.has(n)) ?? null) : null;
+}
+
+export const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+export function useGroup(group: string): boolean {
+  const [ready, setReady] = useState(groups.has(group));
+  useEffect(() => {
+    let live = true;
+    if (!groups.has(group)) void loadGroup(group).then(() => live && setReady(true));
+    else setReady(true);
+    return () => void (live = false);
+  }, [group]);
+  return ready;
+}
+
+/**
+ * Một clip lặp. `names` = tên clip theo thứ tự ưu tiên; `silhouette` = bóng đen (tem chưa mở).
+ * Hộp vuông `size` px theo khung gốc (128) — chân sprite luôn ở cùng chỗ giữa các clip.
+ */
+export function AtlasSprite({ group, names, size = 96, fps = 6, silhouette = false, loop = true, testid }: { group: string; names: string[]; size?: number; fps?: number; silhouette?: boolean; loop?: boolean; testid?: string }) {
+  const ready = useGroup(group);
+  const [i, setI] = useState(0);
+  const clip = ready ? pickClip(group, names) : null;
+  const frames = clip ? groups.get(group)!.get(clip)!.filter(Boolean) : [];
+  const n = frames.length;
+  useEffect(() => {
+    setI(0);
+    if (n < 2 || reducedMotion()) return;
+    const t = setInterval(() => setI((k) => (loop ? (k + 1) % n : Math.min(k + 1, n - 1))), 1000 / fps);
+    return () => clearInterval(t);
+  }, [group, clip, n, fps, loop]);
+  const f = frames[Math.min(i, n - 1)];
+  const style = { width: `${size}px`, height: `${size}px` };
+  if (!f) return <span class="asprite ph" style={style} data-testid={testid} />;
+  const k = size / f.sw;
+  return (
+    <span class={`asprite ${silhouette ? 'sil' : ''}`} style={style} data-testid={testid} data-clip={clip ?? ''} data-frame={i} aria-hidden="true">
+      <span
+        style={{
+          position: 'absolute',
+          left: `${f.ox * k}px`,
+          top: `${f.oy * k}px`,
+          width: `${f.w * k}px`,
+          height: `${f.h * k}px`,
+          backgroundImage: `url(${f.url})`,
+          backgroundPosition: `${-f.x * k}px ${-f.y * k}px`,
+          backgroundSize: `${f.sheetW * k}px ${f.sheetH * k}px`,
+          backgroundRepeat: 'no-repeat',
+        }}
+      />
+    </span>
+  );
+}

@@ -1,0 +1,15 @@
+[
+  { "id": "bao", "storyId": "bong", "name": "Cô Bông", "role": "Quân nhu · Xe tiếp tế", "label": "Cửa hàng", "service": "shop", "at": [8, 4] },
+  { "id": "thiet", "storyId": "moc", "name": "Bác Mộc", "role": "Thợ rèn · Xưởng", "label": "Xưởng", "service": "craft", "at": [18, 4] },
+  { "id": "hai", "storyId": "lam", "name": "Bác Lâm", "role": "Giữ trạm bản đồ · La Bàn Năm Nhịp", "label": "Nhiệm vụ", "service": "board", "at": [13, 4] },
+  { "id": "lan", "name": "Kỹ sư Lan", "role": "Hướng dẫn", "label": "Hướng dẫn", "service": "help", "at": [8, 13] },
+  { "id": "bin", "name": "Robot Bin", "role": "Tự bán & lịch sử bán", "label": "Tự bán", "service": "bag", "at": [5, 9] },
+  { "id": "pedestal", "name": "Bệ Đồng Hành", "role": "Chọn pet", "label": "", "service": "pet", "at": [20, 14] },
+  { "id": "bear", "storyId": "bear", "name": "Gấu Rêu", "role": "Người canh đèn · Rừng Đom Đóm", "label": "Nhiệm vụ vùng", "service": "region", "region": "forest", "requires": "boss:moss_bear", "at": [10, 2] },
+  { "id": "da", "storyId": "da", "name": "Thợ mỏ Đá", "role": "Mỏ Pha Lê", "label": "Nhiệm vụ vùng", "service": "region", "region": "crystal_mine", "at": [22, 9] },
+  { "id": "say", "storyId": "say", "name": "Bà Sậy", "role": "Bến Sậy · Đầm Lầy Sương", "label": "Nhiệm vụ vùng", "service": "region", "region": "mist_swamp", "at": [17, 16] },
+  { "id": "mien", "storyId": "mien", "name": "Miên", "role": "Trạm tiếp tế Đầm Lầy", "label": "Nhiệm vụ vùng", "service": "region", "region": "mist_swamp", "at": [23, 16] },
+  { "id": "ocvit", "storyId": "ocvit", "name": "Ốc Vít", "role": "Người máy Thành Cổ", "label": "Nhiệm vụ vùng", "service": "region", "region": "gear_citadel", "at": [9, 16] },
+  { "id": "guardian", "storyId": "guardian", "name": "Người Giữ Lối", "role": "Lâu Đài Nhật Nguyệt", "label": "Nhiệm vụ vùng", "service": "region", "region": "sun_moon_castle", "at": [3, 5] },
+  { "id": "titach", "storyId": "titach", "name": "Tí Tách", "role": "Đốm sáng đồng hành", "label": "", "service": "none" }
+]

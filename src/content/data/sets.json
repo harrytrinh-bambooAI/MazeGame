@@ -1,29 +1,66 @@
 [
   {
-    "id": "dawn_guard", "name": "Vệ Binh Bình Minh", "classAffinity": "guardian",
-    "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "shield"],
+    "id": "dawn_guard", "name": "Vệ Binh Bình Minh", "classAffinity": "guardian", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace", "shield"],
     "bonuses": [
-      { "pieces": 2, "text": "Tăng HP", "effects": [{ "stat": "hp", "kind": "pct", "value": 0.08 }] },
-      { "pieces": 4, "text": "Tăng hiệu quả phòng thủ", "effects": [{ "stat": "def", "kind": "pct", "value": 0.12 }] },
-      { "pieces": 6, "text": "Khiên định kỳ khi chịu đòn", "effects": [{ "special": "periodic_shield", "value": 0.1, "cooldownMs": 8000 }] }
+      {"pieces": 2, "text": "Tăng HP", "effects": [{"stat": "hp", "kind": "pct", "value": 0.08}]},
+      {"pieces": 4, "text": "Tăng hiệu quả phòng thủ", "effects": [{"stat": "def", "kind": "pct", "value": 0.12}]},
+      {"pieces": 6, "text": "Khiên định kỳ khi chịu đòn", "effects": [{"special": "periodic_shield", "value": 0.1, "cooldownMs": 8000}]}
     ]
   },
   {
-    "id": "wind_traveler", "name": "Lữ Khách Gió", "classAffinity": "ranger",
-    "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots"],
+    "id": "wind_traveler", "name": "Lữ Khách Gió", "classAffinity": "ranger", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace"],
     "bonuses": [
-      { "pieces": 2, "text": "Tăng cơ động trong giới hạn", "effects": [{ "stat": "speed", "kind": "pct", "value": 0.04 }] },
-      { "pieces": 4, "text": "Tăng hiệu quả đánh xa", "effects": [{ "stat": "rangedDamage", "kind": "pct", "value": 0.1 }] },
-      { "pieces": 6, "text": "Đòn đủ điều kiện xuyên mục tiêu", "effects": [{ "special": "pierce", "value": 0.5, "cooldownMs": 0 }] }
+      {"pieces": 2, "text": "Tăng cơ động trong giới hạn", "effects": [{"stat": "speed", "kind": "pct", "value": 0.04}]},
+      {"pieces": 4, "text": "Tăng hiệu quả đánh xa", "effects": [{"stat": "rangedDamage", "kind": "pct", "value": 0.1}]},
+      {"pieces": 6, "text": "Đòn đủ điều kiện xuyên mục tiêu", "effects": [{"special": "pierce", "value": 0.5, "cooldownMs": 0}]}
     ]
   },
   {
-    "id": "starlight", "name": "Tinh Tú", "classAffinity": "mage",
-    "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots"],
+    "id": "starlight", "name": "Tinh Tú", "classAffinity": "mage", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace"],
     "bonuses": [
-      { "pieces": 2, "text": "Tăng mana", "effects": [{ "stat": "mana", "kind": "pct", "value": 0.12 }] },
-      { "pieces": 4, "text": "Giảm chi phí kỹ năng", "effects": [{ "stat": "skillCost", "kind": "pct", "value": -0.1 }] },
-      { "pieces": 6, "text": "Kỹ năng kích hoạt phép hỗ trợ", "effects": [{ "special": "bonus_spell", "value": 0.3, "cooldownMs": 6000 }] }
+      {"pieces": 2, "text": "Tăng mana", "effects": [{"stat": "mana", "kind": "pct", "value": 0.12}]},
+      {"pieces": 4, "text": "Giảm chi phí kỹ năng", "effects": [{"stat": "skillCost", "kind": "pct", "value": -0.1}]},
+      {"pieces": 6, "text": "Kỹ năng kích hoạt phép hỗ trợ", "effects": [{"special": "bonus_spell", "value": 0.3, "cooldownMs": 6000}]}
+    ]
+  },
+  {
+    "id": "forest_moss", "name": "Hộ Giáp Rêu Sáng", "regionId": "forest", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace"],
+    "bonuses": [
+      {"pieces": 2, "text": "Rễ bền: +6% HP", "effects": [{"stat": "hp", "kind": "pct", "value": 0.06}]},
+      {"pieces": 4, "text": "Vỏ rêu: +8% phòng thủ", "effects": [{"stat": "def", "kind": "pct", "value": 0.08}]},
+      {"pieces": 6, "text": "Rừng thức giấc: +8% HP, +5% tấn công", "effects": [{"stat": "hp", "kind": "pct", "value": 0.08}, {"stat": "atk", "kind": "pct", "value": 0.05}]}
+    ]
+  },
+  {
+    "id": "mine_crystal", "name": "Giáp Khoan Pha Lê", "regionId": "crystal_mine", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace"],
+    "bonuses": [
+      {"pieces": 2, "text": "Vỏ pha lê: +8% phòng thủ", "effects": [{"stat": "def", "kind": "pct", "value": 0.08}]},
+      {"pieces": 4, "text": "Mũi khoan: +6% tấn công", "effects": [{"stat": "atk", "kind": "pct", "value": 0.06}]},
+      {"pieces": 6, "text": "Lăng kính hội tụ: +10% tấn công, +8% mana", "effects": [{"stat": "atk", "kind": "pct", "value": 0.1}, {"stat": "mana", "kind": "pct", "value": 0.08}]}
+    ]
+  },
+  {
+    "id": "swamp_mist", "name": "Giáp Lọc Sương", "regionId": "mist_swamp", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace"],
+    "bonuses": [
+      {"pieces": 2, "text": "Bộ lọc năng lượng: +10% mana", "effects": [{"stat": "mana", "kind": "pct", "value": 0.1}]},
+      {"pieces": 4, "text": "Bước qua sương: +4% tốc độ", "effects": [{"stat": "speed", "kind": "pct", "value": 0.04}]},
+      {"pieces": 6, "text": "Lò phản ứng sạch: +10% HP, +8% phòng thủ", "effects": [{"stat": "hp", "kind": "pct", "value": 0.1}, {"stat": "def", "kind": "pct", "value": 0.08}]}
+    ]
+  },
+  {
+    "id": "citadel_gear", "name": "Giáp Bánh Răng", "regionId": "gear_citadel", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace"],
+    "bonuses": [
+      {"pieces": 2, "text": "Truyền động: +8% tấn công", "effects": [{"stat": "atk", "kind": "pct", "value": 0.08}]},
+      {"pieces": 4, "text": "Khung thép: +10% phòng thủ", "effects": [{"stat": "def", "kind": "pct", "value": 0.1}]},
+      {"pieces": 6, "text": "Lõi quá tải: +12% tấn công, +4% tốc độ", "effects": [{"stat": "atk", "kind": "pct", "value": 0.12}, {"stat": "speed", "kind": "pct", "value": 0.04}]}
+    ]
+  },
+  {
+    "id": "castle_sunmoon", "name": "Giáp Nhật Nguyệt", "regionId": "sun_moon_castle", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace"],
+    "bonuses": [
+      {"pieces": 2, "text": "Ngày và đêm: +8% HP, +8% mana", "effects": [{"stat": "hp", "kind": "pct", "value": 0.08}, {"stat": "mana", "kind": "pct", "value": 0.08}]},
+      {"pieces": 4, "text": "Vành nhật thực: +8% tấn công, +8% phòng thủ", "effects": [{"stat": "atk", "kind": "pct", "value": 0.08}, {"stat": "def", "kind": "pct", "value": 0.08}]},
+      {"pieces": 6, "text": "Bình minh trọn vẹn: +10% HP, +10% tấn công, +10% phòng thủ", "effects": [{"stat": "hp", "kind": "pct", "value": 0.1}, {"stat": "atk", "kind": "pct", "value": 0.1}, {"stat": "def", "kind": "pct", "value": 0.1}]}
     ]
   }
 ]

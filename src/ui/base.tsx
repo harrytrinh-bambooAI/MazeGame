@@ -2,16 +2,23 @@
 // Toàn bộ thao tác bằng bàn phím: ↑↓←→ chọn, Enter bấm, Esc quay lại. Logic nằm ở domain; UI chỉ gọi lệnh.
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import type { App, BaseTab } from '@/app/App';
+import type { CharacterRecord } from '@/domain/records';
 import type { ItemStatId, RarityId, SlotId } from '@/content';
 import { KEEP_REASON_TEXT, previewAutosell, protection } from '@/domain/autosell/autosell';
+import type { CraftResult } from '@/domain/commands/craftCommands';
 import { recipesFor, recipeStatus, WORKSHOP_FLAG, type RecipeStatus } from '@/domain/craft/craft';
 import { BAG_GROUPS, bagCounts, isRecommended, querySales, queryEquipment, queryStacks, type EquipmentFilter } from '@/domain/inventory/query';
 import { characterStats, equipmentBonuses, equippedItems, shieldLocked } from '@/domain/items/equipment';
+import { unlockedSet, unlockLevel, unlockReady } from '@/domain/character/skills';
+import { bookFits, ownsVariant, packSkills, PAGE_KEY, runeKey, runeOf, tierOf, usesVariant, variantOfSkill } from '@/domain/character/skillBooks';
 import { EQUIP_SLOTS, itemName, sellPrice, totalStats } from '@/domain/items/items';
 import { offerUsableNow, savingProgress } from '@/domain/shop/shop';
 import type { ItemRecord, OfferRecord } from '@/domain/records';
-import { useKeyboardNav, useStore } from './hooks';
+import { useCompact, useKeyboardNav, usePhoneLand, useStore } from './hooks';
 import { Icon, itemIconFrame, RarityBadge, stackIconFrame } from './icons';
+import { CollectionTab } from './collection';
+import { ForgeGame, Sparkle, type ForgeItem } from './forgeGame';
+import { petStageOf } from '@/domain/album';
 
 const fmt = (n: number) => n.toLocaleString('vi-VN');
 const PAGE = 40;
@@ -28,6 +35,7 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
   const view = useChar(app);
   const back = useCallback(() => (inMaze ? app.closeBag() : app.closeBase()), [app, inMaze]);
   const ref = useKeyboardNav(back);
+  const compact = useCompact();
   useEffect(() => {
     // Tab trong balo đóng balo (giống phím mở).
     const onKey = (e: KeyboardEvent) => {
@@ -42,25 +50,28 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
   if (!view) return null;
   const c = view.character;
   const workshop = c.flags[WORKSHOP_FLAG] === true;
+  const petOpen = c.level >= app.content.pets.minLevel;
+  // Màn nhỏ: nhãn tab ngắn (khóa = 🔒) để cả hàng tab vừa một dòng trên điện thoại ngang.
   const tabs: { id: BaseTab; label: string; disabled?: boolean }[] = inMaze
     ? [{ id: 'bag', label: 'Balo' }]
     : [
         { id: 'bag', label: 'Balo' },
         { id: 'shop', label: 'Cửa hàng' },
-        { id: 'craft', label: workshop ? 'Xưởng' : 'Xưởng (khóa)' },
-        { id: 'pet', label: c.level >= 10 ? 'Đồng hành' : 'Đồng hành (cấp 10)' },
+        { id: 'craft', label: workshop ? 'Xưởng' : compact ? 'Xưởng 🔒' : 'Xưởng (khóa)' },
+        { id: 'pet', label: petOpen ? 'Đồng hành' : compact ? 'Đồng hành 🔒' : `Đồng hành (cấp ${app.content.pets.minLevel})` },
+        { id: 'collection', label: compact ? 'Sưu tập' : 'Bộ sưu tập' },
       ];
   return (
-    <div class="overlay base" ref={ref}>
+    <div class={`overlay base${compact ? ' compact' : ''}${inMaze ? ' in-maze' : ''}`} ref={ref}>
       <div class="base-panel">
         <header class="base-head">
-          <div>
+          <div class="base-title">
             <div class="eyebrow">{inMaze ? 'Balo · đồng hồ mê cung đã dừng' : 'Căn cứ Đội Thám Hiểm'}</div>
             <h2>
               {c.name} · Cấp {c.level}
             </h2>
           </div>
-          <nav class="tabs">
+          <nav class={`tabs base-tabs${tabs.length < 2 ? ' single' : ''}`}>
             {tabs.map((t) => (
               <button key={t.id} class={`chip ${tab === t.id ? 'selected' : ''}`} data-nav onClick={() => app.store.set({ baseTab: t.id })}>
                 {t.label}
@@ -68,19 +79,57 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
             ))}
           </nav>
           <div class="gold-box">
-            <Icon atlas="icons_core" frame="coin" size={24} /> <b>{fmt(c.gold)}</b> vàng
+            <Icon atlas="icons_core" frame="coin" size={24} /> <b>{fmt(c.gold)}</b> <span class="gold-word">vàng</span>
           </div>
           <button class="btn ghost" data-nav data-testid="base-close" onClick={back}>
-            {inMaze ? 'Đóng (Tab)' : 'Về ▶'}
+            {inMaze ? (compact ? 'Đóng' : 'Đóng (Tab)') : 'Về ▶'}
           </button>
         </header>
-        {tab === 'bag' && <BagTab app={app} />}
+        {tab === 'bag' && <BagTab app={app} inMaze={inMaze} />}
         {tab === 'shop' && <ShopTab app={app} />}
         {tab === 'craft' && <CraftTab app={app} />}
         {tab === 'pet' && <PetTab app={app} />}
+        {tab === 'collection' && <CollectionTab app={app} />}
       </div>
     </div>
   );
+}
+
+/** Cột chi tiết bên phải; màn nhỏ: tấm trượt phủ lên danh sách khi đã chọn món, có nút quay lại (D6). */
+function DetailCol({ compact, open, onClose, empty, children }: { compact: boolean; open: boolean; onClose: () => void; empty: string; children: preact.ComponentChildren }) {
+  const land = usePhoneLand();
+  useEffect(() => {
+    if (!compact || !open || land) return;
+    // Esc / nút Quay lại trên tấm đóng tấm trước (không đóng cả balo).
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      onClose();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [compact, open, onClose, land]);
+  // Điện thoại ngang: chi tiết luôn nằm cột phải (không phủ lên danh sách), nút hành động dính đáy.
+  if (land) {
+    return (
+      <section class="col detail-col pane" data-testid="detail-pane">
+        {open ? children : <p class="pane-empty">👈 Chạm một món để xem</p>}
+      </section>
+    );
+  }
+  if (compact) {
+    if (!open) return null;
+    return (
+      <section class="col detail-col sheet" data-testid="detail-sheet">
+        <button class="btn ghost sheet-back" data-nav data-testid="detail-back" onClick={onClose}>
+          ‹ Quay lại danh sách
+        </button>
+        {children}
+      </section>
+    );
+  }
+  return <section class="col detail-col">{open ? children : <p class="muted">{empty}</p>}</section>;
 }
 
 // ---------------------------------------------------------------- Balo
@@ -91,17 +140,20 @@ function statName(app: App, stat: string) {
 
 function ItemLine({ app, item, onPick, selected, extra }: { app: App; item: Readonly<ItemRecord> | OfferRecord; onPick: () => void; selected: boolean; extra?: preact.ComponentChildren }) {
   const r = app.content.rarityById.get(item.rarity)!;
+  const land = usePhoneLand();
   return (
     <button class={`item-line ${selected ? 'selected' : ''}`} style={{ '--rc': r.color }} data-nav onClick={onPick}>
-      <Icon atlas="icons_items" frame={itemIconFrame(app.content, item)} size={36} />
+      <Sparkle on={'sparkle' in item && item.sparkle}>
+        <Icon atlas="icons_items" frame={itemIconFrame(app.content, item)} size={land ? 40 : 36} />
+      </Sparkle>
       <span class="grow">
         <b style={{ color: r.color }}>{itemName(app.content, item)}</b>
         <small>
-          <Icon atlas="icons_core" frame={`rarity_${item.rarity}`} size={12} /> {r.name} · Cấp {item.level}
-          {item.setId ? ' · Đồ bộ' : ''}
+          <Icon atlas="icons_core" frame={`rarity_${item.rarity}`} size={12} /> {land ? `Cấp ${item.level}${item.setId ? ' ◆' : ''}` : `${r.name} · Cấp ${item.level}${item.setId ? ' · Đồ bộ' : ''}`}
         </small>
+        {land && extra && <span class="meta-row">{extra}</span>}
       </span>
-      {extra}
+      {!land && extra}
     </button>
   );
 }
@@ -127,13 +179,15 @@ function StatsBlock({ app, item, compareTo }: { app: App; item: { stats: readonl
   );
 }
 
-function BagTab({ app }: { app: App }) {
+function BagTab({ app, inMaze }: { app: App; inMaze: boolean }) {
   const view = useChar(app)!;
   const c = view.character;
   const [group, setGroup] = useState<string>('equipment');
   const [filter, setFilter] = useState<EquipmentFilter>({ sort: 'newest' });
   const [limit, setLimit] = useState(PAGE);
   const [selId, setSelId] = useState<string | null>(null);
+  const compact = useCompact();
+  const land = usePhoneLand();
   const counts = bagCounts(view);
   const worn = equippedItems(c, view.items);
   const stats = characterStats(app.content, c, view.items);
@@ -147,9 +201,41 @@ function BagTab({ app }: { app: App }) {
   );
   const sel = selId ? view.items.get(selId) : undefined;
 
+  // Màn nhỏ: cột trái là thanh nhóm dọc (thêm "Đang mặc" = cột trang bị), nội dung một cột, chi tiết là tấm trượt.
+  const showEquip = !compact || group === 'worn';
+  // Điện thoại ngang: nhóm là lưới biểu tượng 2 cột (tên nằm ở aria-label + tiêu đề cột), để không phải cuộn thanh nhóm.
+  const GROUP_ICON: Record<string, string> = { worn: '🧍', equipment: '⚔️', consumable: '🧪', book: '📖', material: '🪵', favorite: '⭐', sold: '🧾', autosell: '💰' };
+  const GROUP_NAME: Record<string, string> = { worn: 'Đang mặc', autosell: 'Tự bán', ...Object.fromEntries(BAG_GROUPS.map((g) => [g.id, g.name])) };
+  const groupNav = (
+    <nav class={`tabs small${compact ? ' rail' : ''}${land ? ' icons' : ''}`} data-testid="bag-groups">
+      {compact && (
+        <button class={`chip ${group === 'worn' ? 'selected' : ''}`} data-nav data-testid="bag-worn" aria-label="Đang mặc" title="Đang mặc" onClick={() => setGroup('worn')}>
+          {land ? <span class="gi">{GROUP_ICON.worn}</span> : 'Đang mặc'}
+        </button>
+      )}
+      {BAG_GROUPS.filter((g) => g.id !== 'pet' && g.id !== 'quest').map((g) => (
+        <button key={g.id} class={`chip ${group === g.id ? 'selected' : ''}`} data-nav aria-label={g.name} title={g.name} onClick={() => (setGroup(g.id), setSelId(null))}>
+          {land ? (
+            <>
+              <span class="gi">{GROUP_ICON[g.id]}</span>
+              <small>{counts[g.id]}</small>
+            </>
+          ) : (
+            <>
+              {g.name} <small>{counts[g.id]}</small>
+            </>
+          )}
+        </button>
+      ))}
+      <button class={`chip ${group === 'autosell' ? 'selected' : ''}`} data-nav aria-label="Tự bán" title="Tự bán" onClick={() => setGroup('autosell')}>
+        {land ? <span class="gi">{GROUP_ICON.autosell}</span> : 'Tự bán'}
+      </button>
+    </nav>
+  );
   return (
-    <div class="base-body">
-      <section class="col equip-col">
+    <div class={`base-body${compact ? ' compact-bag' : ''}`}>
+      {compact && groupNav}
+      {showEquip && <section class="col equip-col">
         <h3>Trang bị</h3>
         <div class="slots">
           {EQUIP_SLOTS.map((slot: SlotId) => {
@@ -158,7 +244,13 @@ function BagTab({ app }: { app: App }) {
             const def = app.content.slots.find((s) => s.id === slot)!;
             return (
               <button key={slot} class={`slot ${it ? '' : 'empty'} ${locked ? 'locked' : ''}`} data-nav onClick={() => it && setSelId(it.id)} title={def.name}>
-                {it ? <Icon atlas="icons_items" frame={itemIconFrame(app.content, it)} size={40} /> : <Icon atlas="icons_items" frame={slot} size={30} />}
+                {it ? (
+                  <Sparkle on={it.sparkle}>
+                    <Icon atlas="icons_items" frame={itemIconFrame(app.content, it)} size={40} />
+                  </Sparkle>
+                ) : (
+                  <Icon atlas="icons_items" frame={slot} size={30} />
+                )}
                 <small style={it ? { color: app.content.rarityById.get(it.rarity)!.color } : undefined}>{locked ? 'Khóa (2 tay)' : def.name}</small>
               </button>
             );
@@ -171,6 +263,12 @@ function BagTab({ app }: { app: App }) {
           <li><span>Phòng thủ</span><b>{fmt(stats.def)}</b></li>
           <li><span>Tốc độ</span><b>{Math.round(stats.speed)}</b></li>
         </ul>
+        {passivesFor(app, c).map((ps) => (
+          <div key={ps.unlock} class={`set-status ${ps.on ? '' : 'muted'}`} data-testid={`passive-${ps.unlock}`}>
+            <b>{ps.name}</b><span class="ps-desc"> · {ps.desc}</span>
+            <small> · {ps.on ? 'đang bật' : ps.need}</small>
+          </div>
+        ))}
         {bonuses.sets.filter((s) => s.pieces > 0).map((s) => (
           <div key={s.setId} class="set-status">
             <b>{s.name}</b> · {s.pieces}/6 món · ×{s.multiplier.toFixed(2)}
@@ -179,29 +277,21 @@ function BagTab({ app }: { app: App }) {
             ))}
           </div>
         ))}
-      </section>
+      </section>}
 
-      <section class="col list-col">
-        <nav class="tabs small">
-          {BAG_GROUPS.filter((g) => g.id !== 'pet' && g.id !== 'quest').map((g) => (
-            <button key={g.id} class={`chip ${group === g.id ? 'selected' : ''}`} data-nav onClick={() => (setGroup(g.id), setSelId(null))}>
-              {g.name} <small>{counts[g.id]}</small>
-            </button>
-          ))}
-          <button class={`chip ${group === 'autosell' ? 'selected' : ''}`} data-nav onClick={() => setGroup('autosell')}>
-            Tự bán
-          </button>
-        </nav>
+      {(!compact || group !== 'worn') && <section class="col list-col">
+        {!compact && groupNav}
+        {land && <h3 class="group-title">{GROUP_NAME[group]}</h3>}
         {page && (
           <>
             <div class="row filters">
-              <input
+              {!land && <input
                 class="name"
                 placeholder="Tìm tên (gõ không dấu cũng được)"
                 data-nav
                 value={filter.search ?? ''}
                 onInput={(e) => setFilter({ ...filter, search: (e.target as HTMLInputElement).value })}
-              />
+              />}
               <select data-nav value={filter.slot ?? ''} onChange={(e) => setFilter({ ...filter, slot: ((e.target as HTMLSelectElement).value || undefined) as SlotId | undefined })}>
                 <option value="">Mọi ô</option>
                 {app.content.slots.filter((s) => s.id !== 'pet').map((s) => (
@@ -209,8 +299,8 @@ function BagTab({ app }: { app: App }) {
                 ))}
               </select>
               <select data-nav value={filter.sort} onChange={(e) => setFilter({ ...filter, sort: (e.target as HTMLSelectElement).value as EquipmentFilter['sort'] })}>
-                <option value="newest">Mới nhất</option>
-                <option value="rarity">Độ hiếm</option>
+                <option value="newest">{land ? 'Mới' : 'Mới nhất'}</option>
+                <option value="rarity">{land ? 'Hiếm' : 'Độ hiếm'}</option>
                 <option value="level">Cấp</option>
                 <option value="name">Tên</option>
               </select>
@@ -219,7 +309,7 @@ function BagTab({ app }: { app: App }) {
               </button>
             </div>
             <div class="item-list" data-testid="bag-list">
-              {page.items.length === 0 && <p class="muted">Chưa có món nào ở đây.</p>}
+              {page.items.length === 0 && <p class="muted">{land ? 'Trống' : `Chưa có món nào ở đây.${compact && worn.size > 0 ? ' Đồ đang mặc nằm ở mục "Đang mặc".' : ''}`}</p>}
               {page.items.map((it) => (
                 <ItemLine
                   key={it.id}
@@ -230,8 +320,8 @@ function BagTab({ app }: { app: App }) {
                   extra={
                     <span class="tags">
                       {it.isNew && <em class="tag new">Mới</em>}
-                      {isRecommended(app.content, view, it) && <em class="tag up">Phù hợp hơn</em>}
-                      {it.level > c.level && <em class="tag">Cần cấp {it.level}</em>}
+                      {isRecommended(app.content, view, it) && <em class="tag up">{land ? '▲' : 'Phù hợp hơn'}</em>}
+                      {it.level > c.level && <em class="tag">{land ? `🔒${it.level}` : `Cần cấp ${it.level}`}</em>}
                       {(it.locked || it.favorite) && <em class="tag">★</em>}
                     </span>
                   }
@@ -245,12 +335,15 @@ function BagTab({ app }: { app: App }) {
             </div>
           </>
         )}
+        {group === 'book' && <SkillBooksPanel app={app} inMaze={inMaze} />}
         {(group === 'consumable' || group === 'material' || group === 'book') && <StackList app={app} group={group} />}
         {group === 'sold' && <SalesList app={app} />}
         {group === 'autosell' && <AutosellPanel app={app} />}
-      </section>
+      </section>}
 
-      <section class="col detail-col">{sel ? <ItemDetail app={app} item={sel} /> : <p class="muted">Chọn một món để xem chi tiết và so sánh.</p>}</section>
+      <DetailCol compact={compact} open={!!sel} onClose={() => setSelId(null)} empty="Chọn một món để xem chi tiết và so sánh.">
+        {sel && <ItemDetail app={app} item={sel} />}
+      </DetailCol>
     </div>
   );
 }
@@ -273,22 +366,28 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
   };
   return (
     <div class="detail">
-      <Icon atlas="icons_items" frame={itemIconFrame(app.content, item)} size={64} />
-      <h3 style={{ color: app.content.rarityById.get(item.rarity)!.color }}>{itemName(app.content, item)}</h3>
-      <RarityBadge content={app.content} rarity={item.rarity} />
-      <p class="muted">
-        {app.content.slots.find((s) => s.id === item.slot)?.name}
-        {t?.weaponType ? ` · ${app.content.weaponTypes.get(t.weaponType)?.name} (${app.content.weaponTypes.get(t.weaponType)?.hands === 2 ? '2 tay' : '1 tay'})` : ''} · Cấp yêu cầu {item.level}
-        {item.setId ? ` · Bộ ${app.content.sets.get(item.setId)?.name ?? ''}` : ''}
-      </p>
+      <div class="detail-head">
+        <Sparkle on={item.sparkle}>
+          <Icon atlas="icons_items" frame={itemIconFrame(app.content, item)} size={64} />
+        </Sparkle>
+        <div class="detail-title">
+          <h3 style={{ color: app.content.rarityById.get(item.rarity)!.color }}>{itemName(app.content, item)}</h3>
+          <RarityBadge content={app.content} rarity={item.rarity} />
+          <p class="muted">
+            {app.content.slots.find((s) => s.id === item.slot)?.name}
+            {t?.weaponType ? ` · ${app.content.weaponTypes.get(t.weaponType)?.name} (${app.content.weaponTypes.get(t.weaponType)?.hands === 2 ? '2 tay' : '1 tay'})` : ''} · Cấp yêu cầu {item.level}
+            {item.setId ? ` · Bộ ${app.content.sets.get(item.setId)?.name ?? ''}` : ''}
+          </p>
+        </div>
+      </div>
       {item.level > c.level && (
         <p class="warn">
           Bạn đang cấp {c.level}. Món này được giữ trong balo để dùng sau.
         </p>
       )}
       <StatsBlock app={app} item={item} compareTo={!isWorn ? current : undefined} />
-      {!isWorn && current && <p class="muted small">So với {itemName(app.content, current)} đang mặc.</p>}
-      <div class="row wrap">
+      {!isWorn && current && <p class="muted small more-text">So với {itemName(app.content, current)} đang mặc.</p>}
+      <div class="row wrap actions">
         {isWorn ? (
           <button class="btn" data-nav onClick={() => void app.cmd('item.unequip', { slot: item.slot })}>Tháo ra</button>
         ) : (
@@ -308,7 +407,114 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
           </button>
         )}
       </div>
-      {keep && <p class="muted small">Tự bán sẽ giữ món này: {KEEP_REASON_TEXT[keep]}.</p>}
+      {keep && <p class="muted small more-text">Tự bán sẽ giữ món này: {KEEP_REASON_TEXT[keep]}.</p>}
+    </div>
+  );
+}
+
+/** Sách kỹ năng (Docs/product/PROPOSAL-SACH.md): bậc bằng trang · dạng biến thể · ô Ấn ở bậc 3. Đổi dạng/Ấn chỉ ở làng. */
+function SkillBooksPanel({ app, inMaze }: { app: App; inMaze: boolean }) {
+  const view = useChar(app)!;
+  const c = view.character;
+  const cfg = app.content.progression.skillBooks;
+  const qty = (k: string) => view.stacks.get(k)?.qty ?? 0;
+  const pages = qty(PAGE_KEY);
+  const unlocked = unlockedSet(app.content, c.level, c.flags);
+  const books = ['book:variant_1', 'book:variant_2', 'book:variant'];
+  const runesOwned = cfg.runes.filter((r) => qty(runeKey(r.id)) > 0);
+  return (
+    <div class="skill-books" data-testid="skill-books">
+      <h3>Sách kỹ năng · {fmt(pages)} trang</h3>
+      <p class="muted small">Trang nâng bậc kỹ năng (−{Math.round(cfg.tierCdr * 100)}% hồi chiêu, +{Math.round(cfg.tierPower * 100)}% hiệu lực mỗi bậc). Sách biến thể mở dạng thứ hai. Bậc 3 có ô Ấn.</p>
+      {packSkills(app.content, c.classId).map((s) => {
+        const open = unlocked.has(s.unlock);
+        const tier = tierOf(c.flags, s.id);
+        const cost = tier < 3 ? cfg.tierCost[tier - 1]! : 0;
+        const v = variantOfSkill(app.content, s.id);
+        const owns = ownsVariant(c.flags, s.id);
+        const using = usesVariant(c.flags, s.id);
+        const rune = runeOf(c.flags, s.id);
+        if (!open)
+          return (
+            <div key={s.id} class="item-line static dim">
+              <Icon atlas="icons_skills" frame={s.id} size={36} />
+              <span class="grow">
+                <b>{s.name}</b>
+                <small>Mở ở cấp {unlockLevel(app.content, s.unlock)} + nghi thức cốt truyện</small>
+              </span>
+            </div>
+          );
+        return (
+          <div key={s.id} class="skill-book">
+            <div class="item-line static">
+              <Icon atlas="icons_skills" frame={using && v ? v.id : s.id} size={36} />
+              <span class="grow">
+                <b>{using && v ? v.name : s.name}</b> · Bậc {tier}/3
+                <small>{(using && v ? v : s).desc}</small>
+              </span>
+              {tier < 3 && (
+                <button class="btn" data-nav disabled={pages < cost} onClick={() => void app.cmd('skill.upgrade', { skillId: s.id })}>
+                  Nâng bậc · {cost} trang
+                </button>
+              )}
+            </div>
+            {v && (
+              <div class="row wrap indent">
+                {owns ? (
+                  <>
+                    <button class={`chip ${!using ? 'selected' : ''}`} data-nav disabled={inMaze} onClick={() => void app.cmd('skill.setForm', { skillId: s.id, variant: false })}>
+                      {s.name}
+                    </button>
+                    <button class={`chip ${using ? 'selected' : ''}`} data-nav disabled={inMaze} onClick={() => void app.cmd('skill.setForm', { skillId: s.id, variant: true })}>
+                      {v.name}
+                    </button>
+                    {inMaze && <small class="muted">Đổi dạng ở làng</small>}
+                  </>
+                ) : (
+                  <>
+                    <small class="muted grow">
+                      Biến thể <b>{v.name}</b>: {v.desc}
+                    </small>
+                    {books
+                      .filter((b) => qty(b) > 0 && bookFits(b, s.unlock))
+                      .slice(0, 1)
+                      .map((b) => (
+                        <button key={b} class="btn primary" data-nav onClick={() => void app.cmd('skill.learnVariant', { skillId: s.id, using: b })}>
+                          Học bằng sách
+                        </button>
+                      ))}
+                    <button class="btn ghost" data-nav disabled={pages < cfg.pagesPerBook} onClick={() => void app.cmd('skill.learnVariant', { skillId: s.id, using: 'pages' })}>
+                      Đổi {cfg.pagesPerBook} trang
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+            <div class="row wrap indent">
+              {tier < 3 ? (
+                <small class="muted">Ô Ấn mở ở bậc 3</small>
+              ) : (
+                <>
+                  {rune && <Icon atlas="icons_items" frame={stackIconFrame(app.content, runeKey(rune))} size={20} />}
+                  <small>Ấn: {rune ? cfg.runes.find((r) => r.id === rune)?.name : 'trống'}</small>
+                  {!inMaze &&
+                    runesOwned.map((r) => (
+                      <button key={r.id} class="chip" data-nav title={r.desc} onClick={() => void app.cmd('rune.equip', { skillId: s.id, runeId: r.id })}>
+                        <Icon atlas="icons_items" frame={stackIconFrame(app.content, runeKey(r.id))} size={18} /> Gắn {r.name}
+                      </button>
+                    ))}
+                  {!inMaze && rune && (
+                    <button class="btn ghost" data-nav onClick={() => void app.cmd('rune.equip', { skillId: s.id, runeId: null })}>
+                      Tháo Ấn
+                    </button>
+                  )}
+                  {inMaze && <small class="muted">Gắn/tháo Ấn ở làng</small>}
+                </>
+              )}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -426,6 +632,9 @@ function ShopTab({ app }: { app: App }) {
   const c = view.character;
   const [opened, setOpened] = useState(false);
   const [selId, setSelId] = useState<string | null>(null);
+  const [sub, setSub] = useState<'offers' | 'pins' | 'counter'>('offers');
+  const compact = useCompact();
+  const land = usePhoneLand();
   useEffect(() => {
     // Mỗi lần mở cửa hàng = một lượt ghé mới, 8 ô mới (Input 15.2).
     void app.cmd<ShopStateView>('shop.open').then(() => setOpened(true));
@@ -437,8 +646,22 @@ function ShopTab({ app }: { app: App }) {
   const pinned = (o: OfferRecord) => shop.pins.some((p) => p.offerId === o.offerId);
   return (
     <div class="base-body">
-      <section class="col list-col wide">
-        <h3>Quầy trang bị · lượt ghé #{shop.visitCount}</h3>
+      <section class={`col list-col wide${land ? ' shop-land' : ''}`}>
+        {land && (
+          <nav class="tabs small shop-subtabs" data-testid="shop-subtabs">
+            <button class={`chip ${sub === 'offers' ? 'selected' : ''}`} data-nav onClick={() => setSub('offers')}>
+              ⚔️ Trang bị
+            </button>
+            <button class={`chip ${sub === 'pins' ? 'selected' : ''}`} data-nav onClick={() => setSub('pins')}>
+              📌 Ghim {shop.pins.length}/{app.content.shop.maxPins}
+            </button>
+            <button class={`chip ${sub === 'counter' ? 'selected' : ''}`} data-nav onClick={() => setSub('counter')}>
+              🧪 Bình
+            </button>
+          </nav>
+        )}
+        {(!land || sub === 'offers') && <>
+        {!land && <h3>Quầy trang bị · lượt ghé #{shop.visitCount}</h3>}
         <div class="item-list" data-testid="shop-offers">
           {shop.offers.map((o) => (
             <ItemLine
@@ -450,16 +673,18 @@ function ShopTab({ app }: { app: App }) {
               extra={
                 <span class="tags">
                   {o.purchased ? <em class="tag">Đã bán</em> : <b class="price">{fmt(o.price)}</b>}
-                  {!offerUsableNow(app.content, c, o) && <em class="tag">Chưa dùng được</em>}
-                  {pinned(o) && <em class="tag up">Đã ghim</em>}
+                  {!offerUsableNow(app.content, c, o) && <em class="tag">{land ? '🔒' : 'Chưa dùng được'}</em>}
+                  {pinned(o) && <em class="tag up">{land ? '📌' : 'Đã ghim'}</em>}
                 </span>
               }
             />
           ))}
         </div>
-        <h3>Kệ ghim ({shop.pins.length}/{app.content.shop.maxPins}) — giữ nguyên giá, không hết hạn</h3>
+        </>}
+        {(!land || sub === 'pins') && <>
+        {!land && <h3>Kệ ghim ({shop.pins.length}/{app.content.shop.maxPins}) — giữ nguyên giá, không hết hạn</h3>}
         <div class="item-list">
-          {shop.pins.length === 0 && <p class="muted small">Ghim món muốn tích góp để không mất khi quầy đổi hàng.</p>}
+          {shop.pins.length === 0 && <p class="muted small">{land ? '📌 Chưa ghim món nào' : 'Ghim món muốn tích góp để không mất khi quầy đổi hàng.'}</p>}
           {shop.pins.map((o) => {
             const sp = savingProgress(c.gold, o.price);
             return (
@@ -469,12 +694,14 @@ function ShopTab({ app }: { app: App }) {
                 item={o}
                 selected={o.offerId === selId}
                 onPick={() => setSelId(o.offerId)}
-                extra={<small>{sp.missing > 0 ? `Bạn có ${fmt(sp.have)} / ${fmt(sp.price)} vàng — còn thiếu ${fmt(sp.missing)}` : `Đủ vàng · ${fmt(o.price)}`}</small>}
+                extra={land ? <b class="price">{fmt(o.price)}</b> : <small>{sp.missing > 0 ? `Bạn có ${fmt(sp.have)} / ${fmt(sp.price)} vàng — còn thiếu ${fmt(sp.missing)}` : `Đủ vàng · ${fmt(o.price)}`}</small>}
               />
             );
           })}
         </div>
-        <h3>Quầy thiết yếu</h3>
+        </>}
+        {(!land || sub === 'counter') && <>
+        {!land && <h3>Quầy thiết yếu</h3>}
         <div class="item-list">
           {app.content.shop.counter.map((e) => (
             <div key={e.consumableId} class="item-line static">
@@ -489,19 +716,24 @@ function ShopTab({ app }: { app: App }) {
             </div>
           ))}
         </div>
+        </>}
       </section>
-      <section class="col detail-col">
-        {sel ? (
+      <DetailCol compact={compact} open={!!sel} onClose={() => setSelId(null)} empty="Chọn một món để xem chi tiết. Đóng rồi mở lại cửa hàng sẽ có hàng mới.">
+        {sel && (
           <div class="detail">
-            <Icon atlas="icons_items" frame={itemIconFrame(app.content, sel)} size={64} />
-            <h3 style={{ color: app.content.rarityById.get(sel.rarity)!.color }}>{itemName(app.content, sel)}</h3>
-            <RarityBadge content={app.content} rarity={sel.rarity} />
-            <p class="muted">Cấp yêu cầu {sel.level}{sel.level > c.level ? ` · bạn đang cấp ${c.level}` : ''}</p>
+            <div class="detail-head">
+              <Icon atlas="icons_items" frame={itemIconFrame(app.content, sel)} size={64} />
+              <div class="detail-title">
+                <h3 style={{ color: app.content.rarityById.get(sel.rarity)!.color }}>{itemName(app.content, sel)}</h3>
+                <RarityBadge content={app.content} rarity={sel.rarity} />
+                <p class="muted">Cấp yêu cầu {sel.level}{sel.level > c.level ? ` · bạn đang cấp ${c.level}` : ''}</p>
+              </div>
+            </div>
             <StatsBlock app={app} item={sel} compareTo={equippedItems(c, view.items).get(sel.slot)} />
-            <p>
+            <p class="price-line more-text">
               Giá <b class="gold">{fmt(sel.price)}</b> vàng
             </p>
-            <div class="row wrap">
+            <div class="row wrap actions">
               <button
                 class="btn primary"
                 data-nav
@@ -509,7 +741,7 @@ function ShopTab({ app }: { app: App }) {
                 disabled={sel.purchased || c.gold < sel.price}
                 onClick={() => void app.cmd('shop.buy', { offerId: sel.offerId, visitId: shop.visitId })}
               >
-                {sel.purchased ? 'Đã mua' : c.gold < sel.price ? `Thiếu ${fmt(sel.price - c.gold)} vàng` : 'Mua'}
+                {sel.purchased ? 'Đã mua' : c.gold < sel.price ? `Thiếu ${fmt(sel.price - c.gold)} vàng` : `Mua · ${fmt(sel.price)}`}
               </button>
               {!sel.purchased &&
                 (pinned(sel) ? (
@@ -523,21 +755,62 @@ function ShopTab({ app }: { app: App }) {
                 ))}
             </div>
           </div>
-        ) : (
-          <p class="muted">Chọn một món để xem chi tiết. Đóng rồi mở lại cửa hàng sẽ có hàng mới.</p>
         )}
-      </section>
+      </DetailCol>
     </div>
   );
 }
 
 // ---------------------------------------------------------------- Xưởng
 
+/** Chế Ấn (sách kỹ năng lớp 3): mảnh boss + huy hiệu của một vùng → 1 Ấn. */
+function RuneCraft({ app }: { app: App }) {
+  const view = useChar(app)!;
+  const cfg = app.content.progression.skillBooks;
+  const qty = (key: string) => view.stacks.get(key)?.qty ?? 0;
+  const [rune, setRune] = useState(cfg.runes[0]!.id);
+  const regions = [...app.content.materialsByRegion.entries()].filter(([, m]) => qty(`mat:${m.shard.id}`) > 0 || qty(`mat:${m.badge.id}`) > 0);
+  return (
+    <>
+      <h3>Chế Ấn kỹ năng</h3>
+      <p class="muted small">Mỗi Ấn: {cfg.rune.shards} mảnh boss + {cfg.rune.badges} huy hiệu cùng vùng. Gắn Ấn vào kỹ năng bậc 3 (Balo → Sách).</p>
+      <div class="row wrap">
+        {cfg.runes.map((r) => (
+          <button key={r.id} class={`chip ${rune === r.id ? 'selected' : ''}`} data-nav title={r.desc} onClick={() => setRune(r.id)}>
+            <Icon atlas="icons_items" frame={stackIconFrame(app.content, runeKey(r.id))} size={18} /> {r.name} {qty(runeKey(r.id)) ? `× ${qty(runeKey(r.id))}` : ''}
+          </button>
+        ))}
+      </div>
+      <p class="small">{cfg.runes.find((r) => r.id === rune)?.desc}</p>
+      <div class="item-list">
+        {regions.length === 0 && <p class="muted small">Chưa có mảnh boss — thắng boss vùng để nhận.</p>}
+        {regions.map(([r, m]) => {
+          const ok = qty(`mat:${m.shard.id}`) >= cfg.rune.shards && qty(`mat:${m.badge.id}`) >= cfg.rune.badges;
+          return (
+            <div key={r} class="item-line static">
+              <Icon atlas="icons_items" frame={`mat_${r}_shard`} size={32} />
+              <span class="grow">
+                {m.shard.name} × {qty(`mat:${m.shard.id}`)} · {m.badge.name} × {qty(`mat:${m.badge.id}`)}
+              </span>
+              <button class="btn" data-nav disabled={!ok} onClick={() => void app.cmd('rune.craft', { runeId: rune, regionId: r })}>
+                Chế
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 function CraftTab({ app }: { app: App }) {
   const view = useChar(app)!;
   const c = view.character;
   const [selId, setSelId] = useState<string | null>(null);
   const [variant, setVariant] = useState<string | undefined>(undefined);
+  const [forge, setForge] = useState<ForgeItem | null>(null);
+  const compact = useCompact();
+  const land = usePhoneLand();
   if (c.flags[WORKSHOP_FLAG] !== true) {
     return (
       <div class="base-body single">
@@ -562,13 +835,15 @@ function CraftTab({ app }: { app: App }) {
               <span class="grow">
                 <b style={{ color: app.content.rarityById.get(s.output.rarity)!.color }}>{itemName(app.content, s.output)}</b>
                 <small>
-                  {s.unlocked ? (s.canCraft ? 'Đủ điều kiện chế tạo' : 'Thiếu nguyên liệu hoặc vàng') : 'Chưa mở — phần thưởng nhiệm vụ thợ rèn'}
-                  {s.recipe.tutorial ? ' · Lượt hướng dẫn miễn phí' : ''}
+                  {land
+                    ? s.unlocked ? (s.canCraft ? '✅ Chế được' : '⏳ Thiếu đồ') : '🔒 Chưa mở'
+                    : `${s.unlocked ? (s.canCraft ? 'Đủ điều kiện chế tạo' : 'Thiếu nguyên liệu hoặc vàng') : 'Chưa mở — phần thưởng nhiệm vụ thợ rèn'}${s.recipe.tutorial ? ' · Lượt hướng dẫn miễn phí' : ''}`}
                 </small>
               </span>
             </button>
           ))}
         </div>
+        <RuneCraft app={app} />
         <h3>Đổi huy hiệu → lõi (4 : 1)</h3>
         <div class="item-list">
           {regions.map((r) => {
@@ -590,8 +865,8 @@ function CraftTab({ app }: { app: App }) {
           })}
         </div>
       </section>
-      <section class="col detail-col">
-        {sel ? (
+      <DetailCol compact={compact} open={!!sel} onClose={() => setSelId(null)} empty="Chọn công thức để xem nguyên liệu và kết quả trước khi chế tạo.">
+        {sel && (
           <div class="detail">
             <h3 style={{ color: app.content.rarityById.get(sel.output.rarity)!.color }}>{itemName(app.content, sel.output)}</h3>
             <RarityBadge content={app.content} rarity={sel.output.rarity} />
@@ -623,48 +898,63 @@ function CraftTab({ app }: { app: App }) {
             </ul>
             {!sel.enoughMaterials && <p class="warn">Còn thiếu nguyên liệu — đánh boss vùng hoặc đổi huy hiệu tại xưởng.</p>}
             <button
-              class="btn primary"
+              class="btn primary actions"
               data-nav
               data-testid="craft"
               disabled={!sel.canCraft}
-              onClick={() => void app.cmd('craft.make', { recipeId: sel.recipe.id, variant: variant ?? undefined })}
+              onClick={async () => {
+                const r = await app.cmd<CraftResult>('craft.make', { recipeId: sel.recipe.id, variant: variant ?? undefined });
+                // Chế tạo đã xong (luôn thành công, đúng chỉ số). Mini-game nhịp búa chỉ thêm viền lấp lánh.
+                if (r) setForge({ itemId: r.itemId, icon: itemIconFrame(app.content, r.item), color: app.content.rarityById.get(r.item.rarity)!.color });
+              }}
             >
               Chế tạo (thành công 100%)
             </button>
           </div>
-        ) : (
-          <p class="muted">Chọn công thức để xem nguyên liệu và kết quả trước khi chế tạo.</p>
         )}
-      </section>
+      </DetailCol>
+      {forge && <ForgeGame app={app} item={forge} onClose={() => setForge(null)} />}
     </div>
   );
 }
 
 // ---------------------------------------------------------------- Đồng hành (pet)
 
-const PETS = [
-  { id: 'drone', name: 'Drone Đom Đóm', move: 'Bay ngang vai, đi xuyên góc tường — bám sát nhất.', color: '#9BFF3C' },
-  { id: 'fox', name: 'Cáo Máy Đèn Lồng', move: 'Chạy bốn chân theo bạn; lạc xa thì hóa vệt sáng bắt kịp.', color: '#FF7A1A' },
-  { id: 'turtle', name: 'Rùa Pha Lê Hộ Tống', move: 'Lơ lửng trôi chậm bên cạnh — vùng sáng rộng nhất.', color: '#C08BFF' },
-] as const;
+/** 3 sao "ánh sáng" của pet (đợt 3A): sáng dần theo chiến công khi đi cùng bé. Không có chữ. */
+function PetPips({ app, petId, points }: { app: App; petId: string; points: number }) {
+  const stage = petStageOf(app.content, points);
+  return (
+    <span class="pet-pips" data-testid={`pet-stage-${petId}`} data-stage={stage} role="img" aria-label={`${stage}/3`}>
+      {[1, 2, 3].map((n) => (
+        <span key={n} class={n <= stage ? 'on' : 'off'} aria-hidden="true">
+          ★
+        </span>
+      ))}
+    </span>
+  );
+}
 
 function PetTab({ app }: { app: App }) {
   const view = useChar(app)!;
   const c = view.character;
-  if (c.level < 10) {
+  const P = app.content.pets;
+  const names = P.pets.map((p) => p.name).join(', ');
+  if (c.level < P.minLevel) {
     return (
       <div class="base-body single">
         <p>
-          Bạn đồng hành mở ở <b>cấp 10</b> (bạn đang cấp {c.level}). Ba pet có chức năng như nhau — soi sáng, báo bí mật gần, bắn tia hỗ trợ nhẹ — chỉ khác cách di chuyển. Chọn miễn phí, đổi được ở căn cứ bất cứ lúc nào.
+          Bạn đồng hành mở ở <b>cấp {P.minLevel}</b> (bạn đang cấp {c.level}). {P.pets.length} pet ({names}) có chức năng như nhau — soi sáng, báo bí mật gần, bắn tia
+          hỗ trợ nhẹ — chỉ khác cách di chuyển. Chọn miễn phí, đổi được ở căn cứ bất cứ lúc nào.
         </p>
       </div>
     );
   }
+  const skins = P.skins.filter((s) => c.flags[s.flag]);
   return (
-    <div class="base-body single">
+    <div class="base-body single pet-tab">
       <p class="muted">Chọn bạn đồng hành yêu thích. Không có pet "mạnh hơn"; đổi miễn phí ở căn cứ. Pet không đói, không buồn khi bạn nghỉ.</p>
       <div class="classes">
-        {PETS.map((p) => (
+        {P.pets.map((p) => (
           <button
             key={p.id}
             class={`class-card ${c.petId === p.id ? 'selected' : ''}`}
@@ -675,10 +965,47 @@ function PetTab({ app }: { app: App }) {
           >
             <span class="class-name">{p.name}</span>
             <span class="class-blurb">{p.move}</span>
+            <PetPips app={app} petId={p.id} points={c.petDeeds?.[p.id] ?? 0} />
             {c.petId === p.id && <span class="soon">Đang đi cùng</span>}
           </button>
         ))}
       </div>
+      <h3>Ngoại hình pet</h3>
+      {skins.length === 0 ? (
+        <small class="muted">Làm nhiệm vụ của bạn đồng hành (◆ PET) để mở ngoại hình: {P.skins.map((s) => s.name).join(', ')}.</small>
+      ) : (
+        <div class="row wrap">
+          <button class={`chip ${!c.petSkin ? 'selected' : ''}`} data-nav onClick={() => void app.cmd('pet.skin', { skinId: null })}>
+            Mặc định
+          </button>
+          {skins.map((s) => (
+            <button
+              key={s.id}
+              class={`chip ${c.petSkin === s.id ? 'selected' : ''}`}
+              style={{ borderColor: s.tint }}
+              data-nav
+              data-testid={`pet-skin-${s.id}`}
+              onClick={() => void app.cmd('pet.skin', { skinId: s.id })}
+            >
+              <Icon atlas="icons_items" frame={`skin_${s.id}`} size={20} /> {s.name}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
+}
+
+/** Nội tại các gói kỹ năng của nghề: đã bật (đủ cấp + nghi thức) hoặc còn cần gì. */
+function passivesFor(app: App, c: CharacterRecord) {
+  const P = app.content.progression;
+  return P.passives
+    .filter((p) => p.classId === c.classId)
+    .map((p) => {
+      const u = P.skillUnlocks.find((x) => x.unlock === p.unlock);
+      const on = !!u && unlockReady(app.content, u, c.level, c.flags);
+      const ritual = u?.story ? app.content.storyById.get(u.story)?.title : undefined;
+      const need = !u ? '' : c.level < u.level ? `mở ở cấp ${u.level}` : ritual ? `đủ cấp — tiếp tục tới "${ritual}"` : '';
+      return { unlock: p.unlock, name: p.name, desc: p.desc, on, need };
+    });
 }

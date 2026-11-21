@@ -1,0 +1,76 @@
+{
+ "bubbles": [
+  {
+   "who": "CÔ BÔNG",
+   "color": "#D26A1E",
+   "text": "Nhưng bác Mộc vẫn chưa về…",
+   "x": 680,
+   "y": 330,
+   "maxw": 330
+  },
+  {
+   "who": "CÔ BÔNG",
+   "color": "#D26A1E",
+   "text": "Cô nhặt búa của bác cạnh dấu chân kia.",
+   "x": 300,
+   "y": 622,
+   "maxw": 400
+  },
+  {
+   "who": "BƠ",
+   "color": "#2E9E5B",
+   "text": "Dấu chân này to quá…",
+   "x": 470,
+   "y": 725,
+   "maxw": 320
+  },
+  {
+   "who": "SỮA",
+   "color": "#2F6BFF",
+   "text": "Bác đi vào rừng sâu ạ?",
+   "x": 740,
+   "y": 625,
+   "maxw": 290
+  },
+  {
+   "who": "BƠ",
+   "color": "#2E9E5B",
+   "text": "Mình xem kỹ dấu vết trước.",
+   "x": 60,
+   "y": 1235,
+   "maxw": 300
+  },
+  {
+   "who": "SỮA",
+   "color": "#2F6BFF",
+   "text": "Ừ. Rồi cùng đi tìm bác.",
+   "x": 560,
+   "y": 1235,
+   "maxw": 290
+  }
+ ],
+ "captions": [
+  {
+   "text": "Ba bạn đã tìm được đường về.",
+   "x": 700,
+   "y": 1620,
+   "maxw": 330
+  },
+  {
+   "text": "Giờ, họ muốn giúp một người khác trở về nữa.",
+   "x": 700,
+   "y": 1710,
+   "maxw": 330
+  }
+ ],
+ "badges": [
+  {
+   "text": "HẾT TẬP 1",
+   "x": 0,
+   "y": 1800,
+   "color": "#FFD23F",
+   "size": 28,
+   "cx": 810
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+Bản sao THAM KHẢO dữ liệu mặc định (tạo bởi npm run config:export). Sửa ở đây KHÔNG có tác dụng.
+Muốn đổi: chép phần cần đổi vào public/config/overrides.json (cùng tên khóa = tên file bỏ .json) rồi tải lại trang.
+Hướng dẫn: Docs/engineering/CONFIG.md

@@ -6,7 +6,7 @@ import { TILE, type Vec } from './grid';
 import type { Facing4, TelegraphShape } from './types';
 import type { World } from './world';
 
-export type EnemyState = 'idle' | 'chase' | 'telegraph' | 'attack' | 'recover' | 'hurt' | 'dead' | 'return';
+export type EnemyState = 'idle' | 'chase' | 'telegraph' | 'attack' | 'recover' | 'hurt' | 'dead' | 'return' | 'transform';
 
 export class Enemy {
   pos: Vec;
@@ -32,6 +32,29 @@ export class Enemy {
   shieldOpenUntil = 0;
   wanderTarget: Vec | null = null;
   nextWanderAt = 0;
+  // --- Đòn riêng vùng 2–5 (enemyAttacks.ts). Trạng thái tạm của trận: không lưu giữa màn (quái khôi phục về chỗ, hồi đầy).
+  /** Đang chui đất / bay lên: không bị nhắm/trúng đòn (vòng cam chỗ trồi lên đã hiện). */
+  hidden = false;
+  /** Khiên pha lê của Trụ Cộng Hưởng: chặn N đòn; `wardBy` = uid trụ (trụ bị hạ → khiên vỡ). */
+  ward = 0;
+  wardBy = -1;
+  /** Tinh anh đã biến hình (≤ 50% máu): ra đòn dày hơn, báo trước giữ nguyên. */
+  transformed = false;
+  /** Điểm đòn đã khóa lúc báo trước (bào tử rơi, chỗ trồi/đáp). */
+  target: Vec = { x: 0, y: 0 };
+  /** Loạt bắn: còn bao nhiêu viên, lúc bắn viên kế. */
+  burstLeft = 0;
+  nextBurstAt = 0;
+  /** Tia sửa chữa đang nối tới quái uid nào (-1 = không). */
+  linkUid = -1;
+  /** Mai gương (Rùa Long): lần dội đạn kế tiếp được phép từ thời điểm này. */
+  mirrorReadyAt = 0;
+  /** Đội nhiều anh hùng: chỗ đang nhắm (−1 = chưa chọn), dính tới `targetUntil`; bit i = đã trúng bé chỗ i trong đòn này. */
+  targetSeat = -1;
+  targetUntil = 0;
+  hitMask = 0;
+  /** Cân bằng theo số người: nhân quãng hồi chiêu đòn (1 = một mình). */
+  cdScale = 1;
 
   constructor(
     readonly uid: number,
@@ -39,7 +62,7 @@ export class Enemy {
     readonly def: EnemyDef,
     readonly level: number,
     pos: Vec,
-    /** Quái tinh anh: máu ×2,2, đòn ×1,3, to hơn [cân bằng]. */
+    /** Quái tinh anh: máu ×2,2, đòn ×1,45, to hơn [cân bằng]. */
     readonly elite = false,
     readonly questId?: string,
     readonly guardOf?: string,
@@ -49,7 +72,7 @@ export class Enemy {
     this.home = { ...pos };
     const s = enemyStats(def, level);
     this.hp = this.maxHp = Math.round(s.hp * (elite ? 2.2 : 1));
-    this.atk = Math.round(s.atk * (elite ? 1.3 : 1));
+    this.atk = Math.round(s.atk * (elite ? 1.45 : 1));
     this.defense = s.def;
   }
 
@@ -61,10 +84,28 @@ export class Enemy {
     return this.state !== 'dead';
   }
 
+  /** Còn sống và đang ở trên mặt đất (nhắm/trúng đòn được). */
+  get targetable() {
+    return this.state !== 'dead' && !this.hidden;
+  }
+
+  /** Hệ số hồi chiêu: tinh anh đã biến hình ra đòn dày hơn [cân bằng]. */
+  get cdMul() {
+    return (this.transformed ? 0.6 : 1) * this.cdScale;
+  }
+
+  /** Áp bảng `partyScale` lúc dựng (HP, sát thương, nhịp đánh); nhân 1 = không đổi gì (n = 1). */
+  applyParty(row: { enemyHpMul: number; enemyDamageMul: number; enemyCooldownMul: number }) {
+    if (row.enemyHpMul !== 1) this.hp = this.maxHp = Math.round(this.maxHp * row.enemyHpMul);
+    if (row.enemyDamageMul !== 1) this.atk = Math.round(this.atk * row.enemyDamageMul);
+    this.cdScale = row.enemyCooldownMul;
+  }
+
   setState(s: EnemyState, now: number, durationMs = 0) {
     this.state = s;
     this.stateSince = now;
     this.stateUntil = now + durationMs;
+    if (s === 'telegraph') this.hitMask = 0;
   }
 
   face(dx: number, dy: number) {
@@ -96,6 +137,13 @@ export class Enemy {
     this.hp = this.maxHp;
     this.aggro = false;
     this.knock.until = 0;
+    this.freezeUntil = 0; // bỏ choáng/trói của kỹ năng
+    this.hidden = false;
+    this.ward = 0;
+    this.wardBy = -1;
+    this.linkUid = -1;
+    this.burstLeft = 0;
+    this.targetSeat = -1;
     this.setState('idle', now);
   }
 }
@@ -105,6 +153,8 @@ export class Enemy {
 
 export type Behavior = (e: Enemy, w: World, dt: number) => void;
 const registry = new Map<string, Behavior>();
+/** Thời gian tinh anh biến hình (ms). */
+export const TRANSFORM_MS = 1200;
 
 export function registerBehavior(key: string, b: Behavior) {
   registry.set(key, b);
@@ -115,23 +165,31 @@ export function getBehavior(key: string): Behavior {
   return b;
 }
 
-const dist = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
+export const dist = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** Phát hiện / bỏ đuổi người chơi. */
+/** Phát hiện / bỏ đuổi người chơi: thấy BẤT KỲ bé còn đứng trong tầm nhìn thì đuổi; bỏ đuổi khi bé gần nhất đã xa. */
 function updateAggro(e: Enemy, w: World) {
-  const h = w.hero;
-  if (h.state === 'down') {
+  const pool = w.targetPool;
+  const sight = e.def.sightTiles * TILE;
+  let nearest = Infinity;
+  let seen = false;
+  for (let i = 0; i < pool.length; i++) {
+    const h = pool[i]!;
+    if (h.state === 'down') continue;
+    const d = dist(e.pos, h.pos);
+    if (d < nearest) nearest = d;
+    if (!e.aggro && !seen && d <= sight && w.grid.lineOfSight(e.pos.x, e.pos.y, h.pos.x, h.pos.y)) seen = true;
+  }
+  if (nearest === Infinity) {
     e.aggro = false;
     return;
   }
-  const d = dist(e.pos, h.pos);
-  const sight = e.def.sightTiles * TILE;
-  if (!e.aggro && d <= sight && w.grid.lineOfSight(e.pos.x, e.pos.y, h.pos.x, h.pos.y)) e.aggro = true;
-  else if (e.aggro && (d > sight * 2 || dist(e.pos, e.home) > 14 * TILE)) e.aggro = false;
+  if (!e.aggro && seen) e.aggro = true;
+  else if (e.aggro && (nearest > sight * 2 || dist(e.pos, e.home) > 14 * TILE)) e.aggro = false;
 }
 
 /** Đi về phía điểm đích: thẳng nếu đường trống, ngược lại theo trường dòng chảy. */
-function moveToward(e: Enemy, w: World, target: Vec, speed: number, dt: number, useFlow: boolean) {
+export function moveToward(e: Enemy, w: World, target: Vec, speed: number, dt: number, useFlow: boolean) {
   let goal = target;
   if (useFlow && !w.grid.clearPath(e.pos, target, e.radius)) {
     const step = w.flow.nextStep(e.pos.x, e.pos.y);
@@ -141,7 +199,7 @@ function moveToward(e: Enemy, w: World, target: Vec, speed: number, dt: number, 
   const dy = goal.y - e.pos.y;
   const len = Math.hypot(dx, dy);
   if (len < 1) return;
-  const s = Math.min(len, (speed * dt) / 1000);
+  const s = Math.min(len, (speed * w.slowAt(e.pos) * dt) / 1000);
   e.face(dx, dy);
   w.grid.moveCircle(e.pos, e.radius, (dx / len) * s, (dy / len) * s);
 }
@@ -151,14 +209,14 @@ function wander(e: Enemy, w: World, dt: number) {
     const ang = w.rng.next() * Math.PI * 2;
     const r = w.rng.next() * TILE * 1.5;
     const t = { x: e.home.x + Math.cos(ang) * r, y: e.home.y + Math.sin(ang) * r };
-    e.wanderTarget = w.grid.lineOfSight(e.home.x, e.home.y, t.x, t.y) ? t : { ...e.home };
+    e.wanderTarget = w.grid.lineOfSight(e.home.x, e.home.y, t.x, t.y, true) ? t : { ...e.home };
     e.nextWanderAt = w.time + 1500 + w.rng.next() * 2000;
   }
   moveToward(e, w, e.wanderTarget, e.def.speed, dt, false);
 }
 
 /** Phần chung: bị đẩy lùi, đứng hình, hồi phục sau trúng đòn, về nhà. Trả true nếu đã xử lý xong bước. */
-function common(e: Enemy, w: World, dt: number): boolean {
+export function common(e: Enemy, w: World, dt: number): boolean {
   if (!e.alive) return true;
   if (w.time < e.freezeUntil) return true;
   if (w.time < e.knock.until) {
@@ -166,6 +224,18 @@ function common(e: Enemy, w: World, dt: number): boolean {
   }
   if (e.state === 'hurt') {
     if (w.time >= e.stateUntil) e.setState('chase', w.time);
+    return true;
+  }
+  if (e.state === 'transform') {
+    if (w.time >= e.stateUntil) e.setState('chase', w.time);
+    return true;
+  }
+  // Tinh anh vùng 2–5 (M4 mục 2.1…5.1): ≤ 50% máu thì biến hình 1,2 s (bất tử, không đánh), sau đó ra đòn dày hơn.
+  // Không cắt ngang đòn đã báo trước.
+  if (e.elite && !e.transformed && e.def.regionId !== 'forest' && e.hp <= e.maxHp * 0.5 && e.state !== 'telegraph' && e.state !== 'attack' && !e.hidden) {
+    e.transformed = true;
+    e.setState('transform', w.time, TRANSFORM_MS);
+    w.emit({ type: 'enemyFx', uid: e.uid, fx: 'transform', x: e.pos.x, y: e.pos.y });
     return true;
   }
   updateAggro(e, w);
@@ -189,7 +259,7 @@ function beginTelegraph(e: Enemy, w: World, shape: TelegraphShape) {
   w.emit({ type: 'telegraph', uid: e.uid, shape, durationMs: e.def.attack.telegraphMs });
 }
 
-function dirTo(from: Vec, to: Vec): Vec {
+export function dirTo(from: Vec, to: Vec): Vec {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const len = Math.hypot(dx, dy) || 1;
@@ -203,6 +273,7 @@ function dashAttack(e: Enemy, w: World, dt: number, onRecover?: () => void) {
     if (w.time >= e.stateUntil) {
       e.setState('attack', w.time, a.activeMs);
       e.attackHit = false;
+      e.hitMask = 0;
       e.attackOrigin = { ...e.pos };
       w.emit({ type: 'enemyAttack', uid: e.uid });
     }
@@ -211,9 +282,12 @@ function dashAttack(e: Enemy, w: World, dt: number, onRecover?: () => void) {
   if (e.state === 'attack') {
     const step = ((a.dashSpeed ?? 400) * dt) / 1000;
     const hitWall = w.grid.moveCircle(e.pos, e.radius, e.attackDir.x * step, e.attackDir.y * step);
-    if (!e.attackHit && dist(e.pos, w.hero.pos) <= (a.hitRadius ?? e.radius) + w.hero.radius) {
+    // Lao qua bé nào trúng bé đó (mỗi bé một lần mỗi cú lao).
+    for (const hh of w.heroes) {
+      if (e.hitMask & (1 << hh.seat) || hh.state === 'down' || dist(e.pos, hh.pos) > (a.hitRadius ?? e.radius) + hh.radius) continue;
+      e.hitMask |= 1 << hh.seat;
       e.attackHit = true;
-      w.damageHero(e.atk, e.pos, a.knockback);
+      w.damageHero(e.atk, e.pos, a.knockback, hh);
     }
     const travelled = dist(e.pos, e.attackOrigin);
     if (hitWall || travelled >= (a.dashTiles ?? 3) * TILE || w.time >= e.stateUntil) {
@@ -224,13 +298,13 @@ function dashAttack(e: Enemy, w: World, dt: number, onRecover?: () => void) {
   }
   if (e.state === 'recover') {
     if (w.time >= e.stateUntil) {
-      e.cooldownUntil = w.time + a.cooldownMs;
+      e.cooldownUntil = w.time + a.cooldownMs * e.cdMul;
       e.setState('chase', w.time);
     }
     return;
   }
   // chase
-  const h = w.hero;
+  const h = w.targetOf(e);
   const d = dist(e.pos, h.pos);
   if (
     d <= a.triggerTiles * TILE &&
@@ -264,7 +338,7 @@ registerBehavior('rammer', (e, w, dt) => {
 registerBehavior('shooter', (e, w, dt) => {
   if (common(e, w, dt)) return;
   const a = e.def.attack;
-  const h = w.hero;
+  const h = w.targetOf(e);
   if (e.state === 'telegraph') {
     if (w.time >= e.stateUntil) {
       w.fireProjectile(e, e.attackDir);
@@ -275,7 +349,7 @@ registerBehavior('shooter', (e, w, dt) => {
   }
   if (e.state === 'recover') {
     if (w.time >= e.stateUntil) {
-      e.cooldownUntil = w.time + a.cooldownMs;
+      e.cooldownUntil = w.time + a.cooldownMs * e.cdMul;
       e.setState('chase', w.time);
     }
     return;

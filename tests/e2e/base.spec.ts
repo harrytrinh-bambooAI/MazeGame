@@ -39,8 +39,9 @@ test('E7/E8/E9 · Căn cứ: mặc đồ, cửa hàng mua/ghim, xưởng chế t
   // Căn cứ: cửa hàng.
   await page.evaluate(async () => {
     const app = window.__mca!.app;
+    const charId = app.store.get().charId!; // về màn đầu thì charId bị xóa (đổi người chơi)
     await app.quitToTitle();
-    await app.openBase(app.store.get().charId!, 'shop');
+    await app.openBase(charId, 'shop');
   });
   await expect(page.getByTestId('shop-offers').locator('.item-line')).toHaveCount(8);
   const gold0 = await page.evaluate(() => window.__mca!.app.character!.gold);

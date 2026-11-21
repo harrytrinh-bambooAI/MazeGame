@@ -1,0 +1,78 @@
+{
+ "bubbles": [
+  {
+   "who": "CÔ BÔNG",
+   "color": "#D26A1E",
+   "text": "Nhờ các cháu, quầy mở lại được rồi!",
+   "x": 560,
+   "y": 115,
+   "maxw": 330
+  },
+  {
+   "who": "SỮA",
+   "color": "#2F6BFF",
+   "text": "Vừa khít!",
+   "x": 780,
+   "y": 735,
+   "maxw": 200
+  },
+  {
+   "who": "KEM",
+   "color": "#8A3FE0",
+   "text": "Anh đừng thử đẩy quầy nhé.",
+   "x": 300,
+   "y": 1265,
+   "maxw": 330
+  },
+  {
+   "who": "BƠ",
+   "color": "#2E9E5B",
+   "text": "Cây cung này… mình chưa đủ tiền.",
+   "x": 270,
+   "y": 1385,
+   "maxw": 260
+  },
+  {
+   "who": "CÔ BÔNG",
+   "color": "#D26A1E",
+   "text": "Ghim lại. Dành đủ rồi tính.",
+   "x": 270,
+   "y": 1775,
+   "maxw": 250
+  },
+  {
+   "who": "KEM",
+   "color": "#8A3FE0",
+   "text": "Vậy nó đợi bọn cháu ạ?",
+   "x": 585,
+   "y": 1385,
+   "maxw": 230
+  },
+  {
+   "who": "CÔ BÔNG",
+   "color": "#D26A1E",
+   "text": "Ừ. Không phải vội.",
+   "x": 760,
+   "y": 1775,
+   "maxw": 260
+  }
+ ],
+ "badges": [
+  {
+   "text": "TỐT · CẤP 5",
+   "x": 0,
+   "y": 560,
+   "color": "#2DE2FF",
+   "size": 20,
+   "cx": 520
+  },
+  {
+   "text": "ĐÃ GHIM",
+   "x": 0,
+   "y": 1700,
+   "color": "#FFD23F",
+   "size": 18,
+   "cx": 800
+  }
+ ]
+}

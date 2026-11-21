@@ -1,0 +1,70 @@
+{
+ "bubbles": [
+  {
+   "who": "BƠ",
+   "color": "#2E9E5B",
+   "text": "Đợi nó lao qua đã.",
+   "x": 130,
+   "y": 415,
+   "maxw": 300
+  },
+  {
+   "who": "SỮA",
+   "color": "#2F6BFF",
+   "text": "Đường trống rồi!",
+   "x": 560,
+   "y": 560,
+   "maxw": 260
+  },
+  {
+   "who": "KEM",
+   "color": "#8A3FE0",
+   "text": "Lần này bản đồ đúng chiều rồi.",
+   "x": 690,
+   "y": 1290,
+   "maxw": 330
+  },
+  {
+   "who": "BƠ",
+   "color": "#2E9E5B",
+   "text": "Anh kiểm tra rất kỹ.",
+   "x": 700,
+   "y": 1385,
+   "maxw": 300
+  },
+  {
+   "who": "SỮA",
+   "color": "#2F6BFF",
+   "text": "Tới trại rồi, cô Bông ơi!",
+   "x": 470,
+   "y": 1525,
+   "maxw": 250
+  }
+ ],
+ "sfx": [
+  {
+   "text": "VÚT!",
+   "x": 830,
+   "y": 730,
+   "size": 105,
+   "rot": -8,
+   "color": "#7FE8FF"
+  },
+  {
+   "text": "KENG!",
+   "x": 860,
+   "y": 860,
+   "size": 80,
+   "rot": -6,
+   "color": "#FFD23F"
+  },
+  {
+   "text": "LỘC CỘC…",
+   "x": 300,
+   "y": 1705,
+   "size": 60,
+   "rot": -4,
+   "color": "#FFD23F"
+  }
+ ]
+}

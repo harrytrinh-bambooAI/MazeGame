@@ -8,6 +8,8 @@
 // Khung 64×64, nền trong suốt, đọc rõ ở 48px (viền #14122B dày 3,5–4).
 // Chạy: node art/src/icons_items.mjs
 import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, ngon, star, writeArt, cleanDir, mix } from './lib.mjs';
+import { addCollectibleIcons } from './collectibles.mjs';
+import { addRegionSetIcons } from './set_regions.mjs';
 
 const ATLAS = 'icons_items';
 const OUT = `icons/${ATLAS}`;
@@ -394,6 +396,44 @@ put('recipe_scroll', icon((s) => {
   for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; const rr = k % 2 ? 7.5 : 10.5; pts.push([50 + Math.cos(a) * rr, 50 + Math.sin(a) * rr]); }
   s.add(poly(pts, ST.m, { sw: 2.5 }), circle(50, 50, 3.5, ST.dk, { sw: 2 }));
 }));
+
+// =============================================================== ẤN KỸ NĂNG (progression.skillBooks.runes → khóa kho `rune:<id>`)
+// Đá ấn lục giác (đá đen, viền vàng, cel nửa phải) + ký hiệu khắc phát sáng — mỗi ấn một hình ký hiệu riêng.
+const runeStone = (s, col, glyph) => {
+  s.add(s.glow(32, 32, 30, col, 0.4));
+  s.add(cel(s, ngon(32, 32, 27, 6, -90), '#2E3456', '#1E2340', 32, 4));
+  s.add(poly(ngon(32, 32, 27, 6, -90), 'none', { sw: 2, stroke: '#E6B84A' }));
+  s.add(poly(ngon(32, 32, 19, 6, -90), 'none', { sw: 1.5, stroke: col, op: 0.55 }));
+  for (const [x, y] of ngon(32, 32, 23, 6, -90)) s.add(circle(x, y, 1.6, '#FFD23F'));
+  glyph(s);
+};
+put('rune_stun', icon((s) => runeStone(s, C.gold, (s) => {
+  s.add(poly(star(32, 32, 15, 6, 8, -90), C.gold, { sw: 2.5 }), poly(star(32, 32, 7, 3, 4, -45), '#FFF6C8', { sw: 0 }));
+})));
+put('rune_heal', icon((s) => runeStone(s, C.lime, (s) => {
+  const p = [[27, 18], [37, 18], [37, 27], [46, 27], [46, 37], [37, 37], [37, 46], [27, 46], [27, 37], [18, 37], [18, 27], [27, 27]];
+  s.add(poly(p, C.lime, { sw: 2.5 }), rect(29, 20, 3, 24, '#E8FFD0', { op: 0.8 }));
+})));
+put('rune_thrift', icon((s) => runeStone(s, C.cyan, (s) => {
+  s.add(path('M28 14 Q36 26 36 33 A8 8 0 0 1 20 33 Q20 26 28 14Z', C.cyan, { sw: 2.5 }), path('M24 31 Q24 27 27 23', 'none', { sw: 1.5, stroke: '#DDFBFF' }));
+  s.add(rect(36, 38, 12, 5, '#FF7A1A', { sw: 2 }));
+})));
+put('rune_wide', icon((s) => runeStone(s, C.cyan, (s) => {
+  s.add(circle(32, 32, 3.5, C.white, { sw: 1.5 }));
+  for (let k = 0; k < 4; k++) {
+    const a = (k * Math.PI) / 2 + Math.PI / 4;
+    const c = Math.cos(a), si = Math.sin(a);
+    const tx = 32 + c * 16, ty = 32 + si * 16;
+    s.add(line(32 + c * 6, 32 + si * 6, tx - c * 3, ty - si * 3, C.ink, 5), line(32 + c * 6, 32 + si * 6, tx - c * 3, ty - si * 3, C.cyan, 2.5));
+    s.add(poly([[tx + c * 3, ty + si * 3], [tx - c * 4 - si * 5, ty - si * 4 + c * 5], [tx - c * 4 + si * 5, ty - si * 4 - c * 5]], C.cyan, { sw: 1.8 }));
+  }
+})));
+
+// =============================================================== ĐỒ SƯU TẦM (tem, la bàn, danh hiệu, skin pet, trang trí) — vẽ trong collectibles.mjs
+addCollectibleIcons(put, icon);
+
+// =============================================================== BỘ VÙNG (sets.json `regionId`) — set_<setId>_<slot>, vẽ trong set_regions.mjs
+addRegionSetIcons(put, icon, { cel, symbol });
 
 cleanDir(OUT);
 for (const [n, svg] of Object.entries(files)) writeArt(`${OUT}/${n}.svg`, svg);

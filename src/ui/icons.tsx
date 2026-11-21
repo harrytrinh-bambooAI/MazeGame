@@ -77,7 +77,7 @@ export function Icon({ atlas, frame, size = 40, title }: { atlas: string; frame:
 
 export function itemIconFrame(content: Content, item: Pick<ItemRecord, 'templateId' | 'slot'>): string {
   const t = content.itemTemplates.get(item.templateId);
-  return t?.weaponType ?? item.slot;
+  return t?.icon ?? t?.weaponType ?? item.slot;
 }
 
 const CONSUMABLE_ICON: Record<string, string> = { hp_potion: 'potion_hp', mana_potion: 'potion_mana' };
@@ -89,6 +89,7 @@ export function stackIconFrame(content: Content, key: string): string {
     const m = content.materials.get(id);
     return m ? `mat_${m.regionId}_${m.kind}` : 'mat_forest_shard';
   }
+  if (kind === 'rune') return `rune_${id}`;
   if (kind === 'book') return 'skill_book';
   if (kind === 'page') return 'book_page';
   return 'recipe_scroll';

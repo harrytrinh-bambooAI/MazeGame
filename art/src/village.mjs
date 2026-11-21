@@ -18,7 +18,10 @@
 //      6 7 8
 //    Ô đặc (đã có sàn thép bên dưới) nên đặt thay ô nền. Thân tháp 5 đoạn KHÔNG nằm trong tileset (sprite riêng, cắm ở tâm ô 4).
 //  - pedestal: Bệ Đồng Hành (đổi pet), 3 đèn lime / vàng / tím pha lê #C08BFF, pha lê tím trên đỉnh.
+//  - lamp_nest, mailbox, loi_ve: đồ trang trí làng (phần thưởng sưu tầm), 64×64, nền trong suốt, có bóng, chân ở đáy ô.
+//  - outpost: trạm gác vùng TRUNG TÍNH (xám-trắng) đánh dấu chỗ NPC vùng đứng — game tô tint màu vùng như exit_*.
 import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, ngon, rng, writeArt, cleanDir } from './lib.mjs';
+import { drawLampNest, drawMailbox, drawLoiVe, drawOutpost } from './collectibles.mjs';
 
 const ATLAS = 'tiles_village';
 const OUT = `tiles/${ATLAS}`;
@@ -344,6 +347,32 @@ put('exit_open', exitGate(true));
   s.add(line(27, 15, 31, 9, C.white, 1.6));
   for (const [x, y] of [[14, 22], [50, 18], [46, 30]]) s.add(circle(x, y, 1.3, V.purple));
   put('pedestal', s);
+}
+
+// ---------- Đồ trang trí sưu tầm + trạm gác vùng ----------
+{
+  const s = new Svg(T);
+  shadow(s, 32, 60, 14, 3.5);
+  drawLampNest(s);
+  put('lamp_nest', s);
+}
+{
+  const s = new Svg(T);
+  shadow(s, 32, 60, 14, 3.5);
+  drawMailbox(s);
+  put('mailbox', s);
+}
+{
+  const s = new Svg(T);
+  shadow(s, 32, 60, 22, 3.5);
+  drawLoiVe(s);
+  put('loi_ve', s);
+}
+{
+  const s = new Svg(T);
+  shadow(s, 30, 59, 28, 4);
+  s.add(drawOutpost(s));
+  put('outpost', s);
 }
 
 // ---------- Chân tháp Đèn Trụ 3×3 ô ----------

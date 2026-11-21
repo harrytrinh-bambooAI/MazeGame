@@ -1,0 +1,75 @@
+{
+  "atlas": "creep_nam_bao_tu",
+  "bundle": "mist_swamp",
+  "clips": {
+    "idle": {
+      "fps": 10,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4
+    },
+    "move": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 6
+    },
+    "telegraph": {
+      "fps": 10,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 3
+    },
+    "attack": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4,
+      "events": {
+        "1": "release"
+      }
+    },
+    "hurt": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 2
+    },
+    "defeat": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 6
+    },
+    "transform": {
+      "fps": 10,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 6
+    }
+  }
+}

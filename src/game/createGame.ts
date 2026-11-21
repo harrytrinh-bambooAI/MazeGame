@@ -1,19 +1,38 @@
 import Phaser from 'phaser';
 import type { App } from '@/app/App';
-import { RES, VIEW_H, VIEW_W, COLORS } from './config';
+import { COLORS, LAYOUT_EVENT, ZOOM, layout } from './config';
+import { canvasCssHeight, hudScaleFor, logicalWidth, VIEW_H } from './viewport';
 import { AudioDirector } from './audio/AudioDirector';
 import { installTestHooks } from './dev/testHooks';
 import { BootScene } from './scenes/BootScene';
 import { HudScene } from './scenes/HudScene';
 import { MazeScene } from './scenes/MazeScene';
 
+/** Tính lại bố cục theo khung #game (D2/D3). Trả về true nếu chiều rộng logic hoặc hệ số HUD đổi. */
+function measure(parent: HTMLElement | null): boolean {
+  const r = parent?.getBoundingClientRect();
+  const cw = r && r.width > 0 ? r.width : window.innerWidth;
+  const ch = r && r.height > 0 ? r.height : window.innerHeight;
+  const w = logicalWidth(cw, ch);
+  const cssH = canvasCssHeight(cw, ch, w);
+  const hudK = hudScaleFor(cssH);
+  const changed = w !== layout.w || Math.abs(hudK - layout.hudK) > 0.01;
+  layout.w = w;
+  layout.cssH = cssH;
+  layout.hudK = hudK;
+  return changed;
+}
+
 export function createGame(app: App, parent: string): Promise<Phaser.Game> {
+  const host = document.getElementById(parent);
+  measure(host);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
-    width: VIEW_W * RES,
-    height: VIEW_H * RES,
+    width: Math.round(layout.w * ZOOM),
+    height: Math.round(VIEW_H * ZOOM),
     backgroundColor: COLORS.bg,
+    // FIT + chiều rộng logic theo tỉ lệ màn → điện thoại 19,5:9 lấp đầy, không viền đen.
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 3 },
     render: { antialias: true, roundPixels: false, powerPreference: 'high-performance' },
@@ -24,5 +43,26 @@ export function createGame(app: App, parent: string): Promise<Phaser.Game> {
   });
   game.registry.set('audio', new AudioDirector(game, app));
   if (app.devMode) installTestHooks(app, game);
+
+  // Xoay máy / đổi cỡ cửa sổ: đổi chiều rộng logic (canvas) rồi báo HUD dựng lại. Gộp nhiều sự kiện liên tiếp.
+  let timer = 0;
+  const onResize = () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      const prevW = layout.w;
+      const changed = measure(host);
+      if (layout.w !== prevW) game.scale.setGameSize(Math.round(layout.w * ZOOM), Math.round(VIEW_H * ZOOM));
+      else game.scale.refresh();
+      if (changed) game.events.emit(LAYOUT_EVENT);
+    }, 60);
+  };
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+  window.visualViewport?.addEventListener('resize', onResize);
+  game.events.once(Phaser.Core.Events.DESTROY, () => {
+    window.removeEventListener('resize', onResize);
+    window.removeEventListener('orientationchange', onResize);
+    window.visualViewport?.removeEventListener('resize', onResize);
+  });
   return new Promise((resolve) => game.events.once('booted', () => resolve(game)));
 }

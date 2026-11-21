@@ -56,7 +56,10 @@ describe('trang bị, loot, cửa hàng, chế tạo', () => {
   it('đủ mẫu đồ cho mọi ô × mọi cấp 1–50 (mọi độ hiếm), vũ khí cho mọi nghề', () => {
     const c = getContent();
     expect(c.itemTemplateList.length).toBeGreaterThan(100);
-    expect(c.sets.size).toBe(3);
+    // 3 bộ nghề + 5 bộ vùng (B10); bộ chính gồm cả giày và dây chuyền (SLOT-01).
+    expect([...c.sets.values()].filter((s) => s.classAffinity).length).toBe(3);
+    expect([...c.sets.values()].filter((s) => s.regionId).map((s) => s.regionId)).toEqual(['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle']);
+    for (const s of c.sets.values()) expect(s.slots).toEqual(expect.arrayContaining(['boots', 'necklace']));
     expect(c.materialsByRegion.size).toBe(5);
   });
 

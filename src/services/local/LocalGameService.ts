@@ -3,14 +3,19 @@ import type { Content } from '@/content';
 import { EventBus } from '@/core/eventBus';
 import { newRequestId, uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
-import { newCharacter, type NewCharacterInput } from '@/domain/character/character';
+import { nameProblem, newCharacter, type NewCharacterInput } from '@/domain/character/character';
 import { SAVE_VERSION } from '@/domain/records';
 import { makeBundle, migrateData, readBundle, SaveFormatError, validateData } from '@/storage/saveBundle';
 import type { SaveData, StorageAdapter } from '@/storage/types';
+import { makeCharacterBundle, mergeCharacterInto, readCharacterBundle } from '@/storage/characterBundle';
 import type { CommandInput, GameService, ServiceEvent } from '../GameService';
 import { CommandProcessor } from '../processor';
 
 const BACKUP_SLOTS = 2;
+
+export class NameTakenError extends Error {
+  override name = 'NameTakenError';
+}
 
 export interface LocalServiceOptions {
   allowDev: boolean;
@@ -78,6 +83,9 @@ export class LocalGameService implements GameService {
     const requestId = newRequestId();
     const id = uuidFrom(new Rng(requestId));
     const rec = newCharacter(this.content, input, id, this.now());
+    // Tên người chơi là "tài khoản" trên máy này → không cho trùng (không phân biệt hoa/thường).
+    const taken = nameProblem(rec.name, await this.storage.listCharacters());
+    if (taken) throw new NameTakenError(taken);
     await this.storage.commit([{ store: 'characters', op: 'put', value: rec }]);
     if (!opts.starterKit) return rec;
     // Đồ khởi đầu theo nghề (qua lệnh → có sổ giao dịch, chỉ cấp một lần).
@@ -140,5 +148,36 @@ export class LocalGameService implements GameService {
     await this.backupNow(); // giữ đường lui trước khi ghi đè
     for (const c of await this.storage.listCharacters()) this.processor.close(c.id);
     await this.storage.replaceAll(data);
+  }
+
+  /** JSON (dễ đọc, sửa tay được) của một nhân vật: character + items, stacks, grants, sales, shops, mazes. */
+  async exportCharacter(charId: string) {
+    return JSON.stringify(makeCharacterBundle(await this.storage.exportData(), charId, this.now()), null, 2);
+  }
+
+  /** Kiểm file JSON nhân vật mà không ghi gì (nút "Kiểm tra"). Trả id/tên nhân vật và có ghi đè nhân vật cũ không. */
+  async checkCharacter(text: string) {
+    const b = readCharacterBundle(parseJson(text));
+    const current = await this.storage.exportData();
+    mergeCharacterInto(current, b);
+    return { id: b.character.id, name: b.character.name, replaces: current.characters.some((c) => c.id === b.character.id) };
+  }
+
+  /** Nhập JSON nhân vật: cùng id → thay dữ liệu nhân vật đó, id mới → thêm nhân vật. Sao lưu trước khi ghi, ghi nguyên tử. */
+  async importCharacter(text: string) {
+    const b = readCharacterBundle(parseJson(text));
+    const data = mergeCharacterInto(await this.storage.exportData(), b);
+    await this.backupNow();
+    this.processor.close(b.character.id);
+    await this.storage.replaceAll(data);
+    return { id: b.character.id, name: b.character.name };
+  }
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    throw new SaveFormatError(`JSON không đọc được: ${e instanceof Error ? e.message : String(e)}`);
   }
 }

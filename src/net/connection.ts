@@ -1,0 +1,209 @@
+// Quản lý kết nối WebSocket tới relay: tự nối lại (rejoin giữ chỗ), đo RTT/độ lệch đồng hồ. Không phụ thuộc DOM:
+// hàm tạo WebSocket được truyền vào (test dùng bản giả ở fake.ts).
+import { ClockSync } from './clock';
+import { parseServerMsg, type ClientMsg, type ServerMsg } from './protocol';
+
+export interface WebSocketLike {
+  readyState: number;
+  onopen: ((ev: unknown) => void) | null;
+  onmessage: ((ev: { data: unknown }) => void) | null;
+  onclose: ((ev: unknown) => void) | null;
+  onerror: ((ev: unknown) => void) | null;
+  send(data: string): void;
+  close(code?: number, reason?: string): void;
+}
+export type WebSocketCtor = new (url: string) => WebSocketLike;
+
+export type ConnState = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'lost';
+export type ConnEvent =
+  | { type: 'state'; state: ConnState }
+  | { type: 'msg'; msg: ServerMsg }
+  | { type: 'clock'; rtt: number; offset: number }
+  /** Không nối được (chưa vào phòng) hoặc hết ân hạn khi đang nối lại. */
+  | { type: 'failed'; reason: 'connect' | 'grace' };
+
+export interface Credentials {
+  code: string;
+  seat: number;
+  token: string;
+}
+
+export interface ConnOptions {
+  url: string;
+  WebSocketCtor: WebSocketCtor;
+  /** Đồng hồ đơn điệu (ms). Mặc định performance.now(). */
+  now?: () => number;
+  pingMs?: number;
+  /** Thời gian tối đa thử nối lại (khớp ân hạn giữ chỗ của relay). */
+  graceMs?: number;
+  backoffMs?: number;
+  backoffMaxMs?: number;
+}
+
+const OPEN = 1;
+
+export class LanConnection {
+  state: ConnState = 'idle';
+  readonly clock = new ClockSync();
+  private ws: WebSocketLike | null = null;
+  private listeners = new Set<(e: ConnEvent) => void>();
+  private first: ClientMsg | null = null;
+  private creds: Credentials | null = null;
+  private wanted = false;
+  private attempt = 0;
+  private lostAt = 0;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private pingTimer: ReturnType<typeof setInterval> | null = null;
+  private readonly now: () => number;
+  private readonly o: Required<Omit<ConnOptions, 'WebSocketCtor' | 'url' | 'now'>>;
+
+  constructor(private readonly opts: ConnOptions) {
+    this.now = opts.now ?? (() => performance.now());
+    this.o = { pingMs: opts.pingMs ?? 2000, graceMs: opts.graceMs ?? 20_000, backoffMs: opts.backoffMs ?? 400, backoffMaxMs: opts.backoffMaxMs ?? 3000 };
+  }
+
+  on(fn: (e: ConnEvent) => void): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+  private emit(e: ConnEvent) {
+    for (const l of [...this.listeners]) l(e);
+  }
+  private setState(s: ConnState) {
+    if (this.state === s) return;
+    this.state = s;
+    this.emit({ type: 'state', state: s });
+  }
+
+  /** Kết nối rồi gửi yêu cầu đầu tiên (create/join). */
+  start(first: ClientMsg): void {
+    this.stop();
+    this.first = first;
+    this.creds = null;
+    this.wanted = true;
+    this.attempt = 0;
+    this.setState('connecting');
+    this.dial();
+  }
+
+  /** Nhớ thông tin giữ chỗ (gọi khi nhận created/joined) để nối lại được. */
+  setCredentials(c: Credentials): void {
+    this.creds = c;
+  }
+
+  send(msg: ClientMsg): boolean {
+    if (this.ws?.readyState !== OPEN) return false;
+    this.ws.send(JSON.stringify(msg));
+    return true;
+  }
+
+  /** Rời hẳn (báo bye nếu còn nối). */
+  stop(): void {
+    this.wanted = false;
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    if (this.pingTimer) clearInterval(this.pingTimer);
+    this.retryTimer = this.pingTimer = null;
+    const ws = this.ws;
+    this.ws = null;
+    if (ws) {
+      ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
+      try {
+        if (ws.readyState === OPEN) ws.send(JSON.stringify({ t: 'bye' }));
+        ws.close(1000, 'bye');
+      } catch {
+        /* bỏ qua */
+      }
+    }
+    this.clock.reset();
+    this.setState('idle');
+  }
+
+  get credentials(): Credentials | null {
+    return this.creds;
+  }
+
+  serverNow(): number {
+    return this.now() + this.clock.offset;
+  }
+
+  private dial() {
+    let ws: WebSocketLike;
+    try {
+      ws = new this.opts.WebSocketCtor(this.opts.url);
+    } catch {
+      this.onDrop();
+      return;
+    }
+    this.ws = ws;
+    ws.onopen = () => {
+      if (this.ws !== ws) return;
+      this.attempt = 0;
+      const c = this.creds;
+      ws.send(JSON.stringify(c ? { t: 'rejoin', code: c.code, seat: c.seat, token: c.token } : this.first));
+      this.setState('open');
+      this.pingTimer ??= setInterval(() => this.ping(), this.o.pingMs);
+      this.ping();
+    };
+    ws.onmessage = (ev) => {
+      if (this.ws !== ws) return;
+      const msg = parseServerMsg(ev.data);
+      if (!msg) return;
+      if (msg.t === 'pong') {
+        this.clock.addSample(msg.c, msg.s, this.now());
+        this.emit({ type: 'clock', rtt: this.clock.rtt, offset: this.clock.offset });
+        return;
+      }
+      if (msg.t === 'created' || msg.t === 'joined') this.creds = { code: msg.code, seat: msg.seat, token: msg.token };
+      if (msg.t === 'closed' || (msg.t === 'err' && (msg.c === 'nocode' || msg.c === 'full' || msg.c === 'started'))) this.creds = null;
+      this.emit({ type: 'msg', msg });
+    };
+    ws.onclose = () => {
+      if (this.ws !== ws) return;
+      this.ws = null;
+      this.onDrop();
+    };
+    ws.onerror = () => {
+      /* onclose theo sau */
+    };
+  }
+
+  private ping() {
+    this.send({ t: 'ping', c: this.now() });
+  }
+
+  private onDrop() {
+    if (this.pingTimer) clearInterval(this.pingTimer);
+    this.pingTimer = null;
+    if (!this.wanted) return;
+    if (!this.creds && this.first?.t === 'list') {
+      // Đang xem sảnh: chưa có gì để giữ → cứ nối lại cho tới khi người dùng rời.
+      this.setState('reconnecting');
+      const wait = Math.min(this.o.backoffMaxMs, this.o.backoffMs * 2 ** this.attempt++);
+      this.retryTimer = setTimeout(() => {
+        this.retryTimer = null;
+        if (this.wanted) this.dial();
+      }, wait);
+      return;
+    }
+    if (!this.creds) {
+      // Chưa có chỗ để giữ → báo lỗi, không thử mãi.
+      this.wanted = false;
+      this.setState('idle');
+      this.emit({ type: 'failed', reason: 'connect' });
+      return;
+    }
+    if (this.state !== 'reconnecting') this.lostAt = this.now();
+    this.setState('reconnecting');
+    if (this.now() - this.lostAt > this.o.graceMs) {
+      this.wanted = false;
+      this.setState('lost');
+      this.emit({ type: 'failed', reason: 'grace' });
+      return;
+    }
+    const wait = Math.min(this.o.backoffMaxMs, this.o.backoffMs * 2 ** this.attempt++);
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      if (this.wanted) this.dial();
+    }, wait);
+  }
+}

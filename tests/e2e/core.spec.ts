@@ -147,18 +147,20 @@ test('E5 · lưu giữa màn: tải lại trang → tiếp tục, rương đã m
   expect(r.gold).toBe(goldAfterChest);
 });
 
-test('E14 · hướng dẫn theo tình huống: hiện khi vào mê cung, tạm dừng, Enter để đóng, không hiện lại', async ({ page }) => {
+test('E14 · hướng dẫn theo tình huống: hiện khi có tình huống, tạm dừng, Enter để đóng, không hiện lại', async ({ page }) => {
   await newGameByKeyboard(page, 'Tut', { tutorials: true });
-  await expect(page.getByText('Lên đường!')).toBeVisible();
+  // Lần đầu vào mê cung là bài "Bé học chơi" (coach, không tạm dừng); thẻ tình huống kiểm bằng thẻ "Đồ tự bay vào balo".
+  await page.evaluate(() => window.__mca!.app.tutorial('loot'));
+  await expect(page.getByRole('heading', { name: 'Đồ tự bay vào balo' })).toBeVisible();
   const t0 = await page.evaluate(() => window.__mca!.maze()!.world.time);
   await page.waitForTimeout(400);
   expect(await page.evaluate(() => window.__mca!.maze()!.world.time)).toBe(t0); // đang tạm dừng
   await expect(page.getByTestId('tutorial-ok')).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByText('Lên đường!')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Đồ tự bay vào balo' })).toBeHidden();
   await page.reload();
   await page.getByTestId('continue').first().click();
   await page.waitForFunction(() => !!window.__mca?.maze());
   await page.waitForTimeout(1000);
-  await expect(page.getByText('Lên đường!')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Đồ tự bay vào balo' })).toBeHidden();
 });

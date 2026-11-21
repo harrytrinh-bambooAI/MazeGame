@@ -1,0 +1,221 @@
+// Relay giả trong bộ nhớ + WebSocket giả để test client không cần mạng. Cùng ngữ nghĩa với tools/lan-server.mjs
+// (tạo/vào/nối lại/ân hạn/host rời), chuyển tin qua microtask → xác định, dùng được với fake timers.
+import type { WebSocketLike } from './connection';
+import { MAX_MEMBERS } from './protocol';
+
+interface FMember {
+  seat: number;
+  token: string;
+  sock: FakeSocket | null;
+  timer: ReturnType<typeof setTimeout> | null;
+}
+interface FRoom {
+  code: string;
+  host: number;
+  hostHero: unknown;
+  locked: boolean;
+  members: Map<number, FMember>;
+}
+
+export class FakeSocket implements WebSocketLike {
+  readyState = 0;
+  onopen: ((ev: unknown) => void) | null = null;
+  onmessage: ((ev: { data: unknown }) => void) | null = null;
+  onclose: ((ev: unknown) => void) | null = null;
+  onerror: ((ev: unknown) => void) | null = null;
+  room: FRoom | null = null;
+  seat = -1;
+  browse = false;
+  constructor(
+    readonly url: string,
+    private readonly net: FakeNetwork,
+  ) {
+    queueMicrotask(() => {
+      if (this.readyState !== 0) return;
+      if (net.down) return this.fail();
+      this.readyState = 1;
+      net.sockets.add(this);
+      net.all.push(this);
+      this.onopen?.({});
+    });
+  }
+  private fail() {
+    this.readyState = 3;
+    this.onerror?.({});
+    this.onclose?.({});
+  }
+  send(data: string) {
+    if (this.readyState !== 1) throw new Error('not open');
+    queueMicrotask(() => this.net.onClient(this, data, true));
+  }
+  close() {
+    if (this.readyState >= 2) return;
+    this.readyState = 3;
+    this.net.sockets.delete(this);
+    // Tin gửi ngay trước close (vd. bye) vẫn tới relay trước khi chỗ bị coi là rớt mạng.
+    queueMicrotask(() => {
+      this.net.detach(this);
+      this.onclose?.({});
+    });
+  }
+  /** Mô phỏng rớt mạng đột ngột phía client. */
+  drop() {
+    if (this.readyState === 3) return;
+    this.readyState = 3;
+    this.net.sockets.delete(this);
+    this.net.detach(this);
+    this.onclose?.({});
+  }
+  deliver(msg: unknown) {
+    if (this.readyState === 1) queueMicrotask(() => this.readyState === 1 && this.onmessage?.({ data: JSON.stringify(msg) }));
+  }
+}
+
+export class FakeNetwork {
+  readonly rooms = new Map<string, FRoom>();
+  readonly sockets = new Set<FakeSocket>();
+  /** Mọi socket đã mở, theo thứ tự (để test rớt đúng một máy). */
+  readonly all: FakeSocket[] = [];
+  /** true = mọi lần nối mới đều thất bại (mô phỏng mất Wi-Fi). */
+  down = false;
+  serverTime = 1_000_000;
+  graceMs = 150_000;
+  private codeSeq = 0;
+
+  private list() {
+    return [...this.rooms.values()]
+      .filter((r) => !r.locked)
+      .map((r) => ({ code: r.code, host: r.hostHero ?? null, n: r.members.size, max: MAX_MEMBERS, full: r.members.size >= MAX_MEMBERS }));
+  }
+  /** Đẩy danh sách phòng cho mọi máy đang xem sảnh (đồng bộ, không debounce). */
+  private pushList() {
+    for (const s of this.sockets) if (s.browse && !s.room) s.deliver({ t: 'rooms', rooms: this.list() });
+  }
+
+  /** Truyền làm WebSocketCtor. */
+  readonly WebSocketCtor = class extends FakeSocket {} as unknown as new (url: string) => WebSocketLike;
+  constructor() {
+    const net = this;
+    this.WebSocketCtor = class extends FakeSocket {
+      constructor(url: string) {
+        super(url, net);
+      }
+    } as unknown as new (url: string) => WebSocketLike;
+  }
+
+  private members(r: FRoom) {
+    return [...r.members.values()].map((m) => ({ seat: m.seat, away: !m.sock }));
+  }
+  private bcast(r: FRoom, msg: unknown, except = -1) {
+    for (const m of r.members.values()) if (m.seat !== except) m.sock?.deliver(msg);
+  }
+
+  detach(s: FakeSocket) {
+    const r = s.room;
+    if (!r) return;
+    s.room = null;
+    const m = r.members.get(s.seat);
+    if (!m || m.sock !== s) return;
+    m.sock = null;
+    this.bcast(r, { t: 'away', seat: m.seat, on: true });
+    m.timer = setTimeout(() => this.drop(r, m.seat), this.graceMs);
+  }
+
+  private drop(r: FRoom, seat: number) {
+    const m = r.members.get(seat);
+    if (!m) return;
+    if (m.timer) clearTimeout(m.timer);
+    r.members.delete(seat);
+    if (seat === r.host) {
+      this.bcast(r, { t: 'hostLeft' });
+      this.bcast(r, { t: 'closed', why: 'host' });
+      for (const x of r.members.values()) {
+        if (x.timer) clearTimeout(x.timer);
+        if (x.sock) x.sock.room = null;
+      }
+      this.rooms.delete(r.code);
+      this.pushList();
+      return;
+    }
+    this.bcast(r, { t: 'leave', seat });
+    if (r.members.size === 0) this.rooms.delete(r.code);
+    this.pushList();
+  }
+
+  private attach(s: FakeSocket, r: FRoom, seat: number) {
+    const m = r.members.get(seat)!;
+    s.room = r;
+    s.seat = seat;
+    s.browse = false;
+    m.sock = s;
+    if (m.timer) clearTimeout(m.timer);
+  }
+
+  onClient(s: FakeSocket, text: string, sent = false) {
+    if (s.readyState !== 1 && !sent) return;
+    const msg = JSON.parse(text) as { t: string; code?: string; seat?: number; token?: string; to?: number | '*'; d?: unknown; c?: number; on?: boolean };
+    if (msg.t === 'ping') return s.deliver({ t: 'pong', c: msg.c, s: this.serverTime });
+    const r = s.room;
+    if (r) {
+      if (msg.t === 'm') {
+        const d = msg.d as { k?: string; hero?: unknown } | undefined;
+        if (s.seat === r.host && d?.k === 'hello') {
+          r.hostHero = d.hero;
+          this.pushList();
+        }
+        for (const m of r.members.values()) if (m.seat !== s.seat && (msg.to === undefined || msg.to === '*' || msg.to === m.seat)) m.sock?.deliver({ t: 'm', from: s.seat, d: msg.d });
+      } else if (msg.t === 'lock' && s.seat === r.host) {
+        r.locked = !!msg.on;
+        this.pushList();
+      }
+      else if (msg.t === 'bye') {
+        s.room = null;
+        const m = r.members.get(s.seat);
+        if (m) m.sock = null;
+        this.drop(r, s.seat);
+      }
+      return;
+    }
+    if (msg.t === 'list') {
+      s.browse = true;
+      return s.deliver({ t: 'rooms', rooms: this.list() });
+    }
+    if (msg.t === 'create') {
+      const code = String(1000 + (this.codeSeq++ % 9000)).replace(/^(\d)\1{3}$/, '1357');
+      const room: FRoom = { code, host: 0, hostHero: null, locked: false, members: new Map([[0, { seat: 0, token: `t${code}0`, sock: null, timer: null }]]) };
+      this.rooms.set(code, room);
+      this.attach(s, room, 0);
+      s.deliver({ t: 'created', v: 1, code, seat: 0, token: `t${code}0`, max: MAX_MEMBERS });
+      return this.pushList();
+    }
+    const room = msg.code ? this.rooms.get(msg.code) : undefined;
+    if (!room) return s.deliver({ t: 'err', c: 'nocode' });
+    if (msg.t === 'rejoin') {
+      const m = room.members.get(msg.seat ?? -1);
+      if (!m || m.token !== msg.token) return s.deliver({ t: 'err', c: 'nocode' });
+      if (m.sock) {
+        m.sock.deliver({ t: 'closed', why: 'other' });
+        m.sock.room = null;
+      }
+      this.attach(s, room, m.seat);
+      s.deliver({ t: 'joined', v: 1, code: room.code, seat: m.seat, token: m.token, host: room.host, members: this.members(room), locked: room.locked, max: MAX_MEMBERS });
+      return this.bcast(room, { t: 'away', seat: m.seat, on: false }, m.seat);
+    }
+    if (msg.t === 'join') {
+      if (room.locked) return s.deliver({ t: 'err', c: 'started' });
+      let seat = 0;
+      while (seat < MAX_MEMBERS && room.members.has(seat)) seat++;
+      if (seat >= MAX_MEMBERS) return s.deliver({ t: 'err', c: 'full' });
+      room.members.set(seat, { seat, token: `t${room.code}${seat}`, sock: null, timer: null });
+      this.attach(s, room, seat);
+      s.deliver({ t: 'joined', v: 1, code: room.code, seat, token: `t${room.code}${seat}`, host: room.host, members: this.members(room), locked: room.locked, max: MAX_MEMBERS });
+      this.bcast(room, { t: 'join', seat }, seat);
+      this.pushList();
+    }
+  }
+
+  /** Cắt mọi kết nối đang mở (client thấy onclose). */
+  dropAll() {
+    for (const s of [...this.sockets]) s.drop();
+  }
+}

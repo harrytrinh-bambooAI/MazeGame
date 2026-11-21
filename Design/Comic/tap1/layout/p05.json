@@ -1,0 +1,85 @@
+{
+ "title": {
+  "text": "LA BÀN CÓ NĂM Ô TRỐNG"
+ },
+ "bubbles": [
+  {
+   "who": "BÁC LÂM",
+   "whoColor": "#8A5A1E",
+   "text": "Các cháu gặp đường đổi chỗ rồi à?",
+   "x": 60,
+   "y": 190,
+   "w": 440,
+   "size": 28,
+   "tail": [
+    290,
+    330
+   ]
+  },
+  {
+   "who": "SỮA",
+   "whoColor": "#2F6BFF",
+   "text": "Nó đóng ngay trước mặt bọn cháu!",
+   "x": 600,
+   "y": 170,
+   "w": 420,
+   "size": 28,
+   "tail": [
+    830,
+    320
+   ]
+  },
+  {
+   "who": "BÁC LÂM",
+   "whoColor": "#8A5A1E",
+   "text": "Năm Đèn Trụ đang mất liên lạc.",
+   "x": 60,
+   "y": 760,
+   "w": 400,
+   "size": 28,
+   "tail": [
+    480,
+    860
+   ]
+  },
+  {
+   "who": "BÁC LÂM",
+   "whoColor": "#8A5A1E",
+   "text": "Đây là La Bàn Năm Nhịp.",
+   "x": 620,
+   "y": 1090,
+   "w": 400,
+   "size": 28,
+   "tail": [
+    780,
+    1010
+   ]
+  },
+  {
+   "who": "BƠ",
+   "whoColor": "#2E9E5B",
+   "text": "Nó chỉ mình đi đâu ạ?",
+   "x": 60,
+   "y": 1290,
+   "w": 380,
+   "size": 28,
+   "tail": [
+    250,
+    1400
+   ]
+  },
+  {
+   "who": "BÁC LÂM",
+   "whoColor": "#8A5A1E",
+   "text": "Trước hết, hãy thắp ba cọc đèn này.",
+   "x": 560,
+   "y": 1760,
+   "w": 470,
+   "size": 26,
+   "tail": [
+    850,
+    1720
+   ]
+  }
+ ]
+}

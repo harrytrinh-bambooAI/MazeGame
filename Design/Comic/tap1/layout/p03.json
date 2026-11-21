@@ -1,0 +1,69 @@
+{
+ "title": {
+  "text": "SÓI THÉP RÊU"
+ },
+ "bubbles": [
+  {
+   "who": "TÍ TÁCH",
+   "whoColor": "#0AA5B8",
+   "text": "Tớ là Tí Tách. Cho tớ đi cùng!",
+   "x": 25,
+   "y": 110,
+   "w": 310,
+   "size": 26,
+   "tail": [
+    211,
+    440
+   ]
+  },
+  {
+   "who": "SỮA",
+   "whoColor": "#2F6BFF",
+   "text": "Mình tới trạm đèn trước nhé.",
+   "x": 480,
+   "y": 110,
+   "w": 420,
+   "size": 28,
+   "tail": [
+    450,
+    200
+   ]
+  },
+  {
+   "who": "BƠ",
+   "whoColor": "#2E9E5B",
+   "text": "Nó sắp lao tới!",
+   "x": 640,
+   "y": 730,
+   "w": 360,
+   "size": 30,
+   "tail": [
+    900,
+    830
+   ]
+  },
+  {
+   "who": "SỮA",
+   "whoColor": "#2F6BFF",
+   "text": "Sang bên này!",
+   "x": 60,
+   "y": 1480,
+   "w": 330,
+   "size": 30,
+   "tail": [
+    260,
+    1560
+   ]
+  }
+ ],
+ "sfx": [
+  {
+   "text": "VÚT!",
+   "x": 830,
+   "y": 1790,
+   "size": 140,
+   "rot": -12,
+   "color": "#7FE8FF"
+  }
+ ]
+}

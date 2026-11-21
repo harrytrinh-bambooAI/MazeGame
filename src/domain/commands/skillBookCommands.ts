@@ -1,0 +1,140 @@
+// Lệnh sách kỹ năng (Docs/product/PROPOSAL-SACH.md): nâng bậc bằng trang, học biến thể bằng sách (hoặc đổi trang), đổi dạng,
+// chế Ấn ở Xưởng (mảnh boss + huy hiệu vùng), gắn/tháo Ấn ở kỹ năng bậc 3. Tháo Ấn trả Ấn về túi (đổi thoải mái).
+import { WORKSHOP_FLAG } from '../craft/craft';
+import { unlockedSet } from '../character/skills';
+import {
+  PAGE_KEY,
+  bookFits,
+  formFlag,
+  ownsVariant,
+  packSkills,
+  runeFlagPrefix,
+  runeKey,
+  runeOf,
+  tierFlag,
+  tierOf,
+  usesVariant,
+  variantFlag,
+  variantOfSkill,
+} from '../character/skillBooks';
+import { matKey } from '../inventory/keys';
+import { ChangeSet } from './changeset';
+import { fail, type BaseCommand, type CharacterView, type CommandContext, type CommandHandler } from './types';
+
+/** Kỹ năng gói đã mở của nhân vật (gốc) theo id; null nếu không hợp lệ. */
+function ownedPackSkill(view: CharacterView, ctx: CommandContext, skillId: string) {
+  const c = view.character;
+  const s = packSkills(ctx.content, c.classId).find((x) => x.id === skillId);
+  if (!s) return null;
+  return unlockedSet(ctx.content, c.level, c.flags).has(s.unlock) ? s : null;
+}
+
+export interface SkillUpgradeCommand extends BaseCommand {
+  type: 'skill.upgrade';
+  skillId: string;
+}
+
+export const skillUpgrade: CommandHandler<SkillUpgradeCommand, { tier: number; pages: number }> = (view, cmd, ctx) => {
+  const s = ownedPackSkill(view, ctx, cmd.skillId);
+  if (!s) return fail('LOCKED', 'Kỹ năng này chưa mở.');
+  const tier = tierOf(view.character.flags, s.id);
+  if (tier >= 3) return fail('MAXED', 'Kỹ năng đã ở bậc cao nhất.');
+  const cost = ctx.content.progression.skillBooks.tierCost[tier - 1]!;
+  const cs = new ChangeSet(view, ctx);
+  if (!cs.takeStack(PAGE_KEY, cost)) return fail('NOT_ENOUGH', `Cần ${cost} trang sách kỹ năng.`);
+  const next = (tier + 1) as 2 | 3;
+  cs.setFlags([tierFlag(s.id, next)]);
+  cs.emit({ type: 'skill.upgraded', skillId: s.id, tier: next });
+  return cs.ok('SKILL_UPGRADE', { tier: next, pages: cost });
+};
+
+export interface SkillLearnVariantCommand extends BaseCommand {
+  type: 'skill.learnVariant';
+  skillId: string;
+  /** Khóa sách dùng ("book:variant_1" …) hoặc "pages" (đổi trang). */
+  using: string;
+}
+
+export const skillLearnVariant: CommandHandler<SkillLearnVariantCommand, { variantId: string }> = (view, cmd, ctx) => {
+  const s = ownedPackSkill(view, ctx, cmd.skillId);
+  if (!s) return fail('LOCKED', 'Kỹ năng này chưa mở.');
+  const v = variantOfSkill(ctx.content, s.id);
+  if (!v) return fail('BAD_REQUEST', 'Kỹ năng này không có dạng biến thể.');
+  if (ownsVariant(view.character.flags, s.id)) return fail('ALREADY', 'Đã học dạng biến thể này.');
+  const cs = new ChangeSet(view, ctx);
+  if (cmd.using === 'pages') {
+    const n = ctx.content.progression.skillBooks.pagesPerBook;
+    if (!cs.takeStack(PAGE_KEY, n)) return fail('NOT_ENOUGH', `Cần ${n} trang sách kỹ năng.`);
+  } else {
+    if (!bookFits(cmd.using, s.unlock)) return fail('BAD_REQUEST', 'Sách này không dùng cho gói kỹ năng đó.');
+    if (!cs.takeStack(cmd.using, 1)) return fail('NOT_ENOUGH', 'Không có sách này.');
+  }
+  // Học xong dùng luôn dạng mới (đổi lại được ở làng).
+  cs.setFlags([variantFlag(s.id), formFlag(s.id)]);
+  cs.emit({ type: 'skill.variantLearned', skillId: s.id, variantId: v.id });
+  return cs.ok('SKILL_VARIANT', { variantId: v.id });
+};
+
+export interface SkillSetFormCommand extends BaseCommand {
+  type: 'skill.setForm';
+  skillId: string;
+  variant: boolean;
+}
+
+export const skillSetForm: CommandHandler<SkillSetFormCommand, { variant: boolean }> = (view, cmd, ctx) => {
+  const s = ownedPackSkill(view, ctx, cmd.skillId);
+  if (!s) return fail('LOCKED', 'Kỹ năng này chưa mở.');
+  if (cmd.variant && !ownsVariant(view.character.flags, s.id)) return fail('LOCKED', 'Chưa học dạng biến thể.');
+  const cs = new ChangeSet(view, ctx);
+  if (cmd.variant === usesVariant(view.character.flags, s.id)) return cs.ok('SKILL_FORM', { variant: cmd.variant });
+  if (cmd.variant) cs.setFlags([formFlag(s.id)]);
+  else cs.setFlags([], [formFlag(s.id)]);
+  return cs.ok('SKILL_FORM', { variant: cmd.variant });
+};
+
+export interface RuneCraftCommand extends BaseCommand {
+  type: 'rune.craft';
+  runeId: string;
+  regionId: string;
+}
+
+export const runeCraft: CommandHandler<RuneCraftCommand, { runeId: string }> = (view, cmd, ctx) => {
+  const cfg = ctx.content.progression.skillBooks;
+  const rune = cfg.runes.find((r) => r.id === cmd.runeId);
+  if (!rune) return fail('BAD_REQUEST', 'Ấn lạ.');
+  const mats = ctx.content.materialsByRegion.get(cmd.regionId);
+  if (!mats) return fail('BAD_REQUEST', 'Vùng lạ.');
+  const cs = new ChangeSet(view, ctx);
+  if (!cs.hasFlag(WORKSHOP_FLAG)) return fail('LOCKED', 'Cần mở Xưởng trước.');
+  if (cs.stackQty(matKey(mats.shard.id)) < cfg.rune.shards || cs.stackQty(matKey(mats.badge.id)) < cfg.rune.badges)
+    return fail('NOT_ENOUGH', `Cần ${cfg.rune.shards} ${mats.shard.name} và ${cfg.rune.badges} ${mats.badge.name}.`);
+  cs.takeStack(matKey(mats.shard.id), cfg.rune.shards);
+  cs.takeStack(matKey(mats.badge.id), cfg.rune.badges);
+  cs.addStack(runeKey(rune.id), 1);
+  cs.emit({ type: 'rune.crafted', runeId: rune.id });
+  return cs.ok('RUNE_CRAFT', { runeId: rune.id });
+};
+
+export interface RuneEquipCommand extends BaseCommand {
+  type: 'rune.equip';
+  skillId: string;
+  /** null = tháo. */
+  runeId: string | null;
+}
+
+export const runeEquip: CommandHandler<RuneEquipCommand, { runeId: string | null }> = (view, cmd, ctx) => {
+  const s = ownedPackSkill(view, ctx, cmd.skillId);
+  if (!s) return fail('LOCKED', 'Kỹ năng này chưa mở.');
+  const flags = view.character.flags;
+  if (tierOf(flags, s.id) < 3) return fail('LOCKED', 'Kỹ năng cần đạt bậc 3 để có ô Ấn.');
+  const cs = new ChangeSet(view, ctx);
+  const cur = runeOf(flags, s.id);
+  if (cur === cmd.runeId) return cs.ok('RUNE_EQUIP', { runeId: cur });
+  if (cmd.runeId) {
+    if (!ctx.content.progression.skillBooks.runes.some((r) => r.id === cmd.runeId)) return fail('BAD_REQUEST', 'Ấn lạ.');
+    if (!cs.takeStack(runeKey(cmd.runeId), 1)) return fail('NOT_ENOUGH', 'Không có Ấn này trong túi.');
+  }
+  if (cur) cs.addStack(runeKey(cur), 1);
+  cs.setFlags(cmd.runeId ? [runeFlagPrefix(s.id) + cmd.runeId] : [], cur ? [runeFlagPrefix(s.id) + cur] : []);
+  return cs.ok('RUNE_EQUIP', { runeId: cmd.runeId });
+};

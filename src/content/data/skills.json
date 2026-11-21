@@ -55,5 +55,297 @@
       "aoeMul": 0.6
     },
     "desc": "Phóng đốm lửa vào mục tiêu gần nhất, nổ nhỏ quanh nó."
+  },
+  {
+    "id": "star_shield_1",
+    "classId": "guardian",
+    "name": "Khiên Sao",
+    "key": "K",
+    "unlock": "pack_1",
+    "manaCost": 20,
+    "cooldownMs": 7000,
+    "castMs": 250,
+    "behavior": "shield",
+    "params": {
+      "durationMs": 2600,
+      "frontArcDeg": 170,
+      "counterMul": 1.6,
+      "counterRangeTiles": 7,
+      "counterFx": "arrow_pierce"
+    },
+    "desc": "Dựng khiên sao đỡ mọi đòn phía trước, rồi phản công tia sao vào quái vừa đánh."
+  },
+  {
+    "id": "leaf_arrow_1",
+    "classId": "ranger",
+    "name": "Tên Xuyên Lá",
+    "key": "K",
+    "unlock": "pack_1",
+    "manaCost": 16,
+    "cooldownMs": 4500,
+    "castMs": 333,
+    "behavior": "power_shot",
+    "params": {
+      "damageMul": 2.6,
+      "projectileSpeed": 720,
+      "rangeTiles": 9,
+      "radius": 10,
+      "fx": "arrow_pierce",
+      "pierce": 99
+    },
+    "desc": "Mũi tên xuyên mọi quái trên đường thẳng, dừng ở tường."
+  },
+  {
+    "id": "fireball_1",
+    "classId": "mage",
+    "name": "Cầu Lửa",
+    "key": "K",
+    "unlock": "pack_1",
+    "manaCost": 18,
+    "cooldownMs": 4000,
+    "castMs": 285,
+    "behavior": "power_shot",
+    "params": {
+      "damageMul": 2.3,
+      "projectileSpeed": 440,
+      "rangeTiles": 8,
+      "radius": 12,
+      "fx": "fire_bolt",
+      "aoeRadius": 84,
+      "aoeMul": 0.7
+    },
+    "desc": "Cầu lửa nổ vùng nhỏ quanh mục tiêu, không cháy lan."
+  },
+  {
+    "id": "thunder_step_2",
+    "classId": "guardian",
+    "name": "Bước Chân Sấm",
+    "key": "L",
+    "unlock": "pack_2",
+    "manaCost": 18,
+    "cooldownMs": 6000,
+    "castMs": 120,
+    "behavior": "dash",
+    "params": {
+      "tiles": 3.2,
+      "pushRadius": 70,
+      "pushForce": 380
+    },
+    "desc": "Lao ngắn theo hướng nhìn, đẩy quái sang hai bên; dừng trước tường."
+  },
+  {
+    "id": "vine_trap_2",
+    "classId": "ranger",
+    "name": "Bẫy Dây Leo",
+    "key": "L",
+    "unlock": "pack_2",
+    "manaCost": 20,
+    "cooldownMs": 8000,
+    "castMs": 300,
+    "behavior": "slow_zone",
+    "params": {
+      "aheadTiles": 3,
+      "radius": 96,
+      "durationMs": 4500,
+      "slowMul": 0.4,
+      "fx": "vine"
+    },
+    "desc": "Ném đĩa bẫy, bung lưới làm chậm mọi quái trong vùng."
+  },
+  {
+    "id": "ice_ring_2",
+    "classId": "mage",
+    "name": "Vòng Băng",
+    "key": "L",
+    "unlock": "pack_2",
+    "manaCost": 22,
+    "cooldownMs": 8000,
+    "castMs": 300,
+    "behavior": "slow_zone",
+    "params": {
+      "aheadTiles": 2,
+      "radius": 104,
+      "durationMs": 5000,
+      "slowMul": 0.45,
+      "fx": "ice"
+    },
+    "desc": "Đặt vòng băng trước mặt, quái bước vào bị làm chậm."
+  },
+  {
+    "id": "light_dome_3",
+    "classId": "guardian",
+    "name": "Hộ Thần Ánh Sáng",
+    "key": "SPACE",
+    "unlock": "pack_3",
+    "manaCost": 30,
+    "cooldownMs": 18000,
+    "castMs": 350,
+    "behavior": "shield",
+    "params": {
+      "durationMs": 3500,
+      "frontArcDeg": 360,
+      "counterMul": 0
+    },
+    "desc": "Vòm lục giác quanh Hộ vệ che mọi đòn từ ngoài trong chốc lát."
+  },
+  {
+    "id": "star_rain_3",
+    "classId": "ranger",
+    "name": "Mưa Sao",
+    "key": "SPACE",
+    "unlock": "pack_3",
+    "manaCost": 34,
+    "cooldownMs": 16000,
+    "castMs": 500,
+    "behavior": "rain",
+    "params": {
+      "waves": 3,
+      "intervalMs": 420,
+      "radius": 104,
+      "damageMul": 2.2,
+      "aheadTiles": 4,
+      "fx": "star"
+    },
+    "desc": "Bắn tên lên trời, sao rơi ba đợt xuống vùng trước mặt."
+  },
+  {
+    "id": "light_storm_3",
+    "classId": "mage",
+    "name": "Bão Ánh Sáng",
+    "key": "SPACE",
+    "unlock": "pack_3",
+    "manaCost": 36,
+    "cooldownMs": 16000,
+    "castMs": 500,
+    "behavior": "rain",
+    "params": {
+      "waves": 3,
+      "intervalMs": 380,
+      "radius": 118,
+      "damageMul": 2.4,
+      "aheadTiles": 3.5,
+      "fx": "light"
+    },
+    "desc": "Ba đợt cột sáng giáng xuống vùng lớn trước mặt."
+  },
+  {
+    "id": "star_shield_1_v",
+    "classId": "guardian",
+    "name": "Khiên Neo",
+    "key": "K",
+    "unlock": "pack_1",
+    "manaCost": 20,
+    "cooldownMs": 7500,
+    "castMs": 250,
+    "behavior": "anchor_shield",
+    "params": {
+      "aheadTiles": 1,
+      "widthTiles": 1.6,
+      "durationMs": 4000
+    },
+    "desc": "Cắm khiên sao trước mặt 4 giây, chặn đạn bay tới cho mọi người đứng sau.",
+    "variantOf": "star_shield_1"
+  },
+  {
+    "id": "thunder_step_2_v",
+    "classId": "guardian",
+    "name": "Sấm Rền",
+    "key": "L",
+    "unlock": "pack_2",
+    "manaCost": 18,
+    "cooldownMs": 6500,
+    "castMs": 200,
+    "behavior": "slam",
+    "params": {
+      "radius": 96,
+      "stunMs": 1000,
+      "damageMul": 0.6
+    },
+    "desc": "Nện búa sấm tại chỗ, làm choáng quái xung quanh trong chốc lát.",
+    "variantOf": "thunder_step_2"
+  },
+  {
+    "id": "leaf_arrow_1_v",
+    "classId": "ranger",
+    "name": "Tên Chẻ Ba",
+    "key": "K",
+    "unlock": "pack_1",
+    "manaCost": 16,
+    "cooldownMs": 4500,
+    "castMs": 333,
+    "behavior": "power_shot",
+    "params": {
+      "damageMul": 1.56,
+      "projectileSpeed": 720,
+      "rangeTiles": 8,
+      "radius": 10,
+      "fx": "arrow_pierce",
+      "pierce": 0,
+      "count": 3,
+      "spreadDeg": 15
+    },
+    "desc": "Bắn ba mũi tên hình quạt, mỗi mũi yếu hơn một chút.",
+    "variantOf": "leaf_arrow_1"
+  },
+  {
+    "id": "vine_trap_2_v",
+    "classId": "ranger",
+    "name": "Dây Trói",
+    "key": "L",
+    "unlock": "pack_2",
+    "manaCost": 18,
+    "cooldownMs": 7000,
+    "castMs": 300,
+    "behavior": "root_zone",
+    "params": {
+      "aheadTiles": 2,
+      "radius": 44,
+      "durationMs": 6000,
+      "rootMs": 2000,
+      "fx": "vine"
+    },
+    "desc": "Đặt bẫy dây nhỏ; quái đầu tiên giẫm vào bị trói đứng yên 2 giây.",
+    "variantOf": "vine_trap_2"
+  },
+  {
+    "id": "fireball_1_v",
+    "classId": "mage",
+    "name": "Lửa Nảy",
+    "key": "K",
+    "unlock": "pack_1",
+    "manaCost": 18,
+    "cooldownMs": 4500,
+    "castMs": 285,
+    "behavior": "bounce_shot",
+    "params": {
+      "damageMul": 2.0,
+      "projectileSpeed": 480,
+      "rangeTiles": 8,
+      "radius": 11,
+      "fx": "fire_bolt",
+      "bounces": 3,
+      "bounceMul": 0.7,
+      "bounceRangeTiles": 4
+    },
+    "desc": "Cầu lửa nảy sang quái gần đó, tối đa ba lần.",
+    "variantOf": "fireball_1"
+  },
+  {
+    "id": "ice_ring_2_v",
+    "classId": "mage",
+    "name": "Tường Băng",
+    "key": "L",
+    "unlock": "pack_2",
+    "manaCost": 22,
+    "cooldownMs": 8500,
+    "castMs": 300,
+    "behavior": "ice_wall",
+    "params": {
+      "aheadTiles": 2,
+      "widthTiles": 3,
+      "durationMs": 4000
+    },
+    "desc": "Dựng tường băng 3 ô trước mặt 4 giây: quái và đạn không qua được, riêng mình vẫn đi qua.",
+    "variantOf": "ice_ring_2"
   }
 ]

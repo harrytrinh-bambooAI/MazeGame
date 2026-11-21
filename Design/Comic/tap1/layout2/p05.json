@@ -1,0 +1,68 @@
+{
+ "bubbles": [
+  {
+   "who": "BÁC LÂM",
+   "color": "#8A5A1E",
+   "text": "Các cháu gặp đường đổi chỗ rồi à?",
+   "x": 80,
+   "y": 590,
+   "maxw": 360,
+   "tail": [
+    300,
+    470
+   ]
+  },
+  {
+   "who": "SỮA",
+   "color": "#2F6BFF",
+   "text": "Nó đóng ngay trước mặt bọn cháu!",
+   "x": 520,
+   "y": 610,
+   "maxw": 430,
+   "tail": [
+    790,
+    540
+   ]
+  },
+  {
+   "who": "BÁC LÂM",
+   "color": "#8A5A1E",
+   "text": "Năm Đèn Trụ đang mất liên lạc.",
+   "x": 40,
+   "y": 1010,
+   "maxw": 340
+  },
+  {
+   "who": "BÁC LÂM",
+   "color": "#8A5A1E",
+   "text": "Đây là La Bàn Năm Nhịp.",
+   "x": 40,
+   "y": 1130,
+   "maxw": 340
+  },
+  {
+   "who": "BƠ",
+   "color": "#2E9E5B",
+   "text": "Nó chỉ mình đi đâu ạ?",
+   "x": 30,
+   "y": 1815,
+   "maxw": 330,
+   "tail": [
+    380,
+    1650
+   ]
+  },
+  {
+   "who": "BÁC LÂM",
+   "color": "#8A5A1E",
+   "text": "Trước hết, hãy thắp ba cọc đèn này.",
+   "x": 620,
+   "y": 1775,
+   "maxw": 400,
+   "tail": [
+    930,
+    1690
+   ]
+  }
+ ]
+}

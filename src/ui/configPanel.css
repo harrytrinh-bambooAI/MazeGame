@@ -1,0 +1,113 @@
+/* Bảng cấu hình dữ liệu (kiểm thử) — dùng token trong styles.css. */
+.config-veil {
+  z-index: 60;
+}
+.config-panel {
+  max-width: 1100px;
+  width: calc(100vw - 64px);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+}
+.config-panel .grow {
+  flex: 1;
+}
+.config-panel h3 {
+  margin: 0;
+  font-family: var(--font-title);
+}
+.config-panel select {
+  background: #14122b;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 6px;
+  color: inherit;
+  font: inherit;
+}
+.config-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  min-height: 0;
+}
+.config-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.config-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 180px;
+  overflow: auto;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 4px;
+}
+.config-entry {
+  text-align: left;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: 0.8em;
+}
+.config-entry:hover,
+.config-entry:focus-visible {
+  border-color: var(--cyan);
+  outline: none;
+}
+.config-entry code {
+  color: var(--cyan);
+}
+.config-json,
+.config-text,
+.config-msg {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.7em;
+  background: #14122b;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 0;
+  color: var(--text);
+}
+.config-json {
+  max-height: 300px;
+  overflow: auto;
+  white-space: pre;
+}
+.config-text {
+  min-height: 260px;
+  resize: vertical;
+  white-space: pre;
+}
+.config-text.tall {
+  min-height: 340px;
+}
+.config-json:focus-visible,
+.config-text:focus-visible,
+.config-panel select:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+.config-msg {
+  white-space: pre-wrap;
+  max-height: 160px;
+  overflow: auto;
+}
+.config-msg.ok {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+.config-msg.bad {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+@media (max-width: 800px) {
+  .config-grid {
+    grid-template-columns: 1fr;
+  }
+}

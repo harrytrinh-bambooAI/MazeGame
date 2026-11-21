@@ -24,6 +24,8 @@ export interface ItemSpec {
   setId: string | null;
   stats: StatLine[];
   affixes: StatLine[];
+  /** Tên phiên bản quà mốc (vd "Mầm Sáng"). */
+  title?: string;
 }
 
 export const EQUIP_SLOTS: readonly SlotId[] = [
@@ -176,6 +178,7 @@ export interface PickInput {
 export function pickTemplate(content: Content, rng: Rng, q: PickInput): ItemTemplate | null {
   const ok = (t: ItemTemplate) =>
     !t.craftOnly &&
+    !t.questOnly &&
     t.minLevel <= q.level &&
     q.level <= t.maxLevel &&
     (q.classId === null || usableByClass(content, t, q.classId)) &&
@@ -205,6 +208,7 @@ export function makeItemRecord(spec: ItemSpec, meta: NewItemMeta): ItemRecord {
     rarity: spec.rarity,
     slot: spec.slot,
     setId: spec.setId,
+    ...(spec.title ? { title: spec.title } : {}),
     stats: spec.stats.map((s) => ({ ...s })),
     affixes: spec.affixes.map((s) => ({ ...s })),
     source: meta.source,
@@ -240,8 +244,9 @@ export function sellPrice(content: Content, item: Pick<ItemRecord, 'slot' | 'lev
 
 // ───────────────────────── Hiển thị / so sánh ─────────────────────────
 
-export function itemName(content: Content, item: { templateId: string }): string {
-  return content.itemTemplates.get(item.templateId)?.name ?? item.templateId;
+export function itemName(content: Content, item: { templateId: string; title?: string }): string {
+  const name = content.itemTemplates.get(item.templateId)?.name ?? item.templateId;
+  return item.title ? `${name} · ${item.title}` : name;
 }
 
 /** Tổng chỉ số (cơ bản + phụ) theo từng thuộc tính. */

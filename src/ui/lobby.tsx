@@ -1,0 +1,436 @@
+// Sảnh chơi cùng (LAN): xem phòng đang mở, tạo phòng, nhập mã bằng bàn phím số, danh sách thành viên + sẵn sàng.
+// Icon trước, chữ ngắn; không có ô gõ chữ; không cuộn trên điện thoại ngang. Logic ở src/net (LanSession).
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { App } from '@/app/App';
+import type { CharacterRecord } from '@/domain/records';
+import { defaultLanUrl, LanSession, type SavedSeat } from '@/net/session';
+import type { HeroProfile, RoomCard, SeatSummary, StartInfo } from '@/net/protocol';
+import { createPartyContext } from '@/party/context';
+import { baseOf, buildSummary } from '@/party/summary';
+import type { Member, RoomError } from '@/net/room';
+import { useStore } from './hooks';
+import { Icon } from './icons';
+import { PartyGuide, partyGuideSeen } from './partyGuide';
+import './lobby.css';
+
+const HIDE_KEY = 'mca.lan.hidename';
+const readHide = () => {
+  try {
+    return localStorage.getItem(HIDE_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+const ERR_TEXT: Record<RoomError, string> = {
+  full: '🚫 Đầy rồi',
+  nocode: '🔎 Không thấy phòng',
+  started: '🚫 Đã bắt đầu',
+  busy: '⏳ Máy chủ bận',
+  bad: '⚠️ Lỗi',
+  rate: '⚠️ Chậm lại nhé',
+  tries: '⚠️ Thử lại sau',
+  connect: '📡 Không nối được',
+  grace: '📡 Mất kết nối',
+};
+
+function profileOf(c: CharacterRecord, hide: boolean): HeroProfile {
+  return { cls: c.classId, g: c.gender === 'female' ? 'f' : 'm', ...(hide ? {} : { n: c.name.slice(0, 12) }), lv: Math.max(1, Math.min(999, c.level)) };
+}
+
+function Portrait({ cls, g, size = 40 }: { cls: string; g: 'm' | 'f'; size?: number }) {
+  return <Icon atlas="icons_portraits" frame={`${cls}_${g === 'f' ? 'female' : 'male'}`} size={size} />;
+}
+
+function Digits({ code, big }: { code: string; big?: boolean }) {
+  return (
+    <span class={`lb-digits${big ? ' big' : ''}`} data-testid={big ? 'lobby-code' : undefined} aria-label={`Mã ${code.split('').join(' ')}`}>
+      {code.padEnd(4, '·').split('').map((d, i) => (
+        <i key={i}>{d}</i>
+      ))}
+    </span>
+  );
+}
+
+function Slots({ n, max }: { n: number; max: number }) {
+  return (
+    <span class="lb-slots" aria-label={`${n} trên ${max} bạn`}>
+      {Array.from({ length: max }, (_, i) => (i < n ? '👤' : '⬜')).join('')}
+    </span>
+  );
+}
+
+function ConnBadge({ s }: { s: LanSession }) {
+  const st = s.connState;
+  if (st === 'open')
+    return (
+      <span class="lb-conn ok" data-testid="conn-status" title="Kết nối ổn">
+        📶 <span data-testid="conn-ping">{s.synced ? `${Math.round(s.rtt)} ms ✓` : '…'}</span>
+      </span>
+    );
+  if (st === 'connecting' || st === 'reconnecting')
+    return (
+      <span class="lb-conn warn" data-testid="conn-status" title="Đang nối lại">
+        📡 ⏳
+      </span>
+    );
+  return (
+    <span class="lb-conn bad" data-testid="conn-status" title="Chưa kết nối">
+      📡 ✖
+    </span>
+  );
+}
+
+const PAGE = 6;
+
+function RoomGrid({ rooms, onJoin }: { rooms: RoomCard[]; onJoin: (code: string) => void }) {
+  const [page, setPage] = useState(0);
+  const pages = Math.max(1, Math.ceil(rooms.length / PAGE));
+  const p = Math.min(page, pages - 1);
+  const shown = rooms.slice(p * PAGE, p * PAGE + PAGE);
+  return (
+    <div class="lb-rooms">
+      {rooms.length === 0 ? (
+        <div class="lb-empty" data-testid="rooms-empty">
+          🏠 ❔
+        </div>
+      ) : (
+        <div class="lb-grid">
+          {shown.map((r) => (
+            <button key={r.code} class={`lb-card${r.full ? ' full' : ''}`} data-testid={`room-card-${r.code}`} disabled={r.full} onClick={() => onJoin(r.code)} aria-label={`Phòng ${r.code}`}>
+              <Digits code={r.code} />
+              <span class="lb-card-host">
+                {r.host ? <Portrait cls={r.host.cls} g={r.host.g} size={28} /> : <span>👤</span>}
+                <b>{r.host?.n ?? '🙈'}</b>
+              </span>
+              <Slots n={r.n} max={r.max} />
+              {r.full && <span class="lb-card-x">🚫</span>}
+            </button>
+          ))}
+        </div>
+      )}
+      {pages > 1 && (
+        <div class="lb-pager">
+          <button class="lb-btn small" data-testid="rooms-prev" disabled={p === 0} onClick={() => setPage(p - 1)} aria-label="Trước">
+            ◀
+          </button>
+          <span>
+            {p + 1}/{pages}
+          </span>
+          <button class="lb-btn small" data-testid="rooms-next" disabled={p >= pages - 1} onClick={() => setPage(p + 1)} aria-label="Sau">
+            ▶
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Keypad({ onJoin, onCancel }: { onJoin: (code: string) => void; onCancel: () => void }) {
+  const [code, setCode] = useState('');
+  const press = (d: string) => setCode((c) => (c.length < 4 ? c + d : c));
+  return (
+    <div class="lb-keypad-wrap" data-testid="keypad">
+      <div class="lb-keypad-left">
+        <Digits code={code} big />
+        <button class="lb-btn small" data-testid="key-cancel" onClick={onCancel} aria-label="Hủy">
+          ⬅
+        </button>
+      </div>
+      <div class="lb-keypad">
+        {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+          <button key={d} class="lb-key" data-testid={`key-${d}`} onClick={() => press(d)}>
+            {d}
+          </button>
+        ))}
+        <button class="lb-key" data-testid="key-back" onClick={() => setCode((c) => c.slice(0, -1))} aria-label="Xóa">
+          ⌫
+        </button>
+        <button class="lb-key" data-testid="key-0" onClick={() => press('0')}>
+          0
+        </button>
+        <button class="lb-key ok" data-testid="key-ok" disabled={code.length < 4} onClick={() => onJoin(code)} aria-label="Vào">
+          ✅
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function MemberRow({ m, s, started }: { m: Member | undefined; s: LanSession; started: boolean }) {
+  if (!m)
+    return (
+      <div class="lb-member empty">
+        <span class="lb-empty-slot">⬜</span>
+      </div>
+    );
+  const room = s.room;
+  const isHost = m.seat === room.host;
+  const status = m.away ? '📡' : started ? '🟢' : isHost ? '👑' : m.ready ? '✅' : '⏳';
+  return (
+    <div class={`lb-member${m.away ? ' away' : ''}${m.seat === room.me ? ' me' : ''}`} data-testid={`member-${m.seat}`} data-away={m.away ? '1' : '0'} data-ready={m.ready || isHost ? '1' : '0'}>
+      {m.hero ? <Portrait cls={m.hero.cls} g={m.hero.g} size={40} /> : <span class="lb-unknown">👤</span>}
+      <b class="lb-name">{m.hero ? (m.hero.n ?? '🙈') : '…'}</b>
+      {m.seat === room.me && <span class="lb-you">⭐</span>}
+      <span class="lb-status" data-testid={`member-status-${m.seat}`}>
+        {status}
+      </span>
+    </div>
+  );
+}
+
+function savedPreview(sv: SavedSeat) {
+  return sv.roster.map((r) => <Portrait key={r.seat} cls={r.cls} g={r.g} size={28} />);
+}
+
+export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () => void; initialRegion?: string }) {
+  const characters = useStore(app.store, (s) => s.characters);
+  const mine = useMemo(() => [...characters].sort((a, b) => b.updatedAt - a.updatedAt), [characters]);
+  const [charId, setCharId] = useState(mine[0]?.id ?? '');
+  const [hide, setHide] = useState(readHide);
+  const [, force] = useState(0);
+  const [keypad, setKeypad] = useState(false);
+  const [toast, setToast] = useState<RoomError | null>(null);
+  const [sum, setSum] = useState<SeatSummary | undefined>();
+  const [region, setRegion] = useState(initialRegion ?? 'forest');
+  const [guide, setGuide] = useState(() => !partyGuideSeen());
+  /** Đã giao phiên cho ván chơi (App giữ kết nối): rời sảnh không được ngắt nó. */
+  const handedOff = useRef(false);
+  const sref = useRef<LanSession | null>(null);
+  const char = mine.find((c) => c.id === charId) ?? mine[0];
+  const hero = char ? profileOf(char, hide) : { cls: 'guardian', g: 'm' as const, lv: 1 };
+
+  if (!sref.current) {
+    let storage: Storage | undefined;
+    try {
+      storage = localStorage;
+    } catch {
+      storage = undefined;
+    }
+    sref.current = new LanSession({ url: defaultLanUrl(location), WebSocketCtor: WebSocket as never, hero, storage });
+  }
+  const s = sref.current;
+
+  useEffect(() => {
+    const off = s.subscribe(() => force((n) => n + 1));
+    s.browse();
+    return () => {
+      off();
+      if (!handedOff.current) s.conn.stop();
+    };
+  }, []);
+  // Tóm tắt nhân vật gửi kèm hello để host dựng chỗ của mình trong ván (không gửi túi đồ/vàng).
+  useEffect(() => {
+    if (!char) return;
+    let live = true;
+    void app.service.openCharacter(char.id).then(() => {
+      const v = app.service.view(char.id);
+      if (live && v) setSum(buildSummary(app.content, v.character, v.items));
+    });
+    return () => {
+      live = false;
+    };
+  }, [char?.id, char?.level]);
+  useEffect(() => {
+    s.setHero(hero, sum);
+  }, [hero.cls, hero.g, hero.n, hero.lv, sum]);
+  // Phòng đã bắt đầu (host bấm 🚀 hoặc nối lại giữa ván): giao phiên cho App rồi vào màn.
+  const launched = useRef(false);
+  useEffect(() => {
+    if (launched.current || s.room.phase !== 'started' || !s.room.startInfo || !char) return;
+    const ctx = createPartyContext(s);
+    if (!ctx) return;
+    launched.current = true;
+    handedOff.current = true;
+    void app.playParty(ctx, char.id);
+  });
+  // Lỗi hiện biểu tượng ~2,5 giây rồi tự tắt.
+  const err = s.room.error;
+  useEffect(() => {
+    if (!err) return;
+    setToast(err);
+    setKeypad(false);
+    const t = setTimeout(() => setToast(null), 2500);
+    return () => clearTimeout(t);
+  }, [err, s.room.rooms, s.room.phase]);
+
+  const room = s.room;
+  const toggleHide = () => {
+    const v = !hide;
+    setHide(v);
+    try {
+      localStorage.setItem(HIDE_KEY, v ? '1' : '0');
+    } catch {
+      /* bỏ qua */
+    }
+  };
+  const leave = () => {
+    if (room.phase === 'lobby' || room.phase === 'started') s.leave(true);
+    else {
+      s.leave();
+      onClose();
+    }
+  };
+  const regions = char ? app.content.regions.filter((r) => r.levelRange && (r.id === 'forest' || char.unlockedRegions.includes(r.id))) : [];
+  /** Host: chọn màn (cùng một mê cung cho cả đội) + hạt giống, rồi báo cả phòng bắt đầu. */
+  const startParty = async () => {
+    if (!char || !sum || !s.canStart) return;
+    const members = [...s.room.members].sort((a, b) => a.seat - b.seat);
+    if (members.some((m) => !m.sum)) return setToast('bad');
+    const info: StartInfo = {
+      level: app.newMazeId(region),
+      lv: Math.max(1, Math.min(999, char.level)),
+      seed: Array.from({ length: 12 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''),
+      seats: members.map((m) => baseOf(m.sum!)),
+    };
+    s.start(info);
+  };
+  const saved = room.phase === 'browsing' ? s.saved() : null;
+  const me = room.members.find((m) => m.seat === room.me);
+  const started = room.phase === 'started';
+  const inRoom = room.phase === 'lobby' || started;
+  const partyMembers = started ? room.members.filter((m) => room.party.includes(m.seat)) : room.members;
+
+  return (
+    <div class="lobby" data-testid="lobby" data-phase={room.phase}>
+      <div class="lb-top">
+        <button class="lb-btn icon" data-testid="lobby-leave" onClick={leave} aria-label="Rời">
+          ⬅
+        </button>
+        <ConnBadge s={s} />
+        {inRoom && room.code && (
+          <span class="lb-topcode">
+            🔑 <Digits code={room.code} />
+          </span>
+        )}
+        <span class="grow" />
+        {mine.length > 1 && room.phase === 'browsing' && (
+          <span class="lb-chars">
+            {mine.slice(0, 4).map((c) => (
+              <button key={c.id} class={`lb-btn icon${c.id === char?.id ? ' on' : ''}`} onClick={() => setCharId(c.id)} aria-label={c.name}>
+                <Portrait cls={c.classId} g={c.gender === 'female' ? 'f' : 'm'} size={30} />
+              </button>
+            ))}
+          </span>
+        )}
+        <button class="lb-btn icon" data-testid="lobby-guide" onClick={() => setGuide(true)} aria-label="Hướng dẫn" title="Hướng dẫn">
+          ❓
+        </button>
+        <button class={`lb-btn icon${hide ? ' on' : ''}`} data-testid="lobby-hidename" onClick={toggleHide} aria-pressed={hide} aria-label="Ẩn tên" title="Ẩn tên">
+          🙈
+        </button>
+      </div>
+
+      {guide && <PartyGuide onClose={() => setGuide(false)} />}
+
+      {toast && (
+        <div class="lb-toast" data-testid="lobby-error" role="status">
+          {ERR_TEXT[toast]}
+        </div>
+      )}
+
+      {room.phase === 'closed' && (
+        <div class="lb-center" data-testid="lobby-closed">
+          <div class="lb-big">{room.closeReason === 'other' ? '📱↔📱' : '😴'}</div>
+          <div class="lb-msg">{room.closeReason === 'other' ? 'Đã vào từ máy khác' : room.closeReason === 'host' ? 'Đội nghỉ rồi' : 'Mất kết nối'}</div>
+          <button class="lb-btn big" data-testid="lobby-closed-ok" onClick={() => s.leave(true)}>
+            ✔
+          </button>
+        </div>
+      )}
+
+      {(room.phase === 'connecting' || (room.phase === 'idle' && !toast)) && (
+        <div class="lb-center">
+          <div class="lb-big">{s.connState === 'reconnecting' || s.connState === 'idle' ? '📡 ✖' : '⏳'}</div>
+          {s.connState !== 'connecting' && (
+            <button class="lb-btn big" data-testid="lobby-retry" onClick={() => s.browse()}>
+              🔄
+            </button>
+          )}
+        </div>
+      )}
+
+      {room.phase === 'browsing' && !keypad && (
+        <div class="lb-browse">
+          <div class="lb-actions">
+            <button class="lb-btn big primary" data-testid="lobby-create" onClick={() => s.create()}>
+              ➕ <span>Tạo phòng</span>
+            </button>
+            <span class="lb-hosthint" data-testid="lobby-host-hint" role="note" aria-label="Máy cắm sạc, ổn định nên làm chủ phòng">
+              🖥📱 🔌
+            </span>
+            <button class="lb-btn big" data-testid="lobby-enter-code" onClick={() => setKeypad(true)}>
+              🔑 <span>Vào phòng</span>
+            </button>
+            {saved && (
+              <div class="lb-rejoin" data-testid="lobby-rejoin-box">
+                <button class="lb-btn big warn" data-testid="lobby-rejoin" onClick={() => s.rejoinSaved()}>
+                  ↩ <span>Về đội</span>
+                  <Digits code={saved.code} />
+                  <span class="lb-saved-icons">{savedPreview(saved)}</span>
+                </button>
+                <button class="lb-btn small" data-testid="lobby-giveup" onClick={() => (s.forget(), force((n) => n + 1))} aria-label="Bỏ">
+                  ✖
+                </button>
+              </div>
+            )}
+          </div>
+          <RoomGrid rooms={room.rooms} onJoin={(c) => s.join(c)} />
+        </div>
+      )}
+
+      {room.phase === 'browsing' && keypad && <Keypad onCancel={() => setKeypad(false)} onJoin={(c) => (setKeypad(false), s.join(c))} />}
+
+      {inRoom && (
+        <div class="lb-room">
+          <div class="lb-room-left">
+            {!started && (
+              <>
+                <Digits code={room.code ?? ''} big />
+                <span class="lb-hint">🔑 ➜ 📱📱</span>
+              </>
+            )}
+            {started && (
+              <div class="lb-started" data-testid="lobby-started">
+                <div class="lb-big">🚀</div>
+                <div class="lb-okline" data-testid="party-conn">
+                  {s.connState === 'open' ? '✓' : '📡'} <span data-testid="party-ping">{s.synced ? `${Math.round(s.rtt)} ms` : '…'}</span>
+                </div>
+              </div>
+            )}
+          </div>
+          <div class="lb-members" data-testid="members">
+            {[0, 1, 2].map((i) => (
+              <MemberRow key={i} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {room.phase === 'lobby' && (
+        <div class="lb-bottom">
+          {room.me === room.host ? (
+            <>
+              {regions.length > 1 && (
+                <span class="lb-regions" role="tablist">
+                  {regions.map((r) => (
+                    <button key={r.id} class={`lb-btn icon${region === r.id ? ' on' : ''}`} data-testid={`lobby-region-${r.id}`} style={{ borderColor: r.gateColor }} onClick={() => setRegion(r.id)} aria-label={r.name} title={r.name}>
+                      🗺
+                    </button>
+                  ))}
+                </span>
+              )}
+              <button class="lb-btn big primary" data-testid="lobby-start" disabled={!s.canStart || !sum} onClick={() => void startParty()}>
+                🚀 <span>Bắt đầu</span>
+              </button>
+            </>
+          ) : (
+            <button class={`lb-btn big${me?.ready ? ' on' : ' primary'}`} data-testid="lobby-ready" aria-pressed={!!me?.ready} onClick={() => s.setReady(!me?.ready)}>
+              {me?.ready ? '✅' : '⏳'} <span>{me?.ready ? 'Sẵn sàng' : 'Bấm khi sẵn sàng'}</span>
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -6,16 +6,6 @@ import type { World } from '@/sim/world';
 import { frameSource } from '../assets/AssetLoader';
 import { DEPTH, FONT, RES } from '../config';
 
-const NPC_LABEL: Record<string, string> = {
-  bao: 'Quân nhu Bảo · Cửa hàng',
-  thiet: 'Bác Thiết · Xưởng',
-  hai: 'Trưởng làng Hải',
-  lan: 'Kỹ sư Lan · Hướng dẫn',
-  bin: 'Robot Bin · Tự bán',
-  da: 'Thợ mỏ Đá',
-  pedestal: 'Bệ Đồng Hành',
-};
-
 const FLOOR = ['floor_0', 'floor_1', 'floor_2', 'floor_3', 'floor_path'];
 const WALL_TOP = Array.from({ length: 16 }, (_, i) => `wall_top_${i}`);
 const WALL_FACE = ['wall_face_0', 'wall_face_1', 'wall_face_2'];
@@ -103,7 +93,8 @@ export class LevelView {
 
     for (const s of w.safes) {
       const p = c(s);
-      this.img(p.x, p.y, 'safe_pad', 0x2de2ff).setDepth(DEPTH.floorObjects);
+      this.safeImgs.set(s.id, this.img(p.x, p.y, 'safe_pad', 0x2de2ff).setDepth(DEPTH.floorObjects));
+      if (w.usedSafes.has(s.id)) this.markSafeUsed(s.id, false);
     }
     for (const t of w.traps) {
       const p = c(t.spawn);
@@ -131,10 +122,20 @@ export class LevelView {
         void g;
         continue;
       }
+      // Tên + nhãn đọc từ npcs.json (đổi tên trong file cấu hình, không sửa code).
+      const def = this.world.content.npcs.get(n.npcId ?? '');
+      const npcLabel = def ? (def.label ? `${def.name} · ${def.label}` : def.name) : '';
       if (n.npcId === 'pedestal' && frameSource(this.scene, this.tileGroup, 'pedestal')) {
         this.img(p.x, p.y, 'pedestal').setDepth(DEPTH.actors + p.y);
-        this.label(p.x, p.y - 50, NPC_LABEL.pedestal!, '#C08BFF');
+        this.label(p.x, p.y - 50, npcLabel, '#C08BFF');
         continue;
+      }
+      // Trạm nhiệm vụ vùng: cột trạm tô màu cổng vùng cạnh NPC (khung `outpost` nếu có).
+      const region = def?.region ? this.world.content.regionById.get(def.region) : undefined;
+      if (def?.service === 'region' && region && frameSource(this.scene, this.tileGroup, 'outpost')) {
+        this.img(p.x + 34, p.y - 6, 'outpost', Phaser.Display.Color.HexStringToColor(region.gateColor).color)
+          .setTint(Phaser.Display.Color.HexStringToColor(region.gateColor).color)
+          .setDepth(DEPTH.actors + p.y - 1);
       }
       const atlas = `npc_${n.npcId}`;
       const spr = this.scene.textures.exists(atlas)
@@ -142,11 +143,17 @@ export class LevelView {
         : this.scene.add.sprite(p.x, p.y + 10, 'ph_actor').setOrigin(0.5, 0.9).setScale(1 / RES).setTint(n.npcId === 'pedestal' ? 0xc08bff : 0xffc857);
       spr.setDepth(DEPTH.actors + p.y);
       if (this.scene.anims.exists(`${atlas}.idle.down`)) spr.play(`${atlas}.idle.down`);
-      this.label(p.x, p.y - 60, NPC_LABEL[n.npcId ?? ''] ?? '', '#FFFFFF');
+      this.label(p.x, p.y - 60, npcLabel, region?.gateColor ?? '#FFFFFF');
+    }
+    // Trang trí làng (phần thưởng nhiệm vụ): khung `<deco>` nếu có, thiếu thì bỏ qua.
+    for (const d of w.level.spawns.filter((x) => x.kind === 'deco')) {
+      const p = c(d);
+      const frame = String(d.data?.['deco'] ?? '');
+      if (frameSource(this.scene, this.tileGroup, frame)) this.img(p.x, p.y, frame).setDepth(DEPTH.actors + p.y);
     }
     for (const s of w.level.spawns.filter((x) => x.kind === 'pillar')) {
       const p = c(s);
-      this.img(p.x, p.y - 8, 'light_pillar_off', 0x666688).setDepth(DEPTH.actors + p.y);
+      this.pillarImgs.push([s, this.img(p.x, p.y - 8, 'light_pillar_off', 0x666688).setDepth(DEPTH.actors + p.y)]);
     }
     for (const s of w.exits) {
       const p = c(s);
@@ -180,7 +187,12 @@ export class LevelView {
       else if (o.kind === 'cage') img = frameSource(this.scene, 'props_quest', 'cage_closed') ? this.img(p.x, p.y, 'cage_closed') : this.img(p.x, p.y, 'door_locked', 0xff7a1a).setTint(0xffb36b);
       else if (o.kind === 'supply')
         img = frameSource(this.scene, 'props_quest', 'supply_crate') ? this.img(p.x, p.y, 'supply_crate') : this.img(p.x, p.y, 'chest_closed', 0x9bff3c).setTint(0xb8ff7a).setScale(0.7 / RES);
-      else if (o.kind === 'clue' && frameSource(this.scene, 'props_quest', 'clue')) {
+      else if (o.kind === 'beacon') {
+        // Điểm tương tác của bước cốt truyện: dấu hiệu xanh ngọc nhấp nháy (hình tạm tới khi có art riêng).
+        const src = frameSource(this.scene, 'icons_core', 'quest_marker');
+        img = src ? this.scene.add.image(p.x, p.y, src.key, src.frame).setScale(1.0 / RES).setTint(0x2de2ff) : this.img(p.x, p.y, 'key', 0x2de2ff);
+        this.scene.tweens.add({ targets: img, y: p.y - 8, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      } else if (o.kind === 'clue' && frameSource(this.scene, 'props_quest', 'clue')) {
         img = this.img(p.x, p.y, 'clue');
         this.scene.tweens.add({ targets: img, y: p.y - 6, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       } else if (o.kind === 'clue') {
@@ -192,6 +204,21 @@ export class LevelView {
       if (o.kind !== 'light' && w.questDone.has(o.id)) img.setVisible(false);
       img.setDepth(DEPTH.actors + p.y);
       this.questImgs.set(o.id, img);
+    }
+    // Điểm dừng của xe hộ tống (cờ nhỏ) và chiếc xe.
+    for (const sp of w.level.spawns.filter((x) => x.kind === 'stop')) {
+      const p = c(sp);
+      const src = frameSource(this.scene, 'icons_core', 'quest_marker');
+      const flag = src ? this.scene.add.image(p.x, p.y, src.key, src.frame).setScale(0.7 / RES).setTint(0x9bff3c).setAlpha(0.7) : this.img(p.x, p.y, 'key', 0x9bff3c);
+      flag.setDepth(DEPTH.floorObjects);
+      this.questImgs.set(sp.id, flag);
+    }
+    if (w.cart) {
+      const p = w.cart.pos;
+      this.cartImg = frameSource(this.scene, 'props_quest', 'supply_crate')
+        ? this.img(p.x, p.y, 'supply_crate').setScale(1.5 / RES)
+        : this.img(p.x, p.y, 'chest_closed', 0xd0a050).setTint(0xd0a050);
+      this.cartImg.setDepth(DEPTH.actors + p.y);
     }
     for (const k of w.keysOnGround) {
       const p = c(k);
@@ -246,9 +273,27 @@ export class LevelView {
     if (src && img.frame.name !== frame) img.setTexture(src.key, src.frame);
   }
 
+  private safeImgs = new Map<string, Phaser.GameObjects.Image>();
+
+  /** Dấu an toàn đã hồi phục: phai màu + vòng/đỉnh đỏ báo "đã dùng" (làng không đổi màu). */
+  markSafeUsed(id: string, village = false) {
+    const img = this.safeImgs.get(id);
+    if (!img || village || img.getData('used')) return;
+    img.setData('used', true).setTint(0x7a5a60);
+    const g = this.scene.add.graphics().setDepth(DEPTH.floorObjects + 0.1);
+    const x = img.x;
+    const y = img.y;
+    g.lineStyle(3, 0xff4d2e, 0.9).strokeEllipse(x, y + 10, 52, 34);
+    g.fillStyle(0xff4d2e, 1).fillPoints([new Phaser.Geom.Point(x, y - 26), new Phaser.Geom.Point(x + 7, y - 17), new Phaser.Geom.Point(x, y - 8), new Phaser.Geom.Point(x - 7, y - 17)], true);
+    g.lineStyle(2, 0x3a0d06, 1).strokePoints([new Phaser.Geom.Point(x, y - 26), new Phaser.Geom.Point(x + 7, y - 17), new Phaser.Geom.Point(x, y - 8), new Phaser.Geom.Point(x - 7, y - 17)], true);
+  }
+
+  private readonly pillarImgs: [Spawn, Phaser.GameObjects.Image][] = [];
+
   /** Đồng bộ trạng thái vật thể với mô phỏng (gọi mỗi khung hình). */
   sync() {
     const w = this.world;
+    for (const [s, img] of this.pillarImgs) img.setVisible(w.isPillar(s.tx, s.ty)); // cột vỡ / dựng lại (boss Mỏ)
     for (const t of w.traps) {
       const frame = { hidden: 'spike_0', warn: 'spike_1', active: 'spike_2', retract: 'spike_3' }[t.phase];
       this.setFrame(this.spikes.get(t.spawn.id), frame);
@@ -264,6 +309,68 @@ export class LevelView {
     else this.scene.tweens.add({ targets: img, alpha: 0, y: img.y - 30, duration: 350, onComplete: () => img.setVisible(false) });
   }
 
+  private cartImg: Phaser.GameObjects.Image | null = null;
+  private cartLabel: Phaser.GameObjects.Text | null = null;
+
+  /** Tên tự đặt cho xe hàng (thẻ tên xe) — hiện trên xe hộ tống. */
+  setCartName(name: string | undefined) {
+    this.cartLabel?.destroy();
+    this.cartLabel = null;
+    if (!name || !this.world.cart) return;
+    this.cartLabel = this.scene.add
+      .text(0, 0, `🏷 ${name}`, { fontFamily: FONT, fontSize: '13px', fontStyle: '800', color: '#FFD23F', stroke: '#14122B', strokeThickness: 4 })
+      .setOrigin(0.5)
+      .setResolution(RES)
+      .setDepth(DEPTH.fx - 2);
+  }
+
+  /** Xe hộ tống: nội suy vị trí giữa hai bước mô phỏng. */
+  updateCart(alpha: number) {
+    const cart = this.world.cart;
+    if (!cart || !this.cartImg) return;
+    const x = cart.prev.x + (cart.pos.x - cart.prev.x) * alpha;
+    const y = cart.prev.y + (cart.pos.y - cart.prev.y) * alpha;
+    this.cartImg.setPosition(x, y).setDepth(DEPTH.actors + y);
+    this.cartLabel?.setPosition(x, y - 40);
+  }
+
+  private syncedDoors = new Set<string>();
+  private syncedChests = new Set<string>();
+  private syncedReveal = new Set<string>();
+  private syncedSafes = new Set<string>();
+  /**
+   * Client chơi chung: đưa hình về đúng trạng thái World phản chiếu (cửa mở, rương mở/hiện, chìa đã nhặt, dấu an toàn đã dùng) — dùng khi nối lại
+   * giữa ván hoặc lỡ sự kiện. Các hàm gọi lại an toàn (đã làm rồi thì bỏ qua), chỉ xử lý id mới nên rẻ.
+   */
+  syncFromWorld() {
+    const w = this.world;
+    for (const d of w.doors) {
+      if (w.grid.get(d.tx, d.ty) === Tile.Door || this.syncedDoors.has(d.id)) continue;
+      this.syncedDoors.add(d.id);
+      this.openDoor(d.id);
+    }
+    for (const c of w.chests) {
+      const id = c.spawn.id;
+      if (c.opened && !this.syncedChests.has(id)) {
+        this.syncedChests.add(id);
+        this.openChest(id);
+      }
+      if (c.spawn.kind === 'treasure' && !c.hidden && !this.syncedReveal.has(id)) {
+        this.syncedReveal.add(id);
+        this.revealChest(id);
+      }
+    }
+    if (this.keys.size) {
+      const on = new Set(w.keysOnGround.map((k) => k.id));
+      for (const id of [...this.keys.keys()]) if (!on.has(id)) this.takeKey(id);
+    }
+    for (const id of w.usedSafes) {
+      if (this.syncedSafes.has(id)) continue;
+      this.syncedSafes.add(id);
+      this.markSafeUsed(id, false);
+    }
+  }
+
   private shownDone = new Set<string>();
   /** Đồng bộ mọi vật thể nhiệm vụ đã xong (gọi mỗi khung, rẻ: chỉ xử lý id mới). */
   questDoneAll(done: ReadonlySet<string>) {
@@ -271,7 +378,7 @@ export class LevelView {
     for (const id of done) {
       if (this.shownDone.has(id)) continue;
       this.shownDone.add(id);
-      const o = this.world.questObjects.find((x) => x.id === id);
+      const o = this.world.questObjects.find((x) => x.id === id) ?? this.world.level.spawns.find((x) => x.id === id && x.kind === 'stop');
       if (o) this.questDone(id, o.kind);
     }
   }

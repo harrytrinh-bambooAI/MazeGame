@@ -1,0 +1,62 @@
+{
+ "bubbles": [
+  {
+   "who": "TÍ TÁCH",
+   "color": "#0AA5B8",
+   "text": "Tớ là Tí Tách. Cho tớ đi cùng!",
+   "x": 30,
+   "y": 300,
+   "maxw": 290,
+   "tail": [
+    200,
+    420
+   ]
+  },
+  {
+   "who": "SỮA",
+   "color": "#2F6BFF",
+   "text": "Mình tới trạm đèn trước nhé.",
+   "x": 390,
+   "y": 545,
+   "maxw": 380,
+   "tail": [
+    455,
+    330
+   ]
+  },
+  {
+   "who": "BƠ",
+   "color": "#2E9E5B",
+   "text": "Nó sắp lao tới!",
+   "x": 590,
+   "y": 655,
+   "maxw": 260,
+   "tail": [
+    850,
+    740
+   ]
+  },
+  {
+   "who": "SỮA",
+   "color": "#2F6BFF",
+   "text": "Sang bên này!",
+   "x": 400,
+   "y": 1312,
+   "maxw": 260,
+   "tail": [
+    400,
+    1420
+   ]
+  }
+ ],
+ "sfx": [
+  {
+   "text": "VÚT!",
+   "x": 210,
+   "y": 1885,
+   "size": 120,
+   "rot": -10,
+   "color": "#7FE8FF"
+  }
+ ]
+}

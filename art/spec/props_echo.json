@@ -1,0 +1,94 @@
+{
+  "atlas": "props_echo",
+  "bundle": "core",
+  "clips": {
+    "emirror": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "emirror_crack": {
+      "fps": 1,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 1
+    },
+    "emirror_broken": {
+      "fps": 1,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 1
+    },
+    "shelter": {
+      "fps": 1,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "egate_closed": {
+      "fps": 1,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 1
+    },
+    "egate_open": {
+      "fps": 1,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 1
+    },
+    "dummy": {
+      "fps": 6,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "dummy_up": {
+      "fps": 6,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "dummy_right": {
+      "fps": 6,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "spawner": {
+      "fps": 10,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "spawner_off": {
+      "fps": 1,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 1
+    }
+  }
+}

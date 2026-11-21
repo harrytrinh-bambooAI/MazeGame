@@ -1,0 +1,135 @@
+{
+ "frames": {
+  "guardian_female": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 118,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 5,
+    "y": 0,
+    "w": 118,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "guardian_male": {
+   "frame": {
+    "x": 124,
+    "y": 2,
+    "w": 118,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 5,
+    "y": 0,
+    "w": 118,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "mage_female": {
+   "frame": {
+    "x": 246,
+    "y": 2,
+    "w": 118,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 5,
+    "y": 0,
+    "w": 118,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "mage_male": {
+   "frame": {
+    "x": 2,
+    "y": 134,
+    "w": 118,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 5,
+    "y": 0,
+    "w": 118,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "ranger_female": {
+   "frame": {
+    "x": 124,
+    "y": 134,
+    "w": 118,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 5,
+    "y": 0,
+    "w": 118,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "ranger_male": {
+   "frame": {
+    "x": 246,
+    "y": 134,
+    "w": 118,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 5,
+    "y": 0,
+    "w": 118,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  }
+ },
+ "meta": {
+  "app": "tools/asset-pipeline",
+  "version": "1",
+  "image": "icons_portraits@2x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 368,
+   "h": 264
+  },
+  "scale": "2"
+ }
+}

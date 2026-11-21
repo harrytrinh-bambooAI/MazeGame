@@ -1,0 +1,90 @@
+{
+ "bubbles": [
+  {
+   "who": "CÔ BÔNG",
+   "color": "#D26A1E",
+   "text": "Giúp cô đưa xe về trại với!",
+   "x": 60,
+   "y": 105,
+   "maxw": 330,
+   "tail": [
+    510,
+    170
+   ]
+  },
+  {
+   "who": "SỮA",
+   "color": "#2F6BFF",
+   "text": "Để cháu!",
+   "x": 690,
+   "y": 105,
+   "maxw": 150,
+   "tail": [
+    840,
+    200
+   ]
+  },
+  {
+   "who": "KEM",
+   "color": "#8A3FE0",
+   "text": "Còn chốt, anh Sữa ơi.",
+   "x": 640,
+   "y": 645,
+   "maxw": 400,
+   "tail": [
+    880,
+    750
+   ]
+  },
+  {
+   "who": "SỮA",
+   "color": "#2F6BFF",
+   "text": "Anh khởi động… hơi sớm.",
+   "x": 340,
+   "y": 1165,
+   "maxw": 250,
+   "tail": [
+    290,
+    1215
+   ]
+  },
+  {
+   "who": "BƠ",
+   "color": "#2E9E5B",
+   "text": "Giờ mở chốt nhé.",
+   "x": 430,
+   "y": 1505,
+   "maxw": 300,
+   "tail": [
+    330,
+    1580
+   ]
+  },
+  {
+   "who": "CÔ BÔNG (xa)",
+   "color": "#D26A1E",
+   "text": "Cô chờ. Các cháu xem đường trước.",
+   "x": 560,
+   "y": 1810,
+   "maxw": 400
+  }
+ ],
+ "sfx": [
+  {
+   "text": "Ự!",
+   "x": 100,
+   "y": 880,
+   "size": 90,
+   "rot": -8,
+   "color": "#FF7A1A"
+  },
+  {
+   "text": "CẠCH!",
+   "x": 610,
+   "y": 1655,
+   "size": 80,
+   "rot": -8,
+   "color": "#FFD23F"
+  }
+ ]
+}

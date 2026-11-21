@@ -1,6 +1,8 @@
 // Hiệu ứng: vùng báo trước (cam), số sát thương (có pool), tia lửa trúng đòn, đạn.
 import Phaser from 'phaser';
 import type { TelegraphShape } from '@/sim/types';
+import type { Enemy } from '@/sim/enemy';
+import { shotPose } from './shotPose';
 import type { HeroShot, Projectile } from '@/sim/world';
 import { COLORS, DEPTH, FONT, RES } from '../config';
 
@@ -80,11 +82,16 @@ export class FxView {
         s = atlas
           ? this.scene.add.sprite(0, 0, atlas).play(`${atlas}.${p.fx}.side`).setScale(1 / RES)
           : this.scene.add.sprite(0, 0, 'ph_dot').setTint(0xffd23f).setScale(0.8 / RES);
-        s.setRotation(Math.atan2(p.vel.y, p.vel.x));
         this.shots.set(p.id, s);
       }
-      // Khung đạn neo theo bóng dưới đất (y=112), viên đạn ở y≈64 → dời xuống để đạn trùng tâm va chạm.
-      s.setPosition(p.prev.x + (p.pos.x - p.prev.x) * alpha, p.prev.y + (p.pos.y - p.prev.y) * alpha + (s.texture.key === 'ph_dot' ? 0 : 48));
+      // Khung đạn neo theo bóng dưới đất (y=112), viên đạn ở y≈64 → xoay theo hướng bay và bù neo để TÂM đạn trùng điểm va chạm.
+      const cx = p.prev.x + (p.pos.x - p.prev.x) * alpha;
+      const cy = p.prev.y + (p.pos.y - p.prev.y) * alpha;
+      if (s.texture.key === 'ph_dot') s.setPosition(cx, cy);
+      else {
+        const q = shotPose(p.vel.x, p.vel.y, cx, cy);
+        s.setRotation(q.rot).setFlipY(q.flipY).setPosition(q.x, q.y);
+      }
       s.setDepth(DEPTH.actors + p.pos.y + 1);
     }
     for (const [id, s] of this.shots) {
@@ -104,22 +111,231 @@ export class FxView {
     s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
   }
 
+  /**
+   * Clip kỹ năng gói I/II/III (atlas fx_skills, tên clip = id kỹ năng). Khung vẽ quanh tâm (64,64) — neo atlas ở (64,112)
+   * nên dời xuống 48 px × tỉ lệ. `radius` (px thế giới) → phóng sao cho vòng vùng trong khung (54 px) khớp bán kính thật.
+   * `holdMs` > 0: giữ khung cuối rồi mờ dần ở cuối (vùng làm chậm). Trả false nếu chưa có clip → bên gọi vẽ hình thay.
+   */
+  skillClip(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number } = {}): boolean {
+    return !!this.skillSprite(clip, x, y, o);
+  }
+
+  /** Như skillClip nhưng trả sprite (null nếu chưa có clip). `holdMs` < 0: giữ khung cuối tới khi bên gọi tự xóa. */
+  private skillSprite(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; depth?: number } = {}): Phaser.GameObjects.Sprite | null {
+    const key = `fx_skills.${clip}.side`;
+    if (!this.scene.anims.exists(key)) return null;
+    const k = o.radius ? o.radius / 54 : 1;
+    // Xoay quanh tâm khung (64,64): neo nằm dưới tâm 48k px trong hệ trục của sprite → bù vị trí theo góc.
+    const rot = o.rot ?? 0;
+    const s = this.scene.add
+      .sprite(x - 48 * k * Math.sin(rot), y + 48 * k * Math.cos(rot), this.clipTexture(key))
+      .setScale(k / RES)
+      .setRotation(rot)
+      .setDepth(o.depth ?? (o.holdMs ? DEPTH.floorObjects + 2 : DEPTH.fx));
+    s.play(key);
+    s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+      if (!o.holdMs) return s.destroy();
+      if (o.holdMs < 0 || !s.active) return;
+      this.scene.tweens.add({ targets: s, alpha: 0, delay: Math.max(0, o.holdMs - 300), duration: 300, onComplete: () => s.destroy() });
+    });
+    return s;
+  }
+
+  /** Trang atlas chứa khung đầu của clip (fx_skills có thể chia nhiều trang: fx_skills-0, fx_skills-1…). */
+  private clipTexture(key: string): string {
+    return this.scene.anims.get(key)?.frames[0]?.textureKey ?? 'fx_skills';
+  }
+
+  /** Lúc tung kỹ năng (sự kiện skillCast): clip quanh anh hùng cho kỹ năng có clip "lúc tung". */
+  skillCast(skillId: string, x: number, y: number, facing: { x: number; y: number }): boolean {
+    const CAST: Record<string, { dy: number; aim: boolean; radius?: number }> = {
+      star_shield_1: { dy: -28, aim: false, radius: 40 },
+      leaf_arrow_1: { dy: -28, aim: true },
+      leaf_arrow_1_v: { dy: -28, aim: true },
+      fireball_1: { dy: -28, aim: true, radius: 40 },
+      light_dome_3: { dy: -12, aim: false, radius: 60 },
+    };
+    const c = CAST[skillId];
+    if (!c) return false;
+    return this.skillClip(skillId, x, y + c.dy, { radius: c.radius, rot: c.aim ? Math.atan2(facing.y, facing.x) : undefined });
+  }
+
+  /** Vùng kỹ năng (sự kiện zoneOn): clip theo fx (dash/vine/ice) + vòng màu mờ dần làm hình thay/viền vùng. */
+  skillZone(ev: { x: number; y: number; radius: number; ms: number; fx: string }) {
+    const CLIP: Record<string, string> = { dash: 'thunder_step_2', vine: 'vine_trap_2', ice: 'ice_ring_2' };
+    const clip = CLIP[ev.fx];
+    const hasClip = !!clip && this.skillClip(clip, ev.x, ev.y, { radius: ev.fx === 'dash' ? 56 : ev.radius, holdMs: ev.fx === 'dash' ? 0 : ev.ms });
+    const col = ev.fx === 'ice' ? 0x7fe9ff : ev.fx === 'vine' ? 0x9bff3c : ev.fx === 'dash' || ev.fx === 'slam' ? 0xffd23f : 0xffe28a;
+    if (ev.fx === 'slam') {
+      // Sấm Rền (thunder_step_2_v): clip búa sấm riêng; chưa có art → vòng sóng vẽ tay.
+      if (this.skillClip('thunder_step_2_v', ev.x, ev.y, { radius: ev.radius })) return this.burst(ev.x, ev.y, col, 14);
+      return this.slamRing(ev.x, ev.y, ev.radius, col);
+    }
+    if (hasClip && ev.fx === 'dash') return;
+    const g = this.scene.add.graphics().setDepth(DEPTH.floorObjects + 1);
+    // Có clip: chỉ giữ lớp nền mờ (clip đã có viền); không clip: vòng đầy đủ như trước.
+    g.fillStyle(col, hasClip ? 0.1 : 0.22).fillCircle(ev.x, ev.y, ev.radius);
+    if (!hasClip) g.lineStyle(3, col, 0.8).strokeCircle(ev.x, ev.y, ev.radius);
+    this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, ev.ms - 300), duration: 300, onComplete: () => g.destroy() });
+    if (ev.fx === 'dash') this.burst(ev.x, ev.y, 0xffd23f, 12);
+  }
+
+  /** Sấm Rền: vòng sóng sấm lan từ tâm tới bán kính choáng. */
+  private slamRing(x: number, y: number, radius: number, col: number) {
+    const g = this.scene.add.graphics().setDepth(DEPTH.floorObjects + 1).setPosition(x, y);
+    g.fillStyle(col, 0.18).fillCircle(0, 0, radius);
+    g.lineStyle(5, col, 0.9).strokeCircle(0, 0, radius);
+    g.setScale(0.3);
+    this.scene.tweens.add({ targets: g, scale: 1, duration: 160, ease: 'Quad.out' });
+    this.scene.tweens.add({ targets: g, alpha: 0, delay: 200, duration: 260, onComplete: () => g.destroy() });
+    this.burst(x, y, col, 16);
+  }
+
+  /**
+   * Khiên Neo (star_shield_1_v) / Tường Băng (ice_ring_2_v): rải các trụ (khung đứng, chân ở neo 112) dọc đoạn tường,
+   * mỗi trụ sắp theo y như actor; vạch năng lượng mờ nối hai đầu ở độ cao thân. Chưa có art → dải màu như cũ.
+   */
+  skillBarrier(ev: { x1: number; y1: number; x2: number; y2: number; ms: number; fx: 'anchor' | 'ice' }) {
+    const col = ev.fx === 'ice' ? 0x7fe9ff : 0xffd23f;
+    const key = `fx_skills.${ev.fx === 'ice' ? 'ice_ring_2_v' : 'star_shield_1_v'}.side`;
+    const fade = (t: Phaser.GameObjects.GameObject) =>
+      this.scene.tweens.add({ targets: t, alpha: 0, delay: Math.max(0, ev.ms - 300), duration: 300, onComplete: () => t.destroy() });
+    if (this.scene.anims.exists(key)) {
+      const len = Math.hypot(ev.x2 - ev.x1, ev.y2 - ev.y1);
+      const pitch = ev.fx === 'ice' ? 40 : 34; // bề rộng trụ trong khung ≈ 52 (băng) / 36 (khiên)
+      const n = Math.max(2, Math.round(len / pitch) + 1);
+      const k = Math.min(1.25, Math.max(0.8, (len / (n - 1) + 6) / (ev.fx === 'ice' ? 44 : 36)));
+      for (let i = 0; i < n; i++) {
+        const t = i / (n - 1);
+        const x = ev.x1 + (ev.x2 - ev.x1) * t;
+        const y = ev.y1 + (ev.y2 - ev.y1) * t;
+        const p = this.scene.add.sprite(x, y, this.clipTexture(key)).setScale(k / RES).setDepth(DEPTH.actors + y + 1);
+        p.setFlipX(i % 2 === 1).setVisible(false);
+        // Trụ bật lên lệch nhịp từ giữa ra hai đầu.
+        this.scene.time.delayedCall(Math.abs(t - 0.5) * 120, () => p.active && p.setVisible(true).play(key));
+        fade(p);
+      }
+      const g = this.scene.add.graphics().setDepth(DEPTH.actors + Math.max(ev.y1, ev.y2));
+      g.lineStyle(10, col, 0.18).lineBetween(ev.x1, ev.y1 - 22, ev.x2, ev.y2 - 22);
+      fade(g);
+      this.burst((ev.x1 + ev.x2) / 2, (ev.y1 + ev.y2) / 2, col, 10);
+      return;
+    }
+    const g = this.scene.add.graphics().setDepth(DEPTH.actors + Math.max(ev.y1, ev.y2) + 2);
+    g.lineStyle(18, col, 0.35).lineBetween(ev.x1, ev.y1 - 20, ev.x2, ev.y2 - 20);
+    g.lineStyle(6, ev.fx === 'ice' ? 0xffffff : 0xfff2a8, 0.9).lineBetween(ev.x1, ev.y1 - 20, ev.x2, ev.y2 - 20);
+    g.fillStyle(col, 0.9).fillCircle(ev.x1, ev.y1 - 20, 7).fillCircle(ev.x2, ev.y2 - 20, 7);
+    g.setAlpha(0);
+    this.scene.tweens.add({ targets: g, alpha: 1, duration: 120 });
+    fade(g);
+    this.burst((ev.x1 + ev.x2) / 2, (ev.y1 + ev.y2) / 2, col, 10);
+  }
+
+  private roots = new Map<number, Phaser.GameObjects.Sprite | Phaser.GameObjects.Graphics>();
+
+  /** Dây Trói: hàm bẫy dây leo (vine_trap_2_v) giữ tới khi bắt được quái / hết hạn; chưa có art → vòng vẽ tay. */
+  rootOn(ev: { id: number; x: number; y: number; radius: number; ms: number }) {
+    const sp = this.skillSprite('vine_trap_2_v', ev.x, ev.y, { radius: ev.radius, holdMs: -1, depth: DEPTH.floorObjects + 2 });
+    if (sp) {
+      this.roots.set(ev.id, sp);
+      return;
+    }
+    const g = this.scene.add.graphics().setDepth(DEPTH.floorObjects + 1);
+    g.fillStyle(0x9bff3c, 0.2).fillCircle(ev.x, ev.y, ev.radius);
+    g.lineStyle(3, 0x4fbf1f, 0.9).strokeCircle(ev.x, ev.y, ev.radius);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      g.lineBetween(ev.x + Math.cos(a) * ev.radius * 0.3, ev.y + Math.sin(a) * ev.radius * 0.3, ev.x + Math.cos(a + 0.6) * ev.radius, ev.y + Math.sin(a + 0.6) * ev.radius);
+    }
+    this.roots.set(ev.id, g);
+  }
+
+  rootOff(ev: { id: number; x: number; y: number; hit: boolean }) {
+    const g = this.roots.get(ev.id);
+    this.roots.delete(ev.id);
+    if (g) this.scene.tweens.add({ targets: g, alpha: 0, duration: 200, onComplete: () => g.destroy() });
+    if (!ev.hit) return;
+    // Trúng: dây leo quất lên quấn quanh quái (clip một lần, vẽ trên actor).
+    this.skillClip('vine_trap_2_v_bind', ev.x, ev.y - 20, { radius: 40 });
+    this.burst(ev.x, ev.y, 0x9bff3c, 14);
+  }
+
+  /** Lửa Nảy: vệt lửa hình cung (fireball_1_v, dải kéo giãn) từ quái vừa trúng sang quái kế tiếp. */
+  bounceTrail(ev: { fromX: number; fromY: number; toX: number; toY: number }) {
+    const key = 'fx_skills.fireball_1_v.side';
+    if (this.scene.anims.exists(key)) {
+      const len = Math.hypot(ev.toX - ev.fromX, ev.toY - ev.fromY);
+      const ang = Math.atan2(ev.toY - ev.fromY, ev.toX - ev.fromX);
+      const s = this.scene.add
+        .sprite((ev.fromX + ev.toX) / 2, (ev.fromY + ev.toY) / 2 - 24, this.clipTexture(key))
+        .play(key)
+        .setOrigin(0.5, 0.5)
+        .setRotation(ang)
+        .setDepth(DEPTH.fx);
+      // Cung luôn vồng lên trên màn hình dù bay sang trái.
+      s.setScale(Math.max(24, len) / 128 / RES, (Math.cos(ang) < 0 ? -1 : 1) / RES);
+      s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
+      this.oneShot('hit_magic', ev.fromX, ev.fromY, 0.7); // chớp nảy ở điểm vừa chạm
+      return;
+    }
+    const g = this.scene.add.graphics().setDepth(DEPTH.fx);
+    g.lineStyle(6, 0xff7a1a, 0.5).lineBetween(ev.fromX, ev.fromY - 24, ev.toX, ev.toY - 24);
+    g.lineStyle(2, 0xfff2a8, 0.9).lineBetween(ev.fromX, ev.fromY - 24, ev.toX, ev.toY - 24);
+    this.scene.tweens.add({ targets: g, alpha: 0, duration: 240, onComplete: () => g.destroy() });
+  }
+
+  /** Đòn rơi (sự kiện strike) của Mưa Sao / Bão Ánh Sáng: clip nếu có, không thì chớp tròn + tia lửa. Trả màu đã dùng. */
+  skillStrike(ev: { x: number; y: number; radius: number; fx: string }): number {
+    const col = ({ star: 0xffd23f, rockfall: 0x8c97ad, geyser: 0x8a6a40, piston: 0xff7a1a, sunbeam: 0xffb627 } as Record<string, number>)[ev.fx] ?? 0xfff2a8;
+    const CLIP: Record<string, string> = { star: 'star_rain_3', light: 'light_storm_3' };
+    const clip = CLIP[ev.fx];
+    if (clip && this.skillClip(clip, ev.x, ev.y, { radius: ev.radius })) {
+      this.burst(ev.x, ev.y, col, 10);
+      return col;
+    }
+    this.burst(ev.x, ev.y, col, 22);
+    const g = this.scene.add.graphics().setDepth(DEPTH.fx);
+    g.fillStyle(col, 0.5).fillCircle(ev.x, ev.y, ev.radius);
+    this.scene.tweens.add({ targets: g, alpha: 0, duration: 260, onComplete: () => g.destroy() });
+    return col;
+  }
+
   syncProjectiles(list: readonly Projectile[], alpha: number) {
     const alive = new Set<number>();
     for (const p of list) {
       alive.add(p.id);
       let s = this.projectiles.get(p.id);
       if (!s) {
+        // Đạn riêng quái vùng 2–5 (mảnh pha lê, đinh tán): clip fx_enemies, xoay theo hướng bay.
+        const own = p.fx ? `fx_enemies.${p.fx}.side` : null;
+        if (own && this.scene.anims.exists(own)) {
+          s = this.scene.add.sprite(0, 0, 'fx_enemies').play(own).setScale(1 / RES);
+          s.setData('own', true);
+          this.projectiles.set(p.id, s);
+        }
+      }
+      if (s?.getData('own')) {
+        // Khung neo y=112, viên đạn ở y=64 → xoay theo hướng bay thật, bù neo để đạn trùng tâm va chạm.
+        const q = shotPose(p.vel.x, p.vel.y, p.prev.x + (p.pos.x - p.prev.x) * alpha, p.prev.y + (p.pos.y - p.prev.y) * alpha - 20);
+        s.setRotation(q.rot).setFlipY(q.flipY).setPosition(q.x, q.y);
+        s.setDepth(DEPTH.actors + p.pos.y);
+        continue;
+      }
+      if (!s) {
         const key = this.projectileAtlas ? `${this.projectileAtlas}.projectile.side` : null;
         if (key && this.scene.anims.exists(key)) s = this.scene.add.sprite(0, 0, this.projectileAtlas!).play(key);
         else s = this.scene.add.sprite(0, 0, 'ph_dot').setTint(COLORS.lime);
-        s.setScale(1 / RES).setRotation(Math.atan2(p.vel.y, p.vel.x));
-        if (Math.abs(p.vel.x) < Math.abs(p.vel.y) && key) s.setRotation(0);
-        s.setFlipX(p.vel.x < 0);
+        s.setScale(1 / RES);
+        s.setData('atlasShot', !!key);
         this.projectiles.set(p.id, s);
       }
-      // Khung đạn neo theo bóng dưới đất (y=112); đạn bay ở độ cao nòng.
-      s.setPosition(p.prev.x + (p.pos.x - p.prev.x) * alpha, p.prev.y + (p.pos.y - p.prev.y) * alpha + 20);
+      // Khung đạn neo theo bóng dưới đất (y=112); đạn bay ở độ cao nòng (tâm đạn cao 56 px trên neo, hạ 36 px so với điểm va chạm).
+      const cx = p.prev.x + (p.pos.x - p.prev.x) * alpha;
+      const cy = p.prev.y + (p.pos.y - p.prev.y) * alpha;
+      if (s.getData('atlasShot')) {
+        const q = shotPose(p.vel.x, p.vel.y, cx, cy - 36, 56);
+        s.setRotation(q.rot).setFlipY(q.flipY).setPosition(q.x, q.y);
+      } else s.setPosition(cx, cy - 16);
       s.setDepth(DEPTH.actors + p.pos.y);
     }
     for (const [id, s] of this.projectiles) {
@@ -127,6 +343,155 @@ export class FxView {
         s.destroy();
         this.projectiles.delete(id);
       }
+    }
+  }
+
+  // ------------------------------------------------------------ đòn riêng quái vùng 2–5 (sự kiện enemyFx)
+
+  /** Clip vùng của fx_enemies quanh tâm (x,y): khung vẽ quanh (64,64), bán kính chuẩn 54 → phóng theo `radius`.
+   *  `loopMs` > 0: clip lặp, giữ rồi mờ dần. Trả false nếu chưa có art. */
+  private zoneClip(clip: string, x: number, y: number, o: { radius?: number; loopMs?: number; depth?: number } = {}): boolean {
+    const key = `fx_enemies.${clip}.side`;
+    if (!this.scene.anims.exists(key)) return false;
+    const k = o.radius ? o.radius / 54 : 1;
+    const s = this.scene.add.sprite(x, y + 48 * k, 'fx_enemies').setScale(k / RES).setDepth(o.depth ?? DEPTH.fx);
+    s.play(key);
+    if (o.loopMs) this.scene.tweens.add({ targets: s, alpha: 0, delay: Math.max(0, o.loopMs - 300), duration: 300, onComplete: () => s.destroy() });
+    else s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
+    return true;
+  }
+
+  /** Vòng mảnh (không phải vùng cam): báo quái hỗ trợ đang nạp — tím (khiên), xanh lá (hồi), cyan (sửa). */
+  private chargeRing(x: number, y: number, radius: number, ms: number, col: number) {
+    const g = this.scene.add.graphics().setDepth(DEPTH.floorObjects + 1).setPosition(x, y);
+    g.lineStyle(2, col, 0.8).strokeCircle(0, 0, radius);
+    g.fillStyle(col, 0.08).fillCircle(0, 0, radius);
+    g.setAlpha(0.3);
+    this.scene.tweens.add({ targets: g, alpha: 1, duration: ms, onComplete: () => g.destroy() });
+  }
+
+  enemyFx(ev: { fx: string; x: number; y: number; x2?: number; y2?: number; radius?: number; ms?: number }) {
+    const r = ev.radius ?? 64;
+    switch (ev.fx) {
+      case 'shockwave':
+      case 'land':
+        if (!this.zoneClip('shockwave', ev.x, ev.y, { radius: r })) this.slamRing(ev.x, ev.y, r, 0xff7a1a);
+        this.burst(ev.x, ev.y, ev.fx === 'land' ? 0xffd23f : 0xb266ff, 14);
+        return;
+      case 'emerge':
+        if (!this.zoneClip('emerge', ev.x, ev.y, { radius: r })) this.slamRing(ev.x, ev.y, r, 0xff4d8d);
+        this.burst(ev.x, ev.y, 0xbfe3da, 14);
+        return;
+      case 'saw':
+        if (!this.zoneClip('saw', ev.x, ev.y, { radius: r, loopMs: ev.ms ?? 600 })) this.slamRing(ev.x, ev.y, r, 0xb87333);
+        return;
+      case 'overheat':
+      case 'burrow':
+      case 'takeoff':
+        this.burst(ev.x, ev.y, ev.fx === 'overheat' ? 0xdde6f5 : ev.fx === 'burrow' ? 0xbfe3da : 0xffd23f, 10);
+        return;
+      case 'spore_lob':
+        return this.lob(ev.x, ev.y, ev.x2 ?? ev.x, ev.y2 ?? ev.y, ev.ms ?? 1000);
+      case 'spore_cloud':
+        if (!this.zoneClip('spore_cloud', ev.x, ev.y, { radius: r, loopMs: ev.ms ?? 2500, depth: DEPTH.floorObjects + 2 })) {
+          const g = this.scene.add.graphics().setDepth(DEPTH.floorObjects + 2);
+          g.fillStyle(0xff4d8d, 0.22).fillCircle(ev.x, ev.y, r);
+          this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, (ev.ms ?? 2500) - 300), duration: 300, onComplete: () => g.destroy() });
+        }
+        this.burst(ev.x, ev.y, 0xff4d8d, 12);
+        return;
+      case 'beam':
+        return this.strip('beam', ev.x, ev.y, ev.x2 ?? ev.x, ev.y2 ?? ev.y, ev.ms ?? 500, (r * 2) / 36, 0xc9b6ff);
+      case 'ward_on':
+        this.burst(ev.x, ev.y, 0xb266ff, 6);
+        return;
+      case 'ward_break':
+        if (!this.zoneClip('ward_break', ev.x, ev.y - 24, { radius: 40 })) this.burst(ev.x, ev.y, 0xb266ff, 12);
+        return;
+      case 'heal_ring':
+        if (!this.zoneClip('heal_ring', ev.x, ev.y, { radius: r, depth: DEPTH.floorObjects + 2 })) this.slamRing(ev.x, ev.y, r, 0x9bff3c);
+        return;
+      case 'ward_charge':
+        return this.chargeRing(ev.x, ev.y, r, ev.ms ?? 1000, 0xb266ff);
+      case 'heal_charge':
+        return this.chargeRing(ev.x, ev.y, r, ev.ms ?? 1000, 0x9bff3c);
+      case 'repair_charge':
+        return this.chargeRing(ev.x, ev.y, 40, ev.ms ?? 1000, 0x2de2ff);
+      case 'transform':
+        if (!this.zoneClip('transform', ev.x, ev.y - 24, { radius: 56 })) this.burst(ev.x, ev.y, 0x8a2be2, 20);
+        return;
+    }
+  }
+
+  /** Bào tử bay vòng cung từ quái tới vòng cam, rơi đúng lúc vùng cam đầy. */
+  private lob(x: number, y: number, x2: number, y2: number, ms: number) {
+    const key = 'fx_enemies.spore_ball.side';
+    const s = this.scene.anims.exists(key)
+      ? this.scene.add.sprite(x, y, 'fx_enemies').play(key).setScale(1 / RES)
+      : this.scene.add.sprite(x, y, 'ph_dot').setTint(0xff4d8d).setScale(0.9 / RES);
+    s.setDepth(DEPTH.fx);
+    const t = { k: 0 };
+    const h = 90 + Math.hypot(x2 - x, y2 - y) * 0.25;
+    this.scene.tweens.add({
+      targets: t,
+      k: 1,
+      duration: ms,
+      onUpdate: () => {
+        const px = x + (x2 - x) * t.k;
+        const py = y + (y2 - y) * t.k - Math.sin(t.k * Math.PI) * h;
+        const vy = y2 - y - Math.cos(t.k * Math.PI) * h * Math.PI;
+        if (s.texture.key === 'fx_enemies') {
+          const q = shotPose(x2 - x, vy, px, py);
+          s.setRotation(q.rot).setFlipY(q.flipY).setPosition(q.x, q.y);
+        } else s.setPosition(px, py).setRotation(Math.atan2(vy, x2 - x));
+      },
+      onComplete: () => s.destroy(),
+    });
+  }
+
+  /** Dải kéo giãn từ (x,y) tới (x2,y2) — tia trăng / tia sửa chữa. Không có art → vẽ đường. */
+  private strip(clip: string, x: number, y: number, x2: number, y2: number, ms: number, thick: number, col: number): Phaser.GameObjects.Sprite | Phaser.GameObjects.Graphics {
+    const len = Math.hypot(x2 - x, y2 - y);
+    const ang = Math.atan2(y2 - y, x2 - x);
+    const key = `fx_enemies.${clip}.side`;
+    // Tia vẽ ở độ cao thân (y − 24) như vệt kỹ năng.
+    if (this.scene.anims.exists(key)) {
+      const s = this.scene.add.sprite((x + x2) / 2, (y + y2) / 2 - 24, 'fx_enemies').play(key).setOrigin(0.5, 0.5).setRotation(ang).setDepth(DEPTH.fx);
+      s.setScale(len / 128 / RES, Math.max(0.5, thick) / RES);
+      if (ms > 0) this.scene.tweens.add({ targets: s, alpha: 0, delay: Math.max(0, ms - 150), duration: 150, onComplete: () => s.destroy() });
+      return s;
+    }
+    const g = this.scene.add.graphics().setDepth(DEPTH.fx);
+    g.lineStyle(10 * thick, col, 0.45).lineBetween(x, y - 24, x2, y2 - 24);
+    g.lineStyle(3, 0xffffff, 0.9).lineBetween(x, y - 24, x2, y2 - 24);
+    if (ms > 0) this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, ms - 150), duration: 150, onComplete: () => g.destroy() });
+    return g;
+  }
+
+  private tethers = new Map<number, Phaser.GameObjects.Sprite | Phaser.GameObjects.Graphics>();
+
+  /** Tia sửa chữa của Thợ Vặn Ốc: vẽ lại mỗi khung theo vị trí hai quái (đứt khi sim bỏ nối). */
+  syncTethers(enemies: readonly Enemy[]) {
+    const live = new Set<number>();
+    for (const e of enemies) {
+      if (e.linkUid < 0 || !e.alive) continue;
+      const t = enemies.find((o) => o.uid === e.linkUid);
+      if (!t) continue;
+      live.add(e.uid);
+      const old = this.tethers.get(e.uid);
+      if (old instanceof Phaser.GameObjects.Sprite) {
+        // Giữ sprite (clip lặp chạy tiếp), chỉ cập nhật hai đầu.
+        const [x, y, x2, y2] = [e.pos.x, e.pos.y - 20, t.pos.x, t.pos.y];
+        old.setPosition((x + x2) / 2, (y + y2) / 2 - 24).setRotation(Math.atan2(y2 - y, x2 - x)).setScale(Math.hypot(x2 - x, y2 - y) / 128 / RES, 0.6 / RES);
+        continue;
+      }
+      old?.destroy();
+      this.tethers.set(e.uid, this.strip('repair', e.pos.x, e.pos.y - 20, t.pos.x, t.pos.y, 0, 0.6, 0x2de2ff));
+    }
+    for (const [uid, g] of this.tethers) {
+      if (live.has(uid)) continue;
+      g.destroy();
+      this.tethers.delete(uid);
     }
   }
 
@@ -159,6 +524,24 @@ function drawTelegraph(g: Phaser.GameObjects.Graphics, s: TelegraphShape, k: num
   if (s.type === 'ring') {
     // Sóng lan: vành cam, lòng vòng trong để trống (chỗ an toàn).
     const mid = (s.inner + s.radius) / 2;
+    if (s.gap) {
+      // Có khe an toàn: vẽ cung trừ khe, khe viền trắng.
+      const ga = Math.atan2(s.gap.dir.y, s.gap.dir.x);
+      const half = ((s.gap.deg / 2) * Math.PI) / 180;
+      const n = s.gap.count ?? 1;
+      const step = (Math.PI * 2) / n;
+      for (let i = 0; i < n; i++) {
+        const a0 = ga + i * step;
+        const arc = (width: number, color: number, alpha: number, r: number) =>
+          g.lineStyle(width, color, alpha).beginPath().arc(s.from.x, s.from.y, r, a0 + half, a0 + step - half).strokePath();
+        arc(s.radius - s.inner, COLORS.orange, 0.16, mid);
+        arc((s.radius - s.inner) * k, COLORS.orange, 0.35, mid);
+        arc(3, COLORS.orange, pulse, s.radius);
+        arc(3, COLORS.orange, pulse, s.inner);
+        g.lineStyle(4, 0xffffff, pulse).beginPath().arc(s.from.x, s.from.y, mid, a0 - half, a0 + half).strokePath();
+      }
+      return;
+    }
     g.lineStyle(s.radius - s.inner, COLORS.orange, 0.16).strokeCircle(s.from.x, s.from.y, mid);
     g.lineStyle((s.radius - s.inner) * k, COLORS.orange, 0.35).strokeCircle(s.from.x, s.from.y, mid);
     g.lineStyle(3, COLORS.orange, pulse).strokeCircle(s.from.x, s.from.y, s.radius).strokeCircle(s.from.x, s.from.y, s.inner);

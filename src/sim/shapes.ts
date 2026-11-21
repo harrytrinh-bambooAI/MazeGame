@@ -24,7 +24,19 @@ export function inShape(s: TelegraphShape, p: Vec, pad = 0): boolean {
     }
     case 'ring': {
       const d = Math.hypot(dx, dy);
-      return d >= s.inner - pad && d <= s.radius + pad;
+      if (d < s.inner - pad || d > s.radius + pad) return false;
+      if (s.gap && d > 1) {
+        // Trong khe (trừ phần pad ở mép khe) → an toàn. Nhiều khe chia đều quanh vòng.
+        const n = s.gap.count ?? 1;
+        const half = (s.gap.deg / 2) * (Math.PI / 180) - Math.asin(Math.min(1, pad / d));
+        const base = Math.atan2(s.gap.dir.y, s.gap.dir.x);
+        const a = Math.atan2(dy, dx);
+        for (let k = 0; k < n && half > 0; k++) {
+          const diff = Math.abs(((a - base - (k * 2 * Math.PI) / n + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
+          if (diff <= half) return false;
+        }
+      }
+      return true;
     }
   }
 }

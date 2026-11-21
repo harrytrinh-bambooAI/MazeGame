@@ -1,0 +1,183 @@
+/* Hướng dẫn bằng hình cho bé: thẻ tranh (tutorialArt.tsx), lớp phủ "Bé học chơi" (coach.tsx), nút đọc to (readAloud.tsx). */
+:root { --ta-t: 4s; }
+
+/* ------------------------------------------------------------------ tranh */
+.ta-svg { display: block; width: 100%; height: auto; border-radius: 10px; }
+.ta-svg * { transform-box: fill-box; transform-origin: center; }
+@keyframes ta-ph1 { 0%, 30% { opacity: 1; } 36%, 100% { opacity: 0; } }
+@keyframes ta-ph2 { 0%, 30% { opacity: 0; } 36%, 62% { opacity: 1; } 68%, 100% { opacity: 0; } }
+@keyframes ta-ph3 { 0%, 62% { opacity: 0; } 68%, 100% { opacity: 1; } }
+@keyframes ta-ph12 { 0%, 62% { opacity: 1; } 68%, 100% { opacity: 0; } }
+.ta-ph1 { animation: ta-ph1 var(--ta-t) infinite; }
+.ta-ph2 { animation: ta-ph2 var(--ta-t) infinite; }
+.ta-ph3 { animation: ta-ph3 var(--ta-t) infinite; }
+.ta-ph12 { animation: ta-ph12 var(--ta-t) infinite; }
+@keyframes ta-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+@keyframes ta-bob { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+@keyframes ta-tap { 0%, 60%, 100% { transform: scale(1); } 75% { transform: scale(0.82); } }
+@keyframes ta-tapfinger { 0%, 60%, 100% { transform: translate(0, 0); } 75% { transform: translate(-3px, -4px); } }
+@keyframes ta-pop { 0%, 68% { transform: scale(0.4); } 76% { transform: scale(1.25); } 84%, 100% { transform: scale(1); } }
+@keyframes ta-walk { 0%, 62% { transform: translateX(0); } 80%, 100% { transform: translateX(120px); } }
+@keyframes ta-flip { 0%, 45% { transform: rotate(0); } 60%, 100% { transform: rotate(180deg); } }
+@keyframes ta-glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes ta-turn { 0%, 30% { transform: rotate(0); } 42%, 100% { transform: rotate(90deg); } }
+@keyframes ta-belt { from { transform: translateX(0); } to { transform: translateX(28px); } }
+@keyframes ta-ride { from { transform: translateX(0); } to { transform: translateX(70px); } }
+@keyframes ta-needle { 0%, 20% { transform: rotate(0); } 33%, 50% { transform: rotate(-60deg); } 63%, 100% { transform: rotate(0); } }
+@keyframes ta-node { 0%, 8% { opacity: 0; } 12%, 100% { opacity: 1; } }
+@keyframes ta-out { 0% { transform: translate(0, 0) scale(0.4); } 100% { transform: translate(-40px, 20px) scale(1); } }
+@keyframes ta-portal { to { transform: rotate(360deg); } }
+@keyframes ta-hammer { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(22px); } }
+@keyframes ta-disc { 0%, 28% { transform: rotate(0); } 40%, 62% { transform: rotate(90deg); } 74%, 100% { transform: rotate(180deg); } }
+@keyframes ta-cart { 0% { transform: translate(14px, 70px); } 40% { transform: translate(90px, 70px); } 62% { transform: translate(90px, 70px); } 100% { transform: translate(168px, 34px); } }
+@keyframes ta-over { 0%, 5% { transform: translate(0, 0); } 25% { transform: translate(34px, -34px); } 70% { transform: translate(120px, -34px); } 90%, 100% { transform: translate(150px, 0); } }
+@keyframes ta-stick { 0%, 100% { transform: translateX(-16px); } 50% { transform: translateX(16px); } }
+@keyframes ta-roam { 0%, 100% { transform: translateX(-26px); } 50% { transform: translateX(26px); } }
+@keyframes ta-spin { to { transform: rotate(360deg); } }
+@keyframes ta-fly { 0% { transform: translateX(-6px); opacity: 0.4; } 60% { transform: translateX(6px); opacity: 1; } 100% { transform: translateX(10px); opacity: 0.6; } }
+@keyframes ta-mana { 0%, 100% { width: 25%; } 60% { width: 90%; } }
+.ta-pulse { animation: ta-pulse 1.4s ease-in-out infinite; }
+.ta-bob { animation: ta-bob 1s ease-in-out infinite; }
+.ta-tap { animation: ta-tap 1.6s ease-in-out infinite; }
+.ta-tapfinger { animation: ta-tapfinger 1.6s ease-in-out infinite; }
+.ta-pop { animation-name: ta-pop, ta-ph3; }
+.ta-pop { animation-duration: var(--ta-t); animation-iteration-count: infinite; }
+.ta-walk { animation: ta-walk var(--ta-t) ease-in-out infinite; }
+.ta-flip { animation: ta-flip var(--ta-t) ease-in-out infinite; }
+.ta-glow { animation: ta-glow 1.6s ease-in-out infinite; }
+.ta-turn { animation: ta-turn var(--ta-t) ease-in-out infinite; }
+.ta-belt { animation: ta-belt 0.9s linear infinite; }
+.ta-ride { animation: ta-ride 3.6s linear infinite; }
+.ta-needle { animation: ta-needle var(--ta-t) ease-in-out infinite; }
+.ta-node { animation: ta-node var(--ta-t) infinite; }
+.ta-n2 { animation-delay: 0.7s; }
+.ta-n3 { animation-delay: 1.4s; }
+.ta-portal { animation: ta-portal 6s linear infinite; }
+.ta-out { animation: ta-out 2.4s ease-out infinite; }
+.ta-hammer { animation: ta-hammer 1.2s ease-in infinite; }
+.ta-disc { animation: ta-disc var(--ta-t) ease-in-out infinite; }
+.ta-cart { animation: ta-cart var(--ta-t) ease-in-out infinite; }
+.ta-over { animation: ta-over var(--ta-t) ease-in-out infinite; }
+.ta-stick { animation: ta-stick 2s ease-in-out infinite; }
+.ta-roam { animation: ta-roam 3s ease-in-out infinite; }
+
+/* tranh dựng bằng icon sprite */
+.ta-row { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 120px; padding: 8px; border-radius: 10px; background: #1b2838; flex-wrap: wrap; }
+.ta-big { font-size: 40px; line-height: 1; }
+.ta-big.d2 { animation-delay: 0.3s; }
+.ta-big.d3 { animation-delay: 0.6s; }
+.ta-big.ta-bob { animation-name: ta-hop; }
+@keyframes ta-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.ta-arrow { color: #ffd23f; animation: ta-bob 1s ease-in-out infinite; }
+.ta-tick { color: #3ddc84; font-weight: 900; }
+.ta-spin { animation: ta-spin 3s linear infinite; display: inline-block; }
+.ta-fly { display: flex; gap: 6px; animation: ta-fly 2s ease-in-out infinite; }
+.ta-grid { display: grid; grid-template-columns: repeat(2, auto); gap: 6px; padding: 6px; background: #26334a; border-radius: 8px; }
+.ta-white .icon { filter: grayscale(1) brightness(1.4); }
+.ta-skillbtn { position: relative; padding: 6px; border-radius: 14px; background: #26334a; border: 3px solid #36d6ff; }
+.ta-skillbtn b { position: absolute; right: 2px; bottom: 0; background: #0b1020; color: #fff; border-radius: 6px; padding: 0 5px; font-size: 13px; }
+.ta-mana { width: 90px; height: 14px; border-radius: 7px; background: #0b1020; border: 2px solid #4aa3ff; overflow: hidden; }
+.ta-mana span { display: block; height: 100%; background: #4aa3ff; animation: ta-mana 3s ease-in-out infinite; }
+.ta-key { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; font-size: 28px; font-weight: 800; color: #fff; background: #1f6b3a; border: 3px solid #3ddc84; animation: ta-tap 1.6s infinite; }
+
+/* ------------------------------------------------------------------ thẻ hướng dẫn dạng tranh */
+.panel.tutorial.pic {
+  display: grid;
+  grid-template-columns: minmax(150px, 230px) minmax(0, 1fr);
+  gap: 14px 18px;
+  align-items: center;
+  max-width: min(640px, calc(100vw - 24px - var(--sa-l, 0px) - var(--sa-r, 0px)));
+  max-height: calc(100dvh - 20px - var(--sa-t, 0px) - var(--sa-b, 0px));
+  overflow: hidden;
+  padding: 14px 16px;
+}
+.panel.tutorial.pic.nopic, .panel.tutorial.pic.reading { grid-template-columns: minmax(0, 1fr); }
+.panel.tutorial.pic .tut-art { min-width: 0; }
+.panel.tutorial.pic .tut-side { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.panel.tutorial.pic h2 { margin: 0; font-size: 1.25em; line-height: 1.2; }
+.panel.tutorial.pic .tut-short { margin: 0; font-size: 1.05em; line-height: 1.35; }
+.panel.tutorial.pic .row { gap: 6px; margin: 0; }
+.tut-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.tut-actions .tut-ok { flex: 1 1 130px; min-height: 56px; font-size: 1.1em; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.tut-tick { font-size: 1.6em; line-height: 1; }
+.tut-read, .speak-btn, .speak-toggle {
+  min-height: 48px; min-width: 48px; border-radius: 12px; border: 2px solid #3b4d6b; background: #1b2838; color: inherit;
+  font: inherit; font-size: 1em; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px;
+}
+.speak-btn { font-size: 1.5em; padding: 0; }
+.speak-btn.on, .speak-toggle.on { border-color: #3ddc84; background: #14472c; }
+.speak-btn.off, .speak-toggle.off { opacity: 0.6; }
+.speak-wrap { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.speak-note { display: block; max-width: 360px; font-size: 0.8em; line-height: 1.3; opacity: 0.9; }
+.speak-toggle { font-size: 1.1em; }
+.dlg-who { display: flex; align-items: center; gap: 10px; }
+.dlg-who .speak-btn { min-height: 44px; min-width: 44px; font-size: 1.25em; }
+.coach-tools-row { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.coach-tools-row .coach-replay { min-height: 48px; }
+
+@media (max-height: 500px), (max-width: 760px) {
+  .panel.tutorial.pic { grid-template-columns: minmax(130px, 200px) minmax(0, 1fr); gap: 8px 12px; padding: 10px 12px; }
+  .panel.tutorial.pic h2 { font-size: 1.1em; }
+  .panel.tutorial.pic .tut-short { font-size: 0.95em; }
+  .panel.tutorial.pic.nopic, .panel.tutorial.pic.reading { grid-template-columns: minmax(0, 1fr); }
+  .ta-row { min-height: 96px; }
+  .ta-big { font-size: 32px; }
+}
+
+/* ------------------------------------------------------------------ "Bé học chơi" */
+#ui > .coach, .coach { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+.coach * { pointer-events: none; }
+.coach-ring {
+  position: absolute; border-radius: 50%; border: 4px solid #ffd23f; box-sizing: border-box;
+  box-shadow: 0 0 0 100vmax rgba(5, 8, 20, 0.32), 0 0 18px 4px #ffd23fcc inset, 0 0 22px 6px #ffd23f99;
+  animation: coach-ring 1.2s ease-in-out infinite;
+}
+.coach-arrow { position: absolute; width: 40px; height: 40px; }
+.coach-arrow svg { display: block; animation: coach-point 0.9s ease-in-out infinite; overflow: visible; }
+.coach-arrow-shape { fill: #ffd23f; stroke: #5a4200; stroke-width: 2.5; stroke-linejoin: round; }
+.coach-hand { position: absolute; width: 34px; height: 44px; margin: -4px 0 0 -4px; filter: drop-shadow(0 2px 3px #0008); animation: coach-tap 1.4s ease-in-out infinite; }
+.coach-hand svg { display: block; }
+.coach-hand.drag { animation: coach-drag 2.2s ease-in-out infinite; }
+@keyframes coach-ring { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes coach-point { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(9px); } }
+@keyframes coach-tap { 0%, 55%, 100% { transform: translate(8px, 10px); } 75% { transform: translate(2px, 2px) scale(0.92); } }
+@keyframes coach-drag { 0%, 100% { transform: translate(-22px, 6px); } 50% { transform: translate(22px, 6px); } }
+.coach.ticking .coach-ring { border-color: #3ddc84; }
+
+.coach-bubble {
+  position: absolute; bottom: calc(var(--sa-b, 0px) + 10px); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 16px);
+  background: #0f1b2dee; border: 3px solid #ffd23f; border-radius: 18px; padding: 6px 8px; color: #fff; box-shadow: 0 4px 14px #0009;
+}
+body.touch-on .coach-bubble { left: var(--tc-free-l, 25%); right: var(--tc-free-r, 25%); transform: none; width: fit-content; margin: 0 auto; max-width: none; }
+.coach-ico { position: relative; font-size: 34px; line-height: 1; width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
+.coach-ico.done { filter: grayscale(0.4); }
+.coach-tick { position: absolute; right: -4px; bottom: -4px; width: 24px; height: 24px; border-radius: 50%; background: #3ddc84; color: #fff; font-style: normal; font-size: 16px; font-weight: 900; display: grid; place-items: center; border: 2px solid #fff; animation: ta-pop-simple 0.4s ease-out; }
+@keyframes ta-pop-simple { from { transform: scale(0.3); } to { transform: scale(1); } }
+.coach-text { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.2; font-weight: 700; display: flex; flex-direction: column; gap: 3px; }
+.coach-caps { display: flex; gap: 3px; }
+.coach-caps kbd { min-width: 22px; padding: 1px 4px; text-align: center; }
+.coach-dots { display: flex; flex-direction: column; gap: 3px; flex: none; }
+.coach-dots i { width: 8px; height: 8px; border-radius: 50%; background: #3b4d6b; display: block; }
+.coach-dots i.cur { background: #ffd23f; }
+.coach-dots i.ok { background: #3ddc84; }
+.coach-tools { display: flex; align-items: center; gap: 6px; flex: none; position: relative; }
+.coach-bubble .coach-tools, .coach-bubble .coach-tools * { pointer-events: auto; }
+.coach-skip, .coach-bubble .speak-toggle { min-width: 46px; min-height: 46px; border-radius: 12px; border: 2px solid #3b4d6b; background: #1b2838; color: #fff; font-size: 24px; line-height: 1; padding: 0; display: grid; place-items: center; cursor: pointer; }
+.coach-bubble .speak-toggle.on { border-color: #3ddc84; background: #14472c; }
+.coach-bubble .speak-wrap { position: relative; display: block; }
+.coach-bubble .speak-note { position: absolute; bottom: 56px; right: 0; width: 260px; background: #0f1b2d; border: 2px solid #ffd23f; border-radius: 10px; padding: 6px 8px; z-index: 5; }
+
+@media (prefers-reduced-motion: reduce) { .coach-ring, .coach-arrow svg, .coach-hand, .coach-hand.drag { animation: none; } .coach-hand { transform: translate(8px, 10px); } }
+.coach.static .coach-ring, .coach.static .coach-arrow svg, .coach.static .coach-hand, .coach.static .coach-hand.drag { animation: none; }
+.coach.static .coach-hand { transform: translate(8px, 10px); }
+
+/* giảm chuyển động: tranh chỉ còn khung kết quả (pha 3), tĩnh */
+@media (prefers-reduced-motion: reduce) {
+  .ta-svg *, .ta-row *, .ta-key { animation: none !important; }
+  .ta-ph1, .ta-ph2, .ta-ph12 { opacity: 0; }
+  .ta-ph3 { opacity: 1; }
+}
+.rm .ta-svg *, .rm .ta-row *, .rm .ta-key { animation: none !important; }
+.rm .ta-ph1, .rm .ta-ph2, .rm .ta-ph12 { opacity: 0; }
+.rm .ta-ph3 { opacity: 1; }

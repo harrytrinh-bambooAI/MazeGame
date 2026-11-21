@@ -3,25 +3,40 @@ import Phaser from 'phaser';
 import type { App } from '@/app/App';
 import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
+import { petStage } from '@/domain/album';
 import { skillsFor } from '@/domain/character/skills';
-import { characterStats } from '@/domain/items/equipment';
+import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { HeroWeapon } from '@/sim/hero';
+import type { Pet } from '@/sim/pet';
+import type { PartyContext } from '@/party/context';
+import type { ClientLink, HostLink } from '@/party/link';
+import { seatFromBase, seatFromSummary } from '@/party/summary';
+import { REVIVE_RANGE } from '@/sim/party';
+import { NO_INPUT, type HeroInput } from '@/sim/types';
+import type { CharacterRecord } from '@/domain/records';
+import type { LevelDef } from '@/sim/level';
 import { TILE } from '@/sim/grid';
 import { levelRegion, resolveLevel } from '@/sim/resolveLevel';
 import type { SimEvent } from '@/sim/types';
 import { STEP_MS, World, type WorldSnapshot } from '@/sim/world';
+import { WorldLogger } from '@/sim/worldLogger';
 import { createAnimations, queueBundle } from '../assets/AssetLoader';
 import { TRACKS } from '../audio/tracks';
 import { createMechViews, type MechView } from '../view/mech';
+import { UPPER_HERO } from '../view/mech/layers';
 import type { AudioDirector } from '../audio/AudioDirector';
 import { Sfx } from '../audio/Sfx';
-import { DEPTH, RES } from '../config';
+import { DEPTH, RES, ZOOM, layout } from '../config';
 import { PerfMonitor } from '../dev/PerfMonitor';
 import { InputMap } from '../input/InputMap';
 import { BossView, EnemyView, HeroView, PetView } from '../view/ActorView';
+import { drawBossProps, PropSprites } from '../view/BossProps';
+import { QuestPropsView } from '../view/QuestProps';
+import { haptic } from '@/app/haptics';
 import { FogView } from '../view/FogView';
 import { FxView } from '../view/FxView';
 import { LevelView } from '../view/LevelView';
+import { PartyMarks } from '../view/partyMarks';
 
 export interface MazeSceneData {
   app: App;
@@ -32,6 +47,9 @@ export interface MazeSceneData {
 }
 
 const AUTOSAVE_MS = 30_000;
+
+/** Lý do nút Giúp không được (host trả `helpNo`) → biểu tượng ngắn. */
+const HELP_NO: Record<string, string> = { giver_down: '💤', cooldown: '⏳', no_target: '🔍', out_of_range: '🔍', full_hp: '❤️', bad_target: '🔍' };
 
 const MAX_STEPS_PER_FRAME = 6;
 const MAX_STEPS_FAST = 40;
@@ -45,11 +63,24 @@ export class MazeScene extends Phaser.Scene {
   private levelView!: LevelView;
   private mechViews: MechView[] = [];
   private heroView!: HeroView;
+  /** Chơi chung (LAN): mọi anh hùng theo chỗ; chơi một mình = [heroView]. */
+  private heroViews: HeroView[] = [];
+  /** Ván chơi chung đang chạy (null = một mình). */
+  party: PartyContext | null = null;
+  private marks: PartyMarks | null = null;
+  private localPet: Pet | null = null;
+  private otherPetViews = new Map<number, PetView>();
+  private helpPending = 0;
+  private partyEnded = false;
   private enemyViews = new Map<number, EnemyView>();
   private fx!: FxView;
   private fog!: FogView;
   private bossView: BossView | null = null;
+  private bossProps: Phaser.GameObjects.Graphics | null = null;
+  private bossPropSprites: PropSprites | null = null;
+  private questProps: QuestPropsView | null = null;
   private petView: PetView | null = null;
+  private petCheckAt = 0;
   private slowGfx!: Phaser.GameObjects.Graphics;
   private slowDrawn = 0;
   private stunTipShown = false;
@@ -57,13 +88,34 @@ export class MazeScene extends Phaser.Scene {
   private sfx!: Sfx;
   private acc = 0;
   private paused = false;
+  /** Đang xem bản đồ lớn (HUD) — dừng mô phỏng như tạm dừng nhưng không mở bảng Dừng. */
+  private mapPaused = false;
   private finished = false;
   private runId = '';
   private unsubs: (() => void)[] = [];
+  /** Nhật ký phiên (null khi tắt) — chỉ đọc world, không ảnh hưởng mô phỏng. */
+  private wlog: WorldLogger | null = null;
+  private logSummed = false;
+  private logSession: string | null = null;
+  private lastPerfLogAt = 0;
   /** Bật bởi hook test: anh hùng không mất máu. */
   god = false;
   get isVillage() {
     return this.data_.levelId === 'village';
+  }
+  private get hostLink(): HostLink | null {
+    return this.party?.host ?? null;
+  }
+  private get clientLink(): ClientLink | null {
+    return this.party?.client ?? null;
+  }
+  /** Chỗ của máy này trong sim (một mình = 0). */
+  get mySeat() {
+    return this.world.viewSeat;
+  }
+  /** Trạng thái mạng cho giao diện: ok · stalled (📡) · closed. Một mình = ok. */
+  netState(): 'ok' | 'stalled' | 'closed' {
+    return this.party?.link.state() ?? 'ok';
   }
 
   /** Hook test: tua nhanh mô phỏng (1 = thời gian thật). */
@@ -78,10 +130,17 @@ export class MazeScene extends Phaser.Scene {
     this.app = data.app;
     this.acc = 0;
     this.paused = false;
+    this.mapPaused = false;
     this.finished = false;
     this.enemyViews.clear();
-    this.runId = data.resume?.runId ?? uuidFrom(new Rng(`${data.charId}:${data.levelId}:${Date.now()}`));
+    this.party = data.app.party;
+    this.partyEnded = false;
+    // Chơi chung: runId = hạt giống chung của ván → khóa thưởng ổn định khi nối lại (không nhận trùng).
+    this.runId = this.party?.info.start.seed ?? data.resume?.runId ?? uuidFrom(new Rng(`${data.charId}:${data.levelId}:${Date.now()}`));
     this.lastSaveAt = 0;
+    this.wlog = null;
+    this.logSummed = false;
+    this.lastPerfLogAt = 0;
   }
 
   preload() {
@@ -93,14 +152,12 @@ export class MazeScene extends Phaser.Scene {
     const { app } = this;
     const content = app.content;
     const char = app.service.view(this.data_.charId)!.character;
-    const resolved = resolveLevel(content, this.data_.levelId, char.level);
+    const party = this.party;
+    // Chơi chung: mọi máy dựng CÙNG một màn từ id + cấp + số người của host (mê cung sinh theo hạt giống, xác định).
+    const resolved = party ? resolveLevel(content, this.data_.levelId, party.info.start.lv, char, party.info.start.seats.length) : resolveLevel(content, this.data_.levelId, char.level, char);
     const level = resolved.level;
     app.setRunName(resolved.name);
-    this.world = new World(level, content, {
-      seed: this.runId,
-      heroStats: characterStats(content, char, app.service.view(this.data_.charId)!.items),
-      petId: char.petId,
-    });
+    this.world = this.makeWorld(level, char);
 
     this.applyWeapon();
     if (this.data_.resume?.state) {
@@ -111,28 +168,54 @@ export class MazeScene extends Phaser.Scene {
         console.warn('Không khôi phục được lượt chơi dở', e);
       }
     }
+    if (!this.clientLink) this.startLog(resolved.name, level.regionId);
     this.levelView = new LevelView(this, this.world, `tiles_${level.regionId}`);
+    this.levelView.setCartName(char.cartName);
     this.mechViews = createMechViews(this, this.world);
     if (this.isVillage) this.levelView.drawTower(Object.keys(char.flags).filter((f) => f.startsWith('boss:')).length);
-    const heroAtlas = `${char.classId}_${char.gender === 'male' ? 'm' : 'f'}`;
     const hasAtlas = (k: string) => this.textures.exists(k) || this.textures.exists(`${k}-0`);
-    this.heroView = new HeroView(this, hasAtlas(heroAtlas) ? heroAtlas : 'guardian_m', this.world.hero);
+    const atlasOf = (cls: string, g: string) => {
+      const k = `${cls}_${g}`;
+      return hasAtlas(k) ? k : 'guardian_m';
+    };
+    this.heroViews = this.world.heroes.map((h) => {
+      const prof = party?.info.profiles[h.seat];
+      return new HeroView(this, h.seat === this.mySeat || !prof ? atlasOf(char.classId, char.gender === 'male' ? 'm' : 'f') : atlasOf(prof.cls, prof.g), h);
+    });
+    this.heroView = this.heroViews[this.mySeat]!;
+    if (party) this.marks = new PartyMarks(this, this.world, party.info.profiles, this.mySeat, () => !!app.store.get().settings.reduceMotion);
     for (const e of this.world.enemies) this.enemyViews.set(e.uid, new EnemyView(this, e));
     const shooter = this.world.enemies.find((e) => e.def.attack.projectileSpeed)?.def.atlas ?? null;
     this.fx = new FxView(this, shooter);
     this.fog = new FogView(this, this.world);
     this.bossView = null;
+    this.bossProps = null;
+    this.bossPropSprites = null;
+    this.questProps = new QuestPropsView(this, this.world);
     this.slowDrawn = 0;
     this.stunTipShown = false;
     if (this.world.boss) this.bossView = new BossView(this, this.world.boss);
-    this.petView = this.world.pet ? new PetView(this, this.world.pet) : null;
+    const petSkin = char.petSkin ? content.pets.skins.find((x) => x.id === char.petSkin) : undefined;
+    this.localPet = this.world.pets.find((p) => p.ownerSeat === this.mySeat) ?? null;
+    this.petView = this.localPet ? new PetView(this, this.localPet, petSkin, petStage(content, char, char.petId)) : null;
+    // Pet của các bạn (không có ngoại hình/chặng riêng của máy này).
+    this.otherPetViews.clear();
+    for (const p of this.world.pets) if (p !== this.localPet) this.otherPetViews.set(p.ownerSeat, new PetView(this, p));
     this.slowGfx = this.add.graphics().setDepth(DEPTH.floorObjects + 2);
     this.sfx = new Sfx(this);
+    const onSwap = (mode: 'day' | 'night') => {
+      this.sfx.shellSwap(mode === 'night');
+      this.events.emit('shellSwapCue', mode);
+    };
+    this.events.on('shellSwap', onSwap);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off('shellSwap', onSwap));
 
     const cam = this.cameras.main;
-    cam.setZoom(RES);
-    // Lề ngoài bản đồ để anh hùng ở góc không bị khung HUD che.
-    cam.setBounds(-TILE * 3, -TILE * 2.5, level.grid.w * TILE + TILE * 6, level.grid.h * TILE + TILE * 5);
+    cam.setZoom(ZOOM);
+    // Lề ngoài bản đồ để anh hùng ở góc không bị khung HUD che (HUD gọn trên điện thoại chiếm nhiều màn hơn → lề rộng hơn).
+    const mx = TILE * 3 * layout.hudK;
+    const my = TILE * 2.5 * layout.hudK;
+    cam.setBounds(-mx, -my, level.grid.w * TILE + mx * 2, level.grid.h * TILE + my * 2);
     cam.startFollow(this.heroView.sprite, false, 0.14, 0.14, 0, 30);
     cam.setDeadzone(48, 32);
     cam.setBackgroundColor(0x080a12);
@@ -145,68 +228,278 @@ export class MazeScene extends Phaser.Scene {
     this.input2.onPotion = () => void this.drinkPotion();
     this.unsubs.push(
       app.bus.on('pause', () => {
+        app.logs.log.event('ui.pause', { on: 1 }, this.world.time);
         this.paused = true;
         this.input2.clear();
       }),
       app.bus.on('resume', () => {
+        app.logs.log.event('ui.pause', { on: 0 }, this.world.time);
         this.paused = false;
         this.acc = 0;
       }),
       app.bus.on('levelUp', () => this.onLevelUp()),
       app.bus.on('characterChanged', () => this.refreshStats()),
       app.bus.on('saveNow', () => this.saveProgress()),
+      app.bus.on('cheat', (c) => {
+        app.logs.log.event('cheat', { op: c.op, arg: c.arg }, this.world.time);
+        this.cheat(c.op, c.arg);
+      }),
+      app.bus.on('quitToTitle', () => this.endLog('quit')),
+      app.bus.on('levelLeave', () => this.endLog('leave')),
     );
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.endLog('leave');
       for (const u of this.unsubs) u();
       this.unsubs = [];
     });
 
     this.scene.launch('Hud', { app, maze: this });
     if (!this.isVillage) this.time.delayedCall(600, () => app.tutorial('move'));
+    if (party) this.startParty(party);
     this.perf.reset();
+  }
+
+  /** Dựng World: một mình như xưa; host = World chuẩn từ tóm tắt đầy đủ của mọi bạn; client = World phản chiếu (không bao giờ `step`). */
+  private makeWorld(level: LevelDef, char: CharacterRecord): World {
+    const { app } = this;
+    const content = app.content;
+    const party = this.party;
+    if (!party) {
+      return new World(level, content, {
+        seed: this.runId,
+        heroStats: characterStats(content, char, app.service.view(this.data_.charId)!.items),
+        petId: char.petId,
+      });
+    }
+    const start = party.info.start;
+    const seats = start.seats.map((b, i) => (party.isHost && party.sums[i] ? seatFromSummary(party.sums[i]!) : seatFromBase(b)));
+    const w = new World(level, content, { seed: start.seed, party: seats });
+    if (party.host) party.host.attach(w);
+    else party.client!.attach(w);
+    party.link.onEnd((why) => this.onPartyEnd(why));
+    return w;
+  }
+
+  /** Ván chơi chung kết thúc từ bên ngoài (host bấm xong/thoát, phòng đóng): về làng. */
+  private onPartyEnd(why: 'win' | 'quit' | 'closed') {
+    if (this.partyEnded || this.finished) return;
+    this.partyEnded = true;
+    if (why === 'win') {
+      this.finished = true;
+      this.sfx.win();
+      void this.app.completeLevel(this.runFacts());
+      return;
+    }
+    this.finished = true;
+    this.app.toast('😴 Đội nghỉ rồi', 'info');
+    void this.app.enterVillage(this.data_.charId);
+  }
+
+  /** Thẻ hướng dẫn bằng hình khi đội bắt đầu (lần đầu của từng bé): 🤝 Giúp, rồi giữ E để đỡ bạn dậy. */
+  private startParty(_party: PartyContext) {
+    const app = this.app;
+    let step = 0;
+    const next = () => {
+      if (this.partyEnded || this.finished) return;
+      const st = app.store.get();
+      if (st.tutorial || st.screen !== 'playing') return void this.time.delayedCall(900, next);
+      const id = step === 0 ? 'partyHelp' : 'partyRevive';
+      step++;
+      app.tutorial(id);
+      if (step < 2) this.time.delayedCall(1200, next);
+    };
+    this.time.delayedCall(2200, next);
+  }
+
+  /** Mở nhật ký cho màn này: mô tả màn + người quan sát mô phỏng (xem sim/worldLogger.ts). */
+  private startLog(name: string, regionId: string) {
+    const log = this.app.logs.log;
+    if (!log.active) return;
+    const w = this.world;
+    log.setSimTime(w.time);
+    log.event('lvl.enter', {
+      level: this.data_.levelId,
+      name,
+      region: regionId,
+      seed: this.runId,
+      resume: this.data_.resume ? 1 : 0,
+      res: RES,
+      zoom: ZOOM,
+      timeScale: this.timeScale,
+      view: { w: this.scale.width, h: this.scale.height },
+    });
+    this.logSession = log.session;
+    this.wlog = new WorldLogger(w, log, { profile: log.profile });
+    this.wlog.describe();
+  }
+
+  private endLog(result: string) {
+    if (!this.wlog || this.logSummed) return;
+    this.logSummed = true;
+    if (this.app.logs.log.session !== this.logSession) return; // phiên đã đổi: không ghi nhầm vào phiên mới
+    this.wlog.summary(result, { level: this.data_.levelId });
+    if (result !== 'complete') this.app.logs.log.event('lvl.exit', { result, level: this.data_.levelId }, this.world.time);
+    this.app.logs.log.flush();
   }
 
   override update(_time: number, delta: number) {
     this.perf.record(delta);
-    if (this.paused || this.finished) return;
+    if (this.wlog && !this.paused) this.logFrame(delta);
+    const host = this.hostLink;
+    const client = this.clientLink;
+    if (this.finished) return;
+    // Chơi một mình: tạm dừng/bản đồ lớn dừng sim như xưa. Chơi chung: sim host KHÔNG dừng được cho cả đội (chỉ bé đó đứng yên).
+    if (!this.party && (this.paused || this.mapPaused)) return;
     const t0 = performance.now();
-    this.acc += Math.min(delta, 100) * this.timeScale;
-    const maxSteps = this.timeScale > 1 ? MAX_STEPS_FAST : MAX_STEPS_PER_FRAME;
-    let steps = 0;
-    while (this.acc >= STEP_MS && steps < maxSteps) {
-      if (this.god) this.world.hero.hp = this.world.hero.maxHp;
-      this.events.emit('prestep');
-      this.world.step(this.input2.consume());
-      for (const ev of this.world.drainEvents()) {
-        this.onSimEvent(ev);
-        for (const v of this.mechViews) v.onEvent?.(ev);
+    let alpha: number;
+    if (client) {
+      // Client: không chạy luật chơi — vẽ World phản chiếu từ ảnh nội suy của host, phát âm thanh/hiệu ứng từ sự kiện của host.
+      alpha = 1;
+      this.clientFrame(delta, client);
+    } else {
+      if (host?.paused) return; // host mất relay: cả đội tạm dừng (chờ nối lại)
+      this.acc += Math.min(delta, 100) * this.timeScale;
+      const maxSteps = this.timeScale > 1 ? MAX_STEPS_FAST : MAX_STEPS_PER_FRAME;
+      let steps = 0;
+      while (this.acc >= STEP_MS && steps < maxSteps) {
+        if (this.god) this.world.hero.hp = this.world.hero.maxHp;
+        this.events.emit('prestep');
+        const input = this.party ? this.partyInput(this.input2.consume()) : this.input2.consume();
+        if (input.interact) this.app.coach.signal('interact');
+        const ts = this.wlog ? performance.now() : 0;
+        this.world.step(host ? host.inputs(input) : input);
+        host?.afterStep();
+        const stepMs = this.wlog ? performance.now() - ts : 0;
+        const evs = this.world.drainEvents();
+        // Nhật ký: chỉ đọc (trước khi view/app xử lý sự kiện), không đổi sim.
+        if (this.wlog) this.wlog.afterStep(evs, input, stepMs);
+        for (const ev of evs) {
+          this.onSimEvent(ev);
+          for (const v of this.mechViews) v.onEvent?.(ev);
+        }
+        this.acc -= STEP_MS;
+        steps++;
       }
-      this.acc -= STEP_MS;
-      steps++;
+      if (steps === maxSteps) this.acc = 0;
+      if (this.world.time - this.lastSaveAt >= AUTOSAVE_MS) this.saveProgress();
+      alpha = this.acc / STEP_MS;
     }
-    if (steps === maxSteps) this.acc = 0;
-    if (this.world.time - this.lastSaveAt >= AUTOSAVE_MS) this.saveProgress();
+    this.reportCoach();
     this.updateMusic(); // máy quá chậm: bỏ nợ thời gian thay vì "tua nhanh"
-    const alpha = this.acc / STEP_MS;
+    this.syncViews(alpha, t0);
+  }
+
+  /** Input của máy này khi chơi chung: đứng yên khi đang tạm dừng; giữ E cạnh bạn ngã = cứu (không kèm tương tác). */
+  private partyInput(i: HeroInput): HeroInput {
+    if (this.paused || this.mapPaused) return NO_INPUT;
+    const w = this.world;
+    const me = w.hero;
+    if (me.state === 'down' || me.removed || !this.input2.interactHeld()) return i;
+    const near = w.heroes.some((o) => o !== me && o.state === 'down' && !o.removed && Math.hypot(o.pos.x - me.pos.x, o.pos.y - me.pos.y) <= REVIVE_RANGE * 1.1);
+    return near ? { ...i, revive: true, interact: false } : i;
+  }
+
+  /** Client: một khung hình — nhận ảnh nội suy + sự kiện, gửi input ~30 Hz. */
+  private clientFrame(delta: number, link: ClientLink) {
+    const evs = link.frame(delta);
+    for (const ev of evs) {
+      this.onSimEvent(ev);
+      for (const v of this.mechViews) v.onEvent?.(ev);
+    }
+    if (link.ready) this.levelView.syncFromWorld();
+    this.events.emit('prestep');
+    const input = this.partyInput(this.input2.consume());
+    if (input.interact) this.app.coach.signal('interact');
+    link.push(input, !!input.revive);
+  }
+
+  /** Đồng bộ hình ảnh với World (chuẩn hoặc phản chiếu). `alpha` nội suy giữa hai bước sim (client: 1, vì vị trí đã nội suy sẵn). */
+  private syncViews(alpha: number, t0: number) {
     const now = this.world.time;
-    this.heroView.update(this.world.hero, alpha, now);
+    // Camera: bám mình; mình ngã trong đội thì bám một bạn còn đứng (để còn xem trận và biết chỗ cứu mình).
+    if (this.party) this.pickCameraTarget();
+    this.world.heroes.forEach((h, i) => {
+      const v = this.heroViews[i]!;
+      v.update(h, alpha, now);
+      // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).
+      if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
+      v.sprite.setVisible(!h.removed || h.seat === this.mySeat);
+    });
+    this.marks?.update(now);
     for (const e of this.world.enemies) {
       let v = this.enemyViews.get(e.uid);
       if (!v) this.enemyViews.set(e.uid, (v = new EnemyView(this, e)));
-      if (v.update(e, alpha, now, this.world.vision.isVisible(e.pos.x, e.pos.y)) && !e.alive) this.enemyViews.delete(e.uid);
+      if (v.update(e, alpha, now, this.world.vision.isVisible(e.pos.x, e.pos.y), this.world.shellKinds(e)) && !e.alive) this.enemyViews.delete(e.uid);
     }
-    if (this.world.pet && this.petView) this.petView.update(this.world.pet, alpha, now);
+    if (this.localPet && this.petView) this.petView.update(this.localPet, alpha, now);
+    for (const [seat, v] of this.otherPetViews) {
+      const p = this.world.pets.find((x) => x.ownerSeat === seat);
+      if (p) v.update(p, alpha, now);
+    }
+    if (this.petView && t0 - this.petCheckAt >= 400) (this.petCheckAt = t0, this.syncPetStage());
     const boss = this.world.boss;
     if (boss && this.bossView) this.bossView.update(boss, alpha, now, this.world.vision.isVisible(boss.pos.x, boss.pos.y));
+    if (boss) drawBossProps((this.bossProps ??= this.add.graphics().setDepth(DEPTH.floorObjects + 3)), boss.allProps(this.world), now, (this.bossPropSprites ??= new PropSprites(this)));
     if (this.world.slowTiles.size !== this.slowDrawn) this.drawSlowZones();
     this.fx.syncProjectiles(this.world.projectiles, alpha);
+    this.fx.syncTethers(this.world.enemies);
     this.fx.syncHeroShots(this.world.heroShots, alpha);
     this.fx.update(now);
     this.levelView.sync();
+    this.levelView.updateCart(alpha);
     for (const v of this.mechViews) v.update(alpha, now);
+    this.questProps?.update(now);
+    if (this.world.tick % 20 === 0) this.contextTutorials();
     this.fog.update();
     this.levelView.questDoneAll(this.world.questDone);
     this.perf.recordWork(performance.now() - t0);
+  }
+
+  private camSeat = -1;
+  /** Chỗ mà camera đang bám (test/giao diện). */
+  get cameraSeat() {
+    return this.camSeat < 0 ? this.mySeat : this.camSeat;
+  }
+  /** Mình ngã → camera sang bạn còn đứng gần nhất; mình dậy → về mình. */
+  private pickCameraTarget() {
+    const w = this.world;
+    const me = w.hero;
+    let seat = this.mySeat;
+    if (me.state === 'down' && !me.removed) {
+      const mate = w.nearestUp(me.pos);
+      if (mate) seat = mate.seat;
+    }
+    if (seat === this.camSeat) return;
+    this.camSeat = seat;
+    this.cameras.main.startFollow(this.heroViews[seat]!.sprite, false, 0.14, 0.14, 0, 30);
+  }
+
+  /** Pet lớn lên giữa chuyến (vừa thanh tẩy boss/xong nhiệm vụ): đổi chặng hình + hạt sáng + tiếng hót. Chỉ hình. */
+  private syncPetStage() {
+    const c = this.app.character;
+    const pv = this.petView;
+    if (!c || !pv || !this.localPet) return;
+    const st = petStage(this.app.content, c, c.petId);
+    if (st === pv.currentStage) return;
+    const up = st > pv.currentStage;
+    pv.setStage(st);
+    if (up) {
+      this.fx.burst(this.localPet.pos.x, this.localPet.pos.y - 20, 0xffd23f, 24);
+      this.sfx.chirp(st);
+      this.fx.number(this.localPet.pos.x, this.localPet.pos.y - 50, '⭐'.repeat(st), '#FFD23F');
+    }
+  }
+
+  /** Báo "Bé học chơi" quãng đường đã đi + có kỹ năng chưa (gọi mỗi khung hình; rẻ). */
+  private coachPos: { x: number; y: number } | null = null;
+  private reportCoach() {
+    const h = this.world.hero;
+    const c = this.app.coach;
+    c.signal('hasSkill', h.skills.K ? 1 : 0);
+    const p = this.coachPos;
+    this.coachPos = { x: h.pos.x, y: h.pos.y };
+    // Dịch chuyển tức thời (hồi sinh, cheat) không tính là "đi".
+    if (p && c.active) c.signal('move', Math.min(Math.hypot(h.pos.x - p.x, h.pos.y - p.y), 40));
   }
 
   private key(spawnId: string) {
@@ -216,29 +509,80 @@ export class MazeScene extends Phaser.Scene {
   private onSimEvent(ev: SimEvent) {
     const { app, fx, sfx } = this;
     const now = this.world.time;
+    // Chơi chung: sự kiện của bạn khác vẫn vẽ/phát tiếng, nhưng thưởng, huấn luyện, rung máy… chỉ của chính mình.
+    const seat = 'seat' in ev && typeof ev.seat === 'number' ? ev.seat : undefined;
+    const mine = seat === undefined || seat === this.mySeat;
+    const actor = this.world.heroes[seat ?? this.mySeat] ?? this.world.hero;
     switch (ev.type) {
       case 'heroAttack':
-        if (!this.world.hero.ranged) sfx.swing();
+        if (mine) app.coach.signal('attack');
+        if (!actor.ranged) sfx.swing();
         break;
       case 'heroShot':
+        if (mine) app.coach.signal('attack');
         sfx.shoot();
         break;
       case 'heroShotGone':
         fx.oneShot(ev.aoe > 0 ? 'fire_burst' : ev.fx.startsWith('light') || ev.fx.startsWith('fire') ? 'hit_magic' : 'hit_ranger', ev.x, ev.y, ev.aoe > 0 ? 1.2 : 0.8);
         break;
       case 'skillCast':
+        if (mine) app.coach.signal('skill');
         sfx.levelUp();
+        if (mine) haptic(app.store.get().settings, 18);
+        fx.skillCast(ev.skillId, actor.pos.x, actor.pos.y, actor.facing);
         break;
+      case 'zoneOn':
+        // Vùng kỹ năng: clip gói kỹ năng nếu có, không thì vòng màu mờ dần (dash/ice/vine/telegraph).
+        fx.skillZone(ev);
+        break;
+      case 'strike': {
+        fx.skillStrike(ev);
+        this.shake(120, 0.003);
+        sfx.clang();
+        break;
+      }
       case 'skillFail':
+        if (!mine) break;
         if (ev.reason === 'mana') app.toast('Chưa đủ mana — đợi thanh xanh hồi lại.', 'warn');
-        else if (ev.reason === 'locked') app.toast('Kỹ năng K mở ở cấp 3.', 'info');
+        else if (ev.reason === 'locked') app.toast(ev.key === 'K' ? 'Kỹ năng K mở ở cấp 3.' : ev.key === 'L' ? 'Kỹ năng L mở ở cấp 40.' : 'Kỹ năng Space mở ở cấp 50.', 'info');
         break;
       case 'shieldOn':
         sfx.door();
         break;
-      case 'heroBlock':
-        fx.burst(ev.x + this.world.hero.facing.x * 24, ev.y - 20, ev.full ? 0xffd23f : 0x2de2ff, 8);
+      // Biến thể kỹ năng (Docs/product/PROPOSAL-SACH.md): clip riêng trong fx_skills (<id>_v), thiếu art → hình vẽ tay.
+      case 'barrierOn':
+        fx.skillBarrier(ev);
+        sfx.door();
+        break;
+      case 'barrierBlock':
+        fx.burst(ev.x, ev.y, ev.fx === 'ice' ? 0x7fe9ff : 0xffd23f, 8);
         sfx.clang();
+        break;
+      case 'rootOn':
+        fx.rootOn(ev);
+        break;
+      case 'rootOff':
+        fx.rootOff(ev);
+        break;
+      case 'skillBounce':
+        fx.bounceTrail(ev);
+        break;
+      case 'enemyStunned':
+        fx.number(ev.x, ev.y, '★', '#FFD23F');
+        break;
+      case 'heroHeal':
+        fx.number(ev.x, ev.y, `+${ev.amount}`, '#9BFF3C');
+        break;
+      case 'heroBlock':
+        fx.burst(ev.x + actor.facing.x * 24, ev.y - 20, ev.full ? 0xffd23f : 0x2de2ff, 8);
+        sfx.clang();
+        break;
+      case 'gearShield':
+        // Khiên định kỳ (bộ Vệ Binh): bật = vòng cyan + số khiên; vỡ = tia sáng nhỏ.
+        if (ev.absorbed === 0) {
+          fx.burst(ev.x, ev.y - 20, 0x2de2ff, 14);
+          fx.number(ev.x, ev.y - 30, `Khiên +${ev.amount}`, '#2DE2FF');
+        } else if (!ev.on) fx.burst(ev.x, ev.y - 20, 0x7fe9ff, 8);
         break;
       case 'heroStep':
         sfx.step();
@@ -258,6 +602,8 @@ export class MazeScene extends Phaser.Scene {
         sfx.defeat();
         fx.clearTelegraphsAt(ev.x, ev.y);
         fx.burst(ev.x, ev.y, 0x9bff3c, 16);
+        // Chơi chung: EXP/rơi đồ chỉ cho các bé được ghi công (còn đứng gần + bé hạ); mỗi máy tự nhận phần của mình (khóa chống nhận trùng giữ nguyên).
+        if (!this.credited(ev.credit)) break;
         void app
           .claim({ kind: 'enemy', key: this.key(ev.spawnId), enemyId: ev.enemyId, level: ev.level, elite: ev.elite })
           .then((r) => {
@@ -269,6 +615,7 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'telegraph':
         if (ev.uid >= 0) app.tutorial('telegraph');
+        else if (!this.world.boss && this.world.level.spawns.some((sp) => sp.kind === 'hazard')) app.tutorial('hazard');
         fx.telegraph(ev.shape, now, ev.durationMs);
         sfx.telegraph();
         break;
@@ -280,18 +627,52 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'heroHurt':
         fx.number(ev.x, ev.y, `-${ev.damage}`, '#FF4D4D');
-        this.shake(120, 0.004);
-        this.heroView.flash(now, 70);
+        if (mine) this.shake(120, 0.004);
+        (this.heroViews[seat ?? this.mySeat] ?? this.heroView).flash(now, 70);
         sfx.hurt();
-        this.events.emit('heroHurt');
+        if (mine) {
+          haptic(app.store.get().settings, [30, 30, 40]);
+          this.events.emit('heroHurt');
+        }
         break;
       case 'heroDown':
         sfx.rescued();
+        if (!mine) break;
         app.noteRescue();
-        app.toast('Đội cứu hộ đang tới đón bạn…', 'warn');
+        app.toast(this.party ? 'Bạn ngủ rồi 💤 — chờ bạn đỡ dậy!' : 'Đội cứu hộ đang tới đón bạn…', 'warn');
         break;
       case 'heroRespawn':
-        app.toast('Bạn được đưa về điểm an toàn. Đồ và vàng vẫn còn nguyên!', 'info');
+        if (mine) app.toast('Bạn được đưa về điểm an toàn. Đồ và vàng vẫn còn nguyên!', 'info');
+        break;
+      case 'heroRevived':
+        sfx.heal();
+        fx.burst(ev.x, ev.y - 20, 0x9bff3c, 18);
+        if (ev.seat === this.mySeat) app.toast(ev.by >= 0 ? '🙌 Bạn đã đỡ bạn dậy!' : 'Bạn tự dậy rồi!', 'info');
+        break;
+      case 'seatLost':
+        if (ev.seat !== this.mySeat) app.toast('📡 Một bạn mất sóng — bạn ấy đứng chờ.', 'warn');
+        break;
+      case 'seatBack':
+        if (ev.seat !== this.mySeat) app.toast('📡✓ Bạn đã nối lại!', 'info');
+        break;
+      case 'partyWipe':
+        app.toast('Cả đội ngủ rồi… về điểm an toàn nhé!', 'warn');
+        break;
+      case 'helpOk':
+        // Máy NGƯỜI CHO trừ bình sau khi host xác nhận (sim không có túi đồ); người nhận thấy tim bay.
+        if (ev.to === this.mySeat) app.toast('💖 Bạn cho bạn uống bình!', 'info');
+        if (ev.from === this.mySeat) {
+          this.helpPending = 0;
+          void app.cmd('inventory.useConsumable', { consumableId: 'hp_potion' }).then((r) => r && app.toast(`🤝 Đã giúp bạn · còn ${(r as { left: number }).left} bình.`, 'info'));
+        }
+        sfx.heal();
+        fx.burst(this.world.heroes[ev.to]?.pos.x ?? 0, (this.world.heroes[ev.to]?.pos.y ?? 0) - 40, 0xff7ab8, 14);
+        break;
+      case 'helpNo':
+        if (ev.from === this.mySeat) {
+          this.helpPending = 0;
+          app.toast(HELP_NO[ev.reason] ?? '🤝 ✖', 'info');
+        }
         break;
       case 'chestOpened':
         this.levelView.openChest(ev.spawnId);
@@ -314,7 +695,7 @@ export class MazeScene extends Phaser.Scene {
       case 'keyTaken':
         this.levelView.takeKey(ev.spawnId);
         sfx.key();
-        app.toast('Nhặt được chìa khóa hình lá!', 'reward');
+        if (mine) app.toast('Nhặt được chìa khóa hình lá!', 'reward');
         break;
       case 'doorOpened':
         this.levelView.openDoor(ev.spawnId);
@@ -322,24 +703,48 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'doorLocked':
         sfx.locked();
-        app.toast('Cửa khóa — cần chìa khóa hình lá.', 'warn');
+        if (mine) app.toast('Cửa khóa — cần chìa khóa hình lá.', 'warn');
         break;
       case 'exitReached':
+        // Chơi chung: chỉ qua màn khi cả đội (mọi bé còn đứng) ở cổng; host quyết, client nghe sự kiện của host.
+        if (this.hostLink && !this.hostLink.exitOk()) {
+          app.toast('👥 Chờ cả đội ra cổng nhé!', 'info');
+          break;
+        }
         this.finished = true;
+        this.partyEnded = true;
+        this.endLog('complete');
         sfx.win();
-        void app.completeLevel();
+        this.hostLink?.end('win');
+        void app.completeLevel(this.runFacts());
         break;
       case 'safeEntered':
-        sfx.heal();
-        void app.atSafePoint();
+        if (ev.healed) sfx.heal();
+        if (!mine) break;
+        void app.atSafePoint(ev.healed);
         this.saveProgress();
-        if (this.world.time > 100) app.toast('Điểm an toàn: hồi phục & đã lưu.', 'info');
+        if (ev.healed) this.levelView.markSafeUsed(ev.spawnId, this.isVillage);
+        if (this.world.time > 100) app.toast(ev.healed ? 'Điểm an toàn: hồi phục & đã lưu (dấu chuyển đỏ, chỉ hồi 1 lần).' : 'Điểm an toàn: đã lưu tiến độ.', 'info');
         break;
       case 'questProgress':
-        app.toast(`${this.world.quests.find((q) => q.id === ev.questId)?.name}: ${ev.progress}/${ev.target}`, 'info');
+        if (!mine) break;
+        if (ev.step.startsWith('Sai thứ tự')) {
+          sfx.locked();
+          app.toast(ev.step, 'warn');
+        } else app.toast(`${this.world.quests.find((q) => q.id === ev.questId)?.name}: ${ev.progress}/${ev.target}`, 'info');
         break;
       case 'questComplete':
         sfx.win();
+        this.levelView.questDoneAll(this.world.questDone);
+        // Bước của nhiệm vụ cốt truyện: thưởng nhận một lần khi xong cả nhiệm vụ (storyComplete).
+        if (ev.storyId || ev.stepOf) {
+          app.toast(`✓ ${this.world.quests.find((q) => q.id === ev.questId)?.goal ?? ev.name}`, 'info');
+          break;
+        }
+        if (!this.credited(ev.credit)) {
+          this.levelView.questDoneAll(this.world.questDone);
+          break;
+        }
         void app.questComplete({
           key: this.key(`quest:${ev.questId}`),
           templateId: ev.templateId,
@@ -349,6 +754,18 @@ export class MazeScene extends Phaser.Scene {
           name: ev.name,
         });
         this.levelView.questDoneAll(this.world.questDone);
+        break;
+      case 'storyComplete':
+        void app.storyComplete(ev.storyId);
+        break;
+      case 'questLocked':
+        sfx.locked();
+        if (!mine) break;
+        app.toast(`Chưa làm được — hãy xong trước: ${ev.needs}`, 'warn');
+        break;
+      case 'cartStop':
+        sfx.key();
+        fx.burst(ev.x, ev.y, 0x9bff3c, 14);
         break;
       case 'questRevealed':
         this.levelView.revealChest(ev.spawnId);
@@ -376,7 +793,8 @@ export class MazeScene extends Phaser.Scene {
         this.tweens.add({ targets: t, y: t.y - 20, alpha: 0, delay: 700, duration: 400, onComplete: () => t.destroy() });
         const ang = Math.atan2(ev.targetY - ev.y, ev.targetX - ev.x);
         fx.burst(ev.x + Math.cos(ang) * 40, ev.y + Math.sin(ang) * 40, 0xffd23f, 6);
-        sfx.key();
+        if (this.petView && this.petView.currentStage > 0) sfx.chirp(this.petView.currentStage);
+        else sfx.key();
         break;
       }
       case 'petBeam': {
@@ -404,7 +822,93 @@ export class MazeScene extends Phaser.Scene {
       }
       case 'exitLocked':
         sfx.locked();
-        app.toast('Cổng còn bị Bóng Tối khóa — hãy thanh tẩy Gấu Rêu trước!', 'warn');
+        if (!mine) break;
+        app.toast(`Cổng còn bị Bóng Tối khóa — hãy thanh tẩy ${this.world.boss?.displayName ?? 'boss'} trước!`, 'warn');
+        break;
+      case 'bossFx':
+        if (ev.fx === 'beam' && ev.dir) {
+          const g = this.add.graphics().setDepth(DEPTH.fx);
+          const len = ev.radius ?? 18 * 64;
+          g.lineStyle(26, 0xffffff, 0.9).lineBetween(ev.x, ev.y, ev.x + ev.dir.x * len, ev.y + ev.dir.y * len);
+          fx.burst(ev.x + ev.dir.x * len, ev.y + ev.dir.y * len, 0x2de2ff, 10);
+          this.tweens.add({ targets: g, alpha: 0, duration: 300, onComplete: () => g.destroy() });
+          this.shake(150, 0.004);
+        } else if (ev.fx === 'cart_go') sfx.door();
+        else if (ev.fx === 'cart_hit') {
+          fx.burst(ev.x, ev.y, 0xffd23f, 24);
+          this.shake(350, 0.01);
+          sfx.clang();
+          app.toast('Xe mỏ đâm trúng — cua lật ngửa, lõi tím lộ ra!', 'reward');
+        } else if (ev.fx === 'pillar_break') {
+          fx.burst(ev.x, ev.y, 0x2de2ff, 18);
+          this.shake(200, 0.006);
+          sfx.clang();
+        } else if (ev.fx === 'pillar_up') {
+          fx.burst(ev.x, ev.y, 0x9bff3c, 14);
+          sfx.key();
+        } else if (ev.fx === 'burrow') fx.burst(ev.x, ev.y, 0x8c97ad, 12);
+        else if (ev.fx === 'lamp_on') {
+          fx.burst(ev.x, ev.y, 0xfff4c2, 16);
+          sfx.key();
+        } else if (ev.fx === 'fog_clear') {
+          app.toast('Đủ 3 đèn — sương tan, cánh nấm bị kẹt! Đánh ngay!', 'reward');
+          sfx.win();
+        } else if (ev.fx === 'bridge_down') {
+          this.shake(500, 0.008);
+          app.toast('Nấm lùi về đảo, cầu sập! Đứng trên ô xanh để nối cầu.', 'warn');
+        } else if (ev.fx === 'lever_off') {
+          fx.burst(ev.x, ev.y, 0x9bff3c, 10);
+          sfx.door();
+        } else if (ev.fx === 'fog_lamp') {
+          fx.burst(ev.x, ev.y, 0xbfe3da, 20);
+          sfx.key();
+        } else if (ev.fx === 'receptor_open') {
+          fx.burst(ev.x, ev.y, 0xffd23f, 18);
+          sfx.door();
+          app.toast('Bộ thu nhận tia — cửa nắng mở!', 'reward');
+        } else if (ev.fx === 'part_taken') {
+          fx.burst(ev.x, ev.y, 0x2de2ff, 12);
+          sfx.key();
+          app.toast('Nhặt được bộ phận cầu — mang tới chỗ cầu gãy và nhấn E.', 'info');
+        } else if (ev.fx === 'spawner_spawn') {
+          fx.burst(ev.x, ev.y, 0xb266ff, 12);
+        } else if (ev.fx === 'mirror_turn') {
+          fx.burst(ev.x, ev.y, 0x2de2ff, 12);
+          sfx.key();
+        } else if (ev.fx === 'mirror_reflect' && ev.dir) {
+          const g = this.add.graphics().setDepth(DEPTH.fx);
+          g.lineStyle(20, 0x2de2ff, 0.9).lineBetween(ev.x, ev.y, ev.x + ev.dir.x * (ev.radius ?? 300), ev.y + ev.dir.y * (ev.radius ?? 300));
+          this.tweens.add({ targets: g, alpha: 0, duration: 400, onComplete: () => g.destroy() });
+          app.toast('Tia phản ngược trúng lõi — Rồng rơi xuống sàn!', 'reward');
+        } else if (ev.fx === 'wall_shift') {
+          this.shake(180, 0.004);
+          sfx.door();
+        } else if (ev.fx === 'shield_block') {
+          fx.burst(ev.x, ev.y, 0xb87333, 10);
+          sfx.clang();
+        } else if (ev.fx === 'mirror_guard' || ev.fx === 'mirror_fix' || ev.fx === 'dummy_pass') {
+          fx.burst(ev.x, ev.y, 0x9bff3c, 14);
+          sfx.key();
+        } else if (ev.fx === 'mirror_crack' || ev.fx === 'mirror_break') {
+          fx.burst(ev.x, ev.y, 0x2de2ff, 12);
+          sfx.clang();
+        } else if (ev.fx === 'spore_rain') {
+          this.shake(200, 0.004);
+          sfx.clang();
+        } else if (ev.fx === 'gate_open' || ev.fx === 'spore_warn' || ev.fx === 'mirror_threat') sfx.door();
+        else if (ev.fx === 'bridge_fix') {
+          fx.burst(ev.x, ev.y, 0x9bff3c, 16);
+          sfx.door();
+        } else if (ev.fx === 'rot_turn') sfx.door();
+        else if (ev.fx === 'rot_open') {
+          fx.burst(ev.x, ev.y, 0x9bff3c, 14);
+          sfx.key();
+        } else if (ev.fx === 'cart_horn' || ev.fx === 'rail_switch' || ev.fx === 'cart_reset') sfx.door();
+        else if (ev.fx === 'rubble_break') {
+          fx.burst(ev.x, ev.y, 0x2de2ff, 18);
+          this.shake(160, 0.004);
+          sfx.clang();
+        }
         break;
       case 'bossAwake':
         app.toast(`${ev.name} thức giấc! Đi ra khỏi vùng cam để né đòn.`, 'warn');
@@ -418,7 +922,12 @@ export class MazeScene extends Phaser.Scene {
         sfx.hit();
         break;
       case 'bossPhase':
-        app.toast('Gấu Rêu biến hình! Coi chừng Pháo Bào Tử và rêu tối làm chậm.', 'warn');
+        app.toast(
+          this.world.boss?.id === 'moss_bear'
+            ? 'Gấu Rêu biến hình! Coi chừng Pháo Bào Tử và rêu tối làm chậm.'
+            : `${this.world.boss?.displayName ?? 'Boss'} biến hình! Giai đoạn ${ev.phase}.`,
+          'warn',
+        );
         this.shake(600, 0.006);
         break;
       case 'bossStunned':
@@ -441,20 +950,71 @@ export class MazeScene extends Phaser.Scene {
         sfx.levelUp();
         fx.burst(ev.x, ev.y, 0x2de2ff, 40);
         app.toast('THANH TẨY! Gấu Rêu trở lại làm hộ vệ của rừng.', 'level');
-        void app.bossDefeated({ bossId: ev.bossId, key: this.key(ev.spawnId), regionId: this.world.level.regionId, level: ev.level }).then((r) => {
+        if (!this.credited(ev.credit)) break;
+        void app.bossDefeated({ bossId: ev.bossId, key: this.key(ev.spawnId), regionId: this.world.level.regionId, level: ev.level, ...(ev.difficulty ? { difficulty: ev.difficulty } : {}) }).then((r) => {
           if (!r) return;
           fx.number(ev.x, ev.y - 60, `+${r.exp} EXP`, '#9BFF3C', true);
           this.time.delayedCall(250, () => fx.number(ev.x, ev.y - 30, `+${r.gold} vàng`, '#FFD23F', true));
         });
         break;
       case 'hint':
+        if (ev.text === 'waitExit') {
+          if (this.party) app.toast('👥 Chờ cả đội ra cổng nhé!', 'info');
+          break;
+        }
         if (ev.text === 'nightfall') app.tutorial('night');
         if (ev.text === 'nightfall') app.toast('Màn đêm buông xuống — tầm nhìn thu hẹp. Đi gần trạm an toàn để thấy rõ hơn.', 'warn');
-        else if (ev.text === 'daybreak') app.toast('Trời sáng rồi!', 'info');
+        else if (ev.text === 'daybreak') app.toast('Trời sáng dần — tầm nhìn rộng ra.', 'info');
+        else if (ev.text === 'bridge_part') {
+          sfx.locked();
+          app.toast('Cầu gãy — cần bộ phận cầu phát sáng (nằm ở nhánh khác).', 'warn');
+        } else if (ev.text === 'cart_stuck') app.toast('Xe vào nhánh cụt — đổi bộ ghi rồi bấm nút lime để xe về đầu ray.', 'info');
         break;
       case 'enemyAttack':
         break;
+      case 'enemyFx':
+        // Khiên lăng kính (Golem Khiên): tia tím nhỏ nơi đạn bật lệch. Mai gương (Rùa Long): mai lóe vàng + chữ "DỘI!".
+        if (ev.fx === 'glance') fx.enemyFx({ ...ev, fx: 'ward_on' });
+        else if (ev.fx === 'mirror') {
+          fx.enemyFx({ ...ev, fx: 'ward_break' });
+          fx.burst(ev.x, ev.y - 20, 0xffd23f, 12);
+          fx.number(ev.x, ev.y - 34, 'DỘI!', '#FFD23F');
+          sfx.clang();
+        } else fx.enemyFx(ev);
+        if (ev.fx === 'shockwave' || ev.fx === 'land' || ev.fx === 'emerge') this.shake(90, 0.003);
+        break;
     }
+  }
+
+  /** Chơi một mình: luôn nhận. Chơi chung: nhận khi chỗ của mình nằm trong danh sách ghi công của sự kiện (vắng danh sách = chỉ bé gây ra). */
+  private credited(credit: readonly number[] | undefined): boolean {
+    if (!this.party) return true;
+    return credit ? credit.includes(this.mySeat) : true;
+  }
+
+  /** Số liệu cho Thẻ Ba Đom Đóm (đọc từ world, không đổi sim): rương mở/tổng, hợp đồng xong/tổng. */
+  private runFacts() {
+    const w = this.world;
+    return {
+      chestsTotal: w.chests.length,
+      chestsOpened: w.chests.filter((c) => c.opened).length,
+      questsTotal: w.quests.length,
+      questsDone: w.quests.filter((q) => q.done).length,
+    };
+  }
+
+  /** Thẻ hướng dẫn lần đầu gặp cơ chế (tới gần vật tương tác / đứng trên băng chuyền). */
+  private contextTutorials() {
+    const near = this.world.nearbyInteractable();
+    const map: Record<string, string> = {
+      bgap: 'bridge', bgap_fix: 'bridge', lmirror: 'lightchain', mlamp: 'fogLamp', rotor: 'rotor', node: 'sequence', spawner: 'spawner', anchor: 'anchor', hlever: 'pistonLever', rlever: 'rotroom', rreset: 'rotroom', mcart: 'minecart', mswitch: 'minecart', mreset: 'minecart',
+    };
+    if (near && map[near.kind]) this.app.tutorial(map[near.kind]!);
+    const h = this.world.hero;
+    const tx = Math.floor(h.pos.x / 64);
+    const ty = Math.floor(h.pos.y / 64);
+    if (this.world.level.spawns.some((s) => s.kind === 'conveyor' && s.tx === tx && s.ty === ty)) this.app.tutorial('conveyor');
+    if (this.world.level.spawns.some((s) => s.kind === 'lstair' && Math.abs(s.tx - tx) + Math.abs(s.ty - ty) <= 1)) this.app.tutorial('layers');
   }
 
   /** Rung màn hình — tắt khi bật "Giảm chuyển động". */
@@ -472,6 +1032,21 @@ export class MazeScene extends Phaser.Scene {
     const night = this.world.clock.phase === 'night' || this.world.clock.phase === 'dusk';
     const id = `${this.world.level.regionId}_${night ? 'night' : 'day'}`;
     audio.setMazeTrack(TRACKS[id] ? id : night ? 'forest_night' : 'forest_day', 8000);
+  }
+
+  /** Nhật ký hiệu năng: 5 s một dòng + dòng riêng cho khung > 100 ms. */
+  private logFrame(delta: number) {
+    const log = this.app.logs.log;
+    log.setSimTime(this.world.time);
+    if (delta > 100) log.event('perf.spike', { frameMs: Math.round(delta), enemies: this.world.enemies.length });
+    const wall = performance.now();
+    if (wall - this.lastPerfLogAt >= 5000) {
+      if (this.lastPerfLogAt) {
+        const p = this.perf.stats();
+        log.event('perf', { fps: Math.round(p.fps), p95: Math.round(p.p95), p99: Math.round(p.p99), max: Math.round(p.max), workP95: Math.round(p.workP95 * 10) / 10, long: p.longFrames, enemies: this.world.enemies.length, proj: this.world.projectiles.length });
+      }
+      this.lastPerfLogAt = wall;
+    }
   }
 
   /** Lưu lượt chơi dở (nền, không chặn khung hình). */
@@ -492,6 +1067,47 @@ export class MazeScene extends Phaser.Scene {
   }
 
   /** H: dùng bình hồi phục (Input 3.1). Không phí bình khi đầy máu. */
+  /**
+   * Nút Giúp (🤝 / phím F, chỉ khi chơi cùng): cho bạn gần nhất thiếu máu uống bình CỦA MÌNH. Host kiểm; máy này chỉ trừ bình sau khi host trả `helpOk`.
+   * Trả lý do (biểu tượng) nếu chưa làm được, null nếu đã gửi.
+   */
+  useHelp(): string | null {
+    if (!this.party || this.paused) return null;
+    const w = this.world;
+    const me = w.hero;
+    if (me.state === 'down' || me.removed) return '💤';
+    if (this.helpPending && this.time.now - this.helpPending < 1500) return '⏳';
+    if (this.potionCount() <= 0) return this.toastHelp('🧪0');
+    const r = w.helpTargetFor(me);
+    if ('reason' in r) return this.toastHelp(HELP_NO[r.reason] ?? '🔍');
+    if (w.time < me.helpCdUntil) return this.toastHelp('⏳');
+    this.helpPending = Math.max(1, this.time.now);
+    const target = r.to.seat;
+    if (this.hostLink) this.hostLink.helpLocal(target);
+    else this.clientLink?.help(target);
+    return null;
+  }
+
+  private toastHelp(icon: string) {
+    this.app.toast(`🤝 ${icon}`, 'info');
+    return icon;
+  }
+
+  /** Số bình máu còn trong túi của mình. */
+  potionCount(): number {
+    const id = this.app.store.get().charId;
+    return id ? (this.app.service.view(id)?.stacks.get('use:hp_potion')?.qty ?? 0) : 0;
+  }
+
+  /** Bản đồ lớn mở/đóng (HUD, D3): dừng mô phỏng, bỏ phím đang giữ. */
+  setMapPause(on: boolean) {
+    if (on === this.mapPaused) return;
+    this.mapPaused = on;
+    this.input2.clear();
+    if (!on) this.acc = 0;
+    this.app.logs.log.event('ui.map', { on: on ? 1 : 0 }, this.world.time);
+  }
+
   private async drinkPotion() {
     const h = this.world.hero;
     if (this.paused || h.state === 'down') return;
@@ -501,11 +1117,19 @@ export class MazeScene extends Phaser.Scene {
     }
     const r = await this.app.cmd<{ effect: { type: string; amount: number }; left: number }>('inventory.useConsumable', { consumableId: 'hp_potion' });
     if (!r) return;
+    if (this.clientLink) {
+      // Client chơi chung: máu là của host — báo host hồi (máy này đã trừ bình); số hồi/tim bay tới bằng sự kiện heroHeal.
+      this.clientLink.potion();
+      this.sfx.heal();
+      this.app.toast(`Bình hồi phục: còn ${r.left}.`, 'info');
+      return;
+    }
     const heal = Math.round(h.maxHp * r.effect.amount);
     h.hp = Math.min(h.maxHp, h.hp + heal);
     this.fx.number(h.pos.x, h.pos.y, `+${heal}`, '#3FE07F', true);
     this.fx.burst(h.pos.x, h.pos.y, 0x3fe07f, 12);
     this.sfx.heal();
+    this.app.logs.log.event('potion', { heal, hp: h.hp, left: r.left }, this.world.time);
     this.app.toast(`Bình hồi phục: còn ${r.left}.`, 'info');
   }
 
@@ -521,10 +1145,81 @@ export class MazeScene extends Phaser.Scene {
     const h = this.world.hero;
     h.weapon = (type && map[type]) || fallback[char?.classId ?? 'guardian']!;
     h.hasShield = !!char?.equipment.shield && !!view?.items.get(char.equipment.shield);
-    if (char) h.skills = skillsFor(this.app.content, char.classId, char.level);
+    if (char) h.skills = skillsFor(this.app.content, char.classId, char.level, char.flags);
+    // Chỉ số phụ (cdr, mana kỹ năng, hồi mana, sát thương đạn) + hiệu ứng 6 món bộ nghề → sim.
+    if (char && view) h.applyGear(characterGear(this.app.content, char, view.items));
   }
 
   /** Đổi trang bị → cập nhật chỉ số anh hùng (giữ tỉ lệ máu). */
+  /** Cheat trong mê cung (chế độ kiểm thử, xem src/app/cheats.ts). */
+  private cheat(op: string, arg?: number | string) {
+    const w = this.world;
+    if (!w) return;
+    const h = w.hero;
+    switch (op) {
+      case 'console':
+        this.game.input.keyboard!.enabled = !Number(arg);
+        this.input2.clear();
+        break;
+      case 'god':
+        this.god = arg === undefined ? !this.god : Boolean(Number(arg));
+        this.app.toast(this.god ? 'Bất tử: BẬT' : 'Bất tử: TẮT', 'info');
+        break;
+      case 'heal':
+        h.hp = h.maxHp;
+        h.mana = h.maxMana;
+        break;
+      case 'kill': {
+        let n = 0;
+        for (const e of w.enemies) if (e.alive) (w.hitEnemy(e, 1e9, e.pos, 0, 0), n++);
+        if (arg === 'boss' && w.boss?.alive) w.boss.takeHit(w, 1e12);
+        this.app.toast(`Hạ ${n} quái`, 'info');
+        break;
+      }
+      case 'boss':
+        if (w.boss?.alive) {
+          w.boss.hp = Math.max(1, Math.round(w.boss.maxHp * (Number(arg ?? 0) / 100)));
+          w.boss.takeHit(w, 1e12);
+        }
+        break;
+      case 'keys':
+        h.keys += Math.max(1, Number(arg ?? 1));
+        break;
+      case 'reveal':
+        w.vision.lightAll();
+        break;
+      case 'exit': {
+        const ex = w.exits[0];
+        if (ex) h.pos = { x: ex.tx * 64 + 32, y: (ex.ty + 1) * 64 + 32 };
+        break;
+      }
+      case 'win': {
+        if (w.boss?.alive) w.boss.takeHit(w, 1e12);
+        const ex = w.exits[0];
+        if (ex) w.emit({ type: 'exitReached', spawnId: ex.id });
+        break;
+      }
+      case 'day':
+      case 'night':
+        w.time = op === 'day' ? 0 : 5 * 60_000 + 60_000;
+        break;
+      case 'speed':
+        this.timeScale = Math.min(4, Math.max(0.25, Number(arg ?? 1)));
+        break;
+      case 'spawn': {
+        const [id, n] = String(arg ?? '').split(' ');
+        if (!this.app.content.enemies.has(id ?? '')) return this.app.toast(`Không có quái "${id}"`, 'warn');
+        const tx = Math.floor(h.pos.x / 64);
+        const ty = Math.floor(h.pos.y / 64);
+        let made = 0;
+        for (let r = 2; r < 6 && made < Number(n ?? 1); r++)
+          for (const [dx, dy] of [[r, 0], [-r, 0], [0, r], [0, -r]] as const)
+            if (made < Number(n ?? 1) && !w.grid.isSolid(tx + dx, ty + dy)) (w.spawnEnemy(id!, tx + dx, ty + dy), made++);
+        break;
+      }
+    }
+  }
+
   private refreshStats() {
     const char = this.app.character;
     if (!char || !this.world) return;
@@ -543,7 +1238,7 @@ export class MazeScene extends Phaser.Scene {
     const s = characterStats(this.app.content, char, this.app.service.view(char.id)!.items);
     const h = this.world.hero;
     Object.assign(h, { maxHp: s.hp, hp: s.hp, maxMana: s.mana, mana: s.mana, atk: s.atk, def: s.def, speed: s.speed });
-    h.skills = skillsFor(this.app.content, char.classId, char.level);
+    h.skills = skillsFor(this.app.content, char.classId, char.level, char.flags);
     this.fx.burst(h.pos.x, h.pos.y, 0xffd23f, 24);
     this.sfx.levelUp();
   }

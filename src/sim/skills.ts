@@ -1,10 +1,13 @@
 // Kỹ năng chủ động của anh hùng (SkillRegistry). Kỹ năng mới = dữ liệu skills.json + (nếu cơ chế mới) 1 hành vi ở đây.
 import type { SkillDef } from '@/content';
+import { Grid, TILE } from './grid';
+import type { Hero } from './hero';
 import type { World } from './world';
 
 export interface SkillBehavior {
   /** Gọi khi hết thời gian vung/nạp (castMs) — tạo hiệu lực. */
-  release(w: World, skill: SkillDef): void;
+  /** `h` = anh hùng ra chiêu (đội nhiều anh hùng: mỗi chỗ một chủ). */
+  release(w: World, skill: SkillDef, h: Hero): void;
 }
 
 const registry = new Map<string, SkillBehavior>();
@@ -19,29 +22,190 @@ export function getSkill(key: string): SkillBehavior {
 
 const num = (s: SkillDef, k: string, d = 0) => (typeof s.params[k] === 'number' ? (s.params[k] as number) : d);
 
+/**
+ * Tham số chung mọi kỹ năng (Ấn / bậc do domain `skillsFor` ghi vào params):
+ * - `stunMs`: quái trúng/chịu hiệu lực bị choáng chừng ấy ms (boss miễn nhiễm).
+ * - `healPct`: đòn gây sát thương hồi % máu tối đa cho anh hùng, tối đa 1 lần/giây.
+ */
+const mods = (s: SkillDef) => ({ stunMs: num(s, 'stunMs'), healPct: num(s, 'healPct') });
+
+/** Điểm trước mặt `d` px; rơi vào tường thì về chỗ anh hùng. */
+function ahead(w: World, h: Hero, d: number) {
+  const pos = { x: h.pos.x + h.facing.x * d, y: h.pos.y + h.facing.y * d };
+  return w.grid.isSolid(Grid.tileOf(pos.x), Grid.tileOf(pos.y)) || !w.grid.lineOfSight(h.pos.x, h.pos.y, pos.x, pos.y, true) ? { ...h.pos } : pos;
+}
+
 /** Khiên Sao · Nhập môn: chặn mọi đòn phía trước trong thời gian ngắn (chưa phản công). */
 registerSkill('shield', {
-  release(w, s) {
-    const h = w.hero;
+  release(w, s, h) {
     h.starShieldUntil = w.time + num(s, 'durationMs', 2000);
     h.starShieldArcDeg = num(s, 'frontArcDeg', 170);
-    w.emit({ type: 'shieldOn', untilMs: h.starShieldUntil });
+    h.starCounterMul = num(s, 'counterMul', 0);
+    h.starCounterRange = num(s, 'counterRangeTiles', 7);
+    h.starCounterFx = String(s.params['counterFx'] ?? 'arrow_pierce');
+    h.starCounterStunMs = num(s, 'stunMs');
+    h.starCounterHealPct = num(s, 'healPct');
+    w.emit({ type: 'shieldOn', untilMs: h.starShieldUntil, seat: h.seat });
   },
 });
 
-/** Bắn mạnh một viên (Tên Xuyên Lá nhập môn, Tia Lửa): nhắm hỗ trợ, có thể xuyên/nổ vùng. */
+/**
+ * Bắn mạnh (Tên Xuyên Lá, Tia Lửa, Cầu Lửa): nhắm hỗ trợ, có thể xuyên/nổ vùng.
+ * `count` > 1 (Tên Chẻ Ba): bắn hình quạt, mỗi mũi lệch `spreadDeg` độ so với mũi bên cạnh.
+ */
 registerSkill('power_shot', {
-  release(w, s) {
-    const dir = w.aimRanged(num(s, 'rangeTiles', 7));
+  release(w, s, h) {
+    const dir = w.aimRanged(num(s, 'rangeTiles', 7), h);
+    const n = Math.max(1, Math.round(num(s, 'count', 1)));
+    const spread = (num(s, 'spreadDeg', 15) * Math.PI) / 180;
+    for (let i = 0; i < n; i++) {
+      const a = (i - (n - 1) / 2) * spread;
+      const c = Math.cos(a);
+      const sn = Math.sin(a);
+      w.fireHeroShot({ x: dir.x * c - dir.y * sn, y: dir.x * sn + dir.y * c }, {
+        speed: num(s, 'projectileSpeed', 500),
+        rangeTiles: num(s, 'rangeTiles', 7),
+        radius: num(s, 'radius', 9),
+        damageMul: num(s, 'damageMul', 2),
+        fx: String(s.params['fx'] ?? 'arrow'),
+        pierce: num(s, 'pierce', 0),
+        aoeRadius: num(s, 'aoeRadius', 0),
+        aoeMul: num(s, 'aoeMul', 0),
+        ...mods(s),
+      }, h);
+    }
+  },
+});
+
+/** Lửa Nảy: một viên, trúng quái thì nảy sang quái gần nhất chưa trúng (tối đa `bounces` lần, mỗi lần `bounceMul`). */
+registerSkill('bounce_shot', {
+  release(w, s, h) {
+    const dir = w.aimRanged(num(s, 'rangeTiles', 8), h);
     w.fireHeroShot(dir, {
-      speed: num(s, 'projectileSpeed', 500),
-      rangeTiles: num(s, 'rangeTiles', 7),
-      radius: num(s, 'radius', 9),
+      speed: num(s, 'projectileSpeed', 480),
+      rangeTiles: num(s, 'rangeTiles', 8),
+      radius: num(s, 'radius', 11),
       damageMul: num(s, 'damageMul', 2),
-      fx: String(s.params['fx'] ?? 'arrow'),
-      pierce: num(s, 'pierce', 0),
-      aoeRadius: num(s, 'aoeRadius', 0),
-      aoeMul: num(s, 'aoeMul', 0),
-    });
+      fx: String(s.params['fx'] ?? 'fire_bolt'),
+      pierce: 0,
+      aoeRadius: 0,
+      aoeMul: 0,
+      bounces: num(s, 'bounces', 3),
+      bounceMul: num(s, 'bounceMul', 0.7),
+      bounceRangeTiles: num(s, 'bounceRangeTiles', 4),
+      ...mods(s),
+    }, h);
+  },
+});
+
+/** Khiên Neo: cắm tường khiên trước mặt (vuông góc hướng nhìn), chặn đạn và đòn bay qua nó; không phản đòn. */
+registerSkill('anchor_shield', {
+  release(w, s, h) {
+    w.addBarrier({ ahead: num(s, 'aheadTiles', 1) * TILE, width: num(s, 'widthTiles', 1.6) * TILE, ms: num(s, 'durationMs', 4000), fx: 'anchor', blocksMove: false, blocksHits: true }, h);
+  },
+});
+
+/**
+ * Tường Băng: tường 3 ô vuông góc hướng nhìn, cách 2 ô. Chỉ chặn quái (đi và bắn) — anh hùng đi xuyên được,
+ * không sửa ô lưới → không bao giờ nhốt người chơi hay bít lối duy nhất. Boss không bị chặn.
+ */
+registerSkill('ice_wall', {
+  release(w, s, h) {
+    w.addBarrier({ ahead: num(s, 'aheadTiles', 2) * TILE, width: num(s, 'widthTiles', 3) * TILE, ms: num(s, 'durationMs', 4000), fx: 'ice', blocksMove: true, blocksHits: false }, h);
+  },
+});
+
+/** Sấm Rền: nện tại chỗ, choáng quái trong `radius` px `stunMs` ms (+ sát thương nhỏ); boss chỉ nhận sát thương. */
+registerSkill('slam', {
+  release(w, s, h) {
+    const r = num(s, 'radius', 96);
+    const stun = num(s, 'stunMs', 1000);
+    const dmg = Math.round(h.atk * num(s, 'damageMul', 0));
+    const healPct = num(s, 'healPct');
+    for (const e of w.enemies) {
+      if (!e.alive || Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) > r + e.radius) continue;
+      if (!w.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y)) continue;
+      if (dmg > 0) w.hitEnemy(e, dmg, h.pos, 0, 60, { healPct, seat: h.seat });
+      w.stunEnemy(e, stun); // nện đất: choáng cả quái cầm khiên
+    }
+    const b = w.boss;
+    if (dmg > 0 && b?.alive && !b.invulnerable && Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y) <= r + b.radius) {
+      const exposed = b.exposed;
+      const got = b.takeHit(w, dmg, h.seat);
+      if (got > 0) w.skillHeal(healPct, h);
+      w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+    }
+    w.emit({ type: 'zoneOn', x: h.pos.x, y: h.pos.y, radius: r, ms: 400, fx: 'slam' });
+  },
+});
+
+/** Dây Trói: bẫy nhỏ trước mặt; quái đầu tiên chạm bị trói `rootMs` (+ Ấn Choáng), bẫy mất. Tồn tại tối đa `durationMs`. */
+registerSkill('root_zone', {
+  release(w, s, h) {
+    const p = ahead(w, h, num(s, 'aheadTiles', 2) * TILE);
+    w.addRoot(p.x, p.y, num(s, 'radius', 44), num(s, 'durationMs', 6000), num(s, 'rootMs', 2000) + num(s, 'stunMs'));
+  },
+});
+
+/** Bước Chân Sấm: lao ngắn theo hướng nhìn, dừng trước tường; đẩy quái dọc đường sang hai bên. */
+registerSkill('dash', {
+  release(w, s, h) {
+    const total = num(s, 'tiles', 3) * TILE;
+    const f = { ...h.facing };
+    const push = num(s, 'pushRadius', 70);
+    const force = num(s, 'pushForce', 380);
+    const stun = num(s, 'stunMs');
+    const stunned = new Set<number>();
+    let moved = 0;
+    while (moved < total) {
+      const step = Math.min(16, total - moved);
+      const before = { ...h.pos };
+      w.moveHero(f.x * step, f.y * step, h);
+      const real = Math.hypot(h.pos.x - before.x, h.pos.y - before.y);
+      if (real < step * 0.5) break; // chạm tường
+      moved += real;
+      for (const e of w.enemies) {
+        if (!e.alive || Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) > push + e.radius) continue;
+        // Đẩy sang bên (vuông góc hướng lao), phía quái đang đứng.
+        const side = Math.sign((e.pos.x - h.pos.x) * -f.y + (e.pos.y - h.pos.y) * f.x) || 1;
+        e.knock = { vx: -f.y * side * force, vy: f.x * side * force, until: w.time + 220 };
+        if (stun > 0 && !stunned.has(e.uid)) {
+          stunned.add(e.uid);
+          w.stunEnemy(e, stun);
+        }
+      }
+    }
+    h.prev = { ...h.pos };
+    h.iframesUntil = Math.max(h.iframesUntil, w.time + 350);
+    w.emit({ type: 'zoneOn', x: h.pos.x, y: h.pos.y, radius: 48, ms: 300, fx: 'dash' });
+  },
+});
+
+/** Vùng làm chậm (Bẫy Dây Leo, Vòng Băng): quái trong vùng đi chậm; boss không bị ảnh hưởng. */
+registerSkill('slow_zone', {
+  release(w, s, h) {
+    const d = num(s, 'aheadTiles', 2.5) * TILE;
+    const pos = { x: h.pos.x + h.facing.x * d, y: h.pos.y + h.facing.y * d };
+    const here = w.grid.isSolid(Grid.tileOf(pos.x), Grid.tileOf(pos.y)) ? { ...h.pos } : pos;
+    const ms = num(s, 'durationMs', 4000);
+    const stun = num(s, 'stunMs');
+    if (stun > 0) for (const e of w.enemies) if (e.alive && Math.hypot(e.pos.x - here.x, e.pos.y - here.y) <= num(s, 'radius', 96) + e.radius) w.stunEnemy(e, stun);
+    w.slowZones.push({ x: here.x, y: here.y, r: num(s, 'radius', 96), until: w.time + ms, mul: num(s, 'slowMul', 0.5) });
+    w.emit({ type: 'zoneOn', x: here.x, y: here.y, radius: num(s, 'radius', 96), ms, fx: String(s.params['fx'] ?? 'ice') });
+  },
+});
+
+/** Mưa Sao / Bão Ánh Sáng: vài đợt đòn xuống vùng trước mặt (hoặc quái gần nhất), cách nhau intervalMs. */
+registerSkill('rain', {
+  release(w, s, h) {
+    const dir = w.aimRanged(8, h);
+    const d = num(s, 'aheadTiles', 4) * TILE;
+    const c = { x: h.pos.x + dir.x * d, y: h.pos.y + dir.y * d };
+    const center = w.grid.isSolid(Grid.tileOf(c.x), Grid.tileOf(c.y)) ? { ...h.pos } : c;
+    const waves = num(s, 'waves', 3);
+    for (let i = 0; i < waves; i++) {
+      w.strikes.push({ at: w.time + 200 + i * num(s, 'intervalMs', 400), x: center.x, y: center.y, r: num(s, 'radius', 100), dmg: Math.round(h.atk * num(s, 'damageMul', 2)), fx: String(s.params['fx'] ?? 'light'), seat: h.seat, ...mods(s) });
+    }
+    w.emit({ type: 'zoneOn', x: center.x, y: center.y, radius: num(s, 'radius', 100), ms: 200 + waves * num(s, 'intervalMs', 400), fx: 'telegraph' });
   },
 });

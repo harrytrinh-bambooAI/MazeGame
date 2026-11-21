@@ -1,0 +1,247 @@
+{
+  "_huong_dan": [
+    "File TÊN GỌI: đổi tên hiển thị trong game mà không cần build lại. Sửa giá trị \"name\"/\"role\"/\"label\", GIỮ NGUYÊN \"id\".",
+    "Lưu file rồi tải lại trang (F5). Sai cú pháp → game dùng tên mặc định và báo lỗi chỉ rõ chỗ sai.",
+    "skills: tên kỹ năng (mục có \"variantOf\" là dạng biến thể từ sách — tên tạm, SKILL-01). npcs: tên/vai/nhãn NPC ở làng và trong hội thoại.",
+    "pets: tên + mô tả pet, tên ngoại hình pet. progression.skillBooks.runes: tên Ấn. classes: tên nghề.",
+    "Thứ tự áp: ten-goi.json → overrides.json → bảng cấu hình trong game (Cài đặt). Lớp sau thắng lớp trước."
+  ],
+  "skills": [
+    {
+      "id": "star_shield_intro",
+      "name": "Khiên Sao · Nhập môn"
+    },
+    {
+      "id": "leaf_arrow_intro",
+      "name": "Tên Xuyên Lá · Nhập môn"
+    },
+    {
+      "id": "fire_spark",
+      "name": "Tia Lửa"
+    },
+    {
+      "id": "star_shield_1",
+      "name": "Khiên Sao"
+    },
+    {
+      "id": "leaf_arrow_1",
+      "name": "Tên Xuyên Lá"
+    },
+    {
+      "id": "fireball_1",
+      "name": "Cầu Lửa"
+    },
+    {
+      "id": "thunder_step_2",
+      "name": "Bước Chân Sấm"
+    },
+    {
+      "id": "vine_trap_2",
+      "name": "Bẫy Dây Leo"
+    },
+    {
+      "id": "ice_ring_2",
+      "name": "Vòng Băng"
+    },
+    {
+      "id": "light_dome_3",
+      "name": "Hộ Thần Ánh Sáng"
+    },
+    {
+      "id": "star_rain_3",
+      "name": "Mưa Sao"
+    },
+    {
+      "id": "light_storm_3",
+      "name": "Bão Ánh Sáng"
+    },
+    {
+      "id": "star_shield_1_v",
+      "name": "Khiên Neo",
+      "_bien_the_cua": "star_shield_1"
+    },
+    {
+      "id": "thunder_step_2_v",
+      "name": "Sấm Rền",
+      "_bien_the_cua": "thunder_step_2"
+    },
+    {
+      "id": "leaf_arrow_1_v",
+      "name": "Tên Chẻ Ba",
+      "_bien_the_cua": "leaf_arrow_1"
+    },
+    {
+      "id": "vine_trap_2_v",
+      "name": "Dây Trói",
+      "_bien_the_cua": "vine_trap_2"
+    },
+    {
+      "id": "fireball_1_v",
+      "name": "Lửa Nảy",
+      "_bien_the_cua": "fireball_1"
+    },
+    {
+      "id": "ice_ring_2_v",
+      "name": "Tường Băng",
+      "_bien_the_cua": "ice_ring_2"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "bao",
+      "name": "Cô Bông",
+      "role": "Quân nhu · Xe tiếp tế",
+      "label": "Cửa hàng"
+    },
+    {
+      "id": "thiet",
+      "name": "Bác Mộc",
+      "role": "Thợ rèn · Xưởng",
+      "label": "Xưởng"
+    },
+    {
+      "id": "hai",
+      "name": "Bác Lâm",
+      "role": "Giữ trạm bản đồ · La Bàn Năm Nhịp",
+      "label": "Nhiệm vụ"
+    },
+    {
+      "id": "lan",
+      "name": "Kỹ sư Lan",
+      "role": "Hướng dẫn",
+      "label": "Hướng dẫn"
+    },
+    {
+      "id": "bin",
+      "name": "Robot Bin",
+      "role": "Tự bán & lịch sử bán",
+      "label": "Tự bán"
+    },
+    {
+      "id": "pedestal",
+      "name": "Bệ Đồng Hành",
+      "role": "Chọn pet",
+      "label": ""
+    },
+    {
+      "id": "bear",
+      "name": "Gấu Rêu",
+      "role": "Người canh đèn · Rừng Đom Đóm",
+      "label": "Nhiệm vụ vùng"
+    },
+    {
+      "id": "da",
+      "name": "Thợ mỏ Đá",
+      "role": "Mỏ Pha Lê",
+      "label": "Nhiệm vụ vùng"
+    },
+    {
+      "id": "say",
+      "name": "Bà Sậy",
+      "role": "Bến Sậy · Đầm Lầy Sương",
+      "label": "Nhiệm vụ vùng"
+    },
+    {
+      "id": "mien",
+      "name": "Miên",
+      "role": "Trạm tiếp tế Đầm Lầy",
+      "label": "Nhiệm vụ vùng"
+    },
+    {
+      "id": "ocvit",
+      "name": "Ốc Vít",
+      "role": "Người máy Thành Cổ",
+      "label": "Nhiệm vụ vùng"
+    },
+    {
+      "id": "guardian",
+      "name": "Người Giữ Lối",
+      "role": "Lâu Đài Nhật Nguyệt",
+      "label": "Nhiệm vụ vùng"
+    },
+    {
+      "id": "titach",
+      "name": "Tí Tách",
+      "role": "Đốm sáng đồng hành",
+      "label": ""
+    }
+  ],
+  "pets": {
+    "pets": [
+      {
+        "id": "drone",
+        "name": "Drone Đom Đóm",
+        "move": "Bay ngang vai, đi xuyên góc tường — bám sát nhất."
+      },
+      {
+        "id": "fox",
+        "name": "Cáo Máy Đèn Lồng",
+        "move": "Chạy bốn chân theo bạn; lạc xa thì hóa vệt sáng bắt kịp."
+      },
+      {
+        "id": "turtle",
+        "name": "Rùa Pha Lê Hộ Tống",
+        "move": "Lơ lửng trôi chậm bên cạnh — vùng sáng rộng nhất."
+      },
+      {
+        "id": "titach",
+        "name": "Tí Tách",
+        "move": "Đốm sáng cánh lá bay trước mặt bạn nửa bước, như đang dẫn đường."
+      }
+    ],
+    "skins": [
+      {
+        "id": "leaf",
+        "name": "Lá Non"
+      },
+      {
+        "id": "mist",
+        "name": "Sương Nhẹ"
+      },
+      {
+        "id": "gear",
+        "name": "Bánh Răng Nhỏ"
+      },
+      {
+        "id": "sunmoon",
+        "name": "Nhật Nguyệt"
+      }
+    ]
+  },
+  "progression": {
+    "skillBooks": {
+      "runes": [
+        {
+          "id": "stun",
+          "name": "Ấn Choáng"
+        },
+        {
+          "id": "heal",
+          "name": "Ấn Hồi"
+        },
+        {
+          "id": "thrift",
+          "name": "Ấn Tiết Kiệm"
+        },
+        {
+          "id": "wide",
+          "name": "Ấn Rộng"
+        }
+      ]
+    }
+  },
+  "classes": [
+    {
+      "id": "guardian",
+      "name": "Hộ vệ"
+    },
+    {
+      "id": "ranger",
+      "name": "Xạ thủ"
+    },
+    {
+      "id": "mage",
+      "name": "Pháp sư"
+    }
+  ]
+}

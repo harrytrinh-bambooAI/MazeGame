@@ -1,0 +1,95 @@
+{
+ "frames": {
+  "skin_gear": {
+   "frame": {
+    "x": 2,
+    "y": 94,
+    "w": 70,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 29,
+    "y": 29,
+    "w": 70,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "skin_leaf": {
+   "frame": {
+    "x": 94,
+    "y": 2,
+    "w": 78,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 25,
+    "y": 16,
+    "w": 78,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "skin_mist": {
+   "frame": {
+    "x": 76,
+    "y": 94,
+    "w": 92,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 18,
+    "y": 24,
+    "w": 92,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "skin_sunmoon": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 88,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 20,
+    "y": 20,
+    "w": 88,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  }
+ },
+ "meta": {
+  "app": "tools/asset-pipeline",
+  "version": "1",
+  "image": "pet_skins@2x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 176,
+   "h": 166
+  },
+  "scale": "2"
+ }
+}

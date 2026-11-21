@@ -108,3 +108,21 @@ export const workshopUnlock: CommandHandler<WorkshopUnlockCommand, WorkshopUnloc
   cs.emit({ type: 'quest.completed', questId: q.id, name: q.name });
   return cs.ok('QUEST', { alreadyUnlocked: false, flags, tutorialLevel: level });
 };
+
+export interface CraftSparkleCommand extends BaseCommand {
+  type: 'craft.sparkle';
+  itemId: string;
+}
+
+/**
+ * Rèn theo nhịp 3/3 (đợt 3A): gắn cờ viền lấp lánh lên món vừa chế. THUẦN TRANG TRÍ — không chạm chỉ số, độ hiếm, giá.
+ * Chỉ món tự chế (nguồn CRAFT) của nhân vật; gửi lại không đổi gì.
+ */
+export const craftSparkle: CommandHandler<CraftSparkleCommand, { itemId: string; sparkle: true }> = (view, cmd, ctx) => {
+  const cs = new ChangeSet(view, ctx);
+  const it = cs.getItem(cmd.itemId);
+  if (!it || it.charId !== view.character.id || it.state !== 'OWNED') return fail('NOT_FOUND', 'Không thấy món này.');
+  if (it.source !== 'CRAFT') return fail('BAD_REQUEST', 'Chỉ món tự rèn mới lấp lánh.');
+  if (!it.sparkle) cs.putItem({ ...it, sparkle: true });
+  return cs.ok('CRAFT_SPARKLE', { itemId: it.id, sparkle: true });
+};

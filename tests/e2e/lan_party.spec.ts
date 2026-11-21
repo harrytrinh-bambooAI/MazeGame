@@ -1,0 +1,308 @@
+// Chơi chung 3 người qua LAN (Giai đoạn 2): relay thật (tools/lan-server.mjs, cổng ngẫu nhiên) + 3 trình duyệt (2 điện thoại 667×375 · 932×430, 1 máy tính)
+// tạo/vào phòng, bắt đầu một màn rừng, đi, đánh, bé ngã → đỡ dậy, nút Giúp, rớt mạng/nối lại, tới cổng ra. Ảnh ở test-results-stage2/shots/.
+// Chạy: npx playwright test -c playwright.stage2.config.ts --workers=1 tests/e2e/lan_party.spec.ts
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
+import { ALL_TUTORIALS, waitForMaze } from './helpers';
+
+let relay: LanServer;
+test.beforeAll(async () => {
+  relay = await startLanServer({ port: 0, host: '127.0.0.1' });
+});
+test.afterAll(async () => {
+  await relay.close();
+});
+
+interface Player {
+  ctx: BrowserContext;
+  page: Page;
+  name: string;
+  size: { width: number; height: number };
+  touch: boolean;
+}
+
+type PartyView = NonNullable<ReturnType<NonNullable<Window['__mca']>['party']>>;
+const view = (p: Player) => p.page.evaluate(() => window.__mca!.party()) as Promise<PartyView | null>;
+const shot = (p: Player, name: string) => p.page.screenshot({ path: `test-results-stage2/shots/${p.name}-${p.size.width}x${p.size.height}-${name}.png` });
+
+const lobbyUrl = () => `/?res=1&lobby&lan=127.0.0.1:${relay.port}`;
+const PARTY_CARDS = ['partyHelp', 'partyRevive'];
+
+async function newPlayer(browser: Browser, name: string, size: { width: number; height: number }, touch: boolean, showCards = false): Promise<Player> {
+  const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch });
+  const page = await ctx.newPage();
+  const seen = showCards ? ALL_TUTORIALS : [...ALL_TUTORIALS, ...PARTY_CARDS];
+  await page.addInitScript((ids) => {
+    localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] }));
+    localStorage.setItem('mca.partyGuide.seen', '1'); // hướng dẫn chơi cùng có e2e riêng (party_guide.spec.ts)
+  }, seen);
+  await page.goto('/?res=1');
+  await page.getByTestId('register-name').fill(name);
+  await page.keyboard.press('Enter');
+  await waitForMaze(page);
+  await page.goto(lobbyUrl());
+  await expect(page.getByTestId('lobby')).toBeVisible();
+  return { ctx, page, name, size, touch };
+}
+
+const tap = (p: Player, id: string) => (p.touch ? p.page.getByTestId(id).tap() : p.page.getByTestId(id).click());
+
+/** Mọi nút cảm ứng đang hiện: không chồng nhau, nằm trong màn; nút Giúp ≥ 56 px. */
+async function auditTouch(p: Player, label: string) {
+  const r = await p.page.evaluate(() => {
+    const rects = (window.__mca!.hud() as unknown as { touchUi: { buttonRects(): { id: string; r: { x: number; y: number; w: number; h: number } }[] } }).touchUi.buttonRects();
+    const bad: string[] = [];
+    for (const a of rects) {
+      if (a.r.x < -0.5 || a.r.y < -0.5 || a.r.x + a.r.w > innerWidth + 0.5 || a.r.y + a.r.h > innerHeight + 0.5) bad.push(`outside ${a.id}`);
+      // Nút tròn: so khoảng cách tâm với tổng bán kính (khung vuông của hai nút kề trên cung J/K/L/Space chạm nhau ở góc nhưng hai hình tròn thì không).
+      for (const b of rects) {
+        if (a.id >= b.id) continue;
+        const d = Math.hypot(a.r.x + a.r.w / 2 - (b.r.x + b.r.w / 2), a.r.y + a.r.h / 2 - (b.r.y + b.r.h / 2));
+        if (d < (a.r.w + b.r.w) / 2 - 1) bad.push(`overlap ${a.id} × ${b.id}`);
+      }
+    }
+    const help = rects.find((x) => x.id === 'touch-help');
+    return { bad, help: help?.r ?? null, ids: rects.map((x) => x.id) };
+  });
+  expect(r.bad, label).toEqual([]);
+  expect(r.help, `${label}: có nút Giúp`).not.toBeNull();
+  expect(r.help!.w, `${label}: nút Giúp ≥ 56`).toBeGreaterThanOrEqual(55.5);
+  expect(r.help!.h).toBeGreaterThanOrEqual(55.5);
+}
+
+const setInput = (p: Player, i: { mx?: number; my?: number; attack?: boolean; interact?: boolean; skill?: 'K' | 'L' | 'SPACE' | null } | null) =>
+  p.page.evaluate((x) => window.__mca!.setInput(x ? { mx: 0, my: 0, attack: false, interact: false, ...x } : null), i);
+
+test('LAN 3 người: bắt đầu, đi, đánh, ngã + đỡ dậy, Giúp, rớt/nối lại, ra cổng', async ({ browser }) => {
+  test.setTimeout(420_000);
+  const A = await newPlayer(browser, 'Bơ', { width: 667, height: 375 }, true);
+  const B = await newPlayer(browser, 'Sữa', { width: 932, height: 430 }, true, true);
+  const C = await newPlayer(browser, 'Kem', { width: 1280, height: 720 }, false);
+  const all = [A, B, C];
+
+  await test.step('sảnh: tạo phòng, vào, sẵn sàng, host bắt đầu', async () => {
+    await tap(A, 'lobby-create');
+    await expect(A.page.getByTestId('lobby-code')).toBeVisible();
+    const code = (await A.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
+    for (const p of [B, C]) {
+      await p.page.getByTestId(`room-card-${code}`).click();
+      await expect(p.page.getByTestId('lobby-code')).toBeVisible();
+    }
+    for (const p of [B, C]) await tap(p, 'lobby-ready');
+    await expect(A.page.getByTestId('lobby-start')).toBeEnabled({ timeout: 15_000 });
+    await tap(A, 'lobby-start');
+  });
+
+  await test.step('cả 3 vào cùng một màn rừng, thấy đủ 3 anh hùng', async () => {
+    for (const p of all) await waitForMaze(p.page);
+    for (const p of all) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.party()!.time > 300, null, { timeout: 30_000 });
+    const views = await Promise.all(all.map(view));
+    expect(new Set(views.map((v) => v!.level)).size).toBe(1);
+    expect(views[0]!.level.startsWith('gen:forest')).toBe(true);
+    expect(views.map((v) => v!.role)).toEqual(['host', 'client', 'client']);
+    expect(views.map((v) => v!.seat)).toEqual([0, 1, 2]);
+    for (const v of views) expect(v!.heroes.length).toBe(3);
+  });
+
+  await test.step('thẻ hướng dẫn bằng hình của đội (Sữa chưa xem): Giúp rồi Đỡ bạn dậy', async () => {
+    await expect(B.page.getByTestId('tutorial-card')).toBeVisible({ timeout: 15_000 });
+    await expect(B.page.getByTestId('tutorial-art')).toBeVisible();
+    await expect(B.page.getByTestId('tutorial-card')).toContainText('🤝');
+    await shot(B, '1-card-help');
+    await B.page.getByTestId('tutorial-ok').click();
+    await expect(B.page.getByTestId('tutorial-card')).toContainText('E', { timeout: 15_000 });
+    await shot(B, '2-card-revive');
+    await B.page.getByTestId('tutorial-ok').click();
+    await expect(B.page.getByTestId('tutorial-card')).toHaveCount(0);
+  });
+
+  await test.step('HUD đội: nút Giúp (điện thoại, ≥ 56 px, không chồng nút), ô bạn đồng đội; máy tính không có nút', async () => {
+    await auditTouch(A, 'A 667x375');
+    await auditTouch(B, 'B 932x430');
+    await expect(C.page.getByTestId('touch-help')).toBeHidden(); // máy tính: lớp nút cảm ứng ẩn, dùng phím F
+    for (const p of all) await shot(p, '3-start');
+  });
+
+  await test.step('đi: mỗi bạn đi một hướng; host và client thấy nhau di chuyển', async () => {
+    const before = (await view(A))!.heroes;
+    await setInput(A, { mx: 1 });
+    await setInput(B, { my: 1 });
+    await C.page.keyboard.down('a');
+    await A.page.waitForTimeout(1500);
+    await setInput(A, null);
+    await setInput(B, null);
+    await C.page.keyboard.up('a');
+    await A.page.waitForTimeout(500);
+    const hv = (await view(A))!.heroes;
+    expect(hv[0]!.x - before[0]!.x).toBeGreaterThan(30);
+    expect(hv[1]!.y - before[1]!.y).toBeGreaterThan(30);
+    expect(hv[2]!.x - before[2]!.x).toBeLessThan(-30);
+    // Client thấy host (Bơ) và bạn kia cùng chỗ (trong 40 px: nội suy trễ ~100 ms, đang đứng yên nên gần như 0).
+    for (const p of [B, C]) {
+      await p.page.waitForFunction((h) => window.__mca!.party()!.heroes.every((x, i) => Math.hypot(x.x - h[i]!.x, x.y - h[i]!.y) < 40), hv, { timeout: 10_000 });
+    }
+    for (const p of all) await shot(p, '4-moved');
+  });
+
+  await test.step('đánh: Kem (bàn phím J) đánh → host thấy chỗ 2 vào trạng thái đánh', async () => {
+    await A.page.evaluate(() => {
+      (window as unknown as { __atk: number }).__atk = 0;
+      const m = window.__mca!.maze()!;
+      m.events.on('prestep', () => {
+        if (window.__mca!.party()?.heroes[2]?.state === 'attack') (window as unknown as { __atk: number }).__atk++;
+      });
+    });
+    await C.page.keyboard.press('j');
+    await expect.poll(() => A.page.evaluate(() => (window as unknown as { __atk: number }).__atk), { timeout: 5000 }).toBeGreaterThan(0);
+    await C.page.waitForTimeout(400);
+    await shot(C, '5-attack');
+  });
+
+  await test.step('tiến trình riêng từng bé: hạ một con quái → mỗi máy tự nhận EXP/vàng của mình đúng một lần', async () => {
+    const mine = (p: Player) => p.page.evaluate(() => {
+      const st = window.__mca!.state() as { exp: number; gold: number };
+      return { exp: st.exp, gold: st.gold };
+    });
+    const before = await Promise.all(all.map(mine));
+    expect(await A.page.evaluate(() => window.__mca!.partyKill())).toBe(1);
+    for (let i = 0; i < 3; i++) {
+      await expect.poll(async () => (await mine(all[i]!)).exp + (await mine(all[i]!)).gold, { timeout: 10_000, message: `${all[i]!.name} nhận phần của mình` }).toBeGreaterThan(before[i]!.exp + before[i]!.gold);
+    }
+    console.log('resyncs', JSON.stringify(await Promise.all(all.map((p) => p.page.evaluate(() => window.__mca!.party()!.stats)))));
+    await A.page.waitForTimeout(1500); // chờ ảnh đầy đủ định kỳ / sự kiện lặp: không được cộng lần hai
+    const after = await Promise.all(all.map(mine));
+    await A.page.waitForTimeout(1500);
+    const later = await Promise.all(all.map(mine));
+    expect(later).toEqual(after);
+  });
+
+  await A.page.evaluate(() => window.__mca!.partyCalm()); // phần ngã/cứu/Giúp/rớt mạng/cổng kiểm cơ chế, không kiểm né quái
+  await test.step('bé ngã 💤 → camera sang bạn → Kem giữ E cạnh bạn → dậy', async () => {
+    // Gom đội về một chỗ gần nhau (host dịch chuyển trong test) rồi cho Sữa (chỗ 1) ngã.
+    const h0 = (await view(A))!.heroes[0]!;
+    const tx = Math.floor(h0.x / 64);
+    const ty = Math.floor(h0.y / 64);
+    await A.page.evaluate(([x, y]) => {
+      window.__mca!.partyMove(1, x!, y!);
+      window.__mca!.partyMove(2, x!, y!);
+    }, [tx, ty]);
+    await A.page.waitForTimeout(400);
+    await A.page.evaluate(() => window.__mca!.partyDown(1));
+    for (const p of all) await p.page.waitForFunction(() => window.__mca!.party()!.heroes[1]!.state === 'down', null, { timeout: 10_000 });
+    await B.page.waitForFunction(() => window.__mca!.party()!.camSeat !== 1, null, { timeout: 15_000 }); // Sữa ngã: camera theo bạn
+    await shot(A, '6-down-host');
+    await shot(B, '6-down-self-camera-on-mate');
+    await shot(C, '6-down-desktop');
+    // Kem (máy tính) giữ E ~2 giây
+    await C.page.keyboard.down('e');
+    for (let k = 0; k < 4; k++) {
+      const ok = await C.page.waitForFunction(() => window.__mca!.party()!.heroes[1]!.reviveMs > 200 || window.__mca!.party()!.heroes[1]!.state !== 'down', null, { timeout: 3000 }).then(() => true, () => false);
+      if (ok) break;
+      await C.page.keyboard.up('e'); // máy tải nặng có thể nuốt keydown: nhả rồi giữ lại
+      await C.page.waitForTimeout(200);
+      await C.page.keyboard.down('e');
+    }
+    await C.page.waitForFunction(() => window.__mca!.party()!.heroes[1]!.reviveMs > 200 || window.__mca!.party()!.heroes[1]!.state !== 'down', null, { timeout: 8000 });
+    await shot(C, '7-reviving-ring');
+    await A.page.waitForTimeout(150);
+    await shot(A, '7-reviving-ring-host');
+    await C.page.waitForFunction(() => window.__mca!.party()!.heroes[1]!.state !== 'down', null, { timeout: 8000 });
+    await C.page.keyboard.up('e');
+    for (const p of all) await p.page.waitForFunction(() => window.__mca!.party()!.heroes[1]!.state !== 'down', null, { timeout: 8000 });
+    await shot(B, '8-revived');
+  });
+
+  await test.step('Giúp: Kem (F) cho Sữa uống bình; Bơ (nút 🤝 cảm ứng) cho Kem; bình bị trừ ở máy người cho', async () => {
+    const potions = (p: Player) => p.page.evaluate(() => window.__mca!.maze()!.potionCount());
+    const c0 = await potions(C);
+    const a0 = await potions(A);
+    expect(c0).toBeGreaterThan(0);
+    await A.page.evaluate(() => {
+      window.__mca!.partyGather(); // trong tầm 5 ô, hết hồi chiêu, quái yên: bước Giúp xác định
+      window.__mca!.partyHurt(1, 0.6);
+    });
+    await A.page.waitForTimeout(300);
+    const hp0 = (await view(A))!.heroes[1]!.hp;
+    // Máy tải nặng có thể nuốt một lần bấm: thử lại (host chặn bằng hồi chiêu nên không bao giờ trừ hai bình).
+    for (let k = 0; k < 4 && (await view(A))!.heroes[1]!.hp <= hp0; k++) {
+      await C.page.keyboard.down('f');
+      await C.page.waitForTimeout(120);
+      await C.page.keyboard.up('f');
+      await C.page.waitForTimeout(1500);
+    }
+    await expect.poll(async () => (await view(A))!.heroes[1]!.hp, { timeout: 8000 }).toBeGreaterThan(hp0);
+    await expect.poll(() => potions(C), { timeout: 8000 }).toBe(c0 - 1);
+    await shot(B, '9-helped');
+    // Bơ giúp Kem bằng nút chạm
+    await A.page.evaluate(() => {
+      window.__mca!.partyGather();
+      window.__mca!.partyHurt(2, 0.6);
+    });
+    try {
+      await expect(A.page.getByTestId('touch-help')).toHaveClass(/ready/, { timeout: 20_000 });
+    } catch (e) {
+      console.log('HELP-DIAG', await A.page.evaluate(() => ({ glyph: document.querySelector('[data-testid=touch-help] .tb-key')?.textContent, hs: window.__mca!.party()!.heroes, potions: window.__mca!.maze()!.potionCount() })));
+      throw e;
+    }
+    await shot(A, '10-help-button-ready');
+    const kem0 = (await view(A))!.heroes[2]!.hp;
+    await A.page.getByTestId('touch-help').tap();
+    await expect.poll(async () => (await view(A))!.heroes[2]!.hp, { timeout: 8000 }).toBeGreaterThan(kem0);
+    await expect.poll(() => potions(A), { timeout: 8000 }).toBe(a0 - 1);
+    await expect(A.page.getByTestId('touch-help')).not.toHaveClass(/ready/); // đang hồi chiêu
+    await shot(A, '11-help-cooldown');
+  });
+
+  await test.step('Sữa rớt mạng: các bạn thấy 📡 (bé đứng chờ), nối lại → nhận ảnh đầy đủ, khớp host', async () => {
+    // Cờ "đã thấy chỗ Sữa bị gỡ" đặt ngay trong vòng sim của host (nối lại nhanh thì poll ngoài trang có thể bỏ lỡ).
+    await A.page.evaluate(() => {
+      (window as unknown as { __lost: boolean }).__lost = false;
+      window.__mca!.maze()!.events.on('prestep', () => {
+        if (window.__mca!.party()?.heroes[1]?.removed) (window as unknown as { __lost: boolean }).__lost = true;
+      });
+    });
+    await B.page.evaluate(() => window.__mca!.partyDrop());
+    await B.page.waitForFunction(() => window.__mca!.party()!.net !== 'ok', null, { timeout: 5000 });
+    await A.page.waitForFunction(() => (window as unknown as { __lost: boolean }).__lost, null, { timeout: 15_000 });
+    await shot(A, '12-mate-lost');
+    await B.page.waitForFunction(() => window.__mca!.party()!.net === 'ok', null, { timeout: 20_000 });
+    await A.page.waitForFunction(() => !window.__mca!.party()!.heroes[1]!.removed, null, { timeout: 10_000 });
+    await B.page.waitForTimeout(800);
+    const hv = (await view(A))!.heroes;
+    await B.page.waitForFunction((h) => window.__mca!.party()!.heroes.every((x, i) => Math.hypot(x.x - h[i]!.x, x.y - h[i]!.y) < 60), hv, { timeout: 10_000 });
+    await shot(B, '13-rejoined');
+  });
+
+  await test.step('cả đội ra cổng: một bé bấm E chưa đủ → chờ; đủ cả đội → mọi máy thấy màn thắng', async () => {
+    const exit = await A.page.evaluate(() => {
+      const w = window.__mca!.maze()!.world;
+      const e = w.exits[0]!;
+      return { tx: e.tx, ty: e.ty };
+    });
+    // Đưa hai bé tới cổng, Kem ở xa → Bơ bấm E: chưa qua màn.
+    await A.page.evaluate(([x, y]) => {
+      window.__mca!.partyMove(0, x!, y! + 1);
+      window.__mca!.partyMove(1, x!, y! + 1);
+    }, [exit.tx, exit.ty]);
+    await A.page.waitForTimeout(500);
+    await setInput(A, { interact: true });
+    await A.page.waitForTimeout(600);
+    expect((await A.page.evaluate(() => window.__mca!.state() as { screen: string })).screen).toBe('playing');
+    await A.page.evaluate(([x, y]) => window.__mca!.partyMove(2, x!, y! + 1), [exit.tx, exit.ty]);
+    await A.page.waitForTimeout(500);
+    for (let k = 0; k < 8; k++) {
+      // Quái còn sống có thể hất bé ra khỏi cổng: đặt lại cả đội ở cổng trước mỗi lần bấm.
+      await A.page.evaluate(([x, y]) => [0, 1, 2].forEach((i) => window.__mca!.partyMove(i, x!, y! + 1)), [exit.tx, exit.ty]);
+      await A.page.waitForTimeout(150);
+      await setInput(A, { interact: true });
+      await A.page.waitForTimeout(250);
+      await setInput(A, null);
+      if ((await A.page.evaluate(() => window.__mca!.state() as { screen: string })).screen === 'victory') break;
+      await A.page.waitForTimeout(250);
+    }
+    for (const p of all) await p.page.waitForFunction(() => (window.__mca!.state() as { screen: string }).screen === 'victory', null, { timeout: 15_000 });
+    for (const p of all) await shot(p, '14-victory');
+  });
+
+  for (const p of all) await p.ctx.close();
+});

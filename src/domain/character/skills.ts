@@ -1,19 +1,46 @@
 // Kỹ năng chủ động theo nghề + cấp (Input 6.1): tối đa 3 phím ngoài đánh thường.
 import type { ClassId, Content, SkillDef } from '@/content';
+import { storyDone } from '../story/story';
+import { applySkillProgress } from './skillBooks';
 
 export type SkillKey = SkillDef['key'];
+type Unlock = Content['progression']['skillUnlocks'][number];
 
-/** Kỹ năng đang có theo phím. Mốc mở lấy từ progression.skillUnlocks (nhập môn cấp 3; gói I/II/III 20/40/50). */
-export function skillsFor(content: Content, classId: ClassId, level: number): Partial<Record<SkillKey, SkillDef>> {
-  const unlocked = new Set(content.progression.skillUnlocks.filter((u) => u.level <= level).map((u) => u.unlock));
+/** Mốc đã mở: đủ cấp và (nếu có) đã xong nghi thức cốt truyện. `flags` vắng = chỉ xét cấp (mô phỏng/test). */
+export function unlockReady(content: Content, u: Unlock, level: number, flags?: Readonly<Record<string, true>>): boolean {
+  if (u.level > level) return false;
+  if (!u.story || !flags) return true;
+  const q = content.storyById.get(u.story);
+  return !q || storyDone(content, { level, flags }, q);
+}
+
+export function unlockedSet(content: Content, level: number, flags?: Readonly<Record<string, true>>): Set<string> {
+  return new Set(content.progression.skillUnlocks.filter((u) => unlockReady(content, u, level, flags)).map((u) => u.unlock));
+}
+
+/** Đủ cấp nhưng chưa tới nghi thức → tên nhiệm vụ nghi thức (HUD: "Đã đủ cấp — tiếp tục tới …"). */
+export function pendingRitual(content: Content, key: SkillKey, classId: ClassId, level: number, flags: Readonly<Record<string, true>>): string | null {
+  for (const s of content.skills.values()) {
+    if (s.classId !== classId || s.key !== key || s.variantOf) continue;
+    const u = content.progression.skillUnlocks.find((x) => x.unlock === s.unlock);
+    if (u?.story && u.level <= level && !unlockReady(content, u, level, flags)) return content.storyById.get(u.story)?.title ?? u.story;
+  }
+  return null;
+}
+
+/** Kỹ năng đang có theo phím. Mốc mở lấy từ progression.skillUnlocks (nhập môn cấp 3; gói I/II/III 20/40/50 + nghi thức). */
+export function skillsFor(content: Content, classId: ClassId, level: number, flags?: Readonly<Record<string, true>>): Partial<Record<SkillKey, SkillDef>> {
+  const unlocked = unlockedSet(content, level, flags);
   const out: Partial<Record<SkillKey, SkillDef>> = {};
   for (const s of content.skills.values()) {
-    if (s.classId !== classId || !unlocked.has(s.unlock)) continue;
+    if (s.classId !== classId || !unlocked.has(s.unlock) || s.variantOf) continue;
     const prev = out[s.key];
     // Gói sau thay bản nhập môn cùng phím (không tạo gói thứ tư).
     const rank = (x: SkillDef) => content.progression.skillUnlocks.findIndex((u) => u.unlock === x.unlock);
     if (!prev || rank(s) > rank(prev)) out[s.key] = s;
   }
+  // Bậc / dạng biến thể / Ấn của người chơi (sách kỹ năng) — chỉ khi có cờ nhân vật.
+  if (flags) for (const k of Object.keys(out) as SkillKey[]) out[k] = applySkillProgress(content, out[k]!, flags);
   return out;
 }
 

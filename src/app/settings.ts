@@ -15,6 +15,28 @@ export interface Settings {
   breakReminderMin: number;
   /** Đã xem hướng dẫn nào (id) — hướng dẫn theo tình huống chỉ tự hiện lần đầu. */
   tutorialSeen: string[];
+  /** Hướng dẫn đã xem theo từng người chơi (id nhân vật → id hướng dẫn) — nhiều bé chơi chung máy, ai mới cũng được hướng dẫn. */
+  tutorialSeenBy: Record<string, string[]>;
+  /** "Bé học chơi" đã xong/bỏ qua theo từng người chơi (id nhân vật; '*' = mọi người). Save cũ không có trường này → vẫn chạy bình thường. */
+  coachDone: string[];
+  /** Đọc to bằng giọng Việt (thẻ hướng dẫn, coach, hội thoại) — mặc định tắt; bật ở Cài đặt / Tạm dừng / coach. */
+  readAloud: boolean;
+  /** Chế độ kiểm thử (cheat) đã bật bằng mã — mở bảng lệnh bằng phím ` hoặc F2. */
+  cheats: boolean;
+  /** Nút cảm ứng ảo trong mê cung: tự nhận diện / luôn bật / tắt. */
+  touchControls: 'auto' | 'on' | 'off';
+  /** Cỡ nút cảm ứng (D4): Nhỏ/Vừa/Lớn — luôn ≥ 52px. */
+  touchSize: 'S' | 'M' | 'L';
+  /** Độ đậm lớp nút cảm ứng 0,35..1. */
+  touchOpacity: number;
+  /** Tay trái: cần điều khiển bên phải, cụm nút đánh bên trái. */
+  touchLefty: boolean;
+  /** Rung nhẹ khi bị đánh / dùng kỹ năng (chỉ máy có navigator.vibrate). */
+  haptics: boolean;
+  /** Ghi nhật ký chơi (NDJSON) để kiểm tra lỗi — dev luôn bật; PROD mặc định TẮT (máy yếu), bật ở Cài đặt. Chỉ lưu trên máy. */
+  diagLog: boolean;
+  /** Phút chơi mỗi ngày (khóa YYYY-MM-DD → ms), giữ 14 ngày — cho góc phụ huynh; chỉ lưu trên máy. */
+  playLog: Record<string, number>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -27,6 +49,17 @@ export const DEFAULT_SETTINGS: Settings = {
   bindings: {},
   breakReminderMin: 0,
   tutorialSeen: [],
+  tutorialSeenBy: {},
+  coachDone: [],
+  readAloud: false,
+  cheats: false,
+  touchControls: 'auto',
+  touchSize: 'M',
+  touchOpacity: 0.85,
+  touchLefty: false,
+  haptics: true,
+  diagLog: false,
+  playLog: {},
 };
 
 const KEY = 'mca.settings.v1';

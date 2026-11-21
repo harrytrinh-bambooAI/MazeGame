@@ -1,0 +1,73 @@
+// Tóm tắt nhân vật → chỗ trong sim (Giai đoạn 2). Máy của mỗi bé dựng `SeatSummary` từ nhân vật của mình; host đọc để dựng World.
+// Chỉ chứa thứ sim cần (chỉ số, vũ khí, khiên, kỹ năng, chỉ số phụ, pet, % máu của bình) — không túi đồ/vàng/cờ cốt truyện.
+import type { CharacterRecord } from '@/domain/records';
+import type { Content, SkillDef } from '@/content';
+import { skillsFor } from '@/domain/character/skills';
+import { characterGear, characterStats } from '@/domain/items/equipment';
+import type { ItemRecord } from '@/domain/records';
+import type { HeroWeapon } from '@/sim/hero';
+import type { PartySeat } from '@/sim/world';
+import { SeatBase, SeatSummary } from '@/net/protocol';
+import type { Stats } from '@/domain/character/stats';
+
+const WEAPON_OF: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'bow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'scepter' };
+const FALLBACK_WEAPON: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand' };
+
+/** Vũ khí/khiên của nhân vật (cùng luật với MazeScene.applyWeapon). */
+export function weaponOf(content: Content, char: Pick<CharacterRecord, 'classId' | 'equipment'>, items: ReadonlyMap<string, ItemRecord>): { weapon: HeroWeapon; shield: boolean } {
+  const weaponId = char.equipment.weapon;
+  const item = weaponId ? items.get(weaponId) : undefined;
+  const type = item ? content.itemTemplates.get(item.templateId)?.weaponType : undefined;
+  return { weapon: (type && WEAPON_OF[type]) || FALLBACK_WEAPON[char.classId] || 'sword', shield: !!char.equipment.shield && !!items.get(char.equipment.shield) };
+}
+
+/** Phần trăm máu một bình hồi phục (nội dung chung cho mọi người chơi). */
+export function potionPct(content: Content): number {
+  const e = content.consumables.get('hp_potion')?.effect as { type?: string; amount?: number } | undefined;
+  return e && e.type === 'heal_hp' && typeof e.amount === 'number' ? Math.min(1, Math.max(0, e.amount)) : 0.35;
+}
+
+export function buildSummary(content: Content, char: CharacterRecord, items: ReadonlyMap<string, ItemRecord>): SeatSummary {
+  const stats = characterStats(content, char, items) as Stats;
+  const { weapon, shield } = weaponOf(content, char, items);
+  const skills = skillsFor(content, char.classId, char.level, char.flags);
+  const gear = characterGear(content, char, items);
+  const clean = Object.fromEntries(Object.entries(stats).map(([k, v]) => [k, Number.isFinite(v) ? v : 0]));
+  const sum: SeatSummary = {
+    stats: clean,
+    weapon,
+    shield,
+    pet: char.petId ?? null,
+    skills: {},
+    gear: { rangedDamage: gear.rangedDamage, skillCost: gear.skillCost, cdr: gear.cdr, manaRegen: gear.manaRegen, specials: gear.specials.slice(0, 6).map((s) => ({ id: s.id, value: s.value, cooldownMs: s.cooldownMs })) },
+    potionPct: potionPct(content),
+  };
+  for (const k of ['K', 'L', 'SPACE'] as const) {
+    const s = skills[k];
+    if (s) sum.skills[k] = { id: s.id, classId: s.classId, name: s.name.slice(0, 60), key: s.key, unlock: s.unlock, manaCost: s.manaCost, cooldownMs: s.cooldownMs, castMs: s.castMs, behavior: s.behavior, params: s.params, desc: s.desc.slice(0, 240), ...(s.variantOf ? { variantOf: s.variantOf } : {}) };
+  }
+  // Bảo đảm hợp lệ trước khi gửi (kích thước/kiểu); lỗi lập trình thì ném sớm ở máy gửi, không phải ở host.
+  return SeatSummary.parse(sum);
+}
+
+/** Phần "nhìn thấy" của một chỗ — mọi máy dựng cùng một World phản chiếu từ danh sách này. */
+export function baseOf(sum: SeatSummary): SeatBase {
+  return { stats: sum.stats, weapon: sum.weapon, shield: sum.shield, pet: sum.pet };
+}
+
+/** Chỗ trong sim từ tóm tắt đầy đủ (host: có kỹ năng + chỉ số phụ). */
+export function seatFromSummary(sum: SeatSummary): PartySeat {
+  return {
+    stats: sum.stats as Stats,
+    gear: { rangedDamage: sum.gear.rangedDamage, skillCost: sum.gear.skillCost, cdr: sum.gear.cdr, manaRegen: sum.gear.manaRegen, specials: sum.gear.specials },
+    petId: sum.pet,
+    weapon: sum.weapon,
+    hasShield: sum.shield,
+    skills: sum.skills as Partial<Record<SkillDef['key'], SkillDef>>,
+  };
+}
+
+/** Chỗ trong sim từ phần cơ bản (client: World phản chiếu, không chạy luật nên không cần kỹ năng). */
+export function seatFromBase(b: SeatBase): PartySeat {
+  return { stats: b.stats as Stats, petId: b.pet, weapon: b.weapon, hasShield: b.shield };
+}

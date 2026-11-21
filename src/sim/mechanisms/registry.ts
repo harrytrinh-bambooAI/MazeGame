@@ -1,6 +1,8 @@
 // Cơ chế riêng của vùng (xe mỏ, cửa pha lê, cầu, sương, tường đổi chỗ, gương…) — mỗi cơ chế là 1 module
 // tự đăng ký theo loại điểm sinh (spawn kind). World chỉ gọi qua giao diện này → thêm vùng không sửa lõi.
+import type { Hero } from '../hero';
 import type { Spawn } from '../level';
+import type { Vec } from '../grid';
 import type { World } from '../world';
 
 export interface MechGoal {
@@ -12,20 +14,34 @@ export interface MechGoal {
 }
 
 export interface MechanismInstance {
-  /** Mỗi bước mô phỏng (sau khi anh hùng di chuyển). */
+  /**
+   * Mỗi bước mô phỏng (sau khi MỌI anh hùng đã hành động). Đội nhiều anh hùng: module tự duyệt `w.heroes` theo thứ tự chỗ.
+   */
   update?(w: World, dt: number): void;
-  /** Bấm E gần vật của cơ chế; trả về true nếu đã xử lý. */
-  interact?(w: World, near: (s: Spawn) => boolean): boolean;
-  /** Vật tương tác được đang ở gần (HUD "Nhấn E"). */
-  nearby?(w: World, near: (s: Spawn) => boolean): { kind: string; spawn: Spawn } | null;
+  /** Bấm E gần vật của cơ chế (`h` = bé bấm; `near` đã tính theo vị trí bé); trả về true nếu đã xử lý. */
+  interact?(w: World, near: (s: Spawn) => boolean, h: Hero): boolean;
+  /** Vật tương tác được đang ở gần bé `h` (HUD "Nhấn E"). */
+  nearby?(w: World, near: (s: Spawn) => boolean, h: Hero): { kind: string; spawn: Spawn } | null;
+  /** Ô tường tạm thời (sẽ mở lại) — bot coi như đi được và chờ. */
+  softWall?(tx: number, ty: number): boolean;
   /** Hệ số tốc độ của anh hùng tại ô (bùn 0,55…); 1 = bình thường. */
   speedMul?(tx: number, ty: number): number;
-  /** Hệ số bán kính nhìn (sương 0,6…); 1 = bình thường. */
-  visionMul?(w: World): number;
+  /** Hệ số bán kính nhìn của bé `h` (sương 0,6…); 1 = bình thường. Sim lấy HỢP tầm nhìn của cả đội. */
+  visionMul?(w: World, h: Hero): number;
   /** Việc người chơi cần làm để mở đường (gợi ý G mức 2–3, bot). Chỉ trả việc còn ý nghĩa. */
   goals?(w: World): MechGoal[];
-  /** Anh hùng hồi sinh ở trạm. */
-  onRespawn?(w: World): void;
+  /** Vận tốc (px/s) kéo anh hùng `h` (băng chuyền…); null = không. */
+  heroPush?(w: World, h: Hero): Vec | null;
+  /** Va chạm riêng của anh hùng `h` (đường nhiều lớp, tầng theo từng bé): true/false = ghi đè ô (tx,ty); undefined = theo lưới. */
+  heroSolid?(w: World, tx: number, ty: number, h: Hero): boolean | undefined;
+  /** Tầng của anh hùng `h` (0 dưới, 1 trên cầu) — view vẽ anh hùng trên mặt cầu. */
+  heroLayer?(w: World, h: Hero): number;
+  /** Anh hùng `h` đang ở chỗ đòn quái/bẫy tầng dưới không với tới (mặt cầu tầng trên). */
+  heroSafe?(w: World, h: Hero): boolean;
+  /** Điểm neo nhiệm vụ vừa bật tại p (Thành Cổ: giữ tường quanh đó mở). */
+  onAnchor?(w: World, p: Vec): void;
+  /** Anh hùng hồi sinh ở trạm / đứng dậy / nối lại. `h` vắng = cả đội (đặt lại màn). */
+  onRespawn?(w: World, h?: Hero): void;
   snapshot?(): unknown;
   restore?(w: World, data: unknown): void;
 }

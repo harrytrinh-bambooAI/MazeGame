@@ -1,0 +1,90 @@
+{
+ "title": {
+  "text": "ĐẾN LƯỢT MÌNH!"
+ },
+ "bubbles": [
+  {
+   "who": "SỮA",
+   "whoColor": "#2F6BFF",
+   "text": "Đến lượt mình!",
+   "x": 60,
+   "y": 130,
+   "w": 330,
+   "size": 30,
+   "tail": [
+    260,
+    260
+   ]
+  },
+  {
+   "who": "KEM",
+   "whoColor": "#8A3FE0",
+   "text": "Ơ, đồ vào balo rồi!",
+   "x": 50,
+   "y": 1030,
+   "w": 330,
+   "size": 28,
+   "tail": [
+    160,
+    1180
+   ]
+  },
+  {
+   "who": "BƠ",
+   "whoColor": "#2E9E5B",
+   "text": "Khỏi chạy nhặt từng món.",
+   "x": 430,
+   "y": 1030,
+   "w": 330,
+   "size": 28,
+   "tail": [
+    800,
+    1170
+   ]
+  },
+  {
+   "who": "SỮA",
+   "whoColor": "#2F6BFF",
+   "text": "Tớ là Sữa. Đây là Bơ và Kem.",
+   "x": 40,
+   "y": 1370,
+   "w": 440,
+   "size": 30,
+   "tail": [
+    200,
+    1500
+   ]
+  },
+  {
+   "who": "KEM",
+   "whoColor": "#8A3FE0",
+   "text": "Giờ cậu không phải đi một mình nữa.",
+   "x": 620,
+   "y": 1330,
+   "w": 420,
+   "size": 28,
+   "tail": [
+    800,
+    1520
+   ]
+  }
+ ],
+ "sfx": [
+  {
+   "text": "XOẸT!",
+   "x": 760,
+   "y": 420,
+   "size": 150,
+   "rot": -12,
+   "color": "#7FE8FF"
+  },
+  {
+   "text": "TINH!",
+   "x": 820,
+   "y": 740,
+   "size": 110,
+   "rot": -8,
+   "color": "#FFD23F"
+  }
+ ]
+}

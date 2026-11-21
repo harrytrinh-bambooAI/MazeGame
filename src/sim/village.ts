@@ -1,21 +1,32 @@
 // Làng Đom Đóm — "Căn cứ vòng Đèn Trụ" (map-0, phương án A đã chốt): quảng trường thép quanh tháp Đèn Trụ,
 // đường thẳng tới cổng vùng; mọi dịch vụ trong ~12 ô. Không quái, không ngày đêm, toàn bộ là vùng an toàn.
+import type { Content } from '@/content';
 import { Grid, Tile } from './grid';
 import type { LevelDef, Spawn } from './level';
 
 export const VILLAGE_ID = 'village';
 
-export const NPCS: Record<string, { name: string; role: string }> = {
-  bao: { name: 'Quân nhu Bảo', role: 'Cửa hàng' },
-  thiet: { name: 'Bác Thiết', role: 'Xưởng chế tạo' },
-  hai: { name: 'Trưởng làng Hải', role: 'Bảng nhiệm vụ' },
-  lan: { name: 'Kỹ sư Lan', role: 'Hướng dẫn' },
-  bin: { name: 'Robot Bin', role: 'Tự bán & lịch sử bán' },
-  da: { name: 'Thợ mỏ Đá', role: 'Mỏ Pha Lê' },
-  pedestal: { name: 'Bệ Đồng Hành', role: 'Chọn pet' },
-};
+/** Người chơi đang vào làng: NPC trạm vùng chỉ có mặt khi vùng đã mở; trang trí làng theo cờ phần thưởng. */
+export interface VillageVisitor {
+  unlockedRegions: readonly string[];
+  flags: Readonly<Record<string, true>>;
+}
 
-export function villageLevel(): LevelDef {
+/** Trang trí làng mở bằng phần thưởng nhiệm vụ (cờ `deco:<id>`) — chỉ để nhìn, không chắn đường. */
+export const VILLAGE_DECOS: { id: string; tx: number; ty: number }[] = [
+  { id: 'lamp_nest', tx: 16, ty: 10 },
+  { id: 'mailbox', tx: 10, ty: 6 },
+  { id: 'loi_ve', tx: 16, ty: 6 },
+];
+
+/** NPC có mặt ở làng cho người chơi này (theo npcs.json). Không có người chơi (test/xem bản đồ) → mọi NPC. */
+export function villageNpcs(content: Content, who?: VillageVisitor) {
+  return [...content.npcs.values()].filter(
+    (n) => n.at && n.service !== 'none' && (!who || ((!n.region || who.unlockedRegions.includes(n.region)) && (!n.requires || !!who.flags[n.requires]))),
+  );
+}
+
+export function villageLevel(content: Content, who?: VillageVisitor): LevelDef {
   const W = 27;
   const H = 19;
   const grid = new Grid(W, H);
@@ -32,13 +43,9 @@ export function villageLevel(): LevelDef {
   add({ id: 'hero1', kind: 'hero', tx: cx, ty: cy + 3 });
   add({ id: 'tower1', kind: 'tower', tx: cx, ty: cy });
   add({ id: 'safe1', kind: 'safe', tx: 18, ty: 13 });
-  add({ id: 'npc_pedestal', kind: 'npc', tx: 20, ty: 14, npcId: 'pedestal' });
-  add({ id: 'npc_bao', kind: 'npc', tx: 8, ty: 4, npcId: 'bao' });
-  add({ id: 'npc_thiet', kind: 'npc', tx: 18, ty: 4, npcId: 'thiet' });
-  add({ id: 'npc_hai', kind: 'npc', tx: cx, ty: 4, npcId: 'hai' });
-  add({ id: 'npc_lan', kind: 'npc', tx: 8, ty: 13, npcId: 'lan' });
-  add({ id: 'npc_bin', kind: 'npc', tx: 5, ty: 9, npcId: 'bin' });
-  add({ id: 'npc_da', kind: 'npc', tx: 22, ty: 9, npcId: 'da' });
+  // NPC đọc từ npcs.json (tên, ô đứng, điều kiện có mặt).
+  for (const n of villageNpcs(content, who)) add({ id: `npc_${n.id}`, kind: 'npc', tx: n.at![0], ty: n.at![1], npcId: n.id });
+  for (const d of VILLAGE_DECOS) if (!who || who.flags[`deco:${d.id}`]) add({ id: `deco_${d.id}`, kind: 'deco', tx: d.tx, ty: d.ty, data: { deco: d.id } });
   // Năm cổng vùng ở rìa (màu theo vùng).
   add({ id: 'gate_forest', kind: 'gate', tx: cx, ty: 1, regionId: 'forest' });
   add({ id: 'gate_crystal_mine', kind: 'gate', tx: W - 2, ty: cy, regionId: 'crystal_mine' });

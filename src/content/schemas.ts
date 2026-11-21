@@ -32,7 +32,11 @@ export type SlotId = z.infer<typeof SlotId>;
 export const RarityId = z.enum(['common', 'uncommon', 'rare', 'legendary', 'mythic']);
 export type RarityId = z.infer<typeof RarityId>;
 
-export const MetaSchema = z.object({ contentVersion: z.number().int().positive() });
+export const MetaSchema = z.object({
+  contentVersion: z.number().int().positive(),
+  /** Mã bật "Chế độ kiểm thử" (cheat) trong Cài đặt — phụ huynh/nhóm kiểm thử đổi được. */
+  cheatUnlockCode: z.string().min(3).default('MECUNG'),
+});
 
 export const ProgressionSchema = z.object({
   maxLevel: z.number().int().min(1),
@@ -43,7 +47,42 @@ export const ProgressionSchema = z.object({
   speedBonusPerMilestone: z.number(),
   /** Trần hệ số tốc độ từ cấp + trang bị + hiệu ứng (Input 4.2: có trần cấu hình). */
   speedMaxMultiplier: z.number().min(1),
-  skillUnlocks: z.array(z.object({ level: z.number().int(), unlock: z.string() })),
+  /** Mốc mở: đủ cấp; gói I/II/III còn cần xong nghi thức cốt truyện `story` (bible v1.2 mục 4.3, 7.3). */
+  skillUnlocks: z.array(z.object({ level: z.number().int(), unlock: z.string(), story: z.string().optional() })),
+  /** Nội tại đi kèm mỗi gói kỹ năng (cộng dồn khi đã mở gói): mỗi dòng = một modifier chỉ số. */
+  passives: z
+    .array(
+      z.object({
+        classId: ClassId,
+        unlock: z.string(),
+        name: z.string(),
+        desc: z.string(),
+        mods: z.array(z.object({ stat: z.enum(['hp', 'mana', 'atk', 'def', 'speed']), kind: z.enum(['flat', 'pct']), value: z.number() })),
+      }),
+    )
+    .default([]),
+  /** Sách kỹ năng (Docs/product/PROPOSAL-SACH.md, đã chốt 2026-10-24): trang → bậc, sách → biến thể, bậc 3 → ô Ấn (chế từ mảnh boss). */
+  skillBooks: z.object({
+    /** Số trang để lên bậc 2, bậc 3. */
+    tierCost: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
+    /** Mỗi bậc trên 1: giảm hồi chiêu (tỉ lệ) và tăng hiệu lực (tỉ lệ). */
+    tierCdr: z.number().min(0).max(0.5),
+    tierPower: z.number().min(0).max(1),
+    /** Đổi trang lấy sách biến thể (lưới an toàn). */
+    pagesPerBook: z.number().int().min(1),
+    rune: z.object({ shards: z.number().int().min(0), badges: z.number().int().min(0) }),
+    runes: z.array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        desc: z.string(),
+        /** Thêm vào params kỹ năng (cộng). */
+        add: z.record(z.string(), z.number()).default({}),
+        /** Nhân params/manaCost (khóa "manaCost" hợp lệ). */
+        mul: z.record(z.string(), z.number()).default({}),
+      }),
+    ),
+  }),
 });
 export type Progression = z.infer<typeof ProgressionSchema>;
 
@@ -117,6 +156,8 @@ export const EnemySchema = z.object({
   behavior: z.string(),
   /** Atlas sprite (manifest); null = hình tạm. */
   atlas: z.string().nullable(),
+  /** Tô màu hình tạm khi chưa có atlas. */
+  tint: z.number().int().optional(),
   radius: z.number().positive(),
   speed: z.number().positive(),
   chaseSpeed: z.number().positive(),
@@ -142,9 +183,40 @@ export const EnemySchema = z.object({
     projectileRadius: z.number().optional(),
     projectileRangeTiles: z.number().optional(),
     keepDistanceTiles: z.number().optional(),
+    /** Đòn riêng vùng 2–5 (sim/enemyAttacks.ts): bán kính vùng (ô), số viên & góc quạt, nhịp loạt bắn, bề rộng tia,
+     *  thời gian vùng còn lại (mây bào tử) & hệ số chậm. */
+    radiusTiles: z.number().optional(),
+    count: z.number().int().optional(),
+    spreadDeg: z.number().optional(),
+    burstMs: z.number().int().optional(),
+    beamWidth: z.number().optional(),
+    lingerMs: z.number().int().optional(),
+    slowMul: z.number().optional(),
     knockback: z.number(),
   }),
-  shield: z.object({ frontArcDeg: z.number(), openMs: z.number().int() }).optional(),
+  /**
+   * Giáp trước. `deflect` (M4): "glance" = đạn anh hùng trúng mặt trước bật lệch sang bên, vô hại (Golem Khiên Lăng Kính);
+   * "mirror" = mai gương dội đạn ngược về phía bắn, chậm + có vùng báo (Rùa Long Vảy Gương) — `reflectMul` × tấn công quái,
+   * `reflectSpeedMul` × tốc độ đạn gốc. Vắng = chỉ chặn (KENG).
+   */
+  shield: z
+    .object({
+      frontArcDeg: z.number(),
+      openMs: z.number().int(),
+      deflect: z.enum(['glance', 'mirror']).optional(),
+      reflectMul: z.number().min(0).optional(),
+      reflectSpeedMul: z.number().positive().max(1).optional(),
+      /**
+       * Độ khó Khó/Rất khó (mê cung có nhiệm vụ độ khó đó): mai gương chỉ dội loại đạn liệt kê theo ngày/đêm; loại khác xuyên mai và trúng thường.
+       * Vắng = dội mọi đạn như bình thường. Loại đạn: physical (cung, súng…), magic (gậy phép, trượng).
+       */
+      hard: z.object({ day: z.array(z.enum(['physical', 'magic'])), night: z.array(z.enum(['physical', 'magic'])) }).optional(),
+    })
+    .optional(),
+  /** Quái hỗ trợ: phủ khiên 1 đòn (ward) / vòng hồi máu (heal) / tia sửa chữa 1 đồng đội (repair). Không gây sát thương. */
+  support: z
+    .object({ kind: z.enum(['ward', 'heal', 'repair']), radiusTiles: z.number().positive(), chargeMs: z.number().int(), intervalMs: z.number().int(), healPct: z.number().optional() })
+    .optional(),
 });
 export type EnemyDef = z.infer<typeof EnemySchema>;
 
@@ -159,6 +231,61 @@ const meleeSwing = z.object({
   /** Hệ số sát thương so với chỉ số Tấn công [cân bằng]. */
   damageMul: z.number().positive(),
 });
+
+/**
+ * Cân bằng theo số người (Docs/platform/MULTIPLAYER.md §A): một hàng cho mỗi n = 1, 2, 3; MỌI trường bắt buộc.
+ * n = 1 là hàng đơn vị (nhân 1, trần tắt) — chơi một mình giống bit trước khi có bảng này.
+ * Áp dụng lúc dựng màn bằng `World.partyN` / `resolveLevel(…, partyN)`.
+ */
+export const PartyScaleRow = z.object({
+  // --- quái thường
+  enemyCountMul: z.number().positive(),
+  /** Cộng vào số quái tối đa mỗi nhóm. */
+  groupSizeAdd: z.number().int().min(0),
+  enemyHpMul: z.number().positive(),
+  enemyDamageMul: z.number().positive(),
+  /** Nhân quãng hồi chiêu đòn quái (> 1 = đánh thưa hơn). */
+  enemyCooldownMul: z.number().positive(),
+  /** Nhân số quái canh lồng/nhiệm vụ. */
+  guardCountMul: z.number().positive(),
+  /** Trần số quái mỗi màn (điện thoại tầm trung làm host); null = không giới hạn. */
+  enemyCapLevel: z.number().int().positive().nullable(),
+  // --- ổ sinh quái
+  spawnerAliveMax: z.number().int().positive(),
+  spawnerTotalMax: z.number().int().positive(),
+  spawnerIntervalMul: z.number().positive(),
+  // --- địa hình
+  hazardRateMul: z.number().positive(),
+  trapChanceMul: z.number().positive(),
+  mazeSizeMul: z.number().positive(),
+  cellSizeAdd: z.number().int().min(0),
+  /** Bề rộng tối thiểu của lối nối thường (ô); cửa khóa vẫn 1 ô. */
+  corridorWidthMin: z.number().int().min(1).max(3),
+  mergeChanceMul: z.number().positive(),
+  // --- boss
+  bossHpMul: z.number().positive(),
+  bossDamageMul: z.number().positive(),
+  /** Nhân quãng nghỉ giữa các đòn boss (< 1 = đánh dày hơn). */
+  bossRestMul: z.number().positive(),
+  /** Số quái phụ boss gọi ở giai đoạn 2 (0 = giữ luật cũ: chỉ Rất khó). */
+  bossAdds: z.number().int().min(0),
+  /** Số mẫu đòn phối hợp thêm (0 hoặc 1: mỗi boss có đúng một mẫu riêng, `boss/partyPatterns.ts`). */
+  bossExtraPatterns: z.number().int().min(0).max(1),
+  // --- bảo hiểm
+  /** Một đòn tối đa bấy nhiêu % máu tối đa của người bị đánh (1 = tắt). */
+  maxHitPct: z.number().positive().max(1),
+  // --- luật đội (trước đây hằng trong party.ts)
+  downedMs: z.number().int().positive(),
+  reviveChannelMs: z.number().int().positive(),
+  reviveHpPct: z.number().min(0).max(1),
+  riseHpPct: z.number().min(0).max(1),
+  reviveIframesMs: z.number().int().min(0),
+  helpRangeTiles: z.number().positive(),
+  helpCooldownMs: z.number().int().min(0),
+  tauntMul: z.number().min(1),
+  stickyMs: z.number().int().min(0),
+});
+export type PartyScaleRowDef = z.infer<typeof PartyScaleRow>;
 
 export const CombatSchema = z.object({
   /** Mọi đòn quái phải báo trước ít nhất chừng này (Docs/PLAN 4.5) — kiểm khi nạp nội dung. */
@@ -201,6 +328,41 @@ export const CombatSchema = z.object({
   ),
   shieldBlock: z.object({ frontArcDeg: z.number(), damageTaken: z.number().min(0).max(1) }),
   manaRegenPerSec: z.number().min(0),
+  /**
+   * Chỉ số phụ + hiệu ứng 6 món bộ nghề trong sim (Docs/balance/BALANCE.md "Chỉ số phụ & hiệu ứng bộ"):
+   * trần giảm hồi chiêu / giảm mana / tăng sát thương đạn; khiên định kỳ giữ bao lâu; phép hỗ trợ (sao rơi) mạnh bao nhiêu × atk × value, tầm tìm quái.
+   */
+  gear: z
+    .object({
+      cdrCap: z.number().min(0).max(0.8).default(0.4),
+      skillCostCap: z.number().min(0).max(0.8).default(0.5),
+      rangedDamageCap: z.number().min(0).default(1),
+      manaRegenCap: z.number().min(0).default(6),
+      shieldMs: z.number().int().positive().default(5000),
+      pierceMinMul: z.number().min(0).max(1).default(0.3),
+      bonusSpellAtkMul: z.number().min(0).default(4),
+      bonusSpellRangeTiles: z.number().positive().default(7),
+      bonusSpellRadiusTiles: z.number().positive().default(0.9),
+    })
+    .prefault({}),
+  /** Ngày đêm (Input 9.1) ở vùng có hasDayNight: độ dài pha, thời gian co/giãn tầm nhìn, bán kính nhìn (ô). Vắng → mặc định trong sim/vision. */
+  dayNight: z
+    .object({
+      dayMs: z.number().int().positive(),
+      nightMs: z.number().int().positive(),
+      transitionMs: z.number().int().min(0),
+      dayRadius: z.number().positive(),
+      nightRadius: z.number().positive(),
+      warnMs: z.number().int().min(0),
+    })
+    .refine((d) => d.transitionMs <= Math.min(d.dayMs, d.nightMs), { message: 'transitionMs không được dài hơn dayMs/nightMs' })
+    .optional(),
+  /** Hệ số chỉ số boss theo id (cân bằng cấp 10–50, Docs/balance/BALANCE.md): nhân lên HP/Tấn công/Phòng thủ gốc trong sim/boss. Vắng = ×1. */
+  bossScale: z
+    .record(z.string(), z.object({ hp: z.number().positive().default(1), atk: z.number().positive().default(1), def: z.number().positive().default(1) }))
+    .default({}),
+  /** Cân bằng theo số người (khóa "1" "2" "3"). */
+  partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),
 });
 export type CombatDef = z.infer<typeof CombatSchema>;
 export type RangedKind = keyof CombatDef['ranged'];
@@ -220,6 +382,8 @@ export const SkillSchema = z.object({
   behavior: z.string(),
   params: z.record(z.string(), z.union([z.number(), z.string()])),
   desc: z.string(),
+  /** Dạng biến thể (Sách biến thể, Docs/product/PROPOSAL-SACH.md): id kỹ năng gốc cùng phím/gói. Chỉ dùng khi người chơi chọn dạng này. */
+  variantOf: z.string().optional(),
 });
 export type SkillDef = z.infer<typeof SkillSchema>;
 
@@ -251,6 +415,10 @@ export const ItemTemplateSchema = z.object({
   maxLevel: z.number().int().min(1),
   /** Chỉ là đầu ra công thức — không rơi, không bán ở quầy ngẫu nhiên. */
   craftOnly: z.boolean(),
+  /** Chỉ nhận qua quà mốc nhiệm vụ (Vũ Khí Dẫn Lối) — không rơi, không bán, không craft. */
+  questOnly: z.boolean().default(false),
+  /** Khung icon riêng trong atlas icons_items (vd bộ vùng `set_<setId>_<slot>`); thiếu → icon theo loại vũ khí / ô. */
+  icon: z.string().optional(),
 });
 export type ItemTemplate = z.infer<typeof ItemTemplateSchema>;
 
@@ -293,7 +461,10 @@ export type SetEffect = z.infer<typeof SetEffectSchema>;
 export const EquipmentSetSchema = z.object({
   id: z.string(),
   name: z.string(),
-  classAffinity: ClassId,
+  /** Bộ nghề (quà mốc/rương "món bộ" chọn theo nghề). Bộ vùng không có. */
+  classAffinity: ClassId.optional(),
+  /** Bộ vùng (B10): rơi/rèn ở vùng này; boss vùng có `loot.boss.regionSetChance` ra món bộ vùng. */
+  regionId: z.string().optional(),
   slots: z.array(SlotId).min(2),
   bonuses: z.array(z.object({ pieces: z.number().int().min(1), text: z.string(), effects: z.array(SetEffectSchema).min(1) })),
 });
@@ -345,6 +516,10 @@ export const LootSchema = z.object({
     badgesPerCore: z.number().int().min(1),
     coreChance: z.number().min(0).max(1),
     bonusEquipChance: z.number().min(0).max(1),
+    /** Mảnh cộng thêm mỗi vùng sau Rừng (vùng thứ i: + (i − 1) × giá trị) — công thức vùng sau đắt hơn. */
+    shardsPerRegion: z.number().int().min(0).default(0),
+    /** Xác suất món bảo đảm của boss là một món bộ vùng (sets.json có regionId). */
+    regionSetChance: z.number().min(0).max(1).default(0),
   }),
   treasure: z.object({ expMultiplier: z.number().positive(), goldMultiplier: z.number().positive() }),
 });
@@ -377,8 +552,33 @@ export const RecipeSchema = z.object({
   /** Phí = feeRate × giá mua tham chiếu của món (làm tròn lên). */
   feeRate: z.number().min(0),
   unlockText: z.string(),
+  /** Cờ mở công thức (mặc định "recipe:<id>"). Nhiều công thức một vùng dùng chung cờ nhiệm vụ SQ-REN. */
+  unlockFlag: z.string().optional(),
 });
 export type RecipeDef = z.infer<typeof RecipeSchema>;
+
+// ---------------------------------------------------------------- Nhiệm vụ cốt truyện (Story/02_de_cuong_150_trang.md)
+export const StageType = z.enum(['defeat', 'light', 'visit', 'pickup', 'rescue', 'clue', 'elite', 'treasure', 'escort', 'boss', 'skill', 'rotate', 'sequence', 'spawner', 'anchor']);
+export type StageType = z.infer<typeof StageType>;
+
+export const StoryStageSchema = z.object({
+  type: StageType,
+  /** Câu mục tiêu hiện trên HUD. */
+  label: z.string(),
+  /** Số lượng (đèn, quái, điểm tương tác, điểm dừng…). */
+  target: z.number().int().min(1),
+  /** Chỉ số các bước phải xong trước (chỉ gạt/nhặt/mở được sau khi các bước đó xong). */
+  after: z.array(z.number().int().min(0)).optional(),
+  /** Số quái canh quanh mỗi vật thể (rescue/pickup). */
+  guards: z.number().int().min(0).optional(),
+  /** Loại điểm tương tác (nhãn/biểu tượng): lever, latch, station, post, mirror… */
+  mark: z.string().optional(),
+  /** Bước xoay: số nấc mỗi vật (gương 4, ghi ray 2, mặt số 16…). */
+  states: z.number().int().min(2).max(24).optional(),
+  /** Bước xoay: nấc đích cố định (vd mặt số ô 13); vắng = mỗi vật một đích theo ký hiệu. */
+  goal: z.number().int().min(0).optional(),
+});
+export type StoryStage = z.infer<typeof StoryStageSchema>;
 
 export const QuestDifficulty = z.enum(['medium', 'hard', 'very_hard']);
 export type QuestDifficulty = z.infer<typeof QuestDifficulty>;
@@ -394,12 +594,24 @@ export const QuestTemplateSchema = z.object({
   goal: z.string(),
   hint: z.string(),
   variants: z.object({ medium: questVariant, hard: questVariant, very_hard: questVariant }),
+  /** Hợp đồng nhiều bước (bible v1.2 mục 10): mỗi độ khó một chuỗi bước như nhiệm vụ cốt truyện; thưởng khi xong cả chuỗi. */
+  stages: z.object({ medium: z.array(StoryStageSchema).min(1), hard: z.array(StoryStageSchema).min(1), very_hard: z.array(StoryStageSchema).min(1) }).optional(),
 });
 export type QuestTemplate = z.infer<typeof QuestTemplateSchema>;
 
 export const QuestsSchema = z.object({
-  difficulties: z.array(z.object({ id: QuestDifficulty, name: z.string(), rewardMul: z.number().positive() })).length(3),
-  reward: z.object({ exp: z.object({ base: z.number(), perLevel: z.number() }), gold: z.object({ base: z.number(), perLevel: z.number() }) }),
+  /** rewardMul = hệ số EXP, goldMul = hệ số vàng theo độ khó (bible 8.2). */
+  difficulties: z.array(z.object({ id: QuestDifficulty, name: z.string(), rewardMul: z.number().positive(), goldMul: z.number().positive() })).length(3),
+  /** Hợp đồng lặp (bible 10): vàng = goldShare × floor10(G(L) × goldMul), G(L) = a + bL + cL²;
+   *  EXP = expShare × floor10(expRate × EXP_lên_cấp(L) × rewardMul). L = cấp màn (kẹp trong vùng). */
+  reward: z.object({
+    goldShare: z.number().positive(),
+    expShare: z.number().positive(),
+    expRate: z.number().positive(),
+    gold: z.object({ a: z.number(), b: z.number(), c: z.number() }),
+    /** Trang sách kỹ năng theo độ khó cho các mẫu có thưởng "sách" trong bảng RQ (bible 10; Docs/product/PROPOSAL-SACH.md). */
+    pages: z.object({ templates: z.array(z.string()), byDifficulty: z.record(QuestDifficulty, z.number().int().min(0)) }).optional(),
+  }),
   templates: z.array(QuestTemplateSchema),
   workshop: z.object({
     id: z.string(),
@@ -410,3 +622,148 @@ export const QuestsSchema = z.object({
   }),
 });
 export type QuestsConfig = z.infer<typeof QuestsSchema>;
+
+
+
+export const StoryGrantsSchema = z.object({
+  flags: z.array(z.string()).optional(),
+  /** Khóa vật phẩm đếm → số lượng, dạng "mat:moss_shard" / "use:potion_hp". */
+  stacks: z.record(z.string(), z.number().int().positive()).optional(),
+  /** Trang bị mốc: mỗi slot một món hợp nghề. */
+  gear: z.object({ rarity: z.string(), level: z.number().int().min(1), slots: z.array(z.string()).min(1) }).optional(),
+  /** Quà mốc tuyến chính (bible v1.2 mục 7.1): vũ khí Dẫn Lối theo nghề + món bộ của nghề (`set`) + món thường (`other`), cấp/độ hiếm cố định. */
+  milestone: z
+    .object({
+      level: z.number().int().min(1).max(50),
+      rarity: z.string(),
+      /** Tên phiên bản (Mầm Sáng, Rễ Bền…) — hiện sau tên món. */
+      title: z.string(),
+      set: z.array(z.string()).default([]),
+      other: z.array(z.string()).default([]),
+    })
+    .optional(),
+  /** "Rương chọn 1 món": tặng 1 món hợp nghề ở slot ngẫu nhiên. */
+  chest: z
+    .object({
+      rarity: z.string(),
+      level: z.number().int().min(1),
+      /** Lựa chọn hiện cho người chơi (bible 8.2: hiện rõ, chỉ nhận một): ô trang bị, `set:<ô>` (món bộ của nghề),
+       *  `missing` (ô đang trống), `pages:<n>` (trang sách kỹ năng), `book:<id>` (sách biến thể). */
+      options: z.array(z.string()).optional(),
+    })
+    .optional(),
+  /** Trang sách kỹ năng (chưa có vật phẩm trong game — ghi nhận cờ `pages`). */
+  pages: z.number().int().min(0).optional(),
+  note: z.string().optional(),
+});
+
+export const StoryQuestSchema = z.object({
+  id: z.string(),
+  /** main = tuyến chính tăng cấp; side = phụ có truyện; epilogue = kết truyện (EP01, chơi ở làng). */
+  kind: z.enum(['main', 'side', 'epilogue']),
+  chapter: z.number().int().min(1).max(10),
+  /** Tập truyện tranh tương ứng (vd "1.0", "2.3"). */
+  episode: z.string(),
+  region: z.string(),
+  title: z.string(),
+  /** NPC giao/nhận (mã NPC trong dialogues). */
+  giver: z.string(),
+  minLevel: z.number().int().min(1).max(50),
+  prereq: z.array(z.string()),
+  exp: z.number().int().min(0),
+  gold: z.number().int().min(0),
+  steps: z.array(z.string()).min(1),
+  rewardText: z.string().optional(),
+  /** Câu hướng dẫn người chơi nguyên văn từ bible (player_guidance). */
+  guide: z.string().optional(),
+  stages: z.array(StoryStageSchema).min(1),
+  grants: StoryGrantsSchema,
+});
+export type StoryQuest = z.infer<typeof StoryQuestSchema>;
+
+export const StoryLineSchema = z.object({ who: z.string(), text: z.string() });
+export type StoryLine = z.infer<typeof StoryLineSchema>;
+export const StoryDialogueSchema = z.object({ intro: z.array(StoryLineSchema), outro: z.array(StoryLineSchema) });
+
+export const StorySchema = z.object({
+  quests: z.array(StoryQuestSchema),
+  /** Lời thoại theo mã nhiệm vụ (chưa có → dùng tóm tắt mặc định). */
+  dialogues: z.record(z.string(), StoryDialogueSchema).default({}),
+  npcs: z.record(z.string(), z.object({ name: z.string(), role: z.string() })).default({}),
+});
+export type StoryConfig = z.infer<typeof StorySchema>;
+
+/** NPC (tên/vai đọc từ `npcs.json` → đổi tên không cần sửa code). `id` = mã sprite/ô trong làng, `storyId` = mã người nói trong story.json. */
+export const NpcSchema = z.object({
+  id: z.string(),
+  storyId: z.string().optional(),
+  name: z.string().min(1),
+  role: z.string().default(''),
+  /** Nhãn ngắn dưới tên ở làng ("Cửa hàng", "Nhiệm vụ vùng"…); rỗng = chỉ tên. */
+  label: z.string().default(''),
+  /** Bấm E làm gì: shop/craft/board/help/bag/pet; `region` = trạm nhiệm vụ vùng (nhận nhiệm vụ của NPC này); `none` = không đứng ở làng. */
+  service: z.enum(['shop', 'craft', 'board', 'help', 'bag', 'pet', 'region', 'none']),
+  /** Vùng của trạm (NPC chỉ có mặt ở làng khi vùng đã mở). */
+  region: z.string().optional(),
+  /** Cờ cần có để NPC xuất hiện (vd Gấu Rêu sau khi được thanh tẩy). */
+  requires: z.string().optional(),
+  /** Ô đứng trong làng. */
+  at: z.tuple([z.number().int(), z.number().int()]).optional(),
+});
+export type NpcDef = z.infer<typeof NpcSchema>;
+
+/** Pet đồng hành: chức năng cốt lõi như nhau, khác cách di chuyển (số liệu [cân bằng]). */
+export const PetDefSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1),
+  move: z.string(),
+  color: z.string(),
+  speed: z.number().positive(),
+  /** Bán kính vùng sáng (ô). */
+  light: z.number().positive(),
+  /** Bay xuyên góc tường (không va chạm). */
+  flies: z.boolean(),
+  /** Vị trí muốn đứng so với anh hùng (ô): lệch ngang / lùi sau (âm = bay phía trước). */
+  side: z.number(),
+  behind: z.number(),
+  /** Đỉnh đầu so với điểm neo sprite (px) — chỗ đặt phụ kiện ngoại hình. */
+  headY: z.number().default(-52),
+});
+export type PetDef = z.infer<typeof PetDefSchema>;
+
+export const PetsSchema = z.object({
+  minLevel: z.number().int().min(1),
+  pets: z.array(PetDefSchema).min(1),
+  /** Ngoại hình pet (phần thưởng nhiệm vụ PET): mở bằng cờ, áp lên mọi pet. */
+  skins: z.array(z.object({ id: z.string(), name: z.string(), tint: z.string(), flag: z.string() })),
+});
+export type PetsConfig = z.infer<typeof PetsSchema>;
+
+/** Đợt 3A: Sổ Quái (ngưỡng tem), Tí Tách lớn lên (điểm chiến công → 3 chặng), rèn theo nhịp (cửa sổ thời gian). Thuần trang trí. */
+export const AlbumSchema = z.object({
+  stickers: z.object({
+    /** Số quái cùng loại hạ để có tem thường. */
+    normalKills: z.number().int().min(1),
+    /** Số tinh anh cùng loại hạ để tem viền vàng. */
+    eliteKills: z.number().int().min(1),
+    /** Số lần thanh tẩy boss để có tem mắt xanh. */
+    bossPurify: z.number().int().min(1),
+  }),
+  petGrowth: z.object({
+    /** Điểm chiến công: mỗi lần thanh tẩy boss / hoàn thành nhiệm vụ phụ khi đang đi cùng pet. */
+    bossPoints: z.number().int().min(1),
+    questPoints: z.number().int().min(1),
+    /** Điểm cần cho chặng 1, 2, 3 (tăng dần). */
+    stageAt: z.tuple([z.number().int().min(1), z.number().int().min(1), z.number().int().min(1)]),
+  }),
+  forge: z.object({
+    beats: z.number().int().min(1).max(5),
+    /** Thời gian vòng sáng thu lại vào mục tiêu. */
+    closeMs: z.number().int().min(300),
+    /** Nghỉ giữa hai nhịp. */
+    gapMs: z.number().int().min(0),
+    /** Chạm lệch ≤ cửa sổ này (mỗi phía) là "chuẩn" — rộng cho bé 5 tuổi. */
+    windowMs: z.number().int().min(100),
+  }),
+});
+export type AlbumConfig = z.infer<typeof AlbumSchema>;

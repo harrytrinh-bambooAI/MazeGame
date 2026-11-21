@@ -1,6 +1,7 @@
 import { getContent, type ClassId } from '@/content';
 import { skillsFor } from '@/domain/character/skills';
 import { baseStats } from '@/domain/character/stats';
+import { referenceHeroStats } from '@/domain/testing/heroes';
 import { Bot } from './bot';
 import type { HeroWeapon } from './hero';
 import { parseAsciiLevel } from './level';
@@ -106,7 +107,7 @@ describe('3 nghề đều qua được mê cung Rừng (bot)', () => {
       const times: number[] = [];
       for (let i = 0; i < 8; i++) {
         const g = generateMaze({ id: 'c', regionId: 'forest', seed: `cls-${i}`, level: 2, params: REGION_MAZE_PARAMS.forest! });
-        const w = new World(g.level, content, { seed: `x${i}`, heroStats: baseStats(content.classes.get(cls)!, content.progression, 2) });
+        const w = new World(g.level, content, { seed: `x${i}`, heroStats: referenceHeroStats(content, cls, 2, 'common') });
         w.hero.weapon = weapon;
         w.hero.hasShield = shield;
         const bot = new Bot(w);
@@ -128,7 +129,7 @@ describe('3 nghề đều qua được mê cung Rừng (bot)', () => {
 });
 
 describe('pet', () => {
-  for (const kind of ['drone', 'fox', 'turtle'] as const) {
+  for (const kind of content.pets.pets.map((p) => p.id)) {
     it(`${kind}: bám theo qua mê cung, cộng vùng sáng, báo bí mật`, () => {
       const g = generateMaze({ id: 'p', regionId: 'forest', seed: `pet-${kind}`, level: 2, params: REGION_MAZE_PARAMS.forest! });
       const w = new World(g.level, content, { seed: 'x', heroStats: baseStats(content.classes.get('guardian')!, content.progression, 10), petId: kind });

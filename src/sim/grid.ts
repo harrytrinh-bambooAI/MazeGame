@@ -8,6 +8,8 @@ export const Tile = {
   Door: 2,
   /** Chắn bởi cơ chế vùng (cửa pha lê, cầu gãy, tường đổi chỗ…) — đặc, module tự vẽ & tự mở. */
   Gate: 3,
+  /** Hố / nước (cầu sập…) — không đi qua được nhưng nhìn và bắn xuyên qua được. */
+  Pit: 4,
 } as const;
 export type TileKind = (typeof Tile)[keyof typeof Tile];
 
@@ -42,6 +44,12 @@ export class Grid {
     return this.get(tx, ty) !== Tile.Floor;
   }
 
+  /** Chắn tầm nhìn / đạn (hố thì không). */
+  blocksSight(tx: number, ty: number): boolean {
+    const t = this.get(tx, ty);
+    return t !== Tile.Floor && t !== Tile.Pit;
+  }
+
   /** Ô có phải tường thật (không tính cửa) — dùng cho ghép hình tường. */
   isWall(tx: number, ty: number): boolean {
     return this.get(tx, ty) === Tile.Wall;
@@ -60,20 +68,20 @@ export class Grid {
    * trượt dọc tường và tự lách qua góc. Chia bước nhỏ để không xuyên tường khi đi nhanh.
    * Trả về true nếu có chạm tường.
    */
-  moveCircle(pos: Vec, r: number, dx: number, dy: number): boolean {
+  moveCircle(pos: Vec, r: number, dx: number, dy: number, solid?: (tx: number, ty: number) => boolean): boolean {
     const dist = Math.hypot(dx, dy);
     const steps = Math.max(1, Math.ceil(dist / (r * 0.5)));
     let hit = false;
     for (let i = 0; i < steps; i++) {
       pos.x += dx / steps;
       pos.y += dy / steps;
-      if (this.resolve(pos, r)) hit = true;
+      if (this.resolve(pos, r, solid)) hit = true;
     }
     return hit;
   }
 
-  /** Đẩy hình tròn ra khỏi mọi ô đặc chồng lấn. */
-  resolve(pos: Vec, r: number): boolean {
+  /** Đẩy hình tròn ra khỏi mọi ô đặc chồng lấn (`solid` = luật ô đặc riêng, vd. anh hùng trên cầu tầng trên). */
+  resolve(pos: Vec, r: number, solid?: (tx: number, ty: number) => boolean): boolean {
     let hit = false;
     for (let iter = 0; iter < 3; iter++) {
       let moved = false;
@@ -83,7 +91,7 @@ export class Grid {
       const y1 = Grid.tileOf(pos.y + r);
       for (let ty = y0; ty <= y1; ty++) {
         for (let tx = x0; tx <= x1; tx++) {
-          if (!this.isSolid(tx, ty)) continue;
+          if (solid ? !solid(tx, ty) : !this.isSolid(tx, ty)) continue;
           const left = tx * TILE;
           const top = ty * TILE;
           const cx = Math.max(left, Math.min(pos.x, left + TILE));
@@ -118,8 +126,8 @@ export class Grid {
     return hit;
   }
 
-  /** Có nhìn thẳng được từ a tới b không (ô đặc chặn). Duyệt ô theo DDA. */
-  lineOfSight(ax: number, ay: number, bx: number, by: number): boolean {
+  /** Có nhìn thẳng được từ a tới b không (ô đặc chặn; `walk` = tính cả hố là chặn). Duyệt ô theo DDA. */
+  lineOfSight(ax: number, ay: number, bx: number, by: number, walk = false): boolean {
     let tx = Grid.tileOf(ax);
     let ty = Grid.tileOf(ay);
     const ex = Grid.tileOf(bx);
@@ -141,7 +149,7 @@ export class Grid {
         tMaxY += tDeltaY;
         ty += stepY;
       }
-      if (this.isSolid(tx, ty)) return false;
+      if (walk ? this.isSolid(tx, ty) : this.blocksSight(tx, ty)) return false;
     }
     return false;
   }
@@ -154,9 +162,9 @@ export class Grid {
     const ox = (-dy / len) * r * 0.9;
     const oy = (dx / len) * r * 0.9;
     return (
-      this.lineOfSight(a.x, a.y, b.x, b.y) &&
-      this.lineOfSight(a.x + ox, a.y + oy, b.x + ox, b.y + oy) &&
-      this.lineOfSight(a.x - ox, a.y - oy, b.x - ox, b.y - oy)
+      this.lineOfSight(a.x, a.y, b.x, b.y, true) &&
+      this.lineOfSight(a.x + ox, a.y + oy, b.x + ox, b.y + oy, true) &&
+      this.lineOfSight(a.x - ox, a.y - oy, b.x - ox, b.y - oy, true)
     );
   }
 }

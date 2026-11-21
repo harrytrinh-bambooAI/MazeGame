@@ -4,8 +4,11 @@
 //   pet_turtle — Rùa Pha Lê Hộ Tống · lơ lửng bằng 4 động cơ phản lực, mai pha lê tím #C08BFF/#8E52F0
 // Khung 128×128, neo chân/bóng (64,112). Hướng side = nhìn phải. Mắt pet luôn cyan (quái mắt đỏ).
 // Clip: idle 8·8 lặp · move 8·12 lặp · alert 6·12 (chỉ down, "!" hiện từ khung 3) · beam 6·12 {3: release}.
+//   pet_titach — Tí Tách · đốm sáng có mặt, 2 cánh lá cơ khí gân cyan (story bible "Đốm sáng có mặt, cánh như hai chiếc lá")
+// Thêm atlas icon pet_skins: phụ kiện skin đặt lên đầu MỌI pet (skin_leaf/mist/gear/sunmoon) — xem cuối file.
 // Chạy: node art/src/pets.mjs
 import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, gOp, ngon, star, mix, writeArt, cleanDir, nn } from './lib.mjs';
+import { mechLeaf, skinMotif, SKINS } from './collectibles.mjs';
 
 const GROUND = 112;
 const CX = 64;
@@ -442,10 +445,83 @@ const TURTLE = {
   xf: 'translate(0 -6)', // lơ lửng cao hơn để bóng tách khỏi thân
 };
 
+// =====================================================================
+// 4. Tí Tách — đốm sáng bay (thân ~y 58–82), 2 cánh lá cơ khí, tia sáng xoay quanh lõi
+// =====================================================================
+const TITACH = {
+  atlas: 'pet_titach',
+  light: C.gold,
+  hover: 68,
+  shadowRx: 11,
+  i: 0,
+  body(s, f, p) {
+    const out = [];
+    const y0 = this.hover + p.bob;
+    const fl = p.flap * 12 - p.combat * 22;
+    const core = p.flash || p.beam ? C.white : C.gold;
+    const coreD = p.flash || p.beam ? '#FFF6C8' : '#E0A800';
+    out.push(s.glow(64, y0, 30 + p.charge * 8, C.gold, 0.5 + p.charge * 0.3));
+    out.push(s.glow(64, y0, 18, C.cyan, 0.35));
+    // tia sáng 4 cánh xoay chậm sau lõi
+    out.push(poly(star(64, y0, 23 + p.charge * 5, 4.5, 4, -90 + this.i * 11), '#FFF1A8', { sw: 0, op: 0.9 }));
+    out.push(poly(star(64, y0, 15 + p.charge * 3, 3, 4, -45 + this.i * 11), C.cyan, { sw: 0, op: 0.7 }));
+    // vệt tia lửa khi bay
+    if (p.phase != null) {
+      const back = f === 'side' ? [-1, 0] : f === 'down' ? [0, -1] : [0, 1];
+      for (const [k, r] of [[1, 2.4], [2, 1.7], [3, 1.1]]) {
+        const ph = Math.sin(p.phase + k) * 3;
+        out.push(circle(64 + back[0] * (14 + k * 7) + (back[0] ? 0 : ph), y0 + back[1] * (12 + k * 6) + (back[0] ? ph : 0), r, k % 2 ? C.gold : C.cyan, { op: 1 - k * 0.22 }));
+      }
+    }
+    const leafL = (ang, len = 24) => mechLeaf(57, y0 - 2, len, 11, ang, '#5FCB6E', C.cyan, 2.4);
+    const leafR = (ang, len = 24) => mechLeaf(71, y0 - 2, len, 11, ang, '#3FAF5E', C.cyan, 2.4);
+    const orb = () => {
+      const o = ngon(64, y0, 12.5, 8, -67.5);
+      return poly(o, core, { sw: 3 }) + poly([o[0], o[1], o[2], o[3], o[4]].map(([x, y]) => [x, y]), coreD, { sw: 0, op: 0.55 }) +
+        poly(o, 'none', { sw: 3 }) + line(57, y0 - 7, 61, y0 - 10, C.white, 1.8);
+    };
+    // mầm lá ăng-ten trên đỉnh
+    const sprout = (x) => line(x, y0 - 12, x + 1, y0 - 18, C.ink, 3) + mechLeaf(x + 1, y0 - 18, 9, 4, -60, C.lime, '#E8FFD0', 1.6);
+    if (f === 'down' || f === 'up') {
+      const front = f === 'down';
+      const wings = leafL(200 - fl) + leafR(-20 + fl) + mechLeaf(58, y0 + 4, 14, 5, 150 - fl * 0.5, '#2F8F4E', C.cyan, 1.8) + mechLeaf(70, y0 + 4, 14, 5, 30 + fl * 0.5, '#1F5F38', C.cyan, 1.8);
+      if (front) out.push(wings);
+      out.push(sprout(64), orb());
+      if (front) {
+        out.push(eyeSlit(s, 59.5, y0 - 1, 3, p, -1), eyeSlit(s, 68.5, y0 - 1, 3, p, 1));
+        out.push(p.combat ? line(61, y0 + 6, 67, y0 + 6, C.ink, 2) : path(`M61 ${y0 + 5} Q64 ${y0 + 7.5} 67 ${y0 + 5}`, 'none', { sw: 1.8 }));
+        if (p.scan) out.push(scanArcs(64, y0 - 4, p.scan, C.gold, 16));
+      } else {
+        out.push(poly(ngon(64, y0, 5, 6), C.cyan, { sw: 1.8 }), line(54, y0 + 7, 74, y0 + 7, C.ink, 1.6, { op: 0.6 }));
+        out.push(wings);
+      }
+    } else {
+      const tl = p.tilt * 8;
+      const parts = [];
+      parts.push(mechLeaf(60, y0 - 6, 22, 10, -150 + fl, '#2F8F4E', C.cyan, 2.2));
+      parts.push(sprout(63), orb());
+      parts.push(eyeSlit(s, 70, y0 - 1, 3, p, 1));
+      parts.push(p.combat ? line(68, y0 + 6, 73, y0 + 5, C.ink, 2) : path(`M68 ${y0 + 5} Q71 ${y0 + 7} 74 ${y0 + 4}`, 'none', { sw: 1.8 }));
+      parts.push(mechLeaf(60, y0 - 3, 26, 11, -170 + fl * 1.3, '#5FCB6E', C.cyan, 2.4));
+      out.push(g(`rotate(${tl} 64 ${y0})`, parts));
+      if (p.scan) out.push(scanArcs(78, y0 - 6, p.scan));
+    }
+    return out.join('');
+  },
+  muzzle(f, p) {
+    const y0 = this.hover + p.bob;
+    if (f === 'side') return [[78, y0], [134, y0 + 4]];
+    if (f === 'down') return [[64, y0 + 14], [64, 136]];
+    return [[64, y0 - 14], [64, -8]];
+  },
+  badgeY: 36,
+};
+
 // ---------- Dựng khung ----------
 function frame(pet, facing, clip, i) {
   const s = new Svg(128);
   const p = poseFor(clip, i);
+  TITACH.i = i;
   if (pet === FOX) {
     // cáo chạy trên đất: không nảy lơ lửng, chỉ nhún nhẹ
     p.bob = clip === 'move' ? -Math.abs(Math.sin(p.phase)) * 1.2 : clip === 'alert' ? [0, -1, -1.5, -2, -1, 0][i] : 0;
@@ -467,7 +543,7 @@ function frame(pet, facing, clip, i) {
 }
 
 let total = 0;
-for (const pet of [DRONE, FOX, TURTLE]) {
+for (const pet of [DRONE, FOX, TURTLE, TITACH]) {
   const root = `sprites/${pet.atlas}`;
   cleanDir(root);
   const clips = {};
@@ -483,3 +559,18 @@ for (const pet of [DRONE, FOX, TURTLE]) {
   writeArt(`spec/${pet.atlas}.json`, JSON.stringify({ atlas: pet.atlas, bundle: 'core', clips }, null, 2) + '\n');
 }
 console.log(`pets: ${total} khung`);
+
+// ---------- pet_skins: phụ kiện skin đặt lên đầu pet (icon 64×64, hình ~40×40 ở giữa) ----------
+// Tâm phụ kiện = (32,32), đáy chạm đầu pet ≈ y 42. Game đặt khung này (origin 0.5, 0.5) tại đỉnh đầu pet
+// và tô tint thân pet theo SKINS[id].tint (xem báo cáo art). Không vẽ lại pet theo skin → rẻ, dùng cho mọi pet.
+{
+  const root = 'icons/pet_skins';
+  cleanDir(root);
+  for (const id of Object.keys(SKINS)) {
+    const s = new Svg(64);
+    s.add(skinMotif(s, id, 32, 32, 1.1));
+    writeArt(`${root}/skin_${id}.svg`, String(s));
+  }
+  writeArt('spec/pet_skins.json', JSON.stringify({ atlas: 'pet_skins', bundle: 'core' }, null, 2) + '\n');
+  console.log(`pet_skins: ${Object.keys(SKINS).length} khung`);
+}

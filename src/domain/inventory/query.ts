@@ -130,6 +130,14 @@ export interface StackEntry {
   group: StackGroup;
 }
 
+/** Trang sách / sách biến thể (bible 7.3: sách chỉ nâng bậc/biến thể của gói đã mở). */
+const BOOK_NAMES: Record<string, string> = {
+  'page:skill': 'Trang sách kỹ năng',
+  'book:variant': 'Sách biến thể (gói đang dùng)',
+  'book:variant_1': 'Sách biến thể gói I',
+  'book:variant_2': 'Sách biến thể gói II',
+};
+
 export function stackName(content: Content, key: string): string {
   const id = stackId(key);
   switch (stackGroup(key)) {
@@ -137,6 +145,8 @@ export function stackName(content: Content, key: string): string {
       return content.consumables.get(id)?.name ?? id;
     case 'material':
       return content.materials.get(id)?.name ?? id;
+    case 'book':
+      return BOOK_NAMES[key] ?? content.progression.skillBooks.runes.find((r) => `rune:${r.id}` === key)?.name ?? id;
     default:
       return id;
   }

@@ -34,21 +34,27 @@ export interface MazeCtx {
   used: Set<string>;
   /** Ô lớn đã có vật đặt giữa (xuất phát, lối thoát, chìa, rương, nhiệm vụ). */
   reserved: Set<Cell>;
+  /** Ô lớn có việc bắt buộc/nhiệm vụ (xuất phát, lối thoát, chìa, vật & quái canh nhiệm vụ) — không được chặn sau cơ chế tùy chọn. */
+  important: Set<Cell>;
   add(kind: SpawnKind, tx: number, ty: number, extra?: Partial<Spawn>): Spawn;
   remove(s: Spawn): void;
   /** Ô nền trống trong ô lớn. */
   freeTiles(c: Cell): [number, number][];
   level: number;
+  /** Nhân mật độ hazard theo số người (`partyScale.hazardRateMul`; một mình = 1). */
+  hazardMul: number;
 }
 
 export type MazeDecorator = (ctx: MazeCtx) => void;
 
-const DECORATORS = new Map<string, MazeDecorator>();
+const DECORATORS = new Map<string, MazeDecorator[]>();
 
+/** Nhiều bộ trang trí cho một vùng chạy lần lượt (cơ chế khóa trước, bẫy chu kỳ sau). */
 export function registerMazeDecorator(regionId: string, fn: MazeDecorator) {
-  DECORATORS.set(regionId, fn);
+  DECORATORS.set(regionId, [...(DECORATORS.get(regionId) ?? []), fn]);
 }
 
 export function mazeDecorator(regionId: string): MazeDecorator | undefined {
-  return DECORATORS.get(regionId);
+  const list = DECORATORS.get(regionId);
+  return list?.length ? (ctx) => list.forEach((fn) => fn(ctx)) : undefined;
 }

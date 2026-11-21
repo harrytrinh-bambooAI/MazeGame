@@ -1,7 +1,7 @@
 {
   "name": "maze-game",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,24 +13,42 @@
     "boundaries": "node tools/check-boundaries.mjs",
     "content:validate": "vitest run src/content",
     "e2e": "playwright test",
+    "release:check": "node tools/release-check.mjs",
+    "release": "node tools/bump-version.mjs patch && node tools/release-check.mjs",
+    "release:minor": "node tools/bump-version.mjs minor && node tools/release-check.mjs",
     "check": "npm run typecheck && npm run boundaries && npm run test",
-    "assets": "node tools/asset-pipeline/build.mjs"
+    "assets": "node tools/asset-pipeline/build.mjs",
+    "config:export": "node tools/export-config.mjs",
+    "config:names": "node tools/export-names.mjs",
+    "e2e:offline": "playwright test -c playwright.offline.config.ts",
+    "icons": "node tools/make-icons.mjs",
+    "log:report": "node tools/log-report.mjs",
+    "guide": "node tools/make-guide.mjs",
+    "guide:shots": "node tools/guide-shots.mjs",
+    "guide:preview": "node tools/make-guide.mjs --preview",
+    "walkthrough": "node tools/make-walkthrough.mjs",
+    "lan": "node tools/lan-server.mjs"
   },
   "dependencies": {
+    "@fontsource/baloo-2": "^5.3.0",
+    "@fontsource/be-vietnam-pro": "^5.3.0",
     "@preact/signals": "^2.11.3",
     "phaser": "^3.90.0",
     "preact": "^11.0.1",
+    "three": "0.170.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^26.6.5",
+    "@types/three": "0.170.0",
     "fake-indexeddb": "^6.2.5",
     "fast-check": "^4.10.2",
     "prettier": "^3.9.10",
     "typescript": "^7.0.2",
     "vite": "^8.3.4",
-    "vitest": "^5.0.4"
+    "vitest": "^5.0.4",
+    "ws": "^8.23.0"
   }
 }

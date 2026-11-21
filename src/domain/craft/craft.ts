@@ -26,8 +26,13 @@ export function recipeTemplate(content: Content, recipe: RecipeDef, classId: Cla
 
 export function recipeUnlocked(character: Pick<CharacterRecord, 'flags'>, recipe: RecipeDef): boolean {
   if (character.flags[WORKSHOP_FLAG] !== true) return false;
-  return recipe.tutorial ? character.flags[TUTORIAL_AVAILABLE_FLAG] === true : character.flags[recipeFlag(recipe.id)] === true;
+  if (recipe.tutorial) return character.flags[TUTORIAL_AVAILABLE_FLAG] === true;
+  // Cờ riêng của công thức hoặc cờ chung của nhiệm vụ thợ rèn vùng (unlockFlag).
+  return character.flags[recipeFlag(recipe.id)] === true || (!!recipe.unlockFlag && character.flags[recipe.unlockFlag] === true);
 }
+
+/** Công thức chưa mở chỉ hiện trước khi cấp người chơi còn cách ≤ 10 (đỡ dài danh sách xưởng). */
+export const RECIPE_PREVIEW_LEVELS = 10;
 
 export function defaultVariant(content: Content, classId: ClassId): CraftVariantId {
   return content.itemization.defaultVariant[classId];
@@ -107,5 +112,8 @@ export function recipeStatus(
 
 /** Công thức hiển thị cho nghề (vũ khí riêng từng nghề — DECISIONS: chỉ thấy bản nghề mình). */
 export function recipesFor(content: Content, character: CharLike): RecipeDef[] {
-  return [...content.recipes.values()].filter((r) => !r.tutorial || character.flags[TUTORIAL_AVAILABLE_FLAG] === true);
+  return [...content.recipes.values()].filter((r) => {
+    if (r.tutorial) return character.flags[TUTORIAL_AVAILABLE_FLAG] === true;
+    return recipeUnlocked(character, r) || r.level <= character.level + RECIPE_PREVIEW_LEVELS;
+  });
 }

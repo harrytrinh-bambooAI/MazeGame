@@ -1,42 +1,45 @@
 [
-  {
-    "id": "tutorial_moss", "name": "Rèn hướng dẫn · Vũ khí Rêu Sáng", "tutorial": true, "rarity": "uncommon", "level": 10,
-    "output": { "byClass": { "guardian": "craft_moss_sword", "ranger": "craft_moss_bow", "mage": "craft_moss_wand" } },
-    "materials": { "moss_shard": 2 }, "feeRate": 0, "unlockText": "Nhiệm vụ Ánh Lửa Trong Xưởng (một lần)"
-  },
-  {
-    "id": "moss_weapon", "name": "Vũ khí Rêu Sáng", "tutorial": false, "rarity": "uncommon", "level": 10,
-    "output": { "byClass": { "guardian": "craft_moss_sword", "ranger": "craft_moss_bow", "mage": "craft_moss_wand" } },
-    "materials": { "moss_shard": 4 }, "feeRate": 0.25, "unlockText": "Nhiệm vụ xưởng vùng 1"
-  },
-  {
-    "id": "moss_armor", "name": "Áo Rêu Sáng", "tutorial": false, "rarity": "uncommon", "level": 10,
-    "output": { "templateId": "craft_moss_armor" },
-    "materials": { "moss_shard": 4 }, "feeRate": 0.25, "unlockText": "Nhiệm vụ xưởng vùng 1"
-  },
-  {
-    "id": "crystal_armor", "name": "Giáp Pha Lê", "tutorial": false, "rarity": "rare", "level": 20,
-    "output": { "templateId": "craft_crystal_armor" },
-    "materials": { "crystal_shard": 6, "crystal_core": 1 }, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 2"
-  },
-  {
-    "id": "crystal_boots", "name": "Giày Pha Lê", "tutorial": false, "rarity": "rare", "level": 20,
-    "output": { "templateId": "craft_crystal_boots" },
-    "materials": { "crystal_shard": 6, "crystal_core": 1 }, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 2"
-  },
-  {
-    "id": "mist_shield", "name": "Khiên Sương Mù", "tutorial": false, "rarity": "legendary", "level": 30,
-    "output": { "templateId": "craft_mist_shield" },
-    "materials": { "mist_shard": 12, "swamp_core": 2 }, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 3"
-  },
-  {
-    "id": "citadel_set_armor", "name": "Áo bộ Thành Cổ", "tutorial": false, "rarity": "legendary", "level": 40,
-    "output": { "byClass": { "guardian": "set_dawn_guard_armor", "ranger": "set_wind_traveler_armor", "mage": "set_starlight_armor" } },
-    "materials": { "gear_shard": 16, "gear_core": 3 }, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4"
-  },
-  {
-    "id": "sunmoon_armor", "name": "Giáp Nhật Nguyệt", "tutorial": false, "rarity": "mythic", "level": 50,
-    "output": { "templateId": "craft_sunmoon_armor" },
-    "materials": { "sunmoon_shard": 20, "sunmoon_core": 4 }, "feeRate": 0.25, "unlockText": "Nhiệm vụ chinh phục vùng 5"
-  }
+  {"id": "tutorial_moss", "name": "Rèn hướng dẫn · Vũ khí Rêu Sáng", "tutorial": true, "rarity": "uncommon", "level": 10, "output": {"byClass": {"guardian": "craft_moss_sword", "ranger": "craft_moss_bow", "mage": "craft_moss_wand"}}, "materials": {"moss_shard": 2}, "feeRate": 0, "unlockText": "Nhiệm vụ Ánh Lửa Trong Xưởng (một lần)"},
+  {"id": "moss_weapon", "name": "Vũ khí Rêu Sáng", "tutorial": false, "rarity": "uncommon", "level": 10, "output": {"byClass": {"guardian": "craft_moss_sword", "ranger": "craft_moss_bow", "mage": "craft_moss_wand"}}, "materials": {"moss_shard": 4}, "feeRate": 0.25, "unlockText": "Nhiệm vụ xưởng vùng 1"},
+  {"id": "moss_armor", "name": "Giáp Rêu Sáng", "tutorial": false, "rarity": "uncommon", "level": 10, "output": {"templateId": "set_forest_moss_armor"}, "materials": {"moss_shard": 4}, "feeRate": 0.25, "unlockText": "Nhiệm vụ xưởng vùng 1"},
+  {"id": "crystal_weapon", "name": "Vũ khí Pha Lê", "tutorial": false, "rarity": "rare", "level": 20, "output": {"byClass": {"guardian": "mine_sword", "ranger": "mine_bow", "mage": "mine_wand"}}, "materials": {"crystal_shard": 6, "crystal_core": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 2 (SQ-REN-02)", "unlockFlag": "recipe:crystal_armor"},
+  {"id": "crystal_helmet", "name": "Mũ Pha Lê", "tutorial": false, "rarity": "rare", "level": 20, "output": {"templateId": "set_mine_crystal_helmet"}, "materials": {"crystal_shard": 2, "mine_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 2 (SQ-REN-02)", "unlockFlag": "recipe:crystal_armor"},
+  {"id": "crystal_armor", "name": "Giáp Pha Lê", "tutorial": false, "rarity": "rare", "level": 20, "output": {"templateId": "set_mine_crystal_armor"}, "materials": {"crystal_shard": 6, "crystal_core": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 2"},
+  {"id": "crystal_belt", "name": "Đai Pha Lê", "tutorial": false, "rarity": "rare", "level": 20, "output": {"templateId": "set_mine_crystal_belt"}, "materials": {"crystal_shard": 2, "mine_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 2 (SQ-REN-02)", "unlockFlag": "recipe:crystal_armor"},
+  {"id": "crystal_pants", "name": "Quần Pha Lê", "tutorial": false, "rarity": "rare", "level": 20, "output": {"templateId": "set_mine_crystal_pants"}, "materials": {"crystal_shard": 2, "mine_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 2 (SQ-REN-02)", "unlockFlag": "recipe:crystal_armor"},
+  {"id": "crystal_gloves", "name": "Găng Pha Lê", "tutorial": false, "rarity": "rare", "level": 20, "output": {"templateId": "set_mine_crystal_gloves"}, "materials": {"crystal_shard": 2, "mine_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 2 (SQ-REN-02)", "unlockFlag": "recipe:crystal_armor"},
+  {"id": "crystal_boots", "name": "Giày Pha Lê", "tutorial": false, "rarity": "rare", "level": 20, "output": {"templateId": "set_mine_crystal_boots"}, "materials": {"crystal_shard": 6, "crystal_core": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 2"},
+  {"id": "crystal_necklace", "name": "Dây Chuyền Pha Lê", "tutorial": false, "rarity": "rare", "level": 20, "output": {"templateId": "set_mine_crystal_necklace"}, "materials": {"crystal_shard": 2, "mine_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 2 (SQ-REN-02)", "unlockFlag": "recipe:crystal_armor"},
+  {"id": "mist_weapon", "name": "Vũ khí Sương Mù", "tutorial": false, "rarity": "legendary", "level": 30, "output": {"byClass": {"guardian": "swamp_sword", "ranger": "swamp_bow", "mage": "swamp_wand"}}, "materials": {"mist_shard": 12, "swamp_core": 2}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 3 (SQ-REN-03)", "unlockFlag": "recipe:mist_shield"},
+  {"id": "mist_helmet", "name": "Mũ Sương Mù", "tutorial": false, "rarity": "legendary", "level": 30, "output": {"templateId": "set_swamp_mist_helmet"}, "materials": {"mist_shard": 3, "swamp_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 3 (SQ-REN-03)", "unlockFlag": "recipe:mist_shield"},
+  {"id": "mist_armor", "name": "Giáp Sương Mù", "tutorial": false, "rarity": "legendary", "level": 30, "output": {"templateId": "set_swamp_mist_armor"}, "materials": {"mist_shard": 8, "swamp_core": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 3 (SQ-REN-03)", "unlockFlag": "recipe:mist_shield"},
+  {"id": "mist_belt", "name": "Đai Sương Mù", "tutorial": false, "rarity": "legendary", "level": 30, "output": {"templateId": "set_swamp_mist_belt"}, "materials": {"mist_shard": 3, "swamp_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 3 (SQ-REN-03)", "unlockFlag": "recipe:mist_shield"},
+  {"id": "mist_pants", "name": "Quần Sương Mù", "tutorial": false, "rarity": "legendary", "level": 30, "output": {"templateId": "set_swamp_mist_pants"}, "materials": {"mist_shard": 3, "swamp_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 3 (SQ-REN-03)", "unlockFlag": "recipe:mist_shield"},
+  {"id": "mist_gloves", "name": "Găng Sương Mù", "tutorial": false, "rarity": "legendary", "level": 30, "output": {"templateId": "set_swamp_mist_gloves"}, "materials": {"mist_shard": 3, "swamp_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 3 (SQ-REN-03)", "unlockFlag": "recipe:mist_shield"},
+  {"id": "mist_boots", "name": "Giày Sương Mù", "tutorial": false, "rarity": "legendary", "level": 30, "output": {"templateId": "set_swamp_mist_boots"}, "materials": {"mist_shard": 3, "swamp_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 3 (SQ-REN-03)", "unlockFlag": "recipe:mist_shield"},
+  {"id": "mist_necklace", "name": "Dây Chuyền Sương Mù", "tutorial": false, "rarity": "legendary", "level": 30, "output": {"templateId": "set_swamp_mist_necklace"}, "materials": {"mist_shard": 3, "swamp_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 3 (SQ-REN-03)", "unlockFlag": "recipe:mist_shield"},
+  {"id": "mist_shield", "name": "Khiên Sương Mù", "tutorial": false, "rarity": "legendary", "level": 30, "output": {"templateId": "craft_mist_shield"}, "materials": {"mist_shard": 12, "swamp_core": 2}, "feeRate": 0.25, "unlockText": "Nhiệm vụ thợ rèn vùng 3"},
+  {"id": "citadel_weapon", "name": "Vũ khí Bánh Răng", "tutorial": false, "rarity": "legendary", "level": 40, "output": {"byClass": {"guardian": "citadel_sword", "ranger": "citadel_bow", "mage": "citadel_wand"}}, "materials": {"gear_shard": 16, "gear_core": 2}, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4 (SQ-REN-04)", "unlockFlag": "recipe:citadel_set_armor"},
+  {"id": "citadel_helmet", "name": "Mũ Bánh Răng", "tutorial": false, "rarity": "legendary", "level": 40, "output": {"templateId": "set_citadel_gear_helmet"}, "materials": {"gear_shard": 4, "citadel_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4 (SQ-REN-04)", "unlockFlag": "recipe:citadel_set_armor"},
+  {"id": "citadel_armor", "name": "Giáp Bánh Răng", "tutorial": false, "rarity": "legendary", "level": 40, "output": {"templateId": "set_citadel_gear_armor"}, "materials": {"gear_shard": 16, "gear_core": 2}, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4 (SQ-REN-04)", "unlockFlag": "recipe:citadel_set_armor"},
+  {"id": "citadel_belt", "name": "Đai Bánh Răng", "tutorial": false, "rarity": "legendary", "level": 40, "output": {"templateId": "set_citadel_gear_belt"}, "materials": {"gear_shard": 4, "citadel_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4 (SQ-REN-04)", "unlockFlag": "recipe:citadel_set_armor"},
+  {"id": "citadel_pants", "name": "Quần Bánh Răng", "tutorial": false, "rarity": "legendary", "level": 40, "output": {"templateId": "set_citadel_gear_pants"}, "materials": {"gear_shard": 4, "citadel_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4 (SQ-REN-04)", "unlockFlag": "recipe:citadel_set_armor"},
+  {"id": "citadel_gloves", "name": "Găng Bánh Răng", "tutorial": false, "rarity": "legendary", "level": 40, "output": {"templateId": "set_citadel_gear_gloves"}, "materials": {"gear_shard": 4, "citadel_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4 (SQ-REN-04)", "unlockFlag": "recipe:citadel_set_armor"},
+  {"id": "citadel_boots", "name": "Giày Bánh Răng", "tutorial": false, "rarity": "legendary", "level": 40, "output": {"templateId": "set_citadel_gear_boots"}, "materials": {"gear_shard": 4, "citadel_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4 (SQ-REN-04)", "unlockFlag": "recipe:citadel_set_armor"},
+  {"id": "citadel_necklace", "name": "Dây Chuyền Bánh Răng", "tutorial": false, "rarity": "legendary", "level": 40, "output": {"templateId": "set_citadel_gear_necklace"}, "materials": {"gear_shard": 4, "citadel_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4 (SQ-REN-04)", "unlockFlag": "recipe:citadel_set_armor"},
+  {"id": "citadel_set_armor", "name": "Áo bộ Thành Cổ", "tutorial": false, "rarity": "legendary", "level": 40, "output": {"byClass": {"guardian": "set_dawn_guard_armor", "ranger": "set_wind_traveler_armor", "mage": "set_starlight_armor"}}, "materials": {"gear_shard": 16, "gear_core": 3}, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4"},
+  {"id": "citadel_class_helmet", "name": "Mũ bộ nghề (Thành Cổ)", "tutorial": false, "rarity": "legendary", "level": 40, "output": {"byClass": {"guardian": "set_dawn_guard_helmet", "ranger": "set_wind_traveler_helmet", "mage": "set_starlight_helmet"}}, "materials": {"gear_shard": 4, "citadel_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4 (SQ-REN-04)", "unlockFlag": "recipe:citadel_set_armor"},
+  {"id": "citadel_class_belt", "name": "Đai bộ nghề (Thành Cổ)", "tutorial": false, "rarity": "legendary", "level": 40, "output": {"byClass": {"guardian": "set_dawn_guard_belt", "ranger": "set_wind_traveler_belt", "mage": "set_starlight_belt"}}, "materials": {"gear_shard": 4, "citadel_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4 (SQ-REN-04)", "unlockFlag": "recipe:citadel_set_armor"},
+  {"id": "citadel_class_pants", "name": "Quần bộ nghề (Thành Cổ)", "tutorial": false, "rarity": "legendary", "level": 40, "output": {"byClass": {"guardian": "set_dawn_guard_pants", "ranger": "set_wind_traveler_pants", "mage": "set_starlight_pants"}}, "materials": {"gear_shard": 4, "citadel_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4 (SQ-REN-04)", "unlockFlag": "recipe:citadel_set_armor"},
+  {"id": "citadel_class_gloves", "name": "Găng bộ nghề (Thành Cổ)", "tutorial": false, "rarity": "legendary", "level": 40, "output": {"byClass": {"guardian": "set_dawn_guard_gloves", "ranger": "set_wind_traveler_gloves", "mage": "set_starlight_gloves"}}, "materials": {"gear_shard": 4, "citadel_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4 (SQ-REN-04)", "unlockFlag": "recipe:citadel_set_armor"},
+  {"id": "citadel_class_boots", "name": "Giày bộ nghề (Thành Cổ)", "tutorial": false, "rarity": "legendary", "level": 40, "output": {"byClass": {"guardian": "set_dawn_guard_boots", "ranger": "set_wind_traveler_boots", "mage": "set_starlight_boots"}}, "materials": {"gear_shard": 4, "citadel_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4 (SQ-REN-04)", "unlockFlag": "recipe:citadel_set_armor"},
+  {"id": "citadel_class_necklace", "name": "Dây Chuyền bộ nghề (Thành Cổ)", "tutorial": false, "rarity": "legendary", "level": 40, "output": {"byClass": {"guardian": "set_dawn_guard_necklace", "ranger": "set_wind_traveler_necklace", "mage": "set_starlight_necklace"}}, "materials": {"gear_shard": 4, "citadel_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ bộ trang bị vùng 4 (SQ-REN-04)", "unlockFlag": "recipe:citadel_set_armor"},
+  {"id": "sunmoon_weapon", "name": "Vũ khí Nhật Nguyệt", "tutorial": false, "rarity": "mythic", "level": 50, "output": {"byClass": {"guardian": "castle_sword", "ranger": "castle_bow", "mage": "castle_wand"}}, "materials": {"sunmoon_shard": 20, "sunmoon_core": 2}, "feeRate": 0.25, "unlockText": "Nhiệm vụ chinh phục vùng 5 (SQ-REN-05)", "unlockFlag": "recipe:sunmoon_armor"},
+  {"id": "sunmoon_helmet", "name": "Mũ Nhật Nguyệt", "tutorial": false, "rarity": "legendary", "level": 50, "output": {"templateId": "set_castle_sunmoon_helmet"}, "materials": {"sunmoon_shard": 5, "sunmoon_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ chinh phục vùng 5 (SQ-REN-05)", "unlockFlag": "recipe:sunmoon_armor"},
+  {"id": "sunmoon_armor", "name": "Giáp Nhật Nguyệt", "tutorial": false, "rarity": "mythic", "level": 50, "output": {"templateId": "set_castle_sunmoon_armor"}, "materials": {"sunmoon_shard": 20, "sunmoon_core": 4}, "feeRate": 0.25, "unlockText": "Nhiệm vụ chinh phục vùng 5"},
+  {"id": "sunmoon_belt", "name": "Đai Nhật Nguyệt", "tutorial": false, "rarity": "legendary", "level": 50, "output": {"templateId": "set_castle_sunmoon_belt"}, "materials": {"sunmoon_shard": 5, "sunmoon_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ chinh phục vùng 5 (SQ-REN-05)", "unlockFlag": "recipe:sunmoon_armor"},
+  {"id": "sunmoon_pants", "name": "Quần Nhật Nguyệt", "tutorial": false, "rarity": "legendary", "level": 50, "output": {"templateId": "set_castle_sunmoon_pants"}, "materials": {"sunmoon_shard": 5, "sunmoon_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ chinh phục vùng 5 (SQ-REN-05)", "unlockFlag": "recipe:sunmoon_armor"},
+  {"id": "sunmoon_gloves", "name": "Găng Nhật Nguyệt", "tutorial": false, "rarity": "legendary", "level": 50, "output": {"templateId": "set_castle_sunmoon_gloves"}, "materials": {"sunmoon_shard": 5, "sunmoon_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ chinh phục vùng 5 (SQ-REN-05)", "unlockFlag": "recipe:sunmoon_armor"},
+  {"id": "sunmoon_boots", "name": "Giày Nhật Nguyệt", "tutorial": false, "rarity": "legendary", "level": 50, "output": {"templateId": "set_castle_sunmoon_boots"}, "materials": {"sunmoon_shard": 5, "sunmoon_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ chinh phục vùng 5 (SQ-REN-05)", "unlockFlag": "recipe:sunmoon_armor"},
+  {"id": "sunmoon_necklace", "name": "Dây Chuyền Nhật Nguyệt", "tutorial": false, "rarity": "legendary", "level": 50, "output": {"templateId": "set_castle_sunmoon_necklace"}, "materials": {"sunmoon_shard": 5, "sunmoon_badge": 1}, "feeRate": 0.25, "unlockText": "Nhiệm vụ chinh phục vùng 5 (SQ-REN-05)", "unlockFlag": "recipe:sunmoon_armor"}
 ]

@@ -1,21 +1,34 @@
 // Tầng ứng dụng: giữ GameService, nhân vật đang chơi, màn hình hiện tại, và điều phối giữa game ↔ UI.
 // Game (Phaser) và UI (Preact) không gọi nhau trực tiếp — chỉ qua App (store + bus).
-import type { Content, QuestDifficulty } from '@/content';
+import { CHEAT_HELP, parseCheat } from './cheats';
+import type { Content, QuestDifficulty, StoryLine, StoryQuest } from '@/content';
 import { Rng } from '@/core/rng';
 import { EventBus } from '@/core/eventBus';
 import { newRequestId } from '@/core/ids';
-import type { NewCharacterInput } from '@/domain/character/character';
+import { nameProblem, type NewCharacterInput } from '@/domain/character/character';
+import { accountSummary, type AccountSummary } from '@/domain/character/account';
 import type { RewardResult, RewardSource } from '@/domain/commands/rewardCommands';
 import type { CharacterRecord } from '@/domain/records';
 import { encodeQuests, pickQuests } from '@/domain/quest/specs';
+import { storyMarkFlag } from '@/domain/commands/storyCommands';
+import { bossQuestFor, isBossOnly, missingPrereqs, nextMain, storyFlag, storyStatus } from '@/domain/story/story';
 import type { GameService } from '@/services/GameService';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { createStore, type Store } from './store';
+import { deviceInfo, createLogRuntime, LOG_APP_ID, type LogRuntime } from './sessionLogger';
+import { errorLog } from './errors';
+import { APP_VERSION } from './version';
 import { Telemetry } from './telemetry';
 import { TUTORIALS } from './tutorials';
+import { Coach } from './coach';
+import { speech } from './speech';
+import { fireflyCount, fireflyGoals, NO_FACTS, type FireflyResult, type RunFacts } from './fireflies';
+import { addPlay, BreakReminder } from './parentTime';
+import { bossPickKey, bossPickOptions, type BossPickOption } from '@/domain/loot/bossPick';
+import type { PartyContext } from '@/party/context';
 
-export type Screen = 'loading' | 'title' | 'playing' | 'paused' | 'victory' | 'base' | 'bag' | 'settings' | 'journeys' | 'help';
-export type BaseTab = 'bag' | 'shop' | 'craft' | 'pet';
+export type Screen = 'loading' | 'title' | 'playing' | 'paused' | 'victory' | 'base' | 'bag' | 'settings' | 'journeys' | 'help' | 'station';
+export type BaseTab = 'bag' | 'shop' | 'craft' | 'pet' | 'collection';
 
 export interface Toast {
   id: number;
@@ -31,6 +44,21 @@ export interface RunSummary {
   defeated: number;
   chests: number;
   rescues: number;
+  /** Thẻ Ba Đom Đóm của chuyến (Đợt 1B). */
+  fireflies?: FireflyResult;
+  /** Chuyến là trận boss đã thanh tẩy → thẻ kỷ niệm 📸. */
+  bossId?: string;
+  regionId?: string;
+}
+
+/** Bảng "chọn 1 trong 3" thưởng boss đang mở. */
+export interface BossPickState {
+  key: string;
+  regionId: string;
+  bossId: string;
+  options: BossPickOption[];
+  /** Đã chốt: giao diện tô xám các món còn lại một lúc rồi đóng. */
+  chosen?: string;
 }
 
 export interface AppState {
@@ -57,12 +85,41 @@ export interface AppState {
   inVillage: boolean;
   /** Thẻ hướng dẫn đang hiện (id trong TUTORIALS). */
   tutorial: string | null;
+  /** Bảng cheat đang mở (chế độ kiểm thử). */
+  cheatOpen: boolean;
+  /** Hội thoại cốt truyện đang hiện (NPC nói từng câu). */
+  dialogue: StoryDialogue | null;
+  /** Tóm tắt từng người chơi (màn chọn người chơi) theo id nhân vật. */
+  accounts: Record<string, AccountSummary>;
+  /** Trạm nhiệm vụ vùng đang mở (mã NPC). */
+  station: string | null;
+  /** Màn mở đầu (splash) đang hiện — chỉ một lần mỗi lần mở app (main.ts bật). */
+  splash: boolean;
+  /** Góc phụ huynh đang mở (trên màn Tạm dừng). */
+  parentOpen: boolean;
+  /** Thưởng boss chọn 1 trong 3. */
+  bossPick: BossPickState | null;
+  /** Tới giờ nhắc nghỉ: hiện hoạt hình thú cưng ngáp; mời về làng ở điểm an toàn. */
+  restNudge: boolean;
+  /** Vừa vào điểm an toàn (≈20 giây) — lúc đó lời mời "Về làng" bấm được. */
+  restSafe: boolean;
+}
+
+export interface StoryDialogue {
+  title: string;
+  lines: StoryLine[];
+  /** Nhãn nút ở câu cuối (mặc định "Xong"). */
+  doneLabel?: string;
+  /** Câu cuối là lựa chọn (rương "chọn 1"): mỗi nút một giá trị, chọn xong mới đóng. */
+  choices?: { label: string; value: string }[];
 }
 
 export interface AppEvents extends Record<string, unknown> {
   /** Game bắt đầu chạy màn. */
   startLevel: { charId: string; levelId: string; resume?: { runId: string; state: unknown } };
   pause: undefined;
+  /** Sắp mở phiên nhật ký mới: màn đang chạy tổng kết vào phiên cũ trước. */
+  levelLeave: undefined;
   /** Yêu cầu game lưu mê cung đang chơi ngay (tạm dừng, rời tab, về màn chính). */
   saveNow: undefined;
   resume: undefined;
@@ -70,6 +127,10 @@ export interface AppEvents extends Record<string, unknown> {
   /** Nhân vật đổi (vàng, cấp…) — HUD đọc lại. */
   characterChanged: CharacterRecord;
   levelUp: { level: number };
+  /** Cheat trong mê cung (chế độ kiểm thử): bất tử, hạ hết quái, thắng màn… — MazeScene xử lý. */
+  cheat: { op: string; arg?: number | string };
+  /** Tiếng báo cho giao diện DOM (AudioDirector phát lại bằng bộ âm hiệu ứng có sẵn). */
+  uiSfx: { name: 'key' | 'chest' | 'win' | 'levelUp' | 'heal' | 'coin' };
 }
 
 let toastSeq = 1;
@@ -79,8 +140,25 @@ export class App {
   readonly store: Store<AppState>;
   readonly bus = new EventBus<AppEvents>();
   readonly telemetry = new Telemetry();
+  /** "Bé học chơi": hướng dẫn bằng hình từng bước (src/app/coach.ts, giao diện src/ui/coach.tsx). */
+  readonly coach = new Coach({
+    charId: () => this.store.get().charId,
+    doneIds: () => this.store.get().settings.coachDone ?? [],
+    saveDone: (ids, charId) => {
+      const st = this.store.get();
+      const by = st.settings.tutorialSeenBy;
+      const mine = by[charId ?? ''] ?? [];
+      // Xong coach = đã biết cách đi/đánh → không hiện thêm thẻ chữ "Lên đường!".
+      this.updateSettings({ coachDone: ids, ...(charId && !mine.includes('move') ? { tutorialSeenBy: { ...by, [charId]: [...mine, 'move'] } } : {}) });
+    },
+    log: (event, data) => this.logs.log.event(event, data),
+  });
+  /** Nhật ký phiên chơi (NDJSON) — Docs/engineering/LOGGING.md. Dev: luôn bật; PROD: theo Cài đặt. */
+  readonly logs: LogRuntime = createLogRuntime({ dev: !!import.meta.env.DEV, remote: !!import.meta.env.DEV && import.meta.env.MODE !== 'test' });
   private run: RunSummary | null = null;
   private runStart = 0;
+  /** Ván chơi chung (LAN) đang diễn ra; null = chơi một mình. MazeScene đọc để chọn chế độ host/client. */
+  party: PartyContext | null = null;
 
   constructor(
     readonly service: GameService,
@@ -105,8 +183,33 @@ export class App {
       settingsReturn: 'title',
       inVillage: false,
       tutorial: null,
+      cheatOpen: false,
+      dialogue: null,
+      accounts: {},
+      station: null,
+      splash: false,
+      parentOpen: false,
+      bossPick: null,
+      restNudge: false,
+      restSafe: false,
     });
+    this.logs.apply(this.store.get().settings.diagLog);
+    this.instrumentLog();
+    // Coach chỉ sống trong một lần chơi: rời màn chơi (về làng, tiêu đề, tổng kết, màn mới) thì tắt và ghi nhớ.
+    let lastScreen = this.store.get().screen;
+    this.store.subscribe((s) => {
+      if (s.screen !== lastScreen) {
+        lastScreen = s.screen;
+        speech.stop(); // đổi màn / tạm dừng / mở balo: dừng giọng đọc
+      }
+      if (this.coach.active && !['playing', 'paused', 'bag', 'settings'].includes(s.screen)) this.coach.stop();
+    });
+    this.bus.on('startLevel', () => this.coach.stop());
     service.onEvent((e) => {
+      if (e.type === 'domain') {
+        const { type, ...rest } = e.event;
+        this.logs.log.event('dom', { ev: type, ...trimData(rest) });
+      }
       if (e.type === 'save.restored') this.toast('Dữ liệu lỗi đã được khôi phục từ bản sao lưu.', 'warn');
       if (e.type === 'save.error') this.store.set({ error: e.message });
       if (e.type === 'domain' && e.event.type === 'character.levelUp') {
@@ -115,12 +218,74 @@ export class App {
         this.bus.emit('levelUp', { level: to });
         if (to >= 10) setTimeout(() => this.tutorial('pet'), 1500);
       }
+      if (e.type === 'domain' && e.event.type === 'character.unlock' && String(e.event['unlock']).startsWith('pack_')) {
+        const key = { pack_1: 'K (Gói I — thay kỹ năng nhập môn)', pack_2: 'L (Gói II)', pack_3: 'Space (Gói III)' }[String(e.event['unlock'])] ?? '';
+        this.toast(`Mở khóa kỹ năng phím ${key}!`, 'level');
+        setTimeout(() => this.character && this.bus.emit('characterChanged', this.character), 0); // nghi thức xong mà không lên cấp → cập nhật phím ngay
+      }
+      if (e.type === 'domain' && e.event.type === 'skill.upgraded' && Number(e.event['tier']) === 3) setTimeout(() => this.tutorial('runeSlot'), 400);
       if (e.type === 'domain' && e.event.type === 'character.unlock' && e.event['unlock'] === 'skill_k_intro') {
         this.toast('Mở khóa kỹ năng K!', 'level');
         setTimeout(() => this.tutorial('skillK'), 1200);
       }
     });
   }
+
+  /** Gắn nhật ký vào: lệnh domain (dispatch), đổi màn hình, lỗi. Không đổi kết quả lệnh. */
+  private instrumentLog() {
+    const log = this.logs.log;
+    const svc = this.service;
+    const orig = svc.dispatch.bind(svc) as GameService['dispatch'];
+    svc.dispatch = (async (cmd: Parameters<GameService['dispatch']>[0]) => {
+      if (!log.active) return orig(cmd);
+      const t0 = performance.now();
+      const { type, charId: _c, requestId: _r, ...params } = cmd;
+      try {
+        const out = await orig(cmd);
+        log.event('cmd', {
+          cmd: type,
+          params: trimData(params),
+          ok: out.ok ? 1 : 0,
+          ms: Math.round(performance.now() - t0),
+          ...(out.ok ? { events: out.events.map((x) => x.type), ...(out.replayed ? { replayed: 1 } : {}), result: trimData({ v: out.value }).v } : { err: out.error.code, msg: out.error.message }),
+        });
+        return out;
+      } catch (e) {
+        log.event('cmd', { cmd: type, params: trimData(params), ok: 0, err: 'THROW', msg: e instanceof Error ? e.message : String(e) });
+        throw e;
+      }
+    }) as GameService['dispatch'];
+    let prev = this.store.get().screen;
+    this.store.subscribe((st) => {
+      if (st.screen !== prev) {
+        log.event('ui.screen', { from: prev, to: st.screen });
+        prev = st.screen;
+      }
+    });
+    errorLog.onAdd = (en) => log.event('err', { kind: en.kind, msg: en.msg, stack: en.stack.slice(0, 600), screen: en.screen });
+  }
+
+  /** Mở phiên nhật ký mới cho (nhân vật, màn). `levelId` vắng = chỉ mở nếu chưa có phiên của nhân vật này (vd. cửa hàng ở Căn cứ). */
+  beginLog(charId: string, levelId?: string) {
+    const log = this.logs.log;
+    if (!log.enabled) return;
+    if (!levelId && log.session && this.logChar === charId) return;
+    if (levelId) this.bus.emit('levelLeave', undefined);
+    const c = this.service.view(charId)?.character;
+    this.logChar = charId;
+    log.begin({
+      app: LOG_APP_ID,
+      ver: APP_VERSION,
+      mode: import.meta.env.MODE === 'test' ? 'test' : import.meta.env.DEV ? 'dev' : 'prod',
+      profile: log.profile,
+      char: { id: charId, name: c?.name, classId: c?.classId, level: c?.level },
+      level: { id: levelId ?? 'base', regionId: levelId ? this.content.levels.get(levelId)?.regionId : undefined },
+      device: deviceInfo(),
+      settings: { ...trimData({ ...this.store.get().settings, bindings: undefined, tutorialSeen: undefined, tutorialSeenBy: undefined }) },
+    });
+  }
+
+  private logChar = '';
 
   get character(): CharacterRecord | undefined {
     const id = this.store.get().charId;
@@ -129,6 +294,9 @@ export class App {
 
   async boot() {
     this.startBreakTimer();
+    globalThis.document?.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') void this.flushPlaytime();
+    });
     await this.service.init();
     await this.refreshCharacters();
     this.store.set({ screen: 'title' });
@@ -137,12 +305,49 @@ export class App {
   async refreshCharacters() {
     const characters = (await this.service.listCharacters()).sort((a, b) => b.updatedAt - a.updatedAt);
     this.store.set({ characters });
+    // Tóm tắt từng người chơi (mở dữ liệu từng nhân vật: trang bị, mê cung dở). Lỗi một người không chặn danh sách.
+    const accounts: Record<string, AccountSummary> = {};
+    for (const c of characters) {
+      try {
+        accounts[c.id] = accountSummary(this.content, await this.service.openCharacter(c.id));
+      } catch {
+        // bỏ qua — thẻ vẫn hiện thông tin cơ bản
+      }
+    }
+    this.store.set({ accounts });
+  }
+
+  /** Lỗi tên khi đăng ký (trống / trùng người chơi đã có), null = dùng được. */
+  nameProblem(name: string): string | null {
+    return nameProblem(name, this.store.get().characters);
   }
 
   async createCharacter(input: NewCharacterInput) {
+    const problem = this.nameProblem(input.name);
+    if (problem) throw new Error(problem);
     const c = await this.service.createCharacter(input, { starterKit: true });
     await this.refreshCharacters();
     return c;
+  }
+
+  /** Xóa người chơi và toàn bộ tiến độ (sao lưu trước khi xóa để còn đường lui). */
+  async deleteAccount(charId: string) {
+    await this.service.backupNow().catch(() => {});
+    await this.service.deleteCharacter(charId);
+    const by = { ...this.store.get().settings.tutorialSeenBy };
+    delete by[charId];
+    this.updateSettings({ tutorialSeenBy: by });
+    await this.refreshCharacters();
+  }
+
+  /** Cộng thời gian chơi chưa ghi vào nhân vật đang chơi. */
+  private pendingPlayMs = 0;
+  async flushPlaytime() {
+    const charId = this.store.get().charId;
+    const ms = Math.min(3_600_000, Math.round(this.pendingPlayMs));
+    this.pendingPlayMs = 0;
+    if (!charId || ms < 1000) return;
+    await this.service.dispatch({ type: 'character.playtime', charId, requestId: newRequestId(), ms }).catch(() => {});
   }
 
   /** Mê cung đang chơi dở của nhân vật (1 lượt / nhân vật). */
@@ -169,6 +374,7 @@ export class App {
   }
 
   async play(charId: string, levelId = 'forest_01', resume?: { runId: string; state: unknown }) {
+    this.endParty();
     await this.service.openCharacter(charId);
     this.store.set({ inVillage: false });
     // Bắt đầu màn mới thì bỏ lượt dở cũ (người chơi đã chọn hành trình khác). Vào làng thì giữ lượt dở.
@@ -178,9 +384,33 @@ export class App {
     const level = this.content.levels.get(levelId);
     this.run = { levelName: level?.name ?? 'Mê cung', timeMs: 0, exp: 0, gold: 0, defeated: 0, chests: 0, rescues: 0 };
     this.runStart = performance.now();
+    this.beginLog(charId, levelId);
     this.store.set({ screen: 'playing', charId, levelId, summary: null });
     this.telemetry.startRun(levelId);
     this.bus.emit('startLevel', { charId, levelId, resume });
+  }
+
+  /** Vào ván chơi chung (từ sảnh LAN): cùng màn + hạt giống do host chọn; không đụng lượt chơi dở một mình của bé. */
+  async playParty(ctx: PartyContext, charId: string) {
+    this.endParty();
+    this.party = ctx;
+    await this.service.openCharacter(charId);
+    this.store.set({ inVillage: false });
+    const levelId = ctx.info.start.level;
+    const level = this.content.levels.get(levelId);
+    this.run = { levelName: level?.name ?? 'Mê cung', timeMs: 0, exp: 0, gold: 0, defeated: 0, chests: 0, rescues: 0 };
+    this.runStart = performance.now();
+    this.beginLog(charId, levelId);
+    this.store.set({ screen: 'playing', charId, levelId, summary: null });
+    this.telemetry.startRun(levelId);
+    this.bus.emit('startLevel', { charId, levelId });
+  }
+
+  /** Rời ván chơi chung (hết màn, về làng, thoát): ngắt kết nối LAN. */
+  endParty() {
+    const p = this.party;
+    this.party = null;
+    p?.close();
   }
 
   /** Gửi lệnh của nhân vật đang chọn; lỗi → thông báo tiếng Việt. Trả kết quả hoặc null. */
@@ -196,6 +426,46 @@ export class App {
     return out.value;
   }
 
+  /** Bật chế độ kiểm thử bằng mã (meta.cheatUnlockCode, mặc định "MECUNG"). */
+  enableCheats(code: string): boolean {
+    const ok = code.trim().toUpperCase() === this.content.cheatUnlockCode.toUpperCase();
+    if (ok) this.updateSettings({ cheats: true });
+    return ok;
+  }
+
+  toggleCheatConsole(open = !this.store.get().cheatOpen) {
+    if (!this.store.get().settings.cheats) return;
+    if (open && this.store.get().screen === 'playing') this.bus.emit('pause', undefined);
+    if (!open && this.store.get().screen === 'playing') this.bus.emit('resume', undefined);
+    this.store.set({ cheatOpen: open });
+    // Nhả bàn phím của Phaser khi đang gõ lệnh (Phaser chặn W/A/S/D/E… để điều khiển).
+    this.bus.emit('cheat', { op: 'console', arg: open ? 1 : 0 });
+  }
+
+  /** Chạy một dòng cheat; trả các dòng kết quả để hiện trong bảng. */
+  async runCheat(line: string): Promise<string[]> {
+    if (!this.store.get().settings.cheats) return ['Chưa bật chế độ kiểm thử (Cài đặt → nhập mã).'];
+    const c = this.character;
+    const actions = parseCheat(this.content, line, c?.classId ?? 'guardian', c?.level ?? 1);
+    const out: string[] = [];
+    for (const a of actions) {
+      if (a.kind === 'help') out.push(...CHEAT_HELP.map((h) => `${h.cmd} — ${h.desc}`));
+      else if (a.kind === 'error') out.push(`⚠ ${a.message}`);
+      else if (a.kind === 'maze') {
+        if (this.store.get().screen !== 'playing' && this.store.get().screen !== 'paused') out.push('⚠ Lệnh này chỉ dùng khi đang trong mê cung.');
+        else {
+          this.bus.emit('cheat', { op: a.op, arg: a.arg });
+          out.push(`✓ ${a.op}${a.arg !== undefined ? ' ' + a.arg : ''}`);
+        }
+      } else {
+        const r = await this.cmd<{ done: string[] }>('cheat.apply', { ops: a.ops });
+        if (r) out.push(...r.done.map((d) => `✓ ${d}`));
+        else out.push('⚠ Không thực hiện được (xem thông báo).');
+      }
+    }
+    return out;
+  }
+
   bump() {
     this.store.set((s) => ({ rev: s.rev + 1 }));
     this.emitCharacter();
@@ -204,6 +474,8 @@ export class App {
   /** Căn cứ (giữa các hành trình): balo, cửa hàng, xưởng. Làng thật ở E12. */
   async openBase(charId: string, tab: BaseTab = 'bag') {
     await this.service.openCharacter(charId);
+    this.beginLog(charId);
+    this.logs.log.event('ui.base', { tab });
     if (tab === 'shop') {
       this.telemetry.bump('shopOpens');
       setTimeout(() => this.tutorial('shop'), 300);
@@ -228,6 +500,7 @@ export class App {
 
   /** Vào làng (hub giữa các hành trình). */
   async enterVillage(charId: string) {
+    this.restDismiss();
     await this.play(charId, 'village');
     this.store.set({ inVillage: true });
   }
@@ -242,55 +515,113 @@ export class App {
     this.store.set({ screen: 'help' });
   }
 
-  /** NPC làng → dịch vụ (map-0 + npcs). */
+  /** EP01 (bible 12.2): gặp những người đã cứu ở làng rồi đặt la bàn lên bàn bản đồ của Bác Lâm (mã NPC làng; tên đọc từ npcs.json). */
+  private static readonly EPILOGUE_NPCS = ['bao', 'thiet', 'da'] as const;
+
+  /** Tên NPC theo mã làng (npcs.json — đổi trong file cấu hình). */
+  npcLabel(id: string): string {
+    return this.content.npcs.get(id)?.name ?? id;
+  }
+
+  /** EP01 đang nhận được (đã qua Cổng Bình Minh, chưa làm). */
+  epilogue(): StoryQuest | null {
+    const c = this.character;
+    const q = [...this.content.storyById.values()].find((x) => x.kind === 'epilogue');
+    return c && q && storyStatus(this.content, c, q) === 'available' ? q : null;
+  }
+
+  epilogueMet(q: StoryQuest): string[] {
+    const c = this.character;
+    return App.EPILOGUE_NPCS.filter((n) => c?.flags[storyMarkFlag(q.id, n)]);
+  }
+
+  private async epilogueMeet(npcId: string) {
+    const ep = this.epilogue();
+    const c = this.character;
+    if (!ep || !c || !(App.EPILOGUE_NPCS as readonly string[]).includes(npcId) || c.flags[storyMarkFlag(ep.id, npcId)]) return;
+    const out = await this.service.dispatch({ type: 'story.mark', charId: c.id, requestId: newRequestId(), storyId: ep.id, mark: npcId });
+    if (!out.ok) return;
+    this.emitCharacter();
+    const n = this.epilogueMet(ep).length;
+    const all = App.EPILOGUE_NPCS.length;
+    this.toast(`✓ ${ep.title}: đã gặp ${this.npcLabel(npcId)} (${n}/${all})${n >= all ? ` — tới bàn bản đồ của ${this.npcLabel('hai')}.` : ''}`, 'reward');
+  }
+
+  /** Bác Lâm trong EP01: đủ người đã gặp → đặt la bàn lên bàn bản đồ (hoàn thành). */
+  private epilogueAtMap(ep: StoryQuest) {
+    const met = this.epilogueMet(ep);
+    const all = App.EPILOGUE_NPCS;
+    if (met.length >= all.length) {
+      void this.storyComplete(ep.id);
+      return;
+    }
+    const lines = [
+      ...this.storyLines(ep, 'intro'),
+      ...all.map((n) => ({ who: ep.title, text: `${met.includes(n) ? '✓' : '◇'} Gặp ${this.npcLabel(n)}` })),
+    ];
+    this.openDialogue({ title: ep.title, lines, doneLabel: 'Đi gặp mọi người' });
+  }
+
+  /** NPC làng → dịch vụ theo `service` trong npcs.json. */
   async npcTalk(npcId: string) {
     const c = this.character;
     if (!c) return;
-    switch (npcId) {
-      case 'bao':
+    await this.epilogueMeet(npcId);
+    const npc = this.content.npcs.get(npcId);
+    switch (npc?.service) {
+      case 'shop':
         return this.openBase(c.id, 'shop');
-      case 'thiet':
+      case 'craft':
         if (!c.flags['workshop_unlocked']) {
-          this.toast('Bác Thiết: "Lò rèn tắt lửa rồi… Thanh tẩy Gấu Rêu ở cuối Rừng Đom Đóm giúp bác nhé!"', 'info');
+          this.toast(
+            c.flags['npc:moc_rescued']
+              ? `${npc.name}: "Lò rèn tắt lửa rồi… Giúp Gấu Rêu thoát khỏi vòng khóa ở cuối Rừng Đom Đóm, lò sẽ sáng lại!"`
+              : `${npc.name}: "Lò rèn tắt lửa rồi… bác còn đang kẹt ở đâu đó trong rừng?" (xong nhiệm vụ chính để gặp bác)`,
+            'info',
+          );
           return;
         }
         return this.openBase(c.id, 'craft');
-      case 'bin':
+      case 'bag':
         return this.openBase(c.id, 'bag');
-      case 'pedestal':
+      case 'pet':
         return this.openBase(c.id, 'pet');
-      case 'lan':
+      case 'help':
         return this.openHelp();
-      case 'hai':
-        this.toast(`Trưởng làng Hải: "${this.nextStoryStep()}"`, 'level');
-        return;
-      case 'da':
-        this.toast(
-          this.character?.unlockedRegions.includes('crystal_mine')
-            ? 'Thợ mỏ Đá: "Trong Mỏ Pha Lê, giẫm lên công tắc để mở cửa pha lê cùng màu. Coi chừng xe mỏ chạy trên ray!"'
-            : 'Thợ mỏ Đá: "Mỏ Pha Lê còn bị Bóng Tối phong tỏa. Thắp sáng lại Rừng trước đã!"',
-          'info',
+      case 'board': {
+        const ep = this.epilogue();
+        if (ep) return this.epilogueAtMap(ep);
+        const hint = this.storyHint();
+        this.openDialogue({ title: `${npc.name} · Bảng nhiệm vụ`, lines: [{ who: npc.name, text: hint.text }, { who: npc.name, text: this.nextStoryStep() }], doneLabel: 'Xem nhiệm vụ' }, () =>
+          this.openJourneys(hint.region ?? undefined),
         );
         return;
+      }
+      case 'region':
+        return this.openStation(npcId);
     }
+  }
+
+  /** Trạm nhiệm vụ vùng (B12): nhiệm vụ cốt truyện NPC này giao + hợp đồng vùng chọn loại/độ khó. */
+  openStation(npcId: string) {
+    if (!this.content.npcs.get(npcId)) return;
+    if (this.store.get().screen === 'playing') this.bus.emit('pause', undefined);
+    this.store.set({ screen: 'station', station: npcId });
+    setTimeout(() => this.tutorial('station'), 300);
+  }
+
+  closeStation() {
+    this.store.set({ station: null });
+    this.backToVillageOr('title');
   }
 
   /** Bước tiếp theo của tuyến chính (nhiệm vụ mốc luôn hiện, không chờ ngẫu nhiên — Input 11.4). */
   nextStoryStep(): string {
     const c = this.character;
     if (!c) return '';
-    // Vùng cao nhất đã mở mà boss chưa bị thanh tẩy.
-    const open = this.content.regions.filter((r) => r.bossId && c.unlockedRegions.includes(r.id));
-    const cur = open.find((r) => !c.flags[`boss:${r.bossId}`]);
     if (c.level >= 10 && !c.petId) return 'Tới Bệ Đồng Hành cạnh Trạm sạc để chọn bạn đồng hành!';
-    if (c.flags['craft_tutorial:available'] && !c.flags['craft_tutorial:done']) return 'Bác Thiết đã sửa xong lò — vào Xưởng chế tạo món đầu tiên miễn phí!';
-    if (cur?.levelRange) {
-      const ready = Math.max(1, cur.levelRange[1] - 2);
-      if (c.level < ready) return `Luyện tập ở ${cur.name} tới cấp ${ready} (bạn đang cấp ${c.level}), rồi vào ${cur.lairName}.`;
-      return `Bạn đã đủ mạnh! Vào ${cur.lairName} (cổng ${cur.name}) để thanh tẩy ${cur.bossName}.`;
-    }
-    if (open.length > 0 && !cur) return 'Cả năm Đèn Trụ đã sáng! Làng Đom Đóm bình yên. Hãy tiếp tục săn đồ Thần thoại và luyện tới cấp 50.';
-    return 'Hãy lên đường qua cổng Rừng!';
+    if (c.flags['craft_tutorial:available'] && !c.flags['craft_tutorial:done']) return 'Bác Mộc đã sửa xong lò — vào Xưởng chế tạo món đầu tiên miễn phí!';
+    return this.storyHint().text;
   }
 
   /** Mở balo khi đang chơi (Tab) — tạm dừng mô phỏng, đồng hồ ngày đêm dừng. */
@@ -298,6 +629,7 @@ export class App {
     if (this.store.get().screen !== 'playing') return;
     this.bus.emit('saveNow', undefined);
     this.bus.emit('pause', undefined);
+    this.coach.signal('bag');
     this.store.set({ screen: 'bag', baseTab: 'bag' });
   }
 
@@ -311,46 +643,278 @@ export class App {
   private playMs = 0;
   private breakTimer: ReturnType<typeof setInterval> | null = null;
 
-  /** Nhắc nghỉ sau N phút chơi liên tục (đếm khi đang chơi; nghỉ ở menu > 5 phút thì đếm lại). */
+  /** Nhắc nghỉ sau N phút chơi liên tục (máy trạng thái ở parentTime.ts) + nhật ký phút chơi theo ngày cho góc phụ huynh. */
+  readonly breaks = new BreakReminder();
+  private logFlushAt = 0;
   private startBreakTimer() {
     if (this.breakTimer) return;
-    let idleMs = 0;
-    this.breakTimer = setInterval(() => {
-      const { screen, settings } = this.store.get();
-      if (screen === 'playing') {
-        this.playMs += 10_000;
-        idleMs = 0;
-      } else if ((idleMs += 10_000) > 5 * 60_000) this.playMs = 0;
-      const limit = settings.breakReminderMin * 60_000;
-      if (limit > 0 && this.playMs >= limit && screen === 'playing') {
-        this.playMs = 0;
-        this.pause();
-        this.toast(`Đã chơi ${settings.breakReminderMin} phút rồi — nghỉ mắt một chút nhé! Tiến trình đã được lưu.`, 'level');
+    this.breakTimer = setInterval(() => this.breakTick(10_000), 10_000);
+  }
+
+  /** Một nhịp của đồng hồ chơi (tách ra để test e2e/đơn vị giả lập thời gian). */
+  breakTick(dt: number, now = Date.now()) {
+    const { screen, settings, inVillage } = this.store.get();
+    const playing = screen === 'playing';
+    if (playing) {
+      this.playMs += dt;
+      if ((this.pendingPlayMs += dt) >= 120_000) void this.flushPlaytime();
+      // Nhật ký theo ngày: ghi vào bộ nhớ mỗi nhịp, lưu máy mỗi ~minute.
+      const playLog = addPlay(settings.playLog, now, dt);
+      this.store.set({ settings: { ...settings, playLog } });
+      if (now - this.logFlushAt > 60_000) {
+        this.logFlushAt = now;
+        saveSettings(this.store.get().settings);
       }
-    }, 10_000);
+    }
+    if (this.breaks.tick(dt, { playing, inVillage, limitMin: settings.breakReminderMin })) {
+      this.logs.log.event('ui.restNudge', { min: settings.breakReminderMin });
+      this.store.set({ restNudge: true });
+    }
+    if (this.store.get().restNudge && settings.breakReminderMin <= 0) this.restDismiss();
+  }
+
+  /** Bé bấm 🏡 ở lời nhắc nghỉ. */
+  async restGoVillage() {
+    const charId = this.store.get().charId;
+    this.restDismiss();
+    if (!charId) return;
+    this.bus.emit('saveNow', undefined);
+    await this.enterVillage(charId);
+  }
+
+  /** Tắt lời nhắc nghỉ (về làng hoặc chơi tiếp) — đếm lại từ đầu. */
+  restDismiss() {
+    this.breaks.ack();
+    this.store.set({ restNudge: false, restSafe: false });
+  }
+
+  private restSafeTimer: ReturnType<typeof setTimeout> | null = null;
+  private markRestSafe() {
+    if (!this.store.get().restNudge) return;
+    this.store.set({ restSafe: true });
+    if (this.restSafeTimer) clearTimeout(this.restSafeTimer);
+    this.restSafeTimer = setTimeout(() => this.store.set({ restSafe: false }), 20_000);
+  }
+
+  // ------------------------------------------------------------------ góc phụ huynh, chọn thưởng boss
+
+  openParent() {
+    if (this.store.get().screen === 'paused') this.store.set({ parentOpen: true });
+  }
+
+  closeParent() {
+    this.store.set({ parentOpen: false });
+  }
+
+  /** Mở bảng chọn 1 trong 3 sau khi thanh tẩy boss (chơi tạm dừng tới khi chọn xong). */
+  openBossPick(src: { key: string; regionId: string; bossId: string }) {
+    const st = this.store.get();
+    if (st.bossPick) return;
+    this.logs.log.event('ui.bossPick', { boss: src.bossId });
+    if (st.screen === 'playing') this.bus.emit('pause', undefined);
+    this.store.set({ bossPick: { ...src, options: bossPickOptions(this.content, src.regionId) } });
+  }
+
+  /** Chờ hội thoại kết nhiệm vụ (nếu có) đóng rồi mới hiện bảng chọn — không chồng hai bảng. */
+  private openBossPickWhenFree(src: { key: string; regionId: string; bossId: string }, delay: number, tries = 0) {
+    setTimeout(() => {
+      if (this.store.get().dialogue && tries < 40) return this.openBossPickWhenFree(src, 700, tries + 1);
+      this.openBossPick(src);
+    }, delay);
+  }
+
+  async confirmBossPick(pick: string) {
+    const bp = this.store.get().bossPick;
+    const charId = this.store.get().charId;
+    if (!bp || bp.chosen || !charId) return;
+    this.store.set({ bossPick: { ...bp, chosen: pick } });
+    const out = await this.service.dispatch({ type: 'boss.pick', charId, requestId: newRequestId(), bossKey: bp.key, bossId: bp.bossId, regionId: bp.regionId, pick });
+    if (!out.ok) this.toast('Không nhận được quà: ' + out.error.message, 'warn');
+    else {
+      this.bus.emit('uiSfx', { name: 'chest' });
+      this.emitCharacter();
+      this.store.set((s) => ({ rev: s.rev + 1 }));
+    }
+  }
+
+  closeBossPick() {
+    if (!this.store.get().bossPick) return;
+    this.store.set({ bossPick: null });
+    if (this.store.get().screen === 'playing') this.bus.emit('resume', undefined);
   }
 
   /** Hiện thẻ hướng dẫn lần đầu gặp tình huống. Đang chơi thì tạm dừng tới khi bấm "Đã hiểu". */
   tutorial(id: string) {
     const st = this.store.get();
-    if (st.settings.tutorialSeen.includes(id) || st.tutorial || !TUTORIALS[id]) return;
+    const mine = st.charId ? st.settings.tutorialSeenBy[st.charId] ?? [] : [];
+    if (st.settings.tutorialSeen.includes(id) || mine.includes(id) || st.tutorial || !TUTORIALS[id]) return;
+    // Lần đầu vào mê cung: "Bé học chơi" thay thẻ chữ — chạy cùng lúc với game, không tạm dừng.
+    if (id === 'move' && this.coach.start()) return;
     if (st.screen === 'playing') this.bus.emit('pause', undefined);
     this.telemetry.bump('tutorialsShown');
+    this.logs.log.event('ui.tutorial', { id });
     this.store.set({ tutorial: id });
+  }
+
+  /** Nút ❓ ở Tạm dừng: về màn chơi và học lại từ đầu. */
+  replayCoach() {
+    this.resume();
+    if (this.store.get().screen === 'playing') this.coach.start(true);
   }
 
   dismissTutorial() {
     const st = this.store.get();
     if (!st.tutorial) return;
-    this.updateSettings({ tutorialSeen: [...st.settings.tutorialSeen, st.tutorial] });
+    // Ghi theo người chơi đang chơi (người mới vẫn được hướng dẫn); chưa chọn người chơi → ghi chung.
+    if (st.charId) {
+      const by = st.settings.tutorialSeenBy;
+      this.updateSettings({ tutorialSeenBy: { ...by, [st.charId]: [...(by[st.charId] ?? []), st.tutorial] } });
+    } else this.updateSettings({ tutorialSeen: [...st.settings.tutorialSeen, st.tutorial] });
     this.store.set({ tutorial: null });
     if (st.screen === 'playing') this.bus.emit('resume', undefined);
+  }
+
+
+  // ------------------------------------------------------------------ cốt truyện (Story/)
+
+  private dialogueDone: (() => void) | null = null;
+
+  /** Hội thoại NPC. Đang chơi thì tạm dừng tới khi đóng; `onClose` chạy sau câu cuối. */
+  openDialogue(d: StoryDialogue, onClose?: () => void, onChoose?: (value: string) => void) {
+    if (this.store.get().dialogue) return;
+    if (this.store.get().screen === 'playing') this.bus.emit('pause', undefined);
+    this.dialogueDone = onClose ?? null;
+    this.dialogueChoose = onChoose ?? null;
+    this.store.set({ dialogue: d });
+  }
+
+  private dialogueChoose: ((value: string) => void) | null = null;
+
+  /** Chọn một lựa chọn ở câu cuối → đóng hội thoại rồi báo lựa chọn. */
+  chooseDialogue(value: string) {
+    const choose = this.dialogueChoose;
+    this.dialogueChoose = null;
+    this.closeDialogue();
+    choose?.(value);
+  }
+
+  /** Thư viện cảnh: phát lại thoại nhận + kết của một nhiệm vụ đã xong. */
+  replayScene(id: string) {
+    const q = this.content.storyById.get(id);
+    const d = q ? this.content.story.dialogues[id] : undefined;
+    if (!q || !d) return;
+    this.openDialogue({ title: `${q.episode} · ${q.title}`, lines: [...d.intro, ...d.outro] });
+  }
+
+  /** Nhãn lựa chọn rương "chọn 1". */
+  chestOptionLabel(opt: string): string {
+    const [kind, arg] = opt.split(':') as [string, string | undefined];
+    const slot = (id: string) => this.content.slots.find((x) => x.id === id)?.name ?? id;
+    if (kind === 'pages') return `${arg} trang sách kỹ năng`;
+    if (kind === 'book') return ({ 'book:variant': 'Sách biến thể (gói đang dùng)', 'book:variant_1': 'Sách biến thể gói I', 'book:variant_2': 'Sách biến thể gói II' } as Record<string, string>)[opt] ?? opt;
+    if (kind === 'missing') return 'Món ở ô đang trống';
+    if (kind === 'set') {
+      const c = this.character;
+      const set = c ? [...this.content.sets.values()].find((x) => x.classAffinity === c.classId) : undefined;
+      return `${slot(arg ?? '')} · bộ ${set?.name ?? ''}`;
+    }
+    return slot(kind);
+  }
+
+  closeDialogue() {
+    const st = this.store.get();
+    if (!st.dialogue) return;
+    const done = this.dialogueDone;
+    this.dialogueDone = null;
+    this.store.set({ dialogue: null });
+    if (st.screen === 'playing') this.bus.emit('resume', undefined);
+    done?.();
+  }
+
+  npcName(id: string): string {
+    return this.content.story.npcs[id]?.name ?? id;
+  }
+
+  /** Lời thoại của nhiệm vụ (intro/outro); chưa có kịch bản → câu mặc định từ mục tiêu để không bỏ trống. */
+  storyLines(q: StoryQuest, part: 'intro' | 'outro'): StoryLine[] {
+    const d = this.content.story.dialogues[q.id]?.[part];
+    if (d?.length) return d;
+    // Chưa có thoại trong kịch bản → hiện mục tiêu / phần thưởng từ dữ liệu nhiệm vụ (không tự viết lời thoại).
+    return part === 'intro'
+      ? q.steps.map((t) => ({ who: q.title, text: t }))
+      : [{ who: q.title, text: q.rewardText ?? 'Hoàn thành.' }];
+  }
+
+  /** id màn của một nhiệm vụ cốt truyện (mê cung mới mỗi lần; trận boss dùng phòng boss). */
+  storyLevelId(q: StoryQuest): string {
+    return q.stages.some((s) => s.type === 'boss') ? `boss:${q.region}|s=${q.id}` : `gen:${q.region}:${newRequestId().slice(0, 8)}|s=${q.id}`;
+  }
+
+  /** Nhận nhiệm vụ cốt truyện: hội thoại mở đầu rồi vào màn. */
+  startStory(charId: string, id: string) {
+    const q = this.content.storyById.get(id);
+    const c = this.character;
+    if (!q || !c) return;
+    const st = storyStatus(this.content, c, q);
+    if (st === 'need_level') return this.toast(`Cần đạt cấp ${q.minLevel} để nhận "${q.title}" (bạn đang cấp ${c.level}).`, 'warn');
+    if (st !== 'available') {
+      const need = missingPrereqs(this.content, c, q)[0];
+      return this.toast(need ? `Hãy hoàn thành "${need.title}" trước.` : 'Nhiệm vụ này đã xong.', 'warn');
+    }
+    // Thoại kịch bản + câu hướng dẫn người chơi của bible (cả hai đều nguyên văn từ Story/).
+    const lines = [...this.storyLines(q, 'intro'), ...(q.guide ? [{ who: 'Hướng dẫn', text: q.guide }] : [])];
+    this.openDialogue({ title: q.title, lines, doneLabel: 'Lên đường' }, () => void this.play(charId, this.storyLevelId(q)));
+  }
+
+  /** Mọi bước xong → nhận thưởng cố định (một lần) và hội thoại kết thúc. */
+  async storyComplete(id: string, pick?: string) {
+    const q = this.content.storyById.get(id);
+    if (!q) return null;
+    const opts = q.grants.chest?.options;
+    if (opts?.length && pick === undefined && !this.character?.flags[storyFlag(id)]) {
+      // Rương "chọn 1" (bible 8.2): hiện rõ các lựa chọn, người chơi chọn một rồi mới nhận.
+      const c = q.grants.chest!;
+      const rarity = this.content.rarityById.get(c.rarity as never)?.name ?? c.rarity;
+      this.openDialogue(
+        {
+          title: q.title,
+          lines: [{ who: 'Rương chọn 1', text: `Chọn một món (${rarity} · cấp ${c.level}). ${q.rewardText ?? ''}` }],
+          choices: opts.map((o) => ({ label: this.chestOptionLabel(o), value: o })),
+        },
+        undefined,
+        (v) => void this.storyComplete(id, v),
+      );
+      return null;
+    }
+    const r = await this.claim({ kind: 'story', key: storyFlag(id), storyId: id, ...(pick ? { pick } : {}) });
+    if (!r || r.duplicate) return r;
+    this.toast(`Hoàn thành "${q.title}"! +${r.exp.toLocaleString('vi-VN')} EXP · +${r.baseGold.toLocaleString('vi-VN')} vàng`, 'reward');
+    this.telemetry.count('questsDone');
+    this.openDialogue({ title: q.title, lines: this.storyLines(q, 'outro') });
+    return r;
+  }
+
+  /** Nhiệm vụ chính kế tiếp, dạng một câu cho NPC/bảng nhiệm vụ. */
+  storyHint(): { text: string; region: string | null } {
+    const c = this.character;
+    const nx = c ? nextMain(this.content, c) : null;
+    const ep = c && !nx ? this.epilogue() : null;
+    if (ep) return { text: `${ep.title}: ${ep.steps.join(' ')}`, region: null };
+    if (!c || !nx) return { text: 'Chiến dịch đã hoàn tất — hãy làm nhiệm vụ phụ và săn đồ hiếm nhé!', region: null };
+    const q = nx.quest;
+    const where = this.content.regionById.get(q.region)?.name ?? '';
+    if (nx.status === 'need_level') return { text: `Nhiệm vụ chính "${q.title}" (${where}) cần cấp ${q.minLevel} — bạn đang cấp ${c.level}. Làm nhiệm vụ phụ hoặc luyện thêm ở ${where}.`, region: q.region };
+    if (nx.status === 'need_prereq') return { text: `Hãy hoàn thành "${missingPrereqs(this.content, c, q)[0]?.title ?? '…'}" trước.`, region: q.region };
+    return { text: `Nhiệm vụ chính: "${q.title}" ở ${where}. Mở cổng vùng để nhận từ ${this.npcName(q.giver)}.`, region: q.region };
   }
 
   updateSettings(patch: Partial<Settings>) {
     const settings = { ...this.store.get().settings, ...patch };
     saveSettings(settings);
+    const changed = Object.keys(patch).filter((k) => !k.startsWith('tutorialSeen') && JSON.stringify((this.store.get().settings as unknown as Record<string, unknown>)[k]) !== JSON.stringify((patch as Record<string, unknown>)[k]));
+    if (changed.length) this.logs.log.event('settings', { changed: trimData(Object.fromEntries(changed.map((k) => [k, (patch as Record<string, unknown>)[k]]))) });
     this.store.set({ settings });
+    this.logs.apply(settings.diagLog);
   }
 
   openSettings() {
@@ -376,14 +940,22 @@ export class App {
     this.bus.emit('resume', undefined);
   }
 
+  /** Đổi người chơi: lưu tiến độ người đang chơi rồi về màn chọn người chơi. */
+  async switchPlayer() {
+    return this.quitToTitle();
+  }
+
   async quitToTitle() {
     this.bus.emit('saveNow', undefined);
+    await this.flushPlaytime();
     this.bus.emit('quitToTitle', undefined);
+    this.endParty();
     this.telemetry.endRun(false);
+    this.logs.log.end('quit');
     this.store.set({ inVillage: false });
     await this.service.backupNow().catch(() => {});
     await this.refreshCharacters();
-    this.store.set({ screen: 'title', levelId: null, summary: null });
+    this.store.set({ screen: 'title', charId: null, levelId: null, summary: null });
   }
 
   /** Nhận thưởng từ nguồn trong màn — domain tính số, chống nhận trùng theo key. */
@@ -398,6 +970,15 @@ export class App {
     if (!out.value.duplicate && out.value.summary.autoSold) this.telemetry.bump('autoSold', out.value.summary.autoSold);
     if (!out.value.duplicate && source.kind === 'chest') this.telemetry.count('chests');
     if (!out.value.duplicate && source.kind === 'quest') this.telemetry.count('questsDone');
+    if (!out.value.duplicate) {
+      // Thẻ hướng dẫn sách kỹ năng khi nhận trang / sách biến thể lần đầu.
+      const keys = out.value.stacks.map((s) => s.key);
+      if (keys.some((k) => k.startsWith('book:variant'))) setTimeout(() => this.tutorial('variantBook'), 900);
+      else if (keys.includes('page:skill')) setTimeout(() => this.tutorial('skillPages'), 900);
+      // Đồ sưu tập (tem, kỷ vật, ngoại hình pet, trang trí) từ nhiệm vụ cốt truyện → chỉ chỗ xem.
+      const flags = source.kind === 'story' ? (this.content.storyById.get(source.storyId)?.grants.flags ?? []) : [];
+      if (flags.some((f) => /^(item|deco|pet_skin|title|outfit):/.test(f) && f !== 'item:compass')) setTimeout(() => this.tutorial('collection'), 1600);
+    }
     if (!out.value.duplicate && out.value.items.length > 0) {
       this.toast(out.value.summary.text, 'reward');
       this.tutorial('loot');
@@ -416,7 +997,7 @@ export class App {
   }
 
   /** Thanh tẩy boss: nhận thưởng boss (nguyên liệu bảo đảm…) rồi mốc nhiệm vụ "Ánh Lửa Trong Xưởng" (mở xưởng). */
-  async bossDefeated(src: { bossId: string; key: string; regionId: string; level: number }): Promise<RewardResult | null> {
+  async bossDefeated(src: { bossId: string; key: string; regionId: string; level: number; difficulty?: 'hard' | 'very_hard' }): Promise<RewardResult | null> {
     const r = await this.claim({ kind: 'boss', ...src });
     const charId = this.store.get().charId;
     if (r?.unlockedRegion) {
@@ -427,14 +1008,21 @@ export class App {
       const out = await this.service.dispatch<{ alreadyUnlocked: boolean }>({ type: 'quest.workshopUnlock', charId, requestId: newRequestId() });
       if (out.ok && !out.value.alreadyUnlocked) this.toast('Xưởng chế tạo đã mở! Về Căn cứ để rèn đồ từ Mảnh Rêu Sáng.', 'reward');
     }
+    // Thanh tẩy boss ở đấu trường thường cũng hoàn thành MQ "trận boss" của vùng (nếu đủ tiền đề).
+    const bq = bossQuestFor(this.content, src.regionId);
+    const c = this.character;
+    if (bq && c && isBossOnly(bq) && storyStatus(this.content, c, bq) !== 'done' && missingPrereqs(this.content, c, bq).length === 0) await this.storyComplete(bq.id);
+    // Lần thanh tẩy mới (không phải nhận trùng): mời bé chọn 1 trong 3 quà — sau hoạt ảnh thắng một nhịp.
+    if (r && !r.duplicate && charId && !this.grantedKeys().has(bossPickKey(charId, src.bossId))) this.openBossPickWhenFree({ key: src.key, regionId: src.regionId, bossId: src.bossId }, 1400);
     return r;
   }
 
   /** Vào điểm an toàn: hồi phục + lưu bản sao (Input 9.2). */
-  async atSafePoint() {
+  async atSafePoint(healed = true) {
     const charId = this.store.get().charId;
     if (!charId) return;
-    await this.service.dispatch({ type: 'character.rest', charId, requestId: newRequestId() });
+    this.markRestSafe();
+    if (healed) await this.service.dispatch({ type: 'character.rest', charId, requestId: newRequestId() });
     await this.service.backupNow().catch(() => {});
     this.emitCharacter();
   }
@@ -444,13 +1032,16 @@ export class App {
   }
 
   /** Mê cung ngẫu nhiên mới của vùng (seed mới mỗi lần) kèm 1–2 nhiệm vụ phụ theo độ khó đã chọn. */
-  newMazeId(regionId = 'forest') {
+  /** Mê cung mới của vùng; `templateId` = hợp đồng người chơi chọn ở trạm vùng (không thì bốc ngẫu nhiên 1–2). */
+  newMazeId(regionId = 'forest', templateId?: string) {
     const seed = newRequestId().slice(0, 8);
+    const difficulty = this.store.get().questDifficulty;
+    if (templateId) return `gen:${regionId}:${seed}${encodeQuests([{ templateId, difficulty }])}`;
     const avoid = Object.keys(this.character?.flags ?? {})
       .filter((f) => f.startsWith('qlast:'))
       .map((f) => f.slice(6));
     const count = 1 + (Number.parseInt(seed.slice(0, 2), 16) % 2);
-    const specs = pickQuests(this.content, regionId, new Rng(seed), this.store.get().questDifficulty, count, avoid);
+    const specs = pickQuests(this.content, regionId, new Rng(seed), difficulty, count, avoid);
     return `gen:${regionId}:${seed}${encodeQuests(specs)}`;
   }
 
@@ -466,11 +1057,33 @@ export class App {
     if (this.run) this.run.rescues++;
   }
 
-  async completeLevel() {
+  /** `facts` = số liệu chuyến (rương/hợp đồng/hạ gục) do MazeScene đọc từ world; vắng → chỉ đạt "tới lối ra" + "không ngã". */
+  async completeLevel(facts: Omit<RunFacts, 'downs'> | RunFacts = NO_FACTS) {
     if (!this.run) return;
-    await this.endMaze();
+    if (!this.party) await this.endMaze(); // chơi chung không có lượt dở để xóa
+    this.endParty();
     this.run.timeMs = performance.now() - this.runStart;
     this.telemetry.endRun(true, this.run.timeMs);
+    this.logs.log.event('lvl.exit', { result: 'complete', level: this.store.get().levelId, timeMs: Math.round(this.run.timeMs), exp: this.run.exp, gold: this.run.gold, defeated: this.run.defeated, chests: this.run.chests, rescues: this.run.rescues });
+    // Thẻ Ba Đom Đóm: "không ai ngã" = không có heroDown trong chuyến (noteRescue đếm vào run.rescues).
+    const goals = fireflyGoals({ ...NO_FACTS, ...facts, downs: this.run.rescues });
+    const earned = fireflyCount(goals);
+    const charId = this.store.get().charId;
+    const levelId = this.store.get().levelId ?? '';
+    let total = (this.character?.fireflies ?? 0) + earned;
+    if (charId) {
+      const out = await this.service.dispatch<{ total: number }>({ type: 'character.fireflies', charId, requestId: newRequestId(), amount: earned, runKey: `${levelId}:${Math.round(this.runStart)}` });
+      if (out.ok) total = out.value.total;
+      this.emitCharacter();
+    }
+    this.run.fireflies = { goals, earned, total };
+    if (levelId.startsWith('boss:')) {
+      const region = this.content.regionById.get(levelId.slice(5).split('|')[0]!);
+      if (region?.bossId && this.character?.flags[`boss:${region.bossId}`]) {
+        this.run.bossId = region.bossId;
+        this.run.regionId = region.id;
+      }
+    }
     await this.service.backupNow().catch(() => {});
     this.store.set({ screen: 'victory', summary: { ...this.run } });
   }
@@ -488,8 +1101,22 @@ export class App {
   }
 
   toast(text: string, tone: Toast['tone'] = 'info') {
+    this.logs.log.event('ui.toast', { text, tone });
     const t = { id: toastSeq++, text, tone };
     this.store.set((s) => ({ toasts: [...s.toasts.slice(-3), t] }));
     setTimeout(() => this.store.set((s) => ({ toasts: s.toasts.filter((x) => x.id !== t.id) })), 3200);
   }
+}
+
+/** Rút gọn dữ liệu đưa vào nhật ký: chuỗi dài bị cắt, mảng/đối tượng lớn chỉ giữ phần đầu (tránh dòng nhật ký phình to). */
+export function trimData<T>(v: T, depth = 0): T {
+  if (typeof v === 'string') return (v.length > 160 ? `${v.slice(0, 160)}…` : v) as T;
+  if (Array.isArray(v)) return (depth > 3 ? `[${v.length}]` : v.slice(0, 12).map((x) => trimData(x, depth + 1))) as T;
+  if (v && typeof v === 'object') {
+    if (depth > 3) return '{…}' as T;
+    const out: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(v as Record<string, unknown>).slice(0, 24)) if (x !== undefined) out[k] = trimData(x, depth + 1);
+    return out as T;
+  }
+  return v;
 }
