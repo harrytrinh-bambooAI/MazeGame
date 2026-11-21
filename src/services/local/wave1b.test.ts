@@ -1,6 +1,6 @@
 // Đợt 1B: đom đóm cộng dồn theo nhân vật (không trùng), chọn 1 trong 3 thưởng boss (một lần mỗi nhân vật/boss), save cũ vẫn tải.
 import { describe, expect, it } from 'vitest';
-import { BOSS_PICK_TABLE, bossPickOptions } from '@/domain/loot/bossPick';
+import { BOSS_PICK_TABLE, bossOfferKey, bossPickOptions, pendingBossPicks } from '@/domain/loot/bossPick';
 import { CharacterRecord } from '@/domain/records';
 import { content, factories, now } from './testkit';
 import { LocalGameService } from './LocalGameService';
@@ -61,5 +61,35 @@ describe.each(factories)('đợt 1B trên $name', ({ make }) => {
     const again = await pick('pages', 'p3', 'bk2');
     expect(again.ok && again.value.duplicate).toBe(true);
     expect(svc.view(c.id)!.stacks.get('page:skill')?.qty ?? 0).toBe(0);
+  });
+  it('lượt chọn boss còn treo (đóng app trước khi chọn) được mời lại, chỉ một lần, không trùng', async () => {
+    const { svc, c } = await setup();
+    const keys = () => new Set(svc.view(c.id)!.grants.keys());
+    expect(pendingBossPicks(content, keys(), c.id)).toEqual([]);
+    await svc.dispatch({ type: 'reward.claim', charId: c.id, requestId: 'cl', source: { kind: 'boss', key: 'bk1', bossId: 'moss_bear', regionId: 'forest', level: 5 } });
+    // "mở lại app": chỉ còn dữ liệu đã lưu — lượt chờ vẫn còn
+    const pend = pendingBossPicks(content, keys(), c.id);
+    expect(pend).toEqual([{ key: bossOfferKey(c.id, 'moss_bear'), bossId: 'moss_bear', regionId: 'forest' }]);
+    const pick = (id: string, pickId = 'potions') =>
+      svc.dispatch<{ duplicate: boolean }>({ type: 'boss.pick', charId: c.id, requestId: id, bossKey: pend[0]!.key, bossId: 'moss_bear', regionId: 'forest', pick: pickId });
+    const r = await pick('q1');
+    expect(r.ok && r.value.duplicate).toBe(false);
+    expect(pendingBossPicks(content, keys(), c.id)).toEqual([]);
+    const again = await pick('q2', 'pages');
+    expect(again.ok && again.value.duplicate).toBe(true);
+    expect(svc.view(c.id)!.stacks.get('page:skill')?.qty ?? 0).toBe(0);
+    // đánh lại boss không tạo lượt chờ mới
+    await svc.dispatch({ type: 'reward.claim', charId: c.id, requestId: 'cl2', source: { kind: 'boss', key: 'bk2', bossId: 'moss_bear', regionId: 'forest', level: 5 } });
+    expect(pendingBossPicks(content, keys(), c.id)).toEqual([]);
+  });
+  it('khóa chờ của boss khác / chưa thanh tẩy không dùng làm bằng chứng được', async () => {
+    const { svc, c } = await setup();
+    const r = await svc.dispatch({ type: 'boss.pick', charId: c.id, requestId: 'x', bossKey: bossOfferKey(c.id, 'moss_bear'), bossId: 'moss_bear', regionId: 'forest', pick: 'shards' });
+    expect(r.ok).toBe(false);
+  });
+  it('save cũ (đã thanh tẩy, không có khóa chờ) không bị mời lượt hồi tố', async () => {
+    const { c } = await setup();
+    const keys = new Set(['run:old:boss1', `boss:${c.id}`]);
+    expect(pendingBossPicks(content, keys, c.id)).toEqual([]);
   });
 });

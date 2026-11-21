@@ -3,10 +3,11 @@
 // rồi sang bước kế. Bỏ qua luôn được; lớp phủ không chặn nút thật (xem src/ui/coach.tsx).
 import { createStore, type Store } from './store';
 
-export type CoachStep = 'move' | 'attack' | 'skill' | 'bag' | 'interact';
+export type CoachStep = 'move' | 'attack' | 'skill' | 'bag' | 'equip' | 'interact';
 
-/** Thứ tự các bước; 'skill' chỉ hiện khi đã có kỹ năng mở khóa. */
-export const COACH_ORDER: readonly CoachStep[] = ['move', 'attack', 'skill', 'bag', 'interact'];
+/** Thứ tự các bước; 'skill' chỉ hiện khi đã có kỹ năng mở khóa; 'equip' (mặc đồ trong balo) chỉ khi lúc mở balo có
+ * món mặc được mà chưa mặc (bộ khởi đầu đã mặc sẵn → thường bỏ qua ở chuyến đầu). */
+export const COACH_ORDER: readonly CoachStep[] = ['move', 'attack', 'skill', 'bag', 'equip', 'interact'];
 /** Quãng đường (điểm ảnh thế giới) để coi là "đã biết đi": ~3 ô. */
 export const MOVE_GOAL = 192;
 /** Dấu tích hiện bao lâu trước khi sang bước kế (ms). */
@@ -19,9 +20,10 @@ export interface CoachSignals {
   skills: number;
   interacts: number;
   bags: number;
+  equips: number;
 }
 
-export const ZERO_SIGNALS: CoachSignals = { moved: 0, attacks: 0, skills: 0, interacts: 0, bags: 0 };
+export const ZERO_SIGNALS: CoachSignals = { moved: 0, attacks: 0, skills: 0, interacts: 0, bags: 0, equips: 0 };
 
 /** Bước `step` đã xong chưa, so với số đếm lúc bắt đầu bước (`base`). */
 export function stepComplete(step: CoachStep, sig: CoachSignals, base: CoachSignals): boolean {
@@ -34,15 +36,17 @@ export function stepComplete(step: CoachStep, sig: CoachSignals, base: CoachSign
       return sig.skills - base.skills >= 1;
     case 'bag':
       return sig.bags - base.bags >= 1;
+    case 'equip':
+      return sig.equips - base.equips >= 1;
     case 'interact':
       return sig.interacts - base.interacts >= 1;
   }
 }
 
-/** Bước kế tiếp sau `from` (bỏ 'skill' nếu chưa có kỹ năng); null = hết. */
-export function nextStep(from: CoachStep | null, hasSkill: boolean): CoachStep | null {
+/** Bước kế tiếp sau `from` (bỏ 'skill' nếu chưa có kỹ năng, 'equip' nếu không có đồ để mặc); null = hết. */
+export function nextStep(from: CoachStep | null, hasSkill: boolean, hasEquip = false): CoachStep | null {
   const i = from ? COACH_ORDER.indexOf(from) + 1 : 0;
-  for (const s of COACH_ORDER.slice(i)) if (s !== 'skill' || hasSkill) return s;
+  for (const s of COACH_ORDER.slice(i)) if ((s !== 'skill' || hasSkill) && (s !== 'equip' || hasEquip)) return s;
   return null;
 }
 
@@ -74,6 +78,7 @@ export class Coach {
   private sig: CoachSignals = { ...ZERO_SIGNALS };
   private base: CoachSignals = { ...ZERO_SIGNALS };
   private hasSkill = false;
+  private hasEquip = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private host: CoachHost) {}
@@ -95,15 +100,19 @@ export class Coach {
     if (!force && this.isDone()) return false;
     this.clearTimer();
     this.base = { ...this.sig };
-    this.store.set({ ...IDLE, active: true, step: nextStep(null, this.hasSkill) });
+    this.store.set({ ...IDLE, active: true, step: nextStep(null, this.hasSkill, this.hasEquip) });
     this.host.log('ui.coach', { op: force ? 'replay' : 'start' });
     return true;
   }
 
   /** Tín hiệu từ game. Rẻ khi coach không chạy (gọi mỗi khung hình). */
-  signal(kind: 'move' | 'attack' | 'skill' | 'interact' | 'bag' | 'near' | 'hasSkill', v = 1) {
+  signal(kind: 'move' | 'attack' | 'skill' | 'interact' | 'bag' | 'equip' | 'near' | 'hasSkill' | 'hasEquip', v = 1) {
     if (kind === 'hasSkill') {
       this.hasSkill = v > 0;
+      return;
+    }
+    if (kind === 'hasEquip') {
+      this.hasEquip = v > 0;
       return;
     }
     const st = this.store.get();
@@ -124,6 +133,9 @@ export class Coach {
         break;
       case 'bag':
         this.sig.bags += 1;
+        break;
+      case 'equip':
+        this.sig.equips += 1;
         break;
       case 'interact':
         if (st.interactNear) this.sig.interacts += 1;
@@ -146,7 +158,7 @@ export class Coach {
   private advance(from: CoachStep) {
     this.timer = null;
     if (!this.active) return;
-    const next = nextStep(from, this.hasSkill);
+    const next = nextStep(from, this.hasSkill, this.hasEquip);
     if (!next) {
       this.store.set({ ticking: false, finished: true, step: null });
       this.markDone();

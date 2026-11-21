@@ -3,7 +3,12 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
-- Đang làm (nhánh riêng): Đợt 1A cảm giác chiến đấu; hợp đồng "Nhanh" + Đường Đua Ánh Sáng; sửa lỗi nhỏ còn treo.
+
+## [0.3.0] · 2026-11-22
+- Số phiên bản hiện trong app (tiêu đề, Cài đặt, Tạm dừng) lấy từ `package.json`; mỗi tag `vX.Y.Z` tự tạo GitHub Release với ghi chú từ CHANGELOG (`.github/workflows/release.yml`, `npm run release:notes`).
+- Đợt 1A cảm giác chiến đấu: khựng/lóe/mảnh/số nảy, zoom điện thoại 1,3× (boss 1,45×), vòng chuỗi ×N, né hoàn hảo, Pin kỹ năng 🔋 (thử L/Space 45 s), thắng boss chậm + vỡ mảnh. Tôn trọng giảm chuyển động.
+- Đợt 2: ⏱ hợp đồng "Nhanh" (mê cung 4×4, thanh 3:00), 🏁 Đường Đua Ánh Sáng + bóng ma của chính bé, bóng ma anh chị em cùng máy, ⚡ hành lang bẫy nhịp; huy chương ★ chỉ trang trí. Chưa làm: xe mỏ tốc hành.
+- Sửa: nhãn tab Pet đè tên ở 667 px; lượt chọn thưởng boss được hỏi lại nếu đóng app; rương nhiệm vụ chọn bằng icon; "Bé học chơi" thêm bước mặc đồ 👕.
 
 ## [0.2.0] · 2026-11-21
 - Chơi chung 3 người qua LAN (giai đoạn 2): sảnh, mã phòng 4 số, giúp/cứu bạn, nối lại.

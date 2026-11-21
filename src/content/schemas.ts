@@ -767,3 +767,31 @@ export const AlbumSchema = z.object({
   }),
 });
 export type AlbumConfig = z.infer<typeof AlbumSchema>;
+
+/** Đợt 1A "cảm giác chiến đấu" (FEATURES-VIRAL §3e): chỉ lớp hình/âm — không đổi mô phỏng. */
+const Ms = z.number().int().min(0).max(60_000);
+export const JuiceSchema = z.object({
+  /** Khựng hình khi trúng (chỉ view, sim chạy đủ tick). */
+  hitStopMs: z.number().int().min(0).max(200),
+  /** Khoảng tối thiểu giữa hai lần khựng (đánh liên tục không đứng hình mãi). */
+  hitStopGapMs: Ms,
+  flashMs: Ms,
+  /** Lùi hình (px thế giới, ~nửa ô) + thời gian bật về. */
+  knockbackPx: z.number().min(0).max(64),
+  knockbackMs: Ms,
+  /** Mức rung tương đối (0..1) × shakeScale = cường độ camera Phaser. */
+  shake: z.object({ hit: z.number().min(0).max(1), kill: z.number().min(0).max(1), bossSlam: z.number().min(0).max(1) }),
+  shakeScale: z.number().min(0).max(0.1),
+  shakeMs: z.object({ hit: Ms, kill: Ms, bossSlam: Ms }),
+  particles: z.object({ hit: z.number().int().min(4).max(8), kill: z.number().int().min(0).max(40), boss: z.number().int().min(0).max(80) }),
+  /** Trần hạt mỗi khung hình (điện thoại ~ Android 3 GB). */
+  particleCap: z.object({ phone: z.number().int().min(10).max(120), desktop: z.number().int().min(10).max(400) }),
+  numbers: z.object({ max: z.number().int().min(1).max(12), killScale: z.number().min(1).max(2) }),
+  zoom: z.object({ phone: z.number().min(1).max(2), boss: z.number().min(1).max(2), easeMs: Ms }),
+  combo: z.object({ windowMs: Ms, minHits: z.number().int().min(2), maxPitchSteps: z.number().int().min(1).max(12) }),
+  perfectDodge: z.object({ windowMs: Ms, settleMs: Ms, cooldownMs: Ms, slowMoMs: Ms, slowMoScale: z.number().min(0.1).max(1) }),
+  /** Pin kỹ năng: dùng thử phím L/Space sớm (mốc mở 20/40/50 giữ nguyên). Chỉ chơi một mình. */
+  skillTrial: z.object({ chance: z.number().min(0).max(1), durationMs: Ms, pickupRadius: z.number().min(16).max(96), minLevel: z.number().int().min(1) }),
+  victory: z.object({ slowMoMs: Ms, slowMoScale: z.number().min(0.1).max(1), poseMs: Ms }),
+});
+export type JuiceConfig = z.infer<typeof JuiceSchema>;

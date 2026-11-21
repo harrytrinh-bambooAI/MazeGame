@@ -26,6 +26,7 @@ const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
 
 import { Splash } from './splash';
 import { Victory } from './victory';
+import { RaceHub, RaceLayer } from './race';
 import { BossPick } from './bossPick';
 import { ParentCorner } from './parentCorner';
 import { RestNudge } from './restNudge';
@@ -53,6 +54,7 @@ export function Root({ app }: { app: App }) {
       {screen === 'journeys' && <JourneysOverlay app={app} />}
       {screen === 'help' && <HelpScreen app={app} />}
       {screen === 'station' && <StationScreen app={app} />}
+      <RaceLayer app={app} />
       <RestNudge app={app} />
       <BossPick app={app} />
       <ParentCorner app={app} />
@@ -186,6 +188,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
   const [jtab, setJtab] = useState<'go' | 'story'>('go');
   const [active, setActive] = useState(false);
   const [partyLobby, setPartyLobby] = useState(false);
+  const [raceHub, setRaceHub] = useState(false);
   const diff = useStore(app.store, (s) => s.questDifficulty);
   const picked = useStore(app.store, (s) => s.journeyRegion);
   const regions = app.content.regions.filter((r) => r.levelRange && character.unlockedRegions.includes(r.id));
@@ -208,6 +211,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
       </button>
     );
   if (partyLobby) return <LobbyHost app={app} region={region.id} onClose={() => setPartyLobby(false)} />;
+  if (raceHub) return <RaceHub app={app} regionId={region.id} onClose={() => setRaceHub(false)} />;
   return (
     <div class="overlay center" ref={ref}>
       <div class={`panel journeys${phone ? ' journeys-phone' : ''}`}>
@@ -244,6 +248,9 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
             </button>
           ))}
           <span class="grow" />
+          <button class="chip race-chip" data-nav data-testid="journey-race" aria-label={`Đường đua và Nhanh · ${region.name}`} title="🏁 Đường đua · ⏱ Nhanh 3 phút" onClick={() => setRaceHub(true)}>
+            🏁{phone ? '' : ' Đua'}
+          </button>
           <button class="chip party-chip" data-nav data-testid="journey-party" aria-label={`Chơi cùng bạn · ${region.name}`} title="Chơi cùng bạn (cùng Wi-Fi, mã 4 số)" onClick={() => setPartyLobby(true)}>
             👥{phone ? '' : ' Chơi cùng bạn'}
           </button>
@@ -827,8 +834,26 @@ function StoryDialogBody({ app, d }: { app: App; d: NonNullable<ReturnType<typeo
         {last && d.choices?.length ? (
           <div class="choices">
             {d.choices.map((c, k) => (
-              <button key={c.value} class="btn primary" data-nav data-autofocus={k === 0 ? true : undefined} data-testid={`story-choice-${c.value}`} onClick={() => app.chooseDialogue(c.value)}>
-                {c.label}
+              <button
+                key={c.value}
+                class={`btn primary${c.icon || c.glyph ? ' choice-card' : ''}`}
+                data-nav
+                data-autofocus={k === 0 ? true : undefined}
+                data-testid={`story-choice-${c.value}`}
+                aria-label={c.label}
+                onClick={() => app.chooseDialogue(c.value)}
+              >
+                {c.icon || c.glyph ? (
+                  <>
+                    <span class="choice-art" aria-hidden="true">
+                      {c.icon ? <Icon atlas="icons_items" frame={c.icon} size={44} /> : <span class="choice-glyph">{c.glyph}</span>}
+                      {c.badge && <b class="choice-badge">{c.badge}</b>}
+                    </span>
+                    <small class="choice-label">{c.label}</small>
+                  </>
+                ) : (
+                  c.label
+                )}
               </button>
             ))}
           </div>

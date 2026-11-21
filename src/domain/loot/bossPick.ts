@@ -50,3 +50,21 @@ export function bossPickOptions(content: Content, regionId: string): BossPickOpt
 
 /** Khóa nhận: một lần cho mỗi (nhân vật, boss) — mãi mãi, đánh lại boss không có lượt chọn mới. */
 export const bossPickKey = (charId: string, bossId: string) => `bosspick:${charId}:${bossId}`;
+
+/**
+ * Khóa "lượt chọn đang chờ": ghi cùng giao dịch với reward.claim boss lần đầu. Bé đóng app trước khi chọn → lượt
+ * vẫn còn (có khóa chờ, chưa có `bossPickKey`) và được mời lại ở làng / màn thắng. Save cũ không có khóa này → không
+ * mời lại các boss đã đánh trước đây (không cho thêm lượt hồi tố).
+ */
+export const bossOfferKey = (charId: string, bossId: string) => `bossoffer:${charId}:${bossId}`;
+
+/** Các lượt chọn boss đang chờ của nhân vật (đã thanh tẩy, chưa chọn), theo thứ tự vùng. */
+export function pendingBossPicks(content: Content, granted: { has(key: string): boolean }, charId: string): { key: string; bossId: string; regionId: string }[] {
+  const out: { key: string; bossId: string; regionId: string }[] = [];
+  for (const r of content.regions) {
+    if (!r.bossId) continue;
+    const key = bossOfferKey(charId, r.bossId);
+    if (granted.has(key) && !granted.has(bossPickKey(charId, r.bossId))) out.push({ key, bossId: r.bossId, regionId: r.id });
+  }
+  return out;
+}

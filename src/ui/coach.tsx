@@ -28,6 +28,8 @@ const META: Record<CoachStep, Meta> = {
   attack: { sel: ['[data-testid="touch-j"]'], icon: '⚔️', touch: 'Chạm nút lớn để đánh', keys: 'Bấm J để đánh', caps: ['J'] },
   skill: { sel: ['[data-testid="touch-k"]:not(.locked)', '[data-testid="touch-l"]:not(.locked)', '[data-testid="touch-space"]:not(.locked)'], icon: '✨', touch: 'Chạm nút kỹ năng', keys: 'Bấm K dùng kỹ năng', caps: ['K'] },
   bag: { sel: ['[data-testid="touch-bag"]'], icon: '🎒', touch: 'Chạm để mở balo', keys: 'Bấm Tab mở balo', caps: ['Tab'] },
+  // Trong balo: chỉ vào nút "Mặc vào" nếu đã chọn món, không thì món đầu danh sách; ngoài màn chơi thì chỉ nút balo.
+  equip: { sel: ['[data-testid="equip"]', '[data-testid="bag-list"] .item-line', '[data-testid="touch-bag"]'], icon: '👕', touch: 'Chạm món đồ, rồi chạm Mặc vào', keys: 'Chọn món đồ, rồi bấm Mặc vào', caps: ['Tab'] },
   interact: { sel: ['[data-testid="touch-e"]'], icon: '🤚', touch: 'Lại gần rương hoặc cửa, chạm E', keys: 'Lại gần rương hoặc cửa, bấm E', caps: ['E'] },
 };
 
@@ -69,7 +71,8 @@ export function CoachOverlay({ app }: { app: App }) {
   const st = useStore(app.coach.store, (s) => s);
   const screen = useStore(app.store, (s) => s.screen);
   const blocked = useStore(app.store, (s) => !!s.tutorial || !!s.dialogue);
-  if (!st.active || screen !== 'playing' || blocked) return null;
+  // Bước mặc đồ chạy cả trong balo (màn 'bag'); các bước khác chỉ ở màn chơi.
+  if (!st.active || blocked || !(screen === 'playing' || (screen === 'bag' && st.step === 'equip' && !st.ticking))) return null;
   return <CoachBody app={app} />;
 }
 
@@ -81,7 +84,7 @@ function CoachBody({ app }: { app: App }) {
   const step = st.step;
   const meta = step ? META[step] : null;
   // Chỉ chỉ vào nút khi lớp nút cảm ứng đang hiện; bước E chỉ chỉ khi có thứ để bấm.
-  const wantTarget = !!meta && touch && !st.finished && (step !== 'interact' || st.interactNear);
+  const wantTarget = !!meta && (touch || step === 'equip') && !st.finished && (step !== 'interact' || st.interactNear);
   const { target, others, vw, vh } = useTargets(meta?.sel ?? [], wantTarget);
   const text = st.finished ? 'Giỏi quá!' : meta ? (touch ? meta.touch : meta.keys) : '';
   useAutoRead(app, text);
@@ -125,7 +128,7 @@ function CoachBody({ app }: { app: App }) {
           {text}
         </span>
         <span class="coach-dots" aria-hidden="true">
-          {COACH_ORDER.filter((s) => s !== 'skill' || st.done.includes('skill') || st.step === 'skill').map((s) => (
+          {COACH_ORDER.filter((s) => (s !== 'skill' && s !== 'equip') || st.done.includes(s) || st.step === s).map((s) => (
             <i key={s} class={st.done.includes(s) ? 'ok' : s === step ? 'cur' : ''} />
           ))}
         </span>

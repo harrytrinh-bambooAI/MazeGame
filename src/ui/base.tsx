@@ -966,7 +966,7 @@ function PetTab({ app }: { app: App }) {
             <span class="class-name">{p.name}</span>
             <span class="class-blurb">{p.move}</span>
             <PetPips app={app} petId={p.id} points={c.petDeeds?.[p.id] ?? 0} />
-            {c.petId === p.id && <span class="soon">Đang đi cùng</span>}
+            {c.petId === p.id && <span class="soon pet-with" data-testid="pet-with">✓ Đang đi cùng</span>}
           </button>
         ))}
       </div>

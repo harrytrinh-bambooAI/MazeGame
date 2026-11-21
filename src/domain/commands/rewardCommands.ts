@@ -7,6 +7,7 @@ import { killPatch, petPointsFor } from '../album';
 import { autosellVerdict } from '../autosell/autosell';
 import { clampEnemyLevel, enemyExp, enemyRegion } from '../combat/enemyStats';
 import { bossFlag } from '../craft/craft';
+import { bossOfferKey, bossPickKey } from '../loot/bossPick';
 import { matKey } from '../inventory/keys';
 import { storyFlag, storyStatus } from '../story/story';
 import { sellInto } from '../inventory/selling';
@@ -170,6 +171,9 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
       if (matRng.chance(b.coreChance)) stacks[matKey(mats.core.id)] = 1;
     }
     cs.setFlags([bossFlag(src.bossId)]);
+    // Lượt "chọn 1 trong 3" đang chờ (lưu cùng giao dịch) — đóng app trước khi chọn vẫn còn lượt.
+    const offer = bossOfferKey(view.character.id, src.bossId);
+    if (!cs.isGranted(bossPickKey(view.character.id, src.bossId)) && !cs.isGranted(offer)) cs.markGranted(offer);
     // Thanh tẩy boss mở vùng kế tiếp (cổng làng sáng lên).
     const next = content.regions.find((r) => r.index === region.index + 1);
     if (next && !cs.character.unlockedRegions.includes(next.id)) {

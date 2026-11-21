@@ -1,7 +1,7 @@
 {
   "name": "maze-game",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -27,7 +27,8 @@
     "guide:shots": "node tools/guide-shots.mjs",
     "guide:preview": "node tools/make-guide.mjs --preview",
     "walkthrough": "node tools/make-walkthrough.mjs",
-    "lan": "node tools/lan-server.mjs"
+    "lan": "node tools/lan-server.mjs",
+    "release:notes": "node tools/release-notes.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.0",
