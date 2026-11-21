@@ -22,6 +22,12 @@ describe('coach · hàm thuần', () => {
     expect(nextStep('interact', true)).toBeNull();
     expect(COACH_ORDER[COACH_ORDER.length - 1]).toBe('interact');
   });
+  it('bước mặc đồ chỉ khi có đồ để mặc, sau balo', () => {
+    expect(nextStep('bag', false)).toBe('interact');
+    expect(nextStep('bag', false, true)).toBe('equip');
+    expect(nextStep('equip', false, true)).toBe('interact');
+    expect(stepComplete('equip', { ...ZERO_SIGNALS, equips: 1 }, ZERO_SIGNALS)).toBe(true);
+  });
 });
 
 describe('coach · tiến trình', () => {
@@ -93,5 +99,25 @@ describe('coach · tiến trình', () => {
     vi.advanceTimersByTime(TICK_MS);
     expect(c.store.get().step).toBe('attack');
     expect(c.store.get().ticking).toBe(false);
+  });
+  it('balo có đồ chưa mặc → bước mặc đồ, mặc xong mới sang E', () => {
+    vi.useFakeTimers();
+    const c = new Coach(host());
+    c.start();
+    c.signal('move', MOVE_GOAL);
+    vi.advanceTimersByTime(TICK_MS);
+    c.signal('attack');
+    vi.advanceTimersByTime(TICK_MS);
+    expect(c.store.get().step).toBe('bag');
+    c.signal('hasEquip', 1);
+    c.signal('bag');
+    vi.advanceTimersByTime(TICK_MS);
+    expect(c.store.get().step).toBe('equip');
+    c.signal('interact');
+    expect(c.store.get().ticking).toBe(false);
+    c.signal('equip');
+    vi.advanceTimersByTime(TICK_MS);
+    expect(c.store.get()).toMatchObject({ step: 'interact', done: ['move', 'attack', 'bag', 'equip'] });
+    vi.useRealTimers();
   });
 });

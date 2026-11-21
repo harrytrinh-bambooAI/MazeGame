@@ -88,6 +88,20 @@ export class Sfx {
     [784, 659, 523].forEach((f, i) => this.tone(f, 0.2, 'triangle', undefined, i * 0.14, 0.05));
   }
 
+  /** Đợt 1A: tiếng chuỗi đòn — cao dần theo `pitch` (×1 = nốt gốc). */
+  combo(pitch: number) {
+    this.tone(880 * pitch, 0.09, 'triangle', 1320 * pitch, 0, 0.04);
+  }
+  /** Đợt 1A: né hoàn hảo — chuỗi nốt lấp lánh đi lên. */
+  sparkle() {
+    [1320, 1760, 2350].forEach((f, i) => this.tone(f, 0.12, 'sine', f * 1.2, i * 0.05, 0.04));
+  }
+  /** Đợt 1A: nhặt Pin kỹ năng. */
+  charge() {
+    this.tone(330, 0.3, 'sawtooth', 1320, 0, 0.035);
+    this.tone(1320, 0.16, 'triangle', 1980, 0.26, 0.04);
+  }
+
   private tone(freq: number, duration: number, type: OscillatorType, slideTo?: number, delay = 0, volume = 0.06) {
     if (Sfx.muted || this.voices >= MAX_VOICES) return;
     const manager = this.scene.sound;

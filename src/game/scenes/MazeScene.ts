@@ -35,8 +35,11 @@ import { QuestPropsView } from '../view/QuestProps';
 import { haptic } from '@/app/haptics';
 import { FogView } from '../view/FogView';
 import { FxView } from '../view/FxView';
+import { CombatFeel } from '../view/CombatFeel';
+import { trialAllowed, trialSkillFor } from '../skillTrial';
 import { LevelView } from '../view/LevelView';
 import { PartyMarks } from '../view/partyMarks';
+import { RaceView } from '../view/RaceView';
 
 export interface MazeSceneData {
   app: App;
@@ -68,12 +71,16 @@ export class MazeScene extends Phaser.Scene {
   /** Ván chơi chung đang chạy (null = một mình). */
   party: PartyContext | null = null;
   private marks: PartyMarks | null = null;
+  /** Màn ngắn Đợt 2 (Nhanh / đường đua / hành lang bẫy): đồng hồ + bóng ma. */
+  private race: RaceView | null = null;
   private localPet: Pet | null = null;
   private otherPetViews = new Map<number, PetView>();
   private helpPending = 0;
   private partyEnded = false;
   private enemyViews = new Map<number, EnemyView>();
   private fx!: FxView;
+  /** Đợt 1A: cảm giác chiến đấu (chỉ hình/âm) + Pin kỹ năng. */
+  feel!: CombatFeel;
   private fog!: FogView;
   private bossView: BossView | null = null;
   private bossProps: Phaser.GameObjects.Graphics | null = null;
@@ -133,6 +140,7 @@ export class MazeScene extends Phaser.Scene {
     this.mapPaused = false;
     this.finished = false;
     this.enemyViews.clear();
+    this.feel = null as unknown as CombatFeel; // dựng lại trong create (không mang Pin kỹ năng của lượt trước)
     this.party = data.app.party;
     this.partyEnded = false;
     // Chơi chung: runId = hạt giống chung của ván → khóa thưởng ổn định khi nối lại (không nhận trùng).
@@ -198,6 +206,7 @@ export class MazeScene extends Phaser.Scene {
     const petSkin = char.petSkin ? content.pets.skins.find((x) => x.id === char.petSkin) : undefined;
     this.localPet = this.world.pets.find((p) => p.ownerSeat === this.mySeat) ?? null;
     this.petView = this.localPet ? new PetView(this, this.localPet, petSkin, petStage(content, char, char.petId)) : null;
+    this.race = RaceView.create(this, this.world, this.data_.levelId, app, char, !!party);
     // Pet của các bạn (không có ngoại hình/chặng riêng của máy này).
     this.otherPetViews.clear();
     for (const p of this.world.pets) if (p !== this.localPet) this.otherPetViews.set(p.ownerSeat, new PetView(this, p));
@@ -219,6 +228,28 @@ export class MazeScene extends Phaser.Scene {
     cam.startFollow(this.heroView.sprite, false, 0.14, 0.14, 0, 30);
     cam.setDeadzone(48, 32);
     cam.setBackgroundColor(0x080a12);
+    this.feel = new CombatFeel(
+      {
+        scene: this,
+        world: () => this.world,
+        fx: () => this.fx,
+        sfx: () => this.sfx,
+        reduceMotion: () => !!app.store.get().settings.reduceMotion,
+        enemyView: (uid) => this.enemyViews.get(uid),
+        bossView: () => this.bossView,
+        heroView: () => this.heroView,
+        mySeat: () => this.mySeat,
+        toast: (t) => app.toast(t, 'reward'),
+      },
+      content.juice,
+      content.combat.hero.radius,
+    );
+    this.feel.setupTrial({
+      allowed: trialAllowed({ village: this.isVillage, party: !!party, level: char.level }, content.juice.skillTrial) && !this.data_.resume,
+      pick: trialSkillFor(content, char.classId, char.level, char.flags),
+      seed: this.runId,
+      force: new URLSearchParams(location.search).has('trial'),
+    });
 
     const settings = app.store.get().settings;
     this.input2 = new InputMap(this, settings.bindings);
@@ -230,6 +261,7 @@ export class MazeScene extends Phaser.Scene {
       app.bus.on('pause', () => {
         app.logs.log.event('ui.pause', { on: 1 }, this.world.time);
         this.paused = true;
+        this.feel?.release();
         this.input2.clear();
       }),
       app.bus.on('resume', () => {
@@ -368,6 +400,7 @@ export class MazeScene extends Phaser.Scene {
         if (input.interact) this.app.coach.signal('interact');
         const ts = this.wlog ? performance.now() : 0;
         this.world.step(host ? host.inputs(input) : input);
+        this.race?.afterStep();
         host?.afterStep();
         const stepMs = this.wlog ? performance.now() - ts : 0;
         const evs = this.world.drainEvents();
@@ -377,6 +410,7 @@ export class MazeScene extends Phaser.Scene {
           this.onSimEvent(ev);
           for (const v of this.mechViews) v.onEvent?.(ev);
         }
+        this.feel.afterStep();
         this.acc -= STEP_MS;
         steps++;
       }
@@ -406,6 +440,7 @@ export class MazeScene extends Phaser.Scene {
       this.onSimEvent(ev);
       for (const v of this.mechViews) v.onEvent?.(ev);
     }
+    if (evs.length) this.feel.afterStep();
     if (link.ready) this.levelView.syncFromWorld();
     this.events.emit('prestep');
     const input = this.partyInput(this.input2.consume());
@@ -445,6 +480,7 @@ export class MazeScene extends Phaser.Scene {
     this.fx.syncTethers(this.world.enemies);
     this.fx.syncHeroShots(this.world.heroShots, alpha);
     this.fx.update(now);
+    this.feel.frame();
     this.levelView.sync();
     this.levelView.updateCart(alpha);
     for (const v of this.mechViews) v.update(alpha, now);
@@ -452,6 +488,7 @@ export class MazeScene extends Phaser.Scene {
     if (this.world.tick % 20 === 0) this.contextTutorials();
     this.fog.update();
     this.levelView.questDoneAll(this.world.questDone);
+    this.race?.update(alpha);
     this.perf.recordWork(performance.now() - t0);
   }
 
@@ -513,6 +550,7 @@ export class MazeScene extends Phaser.Scene {
     const seat = 'seat' in ev && typeof ev.seat === 'number' ? ev.seat : undefined;
     const mine = seat === undefined || seat === this.mySeat;
     const actor = this.world.heroes[seat ?? this.mySeat] ?? this.world.hero;
+    this.feel.onEvent(ev, mine, actor);
     switch (ev.type) {
       case 'heroAttack':
         if (mine) app.coach.signal('attack');
@@ -588,9 +626,7 @@ export class MazeScene extends Phaser.Scene {
         sfx.step();
         break;
       case 'enemyHit':
-        fx.number(ev.x, ev.y, String(ev.damage), ev.killed ? '#FFD23F' : '#FFFFFF', ev.killed);
-        fx.burst(ev.x, ev.y, 0x2de2ff, 8);
-        this.enemyViews.get(ev.uid)?.flash(now);
+        // Số nảy, mảnh vỡ, lóe trắng, lùi hình, khựng, rung, chuỗi: CombatFeel (đợt 1A).
         sfx.hit();
         break;
       case 'blocked':
@@ -600,8 +636,7 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'enemyDefeated':
         sfx.defeat();
-        fx.clearTelegraphsAt(ev.x, ev.y);
-        fx.burst(ev.x, ev.y, 0x9bff3c, 16);
+        fx.clearTelegraphsAt(ev.x, ev.y); // nổ mảnh lớn: CombatFeel
         // Chơi chung: EXP/rơi đồ chỉ cho các bé được ghi công (còn đứng gần + bé hạ); mỗi máy tự nhận phần của mình (khóa chống nhận trùng giữ nguyên).
         if (!this.credited(ev.credit)) break;
         void app
@@ -715,6 +750,7 @@ export class MazeScene extends Phaser.Scene {
         this.partyEnded = true;
         this.endLog('complete');
         sfx.win();
+        if (this.race?.onExit()) break; // đường đua: bảng kết quả riêng (src/ui/race.tsx), không qua màn thắng
         this.hostLink?.end('win');
         void app.completeLevel(this.runFacts());
         break;
@@ -939,16 +975,14 @@ export class MazeScene extends Phaser.Scene {
           app.toast('Gấu đâm vào cột và bị choáng — lõi lộ ra, đánh ngay!', 'reward');
         }
         break;
-      case 'bossSlam':
-        this.shake(220, 0.007);
+      case 'bossSlam': // rung: CombatFeel (juice.shake.bossSlam)
         fx.burst(ev.x, ev.y, 0x9bff3c, 14);
         break;
       case 'bossSpore':
         fx.burst(ev.x, ev.y, 0x9bff3c, 10);
         break;
       case 'bossDefeated':
-        sfx.levelUp();
-        fx.burst(ev.x, ev.y, 0x2de2ff, 40);
+        sfx.levelUp(); // boss vỡ mảnh sáng + chậm + tạo dáng: CombatFeel
         app.toast('THANH TẨY! Gấu Rêu trở lại làm hộ vệ của rừng.', 'level');
         if (!this.credited(ev.credit)) break;
         void app.bossDefeated({ bossId: ev.bossId, key: this.key(ev.spawnId), regionId: this.world.level.regionId, level: ev.level, ...(ev.difficulty ? { difficulty: ev.difficulty } : {}) }).then((r) => {
@@ -1146,6 +1180,7 @@ export class MazeScene extends Phaser.Scene {
     h.weapon = (type && map[type]) || fallback[char?.classId ?? 'guardian']!;
     h.hasShield = !!char?.equipment.shield && !!view?.items.get(char.equipment.shield);
     if (char) h.skills = skillsFor(this.app.content, char.classId, char.level, char.flags);
+    this.feel?.applyTrial(h); // Pin kỹ năng đang dùng thử: giữ qua lần dựng lại bộ kỹ năng
     // Chỉ số phụ (cdr, mana kỹ năng, hồi mana, sát thương đạn) + hiệu ứng 6 món bộ nghề → sim.
     if (char && view) h.applyGear(characterGear(this.app.content, char, view.items));
   }

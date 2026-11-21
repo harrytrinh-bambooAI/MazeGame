@@ -1,5 +1,5 @@
 // Đợt 1B: đom đóm cuối chuyến (cộng dồn theo nhân vật) và chọn 1 trong 3 thưởng boss.
-import { bossPickKey, bossPickOptions, BOSS_PICK_IDS } from '../loot/bossPick';
+import { bossOfferKey, bossPickKey, bossPickOptions, BOSS_PICK_IDS } from '../loot/bossPick';
 import { ChangeSet } from './changeset';
 import { fail, type BaseCommand, type CommandHandler } from './types';
 
@@ -25,7 +25,7 @@ export const addFireflies: CommandHandler<FirefliesCommand, { total: number; add
 
 export interface BossPickCommand extends BaseCommand {
   type: 'boss.pick';
-  /** Khóa nhận thưởng boss (cùng khóa với reward.claim kind boss) — chỉ để chứng minh đã thanh tẩy. */
+  /** Khóa nhận thưởng boss (cùng khóa với reward.claim kind boss) hoặc khóa chờ `bossOfferKey` — chứng minh đã thanh tẩy. */
   bossKey: string;
   bossId: string;
   regionId: string;
@@ -35,7 +35,8 @@ export interface BossPickCommand extends BaseCommand {
 export const claimBossPick: CommandHandler<BossPickCommand, { pick: string; stacks: { key: string; qty: number }[]; duplicate: boolean }> = (view, cmd, ctx) => {
   const key = bossPickKey(view.character.id, cmd.bossId);
   const cs = new ChangeSet(view, ctx);
-  if (!cmd.bossKey || !cs.isGranted(cmd.bossKey)) return fail('BAD_REQUEST', 'Chưa thanh tẩy boss này.');
+  const offer = bossOfferKey(view.character.id, cmd.bossId);
+  if (!cmd.bossKey || !(cs.isGranted(cmd.bossKey) || (cmd.bossKey === offer && cs.isGranted(offer)))) return fail('BAD_REQUEST', 'Chưa thanh tẩy boss này.');
   if (cs.isGranted(key)) return cs.ok('BOSSPICK_DUP', { pick: cmd.pick, stacks: [], duplicate: true });
   if (!BOSS_PICK_IDS.includes(cmd.pick as never)) return fail('BAD_REQUEST', 'Lựa chọn không hợp lệ.');
   const opt = bossPickOptions(ctx.content, cmd.regionId).find((o) => o.id === cmd.pick);

@@ -10,6 +10,7 @@ import { accountSummary, type AccountSummary } from '@/domain/character/account'
 import type { RewardResult, RewardSource } from '@/domain/commands/rewardCommands';
 import type { CharacterRecord } from '@/domain/records';
 import { encodeQuests, pickQuests } from '@/domain/quest/specs';
+import { isShortRun } from '@/domain/race';
 import { storyMarkFlag } from '@/domain/commands/storyCommands';
 import { bossQuestFor, isBossOnly, missingPrereqs, nextMain, storyFlag, storyStatus } from '@/domain/story/story';
 import type { GameService } from '@/services/GameService';
@@ -24,7 +25,7 @@ import { Coach } from './coach';
 import { speech } from './speech';
 import { fireflyCount, fireflyGoals, NO_FACTS, type FireflyResult, type RunFacts } from './fireflies';
 import { addPlay, BreakReminder } from './parentTime';
-import { bossPickKey, bossPickOptions, type BossPickOption } from '@/domain/loot/bossPick';
+import { bossPickKey, bossPickOptions, pendingBossPicks, type BossPickOption } from '@/domain/loot/bossPick';
 import type { PartyContext } from '@/party/context';
 
 export type Screen = 'loading' | 'title' | 'playing' | 'paused' | 'victory' | 'base' | 'bag' | 'settings' | 'journeys' | 'help' | 'station';
@@ -111,7 +112,18 @@ export interface StoryDialogue {
   /** Nhãn nút ở câu cuối (mặc định "Xong"). */
   doneLabel?: string;
   /** Câu cuối là lựa chọn (rương "chọn 1"): mỗi nút một giá trị, chọn xong mới đóng. */
-  choices?: { label: string; value: string }[];
+  choices?: DialogueChoice[];
+}
+
+/** Một nút lựa chọn: icon trước (frame trong atlas `icons_items`, hoặc ký hiệu), nhãn ngắn bên dưới. */
+export interface DialogueChoice {
+  label: string;
+  value: string;
+  icon?: string;
+  /** Ký hiệu thay icon (vd. "＋" = món ở ô đang trống). */
+  glyph?: string;
+  /** Góc thẻ: "×3", "⭐" (đồ bộ), "I"/"II" (sách biến thể). */
+  badge?: string;
 }
 
 export interface AppEvents extends Record<string, unknown> {
@@ -357,7 +369,7 @@ export class App {
 
   async saveMaze(levelId: string, runId: string, state: unknown) {
     const charId = this.store.get().charId;
-    if (!charId) return;
+    if (!charId || isShortRun(levelId)) return; // màn ngắn Đợt 2 không lưu lượt dở
     await this.service.dispatch({ type: 'maze.save', charId, requestId: newRequestId(), mazeKey: ACTIVE_MAZE, levelId, seed: levelId, runId, state });
   }
 
@@ -378,7 +390,7 @@ export class App {
     await this.service.openCharacter(charId);
     this.store.set({ inVillage: false });
     // Bắt đầu màn mới thì bỏ lượt dở cũ (người chơi đã chọn hành trình khác). Vào làng thì giữ lượt dở.
-    if (!resume && levelId !== 'village' && this.activeMaze(charId)) {
+    if (!resume && levelId !== 'village' && !isShortRun(levelId) && this.activeMaze(charId)) {
       await this.service.dispatch({ type: 'maze.end', charId, requestId: newRequestId(), mazeKey: ACTIVE_MAZE });
     }
     const level = this.content.levels.get(levelId);
@@ -422,6 +434,7 @@ export class App {
       this.toast(out.error.message, 'warn');
       return null;
     }
+    if (type === 'item.equip') this.coach.signal('equip');
     this.bump();
     return out.value;
   }
@@ -503,6 +516,7 @@ export class App {
     this.restDismiss();
     await this.play(charId, 'village');
     this.store.set({ inVillage: true });
+    this.offerPendingBossPick(1500);
   }
 
   openJourneys(regionId?: string) {
@@ -629,8 +643,19 @@ export class App {
     if (this.store.get().screen !== 'playing') return;
     this.bus.emit('saveNow', undefined);
     this.bus.emit('pause', undefined);
+    if (this.coach.active) this.coach.signal('hasEquip', this.hasEquipToWear() ? 1 : 0);
     this.coach.signal('bag');
     this.store.set({ screen: 'bag', baseTab: 'bag' });
+  }
+
+  /** Balo có món mặc được (đủ cấp, chưa mặc) — để "Bé học chơi" dạy bước mặc đồ. */
+  private hasEquipToWear(): boolean {
+    const charId = this.store.get().charId;
+    const view = charId ? this.service.view(charId) : undefined;
+    if (!view) return false;
+    const worn = new Set(Object.values(view.character.equipment));
+    for (const it of view.items.values()) if (!worn.has(it.id) && it.level <= view.character.level && it.slot !== 'pet') return true;
+    return false;
   }
 
   closeBag() {
@@ -710,6 +735,8 @@ export class App {
   openBossPick(src: { key: string; regionId: string; bossId: string }) {
     const st = this.store.get();
     if (st.bossPick) return;
+    // Đã chọn rồi (vd. lượt mời lại vừa chốt trước khi hẹn giờ cũ chạy) → không mở lần nữa.
+    if (st.charId && this.grantedKeys().has(bossPickKey(st.charId, src.bossId))) return;
     this.logs.log.event('ui.bossPick', { boss: src.bossId });
     if (st.screen === 'playing') this.bus.emit('pause', undefined);
     this.store.set({ bossPick: { ...src, options: bossPickOptions(this.content, src.regionId) } });
@@ -721,6 +748,14 @@ export class App {
       if (this.store.get().dialogue && tries < 40) return this.openBossPickWhenFree(src, 700, tries + 1);
       this.openBossPick(src);
     }, delay);
+  }
+
+  /** Mời lại lượt chọn boss còn treo (bé đóng app trước khi chọn) — ở làng / màn thắng, mỗi lần một bảng. */
+  offerPendingBossPick(delay = 1200) {
+    const charId = this.store.get().charId;
+    if (!charId || this.party) return;
+    const p = pendingBossPicks(this.content, this.grantedKeys(), charId)[0];
+    if (p) this.openBossPickWhenFree(p, delay);
   }
 
   async confirmBossPick(pick: string) {
@@ -821,6 +856,17 @@ export class App {
     return slot(kind);
   }
 
+  /** Hình cho lựa chọn rương "chọn 1" (nút icon trước, như bảng chọn thưởng boss). */
+  chestOptionArt(opt: string): Pick<DialogueChoice, 'icon' | 'glyph' | 'badge'> {
+    const [kind, arg] = opt.split(':') as [string, string | undefined];
+    const slotIcon = (id: string) => (id === 'weapon' ? ((this.character && this.content.classes.get(this.character.classId)?.starterWeapon) ?? 'sword') : id);
+    if (kind === 'pages') return { icon: 'book_page', badge: `×${arg}` };
+    if (kind === 'book') return { icon: 'skill_book', ...(arg === 'variant_1' ? { badge: 'I' } : arg === 'variant_2' ? { badge: 'II' } : {}) };
+    if (kind === 'missing') return { glyph: '＋' };
+    if (kind === 'set') return { icon: slotIcon(arg ?? ''), badge: '⭐' };
+    return { icon: slotIcon(kind) };
+  }
+
   closeDialogue() {
     const st = this.store.get();
     if (!st.dialogue) return;
@@ -879,7 +925,7 @@ export class App {
         {
           title: q.title,
           lines: [{ who: 'Rương chọn 1', text: `Chọn một món (${rarity} · cấp ${c.level}). ${q.rewardText ?? ''}` }],
-          choices: opts.map((o) => ({ label: this.chestOptionLabel(o), value: o })),
+          choices: opts.map((o) => ({ label: this.chestOptionLabel(o), value: o, ...this.chestOptionArt(o) })),
         },
         undefined,
         (v) => void this.storyComplete(id, v),
@@ -1060,7 +1106,7 @@ export class App {
   /** `facts` = số liệu chuyến (rương/hợp đồng/hạ gục) do MazeScene đọc từ world; vắng → chỉ đạt "tới lối ra" + "không ngã". */
   async completeLevel(facts: Omit<RunFacts, 'downs'> | RunFacts = NO_FACTS) {
     if (!this.run) return;
-    if (!this.party) await this.endMaze(); // chơi chung không có lượt dở để xóa
+    if (!this.party && !isShortRun(this.store.get().levelId)) await this.endMaze(); // chơi chung / màn ngắn không có lượt dở để xóa
     this.endParty();
     this.run.timeMs = performance.now() - this.runStart;
     this.telemetry.endRun(true, this.run.timeMs);
@@ -1086,6 +1132,7 @@ export class App {
     }
     await this.service.backupNow().catch(() => {});
     this.store.set({ screen: 'victory', summary: { ...this.run } });
+    this.offerPendingBossPick(2000);
   }
 
   /** Grant đã cấp (rương đã mở) — để vào lại màn thấy rương mở sẵn. */

@@ -1,0 +1,87 @@
+/* Đợt 2: màn ngắn (⏱ Nhanh · 🏁 Đường đua · ⚡ Hành lang bẫy). Phone-first ngang, vùng an toàn --sa-*, nút ≥ 44 px, không cuộn dọc. */
+@keyframes race-pop { 0% { transform: scale(.3); opacity: 0 } 70% { transform: scale(1.2) } 100% { transform: scale(1); opacity: 1 } }
+
+.panel.race-hub { width: min(760px, 100%); gap: 10px; padding: 12px 16px }
+.race-bar { display: flex; align-items: center; gap: 10px }
+.race-bar h2 { margin: 0; font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.race-icon-btn { min-width: 48px; min-height: 48px; padding: 6px 12px; font-size: 20px }
+.race-body { display: flex; gap: 12px; align-items: stretch; min-height: 0 }
+.race-quick {
+  flex: 0 0 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 140px; border-radius: 18px; border: 3px solid #ffd23f; background: linear-gradient(160deg, #3a2c08, #1c2045); color: inherit; cursor: pointer;
+}
+.race-quick-icon { font-size: 40px; line-height: 1 }
+.race-quick b { font: 800 26px var(--font-title) }
+.race-quick small { opacity: .8 }
+.race-quick-best { font-weight: 800; color: #d6ff5a }
+.race-grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; min-width: 0 }
+.race-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 66px; padding: 4px;
+  border-radius: 16px; border: 2px solid #2de2ff; background: #14243f; color: inherit; cursor: pointer; position: relative;
+}
+.race-tile.trap { border-color: #ff8a3c; background: #2e1a14 }
+.race-tile-icon { font-size: 22px; line-height: 1 }
+.race-tile-icon b { font: 800 20px var(--font-title); margin-left: 2px }
+.race-tile small { font-weight: 700; opacity: .85 }
+.race-rivals { position: absolute; top: 3px; right: 6px; font-size: 13px }
+.race-stars { letter-spacing: 1px; font-size: 15px; line-height: 1 }
+.race-stars .on { color: #ffd23f; text-shadow: 0 0 6px #ffd23f99 }
+.race-stars .off { color: #3a3f70 }
+.race-stars.big { font-size: 46px }
+.race-stars.big .on { animation: race-pop .5s ease-out both }
+.race-stars.big .on:nth-child(2) { animation-delay: .15s }
+.race-stars.big .on:nth-child(3) { animation-delay: .3s }
+
+.race-clock {
+  position: absolute; left: 50%; transform: translateX(-50%); top: calc(max(6px, var(--sa-t)) + 76px); z-index: 30; pointer-events: none;
+  display: flex; align-items: center; gap: 8px; padding: 4px 14px; border-radius: 999px; background: #0b0a19cc; border: 2px solid #2de2ff;
+  font-variant-numeric: tabular-nums;
+}
+.race-clock-icon { font-size: 20px }
+.race-clock b { font: 800 20px var(--font-title); min-width: 64px; text-align: center }
+.race-clock small { opacity: .85 }
+.race-clock-bar { width: 70px; height: 10px; border-radius: 6px; background: #2a2f45; overflow: hidden }
+.race-clock-bar span { display: block; height: 100%; background: #ffd23f }
+.race-clock.over { border-color: #6c7099 }
+.race-clock.over .race-clock-bar span { background: #6c7099 }
+
+.race-result-wrap { z-index: 40 }
+.panel.race-result { flex-direction: row; align-items: center; gap: 18px; max-width: 760px; padding: 16px 20px }
+.race-res-main { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1.2 }
+.race-res-time { font: 800 36px var(--font-title); font-variant-numeric: tabular-nums }
+.race-res-best { font: 800 20px var(--font-title); color: #ffd23f }
+.race-res-prev { opacity: .8 }
+.race-res-rivals { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0 }
+.race-rival { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 12px; background: #1c2045; border: 2px solid var(--line) }
+.race-rival small { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .85 }
+.race-rival.beaten { border-color: #d6ff5a }
+.race-res-btns { display: flex; flex-direction: column; gap: 8px }
+.race-big { min-width: 72px; min-height: 56px; font-size: 26px; padding: 6px 14px }
+
+.race-stamp {
+  position: absolute; z-index: 35; top: calc(max(6px, var(--sa-t)) + 4px); left: calc(max(8px, var(--sa-l)) + 4px);
+  display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; border-radius: 999px; background: #14122b; border: 2px solid #6c7099;
+  font: 800 18px var(--font-title);
+}
+.race-stamp.ok { border-color: #d6ff5a }
+.race-stamp .race-icon-btn { min-height: 44px; min-width: 56px; font-size: 16px }
+
+@media (max-height: 440px) {
+  .panel.race-hub { padding: 8px 12px; gap: 6px }
+  .race-bar h2 { font-size: 18px }
+  .race-quick { flex-basis: 120px; min-height: 120px }
+  .race-quick-icon { font-size: 32px }
+  .race-tile { min-height: 60px }
+  .panel.race-result { padding: 10px 14px; gap: 12px }
+  .race-stars.big { font-size: 38px }
+  .race-res-time { font-size: 30px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .race-stars.big .on { animation: none }
+}
+.race-result.still .race-stars.big .on { animation: none }
+
+/* Nút vào ở màn Hành trình (cạnh 👥). */
+.chip.race-chip { min-height: 44px; min-width: 44px; border-color: #ffd23f; color: #ffd23f }
+.journeys-phone > .row .chip.race-chip,
+.journeys-phone > .row .chip.party-chip { flex: 0 0 52px; font-size: 1.1em }

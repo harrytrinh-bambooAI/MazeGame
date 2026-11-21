@@ -1,4 +1,4 @@
-import { canvasCssHeight, hudScaleFor, logicalWidth, pickZoom, PIXEL_CAP, VIEW_H } from './viewport';
+import { cameraZoomFactor, canvasCssHeight, hudScaleFor, isPhoneCanvas, logicalWidth, pickZoom, PIXEL_CAP, VIEW_H } from './viewport';
 
 describe('khung logic động (D2) + HUD gọn (D3) + trần điểm ảnh (D9)', () => {
   it('16:9 giữ 1280; 19,5:9 rộng ra, không viền đen; 4:3 giữ 1280 (viền trên/dưới)', () => {
@@ -35,5 +35,15 @@ describe('khung logic động (D2) + HUD gọn (D3) + trần điểm ảnh (D9)'
     expect(z).toBeGreaterThanOrEqual(1.5);
     expect(logicalWidth(844, 390) * VIEW_H * z * z).toBeLessThanOrEqual(PIXEL_CAP * 1.01);
     expect(pickZoom(2, 390, 844, 3)).toBe(z); // đang dọc: lấy theo chiều ngang
+  });
+});
+
+describe('cameraZoomFactor (đợt 1A)', () => {
+  it('điện thoại 1,3× / phòng boss 1,45×; máy tính giữ 1', () => {
+    const z = { phone: 1.3, boss: 1.45 };
+    expect(isPhoneCanvas(375)).toBe(true);
+    expect(cameraZoomFactor(375, false, z)).toBe(1.3);
+    expect(cameraZoomFactor(430, true, z)).toBe(1.45);
+    expect(cameraZoomFactor(720, true, z)).toBe(1);
   });
 });

@@ -39,3 +39,17 @@ export function hudScaleFor(cssH: number): number {
   const s = cssH / VIEW_H;
   return Math.max(1.4, Math.min(1.6, 11 / (15 * s)));
 }
+
+/** Điện thoại ngang: khung canvas thấp (< 500 CSS px) — cùng ngưỡng với HUD gọn. */
+export function isPhoneCanvas(cssH: number): boolean {
+  return cssH < 500;
+}
+
+/**
+ * Đợt 1A: hệ số phóng camera nhân thêm vào ZOOM (tỉ lệ vẽ). Điện thoại: `phone` (1,3×) mặc định, `boss` (1,45×) khi boss thức;
+ * máy tính giữ 1 (khung 1280×720 đã đủ lớn). Kết quả = ZOOM × hệ số.
+ */
+export function cameraZoomFactor(cssH: number, bossRoom: boolean, zoom: { phone: number; boss: number }): number {
+  if (!isPhoneCanvas(cssH)) return 1;
+  return bossRoom ? zoom.boss : zoom.phone;
+}

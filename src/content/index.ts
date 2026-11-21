@@ -24,6 +24,7 @@ import storyJson from './data/story.json';
 import npcsJson from './data/npcs.json';
 import petsJson from './data/pets.json';
 import albumJson from './data/album.json';
+import juiceJson from './data/juice.json';
 import { validateEconomy } from './validateEconomy';
 import { buildWithOverrides, fetchFileOverrides, NAMES_FILE_URL, OVERRIDES_FILE_URL, readLocalOverrides, type OverrideResult } from './overrides';
 import {
@@ -51,6 +52,8 @@ import {
   NpcSchema,
   PetsSchema,
   AlbumSchema,
+  JuiceSchema,
+  type JuiceConfig,
   type AlbumConfig,
   type NpcDef,
   type PetsConfig,
@@ -108,6 +111,7 @@ export interface RawContent {
   npcs: unknown;
   pets: unknown;
   album?: unknown;
+  juice?: unknown;
 }
 
 /** Bộ nguyên liệu của một vùng (Input 16.4). */
@@ -152,6 +156,8 @@ export interface Content {
   petById: ReadonlyMap<string, PetsConfig['pets'][number]>;
   /** Đợt 3A: ngưỡng Sổ Quái, chặng pet, nhịp rèn. */
   album: AlbumConfig;
+  /** Đợt 1A: thông số hiệu ứng đánh (chỉ view). */
+  juice: JuiceConfig;
   /** Tên người nói trong thoại kịch bản → tên đang cấu hình (khi đổi tên NPC; thoại giữ nguyên văn, chỉ đổi nhãn người nói). */
   speakerRename: ReadonlyMap<string, string>;
 }
@@ -258,6 +264,7 @@ export function buildContent(raw: RawContent): Content {
   const petById = byId(pets.pets, 'pets');
   byId(pets.skins, 'pets.skins');
   const album = parse('album', AlbumSchema, raw.album ?? albumJson);
+  const juice = parse('juice', JuiceSchema, raw.juice ?? juiceJson);
   for (const n of npcs.values()) {
     if (n.region && !regionById.has(n.region)) errors.push(`NPC ${n.id}: vùng ${n.region} không tồn tại`);
     if (n.service !== 'none' && !n.at) errors.push(`NPC ${n.id}: thiếu ô đứng trong làng (at)`);
@@ -325,6 +332,7 @@ export function buildContent(raw: RawContent): Content {
     pets,
     petById,
     album,
+    juice,
     speakerRename,
   };
 }
@@ -354,6 +362,7 @@ export const RAW_CONTENT: RawContent = {
   npcs: npcsJson,
   pets: petsJson,
   album: albumJson,
+  juice: juiceJson,
 };
 
 let cached: Content | undefined;

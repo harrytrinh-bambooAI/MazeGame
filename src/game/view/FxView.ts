@@ -5,6 +5,7 @@ import type { Enemy } from '@/sim/enemy';
 import { shotPose } from './shotPose';
 import type { HeroShot, Projectile } from '@/sim/world';
 import { COLORS, DEPTH, FONT, RES } from '../config';
+import { ParticleBudget } from './juice';
 
 interface TelegraphFx {
   g: Phaser.GameObjects.Graphics;
@@ -17,6 +18,16 @@ export class FxView {
   private telegraphs: TelegraphFx[] = [];
   private numbers: Phaser.GameObjects.Text[] = [];
   private sparks: Phaser.GameObjects.Particles.ParticleEmitter;
+  /** Đợt 1A: mảnh vỡ có trọng lực (ốc vít/lá) khi trúng đòn. */
+  private debrisFx: Phaser.GameObjects.Particles.ParticleEmitter;
+  /** Trần hạt mỗi khung hình (đặt lại theo số khung của vòng lặp game). */
+  private budget = new ParticleBudget(240);
+  private budgetFrame = -1;
+  /** Số nảy tối đa cùng lúc (đợt 1A: ≤ 12) — vượt thì dùng lại số cũ nhất. */
+  maxNumbers = 12;
+  private numberSeq = 0;
+  private comboG: Phaser.GameObjects.Graphics | null = null;
+  private comboT: Phaser.GameObjects.Text | null = null;
   private projectiles = new Map<number, Phaser.GameObjects.Sprite>();
 
   constructor(
@@ -32,6 +43,33 @@ export class FxView {
         emitting: false,
       })
       .setDepth(DEPTH.fx);
+    this.debrisFx = scene.add
+      .particles(0, 0, 'ph_spark', {
+        speed: { min: 120, max: 240 },
+        angle: { min: 200, max: 340 },
+        gravityY: 700,
+        lifespan: 460,
+        scale: { start: 0.8 / RES, end: 0.25 / RES },
+        rotate: { min: 0, max: 360 },
+        emitting: false,
+      })
+      .setDepth(DEPTH.fx);
+  }
+
+  /** Đặt trần hạt mỗi khung (120 trên điện thoại, 240 trên máy tính). */
+  setParticleCap(cap: number) {
+    this.budget = new ParticleBudget(cap);
+    this.budgetFrame = -1;
+  }
+
+  /** Số hạt được phát trong khung hình hiện tại (cắt theo trần). */
+  private allow(n: number): number {
+    const f = this.scene.game.loop.frame;
+    if (f !== this.budgetFrame) {
+      this.budgetFrame = f;
+      this.budget.beginFrame();
+    }
+    return this.budget.take(n);
   }
 
   telegraph(shape: TelegraphShape, now: number, duration: number) {
@@ -44,29 +82,114 @@ export class FxView {
     for (const t of this.telegraphs) if (Math.hypot(t.shape.from.x - x, t.shape.from.y - y) < 200) t.duration = 0;
   }
 
-  number(x: number, y: number, text: string, color: string, big = false) {
+  number(x: number, y: number, text: string, color: string, big = false, scale = 1) {
     let t = this.numbers.find((n) => !n.active);
+    if (!t && this.numbers.length >= this.maxNumbers) {
+      // Đủ số đang bay: dùng lại số cũ nhất (không bao giờ quá maxNumbers cùng lúc).
+      t = this.numbers.reduce((a, b) => ((a.getData('seq') as number) <= (b.getData('seq') as number) ? a : b));
+      this.scene.tweens.killTweensOf(t);
+    }
     if (!t) {
       t = this.scene.add.text(0, 0, '', { fontFamily: FONT, fontStyle: '800', stroke: '#14122B', strokeThickness: 5 });
       t.setResolution(RES).setOrigin(0.5).setDepth(DEPTH.fx + 1);
       this.numbers.push(t);
     }
-    t.setActive(true).setVisible(true).setText(text).setColor(color).setFontSize(big ? 26 : 20);
-    t.setPosition(x + (Math.random() - 0.5) * 16, y - 40).setAlpha(1).setScale(0.6);
+    t.setData('seq', ++this.numberSeq);
+    t.setActive(true).setVisible(true).setText(text).setColor(color).setFontSize(Math.round((big ? 26 : 20) * scale));
+    const x0 = x + (Math.random() - 0.5) * 16;
+    const y0 = y - 40;
+    t.setPosition(x0, y0).setAlpha(1).setScale(0.6);
     this.scene.tweens.add({ targets: t, scale: 1, duration: 90, ease: 'Back.out' });
+    // Nảy: vọt lên rồi rơi xuống nảy nhẹ, sau đó mờ dần.
+    const side = (Math.random() - 0.5) * 24;
+    this.scene.tweens.add({ targets: t, x: x0 + side, duration: 520, ease: 'Sine.out' });
     this.scene.tweens.add({
       targets: t,
-      y: t.y - 36,
+      y: y0 - 34,
+      duration: 200,
+      ease: 'Quad.out',
+      onComplete: () => this.scene.tweens.add({ targets: t, y: y0 - 14, duration: 320, ease: 'Bounce.out' }),
+    });
+    const tt = t;
+    this.scene.tweens.add({
+      targets: t,
       alpha: 0,
-      delay: 320,
-      duration: 420,
-      onComplete: () => t!.setActive(false).setVisible(false),
+      delay: 560,
+      duration: 260,
+      onComplete: () => tt.setActive(false).setVisible(false),
     });
   }
 
+  /** Số nảy đang bay (test). */
+  get activeNumbers() {
+    return this.numbers.filter((n) => n.active).length;
+  }
+
   burst(x: number, y: number, color: number, count = 10) {
+    const n = this.allow(count);
+    if (!n) return;
     this.sparks.setParticleTint(color);
-    this.sparks.explode(count, x, y - 24);
+    this.sparks.explode(n, x, y - 24);
+  }
+
+  /** Đợt 1A: 4–8 mảnh rơi có trọng lực (màu theo vùng: lá/ốc vít/pha lê). */
+  debris(x: number, y: number, color: number, count: number) {
+    const n = this.allow(count);
+    if (!n) return;
+    this.debrisFx.setParticleTint(color);
+    this.debrisFx.explode(n, x, y - 30);
+  }
+
+  /** Đợt 1A: hạ quái — nổ mảnh lớn + vòng sáng lan. */
+  killBurst(x: number, y: number, color: number, count: number) {
+    this.burst(x, y, color, count);
+    this.debris(x, y, 0xffffff, Math.round(count / 2));
+    const g = this.scene.add.graphics().setDepth(DEPTH.fx).setPosition(x, y - 24);
+    g.lineStyle(5, color, 0.9).strokeCircle(0, 0, 18);
+    this.scene.tweens.add({ targets: g, scale: 3, alpha: 0, duration: 320, ease: 'Quad.out', onComplete: () => g.destroy() });
+  }
+
+  /** Đợt 1A: né hoàn hảo — sao lấp lánh quanh anh hùng. */
+  sparkle(x: number, y: number) {
+    this.burst(x, y, 0xfff4c2, 16);
+    this.burst(x, y - 10, 0x2de2ff, 10);
+    this.number(x, y - 30, '✨', '#FFF4C2', true, 1.4);
+  }
+
+  /**
+   * Đợt 1A: vòng chuỗi đòn trên đầu anh hùng — vòng sáng rút dần theo thời gian còn lại + số đòn (chỉ chữ số).
+   * `count` = 0 → ẩn.
+   */
+  comboRing(x: number, y: number, count: number, left: number) {
+    if (!this.comboG) {
+      this.comboG = this.scene.add.graphics().setDepth(DEPTH.fx + 2);
+      this.comboT = this.scene.add.text(0, 0, '', { fontFamily: FONT, fontStyle: '800', fontSize: '22px', color: '#FFD23F', stroke: '#14122B', strokeThickness: 5 }).setOrigin(0.5).setResolution(RES).setDepth(DEPTH.fx + 3);
+    }
+    const g = this.comboG.clear();
+    const t = this.comboT!;
+    if (count <= 0) {
+      t.setVisible(false);
+      return;
+    }
+    const cx = x + 44;
+    const cy = y - 92;
+    const hot = count >= 6 ? COLORS.orange : COLORS.gold;
+    g.fillStyle(0x14122b, 0.7).fillCircle(cx, cy, 22);
+    g.lineStyle(5, 0x3a3560, 1).strokeCircle(cx, cy, 22);
+    g.lineStyle(5, hot, 1).beginPath().arc(cx, cy, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left, false).strokePath();
+    if (t.text !== `×${count}`) {
+      t.setText(`×${count}`);
+      t.setScale(1.5);
+      this.scene.tweens.add({ targets: t, scale: 1, duration: 160, ease: 'Back.out' });
+    }
+    t.setVisible(true).setPosition(cx, cy).setColor(count >= 6 ? '#FF7A1A' : '#FFD23F');
+  }
+
+  /** Đợt 1A: lóe màn hình nhẹ (né hoàn hảo) — lớp phủ mờ thay cho camera.flash (đỡ chói cho bé). */
+  screenFlash(color: number, alpha: number, ms = 220) {
+    const cam = this.scene.cameras.main;
+    const r = this.scene.add.rectangle(-cam.width, -cam.height, cam.width * 3, cam.height * 3, color, alpha).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.overlay - 1);
+    this.scene.tweens.add({ targets: r, alpha: 0, duration: ms, onComplete: () => r.destroy() });
   }
 
   private shots = new Map<number, Phaser.GameObjects.Sprite>();

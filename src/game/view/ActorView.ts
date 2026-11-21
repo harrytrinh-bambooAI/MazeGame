@@ -13,6 +13,11 @@ abstract class BaseView {
   readonly sprite: Phaser.GameObjects.Sprite;
   private currentAnim = '';
   private flashUntil = 0;
+  /** Đợt 1A: lùi hình khi trúng (chỉ hình, sim không đổi) — lệch tối đa rồi bật về trong kickMs. */
+  private kickX = 0;
+  private kickY = 0;
+  private kickAt = 0;
+  private kickMs = 0;
 
   constructor(
     protected scene: Phaser.Scene,
@@ -49,10 +54,29 @@ abstract class BaseView {
     this.sprite.setTintFill(0xffffff);
   }
 
+  /** Đợt 1A: lùi hình theo hướng (dx,dy) px trong `ms` (thời gian sim). */
+  kick(dx: number, dy: number, now: number, ms: number) {
+    this.kickX = dx;
+    this.kickY = dy;
+    this.kickAt = now;
+    this.kickMs = ms;
+  }
+
   protected place(prev: { x: number; y: number }, pos: { x: number; y: number }, alpha: number, flipX: boolean, now: number) {
     const x = lerp(prev.x, pos.x, alpha);
     const y = lerp(prev.y, pos.y, alpha);
-    this.sprite.setPosition(x, y + (this.atlas ? 16 : 0)); // chân khung (y=112) nằm dưới tâm va chạm một chút
+    let ox = 0;
+    let oy = 0;
+    if (this.kickMs > 0) {
+      const k = (now - this.kickAt) / this.kickMs;
+      if (k >= 1 || k < 0) this.kickMs = 0;
+      else {
+        const f = k < 0.25 ? k / 0.25 : (1 - k) / 0.75; // vọt nhanh, về chậm
+        ox = this.kickX * f;
+        oy = this.kickY * f;
+      }
+    }
+    this.sprite.setPosition(x + ox, y + oy + (this.atlas ? 16 : 0)); // chân khung (y=112) nằm dưới tâm va chạm một chút
     this.sprite.setFlipX(flipX);
     this.sprite.setDepth(DEPTH.actors + y);
     if (this.flashUntil && now >= this.flashUntil) {
