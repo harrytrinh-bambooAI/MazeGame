@@ -164,9 +164,12 @@ export class DragonBoss extends PatternBoss {
     const T = this.P.telegraphMs;
     const h = this.target(w).pos;
     if (mv === 'breath' || mv === 'tail') {
-      const behind = (h.x - this.pos.x) * this.facing.x + (h.y - this.pos.y) * this.facing.y < 0;
+      // BUG-L7-02: begin() đã quay về phía bé → xét "sau lưng" theo hướng TRƯỚC khi quay.
+      const f = this.facingBefore;
+      const behind = (h.x - this.pos.x) * f.x + (h.y - this.pos.y) * f.y < 0;
       if (mv === 'tail' && behind) {
-        this.tailDir = { x: -this.facing.x, y: -this.facing.y };
+        this.face(f.x, f.y); // rồng giữ hướng cũ, quật đuôi ra sau lưng
+        this.tailDir = { x: -f.x, y: -f.y };
         this.warn(w, { type: 'fan', from: { ...this.pos }, dir: { ...this.tailDir }, radius: TAIL_RADIUS, arcDeg: TAIL_ARC }, Math.max(800, T - 100));
         this.set('telegraph_tail', now, Math.max(800, T - 100));
         return true;

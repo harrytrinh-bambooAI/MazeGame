@@ -33,6 +33,8 @@ export class PatternBoss extends BossBase {
   private lungeHit = false;
   protected rainTargets: Vec[] = [];
   private beamDir: Vec = { x: 0, y: 1 };
+  /** Hướng boss nhìn ngay TRƯỚC khi quay về phía bé ở begin() (module con xét "bé sau lưng"). */
+  protected facingBefore: Vec = { x: 0, y: 1 };
 
   constructor(
     protected P: PatternBossDef,
@@ -205,6 +207,7 @@ export class PatternBoss extends BossBase {
   protected begin(w: World, mv: Move, ux: number, uy: number) {
     const P = this.P;
     const now = w.time;
+    this.facingBefore = { ...this.facing };
     this.face(ux, uy);
     if (this.beginCustom(w, mv, ux, uy)) return;
     this.set(`telegraph_${mv}`, now, P.telegraphMs);

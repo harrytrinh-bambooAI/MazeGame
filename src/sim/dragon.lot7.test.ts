@@ -140,9 +140,9 @@ describe('Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy', (
     return { w, b, tail: cast(w, 'tail') };
   }
 
-  // BUG? AC-M4CASTLE-16-2: Quật Đuôi không bao giờ ra. `PatternBoss.begin()` gọi `face(ux, uy)` (quay về phía bé) TRƯỚC `beginCustom`,
+  // Đã sửa BUG-L7-02 (trước: it.fails). AC-M4CASTLE-16-2: Quật Đuôi không bao giờ ra. `PatternBoss.begin()` gọi `face(ux, uy)` (quay về phía bé) TRƯỚC `beginCustom`,
   // nên phép thử "bé ở sau lưng" trong `DragonBoss.beginCustom` luôn sai → đòn đổi thành Hơi Thở (nón 50°, báo 1,0 s).
-  it.fails('TC-M4CASTLE-16-2 · BUG? bé sau lưng: Quật Đuôi = vòng cung 140° sau lưng, báo ≥ 0,8 s, trúng bé', () => {
+  it('TC-M4CASTLE-16-2 · BUG? bé sau lưng: Quật Đuôi = vòng cung 140° sau lưng, báo ≥ 0,8 s, trúng bé', () => {
     const { w, tail } = tailFromBehind();
     expect(tail).toHaveLength(1);
     expect(tail[0]!.shape).toMatchObject({ type: 'fan', arcDeg: 140 });
