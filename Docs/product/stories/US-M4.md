@@ -1,16 +1,16 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.01 · 2026-12-13 · Mia (PO-1)
+Phiên bản: v1.02 · 2026-12-13 · Mia (PO-1); MINE-18 Sven (FE-4)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
 | Nhóm | Số US | Xong | Dở | Chưa |
 |---|---|---|---|---|
-| M4MINE | 23 | 13 | 7 | 3 |
+| M4MINE | 23 | 14 | 6 | 3 |
 | M4SWAMP | 24 | 9 | 13 | 2 |
 | M4GEAR | 24 | 11 | 10 | 3 |
 | M4CASTLE | 23 | 11 | 9 | 3 |
 | M4X | 36 | 20 | 12 | 4 |
-| **Tổng** | **130** | **64** | **51** | **15** |
+| **Tổng** | **130** | **65** | **50** | **15** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -34,7 +34,7 @@ Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
 | US-M4MINE-15 | Là Bé, tôi muốn đánh Cua Xe Khoan giai đoạn 1: né Kẹp Đập và Lướt Ngang, bấm công tắc cùng hàng cho xe mỏ đâm làm cua lật ngửa 3 giây lộ lõi để có cơ hội đánh tự do | Xong | `src/sim/boss/crab.ts`; test `src/sim/crab.test.ts` | M4-REGIONS §2.2 GĐ1 |
 | US-M4MINE-16 | Là Bé, tôi muốn đánh Cua Xe Khoan giai đoạn 2: nấp cột pha lê trước Tia Lăng Kính và Mưa Pha Lê, cột nứt rồi vỡ sau 3 lần trúng, đứng công tắc 2 giây dựng lại cột, đánh lõi lúc cua quá nhiệt | Xong | `src/sim/boss/crab.ts`; test `src/sim/crab.test.ts` | M4-REGIONS §2.2 GĐ2 |
 | US-M4MINE-17 | Là Bé, tôi muốn cua tự lật sau 2 lần lướt dù tôi chưa bấm công tắc để không bao giờ bị kẹt không đánh được boss | Xong | `src/sim/boss/crab.ts`; test `src/sim/crab.test.ts` | M4-REGIONS §2.2 chống kẹt (DEC) |
-| US-M4MINE-18 | Là Bé, tôi muốn thấy cua được thanh tẩy (vỏ tím thành cyan, mắt đỏ thành cyan) và ở lại làm máy đào giúp thợ mỏ để chiến thắng có cảm giác cứu chứ không giết | Dở | `src/sim/boss/base.ts`; `src/game/scenes/MazeScene.ts`; test `src/sim/boss.test.ts` | M4-REGIONS §2.2 "Thanh tẩy" |
+| US-M4MINE-18 | Là Bé, tôi muốn thấy cua được thanh tẩy (vỏ tím thành cyan, mắt đỏ thành cyan) và ở lại làm máy đào giúp thợ mỏ để chiến thắng có cảm giác cứu chứ không giết | Xong | `src/sim/boss/regionBosses.ts` (purifyTint); `src/game/view/bossPurify.ts`, `ActorView.ts` (BossView tô cyan khi hạ); `src/content/data/npcs.json` (npc crab cần boss:crystal_crab); `MazeScene.ts` (lời báo theo boss); test `src/sim/crab.test.ts` › TC-M4MINE-18-1/18-2, `src/game/view/bossPurify.test.ts` | M4-REGIONS §2.2 "Thanh tẩy" |
 | US-M4MINE-19 | Là Bé, tôi muốn nhận nhiệm vụ Tìm chìa khóa mở cổng (1 chìa / 2 chìa hai nhánh / chuỗi cửa theo thứ tự) ở Mỏ để có việc phụ đi tìm trong hầm | Dở | `src/content/data/quests.json`; `src/sim/quests.ts`; test `src/sim/quests.test.ts` | M4-REGIONS §6.1 loại 2 |
 | US-M4MINE-20 | Là Bé, tôi muốn phá lõi đỏ của cổng sinh quái pha lê (1 nguồn / tắt 2 trụ rồi đóng / nhiều cổng theo thứ tự) để quái thôi tràn ra và pha lê chuyển cyan | Xong | `src/sim/quests.ts`; `src/content/data/quests.json`; test `src/sim/mechStages.test.ts` | M4-REGIONS §6.1 loại 6 |
 | US-M4MINE-21 | Là Bé, tôi muốn sửa xe mỏ (tìm bộ phận, lắp đúng chỗ, đổi ray, bảo vệ công trình) để mở đường vận chuyển trong hầm | Dở | `src/content/data/quests.json`; `src/sim/mechanisms/minecart.ts`; test `src/sim/minecart.test.ts` | M4-REGIONS §6.1 loại 10 |
@@ -185,5 +185,6 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-13 | US-M4MINE-18 Dở → Xong (S2-b: cua tô cyan khi thanh tẩy, lời báo đúng boss, cua "Máy đào" ở làng sau cờ boss:crystal_crab); đếm M4MINE 14/6/3 | Sven (FE-4) |
 | v1.01 | 2026-12-13 | US-M4CASTLE-14 Chưa → Dở (đã có mai gương ngày/đêm, huy hiệu, clip swap; còn thiếu quái nhanh hơn/vồ xa hơn ban ngày); số đếm tính lại bằng script | Mia (PO-1) |
 | v1.00 | 2026-12-13 | Tạo US-M4 từ M4-REGIONS (không AC), trạng thái theo code hiện có | PO agent (po-m4) |

@@ -176,13 +176,23 @@ describe('Cua Xe Khoan · Lô 2', () => {
     expect(after).toContain('exitReached');
   });
 
-  // BUG? AC-M4MINE-18-2: sau thanh tẩy, cua ở lại làng làm "máy đào" — npcs.json/village.ts chưa có NPC/trang trí nào cần cờ boss:crystal_crab
-  // (Gấu Rêu thì có: npc "bear" requires boss:moss_bear).
-  it.fails('TC-M4MINE-18-2 đã thanh tẩy cua → về làng thấy cua làm "máy đào"', () => {
+  // AC-M4MINE-18-2 (S2-b, hết BUG-L2-08): npc "crab" (npcs.json) cần cờ boss:crystal_crab, như Gấu Rêu cần boss:moss_bear.
+  it('TC-M4MINE-18-2 đã thanh tẩy cua → về làng thấy cua làm "máy đào"', () => {
     const who = { unlockedRegions: ['forest', 'crystal_mine', 'mist_swamp'], flags: { 'boss:moss_bear': true, 'boss:crystal_crab': true } as Record<string, true> };
     const before = villageLevel(content, { ...who, flags: { 'boss:moss_bear': true } }).spawns.map((s) => s.id);
     const after = villageLevel(content, who).spawns;
     const crab = after.filter((s) => !before.includes(s.id) && (s.kind === 'npc' || s.kind === 'deco'));
     expect(crab.length, 'cua/máy đào xuất hiện ở làng').toBeGreaterThan(0);
+    const def = content.npcs.get(crab[0]!.npcId ?? '');
+    expect(def?.label).toBe('Máy đào');
+    expect(def?.region).toBe('crystal_mine');
+    // Ô đứng của cua đi tới được (không phải tường).
+    const lv = villageLevel(content, who);
+    expect(lv.grid.isWall(crab[0]!.tx, crab[0]!.ty)).toBe(false);
+  });
+
+  it('TC-M4MINE-18-2 chưa thanh tẩy cua → làng chưa có cua máy đào', () => {
+    const who = { unlockedRegions: ['forest', 'crystal_mine'], flags: { 'boss:moss_bear': true } as Record<string, true> };
+    expect(villageLevel(content, who).spawns.some((s) => s.npcId === 'crab')).toBe(false);
   });
 });

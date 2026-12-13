@@ -9,7 +9,7 @@ import { registerPatternBoss, type PatternBossDef } from './pattern';
 const COMMON = { atlas: '', radius: 38, scale: 1.7, phaseChangeMs: 2000, exposedDamageMul: 1.5, aggroTiles: 6, restMs: 900 } as const;
 
 export const CRYSTAL_CRAB: PatternBossDef = {
-  ...COMMON, id: 'crystal_crab', atlas: 'boss_crystal_crab', name: 'Cua Xe Khoan', regionId: 'crystal_mine', tint: 0x2de2ff,
+  ...COMMON, id: 'crystal_crab', atlas: 'boss_crystal_crab', name: 'Cua Xe Khoan', regionId: 'crystal_mine', tint: 0x2de2ff, purifyTint: 0x7ff3ff,
   hp: { base: 900, perLevel: 110 }, atk: { base: 20, perLevel: 3 }, def: { base: 10, perLevel: 1.5 },
   phases: [0.5], moves: [['sweep', 'clamp', 'sweep'], ['beam', 'rain', 'beam']], closeMove: 'clamp',
   walkSpeed: 70, telegraphMs: 900, lungeSpeed: 460, slamRadius: 100, rainCount: [3, 3], rainRadius: 56, beamWidth: 56, openMs: 3000,
