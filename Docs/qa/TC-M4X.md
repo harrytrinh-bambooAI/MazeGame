@@ -1,5 +1,5 @@
 # TC · M4X · Xuyên vùng (cổng vùng, boss, nhiệm vụ, rèn đồ, bộ trang bị, kỹ năng, sau game)
-Phiên bản: v1.04 · 2026-12-13 · June (QT-4); Lô 1 Mason (FE-3), Lô 8 Sven (FE-4)
+Phiên bản: v1.05 · 2026-12-13 · S0 — Anna (QT-2); trước đó June (QT-4), Lô 1 Mason (FE-3), Lô 8 Sven (FE-4)
 
 | Mã TC | US / AC | Mục đích | Điều kiện trước | Bước | Kết quả mong đợi | Loại | Test tự động | Kết quả gần nhất |
 |---|---|---|---|---|---|---|---|---|
@@ -65,22 +65,21 @@ Phiên bản: v1.04 · 2026-12-13 · June (QT-4); Lô 1 Mason (FE-3), Lô 8 Sven
 | TC-M4X-35-1 | US-M4X-35 / AC-M4X-35-1 | thử boss Rồng Nhật Thực bản Rất khó cấp 50 và các boss khác tăng cơ chế không tăng cấp để  — 1 | Nội dung sau game | 1) Tạo tình huống: Nội dung sau game 2) Thực hiện: Chọn Rồng Nhật Thực Rất khó cấp 50 3) Đối chiếu kết quả; lặp ở 3 nghề (Hộ vệ/Xạ thủ/Pháp sư), ghi nghề nào cho kết quả khác | Rồng Nhật Thực Rất khó cấp 50, HP +10% so với thường; 4 boss còn lại tăng cơ chế (thêm đòn, nghỉ ngắn hơn, báo trước không rút ngắn), HP không đổi, cấp giữ trong khoảng vùng (PD-406) | Tự động | `src/sim/regionBosses.test.ts › TC-M4X-35-1: Rồng Nhật Thực Rất khó cấp 50 HP +10%%; 4 boss còn lại Khó: thêm đòn, nghỉ ngắn hơn, báo trước giữ nguyên, HP không đổi, cấp trong khoảng vùng (%s)` | TBD · Anna · chờ code |
 | TC-M4X-36-1 | US-M4X-36 / AC-M4X-36-1 | mỗi vùng tải tài nguyên riêng theo vùng (lazy load) và gói vùng mới chỉ thêm module + dữ l — 1 | Bé vào vùng N | 1) Tạo tình huống: Bé vào vùng N 2) Thực hiện: Tải màn 3) Đối chiếu kết quả | Chỉ tải tài nguyên vùng N (lazy load) | Tự động | tests/e2e/lot8_progress.spec.ts › TC-M4X-36-1 · vào vùng N chỉ tải tài nguyên của vùng N (lazy load) (e2e chưa chạy) | TBD · Anna · chờ code |
 | TC-M4X-36-2 | US-M4X-36 / AC-M4X-36-2 | mỗi vùng tải tài nguyên riêng theo vùng (lazy load) và gói vùng mới chỉ thêm module + dữ l — 2 | Thêm gói vùng mới | 1) Tạo tình huống: Thêm gói vùng mới 2) Thực hiện: Build 3) Đối chiếu kết quả | Chỉ thêm module mechanism + dữ liệu, 0 thay đổi `src/sim` lõi; `node tools/check-boundaries.mjs` sạch | Tự động | tools/boundaries.test.ts › TC-M4X-36-2 · check-boundaries trên repo thật sạch; bắt được vi phạm sim→ui/phaser; module cơ chế mới sạch; sim lõi không nhắc tên vùng; mọi file cơ chế đăng ký trong mechanisms/index.ts | TBD · Anna · chờ code |
+| TC-M4X-28-1 | US-M4X-28 / AC-M4X-28-1 | nhận Gói kỹ năng cấp 20 (Khiên Sao / Tên Xuyên Lá / Cầu Lửa) thay kỹ năng nhập môn trên phím K — 1 | Bé đạt cấp 20 | 1) Tạo tình huống: Bé đạt cấp 20 2) Thực hiện: Mở gói I 3) Đối chiếu kết quả; lặp ở 3 nghề (Hộ vệ/Xạ thủ/Pháp sư), ghi nghề nào cho kết quả khác | Gói I thay kỹ năng nhập môn trên K: Khiên Sao / Tên Xuyên Lá / Cầu Lửa (theo nghề); kèm 1 nội tại | Tự động | `src/sim/skillPacks.test.ts › mở đúng mốc: gói I thay K ở cấp 20, L ở 40, Space ở 50 (không có gói thứ tư)`; `src/sim/skillPacks.test.ts › Khiên Sao gói I: đỡ đòn phía trước rồi bắn trả`; `src/sim/skillPacks.test.ts › Tên Xuyên Lá gói I xuyên nhiều quái; Cầu Lửa nổ vùng`; `src/sim/skillPacks.test.ts › nội tại: mở theo gói, cộng dồn, không đổi trước cấp mở` (phủ gộp; kiểm bằng mắt tên gói đúng từng nghề nếu cần) | TBD · Anna · chưa chạy |
+| TC-M4X-28-2 | US-M4X-28 / AC-M4X-28-2 | nhận Gói kỹ năng cấp 20 thay kỹ năng nhập môn trên phím K — 2 | Bé cấp < 20 (ví dụ 19) | 1) Tạo tình huống: Bé cấp < 20 (ví dụ 19) 2) Thực hiện: Mở bảng kỹ năng, thử dùng phím K 3) Đối chiếu kết quả; lặp ở 3 nghề (Hộ vệ/Xạ thủ/Pháp sư), ghi nghề nào cho kết quả khác | Chưa có gói I; K vẫn là kỹ năng nhập môn | Tự động | `src/sim/skillPacks.test.ts › mở đúng mốc: gói I thay K ở cấp 20, L ở 40, Space ở 50 (không có gói thứ tư)` (phủ phần dưới mốc; ca cấp 19 nên kiểm rõ) | TBD · Anna · chưa chạy |
+| TC-M4X-29-1 | US-M4X-29 / AC-M4X-29-1 | nhận Gói kỹ năng cấp 40 (Bước Chân Sấm / Bẫy Dây Leo / Vòng Băng) trên phím L — 1 | Bé đạt cấp 40 | 1) Tạo tình huống: Bé đạt cấp 40 2) Thực hiện: Mở gói II 3) Đối chiếu kết quả; lặp ở 3 nghề (Hộ vệ/Xạ thủ/Pháp sư), ghi nghề nào cho kết quả khác | Phím L: Bước Chân Sấm / Bẫy Dây Leo / Vòng Băng (theo nghề) | Tự động | `src/sim/skillPacks.test.ts › mở đúng mốc: gói I thay K ở cấp 20, L ở 40, Space ở 50 (không có gói thứ tư)` | TBD · Anna · chưa chạy |
+| TC-M4X-29-2 | US-M4X-29 / AC-M4X-29-2 | Bước Chân Sấm dừng trước tường, không xuyên, và bẫy/vòng không vượt nhịp — 2 | Bước Chân Sấm ở sát tường (cấp 40) | 1) Tạo tình huống: Bước Chân Sấm ở sát tường (cấp 40) 2) Thực hiện: Dùng Bước Chân Sấm (phím L) hướng vào tường 3) Đối chiếu kết quả; lặp ở 3 nghề (Hộ vệ/Xạ thủ/Pháp sư), ghi nghề nào cho kết quả khác | Bé dừng trước tường, không xuyên tường | Tự động | `src/sim/skillPacks.test.ts › Bước Chân Sấm: lao ra xa nhưng không xuyên tường` | TBD · Anna · chưa chạy |
+| TC-M4X-30-1 | US-M4X-30 / AC-M4X-30-1 | nhận Gói kỹ năng cấp 50 (Hộ Thần Ánh Sáng / Mưa Sao 3 đợt / Bão Ánh Sáng) trên phím Space — 1 | Bé đạt cấp 50 | 1) Tạo tình huống: Bé đạt cấp 50 2) Thực hiện: Mở gói III 3) Đối chiếu kết quả; lặp ở 3 nghề (Hộ vệ/Xạ thủ/Pháp sư), ghi nghề nào cho kết quả khác | Phím Space: Hộ Thần Ánh Sáng / Mưa Sao 3 đợt / Bão Ánh Sáng 3 đợt; không có gói thứ tư | Tự động | `src/sim/skillPacks.test.ts › mở đúng mốc: gói I thay K ở cấp 20, L ở 40, Space ở 50 (không có gói thứ tư)`; `src/sim/skillPacks.test.ts › Hộ Thần Ánh Sáng (Space): đỡ đòn từ mọi phía`; `src/sim/skillPacks.test.ts › Mưa Sao/Bão Sáng trúng boss` (số đợt 3 cần kiểm thêm) | TBD · Anna · chưa chạy |
+| TC-M4X-30-2 | US-M4X-30 / AC-M4X-30-2 | nhận Gói kỹ năng cấp 50 trên phím Space, tối đa 3 phím ngoài J — 2 | Bé đã mở cả gói I, II, III (cấp 50) | 1) Tạo tình huống: Bé đã mở cả gói I, II, III (cấp 50) 2) Thực hiện: Đếm các phím kỹ năng ngoài J (K, L, Space) 3) Đối chiếu kết quả; lặp ở 3 nghề (Hộ vệ/Xạ thủ/Pháp sư), ghi nghề nào cho kết quả khác | Đúng 3 phím ngoài J; không có kỹ năng thứ 4 | Tự động | `src/sim/skillPacks.test.ts › mở đúng mốc: gói I thay K ở cấp 20, L ở 40, Space ở 50 (không có gói thứ tư)` | TBD · Anna · chưa chạy |
 
 ## Remark (QC, June)
 
 - TC-M4X-11-1/11-2/11-4/11-5 viết lại theo PD-407 (một luật: cả đội ngã → boss về mốc HP đầu pha đang đánh, GĐ1 = 100%; một bé ngã mà đồng đội còn đứng = hồi sinh, boss giữ máu). Remark "mâu thuẫn 11-1 vs 11-2" đã bỏ vì PO xác nhận không mâu thuẫn. Chơi 1 người: 1 bé ngã = cả đội ngã. Mốc theo PD-407: Cua GĐ2 50%; Nấm/Hiệp Sĩ GĐ2 65%, GĐ3 30%; Rồng GĐ2 70%, GĐ3 35%.
 - TC-M4X-10-1 / 35-1 sửa theo PD-406 (HP Khó = thường; Rất khó +10%). Tên test tự động cũ còn chữ "máu/đòn tăng": Dev đổi tên.
 
-## AC đã có TC ở nhóm khác (không viết trùng)
+## AC đã có TC ở nhóm khác
 
-| Mã AC | Trỏ sang |
-|---|---|
-| AC-M4X-28-1 | `Docs/qa/TC-SKILL.md` › TC-SKILL-02-1 (US-SKILL-02) |
-| AC-M4X-28-2 | `Docs/qa/TC-SKILL.md` › TC-SKILL-02-1 (US-SKILL-02) |
-| AC-M4X-29-1 | `Docs/qa/TC-SKILL.md` › TC-SKILL-02-1 (US-SKILL-02) |
-| AC-M4X-29-2 | `Docs/qa/TC-SKILL.md` › TC-SKILL-02-2 (US-SKILL-02) |
-| AC-M4X-30-1 | `Docs/qa/TC-SKILL.md` › TC-SKILL-02-1 (US-SKILL-02) |
-| AC-M4X-30-2 | `Docs/qa/TC-SKILL.md` › TC-SKILL-02-1 (US-SKILL-02) |
+AC-M4X-28/29/30 nay có TC riêng ở nhóm này (S0 — Anna, v1.05); TC-SKILL-02-1/02-2 (US-SKILL-02) vẫn phủ cùng hành vi ở góc nhìn nhóm kỹ năng, đối chiếu khi chạy, không bỏ.
 
 ## Giả định
 - Nguồn: `US-M4.md` + `AC-M4.md` v1.00 (2026-12-13). Mỗi AC có đúng 1 TC; mã TC = `TC-<NHÓM>-<nn>-<k>` với `k` là số thứ tự AC của US.
@@ -88,12 +87,13 @@ Phiên bản: v1.04 · 2026-12-13 · June (QT-4); Lô 1 Mason (FE-3), Lô 8 Sven
 - Loại `Tự động` với ghi chú trong ngoặc nghĩa là test hiện có chỉ phủ một phần AC (số liệu chi tiết như giây, số khung cần đo Thủ công hoặc bổ sung test). Loại `Thiếu` kèm dòng test là chỉ phủ một phần (tham chiếu, chưa đủ).
 - Tên ca lấy bằng grep trên mã nguồn 2026-12-13; test có tên động (`it.each`) được trỏ bằng đoạn tên cố định.
 - Ca Thủ công chơi qua Playwright có hook debug; ghi nghề (Hộ vệ/Xạ thủ/Pháp sư) khi kết quả khác theo nghề.
-- Gói kỹ năng 20/40/50 (AC-M4X-28…30) đã có TC ở TC-SKILL-02, không viết trùng; AC-M4X-31/32 (mở qua nhiệm vụ nghề, clip biến hình) viết ở đây.
+- Gói kỹ năng 20/40/50 (AC-M4X-28…30): TC viết ở đây từ v1.05, trỏ `src/sim/skillPacks.test.ts`; test phủ gộp nên mỗi TC ghi phần còn cần kiểm riêng (ca cấp 19, 3 đợt, tên gói đúng từng nghề). AC-M4X-31/32 viết ở đây từ trước.
 - TC chưa chạy ở pha này; tester chạy sau; QC lead duyệt TC.
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-13 | S0 — Anna: thêm 6 TC cho AC-M4X-28-1/2, 29-1/2, 30-1/2 (Tự động, trỏ skillPacks.test.ts); bỏ bảng trỏ sang TC-SKILL | Anna (QT-2) |
 | v1.04 | 2026-12-13 | Gộp Lô 1 + Lô 8 vào integrate/0.4.0: giữ mọi TC đã đổi của cả hai lô | Ben (TL-1) |
 | v1.03 | 2026-12-13 | Lô 8 — Sven: 9 TC → Tự động (23-1, 24-1, 36-2 unit; 04-1, 05-1, 07-2, 23-2, 27-1, 36-1 e2e chưa chạy); 2 BUG? (MQ03-01, MQ07-03 không cấp cờ npc:*_rescued); 07-2, 27-1 + lõi ngực: chưa có trong code | Sven (FE-4) |
 | v1.03 | 2026-12-13 | Lô 1 tự động hoá — Mason: 16 TC Thiếu → Tự động, trỏ tệp › tên ca (AUTOMATION-PLAN Lô 1) | Mason (FE-3) |
