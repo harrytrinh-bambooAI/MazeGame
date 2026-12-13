@@ -1,5 +1,5 @@
 # TC · QUEST · Nhiệm vụ phụ Vùng 1 (E10)
-Phiên bản: v1.04 · 2026-12-13 · Anna (QT-2); 02-3 test Will (FE-1); gộp Ben (TL-1)
+Phiên bản: v1.05 · 2026-12-13 · Anna (QT-2) PD-449; Anna (QT-2); 02-3 test Will (FE-1); gộp Ben (TL-1)
 
 | Mã TC | US / AC | Mục đích | Điều kiện trước | Bước | Kết quả mong đợi | Loại | Test tự động | Kết quả gần nhất |
 |---|---|---|---|---|---|---|---|---|
@@ -14,6 +14,7 @@ Phiên bản: v1.04 · 2026-12-13 · Anna (QT-2); 02-3 test Will (FE-1); gộp B
 | TC-QUEST-05-2 | US-QUEST-05 | Không đòi riêng một nghề | Cả ba nghề Hộ vệ, Xạ thủ, Pháp sư | 1) Cho bot mỗi nghề làm mẫu nhiệm vụ bất kỳ | Cả ba nghề đều xong nhiệm vụ | Tự động | `tests/e2e/quests.spec.ts › E10 · nhiệm vụ phụ` | TBD · Anna · chưa chạy |
 | TC-QUEST-06-1 | US-QUEST-06 | Thưởng nhiệm vụ ×1 / ×1,25 / ×1,5 theo độ khó | Một nhân vật cấp 10 | 1) Hoàn thành cùng loại nhiệm vụ ở 3 độ khó 2) So thưởng 3) Nhận lại cùng nhiệm vụ | Thưởng tỉ lệ 1 : 1,25 : 1,5; mỗi nhiệm vụ nhận một lần | Tự động | `src/services/local/rewards.test.ts › độ khó cao thưởng nhiều hơn` | TBD · Anna · chưa chạy |
 | TC-QUEST-07-1 | US-QUEST-07 | Chọn rương nhiệm vụ bằng biểu tượng | Hoàn thành nhiệm vụ có rương "chọn 1"; 667×375 và 932×430 | 1) Mở rương chọn 1 2) Chạm một nút icon | Nút icon đứng trước, chữ ngắn 2 dòng, nút ≥ 44 px, không cuộn; chọn xong nhận đúng món | Tự động | `tests/e2e/smallfixes.spec.ts › rương nhiệm vụ "chọn 1": nút icon trước` | TBD · Anna · chưa chạy |
+| TC-QUEST-02-4 | US-QUEST-02 (PD-449; chưa có AC riêng) | Hợp đồng Bảo vệ cổng (`defend_gate`) / Vượt hành lang (`trap_corridor`) ở Rừng chỉ cần hoàn thành; Rừng không có bẫy | Màn Rừng nhận hợp đồng `defend_gate` hoặc `trap_corridor`; mẫu dùng chung 5 vùng | 1) Nhận hợp đồng ở Rừng, mặc định Dễ / Trung bình 2) `defend_gate`: hạ hết quái 3) `trap_corridor`: tới cuối hành lang | Hoàn thành được; CHỈ kiểm hoàn thành, KHÔNG kiểm bẫy (Rừng `trap_corridor` không gắn bẫy); không điều kiện thua, không hình phạt; golden frozen không đổi | Thiếu | Chưa có test Rừng cho hai mẫu (mẫu dùng chung với `src/sim/gearQuests.test.ts`) | TBD · Anna · chờ Dev thêm test `forestQuests.test.ts` |
 
 ## Giả định
 - Chỉ viết TC cho US trạng thái `Xong` trong `US-BACKLOG.md` (v1.00, 2026-12-13); US Dở/Chưa chờ hoàn thành rồi bổ sung.
@@ -25,6 +26,7 @@ Phiên bản: v1.04 · 2026-12-13 · Anna (QT-2); 02-3 test Will (FE-1); gộp B
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-13 | +TC-QUEST-02-4 Rừng defend_gate/trap_corridor chỉ kiểm hoàn thành, không kiểm bẫy (PD-449) | Anna (QT-2) |
 | v1.04 | 2026-12-13 | 02-3 ca xe máu sửa test (đặt quái sát xe, chạy tới khi máu cạn) `it.fails` → `it`; 02-3 Pass | Will (FE-1) |
 | v1.03 | 2026-12-13 | B7 sau S3-c: 02-3 dấu giả `it.fails` → `it` (đạt); ca xe máu giữ `it.fails` (test đặt hp = 0 khi không có quái) | Ben (TL-1) |
 | v1.02 | 2026-12-13 | 02-3 có test sim `forestQuests.test.ts`; Fail (xe hộ tống không có máu, không dấu giả) | Will (FE-1) |
