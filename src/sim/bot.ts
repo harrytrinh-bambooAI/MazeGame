@@ -277,7 +277,10 @@ export class Bot {
     // Bẫy chu kỳ đang báo trước phía trước mặt: đứng chờ (đang đứng trong vùng cam thì đi tiếp cho thoát).
     if (w.inDanger({ x: h.pos.x + dx * 30, y: h.pos.y + dy * 30 }, h.radius) && !w.inDanger(h.pos, h.radius) && this.hazardWait++ < 180) return { mx: 0, my: 0, attack: false, interact: false };
     if (!w.inDanger({ x: h.pos.x + dx * 30, y: h.pos.y + dy * 30 }, h.radius)) this.hazardWait = 0;
-    return { mx: near && plan.dist === 0 ? dx * 0.3 : dx, my: near && plan.dist === 0 ? dy * 0.3 : dy, attack: false, interact: near && this.interactToggle };
+    // Nút đặt lại phòng xoay nằm sát cần gạt (BUG-S4C-01): bot không bao giờ cần nút này — đứng giữa hai vật mà E trúng nút
+    // thì đĩa quay ngược về đầu, bot gạt lại, mãi không thông. Đang trúng nút thì đi tiếp lại gần cần rồi mới bấm.
+    const press = near && this.interactToggle && w.nearbyInteractable()?.kind !== 'rreset';
+    return { mx: near && plan.dist === 0 ? dx * 0.3 : dx, my: near && plan.dist === 0 ? dy * 0.3 : dy, attack: false, interact: press };
   }
 
   /** Boss bất kỳ: đứng trong vùng cam → chạy tới chỗ an toàn gần nhất; còn lại áp sát/giữ tầm và đánh,

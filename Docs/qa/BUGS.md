@@ -1,5 +1,5 @@
 # BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
-Phiên bản: v1.16 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c Mason (FE-3); Will (FE-1)
+Phiên bản: v1.17 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c Mason (FE-3); Will (FE-1); BUG-S4C-01 Hank (FE-2)
 
 Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
 
@@ -127,7 +127,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 | BUG-L6-03 | Low | Chưa làm | Bảo vệ cổng làng Trung bình: quái canh rải khắp mê cung từ đầu, chưa có 2 đợt kéo tới cổng (≤ 12 ô) từ một hướng | TC-M4GEAR-20-1 (gearQuests.test.ts) | test tự động Lô 6 · Mason | Đã sửa, chờ QA (S4-c, Mason: 2 đợt ở 1 lối kề cổng ≤ 12 ô, ra khi giữ cổng / hạ hết đợt trước) |
 | BUG-L6-04 | Low | Chưa làm | Bảo vệ cổng làng Khó/Rất khó: chưa có 2 lối vào hay luân phiên nhiều lối quanh cổng (2 ca hard, very_hard) | TC-M4GEAR-20-2 (gearQuests.test.ts) | test tự động Lô 6 · Mason | Đã sửa, chờ QA (S4-c, Mason: Khó 2 lối, Rất khó luân phiên 3 lối theo đợt sau bước sửa cổng) |
 | BUG-L6-05 | Low | Chưa làm | Hành lang bẫy Khó: hai cơ cấu cùng loại switch, công tắc không gắn bẫy, chưa có bước tắt 2 loại cơ cấu | TC-M4GEAR-21-1 (gearQuests.test.ts) | test tự động Lô 6 · Mason | Đã sửa, chờ QA (S4-c, Mason: Khó công tắc + cần gạt, mỗi cơ cấu tắt một búa piston; mọi độ khó có bước "Tới cuối hành lang") |
-| BUG-S4C-01 | Low | Lỗi code | Bot gạt phòng xoay rr0 mãi không mở được rương (mê cung `gen:gear_citadel:bot-…trap_corridor…medium`, bot kẹt tới hết 25 phút); không liên quan hợp đồng — cùng hạt giống không hợp đồng bot vẫn ra | (thăm dò khi viết bot S4-c, gearQuests.test.ts dùng hạt giống `s4c-`) | S4-c · Mason | Mở · cần Dev phòng xoay/bot |
+| BUG-S4C-01 | Low | Lỗi code | Bot gạt phòng xoay rr0 mãi không mở được rương (mê cung `gen:gear_citadel:bot-…trap_corridor…medium`, bot kẹt tới hết 25 phút); không liên quan hợp đồng — cùng hạt giống không hợp đồng bot vẫn ra | (thăm dò khi viết bot S4-c, gearQuests.test.ts dùng hạt giống `s4c-`) | S4-c · Mason | Đã sửa, chờ QA (lỗi bot: đứng giữa cần rr0 và nút đặt lại cách 2 ô, E trúng nút → đĩa quay về đầu mãi; bot không bấm khi E trúng nút đặt lại; test `BUG-S4C-01` gearQuests.test.ts đỏ 681 lần xoay → xanh; golden không đổi · Hank) |
 
 ## 9. Lô 7 test tự động (nguồn: test tự động Lô 7 · Mason, nhánh origin/integrate/0.4.0)
 
@@ -157,6 +157,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.17 | 2026-12-13 | Gộp B9a fix/m4-s4c-rotroom: BUG-S4C-01 → Đã sửa, chờ QA (bot phòng xoay) | Ben (TL-1) |
 | v1.16 | 2026-12-13 | Gộp B8 test/forest-cart-hp: giữ cả hai (S4-b/c + BUG-L4-04 ca xe máu Rừng đạt) | Ben (TL-1) |
 | v1.15 | 2026-12-13 | Gộp B8 S4-b+c: giữ trạng thái cả hai (BUG-L5-01, L6-02..05 Đã sửa, chờ QA; thêm BUG-S4C-01) | Ben (TL-1) |
 | v1.15 (nhánh cart-hp) | 2026-12-13 | BUG-L4-04: ca xe máu Rừng TC-QUEST-02-3 sửa test, `it.fails` → `it` (đạt) | Will (FE-1) |
@@ -164,6 +165,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 | v1.13 | 2026-12-13 | Gộp B7 S3-c: giữ trạng thái cả hai (BUG-L4-01/04..08 Đã sửa, chờ QA) | Ben (TL-1) |
 | v1.13 (nhánh pd-align) | 2026-12-13 | BUG-L4-04/05 thêm TC-QUEST-02-3 Rừng (cùng mẫu `escort`/`thief`), ghi lệch PD-445 | Will (FE-1) |
 | v1.13 (nhánh S4-bc) | 2026-12-13 | S4-b/S4-c: BUG-L5-01, L6-02..05 → Đã sửa, chờ QA; thêm BUG-S4C-01 (bot kẹt phòng xoay) | Mason (FE-3) |
+| v1.14 (nhánh rotroom) | 2026-12-13 | BUG-S4C-01 → Đã sửa, chờ QA (bot phòng xoay) | Hank (FE-2) |
 | v1.12 | 2026-12-13 | S6-a: BUG-L8-01, BUG-L8-02 → Đã sửa, chờ QA | Hank (FE-2) |
 | v1.11 | 2026-12-13 | S5-b: BUG-L7-01, L7-02, L7-03 → Đã sửa, chờ QA | Sven (FE-4) |
 | v1.10 | 2026-12-13 | S4-a: BUG-L5-04..09 → Đã sửa, chờ QA | Mason (FE-3) |
