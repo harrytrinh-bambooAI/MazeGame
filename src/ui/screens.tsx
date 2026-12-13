@@ -31,6 +31,7 @@ import { Splash } from './splash';
 import { Victory } from './victory';
 import { RaceHub, RaceLayer } from './race';
 import { BossPick } from './bossPick';
+import { EndingOverlay } from './ending';
 import { ParentCorner } from './parentCorner';
 import { RestNudge } from './restNudge';
 import { FireflyTotal } from './fireflyCard';
@@ -71,6 +72,7 @@ export function Root({ app }: { app: App }) {
       <Toasts app={app} />
       <SetWarning app={app} />
       <PackRevealOverlay app={app} />
+      <EndingOverlay app={app} />
       <SaveBanner app={app} />
       <IosInstallSheet />
       {splash && <Splash app={app} />}

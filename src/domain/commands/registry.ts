@@ -14,7 +14,7 @@ import {
 import { mazeEnd, mazeSave, regionLeave } from './mazeCommands';
 import { claimReward } from './rewardCommands';
 import { addFireflies, claimBossPick } from './wave1bCommands';
-import { storyMark } from './storyCommands';
+import { storyEnding, storyMark } from './storyCommands';
 import { cheatApply } from './cheatCommands';
 import { runeCraft, runeEquip, skillLearnVariant, skillSetForm, skillUpgrade } from './skillBookCommands';
 import { buyConsumable, buyOffer, openShop, pinOffer, unpinOffer } from './shopCommands';
@@ -67,6 +67,7 @@ registerCommand('maze.end', mazeEnd);
 registerCommand('region.leave', regionLeave); // US-M4X-02
 // Cốt truyện ngoài mê cung (EP01)
 registerCommand('story.mark', storyMark);
+registerCommand('story.ending', storyEnding);
 // Sách kỹ năng: bậc / biến thể / Ấn (Docs/product/PROPOSAL-SACH.md)
 registerCommand('skill.upgrade', skillUpgrade);
 registerCommand('skill.learnVariant', skillLearnVariant);

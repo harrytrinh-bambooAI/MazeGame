@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kết thúc tuyến chính: thanh tẩy Rồng và thắp Đèn Trụ cuối xong, bé xem cảnh kết ~35 giây (5 vùng sáng lại, Đèn Trụ sáng dần theo tiếng chuông, Bơ/Sữa/Kem và các pet chào), có nút Bỏ qua; xem một lần rồi mở nội dung sau game (Rồng Rất khó), muốn xem lại thì bấm 🎬 ở Sổ Quái. Tranh hiện ghép từ hình có sẵn, chờ Art vẽ tranh thật.
 - Sửa 2 kịch bản kiểm thử màn hình (nhiệm vụ, lớp nhân vật) để nhận đúng bảng "Hoàn thành" (lỗi H-08, H-09 là lỗi của kịch bản, không phải của game).
 - Chủ dự án chốt: clip mở gói kỹ năng và cảnh kết thúc theo phương án A; bắt đầu làm nhạc riêng cho 4 vùng mới và vẽ 3 hình còn thiếu.
 - Lâu Đài: đánh Rồng mà sau 2 vòng tia chưa xoay gương nào thì gương gần bé nhất sáng lên gợi ý. Thêm kiểm tự động: mật mã cổ ở Mỏ/Thành Cổ, Bảo vệ cổng / Vượt hành lang ở Rừng, phòng boss đặt lại khi cả đội ngã (GĐ1 về đầy máu, GĐ3 về mốc GĐ3) và một bé ngã thì được cứu, boss giữ máu.

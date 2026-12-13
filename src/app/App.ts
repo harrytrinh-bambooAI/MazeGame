@@ -17,6 +17,7 @@ import { isShortRun } from '@/domain/race';
 import { dropGatesOnStart, gatesToConfirm, type RunKind } from '@/domain/regionGate';
 import { storyMarkFlag } from '@/domain/commands/storyCommands';
 import { bossQuestFor, isBossOnly, missingPrereqs, nextMain, storyFlag, storyStatus } from '@/domain/story/story';
+import { canReplayEnding, endingWritesFlag, shouldPlayEnding, type EndingMode } from '@/domain/story/ending';
 import type { GameService } from '@/services/GameService';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { createStore, type Store } from './store';
@@ -112,6 +113,8 @@ export interface AppState {
   setWarn: { id: number; drops: SetDrop[] } | null;
   /** US-M4X-32 · PD-428 (TẠM A): clip mở gói kỹ năng 0,8 s + icon Lõi Lục Giác; bỏ qua được. */
   packReveal: ({ id: number } & PackReveal) | null;
+  /** US-M4X-33 · PD-455: cảnh kết thúc tuyến chính đang phát ('auto' = lần đầu sau Rồng → ghi `mainStoryDone`; 'replay' = Xem lại ở album). */
+  ending: { id: number; mode: EndingMode } | null;
 }
 
 export interface StoryDialogue {
@@ -218,6 +221,7 @@ export class App {
       bossPick: null,
       restNudge: false,
       restSafe: false,
+      ending: null,
     });
     this.logs.apply(this.store.get().settings.diagLog);
     this.instrumentLog();
@@ -776,7 +780,7 @@ export class App {
   /** Chờ hội thoại kết nhiệm vụ (nếu có) đóng rồi mới hiện bảng chọn — không chồng hai bảng. */
   private openBossPickWhenFree(src: { key: string; regionId: string; bossId: string }, delay: number, tries = 0) {
     setTimeout(() => {
-      if (this.store.get().dialogue && tries < 40) return this.openBossPickWhenFree(src, 700, tries + 1);
+      if ((this.store.get().dialogue || this.store.get().ending) && tries < 60) return this.openBossPickWhenFree(src, 700, tries + 1);
       this.openBossPick(src);
     }, delay);
   }
@@ -1170,6 +1174,8 @@ export class App {
     }
     await this.service.backupNow().catch(() => {});
     this.store.set({ screen: 'victory', summary: { ...this.run } });
+    // US-M4X-33: thanh tẩy Rồng + Đèn Trụ cuối → cảnh kết thúc tuyến chính (một lần; bảng thắng nằm dưới, hiện ra khi xong/bỏ qua).
+    if (this.character && !this.party && shouldPlayEnding(this.content, this.character.flags, levelId)) this.store.set({ ending: { id: toastSeq++, mode: 'auto' } });
     this.offerPendingBossPick(2000);
   }
 
@@ -1203,6 +1209,24 @@ export class App {
     this.logs.log.event('ui.setWarn', { drops: drops.map((d) => `${d.setId} ${d.from}→${d.to}`) });
     this.store.set({ setWarn: { id, drops } });
     setTimeout(() => this.store.set((s) => (s.setWarn?.id === id ? { setWarn: null } : {})), SET_WARN_MS);
+  }
+
+  /** US-M4X-33: Xem lại cảnh kết thúc (album) — chỉ khi đã có `mainStoryDone`; không ghi gì thêm. */
+  replayEnding() {
+    if (!this.character || !canReplayEnding(this.character.flags)) return;
+    this.store.set({ ending: { id: toastSeq++, mode: 'replay' } });
+  }
+
+  /** US-M4X-33: cảnh kết thúc xong hoặc bé bấm Bỏ qua → lần đầu ghi cờ bền `mainStoryDone` (mở nội dung sau game). */
+  async finishEnding(id?: number) {
+    const e = this.store.get().ending;
+    if (!e || (id !== undefined && e.id !== id)) return;
+    this.store.set({ ending: null });
+    const charId = this.store.get().charId;
+    if (!endingWritesFlag(e.mode) || !charId) return;
+    const out = await this.service.dispatch({ type: 'story.ending', charId, requestId: newRequestId() });
+    if (out.ok) this.emitCharacter();
+    this.logs.log.event('ui.ending', { ok: out.ok });
   }
 
   /** US-M4X-32: phát clip mở gói (tự đóng sau clip + giữ icon; bấm/bỏ qua đóng sớm qua closePackReveal). */
