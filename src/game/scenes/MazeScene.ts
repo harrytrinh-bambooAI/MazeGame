@@ -219,7 +219,7 @@ export class MazeScene extends Phaser.Scene {
     if (party) this.marks = new PartyMarks(this, this.world, party.info.profiles, this.mySeat, () => !!app.store.get().settings.reduceMotion);
     for (const e of this.world.enemies) this.enemyViews.set(e.uid, new EnemyView(this, e));
     const shooter = this.world.enemies.find((e) => e.def.attack.projectileSpeed)?.def.atlas ?? null;
-    this.fx = new FxView(this, shooter);
+    this.fx = new FxView(this, shooter, () => !!app.store.get().settings.reduceMotion);
     this.fog = new FogView(this, this.world);
     this.bossView = null;
     this.bossProps = null;
