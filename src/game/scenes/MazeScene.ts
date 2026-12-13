@@ -35,6 +35,7 @@ import { BossView, EnemyView, HeroView, PetView } from '../view/ActorView';
 import { drawBossProps, PropSprites } from '../view/BossProps';
 import { QuestPropsView } from '../view/QuestProps';
 import { GearView } from '../view/GearView';
+import { CastleView } from '../view/CastleView';
 import { haptic } from '@/app/haptics';
 import { FogView } from '../view/FogView';
 import { FxView } from '../view/FxView';
@@ -77,6 +78,8 @@ export class MazeScene extends Phaser.Scene {
   /** Đầm Lầy Sương: ván hẹp 1 ô, đèn tín hiệu cam (S3-d); hook test đọc `mapDump().swamp`. */
   swampView: SwampView | null = null;
   private mechViews: MechView[] = [];
+  /** Lâu Đài Nhật Nguyệt: cờ vàng kim, đèn trăng, chấm mắt quái ẩn ban đêm (S5-d); hook test đọc `mapDump().castle`. */
+  castleView: CastleView | null = null;
   private heroView!: HeroView;
   /** Thành Cổ Bánh Răng: vạch dẫn theo khu, đèn xưởng, đèn đỏ cảnh báo, chớp bản đồ nhỏ (S4-d); hook test đọc `mapDump().gear`. */
   gearView: GearView | null = null;
@@ -205,6 +208,7 @@ export class MazeScene extends Phaser.Scene {
     this.mineView = level.regionId === 'crystal_mine' ? new MineView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
     this.swampView = level.regionId === 'mist_swamp' ? new SwampView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
     this.gearView = level.regionId === 'gear_citadel' ? new GearView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
+    this.castleView = level.regionId === 'sun_moon_castle' ? new CastleView(this, this.world, this.mechViews) : null;
     if (this.isVillage) this.levelView.drawTower(Object.keys(char.flags).filter((f) => f.startsWith('boss:')).length);
     const hasAtlas = (k: string) => this.textures.exists(k) || this.textures.exists(`${k}-0`);
     const atlasOf = (cls: string, g: string) => {
@@ -537,6 +541,7 @@ export class MazeScene extends Phaser.Scene {
     for (const v of this.mechViews) v.update(alpha, now);
     this.mineView?.update(now);
     this.swampView?.update(now);
+    this.castleView?.update();
     this.questProps?.update(now);
     this.gearView?.update(now);
     if (this.world.tick % 20 === 0) this.contextTutorials();

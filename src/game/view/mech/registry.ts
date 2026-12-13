@@ -8,6 +8,8 @@ import type { World } from '@/sim/world';
 export interface MechView {
   update(alpha: number, now: number): void;
   onEvent?(ev: SimEvent): void;
+  /** Trạng thái hình cho hook test (`mapDump`) — tùy chọn. */
+  state?(): Record<string, unknown>;
 }
 
 export type MechViewFactory = (scene: Phaser.Scene, world: World, inst: MechanismInstance) => MechView;
