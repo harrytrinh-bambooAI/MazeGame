@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Xưởng: 3 nút chọn kiểu đồ rèn có hình ⚔️ Tấn công / 🛡️ Chống chịu / ⚡ Năng lượng; không chọn thì tự theo nghề.
 - Vùng mới: hạ boss xong phải ra tới lối thoát và bấm rời mê cung thì cổng vùng kế mới mở hẳn; hạ boss rồi về làng hoặc chọn đường khác thì cổng vẫn khóa.
 - Ghi nhận: duyệt và gộp hộp băng chuyền, giữ cổng theo đợt, hành lang bẫy và Hiệp Sĩ Máy thanh tẩy (Thành Cổ) vào bản 0.4.0 đang làm; bảng đếm story M4 113 xong / 130.
 - Quyết định: nhiệm vụ giữ cổng không có máu cổng, bé không thể thua; mẫu giữ cổng và hành lang bẫy dùng chung mọi vùng.
