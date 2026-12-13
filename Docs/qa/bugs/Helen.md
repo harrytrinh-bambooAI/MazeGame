@@ -1,5 +1,5 @@
 # Bug · Helen (QT-1) · P6A Hộ vệ 6 map
-Phiên bản: v1.03 · 2026-12-13 · Helen (QT-1)
+Phiên bản: v1.04 · 2026-12-13 · Helen (QT-1)
 
 Khuôn: `BUG-H-nn | TC | map | nghề | bước | mong đợi | thực tế | ảnh | mức`. Ảnh ở `test-results-p6a-helen/` (từ `Docs/qa/bugs/` là `../../../test-results-p6a-helen/`). Số liệu gốc và cách đo ở `Docs/qa/OBSERVE-HoVe.md`.
 
@@ -15,6 +15,7 @@ Khuôn: `BUG-H-nn | TC | map | nghề | bước | mong đợi | thực tế | �
 | BUG-H-08 | TC-QUEST-01-1, TC-QUEST-03-1, TC-QUEST-05-2 (P6B-XaThu, P6B-PhapSu) | Rừng `gen:forest:vq1\|q=light_maze.medium,rescue.hard` | Hero mới (Playwright) | `npx playwright test tests/e2e/quests.spec.ts` (E10: vào màn, bấm G G, bật `god` + `autoplay` + `speed(4)`, đợi chữ "Hoàn thành" tối đa 200 s) | Màn "Hoàn thành" hiện, cờ `qlast:*` có, vàng tăng | Hỏng 3/3 lần (đều hết 200 s, `getByText('Hoàn thành')` không tìm thấy; dòng 25 quests.spec.ts): lần 1 load 12→>20 (210 s), lần 2 load 12,3 (216 s), lần 3 load 14,6→15,2 (211 s). Cùng máy, cùng giờ bot `autoplay` ở core E3/E5/E9 hoàn thành trong 23–49 s (load 8–9) nên không phải máy chậm; nghi bot không hoàn tất nhiệm vụ phụ "giải cứu" (rescue.hard) hoặc màn không kết thúc. Độ tin cậy: trung bình (chưa soi trace) | Playwright trace tắt: kết quả ở `/tmp/p6c/quests.run1.txt`, `quests.run2.txt` (không commit) | lớn (nhiệm vụ phụ không hoàn thành được bằng bot, cần Dev xem) |
 | BUG-H-09 | TC-CLASS-02-2 (P6B-XaThu: ranger; P6B-PhapSu: mage) | Mê cung ngẫu nhiên của m3.spec | Xạ thủ, Pháp sư | `npx playwright test tests/e2e/m3.spec.ts -g ranger` và `-g mage` (E11: tạo nhân vật cấp ~, bot đánh xa + K, đợi "Hoàn thành" tối đa 200 s) | Bot hết mê cung, màn Hoàn thành hiện | Cả hai hỏng khi chạy lại riêng: ranger load 19,3→13,8 (216 s), mage load 13,8→16,6 (212 s); cùng lỗi `getByText('Hoàn thành', { exact: true })` không hiện sau 200 s. Lượt đầu cả file m3 (load 25–40) cũng 2 hỏng, ca E12 làng pass. Cùng máy core E3/E5/E9 (nghề mặc định) pass 23–49 s. Giả định: bot tự chơi với nghề đánh xa không xong mê cung (có thể cùng gốc BUG-H-08). Độ tin cậy: trung bình | `/tmp/p6c/out/m3__ranger.txt`, `m3__mage.txt` (không commit) | lớn (hai nghề đánh xa không qua màn bằng bot; TC-CLASS-02-2 không xác nhận được) |
 | BUG-H-10 | TC-KID-04-1 (đọc to: đóng thẻ gọi cancel) | Màn chơi, thẻ hướng dẫn | Hero mới, điện thoại ngang 667×375 (kid_tutorial.spec) | Chạy cả `tests/e2e/kid_tutorial.spec.ts`; ca `KID · đọc to: bật ở Tạm dừng…` | Sau khi chạm Ok ở thẻ, `speechSynthesis.cancel` được gọi (cancels tăng) | Lượt cả spec (load 10): dòng 359 `expect(cancels).toBeGreaterThan(c0)` nhận 8 = 8 (cancel chưa tăng); chạy lại ca riêng (load 7) Pass. Nghi test không đợi (expect ngay sau tap, không poll) hoặc cancel bất đồng bộ; chưa kết luận lỗi game. Độ tin cậy: thấp | `/tmp/p6f/out/kid_tutorial.json`, `kid_rerun.json` (không commit) | nhỏ (flaky, QC/Dev đổi sang expect.poll) |
+| BUG-H-11 | (ghi nhận từ TC-M4MINE-06-1/06-3: spec dùng chung) | Rừng hoặc Đầm (spec chỉ chạy forest + mist_swamp) | Hero mới (Playwright) | `playwright test tests/e2e/vision_visual.spec.ts -g quái` (cổng riêng, load 5) | Quái ngoài tầm nhìn (đêm) có alpha < 0,2 (dòng 226) | `expect(alpha).toBeLessThan(0.2)` nhận 0,32768 (=0,8^5: đang mờ dần?), Fail 2/2 lần liên tiếp ở load thấp; không rõ vùng/quái nào (chưa soi trace). Spec không có Mỏ nên không kết luận cho Mỏ. Độ tin cậy: trung bình | `/tmp/helen-s2qa-vision1.log` (không commit) | nhỏ (có thể test chờ fade chưa đủ hoặc quái ngoài tầm mờ chậm; Dev/QC xem) |
 
 ## Cập nhật P6B (2026-12-13) · kết luận BUG-H-01 / BUG-H-02
 
@@ -25,6 +26,7 @@ Khuôn: `BUG-H-nn | TC | map | nghề | bước | mong đợi | thực tế | �
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2026-12-13 | +BUG-H-11 (vision_visual ca quái ẩn/hiện Fail) từ S2-QA e2e | Helen (QT-1) |
 | v1.03 | 2026-12-13 | +BUG-H-10 (kid_tutorial đọc to flaky) từ P6F; BUG-H-09 tái hiện lần 3 (m3 ranger/mage) | Helen (QT-1) |
 | v1.02 | 2026-12-13 | +BUG-H-08 (quests E10), BUG-H-09 (m3 E11 ranger/mage) từ P6C | Helen (QT-1) |
 | v1.01 | 2026-12-13 | +BUG-H-04, H-05, H-06, H-07 từ P6B; mục Cập nhật P6B (kết luận H-01 một phần, H-02 số liệu) | Helen (QT-1) |

@@ -1,5 +1,5 @@
 # P6G · Mỏ Pha Lê (Vùng 2) · chạy TC Tự động (vitest)
-Phiên bản: v1.00 · 2026-12-13 · June (QT-4)
+Phiên bản: v1.01 · 2026-12-13 · June (QT-4) + Helen (QT-1) mục 5
 
 Nguồn: `Docs/qa/TC-M4MINE.md` (55 TC), code `origin/integrate/0.4.0` (c7b9e7c). Chạy từng tệp `npx vitest run <tệp> --maxWorkers=2 --reporter=json` (trần 300 s, perl alarm), JSON ở /tmp/p6g-mine/. Load 1′ < 20 mọi lần.
 Ánh xạ: qua → Pass; `it.fails` → Fail "BUG? đã biết"; `it.skip`/tệp treo → TBD.
@@ -77,5 +77,24 @@ Nguồn: `Docs/qa/TC-M4MINE.md` (55 TC), code `origin/integrate/0.4.0` (c7b9e7c)
 - story.test.ts (TC-M4MINE-22-1) treo ở cả hai lần thử, không phải do tải (load < 4); tệp mồ côi đã dừng.
 - TC-M4MINE-18-1/18-2 đã có Pass từ Sven; lần chạy này xác nhận lại bằng vitest.
 
+## 5. e2e (Helen QT-1, 2026-12-13)
+Lệnh: `playwright test <spec> -c pw.helen232.config.ts --workers=1` (cổng 5232, outputDir /tmp, một spec mỗi lệnh, perl alarm 900 s), load 1′ 3–6 mọi lần. Config tạm đã xoá.
+| Mã TC | Loại | spec › ca | Kết quả | Ghi chú |
+|---|---|---|---|---|
+| TC-M4MINE-01-1 | Thiếu | regions.spec › REGION · crystal_mine: mê cung + cơ chế + boss | Pass | 4/4 ca vùng pass (hồi quy 4 vùng: Mỏ, Đầm, Thành Cổ, Lâu Đài) |
+| TC-M4MINE-01-2 | Thiếu | vision_visual.spec › crystal_mine: phòng / hành lang / góc tường × 4 pha | Pass | chạy `-g "crystal_mine|quái"` |
+| TC-M4MINE-06-1 | Thiếu | vision_visual.spec › quái: hiện đúng khi trong tầm nhìn… | TBD | Spec chỉ chạy forest + mist_swamp, không có Mỏ; ca Fail 2/2 (BUG-H-11). PIC: QC (thêm ca Mỏ) / Dev (BUG-H-11) |
+| TC-M4MINE-06-3 | Thiếu | như 06-1 | TBD | như 06-1 |
+| TC-M4MINE-06-2 | Thủ công | — | TBD | Cần mắt người đánh giá độ tối đêm; không có hook đọc sáng/tối. PIC: Helen, chờ lượt thủ công |
+| TC-M4MINE-07-2 | Thủ công | — | TBD | Không có spec/hook (`mapDump().mine` không tồn tại) kiểm clip `drill_idle`. PIC: Helen thủ công |
+| TC-M4MINE-14-2 | Thủ công | — | TBD | Theo BUG-H-02 (P6B BFS): trạm an toàn gần lối ra nhất 14–22 ô; định nghĩa "cửa" chờ QC. PIC: QC |
+| TC-M4MINE-15-3 | Thủ công | — | TBD | Cần quan sát dải cam boss bằng mắt/đo ms; không có spec. PIC: Helen thủ công |
+| TC-M4MINE-23-1 | Thiếu | — | TBD | chưa có spec (nhạc). PIC: QC viết spec |
+| TC-M4MINE-23-2 | Thiếu | — | TBD | chưa có spec (nhạc). PIC: QC viết spec |
+
+Tổng e2e: Pass 2 · Fail 0 · TBD 8 (10 TC). Hồi quy regions.spec 4/4 Pass.
+Bug mới: BUG-H-11 (ca "quái: hiện đúng/ẩn…" của vision_visual.spec Fail 2/2: alpha quái ngoài tầm 0,328 ≥ 0,2; dòng 226).
+
 ## Lịch sử
+- v1.01 · 2026-12-13 · +mục 5 e2e (10 TC hàng đợi + regions) · Helen (QT-1)
 - v1.00 · 2026-12-13 · tạo, S2-QA · June (QT-4)
