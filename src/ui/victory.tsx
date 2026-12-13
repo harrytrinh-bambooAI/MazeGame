@@ -4,6 +4,7 @@ import type { App, RunSummary } from '@/app/App';
 import { titleOf } from '@/domain/character/collection';
 import { useKeyboardNav, useStore } from './hooks';
 import { FireflyCard } from './fireflyCard';
+import { replayRegionOf } from './replayRegion';
 import { BOSS_EMOJI, canvasToBlob, memoryFileName, renderMemoryCard, shareOrSave } from './memoryCard';
 import './wave1b.css';
 
@@ -29,7 +30,7 @@ export function Victory({ app }: { app: App }) {
   };
   const again = () => {
     app.restDismiss();
-    if (charId) void app.play(charId, app.newMazeId('forest'));
+    if (charId) void app.play(charId, app.newMazeId(replayRegionOf(app.content, levelId, app.character?.unlockedRegions ?? [])));
   };
   const makeCard = async () => {
     const c = app.character;

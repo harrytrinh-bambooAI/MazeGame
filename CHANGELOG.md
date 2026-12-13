@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sau màn thắng, nút "▶ Chơi tiếp" mở mê cung mới ở đúng vùng vừa chơi (trước đây luôn về Rừng), để bé cấp 50 chơi lại mê cung mọi vùng.
 - Xưởng: 3 nút chọn kiểu đồ rèn có hình ⚔️ Tấn công / 🛡️ Chống chịu / ⚡ Năng lượng; không chọn thì tự theo nghề.
 - Vùng mới: hạ boss xong phải ra tới lối thoát và bấm rời mê cung thì cổng vùng kế mới mở hẳn; hạ boss rồi về làng hoặc chọn đường khác thì cổng vẫn khóa.
 - Thành Cổ có hình thật cho cơ chế mới: hộp đồng có bánh răng, công tắc sàn lún xuống và đèn chuyển xanh khi bị đè, cửa ngõ cụt mở chỉ còn hai trụ; công tắc và cần gạt tắt bẫy đổi sang xanh, bẫy đã tắt mờ đi; cổng cần giữ có chấm đếm đợt và mũi tên cam chỉ hướng đợt quái sắp tới; Hiệp Sĩ Máy ở làng có hình riêng. Không lóe, không nhấp nháy.
