@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Hạ boss xong: có mũi tên cam quanh bé chỉ về lối thoát (bé chưa biết đọc vẫn biết đi đâu), đọc to nếu bật "Đọc to"; giảm chuyển động thì mũi tên đứng yên.
+- Xưởng: 3 nút kiểu đồ rèn dùng hình vẽ của game (kiếm / khiên / viên năng lượng) thay cho emoji.
 - Tải theo vùng: vào thẳng Mỏ/Đầm/Thành Cổ/Lâu Đài giờ vẫn thấy đúng hình rương kho báu, lồng, thùng tiếp tế (trước chỉ có khi đã ghé Rừng); mỗi vùng chỉ tải hình của vùng đó.
 - Sau màn thắng, nút "▶ Chơi tiếp" mở mê cung mới ở đúng vùng vừa chơi (trước đây luôn về Rừng), để bé cấp 50 chơi lại mê cung mọi vùng.
 - Xưởng: 3 nút chọn kiểu đồ rèn có hình ⚔️ Tấn công / 🛡️ Chống chịu / ⚡ Năng lượng; không chọn thì tự theo nghề.

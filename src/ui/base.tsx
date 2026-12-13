@@ -1,6 +1,7 @@
 // Căn cứ: Balo (nhân vật + trang bị + tự bán + lịch sử bán), Cửa hàng (8 ô + ghim + quầy), Xưởng (công thức + đổi huy hiệu).
 // Toàn bộ thao tác bằng bàn phím: ↑↓←→ chọn, Enter bấm, Esc quay lại. Logic nằm ở domain; UI chỉ gọi lệnh.
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
+import { VARIANT_ICON } from './craftVariantIcon';
 import type { App, BaseTab } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
 import type { ItemStatId, RarityId, SlotId } from '@/content';
@@ -812,8 +813,6 @@ function RuneCraft({ app }: { app: App }) {
   );
 }
 
-/** US-M4X-22: icon trước chữ cho bé chưa biết đọc (Tấn công / Chống chịu / Năng lượng). */
-const VARIANT_ICON: Record<string, string> = { attack: '⚔️', defense: '🛡️', energy: '⚡' };
 
 function CraftTab({ app }: { app: App }) {
   const view = useChar(app)!;
@@ -888,7 +887,7 @@ function CraftTab({ app }: { app: App }) {
             <div class="row wrap">
               {Object.entries(app.content.itemization.craftVariants).map(([id, v]) => (
                 <button key={id} class={`chip ${(variant ?? app.content.itemization.defaultVariant[c.classId]) === id ? 'selected' : ''}`} data-nav onClick={() => setVariant(id)}>
-                  {VARIANT_ICON[id] ?? ''} {v.name}
+                  {VARIANT_ICON[id] ? <Icon atlas={VARIANT_ICON[id].atlas} frame={VARIANT_ICON[id].frame} size={22} /> : null} {v.name}
                 </button>
               ))}
             </div>
