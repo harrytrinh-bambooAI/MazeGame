@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: chơi tiếp lượt dở đã hạ boss thì mũi tên chỉ lối thoát hiện lại; bật "Giảm chuyển động" thì dấu "!" nhiệm vụ đứng yên; Thành Cổ nhận đúng đợt quái khi đổi danh sách cùng số lượng.
 - Rồng Nhật Thực bản Rất khó (cấp 50) thành thử thách sau game: chỉ mở khi đã thanh tẩy Rồng; chưa tới thì trận Rồng chạy bản Khó và có dòng 🔒 giải thích. Boss các vùng khác vẫn chọn Rất khó được mọi lúc như trước (thêm đòn, không tăng cấp).
 - Quyết định: mật mã cổ ghép 3 biểu tượng ở cả Mỏ, Thành Cổ, Lâu Đài; trạm duy trì Lâu Đài tính là xong (còn giới hạn ghi rõ); Hiệp Sĩ báo đòn 1,0 s.
 - Lâu Đài: thêm quái Long Vuốt Thép (nhún rồi lao vồ, trượt thêm rồi quay đầu — lúc đó đánh được); Long Phun giờ phun cầu trăng bay chậm, ban đêm sáng hơn, chạm tường thì vỡ; độ Khó ban ngày rồng chạy nhanh hơn, vồ xa hơn; gương xoay có thể bấm đặt lại để thử lại; mật mã cổ Trung bình ghép đủ 3 biểu tượng.

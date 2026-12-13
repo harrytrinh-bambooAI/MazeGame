@@ -9,7 +9,7 @@ import { CART_BAR, cartBar } from './swampMechs';
 import { DEPTH, FONT, RES } from '../config';
 import { towerSegments, type TowerSegment } from '@/domain/story/progress';
 import { npcCoreLook, NPC_CORE } from './npcCore';
-import { knightNpcShapes, questMarkerLook, QUEST_MARKER_BOB } from './gearProps';
+import { knightNpcShapes, questMarkerBob, questMarkerLook, QUEST_MARKER_BOB } from './gearProps';
 import { paintShapes } from './gearPaint';
 
 const FLOOR = ['floor_0', 'floor_1', 'floor_2', 'floor_3', 'floor_path'];
@@ -48,10 +48,17 @@ export class LevelView {
     private scene: Phaser.Scene,
     readonly world: World,
     private tileGroup = 'tiles_forest',
+    /** Giảm chuyển động: dấu "!" / manh mối đứng yên (đọc lúc dựng màn). */
+    private reduceMotion: () => boolean = () => false,
   ) {
     this.decor = { tileset: tileGroup, floor: Array.from({ length: world.grid.h }, () => ' '.repeat(world.grid.w)), items: [] };
     this.buildTilemap();
     this.buildObjects();
+  }
+
+  /** Nhấp nhô lên-xuống; amp 0 (giảm chuyển động) → không tạo tween. */
+  private bob(img: Phaser.GameObjects.Image, y: number, amp: number, duration: number) {
+    if (amp > 0) this.scene.tweens.add({ targets: img, y: y - amp, duration, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
   }
 
   private img(x: number, y: number, frame: string, fallbackColor = 0x888888): Phaser.GameObjects.Image {
@@ -231,14 +238,14 @@ export class LevelView {
         const my = p.y + m.dy;
         const src = frameSource(this.scene, 'icons_core', 'quest_marker');
         img = src ? this.scene.add.image(mx, my, src.key, src.frame).setScale(m.scale / RES).setTint(m.tint) : this.img(mx, my, 'key', m.tint);
-        this.scene.tweens.add({ targets: img, y: my - QUEST_MARKER_BOB, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+        this.bob(img, my, questMarkerBob(this.reduceMotion(), QUEST_MARKER_BOB), 700);
       } else if (o.kind === 'clue' && frameSource(this.scene, 'props_quest', 'clue')) {
         img = this.img(p.x, p.y, 'clue');
-        this.scene.tweens.add({ targets: img, y: p.y - 6, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+        this.bob(img, p.y, questMarkerBob(this.reduceMotion(), 6), 800);
       } else if (o.kind === 'clue') {
         const src = frameSource(this.scene, 'icons_core', 'quest_marker');
         img = src ? this.scene.add.image(p.x, p.y, src.key, src.frame).setScale(0.8 / RES) : this.img(p.x, p.y, 'key', 0xff7a1a);
-        this.scene.tweens.add({ targets: img, y: p.y - 8, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+        this.bob(img, p.y, questMarkerBob(this.reduceMotion(), 8), 800);
       }
       if (!img) continue;
       if (o.kind !== 'light' && w.questDone.has(o.id)) img.setVisible(false);
