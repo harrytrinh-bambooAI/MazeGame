@@ -8,7 +8,8 @@
 // Ô động: lưới theo THỜI GIAN — `door` (cửa khóa mở) và `tileChange` (cửa pha lê, đá đổ, cầu, cổng… đổi ô) cập nhật lưới khi gặp;
 // cầu tầng trên (map.layers, Lâu Đài): anh hùng `layer ≥ 1` đi được trên mọi ô cầu/cầu thang dù ô dưới là tường.
 // In báo cáo; mã thoát 1 nếu có lỗi, 2 nếu tệp hỏng HOẶC trace bị cắt ở trần dòng (dòng `{"k":"truncated"}`: kết quả chỉ đúng tới tick cắt).
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 const TICK_MS = 1000 / 60;
 
@@ -136,7 +137,15 @@ function report(res) {
   return lines.join('\n');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// So bằng URL chuẩn (dấu cách, ký tự lạ, symlink, Windows) — so chuỗi thô làm CLI im lặng thoát 0.
+const isMain = (() => {
+  try {
+    return !!process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+  } catch {
+    return false;
+  }
+})();
+if (isMain) {
   const args = process.argv.slice(2);
   const file = args.find((a) => !a.startsWith('--') && !/^\d+(\.\d+)?$/.test(a));
   const num = (k, d) => {

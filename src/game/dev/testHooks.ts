@@ -223,13 +223,18 @@ export function installTestHooks(app: App, game: Phaser.Game) {
       c ??= await app.createCharacter({ name, classId: cls, gender: 'male' });
       const before = maze()?.world ?? null;
       app.nextRunSeed = seed;
-      await app.play(c.id, levelId);
-      for (let i = 0; i < 400; i++) {
-        const m = maze();
-        if (m && m.world !== before) return true;
-        await new Promise((r) => setTimeout(r, 50));
+      try {
+        await app.play(c.id, levelId);
+        for (let i = 0; i < 400; i++) {
+          const m = maze();
+          if (m && m.world !== before) return true;
+          await new Promise((r) => setTimeout(r, 50));
+        }
+        return false;
+      } finally {
+        // Màn không dựng (lỗi/hết giờ): hạt giống thử không được lọt sang ván thật kế tiếp.
+        if (app.nextRunSeed === seed) app.nextRunSeed = null;
       }
-      return false;
     },
     trace: (on, opts = {}) => {
       const m = maze();

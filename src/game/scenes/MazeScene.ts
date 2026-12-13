@@ -156,6 +156,7 @@ export class MazeScene extends Phaser.Scene {
     this.runId = this.party?.info.start.seed ?? data.resume?.runId ?? testSeed ?? uuidFrom(new Rng(`${data.charId}:${data.levelId}:${Date.now()}`));
     this.lastSaveAt = 0;
     this.wlog = null;
+    this.trace = null; // scene dùng lại giữa các màn (`__mca.load`): trace cũ không ghi sang World mới
     this.logSummed = false;
     this.lastPerfLogAt = 0;
   }
@@ -437,6 +438,8 @@ export class MazeScene extends Phaser.Scene {
         const evs = this.world.drainEvents();
         // Nhật ký: chỉ đọc (trước khi view/app xử lý sự kiện), không đổi sim.
         if (this.wlog) this.wlog.afterStep(evs, input, stepMs);
+        // Trace gắn với World lúc bật: World đã đổi (đổi chủ phòng LAN, dựng lại) → tắt, không ghi trộn.
+        if (this.trace && this.trace.w !== this.world) this.trace = null;
         this.trace?.afterStep(evs);
         for (const ev of evs) {
           this.onSimEvent(ev);

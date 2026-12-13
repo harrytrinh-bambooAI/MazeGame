@@ -151,7 +151,8 @@ export class WorldTrace {
   truncated = false;
 
   constructor(
-    private readonly w: World,
+    /** World đang ghi (nơi gọi so với World hiện tại: khác → bỏ trace, tránh ghi trộn World cũ + sự kiện World mới). */
+    readonly w: World,
     opts: TraceOptions = {},
   ) {
     this.every = Math.max(1, Math.round(opts.everyTicks ?? 1));
