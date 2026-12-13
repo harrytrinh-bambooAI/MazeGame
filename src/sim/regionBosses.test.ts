@@ -99,3 +99,41 @@ describe.each(['forest', ...REGIONS])('boss %s · biến thể độ khó cao', 
     }
   }, 300_000);
 });
+
+describe('Lô 1 · nội dung sau game: độ khó boss', () => {
+  type Inner = { maxHp: number; level: number; restK: number; difficulty: string; P?: { telegraphMs: number; restMs: number; rainCount: [number, number] }; extraCannon?: number };
+  const bossOf = (region: string, diff: 'hard' | 'very_hard' | null, cls: 'guardian' | 'ranger' | 'mage', playerLv = 50) => {
+    const level = diff ? resolveLevel(content, `boss:${region}|d=${diff}`, playerLv).level : resolveLevel(content, `boss:${region}`, playerLv).level;
+    const w = new World(level, content, { seed: 'pg', heroStats: baseStats(content.classes.get(cls)!, content.progression, playerLv) });
+    return w.boss as unknown as Inner;
+  };
+
+  it.each(['guardian', 'ranger', 'mage'] as const)(
+    'TC-M4X-35-1: Rồng Nhật Thực Rất khó cấp 50 HP +10%%; 4 boss còn lại Khó: thêm đòn, nghỉ ngắn hơn, báo trước giữ nguyên, HP không đổi, cấp trong khoảng vùng (%s)',
+    (cls) => {
+      const normal = bossOf('sun_moon_castle', null, cls);
+      const vh = bossOf('sun_moon_castle', 'very_hard', cls);
+      expect(vh.difficulty).toBe('very_hard');
+      expect(vh.level).toBe(50);
+      expect(vh.maxHp).toBe(Math.round(normal.maxHp * 1.1));
+      expect(vh.P!.telegraphMs).toBe(normal.P!.telegraphMs);
+      for (const region of ['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel']) {
+        const r = content.regionById.get(region)!;
+        const base = bossOf(region, null, cls);
+        const hard = bossOf(region, 'hard', cls);
+        expect(hard.difficulty, region).toBe('hard');
+        expect(hard.maxHp, `${region} HP`).toBe(base.maxHp);
+        expect(hard.level, `${region} cấp`).toBeGreaterThanOrEqual(r.levelRange![0]);
+        expect(hard.level).toBeLessThanOrEqual(r.levelRange![1]);
+        expect(hard.restK, `${region} nghỉ`).toBeLessThan(base.restK);
+        if (hard.P) {
+          expect(hard.P.telegraphMs, `${region} báo trước`).toBe(base.P!.telegraphMs);
+          expect(hard.P.restMs).toBeLessThan(base.P!.restMs);
+          expect(hard.P.rainCount[0], `${region} thêm đòn`).toBeGreaterThan(base.P!.rainCount[0]);
+        } else {
+          expect(hard.extraCannon, `${region} thêm đòn`).toBeGreaterThan(base.extraCannon ?? 0);
+        }
+      }
+    },
+  );
+});
