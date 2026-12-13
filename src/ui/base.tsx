@@ -812,6 +812,9 @@ function RuneCraft({ app }: { app: App }) {
   );
 }
 
+/** US-M4X-22: icon trước chữ cho bé chưa biết đọc (Tấn công / Chống chịu / Năng lượng). */
+const VARIANT_ICON: Record<string, string> = { attack: '⚔️', defense: '🛡️', energy: '⚡' };
+
 function CraftTab({ app }: { app: App }) {
   const view = useChar(app)!;
   const c = view.character;
@@ -885,7 +888,7 @@ function CraftTab({ app }: { app: App }) {
             <div class="row wrap">
               {Object.entries(app.content.itemization.craftVariants).map(([id, v]) => (
                 <button key={id} class={`chip ${(variant ?? app.content.itemization.defaultVariant[c.classId]) === id ? 'selected' : ''}`} data-nav onClick={() => setVariant(id)}>
-                  {v.name}
+                  {VARIANT_ICON[id] ?? ''} {v.name}
                 </button>
               ))}
             </div>
