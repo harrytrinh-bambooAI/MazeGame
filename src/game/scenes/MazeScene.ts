@@ -34,6 +34,7 @@ import { InputMap } from '../input/InputMap';
 import { BossView, EnemyView, HeroView, PetView } from '../view/ActorView';
 import { drawBossProps, PropSprites } from '../view/BossProps';
 import { QuestPropsView } from '../view/QuestProps';
+import { GearView } from '../view/GearView';
 import { haptic } from '@/app/haptics';
 import { FogView } from '../view/FogView';
 import { FxView } from '../view/FxView';
@@ -77,6 +78,8 @@ export class MazeScene extends Phaser.Scene {
   swampView: SwampView | null = null;
   private mechViews: MechView[] = [];
   private heroView!: HeroView;
+  /** Thành Cổ Bánh Răng: vạch dẫn theo khu, đèn xưởng, đèn đỏ cảnh báo, chớp bản đồ nhỏ (S4-d); hook test đọc `mapDump().gear`. */
+  gearView: GearView | null = null;
   /** Chơi chung (LAN): mọi anh hùng theo chỗ; chơi một mình = [heroView]. */
   private heroViews: HeroView[] = [];
   /** Ván chơi chung đang chạy (null = một mình). */
@@ -201,6 +204,7 @@ export class MazeScene extends Phaser.Scene {
     this.mechViews = createMechViews(this, this.world);
     this.mineView = level.regionId === 'crystal_mine' ? new MineView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
     this.swampView = level.regionId === 'mist_swamp' ? new SwampView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
+    this.gearView = level.regionId === 'gear_citadel' ? new GearView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
     if (this.isVillage) this.levelView.drawTower(Object.keys(char.flags).filter((f) => f.startsWith('boss:')).length);
     const hasAtlas = (k: string) => this.textures.exists(k) || this.textures.exists(`${k}-0`);
     const atlasOf = (cls: string, g: string) => {
@@ -454,6 +458,7 @@ export class MazeScene extends Phaser.Scene {
         for (const ev of evs) {
           this.onSimEvent(ev);
           for (const v of this.mechViews) v.onEvent?.(ev);
+          this.gearView?.onEvent(ev);
         }
         this.feel.afterStep();
         this.acc -= STEP_MS;
@@ -484,6 +489,7 @@ export class MazeScene extends Phaser.Scene {
     for (const ev of evs) {
       this.onSimEvent(ev);
       for (const v of this.mechViews) v.onEvent?.(ev);
+      this.gearView?.onEvent(ev);
     }
     if (evs.length) this.feel.afterStep();
     if (link.ready) this.levelView.syncFromWorld();
@@ -532,6 +538,7 @@ export class MazeScene extends Phaser.Scene {
     this.mineView?.update(now);
     this.swampView?.update(now);
     this.questProps?.update(now);
+    this.gearView?.update(now);
     if (this.world.tick % 20 === 0) this.contextTutorials();
     this.fog.update();
     this.levelView.questDoneAll(this.world.questDone);

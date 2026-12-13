@@ -4,6 +4,7 @@
 // HUD vẽ trong "không gian HUD" W×H = (rộng logic / K) × (720 / K), camera zoom ZOOM×K → chữ to lên mà không đổi code vẽ.
 // Vùng an toàn (tai thỏ/Dynamic Island/lỗ camera/thanh home, `safeArea()`): đổi sang đơn vị HUD rồi dời mép các khung
 // (L/R/T = mép trái/phải/trên, B = phần đáy bị che). Máy tính (vùng an toàn 0) giữ y nguyên 20/20/18/0.
+import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
 import type { App } from '@/app/App';
@@ -97,6 +98,8 @@ export class HudScene extends Phaser.Scene {
     scale: number;
     version: number;
     dot: Phaser.GameObjects.Arc;
+    /** Thành Cổ (US-M4GEAR-08): lớp chớp vàng đoạn tường vừa đổi chỗ, nằm trên ảnh bản đồ, dưới chấm nhân vật. */
+    flash?: Phaser.GameObjects.Graphics;
   };
   /** Bản đồ lớn (chạm bản đồ nhỏ / phím M) — mô phỏng dừng khi mở. */
   private bigMap: { layer: Phaser.GameObjects.Container; img: { x: number; y: number }; dot: Phaser.GameObjects.Arc; goal: Phaser.GameObjects.Graphics; scale: number } | null = null;
@@ -624,9 +627,24 @@ export class HudScene extends Phaser.Scene {
     bg.setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.toggleMap(true));
     const img = this.add.image(x, y, key).setOrigin(0).setDisplaySize(gw * scale, gh * scale);
     tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    const flash = w.level.regionId === 'gear_citadel' ? this.add.graphics() : undefined;
     const dot = this.add.circle(0, 0, Math.max(3, scale), 0xffffff).setStrokeStyle(2, 0x14122b);
-    this.mini = { tex, key, img, bg, data: tex.context.createImageData(gw, gh), scale, version: -1, dot };
+    this.mini = { tex, key, img, bg, data: tex.context.createImageData(gw, gh), scale, version: -1, dot, flash };
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => tex.destroy());
+  }
+
+  /** US-M4GEAR-08: đoạn tường vừa đổi chỗ chớp vàng `#FFD23F` 2,0 s kèm viền dày (không chỉ dựa màu); giảm chuyển động: vàng đặc. */
+  private drawWallFlash(g: Phaser.GameObjects.Graphics, img: { x: number; y: number }, scale: number) {
+    g.clear();
+    const list = this.maze.gearView?.minimapFlashes() ?? [];
+    const pad = Math.max(2, Math.round(scale / 2));
+    for (const f of list) {
+      if (!f.on) continue;
+      const x = img.x + f.tx * scale;
+      const y = img.y + f.ty * scale;
+      g.fillStyle(GEAR_LIGHTS.flashColor, 1).fillRect(x, y, scale, scale);
+      g.lineStyle(pad, GEAR_LIGHTS.flashColor, 1).strokeRect(x - pad / 2, y - pad / 2, scale + pad, scale + pad);
+    }
   }
 
   private updateMinimap() {
@@ -635,6 +653,7 @@ export class HudScene extends Phaser.Scene {
     if (!m || !w) return;
     const h = w.hero;
     m.dot.setPosition(m.img.x + (h.pos.x / 64) * m.scale, m.img.y + (h.pos.y / 64) * m.scale);
+    if (m.flash) this.drawWallFlash(m.flash, m.img, m.scale);
     if (this.maze.party) {
       // Bạn đồng đội trên bản đồ nhỏ: chấm theo màu chỗ (hợp tầm nhìn của cả đội).
       const others = w.heroes.filter((o) => o !== h);

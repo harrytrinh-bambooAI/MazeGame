@@ -19,5 +19,8 @@ export function floorFrame(regionId: string | undefined, x: number, y: number): 
     if (x % 3 === 0 && y % 3 === 0) return 'floor_0';
     return r < 0.8 ? 'floor_2' : r < 0.9 ? 'floor_1' : 'floor_3';
   }
+  // Thành Cổ (US-M4GEAR-01): sàn tấm thép trơn + lưới thoát hơi (+ ít bánh răng khảm). Khung vạch vàng `floor_3` KHÔNG rải ngẫu
+  // nhiên: vạch dẫn màu theo khu vẽ riêng dọc tuyến chính (GearView / gearLights.guideStripes).
+  if (regionId === 'gear_citadel') return r < 0.75 ? 'floor_0' : r < 0.95 ? 'floor_1' : 'floor_2';
   return r < 0.7 ? 'floor_0' : r < 0.8 ? 'floor_1' : r < 0.9 ? 'floor_2' : 'floor_3';
 }

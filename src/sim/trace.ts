@@ -64,6 +64,8 @@ export interface MapDump {
   mine?: { rail: number; lamps: number; bands: number[]; drills: { branch: number; eye: string; icon: string; powered: boolean; frame: string }[] };
   /** Lớp hình Đầm Lầy Sương (game/view/SwampView, chỉ hook test điền): số ô ván hẹp 1 ô, đèn tín hiệu (khung + độ đậm quầng). */
   swamp?: { lanes: number; signals: { tx: number; ty: number; frame: string; glow: number }[] };
+  /** Lớp hình Thành Cổ (game/view/GearView, chỉ hook test điền): vạch dẫn theo khu, đèn xưởng (độ sáng từng dãy), đèn đỏ cảnh báo, đoạn tường đang chớp trên bản đồ nhỏ. */
+  gear?: { stripes: number; zones: string[]; lamps: number; bands: number[]; beacons: { tx: number; ty: number; kind: string; on: boolean }[]; flashes: { tx: number; ty: number; on: boolean; untilMs: number }[] };
 }
 
 export function mapDump(w: World): MapDump {

@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2026-12-13
+Phiên bản: v1.03 · 2026-12-13
 
 # Báo cáo khác biệt golden M4 (PD-418)
 
@@ -58,8 +58,27 @@ Nhật ký nối thêm do `npm run golden:update-m4` ghi (mỗi lần chạy m�
 
 Lý do / story đã duyệt / Ben soát / dòng PD: S3-a (Mason) US-M4SWAMP-10/11/13 — Nấm Pháo Bào Tử bắn quả bào tử bay chậm (đạn `spore`, vỡ 6 hạt, bỏ mây làm chậm), Nấm Khiên Mũ thêm sự kiện lóe trắng `shield_flash`, tinh anh Ảo Sương chỉ ẩn trong sương; PD-412/413/414 · Ben soát: ĐẠT 13/12 (Ben TL-1) — khác biệt khớp story: `projectileFired/Gone` mới (bào tử thành đạn bay chậm), `enemyFx` tăng (nạp hồng `spore_charge`, 6 hạt `spore_burst`, `shield_flash`), `telegraph/enemyAttack/strike` giảm (bào tử cần đường bay trống `clearPath` thay vì tầm nhìn; tinh anh ngoài sương không chui) kéo theo lệch nhịp đánh của bé; lock + scenarios.ts không đổi, 29 kịch bản còn lại (gồm 15 frozen) y hệt; `burst` trong world.ts chỉ bật khi `fireProjectile(..., burst>0)` — chỉ `lob` (Đầm) truyền; golden 35/35 sau gộp S2-c + S3-d + S3-a · dòng PD: PD-435
 
+## 2026-12-13 19:48 · golden:update-m4 citadel-gen-mage-bot citadel-gen-guardian-bot citadel-story-escort-bot
+
+- `citadel-gen-mage-bot`: 3 trường đổi
+  - hashes: 36 mốc → 36 mốc, lệch 36 mốc, đầu tiên mốc 0
+  - final: 58d0599e → c1fba5be
+  - summary.events.wallShift: - → 820
+- `citadel-gen-guardian-bot`: 3 trường đổi
+  - hashes: 36 mốc → 36 mốc, lệch 36 mốc, đầu tiên mốc 0
+  - final: c4ee6bb9 → 18fdd0a1
+  - summary.events.wallShift: - → 1089
+- `citadel-story-escort-bot`: 3 trường đổi
+  - hashes: 48 mốc → 48 mốc, lệch 48 mốc, đầu tiên mốc 0
+  - final: 4a5a422 → 6fa01c1f
+  - summary.events.wallShift: - → 1512
+
+Lý do / story đã duyệt / Ben soát / dòng PD: S4-d Will (FE-1) · US-M4GEAR-08 (sim phát sự kiện mới `wallShift` khi tường đổi chỗ; chỉ thêm sự kiện, không rng, không đổi trạng thái — mọi `summary.events` khác và `ticks` giữ nguyên, hash đổi vì băm sự kiện) · Ben soát: ĐẠT 13/12 (Ben TL-1) — chạy lại 3 kịch bản trên code đã gộp, bỏ sự kiện `wallShift` khỏi băm sự kiện → 36/36/48 mốc + `final` trùng khớp baseline cũ (c7b9e7c): `stateKey` không đổi (gear `snapshot` = null, `flashUntil` không vào băm), mọi `summary.events` khác và `ticks` giữ nguyên, chỉ thêm `wallShift` 820/1089/1512; gear.ts chỉ thêm `emit` + gán `flashUntil`, không rng; lock + scenarios.ts 0 diff, 29 kịch bản còn lại y hệt · dòng PD: PD-436
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2026-12-13 | Gộp S4-d: điền "Ben soát" + PD-436 cho mục citadel | Ben (TL-1) |
+| v1.02 | 2026-12-13 | + mục citadel ×3 (GEAR-08 `wallShift`) | Will (FE-1) |
 | v1.01 | 2026-12-13 | Điền "Ben soát" + PD-435 cho mục S3-a | Ben (TL-1) |
 | v1.00 | 2026-12-13 | Mục đầu: golden:update-m4 3 kịch bản Đầm (S3-a) | Mason (FE-3) |

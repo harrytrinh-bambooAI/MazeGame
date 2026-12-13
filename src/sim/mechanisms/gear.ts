@@ -7,6 +7,8 @@ import { registerMechanism, type MechanismInstance } from './registry';
 
 export const GEAR_ID = 'gear';
 export const GEAR_CYCLE = { openMs: 4000, warnMs: 1000, closedMs: 3000 };
+/** US-M4GEAR-08: đoạn tường vừa đổi chỗ chớp vàng trên bản đồ nhỏ trong 2,0 s (M4-DESIGN-NOTES GEAR-08). */
+export const GEAR_FLASH_MS = 2000;
 const TOTAL = GEAR_CYCLE.openMs + GEAR_CYCLE.warnMs + GEAR_CYCLE.closedMs;
 
 export type GearPhase = 'open' | 'warn' | 'closed';
@@ -16,7 +18,7 @@ export const gearPhase = (t: number, phase: number): GearPhase => {
 };
 
 export interface GearInstance extends MechanismInstance {
-  walls: { tx: number; ty: number; phase: number; closed: boolean; anchored?: boolean }[];
+  walls: { tx: number; ty: number; phase: number; closed: boolean; anchored?: boolean; /** Giờ sim hết chớp vàng trên bản đồ nhỏ (US-M4GEAR-08). */ flashUntil?: number }[];
   phaseAt(w: World, i: number): GearPhase;
 }
 
@@ -44,6 +46,9 @@ registerMechanism({
           c.closed = want;
           world.grid.set(c.tx, c.ty, want ? Tile.Wall : Tile.Floor);
           changed = true;
+          // US-M4GEAR-08: báo "tường đổi chỗ xong" cho bản đồ nhỏ (chỉ phát sự kiện, không dùng rng, không đổi trạng thái chơi).
+          c.flashUntil = world.time + GEAR_FLASH_MS;
+          world.emit({ type: 'wallShift', tx: c.tx, ty: c.ty, closed: want, untilMs: c.flashUntil });
           void i;
         });
         if (changed) {

@@ -10,6 +10,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Mỏ Pha Lê: đường ray chạy dọc lối chính, đèn hầm tắt dần từng dãy khi đêm xuống (chập chờn nhẹ, tắt hẳn chập chờn khi bật giảm chuyển động), trạm đèn tỏa vòng sáng, và máy khoan khổng lồ ở mỗi nhánh lớn (mắt màu + hình riêng) quay khi có điện.
 - Mỏ Pha Lê: nhiệm vụ Sửa xe mỏ — lắp đủ bộ phận thì xe hú còi 1 giây rồi chạy trên ray (trước đây lắp xong xe không chạy); nhiệm vụ Tìm chìa ở Mỏ gọi đúng tên "chìa khóa pha lê".
 - Đầm Lầy Sương: lối ván hẹp một ô có viền thép hai mép cho dễ thấy chỗ đi được; cọc đèn tín hiệu cam ở góc phòng dọc đường chính, ban đêm sáng 2,5 ô xuyên sương và nhấp nháy chậm (bật giảm chuyển động thì sáng đứng yên).
+- Thành Cổ Bánh Răng: vạch dẫn màu theo khu dọc lối chính (đỏ → cam → lime gần lối ra); ban đêm đèn xưởng vàng bật lần lượt từng dãy, đèn đỏ cảnh báo quay ngay trước khi tường hay búa sắp chuyển động và vẫn thấy rõ trong tối (giảm chuyển động: không quay); đoạn tường vừa đổi chỗ chớp vàng 2 giây trên bản đồ nhỏ.
 - Thiết kế: ghi chú chi tiết cho 15 phần chưa làm của Vùng 2–5 (đèn hầm, máy khoan, van, nút đặt lại gương, cảnh báo bộ…) để Dev làm không phải đoán.
 - Nội bộ: tách mã đòn đánh quái vùng 2–5 thành từng tệp theo vùng (Mỏ, Đầm, Thành Cổ, Lâu Đài); trò chơi không đổi gì.
 - Kiểm thử: thêm 6 test case cho gói kỹ năng cấp 20/40/50 (3 story xuyên vùng còn thiếu).

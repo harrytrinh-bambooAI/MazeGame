@@ -257,6 +257,7 @@ export function installTestHooks(app: App, game: Phaser.Game) {
       d.decor = m.levelView?.decor;
       if (m.mineView) d.mine = m.mineView.state();
       if (m.swampView) d.swamp = m.swampView.state();
+      if (m.gearView) d.gear = m.gearView.state();
       return d;
     },
     bossHp: (ratio) => {
