@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm thử tự động mới: chủ phòng mất mạng → bạn lên dẫn đội → chủ phòng cũ quay lại làm bạn đồng đội (3 trình duyệt); tài liệu chơi chung cập nhật.
 - Chơi chung: chủ phòng rớt lâu thì bạn khác tự lên dẫn đội, cả đội chơi tiếp từ chỗ đang chơi (👑); chủ phòng cũ quay lại thì vào làm bạn đồng đội (🤝). Không dựng lại được thì vẫn "đội nghỉ" như cũ.
 - Máy chủ LAN: chủ phòng rớt giữa ván quá 15 s thì bạn còn nối có chỗ nhỏ nhất làm chủ phòng (tin `host`), thay vì đóng phòng; chỉnh bằng `--host-grace`.
 - Nhật ký chơi chung ghi theo từng bé: số người, phiên bản bảng cân bằng đội, số lần ngã / được đỡ dậy / đỡ bạn / Giúp / rớt mạng.

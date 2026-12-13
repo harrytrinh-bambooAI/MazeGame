@@ -50,8 +50,8 @@ export interface TestHooks {
   partyCalm(): void;
   /** Chỉ host: tập cả đội sát chỗ 0 (trong ~1,2 ô), xóa hồi chiêu Giúp, quái ngừng đánh, mọi bé bất tử 3 s — để bước Giúp luôn trong tầm và không bị bẫy/quái làm nhiễu (test). */
   partyGather(): void;
-  /** Cắt kết nối WebSocket của máy này như rớt Wi-Fi (kết nối sẽ tự nối lại). */
-  partyDrop(): void;
+  /** Cắt kết nối WebSocket của máy này như rớt Wi-Fi (kết nối sẽ tự nối lại; `holdMs` > 0 = mất mạng hẳn ngần ấy ms rồi mới nối lại được). */
+  partyDrop(holdMs?: number): void;
 }
 
 declare global {
@@ -197,9 +197,20 @@ export function installTestHooks(app: App, game: Phaser.Game) {
       if (!m || !app.party?.isHost) return;
       for (const e of m.world.enemies) e.cooldownUntil = 1e12;
     },
-    partyDrop: () => {
-      const ws = (app.party?.session.conn as unknown as { ws?: WebSocket | null } | undefined)?.ws;
-      ws?.close();
+    partyDrop: (holdMs = 0) => {
+      const conn = app.party?.session.conn as unknown as { ws?: WebSocket | null; opts: { WebSocketCtor: new (url: string) => WebSocket } } | undefined;
+      if (!conn) return;
+      if (holdMs > 0) {
+        // Mất mạng hẳn: mọi lần nối lại trong `holdMs` đều hỏng ngay (như Wi-Fi tắt), sau đó nối được như thường.
+        const orig = conn.opts.WebSocketCtor;
+        const until = performance.now() + holdMs;
+        conn.opts.WebSocketCtor = function (url: string) {
+          if (performance.now() < until) throw new Error('offline');
+          conn.opts.WebSocketCtor = orig;
+          return new orig(url);
+        } as unknown as new (url: string) => WebSocket;
+      }
+      conn.ws?.close();
     },
     perfReset: () => maze()?.perf.reset(),
     perf: () => maze()?.perf.stats() ?? null,
