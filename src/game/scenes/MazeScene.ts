@@ -44,6 +44,7 @@ import { CombatFeel } from '../view/CombatFeel';
 import { trialAllowed, trialSkillFor } from '../skillTrial';
 import { LevelView } from '../view/LevelView';
 import { MineView } from '../view/MineView';
+import { RepairCartView } from '../view/RepairCartView';
 import { SwampView } from '../view/SwampView';
 import { PartyMarks } from '../view/partyMarks';
 import { RaceView } from '../view/RaceView';
@@ -76,6 +77,7 @@ export class MazeScene extends Phaser.Scene {
   levelView!: LevelView;
   /** Mỏ Pha Lê: ray tuyến chính, đèn hầm, máy khoan (S2-d); hook test đọc `mapDump().mine`. */
   mineView: MineView | null = null;
+  repairCartView: RepairCartView | null = null;
   /** Đầm Lầy Sương: ván hẹp 1 ô, đèn tín hiệu cam (S3-d); hook test đọc `mapDump().swamp`. */
   swampView: SwampView | null = null;
   private mechViews: MechView[] = [];
@@ -207,6 +209,7 @@ export class MazeScene extends Phaser.Scene {
     this.levelView.setCartName(char.cartName);
     this.mechViews = createMechViews(this, this.world);
     this.mineView = level.regionId === 'crystal_mine' ? new MineView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
+    this.repairCartView = app.content.regionById.get(level.regionId ?? '')?.repairCart ? new RepairCartView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
     this.swampView = level.regionId === 'mist_swamp' ? new SwampView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
     this.gearView = level.regionId === 'gear_citadel' ? new GearView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
     this.castleView = level.regionId === 'sun_moon_castle' ? new CastleView(this, this.world, this.mechViews) : null;
@@ -464,6 +467,8 @@ export class MazeScene extends Phaser.Scene {
           this.onSimEvent(ev);
           for (const v of this.mechViews) v.onEvent?.(ev);
           this.gearView?.onEvent(ev);
+          this.repairCartView?.onEvent(ev);
+      this.repairCartView?.onEvent(ev);
         }
         this.feel.afterStep();
         this.acc -= STEP_MS;
@@ -541,6 +546,7 @@ export class MazeScene extends Phaser.Scene {
     this.levelView.updateCart(alpha);
     for (const v of this.mechViews) v.update(alpha, now);
     this.mineView?.update(now);
+    this.repairCartView?.update(now);
     this.swampView?.update(now);
     this.castleView?.update();
     this.questProps?.update(now);

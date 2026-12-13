@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Mỏ Pha Lê: sửa xe mỏ xong thì thấy xe hú còi (đèn đỏ trên xe, đèn vàng trên ray) rồi lăn bánh chạy dọc đoạn ray và đậu ở cuối; bật giảm chuyển động thì xe vẫn chạy nhưng không nảy, đèn không nháy.
 - Kiểm thử: chạy giao diện tự động 4 vùng (4/4 đạt) và hình Mỏ; ghi 1 lỗi nhỏ về độ mờ quái ngoài tầm nhìn.
 - Kiểm thử: chạy lại 45 test case tự động của Mỏ Pha Lê sau khi làm xong nội dung vùng (40 đạt, 4 lỗi đã biết).
 - Tiến trình: Tháp Đèn Trụ ở làng sáng thêm một đoạn đúng màu cổng vùng mỗi khi bé hạ boss vùng đó; màn chọn hành trình hiện "⭐ Gợi ý cấp 11–20…" (thấp hơn vẫn vào được, chỉ nhắc "hơi khó"); tháo đồ hoặc cầm vũ khí 2 tay làm bộ trang bị rơi mốc 6→5, 4→3, 2→1 thì hiện dải đỏ có icon giáp vỡ 1,5 giây, không chặn thao tác.
