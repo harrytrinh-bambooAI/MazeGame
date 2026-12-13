@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Kiểm thử: test tự động Lô 6 cho Thành Cổ (boss Hiệp Sĩ Máy 3 pha, thanh tẩy, nhiệm vụ giữ cổng và hành lang bẫy); 5 điểm nghi lỗi chờ PO/Dev.
+- Tài liệu: 9 test case Thành Cổ (boss Hiệp Sĩ Máy, nhiệm vụ giữ cổng, hành lang bẫy) chuyển sang kiểm tự động.
 - Tài liệu: PO chốt chữ mục tiêu ghi đúng tên chìa từng vùng, còi xe mỏ và mưa pha lê báo trước đủ 1 giây.
 - Kiểm thử: chạy lại test qua log bằng công cụ mới: hết báo nhầm tường, giải thích đủ các ca nổ lan không trúng.
 - Kiểm thử: công cụ đo tỉ lệ test theo nhóm và vùng (`node tools/qa-coverage.mjs --write`); hiện đã test 43,7%.
