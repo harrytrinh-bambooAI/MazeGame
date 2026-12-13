@@ -10,7 +10,7 @@ import { raceObjective, type HudScene } from '../scenes/HudScene';
 import { KEY_SPRITE } from '../view/LevelView';
 import type { MazeScene } from '../scenes/MazeScene';
 import type { AudioDirector } from '../audio/AudioDirector';
-import { forcedMazeMusic, type ForcedMusicPhase } from '../audio/musicSelect';
+import { forcedMazeMusic, playingInstruments, type ForcedBossStage, type ForcedMusicPhase } from '../audio/musicSelect';
 import { TRACKS } from '../audio/tracks';
 
 export interface TestHooks {
@@ -69,8 +69,8 @@ export interface TestHooks {
   /** Đặt máu boss theo tỉ lệ máu tối đa (test đổi pha: pha đổi ở đòn trúng kế tiếp). */
   bossHp(ratio: number): boolean;
   /** Ép pha nhạc của vùng hiện tại ('day' | 'night' | 'boss'; null = trả về chọn nhạc tự động). `fadeMs` mặc định như game (ngày ↔ đêm 8000, boss 1500). Null nếu chưa ở mê cung. */
-  setMusicPhase(phase: ForcedMusicPhase | null, fadeMs?: number): MusicState | null;
-  /** Nhạc mê cung hiện tại: bài, BPM, crossfade lần đổi gần nhất, có đang ép không, bài đang phát thật. */
+  setMusicPhase(phase: ForcedMusicPhase | null, fadeMs?: number, stage?: ForcedBossStage, sky?: 'day' | 'night'): MusicState | null;
+  /** Nhạc mê cung hiện tại: bài, BPM, crossfade lần đổi gần nhất, có đang ép không, bài đang phát thật, GĐ boss + lớp/nhạc cụ đang bật. */
   music(): MusicState | null;
 }
 
@@ -81,6 +81,14 @@ export interface MusicState {
   forced: ForcedMusicPhase | null;
   /** Bài WebAudio đang phát (null = chưa có thao tác mở khoá âm thanh). */
   playing: string | null;
+  /** GĐ boss của tâm trạng nhạc (1 ngoài trận boss). */
+  stage: number;
+  /** Pha ngày/đêm riêng của trận boss (lớp `sky`, Lâu Đài GĐ2). */
+  sky: 'day' | 'night';
+  /** Nhạc cụ của từng lớp GĐ đang bật (vd Thành Cổ GĐ3: [['guitar'], ['strings','choir']]). */
+  layers: string[][];
+  /** Mọi nhạc cụ đang phát: phần nền + lớp GĐ (không trùng). */
+  instruments: string[];
 }
 
 declare global {
@@ -107,7 +115,17 @@ export function installTestHooks(app: App, game: Phaser.Game) {
   const musicState = (): MusicState | null => {
     const a = audio();
     if (!a) return null;
-    return { track: a.mazeTrack, bpm: TRACKS[a.mazeTrack]?.bpm ?? null, fadeMs: a.lastFadeMs, forced: a.forced ? forcedPhase : null, playing: a.playing };
+    const mood = a.mazeMood;
+    return {
+      track: a.mazeTrack,
+      bpm: TRACKS[a.mazeTrack]?.bpm ?? null,
+      fadeMs: a.lastFadeMs,
+      forced: a.forced ? forcedPhase : null,
+      playing: a.playing,
+      stage: mood.phase,
+      sky: mood.night ? 'night' : 'day',
+      ...playingInstruments(a.mazeTrack, mood),
+    };
   };
   window.__mca = {
     app,
@@ -290,7 +308,7 @@ export function installTestHooks(app: App, game: Phaser.Game) {
       b.hp = Math.max(1, Math.round(b.maxHp * Math.min(1, Math.max(0, ratio))));
       return true;
     },
-    setMusicPhase: (phase, fadeMs) => {
+    setMusicPhase: (phase, fadeMs, stage, sky) => {
       const a = audio();
       const m = maze();
       if (!a) return null;
@@ -300,8 +318,9 @@ export function installTestHooks(app: App, game: Phaser.Game) {
         return musicState();
       }
       if (!m) return null;
+      const pick = forcedMazeMusic(m.world.level.regionId, phase, fadeMs, stage ?? 1, sky === 'night'); // ném lỗi nếu stage sai
       forcedPhase = phase;
-      a.force(forcedMazeMusic(m.world.level.regionId, phase, fadeMs));
+      a.force(pick);
       return musicState();
     },
     music: () => musicState(),
