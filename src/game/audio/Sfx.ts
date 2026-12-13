@@ -103,6 +103,10 @@ export class Sfx {
       this.tone(n.freq * 2.01, 0.5, 'triangle', undefined, n.delay, 0.02);
     }
   }
+  /** US-M4SWAMP-24: bùn sủi tăng dần trong 1 s trước khi mạch bùn phun (bọt "lục bục" to và cao dần). */
+  mudBubble() {
+    for (let i = 0; i < 7; i++) this.tone(160 + i * 28, 0.07, 'sine', (160 + i * 28) * 1.9, i * 0.14, 0.012 + i * 0.007);
+  }
   /** Đợt 1A: nhặt Pin kỹ năng. */
   charge() {
     this.tone(330, 0.3, 'sawtooth', 1320, 0, 0.035);

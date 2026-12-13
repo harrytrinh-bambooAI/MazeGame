@@ -25,7 +25,7 @@ import type { SimEvent } from '@/sim/types';
 import { STEP_MS, World, center, type WorldSnapshot } from '@/sim/world';
 import { WorldLogger } from '@/sim/worldLogger';
 import { createAnimations, queueBundle } from '../assets/AssetLoader';
-import { TRACKS } from '../audio/tracks';
+import { pickMazeMusic } from '../audio/musicSelect';
 import { createMechViews, type MechView } from '../view/mech';
 import { UPPER_HERO } from '../view/mech/layers';
 import type { AudioDirector } from '../audio/AudioDirector';
@@ -1201,12 +1201,18 @@ export class MazeScene extends Phaser.Scene {
   private updateMusic() {
     const audio = this.registry.get('audio') as AudioDirector | undefined;
     if (!audio) return;
-    if (this.isVillage) return audio.setMazeTrack('village', 2000);
-    const boss = this.world.boss;
-    if (boss && boss.state !== 'dormant' && boss.alive) return audio.setMazeTrack('boss', 1500);
-    const night = this.world.clock.phase === 'night' || this.world.clock.phase === 'dusk';
-    const id = `${this.world.level.regionId}_${night ? 'night' : 'day'}`;
-    audio.setMazeTrack(TRACKS[id] ? id : night ? 'forest_night' : 'forest_day', 8000);
+    const w = this.world;
+    const b = w.boss;
+    const pick = pickMazeMusic({
+      village: this.isVillage,
+      regionId: w.level.regionId,
+      night: w.clock.phase === 'night' || w.clock.phase === 'dusk',
+      // Nhạc boss khi boss thức và bé ở gần (trong phòng); ra xa → nhạc vùng (US-M4X-12). Đêm của trận: rồng GĐ2 giới hạn tầm nhìn.
+      boss: b?.alive ? { awake: b.state !== 'dormant', distTiles: Math.hypot(b.pos.x - w.hero.pos.x, b.pos.y - w.hero.pos.y) / TILE, phase: b.phase, night: b.visionCap(w) != null } : null,
+      current: audio.mazeTrack,
+    });
+    audio.setMazeMood(pick.mood);
+    audio.setMazeTrack(pick.track, pick.fadeMs);
   }
 
   /** Nhật ký hiệu năng: 5 s một dòng + dòng riêng cho khung > 100 ms. */
