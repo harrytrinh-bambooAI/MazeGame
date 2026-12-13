@@ -4,10 +4,10 @@ import { getContent, type QuestDifficulty } from '@/content';
 import { baseStats } from '@/domain/character/stats';
 import { Bot } from './bot';
 import type { Spawn } from './level';
-import { encodeQuests } from './quests';
+import { encodeQuests, questLogic } from './quests';
 import { resolveLevel } from './resolveLevel';
 import type { SimEvent } from './types';
-import { World } from './world';
+import { ESCORT_CART_HP, World } from './world';
 
 const content = getContent();
 const TILE = 64;
@@ -104,11 +104,50 @@ describe('Đầm Lầy Sương · Hộ tống (Lô 4)', () => {
     expect(v.events.filter((e) => e.type === 'cartStop').length).toBe(3);
   });
 
-  it.fails('TC-M4SWAMP-19-2 BUG? Khó có phục kích (quái thuộc nhiệm vụ trên tuyến) và xe/NPC có máu + điểm khôi phục — code: guards 0, xe không có máu', () => {
+  // BUG-L4-04 đã sửa (S3-c · Hank): Khó có phục kích 2 ga × 2 quái thuộc bước; xe hợp đồng có máu, ga = điểm khôi phục.
+  it('TC-M4SWAMP-19-2 Khó có phục kích (quái thuộc nhiệm vụ trên tuyến) và xe/NPC có máu + điểm khôi phục', () => {
     const h = swamp('escort', 'hard', 'l4', true);
+    const stops = h.objs('q1s1', 'stop');
     const ambush = h.r.level.spawns.filter((s) => s.kind === 'enemy' && s.questId?.startsWith('q1'));
-    expect(ambush.length).toBeGreaterThan(0);
-    expect((h.w.cart as unknown as { hp?: number }).hp).toBeGreaterThan(0);
+    expect(ambush).toHaveLength(4);
+    // Quái phục kích nằm ở ô lớn của 2 ga đầu.
+    for (const a of ambush) expect(stops.slice(0, 2).some((st) => Math.max(Math.abs(st.tx - a.tx), Math.abs(st.ty - a.ty)) <= 4)).toBe(true);
+    const cart = h.w.cart!;
+    expect(cart.hp).toBe(ESCORT_CART_HP);
+    // Quái sát xe → xe mất máu.
+    const foe = h.w.enemies.find((e) => e.alive)!;
+    const home = { ...cart.pos };
+    h.w.hero.pos = { x: home.x + 30 * TILE, y: home.y };
+    foe.pos = { x: cart.pos.x + 20, y: cart.pos.y };
+    h.step();
+    expect(cart.hp!).toBeLessThan(ESCORT_CART_HP);
+    // Hết máu → về điểm khôi phục (chỗ xuất phát) với máu đầy, không thua nhiệm vụ.
+    cart.hp = 0.01;
+    cart.pos = { x: home.x + 64, y: home.y };
+    foe.pos = { x: cart.pos.x + 20, y: cart.pos.y };
+    h.step();
+    expect(cart.pos).toEqual(home);
+    expect(cart.hp).toBe(ESCORT_CART_HP);
+    expect(h.events.some((e) => e.type === 'bossFx' && e.fx === 'cart_down')).toBe(true);
+    expect(h.w.quests[0]!.done).toBe(false);
+    // Xe nhiệm vụ cốt truyện vẫn bất tử (không có máu).
+    const story = new World(resolveLevel(content, 'gen:forest:q1|s=MQ01-04', 6).level, content, { seed: 'e1', heroStats: baseStats(content.classes.get('guardian')!, content.progression, 6) });
+    expect(story.cart && story.cart.hp).toBeUndefined();
+  });
+
+  it('TC-M4SWAMP-19-2 Khó: tới ga thì xe hồi đầy và ga thành điểm khôi phục; bot dẫn xe qua phục kích hoàn thành', () => {
+    const h = swamp('escort', 'hard', 'l4', true);
+    const b = new Bot(h.w);
+    const cart = h.w.cart!;
+    for (let t = 0; t < 60 * 60 * 15 && !h.groupDone(); t++) {
+      h.step(b.input());
+      if (h.events.some((e) => e.type === 'cartStop') && !h.events.some((e) => e.type === 'bossFx' && e.fx === 'cart_down')) {
+        const st = h.events.filter((e) => e.type === 'cartStop').at(-1)!;
+        if (st.type === 'cartStop') expect(cart.home).toEqual({ x: st.x, y: st.y });
+      }
+    }
+    expect(h.groupDone()).toBeTruthy();
+    expect(h.events.filter((e) => e.type === 'cartStop').length).toBe(3);
   });
 });
 
@@ -148,14 +187,34 @@ describe('Đầm Lầy Sương · Quái trộm đồ (Lô 4)', () => {
     expect(v.bot(15)).toBe(true);
   });
 
-  it.fails('TC-M4SWAMP-21-2 BUG? Khó/Rất khó có dấu giả: đi theo dấu giả không tiến bước — code: mọi dấu đều thật (số dấu = target)', () => {
+  // BUG-L4-05 đã sửa (S3-c · Hank): Khó/Rất khó thêm 2 dấu giả (data.fake) xen giữa 3 dấu thật.
+  it('TC-M4SWAMP-21-2 Khó/Rất khó có dấu giả: đi theo dấu giả không tiến bước', () => {
+    for (const d of ['hard', 'very_hard'] as const) {
+      const h = swamp('thief', d);
+      const clues = h.objs('q1s1', 'clue');
+      expect(clues.length).toBeGreaterThan(h.w.quests[0]!.target);
+      expect(clues.filter((c) => c.data?.fake)).toHaveLength(2);
+      const before = h.w.quests[0]!.progress;
+      const fake = clues.find((c) => c.data?.fake);
+      h.use(fake!);
+      expect(h.w.quests[0]!.progress).toBe(before);
+      expect(h.events.some((e) => e.type === 'hint' && e.text === 'fake_clue')).toBe(true);
+      expect(h.events.some((e) => e.type === 'questProgress' && e.questId === 'q1s1')).toBe(false);
+      // Dấu giả đã tắt: E lại không làm gì; gợi ý/bot chỉ dẫn dấu thật.
+      h.use(fake!);
+      expect(h.w.quests[0]!.progress).toBe(before);
+      const pending = questLogic('st_clue').pending(h.w.quests[0]!, h.r.level.spawns, h.w.questDone);
+      expect(pending.every((c) => !c.data?.fake)).toBe(true);
+      expect(pending).toHaveLength(3);
+    }
+    // Trung bình: không có dấu giả.
+    expect(swamp('thief', 'medium').objs('q1s1', 'clue').filter((c) => c.data?.fake)).toHaveLength(0);
+  });
+
+  it('TC-M4SWAMP-21-2 Khó: bot theo dấu thật (bỏ qua dấu giả), hạ quái trộm, nhặt lại vật tư', () => {
     const h = swamp('thief', 'hard');
-    const clues = h.objs('q1s1', 'clue');
-    expect(clues.length).toBeGreaterThan(h.w.quests[0]!.target);
-    const before = h.w.quests[0]!.progress;
-    const fake = clues.find((c) => c.data?.fake);
-    h.use(fake!);
-    expect(h.w.quests[0]!.progress).toBe(before);
+    expect(h.bot(15)).toBe(true);
+    expect(h.w.quests[0]!.progress).toBe(3);
   });
 });
 
@@ -169,12 +228,26 @@ describe('Đầm Lầy Sương · Thắp sáng Rất khó (Lô 4)', () => {
     expect(done && done.type === 'questComplete' && [done.templateId, done.difficulty]).toEqual(['light_maze', 'very_hard']);
   });
 
-  it.fails('TC-M4SWAMP-22-1 BUG? đủ mạng đèn thì "đường mở" (cửa/cầu liên kết đổi trạng thái) — code: thắp đủ chỉ hoàn thành, không mở ô nào', () => {
+  // BUG-L4-06 đã sửa (S3-c · Hank): đèn trụ Rất khó ở Đầm là mạng đèn (data.opens) của một cầu ánh sáng.
+  it('TC-M4SWAMP-22-1 đủ mạng đèn thì "đường mở" (cửa/cầu liên kết đổi trạng thái); thiếu 1 đèn thì chưa mở', () => {
     const m = swamp('light_maze', 'very_hard');
     const solid = () => { let n = 0; for (let y = 0; y < m.w.grid.h; y++) for (let x = 0; x < m.w.grid.w; x++) if (m.w.grid.isSolid(x, y)) n++; return n; };
+    const pillars = m.objs('q1', 'light');
+    expect(pillars.every((p) => p.data?.opens !== undefined)).toBe(true);
     const before = solid();
-    for (const p of m.objs('q1', 'light')) m.use(p);
+    for (const p of pillars.slice(0, -1)) m.use(p);
+    expect(solid()).toBe(before);
+    m.use(pillars.at(-1)!);
     expect(solid()).toBeLessThan(before);
+    expect(m.groupDone()).toBeTruthy();
+  });
+
+  it('Thắp sáng ở Đầm: bot hoàn thành cả 3 độ khó; chỉ Rất khó có mạng đèn mở đường', () => {
+    for (const d of ['medium', 'hard', 'very_hard'] as const) {
+      const m = swamp('light_maze', d);
+      expect(m.objs('q1', 'light').some((p) => p.data?.opens !== undefined)).toBe(d === 'very_hard');
+      expect(m.bot(15), d).toBe(true);
+    }
   });
 
   it('TC-M4SWAMP-22-2 mạng chưa đủ: thiếu 1 đèn thì chưa hoàn thành, tiến độ báo n/N (4/5)', () => {

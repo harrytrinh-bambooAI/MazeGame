@@ -177,6 +177,10 @@ const INTERACT_RANGE = TILE * 0.95;
 
 /** Còi xe mỏ vừa sửa trước khi chạy (ms): ≥ 1 s như AC-M4MINE-03-3 (báo trước, xe không gây sát thương). */
 export const REPAIR_CART_HORN_MS = 1000;
+/** Xe hộ tống của HỢP ĐỒNG Hộ tống (US-M4SWAMP-19): có máu; quái đứng sát xe (≤ 1 ô) làm xe mất máu; tới ga = hồi đầy + lưu điểm khôi phục;
+ *  hết máu → xe về điểm khôi phục với máu đầy (không thua nhiệm vụ). Xe nhiệm vụ cốt truyện vẫn bất tử (golden n=1 không đổi). */
+export const ESCORT_CART_HP = 100;
+export const ESCORT_CART_DPS = 10;
 /** Một đòn boss tối đa bằng tỉ lệ này của máu tối đa bé (PD-402). Vùng áp trần: cờ `bossHitCap` trong regions.json (Đầm/Thành/Lâu Đài; Rừng/Mỏ không áp, giữ golden n=1). */
 export const BOSS_MAX_HIT_PCT = 0.5;
 
@@ -230,7 +234,7 @@ export class World {
   readonly questObjects: Spawn[] = [];
   readonly supplies: Spawn[] = [];
   /** Xe hộ tống của nhiệm vụ cốt truyện (bất tử, theo người chơi khi ở gần, chờ khi xa). */
-  cart: { pos: Vec; prev: Vec; spawn: Spawn } | null = null;
+  cart: { pos: Vec; prev: Vec; spawn: Spawn; hp?: number; maxHp?: number; home?: Vec } | null = null;
   /** US-M4MINE-21: xe mỏ vừa sửa xong đang hú còi, chạy lúc `at` (ms). Chỉ phát sự kiện, không lưu giữa màn. */
   private repairCartGo: { at: number; x: number; y: number } | null = null;
   private readonly stops: Spawn[] = [];
@@ -397,6 +401,10 @@ export class World {
     this.refreshFlow(true);
     this.quests = (level.quests ?? []).map(newQuestState);
     this.unlockStages();
+    if (this.cart && this.quests.some((q) => q.templateId === 'st_escort' && q.group?.templateId === 'escort')) {
+      this.cart.hp = this.cart.maxHp = ESCORT_CART_HP;
+      this.cart.home = { ...this.cart.pos };
+    }
     seats.forEach((seat, i) => {
       const petDef = seat.petId ? content.petById.get(seat.petId) : undefined;
       const hh = this.heroes[i]!;
@@ -1954,6 +1962,8 @@ export class World {
       nodesOf: (qq) => this.level.spawns.filter((x) => x.questId === qq.id).map((x) => x.id),
     });
     if (spawn.kind === 'anchor' && this.questDone.has(spawn.id)) this.applyAnchor(spawn);
+    // US-M4SWAMP-21: dấu giả — tắt dấu, báo "dấu giả", không tiến bước.
+    if (!changed && spawn.data?.fake && this.questDone.has(spawn.id)) this.emit({ type: 'hint', text: 'fake_clue' });
     if (changed) this.afterQuestChange(q, wasRevealed, seat, center(spawn));
   }
 
@@ -2037,8 +2047,29 @@ export class World {
       if (Math.hypot(c.x - cart.pos.x, c.y - cart.pos.y) <= 2.4 * TILE) {
         this.questHook('interact', stop);
         this.emit({ type: 'cartStop', x: c.x, y: c.y, index: q.progress });
+        // Ga = điểm khôi phục của xe có máu.
+        if (cart.maxHp !== undefined) {
+          cart.hp = cart.maxHp;
+          cart.home = { ...c };
+        }
       }
     }
+    this.hurtCart(dt);
+  }
+
+  /** Xe hợp đồng Hộ tống: quái sát xe làm mất máu; hết máu → về điểm khôi phục (ga gần nhất đã qua / chỗ xuất phát) với máu đầy. */
+  private hurtCart(dt: number) {
+    const cart = this.cart;
+    if (!cart || cart.hp === undefined || cart.maxHp === undefined || !cart.home) return;
+    const foes = this.enemies.filter((e) => e.alive && Math.hypot(e.pos.x - cart.pos.x, e.pos.y - cart.pos.y) <= TILE + e.radius).length;
+    if (foes === 0) return;
+    cart.hp = Math.max(0, cart.hp - foes * ESCORT_CART_DPS * (dt / 1000));
+    if (cart.hp > 0) return;
+    this.emit({ type: 'bossFx', fx: 'cart_down', x: cart.pos.x, y: cart.pos.y });
+    cart.pos = { ...cart.home };
+    cart.prev = { ...cart.home };
+    cart.hp = cart.maxHp;
+    this.emit({ type: 'bossFx', fx: 'cart_restore', x: cart.home.x, y: cart.home.y });
   }
 
   /**

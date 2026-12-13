@@ -164,7 +164,10 @@ export class Bot {
       const d = Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y);
       // Phải đi tới được (nước/hố nhìn qua được nhưng không lội qua): tầm cận chiến cần lối đi thẳng; bắn xa chỉ cần tầm nhìn.
       const walkable = w.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y, !h.ranged);
-      if (d < 3 * TILE && (!target || d < target.d) && walkable) target = { pos: e.pos, d, enemy: e };
+      // Bắn xa: quái bên kia hố/cầu gãy (thấy nhưng đạn không bay qua, cũng không lội qua) → bỏ qua, đi làm mục tiêu
+      // (vd. lắp cầu) thay vì đứng ép mép nước mãi (S3-c, gen:mist_swamp:ea-mage).
+      const across = h.ranged && !w.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y, true);
+      if (d < 3 * TILE && (!target || d < target.d) && walkable && !across) target = { pos: e.pos, d, enemy: e };
     }
     if (target) {
       const dx = target.pos.x - h.pos.x;

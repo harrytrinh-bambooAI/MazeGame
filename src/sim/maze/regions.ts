@@ -447,3 +447,112 @@ registerMazeDecorator('mist_swamp', (ctx) => {
     k++;
   }
 });
+
+// ---------------------------------------------------------------- Đầm: mạng đèn mở cầu, cần gạt van (S3-c)
+// Đăng ký SAU cọc đèn tín hiệu: các bộ trang trí trước giữ nguyên RNG/vị trí; chỉ thêm vật mới (và gắn `opens` cho đèn có sẵn).
+// Thứ tự giành lối: đèn trụ nhiệm vụ (bắt buộc có) → mạng đèn xua sương → van.
+type Ctx = Parameters<Parameters<typeof registerMazeDecorator>[1]>[0];
+type Opening = Ctx['openings'][number];
+const cellAt = (ctx: Ctx, tx: number, ty: number) => Math.floor((tx - ctx.ox(0)) / ctx.cellSize) + Math.floor((ty - ctx.oy(0)) / ctx.cellSize) * ctx.cols;
+/** Ô lớn ngõ cụt phụ (không trên tuyến chính). */
+const isLeaf = (ctx: Ctx, c: number) => ctx.adj[c]!.size === 1 && !ctx.onMain.has(c);
+const free = (ctx: Ctx, o: Opening) => !o.tiles.some(([x, y]) => ctx.used.has(`${x},${y}`));
+/** Lối nối thuộc vòng (chặn vĩnh viễn vẫn tới được cả hai phía). */
+function onLoop(ctx: Ctx, o: Opening) {
+  const seen = new Set([o.a]);
+  const q = [o.a];
+  while (q.length) {
+    const c = q.pop()!;
+    for (const nb of ctx.adj[c]!) {
+      if ((c === o.a && nb === o.b) || (c === o.b && nb === o.a) || seen.has(nb)) continue;
+      seen.add(nb);
+      q.push(nb);
+    }
+  }
+  return seen.has(o.b);
+}
+/**
+ * Lối để chắn: vào ngõ cụt phụ còn trống (không việc bắt buộc) — ưu tiên ngõ có rương; `needChest` = chỉ ngõ có rương.
+ * `loops` = hết ngõ cụt thì lấy lối nối thuộc vòng (chặn không cắt đường nào).
+ */
+function pickOpening(ctx: Ctx, needChest: boolean, loops = false) {
+  const has = (c: number, f: (s: (typeof ctx.spawns)[number]) => boolean) => ctx.spawns.some((s) => cellAt(ctx, s.tx, s.ty) === c && f(s));
+  const ok = (c: number) => isLeaf(ctx, c) && !ctx.important.has(c) && !has(c, (s) => s.kind !== 'chest' && s.kind !== 'enemy' && !s.data?.decor);
+  const list = ctx.openings
+    .filter((o) => free(ctx, o))
+    .map((o) => {
+      const leaf = [o.a, o.b].find((c) => ok(c));
+      return leaf === undefined ? null : { o, leaf, from: leaf === o.a ? o.b : o.a, chest: has(leaf, (s) => s.kind === 'chest') };
+    })
+    .filter((x) => x !== null);
+  const best = list.find((x) => x.chest) ?? (needChest ? undefined : list[0]);
+  if (best || !loops) return best;
+  const o = ctx.openings.find((x) => free(ctx, x) && onLoop(ctx, x));
+  return o ? { o, leaf: o.b, from: o.a, chest: false } : undefined;
+}
+/**
+ * Ô trống trong ô lớn c, không có vật nào (kể cả cọc trang trí không giữ ô), cách vật khác ≥ 2 ô; cách vật nhiệm vụ (đèn trụ, ga, điểm…) ≥ 3 ô:
+ * bé/bot đứng sát đích (≤ 1,1 ô) bấm E không chạm cần (tầm E ~1,3 ô). Rương/cửa/lối thoát gần hơn cần thì E dành cho chúng (valve.ts).
+ */
+function quietTiles(ctx: Ctx, c: number) {
+  const busy = ctx.spawns.filter((s) => s.kind !== 'enemy' && s.kind !== 'mud' && s.kind !== 'fog' && s.kind !== 'hazard');
+  const far = (s: (typeof busy)[number]) => (s.questId ? 3 : 2);
+  return ctx.freeTiles(c).filter(([x, y]) => busy.every((s) => Math.max(Math.abs(s.tx - x), Math.abs(s.ty - y)) >= far(s)));
+}
+const nearestTo = (tiles: [number, number][], ref: [number, number][]) =>
+  [...tiles].sort((a, b) => Math.min(...ref.map(([x, y]) => Math.abs(a[0] - x) + Math.abs(a[1] - y))) - Math.min(...ref.map(([x, y]) => Math.abs(b[0] - x) + Math.abs(b[1] - y))))[0];
+
+/** US-M4SWAMP-22 (BUG-L4-06): Thắp sáng Rất khó — đèn trụ nhiệm vụ (data.net) là mạng đèn mở cầu ánh sáng; thắp đủ thì đường mở. */
+function questLightNet(ctx: Ctx) {
+  const byQuest = new Map<string, (typeof ctx.spawns)[number][]>();
+  for (const s of ctx.spawns) if (s.kind === 'light' && s.data?.net && s.questId) byQuest.set(s.questId, [...(byQuest.get(s.questId) ?? []), s]);
+  let n = 0;
+  for (const lights of byQuest.values()) {
+    const pick = pickOpening(ctx, false, true);
+    if (!pick) return;
+    const group = `lm${n++}`;
+    for (const [tx, ty] of pick.o.tiles) ctx.add('bgap', tx, ty, { data: { blocks: group, lamp: 1 } });
+    for (const l of lights) l.data = { ...l.data, opens: group };
+  }
+}
+
+/** US-M4SWAMP-04 (BUG-L4-01): mạng 2–3 đèn xua sương mở cầu ánh sáng vào ngõ cụt có rương. Đèn ở ô lớn không phải ngõ cụt, chặng ≤ chặng lối vào. */
+export const LAMP_NET_MIN = 2;
+export const LAMP_NET_MAX = 3;
+function lampNet(ctx: Ctx) {
+  const pick = pickOpening(ctx, true);
+  if (!pick) return;
+  const okCell = (c: number) => c !== pick.leaf && !isLeaf(ctx, c) && ctx.zone[c]! <= ctx.zone[pick.from]!;
+  const door = pick.o.tiles[0]!;
+  const dist = (s: { tx: number; ty: number }) => Math.abs(s.tx - door[0]) + Math.abs(s.ty - door[1]);
+  const lamps = ctx.spawns.filter((s) => s.kind === 'mlamp' && s.data?.opens === undefined && okCell(cellAt(ctx, s.tx, s.ty))).sort((a, b) => dist(a) - dist(b)).slice(0, LAMP_NET_MAX);
+  while (lamps.length < LAMP_NET_MIN) {
+    const cells = [];
+    for (let c = 0; c < ctx.cols * ctx.rows; c++) if (okCell(c) && !lamps.some((l) => cellAt(ctx, l.tx, l.ty) === c) && quietTiles(ctx, c).length) cells.push(c);
+    if (cells.length === 0) return;
+    const [tx, ty] = ctx.rng.pick(quietTiles(ctx, ctx.rng.pick(cells)));
+    lamps.push(ctx.add('mlamp', tx, ty, { data: { decor: 1 } }));
+  }
+  const group = 'ln0';
+  for (const [tx, ty] of pick.o.tiles) ctx.add('bgap', tx, ty, { data: { blocks: group, lamp: 1 } });
+  for (const l of lamps) l.data = { ...l.data, opens: group };
+}
+
+/** US-M4SWAMP-07 (PD-423): cần gạt van chắn ngõ cụt có rương (hết thì lối vòng); cần ở cả hai phía cửa → không bao giờ kẹt, mọi trạng thái đều có đường ra. */
+function valve(ctx: Ctx) {
+  const pick = pickOpening(ctx, true, true);
+  if (!pick) return;
+  const outer = nearestTo(quietTiles(ctx, pick.from), pick.o.tiles);
+  const inner = nearestTo(quietTiles(ctx, pick.leaf), pick.o.tiles);
+  if (!outer || !inner) return;
+  const group = 'vv0';
+  for (const [tx, ty] of pick.o.tiles) ctx.add('vgate', tx, ty, { data: { blocks: group } });
+  ctx.add('vlever', outer[0], outer[1], { data: { opens: group } });
+  ctx.add('vlever', inner[0], inner[1], { data: { group, inner: 1 } });
+}
+
+registerMazeDecorator('mist_swamp', (ctx) => {
+  questLightNet(ctx);
+  lampNet(ctx);
+  valve(ctx);
+});

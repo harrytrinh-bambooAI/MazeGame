@@ -78,7 +78,8 @@ describe('Đầm Lầy Sương · đèn xua sương (Lô 4)', () => {
     expect(checked).toBeGreaterThan(0);
   });
 
-  it.fails('TC-M4SWAMP-04-2 BUG? nối đủ mạng đèn mở đường: đèn xua sương chưa nối với cửa/cầu nào (mlamp không có data.opens, bật hết đèn không đổi ô nào)', () => {
+  // BUG-L4-01 đã sửa (S3-c · Hank): mạng 2–3 đèn xua sương (data.opens) mở cầu ánh sáng vào ngõ cụt có rương.
+  it('TC-M4SWAMP-04-2 nối đủ mạng đèn mở đường: đèn xua sương có data.opens; bật hết đèn thì cầu ánh sáng liên kết hiện (ô chắn → nền)', () => {
     let linked = 0;
     let opened = 0;
     for (let i = 0; i < 20; i++) {
@@ -97,5 +98,45 @@ describe('Đầm Lầy Sương · đèn xua sương (Lô 4)', () => {
     }
     expect(linked).toBeGreaterThan(0);
     expect(opened).toBeGreaterThan(0);
+  });
+});
+
+describe('Đầm Lầy Sương · mạng đèn mở cầu (S3-c, BUG-L4-01)', () => {
+  it('TC-M4SWAMP-04-2 thiếu 1 đèn thì cầu chưa hiện; đèn cuối bật thì cầu hiện ngay; mạng 2–3 đèn, ở ô không phải ngõ cụt', async () => {
+    const { BRIDGE_ID } = await import('./mechanisms/bridge');
+    const { LAMP_NET_MIN, LAMP_NET_MAX } = await import('./maze/regions');
+    let checked = 0;
+    for (let i = 0; i < 30 && checked < 5; i++) {
+      const g = generateMaze({ id: 'm', regionId: 'mist_swamp', seed: `ms-net${i}`, level: 25, params: REGION_MAZE_PARAMS.mist_swamp! });
+      const net = g.level.spawns.filter((s) => s.kind === 'mlamp' && s.data?.opens !== undefined);
+      if (net.length === 0) continue;
+      expect(net.length).toBeGreaterThanOrEqual(LAMP_NET_MIN);
+      expect(net.length).toBeLessThanOrEqual(LAMP_NET_MAX);
+      const group = String(net[0]!.data!.opens);
+      const gaps = g.level.spawns.filter((s) => s.kind === 'bgap' && String(s.data?.blocks) === group);
+      expect(gaps.length).toBeGreaterThan(0);
+      const w = new World(g.level, content, { seed: 's', heroStats: baseStats(content.classes.get('guardian')!, content.progression, 25) });
+      const br = w.mechs.find((m) => m.id === BRIDGE_ID)!.inst as import('./mechanisms/bridge').BridgeInstance;
+      // Đứng ở chỗ gãy nhấn E: không sửa được (cầu ánh sáng chỉ mở bằng mạng đèn).
+      w.hero.pos = ctr(gaps[0]!);
+      w.step({ mx: 0, my: 0, attack: false, interact: true });
+      expect(br.fixed.has(group)).toBe(false);
+      for (const l of net.slice(0, -1)) {
+        w.hero.pos = ctr(l);
+        w.step({ mx: 0, my: 0, attack: false, interact: true });
+        w.step({ mx: 0, my: 0, attack: false, interact: false });
+      }
+      expect(br.fixed.has(group)).toBe(false);
+      for (const s of gaps) expect(w.grid.isSolid(s.tx, s.ty)).toBe(true);
+      w.drainEvents();
+      w.hero.pos = ctr(net.at(-1)!);
+      w.step({ mx: 0, my: 0, attack: false, interact: true });
+      w.step({ mx: 0, my: 0, attack: false, interact: false });
+      expect(br.fixed.has(group)).toBe(true);
+      for (const s of gaps) expect(w.grid.isSolid(s.tx, s.ty)).toBe(false);
+      expect(w.drainEvents().some((e) => e.type === 'bossFx' && e.fx === 'bridge_fix')).toBe(true);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 });

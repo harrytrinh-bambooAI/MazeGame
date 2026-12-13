@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi: bot chơi thử (pháp sư/xạ thủ) không còn đứng ép mép nước mãi vì quái bên kia cầu gãy — giờ đi lắp cầu rồi mới đánh. Người chơi không bị ảnh hưởng.
+- Đầm Lầy Sương: bật đủ 2–3 đèn xua sương thì cây cầu ánh sáng hiện ra dẫn vào ngõ có rương; nhiệm vụ Thắp sáng bản Rất khó thắp đủ đèn trụ cũng mở một cầu. Thêm cần gạt van (đèn đỏ → xanh lá mở cửa van, gạt lại bao nhiêu lần cũng được, có cần ở cả hai phía cửa nên không bao giờ bị kẹt). Hộ tống bản Khó có quái phục kích ở ga, xe có máu và hồi đầy khi tới ga (hết máu thì xe về ga trước, không thua). Quái trộm đồ bản Khó/Rất khó có dấu chân giả: đi theo dấu giả không tính.
 - QC: cập nhật kịch bản kiểm thử theo các quyết định mới (tia ngắm 1,0 s, Ốc Vít, ray xe mỏ, quầng trăng) và thêm ca kiểm Rừng Khó an toàn cho bé.
 - Ghi nhận: duyệt và gộp phần Rồng Lâu Đài, nhiệm vụ cứu NPC và lõi ngực NPC vào bản 0.4.0 đang làm; cập nhật bảng đếm story M4 (104 xong / 130).
 - Quyết định: tên người máy Thành Cổ là Ốc Vít; tia ngắm Pháo Thủ 1,0 s; phục kích hộ tống và dấu giả dùng chung mọi vùng nhưng bé không bao giờ thua.

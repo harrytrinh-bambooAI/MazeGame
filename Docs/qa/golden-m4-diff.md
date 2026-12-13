@@ -1,4 +1,4 @@
-Phiên bản: v1.09 · 2026-12-13
+Phiên bản: v1.10 · 2026-12-13
 
 # Báo cáo khác biệt golden M4 (PD-418)
 
@@ -201,6 +201,7 @@ Lý do / story đã duyệt / Ben soát / dòng PD: S5-b US-M4CASTLE-16 (nón H�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.10 | 2026-12-13 | Gộp B7 S3-c: điền "Ben soát" + PD-439 cho mục Đầm ×3 (20:48) | Ben (TL-1) |
 | v1.09 | 2026-12-13 | Gộp S5-b: điền "Ben soát" + PD-446 cho mục boss-castle (20:51) | Ben (TL-1) |
 | v1.08 | 2026-12-13 | Mục S5-b boss-castle-ranger + boss-castle-guardian-hard (nón hơi thở giữ 0,8 s, Đèn Trụ thắp; CASTLE-16/19) | Sven (FE-4) |
 | v1.07 | 2026-12-13 | Gộp S4-a: điền "Ben soát" + PD-438 cho 2 mục citadel (20:08, 20:36) | Ben (TL-1) |
@@ -211,3 +212,54 @@ Lý do / story đã duyệt / Ben soát / dòng PD: S5-b US-M4CASTLE-16 (nón H�
 | v1.02 | 2026-12-13 | + mục citadel ×3 (GEAR-08 `wallShift`) | Will (FE-1) |
 | v1.01 | 2026-12-13 | Điền "Ben soát" + PD-435 cho mục S3-a | Ben (TL-1) |
 | v1.00 | 2026-12-13 | Mục đầu: golden:update-m4 3 kịch bản Đầm (S3-a) | Mason (FE-3) |
+## 2026-12-13 20:48 · golden:update-m4 swamp-gen-ranger-bot swamp-gen-guardian-bot swamp-story-anchor-bot
+
+- `swamp-gen-ranger-bot`: 16 trường đổi
+  - hashes: 36 mốc → 36 mốc, lệch 36 mốc, đầu tiên mốc 0
+  - final: 2c8a6a0a → 71ee7f79
+  - summary.events.blocked: - → 2
+  - summary.events.bossFx: 3 → 6
+  - summary.events.enemyAttack: 21 → 26
+  - summary.events.enemyDefeated: 17 → 16
+  - summary.events.enemyFx: 58 → 75
+  - summary.events.enemyHit: 38 → 35
+  - summary.events.heroAttack: 31 → 29
+  - summary.events.heroShot: 43 → 42
+  - summary.events.heroShotGone: 43 → 41
+  - summary.events.heroStep: 291 → 294
+  - summary.events.projectileFired: 7 → 10
+  - summary.events.projectileGone: 7 → 9
+  - summary.events.strike: 8 → 9
+  - summary.events.telegraph: 31 → 37
+- `swamp-gen-guardian-bot`: 17 trường đổi
+  - hashes: 36 mốc → 36 mốc, lệch 36 mốc, đầu tiên mốc 0
+  - final: b18208ad → fbc83696
+  - summary.events.blocked: - → 3
+  - summary.events.bossFx: 3 → 4
+  - summary.events.enemyAttack: 18 → 15
+  - summary.events.enemyFx: 50 → 37
+  - summary.events.enemyHit: 31 → 29
+  - summary.events.heroAttack: 38 → 30
+  - summary.events.heroBlock: 3 → 6
+  - summary.events.heroHurt: 3 → 2
+  - summary.events.heroShot: 3 → 5
+  - summary.events.heroShotGone: 3 → 5
+  - summary.events.heroStep: 261 → 269
+  - summary.events.shieldOn: 6 → 5
+  - summary.events.skillCast: 6 → 5
+  - summary.events.strike: 9 → 10
+  - summary.events.telegraph: 27 → 25
+- `swamp-story-anchor-bot`: 10 trường đổi
+  - hashes: 48 mốc → 48 mốc, lệch 48 mốc, đầu tiên mốc 0
+  - final: 561cc3fc → 5a144f28
+  - summary.events.bossFx: 3 → 7
+  - summary.events.enemyAttack: 38 → 40
+  - summary.events.enemyFx: 134 → 137
+  - summary.events.enemyHit: 59 → 62
+  - summary.events.heroAttack: 48 → 53
+  - summary.events.heroShot: 63 → 68
+  - summary.events.heroShotGone: 63 → 68
+  - summary.events.telegraph: 56 → 58
+
+Lý do / story đã duyệt / Ben soát / dòng PD: S3-c (Hank) US-M4SWAMP-04/07/22 — bộ sinh Đầm thêm mạng đèn mở cầu ánh sáng (ô hố `bgap` ở lối vào ngõ có rương), cửa van `vgate` + 2 cần gạt, nên bố cục khác từ mốc 0 (thêm ô chắn/vật, quái đặt lại vì ô `used` đổi); bộ trang trí cũ giữ RNG. Hộ tống/dấu giả không ảnh hưởng (golden không có hợp đồng). Frozen nguyên bit. Ben soát: ✅ 21:05 — baseline.json chỉ đổi 3 id Đầm, lock/scenarios 0 diff; phần thêm nằm trong decorator `mist_swamp` (Rừng/Mỏ/Thành Cổ/Lâu Đài không đổi, golden 29 kịch bản còn lại y hệt); hộ tống/dấu giả là mẫu hợp đồng dùng chung 5 vùng (giữ chung theo PD-445), golden không có hợp đồng. B7 21:20: bản sửa bot 018c606 không đổi baseline so với e86c997 (golden 35/35 chạy lại) · dòng PD: PD-439 (Hank ghi PD-438, đổi số khi gộp)
+

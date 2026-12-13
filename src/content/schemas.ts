@@ -585,6 +585,10 @@ export const StoryStageSchema = z.object({
   states: z.number().int().min(2).max(24).optional(),
   /** Bước xoay: nấc đích cố định (vd mặt số ô 13); vắng = mỗi vật một đích theo ký hiệu. */
   goal: z.number().int().min(0).optional(),
+  /** Hộ tống (hợp đồng): số ga có phục kích (2 quái mỗi ga, thuộc bước) — US-M4SWAMP-19. */
+  ambush: z.number().int().min(0).optional(),
+  /** Theo dấu: số dấu giả thêm vào (đi dấu giả không tiến bước) — US-M4SWAMP-21. */
+  fakes: z.number().int().min(0).optional(),
 });
 export type StoryStage = z.infer<typeof StoryStageSchema>;
 
