@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- QC: cập nhật kịch bản kiểm thử theo quyết định mới (giữ cổng không thua, mật mã 3 biểu tượng, Hiệp Sĩ 1,0 s) và thêm 3 ca mới.
 - Ghi nhận: duyệt và gộp quái + cơ chế Lâu Đài (Long Vuốt Thép, cầu trăng, Khó ban ngày, gương đặt lại, mật mã 3 biểu tượng), khóa Rồng Rất khó tới khi thanh tẩy và 3 sửa nhỏ phần hình vào bản 0.4.0 đang làm; bảng đếm story M4 124 xong / 130.
 - Sửa: chơi tiếp lượt dở đã hạ boss thì mũi tên chỉ lối thoát hiện lại; bật "Giảm chuyển động" thì dấu "!" nhiệm vụ đứng yên; Thành Cổ nhận đúng đợt quái khi đổi danh sách cùng số lượng.
 - Rồng Nhật Thực bản Rất khó (cấp 50) thành thử thách sau game: chỉ mở khi đã thanh tẩy Rồng; chưa tới thì trận Rồng chạy bản Khó và có dòng 🔒 giải thích. Boss các vùng khác vẫn chọn Rất khó được mọi lúc như trước (thêm đòn, không tăng cấp).

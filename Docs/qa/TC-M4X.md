@@ -1,5 +1,5 @@
 # TC · M4X · Xuyên vùng (cổng vùng, boss, nhiệm vụ, rèn đồ, bộ trang bị, kỹ năng, sau game)
-Phiên bản: v1.12 · 2026-12-13 · X-02 sửa Mason (FE-3); S6-b, S6-c, S6-a Hank (FE-2); S0 — Anna (QT-2); trước đó June (QT-4), Lô 1 Mason (FE-3), Lô 8 Sven (FE-4); S6-d gộp Ben (TL-1)
+Phiên bản: v1.13 · 2026-12-13 · Anna (QT-2) PD-450; X-02 sửa Mason (FE-3); S6-b, S6-c, S6-a Hank (FE-2); S0 — Anna (QT-2); trước đó June (QT-4), Lô 1 Mason (FE-3), Lô 8 Sven (FE-4); S6-d gộp Ben (TL-1)
 
 | Mã TC | US / AC | Mục đích | Điều kiện trước | Bước | Kết quả mong đợi | Loại | Test tự động | Kết quả gần nhất |
 |---|---|---|---|---|---|---|---|---|
@@ -96,7 +96,9 @@ AC-M4X-28/29/30 nay có TC riêng ở nhóm này (S0 — Anna, v1.05); TC-SKILL-
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
-| v1.12 | 2026-12-13 | Gộp B10 S6-b: giữ cả TC-M4X-02-3/02-4 (Mason) và TC-M4X-35-1/35-2 (Hank) | Ben (TL-1) |
+| v1.13 | 2026-12-13 | Gộp B10 với QC Anna v1.12: PD-450 đã vào integrate → TC-M4X-35-1/35-2 theo bản S6-b (Rồng khóa tới khi thanh tẩy, boss 1–4 mở mọi lúc) | Ben (TL-1) |
+| v1.12 | 2026-12-13 | TC-M4X-35-1 ghi chờ B10 (PD-450 chưa có trên integrate): Rồng Rất khó khóa tới khi thanh tẩy, boss 1-4 mở mọi lúc | Anna (QT-2) |
+| v1.12 (nhánh B10) | 2026-12-13 | Gộp B10 S6-b: giữ cả TC-M4X-02-3/02-4 (Mason) và TC-M4X-35-1/35-2 (Hank) | Ben (TL-1) |
 | v1.11 | 2026-12-13 | Sửa X-02 (cờ chờ gắn lượt dở): thêm TC-M4X-02-3/02-4 Tự động; 02-1 đã là `it` | Mason (FE-3) |
 | v1.11 (nhánh s6b-boss-vh) | 2026-12-13 | S6-b: TC-M4X-35-1 thêm test 5 boss Rất khó; thêm TC-M4X-35-2 (chỉ Rồng Rất khó khóa tới khi thanh tẩy Rồng, PD-450) | Hank (FE-2) |
 | v1.10 | 2026-12-13 | Gộp B9a: chỉ X-22/34/36; TC-M4X-02-1/02-2 giữ như cũ (X-02 chưa gộp, 02-1 vẫn it.fails) | Ben (TL-1) |

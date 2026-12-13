@@ -20,11 +20,11 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 ## 3. TỔNG
 | Nhóm | Tổng | Pass | Fail | Blocked | UT | TBD | Tự động chưa chạy | % đã test |
 |---|---|---|---|---|---|---|---|---|
-| **TỔNG chung** | 579 | 490 | 22 | 5 | 26 | 24 | 12 | 88,4% |
+| **TỔNG chung** | 584 | 490 | 22 | 5 | 26 | 27 | 14 | 87,7% |
 
-- Đối soát tổng: script đếm 579 TC duy nhất (579 dòng `| TC-`); `grep -c "^| TC-"` cộng mọi TC-*.md = chạy lệnh ở mục 7. Trong phạm vi: 579.
-- **Tỉ lệ đã test tổng: 88,4%** (512/579) · **Tỉ lệ đạt: 95,7%** (490/512).
-- **Trung bình các nhóm: 90,2%** (38 nhóm) · trung bình các vùng: 87,5% (11 vùng).
+- Đối soát tổng: script đếm 584 TC duy nhất (584 dòng `| TC-`); `grep -c "^| TC-"` cộng mọi TC-*.md = chạy lệnh ở mục 7. Trong phạm vi: 584.
+- **Tỉ lệ đã test tổng: 87,7%** (512/584) · **Tỉ lệ đạt: 95,7%** (490/512).
+- **Trung bình các nhóm: 89,8%** (38 nhóm) · trung bình các vùng: 86,7% (11 vùng).
 - Mục tiêu ≥ 70%: ĐẠT (cần thêm 0 TC có kết quả Pass/Fail để tổng chạm 70%).
 
 ## 4. Theo nhóm TC
@@ -46,17 +46,17 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | KID | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | LOOT | 7 | 6 | 0 | 1 | 0 | 0 | 0 | 85,7% |
 | M4CASTLE | 42 | 29 | 7 | 1 | 4 | 1 | 0 | 85,7% |
-| M4GEAR | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 100,0% |
-| M4MINE | 55 | 46 | 4 | 0 | 1 | 4 | 0 | 90,9% |
+| M4GEAR | 48 | 44 | 3 | 0 | 0 | 1 | 0 | 97,9% |
+| M4MINE | 56 | 46 | 4 | 0 | 1 | 5 | 0 | 89,3% |
 | M4SWAMP | 48 | 45 | 0 | 0 | 2 | 1 | 0 | 93,8% |
-| M4X | 68 | 44 | 3 | 1 | 5 | 4 | 11 | 69,1% |
+| M4X | 70 | 44 | 3 | 1 | 5 | 4 | 13 | 67,1% |
 | MAZE | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | MEM | 2 | 1 | 0 | 0 | 1 | 0 | 0 | 50,0% |
 | MOBILE | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 63,6% |
 | PARENT | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | PARTY | 19 | 16 | 0 | 0 | 3 | 0 | 0 | 84,2% |
 | PET | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 100,0% |
-| QUEST | 11 | 7 | 3 | 0 | 1 | 0 | 0 | 90,9% |
+| QUEST | 12 | 7 | 3 | 0 | 1 | 1 | 0 | 83,3% |
 | RACE | 28 | 17 | 0 | 1 | 3 | 6 | 1 | 60,7% |
 | REL | 4 | 3 | 0 | 0 | 1 | 0 | 0 | 75,0% |
 | SAVE | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 100,0% |
@@ -73,12 +73,12 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | Nhóm | Tổng | Pass | Fail | Blocked | UT | TBD | Tự động chưa chạy | % đã test |
 |---|---|---|---|---|---|---|---|---|
 | Làng | 7 | 6 | 1 | 0 | 0 | 0 | 0 | 100,0% |
-| Rừng | 34 | 30 | 3 | 0 | 1 | 0 | 0 | 97,1% |
-| Mỏ | 55 | 46 | 4 | 0 | 1 | 4 | 0 | 90,9% |
+| Rừng | 35 | 30 | 3 | 0 | 1 | 1 | 0 | 94,3% |
+| Mỏ | 56 | 46 | 4 | 0 | 1 | 5 | 0 | 89,3% |
 | Đầm | 48 | 45 | 0 | 0 | 2 | 1 | 0 | 93,8% |
-| Thành Cổ | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 100,0% |
+| Thành Cổ | 48 | 44 | 3 | 0 | 0 | 1 | 0 | 97,9% |
 | Lâu Đài | 42 | 29 | 7 | 1 | 4 | 1 | 0 | 85,7% |
-| Xuyên vùng | 68 | 44 | 3 | 1 | 5 | 4 | 11 | 69,1% |
+| Xuyên vùng | 70 | 44 | 3 | 1 | 5 | 4 | 13 | 67,1% |
 | LAN | 22 | 18 | 0 | 0 | 3 | 1 | 0 | 81,8% |
 | Đua | 28 | 17 | 0 | 1 | 3 | 6 | 1 | 60,7% |
 | UI/Mobile | 37 | 33 | 0 | 1 | 3 | 0 | 0 | 89,2% |
@@ -91,12 +91,12 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | RACE | 60,7% | Thủ công chưa làm 6; UT (chưa chắc, cần video/đo) 3; Tự động chưa chạy: vitest chưa chạy lại 1 |
 | MOBILE | 63,6% | UT (chưa chắc, cần video/đo) 3; Blocked (máy thật/dữ liệu) 1 |
 | BAL | 66,7% | Thủ công chưa làm 1 |
-| M4X | 69,1% | Tự động chưa chạy: vitest chưa chạy lại 6; Tự động chưa chạy: e2e cần Chrome/dev server 5; UT (chưa chắc, cần video/đo) 5 |
+| M4X | 67,1% | Tự động chưa chạy: vitest chưa chạy lại 8; Tự động chưa chạy: e2e cần Chrome/dev server 5; UT (chưa chắc, cần video/đo) 5 |
 
 | Vùng | % đã test | Lý do chính (số TC) |
 |---|---|---|
 | Đua | 60,7% | Thủ công chưa làm 6; UT (chưa chắc, cần video/đo) 3; Tự động chưa chạy: vitest chưa chạy lại 1 |
-| Xuyên vùng | 69,1% | Tự động chưa chạy: vitest chưa chạy lại 6; Tự động chưa chạy: e2e cần Chrome/dev server 5; UT (chưa chắc, cần video/đo) 5 |
+| Xuyên vùng | 67,1% | Tự động chưa chạy: vitest chưa chạy lại 8; Tự động chưa chạy: e2e cần Chrome/dev server 5; UT (chưa chắc, cần video/đo) 5 |
 
 ## 7. Kiểm lại
 ```
