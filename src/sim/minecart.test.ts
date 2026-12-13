@@ -94,3 +94,72 @@ describe('xe mỏ + bộ ghi Mỏ Pha Lê', () => {
     expect(rubble.every((g) => w.grid.get(g.tx, g.ty) === Tile.Floor)).toBe(true);
   }, 300_000);
 });
+
+// ---------------------------------------------------------------- Lô 2 tự động hoá (Docs/qa/AUTOMATION-PLAN.md) — Sven
+describe('xe mỏ Mỏ Pha Lê · Lô 2', () => {
+  const idle = (w: World, frames: number) => {
+    for (let i = 0; i < frames; i++) w.step({ mx: 0, my: 0, attack: false, interact: false });
+  };
+  const at = (s: { tx: number; ty: number }) => (t: { tx: number; ty: number }) => t.tx === s.tx && t.ty === s.ty;
+
+  // BUG? AC-M4MINE-03-3: còi/đèn báo trước khi xe chạy phải ≥ 1 s; code CART_HORN_MS = 600 ms (mechanisms/minecart.ts).
+  it.fails('TC-M4MINE-03-4 sau nút đặt lại: còi/đèn báo ≥ 1 s trước khi xe chạy', () => {
+    const { w, inst } = makeWorld(seedWithCart());
+    w.enemies.length = 0;
+    const c = inst.carts[0]!;
+    w.hero.pos = { x: c.cart.tx * 64 + 32 + 400, y: c.cart.ty * 64 + 32 };
+    expect(inst.interact!(w, at(c.cart), w.hero)).toBe(true);
+    for (let i = 0; i < 60 * 4 && c.state !== 'stuck'; i++) idle(w, 1);
+    expect(c.state).toBe('stuck');
+    expect(inst.interact!(w, at(c.reset!), w.hero)).toBe(true);
+    expect(c.state).toBe('idle');
+    w.drainEvents();
+    expect(inst.interact!(w, at(c.cart), w.hero)).toBe(true);
+    const hornAt = w.drainEvents().some((e) => e.type === 'bossFx' && e.fx === 'cart_horn') ? w.time : -1;
+    expect(hornAt).toBeGreaterThanOrEqual(0);
+    let goAt = -1;
+    for (let i = 0; i < 60 * 3 && goAt < 0; i++) {
+      idle(w, 1);
+      if (c.state === 'moving') goAt = w.time;
+    }
+    expect(goAt).toBeGreaterThan(0);
+    expect(goAt - hornAt, 'còi/đèn báo trước (ms)').toBeGreaterThanOrEqual(1000);
+  });
+
+  it('TC-M4MINE-04-2 quái ngoài ray (sát cạnh ray) không bị choáng, không mất máu khi xe chạy qua', () => {
+    const { w, inst } = makeWorld(seedWithCart());
+    const c = inst.carts[0]!;
+    const rail = new Set([...c.main, ...c.alt].map(([x, y]) => `${x},${y}`));
+    // Ô sàn sát ray (vuông góc với ray chính), không nằm trên ray.
+    let side: [number, number] | null = null;
+    for (const [x, y] of c.main.slice(1)) {
+      for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]] as const) {
+        const t: [number, number] = [x + dx, y + dy];
+        if (!side && !rail.has(`${t[0]},${t[1]}`) && w.grid.get(t[0], t[1]) === Tile.Floor) side = t;
+      }
+    }
+    expect(side).not.toBeNull();
+    const e = w.enemies.find((x) => x.alive)!;
+    w.enemies.length = 0;
+    w.enemies.push(e);
+    const pin = () => (e.pos = { x: side![0] * 64 + 32, y: side![1] * 64 + 32 });
+    pin();
+    const hp = e.hp;
+    c.straight = true; // chạy hết ray chính (đi ngang qua quái)
+    w.hero.pos = { x: c.cart.tx * 64 + 32 + 600, y: c.cart.ty * 64 + 32 + 600 };
+    expect(inst.interact!(w, at(c.cart), w.hero)).toBe(true);
+    let stunned = false;
+    let passed = false;
+    for (let i = 0; i < 60 * 5 && c.state !== 'done'; i++) {
+      pin();
+      w.step({ mx: 0, my: 0, attack: false, interact: false });
+      if (Math.hypot(c.pos.x - e.pos.x, c.pos.y - e.pos.y) <= 64 * 1.2) passed = true;
+      stunned ||= w.drainEvents().some((ev) => ev.type === 'bossFx' && ev.fx === 'cart_stun');
+    }
+    expect(c.state).toBe('done');
+    expect(passed, 'xe đã chạy ngang qua quái').toBe(true);
+    expect(stunned).toBe(false);
+    expect(e.freezeUntil).toBeLessThanOrEqual(w.time);
+    expect(e.hp).toBe(hp);
+  });
+});
