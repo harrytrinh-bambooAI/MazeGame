@@ -1,5 +1,5 @@
 # Acceptance Criteria · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.03 · 2026-12-13 · Celine (BA-1)
+Phiên bản: v1.04 · 2026-12-13 · Mia (PO-1/BA)
 
 Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số liệu `Docs/product/M4-REGIONS.md`. AC của US trạng thái Dở/Chưa mô tả hành vi đích theo thiết kế, không mô tả code hiện tại. Chưa có TC.
 
@@ -250,14 +250,14 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4SWAMP-10-1 | Nấm Pháo Bào Tử cách Bé ≥ 3 ô | Nạp pháo | Nòng sáng hồng 0,7 s rồi bắn bào tử bay chậm, vệt hồng thấy được trong sương | M4-REGIONS §3.1 |
+| AC-M4SWAMP-10-1 | Nấm Pháo Bào Tử cách Bé ≥ 3 ô | Nạp pháo | Nòng sáng hồng 1,0 s rồi bắn bào tử bay chậm, vệt hồng thấy được trong sương | M4-REGIONS §3.1 |
 | AC-M4SWAMP-10-2 | Bào tử chạm tường | Vỡ | Vỡ 6 hạt, không để vũng | M4-REGIONS §3.1 |
 
 ### US-M4SWAMP-11 · thấy Nấm Khiên Mũ chắn phía trước, lóe trắng khi húc và có điểm sáng vàng sau lưng là chỗ 
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4SWAMP-11-1 | Nấm Khiên Mũ đối mặt Bé | Quái húc | Viền lóe trắng 0,6 s trước khi húc; đòn từ phía trước bị chặn | M4-REGIONS §3.1 |
+| AC-M4SWAMP-11-1 | Nấm Khiên Mũ đối mặt Bé | Quái húc | Viền lóe trắng 0,7 s trước khi húc; đòn từ phía trước bị chặn | M4-REGIONS §3.1 |
 | AC-M4SWAMP-11-2 | Bé đánh từ sau lưng | Trúng điểm sáng vàng | Sát thương > 0 (điểm yếu); sát thương phía trước = 0 | M4-REGIONS §3.1 |
 
 ### US-M4SWAMP-12 · thấy Nấm Đèn Hồi Năng sáng dần 1 giây rồi trải vòng hồi bán kính 1,5 ô
@@ -271,7 +271,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4SWAMP-13-1 | Tinh anh Nấm Ảo Sương trong mảng sương | Quái chui vào sương | Không trúng đòn lúc ẩn; vòng hồng–cam hiện 1,0 s trước chỗ trồi | M4-REGIONS §3.1 |
+| AC-M4SWAMP-13-1 | Tinh anh Nấm Ảo Sương trong mảng sương | Quái chui vào sương | Không trúng đòn lúc ẩn; vòng hồng–cam hiện 1,2 s trước chỗ trồi | M4-REGIONS §3.1 |
 | AC-M4SWAMP-13-2 | Quái trồi lên | Đứng thở | Đứng thở 2,0 s, nhận sát thương bình thường; bật đèn xua sương thì không ẩn được | M4-REGIONS §3.1 |
 
 ### US-M4SWAMP-14 · vào bãi đầm boss có 3 đèn tín hiệu cổ và các đảo nối bằng cầu, cửa phòng nhìn thấy từ xa v
@@ -292,7 +292,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4SWAMP-16-1 | Nấm GĐ2, HP 65% → 30% | Lốc Bào Tử | 2 dải chéo quay 1 vòng/8 s; dải cam thấy xuyên sương; vùng sáng quanh Bé 5 ô | M4-REGIONS §3.2 GĐ2 |
+| AC-M4SWAMP-16-1 | Nấm GĐ2, HP 65% → 30% | Lốc Bào Tử | 2 dải chéo nhảy 45° mỗi đòn (bản rút gọn), báo cam rõ 1 bước trước khi nhảy; dải cam thấy xuyên sương; vùng sáng quanh Bé 5 ô | M4-REGIONS §3.2 GĐ2 |
 | AC-M4SWAMP-16-2 | Bé đứng cạnh đèn 1,0 s | Thắp đèn | Đèn đã thắp giữ nguyên; đủ 3 đèn thì sương tan và cánh kẹt 3,0 s | M4-REGIONS §3.2 GĐ2 |
 
 ### US-M4SWAMP-17 · đánh giai đoạn 3: né Sóng Bùn luôn chừa 1 khe, sửa 2 đoạn cầu bằng cách đứng ô lime 2 giây
@@ -463,7 +463,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4GEAR-16-1 | Hiệp Sĩ GĐ1 HP 100% → 65% | Chém Quét / Nện Khiên | Quạt 120° báo 0,8 s; sóng tròn bán kính 3 ô báo 1,0 s | M4-REGIONS §4.2 GĐ1 |
+| AC-M4GEAR-16-1 | Hiệp Sĩ GĐ1 HP 100% → 65% | Chém Quét / Nện Khiên | Quạt 120° báo 0,9 s; sóng tròn bán kính 3 ô báo 1,0 s | M4-REGIONS §4.2 GĐ1 |
 | AC-M4GEAR-16-2 | Bé đánh từ trước | Trúng khiên | Sát thương = 0; đánh hông/lưng > 0; sau Nện khiên cắm 2,0 s | M4-REGIONS §4.2 GĐ1 |
 
 ### US-M4GEAR-17 · đánh giai đoạn 2: né Pháo Hơi Nước khi tường đổi chỗ theo chu kỳ, đánh lúc vai xả hơi 3 gi
@@ -629,7 +629,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
 | AC-M4CASTLE-16-1 | Rồng GĐ1 HP 100% → 70% | Hơi Thở Nhật Quang | Nón cam trước mặt giữ 0,8 s, báo 1,0 s; cột chặn hơi thở | M4-REGIONS §5.2 GĐ1 (test hiện chỉ phủ GĐ2–GĐ3) |
-| AC-M4CASTLE-16-2 | Bé đứng sau rồng | Quật Đuôi | Vòng cung sau lưng, báo 0,8 s; sau hơi thở rồng cúi đầu xả nhiệt 2,0 s | M4-REGIONS §5.2 GĐ1 (test hiện chỉ phủ GĐ2–GĐ3) |
+| AC-M4CASTLE-16-2 | Bé đứng sau rồng | Quật Đuôi | Vòng cung sau lưng, báo 0,9 s; sau hơi thở rồng cúi đầu xả nhiệt 2,0 s | M4-REGIONS §5.2 GĐ1 (test hiện chỉ phủ GĐ2–GĐ3) |
 
 ### US-M4CASTLE-17 · đánh giai đoạn 2 bay: ngày né Bổ Nhào 3 điểm, đêm né 2 Cầu Trăng, ngày–đêm đổi mỗi 20 giây
 
@@ -941,6 +941,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2026-12-13 | Sửa 6 AC theo game: AC-M4SWAMP-10-1 (1,0 s), 11-1 (0,7 s), 13-1 (1,2 s), 16-1 (Lốc nhảy 45°), AC-M4GEAR-16-1 (Chém Quét 0,9 s), AC-M4CASTLE-16-2 (0,9 s), theo PD-412..417 | Mia (PO-1/BA) |
 | v1.03 | 2026-12-13 | Sửa AC-M4MINE-03-3 (cảnh báo đèn UI + còi ≥ 1 s) và AC-M4MINE-16-3 (Mưa Pha Lê 0,9 s) theo PD-409/410 dự phòng — golden; thêm ngoại lệ vào Giả định | Celine (BA-1) |
 | v1.02 | 2026-12-13 | Sửa AC-M4X-11-1/11-2: một luật "cả đội ngã → boss về mốc đầu pha đang đánh" (GĐ1 = 100%), theo PD-407 | Mia (PO-1/BA) |
 | v1.01 | 2026-12-13 | Sửa AC-M4MINE-09-1, AC-M4SWAMP-09-1/09-2 (số báo trước/nghỉ theo code, theo PD-403); AC-M4X-10-1, AC-M4X-35-1 (độ Khó = thêm đòn, HP thường; Rất khó +10%, theo PD-406); thêm AC-M4X-11-2/11-3 (phòng boss đặt lại khi ngã, theo PD-404) | Celine (BA-1) |
