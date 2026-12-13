@@ -2927,3 +2927,95 @@ body.touch-on .toasts {
     animation: none;
   }
 }
+
+/* US-M4X-32 · PD-428 (TẠM A): clip mở gói kỹ năng 0,8 s — Lõi Lục Giác nở thành icon. Giảm chuyển động → icon tĩnh. */
+.pack-reveal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, #0b1030cc 0%, #0b103000 70%);
+  z-index: 60;
+}
+.pr-stage {
+  position: relative;
+  width: min(168px, 44vh);
+  height: min(168px, 44vh);
+}
+.pr-hex {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pr-frame {
+  fill: #0b1030b0;
+  stroke: var(--pr-color);
+  stroke-width: 3;
+}
+.pr-core {
+  fill: var(--pr-color);
+  opacity: 0;
+  animation: pr-core linear both;
+}
+.pr-ring {
+  fill: none;
+  stroke: var(--pr-color);
+  stroke-width: 4;
+  opacity: 0;
+  animation: pr-ring ease-out both;
+}
+.pr-face {
+  fill: var(--pr-color);
+  fill-opacity: 0.55;
+  stroke: #fff;
+  stroke-width: 1;
+  opacity: 0;
+  animation: pr-face steps(2, end) both;
+}
+.pr-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pr-icon ease-out both;
+}
+.pr-skip {
+  position: absolute;
+  right: max(12px, var(--sa-r));
+  bottom: max(12px, var(--sa-b));
+  min-width: 48px;
+  min-height: 48px;
+  font-size: 22px;
+  border-radius: 12px;
+}
+@keyframes pr-core {
+  0% { opacity: 0; transform: scale(0.4); transform-origin: 50px 50px; }
+  100% { opacity: 1; transform: scale(1); transform-origin: 50px 50px; }
+}
+@keyframes pr-face {
+  0% { opacity: 0; transform: translate(calc(var(--pr-dx) * 1.2), calc(var(--pr-dy) * 1.2)); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes pr-ring {
+  0% { opacity: 0; transform: scale(0.6); transform-origin: 50px 50px; }
+  60% { opacity: 1; }
+  100% { opacity: 0.8; transform: scale(1); transform-origin: 50px 50px; }
+}
+@keyframes pr-icon {
+  0% { opacity: 0; transform: scale(0.3); }
+  70% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.pack-reveal.still * {
+  animation: none !important;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pack-reveal * {
+    animation: none !important;
+  }
+}

@@ -6,7 +6,8 @@ import { Rng } from '@/core/rng';
 import { petStage } from '@/domain/album';
 import { lockedSkillHint, skillsFor } from '@/domain/character/skills';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
-import { characterGear, characterStats } from '@/domain/items/equipment';
+import { characterGear, characterStats, equipmentBonuses } from '@/domain/items/equipment';
+import { setAura } from '../view/setAura';
 import { towerSegments } from '@/domain/story/progress';
 import type { HeroWeapon } from '@/sim/hero';
 import type { Pet } from '@/sim/pet';
@@ -221,6 +222,7 @@ export class MazeScene extends Phaser.Scene {
       return new HeroView(this, h.seat === this.mySeat || !prof ? atlasOf(char.classId, char.gender === 'male' ? 'm' : 'f') : atlasOf(prof.cls, prof.g), h);
     });
     this.heroView = this.heroViews[this.mySeat]!;
+    this.syncAura();
     if (party) this.marks = new PartyMarks(this, this.world, party.info.profiles, this.mySeat, () => !!app.store.get().settings.reduceMotion);
     for (const e of this.world.enemies) this.enemyViews.set(e.uid, new EnemyView(this, e));
     const shooter = this.world.enemies.find((e) => e.def.attack.projectileSpeed)?.def.atlas ?? null;
@@ -1255,6 +1257,15 @@ export class MazeScene extends Phaser.Scene {
     this.feel?.applyTrial(h); // Pin kỹ năng đang dùng thử: giữ qua lần dựng lại bộ kỹ năng
     // Chỉ số phụ (cdr, mana kỹ năng, hồi mana, sát thương đạn) + hiệu ứng 6 món bộ nghề → sim.
     if (char && view) h.applyGear(characterGear(this.app.content, char, view.items));
+    this.syncAura();
+  }
+
+  /** US-M4X-27-2: VFX bộ chồng lớp trên bé của máy này (chỉ hình, sim không đổi). */
+  private syncAura() {
+    const char = this.app.character;
+    const view = char ? this.app.service.view(char.id) : undefined;
+    if (!this.heroView || !char || !view) return;
+    this.heroView.setAura(setAura(equipmentBonuses(this.app.content, char, view.items).sets), () => !!this.app.store.get().settings.reduceMotion);
   }
 
   /** Đổi trang bị → cập nhật chỉ số anh hùng (giữ tỉ lệ máu). */
