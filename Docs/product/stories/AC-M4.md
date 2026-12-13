@@ -1,5 +1,5 @@
 # Acceptance Criteria · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.00 · 2026-12-13 · Celine (BA-1)
+Phiên bản: v1.01 · 2026-12-13 · Celine (BA-1)
 
 Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số liệu `Docs/product/M4-REGIONS.md`. AC của US trạng thái Dở/Chưa mô tả hành vi đích theo thiết kế, không mô tả code hiện tại. Chưa có TC.
 
@@ -77,7 +77,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4MINE-09-1 | Tinh Thể Phóng Mảnh cách Bé 5 ô | Quái bắt đầu tấn công | Hiện 3 đường ngắm tím 0,6 s (±0,05) rồi phóng 3 mảnh theo quạt hẹp | M4-REGIONS §2.1 |
+| AC-M4MINE-09-1 | Tinh Thể Phóng Mảnh cách Bé 5 ô | Quái bắt đầu tấn công | Hiện 3 đường ngắm tím 1,0 s (±0,05) rồi phóng 3 mảnh theo quạt hẹp | M4-REGIONS §2.1; code là chuẩn, PD-403 (trước: 0,6 s) |
 | AC-M4MINE-09-2 | Có tường/cột giữa quái và Bé | Mảnh bay tới | Mảnh không xuyên tường; Bé đứng giữa 2 đường ngắm không bị trúng | M4-REGIONS §2.1 |
 
 ### US-M4MINE-10 · thấy đạn bật lệch sang bên khi trúng mặt trước khiên Golem Khiên Lăng Kính (và đi vòng ra 
@@ -243,8 +243,8 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4SWAMP-09-1 | Nấm Búa Thép cấp 21–30 áp sát | Giơ búa | Báo trước 0,8 s, ô cam 2×2 phía trước rồi đập | M4-REGIONS §3.1 (code đang dùng tên Nấm Lao Sương) |
-| AC-M4SWAMP-09-2 | Sau cú đập | Búa cắm đất | Búa cắm 1,0 s; quái bất động đánh được | M4-REGIONS §3.1 (code đang dùng tên Nấm Lao Sương) |
+| AC-M4SWAMP-09-1 | Nấm Búa Thép cấp 21–30 áp sát | Giơ búa | Báo trước 1,2 s, vùng tròn cam bán kính 1,2 ô rồi đập | M4-REGIONS §3.1 (Nấm Búa Thép = Nấm Lao Sương trong code, đã đối chiếu); code là chuẩn, PD-403 (trước: 0,8 s, ô 2×2) |
+| AC-M4SWAMP-09-2 | Sau cú đập | Búa cắm đất | Nghỉ 2,0 s sau cú đập; quái bất động đánh được | M4-REGIONS §3.1 (Nấm Búa Thép = Nấm Lao Sương trong code); code là chuẩn, PD-403 (trước: 1,0 s) |
 
 ### US-M4SWAMP-10 · thấy Nấm Pháo Bào Tử nạp 0,7 giây rồi bắn quả bào tử bay chậm có vệt hồng thấy được trong 
 
@@ -747,7 +747,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4X-10-1 | Id màn `boss:<vùng>|d=hard` | Bé vào | Tên thanh máu có độ khó; HP/đòn tăng; báo trước không ngắn hơn bản thường | M4-REGIONS §2.2–§5.2 "Độ khó cao" |
+| AC-M4X-10-1 | Id màn `boss:<vùng>|d=hard` | Bé vào | Tên thanh máu có độ khó; Khó: thêm đòn (+1 lần lướt/vòng mưa/bào tử), nghỉ ngắn hơn, báo trước không ngắn hơn bản thường, HP = bản thường; Rất khó: HP +10% | M4-REGIONS §2.2–§5.2 "Độ khó cao"; PD-406 (trước: "HP/đòn tăng") |
 | AC-M4X-10-2 | Boss độ khó cao | Cấp | Vẫn trong khoảng cấp vùng, không vượt trần cấp 50 | M4-REGIONS §2.2–§5.2 "Độ khó cao" |
 
 ### US-M4X-11 · nếu bị hạ ở giai đoạn sau của boss thì boss giữ mốc HP của giai đoạn đó
@@ -755,6 +755,8 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
 | AC-M4X-11-1 | Bé bị hạ ở GĐ2 hoặc GĐ3 | Hồi sinh | Boss giữ mốc HP đầu pha đó (ví dụ GĐ2 Cua: 50%), không về 100% | M4-REGIONS §3.2, §4.2, §5.2 chống kẹt |
+| AC-M4X-11-2 | Cả đội ngã trong phòng boss (cả 5 boss) | Bé thử lại | Phòng đặt lại: boss hồi đầy máu, bé về điểm vào; bé không mất đồ và không mất vàng | PD-404 (thiết kế, đóng BUG-A-02, BUG-T-03) |
+| AC-M4X-11-3 | Công cụ dev `god` bật | Bé ngã trong phòng boss | Ghi nhận: đặt lại phòng vẫn chạy; đây là hộp công cụ test, không phải hành vi game | PD-404 |
 
 ### US-M4X-12 · mỗi vùng 2–5 có nhạc ngày/đêm crossfade 8 giây và đổi nhạc đúng khi vào boss
 
@@ -915,7 +917,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4X-35-1 | Nội dung sau game | Chọn Rồng Nhật Thực Rất khó cấp 50 | Boss có độ khó Rất khó cấp 50; 4 boss còn lại tăng cơ chế, cấp giữ trong khoảng vùng | M4-REGIONS §6.5 |
+| AC-M4X-35-1 | Nội dung sau game | Chọn Rồng Nhật Thực Rất khó cấp 50 | Boss có độ khó Rất khó cấp 50 (HP +10% so với thường); 4 boss còn lại tăng cơ chế (thêm đòn, nghỉ ngắn hơn, báo trước không rút ngắn, HP không đổi), cấp giữ trong khoảng vùng | M4-REGIONS §6.5; PD-406 |
 
 ### US-M4X-36 · mỗi vùng tải tài nguyên riêng theo vùng (lazy load) và gói vùng mới chỉ thêm module + dữ l
 
@@ -938,4 +940,5 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-13 | Sửa AC-M4MINE-09-1, AC-M4SWAMP-09-1/09-2 (số báo trước/nghỉ theo code, theo PD-403); AC-M4X-10-1, AC-M4X-35-1 (độ Khó = thêm đòn, HP thường; Rất khó +10%, theo PD-406); thêm AC-M4X-11-2/11-3 (phòng boss đặt lại khi ngã, theo PD-404) | Celine (BA-1) |
 | v1.00 | 2026-12-13 | Tạo AC cho 130 US của US-M4 v1.00 | Celine (BA-1) |
