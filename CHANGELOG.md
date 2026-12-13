@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: tiêu chí nghiệm thu (AC) Given/When/Then cho 130 user story Vùng 2–5 (252 AC).
 - Tài liệu: chia lại user story cho Vùng 2–5 (130 US, có trạng thái Xong/Dở/Chưa và bằng chứng) + quy ước US chung.
 
 ## [0.3.0] · 2026-11-22
