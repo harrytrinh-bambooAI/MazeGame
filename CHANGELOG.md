@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Làng: Thợ mỏ Đá và người máy Ốc Vít có lõi ngực xám khi còn mắc kẹt, sáng màu cổng vùng (Mỏ xanh cyan, Thành Cổ đồng) khi đã được cứu; lõi đứng yên, không nhấp nháy.
 - Nhiệm vụ: cứu Thợ mỏ Đá (Mỏ) và người máy Thành Cổ giờ được ghi nhận là "đã cứu" (làng biết lõi ngực đã bật, hình sáng lên làm sau) và về làng giao nhiệm vụ tiếp; vật phẩm nhiệm vụ không bán, tự bán hay dùng nhầm được (nút Bán mờ, hiện "🔒 Vật nhiệm vụ" và đọc to).
 - Kiểm thử: chạy giao diện tự động 4 vùng (4/4 đạt) và hình Mỏ; ghi 1 lỗi nhỏ về độ mờ quái ngoài tầm nhìn.
 - Kiểm thử: chạy lại 45 test case tự động của Mỏ Pha Lê sau khi làm xong nội dung vùng (40 đạt, 4 lỗi đã biết).

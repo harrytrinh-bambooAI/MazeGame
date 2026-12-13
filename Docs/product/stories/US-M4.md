@@ -1,5 +1,5 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.13 · 2026-12-13 · Mia (PO-1); S6-a Hank (FE-2); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c Hank (FE-2); S2-d, S3-d, S4-d, S5-d Will (FE-1); S3-a Mason (FE-3); S3-b Sven (FE-4); gộp Ben (TL-1)
+Phiên bản: v1.14 · 2026-12-13 · Mia (PO-1); S6-a Hank (FE-2), hình lõi Will (FE-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c Hank (FE-2); S2-d, S3-d, S4-d, S5-d Will (FE-1); S3-a Mason (FE-3); S3-b Sven (FE-4); gộp Ben (TL-1)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
@@ -157,8 +157,8 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 | US-M4X-20 | Là Bé, tôi muốn đổi 4 Huy hiệu cùng vùng lấy 1 Lõi ngay tại xưởng để có đủ nguyên liệu rèn đồ cao cấp | Xong | `src/domain/commands/craftCommands.ts`; test `src/services/local/economy.test.ts` | M4-REGIONS §6.2; Input §16 |
 | US-M4X-21 | Là Bé, tôi muốn rèn thành công 100% với phí 25% giá tham chiếu, vũ khí có bản riêng từng nghề, giáp/khiên chung màu nghề, công thức là cờ mở vĩnh viễn | Xong | `src/domain/craft/craft.ts`; `src/content/data/recipes.json`; test `src/services/local/craftRegions.test.ts` | M4-REGIONS §6.2; Input §16.3–16.6 |
 | US-M4X-22 | Là Bé, tôi muốn chọn biến thể Tấn công / Chống chịu / Năng lượng khi rèn đồ vùng 2–5 (mặc định theo nghề) để chỉnh đồ hợp lối chơi | Dở | `src/domain/craft/craft.ts`; `src/content/data/itemization.json` | M4-REGIONS §6.2 "biến thể" |
-| US-M4X-23 | Là Bé, tôi muốn cứu Thợ mỏ Đá ở Mỏ (lõi ngực tắt khi mắc kẹt, bật khi được cứu) rồi thấy bác về làng và giao nhiệm vụ mới | Xong | MQ03-01 cấp `npc:da_rescued` (BUG-L8-01); `rescuedFlag` ở `npcs.json`, `npcCoreLit` + `data.core` on/off ở spawn làng (`src/sim/village.ts`); test `src/sim/npcRescue.test.ts` › TC-M4X-23-1/23-2 · S6-a Hank. Hình lõi ngực đọc `data.core`: nợ Will | M4-REGIONS §6.3 |
-| US-M4X-24 | Là Bé, tôi muốn cứu người máy Thành Cổ (Robot Bin / Ốc Vít) rồi thấy nó về làng giao nhiệm vụ mới | Xong | MQ07-03 cấp `npc:ocvit_rescued` (BUG-L8-02); lõi như X-23; về làng MQ07-04 mở; test `src/sim/npcRescue.test.ts` › TC-M4X-24-1 · S6-a Hank. TẠM Ốc Vít thay Robot Bin; hình lõi: nợ Will | M4-REGIONS §6.3; mâu thuẫn tên Robot Bin (code: Ốc Vít) |
+| US-M4X-23 | Là Bé, tôi muốn cứu Thợ mỏ Đá ở Mỏ (lõi ngực tắt khi mắc kẹt, bật khi được cứu) rồi thấy bác về làng và giao nhiệm vụ mới | Xong | MQ03-01 cấp `npc:da_rescued` (BUG-L8-01); `rescuedFlag` ở `npcs.json`, `npcCoreLit` + `data.core` on/off ở spawn làng (`src/sim/village.ts`); test `src/sim/npcRescue.test.ts` › TC-M4X-23-1/23-2 · S6-a Hank. Hình lõi ngực: `src/game/view/npcCore.ts` + `LevelView` (xám ↔ màu cổng vùng, tĩnh), unit `npcCore.test.ts` › TC-M4X-23-1/23-2 · Will | M4-REGIONS §6.3 |
+| US-M4X-24 | Là Bé, tôi muốn cứu người máy Thành Cổ (Robot Bin / Ốc Vít) rồi thấy nó về làng giao nhiệm vụ mới | Xong | MQ07-03 cấp `npc:ocvit_rescued` (BUG-L8-02); lõi như X-23; về làng MQ07-04 mở; test `src/sim/npcRescue.test.ts` › TC-M4X-24-1 · S6-a Hank. TẠM Ốc Vít thay Robot Bin; hình lõi như X-23, unit `npcCore.test.ts` › TC-M4X-24-1 · Will | M4-REGIONS §6.3; mâu thuẫn tên Robot Bin (code: Ốc Vít) |
 | US-M4X-25 | Là Bé, tôi muốn đủ 2 / 4 / 6 món cùng một bộ thì từng mốc hiệu lực kích hoạt cộng dồn (2 món + 4 món + 6 món), phối 2 bộ được, hệ số theo độ hiếm trung bình | Xong | `src/domain/items/equipment.ts`; `src/content/data/sets.json`; test `src/domain/items/items.test.ts` | M4-REGIONS §6.4; Input §12.4 |
 | US-M4X-26 | Là Bé, tôi muốn 6 món bộ có hiệu ứng thật khi chiến đấu (Vệ Binh khiên định kỳ, Lữ Khách Gió đạn xuyên, Tinh Tú sao rơi) và chỉ số phụ (hồi chiêu, giảm mana kỹ năng, hồi mana) | Xong | `src/sim/hero.ts`; `src/domain/items/equipment.ts`; test `src/sim/heroGear.test.ts` | M4-REGIONS §6.4; PROGRESS 2026-10-24 |
 | US-M4X-27 | Là Bé, tôi muốn thấy dải cảnh báo đỏ khi số món bộ rơi qua mốc (6→5, 4→3, 2→1), kể cả khi đổi vũ khí 2 tay tự cất Khiên, và VFX chồng lớp viền/vòng chân/hào quang | Xong (dải cảnh báo; VFX chồng lớp TC-27-2 chưa) | `src/domain/items/setWarning.ts`, `App.warnSetDrop`, `screens.tsx › SetWarning`; unit `setWarning.test.ts › TC-M4X-27-1` (Will S6-d) | M4-REGIONS §6.4 |
@@ -185,6 +185,7 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.14 | 2026-12-13 | X-23/24: hình lõi ngực NPC ở làng (hết nợ Will) | Will (FE-1) |
 | v1.13 | 2026-12-13 | S6-a: US-M4X-13, 15, 23, 24, 31 → Xong + bằng chứng; M4X 28/6/2, tổng 96/29/5 | Hank (FE-2) |
 | v1.12 | 2026-12-13 | Gộp S6-d vào integrate/0.4.0 (sau S3-d2): đếm tính lại bằng script M4X 23/10/3, tổng 91/33/6 | Ben (TL-1) |
 | v1.11 | 2026-12-13 | S6-d: US-M4X-04, 05 Xong; 27 Xong phần dải cảnh báo (VFX chồng lớp chưa) — Will (FE-1); đếm tổng chưa tính lại, chờ Ben khi gộp | Will (FE-1) |
