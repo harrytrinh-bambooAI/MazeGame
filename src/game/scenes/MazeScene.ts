@@ -40,6 +40,7 @@ import { trialAllowed, trialSkillFor } from '../skillTrial';
 import { LevelView } from '../view/LevelView';
 import { PartyMarks } from '../view/partyMarks';
 import { RaceView } from '../view/RaceView';
+import { clearCartLane } from '@/app/raceStore';
 
 export interface MazeSceneData {
   app: App;
@@ -226,6 +227,7 @@ export class MazeScene extends Phaser.Scene {
     const my = TILE * 2.5 * layout.hudK;
     cam.setBounds(-mx, -my, level.grid.w * TILE + mx * 2, level.grid.h * TILE + my * 2);
     cam.startFollow(this.heroView.sprite, false, 0.14, 0.14, 0, 30);
+    this.race?.applyCamera(cam); // sau startFollow (startFollow đặt lại độ lệch)
     cam.setDeadzone(48, 32);
     cam.setBackgroundColor(0x080a12);
     this.feel = new CombatFeel(
@@ -263,11 +265,13 @@ export class MazeScene extends Phaser.Scene {
         this.paused = true;
         this.feel?.release();
         this.input2.clear();
+        clearCartLane();
       }),
       app.bus.on('resume', () => {
         app.logs.log.event('ui.pause', { on: 0 }, this.world.time);
         this.paused = false;
         this.acc = 0;
+        clearCartLane();
       }),
       app.bus.on('levelUp', () => this.onLevelUp()),
       app.bus.on('characterChanged', () => this.refreshStats()),

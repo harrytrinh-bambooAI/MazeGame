@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { newGameByKeyboard } from './helpers';
 
 // US-RACE-07 · B2 🛤️ Xe mỏ tốc hành (Mỏ Pha Lê): chọn đường → xe tự chạy → đổi làn ▲/▼ → về đích → kết quả → lần 2 có bóng ma.
-// Chạy: npx playwright test -c playwright.p3a.config.ts --workers=1 tests/e2e/raceCart.spec.ts (ảnh ở test-results-p3a/shots/).
+// Chạy: npx playwright test -c playwright.agentB.config.ts --workers=1 tests/e2e/raceCart.spec.ts (ảnh ở test-results-p3a/shots/).
 const SHOTS = 'test-results-p3a/shots';
 mkdirSync(SHOTS, { recursive: true });
 test.setTimeout(150_000);

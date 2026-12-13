@@ -60,12 +60,7 @@ export class RaceView {
     this.cart = kind === 'cart' ? ((world.mechs.find((m) => m.id === CARTRUN_ID)?.inst as CartRunInstance | undefined) ?? null) : null;
     this.sfx = new Sfx(scene);
     clearCartLane();
-    if (this.cart) {
-      // Xe chạy nhanh sang phải: đặt anh hùng ở 1/4 trái màn để bé thấy đá phía trước sớm hơn.
-      const cam = scene.cameras.main;
-      cam.setFollowOffset(-(cam.width / cam.zoom) * 0.22, 30);
-      document.body.classList.add('cart-run');
-    }
+    if (this.cart) document.body.classList.add('cart-run');
     const records = raceRecords(levelId);
     const mine = records[char.id];
     if (kind !== 'quick') {
@@ -99,6 +94,11 @@ export class RaceView {
       .setAlpha(0.8)
       .setDepth(DEPTH.fog + 11);
     this.ghosts.push({ track, sprite, tag, atlas: atlas?.replace(/-\d+$/, '') ?? null, mine });
+  }
+
+  /** Gọi SAU `startFollow` (startFollow đặt lại độ lệch): 🛤️ xe chạy sang phải → anh hùng ở ~1/4 trái màn, thấy đá phía trước sớm hơn. */
+  applyCamera(cam: Phaser.Cameras.Scene2D.Camera) {
+    if (this.cart) cam.setFollowOffset(-(cam.width / cam.zoom) * 0.22, 30);
   }
 
   /** Input của bước sim: 🛤️ xe mỏ thêm lệnh đổi làn từ nút ▲/▼ (DOM); đường khác giữ nguyên. */

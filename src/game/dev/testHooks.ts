@@ -67,6 +67,7 @@ export function installTestHooks(app: App, game: Phaser.Game) {
   };
   let bot: Bot | null = null;
   let botScene: MazeScene | null = null;
+  let botWorld: unknown = null;
   const botStep = () => {
     const m = maze();
     if (m && bot) m.input2.override = bot.input();
@@ -113,6 +114,8 @@ export function installTestHooks(app: App, game: Phaser.Game) {
     },
     autoplay: (on) => {
       const m = maze();
+      // Bot đang chạy trên đúng màn này: giữ nguyên (tạo Bot mới giữa chừng làm lệch đường đi → thời gian đua không lặp lại được).
+      if (on && m && bot && botScene === m && botWorld === m.world) return;
       botScene?.events.off('prestep', botStep);
       bot = null;
       if (!on || !m) {
@@ -120,6 +123,7 @@ export function installTestHooks(app: App, game: Phaser.Game) {
         return;
       }
       bot = new Bot(m.world);
+      botWorld = m.world;
       botScene = m;
       m.events.on('prestep', botStep);
     },

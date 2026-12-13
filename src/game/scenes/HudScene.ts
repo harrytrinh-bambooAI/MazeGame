@@ -9,6 +9,7 @@ import { pendingRitual } from '@/domain/character/skills';
 import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
+import { raceKindOf } from '@/domain/race';
 import { touchActive, onTouchDetected } from '@/app/touch';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { frameSource } from '../assets/AssetLoader';
@@ -17,6 +18,17 @@ import { HUD_SHORTCUTS } from '../input/actions';
 import { COLORS, FONT, FONT_TITLE, LAYOUT_EVENT, RES, VIEW_H, ZOOM, layout } from '../config';
 import { CLASS_GLYPH, SEAT_COLORS } from '../view/partyMarks';
 import type { MazeScene } from './MazeScene';
+
+/** Màn đua cố định (không tính "Nhanh" — đó là mê cung thật, vẫn cần mục tiêu tìm cổng). */
+const isRaceTrack = (levelId: string) => {
+  const k = raceKindOf(levelId);
+  return k === 'race' || k === 'trap' || k === 'cart';
+};
+/** Mục tiêu ngắn trong màn đua (icon trước). */
+function raceObjective(levelId: string): string | null {
+  const k = raceKindOf(levelId);
+  return k === 'cart' ? '🛤️ Né đá → 🏁' : k === 'trap' ? '⚡ Canh nhịp → 🏁' : k === 'race' ? '🏁 Về đích' : null;
+}
 
 interface HudData {
   app: App;
@@ -738,7 +750,8 @@ export class HudScene extends Phaser.Scene {
     const g = this.clockIcon.clear();
     const cx = this.compact ? this.objPanel.x - this.objPanel.width + 22 : this.W - this.R - 298;
     const cy = this.clockY;
-    if (!w.hasDayNight) {
+    // Màn đua (🏁 / ⚡ / 🛤️) không cần ngày/đêm — đồng hồ đua ở lớp DOM.
+    if (!w.hasDayNight || isRaceTrack(w.level.id)) {
       this.clockText.setText('');
       return;
     }
@@ -921,7 +934,7 @@ export class HudScene extends Phaser.Scene {
     this.updateSkillSlots();
     if (this.maze.party) this.updateParty();
 
-    const lines = [`▸ ${w.mainObjective()}`];
+    const lines = [`▸ ${raceObjective(w.level.id) ?? w.mainObjective()}`];
     let lastStory = '';
     for (const q of w.quests) {
       const done = q.step === 'Hoàn thành!';

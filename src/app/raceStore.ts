@@ -133,10 +133,17 @@ export const raceLive: Store<RaceLive> = createStore<RaceLive>({ levelId: null, 
  * Không lưu, không gửi đi đâu.
  */
 const laneQueue: number[] = [];
+/** Lúc bấm gần nhất (đồng hồ trình duyệt — chỉ lớp app, sim không thấy): lệnh cũ hơn 300 ms bị bỏ (bấm lúc Tạm dừng / mở bản đồ). */
+let laneAt = 0;
+const LANE_TTL_MS = 300;
+const nowMs = () => globalThis.performance?.now() ?? 0;
 export function queueCartLane(dir: -1 | 1) {
+  if (nowMs() - laneAt > LANE_TTL_MS) laneQueue.length = 0;
+  laneAt = nowMs();
   if (laneQueue.length < 8) laneQueue.push(dir, 0);
 }
 export function takeCartLane(): number | undefined {
+  if (laneQueue.length && nowMs() - laneAt > LANE_TTL_MS) laneQueue.length = 0;
   return laneQueue.shift();
 }
 export function clearCartLane() {
