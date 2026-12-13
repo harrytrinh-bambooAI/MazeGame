@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: 19 test case lô 1 chuyển sang "Tự động", trỏ tới tệp và tên ca test.
 - Kiểm thử: thêm test tự động cho 19 test case lô 1 (mở vùng, rơi đồ, rèn, nhiệm vụ, gói kỹ năng, xe mỏ, điểm an toàn); phát hiện 2 lỗi nghi ngờ (vùng kế mở ngay khi hạ boss, điểm an toàn chưa chặn đòn).
 - Tài liệu: test case cho luật boss đặt lại theo pha và khiên với đòn rơi xuống chân.
 - Tài liệu: kế hoạch viết test tự động cho 129 test case chưa có test (9 lô).
