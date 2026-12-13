@@ -15,6 +15,8 @@ const RecordSchema = z.object({
   ms: z.number().int().nonnegative(),
   /** Huy chương tốt nhất 1–3 (đường đua) hoặc 1 = đạt mục tiêu 3 phút ("Nhanh"). */
   medal: z.number().int().min(0).max(3).optional(),
+  /** 🛤️ Xe mỏ: pha lê của lượt kỷ lục (trang trí). */
+  gems: z.number().int().nonnegative().max(999).optional(),
   /** Bóng ma đã mã hóa (`GhostRecorder.encode`); "Nhanh" không có. */
   ghost: z.array(z.number().int()).max(4000).optional(),
   /** Nghề + giới (để vẽ bóng ma đúng hình). */
@@ -67,6 +69,8 @@ export interface RaceFinish {
   ghost?: number[];
   cls?: string;
   g?: 'm' | 'f';
+  /** 🛤️ Xe mỏ: pha lê nhặt được lượt này. */
+  gems?: number;
 }
 
 export interface RaceOutcome {
@@ -79,6 +83,8 @@ export interface RaceOutcome {
   newBest: boolean;
   /** "Nhanh": về trong 3 phút. */
   inGoal: boolean;
+  /** 🛤️ Xe mỏ: pha lê nhặt được lượt này. */
+  gems?: number;
 }
 
 /** Ghi lượt về đích: giữ thời gian + bóng ma tốt nhất của nhân vật; trả kết quả để màn kết quả hiển thị. */
@@ -86,14 +92,14 @@ export function recordRaceFinish(r: RaceFinish): RaceOutcome {
   const key = raceKey(r.levelId);
   const inGoal = r.kind === 'quick' ? r.ms <= QUICK_GOAL_MS : true;
   const medal = r.kind === 'quick' ? (inGoal ? 1 : 0) : raceMedal(r.ms, r.parMs, r.kind);
-  const out: RaceOutcome = { levelId: r.levelId, kind: r.kind, ms: r.ms, medal, newBest: false, inGoal };
+  const out: RaceOutcome = { levelId: r.levelId, kind: r.kind, ms: r.ms, medal, newBest: false, inGoal, ...(r.gems !== undefined ? { gems: r.gems } : {}) };
   if (!key) return out;
   const f = load();
   const track = (f.tracks[key] ??= {});
   const prev = track[r.charId];
   out.prevBest = prev?.ms;
   out.newBest = !prev || r.ms < prev.ms;
-  const best = out.newBest ? { ms: r.ms, ...(r.ghost ? { ghost: r.ghost } : {}), ...(r.cls ? { cls: r.cls } : {}), ...(r.g ? { g: r.g } : {}) } : prev!;
+  const best = out.newBest ? { ms: r.ms, ...(r.ghost ? { ghost: r.ghost } : {}), ...(r.cls ? { cls: r.cls } : {}), ...(r.g ? { g: r.g } : {}), ...(r.gems !== undefined ? { gems: r.gems } : {}) } : prev!;
   track[r.charId] = { ...best, medal: Math.max(prev?.medal ?? 0, medal), runs: (prev?.runs ?? 0) + 1 };
   // Cắt bớt: giữ nhân vật nhanh nhất trên đường; bỏ khóa cũ nhất khi quá nhiều.
   const ids = Object.keys(track).sort((a, b) => track[a]!.ms - track[b]!.ms);
@@ -116,6 +122,30 @@ export interface RaceLive {
   ghosts: number;
   /** Kết quả lượt vừa xong (đường đua: hiện bảng kết quả; "Nhanh": hiện tem trên màn thắng). */
   result: RaceOutcome | null;
+  /** 🛤️ Xe mỏ: số pha lê đã nhặt trong lượt (trang trí). */
+  gems?: number;
 }
 
 export const raceLive: Store<RaceLive> = createStore<RaceLive>({ levelId: null, kind: null, ms: 0, goalMs: 0, ghosts: 0, result: null });
+
+/**
+ * 🛤️ Xe mỏ: nút ▲/▼ (DOM) xếp lệnh đổi làn; game lấy mỗi bước sim một lệnh (xen một bước 0 để chạm nhanh 2 lần = 2 làn).
+ * Không lưu, không gửi đi đâu.
+ */
+const laneQueue: number[] = [];
+/** Lúc bấm gần nhất (đồng hồ trình duyệt — chỉ lớp app, sim không thấy): lệnh cũ hơn 300 ms bị bỏ (bấm lúc Tạm dừng / mở bản đồ). */
+let laneAt = 0;
+const LANE_TTL_MS = 300;
+const nowMs = () => globalThis.performance?.now() ?? 0;
+export function queueCartLane(dir: -1 | 1) {
+  if (nowMs() - laneAt > LANE_TTL_MS) laneQueue.length = 0;
+  laneAt = nowMs();
+  if (laneQueue.length < 8) laneQueue.push(dir, 0);
+}
+export function takeCartLane(): number | undefined {
+  if (laneQueue.length && nowMs() - laneAt > LANE_TTL_MS) laneQueue.length = 0;
+  return laneQueue.shift();
+}
+export function clearCartLane() {
+  laneQueue.length = 0;
+}

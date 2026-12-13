@@ -373,6 +373,12 @@ export class World {
         }
         return this.grid.isSolid(tx, ty);
       };
+    const drivers = this.mechs.map((m) => m.inst).filter((m) => m.heroDrive);
+    if (drivers.length)
+      this.heroDrive = (h, input, dt) => {
+        for (const m of drivers) if (m.heroDrive!(this, h, input, dt)) return true;
+        return false;
+      };
     this.computePool();
     this.refreshFlow(true);
     this.quests = (level.quests ?? []).map(newQuestState);
@@ -391,7 +397,7 @@ export class World {
       // Phòng boss luôn sáng — trẻ phải thấy rõ đòn và cột để nấp.
       ...level.spawns.filter((s) => s.kind === 'boss').map((s) => ({ pos: center(s), radius: 9 })),
     ]);
-    if (level.regionId === 'village') this.vision.lightAll();
+    if (level.regionId === 'village' || this.mechs.some((m) => m.inst.lightAll)) this.vision.lightAll();
     this.updateVision();
   }
 
@@ -705,6 +711,8 @@ export class World {
       return;
     }
     if (h.removed) return;
+    // Xe mỏ tốc hành: cơ chế lái thay (chỉ đổi làn) — màn khác không có `heroDrive`.
+    if (this.heroDrive?.(h, input, dt)) return;
     h.mana = Math.min(h.maxMana, h.mana + (h.manaRegen * dt) / 1000);
     // Lệnh Giúp (cạnh lên) — chỉ có nghĩa trong đội.
     if (input.help && this.partyN > 1) this.applyHelp(h, input.help.target, input.help.healPct);
@@ -1258,6 +1266,9 @@ export class World {
       this.emit({ type: 'strike', x: st.x, y: st.y, radius: st.r, fx: st.fx });
     }
   }
+
+  /** Cơ chế tự lái anh hùng (xe mỏ tốc hành); vắng = di chuyển thường. */
+  private heroDrive?: (h: Hero, input: HeroInput, dt: number) => boolean;
 
   /** Luật ô đặc riêng của anh hùng `h` (đường nhiều lớp, tầng theo TỪNG bé); undefined = lưới thường. */
   private heroSolid?: (h: Hero, tx: number, ty: number) => boolean;
