@@ -53,10 +53,11 @@ const PROMPT: Record<string, string> = {
   mcart: 'Nhấn E · đẩy xe mỏ (đứng sát xe = ngồi lên)',
   mswitch: 'Nhấn E · đổi bộ ghi (đèn cam = nhánh xe sẽ đi)',
   mreset: 'Nhấn E · đưa xe mỏ về đầu ray',
+  crate: 'Nhấn E · đẩy hộp lên băng chuyền (hộp đè công tắc mở cửa)',
 };
 
 /** Nhãn ngắn trên nút E cảm ứng theo loại vật tương tác. */
-const E_LABEL: Record<string, string> = { chest: 'Mở', door: 'Mở', exit: 'Ra', npc: 'Nói', hlever: 'Gạt', rlever: 'Gạt', mswitch: 'Gạt', mcart: 'Đẩy', lmirror: 'Xoay', rotor: 'Xoay', bgap_fix: 'Lắp' };
+const E_LABEL: Record<string, string> = { chest: 'Mở', door: 'Mở', exit: 'Ra', npc: 'Nói', hlever: 'Gạt', rlever: 'Gạt', mswitch: 'Gạt', mcart: 'Đẩy', crate: 'Đẩy', lmirror: 'Xoay', rotor: 'Xoay', bgap_fix: 'Lắp' };
 
 const HINT_MSG = ['Đã tắt gợi ý.', 'Gợi ý 1: nhắc mục tiêu.', 'Gợi ý 2: đánh dấu nơi cần tới trên bản đồ nhỏ.', 'Gợi ý 3: mũi tên chỉ hướng đi.'];
 

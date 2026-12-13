@@ -57,6 +57,8 @@ export class KnightBoss extends PatternBoss {
 
   override clip(): BossClip {
     if (this.state === 'kneel') return { name: 'stunned', facing: 'down' };
+    // US-M4GEAR-19: thanh tẩy xong → quỳ cắm kiếm (dáng quỳ, mặt nhìn xuống), không đổ gục như boss khác. Chỉ để vẽ.
+    if (this.state === 'defeated') return { name: 'stunned', facing: 'down' };
     return super.clip();
   }
 

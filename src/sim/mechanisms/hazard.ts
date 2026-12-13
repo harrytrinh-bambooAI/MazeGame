@@ -18,7 +18,7 @@ export const HAZARDS: Record<string, { cycleMs: number; warnMs: number; radius?:
 };
 
 export interface HazardInstance extends MechanismInstance {
-  list: { id: string; pos: Vec; kind: string; phase: number; dir: Vec; cycle: number; struck: number; off: boolean }[];
+  list: { id: string; pos: Vec; kind: string; phase: number; dir: Vec; cycle: number; struck: number; off: boolean; offBy?: string }[];
   levers: { spawn: import('../level').Spawn; target: string }[];
 }
 
@@ -36,6 +36,8 @@ registerMechanism({
       dir: { x: Number(s.data?.dx ?? 1), y: Number(s.data?.dy ?? 0) },
       cycle: -1,
       struck: -1,
+      // Hành lang bẫy (US-M4GEAR-21): bẫy tắt khi cơ cấu nhiệm vụ `offBy` đã làm xong (suy từ questDone → lưu/khôi phục sẵn).
+      ...(s.data?.offBy !== undefined ? { offBy: String(s.data.offBy) } : {}),
     }));
     const shapeOf = (hz: (typeof list)[number]): TelegraphShape => {
       const P = HAZARDS[hz.kind] ?? HAZARDS['rockfall']!;
@@ -67,6 +69,11 @@ registerMechanism({
       },
       update(w: World) {
         for (const hz of list) {
+          if (!hz.off && hz.offBy !== undefined && w.questDone.has(hz.offBy)) {
+            hz.off = true;
+            w.clearDangers(hz);
+            w.emit({ type: 'bossFx', fx: 'lever_off', x: hz.pos.x, y: hz.pos.y });
+          }
           if (hz.off) continue;
           const P = HAZARDS[hz.kind] ?? HAZARDS['rockfall']!;
           const t = w.time + hz.phase;

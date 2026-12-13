@@ -33,6 +33,18 @@ export interface QuestPlan {
   ambush?: number;
   /** Theo dấu: số dấu giả (US-M4SWAMP-21). */
   fakes?: number;
+  /** Bước "visit": nhãn từng vật xoay vòng (Hành lang bẫy Khó: 2 loại cơ cấu) — US-M4GEAR-21. */
+  marks?: string[];
+  /** Bước "visit": số vật thêm ngoài `target` (chọn đường: làm đủ `target` trong số đó là xong). */
+  extra?: number;
+  /** Bước "visit": ưu tiên ô lớn có ≥ N lối vào (cổng cần bảo vệ nhiều hướng) — US-M4GEAR-20. */
+  junction?: number;
+  /** Bước "visit" cuối hành lang: chỉ số (trong nhóm) bước có cơ cấu bẫy → mỗi cơ cấu gắn một bẫy vùng trên lối tới đây. */
+  trapsOf?: string;
+  /** Bước "defeat" giữ cổng: số đợt, số lối vào quanh cổng (bước `after[0]`), luân phiên lối theo đợt — US-M4GEAR-20. */
+  waves?: number;
+  lanes?: number;
+  rotate?: boolean;
 }
 
 export interface QuestState extends QuestPlan {
@@ -55,14 +67,25 @@ export interface QuestPlaceCtx {
   /** Đặt vật thể nhiệm vụ ở giữa ô lớn. */
   put(kind: Spawn['kind'], cell: number, extra?: Partial<Spawn>): Spawn;
   /** Xếp quái canh / tinh anh vào ô lớn. */
-  guard(cell: number, count: number, opts?: { guardOf?: string; elite?: boolean }): void;
+  guard(cell: number, count: number, opts?: { guardOf?: string; elite?: boolean; wave?: number; lane?: number }): void;
   /** Số lối ra của ô lớn (1 = ngõ cụt). */
   deg(c: number): number;
   /** Khoảng cách (ô lớn) từ xuất phát. */
   dist(c: number): number;
   /** Khoảng cách tới lối thoát. */
   exitDist: number;
+  /** Ô lớn kề (nối thông) với ô c. */
+  near(c: number): number[];
+  /** Ô lớn còn trống (chưa có vật/xuất phát/lối thoát/chìa/rương). */
+  free(c: number): boolean;
+  /** Ô lớn chứa các vật đã đặt của bước `questId`. */
+  placed(questId: string): { spawn: Spawn; cell: number }[];
+  /** Vùng của mê cung (bẫy theo vùng). */
+  regionId: string;
 }
+
+/** Bẫy vùng gắn cơ cấu của Hành lang bẫy (US-M4GEAR-21). Rừng không có bẫy chu kỳ → cơ cấu không gắn bẫy. */
+export const QUEST_TRAP: Readonly<Record<string, string>> = { crystal_mine: 'rockfall', mist_swamp: 'geyser', gear_citadel: 'piston', sun_moon_castle: 'sunbeam' };
 
 /** Logic một mẫu nhiệm vụ: nhận sự kiện liên quan spawn của nó, trả true nếu tiến độ đổi. */
 export interface QuestLogic {
@@ -223,7 +246,24 @@ registerQuestLogic('st_clue', {
 registerQuestLogic('st_visit', {
   targetKey: '',
   place(ctx, q) {
-    for (const c of ctx.spread(q.target)) ctx.put('beacon', c, { data: { label: q.goal, mark: q.mark ?? 'visit' } });
+    const n = q.target + (q.extra ?? 0);
+    const prefer = q.junction ? (c: number) => ctx.deg(c) >= q.junction! : q.trapsOf ? (c: number) => ctx.dist(c) >= 3 : undefined;
+    const cells = ctx.spread(n, prefer);
+    cells.forEach((c, i) => ctx.put('beacon', c, { data: { label: q.goal, mark: q.marks?.[i % q.marks.length] ?? q.mark ?? 'visit' } }));
+    // Cuối hành lang bẫy: mỗi cơ cấu của bước `trapsOf` gắn một bẫy vùng đặt trên lối từ cuối hành lang lùi về xuất phát.
+    const variant = QUEST_TRAP[ctx.regionId];
+    if (!q.trapsOf || !variant || cells[0] === undefined) return;
+    const mechs = ctx.placed(q.trapsOf).map((p) => p.spawn);
+    let c = cells[0];
+    let k = 0;
+    for (let guard = 0; guard < 12 && k < mechs.length; guard++) {
+      const back = ctx.near(c).find((x) => ctx.dist(x) === ctx.dist(c) - 1);
+      if (back === undefined || ctx.dist(back) === 0) break;
+      c = back;
+      if (!ctx.free(c)) continue;
+      ctx.put('hazard', c, { questId: undefined, data: { variant, phase: (k % 2) * 1500, dx: 1, dy: 0, offBy: mechs[k]!.id, trap: 1 } });
+      k++;
+    }
   },
   pending: (q, spawns, done) => mine(q, spawns, 'beacon').filter((s) => !done.has(s.id)),
   on(q, h, spawn, ctx) {
@@ -239,7 +279,22 @@ registerQuestLogic('st_defeat', {
   targetKey: '',
   placesGuards: true,
   place(ctx, q) {
-    for (const c of ctx.spread(q.target, (c) => ctx.dist(c) > 0)) ctx.guard(c, 1);
+    const gate = q.waves && q.after?.[0] ? ctx.placed(q.after[0])[0]?.cell : undefined;
+    if (gate === undefined) {
+      for (const c of ctx.spread(q.target, (c) => ctx.dist(c) > 0)) ctx.guard(c, 1);
+      return;
+    }
+    // Giữ cổng (US-M4GEAR-20): quái chia đợt, đứng ở các ô lớn kề cổng (lối vào); đợt sau chỉ xuất hiện khi đợt trước bị hạ hết.
+    // Lối vào: ô kề cổng, xa xuất phát trước (quái từ ngoài kéo vào); ít lối hơn `lanes` thì dùng lại.
+    const ways = ctx.near(gate).filter((c) => ctx.dist(c) > 0).sort((a, b) => ctx.dist(b) - ctx.dist(a) || a - b);
+    const lanes = ways.slice(0, Math.max(1, q.lanes ?? 1));
+    if (lanes.length === 0) lanes.push(gate);
+    const waves = Math.max(1, Math.min(q.waves ?? 1, q.target));
+    for (let i = 0; i < q.target; i++) {
+      const wave = Math.floor((i * waves) / q.target) + 1;
+      const lane = q.rotate ? (wave - 1) % lanes.length : i % lanes.length;
+      ctx.guard(lanes[lane]!, 1, { wave, lane });
+    }
   },
   pending: (q, spawns, done) => spawns.filter((s) => s.questId === q.id && s.kind === 'enemy' && !done.has(s.id)),
   on(q, h, spawn, ctx) {
@@ -459,6 +514,11 @@ export function buildQuestPlans(content: import('@/content').Content, specs: Que
         ...(st.goal !== undefined ? { goalState: st.goal } : {}),
         ...(st.ambush ? { ambush: st.ambush } : {}),
         ...(st.fakes ? { fakes: st.fakes } : {}),
+        ...(st.marks ? { marks: st.marks } : {}),
+        ...(st.extra ? { extra: st.extra } : {}),
+        ...(st.junction ? { junction: st.junction } : {}),
+        ...(st.trapsOf !== undefined ? { trapsOf: `${gid}s${st.trapsOf + 1}` } : {}),
+        ...(st.waves ? { waves: st.waves, lanes: st.lanes ?? 1, ...(st.rotate ? { rotate: true } : {}) } : {}),
         group: { id: gid, templateId: t.id },
       }));
     }

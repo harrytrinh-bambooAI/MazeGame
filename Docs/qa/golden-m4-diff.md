@@ -198,10 +198,57 @@ Lý do / story đã duyệt / Ben soát / dòng PD: S4-a Mason (FE-3) · lần 2
 
 Lý do / story đã duyệt / Ben soát / dòng PD: S5-b US-M4CASTLE-16 (nón Hơi Thở giữ 0,8 s, BUG-L7-01: vùng cam còn 0,8 s nên bot né khác → lệch từ mốc 1) + US-M4CASTLE-19 (thanh tẩy: +1 bossFx `pillar_lit` Đèn Trụ cuối thắp); số khung không đổi, frozen không đổi · Ben soát: ✅ 21:05 — baseline.json chỉ đổi đúng 2 id (32 id so theo id), lock + scenarios.ts 0 diff, golden 35/35 + frozen-guard xanh trên code đã gộp; dragon.ts: nón giữ qua `warn(…, lingerMs=800)` → vùng cam ở lại nên bot né khác ngay lần phun đầu (giải thích lệch từ mốc 1), sát thương khi giữ khoá bằng iframes, reset ở `onPhase`/`onReset`; `bossFx` +1 = `pillar_lit` (`onDefeated`), đổi tên `beam` → `breath` không đổi số đếm; không gọi rng mới · dòng PD: PD-446
 
+## 2026-12-13 21:13 · golden:update-m4 citadel-gen-mage-bot citadel-gen-guardian-bot
+
+- `citadel-gen-mage-bot`: 15 trường đổi
+  - hashes: 36 mốc → 36 mốc, lệch 36 mốc, đầu tiên mốc 0
+  - final: e8b59bfd → 16a54b49
+  - summary.events.blocked: 5 → 7
+  - summary.events.bossFx: - → 2
+  - summary.events.enemyAttack: 10 → 11
+  - summary.events.enemyFx: 11 → 12
+  - summary.events.heroHurt: 7 → 6
+  - summary.events.heroShot: 70 → 71
+  - summary.events.heroShotGone: 70 → 71
+  - summary.events.heroStep: 234 → 230
+  - summary.events.projectileFired: 9 → 6
+  - summary.events.projectileGone: 9 → 6
+  - summary.events.skillCast: 15 → 17
+  - summary.events.strike: 13 → 14
+  - summary.events.telegraph: 27 → 28
+- `citadel-gen-guardian-bot`: 23 trường đổi
+  - hashes: 36 mốc → 36 mốc, lệch 36 mốc, đầu tiên mốc 0
+  - final: 6b2860d0 → 977af5b
+  - summary.events.blocked: 1 → 5
+  - summary.events.bossFx: - → 2
+  - summary.events.enemyAttack: 28 → 27
+  - summary.events.enemyDefeated: 13 → 21
+  - summary.events.enemyFx: 29 → 55
+  - summary.events.enemyHit: 52 → 83
+  - summary.events.heroAttack: 72 → 95
+  - summary.events.heroBlock: 7 → 16
+  - summary.events.heroHurt: 6 → 7
+  - summary.events.heroShot: 4 → 9
+  - summary.events.heroShotGone: 3 → 9
+  - summary.events.heroStep: 235 → 236
+  - summary.events.keyTaken: - → 1
+  - summary.events.projectileFired: 48 → 15
+  - summary.events.projectileGone: 48 → 15
+  - summary.events.safeEntered: 3 → 1
+  - summary.events.shieldOn: 12 → 10
+  - summary.events.skillCast: 12 → 11
+  - summary.events.strike: 32 → 30
+  - summary.events.telegraph: 70 → 68
+  - summary.events.wallShift: 1081 → 1085
+
+Lý do / story đã duyệt / Ben soát / dòng PD: S4-c US-M4GEAR-06 (AC-06-3, BUG-L5-01): bộ trang trí Thành Cổ mới (đăng ký SAU các bộ cũ, RNG cũ giữ nguyên) đặt hộp + 3 ô băng + công tắc sàn, cửa ngõ cụt có rương → 2 kịch bản gen đổi từ mốc 0 (ô băng/hộp làm đổi chỗ quái thường); `bossFx` +2 = `crate_push` + `plate_open` (bot đẩy hộp, cửa mở). Hợp đồng giữ cổng/hành lang bẫy (GEAR-20/21) không đổi golden (kịch bản không có hợp đồng). Frozen 14 + 19 kịch bản M4 khác (cả citadel-story-escort-bot, boss-citadel-guardian) y hệt; golden 35/35 · Ben soát: _(chờ)_ · dòng PD: _(chờ)_
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.11 | 2026-12-13 | Gộp B8 S4-b+c: điền "Ben soát" + PD-447 cho mục citadel-gen ×2 | Ben (TL-1) |
 | v1.10 | 2026-12-13 | Gộp B7 S3-c: điền "Ben soát" + PD-439 cho mục Đầm ×3 (20:48) | Ben (TL-1) |
+| v1.10 (nhánh S4-bc) | 2026-12-13 | S4-c: tạo lại citadel-gen-mage-bot, citadel-gen-guardian-bot (hộp trên băng chuyền GEAR-06) | Mason (FE-3) |
 | v1.09 | 2026-12-13 | Gộp S5-b: điền "Ben soát" + PD-446 cho mục boss-castle (20:51) | Ben (TL-1) |
 | v1.08 | 2026-12-13 | Mục S5-b boss-castle-ranger + boss-castle-guardian-hard (nón hơi thở giữ 0,8 s, Đèn Trụ thắp; CASTLE-16/19) | Sven (FE-4) |
 | v1.07 | 2026-12-13 | Gộp S4-a: điền "Ben soát" + PD-438 cho 2 mục citadel (20:08, 20:36) | Ben (TL-1) |

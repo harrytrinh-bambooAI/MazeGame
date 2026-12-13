@@ -4,7 +4,8 @@ import { skillsFor } from '@/domain/character/skills';
 import { bossArena } from './bossArenas';
 import { Bot } from './bot';
 import { Tile, TILE } from './grid';
-import { villageNpcs } from './village';
+import { villageLevel, villageNpcs } from './village';
+import { MECH_KNIGHT } from './boss/regionBosses';
 import { World } from './world';
 
 const content = getContent();
@@ -233,12 +234,30 @@ describe('Lô 6 · Hiệp Sĩ Máy — phòng, 3 pha, thanh tẩy', () => {
 });
 
 describe('Lô 6 · Hiệp Sĩ Máy ở lại làm NPC hộ vệ', () => {
-  // BUG? AC-M4GEAR-19-2: npcs.json chưa có NPC Hiệp Sĩ (requires `boss:mech_knight`) → làng không đổi sau thanh tẩy.
-  it.fails('TC-M4GEAR-19-2 · BUG? sau thanh tẩy, làng có NPC hộ vệ Hiệp Sĩ Máy (chỉ khi có cờ boss:mech_knight)', () => {
+  // S4-b (BUG-L6-02 đã sửa): npcs.json có NPC Hiệp Sĩ hộ vệ cạnh cổng Thành Cổ (requires `boss:mech_knight`).
+  it('TC-M4GEAR-19-2 · sau thanh tẩy, làng có NPC hộ vệ Hiệp Sĩ Máy (chỉ khi có cờ boss:mech_knight)', () => {
     const regions = ['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'];
     const before = villageNpcs(content, { unlockedRegions: regions, flags: {} }).map((n) => n.id);
     const after = villageNpcs(content, { unlockedRegions: regions, flags: { 'boss:mech_knight': true } });
     const knight = after.filter((n) => !before.includes(n.id) && n.requires === 'boss:mech_knight');
     expect(knight).toHaveLength(1);
+    // Đứng cạnh cổng vùng Thành Cổ (hộ vệ cổng), trên ô sàn của làng.
+    const lv = villageLevel(content, { unlockedRegions: regions, flags: { 'boss:mech_knight': true } });
+    const gate = lv.spawns.find((s) => s.id === 'gate_gear_citadel')!;
+    const npc = lv.spawns.find((s) => s.npcId === knight[0]!.id)!;
+    expect(Math.hypot(npc.tx - gate.tx, npc.ty - gate.ty)).toBeLessThanOrEqual(2);
+    expect(lv.grid.get(npc.tx, npc.ty)).toBe(Tile.Floor);
+  });
+
+  it('TC-M4GEAR-19-1 · thanh tẩy xong: Hiệp Sĩ quỳ cắm kiếm (dáng quỳ nhìn xuống), có màu cyan thanh tẩy', () => {
+    const w = world();
+    const b = w.boss!;
+    expect(MECH_KNIGHT.purifyTint).toBeDefined();
+    b.hp = 1;
+    b.phase = 3;
+    b.set('kneel', w.time, 60_000);
+    for (let i = 0; i < 20 && b.alive; i++) b.takeHit(w, 9_999);
+    expect(b.alive).toBe(false);
+    expect(b.clip()).toMatchObject({ name: 'stunned', facing: 'down' });
   });
 });

@@ -12,6 +12,7 @@
   { "id": "mushroom", "name": "Nấm Lò Phản Ứng", "role": "Trạm lọc sương · Đầm Lầy Sương", "label": "Trạm lọc", "service": "region", "region": "mist_swamp", "requires": "boss:giant_mushroom", "at": [25, 15] },
   { "id": "mien", "storyId": "mien", "name": "Miên", "role": "Trạm tiếp tế Đầm Lầy", "label": "Nhiệm vụ vùng", "service": "region", "region": "mist_swamp", "at": [23, 16] },
   { "id": "ocvit", "storyId": "ocvit", "name": "Ốc Vít", "role": "Người máy Thành Cổ", "label": "Nhiệm vụ vùng", "service": "region", "region": "gear_citadel", "rescuedFlag": "npc:ocvit_rescued", "at": [9, 16] },
+  { "id": "knight", "name": "Hiệp Sĩ Máy", "role": "Hộ vệ cổng làng · Thành Cổ Bánh Răng", "label": "Hộ vệ", "service": "region", "region": "gear_citadel", "requires": "boss:mech_knight", "at": [5, 16] },
   { "id": "guardian", "storyId": "guardian", "name": "Người Giữ Lối", "role": "Lâu Đài Nhật Nguyệt", "label": "Nhiệm vụ vùng", "service": "region", "region": "sun_moon_castle", "at": [3, 5] },
   { "id": "titach", "storyId": "titach", "name": "Tí Tách", "role": "Đốm sáng đồng hành", "label": "", "service": "none" }
 ]

@@ -581,6 +581,18 @@ export const StoryStageSchema = z.object({
   guards: z.number().int().min(0).optional(),
   /** Loại điểm tương tác (nhãn/biểu tượng): lever, latch, station, post, mirror… */
   mark: z.string().optional(),
+  /** Bước visit: nhãn từng vật xoay vòng (Hành lang bẫy Khó: 2 loại cơ cấu) — US-M4GEAR-21. */
+  marks: z.array(z.string()).min(1).optional(),
+  /** Bước visit: số vật thêm ngoài target (chọn đường, làm đủ target là xong). */
+  extra: z.number().int().min(0).optional(),
+  /** Bước visit: ưu tiên ô lớn có ≥ N lối vào (cổng cần bảo vệ) — US-M4GEAR-20. */
+  junction: z.number().int().min(1).optional(),
+  /** Bước visit cuối hành lang: chỉ số bước có cơ cấu bẫy (mỗi cơ cấu gắn một bẫy vùng trên lối tới đây). */
+  trapsOf: z.number().int().min(0).optional(),
+  /** Bước defeat giữ cổng: số đợt quái (đợt sau xuất hiện khi đợt trước hạ hết), số lối vào quanh cổng, luân phiên lối theo đợt. */
+  waves: z.number().int().min(1).optional(),
+  lanes: z.number().int().min(1).optional(),
+  rotate: z.boolean().optional(),
   /** Bước xoay: số nấc mỗi vật (gương 4, ghi ray 2, mặt số 16…). */
   states: z.number().int().min(2).max(24).optional(),
   /** Bước xoay: nấc đích cố định (vd mặt số ô 13); vắng = mỗi vật một đích theo ký hiệu. */
