@@ -628,6 +628,13 @@ kbd {
   flex-direction: column;
   gap: 8px;
 }
+/* BUG-H-17: khung cuộn riêng trong .detail.split, nút hành động nằm ngoài khung */
+.detail-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-height: 0;
+}
 .detail h3 {
   font-size: 1.3em;
 }
@@ -2225,6 +2232,18 @@ body.touch-on .toasts {
     position: sticky;
     bottom: 0;
     margin: 6px 0 8px;
+  }
+  .detail-col.pane > .detail.split {
+    overflow: hidden;
+  }
+  .detail.split > .detail-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .detail.split > .btn.actions {
+    position: static;
+    flex: none;
   }
 }
 /* Căn cứ có 5 tab: màn hẹp thì ẩn tên nhân vật để hàng tab + vàng + nút Về vừa một dòng */

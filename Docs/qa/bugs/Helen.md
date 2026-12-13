@@ -1,5 +1,5 @@
 # Bug · Helen (QT-1) · P6A Hộ vệ 6 map
-Phiên bản: v1.07 · 2026-12-13 · Helen (QT-1)
+Phiên bản: v1.08 · 2026-12-13 · Helen (QT-1)
 
 Khuôn: `BUG-H-nn | TC | map | nghề | bước | mong đợi | thực tế | ảnh | mức`. Ảnh ở `test-results-p6a-helen/` (từ `Docs/qa/bugs/` là `../../../test-results-p6a-helen/`). Số liệu gốc và cách đo ở `Docs/qa/OBSERVE-HoVe.md`.
 
@@ -21,6 +21,7 @@ Khuôn: `BUG-H-nn | TC | map | nghề | bước | mong đợi | thực tế | �
 | BUG-H-14 | TC-M4X-35 (dòng 🔒 Rất khó) | Lâu Đài, màn Hành trình | Hero bất kỳ, 667×375 | Chọn "Rất khó", vùng Lâu Đài, nhìn thẻ boss | Dòng 🔒 đọc hết | Bị cắt "· 🔒 Rấ…" (chung kẹp 2 dòng với mô tả) | test-results-helen/ (P6G-cross §5) | nhỏ · **Đã sửa, chờ QA** (Will FE-1, nhánh `fix/m4-ui-sizes`): dòng 🔒 tách riêng, điện thoại ghi "🔒 Rất khó: hạ Rồng trước" (đủ câu ở title), mô tả rút 1 dòng; đo 667×375 + 932×430: không cắt (18/18 px), thẻ boss 93 px trong màn (`tests/e2e/uisizes_m4.spec.ts`) |
 | BUG-H-15 | TC-M4X-22 (icon biến thể rèn) | Căn cứ › Xưởng | Hộ vệ, 667×375 | Chọn công thức, nhìn 3 chip biến thể | Chip ≥ 44 px, không đè | Chip 41–43 px; khối chỉ số đè chip "Năng lượng" | craft-variant-667x375.png | nhỏ · **Đã sửa, chờ QA** (Will FE-1, `fix/m4-ui-sizes`): chip 44/44/44 px ở 2 cỡ, hàng chip không co, giao nhau với khối chỉ số = 0 |
 | BUG-H-16 | (Hành trình, nút ≥ 44 px) | Màn Hành trình | Hero bất kỳ, điện thoại ngang | Đo tab Mê cung/Cốt truyện, chip độ khó/vùng | ≥ 44 px | Tab 40 px, chip 33 px | (P6G-cross §5) | nhỏ · **Đã sửa, chờ QA** (Will FE-1, `fix/m4-ui-sizes`): tab, chip độ khó/vùng, 🏁/👥, ◀ đều ≥ 44 px (đo 44) ở 667×375 + 932×430; không cuộn dọc |
+| BUG-H-17 | (Xưởng rèn, nút ≥ 44 px) | Căn cứ › Xưởng | Hero bất kỳ, 667×375 | Chọn công thức, nhìn nút "Chế tạo" | Nút không đè chữ | Nút "Chế tạo" dính đáy đè dòng chỉ số cuối | — | thấp · **Đã sửa, chờ QA** (Will FE-1, `fix/m4-ui-sizes-2`): nội dung cuộn trong khung riêng, nút nằm dưới khung; đo 667×375 + 932×430: giao nhau nút–khung = 0, nút–dòng chỉ số cuối = 0, nút cao 60 px, không cuộn trang (`tests/e2e/uisizes_m4.spec.ts`) |
 
 ## Cập nhật P6B (2026-12-13) · kết luận BUG-H-01 / BUG-H-02
 
@@ -31,6 +32,7 @@ Khuôn: `BUG-H-nn | TC | map | nghề | bước | mong đợi | thực tế | �
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.08 | 2026-12-13 | +BUG-H-17 (nút Chế tạo đè dòng chỉ số) → Đã sửa, chờ QA | Will (FE-1) |
 | v1.07 | 2026-12-13 | +BUG-H-14/15/16 (từ P6G-cross §5) → Đã sửa, chờ QA | Will (FE-1) |
 | v1.06 | 2026-12-13 | BUG-H-13 → Đã sửa, chờ QA | Will (FE-1) |
 | v1.05 | 2026-12-13 | +BUG-H-12 (nhạc boss Thành Cổ), BUG-H-13 (cơ cấu bẫy trước khi gạt bị dấu "!" che) từ S4-QA e2e | Helen (QT-1) |

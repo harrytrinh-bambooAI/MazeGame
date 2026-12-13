@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Xưởng rèn trên điện thoại: nút "Chế tạo" không còn che dòng chỉ số cuối (chi tiết cuộn riêng, nút luôn ở dưới).
 - Màn điện thoại: dòng 🔒 "Rất khó" ở thẻ boss Rồng hiện gọn không bị cắt; nút ở màn Hành trình và 3 nút biến thể ở Xưởng rèn to đủ để chạm (≥ 44 px), không bị chữ chỉ số đè.
 - Lâu Đài: đánh Rồng mà sau 2 vòng tia chưa xoay gương nào thì gương gần bé nhất sáng lên gợi ý. Thêm kiểm tự động: mật mã cổ ở Mỏ/Thành Cổ, Bảo vệ cổng / Vượt hành lang ở Rừng, phòng boss đặt lại khi cả đội ngã (GĐ1 về đầy máu, GĐ3 về mốc GĐ3) và một bé ngã thì được cứu, boss giữ máu.
 - QC: chạy thử màn hình thật (e2e) xuyên vùng: tiến trình vùng, ban đêm, rương chọn 1 đạt; nhiệm vụ phụ vẫn lỗi cũ; ghi 3 lỗi nhỏ về chữ bị cắt và nút nhỏ ở màn điện thoại.

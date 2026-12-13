@@ -878,36 +878,39 @@ function CraftTab({ app }: { app: App }) {
       </section>
       <DetailCol compact={compact} open={!!sel} onClose={() => setSelId(null)} empty="Chọn công thức để xem nguyên liệu và kết quả trước khi chế tạo.">
         {sel && (
-          <div class="detail">
-            <h3 style={{ color: app.content.rarityById.get(sel.output.rarity)!.color }}>{itemName(app.content, sel.output)}</h3>
-            <RarityBadge content={app.content} rarity={sel.output.rarity} />
-            <p class="muted">
-              Cấp yêu cầu {sel.output.level} · {sel.canWear ? 'bạn mặc được' : `chưa mặc được (bạn cấp ${c.level})`}
-            </p>
-            <div class="row wrap craft-variants" data-testid="craft-variants">
-              {Object.entries(app.content.itemization.craftVariants).map(([id, v]) => (
-                <button key={id} class={`chip ${(variant ?? app.content.itemization.defaultVariant[c.classId]) === id ? 'selected' : ''}`} data-nav data-testid={`craft-variant-${id}`} onClick={() => setVariant(id)}>
-                  {VARIANT_ICON[id] ? <Icon atlas={VARIANT_ICON[id].atlas} frame={VARIANT_ICON[id].frame} size={22} /> : null} {v.name}
-                </button>
-              ))}
-            </div>
-            <StatsBlock app={app} item={sel.output} />
-            <h4>Nguyên liệu</h4>
-            <ul class="stats-list">
-              {sel.materials.map((m) => (
-                <li key={m.materialId} class={m.have >= m.need ? '' : 'missing'}>
-                  <span>{m.name}</span>
-                  <b>
-                    {m.have} / {m.need}
-                  </b>
+          <div class="detail split">
+            {/* BUG-H-17: nội dung cuộn trong khung riêng, nút Chế tạo nằm dưới khung (không đè dòng chỉ số cuối). */}
+            <div class="detail-scroll" data-testid="craft-detail-scroll">
+              <h3 style={{ color: app.content.rarityById.get(sel.output.rarity)!.color }}>{itemName(app.content, sel.output)}</h3>
+              <RarityBadge content={app.content} rarity={sel.output.rarity} />
+              <p class="muted">
+                Cấp yêu cầu {sel.output.level} · {sel.canWear ? 'bạn mặc được' : `chưa mặc được (bạn cấp ${c.level})`}
+              </p>
+              <div class="row wrap craft-variants" data-testid="craft-variants">
+                {Object.entries(app.content.itemization.craftVariants).map(([id, v]) => (
+                  <button key={id} class={`chip ${(variant ?? app.content.itemization.defaultVariant[c.classId]) === id ? 'selected' : ''}`} data-nav data-testid={`craft-variant-${id}`} onClick={() => setVariant(id)}>
+                    {VARIANT_ICON[id] ? <Icon atlas={VARIANT_ICON[id].atlas} frame={VARIANT_ICON[id].frame} size={22} /> : null} {v.name}
+                  </button>
+                ))}
+              </div>
+              <StatsBlock app={app} item={sel.output} />
+              <h4>Nguyên liệu</h4>
+              <ul class="stats-list">
+                {sel.materials.map((m) => (
+                  <li key={m.materialId} class={m.have >= m.need ? '' : 'missing'}>
+                    <span>{m.name}</span>
+                    <b>
+                      {m.have} / {m.need}
+                    </b>
+                  </li>
+                ))}
+                <li class={sel.enoughGold ? '' : 'missing'}>
+                  <span>Phí</span>
+                  <b>{fmt(sel.fee)} vàng</b>
                 </li>
-              ))}
-              <li class={sel.enoughGold ? '' : 'missing'}>
-                <span>Phí</span>
-                <b>{fmt(sel.fee)} vàng</b>
-              </li>
-            </ul>
-            {!sel.enoughMaterials && <p class="warn">Còn thiếu nguyên liệu — đánh boss vùng hoặc đổi huy hiệu tại xưởng.</p>}
+              </ul>
+              {!sel.enoughMaterials && <p class="warn">Còn thiếu nguyên liệu — đánh boss vùng hoặc đổi huy hiệu tại xưởng.</p>}
+            </div>
             <button
               class="btn primary actions"
               data-nav

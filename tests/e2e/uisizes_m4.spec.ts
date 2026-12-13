@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { newGameByKeyboard } from './helpers';
 
 // BUG-H-14/15/16 (Helen.md): dòng 🔒 Rồng Rất khó không cắt, chip biến thể rèn ≥ 44 px không bị khối chỉ số đè,
-// tab/chip màn Hành trình ≥ 44 px; không cuộn dọc. Ảnh: test-results-uisizes/.
+// tab/chip màn Hành trình ≥ 44 px; BUG-H-17 nút Chế tạo không đè dòng chỉ số cuối; không cuộn dọc. Ảnh: test-results-uisizes/.
 mkdirSync('test-results-uisizes', { recursive: true });
 test.setTimeout(120_000);
 test.use({ actionTimeout: 15_000, hasTouch: true, isMobile: true });
@@ -85,6 +85,35 @@ for (const { w, h } of SIZES) {
       console.log(`[${w}x${h}] craft chips h`, hs.join('/'), 'stats y', Math.round(sb.y));
       expect(await noScroll(page)).toBe(true);
       await page.screenshot({ path: `test-results-uisizes/craft-variant-${w}x${h}.png` });
+    });
+
+    test('BUG-H-17 · Xưởng rèn: nút Chế tạo ≥ 44 px, không đè dòng chỉ số cuối', async ({ page }) => {
+      await newGameByKeyboard(page, 'Ui');
+      await page.evaluate(async () => {
+        const app = window.__mca!.app;
+        const id = app.store.get().charId!;
+        await app.cmd('dev.grant', { exp: 20000, gold: 5000, flags: ['workshop_unlocked', 'recipe:moss_weapon'], stacks: { 'mat:moss_shard': 30 } });
+        await app.openBase(id, 'craft');
+      });
+      await page.locator('[data-testid=recipes] .item-line').first().click();
+      const btn = page.getByTestId('craft');
+      await expect(btn).toBeVisible();
+      const scroller = page.getByTestId('craft-detail-scroll');
+      const lastStat = page.locator('[data-testid=craft-variants] + * li').last();
+      const bb = (await btn.boundingBox())!;
+      // Ở đầu khung (chưa cuộn) và sau khi cuộn tới dòng chỉ số cuối: giao nhau = 0.
+      const top = overlap(bb, (await scroller.boundingBox())!);
+      await lastStat.scrollIntoViewIfNeeded();
+      const lb = (await lastStat.boundingBox())!;
+      const bb2 = (await btn.boundingBox())!;
+      const after = overlap(bb2, lb);
+      console.log(`[${w}x${h}] craft btn`, `${Math.round(bb.width)}x${Math.round(bb.height)} y${Math.round(bb.y)}`, 'giao khung', top, 'giao dòng cuối', after, await lastStat.textContent());
+      expect(top).toBe(0);
+      expect(after).toBe(0);
+      expect(bb.height).toBeGreaterThanOrEqual(44);
+      expect(bb.y + bb.height).toBeLessThanOrEqual(h + 1);
+      expect(await noScroll(page)).toBe(true);
+      await page.screenshot({ path: `test-results-uisizes/craft-button-${w}x${h}.png` });
     });
   });
 }
