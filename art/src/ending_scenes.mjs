@@ -15,6 +15,9 @@ const H = 270;
 /** Đỉnh dải núi chứa Đèn Trụ (y) và vị trí 5 trụ. */
 const RIDGE_Y = 112;
 const PILLAR_X = [48, 136, 240, 344, 432];
+/** Vùng an toàn (BUG-H-19): màn 932×430 phủ kín cắt ~24 px trên/dưới; chấm tiến độ + nút Bỏ qua nằm ở đáy
+ * → chân/bóng boss, nhân vật, pet đặt trên y ≤ 228; góc phải-dưới (x ≥ 437, y ≥ 215) để trống cho nút Bỏ qua. */
+const FEET_Y = 214;
 
 /** Bộ dựng SVG chữ nhật (lib.Svg chỉ vuông). */
 class Scene {
@@ -248,10 +251,10 @@ function regionScene(id, i) {
   s.add(PILLAR_X.map((x, j) => pillar(s, x, RIDGE_Y + (j === 2 ? 0 : 6), j <= i, j === i)));
   // Nền đất trước + quầng thanh tẩy sau boss.
   s.add(path(`M-10 ${H + 10} L-10 214 Q120 196 240 204 Q360 212 490 196 L490 ${H + 10} Z`, s.vgrad([[0, R.ground[0]], [1, R.ground[1]]]), { sw: 3 }));
-  s.add(s.glow(240, 168, 96, '#FFE9A8', 0.6, 80), s.glow(240, 168, 52, R.accent, 0.35));
-  s.add(ellipse(240, 236, 70, 10, C.ink, { op: 0.35 }));
+  s.add(s.glow(240, FEET_Y - 66, 96, '#FFE9A8', 0.6, 80), s.glow(240, FEET_Y - 66, 52, R.accent, 0.35));
+  s.add(ellipse(240, FEET_Y - 2, 70, 8, C.ink, { op: 0.35 }));
   const boss = spriteInner(`sprites/${R.boss}/idle_down/00.svg`, `${id}b-`, [['#FF4D2E', C.cyan], ['#8A2BE2', '#FFD23F']]);
-  s.add(placeSprite(boss, 240, 238, R.k));
+  s.add(placeSprite(boss, 240, FEET_Y, R.k));
   s.add(R.front(s));
   s.add(vignette(s));
   return String(s);
@@ -281,14 +284,15 @@ function greetScene() {
     ['mage_f', 330, 'kem'],
   ];
   for (const [h, x, p] of heroes) {
-    s.add(s.glow(x, 160, 56, mix('#FFF4C2', C.cyan, 0.3), 0.55), ellipse(x, 232, 34, 7, C.ink, { op: 0.4 }));
-    s.add(placeSprite(spriteInner(`sprites/${h}/levelup_down/05.svg`, `${p}-`), x, 234, 1.55));
+    s.add(s.glow(x, 144, 56, mix('#FFF4C2', C.cyan, 0.3), 0.55), ellipse(x, 216, 34, 7, C.ink, { op: 0.4 }));
+    s.add(placeSprite(spriteInner(`sprites/${h}/levelup_down/05.svg`, `${p}-`), x, 218, 1.55));
   }
-  // Pet hàng trước.
-  const pets = [['pet_fox', 46], ['pet_turtle', 98], ['pet_drone', 386], ['pet_titach', 436]];
-  for (const [p, x] of pets) {
-    s.add(ellipse(x, 262, 20, 4, C.ink, { op: 0.4 }));
-    s.add(placeSprite(spriteInner(`sprites/${p}/idle_down/00.svg`, `${p}-`), x, 262, 0.95, x > 240));
+  // Pet hàng trước (chân y 226, trên chấm tiến độ); ong Ti Tách bay lơ lửng (chân y 190) để góc phải-dưới trống cho nút Bỏ qua.
+  const pets = [['pet_fox', 46, 226], ['pet_turtle', 98, 226], ['pet_drone', 386, 226], ['pet_titach', 432, 190]];
+  for (const [p, x, y] of pets) {
+    const fly = y < 208; // bóng của pet bay rơi xuống mặt cỏ, nhỏ và nhạt hơn
+    s.add(ellipse(x, fly ? 206 : y, fly ? 12 : 20, fly ? 3 : 4, C.ink, { op: fly ? 0.25 : 0.4 }));
+    s.add(placeSprite(spriteInner(`sprites/${p}/idle_down/00.svg`, `${p}-`), x, y, 0.95, x > 240));
   }
   s.add(motes(s, 24, 71, C.gold, 20, 200));
   s.add(vignette(s));

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Cảnh kết thúc: boss, Bơ/Sữa/Kem và thú cưng được dời lên cao trong tranh nên ở điện thoại màn dài (932×430) không còn bị cắt chân; chấm tiến độ và nút Bỏ qua không che ai nữa, ong Ti Tách bay lơ lửng ở góc phải (H-19).
 - QA kiểm lại bằng font thật: nút Chế tạo 48 px một dòng (chữ/nền 6,99:1) và nút Bỏ qua cảnh kết rõ, bấm được ở 667×375 và 932×430 (H-17, H-18 đạt); 6 tranh cảnh kết đúng thứ tự, không chữ trong tranh, có/không giảm chuyển động đều đạt; ghi nhận bản 932×430 cắt chân boss/pet ở đáy tranh (H-19, nhẹ).
 - Xưởng rèn: nút Chế tạo gọn một dòng (⚒ Chế tạo ✓ 100%), cao 48 px thay vì 110 px trên điện thoại nhỏ, chữ tối trên nền cam rõ ràng; nút Bỏ qua cảnh kết có nền tối viền trắng, biểu tượng ⏭ trắng dễ thấy (H-18).
 - Cảnh kết thúc có 6 tranh vẽ thật: 5 vùng sáng lại với boss đã hiền và Đèn Trụ sáng dần 1→5, tranh chào cuối có Bơ, Sữa, Kem cùng 4 thú cưng (X-33).
