@@ -129,6 +129,22 @@
         "side"
       ],
       "frames": 6
+    },
+    "moon_orb": {
+      "fps": 10,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "moon_orb_night": {
+      "fps": 10,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
     }
   }
 }

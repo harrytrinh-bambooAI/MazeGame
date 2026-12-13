@@ -6,7 +6,7 @@ import { shotPose } from './shotPose';
 import type { HeroShot, Projectile } from '@/sim/world';
 import { COLORS, DEPTH, FONT, RES } from '../config';
 import { ParticleBudget } from './juice';
-import { CASTLE_FX, isMoonOrb, moonOrbLook, moonTrail, mouthAt, mouthGlow, resetRing, slideMarks, turnRingAlpha } from './castleFx';
+import { CASTLE_FX, isMoonOrb, moonOrbClip, moonOrbLook, moonTrail, mouthAt, mouthGlow, resetRing, slideMarks, turnRingAlpha } from './castleFx';
 import { SWAMP_FX, burstParticle, chargeFill, chargeRadius, shieldArc, shieldFlashAlpha, sporeTrail } from './swampFx';
 
 interface TelegraphFx {
@@ -433,14 +433,15 @@ export class FxView {
     const alive = new Set<number>();
     for (const p of list) {
       alive.add(p.id);
-      if (isMoonOrb(p.fx)) {
+      // Cầu trăng: có clip atlas (PD-455) → sprite như đạn riêng bên dưới; thiếu → vẽ đồ họa dự phòng.
+      if (isMoonOrb(p.fx) && !this.scene.anims.exists(moonOrbClip(p.fx!))) {
         this.moonOrb(p, alpha);
         continue;
       }
       let s = this.projectiles.get(p.id);
       if (!s) {
         // Đạn riêng quái vùng 2–5 (mảnh pha lê, đinh tán): clip fx_enemies, xoay theo hướng bay.
-        const own = p.fx ? `fx_enemies.${p.fx === 'spore' ? 'spore_ball' : p.fx}.side` : null;
+        const own = p.fx ? `fx_enemies.${p.fx === 'spore' ? 'spore_ball' : p.fx}.side` : null; // gồm moon_orb / moon_orb_night
         if (own && this.scene.anims.exists(own)) {
           s = this.scene.add.sprite(0, 0, 'fx_enemies').play(own).setScale(1 / RES);
           s.setData('own', true);
@@ -452,7 +453,8 @@ export class FxView {
         // Khung neo y=112, viên đạn ở y=64 → xoay theo hướng bay thật, bù neo để đạn trùng tâm va chạm.
         const q = shotPose(p.vel.x, p.vel.y, p.prev.x + (p.pos.x - p.prev.x) * alpha, p.prev.y + (p.pos.y - p.prev.y) * alpha - 20);
         s.setRotation(q.rot).setFlipY(q.flipY).setPosition(q.x, q.y);
-        s.setDepth(DEPTH.actors + p.pos.y);
+        // Cầu trăng vẽ trên lớp sương/tối (DEPTH.fx) để thấy trong đêm, như bản đồ họa.
+        s.setDepth(isMoonOrb(p.fx) ? DEPTH.fx : DEPTH.actors + p.pos.y);
         continue;
       }
       if (!s) {
@@ -500,7 +502,7 @@ export class FxView {
   }
 
   /** Cầu trăng Long Phun Nguyệt (AC-M4CASTLE-10): vệt cyan + quầng + lõi trắng ở độ cao miệng (y − 24); đêm quầng to/sáng hơn.
-   *  Vẽ trên lớp sương/tối (DEPTH.fx) để thấy trong đêm. Không art riêng → đồ họa (cần Art). Tĩnh theo đạn, không nhấp nháy. */
+   *  Vẽ trên lớp sương/tối (DEPTH.fx) để thấy trong đêm. Dự phòng khi thiếu clip atlas `fx_enemies.moon_orb*`. Tĩnh theo đạn, không nhấp nháy. */
   private moonOrb(p: Projectile, alpha: number) {
     let g = this.trails.get(p.id);
     if (!g) {

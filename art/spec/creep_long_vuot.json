@@ -1,0 +1,85 @@
+{
+  "atlas": "creep_long_vuot",
+  "bundle": "sun_moon_castle",
+  "clips": {
+    "idle": {
+      "fps": 10,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4
+    },
+    "move": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 6
+    },
+    "telegraph": {
+      "fps": 4,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4
+    },
+    "attack": {
+      "fps": 7,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 4,
+      "events": {
+        "1": "hit"
+      }
+    },
+    "hurt": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 2
+    },
+    "defeat": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 6
+    },
+    "transform": {
+      "fps": 10,
+      "loop": false,
+      "facings": [
+        "down"
+      ],
+      "frames": 6
+    },
+    "turn": {
+      "fps": 4,
+      "loop": true,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 2
+    }
+  }
+}

@@ -19,7 +19,7 @@ const CLIPS = {
   transform: { fps: 10, loop: false, frames: 6, facings: ['down'] },
 };
 
-function poseFor(clip, i) {
+function poseFor(clip, i, n = 3) {
   const p = { bob: 0, phase: null, crouch: 0, eye: 1, eyeBig: 0, charge: 0, lunge: 0, flash: false, open: 0, bolt: false, punch: 0 };
   if (clip === 'idle') {
     p.bob = [0, 1, 2, 1][i];
@@ -28,10 +28,10 @@ function poseFor(clip, i) {
     p.phase = (i / 6) * Math.PI * 2;
     p.bob = [0, 1.5, 0.5, 0, 1.5, 0.5][i];
   } else if (clip === 'telegraph') {
-    p.crouch = (i + 1) / 3;
-    p.eyeBig = (i + 1) / 3;
-    p.charge = (i + 1) / 3;
-    p.lunge = (-2 * (i + 1)) / 3;
+    p.crouch = (i + 1) / n;
+    p.eyeBig = (i + 1) / n;
+    p.charge = (i + 1) / n;
+    p.lunge = (-2 * (i + 1)) / n;
   } else if (clip === 'attack') {
     p.lunge = [8, 14, 10, 3][i];
     p.crouch = [0.4, 0, 0.1, 0.2][i];
@@ -54,6 +54,8 @@ const REGION = {
   crystal_mine: { main: '#5E6A8A', mainD: '#3B4560', mainHi: '#8C97AD', dark: '#262E45', accent: C.cyan, accent2: '#B266FF', motif: 'crystal' },
   mist_swamp: { main: '#6B2A5E', mainD: '#4A1D42', mainHi: '#8C97AD', dark: '#232A45', accent: '#FF4D8D', accent2: '#C99BFF', motif: 'mushroom' },
   gear_citadel: { main: '#5B6478', mainD: '#3E4656', mainHi: '#B87333', dark: '#232A45', accent: '#FFD23F', accent2: '#B87333', motif: 'clockwork' },
+  // Long Vuốt Thép (PD-455): thép xanh + vuốt vàng kim, mào rồng vàng; thân to bè, nhún thấp.
+  claw_steel: { main: '#7E95B8', mainD: '#4C6189', mainHi: '#C3D2E8', dark: '#1F2A44', accent: '#FFD23F', accent2: '#2DE2FF', motif: 'dragon', claws: true },
   sun_moon_castle: { main: '#E6E9F5', mainD: '#AEB4CF', mainHi: '#E6B84A', dark: '#2B1E6B', accent: '#FFD23F', accent2: '#C9B6FF', motif: 'dragon' },
 };
 
@@ -127,7 +129,24 @@ function body(s, P, role, facing, p) {
   out.push(polyline([[cx - 8, top + 24], [cx - 4, top + 28], [cx - 8, top + 32]], C.toxic, 2.5));
   // Tay theo vai trò
   const punch = p.punch * 10;
-  if (role === 'melee') {
+  if (role === 'melee' && P.claws) {
+    // Vuốt vàng kim: bàn tay thép + 3 móc cong; nhún thì vuốt bấm xuống đất, vồ thì vươn ra trước.
+    const GOLD = '#FFD23F';
+    const GOLD_D = '#B8860B';
+    const hand = (x, y, dir, reach) => {
+      const o = [poly(ngon(x, y, 7, 6), P.mainD, { sw: 3 })];
+      for (let k = -1; k <= 1; k++) {
+        const bx = x + dir * 4;
+        const by = y + k * 4;
+        o.push(path(`M${bx} ${by - 2} Q${bx + dir * (10 + reach)} ${by - 4 + k * 2} ${bx + dir * (14 + reach)} ${by + 6 + k * 2} L${bx + dir * 2} ${by + 2}Z`, k === 0 ? GOLD : GOLD_D, { sw: 2 }));
+      }
+      return o.join('');
+    };
+    const dig = p.crouch * 8;
+    if (side) out.push(rect(cx + 4, top + 10, 14 + punch, 8, P.mainD, { sw: 3 }), hand(cx + 22 + punch, top + 14 + dig, 1, punch * 0.6));
+    else if (back) out.push(hand(cx - tw - 6, top + 18, -1, 0), hand(cx + tw + 6, top + 18, 1, 0));
+    else out.push(hand(cx - tw - 6, top + 18 + dig - punch * 0.6, -1, punch * 0.4), hand(cx + tw + 6, top + 18 + dig - punch * 0.6, 1, punch * 0.4));
+  } else if (role === 'melee') {
     // nắm đấm to (đấm ra trước khi tấn công)
     const fist = (x, y, big) => poly(ngon(x, y, big, 8, -90, big * 0.9), P.mainHi === '#B87333' ? P.main : P.mainHi, { sw: 3 });
     if (side) out.push(rect(cx + 6, top + 10, 14 + punch, 8, P.mainD, { sw: 3 }), fist(cx + 24 + punch, top + 14, 9));
@@ -180,9 +199,15 @@ function body(s, P, role, facing, p) {
 const WHITE_KEYS = ['main', 'mainD', 'mainHi', 'dark'];
 const flashPal = (P) => Object.fromEntries(Object.entries(P).map(([k, v]) => [k, WHITE_KEYS.includes(k) ? '#FFFFFF' : v]));
 
-function frame(P, role, facing, clip, i) {
+function frame(P, role, facing, clip, i, n = 3) {
   const s = new Svg(128);
-  const p = poseFor(clip, i);
+  const p = clip === 'turn' ? poseFor('idle', 0) : poseFor(clip, i, n);
+  if (clip === 'turn') {
+    // Quay đầu sau cú vồ (sơ hở): thân hơi chúi, mắt mờ, xả hơi nóng hai bên — Bé đánh ngay.
+    p.crouch = 0.35;
+    p.eye = i === 0 ? 0.5 : 0.3;
+    p.bob = i;
+  }
   if (role !== 'shield') p.open = 0;
   const pal = p.flash ? flashPal(P) : P;
   const l = facing === 'side' ? p.lunge : 0;
@@ -191,6 +216,21 @@ function frame(P, role, facing, clip, i) {
   s.add(g(tr, body(s, pal, role, facing, p)));
   if (p.bolt) s.add(polyline(bolt(56, 74, 74, 86, 3, 3, i + 1), p.flash ? C.cyan : C.white, 2));
   if (clip === 'attack' && i === 1) s.add(s.glow(facing === 'side' ? 104 : 64, facing === 'side' ? 76 : 100, 16, P.accent, 0.6));
+  if (P.claws && clip === 'attack' && i >= 2) {
+    // Trượt sau cú vồ: tia lửa vàng + vạch cào dưới chân, phía sau hướng lao.
+    const fx = facing === 'side' ? CX + p.lunge * 0.8 - 18 : CX;
+    for (let k = 0; k < 3; k++) {
+      const yy = GROUND - 2 - k * 4;
+      s.add(line(fx - 26 + k * 3, yy, fx - 6 + k * 3, yy, '#FFD23F', 2.5, { op: i === 2 ? 0.9 : 0.5 }));
+    }
+    for (let k = 0; k < 4; k++) s.add(poly(star(fx - 14 + k * 7, GROUND - 10 - (k % 2) * 6, 4, 1.2, 4, k * 20), C.white, { sw: 0, op: i === 2 ? 0.9 : 0.5 }));
+  }
+  if (clip === 'turn') {
+    for (const sx of [-1, 1]) {
+      const x = CX + sx * 30;
+      s.add(gOp(0.55 - i * 0.15, circle(x, 58 - i * 6, 6 + i * 2, '#DDE6F5'), circle(x + sx * 6, 50 - i * 8, 4 + i * 2, '#DDE6F5')));
+    }
+  }
   return s;
 }
 
@@ -266,21 +306,33 @@ const CREEPS = [
   ['nam_den', 'mist_swamp', 'support'],
   ['tho_van_oc', 'gear_citadel', 'support'],
   ['xa_long', 'sun_moon_castle', 'support'],
+  // Long Vuốt Thép (claw_pounce, PD-455): thân cận chiến + vuốt vàng; clip riêng bên dưới (CLAW_CLIPS).
+  ['long_vuot', 'sun_moon_castle', 'melee', 'claw_steel'],
 ];
 
+/** Long Vuốt Thép: telegraph = nhún 4 khung (khớp CLAW_CROUCH_FRAMES, telegraphMs 1000 → 4 fps), attack = vồ 2 khung + trượt 2 khung
+ *  (activeMs 600), turn = quay đầu/thở sơ hở (state recover). Còn lại như quái thường. */
+const CLAW_CLIPS = {
+  ...CLIPS,
+  telegraph: { fps: 4, loop: false, frames: 4, facings: ['down', 'side', 'up'] },
+  attack: { fps: 7, loop: false, frames: 4, facings: ['down', 'side', 'up'], events: { 1: 'hit' } },
+  turn: { fps: 4, loop: true, frames: 2, facings: ['down', 'side', 'up'] },
+};
+
 let total = 0;
-for (const [id, region, role] of CREEPS) {
+for (const [id, region, role, pal] of CREEPS) {
   const atlas = `creep_${id}`;
-  const P = REGION[region];
+  const P = REGION[pal ?? region];
+  const CLIPS_OF = P.claws ? CLAW_CLIPS : CLIPS;
   const root = `sprites/${atlas}`;
   cleanDir(root);
   const clips = {};
-  for (const [clip, def] of Object.entries(CLIPS)) {
+  for (const [clip, def] of Object.entries(CLIPS_OF)) {
     clips[clip] = { fps: def.fps, loop: def.loop, facings: def.facings, frames: def.frames, ...(def.events ? { events: { ...def.events } } : {}) };
     if (role === 'ranged' && clip === 'attack') clips[clip].events = { 1: 'release' };
     for (const facing of def.facings) {
       for (let i = 0; i < def.frames; i++) {
-        const svg = clip === 'defeat' ? defeatFrame(P, role, i) : clip === 'transform' ? transformFrame(P, role, i) : frame(P, role, facing, clip, i);
+        const svg = clip === 'defeat' ? defeatFrame(P, role, i) : clip === 'transform' ? transformFrame(P, role, i) : frame(P, role, facing, clip, i, def.frames);
         writeArt(`${root}/${clip}_${facing}/${nn(i)}.svg`, String(svg));
         total++;
       }

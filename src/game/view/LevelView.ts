@@ -167,7 +167,7 @@ export class LevelView {
           .setDepth(DEPTH.actors + p.y - 1);
       }
       const atlas = `npc_${n.npcId}`;
-      // Hiệp Sĩ Máy (US-M4GEAR-19): chưa có atlas npc_knight → vẽ hình đồng + mắt cyan (đã thanh tẩy), không dùng khối tạm.
+      // Hiệp Sĩ Máy (US-M4GEAR-19): có atlas npc_knight (PD-455) → sprite như NPC khác; thiếu → vẽ hình đồng + mắt cyan (dự phòng).
       if (n.npcId === 'knight' && !this.scene.textures.exists(atlas)) {
         paintShapes(this.scene.add.graphics().setDepth(DEPTH.actors + p.y), knightNpcShapes(p.x, p.y + 16));
         this.label(p.x, p.y - 60, npcLabel, region?.gateColor ?? '#FFFFFF');

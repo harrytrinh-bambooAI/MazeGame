@@ -1,6 +1,6 @@
 // Logic hình thuần cho quái + gương Lâu Đài Nhật Nguyệt (S5-a+c phần hình, không Phaser → test được). Chỉ đọc sự kiện sim:
-// - Long Vuốt Thép `long_vuot` (hành vi `claw_pounce`): chưa có atlas riêng (cần Art) → dùng atlas Long Giáp tô THÉP XANH
-//   + vuốt vàng kim vẽ bằng đồ họa; enemyFx `claw_crouch` (nhún 4 khung), `claw_slide` (vệt cào vàng), `claw_turn`
+// - Long Vuốt Thép `long_vuot` (hành vi `claw_pounce`): atlas riêng `creep_long_vuot` (PD-455: nhún 4 khung, vồ/trượt, quay đầu);
+//   thiếu atlas → dự phòng: atlas Long Giáp tô THÉP XANH + vuốt vàng kim vẽ bằng đồ họa; enemyFx `claw_crouch` (nhún 4 khung), `claw_slide` (vệt cào vàng), `claw_turn`
 //   (vòng ngắm cyan dưới chân + mũi tên xuống: "đánh ngay!").
 // - Long Phun Nguyệt: đạn `moon_orb` (cầu trăng có vệt cyan), `moon_orb_night` (quầng to/sáng hơn), enemyFx `mouth_glow`.
 // - Gương bấm E đặt lại: bossFx `mirror_reset` → vòng vàng co về gương + cung mũi tên ↺ cyan.
@@ -36,8 +36,16 @@ export const CASTLE_FX = {
 
 export type Dot = { x: number; y: number; r: number; alpha: number };
 
-/** Diện mạo riêng theo id quái (chỉ quái Lâu Đài cần vẽ thêm). null = vẽ như cũ. */
-export function enemyLook(id: string): { tint: number; claws: boolean } | null {
+/** Atlas vẽ quái: có atlas riêng `creep_<id>` đã nạp (vd Long Vuốt Thép đang mượn Long Giáp trong dữ liệu) thì dùng, không thì `def.atlas`.
+ *  Chỉ đổi hình — dữ liệu sim (enemies.json) giữ nguyên. */
+export function enemyAtlas(def: { id: string; atlas: string | null }, exists: (key: string) => boolean): string | null {
+  const own = `creep_${def.id}`;
+  return own !== def.atlas && (exists(own) || exists(`${own}-0`)) ? own : def.atlas;
+}
+
+/** Diện mạo riêng theo id quái (chỉ quái Lâu Đài cần vẽ thêm). null = vẽ như cũ. `ownAtlas` = đã có atlas riêng → art tự có màu/vuốt/nhún. */
+export function enemyLook(id: string, ownAtlas = false): { tint: number; claws: boolean } | null {
+  if (ownAtlas) return null;
   return id === 'long_vuot' ? { tint: CASTLE_FX.clawTint, claws: true } : null;
 }
 
@@ -97,6 +105,9 @@ export function turnRingAlpha(t: number, ms: number): number {
 }
 
 export const isMoonOrb = (fx: string | undefined) => fx === 'moon_orb' || fx === 'moon_orb_night';
+
+/** Clip atlas cầu trăng (fx_enemies, PD-455): `moon_orb` / `moon_orb_night`. Thiếu clip → FxView vẽ đồ họa dự phòng. */
+export const moonOrbClip = (fx: string) => `fx_enemies.${fx}.side`;
 
 /** Cầu trăng: lõi trắng + quầng cyan; đêm quầng to và đậm hơn (AC-M4CASTLE-10-2). */
 export function moonOrbLook(fx: string): { core: number; halo: number; haloR: number; haloAlpha: number } {
