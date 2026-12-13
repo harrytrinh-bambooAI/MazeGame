@@ -42,6 +42,7 @@ import { trialAllowed, trialSkillFor } from '../skillTrial';
 import { LevelView } from '../view/LevelView';
 import { PartyMarks } from '../view/partyMarks';
 import { RaceView } from '../view/RaceView';
+import { purifyToast } from '../view/bossPurify';
 import { clearCartLane } from '@/app/raceStore';
 
 export interface MazeSceneData {
@@ -1023,7 +1024,7 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'bossDefeated':
         sfx.levelUp(); // boss vỡ mảnh sáng + chậm + tạo dáng: CombatFeel
-        app.toast('THANH TẨY! Gấu Rêu trở lại làm hộ vệ của rừng.', 'level');
+        app.toast(purifyToast(ev.bossId, this.world.boss?.displayName ?? 'Boss'), 'level'); // S2-b MINE-18: lời báo theo từng boss
         if (!this.credited(ev.credit)) break;
         void app.bossDefeated({ bossId: ev.bossId, key: this.key(ev.spawnId), regionId: this.world.level.regionId, level: ev.level, ...(ev.difficulty ? { difficulty: ev.difficulty } : {}) }).then((r) => {
           if (!r) return;

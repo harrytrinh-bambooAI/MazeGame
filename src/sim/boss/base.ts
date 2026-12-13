@@ -32,6 +32,8 @@ export interface BossDef {
   scale?: number;
   /** Tô màu khi chưa có art riêng. */
   tint?: number;
+  /** Màu sau khi được thanh tẩy (chỉ để vẽ; US-M4MINE-18: vỏ/mắt tím-đỏ → cyan). Không đổi mô phỏng. */
+  purifyTint?: number;
 }
 
 /** Đồ vật trong phòng boss để lớp hiển thị vẽ (ray, công tắc, xe mỏ, đèn, cầu, gương…). Tọa độ px. */

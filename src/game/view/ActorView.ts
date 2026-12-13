@@ -6,6 +6,7 @@ import type { Pet } from '@/sim/pet';
 import type { Hero, HeroWeapon } from '@/sim/hero';
 import type { Facing4 } from '@/sim/types';
 import { DEPTH, RES } from '../config';
+import { bossViewTint } from './bossPurify';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -339,7 +340,6 @@ export class BossView extends BaseView {
     super(scene, boss.spec.atlas, 'ph_enemy', boss.pos.x, boss.pos.y);
     this.scale = boss.spec.scale ?? 1.5;
     this.sprite.setScale(this.scale / RES);
-    this.tint = boss.spec.tint ?? null;
   }
 
   private tint: number | null = null;
@@ -348,7 +348,13 @@ export class BossView extends BaseView {
     this.place(b.prev, b.pos, alpha, b.facing4 === 'side' && b.flipX, now);
     this.sprite.setScale(this.scale / RES);
     this.sprite.y += 8;
-    if (!this.atlas && this.tint !== null && !this.sprite.isTinted) this.sprite.setTint(this.tint);
+    // Màu vẽ (thanh tẩy US-M4MINE-18: hạ xong → cyan). Chớp trắng (flash) xoá tint → tô lại khi hết chớp.
+    const tint = bossViewTint(b.spec, b.alive, !!this.atlas);
+    if (tint !== this.tint) {
+      this.tint = tint;
+      if (tint === null) this.sprite.clearTint();
+    }
+    if (tint !== null && !this.sprite.isTinted) this.sprite.setTint(tint);
     const c = b.clip();
     const restart = b.state !== this.lastState && !!c.restart;
     this.lastState = b.state;

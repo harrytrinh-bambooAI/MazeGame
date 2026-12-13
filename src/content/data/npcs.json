@@ -6,6 +6,7 @@
   { "id": "bin", "name": "Robot Bin", "role": "Tự bán & lịch sử bán", "label": "Tự bán", "service": "bag", "at": [5, 9] },
   { "id": "pedestal", "name": "Bệ Đồng Hành", "role": "Chọn pet", "label": "", "service": "pet", "at": [20, 14] },
   { "id": "bear", "storyId": "bear", "name": "Gấu Rêu", "role": "Người canh đèn · Rừng Đom Đóm", "label": "Nhiệm vụ vùng", "service": "region", "region": "forest", "requires": "boss:moss_bear", "at": [10, 2] },
+  { "id": "crab", "name": "Cua Xe Khoan", "role": "Máy đào · giúp thợ mỏ Đá", "label": "Máy đào", "service": "region", "region": "crystal_mine", "requires": "boss:crystal_crab", "at": [22, 6] },
   { "id": "da", "storyId": "da", "name": "Thợ mỏ Đá", "role": "Mỏ Pha Lê", "label": "Nhiệm vụ vùng", "service": "region", "region": "crystal_mine", "at": [22, 9] },
   { "id": "say", "storyId": "say", "name": "Bà Sậy", "role": "Bến Sậy · Đầm Lầy Sương", "label": "Nhiệm vụ vùng", "service": "region", "region": "mist_swamp", "at": [17, 16] },
   { "id": "mien", "storyId": "mien", "name": "Miên", "role": "Trạm tiếp tế Đầm Lầy", "label": "Nhiệm vụ vùng", "service": "region", "region": "mist_swamp", "at": [23, 16] },
