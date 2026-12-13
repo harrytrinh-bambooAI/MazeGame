@@ -863,6 +863,18 @@
       }
     },
     {
+      "key": "scenes_ending",
+      "group": "scenes_ending",
+      "png": {
+        "1": "atlases/scenes_ending.png",
+        "2": "atlases/scenes_ending@2x.png"
+      },
+      "json": {
+        "1": "atlases/scenes_ending.json",
+        "2": "atlases/scenes_ending@2x.json"
+      }
+    },
+    {
       "key": "tiles_crystal_mine",
       "group": "tiles_crystal_mine",
       "png": {
@@ -12426,6 +12438,9 @@
       "creep_tinh_the",
       "creep_tru_cong_huong",
       "tiles_crystal_mine"
+    ],
+    "ending": [
+      "scenes_ending"
     ],
     "forest": [
       "boss_moss_bear-0",

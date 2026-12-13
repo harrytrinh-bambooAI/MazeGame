@@ -1,0 +1,135 @@
+{
+ "frames": {
+  "crystal_mine": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 480,
+    "h": 270
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 480,
+    "h": 270
+   },
+   "sourceSize": {
+    "w": 480,
+    "h": 270
+   }
+  },
+  "forest": {
+   "frame": {
+    "x": 486,
+    "y": 2,
+    "w": 480,
+    "h": 270
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 480,
+    "h": 270
+   },
+   "sourceSize": {
+    "w": 480,
+    "h": 270
+   }
+  },
+  "gear_citadel": {
+   "frame": {
+    "x": 2,
+    "y": 276,
+    "w": 480,
+    "h": 270
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 480,
+    "h": 270
+   },
+   "sourceSize": {
+    "w": 480,
+    "h": 270
+   }
+  },
+  "greet": {
+   "frame": {
+    "x": 486,
+    "y": 276,
+    "w": 480,
+    "h": 270
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 480,
+    "h": 270
+   },
+   "sourceSize": {
+    "w": 480,
+    "h": 270
+   }
+  },
+  "mist_swamp": {
+   "frame": {
+    "x": 2,
+    "y": 550,
+    "w": 480,
+    "h": 270
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 480,
+    "h": 270
+   },
+   "sourceSize": {
+    "w": 480,
+    "h": 270
+   }
+  },
+  "sun_moon_castle": {
+   "frame": {
+    "x": 486,
+    "y": 550,
+    "w": 480,
+    "h": 270
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 480,
+    "h": 270
+   },
+   "sourceSize": {
+    "w": 480,
+    "h": 270
+   }
+  }
+ },
+ "meta": {
+  "app": "tools/asset-pipeline",
+  "version": "1",
+  "image": "scenes_ending.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 976,
+   "h": 822
+  },
+  "scale": "1"
+ }
+}

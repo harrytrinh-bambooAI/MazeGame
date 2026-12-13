@@ -25,6 +25,7 @@
 }
 .end-region {
   position: absolute;
+  z-index: 1;
   top: max(10px, var(--sa-t, 0px));
   left: 0;
   right: 0;
@@ -34,37 +35,15 @@
   color: #fff;
   text-shadow: 0 2px 6px #0008;
 }
-.end-boss {
-  height: 50vh;
-  display: flex;
-  align-items: flex-end;
-}
-.end-row {
-  display: flex;
-  gap: 3vw;
-  align-items: flex-end;
-  justify-content: center;
-}
-.end-pillars {
-  display: flex;
-  gap: 3vw;
-}
-.end-pillar {
-  width: clamp(18px, 6vh, 30px);
-  height: clamp(36px, 12vh, 60px);
-}
-.end-pillar rect {
-  fill: #6b6f8a;
-}
-.end-pillar circle {
-  fill: #3a3d55;
-}
-.end-pillar.on rect {
-  fill: #ffe9a8;
-}
-.end-pillar.on circle {
-  fill: #fff4c2;
-  filter: drop-shadow(0 0 6px #2de2ff);
+/* Tranh 16:9 phủ kín màn (667×375 vừa khít; 932×430 cắt nhẹ trên/dưới), tâm tranh luôn ở giữa. */
+.end-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 177.78vh);
+  height: max(100vh, 56.25vw);
+  transform: translate(-50%, -50%);
+  background-repeat: no-repeat;
 }
 .end-dots {
   position: absolute;
@@ -83,14 +62,29 @@
 .end-dots i.on {
   background: #fff4c2;
 }
+/* Nút Bỏ qua: nền tối đặc + viền trắng + biểu tượng SVG trắng → rõ trên cả tranh sáng lẫn tối (icon/nền ~15:1). */
 .end-skip {
   position: absolute;
+  z-index: 2;
   right: max(12px, var(--sa-r, 0px));
   bottom: max(12px, var(--sa-b, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 48px;
   min-height: 48px;
-  font-size: 22px;
+  padding: 0 10px;
+  border: 2px solid #fff;
   border-radius: 12px;
+  background: #141a44;
+  color: #fff;
+  box-shadow: 0 2px 8px #000a;
+  cursor: pointer;
+}
+.end-skip svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
 }
 @keyframes end-in {
   from { opacity: 0; transform: scale(1.04); }

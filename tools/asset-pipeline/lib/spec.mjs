@@ -4,21 +4,24 @@ import { join } from 'node:path';
 
 export const FACINGS = ['down', 'side', 'up'];
 export const FRAME_EVENTS = ['hit', 'release', 'step', 'block', 'core'];
-export const KIND_SIZE = { sprite: 128, tile: 64, icon: 64 };
-export const KIND_DIR = { sprite: 'sprites', tile: 'tiles', icon: 'icons' };
+export const KIND_SIZE = { sprite: 128, tile: 64, icon: 64, scene: 480 };
+/** Chiều cao khung khi khác chiều rộng (tranh cảnh 16:9 — cảnh kết X-33). Loại khác: vuông. */
+export const KIND_H = { scene: 270 };
+export const kindH = (kind) => KIND_H[kind] ?? KIND_SIZE[kind];
+export const KIND_DIR = { sprite: 'sprites', tile: 'tiles', icon: 'icons', scene: 'scenes' };
 const NAME_RE = /^[a-z0-9][a-z0-9_]*$/;
 
 export const pad2 = (n) => String(n).padStart(2, '0');
 
 /** Đọc viewBox của thẻ <svg> gốc; trả chuỗi lỗi hoặc null nếu đúng. */
-export function checkViewBox(svgText, size) {
+export function checkViewBox(svgText, size, h = size) {
   const m = svgText.match(/<svg\b[^>]*>/);
   if (!m) return 'không tìm thấy thẻ <svg>';
   const vb = m[0].match(/\bviewBox\s*=\s*["']([^"']+)["']/);
-  if (!vb) return `thiếu viewBox (cần "0 0 ${size} ${size}")`;
+  if (!vb) return `thiếu viewBox (cần "0 0 ${size} ${h}")`;
   const nums = vb[1].trim().split(/[\s,]+/).map(Number);
-  if (nums.length !== 4 || nums[0] !== 0 || nums[1] !== 0 || nums[2] !== size || nums[3] !== size)
-    return `sai viewBox "${vb[1]}" (cần "0 0 ${size} ${size}")`;
+  if (nums.length !== 4 || nums[0] !== 0 || nums[1] !== 0 || nums[2] !== size || nums[3] !== h)
+    return `sai viewBox "${vb[1]}" (cần "0 0 ${size} ${h}")`;
   return null;
 }
 
@@ -59,7 +62,7 @@ export function loadArt(artDir) {
     // Xác định loại atlas theo thư mục nguồn tồn tại.
     const kinds = Object.keys(KIND_DIR).filter((k) => existsSync(join(artDir, KIND_DIR[k], atlas)));
     if (spec.kind !== undefined && !KIND_DIR[spec.kind])
-      errors.push(`${where}: "kind" chỉ nhận sprite | tile | icon`);
+      errors.push(`${where}: "kind" chỉ nhận sprite | tile | icon | scene`);
     let kind = spec.kind ?? (spec.clips ? 'sprite' : kinds[0]);
     if (!kind) {
       errors.push(`${where}: không thấy thư mục nguồn art/sprites/${atlas}, art/tiles/${atlas} hay art/icons/${atlas}`);
@@ -73,6 +76,7 @@ export function loadArt(artDir) {
       continue;
     }
     const size = KIND_SIZE[kind];
+    const h = kindH(kind);
     const frames = []; // {name, file, group}
     const clips = [];
 
@@ -162,10 +166,10 @@ export function loadArt(artDir) {
     // Kiểm viewBox + đọc nội dung.
     for (const fr of frames) {
       fr.svg = readFileSync(fr.file, 'utf8');
-      const err = checkViewBox(fr.svg, size);
+      const err = checkViewBox(fr.svg, size, h);
       if (err) errors.push(`${fr.rel}: ${err}`);
     }
-    atlases.push({ atlas, bundle: spec.bundle, kind, size, frames, clips });
+    atlases.push({ atlas, bundle: spec.bundle, kind, size, h, frames, clips });
   }
 
   // Trùng tên atlas giữa các spec không thể xảy ra (tên file = atlas), nhưng kiểm trùng khung trong atlas.

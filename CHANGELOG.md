@@ -3,11 +3,18 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Gộp lô B13 vào bản thử 0.4.0: lệnh thử ép nhạc, bộ ca hiệu năng, 6 tranh cảnh kết thật (chờ chủ dự án duyệt tranh), nút Chế tạo gọn và nút Bỏ qua rõ.
 - QA: Thành Cổ nhạc boss đạt: giai đoạn 2 thêm guitar, giai đoạn 3 thêm dàn dây và hợp xướng; chỗ nhạc đêm lặng 0,14 giây là nghỉ nhịp, không phải đứt tiếng (Lâu Đài cũng kiểm lớp giai đoạn 2, 3)
 - QA: chạy lại các ca nhạc Lâu Đài, Mỏ, Đầm, Thành bằng lệnh ép nhạc: nhịp, chuyển ngày/đêm 8 giây và không bị đứt tiếng đều đạt (ca Thành còn chờ kiểm lớp nhạc boss giai đoạn 2, 3).
 - QA: lệnh thử ép nhạc boss nay chọn được giai đoạn 1/2/3 và cho biết lớp nhạc cụ đang phát (guitar, dàn dây, hợp xướng…), để kiểm nhạc boss Thành Cổ/Lâu Đài bằng số, không cần nghe.
 - QA: thêm lệnh thử (chỉ bản thử) ép nhạc ngày/đêm/boss của vùng đang chơi, để nghe lại nhạc Lâu Đài mà không phải đánh tới boss.
 - QA: thêm bộ 11 ca hiệu năng có ngưỡng đo được (mượt ≥ 55 khung/giây, gần như không giật, trễ chạm ≤ 40 ms máy tính / ≤ 75 ms điện thoại giả lập), định nghĩa "cửa" cho Mỏ/Đầm (đề xuất tạm: cổng, trạm an toàn trong 30 bước) và kịch bản thử chơi chung 3 cửa sổ cho ngã/cứu, chìa chung, trạm an toàn, đạn không bắn bạn. Chỉ tài liệu, không đổi game.
+- QA kiểm lại tranh cảnh kết sau khi dời bố cục: ở điện thoại 667×375 và 932×430 (có/không giảm chuyển động) boss, Bơ/Sữa/Kem, 4 thú cưng và 5 Đèn Trụ đều nằm trọn trong màn, chấm tiến độ và nút Bỏ qua không che ai; 6 tranh đúng thứ tự, không chữ trong tranh (H-19 đạt)
+- Cảnh kết thúc: boss, Bơ/Sữa/Kem và thú cưng được dời lên cao trong tranh nên ở điện thoại màn dài (932×430) không còn bị cắt chân; chấm tiến độ và nút Bỏ qua không che ai nữa, ong Ti Tách bay lơ lửng ở góc phải (H-19).
+- QA kiểm lại bằng font thật: nút Chế tạo 48 px một dòng (chữ/nền 6,99:1) và nút Bỏ qua cảnh kết rõ, bấm được ở 667×375 và 932×430 (H-17, H-18 đạt); 6 tranh cảnh kết đúng thứ tự, không chữ trong tranh, có/không giảm chuyển động đều đạt; ghi nhận bản 932×430 cắt chân boss/pet ở đáy tranh (H-19, nhẹ).
+- Xưởng rèn: nút Chế tạo gọn một dòng (⚒ Chế tạo ✓ 100%), cao 48 px thay vì 110 px trên điện thoại nhỏ, chữ tối trên nền cam rõ ràng; nút Bỏ qua cảnh kết có nền tối viền trắng, biểu tượng ⏭ trắng dễ thấy (H-18).
+- Cảnh kết thúc có 6 tranh vẽ thật: 5 vùng sáng lại với boss đã hiền và Đèn Trụ sáng dần 1→5, tranh chào cuối có Bơ, Sữa, Kem cùng 4 thú cưng (X-33).
+- QA cảnh kết và font thật: cảnh kết (Bỏ qua 48 px, Xem lại ở Sổ Quái, giảm chuyển động, cờ còn sau tải lại) đạt ở 667×375 và 932×430; kiểm lại 4 lỗi cỡ nút bằng font thật: 3 đạt, nút Chế tạo bị cao 110 px ở điện thoại nhỏ (thêm bug nhỏ H-18).
 - Chủ dự án duyệt 3 hình mới: hiệp sĩ NPC, quái Long Vuốt, quả cầu trăng (PD-456).
 - QC: chạy thử chơi chung qua mạng bằng 2–4 cửa sổ trình duyệt riêng có quay video: 10 ca đạt (vào phòng, bạn thứ 4 bị chặn, rớt/nối lại, máy thứ hai thay máy cũ, host rớt chuyển quyền, đội thấy nhau), 0 lỗi mới.
 - QA: chạy bằng video 13 ca "cần người nhìn" (mũi tên lối thoát, bộ đồ, mở gói kỹ năng, máy khoan Mỏ, cổng Mỏ/Đầm, HUD hiệu năng…): 9 đạt, 2 lỗi (thiếu điểm an toàn ngay ngoài cửa), thêm bug nhỏ H-17.

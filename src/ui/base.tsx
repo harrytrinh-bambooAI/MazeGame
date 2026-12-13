@@ -911,10 +911,12 @@ function CraftTab({ app }: { app: App }) {
               </ul>
               {!sel.enoughMaterials && <p class="warn">Còn thiếu nguyên liệu — đánh boss vùng hoặc đổi huy hiệu tại xưởng.</p>}
             </div>
+            {/* BUG-H-18: icon trước, nhãn ngắn 1 dòng, "100%" là dòng phụ nhỏ; class riêng (không dùng .actions — nền tối của .actions đè gradient). */}
             <button
-              class="btn primary actions"
+              class="btn primary craft-go"
               data-nav
               data-testid="craft"
+              aria-label="Chế tạo (thành công 100%)"
               disabled={!sel.canCraft}
               onClick={async () => {
                 const r = await app.cmd<CraftResult>('craft.make', { recipeId: sel.recipe.id, variant: variant ?? undefined });
@@ -922,7 +924,11 @@ function CraftTab({ app }: { app: App }) {
                 if (r) setForge({ itemId: r.itemId, icon: itemIconFrame(app.content, r.item), color: app.content.rarityById.get(r.item.rarity)!.color });
               }}
             >
-              Chế tạo (thành công 100%)
+              <span class="craft-go-ic" aria-hidden="true">
+                ⚒
+              </span>
+              <span>Chế tạo</span>
+              <small aria-hidden="true">✓ 100%</small>
             </button>
           </div>
         )}

@@ -1,15 +1,16 @@
 // US-M4X-33 · PD-455 (phương án A): cảnh kết thúc tuyến chính — 5 tranh tĩnh (5 vùng sáng lại, Đèn Trụ sáng dần, mỗi tranh
 // một tiếng chuông) + tranh chào (Bơ/Sữa/Kem + pet), ~35 s. Không chữ thoại (chỉ tên vùng có sẵn). Nút Bỏ qua ≥ 44 px.
-// Tranh tạm ghép từ atlas sẵn có (boss đã thanh tẩy + ô nền vùng) — CẦN ART: 5 tranh vẽ thật + tranh chào (Docs M4-ART).
-// Giảm chuyển động: chuyển tranh tức thì, sprite đứng yên.
+// Tranh vẽ thật (atlas `scenes_ending`, art/src/ending_scenes.mjs): mỗi tranh vùng đã vẽ sẵn 5 Đèn Trụ (sáng 1→5),
+// tranh chào vẽ Bơ/Sữa/Kem + pet. Tranh phủ kín màn (cắt mép khi màn rộng hơn 16:9); chưa tải xong → nền màu vùng.
+// Giảm chuyển động: chuyển tranh tức thì.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
-import { endingDuration, endingSlides, slideAt, type EndingSlide } from '@/domain/story/ending';
-import { AtlasSprite, reducedMotion } from './atlasSprite';
+import { ENDING_ART_ATLAS, endingArtName, endingDuration, endingSlides, slideAt, type EndingSlide } from '@/domain/story/ending';
+import { firstFrame, reducedMotion, useGroup } from './atlasSprite';
 import { useStore } from './hooks';
 import './ending.css';
 
-/** Màu trời từng vùng khi sáng lại (tạm, chờ tranh Art). */
+/** Màu nền từng vùng khi tranh chưa tải xong. */
 const SKY: Record<string, [string, string]> = {
   forest: ['#1f6b3a', '#c6ff8a'],
   crystal_mine: ['#3b2a7a', '#7fe8ff'],
@@ -17,9 +18,6 @@ const SKY: Record<string, [string, string]> = {
   gear_citadel: ['#5a3a1a', '#ffd27a'],
   sun_moon_castle: ['#7a4a10', '#fff4c2'],
 };
-/** Bơ = Xạ thủ, Sữa = Hộ vệ, Kem = Pháp sư (HERO_PRESET). */
-const HEROES = ['ranger_m', 'guardian_m', 'mage_f'];
-const PETS = ['pet_fox', 'pet_turtle', 'pet_drone', 'pet_titach'];
 /** Chuông Đèn Trụ — cùng 5 nốt với PILLAR_BELL (game/view/bossPurify.ts). */
 const BELL = [523, 659, 784, 880, 1047];
 
@@ -47,45 +45,41 @@ function ring(app: App, notes: number[]) {
   }
 }
 
-function Pillars({ lit }: { lit: number }) {
+/** Tranh từ atlas, phủ kín khung (background theo % để không cần đo khung). */
+function SceneArt({ name }: { name: string }) {
+  const ready = useGroup(ENDING_ART_ATLAS);
+  const f = ready ? firstFrame(ENDING_ART_ATLAS, name) : undefined;
+  if (!f) return null;
+  const pos = (v: number, sheet: number, w: number) => (sheet === w ? 0 : (v / (sheet - w)) * 100);
   return (
-    <div class="end-pillars" aria-hidden="true">
-      {[0, 1, 2, 3, 4].map((i) => (
-        <svg key={i} class={`end-pillar ${i < lit ? 'on' : ''}`} viewBox="0 0 20 40" data-testid={i < lit ? 'ending-pillar-on' : undefined}>
-          <rect x="6" y="14" width="8" height="24" rx="2" />
-          <circle cx="10" cy="9" r="6" />
-        </svg>
-      ))}
-    </div>
+    <div
+      class="end-art"
+      data-testid="ending-art"
+      data-art={name}
+      aria-hidden="true"
+      style={{
+        backgroundImage: `url(${f.url})`,
+        backgroundSize: `${(f.sheetW / f.w) * 100}% ${(f.sheetH / f.h) * 100}%`,
+        backgroundPosition: `${pos(f.x, f.sheetW, f.w)}% ${pos(f.y, f.sheetH, f.h)}%`,
+      }}
+    />
   );
 }
 
 function Slide({ s, still }: { s: EndingSlide; still: boolean }) {
+  const art = endingArtName(s);
   if (s.kind === 'greet') {
     return (
-      <div class={`end-slide greet${still ? ' still' : ''}`} data-testid="ending-greet">
-        <div class="end-row heroes">
-          {HEROES.map((h) => (
-            <AtlasSprite key={h} group={h} names={['levelup_down', 'idle_down']} size={120} fps={8} />
-          ))}
-        </div>
-        <div class="end-row pets">
-          {PETS.map((p) => (
-            <AtlasSprite key={p} group={p} names={['idle_down']} size={64} fps={6} />
-          ))}
-        </div>
-        <Pillars lit={s.pillars} />
+      <div class={`end-slide greet${still ? ' still' : ''}`} data-testid="ending-greet" data-pillars={s.pillars}>
+        <SceneArt name={art} />
       </div>
     );
   }
   const [a, b] = SKY[s.regionId!] ?? ['#222', '#fff'];
   return (
-    <div class={`end-slide${still ? ' still' : ''}`} style={{ '--end-a': a, '--end-b': b }} data-testid={`ending-slide-${s.regionId}`}>
+    <div class={`end-slide${still ? ' still' : ''}`} style={{ '--end-a': a, '--end-b': b }} data-testid={`ending-slide-${s.regionId}`} data-pillars={s.pillars}>
+      <SceneArt name={art} />
       <div class="end-region">{s.regionName}</div>
-      <div class="end-boss">
-        <AtlasSprite group={`boss_${s.bossId}`} names={['defeat_down', 'idle_down']} size={180} fps={6} loop={false} />
-      </div>
-      <Pillars lit={s.pillars} />
     </div>
   );
 }
@@ -131,7 +125,10 @@ export function EndingOverlay({ app }: { app: App }) {
         ))}
       </div>
       <button ref={skipBtn} class="end-skip" data-nav aria-label="Bỏ qua" data-testid="ending-skip" onClick={() => void app.finishEnding(e.id)}>
-        ⏭
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 5l8.5 7L2 19zM10.5 5l8.5 7-8.5 7z" />
+          <rect x="19.5" y="5" width="2.5" height="14" rx="1" />
+        </svg>
       </button>
     </div>
   );
