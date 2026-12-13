@@ -5,6 +5,7 @@
 import type { LogProfile, LogSink } from '@/core/sessionLog';
 import type { Enemy } from './enemy';
 import { Grid, TILE } from './grid';
+import { partyScaleVersion } from './party';
 import type { HeroInput, SimEvent } from './types';
 import type { World } from './world';
 
@@ -63,7 +64,27 @@ export interface LogTotals {
   warns: Record<string, number>;
 }
 
+/** Đếm theo từng chỗ khi chơi chung (n ≥ 2). */
+export interface SeatTotals {
+  seat: number;
+  /** Số lần bé này bị hạ (ngã). */
+  downs: number;
+  /** Số lần bé này được bạn đỡ dậy. */
+  revived: number;
+  /** Số lần bé này đỡ bạn dậy. */
+  revives: number;
+  /** Nút Giúp: số lần cho / nhận, tổng máu đã cho. */
+  helpGiven: number;
+  helpGot: number;
+  helpHeal: number;
+  /** Rớt mạng (bị gỡ chỗ) / vào lại. */
+  lost: number;
+  back: number;
+}
+
 export class WorldLogger {
+  /** Chơi chung: đếm theo chỗ (null khi chơi một mình — nhật ký n = 1 giữ nguyên dạng cũ). */
+  readonly seats: SeatTotals[] | null;
   private readonly rates: Rates;
   private readonly stuckMs: number;
   private readonly projMaxMs: number;
@@ -107,7 +128,18 @@ export class WorldLogger {
     this.warnCap = opts.warnCap ?? 25;
     this.lastHp = w.hero.hp;
     this.prevPos = { ...w.hero.pos };
+    this.seats = w.partyN > 1 ? w.heroes.map((h) => ({ seat: h.seat, downs: 0, revived: 0, revives: 0, helpGiven: 0, helpGot: 0, helpHeal: 0, lost: 0, back: 0 })) : null;
     this.refreshEnemyIndex();
+  }
+
+  private seat(i: number | undefined): SeatTotals | null {
+    return this.seats?.[i ?? 0] ?? null;
+  }
+
+  /** Phần "đội" của nhật ký (chỉ khi n ≥ 2): số người lúc dựng màn + phiên bản bảng cân bằng. */
+  private partyInfo() {
+    const w = this.w;
+    return { n: w.partyN, scale: partyScaleVersion(w.content.combat) };
   }
 
   private ev(k: string, data?: Record<string, unknown>) {
@@ -152,6 +184,7 @@ export class WorldLogger {
       mechs: w.mechs.map((m) => m.id),
       quests: w.quests.map((q) => ({ id: q.id, name: q.name })),
       dayNight: w.hasDayNight,
+      ...(this.seats ? { party: { ...this.partyInfo(), seats: w.heroes.map((x) => ({ seat: x.seat, hp: x.maxHp, atk: x.atk, weapon: x.weapon })) } } : {}),
       hero: {
         x: R1(h.pos.x),
         y: R1(h.pos.y),
@@ -413,9 +446,41 @@ export class WorldLogger {
         return this.ev('strike', { fx: e.fx, x: R1(e.x), y: R1(e.y), r: Math.round(e.radius) });
       case 'skillBounce':
         return this.ev('skill.bounce', { x1: R1(e.fromX), y1: R1(e.fromY), x2: R1(e.toX), y2: R1(e.toY) });
-      case 'heroDown':
+      case 'heroDown': {
         this.totals.downs++;
-        return this.ev('hero.down', { x: R1(h.pos.x), y: R1(h.pos.y), hp: h.hp, lastSrc: this.lastHurtSrc });
+        const st = this.seat(e.seat);
+        if (!st) return this.ev('hero.down', { x: R1(h.pos.x), y: R1(h.pos.y), hp: h.hp, lastSrc: this.lastHurtSrc });
+        st.downs++;
+        const d = w.heroes[st.seat] ?? h;
+        return this.ev('hero.down', { seat: st.seat, x: R1(d.pos.x), y: R1(d.pos.y), hp: d.hp, ...(st.seat === w.viewSeat ? { lastSrc: this.lastHurtSrc } : {}) });
+      }
+      case 'heroRevived': {
+        const a = this.seat(e.seat);
+        const b = this.seat(e.by);
+        if (a) a.revived++;
+        if (b && e.by !== e.seat) b.revives++;
+        return this.ev('party.revive', { seat: e.seat, by: e.by, hp: Math.round(e.hp), x: R1(e.x), y: R1(e.y) });
+      }
+      case 'helpOk': {
+        const a = this.seat(e.from);
+        const b = this.seat(e.to);
+        if (a) {
+          a.helpGiven++;
+          a.helpHeal += Math.round(e.heal);
+        }
+        if (b) b.helpGot++;
+        return this.ev('party.help', { from: e.from, to: e.to, heal: Math.round(e.heal) });
+      }
+      case 'seatLost': {
+        const a = this.seat(e.seat);
+        if (a) a.lost++;
+        return this.ev('party.lost', { seat: e.seat });
+      }
+      case 'seatBack': {
+        const a = this.seat(e.seat);
+        if (a) a.back++;
+        return this.ev('party.back', { seat: e.seat });
+      }
       case 'heroRespawn':
         this.prevPos = { ...h.pos };
         return this.ev('hero.respawn', { x: R1(h.pos.x), y: R1(h.pos.y), hp: h.hp, maxHp: h.maxHp, checkpoint: [R1(h.checkpoint.x), R1(h.checkpoint.y)] });
@@ -712,6 +777,15 @@ export class WorldLogger {
   summary(result: string, extra: Record<string, unknown> = {}) {
     const w = this.w;
     const h = w.hero;
-    this.ev('lvl.sum', { result, simMs: Math.round(w.time), steps: this.steps, hp: Math.round(h.hp), maxHp: h.maxHp, ...this.totals, ...extra });
+    this.ev('lvl.sum', {
+      result,
+      simMs: Math.round(w.time),
+      steps: this.steps,
+      hp: Math.round(h.hp),
+      maxHp: h.maxHp,
+      ...this.totals,
+      ...(this.seats ? { party: { ...this.partyInfo(), seats: this.seats.map((x) => ({ ...x })) } } : {}),
+      ...extra,
+    });
   }
 }

@@ -7,6 +7,7 @@ import { bossArena } from './bossArenas';
 import { Bot } from './bot';
 import { TILE } from './grid';
 import { parseAsciiLevel } from './level';
+import { partyScaleVersion } from './party';
 import type { HeroInput, SimEvent } from './types';
 import { World } from './world';
 import { WorldLogger, type WorldLoggerOptions } from './worldLogger';
@@ -251,6 +252,68 @@ describe.each(['crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'])
 });
 
 // Chạy `UPDATE_LOG_FIXTURE=1 npx vitest run src/sim/worldLogger.test.ts -t fixture` để sinh lại tools/fixtures/sample-session.ndjson.
+describe('WorldLogger: chơi chung — ghi theo chỗ', () => {
+  const partyForest = (n: number) => {
+    const l = content.levels.get('forest_01')!;
+    const level = parseAsciiLevel(l.id, l.regionId, l.level, l.rows);
+    const st = baseStats(content.classes.get('guardian')!, content.progression, 3);
+    return new World(level, content, { seed: 'party-log', party: Array.from({ length: n }, () => ({ stats: st })) });
+  };
+  it('lvl.world + lvl.sum có party.n, phiên bản partyScale; đếm ngã / được cứu / cứu / Giúp / rớt theo từng chỗ', () => {
+    const w = partyForest(3);
+    const log = rec();
+    const lg = new WorldLogger(w, log);
+    lg.describe();
+    const world = parsed(log).find((x) => x.k === 'lvl.world')!;
+    expect(world['party']).toMatchObject({ n: 3, scale: partyScaleVersion(content.combat) });
+    expect((world['party'] as { seats: unknown[] }).seats).toHaveLength(3);
+    w.emit({ type: 'heroDown', seat: 2 });
+    w.emit({ type: 'heroDown', seat: 2 });
+    w.emit({ type: 'heroDown', seat: 0 });
+    w.emit({ type: 'heroRevived', seat: 2, by: 1, hp: 40, x: 10, y: 10 });
+    w.emit({ type: 'helpOk', from: 0, to: 1, heal: 30.4 });
+    w.emit({ type: 'helpOk', from: 0, to: 2, heal: 12 });
+    w.emit({ type: 'seatLost', seat: 1 });
+    w.emit({ type: 'seatBack', seat: 1 });
+    lg.afterStep(w.drainEvents(), IDLE);
+    expect(lg.seats!.map((s) => [s.seat, s.downs, s.revived, s.revives, s.helpGiven, s.helpGot, s.helpHeal, s.lost, s.back])).toEqual([
+      [0, 1, 0, 0, 2, 0, 42, 0, 0],
+      [1, 0, 0, 1, 0, 1, 0, 1, 1],
+      [2, 2, 1, 0, 0, 1, 0, 0, 0],
+    ]);
+    expect(lg.totals.downs).toBe(3);
+    const downs = parsed(log).filter((x) => x.k === 'hero.down');
+    expect(downs.map((x) => x['seat'])).toEqual([2, 2, 0]);
+    for (const k of ['party.revive', 'party.help', 'party.lost', 'party.back']) expect(kinds(log).has(k)).toBe(true);
+    lg.summary('leave');
+    const sum = parsed(log).find((x) => x.k === 'lvl.sum')!;
+    expect(sum['party']).toMatchObject({ n: 3, scale: partyScaleVersion(content.combat) });
+    expect((sum['party'] as { seats: { downs: number }[] }).seats.map((s) => s.downs)).toEqual([1, 0, 2]);
+  });
+  it('một mình: nhật ký giữ dạng cũ (không có party, hero.down không có seat)', () => {
+    const w = forest('solo-log');
+    const log = rec();
+    const lg = new WorldLogger(w, log);
+    lg.describe();
+    w.emit({ type: 'heroDown' });
+    lg.afterStep(w.drainEvents(), IDLE);
+    lg.summary('leave');
+    expect(lg.seats).toBeNull();
+    const p = parsed(log);
+    expect(p.find((x) => x.k === 'lvl.world')!['party']).toBeUndefined();
+    expect(p.find((x) => x.k === 'lvl.sum')!['party']).toBeUndefined();
+    expect(p.find((x) => x.k === 'hero.down')!['seat']).toBeUndefined();
+  });
+  it('phiên bản partyScale ổn định và đổi khi bảng đổi', () => {
+    const v = partyScaleVersion(content.combat);
+    expect(v).toMatch(/^ps-[0-9a-f]{8}$/);
+    expect(partyScaleVersion(content.combat)).toBe(v);
+    const t = structuredClone(content.combat.partyScale);
+    t['2'].enemyHpMul += 0.01;
+    expect(partyScaleVersion({ ...content.combat, partyScale: t })).not.toBe(v);
+  });
+});
+
 describe('fixture', () => {
   it.runIf(process.env['UPDATE_LOG_FIXTURE'])('ghi mẫu nhật ký (bot chơi rừng + WARN tiêm)', () => {
     const w = forest('fixture');
