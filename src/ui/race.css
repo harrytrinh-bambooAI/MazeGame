@@ -20,6 +20,9 @@
   border-radius: 16px; border: 2px solid #2de2ff; background: #14243f; color: inherit; cursor: pointer; position: relative;
 }
 .race-tile.trap { border-color: #ff8a3c; background: #2e1a14 }
+.race-tile.cart { border-color: #b98cff; background: #22183a }
+.race-grid.rows3 { gap: 6px }
+.race-grid.rows3 .race-tile { min-height: 56px }
 .race-tile-icon { font-size: 22px; line-height: 1 }
 .race-tile-icon b { font: 800 20px var(--font-title); margin-left: 2px }
 .race-tile small { font-weight: 700; opacity: .85 }
@@ -85,3 +88,17 @@
 .chip.race-chip { min-height: 44px; min-width: 44px; border-color: #ffd23f; color: #ffd23f }
 .journeys-phone > .row .chip.race-chip,
 .journeys-phone > .row .chip.party-chip { flex: 0 0 52px; font-size: 1.1em }
+
+/* 🛤️ Xe mỏ tốc hành (US-RACE-07): 2 nút đổi làn to bên phải; ẩn nút đánh/kỹ năng/E (xe tự chạy, không đánh). */
+.race-gems { font-weight: 800; color: #7df9ff }
+.race-res-gems { font: 800 22px var(--font-title); color: #7df9ff }
+.cart-lanes {
+  position: absolute; z-index: 30; right: calc(max(10px, var(--sa-r)) + 8px); top: 50%; transform: translateY(-38%);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.cart-lane { min-width: 76px; min-height: 76px; font-size: 34px; border-radius: 22px; padding: 0; touch-action: manipulation; background: #22183acc; border: 3px solid #b98cff }
+.cart-lane:active { background: #b98cff55 }
+body.cart-run [data-testid=touch-controls] .tb-skill,
+body.cart-run [data-testid=touch-controls] .tb-e,
+body.cart-run [data-testid=touch-controls] .tb-potion,
+body.cart-run [data-testid=touch-controls] .tb-help { display: none !important }

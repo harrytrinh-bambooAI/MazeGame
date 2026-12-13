@@ -396,7 +396,8 @@ export class MazeScene extends Phaser.Scene {
       while (this.acc >= STEP_MS && steps < maxSteps) {
         if (this.god) this.world.hero.hp = this.world.hero.maxHp;
         this.events.emit('prestep');
-        const input = this.party ? this.partyInput(this.input2.consume()) : this.input2.consume();
+        const raw = this.party ? this.partyInput(this.input2.consume()) : this.input2.consume();
+        const input = this.race ? this.race.input(raw) : raw;
         if (input.interact) this.app.coach.signal('interact');
         const ts = this.wlog ? performance.now() : 0;
         this.world.step(host ? host.inputs(input) : input);
