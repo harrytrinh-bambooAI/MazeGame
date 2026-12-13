@@ -317,7 +317,7 @@ interface CRig {
 }
 
 /** Ba máy như MazeScene: mỗi máy một PartyContext + World (host: chuẩn; client: phản chiếu); `attachClients` = false để client chưa có ảnh nào. */
-async function ctxRig(attachClients = true): Promise<CRig> {
+async function ctxRig(attachClients: boolean | number[] = true): Promise<CRig> {
   const net = new FakeNetwork();
   net.hostGraceMs = 2000;
   const now = { t: 1000 };
@@ -343,7 +343,7 @@ async function ctxRig(attachClients = true): Promise<CRig> {
   const worlds = ctx.map((c, i) => {
     const w = new World(resolveLevel(content, LEVEL, LV).level, content, { seed: start.seed, party: start.seats.map((b, k) => (c.isHost && c.sums[k] ? seatFromSummary(c.sums[k]!) : seatFromBase(b))) });
     if (c.host) c.host.attach(w);
-    else if (attachClients || i === 0) c.client!.attach(w);
+    else if (attachClients === true || (Array.isArray(attachClients) && attachClients.includes(i))) c.client!.attach(w);
     return w;
   });
   await flush();
@@ -447,7 +447,7 @@ describe('chuyển quyền chủ phòng (PartyContext + relay giả)', () => {
     expect(r.ends).toEqual([['win'], ['win'], ['win']]);
   });
 
-  it('host rớt khi client được chọn chưa có ảnh nào → không dựng lại được → cả đội nghỉ như cũ', async () => {
+  it('không máy nào dựng lại được (chưa có ảnh) → cả hai từ chối → relay đóng phòng → cả đội nghỉ', async () => {
     const r = await ctxRig(false);
     for (let i = 0; i < 30; i++) await r.tick();
     r.net.down = true;
@@ -456,7 +456,93 @@ describe('chuyển quyền chủ phòng (PartyContext + relay giả)', () => {
     await vi.advanceTimersByTimeAsync(2100);
     await flush();
     expect(r.roles[1]).toEqual(['host!']);
+    expect(r.roles[2]).toEqual(['host!']);
     expect(r.ends[1]).toEqual(['closed']);
-    expect(r.ends[2]).toEqual(['quit']);
+    expect(r.ends[2]).toEqual(['closed']);
+  });
+
+  it('máy được chọn không dựng được (vừa tự nối lại, ảnh có thể cũ) → decline → chỗ kế tiếp lên host, không tua lùi', async () => {
+    const r = await ctxRig();
+    for (let i = 0; i < 90; i++) await r.tick([null, { ...idle, mx: 1 }, null]);
+    // Host mất mạng; ngay sau đó chỗ 1 cũng rớt rồi tự nối lại → xin ảnh đầy đủ mà không ai trả → đang chờ (ảnh đang giữ là ảnh cũ).
+    r.net.all[0]!.drop();
+    await flush();
+    r.net.down = true;
+    await vi.advanceTimersByTimeAsync(1); // host thử nối lại thất bại
+    r.net.down = false;
+    r.ctx[0]!.session.conn.stop(); // host tắt hẳn (không nối lại nữa) — nhưng không gửi bye vì socket đã đứt
+    r.net.all[1]!.drop();
+    await flush();
+    await vi.advanceTimersByTimeAsync(500);
+    await flush();
+    expect(r.sessions[1]!.connState).toBe('open');
+    expect(r.ctx[1]!.client!.canTakeOver).toBe(false);
+    await vi.advanceTimersByTimeAsync(2000);
+    await flush();
+    expect(r.roles[1]).toEqual(['host!']);
+    expect(r.roles[2]).toEqual(['host']);
+    expect(r.sessions[1]!.room.host).toBe(2);
+    expect(r.ctx[1]!.isHost).toBe(false);
+    for (let i = 0; i < 60; i++) await r.tick();
+    expect(r.ctx[1]!.link.state()).toBe('ok');
+    const w2 = r.worlds[2]!;
+    expect(Math.hypot(r.worlds[1]!.heroes[2]!.pos.x - w2.heroes[2]!.pos.x, r.worlds[1]!.heroes[2]!.pos.y - w2.heroes[2]!.pos.y)).toBeLessThan(40);
+    expect(r.ends.flat()).toEqual([]);
+  });
+
+  it('host cũ nối lại trước khi hết ân hạn chủ phòng → vẫn là host, không ai đổi vai', async () => {
+    const r = await ctxRig();
+    for (let i = 0; i < 30; i++) await r.tick();
+    r.net.down = true;
+    r.net.all[0]!.drop();
+    await flush();
+    await vi.advanceTimersByTimeAsync(1000);
+    r.net.down = false;
+    await vi.advanceTimersByTimeAsync(400); // lần thử ở ~1,2 s, trong ân hạn 2 s
+    await flush();
+    await vi.advanceTimersByTimeAsync(3000);
+    await flush();
+    for (let i = 0; i < 30; i++) await r.tick();
+    expect(r.sessions.map((s) => s.room.host)).toEqual([0, 0, 0]);
+    expect(r.ctx.map((c) => c.isHost)).toEqual([true, false, false]);
+    expect(r.roles.flat()).toEqual([]);
+    expect(r.ctx[0]!.host!.paused).toBe(false);
+  });
+
+  it('chuyển quyền lần 2: host mới cũng rớt → host cũ (đang là client, có ảnh) lên host lại; đội chơi tiếp', async () => {
+    const r = await ctxRig();
+    for (let i = 0; i < 60; i++) await r.tick();
+    r.net.down = true;
+    r.net.all[0]!.drop();
+    await flush();
+    await vi.advanceTimersByTimeAsync(2100);
+    await flush();
+    expect(r.ctx[1]!.isHost).toBe(true);
+    r.net.down = false;
+    for (let i = 0; i < 12; i++) {
+      await vi.advanceTimersByTimeAsync(300);
+      await r.tick();
+    }
+    for (let i = 0; i < 40; i++) await r.tick();
+    expect(r.ctx[0]!.isHost).toBe(false);
+    expect(r.ctx[0]!.link.state()).toBe('ok');
+    // Host mới (chỗ 1) rớt hẳn → chỗ 0 (nhỏ nhất còn nối) lên host lần nữa.
+    r.net.down = true;
+    const sock1 = [...r.net.all].reverse().find((x) => x.seat === 1 && x.readyState === 1)!;
+    sock1.drop();
+    await flush();
+    await vi.advanceTimersByTimeAsync(2100);
+    await flush();
+    expect(r.sessions[0]!.room.host).toBe(0);
+    expect(r.ctx[0]!.isHost).toBe(true);
+    expect(r.roles[0]).toEqual(['client', 'host']);
+    const w0 = r.worlds[0]!;
+    const t0 = w0.time;
+    const x2 = w0.heroes[2]!.pos.x;
+    for (let i = 0; i < 90; i++) await r.tick([null, null, { ...idle, mx: 1 }]);
+    expect(w0.time).toBeGreaterThan(t0 + 1000);
+    expect(w0.heroes[2]!.pos.x).toBeGreaterThan(x2 + 10);
+    expect(w0.heroes[1]!.removed).toBe(true);
+    expect(r.ends.flat()).toEqual([]);
   });
 });

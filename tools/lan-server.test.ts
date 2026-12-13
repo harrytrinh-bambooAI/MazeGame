@@ -3,7 +3,8 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { isGuessable, newCode, startLanServer, type LanServer } from './lan-server.mjs';
+import { isGuessable, newCode, PROTOCOL_VERSION, startLanServer, type LanServer } from './lan-server.mjs';
+import { PROTOCOL_VERSION as CLIENT_VERSION } from '../src/net/protocol';
 
 type Msg = Record<string, any>;
 
@@ -29,8 +30,10 @@ class Client {
       this.ws.addEventListener('error', () => fail(new Error('ws error')), { once: true });
     });
   }
-  send(m: Msg) {
-    this.ws.send(JSON.stringify(m));
+  /** create/join/rejoin tự kèm bản giao thức (như client thật); `raw` = gửi nguyên văn. */
+  send(m: Msg, raw = false) {
+    const v = !raw && (m.t === 'create' || m.t === 'join' || m.t === 'rejoin') && !('v' in m) ? { ...m, v: PROTOCOL_VERSION } : m;
+    this.ws.send(JSON.stringify(v));
   }
   /** Chờ tin thỏa điều kiện (tính cả tin đã nhận, lấy ra khỏi hộp thư). */
   async next(pred: (m: Msg) => boolean = () => true, ms = 2000): Promise<Msg> {
@@ -363,6 +366,62 @@ describe('đã bắt đầu, giữ chỗ, nối lại', () => {
     await members[1]!.t('hostLeft', 1500);
     expect(members[1]!.inbox.some((m) => m.t === 'host')).toBe(false);
     expect(srv.rooms.has(code)).toBe(false);
+  });
+  it('bản giao thức: relay = client; máy bản cũ (không gửi v) nhận "bad", bản khác nhận "ver", không vào được phòng', async () => {
+    expect(PROTOCOL_VERSION).toBe(CLIENT_VERSION);
+    expect(PROTOCOL_VERSION).toBeGreaterThanOrEqual(2);
+    const old = await connect();
+    old.send({ t: 'create' }, true);
+    expect((await old.t('err')).c).toBe('bad');
+    const other = await connect();
+    other.send({ t: 'create', v: PROTOCOL_VERSION + 1 });
+    expect((await other.t('err')).c).toBe('ver');
+    const { code } = await makeRoom(1);
+    old.send({ t: 'join', code }, true);
+    expect((await old.t('err')).c).toBe('bad');
+    expect(srv.rooms.size).toBe(1);
+  });
+  it('host rời bằng bye giữa ván: đóng phòng ngay, KHÔNG chuyển quyền (chủ ý: host bấm ⬅ = kết thúc ván cho cả đội)', async () => {
+    await srv.close();
+    srv = await startLanServer({ port: 0, host: '127.0.0.1', graceMs: 1500, hostGraceMs: 150, listDebounceMs: 5 });
+    const { code, h, a, b } = await started();
+    h.send({ t: 'bye' });
+    await a.t('hostLeft');
+    expect((await b.t('closed')).why).toBe('host');
+    expect(a.inbox.some((m) => m.t === 'host')).toBe(false);
+    expect(srv.rooms.has(code)).toBe(false);
+  });
+  it('decline: máy được chọn không dựng lại được → relay chọn chỗ kế tiếp; không còn ai → hostLeft + đóng', async () => {
+    await srv.close();
+    srv = await startLanServer({ port: 0, host: '127.0.0.1', graceMs: 1500, hostGraceMs: 150, listDebounceMs: 5 });
+    const { code, h, a, b } = await started();
+    h.drop();
+    expect(await a.t('host', 1500)).toMatchObject({ seat: 1 });
+    b.send({ t: 'decline' }); // không phải host: bỏ qua
+    await b.noMsg('hostLeft');
+    a.send({ t: 'decline' });
+    expect(await b.next((m) => m.t === 'host' && m.seat === 2)).toMatchObject({ seat: 2 });
+    expect(await a.next((m) => m.t === 'host' && m.seat === 2)).toMatchObject({ seat: 2 });
+    b.send({ t: 'decline' });
+    await a.t('hostLeft', 1500);
+    expect((await b.t('closed')).why).toBe('host');
+    expect(srv.rooms.has(code)).toBe(false);
+  });
+  it('host cũ nối lại đúng lúc sắp hết ân hạn chủ phòng: vẫn là host, không có tin host', async () => {
+    await srv.close();
+    srv = await startLanServer({ port: 0, host: '127.0.0.1', graceMs: 1500, hostGraceMs: 300, listDebounceMs: 5 });
+    const { code, joined, h, a } = await started();
+    h.drop();
+    await a.next((m) => m.t === 'away');
+    await new Promise((r) => setTimeout(r, 250));
+    const h2 = await connect();
+    h2.send({ t: 'rejoin', code, seat: 0, token: joined[0]!.token });
+    const j = await h2.t('joined');
+    // Thứ tự giữa rejoin và hẹn giờ chuyển quyền: nếu tới trước thì vẫn host; nếu tới sau thì đã thành thành viên — không bao giờ có 2 host.
+    await new Promise((r) => setTimeout(r, 200));
+    const hostMsgs = a.inbox.filter((m) => m.t === 'host');
+    if (j.host === 0) expect(hostMsgs).toEqual([]);
+    else expect(hostMsgs.map((m) => m.seat)).toEqual([j.host]);
   });
   it('phòng trống hết ân hạn thì biến mất', async () => {
     const { code, members } = await makeRoom(1);

@@ -290,6 +290,36 @@ describe('WorldLogger: chơi chung — ghi theo chỗ', () => {
     expect(sum['party']).toMatchObject({ n: 3, scale: partyScaleVersion(content.combat) });
     expect((sum['party'] as { seats: { downs: number }[] }).seats.map((s) => s.downs)).toEqual([1, 0, 2]);
   });
+  it('chuyển quyền: lên host giữa ván ghi hostFromTick (và hostToTick khi thôi), mốc máu/vị trí đặt lại → không cảnh báo giả', () => {
+    const w = partyForest(3);
+    const log = rec();
+    const lg = new WorldLogger(w, log);
+    lg.describe();
+    // Như World phản chiếu được dựng lên host: thời gian, vị trí, máu đổi "nhảy cóc" mà logger không thấy từng bước.
+    w.time = 60_000;
+    w.tick = 3600;
+    w.hero.hp = Math.round(w.hero.maxHp / 2);
+    lg.markHost(w.tick);
+    for (let i = 0; i < 30; i++) {
+      w.step(w.heroes.map(() => IDLE));
+      lg.afterStep(w.drainEvents(), IDLE);
+    }
+    expect(warns(log).map((x) => x['code'])).toEqual([]);
+    expect(parsed(log).filter((x) => x.k === 'hero.hp' && x['cause'] === 'untracked_damage')).toEqual([]); // máu "tụt" lúc lên host không bị tính là sát thương lạ
+    expect(parsed(log).some((x) => x.k === 'party.host' && x['tick'] === 3600)).toBe(true);
+    lg.markClient(w.tick);
+    lg.summary('leave');
+    expect(parsed(log).find((x) => x.k === 'lvl.sum')!['party']).toMatchObject({ hostFromTick: 3600, hostToTick: w.tick });
+  });
+  it('host từ đầu: hostFromTick = 0, không có hostToTick', () => {
+    const w = partyForest(2);
+    const log = rec();
+    const lg = new WorldLogger(w, log);
+    lg.summary('leave');
+    const p = parsed(log).find((x) => x.k === 'lvl.sum')!['party'] as Record<string, unknown>;
+    expect(p['hostFromTick']).toBe(0);
+    expect('hostToTick' in p).toBe(false);
+  });
   it('một mình: nhật ký giữ dạng cũ (không có party, hero.down không có seat)', () => {
     const w = forest('solo-log');
     const log = rec();

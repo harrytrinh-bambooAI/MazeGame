@@ -774,7 +774,7 @@ export function mergeExplored(w: World, b64: string) {
  * Chuyển quyền host: biến World PHẢN CHIẾU của một client thành World CHUẨN để chạy tiếp ván từ ảnh gần nhất (`frame`).
  * Xác định: cùng màn + hạt giống + `frame` + `seats` + `rngSeed` ⇒ cùng trạng thái (và cùng kết quả khi chạy tiếp với cùng input).
  * Mất mát có chủ ý (ảnh mạng là ảnh để vẽ): đạn đang bay bị bỏ, hồi chiêu/hẹn giờ nội bộ của quái về mặc định, dòng ngẫu nhiên gieo lại
- * từ `rngSeed`, bộ đếm cổng sinh quái làm lại từ đầu. Trạng thái nhìn thấy (vị trí, máu, ngã, rương, chìa, cửa, nhiệm vụ, boss, cơ chế,
+ * từ `rngSeed`, bộ đếm cổng sinh quái dựng lại từ quái đang có. Trạng thái nhìn thấy (vị trí, máu, ngã, rương, chìa, cửa, nhiệm vụ, boss, cơ chế,
  * vùng đã khám phá) giữ nguyên.
  * `seats` = chỗ đầy đủ (kỹ năng + chỉ số phụ) theo thứ tự chỗ; chỗ vắng giữ phần cơ bản đã có.
  */
@@ -801,6 +801,7 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
   w.projectiles.length = 0;
   w.heroShots.length = 0;
   w.reseedRng(rngSeed);
+  w.restoreSpawnerCounts();
   w.netRefresh();
   return w;
 }

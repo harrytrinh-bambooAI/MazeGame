@@ -198,6 +198,32 @@ describe('LanSession (3 người, fake relay)', () => {
 
   const mk = (h: ReturnType<typeof hero>, storage?: SeatStorage) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: h, storage, pingMs: 1000, graceMs: 20_000 });
 
+  it('bản giao thức: máy chủ khác bản → rời ngay, báo "cần cập nhật" (ver); không chiếm chỗ', async () => {
+    const s = mk(hero('ranger'));
+    // Relay giả "bản cũ": trả created với v khác.
+    const orig = net.onClient.bind(net);
+    net.onClient = (sock, text, sent) => {
+      const m = JSON.parse(text) as { t: string };
+      if (m.t === 'create') return sock.deliver({ t: 'created', v: 1, code: '4827', seat: 0, token: 'x', max: 3 });
+      return orig(sock, text, sent);
+    };
+    s.create();
+    await flush();
+    expect(s.room.error).toBe('ver');
+    expect(s.room.phase).not.toBe('lobby');
+    expect(s.connState).toBe('idle');
+  });
+  it('relay từ chối máy gửi sai bản giao thức (ver) và máy bản cũ không gửi v (bad)', async () => {
+    const ws = new net.WebSocketCtor('ws://x/lan');
+    const got: string[] = [];
+    ws.onmessage = (e) => got.push(String(e.data));
+    await flush();
+    ws.send(JSON.stringify({ t: 'create', v: 99 }));
+    ws.send(JSON.stringify({ t: 'create' }));
+    await flush();
+    expect(got.map((g) => JSON.parse(g).c)).toEqual(['ver', 'bad']);
+    expect(net.rooms.size).toBe(0);
+  });
   it('3 bạn vào phòng, thấy nhau, sẵn sàng, host bắt đầu → cả 3 ở "started"', async () => {
     const host = mk(hero('ranger', 'Bơ'));
     const a = mk(hero('guardian', 'Sữa'));

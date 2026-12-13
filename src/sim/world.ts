@@ -1184,6 +1184,26 @@ export class World {
   /** Các đợt đòn (Mưa Sao, Bão Ánh Sáng) tới giờ thì nện xuống: trúng quái và boss trong vùng. */
   /** Cổng sinh quái của nhiệm vụ: còn mở thì sinh thêm quái (tối đa 2 con còn sống, 5 con mỗi cổng) khi người chơi ở gần. */
   private readonly spawnerState = new Map<string, { next: number; alive: number[]; total: number }>();
+  /**
+   * Chuyển quyền host: dựng lại bộ đếm cổng sinh quái từ quái đang có (`spawnId` = `<cổng>:m<k>`), để cổng không sinh lại đủ
+   * `spawnerTotalMax` con lần nữa. Lượt sinh kế tiếp hẹn như lúc cổng mới bật.
+   */
+  restoreSpawnerCounts() {
+    this.spawnerState.clear();
+    for (const s of this.questObjects) {
+      if (s.kind !== 'spawner') continue;
+      const pre = `${s.id}:m`;
+      let total = 0;
+      const alive: number[] = [];
+      for (const e of this.enemies) {
+        if (!e.spawnId.startsWith(pre)) continue;
+        const k = Number(e.spawnId.slice(pre.length));
+        if (Number.isInteger(k)) total = Math.max(total, k + 1);
+        if (e.alive) alive.push(e.uid);
+      }
+      if (total > 0) this.spawnerState.set(s.id, { next: this.time + 2000, alive, total });
+    }
+  }
   private updateSpawners() {
     if (this.tick % 30 !== 0) return;
     for (const s of this.questObjects) {

@@ -331,6 +331,8 @@ export class ClientLink implements LinkCommon {
   /** true từ khi nhận ảnh đầy đủ đầu tiên (trước đó World phản chiếu chưa có dữ liệu). */
   ready = false;
   private resyncing = true;
+  /** Chủ phòng vừa đổi: bỏ delta cho tới ảnh đầy đủ đầu tiên của host mới (số thứ tự của host mới bắt đầu lại). */
+  private awaitHostFull = false;
 
   constructor(
     private session: LanSession,
@@ -374,9 +376,12 @@ export class ClientLink implements LinkCommon {
     return Math.max(0, this.info.party.indexOf(this.session.room.host));
   }
 
-  /** Đã có ảnh để dựng lại World chuẩn khi máy này được chuyển quyền chủ phòng. */
+  /**
+   * Đã có ảnh để dựng lại World chuẩn khi máy này được chuyển quyền chủ phòng. Đang chờ ảnh đầy đủ (vừa tự nối lại, thiếu số thứ tự)
+   * thì ảnh đang giữ có thể CŨ → không dựng (tránh tua lùi cả đội), để relay chọn bạn khác.
+   */
   get canTakeOver(): boolean {
-    return this.ready && !!this.newest && !!this.mirror && !this.closed;
+    return this.ready && !this.resyncing && !!this.newest && !!this.mirror && !this.closed;
   }
 
   /**
@@ -403,9 +408,13 @@ export class ClientLink implements LinkCommon {
     else if (r.host !== this.hostSeen) {
       this.hostSeen = r.host;
       if (r.host !== r.me) {
+        // Ảnh đang giữ vẫn là ảnh mới nhất của host cũ (không cũ hơn của máy khác) → KHÔNG đánh dấu `resyncing` (vẫn dựng lại được nếu
+        // host mới từ chối và relay chọn máy này); chỉ bỏ delta cho tới ảnh đầy đủ đầu tiên của host mới.
         this.lastN = -1;
+        this.awaitHostFull = true;
         this.needAt = -1e9;
-        this.requestFull();
+        this.stats.resyncs++;
+        this.session.sendApp({ k: 'need' }, r.host);
       }
     }
     // Nối lại sau khi rớt: bỏ nền cũ, xin ảnh đầy đủ (và bỏ qua delta tới trước ảnh đó).
@@ -425,6 +434,7 @@ export class ClientLink implements LinkCommon {
     if (!w) return;
     try {
       const full = d.full === true;
+      if (!full && this.awaitHostFull) return;
       if (!full && (this.resyncing || (this.lastN >= 0 && d.n !== this.lastN + 1))) {
         if (!this.resyncing) this.requestFull();
         if (this.resyncing) return; // chưa có nền để áp delta
@@ -435,13 +445,14 @@ export class ClientLink implements LinkCommon {
       this.stats.snaps++;
       const frame = mergeSnap(this.newest ?? emptyFrame(), d.d);
       if (full) {
-        if (this.resyncing) {
-          // Nối lại / lần đầu: bỏ bộ đệm cũ, bắt đầu nội suy từ ảnh này.
+        if (this.resyncing || this.awaitHostFull) {
+          // Nối lại / lần đầu / host mới: bỏ bộ đệm cũ, bắt đầu nội suy từ ảnh này.
           this.frames = [];
           this.pendingEv = [];
           this.haveRender = false;
         }
         this.resyncing = false;
+        this.awaitHostFull = false;
         this.ready = true;
         if (frame.ex) mergeExplored(w, frame.ex);
       }

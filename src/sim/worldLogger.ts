@@ -132,6 +132,30 @@ export class WorldLogger {
     this.refreshEnemyIndex();
   }
 
+  /** Chơi chung: tick bắt đầu / thôi làm host của máy này (đếm theo chỗ chỉ phủ đoạn máy này chạy sim chuẩn). */
+  private hostFromTick = 0;
+  private hostToTick: number | null = null;
+
+  /** Máy này vừa lên host giữa ván (chuyển quyền): số đếm chỉ tính từ tick này; đặt lại mốc máu/vị trí để không cảnh báo giả. */
+  markHost(tick: number) {
+    this.hostFromTick = tick;
+    this.hostToTick = null;
+    this.lastHp = this.w.hero.hp;
+    this.prevPos = { ...this.w.hero.pos };
+    this.hLast = { x: NaN, y: NaN, st: '', hp: -1, t: 0 };
+    this.stuck = { ax: NaN, ay: NaN, since: this.w.time, warned: false, held: false };
+    this.shotSrc.clear();
+    this.proj.clear();
+    this.en.clear();
+    this.known = new Set(this.w.enemies.map((e) => e.uid));
+    this.ev('party.host', { tick, seat: this.w.viewSeat });
+  }
+  /** Máy này thôi làm host (host cũ về làm client): số đếm dừng ở tick này. */
+  markClient(tick: number) {
+    this.hostToTick = tick;
+    this.ev('party.client', { tick, seat: this.w.viewSeat });
+  }
+
   private seat(i: number | undefined): SeatTotals | null {
     return this.seats?.[i ?? 0] ?? null;
   }
@@ -784,7 +808,9 @@ export class WorldLogger {
       hp: Math.round(h.hp),
       maxHp: h.maxHp,
       ...this.totals,
-      ...(this.seats ? { party: { ...this.partyInfo(), seats: this.seats.map((x) => ({ ...x })) } } : {}),
+      ...(this.seats
+        ? { party: { ...this.partyInfo(), hostFromTick: this.hostFromTick, ...(this.hostToTick !== null ? { hostToTick: this.hostToTick } : {}), seats: this.seats.map((x) => ({ ...x })) } }
+        : {}),
       ...extra,
     });
   }

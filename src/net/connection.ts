@@ -1,7 +1,7 @@
 // Quản lý kết nối WebSocket tới relay: tự nối lại (rejoin giữ chỗ), đo RTT/độ lệch đồng hồ. Không phụ thuộc DOM:
 // hàm tạo WebSocket được truyền vào (test dùng bản giả ở fake.ts).
 import { ClockSync } from './clock';
-import { parseServerMsg, type ClientMsg, type ServerMsg } from './protocol';
+import { PROTOCOL_VERSION, parseServerMsg, type ClientMsg, type ServerMsg } from './protocol';
 
 export interface WebSocketLike {
   readyState: number;
@@ -41,6 +41,11 @@ export interface ConnOptions {
 }
 
 const OPEN = 1;
+
+/** Vào/tạo/nối lại phòng luôn kèm bản giao thức (relay từ chối bản khác → máy cũ biết phải cập nhật). */
+function withVersion(msg: ClientMsg): ClientMsg {
+  return msg.t === 'create' || msg.t === 'join' || msg.t === 'rejoin' ? { ...msg, v: PROTOCOL_VERSION } : msg;
+}
 
 export class LanConnection {
   state: ConnState = 'idle';
@@ -98,7 +103,7 @@ export class LanConnection {
 
   send(msg: ClientMsg): boolean {
     if (this.ws?.readyState !== OPEN) return false;
-    this.ws.send(JSON.stringify(msg));
+    this.ws.send(JSON.stringify(withVersion(msg)));
     return true;
   }
 
@@ -144,7 +149,7 @@ export class LanConnection {
       if (this.ws !== ws) return;
       this.attempt = 0;
       const c = this.creds;
-      ws.send(JSON.stringify(c ? { t: 'rejoin', code: c.code, seat: c.seat, token: c.token } : this.first));
+      ws.send(JSON.stringify(withVersion(c ? { t: 'rejoin', code: c.code, seat: c.seat, token: c.token } : this.first!)));
       this.setState('open');
       this.pingTimer ??= setInterval(() => this.ping(), this.o.pingMs);
       this.ping();
@@ -156,6 +161,12 @@ export class LanConnection {
       if (msg.t === 'pong') {
         this.clock.addSample(msg.c, msg.s, this.now());
         this.emit({ type: 'clock', rtt: this.clock.rtt, offset: this.clock.offset });
+        return;
+      }
+      if ((msg.t === 'created' || msg.t === 'joined') && msg.v !== PROTOCOL_VERSION) {
+        // Máy chủ LAN khác bản giao thức: rời phòng ngay (không chiếm chỗ), báo "cần cập nhật".
+        this.stop();
+        this.emit({ type: 'msg', msg: { t: 'err', c: 'ver' } });
         return;
       }
       if (msg.t === 'created' || msg.t === 'joined') this.creds = { code: msg.code, seat: msg.seat, token: msg.token };

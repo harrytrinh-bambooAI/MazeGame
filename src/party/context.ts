@@ -17,8 +17,8 @@ export class PartyContext {
   /** Tóm tắt đầy đủ theo chỗ trong sim (host cần; client giữ để dựng lại khi được chuyển quyền). */
   sums: readonly (SeatSummary | undefined)[];
   private closed = false;
-  /** Được chọn làm chủ phòng mà không dựng lại được: ván đã kết thúc ở máy này. */
-  private gaveUp = false;
+  /** Đã từ chối làm chủ phòng (không dựng lại được) — chờ relay chọn bạn khác, không từ chối lặp. */
+  private declined = false;
   private endFns = new Set<(why: PartyEnd) => void>();
   private roleFns = new Set<(role: 'host' | 'client', ok: boolean) => void>();
   private offRoom: () => void;
@@ -72,10 +72,12 @@ export class PartyContext {
   }
 
   private onRoom() {
-    if (this.closed || this.gaveUp) return;
+    if (this.closed) return;
     const r = this.session.room;
     if (r.phase !== 'started') return;
     const amHost = r.me === r.host;
+    if (!amHost) this.declined = false;
+    if (this.declined) return;
     if (amHost && this.link.role === 'client') this.promote();
     else if (!amHost && this.link.role === 'host' && this.session.connState === 'open') this.demote();
   }
@@ -86,18 +88,19 @@ export class PartyContext {
     return this.info.party.map((ls, i) => r.members.find((m) => m.seat === ls)?.sum ?? this.sums[i]);
   }
 
-  /** Relay chọn máy này làm chủ phòng: World phản chiếu → World chuẩn, rồi chạy HostLink. Không dựng được → báo cả đội kết thúc. */
+  /**
+   * Relay chọn máy này làm chủ phòng: World phản chiếu → World chuẩn, rồi chạy HostLink.
+   * Không dựng được (chưa có ảnh, hoặc ảnh có thể cũ) → `decline`: relay chọn bạn kế tiếp; không còn ai thì relay đóng phòng → "đội nghỉ".
+   */
   private promote() {
     const c = this.link as ClientLink;
     const sums = this.freshSums();
     const t = c.takeOver(sums.map((s) => (s ? seatFromSummary(s) : undefined)));
     this.roleChanges++;
     if (!t) {
-      this.gaveUp = true;
-      this.session.sendApp({ k: 'end', why: 'quit' }, '*');
+      this.declined = true;
+      this.session.decline();
       for (const f of [...this.roleFns]) f('host', false);
-      c.close();
-      for (const f of [...this.endFns]) f('closed');
       return;
     }
     c.close();

@@ -11,7 +11,8 @@ import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 
-export const PROTOCOL_VERSION = 1;
+/** Bản giao thức (khớp src/net/protocol.ts). 2: chuyển quyền chủ phòng (`host`, `decline`). Máy vào phòng phải gửi đúng `v`. */
+export const PROTOCOL_VERSION = 2;
 export const MAX_MEMBERS = 3;
 /** Mã phòng: 4 chữ số ngẫu nhiên (1000–9999), không trùng phòng đang mở, không dễ đoán (xem isGuessable). */
 export const CODE_LEN = 4;
@@ -263,14 +264,25 @@ export async function startLanServer(options = {}) {
     m.timer.unref?.();
   }
 
+  /** Chọn chủ phòng mới: bạn còn nối, chưa từ chối, chỗ nhỏ nhất. Không còn ai → báo hostLeft + đóng phòng ("đội nghỉ"). */
+  function pickHost(room) {
+    const next = [...room.members.values()].filter((x) => x.ws && !room.declined.has(x.seat)).sort((a, b) => a.seat - b.seat)[0];
+    if (!next) {
+      broadcast(room, { t: 'hostLeft' });
+      closeRoom(room, 'host');
+      return false;
+    }
+    room.hostSeat = next.seat;
+    broadcast(room, { t: 'host', seat: next.seat });
+    return true;
+  }
+
   /** Chủ phòng rớt giữa ván quá `hostGraceMs`: bạn còn nối có chỗ nhỏ nhất làm chủ phòng; không còn ai nối → đóng phòng như cũ. */
   function migrateHost(room, oldSeat) {
     const old = room.members.get(oldSeat);
     if (!old || old.ws || room.closed || room.hostSeat !== oldSeat) return;
-    const next = [...room.members.values()].filter((x) => x.seat !== oldSeat && x.ws).sort((a, b) => a.seat - b.seat)[0];
-    if (!next) return dropMember(room, oldSeat);
-    room.hostSeat = next.seat;
-    broadcast(room, { t: 'host', seat: next.seat });
+    room.declined = new Set([oldSeat]);
+    if (!pickHost(room)) return;
     // Chủ phòng cũ giờ là thành viên thường: vẫn giữ chỗ (token cũ) tới hết ân hạn tính từ lúc rớt.
     const left = Math.max(0, o.graceMs - (now() - (old.lostAt ?? now())));
     old.timer = setTimeout(() => dropMember(room, oldSeat), left);
@@ -293,11 +305,13 @@ export async function startLanServer(options = {}) {
       ws.close(1008, 'tries');
       return;
     }
+    // Khác bản giao thức: máy bản cũ (không gửi `v`) nhận `bad` (mã nó hiểu), máy bản khác nhận `ver` → "cần cập nhật". Không vào phòng.
+    if (msg.v !== PROTOCOL_VERSION) return send(ws, { t: 'err', c: msg.v === undefined ? 'bad' : 'ver' });
     if (msg.t === 'create') {
       if (rooms.size >= o.maxRooms) return send(ws, { t: 'err', c: 'busy' });
       const code = newCode(rooms);
       if (!code) return send(ws, { t: 'err', c: 'busy' });
-      const room = { code, members: new Map(), hostSeat: 0, hostHero: null, locked: false, closed: false, bucket: new Bucket(o.rateBurst, o.rateRefill, now) };
+      const room = { code, members: new Map(), hostSeat: 0, hostHero: null, locked: false, closed: false, declined: null, bucket: new Bucket(o.rateBurst, o.rateRefill, now) };
       const token = randomBytes(8).toString('hex');
       room.members.set(0, { seat: 0, token, ws: null, timer: null });
       rooms.set(code, room);
@@ -363,6 +377,13 @@ export async function startLanServer(options = {}) {
         }
         return;
       }
+      case 'decline':
+        // Chủ phòng vừa được chọn không dựng lại được ván → chọn bạn kế tiếp.
+        if (seat === room.hostSeat && room.locked && room.declined) {
+          room.declined.add(seat);
+          pickHost(room);
+        }
+        return;
       case 'lock':
         if (seat === room.hostSeat) {
           room.locked = !!msg.on;

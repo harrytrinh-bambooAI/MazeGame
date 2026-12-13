@@ -4,6 +4,7 @@ import { getContent } from '@/content';
 import { Bot } from './bot';
 import { buildWorld, hashString, partyStateKey, type Scenario } from './golden/scenarios';
 import { compactEvents, emptyFrame, mergeSnap, NetMirror, promoteMirror, reflect, type NetFrame } from './netSnapshot';
+import { Enemy } from './enemy';
 import { NO_INPUT } from './types';
 import type { World } from './world';
 
@@ -280,4 +281,23 @@ describe('chuyển quyền host · dựng World chuẩn từ ảnh', () => {
     new NetMirror(stale, mirrorOf(SC.mine!)).apply(mergeSnap(emptyFrame(), full), null, 0, w.time);
     expectVisibleMatch(w, stale);
   });
+
+  it('cổng sinh quái: bộ đếm dựng lại từ quái đang có (không sinh lại đủ số lần nữa)', () => {
+    const sc: Scenario = { id: 'n-sp', level: 'gen:forest:q2|s=MQ02-03', cls: 'ranger', seed: 'sp', mode: 'bot', ticks: 0, heroLevel: 8, mazeLevel: 8 };
+    const w = buildWorld(sc, 3);
+    const sp = w.questObjects.find((q) => q.kind === 'spawner');
+    expect(sp, 'màn có cổng sinh quái').toBeTruthy();
+    const def = w.enemies[0]!.def;
+    const mk = (k: number, uid: number) => new Enemy(uid, `${sp!.id}:m${k}`, def, 8, { x: 0, y: 0 });
+    const a = mk(0, 900);
+    const b = mk(1, 901);
+    const c = mk(2, 902);
+    b.state = 'dead';
+    w.enemies.push(a, b, c);
+    w.restoreSpawnerCounts();
+    const st = (w as unknown as { spawnerState: Map<string, { total: number; alive: number[] }> }).spawnerState.get(sp!.id)!;
+    expect(st.total).toBe(3);
+    expect(st.alive).toEqual([900, 902]);
+  });
 });
+

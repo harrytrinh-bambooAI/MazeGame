@@ -32,6 +32,7 @@ const ERR_TEXT: Record<RoomError, string> = {
   tries: '⚠️ Thử lại sau',
   connect: '📡 Không nối được',
   grace: '📡 Mất kết nối',
+  ver: '🔄 Cần cập nhật',
 };
 
 function profileOf(c: CharacterRecord, hide: boolean): HeroProfile {
