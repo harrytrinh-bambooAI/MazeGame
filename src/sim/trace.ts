@@ -62,6 +62,8 @@ export interface MapDump {
   decor?: { tileset: string; floor: string[]; items: { tx: number; ty: number; x: number; y: number; frame: string }[] };
   /** Lớp hình Mỏ Pha Lê (game/view/MineView, chỉ hook test điền): số ô ray tuyến chính, số đèn, độ sáng từng dãy, máy khoan. */
   mine?: { rail: number; lamps: number; bands: number[]; drills: { branch: number; eye: string; icon: string; powered: boolean; frame: string }[] };
+  /** Lớp hình Lâu Đài (game/view/CastleView, chỉ hook test điền): số cờ, đèn trăng, độ đậm quầng trăng, chấm mắt quái ẩn, alpha mặt cầu. */
+  castle?: { banners: number; moonLamps: number; moonGlow: number; night: boolean; eyes: { uid: number; tx: number; ty: number; alpha: number }[]; bridge?: Record<string, unknown> };
 }
 
 export function mapDump(w: World): MapDump {

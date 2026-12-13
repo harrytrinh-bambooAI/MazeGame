@@ -1,5 +1,5 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.04 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-d Will (FE-1); gộp Ben (TL-1)
+Phiên bản: v1.05 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-d, S5-d Will (FE-1); gộp Ben (TL-1)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
@@ -8,9 +8,9 @@ Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E
 | M4MINE | 23 | 20 | 3 | 0 |
 | M4SWAMP | 24 | 9 | 13 | 2 |
 | M4GEAR | 24 | 11 | 10 | 3 |
-| M4CASTLE | 23 | 11 | 9 | 3 |
+| M4CASTLE | 23 | 14 | 8 | 1 |
 | M4X | 36 | 20 | 12 | 4 |
-| **Tổng** | **130** | **71** | **47** | **12** |
+| **Tổng** | **130** | **74** | **46** | **10** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -106,14 +106,14 @@ Nguồn: M4-REGIONS §1, §5; PLAN §3 E15
 
 | Mã | User story | Trạng thái | Bằng chứng | Nguồn |
 |---|---|---|---|---|
-| US-M4CASTLE-01 | Là Bé, tôi muốn thấy sàn đá chàm khảm kim cương vàng cứ mỗi 3 ô (để đếm ô), tường đá trắng viền vàng và cờ vàng kim để biết đã tới nơi tương phản nhất game | Dở | `src/sim/maze/regions.ts`; `art/src/regions.mjs`; test `tests/e2e/regions.spec.ts` | M4-REGIONS §5 ô gạch |
+| US-M4CASTLE-01 | Là Bé, tôi muốn thấy sàn đá chàm khảm kim cương vàng cứ mỗi 3 ô (để đếm ô), tường đá trắng viền vàng và cờ vàng kim để biết đã tới nơi tương phản nhất game | Xong | `src/game/view/floorPattern.ts`; `src/game/view/castleLights.ts` (cờ vàng kim chân tường); `src/game/view/CastleView.ts`; atlas `tiles_sun_moon_castle`; test `src/game/view/castleLights.test.ts` (đọc điểm ảnh atlas thật), `src/game/view/floorPattern.test.ts`; e2e ảnh `tests/e2e/regions.spec.ts` (QC) | M4-REGIONS §5 ô gạch |
 | US-M4CASTLE-02 | Là Bé, tôi muốn xoay gương 90° để dẫn tia sáng từ thấu kính tới bộ thu và mở cửa nắng hoặc cầu liên kết | Xong | `src/sim/mechanisms/lightchain.ts`; test `src/sim/lightchain.test.ts` | M4-REGIONS §5 "Chuỗi ánh sáng", "Gương xoay" |
 | US-M4CASTLE-03 | Là Bé, tôi muốn có nút đặt lại gương về hướng đầu để thử lại thoải mái, không bị khóa đường | Chưa | — | M4-REGIONS §5 "Gương xoay" |
 | US-M4CASTLE-04 | Là Bé, tôi muốn xoay đĩa nhật/nguyệt để đổi nguồn sáng ngày hoặc đêm cho câu đố mà không phải chờ pha, cửa nguyệt đóng/mở đúng loại | Xong | `src/sim/mechanisms/sunmoon.ts`; test `src/sim/sunmoon.test.ts` | M4-REGIONS §5 "Đĩa nhật/nguyệt" (DEC) |
 | US-M4CASTLE-05 | Là Bé, tôi muốn thấy khe sàn sáng cam 1 giây trước khi bẫy tia nắng phóng tia dài 3 ô, chu kỳ 4 giây | Xong | `src/sim/mechanisms/hazard.ts`; test `src/sim/hazard.test.ts` | M4-REGIONS §5 "Bẫy tia nắng" |
 | US-M4CASTLE-06 | Là Bé, tôi muốn đi trên cầu tầng trên vắt qua tường và xuống tầng dưới bằng cầu thang (điểm nối duy nhất) để khám phá mê cung nhiều lớp | Xong | `src/sim/mechanisms/layers.ts`; test `src/sim/layers.test.ts` | M4-REGIONS §5 "Đường nhiều lớp" |
-| US-M4CASTLE-07 | Là Bé, tôi muốn camera không che nhân vật khi tôi đi dưới cầu tầng trên để luôn thấy mình | Chưa | — | M4-REGIONS §5 (*) camera |
-| US-M4CASTLE-08 | Là Bé, tôi muốn ban đêm quái ngoài vùng sáng chỉ còn chấm mắt mờ khi ở gần, đèn trăng cyan soi 2 ô | Chưa | — | M4-REGIONS §5 "Ngày/đêm" |
+| US-M4CASTLE-07 | Là Bé, tôi muốn camera không che nhân vật khi tôi đi dưới cầu tầng trên để luôn thấy mình | Xong | `src/game/view/castleLights.ts` (deckShouldFade, stepDeckAlpha); `src/game/view/mech/layers.ts`; test `src/game/view/castleLights.test.ts`; hook `mapDump().castle.bridge` | M4-REGIONS §5 (*) camera |
+| US-M4CASTLE-08 | Là Bé, tôi muốn ban đêm quái ngoài vùng sáng chỉ còn chấm mắt mờ khi ở gần, đèn trăng cyan soi 2 ô | Xong | `src/game/view/castleLights.ts` (eyeDots, moonLamps); `src/game/view/CastleView.ts`; test `src/game/view/castleLights.test.ts`, `src/sim/castleEnemies.test.ts`; hook `mapDump().castle` | M4-REGIONS §5 "Ngày/đêm" |
 | US-M4CASTLE-09 | Là Bé, tôi muốn gặp Long Vuốt Thép nhún 4 khung, dải cam 3 ô thẳng rồi lao vồ và trượt thêm nửa ô để đánh lúc nó quay đầu | Dở | `src/content/data/enemies.json`; `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §5.1 |
 | US-M4CASTLE-10 | Là Bé, tôi muốn thấy Long Phun Nguyệt ngẩng cổ 0,8 giây rồi phun cầu bay chậm có vệt (đêm sáng hơn) để né ngang hoặc nấp sau tường | Dở | `src/content/data/enemies.json`; `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §5.1 (code: Long Phun Tia Nguyệt dạng tia) |
 | US-M4CASTLE-11 | Là Bé, tôi muốn thấy mai gương Rùa Long dội đạn ở mặt trước (có vạch báo) và lóe vàng khi thò đầu cắn để đánh từ cạnh hoặc lưng | Xong | `src/sim/enemy.ts`; test `src/sim/heroGear.test.ts` | M4-REGIONS §5.1; PROGRESS 2026-10-24 |
@@ -185,6 +185,7 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-13 | S5-d Lâu Đài phần hình: CASTLE-01 Dở→Xong (cờ vàng kim + test điểm ảnh atlas), CASTLE-07 Chưa→Xong (cầu alpha 0,35 trong 150 ms, cả đồng đội, PD-424), CASTLE-08 Chưa→Xong (chấm mắt quái ẩn ≤ 4,5 ô, đèn trăng cyan 2 ô, PD-425); đếm M4CASTLE 14/8/1 (tính bằng script), tổng 74/46/10 | Will (FE-1) |
 | v1.04 | 2026-12-13 | Gộp S2-d vào integrate/0.4.0 (sau S2-a, S2-b): đếm M4MINE tính lại bằng script 20/3/0, tổng 71/47/12 | Ben (TL-1) |
 | v1.03 | 2026-12-13 | Gộp S2-a + S2-b vào integrate/0.4.0: giữ trạng thái cả hai; đếm M4MINE tính lại bằng script 17/4/2, tổng 68/48/14 | Ben (TL-1) |
 | v1.02 | 2026-12-13 | S2-a: US-M4MINE-09, 12 Dở → Xong; US-M4MINE-13 Chưa → Xong (bằng chứng: tệp test › mã TC); số đếm M4MINE 16/5/2 | Mason (FE-3) |

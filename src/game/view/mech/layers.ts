@@ -1,11 +1,12 @@
 // Vẽ đường nhiều lớp (Lâu Đài): cầu tầng trên đá trắng lan can vàng, đổ bóng xuống tầng dưới; cầu thang bậc đá ở hai đầu.
-// Mặt cầu vẽ TRÊN nhân vật tầng dưới; nhân vật/quái đang ở dưới hoặc sát cầu → mặt cầu mờ đi để vẫn thấy rõ (camera
-// không che). Anh hùng ở tầng 1 được MazeScene nâng độ sâu lên trên mặt cầu. Có khung art `bridge_upper` / `stair`
+// Mặt cầu vẽ TRÊN nhân vật tầng dưới; bất kỳ bé nào (mình hay đồng đội) ở tầng 0 dưới/sát cầu, hoặc quái dưới cầu → mặt
+// cầu mờ về alpha 0,35 trong 150 ms, rời thì về 1,0 (US-M4CASTLE-07, PD-424; logic thuần ở ../castleLights.ts). Anh hùng ở tầng 1 được MazeScene nâng độ sâu lên trên mặt cầu. Có khung art `bridge_upper` / `stair`
 // (atlas tiles_sun_moon_castle) thì dùng, thiếu thì vẽ hình khối.
 import type Phaser from 'phaser';
-import { Grid, TILE } from '@/sim/grid';
+import { TILE } from '@/sim/grid';
 import { LAYERS_ID, type LayersInstance } from '@/sim/mechanisms/layers';
 import { DEPTH } from '../../config';
+import { deckShouldFade, stepDeckAlpha } from '../castleLights';
 import { MechFrames } from './frames';
 import { registerMechView } from './registry';
 
@@ -79,22 +80,17 @@ registerMechView(LAYERS_ID, (scene, world, inst) => {
     });
   }
   let alpha = 1;
-  /** Có nhân vật tầng dưới ở dưới / sát mặt cầu không. */
-  const under = (px: number, py: number) => {
-    const tx = Grid.tileOf(px);
-    const ty = Grid.tileOf(py);
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (deckTiles.has((ty + dy) * world.grid.w + tx + dx)) return true;
-    return false;
-  };
+  let fade = false;
+  let last = -1;
   return {
-    update() {
-      const h = world.hero;
-      let hide = L.layer === 0 && under(h.pos.x, h.pos.y);
-      if (!hide) for (const e of world.enemies) if (e.alive && deckTiles.has(Grid.tileOf(e.pos.y) * world.grid.w + Grid.tileOf(e.pos.x))) hide = true;
-      const want = hide ? 0.45 : 1;
-      alpha += (want - alpha) * 0.2;
+    update(_a: number, now: number) {
+      const heroes = world.heroes.map((h) => ({ pos: h.pos, layer: L.layerOf(h.seat), removed: h.removed }));
+      fade = deckShouldFade(deckTiles, world.grid.w, heroes, world.enemies);
+      alpha = stepDeckAlpha(alpha, fade, last < 0 ? 0 : now - last);
+      last = now;
       deck.setAlpha(alpha);
       for (const im of deckImgs) im.setAlpha(alpha);
     },
+    state: () => ({ deckAlpha: Math.round(alpha * 1000) / 1000, deckFade: fade, deckTiles: deckTiles.size }),
   };
 });

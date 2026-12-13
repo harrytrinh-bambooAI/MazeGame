@@ -34,6 +34,7 @@ import { InputMap } from '../input/InputMap';
 import { BossView, EnemyView, HeroView, PetView } from '../view/ActorView';
 import { drawBossProps, PropSprites } from '../view/BossProps';
 import { QuestPropsView } from '../view/QuestProps';
+import { CastleView } from '../view/CastleView';
 import { haptic } from '@/app/haptics';
 import { FogView } from '../view/FogView';
 import { FxView } from '../view/FxView';
@@ -73,6 +74,8 @@ export class MazeScene extends Phaser.Scene {
   /** Mỏ Pha Lê: ray tuyến chính, đèn hầm, máy khoan (S2-d); hook test đọc `mapDump().mine`. */
   mineView: MineView | null = null;
   private mechViews: MechView[] = [];
+  /** Lâu Đài Nhật Nguyệt: cờ vàng kim, đèn trăng, chấm mắt quái ẩn ban đêm (S5-d); hook test đọc `mapDump().castle`. */
+  castleView: CastleView | null = null;
   private heroView!: HeroView;
   /** Chơi chung (LAN): mọi anh hùng theo chỗ; chơi một mình = [heroView]. */
   private heroViews: HeroView[] = [];
@@ -197,6 +200,7 @@ export class MazeScene extends Phaser.Scene {
     this.levelView.setCartName(char.cartName);
     this.mechViews = createMechViews(this, this.world);
     this.mineView = level.regionId === 'crystal_mine' ? new MineView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
+    this.castleView = level.regionId === 'sun_moon_castle' ? new CastleView(this, this.world, this.mechViews) : null;
     if (this.isVillage) this.levelView.drawTower(Object.keys(char.flags).filter((f) => f.startsWith('boss:')).length);
     const hasAtlas = (k: string) => this.textures.exists(k) || this.textures.exists(`${k}-0`);
     const atlasOf = (cls: string, g: string) => {
@@ -526,6 +530,7 @@ export class MazeScene extends Phaser.Scene {
     this.levelView.updateCart(alpha);
     for (const v of this.mechViews) v.update(alpha, now);
     this.mineView?.update(now);
+    this.castleView?.update();
     this.questProps?.update(now);
     if (this.world.tick % 20 === 0) this.contextTutorials();
     this.fog.update();
