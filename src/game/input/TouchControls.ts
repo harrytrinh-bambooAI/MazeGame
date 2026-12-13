@@ -59,6 +59,9 @@ function union(rs: Rect[]): Rect {
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
+/** Ngón đặt trên bản đồ nhỏ kéo quá chừng này (CSS px) → là cần ảo, không phải chạm mở bản đồ (BUG-J-01). */
+const MAP_DRAG_PX = 12;
+
 export class TouchControls {
   private root: HTMLElement;
   private zone: HTMLElement;
@@ -115,7 +118,8 @@ export class TouchControls {
       el.setAttribute('aria-label', label);
       el.hidden = true;
       this.hot.set(id, el);
-      this.hold(el, () => (id === 'map' ? this.cb.onMap() : this.cb.onObjective()), () => {}, 0);
+      if (id === 'map') this.bindMapHot(el);
+      else this.hold(el, () => this.cb.onObjective(), () => {}, 0);
     }
 
     const slotDef: [SlotKey, string, string][] = [
@@ -237,31 +241,61 @@ export class TouchControls {
     el.addEventListener('lostpointercapture', end);
   }
 
+  /**
+   * Bản đồ nhỏ nằm đúng chỗ ngón cái bé hay đặt (BUG-J-01): chạm ngắn không kéo → mở bản đồ lớn; đặt ngón rồi kéo quá
+   * `MAP_DRAG_PX` → thành cần ảo (đế cần ở chỗ đặt ngón), không mở bản đồ.
+   */
+  private bindMapHot(el: HTMLElement) {
+    let id = -1;
+    let joy = false;
+    let start = { x: 0, y: 0 };
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (id >= 0) return;
+      id = e.pointerId;
+      joy = false;
+      start = { x: e.clientX, y: e.clientY };
+      try {
+        el.setPointerCapture(id);
+      } catch {
+        /* bỏ qua */
+      }
+      el.classList.add('down');
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== id) return;
+      if (joy) return this.move(e);
+      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < MAP_DRAG_PX || this.joyPointer >= 0) return;
+      joy = true;
+      el.classList.remove('down');
+      this.beginJoystick(id, start.x, start.y);
+      this.move(e);
+    });
+    const end = (e: PointerEvent, tap: boolean) => {
+      if (e.pointerId !== id) return;
+      id = -1;
+      el.classList.remove('down');
+      if (joy) {
+        if (this.joyPointer === e.pointerId) this.releaseJoystick();
+      } else if (tap) this.cb.onMap();
+      joy = false;
+    };
+    el.addEventListener('pointerup', (e) => end(e, true));
+    el.addEventListener('pointercancel', (e) => end(e, false));
+    el.addEventListener('lostpointercapture', (e) => end(e, false));
+  }
+
   private bindJoystick() {
     const z = this.zone;
     z.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       if (this.joyPointer >= 0) return;
-      this.joyPointer = e.pointerId;
       try {
         z.setPointerCapture(e.pointerId);
       } catch {
         /* bỏ qua */
       }
-      // Đế cần nổi theo ngón, nhưng không tràn ra ngoài mép màn hình.
-      const r = z.getBoundingClientRect();
-      const R = this.joyR;
-      const m = this.sa; // đế cần không chui vào tai thỏ / thanh home
-      const x0 = Math.max(r.left, m.l) + R + 8;
-      const x1 = Math.min(r.right, window.innerWidth - m.r) - R - 8;
-      const y0 = Math.max(r.top, m.t) + R + 8;
-      const y1 = Math.min(r.bottom, window.innerHeight - m.b) - R - 8;
-      this.origin = { x: Math.max(x0, Math.min(x1, e.clientX)), y: Math.max(y0, Math.min(y1, e.clientY)) };
-      this.place(this.base, this.origin.x, this.origin.y);
-      this.place(this.thumb, this.origin.x, this.origin.y);
-      this.base.hidden = this.thumb.hidden = false;
-      this.rest.classList.add('used');
-      this.input.touch.active = true;
+      this.beginJoystick(e.pointerId, e.clientX, e.clientY);
       this.move(e);
     });
     z.addEventListener('pointermove', (e) => e.pointerId === this.joyPointer && this.move(e));
@@ -271,7 +305,27 @@ export class TouchControls {
     z.addEventListener('lostpointercapture', end);
   }
 
-  private move(e: PointerEvent) {
+  /** Đặt đế cần ảo tại (x, y) cho ngón `pointerId`. */
+  private beginJoystick(pointerId: number, cx: number, cy: number) {
+    this.joyPointer = pointerId;
+    const z = this.zone;
+    // Đế cần nổi theo ngón, nhưng không tràn ra ngoài mép màn hình.
+    const r = z.getBoundingClientRect();
+    const R = this.joyR;
+    const m = this.sa; // đế cần không chui vào tai thỏ / thanh home
+    const x0 = Math.max(r.left, m.l) + R + 8;
+    const x1 = Math.min(r.right, window.innerWidth - m.r) - R - 8;
+    const y0 = Math.max(r.top, m.t) + R + 8;
+    const y1 = Math.min(r.bottom, window.innerHeight - m.b) - R - 8;
+    this.origin = { x: Math.max(x0, Math.min(x1, cx)), y: Math.max(y0, Math.min(y1, cy)) };
+    this.place(this.base, this.origin.x, this.origin.y);
+    this.place(this.thumb, this.origin.x, this.origin.y);
+    this.base.hidden = this.thumb.hidden = false;
+    this.rest.classList.add('used');
+    this.input.touch.active = true;
+  }
+
+  private move(e: { clientX: number; clientY: number }) {
     const R = this.joyR;
     let dx = e.clientX - this.origin.x;
     let dy = e.clientY - this.origin.y;
