@@ -7,6 +7,7 @@ import type { Hero, HeroWeapon } from '@/sim/hero';
 import type { Facing4 } from '@/sim/types';
 import { DEPTH, RES } from '../config';
 import { bossViewTint } from './bossPurify';
+import { auraFrame, auraKey, type SetAura } from './setAura';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -105,6 +106,11 @@ export class HeroView extends BaseView {
   private lastAttackAt = -1;
   private lastCastAt = -1;
   private shieldFx: Phaser.GameObjects.Sprite | null = null;
+  /** US-M4X-27-2: VFX bộ chồng lớp (viền / vòng chân / hào quang), null = không bộ nào đạt 2 món. */
+  private aura: SetAura | null = null;
+  private auraGfx: Phaser.GameObjects.Graphics | null = null;
+  private auraDrawn = '';
+  private reduceMotion: () => boolean = () => false;
 
   constructor(scene: Phaser.Scene, atlas: string, hero: Hero) {
     super(scene, atlas, 'ph_actor', hero.pos.x, hero.pos.y);
@@ -134,6 +140,7 @@ export class HeroView extends BaseView {
   override destroy() {
     this.hpBar.destroy();
     this.shieldFx?.destroy();
+    this.auraGfx?.destroy();
     super.destroy();
   }
 
@@ -172,7 +179,53 @@ export class HeroView extends BaseView {
     const blinking = now < h.iframesUntil && h.state !== 'down';
     this.sprite.setAlpha(blinking ? (Math.floor(now / 80) % 2 ? 0.45 : 1) : 1);
     this.updateShield(h, now);
+    this.updateAura(h, now);
     this.updateHpBar(h);
+  }
+
+  /** Đặt VFX bộ (gọi khi đồng bộ trang bị). Rơi mốc → lớp tắt ngay, cùng lúc dải đỏ SetWarning. */
+  setAura(aura: SetAura | null, reduceMotion?: () => boolean) {
+    this.aura = aura;
+    if (reduceMotion) this.reduceMotion = reduceMotion;
+    this.auraDrawn = '';
+  }
+
+  /** Vẽ lớp bộ quanh bé: hào quang sau lưng, viền sáng quanh thân, vòng chân dưới đất. Giảm chuyển động → ảnh tĩnh. */
+  private updateAura(h: Hero, now: number) {
+    if (!this.aura || h.state === 'down') {
+      this.auraGfx?.setVisible(false);
+      return;
+    }
+    const rm = this.reduceMotion();
+    const g = (this.auraGfx ??= this.scene.add.graphics());
+    g.setVisible(true).setPosition(this.sprite.x, this.sprite.y).setDepth(this.sprite.depth - 0.5);
+    const key = `${auraKey(this.aura)}:${rm}`;
+    if (rm && key === this.auraDrawn) return; // tĩnh: vẽ một lần
+    this.auraDrawn = key;
+    const f = auraFrame(this.aura, now, rm);
+    const c = this.aura.color;
+    const top = this.atlas ? -34 : -22; // tâm thân (so với chân)
+    g.clear();
+    if (f.halo) {
+      const { radius: r, alpha: a, rot } = f.halo;
+      if (f.halo.kind === 'hex_shield') {
+        const pts = Array.from({ length: 6 }, (_, i) => new Phaser.Math.Vector2(Math.cos(rot + (i * Math.PI) / 3) * r, top + Math.sin(rot + (i * Math.PI) / 3) * r));
+        g.fillStyle(c, a * 0.35).fillPoints(pts, true).lineStyle(3, c, a).strokePoints(pts, true);
+      } else if (f.halo.kind === 'whirlwind') {
+        for (let i = 0; i < 3; i++) {
+          const a0 = rot * 2 + (i * Math.PI * 2) / 3;
+          g.lineStyle(3, c, a).beginPath().arc(0, top, r - i * 6, a0, a0 + Math.PI * 0.9).strokePath();
+        }
+      } else {
+        for (let i = 0; i < 5; i++) {
+          const ang = rot + (i * Math.PI * 2) / 5;
+          g.fillStyle(c, Math.min(1, a * 2)).fillCircle(Math.cos(ang) * r, top + Math.sin(ang) * r, 3);
+        }
+        g.lineStyle(1, c, a).strokeCircle(0, top, r);
+      }
+    }
+    if (f.ring) g.lineStyle(3, c, f.ring.alpha).strokeEllipse(0, 2, f.ring.radius * 2, f.ring.radius * 0.8);
+    if (f.rim) g.lineStyle(f.rim.width, c, f.rim.alpha).strokeEllipse(0, top, 34, this.atlas ? 72 : 46);
   }
 
   /** Khiên Sao: lục giác năng lượng trước mặt khi đang bật. */

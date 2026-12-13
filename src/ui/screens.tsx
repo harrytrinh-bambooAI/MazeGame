@@ -18,6 +18,7 @@ import { onTouchDetected, touchActive, windowAdvice } from '@/app/touch';
 import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
 import { bossQuestFor, missingPrereqs, openStory, storyDone } from '@/domain/story/story';
 import { regionLevelHint } from '@/domain/story/progress';
+import { PACK_REVEAL_VARIANT, revealSteps } from '@/domain/character/packReveal';
 
 const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
   guardian: { blurb: 'Cận chiến, khiên chắc, đẩy lùi quái.', ready: true },
@@ -68,6 +69,7 @@ export function Root({ app }: { app: App }) {
       {import.meta.env.DEV && <DebugChip app={app} />}
       <Toasts app={app} />
       <SetWarning app={app} />
+      <PackRevealOverlay app={app} />
       <SaveBanner app={app} />
       <IosInstallSheet />
       {splash && <Splash app={app} />}
@@ -960,6 +962,46 @@ function SetWarning({ app }: { app: App }) {
           <span>{d.name}</span>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** US-M4X-32 · PD-428 (TẠM A): Lõi Lục Giác sáng → 6 mặt ráp lại → nở thành icon kỹ năng. Kịch bản lấy từ revealSteps (đổi phương án không sửa ở đây). */
+function PackRevealOverlay({ app }: { app: App }) {
+  const r = useStore(app.store, (s) => s.packReveal);
+  const rm = useStore(app.store, (s) => s.settings.reduceMotion);
+  if (!r) return null;
+  const steps = revealSteps(PACK_REVEAL_VARIANT, !!rm);
+  const anim = (at: number, ms: number) => (ms ? { animationDelay: `${at}ms`, animationDuration: `${ms}ms` } : { animation: 'none' });
+  const hex = (rad: number) => Array.from({ length: 6 }, (_, i) => [50 + rad * Math.cos(((i * 60 - 90) * Math.PI) / 180), 50 + rad * Math.sin(((i * 60 - 90) * Math.PI) / 180)] as const);
+  const p = hex(46);
+  return (
+    <div key={r.id} class={`pack-reveal${rm ? ' still' : ''}`} style={{ '--pr-color': r.color }} data-testid="pack-reveal" data-skill={r.skillId} role="status" onClick={() => app.closePackReveal(r.id)}>
+      <div class="pr-stage">
+        <svg class="pr-hex" viewBox="0 0 100 100" aria-hidden="true">
+          {steps.map((st, k) => {
+            if (st.part === 'core') return <circle key={k} class="pr-core" cx="50" cy="50" r="18" style={anim(st.at, st.ms)} />;
+            if (st.part === 'ring') return <circle key={k} class="pr-ring" cx="50" cy="50" r="44" style={anim(st.at, st.ms)} />;
+            if (st.part === 'face') {
+              const a = p[st.index!]!;
+              const b = p[(st.index! + 1) % 6]!;
+              return <polygon key={k} class="pr-face" points={`50,50 ${a[0]},${a[1]} ${b[0]},${b[1]}`} style={{ ...anim(st.at, st.ms), '--pr-dx': `${(a[0] + b[0] - 100) / 2}px`, '--pr-dy': `${(a[1] + b[1] - 100) / 2}px` }} />;
+            }
+            return null;
+          })}
+          <polygon class="pr-frame" points={p.map(([x, y]) => `${x},${y}`).join(' ')} />
+        </svg>
+        {steps
+          .filter((st) => st.part === 'icon')
+          .map((st, k) => (
+            <div key={k} class="pr-icon" style={anim(st.at, st.ms)} data-testid="pack-reveal-icon">
+              <Icon atlas="icons_skills" frame={r.skillId} size={72} />
+            </div>
+          ))}
+      </div>
+      <button class="pr-skip" aria-label="Bỏ qua" data-testid="pack-reveal-skip" onClick={(e) => (e.stopPropagation(), app.closePackReveal(r.id))}>
+        ⏭
+      </button>
     </div>
   );
 }

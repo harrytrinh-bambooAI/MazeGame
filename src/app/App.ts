@@ -11,6 +11,7 @@ import type { RewardResult, RewardSource } from '@/domain/commands/rewardCommand
 import type { CharacterRecord } from '@/domain/records';
 import { equipmentBonuses } from '@/domain/items/equipment';
 import { setDrops, SET_WARN_MS, type SetDrop } from '@/domain/items/setWarning';
+import { PACK_REVEAL_HOLD_MS, PACK_REVEAL_MS, packRevealFor, type PackReveal } from '@/domain/character/packReveal';
 import { encodeQuests, pickQuests } from '@/domain/quest/specs';
 import { isShortRun } from '@/domain/race';
 import { storyMarkFlag } from '@/domain/commands/storyCommands';
@@ -108,6 +109,8 @@ export interface AppState {
   restSafe: boolean;
   /** US-M4X-27 · PD-427: dải đỏ khi số món bộ rơi qua mốc (hiện 1,5 s, không chặn thao tác). */
   setWarn: { id: number; drops: SetDrop[] } | null;
+  /** US-M4X-32 · PD-428 (TẠM A): clip mở gói kỹ năng 0,8 s + icon Lõi Lục Giác; bỏ qua được. */
+  packReveal: ({ id: number } & PackReveal) | null;
 }
 
 export interface StoryDialogue {
@@ -192,6 +195,7 @@ export class App {
       levelId: null,
       toasts: [],
       setWarn: null,
+      packReveal: null,
       summary: null,
       error: null,
       rev: 0,
@@ -240,6 +244,7 @@ export class App {
       if (e.type === 'domain' && e.event.type === 'character.unlock' && String(e.event['unlock']).startsWith('pack_')) {
         const key = { pack_1: 'K (Gói I — thay kỹ năng nhập môn)', pack_2: 'L (Gói II)', pack_3: 'Space (Gói III)' }[String(e.event['unlock'])] ?? '';
         this.toast(`Mở khóa kỹ năng phím ${key}!`, 'level');
+        this.revealPack(String(e.event['unlock']));
         setTimeout(() => this.character && this.bus.emit('characterChanged', this.character), 0); // nghi thức xong mà không lên cấp → cập nhật phím ngay
       }
       if (e.type === 'domain' && e.event.type === 'skill.upgraded' && Number(e.event['tier']) === 3) setTimeout(() => this.tutorial('runeSlot'), 400);
@@ -1168,6 +1173,21 @@ export class App {
     this.logs.log.event('ui.setWarn', { drops: drops.map((d) => `${d.setId} ${d.from}→${d.to}`) });
     this.store.set({ setWarn: { id, drops } });
     setTimeout(() => this.store.set((s) => (s.setWarn?.id === id ? { setWarn: null } : {})), SET_WARN_MS);
+  }
+
+  /** US-M4X-32: phát clip mở gói (tự đóng sau clip + giữ icon; bấm/bỏ qua đóng sớm qua closePackReveal). */
+  revealPack(unlock: string) {
+    const c = this.character;
+    const r = c ? packRevealFor(this.content, c.classId, unlock) : null;
+    if (!r) return;
+    const id = toastSeq++;
+    this.logs.log.event('ui.packReveal', { skill: r.skillId, pack: r.pack });
+    this.store.set({ packReveal: { id, ...r } });
+    setTimeout(() => this.closePackReveal(id), PACK_REVEAL_MS + PACK_REVEAL_HOLD_MS);
+  }
+
+  closePackReveal(id?: number) {
+    this.store.set((s) => (s.packReveal && (id === undefined || s.packReveal.id === id) ? { packReveal: null } : {}));
   }
 
   toast(text: string, tone: Toast['tone'] = 'info') {
