@@ -1,5 +1,5 @@
 # Acceptance Criteria · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.02 · 2026-12-13 · Mia (PO-1/BA)
+Phiên bản: v1.03 · 2026-12-13 · Celine (BA-1)
 
 Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số liệu `Docs/product/M4-REGIONS.md`. AC của US trạng thái Dở/Chưa mô tả hành vi đích theo thiết kế, không mô tả code hiện tại. Chưa có TC.
 
@@ -35,7 +35,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 |---|---|---|---|---|
 | AC-M4MINE-03-1 | Xe mỏ đặt trên ray, Bé đứng cạnh | Bé đẩy xe | Xe chỉ di chuyển trên ô ray; không rời ray | M4-REGIONS §2 "Xe mỏ", "Ray + bộ ghi" |
 | AC-M4MINE-03-2 | Xe đi tới bộ ghi | Bé đổi bộ ghi rồi đẩy xe | Xe đi đúng nhánh đang chọn (đèn cam chỉ nhánh); nhánh cụt thì xe dừng | M4-REGIONS §2 "Xe mỏ", "Ray + bộ ghi" |
-| AC-M4MINE-03-3 | Xe đã chạy xa điểm đầu | Bé bấm nút đặt lại | Xe về đúng ô điểm đầu; trạng thái ray/bộ ghi đặt lại; còi/đèn báo phát trước khi xe chạy ≥ 1 s | M4-REGIONS §2 "Xe mỏ", "Ray + bộ ghi" |
+| AC-M4MINE-03-3 | Xe đã chạy xa điểm đầu | Bé bấm nút đặt lại | Xe về đúng ô điểm đầu; trạng thái ray/bộ ghi đặt lại; cảnh báo (đèn báo sớm ở lớp UI + còi) tổng ≥ 1 s trước khi xe tới; còi trong sim giữ 600 ms | M4-REGIONS §2 "Xe mỏ", "Ray + bộ ghi"; PD-409 dự phòng (golden n=1) |
 
 ### US-M4MINE-04 · dụ quái đứng lên ray rồi cho xe mỏ chạy qua làm nó choáng 2 giây
 
@@ -129,7 +129,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 |---|---|---|---|---|
 | AC-M4MINE-16-1 | Cua GĐ2, HP 50% → 0% | Cua bắn Tia Lăng Kính vào cột | Cột nứt 3 mức, vỡ sau đúng 3 lần trúng | M4-REGIONS §2.2 GĐ2 |
 | AC-M4MINE-16-2 | Có cột vỡ | Bé đứng công tắc 2,0 s | Cột mới dựng lại; luôn còn ≥ 1 chỗ nấp | M4-REGIONS §2.2 GĐ2 |
-| AC-M4MINE-16-3 | Sau mỗi tia | Cua quá nhiệt | Quá nhiệt 3,0 s, sát thương lên lõi tăng; Mưa Pha Lê có 3 vòng, 1 vòng gần Bé, báo trước 1,0 s | M4-REGIONS §2.2 GĐ2 |
+| AC-M4MINE-16-3 | Sau mỗi tia | Cua quá nhiệt | Quá nhiệt 3,0 s, sát thương lên lõi tăng; Mưa Pha Lê có 3 vòng, 1 vòng gần Bé, báo trước 0,9 s | M4-REGIONS §2.2 GĐ2; PD-410 dự phòng (golden n=1; trước: 1,0 s) |
 
 ### US-M4MINE-17 · cua tự lật sau 2 lần lướt dù tôi chưa bấm công tắc
 
@@ -933,6 +933,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 - `defend_gate`: chỉ xuất hiện ở Thành Cổ (§6.1); `quests.json` còn cho Đầm và Rừng, Dev bỏ hai vùng này khỏi danh sách `regions`. TẠM.
 - Bùn Đầm: tốc độ 60% (bảng thiết kế), không phải ×0,55 của code. TẠM.
 - Chương cốt truyện: Mỏ MQ03–04, Đầm MQ05–06, Thành Cổ MQ07–08, Lâu Đài MQ09–10 (suy từ boss ở MQ02/04/06/08/10). TẠM, chờ xác nhận.
+- Quy tắc chung "báo trước đòn boss ≥ 1,0 s" có 1 ngoại lệ: Cua Mưa Pha Lê 0,9 s (= sàn an toàn 0,9 s `MIN_TELEGRAPH_MS`), theo PD-410 dự phòng vì golden n=1. Còi xe mỏ giữ 600 ms trong sim, bù bằng đèn báo sớm ở UI để tổng cảnh báo ≥ 1 s (PD-409 dự phòng).
 - Báo trước đêm: giữ 20 s như code (M4-REGIONS §7.8 đề xuất giữ). Các số tốc độ, sát thương, hồi chiêu vẫn [chờ cân bằng]; AC chỉ khóa số thời gian báo trước và bán kính đã có trong bảng.
 - AC kiểm "xác suất" (20%, 60%) dùng dung sai ±3% trên 1000 lần, theo thông lệ test sim có seed; QC có thể chỉnh.
 - AC chưa chọn độ phân giải riêng ở US không liên quan UI; US có UI kiểm ở 667×375 và 932×430.
@@ -940,6 +941,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2026-12-13 | Sửa AC-M4MINE-03-3 (cảnh báo đèn UI + còi ≥ 1 s) và AC-M4MINE-16-3 (Mưa Pha Lê 0,9 s) theo PD-409/410 dự phòng — golden; thêm ngoại lệ vào Giả định | Celine (BA-1) |
 | v1.02 | 2026-12-13 | Sửa AC-M4X-11-1/11-2: một luật "cả đội ngã → boss về mốc đầu pha đang đánh" (GĐ1 = 100%), theo PD-407 | Mia (PO-1/BA) |
 | v1.01 | 2026-12-13 | Sửa AC-M4MINE-09-1, AC-M4SWAMP-09-1/09-2 (số báo trước/nghỉ theo code, theo PD-403); AC-M4X-10-1, AC-M4X-35-1 (độ Khó = thêm đòn, HP thường; Rất khó +10%, theo PD-406); thêm AC-M4X-11-2/11-3 (phòng boss đặt lại khi ngã, theo PD-404) | Celine (BA-1) |
 | v1.00 | 2026-12-13 | Tạo AC cho 130 US của US-M4 v1.00 | Celine (BA-1) |
