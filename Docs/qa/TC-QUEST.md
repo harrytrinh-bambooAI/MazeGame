@@ -1,5 +1,5 @@
 # TC · QUEST · Nhiệm vụ phụ Vùng 1 (E10)
-Phiên bản: v1.07 · 2026-12-13 · Sven (FE-4) fix/m4-qa-gaps; Tiara (QT-3) S6-QA; Anna (QT-2) PD-449; Anna (QT-2); 02-3 test Will (FE-1); gộp Ben (TL-1)
+Phiên bản: v1.08 · 2026-12-13 · Sven (FE-4) fix/m4-qa-gaps; Tiara (QT-3) S6-QA; Anna (QT-2) PD-449; Anna (QT-2); 02-3 test Will (FE-1); gộp Ben (TL-1)
 
 | Mã TC | US / AC | Mục đích | Điều kiện trước | Bước | Kết quả mong đợi | Loại | Test tự động | Kết quả gần nhất |
 |---|---|---|---|---|---|---|---|---|
@@ -9,7 +9,7 @@ Phiên bản: v1.07 · 2026-12-13 · Sven (FE-4) fix/m4-qa-gaps; Tiara (QT-3) S6
 | TC-QUEST-02-2 | US-QUEST-02 | Mỗi lượt chơi thấy việc khác nhau (đủ mẫu, mã hóa id màn) | Không | 1) Mã hóa id màn ↔ danh sách nhiệm vụ 2) Đọc ngược id | Id màn giải mã đúng danh sách nhiệm vụ; không mất nhiệm vụ nào | Tự động | `src/sim/quests.test.ts › mã hóa id màn ↔ danh sách nhiệm vụ` | Pass · Tiara · 13/12: quests.test.ts 1/1 ca |
 | TC-QUEST-02-3 | US-QUEST-02 | Hợp đồng Hộ tống / Quái trộm Khó, Rất khó ở Rừng an toàn: không thua, không mất đồ, xe hết máu về ga (PD-445) | Màn Rừng nhận hợp đồng Hộ tống hoặc Quái trộm độ Khó / Rất khó (mẫu `escort`/`thief` dùng chung 5 vùng) | 1) Nhận hợp đồng Hộ tống Khó ở Rừng 2) Để quái phục kích sát xe đến khi xe hết máu 3) Nhận hợp đồng Quái trộm Khó / Rất khó, để dấu giả bị trộm | Không thua màn, không mất đồ; xe hết máu chỉ về ga trước (hồi đầy ở ga), không phạt; Rừng khi mở mặc định Dễ / Trung bình, Khó / Rất khó do bé chọn | Tự động | `src/sim/forestQuests.test.ts › TC-QUEST-02-3` (4 ca `it` Hộ tống/Quái trộm × Khó/Rất khó: bot xong, không heroDown; 2 ca `it` dấu giả Khó/Rất khó; 1 ca `it` xe có máu: quái phục kích sát xe tới khi hết máu → về ga, hồi 100) | Pass · Tiara · 13/12: forestQuests.test.ts 7/7 ca |
 | TC-QUEST-03-1 | US-QUEST-03 | Gợi ý 3 mức bằng nút G | Đang kẹt trong màn nhiệm vụ; 667×375 | 1) Bấm G (hoặc nút gợi ý chạm) lần 1 2) Bấm lần 2 3) Bấm lần 3 | Mức 1 nhắc mục tiêu, mức 2 chỉ vùng, mức 3 chỉ bước tiếp theo; bé tự đi tiếp được | Tự động | `tests/e2e/quests.spec.ts › E10 · nhiệm vụ phụ: khung mục tiêu, gợi ý 3 mức` | Fail · Helen · 13/12: cùng quests.spec E10 — BUG-H-08 |
-| TC-QUEST-03-2 | US-QUEST-03 | Gợi ý hiện đủ trên màn nhỏ | Màn nhiệm vụ; 932×430 | 1) Bấm gợi ý 3 lần 2) Quan sát vị trí chữ/biểu tượng | Gợi ý nằm trong màn, nút ≥ 44 px, không cuộn dọc | Thủ công | — | TBD · Helen · 13/12: chưa nhìn (thủ công) |
+| TC-QUEST-03-2 | US-QUEST-03 | Gợi ý hiện đủ trên màn nhỏ | Màn nhiệm vụ; 932×430 | 1) Bấm gợi ý 3 lần 2) Quan sát vị trí chữ/biểu tượng | Gợi ý nằm trong màn, nút ≥ 44 px, không cuộn dọc | Thủ công | — | Pass · Helen · 13/12: video vis quest03_2 932×430 cảm ứng: gợi ý trong khung (objective 656..915 < 932), nút Gợi ý 65×65, scrollHeight = 430 (không cuộn) (P6H-vis.md) |
 | TC-QUEST-04-1 | US-QUEST-04 | Nhiệm vụ mới không lặp loại vừa xong | Vừa hoàn thành một nhiệm vụ loại X | 1) Hoàn thành nhiệm vụ loại X 2) Nhận nhiệm vụ mới nhiều lần | Loại X không xuất hiện ngay ở lần kế | Tự động | `src/sim/quests.test.ts › không lặp loại vừa hoàn thành` | Pass · Tiara · 13/12: quests.test.ts 1/1 ca |
 | TC-QUEST-05-1 | US-QUEST-05 | 300 mê cung nhiệm vụ đều giải được | 5 mẫu × 3 độ khó × nhiều seed | 1) Sinh 300 mê cung nhiệm vụ 2) Kiểm giải được và đủ vật thể | 300/300 giải được, đủ vật thể (MAZE-01 §21.1: chìa, cửa, mục tiêu đều tới được) | Tự động | `src/sim/quests.test.ts › MAZE-01 với nhiệm vụ` | Pass · Tiara · 13/12: quests.test.ts 1/1 ca |
 | TC-QUEST-05-2 | US-QUEST-05 | Không đòi riêng một nghề | Cả ba nghề Hộ vệ, Xạ thủ, Pháp sư | 1) Cho bot mỗi nghề làm mẫu nhiệm vụ bất kỳ | Cả ba nghề đều xong nhiệm vụ | Tự động | `tests/e2e/quests.spec.ts › E10 · nhiệm vụ phụ` | Fail · Helen · 13/12: cùng quests.spec E10 — BUG-H-08 |
@@ -27,6 +27,7 @@ Phiên bản: v1.07 · 2026-12-13 · Sven (FE-4) fix/m4-qa-gaps; Tiara (QT-3) S6
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.08 | 2026-12-13 | Cột kết quả TC-QUEST-03-2 theo video V-VIS (P6H-vis.md) | Helen (QT-1) |
 | v1.07 | 2026-12-13 | TC-QUEST-02-4 có test tự động (forestQuests.test.ts, 5 ca), Pass | Sven (FE-4) |
 | v1.05 | 2026-12-13 | +TC-QUEST-02-4 Rừng defend_gate/trap_corridor chỉ kiểm hoàn thành, không kiểm bẫy (PD-449) | Anna (QT-2) |
 | v1.04 | 2026-12-13 | 02-3 ca xe máu sửa test (đặt quái sát xe, chạy tới khi máu cạn) `it.fails` → `it`; 02-3 Pass | Will (FE-1) |

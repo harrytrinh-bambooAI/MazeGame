@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- QA: chạy bằng video 13 ca "cần người nhìn" (mũi tên lối thoát, bộ đồ, mở gói kỹ năng, máy khoan Mỏ, cổng Mỏ/Đầm, HUD hiệu năng…): 9 đạt, 2 lỗi (thiếu điểm an toàn ngay ngoài cửa), thêm bug nhỏ H-17.
 - Chủ dự án chốt: clip mở gói kỹ năng và cảnh kết thúc theo phương án A; bắt đầu làm nhạc riêng cho 4 vùng mới và vẽ 3 hình còn thiếu.
 - Lâu Đài: đánh Rồng mà sau 2 vòng tia chưa xoay gương nào thì gương gần bé nhất sáng lên gợi ý. Thêm kiểm tự động: mật mã cổ ở Mỏ/Thành Cổ, Bảo vệ cổng / Vượt hành lang ở Rừng, phòng boss đặt lại khi cả đội ngã (GĐ1 về đầy máu, GĐ3 về mốc GĐ3) và một bé ngã thì được cứu, boss giữ máu.
 - QC: chạy thử màn hình thật (e2e) xuyên vùng: tiến trình vùng, ban đêm, rương chọn 1 đạt; nhiệm vụ phụ vẫn lỗi cũ; ghi 3 lỗi nhỏ về chữ bị cắt và nút nhỏ ở màn điện thoại.
