@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Thiết kế: ghi chú chi tiết cho 15 phần chưa làm của Vùng 2–5 (đèn hầm, máy khoan, van, nút đặt lại gương, cảnh báo bộ…) để Dev làm không phải đoán.
+- Nội bộ: tách mã đòn đánh quái vùng 2–5 thành từng tệp theo vùng (Mỏ, Đầm, Thành Cổ, Lâu Đài); trò chơi không đổi gì.
 - Kiểm thử: thêm 6 test case cho gói kỹ năng cấp 20/40/50 (3 story xuyên vùng còn thiếu).
 - Công cụ: khoá dấu vân tay mô phỏng của Rừng và Làng (sửa là test báo đỏ); thêm lệnh chỉ cập nhật dấu vân tay Vùng 2–5 kèm báo cáo khác biệt.
 - Quyết định: cho phép cập nhật có kiểm soát dấu vân tay mô phỏng của Vùng 2–5 để làm tiếp nội dung các vùng này; Rừng và Làng giữ nguyên tuyệt đối.
