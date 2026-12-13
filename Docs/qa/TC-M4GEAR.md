@@ -1,5 +1,5 @@
 # TC · M4GEAR · Vùng 4 · Thành Cổ Bánh Răng
-Phiên bản: v1.13 · 2026-12-13 · Anna (QT-2) PD-448/452/454; Mason (FE-3) BUG-L6-01; Helen (QT-1) S4-QA e2e; Ben (TL-1) B9a; June (QT-4) S4-QA; Anna (QT-2); Lô 5 + Lô 6 — Mason (FE-3); S4-d Will (FE-1); S4-a, S4-b, S4-c Mason (FE-3)
+Phiên bản: v1.14 · 2026-12-13 · Sven (FE-4) fix/m4-qa-gaps; Anna (QT-2) PD-448/452/454; Mason (FE-3) BUG-L6-01; Helen (QT-1) S4-QA e2e; Ben (TL-1) B9a; June (QT-4) S4-QA; Anna (QT-2); Lô 5 + Lô 6 — Mason (FE-3); S4-d Will (FE-1); S4-a, S4-b, S4-c Mason (FE-3)
 
 | Mã TC | US / AC | Mục đích | Điều kiện trước | Bước | Kết quả mong đợi | Loại | Test tự động | Kết quả gần nhất |
 |---|---|---|---|---|---|---|---|---|
@@ -50,7 +50,7 @@ Phiên bản: v1.13 · 2026-12-13 · Anna (QT-2) PD-448/452/454; Mason (FE-3) BU
 | TC-M4GEAR-23-1 | US-M4GEAR-23 / AC-M4GEAR-23-1 | làm nhiệm vụ cốt truyện chương Thành Cổ Bánh Răng (MQ07–MQ08, Ốc Vít) để câu chuyện đi tiế — 1 | Chương Thành Cổ MQ07–MQ08 | 1) Tạo tình huống: Chương Thành Cổ MQ07–MQ08 2) Thực hiện: Bé nhận từ Ốc Vít 3) Đối chiếu kết quả | Bot hoàn thành mọi bước tới thanh tẩy boss | Tự động | `src/sim/story.test.ts › vùng sau · %s · %s` | Pass · June · 13/12 vitest S4-QA (P6G-gear.md) |
 | TC-M4GEAR-23-2 | US-M4GEAR-23 / AC-M4GEAR-23-2 | làm nhiệm vụ cốt truyện chương Thành Cổ Bánh Răng (MQ07–MQ08, Ốc Vít) để câu chuyện đi tiế — 2 | Nhiệm vụ đã nhận thưởng | 1) Tạo tình huống: Nhiệm vụ đã nhận thưởng 2) Thực hiện: Nhận lại 3) Đối chiếu kết quả | Thưởng cố định chỉ nhận 1 lần | Tự động | `src/services/local/rewards.test.ts › EXP/vàng cố định đúng bản gốc, cờ hoàn thành, chỉ một lần` | Pass · June · 13/12 vitest S4-QA (P6G-gear.md) |
 | TC-M4GEAR-24-1 | US-M4GEAR-24 / AC-M4GEAR-24-1 | nghe nhạc ngày (trống công nghiệp) và đêm (synth arp, tích tắc) và nhạc boss riêng ở Thành — 1 | Bé ở Thành Cổ | 1) Tạo tình huống: Bé ở Thành Cổ 2) Thực hiện: Phát nhạc 3) Đối chiếu kết quả (chơi qua Playwright có hook debug; màn 667×375 rồi 932×430) | Ngày ~120 BPM, đêm ~90 BPM, crossfade 8,0 s; boss ~132 BPM, GĐ2 thêm guitar, GĐ3 thêm dây + hợp xướng | Thủ công | —(nghe nhạc, đo BPM) | Fail · Helen · 13/12 cấu hình: boss 120 BPM chung, không có lớp GĐ2/GĐ3 (BUG-H-12 đề xuất); chưa nghe |
-| TC-M4GEAR-CIPHER-1 | PD-452 (chưa có AC riêng; đề xuất BA) | Mật mã cổ Trung bình ở Thành Cổ ghép 3 biểu tượng (mẫu `cipher` dùng chung Mỏ/Thành Cổ/Lâu Đài) | Nhiệm vụ Giải mật mã cổ ở Thành Cổ, độ khó Trung bình | 1) Nhận nhiệm vụ 2) Thu biểu tượng 3) Ghép | Ghép đúng 3 biểu tượng mới mở phòng phụ, sai thì không mở; Khó/Rất khó giữ như cũ | Thiếu | Chưa có test Thành Cổ (mẫu dùng chung với `src/sim/castleQuests.test.ts`) | TBD · Anna · chờ Dev thêm test; Remark: đề xuất BA thêm AC cho vùng này |
+| TC-M4GEAR-CIPHER-1 | PD-452 (chưa có AC riêng; đề xuất BA) | Mật mã cổ Trung bình ở Thành Cổ ghép 3 biểu tượng (mẫu `cipher` dùng chung Mỏ/Thành Cổ/Lâu Đài) | Nhiệm vụ Giải mật mã cổ ở Thành Cổ, độ khó Trung bình | 1) Nhận nhiệm vụ 2) Thu biểu tượng 3) Ghép | Ghép đúng 3 biểu tượng mới mở phòng phụ, sai thì không mở; Khó/Rất khó giữ như cũ | Tự động | `src/sim/cipherRegions.test.ts › TC-M4GEAR-CIPHER-1 · gear_citadel (Thành Cổ) Trung bình: ghép đúng 3 biểu tượng…`; `… Khó / Rất khó giữ như cũ…` | Pass · Sven · 13/12 vitest fix/m4-qa-gaps; Remark: đề xuất BA thêm AC cho vùng này |
 
 ## Giả định
 - Nguồn: `US-M4.md` + `AC-M4.md` v1.00 (2026-12-13). Mỗi AC có đúng 1 TC; mã TC = `TC-<NHÓM>-<nn>-<k>` với `k` là số thứ tự AC của US.
@@ -64,6 +64,7 @@ Phiên bản: v1.13 · 2026-12-13 · Anna (QT-2) PD-448/452/454; Mason (FE-3) BU
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.14 | 2026-12-13 | TC-M4GEAR-CIPHER-1 có test tự động (cipherRegions.test.ts), Pass | Sven (FE-4) |
 | v1.13 | 2026-12-13 | TC-M4GEAR-20-1 kỳ vọng chỉ kiểm hạ hết quái = hoàn thành, cổng không máu/không thua (PD-448); TC-M4GEAR-16-1 kỳ vọng Chém Quét báo 1,0 s (PD-454); +TC-M4GEAR-CIPHER-1 mật mã Trung bình 3 biểu tượng ở Thành Cổ (PD-452) | Anna (QT-2) |
 | v1.12 | 2026-12-13 | TC-M4GEAR-16-1: ghi chú BUG-L6-01 đã sửa (Chém Quét báo 1,0 s), ca it.fails → it; gộp B9b (Ben TL-1) | Mason (FE-3) |
 | v1.11 | 2026-12-13 | S4-QA e2e: kết quả 01-1, 01-2, 07-1, 07-2 (Pass), 24-1 (Fail cấu hình, đề xuất BUG-H-12) | Helen (QT-1) |

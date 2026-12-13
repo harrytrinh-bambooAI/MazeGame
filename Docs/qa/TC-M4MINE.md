@@ -1,5 +1,5 @@
 # TC · M4MINE · Mỏ Pha Lê (Vùng 2)
-Phiên bản: v1.09 · 2026-12-13 · Anna (QT-2) PD-452; Helen (QT-1); Lô 2 + S2-b Sven (FE-4), Lô 3 + S2-a Mason (FE-3), S2-c Hank (FE-2); gộp Ben (TL-1)
+Phiên bản: v1.10 · 2026-12-13 · Sven (FE-4) fix/m4-qa-gaps; Anna (QT-2) PD-452; Helen (QT-1); Lô 2 + S2-b Sven (FE-4), Lô 3 + S2-a Mason (FE-3), S2-c Hank (FE-2); gộp Ben (TL-1)
 
 Nguồn: `Docs/product/stories/US-M4.md`, `Docs/product/stories/AC-M4.md`. 55 TC phủ mọi mã AC của nhóm.
 
@@ -60,7 +60,7 @@ Nguồn: `Docs/product/stories/US-M4.md`, `Docs/product/stories/AC-M4.md`. 55 TC
 | TC-M4MINE-22-2 | US-M4MINE-22 · AC-M4MINE-22-2 | Thưởng cố định chỉ nhận 1 lần | Nhiệm vụ đã nhận thưởng | 1. Nhận lại thưởng | Không nhận thêm | Tự động | src/services/local/mineRewards.test.ts › TC-M4MINE-22-2 thưởng cố định nhiệm vụ cốt truyện Mỏ (MQ03-01) chỉ nhận 1 lần | TBD · Helen · chờ code |
 | TC-M4MINE-23-1 | US-M4MINE-23 · AC-M4MINE-23-1 | Nhạc ngày/đêm Mỏ: track, BPM, crossfade | Bé ở Mỏ ban ngày rồi đêm | 1. Phát nhạc ngày 2. Chuyển đêm 3. Đo crossfade | Track `crystal_mine_day` ~112 BPM; đêm ~80 BPM; crossfade 8,0 s | Thiếu | — | TBD · Helen · chờ code |
 | TC-M4MINE-23-2 | US-M4MINE-23 · AC-M4MINE-23-2 | Nhạc boss ~126 BPM, GĐ2 thêm lớp | Bé vào phòng boss | 1. Vào trận 2. Đánh tới GĐ2 | Nhạc boss ~126 BPM; GĐ2 thêm lớp nhạc | Thiếu | — | TBD · Helen · chờ code |
-| TC-M4MINE-CIPHER-1 | PD-452 (chưa có AC riêng; đề xuất BA) | Mật mã cổ Trung bình ở Mỏ ghép 3 biểu tượng (mẫu `cipher` dùng chung Mỏ/Thành Cổ/Lâu Đài) | Nhiệm vụ Giải mật mã cổ ở Mỏ, độ khó Trung bình | 1) Nhận nhiệm vụ 2) Thu biểu tượng 3) Ghép | Ghép đúng 3 biểu tượng mới mở phòng phụ, sai thì không mở; Khó/Rất khó giữ như cũ | Thiếu | Chưa có test Mỏ (mẫu dùng chung với `src/sim/castleQuests.test.ts`) | TBD · Anna · chờ Dev thêm test; Remark: đề xuất BA thêm AC cho vùng này |
+| TC-M4MINE-CIPHER-1 | PD-452 (chưa có AC riêng; đề xuất BA) | Mật mã cổ Trung bình ở Mỏ ghép 3 biểu tượng (mẫu `cipher` dùng chung Mỏ/Thành Cổ/Lâu Đài) | Nhiệm vụ Giải mật mã cổ ở Mỏ, độ khó Trung bình | 1) Nhận nhiệm vụ 2) Thu biểu tượng 3) Ghép | Ghép đúng 3 biểu tượng mới mở phòng phụ, sai thì không mở; Khó/Rất khó giữ như cũ | Tự động | `src/sim/cipherRegions.test.ts › TC-M4MINE-CIPHER-1 · crystal_mine (Mỏ Pha Lê) Trung bình: ghép đúng 3 biểu tượng…`; `… Khó / Rất khó giữ như cũ…` | Pass · Sven · 13/12 vitest fix/m4-qa-gaps; Remark: đề xuất BA thêm AC cho vùng này |
 
 ## Giả định
 - Loại `Tự động` = test hiện có bao phủ hành vi chính của AC theo tên ca (độ tin cậy trung bình): con số chi tiết (±0,1 s, bán kính ô…) chưa đối chiếu từng assertion; Tester xác nhận khi chạy, chỗ thiếu thì đổi Loại thành `Thiếu`.
@@ -72,6 +72,7 @@ Nguồn: `Docs/product/stories/US-M4.md`, `Docs/product/stories/AC-M4.md`. 55 TC
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.10 | 2026-12-13 | TC-M4MINE-CIPHER-1 có test tự động (cipherRegions.test.ts), Pass | Sven (FE-4) |
 | v1.09 | 2026-12-13 | +TC-M4MINE-CIPHER-1 mật mã Trung bình 3 biểu tượng ở Mỏ (PD-452) | Anna (QT-2) |
 | v1.08 | 2026-12-13 | 03-4 + 16-3 đổi test theo PD-409/410 dự phòng (`it.fails` → `it`), Pass | Will (FE-1) |
 | v1.07 | 2026-12-13 | theo PD-409/PD-410 (dự phòng: ghi chú đổi kỳ vọng 03-4, 16-3), PD-443 (21-1 ray ≤ 6 ô); 07-1 bỏ BUG? (Pass); 14-2 chốt định nghĩa cửa phòng boss — Anna | Anna (QT-2) |
