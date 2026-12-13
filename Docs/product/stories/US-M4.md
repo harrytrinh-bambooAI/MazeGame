@@ -7,10 +7,10 @@ Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E
 |---|---|---|---|---|
 | M4MINE | 23 | 22 | 1 | 0 |
 | M4SWAMP | 24 | 23 | 1 | 0 |
-| M4GEAR | 24 | 19 | 5 | 0 |
+| M4GEAR | 24 | 23 | 1 | 0 |
 | M4CASTLE | 23 | 16 | 6 | 1 |
 | M4X | 36 | 29 | 6 | 1 |
-| **Tổng** | **130** | **109** | **19** | **2** |
+| **Tổng** | **130** | **113** | **15** | **2** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -185,7 +185,7 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
-| v1.19 | 2026-12-13 | Gộp B8 S4-b+c (Mason 20b0c0c+ea7c05b: US-M4GEAR-06/19/20/21 Xong) vào integrate/0.4.0; đếm tính lại bằng script | Ben (TL-1) |
+| v1.19 | 2026-12-13 | Gộp B8 S4-b+c (Mason 20b0c0c+ea7c05b: US-M4GEAR-06/19/20/21 Xong) vào integrate/0.4.0; đếm tính lại bằng script, tổng 113/15/2 | Ben (TL-1) |
 | v1.18 | 2026-12-13 | Gộp B7 S3-c phần hình (Will 4d9c680) vào integrate/0.4.0; đếm tính lại bằng script, không đổi 109/19/2 | Ben (TL-1) |
 | v1.17 | 2026-12-13 | Gộp B7 vào integrate/0.4.0: S3-c (US-M4SWAMP-04/07/19/21/22 Xong, Hank); đếm tính lại bằng script, tổng 109/19/2 | Ben (TL-1) |
 | v1.17 (nhánh S4-bc) | 2026-12-13 | S4-b + S4-c: US-M4GEAR-19 (thanh tẩy Hiệp Sĩ, NPC hộ vệ), 06 (hộp trên băng chuyền), 20 (giữ cổng theo đợt/lối), 21 (hành lang bẫy gắn cơ cấu + cuối hành lang) Dở → Xong; đếm M4GEAR 23/1/0, tổng 108/19/3 | Mason (FE-3) |

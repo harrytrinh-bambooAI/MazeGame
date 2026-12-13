@@ -1,4 +1,4 @@
-Phiên bản: v1.10 · 2026-12-13
+Phiên bản: v1.11 · 2026-12-13
 
 # Báo cáo khác biệt golden M4 (PD-418)
 
@@ -241,7 +241,7 @@ Lý do / story đã duyệt / Ben soát / dòng PD: S5-b US-M4CASTLE-16 (nón H�
   - summary.events.telegraph: 70 → 68
   - summary.events.wallShift: 1081 → 1085
 
-Lý do / story đã duyệt / Ben soát / dòng PD: S4-c US-M4GEAR-06 (AC-06-3, BUG-L5-01): bộ trang trí Thành Cổ mới (đăng ký SAU các bộ cũ, RNG cũ giữ nguyên) đặt hộp + 3 ô băng + công tắc sàn, cửa ngõ cụt có rương → 2 kịch bản gen đổi từ mốc 0 (ô băng/hộp làm đổi chỗ quái thường); `bossFx` +2 = `crate_push` + `plate_open` (bot đẩy hộp, cửa mở). Hợp đồng giữ cổng/hành lang bẫy (GEAR-20/21) không đổi golden (kịch bản không có hợp đồng). Frozen 14 + 19 kịch bản M4 khác (cả citadel-story-escort-bot, boss-citadel-guardian) y hệt; golden 35/35 · Ben soát: _(chờ)_ · dòng PD: _(chờ)_
+Lý do / story đã duyệt / Ben soát / dòng PD: S4-c US-M4GEAR-06 (AC-06-3, BUG-L5-01): bộ trang trí Thành Cổ mới (đăng ký SAU các bộ cũ, RNG cũ giữ nguyên) đặt hộp + 3 ô băng + công tắc sàn, cửa ngõ cụt có rương → 2 kịch bản gen đổi từ mốc 0 (ô băng/hộp làm đổi chỗ quái thường); `bossFx` +2 = `crate_push` + `plate_open` (bot đẩy hộp, cửa mở). Hợp đồng giữ cổng/hành lang bẫy (GEAR-20/21) không đổi golden (kịch bản không có hợp đồng). Frozen 14 + 19 kịch bản M4 khác (cả citadel-story-escort-bot, boss-citadel-guardian) y hệt; golden 35/35 · Ben soát: ✅ 21:45 — baseline.json chỉ đổi đúng 2 id (32 id so theo id), lock + scenarios.ts 0 diff, golden 35/35 + frozen-guard xanh trên code đã gộp (cùng S3-c Đầm); bộ hộp+băng+công tắc đăng ký cuối cùng trong 4 bộ `gear_citadel` (regions.ts) → rng bộ cũ giữ nguyên, rút rng mới sau cùng; GEAR-20/21 chỉ rẽ nhánh khi bước có `waves`/`trapsOf`/`junction`/`marks`/`extra` (bước cũ gọi `spread(target)` y hệt), Rừng không có bẫy (`QUEST_TRAP` không có deep_forest); contracts `defend_gate|trap_corridor` 6/6, forestQuests đạt · dòng PD: PD-447
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
