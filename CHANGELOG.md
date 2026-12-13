@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - QC: chạy thử chơi chung qua mạng bằng 2–4 cửa sổ trình duyệt riêng có quay video: 10 ca đạt (vào phòng, bạn thứ 4 bị chặn, rớt/nối lại, máy thứ hai thay máy cũ, host rớt chuyển quyền, đội thấy nhau), 0 lỗi mới.
 - QA: chạy bằng video 13 ca "cần người nhìn" (mũi tên lối thoát, bộ đồ, mở gói kỹ năng, máy khoan Mỏ, cổng Mỏ/Đầm, HUD hiệu năng…): 9 đạt, 2 lỗi (thiếu điểm an toàn ngay ngoài cửa), thêm bug nhỏ H-17.
+- QC: xem video và ghi âm Lâu Đài: sàn, cầu mờ, quầng trăng, chuông 5 tiếng đạt; nhạc ngày 120, đêm 96, boss 140 nhịp đúng, chuyển dần 8 giây đúng, còn chờ nghe lại lúc máy rảnh.
 - Nhạc riêng cho 4 vùng mới (Mỏ, Đầm, Thành Cổ, Lâu Đài): mỗi vùng có nhạc ngày, nhạc đêm (chuyển dần 8 giây) và nhạc boss riêng; nhạc boss thêm nhạc cụ khi boss sang giai đoạn mới (Lâu Đài: giai đoạn cuối vang lại giai điệu chủ đề game), rời phòng boss thì về nhạc vùng. Ở Đầm, mạch bùn sủi lục bục to dần 1 giây trước khi phun.
 - Hình mới: Hiệp Sĩ Máy giáp đồng cắm kiếm đứng gác ở làng; Long Vuốt Thép thép xanh vuốt vàng (nhún, vồ, trượt, quay đầu thở); cầu trăng của Long Phun có vệt sáng, ban đêm quầng to hơn. Thiếu hình thì game vẫn vẽ bản tạm như trước.
 - QA: thêm lớp thông số hiệu năng khi mở game với `?perf=1` (FPS, độ trễ chạm→hình, đồng hồ để khớp video, ghi `__perfLog`); người chơi bình thường không thấy và không tải phần này.
