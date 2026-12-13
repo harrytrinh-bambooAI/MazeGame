@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm thử: chạy lại test qua log bằng công cụ mới: hết báo nhầm tường, giải thích đủ các ca nổ lan không trúng.
 - Kiểm thử: công cụ đo tỉ lệ test theo nhóm và vùng (`node tools/qa-coverage.mjs --write`); hiện đã test 43,7%.
 - Kiểm thử: thêm 9 lỗi tìm được nhờ test tự động Mỏ Pha Lê vào bảng lỗi chung.
 - Tài liệu: test case cho luật boss đặt lại theo pha và khiên với đòn rơi xuống chân.

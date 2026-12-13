@@ -1,5 +1,5 @@
 # Bug · Tiara (QT-3) · P6A + P6B Pháp sư
-Phiên bản: v1.01 · 2026-12-13 · Tiara (QT-3)
+Phiên bản: v1.02 · 2026-12-13 · Tiara (QT-3)
 
 Khuôn: `BUG-T-nn | TC | map | nghề | bước | mong đợi | thực tế | ảnh | mức` (mức: chặn / nên sửa / nhỏ). Ảnh ở `test-results-p6a-tiara/` (từ `Docs/qa/bugs/` là `../../../test-results-p6a-tiara/`). Không có lỗi chặn. Bug trùng với Anna (A-03, A-04, A-05, A-06) không tạo lại, xem bảng tái hiện cuối tệp.
 
@@ -12,6 +12,7 @@ Khuôn: `BUG-T-nn | TC | map | nghề | bước | mong đợi | thực tế | �
 | BUG-T-05 | (công cụ trace; liên quan P6B) | Mỏ Pha Lê, Lâu Đài | Pháp sư | `node tools/trace-check.mjs` trên trace gen 3 hạt (bot, không god) | Chạy trace-check ĐẠT khi bé đi qua cửa pha lê / đá đổ / cầu thang ánh sáng đã mở | 5/18 tệp báo "lấn tường" / "đạn trong tường" giả: tâm bé hoặc đạn nằm đúng ô động mà dump bản đồ còn ghi `#`. Mỏ: cửa pha lê `cdoor` (27,18) hạt p6b1 từ tick 5570; (30,20) p6b2 tick 2476; (18,19) p6b3 tick 5520; đá đổ `mrubble` (30,3) p6b1 tick 7530, (33,30) p6b2 tick 6272, (12,4) p6b3 tick 8280, đạn trong đá ở p6b1 tick 7576. Lâu Đài: ô tường (27,12) p6b1 tick 11500 và (30,35) p6b3 tick 7224, giữa hai `lstair`. Kiểm từng điểm: đều trùng ô động. Vì trace-check chỉ theo dõi sự kiện `door` | `trace-out/tiara/crystal_mine-mage-p6b{1,2,3}.jsonl`, `sun_moon_castle-mage-p6b{1,3}.jsonl` (kết quả: `node tools/trace-check.mjs <tệp>` thoát mã 1) | nhỏ (công cụ test; Dev ghi sự kiện đổi ô hoặc checker đọc `cdoor/mrubble/lstair`) |
 | BUG-T-06 | (công cụ trace; TC-M4MINE-15-1, TC-M4X-03-1) | mọi vùng | Pháp sư | Phân tích trace boss + quái có khiên | Trace đủ để kiểm đòn bị khiên chặn, quái chui đất/bổ nhào không bị trúng, tên đòn boss, cờ khóa cửa ra | Trace không có sự kiện `blocked`, không có cờ `targetable`/`locked`, `telegraph` không ghi tên đòn (chỉ `shape`). Hậu quả: 12/216 quái trong bán kính nổ Tia Lửa không bị `dmg` (6 quái khiên, 5 `long_giap` đang bổ nhào, 1 `nam_lao` chui đất) chỉ suy ra theo luật, không chứng minh từng ca; không tách được "Kẹp Đập" khỏi các đòn khác của Cua | `trace-out/tiara/crystal_mine-mage-p6b3.jsonl` tick 2981 (e12), `sun_moon_castle-mage-p6b1.jsonl` tick 2896 (e52, e54) | nhỏ (đề xuất bổ sung trường cho trace) |
 | BUG-T-07 | (bot; mở rộng BUG-T-01; liên quan TC-M4X-06-1) | Đầm Lầy Sương | Pháp sư | Trace gen `gen:mist_swamp:p6b1`, `p6b2` (cấp 24, đồ chuẩn, bot, không god), 200 s | Bot sửa/đi vòng cầu hỏng và tới lối ra (hoặc báo không có đường) | Bot đứng đẩy vào khoảng cầu hỏng `bgap` tới hết trận: hạt p6b1 ở (25,4) đẩy hướng tây vào cột 24 (`bgap` (24,1)–(24,3)) từ 88 s tới 200 s (vị trí 1614 px không đổi, trạng thái `move` liên tục, 14 lần cast, 0 sát thương nhận); hạt p6b2 ở (7,28) cạnh `bgap` (6,26)–(6,28) từ ~54 s tới 200 s. Cả 3 hạt: 0/3 tới lối ra (kills 11/39, 6/34, 29/44). Bot không có logic nhặt ván/sửa cầu (`src/sim/bot.ts` không nhắc `bgap`) | `trace-out/tiara/mist_swamp-mage-p6b1.jsonl` tick 5400–12000, `mist_swamp-mage-p6b2.jsonl` tick ~3300–12000 | nhỏ (công cụ bot; cần Dev xác nhận, người chơi thật sửa được cầu) |
+| BUG-T-08 | TC-M4GEAR-17-1, 18-1; TC-M4CASTLE-17-1, 18-1 | Thành Cổ, Lâu Đài (boss) | Pháp sư | Trace boss `boss:gear_citadel`, `boss:sun_moon_castle` (god, 12 000 tick) | Trace đủ để đo số luồng hơi/khe Lốc/góc tia/chu kỳ ngày–đêm/cờ thanh tẩy | `telegraph` có tên đòn và thời gian (đạt), nhưng chưa thấy tham số khe của Lốc Bánh Răng, góc/vòng quay tia Nhật Thực, pha ngày–đêm của rồng, cờ `boss:eclipse_dragon`; 4 TC chỉ Pass phần thời gian | `trace-out/tiara-p6d/boss_gear_citadel-mage-d1-L33-god.jsonl`, `boss_sun_moon_castle-mage-d1-L50-god.jsonl` (chưa soi hết trường `zone`: độ tin cậy trung bình) | — | nhỏ (công cụ trace; đề xuất Will) |
 
 ## Tái hiện bug của Anna với Pháp sư (chi tiết số đo ở `OBSERVE-PhapSu.md` §9)
 | Bug Anna | Tái hiện với Pháp sư? | Ghi chú | Ảnh |
@@ -30,8 +31,16 @@ Khuôn: `BUG-T-nn | TC | map | nghề | bước | mong đợi | thực tế | �
 | BUG-T-02 đòn boss Thành Cổ vs máu bé | **Xác nhận bằng số**. Bé tay trắng (không trang bị) cấp 31/33/36/40 có 355/373/400/436 máu; một đòn của Hiệp Sĩ Máy gây 552/539/520/502 = 155%/144%/130%/115% máu → hạ trong 1 đòn (cả Quét lẫn Đập: cấp 33 đều 539). Với đồ chuẩn (cấp 33: máu 1391) một đòn 237 = 17%. Cùng kiểu ở Đầm (368 = 106% máu 346 cấp 30) và Lâu Đài (657 = 125% máu 526 cấp 50); Rừng 72 = 43% (máu 166). Mức đổi sang **nên sửa (cân bằng), PO quyết**: bé không đồ chết 1 đòn từ Đầm trở đi | `trace-out/tiara/boss/gear_citadel-godweak-L33.jsonl`, `gear_citadel-nogod-weak-L{31,33,36,40}.jsonl`, `mist_swamp-godweak-L30.jsonl`, `sun_moon_castle-godweak-L50.jsonl` |
 | BUG-T-03 god làm boss reset | **Đã sửa (đóng)**. 5 boss × god 12000 tick (Pháp sư): máu boss không tăng lần nào, bé không nhảy vị trí, không `down`, boss không về `dormant`; thêm 15 trận có ép máu boss: 0 lần reset | `trace-out/tiara/boss/*-godonly-p6b1.jsonl`, `*-phase-p6b{1,2,3}.jsonl` |
 
+## Cập nhật P6D (trace F2, `Docs/qa/P6D-trace.md` v1.01)
+| Bug | Kết luận mới | Bằng chứng |
+|---|---|---|
+| BUG-T-05 báo giả lấn tường | **Đã sửa (đóng phần công cụ)**: 5/5 tệp cũ LỖI nay ĐẠT nhờ `tileChange`/`layers`; 19 tệp mới 18 ĐẠT | `trace-out/tiara-p6d/gen_crystal_mine_p6b*-L16.jsonl`, `gen_sun_moon_castle_p6b*-L43.jsonl` |
+| BUG-T-06 trace thiếu `blocked`/tên đòn | **Đã sửa phần lớn**: 10/10 ca nổ không trúng giải thích được (blocked 5, targetable:false 5); tên đòn boss có; còn thiếu tham số hình học (BUG-T-08) | `gen_crystal_mine_p6b3-…-L16.jsonl` t2981 e12 glance |
+| BUG-T-04 kim cương | **Blocked · cần Chrome** (`decor` chỉ ở hook trình duyệt); giữ kết luận P6A | TRACE.md v1.01 |
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-13 | +BUG-T-08 (trace thiếu tham số boss, nhỏ); mục "Cập nhật P6D" (T-05 đóng, T-06 sửa phần lớn, T-04 Blocked Chrome); không đổi dòng cũ | Tiara (QT-3) |
 | v1.01 | 2026-12-13 | +BUG-T-05, BUG-T-06, BUG-T-07 (công cụ trace/bot, nhỏ); mục "Cập nhật P6B" kết luận T-01/T-02/T-03 bằng số (T-02 lên mức nên sửa, T-03 đóng); chưa đổi nội dung các hàng T-01..T-04 | Tiara (QT-3) |
 | v1.00 | 2026-12-13 | Bản đầu, 4 lỗi (nhỏ ×4, không chặn / nên sửa), bảng tái hiện 6 lỗi của Anna | Tiara (QT-3) |
