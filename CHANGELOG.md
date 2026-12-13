@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: bé máy tự chơi (bot) ở Thành Cổ không còn gạt phòng xoay mãi — trước đây đứng giữa cần gạt và nút đặt lại thì bấm nhầm nút, đĩa quay về chỗ cũ (BUG-S4C-01).
 - Thành Cổ: hộp cạnh băng chuyền — nhấn E đẩy hộp lên băng, băng chở hộp tới công tắc sàn, cửa ngõ cụt có rương mở. Nhiệm vụ Bảo vệ cổng: quái tới theo từng đợt từ lối vào sát cổng (Trung bình 2 đợt một hướng, Khó 2 lối, Rất khó luân phiên 3 lối). Hành lang bẫy: mỗi công tắc/cần gạt tắt một búa piston trên đường, Khó có 2 loại cơ cấu, Rất khó chọn tắt 2 trong 3; xong khi tới cuối hành lang.
 - Thành Cổ: hạ Hiệp Sĩ Máy thì hiệp sĩ quỳ cắm kiếm, mắt đỏ chuyển xanh, cổng thành mở; về làng thấy Hiệp Sĩ Máy đứng gác cạnh cổng Thành Cổ.
 - Ghi nhận: duyệt và gộp phần Rồng Lâu Đài, nhiệm vụ cứu NPC và lõi ngực NPC vào bản 0.4.0 đang làm; cập nhật bảng đếm story M4 (104 xong / 130).

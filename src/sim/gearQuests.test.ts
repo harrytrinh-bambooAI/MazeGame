@@ -221,3 +221,29 @@ describe('Thành Cổ · bot làm xong Bảo vệ cổng / Hành lang bẫy ở 
     expect(exit).toBe(true);
   }, 300_000);
 });
+
+// BUG-S4C-01: hạt giống `bot-trap_corridor-medium` có cần gạt rr0 (33,25) và nút đặt lại (35,25) cách nhau 2 ô; bot tới gần cần
+// từ phía đông, dừng ở giữa hai vật và bấm E trúng nút đặt lại → đĩa quay ngược về đầu, gạt – đặt lại mãi (681 lần trong 25 phút).
+describe('BUG-S4C-01 · bot không bấm nút đặt lại phòng xoay khi đứng giữa cần và nút', () => {
+  it('bot-trap_corridor-medium: bot mở rương sau đĩa, nhận thưởng hợp đồng và ra cửa; đĩa xoay ít lần', () => {
+    const lvl = content.regionById.get('gear_citadel')!.levelRange![0];
+    const r = resolveLevel(content, `gen:gear_citadel:bot-trap_corridor-medium${encodeQuests([{ templateId: 'trap_corridor', difficulty: 'medium' }])}`, lvl);
+    const w = new World(r.level, content, { seed: 's', heroStats: referenceHeroStats(content, 'guardian', lvl) });
+    w.hero.skills = skillsFor(content, 'guardian', lvl);
+    const bot = new Bot(w);
+    let turns = 0;
+    let rewarded = false;
+    let exit = false;
+    for (let t = 0; t < 60 * 60 * 25 && !exit; t++) {
+      w.step(bot.input());
+      for (const e of w.drainEvents()) {
+        if (e.type === 'bossFx' && e.fx === 'rot_turn') turns++;
+        if (e.type === 'questComplete' && !e.stepOf && e.templateId === 'trap_corridor') rewarded = true;
+        if (e.type === 'exitReached') exit = true;
+      }
+    }
+    expect(turns, 'số lần xoay đĩa').toBeLessThanOrEqual(12);
+    expect(rewarded, 'nhận thưởng hợp đồng').toBe(true);
+    expect(exit).toBe(true);
+  }, 300_000);
+});
