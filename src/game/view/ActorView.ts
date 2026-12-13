@@ -7,7 +7,7 @@ import type { Hero, HeroWeapon } from '@/sim/hero';
 import type { Facing4 } from '@/sim/types';
 import { DEPTH, RES } from '../config';
 import { bossViewTint } from './bossPurify';
-import { CASTLE_FX, clawHooks, crouchFrame, crouchScale, enemyLook } from './castleFx';
+import { CASTLE_FX, clawHooks, crouchFrame, crouchScale, enemyAtlas, enemyLook } from './castleFx';
 import { auraFrame, auraKey, type SetAura } from './setAura';
 import { enemyTargetAlpha, stepEnemyFade } from './enemyFade';
 
@@ -261,11 +261,11 @@ export class EnemyView extends BaseView {
     scene: Phaser.Scene,
     readonly enemy: Enemy,
   ) {
-    super(scene, enemy.def.atlas, 'ph_enemy', enemy.pos.x, enemy.pos.y);
+    super(scene, enemyAtlas(enemy.def, (k) => scene.textures.exists(k)), 'ph_enemy', enemy.pos.x, enemy.pos.y);
     this.hpBar = scene.add.graphics().setDepth(DEPTH.fx - 1);
     if (!this.atlas && enemy.def.tint !== undefined) this.sprite.setTint(enemy.def.tint);
-    // Quái chưa có atlas riêng (Long Vuốt Thép, cần Art): tô thép xanh lên atlas mượn + vuốt vàng kim vẽ bằng đồ họa.
-    this.look = enemyLook(enemy.def.id);
+    // Long Vuốt Thép: có atlas riêng (PD-455) thì art tự có màu/vuốt/nhún; thiếu atlas → tô thép xanh lên atlas mượn + vuốt vẽ bằng đồ họa.
+    this.look = enemyLook(enemy.def.id, !!this.atlas && this.atlas.replace(/-\d+$/, '') === `creep_${enemy.def.id}`);
     if (this.look) {
       this.sprite.setTint(this.look.tint);
       if (this.look.claws) this.claws = scene.add.graphics();
@@ -341,10 +341,12 @@ export class EnemyView extends BaseView {
     const moving = Math.hypot(e.pos.x - e.prev.x, e.pos.y - e.prev.y) > 0.2;
     const anim =
       e.state === 'telegraph' ? 'telegraph' : e.state === 'attack' ? 'attack' : e.state === 'hurt' ? 'hurt' : moving || this.wasMoving ? 'move' : 'idle';
+    // Đứng thở sau đòn (recover): clip `turn` nếu atlas có (Long Vuốt Thép quay đầu), không thì như cũ.
+    const clips = e.state === 'recover' ? ['turn', anim] : anim;
     this.wasMoving = moving;
     // Tinh anh biến hình: clip transform (thiếu → telegraph).
     if (e.state === 'transform') this.play(['transform', 'telegraph'], 'down');
-    else this.play(anim, e.facing4);
+    else this.play(clips, e.facing4);
     this.updateWard(e, visible);
     this.updateShell(e, visible, shell);
     // Thanh máu nhỏ chỉ hiện khi đã mất máu.

@@ -39,6 +39,8 @@ const CLIPS = {
   badge_sun: { fps: 6, loop: true, frames: 2 },
   badge_moon: { fps: 6, loop: true, frames: 2 },
   swap: { fps: 14, loop: false, frames: 6 },
+  moon_orb: { fps: 10, loop: true, frames: 4 },
+  moon_orb_night: { fps: 10, loop: true, frames: 4 },
 };
 
 const frames = {};
@@ -86,6 +88,31 @@ put('spore_ball', (f, s) => {
   s.add(circle(84, Y, 2.5, C.white, { sw: 0 }));
   return s;
 });
+
+// Cầu trăng Long Phun Nguyệt (PD-455): lõi trắng + trăng khuyết cyan, vành vàng kim, vệt cyan đốt nối đuôi.
+// Đêm (`moon_orb_night`): quầng to và đậm hơn, vệt dài hơn (AC-M4CASTLE-10-2). Bay sang PHẢI, tâm (84, 64).
+const MOON_CYAN = '#5EF2FF';
+function moonOrb(f, s, night) {
+  const ox = 84;
+  const n = night ? 7 : 5;
+  for (let k = n; k >= 1; k--) {
+    const t = 1 - k / (n + 1);
+    s.add(circle(ox - k * (night ? 8 : 9) - (f % 2) * 2, Y + Math.sin(f * 1.6 + k) * 1.5, 2 + 5 * t, MOON_CYAN, { op: (night ? 0.8 : 0.6) * t }));
+  }
+  s.add(s.glow(ox, Y, night ? 30 : 20, MOON_CYAN, night ? 0.85 : 0.55));
+  if (night) s.add(s.glow(ox, Y, 16, '#FFFFFF', 0.5));
+  s.add(circle(ox, Y, 10, '#FFFFFF', { sw: 2.5 }));
+  // trăng khuyết xoay theo khung (cạnh sắc, không mặt cười)
+  const a = f * 22;
+  s.add(g(`rotate(${a} ${ox} ${Y})`, circle(ox, Y, 8.5, MOON_CYAN), circle(ox + 3.5, Y - 2, 7, '#FFFFFF')));
+  s.add(circle(ox, Y, 12.5, 'none', { sw: 2, stroke: C.gold }));
+  const sp = night ? 15 : 12;
+  s.add(poly(star(ox + 4, Y - 4, 4, 1, 4, f * 15), C.white, { sw: 0, op: 0.9 }));
+  s.add(poly(star(ox - sp * 0.4, Y + sp * 0.8 - f, 2.6, 0.8, 4), C.gold, { sw: 0, op: 0.8 }));
+  return s;
+}
+put('moon_orb', (f, s) => moonOrb(f, s, false));
+put('moon_orb_night', (f, s) => moonOrb(f, s, true));
 
 // ---------------------------------------------------------------- dải ngang
 put('beam', (f, s) => {
