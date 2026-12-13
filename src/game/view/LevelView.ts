@@ -9,7 +9,7 @@ import { CART_BAR, cartBar } from './swampMechs';
 import { DEPTH, FONT, RES } from '../config';
 import { towerSegments, type TowerSegment } from '@/domain/story/progress';
 import { npcCoreLook, NPC_CORE } from './npcCore';
-import { knightNpcShapes } from './gearProps';
+import { knightNpcShapes, questMarkerLook, QUEST_MARKER_BOB } from './gearProps';
 import { paintShapes } from './gearPaint';
 
 const FLOOR = ['floor_0', 'floor_1', 'floor_2', 'floor_3', 'floor_path'];
@@ -225,9 +225,13 @@ export class LevelView {
         img = frameSource(this.scene, 'props_quest', 'supply_crate') ? this.img(p.x, p.y, 'supply_crate') : this.img(p.x, p.y, 'chest_closed', 0x9bff3c).setTint(0xb8ff7a).setScale(0.7 / RES);
       else if (o.kind === 'beacon') {
         // Điểm tương tác của bước cốt truyện: dấu hiệu xanh ngọc nhấp nháy (hình tạm tới khi có art riêng).
+        // BUG-H-13: ô cơ cấu tắt bẫy (Thành Cổ) → "!" nhỏ đỏ lệch góc, không che màu trạng thái GearView.
+        const m = questMarkerLook(o.data?.mark);
+        const mx = p.x + m.dx;
+        const my = p.y + m.dy;
         const src = frameSource(this.scene, 'icons_core', 'quest_marker');
-        img = src ? this.scene.add.image(p.x, p.y, src.key, src.frame).setScale(1.0 / RES).setTint(0x2de2ff) : this.img(p.x, p.y, 'key', 0x2de2ff);
-        this.scene.tweens.add({ targets: img, y: p.y - 8, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+        img = src ? this.scene.add.image(mx, my, src.key, src.frame).setScale(m.scale / RES).setTint(m.tint) : this.img(mx, my, 'key', m.tint);
+        this.scene.tweens.add({ targets: img, y: my - QUEST_MARKER_BOB, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       } else if (o.kind === 'clue' && frameSource(this.scene, 'props_quest', 'clue')) {
         img = this.img(p.x, p.y, 'clue');
         this.scene.tweens.add({ targets: img, y: p.y - 6, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });

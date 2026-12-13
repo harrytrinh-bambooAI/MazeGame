@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Thành Cổ, hành lang bẫy: dấu "!" trên công tắc/cần gạt giờ nhỏ, đỏ, nằm lệch góc nên thấy rõ cơ cấu đỏ (chưa gạt) → xanh (đã gạt); đồng thời bớt tính toán thừa mỗi khung hình.
 - Kiểm thử Thành Cổ trên trình duyệt: sàn, đèn xưởng ban đêm, hộp/cổng/cơ cấu bẫy đạt; ghi 2 lỗi nhỏ (nhạc boss chưa riêng, dấu "!" che hình cơ cấu bẫy trước khi gạt).
 - Sửa: hạ boss trong lượt chơi dở rồi sang chơi chung hoặc màn ngắn, quay lại lượt đó ra lối thoát thì cổng vùng kế vẫn mở đúng (trước đây phải đánh lại boss).
 - Ghi nhận: gộp bản sửa bot phòng xoay, phần hình Thành Cổ (hộp, công tắc, cửa, cơ cấu bẫy, cổng giữ, Hiệp Sĩ Máy ở làng), icon biến thể rèn, "Chơi tiếp" đúng vùng và đồ vật nhiệm vụ tải sẵn vào bản 0.4.0 đang làm; cổng vùng "ra lối thoát mới mở" chưa gộp (còn lỗi mất cổng chờ); bảng đếm story M4 116 xong / 130.

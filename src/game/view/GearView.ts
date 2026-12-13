@@ -19,7 +19,7 @@ import {
   type MinimapFlash,
 } from './gearLights';
 import { mainRoute, type Lamp } from './mineLights';
-import { gateShapes, gearQuestLayout, trapMechShapes, waveArrow, wavePips, type GearQuestLayout } from './gearProps';
+import { gateShapes, gearQuestKey, gearQuestLayout, trapMechShapes, waveArrow, wavePips, type GearQuestLayout } from './gearProps';
 import { paintShapes } from './gearPaint';
 
 export interface GearViewState {
@@ -46,6 +46,7 @@ export class GearView {
   private readonly arrowG: Phaser.GameObjects.Graphics;
   private quest: GearQuestLayout = { mechs: [], gates: [] };
   private questKey = '';
+  private waveIds = new Set<string>();
   private levels: number[] = [];
   private on: boolean[] = [];
   private lastKey = '';
@@ -158,11 +159,13 @@ export class GearView {
   /** US-M4GEAR-20/21: vẽ lại khi trạng thái nhiệm vụ đổi (tĩnh, không nhấp nháy). */
   private drawQuest() {
     const w = this.world;
-    const alive = new Set(w.enemies.filter((e) => e.alive).map((e) => e.spawnId));
-    this.quest = gearQuestLayout(w.questObjects, w.questDone, w.waveSpawns, alive);
-    const key = JSON.stringify(this.quest);
+    // Khóa rẻ (chỉ cờ xong + quái đợt còn sống); dựng layout + vẽ lại chỉ khi khóa đổi.
+    if (this.waveIds.size !== w.waveSpawns.length) this.waveIds = new Set(w.waveSpawns.map((s) => s.id));
+    const key = gearQuestKey(w.questObjects, w.questDone, w.waveSpawns, w.enemies, this.waveIds);
     if (key === this.questKey) return;
     this.questKey = key;
+    const alive = new Set(w.enemies.filter((e) => e.alive).map((e) => e.spawnId));
+    this.quest = gearQuestLayout(w.questObjects, w.questDone, w.waveSpawns, alive);
     const g = this.propG.clear();
     const a = this.arrowG.clear();
     const mid = (t: number) => t * TILE + TILE / 2;
