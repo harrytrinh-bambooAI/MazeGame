@@ -1,5 +1,5 @@
 # Bug · Helen (QT-1) · P6A Hộ vệ 6 map
-Phiên bản: v1.04 · 2026-12-13 · Helen (QT-1)
+Phiên bản: v1.07 · 2026-12-13 · Helen (QT-1)
 
 Khuôn: `BUG-H-nn | TC | map | nghề | bước | mong đợi | thực tế | ảnh | mức`. Ảnh ở `test-results-p6a-helen/` (từ `Docs/qa/bugs/` là `../../../test-results-p6a-helen/`). Số liệu gốc và cách đo ở `Docs/qa/OBSERVE-HoVe.md`.
 
@@ -18,6 +18,9 @@ Khuôn: `BUG-H-nn | TC | map | nghề | bước | mong đợi | thực tế | �
 | BUG-H-11 | (ghi nhận từ TC-M4MINE-06-1/06-3: spec dùng chung) | Rừng hoặc Đầm (spec chỉ chạy forest + mist_swamp) | Hero mới (Playwright) | `playwright test tests/e2e/vision_visual.spec.ts -g quái` (cổng riêng, load 5) | Quái ngoài tầm nhìn (đêm) có alpha < 0,2 (dòng 226) | `expect(alpha).toBeLessThan(0.2)` nhận 0,32768 (=0,8^5: đang mờ dần?), Fail 2/2 lần liên tiếp ở load thấp; không rõ vùng/quái nào (chưa soi trace). Spec không có Mỏ nên không kết luận cho Mỏ. Độ tin cậy: trung bình | `/tmp/helen-s2qa-vision1.log` (không commit) | nhỏ (có thể test chờ fade chưa đủ hoặc quái ngoài tầm mờ chậm; Dev/QC xem) |
 | BUG-H-12 | TC-M4GEAR-24-1 (nhạc boss Thành Cổ) | Thành Cổ, phòng boss | Hero bất kỳ | Đọc `src/game/audio/tracks.ts` + `MazeScene.updateMusic` | Boss ~132 BPM, GĐ2 thêm guitar, GĐ3 thêm dây + hợp xướng | Boss dùng track `boss` chung 120 BPM; không có lớp theo giai đoạn (grep guitar/choir = 0). Chưa nghe. Độ tin cậy: cao về cấu hình | — | vừa (QC/PO: cần PD nếu nhạc boss riêng chưa nằm trong phạm vi S4) |
 | BUG-H-13 | TC-M4GEAR-21 (GEAR-21 hình) | Thành Cổ, hành lang bẫy (trap_corridor) | Hero cấp 1, `gen:gear_citadel:qa-trap_corridor\|q=trap_corridor.hard`, 932×430 | Đứng cạnh công tắc/cần trước khi gạt, chụp | Cơ cấu hiện đỏ, gạt xong chuyển xanh | Trước khi gạt chỉ thấy dấu "!" xanh chung đè lên ô cơ cấu, không thấy chấm đỏ; sau gạt thấy lime đúng. Nghi QuestProps (depth +4) đè GearView.propG (+2). Độ tin cậy: trung bình | /tmp/helen-gear/F-switch-before-full.png (không commit) | nhỏ (Low) · **Đã sửa, chờ QA** (Will FE-1, nhánh `fix/m4-h13-trapmarker`): dấu "!" của ô công tắc/cần thu nhỏ 0,4, lệch góc trên-phải, tô đỏ; không chồng vùng màu đỏ/lime (unit `gearProps.test.ts` BUG-H-13) |
+| BUG-H-14 | TC-M4X-35 (dòng 🔒 Rất khó) | Lâu Đài, màn Hành trình | Hero bất kỳ, 667×375 | Chọn "Rất khó", vùng Lâu Đài, nhìn thẻ boss | Dòng 🔒 đọc hết | Bị cắt "· 🔒 Rấ…" (chung kẹp 2 dòng với mô tả) | test-results-helen/ (P6G-cross §5) | nhỏ · **Đã sửa, chờ QA** (Will FE-1, nhánh `fix/m4-ui-sizes`): dòng 🔒 tách riêng, điện thoại ghi "🔒 Rất khó: hạ Rồng trước" (đủ câu ở title), mô tả rút 1 dòng; đo 667×375 + 932×430: không cắt (18/18 px), thẻ boss 93 px trong màn (`tests/e2e/uisizes_m4.spec.ts`) |
+| BUG-H-15 | TC-M4X-22 (icon biến thể rèn) | Căn cứ › Xưởng | Hộ vệ, 667×375 | Chọn công thức, nhìn 3 chip biến thể | Chip ≥ 44 px, không đè | Chip 41–43 px; khối chỉ số đè chip "Năng lượng" | craft-variant-667x375.png | nhỏ · **Đã sửa, chờ QA** (Will FE-1, `fix/m4-ui-sizes`): chip 44/44/44 px ở 2 cỡ, hàng chip không co, giao nhau với khối chỉ số = 0 |
+| BUG-H-16 | (Hành trình, nút ≥ 44 px) | Màn Hành trình | Hero bất kỳ, điện thoại ngang | Đo tab Mê cung/Cốt truyện, chip độ khó/vùng | ≥ 44 px | Tab 40 px, chip 33 px | (P6G-cross §5) | nhỏ · **Đã sửa, chờ QA** (Will FE-1, `fix/m4-ui-sizes`): tab, chip độ khó/vùng, 🏁/👥, ◀ đều ≥ 44 px (đo 44) ở 667×375 + 932×430; không cuộn dọc |
 
 ## Cập nhật P6B (2026-12-13) · kết luận BUG-H-01 / BUG-H-02
 
@@ -28,6 +31,7 @@ Khuôn: `BUG-H-nn | TC | map | nghề | bước | mong đợi | thực tế | �
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.07 | 2026-12-13 | +BUG-H-14/15/16 (từ P6G-cross §5) → Đã sửa, chờ QA | Will (FE-1) |
 | v1.06 | 2026-12-13 | BUG-H-13 → Đã sửa, chờ QA | Will (FE-1) |
 | v1.05 | 2026-12-13 | +BUG-H-12 (nhạc boss Thành Cổ), BUG-H-13 (cơ cấu bẫy trước khi gạt bị dấu "!" che) từ S4-QA e2e | Helen (QT-1) |
 | v1.04 | 2026-12-13 | +BUG-H-11 (vision_visual ca quái ẩn/hiện Fail) từ S2-QA e2e | Helen (QT-1) |

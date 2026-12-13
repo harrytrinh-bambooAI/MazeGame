@@ -884,9 +884,9 @@ function CraftTab({ app }: { app: App }) {
             <p class="muted">
               Cấp yêu cầu {sel.output.level} · {sel.canWear ? 'bạn mặc được' : `chưa mặc được (bạn cấp ${c.level})`}
             </p>
-            <div class="row wrap">
+            <div class="row wrap craft-variants" data-testid="craft-variants">
               {Object.entries(app.content.itemization.craftVariants).map(([id, v]) => (
-                <button key={id} class={`chip ${(variant ?? app.content.itemization.defaultVariant[c.classId]) === id ? 'selected' : ''}`} data-nav onClick={() => setVariant(id)}>
+                <button key={id} class={`chip ${(variant ?? app.content.itemization.defaultVariant[c.classId]) === id ? 'selected' : ''}`} data-nav data-testid={`craft-variant-${id}`} onClick={() => setVariant(id)}>
                   {VARIANT_ICON[id] ? <Icon atlas={VARIANT_ICON[id].atlas} frame={VARIANT_ICON[id].frame} size={22} /> : null} {v.name}
                 </button>
               ))}
