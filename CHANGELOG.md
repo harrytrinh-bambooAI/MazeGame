@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- QC: chạy thử màn hình thật (e2e) xuyên vùng: tiến trình vùng, ban đêm, rương chọn 1 đạt; nhiệm vụ phụ vẫn lỗi cũ; ghi 3 lỗi nhỏ về chữ bị cắt và nút nhỏ ở màn điện thoại.
 - QC: chạy thử các ca kiểm tự động xuyên vùng (cổng vùng, boss, nhiệm vụ, rèn đồ, kỹ năng): 67 ca đạt, 0 lỗi mới; 22 ca còn lại chờ kiểm tay/e2e.
 - Lâu Đài (hình): Long Vuốt Thép có dáng riêng thép xanh vuốt vàng, nhún 4 nhịp trước khi vồ, để lại vệt cào khi trượt, lúc quay đầu hiện vòng ngắm cyan + mũi tên vàng "đánh ngay"; cầu trăng có vệt và quầng (đêm sáng hơn), miệng rồng sáng dần khi sắp phun; gương đặt lại có vòng vàng co về + mũi tên quay lại. Giảm chuyển động: hình đứng yên, không nhấp nháy.
 - QC: cập nhật kịch bản kiểm thử theo quyết định mới (giữ cổng không thua, mật mã 3 biểu tượng, Hiệp Sĩ 1,0 s) và thêm 3 ca mới.

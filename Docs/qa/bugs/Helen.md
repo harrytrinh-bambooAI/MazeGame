@@ -1,5 +1,5 @@
 # Bug · Helen (QT-1) · P6A Hộ vệ 6 map
-Phiên bản: v1.06 · 2026-12-13 · Helen (QT-1)
+Phiên bản: v1.04 · 2026-12-13 · Helen (QT-1)
 
 Khuôn: `BUG-H-nn | TC | map | nghề | bước | mong đợi | thực tế | ảnh | mức`. Ảnh ở `test-results-p6a-helen/` (từ `Docs/qa/bugs/` là `../../../test-results-p6a-helen/`). Số liệu gốc và cách đo ở `Docs/qa/OBSERVE-HoVe.md`.
 
@@ -31,6 +31,7 @@ Khuôn: `BUG-H-nn | TC | map | nghề | bước | mong đợi | thực tế | �
 | v1.06 | 2026-12-13 | BUG-H-13 → Đã sửa, chờ QA | Will (FE-1) |
 | v1.05 | 2026-12-13 | +BUG-H-12 (nhạc boss Thành Cổ), BUG-H-13 (cơ cấu bẫy trước khi gạt bị dấu "!" che) từ S4-QA e2e | Helen (QT-1) |
 | v1.04 | 2026-12-13 | +BUG-H-11 (vision_visual ca quái ẩn/hiện Fail) từ S2-QA e2e | Helen (QT-1) |
+| v1.04 | 2026-12-13 | BUG-H-08 tái hiện trên 0.4.0; đề xuất H-14 (dòng 🔒 bị cắt ở 667×375), H-15 (chip biến thể rèn < 44 px, khối chỉ số đè chip ở 667×375), H-16 (nút < 44 px ở Hành trình) — chi tiết P6G-cross.md mục 5 | Helen (QT-1) |
 | v1.03 | 2026-12-13 | +BUG-H-10 (kid_tutorial đọc to flaky) từ P6F; BUG-H-09 tái hiện lần 3 (m3 ranger/mage) | Helen (QT-1) |
 | v1.02 | 2026-12-13 | +BUG-H-08 (quests E10), BUG-H-09 (m3 E11 ranger/mage) từ P6C | Helen (QT-1) |
 | v1.01 | 2026-12-13 | +BUG-H-04, H-05, H-06, H-07 từ P6B; mục Cập nhật P6B (kết luận H-01 một phần, H-02 số liệu) | Helen (QT-1) |

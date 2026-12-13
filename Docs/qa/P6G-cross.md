@@ -1,5 +1,5 @@
 # P6G · Xuyên vùng (TC-M4X + TC-QUEST) · chạy TC Tự động (vitest)
-Phiên bản: v1.00 · 2026-12-13 · Tiara (QT-3)
+Phiên bản: v1.01 · 2026-12-13 · Tiara (QT-3) + Helen (QT-1)
 
 Nguồn: `Docs/qa/TC-M4X.md` v1.14, `Docs/qa/TC-QUEST.md` v1.06 (cột Loại = Tự động), code `origin/integrate/0.4.0` (7eb6fcb). Chạy từng tệp `npx vitest run <tệp> --maxWorkers=2 --reporter=json` (trần 900 s, perl alarm, chỉ khi load < 20), JSON ở /tmp/p6g-cross/ (01–25), tổng 25 tệp, 310 ca. Không chạy `story.test.ts`/`contracts.test.ts` (không có TC nào trỏ tới), không e2e.
 Ánh xạ: mọi ca của tệp qua → Pass; `it.fails`/`it.skip` → Fail/TBD. Kiểm `grep it.fails|it.skip` trên tệp nguồn của các TC này: 0 `it.fails` và 0 `it.skip` trong 25 tệp đã chạy (it.fails còn lại ở safeNight `TC-VIL-04-2`, ngoài TC-M4X; ca safeNight của 06-2 là ca khác, qua). Vì vậy không có Fail/mã BUG mới.
@@ -112,5 +112,23 @@ Nguồn: `Docs/qa/TC-M4X.md` v1.14, `Docs/qa/TC-QUEST.md` v1.06 (cột Loại = 
 - Cột "Kết quả gần nhất" của TC-M4X (61 TC) và TC-QUEST (6 TC) đã cập nhật.
 - Không chạy e2e, không sửa code/test (đúng phạm vi).
 
+## 5. Kết quả e2e + nhìn (Helen · QT-1 · 13/12 · cổng 5232, 1 e2e một lúc, nhánh qa/e2e-cross từ integrate/0.4.0)
+Chạy `lot8_progress`, `safe_night`, `quests`, `smallfixes` (workers 1, load 7–12): 16 Pass · 1 skip · 1 Fail.
+| Mã TC | Kết quả | Ghi chú |
+|---|---|---|
+| TC-M4X-04-1 / 05-1 / 06-2 / 23-2 / 27-1 / 36-1 | Pass | phần e2e (04-1 3 ca) |
+| TC-M4X-07-2 | TBD | e2e là `test.skip`: chưa có code "Trời sắp tối" ở mê cung thường · cần Dev |
+| TC-QUEST-01-1 / 03-1 / 05-2 | Fail | `quests.spec` E10 hết 200 s không hiện "Hoàn thành" = BUG-H-08, vẫn tái hiện trên 0.4.0 |
+| TC-QUEST-07-1 | Pass | smallfixes: rương "chọn 1", 2 cỡ màn, nút ≥ 44 px, không cuộn |
+| TC-M4X-11-3 / 27-2 / 32-1, TC-QUEST-03-2 | TBD · Helen | thủ công chưa nhìn (ưu tiên hình mới bên dưới) |
+
+Nhìn bằng mắt hình mới (ảnh `test-results-helen/`, 667×375 và 932×430):
+- X-35 dòng 🔒 `journey-boss-vh-locked` (Lâu Đài, chip Rất khó): HIỆN, nhưng ở 667×375 bị cắt 2 dòng ("· 🔒 Rấ…"), không đọc hết câu; nút Vào cao 93 px; không cuộn dọc. Đề xuất BUG-H-14 (nhỏ): rút gọn câu hoặc cho thẻ boss cao hơn.
+- X-22 icon biến thể rèn: 3 chip Tấn công / Chống chịu / Năng lượng CÓ icon, mặc định Chống chịu (Hộ vệ) sáng. Chip cao 41–43 px (< 44) và ở 667×375 khối chỉ số đè lên chip "Năng lượng" (ảnh craft-variant-667x375.png). Đề xuất BUG-H-15 (nhỏ).
+- X-02 mũi tên lối thoát: số liệu OK (hạ boss Rừng → cờ `region_gate:crystal_mine`, `exitArrow.visible = true`, mục tiêu HUD "Tìm lối thoát (cổng xanh lá)"), nhưng hộp chọn quà che màn, chưa chụp được mũi tên bằng mắt: TBD · Helen (cần người xem, hoặc lượt sau sau khi đóng hộp quà).
+- Nút < 44 px sẵn có ở màn Hành trình (tab 40 px, chip độ khó/vùng 33 px): BUG-H-16 đề xuất (không thuộc thay đổi mới).
+- Không có cuộn dọc ở trang Hành trình (667×375, 932×430).
+
 ## Lịch sử
+- v1.01 · 2026-12-13 · +mục 5 e2e/nhìn, S6-QA · Helen (QT-1)
 - v1.00 · 2026-12-13 · tạo, S6-QA xuyên vùng · Tiara (QT-3)
