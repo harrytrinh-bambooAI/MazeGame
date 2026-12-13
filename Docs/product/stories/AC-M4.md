@@ -1,5 +1,5 @@
 # Acceptance Criteria · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.01 · 2026-12-13 · Celine (BA-1)
+Phiên bản: v1.02 · 2026-12-13 · Mia (PO-1/BA)
 
 Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số liệu `Docs/product/M4-REGIONS.md`. AC của US trạng thái Dở/Chưa mô tả hành vi đích theo thiết kế, không mô tả code hiện tại. Chưa có TC.
 
@@ -754,8 +754,8 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4X-11-1 | Bé bị hạ ở GĐ2 hoặc GĐ3 | Hồi sinh | Boss giữ mốc HP đầu pha đó (ví dụ GĐ2 Cua: 50%), không về 100% | M4-REGIONS §3.2, §4.2, §5.2 chống kẹt |
-| AC-M4X-11-2 | Cả đội ngã trong phòng boss (cả 5 boss) | Bé thử lại | Phòng đặt lại: boss hồi đầy máu, bé về điểm vào; bé không mất đồ và không mất vàng | PD-404 (thiết kế, đóng BUG-A-02, BUG-T-03) |
+| AC-M4X-11-1 | Cả đội ngã trong phòng boss lúc boss đang ở GĐ2 hoặc GĐ3 | Bé thử lại (phòng đặt lại) | Boss về mốc HP đầu pha đang đánh (ví dụ GĐ2 Cua 50%, GĐ2 Hiệp Sĩ 65%, GĐ3 Rồng 35%), không về 100%; bé về điểm vào. Bé ngã mà đồng đội còn đứng thì là hồi sinh, boss giữ nguyên máu | M4-REGIONS §3.2, §4.2, §5.2 chống kẹt; PD-407 |
+| AC-M4X-11-2 | Cả đội ngã trong phòng boss lúc boss còn ở GĐ1 (cả 5 boss) | Bé thử lại | Phòng đặt lại: boss hồi đầy máu (mốc đầu GĐ1 = 100%), bé về điểm vào; ở mọi giai đoạn bé không mất đồ và không mất vàng | PD-404, PD-407 (thiết kế, đóng BUG-A-02, BUG-T-03) |
 | AC-M4X-11-3 | Công cụ dev `god` bật | Bé ngã trong phòng boss | Ghi nhận: đặt lại phòng vẫn chạy; đây là hộp công cụ test, không phải hành vi game | PD-404 |
 
 ### US-M4X-12 · mỗi vùng 2–5 có nhạc ngày/đêm crossfade 8 giây và đổi nhạc đúng khi vào boss
@@ -940,5 +940,6 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-13 | Sửa AC-M4X-11-1/11-2: một luật "cả đội ngã → boss về mốc đầu pha đang đánh" (GĐ1 = 100%), theo PD-407 | Mia (PO-1/BA) |
 | v1.01 | 2026-12-13 | Sửa AC-M4MINE-09-1, AC-M4SWAMP-09-1/09-2 (số báo trước/nghỉ theo code, theo PD-403); AC-M4X-10-1, AC-M4X-35-1 (độ Khó = thêm đòn, HP thường; Rất khó +10%, theo PD-406); thêm AC-M4X-11-2/11-3 (phòng boss đặt lại khi ngã, theo PD-404) | Celine (BA-1) |
 | v1.00 | 2026-12-13 | Tạo AC cho 130 US của US-M4 v1.00 | Celine (BA-1) |

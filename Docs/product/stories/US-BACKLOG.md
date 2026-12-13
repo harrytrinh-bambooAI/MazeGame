@@ -1,5 +1,5 @@
 # US-BACKLOG · Toàn game trừ nội dung Vùng 2–5 (M4)
-Phiên bản: v1.01 · 2026-12-13 · Celine (BA-1)
+Phiên bản: v1.02 · 2026-12-13 · Mia (PO-1)
 
 Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / Epic E15 (xem `US-M4.md`). Không có AC, không có TC (viết ở pha sau). Quy ước: `README.md` cùng thư mục.
 
@@ -29,13 +29,13 @@ Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / 
 | UI | 12 | 7 | 5 | 0 |
 | KID | 10 | 8 | 0 | 2 |
 | MOBILE | 11 | 9 | 1 | 1 |
-| PARTY | 19 | 13 | 2 | 4 |
+| PARTY | 19 | 16 | 0 | 3 |
 | BAL | 4 | 3 | 0 | 1 |
 | JUICE | 7 | 6 | 1 | 0 |
 | FIRE | 4 | 4 | 0 | 0 |
 | MEM | 3 | 1 | 1 | 1 |
 | PARENT | 4 | 4 | 0 | 0 |
-| RACE | 8 | 6 | 0 | 2 |
+| RACE | 8 | 7 | 0 | 1 |
 | ALBUM | 4 | 3 | 0 | 1 |
 | PAINT | 1 | 0 | 0 | 1 |
 | EVT | 9 | 0 | 0 | 9 |
@@ -46,7 +46,7 @@ Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / 
 | REL | 7 | 3 | 4 | 0 |
 | DOC | 3 | 0 | 2 | 1 |
 | R3D | 6 | 0 | 4 | 2 |
-| **Tổng** | **284** | **197** | **44** | **43** |
+| **Tổng** | **284** | **201** | **42** | **41** |
 
 ## FND · Nền móng kỹ thuật (E0)
 Nguồn: PLAN §3 E0; AGENT-HANDOFF §2–3; Docs/PROGRESS.md "Trạng thái Epic"
@@ -401,9 +401,9 @@ Nguồn: Docs/platform/MULTIPLAYER.md; Docs/platform/LAN-DECISIONS.md; Docs/prod
 | US-PARTY-11 | Là Chủ dự án, tôi muốn có máy chủ LAN chuyển tiếp (`npm run lan`) kiểm bằng test để chạy chơi chung trong nhà. | Xong | `tools/lan-server.mjs`; test `tools/lan-server.test.ts` | AGENT-HANDOFF §4 |
 | US-PARTY-12 | Là Nhóm bé, tôi muốn mê cung và quái chơi đội đồng bộ giữa các máy (tick, ảnh chụp trạng thái, thứ tự gói) để mọi người thấy cùng một thế giới. | Xong | `src/sim/netSnapshot.ts`; `src/net/clock.ts`; test `src/sim/netSnapshot.test.ts`; test `src/net/net.test.ts` | MULTIPLAYER §3 |
 | US-PARTY-13 | Là Nhóm bé, tôi muốn chơi n=1 giống từng bit khi không ghép đội để chơi một mình không bị ảnh hưởng. | Xong | `src/sim/party.ts`; `src/sim/golden/scenarios.ts`; test `src/sim/golden/golden.test.ts`; test `src/sim/party.test.ts` | CLAUDE.md; AGENT-HANDOFF §4 |
-| US-PARTY-14 | Là Nhóm bé, tôi muốn chủ phòng rớt thì đội dừng chờ rồi chuyển quyền chủ phòng cho bạn khác để không phải bỏ ván. | Chưa | — | AGENT-HANDOFF §6.6, §5e; LAN-DECISIONS |
-| US-PARTY-15 | Là Chủ dự án, tôi muốn nhật ký thế giới (worldLogger) ghi theo từng chỗ ngồi để tìm lỗi chơi đội. | Dở | `src/sim/worldLogger.ts`; test `src/sim/worldLogger.test.ts`; hiện chỉ ghi theo một anh hùng, chưa theo chỗ | AGENT-HANDOFF §5e |
-| US-PARTY-16 | Là Nhóm bé, tôi muốn thẻ Ba Đom Đóm đếm theo từng bé khi chơi đội để thưởng đúng người. | Dở | `src/app/fireflies.ts`; test `src/app/fireflies.test.ts`; chưa đếm theo từng bé | AGENT-HANDOFF §9 (việc nhỏ treo) |
+| US-PARTY-14 | Là Nhóm bé, tôi muốn chủ phòng rớt thì đội dừng chờ rồi chuyển quyền chủ phòng cho bạn khác để không phải bỏ ván. | Xong | `Docs/platform/MULTIPLAYER.md` §12; `Docs/platform/LAN-DECISIONS.md` qđ 20–26; thử thật `Docs/qa/OBSERVE-ControlLanRace.md` (Sữa thành host sau 15,03 s). Giới hạn: đạn đang bay mất khi đổi host | AGENT-HANDOFF §6.6, §5e; LAN-DECISIONS |
+| US-PARTY-15 | Là Chủ dự án, tôi muốn nhật ký thế giới (worldLogger) ghi theo từng chỗ ngồi để tìm lỗi chơi đội. | Xong | `src/sim/worldLogger.ts` (ghi `party.n`, ngã/cứu/Giúp/rớt theo từng chỗ); test `src/sim/worldLogger.test.ts`; `Docs/PROGRESS.md` mục P2a. Giới hạn: host mới chưa ghi nhật ký | AGENT-HANDOFF §5e |
+| US-PARTY-16 | Là Nhóm bé, tôi muốn thẻ Ba Đom Đóm đếm theo từng bé khi chơi đội để thưởng đúng người. | Xong | `src/app/fireflies.ts`; test `src/app/fireflies.test.ts`; `Docs/PROGRESS.md` (Đom đóm khi chơi đội): mỗi máy chạy App riêng, `noteRescue` đếm theo chỗ của mình; mục rương/hợp đồng là mục tiêu chung (cố ý) | AGENT-HANDOFF §9 (việc nhỏ treo) |
 | US-PARTY-17 | Là Nhóm bé, tôi muốn chơi chung qua Internet (mã dài hơn, tài khoản phụ huynh) để chơi với bạn ở xa. | Chưa | — | AGENT-HANDOFF §6.6; MULTIPLAYER Phase 3; FEATURES-VIRAL §3j |
 | US-PARTY-18 | Là Nhóm bé, tôi muốn chơi chung ổn định trên iPhone, Wi-Fi giật và PWA thật (iOS đóng băng tab chủ phòng) để không bị rớt giữa ván. | Chưa | — | AGENT-HANDOFF §7 |
 | US-PARTY-19 | Là Nhóm bé, tôi muốn có Thẻ Đội, sự kiện vai theo nghề, emote 8 biểu tượng và nhãn dán để giao tiếp an toàn mà không cần chat chữ. | Chưa | — | FEATURES-VIRAL §3k |
@@ -471,7 +471,7 @@ Nguồn: FEATURES-VIRAL §3 (B1, B2, B3, D2, E1); PROGRESS "Đợt 2"; CHANGELOG
 | US-RACE-04 | Là Nhóm bé, tôi muốn thấy bóng ma của anh chị em cùng máy và kết quả so tên + icon để thi với nhau không cần mạng. | Xong | `src/sim/ghost.ts`; `src/app/raceStore.ts`; test `tests/e2e/wave2race.spec.ts` | FEATURES-VIRAL E1 |
 | US-RACE-05 | Là Bé, tôi muốn hành lang bẫy nhịp (hàng gai lệch nhịp) để thử nhịp ngón tay. | Xong | `src/sim/maze/race.ts`; test `src/sim/race.test.ts`; test `tests/e2e/wave2race.spec.ts` | PROGRESS Đợt 2 |
 | US-RACE-06 | Là Bé, tôi muốn huy chương ★ chỉ để trang trí (không thưởng sức mạnh) để thắng không tạo áp lực. | Xong | `src/domain/records.ts`; `src/ui/race.tsx`; test `tests/e2e/wave2race.spec.ts` | CHANGELOG 0.3.0; AGENT-HANDOFF §9 |
-| US-RACE-07 | Là Bé, tôi muốn xe mỏ tốc hành (đường đua xe mỏ) để có cách đua mới. | Chưa | — | FEATURES-VIRAL B2; PROGRESS Đợt 2 (chưa làm) |
+| US-RACE-07 | Là Bé, tôi muốn xe mỏ tốc hành (đường đua xe mỏ) để có cách đua mới. | Xong | `src/sim/mechanisms/cartrun.ts`; `src/sim/maze/race.ts`; test `src/sim/raceCart.test.ts`; test `tests/e2e/raceCart.spec.ts`; 20 TC `TC-RACE.md`; quan sát `Docs/qa/OBSERVE-ControlLanRace.md` | FEATURES-VIRAL B2; PROGRESS Đợt 2 (chưa làm) |
 | US-RACE-08 | Là Chủ dự án, tôi muốn thử hợp đồng Nhanh/Đường Đua với ngón tay 5 tuổi và máy yếu (3 bóng ma) để chỉnh độ khó phase/khoảng cách. | Chưa | — | PROGRESS Đợt 2 (cần máy thật) |
 
 ## ALBUM · Đợt 3A: Sổ Quái, rèn theo nhịp
@@ -592,5 +592,6 @@ Nguồn: Docs/design-art/RENDER3D.md §1–9; CHANGELOG 0.2.0
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-13 | US-RACE-07, US-PARTY-14/15/16 Chưa/Dở → Xong theo code đã gộp ở integrate/0.4.0; tính lại số đếm theo script | Mia (PO-1) |
 | v1.01 | 2026-12-13 | US-CLASS-06: ghi ngoại lệ đòn rơi xuống chân không được khiên đỡ, theo PD-401 | Celine (BA-1) |
 | v1.00 | 2026-12-13 | Tạo backlog US toàn game trừ M4, không AC/TC | Mia (PO-1) |

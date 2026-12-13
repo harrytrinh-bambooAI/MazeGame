@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: PO chốt luật boss đặt lại khi cả đội ngã (về mốc máu đầu pha); cập nhật trạng thái user story (xe mỏ, chơi chung LAN đã xong).
 - Tài liệu: sửa test case theo quyết định PO, thêm test boss đặt lại phòng; bảng lỗi có trạng thái (4 đóng, 12 đang sửa).
 - Tài liệu: sửa tiêu chí nghiệm thu theo quyết định PO (thời gian báo trước của quái, độ Khó, boss đặt lại khi cả đội ngã, đòn rơi xuống chân).
 - Tài liệu: 20 test case cho xe mỏ tốc hành.

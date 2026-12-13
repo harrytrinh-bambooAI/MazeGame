@@ -1,5 +1,5 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.00 · 2026-12-13 · PO agent (po-m4)
+Phiên bản: v1.01 · 2026-12-13 · Mia (PO-1)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
@@ -8,9 +8,9 @@ Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E
 | M4MINE | 23 | 13 | 7 | 3 |
 | M4SWAMP | 24 | 9 | 13 | 2 |
 | M4GEAR | 24 | 11 | 10 | 3 |
-| M4CASTLE | 23 | 11 | 8 | 4 |
+| M4CASTLE | 23 | 11 | 9 | 3 |
 | M4X | 36 | 20 | 12 | 4 |
-| **Tổng** | **130** | **64** | **50** | **16** |
+| **Tổng** | **130** | **64** | **51** | **15** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -119,7 +119,7 @@ Nguồn: M4-REGIONS §1, §5; PLAN §3 E15
 | US-M4CASTLE-11 | Là Bé, tôi muốn thấy mai gương Rùa Long dội đạn ở mặt trước (có vạch báo) và lóe vàng khi thò đầu cắn để đánh từ cạnh hoặc lưng | Xong | `src/sim/enemy.ts`; test `src/sim/heroGear.test.ts` | M4-REGIONS §5.1; PROGRESS 2026-10-24 |
 | US-M4CASTLE-12 | Là Bé, tôi muốn thấy Xà Long Nhật Quang xoay vòng mặt trời 1 giây rồi trải vòng hồi xanh dưới quái gần để phá vòng hồi trước | Xong | `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §5.1 |
 | US-M4CASTLE-13 | Là Bé, tôi muốn gặp tinh anh Phi Long Nhật Thực bay lên rồi đáp đúng vòng cam báo trước, tạo sóng nhẫn, đứng thở 2 giây để dồn sát thương | Xong | `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §5.1 |
-| US-M4CASTLE-14 | Là Bé, tôi muốn thấy vảy rồng đổi màu theo ngày (vàng, nhanh hơn) và đêm (tím, mai gương dội cả đạn phép) ở độ khó Khó để đọc ngày đêm từ chính quái | Chưa | — | M4-REGIONS §5.1 "Độ khó"; PROGRESS "Chưa làm: biến thể Khó của Rùa Long" |
+| US-M4CASTLE-14 | Là Bé, tôi muốn thấy vảy rồng đổi màu theo ngày (vàng, nhanh hơn) và đêm (tím, mai gương dội cả đạn phép) ở độ khó Khó để đọc ngày đêm từ chính quái | Dở | `src/sim/world.ts` (`shellKinds`: ngày dội vật lý, đêm dội cả phép); `src/game/view/ActorView.ts` (huy hiệu ☀/🌙, clip `swap`); `art/src/fx_enemies.mjs`; test `src/sim/heroGear.test.ts`. Chưa thấy: quái nhanh hơn, vồ xa hơn ban ngày (AC-M4CASTLE-14-1) | M4-REGIONS §5.1 "Độ khó"; PROGRESS "Chưa làm: biến thể Khó của Rùa Long"; PROGRESS 2026-10-24 (Rùa Long Khó) |
 | US-M4CASTLE-15 | Là Bé, tôi muốn vào ngai Đèn Trụ có 4 cột nấp, 4 đèn nhật–nguyệt ở góc và 3 Gương Hội Tụ quanh mép, cửa phòng Rồng nhìn thấy từ xa | Xong | `src/sim/bossArenas.ts`; test `src/sim/regionBosses.test.ts` | M4-REGIONS §5.2 "Phòng" |
 | US-M4CASTLE-16 | Là Bé, tôi muốn đánh Rồng Vành Nhật Thực giai đoạn 1: né Hơi Thở Nhật Quang (nấp cột) và Quật Đuôi, đánh khi rồng cúi đầu xả nhiệt 2 giây | Dở | `src/sim/boss/dragon.ts`; test `src/sim/dragon.test.ts` | M4-REGIONS §5.2 GĐ1 (test hiện chỉ phủ GĐ2–GĐ3) |
 | US-M4CASTLE-17 | Là Bé, tôi muốn đánh giai đoạn 2 bay: ngày né Bổ Nhào 3 điểm, đêm né 2 Cầu Trăng, ngày–đêm đổi mỗi 20 giây có báo trước 3 giây và đèn góc tạo vùng sáng | Xong | `src/sim/boss/dragon.ts`; test `src/sim/dragon.test.ts` | M4-REGIONS §5.2 GĐ2 (DEC) |
@@ -185,4 +185,5 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-13 | US-M4CASTLE-14 Chưa → Dở (đã có mai gương ngày/đêm, huy hiệu, clip swap; còn thiếu quái nhanh hơn/vồ xa hơn ban ngày); số đếm tính lại bằng script | Mia (PO-1) |
 | v1.00 | 2026-12-13 | Tạo US-M4 từ M4-REGIONS (không AC), trạng thái theo code hiện có | PO agent (po-m4) |
