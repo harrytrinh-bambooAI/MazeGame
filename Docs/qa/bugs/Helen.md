@@ -1,5 +1,5 @@
 # Bug · Helen (QT-1) · P6A Hộ vệ 6 map
-Phiên bản: v1.04 · 2026-12-13 · Helen (QT-1)
+Phiên bản: v1.07 · 2026-12-13 · Helen (QT-1)
 
 Khuôn: `BUG-H-nn | TC | map | nghề | bước | mong đợi | thực tế | ảnh | mức`. Ảnh ở `test-results-p6a-helen/` (từ `Docs/qa/bugs/` là `../../../test-results-p6a-helen/`). Số liệu gốc và cách đo ở `Docs/qa/OBSERVE-HoVe.md`.
 
@@ -18,16 +18,23 @@ Khuôn: `BUG-H-nn | TC | map | nghề | bước | mong đợi | thực tế | �
 | BUG-H-11 | (ghi nhận từ TC-M4MINE-06-1/06-3: spec dùng chung) | Rừng hoặc Đầm (spec chỉ chạy forest + mist_swamp) | Hero mới (Playwright) | `playwright test tests/e2e/vision_visual.spec.ts -g quái` (cổng riêng, load 5) | Quái ngoài tầm nhìn (đêm) có alpha < 0,2 (dòng 226) | `expect(alpha).toBeLessThan(0.2)` nhận 0,32768 (=0,8^5: đang mờ dần?), Fail 2/2 lần liên tiếp ở load thấp; không rõ vùng/quái nào (chưa soi trace). Spec không có Mỏ nên không kết luận cho Mỏ. Độ tin cậy: trung bình | `/tmp/helen-s2qa-vision1.log` (không commit) | nhỏ (có thể test chờ fade chưa đủ hoặc quái ngoài tầm mờ chậm; Dev/QC xem) |
 | BUG-H-12 | TC-M4GEAR-24-1 (nhạc boss Thành Cổ) | Thành Cổ, phòng boss | Hero bất kỳ | Đọc `src/game/audio/tracks.ts` + `MazeScene.updateMusic` | Boss ~132 BPM, GĐ2 thêm guitar, GĐ3 thêm dây + hợp xướng | Boss dùng track `boss` chung 120 BPM; không có lớp theo giai đoạn (grep guitar/choir = 0). Chưa nghe. Độ tin cậy: cao về cấu hình | — | vừa (QC/PO: cần PD nếu nhạc boss riêng chưa nằm trong phạm vi S4) |
 | BUG-H-13 | TC-M4GEAR-21 (GEAR-21 hình) | Thành Cổ, hành lang bẫy (trap_corridor) | Hero cấp 1, `gen:gear_citadel:qa-trap_corridor\|q=trap_corridor.hard`, 932×430 | Đứng cạnh công tắc/cần trước khi gạt, chụp | Cơ cấu hiện đỏ, gạt xong chuyển xanh | Trước khi gạt chỉ thấy dấu "!" xanh chung đè lên ô cơ cấu, không thấy chấm đỏ; sau gạt thấy lime đúng. Nghi QuestProps (depth +4) đè GearView.propG (+2). Độ tin cậy: trung bình | /tmp/helen-gear/F-switch-before-full.png (không commit) | nhỏ (Low) · **Đã sửa, chờ QA** (Will FE-1, nhánh `fix/m4-h13-trapmarker`): dấu "!" của ô công tắc/cần thu nhỏ 0,4, lệch góc trên-phải, tô đỏ; không chồng vùng màu đỏ/lime (unit `gearProps.test.ts` BUG-H-13) |
+| BUG-H-17 | TC-M4X-22 (X-22 hình rèn) | Xưởng (làng) | Hộ vệ | Video `craft15_ph.webm` (667×375 cảm ứng): mở Xưởng, chọn Kiếm Rêu Sáng | Khối chỉ số (Tấn công, Giảm hồi chiêu…) đọc được, nút Chế tạo không che | Ở 667×375 nút Chế tạo đè lên dòng chỉ số cuối (Giảm hồi chiêu +0,02) của khối chỉ số; 3 chip biến thể đã cao 44 px và không chồng khối chỉ số (H-15 đã ổn) | `.claude/qa-video/vis/fr/c15.png` (không commit) | nhỏ (Low) · mới, đề xuất |
 
 ## Cập nhật P6B (2026-12-13) · kết luận BUG-H-01 / BUG-H-02
 
 - **BUG-H-01 xác nhận MỘT PHẦN, nguyên nhân gốc đã rõ.** Thử có kiểm soát (hero đứng yên, không đánh, cầm khiên, mặt quay đúng vào quái / quay lưng; sân thử = phòng boss bỏ boss; script `trace-out/helen/probe2.test.ts`, kết quả `probe2-out.json`, 216 đòn): đòn trực diện luôn giảm ×0,5 và quay lưng luôn nhận đủ ở 12 trên 15 loại quái chiến đấu (không tính quái hỗ trợ, boss). Ngoại lệ đúng 3 loại có đòn **rơi xuống chân hero**: Nấm Phun Bào Tử `nam_bao_tu` (lob; 7 đòn), Nấm Lao `nam_lao` (burrow; 5 đòn), Long Giáp `long_giap` (dive; 4 đòn): mặt quay về quái vẫn nhận đủ (tỉ lệ 1,00; `from` cách tâm hero 0 px). Lý do ở mã: `enemyAttacks.ts` dòng 220 và 258 gọi `strike(..., from = e.target)` (tâm vòng = chỗ hero) nên `Hero.facesToward(from)` có `dx≈0,dy≈0` → tích vô hướng 0 < cos 60° → không bao giờ coi là "trực diện". Các ghi nhận P6A ở Golem Đấm Thạch (81 → 81), Nấm Chiến Giáp, Lính Khiên **không tái hiện** khi hero chắc chắn không đánh và mặt quay đúng (đều ×0,5): giả định (độ tin cậy trung bình): lúc đó hero đang ở trạng thái đánh/cast hoặc quái đã vòng ra sau lưng; thu hồi các mục đó khỏi BUG-H-01 (trace bot cũng cho thấy phần lớn đòn nhận khi hero đang đánh/cast, 100% các ca đủ điều kiện đỡ đều giảm đúng). Còn lại: đòn rơi xuống chân (3 loại trên) không bao giờ được khiên đỡ; cần PO/BA xác nhận có chủ ý không (mức: nên sửa hoặc ghi ngoại lệ vào AC).
 - **BUG-H-02 xác nhận số liệu, định nghĩa còn mở.** BFS theo ô đi được từ ô lối ra tới trạm an toàn gần nhất, 18 map × seed (`trace-out/helen/gen_*` và `lv/`): Rừng 20 / 5 / 26 ô, Mỏ 16 / 22 / 14, Đầm 26 / 24 / 14, Thành Cổ 46 / 24 / 42, Lâu Đài 32 / 28 / 42 (seed h1 / h2 / h3). Chỉ 1 trên 15 màn có trạm ≤ 5 ô từ lối ra (Rừng h2 = 5); trung vị 26 ô. Không có trạm "ngay ngoài cửa" nếu hiểu cửa = lối ra. QC cần chốt "cửa phòng boss" có phải lối ra X không. Tương quan: hero gục luôn hồi sinh tại trạm đã bước vào gần nhất về thời gian (61/61 lần, không phải gần nhất theo đường); ở Mỏ, nếu trạm gần cửa chưa bước vào thì hồi sinh ở trạm xa.
 
+## Cập nhật V-VIS (2026-12-13) · H-14 / H-15 / H-16 nhìn lại bằng video (667×375, cảm ứng)
+- **H-14 còn:** thẻ boss Lâu Đài (`journey-boss`, 307×93) vẫn cắt chữ dòng 🔒 ("· 🔒 Rấ…"), `-webkit-line-clamp` 2 dòng; ảnh `fr/jr_t21.5.png`. Chưa sửa.
+- **H-15 đã ổn:** 3 chip biến thể 144–164×44 px, có icon, mặc định Chống chịu sáng; khối chỉ số bắt đầu ở y=302, chip kết thúc y=296 → không chồng (đo DOM, `craft15_ph.json`). Nhưng thấy H-17 mới (nút Chế tạo đè dòng chỉ số).
+- **H-16 không tái hiện ở chế độ cảm ứng:** mọi nút ở Hành trình cao ≥ 44 px (tab 44, chip 44, vùng 44, race/party 52×45; `journey2_ph.json`). Lần đo cũ (tab 40, chip 33) là chế độ không cảm ứng; ghi nhận H-16 chỉ còn đúng ở chế độ chuột/phím 667×375.
+
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.07 | 2026-12-13 | +BUG-H-17; nhìn lại H-14 (còn), H-15 (ổn), H-16 (không tái hiện khi cảm ứng) bằng video V-VIS | Helen (QT-1) |
 | v1.06 | 2026-12-13 | BUG-H-13 → Đã sửa, chờ QA | Will (FE-1) |
 | v1.05 | 2026-12-13 | +BUG-H-12 (nhạc boss Thành Cổ), BUG-H-13 (cơ cấu bẫy trước khi gạt bị dấu "!" che) từ S4-QA e2e | Helen (QT-1) |
 | v1.04 | 2026-12-13 | +BUG-H-11 (vision_visual ca quái ẩn/hiện Fail) từ S2-QA e2e | Helen (QT-1) |
