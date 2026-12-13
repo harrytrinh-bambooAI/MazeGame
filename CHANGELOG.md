@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tải theo vùng: vào thẳng Mỏ/Đầm/Thành Cổ/Lâu Đài giờ vẫn thấy đúng hình rương kho báu, lồng, thùng tiếp tế (trước chỉ có khi đã ghé Rừng); mỗi vùng chỉ tải hình của vùng đó.
 - Sau màn thắng, nút "▶ Chơi tiếp" mở mê cung mới ở đúng vùng vừa chơi (trước đây luôn về Rừng), để bé cấp 50 chơi lại mê cung mọi vùng.
 - Xưởng: 3 nút chọn kiểu đồ rèn có hình ⚔️ Tấn công / 🛡️ Chống chịu / ⚡ Năng lượng; không chọn thì tự theo nghề.
 - Vùng mới: hạ boss xong phải ra tới lối thoát và bấm rời mê cung thì cổng vùng kế mới mở hẳn; hạ boss rồi về làng hoặc chọn đường khác thì cổng vẫn khóa.
