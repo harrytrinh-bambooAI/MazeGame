@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: 16 ca kiểm thử Lâu Đài Nhật–Nguyệt chuyển sang chạy tự động (9 ca ghi lỗi nghi ngờ chờ xem).
 - Kiểm thử: test tự động Lâu Đài Nhật–Nguyệt (rồng 3 pha, ngày/đêm, quái, nhiệm vụ); phát hiện rồng không bao giờ quật đuôi khi bé đứng sau lưng.
 - Kiểm thử: thêm 16 lỗi tìm được nhờ test tự động Mỏ, Đầm, Thành Cổ vào bảng lỗi chung.
 - Tài liệu: quyết định giữ nguyên việc quái báo trước đòn sớm đầu màn (lỗi nhỏ đã biết).
