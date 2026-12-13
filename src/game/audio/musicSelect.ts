@@ -57,14 +57,27 @@ export function pickMazeMusic(i: MusicInput): MusicPick {
 /** Pha nhạc ép bằng hook test (`__mca.setMusicPhase`, chỉ dev/test). */
 export type ForcedMusicPhase = 'day' | 'night' | 'boss';
 
-/** Bài + crossfade cho pha ép của vùng — cùng bài/cùng thời gian chuyển như khi chơi thật (ngày ↔ đêm 8 s, vào boss 1,5 s). */
-export function forcedMazeMusic(regionId: string, phase: ForcedMusicPhase, fadeMs?: number): MusicPick {
-  const mood: MusicMood = { phase: 1, night: false };
-  if (phase === 'boss') return { track: bossTrackFor(regionId), fadeMs: fadeMs ?? BOSS_FADE_MS, mood };
-  return { track: regionTrackFor(regionId, phase === 'night'), fadeMs: fadeMs ?? DAY_NIGHT_FADE_MS, mood };
+/** Giai đoạn boss ép được (GĐ1 = không lớp thêm). */
+export type ForcedBossStage = 1 | 2 | 3;
+
+/** Bài + crossfade cho pha ép của vùng — cùng bài/cùng thời gian chuyển như khi chơi thật (ngày ↔ đêm 8 s, vào boss 1,5 s).
+ * `stage`/`night` chỉ dùng cho 'boss': GĐ boss và pha ngày/đêm riêng của trận (Lâu Đài GĐ2). */
+export function forcedMazeMusic(regionId: string, phase: ForcedMusicPhase, fadeMs?: number, stage: ForcedBossStage = 1, night = false): MusicPick {
+  if (phase === 'boss') {
+    if (![1, 2, 3].includes(stage)) throw new Error(`setMusicPhase: stage phải là 1 | 2 | 3 (nhận ${String(stage)})`);
+    return { track: bossTrackFor(regionId), fadeMs: fadeMs ?? BOSS_FADE_MS, mood: { phase: stage, night } };
+  }
+  return { track: regionTrackFor(regionId, phase === 'night'), fadeMs: fadeMs ?? DAY_NIGHT_FADE_MS, mood: { phase: 1, night: false } };
 }
 
 /** Lớp nào của bài đang bật theo tâm trạng (GĐ boss, ngày/đêm của trận). */
 export function activeLayers(trackId: string, mood: MusicMood) {
   return (TRACKS[trackId]?.layers ?? []).filter((l) => l.phases.includes(mood.phase) && (!l.sky || (l.sky === 'night') === mood.night));
+}
+
+/** Nhạc cụ đang phát của bài theo tâm trạng: phần nền + từng lớp GĐ đang bật (hook test `__mca.music()`). */
+export function playingInstruments(trackId: string, mood: MusicMood): { layers: string[][]; instruments: string[] } {
+  const base = Object.keys(TRACKS[trackId]?.parts ?? {});
+  const layers = activeLayers(trackId, mood).map((l) => Object.keys(l.parts));
+  return { layers, instruments: [...new Set([...base, ...layers.flat()])] };
 }

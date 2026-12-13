@@ -1,5 +1,5 @@
 # Test case (TC) — quy ước chung
-Phiên bản: v1.03 · 2026-12-14 · Mason (FE-3)
+Phiên bản: v1.04 · 2026-12-14 · Mason (FE-3)
 
 TC của Mê Cung Ánh Sáng viết từ user story trong `Docs/product/stories/` (US-BACKLOG, US-M4) và AC (AC-M4). Mỗi TC trỏ được tới test tự động nếu có.
 
@@ -32,11 +32,13 @@ Thêm `?perf=1` vào URL (ví dụ `http://<máy>:5173/?perf=1`, chạy được
 
 ## Chạy test (ghi chú QA)
 - Ép pha nhạc (TC-M4CASTLE-23-1, chỉ bản dev hoặc `?dev`): vào mê cung vùng cần nghe, mở DevTools gõ `__mca.setMusicPhase('day' | 'night' | 'boss')` (tuỳ chọn tham số 2 = ms crossfade; mặc định như game: ngày ↔ đêm 8000, boss 1500). `__mca.music()` trả bài, BPM, crossfade, pha đang ép; `__mca.setMusicPhase(null)` trả lại nhạc tự động. Cần chạm/bấm một lần trước để trình duyệt cho phát tiếng.
+- Ép giai đoạn boss (TC-M4GEAR-24-1, TC-M4CASTLE GĐ2/GĐ3): `__mca.setMusicPhase('boss', fadeMs?, stage?, sky?)` với `stage` 1 | 2 | 3 (mặc định 1; số khác báo lỗi) và `sky` 'day' | 'night' (chỉ Lâu Đài GĐ2: ngày kèn đồng, đêm pad + chuông). Ví dụ Thành Cổ GĐ3: `__mca.setMusicPhase('boss', undefined, 3)`. `__mca.music()` trả thêm `stage`, `sky`, `layers` (nhạc cụ của từng lớp GĐ đang bật, vd Thành Cổ GĐ2 `[['guitar']]`, GĐ3 `[['guitar'], ['strings','choir']]`) và `instruments` (mọi nhạc cụ đang phát: nền + lớp) → kiểm lớp bằng số liệu, không cần nghe.
 - Trần thời gian khi chạy vitest: `src/sim/story.test.ts` ≥ 900 s, `src/sim/contracts.test.ts` ≥ 1200 s (chậm, gộp chung một lệnh dễ bị treo). Đặt `--testTimeout` và timeout lệnh theo mức này, chạy từng tệp riêng.
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2026-12-14 | +ép GĐ boss (`stage`, `sky`) và `music()` trả `stage/layers/instruments` | Mason (FE-3) |
 | v1.03 | 2026-12-14 | +cách gọi hook ép pha nhạc `__mca.setMusicPhase` | Mason (FE-3) |
 | v1.01 | 2026-12-13 | +ghi chú QA trần thời gian story.test.ts ≥ 900 s, contracts.test.ts ≥ 1200 s | Anna (QT-2) |
 | v1.00 | 2026-12-13 | Tạo quy ước TC cho P2c / P3b | Jarvis |
