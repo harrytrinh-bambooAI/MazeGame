@@ -7,6 +7,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - QA: chạy lại các ca nhạc Lâu Đài, Mỏ, Đầm, Thành bằng lệnh ép nhạc: nhịp, chuyển ngày/đêm 8 giây và không bị đứt tiếng đều đạt (ca Thành còn chờ kiểm lớp nhạc boss giai đoạn 2, 3).
 - QA: lệnh thử ép nhạc boss nay chọn được giai đoạn 1/2/3 và cho biết lớp nhạc cụ đang phát (guitar, dàn dây, hợp xướng…), để kiểm nhạc boss Thành Cổ/Lâu Đài bằng số, không cần nghe.
 - QA: thêm lệnh thử (chỉ bản thử) ép nhạc ngày/đêm/boss của vùng đang chơi, để nghe lại nhạc Lâu Đài mà không phải đánh tới boss.
+- QA: thêm bộ 11 ca hiệu năng có ngưỡng đo được (mượt ≥ 55 khung/giây, gần như không giật, trễ chạm ≤ 40 ms máy tính / ≤ 75 ms điện thoại giả lập), định nghĩa "cửa" cho Mỏ/Đầm (đề xuất tạm: cổng, trạm an toàn trong 30 bước) và kịch bản thử chơi chung 3 cửa sổ cho ngã/cứu, chìa chung, trạm an toàn, đạn không bắn bạn. Chỉ tài liệu, không đổi game.
 - Chủ dự án duyệt 3 hình mới: hiệp sĩ NPC, quái Long Vuốt, quả cầu trăng (PD-456).
 - QC: chạy thử chơi chung qua mạng bằng 2–4 cửa sổ trình duyệt riêng có quay video: 10 ca đạt (vào phòng, bạn thứ 4 bị chặn, rớt/nối lại, máy thứ hai thay máy cũ, host rớt chuyển quyền, đội thấy nhau), 0 lỗi mới.
 - QA: chạy bằng video 13 ca "cần người nhìn" (mũi tên lối thoát, bộ đồ, mở gói kỹ năng, máy khoan Mỏ, cổng Mỏ/Đầm, HUD hiệu năng…): 9 đạt, 2 lỗi (thiếu điểm an toàn ngay ngoài cửa), thêm bug nhỏ H-17.

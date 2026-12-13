@@ -1,5 +1,5 @@
 # PO-DECISIONS · Mê Cung Ánh Sáng (vòng test 0.4.0)
-Phiên bản: v1.22 · 2026-12-14 · Mia (PO-1); PD-450 Mia (chốt hẹp, Hank đề xuất); PD-418, PD-456 Harry; PD-435..PD-439, PD-446, PD-447, PD-451 Ben (TL-1); PD-439 Hank (FE-2) đề xuất
+Phiên bản: v1.23 · 2026-12-14 · Mia (PO-1); PD-457 June (QT-4) đề xuất TẠM; PD-450 Mia (chốt hẹp, Hank đề xuất); PD-418, PD-456 Harry; PD-435..PD-439, PD-446, PD-447, PD-451 Ben (TL-1); PD-439 Hank (FE-2) đề xuất
 
 Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho trẻ 5–10 tuổi trước; không đổi n=1 và không tạo lại `src/sim/golden/*`; điểm nào "sửa game" đều ghi ảnh hưởng golden.
 
@@ -61,10 +61,12 @@ Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho t
 | PD-454 (AC-M4GEAR-16-1 Chém Quét 1,0 s) | 2026-12-13 | AC Chém Quét Hiệp Sĩ ghi báo trước cũ; code nay 1,0 s theo PD-410 (BUG-L6-01). | SỬA AC THEO GAME: quạt 120° báo trước 1,0 s (sóng tròn 3 ô giữ 1,0 s). Không sửa game | Game đã ≥ 1 s (sàn an toàn trẻ), golden n=1 không đổi | Cao | QC: đổi kỳ vọng TC-M4GEAR-16-1 sang 1,0 s. Dev: không
 | PD-455 (Harry 13/12) | 2026-12-13 | Chốt X-32/X-33 + duyệt nhạc vùng, 3 hình Art, sửa spec H-08/H-09 | **Harry chọn A** cho X-32 (Lõi Lục Giác nở thành icon) và X-33 (5 tranh tĩnh + chuông 5 tiếng, ~35 s, bỏ qua được, cờ `mainStoryDone`). **Duyệt**: (1) nhạc 4 vùng = 12 bài tổng hợp trong `tracks.ts` (ngày/đêm/boss) + nối crossfade X-12, Hank làm, Ben soát; (2) vẽ `npc_knight`, `creep_long_vuot`, `moon_orb` trong pipeline `art/src`, đăng Artifact cho Harry xem; (3) e2e `quests.spec.ts:25`, `m3.spec.ts:56` đổi `getByText('Hoàn thành')` → `getByTestId('victory')`. PD-428/429 hết TẠM. | Harry duyệt trực tiếp | Cao | Dev: Hank nhạc; Will art; Mason X-33 + spec. QC: chạy lại TC nhạc/X-33/QUEST e2e. |
 | PD-456 (Harry 14/12) | 2026-12-14 | Duyệt kết quả 3 hình Art M4 (`npc_knight`, `creep_long_vuot`, `moon_orb`, Sven 31555c4)? | **Harry duyệt (OK)** sau khi xem ảnh ghép. Giữ nguyên sprite trong integrate/0.4.0. | Đúng tông "anh hùng ngầu", test 223/223. | Thấp | Không còn việc Art cho 3 hình này. |
+| PD-457 (BUG-H-02 "cửa" + điểm an toàn, AC-M4MINE-14-2 / AC-M4SWAMP-14-2) · QC June đề xuất | 2026-12-14 | "Cửa phòng boss" là gì và "điểm an toàn ngay ngoài cửa" tối đa bao nhiêu bước? (gen Mỏ/Đầm không có phòng boss riêng; trạm an toàn gần cổng nhất cách 16 bước ở Mỏ, 18 bước ở Đầm theo video V-VIS; BFS 3 hạt giống h1–h3: Mỏ 16/22/14, Đầm 26/24/14) | **TẠM, phương án B (không sửa game):** "cửa" = ô exit (cổng, sáng, thấy từ cách 2 ngã rẽ). "Có điểm an toàn gần cửa" = trạm an toàn gần nhất theo đường đi ngắn nhất (BFS) từ ô exit ≤ 30 bước trên 3 hạt giống h1–h3 của mỗi vùng (hiện tối đa Mỏ 22, Đầm 26 → đạt). Phương án A (nếu Harry muốn): trạm trong ≤ 3 bước kề cổng, phải sửa generator Mỏ/Đầm và tạo lại golden M4 Vùng 2–3 (PD-418: story duyệt + báo cáo khác biệt + Ben soát). Đã trao đổi: chưa (đề xuất, chờ Mia/PO) | B rẻ nhất, không đụng golden n=1/M4; 30 bước ≈ 1 phút đi bộ, đủ để Bé hồi trước boss mà không đổi bản đồ; đo được bằng script, hết mơ hồ "ngay ngoài" | Trung bình (chưa hỏi Harry; ngưỡng 30 lấy từ số đo, không từ thiết kế) | QC: TC-M4MINE-14-2/14-3, TC-M4SWAMP-14-2/14-3 (v1.12/v1.11); BA: sửa AC-M4MINE-14-2, AC-M4SWAMP-14-2 theo định nghĩa này khi PO chốt; Helen: chạy BFS 3 hạt giống; BUG-H-02 chuyển "Đóng nếu PO chốt B". |
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.23 | 2026-12-14 | +PD-457 (đề xuất TẠM, QC): định nghĩa "cửa" và điểm an toàn ≤ 30 bước cho 14-2 Mỏ/Đầm, BUG-H-02 | June (QT-4) |
 | v1.22 | 2026-12-14 | +PD-456 (Harry duyệt 3 hình Art M4) | Jarvis |
 | v1.21 | 2026-12-13 | +PD-455 Harry chọn A X-32/X-33, duyệt nhạc/art/spec | Jarvis |
 | v1.20 | 2026-12-13 | +PD-451 (golden M4: S5-a+c Lâu Đài, 3 kịch bản castle) | Ben (TL-1) |

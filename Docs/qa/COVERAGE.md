@@ -20,11 +20,11 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 ## 3. TỔNG
 | Nhóm | Tổng | Pass | Fail | Blocked | UT | TBD | Tự động chưa chạy | % đã test |
 |---|---|---|---|---|---|---|---|---|
-| **TỔNG chung** | 588 | 541 | 14 | 4 | 18 | 10 | 1 | 94,4% |
+| **TỔNG chung** | 601 | 550 | 14 | 4 | 18 | 14 | 1 | 93,8% |
 
-- Đối soát tổng: script đếm 588 TC duy nhất (588 dòng `| TC-`); `grep -c "^| TC-"` cộng mọi TC-*.md = chạy lệnh ở mục 7. Trong phạm vi: 588.
-- **Tỉ lệ đã test tổng: 94,4%** (555/588) · **Tỉ lệ đạt: 97,5%** (541/555).
-- **Trung bình các nhóm: 92,6%** (38 nhóm) · trung bình các vùng: 93,0% (11 vùng).
+- Đối soát tổng: script đếm 601 TC duy nhất (601 dòng `| TC-`); `grep -c "^| TC-"` cộng mọi TC-*.md = chạy lệnh ở mục 7. Trong phạm vi: 601.
+- **Tỉ lệ đã test tổng: 93,8%** (564/601) · **Tỉ lệ đạt: 97,5%** (550/564).
+- **Trung bình các nhóm: 92,2%** (39 nhóm) · trung bình các vùng: 92,6% (11 vùng).
 - Mục tiêu ≥ 70%: ĐẠT (cần thêm 0 TC có kết quả Pass/Fail để tổng chạm 70%).
 
 ## 4. Theo nhóm TC
@@ -47,14 +47,15 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | LOOT | 7 | 6 | 0 | 1 | 0 | 0 | 0 | 85,7% |
 | M4CASTLE | 42 | 41 | 1 | 0 | 0 | 0 | 0 | 100,0% |
 | M4GEAR | 48 | 46 | 2 | 0 | 0 | 0 | 0 | 100,0% |
-| M4MINE | 56 | 49 | 5 | 0 | 1 | 1 | 0 | 96,4% |
-| M4SWAMP | 48 | 45 | 1 | 0 | 2 | 0 | 0 | 95,8% |
+| M4MINE | 57 | 49 | 5 | 0 | 1 | 2 | 0 | 94,7% |
+| M4SWAMP | 49 | 45 | 1 | 0 | 2 | 1 | 0 | 93,9% |
 | M4X | 74 | 70 | 0 | 1 | 3 | 0 | 0 | 94,6% |
 | MAZE | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | MEM | 2 | 1 | 0 | 0 | 1 | 0 | 0 | 50,0% |
 | MOBILE | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 63,6% |
 | PARENT | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | PARTY | 19 | 18 | 0 | 0 | 1 | 0 | 0 | 94,7% |
+| PERF | 11 | 9 | 0 | 0 | 0 | 2 | 0 | 81,8% |
 | PET | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | QUEST | 12 | 9 | 3 | 0 | 0 | 0 | 0 | 100,0% |
 | RACE | 28 | 17 | 0 | 1 | 3 | 6 | 1 | 60,7% |
@@ -74,15 +75,15 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 |---|---|---|---|---|---|---|---|---|
 | Làng | 7 | 6 | 1 | 0 | 0 | 0 | 0 | 100,0% |
 | Rừng | 35 | 32 | 3 | 0 | 0 | 0 | 0 | 100,0% |
-| Mỏ | 56 | 49 | 5 | 0 | 1 | 1 | 0 | 96,4% |
-| Đầm | 48 | 45 | 1 | 0 | 2 | 0 | 0 | 95,8% |
+| Mỏ | 57 | 49 | 5 | 0 | 1 | 2 | 0 | 94,7% |
+| Đầm | 49 | 45 | 1 | 0 | 2 | 1 | 0 | 93,9% |
 | Thành Cổ | 48 | 46 | 2 | 0 | 0 | 0 | 0 | 100,0% |
 | Lâu Đài | 42 | 41 | 1 | 0 | 0 | 0 | 0 | 100,0% |
 | Xuyên vùng | 74 | 70 | 0 | 1 | 3 | 0 | 0 | 94,6% |
 | LAN | 22 | 20 | 0 | 0 | 1 | 1 | 0 | 90,9% |
 | Đua | 28 | 17 | 0 | 1 | 3 | 6 | 1 | 60,7% |
 | UI/Mobile | 37 | 33 | 0 | 1 | 3 | 0 | 0 | 89,2% |
-| Khác (lõi/hệ thống) | 191 | 182 | 1 | 1 | 5 | 2 | 0 | 95,8% |
+| Khác (lõi/hệ thống) | 202 | 191 | 1 | 1 | 5 | 4 | 0 | 95,0% |
 
 ## 6. Nhóm / vùng dưới 70% (thấp nhất trước)
 | Nhóm | % đã test | Lý do chính (số TC) |

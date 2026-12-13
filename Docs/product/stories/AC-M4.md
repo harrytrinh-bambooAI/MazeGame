@@ -1,5 +1,5 @@
 # Acceptance Criteria · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.09 · 2026-12-13 · Mia (PO-1/BA); AC-M4X-35-1 Hank (FE-2) theo PD-450
+Phiên bản: v1.10 · 2026-12-14 · June (QT-4) đề xuất 14-2 Mỏ/Đầm; Mia (PO-1/BA); AC-M4X-35-1 Hank (FE-2) theo PD-450
 
 Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số liệu `Docs/product/M4-REGIONS.md`. AC của US trạng thái Dở/Chưa mô tả hành vi đích theo thiết kế, không mô tả code hiện tại. Chưa có TC.
 
@@ -113,7 +113,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
 | AC-M4MINE-14-1 | Phòng boss Mỏ `boss:crystal_mine` | Bé vào phòng | Có đúng 2 đường ray ngang, 2 công tắc tường trái, 3 cột pha lê; phòng hợp lệ (validator đạt) | M4-REGIONS §2.2 "Phòng"; §1.3 |
-| AC-M4MINE-14-2 | Bé ở mê cung, cách cửa 2 ngã rẽ | Bé đi tới | Cửa phòng boss nhìn thấy được; có điểm an toàn ngay ngoài cửa | M4-REGIONS §2.2 "Phòng"; §1.3 |
+| AC-M4MINE-14-2 | Bé ở mê cung, cách cửa 2 ngã rẽ | Bé đi tới | Cửa phòng boss nhìn thấy được; có điểm an toàn ngay ngoài cửa | M4-REGIONS §2.2 "Phòng"; §1.3 · **Đề xuất QC đo được (PD-457 TẠM, chờ PO/BA chốt):** cửa = ô exit; thấy cổng sáng từ cách 2 ngã rẽ; trạm an toàn gần nhất cách ô exit ≤ 30 bước đường đi (3 hạt giống h1–h3). TC-M4MINE-14-2, 14-3 |
 
 ### US-M4MINE-15 · đánh Cua Xe Khoan giai đoạn 1: né Kẹp Đập và Lướt Ngang, bấm công tắc cùng hàng cho xe mỏ 
 
@@ -279,7 +279,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
 | AC-M4SWAMP-14-1 | Phòng boss `boss:mist_swamp` | Bé vào phòng | Có 3 đèn tín hiệu cổ, các đảo nối cầu; phòng hợp lệ | M4-REGIONS §3.2 "Phòng" |
-| AC-M4SWAMP-14-2 | Bé ở mê cung gần cửa | Đi tới | Cửa nhìn thấy từ ~2 ngã rẽ; điểm an toàn ngay ngoài cửa | M4-REGIONS §3.2 "Phòng" |
+| AC-M4SWAMP-14-2 | Bé ở mê cung gần cửa | Đi tới | Cửa nhìn thấy từ ~2 ngã rẽ; điểm an toàn ngay ngoài cửa | M4-REGIONS §3.2 "Phòng" · **Đề xuất QC đo được (PD-457 TẠM, chờ PO/BA chốt):** cửa = ô exit; thấy cổng sáng từ cách 2 ngã rẽ; trạm an toàn gần nhất cách ô exit ≤ 30 bước đường đi (3 hạt giống h1–h3). TC-M4SWAMP-14-2, 14-3 |
 
 ### US-M4SWAMP-15 · đánh Nấm Lò Phản Ứng giai đoạn 1: né Dậm Bùn và Bắn Bào Tử, đi chậm một nửa trên bùn tím t
 
@@ -941,6 +941,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.10 | 2026-12-14 | Ghi ĐỀ XUẤT đo được cho AC-M4MINE-14-2, AC-M4SWAMP-14-2 (cửa = ô exit, trạm an toàn ≤ 30 bước) theo PD-457 TẠM; chưa đổi ý nghĩa AC, chờ PO/BA chốt | June (QT-4) |
 | v1.09 | 2026-12-13 | Sửa AC-M4X-35-1 theo PD-450: chỉ Rồng Rất khó khóa tới khi thanh tẩy Rồng, boss vùng 1–4 Rất khó như cũ | Hank (FE-2) theo Mia; gộp B10 Ben (TL-1), đổi số v1.08 → v1.09 |
 | v1.08 | 2026-12-13 | AC-M4GEAR-16-1 Chém Quét báo 1,0 s theo PD-454; AC-M4CASTLE-21-1 ghi giới hạn trạm duy trì theo PD-453; PD-452 giữ chung mật mã 3 biểu tượng (không sửa AC) | Mia (PO-1/BA) |
 | v1.07 | 2026-12-13 | Làm rõ AC-M4GEAR-20-1 (cổng không máu, không thua) theo PD-448; ghi chú mẫu defend_gate/trap_corridor dùng chung 5 vùng theo PD-449 | Mia (PO-1/BA) |
