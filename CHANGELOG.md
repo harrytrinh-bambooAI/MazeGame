@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- QA kiểm lại bằng font thật: nút Chế tạo 48 px một dòng (chữ/nền 6,99:1) và nút Bỏ qua cảnh kết rõ, bấm được ở 667×375 và 932×430 (H-17, H-18 đạt); 6 tranh cảnh kết đúng thứ tự, không chữ trong tranh, có/không giảm chuyển động đều đạt; ghi nhận bản 932×430 cắt chân boss/pet ở đáy tranh (H-19, nhẹ).
 - Xưởng rèn: nút Chế tạo gọn một dòng (⚒ Chế tạo ✓ 100%), cao 48 px thay vì 110 px trên điện thoại nhỏ, chữ tối trên nền cam rõ ràng; nút Bỏ qua cảnh kết có nền tối viền trắng, biểu tượng ⏭ trắng dễ thấy (H-18).
 - Cảnh kết thúc có 6 tranh vẽ thật: 5 vùng sáng lại với boss đã hiền và Đèn Trụ sáng dần 1→5, tranh chào cuối có Bơ, Sữa, Kem cùng 4 thú cưng (X-33).
 - QA cảnh kết và font thật: cảnh kết (Bỏ qua 48 px, Xem lại ở Sổ Quái, giảm chuyển động, cờ còn sau tải lại) đạt ở 667×375 và 932×430; kiểm lại 4 lỗi cỡ nút bằng font thật: 3 đạt, nút Chế tạo bị cao 110 px ở điện thoại nhỏ (thêm bug nhỏ H-18).
