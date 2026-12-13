@@ -1,5 +1,5 @@
 # P6E · Chạy TC Tự động chưa chạy (vitest)
-Phiên bản: v1.01 · 2026-12-13 · June (QT-4)
+Phiên bản: v1.02 · 2026-12-13 · June (QT-4)
 
 Nguồn: `node tools/qa-coverage.mjs --list-pending` (124 TC Loại Tự động, có tệp test, chưa có kết quả). Chạy `npx vitest run <tệp> --reporter=json` tại worktree docs-us-ac-tc (nhánh integrate/0.4.0), JSON ở /tmp/p6e/. Lô 00-01 chạy 8 tệp/lần (16:52); từ lô 02 chạy từng tệp `--maxWorkers=1` trần 300 s vì một tệp (src/sim/contracts.test.ts) treo (xem Ghi chú).
 
@@ -296,8 +296,35 @@ Lưu ý: Fail ở đây là lỗi nghi ngờ đã biết do Dev/QC đánh dấu 
 | TC-UI-10-1 | tests/e2e/sessionlog.spec.ts › nhật ký: bot chơi màn rừng |
 
 
+## 6. Đợt 3 (P6E-3, Lô 7 Lâu Đài + Lô 8 + vài ca Đầm Lầy)
+Nguồn: `node tools/qa-coverage.mjs --list-pending` bỏ dòng e2e/perf/offline: 19 TC vitest, 8 tệp. Chạy từng tệp `perl -e 'alarm 300' npx vitest run <tệp> --maxWorkers=2 --reporter=json`, tải máy 10–11 (< 20), tất cả rc=0, JSON ở /tmp/p6e3/ (1..8). Bỏ `contracts.test.ts`. Ánh xạ như đợt 2.
+Tóm tắt đợt 3: 19 TC = 8 Pass · 9 Fail (it.fails, BUG-L7-02..09, BUG-L8-01..02, đều đã có trong BUGS.md) · 2 TBD (it.skip van Đầm Lầy). Không có ca đỏ thật.
+
+| Mã TC | tệp › ca (ca đầu) | Kết quả | Ghi chú · bằng chứng |
+|---|---|---|---|
+| TC-M4CASTLE-03-1 | Lô 7 · gương xoay Lâu Đài TC-M4CASTLE-03-1 · gương lệch vẫn xoay tiếp được (mỗi E một nấc, vòng 4 nấc), cửa ch | Fail | BUG? đã biết · BUG-L7-08 (1 ca it.fails) · 1.json, 0.12 s |
+| TC-M4CASTLE-08-1 | Lô 7 · Lâu Đài — chu kỳ ngày/đêm TC-M4CASTLE-08-1 · đêm: quái ngoài vùng sáng bị ẩn, tới gần (trong vùng sáng) | Pass |  · 2.json, 0.01 s |
+| TC-M4CASTLE-09-2 | Lô 7 · Lâu Đài — quái TC-M4CASTLE-09-2 · BUG? Long Vuốt Thép: sau vồ trượt thêm 0,5 ô rồi dừng, quay đầu; đánh | Fail | BUG? đã biết · BUG-L7-06 (1 ca it.fails) · 2.json, 0.00 s |
+| TC-M4CASTLE-10-2 | Lô 7 · Lâu Đài — quái TC-M4CASTLE-10-2 · Long Phun Nguyệt (code: tia): đêm vẫn phun, tia dừng ở tường (không x | Fail | BUG? đã biết · BUG-L7-07 (1 ca it.fails) · 2.json, 0.01 s |
+| TC-M4CASTLE-12-2 | Lô 7 · Lâu Đài — quái TC-M4CASTLE-12-2 · Xà Long bị hạ giữa lúc nạp: vòng hồi biến mất, quái gần không được hồ | Pass |  · 2.json, 0.01 s |
+| TC-M4CASTLE-13-2 | Lô 7 · Lâu Đài — quái TC-M4CASTLE-13-2 · Phi Long (code: Long Giáp, kiểu bổ nhào) đáp: sóng tròn gây sát thươn | Pass |  · 2.json, 0.00 s |
+| TC-M4CASTLE-14-1 | Lô 7 · Lâu Đài — chu kỳ ngày/đêm TC-M4CASTLE-14-1 · Khó + ban ngày: Rùa Long mang mai mặt trời (chỉ dội đạn vậ | Fail | BUG? đã biết · BUG-L7-05 (1 ca it.fails) · 2.json, 0.01 s |
+| TC-M4CASTLE-15-2 | Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy TC-M4CASTLE-15-2 · cửa phòng ngai nhìn thấy từ lối vào; đ | Pass |  · 3.json, 0.01 s |
+| TC-M4CASTLE-16-2 | Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy TC-M4CASTLE-16-2 · GĐ1 (guardian): sau Hơi Thở rồng cúi đ | Fail | BUG? đã biết · BUG-L7-02, BUG-L7-03 (2 ca it.fails) · 3.json, 0.01 s |
+| TC-M4CASTLE-18-3 | Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy TC-M4CASTLE-18-3 · sau 2 vòng tia không xoay gương: vẫn c | Fail | BUG? đã biết · BUG-L7-04 (1 ca it.fails) · 3.json, 0.01 s |
+| TC-M4CASTLE-20-1 | Lô 7 · Giải mật mã cổ (cipher, Lâu Đài) TC-M4CASTLE-20-1 · Trung bình: ghép ký hiệu rồi mở phòng phụ; Khó: nhi | Fail | BUG? đã biết · BUG-L7-09 (1 ca it.fails) · 4.json, 0.07 s |
+| TC-M4CASTLE-21-1 | Lô 7 · Vận chuyển ngọc năng lượng (energy_gem, Lâu Đài) TC-M4CASTLE-21-1 · Trung bình: nhặt ngọc → 1 trụ; Khó: | Pass |  · 4.json, 0.03 s |
+| TC-M4SWAMP-07-1 | Đầm Lầy Sương · cần gạt van (Lô 4) TC-M4SWAMP-07-1 gạt cần: đèn đỏ → lime, van mở (chưa có trong code) | TBD | it.skip chưa có trong code (1 ca) · 5.json, 0.00 s |
+| TC-M4SWAMP-07-2 | Đầm Lầy Sương · cần gạt van (Lô 4) TC-M4SWAMP-07-2 gạt lại: về trạng thái đầu, không tính lượt thử hỏng, đường | TBD | it.skip chưa có trong code (1 ca) · 5.json, 0.00 s |
+| TC-M4X-23-1 | Lô 8 · cứu NPC vùng TC-M4X-23-1 · có nhiệm vụ giải cứu Thợ mỏ Đá ở Mỏ Pha Lê | Fail | BUG? đã biết · BUG-L8-01 (1 ca it.fails) · 6.json, 0.01 s |
+| TC-M4X-24-1 | Lô 8 · cứu NPC vùng TC-M4X-24-1 · có nhiệm vụ giải cứu ở Thành Cổ do Ốc Vít giao (TẠM: Ốc Vít thay Robot Bin) | Fail | BUG? đã biết · BUG-L8-02 (1 ca it.fails) · 6.json, 0.00 s |
+| TC-M4X-36-2 | TC-M4X-36-2 · gói vùng = module cơ chế + dữ liệu, sim lõi không đổi TC-M4X-36-2 · node tools/check-boundaries. | Pass |  · 7.json, 0.35 s |
+| TC-REL-03-1 | TC-REL-03-1 · checklist phát hành chạy bằng lệnh TC-REL-03-1 · package.json có lệnh release:check gọi tools/re | Pass |  · 8.json, 0.73 s |
+| TC-REL-04-1 | TC-REL-04-1 · tag vX.Y.Z → GitHub Release lấy ghi chú từ CHANGELOG TC-REL-04-1 · release-notes v1.2.0 → đúng n | Pass |  · 8.json, 1.06 s |
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-13 | Đợt 3 (mục 6): 19 TC vitest (8 Pass · 9 Fail it.fails · 2 TBD) | June (QT-4) |
 | v1.01 | 2026-12-13 | Đợt 2: 83 TC vitest (47 Pass · 33 Fail it.fails · 3 TBD) + 54 TC e2e vào hàng đợi | June (QT-4) |
 | v1.00 | 2026-12-13 | Bản đầu: kết quả vitest 59 TC + hàng đợi e2e | June (QT-4) |
