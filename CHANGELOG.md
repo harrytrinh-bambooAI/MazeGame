@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - QC: chạy thử các ca kiểm tự động xuyên vùng (cổng vùng, boss, nhiệm vụ, rèn đồ, kỹ năng): 67 ca đạt, 0 lỗi mới; 22 ca còn lại chờ kiểm tay/e2e.
+- QC: chạy kiểm thử tự động cho Lâu Đài: 35 ca đạt, 1 ca còn lỗi đã biết (gợi ý mật mã gương), 6 ca cần người xem/nghe.
 - Lâu Đài (hình): Long Vuốt Thép có dáng riêng thép xanh vuốt vàng, nhún 4 nhịp trước khi vồ, để lại vệt cào khi trượt, lúc quay đầu hiện vòng ngắm cyan + mũi tên vàng "đánh ngay"; cầu trăng có vệt và quầng (đêm sáng hơn), miệng rồng sáng dần khi sắp phun; gương đặt lại có vòng vàng co về + mũi tên quay lại. Giảm chuyển động: hình đứng yên, không nhấp nháy.
 - QC: cập nhật kịch bản kiểm thử theo quyết định mới (giữ cổng không thua, mật mã 3 biểu tượng, Hiệp Sĩ 1,0 s) và thêm 3 ca mới.
 - Ghi nhận: duyệt và gộp quái + cơ chế Lâu Đài (Long Vuốt Thép, cầu trăng, Khó ban ngày, gương đặt lại, mật mã 3 biểu tượng), khóa Rồng Rất khó tới khi thanh tẩy và 3 sửa nhỏ phần hình vào bản 0.4.0 đang làm; bảng đếm story M4 124 xong / 130.
