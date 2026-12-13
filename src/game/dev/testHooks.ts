@@ -255,6 +255,7 @@ export function installTestHooks(app: App, game: Phaser.Game) {
       d.objective = raceObjective(m.world.level.id) ?? d.objective;
       d.keyKind = { frame: KEY_SPRITE.frame, tint: `#${KEY_SPRITE.tint.toString(16).padStart(6, '0')}`, region: m.world.level.regionId };
       d.decor = m.levelView?.decor;
+      if (m.mineView) d.mine = m.mineView.state();
       return d;
     },
     bossHp: (ratio) => {

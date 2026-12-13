@@ -40,6 +40,7 @@ import { FxView } from '../view/FxView';
 import { CombatFeel } from '../view/CombatFeel';
 import { trialAllowed, trialSkillFor } from '../skillTrial';
 import { LevelView } from '../view/LevelView';
+import { MineView } from '../view/MineView';
 import { PartyMarks } from '../view/partyMarks';
 import { RaceView } from '../view/RaceView';
 import { purifyToast } from '../view/bossPurify';
@@ -69,6 +70,8 @@ export class MazeScene extends Phaser.Scene {
   private data_!: MazeSceneData;
   /** Đọc được từ hook test (`mapDump().decor`). */
   levelView!: LevelView;
+  /** Mỏ Pha Lê: ray tuyến chính, đèn hầm, máy khoan (S2-d); hook test đọc `mapDump().mine`. */
+  mineView: MineView | null = null;
   private mechViews: MechView[] = [];
   private heroView!: HeroView;
   /** Chơi chung (LAN): mọi anh hùng theo chỗ; chơi một mình = [heroView]. */
@@ -193,6 +196,7 @@ export class MazeScene extends Phaser.Scene {
     this.levelView = new LevelView(this, this.world, `tiles_${level.regionId}`);
     this.levelView.setCartName(char.cartName);
     this.mechViews = createMechViews(this, this.world);
+    this.mineView = level.regionId === 'crystal_mine' ? new MineView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
     if (this.isVillage) this.levelView.drawTower(Object.keys(char.flags).filter((f) => f.startsWith('boss:')).length);
     const hasAtlas = (k: string) => this.textures.exists(k) || this.textures.exists(`${k}-0`);
     const atlasOf = (cls: string, g: string) => {
@@ -521,6 +525,7 @@ export class MazeScene extends Phaser.Scene {
     this.levelView.sync();
     this.levelView.updateCart(alpha);
     for (const v of this.mechViews) v.update(alpha, now);
+    this.mineView?.update(now);
     this.questProps?.update(now);
     if (this.world.tick % 20 === 0) this.contextTutorials();
     this.fog.update();

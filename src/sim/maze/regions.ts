@@ -370,3 +370,57 @@ registerMazeDecorator('sun_moon_castle', (ctx) => {
     taken.add(b);
   }
 });
+
+/** Mỏ: máy khoan địa danh 3×2 ô, đúng 1 máy / nhánh lớn (US-M4MINE-07, PD-420: màu mắt + biểu tượng riêng mỗi nhánh).
+ *  Chỉ trang trí (`deco`, không đặc, không chặn đường) — KHÔNG dùng rng và trả lại ô `used` để không đổi thứ tự RNG/chỗ quái
+ *  (golden n=1 giữ nguyên). Nhánh = cụm ô lớn ngoài tuyến chính nối với nhau; "lớn" = ≥ DRILL_BRANCH_MIN ô (*), tối đa 4 nhánh. */
+export const DRILL_BRANCH_MIN = 3;
+export const DRILL_EYES = [
+  { eye: 'cyan', icon: 'circle' },
+  { eye: 'amber', icon: 'triangle' },
+  { eye: 'lime', icon: 'square' },
+  { eye: 'pink', icon: 'star' },
+] as const;
+
+/** Nhánh lớn của cây ô lớn: cụm ô ngoài tuyến chính (BFS theo `adj`), lọc cỡ ≥ min, lớn trước, tối đa `max`. Thuần (test được). */
+export function bigBranches(adj: readonly Set<number>[], onMain: ReadonlySet<number>, min = DRILL_BRANCH_MIN, max = DRILL_EYES.length): number[][] {
+  const seen = new Set<number>();
+  const out: number[][] = [];
+  for (let c = 0; c < adj.length; c++) {
+    if (onMain.has(c) || seen.has(c)) continue;
+    const comp: number[] = [];
+    const q = [c];
+    seen.add(c);
+    while (q.length) {
+      const x = q.shift()!;
+      comp.push(x);
+      for (const y of adj[x]!) if (!onMain.has(y) && !seen.has(y)) (seen.add(y), q.push(y));
+    }
+    if (comp.length >= min) out.push(comp);
+  }
+  return out.sort((a, b) => b.length - a.length || a[0]! - b[0]!).slice(0, max);
+}
+
+registerMazeDecorator('crystal_mine', (ctx) => {
+  if (ctx.inner < 3) return;
+  const fits = (x: number, y: number) => {
+    for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 3; dx++) if (ctx.grid.isSolid(x + dx, y + dy) || ctx.used.has(`${x + dx},${y + dy}`)) return false;
+    return true;
+  };
+  let k = 0;
+  for (const branch of bigBranches(ctx.adj, ctx.onMain)) {
+    // Ô sâu nhất trước (xa tuyến chính hơn → địa danh cuối nhánh); thứ tự xác định theo số hiệu ô.
+    const order = [...branch].sort((a, b) => ctx.adj[a]!.size - ctx.adj[b]!.size || a - b);
+    let spot: [number, number] | null = null;
+    for (const c of order) {
+      for (let y = 0; y + 2 <= ctx.inner && !spot; y++)
+        for (let x = 0; x + 3 <= ctx.inner && !spot; x++) if (fits(ctx.ox(c) + x, ctx.oy(c) + y)) spot = [ctx.ox(c) + x, ctx.oy(c) + y];
+      if (spot) break;
+    }
+    if (!spot) continue;
+    const { eye, icon } = DRILL_EYES[k]!;
+    ctx.add('deco', spot[0], spot[1], { data: { landmark: 'drill', branch: k, eye, icon, w: 3, h: 2, decor: 1 } });
+    ctx.used.delete(`${spot[0]},${spot[1]}`); // không giữ ô: quái/bẫy sau vẫn đặt như cũ (RNG không đổi)
+    k++;
+  }
+});
