@@ -1,5 +1,5 @@
 # Test case (TC) — quy ước chung
-Phiên bản: v1.01 · 2026-12-13 · Jarvis
+Phiên bản: v1.02 · 2026-12-13 · Will (FE-1)
 
 TC của Mê Cung Ánh Sáng viết từ user story trong `Docs/product/stories/` (US-BACKLOG, US-M4) và AC (AC-M4). Mỗi TC trỏ được tới test tự động nếu có.
 
@@ -17,6 +17,7 @@ Phiên bản: v1.00 · <ngày> · <Tên> (<ghế>)
 
 | Mã TC | US / AC | Mục đích | Điều kiện trước | Bước | Kết quả mong đợi | Loại | Test tự động | Kết quả gần nhất |
 |---|---|---|---|---|---|---|---|---|
+| v1.02 | 2026-12-13 | +cách dùng lớp thông số hiệu năng `?perf=1` | Will (FE-1) |
 ```
 - **US / AC**: mã US, kèm mã AC nếu có (Vùng 2–5). Với nhóm không có AC, ghi kèm mã kiểm tra bắt buộc của Input §21.1 nếu có (CORE-01, SELL-03…).
 - **Bước**: đánh số, bằng thao tác bé làm được (chạm/phím). Ghi kích thước màn hình nếu là ca UI: 667×375, 932×430.
@@ -24,7 +25,10 @@ Phiên bản: v1.00 · <ngày> · <Tên> (<ghế>)
 - **Loại**: `Tự động` (đã có test) · `Thủ công` (chơi thử hoặc máy thật) · `Thiếu` (cần viết test tự động).
 - **Test tự động**: `đường/dẫn.test.ts › tên ca` hoặc `tests/e2e/x.spec.ts › tên ca`. Tên ca phải có thật (đã grep).
 - **Kết quả gần nhất**: chỉ dùng `Pass` · `Fail` · `Blocked` (ghi cần gì) · `UT` (ghi lý do) · `TBD` (ghi PIC và lý do). Ở pha viết TC chưa chạy lại thì để `TBD · Helen · chưa chạy`.
-- Cuối tệp có mục `## Giả định` và mục `## Lịch sử`.
+- Cuối tệp có mục `## Giả định` và mục `## Lớp thông số hiệu năng khi quay video (`?perf=1`)
+Thêm `?perf=1` vào URL (ví dụ `http://<máy>:5173/?perf=1`, chạy được cả bản build) để hiện lớp thông số ở góc trên-trái: đồng hồ `⏱` ms kể từ khi mở trang (dùng để khớp khung video với log), FPS trung bình 1 s, ms/khung trung bình và max trong 1 s, số khung > 33 ms trong 1 s, "Chạm→hình" (từ lúc nhận chạm/phím đến khung Phaser đầu tiên vẽ xong sau đó — chưa tính độ trễ màn hình; giá trị gần nhất + max 10 s), cảnh (màn hình + mã màn), vùng và số quái còn sống. Mỗi giây ghi một mẫu cùng dữ liệu vào `window.__perfLog` (giữ tối đa 3600 mẫu); lấy ra bằng `copy(JSON.stringify(__perfLog))` trong DevTools hoặc `page.evaluate(() => window.__perfLog)` trong Playwright, rồi đối chiếu cột `t` với đồng hồ trên video. Không có `?perf=1` thì không tải mã này, không có lớp và không có `__perfLog`; lớp không nhận chạm (`pointer-events: none`). Mã: `src/game/perf/`.
+
+## Lịch sử`.
 
 ## Chạy test (ghi chú QA)
 - Trần thời gian khi chạy vitest: `src/sim/story.test.ts` ≥ 900 s, `src/sim/contracts.test.ts` ≥ 1200 s (chậm, gộp chung một lệnh dễ bị treo). Đặt `--testTimeout` và timeout lệnh theo mức này, chạy từng tệp riêng.

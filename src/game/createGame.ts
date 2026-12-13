@@ -43,6 +43,8 @@ export function createGame(app: App, parent: string): Promise<Phaser.Game> {
   game.registry.set('audio', new AudioDirector(game, app));
   // Hook test (+ trace kiểm thử) tách chunk riêng: không nằm trong gói chính của bản phát hành, chỉ tải khi dev/test.
   if (app.devMode) void import('./dev/testHooks').then((m) => m.installTestHooks(app, game));
+  // Lớp thông số hiệu năng cho QA quay video (Docs/qa/README.md): chỉ khi ?perf=1, chunk riêng, mặc định tắt.
+  if (new URLSearchParams(location.search).get('perf') === '1') void import('./perf/perfOverlay').then((m) => m.installPerfOverlay(app, game));
 
   // Xoay máy / đổi cỡ cửa sổ: đổi chiều rộng logic (canvas) rồi báo HUD dựng lại. Gộp nhiều sự kiện liên tiếp.
   let timer = 0;
