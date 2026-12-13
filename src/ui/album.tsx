@@ -2,6 +2,7 @@
 // Tem chưa mở: bóng đen + vòng tiến độ (7/10). Chỉ để ngắm — không thêm chỉ số. Gần như không có chữ.
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
+import { canReplayEnding } from '@/domain/story/ending';
 import { albumRegions, regionStickers, telegraphShape, type Sticker, type TelegraphShape } from '@/domain/album';
 import { AtlasSprite, reducedMotion } from './atlasSprite';
 import { Icon } from './icons';
@@ -160,6 +161,12 @@ export function Album({ app, desktop = false }: { app: App; desktop?: boolean })
               </button>
             );
           })}
+          {canReplayEnding(c.flags) && (
+            // US-M4X-33: Xem lại cảnh kết thúc tuyến chính (không phát lại tự động).
+            <button class="chip album-region album-ending" data-nav data-testid="album-ending" aria-label="Xem lại cảnh kết" onClick={() => app.replayEnding()}>
+              🎬
+            </button>
+          )}
         </div>
         <div class="album-grid" data-testid="album-grid">
           {list.map((s) => (

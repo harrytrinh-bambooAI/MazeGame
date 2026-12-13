@@ -8,6 +8,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nhạc riêng cho 4 vùng mới (Mỏ, Đầm, Thành Cổ, Lâu Đài): mỗi vùng có nhạc ngày, nhạc đêm (chuyển dần 8 giây) và nhạc boss riêng; nhạc boss thêm nhạc cụ khi boss sang giai đoạn mới (Lâu Đài: giai đoạn cuối vang lại giai điệu chủ đề game), rời phòng boss thì về nhạc vùng. Ở Đầm, mạch bùn sủi lục bục to dần 1 giây trước khi phun.
 - Hình mới: Hiệp Sĩ Máy giáp đồng cắm kiếm đứng gác ở làng; Long Vuốt Thép thép xanh vuốt vàng (nhún, vồ, trượt, quay đầu thở); cầu trăng của Long Phun có vệt sáng, ban đêm quầng to hơn. Thiếu hình thì game vẫn vẽ bản tạm như trước.
 - QA: thêm lớp thông số hiệu năng khi mở game với `?perf=1` (FPS, độ trễ chạm→hình, đồng hồ để khớp video, ghi `__perfLog`); người chơi bình thường không thấy và không tải phần này.
+- Kết thúc tuyến chính: thanh tẩy Rồng và thắp Đèn Trụ cuối xong, bé xem cảnh kết ~35 giây (5 vùng sáng lại, Đèn Trụ sáng dần theo tiếng chuông, Bơ/Sữa/Kem và các pet chào), có nút Bỏ qua; xem một lần rồi mở nội dung sau game (Rồng Rất khó), muốn xem lại thì bấm 🎬 ở Sổ Quái. Tranh hiện ghép từ hình có sẵn, chờ Art vẽ tranh thật.
+- Sửa 2 kịch bản kiểm thử màn hình (nhiệm vụ, lớp nhân vật) để nhận đúng bảng "Hoàn thành" (lỗi H-08, H-09 là lỗi của kịch bản, không phải của game).
 - Chủ dự án chốt: clip mở gói kỹ năng và cảnh kết thúc theo phương án A; bắt đầu làm nhạc riêng cho 4 vùng mới và vẽ 3 hình còn thiếu.
 - Xưởng rèn trên điện thoại: nút "Chế tạo" không còn che dòng chỉ số cuối (chi tiết cuộn riêng, nút luôn ở dưới).
 - Màn điện thoại: dòng 🔒 "Rất khó" ở thẻ boss Rồng hiện gọn không bị cắt; nút ở màn Hành trình và 3 nút biến thể ở Xưởng rèn to đủ để chạm (≥ 44 px), không bị chữ chỉ số đè.
