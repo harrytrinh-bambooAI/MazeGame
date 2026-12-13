@@ -1,5 +1,5 @@
 # BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
-Phiên bản: v1.17 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c Mason (FE-3); Will (FE-1); BUG-S4C-01 Hank (FE-2)
+Phiên bản: v1.18 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c, BUG-L6-01 Mason (FE-3); Will (FE-1); BUG-S4C-01 Hank (FE-2)
 
 Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
 
@@ -122,7 +122,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 
 | Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
 |---|---|---|---|---|---|---|
-| BUG-L6-01 | Low | Lệch AC | Chém Quét của Hiệp Sĩ Máy báo 900 ms (PD-410: mọi đòn boss ≥ 1,0 s), AC-M4GEAR-16-1 ghi 0,8 s: sửa game hay sửa AC | TC-M4GEAR-16-1 (knight.test.ts) | test tự động Lô 6 · Mason | Mở · cần PD |
+| BUG-L6-01 | Low | Lệch AC | Chém Quét của Hiệp Sĩ Máy báo 900 ms (PD-410: mọi đòn boss ≥ 1,0 s), AC-M4GEAR-16-1 ghi 0,8 s: sửa game hay sửa AC | TC-M4GEAR-16-1 (knight.test.ts) | test tự động Lô 6 · Mason | Đã sửa, chờ QA (Mason, `fix/m4-knight-sweep`: báo max(1000, telegraph−100); golden boss-citadel-guardian tạo lại) |
 | BUG-L6-02 | Low | Chưa làm | npcs.json chưa có NPC Hiệp Sĩ (requires boss:mech_knight): thanh tẩy xong làng không đổi | TC-M4GEAR-19-2 (knight.test.ts) | test tự động Lô 6 · Mason | Đã sửa, chờ QA (S4-b, Mason: NPC `knight` hộ vệ cạnh cổng Thành Cổ, cần cờ boss:mech_knight) |
 | BUG-L6-03 | Low | Chưa làm | Bảo vệ cổng làng Trung bình: quái canh rải khắp mê cung từ đầu, chưa có 2 đợt kéo tới cổng (≤ 12 ô) từ một hướng | TC-M4GEAR-20-1 (gearQuests.test.ts) | test tự động Lô 6 · Mason | Đã sửa, chờ QA (S4-c, Mason: 2 đợt ở 1 lối kề cổng ≤ 12 ô, ra khi giữ cổng / hạ hết đợt trước) |
 | BUG-L6-04 | Low | Chưa làm | Bảo vệ cổng làng Khó/Rất khó: chưa có 2 lối vào hay luân phiên nhiều lối quanh cổng (2 ca hard, very_hard) | TC-M4GEAR-20-2 (gearQuests.test.ts) | test tự động Lô 6 · Mason | Đã sửa, chờ QA (S4-c, Mason: Khó 2 lối, Rất khó luân phiên 3 lối theo đợt sau bước sửa cổng) |
@@ -157,6 +157,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.18 | 2026-12-13 | BUG-L6-01 → Đã sửa, chờ QA (Chém Quét báo 1,0 s); gộp B9b vào integrate/0.4.0 (Ben TL-1) | Mason (FE-3) |
 | v1.17 | 2026-12-13 | Gộp B9a fix/m4-s4c-rotroom: BUG-S4C-01 → Đã sửa, chờ QA (bot phòng xoay) | Ben (TL-1) |
 | v1.16 | 2026-12-13 | Gộp B8 test/forest-cart-hp: giữ cả hai (S4-b/c + BUG-L4-04 ca xe máu Rừng đạt) | Ben (TL-1) |
 | v1.15 | 2026-12-13 | Gộp B8 S4-b+c: giữ trạng thái cả hai (BUG-L5-01, L6-02..05 Đã sửa, chờ QA; thêm BUG-S4C-01) | Ben (TL-1) |
