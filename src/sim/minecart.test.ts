@@ -1,9 +1,11 @@
 // Xe mỏ + bộ ghi (Mỏ Pha Lê): đống đá chắn ngõ cụt có rương; gạt bộ ghi → đẩy xe → xe phá đá; nhánh cụt → nút đặt lại.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { getContent } from '@/content';
 import { baseStats } from '@/domain/character/stats';
 import { Bot } from './bot';
 import { Tile } from './grid';
-import { MINECART_ID, type MineCartInstance } from './mechanisms/minecart';
+import { CART_HORN_MS, MINECART_ID, type MineCartInstance } from './mechanisms/minecart';
 import { resolveLevel } from './resolveLevel';
 import { validateLevel } from './validate';
 import { World } from './world';
@@ -102,8 +104,10 @@ describe('xe mỏ Mỏ Pha Lê · Lô 2', () => {
   };
   const at = (s: { tx: number; ty: number }) => (t: { tx: number; ty: number }) => t.tx === s.tx && t.ty === s.ty;
 
-  // BUG? AC-M4MINE-03-3: còi/đèn báo trước khi xe chạy phải ≥ 1 s; code CART_HORN_MS = 600 ms (mechanisms/minecart.ts).
-  it.fails('TC-M4MINE-03-4 sau nút đặt lại: còi/đèn báo ≥ 1 s trước khi xe chạy', () => {
+  // AC-M4MINE-03-3 v1.06 / PD-409 dự phòng: còi sim giữ CART_HORN_MS = 600 ms (golden n=1) + đèn báo sớm ở lớp hình
+  // (src/game/view/cartWarn.ts WARN_LEAD_MS, đèn sáng khi xe còn ≤ WARN_LEAD_MS tới ô) → tổng cảnh báo ≥ 1 s.
+  // Sim không được import game (luật phân lớp) → đọc hằng WARN_LEAD_MS từ mã nguồn; hành vi đèn: cartWarn.test.ts.
+  it('TC-M4MINE-03-4 sau nút đặt lại: còi sim 600 ms + đèn lớp hình, tổng báo trước ≥ 1 s', () => {
     const { w, inst } = makeWorld(seedWithCart());
     w.enemies.length = 0;
     const c = inst.carts[0]!;
@@ -123,7 +127,12 @@ describe('xe mỏ Mỏ Pha Lê · Lô 2', () => {
       if (c.state === 'moving') goAt = w.time;
     }
     expect(goAt).toBeGreaterThan(0);
-    expect(goAt - hornAt, 'còi/đèn báo trước (ms)').toBeGreaterThanOrEqual(1000);
+    expect(CART_HORN_MS).toBe(600);
+    expect(goAt - hornAt, 'còi sim báo trước (ms)').toBeGreaterThanOrEqual(CART_HORN_MS);
+    const src = readFileSync(fileURLToPath(new URL('../game/view/cartWarn.ts', import.meta.url)), 'utf8');
+    const lead = Number(/export const WARN_LEAD_MS = (\d+)/.exec(src)?.[1]);
+    expect(lead, 'đèn lớp hình bật trước khi xe tới (ms)').toBeGreaterThanOrEqual(1000);
+    expect(Math.max(lead, goAt - hornAt), 'tổng cảnh báo còi + đèn (ms)').toBeGreaterThanOrEqual(1000);
   });
 
   it('TC-M4MINE-04-2 quái ngoài ray (sát cạnh ray) không bị choáng, không mất máu khi xe chạy qua', () => {

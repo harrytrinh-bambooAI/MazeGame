@@ -139,14 +139,14 @@ describe('Cua Xe Khoan · Lô 2', () => {
     expect(rings.some((e) => e.type === 'telegraph' && Math.hypot(e.shape.from.x - w.hero.pos.x, e.shape.from.y - w.hero.pos.y) < 1)).toBe(true);
   });
 
-  // BUG? AC-M4MINE-16-3: Mưa Pha Lê báo trước 1,0 s; code CRYSTAL_CRAB.telegraphMs = 900 (boss/regionBosses.ts).
-  it.fails('TC-M4MINE-16-3 Mưa Pha Lê báo trước 1,0 s', () => {
+  // AC-M4MINE-16-3 / PD-410 dự phòng: Mưa Pha Lê báo trước 0,9 s (ngoại lệ luật boss ≥ 1,0 s; CRYSTAL_CRAB.telegraphMs = 900).
+  it('TC-M4MINE-16-3 Mưa Pha Lê báo trước 0,9 s', () => {
     const { w, b } = phase2();
     w.drainEvents();
     (b as unknown as Beginner).begin(w, 'rain', 0, 1);
     const rings = w.drainEvents().filter((e) => e.type === 'telegraph');
     expect(rings.length).toBeGreaterThan(0);
-    for (const e of rings) expect(e.type === 'telegraph' && e.durationMs).toBeGreaterThanOrEqual(1000);
+    for (const e of rings) expect(e.type === 'telegraph' && e.durationMs).toBeGreaterThanOrEqual(900);
   });
 
   it('TC-M4MINE-18-1 hạ cua (HP về 0): thanh tẩy (hoạt ảnh defeat), cờ boss:crystal_crab, lối thoát mở', () => {

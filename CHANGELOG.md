@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm thử: chỉnh 3 ca kiểm theo quyết định mới (còi xe mỏ + đèn ray đủ 1 giây, Mưa Pha Lê 0,9 giây, tia ngắm Pháo Thủ 1 giây) và thêm ca Rừng Khó: bé không thua khi hộ tống/đuổi quái trộm; xe hộ tống chưa có máu và chưa có dấu giả (đã ghi lỗi).
 - QC: cập nhật kịch bản kiểm thử theo các quyết định mới (tia ngắm 1,0 s, Ốc Vít, ray xe mỏ, quầng trăng) và thêm ca kiểm Rừng Khó an toàn cho bé.
 - Ghi nhận: duyệt và gộp phần Rồng Lâu Đài, nhiệm vụ cứu NPC và lõi ngực NPC vào bản 0.4.0 đang làm; cập nhật bảng đếm story M4 (104 xong / 130).
 - Quyết định: tên người máy Thành Cổ là Ốc Vít; tia ngắm Pháo Thủ 1,0 s; phục kích hộ tống và dấu giả dùng chung mọi vùng nhưng bé không bao giờ thua.

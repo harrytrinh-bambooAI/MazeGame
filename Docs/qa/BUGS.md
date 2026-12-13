@@ -1,5 +1,5 @@
 # BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
-Phiên bản: v1.12 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1)
+Phiên bản: v1.13 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1)
 
 Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
 
@@ -110,8 +110,8 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 | BUG-L4-01 | Medium | Lỗi code | Đèn xua sương chưa nối với cửa/cầu nào (mlamp không có data.opens): bật hết đèn không đổi ô nào | TC-M4SWAMP-04-2 (mist.test.ts) | test tự động Lô 4 · Sven | Mở · Dev |
 | BUG-L4-02 | Low | Lỗi code | Dải Lốc của Nấm Lò Phản Ứng xoay nhảy 45° mỗi lần ra đòn, hướng đứng yên lúc báo; AC: quay liên tục 1 vòng/8 s | TC-M4SWAMP-16-1 (mushroom.test.ts) | test tự động Lô 4 · Sven | Đã sửa, chờ QA (S3-b, Sven: theo PD-417 giữ nhảy 45°, báo cam trước mỗi bước; test đổi kỳ vọng) |
 | BUG-L4-03 | Low | Chưa làm | Thanh tẩy xong chưa có cầu tự nối và nấm ở lại làm trạm lọc sương (làng không có trạm lọc theo cờ boss:giant_mushroom) | TC-M4SWAMP-18-2 (mushroom.test.ts) | test tự động Lô 4 · Sven | Đã sửa, chờ QA (S3-b, Sven: cầu tiếp theo tự nối khi hạ nấm, npc Trạm lọc ở làng) |
-| BUG-L4-04 | Low | Chưa làm | Hộ tống Khó chưa có phục kích (guards 0), xe/NPC chưa có máu và điểm khôi phục | TC-M4SWAMP-19-2 (swampQuests.test.ts) | test tự động Lô 4 · Sven | Backlog US |
-| BUG-L4-05 | Low | Chưa làm | Quái trộm đồ Khó/Rất khó chưa có dấu giả: mọi dấu đều thật (số dấu = target) | TC-M4SWAMP-21-2 (swampQuests.test.ts) | test tự động Lô 4 · Sven | Backlog US |
+| BUG-L4-04 | Low | Chưa làm | Hộ tống Khó chưa có phục kích (guards 0), xe/NPC chưa có máu và điểm khôi phục | TC-M4SWAMP-19-2 (swampQuests.test.ts); TC-QUEST-02-3 Rừng (forestQuests.test.ts, mẫu chung) | test tự động Lô 4 · Sven; Rừng · Will | Backlog US · lệch PD-445 (PD mô tả xe 100 máu, về ga) → Jarvis/PO |
+| BUG-L4-05 | Low | Chưa làm | Quái trộm đồ Khó/Rất khó chưa có dấu giả: mọi dấu đều thật (số dấu = target) | TC-M4SWAMP-21-2 (swampQuests.test.ts); TC-QUEST-02-3 Rừng (forestQuests.test.ts, mẫu chung) | test tự động Lô 4 · Sven; Rừng · Will | Backlog US · lệch PD-445 (PD mô tả 2 dấu giả) → Jarvis/PO |
 | BUG-L4-06 | Medium | Lỗi code | Thắp sáng Rất khó: thắp đủ đèn chỉ hoàn thành nhiệm vụ, không mở cửa/cầu liên kết (cùng gốc 04-2) | TC-M4SWAMP-22-1 (swampQuests.test.ts) | test tự động Lô 4 · Sven | Mở · Dev |
 | BUG-L4-07 | Low | Chưa làm | Chưa có cần gạt van (đèn đỏ → lime, van mở); test để it.skip chờ cơ chế (vd mechanisms/valve.ts) | TC-M4SWAMP-07-1 (valve.test.ts, it.skip) | test tự động Lô 4 · Sven | Backlog US |
 | BUG-L4-08 | Low | Chưa làm | Chưa có cơ chế van nên chưa kiểm gạt lại về trạng thái đầu, không tính lượt hỏng, đường không khóa (cùng gốc 07-1) | TC-M4SWAMP-07-2 (valve.test.ts, it.skip) | test tự động Lô 4 · Sven | Backlog US |
@@ -156,6 +156,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.13 | 2026-12-13 | BUG-L4-04/05 thêm TC-QUEST-02-3 Rừng (cùng mẫu `escort`/`thief`), ghi lệch PD-445 | Will (FE-1) |
 | v1.12 | 2026-12-13 | S6-a: BUG-L8-01, BUG-L8-02 → Đã sửa, chờ QA | Hank (FE-2) |
 | v1.11 | 2026-12-13 | S5-b: BUG-L7-01, L7-02, L7-03 → Đã sửa, chờ QA | Sven (FE-4) |
 | v1.10 | 2026-12-13 | S4-a: BUG-L5-04..09 → Đã sửa, chờ QA | Mason (FE-3) |
