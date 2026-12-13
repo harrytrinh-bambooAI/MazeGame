@@ -43,7 +43,7 @@ for (const f of files) {
 }
 
 // 2. Đọc kết quả theo ưu tiên P6D > P6C > P6B > OBSERVE > cột "Kết quả gần nhất"
-const PRI = { P6G: 7, P6F: 6, P6D: 5, P6E: 4, P6C: 3, P6B: 2, OBS: 1, TC: 0 };
+const PRI = { P6H: 8, P6G: 7, P6F: 6, P6D: 5, P6E: 4, P6C: 3, P6B: 2, OBS: 1, TC: 0 };
 const apply = (id, st, src) => {
   const t = tcs.get(id);
   if (!t || !st) return;
@@ -70,6 +70,7 @@ const readTable = (file, src, section) => {
 };
 const srcInfo = [];
 const ls = fs.readdirSync(QA);
+for (const f of ls.filter((x) => /^P6H-.*\.md$/.test(x)).sort()) srcInfo.push([f, readTable(f, 'P6H')]);
 for (const f of ls.filter((x) => /^P6G-.*\.md$/.test(x)).sort()) srcInfo.push([f, readTable(f, 'P6G')]);
 for (const f of ls.filter((x) => /^P6B-.*\.md$/.test(x)).sort()) srcInfo.push([f, readTable(f, 'P6B')]);
 for (const f of ls.filter((x) => /^OBSERVE-.*\.md$/.test(x)).sort()) srcInfo.push([f + ' (mục TC Thủ công)', readTable(f, 'OBS', /TC Thủ công|TC thủ công/)]);
