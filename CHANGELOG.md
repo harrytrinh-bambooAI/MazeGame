@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Hình: xe mỏ Mỏ Pha Lê bật đèn vàng nhấp nháy trên ray chỗ xe sắp tới (sáng sẵn khi bé đứng sát xe), báo trước ít nhất 1 giây; giảm chuyển động thì đèn sáng tĩnh.
 - Chỉnh chữ: Thành Cổ gọi là "chìa khóa dây cót"; mọi vùng giữ câu "còn N cửa · có N chìa".
 - Sửa lỗi: ⏱ Nhanh chỉ còn một đồng hồ (3 phút), bỏ đồng hồ ngày/đêm; mục tiêu ngắn bằng hình 🔑 → 🚪 → 🏁.
 - Hình: sàn Lâu Đài Nhật Nguyệt chỉ khảm kim cương mỗi 3 ô (dễ đếm ô, bớt rối mắt).

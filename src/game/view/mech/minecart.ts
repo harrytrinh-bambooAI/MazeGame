@@ -1,17 +1,23 @@
 // Vẽ ray + bộ ghi (đèn cam chỉ nhánh đang chọn), xe mỏ (cart_0..3 lăn bánh, xoay khi chạy dọc), nút đặt lại lime, đống đá.
 import { TILE } from '@/sim/grid';
 import { MINECART_ID, type MineCartInstance } from '@/sim/mechanisms/minecart';
+import { cartWarnTiles } from '../cartWarn';
 import { MechFrames } from './frames';
 import { registerMechView } from './registry';
 
 const ORANGE = 0xff9a1f;
 const LIME = 0x9bff3c;
+const AMBER = 0xffd23f;
+type ReduceHost = { app?: { store: { get(): { settings: { reduceMotion?: boolean } } } } };
 
 registerMechView(MINECART_ID, (scene, world, inst) => {
   const m = inst as MineCartInstance;
   const F = new MechFrames(scene, world);
   const g = scene.add.graphics().setDepth(5);
   const fg = scene.add.graphics().setDepth(7);
+  // PD-409: đèn vàng báo sớm trên ray (dưới nhân vật), tổng cảnh báo đèn + còi ≥ 1 s.
+  const warn = scene.add.graphics().setDepth(5.5);
+  const reduce = () => !!(scene as unknown as ReduceHost).app?.store.get().settings.reduceMotion;
   const cx = (t: number) => t * TILE + TILE / 2;
   // Ray tĩnh: ảnh rail_h/rail_v/rail_end theo hướng đoạn; thiếu khung → vẽ 2 thanh ray.
   for (const c of m.carts) {
@@ -46,9 +52,20 @@ registerMechView(MINECART_ID, (scene, world, inst) => {
   return {
     update(_a: number, now: number) {
       fg.clear();
+      warn.clear();
       const blink = 0.55 + 0.45 * Math.sin(now / 160);
+      const still = reduce();
+      const fast = still ? 0.9 : Math.sin(now / 70) > -0.2 ? 1 : 0.25;
       m.carts.forEach((c, i) => {
         const done = c.state === 'done';
+        // Đèn báo sớm: bé đứng sát xe đang đậu (sắp bấm) hoặc xe đang còi/chạy → ô xe sắp tới sáng vàng nhấp nháy.
+        const armed = c.state === 'idle' && world.heroes.some((h) => h.state !== 'down' && !h.removed && Math.hypot(h.pos.x - c.pos.x, h.pos.y - c.pos.y) <= TILE * 1.6);
+        for (const [tx, ty] of cartWarnTiles(c, armed)) {
+          const a = c.state === 'idle' ? (still ? 0.6 : 0.35 + 0.3 * blink) : fast;
+          warn.fillStyle(AMBER, 0.22 * a).fillRect(tx * TILE + 4, ty * TILE + 4, TILE - 8, TILE - 8);
+          warn.fillStyle(0x2a2210, 0.85).fillCircle(cx(tx), cx(ty), 10);
+          warn.fillStyle(AMBER, a).fillCircle(cx(tx), cx(ty), 7);
+        }
         // Đống đá (mất khi xe phá).
         c.rubble.forEach((r, k) => {
           const im = rubbleImgs[i]![k];
