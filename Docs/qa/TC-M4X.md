@@ -1,5 +1,5 @@
 # TC · M4X · Xuyên vùng (cổng vùng, boss, nhiệm vụ, rèn đồ, bộ trang bị, kỹ năng, sau game)
-Phiên bản: v1.09 · 2026-12-13 · S6-c, S6-a Hank (FE-2); S0 — Anna (QT-2); trước đó June (QT-4), Lô 1 Mason (FE-3), Lô 8 Sven (FE-4); S6-d gộp Ben (TL-1)
+Phiên bản: v1.10 · 2026-12-13 · S6-c, S6-a Hank (FE-2); S0 — Anna (QT-2); trước đó June (QT-4), Lô 1 Mason (FE-3), Lô 8 Sven (FE-4); S6-d gộp Ben (TL-1)
 
 | Mã TC | US / AC | Mục đích | Điều kiện trước | Bước | Kết quả mong đợi | Loại | Test tự động | Kết quả gần nhất |
 |---|---|---|---|---|---|---|---|---|
@@ -93,7 +93,8 @@ AC-M4X-28/29/30 nay có TC riêng ở nhóm này (S0 — Anna, v1.05); TC-SKILL-
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
-| v1.09 | 2026-12-13 | S6-c: TC-M4X-02-1, 02-2, 22-1, 22-2, 34-1, 36-1, 36-2 → chờ QA chạy; 02-1 it.fails → it; 34-1 thêm replayRegion.test.ts, 36-1 thêm unit bundles.test.ts | Hank (FE-2) |
+| v1.10 | 2026-12-13 | Gộp B9a: chỉ X-22/34/36; TC-M4X-02-1/02-2 giữ như cũ (X-02 chưa gộp, 02-1 vẫn it.fails) | Ben (TL-1) |
+| v1.09 (nhánh s6c-cross) | 2026-12-13 | S6-c: TC-M4X-02-1, 02-2, 22-1, 22-2, 34-1, 36-1, 36-2 → chờ QA chạy; 02-1 it.fails → it; 34-1 thêm replayRegion.test.ts, 36-1 thêm unit bundles.test.ts | Hank (FE-2) |
 | v1.08 | 2026-12-13 | TC-M4X-24-1 dùng tên Ốc Vít, bỏ TẠM theo PD-441 — Anna | Anna (QT-2) |
 | v1.07 | 2026-12-13 | S6-a: TC-M4X-13-1, 15-1, 23-1, 23-2, 24-1, 31-1, 31-2 → chờ QA chạy; 23-1/24-1 it.fails/it.skip → it; 15-1 thêm questItem.test.ts, 23-2 thêm unit | Hank (FE-2) |
 | v1.06 | 2026-12-13 | Gộp S6-d (Will): TC-M4X-04-1/05-1/05-2/27-1 cột Tự động thêm tên ca unit (progress.test.ts, setWarning.test.ts); 27-1 e2e bỏ skip; trạng thái chờ QA chạy | Ben (TL-1) |

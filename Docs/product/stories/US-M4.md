@@ -1,5 +1,5 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.20 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c, S3-c, S6-a, S6-c Hank (FE-2); S2-d, S3-d, S4-d, S5-d, S6-d, S6-d2, S3-c hình Will (FE-1); S3-a Mason (FE-3); S3-b, S5-b Sven (FE-4); S4-a, S4-b, S4-c Mason (FE-3); gộp Ben (TL-1)
+Phiên bản: v1.21 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c, S3-c, S6-a, S6-c Hank (FE-2); S2-d, S3-d, S4-d, S5-d, S6-d, S6-d2, S3-c hình Will (FE-1); S3-a Mason (FE-3); S3-b, S5-b Sven (FE-4); S4-a, S4-b, S4-c Mason (FE-3); gộp Ben (TL-1)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
@@ -9,8 +9,8 @@ Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E
 | M4SWAMP | 24 | 23 | 1 | 0 |
 | M4GEAR | 24 | 23 | 1 | 0 |
 | M4CASTLE | 23 | 16 | 6 | 1 |
-| M4X | 36 | 29 | 6 | 1 |
-| **Tổng** | **130** | **113** | **15** | **2** |
+| M4X | 36 | 32 | 3 | 1 |
+| **Tổng** | **130** | **116** | **12** | **2** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -185,7 +185,8 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
-| v1.20 | 2026-12-13 | S6-c: US-M4X-02, 22, 34, 36 → Xong (bảng đếm để Ben tính lại bằng script khi gộp) | Hank (FE-2) |
+| v1.21 | 2026-12-13 | Gộp B9a S6-c vào integrate/0.4.0: chỉ US-M4X-22/34/36 → Xong; US-M4X-02 giữ Dở (chưa gộp: lỗi mất cổng chờ khi vào ván chung/màn ngắn trong lúc còn lượt dở đã lưu); đếm tính lại bằng script, tổng 116/12/2 | Ben (TL-1) |
+| v1.20 (nhánh s6c-cross) | 2026-12-13 | S6-c: US-M4X-02, 22, 34, 36 → Xong (bảng đếm để Ben tính lại bằng script khi gộp) | Hank (FE-2) |
 | v1.19 | 2026-12-13 | Gộp B8 S4-b+c (Mason 20b0c0c+ea7c05b: US-M4GEAR-06/19/20/21 Xong) vào integrate/0.4.0; đếm tính lại bằng script, tổng 113/15/2 | Ben (TL-1) |
 | v1.18 | 2026-12-13 | Gộp B7 S3-c phần hình (Will 4d9c680) vào integrate/0.4.0; đếm tính lại bằng script, không đổi 109/19/2 | Ben (TL-1) |
 | v1.17 | 2026-12-13 | Gộp B7 vào integrate/0.4.0: S3-c (US-M4SWAMP-04/07/19/21/22 Xong, Hank); đếm tính lại bằng script, tổng 109/19/2 | Ben (TL-1) |
