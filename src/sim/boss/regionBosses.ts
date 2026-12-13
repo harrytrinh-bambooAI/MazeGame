@@ -21,7 +21,7 @@ export const GIANT_MUSHROOM: PatternBossDef = {
   walkSpeed: 55, telegraphMs: 1000, lungeSpeed: 380, slamRadius: 176, rainCount: [3, 3], rainRadius: 60, beamWidth: 60, openMs: 2000,
 };
 export const MECH_KNIGHT: PatternBossDef = {
-  ...COMMON, id: 'mech_knight', atlas: 'boss_mech_knight', name: 'Hiệp Sĩ Máy', regionId: 'gear_citadel', tint: 0xd08a4e,
+  ...COMMON, id: 'mech_knight', atlas: 'boss_mech_knight', name: 'Hiệp Sĩ Máy', regionId: 'gear_citadel', tint: 0xd08a4e, purifyTint: 0x6ff0ff,
   hp: { base: 1300, perLevel: 150 }, atk: { base: 24, perLevel: 3.2 }, def: { base: 14, perLevel: 1.8 },
   phases: [0.65, 0.3], moves: [['sweep', 'slam', 'sweep'], ['steam', 'steam', 'slam'], ['spin', 'sweep', 'spin']], closeMove: 'sweep',
   walkSpeed: 80, telegraphMs: 1000, lungeSpeed: 500, slamRadius: 192, rainCount: [3, 4], rainRadius: 56, beamWidth: 60, openMs: 2000,

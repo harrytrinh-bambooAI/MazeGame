@@ -1,6 +1,6 @@
 // S2-b · US-M4MINE-18 phần hiển thị: cua được thanh tẩy đổi màu cyan (vỏ tím, mắt đỏ → cyan) + lời báo theo boss.
 import { describe, expect, it } from 'vitest';
-import { CRYSTAL_CRAB, ECLIPSE_DRAGON, GIANT_MUSHROOM } from '@/sim/boss/regionBosses';
+import { CRYSTAL_CRAB, ECLIPSE_DRAGON, GIANT_MUSHROOM, MECH_KNIGHT } from '@/sim/boss/regionBosses';
 import { PILLAR_BELL, bossViewTint, purifyBursts, purifyToast } from './bossPurify';
 
 const isCyan = (c: number) => {
@@ -76,5 +76,21 @@ describe('thanh tẩy rồng (CASTLE-19, hiển thị)', () => {
   it('TC-M4CASTLE-19-2 chuông Đèn Trụ ngân đúng 5 tiếng, lần lượt', () => {
     expect(PILLAR_BELL).toHaveLength(5);
     for (let i = 1; i < 5; i++) expect(PILLAR_BELL[i]!.delay).toBeGreaterThan(PILLAR_BELL[i - 1]!.delay);
+  });
+});
+
+describe('thanh tẩy Hiệp Sĩ Máy (GEAR-19, hiển thị)', () => {
+  it('TC-M4GEAR-19-1 Hiệp Sĩ HP về 0 → mắt/lõi đỏ thành cyan (tô cyan cả khi có art), còn sống giữ màu art', () => {
+    expect(bossViewTint(MECH_KNIGHT, true, true)).toBeNull();
+    expect(isCyan(bossViewTint(MECH_KNIGHT, false, true)!)).toBe(true);
+  });
+
+  it('TC-M4GEAR-19-2 lời báo: quỳ cắm kiếm, cổng thành mở, về làng làm hộ vệ; hạt đỏ tắt → cyan', () => {
+    const t = purifyToast('mech_knight', 'Hiệp Sĩ Máy');
+    expect(t).toContain('cắm kiếm');
+    expect(t).toContain('cổng');
+    expect(t).toContain('hộ vệ');
+    const bursts = purifyBursts('mech_knight');
+    expect(bursts.some((x) => isCyan(x.color))).toBe(true);
   });
 });

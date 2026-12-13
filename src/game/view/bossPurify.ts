@@ -17,6 +17,7 @@ export function purifyToast(bossId: string, name: string): string {
   if (bossId === 'crystal_crab') return 'THANH TẨY! Cua Xe Khoan sáng xanh trở lại — về làng, cua giúp thợ mỏ đào hầm.';
   if (bossId === 'giant_mushroom') return 'THANH TẨY! Sương tím tan thành đốm sáng, cầu tự nối — về làng, nấm lọc sương cho mọi người.';
   if (bossId === 'eclipse_dragon') return 'THANH TẨY! Mặt trời bừng sáng, mắt rồng hoá xanh — rồng cúi chào và thắp lại Đèn Trụ cuối.';
+  if (bossId === 'mech_knight') return 'THANH TẨY! Hiệp Sĩ Máy quỳ cắm kiếm, mắt sáng xanh — cổng thành mở. Về làng, hiệp sĩ làm hộ vệ.';
   return `THANH TẨY! ${name} đã được cứu.`;
 }
 
@@ -25,6 +26,7 @@ export function purifyBursts(bossId: string): { color: number; count: number }[]
   if (bossId === 'giant_mushroom') return [{ color: 0xb266ff, count: 16 }, { color: 0xfff4c2, count: 24 }, { color: 0xc6ff8a, count: 12 }];
   // US-M4CASTLE-19: đĩa tối trượt khỏi vành → mặt trời #FFF4C2 bừng; mắt → cyan.
   if (bossId === 'eclipse_dragon') return [{ color: 0xfff4c2, count: 32 }, { color: 0xffd23f, count: 16 }, { color: 0x2de2ff, count: 12 }];
+  if (bossId === 'mech_knight') return [{ color: 0xff4a3a, count: 10 }, { color: 0x6ff0ff, count: 24 }]; // GEAR-19: mắt đỏ tắt → cyan
   return [];
 }
 
