@@ -11,7 +11,8 @@ import { BAG_GROUPS, bagCounts, isRecommended, querySales, queryEquipment, query
 import { characterStats, equipmentBonuses, equippedItems, shieldLocked } from '@/domain/items/equipment';
 import { unlockedSet, unlockLevel, unlockReady } from '@/domain/character/skills';
 import { bookFits, ownsVariant, packSkills, PAGE_KEY, runeKey, runeOf, tierOf, usesVariant, variantOfSkill } from '@/domain/character/skillBooks';
-import { EQUIP_SLOTS, itemName, sellPrice, totalStats } from '@/domain/items/items';
+import { EQUIP_SLOTS, isQuestItem, itemName, QUEST_ITEM_REASON, sellPrice, totalStats } from '@/domain/items/items';
+import { shouldAutoRead, speech } from '@/app/speech';
 import { offerUsableNow, savingProgress } from '@/domain/shop/shop';
 import type { ItemRecord, OfferRecord } from '@/domain/records';
 import { useCompact, useKeyboardNav, usePhoneLand, useStore } from './hooks';
@@ -359,7 +360,15 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
   useEffect(() => {
     if (item.isNew) void app.cmd('item.setFlags', { itemIds: [item.id], isNew: false });
   }, [item.id]);
+  const quest = isQuestItem(app.content, item);
   const sell = async () => {
+    // Vật nhiệm vụ (PD-426): nút mờ nhưng vẫn bấm được → nghiệp vụ từ chối, hiện lý do (toast) + đọc to.
+    if (quest) {
+      const st = app.store.get().settings;
+      if (shouldAutoRead({ readAloud: st.readAloud, status: speech.status, unlocked: speech.unlocked })) speech.speak(QUEST_ITEM_REASON);
+      await app.cmd('item.sell', { itemIds: [item.id] });
+      return;
+    }
     const rare = app.content.rarityById.get(item.rarity)!.tier >= 2 || item.favorite;
     if (rare && !window.confirm(`Bán ${itemName(app.content, item)}? Đây là đồ hiếm/ưa thích. Bạn có thể mua lại trong Lịch sử bán.`)) return;
     await app.cmd('item.sell', { itemIds: [item.id], confirm: rare });
@@ -402,8 +411,8 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
           {item.favorite ? 'Bỏ ưa thích' : '★ Ưa thích'}
         </button>
         {!isWorn && !item.locked && (
-          <button class="btn ghost" data-nav onClick={() => void sell()}>
-            Bán · {fmt(sellPrice(app.content, item))} vàng
+          <button class={`btn ghost${quest ? ' muted' : ''}`} data-nav data-testid="sell" aria-disabled={quest} style={quest ? { opacity: 0.5 } : undefined} onClick={() => void sell()}>
+            {quest ? QUEST_ITEM_REASON : `Bán · ${fmt(sellPrice(app.content, item))} vàng`}
           </button>
         )}
       </div>

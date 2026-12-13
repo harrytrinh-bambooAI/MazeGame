@@ -2323,7 +2323,11 @@
      "guards": 2
     }
    ],
-   "grants": {},
+   "grants": {
+    "flags": [
+     "npc:da_rescued"
+    ]
+   },
    "guide": "Xoay ghi đường ray để nối tới Sảnh Mỏ. Đi theo biển có hình chiếc cuốc.",
    "rewardText": "1.500 EXP + 70 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
   },
@@ -3224,7 +3228,11 @@
      "mark": "station"
     }
    ],
-   "grants": {},
+   "grants": {
+    "flags": [
+     "npc:ocvit_rescued"
+    ]
+   },
    "guide": "Tìm chiếc chốt để giữ cửa. Bạn có thể giúp cả hai người.",
    "rewardText": "11.620 EXP + 580 vàng, cộng mở khóa/quà mốc được nêu dưới đây."
   },

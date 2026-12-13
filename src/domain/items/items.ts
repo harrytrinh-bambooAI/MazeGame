@@ -179,6 +179,7 @@ export function pickTemplate(content: Content, rng: Rng, q: PickInput): ItemTemp
   const ok = (t: ItemTemplate) =>
     !t.craftOnly &&
     !t.questOnly &&
+    !t.quest &&
     t.minLevel <= q.level &&
     q.level <= t.maxLevel &&
     (q.classId === null || usableByClass(content, t, q.classId)) &&
@@ -240,6 +241,16 @@ export function sellPrice(content: Content, item: Pick<ItemRecord, 'slot' | 'lev
   const rate = content.itemization.price.sellRate;
   const ref = Math.floor(rate * buyPrice(content, item));
   return item.paidPrice === null ? ref : Math.min(ref, Math.floor(rate * item.paidPrice));
+}
+
+// ───────────────────────── Vật phẩm nhiệm vụ (US-M4X-15, PD-426) ─────────────────────────
+
+/** Lý do chặn — icon ổ khóa + chữ ngắn (trẻ chưa đọc: icon trước; UI đọc to câu này). */
+export const QUEST_ITEM_REASON = '🔒 Vật nhiệm vụ';
+
+/** Món mang cờ `quest` ở content (mẫu trang bị hoặc vật phẩm dùng): không bán / vứt / dùng / tự bán / rơi ngẫu nhiên. */
+export function isQuestItem(content: Content, item: { templateId: string }): boolean {
+  return content.itemTemplates.get(item.templateId)?.quest === true;
 }
 
 // ───────────────────────── Hiển thị / so sánh ─────────────────────────
