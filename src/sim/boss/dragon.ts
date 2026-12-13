@@ -381,12 +381,16 @@ export class DragonBoss extends PatternBoss {
     const out: BossProp[] = [];
     const next = this.phase >= 3 ? this.nextMirror(w) : null;
     const hintHard = this.beamSteps >= 2 * BEAM_STEPS;
+    // AC-M4CASTLE-18-3 (BUG-L7-04): sau 2 vòng tia, gương GẦN BÉ NHẤT cũng sáng (gợi ý), không chỉ gương kế tiếp trong tia.
+    const h = w.hero.pos;
+    const dist = (m: { tx: number; ty: number }) => Math.hypot(center(m).x - h.x, center(m).y - h.y);
+    const near = hintHard && this.phase >= 3 ? [...this.M(w)].sort((a, b) => dist(a) - dist(b))[0] ?? null : null;
     for (const m of this.M(w)) {
       const c = center(m);
       const turned = this.turned.has(m.id);
       // Gương xoay về rồng: mặt gương vuông góc hướng tới rồng.
       const a = turned ? this.angleTo(c) + Math.PI : this.angleTo(c) + Math.PI / 2;
-      out.push({ kind: 'mirror', x: c.x, y: c.y, on: m === next || (hintHard && m === next), dir: { x: Math.cos(a), y: Math.sin(a) }, p: turned ? 1 : 0 });
+      out.push({ kind: 'mirror', x: c.x, y: c.y, on: m === next || m === near, dir: { x: Math.cos(a), y: Math.sin(a) }, p: turned ? 1 : 0 });
     }
     const night = this.night(w);
     for (const n of this.N(w)) out.push({ kind: 'lamp', x: center(n).x, y: center(n).y, on: night, w: LAMP_LIGHT * TILE });

@@ -284,9 +284,9 @@ describe('Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy', (
     expect(b.tip(w)).toMatch(/gương/i);
   });
 
-  // BUG? AC-M4CASTLE-18-3: sau 2 vòng, gương GẦN BÉ phải nhấp nháy mạnh. Code: `on: m === next || (hintHard && m === next)` — vế gợi ý
-  // trùng vế thường, không có "gần bé" và không có mức "mạnh".
-  it.fails('TC-M4CASTLE-18-3 · BUG? sau 2 vòng, gương gần bé nhất sáng (gợi ý) kể cả khi tia chưa tới gương đó', () => {
+  // AC-M4CASTLE-18-3 (BUG-L7-04 đã sửa): sau 2 vòng, gương GẦN BÉ sáng; mức "nhấp nháy mạnh" kiểm Thủ công.
+  // Trước đây vế gợi ý trùng vế thường (`hintHard && m === next`).
+  it('TC-M4CASTLE-18-3 · sau 2 vòng, gương gần bé nhất sáng (gợi ý) kể cả khi tia chưa tới gương đó', () => {
     const w = world();
     const b = pub(w);
     toPhase(w, 3);
