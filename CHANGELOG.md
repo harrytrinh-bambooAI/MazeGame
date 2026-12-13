@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm thử: chạy 40 ca kiểm tự động của Vùng 3 Đầm Lầy Sương, đạt cả 40 (không còn ca nghi lỗi); 8 ca xem bằng mắt/e2e chuyển cho tổ kiểm tra giao diện.
 - Ghi nhận: duyệt và gộp cơ chế Đầm Lầy Sương (cầu ánh sáng, van, hộ tống có phục kích, dấu giả) cả phần hình vào bản 0.4.0 đang làm; dấu giả Quái trộm ở Rừng đã kiểm đạt; bảng đếm story M4 109 xong / 130.
 - Kiểm thử: chỉnh 3 ca kiểm theo quyết định mới (còi xe mỏ + đèn ray đủ 1 giây, Mưa Pha Lê 0,9 giây, tia ngắm Pháo Thủ 1 giây) và thêm ca Rừng Khó: bé không thua khi hộ tống/đuổi quái trộm; xe hộ tống chưa có máu và chưa có dấu giả (đã ghi lỗi).
 - Đầm Lầy Sương (hình): cửa van có song chắn thép vạch đỏ, cần gạt có đèn đỏ ↔ xanh lá và núm lên/xuống (giảm chuyển động: đổi màu tức thì, không lóe); trên ô cầu ánh sáng có chấm vàng đếm số đèn đã bật; xe hộ tống có thanh máu nhỏ phía trên; bấm vào dấu chân giả hiện "🐾❌ Dấu giả! Tìm dấu khác." (đọc to nếu bật Đọc to).
