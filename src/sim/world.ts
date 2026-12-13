@@ -1,6 +1,6 @@
 // Thế giới mô phỏng một màn: bước cố định 60 Hz, xác định (cùng seed + cùng input → cùng kết quả).
 // Không phụ thuộc Phaser → chạy được trong test/bot. Phaser chỉ đọc trạng thái để vẽ.
-import { regionKeyName, regionKeyUnit } from '@/domain/regionKeys';
+import { regionKeyName } from '@/domain/regionKeys';
 import type { Content } from '@/content';
 import { Rng } from '@/core/rng';
 import { mitigate, type Stats } from '@/domain/character/stats';
@@ -2326,7 +2326,7 @@ export class World {
     if (this.level.id === 'village') return 'Làng Đom Đóm · đi tới cổng Rừng (phía trên) để lên đường';
     if (this.boss?.alive) return this.boss.echo ? `Thắng ${this.boss.displayName}, rồi ra cổng` : `Thanh tẩy ${this.boss.spec.name}, rồi ra cổng`;
     const locked = this.doors.filter((d) => this.grid.get(d.tx, d.ty) === Tile.Door).length;
-    if (locked > 0) return `Tìm ${regionKeyName(this.level.regionId)} mở cổng · còn ${locked} cửa · có ${this.partyKeys} ${regionKeyUnit(this.level.regionId)}`;
+    if (locked > 0) return `Tìm ${regionKeyName(this.level.regionId)} mở cổng · còn ${locked} cửa · có ${this.partyKeys} chìa`;
     return 'Tìm lối thoát (cổng xanh lá)';
   }
 

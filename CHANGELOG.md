@@ -3,10 +3,11 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chỉnh chữ: Thành Cổ gọi là "chìa khóa dây cót"; mọi vùng giữ câu "còn N cửa · có N chìa".
 - Sửa lỗi: ⏱ Nhanh chỉ còn một đồng hồ (3 phút), bỏ đồng hồ ngày/đêm; mục tiêu ngắn bằng hình 🔑 → 🚪 → 🏁.
 - Hình: sàn Lâu Đài Nhật Nguyệt chỉ khảm kim cương mỗi 3 ô (dễ đếm ô, bớt rối mắt).
 - Cân bằng: boss Đầm Lầy, Thành Cổ, Lâu Đài không còn hạ bé chưa có đồ chỉ trong một đòn (mỗi đòn tối đa nửa thanh máu); bé có đồ chuẩn không đổi.
-- Sửa lỗi: khung Mục tiêu, lời nhắc cửa khóa và thông báo nhặt chìa gọi đúng chìa của từng vùng (chìa pha lê, chìa van, thẻ bánh răng, chìa mặt trời) thay vì luôn "chìa khóa hình lá".
+- Sửa lỗi: khung Mục tiêu, lời nhắc cửa khóa và thông báo nhặt chìa gọi đúng chìa của từng vùng (chìa khóa pha lê, van, dây cót, mặt trời) thay vì luôn "chìa khóa hình lá".
 - Sửa lỗi: Đường Đua và hành lang bẫy (không có quái) gọn nút: ẩn nút kỹ năng, bình máu; nút E chỉ hiện khi tới đích.
 - Sửa lỗi: chạm nút kỹ năng ghi "Nghi thức" giờ nhắc làm nghi thức, không còn nói sai "mở ở cấp 40/50" khi bé đã đủ cấp.
 - Sửa lỗi: đặt ngón lên bản đồ nhỏ rồi kéo giờ là đi như cần ảo; chỉ chạm nhanh mới mở bản đồ lớn.

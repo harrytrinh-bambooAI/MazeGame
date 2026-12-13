@@ -8,11 +8,11 @@ import { World } from './world';
 
 const content = getContent();
 const KEY: Record<string, string> = {
-  forest: 'hình lá',
-  crystal_mine: 'pha lê',
-  mist_swamp: 'van',
-  gear_citadel: 'bánh răng',
-  sun_moon_castle: 'mặt trời',
+  forest: 'chìa khóa hình lá',
+  crystal_mine: 'chìa khóa pha lê',
+  mist_swamp: 'chìa khóa van',
+  gear_citadel: 'chìa khóa dây cót',
+  sun_moon_castle: 'chìa khóa mặt trời',
 };
 
 describe('BUG-A-06 · mục tiêu chìa theo vùng', () => {
@@ -26,7 +26,8 @@ describe('BUG-A-06 · mục tiêu chìa theo vùng', () => {
     }
     expect(w, 'có mê cung còn cửa khóa').not.toBeNull();
     const text = w!.mainObjective();
-    expect(text).toContain(KEY[region]);
+    // PD-408: chỉ đổi tên chìa, phần còn lại giữ nguyên.
+    expect(text).toMatch(new RegExp(`^Tìm ${KEY[region]} mở cổng · còn \\d+ cửa · có \\d+ chìa$`));
     if (region !== 'forest') expect(text).not.toContain('hình lá');
   });
 });

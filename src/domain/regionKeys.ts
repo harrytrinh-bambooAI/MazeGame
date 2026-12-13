@@ -1,15 +1,13 @@
-// Tên chìa theo vùng (Docs/product/M4-REGIONS.md, mục "Ô gạch & đạo cụ" từng vùng). Dùng chung cho sim (mục tiêu) và giao diện
-// (lời nhắc cửa khóa, toast nhặt chìa) để chữ khớp hình chìa của vùng (BUG-A-06 / H-03).
+// Tên chìa theo vùng (PD-408; nguồn Docs/product/M4-REGIONS.md dòng đạo cụ từng vùng). Chỉ đổi TÊN chìa, phần còn lại của câu
+// giữ nguyên ("còn N cửa · có N chìa"). Dùng chung cho sim (mục tiêu) và giao diện (lời nhắc cửa khóa, toast nhặt chìa).
 
-const KEYS: Record<string, { name: string; unit: string }> = {
-  forest: { name: 'chìa khóa hình lá', unit: 'chìa' },
-  crystal_mine: { name: 'chìa pha lê', unit: 'chìa' },
-  mist_swamp: { name: 'chìa van', unit: 'chìa' },
-  gear_citadel: { name: 'thẻ bánh răng', unit: 'thẻ' },
-  sun_moon_castle: { name: 'chìa mặt trời', unit: 'chìa' },
+const KEYS: Record<string, string> = {
+  forest: 'chìa khóa hình lá',
+  crystal_mine: 'chìa khóa pha lê',
+  mist_swamp: 'chìa khóa van',
+  gear_citadel: 'chìa khóa dây cót',
+  sun_moon_castle: 'chìa khóa mặt trời',
 };
 
 /** Tên chìa của vùng (vùng lạ → "chìa khóa"). */
-export const regionKeyName = (regionId: string | null | undefined): string => KEYS[regionId ?? '']?.name ?? 'chìa khóa';
-/** Đơn vị đếm chìa của vùng ("chìa" / "thẻ"). */
-export const regionKeyUnit = (regionId: string | null | undefined): string => KEYS[regionId ?? '']?.unit ?? 'chìa';
+export const regionKeyName = (regionId: string | null | undefined): string => KEYS[regionId ?? ''] ?? 'chìa khóa';
