@@ -15,6 +15,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Kiểm thử: công cụ đo tỉ lệ test theo nhóm và vùng (`node tools/qa-coverage.mjs --write`); hiện đã test 43,7%.
 - Kiểm thử: thêm test tự động cho 15 test case đòn quái báo trước ở Mỏ Pha Lê và Đầm Lầy (7 ca đánh dấu nghi lỗi: gai Thạch Anh Tím, Pháo Bào Tử, lóe khiên, Ảo Sương).
 - Tài liệu: 15 test case đòn quái Mỏ Pha Lê và Đầm Lầy chuyển sang "Tự động", trỏ tới tên test.
+- Tài liệu: 18 test case Đầm Lầy Sương chuyển sang “Tự động”, trỏ tới ca test tương ứng.
+- Kiểm thử: test tự động cho 18 test case Đầm Lầy Sương (đèn xua sương, cầu, van, boss Nấm, nhiệm vụ Hộ tống / Quái trộm / Thắp sáng); 6 ca đánh dấu lỗi nghi ngờ, 2 ca van chờ có cơ chế.
 - Kiểm thử: thêm 9 lỗi tìm được nhờ test tự động Mỏ Pha Lê vào bảng lỗi chung.
 - Tài liệu: 19 test case lô 1 chuyển sang "Tự động", trỏ tới tệp và tên ca test.
 - Kiểm thử: thêm test tự động cho 19 test case lô 1 (mở vùng, rơi đồ, rèn, nhiệm vụ, gói kỹ năng, xe mỏ, điểm an toàn); phát hiện 2 lỗi nghi ngờ (vùng kế mở ngay khi hạ boss, điểm an toàn chưa chặn đòn).
