@@ -1,11 +1,13 @@
 // Vẽ cầu gãy (nước + tấm ván "bóng ma" viền cyan chỉ chỗ đặt) và bộ phận cầu phát sáng cyan.
 import { TILE } from '@/sim/grid';
 import { BRIDGE_ID, type BridgeInstance } from '@/sim/mechanisms/bridge';
+import { lampNetDots } from '../swampMechs';
 import { MechFrames } from './frames';
 import { registerMechView } from './registry';
 
 registerMechView(BRIDGE_ID, (scene, world, inst) => {
   const g = scene.add.graphics().setDepth(5);
+  const dg = scene.add.graphics().setDepth(6.5); // chấm mạng đèn: trên ảnh ô gãy
   const b = inst as BridgeInstance;
   const gaps = world.level.spawns.filter((s) => s.kind === 'bgap');
   const parts = world.level.spawns.filter((s) => s.kind === 'bpart');
@@ -16,11 +18,23 @@ registerMechView(BRIDGE_ID, (scene, world, inst) => {
   return {
     update(_alpha: number, now: number) {
       g.clear();
+      dg.clear();
       const blink = 0.5 + 0.5 * Math.sin(now / 200);
       for (const s of gaps) {
         const x = s.tx * TILE;
         const y = s.ty * TILE;
         const im = gapImgs.get(s.id);
+        const lamps = b.network.get(grp(s));
+        if (lamps && !b.fixed.has(grp(s))) {
+          // Cầu ánh sáng (SWAMP-04/22): mỗi đèn của mạng một chấm trên ô gãy — sáng vàng = đã bật; đủ hết thì cầu tự hiện.
+          const d = lampNetDots(world, lamps);
+          const step = 14;
+          const x0 = x + TILE / 2 - ((d.total - 1) * step) / 2;
+          d.lit.forEach((on, i) => {
+            dg.fillStyle(on ? 0xffd23f : 0x14122b, on ? 1 : 0.7).fillCircle(x0 + i * step, y + TILE / 2, 5);
+            dg.lineStyle(2, 0xffd23f, 1).strokeCircle(x0 + i * step, y + TILE / 2, 5);
+          });
+        }
         if (im) {
           F.set(im, b.fixed.has(grp(s)) ? 'bridge_fixed' : 'bridge_broken');
           if (!b.fixed.has(grp(s)) && b.carried.has(grp(s))) g.lineStyle(3, 0x2de2ff, blink).strokeRect(x + 6, y + 6, TILE - 12, TILE - 12);

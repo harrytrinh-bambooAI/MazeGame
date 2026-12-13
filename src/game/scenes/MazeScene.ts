@@ -44,6 +44,8 @@ import { trialAllowed, trialSkillFor } from '../skillTrial';
 import { LevelView } from '../view/LevelView';
 import { MineView } from '../view/MineView';
 import { SwampView } from '../view/SwampView';
+import { FAKE_CLUE } from '../view/swampMechs';
+import { shouldAutoRead, speech } from '@/app/speech';
 import { PartyMarks } from '../view/partyMarks';
 import { RaceView } from '../view/RaceView';
 import { purifyBursts, purifyToast } from '../view/bossPurify';
@@ -1073,6 +1075,12 @@ export class MazeScene extends Phaser.Scene {
         else if (ev.text === 'bridge_part') {
           sfx.locked();
           app.toast('Cầu gãy — cần bộ phận cầu phát sáng (nằm ở nhánh khác).', 'warn');
+        } else if (ev.text === 'fake_clue') {
+          // US-M4SWAMP-21: E vào dấu giả — icon trước, chữ ngắn; đọc to nếu bật "Đọc to".
+          sfx.locked();
+          app.toast(FAKE_CLUE.text, 'warn');
+          const st = app.store.get().settings;
+          if (shouldAutoRead({ readAloud: !!st.readAloud, status: speech.status, unlocked: speech.unlocked })) speech.speak(FAKE_CLUE.speak);
         } else if (ev.text === 'cart_stuck') app.toast('Xe vào nhánh cụt — đổi bộ ghi rồi bấm nút lime để xe về đầu ray.', 'info');
         break;
       case 'enemyAttack':

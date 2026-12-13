@@ -12,3 +12,4 @@ import './rotroom';
 import './minecart';
 import './layers';
 import './cartrun';
+import './valve';
