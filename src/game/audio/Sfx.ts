@@ -96,6 +96,13 @@ export class Sfx {
   sparkle() {
     [1320, 1760, 2350].forEach((f, i) => this.tone(f, 0.12, 'sine', f * 1.2, i * 0.05, 0.04));
   }
+  /** Chuông ngân (US-M4CASTLE-19: Đèn Trụ cuối thắp — 5 tiếng). */
+  bell(notes: readonly { freq: number; delay: number }[]) {
+    for (const n of notes) {
+      this.tone(n.freq, 0.9, 'sine', n.freq * 0.995, n.delay, 0.06);
+      this.tone(n.freq * 2.01, 0.5, 'triangle', undefined, n.delay, 0.02);
+    }
+  }
   /** Đợt 1A: nhặt Pin kỹ năng. */
   charge() {
     this.tone(330, 0.3, 'sawtooth', 1320, 0, 0.035);

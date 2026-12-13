@@ -47,7 +47,7 @@ import { MineView } from '../view/MineView';
 import { SwampView } from '../view/SwampView';
 import { PartyMarks } from '../view/partyMarks';
 import { RaceView } from '../view/RaceView';
-import { purifyBursts, purifyToast } from '../view/bossPurify';
+import { PILLAR_BELL, purifyBursts, purifyToast } from '../view/bossPurify';
 import { clearCartLane } from '@/app/raceStore';
 
 export interface MazeSceneData {
@@ -937,6 +937,21 @@ export class MazeScene extends Phaser.Scene {
           fx.burst(ev.x + ev.dir.x * len, ev.y + ev.dir.y * len, 0x2de2ff, 10);
           this.tweens.add({ targets: g, alpha: 0, duration: 300, onComplete: () => g.destroy() });
           this.shake(150, 0.004);
+        } else if (ev.fx === 'breath' && ev.dir) {
+          // S5-b CASTLE-16: Hơi Thở Nhật Quang — nón cam cháy giữ 0,8 s (BUG-L7-01).
+          const g = this.add.graphics().setDepth(DEPTH.fx);
+          const r = ev.radius ?? 5 * 64;
+          const a = Math.atan2(ev.dir.y, ev.dir.x);
+          const half = (25 * Math.PI) / 180;
+          g.fillStyle(0xff9a3c, 0.55).slice(ev.x, ev.y, r, a - half, a + half, false).fillPath();
+          g.fillStyle(0xfff4c2, 0.5).slice(ev.x, ev.y, r * 0.6, a - half * 0.6, a + half * 0.6, false).fillPath();
+          this.tweens.add({ targets: g, alpha: 0, duration: 800, ease: 'Quad.easeIn', onComplete: () => g.destroy() });
+          this.shake(150, 0.004);
+        } else if (ev.fx === 'pillar_lit') {
+          // S5-b CASTLE-19: Đèn Trụ cuối thắp lại, chuông ngân 5 tiếng.
+          fx.burst(ev.x, ev.y, 0xfff4c2, 28);
+          fx.burst(ev.x, ev.y, 0x2de2ff, 12);
+          sfx.bell(PILLAR_BELL);
         } else if (ev.fx === 'cart_go') sfx.door();
         else if (ev.fx === 'cart_hit') {
           fx.burst(ev.x, ev.y, 0xffd23f, 24);

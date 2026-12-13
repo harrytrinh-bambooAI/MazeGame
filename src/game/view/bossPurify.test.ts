@@ -1,7 +1,7 @@
 // S2-b · US-M4MINE-18 phần hiển thị: cua được thanh tẩy đổi màu cyan (vỏ tím, mắt đỏ → cyan) + lời báo theo boss.
 import { describe, expect, it } from 'vitest';
-import { CRYSTAL_CRAB, GIANT_MUSHROOM } from '@/sim/boss/regionBosses';
-import { bossViewTint, purifyBursts, purifyToast } from './bossPurify';
+import { CRYSTAL_CRAB, ECLIPSE_DRAGON, GIANT_MUSHROOM } from '@/sim/boss/regionBosses';
+import { PILLAR_BELL, bossViewTint, purifyBursts, purifyToast } from './bossPurify';
 
 const isCyan = (c: number) => {
   const r = (c >> 16) & 0xff;
@@ -54,5 +54,27 @@ describe('thanh tẩy nấm (SWAMP-18, hiển thị)', () => {
     expect(t).toContain('cầu');
     expect(t).toContain('lọc sương');
     expect(t).not.toContain('Gấu');
+  });
+});
+
+describe('thanh tẩy rồng (CASTLE-19, hiển thị)', () => {
+  it('TC-M4CASTLE-19-1 rồng HP về 0 → mặt trời #FFF4C2 bừng; còn sống giữ màu art', () => {
+    expect(bossViewTint(ECLIPSE_DRAGON, true, true)).toBeNull();
+    expect(bossViewTint(ECLIPSE_DRAGON, false, true)).toBe(0xfff4c2);
+  });
+
+  it('TC-M4CASTLE-19-1 hạt thanh tẩy: vàng mặt trời + cyan (mắt → cyan); lời báo cúi chào, thắp Đèn Trụ', () => {
+    const b = purifyBursts('eclipse_dragon');
+    expect(b.map((x) => x.color)).toContain(0xfff4c2);
+    expect(b.some((x) => isCyan(x.color))).toBe(true);
+    const t = purifyToast('eclipse_dragon', 'Rồng Vành Nhật Thực');
+    expect(t).toContain('Đèn Trụ');
+    expect(t).toContain('cúi chào');
+    expect(t).not.toContain('Gấu');
+  });
+
+  it('TC-M4CASTLE-19-2 chuông Đèn Trụ ngân đúng 5 tiếng, lần lượt', () => {
+    expect(PILLAR_BELL).toHaveLength(5);
+    for (let i = 1; i < 5; i++) expect(PILLAR_BELL[i]!.delay).toBeGreaterThan(PILLAR_BELL[i - 1]!.delay);
   });
 });

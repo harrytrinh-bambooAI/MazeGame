@@ -27,7 +27,7 @@ export const MECH_KNIGHT: PatternBossDef = {
   walkSpeed: 80, telegraphMs: 1000, lungeSpeed: 500, slamRadius: 192, rainCount: [3, 4], rainRadius: 56, beamWidth: 60, openMs: 2000,
 };
 export const ECLIPSE_DRAGON: PatternBossDef = {
-  ...COMMON, id: 'eclipse_dragon', atlas: 'boss_eclipse_dragon', name: 'Rồng Vành Nhật Thực', regionId: 'sun_moon_castle', tint: 0xffd23f, radius: 46, scale: 2.1,
+  ...COMMON, id: 'eclipse_dragon', atlas: 'boss_eclipse_dragon', name: 'Rồng Vành Nhật Thực', regionId: 'sun_moon_castle', tint: 0xffd23f, purifyTint: 0xfff4c2, radius: 46, scale: 2.1,
   hp: { base: 1600, perLevel: 180 }, atk: { base: 26, perLevel: 3.4 }, def: { base: 16, perLevel: 2 },
   phases: [0.7, 0.35], moves: [['breath', 'tail', 'breath'], ['sky', 'sky', 'breath'], ['ebeam']], closeMove: 'tail',
   walkSpeed: 75, telegraphMs: 1000, lungeSpeed: 520, slamRadius: 112, rainCount: [4, 5], rainRadius: 60, beamWidth: 64, openMs: 2400,

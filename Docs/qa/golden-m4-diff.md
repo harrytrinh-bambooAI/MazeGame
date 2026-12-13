@@ -1,4 +1,4 @@
-Phiên bản: v1.05 · 2026-12-13
+Phiên bản: v1.06 · 2026-12-13
 
 # Báo cáo khác biệt golden M4 (PD-418)
 
@@ -85,9 +85,23 @@ Lý do / story đã duyệt / Ben soát / dòng PD: S4-d Will (FE-1) · US-M4GEA
 
 Lý do / story đã duyệt / Ben soát / dòng PD: S3-b (Sven) US-M4SWAMP-18 — hạ nấm thì "cầu tiếp theo tự nối": 3 ô nước giữa 2 đoạn cầu thành sàn (1 sự kiện `bossFx` `bridge_next` mới, +1), bé đi thẳng ra lối thoát nên nhịp tới lối thoát đổi (`exitReached` 166 → 161, lệch 3 mốc cuối từ mốc 57 — sau khi hạ boss); trước khi hạ boss không đổi gì · Ben soát: ĐẠT 13/12 (Ben TL-1) — chạy lại kịch bản trên code đã gộp: `bossDefeated` + `bridge_next` cùng tick 8593 (mốc 57 = mốc lệch đầu tiên), 57 mốc trước trùng y hệt; `ticks` giữ nguyên, chỉ `bossFx` +1 và `exitReached` đổi; mushroom.ts chỉ thêm `onDefeated` (nối ô nước giữa 2 đoạn cầu, không rng) + sương tắt khi boss đã hạ; lock + scenarios.ts 0 diff, 31 kịch bản còn lại y hệt · dòng PD: PD-437
 
+## 2026-12-13 20:51 · golden:update-m4 boss-castle-ranger boss-castle-guardian-hard
+
+- `boss-castle-ranger`: 3 trường đổi
+  - hashes: 60 mốc → 60 mốc, lệch 59 mốc, đầu tiên mốc 1
+  - final: bcacddb7 → e4ec1a16
+  - summary.events.bossFx: 51 → 52
+- `boss-castle-guardian-hard`: 3 trường đổi
+  - hashes: 60 mốc → 60 mốc, lệch 59 mốc, đầu tiên mốc 1
+  - final: 91d836ef → 880b37f6
+  - summary.events.bossFx: 65 → 66
+
+Lý do / story đã duyệt / Ben soát / dòng PD: S5-b US-M4CASTLE-16 (nón Hơi Thở giữ 0,8 s, BUG-L7-01: vùng cam còn 0,8 s nên bot né khác → lệch từ mốc 1) + US-M4CASTLE-19 (thanh tẩy: +1 bossFx `pillar_lit` Đèn Trụ cuối thắp); số khung không đổi, frozen không đổi · Ben soát: _(chờ)_ · PD: _(chờ)_
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.06 | 2026-12-13 | Mục S5-b boss-castle-ranger + boss-castle-guardian-hard (nón hơi thở giữ 0,8 s, Đèn Trụ thắp; CASTLE-16/19) | Sven (FE-4) |
 | v1.05 | 2026-12-13 | Gộp S3-b: điền "Ben soát" + PD-437 cho mục boss-swamp-mage | Ben (TL-1) |
 | v1.04 | 2026-12-13 | Mục S3-b boss-swamp-mage (cầu tiếp theo tự nối, SWAMP-18) | Sven (FE-4) |
 | v1.03 | 2026-12-13 | Gộp S4-d: điền "Ben soát" + PD-436 cho mục citadel | Ben (TL-1) |
