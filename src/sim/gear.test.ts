@@ -5,6 +5,7 @@ import { Bot } from './bot';
 import { generateMaze } from './maze/generate';
 import { REGION_MAZE_PARAMS } from './maze/params';
 import { gearPhase } from './mechanisms/gear';
+import { Tile } from './grid';
 import { World } from './world';
 
 const content = getContent();
@@ -60,4 +61,143 @@ describe('Thành Cổ · tường đổi chỗ', () => {
       expect(done, seed).toBe(true);
     }
   }, 300_000); // 3 mê cung lớn chơi bằng bot — chậm khi chạy song song
+});
+
+// ---------------------------------------------------------------- Lô 5 (Docs/qa/AUTOMATION-PLAN.md) · cơ chế Thành Cổ theo AC-M4GEAR (AC-M4.md v1.02)
+// Lệch AC / thiếu tính năng → it.fails + "BUG?" (không sửa game).
+const STILL5 = { mx: 0, my: 0, attack: false, interact: false };
+const S5 = REGION_MAZE_PARAMS.gear_citadel!.cellSize;
+/** Nhóm quái thường (không thuộc nhiệm vụ) theo ô lớn của mê cung. */
+function groups(g: ReturnType<typeof gen>) {
+  const m = new Map<string, string[]>();
+  for (const s of g.level.spawns) {
+    if (s.kind !== 'enemy' || s.questId) continue;
+    const k = `${Math.floor((s.tx - 1) / S5)},${Math.floor((s.ty - 1) / S5)}`;
+    m.set(k, [...(m.get(k) ?? []), s.enemyId!]);
+  }
+  return [...m.values()];
+}
+
+describe('Lô 5 · cơ chế Thành Cổ', () => {
+  it('TC-M4GEAR-03-2 · mọi trạng thái tường đổi chỗ (pha 0–8 s, kể cả mọi tường cùng đóng): lối vào trạm sạc không bị chặn', () => {
+    let safes = 0;
+    for (let i = 0; i < 60; i++) {
+      const g = gen(`gs-${i}`);
+      const grid = g.level.grid;
+      const walls = g.level.spawns.filter((s) => s.kind === 'gwall');
+      const gw = new Set(walls.map((s) => `${s.tx},${s.ty}`));
+      for (const sf of g.level.spawns.filter((s) => s.kind === 'safe')) {
+        safes++;
+        // Trạm sạc và 8 ô quanh nó không bao giờ là tường đổi chỗ.
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) expect(gw.has(`${sf.tx + dx},${sf.ty + dy}`), `seed ${i} trạm (${sf.tx},${sf.ty})`).toBe(false);
+        // Mọi pha (và trường hợp xấu nhất: mọi tường cùng đóng): trạm vẫn có ô nền kề để bước vào.
+        for (const t of [0, 2000, 4000, 4500, 5000, 6000, 7000, 'all'] as const) {
+          const closed = (x: number, y: number) => gw.has(`${x},${y}`) && (t === 'all' || gearPhase(t, Number(walls.find((s) => s.tx === x && s.ty === y)!.data?.phase ?? 0)) === 'closed');
+          const open = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => grid.tiles[(sf.ty + dy!) * grid.w + sf.tx + dx!] !== Tile.Wall && !closed(sf.tx + dx!, sf.ty + dy!));
+          expect(open, `seed ${i} pha ${t}`).toBe(true);
+        }
+      }
+    }
+    expect(safes).toBeGreaterThan(60);
+  });
+
+  it('TC-M4GEAR-06-2 · đi ngược băng chuyền: vẫn tiến được nhưng chậm hơn tốc độ nền', () => {
+    let seed = 0;
+    let g = gen(`gc-${seed}`);
+    const belt = () => g.level.spawns.find((s) => s.kind === 'conveyor' && Number(s.data?.dx ?? 0) !== 0);
+    while (!belt() && seed < 40) g = gen(`gc-${++seed}`);
+    const b = belt()!;
+    expect(b).toBeDefined();
+    const dx = Number(b.data!.dx);
+    // Ô cuối băng (theo chiều đẩy) → đi ngược về đầu băng.
+    const run = g.level.spawns.filter((s) => s.kind === 'conveyor' && s.ty === b.ty && Number(s.data?.dx) === dx).map((s) => s.tx);
+    const endTx = dx > 0 ? Math.max(...run) : Math.min(...run);
+    const w = new World(g.level, content, { seed: 's', heroStats: baseStats(content.classes.get('guardian')!, content.progression, 35) });
+    w.enemies.length = 0;
+    w.hero.hp = w.hero.maxHp = 1e7;
+    w.hero.pos = { x: endTx * 64 + 32, y: b.ty * 64 + 32 };
+    const x0 = w.hero.pos.x;
+    const frames = 15;
+    for (let i = 0; i < frames; i++) w.step({ ...STILL5, mx: -dx });
+    const moved = (w.hero.pos.x - x0) * -dx; // quãng tiến ngược chiều đẩy
+    const base = (w.hero.speed * frames) / 60;
+    expect(moved).toBeGreaterThan(0);
+    expect(moved).toBeLessThan(base * 0.9);
+  });
+
+  // BUG? AC-M4GEAR-06-3: chưa có hộp đẩy trên băng chuyền / công tắc đè (conveyor.ts chỉ đẩy anh hùng).
+  it.fails('TC-M4GEAR-06-3 · BUG? hộp trên băng chuyền tới công tắc → công tắc bị đè, cửa liên kết mở', () => {
+    const kinds = new Set<string>();
+    for (let i = 0; i < 30; i++) for (const s of gen(`gx-${i}`).level.spawns) kinds.add(s.kind);
+    expect([...kinds].some((k) => /box|crate|plate/.test(k))).toBe(true);
+  });
+
+  /** Đọc mốc chớp vàng trên bản đồ nhỏ của tường đổi chỗ (đề xuất: `walls[i].flashUntil`, ms thời gian sim). */
+  function flashAfterShift() {
+    const g = gen('gw-t');
+    const w = new World(g.level, content, { seed: 's', heroStats: baseStats(content.classes.get('guardian')!, content.progression, 35) });
+    w.enemies.length = 0;
+    w.hero.pos = { x: 2 * 64 + 32, y: 2 * 64 + 32 };
+    const gear = w.mechs.find((m) => m.id === 'gear')!.inst as unknown as { walls: { closed: boolean; flashUntil?: unknown }[] };
+    let shiftAt = -1;
+    for (let i = 0; i < 60 * 9 && shiftAt < 0; i++) {
+      w.step(STILL5);
+      if (gear.walls.some((c) => c.closed)) shiftAt = w.time;
+    }
+    expect(shiftAt).toBeGreaterThan(0);
+    const wall = gear.walls.find((c) => c.closed)!;
+    return { w, wall, shiftAt };
+  }
+
+  // BUG? AC-M4GEAR-08-1/08-2: chưa có trạng thái "đoạn vừa đổi chớp vàng 2,0 s" (HudScene.updateMinimap chỉ tô tường/sàn).
+  // Kiểm ở mức sim thay e2e (brief Lô 5: không e2e) — khi Dev thêm hook thì nối e2e `__mca.minimapFlash()`.
+  it.fails('TC-M4GEAR-08-1 · BUG? tường vừa đổi chỗ → đoạn đó chớp vàng 2,0 s trên bản đồ nhỏ', () => {
+    const { wall, shiftAt } = flashAfterShift();
+    expect(typeof wall.flashUntil).toBe('number');
+    expect(Math.abs((wall.flashUntil as number) - shiftAt - 2000)).toBeLessThanOrEqual(20);
+  });
+
+  it.fails('TC-M4GEAR-08-2 · BUG? hết 2,0 s → đoạn tường về màu thường', () => {
+    const { w, wall, shiftAt } = flashAfterShift();
+    expect(typeof wall.flashUntil).toBe('number');
+    while (w.time < shiftAt + 2050) w.step(STILL5);
+    expect(w.time).toBeGreaterThanOrEqual(wall.flashUntil as number);
+  });
+
+  // BUG? AC-M4GEAR-14-1 "quái ngoài phòng xoay": bộ sinh vẫn đặt quái trong ô phòng xoay, kể cả trên đĩa 3×3
+  // (đo 60 seed: 29 quái trên đĩa / 119 phòng). Ô 5×5 = đĩa + hành lang vào + ngăn rương (regions.ts, phòng xoay).
+  it.fails('TC-M4GEAR-14-1 · BUG? quái không sinh trong phòng xoay (ô 5×5 quanh tâm đĩa)', () => {
+    let rooms = 0;
+    for (let i = 0; i < 60; i++) {
+      const g = gen(`gq-${i}`);
+      for (const r of g.level.spawns.filter((s) => s.kind === 'rroom')) {
+        rooms++;
+        const inside = g.level.spawns.filter((s) => s.kind === 'enemy' && Math.abs(s.tx - r.tx) <= 2 && Math.abs(s.ty - r.ty) <= 2);
+        expect(inside, `seed ${i}`).toEqual([]);
+      }
+    }
+    expect(rooms).toBeGreaterThan(0);
+  });
+
+  // BUG? AC-M4GEAR-14-1 (Trung bình): nhóm 2–3 quái, mỗi nhóm 1 loại báo trước. Code: groupSize [2, 4], mỗi con chọn loại ngẫu nhiên.
+  // (Phần "bẫy và đòn quái không trùng nhịp" chưa đo — cần trace nhịp bẫy piston × đòn quái.)
+  it.fails('TC-M4GEAR-14-1 · BUG? độ khó Trung bình: mỗi nhóm 2–3 quái, cùng 1 loại', () => {
+    for (let i = 0; i < 30; i++)
+      for (const grp of groups(gen(`gq-${i}`))) {
+        expect(grp.length, `seed ${i}`).toBeLessThanOrEqual(3);
+        expect(new Set(grp).size, `seed ${i} ${grp.join('+')}`).toBe(1);
+      }
+  });
+
+  // BUG? AC-M4GEAR-14-2: bộ sinh mê cung chưa có độ khó (MazeGenOptions không có difficulty) → Khó/Rất khó không đổi phối quái.
+  it.fails('TC-M4GEAR-14-2 · BUG? Khó: Thợ luôn đi kèm Khiên; Rất khó: nhóm có Đội Trưởng (tinh anh) đi cùng Khiên', () => {
+    const genD = (seed: string, difficulty: string) =>
+      generateMaze({ id: seed, regionId: 'gear_citadel', seed, level: 35, params: REGION_MAZE_PARAMS.gear_citadel!, difficulty } as Parameters<typeof generateMaze>[0]);
+    for (let i = 0; i < 30; i++) {
+      for (const grp of groups(genD(`gd-${i}`, 'hard'))) if (grp.includes('tho_van_oc')) expect(grp, `hard seed ${i}`).toContain('linh_khien');
+      const vh = genD(`gd-${i}`, 'very_hard');
+      expect(vh.level.spawns.some((s) => s.kind === 'enemy' && s.elite && s.enemyId === 'linh_cot'), `very_hard seed ${i}`).toBe(true);
+    }
+  });
+
 });
