@@ -171,10 +171,8 @@ export interface WorldOptions {
 
 const INTERACT_RANGE = TILE * 0.95;
 
-/** Một đòn boss tối đa bằng tỉ lệ này của máu tối đa bé (PD-402). */
+/** Một đòn boss tối đa bằng tỉ lệ này của máu tối đa bé (PD-402). Vùng áp trần: cờ `bossHitCap` trong regions.json (Đầm/Thành/Lâu Đài; Rừng/Mỏ không áp, giữ golden n=1). */
 export const BOSS_MAX_HIT_PCT = 0.5;
-/** Vùng áp trần (PD-402: boss Đầm/Thành/Lâu Đài; Rừng/Mỏ ở cấp vùng đã dưới trần nên không áp, giữ golden n=1). */
-export const BOSS_HIT_CAP_REGIONS: ReadonlySet<string> = new Set(['mist_swamp', 'gear_citadel', 'sun_moon_castle']);
 
 export class World {
   readonly grid: Grid;
@@ -1576,7 +1574,7 @@ export class World {
     // Bảo hiểm "không ai bị một phát" (đội ≥ 2): một đòn tối đa `maxHitPct` máu tối đa của người bị đánh. n = 1: 1 = tắt.
     if (this.scale.maxHitPct < 1) dmg = Math.min(dmg, Math.max(1, Math.round(h.maxHp * this.scale.maxHitPct)));
     // Trần đòn boss (PD-402, BUG-T-02): bé tay trắng ở cấp vùng chịu ≥ 2 đòn; đồ chuẩn (13–19%/đòn) không chạm trần.
-    if (this.bossTurn && BOSS_HIT_CAP_REGIONS.has(this.level.regionId ?? '')) dmg = Math.min(dmg, Math.max(1, Math.floor(h.maxHp * BOSS_MAX_HIT_PCT)));
+    if (this.bossTurn && this.content.regionById.get(this.level.regionId ?? '')?.bossHitCap) dmg = Math.min(dmg, Math.max(1, Math.floor(h.maxHp * BOSS_MAX_HIT_PCT)));
     h.hp = Math.max(this.godMode ? 1 : 0, h.hp - dmg);
     this.emit({ type: 'heroHurt', damage: dmg, x: h.pos.x, y: h.pos.y, seat: h.seat });
     // Chịu đòn thật → bật khiên định kỳ (nếu đã hồi), giữ combat.gear.shieldMs.

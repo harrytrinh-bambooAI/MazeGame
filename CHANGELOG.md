@@ -4,6 +4,11 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Tài liệu: PO chốt 6 mốc thời gian báo trước đòn quái theo game (giữ nguyên dấu vân tay mô phỏng).
+- Nội bộ: danh sách vùng có trần đòn boss (Đầm, Thành Cổ, Lâu Đài) chuyển sang dữ liệu vùng; cách chơi không đổi.
+- Tài liệu: 11 ca kiểm thử Lô 8 chuyển sang tự động; ghi 2 lỗi nghi ngờ: cứu Thợ mỏ Đá và Ốc Vít chưa ghi nhận "đã cứu".
+- Kiểm thử: test tự động Lô 8 cho cứu NPC vùng, công cụ phát hành (kiểm trước phát hành, ghi chú phát hành, tăng phiên bản) và ranh giới lớp; thêm bài e2e tiến trình (chưa chạy).
+- Tài liệu: 16 ca kiểm thử Lâu Đài Nhật–Nguyệt chuyển sang chạy tự động (9 ca ghi lỗi nghi ngờ chờ xem).
+- Kiểm thử: test tự động Lâu Đài Nhật–Nguyệt (rồng 3 pha, ngày/đêm, quái, nhiệm vụ); phát hiện rồng không bao giờ quật đuôi khi bé đứng sau lưng.
 - Kiểm thử: chạy 59 test case tự động còn tồn (58 đạt); tỉ lệ đã test lên 59,6%.
 - Kiểm thử: thêm 16 lỗi tìm được nhờ test tự động Mỏ, Đầm, Thành Cổ vào bảng lỗi chung.
 - Tài liệu: quyết định giữ nguyên việc quái báo trước đòn sớm đầu màn (lỗi nhỏ đã biết).
