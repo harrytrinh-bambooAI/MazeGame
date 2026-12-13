@@ -171,6 +171,8 @@ export interface WorldOptions {
 
 const INTERACT_RANGE = TILE * 0.95;
 
+/** Còi xe mỏ vừa sửa trước khi chạy (ms): ≥ 1 s như AC-M4MINE-03-3 (báo trước, xe không gây sát thương). */
+export const REPAIR_CART_HORN_MS = 1000;
 /** Một đòn boss tối đa bằng tỉ lệ này của máu tối đa bé (PD-402). Vùng áp trần: cờ `bossHitCap` trong regions.json (Đầm/Thành/Lâu Đài; Rừng/Mỏ không áp, giữ golden n=1). */
 export const BOSS_MAX_HIT_PCT = 0.5;
 
@@ -225,6 +227,8 @@ export class World {
   readonly supplies: Spawn[] = [];
   /** Xe hộ tống của nhiệm vụ cốt truyện (bất tử, theo người chơi khi ở gần, chờ khi xa). */
   cart: { pos: Vec; prev: Vec; spawn: Spawn } | null = null;
+  /** US-M4MINE-21: xe mỏ vừa sửa xong đang hú còi, chạy lúc `at` (ms). Chỉ phát sự kiện, không lưu giữa màn. */
+  private repairCartGo: { at: number; x: number; y: number } | null = null;
   private readonly stops: Spawn[] = [];
   /** Vùng làm chậm quái (kỹ năng gói II) và các đợt đòn đang chờ (gói III). */
   readonly slowZones: { x: number; y: number; r: number; until: number; mul: number }[] = [];
@@ -705,6 +709,7 @@ export class World {
     this.updateHeroShots(dt);
     this.updateTraps();
     this.updateCart(dt);
+    this.updateRepairCart();
     this.updateSpawners();
     this.updateStrikes();
     this.updateVision();
@@ -1976,9 +1981,25 @@ export class World {
       if (g && this.quests.filter((x) => x.group?.id === g.id).every(isComplete)) {
         this.emit({ type: 'questComplete', questId: g.id, templateId: g.templateId, difficulty: q.difficulty, name: q.name, seat, credit: this.creditSeats(at ?? this.heroes[Math.max(0, seat)]!.pos, seat) });
       }
+      this.repairCartStart(q, at);
       this.unlockStages();
       if (q.storyId && this.quests.filter((x) => x.storyId === q.storyId).every(isComplete)) this.emit({ type: 'storyComplete', storyId: q.storyId });
     } else this.emit({ type: 'questProgress', questId: q.id, progress: q.progress, target: q.target, step: q.step, seat });
+  }
+
+  /** US-M4MINE-21 (BUG-L2-09): vùng có cờ `repairCart`, bước "lắp bộ phận" (mark bridge) của hợp đồng Sửa xong → xe mỏ hú còi rồi chạy trên ray. */
+  private repairCartStart(q: QuestState, at?: Vec) {
+    if (q.group?.templateId !== 'repair' || q.mark !== 'bridge' || !this.content.regionById.get(this.level.regionId ?? '')?.repairCart) return;
+    const p = at ?? this.hero.pos;
+    this.emit({ type: 'bossFx', fx: 'cart_horn', x: p.x, y: p.y });
+    this.repairCartGo = { at: this.time + REPAIR_CART_HORN_MS, x: p.x, y: p.y };
+  }
+
+  private updateRepairCart() {
+    const c = this.repairCartGo;
+    if (!c || this.time < c.at) return;
+    this.repairCartGo = null;
+    this.emit({ type: 'bossFx', fx: 'cart_go', x: c.x, y: c.y });
   }
 
   /** Xe hộ tống: theo người chơi khi cách 2–9 ô (đường đi thật), chờ khi xa hoặc khi bước còn khóa; qua điểm dừng thì ghi nhận. */

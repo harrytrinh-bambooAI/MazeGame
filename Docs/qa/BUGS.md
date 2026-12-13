@@ -1,5 +1,5 @@
 # BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
-Phiên bản: v1.04 · 2026-12-13 · Anna (QT-2)
+Phiên bản: v1.05 · 2026-12-13 · Anna (QT-2); Hank (FE-2)
 
 Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
 
@@ -69,7 +69,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 | BUG-L2-06 | Low | Chưa làm (US Dở) | Chưa có quái theo độ khó (Trụ sau cửa pha lê ở Khó, Thạch Anh Tím + Tinh Thể ở Rất khó). US-M4MINE-13 đang Chưa | TC-M4MINE-13-2 (crystal.test.ts) | test tự động Lô 2 · Sven | Backlog US |
 | BUG-L2-07 | Low | Lệch AC | Mưa Pha Lê của Cua báo trước 900 ms (telegraphMs), AC 1,0 s: sửa game hay sửa AC | TC-M4MINE-16-3 (crab.test.ts) | test tự động Lô 2 · Sven | Mở · cần PD |
 | BUG-L2-08 | Low | Chưa làm (US Dở) | Hạ Cua xong, về làng không thấy cua làm máy đào (Gấu Rêu có, Cua chưa). US-M4MINE-18 đang Dở | TC-M4MINE-18-2 (crab.test.ts) | test tự động Lô 2 · Sven | Backlog US |
-| BUG-L2-09 | Medium | Lỗi code | Sửa xe mỏ: lắp bộ phận xong xe không chạy (bước lắp chỉ là điểm tương tác, chưa nối xe). US-M4MINE-21 đang Dở | TC-M4MINE-21-1 (mineQuests.test.ts) | test tự động Lô 2 · Sven | Mở · Dev |
+| BUG-L2-09 | Medium | Lỗi code | Sửa xe mỏ: lắp bộ phận xong xe không chạy (bước lắp chỉ là điểm tương tác, chưa nối xe). US-M4MINE-21 đang Dở | TC-M4MINE-21-1 (mineQuests.test.ts) | test tự động Lô 2 · Sven | Đã sửa · Hank S2-c · feat/m4-s2c-mine-quests (còi 1 s rồi xe chạy; hình xe chạy: nợ Will) |
 
 ## 5. Lô 3 test tự động (nguồn: test tự động Lô 3 · Mason, nhánh origin/test/auto-lot3)
 
@@ -156,6 +156,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-13 | BUG-L2-09 → Đã sửa (S2-c) | Hank (FE-2) |
 | v1.04 | 2026-12-13 | Thêm mục 7 (Lô 4: BUG-L4-01..08), 8 (Lô 6: BUG-L6-01..05), 9 (Lô 7: BUG-L7-01..09, có 1 High), 10 (Lô 8: BUG-L8-01..02) | Anna (QT-2) |
 | v1.03 | 2026-12-13 | Thêm mục 5 (Lô 3: BUG-L3-01..07) và mục 6 (Lô 5: BUG-L5-01..09); BUG-A-03 → Đã biết · Won't fix (PD-411, Harry 13/12) | Anna (QT-2) |
 | v1.02 | 2026-12-13 | Thêm mục 4: 9 lỗi Lô 2 test tự động BUG-L2-01..09 | June (QT-4) |

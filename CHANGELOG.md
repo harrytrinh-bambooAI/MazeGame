@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Mỏ Pha Lê: nhiệm vụ Sửa xe mỏ — lắp đủ bộ phận thì xe hú còi 1 giây rồi chạy trên ray (trước đây lắp xong xe không chạy); nhiệm vụ Tìm chìa ở Mỏ gọi đúng tên "chìa khóa pha lê".
 - Thiết kế: ghi chú chi tiết cho 15 phần chưa làm của Vùng 2–5 (đèn hầm, máy khoan, van, nút đặt lại gương, cảnh báo bộ…) để Dev làm không phải đoán.
 - Nội bộ: tách mã đòn đánh quái vùng 2–5 thành từng tệp theo vùng (Mỏ, Đầm, Thành Cổ, Lâu Đài); trò chơi không đổi gì.
 - Kiểm thử: thêm 6 test case cho gói kỹ năng cấp 20/40/50 (3 story xuyên vùng còn thiếu).

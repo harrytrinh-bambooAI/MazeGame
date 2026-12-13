@@ -5,7 +5,7 @@ import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
 import { petStage } from '@/domain/album';
 import { lockedSkillHint, skillsFor } from '@/domain/character/skills';
-import { regionKeyName } from '@/domain/regionKeys';
+import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { HeroWeapon } from '@/sim/hero';
 import type { Pet } from '@/sim/pet';
@@ -807,14 +807,18 @@ export class MazeScene extends Phaser.Scene {
         if (ev.step.startsWith('Sai thứ tự')) {
           sfx.locked();
           app.toast(ev.step, 'warn');
-        } else app.toast(`${this.world.quests.find((q) => q.id === ev.questId)?.name}: ${ev.progress}/${ev.target}`, 'info');
+        } else {
+          const pq = this.world.quests.find((q) => q.id === ev.questId);
+          app.toast(`${pq ? questKeyText(pq.name, pq.group?.templateId, this.world.level.regionId) : ''}: ${ev.progress}/${ev.target}`, 'info');
+        }
         break;
       case 'questComplete':
         sfx.win();
         this.levelView.questDoneAll(this.world.questDone);
         // Bước của nhiệm vụ cốt truyện: thưởng nhận một lần khi xong cả nhiệm vụ (storyComplete).
         if (ev.storyId || ev.stepOf) {
-          app.toast(`✓ ${this.world.quests.find((q) => q.id === ev.questId)?.goal ?? ev.name}`, 'info');
+          const sq = this.world.quests.find((q) => q.id === ev.questId);
+          app.toast(`✓ ${sq ? questKeyText(sq.goal, sq.group?.templateId, this.world.level.regionId) : ev.name}`, 'info');
           break;
         }
         if (!this.credited(ev.credit)) {

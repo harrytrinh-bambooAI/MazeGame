@@ -11,3 +11,10 @@ const KEYS: Record<string, string> = {
 
 /** Tên chìa của vùng (vùng lạ → "chìa khóa"). */
 export const regionKeyName = (regionId: string | null | undefined): string => KEYS[regionId ?? ''] ?? 'chìa khóa';
+
+/**
+ * Chữ của hợp đồng Tìm chìa (`find_key`, US-M4MINE-19) theo vùng (PD-408): "chìa" / "chìa khóa" → tên chìa của vùng,
+ * vd Mỏ "Tìm chìa ở hai nhánh" → "Tìm chìa khóa pha lê ở hai nhánh". Mẫu khác giữ nguyên. Chỉ dùng ở lớp hiển thị.
+ */
+export const questKeyText = (text: string, templateId: string | undefined, regionId: string | null | undefined): string =>
+  templateId === 'find_key' ? text.replace(/chìa( khóa)?/g, regionKeyName(regionId)) : text;
