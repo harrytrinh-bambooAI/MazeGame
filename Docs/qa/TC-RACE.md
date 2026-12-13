@@ -1,5 +1,5 @@
 # TC · RACE · Đợt 2: hợp đồng Nhanh và Đường Đua Ánh Sáng
-Phiên bản: v1.01 · 2026-12-13 · Anna (QT-2); +RACE-07 June (QT-4)
+Phiên bản: v1.02 · 2026-12-13 · Anna (QT-2); +RACE-07 June (QT-4); Lô 1 tự động hoá Mason (FE-3)
 
 | Mã TC | US / AC | Mục đích | Điều kiện trước | Bước | Kết quả mong đợi | Loại | Test tự động | Kết quả gần nhất |
 |---|---|---|---|---|---|---|---|---|
@@ -21,12 +21,12 @@ Phiên bản: v1.01 · 2026-12-13 · Anna (QT-2); +RACE-07 June (QT-4)
 | TC-RACE-07-8 | US-RACE-07 | Đụng đá: còn 35% tốc độ trong 1 s, không mất máu, không thua, đá vỡ | Vào 🛤️; bật bất tử tắt | 1) Đứng yên làn có đá 2) Đụng đá 3) Đo tốc độ sau 1 s | Tốc độ còn 35% trong 1 s rồi chạy lại; hp không đổi; không màn thua; đá vỡ không đụng lần 2; có rung + tiếng "cạch" | Tự động | `src/sim/raceCart.test.ts › đụng đá: tốc độ còn 35 %`; `src/sim/raceCart.test.ts › bé không bấm gì` | TBD · June · chưa chạy |
 | TC-RACE-07-9 | US-RACE-07 | Cụm đá không bao giờ chắn cả 3 làn; đường sau dài hơn | Mọi đường 1–3 của Mỏ Pha Lê | 1) Sinh 3 đường 2) Kiểm từng hàng đá | Luôn còn ≥ 1 làn trống; 3 đường cố định theo (vùng, đường), hợp lệ; đường sau dài hơn; bot né đá về đích cả 3 đường | Tự động | `src/sim/raceCart.test.ts › 3 đường cố định theo (vùng, đường)`; `src/sim/raceCart.test.ts › kịch bản né đá` | TBD · June · chưa chạy |
 | TC-RACE-07-10 | US-RACE-07 | Pha lê: tăng tốc 30% trong 0,7 s + đếm 💎, hiện ở đồng hồ và kết quả | Vào 🛤️ | 1) Đi qua pha lê 2) Xem đồng hồ 3) Về đích xem kết quả | Tăng tốc 30% trong 0,7 s; 💎 tăng ở đồng hồ; bảng kết quả hiện 💎 N; pha lê không trừ giờ | Tự động | `tests/e2e/raceCart.spec.ts › 🛤️ chọn xe mỏ → chạy → đổi làn → về đích → kết quả; lần 2 có bóng ma`; `src/sim/raceCart.test.ts › kịch bản né đá` | TBD · June · chưa chạy |
-| TC-RACE-07-11 | US-RACE-07 | Tốc độ tăng dần 170→300 px/s | Vào 🛤️ đường 3, không đụng đá | 1) Chạy không bấm đổi làn né được 2) Đo tốc độ đầu và cuối | Bắt đầu 170 px/s, tăng +8 px/s², dừng ở 300 px/s | Thiếu | — (chưa có test đo thẳng tốc độ; đề xuất Dev bổ sung `raceCart.test.ts`) | TBD · June · chưa chạy |
+| TC-RACE-07-11 | US-RACE-07 | Tốc độ tăng dần 170→300 px/s | Vào 🛤️ đường 3, không đụng đá | 1) Chạy không bấm đổi làn né được 2) Đo tốc độ đầu và cuối | Bắt đầu 170 px/s, tăng +8 px/s², dừng ở 300 px/s | Tự động | `src/sim/raceCart.test.ts › TC-RACE-07-11: tốc độ xe bắt đầu 170 px/s, tăng +8 px/s², dừng ở 300 px/s` | TBD · June · chưa chạy |
 | TC-RACE-07-12 | US-RACE-07 | Về đích: kết quả, kỷ lục, ★ (3★ ≤ 1,1×, 2★ ≤ 1,3× chuẩn) | Hoàn thành 🛤️ đường 1; 667×375 và 932×430 | 1) Về đích 2) Xem kết quả và chip đường | Bảng kết quả có thời gian 🛤️, 💎, kỷ lục, ★ theo chuẩn (chạy không đụng đá); ★ ghi ở chip đường; không đổi chỉ số/vàng/đồ | Tự động | `tests/e2e/raceCart.spec.ts › 🛤️ chọn xe mỏ → chạy → đổi làn → về đích → kết quả; lần 2 có bóng ma`; `src/sim/raceCart.test.ts › kịch bản né đá` | TBD · June · chưa chạy |
 | TC-RACE-07-13 | US-RACE-07 | Bóng ma lần sau + bản ghi xác định | Đã có kỷ lục 🛤️ | 1) Chạy lần 2 2) So bóng ma với mình | Có bóng ma 👻, đồng hồ hiện kỷ lục; cùng input → cùng hash/thời gian, khác input → khác; nhanh hơn thì thay bóng ma | Tự động | `tests/e2e/raceCart.spec.ts › 🛤️ chọn xe mỏ → chạy → đổi làn → về đích → kết quả; lần 2 có bóng ma`; `src/sim/raceCart.test.ts › bóng ma: cùng input` | TBD · June · chưa chạy |
 | TC-RACE-07-14 | US-RACE-07 | Bot tự chơi (autoplay) về đích 🛤️ | Vào 🛤️; bật bot | 1) Bật autoplay tua ×4 | Về đích, hiện bảng kết quả; hp không đổi | Tự động | `tests/e2e/raceCart.spec.ts › 🛤️ chọn xe mỏ → chạy → đổi làn → về đích → kết quả; lần 2 có bóng ma`; `src/sim/raceCart.test.ts › Bot tự chơi (autoplay)` | TBD · June · chưa chạy |
 | TC-RACE-07-15 | US-RACE-07 | Camera lệch trái để thấy trước đá | Đang chạy 🛤️; 667×375 và 932×430 | 1) Đo vị trí xe trên màn | Xe ở khoảng 21% chiều rộng màn (đường thường 36–44%); thấy đá phía trước đủ xa ở 667 px | Thủ công | — (đo bằng tay theo ảnh `race-cart-run-*.png` ở `OBSERVE-ControlLanRace.md` mục 3) | TBD · June · chưa chạy |
-| TC-RACE-07-16 | US-RACE-07 | Tạm dừng / mở bản đồ xóa hàng lệnh ▲▼ cũ | Đang chạy 🛤️ | 1) Bấm ▲ nhiều lần lúc Tạm dừng hoặc mở bản đồ 2) Tiếp tục | Lệnh làn cũ hơn 300 ms bị bỏ; xe không tự nhảy làn khi tiếp tục | Thiếu | — (logic ở `raceStore.ts` laneQueue, chưa có test; đề xuất Dev bổ sung `raceStore.test.ts`) | TBD · June · chưa chạy |
+| TC-RACE-07-16 | US-RACE-07 | Tạm dừng / mở bản đồ xóa hàng lệnh ▲▼ cũ | Đang chạy 🛤️ | 1) Bấm ▲ nhiều lần lúc Tạm dừng hoặc mở bản đồ 2) Tiếp tục | Lệnh làn cũ hơn 300 ms bị bỏ; xe không tự nhảy làn khi tiếp tục | Tự động | `src/app/raceStore.test.ts › TC-RACE-07-16: bấm ▲ lúc Tạm dừng / mở bản đồ rồi tiếp tục → lệnh cũ hơn 300 ms bị bỏ, xe không tự nhảy làn` | TBD · June · chưa chạy |
 | TC-RACE-07-17 | US-RACE-07 | Không cuộn dọc, nút ≥ 44 px ở hai cỡ màn trong 🛤️ | Mỏ Pha Lê | 1) Mở hộp chọn đường, màn chạy, bảng kết quả ở 667×375 và 932×430 | Không cuộn dọc; nút ≥ 44 px; tôn trọng `--sa-*` | Tự động | `tests/e2e/raceCart.spec.ts › 🛤️ chọn xe mỏ → chạy → đổi làn → về đích → kết quả; lần 2 có bóng ma` (audit hộp chọn, ▲▼, kết quả ở cả hai cỡ) | TBD · June · chưa chạy |
 | TC-RACE-07-18 | US-RACE-07 | Giảm chuyển động: không rung khi đụng đá | Bật Giảm chuyển động trong Cài đặt; vào 🛤️ | 1) Đụng đá | Không rung camera; vẫn có hiệu ứng tối thiểu và tiếng; không ảnh hưởng tốc độ 35% | Thủ công | — | TBD · June · chưa chạy |
 | TC-RACE-07-19 | US-RACE-07 | Xe mỏ câu đố cũ không đổi | Mỏ Pha Lê, mê cung thường có xe mỏ + bộ ghi | 1) Chơi xe mỏ câu đố 2) Chạy lại test cũ | Xe dừng ở nhánh cụt/nút đặt lại/phá đá/choáng quái như trước; n=1 giữ giống từng bit | Tự động | `src/sim/minecart.test.ts › nhánh cụt → xe dừng, nút đặt lại đưa xe về`; `src/sim/minecart.test.ts › bot gạt bộ ghi, đẩy xe, phá đá` | TBD · June · chưa chạy |
@@ -38,11 +38,12 @@ Phiên bản: v1.01 · 2026-12-13 · Anna (QT-2); +RACE-07 June (QT-4)
 - Ca UI ghi hai kích thước 667×375 và 932×430; những ca E2E đã chạy cả hai cỡ trong Playwright (theo PROGRESS.md) được trỏ nguyên.
 - TC chưa chạy ở pha này: Kết quả gần nhất = `TBD · Anna · chưa chạy`. Tester chạy ở pha sau; QC lead duyệt TC.
 - US-RACE-07 (xe mỏ tốc hành) đã có code gộp vào `integrate/0.4.0` nên có TC-RACE-07-x (June, v1.01); US-RACE-08 vẫn Chưa nên chưa có TC. US-BACKLOG còn ghi RACE-07 là Chưa: đề xuất BA đổi sang Xong.
-- TC-RACE-07-x: ca E2E `raceCart.spec.ts` chạy ở hai cỡ 667×375 và 932×430; TC-RACE-07-11 và -16 loại Thiếu (chưa có test tự động) để Dev/QC lead quyết.
+- TC-RACE-07-x: ca E2E `raceCart.spec.ts` chạy ở hai cỡ 667×375 và 932×430; TC-RACE-07-11 và -16 đã có test tự động (Lô 1, v1.02).
 - TC-RACE-05-2 Thủ công: độ dễ của hành lang bẫy với ngón tay 5 tuổi cần máy thật (PROGRESS.md đã ghi mục 'Cần máy thật').
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-13 | Lô 1 tự động hoá — Mason: 2 TC Thiếu → Tự động, trỏ tệp › tên ca (AUTOMATION-PLAN Lô 1) | Mason (FE-3) |
 | v1.01 | 2026-12-13 | +20 TC TC-RACE-07-1…20 (xe mỏ tốc hành); sửa giả định RACE-07/08 | June (QT-4) |
 | v1.00 | 2026-12-13 | Tạo TC nhóm RACE cho P2c | Anna (QT-2) |

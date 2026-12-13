@@ -1,4 +1,5 @@
 import { getContent } from '@/content';
+import { storyFlag } from '../story/story';
 import { lockedSkillHint, pendingRitual, skillsFor } from './skills';
 
 describe('SKILL-01 · kỹ năng theo cấp', () => {
@@ -35,5 +36,45 @@ describe('BUG-J-02 · lời nhắc khi chạm kỹ năng còn khoá', () => {
     const msg = lockedSkillHint(c, 'K', 'ranger', 10, {});
     expect(msg).not.toMatch(/cấp/);
     expect(msg).toContain('K');
+  });
+});
+
+describe('Lô 1 · gói kỹ năng 20/40/50 mở qua nhiệm vụ nghi thức', () => {
+  const c = getContent();
+  const CLASSES = ['guardian', 'ranger', 'mage'] as const;
+  const ritual = (unlock: string) => c.progression.skillUnlocks.find((u) => u.unlock === unlock)!.story!;
+  const PACKS = [
+    { level: 20, unlock: 'pack_1', key: 'K' },
+    { level: 40, unlock: 'pack_2', key: 'L' },
+    { level: 50, unlock: 'pack_3', key: 'SPACE' },
+  ] as const;
+
+  it('TC-M4X-31-1: đạt cấp + xong nhiệm vụ của mốc → gói mở; kỹ năng cốt lõi không cần sách/trang', () => {
+    // Cờ chỉ gồm nhiệm vụ nghi thức đã xong — không có cờ sách / trang kỹ năng.
+    const flags: Record<string, true> = {};
+    for (const p of PACKS) {
+      flags[storyFlag(ritual(p.unlock))] = true;
+      expect(Object.keys(flags).some((f) => f.startsWith('book:') || f.startsWith('page:'))).toBe(false);
+      for (const cls of CLASSES) {
+        const have = skillsFor(c, cls, p.level, flags);
+        expect(have[p.key]?.unlock, `${cls} cấp ${p.level}`).toBe(p.unlock);
+        expect(pendingRitual(c, p.key, cls, p.level, flags)).toBeNull();
+      }
+    }
+    // Kỹ năng cốt lõi (nhập môn cấp 3) có ngay, cờ trống.
+    for (const cls of CLASSES) expect(skillsFor(c, cls, 3, {}).K?.unlock).toBe('skill_k_intro');
+  });
+
+  it('TC-M4X-31-2: đạt cấp nhưng chưa làm nhiệm vụ của mốc → gói chưa mở, có hướng dẫn tên nhiệm vụ', () => {
+    for (const cls of CLASSES)
+      for (const p of PACKS) {
+        // Đã xong nghi thức các mốc trước, chưa xong mốc này.
+        const flags: Record<string, true> = {};
+        for (const q of PACKS) if (q.level < p.level) flags[storyFlag(ritual(q.unlock))] = true;
+        const have = skillsFor(c, cls, p.level, flags);
+        expect(have[p.key]?.unlock, `${cls} cấp ${p.level}`).not.toBe(p.unlock);
+        const hint = pendingRitual(c, p.key, cls, p.level, flags);
+        expect(hint, `${cls} ${p.unlock}`).toBe(c.storyById.get(ritual(p.unlock))!.title);
+      }
   });
 });

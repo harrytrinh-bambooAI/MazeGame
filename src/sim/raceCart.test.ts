@@ -4,7 +4,7 @@ import { referenceHeroStats } from '@/domain/testing/heroes';
 import { isShortRun, raceKey, raceKindOf, raceLevelId, raceMedal, RACE_TRACKS } from '@/domain/race';
 import { Bot } from './bot';
 import { GhostRecorder } from './ghost';
-import { CART, CART_LANES, CARTRUN_ID, type CartRunInstance } from './mechanisms/cartrun';
+import { CART, CART_LANES, CARTRUN_ID, cartBaseSpeed, type CartRunInstance } from './mechanisms/cartrun';
 import { generateRaceTrack } from './maze/race';
 import { resolveLevel } from './resolveLevel';
 import { validateLevel } from './validate';
@@ -176,5 +176,34 @@ describe('B2 · 🛤️ Xe mỏ tốc hành', () => {
     }
     expect(done).toBe(true);
     expect(w.hero.hp).toBe(w.hero.maxHp);
+  });
+
+  it('TC-RACE-07-11: tốc độ xe bắt đầu 170 px/s, tăng +8 px/s², dừng ở 300 px/s', () => {
+    // Công thức gốc.
+    expect([CART.v0, CART.accel, CART.vMax]).toEqual([170, 8, 300]);
+    expect(cartBaseSpeed(0)).toBe(170);
+    expect(cartBaseSpeed(1000)).toBe(178);
+    expect(cartBaseSpeed(10_000)).toBe(250);
+    expect(cartBaseSpeed(16_250)).toBe(300);
+    expect(cartBaseSpeed(60_000)).toBe(300);
+    // Chạy thật đường 3, né đá: đo tốc độ những bước không bị chậm (đá) / không tăng tốc (pha lê).
+    const { w, cart } = makeWorld(ids[2]!);
+    const samples: { t: number; v: number }[] = [];
+    for (let i = 0; i < 60 * 120; i++) {
+      w.step(dodger(w, cart));
+      const ended = w.drainEvents().some((e) => e.type === 'exitReached');
+      if (cart.started && cart.speed > 0 && w.time > cart.slowUntil + 20 && w.time > cart.boostUntil + 20) samples.push({ t: w.time - cart.startedAt, v: cart.speed });
+      if (ended) break;
+    }
+    expect(samples.length).toBeGreaterThan(60);
+    expect(samples[0]!.v).toBeGreaterThanOrEqual(170);
+    expect(samples[0]!.v).toBeLessThan(172);
+    for (let i = 1; i < samples.length; i++) expect(samples[i]!.v).toBeGreaterThanOrEqual(samples[i - 1]!.v);
+    for (const s of samples) {
+      expect(s.v).toBeLessThanOrEqual(300);
+      expect(Math.abs(s.v - cartBaseSpeed(s.t))).toBeLessThanOrEqual(CART.accel * 0.05); // lệch ≤ 1 bước sim
+    }
+    const last = samples[samples.length - 1]!;
+    if (last.t >= 16_250 + 50) expect(last.v).toBe(300);
   });
 });
