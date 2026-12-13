@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: 11 ca kiểm thử Lô 8 chuyển sang tự động; ghi 2 lỗi nghi ngờ: cứu Thợ mỏ Đá và Ốc Vít chưa ghi nhận "đã cứu".
 - Kiểm thử: test tự động Lô 8 cho cứu NPC vùng, công cụ phát hành (kiểm trước phát hành, ghi chú phát hành, tăng phiên bản) và ranh giới lớp; thêm bài e2e tiến trình (chưa chạy).
 - Kiểm thử: thêm 16 lỗi tìm được nhờ test tự động Mỏ, Đầm, Thành Cổ vào bảng lỗi chung.
 - Tài liệu: quyết định giữ nguyên việc quái báo trước đòn sớm đầu màn (lỗi nhỏ đã biết).
