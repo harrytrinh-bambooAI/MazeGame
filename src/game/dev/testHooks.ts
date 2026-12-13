@@ -7,6 +7,7 @@ import { mapDump, WorldTrace, type MapDump } from '@/sim/trace';
 import type { ClassId } from '@/content';
 import type { HeroInput } from '@/sim/types';
 import type { HudScene } from '../scenes/HudScene';
+import { KEY_SPRITE } from '../view/LevelView';
 import type { MazeScene } from '../scenes/MazeScene';
 
 export interface TestHooks {
@@ -243,7 +244,14 @@ export function installTestHooks(app: App, game: Phaser.Game) {
     traceDump: () => lastTrace?.text() ?? '',
     mapDump: () => {
       const m = maze();
-      return m ? mapDump(m.world) : null;
+      if (!m) return null;
+      const d = mapDump(m.world);
+      const hud = game.scene.getScene('Hud') as HudScene | null;
+      // Lớp nhìn thấy (A-04/A-06): chữ mục tiêu đúng như HUD đang hiện, hình chìa trên sàn, lớp trang trí đã vẽ.
+      if (hud?.sys.isActive() && hud.objectiveLine) d.objective = hud.objectiveLine;
+      d.keyKind = { frame: KEY_SPRITE.frame, tint: `#${KEY_SPRITE.tint.toString(16).padStart(6, '0')}`, region: m.world.level.regionId };
+      d.decor = m.levelView?.decor;
+      return d;
     },
     bossHp: (ratio) => {
       const b = maze()?.world.boss;

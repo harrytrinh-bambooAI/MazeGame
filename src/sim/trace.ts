@@ -55,6 +55,11 @@ export interface MapDump {
   dyn: { kind: string; id: string; tx: number; ty: number; ch: string }[];
   /** Cầu tầng trên (Lâu Đài): mọi ô của dải (`k` 2 = cầu thang, 1 = mặt cầu). Anh hùng `layer` 1 đi trên đó dù ô dưới là tường. */
   layers: { id: string; tiles: [number, number, number][] }[];
+  /** Chữ mục tiêu chính (như HUD, trừ màn đua) lúc dump; đổi về sau → sự kiện `objective`. */
+  objective: string;
+  /** Chỉ hook trình duyệt: hình chìa trên sàn (khung + màu) và lớp trang trí đã vẽ. */
+  keyKind?: { frame: string; tint: string; region: string };
+  decor?: { tileset: string; floor: string[]; items: { tx: number; ty: number; x: number; y: number; frame: string }[] };
 }
 
 export function mapDump(w: World): MapDump {
@@ -95,6 +100,7 @@ export function mapDump(w: World): MapDump {
       id: b.id,
       tiles: b.path.map(([x, y], i) => [x, y, i === 0 || i === b.path.length - 1 ? 2 : 1] as [number, number, number]),
     })),
+    objective: w.mainObjective(),
   };
 }
 
@@ -140,6 +146,7 @@ export class WorldTrace {
   private dynAt = new Map<number, { kind: string; id: string }>();
   /** Tên đòn boss gần nhất (từ trạng thái telegraph_<đòn> / trạng thái đòn). */
   private bossAttack = '';
+  private objective: string;
   /** Đã chạm trần `maxLines` (dòng cuối là `{k:"truncated"}`). */
   truncated = false;
 
@@ -166,6 +173,7 @@ export class WorldTrace {
     this.push(mapDump(w));
     for (const e of w.enemies) if (e.alive) this.aliveEnemies.add(e.uid);
     this.tiles = Uint8Array.from(w.grid.tiles);
+    this.objective = w.mainObjective();
     for (const s of dynSpawns(w)) this.dynAt.set(s.ty * w.grid.w + s.tx, { kind: s.kind, id: s.id });
   }
 
@@ -189,6 +197,8 @@ export class WorldTrace {
     const w = this.w;
     this.events(events);
     this.tileChanges();
+    const obj = w.mainObjective();
+    if (obj !== this.objective) this.ev('objective', { text: (this.objective = obj) });
     this.spawnsAndKills();
     this.zones();
     if ((w.tick - 0) % this.every === 0) this.entities();

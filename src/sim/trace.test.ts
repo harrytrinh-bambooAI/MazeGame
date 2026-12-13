@@ -59,6 +59,18 @@ describe('trace', () => {
     expect(m.rows.every((r) => r.length === w.grid.w)).toBe(true);
     expect(m.spawns.some((s) => s.kind === 'exit')).toBe(true);
     expect(m.enemies.length).toBeGreaterThan(0);
+    expect(m.objective).toBe(w.mainObjective());
+  });
+
+  it('A-06: mục tiêu đổi giữa màn → sự kiện objective', () => {
+    const w = buildWorld(SC('t11', 'ranger', 'gen:crystal_mine:t11'));
+    const tr = new WorldTrace(w);
+    const d = w.doors[0]!;
+    w.grid.set(d.tx, d.ty, 0); // chỉ trong test: giả mở hết cửa khóa
+    for (const x of w.doors) w.grid.set(x.tx, x.ty, 0);
+    tr.afterStep([]);
+    const ev = tr.lines.map((l) => JSON.parse(l) as Record<string, unknown>).find((r) => r['ev'] === 'objective');
+    expect(ev).toMatchObject({ text: w.mainObjective() });
   });
 
   it('ô động: dump có lớp dyn (cửa pha lê ở Mỏ) và mỗi ô đổi phát đúng một tileChange', () => {

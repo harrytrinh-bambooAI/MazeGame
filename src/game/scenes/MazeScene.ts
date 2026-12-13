@@ -65,7 +65,8 @@ export class MazeScene extends Phaser.Scene {
   input2!: InputMap;
   readonly perf = new PerfMonitor();
   private data_!: MazeSceneData;
-  private levelView!: LevelView;
+  /** Đọc được từ hook test (`mapDump().decor`). */
+  levelView!: LevelView;
   private mechViews: MechView[] = [];
   private heroView!: HeroView;
   /** Chơi chung (LAN): mọi anh hùng theo chỗ; chơi một mình = [heroView]. */

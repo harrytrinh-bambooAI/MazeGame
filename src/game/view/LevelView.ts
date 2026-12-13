@@ -11,6 +11,17 @@ const WALL_TOP = Array.from({ length: 16 }, (_, i) => `wall_top_${i}`);
 const WALL_FACE = ['wall_face_0', 'wall_face_1', 'wall_face_2'];
 const TILESET_FRAMES = [...FLOOR, ...WALL_TOP, ...WALL_FACE];
 
+/** Hình chìa khóa trên sàn (mọi vùng dùng chung) — hook test `mapDump().keyKind` đọc từ đây. */
+export const KEY_SPRITE = { frame: 'key', tint: 0x9bff3c } as const;
+
+/** Lớp trang trí đã vẽ (chỉ ghi lại để test đo bằng log, không ảnh hưởng gì): khung nền từng ô + đồ trang trí sàn. */
+export interface DecorDump {
+  tileset: string;
+  /** Mỗi hàng: '0'..'3' = khung nền `floor_N` của ô sàn, ' ' = ô không vẽ nền (tường…). */
+  floor: string[];
+  items: { tx: number; ty: number; x: number; y: number; frame: string }[];
+}
+
 /** Băm ô → số ổn định (biến thể nền/trang trí không đổi giữa các lần vào). */
 const hash = (x: number, y: number) => {
   let h = (x * 374761393 + y * 668265263) ^ 0x5bd1e995;
@@ -24,12 +35,15 @@ export class LevelView {
   private keys = new Map<string, Phaser.GameObjects.Image>();
   private spikes = new Map<string, Phaser.GameObjects.Image>();
   private questImgs = new Map<string, Phaser.GameObjects.Image>();
+  /** Bản ghi lớp trang trí (test đo A-04 bằng log). */
+  readonly decor: DecorDump;
 
   constructor(
     private scene: Phaser.Scene,
     readonly world: World,
     private tileGroup = 'tiles_forest',
   ) {
+    this.decor = { tileset: tileGroup, floor: Array.from({ length: world.grid.h }, () => ' '.repeat(world.grid.w)), items: [] };
     this.buildTilemap();
     this.buildObjects();
   }
@@ -73,7 +87,10 @@ export class LevelView {
           continue;
         }
         const r = hash(x, y);
-        floor.putTileAt(idx(r < 0.7 ? 'floor_0' : r < 0.8 ? 'floor_1' : r < 0.9 ? 'floor_2' : 'floor_3'), x, y);
+        const fv = r < 0.7 ? 0 : r < 0.8 ? 1 : r < 0.9 ? 2 : 3;
+        floor.putTileAt(idx(`floor_${fv}`), x, y);
+        const row = this.decor.floor[y]!;
+        this.decor.floor[y] = row.slice(0, x) + fv + row.slice(x + 1);
         if (isWall(x, y - 1)) faces.putTileAt(idx(WALL_FACE[Math.floor(hash(y, x) * 3)]!), x, y);
       }
     }
@@ -222,7 +239,7 @@ export class LevelView {
     }
     for (const k of w.keysOnGround) {
       const p = c(k);
-      const img = this.img(p.x, p.y, 'key', 0x9bff3c).setDepth(DEPTH.actors + p.y);
+      const img = this.img(p.x, p.y, KEY_SPRITE.frame, KEY_SPRITE.tint).setDepth(DEPTH.actors + p.y);
       this.scene.tweens.add({ targets: img, y: p.y - 6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       this.keys.set(k.id, img);
     }
@@ -234,7 +251,9 @@ export class LevelView {
         if (r > 0.07) continue;
         const px = x * TILE + 16 + hash(x, y + 3) * 32;
         const py = y * TILE + 16 + hash(x + 9, y) * 32;
-        this.img(px, py, `deco_${Math.floor(hash(y, x + 5) * 6)}`, 0x3a6b3a).setDepth(DEPTH.floorObjects + 1).setAlpha(0.95);
+        const frame = `deco_${Math.floor(hash(y, x + 5) * 6)}`;
+        this.img(px, py, frame, 0x3a6b3a).setDepth(DEPTH.floorObjects + 1).setAlpha(0.95);
+        this.decor.items.push({ tx: x, ty: y, x: Math.round(px * 10) / 10, y: Math.round(py * 10) / 10, frame });
       }
     }
   }

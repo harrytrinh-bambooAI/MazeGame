@@ -58,6 +58,8 @@ const E_LABEL: Record<string, string> = { chest: 'Mở', door: 'Mở', exit: 'Ra
 const HINT_MSG = ['Đã tắt gợi ý.', 'Gợi ý 1: nhắc mục tiêu.', 'Gợi ý 2: đánh dấu nơi cần tới trên bản đồ nhỏ.', 'Gợi ý 3: mũi tên chỉ hướng đi.'];
 
 export class HudScene extends Phaser.Scene {
+  /** Dòng mục tiêu chính đang hiện (hook test `mapDump().objective`). */
+  objectiveLine = '';
   private app!: App;
   private maze!: MazeScene;
   private bars!: Phaser.GameObjects.Graphics;
@@ -934,7 +936,8 @@ export class HudScene extends Phaser.Scene {
     this.updateSkillSlots();
     if (this.maze.party) this.updateParty();
 
-    const lines = [`▸ ${raceObjective(w.level.id) ?? w.mainObjective()}`];
+    this.objectiveLine = raceObjective(w.level.id) ?? w.mainObjective();
+    const lines = [`▸ ${this.objectiveLine}`];
     let lastStory = '';
     for (const q of w.quests) {
       const done = q.step === 'Hoàn thành!';
