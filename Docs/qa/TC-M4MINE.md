@@ -1,5 +1,5 @@
 # TC · M4MINE · Mỏ Pha Lê (Vùng 2)
-Phiên bản: v1.00 · 2026-12-13 · Helen (QT-1)
+Phiên bản: v1.01 · 2026-12-13 · Helen (QT-1)
 
 Nguồn: `Docs/product/stories/US-M4.md`, `Docs/product/stories/AC-M4.md`. 55 TC phủ mọi mã AC của nhóm.
 
@@ -26,7 +26,7 @@ Nguồn: `Docs/product/stories/US-M4.md`, `Docs/product/stories/AC-M4.md`. 55 TC
 | TC-M4MINE-07-2 | US-M4MINE-07 · AC-M4MINE-07-2 | Máy khoan quay khi có điện, dừng khi mất điện | Thủ công, 932×430 | 1. Bật điện 2. Quan sát máy khoan 3. Cắt điện | Có điện: clip `drill_idle` chạy; mất điện: dừng | Thủ công | — | TBD · Helen · chưa chạy |
 | TC-M4MINE-08-1 | US-M4MINE-08 · AC-M4MINE-08-1 | Golem Đấm Thạch báo trước rồi nện sóng 1,5 ô | Golem Đấm Thạch cấp 11–20 áp sát | 1. Đứng yên trước Golem 2. Đo báo trước và bán kính sóng | Báo trước ≥ 0,9 s rồi sóng tròn bán kính 1,5 ô (±0,1); đứng yên trong sóng thì trúng | Tự động | src/sim/enemyAttacks.test.ts › vùng cam hiện ≥ 0,9 s trước khi trúng, đứng yên thì trúng; src/sim/enemyAttacks.test.ts › mọi quái vùng 2–5 dùng hành vi đã đăng ký, đòn mới báo trước ≥ 0,9 s | TBD · Helen · chưa chạy |
 | TC-M4MINE-08-2 | US-M4MINE-08 · AC-M4MINE-08-2 | Nắm đấm cắm đất 1 s, đánh được | Quái vừa nện | 1. Đánh quái ngay sau cú nện 2. Đo thời gian bất động | Quái bất động đúng 1,0 s; sát thương Bé gây ra tính bình thường | Thiếu | — (mở rộng: src/sim/enemyAttacks.test.ts › vùng cam hiện ≥ 0,9 s trước khi trúng, đứng yên thì trúng) | TBD · Helen · chờ code |
-| TC-M4MINE-09-1 | US-M4MINE-09 · AC-M4MINE-09-1 | Tinh Thể chiếu 3 đường ngắm 0,6 s rồi phóng 3 mảnh | Tinh Thể Phóng Mảnh cách Bé 5 ô | 1. Đứng cách 5 ô 2. Quan sát đường ngắm và mảnh phóng | 3 đường ngắm tím 0,6 s (±0,05) rồi 3 mảnh theo quạt hẹp | Thiếu | — (mở rộng: src/sim/enemyAttacks.test.ts › vùng cam hiện ≥ 0,9 s trước khi trúng, đứng yên thì trúng) | TBD · Helen · chờ code |
+| TC-M4MINE-09-1 | US-M4MINE-09 · AC-M4MINE-09-1 | Tinh Thể chiếu 3 đường ngắm 1,0 s rồi phóng 3 mảnh (PD-403) | Tinh Thể Phóng Mảnh cách Bé 5 ô | 1. Đứng cách 5 ô 2. Quan sát đường ngắm và mảnh phóng | 3 đường ngắm tím 1,0 s (±0,05; không dưới sàn 0,9 s) rồi 3 mảnh theo quạt hẹp | Thiếu | — (mở rộng: src/sim/enemyAttacks.test.ts › vùng cam hiện ≥ 0,9 s trước khi trúng, đứng yên thì trúng) | TBD · Helen · chờ code |
 | TC-M4MINE-09-2 | US-M4MINE-09 · AC-M4MINE-09-2 | Mảnh không xuyên tường; đứng giữa 2 đường thì né được | Có cột đá giữa quái và Bé | 1. Nấp sau cột 2. Đứng giữa 2 đường ngắm | Mảnh không xuyên tường; đứng giữa 2 đường không bị trúng | Thiếu | — (mở rộng: src/sim/enemyAttacks.test.ts › vùng cam hiện ≥ 0,9 s trước khi trúng, đứng yên thì trúng) | TBD · Helen · chờ code |
 | TC-M4MINE-10-1 | US-M4MINE-10 · AC-M4MINE-10-1 | Đạn bật lệch khi trúng mặt khiên | Golem Khiên Lăng Kính; nghề Xạ thủ và Pháp sư (có đạn), Hộ vệ không có đạn nên không thuộc ca này | 1. Bắn vào mặt trước khiên | Đạn bật lệch vuông góc mặt khiên, không quay về Bé; sát thương lên Bé = 0 | Tự động | src/sim/heroGear.test.ts › Golem Khiên: đạn trúng mặt trước bật lệch sang bên, vô hại; đánh từ sau vẫn trúng | TBD · Helen · chưa chạy |
 | TC-M4MINE-10-2 | US-M4MINE-10 · AC-M4MINE-10-2 | Đánh từ sau trúng quái | Như trên, Bé đứng sau lưng/cạnh quái | 1. Đi vòng ra sau 2. Bắn | Đạn trúng quái, sát thương > 0 | Tự động | src/sim/heroGear.test.ts › Golem Khiên: đạn trúng mặt trước bật lệch sang bên, vô hại; đánh từ sau vẫn trúng | TBD · Helen · chưa chạy |
@@ -71,4 +71,5 @@ Nguồn: `Docs/product/stories/US-M4.md`, `Docs/product/stories/AC-M4.md`. 55 TC
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-13 | Sửa TC-M4MINE-09-1: báo trước Tinh Thể 0,6 s → 1,0 s theo AC-M4MINE-09-1 v1.01, theo PD-403 | June (QT-4) |
 | v1.00 | 2026-12-13 | Tạo TC M4MINE cho P3b (55 TC) | Helen (QT-1) |

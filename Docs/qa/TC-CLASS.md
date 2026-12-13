@@ -1,5 +1,5 @@
 # TC · CLASS · Ba nghề và vũ khí (E11)
-Phiên bản: v1.00 · 2026-12-13 · Anna (QT-2)
+Phiên bản: v1.01 · 2026-12-13 · Anna (QT-2)
 
 | Mã TC | US / AC | Mục đích | Điều kiện trước | Bước | Kết quả mong đợi | Loại | Test tự động | Kết quả gần nhất |
 |---|---|---|---|---|---|---|---|---|
@@ -9,7 +9,7 @@ Phiên bản: v1.00 · 2026-12-13 · Anna (QT-2)
 | TC-CLASS-03-1 | US-CLASS-03 | Pháp sư dùng mana | Tạo Pháp sư | 1) Đánh bằng gậy 2) Dùng K | Gậy phép, quyền trượng bắn được; K trừ mana | Tự động | `src/sim/classes.test.ts › gậy phép, súng, quyền trượng đều bắn được` | TBD · Anna · chưa chạy |
 | TC-CLASS-04-1 | US-CLASS-04 | Đạn không xuyên tường | Quái sau tường | 1) Bắn vào tường chắn 2) Bắn đạn rất nhanh sát tường mỏng | Đạn dừng ở tường, không trúng quái phía sau | Tự động | `src/sim/projectiles.test.ts › đạn nhanh không xuyên tường` | TBD · Anna · chưa chạy |
 | TC-CLASS-05-1 | US-CLASS-05 | Búa 2 tay tự cất khiên | Đang cầm kiếm 1 tay + khiên | 1) Mặc búa 2 tay 2) Xem ô khiên | Khiên về balo, ô khiên khóa; kiếm 1 tay đi cùng khiên được | Tự động | `src/domain/items/items.test.ts › cầm búa 2 tay → khiên tự cất về balo` | TBD · Anna · chưa chạy |
-| TC-CLASS-06-1 | US-CLASS-06 | Khiên chỉ đỡ đòn trực diện | Hộ vệ cầm khiên | 1) Bị quái đánh từ phía trước 2) Từ sau lưng | Đòn trước giảm sát thương; đòn sau lưng không giảm | Tự động | `src/sim/classes.test.ts › cầm khiên tự đỡ đòn trực diện (ít sát thương hơn)` | TBD · Anna · chưa chạy |
+| TC-CLASS-06-1 | US-CLASS-06 | Khiên chỉ đỡ đòn trực diện (đòn rơi xuống chân là ngoại lệ, PD-401) | Hộ vệ cầm khiên | 1) Bị quái đánh từ phía trước 2) Từ sau lưng | Đòn trước giảm sát thương; đòn sau lưng không giảm. Phạm vi: chỉ đòn trực diện của 12/15 loại quái; NGOẠI LỆ có chủ ý: đòn rơi xuống chân (Nấm Phun Bào Tử, Nấm Lao Sương, Long Giáp) KHÔNG được giảm (PD-401), không báo là lỗi; các đòn này phải có vòng cam báo trước dưới chân | Tự động | `src/sim/classes.test.ts › cầm khiên tự đỡ đòn trực diện (ít sát thương hơn)` | TBD · Anna · chưa chạy |
 | TC-CLASS-07-1 | US-CLASS-07 | Cả ba nghề qua tuyến chính Vùng 1 bằng bot | Bot 3 nghề | 1) Chạy bot từng nghề hạ Gấu Rêu cấp 10 | Mỗi nghề thắng, bị hạ ≤ 1 lần | Tự động | `src/sim/boss.test.ts › thắng được Gấu Rêu ở cấp 10` | TBD · Anna · chưa chạy |
 | TC-CLASS-08-1 | US-CLASS-08 | Đồ khởi đầu theo nghề | Nhân vật mới mỗi nghề | 1) Tạo nhân vật 2) Mở balo/trang bị | Mỗi nghề có vũ khí đúng loại, đã mặc sẵn (khiên nếu 1 tay), chỉ cấp một lần | Tự động | `src/services/local/rewards.test.ts › mỗi nghề nhận vũ khí đúng loại` | TBD · Anna · chưa chạy |
 | TC-CLASS-08-2 | US-CLASS-08 | Chỉ số nền khác nhau theo nghề | Cấp bất kỳ | 1) So máu/mana ba nghề | Hộ vệ máu nhiều nhất, Pháp sư mana nhiều nhất ở mọi cấp | Tự động | `src/domain/character/character.test.ts › Hộ vệ trâu nhất` | TBD · Anna · chưa chạy |
@@ -23,4 +23,5 @@ Phiên bản: v1.00 · 2026-12-13 · Anna (QT-2)
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-13 | TC-CLASS-06-1: thu hẹp phạm vi, ghi ngoại lệ đòn rơi xuống chân (3 quái) theo PD-401 và US-CLASS-06 v1.01; đề xuất thêm TC-CLASS-06-2 (ngoại lệ: khiên không giảm + có vòng cam báo trước) | June (QT-4) |
 | v1.00 | 2026-12-13 | Tạo TC nhóm CLASS cho P2c | Anna (QT-2) |

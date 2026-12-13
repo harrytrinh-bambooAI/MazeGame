@@ -1,5 +1,5 @@
 # TC · M4SWAMP · Đầm Lầy Sương (Vùng 3)
-Phiên bản: v1.00 · 2026-12-13 · Helen (QT-1)
+Phiên bản: v1.01 · 2026-12-13 · Helen (QT-1)
 
 Nguồn: `Docs/product/stories/US-M4.md`, `Docs/product/stories/AC-M4.md`. 48 TC phủ mọi mã AC của nhóm.
 
@@ -22,8 +22,8 @@ Nguồn: `Docs/product/stories/US-M4.md`, `Docs/product/stories/AC-M4.md`. 48 TC
 | TC-M4SWAMP-08-1 | US-M4SWAMP-08 · AC-M4SWAMP-08-1 | Đèn cam sáng 2,5 ô xuyên sương ban đêm | Đèn tín hiệu cam trên cọc, đêm | 1. Đứng xa trong sương 2. Quan sát đèn | Sáng bán kính 2,5 ô, thấy xuyên sương | Thiếu | — (mở rộng: tests/e2e/vision_visual.spec.ts › quái: hiện đúng khi trong tầm nhìn, ẩn khi ngoài tầm (khớp với mô phỏng) — đêm, đèn trụ và vùng sương) | TBD · Helen · chờ code |
 | TC-M4SWAMP-08-2 | US-M4SWAMP-08 · AC-M4SWAMP-08-1 | Cảm giác đèn dẫn đường ban đêm | Thủ công, 667×375; Pháp sư (không khác theo nghề) | 1. Đi trong sương đêm 2. Tìm đèn cam để định hướng | Thấy đèn từ xa và đi theo được | Thủ công | — | TBD · Helen · chưa chạy |
 | TC-M4SWAMP-08-3 | US-M4SWAMP-08 · AC-M4SWAMP-08-2 | Đèn là địa danh; nhấp nháy 2 fps | Nhiệm vụ mạng đèn, đèn bật | 1. Bật đèn 2. Đếm nhịp nhấp nháy | Đèn dẫn đường; `signal_blink` 2 fps | Thiếu | — | TBD · Helen · chờ code |
-| TC-M4SWAMP-09-1 | US-M4SWAMP-09 · AC-M4SWAMP-09-1 | Nấm Búa Thép báo 0,8 s ô cam 2×2 | Nấm Búa Thép cấp 21–30 áp sát (code đang dùng tên Nấm Lao Sương) | 1. Đứng yên trước nấm 2. Đo báo trước và vùng cam | Báo trước 0,8 s, ô cam 2×2 phía trước rồi đập | Thiếu | — (mở rộng: src/sim/enemyAttacks.test.ts › vùng cam hiện ≥ 0,9 s trước khi trúng, đứng yên thì trúng) | TBD · Helen · chờ code |
-| TC-M4SWAMP-09-2 | US-M4SWAMP-09 · AC-M4SWAMP-09-2 | Búa cắm đất 1 s, đánh được | Sau cú đập | 1. Đánh nấm ngay sau cú đập 2. Đo thời gian cắm | Búa cắm 1,0 s; quái bất động và đánh được | Thiếu | — (mở rộng: src/sim/enemyAttacks.test.ts › vùng cam hiện ≥ 0,9 s trước khi trúng, đứng yên thì trúng) | TBD · Helen · chờ code |
+| TC-M4SWAMP-09-1 | US-M4SWAMP-09 · AC-M4SWAMP-09-1 | Nấm Búa Thép báo 1,2 s, vùng tròn cam bán kính 1,2 ô (PD-403) | Nấm Búa Thép cấp 21–30 áp sát (code đang dùng tên Nấm Lao Sương) | 1. Đứng yên trước nấm 2. Đo báo trước và vùng cam | Báo trước 1,2 s (±0,05), vùng tròn cam bán kính 1,2 ô rồi đập | Thiếu | — (mở rộng: src/sim/enemyAttacks.test.ts › vùng cam hiện ≥ 0,9 s trước khi trúng, đứng yên thì trúng) | TBD · Helen · chờ code |
+| TC-M4SWAMP-09-2 | US-M4SWAMP-09 · AC-M4SWAMP-09-2 | Búa cắm đất 2,0 s, đánh được (PD-403) | Sau cú đập | 1. Đánh nấm ngay sau cú đập 2. Đo thời gian cắm | Nghỉ 2,0 s sau cú đập; quái bất động và đánh được | Thiếu | — (mở rộng: src/sim/enemyAttacks.test.ts › vùng cam hiện ≥ 0,9 s trước khi trúng, đứng yên thì trúng) | TBD · Helen · chờ code |
 | TC-M4SWAMP-10-1 | US-M4SWAMP-10 · AC-M4SWAMP-10-1 | Pháo Bào Tử nạp 0,7 s, vệt hồng | Nấm Pháo Bào Tử cách Bé ≥ 3 ô, trong sương | 1. Đứng cách 3 ô 2. Quan sát nòng và quả bào tử | Nòng sáng hồng 0,7 s rồi bắn bào tử bay chậm; vệt hồng thấy trong sương | Thiếu | — (mở rộng: src/sim/enemyAttacks.test.ts › vùng cam hiện ≥ 0,9 s trước khi trúng, đứng yên thì trúng) | TBD · Helen · chờ code |
 | TC-M4SWAMP-10-2 | US-M4SWAMP-10 · AC-M4SWAMP-10-2 | Bào tử chạm tường vỡ 6 hạt | Bào tử bay vào tường | 1. Né để bào tử chạm tường | Vỡ 6 hạt, không để vũng | Thiếu | — (mở rộng: src/sim/enemyAttacks.test.ts › vùng cam hiện ≥ 0,9 s trước khi trúng, đứng yên thì trúng) | TBD · Helen · chờ code |
 | TC-M4SWAMP-11-1 | US-M4SWAMP-11 · AC-M4SWAMP-11-1 | Khiên Mũ lóe trắng 0,6 s trước khi húc | Nấm Khiên Mũ đối mặt Bé | 1. Đánh từ phía trước 2. Quan sát viền lóe | Viền lóe trắng 0,6 s trước khi húc; đòn trước bị chặn | Thiếu | — (mở rộng: src/sim/heroGear.test.ts › Golem Khiên: đạn trúng mặt trước bật lệch sang bên, vô hại; đánh từ sau vẫn trúng) | TBD · Helen · chờ code |
@@ -64,4 +64,5 @@ Nguồn: `Docs/product/stories/US-M4.md`, `Docs/product/stories/AC-M4.md`. 48 TC
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-13 | Sửa TC-M4SWAMP-09-1 (báo 1,2 s, vùng tròn bán kính 1,2 ô) và 09-2 (nghỉ 2,0 s) theo AC v1.01, theo PD-403 | June (QT-4) |
 | v1.00 | 2026-12-13 | Tạo TC M4SWAMP cho P3b (48 TC) | Helen (QT-1) |
