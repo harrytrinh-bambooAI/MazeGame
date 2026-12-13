@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: `Docs/qa/TRACE.md` v1.01 (trường/sự kiện mới, biến runner, cảnh báo trace bị cắt); e2e trace kiểm thêm mục tiêu, hình chìa, lớp trang trí.
 - Công cụ test (soát T2 của Ben): trace tự tắt khi đổi màn/đổi World (không ghi trộn), hạt giống thử không lọt sang ván thật khi `load` lỗi, `trace-check` chạy đúng với đường dẫn có dấu cách, tệp hook test không còn bị lưu sẵn trên máy người chơi (PWA).
 - Công cụ test trace: runner nhận cấp anh hùng (`TRACE_LEVEL_HERO`, `TRACE_LEVEL_MAZE`) và bất tử (`TRACE_GOD=1`), tester không cần tự viết mã thử; runner chỉ chạy khi gọi riêng (`TRACE_RUN=1` hoặc có `TRACE_LEVEL`), `npm test` không còn ghi đè `trace-out/`.
 - Công cụ test trace: dump bản đồ có chữ mục tiêu như HUD (`objective`, kèm sự kiện khi đổi), hình chìa trên sàn (`keyKind`) và lớp trang trí đã vẽ (`decor`: khung nền từng ô, đồ trang trí) → đo được BUG-A-04/A-06 bằng log.

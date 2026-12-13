@@ -25,7 +25,8 @@ const isRaceTrack = (levelId: string) => {
   return k === 'race' || k === 'trap' || k === 'cart';
 };
 /** Mục tiêu ngắn trong màn đua (icon trước). */
-function raceObjective(levelId: string): string | null {
+/** Mục tiêu riêng của màn đua (hook test `mapDump().objective` dùng chung). */
+export function raceObjective(levelId: string): string | null {
   const k = raceKindOf(levelId);
   return k === 'cart' ? '🛤️ Né đá → 🏁' : k === 'trap' ? '⚡ Canh nhịp → 🏁' : k === 'race' ? '🏁 Về đích' : null;
 }
@@ -58,8 +59,6 @@ const E_LABEL: Record<string, string> = { chest: 'Mở', door: 'Mở', exit: 'Ra
 const HINT_MSG = ['Đã tắt gợi ý.', 'Gợi ý 1: nhắc mục tiêu.', 'Gợi ý 2: đánh dấu nơi cần tới trên bản đồ nhỏ.', 'Gợi ý 3: mũi tên chỉ hướng đi.'];
 
 export class HudScene extends Phaser.Scene {
-  /** Dòng mục tiêu chính đang hiện (hook test `mapDump().objective`). */
-  objectiveLine = '';
   private app!: App;
   private maze!: MazeScene;
   private bars!: Phaser.GameObjects.Graphics;
@@ -936,8 +935,7 @@ export class HudScene extends Phaser.Scene {
     this.updateSkillSlots();
     if (this.maze.party) this.updateParty();
 
-    this.objectiveLine = raceObjective(w.level.id) ?? w.mainObjective();
-    const lines = [`▸ ${this.objectiveLine}`];
+    const lines = [`▸ ${raceObjective(w.level.id) ?? w.mainObjective()}`];
     let lastStory = '';
     for (const q of w.quests) {
       const done = q.step === 'Hoàn thành!';

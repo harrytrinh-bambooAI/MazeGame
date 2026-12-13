@@ -103,13 +103,11 @@ describe('trace', () => {
     for (const b of m.layers) expect([b.tiles[0]![2], b.tiles.at(-1)![2]]).toEqual([2, 2]);
   });
 
-  it('chạm trần dòng: thêm đúng một dòng truncated rồi ngừng; trace-check cảnh báo', async () => {
+  it('chạm trần dòng: thêm đúng một dòng truncated rồi ngừng (trace-check: tools/trace-check.test.ts)', () => {
     const tr = run(SC('t9'), 600, true, 1, 300).tr!;
     expect(tr.truncated).toBe(true);
     expect(tr.lines).toHaveLength(301);
     expect(JSON.parse(tr.lines.at(-1)!)).toMatchObject({ k: 'truncated', maxLines: 300 });
-    const { checkTrace } = await import('../../tools/trace-check.mjs');
-    expect(checkTrace(tr.text()).truncated).toMatchObject({ maxLines: 300 });
   });
 
   it('T-06: telegraph có attackId + chủ (quái/bẫy), blocked có lý do, quái không trúng được ghi targetable:false', () => {

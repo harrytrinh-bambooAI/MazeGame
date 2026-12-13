@@ -18,6 +18,11 @@ test('load + trace + traceDump: Rừng × Xạ thủ, cùng hạt giống → c�
   const map1 = await page.evaluate(() => window.__mca!.mapDump());
   expect(map1!.level).toBe('gen:forest:e2e');
   expect(map1!.spawns.some((s) => s.kind === 'exit')).toBe(true);
+  // Lớp nhìn thấy (F2, đo A-04/A-06 bằng log): mục tiêu như HUD, hình chìa, lớp trang trí theo ô.
+  expect(map1!.objective.length).toBeGreaterThan(0);
+  expect(map1!.keyKind).toMatchObject({ frame: 'key', region: 'forest' });
+  expect(map1!.decor!.floor).toHaveLength(map1!.h);
+  expect(map1!.decor!.floor.every((r) => r.length === map1!.w)).toBe(true);
   await page.evaluate(() => {
     window.__mca!.speed(4);
     window.__mca!.trace(true, { everyTicks: 2 });

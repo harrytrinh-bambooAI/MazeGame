@@ -6,7 +6,7 @@ import { Grid, TILE } from '@/sim/grid';
 import { mapDump, WorldTrace, type MapDump } from '@/sim/trace';
 import type { ClassId } from '@/content';
 import type { HeroInput } from '@/sim/types';
-import type { HudScene } from '../scenes/HudScene';
+import { raceObjective, type HudScene } from '../scenes/HudScene';
 import { KEY_SPRITE } from '../view/LevelView';
 import type { MazeScene } from '../scenes/MazeScene';
 
@@ -251,9 +251,8 @@ export function installTestHooks(app: App, game: Phaser.Game) {
       const m = maze();
       if (!m) return null;
       const d = mapDump(m.world);
-      const hud = game.scene.getScene('Hud') as HudScene | null;
-      // Lớp nhìn thấy (A-04/A-06): chữ mục tiêu đúng như HUD đang hiện, hình chìa trên sàn, lớp trang trí đã vẽ.
-      if (hud?.sys.isActive() && hud.objectiveLine) d.objective = hud.objectiveLine;
+      // Lớp nhìn thấy (A-04/A-06): chữ mục tiêu đúng như HUD (màn đua có mục tiêu riêng), hình chìa trên sàn, lớp trang trí đã vẽ.
+      d.objective = raceObjective(m.world.level.id) ?? d.objective;
       d.keyKind = { frame: KEY_SPRITE.frame, tint: `#${KEY_SPRITE.tint.toString(16).padStart(6, '0')}`, region: m.world.level.regionId };
       d.decor = m.levelView?.decor;
       return d;
