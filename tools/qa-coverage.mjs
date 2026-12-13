@@ -33,16 +33,17 @@ for (const f of files) {
     const loai = c[c.length - 3] || '';
     const test = c[c.length - 2] || '';
     const base = normStatus(c[c.length - 1] || '') || 'TBD';
+    const testRaw = test;
     const group = id.split('-')[1];
     tcs.set(id, {
       id, group, loai: loai.replace(/[*`]/g, ''), hasTest: /\.(test|spec)\.ts|tests\//.test(test),
-      e2e: /tests\/e2e\//.test(test), manualNote: '', out3d: SCOPE_OUT.test(l), res: null, src: null, base,
+      e2e: /tests\/e2e\//.test(test), testRaw, manualNote: '', out3d: SCOPE_OUT.test(l), res: null, src: null, base,
     });
   }
 }
 
 // 2. Đọc kết quả theo ưu tiên P6D > P6C > P6B > OBSERVE > cột "Kết quả gần nhất"
-const PRI = { P6D: 4, P6C: 3, P6B: 2, OBS: 1, TC: 0 };
+const PRI = { P6D: 5, P6E: 4, P6C: 3, P6B: 2, OBS: 1, TC: 0 };
 const apply = (id, st, src) => {
   const t = tcs.get(id);
   if (!t || !st) return;
@@ -71,10 +72,11 @@ const srcInfo = [];
 const ls = fs.readdirSync(QA);
 for (const f of ls.filter((x) => /^P6B-.*\.md$/.test(x)).sort()) srcInfo.push([f, readTable(f, 'P6B')]);
 for (const f of ls.filter((x) => /^OBSERVE-.*\.md$/.test(x)).sort()) srcInfo.push([f + ' (mục TC Thủ công)', readTable(f, 'OBS', /TC Thủ công|TC thủ công/)]);
-for (const f of ['P6C-e2e.md', 'P6D-trace.md']) if (fs.existsSync(path.join(QA, f))) srcInfo.push([f, readTable(f, f.startsWith('P6C') ? 'P6C' : 'P6D')]);
+for (const f of ['P6E-auto.md', 'P6C-e2e.md', 'P6D-trace.md']) if (fs.existsSync(path.join(QA, f))) srcInfo.push([f, readTable(f, f.startsWith('P6C') ? 'P6C' : f.startsWith('P6D') ? 'P6D' : 'P6E')]);
 // cột "Kết quả gần nhất" của TC (thấp nhất)
 for (const t of tcs.values()) if (t.base !== 'TBD') apply(t.id, t.base, 'TC');
 
+if (process.argv.includes('--list-pending')) { for (const t of tcs.values()) if (!t.res && t.loai === 'Tự động' && t.hasTest) console.log([t.id, t.e2e ? 'e2e' : 'vitest', t.testRaw.replace(/`/g, '')].join('\t')); process.exit(0); }
 // 3. Phân loại
 const zoneOf = { VIL: 'Làng', BOSS: 'Rừng', QUEST: 'Rừng', STORY: 'Rừng', FIRE: 'Rừng', M4MINE: 'Mỏ', M4SWAMP: 'Đầm', M4GEAR: 'Thành Cổ', M4CASTLE: 'Lâu Đài',
   PARTY: 'LAN', BAL: 'LAN', RACE: 'Đua', UI: 'UI/Mobile', MOBILE: 'UI/Mobile', KID: 'UI/Mobile', PARENT: 'UI/Mobile', M4X: 'Xuyên vùng' };
@@ -111,7 +113,7 @@ L.push('## 1. Định nghĩa', '- **Tỉ lệ đã test = (Pass + Fail) / tổng
   '- **Tỉ lệ đạt = Pass / (Pass + Fail).**', `- Mục tiêu Harry (13/12): trung bình ≥ ${NG}% (trừ 3D).`,
   `- **Tự động chưa chạy**: TC Loại Tự động đã trỏ tới tệp test nhưng chưa có kết quả chạy ở P6B/P6C/P6D/OBSERVE (không tính Pass).`, '');
 L.push('## 2. Quy tắc', '- Nguồn TC: mọi `Docs/qa/TC-*.md` (dòng `| TC-…`).',
-  '- Kết quả mới nhất của mỗi TC: P6D > P6C > P6B > OBSERVE (chỉ mục TC Thủ công) > cột "Kết quả gần nhất" của TC. TBD/PENDING của nguồn cao không che kết quả thật của nguồn thấp. Cùng cấp xung đột: Fail thắng.',
+  '- Kết quả mới nhất của mỗi TC: P6D > P6E > P6C > P6B > OBSERVE (chỉ mục TC Thủ công) > cột "Kết quả gần nhất" của TC. TBD/PENDING của nguồn cao không che kết quả thật của nguồn thấp. Cùng cấp xung đột: Fail thắng.',
   '- Phạm vi: bỏ TC có nhãn 3D (khớp `3D|three.js|webgl` trong dòng TC) và không có TC của nhánh 3D. Số TC bị loại: ' + out3d + '.',
   '- Phân vùng theo nhóm: Làng=VIL; Rừng=BOSS+QUEST+STORY+FIRE; Mỏ=M4MINE; Đầm=M4SWAMP; Thành Cổ=M4GEAR; Lâu Đài=M4CASTLE; Xuyên vùng=M4X; LAN=PARTY+BAL; Đua=RACE; UI/Mobile=UI+MOBILE+KID+PARENT; còn lại = "Khác (lõi/hệ thống)".', '',
   '**Nguồn đọc (số TC lấy được kết quả, trước khi hợp nhất):** ' + srcInfo.map((x) => `${x[0]} ${x[1]}`).join(' · '), '');

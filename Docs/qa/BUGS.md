@@ -104,7 +104,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
-| v1.03 | 2026-12-13 | Thêm mục 5 (Lô 3: BUG-L3-01..07) và mục 6 (Lô 5: BUG-L5-01..09) | Anna (QT-2) |
+| v1.03 | 2026-12-13 | Thêm mục 5 (Lô 3: BUG-L3-01..07) và mục 6 (Lô 5: BUG-L5-01..09); BUG-A-03 → Đã biết · Won't fix (PD-411, Harry 13/12) | Anna (QT-2) |
 | v1.02 | 2026-12-13 | Thêm mục 4: 9 lỗi Lô 2 test tự động BUG-L2-01..09 | June (QT-4) |
 | v1.01 | 2026-12-13 | Thêm cột Trạng thái theo PD-401..406 cho 25 mã; ghi PD-406 cho TC-M4X-10-1 | June (QT-4) |
 | v1.00 | 2026-12-13 | Bản đầu: gộp Helen 7, Anna 7, Tiara 7, June 4 = 25 mã | June (QT-4) |
