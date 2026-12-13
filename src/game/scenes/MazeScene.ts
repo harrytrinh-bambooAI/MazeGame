@@ -12,6 +12,7 @@ import type { PartyContext } from '@/party/context';
 import type { ClientLink, HostLink } from '@/party/link';
 import { seatFromBase, seatFromSummary } from '@/party/summary';
 import { REVIVE_RANGE } from '@/sim/party';
+import type { WorldTrace } from '@/sim/trace';
 import { NO_INPUT, type HeroInput } from '@/sim/types';
 import type { CharacterRecord } from '@/domain/records';
 import type { LevelDef } from '@/sim/level';
@@ -108,8 +109,10 @@ export class MazeScene extends Phaser.Scene {
   /** Tên + vùng của màn (mở nhật ký muộn khi máy này lên host giữa ván). */
   private logName = { name: '', region: '' };
   private lastPerfLogAt = 0;
-  /** Bật bởi hook test: anh hùng không mất máu. */
+  /** Bật bởi hook test: anh hùng không mất máu, không ngã (World.godMode). */
   god = false;
+  /** Trace kiểm thử đang ghi (hook `__mca.trace`, chỉ dev/test; null = tắt). Chỉ đọc world. */
+  trace: WorldTrace | null = null;
   get isVillage() {
     return this.data_.levelId === 'village';
   }
@@ -147,7 +150,9 @@ export class MazeScene extends Phaser.Scene {
     this.party = data.app.party;
     this.partyEnded = false;
     // Chơi chung: runId = hạt giống chung của ván → khóa thưởng ổn định khi nối lại (không nhận trùng).
-    this.runId = this.party?.info.start.seed ?? data.resume?.runId ?? uuidFrom(new Rng(`${data.charId}:${data.levelId}:${Date.now()}`));
+    const testSeed = data.app.nextRunSeed;
+    data.app.nextRunSeed = null;
+    this.runId = this.party?.info.start.seed ?? data.resume?.runId ?? testSeed ?? uuidFrom(new Rng(`${data.charId}:${data.levelId}:${Date.now()}`));
     this.lastSaveAt = 0;
     this.wlog = null;
     this.logSummed = false;
@@ -418,6 +423,7 @@ export class MazeScene extends Phaser.Scene {
       let steps = 0;
       while (this.acc >= STEP_MS && steps < maxSteps) {
         if (this.god) this.world.hero.hp = this.world.hero.maxHp;
+        this.world.godMode = this.god;
         this.events.emit('prestep');
         const raw = this.party ? this.partyInput(this.input2.consume()) : this.input2.consume();
         const input = this.race ? this.race.input(raw) : raw;
@@ -430,6 +436,7 @@ export class MazeScene extends Phaser.Scene {
         const evs = this.world.drainEvents();
         // Nhật ký: chỉ đọc (trước khi view/app xử lý sự kiện), không đổi sim.
         if (this.wlog) this.wlog.afterStep(evs, input, stepMs);
+        this.trace?.afterStep(evs);
         for (const ev of evs) {
           this.onSimEvent(ev);
           for (const v of this.mechViews) v.onEvent?.(ev);

@@ -171,6 +171,8 @@ export class App {
   private runStart = 0;
   /** Ván chơi chung (LAN) đang diễn ra; null = chơi một mình. MazeScene đọc để chọn chế độ host/client. */
   party: PartyContext | null = null;
+  /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */
+  nextRunSeed: string | null = null;
 
   constructor(
     readonly service: GameService,

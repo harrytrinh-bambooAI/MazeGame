@@ -3,6 +3,8 @@ import type Phaser from 'phaser';
 import type { App } from '@/app/App';
 import { Bot } from '@/sim/bot';
 import { Grid, TILE } from '@/sim/grid';
+import { mapDump, WorldTrace, type MapDump } from '@/sim/trace';
+import type { ClassId } from '@/content';
 import type { HeroInput } from '@/sim/types';
 import type { HudScene } from '../scenes/HudScene';
 import type { MazeScene } from '../scenes/MazeScene';
@@ -52,6 +54,16 @@ export interface TestHooks {
   partyGather(): void;
   /** Cắt kết nối WebSocket của máy này như rớt Wi-Fi (kết nối sẽ tự nối lại; `holdMs` > 0 = mất mạng hẳn ngần ấy ms rồi mới nối lại được). */
   partyDrop(holdMs?: number): void;
+  /** Vào thẳng màn `levelId` bằng nhân vật thử nghề `cls` (tạo nếu chưa có), hạt giống `seed`. Xong khi màn đã dựng. */
+  load(levelId: string, cls?: ClassId, seed?: string): Promise<boolean>;
+  /** Bật/tắt trace từng tick (Docs/qa/TRACE.md). Bật lại = trace mới. */
+  trace(on: boolean, opts?: { everyTicks?: number }): void;
+  /** Trace đang/đã ghi (JSONL), rỗng nếu chưa bật. */
+  traceDump(): string;
+  /** Bản đồ màn hiện tại (lưới, cửa ra, chìa, cửa, rương, dấu an toàn, quái…). */
+  mapDump(): MapDump | null;
+  /** Đặt máu boss theo tỉ lệ máu tối đa (test đổi pha: pha đổi ở đòn trúng kế tiếp). */
+  bossHp(ratio: number): boolean;
 }
 
 declare global {
@@ -66,6 +78,7 @@ export function installTestHooks(app: App, game: Phaser.Game) {
     return s && s.sys.isActive() && s.world ? s : null;
   };
   let bot: Bot | null = null;
+  let lastTrace: WorldTrace | null = null;
   let botScene: MazeScene | null = null;
   let botWorld: unknown = null;
   const botStep = () => {
@@ -92,7 +105,9 @@ export function installTestHooks(app: App, game: Phaser.Game) {
     },
     god: (on) => {
       const m = maze();
-      if (m) m.god = on;
+      if (!m) return;
+      m.god = on;
+      m.world.godMode = on; // có hiệu lực ngay, không chờ bước sim kế tiếp
     },
     heroTile: () => {
       const h = maze()?.world.hero;
@@ -200,6 +215,41 @@ export function installTestHooks(app: App, game: Phaser.Game) {
       const m = maze();
       if (!m || !app.party?.isHost) return;
       for (const e of m.world.enemies) e.cooldownUntil = 1e12;
+    },
+    load: async (levelId, cls = 'ranger', seed = 'trace') => {
+      const name = `Thử ${cls}`;
+      let c = app.store.get().characters.find((x) => x.name === name && x.classId === cls);
+      c ??= await app.createCharacter({ name, classId: cls, gender: 'male' });
+      const before = maze()?.world ?? null;
+      app.nextRunSeed = seed;
+      await app.play(c.id, levelId);
+      for (let i = 0; i < 400; i++) {
+        const m = maze();
+        if (m && m.world !== before) return true;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      return false;
+    },
+    trace: (on, opts = {}) => {
+      const m = maze();
+      if (!m) return;
+      if (!on) {
+        m.trace = null;
+        return;
+      }
+      const cls = app.store.get().characters.find((x) => x.id === app.store.get().charId)?.classId;
+      lastTrace = m.trace = new WorldTrace(m.world, { everyTicks: opts.everyTicks, cls: cls ? [cls] : [], meta: { seed: (m as unknown as { runId: string }).runId, source: 'browser' } });
+    },
+    traceDump: () => lastTrace?.text() ?? '',
+    mapDump: () => {
+      const m = maze();
+      return m ? mapDump(m.world) : null;
+    },
+    bossHp: (ratio) => {
+      const b = maze()?.world.boss;
+      if (!b) return false;
+      b.hp = Math.max(1, Math.round(b.maxHp * Math.min(1, Math.max(0, ratio))));
+      return true;
     },
     partyDrop: (holdMs = 0) => {
       const conn = app.party?.session.conn as unknown as { ws?: WebSocket | null; opts: { WebSocketCtor: new (url: string) => WebSocket } } | undefined;
