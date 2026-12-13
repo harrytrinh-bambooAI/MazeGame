@@ -3,9 +3,9 @@
 import type { LanSession } from '@/net/session';
 import type { AppMsg, HeroProfile, SeatSummary, StartInfo } from '@/net/protocol';
 import { assembleInputs } from '@/sim/party';
-import { emptyFrame, mergeExplored, mergeSnap, NetMirror, type NetFrame } from '@/sim/netSnapshot';
+import { emptyFrame, mergeExplored, mergeSnap, NetMirror, promoteMirror, type NetBase, type NetFrame } from '@/sim/netSnapshot';
 import { NO_INPUT, type HeroInput, type SimEvent } from '@/sim/types';
-import type { World } from '@/sim/world';
+import type { PartySeat, World } from '@/sim/world';
 
 /** Thông tin ván đã chốt (từ lệnh Bắt đầu). `party[i]` = chỗ trong phòng của anh hùng thứ i trong sim. */
 export interface PartyInfo {
@@ -104,9 +104,11 @@ export class HostLink implements LinkCommon {
     this.offs.push(session.subscribe(() => this.onRoom()));
   }
 
-  attach(world: World) {
+  /** `base` = nền lúc dựng màn khi World không còn ở tick 0 (host mới sau chuyển quyền, xem `ClientLink.takeOver`). */
+  attach(world: World, base?: NetBase) {
     this.world = world;
     world.netTap = true;
+    if (base) world.netResetEncoder(base);
     world.netSnapshot(); // tạo bộ mã hóa ở tick 0: delta đầu tiên tính từ lúc dựng màn
     this.lastFullAt = this.clock.now();
     this.onRoom();
@@ -118,9 +120,14 @@ export class HostLink implements LinkCommon {
     return this.closed ? 'closed' : this.session.connState === 'open' ? 'ok' : 'stalled';
   }
 
-  /** Host mất kết nối với relay: dừng sim cho mọi người (ván "tạm dừng") cho tới khi nối lại. */
+  /** Host mất kết nối với relay: dừng sim cho mọi người (ván "tạm dừng") cho tới khi nối lại. Đã mất quyền chủ phòng (chờ đổi sang client) cũng dừng. */
   get paused(): boolean {
-    return this.session.connState !== 'open';
+    return this.session.connState !== 'open' || this.session.room.host !== this.session.room.me;
+  }
+
+  /** World chuẩn đang gắn (để đổi sang client khi mất quyền chủ phòng). */
+  get attached(): World | null {
+    return this.world;
   }
 
   onEnd(fn: (why: 'win' | 'quit' | 'closed') => void) {
@@ -160,7 +167,9 @@ export class HostLink implements LinkCommon {
   /** Rớt/nối lại: gỡ chỗ (bóng đứng yên) / trả chỗ + gửi ảnh đầy đủ. */
   private onRoom() {
     const w = this.world;
-    if (!w) return;
+    if (!w || this.closed) return;
+    if (this.session.room.phase === 'closed') return this.finish('closed');
+    if (this.session.room.host !== this.session.room.me) return; // đã chuyển quyền cho máy khác: PartyContext sẽ đổi sang client
     for (const m of this.session.room.members) {
       const r = this.remotes.get(m.seat);
       if (!r || r.away === m.away) continue;
@@ -182,7 +191,6 @@ export class HostLink implements LinkCommon {
     if (left) {
       for (const m of this.remotes.values()) if (!this.session.room.members.some((x) => x.seat === m.lobbySeat) && !w.heroes[m.seat]!.removed) w.removeSeat(m.seat);
     }
-    if (this.session.room.phase === 'closed' && !this.closed) this.finish('closed');
   }
 
   /** Chỗ `seat` vừa uống bình của mình (máy đó đã trừ bình): hồi `potionPct` máu tối đa nếu còn đứng. Bình là đồ của người chơi, sim không có túi nên host áp thẳng. */
@@ -280,6 +288,7 @@ export class HostLink implements LinkCommon {
   }
 
   private finish(why: 'win' | 'quit' | 'closed') {
+    if (this.closed) return;
     this.closed = true;
     for (const f of [...this.endFns]) f(why);
   }
@@ -332,9 +341,10 @@ export class ClientLink implements LinkCommon {
     this.offs.push(session.subscribe(() => this.onRoom()));
   }
 
-  attach(world: World) {
+  /** `base` = World dựng mới cùng màn + hạt giống khi `world` không còn ở tick 0 (host cũ thành client sau chuyển quyền). */
+  attach(world: World, base?: World) {
     this.world = world;
-    this.mirror = new NetMirror(world); // ngay sau khi dựng màn (tick 0)
+    this.mirror = new NetMirror(world, base); // ngay sau khi dựng màn (tick 0), hoặc nền lấy từ `base`
     world.viewSeat = this.info.mySeat;
     this.lastSnapAt = this.clock.now();
     this.requestFull();
@@ -364,10 +374,40 @@ export class ClientLink implements LinkCommon {
     return Math.max(0, this.info.party.indexOf(this.session.room.host));
   }
 
+  /** Đã có ảnh để dựng lại World chuẩn khi máy này được chuyển quyền chủ phòng. */
+  get canTakeOver(): boolean {
+    return this.ready && !!this.newest && !!this.mirror && !this.closed;
+  }
+
+  /**
+   * Chuyển quyền chủ phòng về máy này: World phản chiếu thành World chuẩn từ ảnh gần nhất (xem `promoteMirror`).
+   * `seats` = chỗ đầy đủ theo thứ tự chỗ (từ tóm tắt mỗi bạn đã gửi kèm hello). Null = chưa có ảnh nào → không dựng lại được.
+   * Dòng ngẫu nhiên gieo lại từ hạt giống ván + tick của ảnh (xác định).
+   */
+  takeOver(seats: readonly (PartySeat | undefined)[]): { world: World; base: NetBase } | null {
+    if (!this.canTakeOver) return null;
+    const f = this.newest!;
+    const world = promoteMirror(this.mirror!, f, seats, `${this.info.start.seed}:host:${f.tick}`);
+    world.viewSeat = this.info.mySeat;
+    return { world, base: this.mirror!.netBase() };
+  }
+
   private wasOpen = true;
+  private hostSeen = -2;
   private onRoom() {
     const r = this.session.room;
-    if (r.phase === 'closed' && !this.closed) this.finish('closed');
+    if (this.closed) return;
+    if (r.phase === 'closed') return this.finish('closed');
+    // Chủ phòng đổi (chuyển quyền giữa ván): số thứ tự ảnh của host mới bắt đầu lại → bỏ nền cũ, xin ảnh đầy đủ từ host mới.
+    if (this.hostSeen === -2) this.hostSeen = r.host;
+    else if (r.host !== this.hostSeen) {
+      this.hostSeen = r.host;
+      if (r.host !== r.me) {
+        this.lastN = -1;
+        this.needAt = -1e9;
+        this.requestFull();
+      }
+    }
     // Nối lại sau khi rớt: bỏ nền cũ, xin ảnh đầy đủ (và bỏ qua delta tới trước ảnh đó).
     const open = this.session.connState === 'open';
     if (open && !this.wasOpen && !this.closed) {

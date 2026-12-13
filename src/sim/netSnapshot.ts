@@ -11,7 +11,7 @@ import { Enemy, type EnemyState } from './enemy';
 import type { Vec } from './grid';
 import type { Hero, HeroState } from './hero';
 import type { Pet } from './pet';
-import type { Projectile, HeroShot, World } from './world';
+import type { Projectile, HeroShot, PartySeat, World } from './world';
 import type { SimEvent } from './types';
 
 export type Rec = Record<string, number | string | boolean | null | number[] | Record<string, unknown>>;
@@ -159,6 +159,14 @@ export function assign(o: object, rec: Record<string, unknown>, skip: ReadonlySe
 }
 
 const BOSS_SKIP = new Set(['pos', 'prev', 'home']);
+
+/** Trạng thái lúc dựng màn (chuỗi JSON theo trường) mà ảnh đầy đủ được phép bỏ qua. `n` = số quái có sẵn lúc dựng màn. */
+export interface NetBase {
+  n: number;
+  e: Map<number, string>;
+  m: Map<string, Map<string, string>>;
+  b: Map<string, string>;
+}
 const MECH_SKIP = new Set<string>();
 
 // ---------------------------------------------------------------- mã hóa (host)
@@ -204,6 +212,7 @@ function heroRec(h: Hero): Rec {
     rb: h.reviveBy,
     rv: h.removed,
     hc: q2(h.helpCdUntil),
+    cp: [qi(h.checkpoint.x), qi(h.checkpoint.y)],
   };
 }
 
@@ -249,12 +258,19 @@ export class NetEncoder {
    * Trạng thái lúc dựng màn (chỉ khi bộ mã hóa tạo ở tick 0): ảnh ĐẦY ĐỦ bỏ qua phần còn nguyên như lúc dựng — World phản chiếu dựng cùng màn
    * nên đã có sẵn (xem `NetMirror`). Giữ ảnh đầy đủ nhỏ (quái ngủ, danh sách điểm sinh tĩnh trong module cơ chế).
    */
-  private base: { e: Map<number, string>; m: Map<string, Map<string, string>>; b: Map<string, string> } | null = null;
+  private base: NetBase | null = null;
 
-  constructor(private w: World) {
-    this.baseEnemies = w.enemies.length;
-    if (w.tick === 0) {
-      this.base = { e: new Map(), m: new Map(), b: new Map() };
+  /** `base` = trạng thái lúc dựng màn lấy từ nơi khác (host mới sau chuyển quyền: nền của `NetMirror`), khi World không còn ở tick 0. */
+  constructor(
+    private w: World,
+    base?: NetBase,
+  ) {
+    this.baseEnemies = base ? base.n : w.enemies.length;
+    if (base) {
+      this.base = base;
+      this.build(false, true);
+    } else if (w.tick === 0) {
+      this.base = { n: w.enemies.length, e: new Map(), m: new Map(), b: new Map() };
       for (const e of w.enemies) this.base.e.set(e.uid, JSON.stringify(enemyRec(e)));
       for (const mech of w.mechs) {
         const mm = new Map<string, string>();
@@ -517,10 +533,26 @@ export class NetMirror {
   private baseB: Record<string, unknown> = {};
   private cache = new WeakMap<NetFrame, { e: Record<string, Rec>; m: Record<string, Record<string, unknown>>; br: Record<string, unknown> }>();
 
-  constructor(readonly w: World) {
-    for (const e of w.enemies) this.baseE.set(e.uid, enemyRec(e));
-    for (const m of w.mechs) this.baseM.set(m.id, reflect(m.inst, MECH_SKIP));
-    if (w.boss) this.baseB = reflect(w.boss, BOSS_SKIP);
+  /**
+   * `base` = World dựng mới từ cùng màn + hạt giống (tick 0) để lấy nền; mặc định chính `w` (dựng ngay sau `new World`).
+   * Host cũ thành client sau chuyển quyền: World của nó đã chạy nên phải lấy nền từ một World dựng mới.
+   */
+  constructor(
+    readonly w: World,
+    base: World = w,
+  ) {
+    for (const e of base.enemies) this.baseE.set(e.uid, enemyRec(e));
+    for (const m of base.mechs) this.baseM.set(m.id, reflect(m.inst, MECH_SKIP));
+    if (base.boss) this.baseB = reflect(base.boss, BOSS_SKIP);
+  }
+
+  /** Nền lúc dựng màn ở dạng của bộ mã hóa — host mới (sau chuyển quyền) dùng để ảnh đầy đủ vẫn gọn và khớp nền của các client khác. */
+  netBase(): NetBase {
+    const b: NetBase = { n: this.baseE.size, e: new Map(), m: new Map(), b: new Map() };
+    for (const [uid, r] of this.baseE) b.e.set(uid, JSON.stringify(r));
+    for (const [id, r] of this.baseM) b.m.set(id, new Map(Object.entries(r).map(([k, v]) => [k, JSON.stringify(v)])));
+    for (const [k, v] of Object.entries(this.baseB)) b.b.set(k, JSON.stringify(v));
+    return b;
   }
 
   /** Khung + nền lúc dựng màn (tính một lần cho mỗi khung). */
@@ -582,6 +614,8 @@ export class NetMirror {
       hero.reviveBy = num(ra['rb'], -1);
       hero.removed = ra['rv'] === true;
       hero.helpCdUntil = num(ra['hc']);
+      const cp = ra['cp'];
+      if (Array.isArray(cp) && cp.length === 2) hero.checkpoint = { x: num(cp[0], hero.checkpoint.x), y: num(cp[1], hero.checkpoint.y) };
     }
     // Quái (tạo thêm cho quái sinh giữa màn)
     const have = new Map<number, Enemy>();
@@ -594,6 +628,7 @@ export class NetMirror {
         const def = typeof c[1] === 'string' ? w.content.enemies.get(c[1]) : undefined;
         if (!def || typeof c[0] !== 'string') continue;
         e = new Enemy(uid, c[0], def, num(c[2], w.level.level), { x: num(ra['x']), y: num(ra['y']) }, num(c[3]) === 1);
+        e.applyParty(w.scale); // như host: máu tối đa (thanh máu) và hồi chiêu theo số người
         w.enemies.push(e);
         have.set(uid, e);
       }
@@ -732,3 +767,40 @@ export function mergeExplored(w: World, b64: string) {
   }
 }
 
+
+// ---------------------------------------------------------------- chuyển quyền host (client → World chuẩn)
+
+/**
+ * Chuyển quyền host: biến World PHẢN CHIẾU của một client thành World CHUẨN để chạy tiếp ván từ ảnh gần nhất (`frame`).
+ * Xác định: cùng màn + hạt giống + `frame` + `seats` + `rngSeed` ⇒ cùng trạng thái (và cùng kết quả khi chạy tiếp với cùng input).
+ * Mất mát có chủ ý (ảnh mạng là ảnh để vẽ): đạn đang bay bị bỏ, hồi chiêu/hẹn giờ nội bộ của quái về mặc định, dòng ngẫu nhiên gieo lại
+ * từ `rngSeed`, bộ đếm cổng sinh quái làm lại từ đầu. Trạng thái nhìn thấy (vị trí, máu, ngã, rương, chìa, cửa, nhiệm vụ, boss, cơ chế,
+ * vùng đã khám phá) giữ nguyên.
+ * `seats` = chỗ đầy đủ (kỹ năng + chỉ số phụ) theo thứ tự chỗ; chỗ vắng giữ phần cơ bản đã có.
+ */
+export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonly (PartySeat | undefined)[], rngSeed: string): World {
+  const w = mirror.w;
+  w.heroes.forEach((h, i) => {
+    const s = seats[i];
+    if (!s) return;
+    h.applyGear(s.gear);
+    if (s.weapon) h.weapon = s.weapon;
+    if (s.hasShield !== undefined) h.hasShield = s.hasShield;
+    if (s.skills) h.skills = s.skills;
+  });
+  mirror.apply(frame, null, 0, frame.t);
+  w.time = frame.t;
+  w.tick = frame.tick;
+  for (const h of w.heroes) {
+    // Phản chiếu chỉ có "hình" của chiêu đang niệm → bỏ chiêu, đứng yên (ngã giữ nguyên để còn cứu).
+    h.castSkill = null;
+    if (h.state === 'cast' || h.state === 'attack' || h.state === 'hurt' || h.state === 'block') h.setState('idle', w.time);
+    h.prev = { ...h.pos };
+  }
+  for (const e of w.enemies) e.prev = { ...e.pos };
+  w.projectiles.length = 0;
+  w.heroShots.length = 0;
+  w.reseedRng(rngSeed);
+  w.netRefresh();
+  return w;
+}

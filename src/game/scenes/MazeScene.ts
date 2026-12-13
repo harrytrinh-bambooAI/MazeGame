@@ -308,8 +308,19 @@ export class MazeScene extends Phaser.Scene {
     const w = new World(level, content, { seed: start.seed, party: seats });
     if (party.host) party.host.attach(w);
     else party.client!.attach(w);
-    party.link.onEnd((why) => this.onPartyEnd(why));
+    this.unsubs.push(
+      party.onEnd((why) => this.onPartyEnd(why)),
+      party.onRole((role, ok) => this.onPartyRole(role, ok)),
+    );
     return w;
+  }
+
+  /** Chuyển quyền chủ phòng giữa ván: máy này vừa thành host (World phản chiếu → World chuẩn) hoặc host cũ vừa về làm client. */
+  private onPartyRole(role: 'host' | 'client', ok: boolean) {
+    if (!ok || this.finished) return;
+    this.acc = 0; // không "đuổi" thời gian đã trôi khi chờ
+    this.app.logs.log.event('party.role', { role, seat: this.mySeat }, this.world.time);
+    this.app.toast(role === 'host' ? '👑 Bạn dẫn đội!' : '🤝 Về đội rồi!', 'info');
   }
 
   /** Ván chơi chung kết thúc từ bên ngoài (host bấm xong/thoát, phòng đóng): về làng. */

@@ -2,8 +2,8 @@
 // kích thước ảnh ở trận đông; ảnh đầy đủ == delta tích lũy; dữ liệu rác không làm hỏng.
 import { getContent } from '@/content';
 import { Bot } from './bot';
-import { buildWorld, type Scenario } from './golden/scenarios';
-import { compactEvents, emptyFrame, mergeSnap, NetMirror, reflect, type NetFrame } from './netSnapshot';
+import { buildWorld, hashString, partyStateKey, type Scenario } from './golden/scenarios';
+import { compactEvents, emptyFrame, mergeSnap, NetMirror, promoteMirror, reflect, type NetFrame } from './netSnapshot';
 import { NO_INPUT } from './types';
 import type { World } from './world';
 
@@ -208,5 +208,76 @@ describe('ảnh mạng · an toàn', () => {
   });
   it('NO_INPUT dùng được làm input rỗng', () => {
     expect(NO_INPUT.mx).toBe(0);
+  });
+});
+
+describe('chuyển quyền host · dựng World chuẩn từ ảnh', () => {
+  /** Client dựng World phản chiếu (tick 0), nhận ảnh đầy đủ của host ở tick N rồi lên làm host. */
+  const promote = (sc: Scenario, frame: NetFrame, rngSeed: string) => {
+    const m = mirrorOf(sc);
+    const mirror = new NetMirror(m);
+    const seats = buildWorld(sc, 3).heroes.map((h) => ({ stats: { maxHp: h.maxHp } as never, weapon: h.weapon, hasShield: h.hasShield, skills: h.skills }));
+    return { w: promoteMirror(mirror, frame, seats, rngSeed), mirror };
+  };
+  const fullFrame = (host: World) => mergeSnap(emptyFrame(), JSON.parse(JSON.stringify(host.netFull())));
+  const run = (w: World, ticks: number) => {
+    const bots = w.heroes.map((_, i) => new Bot(w, i));
+    const hashes: number[] = [];
+    for (let i = 0; i < ticks; i++) {
+      w.step(bots.map((b) => b.input()));
+      w.drainEvents();
+      if ((i + 1) % 60 === 0) hashes.push(hashString(partyStateKey(w)));
+    }
+    return hashes;
+  };
+
+  it('cùng seed + cùng ảnh (cùng tick) → cùng băm, và chạy tiếp với cùng input vẫn cùng băm; khác hạt giống rng → khác', () => {
+    const { host } = play(SC.forest!, 900);
+    const frame = fullFrame(host);
+    const a = promote(SC.forest!, frame, 'n1:host:900').w;
+    const b = promote(SC.forest!, frame, 'n1:host:900').w;
+    expect(a.tick).toBe(host.tick);
+    expect(a.time).toBe(Math.round(host.time * 100) / 100);
+    expect(hashString(partyStateKey(a))).toBe(hashString(partyStateKey(b)));
+    const ha = run(a, 600);
+    expect(run(b, 600)).toEqual(ha);
+    const c = promote(SC.forest!, frame, 'other').w;
+    expect(run(c, 600)).not.toEqual(ha);
+  });
+
+  it('World sau chuyển quyền giữ trạng thái nhìn thấy của host (vị trí, máu, quái, rương, chìa) và chạy được (quái vẫn đánh, bé vẫn đi)', () => {
+    const { host } = play(SC.forest!, 1500);
+    const { w } = promote(SC.forest!, fullFrame(host), 'x');
+    for (const h of host.heroes) {
+      const m = w.heroes[h.seat]!;
+      expect(Math.hypot(m.pos.x - h.pos.x, m.pos.y - h.pos.y)).toBeLessThan(1);
+      expect(m.hp).toBe(Math.round(h.hp));
+      expect(m.state === 'down').toBe(h.state === 'down');
+      expect(m.skills).toEqual(h.skills);
+    }
+    expect(w.enemies.filter((e) => e.alive).map((e) => e.uid)).toEqual(host.enemies.filter((e) => e.alive).map((e) => e.uid));
+    expect(w.chests.map((c) => c.opened)).toEqual(host.chests.map((c) => c.opened));
+    expect(w.keysOnGround.map((k) => k.id)).toEqual(host.keysOnGround.map((k) => k.id));
+    expect(w.projectiles.length + w.heroShots.length).toBe(0);
+    const x0 = w.heroes[0]!.pos.x;
+    for (let i = 0; i < 60; i++) w.step([{ ...NO_INPUT, mx: 1 }, NO_INPUT, NO_INPUT]);
+    expect(Math.abs(w.heroes[0]!.pos.x - x0)).toBeGreaterThan(0);
+  });
+
+  it('host mới phát ảnh dùng nền lúc dựng màn: client khác (nền tick 0) áp ảnh đầy đủ của host mới vẫn khớp; ảnh vẫn gọn', () => {
+    const { host } = play(SC.mine!, 900);
+    const { w, mirror } = promote(SC.mine!, fullFrame(host), 'm');
+    w.netResetEncoder(mirror.netBase());
+    for (let i = 0; i < 90; i++) w.step(w.heroes.map(() => NO_INPUT));
+    const full = JSON.parse(JSON.stringify(w.netFull()));
+    expect(JSON.stringify(full).length).toBeLessThan(15_000);
+    const other = mirrorOf(SC.mine!);
+    new NetMirror(other).apply(mergeSnap(emptyFrame(), full), null, 0, w.time);
+    expectVisibleMatch(w, other);
+    // Nền lấy từ World dựng mới (host cũ thành client: World của nó đã chạy) cho cùng kết quả.
+    const stale = mirrorOf(SC.mine!);
+    for (let i = 0; i < 120; i++) stale.step(stale.heroes.map(() => ({ ...NO_INPUT, mx: 1 })));
+    new NetMirror(stale, mirrorOf(SC.mine!)).apply(mergeSnap(emptyFrame(), full), null, 0, w.time);
+    expectVisibleMatch(w, stale);
   });
 });

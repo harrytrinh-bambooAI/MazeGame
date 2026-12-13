@@ -18,7 +18,7 @@ import { Hero } from './hero';
 import type { LevelDef, Spawn } from './level';
 import { CREDIT_RADIUS, MAX_PARTY, NO_LOS_PENALTY, REVIVE_RANGE, partyScaleRow, type PartyScaleRow } from './party';
 import { NO_INPUT, type HeroInput, type SimEvent, type TelegraphShape } from './types';
-import { compactEvents, NetEncoder, type NetSnap } from './netSnapshot';
+import { compactEvents, NetEncoder, type NetBase, type NetSnap } from './netSnapshot';
 import { clockAt, DAY_NIGHT, FOG_MIN_SIGHT, Vision, type ClockState, type DayNightConfig } from './vision';
 
 export const STEP_MS = 1000 / 60;
@@ -567,6 +567,14 @@ export class World {
   /** Ảnh đầy đủ cho một máy nối lại/xin lại (không ảnh hưởng chuỗi delta đang phát). */
   netFull(): NetSnap {
     return (this.netEnc ??= new NetEncoder(this)).full();
+  }
+  /** Host mới sau chuyển quyền: bộ mã hóa mới tính delta từ trạng thái hiện tại; `base` = nền lúc dựng màn (giữ ảnh đầy đủ gọn). */
+  netResetEncoder(base?: NetBase) {
+    this.netEnc = new NetEncoder(this, base);
+  }
+  /** Chuyển quyền host: gieo lại dòng ngẫu nhiên chung (World phản chiếu không biết trạng thái `rng` của host cũ). */
+  reseedRng(seed: string) {
+    (this as unknown as { rng: Rng }).rng = new Rng(seed);
   }
   /** World phản chiếu (client): sau khi ghi trạng thái từ ảnh, dựng lại tập mục tiêu + tầm nhìn (hợp các bé) rồi bỏ sự kiện nội bộ. */
   netRefresh() {
