@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Mỏ Pha Lê: đường ray chạy dọc lối chính, đèn hầm tắt dần từng dãy khi đêm xuống (chập chờn nhẹ, tắt hẳn chập chờn khi bật giảm chuyển động), trạm đèn tỏa vòng sáng, và máy khoan khổng lồ ở mỗi nhánh lớn (mắt màu + hình riêng) quay khi có điện.
 - Thiết kế: ghi chú chi tiết cho 15 phần chưa làm của Vùng 2–5 (đèn hầm, máy khoan, van, nút đặt lại gương, cảnh báo bộ…) để Dev làm không phải đoán.
 - Kiểm thử: thêm 6 test case cho gói kỹ năng cấp 20/40/50 (3 story xuyên vùng còn thiếu).
 - Quyết định: cho phép cập nhật có kiểm soát dấu vân tay mô phỏng của Vùng 2–5 để làm tiếp nội dung các vùng này; Rừng và Làng giữ nguyên tuyệt đối.

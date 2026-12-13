@@ -156,8 +156,8 @@ describe('Mỏ Pha Lê · Lô 2 · cửa pha lê', () => {
 });
 
 describe('Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ khó', () => {
-  // BUG? AC-M4MINE-07-1: chưa có máy khoan địa danh 3×2 (không có spawn/trang trí nào trong maze/regions.ts).
-  it.fails('TC-M4MINE-07-1 mỗi nhánh lớn có đúng 1 máy khoan, đèn mắt mỗi nhánh khác màu', () => {
+  // AC-M4MINE-07-1: máy khoan địa danh 3×2 = spawn `deco` data.landmark 'drill' (maze/regions.ts, S2-d).
+  it('TC-M4MINE-07-1 mỗi nhánh lớn có đúng 1 máy khoan, đèn mắt mỗi nhánh khác màu', () => {
     for (let i = 0; i < 20; i++) {
       const g = mineMaze(`drill-${i}`);
       const drills = g.level.spawns.filter((s) => s.kind === ('drill' as never) || s.data?.landmark === 'drill');
@@ -165,6 +165,21 @@ describe('Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ kh�
       const branches = new Set(drills.map((d) => String(d.data?.branch)));
       expect(branches.size, `seed ${i}: 1 máy / nhánh`).toBe(drills.length);
       expect(new Set(drills.map((d) => String(d.data?.eye))).size, `seed ${i}: đèn mắt khác màu`).toBe(drills.length);
+    }
+  });
+
+  it('TC-M4MINE-07-1 máy khoan 3×2 nằm trọn trên nền, ≤ 4 máy, màu mắt + biểu tượng riêng (PD-420), không đổi chỗ quái (100 màn)', () => {
+    for (let i = 0; i < 100; i++) {
+      const g = mineMaze(`drill-${i}`);
+      const drills = g.level.spawns.filter((s) => s.data?.landmark === 'drill');
+      expect(drills.length, `seed ${i}`).toBeLessThanOrEqual(4);
+      expect(new Set(drills.map((d) => String(d.data?.icon))).size, `seed ${i}`).toBe(drills.length);
+      for (const d of drills) {
+        expect(d.kind).toBe('deco');
+        expect([d.data?.w, d.data?.h]).toEqual([3, 2]);
+        for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 3; dx++) expect(g.level.grid.isSolid(d.tx + dx, d.ty + dy), `seed ${i}`).toBe(false);
+      }
+      expect(g.report.errors, `seed ${i}`).toEqual([]);
     }
   });
 

@@ -60,6 +60,8 @@ export interface MapDump {
   /** Chỉ hook trình duyệt: hình chìa trên sàn (khung + màu) và lớp trang trí đã vẽ. */
   keyKind?: { frame: string; tint: string; region: string };
   decor?: { tileset: string; floor: string[]; items: { tx: number; ty: number; x: number; y: number; frame: string }[] };
+  /** Lớp hình Mỏ Pha Lê (game/view/MineView, chỉ hook test điền): số ô ray tuyến chính, số đèn, độ sáng từng dãy, máy khoan. */
+  mine?: { rail: number; lamps: number; bands: number[]; drills: { branch: number; eye: string; icon: string; powered: boolean; frame: string }[] };
 }
 
 export function mapDump(w: World): MapDump {
