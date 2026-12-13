@@ -5,6 +5,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Tài liệu: 11 ca kiểm thử Lô 8 chuyển sang tự động; ghi 2 lỗi nghi ngờ: cứu Thợ mỏ Đá và Ốc Vít chưa ghi nhận "đã cứu".
 - Kiểm thử: test tự động Lô 8 cho cứu NPC vùng, công cụ phát hành (kiểm trước phát hành, ghi chú phát hành, tăng phiên bản) và ranh giới lớp; thêm bài e2e tiến trình (chưa chạy).
+- Tài liệu: 16 ca kiểm thử Lâu Đài Nhật–Nguyệt chuyển sang chạy tự động (9 ca ghi lỗi nghi ngờ chờ xem).
+- Kiểm thử: test tự động Lâu Đài Nhật–Nguyệt (rồng 3 pha, ngày/đêm, quái, nhiệm vụ); phát hiện rồng không bao giờ quật đuôi khi bé đứng sau lưng.
 - Kiểm thử: thêm 16 lỗi tìm được nhờ test tự động Mỏ, Đầm, Thành Cổ vào bảng lỗi chung.
 - Tài liệu: quyết định giữ nguyên việc quái báo trước đòn sớm đầu màn (lỗi nhỏ đã biết).
 - Tài liệu: tiêu chí còi xe mỏ (đèn + còi ≥ 1 giây) và mưa pha lê (0,9 giây) theo phương án dự phòng của PO.
