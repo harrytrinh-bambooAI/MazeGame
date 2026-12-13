@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Quyết định: mật mã cổ ghép 3 biểu tượng ở cả Mỏ, Thành Cổ, Lâu Đài; trạm duy trì Lâu Đài tính là xong (còn giới hạn ghi rõ); Hiệp Sĩ báo đòn 1,0 s.
 - Lâu Đài: thêm quái Long Vuốt Thép (nhún rồi lao vồ, trượt thêm rồi quay đầu — lúc đó đánh được); Long Phun giờ phun cầu trăng bay chậm, ban đêm sáng hơn, chạm tường thì vỡ; độ Khó ban ngày rồng chạy nhanh hơn, vồ xa hơn; gương xoay có thể bấm đặt lại để thử lại; mật mã cổ Trung bình ghép đủ 3 biểu tượng.
 - Lâu Đài: sửa gợi ý đĩa Nhật/Nguyệt có lúc không hiện khi bé bị cửa nguyệt chặn hết lối (bé/bot đứng mãi một chỗ).
 - Thành Cổ, hành lang bẫy: dấu "!" trên công tắc/cần gạt giờ nhỏ, đỏ, nằm lệch góc nên thấy rõ cơ cấu đỏ (chưa gạt) → xanh (đã gạt); đồng thời bớt tính toán thừa mỗi khung hình.

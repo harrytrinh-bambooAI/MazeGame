@@ -1,5 +1,5 @@
 # Acceptance Criteria · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.07 · 2026-12-13 · Mia (PO-1/BA)
+Phiên bản: v1.08 · 2026-12-13 · Mia (PO-1/BA)
 
 Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số liệu `Docs/product/M4-REGIONS.md`. AC của US trạng thái Dở/Chưa mô tả hành vi đích theo thiết kế, không mô tả code hiện tại. Chưa có TC.
 
@@ -463,7 +463,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4GEAR-16-1 | Hiệp Sĩ GĐ1 HP 100% → 65% | Chém Quét / Nện Khiên | Quạt 120° báo 0,9 s; sóng tròn bán kính 3 ô báo 1,0 s | M4-REGIONS §4.2 GĐ1 |
+| AC-M4GEAR-16-1 | Hiệp Sĩ GĐ1 HP 100% → 65% | Chém Quét / Nện Khiên | Quạt 120° báo 1,0 s; sóng tròn bán kính 3 ô báo 1,0 s | M4-REGIONS §4.2 GĐ1 |
 | AC-M4GEAR-16-2 | Bé đánh từ trước | Trúng khiên | Sát thương = 0; đánh hông/lưng > 0; sau Nện khiên cắm 2,0 s | M4-REGIONS §4.2 GĐ1 |
 
 ### US-M4GEAR-17 · đánh giai đoạn 2: né Pháo Hơi Nước khi tường đổi chỗ theo chu kỳ, đánh lúc vai xả hơi 3 gi
@@ -663,7 +663,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4CASTLE-21-1 | Nhiệm vụ Vận chuyển ngọc năng lượng | Bé mang ngọc | Trung bình: tới 1 trụ; Khó: mở đường trước; Rất khó: qua các trạm duy trì cầu + cửa; ngọc không bán/bỏ được | M4-REGIONS §6.1 loại 14 |
+| AC-M4CASTLE-21-1 | Nhiệm vụ Vận chuyển ngọc năng lượng | Bé mang ngọc | Trung bình: tới 1 trụ; Khó: mở đường trước; Rất khó: qua các trạm duy trì cầu + cửa; ngọc không bán/bỏ được. Giới hạn (PD-453): Rất khó hiện kiểm thứ tự nạp các trạm, chưa nối cầu/cửa thật | M4-REGIONS §6.1 loại 14 |
 
 ### US-M4CASTLE-22 · làm nhiệm vụ cốt truyện chương Lâu Đài Nhật Nguyệt (MQ09–MQ10, Người Giữ Lối)
 
@@ -941,6 +941,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.08 | 2026-12-13 | AC-M4GEAR-16-1 Chém Quét báo 1,0 s theo PD-454; AC-M4CASTLE-21-1 ghi giới hạn trạm duy trì theo PD-453; PD-452 giữ chung mật mã 3 biểu tượng (không sửa AC) | Mia (PO-1/BA) |
 | v1.07 | 2026-12-13 | Làm rõ AC-M4GEAR-20-1 (cổng không máu, không thua) theo PD-448; ghi chú mẫu defend_gate/trap_corridor dùng chung 5 vùng theo PD-449 | Mia (PO-1/BA) |
 | v1.06 | 2026-12-13 | Sửa AC-M4GEAR-10-1 (1,0 s) theo PD-440; AC-M4X-24-1 chốt tên Ốc Vít theo PD-441; làm rõ AC-M4SWAMP-18-2, AC-M4MINE-21-1, AC-M4CASTLE-08-2 theo PD-442..444 | Mia (PO-1/BA) |
 | v1.05 | 2026-12-13 | Sửa AC-M4SWAMP-01-1, AC-M4MINE-12-2, AC-M4MINE-07-2, AC-M4SWAMP-08-1 theo PD-430..433 | Mia (PO-1/BA) |
