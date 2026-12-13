@@ -1036,7 +1036,7 @@ export class MazeScene extends Phaser.Scene {
           fx.burst(ev.x, ev.y, 0x2de2ff, 12);
           sfx.key();
         } else if (ev.fx === 'mirror_reset') {
-          fx.burst(ev.x, ev.y, 0xffd25a, 14);
+          fx.mirrorReset(ev.x, ev.y);
           sfx.door();
         } else if (ev.fx === 'mirror_reflect' && ev.dir) {
           const g = this.add.graphics().setDepth(DEPTH.fx);
@@ -1152,7 +1152,10 @@ export class MazeScene extends Phaser.Scene {
           fx.burst(ev.x, ev.y - 20, 0xffd23f, 12);
           fx.number(ev.x, ev.y - 34, 'DỘI!', '#FFD23F');
           sfx.clang();
-        } else fx.enemyFx(ev);
+        } else {
+          fx.enemyFx(ev);
+          if (ev.fx === 'claw_crouch') this.enemyViews.get(ev.uid)?.crouch(this.world.time, ev.ms ?? 1000, !!app.store.get().settings.reduceMotion);
+        }
         if (ev.fx === 'shockwave' || ev.fx === 'land' || ev.fx === 'emerge') this.shake(90, 0.003);
         break;
     }

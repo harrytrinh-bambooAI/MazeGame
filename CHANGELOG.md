@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Lâu Đài (hình): Long Vuốt Thép có dáng riêng thép xanh vuốt vàng, nhún 4 nhịp trước khi vồ, để lại vệt cào khi trượt, lúc quay đầu hiện vòng ngắm cyan + mũi tên vàng "đánh ngay"; cầu trăng có vệt và quầng (đêm sáng hơn), miệng rồng sáng dần khi sắp phun; gương đặt lại có vòng vàng co về + mũi tên quay lại. Giảm chuyển động: hình đứng yên, không nhấp nháy.
 - QC: cập nhật kịch bản kiểm thử theo quyết định mới (giữ cổng không thua, mật mã 3 biểu tượng, Hiệp Sĩ 1,0 s) và thêm 3 ca mới.
 - Ghi nhận: duyệt và gộp quái + cơ chế Lâu Đài (Long Vuốt Thép, cầu trăng, Khó ban ngày, gương đặt lại, mật mã 3 biểu tượng), khóa Rồng Rất khó tới khi thanh tẩy và 3 sửa nhỏ phần hình vào bản 0.4.0 đang làm; bảng đếm story M4 124 xong / 130.
 - Sửa: chơi tiếp lượt dở đã hạ boss thì mũi tên chỉ lối thoát hiện lại; bật "Giảm chuyển động" thì dấu "!" nhiệm vụ đứng yên; Thành Cổ nhận đúng đợt quái khi đổi danh sách cùng số lượng.

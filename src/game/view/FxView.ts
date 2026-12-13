@@ -6,6 +6,7 @@ import { shotPose } from './shotPose';
 import type { HeroShot, Projectile } from '@/sim/world';
 import { COLORS, DEPTH, FONT, RES } from '../config';
 import { ParticleBudget } from './juice';
+import { CASTLE_FX, isMoonOrb, moonOrbLook, moonTrail, mouthAt, mouthGlow, resetRing, slideMarks, turnRingAlpha } from './castleFx';
 import { SWAMP_FX, burstParticle, chargeFill, chargeRadius, shieldArc, shieldFlashAlpha, sporeTrail } from './swampFx';
 
 interface TelegraphFx {
@@ -432,6 +433,10 @@ export class FxView {
     const alive = new Set<number>();
     for (const p of list) {
       alive.add(p.id);
+      if (isMoonOrb(p.fx)) {
+        this.moonOrb(p, alpha);
+        continue;
+      }
       let s = this.projectiles.get(p.id);
       if (!s) {
         // Đạn riêng quái vùng 2–5 (mảnh pha lê, đinh tán): clip fx_enemies, xoay theo hướng bay.
@@ -492,6 +497,88 @@ export class FxView {
     const cy = p.prev.y + (p.pos.y - p.prev.y) * alpha - 16;
     g.clear();
     for (const d of sporeTrail(cx, cy, p.vel.x, p.vel.y)) g.fillStyle(SWAMP_FX.pink, d.alpha).fillCircle(d.x, d.y, d.r);
+  }
+
+  /** Cầu trăng Long Phun Nguyệt (AC-M4CASTLE-10): vệt cyan + quầng + lõi trắng ở độ cao miệng (y − 24); đêm quầng to/sáng hơn.
+   *  Vẽ trên lớp sương/tối (DEPTH.fx) để thấy trong đêm. Không art riêng → đồ họa (cần Art). Tĩnh theo đạn, không nhấp nháy. */
+  private moonOrb(p: Projectile, alpha: number) {
+    let g = this.trails.get(p.id);
+    if (!g) {
+      g = this.scene.add.graphics().setDepth(DEPTH.fx);
+      this.trails.set(p.id, g);
+    }
+    const cx = p.prev.x + (p.pos.x - p.prev.x) * alpha;
+    const cy = p.prev.y + (p.pos.y - p.prev.y) * alpha - 24;
+    const look = moonOrbLook(p.fx!);
+    g.clear();
+    for (const d of moonTrail(cx, cy, p.vel.x, p.vel.y, p.fx === 'moon_orb_night')) g.fillStyle(look.halo, d.alpha).fillCircle(d.x, d.y, d.r);
+    g.fillStyle(look.halo, look.haloAlpha).fillCircle(cx, cy, look.haloR);
+    g.fillStyle(look.core, 0.95).fillCircle(cx, cy, CASTLE_FX.orbCore);
+    g.lineStyle(2, CASTLE_FX.gold, 0.8).strokeCircle(cx, cy, CASTLE_FX.orbCore + 2);
+  }
+
+  /** Long Phun Nguyệt ngẩng cổ: miệng sáng cyan lớn dần suốt lúc báo trước; đêm (`radius` = 1) sáng hơn. */
+  private mouthGlow(x: number, y: number, dir: { x: number; y: number } | undefined, ms: number, night: boolean) {
+    const m = mouthAt(x, y, dir);
+    const reduce = this.reduceMotion();
+    this.timed(ms, DEPTH.fx, (g, t) => {
+      g.clear();
+      const o = mouthGlow(t, ms, night, reduce);
+      if (!o) return;
+      g.fillStyle(CASTLE_FX.moon, o.alpha * 0.45).fillCircle(m.x, m.y, o.r + 6);
+      g.fillStyle(CASTLE_FX.white, o.alpha).fillCircle(m.x, m.y, o.r * 0.55);
+    });
+  }
+
+  /** Long Vuốt Thép trượt sau cú vồ: 3 vệt cào vàng trên sàn phía sau (DEPTH.floorObjects). */
+  private clawSlide(x: number, y: number, dir: { x: number; y: number } | undefined) {
+    const reduce = this.reduceMotion();
+    this.timed(CASTLE_FX.slideMs, DEPTH.floorObjects + 1, (g, t) => {
+      g.clear();
+      for (const m of slideMarks(x, y + 10, dir, t, reduce)) {
+        g.lineStyle(5, 0x3a3020, m.alpha * 0.5).lineBetween(m.x1, m.y1, m.x2, m.y2);
+        g.lineStyle(2, CASTLE_FX.gold, m.alpha).lineBetween(m.x1, m.y1, m.x2, m.y2);
+      }
+    });
+  }
+
+  /** Long Vuốt Thép dừng, quay đầu = sơ hở: vòng ngắm cyan dưới chân + 4 vạch ngắm + mũi tên vàng chỉ xuống trên đầu (đứng yên). */
+  private clawTurn(x: number, y: number, ms: number) {
+    const R = CASTLE_FX.turnRing;
+    this.timed(ms, DEPTH.floorObjects + 2, (g, t) => {
+      g.clear();
+      const a = turnRingAlpha(t, ms);
+      if (a <= 0) return;
+      g.fillStyle(CASTLE_FX.moon, a * 0.18).fillEllipse(x, y + 12, R * 2, R);
+      g.lineStyle(3, CASTLE_FX.moon, a).strokeEllipse(x, y + 12, R * 2, R);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const)
+        g.lineBetween(x + dx * R * 0.7, y + 12 + dy * R * 0.35, x + dx * (R + 8), y + 12 + dy * (R / 2 + 5));
+      // Mũi tên vàng kim chỉ xuống trên đầu: "đánh ngay!"
+      const ty = y - 78;
+      g.fillStyle(CASTLE_FX.gold, a).fillTriangle(x - 10, ty, x + 10, ty, x, ty + 14);
+      g.lineStyle(2, 0x3a3020, a).strokeTriangle(x - 10, ty, x + 10, ty, x, ty + 14);
+    });
+  }
+
+  /** Gương bấm E đặt lại (CASTLE-03): vòng vàng co về gương + cung ↺ cyan (hướng về như cũ). */
+  mirrorReset(x: number, y: number) {
+    const reduce = this.reduceMotion();
+    this.timed(CASTLE_FX.resetMs, DEPTH.fx, (g, t) => {
+      g.clear();
+      const o = resetRing(t, reduce);
+      if (!o) return;
+      const cy = y - 24;
+      g.lineStyle(4, CASTLE_FX.gold, o.alpha).strokeCircle(x, cy, o.r);
+      const R = CASTLE_FX.resetTo + 16;
+      const a0 = -Math.PI / 2;
+      const a1 = a0 - o.arc; // ngược chiều kim đồng hồ: ↺
+      g.lineStyle(3, CASTLE_FX.moon, o.alpha).beginPath().arc(x, cy, R, a0, a1, true).strokePath();
+      const hx = x + Math.cos(a1) * R;
+      const hy = cy + Math.sin(a1) * R;
+      const tx = Math.sin(a1); // tiếp tuyến theo chiều quay ngược
+      const ty = -Math.cos(a1);
+      g.fillStyle(CASTLE_FX.moon, o.alpha).fillTriangle(hx + tx * 8, hy + ty * 8, hx - ty * 6, hy + tx * 6, hx + ty * 6, hy - tx * 6);
+    });
   }
 
   /** Vẽ lại `draw(t)` mỗi khung trong `ms` (t = ms đã trôi), xong thì hủy. */
@@ -572,6 +659,14 @@ export class FxView {
         return this.sporeBurst(ev.x, ev.y, ev.dir);
       case 'shield_flash':
         return this.shieldFlash(ev.x, ev.y, ev.dir, ev.ms ?? SWAMP_FX.flashMs);
+      case 'claw_crouch':
+        return; // EnemyView nhún thân 4 khung; dải cam đã có ở telegraph
+      case 'claw_slide':
+        return this.clawSlide(ev.x, ev.y, ev.dir);
+      case 'claw_turn':
+        return this.clawTurn(ev.x, ev.y, ev.ms ?? 2000);
+      case 'mouth_glow':
+        return this.mouthGlow(ev.x, ev.y, ev.dir, ev.ms ?? 1000, ev.radius === 1);
       case 'shockwave':
       case 'land':
         if (!this.zoneClip('shockwave', ev.x, ev.y, { radius: r })) this.slamRing(ev.x, ev.y, r, 0xff7a1a);
