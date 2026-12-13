@@ -5,6 +5,7 @@ import type { Spawn } from '@/sim/level';
 import type { World } from '@/sim/world';
 import { frameSource } from '../assets/AssetLoader';
 import { floorFrame } from './floorPattern';
+import { CART_BAR, cartBar } from './swampMechs';
 import { DEPTH, FONT, RES } from '../config';
 import { towerSegments, type TowerSegment } from '@/domain/story/progress';
 import { npcCoreLook, NPC_CORE } from './npcCore';
@@ -364,7 +365,17 @@ export class LevelView {
     const y = cart.prev.y + (cart.pos.y - cart.prev.y) * alpha;
     this.cartImg.setPosition(x, y).setDepth(DEPTH.actors + y);
     this.cartLabel?.setPosition(x, y - 40);
+    // Xe hợp đồng có máu (US-M4SWAMP-19): thanh nhỏ trên xe, chỉ vẽ (không tương tác, không chặn thao tác).
+    const bar = cartBar(cart);
+    if (!bar) return;
+    const g = (this.cartBarG ??= this.scene.add.graphics().setDepth(DEPTH.fx - 3));
+    const { w, h, dy } = CART_BAR;
+    g.clear();
+    g.fillStyle(0x14122b, 0.85).fillRect(x - w / 2 - 2, y + dy - 2, w + 4, h + 4);
+    g.fillStyle(bar.color, 1).fillRect(x - w / 2, y + dy, w * bar.ratio, h);
   }
+
+  private cartBarG: Phaser.GameObjects.Graphics | null = null;
 
   private syncedDoors = new Set<string>();
   private syncedChests = new Set<string>();
