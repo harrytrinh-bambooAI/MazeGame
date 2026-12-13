@@ -18,6 +18,7 @@ import { onTouchDetected, touchActive, windowAdvice } from '@/app/touch';
 import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
 import { bossQuestFor, missingPrereqs, openStory, storyDone } from '@/domain/story/story';
 import { regionLevelHint } from '@/domain/story/progress';
+import { bossRunId, veryHardLocked } from '@/domain/story/bossDifficulty';
 import { PACK_REVEAL_VARIANT, revealSteps } from '@/domain/character/packReveal';
 
 const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
@@ -308,7 +309,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
           </button>
         )}
         {region.bossId && (
-          <button class="card-btn" data-nav data-testid="journey-boss" disabled={!!bossBlock} onClick={() => void app.play(character.id, `boss:${region.id}${diff !== 'medium' ? `|d=${diff}` : ''}`)}>
+          <button class="card-btn" data-nav data-testid="journey-boss" disabled={!!bossBlock} onClick={() => void app.play(character.id, bossRunId(app.content, character.flags, region.id, diff))}>
             <span class="grow">
               <b>
                 {region.lairName} · Boss {region.bossName}
@@ -324,6 +325,9 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
                       ? `Thanh tẩy ${region.bossName} để mở ${nextRegion.name}`
                       : `Thanh tẩy ${region.bossName} để thắp sáng Đèn Trụ cuối cùng`
                   : `Khuyên cấp ${bossLevel} trở lên (bạn đang cấp ${character.level})`}
+                {diff === 'very_hard' && veryHardLocked(app.content, character.flags, region.id) && (
+                  <span data-testid="journey-boss-vh-locked"> · 🔒 Rất khó mở sau khi thanh tẩy Rồng — trận này chơi bản Khó</span>
+                )}
               </small>
             </span>
             <span class="go">Vào ▶</span>

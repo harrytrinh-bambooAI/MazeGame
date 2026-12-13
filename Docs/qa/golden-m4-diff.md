@@ -295,7 +295,7 @@ Lý do / story đã duyệt / Ben soát / dòng PD: S4-c US-M4GEAR-06 (AC-06-3, 
   - summary.events.strike: 17 → 22
   - summary.events.telegraph: 83 → 68
 
-Lý do / story đã duyệt / Ben soát / dòng PD: S5-a/S5-c (US-M4CASTLE-09/10/14, 03/20) — Lâu Đài thêm Long Vuốt Thép `long_vuot` vào bảng quái (bộ sinh), Long Phun đổi tia → cầu trăng `moon_orb` (đạn bay chậm), Khó ban ngày rồng nhanh hơn/vồ xa hơn (chỉ Khó, Trung bình không đổi); frozen 14 kịch bản + mine/swamp/citadel/boss y hệt (golden.test 32/35 trước khi tạo lại, chỉ 3 castle đỏ) · Ben soát: _(chờ)_ · PD: _(chờ)_
+Lý do / story đã duyệt / Ben soát / dòng PD: S5-a/S5-c (US-M4CASTLE-09/10/14, 03/20) — Lâu Đài thêm Long Vuốt Thép `long_vuot` vào bảng quái (bộ sinh), Long Phun đổi tia → cầu trăng `moon_orb` (đạn bay chậm), Khó ban ngày rồng nhanh hơn/vồ xa hơn (chỉ Khó, Trung bình không đổi); frozen 14 kịch bản + mine/swamp/citadel/boss y hệt (golden.test 32/35 trước khi tạo lại, chỉ 3 castle đỏ) · Ben soát: ✅ 22:23 — baseline.json sau gộp chỉ khác integrate đúng 3 id castle (= nhánh Sven), lock + scenarios 0 diff, golden 35/35 + frozen-guard xanh trên code đã gộp (cùng bot hộ tống 38fb53e của Hank); `enemies/castle.ts` không gọi rng mới, Khó ban ngày chỉ khi `hardLevel`; `cipher` (dùng chung Mỏ/Thành Cổ/Lâu Đài) + `sunmoon.ts` không đổi golden vùng khác (golden không có hợp đồng) · dòng PD: PD-451
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
