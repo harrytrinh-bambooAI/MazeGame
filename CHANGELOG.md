@@ -12,6 +12,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Kiểm thử: thêm 9 lỗi tìm được nhờ test tự động Mỏ Pha Lê vào bảng lỗi chung.
 - Tài liệu: 19 test case lô 1 chuyển sang "Tự động", trỏ tới tệp và tên ca test.
 - Kiểm thử: thêm test tự động cho 19 test case lô 1 (mở vùng, rơi đồ, rèn, nhiệm vụ, gói kỹ năng, xe mỏ, điểm an toàn); phát hiện 2 lỗi nghi ngờ (vùng kế mở ngay khi hạ boss, điểm an toàn chưa chặn đòn).
+- Tài liệu: 17 test case Mỏ Pha Lê chuyển sang “Tự động”, trỏ tới ca test tương ứng.
+- Kiểm thử: test tự động cho 17 test case Mỏ Pha Lê (cửa pha lê, xe mỏ, bẫy đá rơi, boss Cua, nhiệm vụ Tìm chìa / Sửa xe); 9 ca đánh dấu lỗi nghi ngờ để chờ sửa.
 - Tài liệu: test case cho luật boss đặt lại theo pha và khiên với đòn rơi xuống chân.
 - Tài liệu: kế hoạch viết test tự động cho 129 test case chưa có test (9 lô).
 - Tài liệu: PO chốt luật boss đặt lại khi cả đội ngã (về mốc máu đầu pha); cập nhật trạng thái user story (xe mỏ, chơi chung LAN đã xong).
