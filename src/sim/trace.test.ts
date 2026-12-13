@@ -1,5 +1,6 @@
 // Trace kiểm thử (Docs/qa/TRACE.md): tất định, không đổi mô phỏng, và RUNNER không giao diện —
-// `npx vitest run src/sim/trace` ghi trace-out/<màn>-<nghề>-<seed>.jsonl (đổi bằng TRACE_LEVEL / TRACE_CLS / TRACE_SEED / TRACE_TICKS / TRACE_EVERY / TRACE_MAX_LINES).
+// `TRACE_RUN=1 npx vitest run src/sim/trace -t RUNNER` ghi trace-out/<màn>-<nghề>-<seed>[-L<cấp>][-god].jsonl (đổi bằng TRACE_LEVEL / TRACE_CLS / TRACE_SEED /
+// TRACE_TICKS / TRACE_EVERY / TRACE_MAX_LINES / TRACE_LEVEL_HERO / TRACE_LEVEL_MAZE / TRACE_GOD=1). Không chạy trong `npm test` mặc định.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Bot } from './bot';
@@ -7,11 +8,21 @@ import { buildWorld, hashString, stateKey, type Scenario } from './golden/scenar
 import { mapDump, traceHash, WorldTrace } from './trace';
 import type { World } from './world';
 
-const env = (k: string, d: string) => process.env[k] || d;
 const SC = (seed: string, cls: Scenario['cls'] = 'ranger', level = 'gen:forest:trace'): Scenario => ({ id: 'trace', level, cls, seed, mode: 'bot', ticks: 0, heroLevel: 6, mazeLevel: 6 });
 
-function run(sc: Scenario, ticks: number, withTrace: boolean, every = 1, maxLines?: number): { w: World; tr: WorldTrace | null } {
+/** Kịch bản runner từ biến môi trường (TRACE_LEVEL / TRACE_CLS / TRACE_SEED / TRACE_LEVEL_HERO / TRACE_LEVEL_MAZE). */
+function runnerScenario(e: Record<string, string | undefined>): Scenario {
+  const sc = SC(e['TRACE_SEED'] || 'sample', (e['TRACE_CLS'] || 'ranger') as Scenario['cls'], e['TRACE_LEVEL'] || 'gen:forest:trace');
+  const hero = Number(e['TRACE_LEVEL_HERO'] || 0);
+  if (hero > 0) sc.heroLevel = sc.mazeLevel = hero;
+  const maze = Number(e['TRACE_LEVEL_MAZE'] || 0);
+  if (maze > 0) sc.mazeLevel = maze;
+  return sc;
+}
+
+function run(sc: Scenario, ticks: number, withTrace: boolean, every = 1, maxLines?: number, god = false): { w: World; tr: WorldTrace | null } {
   const w = buildWorld(sc);
+  w.godMode = god;
   const tr = withTrace ? new WorldTrace(w, { everyTicks: every, cls: [sc.cls], meta: { seed: sc.seed }, maxLines }) : null;
   const bot = new Bot(w);
   for (let i = 0; i < ticks; i++) {
@@ -131,13 +142,24 @@ describe('trace', () => {
     expect(w.hero.state).toBe('down');
   });
 
-  it('RUNNER: ghi trace-out/<màn>-<nghề>-<seed>.jsonl (mặc định Rừng × Xạ thủ)', () => {
-    const level = env('TRACE_LEVEL', 'gen:forest:trace');
-    const cls = env('TRACE_CLS', 'ranger') as Scenario['cls'];
-    const seed = env('TRACE_SEED', 'sample');
-    const { tr } = run(SC(seed, cls, level), Number(env('TRACE_TICKS', '5400')), true, Number(env('TRACE_EVERY', '1')), Number(env('TRACE_MAX_LINES', '400000')));
+  it('runner: TRACE_LEVEL_HERO đặt cấp anh hùng (cấp mê cung theo, đổi riêng bằng TRACE_LEVEL_MAZE), TRACE_GOD=1 bật bất tử', () => {
+    const sc = runnerScenario({ TRACE_LEVEL: 'gen:sun_moon_castle:x', TRACE_CLS: 'guardian', TRACE_LEVEL_HERO: '41' });
+    expect(sc).toMatchObject({ level: 'gen:sun_moon_castle:x', cls: 'guardian', heroLevel: 41, mazeLevel: 41 });
+    expect(runnerScenario({ TRACE_LEVEL_HERO: '41', TRACE_LEVEL_MAZE: '45' }).mazeLevel).toBe(45);
+    const lo = buildWorld(runnerScenario({}));
+    const hi = buildWorld(runnerScenario({ TRACE_LEVEL_HERO: '41' }));
+    expect(hi.hero.maxHp).toBeGreaterThan(lo.hero.maxHp);
+    const { w } = run(runnerScenario({ TRACE_GOD: '1' }), 1, false, 1, undefined, true);
+    expect(w.godMode).toBe(true);
+  });
+
+  // Chỉ chạy khi gọi riêng (TRACE_RUN=1 hoặc có TRACE_LEVEL) — không chạy trong `npm test`, không ghi đè trace-out/ của tester.
+  it.runIf(process.env['TRACE_RUN'] || process.env['TRACE_LEVEL'])('RUNNER: ghi trace-out/<màn>-<nghề>-<seed>.jsonl (mặc định Rừng × Xạ thủ)', () => {
+    const e = process.env as Record<string, string | undefined>;
+    const sc = runnerScenario(e);
+    const { tr } = run(sc, Number(e['TRACE_TICKS'] || '5400'), true, Number(e['TRACE_EVERY'] || '1'), Number(e['TRACE_MAX_LINES'] || '400000'), e['TRACE_GOD'] === '1');
     mkdirSync('trace-out', { recursive: true });
-    const file = `trace-out/${level.replace(/[^a-z0-9]+/gi, '_')}-${cls}-${seed}.jsonl`;
+    const file = `trace-out/${sc.level.replace(/[^a-z0-9]+/gi, '_')}-${sc.cls}-${sc.seed}${e['TRACE_LEVEL_HERO'] ? `-L${e['TRACE_LEVEL_HERO']}` : ''}${e['TRACE_GOD'] === '1' ? '-god' : ''}.jsonl`;
     writeFileSync(file, tr!.text());
     console.log(`TRACE ${file}: ${tr!.lines.length} dòng, băm ${tr!.hash()}${tr!.truncated ? ' · BỊ CẮT ở trần TRACE_MAX_LINES' : ''}`);
     expect(tr!.lines.length).toBeGreaterThan(100);
