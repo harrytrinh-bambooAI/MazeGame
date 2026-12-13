@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi: Hiệp Sĩ Máy (Thành Cổ) nay báo đòn Chém Quét trước 1 giây thay vì 0,9 giây, đủ thời gian cho bé né như mọi đòn boss khác.
 - Kiểm thử: chạy 42 ca kiểm tự động của Vùng 4 Thành Cổ Bánh Răng, đạt 40; 2 ca còn lỗi đã biết (Chém Quét Hiệp Sĩ Máy báo chậm hơn quyết định; bot kẹt phòng xoay ở một hạt giống), 5 ca xem bằng mắt/nghe chuyển cho tổ kiểm tra giao diện.
 - Ghi nhận: duyệt và gộp hộp băng chuyền, giữ cổng theo đợt, hành lang bẫy và Hiệp Sĩ Máy thanh tẩy (Thành Cổ) vào bản 0.4.0 đang làm; bảng đếm story M4 113 xong / 130.
 - Quyết định: nhiệm vụ giữ cổng không có máu cổng, bé không thể thua; mẫu giữ cổng và hành lang bẫy dùng chung mọi vùng.

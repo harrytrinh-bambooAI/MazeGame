@@ -92,7 +92,7 @@ function cast(w: World, mv: string) {
   const dy = w.hero.pos.y - b.pos.y;
   const d = Math.hypot(dx, dy) || 1;
   b.begin(w, mv, dx / d, dy / d);
-  return w.dangers.slice(before).map((x) => ({ ...x, ms: x.until - w.time }));
+  return w.dangers.slice(before).map((x) => ({ ...x, ms: Math.round(x.until - w.time) }));
 }
 /** Chạy tới khi đòn đang báo nổ xong (bé giữ nguyên chỗ). */
 function fire(w: World) {
@@ -135,8 +135,8 @@ describe('Lô 6 · Hiệp Sĩ Máy — phòng, 3 pha, thanh tẩy', () => {
     expect(slam[0]!.ms).toBeGreaterThanOrEqual(1000);
   });
 
-  // BUG? PD-410 (an toàn trẻ em): mọi đòn boss báo ≥ 1,0 s; Chém Quét báo max(800, telegraphMs−100) = 900 ms. AC-M4GEAR-16-1 vẫn ghi 0,8 s → cần PO chốt.
-  it.fails('TC-M4GEAR-16-1 · BUG? PD-410: Chém Quét báo trước ≥ 1,0 s', () => {
+  // BUG-L6-01 (đã sửa): PD-410 mọi đòn boss báo ≥ 1,0 s; Chém Quét nay báo max(1000, telegraphMs−100).
+  it('TC-M4GEAR-16-1 · PD-410: Chém Quét báo trước ≥ 1,0 s', () => {
     const w = world();
     w.boss!.set('recover', 0, 60_000);
     w.hero.pos = { x: w.boss!.pos.x, y: w.boss!.pos.y + 2 * TILE };

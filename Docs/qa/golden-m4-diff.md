@@ -310,3 +310,13 @@ Lý do / story đã duyệt / Ben soát / dòng PD: S4-c US-M4GEAR-06 (AC-06-3, 
 
 Lý do / story đã duyệt / Ben soát / dòng PD: S3-c (Hank) US-M4SWAMP-04/07/22 — bộ sinh Đầm thêm mạng đèn mở cầu ánh sáng (ô hố `bgap` ở lối vào ngõ có rương), cửa van `vgate` + 2 cần gạt, nên bố cục khác từ mốc 0 (thêm ô chắn/vật, quái đặt lại vì ô `used` đổi); bộ trang trí cũ giữ RNG. Hộ tống/dấu giả không ảnh hưởng (golden không có hợp đồng). Frozen nguyên bit. Ben soát: ✅ 21:05 — baseline.json chỉ đổi 3 id Đầm, lock/scenarios 0 diff; phần thêm nằm trong decorator `mist_swamp` (Rừng/Mỏ/Thành Cổ/Lâu Đài không đổi, golden 29 kịch bản còn lại y hệt); hộ tống/dấu giả là mẫu hợp đồng dùng chung 5 vùng (giữ chung theo PD-445), golden không có hợp đồng. B7 21:20: bản sửa bot 018c606 không đổi baseline so với e86c997 (golden 35/35 chạy lại) · dòng PD: PD-439 (Hank ghi PD-438, đổi số khi gộp)
 
+## 2026-12-13 21:49 · golden:update-m4 boss-citadel-guardian
+
+- `boss-citadel-guardian`: 4 trường đổi
+  - hashes: 60 mốc → 60 mốc, lệch 58 mốc, đầu tiên mốc 2
+  - final: d2e0a0a4 → 8019ab78
+  - summary.events.exitReached: 519 → 437
+  - summary.events.heroStep: 252 → 242
+
+Lý do / story đã duyệt / Ben soát / dòng PD: BUG-L6-01 (Mason FE-3, TC-M4GEAR-16-1) — chỉ đổi mốc báo đòn Chém Quét của Hiệp Sĩ Máy 900 → 1000 ms theo PD-410 (mọi đòn boss báo ≥ 1,0 s); boss chém muộn hơn 100 ms nên chuỗi khung lệch từ mốc 2. Không đổi bố cục/quái/kịch bản nào khác; frozen nguyên bit · Ben soát: chờ · dòng PD: PD-410 (đã có, không cần dòng mới)
+
