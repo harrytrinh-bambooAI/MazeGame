@@ -89,6 +89,23 @@ describe('trace', () => {
     expect(checkTrace(tr.text()).truncated).toMatchObject({ maxLines: 300 });
   });
 
+  it('T-06: telegraph có attackId + chủ (quái/bẫy), blocked có lý do, quái không trúng được ghi targetable:false', () => {
+    const w = buildWorld(SC('t10', 'guardian', 'gen:mist_swamp:t10'));
+    const tr = new WorldTrace(w);
+    const e = w.enemies[0]!;
+    w.warn({ type: 'circle', from: { ...e.pos }, radius: 40 }, 900, 0, e, e.uid);
+    w.warn({ type: 'circle', from: { ...e.pos }, radius: 40 }, 900, 0, { hazard: true }, -1);
+    tr.afterStep([...w.drainEvents(), { type: 'blocked', uid: e.uid, x: e.pos.x, y: e.pos.y }]);
+    e.hidden = true; // chỉ trong test: giả quái chui đất
+    tr.afterStep([]);
+    const rows = tr.lines.map((l) => JSON.parse(l) as Record<string, unknown>);
+    const tg = rows.filter((r) => r['ev'] === 'telegraph');
+    expect(tg[0]).toMatchObject({ id: `e${e.uid}`, attackId: e.def.behavior });
+    expect(tg[1]).toMatchObject({ id: 'hazard', attackId: 'hazard' });
+    expect(rows.find((r) => r['ev'] === 'blocked')).toMatchObject({ id: `e${e.uid}`, reason: e.def.shield ? (e.def.shield.deflect ?? 'shield') : 'ward' });
+    expect(rows.filter((r) => r['id'] === `e${e.uid}` && r['k'] === 'enemy').at(-1)).toMatchObject({ hidden: true, targetable: false });
+  });
+
   it('godMode: đòn chí mạng không làm ngã (máu dừng ở 1), tắt thì ngã như cũ', () => {
     const w = buildWorld(SC('t6', 'mage'));
     w.godMode = true;

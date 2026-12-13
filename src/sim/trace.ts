@@ -115,6 +115,10 @@ function shapeCircle(s: TelegraphShape): { x: number; y: number; r: number; shap
   }
 }
 
+/** Trạng thái boss không phải đòn (đòn trúng lúc này → tên đòn = đòn báo trước gần nhất). */
+const BOSS_IDLE = new Set(['idle', 'walk', 'recover', 'dormant', 'phase_change', 'stunned', 'fallen', 'flipped', 'kneel', 'open', 'parked', 'stuck', 'vent', 'defeated']);
+const bossMove = (state: string) => state.replace(/^telegraph_/, '');
+
 const ENEMY_ACT: Record<string, string> = { telegraph: 'attack:telegraph', attack: 'attack:active', recover: 'recover', chase: 'move', return: 'move', idle: 'idle', hurt: 'hurt', transform: 'transform', dead: 'dead' };
 
 /** Băm FNV-1a 32 bit (hex) của chuỗi — để so hai trace. */
@@ -134,6 +138,8 @@ export class WorldTrace {
   /** Ảnh lưới ô lần trước (so mỗi bước → `tileChange`) + ô cơ chế theo chỉ số ô. */
   private tiles: Uint8Array;
   private dynAt = new Map<number, { kind: string; id: string }>();
+  /** Tên đòn boss gần nhất (từ trạng thái telegraph_<đòn> / trạng thái đòn). */
+  private bossAttack = '';
   /** Đã chạm trần `maxLines` (dòng cuối là `{k:"truncated"}`). */
   truncated = false;
 
@@ -257,6 +263,8 @@ export class WorldTrace {
         ...(left > 0 ? { msLeft: Math.round(left) } : {}),
         ...(e.state === 'telegraph' ? { tgMs: Math.round(e.stateUntil - e.stateSince) } : {}),
         ...(e.hidden ? { hidden: true } : {}),
+        ...(e.targetable ? {} : { targetable: false }),
+        ...(e.ward > 0 ? { ward: e.ward } : {}),
         ...v(e),
       });
     }
@@ -342,6 +350,9 @@ export class WorldTrace {
       if (w.time - h.attackAt - sw.windupMs < 1000 / 60 - 1e-6) meleeNow.add(h.seat);
     }
     const projHit = evs.filter((e) => e.type === 'projectileGone' && e.hitHero) as Extract<SimEvent, { type: 'projectileGone' }>[];
+    const b = w.boss;
+    if (b?.alive && !BOSS_IDLE.has(b.state)) this.bossAttack = bossMove(b.state);
+    const bossAtk = () => (b && !BOSS_IDLE.has(b.state) ? bossMove(b.state) : this.bossAttack || null);
     for (const e of evs) {
       switch (e.type) {
         case 'enemyHit': {
@@ -375,7 +386,10 @@ export class WorldTrace {
               if (d < best) (from = 'boss'), (kind = 'boss');
             }
           }
-          this.ev('dmg', { from: from || '?', to: seatOf(e.seat), amount: e.damage, x: r1(e.x), y: r1(e.y), kind });
+          const src = from.startsWith('p') ? w.projectiles.find((q) => `p${q.id}` === from) : undefined;
+          const atkEnemy = (uid: number) => w.enemies.find((x) => x.uid === uid)?.def.behavior ?? null;
+          const attackId = kind === 'boss' ? bossAtk() : kind === 'enemy' ? atkEnemy(Number(from.slice(1))) : kind === 'proj' ? (src ? (src.ownerUid >= 0 ? atkEnemy(src.ownerUid) : bossAtk()) : null) : null;
+          this.ev('dmg', { from: from || '?', to: seatOf(e.seat), amount: e.damage, x: r1(e.x), y: r1(e.y), kind, ...(attackId ? { attackId } : {}) });
           break;
         }
         case 'heroDown':
@@ -417,9 +431,23 @@ export class WorldTrace {
         case 'exitLocked':
           this.ev('exit', { id: seatOf(e.seat), spawn: e.spawnId, locked: true });
           break;
-        case 'telegraph':
-          this.ev('telegraph', { id: e.uid >= 0 ? `e${e.uid}` : 'boss', shape: e.shape.type, ms: e.durationMs });
+        case 'telegraph': {
+          // Chủ của vùng: theo đúng đối tượng hình đã đưa vào w.dangers (quái / boss / bẫy vùng).
+          const owner = w.dangers.find((d) => d.shape === e.shape)?.owner;
+          const en = e.uid >= 0 ? w.enemies.find((x) => x.uid === e.uid) : undefined;
+          const isBoss = !en && !!b && (owner === b || owner == null);
+          const id = en ? `e${e.uid}` : isBoss ? 'boss' : 'hazard';
+          const attackId = en ? en.def.behavior : isBoss ? bossAtk() : 'hazard';
+          this.ev('telegraph', { id, shape: e.shape.type, ms: e.durationMs, ...(attackId ? { attackId } : {}) });
           break;
+        }
+        case 'blocked': {
+          // Đòn bị chặn: boss bất tử/giáp, quái biến hình, giáp trước (khiên, mai gương, lăng kính), khiên pha lê (ward).
+          const en = e.uid >= 0 ? w.enemies.find((x) => x.uid === e.uid) : undefined;
+          const reason = !en ? 'boss' : en.state === 'transform' ? 'transform' : en.def.shield ? (en.def.shield.deflect ?? 'shield') : 'ward';
+          this.ev('blocked', { id: en ? `e${e.uid}` : 'boss', ...(en ? { type: en.def.id } : {}), x: r1(e.x), y: r1(e.y), reason });
+          break;
+        }
         default:
           break;
       }
