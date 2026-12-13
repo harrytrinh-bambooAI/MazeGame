@@ -4,6 +4,7 @@
 // • Vị trí tính bằng JS theo chiều cao màn (tối thiểu 52px), cỡ Nhỏ/Vừa/Lớn, độ đậm, đổi bên cho tay trái.
 // • Vùng chạm phủ lên HUD: bản đồ nhỏ (chạm = bản đồ lớn) và khung mục tiêu (chạm = mở/thu) — HUD báo vị trí.
 // Ghi vào InputMap — cùng đường với bàn phím.
+import { mapEnd, mapMove, newMapGesture } from './mapGesture';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { TOUCH_PATHS } from './actions';
 import type { InputMap } from './InputMap';
@@ -60,7 +61,6 @@ function union(rs: Rect[]): Rect {
 }
 
 /** Ngón đặt trên bản đồ nhỏ kéo quá chừng này (CSS px) → là cần ảo, không phải chạm mở bản đồ (BUG-J-01). */
-const MAP_DRAG_PX = 12;
 
 export class TouchControls {
   private root: HTMLElement;
@@ -243,17 +243,17 @@ export class TouchControls {
 
   /**
    * Bản đồ nhỏ nằm đúng chỗ ngón cái bé hay đặt (BUG-J-01): chạm ngắn không kéo → mở bản đồ lớn; đặt ngón rồi kéo quá
-   * `MAP_DRAG_PX` → thành cần ảo (đế cần ở chỗ đặt ngón), không mở bản đồ.
+   * `MAP_DRAG_PX` (mapGesture.ts) → thành cần ảo (đế cần ở chỗ đặt ngón), không mở bản đồ.
    */
   private bindMapHot(el: HTMLElement) {
     let id = -1;
-    let joy = false;
+    let g = newMapGesture();
     let start = { x: 0, y: 0 };
     el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       if (id >= 0) return;
       id = e.pointerId;
-      joy = false;
+      g = newMapGesture();
       start = { x: e.clientX, y: e.clientY };
       try {
         el.setPointerCapture(id);
@@ -264,10 +264,10 @@ export class TouchControls {
     });
     el.addEventListener('pointermove', (e) => {
       if (e.pointerId !== id) return;
-      if (joy) return this.move(e);
-      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < MAP_DRAG_PX || this.joyPointer >= 0) return;
-      joy = true;
-      el.classList.remove('down');
+      const act = mapMove(g, e.clientX - start.x, e.clientY - start.y, this.joyPointer >= 0);
+      if (act === 'move') return this.move(e);
+      if (g.moved) el.classList.remove('down');
+      if (act !== 'joystick') return;
       this.beginJoystick(id, start.x, start.y);
       this.move(e);
     });
@@ -275,10 +275,10 @@ export class TouchControls {
       if (e.pointerId !== id) return;
       id = -1;
       el.classList.remove('down');
-      if (joy) {
-        if (this.joyPointer === e.pointerId) this.releaseJoystick();
-      } else if (tap) this.cb.onMap();
-      joy = false;
+      const act = mapEnd(g, tap);
+      if (act === 'release' && this.joyPointer === e.pointerId) this.releaseJoystick();
+      else if (act === 'map') this.cb.onMap();
+      g = newMapGesture();
     };
     el.addEventListener('pointerup', (e) => end(e, true));
     el.addEventListener('pointercancel', (e) => end(e, false));
