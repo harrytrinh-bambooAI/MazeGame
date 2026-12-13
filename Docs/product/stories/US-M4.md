@@ -1,16 +1,16 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.05 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c Hank (FE-2); S2-d Will (FE-1); gộp Ben (TL-1)
+Phiên bản: v1.06 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c Hank (FE-2); S2-d, S3-d Will (FE-1); gộp Ben (TL-1)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
 | Nhóm | Số US | Xong | Dở | Chưa |
 |---|---|---|---|---|
 | M4MINE | 23 | 22 | 1 | 0 |
-| M4SWAMP | 24 | 9 | 13 | 2 |
+| M4SWAMP | 24 | 11 | 12 | 1 |
 | M4GEAR | 24 | 11 | 10 | 3 |
 | M4CASTLE | 23 | 11 | 9 | 3 |
 | M4X | 36 | 20 | 12 | 4 |
-| **Tổng** | **130** | **73** | **45** | **12** |
+| **Tổng** | **130** | **75** | **44** | **11** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -46,14 +46,14 @@ Nguồn: M4-REGIONS §1, §3; PLAN §3 E15
 
 | Mã | User story | Trạng thái | Bằng chứng | Nguồn |
 |---|---|---|---|---|
-| US-M4SWAMP-01 | Là Bé, tôi muốn đi trên ván cầu thép hẹp một ô giữa tường nước sâu và cọc ống để thấy rõ chỗ nào đi được, chỗ nào là nước | Dở | `src/sim/maze/regions.ts`; `art/src/regions.mjs`; test `tests/e2e/regions.spec.ts` | M4-REGIONS §3 ô gạch |
+| US-M4SWAMP-01 | Là Bé, tôi muốn đi trên ván cầu thép hẹp một ô giữa tường nước sâu và cọc ống để thấy rõ chỗ nào đi được, chỗ nào là nước | Xong | `src/sim/maze/regions.ts`; `art/src/regions.mjs` (ván = đi được, nước sâu = tường, cọc ống ở góc); `src/game/view/SwampView.ts` + `swampSignals.ts` (ván hẹp 1 ô: tấm ván `floor_path` xoay theo hướng, viền thép mép an toàn); test `src/game/view/swampSignals.test.ts` (30 màn: ô ván hẹp có nước hai bên); TC e2e 01-1/01-2 chờ QC · S3-d Will. Xong theo PD-430 (AC-M4 v1.05: lối chính 1–2 ô do bộ sinh sẵn có, "ván hẹp" là hình ván cầu; không đổi bộ sinh/golden) — bằng chứng: swampSignals.test.ts › AC-M4SWAMP-01-1 (30 màn) + lưới nhỏ; TC e2e 01-1/01-2 vẫn TBD · Helen; Ben (TL-1) đổi khi gộp. | M4-REGIONS §3 ô gạch |
 | US-M4SWAMP-02 | Là Bé, tôi muốn bước vào bùn thì đi chậm lại nhưng luôn có đường vòng không lội để không bị phạt khi không muốn chậm | Xong | `src/sim/mechanisms/mist.ts`; test `src/sim/mist.test.ts` | M4-REGIONS §3 "Nền bùn chậm" |
 | US-M4SWAMP-03 | Là Bé, tôi muốn sương che bớt tầm nhìn nhưng không chặn đường, ban đêm vùng sáng không co dưới 4 ô để không bị mù hẳn | Xong | `src/sim/mechanisms/mist.ts`; `src/sim/vision.ts`; test `src/sim/vision.test.ts` | M4-REGIONS §3 "Sương"; PROGRESS FOG_MIN_SIGHT |
 | US-M4SWAMP-04 | Là Bé, tôi muốn bật đèn tín hiệu để sương tan bán kính 3 ô và nối đủ mạng đèn để mở đường | Dở | `src/sim/mechanisms/mist.ts`; test `src/sim/mist.test.ts` | M4-REGIONS §3 "Đèn xua sương" |
 | US-M4SWAMP-05 | Là Bé, tôi muốn thấy chỗ cầu gãy có tấm bóng ma viền cyan, tìm bộ phận ở nhánh khác rồi đặt vào để cầu nối lại và mở đường | Xong | `src/sim/mechanisms/bridge.ts`; test `src/sim/bridge.test.ts` | M4-REGIONS §3 "Cầu gãy" |
 | US-M4SWAMP-06 | Là Bé, tôi muốn thấy bong bóng và vòng cam 1 giây trước khi mạch bùn phun, chu kỳ cố định 4 giây, để chọn lúc băng qua | Xong | `src/sim/mechanisms/hazard.ts`; test `src/sim/hazard.test.ts` | M4-REGIONS §3 "Mạch bùn phun" |
 | US-M4SWAMP-07 | Là Bé, tôi muốn gạt cần van (đèn đỏ thành lime) và luôn gạt lại được để đặt lại, không phá lượt thử | Chưa | — | M4-REGIONS §3 "Cần gạt van" |
-| US-M4SWAMP-08 | Là Bé, tôi muốn thấy đèn tín hiệu cam (sáng 2,5 ô) trên cọc xuyên sương làm địa danh và điểm dẫn đường ban đêm | Chưa | — | M4-REGIONS §3 "Ngày/đêm" |
+| US-M4SWAMP-08 | Là Bé, tôi muốn thấy đèn tín hiệu cam (sáng 2,5 ô) trên cọc xuyên sương làm địa danh và điểm dẫn đường ban đêm | Xong | `src/sim/maze/regions.ts` (cọc đèn `deco` landmark `signal` ở góc ô lớn tuyến chính, 1 cọc / 3 ô, ≤ 6 (*); không rng → golden không đổi); `src/sim/world.ts` (nguồn sáng tĩnh 2,5 ô → sáng xuyên sương); `src/game/view/SwampView.ts` + `swampSignals.ts` (đèn bật khi độ tối ≥ 0,25 (*), `signal_blink` 2 khung · 2 fps, vẽ trên lớp tối; giảm chuyển động → sáng đặc PD-419); test `src/game/view/swampSignals.test.ts`; liên kết nhiệm vụ mạng đèn ngoài phạm vi S3-d · S3-d Will | M4-REGIONS §3 "Ngày/đêm" |
 | US-M4SWAMP-09 | Là Bé, tôi muốn gặp Nấm Búa Thép giơ búa 0,8 giây báo ô cam 2×2 rồi đập, búa cắm đất 1 giây để biết lúc né và lúc đánh | Dở | `src/content/data/enemies.json`; `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §3.1 (code đang dùng tên Nấm Lao Sương) |
 | US-M4SWAMP-10 | Là Bé, tôi muốn thấy Nấm Pháo Bào Tử nạp 0,7 giây rồi bắn quả bào tử bay chậm có vệt hồng thấy được trong sương để né ngang hoặc nấp sau cọc ống | Dở | `src/content/data/enemies.json`; `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §3.1 |
 | US-M4SWAMP-11 | Là Bé, tôi muốn thấy Nấm Khiên Mũ chắn phía trước, lóe trắng khi húc và có điểm sáng vàng sau lưng là chỗ yếu để vòng ra sau đánh | Dở | `src/content/data/enemies.json`; `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §3.1 |
@@ -185,6 +185,7 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.06 | 2026-12-13 | Gộp S3-d vào integrate/0.4.0: US-M4SWAMP-08 Xong (Will); US-M4SWAMP-01 Dở → Xong theo PD-430 (AC-M4 v1.05); đếm M4SWAMP tính lại bằng script 11/12/1, tổng 75/44/11 | Ben (TL-1) |
 | v1.05 | 2026-12-13 | Gộp S2-c vào integrate/0.4.0: US-M4MINE-19, 21 Xong; đếm M4MINE tính lại bằng script 22/1/0 (còn MINE-23 nhạc), tổng 73/45/12 | Ben (TL-1) |
 | v1.04 | 2026-12-13 | Gộp S2-d vào integrate/0.4.0 (sau S2-a, S2-b): đếm M4MINE tính lại bằng script 20/3/0, tổng 71/47/12 | Ben (TL-1) |
 | v1.03 | 2026-12-13 | Gộp S2-a + S2-b vào integrate/0.4.0: giữ trạng thái cả hai; đếm M4MINE tính lại bằng script 17/4/2, tổng 68/48/14 | Ben (TL-1) |
@@ -192,5 +193,6 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 | v1.02 | 2026-12-13 | US-M4MINE-18 Dở → Xong (S2-b: cua tô cyan khi thanh tẩy, lời báo đúng boss, cua "Máy đào" ở làng sau cờ boss:crystal_crab); đếm M4MINE 14/6/3 | Sven (FE-4) |
 | v1.02 | 2026-12-13 | S2-d: US-M4MINE-01 Dở → Xong, 06 và 07 Chưa → Xong (lớp hình Mỏ: ray tuyến chính, đèn hầm, máy khoan); số đếm M4MINE 16/6/1 | Will (FE-1) |
 | v1.02 | 2026-12-13 | US-M4MINE-19, 21 Dở → Xong (S2-c: xe mỏ chạy sau khi lắp, tên chìa pha lê, bot xong 3 độ khó); M4MINE 15/5/3 | Hank (FE-2) |
+| v1.03 | 2026-12-13 | S3-d: US-M4SWAMP-08 Chưa → Xong (đèn tín hiệu cam trên cọc), US-M4SWAMP-01 giữ Dở (đã có ván hẹp 1 ô ở lớp hình; còn chờ PO về độ rộng lối); số đếm M4SWAMP 10/13/1. (v1.02 = S2-d Mỏ ở nhánh feat/m4-s2d-mine-view) | Will (FE-1) |
 | v1.01 | 2026-12-13 | US-M4CASTLE-14 Chưa → Dở (đã có mai gương ngày/đêm, huy hiệu, clip swap; còn thiếu quái nhanh hơn/vồ xa hơn ban ngày); số đếm tính lại bằng script | Mia (PO-1) |
 | v1.00 | 2026-12-13 | Tạo US-M4 từ M4-REGIONS (không AC), trạng thái theo code hiện có | PO agent (po-m4) |
