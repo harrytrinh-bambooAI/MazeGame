@@ -1,0 +1,53 @@
+{
+ "tag": "667x375",
+ "skip": {
+  "w": 48,
+  "h": 48,
+  "x": 607,
+  "y": 315,
+  "inView": true
+ },
+ "noScrollEnding": true,
+ "stillClass": [
+  "end-slide"
+ ],
+ "flagBefore": false,
+ "flagAfterSkip": true,
+ "afterReload": {
+  "hasChar": true,
+  "flag": true,
+  "ending": false
+ },
+ "albumBtn": {
+  "w": 64.8,
+  "h": 46,
+  "x": 378,
+  "y": 114,
+  "inView": true
+ },
+ "noScrollAlbum": true,
+ "replayMode": "replay",
+ "skipReplay": {
+  "w": 48,
+  "h": 48,
+  "x": 607,
+  "y": 315,
+  "inView": true
+ },
+ "flagKeptAfterReplay": true,
+ "fontsLoaded": [
+  "Baloo 2 700",
+  "Baloo 2 700",
+  "Baloo 2 700",
+  "Baloo 2 800",
+  "Be Vietnam Pro 400",
+  "Be Vietnam Pro 400",
+  "Be Vietnam Pro 400",
+  "Be Vietnam Pro 700",
+  "Be Vietnam Pro 700",
+  "Be Vietnam Pro 700",
+  "Be Vietnam Pro 800",
+  "Be Vietnam Pro 800",
+  "Be Vietnam Pro 800"
+ ]
+}
