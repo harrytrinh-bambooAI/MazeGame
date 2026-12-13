@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tiến trình: Tháp Đèn Trụ ở làng sáng thêm một đoạn đúng màu cổng vùng mỗi khi bé hạ boss vùng đó; màn chọn hành trình hiện "⭐ Gợi ý cấp 11–20…" (thấp hơn vẫn vào được, chỉ nhắc "hơi khó"); tháo đồ hoặc cầm vũ khí 2 tay làm bộ trang bị rơi mốc 6→5, 4→3, 2→1 thì hiện dải đỏ có icon giáp vỡ 1,5 giây, không chặn thao tác.
 - Đầm Lầy Sương: hạ Nấm Lò Phản Ứng thì sương tím tan thành đốm sáng, nấm đổi màu xanh lá dịu, cầu giữa đảo tự nối thẳng ra lối thoát; về làng có nấm "Trạm lọc" ở lại lọc sương. Dải Lốc Bào Tử giữ kiểu nhảy từng bước 45° có vệt cam báo trước.
 - Lâu Đài Nhật Nguyệt: cờ vàng kim cắm dọc chân tường đá trắng; đi dưới cầu tầng trên thì mặt cầu mờ đi nhanh (kể cả khi bạn cùng đội ở dưới) để luôn thấy nhân vật; ban đêm quái khuất tối ở gần chỉ hiện hai chấm mắt đỏ mờ, đài trăng tỏa quầng xanh 2 ô, vùng cam báo đòn vẫn luôn hiện.
 - Quyết định: lối ván ở Đầm Lầy rộng 1–2 ô cho bé dễ né; gai đá chỉ cản quái; máy khoan quay khi dãy đèn còn sáng.

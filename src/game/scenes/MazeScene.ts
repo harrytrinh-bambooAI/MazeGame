@@ -7,6 +7,7 @@ import { petStage } from '@/domain/album';
 import { lockedSkillHint, skillsFor } from '@/domain/character/skills';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { characterGear, characterStats } from '@/domain/items/equipment';
+import { towerSegments } from '@/domain/story/progress';
 import type { HeroWeapon } from '@/sim/hero';
 import type { Pet } from '@/sim/pet';
 import type { PartyContext } from '@/party/context';
@@ -209,7 +210,7 @@ export class MazeScene extends Phaser.Scene {
     this.swampView = level.regionId === 'mist_swamp' ? new SwampView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
     this.gearView = level.regionId === 'gear_citadel' ? new GearView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;
     this.castleView = level.regionId === 'sun_moon_castle' ? new CastleView(this, this.world, this.mechViews) : null;
-    if (this.isVillage) this.levelView.drawTower(Object.keys(char.flags).filter((f) => f.startsWith('boss:')).length);
+    if (this.isVillage) this.levelView.drawTower(towerSegments(content, char.flags));
     const hasAtlas = (k: string) => this.textures.exists(k) || this.textures.exists(`${k}-0`);
     const atlasOf = (cls: string, g: string) => {
       const k = `${cls}_${g}`;

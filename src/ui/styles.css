@@ -2867,3 +2867,63 @@ body.touch-on .toasts {
   border-color: var(--cyan);
   color: var(--cyan);
 }
+
+/* ---------- US-M4X-05 · cấp gợi ý vùng (không khóa) ---------- */
+.level-hint {
+  color: var(--gold);
+  font-weight: 800;
+}
+.level-hint.below {
+  color: var(--orange);
+}
+
+/* ---------- US-M4X-27 · dải cảnh báo rơi mốc bộ (PD-427: 1,5 s, không chặn thao tác) ---------- */
+.set-warn {
+  position: absolute;
+  top: max(64px, calc(var(--sa-t) + 56px));
+  left: max(0px, var(--sa-l));
+  right: max(0px, var(--sa-r));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 12px;
+  background: linear-gradient(90deg, #b3121f00, #d3202ee6 18%, #d3202ee6 82%, #b3121f00);
+  color: #fff;
+  font-weight: 800;
+  pointer-events: none !important;
+  z-index: 40;
+  animation: set-warn 1.5s ease-out forwards;
+}
+.set-warn-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+.set-warn-row b {
+  font-size: 1.25em;
+  color: #ffd23f;
+}
+.set-warn.still {
+  animation: none;
+}
+@keyframes set-warn {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .set-warn {
+    animation: none;
+  }
+}

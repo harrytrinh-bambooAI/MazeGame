@@ -60,8 +60,37 @@ test.describe('Lô 8 · tiến trình', () => {
     await expect(page.locator('[data-testid^="station-contract-"]').first()).toBeVisible();
   });
 
-  // Dải cảnh báo đỏ khi số món bộ rơi qua mốc 6→5, 4→3, 2→1: chưa thấy trong ui/game; thiếu hook đặt số món bộ.
-  test.skip('TC-M4X-27-1 · dải cảnh báo đỏ khi số món bộ 6→5 / 4→3 / 2→1 — chưa có trong code (thiếu UI + hook đặt số món bộ)', async () => {});
+  // Dải cảnh báo đỏ (data-testid set-warn, PD-427: 1,5 s, không chặn chạm). Đặt số món bộ bằng cheat item + app.cmd (S6-d, Will).
+  // Logic mốc có unit: src/domain/items/setWarning.test.ts › TC-M4X-27-1.
+  test('TC-M4X-27-1 · dải cảnh báo đỏ khi số món bộ 6→5 / 4→3 / 2→1', async ({ page }) => {
+    await villageWith(page, []);
+    const slots = ['helmet', 'armor', 'belt', 'pants', 'gloves', 'boots'];
+    await page.evaluate(async (sl) => {
+      const app = window.__mca!.app;
+      const charId = app.store.get().charId!;
+      const ops = sl.map((s) => ({ op: 'item' as const, templateId: `set_dawn_guard_${s}`, level: 20, rarity: 'common' as const, count: 1 }));
+      const out = await app.service.dispatch<{ itemIds: string[] }>({ type: 'cheat.apply', charId, requestId: crypto.randomUUID(), ops });
+      if (!out.ok) throw new Error(out.error.message);
+      for (const itemId of out.value.itemIds) await app.cmd('item.equip', { itemId });
+    }, slots);
+    const warn = page.getByTestId('set-warn');
+    for (const [slot, label] of [
+      ['boots', '6→5'],
+      ['gloves', null],
+      ['pants', '4→3'],
+      ['belt', null],
+      ['armor', '2→1'],
+    ] as const) {
+      await page.evaluate((s) => window.__mca!.app.cmd('item.unequip', { slot: s }), slot);
+      if (label) {
+        await expect(warn).toBeVisible();
+        await expect(warn).toContainText(label);
+        await expect(warn).toBeHidden({ timeout: 3000 }); // tự tắt sau 1,5 s
+      } else {
+        await expect(warn).toBeHidden();
+      }
+    }
+  });
 
   test('TC-M4X-36-1 · vào vùng N chỉ tải tài nguyên của vùng N (lazy load)', async ({ page }) => {
     await villageWith(page, ['boss:moss_bear']);

@@ -9,6 +9,8 @@ import { nameProblem, type NewCharacterInput } from '@/domain/character/characte
 import { accountSummary, type AccountSummary } from '@/domain/character/account';
 import type { RewardResult, RewardSource } from '@/domain/commands/rewardCommands';
 import type { CharacterRecord } from '@/domain/records';
+import { equipmentBonuses } from '@/domain/items/equipment';
+import { setDrops, SET_WARN_MS, type SetDrop } from '@/domain/items/setWarning';
 import { encodeQuests, pickQuests } from '@/domain/quest/specs';
 import { isShortRun } from '@/domain/race';
 import { storyMarkFlag } from '@/domain/commands/storyCommands';
@@ -104,6 +106,8 @@ export interface AppState {
   restNudge: boolean;
   /** Vừa vào điểm an toàn (≈20 giây) — lúc đó lời mời "Về làng" bấm được. */
   restSafe: boolean;
+  /** US-M4X-27 · PD-427: dải đỏ khi số món bộ rơi qua mốc (hiện 1,5 s, không chặn thao tác). */
+  setWarn: { id: number; drops: SetDrop[] } | null;
 }
 
 export interface StoryDialogue {
@@ -187,6 +191,7 @@ export class App {
       charId: null,
       levelId: null,
       toasts: [],
+      setWarn: null,
       summary: null,
       error: null,
       rev: 0,
@@ -431,12 +436,19 @@ export class App {
   async cmd<R = unknown>(type: string, params: Record<string, unknown> = {}): Promise<R | null> {
     const charId = this.store.get().charId;
     if (!charId) return null;
+    const gear = type === 'item.equip' || type === 'item.unequip';
+    const setsNow = () => {
+      const v = this.service.view(charId);
+      return v ? equipmentBonuses(this.content, v.character, v.items).sets : [];
+    };
+    const before = gear ? setsNow() : [];
     const out = await this.service.dispatch<R>({ type, charId, requestId: newRequestId(), ...params });
     if (!out.ok) {
       this.toast(out.error.message, 'warn');
       return null;
     }
     if (type === 'item.equip') this.coach.signal('equip');
+    if (gear) this.warnSetDrop(setDrops(before, setsNow()));
     this.bump();
     return out.value;
   }
@@ -1147,6 +1159,15 @@ export class App {
   emitCharacter() {
     const c = this.character;
     if (c) this.bus.emit('characterChanged', c);
+  }
+
+  /** Dải cảnh báo rơi mốc bộ (chỉ khi chính bé tháo/đổi đồ): tự tắt sau SET_WARN_MS, không chặn thao tác. */
+  warnSetDrop(drops: SetDrop[]) {
+    if (!drops.length) return;
+    const id = toastSeq++;
+    this.logs.log.event('ui.setWarn', { drops: drops.map((d) => `${d.setId} ${d.from}→${d.to}`) });
+    this.store.set({ setWarn: { id, drops } });
+    setTimeout(() => this.store.set((s) => (s.setWarn?.id === id ? { setWarn: null } : {})), SET_WARN_MS);
   }
 
   toast(text: string, tone: Toast['tone'] = 'info') {

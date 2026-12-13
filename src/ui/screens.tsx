@@ -17,6 +17,7 @@ import { ART_IDS, TutorialArt } from './tutorialArt';
 import { onTouchDetected, touchActive, windowAdvice } from '@/app/touch';
 import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
 import { bossQuestFor, missingPrereqs, openStory, storyDone } from '@/domain/story/story';
+import { regionLevelHint } from '@/domain/story/progress';
 
 const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
   guardian: { blurb: 'Cận chiến, khiên chắc, đẩy lùi quái.', ready: true },
@@ -66,6 +67,7 @@ export function Root({ app }: { app: App }) {
       <CheatConsole app={app} />
       {import.meta.env.DEV && <DebugChip app={app} />}
       <Toasts app={app} />
+      <SetWarning app={app} />
       <SaveBanner app={app} />
       <IosInstallSheet />
       {splash && <Splash app={app} />}
@@ -195,6 +197,8 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
   const region = regions.find((r) => r.id === picked) ?? regions[regions.length - 1] ?? app.content.regionById.get('forest')!;
   const nextRegion = app.content.regions.find((r) => r.index === region.index + 1);
   const bossLevel = Math.max(1, (region.levelRange?.[1] ?? 10) - 2);
+  // US-M4X-05: cấp vùng chỉ là gợi ý — không khóa nút vào mê cung.
+  const hint = regionLevelHint(region, character.level);
   // Trận boss là mốc cốt truyện: phải xong các nhiệm vụ dẫn tới hang (nhân vật đã thanh tẩy rồi thì luôn vào lại được).
   const bossQuest = bossQuestFor(app.content, region.id);
   const bossBlock = bossQuest && !character.flags[`boss:${region.bossId}`] ? missingPrereqs(app.content, character, bossQuest)[0] : undefined;
@@ -280,7 +284,13 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
           <span class="grow">
             <b>{region.name} · Mê cung mới</b>
             <small>
-              Bố cục ngẫu nhiên · 1–2 nhiệm vụ phụ · quái cấp {region.levelRange?.[0]}–{region.levelRange?.[1]}
+              {hint && (
+                <span class={`level-hint${hint.below ? ' below' : ''}`} data-testid="journey-level-hint">
+                  ⭐ Gợi ý cấp {hint.range}
+                  {hint.below ? ' · hơi khó, vẫn vào được' : ''}
+                </span>
+              )}
+              {' · '}Bố cục ngẫu nhiên · 1–2 nhiệm vụ phụ
               {region.blurb ? ` · ${region.blurb}` : ''}
             </small>
           </span>
@@ -918,6 +928,36 @@ function Toasts({ app }: { app: App }) {
       {toasts.map((t) => (
         <div key={t.id} class={`toast ${t.tone}`}>
           {t.text}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Icon giáp vỡ (khiên có vết nứt) — không chỉ dựa vào màu đỏ (US-M4X-27). */
+function BrokenArmorIcon() {
+  return (
+    <svg class="set-warn-icon" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+      <path d="M16 3 L27 7 V15 C27 22 22 27 16 29 C10 27 5 22 5 15 V7 Z" fill="#3a0d06" stroke="#FFD23F" stroke-width="2.5" stroke-linejoin="round" />
+      <path d="M17 5 L13 13 L18 16 L12 26" fill="none" stroke="#FF4D2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  );
+}
+
+/** US-M4X-27 · PD-427: dải đỏ 1,5 s khi số món bộ rơi qua mốc 6→5 / 4→3 / 2→1; không chặn chạm (pointer-events: none). */
+function SetWarning({ app }: { app: App }) {
+  const warn = useStore(app.store, (s) => s.setWarn);
+  const rm = useStore(app.store, (s) => s.settings.reduceMotion);
+  if (!warn) return null;
+  return (
+    <div key={warn.id} class={`set-warn${rm ? ' still' : ''}`} role="status" aria-live="assertive" data-testid="set-warn">
+      {warn.drops.map((d) => (
+        <div key={d.setId} class="set-warn-row" data-testid={`set-warn-${d.setId}`}>
+          <BrokenArmorIcon />
+          <b>
+            {d.from}→{d.to}
+          </b>
+          <span>{d.name}</span>
         </div>
       ))}
     </div>
