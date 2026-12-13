@@ -19,6 +19,8 @@ import {
   type MinimapFlash,
 } from './gearLights';
 import { mainRoute, type Lamp } from './mineLights';
+import { gateShapes, gearQuestLayout, trapMechShapes, waveArrow, wavePips, type GearQuestLayout } from './gearProps';
+import { paintShapes } from './gearPaint';
 
 export interface GearViewState {
   stripes: number;
@@ -27,6 +29,8 @@ export interface GearViewState {
   bands: number[];
   beacons: { tx: number; ty: number; kind: string; on: boolean }[];
   flashes: MinimapFlash[];
+  /** Vật nhiệm vụ S4-b+c (cơ cấu bẫy, cổng giữ + đợt). */
+  quest: GearQuestLayout;
 }
 
 export class GearView {
@@ -37,6 +41,11 @@ export class GearView {
   private readonly lampG: Phaser.GameObjects.Graphics;
   private readonly glowG: Phaser.GameObjects.Graphics;
   private readonly beaconG: Phaser.GameObjects.Graphics;
+  /** Cơ cấu bẫy + cổng giữ (dưới nhân vật) và mũi tên đợt quái (trên lớp tối, đêm vẫn thấy). */
+  private readonly propG: Phaser.GameObjects.Graphics;
+  private readonly arrowG: Phaser.GameObjects.Graphics;
+  private quest: GearQuestLayout = { mechs: [], gates: [] };
+  private questKey = '';
   private levels: number[] = [];
   private on: boolean[] = [];
   private lastKey = '';
@@ -70,7 +79,9 @@ export class GearView {
     this.glowG = scene.add.graphics().setDepth(DEPTH.fog + 1).setBlendMode(Phaser.BlendModes.ADD);
     // Đèn đỏ cảnh báo: TRÊN lớp tối (phủ đêm không che, M4-DESIGN-NOTES GEAR-07).
     this.beaconG = scene.add.graphics().setDepth(DEPTH.fog + 2);
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => [g, this.lampG, this.glowG, this.beaconG].forEach((o) => o.destroy()));
+    this.propG = scene.add.graphics().setDepth(DEPTH.floorObjects + 2);
+    this.arrowG = scene.add.graphics().setDepth(DEPTH.fog + 3);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => [g, this.lampG, this.glowG, this.beaconG, this.propG, this.arrowG].forEach((o) => o.destroy()));
   }
 
   /** Sự kiện sim (MazeScene chuyển vào): `wallShift` → bản đồ nhỏ chớp vàng. */
@@ -103,6 +114,7 @@ export class GearView {
       this.drawLamps();
     }
     this.drawBeacons(now, reduce);
+    this.drawQuest();
   }
 
   private drawLamps() {
@@ -143,6 +155,27 @@ export class GearView {
     });
   }
 
+  /** US-M4GEAR-20/21: vẽ lại khi trạng thái nhiệm vụ đổi (tĩnh, không nhấp nháy). */
+  private drawQuest() {
+    const w = this.world;
+    const alive = new Set(w.enemies.filter((e) => e.alive).map((e) => e.spawnId));
+    this.quest = gearQuestLayout(w.questObjects, w.questDone, w.waveSpawns, alive);
+    const key = JSON.stringify(this.quest);
+    if (key === this.questKey) return;
+    this.questKey = key;
+    const g = this.propG.clear();
+    const a = this.arrowG.clear();
+    const mid = (t: number) => t * TILE + TILE / 2;
+    for (const m of this.quest.mechs) paintShapes(g, trapMechShapes(mid(m.tx), mid(m.ty), m.mark, m.done));
+    for (const gt of this.quest.gates) {
+      const c = { x: mid(gt.tx), y: mid(gt.ty) };
+      paintShapes(g, gateShapes(c.x, c.y, gt.reached));
+      if (!gt.waves) continue;
+      paintShapes(a, wavePips(c.x, c.y - 42, gt.waves));
+      for (const cell of gt.waves.nextCells) paintShapes(a, waveArrow({ x: mid(cell.tx), y: mid(cell.ty) }, c));
+    }
+  }
+
   /** Trạng thái cho test/nhật ký (không Phaser). */
   state(): GearViewState {
     return {
@@ -152,6 +185,7 @@ export class GearView {
       bands: this.levels.map((v) => Math.round(v * 100) / 100),
       beacons: this.beacons.map((b, i) => ({ tx: b.tx, ty: b.ty, kind: b.kind, on: !!this.on[i] })),
       flashes: this.minimapFlashes(),
+      quest: this.quest,
     };
   }
 }

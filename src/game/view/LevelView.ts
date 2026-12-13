@@ -8,6 +8,8 @@ import { floorFrame } from './floorPattern';
 import { DEPTH, FONT, RES } from '../config';
 import { towerSegments, type TowerSegment } from '@/domain/story/progress';
 import { npcCoreLook, NPC_CORE } from './npcCore';
+import { knightNpcShapes } from './gearProps';
+import { paintShapes } from './gearPaint';
 
 const FLOOR = ['floor_0', 'floor_1', 'floor_2', 'floor_3', 'floor_path'];
 const WALL_TOP = Array.from({ length: 16 }, (_, i) => `wall_top_${i}`);
@@ -157,6 +159,12 @@ export class LevelView {
           .setDepth(DEPTH.actors + p.y - 1);
       }
       const atlas = `npc_${n.npcId}`;
+      // Hiệp Sĩ Máy (US-M4GEAR-19): chưa có atlas npc_knight → vẽ hình đồng + mắt cyan (đã thanh tẩy), không dùng khối tạm.
+      if (n.npcId === 'knight' && !this.scene.textures.exists(atlas)) {
+        paintShapes(this.scene.add.graphics().setDepth(DEPTH.actors + p.y), knightNpcShapes(p.x, p.y + 16));
+        this.label(p.x, p.y - 60, npcLabel, region?.gateColor ?? '#FFFFFF');
+        continue;
+      }
       const spr = this.scene.textures.exists(atlas)
         ? this.scene.add.sprite(p.x, p.y + 16, atlas).setScale(1 / RES)
         : this.scene.add.sprite(p.x, p.y + 10, 'ph_actor').setOrigin(0.5, 0.9).setScale(1 / RES).setTint(n.npcId === 'pedestal' ? 0xc08bff : 0xffc857);
