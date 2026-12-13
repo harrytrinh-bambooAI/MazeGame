@@ -46,6 +46,7 @@ const PROMPT: Record<string, string> = {
   bgap: 'Cầu gãy — tìm bộ phận cầu phát sáng ở nhánh khác',
   bgap_fix: 'Nhấn E · lắp bộ phận, sửa cầu',
   lmirror: 'Nhấn E · xoay gương 90° (dẫn tia tới bộ thu lục giác)',
+  lmreset: 'Nhấn E · đặt lại gương về hướng đầu (cửa nắng đóng lại)',
   mlamp: 'Nhấn E · bật đèn xua sương',
   hlever: 'Nhấn E · gạt cần tắt búa piston',
   rlever: 'Nhấn E · gạt cần, phòng xoay quay 90°',
@@ -57,7 +58,7 @@ const PROMPT: Record<string, string> = {
 };
 
 /** Nhãn ngắn trên nút E cảm ứng theo loại vật tương tác. */
-const E_LABEL: Record<string, string> = { chest: 'Mở', door: 'Mở', exit: 'Ra', npc: 'Nói', hlever: 'Gạt', rlever: 'Gạt', mswitch: 'Gạt', mcart: 'Đẩy', crate: 'Đẩy', lmirror: 'Xoay', rotor: 'Xoay', bgap_fix: 'Lắp' };
+const E_LABEL: Record<string, string> = { chest: 'Mở', door: 'Mở', exit: 'Ra', npc: 'Nói', hlever: 'Gạt', rlever: 'Gạt', mswitch: 'Gạt', mcart: 'Đẩy', crate: 'Đẩy', lmirror: 'Xoay', lmreset: 'Đặt lại', rotor: 'Xoay', bgap_fix: 'Lắp' };
 
 const HINT_MSG = ['Đã tắt gợi ý.', 'Gợi ý 1: nhắc mục tiêu.', 'Gợi ý 2: đánh dấu nơi cần tới trên bản đồ nhỏ.', 'Gợi ý 3: mũi tên chỉ hướng đi.'];
 

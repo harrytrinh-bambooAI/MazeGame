@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Lâu Đài: thêm quái Long Vuốt Thép (nhún rồi lao vồ, trượt thêm rồi quay đầu — lúc đó đánh được); Long Phun giờ phun cầu trăng bay chậm, ban đêm sáng hơn, chạm tường thì vỡ; độ Khó ban ngày rồng chạy nhanh hơn, vồ xa hơn; gương xoay có thể bấm đặt lại để thử lại; mật mã cổ Trung bình ghép đủ 3 biểu tượng.
+- Lâu Đài: sửa gợi ý đĩa Nhật/Nguyệt có lúc không hiện khi bé bị cửa nguyệt chặn hết lối (bé/bot đứng mãi một chỗ).
 - Thành Cổ, hành lang bẫy: dấu "!" trên công tắc/cần gạt giờ nhỏ, đỏ, nằm lệch góc nên thấy rõ cơ cấu đỏ (chưa gạt) → xanh (đã gạt); đồng thời bớt tính toán thừa mỗi khung hình.
 - Kiểm thử Thành Cổ trên trình duyệt: sàn, đèn xưởng ban đêm, hộp/cổng/cơ cấu bẫy đạt; ghi 2 lỗi nhỏ (nhạc boss chưa riêng, dấu "!" che hình cơ cấu bẫy trước khi gạt).
 - Sửa: hạ boss trong lượt chơi dở rồi sang chơi chung hoặc màn ngắn, quay lại lượt đó ra lối thoát thì cổng vùng kế vẫn mở đúng (trước đây phải đánh lại boss).

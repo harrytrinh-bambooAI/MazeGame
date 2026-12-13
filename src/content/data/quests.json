@@ -603,8 +603,8 @@
         "medium": [
           {
             "type": "clue",
-            "label": "Ghép hình ký hiệu",
-            "target": 2
+            "label": "Ghép 3 biểu tượng",
+            "target": 3
           },
           {
             "type": "treasure",

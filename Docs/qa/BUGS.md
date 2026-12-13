@@ -1,5 +1,5 @@
 # BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
-Phiên bản: v1.19 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c, BUG-L6-01 Mason (FE-3); Will (FE-1); BUG-S4C-01, BUG-ESC-01 Hank (FE-2)
+Phiên bản: v1.20 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c, BUG-L6-01 Mason (FE-3); Will (FE-1); BUG-S4C-01, BUG-ESC-01 Hank (FE-2); S5-a/S5-c Sven (FE-4)
 
 Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
 
@@ -139,11 +139,11 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 | BUG-L7-02 | High | Lỗi code | Rồng không bao giờ ra Quật Đuôi: PatternBoss.begin() gọi face() quay về phía bé TRƯỚC khi xét bé ở sau lưng, nên đòn vòng cung 140° sau lưng không bao giờ kích hoạt | TC-M4CASTLE-16-2 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (6b58d85, Hank; S5-b Sven chạy lại test xanh) |
 | BUG-L7-03 | Low | Lệch AC | Quật Đuôi báo 900 ms (PD-410: mọi đòn boss ≥ 1,0 s), AC-M4CASTLE-16-2 ghi 0,8 s: sửa game hay sửa AC | TC-M4CASTLE-16-2 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (PD-416: sửa AC theo game 0,9 s; S5-b Sven đổi test it.fails → it 0,9 s) |
 | BUG-L7-04 | Low | Lỗi code | Mật mã gương sau 2 vòng: gợi ý chỉ sáng gương kế tiếp trong tia (vế hintHard trùng m === next), không sáng gương gần bé nhất | TC-M4CASTLE-18-3 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Mở · Dev |
-| BUG-L7-05 | Low | Chưa làm | Khó + ban ngày: quái chưa nhanh hơn/vồ xa hơn (sim chỉ đổi mai Rùa Long theo ngày/đêm) | TC-M4CASTLE-14-1 (castleEnemies.test.ts) | test tự động Lô 7 · Mason | Backlog US |
-| BUG-L7-06 | Low | Chưa làm | Lâu Đài chưa có Long Vuốt Thép (nhún → dải cam 3 ô → lao vồ, trượt thêm 0,5 ô) | TC-M4CASTLE-09-2 (castleEnemies.test.ts) | test tự động Lô 7 · Mason | Backlog US |
-| BUG-L7-07 | Low | Chưa làm | Ban đêm đòn Long Phun chưa sáng hơn ban ngày: sự kiện hiển thị tia ngày và đêm giống hệt | TC-M4CASTLE-10-2 (castleEnemies.test.ts) | test tự động Lô 7 · Mason | Backlog US |
-| BUG-L7-08 | Low | Chưa làm | Chưa có nút đặt lại gương: cửa nắng đã mở là mở vĩnh viễn, gương đã mở cửa không nhận E nữa | TC-M4CASTLE-03-1 (castleMirror.test.ts) | test tự động Lô 7 · Mason | Backlog US |
-| BUG-L7-09 | Low | Lỗi code | Giải mật mã Trung bình: quests.json cipher.stages.medium[0].target = 2, AC ghép đúng 3 biểu tượng | TC-M4CASTLE-20-1 (castleQuests.test.ts) | test tự động Lô 7 · Mason | Mở · Dev |
+| BUG-L7-05 | Low | Chưa làm | Khó + ban ngày: quái chưa nhanh hơn/vồ xa hơn (sim chỉ đổi mai Rùa Long theo ngày/đêm) | TC-M4CASTLE-14-1 (castleEnemies.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (S5-a, Sven: Khó + ban ngày rồng đuổi ×1,25, vồ/lao +0,5 ô — `sunPhase`, enemies/castle.ts) |
+| BUG-L7-06 | Low | Chưa làm | Lâu Đài chưa có Long Vuốt Thép (nhún → dải cam 3 ô → lao vồ, trượt thêm 0,5 ô) | TC-M4CASTLE-09-2 (castleEnemies.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (S5-a, Sven: Long Vuốt Thép `long_vuot` (claw_pounce) nhún 4 khung, dải 3 ô, trượt 0,5 ô, quay đầu) |
+| BUG-L7-07 | Low | Chưa làm | Ban đêm đòn Long Phun chưa sáng hơn ban ngày: sự kiện hiển thị tia ngày và đêm giống hệt | TC-M4CASTLE-10-2 (castleEnemies.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (S5-a, Sven: Long Phun đổi tia → cầu trăng bay chậm, đêm fx `moon_orb_night`; hình sáng hơn chờ Will) |
+| BUG-L7-08 | Low | Chưa làm | Chưa có nút đặt lại gương: cửa nắng đã mở là mở vĩnh viễn, gương đã mở cửa không nhận E nữa | TC-M4CASTLE-03-1 (castleMirror.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (S5-c, Sven: gương đã mở bấm E = đặt lại, cửa đóng lại, PD-423) |
+| BUG-L7-09 | Low | Lỗi code | Giải mật mã Trung bình: quests.json cipher.stages.medium[0].target = 2, AC ghép đúng 3 biểu tượng | TC-M4CASTLE-20-1 (castleQuests.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (S5-c, Sven: cipher Trung bình target 3 — mẫu dùng chung Mỏ/Thành Cổ/Lâu Đài theo M4-REGIONS §6.1 loại 11) |
 
 ## 10. Lô 8 test tự động (nguồn: test tự động Lô 8 · Sven, nhánh origin/integrate/0.4.0)
 
@@ -163,6 +163,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.20 | 2026-12-13 | Gộp B10 S5-a+c: giữ trạng thái cả hai (BUG-L7-05..09 Đã sửa, chờ QA) | Ben (TL-1) |
 | v1.19 | 2026-12-13 | Thêm mục 11 BUG-ESC-01 (bot hộ tống qua cầu Lâu Đài), Đã sửa, chờ QA; gộp B9b (Ben TL-1) | Hank (FE-2) |
 | v1.18 | 2026-12-13 | BUG-L6-01 → Đã sửa, chờ QA (Chém Quét báo 1,0 s); gộp B9b vào integrate/0.4.0 (Ben TL-1) | Mason (FE-3) |
 | v1.17 | 2026-12-13 | Gộp B9a fix/m4-s4c-rotroom: BUG-S4C-01 → Đã sửa, chờ QA (bot phòng xoay) | Ben (TL-1) |
@@ -174,6 +175,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 | v1.13 (nhánh pd-align) | 2026-12-13 | BUG-L4-04/05 thêm TC-QUEST-02-3 Rừng (cùng mẫu `escort`/`thief`), ghi lệch PD-445 | Will (FE-1) |
 | v1.13 (nhánh S4-bc) | 2026-12-13 | S4-b/S4-c: BUG-L5-01, L6-02..05 → Đã sửa, chờ QA; thêm BUG-S4C-01 (bot kẹt phòng xoay) | Mason (FE-3) |
 | v1.14 (nhánh rotroom) | 2026-12-13 | BUG-S4C-01 → Đã sửa, chờ QA (bot phòng xoay) | Hank (FE-2) |
+| v1.13 (nhánh S5-ac) | 2026-12-13 | S5-a/S5-c: BUG-L7-05, L7-06, L7-07, L7-08, L7-09 → Đã sửa, chờ QA | Sven (FE-4) |
 | v1.12 | 2026-12-13 | S6-a: BUG-L8-01, BUG-L8-02 → Đã sửa, chờ QA | Hank (FE-2) |
 | v1.11 | 2026-12-13 | S5-b: BUG-L7-01, L7-02, L7-03 → Đã sửa, chờ QA | Sven (FE-4) |
 | v1.10 | 2026-12-13 | S4-a: BUG-L5-04..09 → Đã sửa, chờ QA | Mason (FE-3) |

@@ -7,6 +7,8 @@ import type { Enemy } from './enemy';
 import { TILE, type Vec } from './grid';
 import type { HeroInput, SimEvent } from './types';
 import { DAY_NIGHT } from './vision';
+import { CLAW_CROUCH_FRAMES, MOON_ORB_FX } from './enemies/castle';
+import { MIN_TELEGRAPH_MS } from './enemies/shared';
 import { World } from './world';
 
 const content = getContent();
@@ -77,64 +79,117 @@ describe('Lô 7 · Lâu Đài — chu kỳ ngày/đêm', () => {
     expect(normal.shellKinds(spawn(normal, 'long_khien', 6))).toBeNull();
   });
 
-  // BUG? AC-M4CASTLE-14-1: Khó ban ngày "quái nhanh hơn, vồ xa hơn" — sim chỉ đổi mai Rùa Long theo ngày/đêm;
-  // tốc độ đuổi và tầm vồ của quái không đổi theo pha ngày.
-  it.fails('TC-M4CASTLE-14-1 · BUG? Khó + ban ngày: Long Giáp đuổi nhanh hơn độ thường', () => {
+  // AC-M4CASTLE-14-1 (S5-a): Khó + ban ngày — quái rồng đuổi nhanh hơn (SUN_HARD.chaseMul), vồ xa hơn (+0,5 ô).
+  it('TC-M4CASTLE-14-1 · Khó + ban ngày: Long Giáp đuổi nhanh hơn độ thường', () => {
     const moved = (hard: boolean) => {
       const w = yard({ hard });
       const e = spawn(w, 'long_giap', 8); // dời tới 5,8 ô: thấy bé (6 ô) nhưng chưa tới tầm vồ (5 ô)
       e.pos.x = w.hero.pos.x + 5.8 * TILE;
       e.prev = { ...e.pos };
-      const x0 = e.pos.x;
-      for (let i = 0; i < 12; i++) w.step(STILL);
-      return x0 - e.pos.x;
+      // Tốc độ đuổi trung bình mỗi khung (chỉ tính khung còn đuổi: Khó ban ngày vồ xa hơn nên dừng lại báo trước sớm hơn).
+      let x0 = e.pos.x;
+      let sum = 0;
+      let n = 0;
+      for (let i = 0; i < 12; i++) {
+        w.step(STILL);
+        if (e.state !== 'chase') break;
+        sum += x0 - e.pos.x;
+        x0 = e.pos.x;
+        n++;
+      }
+      expect(n).toBeGreaterThan(4);
+      return sum / n;
     };
     expect(moved(true)).toBeGreaterThan(moved(false) * 1.05);
+  });
+
+  it('TC-M4CASTLE-14-1 · Khó + ban ngày: vồ xa hơn (Long Giáp bổ nhào từ 5,3 ô; Trung bình và Khó ban đêm thì chưa)', () => {
+    const dives = (o: { hard?: boolean; night?: boolean }) => {
+      const w = yard(o);
+      const e = spawn(w, 'long_giap', 9);
+      e.pos.x = w.hero.pos.x + 5.3 * TILE;
+      e.prev = { ...e.pos };
+      w.step(STILL);
+      return e.hidden;
+    };
+    expect(dives({ hard: true })).toBe(true);
+    expect(dives({})).toBe(false);
+    expect(dives({ hard: true, night: true })).toBe(false);
   });
 });
 
 describe('Lô 7 · Lâu Đài — quái', () => {
-  // BUG? AC-M4CASTLE-09-x: Lâu Đài chưa có Long Vuốt Thép (nhún → dải cam 3 ô thẳng → lao vồ, trượt thêm 0,5 ô).
-  // enemies.json vùng Lâu Đài chỉ có long_giap (dive), long_phun (beam), long_khien (rammer), xa_long (support).
-  it.fails('TC-M4CASTLE-09-2 · BUG? Long Vuốt Thép: sau vồ trượt thêm 0,5 ô rồi dừng, quay đầu; đánh được lúc đó', () => {
-    const def = castle().find((e) => e.behavior === 'dasher');
-    expect(def).toBeDefined();
+  // AC-M4CASTLE-09-x (S5-a): Long Vuốt Thép `long_vuot` (hành vi `claw_pounce`, enemies/castle.ts).
+  it('TC-M4CASTLE-09-1 · Long Vuốt Thép: nhún 4 khung (fx claw_crouch suốt lúc báo), dải cam thẳng 3 ô, rồi lao vồ', () => {
+    const w = yard();
+    const e = spawn(w, 'long_vuot', 6);
+    const evs = run(w, 1500, () => e.state === 'attack');
+    const crouch = evs.find((v) => v.type === 'enemyFx' && v.fx === 'claw_crouch') as Extract<SimEvent, { type: 'enemyFx' }>;
+    expect(crouch).toBeDefined();
+    expect(CLAW_CROUCH_FRAMES).toBe(4);
+    const tel = evs.find((v) => v.type === 'telegraph' && v.uid === e.uid) as Extract<SimEvent, { type: 'telegraph' }>;
+    expect(tel.shape.type).toBe('lane');
+    expect((tel.shape as { length: number }).length).toBe(3 * TILE);
+    expect(tel.durationMs).toBeGreaterThanOrEqual(MIN_TELEGRAPH_MS);
+    expect(crouch.ms).toBe(tel.durationMs);
+    expect(e.state).toBe('attack');
+  });
+
+  it('TC-M4CASTLE-09-2 · Long Vuốt Thép: sau vồ trượt thêm 0,5 ô rồi dừng, quay đầu; đánh được lúc đó', () => {
+    const def = castle().find((e) => e.behavior === 'claw_pounce');
+    expect(def?.id).toBe('long_vuot');
     const w = yard();
     const e = spawn(w, def!.id, 6);
+    run(w, 1500, () => e.state === 'attack');
     const x0 = e.pos.x;
-    run(w, 3000, () => e.state === 'recover');
+    // Bé né lên 2 ô khỏi dải cam (đứng giữa đường thì thân bé đẩy quái lùi lại sau cú vồ).
+    w.hero.pos = { x: w.hero.pos.x, y: w.hero.pos.y - 2 * TILE };
+    w.hero.prev = { ...w.hero.pos };
+    expect(w.grid.isSolid(3, 3)).toBe(false);
+    const evs = run(w, 3000, () => e.state === 'recover');
     expect(e.state).toBe('recover');
     const dash = (def!.attack.dashTiles ?? 3) * TILE;
     expect(Math.abs(x0 - e.pos.x)).toBeCloseTo(dash + 0.5 * TILE, -1);
+    expect(evs.some((v) => v.type === 'enemyFx' && v.fx === 'claw_slide')).toBe(true);
+    expect(evs.some((v) => v.type === 'enemyFx' && v.fx === 'claw_turn')).toBe(true);
+    expect(e.facing.x).toBeGreaterThan(0.9); // lao sang trái, quay đầu lại phía phải
     expect(e.targetable).toBe(true);
+    const hp = e.hp;
+    w.hitEnemy(e, 10, { x: e.pos.x + 40, y: e.pos.y }, 0, 0);
+    expect(e.hp).toBeLessThan(hp);
   });
 
-  it('TC-M4CASTLE-10-2 · Long Phun Nguyệt (code: tia): đêm vẫn phun, tia dừng ở tường (không xuyên)', () => {
-    for (const night of [false, true]) {
-      const w = yard({ night });
-      const e = spawn(w, 'long_phun', 6);
-      const evs = run(w, 2500, (x) => x.some((v) => v.type === 'enemyFx' && v.fx === 'beam'));
-      const beam = evs.find((v) => v.type === 'enemyFx' && v.fx === 'beam') as Extract<SimEvent, { type: 'enemyFx' }> & { x2: number; y2: number };
-      expect(beam, `night=${night}`).toBeDefined();
-      // Bắn sang trái về phía bé; tường trái ở x = 1 ô. Tia dừng ở mép tường (tầm tối đa 8 ô xa hơn tường).
-      expect(beam.x2).toBeLessThan(w.hero.pos.x);
-      expect(beam.x2).toBeGreaterThanOrEqual(TILE - 16);
-      expect(beam.x2).toBeLessThanOrEqual(TILE + 16);
-      expect(Math.abs(e.pos.x - beam.x2)).toBeLessThan(8 * TILE);
-    }
+  it('TC-M4CASTLE-10-1 · Long Phun Nguyệt cách Bé ≥ 3 ô: miệng sáng ≥ 0,8 s rồi phun cầu bay chậm có vệt', () => {
+    const w = yard();
+    const e = spawn(w, 'long_phun', 8);
+    const evs = run(w, 2500, () => w.projectiles.length > 0);
+    const glow = evs.find((v) => v.type === 'enemyFx' && v.fx === 'mouth_glow') as Extract<SimEvent, { type: 'enemyFx' }>;
+    expect(glow?.ms).toBeGreaterThanOrEqual(800);
+    const p = w.projectiles.find((x) => x.ownerUid === e.uid)!;
+    expect(p.fx).toBe(MOON_ORB_FX.day);
+    expect(Math.hypot(p.vel.x, p.vel.y)).toBeLessThan(w.hero.speed); // chậm hơn bé chạy → né ngang được
   });
-
-  // BUG? AC-M4CASTLE-10-2 "cầu sáng hơn ban đêm": sự kiện hiển thị tia ngày và đêm giống hệt (không có cờ/độ sáng theo đêm);
-  // AC còn ghi "cầu bay chậm có vệt", code là tia (đã ghi chú ở cột Nguồn của AC).
-  it.fails('TC-M4CASTLE-10-2 · BUG? đêm: đòn của Long Phun sáng hơn ban ngày (sự kiện hiển thị khác ngày)', () => {
-    const fx = (night: boolean) => {
+  it('TC-M4CASTLE-10-2 · đêm: cầu trăng sáng hơn ban ngày (fx moon_orb_night); cầu vỡ khi chạm tường', () => {
+    const orb = (night: boolean) => {
       const w = yard({ night });
-      spawn(w, 'long_phun', 6);
-      const v = run(w, 2500, (x) => x.some((e) => e.type === 'enemyFx' && e.fx === 'beam')).find((e) => e.type === 'enemyFx' && e.fx === 'beam')!;
-      const { uid: _u, ...rest } = v as Extract<SimEvent, { type: 'enemyFx' }>;
-      return rest;
+      const e = spawn(w, 'long_phun', 8);
+      run(w, 2500, () => w.projectiles.length > 0);
+      const p = w.projectiles.find((x) => x.ownerUid === e.uid)!;
+      // Bé né ngang ra khỏi đường bay → cầu bay tới tường trái (x = 1 ô) và vỡ ở đó.
+      w.hero.pos = { x: w.hero.pos.x, y: w.hero.pos.y + 2 * TILE };
+      w.hero.prev = { ...w.hero.pos };
+      const gone = run(w, 6000, (x) => x.some((v) => v.type === 'projectileGone' && v.id === p.id)).find((v) => v.type === 'projectileGone' && v.id === p.id) as Extract<SimEvent, { type: 'projectileGone' }>;
+      return { fx: p.fx, gone };
     };
-    expect(fx(true)).not.toEqual(fx(false));
+    const day = orb(false);
+    const night = orb(true);
+    expect(day.fx).toBe(MOON_ORB_FX.day);
+    expect(night.fx).toBe(MOON_ORB_FX.night);
+    for (const g of [day.gone, night.gone]) {
+      expect(g).toBeDefined();
+      expect(g.hitHero).toBe(false);
+      expect(g.x).toBeLessThanOrEqual(2 * TILE);
+    }
   });
 
   it('TC-M4CASTLE-12-2 · Xà Long bị hạ giữa lúc nạp: vòng hồi biến mất, quái gần không được hồi', () => {
