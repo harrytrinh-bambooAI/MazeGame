@@ -6,6 +6,7 @@ import { shotPose } from './shotPose';
 import type { HeroShot, Projectile } from '@/sim/world';
 import { COLORS, DEPTH, FONT, RES } from '../config';
 import { ParticleBudget } from './juice';
+import { SWAMP_FX, burstParticle, chargeFill, chargeRadius, shieldArc, shieldFlashAlpha, sporeTrail } from './swampFx';
 
 interface TelegraphFx {
   g: Phaser.GameObjects.Graphics;
@@ -29,10 +30,14 @@ export class FxView {
   private comboG: Phaser.GameObjects.Graphics | null = null;
   private comboT: Phaser.GameObjects.Text | null = null;
   private projectiles = new Map<number, Phaser.GameObjects.Sprite>();
+  /** Vệt hồng sau quả bào tử Đầm (vẽ trên lớp sương để thấy trong sương, AC-M4SWAMP-10-1). */
+  private trails = new Map<number, Phaser.GameObjects.Graphics>();
 
   constructor(
     private scene: Phaser.Scene,
     private projectileAtlas: string | null,
+    /** Giảm chuyển động (cài đặt): fx Đầm giữ hình tĩnh, không nhấp nháy. */
+    private reduceMotion: () => boolean = () => false,
   ) {
     this.sparks = scene.add
       .particles(0, 0, 'ph_spark', {
@@ -430,13 +435,14 @@ export class FxView {
       let s = this.projectiles.get(p.id);
       if (!s) {
         // Đạn riêng quái vùng 2–5 (mảnh pha lê, đinh tán): clip fx_enemies, xoay theo hướng bay.
-        const own = p.fx ? `fx_enemies.${p.fx}.side` : null;
+        const own = p.fx ? `fx_enemies.${p.fx === 'spore' ? 'spore_ball' : p.fx}.side` : null;
         if (own && this.scene.anims.exists(own)) {
           s = this.scene.add.sprite(0, 0, 'fx_enemies').play(own).setScale(1 / RES);
           s.setData('own', true);
           this.projectiles.set(p.id, s);
         }
       }
+      if (p.fx === 'spore') this.sporeTrail(p, alpha);
       if (s?.getData('own')) {
         // Khung neo y=112, viên đạn ở y=64 → xoay theo hướng bay thật, bù neo để đạn trùng tâm va chạm.
         const q = shotPose(p.vel.x, p.vel.y, p.prev.x + (p.pos.x - p.prev.x) * alpha, p.prev.y + (p.pos.y - p.prev.y) * alpha - 20);
@@ -446,8 +452,8 @@ export class FxView {
       }
       if (!s) {
         const key = this.projectileAtlas ? `${this.projectileAtlas}.projectile.side` : null;
-        if (key && this.scene.anims.exists(key)) s = this.scene.add.sprite(0, 0, this.projectileAtlas!).play(key);
-        else s = this.scene.add.sprite(0, 0, 'ph_dot').setTint(COLORS.lime);
+        if (key && p.fx !== 'spore' && this.scene.anims.exists(key)) s = this.scene.add.sprite(0, 0, this.projectileAtlas!).play(key);
+        else s = this.scene.add.sprite(0, 0, 'ph_dot').setTint(p.fx === 'spore' ? SWAMP_FX.pink : COLORS.lime);
         s.setScale(1 / RES);
         s.setData('atlasShot', !!key);
         this.projectiles.set(p.id, s);
@@ -467,6 +473,70 @@ export class FxView {
         this.projectiles.delete(id);
       }
     }
+    for (const [id, g] of this.trails) {
+      if (!alive.has(id)) {
+        g.destroy();
+        this.trails.delete(id);
+      }
+    }
+  }
+
+  /** Vệt hồng nối đuôi quả bào tử (ở độ cao bay, y − 16). Tĩnh theo đạn → giữ cả khi giảm chuyển động. */
+  private sporeTrail(p: Projectile, alpha: number) {
+    let g = this.trails.get(p.id);
+    if (!g) {
+      g = this.scene.add.graphics().setDepth(DEPTH.fx);
+      this.trails.set(p.id, g);
+    }
+    const cx = p.prev.x + (p.pos.x - p.prev.x) * alpha;
+    const cy = p.prev.y + (p.pos.y - p.prev.y) * alpha - 16;
+    g.clear();
+    for (const d of sporeTrail(cx, cy, p.vel.x, p.vel.y)) g.fillStyle(SWAMP_FX.pink, d.alpha).fillCircle(d.x, d.y, d.r);
+  }
+
+  /** Vẽ lại `draw(t)` mỗi khung trong `ms` (t = ms đã trôi), xong thì hủy. */
+  private timed(ms: number, depth: number, draw: (g: Phaser.GameObjects.Graphics, t: number) => void) {
+    const g = this.scene.add.graphics().setDepth(depth);
+    const c = { t: 0 };
+    draw(g, 0);
+    this.scene.tweens.add({ targets: c, t: ms, duration: ms, onUpdate: () => draw(g, c.t), onComplete: () => g.destroy() });
+  }
+
+  /** Nòng nạp hồng của Nấm Pháo Bào Tử (PD-412: 1,0 s): quầng lớn dần ở miệng nòng. */
+  private sporeCharge(x: number, y: number, dir: { x: number; y: number } | undefined, ms: number) {
+    const reduce = this.reduceMotion();
+    const nx = x + (dir?.x ?? 0) * 18;
+    const ny = y - 30 + (dir?.y ?? 0) * 18;
+    this.timed(ms, DEPTH.fx, (g, t) => {
+      const f = chargeFill(t, ms, reduce);
+      g.clear();
+      g.fillStyle(SWAMP_FX.pink, 0.25).fillCircle(nx, ny, chargeRadius(1) + 4);
+      g.fillStyle(SWAMP_FX.pink, 0.9).fillCircle(nx, ny, chargeRadius(f));
+      g.lineStyle(2, SWAMP_FX.white, 0.8).strokeCircle(nx, ny, chargeRadius(1) + 4);
+    });
+  }
+
+  /** Viền lóe trắng phía mặt khiên của Nấm Khiên Mũ (PD-413: 0,7 s). */
+  private shieldFlash(x: number, y: number, dir: { x: number; y: number } | undefined, ms: number) {
+    const reduce = this.reduceMotion();
+    const { a0, a1 } = shieldArc(dir);
+    this.timed(ms, DEPTH.fx, (g, t) => {
+      const a = shieldFlashAlpha(t, ms, reduce);
+      g.clear();
+      if (a <= 0) return;
+      g.lineStyle(9, SWAMP_FX.white, a * 0.35).beginPath().arc(x, y - 24, 30, a0, a1).strokePath();
+      g.lineStyle(4, SWAMP_FX.white, a).beginPath().arc(x, y - 24, 30, a0, a1).strokePath();
+    });
+  }
+
+  /** Một hạt bào tử vỡ (sim phát 6 sự kiện / lần vỡ, mỗi sự kiện một hướng). */
+  private sporeBurst(x: number, y: number, dir: { x: number; y: number } | undefined) {
+    const reduce = this.reduceMotion();
+    this.timed(SWAMP_FX.burstMs, DEPTH.fx, (g, t) => {
+      const d = burstParticle(x, y - 16, dir, t, reduce);
+      g.clear();
+      if (d) g.fillStyle(SWAMP_FX.pink, d.alpha).fillCircle(d.x, d.y, d.r);
+    });
   }
 
   // ------------------------------------------------------------ đòn riêng quái vùng 2–5 (sự kiện enemyFx)
@@ -493,9 +563,15 @@ export class FxView {
     this.scene.tweens.add({ targets: g, alpha: 1, duration: ms, onComplete: () => g.destroy() });
   }
 
-  enemyFx(ev: { fx: string; x: number; y: number; x2?: number; y2?: number; radius?: number; ms?: number }) {
+  enemyFx(ev: { fx: string; x: number; y: number; x2?: number; y2?: number; radius?: number; ms?: number; dir?: { x: number; y: number } }) {
     const r = ev.radius ?? 64;
     switch (ev.fx) {
+      case 'spore_charge':
+        return this.sporeCharge(ev.x, ev.y, ev.dir, ev.ms ?? SWAMP_FX.chargeMs);
+      case 'spore_burst':
+        return this.sporeBurst(ev.x, ev.y, ev.dir);
+      case 'shield_flash':
+        return this.shieldFlash(ev.x, ev.y, ev.dir, ev.ms ?? SWAMP_FX.flashMs);
       case 'shockwave':
       case 'land':
         if (!this.zoneClip('shockwave', ev.x, ev.y, { radius: r })) this.slamRing(ev.x, ev.y, r, 0xff7a1a);
