@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- QA: Thành Cổ nhạc boss đạt: giai đoạn 2 thêm guitar, giai đoạn 3 thêm dàn dây và hợp xướng; chỗ nhạc đêm lặng 0,14 giây là nghỉ nhịp, không phải đứt tiếng (Lâu Đài cũng kiểm lớp giai đoạn 2, 3)
 - QA: chạy lại các ca nhạc Lâu Đài, Mỏ, Đầm, Thành bằng lệnh ép nhạc: nhịp, chuyển ngày/đêm 8 giây và không bị đứt tiếng đều đạt (ca Thành còn chờ kiểm lớp nhạc boss giai đoạn 2, 3).
 - QA: lệnh thử ép nhạc boss nay chọn được giai đoạn 1/2/3 và cho biết lớp nhạc cụ đang phát (guitar, dàn dây, hợp xướng…), để kiểm nhạc boss Thành Cổ/Lâu Đài bằng số, không cần nghe.
 - QA: thêm lệnh thử (chỉ bản thử) ép nhạc ngày/đêm/boss của vùng đang chơi, để nghe lại nhạc Lâu Đài mà không phải đánh tới boss.
