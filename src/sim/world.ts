@@ -111,7 +111,8 @@ export interface Barrier {
   a: Vec;
   b: Vec;
   until: number;
-  fx: 'anchor' | 'ice';
+  /** 'spike' = hàng gai Golem Thạch Anh Tím (sim/enemies/mine.ts, US-M4MINE-12): tường tạm của quái, không phát barrierOn. */
+  fx: 'anchor' | 'ice' | 'spike';
   /** Chỗ của người dựng. Khiên Neo che MỌI anh hùng trong đội (khiên đồng đội), không riêng chủ. */
   ownerSeat: number;
   /** Chặn quái đi qua (anh hùng vẫn đi xuyên). */
@@ -1425,7 +1426,7 @@ export class World {
    * Dựng tường kỹ năng vuông góc hướng nhìn, tâm cách anh hùng `ahead` px, dài `width` px.
    * Tâm rơi vào tường thì lùi dần về phía anh hùng; hai đầu cắt ở ô đặc. Không sửa lưới.
    */
-  addBarrier(o: { ahead: number; width: number; ms: number; fx: Barrier['fx']; blocksMove: boolean; blocksHits: boolean }, h: Hero = this.hero): Barrier {
+  addBarrier(o: { ahead: number; width: number; ms: number; fx: Exclude<Barrier['fx'], 'spike'>; blocksMove: boolean; blocksHits: boolean }, h: Hero = this.hero): Barrier {
     const f = h.facing;
     let c = { ...h.pos };
     for (let d = o.ahead; d > 0; d -= 8) {

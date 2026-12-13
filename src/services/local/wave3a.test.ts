@@ -12,11 +12,11 @@ const enemy = (key: string, enemyId = 'moss_wolf', elite = false) => ({ source: 
 const boss = (key = 'run:boss') => ({ source: { kind: 'boss', key, bossId: 'moss_bear', regionId: 'forest', level: 10 } });
 
 describe('Sổ Quái (tem)', () => {
-  it('ngưỡng nằm trong dữ liệu; 24 tem = 19 quái + 5 boss', () => {
+  it('ngưỡng nằm trong dữ liệu; 25 tem = 20 quái (+ Golem Thạch Anh Tím, US-M4MINE-12) + 5 boss', () => {
     expect(content.album.stickers).toEqual({ normalKills: 10, eliteKills: 3, bossPurify: 1 });
     const regions = albumRegions(content);
     expect(regions).toHaveLength(5);
-    expect(albumTotals(content, { flags: {} })).toEqual({ owned: 0, total: 24 });
+    expect(albumTotals(content, { flags: {} })).toEqual({ owned: 0, total: 25 });
     for (const r of regions) expect(regionStickers(content, { flags: {} }, r).at(-1)!.kind).toBe('boss');
   });
 

@@ -94,6 +94,19 @@
     "support": {"kind": "ward", "radiusTiles": 2.5, "chargeMs": 1000, "intervalMs": 7000}
   },
   {
+    "id": "golem_thach_anh", "name": "Golem Thạch Anh Tím", "regionId": "crystal_mine", "role": "elite", "behavior": "quartz", "atlas": "creep_golem_dam", "tint": 9055202,
+    "radius": 17,
+    "speed": 55,
+    "chaseSpeed": 100,
+    "sightTiles": 7,
+    "hp": {"base": 33, "perLevel": 10.5},
+    "atk": {"base": 28.71, "perLevel": 7.02},
+    "def": {"base": 3.3, "perLevel": 1.1},
+    "exp": {"base": 30, "perLevel": 11},
+    "gold": {"min": 3, "max": 7, "perLevel": 0.15},
+    "attack": {"triggerTiles": 1.3, "telegraphMs": 1000, "activeMs": 100, "recoverMs": 1000, "cooldownMs": 1300, "knockback": 320, "radiusTiles": 1.5, "count": 5}
+  },
+  {
     "id": "nam_dam", "name": "Nấm Chiến Giáp", "regionId": "mist_swamp", "role": "shield", "behavior": "rammer", "atlas": "creep_nam_dam", "tint": 16740277,
     "radius": 18,
     "speed": 45,

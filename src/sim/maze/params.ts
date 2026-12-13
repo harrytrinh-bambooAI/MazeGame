@@ -26,6 +26,25 @@ export interface MazeGenParams {
   trapChance: number;
   /** Xác suất đặt chướng ngại trong ô (cột, tường ngắn). */
   obstacleChance: number;
+  /** Bảng sinh quái theo độ khó (US-M4MINE-13, PD-421). Vắng = như cũ. */
+  difficulty?: DifficultySpawns;
+}
+
+/** Quái thêm theo độ khó của mê cung (độ khó cao nhất trong các nhiệm vụ của màn). */
+export interface DifficultyExtra {
+  /** Quái đặt SAU cửa cơ chế (cửa pha lê `cdoor`): bé phải mở cửa / đi đường vòng mới tới. */
+  behindGate?: string[];
+  /** Quái đứng chắn ngay trước quái `behindGate` đầu tiên (cùng phía cửa). */
+  guardFront?: string;
+  /** Một nhóm quái thêm trong ô lớn trống xa xuất phát nhất (`elite` = tinh anh). */
+  group?: { enemyId: string; elite?: boolean }[];
+}
+
+export interface DifficultySpawns {
+  /** Mọi độ khó: quái `ids` không đứng canh cửa cơ chế (Chebyshev ≤ `tiles` ô) → đổi sang `swapTo`. Không gọi thêm rng. */
+  gateShy?: { ids: string[]; tiles: number; swapTo: string };
+  hard?: DifficultyExtra;
+  very_hard?: DifficultyExtra;
 }
 
 export const REGION_MAZE_PARAMS: Record<string, MazeGenParams> = {
@@ -56,6 +75,16 @@ export const REGION_MAZE_PARAMS: Record<string, MazeGenParams> = {
     elites: ['golem_dam', 'tinh_the', 'golem_khien'], // quái hỗ trợ không làm tinh anh
     trapChance: 0.15,
     obstacleChance: 0.4,
+    // US-M4MINE-13 (M4-REGIONS §2.1 "Biến thể độ khó"). Báo trước giữ nguyên bản Trung bình (không đổi số đòn quái).
+    difficulty: {
+      gateShy: { ids: ['tinh_the'], tiles: 3, swapTo: 'golem_dam' },
+      hard: { behindGate: ['tru_cong_huong'] },
+      very_hard: {
+        behindGate: ['tru_cong_huong'],
+        guardFront: 'golem_khien',
+        group: [{ enemyId: 'golem_thach_anh', elite: true }, { enemyId: 'tinh_the' }],
+      },
+    },
   },
   mist_swamp: {
     size: 45,
