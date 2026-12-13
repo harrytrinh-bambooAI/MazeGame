@@ -162,6 +162,23 @@ for (const { w, h } of SIZES) {
       await expect(page.getByTestId('quick-stamp')).toBeHidden();
     });
 
+    test('BUG-J-03 🏁/⚡ không quái: ẩn K/L/␣/bình/E (E hiện khi tới đích), còn cần ảo + J', async ({ page }) => {
+      await boot(page, 'Bo');
+      for (const [tid, id] of [['race-track-1', 'race:forest:1'], ['race-trap-1', 'race:forest:1|t=trap']] as const) {
+        await openHub(page);
+        await page.getByTestId(tid).tap();
+        await page.waitForFunction((l) => window.__mca?.maze()?.world.level.id === l, id);
+        await expect(page.getByTestId('touch-controls')).toBeVisible();
+        await expect(page.getByTestId('touch-j')).toBeVisible();
+        for (const hid of ['touch-k', 'touch-l', 'touch-space', 'touch-potion', 'touch-e']) await expect(page.getByTestId(hid), `${id} ${hid}`).toBeHidden();
+        await page.screenshot({ path: `${SHOTS}/j03-${tid}-${w}x${h}.png` });
+        // Đứng ở đích → E sáng lên để về đích.
+        await maze(page, 'const ex = m.world.exits[0]; m.world.hero.pos.x = ex.tx * 64 + 32; m.world.hero.pos.y = ex.ty * 64 + 32;');
+        await expect(page.getByTestId('touch-e')).toBeVisible();
+        await app(page, "app.openJourneys('forest');");
+      }
+    });
+
     test('⚡ hành lang bẫy: hàng gai lệch nhịp, về đích được', async ({ page }) => {
       await boot(page, 'Bo');
       await openHub(page);

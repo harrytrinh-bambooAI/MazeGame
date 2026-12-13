@@ -102,3 +102,8 @@ body.cart-run [data-testid=touch-controls] .tb-skill,
 body.cart-run [data-testid=touch-controls] .tb-e,
 body.cart-run [data-testid=touch-controls] .tb-potion,
 body.cart-run [data-testid=touch-controls] .tb-help { display: none !important }
+/* 🏁 Đường Đua / ⚡ hành lang bẫy: không quái → chỉ cần đi (+ J); E chỉ hiện khi đứng ở đích (BUG-J-03). */
+body.race-run [data-testid=touch-controls] .tb-skill:not(.tb-j),
+body.race-run [data-testid=touch-controls] .tb-potion,
+body.race-run [data-testid=touch-controls] .tb-help,
+body.race-run [data-testid=touch-controls] .tb-e:not(.ready) { display: none !important }
