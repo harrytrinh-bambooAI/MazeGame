@@ -1,16 +1,16 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.06 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c Hank (FE-2); S2-d, S3-d Will (FE-1); gộp Ben (TL-1)
+Phiên bản: v1.07 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c Hank (FE-2); S2-d, S3-d Will (FE-1); S3-a Mason (FE-3); gộp Ben (TL-1)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
 | Nhóm | Số US | Xong | Dở | Chưa |
 |---|---|---|---|---|
 | M4MINE | 23 | 22 | 1 | 0 |
-| M4SWAMP | 24 | 11 | 12 | 1 |
+| M4SWAMP | 24 | 15 | 8 | 1 |
 | M4GEAR | 24 | 11 | 10 | 3 |
 | M4CASTLE | 23 | 11 | 9 | 3 |
 | M4X | 36 | 20 | 12 | 4 |
-| **Tổng** | **130** | **75** | **44** | **11** |
+| **Tổng** | **130** | **79** | **40** | **11** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -54,11 +54,11 @@ Nguồn: M4-REGIONS §1, §3; PLAN §3 E15
 | US-M4SWAMP-06 | Là Bé, tôi muốn thấy bong bóng và vòng cam 1 giây trước khi mạch bùn phun, chu kỳ cố định 4 giây, để chọn lúc băng qua | Xong | `src/sim/mechanisms/hazard.ts`; test `src/sim/hazard.test.ts` | M4-REGIONS §3 "Mạch bùn phun" |
 | US-M4SWAMP-07 | Là Bé, tôi muốn gạt cần van (đèn đỏ thành lime) và luôn gạt lại được để đặt lại, không phá lượt thử | Chưa | — | M4-REGIONS §3 "Cần gạt van" |
 | US-M4SWAMP-08 | Là Bé, tôi muốn thấy đèn tín hiệu cam (sáng 2,5 ô) trên cọc xuyên sương làm địa danh và điểm dẫn đường ban đêm | Xong | `src/sim/maze/regions.ts` (cọc đèn `deco` landmark `signal` ở góc ô lớn tuyến chính, 1 cọc / 3 ô, ≤ 6 (*); không rng → golden không đổi); `src/sim/world.ts` (nguồn sáng tĩnh 2,5 ô → sáng xuyên sương); `src/game/view/SwampView.ts` + `swampSignals.ts` (đèn bật khi độ tối ≥ 0,25 (*), `signal_blink` 2 khung · 2 fps, vẽ trên lớp tối; giảm chuyển động → sáng đặc PD-419); test `src/game/view/swampSignals.test.ts`; liên kết nhiệm vụ mạng đèn ngoài phạm vi S3-d · S3-d Will | M4-REGIONS §3 "Ngày/đêm" |
-| US-M4SWAMP-09 | Là Bé, tôi muốn gặp Nấm Búa Thép giơ búa 0,8 giây báo ô cam 2×2 rồi đập, búa cắm đất 1 giây để biết lúc né và lúc đánh | Dở | `src/content/data/enemies.json`; `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §3.1 (code đang dùng tên Nấm Lao Sương) |
-| US-M4SWAMP-10 | Là Bé, tôi muốn thấy Nấm Pháo Bào Tử nạp 0,7 giây rồi bắn quả bào tử bay chậm có vệt hồng thấy được trong sương để né ngang hoặc nấp sau cọc ống | Dở | `src/content/data/enemies.json`; `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §3.1 |
-| US-M4SWAMP-11 | Là Bé, tôi muốn thấy Nấm Khiên Mũ chắn phía trước, lóe trắng khi húc và có điểm sáng vàng sau lưng là chỗ yếu để vòng ra sau đánh | Dở | `src/content/data/enemies.json`; `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §3.1 |
+| US-M4SWAMP-09 | Là Bé, tôi muốn gặp Nấm Búa Thép giơ búa 0,8 giây báo ô cam 2×2 rồi đập, búa cắm đất 1 giây để biết lúc né và lúc đánh | Xong | `src/content/data/enemies.json` (nam_lao); `src/sim/enemies/swamp.ts` (`burrow`); test `src/sim/enemyAttacks.test.ts` › TC-M4SWAMP-09-1, 09-2 (báo 1,2 s, vòng bán kính 1,2 ô, nghỉ 2,0 s — PD-403) · S3-a Mason | M4-REGIONS §3.1 (code đang dùng tên Nấm Lao Sương) |
+| US-M4SWAMP-10 | Là Bé, tôi muốn thấy Nấm Pháo Bào Tử nạp 0,7 giây rồi bắn quả bào tử bay chậm có vệt hồng thấy được trong sương để né ngang hoặc nấp sau cọc ống | Xong | `src/sim/enemies/swamp.ts` (`lob`: nòng `spore_charge` 1,0 s, đạn `spore` 140 px/s, vỡ 6 hạt `spore_burst`, không mây) + `src/sim/world.ts` (`Projectile.burst`); test `src/sim/enemyAttacks.test.ts` › TC-M4SWAMP-10-1, 10-2 (PD-412) · S3-a Mason | M4-REGIONS §3.1 |
+| US-M4SWAMP-11 | Là Bé, tôi muốn thấy Nấm Khiên Mũ chắn phía trước, lóe trắng khi húc và có điểm sáng vàng sau lưng là chỗ yếu để vòng ra sau đánh | Xong | `src/sim/enemies/swamp.ts` (`shield_ram`: lóe trắng `shield_flash` suốt 0,7 s báo trước); nam_dam trong `enemies.json`; test `src/sim/heroGear.test.ts` › TC-M4SWAMP-11-1 (×2), 11-2 (PD-413) · S3-a Mason | M4-REGIONS §3.1 |
 | US-M4SWAMP-12 | Là Bé, tôi muốn thấy Nấm Đèn Hồi Năng sáng dần 1 giây rồi trải vòng hồi bán kính 1,5 ô để hạ nó trước hoặc kéo quái ra khỏi vòng | Xong | `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §3.1 |
-| US-M4SWAMP-13 | Là Bé, tôi muốn gặp tinh anh Nấm Ảo Sương chui vào sương rồi trồi lên đúng vòng hồng–cam báo 1 giây và đứng thở 2 giây để dồn sát thương | Dở | `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §3.1 |
+| US-M4SWAMP-13 | Là Bé, tôi muốn gặp tinh anh Nấm Ảo Sương chui vào sương rồi trồi lên đúng vòng hồng–cam báo 1 giây và đứng thở 2 giây để dồn sát thương | Xong | `src/sim/enemies/swamp.ts` (`burrow`, `inFog`: tinh anh chỉ ẩn trong sương chưa xua; không ẩn thì đập tại chỗ có vòng cam); test `src/sim/enemyAttacks.test.ts` › TC-M4SWAMP-13-1 (×2), 13-2 (×4) (PD-414) · S3-a Mason | M4-REGIONS §3.1 |
 | US-M4SWAMP-14 | Là Bé, tôi muốn vào bãi đầm boss có 3 đèn tín hiệu cổ và các đảo nối bằng cầu, cửa phòng nhìn thấy từ xa và điểm an toàn ngay ngoài cửa | Xong | `src/sim/bossArenas.ts`; test `src/sim/regionBosses.test.ts` | M4-REGIONS §3.2 "Phòng" |
 | US-M4SWAMP-15 | Là Bé, tôi muốn đánh Nấm Lò Phản Ứng giai đoạn 1: né Dậm Bùn và Bắn Bào Tử, đi chậm một nửa trên bùn tím tan sau 6 giây, đánh khi chân boss lún 2 giây | Xong | `src/sim/boss/mushroom.ts`; test `src/sim/mushroom.test.ts` | M4-REGIONS §3.2 GĐ1 |
 | US-M4SWAMP-16 | Là Bé, tôi muốn đánh giai đoạn 2: tránh dải Lốc Bào Tử trong sương tối, đứng cạnh đèn 1 giây để thắp, đủ 3 đèn thì sương tan và cánh kẹt 3 giây | Dở | `src/sim/boss/mushroom.ts`; test `src/sim/mushroom.test.ts` | M4-REGIONS §3.2 GĐ2 |
@@ -185,8 +185,10 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.07 | 2026-12-13 | Gộp S3-a vào integrate/0.4.0 (sau S3-d): giữ trạng thái cả hai; đếm M4SWAMP tính lại bằng script 15/8/1, tổng 79/40/11 | Ben (TL-1) |
 | v1.06 | 2026-12-13 | Gộp S3-d vào integrate/0.4.0: US-M4SWAMP-08 Xong (Will); US-M4SWAMP-01 Dở → Xong theo PD-430 (AC-M4 v1.05); đếm M4SWAMP tính lại bằng script 11/12/1, tổng 75/44/11 | Ben (TL-1) |
 | v1.05 | 2026-12-13 | Gộp S2-c vào integrate/0.4.0: US-M4MINE-19, 21 Xong; đếm M4MINE tính lại bằng script 22/1/0 (còn MINE-23 nhạc), tổng 73/45/12 | Ben (TL-1) |
+| v1.05 | 2026-12-13 | S3-a: US-M4SWAMP-09, 10, 11, 13 → Xong (quái Đầm); đếm M4SWAMP 13/9/2, tổng 75/43/12 | Mason (FE-3) |
 | v1.04 | 2026-12-13 | Gộp S2-d vào integrate/0.4.0 (sau S2-a, S2-b): đếm M4MINE tính lại bằng script 20/3/0, tổng 71/47/12 | Ben (TL-1) |
 | v1.03 | 2026-12-13 | Gộp S2-a + S2-b vào integrate/0.4.0: giữ trạng thái cả hai; đếm M4MINE tính lại bằng script 17/4/2, tổng 68/48/14 | Ben (TL-1) |
 | v1.02 | 2026-12-13 | S2-a: US-M4MINE-09, 12 Dở → Xong; US-M4MINE-13 Chưa → Xong (bằng chứng: tệp test › mã TC); số đếm M4MINE 16/5/2 | Mason (FE-3) |

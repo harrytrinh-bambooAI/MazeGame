@@ -7,6 +7,7 @@ import { bossArena } from './bossArenas';
 import { Bot } from './bot';
 import { Enemy } from './enemy';
 import { MIN_TELEGRAPH_MS } from './enemyAttacks';
+import { MIST_ID, type MistInstance } from './mechanisms/mist';
 import { resolveLevel } from './resolveLevel';
 import { Grid, Tile } from './grid';
 import { World } from './world';
@@ -16,10 +17,15 @@ const NEW = ['golem_dam', 'tinh_the', 'nam_lao', 'nam_bao_tu', 'linh_cot', 'phao
 const STILL = { mx: 0, my: 0, attack: false, interact: false };
 
 /** Phòng boss của vùng (phòng rộng) bỏ boss → sân thử quái. */
-function yard(region: string) {
+function yard(region: string, fogR = 0) {
   const lvl = content.regionById.get(region)!.levelRange![1];
   const a = bossArena(region, lvl)!;
   a.level.spawns = a.level.spawns.filter((s) => s.kind !== 'boss');
+  // fogR > 0: phủ một mảng sương bán kính fogR ô quanh chỗ Bé (mechanism `mist`) — sân thử tinh anh Ảo Sương.
+  if (fogR > 0) {
+    const hs = a.level.spawns.find((s) => s.kind === 'hero')!;
+    a.level.spawns.push({ id: 'fog-yard', kind: 'fog', tx: hs.tx, ty: hs.ty, data: { r: fogR } });
+  }
   const w = new World(a.level, content, { seed: 'y', heroStats: baseStats(content.classes.get('guardian')!, content.progression, lvl) });
   w.enemies.length = 0;
   return w;
@@ -437,28 +443,56 @@ describe('Lô 3 · đòn quái báo trước Mỏ + Đầm', () => {
     expect(e2.hp).toBeLessThan(hp);
   });
 
-  // BUG? AC-M4SWAMP-10-1: nòng nạp 0,7 s rồi bắn quả bào tử bay chậm. Sim (nam_bao_tu, hành vi `lob`) báo 1,0 s và rơi thẳng xuống
-  // chỗ Bé, không có đạn bay. 0,7 s cũng thấp hơn sàn MIN_TELEGRAPH_MS 0,9 s → cần PO chốt như PD-403.
-  it.fails('TC-M4SWAMP-10-1: Nấm Pháo Bào Tử nạp 0,7 s rồi bắn bào tử bay chậm (BUG? sim báo 1,0 s, không có đạn bay)', () => {
+  // AC-M4SWAMP-10-1 (PD-412: 1,0 s): nòng sáng hồng suốt lúc nạp, rồi bắn quả bào tử `spore` bay chậm theo đường thẳng đã báo.
+  it('TC-M4SWAMP-10-1: Nấm Pháo Bào Tử nạp 1,0 s (±0,05, nòng sáng hồng) rồi bắn quả bào tử bay chậm theo dải đã báo', () => {
     const w = yard('mist_swamp');
     const e = spawnNear(w, 'nam_bao_tu', 4);
     const evs = runUntil(w, 8000, isAttackOf(e));
     const tel = evs.find((x) => x.ev.type === 'telegraph' && x.ev.uid === e.uid)!;
-    expect((tel.ev as Extract<Ev, { type: 'telegraph' }>).durationMs).toBeGreaterThanOrEqual(650);
-    expect((tel.ev as Extract<Ev, { type: 'telegraph' }>).durationMs).toBeLessThanOrEqual(750);
-    runUntil(w, 200);
-    expect(w.projectiles.some((p) => p.ownerUid === e.uid)).toBe(true);
+    const tev = tel.ev as Extract<Ev, { type: 'telegraph' }>;
+    expect(tev.shape.type).toBe('lane');
+    expect(tev.durationMs).toBeGreaterThanOrEqual(950);
+    expect(tev.durationMs).toBeLessThanOrEqual(1050);
+    const charge = evs.find((x) => x.ev.type === 'enemyFx' && x.ev.uid === e.uid && x.ev.fx === 'spore_charge')!;
+    expect(charge).toBeDefined();
+    expect((charge.ev as Extract<Ev, { type: 'enemyFx' }>).ms).toBe(tev.durationMs);
+    const hit = evs.find((x) => x.ev.type === 'enemyAttack' && x.ev.uid === e.uid)!;
+    expect(hit.t - tel.t).toBeGreaterThanOrEqual(1000 - FRAME);
+    expect(hit.t - tel.t).toBeLessThanOrEqual(1000 + FRAME);
+    // Đạn bay (không rơi thẳng chỗ Bé), chậm hơn đạn thường 200 px/s, không để mây làm chậm.
+    const sp = w.projectiles.find((p) => p.ownerUid === e.uid)!;
+    expect(sp).toBeDefined();
+    expect(sp.fx).toBe('spore');
+    expect(Math.hypot(sp.vel.x, sp.vel.y)).toBeLessThan(200);
+    expect(w.heroSlowZones.length).toBe(0);
+    const d0 = Math.hypot(sp.pos.x - w.hero.pos.x, sp.pos.y - w.hero.pos.y);
+    runUntil(w, 100);
+    const d1 = Math.hypot(sp.pos.x - w.hero.pos.x, sp.pos.y - w.hero.pos.y);
+    expect(d1).toBeLessThan(d0); // bay về phía Bé
   });
 
-  // BUG? AC-M4SWAMP-10-2: bào tử chạm tường vỡ 6 hạt, không để vũng. Sim luôn để mây bào tử làm chậm 2,5 s chỗ rơi.
-  it.fails('TC-M4SWAMP-10-2: bào tử chạm tường vỡ 6 hạt, không để vũng (BUG? sim để mây bào tử)', () => {
+  // AC-M4SWAMP-10-2: bào tử chạm tường vỡ 6 hạt, không để vũng.
+  it('TC-M4SWAMP-10-2: bào tử chạm tường vỡ 6 hạt, không để vũng', () => {
     const w = yard('mist_swamp');
     const e = spawnNear(w, 'nam_bao_tu', 4);
-    const atk = runUntil(w, 8000, isAttackOf(e));
-    expect(atk.some((x) => x.ev.type === 'enemyAttack' && x.ev.uid === e.uid)).toBe(true);
+    runUntil(w, 8000, isAttackOf(e));
+    const sp = w.projectiles.find((p) => p.ownerUid === e.uid)!;
+    expect(sp).toBeDefined();
+    // Bé bước ngang khỏi đường bay → quả bào tử bay tiếp tới tường.
+    const n = { x: -sp.vel.y, y: sp.vel.x };
+    const nl = Math.hypot(n.x, n.y);
+    w.hero.pos = { x: w.hero.pos.x + (n.x / nl) * 96, y: w.hero.pos.y + (n.y / nl) * 96 };
+    w.hero.prev = { ...w.hero.pos };
+    const evs = runUntil(w, 8000, (ev) => ev.type === 'projectileGone' && ev.id === sp.id);
+    const gone = evs.find((x) => x.ev.type === 'projectileGone' && x.ev.id === sp.id)!.ev as Extract<Ev, { type: 'projectileGone' }>;
+    expect(gone.hitHero).toBe(false);
+    const g = w.grid;
+    const fwd = { x: gone.x + (sp.vel.x / Math.hypot(sp.vel.x, sp.vel.y)) * 16, y: gone.y + (sp.vel.y / Math.hypot(sp.vel.x, sp.vel.y)) * 16 };
+    expect(g.blocksSight(Math.floor(fwd.x / 64), Math.floor(fwd.y / 64)) || g.blocksSight(Math.floor(gone.x / 64), Math.floor(gone.y / 64))).toBe(true); // tắt ở tường
+    const burst = evs.filter((x) => x.ev.type === 'enemyFx' && x.ev.uid === e.uid && x.ev.fx === 'spore_burst');
+    expect(burst.length).toBe(6);
     expect(w.heroSlowZones.length).toBe(0);
-    const evs = runUntil(w, 3000);
-    expect(evs.filter((x) => x.ev.type === 'enemyFx' && x.ev.uid === e.uid && /burst|shatter/.test(x.ev.fx)).length).toBe(6);
+    expect(evs.some((x) => x.ev.type === 'enemyFx' && x.ev.fx === 'spore_cloud')).toBe(false);
   });
 
   it('TC-M4SWAMP-12-2: hạ Nấm Đèn thì vòng hồi biến mất (không hồi nữa), nấm đèn không gây sát thương', () => {
@@ -480,8 +514,8 @@ describe('Lô 3 · đòn quái báo trước Mỏ + Đầm', () => {
     expect(evs.some((x) => x.ev.type === 'telegraph' && x.ev.uid === lamp.uid)).toBe(false);
   });
 
-  it('TC-M4SWAMP-13-1: tinh anh Nấm Ảo Sương (tinh anh Nấm Lao Sương) ẩn thì không trúng đòn', () => {
-    const w = yard('mist_swamp');
+  it('TC-M4SWAMP-13-1: tinh anh Nấm Ảo Sương (tinh anh Nấm Lao Sương) ẩn trong sương thì không trúng đòn', () => {
+    const w = yard('mist_swamp', 6);
     const e = new Enemy(98, 'elite', content.enemies.get('nam_lao')!, 25, { x: w.hero.pos.x + 192, y: w.hero.pos.y }, true);
     e.aggro = true;
     w.enemies.push(e);
@@ -497,21 +531,25 @@ describe('Lô 3 · đòn quái báo trước Mỏ + Đầm', () => {
     expect(e.hp).toBe(hp);
   });
 
-  // BUG? AC-M4SWAMP-13-1: vòng hồng–cam hiện 1,0 s trước chỗ trồi. Sim dùng chung hành vi `burrow` với Nấm Lao Sương: 1,2 s (PD-403).
-  it.fails('TC-M4SWAMP-13-1: vòng hồng–cam chỗ trồi hiện 1,0 s (±0,05) (BUG? sim 1,2 s)', () => {
-    const w = yard('mist_swamp');
+  // AC-M4SWAMP-13-1 (PD-414: 1,2 s): vòng hồng–cam hiện đúng chỗ trồi 1,2 s trước khi trồi.
+  it('TC-M4SWAMP-13-1: vòng hồng–cam chỗ trồi hiện 1,2 s (±0,05) trước khi Ảo Sương trồi lên', () => {
+    const w = yard('mist_swamp', 6);
     const e = new Enemy(98, 'elite', content.enemies.get('nam_lao')!, 25, { x: w.hero.pos.x + 192, y: w.hero.pos.y }, true);
     e.aggro = true;
     w.enemies.push(e);
     const evs = runUntil(w, 8000, isAttackOf(e));
     const tel = evs.find((x) => x.ev.type === 'telegraph' && x.ev.uid === e.uid)!;
     const hit = evs.find((x) => x.ev.type === 'enemyAttack' && x.ev.uid === e.uid)!;
-    expect(hit.t - tel.t).toBeGreaterThanOrEqual(950 - FRAME);
-    expect(hit.t - tel.t).toBeLessThanOrEqual(1050 + FRAME);
+    expect(evs.some((x) => x.ev.type === 'enemyFx' && x.ev.uid === e.uid && x.ev.fx === 'burrow')).toBe(true);
+    const shape = (tel.ev as Extract<Ev, { type: 'telegraph' }>).shape as { type: string; from: { x: number; y: number } };
+    expect(shape.type).toBe('circle');
+    expect(Math.hypot(shape.from.x - e.pos.x, shape.from.y - e.pos.y)).toBeLessThan(33); // trồi đúng tâm vòng
+    expect(hit.t - tel.t).toBeGreaterThanOrEqual(1150 - FRAME);
+    expect(hit.t - tel.t).toBeLessThanOrEqual(1250 + FRAME);
   });
 
   it('TC-M4SWAMP-13-2: tinh anh trồi lên đứng thở 2,0 s, nhận sát thương bình thường', () => {
-    const w = yard('mist_swamp');
+    const w = yard('mist_swamp', 6);
     const e = new Enemy(98, 'elite', content.enemies.get('nam_lao')!, 25, { x: w.hero.pos.x + 192, y: w.hero.pos.y }, true);
     e.aggro = true;
     w.enemies.push(e);
@@ -524,20 +562,51 @@ describe('Lô 3 · đòn quái báo trước Mỏ + Đầm', () => {
     expect(e.hp).toBeLessThan(hp);
   });
 
-  // BUG? AC-M4SWAMP-13-2: "bật đèn xua sương thì không ẩn được" (M4-REGIONS §3.1: chỉ ẩn trong mảng sương). Sân thử không có sương
-  // (tương đương đã xua hết) nhưng hành vi `burrow` vẫn ẩn ở bất cứ đâu.
-  it.fails('TC-M4SWAMP-13-2: không có sương (đèn đã xua) thì Ảo Sương không ẩn được (BUG? burrow ẩn mọi nơi)', () => {
-    const w = yard('mist_swamp');
-    expect(w.level.spawns.some((s) => s.kind === 'fog')).toBe(false);
+  // AC-M4SWAMP-13-2: chỉ ẩn trong mảng sương; không có sương / sương đã bị đèn xua thì không ẩn, đập tại chỗ (vẫn báo vòng cam).
+  it.each([
+    ['không có sương', false],
+    ['sương đã bị đèn xua', true],
+  ] as const)('TC-M4SWAMP-13-2: %s thì Ảo Sương không ẩn được, vẫn báo vòng cam trước khi đập', (_n, fog) => {
+    const w = yard('mist_swamp', fog ? 6 : 0);
+    if (fog) {
+      const m = w.mechs.find((x) => x.id === MIST_ID)!.inst as MistInstance;
+      (m.cleared as Set<string>).add('fog-yard');
+    } else expect(w.level.spawns.some((s) => s.kind === 'fog')).toBe(false);
     const e = new Enemy(98, 'elite', content.enemies.get('nam_lao')!, 25, { x: w.hero.pos.x + 192, y: w.hero.pos.y }, true);
     e.aggro = true;
     w.enemies.push(e);
     let hid = false;
+    const evs: { ev: Ev; t: number }[] = [];
     for (let i = 0; i < 60 * 6; i++) {
-      w.step(STILL);
+      evs.push(...runUntil(w, FRAME));
       hid ||= e.hidden;
     }
     expect(hid).toBe(false);
+    expect(evs.some((x) => x.ev.type === 'enemyFx' && x.ev.uid === e.uid && x.ev.fx === 'burrow')).toBe(false);
+    // Đối chứng: cùng chỗ, còn sương thì ẩn.
+    const w2 = yard('mist_swamp', 6);
+    const e2 = new Enemy(98, 'elite', content.enemies.get('nam_lao')!, 25, { x: w2.hero.pos.x + 192, y: w2.hero.pos.y }, true);
+    e2.aggro = true;
+    w2.enemies.push(e2);
+    let hid2 = false;
+    for (let i = 0; i < 60 * 6 && !hid2; i++) {
+      w2.step(STILL);
+      hid2 = e2.hidden;
+    }
+    expect(hid2).toBe(true);
+  });
+
+  it('TC-M4SWAMP-13-2: không ẩn được thì Bé áp sát vẫn thấy vòng cam ≥ 0,9 s rồi mới bị đập', () => {
+    const w = yard('mist_swamp');
+    const e = new Enemy(98, 'elite', content.enemies.get('nam_lao')!, 25, { x: w.hero.pos.x + 64, y: w.hero.pos.y }, true);
+    e.aggro = true;
+    w.enemies.push(e);
+    const evs = runUntil(w, 8000, isAttackOf(e));
+    const tel = evs.find((x) => x.ev.type === 'telegraph' && x.ev.uid === e.uid)!;
+    const hit = evs.find((x) => x.ev.type === 'enemyAttack' && x.ev.uid === e.uid)!;
+    expect(tel).toBeDefined();
+    expect(hit.t - tel.t).toBeGreaterThanOrEqual(MIN_TELEGRAPH_MS - FRAME);
+    expect(e.hidden).toBe(false);
   });
 });
 

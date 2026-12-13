@@ -233,16 +233,21 @@ describe('khiên đặc biệt quái (M4)', () => {
     expect(n.hp).toBe(hp);
   });
 
-  // BUG? AC-M4SWAMP-11-1: viền lóe trắng 0,6 s trước khi húc. Sim báo trước húc bằng `telegraphMs` 700 (0,7 s), không có sự kiện lóe trắng riêng.
-  it.fails('TC-M4SWAMP-11-1: viền lóe trắng 0,6 s (±0,05) trước khi húc (BUG? sim 0,7 s)', () => {
+  // AC-M4SWAMP-11-1 (PD-413: 0,7 s): viền lóe trắng suốt lúc báo trước húc.
+  it('TC-M4SWAMP-11-1: viền lóe trắng 0,7 s (±0,05) trước khi húc', () => {
     const w = yard('mist_swamp', 'ranger');
     const n = place(w, 'nam_dam', 2);
     n.freezeUntil = 0;
     n.aggro = true;
     const evs = run(w, 5000, STILL, (es) => es.some((e) => e.type === 'enemyAttack' && e.uid === n.uid));
     const tel = evs.find((e) => e.type === 'telegraph' && e.uid === n.uid) as Extract<SimEvent, { type: 'telegraph' }>;
-    expect(tel.durationMs).toBeGreaterThanOrEqual(550);
-    expect(tel.durationMs).toBeLessThanOrEqual(650);
+    expect(tel.durationMs).toBeGreaterThanOrEqual(650);
+    expect(tel.durationMs).toBeLessThanOrEqual(750);
+    const flash = evs.find((e) => e.type === 'enemyFx' && e.uid === n.uid && e.fx === 'shield_flash') as Extract<SimEvent, { type: 'enemyFx' }>;
+    expect(flash).toBeDefined();
+    expect(flash.ms).toBeGreaterThanOrEqual(650);
+    expect(flash.ms).toBeLessThanOrEqual(750);
+    expect(evs.some((e) => e.type === 'enemyAttack' && e.uid === n.uid)).toBe(true);
   });
 
   it('TC-M4SWAMP-11-2: đánh điểm sáng vàng sau lưng Nấm Khiên Mũ thì trúng (> 0), mặt trước = 0', () => {

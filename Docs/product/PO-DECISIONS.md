@@ -1,5 +1,5 @@
 # PO-DECISIONS · Mê Cung Ánh Sáng (vòng test 0.4.0)
-Phiên bản: v1.08 · 2026-12-13 · Mia (PO-1); PD-418 Harry
+Phiên bản: v1.09 · 2026-12-13 · Mia (PO-1); PD-418 Harry; PD-435 Ben (TL-1)
 
 Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho trẻ 5–10 tuổi trước; không đổi n=1 và không tạo lại `src/sim/golden/*`; điểm nào "sửa game" đều ghi ảnh hưởng golden.
 
@@ -39,10 +39,12 @@ Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho t
 | PD-432 (MINE-07) | 2026-12-13 | Máy khoan "có điện" = dãy đèn chứa máy còn sáng (đêm máy dừng) — chấp nhận? | CHẤP NHẬN. "Có điện" = dãy đèn chứa máy còn sáng; đêm (đèn tắt) máy dừng. | Dùng cơ chế đèn có sẵn, bé nhìn hiểu ngay (đèn sáng = chạy), không thêm hệ điện mới. | Trung bình | Dev: máy quay theo trạng thái đèn dãy. QC: TC ban ngày quay, đêm dừng. BA: AC-M4MINE-07-2 làm rõ (v1.05). |
 | PD-433 (SWAMP-08) | 2026-12-13 | Cọc đèn Đầm: cứ 3 ô một cọc, tối đa 6, bật khi độ tối ≥ 0,25 — chấp nhận? | CHẤP NHẬN. Mật độ 1 cọc/3 ô dọc lối chính, tối đa 6 cọc mỗi màn, bật khi độ tối ≥ 0,25. | Đủ dẫn đường trong sương mà không rối mắt; 6 cọc giới hạn nhấp nháy (an toàn nhạy sáng). | Trung bình | Dev: hằng số cọc. QC: TC đếm ≤ 6, bật theo độ tối. BA: AC-M4SWAMP-08-1 thêm số (v1.05). |
 | PD-434 (Cua Máy đào) | 2026-12-13 | Cua "Máy đào" ở làng chưa có `storyId`: chạm mở dịch vụ vùng Mỏ giống thợ mỏ Đá, hay cần lời thoại riêng? | CHẤP NHẬN mở dịch vụ vùng Mỏ giống thợ mỏ Đá, KHÔNG thoại riêng (chỉ được dùng nguyên văn kịch bản có sẵn, chưa có thoại cho Cua này). Thoại riêng nếu cần để sau, khi kịch bản bổ sung. | Không bịa thoại; giữ hành vi dịch vụ nhất quán; icon trước chữ cho trẻ chưa đọc. | Trung bình | Dev: Cua không `storyId`, chạm mở dịch vụ Mỏ. QC: TC chạm mở đúng dịch vụ. Biên kịch: nợ thoại Cua (nếu Harry muốn). |
+| PD-435 (golden M4: S3-a quái Đầm) | 2026-12-13 | Tạo lại golden M4 lần đầu cho S3-a (US-M4SWAMP-09/10/11/13): 3 kịch bản `swamp-gen-ranger-bot`, `swamp-gen-guardian-bot`, `swamp-story-anchor-bot` đổi — chấp nhận? | CHẤP NHẬN tạo lại 3 kịch bản Đầm theo PD-418 (story đã duyệt + báo cáo khác biệt `Docs/qa/golden-m4-diff.md` mục 19:44). Lock frozen, `scenarios.ts` và 29 kịch bản còn lại không đổi. | Khác biệt giải thích được bằng story: bào tử thành đạn bay chậm vỡ 6 hạt (AC-M4SWAMP-10-1/10-2, bỏ mây làm chậm), Nấm Khiên Mũ lóe trắng (PD-413), Ảo Sương chỉ ẩn trong sương (AC-M4SWAMP-13); Ben (TL-1) soát diff sim + golden 35/35. Phương án khác: giữ baseline cũ (không làm được AC) bị loại. | Cao | Dev: không đụng frozen; QC (S3-QA): chạy TC-M4SWAMP-09/10/11/13. Ghi CHANGELOG (đã có dòng S3-a). Đề xuất bởi Ben (TL-1), chờ PO/Harry xem lại (TẠM). |
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.09 | 2026-12-13 | +PD-435 (golden M4: S3-a quái Đầm, 3 kịch bản) | Ben (TL-1) |
 | v1.08 | 2026-12-13 | +PD-430..PD-434 (ván hẹp Đầm, gai Golem, máy khoan có điện, cọc đèn Đầm, Cua Máy đào) | Mia (PO-1) |
 | v1.07 | 2026-12-13 | +PD-419..PD-429 (quyết định mặc định cho ghi chú thiết kế S0 M4: 15 US Chưa) | Mia (PO-1) |
 | v1.06 | 2026-12-13 | +PD-418 (golden M4) | Harry |
