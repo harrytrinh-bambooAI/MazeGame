@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: PO chốt chữ mục tiêu ghi đúng tên chìa từng vùng, còi xe mỏ và mưa pha lê báo trước đủ 1 giây.
 - Kiểm thử: chạy lại test qua log bằng công cụ mới: hết báo nhầm tường, giải thích đủ các ca nổ lan không trúng.
 - Kiểm thử: công cụ đo tỉ lệ test theo nhóm và vùng (`node tools/qa-coverage.mjs --write`); hiện đã test 43,7%.
 - Kiểm thử: thêm 9 lỗi tìm được nhờ test tự động Mỏ Pha Lê vào bảng lỗi chung.
