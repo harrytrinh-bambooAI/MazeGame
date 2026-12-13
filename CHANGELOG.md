@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: test case cho Thành Cổ Bánh Răng, Lâu Đài Nhật Nguyệt và nội dung xuyên vùng (147 TC theo AC).
 - Tài liệu: test case cho nhiệm vụ, nghề, pet, làng, giao diện, Bé học chơi, điện thoại, chơi chung, đua, phụ huynh, phát hành (146 TC, 106 user story đã xong).
 - Tài liệu: test case cho phần lõi, mê cung, đồ, cửa hàng, chế tạo, boss (151 TC, 91 user story đã xong).
 - Tài liệu: quy ước viết test case (mã TC, khuôn bảng, trạng thái kết quả).
