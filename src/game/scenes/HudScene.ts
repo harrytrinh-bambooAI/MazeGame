@@ -10,7 +10,7 @@ import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
 import { quickObjective, raceKindOf } from '@/domain/race';
-import { regionKeyName } from '@/domain/regionKeys';
+import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { touchActive, onTouchDetected } from '@/app/touch';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { frameSource } from '../assets/AssetLoader';
@@ -946,13 +946,14 @@ export class HudScene extends Phaser.Scene {
       const group = q.storyId ?? q.group?.id;
       if (group) {
         // Nhiệm vụ cốt truyện / hợp đồng nhiều bước: tên một lần, mỗi bước một dòng (bước khóa hiện mờ bằng dấu ▫).
+        const kt = (t: string) => questKeyText(t, q.group?.templateId, w.level.regionId);
         if (group !== lastStory) {
           lastStory = group;
-          lines.push(`${q.storyId ? '★' : '◆'} ${q.name}`);
+          lines.push(`${q.storyId ? '★' : '◆'} ${kt(q.name)}`);
         }
         const locked = !done && !!q.after?.some((id) => w.quests.find((x) => x.id === id)?.step !== 'Hoàn thành!');
         const n = q.target > 1 ? ` · ${Math.min(q.progress, q.target)}/${q.target}` : '';
-        lines.push(`  ${done ? '✓' : locked ? '▫' : '◇'} ${q.templateId === 'st_chest' && q.revealed && !done ? 'Mở rương kho báu' : q.goal}${done ? '' : n}`);
+        lines.push(`  ${done ? '✓' : locked ? '▫' : '◇'} ${q.templateId === 'st_chest' && q.revealed && !done ? 'Mở rương kho báu' : kt(q.goal)}${done ? '' : n}`);
         continue;
       }
       const prog = q.templateId === 'treasure' && q.revealed ? q.step : `${q.goal} · ${Math.min(q.progress, q.target)}/${q.target}`;

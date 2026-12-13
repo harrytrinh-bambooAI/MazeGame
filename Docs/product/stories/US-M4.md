@@ -1,16 +1,16 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.04 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-d Will (FE-1); gộp Ben (TL-1)
+Phiên bản: v1.05 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c Hank (FE-2); S2-d Will (FE-1); gộp Ben (TL-1)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
 | Nhóm | Số US | Xong | Dở | Chưa |
 |---|---|---|---|---|
-| M4MINE | 23 | 20 | 3 | 0 |
+| M4MINE | 23 | 22 | 1 | 0 |
 | M4SWAMP | 24 | 9 | 13 | 2 |
 | M4GEAR | 24 | 11 | 10 | 3 |
 | M4CASTLE | 23 | 11 | 9 | 3 |
 | M4X | 36 | 20 | 12 | 4 |
-| **Tổng** | **130** | **71** | **47** | **12** |
+| **Tổng** | **130** | **73** | **45** | **12** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -35,9 +35,9 @@ Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
 | US-M4MINE-16 | Là Bé, tôi muốn đánh Cua Xe Khoan giai đoạn 2: nấp cột pha lê trước Tia Lăng Kính và Mưa Pha Lê, cột nứt rồi vỡ sau 3 lần trúng, đứng công tắc 2 giây dựng lại cột, đánh lõi lúc cua quá nhiệt | Xong | `src/sim/boss/crab.ts`; test `src/sim/crab.test.ts` | M4-REGIONS §2.2 GĐ2 |
 | US-M4MINE-17 | Là Bé, tôi muốn cua tự lật sau 2 lần lướt dù tôi chưa bấm công tắc để không bao giờ bị kẹt không đánh được boss | Xong | `src/sim/boss/crab.ts`; test `src/sim/crab.test.ts` | M4-REGIONS §2.2 chống kẹt (DEC) |
 | US-M4MINE-18 | Là Bé, tôi muốn thấy cua được thanh tẩy (vỏ tím thành cyan, mắt đỏ thành cyan) và ở lại làm máy đào giúp thợ mỏ để chiến thắng có cảm giác cứu chứ không giết | Xong | `src/sim/boss/regionBosses.ts` (purifyTint); `src/game/view/bossPurify.ts`, `ActorView.ts` (BossView tô cyan khi hạ); `src/content/data/npcs.json` (npc crab cần boss:crystal_crab); `MazeScene.ts` (lời báo theo boss); test `src/sim/crab.test.ts` › TC-M4MINE-18-1/18-2, `src/game/view/bossPurify.test.ts` | M4-REGIONS §2.2 "Thanh tẩy" |
-| US-M4MINE-19 | Là Bé, tôi muốn nhận nhiệm vụ Tìm chìa khóa mở cổng (1 chìa / 2 chìa hai nhánh / chuỗi cửa theo thứ tự) ở Mỏ để có việc phụ đi tìm trong hầm | Dở | `src/content/data/quests.json`; `src/sim/quests.ts`; test `src/sim/quests.test.ts` | M4-REGIONS §6.1 loại 2 |
+| US-M4MINE-19 | Là Bé, tôi muốn nhận nhiệm vụ Tìm chìa khóa mở cổng (1 chìa / 2 chìa hai nhánh / chuỗi cửa theo thứ tự) ở Mỏ để có việc phụ đi tìm trong hầm | Xong | `src/content/data/quests.json`; `src/sim/quests.ts`; `src/domain/regionKeys.ts` (PD-408 "chìa khóa pha lê"); test `src/sim/mineQuests.test.ts` (TC-M4MINE-19-1..3 + bot 3 độ khó), `src/domain/regionKeys.test.ts` | M4-REGIONS §6.1 loại 2 |
 | US-M4MINE-20 | Là Bé, tôi muốn phá lõi đỏ của cổng sinh quái pha lê (1 nguồn / tắt 2 trụ rồi đóng / nhiều cổng theo thứ tự) để quái thôi tràn ra và pha lê chuyển cyan | Xong | `src/sim/quests.ts`; `src/content/data/quests.json`; test `src/sim/mechStages.test.ts` | M4-REGIONS §6.1 loại 6 |
-| US-M4MINE-21 | Là Bé, tôi muốn sửa xe mỏ (tìm bộ phận, lắp đúng chỗ, đổi ray, bảo vệ công trình) để mở đường vận chuyển trong hầm | Dở | `src/content/data/quests.json`; `src/sim/mechanisms/minecart.ts`; test `src/sim/minecart.test.ts` | M4-REGIONS §6.1 loại 10 |
+| US-M4MINE-21 | Là Bé, tôi muốn sửa xe mỏ (tìm bộ phận, lắp đúng chỗ, đổi ray, bảo vệ công trình) để mở đường vận chuyển trong hầm | Xong | `src/content/data/quests.json`; `src/sim/world.ts` (`repairCartStart`, cờ vùng `repairCart`); test `src/sim/mineQuests.test.ts` (TC-M4MINE-21-1..2 + bot 3 độ khó) | M4-REGIONS §6.1 loại 10 |
 | US-M4MINE-22 | Là Bé, tôi muốn làm nhiệm vụ cốt truyện chương Mỏ Pha Lê (MQ03–MQ04, Thợ mỏ Đá) từ nhận, thoại tới thanh tẩy boss để câu chuyện đi tiếp | Xong | `src/content/data/story.json`; test `src/sim/story.test.ts` | PROGRESS "Main quest build"; STORY-QUESTS |
 | US-M4MINE-23 | Là Bé, tôi muốn nghe nhạc ngày (synth bass, kèn đồng) và đêm (pad lạnh, chuông pha lê) và nhạc boss riêng ở Mỏ để vùng có không khí riêng | Dở | `src/game/audio/tracks.ts` | M4-REGIONS §2 "Âm" |
 
@@ -185,10 +185,12 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-13 | Gộp S2-c vào integrate/0.4.0: US-M4MINE-19, 21 Xong; đếm M4MINE tính lại bằng script 22/1/0 (còn MINE-23 nhạc), tổng 73/45/12 | Ben (TL-1) |
 | v1.04 | 2026-12-13 | Gộp S2-d vào integrate/0.4.0 (sau S2-a, S2-b): đếm M4MINE tính lại bằng script 20/3/0, tổng 71/47/12 | Ben (TL-1) |
 | v1.03 | 2026-12-13 | Gộp S2-a + S2-b vào integrate/0.4.0: giữ trạng thái cả hai; đếm M4MINE tính lại bằng script 17/4/2, tổng 68/48/14 | Ben (TL-1) |
 | v1.02 | 2026-12-13 | S2-a: US-M4MINE-09, 12 Dở → Xong; US-M4MINE-13 Chưa → Xong (bằng chứng: tệp test › mã TC); số đếm M4MINE 16/5/2 | Mason (FE-3) |
 | v1.02 | 2026-12-13 | US-M4MINE-18 Dở → Xong (S2-b: cua tô cyan khi thanh tẩy, lời báo đúng boss, cua "Máy đào" ở làng sau cờ boss:crystal_crab); đếm M4MINE 14/6/3 | Sven (FE-4) |
 | v1.02 | 2026-12-13 | S2-d: US-M4MINE-01 Dở → Xong, 06 và 07 Chưa → Xong (lớp hình Mỏ: ray tuyến chính, đèn hầm, máy khoan); số đếm M4MINE 16/6/1 | Will (FE-1) |
+| v1.02 | 2026-12-13 | US-M4MINE-19, 21 Dở → Xong (S2-c: xe mỏ chạy sau khi lắp, tên chìa pha lê, bot xong 3 độ khó); M4MINE 15/5/3 | Hank (FE-2) |
 | v1.01 | 2026-12-13 | US-M4CASTLE-14 Chưa → Dở (đã có mai gương ngày/đêm, huy hiệu, clip swap; còn thiếu quái nhanh hơn/vồ xa hơn ban ngày); số đếm tính lại bằng script | Mia (PO-1) |
 | v1.00 | 2026-12-13 | Tạo US-M4 từ M4-REGIONS (không AC), trạng thái theo code hiện có | PO agent (po-m4) |

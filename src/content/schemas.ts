@@ -141,6 +141,8 @@ export const RegionSchema = z.object({
   hasDayNight: z.boolean(),
   /** PD-402: đòn boss vùng này bị trần theo máu tối đa bé (`BOSS_MAX_HIT_PCT`). Vắng = không áp. */
   bossHitCap: z.boolean().optional(),
+  /** US-M4MINE-21: nhiệm vụ Sửa (`repair`) lắp xong bộ phận thì xe mỏ chạy trên ray (còi rồi chạy). Vắng = không. */
+  repairCart: z.boolean().optional(),
 });
 export type RegionDef = z.infer<typeof RegionSchema>;
 

@@ -2,6 +2,9 @@
 // Tệp riêng (không chen vào quests.test.ts) để Lô 4/6/7 cùng mở rộng quests.test.ts không đụng nhau.
 import { getContent, type QuestDifficulty } from '@/content';
 import { baseStats } from '@/domain/character/stats';
+import { skillsFor } from '@/domain/character/skills';
+import { referenceHeroStats } from '@/domain/testing/heroes';
+import { Bot } from './bot';
 import type { Spawn } from './level';
 import { encodeQuests } from './quests';
 import { resolveLevel } from './resolveLevel';
@@ -115,13 +118,43 @@ describe('Mỏ Pha Lê · Sửa xe mỏ (Lô 2)', () => {
     expect(m.groupDone()).toBeDefined();
   });
 
-  // BUG? AC-M4MINE-21-1: "xe chạy trên ray sau khi lắp" — bước lắp chỉ là điểm tương tác (st_visit, mark bridge), không nối với xe mỏ nào.
-  it.fails('TC-M4MINE-21-1 Trung bình: xe chạy trên ray sau khi lắp', () => {
+  // AC-M4MINE-21-1 "xe chạy trên ray sau khi lắp" (BUG-L2-09 đã sửa): lắp xong → còi xe ≥ 1 s rồi xe chạy.
+  it('TC-M4MINE-21-1 Trung bình: xe chạy trên ray sau khi lắp', () => {
     const m = mine('repair', 'medium');
     for (const p of m.objs(1, 'supply')) m.walk(p);
+    const cartFx = () => m.events.filter((e) => e.type === 'bossFx' && (e.fx === 'cart_horn' || e.fx === 'cart_go'));
+    expect(cartFx(), 'chưa lắp thì xe chưa chạy').toHaveLength(0);
     m.use(m.objs(2, 'beacon')[0]!);
-    for (let i = 0; i < 120; i++) m.step();
-    expect(m.events.some((e) => e.type === 'bossFx' && (e.fx === 'cart_horn' || e.fx === 'cart_go'))).toBe(true);
+    const t0 = m.w.time;
+    let goAt = -1;
+    for (let i = 0; i < 120 && goAt < 0; i++) {
+      m.step();
+      if (cartFx().some((e) => e.type === 'bossFx' && e.fx === 'cart_go')) goAt = m.w.time;
+    }
+    expect(cartFx().map((e) => e.type === 'bossFx' && e.fx)).toEqual(['cart_horn', 'cart_go']);
+    expect(goAt - t0, 'còi báo trước ≥ 1 s (sai số dấu phẩy động)').toBeGreaterThan(999);
+  });
+
+  it('TC-M4MINE-21-1 vùng không có cờ repairCart (Đầm: sửa cầu) thì không có xe chạy', () => {
+    const r = resolveLevel(content, `gen:mist_swamp:l2${encodeQuests([{ templateId: 'repair', difficulty: 'medium' }])}`, 25);
+    const w = new World(r.level, content, { seed: 's', heroStats: baseStats(content.classes.get('guardian')!, content.progression, 40) });
+    w.enemies.length = 0;
+    const ev: SimEvent[] = [];
+    const st = (interact = false) => {
+      w.step({ mx: 0, my: 0, attack: false, interact });
+      ev.push(...w.drainEvents());
+    };
+    for (const s of r.level.spawns.filter((x) => x.questId === 'q1s1')) {
+      w.hero.pos = { x: s.tx * 64 + 32, y: s.ty * 64 + 32 };
+      st();
+      st();
+    }
+    const spot = r.level.spawns.find((x) => x.questId === 'q1s2')!;
+    w.hero.pos = { x: spot.tx * 64 + 32, y: spot.ty * 64 + 32 };
+    st(true);
+    for (let i = 0; i < 120; i++) st();
+    expect(ev.some((e) => e.type === 'questComplete' && e.questId === 'q1')).toBe(true);
+    expect(ev.some((e) => e.type === 'bossFx' && (e.fx === 'cart_horn' || e.fx === 'cart_go'))).toBe(false);
   });
 
   it('TC-M4MINE-21-2 Khó: lắp khi chưa có bộ phận / chỗ không phát sáng thì không nhận; lắp đúng 2 vị trí thì xong', () => {
@@ -160,4 +193,31 @@ describe('Mỏ Pha Lê · Sửa xe mỏ (Lô 2)', () => {
     expect(m.stage(4).progress).toBe(3);
     expect(m.groupDone()).toBeDefined();
   });
+});
+
+// "Bot hoàn thành được cả 3 độ khó" (S2-c): bot tự chơi mê cung Mỏ có hợp đồng, nhận thưởng nhóm và tới lối ra.
+describe('Mỏ Pha Lê · bot làm xong Tìm chìa / Sửa xe mỏ ở 3 độ khó', () => {
+  const DIFFS: QuestDifficulty[] = ['medium', 'hard', 'very_hard'];
+  const cases = (['find_key', 'repair'] as const).flatMap((t) => DIFFS.map((d) => [t === 'find_key' ? 'TC-M4MINE-19' : 'TC-M4MINE-21', t, d] as const));
+  it.each(cases)('%s bot hoàn thành %s ở Mỏ (%s)', (_tc, templateId, difficulty) => {
+    const lvl = content.regionById.get('crystal_mine')!.levelRange![0];
+    const r = resolveLevel(content, `gen:crystal_mine:bot-${templateId}-${difficulty}${encodeQuests([{ templateId, difficulty }])}`, lvl);
+    const w = new World(r.level, content, { seed: 's', heroStats: referenceHeroStats(content, 'guardian', lvl) });
+    w.hero.skills = skillsFor(content, 'guardian', lvl);
+    const bot = new Bot(w);
+    let rewarded = false;
+    let cartGo = false;
+    let exit = false;
+    for (let t = 0; t < 60 * 60 * 25 && !exit; t++) {
+      w.step(bot.input());
+      for (const e of w.drainEvents()) {
+        if (e.type === 'questComplete' && !e.stepOf && e.templateId === templateId) rewarded = true;
+        if (e.type === 'bossFx' && e.fx === 'cart_go') cartGo = true;
+        if (e.type === 'exitReached') exit = true;
+      }
+    }
+    expect(rewarded, 'nhận thưởng hợp đồng').toBe(true);
+    if (templateId === 'repair') expect(cartGo, 'xe mỏ chạy sau khi lắp').toBe(true);
+    expect(exit).toBe(true);
+  }, 300_000);
 });
