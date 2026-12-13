@@ -1,5 +1,5 @@
 # Acceptance Criteria · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.04 · 2026-12-13 · Mia (PO-1/BA)
+Phiên bản: v1.05 · 2026-12-13 · Mia (PO-1/BA)
 
 Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số liệu `Docs/product/M4-REGIONS.md`. AC của US trạng thái Dở/Chưa mô tả hành vi đích theo thiết kế, không mô tả code hiện tại. Chưa có TC.
 
@@ -64,7 +64,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
 | AC-M4MINE-07-1 | Mê cung Mỏ có máy khoan địa danh 3×2 ô | Mỗi nhánh lớn | Có đúng 1 máy khoan/nhánh lớn, đèn mắt mỗi nhánh khác màu | M4-REGIONS §2 "Máy khoan" |
-| AC-M4MINE-07-2 | Máy khoan có điện / mất điện | Trạng thái điện đổi | Clip `drill_idle` chạy khi có điện, dừng khi mất điện | M4-REGIONS §2 "Máy khoan" |
+| AC-M4MINE-07-2 | Máy khoan có điện / mất điện | Trạng thái điện đổi | Clip `drill_idle` chạy khi dãy đèn chứa máy còn sáng ("có điện"), dừng khi đèn tắt/đêm (theo PD-432) | M4-REGIONS §2 "Máy khoan" |
 
 ### US-M4MINE-08 · gặp Golem Đấm Thạch giơ nắm đấm báo trước rồi nện sóng xung kích bán kính 1,5 ô, nắm đấm c
 
@@ -99,7 +99,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
 | AC-M4MINE-12-1 | Tinh anh Golem Thạch Anh Tím | HP chạm ngưỡng biến hình | Tách 4 mảnh vỏ, bất tử trong lúc biến hình, lộ lõi | M4-REGIONS §2.1 (hiện mới có biến hình tinh anh chung) |
-| AC-M4MINE-12-2 | Sau biến hình | Nạp 1,0 s | Chuỗi ô cam rồi gai mọc dần về phía Bé; mỗi gai đứng 3,0 s và chặn cả đạn | M4-REGIONS §2.1 (hiện mới có biến hình tinh anh chung) |
+| AC-M4MINE-12-2 | Sau biến hình | Nạp 1,0 s | Chuỗi ô cam rồi gai mọc dần về phía Bé; mỗi gai đứng 3,0 s, chặn quái và đạn nhắm vào Bé; Bé đi xuyên qua được (theo PD-431) | M4-REGIONS §2.1 (hiện mới có biến hình tinh anh chung) |
 
 ### US-M4MINE-13 · quái Mỏ được xếp theo độ khó (nhóm 2–3 / Trụ sau cửa pha lê / Thạch Anh kèm Tinh Thể)
 
@@ -187,7 +187,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4SWAMP-01-1 | Vào mê cung Đầm `gen:mist_swamp:*` ở 667×375 | Màn tải xong | Tileset `tiles_mist_swamp` được dùng; ô ván = đi được, ô nước = tường; lối đi hẹp đúng 1 ô; 0 pageerror | M4-REGIONS §3 ô gạch |
+| AC-M4SWAMP-01-1 | Vào mê cung Đầm `gen:mist_swamp:*` ở 667×375 | Màn tải xong | Tileset `tiles_mist_swamp` được dùng; ô ván = đi được, ô nước = tường; lối chính rộng 1–2 ô, hình ván cầu thép hẹp nhìn thấy được; co-op lối ≥ 2 ô (theo PD-430); 0 pageerror | M4-REGIONS §3 ô gạch |
 | AC-M4SWAMP-01-2 | Cùng màn ở 932×430 | Chụp ảnh | Ảnh khớp mẫu `region-mist_swamp` trong ngưỡng; không cuộn dọc | M4-REGIONS §3 ô gạch |
 
 ### US-M4SWAMP-02 · bước vào bùn thì đi chậm lại nhưng luôn có đường vòng không lội
@@ -236,7 +236,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4SWAMP-08-1 | Có đèn tín hiệu cam trên cọc | Ban đêm | Đèn sáng bán kính 2,5 ô, thấy xuyên sương | M4-REGIONS §3 "Ngày/đêm" |
+| AC-M4SWAMP-08-1 | Có đèn tín hiệu cam trên cọc | Ban đêm | Đèn sáng bán kính 2,5 ô, thấy xuyên sương; cứ 3 ô một cọc, tối đa 6 cọc/màn, bật khi độ tối ≥ 0,25 (theo PD-433) | M4-REGIONS §3 "Ngày/đêm" |
 | AC-M4SWAMP-08-2 | Nhiệm vụ mạng đèn | Đèn bật | Đèn là địa danh dẫn đường; nhấp nháy `signal_blink` 2 fps | M4-REGIONS §3 "Ngày/đêm" |
 
 ### US-M4SWAMP-09 · gặp Nấm Búa Thép giơ búa 0,8 giây báo ô cam 2×2 rồi đập, búa cắm đất 1 giây
@@ -941,6 +941,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-13 | Sửa AC-M4SWAMP-01-1, AC-M4MINE-12-2, AC-M4MINE-07-2, AC-M4SWAMP-08-1 theo PD-430..433 | Mia (PO-1/BA) |
 | v1.04 | 2026-12-13 | Sửa 6 AC theo game: AC-M4SWAMP-10-1 (1,0 s), 11-1 (0,7 s), 13-1 (1,2 s), 16-1 (Lốc nhảy 45°), AC-M4GEAR-16-1 (Chém Quét 0,9 s), AC-M4CASTLE-16-2 (0,9 s), theo PD-412..417 | Mia (PO-1/BA) |
 | v1.03 | 2026-12-13 | Sửa AC-M4MINE-03-3 (cảnh báo đèn UI + còi ≥ 1 s) và AC-M4MINE-16-3 (Mưa Pha Lê 0,9 s) theo PD-409/410 dự phòng — golden; thêm ngoại lệ vào Giả định | Celine (BA-1) |
 | v1.02 | 2026-12-13 | Sửa AC-M4X-11-1/11-2: một luật "cả đội ngã → boss về mốc đầu pha đang đánh" (GĐ1 = 100%), theo PD-407 | Mia (PO-1/BA) |

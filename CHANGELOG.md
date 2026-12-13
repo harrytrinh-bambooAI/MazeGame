@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Quyết định: lối ván ở Đầm Lầy rộng 1–2 ô cho bé dễ né; gai đá chỉ cản quái; máy khoan quay khi dãy đèn còn sáng.
 - Mỏ Pha Lê: thêm tinh anh Golem Thạch Anh Tím (tách 4 mảnh vỏ, nạp 1 giây rồi mọc hàng gai đứng 3 giây làm chỗ nấp chặn đạn); quái Mỏ xếp theo độ khó (Tinh Thể không canh cửa pha lê; Khó có Trụ sau cửa; Rất khó có Thạch Anh Tím + Tinh Thể, Golem Khiên chắn trước Trụ).
 - Mỏ Pha Lê: hạ Cua Xe Khoan thì cua sáng màu xanh cyan (được thanh tẩy), lời báo đúng tên cua; về làng có Cua "Máy đào" đứng gần cổng Mỏ giúp thợ mỏ.
 - Mỏ Pha Lê: đường ray chạy dọc lối chính, đèn hầm tắt dần từng dãy khi đêm xuống (chập chờn nhẹ, tắt hẳn chập chờn khi bật giảm chuyển động), trạm đèn tỏa vòng sáng, và máy khoan khổng lồ ở mỗi nhánh lớn (mắt màu + hình riêng) quay khi có điện.

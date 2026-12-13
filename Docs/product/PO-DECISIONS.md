@@ -1,5 +1,5 @@
 # PO-DECISIONS · Mê Cung Ánh Sáng (vòng test 0.4.0)
-Phiên bản: v1.07 · 2026-12-13 · Mia (PO-1); PD-418 Harry
+Phiên bản: v1.08 · 2026-12-13 · Mia (PO-1); PD-418 Harry
 
 Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho trẻ 5–10 tuổi trước; không đổi n=1 và không tạo lại `src/sim/golden/*`; điểm nào "sửa game" đều ghi ảnh hưởng golden.
 
@@ -34,10 +34,16 @@ Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho t
 | PD-427 (X-27) | 2026-12-13 | Dải cảnh báo đỏ khi rơi mốc bộ: hiện bao lâu, có chặn thao tác không? | Hiện 1,5 s rồi tự tắt, kèm icon giáp vỡ, KHÔNG chặn thao tác; chỉ khi do chính bé tháo/đổi (không ép giữ đồ). | Cảnh báo nhẹ, không phạt (luật không ép). | Trung bình | Dev FE: HudScene. QC: TC 6→5, 4→3, 2→1, đổi vũ khí 2 tay. |
 | PD-428 (X-32, Harry duyệt) | 2026-12-13 | Clip biến hình mini 0,8 s: làm phương án nào? (A/B/C trong M4-DESIGN-NOTES) | TẠM chọn A (Lõi Lục Giác sáng rồi nở thành icon, 12 khung, không nhân vật), bỏ qua được; giảm chuyển động → ảnh tĩnh. Chờ Harry duyệt trước khi Art làm. | Rẻ nhất giữ đúng AC (0,8 s + icon), nhất quán Lõi Lục Giác (DEC). | Trung bình | Art: 9 icon + clip A. Harry: chọn A/B/C. |
 | PD-429 (X-33, Harry duyệt) | 2026-12-13 | Cảnh kết thúc tuyến chính: phương án nào, dài bao lâu? | TẠM chọn A: cảnh tĩnh 5 tranh + chuông 5 tiếng, ~35 s, bỏ qua được; cờ `mainStoryDone` lưu bền; có "Xem lại" ở album; không thoại mới (chỉ thoại có sẵn). Chờ Harry duyệt trước khi Art/Audio làm. | Đủ AC (cảnh → mở sau game → cờ lưu), rẻ; nội dung sau game ở US khác. | Trung bình | Art/Audio: 5 tranh + chuông. Harry: chọn A/B/C. BA: tách US nội dung sau game khi Harry chốt. |
+| PD-430 (SWAMP-01) | 2026-12-13 | Ván cầu thép "hẹp đúng 1 ô" ở Đầm: ép bộ sinh tạo lối 1 ô cho n=1 (đổi golden M4 Đầm) hay sửa AC? | SỬA AC, KHÔNG ép bộ sinh: lối chính (cổng → boss) rộng 1–2 ô; "ván hẹp" là hình ván cầu nhìn thấy được trên lối chính (tile ván riêng); đoạn 1 ô chỉ nơi bộ sinh đã tạo sẵn (lối 1–3 ô), không thêm cưỡng bức. Co-op giữ `corridorWidthMin`=2. Không đổi golden. | Trẻ 5–10 tuổi trên điện thoại: lối 1 ô dễ kẹt/khó né báo trước, co-op 2+ bé không đi qua được; ép lối 1 ô đổi golden Đầm mà chỉ khó hơn, không vui hơn. Phương án khác: ép 1 ô (PD-418 cho phép) bị loại. | Trung bình | BA: AC-M4SWAMP-01-1 đã sửa (AC-M4 v1.05). QC: TC kiểm lối chính ≥1 và ≤2 ô, hình ván; co-op ≥2. Dev: không đổi bộ sinh; chỉ tile ván hẹp. |
+| PD-431 (MINE-12) | 2026-12-13 | Gai Golem Thạch Anh: chặn quái + đòn bay vào bé, bé đi xuyên qua được — chấp nhận? | CHẤP NHẬN. Gai chặn quái và đạn nhắm vào bé (như tường tạm), bé đi xuyên qua được để không bị kẹt; đứng 3,0 s như AC. | Bé không bao giờ bị nhốt (an toàn); vẫn giữ ý "tường tạm" bảo vệ cho bé. Phương án khác: chặn cả bé (có nguy cơ kẹt) bị loại. | Trung bình | Dev: gai là vật cản với quái/đạn, không với bé. QC: TC bé đi xuyên gai, quái và đạn bị chặn. BA: ghi vào AC-M4MINE-12-2 (v1.05). |
+| PD-432 (MINE-07) | 2026-12-13 | Máy khoan "có điện" = dãy đèn chứa máy còn sáng (đêm máy dừng) — chấp nhận? | CHẤP NHẬN. "Có điện" = dãy đèn chứa máy còn sáng; đêm (đèn tắt) máy dừng. | Dùng cơ chế đèn có sẵn, bé nhìn hiểu ngay (đèn sáng = chạy), không thêm hệ điện mới. | Trung bình | Dev: máy quay theo trạng thái đèn dãy. QC: TC ban ngày quay, đêm dừng. BA: AC-M4MINE-07-2 làm rõ (v1.05). |
+| PD-433 (SWAMP-08) | 2026-12-13 | Cọc đèn Đầm: cứ 3 ô một cọc, tối đa 6, bật khi độ tối ≥ 0,25 — chấp nhận? | CHẤP NHẬN. Mật độ 1 cọc/3 ô dọc lối chính, tối đa 6 cọc mỗi màn, bật khi độ tối ≥ 0,25. | Đủ dẫn đường trong sương mà không rối mắt; 6 cọc giới hạn nhấp nháy (an toàn nhạy sáng). | Trung bình | Dev: hằng số cọc. QC: TC đếm ≤ 6, bật theo độ tối. BA: AC-M4SWAMP-08-1 thêm số (v1.05). |
+| PD-434 (Cua Máy đào) | 2026-12-13 | Cua "Máy đào" ở làng chưa có `storyId`: chạm mở dịch vụ vùng Mỏ giống thợ mỏ Đá, hay cần lời thoại riêng? | CHẤP NHẬN mở dịch vụ vùng Mỏ giống thợ mỏ Đá, KHÔNG thoại riêng (chỉ được dùng nguyên văn kịch bản có sẵn, chưa có thoại cho Cua này). Thoại riêng nếu cần để sau, khi kịch bản bổ sung. | Không bịa thoại; giữ hành vi dịch vụ nhất quán; icon trước chữ cho trẻ chưa đọc. | Trung bình | Dev: Cua không `storyId`, chạm mở dịch vụ Mỏ. QC: TC chạm mở đúng dịch vụ. Biên kịch: nợ thoại Cua (nếu Harry muốn). |
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.08 | 2026-12-13 | +PD-430..PD-434 (ván hẹp Đầm, gai Golem, máy khoan có điện, cọc đèn Đầm, Cua Máy đào) | Mia (PO-1) |
 | v1.07 | 2026-12-13 | +PD-419..PD-429 (quyết định mặc định cho ghi chú thiết kế S0 M4: 15 US Chưa) | Mia (PO-1) |
 | v1.06 | 2026-12-13 | +PD-418 (golden M4) | Harry |
 | v1.05 | 2026-12-13 | +PD-412..417 (6 lệch thời gian báo trước/Lốc Bào Tử: sửa AC theo game) | Mia (PO-1) |
