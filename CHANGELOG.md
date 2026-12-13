@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Kiểm thử: thêm test tự động cho 15 test case đòn quái báo trước ở Mỏ Pha Lê và Đầm Lầy (7 ca đánh dấu nghi lỗi: gai Thạch Anh Tím, Pháo Bào Tử, lóe khiên, Ảo Sương).
+- Tài liệu: 15 test case đòn quái Mỏ Pha Lê và Đầm Lầy chuyển sang "Tự động", trỏ tới tên test.
 - Kiểm thử: thêm 9 lỗi tìm được nhờ test tự động Mỏ Pha Lê vào bảng lỗi chung.
 - Tài liệu: test case cho luật boss đặt lại theo pha và khiên với đòn rơi xuống chân.
 - Tài liệu: kế hoạch viết test tự động cho 129 test case chưa có test (9 lô).
