@@ -1,5 +1,5 @@
 # Acceptance Criteria · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.05 · 2026-12-13 · Mia (PO-1/BA)
+Phiên bản: v1.06 · 2026-12-13 · Mia (PO-1/BA)
 
 Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số liệu `Docs/product/M4-REGIONS.md`. AC của US trạng thái Dở/Chưa mô tả hành vi đích theo thiết kế, không mô tả code hiện tại. Chưa có TC.
 
@@ -164,7 +164,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4MINE-21-1 | Nhiệm vụ Sửa xe mỏ độ khó Trung bình | Bé thu 2 bộ phận | Lắp được vào xe; xe chạy trên ray sau khi lắp | M4-REGIONS §6.1 loại 10 |
+| AC-M4MINE-21-1 | Nhiệm vụ Sửa xe mỏ độ khó Trung bình | Bé thu 2 bộ phận | Lắp được vào xe; xe chạy trên ray sau khi lắp (ray hình ≤ 6 ô theo hướng trống dài nhất, PD-443) | M4-REGIONS §6.1 loại 10 |
 | AC-M4MINE-21-2 | Độ khó Khó / Rất khó | Bé lắp | Khó: đặt đúng chỗ; Rất khó: phải đổi ray + bảo vệ công trình; lắp sai chỗ thì không nhận | M4-REGIONS §6.1 loại 10 |
 
 ### US-M4MINE-22 · làm nhiệm vụ cốt truyện chương Mỏ Pha Lê (MQ03–MQ04, Thợ mỏ Đá) từ nhận, thoại tới thanh t
@@ -307,7 +307,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
 | AC-M4SWAMP-18-1 | Nấm HP về 0 | Thanh tẩy | Cờ thanh tẩy `boss:giant_mushroom` đặt; lỗ thông hơi đổi lime; lối thoát mở | M4-REGIONS §3.2 "Thanh tẩy" |
-| AC-M4SWAMP-18-2 | Thanh tẩy xong | Cầu tiếp theo | Cầu tiếp theo tự nối; nấm ở lại làm trạm lọc sương | M4-REGIONS §3.2 "Thanh tẩy" |
+| AC-M4SWAMP-18-2 | Thanh tẩy xong | Cầu tiếp theo | Cầu tiếp theo tự nối (3 ô nước giữa 2 đoạn cầu trận boss thành sàn đi được, thẳng ra lối thoát, PD-442); nấm ở lại làm trạm lọc sương | M4-REGIONS §3.2 "Thanh tẩy"; PD-442 |
 
 ### US-M4SWAMP-19 · hộ tống NPC qua đầm (đoạn ngắn / nhiều điểm dừng + phục kích / chọn tuyến, mở vật cản)
 
@@ -421,7 +421,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4GEAR-10-1 | Pháo Thủ Đinh Tán cách Bé ≥ 3 ô | Ngắm | Tia ngắm đỏ 1 hàng 0,8 s rồi bắn 3 đinh tán bay chậm | M4-REGIONS §4.1 |
+| AC-M4GEAR-10-1 | Pháo Thủ Đinh Tán cách Bé ≥ 3 ô | Ngắm | Tia ngắm đỏ 1 hàng 1,0 s rồi bắn 3 đinh tán bay chậm | M4-REGIONS §4.1 |
 | AC-M4GEAR-10-2 | Có tường chắn | Đinh bay | Đinh không xuyên tường | M4-REGIONS §4.1 |
 
 ### US-M4GEAR-11 · thấy Khiên Bánh Răng chặn phía trước, quay chậm theo tôi, van hơi sau lưng sáng cam sau cú
@@ -573,7 +573,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
 | AC-M4CASTLE-08-1 | Đêm ở Lâu Đài, quái ngoài vùng sáng | Bé tới gần | Quái ẩn, chỉ hiện chấm mắt mờ khi ở gần | M4-REGIONS §5 "Ngày/đêm" |
-| AC-M4CASTLE-08-2 | Bé trong vùng đèn trăng | Đêm | Đèn trăng cyan soi 2 ô; Lõi 4,5 ô | M4-REGIONS §5 "Ngày/đêm" |
+| AC-M4CASTLE-08-2 | Bé trong vùng đèn trăng | Đêm | Đèn trăng cyan soi 2 ô (quầng vẽ 2 ô; nguồn sáng sim giữ 2,5 ô như vùng khác, PD-444); Lõi 4,5 ô | M4-REGIONS §5 "Ngày/đêm" |
 
 ### US-M4CASTLE-09 · gặp Long Vuốt Thép nhún 4 khung, dải cam 3 ô thẳng rồi lao vồ và trượt thêm nửa ô
 
@@ -843,7 +843,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4X-24-1 | Người máy Thành Cổ (Ốc Vít, nguồn thiết kế gọi Robot Bin) mắc kẹt | Bé giải cứu | Lõi bật; cờ cứu đặt; về làng giao nhiệm vụ mới (TẠM: dùng NPC Ốc Vít) | M4-REGIONS §6.3; mâu thuẫn tên Robot Bin (code: Ốc Vít) |
+| AC-M4X-24-1 | Người máy Thành Cổ Ốc Vít mắc kẹt | Bé giải cứu | Lõi bật; cờ cứu đặt; về làng giao nhiệm vụ mới (tên chốt Ốc Vít, PD-441) | M4-REGIONS §6.3; PD-441 |
 
 ### US-M4X-25 · đủ 2 / 4 / 6 món cùng một bộ thì từng mốc hiệu lực kích hoạt cộng dồn (2 món + 4 món + 6 m
 
@@ -929,7 +929,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 ## Giả định
 - Mọi điểm mở §7 của M4-REGIONS theo đề xuất §7 (đã ghi ở US-M4.md `## Giả định`); mâu thuẫn nguồn thiết kế và code dưới đây: TẠM, nguồn thiết kế thắng code, độ tin cậy trung bình.
 - Tên quái: AC dùng tên theo bảng thiết kế (Nấm Búa Thép, Nấm Pháo Bào Tử, Nấm Khiên Mũ, Khiên Bánh Răng, Long Phun Nguyệt); `enemies.json` đang dùng tên khác, Dev đổi tên hiển thị theo bảng. TẠM.
-- Robot Bin: người máy được cứu ở Thành Cổ theo thiết kế; code dùng NPC Ốc Vít cho vai này và Robot Bin là dịch vụ Tự bán ở làng. AC-M4X-24-1 dùng Ốc Vít, đổi tên nếu PO chốt khác. TẠM.
+- Robot Bin: người máy được cứu ở Thành Cổ theo thiết kế; code dùng NPC Ốc Vít cho vai này và Robot Bin là dịch vụ Tự bán ở làng. AC-M4X-24-1 dùng Ốc Vít (PD-441 chốt tên, bỏ TẠM).
 - `defend_gate`: chỉ xuất hiện ở Thành Cổ (§6.1); `quests.json` còn cho Đầm và Rừng, Dev bỏ hai vùng này khỏi danh sách `regions`. TẠM.
 - Bùn Đầm: tốc độ 60% (bảng thiết kế), không phải ×0,55 của code. TẠM.
 - Chương cốt truyện: Mỏ MQ03–04, Đầm MQ05–06, Thành Cổ MQ07–08, Lâu Đài MQ09–10 (suy từ boss ở MQ02/04/06/08/10). TẠM, chờ xác nhận.
@@ -941,6 +941,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.06 | 2026-12-13 | Sửa AC-M4GEAR-10-1 (1,0 s) theo PD-440; AC-M4X-24-1 chốt tên Ốc Vít theo PD-441; làm rõ AC-M4SWAMP-18-2, AC-M4MINE-21-1, AC-M4CASTLE-08-2 theo PD-442..444 | Mia (PO-1/BA) |
 | v1.05 | 2026-12-13 | Sửa AC-M4SWAMP-01-1, AC-M4MINE-12-2, AC-M4MINE-07-2, AC-M4SWAMP-08-1 theo PD-430..433 | Mia (PO-1/BA) |
 | v1.04 | 2026-12-13 | Sửa 6 AC theo game: AC-M4SWAMP-10-1 (1,0 s), 11-1 (0,7 s), 13-1 (1,2 s), 16-1 (Lốc nhảy 45°), AC-M4GEAR-16-1 (Chém Quét 0,9 s), AC-M4CASTLE-16-2 (0,9 s), theo PD-412..417 | Mia (PO-1/BA) |
 | v1.03 | 2026-12-13 | Sửa AC-M4MINE-03-3 (cảnh báo đèn UI + còi ≥ 1 s) và AC-M4MINE-16-3 (Mưa Pha Lê 0,9 s) theo PD-409/410 dự phòng — golden; thêm ngoại lệ vào Giả định | Celine (BA-1) |
