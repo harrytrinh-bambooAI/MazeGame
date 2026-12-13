@@ -7,6 +7,7 @@ import { frameSource } from '../assets/AssetLoader';
 import { floorFrame } from './floorPattern';
 import { DEPTH, FONT, RES } from '../config';
 import { towerSegments, type TowerSegment } from '@/domain/story/progress';
+import { npcCoreLook, NPC_CORE } from './npcCore';
 
 const FLOOR = ['floor_0', 'floor_1', 'floor_2', 'floor_3', 'floor_path'];
 const WALL_TOP = Array.from({ length: 16 }, (_, i) => `wall_top_${i}`);
@@ -161,6 +162,14 @@ export class LevelView {
         : this.scene.add.sprite(p.x, p.y + 10, 'ph_actor').setOrigin(0.5, 0.9).setScale(1 / RES).setTint(n.npcId === 'pedestal' ? 0xc08bff : 0xffc857);
       spr.setDepth(DEPTH.actors + p.y);
       if (this.scene.anims.exists(`${atlas}.idle.down`)) spr.play(`${atlas}.idle.down`);
+      // Lõi ngực (US-M4X-23/24): xám khi mắc kẹt, sáng màu cổng vùng khi đã cứu; tĩnh, không nhấp nháy.
+      const core = npcCoreLook(n, region?.gateColor);
+      if (core) {
+        const g = this.scene.add.graphics().setDepth(DEPTH.actors + p.y + 1);
+        if (core.glowAlpha > 0) g.fillStyle(core.color, core.glowAlpha).fillCircle(p.x, p.y + NPC_CORE.chestDy, NPC_CORE.glowRadius);
+        g.fillStyle(core.color, core.alpha).fillCircle(p.x, p.y + NPC_CORE.chestDy, NPC_CORE.radius);
+        g.lineStyle(1, 0x1a1c22, 0.9).strokeCircle(p.x, p.y + NPC_CORE.chestDy, NPC_CORE.radius);
+      }
       this.label(p.x, p.y - 60, npcLabel, region?.gateColor ?? '#FFFFFF');
     }
     // Trang trí làng (phần thưởng nhiệm vụ): khung `<deco>` nếu có, thiếu thì bỏ qua.
