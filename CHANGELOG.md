@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Quyết định: nhiệm vụ giữ cổng không có máu cổng, bé không thể thua; mẫu giữ cổng và hành lang bẫy dùng chung mọi vùng.
 - Kiểm thử: chạy thử Đầm Lầy Sương trên trình duyệt (cỡ điện thoại 667×375 và 932×430): tileset, ván hẹp, đèn cam sáng 2,5 ô, nhạc ngày/đêm đạt 5/8 ca; 3 ca cần người nghe/nhìn chờ chơi tay.
 - Kiểm thử: chạy 40 ca kiểm tự động của Vùng 3 Đầm Lầy Sương, đạt cả 40 (không còn ca nghi lỗi); 8 ca xem bằng mắt/e2e chuyển cho tổ kiểm tra giao diện.
 - Kiểm thử: ca Rừng Hộ tống Khó giờ kiểm đúng cách chơi thật — quái đứng sát xe tới khi xe hết máu thì xe về ga trước, hồi đầy máu, bé không thua (đạt).

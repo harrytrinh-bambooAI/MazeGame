@@ -1,5 +1,5 @@
 # Acceptance Criteria · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.06 · 2026-12-13 · Mia (PO-1/BA)
+Phiên bản: v1.07 · 2026-12-13 · Mia (PO-1/BA)
 
 Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số liệu `Docs/product/M4-REGIONS.md`. AC của US trạng thái Dở/Chưa mô tả hành vi đích theo thiết kế, không mô tả code hiện tại. Chưa có TC.
 
@@ -491,7 +491,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4GEAR-20-1 | Nhiệm vụ Bảo vệ cổng làng độ khó Trung bình | Bé giữ cổng | 2 đợt quái từ 1 hướng; hoàn thành khi hạ hết, cổng nguyên vẹn | M4-REGIONS §6.1 loại 5 |
+| AC-M4GEAR-20-1 | Nhiệm vụ Bảo vệ cổng làng độ khó Trung bình | Bé giữ cổng | 2 đợt quái từ 1 hướng; hoàn thành khi hạ hết quái; cổng không có máu và không thể bị phá, không có điều kiện thua (PD-448) | M4-REGIONS §6.1 loại 5 |
 | AC-M4GEAR-20-2 | Khó / Rất khó | Quái tới | Khó: 2 lối vào; Rất khó: luân phiên nhiều lối + sửa cổng | M4-REGIONS §6.1 loại 5 |
 
 ### US-M4GEAR-21 · vượt hành lang bẫy bằng cách tắt cơ cấu bẫy (1 / 2 / chọn đường và vô hiệu một phần) trong
@@ -930,7 +930,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 - Mọi điểm mở §7 của M4-REGIONS theo đề xuất §7 (đã ghi ở US-M4.md `## Giả định`); mâu thuẫn nguồn thiết kế và code dưới đây: TẠM, nguồn thiết kế thắng code, độ tin cậy trung bình.
 - Tên quái: AC dùng tên theo bảng thiết kế (Nấm Búa Thép, Nấm Pháo Bào Tử, Nấm Khiên Mũ, Khiên Bánh Răng, Long Phun Nguyệt); `enemies.json` đang dùng tên khác, Dev đổi tên hiển thị theo bảng. TẠM.
 - Robot Bin: người máy được cứu ở Thành Cổ theo thiết kế; code dùng NPC Ốc Vít cho vai này và Robot Bin là dịch vụ Tự bán ở làng. AC-M4X-24-1 dùng Ốc Vít (PD-441 chốt tên, bỏ TẠM).
-- `defend_gate`: chỉ xuất hiện ở Thành Cổ (§6.1); `quests.json` còn cho Đầm và Rừng, Dev bỏ hai vùng này khỏi danh sách `regions`. TẠM.
+- `defend_gate`: chỉ xuất hiện ở Thành Cổ (§6.1); `quests.json` còn cho Đầm và Rừng, Dev bỏ hai vùng này khỏi danh sách `regions`. TẠM. (Cập nhật PD-449: mẫu `defend_gate`/`trap_corridor` đã sửa dùng chung 5 vùng kể cả Rừng, Rừng không gắn bẫy, golden frozen không đổi.)
 - Bùn Đầm: tốc độ 60% (bảng thiết kế), không phải ×0,55 của code. TẠM.
 - Chương cốt truyện: Mỏ MQ03–04, Đầm MQ05–06, Thành Cổ MQ07–08, Lâu Đài MQ09–10 (suy từ boss ở MQ02/04/06/08/10). TẠM, chờ xác nhận.
 - Quy tắc chung "báo trước đòn boss ≥ 1,0 s" có 1 ngoại lệ: Cua Mưa Pha Lê 0,9 s (= sàn an toàn 0,9 s `MIN_TELEGRAPH_MS`), theo PD-410 dự phòng vì golden n=1. Còi xe mỏ giữ 600 ms trong sim, bù bằng đèn báo sớm ở UI để tổng cảnh báo ≥ 1 s (PD-409 dự phòng).
@@ -941,6 +941,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.07 | 2026-12-13 | Làm rõ AC-M4GEAR-20-1 (cổng không máu, không thua) theo PD-448; ghi chú mẫu defend_gate/trap_corridor dùng chung 5 vùng theo PD-449 | Mia (PO-1/BA) |
 | v1.06 | 2026-12-13 | Sửa AC-M4GEAR-10-1 (1,0 s) theo PD-440; AC-M4X-24-1 chốt tên Ốc Vít theo PD-441; làm rõ AC-M4SWAMP-18-2, AC-M4MINE-21-1, AC-M4CASTLE-08-2 theo PD-442..444 | Mia (PO-1/BA) |
 | v1.05 | 2026-12-13 | Sửa AC-M4SWAMP-01-1, AC-M4MINE-12-2, AC-M4MINE-07-2, AC-M4SWAMP-08-1 theo PD-430..433 | Mia (PO-1/BA) |
 | v1.04 | 2026-12-13 | Sửa 6 AC theo game: AC-M4SWAMP-10-1 (1,0 s), 11-1 (0,7 s), 13-1 (1,2 s), 16-1 (Lốc nhảy 45°), AC-M4GEAR-16-1 (Chém Quét 0,9 s), AC-M4CASTLE-16-2 (0,9 s), theo PD-412..417 | Mia (PO-1/BA) |
