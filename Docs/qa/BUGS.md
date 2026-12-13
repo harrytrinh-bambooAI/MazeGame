@@ -1,5 +1,5 @@
 # BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
-Phiên bản: v1.01 · 2026-12-13 · June (QT-4, QC lead)
+Phiên bản: v1.02 · 2026-12-13 · June (QT-4, QC lead)
 
 Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
 
@@ -55,8 +55,25 @@ Theo nguồn: Helen 7, Anna 7, Tiara 7, June 4.
 
 Ghi chú: BUG-A-03 chưa kiểm ở Hộ vệ (Helen không ghi): đề nghị Helen đối chiếu. A-05 mới lấy mẫu 2 điểm ở Pháp sư. Các mã chỉ nằm ở công cụ test hoặc bản dev (A-07, H-04, T-05, H-06, T-06, T-03) không ảnh hưởng người chơi thật.
 
+## 4. Lô 2 test tự động (nguồn: test tự động Lô 2 · Sven, nhánh origin/test/auto-lot2)
+
+Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa tính vào bảng tổng mục 1–3 (25 mã). Mức: Medium = lỗi chức năng cơ chế/nhiệm vụ; Low = lệch AC hoặc chưa làm. Loại "Chưa làm (US Dở)" không phải lỗi code mà là hạng mục US chưa xong (xem `Docs/product/stories/US-M4.md`); 13-2 thuộc US Chưa, 07-1 Chưa.
+
+| Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
+|---|---|---|---|---|---|---|
+| BUG-L2-01 | Medium | Lỗi code | Chuỗi 2 công tắc: giẫm 1 công tắc đã mở cửa, AC cần đủ 2 (mechanisms/crystal.ts mở nhóm ngay) | TC-M4MINE-02-2 (it.fails crystal.test.ts) | test tự động Lô 2 · Sven | Mở · Dev |
+| BUG-L2-02 | Medium | Lỗi code | Gạt lại công tắc không đóng cửa; mở cửa pha lê là vĩnh viễn | TC-M4MINE-02-3 (crystal.test.ts) | test tự động Lô 2 · Sven | Mở · Dev |
+| BUG-L2-03 | Low | Lệch AC | Còi/đèn xe mỏ báo trước 600 ms (CART_HORN_MS), AC 1 s: sửa game hay sửa AC | TC-M4MINE-03-4 (minecart.test.ts) | test tự động Lô 2 · Sven | Mở · cần PD |
+| BUG-L2-04 | Low | Chưa làm (US Dở) | Chưa có máy khoan địa danh 3×2, đèn mắt mỗi nhánh khác màu. US-M4MINE-07 đang Chưa | TC-M4MINE-07-1 (crystal.test.ts) | test tự động Lô 2 · Sven | Backlog US |
+| BUG-L2-05 | Low | Lỗi code | Quái đánh xa (Tinh Thể) vẫn đứng canh cửa pha lê ≤ 3 ô (seed grp-2), bộ sinh chưa có luật; độ khó Trung bình | TC-M4MINE-13-1 (crystal.test.ts) | test tự động Lô 2 · Sven | Mở · Dev |
+| BUG-L2-06 | Low | Chưa làm (US Dở) | Chưa có quái theo độ khó (Trụ sau cửa pha lê ở Khó, Thạch Anh Tím + Tinh Thể ở Rất khó). US-M4MINE-13 đang Chưa | TC-M4MINE-13-2 (crystal.test.ts) | test tự động Lô 2 · Sven | Backlog US |
+| BUG-L2-07 | Low | Lệch AC | Mưa Pha Lê của Cua báo trước 900 ms (telegraphMs), AC 1,0 s: sửa game hay sửa AC | TC-M4MINE-16-3 (crab.test.ts) | test tự động Lô 2 · Sven | Mở · cần PD |
+| BUG-L2-08 | Low | Chưa làm (US Dở) | Hạ Cua xong, về làng không thấy cua làm máy đào (Gấu Rêu có, Cua chưa). US-M4MINE-18 đang Dở | TC-M4MINE-18-2 (crab.test.ts) | test tự động Lô 2 · Sven | Backlog US |
+| BUG-L2-09 | Medium | Lỗi code | Sửa xe mỏ: lắp bộ phận xong xe không chạy (bước lắp chỉ là điểm tương tác, chưa nối xe). US-M4MINE-21 đang Dở | TC-M4MINE-21-1 (mineQuests.test.ts) | test tự động Lô 2 · Sven | Mở · Dev |
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-13 | Thêm mục 4: 9 lỗi Lô 2 test tự động BUG-L2-01..09 | June (QT-4) |
 | v1.01 | 2026-12-13 | Thêm cột Trạng thái theo PD-401..406 cho 25 mã; ghi PD-406 cho TC-M4X-10-1 | June (QT-4) |
 | v1.00 | 2026-12-13 | Bản đầu: gộp Helen 7, Anna 7, Tiara 7, June 4 = 25 mã | June (QT-4) |
