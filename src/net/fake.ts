@@ -1,7 +1,7 @@
 // Relay giả trong bộ nhớ + WebSocket giả để test client không cần mạng. Cùng ngữ nghĩa với tools/lan-server.mjs
 // (tạo/vào/nối lại/ân hạn/host rời), chuyển tin qua microtask → xác định, dùng được với fake timers.
 import type { WebSocketLike } from './connection';
-import { MAX_MEMBERS } from './protocol';
+import { MAX_MEMBERS, PROTOCOL_VERSION } from './protocol';
 
 interface FMember {
   seat: number;
@@ -15,6 +15,7 @@ interface FRoom {
   hostHero: unknown;
   locked: boolean;
   members: Map<number, FMember>;
+  declined?: Set<number>;
 }
 
 export class FakeSocket implements WebSocketLike {
@@ -80,6 +81,8 @@ export class FakeNetwork {
   down = false;
   serverTime = 1_000_000;
   graceMs = 150_000;
+  /** Như relay thật: chủ phòng rớt giữa ván quá ngần này → chuyển quyền cho bạn còn nối có chỗ nhỏ nhất. */
+  hostGraceMs = 15_000;
   private codeSeq = 0;
 
   private list() {
@@ -118,7 +121,33 @@ export class FakeNetwork {
     if (!m || m.sock !== s) return;
     m.sock = null;
     this.bcast(r, { t: 'away', seat: m.seat, on: true });
-    m.timer = setTimeout(() => this.drop(r, m.seat), this.graceMs);
+    if (r.locked && m.seat === r.host && this.hostGraceMs < this.graceMs) m.timer = setTimeout(() => this.migrate(r, m.seat), this.hostGraceMs);
+    else m.timer = setTimeout(() => this.drop(r, m.seat), this.graceMs);
+  }
+
+  private pickHost(r: FRoom): boolean {
+    const next = [...r.members.values()].filter((x) => x.sock && !r.declined?.has(x.seat)).sort((a, b) => a.seat - b.seat)[0];
+    if (!next) {
+      this.bcast(r, { t: 'hostLeft' });
+      this.bcast(r, { t: 'closed', why: 'host' });
+      for (const x of r.members.values()) {
+        if (x.timer) clearTimeout(x.timer);
+        if (x.sock) x.sock.room = null;
+      }
+      this.rooms.delete(r.code);
+      return false;
+    }
+    r.host = next.seat;
+    this.bcast(r, { t: 'host', seat: next.seat });
+    return true;
+  }
+
+  private migrate(r: FRoom, old: number) {
+    const m = r.members.get(old);
+    if (!m || m.sock || r.host !== old || !this.rooms.has(r.code)) return;
+    r.declined = new Set([old]);
+    if (!this.pickHost(r)) return;
+    m.timer = setTimeout(() => this.drop(r, old), Math.max(0, this.graceMs - this.hostGraceMs));
   }
 
   private drop(r: FRoom, seat: number) {
@@ -153,7 +182,7 @@ export class FakeNetwork {
 
   onClient(s: FakeSocket, text: string, sent = false) {
     if (s.readyState !== 1 && !sent) return;
-    const msg = JSON.parse(text) as { t: string; code?: string; seat?: number; token?: string; to?: number | '*'; d?: unknown; c?: number; on?: boolean };
+    const msg = JSON.parse(text) as { t: string; v?: number; code?: string; seat?: number; token?: string; to?: number | '*'; d?: unknown; c?: number; on?: boolean };
     if (msg.t === 'ping') return s.deliver({ t: 'pong', c: msg.c, s: this.serverTime });
     const r = s.room;
     if (r) {
@@ -164,6 +193,9 @@ export class FakeNetwork {
           this.pushList();
         }
         for (const m of r.members.values()) if (m.seat !== s.seat && (msg.to === undefined || msg.to === '*' || msg.to === m.seat)) m.sock?.deliver({ t: 'm', from: s.seat, d: msg.d });
+      } else if (msg.t === 'decline' && s.seat === r.host && r.locked && r.declined) {
+        r.declined.add(s.seat);
+        this.pickHost(r);
       } else if (msg.t === 'lock' && s.seat === r.host) {
         r.locked = !!msg.on;
         this.pushList();
@@ -176,6 +208,7 @@ export class FakeNetwork {
       }
       return;
     }
+    if ((msg.t === 'create' || msg.t === 'join' || msg.t === 'rejoin') && msg.v !== PROTOCOL_VERSION) return s.deliver({ t: 'err', c: msg.v === undefined ? 'bad' : 'ver' });
     if (msg.t === 'list') {
       s.browse = true;
       return s.deliver({ t: 'rooms', rooms: this.list() });
@@ -185,7 +218,7 @@ export class FakeNetwork {
       const room: FRoom = { code, host: 0, hostHero: null, locked: false, members: new Map([[0, { seat: 0, token: `t${code}0`, sock: null, timer: null }]]) };
       this.rooms.set(code, room);
       this.attach(s, room, 0);
-      s.deliver({ t: 'created', v: 1, code, seat: 0, token: `t${code}0`, max: MAX_MEMBERS });
+      s.deliver({ t: 'created', v: PROTOCOL_VERSION, code, seat: 0, token: `t${code}0`, max: MAX_MEMBERS });
       return this.pushList();
     }
     const room = msg.code ? this.rooms.get(msg.code) : undefined;
@@ -198,7 +231,7 @@ export class FakeNetwork {
         m.sock.room = null;
       }
       this.attach(s, room, m.seat);
-      s.deliver({ t: 'joined', v: 1, code: room.code, seat: m.seat, token: m.token, host: room.host, members: this.members(room), locked: room.locked, max: MAX_MEMBERS });
+      s.deliver({ t: 'joined', v: PROTOCOL_VERSION, code: room.code, seat: m.seat, token: m.token, host: room.host, members: this.members(room), locked: room.locked, max: MAX_MEMBERS });
       return this.bcast(room, { t: 'away', seat: m.seat, on: false }, m.seat);
     }
     if (msg.t === 'join') {
@@ -208,7 +241,7 @@ export class FakeNetwork {
       if (seat >= MAX_MEMBERS) return s.deliver({ t: 'err', c: 'full' });
       room.members.set(seat, { seat, token: `t${room.code}${seat}`, sock: null, timer: null });
       this.attach(s, room, seat);
-      s.deliver({ t: 'joined', v: 1, code: room.code, seat, token: `t${room.code}${seat}`, host: room.host, members: this.members(room), locked: room.locked, max: MAX_MEMBERS });
+      s.deliver({ t: 'joined', v: PROTOCOL_VERSION, code: room.code, seat, token: `t${room.code}${seat}`, host: room.host, members: this.members(room), locked: room.locked, max: MAX_MEMBERS });
       this.bcast(room, { t: 'join', seat }, seat);
       this.pushList();
     }

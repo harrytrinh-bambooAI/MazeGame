@@ -13,6 +13,12 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Tài liệu: chia lại user story cho toàn game (284 US, 40 nhóm; trạng thái Xong/Dở/Chưa kèm bằng chứng code + test; phủ đủ 31 mã kiểm tra bắt buộc).
 - Tài liệu: tiêu chí nghiệm thu (AC) Given/When/Then cho 130 user story Vùng 2–5 (252 AC).
 - Tài liệu: chia lại user story cho Vùng 2–5 (130 US, có trạng thái Xong/Dở/Chưa và bằng chứng) + quy ước US chung.
+- Ghi lại các quyết định sửa sau soát chuyển quyền chủ phòng (LAN-DECISIONS 27–30, MULTIPLAYER §12).
+- Chuyển quyền chủ phòng chắc hơn: máy chưa có ảnh mới thì nhường cho bạn kế tiếp (không tua lùi cả đội); máy bản cũ được báo 🔄 cần cập nhật (giao thức v2); cổng sinh quái không sinh lại từ đầu; nhật ký ghi rõ đoạn máy nào làm chủ phòng.
+- Kiểm thử tự động mới: chủ phòng mất mạng → bạn lên dẫn đội → chủ phòng cũ quay lại làm bạn đồng đội (3 trình duyệt); tài liệu chơi chung cập nhật.
+- Chơi chung: chủ phòng rớt lâu thì bạn khác tự lên dẫn đội, cả đội chơi tiếp từ chỗ đang chơi (👑); chủ phòng cũ quay lại thì vào làm bạn đồng đội (🤝). Không dựng lại được thì vẫn "đội nghỉ" như cũ.
+- Máy chủ LAN: chủ phòng rớt giữa ván quá 15 s thì bạn còn nối có chỗ nhỏ nhất làm chủ phòng (tin `host`), thay vì đóng phòng; chỉnh bằng `--host-grace`.
+- Nhật ký chơi chung ghi theo từng bé: số người, phiên bản bảng cân bằng đội, số lần ngã / được đỡ dậy / đỡ bạn / Giúp / rớt mạng.
 
 ## [0.3.0] · 2026-11-22
 - Số phiên bản hiện trong app (tiêu đề, Cài đặt, Tạm dừng) lấy từ `package.json`; mỗi tag `vX.Y.Z` tự tạo GitHub Release với ghi chú từ CHANGELOG (`.github/workflows/release.yml`, `npm run release:notes`).

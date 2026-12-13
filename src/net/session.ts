@@ -118,13 +118,13 @@ export class LanSession {
       } else if (m.t === 'err') {
         if (r.phase === 'lobby' || r.phase === 'started') {
           // Nối lại mà phòng/chỗ không còn (hết ân hạn, relay khởi động lại) → đội đã nghỉ.
-          if (m.c === 'nocode') {
+          if (m.c === 'nocode' || m.c === 'ver') {
             this.forget();
             this.dispatch({ type: 'server', msg: { t: 'closed', why: 'gone' } });
           }
           return; // lỗi tốc độ/tin xấu trong phòng: bỏ qua
         }
-        if (m.c === 'nocode' || m.c === 'started') this.forget();
+        if (m.c === 'nocode' || m.c === 'started' || m.c === 'ver') this.forget();
         // Vào/nối lại không được: quay lại xem sảnh trên cùng kết nối.
         this.browsing = true;
         this.conn.send({ t: 'list' });
@@ -241,6 +241,10 @@ export class LanSession {
     if (summary) this.summary = summary;
     this.dispatch({ type: 'localHello', hero, sum: this.summary });
     this.sendApp(this.helloMsg());
+  }
+  /** Được chọn làm chủ phòng nhưng không dựng lại được ván: nhờ relay chọn bạn kế tiếp (không còn ai → đội nghỉ). */
+  decline() {
+    this.conn.send({ t: 'decline' });
   }
   emote(e: number) {
     this.sendApp({ k: 'emote', e });

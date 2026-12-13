@@ -18,7 +18,7 @@ import { Hero } from './hero';
 import type { LevelDef, Spawn } from './level';
 import { CREDIT_RADIUS, MAX_PARTY, NO_LOS_PENALTY, REVIVE_RANGE, partyScaleRow, type PartyScaleRow } from './party';
 import { NO_INPUT, type HeroInput, type SimEvent, type TelegraphShape } from './types';
-import { compactEvents, NetEncoder, type NetSnap } from './netSnapshot';
+import { compactEvents, NetEncoder, type NetBase, type NetSnap } from './netSnapshot';
 import { clockAt, DAY_NIGHT, FOG_MIN_SIGHT, Vision, type ClockState, type DayNightConfig } from './vision';
 
 export const STEP_MS = 1000 / 60;
@@ -567,6 +567,14 @@ export class World {
   /** Ảnh đầy đủ cho một máy nối lại/xin lại (không ảnh hưởng chuỗi delta đang phát). */
   netFull(): NetSnap {
     return (this.netEnc ??= new NetEncoder(this)).full();
+  }
+  /** Host mới sau chuyển quyền: bộ mã hóa mới tính delta từ trạng thái hiện tại; `base` = nền lúc dựng màn (giữ ảnh đầy đủ gọn). */
+  netResetEncoder(base?: NetBase) {
+    this.netEnc = new NetEncoder(this, base);
+  }
+  /** Chuyển quyền host: gieo lại dòng ngẫu nhiên chung (World phản chiếu không biết trạng thái `rng` của host cũ). */
+  reseedRng(seed: string) {
+    (this as unknown as { rng: Rng }).rng = new Rng(seed);
   }
   /** World phản chiếu (client): sau khi ghi trạng thái từ ảnh, dựng lại tập mục tiêu + tầm nhìn (hợp các bé) rồi bỏ sự kiện nội bộ. */
   netRefresh() {
@@ -1176,6 +1184,26 @@ export class World {
   /** Các đợt đòn (Mưa Sao, Bão Ánh Sáng) tới giờ thì nện xuống: trúng quái và boss trong vùng. */
   /** Cổng sinh quái của nhiệm vụ: còn mở thì sinh thêm quái (tối đa 2 con còn sống, 5 con mỗi cổng) khi người chơi ở gần. */
   private readonly spawnerState = new Map<string, { next: number; alive: number[]; total: number }>();
+  /**
+   * Chuyển quyền host: dựng lại bộ đếm cổng sinh quái từ quái đang có (`spawnId` = `<cổng>:m<k>`), để cổng không sinh lại đủ
+   * `spawnerTotalMax` con lần nữa. Lượt sinh kế tiếp hẹn như lúc cổng mới bật.
+   */
+  restoreSpawnerCounts() {
+    this.spawnerState.clear();
+    for (const s of this.questObjects) {
+      if (s.kind !== 'spawner') continue;
+      const pre = `${s.id}:m`;
+      let total = 0;
+      const alive: number[] = [];
+      for (const e of this.enemies) {
+        if (!e.spawnId.startsWith(pre)) continue;
+        const k = Number(e.spawnId.slice(pre.length));
+        if (Number.isInteger(k)) total = Math.max(total, k + 1);
+        if (e.alive) alive.push(e.uid);
+      }
+      if (total > 0) this.spawnerState.set(s.id, { next: this.time + 2000, alive, total });
+    }
+  }
   private updateSpawners() {
     if (this.tick % 30 !== 0) return;
     for (const s of this.questObjects) {

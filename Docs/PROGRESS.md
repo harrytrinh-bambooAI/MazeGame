@@ -568,3 +568,9 @@ Thuần trang trí — không chỉ số, không chuỗi ngày, không bảng x�
 - Dữ liệu: `src/content/data/juice.json` + `JuiceSchema` (zod, `content.juice`). Mã: `src/game/view/juice.ts` (logic thuần), `src/game/view/CombatFeel.ts` (điều phối), `src/game/skillTrial.ts`, `FxView` (mảnh vỡ, trần hạt, số nảy, vòng chuỗi, lóe), `ActorView` (`kick`), `viewport.ts` (`cameraZoomFactor`), `Sfx` (combo/sparkle/charge); MazeScene chỉ thêm vài dòng móc.
 - Kiểm: `tsc` sạch, boundaries sạch, golden n=1 qua (33), `juice.test` + `skillTrial.test` + `viewport.test` + `src/content` 53 qua; `tests/e2e/wave1a.spec.ts` 8/8 ở 667×375 và 932×430 (`playwright.agentA.config.ts`, cổng 5211; ảnh `test-results-agentA-shots/`).
 - Cần máy thật: fps p95 trước/sau trên Android 3 GB (KPI không giảm > 5 fps), cảm giác khựng 60 ms, độ rộng tầm nhìn khi zoom 1,3×/1,45× ở 667 px (HUD gọn đã chiếm nhiều màn). Chưa làm: bản 3D (`src/render3d/fx`), tư thế thắng riêng theo nghề, nút 📸 trên thẻ đom đóm.
+
+## P2a: chuyển quyền chủ phòng LAN + nhật ký theo chỗ · 2026-12-13
+- Chủ phòng rớt giữa ván > 15 s → bạn còn nối có chỗ nhỏ nhất làm host, đội chơi tiếp từ ảnh gần nhất; host cũ về → làm client. Không dựng được → đội nghỉ như cũ. Chi tiết: `Docs/platform/MULTIPLAYER.md` §12, quyết định 20–26 ở `Docs/platform/LAN-DECISIONS.md`.
+- `worldLogger` ghi `party.n`, phiên bản `partyScale`, ngã/cứu/Giúp/rớt theo từng chỗ.
+- Giới hạn: đạn đang bay mất khi đổi host, host mới chưa ghi nhật ký; cần thử máy thật (iOS tab nền, Wi-Fi thật).
+
