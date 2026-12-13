@@ -1,5 +1,5 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.19 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c, S3-c, S6-a Hank (FE-2); S2-d, S3-d, S4-d, S5-d, S6-d, S6-d2, S3-c hình Will (FE-1); S3-a Mason (FE-3); S3-b, S5-b Sven (FE-4); S4-a, S4-b, S4-c Mason (FE-3); gộp Ben (TL-1)
+Phiên bản: v1.20 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c, S3-c, S6-a, S6-c Hank (FE-2); S2-d, S3-d, S4-d, S5-d, S6-d, S6-d2, S3-c hình Will (FE-1); S3-a Mason (FE-3); S3-b, S5-b Sven (FE-4); S4-a, S4-b, S4-c Mason (FE-3); gộp Ben (TL-1)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
@@ -170,7 +170,7 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 | US-M4X-33 | Là Bé, tôi muốn sau khi thanh tẩy Rồng Vành Nhật Thực xem cảnh kết thúc tuyến chính rồi mở nội dung sau game | Chưa | — | M4-REGIONS §5.2 "Sau boss 5", §6.5 |
 | US-M4X-34 | Là Bé, tôi muốn chơi lại mê cung phụ của mọi vùng ở cấp 50 sau game (không vượt cấp 50) để còn việc làm | Xong | cấp bé chặn ở 50 (`progression.maxLevel`); mê cung phụ `gen:<vùng>` mọi vùng dựng được ở cấp 50+ (cấp màn giữ trong khoảng vùng, ≤ 50); trạm vùng mỗi vùng đã mở + "▶ Chơi tiếp" mở mê cung mới cùng vùng vừa chơi (`src/ui/replayRegion.ts`, trước luôn về Rừng); test `regionProgress.test.ts` + `generate.test.ts` › TC-M4X-34-1, `src/ui/replayRegion.test.ts` · S6-c Hank | M4-REGIONS §6.5 (đề xuất tối thiểu) |
 | US-M4X-35 | Là Bé, tôi muốn thử boss Rồng Nhật Thực bản Rất khó cấp 50 và các boss khác tăng cơ chế không tăng cấp để có đích cuối sau game | Dở | `src/sim/boss/regionBosses.ts`; test `src/sim/regionBosses.test.ts` | M4-REGIONS §6.5 |
-| US-M4X-36 | Là Chủ dự án, tôi muốn mỗi vùng tải tài nguyên riêng theo vùng (lazy load) và gói vùng mới chỉ thêm module + dữ liệu, không sửa lõi | Dở | `src/sim/mechanisms/registry.ts`; `src/game/assets` | PLAN §3 E15 |
+| US-M4X-36 | Là Chủ dự án, tôi muốn mỗi vùng tải tài nguyên riêng theo vùng (lazy load) và gói vùng mới chỉ thêm module + dữ liệu, không sửa lõi | Xong | `MazeScene.preload` chỉ xếp bundle `levelRegion(levelId)` (core nạp ở Boot); đồ vật nhiệm vụ `props_quest` chuyển từ bundle Rừng sang core (trước vào thẳng vùng 2–5 thì rương kho báu/lồng/thùng hiện hình tạm); gói vùng = module `src/sim/mechanisms/*` + dữ liệu; test `src/game/assets/bundles.test.ts` › TC-M4X-36-1 (unit; e2e `lot8_progress.spec.ts` chưa chạy), `tools/boundaries.test.ts` › TC-M4X-36-2; build xanh (index 1 806 kB, gzip 522 kB, không đổi tách chunk) · S6-c Hank | PLAN §3 E15 |
 
 ## Giả định
 - Mọi điểm mở ở M4-REGIONS §7 không hỏi lại, chọn theo đề xuất của chính §7 (PO tạm, độ tin cậy cao vì đã có ghi chú trong nguồn): (1) Boss 4 theo bảng Hiệp Sĩ Thành Lũy, ngưỡng pha 65%/30%, chu kỳ tường 8 s; (2) quái Vùng 2/4 theo "Đề xuất" bảng, quái Vùng 5 phương án B Long Giáp Nhật Thực; (3) tầm nhìn sương Boss 3 = 5 ô; (4) "Áo choàng" Boss 3 = slot Áo; (5) phím kỹ năng K/L/Space (không phải K/L/U/I); (6) Pháo Bánh Răng thuộc cùng chuỗi thợ rèn vùng 4; (7) tên hiển thị boss = tên chung, tên phương án chỉ là mẫu thiết kế.
@@ -185,6 +185,7 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.20 | 2026-12-13 | S6-c: US-M4X-02, 22, 34, 36 → Xong (bảng đếm để Ben tính lại bằng script khi gộp) | Hank (FE-2) |
 | v1.19 | 2026-12-13 | Gộp B8 S4-b+c (Mason 20b0c0c+ea7c05b: US-M4GEAR-06/19/20/21 Xong) vào integrate/0.4.0; đếm tính lại bằng script, tổng 113/15/2 | Ben (TL-1) |
 | v1.18 | 2026-12-13 | Gộp B7 S3-c phần hình (Will 4d9c680) vào integrate/0.4.0; đếm tính lại bằng script, không đổi 109/19/2 | Ben (TL-1) |
 | v1.17 | 2026-12-13 | Gộp B7 vào integrate/0.4.0: S3-c (US-M4SWAMP-04/07/19/21/22 Xong, Hank); đếm tính lại bằng script, tổng 109/19/2 | Ben (TL-1) |

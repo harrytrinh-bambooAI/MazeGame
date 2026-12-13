@@ -12093,6 +12093,7 @@
       "pet_titach",
       "pet_turtle",
       "props_echo",
+      "props_quest",
       "ranger_f",
       "ranger_m",
       "tiles_village"
@@ -12113,7 +12114,6 @@
       "creep_bo_phao",
       "creep_soi_thep",
       "creep_te_te",
-      "props_quest",
       "tiles_forest"
     ],
     "gear_citadel": [

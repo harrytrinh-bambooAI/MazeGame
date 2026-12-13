@@ -1,4 +1,4 @@
-// Đồ vật nhiệm vụ (vùng Rừng Đom Đóm) → art/tiles/props_quest/*.svg + art/spec/props_quest.json
+// Đồ vật nhiệm vụ (dùng chung mọi vùng — bundle core, US-M4X-36) → art/tiles/props_quest/*.svg + art/spec/props_quest.json
 // Ô 64×64 nền trong suốt, đặt chồng lên ô nền (cùng quy ước vật tương tác của tiles_forest).
 //   cage_closed / cage_open — lồng năng lượng nhốt cư dân; song tím/đỏ = Bóng Tối khóa; mở = song tan thành đom đóm
 //   clue                  — mảnh bản đồ hologram cam trên bệ nhỏ
@@ -174,5 +174,5 @@ put('treasure_chest_open', treasure(true));
 
 cleanDir(OUT);
 for (const [name, svg] of Object.entries(files)) writeArt(`${OUT}/${name}.svg`, svg);
-writeArt(`spec/${ATLAS}.json`, JSON.stringify({ atlas: ATLAS, bundle: 'forest' }, null, 2) + '\n');
+writeArt(`spec/${ATLAS}.json`, JSON.stringify({ atlas: ATLAS, bundle: 'core' }, null, 2) + '\n');
 console.log(`${ATLAS}: ${Object.keys(files).length} ô`);
