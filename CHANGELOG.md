@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi: chạm nút kỹ năng ghi "Nghi thức" giờ nhắc làm nghi thức, không còn nói sai "mở ở cấp 40/50" khi bé đã đủ cấp.
 - Sửa lỗi: đặt ngón lên bản đồ nhỏ rồi kéo giờ là đi như cần ảo; chỉ chạm nhanh mới mở bản đồ lớn.
 - Kiểm thử: test nghề Xạ thủ qua log (18 bản ghi, 143 test case: 79 đạt, 0 lỗi) + 1 lỗi nhỏ của công cụ test.
 - Kiểm thử: test giao diện điều khiển cảm ứng, chơi chung LAN 3 máy và 3 loại đua (đạt, 4 lỗi nhỏ) + bảng tổng hợp mọi lỗi đã tìm.

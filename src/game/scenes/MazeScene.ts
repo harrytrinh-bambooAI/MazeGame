@@ -4,7 +4,7 @@ import type { App } from '@/app/App';
 import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
 import { petStage } from '@/domain/album';
-import { skillsFor } from '@/domain/character/skills';
+import { lockedSkillHint, skillsFor } from '@/domain/character/skills';
 import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { HeroWeapon } from '@/sim/hero';
 import type { Pet } from '@/sim/pet';
@@ -606,7 +606,11 @@ export class MazeScene extends Phaser.Scene {
       case 'skillFail':
         if (!mine) break;
         if (ev.reason === 'mana') app.toast('Chưa đủ mana — đợi thanh xanh hồi lại.', 'warn');
-        else if (ev.reason === 'locked') app.toast(ev.key === 'K' ? 'Kỹ năng K mở ở cấp 3.' : ev.key === 'L' ? 'Kỹ năng L mở ở cấp 40.' : 'Kỹ năng Space mở ở cấp 50.', 'info');
+        else if (ev.reason === 'locked') {
+          const c = app.character;
+          const key = ev.key as 'K' | 'L' | 'SPACE';
+          app.toast(c ? lockedSkillHint(app.content, key, c.classId, c.level, c.flags) : `Kỹ năng ${key === 'SPACE' ? 'Space' : key} đang khoá.`, 'info');
+        }
         break;
       case 'shieldOn':
         sfx.door();
