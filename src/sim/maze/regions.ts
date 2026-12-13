@@ -447,3 +447,44 @@ registerMazeDecorator('mist_swamp', (ctx) => {
     k++;
   }
 });
+
+/** Thành Cổ (US-M4GEAR-06, AC-06-3): hộp + băng chuyền đè công tắc mở cửa ngõ cụt có rương. Cửa = lối nối vào ngõ cụt;
+ *  ở ô lớn phía trước: một hàng thẳng 5 ô trống = ô hộp chờ → 3 ô băng → công tắc sàn. Bé nhấn E đẩy hộp lên băng.
+ *  Tối đa 1 chỗ mỗi màn; đăng ký SAU mọi bộ trang trí Thành Cổ khác (RNG của chúng giữ nguyên). Không chặn lối chính. */
+registerMazeDecorator('gear_citadel', (ctx) => {
+  if (ctx.inner < 5) return;
+  const cellOf = (tx: number, ty: number) => Math.floor((tx - ctx.ox(0)) / ctx.cellSize) + Math.floor((ty - ctx.oy(0)) / ctx.cellSize) * ctx.cols;
+  const chestOf = (c: number) => ctx.spawns.find((s) => s.kind === 'chest' && cellOf(s.tx, s.ty) === c);
+  const otherStuff = (c: number) => ctx.spawns.some((s) => s.kind !== 'chest' && s.kind !== 'enemy' && cellOf(s.tx, s.ty) === c);
+  const free = (x: number, y: number) => !ctx.grid.isSolid(x, y) && !ctx.used.has(`${x},${y}`);
+  for (const o of ctx.openings) {
+    if (o.tiles.some(([x, y]) => ctx.used.has(`${x},${y}`))) continue;
+    const leaf = [o.a, o.b].find((c) => ctx.adj[c]!.size === 1 && !ctx.onMain.has(c) && !ctx.important.has(c) && chestOf(c) && !otherStuff(c));
+    if (leaf === undefined) continue;
+    const front = leaf === o.a ? o.b : o.a;
+    if (ctx.important.has(front) || front === ctx.start || front === ctx.exit) continue;
+    // Hàng/cột thẳng 5 ô trống trong ô phía trước (không đè lối nối vào ngõ cụt).
+    const lines: [number, number, number, number][] = [];
+    for (let k = 0; k < ctx.inner; k++) {
+      lines.push([ctx.ox(front), ctx.oy(front) + k, 1, 0], [ctx.ox(front) + k, ctx.oy(front), 0, 1]);
+    }
+    const okLines = lines.filter(([x, y, dx, dy]) => Array.from({ length: 5 }, (_, i) => i).every((i) => free(x + i * dx, y + i * dy)));
+    if (okLines.length === 0) continue;
+    const [x0, y0, ldx, ldy] = ctx.rng.pick(okLines);
+    const sign = ctx.rng.chance(0.5) ? 1 : -1;
+    const tiles = Array.from({ length: 5 }, (_, i) => [x0 + i * ldx, y0 + i * ldy] as [number, number]);
+    if (sign < 0) tiles.reverse();
+    const dx = ldx * sign;
+    const dy = ldy * sign;
+    const group = 'belt0';
+    ctx.add('crate', tiles[0]![0], tiles[0]![1], { data: { opens: group, dx, dy } });
+    for (let i = 1; i <= 3; i++) ctx.add('conveyor', tiles[i]![0], tiles[i]![1], { data: { dx, dy, decor: 1 } });
+    ctx.add('bplate', tiles[4]![0], tiles[4]![1], { data: { opens: group } });
+    for (const [tx, ty] of o.tiles) {
+      ctx.grid.set(tx, ty, Tile.Wall);
+      ctx.add('bdoor', tx, ty, { data: { blocks: group, decor: 1 } });
+    }
+    ctx.reserved.add(leaf);
+    return;
+  }
+});

@@ -298,6 +298,11 @@ export class World {
         case 'enemy': {
           const def = content.enemies.get(s.enemyId ?? '');
           if (!def) throw new Error(`Màn ${level.id}: quái lạ ${s.enemyId}`);
+          // Quái theo đợt (giữ cổng, US-M4GEAR-20): chưa có mặt lúc vào màn — updateWaves() đưa ra khi tới đợt.
+          if (s.data?.wave !== undefined) {
+            this.waveSpawns.push(s);
+            break;
+          }
           const en = new Enemy(uid++, s.id, def, level.level, center(s), !!s.elite, s.questId, s.guardOf);
           en.applyParty(this.scale);
           this.enemies.push(en);
@@ -717,6 +722,7 @@ export class World {
     this.updateCart(dt);
     this.updateRepairCart();
     this.updateSpawners();
+    this.updateWaves();
     this.updateStrikes();
     this.updateVision();
   }
@@ -1220,6 +1226,33 @@ export class World {
   /** Các đợt đòn (Mưa Sao, Bão Ánh Sáng) tới giờ thì nện xuống: trúng quái và boss trong vùng. */
   /** Cổng sinh quái của nhiệm vụ: còn mở thì sinh thêm quái (tối đa 2 con còn sống, 5 con mỗi cổng) khi người chơi ở gần. */
   private readonly spawnerState = new Map<string, { next: number; alive: number[]; total: number }>();
+  /** Quái theo đợt của bước "giữ cổng" (data.wave ≥ 1): xuất hiện khi bước mở và mọi đợt trước đã bị hạ (suy từ questDone → lưu/khôi phục sẵn). */
+  readonly waveSpawns: Spawn[] = [];
+  private updateWaves() {
+    if (this.waveSpawns.length === 0) return;
+    for (const q of this.quests) {
+      if (isComplete(q) || this.stageLocked(q)) continue;
+      const mine = this.waveSpawns.filter((s) => s.questId === q.id && !this.questDone.has(s.id));
+      if (mine.length === 0) continue;
+      const wave = Math.min(...mine.map((s) => Number(s.data!.wave)));
+      let at: Spawn | null = null;
+      for (const s of mine) {
+        if (Number(s.data!.wave) !== wave || this.enemies.some((e) => e.spawnId === s.id)) continue;
+        const def = this.content.enemies.get(s.enemyId ?? '');
+        if (!def) continue;
+        const uid = this.enemies.reduce((m, e) => Math.max(m, e.uid), 0) + 1;
+        const e = new Enemy(uid, s.id, def, this.level.level, center(s), !!s.elite, s.questId, s.guardOf);
+        e.applyParty(this.scale);
+        e.aggro = true; // kéo thẳng tới cổng (bé đang giữ cổng)
+        this.enemies.push(e);
+        at ??= s;
+      }
+      if (at) {
+        const c = center(at);
+        this.emit({ type: 'bossFx', fx: 'gate_wave', x: c.x, y: c.y, radius: wave });
+      }
+    }
+  }
   /**
    * Chuyển quyền host: dựng lại bộ đếm cổng sinh quái từ quái đang có (`spawnId` = `<cổng>:m<k>`), để cổng không sinh lại đủ
    * `spawnerTotalMax` con lần nữa. Lượt sinh kế tiếp hẹn như lúc cổng mới bật.

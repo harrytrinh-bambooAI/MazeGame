@@ -125,11 +125,49 @@ describe('Lô 5 · cơ chế Thành Cổ', () => {
     expect(moved).toBeLessThan(base * 0.9);
   });
 
-  // BUG? AC-M4GEAR-06-3: chưa có hộp đẩy trên băng chuyền / công tắc đè (conveyor.ts chỉ đẩy anh hùng).
-  it.fails('TC-M4GEAR-06-3 · BUG? hộp trên băng chuyền tới công tắc → công tắc bị đè, cửa liên kết mở', () => {
-    const kinds = new Set<string>();
-    for (let i = 0; i < 30; i++) for (const s of gen(`gx-${i}`).level.spawns) kinds.add(s.kind);
-    expect([...kinds].some((k) => /box|crate|plate/.test(k))).toBe(true);
+  // S4-c (BUG-L5-01 đã sửa): hộp cạnh đầu băng — E đẩy hộp lên băng, băng chở tới công tắc sàn, cửa ngõ cụt có rương mở.
+  it('TC-M4GEAR-06-3 · hộp trên băng chuyền tới công tắc → công tắc bị đè, cửa liên kết mở', () => {
+    let found = 0;
+    let seed = '';
+    for (let i = 0; i < 30; i++) {
+      const g = gen(`gx-${i}`);
+      expect(g.report.errors, `seed ${i}`).toEqual([]);
+      if (g.level.spawns.some((s) => s.kind === 'crate')) {
+        found++;
+        seed ||= `gx-${i}`;
+      }
+    }
+    expect(found).toBeGreaterThanOrEqual(10);
+    const g = gen(seed);
+    const crate = g.level.spawns.find((s) => s.kind === 'crate')!;
+    const plate = g.level.spawns.find((s) => s.kind === 'bplate')!;
+    const doors = g.level.spawns.filter((s) => s.kind === 'bdoor');
+    expect(doors.length).toBeGreaterThan(0);
+    // Hàng thẳng: hộp → 3 ô băng (đẩy về phía công tắc) → công tắc.
+    const dx = Number(crate.data!.dx);
+    const dy = Number(crate.data!.dy);
+    expect([plate.tx, plate.ty]).toEqual([crate.tx + 4 * dx, crate.ty + 4 * dy]);
+    for (let i = 1; i <= 3; i++) expect(g.level.spawns.find((s) => s.kind === 'conveyor' && s.tx === crate.tx + i * dx && s.ty === crate.ty + i * dy)?.data).toMatchObject({ dx, dy });
+    const w = new World(g.level, content, { seed: 's', heroStats: baseStats(content.classes.get('guardian')!, content.progression, 35) });
+    w.enemies.length = 0;
+    w.hero.hp = w.hero.maxHp = 1e7;
+    for (const d of doors) expect(w.grid.get(d.tx, d.ty)).toBe(Tile.Wall);
+    // Chưa đẩy hộp: cửa vẫn đóng.
+    for (let i = 0; i < 60 * 3; i++) w.step(STILL5);
+    for (const d of doors) expect(w.grid.get(d.tx, d.ty)).toBe(Tile.Wall);
+    w.hero.pos = { x: crate.tx * 64 + 32, y: crate.ty * 64 + 32 };
+    w.step({ ...STILL5, interact: true });
+    const fx: string[] = [];
+    for (let i = 0; i < 60 * 6; i++) {
+      w.step(STILL5);
+      fx.push(...w.drainEvents().flatMap((e) => (e.type === 'bossFx' ? [e.fx] : [])));
+    }
+    expect(fx).toContain('plate_open');
+    for (const d of doors) expect(w.grid.get(d.tx, d.ty)).toBe(Tile.Floor);
+    // Lưu giữa màn: cửa mở giữ nguyên khi khôi phục.
+    const w2 = new World(g.level, content, { seed: 's', heroStats: baseStats(content.classes.get('guardian')!, content.progression, 35) });
+    w2.restore(w.snapshot());
+    for (const d of doors) expect(w2.grid.get(d.tx, d.ty)).toBe(Tile.Floor);
   });
 
   /** Đọc mốc chớp vàng trên bản đồ nhỏ của tường đổi chỗ (đề xuất: `walls[i].flashUntil`, ms thời gian sim). */

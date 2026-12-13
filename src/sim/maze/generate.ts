@@ -309,7 +309,8 @@ function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
   // Vật thể nhiệm vụ: mỗi vật một ô lớn riêng, rải đều theo khoảng cách từ xuất phát.
   const qrng = rng.fork('quests');
   const questCells = new Set<Cell>();
-  const guardPlans: { cell: Cell; questId: string; guardOf?: string; count: number; elite?: boolean; enemyId?: string }[] = [];
+  const guardPlans: { cell: Cell; questId: string; guardOf?: string; count: number; elite?: boolean; enemyId?: string; wave?: number; lane?: number }[] = [];
+  const placedBy = new Map<string, { spawn: Spawn; cell: Cell }[]>();
   const freeCells = () =>
     Array.from({ length: n }, (_, i) => i).filter((c) => !special.has(c) && !keyCells.has(c) && !chestCells.includes(c) && !questCells.has(c));
   const spread = (k: number, prefer: (c: Cell) => boolean = () => true): Cell[] => {
@@ -335,7 +336,9 @@ function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
           const [x, y] = center(c);
           add(kind, x, y, { questId: q.id, ...extra });
           questCells.add(c);
-          return spawns[spawns.length - 1]!;
+          const sp = spawns[spawns.length - 1]!;
+          if (sp.questId === q.id) placedBy.set(q.id, [...(placedBy.get(q.id) ?? []), { spawn: sp, cell: c }]);
+          return sp;
         },
         guard: (cell, count, o = {}) => {
           questCells.add(cell);
@@ -344,6 +347,10 @@ function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
         deg,
         dist: (c) => dStart[c]!,
         exitDist: dStart[exit]!,
+        near: (c) => [...adj[c]!],
+        free: (c) => !special.has(c) && !keyCells.has(c) && !chestCells.includes(c) && !questCells.has(c),
+        placed: (id) => placedBy.get(id) ?? [],
+        regionId: opts.regionId,
       },
       q,
     );
@@ -435,6 +442,7 @@ function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
         questId: g.questId,
         ...(g.guardOf ? { guardOf: g.guardOf } : {}),
         ...(g.elite ? { elite: true } : {}),
+        ...(g.wave ? { data: { wave: g.wave, lane: g.lane ?? 0 } } : {}),
       });
       enemyCount++;
     }

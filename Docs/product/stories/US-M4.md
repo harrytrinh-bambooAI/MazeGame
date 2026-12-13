@@ -1,5 +1,5 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.16 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c, S6-a Hank (FE-2); S2-d, S3-d, S4-d, S5-d, S6-d, S6-d2 Will (FE-1); S3-a Mason (FE-3); S3-b, S5-b Sven (FE-4); S4-a Mason (FE-3); gộp Ben (TL-1)
+Phiên bản: v1.17 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c, S6-a Hank (FE-2); S2-d, S3-d, S4-d, S5-d, S6-d, S6-d2 Will (FE-1); S3-a Mason (FE-3); S3-b, S5-b Sven (FE-4); S4-a, S4-b, S4-c Mason (FE-3); gộp Ben (TL-1)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
@@ -7,10 +7,10 @@ Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E
 |---|---|---|---|---|
 | M4MINE | 23 | 22 | 1 | 0 |
 | M4SWAMP | 24 | 18 | 5 | 1 |
-| M4GEAR | 24 | 19 | 5 | 0 |
+| M4GEAR | 24 | 23 | 1 | 0 |
 | M4CASTLE | 23 | 16 | 6 | 1 |
 | M4X | 36 | 29 | 6 | 1 |
-| **Tổng** | **130** | **104** | **23** | **3** |
+| **Tổng** | **130** | **108** | **19** | **3** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -81,7 +81,7 @@ Nguồn: M4-REGIONS §1, §4; PLAN §3 E15
 | US-M4GEAR-03 | Là Bé, tôi muốn bật máy ổn định (điểm neo) để giữ tường quanh đó luôn mở và không bao giờ chặn lối vào trạm sạc | Xong | `src/sim/mechanisms/gear.ts`; test `src/sim/mechStages.test.ts` | M4-REGIONS §4; §6.1 loại 15 |
 | US-M4GEAR-04 | Là Bé, tôi muốn gạt cần để phòng xoay 3×3 quay 90° mỗi lần (người đứng trên đĩa xoay cùng, nút lime đặt lại) để mở đường tới rương | Xong | `src/sim/mechanisms/rotroom.ts`; test `src/sim/rotroom.test.ts` | M4-REGIONS §4 "Phòng xoay" |
 | US-M4GEAR-05 | Là Bé, tôi muốn thấy 3 đèn báo rồi búa piston đập theo chu kỳ 3 giây và gạt cần để tắt búa để qua hành lang bẫy an toàn | Xong | `src/sim/mechanisms/hazard.ts`; test `src/sim/hazard.test.ts` | M4-REGIONS §4 "Búa piston" |
-| US-M4GEAR-06 | Là Bé, tôi muốn băng chuyền đẩy tôi theo mũi tên (đi ngược được nhưng chậm) để dùng nó di chuyển nhanh hoặc đưa hộp đè công tắc | Dở | `src/sim/mechanisms/conveyor.ts`; test `src/sim/hazard.test.ts` | M4-REGIONS §4 "Băng chuyền" (chưa có hộp đè công tắc) |
+| US-M4GEAR-06 | Là Bé, tôi muốn băng chuyền đẩy tôi theo mũi tên (đi ngược được nhưng chậm) để dùng nó di chuyển nhanh hoặc đưa hộp đè công tắc | Xong | `src/sim/mechanisms/conveyor.ts` (hộp `crate` → E đẩy lên băng, băng chở tới công tắc sàn `bplate`, cửa `bdoor` ngõ cụt có rương mở, lưu giữa màn); `src/sim/maze/regions.ts` (bộ trang trí Thành Cổ cuối: hàng 5 ô hộp → 3 băng → công tắc); view tạm `src/game/view/mech/conveyor.ts`; test `src/sim/gear.test.ts` (TC-M4GEAR-06-1/2/3); golden citadel-gen ×2 tạo lại | M4-REGIONS §4 "Băng chuyền" |
 | US-M4GEAR-07 | Là Bé, tôi muốn thấy đèn xưởng bật lần lượt ban đêm và đèn đỏ cảnh báo của tường và bẫy luôn sáng trong tối để đêm vẫn đọc được cơ cấu | Xong | `src/game/view/gearLights.ts` + `GearView.ts` (đèn xưởng 5 dãy bật trái → phải trong hoàng hôn 45 s, quầng vàng 2,5 ô trên lớp tối; đèn đỏ `#FF4D2E` quay 0,75 vòng/s ở góc ô tường đổi chỗ / búa piston, chỉ sáng lúc báo trước, vẽ trên lớp tối; giảm chuyển động: không quay, mờ dần chậm PD-419); test `gearLights.test.ts` (AC-07-1, AC-07-2); TC e2e 07-1/07-2 chờ QC · S4-d Will | M4-REGIONS §4 "Ngày/đêm" |
 | US-M4GEAR-08 | Là Bé, tôi muốn thấy đoạn tường vừa đổi chỗ chớp vàng 2 giây trên bản đồ nhỏ để cập nhật đường đi | Xong | `src/sim/mechanisms/gear.ts` (phát sự kiện `wallShift` + `flashUntil` = giờ sim + 2,0 s; chỉ thêm sự kiện, golden citadel ×3 tạo lại theo PD-418, `Docs/qa/golden-m4-diff.md`); `gearLights.ts` `WallFlashes` + `HudScene` (vàng `#FFD23F` + viền dày, 2 lần/s, 4 nhịp; giảm chuyển động vàng đặc); test `src/sim/gear.test.ts` TC-M4GEAR-08-1/08-2 (it.fails → it), `gearLights.test.ts` · S4-d Will | M4-REGIONS §4 "Tường đổi chỗ" |
 | US-M4GEAR-09 | Là Bé, tôi muốn gặp Lính Chốt Búa giơ búa 4 khung báo ô cam 2×2, van vai phụt hơi, rồi đánh khi búa cắm đất | Xong | `src/sim/enemies/gear.ts` (`hammer`: `hammer_raise` 4 khung + `shoulder_steam`, ô cam 2×2 theo trục, búa cắm đất `hammer_stuck` 1,8 s); `linh_chot_bua` trong `enemies.json`; test `src/sim/gearEnemies.test.ts` › TC-M4GEAR-09-1, 09-2 · S4-a Mason | M4-REGIONS §4.1 |
@@ -94,9 +94,9 @@ Nguồn: M4-REGIONS §1, §4; PLAN §3 E15
 | US-M4GEAR-16 | Là Bé, tôi muốn đánh Hiệp Sĩ Máy giai đoạn 1: khiên chặn phía trước nên đi vòng ra sau, đánh hông và lưng khi khiên cắm 2 giây sau Nện Khiên | Xong | `src/sim/boss/knight.ts`; test `src/sim/knight.test.ts` | M4-REGIONS §4.2 GĐ1 |
 | US-M4GEAR-17 | Là Bé, tôi muốn đánh giai đoạn 2: né Pháo Hơi Nước khi tường đổi chỗ theo chu kỳ, đánh lúc vai xả hơi 3 giây | Xong | `src/sim/boss/knight.ts`; test `src/sim/knight.test.ts` | M4-REGIONS §4.2 GĐ2 |
 | US-M4GEAR-18 | Là Bé, tôi muốn đánh giai đoạn 3: né Lốc Bánh Răng chừa 2 khe khi sàn ngoài xoay kéo tôi theo chiều kim đồng hồ, đánh lõi khi boss quỳ nạp 4 giây | Xong | `src/sim/boss/knight.ts`; test `src/sim/knight.test.ts` | M4-REGIONS §4.2 GĐ3 |
-| US-M4GEAR-19 | Là Bé, tôi muốn thấy hiệp sĩ được thanh tẩy (quỳ cắm kiếm, mắt đỏ thành cyan), mở cổng thành và ở lại làm NPC hộ vệ | Dở | `src/sim/boss/base.ts`; `src/game/scenes/MazeScene.ts`; test `src/sim/boss.test.ts` | M4-REGIONS §4.2 "Thanh tẩy" |
-| US-M4GEAR-20 | Là Bé, tôi muốn giữ cổng làng khỏi quái (2 đợt một hướng / 2 lối vào / luân phiên nhiều lối + sửa cổng) trong nhiệm vụ Bảo vệ cổng làng | Dở | `src/content/data/quests.json`; `src/sim/quests.ts`; test `src/sim/quests.test.ts` | M4-REGIONS §6.1 loại 5 |
-| US-M4GEAR-21 | Là Bé, tôi muốn vượt hành lang bẫy bằng cách tắt cơ cấu bẫy (1 / 2 / chọn đường và vô hiệu một phần) trong nhiệm vụ Vượt hành lang bẫy | Dở | `src/content/data/quests.json`; `src/sim/mechanisms/hazard.ts`; test `src/sim/quests.test.ts` | M4-REGIONS §6.1 loại 12 |
+| US-M4GEAR-19 | Là Bé, tôi muốn thấy hiệp sĩ được thanh tẩy (quỳ cắm kiếm, mắt đỏ thành cyan), mở cổng thành và ở lại làm NPC hộ vệ | Xong | `src/sim/boss/knight.ts` (hạ xong → dáng quỳ, chỉ để vẽ); `regionBosses.ts` `purifyTint` cyan; `src/game/view/bossPurify.ts` (lời báo + hạt đỏ→cyan); `npcs.json` NPC `knight` hộ vệ cạnh cổng Thành Cổ (cần `boss:mech_knight`); test `src/sim/knight.test.ts`, `src/game/view/bossPurify.test.ts`, `src/services/local/knightPurify.test.ts` | M4-REGIONS §4.2 "Thanh tẩy" |
+| US-M4GEAR-20 | Là Bé, tôi muốn giữ cổng làng khỏi quái (2 đợt một hướng / 2 lối vào / luân phiên nhiều lối + sửa cổng) trong nhiệm vụ Bảo vệ cổng làng | Xong | `quests.json` `defend_gate` (bước defeat `waves`/`lanes`/`rotate`, cổng `junction`); `src/sim/quests.ts` (quái đứng ở ô kề cổng theo lối); `src/sim/world.ts` `updateWaves` (đợt ra khi bước mở + đợt trước hạ hết, kéo tới cổng); test `src/sim/gearQuests.test.ts` (TC-M4GEAR-20-1/2 + bot 3 độ khó). "Cổng nguyên vẹn": không có điều kiện thua (đề xuất PD) | M4-REGIONS §6.1 loại 5 |
+| US-M4GEAR-21 | Là Bé, tôi muốn vượt hành lang bẫy bằng cách tắt cơ cấu bẫy (1 / 2 / chọn đường và vô hiệu một phần) trong nhiệm vụ Vượt hành lang bẫy | Xong | `quests.json` `trap_corridor` (TB 1, Khó 2 loại công tắc + cần gạt, Rất khó 2 trong 3 + dọn quái; bước cuối "Tới cuối hành lang"); `src/sim/quests.ts` (mỗi cơ cấu gắn một bẫy vùng trên lối tới cuối hành lang); `src/sim/mechanisms/hazard.ts` (`offBy`: cơ cấu xong → bẫy tắt); test `src/sim/gearQuests.test.ts` (TC-M4GEAR-21-1 + bot 3 độ khó) | M4-REGIONS §6.1 loại 12 |
 | US-M4GEAR-22 | Là Bé, tôi muốn bật máy ổn định (1 máy / 2 máy khi hành lang đổi chỗ / mạng máy theo trình tự + bảo vệ) trong nhiệm vụ Ổn định mê cung sống | Xong | `src/sim/quests.ts`; `src/sim/mechanisms/gear.ts`; test `src/sim/mechStages.test.ts` | M4-REGIONS §6.1 loại 15 |
 | US-M4GEAR-23 | Là Bé, tôi muốn làm nhiệm vụ cốt truyện chương Thành Cổ Bánh Răng (MQ07–MQ08, Ốc Vít) để câu chuyện đi tiếp | Xong | `src/content/data/story.json`; test `src/sim/story.test.ts` | PROGRESS "Main quest build"; STORY-QUESTS |
 | US-M4GEAR-24 | Là Bé, tôi muốn nghe nhạc ngày (trống công nghiệp) và đêm (synth arp, tích tắc) và nhạc boss riêng ở Thành Cổ | Dở | `src/game/audio/tracks.ts` | M4-REGIONS §4 "Âm" |
@@ -185,6 +185,7 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.17 | 2026-12-13 | S4-b + S4-c: US-M4GEAR-19 (thanh tẩy Hiệp Sĩ, NPC hộ vệ), 06 (hộp trên băng chuyền), 20 (giữ cổng theo đợt/lối), 21 (hành lang bẫy gắn cơ cấu + cuối hành lang) Dở → Xong; đếm M4GEAR 23/1/0, tổng 108/19/3 | Mason (FE-3) |
 | v1.16 | 2026-12-13 | Gộp B6 vào integrate/0.4.0: S5-b (US-M4CASTLE-16/19 Xong, Sven), S6-a (US-M4X-13/15/23/24/31 Xong, Hank), hình lõi ngực X-23/24 (Will); đếm tính lại bằng script, tổng 104/23/3 | Ben (TL-1) |
 | v1.14 (nhánh lõi) | 2026-12-13 | X-23/24: hình lõi ngực NPC ở làng (hết nợ Will) | Will (FE-1) |
 | v1.15 | 2026-12-13 | Gộp VIEW-cart vào integrate/0.4.0 (sau S6-d2): US-M4MINE-21 thêm bằng chứng hình xe mỏ (Will); đếm tính lại bằng script, tổng 97/29/4 | Ben (TL-1) |
