@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Lâu Đài: đánh Rồng mà sau 2 vòng tia chưa xoay gương nào thì gương gần bé nhất sáng lên gợi ý. Thêm kiểm tự động: mật mã cổ ở Mỏ/Thành Cổ, Bảo vệ cổng / Vượt hành lang ở Rừng, phòng boss đặt lại khi cả đội ngã (GĐ1 về đầy máu, GĐ3 về mốc GĐ3) và một bé ngã thì được cứu, boss giữ máu.
+- QC: chạy thử màn hình thật (e2e) xuyên vùng: tiến trình vùng, ban đêm, rương chọn 1 đạt; nhiệm vụ phụ vẫn lỗi cũ; ghi 3 lỗi nhỏ về chữ bị cắt và nút nhỏ ở màn điện thoại.
 - QC: chạy thử các ca kiểm tự động xuyên vùng (cổng vùng, boss, nhiệm vụ, rèn đồ, kỹ năng): 67 ca đạt, 0 lỗi mới; 22 ca còn lại chờ kiểm tay/e2e.
 - QC: chạy kiểm thử tự động cho Lâu Đài: 35 ca đạt, 1 ca còn lỗi đã biết (gợi ý mật mã gương), 6 ca cần người xem/nghe.
 - Lâu Đài (hình): Long Vuốt Thép có dáng riêng thép xanh vuốt vàng, nhún 4 nhịp trước khi vồ, để lại vệt cào khi trượt, lúc quay đầu hiện vòng ngắm cyan + mũi tên vàng "đánh ngay"; cầu trăng có vệt và quầng (đêm sáng hơn), miệng rồng sáng dần khi sắp phun; gương đặt lại có vòng vàng co về + mũi tên quay lại. Giảm chuyển động: hình đứng yên, không nhấp nháy.
