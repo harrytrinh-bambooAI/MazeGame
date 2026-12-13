@@ -38,11 +38,19 @@ export interface DifficultyExtra {
   guardFront?: string;
   /** Một nhóm quái thêm trong ô lớn trống xa xuất phát nhất (`elite` = tinh anh). */
   group?: { enemyId: string; elite?: boolean }[];
+  /** `group` đứng theo thứ tự gần lối vào trước (quái đầu danh sách "đi trước", vd khiên che Đội Trưởng). */
+  groupFrontFirst?: boolean;
+  /** Nhóm quái thường loại `of` luôn có 1 con `with` đi kèm (con đầu nhóm đổi loại, không gọi thêm rng). */
+  escort?: { of: string; with: string };
 }
 
 export interface DifficultySpawns {
   /** Mọi độ khó: quái `ids` không đứng canh cửa cơ chế (Chebyshev ≤ `tiles` ô) → đổi sang `swapTo`. Không gọi thêm rng. */
   gateShy?: { ids: string[]; tiles: number; swapTo: string };
+  /** Mọi độ khó: mỗi nhóm quái thường chỉ 1 loại (loại con đầu nhóm; số lần gọi rng giữ nguyên). */
+  oneTypeGroups?: boolean;
+  /** Mọi độ khó: không đặt quái trong ô vuông bán kính `tiles` quanh vật `kind` (vd phòng xoay `rroom`). Không gọi thêm rng. */
+  avoid?: { kind: string; tiles: number }[];
   hard?: DifficultyExtra;
   very_hard?: DifficultyExtra;
 }
@@ -108,11 +116,22 @@ export const REGION_MAZE_PARAMS: Record<string, MazeGenParams> = {
     mergeChance: 0.1,
     chests: 6,
     enemyCellChance: 0.26,
-    groupSize: [2, 4],
-    enemies: { linh_cot: 4, phao_banh_rang: 3, linh_khien: 2, tho_van_oc: 1 },
+    groupSize: [2, 3], // US-M4GEAR-14 (Trung bình): 2–3 quái mỗi nhóm
+    enemies: { linh_cot: 4, linh_chot_bua: 3, phao_banh_rang: 3, linh_khien: 2, tho_van_oc: 1 },
     elites: ['linh_cot', 'phao_banh_rang', 'linh_khien'],
     trapChance: 0.22,
     obstacleChance: 0.45,
+    // US-M4GEAR-14 (M4-REGIONS §4.1 "Độ khó"). Báo trước giữ nguyên; nhịp lệch bẫy ≥ 1,0 s ở hành vi quái (enemies/gear.ts, PD-422).
+    difficulty: {
+      oneTypeGroups: true,
+      avoid: [{ kind: 'rroom', tiles: 2 }],
+      hard: { escort: { of: 'tho_van_oc', with: 'linh_khien' }, group: [{ enemyId: 'linh_khien' }, { enemyId: 'tho_van_oc' }], groupFrontFirst: true },
+      very_hard: {
+        escort: { of: 'tho_van_oc', with: 'linh_khien' },
+        group: [{ enemyId: 'linh_khien' }, { enemyId: 'linh_cot', elite: true }, { enemyId: 'phao_banh_rang' }],
+        groupFrontFirst: true,
+      },
+    },
   },
   sun_moon_castle: {
     size: 65,

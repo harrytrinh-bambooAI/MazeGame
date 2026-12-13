@@ -187,7 +187,7 @@
     "attack": {"triggerTiles": 6, "telegraphMs": 1000, "activeMs": 100, "recoverMs": 700, "cooldownMs": 2200, "projectileSpeed": 170, "projectileRadius": 7, "projectileRangeTiles": 8, "keepDistanceTiles": 4.5, "knockback": 220, "count": 3, "burstMs": 260}
   },
   {
-    "id": "linh_khien", "name": "Lính Khiên Thành Lũy", "regionId": "gear_citadel", "role": "shield", "behavior": "rammer", "atlas": "creep_linh_khien", "tint": 11039050,
+    "id": "linh_khien", "name": "Lính Khiên Thành Lũy", "regionId": "gear_citadel", "role": "shield", "behavior": "gear_shield", "atlas": "creep_linh_khien", "tint": 11039050,
     "radius": 18,
     "speed": 45,
     "chaseSpeed": 70,
@@ -213,6 +213,19 @@
     "gold": {"min": 2, "max": 6, "perLevel": 0.15},
     "attack": {"triggerTiles": 0.1, "telegraphMs": 1000, "activeMs": 0, "recoverMs": 300, "cooldownMs": 0, "keepDistanceTiles": 4, "knockback": 0},
     "support": {"kind": "repair", "radiusTiles": 4, "chargeMs": 1000, "intervalMs": 6000, "healPct": 0.1}
+  },
+  {
+    "id": "linh_chot_bua", "name": "Lính Chốt Búa", "regionId": "gear_citadel", "role": "melee", "behavior": "hammer", "atlas": "creep_linh_cot", "tint": 12105912,
+    "radius": 17,
+    "speed": 55,
+    "chaseSpeed": 100,
+    "sightTiles": 6,
+    "hp": {"base": 38.6, "perLevel": 12.2},
+    "atk": {"base": 44.0, "perLevel": 10.6},
+    "def": {"base": 3.4, "perLevel": 1.2},
+    "exp": {"base": 33, "perLevel": 13.2},
+    "gold": {"min": 2, "max": 6, "perLevel": 0.15},
+    "attack": {"triggerTiles": 1.4, "telegraphMs": 1000, "activeMs": 100, "recoverMs": 1800, "cooldownMs": 1600, "knockback": 340}
   },
   {
     "id": "long_giap", "name": "Long Giáp Nhật Thực", "regionId": "sun_moon_castle", "role": "melee", "behavior": "dive", "atlas": "creep_long_giap", "tint": 16765503,
