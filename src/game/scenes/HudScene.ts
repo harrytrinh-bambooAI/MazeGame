@@ -26,7 +26,8 @@ const isRaceTrack = (levelId: string) => {
   return k === 'race' || k === 'trap' || k === 'cart';
 };
 /** Mục tiêu ngắn trong màn đua (icon trước). */
-function raceObjective(levelId: string): string | null {
+/** Mục tiêu riêng của màn đua (hook test `mapDump().objective` dùng chung). */
+export function raceObjective(levelId: string): string | null {
   const k = raceKindOf(levelId);
   return k === 'cart' ? '🛤️ Né đá → 🏁' : k === 'trap' ? '⚡ Canh nhịp → 🏁' : k === 'race' ? '🏁 Về đích' : null;
 }

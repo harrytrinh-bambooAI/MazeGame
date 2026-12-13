@@ -3,7 +3,6 @@ import type { App } from '@/app/App';
 import { COLORS, LAYOUT_EVENT, ZOOM, layout } from './config';
 import { canvasCssHeight, hudScaleFor, logicalWidth, VIEW_H } from './viewport';
 import { AudioDirector } from './audio/AudioDirector';
-import { installTestHooks } from './dev/testHooks';
 import { BootScene } from './scenes/BootScene';
 import { HudScene } from './scenes/HudScene';
 import { MazeScene } from './scenes/MazeScene';
@@ -42,7 +41,8 @@ export function createGame(app: App, parent: string): Promise<Phaser.Game> {
     callbacks: { preBoot: (g) => g.registry.set('app', app) },
   });
   game.registry.set('audio', new AudioDirector(game, app));
-  if (app.devMode) installTestHooks(app, game);
+  // Hook test (+ trace kiểm thử) tách chunk riêng: không nằm trong gói chính của bản phát hành, chỉ tải khi dev/test.
+  if (app.devMode) void import('./dev/testHooks').then((m) => m.installTestHooks(app, game));
 
   // Xoay máy / đổi cỡ cửa sổ: đổi chiều rộng logic (canvas) rồi báo HUD dựng lại. Gộp nhiều sự kiện liên tiếp.
   let timer = 0;

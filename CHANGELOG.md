@@ -14,6 +14,15 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Tài liệu: kế hoạch viết test tự động cho 129 test case chưa có test (9 lô).
 - Tài liệu: PO chốt luật boss đặt lại khi cả đội ngã (về mốc máu đầu pha); cập nhật trạng thái user story (xe mỏ, chơi chung LAN đã xong).
 - Tài liệu: sửa test case theo quyết định PO, thêm test boss đặt lại phòng; bảng lỗi có trạng thái (4 đóng, 12 đang sửa).
+- Tài liệu: `Docs/qa/TRACE.md` v1.01 (trường/sự kiện mới, biến runner, cảnh báo trace bị cắt); e2e trace kiểm thêm mục tiêu, hình chìa, lớp trang trí.
+- Công cụ test (soát T2 của Ben): trace tự tắt khi đổi màn/đổi World (không ghi trộn), hạt giống thử không lọt sang ván thật khi `load` lỗi, `trace-check` chạy đúng với đường dẫn có dấu cách, tệp hook test không còn bị lưu sẵn trên máy người chơi (PWA).
+- Công cụ test trace: runner nhận cấp anh hùng (`TRACE_LEVEL_HERO`, `TRACE_LEVEL_MAZE`) và bất tử (`TRACE_GOD=1`), tester không cần tự viết mã thử; runner chỉ chạy khi gọi riêng (`TRACE_RUN=1` hoặc có `TRACE_LEVEL`), `npm test` không còn ghi đè `trace-out/`.
+- Công cụ test trace: dump bản đồ có chữ mục tiêu như HUD (`objective`, kèm sự kiện khi đổi), hình chìa trên sàn (`keyKind`) và lớp trang trí đã vẽ (`decor`: khung nền từng ô, đồ trang trí) → đo được BUG-A-04/A-06 bằng log.
+- Công cụ test trace: ghi đòn bị chặn (`blocked` + lý do: khiên, mai gương, khiên pha lê, biến hình, boss), quái đang chui đất/bổ nhào (`targetable:false`), tên đòn (`attackId`) ở báo trước và sát thương của quái/boss/bẫy (BUG-T-06).
+- Công cụ test trace: chạm trần dòng thì ghi dòng `truncated` (không còn cắt âm thầm), `trace-check` cảnh báo "trace bị cắt" và thoát mã 2; trần đổi được (`TRACE_MAX_LINES`, `trace(true,{maxLines})`) (BUG-H-06).
+- Công cụ test trace: cửa pha lê, đá đổ, hố cầu, cổng… đổi ô giữa màn được ghi (`tileChange`, lớp `dyn`), cầu tầng trên Lâu Đài ghi tầng của bé → `trace-check` hết báo giả "lấn tường"/"đạn trong tường" (BUG-H-04, T-05, A-07).
+- Hook thử nghiệm mới (chỉ bản dev/test, tách khỏi gói phát hành): `load` vào thẳng màn theo nghề + hạt giống, `trace`/`traceDump`, `mapDump`, `bossHp`; tài liệu `Docs/qa/TRACE.md`.
+- Công cụ kiểm thử: trace từng tick (vị trí + vòng va chạm của anh hùng, quái, boss, đạn, vùng) và sự kiện ra tệp JSONL, chạy không cần màn hình; `tools/trace-check.mjs` tự kiểm lấn tường, đạn xuyên tường, đòn quá tầm, báo trước quá ngắn. Bất tử (god) không còn để bé ngã.
 - Tài liệu: sửa tiêu chí nghiệm thu theo quyết định PO (thời gian báo trước của quái, độ Khó, boss đặt lại khi cả đội ngã, đòn rơi xuống chân).
 - Tài liệu: 20 test case cho xe mỏ tốc hành.
 - Tài liệu: PO chốt 6 điểm mở sau vòng test (khiên không đỡ đòn rơi chân, boss không hạ bé quá nửa máu một đòn, sửa AC theo game…).

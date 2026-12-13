@@ -563,6 +563,9 @@ export class World {
     else if (e.type === 'skillCast') this.stageEvent('st_skill', e.seat ?? -1);
   }
 
+  /** Chỉ test/cheat (`god`): máu không xuống dưới 1 nên không bao giờ ngã (ngã một mình = đặt lại màn, boss về đầu — lỗi T-03). Mặc định tắt. */
+  godMode = false;
+
   // ---- Chơi chung qua mạng (Giai đoạn 2, xem netSnapshot.ts). Chơi một mình không dùng gì ở đây.
   /** Host bật: mọi sự kiện được ghi thêm vào `netOut` để gửi cho client (không ảnh hưởng `drainEvents`). */
   netTap = false;
@@ -1574,7 +1577,7 @@ export class World {
     if (this.scale.maxHitPct < 1) dmg = Math.min(dmg, Math.max(1, Math.round(h.maxHp * this.scale.maxHitPct)));
     // Trần đòn boss (PD-402, BUG-T-02): bé tay trắng ở cấp vùng chịu ≥ 2 đòn; đồ chuẩn (13–19%/đòn) không chạm trần.
     if (this.bossTurn && BOSS_HIT_CAP_REGIONS.has(this.level.regionId ?? '')) dmg = Math.min(dmg, Math.max(1, Math.floor(h.maxHp * BOSS_MAX_HIT_PCT)));
-    h.hp = Math.max(0, h.hp - dmg);
+    h.hp = Math.max(this.godMode ? 1 : 0, h.hp - dmg);
     this.emit({ type: 'heroHurt', damage: dmg, x: h.pos.x, y: h.pos.y, seat: h.seat });
     // Chịu đòn thật → bật khiên định kỳ (nếu đã hồi), giữ combat.gear.shieldMs.
     if (h.hp > 0 && h.gearShieldPct > 0 && now >= h.gearShieldReadyAt) {
