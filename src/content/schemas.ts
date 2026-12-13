@@ -139,6 +139,8 @@ export const RegionSchema = z.object({
   /** Một dòng mô tả cơ chế riêng của vùng (Hành trình / Cẩm nang). */
   blurb: z.string().default(''),
   hasDayNight: z.boolean(),
+  /** PD-402: đòn boss vùng này bị trần theo máu tối đa bé (`BOSS_MAX_HIT_PCT`). Vắng = không áp. */
+  bossHitCap: z.boolean().optional(),
 });
 export type RegionDef = z.infer<typeof RegionSchema>;
 
