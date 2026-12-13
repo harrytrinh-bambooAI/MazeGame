@@ -262,3 +262,42 @@ export function gearQuestLayout(objs: readonly QuestSpawnLike[], done: ReadonlyS
   });
   return { mechs, gates };
 }
+
+/**
+ * BUG-H-13: dấu "!" nhiệm vụ (icons_core/quest_marker 64×64, LevelView) đặt giữa ô cơ cấu tắt bẫy
+ * che mất màu đỏ/lime của công tắc/cần. Ô có cơ cấu (mark switch/lever): "!" thu nhỏ, lệch góc trên-phải
+ * (ngoài vùng màu trạng thái, kể cả khi nhấp nhô 8 px) và tô ĐỎ theo trạng thái "chưa gạt".
+ * Beacon khác giữ dấu cyan chuẩn giữa ô.
+ */
+export const QUEST_MARKER_PX = 64;
+export const QUEST_MARKER_BOB = 8;
+export interface QuestMarkerLook {
+  dx: number;
+  dy: number;
+  scale: number;
+  tint: number;
+}
+export function questMarkerLook(mark: unknown): QuestMarkerLook {
+  if (mark === 'switch' || mark === 'lever') return { dx: 24, dy: -36, scale: 0.4, tint: GEAR_PAL.red };
+  return { dx: 0, dy: 0, scale: 1, tint: GEAR_PAL.cyan };
+}
+
+/**
+ * Khóa rẻ cho GearView.drawQuest (Ben): chỉ đọc cờ xong của beacon/quái đợt + quái đợt còn sống,
+ * không dựng Set toàn bộ quái hay JSON.stringify mỗi khung. Đổi khóa ⇔ cần vẽ lại.
+ */
+export function gearQuestKey(
+  objs: readonly { id: string; kind: string }[],
+  done: ReadonlySet<string>,
+  waveSpawns: readonly { id: string }[],
+  enemies: readonly { alive: boolean; spawnId: string }[],
+  waveIds: ReadonlySet<string>,
+): string {
+  let k = '';
+  for (const o of objs) if (o.kind === 'beacon') k += done.has(o.id) ? '1' : '0';
+  k += '|';
+  for (const s of waveSpawns) k += done.has(s.id) ? '1' : '0';
+  k += '|';
+  for (const e of enemies) if (e.alive && waveIds.has(e.spawnId)) k += `${e.spawnId},`;
+  return k;
+}

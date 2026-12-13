@@ -14,7 +14,11 @@ import {
   crateShapes,
   doorAcross,
   doorShapes,
+  gearQuestKey,
   gearQuestLayout,
+  QUEST_MARKER_BOB,
+  QUEST_MARKER_PX,
+  questMarkerLook,
   knightNpcShapes,
   plateShapes,
   trapMechShapes,
@@ -159,5 +163,63 @@ describe('US-M4GEAR-19 · Hiệp Sĩ Máy ở làng + thanh tẩy', () => {
     const s = knightNpcShapes(0, 0);
     expect(colors(s)).toContain(GEAR_PAL.bronze);
     expect(colors(s)).toContain(GEAR_PAL.cyan);
+  });
+});
+
+describe('BUG-H-13 · dấu "!" không che màu trạng thái cơ cấu tắt bẫy', () => {
+  type Box = { x0: number; y0: number; x1: number; y1: number };
+  const hit = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+  // Hộp bao các hình mang màu trạng thái (đỏ/lime) của cơ cấu, tâm ô = (0,0).
+  const stateBoxes = (mark: 'switch' | 'lever', done: boolean): Box[] =>
+    trapMechShapes(0, 0, mark, done)
+      .filter((s) => s.color === GEAR_PAL.red || s.color === GEAR_PAL.lime)
+      .map((s) => {
+        const c = s as { x: number; y: number; r: number };
+        return { x0: c.x - c.r, y0: c.y - c.r, x1: c.x + c.r, y1: c.y + c.r };
+      });
+
+  for (const mark of ['switch', 'lever'] as const) {
+    it(`${mark}: "!" nhỏ, lệch góc, không chồng lên vùng màu trạng thái (cả lúc nhấp nhô)`, () => {
+      const m = questMarkerLook(mark);
+      const half = (QUEST_MARKER_PX * m.scale) / 2;
+      const boxes = stateBoxes(mark, false);
+      expect(boxes.length).toBeGreaterThan(0);
+      for (const bob of [0, QUEST_MARKER_BOB]) {
+        const mk = { x0: m.dx - half, y0: m.dy - bob - half, x1: m.dx + half, y1: m.dy - bob + half };
+        for (const b of [...boxes, ...stateBoxes(mark, true)]) expect(hit(mk, b)).toBe(false);
+      }
+      expect(m.scale).toBeLessThan(1);
+    });
+    it(`${mark}: "!" mang màu trạng thái chưa gạt (đỏ), không phải cyan chung`, () => {
+      expect(questMarkerLook(mark).tint).toBe(GEAR_PAL.red);
+      expect(colors(trapMechShapes(0, 0, mark, false))).toContain(GEAR_PAL.red);
+    });
+  }
+
+  it('beacon khác giữ dấu cyan giữa ô như cũ', () => {
+    expect(questMarkerLook(undefined)).toEqual({ dx: 0, dy: 0, scale: 1, tint: GEAR_PAL.cyan });
+    expect(questMarkerLook('gate').tint).toBe(GEAR_PAL.cyan);
+  });
+});
+
+describe('GearView.drawQuest · khóa rẻ chỉ đổi khi trạng thái nhiệm vụ đổi (Ben)', () => {
+  const objs = [
+    { id: 'b1', kind: 'beacon' },
+    { id: 'c1', kind: 'clue' },
+  ];
+  const waves = [{ id: 'w1' }, { id: 'w2' }];
+  const waveIds = new Set(['w1', 'w2']);
+  it('quái thường chết/sống hay di chuyển không đổi khóa', () => {
+    const a = gearQuestKey(objs, new Set(), waves, [{ alive: true, spawnId: 'x' }, { alive: true, spawnId: 'w1' }], waveIds);
+    const b = gearQuestKey(objs, new Set(['c1']), waves, [{ alive: false, spawnId: 'x' }, { alive: true, spawnId: 'w1' }], waveIds);
+    expect(b).toBe(a);
+  });
+  it('gạt cơ cấu, quái đợt ra/chết đều đổi khóa', () => {
+    const base = gearQuestKey(objs, new Set(), waves, [], waveIds);
+    expect(gearQuestKey(objs, new Set(['b1']), waves, [], waveIds)).not.toBe(base);
+    expect(gearQuestKey(objs, new Set(['w2']), waves, [], waveIds)).not.toBe(base);
+    const spawned = gearQuestKey(objs, new Set(), waves, [{ alive: true, spawnId: 'w1' }], waveIds);
+    expect(spawned).not.toBe(base);
+    expect(gearQuestKey(objs, new Set(), waves, [{ alive: false, spawnId: 'w1' }], waveIds)).toBe(base);
   });
 });
