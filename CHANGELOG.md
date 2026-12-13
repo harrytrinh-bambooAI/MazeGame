@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đầm Lầy Sương: hạ Nấm Lò Phản Ứng thì sương tím tan thành đốm sáng, nấm đổi màu xanh lá dịu, cầu giữa đảo tự nối thẳng ra lối thoát; về làng có nấm "Trạm lọc" ở lại lọc sương. Dải Lốc Bào Tử giữ kiểu nhảy từng bước 45° có vệt cam báo trước.
 - Quyết định: lối ván ở Đầm Lầy rộng 1–2 ô cho bé dễ né; gai đá chỉ cản quái; máy khoan quay khi dãy đèn còn sáng.
 - Đầm Sương: Nấm Pháo Bào Tử nạp nòng hồng 1 giây rồi bắn quả bào tử bay chậm (né ngang hoặc nấp được), chạm tường vỡ 6 hạt, không còn để mây làm chậm; Nấm Khiên Mũ lóe viền trắng 0,7 giây trước khi húc; tinh anh Nấm Ảo Sương chỉ ẩn được trong sương, bật đèn xua sương thì nó phải đánh lộ diện.
 - Mỏ Pha Lê: thêm tinh anh Golem Thạch Anh Tím (tách 4 mảnh vỏ, nạp 1 giây rồi mọc hàng gai đứng 3 giây làm chỗ nấp chặn đạn); quái Mỏ xếp theo độ khó (Tinh Thể không canh cửa pha lê; Khó có Trụ sau cửa; Rất khó có Thạch Anh Tím + Tinh Thể, Golem Khiên chắn trước Trụ).

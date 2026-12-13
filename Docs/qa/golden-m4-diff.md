@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2026-12-13
+Phiên bản: v1.02 · 2026-12-13
 
 # Báo cáo khác biệt golden M4 (PD-418)
 
@@ -58,8 +58,19 @@ Nhật ký nối thêm do `npm run golden:update-m4` ghi (mỗi lần chạy m�
 
 Lý do / story đã duyệt / Ben soát / dòng PD: S3-a (Mason) US-M4SWAMP-10/11/13 — Nấm Pháo Bào Tử bắn quả bào tử bay chậm (đạn `spore`, vỡ 6 hạt, bỏ mây làm chậm), Nấm Khiên Mũ thêm sự kiện lóe trắng `shield_flash`, tinh anh Ảo Sương chỉ ẩn trong sương; PD-412/413/414 · Ben soát: ĐẠT 13/12 (Ben TL-1) — khác biệt khớp story: `projectileFired/Gone` mới (bào tử thành đạn bay chậm), `enemyFx` tăng (nạp hồng `spore_charge`, 6 hạt `spore_burst`, `shield_flash`), `telegraph/enemyAttack/strike` giảm (bào tử cần đường bay trống `clearPath` thay vì tầm nhìn; tinh anh ngoài sương không chui) kéo theo lệch nhịp đánh của bé; lock + scenarios.ts không đổi, 29 kịch bản còn lại (gồm 15 frozen) y hệt; `burst` trong world.ts chỉ bật khi `fireProjectile(..., burst>0)` — chỉ `lob` (Đầm) truyền; golden 35/35 sau gộp S2-c + S3-d + S3-a · dòng PD: PD-435
 
+## 2026-12-13 19:55 · golden:update-m4 boss-swamp-mage
+
+- `boss-swamp-mage`: 4 trường đổi
+  - hashes: 60 mốc → 60 mốc, lệch 3 mốc, đầu tiên mốc 57
+  - final: 3ffebbfc → 9b460068
+  - summary.events.bossFx: 47 → 48
+  - summary.events.exitReached: 166 → 161
+
+Lý do / story đã duyệt / Ben soát / dòng PD: S3-b (Sven) US-M4SWAMP-18 — hạ nấm thì "cầu tiếp theo tự nối": 3 ô nước giữa 2 đoạn cầu thành sàn (1 sự kiện `bossFx` `bridge_next` mới, +1), bé đi thẳng ra lối thoát nên nhịp tới lối thoát đổi (`exitReached` 166 → 161, lệch 3 mốc cuối từ mốc 57 — sau khi hạ boss); trước khi hạ boss không đổi gì · Ben soát: _(chờ)_ · dòng PD: _(chờ)_
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-13 | Mục S3-b boss-swamp-mage (cầu tiếp theo tự nối, SWAMP-18) | Sven (FE-4) |
 | v1.01 | 2026-12-13 | Điền "Ben soát" + PD-435 cho mục S3-a | Ben (TL-1) |
 | v1.00 | 2026-12-13 | Mục đầu: golden:update-m4 3 kịch bản Đầm (S3-a) | Mason (FE-3) |
