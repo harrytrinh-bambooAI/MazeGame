@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Máy chủ LAN: chủ phòng rớt giữa ván quá 15 s thì bạn còn nối có chỗ nhỏ nhất làm chủ phòng (tin `host`), thay vì đóng phòng; chỉnh bằng `--host-grace`.
 - Nhật ký chơi chung ghi theo từng bé: số người, phiên bản bảng cân bằng đội, số lần ngã / được đỡ dậy / đỡ bạn / Giúp / rớt mạng.
 
 ## [0.3.0] · 2026-11-22

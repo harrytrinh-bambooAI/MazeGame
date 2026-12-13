@@ -10,6 +10,7 @@ export interface LanServerOptions {
   host?: string;
   dist?: string;
   graceMs?: number;
+  hostGraceMs?: number;
   heartbeatMs?: number;
   maxPayload?: number;
   rateBurst?: number;

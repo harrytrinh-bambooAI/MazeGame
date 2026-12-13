@@ -86,6 +86,11 @@ export class LanConnection {
     this.dial();
   }
 
+  /** Đổi thời gian tự nối lại (vd. giữa ván: bằng thời gian relay giữ chỗ, để máy rớt lâu vẫn tự về đội). */
+  setGraceMs(ms: number): void {
+    this.o.graceMs = ms;
+  }
+
   /** Nhớ thông tin giữ chỗ (gọi khi nhận created/joined) để nối lại được. */
   setCredentials(c: Credentials): void {
     this.creds = c;

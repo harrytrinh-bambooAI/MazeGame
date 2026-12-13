@@ -320,6 +320,50 @@ describe('đã bắt đầu, giữ chỗ, nối lại', () => {
     await b.t('closed', 1500);
     expect(srv.rooms.has(code)).toBe(false);
   });
+  it('chuyển quyền chủ phòng: host rớt giữa ván quá hostGraceMs → chỗ nhỏ nhất còn nối làm host; host cũ vào lại làm thành viên', async () => {
+    await srv.close();
+    srv = await startLanServer({ port: 0, host: '127.0.0.1', graceMs: 1500, hostGraceMs: 150, listDebounceMs: 5 });
+    const { code, joined, h, a, b } = await started();
+    h.drop();
+    expect(await a.next((m) => m.t === 'away')).toMatchObject({ seat: 0, on: true });
+    expect(await a.t('host', 1500)).toMatchObject({ seat: 1 });
+    expect(await b.t('host', 1500)).toMatchObject({ seat: 1 });
+    expect(srv.rooms.has(code)).toBe(true);
+    // host mới nhận tin của các bạn; khóa phòng là quyền của host mới
+    b.send({ t: 'm', to: 1, d: { k: 'need' } });
+    expect((await a.t('m')).from).toBe(2);
+    // host cũ nối lại bằng token cũ → vào như thành viên (host = 1)
+    const h2 = await connect();
+    h2.send({ t: 'rejoin', code, seat: 0, token: joined[0]!.token });
+    expect(await h2.t('joined')).toMatchObject({ seat: 0, host: 1, locked: true });
+    expect(await a.next((m) => m.t === 'away' && !m.on)).toMatchObject({ seat: 0 });
+    // host mới rớt → lại chuyển cho chỗ nhỏ nhất còn nối (chỗ 0)
+    a.drop();
+    expect(await h2.t('host', 1500)).toMatchObject({ seat: 0 });
+  });
+  it('chuyển quyền: không còn ai nối thì đóng phòng như cũ (hostLeft)', async () => {
+    await srv.close();
+    srv = await startLanServer({ port: 0, host: '127.0.0.1', graceMs: 1500, hostGraceMs: 150, listDebounceMs: 5 });
+    const { code, joined, h, a, b } = await started();
+    a.drop();
+    b.drop();
+    await new Promise((r) => setTimeout(r, 50));
+    h.drop();
+    await new Promise((r) => setTimeout(r, 400));
+    expect(srv.rooms.has(code)).toBe(false);
+    const late = await connect();
+    late.send({ t: 'rejoin', code, seat: 1, token: joined[1]!.token });
+    expect((await late.t('err')).c).toBe('nocode');
+  });
+  it('ở sảnh (chưa bắt đầu) host rớt quá ân hạn vẫn đóng phòng, không chuyển quyền', async () => {
+    await srv.close();
+    srv = await startLanServer({ port: 0, host: '127.0.0.1', graceMs: 300, hostGraceMs: 100, listDebounceMs: 5 });
+    const { code, members } = await makeRoom(2);
+    members[0]!.drop();
+    await members[1]!.t('hostLeft', 1500);
+    expect(members[1]!.inbox.some((m) => m.t === 'host')).toBe(false);
+    expect(srv.rooms.has(code)).toBe(false);
+  });
   it('phòng trống hết ân hạn thì biến mất', async () => {
     const { code, members } = await makeRoom(1);
     members[0]!.drop();

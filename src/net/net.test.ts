@@ -95,6 +95,17 @@ describe('room state machine', () => {
     expect(apply(v, server({ t: 'hostLeft' })).closeReason).toBe('host');
     expect(apply(v, server({ t: 'closed', why: 'other' })).closeReason).toBe('other');
   });
+  it('chuyển quyền chủ phòng (tin host): đổi host, sau đó chỉ nghe start từ host mới; phòng đã đóng thì bỏ qua', () => {
+    let v = apply(initialRoom(), server({ t: 'joined', v: 1, code: '4827', seat: 1, token: 't', host: 0, members: [{ seat: 0, away: false }, { seat: 1, away: false }, { seat: 2, away: false }], locked: false, max: 3 }), m(0, { k: 'start', party: [0, 1, 2] }));
+    expect(parseServerMsg(JSON.stringify({ t: 'host', seat: 1 }))).toEqual({ t: 'host', seat: 1 });
+    expect(parseServerMsg(JSON.stringify({ t: 'host', seat: 7 }))).toBeNull();
+    v = apply(v, server({ t: 'away', seat: 0, on: true }), server({ t: 'host', seat: 1 }));
+    expect(v.host).toBe(1);
+    expect(v.phase).toBe('started');
+    expect(v.party).toEqual([0, 1, 2]);
+    const closed = apply(v, server({ t: 'closed', why: 'host' }));
+    expect(apply(closed, server({ t: 'host', seat: 2 }))).toBe(closed);
+  });
   it('rejoin vào phòng đã khóa → phase started', () => {
     const v = apply(initialRoom(), server({ t: 'joined', v: 1, code: '4827', seat: 2, token: 't', host: 0, members: [{ seat: 0, away: false }, { seat: 2, away: false }], locked: true, max: 3 }));
     expect(v.phase).toBe('started');

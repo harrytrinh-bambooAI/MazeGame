@@ -154,6 +154,8 @@ export const ServerMsg = z.discriminatedUnion('t', [
   z.object({ t: z.literal('leave'), seat: Seat }),
   z.object({ t: z.literal('away'), seat: Seat, on: z.boolean() }),
   z.object({ t: z.literal('hostLeft') }),
+  /** Chủ phòng rớt giữa ván quá ân hạn: chỗ `seat` (bạn còn nối, chỗ nhỏ nhất) làm chủ phòng mới. */
+  z.object({ t: z.literal('host'), seat: Seat }),
   z.object({ t: z.literal('closed'), why: z.string().max(16) }),
   z.object({ t: z.literal('err'), c: ErrCode }),
   z.object({ t: z.literal('pong'), c: z.number(), s: z.number() }),

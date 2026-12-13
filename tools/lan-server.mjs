@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Máy chủ LAN một lệnh: phục vụ dist/ qua HTTP (như `vite preview`) + WebSocket /lan làm "relay" ghép phòng.
 // Chỉ chuyển tiếp tin giữa các thành viên: KHÔNG chạy game, KHÔNG lưu gì, KHÔNG ghi nội dung tin (xem Docs/platform/MULTIPLAYER.md).
-// Chạy: npm run lan [-- --port 4174 --dist dist]
+// Chạy: npm run lan [-- --port 4174 --dist dist --host-grace 15]
 import { createServer } from 'node:http';
 import { randomBytes, randomInt } from 'node:crypto';
 import { createReadStream } from 'node:fs';
@@ -22,6 +22,11 @@ const DEFAULTS = {
   dist: 'dist',
   /** Thời gian giữ chỗ khi một thành viên rớt mạng (điện thoại ngủ, mở lại PWA, Wi-Fi chập chờn) trước khi coi là rời phòng: 2,5 phút. */
   graceMs: 150_000,
+  /**
+   * Chủ phòng rớt GIỮA VÁN quá ngần này → chuyển quyền chủ phòng cho bạn còn nối có chỗ nhỏ nhất (tin `host`), cả đội chơi tiếp.
+   * Chủ phòng cũ thành thành viên thường, chỗ vẫn giữ tới hết `graceMs` kể từ lúc rớt. Ở sảnh (chưa bắt đầu) vẫn như cũ: hết `graceMs` → đóng phòng.
+   */
+  hostGraceMs: 15_000,
   heartbeatMs: 10_000,
   maxPayload: 16 * 1024,
   /** Giới hạn mỗi phòng: xô token (dung lượng, tin/giây). 3 người × (input 60Hz + trạng thái 20Hz) ≈ 250/s → dư gấp 2. */
@@ -252,8 +257,24 @@ export async function startLanServer(options = {}) {
     if (room.closed) return;
     // Giữ chỗ trong thời gian ân hạn; báo "đang mất sóng" cho các bạn.
     broadcast(room, { t: 'away', seat: m.seat, on: true });
-    m.timer = setTimeout(() => dropMember(room, m.seat), o.graceMs);
+    m.lostAt = now();
+    if (room.locked && m.seat === room.hostSeat && o.hostGraceMs < o.graceMs) m.timer = setTimeout(() => migrateHost(room, m.seat), o.hostGraceMs);
+    else m.timer = setTimeout(() => dropMember(room, m.seat), o.graceMs);
     m.timer.unref?.();
+  }
+
+  /** Chủ phòng rớt giữa ván quá `hostGraceMs`: bạn còn nối có chỗ nhỏ nhất làm chủ phòng; không còn ai nối → đóng phòng như cũ. */
+  function migrateHost(room, oldSeat) {
+    const old = room.members.get(oldSeat);
+    if (!old || old.ws || room.closed || room.hostSeat !== oldSeat) return;
+    const next = [...room.members.values()].filter((x) => x.seat !== oldSeat && x.ws).sort((a, b) => a.seat - b.seat)[0];
+    if (!next) return dropMember(room, oldSeat);
+    room.hostSeat = next.seat;
+    broadcast(room, { t: 'host', seat: next.seat });
+    // Chủ phòng cũ giờ là thành viên thường: vẫn giữ chỗ (token cũ) tới hết ân hạn tính từ lúc rớt.
+    const left = Math.max(0, o.graceMs - (now() - (old.lostAt ?? now())));
+    old.timer = setTimeout(() => dropMember(room, oldSeat), left);
+    old.timer.unref?.();
   }
 
   function attach(ws, room, seat) {
@@ -475,6 +496,7 @@ function parseArgs(argv) {
     if (key === 'port') out.port = Number(val);
     else if (key === 'dist') out.dist = val;
     else if (key === 'host') out.host = val;
+    else if (key === 'host-grace') out.hostGraceMs = Math.round(Number(val) * 1000);
   }
   return out;
 }
@@ -487,6 +509,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await stat(join(dist, 'index.html'));
   } catch {
     console.error(`Không thấy ${join(dist, 'index.html')} — chạy "npm run build" trước (hoặc --dist <thư mục>).`);
+    process.exit(1);
+  }
+  if (args.hostGraceMs !== undefined && !(Number.isFinite(args.hostGraceMs) && args.hostGraceMs >= 1000)) {
+    console.error('--host-grace <giây> không hợp lệ (≥ 1)');
     process.exit(1);
   }
   if (args.port !== undefined && !(Number.isInteger(args.port) && args.port >= 0 && args.port < 65536)) {

@@ -80,6 +80,8 @@ export class FakeNetwork {
   down = false;
   serverTime = 1_000_000;
   graceMs = 150_000;
+  /** Như relay thật: chủ phòng rớt giữa ván quá ngần này → chuyển quyền cho bạn còn nối có chỗ nhỏ nhất. */
+  hostGraceMs = 15_000;
   private codeSeq = 0;
 
   private list() {
@@ -118,7 +120,18 @@ export class FakeNetwork {
     if (!m || m.sock !== s) return;
     m.sock = null;
     this.bcast(r, { t: 'away', seat: m.seat, on: true });
-    m.timer = setTimeout(() => this.drop(r, m.seat), this.graceMs);
+    if (r.locked && m.seat === r.host && this.hostGraceMs < this.graceMs) m.timer = setTimeout(() => this.migrate(r, m.seat), this.hostGraceMs);
+    else m.timer = setTimeout(() => this.drop(r, m.seat), this.graceMs);
+  }
+
+  private migrate(r: FRoom, old: number) {
+    const m = r.members.get(old);
+    if (!m || m.sock || r.host !== old || !this.rooms.has(r.code)) return;
+    const next = [...r.members.values()].filter((x) => x.seat !== old && x.sock).sort((a, b) => a.seat - b.seat)[0];
+    if (!next) return this.drop(r, old);
+    r.host = next.seat;
+    this.bcast(r, { t: 'host', seat: next.seat });
+    m.timer = setTimeout(() => this.drop(r, old), Math.max(0, this.graceMs - this.hostGraceMs));
   }
 
   private drop(r: FRoom, seat: number) {

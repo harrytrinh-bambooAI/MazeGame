@@ -94,6 +94,9 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
       return upd(v, msg.seat, (m) => ({ ...m, away: msg.on, ready: msg.on && v.phase === 'lobby' ? false : m.ready }));
     case 'hostLeft':
       return { ...v, phase: 'closed', closeReason: 'host' };
+    case 'host':
+      // Chuyển quyền chủ phòng giữa ván (relay chọn bạn còn nối có chỗ nhỏ nhất).
+      return v.phase === 'closed' ? v : { ...v, host: msg.seat };
     case 'closed':
       return v.phase === 'closed' ? v : { ...v, phase: 'closed', closeReason: msg.why === 'host' ? 'host' : msg.why === 'other' ? 'other' : 'server' };
     case 'err': {
