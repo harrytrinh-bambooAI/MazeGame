@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import type { App } from '@/app/App';
 import { speech } from '@/app/speech';
 import { Music } from './Music';
-import type { MusicMood } from './musicSelect';
+import type { MusicMood, MusicPick } from './musicSelect';
 import { Sfx } from './Sfx';
 
 export class AudioDirector {
@@ -11,6 +11,10 @@ export class AudioDirector {
   /** Nhạc mê cung do MazeScene đặt (rừng ngày/đêm, boss). */
   mazeTrack = 'forest_day';
   mazeMood: MusicMood = { phase: 1, night: false };
+  /** Hook test (`__mca.setMusicPhase`): pha ép — MazeScene không đổi bài/tâm trạng cho tới khi trả về null. */
+  forced: MusicPick | null = null;
+  /** Thời gian crossfade của lần đổi bài mê cung gần nhất (hook test đọc). */
+  lastFadeMs = 0;
 
   constructor(
     game: Phaser.Game,
@@ -46,14 +50,30 @@ export class AudioDirector {
 
   /** GĐ boss / ngày-đêm của trận → lớp nhạc boss (PD-455). */
   setMazeMood(mood: MusicMood) {
+    if (this.forced) return;
     this.mazeMood = mood;
     this.music?.setMood(mood);
   }
 
   setMazeTrack(track: string, fadeMs = 8000) {
-    if (this.mazeTrack === track) return;
+    if (this.forced || this.mazeTrack === track) return;
     this.mazeTrack = track;
+    this.lastFadeMs = fadeMs;
     this.pick(fadeMs);
+  }
+
+  /** Chỉ hook test: ép bài/tâm trạng mê cung (null = trả quyền chọn nhạc cho MazeScene ở khung kế tiếp). */
+  force(pick: MusicPick | null) {
+    this.forced = null;
+    if (!pick) return;
+    this.setMazeMood(pick.mood);
+    this.setMazeTrack(pick.track, pick.fadeMs);
+    this.forced = pick;
+  }
+
+  /** Bài đang phát thật (null = chưa mở khoá âm thanh hoặc đã dừng). */
+  get playing(): string | null {
+    return this.music?.current ?? null;
   }
 
   private pick(fadeMs = 1500) {

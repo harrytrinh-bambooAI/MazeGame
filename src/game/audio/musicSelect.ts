@@ -54,6 +54,16 @@ export function pickMazeMusic(i: MusicInput): MusicPick {
   return { track: regionTrackFor(i.regionId, i.night), fadeMs: inBoss ? BOSS_EXIT_FADE_MS : DAY_NIGHT_FADE_MS, mood: { phase: 1, night: false } };
 }
 
+/** Pha nhạc ép bằng hook test (`__mca.setMusicPhase`, chỉ dev/test). */
+export type ForcedMusicPhase = 'day' | 'night' | 'boss';
+
+/** Bài + crossfade cho pha ép của vùng — cùng bài/cùng thời gian chuyển như khi chơi thật (ngày ↔ đêm 8 s, vào boss 1,5 s). */
+export function forcedMazeMusic(regionId: string, phase: ForcedMusicPhase, fadeMs?: number): MusicPick {
+  const mood: MusicMood = { phase: 1, night: false };
+  if (phase === 'boss') return { track: bossTrackFor(regionId), fadeMs: fadeMs ?? BOSS_FADE_MS, mood };
+  return { track: regionTrackFor(regionId, phase === 'night'), fadeMs: fadeMs ?? DAY_NIGHT_FADE_MS, mood };
+}
+
 /** Lớp nào của bài đang bật theo tâm trạng (GĐ boss, ngày/đêm của trận). */
 export function activeLayers(trackId: string, mood: MusicMood) {
   return (TRACKS[trackId]?.layers ?? []).filter((l) => l.phases.includes(mood.phase) && (!l.sky || (l.sky === 'night') === mood.night));

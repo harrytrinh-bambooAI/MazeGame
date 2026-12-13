@@ -9,6 +9,9 @@ import type { HeroInput } from '@/sim/types';
 import { raceObjective, type HudScene } from '../scenes/HudScene';
 import { KEY_SPRITE } from '../view/LevelView';
 import type { MazeScene } from '../scenes/MazeScene';
+import type { AudioDirector } from '../audio/AudioDirector';
+import { forcedMazeMusic, type ForcedMusicPhase } from '../audio/musicSelect';
+import { TRACKS } from '../audio/tracks';
 
 export interface TestHooks {
   app: App;
@@ -65,6 +68,19 @@ export interface TestHooks {
   mapDump(): MapDump | null;
   /** Đặt máu boss theo tỉ lệ máu tối đa (test đổi pha: pha đổi ở đòn trúng kế tiếp). */
   bossHp(ratio: number): boolean;
+  /** Ép pha nhạc của vùng hiện tại ('day' | 'night' | 'boss'; null = trả về chọn nhạc tự động). `fadeMs` mặc định như game (ngày ↔ đêm 8000, boss 1500). Null nếu chưa ở mê cung. */
+  setMusicPhase(phase: ForcedMusicPhase | null, fadeMs?: number): MusicState | null;
+  /** Nhạc mê cung hiện tại: bài, BPM, crossfade lần đổi gần nhất, có đang ép không, bài đang phát thật. */
+  music(): MusicState | null;
+}
+
+export interface MusicState {
+  track: string;
+  bpm: number | null;
+  fadeMs: number;
+  forced: ForcedMusicPhase | null;
+  /** Bài WebAudio đang phát (null = chưa có thao tác mở khoá âm thanh). */
+  playing: string | null;
 }
 
 declare global {
@@ -85,6 +101,13 @@ export function installTestHooks(app: App, game: Phaser.Game) {
   const botStep = () => {
     const m = maze();
     if (m && bot) m.input2.override = bot.input();
+  };
+  const audio = () => game.registry.get('audio') as AudioDirector | undefined;
+  let forcedPhase: ForcedMusicPhase | null = null;
+  const musicState = (): MusicState | null => {
+    const a = audio();
+    if (!a) return null;
+    return { track: a.mazeTrack, bpm: TRACKS[a.mazeTrack]?.bpm ?? null, fadeMs: a.lastFadeMs, forced: a.forced ? forcedPhase : null, playing: a.playing };
   };
   window.__mca = {
     app,
@@ -267,6 +290,21 @@ export function installTestHooks(app: App, game: Phaser.Game) {
       b.hp = Math.max(1, Math.round(b.maxHp * Math.min(1, Math.max(0, ratio))));
       return true;
     },
+    setMusicPhase: (phase, fadeMs) => {
+      const a = audio();
+      const m = maze();
+      if (!a) return null;
+      if (phase === null) {
+        forcedPhase = null;
+        a.force(null);
+        return musicState();
+      }
+      if (!m) return null;
+      forcedPhase = phase;
+      a.force(forcedMazeMusic(m.world.level.regionId, phase, fadeMs));
+      return musicState();
+    },
+    music: () => musicState(),
     partyDrop: (holdMs = 0) => {
       const conn = app.party?.session.conn as unknown as { ws?: WebSocket | null; opts: { WebSocketCtor: new (url: string) => WebSocket } } | undefined;
       if (!conn) return;
