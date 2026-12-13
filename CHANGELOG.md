@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm thử: chạy thêm 83 test case tự động của các lô mới (47 đạt, 33 lỗi đã biết); tỉ lệ đã test đạt 73,6%, vượt mục tiêu 70%.
 - Kiểm thử: thêm 24 lỗi tìm được nhờ test tự động Đầm, Thành Cổ, Lâu Đài, làng vào bảng lỗi (1 nặng: rồng không ra đòn quật đuôi).
 - Tài liệu: PO chốt 6 mốc thời gian báo trước đòn quái theo game (giữ nguyên dấu vân tay mô phỏng).
 - Nội bộ: danh sách vùng có trần đòn boss (Đầm, Thành Cổ, Lâu Đài) chuyển sang dữ liệu vùng; cách chơi không đổi.
