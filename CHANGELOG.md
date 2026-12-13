@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Lâu Đài (hình): Long Vuốt Thép có dáng riêng thép xanh vuốt vàng, nhún 4 nhịp trước khi vồ, để lại vệt cào khi trượt, lúc quay đầu hiện vòng ngắm cyan + mũi tên vàng "đánh ngay"; cầu trăng có vệt và quầng (đêm sáng hơn), miệng rồng sáng dần khi sắp phun; gương đặt lại có vòng vàng co về + mũi tên quay lại. Giảm chuyển động: hình đứng yên, không nhấp nháy.
 - Lâu Đài: thêm quái Long Vuốt Thép (nhún rồi lao vồ, trượt thêm rồi quay đầu — lúc đó đánh được); Long Phun giờ phun cầu trăng bay chậm, ban đêm sáng hơn, chạm tường thì vỡ; độ Khó ban ngày rồng chạy nhanh hơn, vồ xa hơn; gương xoay có thể bấm đặt lại để thử lại; mật mã cổ Trung bình ghép đủ 3 biểu tượng.
 - Lâu Đài: sửa gợi ý đĩa Nhật/Nguyệt có lúc không hiện khi bé bị cửa nguyệt chặn hết lối (bé/bot đứng mãi một chỗ).
 - QC: cập nhật kịch bản kiểm thử theo các quyết định mới (tia ngắm 1,0 s, Ốc Vít, ray xe mỏ, quầng trăng) và thêm ca kiểm Rừng Khó an toàn cho bé.
