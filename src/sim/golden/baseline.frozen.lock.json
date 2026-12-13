@@ -1,0 +1,21 @@
+{
+ "pd": "PD-418",
+ "note": "Khoá baseline kịch bản frozen (Rừng/Làng/lõi). KHÔNG sửa tay. Đổi được chỉ khi Harry duyệt baseline mới.",
+ "algo": "sha256(JSON.stringify(baseline[id]))",
+ "ids": {
+  "forest-gen-guardian-bot": "bedc6ac5675f4f4cb7a95ac3fbd5564d294b5a529e4257da985e26726c1a5f65",
+  "forest-gen-ranger-bot-drone": "a47d929b68f3f48c8a6f0010bfc729aa6d35fbf858319c445aa77d8d715cdfc4",
+  "forest-gen-mage-bot-fox": "e078a1d0b7479a56e7689f16563657bda36cfa708516e25640d4bb074391de25",
+  "forest-gen-guardian-script-turtle": "3011cbebc6958c77c18a3bfc64fb40157d8199a97a93aec1dc25d310ca3d13e3",
+  "forest-gen-ranger-script-weak-death": "7da0384192b239190d24d7d6d16e0c30b54e3b02f362e747f633de239279a986",
+  "forest-hand-guardian-bot": "300a158a7d1dad3c298f4768aa3cb80a16a83fff51b353157ac3de98d68da56d",
+  "village-script": "dc2b7ffaf8b44181d229d9d2db0991c4d7c448ebe1d09587ee5324594eea7669",
+  "boss-forest-guardian": "e1a8ec50c6fd9db8aa6c9c1b065c5e80612c308e6a3ed9c8172f8cb50c580206",
+  "boss-forest-ranger-drone": "ac49033796b40b1e6b4c5a1a53b3cd54dbebfd49a82cfe7078e61e322f1f5d41",
+  "boss-forest-weak-death": "5582b3c97c982673382a9603793da97bc5469917e95617487045a95282fda924",
+  "boss-forest-weak-script": "fb2d7558dcb84dae06be1d19bc244628dca9f52d7447b675599648cf4667ff9e",
+  "boss-forest-veryhard-guardian": "6757c8115696985e6757af482d0fe12b04fc5215bfe0d59b8427e0baa6ae4188",
+  "forest-story-escort-bot": "a04ef2d41b36cb948a0a43df9e3bad8a4516ac84d501fdfc3fbe1701f6da0a44",
+  "forest-story-spawner-bot": "0f75e9e86ca945bd18f90703938405c47142e7fb268a4517e73118b5e1587a08"
+ }
+}
