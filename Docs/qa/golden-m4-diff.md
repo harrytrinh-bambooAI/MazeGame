@@ -185,9 +185,23 @@ Lý do / story đã duyệt / Ben soát / dòng PD: S4-a Mason (FE-3) · US-M4GE
 
 Lý do / story đã duyệt / Ben soát / dòng PD: S4-a Mason (FE-3) · lần 2 (thay số của mục 20:08 cho 2 kịch bản gen; citadel-story-escort-bot giữ mục 20:08) — sửa Khiên Bánh Răng kẹt (khiên hướng về Bé khi đuổi, húc tại chỗ khi Bé đứng chạm khiên) sau khi bot mage enemyAttacks.test kẹt 15 phút · Ben soát: ✅ 20:55 — lần 2 chỉ đổi hành vi Khiên (quay về Bé khi đuổi, húc tại chỗ khi chạm), mốc lệch đầu 8 / 31 sau khi gặp Khiên; escort-bot giữ mục 20:08 · dòng PD: PD-438
 
+## 2026-12-13 20:51 · golden:update-m4 boss-castle-ranger boss-castle-guardian-hard
+
+- `boss-castle-ranger`: 3 trường đổi
+  - hashes: 60 mốc → 60 mốc, lệch 59 mốc, đầu tiên mốc 1
+  - final: bcacddb7 → e4ec1a16
+  - summary.events.bossFx: 51 → 52
+- `boss-castle-guardian-hard`: 3 trường đổi
+  - hashes: 60 mốc → 60 mốc, lệch 59 mốc, đầu tiên mốc 1
+  - final: 91d836ef → 880b37f6
+  - summary.events.bossFx: 65 → 66
+
+Lý do / story đã duyệt / Ben soát / dòng PD: S5-b US-M4CASTLE-16 (nón Hơi Thở giữ 0,8 s, BUG-L7-01: vùng cam còn 0,8 s nên bot né khác → lệch từ mốc 1) + US-M4CASTLE-19 (thanh tẩy: +1 bossFx `pillar_lit` Đèn Trụ cuối thắp); số khung không đổi, frozen không đổi · Ben soát: _(chờ)_ · PD: _(chờ)_
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.08 | 2026-12-13 | Mục S5-b boss-castle-ranger + boss-castle-guardian-hard (nón hơi thở giữ 0,8 s, Đèn Trụ thắp; CASTLE-16/19) | Sven (FE-4) |
 | v1.07 | 2026-12-13 | Gộp S4-a: điền "Ben soát" + PD-438 cho 2 mục citadel (20:08, 20:36) | Ben (TL-1) |
 | v1.06 | 2026-12-13 | + mục citadel ×3 rồi ×2 lần 2 (S4-a quái Thành Cổ GEAR-09/10/11/13/14) | Mason (FE-3) |
 | v1.05 | 2026-12-13 | Gộp S3-b: điền "Ben soát" + PD-437 cho mục boss-swamp-mage | Ben (TL-1) |

@@ -100,8 +100,8 @@ describe('Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy', (
     expect(cover.hero.hp).toBe(hp);
   });
 
-  // BUG? AC-M4CASTLE-16-1 "nón giữ 0,8 s": sát thương chỉ tính một lần lúc nổ; bước vào nón 0,4 s sau không mất máu.
-  it.fails('TC-M4CASTLE-16-1 · BUG? nón hơi thở giữ 0,8 s (bước vào nón 0,4 s sau lúc phun vẫn trúng)', () => {
+  // Đã sửa BUG-L7-01 (trước: it.fails, S5-b): AC-M4CASTLE-16-1 "nón giữ 0,8 s" — sát thương theo thời gian, không chỉ một lần lúc nổ.
+  it('TC-M4CASTLE-16-1 · BUG? nón hơi thở giữ 0,8 s (bước vào nón 0,4 s sau lúc phun vẫn trúng)', () => {
     const w = world();
     const b = pub(w);
     b.set('recover', 0, 60_000);
@@ -115,6 +115,41 @@ describe('Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy', (
     put(w, inCone);
     for (let i = 0; i < 6; i++) w.step(NO);
     expect(w.hero.hp).toBeLessThan(hp);
+  });
+
+  it('TC-M4CASTLE-16-1 · nón hơi thở hết cháy sau 0,8 s: bước vào nón 0,9 s sau lúc phun không trúng; cột vẫn chặn lúc nón giữ', () => {
+    const w = world();
+    const b = pub(w);
+    b.set('recover', 0, 60_000);
+    const inCone = { x: b.pos.x, y: b.pos.y + 4 * TILE };
+    put(w, inCone);
+    const cone = cast(w, 'breath');
+    // Vùng cam còn thêm 0,8 s sau lúc phun (báo 1,0 s + giữ 0,8 s).
+    expect(cone[0]!.ms).toBeGreaterThanOrEqual(1000 + 800 - 1e-6);
+    put(w, { x: b.pos.x + 4 * TILE, y: b.pos.y - 2 * TILE });
+    fire(w);
+    const fx = w.drainEvents().filter((e) => e.type === 'bossFx' && e.fx === 'breath');
+    expect(fx).toHaveLength(1);
+    const hp = (w.hero.hp = w.hero.maxHp);
+    for (let i = 0; i < 54; i++) w.step(NO); // 0,9 s
+    put(w, inCone);
+    for (let i = 0; i < 6; i++) w.step(NO);
+    expect(w.hero.hp).toBe(hp);
+    expect(b.state).toBe('open'); // vẫn đang cúi đầu xả nhiệt (2,0 s)
+    // Nấp cột trong lúc nón giữ: không trúng.
+    const cover = world();
+    const c = pub(cover);
+    c.set('recover', 0, 60_000);
+    c.pos = tc(11, 4);
+    c.prev = { ...c.pos };
+    const behind = { x: tc(16, 4).x - 0.3 * TILE, y: tc(16, 4).y };
+    put(cover, { x: c.pos.x + 4 * TILE, y: c.pos.y + 3 * TILE });
+    c.begin(cover, 'breath', 1, 0);
+    fire(cover);
+    const hp2 = (cover.hero.hp = cover.hero.maxHp);
+    put(cover, behind);
+    for (let i = 0; i < 30; i++) cover.step(NO);
+    expect(cover.hero.hp).toBe(hp2);
   });
 
   it.each(CLASSES)('TC-M4CASTLE-16-2 · GĐ1 (%s): sau Hơi Thở rồng cúi đầu xả nhiệt 2,0 s (lõi lộ)', (cls) => {
@@ -153,11 +188,11 @@ describe('Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy', (
     expect(w.hero.hp).toBeLessThan(hp);
   });
 
-  // BUG? PD-410: mọi đòn boss báo ≥ 1,0 s; code Quật Đuôi báo max(800, telegraphMs − 100) = 900 ms. AC-M4CASTLE-16-2 ghi 0,8 s → cần PO chốt.
-  it.fails('TC-M4CASTLE-16-2 · BUG? PD-410: Quật Đuôi báo trước ≥ 1,0 s', () => {
+  // BUG-L7-03 đóng theo PD-416 (S5-b): sửa AC theo game — Quật Đuôi báo 0,9 s (ngoại lệ luật ≥ 1,0 s, đúng sàn 0,9 s). Trước: it.fails "≥ 1,0 s".
+  it('TC-M4CASTLE-16-2 · PD-416: Quật Đuôi báo trước 0,9 s', () => {
     const { tail } = tailFromBehind();
     expect(tail[0]!.shape).toMatchObject({ arcDeg: 140 });
-    expect(tail[0]!.ms).toBeGreaterThanOrEqual(1000);
+    expect(tail[0]!.ms).toBeCloseTo(900, 6);
   });
 
   it.each(CLASSES)('TC-M4CASTLE-17-1 · GĐ2 ban ngày (%s): Bổ Nhào 3 điểm, mỗi điểm vòng cam báo 1,0 s; sau lần thứ 3 vuốt cắm sàn 3,0 s', (cls) => {
@@ -296,5 +331,27 @@ describe('Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy', (
       reached = t.includes('exitReached');
     }
     expect(reached).toBe(true);
+  });
+
+  it('TC-M4CASTLE-19-1 · thanh tẩy: Đèn Trụ cuối ở ngai tắt suốt trận, thắp lại khi rồng hạ (bossFx pillar_lit), mặt trời bừng (purifyTint #FFF4C2)', () => {
+    const w = world();
+    const b = pub(w);
+    expect(b.spec.purifyTint).toBe(0xfff4c2);
+    const exit = w.level.spawns.find((s) => s.kind === 'exit')!;
+    const pillar = () => b.props(w).filter((p) => p.kind === 'lamp' && p.x === (exit.tx + 0.5) * TILE && p.y === (exit.ty + 0.5) * TILE);
+    expect(pillar()).toHaveLength(1);
+    expect(pillar()[0]!.on).toBe(false);
+    toPhase(w, 3);
+    b.set('fallen', w.time, 60_000);
+    b.hp = 1;
+    w.drainEvents();
+    for (let i = 0; i < 20 && b.alive; i++) b.takeHit(w, 9_999);
+    expect(b.alive).toBe(false);
+    const ev = w.drainEvents();
+    const lit = ev.find((e) => e.type === 'bossFx' && e.fx === 'pillar_lit');
+    expect(lit).toMatchObject({ x: (exit.tx + 0.5) * TILE, y: (exit.ty + 0.5) * TILE });
+    expect(ev.findIndex((e) => e === lit)).toBeLessThan(ev.findIndex((e) => e.type === 'bossDefeated'));
+    expect(pillar()[0]!.on).toBe(true);
+    expect(b.clip().name).toBe('defeat'); // phục xuống cúi chào
   });
 });

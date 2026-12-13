@@ -1,5 +1,5 @@
 # BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
-Phiên bản: v1.10 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1)
+Phiên bản: v1.11 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1)
 
 Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
 
@@ -134,9 +134,9 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 
 | Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
 |---|---|---|---|---|---|---|
-| BUG-L7-01 | Low | Lỗi code | Nón hơi thở Rồng chỉ tính sát thương một lần lúc nổ; AC: nón giữ 0,8 s, bước vào nón 0,4 s sau vẫn trúng | TC-M4CASTLE-16-1 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Mở · Dev |
-| BUG-L7-02 | High | Lỗi code | Rồng không bao giờ ra Quật Đuôi: PatternBoss.begin() gọi face() quay về phía bé TRƯỚC khi xét bé ở sau lưng, nên đòn vòng cung 140° sau lưng không bao giờ kích hoạt | TC-M4CASTLE-16-2 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Đã sửa (6b58d85, Hank) · chờ kiểm lại |
-| BUG-L7-03 | Low | Lệch AC | Quật Đuôi báo 900 ms (PD-410: mọi đòn boss ≥ 1,0 s), AC-M4CASTLE-16-2 ghi 0,8 s: sửa game hay sửa AC | TC-M4CASTLE-16-2 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Mở · cần PD |
+| BUG-L7-01 | Low | Lỗi code | Nón hơi thở Rồng chỉ tính sát thương một lần lúc nổ; AC: nón giữ 0,8 s, bước vào nón 0,4 s sau vẫn trúng | TC-M4CASTLE-16-1 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (S5-b, Sven: nón giữ 0,8 s, ai bước vào vẫn trúng; it.fails → it) |
+| BUG-L7-02 | High | Lỗi code | Rồng không bao giờ ra Quật Đuôi: PatternBoss.begin() gọi face() quay về phía bé TRƯỚC khi xét bé ở sau lưng, nên đòn vòng cung 140° sau lưng không bao giờ kích hoạt | TC-M4CASTLE-16-2 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (6b58d85, Hank; S5-b Sven chạy lại test xanh) |
+| BUG-L7-03 | Low | Lệch AC | Quật Đuôi báo 900 ms (PD-410: mọi đòn boss ≥ 1,0 s), AC-M4CASTLE-16-2 ghi 0,8 s: sửa game hay sửa AC | TC-M4CASTLE-16-2 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (PD-416: sửa AC theo game 0,9 s; S5-b Sven đổi test it.fails → it 0,9 s) |
 | BUG-L7-04 | Low | Lỗi code | Mật mã gương sau 2 vòng: gợi ý chỉ sáng gương kế tiếp trong tia (vế hintHard trùng m === next), không sáng gương gần bé nhất | TC-M4CASTLE-18-3 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Mở · Dev |
 | BUG-L7-05 | Low | Chưa làm | Khó + ban ngày: quái chưa nhanh hơn/vồ xa hơn (sim chỉ đổi mai Rùa Long theo ngày/đêm) | TC-M4CASTLE-14-1 (castleEnemies.test.ts) | test tự động Lô 7 · Mason | Backlog US |
 | BUG-L7-06 | Low | Chưa làm | Lâu Đài chưa có Long Vuốt Thép (nhún → dải cam 3 ô → lao vồ, trượt thêm 0,5 ô) | TC-M4CASTLE-09-2 (castleEnemies.test.ts) | test tự động Lô 7 · Mason | Backlog US |
@@ -156,6 +156,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.11 | 2026-12-13 | S5-b: BUG-L7-01, L7-02, L7-03 → Đã sửa, chờ QA | Sven (FE-4) |
 | v1.10 | 2026-12-13 | S4-a: BUG-L5-04..09 → Đã sửa, chờ QA | Mason (FE-3) |
 | v1.09 | 2026-12-13 | S3-b: BUG-L4-02, BUG-L4-03 → Đã sửa, chờ QA | Sven (FE-4) |
 | v1.08 | 2026-12-13 | Gộp S3-a: giữ trạng thái S2-c + S3-a | Ben (TL-1) |
