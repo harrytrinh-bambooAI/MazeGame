@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm thử: chạy lại 49 test case giao diện trên Chrome (42 đạt, 2 lỗi mới ở nhiệm vụ và nghề đánh xa); tỉ lệ đã test 78,7%.
 - Sửa lỗi: rồng Lâu Đài giờ quật đuôi khi bé đứng sau lưng (trước đây đòn này không bao giờ ra); báo trước giữ 0,9 s.
 - Kiểm thử: chạy 19 test case tự động của Lâu Đài và tiến trình (8 đạt, 9 lỗi đã biết); tỉ lệ đã test 76,6%.
 - Kiểm thử: chạy thêm 83 test case tự động của các lô mới (47 đạt, 33 lỗi đã biết); tỉ lệ đã test đạt 73,6%, vượt mục tiêu 70%.

@@ -135,7 +135,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 | Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
 |---|---|---|---|---|---|---|
 | BUG-L7-01 | Low | Lỗi code | Nón hơi thở Rồng chỉ tính sát thương một lần lúc nổ; AC: nón giữ 0,8 s, bước vào nón 0,4 s sau vẫn trúng | TC-M4CASTLE-16-1 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Mở · Dev |
-| BUG-L7-02 | High | Lỗi code | Rồng không bao giờ ra Quật Đuôi: PatternBoss.begin() gọi face() quay về phía bé TRƯỚC khi xét bé ở sau lưng, nên đòn vòng cung 140° sau lưng không bao giờ kích hoạt | TC-M4CASTLE-16-2 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Mở · Dev |
+| BUG-L7-02 | High | Lỗi code | Rồng không bao giờ ra Quật Đuôi: PatternBoss.begin() gọi face() quay về phía bé TRƯỚC khi xét bé ở sau lưng, nên đòn vòng cung 140° sau lưng không bao giờ kích hoạt | TC-M4CASTLE-16-2 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Đã sửa (6b58d85, Hank) · chờ kiểm lại |
 | BUG-L7-03 | Low | Lệch AC | Quật Đuôi báo 900 ms (PD-410: mọi đòn boss ≥ 1,0 s), AC-M4CASTLE-16-2 ghi 0,8 s: sửa game hay sửa AC | TC-M4CASTLE-16-2 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Mở · cần PD |
 | BUG-L7-04 | Low | Lỗi code | Mật mã gương sau 2 vòng: gợi ý chỉ sáng gương kế tiếp trong tia (vế hintHard trùng m === next), không sáng gương gần bé nhất | TC-M4CASTLE-18-3 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Mở · Dev |
 | BUG-L7-05 | Low | Chưa làm | Khó + ban ngày: quái chưa nhanh hơn/vồ xa hơn (sim chỉ đổi mai Rùa Long theo ngày/đêm) | TC-M4CASTLE-14-1 (castleEnemies.test.ts) | test tự động Lô 7 · Mason | Backlog US |
