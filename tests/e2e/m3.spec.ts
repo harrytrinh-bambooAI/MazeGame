@@ -53,7 +53,7 @@ for (const [classId, gender] of [['ranger', 'female'], ['mage', 'male']] as cons
       window.__mca!.autoplay(true);
       window.__mca!.speed(4);
     });
-    await expect(page.getByText('Hoàn thành', { exact: true })).toBeVisible({ timeout: 200_000 });
+    await expect(page.getByTestId('victory')).toBeVisible({ timeout: 200_000 });
     expect(errors).toEqual([]);
   });
 }
