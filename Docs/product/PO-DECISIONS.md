@@ -1,5 +1,5 @@
 # PO-DECISIONS · Mê Cung Ánh Sáng (vòng test 0.4.0)
-Phiên bản: v1.05 · 2026-12-13 · Mia (PO-1)
+Phiên bản: v1.06 · 2026-12-13 · Mia (PO-1); PD-418 Harry
 
 Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho trẻ 5–10 tuổi trước; không đổi n=1 và không tạo lại `src/sim/golden/*`; điểm nào "sửa game" đều ghi ảnh hưởng golden.
 
@@ -22,6 +22,7 @@ Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho t
 | PD-415 (TC-M4GEAR-16-1) | 2026-12-13 | Hiệp Sĩ Chém Quét: game 900 ms, AC 0,8 s (luật boss ≥ 1,0 s). | SỬA AC theo game: quạt 120° báo 0,9 s. Ngoại lệ luật boss ≥ 1,0 s, như Cua (PD-410): đúng sàn an toàn 0,9 s. | Đòi 1,0 s phải đổi hằng số sim và nguy cơ lệch golden n=1 (Hank bỏ PD-409/410 vì vậy); 0,9 s không dưới sàn. | Cao | BA: AC-M4GEAR-16-1 quạt 0,8 → 0,9 s, sóng tròn giữ 1,0 s (đã sửa). QC: TC đổi kỳ vọng 0,9 s. Dev: không làm. |
 | PD-416 (TC-M4CASTLE-16-2) | 2026-12-13 | Rồng Quật Đuôi: game 900 ms, AC 0,8 s. | SỬA AC theo game: vòng cung báo 0,9 s. Ngoại lệ luật boss ≥ 1,0 s (đúng sàn 0,9 s), cùng lý do PD-415. | Như PD-415: không đụng golden; không dưới sàn an toàn. | Cao | BA: AC-M4CASTLE-16-2 0,8 → 0,9 s (đã sửa). QC: TC đổi kỳ vọng 0,9 s. Dev: không làm. |
 | PD-417 (TC-M4SWAMP-16-1) | 2026-12-13 | Lốc Bào Tử: code nhảy 45°/đòn (bản rút gọn), AC quay liên tục 1 vòng/8 s. Chấp nhận hay sửa? | CHẤP NHẬN bản rút gọn: 2 dải chéo nhảy 45° mỗi đòn, mỗi bước báo cam rõ trước khi nhảy; AC sửa theo. Quay liên tục để dành, không làm đợt này. | Quay liên tục cần sửa sim, lệch golden n=1; nhảy từng bước có báo trước còn dễ cho trẻ đoán hơn quay liên tục. | Trung bình | BA: AC-M4SWAMP-16-1 sửa (đã sửa). QC: TC-M4SWAMP-16-1 đổi kỳ vọng nhảy 45°, có báo cam trước mỗi bước. Dev: không làm. |
+| PD-418 (golden M4) | 2026-12-13 | Làm 61 story M4 Dở/Chưa thì sim Vùng 2–5 đổi, 18/33 kịch bản golden chạy trên Vùng 2–5 — giữ luật "không tạo lại golden" thế nào? | **Phương án A (Harry chốt)**: tách golden — kịch bản Rừng/Làng/lõi (15) giữ nguyên từng bit; 18 kịch bản M4 (boss/gen/story ở mine, swamp, citadel, castle) là "baseline M4", chỉ tạo lại khi: story đã duyệt + báo cáo khác biệt (kịch bản nào, vì sao) + Ben soát + 1 dòng PD. Có công cụ chặn: đổi kịch bản cố định → test đỏ; lệnh tạo lại chỉ nhận mã M4. | Không có A thì ~40 story sim không làm được; B (cờ tắt) không cho trẻ chơi; C chỉ làm phần hình. | Cao (Harry) | Dev: dựng công cụ chặn golden (S0); mọi nhánh M4 kèm báo cáo khác biệt golden. CLAUDE.md sửa luật golden. |
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |

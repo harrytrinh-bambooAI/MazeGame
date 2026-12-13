@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Quyết định: cho phép cập nhật có kiểm soát dấu vân tay mô phỏng của Vùng 2–5 để làm tiếp nội dung các vùng này; Rừng và Làng giữ nguyên tuyệt đối.
 - Kiểm thử: chạy hết hàng đợi 68 test case giao diện tự động (67 đạt) cho điện thoại, giao diện, trẻ em, đường đua, phát hành; tỉ lệ đã test 87,9%.
 - Kiểm thử: chạy lại 49 test case giao diện trên Chrome (42 đạt, 2 lỗi mới ở nhiệm vụ và nghề đánh xa); tỉ lệ đã test 78,7%.
 - Sửa lỗi: rồng Lâu Đài giờ quật đuôi khi bé đứng sau lưng (trước đây đòn này không bao giờ ra); báo trước giữ 0,9 s.
