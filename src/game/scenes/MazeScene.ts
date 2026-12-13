@@ -1002,6 +1002,9 @@ export class MazeScene extends Phaser.Scene {
         } else if (ev.fx === 'mirror_turn') {
           fx.burst(ev.x, ev.y, 0x2de2ff, 12);
           sfx.key();
+        } else if (ev.fx === 'mirror_reset') {
+          fx.burst(ev.x, ev.y, 0xffd25a, 14);
+          sfx.door();
         } else if (ev.fx === 'mirror_reflect' && ev.dir) {
           const g = this.add.graphics().setDepth(DEPTH.fx);
           g.lineStyle(20, 0x2de2ff, 0.9).lineBetween(ev.x, ev.y, ev.x + ev.dir.x * (ev.radius ?? 300), ev.y + ev.dir.y * (ev.radius ?? 300));
@@ -1136,7 +1139,7 @@ export class MazeScene extends Phaser.Scene {
   private contextTutorials() {
     const near = this.world.nearbyInteractable();
     const map: Record<string, string> = {
-      bgap: 'bridge', bgap_fix: 'bridge', lmirror: 'lightchain', mlamp: 'fogLamp', rotor: 'rotor', node: 'sequence', spawner: 'spawner', anchor: 'anchor', hlever: 'pistonLever', rlever: 'rotroom', rreset: 'rotroom', mcart: 'minecart', mswitch: 'minecart', mreset: 'minecart',
+      bgap: 'bridge', bgap_fix: 'bridge', lmirror: 'lightchain', lmreset: 'lightchain', mlamp: 'fogLamp', rotor: 'rotor', node: 'sequence', spawner: 'spawner', anchor: 'anchor', hlever: 'pistonLever', rlever: 'rotroom', rreset: 'rotroom', mcart: 'minecart', mswitch: 'minecart', mreset: 'minecart',
     };
     if (near && map[near.kind]) this.app.tutorial(map[near.kind]!);
     const h = this.world.hero;

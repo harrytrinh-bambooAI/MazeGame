@@ -43,15 +43,44 @@ describe('Lô 7 · gương xoay Lâu Đài', () => {
     expect(c.gates.every((g) => w.grid.get(g.tx, g.ty) === Tile.Floor)).toBe(true);
   });
 
-  // BUG? AC-M4CASTLE-03-1: chưa có "nút đặt lại" riêng; cửa nắng đã mở là mở vĩnh viễn và gương đã mở cửa không nhận E nữa
-  // → không thể "đặt lại: mọi gương về hướng đầu, cửa liên kết đóng lại".
-  it.fails('TC-M4CASTLE-03-1 · BUG? sau khi gương đã mở cửa, bấm đặt lại: gương về hướng đầu và cửa liên kết đóng lại', () => {
-    const { c, press, gatesClosed, start } = castleWithMirror();
+  // AC-M4CASTLE-03-1 (S5-c): gương đã mở cửa, bấm E lần nữa = nút đặt lại (PD-423: không giới hạn lượt, không hồi chiêu).
+  it('TC-M4CASTLE-03-1 · sau khi gương đã mở cửa, bấm đặt lại: gương về hướng đầu và cửa liên kết đóng lại', () => {
+    const { w, c, press, gatesClosed, start } = castleWithMirror();
     for (let i = 0; i < 4 && !c.open; i++) press();
     expect(c.open).toBe(true);
+    expect(w.nearbyInteractable()?.kind ?? 'lmreset').toBe('lmreset');
     expect(press()).toBe(true); // đặt lại
     expect(c.dir).toBe(start);
     expect(c.open).toBe(false);
+    expect(gatesClosed()).toBe(true);
+  });
+
+  it('TC-M4CASTLE-03-1 · đặt lại 10 lần liên tiếp (PD-423): lần nào cũng xoay lại mở được; cửa không đóng đè lên bé đang đứng', () => {
+    const { w, c, press, gatesClosed, start } = castleWithMirror();
+    for (let k = 0; k < 10; k++) {
+      let turns = 0;
+      while (!c.open && turns < 4) {
+        press();
+        turns++;
+      }
+      expect(c.open).toBe(true);
+      expect(press()).toBe(true);
+      expect(c.dir).toBe(start);
+      expect(gatesClosed()).toBe(true);
+    }
+    // Bé đứng trên ô cửa lúc đặt lại: ô đó chờ, bé rời đi mới đóng.
+    for (let i = 0; i < 4 && !c.open; i++) press();
+    const g = c.gates[0]!;
+    const hero = w.hero;
+    const back = { ...hero.pos };
+    hero.pos = { x: (g.tx + 0.5) * 64, y: (g.ty + 0.5) * 64 };
+    hero.prev = { ...hero.pos };
+    press(); // `press` gọi thẳng interact với gương (không cần đứng cạnh)
+    expect(c.open).toBe(false);
+    expect(w.grid.get(g.tx, g.ty)).toBe(Tile.Floor);
+    hero.pos = back;
+    hero.prev = { ...back };
+    for (let i = 0; i < 3; i++) w.step({ mx: 0, my: 0, attack: false, interact: false });
     expect(gatesClosed()).toBe(true);
   });
 });

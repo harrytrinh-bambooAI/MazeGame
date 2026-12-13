@@ -142,8 +142,8 @@ export const REGION_MAZE_PARAMS: Record<string, MazeGenParams> = {
     chests: 7,
     enemyCellChance: 0.24,
     groupSize: [2, 4],
-    enemies: { long_giap: 4, long_phun: 3, long_khien: 2, xa_long: 1 },
-    elites: ['long_giap', 'long_phun', 'long_khien'],
+    enemies: { long_giap: 4, long_vuot: 2, long_phun: 3, long_khien: 2, xa_long: 1 }, // US-M4CASTLE-09: + Long Vuốt Thép
+    elites: ['long_giap', 'long_vuot', 'long_phun', 'long_khien'],
     trapChance: 0.25,
     obstacleChance: 0.45,
   },

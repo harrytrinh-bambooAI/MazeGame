@@ -241,7 +241,7 @@
     "attack": {"triggerTiles": 5, "telegraphMs": 1000, "activeMs": 100, "recoverMs": 2000, "cooldownMs": 2800, "knockback": 320, "radiusTiles": 1.3}
   },
   {
-    "id": "long_phun", "name": "Long Phun Tia Nguyệt", "regionId": "sun_moon_castle", "role": "ranged", "behavior": "beam", "atlas": "creep_long_phun", "tint": 13227775,
+    "id": "long_phun", "name": "Long Phun Nguyệt", "regionId": "sun_moon_castle", "role": "ranged", "behavior": "moon_orb", "atlas": "creep_long_phun", "tint": 13227775,
     "radius": 15,
     "speed": 55,
     "chaseSpeed": 80,
@@ -251,7 +251,20 @@
     "def": {"base": 1.6, "perLevel": 0.96},
     "exp": {"base": 38, "perLevel": 14.4},
     "gold": {"min": 2, "max": 6, "perLevel": 0.15},
-    "attack": {"triggerTiles": 6, "telegraphMs": 1000, "activeMs": 500, "recoverMs": 800, "cooldownMs": 2300, "projectileSpeed": 200, "projectileRadius": 8, "projectileRangeTiles": 8, "keepDistanceTiles": 4.5, "knockback": 220, "beamWidth": 34}
+    "attack": {"triggerTiles": 6, "telegraphMs": 1000, "activeMs": 500, "recoverMs": 800, "cooldownMs": 2300, "projectileSpeed": 150, "projectileRadius": 10, "projectileRangeTiles": 8, "keepDistanceTiles": 4.5, "knockback": 220}
+  },
+  {
+    "id": "long_vuot", "name": "Long Vuốt Thép", "regionId": "sun_moon_castle", "role": "melee", "behavior": "claw_pounce", "atlas": "creep_long_giap", "tint": 12632256,
+    "radius": 16,
+    "speed": 60,
+    "chaseSpeed": 105,
+    "sightTiles": 6,
+    "hp": {"base": 36.72, "perLevel": 11.9},
+    "atk": {"base": 47.22, "perLevel": 11.54},
+    "def": {"base": 3.2, "perLevel": 1.28},
+    "exp": {"base": 35, "perLevel": 14.4},
+    "gold": {"min": 2, "max": 5, "perLevel": 0.15},
+    "attack": {"triggerTiles": 3, "telegraphMs": 1000, "activeMs": 600, "recoverMs": 1600, "cooldownMs": 1800, "dashTiles": 3, "dashSpeed": 480, "hitRadius": 20, "knockback": 320}
   },
   {
     "id": "long_khien", "name": "Rùa Long", "regionId": "sun_moon_castle", "role": "shield", "behavior": "rammer", "atlas": "creep_long_khien", "tint": 16771496,

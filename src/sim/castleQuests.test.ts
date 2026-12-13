@@ -75,9 +75,20 @@ describe('Lô 7 · Giải mật mã cổ (cipher, Lâu Đài)', () => {
     expect(state(w, chest).revealed).toBe(true);
   });
 
-  // BUG? AC-M4CASTLE-20-1: Trung bình "ghép 3 biểu tượng"; quests.json `cipher.stages.medium[0].target` = 2.
-  it.fails('TC-M4CASTLE-20-1 · BUG? Trung bình ghép đúng 3 biểu tượng', () => {
-    expect(gen('cipher', 'medium').quests[0]!.target).toBe(3);
+  // AC-M4CASTLE-20-1 (S5-c, BUG-L7-09): Trung bình ghép đúng 3 biểu tượng; thu đủ 3 → phòng phụ (rương) hiện, thiếu thì chưa.
+  it('TC-M4CASTLE-20-1 · Trung bình ghép đúng 3 biểu tượng; đủ 3 mới mở phòng phụ', () => {
+    const { quests, w } = play('cipher', 'medium');
+    const [clue, chest] = quests as [QuestPlan, QuestPlan];
+    expect(clue.target).toBe(3);
+    const clues = stageSpawns(w.level, clue).filter((s) => s.kind === 'clue');
+    expect(clues).toHaveLength(3);
+    const types: string[] = [];
+    use(w, clues[0]!, types);
+    use(w, clues[1]!, types);
+    expect(state(w, chest).revealed).toBe(false);
+    use(w, clues[2]!, types);
+    expect(state(w, clue).progress).toBe(3);
+    expect(state(w, chest).revealed).toBe(true);
   });
 });
 

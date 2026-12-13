@@ -13,7 +13,7 @@ import { Grid, Tile } from './grid';
 import { World } from './world';
 
 const content = getContent();
-const NEW = ['golem_dam', 'tinh_the', 'nam_lao', 'nam_bao_tu', 'linh_cot', 'phao_banh_rang', 'long_giap', 'long_phun'] as const;
+const NEW = ['golem_dam', 'tinh_the', 'nam_lao', 'nam_bao_tu', 'linh_cot', 'phao_banh_rang', 'long_giap', 'long_phun', 'long_vuot'] as const;
 const STILL = { mx: 0, my: 0, attack: false, interact: false };
 
 /** Phòng boss của vùng (phòng rộng) bỏ boss → sân thử quái. */
@@ -53,7 +53,7 @@ describe('đòn riêng quái vùng 2–5', () => {
   it('mọi quái vùng 2–5 dùng hành vi đã đăng ký, đòn mới báo trước ≥ 0,9 s', () => {
     for (const id of NEW) {
       const d = content.enemies.get(id)!;
-      expect(['slam', 'saw', 'fan', 'rivet', 'lob', 'burrow', 'dive', 'beam']).toContain(d.behavior);
+      expect(['slam', 'saw', 'fan', 'rivet', 'lob', 'burrow', 'dive', 'beam', 'moon_orb', 'claw_pounce']).toContain(d.behavior);
       expect(d.attack.telegraphMs).toBeGreaterThanOrEqual(MIN_TELEGRAPH_MS);
     }
     const supports = [...content.enemies.values()].filter((d) => d.role === 'support');
