@@ -1,3 +1,6 @@
+// Thời lượng (đo 13/12, tải máy ~7): không treo, CHẬM ~15 phút cả tệp (48 ca tuần tự; Bot tìm đường ~95% thời gian):
+// Thành Cổ 16–32 s/ca, Lâu Đài 54–75 s/ca, vùng khác ≤ 9 s. Trần ngoài khi chạy QA nên ≥ 1200 s, hoặc lọc `-t "ở forest"`.
+// Mỗi ca có trần 25 phút sim (90 000 bước) nên luôn kết thúc; timeout 300 s của vitest không cắt được vòng lặp đồng bộ.
 // Hợp đồng ngẫu nhiên RQ01–RQ15 (Story bible v1.2 mục 10): mọi mẫu × độ khó × vùng của mẫu sinh được mê cung hợp lệ và bot làm xong.
 import { getContent, type QuestDifficulty } from '@/content';
 import { referenceHeroStats } from '@/domain/testing/heroes';
