@@ -1,6 +1,8 @@
 // BUG-A-06 / H-03: khung "MỤC TIÊU" ở mọi vùng ghi "chìa khóa hình lá" — chữ phải theo chìa của vùng (M4-REGIONS ô gạch & đạo cụ).
+// BUG-J-04: ⏱ Nhanh cần mục tiêu ngắn dạng icon.
 import { getContent } from '@/content';
 import { baseStats } from '@/domain/character/stats';
+import { quickObjective } from '@/domain/race';
 import { resolveLevel } from './resolveLevel';
 import { World } from './world';
 
@@ -26,5 +28,16 @@ describe('BUG-A-06 · mục tiêu chìa theo vùng', () => {
     const text = w!.mainObjective();
     expect(text).toContain(KEY[region]);
     if (region !== 'forest') expect(text).not.toContain('hình lá');
+  });
+});
+
+describe('BUG-J-04 · mục tiêu ngắn của ⏱ Nhanh', () => {
+  it('icon trước, ngắn, không câu dài', () => {
+    for (const [locked, keys] of [[1, 0], [1, 1], [0, 0]] as const) {
+      const t = quickObjective(locked, keys);
+      expect(t.length).toBeLessThanOrEqual(16);
+      expect(t).not.toContain('Tìm chìa');
+      expect(/^\p{Extended_Pictographic}/u.test(t)).toBe(true);
+    }
   });
 });

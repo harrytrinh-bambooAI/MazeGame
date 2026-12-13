@@ -148,6 +148,15 @@ for (const { w, h } of SIZES) {
       expect(await maze<number>(page, 'return m.world.grid.w;')).toBeLessThanOrEqual(21);
       await expect(page.getByTestId('race-clock')).toBeVisible();
       await expect(page.locator('.race-clock-bar')).toBeVisible();
+      // BUG-J-04: chỉ một đồng hồ (⏱ 3 phút), không thêm "Ngày · còn 5:00"; mục tiêu ngắn dạng icon.
+      await page.waitForTimeout(300);
+      const hud = await page.evaluate(() => {
+        const s = window.__mca!.hud() as unknown as { clockText: { text: string }; objective: { text: string } };
+        return { clock: s.clockText.text, obj: s.objective.text.split('\n')[0] ?? '' };
+      });
+      expect(hud.clock).toBe('');
+      expect(hud.obj).not.toContain('Tìm chìa');
+      expect(hud.obj.length).toBeLessThanOrEqual(20);
       await page.screenshot({ path: `${SHOTS}/quick-run-${w}x${h}.png` });
       await page.evaluate(() => window.__mca!.app.bus.emit('cheat', { op: 'win' }));
       await expect(page.getByTestId('quick-stamp')).toBeVisible({ timeout: 15_000 });

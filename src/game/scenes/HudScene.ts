@@ -9,7 +9,7 @@ import { pendingRitual } from '@/domain/character/skills';
 import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
-import { raceKindOf } from '@/domain/race';
+import { quickObjective, raceKindOf } from '@/domain/race';
 import { regionKeyName } from '@/domain/regionKeys';
 import { touchActive, onTouchDetected } from '@/app/touch';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
@@ -752,7 +752,8 @@ export class HudScene extends Phaser.Scene {
     const cx = this.compact ? this.objPanel.x - this.objPanel.width + 22 : this.W - this.R - 298;
     const cy = this.clockY;
     // Màn đua (🏁 / ⚡ / 🛤️) không cần ngày/đêm — đồng hồ đua ở lớp DOM.
-    if (!w.hasDayNight || isRaceTrack(w.level.id)) {
+    // ⏱ Nhanh có đồng hồ 3 phút riêng → không hiện thêm đồng hồ ngày/đêm (BUG-J-04: một đồng hồ).
+    if (!w.hasDayNight || isRaceTrack(w.level.id) || raceKindOf(w.level.id) === 'quick') {
       this.clockText.setText('');
       return;
     }
@@ -935,7 +936,9 @@ export class HudScene extends Phaser.Scene {
     this.updateSkillSlots();
     if (this.maze.party) this.updateParty();
 
-    const lines = [`▸ ${raceObjective(w.level.id) ?? w.mainObjective()}`];
+    const quick = raceKindOf(w.level.id) === 'quick';
+    const locked = quick ? w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door).length : 0;
+    const lines = [`▸ ${raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : w.mainObjective())}`];
     let lastStory = '';
     for (const q of w.quests) {
       const done = q.step === 'Hoàn thành!';
