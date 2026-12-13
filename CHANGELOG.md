@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Thành Cổ có hình thật cho cơ chế mới: hộp đồng có bánh răng, công tắc sàn lún xuống và đèn chuyển xanh khi bị đè, cửa ngõ cụt mở chỉ còn hai trụ; công tắc và cần gạt tắt bẫy đổi sang xanh, bẫy đã tắt mờ đi; cổng cần giữ có chấm đếm đợt và mũi tên cam chỉ hướng đợt quái sắp tới; Hiệp Sĩ Máy ở làng có hình riêng. Không lóe, không nhấp nháy.
 - Sửa: bé máy tự chơi (bot) ở Thành Cổ không còn gạt phòng xoay mãi — trước đây đứng giữa cần gạt và nút đặt lại thì bấm nhầm nút, đĩa quay về chỗ cũ (BUG-S4C-01).
 - Kiểm thử: chạy 42 ca kiểm tự động của Vùng 4 Thành Cổ Bánh Răng, đạt 40; 2 ca còn lỗi đã biết (Chém Quét Hiệp Sĩ Máy báo chậm hơn quyết định; bot kẹt phòng xoay ở một hạt giống), 5 ca xem bằng mắt/nghe chuyển cho tổ kiểm tra giao diện.
 - Ghi nhận: duyệt và gộp hộp băng chuyền, giữ cổng theo đợt, hành lang bẫy và Hiệp Sĩ Máy thanh tẩy (Thành Cổ) vào bản 0.4.0 đang làm; bảng đếm story M4 113 xong / 130.

@@ -3,6 +3,7 @@
 import type Phaser from 'phaser';
 import { TILE } from '@/sim/grid';
 import { HAZARD_ID, HAZARDS, type HazardInstance } from '@/sim/mechanisms/hazard';
+import { TRAP_OFF_ALPHA } from '../gearProps';
 import { MechFrames } from './frames';
 import { registerMechView } from './registry';
 
@@ -51,8 +52,12 @@ registerMechView(HAZARD_ID, (scene, world, inst) => {
         const P = HAZARDS[hz.kind] ?? HAZARDS['rockfall']!;
         const A = art[hi]!;
         if (hz.off) {
-          if (A.main) F.set(A.main, `${hz.kind}_0`);
-          else g.fillStyle(0x3e4656, 0.6).fillRect(hz.pos.x - 20, hz.pos.y - 20, 40, 40);
+          // Bẫy đã tắt (cần gạt / cơ cấu hành lang US-M4GEAR-21): khung nghỉ, mờ đi, tĩnh.
+          if (A.main) {
+            F.set(A.main, `${hz.kind}_0`);
+            A.main.setAlpha(TRAP_OFF_ALPHA);
+            for (const r of A.extra) r.setAlpha(TRAP_OFF_ALPHA);
+          } else g.fillStyle(0x3e4656, TRAP_OFF_ALPHA).fillRect(hz.pos.x - 20, hz.pos.y - 20, 40, 40);
           continue;
         }
         if (A.main) {
