@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Mỏ Pha Lê: sửa xe mỏ xong thì thấy xe hú còi (đèn đỏ trên xe, đèn vàng trên ray) rồi lăn bánh chạy dọc đoạn ray và đậu ở cuối; bật giảm chuyển động thì xe vẫn chạy nhưng không nảy, đèn không nháy.
 - Kiểm thử: chạy giao diện tự động 4 vùng (4/4 đạt) và hình Mỏ; ghi 1 lỗi nhỏ về độ mờ quái ngoài tầm nhìn.
 - Kiểm thử: chạy lại 45 test case tự động của Mỏ Pha Lê sau khi làm xong nội dung vùng (40 đạt, 4 lỗi đã biết).
 - Bộ trang bị: mặc 2 món cùng bộ thì quanh bé có viền sáng, 4 món thêm vòng sáng dưới chân, 6 món thêm hào quang (khiên lục giác / lốc gió / chòm sao theo bộ); tháo bớt thì lớp sáng tắt ngay cùng lúc dải đỏ. Mở gói kỹ năng mới: Lõi Lục Giác sáng lên, 6 mảnh ráp lại rồi nở thành icon kỹ năng trong 0,8 giây (bấm ⏭ để bỏ qua; bật giảm chuyển động thì hiện icon luôn).

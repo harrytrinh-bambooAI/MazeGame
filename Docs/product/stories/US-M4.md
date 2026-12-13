@@ -1,5 +1,5 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.14 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c Hank (FE-2); S2-d, S3-d, S4-d, S5-d, S6-d, S6-d2 Will (FE-1); S3-a Mason (FE-3); S3-b Sven (FE-4); S4-a Mason (FE-3); gộp Ben (TL-1)
+Phiên bản: v1.15 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c Hank (FE-2); S2-d, S3-d, S4-d, S5-d, S6-d, S6-d2 Will (FE-1); S3-a Mason (FE-3); S3-b Sven (FE-4); S4-a Mason (FE-3); gộp Ben (TL-1)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
@@ -37,7 +37,7 @@ Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
 | US-M4MINE-18 | Là Bé, tôi muốn thấy cua được thanh tẩy (vỏ tím thành cyan, mắt đỏ thành cyan) và ở lại làm máy đào giúp thợ mỏ để chiến thắng có cảm giác cứu chứ không giết | Xong | `src/sim/boss/regionBosses.ts` (purifyTint); `src/game/view/bossPurify.ts`, `ActorView.ts` (BossView tô cyan khi hạ); `src/content/data/npcs.json` (npc crab cần boss:crystal_crab); `MazeScene.ts` (lời báo theo boss); test `src/sim/crab.test.ts` › TC-M4MINE-18-1/18-2, `src/game/view/bossPurify.test.ts` | M4-REGIONS §2.2 "Thanh tẩy" |
 | US-M4MINE-19 | Là Bé, tôi muốn nhận nhiệm vụ Tìm chìa khóa mở cổng (1 chìa / 2 chìa hai nhánh / chuỗi cửa theo thứ tự) ở Mỏ để có việc phụ đi tìm trong hầm | Xong | `src/content/data/quests.json`; `src/sim/quests.ts`; `src/domain/regionKeys.ts` (PD-408 "chìa khóa pha lê"); test `src/sim/mineQuests.test.ts` (TC-M4MINE-19-1..3 + bot 3 độ khó), `src/domain/regionKeys.test.ts` | M4-REGIONS §6.1 loại 2 |
 | US-M4MINE-20 | Là Bé, tôi muốn phá lõi đỏ của cổng sinh quái pha lê (1 nguồn / tắt 2 trụ rồi đóng / nhiều cổng theo thứ tự) để quái thôi tràn ra và pha lê chuyển cyan | Xong | `src/sim/quests.ts`; `src/content/data/quests.json`; test `src/sim/mechStages.test.ts` | M4-REGIONS §6.1 loại 6 |
-| US-M4MINE-21 | Là Bé, tôi muốn sửa xe mỏ (tìm bộ phận, lắp đúng chỗ, đổi ray, bảo vệ công trình) để mở đường vận chuyển trong hầm | Xong | `src/content/data/quests.json`; `src/sim/world.ts` (`repairCartStart`, cờ vùng `repairCart`); test `src/sim/mineQuests.test.ts` (TC-M4MINE-21-1..2 + bot 3 độ khó) | M4-REGIONS §6.1 loại 10 |
+| US-M4MINE-21 | Là Bé, tôi muốn sửa xe mỏ (tìm bộ phận, lắp đúng chỗ, đổi ray, bảo vệ công trình) để mở đường vận chuyển trong hầm | Xong | `src/content/data/quests.json`; `src/sim/world.ts` (`repairCartStart`, cờ vùng `repairCart`); test `src/sim/mineQuests.test.ts` (TC-M4MINE-21-1..2 + bot 3 độ khó); hình xe chạy trên ray: `src/game/view/RepairCartView.ts` + `repairCart.ts` (test `src/game/view/repairCart.test.ts` 8 ca: còi → chạy → đậu cuối ray, đèn vàng ≥ 1 s, giảm chuyển động bỏ nảy/nháy) | M4-REGIONS §6.1 loại 10 |
 | US-M4MINE-22 | Là Bé, tôi muốn làm nhiệm vụ cốt truyện chương Mỏ Pha Lê (MQ03–MQ04, Thợ mỏ Đá) từ nhận, thoại tới thanh tẩy boss để câu chuyện đi tiếp | Xong | `src/content/data/story.json`; test `src/sim/story.test.ts` | PROGRESS "Main quest build"; STORY-QUESTS |
 | US-M4MINE-23 | Là Bé, tôi muốn nghe nhạc ngày (synth bass, kèn đồng) và đêm (pad lạnh, chuông pha lê) và nhạc boss riêng ở Mỏ để vùng có không khí riêng | Dở | `src/game/audio/tracks.ts` | M4-REGIONS §2 "Âm" |
 
@@ -185,8 +185,10 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.15 | 2026-12-13 | Gộp VIEW-cart vào integrate/0.4.0 (sau S6-d2): US-M4MINE-21 thêm bằng chứng hình xe mỏ (Will); đếm tính lại bằng script, tổng 97/29/4 | Ben (TL-1) |
 | v1.14 | 2026-12-13 | Gộp S6-d2 vào integrate/0.4.0 (sau S4-a): US-M4X-27 Xong đủ, X-32 Xong (PD-428 TẠM A) — Will; đếm tính lại bằng script, tổng 97/29/4 | Ben (TL-1) |
 | v1.13 | 2026-12-13 | Gộp S4-a vào integrate/0.4.0 (sau S6-d): US-M4GEAR-09/10/11/13/14 Xong (Mason); đếm tính lại bằng script, tổng 96/29/5 | Ben (TL-1) |
+| v1.13 (nhánh) | 2026-12-13 | US-M4MINE-21: thêm bằng chứng phần hình xe mỏ chạy trên ray (nợ S2-c) | Will (FE-1) |
 | v1.12 | 2026-12-13 | Gộp S6-d vào integrate/0.4.0 (sau S3-d2): đếm tính lại bằng script M4X 23/10/3, tổng 91/33/6 | Ben (TL-1) |
 | v1.12 (nhánh) | 2026-12-13 | S6-d2: US-M4X-27 Xong đủ (VFX chồng lớp TC-27-2); US-M4X-32 Xong theo PD-428 TẠM A (Harry chưa chọn) — đếm tổng chờ Ben khi gộp | Will (FE-1) |
 | v1.11 | 2026-12-13 | S6-d: US-M4X-04, 05 Xong; 27 Xong phần dải cảnh báo (VFX chồng lớp chưa) — Will (FE-1); đếm tổng chưa tính lại, chờ Ben khi gộp | Will (FE-1) |
