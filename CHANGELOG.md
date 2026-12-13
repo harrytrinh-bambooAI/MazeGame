@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chủ dự án duyệt 3 hình mới: hiệp sĩ NPC, quái Long Vuốt, quả cầu trăng (PD-456).
 - QC: chạy thử chơi chung qua mạng bằng 2–4 cửa sổ trình duyệt riêng có quay video: 10 ca đạt (vào phòng, bạn thứ 4 bị chặn, rớt/nối lại, máy thứ hai thay máy cũ, host rớt chuyển quyền, đội thấy nhau), 0 lỗi mới.
 - QA: chạy bằng video 13 ca "cần người nhìn" (mũi tên lối thoát, bộ đồ, mở gói kỹ năng, máy khoan Mỏ, cổng Mỏ/Đầm, HUD hiệu năng…): 9 đạt, 2 lỗi (thiếu điểm an toàn ngay ngoài cửa), thêm bug nhỏ H-17.
 - QC: xem video và ghi âm Lâu Đài: sàn, cầu mờ, quầng trăng, chuông 5 tiếng đạt; nhạc ngày 120, đêm 96, boss 140 nhịp đúng, chuyển dần 8 giây đúng, còn chờ nghe lại lúc máy rảnh.
