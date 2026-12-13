@@ -6,6 +6,7 @@ import type { World } from '@/sim/world';
 import { frameSource } from '../assets/AssetLoader';
 import { floorFrame } from './floorPattern';
 import { DEPTH, FONT, RES } from '../config';
+import { towerSegments, type TowerSegment } from '@/domain/story/progress';
 
 const FLOOR = ['floor_0', 'floor_1', 'floor_2', 'floor_3', 'floor_path'];
 const WALL_TOP = Array.from({ length: 16 }, (_, i) => `wall_top_${i}`);
@@ -127,7 +128,7 @@ export class LevelView {
         }
         this.tower = this.scene.add.graphics().setDepth(DEPTH.actors + p.y + 40);
         this.towerPos = p;
-        this.drawTower(0);
+        this.drawTower(towerSegments(this.world.content, {}));
         continue;
       }
       if (n.kind === 'gate') {
@@ -270,21 +271,24 @@ export class LevelView {
       .setDepth(DEPTH.fx - 2);
   }
 
-  /** Tháp Đèn Trụ: 5 đoạn năng lượng = 5 vùng; đoạn sáng = vùng đã thanh tẩy (thanh tiến trình của cả game). */
-  drawTower(lit: number) {
+  /** Tháp Đèn Trụ: 5 đoạn năng lượng = 5 vùng; đoạn sáng (màu cổng vùng) = vùng đã thanh tẩy (US-M4X-04, `towerSegments`). */
+  drawTower(segments: readonly TowerSegment[]) {
     const g = this.tower;
     const p = this.towerPos;
     if (!g || !p) return;
     g.clear();
-    // Cột năng lượng 5 đoạn mọc lên từ lõi tháp (thanh tiến trình của cả game).
+    // Cột năng lượng mọc lên từ lõi tháp (thanh tiến trình của cả game).
     g.fillStyle(0x14122b, 0.85).fillRoundedRect(p.x - 20, p.y - 190, 40, 176, 10);
     g.lineStyle(3, 0x9ea3d6).strokeRoundedRect(p.x - 20, p.y - 190, 40, 176, 10);
-    const colors = this.world.content.regions.filter((r) => r.levelRange).map((r) => Phaser.Display.Color.HexStringToColor(r.gateColor).color);
-    colors.forEach((col, i) => {
+    segments.forEach((s, i) => {
       const y = p.y - 36 - i * 32;
-      g.fillStyle(i < lit ? col : 0x2f3566, 1).fillRoundedRect(p.x - 13, y - 12, 26, 24, 6);
+      g.fillStyle(s.lit ? Phaser.Display.Color.HexStringToColor(s.color).color : 0x2f3566, 1).fillRoundedRect(p.x - 13, y - 12, 26, 24, 6);
     });
+    this.towerLit = segments.filter((s) => s.lit).map((s) => s.regionId);
   }
+
+  /** Vùng đang sáng trên tháp (đọc trong test/hook). */
+  towerLit: string[] = [];
 
   setFrame(img: Phaser.GameObjects.Image | undefined, frame: string) {
     if (!img) return;
