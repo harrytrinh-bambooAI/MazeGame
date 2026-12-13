@@ -112,15 +112,48 @@ describe('Nấm Lò Phản Ứng · Lô 4 (TC-M4SWAMP-16..18)', () => {
     expect(((d2[0]! - d1[0]! + 360) % 360)).toBeCloseTo(45, 3);
   });
 
-  it.fails('TC-M4SWAMP-16-1 BUG? dải Lốc quay liên tục 1 vòng/8 s (code: xoay nhảy 45° mỗi lần ra đòn, hướng đứng yên trong lúc báo)', () => {
+  // PD-417 (bản rút gọn, AC-M4SWAMP-16-1 v1.05): 2 dải chéo NHẢY 45° mỗi đòn, báo cam đúng hướng sắp đánh; quay liên tục để dành.
+  it('TC-M4SWAMP-16-1 PD-417 dải Lốc đứng yên trong lúc báo cam, đòn trúng đúng dải đã báo, đòn kế nhảy 45° (cũng báo trước)', () => {
     const w = atPhase(2);
+    const b = w.boss!;
     priv(w).beginCustom(w, 'cross', 1, 0);
-    const a0 = angle(priv(w).crossDirs[0]!);
-    w.boss!.set('telegraph_cross', w.time, 8000); // giữ đòn 2 s rồi đo hướng
-    hold(w, 120);
-    const a1 = angle(priv(w).crossDirs[0]!);
-    // 1 vòng/8 s → 2 s quay 90°.
-    expect(((a1 - a0 + 360) % 360)).toBeCloseTo(90, 0);
+    const tel = w.drainEvents().filter((e) => e.type === 'telegraph');
+    const dirs = priv(w).crossDirs.map((d) => ({ ...d }));
+    // Vệt cam = đúng 4 hướng sắp đánh.
+    tel.forEach((e, k) => {
+      expect(e.type === 'telegraph' && e.shape.type === 'lane').toBe(true);
+      if (e.type === 'telegraph' && e.shape.type === 'lane') {
+        expect(e.shape.dir.x).toBeCloseTo(dirs[k]!.x, 6);
+        expect(e.shape.dir.y).toBeCloseTo(dirs[k]!.y, 6);
+      }
+    });
+    // Trong lúc báo (1,0 s) hướng không đổi.
+    const mid = Math.atan2(dirs[0]!.y, dirs[0]!.x) + Math.PI / 4;
+    const offLane = { x: b.pos.x + Math.cos(mid) * 3 * TILE, y: b.pos.y + Math.sin(mid) * 3 * TILE };
+    for (let f = 0; f < 50; f++) {
+      w.hero.pos = { ...offLane };
+      w.hero.hp = w.hero.maxHp;
+      w.step(idle);
+      expect(priv(w).crossDirs.map(angle)).toEqual(dirs.map(angle));
+    }
+    w.drainEvents();
+    // Bé đứng ngoài dải đã báo (lệch 45°) → không trúng khi đòn nổ.
+    let hp0 = w.hero.hp;
+    hold(w, 20, offLane);
+    expect(b.state).not.toBe('telegraph_cross');
+    expect(w.hero.hp).toBe(hp0);
+    // Đòn kế: báo cam lại, hướng nhảy 45° — bé đứng trên dải mới bị trúng.
+    b.set('recover', w.time, 600_000);
+    priv(w).beginCustom(w, 'cross', 1, 0);
+    const tel2 = w.drainEvents().filter((e) => e.type === 'telegraph');
+    expect(tel2).toHaveLength(4);
+    expect(((angle(priv(w).crossDirs[0]!) - angle(dirs[0]!) + 360) % 360)).toBeCloseTo(45, 3);
+    w.hero.pos = { ...offLane };
+    w.hero.hp = w.hero.maxHp;
+    hp0 = w.hero.hp;
+    b.set('telegraph_cross', w.time, 0);
+    w.step(idle);
+    expect(w.hero.hp).toBeLessThan(hp0);
   });
 
   it('TC-M4SWAMP-16-2 đứng cạnh đèn 1,0 s thì thắp; đèn đã thắp giữ nguyên; đủ 3 đèn sương tan, cánh kẹt 3,0 s', () => {
@@ -228,8 +261,56 @@ describe('Nấm Lò Phản Ứng · Lô 4 (TC-M4SWAMP-16..18)', () => {
     expect([...after, ...w.drainEvents()].map((e) => e.type)).toContain('exitReached');
   });
 
-  it.fails('TC-M4SWAMP-18-2 BUG? thanh tẩy xong: cầu tiếp theo tự nối, nấm ở lại làm trạm lọc sương — chưa có trong code (làng không có trạm lọc theo cờ boss:giant_mushroom)', () => {
-    const v = villageLevel(content, { unlockedRegions: ['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel'], flags: { 'boss:giant_mushroom': true } });
-    expect(v.spawns.some((s) => /mushroom|filter|tram_loc/i.test(`${s.id} ${String(s.data?.deco ?? '')}`))).toBe(true);
+  // S3-b (hết BUG-L4-03): npc "mushroom" (npcs.json, Trạm lọc) cần cờ boss:giant_mushroom; hạ nấm → nối cầu tiếp theo.
+  it('TC-M4SWAMP-18-2 thanh tẩy xong: nấm ở lại làng làm trạm lọc sương', () => {
+    const who = { unlockedRegions: ['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel'], flags: { 'boss:giant_mushroom': true } as Record<string, true> };
+    const v = villageLevel(content, who);
+    const m = v.spawns.find((s) => /mushroom|filter|tram_loc/i.test(`${s.id} ${String(s.data?.deco ?? '')}`));
+    expect(m).toBeDefined();
+    const def = content.npcs.get(m!.npcId ?? '');
+    expect(def?.label).toBe('Trạm lọc');
+    expect(def?.region).toBe('mist_swamp');
+    expect(v.grid.isWall(m!.tx, m!.ty)).toBe(false);
+    // Không đè ô của NPC / cổng khác.
+    expect(v.spawns.filter((s) => s.tx === m!.tx && s.ty === m!.ty)).toHaveLength(1);
+  });
+
+  it('TC-M4SWAMP-18-2 chưa thanh tẩy nấm → làng chưa có trạm lọc', () => {
+    const who = { unlockedRegions: ['forest', 'crystal_mine', 'mist_swamp'], flags: {} as Record<string, true> };
+    expect(villageLevel(content, who).spawns.some((s) => s.npcId === 'mushroom')).toBe(false);
+  });
+
+  it('TC-M4SWAMP-18-2 hạ nấm → cầu tiếp theo tự nối: nước giữa 2 đoạn cầu thành sàn, đi thẳng ra lối thoát', () => {
+    const w = atPhase(3);
+    const b = w.boss!;
+    const bridges = w.level.spawns.filter((s) => s.kind === 'bprop' && s.data?.tag === 'b');
+    const ty = bridges[0]!.ty;
+    const x0 = Math.min(...bridges.map((s) => s.tx));
+    const x1 = Math.max(...bridges.map((s) => s.tx));
+    for (const s of bridges) hold(w, 126, tc({ tx: s.tx, ty: s.ty + 1 }));
+    for (let tx = x0 + 1; tx < x1; tx++) expect(w.grid.get(tx, ty)).toBe(Tile.Pit);
+    w.drainEvents();
+    b.set('recover', w.time, 600_000);
+    b.hp = 1;
+    b.takeHit(w, 10_000);
+    const ev = w.drainEvents();
+    expect(ev.some((e) => e.type === 'bossDefeated')).toBe(true);
+    expect(ev.some((e) => e.type === 'bossFx' && e.fx === 'bridge_next')).toBe(true);
+    for (let tx = x0; tx <= x1; tx++) expect(w.grid.get(tx, ty)).toBe(Tile.Floor);
+    // Ô ngay dưới lối thoát, trên hàng cầu, đi qua được.
+    const exit = w.exits[0]!;
+    expect(w.grid.isSolid(exit.tx, ty)).toBe(false);
+    expect(b.props(w).filter((p) => p.kind === 'bridge').length).toBe(x1 - x0 + 1);
+  });
+
+  it('TC-M4SWAMP-18-1 thanh tẩy Nấm: hết sương (không giới hạn tầm nhìn) sau khi hạ', () => {
+    const w = atPhase(2);
+    const b = w.boss!;
+    expect(b.visionCap(w)).toBe(5);
+    b.set('recover', w.time, 600_000);
+    b.hp = 1;
+    b.takeHit(w, 10_000);
+    expect(b.alive).toBe(false);
+    expect(b.visionCap(w)).toBeNull();
   });
 });

@@ -5,6 +5,7 @@
 // GĐ3: Boss lùi về đảo, 2 đoạn cầu sập; đứng trên ô lime 2 s / đoạn để nối (cầu đã nối không bị phá lại).
 //   Nối xong cả 2 → cánh khựng 4 s. Sóng Bùn: vành lan ra, luôn chừa 1 khe.
 // Chống kẹt: đèn đã thắp & cầu đã nối giữ nguyên khi người chơi bị hạ.
+// Thanh tẩy (US-M4SWAMP-18): hạ nấm → cầu tiếp theo tự nối — lối thẳng giữa 2 đoạn cầu ra lối thoát trên đảo.
 import { Grid, Tile, TILE, type Vec } from '../grid';
 import type { Hero } from '../hero';
 import type { Spawn } from '../level';
@@ -77,7 +78,7 @@ export class MushroomBoss extends PatternBoss {
   }
 
   private get fog() {
-    return this.phase === 2 && !this.fogCleared;
+    return this.alive && this.phase === 2 && !this.fogCleared; // thanh tẩy (SWAMP-18): hạ nấm → sương tan
   }
 
   private get onIslandGuard() {
@@ -112,6 +113,27 @@ export class MushroomBoss extends PatternBoss {
     this.pos = this.island(w);
     this.prev = { ...this.pos };
     w.emit({ type: 'bossFx', fx: 'bridge_down', x: this.pos.x, y: this.pos.y });
+  }
+
+  /** US-M4SWAMP-18: nấm được thanh tẩy → nối cầu tiếp theo (nước giữa 2 đoạn cầu thành sàn) và đoạn nào chưa nối. */
+  protected override onDefeated(w: World) {
+    const b = this.B(w);
+    if (b.length === 0) return;
+    const ty = b[0]!.ty;
+    const x0 = Math.min(...b.map((s) => s.tx));
+    const x1 = Math.max(...b.map((s) => s.tx));
+    let changed = false;
+    for (let tx = x0; tx <= x1; tx++) {
+      if (w.grid.get(tx, ty) !== Tile.Pit) continue;
+      w.grid.set(tx, ty, Tile.Floor);
+      changed = true;
+    }
+    for (const s of b) this.fixed.add(s.id);
+    this.bridgesDone = true;
+    if (!changed) return;
+    w.gridChanged();
+    const c = center({ tx: Math.round((x0 + x1) / 2), ty });
+    w.emit({ type: 'bossFx', fx: 'bridge_next', x: c.x, y: c.y });
   }
 
   protected override onDifficulty(w: World, d: 'medium' | 'hard' | 'very_hard') {
@@ -316,7 +338,14 @@ export class MushroomBoss extends PatternBoss {
     // Nước quanh đảo + đoạn cầu sập.
     for (let ty = 0; ty < w.grid.h; ty++)
       for (let tx = 0; tx < w.grid.w; tx++) if (w.grid.get(tx, ty) === Tile.Pit) out.push({ kind: 'water', x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE });
-    for (const b of this.B(w)) {
+    const bs = this.B(w);
+    if (bs.length) {
+      // Cầu tiếp theo (nối khi thanh tẩy, US-M4SWAMP-18): ô giữa 2 đoạn cầu đã thành sàn → vẽ ván cầu.
+      const ty = bs[0]!.ty;
+      for (let tx = Math.min(...bs.map((s) => s.tx)) + 1; tx < Math.max(...bs.map((s) => s.tx)); tx++)
+        if (w.grid.get(tx, ty) === Tile.Floor) out.push({ kind: 'bridge', x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE });
+    }
+    for (const b of bs) {
       const c = center(b);
       if (w.grid.get(b.tx, b.ty) !== Tile.Pit) out.push({ kind: 'bridge', x: c.x, y: c.y });
       if (this.onIslandGuard && !this.fixed.has(b.id)) {

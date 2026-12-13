@@ -15,7 +15,7 @@ export const CRYSTAL_CRAB: PatternBossDef = {
   walkSpeed: 70, telegraphMs: 900, lungeSpeed: 460, slamRadius: 100, rainCount: [3, 3], rainRadius: 56, beamWidth: 56, openMs: 3000,
 };
 export const GIANT_MUSHROOM: PatternBossDef = {
-  ...COMMON, id: 'giant_mushroom', atlas: 'boss_giant_mushroom', name: 'Nấm Lò Phản Ứng', regionId: 'mist_swamp', tint: 0xff6fb5, radius: 42, scale: 1.9,
+  ...COMMON, id: 'giant_mushroom', atlas: 'boss_giant_mushroom', name: 'Nấm Lò Phản Ứng', regionId: 'mist_swamp', tint: 0xff6fb5, purifyTint: 0xc6ff8a, radius: 42, scale: 1.9,
   hp: { base: 1100, perLevel: 130 }, atk: { base: 22, perLevel: 3 }, def: { base: 12, perLevel: 1.5 },
   phases: [0.65, 0.3], moves: [['slam', 'rain', 'rain'], ['cross', 'rain', 'cross'], ['wave', 'rain', 'slam']],
   walkSpeed: 55, telegraphMs: 1000, lungeSpeed: 380, slamRadius: 176, rainCount: [3, 3], rainRadius: 60, beamWidth: 60, openMs: 2000,

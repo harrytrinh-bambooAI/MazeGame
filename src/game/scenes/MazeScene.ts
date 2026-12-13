@@ -45,7 +45,7 @@ import { MineView } from '../view/MineView';
 import { SwampView } from '../view/SwampView';
 import { PartyMarks } from '../view/partyMarks';
 import { RaceView } from '../view/RaceView';
-import { purifyToast } from '../view/bossPurify';
+import { purifyBursts, purifyToast } from '../view/bossPurify';
 import { clearCartLane } from '@/app/raceStore';
 
 export interface MazeSceneData {
@@ -994,7 +994,10 @@ export class MazeScene extends Phaser.Scene {
           this.shake(200, 0.004);
           sfx.clang();
         } else if (ev.fx === 'gate_open' || ev.fx === 'spore_warn' || ev.fx === 'mirror_threat') sfx.door();
-        else if (ev.fx === 'bridge_fix') {
+        else if (ev.fx === 'bridge_next') {
+          fx.burst(ev.x, ev.y, 0x9bff3c, 20); // S3-b SWAMP-18: cầu tiếp theo tự nối ra lối thoát
+          sfx.door();
+        } else if (ev.fx === 'bridge_fix') {
           fx.burst(ev.x, ev.y, 0x9bff3c, 16);
           sfx.door();
         } else if (ev.fx === 'rot_turn') sfx.door();
@@ -1046,6 +1049,7 @@ export class MazeScene extends Phaser.Scene {
       case 'bossDefeated':
         sfx.levelUp(); // boss vỡ mảnh sáng + chậm + tạo dáng: CombatFeel
         app.toast(purifyToast(ev.bossId, this.world.boss?.displayName ?? 'Boss'), 'level'); // S2-b MINE-18: lời báo theo từng boss
+        for (const b of purifyBursts(ev.bossId)) this.fx.burst(ev.x, ev.y, b.color, b.count); // S3-b SWAMP-18: sương tím → đốm sáng
         if (!this.credited(ev.credit)) break;
         void app.bossDefeated({ bossId: ev.bossId, key: this.key(ev.spawnId), regionId: this.world.level.regionId, level: ev.level, ...(ev.difficulty ? { difficulty: ev.difficulty } : {}) }).then((r) => {
           if (!r) return;

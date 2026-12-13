@@ -1,16 +1,16 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.08 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c Hank (FE-2); S2-d, S3-d, S4-d Will (FE-1); S3-a Mason (FE-3); gộp Ben (TL-1)
+Phiên bản: v1.09 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c Hank (FE-2); S2-d, S3-d, S4-d Will (FE-1); S3-a Mason (FE-3); S3-b Sven (FE-4); gộp Ben (TL-1)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
 | Nhóm | Số US | Xong | Dở | Chưa |
 |---|---|---|---|---|
 | M4MINE | 23 | 22 | 1 | 0 |
-| M4SWAMP | 24 | 15 | 8 | 1 |
+| M4SWAMP | 24 | 18 | 5 | 1 |
 | M4GEAR | 24 | 14 | 9 | 1 |
 | M4CASTLE | 23 | 11 | 9 | 3 |
 | M4X | 36 | 20 | 12 | 4 |
-| **Tổng** | **130** | **82** | **39** | **9** |
+| **Tổng** | **130** | **85** | **36** | **9** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -61,9 +61,9 @@ Nguồn: M4-REGIONS §1, §3; PLAN §3 E15
 | US-M4SWAMP-13 | Là Bé, tôi muốn gặp tinh anh Nấm Ảo Sương chui vào sương rồi trồi lên đúng vòng hồng–cam báo 1 giây và đứng thở 2 giây để dồn sát thương | Xong | `src/sim/enemies/swamp.ts` (`burrow`, `inFog`: tinh anh chỉ ẩn trong sương chưa xua; không ẩn thì đập tại chỗ có vòng cam); test `src/sim/enemyAttacks.test.ts` › TC-M4SWAMP-13-1 (×2), 13-2 (×4) (PD-414) · S3-a Mason | M4-REGIONS §3.1 |
 | US-M4SWAMP-14 | Là Bé, tôi muốn vào bãi đầm boss có 3 đèn tín hiệu cổ và các đảo nối bằng cầu, cửa phòng nhìn thấy từ xa và điểm an toàn ngay ngoài cửa | Xong | `src/sim/bossArenas.ts`; test `src/sim/regionBosses.test.ts` | M4-REGIONS §3.2 "Phòng" |
 | US-M4SWAMP-15 | Là Bé, tôi muốn đánh Nấm Lò Phản Ứng giai đoạn 1: né Dậm Bùn và Bắn Bào Tử, đi chậm một nửa trên bùn tím tan sau 6 giây, đánh khi chân boss lún 2 giây | Xong | `src/sim/boss/mushroom.ts`; test `src/sim/mushroom.test.ts` | M4-REGIONS §3.2 GĐ1 |
-| US-M4SWAMP-16 | Là Bé, tôi muốn đánh giai đoạn 2: tránh dải Lốc Bào Tử trong sương tối, đứng cạnh đèn 1 giây để thắp, đủ 3 đèn thì sương tan và cánh kẹt 3 giây | Dở | `src/sim/boss/mushroom.ts`; test `src/sim/mushroom.test.ts` | M4-REGIONS §3.2 GĐ2 |
-| US-M4SWAMP-17 | Là Bé, tôi muốn đánh giai đoạn 3: né Sóng Bùn luôn chừa 1 khe, sửa 2 đoạn cầu bằng cách đứng ô lime 2 giây để cánh khựng 4 giây cho tôi đánh lõi | Dở | `src/sim/boss/mushroom.ts`; test `src/sim/mushroom.test.ts` | M4-REGIONS §3.2 GĐ3 |
-| US-M4SWAMP-18 | Là Bé, tôi muốn thấy nấm được thanh tẩy (sương tím tan thành đốm sáng, cầu tiếp theo tự nối) và ở lại làm trạm lọc sương | Dở | `src/sim/boss/base.ts`; `src/game/scenes/MazeScene.ts`; test `src/sim/boss.test.ts` | M4-REGIONS §3.2 "Thanh tẩy" |
+| US-M4SWAMP-16 | Là Bé, tôi muốn đánh giai đoạn 2: tránh dải Lốc Bào Tử trong sương tối, đứng cạnh đèn 1 giây để thắp, đủ 3 đèn thì sương tan và cánh kẹt 3 giây | Xong | `src/sim/boss/mushroom.ts` (Lốc Bào Tử bản rút gọn PD-417: 2 dải chéo nhảy 45°/đòn, báo cam đúng hướng; sương 5 ô, đèn 1 s, 3 đèn → kẹt 3 s); vệt báo vẽ trên lớp tối (`DEPTH.telegraphTop`); test `src/sim/mushroom.test.ts` › TC-M4SWAMP-16-1 (2 ca), TC-M4SWAMP-16-2 · S3-b Sven | M4-REGIONS §3.2 GĐ2 |
+| US-M4SWAMP-17 | Là Bé, tôi muốn đánh giai đoạn 3: né Sóng Bùn luôn chừa 1 khe, sửa 2 đoạn cầu bằng cách đứng ô lime 2 giây để cánh khựng 4 giây cho tôi đánh lõi | Xong | `src/sim/boss/mushroom.ts` (Sóng Bùn khe 70°, báo 1 s; ô lime 2 s/đoạn, 2 đoạn → khựng 4 s, lõi ×1,5; cầu đã nối giữ khi cả đội ngã, boss về mốc 30% PD-407); test `src/sim/mushroom.test.ts` › TC-M4SWAMP-17-1, TC-M4SWAMP-17-2 · S3-b Sven | M4-REGIONS §3.2 GĐ3 |
+| US-M4SWAMP-18 | Là Bé, tôi muốn thấy nấm được thanh tẩy (sương tím tan thành đốm sáng, cầu tiếp theo tự nối) và ở lại làm trạm lọc sương | Xong | `src/sim/boss/mushroom.ts` (hạ nấm → sương tan, cầu tiếp theo tự nối: nước giữa 2 đoạn cầu thành sàn, `bossFx bridge_next`); `src/sim/boss/regionBosses.ts` (purifyTint lime); `src/game/view/bossPurify.ts` + `MazeScene.ts` (hạt tím → đốm sáng, lời báo); `src/content/data/npcs.json` (npc mushroom "Trạm lọc" cần boss:giant_mushroom); test `src/sim/mushroom.test.ts` › TC-M4SWAMP-18-1/18-2, `src/game/view/bossPurify.test.ts` · S3-b Sven | M4-REGIONS §3.2 "Thanh tẩy" |
 | US-M4SWAMP-19 | Là Bé, tôi muốn hộ tống NPC qua đầm (đoạn ngắn / nhiều điểm dừng + phục kích / chọn tuyến, mở vật cản) để làm nhiệm vụ Hộ tống | Dở | `src/content/data/quests.json`; `src/sim/quests.ts`; test `src/sim/quests.test.ts` | M4-REGIONS §6.1 loại 4 |
 | US-M4SWAMP-20 | Là Bé, tôi muốn tìm bộ phận và sửa cầu gãy trong nhiệm vụ Sửa cầu để mở đường qua đầm | Xong | `src/sim/mechanisms/bridge.ts`; `src/content/data/quests.json`; test `src/sim/bridge.test.ts` | M4-REGIONS §6.1 loại 10 |
 | US-M4SWAMP-21 | Là Bé, tôi muốn theo dấu chân trên bùn (có dấu giả) để bắt quái trộm đồ và lấy lại vật tư | Dở | `src/content/data/quests.json`; `src/sim/quests.ts`; test `src/sim/quests.test.ts` | M4-REGIONS §6.1 loại 13 |
@@ -185,7 +185,9 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.09 | 2026-12-13 | Gộp S3-b vào integrate/0.4.0 (sau S4-d): US-M4SWAMP-16/17/18 Xong (Sven); đếm tính lại M4SWAMP 18/5/1, tổng 85/36/9 | Ben (TL-1) |
 | v1.08 | 2026-12-13 | Gộp S4-d vào integrate/0.4.0 (sau S3-a): US-M4GEAR-01/07/08 Xong (Will); đếm M4GEAR tính lại bằng script 14/9/1, tổng 82/39/9 | Ben (TL-1) |
+| v1.08 | 2026-12-13 | S3-b: US-M4SWAMP-16, 17, 18 Dở → Xong (Lốc Bào Tử theo PD-417, Sóng Bùn + nối cầu, thanh tẩy nấm: cầu tiếp theo tự nối, trạm lọc ở làng); đếm M4SWAMP 18/5/1, tổng 82/37/11 | Sven (FE-4) |
 | v1.07 | 2026-12-13 | Gộp S3-a vào integrate/0.4.0 (sau S3-d): giữ trạng thái cả hai; đếm M4SWAMP tính lại bằng script 15/8/1, tổng 79/40/11 | Ben (TL-1) |
 | v1.06 | 2026-12-13 | Gộp S3-d vào integrate/0.4.0: US-M4SWAMP-08 Xong (Will); US-M4SWAMP-01 Dở → Xong theo PD-430 (AC-M4 v1.05); đếm M4SWAMP tính lại bằng script 11/12/1, tổng 75/44/11 | Ben (TL-1) |
 | v1.05 | 2026-12-13 | Gộp S2-c vào integrate/0.4.0: US-M4MINE-19, 21 Xong; đếm M4MINE tính lại bằng script 22/1/0 (còn MINE-23 nhạc), tổng 73/45/12 | Ben (TL-1) |

@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2026-12-13
+Phiên bản: v1.05 · 2026-12-13
 
 # Báo cáo khác biệt golden M4 (PD-418)
 
@@ -75,9 +75,21 @@ Lý do / story đã duyệt / Ben soát / dòng PD: S3-a (Mason) US-M4SWAMP-10/1
 
 Lý do / story đã duyệt / Ben soát / dòng PD: S4-d Will (FE-1) · US-M4GEAR-08 (sim phát sự kiện mới `wallShift` khi tường đổi chỗ; chỉ thêm sự kiện, không rng, không đổi trạng thái — mọi `summary.events` khác và `ticks` giữ nguyên, hash đổi vì băm sự kiện) · Ben soát: ĐẠT 13/12 (Ben TL-1) — chạy lại 3 kịch bản trên code đã gộp, bỏ sự kiện `wallShift` khỏi băm sự kiện → 36/36/48 mốc + `final` trùng khớp baseline cũ (c7b9e7c): `stateKey` không đổi (gear `snapshot` = null, `flashUntil` không vào băm), mọi `summary.events` khác và `ticks` giữ nguyên, chỉ thêm `wallShift` 820/1089/1512; gear.ts chỉ thêm `emit` + gán `flashUntil`, không rng; lock + scenarios.ts 0 diff, 29 kịch bản còn lại y hệt · dòng PD: PD-436
 
+## 2026-12-13 19:55 · golden:update-m4 boss-swamp-mage
+
+- `boss-swamp-mage`: 4 trường đổi
+  - hashes: 60 mốc → 60 mốc, lệch 3 mốc, đầu tiên mốc 57
+  - final: 3ffebbfc → 9b460068
+  - summary.events.bossFx: 47 → 48
+  - summary.events.exitReached: 166 → 161
+
+Lý do / story đã duyệt / Ben soát / dòng PD: S3-b (Sven) US-M4SWAMP-18 — hạ nấm thì "cầu tiếp theo tự nối": 3 ô nước giữa 2 đoạn cầu thành sàn (1 sự kiện `bossFx` `bridge_next` mới, +1), bé đi thẳng ra lối thoát nên nhịp tới lối thoát đổi (`exitReached` 166 → 161, lệch 3 mốc cuối từ mốc 57 — sau khi hạ boss); trước khi hạ boss không đổi gì · Ben soát: ĐẠT 13/12 (Ben TL-1) — chạy lại kịch bản trên code đã gộp: `bossDefeated` + `bridge_next` cùng tick 8593 (mốc 57 = mốc lệch đầu tiên), 57 mốc trước trùng y hệt; `ticks` giữ nguyên, chỉ `bossFx` +1 và `exitReached` đổi; mushroom.ts chỉ thêm `onDefeated` (nối ô nước giữa 2 đoạn cầu, không rng) + sương tắt khi boss đã hạ; lock + scenarios.ts 0 diff, 31 kịch bản còn lại y hệt · dòng PD: PD-437
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-13 | Gộp S3-b: điền "Ben soát" + PD-437 cho mục boss-swamp-mage | Ben (TL-1) |
+| v1.04 | 2026-12-13 | Mục S3-b boss-swamp-mage (cầu tiếp theo tự nối, SWAMP-18) | Sven (FE-4) |
 | v1.03 | 2026-12-13 | Gộp S4-d: điền "Ben soát" + PD-436 cho mục citadel | Ben (TL-1) |
 | v1.02 | 2026-12-13 | + mục citadel ×3 (GEAR-08 `wallShift`) | Will (FE-1) |
 | v1.01 | 2026-12-13 | Điền "Ben soát" + PD-435 cho mục S3-a | Ben (TL-1) |
