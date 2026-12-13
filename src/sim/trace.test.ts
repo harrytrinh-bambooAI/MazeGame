@@ -1,0 +1,88 @@
+// Trace kiểm thử (Docs/qa/TRACE.md): tất định, không đổi mô phỏng, và RUNNER không giao diện —
+// `npx vitest run src/sim/trace` ghi trace-out/<màn>-<nghề>-<seed>.jsonl (đổi bằng TRACE_LEVEL / TRACE_CLS / TRACE_SEED / TRACE_TICKS / TRACE_EVERY).
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { Bot } from './bot';
+import { buildWorld, hashString, stateKey, type Scenario } from './golden/scenarios';
+import { mapDump, traceHash, WorldTrace } from './trace';
+import type { World } from './world';
+
+const env = (k: string, d: string) => process.env[k] || d;
+const SC = (seed: string, cls: Scenario['cls'] = 'ranger', level = 'gen:forest:trace'): Scenario => ({ id: 'trace', level, cls, seed, mode: 'bot', ticks: 0, heroLevel: 6, mazeLevel: 6 });
+
+function run(sc: Scenario, ticks: number, withTrace: boolean, every = 1): { w: World; tr: WorldTrace | null } {
+  const w = buildWorld(sc);
+  const tr = withTrace ? new WorldTrace(w, { everyTicks: every, cls: [sc.cls], meta: { seed: sc.seed } }) : null;
+  const bot = new Bot(w);
+  for (let i = 0; i < ticks; i++) {
+    w.step(bot.input());
+    const evs = w.drainEvents();
+    tr?.afterStep(evs);
+    if (evs.some((e) => e.type === 'exitReached')) break;
+  }
+  return { w, tr };
+}
+
+describe('trace', () => {
+  it('cùng seed + cùng input → cùng trace (cùng băm); khác seed → khác', () => {
+    const a = run(SC('t1'), 1800, true).tr!;
+    const b = run(SC('t1'), 1800, true).tr!;
+    expect(a.hash()).toBe(b.hash());
+    expect(a.lines.length).toBeGreaterThan(1800);
+    expect(run(SC('t2'), 1800, true).tr!.hash()).not.toBe(a.hash());
+    expect(traceHash('x')).toMatch(/^[0-9a-f]{8}$/);
+  });
+
+  it('bật trace không đổi kết quả mô phỏng (trạng thái + rng giống hệt)', () => {
+    const a = run(SC('t3', 'guardian'), 2400, false).w;
+    const b = run(SC('t3', 'guardian'), 2400, true).w;
+    expect(hashString(stateKey(b))).toBe(hashString(stateKey(a)));
+  });
+
+  it('định dạng: header + map ở đầu; dòng thực thể có hình tròn; sự kiện dmg/spawn/kill', () => {
+    const tr = run(SC('t4'), 3600, true, 2).tr!;
+    const rows = tr.lines.map((l) => JSON.parse(l) as Record<string, unknown>);
+    expect(rows[0]).toMatchObject({ k: 'header', fmt: 'mca-trace/1', unit: 'px', tile: 64, everyTicks: 2 });
+    expect(rows[1]!['k']).toBe('map');
+    const ents = rows.filter((r) => typeof r['k'] === 'string' && r['id']);
+    for (const k of ['hero', 'enemy']) expect(ents.some((r) => r['k'] === k)).toBe(true);
+    for (const r of ents) for (const f of ['t', 'x', 'y', 'r']) expect(typeof r[f], `${r['id']}.${f}`).toBe('number');
+    expect(ents.every((r) => (r['t'] as number) % 2 === 0)).toBe(true);
+    const evs = new Set(rows.filter((r) => r['ev']).map((r) => r['ev']));
+    expect(evs.has('dmg')).toBe(true);
+  });
+
+  it('dump bản đồ: hàng ô đúng kích thước, có cửa ra và quái', () => {
+    const w = buildWorld(SC('t5'));
+    const m = mapDump(w);
+    expect(m.rows).toHaveLength(w.grid.h);
+    expect(m.rows.every((r) => r.length === w.grid.w)).toBe(true);
+    expect(m.spawns.some((s) => s.kind === 'exit')).toBe(true);
+    expect(m.enemies.length).toBeGreaterThan(0);
+  });
+
+  it('godMode: đòn chí mạng không làm ngã (máu dừng ở 1), tắt thì ngã như cũ', () => {
+    const w = buildWorld(SC('t6', 'mage'));
+    w.godMode = true;
+    w.damageHero(1e9, { x: w.hero.pos.x + 10, y: w.hero.pos.y }, 0);
+    expect(w.hero.hp).toBe(1);
+    expect(w.hero.state).not.toBe('down');
+    expect(w.drainEvents().some((e) => e.type === 'heroDown')).toBe(false);
+    w.godMode = false;
+    w.hero.iframesUntil = 0;
+    w.damageHero(1e9, { x: w.hero.pos.x + 10, y: w.hero.pos.y }, 0);
+    expect(w.hero.state).toBe('down');
+  });
+
+  it('RUNNER: ghi trace-out/<màn>-<nghề>-<seed>.jsonl (mặc định Rừng × Xạ thủ)', () => {
+    const level = env('TRACE_LEVEL', 'gen:forest:trace');
+    const cls = env('TRACE_CLS', 'ranger') as Scenario['cls'];
+    const seed = env('TRACE_SEED', 'sample');
+    const { tr } = run(SC(seed, cls, level), Number(env('TRACE_TICKS', '5400')), true, Number(env('TRACE_EVERY', '1')));
+    mkdirSync('trace-out', { recursive: true });
+    const file = `trace-out/${level.replace(/[^a-z0-9]+/gi, '_')}-${cls}-${seed}.jsonl`;
+    writeFileSync(file, tr!.text());
+    console.log(`TRACE ${file}: ${tr!.lines.length} dòng, băm ${tr!.hash()}`);
+    expect(tr!.lines.length).toBeGreaterThan(100);
+  });
+});
