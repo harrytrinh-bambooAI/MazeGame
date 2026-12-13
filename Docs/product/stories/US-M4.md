@@ -1,16 +1,16 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.25 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c, S3-c, S6-a, S6-b, S6-c Hank (FE-2); S2-d, S3-d, S4-d, S5-d, S6-d, S6-d2, S3-c hình, S6-c hình Will (FE-1); S3-a Mason (FE-3); S3-b, S5-b Sven (FE-4); S4-a, S4-b, S4-c Mason (FE-3); gộp Ben (TL-1); sửa X-02 Mason (FE-3); S5-a/S5-c Sven (FE-4)
+Phiên bản: v1.26 · 2026-12-13 · Mia (PO-1); nhạc PD-455 Hank (FE-2); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c, S3-c, S6-a, S6-b, S6-c Hank (FE-2); S2-d, S3-d, S4-d, S5-d, S6-d, S6-d2, S3-c hình, S6-c hình Will (FE-1); S3-a Mason (FE-3); S3-b, S5-b Sven (FE-4); S4-a, S4-b, S4-c Mason (FE-3); gộp Ben (TL-1); sửa X-02 Mason (FE-3); S5-a/S5-c Sven (FE-4)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
 | Nhóm | Số US | Xong | Dở | Chưa |
 |---|---|---|---|---|
-| M4MINE | 23 | 22 | 1 | 0 |
-| M4SWAMP | 24 | 23 | 1 | 0 |
-| M4GEAR | 24 | 23 | 1 | 0 |
-| M4CASTLE | 23 | 22 | 1 | 0 |
-| M4X | 36 | 34 | 1 | 1 |
-| **Tổng** | **130** | **124** | **5** | **1** |
+| M4MINE | 23 | 23 | 0 | 0 |
+| M4SWAMP | 24 | 24 | 0 | 0 |
+| M4GEAR | 24 | 24 | 0 | 0 |
+| M4CASTLE | 23 | 23 | 0 | 0 |
+| M4X | 36 | 35 | 0 | 1 |
+| **Tổng** | **130** | **129** | **0** | **1** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -39,7 +39,7 @@ Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
 | US-M4MINE-20 | Là Bé, tôi muốn phá lõi đỏ của cổng sinh quái pha lê (1 nguồn / tắt 2 trụ rồi đóng / nhiều cổng theo thứ tự) để quái thôi tràn ra và pha lê chuyển cyan | Xong | `src/sim/quests.ts`; `src/content/data/quests.json`; test `src/sim/mechStages.test.ts` | M4-REGIONS §6.1 loại 6 |
 | US-M4MINE-21 | Là Bé, tôi muốn sửa xe mỏ (tìm bộ phận, lắp đúng chỗ, đổi ray, bảo vệ công trình) để mở đường vận chuyển trong hầm | Xong | `src/content/data/quests.json`; `src/sim/world.ts` (`repairCartStart`, cờ vùng `repairCart`); test `src/sim/mineQuests.test.ts` (TC-M4MINE-21-1..2 + bot 3 độ khó); hình xe chạy trên ray: `src/game/view/RepairCartView.ts` + `repairCart.ts` (test `src/game/view/repairCart.test.ts` 8 ca: còi → chạy → đậu cuối ray, đèn vàng ≥ 1 s, giảm chuyển động bỏ nảy/nháy) | M4-REGIONS §6.1 loại 10 |
 | US-M4MINE-22 | Là Bé, tôi muốn làm nhiệm vụ cốt truyện chương Mỏ Pha Lê (MQ03–MQ04, Thợ mỏ Đá) từ nhận, thoại tới thanh tẩy boss để câu chuyện đi tiếp | Xong | `src/content/data/story.json`; test `src/sim/story.test.ts` | PROGRESS "Main quest build"; STORY-QUESTS |
-| US-M4MINE-23 | Là Bé, tôi muốn nghe nhạc ngày (synth bass, kèn đồng) và đêm (pad lạnh, chuông pha lê) và nhạc boss riêng ở Mỏ để vùng có không khí riêng | Dở | `src/game/audio/tracks.ts` | M4-REGIONS §2 "Âm" |
+| US-M4MINE-23 | Là Bé, tôi muốn nghe nhạc ngày (synth bass, kèn đồng) và đêm (pad lạnh, chuông pha lê) và nhạc boss riêng ở Mỏ để vùng có không khí riêng | Xong | `src/game/audio/tracks.ts` (bài `_day/_night/_boss` + lớp GĐ) + `Music.ts` + `musicSelect.ts`; test `src/game/audio/regionMusic.test.ts` (PD-455, Hank FE-2); TC nghe: **cần người nghe** | M4-REGIONS §2 "Âm" |
 
 ## M4SWAMP · Vùng 3 · Đầm Lầy Sương (cấp 21–30, 45×45, Cầu thép & ống dẫn)
 Nguồn: M4-REGIONS §1, §3; PLAN §3 E15
@@ -69,7 +69,7 @@ Nguồn: M4-REGIONS §1, §3; PLAN §3 E15
 | US-M4SWAMP-21 | Là Bé, tôi muốn theo dấu chân trên bùn (có dấu giả) để bắt quái trộm đồ và lấy lại vật tư | Xong | `src/content/data/quests.json` (Khó/Rất khó: `fakes: 2`); `src/sim/quests.ts` `st_clue` (dấu giả tắt khi E, không tiến bước, sự kiện `hint fake_clue`; gợi ý/bot chỉ dẫn dấu thật; BUG-L4-05); test `src/sim/swampQuests.test.ts` › TC-M4SWAMP-21-1, 21-2 (bot 3 độ khó); báo "🐾❌ Dấu giả! Tìm dấu khác." (toast + đọc to): `MazeScene` + `swampMechs.ts` `FAKE_CLUE` · S3-c Hank, hình Will | M4-REGIONS §6.1 loại 13 |
 | US-M4SWAMP-22 | Là Bé, tôi muốn thắp sáng mê cung bản Rất khó bằng cách nối mạng đèn xua sương để mở đường | Xong | `src/sim/quests.ts` `light_maze` (Rất khó: đèn trụ `data.net`) + `regions.ts` `questLightNet` (đèn trụ là mạng đèn mở cầu ánh sáng) + `bridge.ts`; BUG-L4-06; test `src/sim/swampQuests.test.ts` › TC-M4SWAMP-22-1 (2 ca), 22-2, bot 3 độ khó · S3-c Hank | M4-REGIONS §6.1 loại 9; §3 Rất khó |
 | US-M4SWAMP-23 | Là Bé, tôi muốn làm nhiệm vụ cốt truyện chương Đầm Lầy Sương (MQ05–MQ06, Bà Sậy và Miên) để câu chuyện đi tiếp | Xong | `src/content/data/story.json`; test `src/sim/story.test.ts` | PROGRESS "Main quest build"; STORY-QUESTS |
-| US-M4SWAMP-24 | Là Bé, tôi muốn nghe nhạc ngày (marimba) và đêm (cello) và nhạc boss riêng ở Đầm, bùn sủi tăng dần trước khi phun | Dở | `src/game/audio/tracks.ts` | M4-REGIONS §3 "Âm" |
+| US-M4SWAMP-24 | Là Bé, tôi muốn nghe nhạc ngày (marimba) và đêm (cello) và nhạc boss riêng ở Đầm, bùn sủi tăng dần trước khi phun | Xong | `src/game/audio/tracks.ts` (bài `_day/_night/_boss` + lớp GĐ) + `Music.ts` + `musicSelect.ts` + bùn sủi 1 s trước phun `src/game/audio/mudBubble.ts` (hazard view); test `src/game/audio/regionMusic.test.ts` (PD-455, Hank FE-2); TC nghe: **cần người nghe** | M4-REGIONS §3 "Âm" |
 
 ## M4GEAR · Vùng 4 · Thành Cổ Bánh Răng (cấp 31–40, 55×55, Xưởng dây chuyền)
 Nguồn: M4-REGIONS §1, §4; PLAN §3 E15
@@ -99,7 +99,7 @@ Nguồn: M4-REGIONS §1, §4; PLAN §3 E15
 | US-M4GEAR-21 | Là Bé, tôi muốn vượt hành lang bẫy bằng cách tắt cơ cấu bẫy (1 / 2 / chọn đường và vô hiệu một phần) trong nhiệm vụ Vượt hành lang bẫy | Xong | `quests.json` `trap_corridor` (TB 1, Khó 2 loại công tắc + cần gạt, Rất khó 2 trong 3 + dọn quái; bước cuối "Tới cuối hành lang"); `src/sim/quests.ts` (mỗi cơ cấu gắn một bẫy vùng trên lối tới cuối hành lang); `src/sim/mechanisms/hazard.ts` (`offBy`: cơ cấu xong → bẫy tắt); test `src/sim/gearQuests.test.ts` (TC-M4GEAR-21-1 + bot 3 độ khó) | M4-REGIONS §6.1 loại 12 |
 | US-M4GEAR-22 | Là Bé, tôi muốn bật máy ổn định (1 máy / 2 máy khi hành lang đổi chỗ / mạng máy theo trình tự + bảo vệ) trong nhiệm vụ Ổn định mê cung sống | Xong | `src/sim/quests.ts`; `src/sim/mechanisms/gear.ts`; test `src/sim/mechStages.test.ts` | M4-REGIONS §6.1 loại 15 |
 | US-M4GEAR-23 | Là Bé, tôi muốn làm nhiệm vụ cốt truyện chương Thành Cổ Bánh Răng (MQ07–MQ08, Ốc Vít) để câu chuyện đi tiếp | Xong | `src/content/data/story.json`; test `src/sim/story.test.ts` | PROGRESS "Main quest build"; STORY-QUESTS |
-| US-M4GEAR-24 | Là Bé, tôi muốn nghe nhạc ngày (trống công nghiệp) và đêm (synth arp, tích tắc) và nhạc boss riêng ở Thành Cổ | Dở | `src/game/audio/tracks.ts` | M4-REGIONS §4 "Âm" |
+| US-M4GEAR-24 | Là Bé, tôi muốn nghe nhạc ngày (trống công nghiệp) và đêm (synth arp, tích tắc) và nhạc boss riêng ở Thành Cổ | Xong | `src/game/audio/tracks.ts` (bài `_day/_night/_boss` + lớp GĐ) + `Music.ts` + `musicSelect.ts` (BUG-H-12); test `src/game/audio/regionMusic.test.ts` (PD-455, Hank FE-2); TC nghe: **cần người nghe** | M4-REGIONS §4 "Âm" |
 
 ## M4CASTLE · Vùng 5 · Lâu Đài Nhật Nguyệt (cấp 41–50, 65×65, Pháo đài gương)
 Nguồn: M4-REGIONS §1, §5; PLAN §3 E15
@@ -128,7 +128,7 @@ Nguồn: M4-REGIONS §1, §5; PLAN §3 E15
 | US-M4CASTLE-20 | Là Bé, tôi muốn giải mật mã cổ (ghép 3 biểu tượng / manh mối nhiều phòng / suy thứ tự từ bản đồ) để mở phòng phụ trong Lâu Đài | Xong | `src/content/data/quests.json` (`cipher` Trung bình ghép 3 biểu tượng — BUG-L7-09; Khó 4 ký hiệu nhiều phòng; Rất khó + mặt số theo thứ tự); `src/sim/quests.ts`; test `src/sim/castleQuests.test.ts` › TC-M4CASTLE-20-1 (×3) · S5-c Sven | M4-REGIONS §6.1 loại 11 |
 | US-M4CASTLE-21 | Là Bé, tôi muốn mang ngọc năng lượng tới trụ (mở đường trước, chuyển qua các trạm duy trì cầu + cửa) trong nhiệm vụ Vận chuyển ngọc năng lượng | Xong | `src/content/data/quests.json` (`energy_gem`: Trung bình 1 trụ; Khó mở đường trước; Rất khó 2 ngọc + nạp 3 trạm theo trình tự); ngọc là vật nhiệm vụ (không vào túi đồ); test `src/sim/castleQuests.test.ts` › TC-M4CASTLE-21-1 (×2) · S5-c Sven kiểm lại. Ghi chú: "trạm duy trì cầu + cửa" mô hình bằng trạm nạp theo thứ tự (không nối cầu/cửa thật) — đề xuất PD | M4-REGIONS §6.1 loại 14 |
 | US-M4CASTLE-22 | Là Bé, tôi muốn làm nhiệm vụ cốt truyện chương Lâu Đài Nhật Nguyệt (MQ09–MQ10, Người Giữ Lối) để câu chuyện đi tới đoạn cuối | Xong | `src/content/data/story.json`; test `src/sim/story.test.ts` | PROGRESS "Main quest build"; STORY-QUESTS |
-| US-M4CASTLE-23 | Là Bé, tôi muốn nghe nhạc ngày (dàn dây, kèn đồng) và đêm (choir pad, timpani), nhạc boss cuối 140 BPM ở Lâu Đài | Dở | `src/game/audio/tracks.ts` | M4-REGIONS §5 "Âm", §5.2 |
+| US-M4CASTLE-23 | Là Bé, tôi muốn nghe nhạc ngày (dàn dây, kèn đồng) và đêm (choir pad, timpani), nhạc boss cuối 140 BPM ở Lâu Đài | Xong | `src/game/audio/tracks.ts` (bài `_day/_night/_boss` + lớp GĐ) + `Music.ts` + `musicSelect.ts`; test `src/game/audio/regionMusic.test.ts` (PD-455, Hank FE-2); TC nghe: **cần người nghe** | M4-REGIONS §5 "Âm", §5.2 |
 
 ## M4X · Xuyên vùng M4 · mở vùng, nhiệm vụ, thợ rèn, cư dân, bộ trang bị, kỹ năng, cấp 50
 Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §16
@@ -146,7 +146,7 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 | US-M4X-09 | Là Bé, tôi muốn khi thắng boss vùng 2–5 nhận trang bị bảo đảm đúng nghề cấp vùng (ưu tiên Găng/Giáp, Mũ/Áo, Khiên/Giáp, Vũ khí), 2 Mảnh, 1 Huy hiệu và Lõi 20% | Xong | `src/domain/loot/bossPick.ts`; `src/domain/loot/loot.ts`; test `src/domain/loot/loot.test.ts` | M4-REGIONS §2.2, §3.2, §4.2, §5.2 "Thưởng" |
 | US-M4X-10 | Là Bé, tôi muốn chơi boss ở độ khó cao (thêm đòn, nghỉ ngắn hơn nhưng báo trước không rút ngắn, vẫn trong khoảng cấp vùng) để thử sức lại | Xong | `src/sim/boss/regionBosses.ts`; test `src/sim/regionBosses.test.ts` | M4-REGIONS §2.2–§5.2 "Độ khó cao" |
 | US-M4X-11 | Là Bé, tôi muốn nếu bị hạ ở giai đoạn sau của boss thì boss giữ mốc HP của giai đoạn đó để không phải đánh lại từ đầu | Xong | `src/sim/boss/base.ts`; test `src/sim/boss.test.ts` | M4-REGIONS §3.2, §4.2, §5.2 chống kẹt |
-| US-M4X-12 | Là Bé, tôi muốn mỗi vùng 2–5 có nhạc ngày/đêm crossfade 8 giây và đổi nhạc đúng khi vào boss | Dở | `src/game/audio/tracks.ts` | M4-REGIONS §1.3 "Nhạc" |
+| US-M4X-12 | Là Bé, tôi muốn mỗi vùng 2–5 có nhạc ngày/đêm crossfade 8 giây và đổi nhạc đúng khi vào boss | Xong | `src/game/audio/tracks.ts` (bài `_day/_night/_boss` + lớp GĐ) + `Music.ts` + `musicSelect.ts`; test `src/game/audio/regionMusic.test.ts` (PD-455, Hank FE-2); TC nghe: **cần người nghe** | M4-REGIONS §1.3 "Nhạc" |
 | US-M4X-13 | Là Bé, tôi muốn thấy 5 loại nhiệm vụ đã có ở Rừng (kho báu, giải cứu, săn thủ lĩnh, thu hồi vật tư, thắp sáng) cũng xuất hiện ở vùng 2–5 với độ khó Trung bình/Khó/Rất khó | Xong | `src/content/data/quests.json` (5 loại có ở 4 vùng sau); test `src/sim/quests.test.ts` › TC-M4X-13-1 (4 vùng × 5 loại × 3 độ khó dựng mê cung hợp lệ) + MAZE-01 300 mê cung · S6-a Hank | M4-REGIONS §6.1 loại 1, 3, 7, 8, 9 |
 | US-M4X-14 | Là Bé, tôi muốn mỗi mê cung có 1 nhiệm vụ chính và 1–3 phụ, không lặp ngay loại vừa xong, thưởng ×1,0/1,25/1,5 theo độ khó | Xong | `src/sim/quests.ts`; `src/content/data/quests.json`; test `src/sim/quests.test.ts` | M4-REGIONS §6.1 (Input §11.1–11.3) |
 | US-M4X-15 | Là Bé, tôi muốn vật phẩm nhiệm vụ không thể bán, vứt hay tiêu nhầm để không làm hỏng nhiệm vụ | Xong | Cờ `quest` ở `ItemTemplateSchema` + `ConsumableSchema` (`src/content/schemas.ts`); chặn ở nghiệp vụ: `item.sell` / `inventory.useConsumable` trả `QUEST_ITEM` "🔒 Vật nhiệm vụ", tự bán giữ (`quest`), không rơi ngẫu nhiên; balo không có lệnh vứt; nút Bán mờ + đọc to (`src/ui/base.tsx`); test `src/services/local/questItem.test.ts` + `src/sim/quests.test.ts` › TC-M4X-15-1 (vật nhiệm vụ trong mê cung là bộ đếm) · S6-a Hank. Content hiện chưa có món mang cờ `quest` | M4-REGIONS §6.1 (Input §11.3) |
@@ -185,6 +185,7 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.26 | 2026-12-13 | PD-455 nhạc 4 vùng: US-M4MINE-23, SWAMP-24, GEAR-24, CASTLE-23, X-12 → Xong (TC nghe cần người nghe); đếm lại bằng script, tổng 129/0/1 | Hank (FE-2) |
 | v1.25 | 2026-12-13 | Gộp B10 S6-b (Hank: US-M4X-35 Xong, PD-450) vào integrate/0.4.0; đếm tính lại bằng script, tổng 124/5/1 | Ben (TL-1) |
 | v1.24 | 2026-12-13 | Gộp B10 S5-a+c (Sven: US-M4CASTLE-03/09/10/14/20/21 Xong) vào integrate/0.4.0; đếm tính lại bằng script, tổng 123/6/1 | Ben (TL-1) |
 | v1.23 | 2026-12-13 | Gộp B9b vào integrate/0.4.0: X-02 sửa (Mason) + S6-c hình (Will: mũi tên lối thoát X-02, icon atlas X-22); đếm tính lại bằng script | Ben (TL-1) |

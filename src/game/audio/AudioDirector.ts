@@ -3,12 +3,14 @@ import Phaser from 'phaser';
 import type { App } from '@/app/App';
 import { speech } from '@/app/speech';
 import { Music } from './Music';
+import type { MusicMood } from './musicSelect';
 import { Sfx } from './Sfx';
 
 export class AudioDirector {
   private music: Music | null = null;
   /** Nhạc mê cung do MazeScene đặt (rừng ngày/đêm, boss). */
   mazeTrack = 'forest_day';
+  mazeMood: MusicMood = { phase: 1, night: false };
 
   constructor(
     game: Phaser.Game,
@@ -34,11 +36,18 @@ export class AudioDirector {
       if (!sm.context) return;
       void sm.context.resume();
       this.music ??= Music.get(sm.context, sm.context.destination);
+      this.music.setMood(this.mazeMood);
       apply();
     };
     // iOS Safari chỉ coi touchend/click là thao tác người dùng (pointerdown không đủ) — và cũng cần để bật lại
     // âm thanh sau khi iOS tạm ngưng context khi app quay lại từ nền.
     for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock, { passive: true });
+  }
+
+  /** GĐ boss / ngày-đêm của trận → lớp nhạc boss (PD-455). */
+  setMazeMood(mood: MusicMood) {
+    this.mazeMood = mood;
+    this.music?.setMood(mood);
   }
 
   setMazeTrack(track: string, fadeMs = 8000) {

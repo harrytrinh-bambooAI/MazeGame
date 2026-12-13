@@ -1,6 +1,7 @@
 // Bộ phát nhạc WebAudio: lập lịch trước 0,12 s (không phụ thuộc khung hình → không lệch nhịp khi game nặng),
 // crossfade giữa các bài (ngày ↔ đêm 8 s theo DECISIONS). Âm lượng nhạc/hiệu ứng theo cài đặt.
-import { TRACKS, type Instrument, type Track } from './tracks';
+import { activeLayers, type MusicMood } from './musicSelect';
+import { DRUMS, TRACKS, type Instrument, type Parts, type Track } from './tracks';
 
 const LOOKAHEAD_S = 0.12;
 const TICK_MS = 25;
@@ -23,6 +24,9 @@ export class Music {
   private timer: ReturnType<typeof setInterval> | null = null;
   private noise: AudioBuffer;
   current: string | null = null;
+  /** GĐ boss + ngày/đêm của trận: bật lớp nhạc (Track.layers). */
+  mood: MusicMood = { phase: 1, night: false };
+  private distCurve: Float32Array<ArrayBuffer> | null = null;
   volume = 0.7;
   muted = false;
 
@@ -42,6 +46,10 @@ export class Music {
     this.volume = v;
     this.muted = muted;
     this.bus.gain.setTargetAtTime(muted ? 0 : v, this.ctx.currentTime, 0.1);
+  }
+
+  setMood(m: MusicMood) {
+    this.mood = m;
   }
 
   /** Chuyển bài: bài cũ nhỏ dần, bài mới to dần trong `fadeMs`. Gọi lại cùng bài thì bỏ qua. */
@@ -95,11 +103,14 @@ export class Music {
     const bar = Math.floor(step / 16);
     const s = step % 16;
     const chordDeg = tr.chords[bar % tr.chords.length]!;
-    for (const [inst, patterns] of Object.entries(tr.parts) as [Instrument, string[]][]) {
+    // Lớp theo giai đoạn chỉ áp cho bài đang phát (bài cũ đang fade ra giữ nguyên).
+    const layers = tr.layers && tr.id === this.current ? activeLayers(tr.id, this.mood) : [];
+    const all: Parts[] = [tr.parts, ...layers.map((l) => l.parts)];
+    for (const [inst, patterns] of all.flatMap((p) => Object.entries(p) as [Instrument, string[]][])) {
       const pat = patterns[bar % patterns.length]!;
       const ch = pat[s] ?? '.';
       if (ch === '.' || ch === '-') continue;
-      if (inst === 'kick' || inst === 'snare' || inst === 'hat') {
+      if (DRUMS.includes(inst)) {
         this.drum(inst, time, v.gain);
         continue;
       }
@@ -146,14 +157,62 @@ export class Music {
         this.osc('sawtooth', f(midi - 12), time, step * 1.6, 0.12, lp);
         break;
       }
-      case 'pad': {
-        // Hợp âm 3 nốt kéo dài cả ô nhịp.
+      case 'pad':
+      case 'choir': {
+        // Hợp âm 3 nốt kéo dài cả ô nhịp. Choir: 2 sine lệch nhẹ qua bộ lọc formant "a" (~800 Hz) — xấp xỉ, không phải giọng thật.
         const bar = step * 16;
+        const dest = inst === 'choir' ? this.filter('bandpass', 800, out, 0.8) : out;
         for (const k of [0, 2, 4]) {
           const deg = chordDeg + k;
           const m = tr.root + tr.scale[deg % 7]! + Math.floor(deg / 7) * 12;
-          this.osc('triangle', f(m), time, bar, 0.035, out, 0.4);
+          if (inst === 'pad') this.osc('triangle', f(m), time, bar, 0.035, out, 0.4);
+          else {
+            this.osc('sawtooth', f(m), time, bar, 0.03, dest, 0.5);
+            this.osc('sawtooth', f(m) * 1.006, time, bar, 0.03, dest, 0.5);
+          }
         }
+        break;
+      }
+      case 'brass': {
+        // Kèn đồng: 2 saw lệch + lọc thấp mở dần (vang "pàaa").
+        const lp = this.filter('lowpass', 500, out);
+        lp.frequency.setValueAtTime(500, time);
+        lp.frequency.linearRampToValueAtTime(2400, time + 0.06);
+        lp.frequency.linearRampToValueAtTime(1200, time + step * 3);
+        this.osc('sawtooth', f(midi), time, step * 3, 0.05, lp, 0.03);
+        this.osc('sawtooth', f(midi) * 1.005, time, step * 3, 0.04, lp, 0.03);
+        break;
+      }
+      case 'bell':
+        // Chuông pha lê / celesta: sine cao + bội âm lệch (×2,76) tắt nhanh.
+        this.osc('sine', f(midi + 24), time, 1.2, 0.045, out, 0.002);
+        this.osc('sine', f(midi + 24) * 2.76, time, 0.35, 0.015, out, 0.002);
+        break;
+      case 'marimba':
+        // Gõ gỗ: sine ngắn + bội ×4 rất ngắn.
+        this.osc('sine', f(midi + 12), time, 0.35, 0.08, out, 0.002);
+        this.osc('sine', f(midi + 12) * 4, time, 0.06, 0.02, out, 0.002);
+        break;
+      case 'flute':
+        this.osc('sine', f(midi + 12), time, step * 3, 0.05, out, 0.06);
+        this.osc('triangle', f(midi + 12) * 2, time, step * 3, 0.008, out, 0.06);
+        break;
+      case 'cello':
+        this.osc('sawtooth', f(midi - 12), time, step * 4, 0.06, this.filter('lowpass', 900, out), 0.12);
+        break;
+      case 'strings': {
+        const lp = this.filter('lowpass', 2600, out);
+        for (const d of [0.996, 1, 1.004]) this.osc('sawtooth', f(midi) * d, time, step * 4, 0.022, lp, 0.15);
+        break;
+      }
+      case 'guitar': {
+        // Guitar điện: power chord (gốc + quãng 5) qua méo tiếng rồi lọc.
+        const lp = this.filter('lowpass', 3000, out);
+        const ws = this.ctx.createWaveShaper();
+        ws.curve = this.dist();
+        ws.connect(lp);
+        this.osc('sawtooth', f(midi - 12), time, step * 1.5, 0.05, ws);
+        this.osc('sawtooth', f(midi - 5), time, step * 1.5, 0.04, ws);
         break;
       }
       default:
@@ -161,10 +220,43 @@ export class Music {
     }
   }
 
-  private drum(inst: 'kick' | 'snare' | 'hat', time: number, out: AudioNode) {
-    if (inst === 'kick') {
-      const o = this.osc('sine', 120, time, 0.22, 0.4, out);
-      o.frequency.exponentialRampToValueAtTime(40, time + 0.18);
+  private filter(type: BiquadFilterType, freq: number, out: AudioNode, q = 1) {
+    const b = this.ctx.createBiquadFilter();
+    b.type = type;
+    b.frequency.value = freq;
+    b.Q.value = q;
+    b.connect(out);
+    return b;
+  }
+
+  private dist() {
+    if (!this.distCurve) {
+      const c = new Float32Array(new ArrayBuffer(256 * 4));
+      for (let i = 0; i < c.length; i++) {
+        const x = (i / (c.length - 1)) * 2 - 1;
+        c[i] = Math.tanh(x * 4);
+      }
+      this.distCurve = c;
+    }
+    return this.distCurve;
+  }
+
+  private drum(inst: Instrument, time: number, out: AudioNode) {
+    if (inst === 'kick' || inst === 'timpani') {
+      // Timpani: trống định âm trầm, ngân dài hơn kick.
+      const tim = inst === 'timpani';
+      const o = this.osc('sine', tim ? 98 : 120, time, tim ? 0.7 : 0.22, tim ? 0.32 : 0.4, out);
+      o.frequency.exponentialRampToValueAtTime(tim ? 82 : 40, time + (tim ? 0.5 : 0.18));
+      return;
+    }
+    if (inst === 'anvil') {
+      // Gõ đe / kim loại: 2 sine cao không hoà âm, tắt nhanh.
+      this.osc('square', 1760, time, 0.12, 0.03, out, 0.001);
+      this.osc('sine', 2637, time, 0.25, 0.03, out, 0.001);
+      return;
+    }
+    if (inst === 'tick') {
+      this.osc('sine', 3200, time, 0.025, 0.05, out, 0.001);
       return;
     }
     const src = this.ctx.createBufferSource();
