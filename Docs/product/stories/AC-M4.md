@@ -1,5 +1,5 @@
 # Acceptance Criteria · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.07 · 2026-12-13 · Mia (PO-1/BA)
+Phiên bản: v1.08 · 2026-12-13 · Mia (PO-1/BA); AC-M4X-35-1 Hank (FE-2) theo PD-450
 
 Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số liệu `Docs/product/M4-REGIONS.md`. AC của US trạng thái Dở/Chưa mô tả hành vi đích theo thiết kế, không mô tả code hiện tại. Chưa có TC.
 
@@ -917,7 +917,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 
 | Mã AC | Given | When | Then | Nguồn |
 |---|---|---|---|---|
-| AC-M4X-35-1 | Nội dung sau game | Chọn Rồng Nhật Thực Rất khó cấp 50 | Boss có độ khó Rất khó cấp 50 (HP +10% so với thường); 4 boss còn lại tăng cơ chế (thêm đòn, nghỉ ngắn hơn, báo trước không rút ngắn, HP không đổi), cấp giữ trong khoảng vùng | M4-REGIONS §6.5; PD-406 |
+| AC-M4X-35-1 | Nội dung sau game | Chọn Rồng Nhật Thực Rất khó cấp 50 | Boss có độ khó Rất khó cấp 50 (HP +10% so với thường); 4 boss còn lại tăng cơ chế (thêm đòn, nghỉ ngắn hơn, báo trước không rút ngắn, HP không đổi), cấp giữ trong khoảng vùng. Chỉ Rồng Rất khó khóa tới khi đã thanh tẩy Rồng (`boss:eclipse_dragon`): trước đó chọn Rất khó thì trận Rồng chạy bản Khó, nút có dòng 🔒; boss vùng 1–4 Rất khó chọn được mọi lúc như cũ | M4-REGIONS §6.5; PD-406; PD-450 |
 
 ### US-M4X-36 · mỗi vùng tải tài nguyên riêng theo vùng (lazy load) và gói vùng mới chỉ thêm module + dữ l
 
@@ -941,6 +941,7 @@ Nguồn: `Docs/product/stories/US-M4.md` v1.00 (130 US, không sửa), số li�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.08 | 2026-12-13 | Sửa AC-M4X-35-1 theo PD-450: chỉ Rồng Rất khó khóa tới khi thanh tẩy Rồng, boss vùng 1–4 Rất khó như cũ | Hank (FE-2) theo Mia |
 | v1.07 | 2026-12-13 | Làm rõ AC-M4GEAR-20-1 (cổng không máu, không thua) theo PD-448; ghi chú mẫu defend_gate/trap_corridor dùng chung 5 vùng theo PD-449 | Mia (PO-1/BA) |
 | v1.06 | 2026-12-13 | Sửa AC-M4GEAR-10-1 (1,0 s) theo PD-440; AC-M4X-24-1 chốt tên Ốc Vít theo PD-441; làm rõ AC-M4SWAMP-18-2, AC-M4MINE-21-1, AC-M4CASTLE-08-2 theo PD-442..444 | Mia (PO-1/BA) |
 | v1.05 | 2026-12-13 | Sửa AC-M4SWAMP-01-1, AC-M4MINE-12-2, AC-M4MINE-07-2, AC-M4SWAMP-08-1 theo PD-430..433 | Mia (PO-1/BA) |

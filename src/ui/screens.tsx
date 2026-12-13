@@ -18,7 +18,7 @@ import { onTouchDetected, touchActive, windowAdvice } from '@/app/touch';
 import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
 import { bossQuestFor, missingPrereqs, openStory, storyDone } from '@/domain/story/story';
 import { regionLevelHint } from '@/domain/story/progress';
-import { bossDiffFor, bossRunId } from '@/domain/story/bossDifficulty';
+import { bossRunId, veryHardLocked } from '@/domain/story/bossDifficulty';
 import { PACK_REVEAL_VARIANT, revealSteps } from '@/domain/character/packReveal';
 
 const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
@@ -325,7 +325,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
                       ? `Thanh tẩy ${region.bossName} để mở ${nextRegion.name}`
                       : `Thanh tẩy ${region.bossName} để thắp sáng Đèn Trụ cuối cùng`
                   : `Khuyên cấp ${bossLevel} trở lên (bạn đang cấp ${character.level})`}
-                {diff === 'very_hard' && bossDiffFor(app.content, character.flags, diff) !== 'very_hard' && (
+                {diff === 'very_hard' && veryHardLocked(app.content, character.flags, region.id) && (
                   <span data-testid="journey-boss-vh-locked"> · 🔒 Rất khó mở sau khi thanh tẩy Rồng — trận này chơi bản Khó</span>
                 )}
               </small>

@@ -3,7 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
-- Boss bản Rất khó thành thử thách sau game: chỉ mở khi đã thanh tẩy Rồng; Rồng Rất khó cấp 50, các boss khác thêm đòn chứ không tăng cấp. Chưa tới thì trận boss chạy bản Khó và có dòng 🔒 giải thích.
+- Rồng Nhật Thực bản Rất khó (cấp 50) thành thử thách sau game: chỉ mở khi đã thanh tẩy Rồng; chưa tới thì trận Rồng chạy bản Khó và có dòng 🔒 giải thích. Boss các vùng khác vẫn chọn Rất khó được mọi lúc như trước (thêm đòn, không tăng cấp).
 - Kiểm thử Thành Cổ trên trình duyệt: sàn, đèn xưởng ban đêm, hộp/cổng/cơ cấu bẫy đạt; ghi 2 lỗi nhỏ (nhạc boss chưa riêng, dấu "!" che hình cơ cấu bẫy trước khi gạt).
 - Ghi nhận: gộp bản sửa bot phòng xoay, phần hình Thành Cổ (hộp, công tắc, cửa, cơ cấu bẫy, cổng giữ, Hiệp Sĩ Máy ở làng), icon biến thể rèn, "Chơi tiếp" đúng vùng và đồ vật nhiệm vụ tải sẵn vào bản 0.4.0 đang làm; cổng vùng "ra lối thoát mới mở" chưa gộp (còn lỗi mất cổng chờ); bảng đếm story M4 116 xong / 130.
 - Tải theo vùng: vào thẳng Mỏ/Đầm/Thành Cổ/Lâu Đài giờ vẫn thấy đúng hình rương kho báu, lồng, thùng tiếp tế (trước chỉ có khi đã ghé Rừng); mỗi vùng chỉ tải hình của vùng đó.
