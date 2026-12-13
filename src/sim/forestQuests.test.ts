@@ -47,20 +47,35 @@ describe('TC-QUEST-02-3 · Rừng nhận Hộ tống / Quái trộm Khó, Rất 
     expect(f.events.some((e) => e.type === 'heroDown'), 'bé không thua').toBe(false);
   }, 300_000);
 
-  // BUG? PD-445 mô tả Hộ tống Khó: xe 100 máu, mất 10/s khi quái sát, hết máu về ga trước (hồi đầy), có phục kích.
-  // Code (13/12): quests.json escort.hard.guards = 0, World.cart chỉ có pos/prev/spawn — không có máu, không phục kích.
-  // B7 (Ben, sau S3-c): xe đã có 100 máu + phục kích; vẫn đỏ vì test đặt hp = 0 rồi bước 1 tick khi không có quái sát xe —
-  // World.hurtCart chỉ xử lý "hết máu → về ga" khi có quái sát xe (thử: đặt 1 quái cạnh xe, hp 0,01 → về ga, hồi 100: đạt). Chờ Will sửa test.
-  it.fails('Rừng Hộ tống Khó: xe có máu, có quái phục kích thuộc nhiệm vụ; xe hết máu về ga trước, không thua', () => {
+  // PD-445: Hộ tống Khó — xe 100 máu, mất 10/s mỗi quái sát xe, hết máu về ga trước (hồi đầy), có phục kích. Đạt sau S3-c (B7).
+  // Cơ chế game (Ben soát): "hết máu → về ga" chỉ xét khi có quái sát xe → test đặt 1 quái phục kích sát xe, chạy tick tới khi máu cạn.
+  it('Rừng Hộ tống Khó: xe có máu, có quái phục kích thuộc nhiệm vụ; xe hết máu về ga trước, không thua', () => {
     const f = forest('escort', 'hard');
     const ambush = f.r.level.spawns.filter((s) => s.kind === 'enemy' && s.questId?.startsWith('q1'));
     expect(ambush.length).toBeGreaterThan(0);
-    const cart = f.w.cart as unknown as { hp?: number; maxHp?: number; pos: { x: number; y: number }; spawn: { tx: number; ty: number } };
+    const cart = f.w.cart!;
     expect(cart.hp).toBe(100);
-    // Hết máu → về ga trước (ở đầu: chỗ đặt xe), hồi đầy.
-    cart.hp = 0;
-    f.w.step({ mx: 0, my: 0, attack: false, interact: false });
+    expect(cart.maxHp).toBe(100);
+    const home = { ...cart.home! };
+    // Xe đã rời ga một đoạn; 1 quái phục kích của nhiệm vụ đứng sát xe, máu xe còn ít.
+    cart.pos = { x: home.x + 4, y: home.y };
+    cart.prev = { ...cart.pos };
+    const foe = f.w.enemies.find((e) => e.alive && e.questId?.startsWith('q1'))!;
+    expect(foe).toBeDefined();
+    cart.hp = 1;
+    const idle = { mx: 0, my: 0, attack: false, interact: false };
+    let restored = false;
+    for (let t = 0; t < 60 && !restored; t++) {
+      foe.pos = { x: cart.pos.x, y: cart.pos.y + 1 };
+      f.w.step(idle);
+      const ev = f.w.drainEvents();
+      f.events.push(...ev);
+      restored = ev.some((e) => e.type === 'bossFx' && e.fx === 'cart_restore');
+    }
+    expect(restored, 'xe hết máu → về ga').toBe(true);
+    expect(f.events.some((e) => e.type === 'bossFx' && e.fx === 'cart_down')).toBe(true);
     expect(cart.hp).toBe(100);
+    expect(cart.pos).toEqual(home);
     expect(f.events.some((e) => e.type === 'heroDown')).toBe(false);
   });
 

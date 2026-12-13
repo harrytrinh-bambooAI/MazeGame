@@ -1,5 +1,5 @@
 # BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
-Phiên bản: v1.15 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c Mason (FE-3)
+Phiên bản: v1.16 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c Mason (FE-3); Will (FE-1)
 
 Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
 
@@ -110,7 +110,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 | BUG-L4-01 | Medium | Lỗi code | Đèn xua sương chưa nối với cửa/cầu nào (mlamp không có data.opens): bật hết đèn không đổi ô nào | TC-M4SWAMP-04-2 (mist.test.ts) | test tự động Lô 4 · Sven | Đã sửa, chờ QA (S3-c, Hank: mạng 2–3 đèn xua sương mở cầu ánh sáng vào ngõ có rương; test 04-2 `it.fails` → `it`) |
 | BUG-L4-02 | Low | Lỗi code | Dải Lốc của Nấm Lò Phản Ứng xoay nhảy 45° mỗi lần ra đòn, hướng đứng yên lúc báo; AC: quay liên tục 1 vòng/8 s | TC-M4SWAMP-16-1 (mushroom.test.ts) | test tự động Lô 4 · Sven | Đã sửa, chờ QA (S3-b, Sven: theo PD-417 giữ nhảy 45°, báo cam trước mỗi bước; test đổi kỳ vọng) |
 | BUG-L4-03 | Low | Chưa làm | Thanh tẩy xong chưa có cầu tự nối và nấm ở lại làm trạm lọc sương (làng không có trạm lọc theo cờ boss:giant_mushroom) | TC-M4SWAMP-18-2 (mushroom.test.ts) | test tự động Lô 4 · Sven | Đã sửa, chờ QA (S3-b, Sven: cầu tiếp theo tự nối khi hạ nấm, npc Trạm lọc ở làng) |
-| BUG-L4-04 | Low | Chưa làm | Hộ tống Khó chưa có phục kích (guards 0), xe/NPC chưa có máu và điểm khôi phục | TC-M4SWAMP-19-2 (swampQuests.test.ts); TC-QUEST-02-3 Rừng (forestQuests.test.ts, mẫu chung) | test tự động Lô 4 · Sven; Rừng · Will | Đã sửa, chờ QA (S3-c, Hank: Khó 2 ga phục kích × 2 quái; xe hợp đồng có máu, ga = điểm khôi phục; Rừng TC-QUEST-02-3: game đạt, ca test còn `it.fails` vì đặt hp = 0 khi không có quái → Will sửa test) |
+| BUG-L4-04 | Low | Chưa làm | Hộ tống Khó chưa có phục kích (guards 0), xe/NPC chưa có máu và điểm khôi phục | TC-M4SWAMP-19-2 (swampQuests.test.ts); TC-QUEST-02-3 Rừng (forestQuests.test.ts, mẫu chung) | test tự động Lô 4 · Sven; Rừng · Will | Đã sửa, chờ QA (S3-c, Hank: Khó 2 ga phục kích × 2 quái; xe hợp đồng có máu, ga = điểm khôi phục; Rừng TC-QUEST-02-3: đạt, test sửa đặt quái sát xe tới khi hết máu → về ga, hồi 100; `it.fails` → `it` · Will 13/12) |
 | BUG-L4-05 | Low | Chưa làm | Quái trộm đồ Khó/Rất khó chưa có dấu giả: mọi dấu đều thật (số dấu = target) | TC-M4SWAMP-21-2 (swampQuests.test.ts); TC-QUEST-02-3 Rừng (forestQuests.test.ts, mẫu chung) | test tự động Lô 4 · Sven; Rừng · Will | Đã sửa, chờ QA (S3-c, Hank: Khó/Rất khó thêm 2 dấu giả, E vào dấu giả không tiến bước; Rừng TC-QUEST-02-3 đạt sau B7) |
 | BUG-L4-06 | Medium | Lỗi code | Thắp sáng Rất khó: thắp đủ đèn chỉ hoàn thành nhiệm vụ, không mở cửa/cầu liên kết (cùng gốc 04-2) | TC-M4SWAMP-22-1 (swampQuests.test.ts) | test tự động Lô 4 · Sven | Đã sửa, chờ QA (S3-c, Hank: đèn trụ Rất khó ở Đầm là mạng đèn mở cầu ánh sáng) |
 | BUG-L4-07 | Low | Chưa làm | Chưa có cần gạt van (đèn đỏ → lime, van mở); test để it.skip chờ cơ chế (vd mechanisms/valve.ts) | TC-M4SWAMP-07-1 (valve.test.ts, it.skip) | test tự động Lô 4 · Sven | Đã sửa, chờ QA (S3-c, Hank: `src/sim/mechanisms/valve.ts`, bỏ it.skip) |
@@ -157,7 +157,9 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.16 | 2026-12-13 | Gộp B8 test/forest-cart-hp: giữ cả hai (S4-b/c + BUG-L4-04 ca xe máu Rừng đạt) | Ben (TL-1) |
 | v1.15 | 2026-12-13 | Gộp B8 S4-b+c: giữ trạng thái cả hai (BUG-L5-01, L6-02..05 Đã sửa, chờ QA; thêm BUG-S4C-01) | Ben (TL-1) |
+| v1.15 (nhánh cart-hp) | 2026-12-13 | BUG-L4-04: ca xe máu Rừng TC-QUEST-02-3 sửa test, `it.fails` → `it` (đạt) | Will (FE-1) |
 | v1.14 | 2026-12-13 | Gộp B7 test/m4-pd-align: BUG-L4-04/05 giữ "Đã sửa" (S3-c) + thêm TC-QUEST-02-3 Rừng (dấu giả đạt; ca xe máu test còn it.fails) | Ben (TL-1) |
 | v1.13 | 2026-12-13 | Gộp B7 S3-c: giữ trạng thái cả hai (BUG-L4-01/04..08 Đã sửa, chờ QA) | Ben (TL-1) |
 | v1.13 (nhánh pd-align) | 2026-12-13 | BUG-L4-04/05 thêm TC-QUEST-02-3 Rừng (cùng mẫu `escort`/`thief`), ghi lệch PD-445 | Will (FE-1) |
