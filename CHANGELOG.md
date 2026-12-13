@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm thử: test tự động Lô 8 cho cứu NPC vùng, công cụ phát hành (kiểm trước phát hành, ghi chú phát hành, tăng phiên bản) và ranh giới lớp; thêm bài e2e tiến trình (chưa chạy).
 - Kiểm thử: thêm 16 lỗi tìm được nhờ test tự động Mỏ, Đầm, Thành Cổ vào bảng lỗi chung.
 - Tài liệu: quyết định giữ nguyên việc quái báo trước đòn sớm đầu màn (lỗi nhỏ đã biết).
 - Tài liệu: tiêu chí còi xe mỏ (đèn + còi ≥ 1 giây) và mưa pha lê (0,9 giây) theo phương án dự phòng của PO.
