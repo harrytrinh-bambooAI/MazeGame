@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: test case cho phần lõi, mê cung, đồ, cửa hàng, chế tạo, boss (151 TC, 91 user story đã xong).
 - Tài liệu: quy ước viết test case (mã TC, khuôn bảng, trạng thái kết quả).
 - Quyết định: cho phép Máy Viên Nang Đom Đóm (gacha chỉ dùng điểm kiếm được) — ngoại lệ riêng của luật "không hộp quà may rủi".
 - Tài liệu: chia lại user story cho toàn game (284 US, 40 nhóm; trạng thái Xong/Dở/Chưa kèm bằng chứng code + test; phủ đủ 31 mã kiểm tra bắt buộc).
