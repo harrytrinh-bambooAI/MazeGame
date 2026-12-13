@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🛤️ Xe mỏ tốc hành (Mỏ Pha Lê, 3 đường): xe tự chạy trên ray 3 làn, bé chỉ đổi làn né đá, nhặt pha lê; đụng đá chỉ chậm lại, không mất máu.
 
 ## [0.3.0] · 2026-11-22
 - Số phiên bản hiện trong app (tiêu đề, Cài đặt, Tạm dừng) lấy từ `package.json`; mỗi tag `vX.Y.Z` tự tạo GitHub Release với ghi chú từ CHANGELOG (`.github/workflows/release.yml`, `npm run release:notes`).
