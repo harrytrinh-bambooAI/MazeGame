@@ -242,7 +242,7 @@ describe('S4-a · quái Thành Cổ theo AC (US-M4GEAR-09/10/11/13/14)', () => {
     expect(hit && hit.type === 'enemyHit' ? hit.damage : 0).toBeGreaterThan(0);
   });
 
-  it('TC-M4GEAR-10-1 · Pháo Thủ Đinh Tán cách Bé ≥ 3 ô: tia ngắm đỏ 1 hàng ≥ 0,8 s rồi bắn 3 đinh tán bay chậm', () => {
+  it('TC-M4GEAR-10-1 · Pháo Thủ Đinh Tán cách Bé ≥ 3 ô: tia ngắm đỏ 1 hàng ≥ 1,0 s (PD-440) rồi bắn 3 đinh tán bay chậm', () => {
     const w = yard();
     const [x0, y0] = openRow(w, 6);
     w.hero.pos = { x: x0 * TILE + 32, y: y0 * TILE + 32 };
@@ -252,7 +252,7 @@ describe('S4-a · quái Thành Cổ theo AC (US-M4GEAR-09/10/11/13/14)', () => {
     expect(stepUntil(w, () => e.state === 'telegraph', 60 * 6, log)).toBe(true);
     expect(Math.hypot(e.pos.x - w.hero.pos.x, e.pos.y - w.hero.pos.y)).toBeGreaterThanOrEqual(3 * TILE);
     const aim = log.find((ev) => ev.type === 'enemyFx' && ev.uid === e.uid && ev.fx === 'rivet_aim');
-    expect(aim && aim.type === 'enemyFx' ? aim.ms : 0).toBeGreaterThanOrEqual(800);
+    expect(aim && aim.type === 'enemyFx' ? aim.ms : 0).toBeGreaterThanOrEqual(1000);
     const tg = log.find((ev) => ev.type === 'telegraph' && ev.uid === e.uid);
     expect(tg && tg.type === 'telegraph' ? tg.shape.type : null).toBe('lane');
     const before = w.projectiles.length;

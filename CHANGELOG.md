@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Ghi nhận: duyệt và gộp cơ chế Đầm Lầy Sương (cầu ánh sáng, van, hộ tống có phục kích, dấu giả) cả phần hình vào bản 0.4.0 đang làm; dấu giả Quái trộm ở Rừng đã kiểm đạt; bảng đếm story M4 109 xong / 130.
+- Kiểm thử: chỉnh 3 ca kiểm theo quyết định mới (còi xe mỏ + đèn ray đủ 1 giây, Mưa Pha Lê 0,9 giây, tia ngắm Pháo Thủ 1 giây) và thêm ca Rừng Khó: bé không thua khi hộ tống/đuổi quái trộm; xe hộ tống chưa có máu và chưa có dấu giả (đã ghi lỗi).
 - Đầm Lầy Sương (hình): cửa van có song chắn thép vạch đỏ, cần gạt có đèn đỏ ↔ xanh lá và núm lên/xuống (giảm chuyển động: đổi màu tức thì, không lóe); trên ô cầu ánh sáng có chấm vàng đếm số đèn đã bật; xe hộ tống có thanh máu nhỏ phía trên; bấm vào dấu chân giả hiện "🐾❌ Dấu giả! Tìm dấu khác." (đọc to nếu bật Đọc to).
 - Sửa lỗi: bot chơi thử (pháp sư/xạ thủ) không còn đứng ép mép nước mãi vì quái bên kia cầu gãy — giờ đi lắp cầu rồi mới đánh. Người chơi không bị ảnh hưởng.
 - Đầm Lầy Sương: bật đủ 2–3 đèn xua sương thì cây cầu ánh sáng hiện ra dẫn vào ngõ có rương; nhiệm vụ Thắp sáng bản Rất khó thắp đủ đèn trụ cũng mở một cầu. Thêm cần gạt van (đèn đỏ → xanh lá mở cửa van, gạt lại bao nhiêu lần cũng được, có cần ở cả hai phía cửa nên không bao giờ bị kẹt). Hộ tống bản Khó có quái phục kích ở ga, xe có máu và hồi đầy khi tới ga (hết máu thì xe về ga trước, không thua). Quái trộm đồ bản Khó/Rất khó có dấu chân giả: đi theo dấu giả không tính.
