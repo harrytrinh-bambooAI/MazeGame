@@ -39,6 +39,8 @@ export function lockedSkillHint(content: Content, key: SkillKey, classId: ClassI
   const name = key === 'SPACE' ? 'Space' : key;
   const ritual = pendingRitual(content, key, classId, level, flags);
   if (ritual) return `Kỹ năng ${name}: làm nghi thức «${ritual}» để mở.`;
+  // Đủ cấp mà không có nghi thức chờ (lẽ ra không xảy ra): không nói "mở ở cấp N" sai (review F1 #6).
+  if (level >= LOCK_LEVEL[key]) return `Kỹ năng ${name} đang khoá.`;
   return `Kỹ năng ${name} mở ở cấp ${LOCK_LEVEL[key]}.`;
 }
 

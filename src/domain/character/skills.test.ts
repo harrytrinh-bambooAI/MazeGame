@@ -31,4 +31,9 @@ describe('BUG-J-02 · lời nhắc khi chạm kỹ năng còn khoá', () => {
       expect(msg).toContain(ritual!);
     }
   });
+  it('đã đủ cấp mà không có nghi thức chờ → không nói "mở ở cấp N" (review F1 #6)', () => {
+    const msg = lockedSkillHint(c, 'K', 'ranger', 10, {});
+    expect(msg).not.toMatch(/cấp/);
+    expect(msg).toContain('K');
+  });
 });
