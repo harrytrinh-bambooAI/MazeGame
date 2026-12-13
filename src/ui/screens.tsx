@@ -205,6 +205,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
   // Trận boss là mốc cốt truyện: phải xong các nhiệm vụ dẫn tới hang (nhân vật đã thanh tẩy rồi thì luôn vào lại được).
   const bossQuest = bossQuestFor(app.content, region.id);
   const bossBlock = bossQuest && !character.flags[`boss:${region.bossId}`] ? missingPrereqs(app.content, character, bossQuest)[0] : undefined;
+  const vhLocked = diff === 'very_hard' && veryHardLocked(app.content, character.flags, region.id);
   useEffect(() => {
     void app.service.openCharacter(character.id).then(() => setActive(!!app.activeMaze(character.id)));
   }, [app, character.id]);
@@ -309,7 +310,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
           </button>
         )}
         {region.bossId && (
-          <button class="card-btn" data-nav data-testid="journey-boss" disabled={!!bossBlock} onClick={() => void app.play(character.id, bossRunId(app.content, character.flags, region.id, diff))}>
+          <button class={`card-btn${vhLocked ? ' vh-locked' : ''}`} data-nav data-testid="journey-boss" disabled={!!bossBlock} onClick={() => void app.play(character.id, bossRunId(app.content, character.flags, region.id, diff))}>
             <span class="grow">
               <b>
                 {region.lairName} · Boss {region.bossName}
@@ -325,10 +326,12 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
                       ? `Thanh tẩy ${region.bossName} để mở ${nextRegion.name}`
                       : `Thanh tẩy ${region.bossName} để thắp sáng Đèn Trụ cuối cùng`
                   : `Khuyên cấp ${bossLevel} trở lên (bạn đang cấp ${character.level})`}
-                {diff === 'very_hard' && veryHardLocked(app.content, character.flags, region.id) && (
-                  <span data-testid="journey-boss-vh-locked"> · 🔒 Rất khó mở sau khi thanh tẩy Rồng — trận này chơi bản Khó</span>
-                )}
               </small>
+              {vhLocked && (
+                <small class="vh-lock" data-testid="journey-boss-vh-locked" title="Rất khó mở sau khi thanh tẩy Rồng — trận này chơi bản Khó">
+                  {phone ? '🔒 Rất khó: hạ Rồng trước' : '🔒 Rất khó mở sau khi thanh tẩy Rồng — trận này chơi bản Khó'}
+                </small>
+              )}
             </span>
             <span class="go">Vào ▶</span>
           </button>
