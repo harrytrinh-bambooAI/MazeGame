@@ -50,3 +50,29 @@ export const mazeEnd: CommandHandler<MazeEndCommand, { ended: boolean }> = (view
   if (had) cs.deleteMaze(cmd.mazeKey);
   return cs.ok('MAZE_END', { ended: had });
 };
+
+/** US-M4X-02: cờ "cổng vùng chờ mở" — đặt khi thanh tẩy boss, chỉ thành vĩnh viễn khi bé tới lối thoát và xác nhận rời. */
+export const REGION_GATE_PREFIX = 'region_gate:';
+export const regionGateFlag = (regionId: string) => `${REGION_GATE_PREFIX}${regionId}`;
+
+export interface RegionLeaveCommand extends BaseCommand {
+  type: 'region.leave';
+  /** true = tới lối thoát + xác nhận rời (mở vĩnh viễn vùng đang chờ); false = bỏ lượt (lượt mới / thoát ngang) → xoá cờ chờ. */
+  confirm: boolean;
+}
+
+/** Rời mê cung: mở vĩnh viễn các vùng đang chờ (confirm) hoặc bỏ chúng (lượt kết thúc không qua lối thoát). */
+export const regionLeave: CommandHandler<RegionLeaveCommand, { unlocked: string[] }> = (view, cmd, ctx) => {
+  const cs = new ChangeSet(view, ctx);
+  const pending = Object.keys(cs.character.flags).filter((f) => f.startsWith(REGION_GATE_PREFIX));
+  const unlocked: string[] = [];
+  if (cmd.confirm) {
+    for (const f of pending) {
+      const id = f.slice(REGION_GATE_PREFIX.length);
+      if (!cs.character.unlockedRegions.includes(id) && !unlocked.includes(id)) unlocked.push(id);
+    }
+    if (unlocked.length > 0) cs.patchCharacter({ unlockedRegions: [...cs.character.unlockedRegions, ...unlocked] });
+  }
+  if (pending.length > 0) cs.setFlags([], pending);
+  return cs.ok('REGION_LEAVE', { unlocked });
+};

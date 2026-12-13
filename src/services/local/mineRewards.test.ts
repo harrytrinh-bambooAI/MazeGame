@@ -21,7 +21,9 @@ describe('Mỏ Pha Lê · thưởng (Lô 2)', () => {
     expect(r.ok).toBe(true);
     const c = svc.view(charId)!.character;
     expect(c.flags['boss:crystal_crab']).toBe(true);
-    expect(c.unlockedRegions).toContain('mist_swamp');
+    // US-M4X-02: vùng kế mở khi tới lối thoát + xác nhận rời.
+    await svc.dispatch({ type: 'region.leave', charId, requestId: newRequestId(), confirm: true });
+    expect(svc.view(charId)!.character.unlockedRegions).toContain('mist_swamp');
   });
 
   it('TC-M4MINE-19-1 / TC-M4MINE-19-3 thưởng Tìm chìa ở Mỏ: Trung bình ×1,0, Rất khó ×1,5 (EXP)', async () => {
