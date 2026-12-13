@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Xưởng rèn: nút Chế tạo gọn một dòng (⚒ Chế tạo ✓ 100%), cao 48 px thay vì 110 px trên điện thoại nhỏ, chữ tối trên nền cam rõ ràng; nút Bỏ qua cảnh kết có nền tối viền trắng, biểu tượng ⏭ trắng dễ thấy (H-18).
 - Cảnh kết thúc có 6 tranh vẽ thật: 5 vùng sáng lại với boss đã hiền và Đèn Trụ sáng dần 1→5, tranh chào cuối có Bơ, Sữa, Kem cùng 4 thú cưng (X-33).
 - Chủ dự án duyệt 3 hình mới: hiệp sĩ NPC, quái Long Vuốt, quả cầu trăng (PD-456).
 - QC: chạy thử chơi chung qua mạng bằng 2–4 cửa sổ trình duyệt riêng có quay video: 10 ca đạt (vào phòng, bạn thứ 4 bị chặn, rớt/nối lại, máy thứ hai thay máy cũ, host rớt chuyển quyền, đội thấy nhau), 0 lỗi mới.

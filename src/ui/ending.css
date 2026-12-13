@@ -62,14 +62,29 @@
 .end-dots i.on {
   background: #fff4c2;
 }
+/* Nút Bỏ qua: nền tối đặc + viền trắng + biểu tượng SVG trắng → rõ trên cả tranh sáng lẫn tối (icon/nền ~15:1). */
 .end-skip {
   position: absolute;
+  z-index: 2;
   right: max(12px, var(--sa-r, 0px));
   bottom: max(12px, var(--sa-b, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 48px;
   min-height: 48px;
-  font-size: 22px;
+  padding: 0 10px;
+  border: 2px solid #fff;
   border-radius: 12px;
+  background: #141a44;
+  color: #fff;
+  box-shadow: 0 2px 8px #000a;
+  cursor: pointer;
+}
+.end-skip svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
 }
 @keyframes end-in {
   from { opacity: 0; transform: scale(1.04); }

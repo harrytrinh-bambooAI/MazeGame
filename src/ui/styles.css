@@ -2246,6 +2246,28 @@ body.touch-on .toasts {
     flex: none;
   }
 }
+/* BUG-H-18: nút Chế tạo gọn ≤ ~60 px — icon + "Chế tạo" một dòng, "✓ 100%" nhỏ cùng dòng (xuống dòng 2 nếu hẹp), luôn ≥ 48 px. */
+.detail > .btn.craft-go {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 8px;
+  min-height: 48px;
+  margin: 6px 0 8px;
+  padding: 6px 12px;
+  font-size: 1.05em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.btn.craft-go .craft-go-ic {
+  font-size: 1.15em;
+}
+.btn.craft-go small {
+  font-size: 0.78em;
+  font-weight: 800;
+}
 /* Căn cứ có 5 tab: màn hẹp thì ẩn tên nhân vật để hàng tab + vàng + nút Về vừa một dòng */
 @media (max-height: 500px) and (max-width: 860px), (max-width: 760px) {
   .overlay.base:not(.in-maze) .base-title {

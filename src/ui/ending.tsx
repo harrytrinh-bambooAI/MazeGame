@@ -125,7 +125,10 @@ export function EndingOverlay({ app }: { app: App }) {
         ))}
       </div>
       <button ref={skipBtn} class="end-skip" data-nav aria-label="Bỏ qua" data-testid="ending-skip" onClick={() => void app.finishEnding(e.id)}>
-        ⏭
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 5l8.5 7L2 19zM10.5 5l8.5 7-8.5 7z" />
+          <rect x="19.5" y="5" width="2.5" height="14" rx="1" />
+        </svg>
       </button>
     </div>
   );
