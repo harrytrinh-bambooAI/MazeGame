@@ -282,6 +282,16 @@ export function questMarkerLook(mark: unknown): QuestMarkerLook {
   return { dx: 0, dy: 0, scale: 1, tint: GEAR_PAL.cyan };
 }
 
+/** Biên độ nhấp nhô dấu nhiệm vụ: giảm chuyển động → 0 (đứng yên). */
+export const questMarkerBob = (reduceMotion: boolean, amp = QUEST_MARKER_BOB): number => (reduceMotion ? 0 : amp);
+
+/** Tập id quái đợt đã cũ? So cả số lượng lẫn từng id (O(n), không cấp phát) — đổi danh sách cùng cỡ vẫn bắt được. */
+export function waveIdsStale(cur: ReadonlySet<string>, waveSpawns: readonly { id: string }[]): boolean {
+  if (cur.size !== waveSpawns.length) return true;
+  for (const s of waveSpawns) if (!cur.has(s.id)) return true;
+  return false;
+}
+
 /**
  * Khóa rẻ cho GearView.drawQuest (Ben): chỉ đọc cờ xong của beacon/quái đợt + quái đợt còn sống,
  * không dựng Set toàn bộ quái hay JSON.stringify mỗi khung. Đổi khóa ⇔ cần vẽ lại.

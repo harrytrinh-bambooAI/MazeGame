@@ -18,7 +18,9 @@ import {
   gearQuestLayout,
   QUEST_MARKER_BOB,
   QUEST_MARKER_PX,
+  questMarkerBob,
   questMarkerLook,
+  waveIdsStale,
   knightNpcShapes,
   plateShapes,
   trapMechShapes,
@@ -221,5 +223,20 @@ describe('GearView.drawQuest · khóa rẻ chỉ đổi khi trạng thái nhiệ
     const spawned = gearQuestKey(objs, new Set(), waves, [{ alive: true, spawnId: 'w1' }], waveIds);
     expect(spawned).not.toBe(base);
     expect(gearQuestKey(objs, new Set(), waves, [{ alive: false, spawnId: 'w1' }], waveIds)).toBe(base);
+  });
+});
+
+describe('Nit Ben B9b: dấu "!" giảm chuyển động + khóa waveIds', () => {
+  it('giảm chuyển động → dấu nhiệm vụ đứng yên (biên độ 0); bình thường nhấp nhô', () => {
+    expect(questMarkerBob(true)).toBe(0);
+    expect(questMarkerBob(true, 8)).toBe(0);
+    expect(questMarkerBob(false)).toBe(QUEST_MARKER_BOB);
+    expect(questMarkerBob(false, 6)).toBe(6);
+  });
+  it('waveIds cũ khi đổi id cùng số lượng (không chỉ so số)', () => {
+    const cur = new Set(['w1', 'w2']);
+    expect(waveIdsStale(cur, [{ id: 'w1' }, { id: 'w2' }])).toBe(false);
+    expect(waveIdsStale(cur, [{ id: 'w1' }, { id: 'w3' }])).toBe(true);
+    expect(waveIdsStale(cur, [{ id: 'w1' }])).toBe(true);
   });
 });

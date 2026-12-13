@@ -19,6 +19,19 @@ export interface ExitGuideLook {
   target: Pt;
 }
 
+/** Tiền tố cờ "cổng vùng chờ mở" (khớp REGION_GATE_PREFIX ở domain/commands/mazeCommands). */
+export const EXIT_GATE_PREFIX = 'region_gate:';
+
+/**
+ * Tiếp lượt dở (một mình) đã hạ boss: cờ `region_gate:*` còn → vùng cần bật lại mũi tên. Ván chung không bật
+ * (cờ chờ thuộc lượt dở một mình, không phải ván đó). Không phải tiếp lượt dở → null (cờ đã bị bỏ lúc bắt đầu).
+ */
+export function resumeGateRegion(flags: Readonly<Record<string, unknown>>, o: { resume: boolean; party: boolean }): string | null {
+  if (!o.resume || o.party) return null;
+  for (const f of Object.keys(flags)) if (f.startsWith(EXIT_GATE_PREFIX) && flags[f]) return f.slice(EXIT_GATE_PREFIX.length);
+  return null;
+}
+
 /** Lời đọc to (không emoji) + toast (icon trước). */
 export const exitGuideText = (regionName: string) => ({
   toast: `🚪 Ra lối thoát để mở cổng ${regionName}!`,

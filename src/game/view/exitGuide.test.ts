@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { EXIT_GUIDE, exitGuide, exitGuideText } from './exitGuide';
+import { EXIT_GATE_PREFIX, EXIT_GUIDE, exitGuide, exitGuideText, resumeGateRegion } from './exitGuide';
+import { regionGateFlag } from '../../domain/commands/mazeCommands';
 
 describe('US-M4X-02 mũi tên chỉ lối thoát', () => {
   it('chỉ về lối thoát gần nhất, nằm trên vòng quanh bé', () => {
@@ -29,5 +30,19 @@ describe('US-M4X-02 mũi tên chỉ lối thoát', () => {
     expect(t.toast.startsWith('🚪')).toBe(true);
     expect(t.speak).toBe('Ra lối thoát để mở cổng Mỏ Pha Lê!');
     expect(/\p{Extended_Pictographic}/u.test(t.speak)).toBe(false);
+  });
+});
+
+describe('Nit Ben B9b: tiếp lượt dở đã hạ boss → bật lại mũi tên', () => {
+  it('tiếp lượt dở một mình còn cờ cổng chờ → trả vùng chờ', () => {
+    expect(resumeGateRegion({ 'region_gate:mine_depths': true, other: true }, { resume: true, party: false })).toBe('mine_depths');
+  });
+  it('không tiếp lượt dở / ván chung / không có cờ → null', () => {
+    expect(resumeGateRegion({ 'region_gate:mine_depths': true }, { resume: false, party: false })).toBeNull();
+    expect(resumeGateRegion({ 'region_gate:mine_depths': true }, { resume: true, party: true })).toBeNull();
+    expect(resumeGateRegion({ workshop_unlocked: true }, { resume: true, party: false })).toBeNull();
+  });
+  it('tiền tố cờ khớp domain', () => {
+    expect(regionGateFlag('x')).toBe(`${EXIT_GATE_PREFIX}x`);
   });
 });

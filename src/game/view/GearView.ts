@@ -19,7 +19,7 @@ import {
   type MinimapFlash,
 } from './gearLights';
 import { mainRoute, type Lamp } from './mineLights';
-import { gateShapes, gearQuestKey, gearQuestLayout, trapMechShapes, waveArrow, wavePips, type GearQuestLayout } from './gearProps';
+import { gateShapes, gearQuestKey, gearQuestLayout, trapMechShapes, waveArrow, waveIdsStale, wavePips, type GearQuestLayout } from './gearProps';
 import { paintShapes } from './gearPaint';
 
 export interface GearViewState {
@@ -160,7 +160,7 @@ export class GearView {
   private drawQuest() {
     const w = this.world;
     // Khóa rẻ (chỉ cờ xong + quái đợt còn sống); dựng layout + vẽ lại chỉ khi khóa đổi.
-    if (this.waveIds.size !== w.waveSpawns.length) this.waveIds = new Set(w.waveSpawns.map((s) => s.id));
+    if (waveIdsStale(this.waveIds, w.waveSpawns)) this.waveIds = new Set(w.waveSpawns.map((s) => s.id));
     const key = gearQuestKey(w.questObjects, w.questDone, w.waveSpawns, w.enemies, this.waveIds);
     if (key === this.questKey) return;
     this.questKey = key;

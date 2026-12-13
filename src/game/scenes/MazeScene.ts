@@ -48,7 +48,7 @@ import { MineView } from '../view/MineView';
 import { RepairCartView } from '../view/RepairCartView';
 import { SwampView } from '../view/SwampView';
 import { FAKE_CLUE } from '../view/swampMechs';
-import { exitGuide, exitGuideText } from '../view/exitGuide';
+import { exitGuide, exitGuideText, resumeGateRegion } from '../view/exitGuide';
 import { frameSource } from '../assets/AssetLoader';
 import { shouldAutoRead, speech } from '@/app/speech';
 import { PartyMarks } from '../view/partyMarks';
@@ -170,6 +170,7 @@ export class MazeScene extends Phaser.Scene {
     this.paused = false;
     this.mapPaused = false;
     this.finished = false;
+    this.exitArrow = null; // cảnh dùng lại giữa các lượt → bỏ mũi tên đã huỷ của lượt trước
     this.enemyViews.clear();
     this.feel = null as unknown as CombatFeel; // dựng lại trong create (không mang Pin kỹ năng của lượt trước)
     this.party = data.app.party;
@@ -210,9 +211,12 @@ export class MazeScene extends Phaser.Scene {
         console.warn('Không khôi phục được lượt chơi dở', e);
       }
     }
+    // Nit Ben B9b: tiếp lượt dở đã hạ boss (cờ cổng chờ còn) → bật lại mũi tên chỉ lối thoát.
+    const gate = resumeGateRegion(char.flags, { resume: !!this.data_.resume?.state, party: !!party });
+    if (gate) this.showExitGuide(gate);
     this.logName = { name: resolved.name, region: level.regionId };
     if (!this.clientLink) this.startLog(resolved.name, level.regionId);
-    this.levelView = new LevelView(this, this.world, `tiles_${level.regionId}`);
+    this.levelView = new LevelView(this, this.world, `tiles_${level.regionId}`, () => !!app.store.get().settings.reduceMotion);
     this.levelView.setCartName(char.cartName);
     this.mechViews = createMechViews(this, this.world);
     this.mineView = level.regionId === 'crystal_mine' ? new MineView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: chơi tiếp lượt dở đã hạ boss thì mũi tên chỉ lối thoát hiện lại; bật "Giảm chuyển động" thì dấu "!" nhiệm vụ đứng yên; Thành Cổ nhận đúng đợt quái khi đổi danh sách cùng số lượng.
 - Thành Cổ, hành lang bẫy: dấu "!" trên công tắc/cần gạt giờ nhỏ, đỏ, nằm lệch góc nên thấy rõ cơ cấu đỏ (chưa gạt) → xanh (đã gạt); đồng thời bớt tính toán thừa mỗi khung hình.
 - Kiểm thử Thành Cổ trên trình duyệt: sàn, đèn xưởng ban đêm, hộp/cổng/cơ cấu bẫy đạt; ghi 2 lỗi nhỏ (nhạc boss chưa riêng, dấu "!" che hình cơ cấu bẫy trước khi gạt).
 - Sửa: hạ boss trong lượt chơi dở rồi sang chơi chung hoặc màn ngắn, quay lại lượt đó ra lối thoát thì cổng vùng kế vẫn mở đúng (trước đây phải đánh lại boss).
