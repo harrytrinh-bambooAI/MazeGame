@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm thử: vòng test giao diện nghề Pháp sư qua 6 map (sổ quan sát + 4 lỗi nhỏ; tái hiện lỗi của nghề Xạ thủ).
 - Kiểm thử: vòng test giao diện nghề Hộ vệ qua 6 map (sổ quan sát + 3 lỗi, không lỗi chặn).
 - Kiểm thử: vòng test giao diện nghề Xạ thủ qua 6 map (sổ quan sát + 6 lỗi, không lỗi chặn).
 - Tài liệu: test case cho Mỏ Pha Lê và Đầm Lầy Sương (103 TC theo AC).
