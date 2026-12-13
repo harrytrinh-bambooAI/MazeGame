@@ -20,6 +20,12 @@ describe('mapGesture', () => {
     expect(mapMove(g, 30, 0, true, true)).toBe('none');
     expect(mapEnd(g, true)).toBe('none');
   });
+  it('#2 tablet: bản đồ ngoài khung cần ảo → kéo không thành cần ảo (bé không chạy vọt), cũng không mở bản đồ', () => {
+    const g = newMapGesture();
+    expect(mapMove(g, 30, 0, false, false)).toBe('none');
+    expect(mapMove(g, 60, 0, false, false)).toBe('none');
+    expect(mapEnd(g, true)).toBe('none');
+  });
   it('huỷ (pointercancel) không mở bản đồ', () => {
     expect(mapEnd(newMapGesture(), false)).toBe('none');
   });

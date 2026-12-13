@@ -249,12 +249,16 @@ export class TouchControls {
     let id = -1;
     let g = newMapGesture();
     let start = { x: 0, y: 0 };
+    let inZone = true;
     el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       if (id >= 0) return;
       id = e.pointerId;
       g = newMapGesture();
       start = { x: e.clientX, y: e.clientY };
+      // Tablet: bản đồ nhỏ ở nửa màn bên kia khung cần ảo → kéo không thành cần ảo (review F1 #2).
+      const r = this.zone.getBoundingClientRect();
+      inZone = start.x >= r.left && start.x <= r.right && start.y >= r.top && start.y <= r.bottom;
       try {
         el.setPointerCapture(id);
       } catch {
@@ -264,7 +268,7 @@ export class TouchControls {
     });
     el.addEventListener('pointermove', (e) => {
       if (e.pointerId !== id) return;
-      const act = mapMove(g, e.clientX - start.x, e.clientY - start.y, this.joyPointer >= 0);
+      const act = mapMove(g, e.clientX - start.x, e.clientY - start.y, this.joyPointer >= 0, inZone);
       if (act === 'move') return this.move(e);
       if (g.moved) el.classList.remove('down');
       if (act !== 'joystick') return;

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi: máy tính bảng — kéo trên bản đồ nhỏ (nằm phía bên kia cần ảo) không còn làm bé chạy vọt.
 - Sửa lỗi: một ngón giữ cần ảo, ngón kia kéo trên bản đồ nhỏ rồi nhấc không còn mở bản đồ lớn giữa lúc chạy.
 - Sửa lỗi: chạm phím kỹ năng còn khoá khi bé đã đủ cấp không còn nói sai "mở ở cấp N".
 - Hình: xe mỏ Mỏ Pha Lê bật đèn vàng nhấp nháy trên ray chỗ xe sắp tới (sáng sẵn khi bé đứng sát xe), báo trước ít nhất 1 giây; giảm chuyển động thì đèn sáng tĩnh.

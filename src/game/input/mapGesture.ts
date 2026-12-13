@@ -15,7 +15,7 @@ export const newMapGesture = (): MapGesture => ({ joy: false, moved: false });
  * Ngón di chuyển, (dx,dy) tính từ chỗ đặt ngón. `joyBusy`: ngón khác đang giữ cần ảo. `inZone`: chỗ đặt ngón nằm trong khung
  * cần ảo (tablet: bản đồ ở nửa màn bên kia → false, đế cần sẽ bị kẹp xa ngón và bé chạy vọt).
  */
-export function mapMove(g: MapGesture, dx: number, dy: number, joyBusy: boolean, inZone = true): 'none' | 'joystick' | 'move' {
+export function mapMove(g: MapGesture, dx: number, dy: number, joyBusy: boolean, inZone: boolean): 'none' | 'joystick' | 'move' {
   if (g.joy) return 'move';
   if (Math.hypot(dx, dy) < MAP_DRAG_PX) return 'none';
   g.moved = true;
