@@ -29,6 +29,10 @@ export interface QuestPlan {
   /** Bước xoay (rotate): số nấc mỗi vật, nấc đích cố định (mặc định mỗi vật một đích theo ký hiệu). */
   states?: number;
   goalState?: number;
+  /** Hộ tống: số ga có phục kích (US-M4SWAMP-19). */
+  ambush?: number;
+  /** Theo dấu: số dấu giả (US-M4SWAMP-21). */
+  fakes?: number;
 }
 
 export interface QuestState extends QuestPlan {
@@ -108,7 +112,13 @@ function countLogic(kind: Spawn['kind'], hook: QuestEventHook, targetKey: string
   };
 }
 
-registerQuestLogic('light_maze', countLogic('light', 'interact', 'pillars'));
+/** Thắp sáng: Rất khó đánh dấu đèn trụ là "mạng đèn" (data.net) — vùng có cầu ánh sáng (Đầm, US-M4SWAMP-22) nối mạng này với một lối bị chắn. */
+registerQuestLogic('light_maze', {
+  ...countLogic('light', 'interact', 'pillars'),
+  place(ctx, q) {
+    for (const c of ctx.spread(q.target)) ctx.put('light', c, q.difficulty === 'very_hard' && !q.storyId && !q.group ? { data: { net: 1 } } : {});
+  },
+});
 registerQuestLogic('supplies', countLogic('supply', 'pickup', 'crates'));
 
 registerQuestLogic('rescue', {
@@ -188,7 +198,26 @@ registerQuestLogic('st_light', questLogic('light_maze'));
 registerQuestLogic('st_rescue', questLogic('rescue'));
 registerQuestLogic('st_pickup', questLogic('supplies'));
 registerQuestLogic('st_elite', questLogic('hunt_elite'));
-registerQuestLogic('st_clue', countLogic('clue', 'interact', ''));
+/** Theo dấu: `fakes` dấu giả xen giữa dấu thật (US-M4SWAMP-21) — E vào dấu giả: dấu tắt, KHÔNG tiến bước; gợi ý/bot chỉ dẫn dấu thật. */
+registerQuestLogic('st_clue', {
+  targetKey: '',
+  place(ctx, q) {
+    let fakes = q.fakes ?? 0;
+    ctx.spread(q.target + fakes).forEach((c, i) => {
+      const fake = fakes > 0 && i % 2 === 1;
+      if (fake) fakes--;
+      ctx.put('clue', c, fake ? { data: { fake: 1 } } : {});
+    });
+  },
+  pending: (q, spawns, done) => mine(q, spawns, 'clue').filter((s) => !s.data?.fake && !done.has(s.id)),
+  on(q, h, spawn, ctx) {
+    if (h !== 'interact' || spawn.kind !== 'clue' || ctx.done.has(spawn.id)) return false;
+    ctx.done.add(spawn.id);
+    if (spawn.data?.fake) return false;
+    q.progress++;
+    return true;
+  },
+});
 
 /** Điểm tương tác có nhãn (công tắc, chốt, trạm, hộp thư…): đứng cạnh + E. */
 registerQuestLogic('st_visit', {
@@ -227,7 +256,10 @@ registerQuestLogic('st_escort', {
   place(ctx, q) {
     const [start] = ctx.spread(1, (c) => ctx.dist(c) <= 2);
     if (start !== undefined) ctx.put('cart', start);
-    for (const c of ctx.spread(q.target, (c) => ctx.dist(c) > 2)) ctx.put('stop', c);
+    const stops = ctx.spread(q.target, (c) => ctx.dist(c) > 2);
+    for (const c of stops) ctx.put('stop', c);
+    // Phục kích (hợp đồng Khó, US-M4SWAMP-19): 2 quái thuộc bước nằm chờ ở các ga đầu.
+    for (const c of stops.slice(0, q.ambush ?? 0)) ctx.guard(c, 2);
   },
   pending: (q, spawns, done) => mine(q, spawns, 'stop').filter((s) => !done.has(s.id)),
   on(q, h, spawn, ctx) {
@@ -425,6 +457,8 @@ export function buildQuestPlans(content: import('@/content').Content, specs: Que
         mark: st.mark,
         ...(st.states ? { states: st.states } : {}),
         ...(st.goal !== undefined ? { goalState: st.goal } : {}),
+        ...(st.ambush ? { ambush: st.ambush } : {}),
+        ...(st.fakes ? { fakes: st.fakes } : {}),
         group: { id: gid, templateId: t.id },
       }));
     }

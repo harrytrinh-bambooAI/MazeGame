@@ -94,3 +94,54 @@ Lý do / story đã duyệt / Ben soát / dòng PD: S3-b (Sven) US-M4SWAMP-18 �
 | v1.02 | 2026-12-13 | + mục citadel ×3 (GEAR-08 `wallShift`) | Will (FE-1) |
 | v1.01 | 2026-12-13 | Điền "Ben soát" + PD-435 cho mục S3-a | Ben (TL-1) |
 | v1.00 | 2026-12-13 | Mục đầu: golden:update-m4 3 kịch bản Đầm (S3-a) | Mason (FE-3) |
+## 2026-12-13 20:48 · golden:update-m4 swamp-gen-ranger-bot swamp-gen-guardian-bot swamp-story-anchor-bot
+
+- `swamp-gen-ranger-bot`: 16 trường đổi
+  - hashes: 36 mốc → 36 mốc, lệch 36 mốc, đầu tiên mốc 0
+  - final: 2c8a6a0a → 71ee7f79
+  - summary.events.blocked: - → 2
+  - summary.events.bossFx: 3 → 6
+  - summary.events.enemyAttack: 21 → 26
+  - summary.events.enemyDefeated: 17 → 16
+  - summary.events.enemyFx: 58 → 75
+  - summary.events.enemyHit: 38 → 35
+  - summary.events.heroAttack: 31 → 29
+  - summary.events.heroShot: 43 → 42
+  - summary.events.heroShotGone: 43 → 41
+  - summary.events.heroStep: 291 → 294
+  - summary.events.projectileFired: 7 → 10
+  - summary.events.projectileGone: 7 → 9
+  - summary.events.strike: 8 → 9
+  - summary.events.telegraph: 31 → 37
+- `swamp-gen-guardian-bot`: 17 trường đổi
+  - hashes: 36 mốc → 36 mốc, lệch 36 mốc, đầu tiên mốc 0
+  - final: b18208ad → fbc83696
+  - summary.events.blocked: - → 3
+  - summary.events.bossFx: 3 → 4
+  - summary.events.enemyAttack: 18 → 15
+  - summary.events.enemyFx: 50 → 37
+  - summary.events.enemyHit: 31 → 29
+  - summary.events.heroAttack: 38 → 30
+  - summary.events.heroBlock: 3 → 6
+  - summary.events.heroHurt: 3 → 2
+  - summary.events.heroShot: 3 → 5
+  - summary.events.heroShotGone: 3 → 5
+  - summary.events.heroStep: 261 → 269
+  - summary.events.shieldOn: 6 → 5
+  - summary.events.skillCast: 6 → 5
+  - summary.events.strike: 9 → 10
+  - summary.events.telegraph: 27 → 25
+- `swamp-story-anchor-bot`: 10 trường đổi
+  - hashes: 48 mốc → 48 mốc, lệch 48 mốc, đầu tiên mốc 0
+  - final: 561cc3fc → 5a144f28
+  - summary.events.bossFx: 3 → 7
+  - summary.events.enemyAttack: 38 → 40
+  - summary.events.enemyFx: 134 → 137
+  - summary.events.enemyHit: 59 → 62
+  - summary.events.heroAttack: 48 → 53
+  - summary.events.heroShot: 63 → 68
+  - summary.events.heroShotGone: 63 → 68
+  - summary.events.telegraph: 56 → 58
+
+Lý do / story đã duyệt / Ben soát / dòng PD: S3-c (Hank) US-M4SWAMP-04/07/22 — bộ sinh Đầm thêm mạng đèn mở cầu ánh sáng (ô hố `bgap` ở lối vào ngõ có rương), cửa van `vgate` + 2 cần gạt, nên bố cục khác từ mốc 0 (thêm ô chắn/vật, quái đặt lại vì ô `used` đổi); bộ trang trí cũ giữ RNG. Hộ tống/dấu giả không ảnh hưởng (golden không có hợp đồng). Frozen nguyên bit. Ben soát: chờ · PD-438
+

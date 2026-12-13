@@ -228,8 +228,9 @@
         "hard": [
           {
             "type": "escort",
-            "label": "Dẫn xe qua nhiều ga",
-            "target": 3
+            "label": "Dẫn xe qua nhiều ga (coi chừng phục kích)",
+            "target": 3,
+            "ambush": 2
           }
         ],
         "very_hard": [
@@ -756,7 +757,8 @@
           {
             "type": "clue",
             "label": "Theo dấu (coi chừng dấu giả)",
-            "target": 3
+            "target": 3,
+            "fakes": 2
           },
           {
             "type": "elite",
@@ -779,7 +781,8 @@
           {
             "type": "clue",
             "label": "Theo dấu (coi chừng dấu giả)",
-            "target": 3
+            "target": 3,
+            "fakes": 2
           },
           {
             "type": "visit",

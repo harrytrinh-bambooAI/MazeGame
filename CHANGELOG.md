@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đầm Lầy Sương: bật đủ 2–3 đèn xua sương thì cây cầu ánh sáng hiện ra dẫn vào ngõ có rương; nhiệm vụ Thắp sáng bản Rất khó thắp đủ đèn trụ cũng mở một cầu. Thêm cần gạt van (đèn đỏ → xanh lá mở cửa van, gạt lại bao nhiêu lần cũng được, có cần ở cả hai phía cửa nên không bao giờ bị kẹt). Hộ tống bản Khó có quái phục kích ở ga, xe có máu và hồi đầy khi tới ga (hết máu thì xe về ga trước, không thua). Quái trộm đồ bản Khó/Rất khó có dấu chân giả: đi theo dấu giả không tính.
 - Đầm Lầy Sương: hạ Nấm Lò Phản Ứng thì sương tím tan thành đốm sáng, nấm đổi màu xanh lá dịu, cầu giữa đảo tự nối thẳng ra lối thoát; về làng có nấm "Trạm lọc" ở lại lọc sương. Dải Lốc Bào Tử giữ kiểu nhảy từng bước 45° có vệt cam báo trước.
 - Lâu Đài Nhật Nguyệt: cờ vàng kim cắm dọc chân tường đá trắng; đi dưới cầu tầng trên thì mặt cầu mờ đi nhanh (kể cả khi bạn cùng đội ở dưới) để luôn thấy nhân vật; ban đêm quái khuất tối ở gần chỉ hiện hai chấm mắt đỏ mờ, đài trăng tỏa quầng xanh 2 ô, vùng cam báo đòn vẫn luôn hiện.
 - Quyết định: lối ván ở Đầm Lầy rộng 1–2 ô cho bé dễ né; gai đá chỉ cản quái; máy khoan quay khi dãy đèn còn sáng.
