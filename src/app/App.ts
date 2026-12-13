@@ -405,6 +405,8 @@ export class App {
     if (!resume && levelId !== 'village' && !isShortRun(levelId) && this.activeMaze(charId)) {
       await this.service.dispatch({ type: 'maze.end', charId, requestId: newRequestId(), mazeKey: ACTIVE_MAZE });
     }
+    // US-M4X-02: lượt mới (không tiếp lượt dở) → cổng vùng chờ của lượt cũ (hạ boss mà chưa ra lối thoát) bị bỏ.
+    if (!resume && levelId !== 'village') await this.leaveRegion(charId, false);
     const level = this.content.levels.get(levelId);
     this.run = { levelName: level?.name ?? 'Mê cung', timeMs: 0, exp: 0, gold: 0, defeated: 0, chests: 0, rescues: 0 };
     this.runStart = performance.now();
@@ -420,6 +422,7 @@ export class App {
     this.party = ctx;
     await this.service.openCharacter(charId);
     this.store.set({ inVillage: false });
+    await this.leaveRegion(charId, false); // US-M4X-02: ván chung mới → bỏ cổng vùng chờ của lượt trước
     const levelId = ctx.info.start.level;
     const level = this.content.levels.get(levelId);
     this.run = { levelName: level?.name ?? 'Mê cung', timeMs: 0, exp: 0, gold: 0, defeated: 0, chests: 0, rescues: 0 };
@@ -1065,9 +1068,10 @@ export class App {
   async bossDefeated(src: { bossId: string; key: string; regionId: string; level: number; difficulty?: 'hard' | 'very_hard' }): Promise<RewardResult | null> {
     const r = await this.claim({ kind: 'boss', ...src });
     const charId = this.store.get().charId;
-    if (r?.unlockedRegion) {
-      const next = this.content.regionById.get(r.unlockedRegion);
-      if (next) this.toast(`Cổng ${next.name} đã mở! Về làng, đi qua cổng để lên đường.`, 'reward');
+    // US-M4X-02: cổng vùng kế chỉ mở khi bé tới lối thoát và rời mê cung (completeLevel → region.leave).
+    if (r?.pendingRegion) {
+      const next = this.content.regionById.get(r.pendingRegion);
+      if (next) this.toast(`🚪 Ra lối thoát để mở cổng ${next.name}!`, 'reward');
     }
     if (charId && src.bossId === 'moss_bear') {
       const out = await this.service.dispatch<{ alreadyUnlocked: boolean }>({ type: 'quest.workshopUnlock', charId, requestId: newRequestId() });
@@ -1127,6 +1131,8 @@ export class App {
     if (!this.run) return;
     if (!this.party && !isShortRun(this.store.get().levelId)) await this.endMaze(); // chơi chung / màn ngắn không có lượt dở để xóa
     this.endParty();
+    const leaveId = this.store.get().charId;
+    if (leaveId) await this.leaveRegion(leaveId, true);
     this.run.timeMs = performance.now() - this.runStart;
     this.telemetry.endRun(true, this.run.timeMs);
     this.logs.log.event('lvl.exit', { result: 'complete', level: this.store.get().levelId, timeMs: Math.round(this.run.timeMs), exp: this.run.exp, gold: this.run.gold, defeated: this.run.defeated, chests: this.run.chests, rescues: this.run.rescues });
@@ -1152,6 +1158,17 @@ export class App {
     await this.service.backupNow().catch(() => {});
     this.store.set({ screen: 'victory', summary: { ...this.run } });
     this.offerPendingBossPick(2000);
+  }
+
+  /** US-M4X-02: tới lối thoát + rời (confirm) → cổng vùng chờ mở thành vĩnh viễn; lượt mới không qua lối thoát → bỏ cờ chờ. */
+  private async leaveRegion(charId: string, confirm: boolean) {
+    const out = await this.service.dispatch<{ unlocked: string[] }>({ type: 'region.leave', charId, requestId: newRequestId(), confirm });
+    if (!out.ok) return;
+    for (const id of out.value.unlocked) {
+      const next = this.content.regionById.get(id);
+      if (next) this.toast(`Cổng ${next.name} đã mở! Về làng, đi qua cổng để lên đường.`, 'reward');
+    }
+    if (out.value.unlocked.length > 0) this.emitCharacter();
   }
 
   /** Grant đã cấp (rương đã mở) — để vào lại màn thấy rương mở sẵn. */
