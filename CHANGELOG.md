@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Công cụ test trace: chạm trần dòng thì ghi dòng `truncated` (không còn cắt âm thầm), `trace-check` cảnh báo "trace bị cắt" và thoát mã 2; trần đổi được (`TRACE_MAX_LINES`, `trace(true,{maxLines})`) (BUG-H-06).
 - Công cụ test trace: cửa pha lê, đá đổ, hố cầu, cổng… đổi ô giữa màn được ghi (`tileChange`, lớp `dyn`), cầu tầng trên Lâu Đài ghi tầng của bé → `trace-check` hết báo giả "lấn tường"/"đạn trong tường" (BUG-H-04, T-05, A-07).
 - Hook thử nghiệm mới (chỉ bản dev/test, tách khỏi gói phát hành): `load` vào thẳng màn theo nghề + hạt giống, `trace`/`traceDump`, `mapDump`, `bossHp`; tài liệu `Docs/qa/TRACE.md`.
 - Công cụ kiểm thử: trace từng tick (vị trí + vòng va chạm của anh hùng, quái, boss, đạn, vùng) và sự kiện ra tệp JSONL, chạy không cần màn hình; `tools/trace-check.mjs` tự kiểm lấn tường, đạn xuyên tường, đòn quá tầm, báo trước quá ngắn. Bất tử (god) không còn để bé ngã.

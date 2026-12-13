@@ -57,7 +57,7 @@ export interface TestHooks {
   /** Vào thẳng màn `levelId` bằng nhân vật thử nghề `cls` (tạo nếu chưa có), hạt giống `seed`. Xong khi màn đã dựng. */
   load(levelId: string, cls?: ClassId, seed?: string): Promise<boolean>;
   /** Bật/tắt trace từng tick (Docs/qa/TRACE.md). Bật lại = trace mới. */
-  trace(on: boolean, opts?: { everyTicks?: number }): void;
+  trace(on: boolean, opts?: { everyTicks?: number; maxLines?: number }): void;
   /** Trace đang/đã ghi (JSONL), rỗng nếu chưa bật. */
   traceDump(): string;
   /** Bản đồ màn hiện tại (lưới, cửa ra, chìa, cửa, rương, dấu an toàn, quái…). */
@@ -238,7 +238,7 @@ export function installTestHooks(app: App, game: Phaser.Game) {
         return;
       }
       const cls = app.store.get().characters.find((x) => x.id === app.store.get().charId)?.classId;
-      lastTrace = m.trace = new WorldTrace(m.world, { everyTicks: opts.everyTicks, cls: cls ? [cls] : [], meta: { seed: (m as unknown as { runId: string }).runId, source: 'browser' } });
+      lastTrace = m.trace = new WorldTrace(m.world, { everyTicks: opts.everyTicks, maxLines: opts.maxLines, cls: cls ? [cls] : [], meta: { seed: (m as unknown as { runId: string }).runId, source: 'browser' } });
     },
     traceDump: () => lastTrace?.text() ?? '',
     mapDump: () => {

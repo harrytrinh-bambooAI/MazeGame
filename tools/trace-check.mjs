@@ -7,7 +7,7 @@
 //  4. telegraph — quái: thời gian báo trước → ra đòn ≥ thời lượng đã đặt (tgMs) và ≥ cấu hình (telegraphMs) trừ sai số một nhịp ghi.
 // Ô động: lưới theo THỜI GIAN — `door` (cửa khóa mở) và `tileChange` (cửa pha lê, đá đổ, cầu, cổng… đổi ô) cập nhật lưới khi gặp;
 // cầu tầng trên (map.layers, Lâu Đài): anh hùng `layer ≥ 1` đi được trên mọi ô cầu/cầu thang dù ô dưới là tường.
-// In báo cáo; mã thoát 1 nếu có lỗi (2 nếu tệp hỏng).
+// In báo cáo; mã thoát 1 nếu có lỗi, 2 nếu tệp hỏng HOẶC trace bị cắt ở trần dòng (dòng `{"k":"truncated"}`: kết quả chỉ đúng tới tick cắt).
 import { readFileSync } from 'node:fs';
 
 const TICK_MS = 1000 / 60;
@@ -44,6 +44,7 @@ export function checkTrace(text, opts = {}) {
   const issues = { wall: [], proj: [], reach: [], telegraph: [] };
   const counts = { wall: 0, proj: 0, reach: 0, telegraph: 0 };
   const checked = { entities: 0, proj: 0, melee: 0, telegraphs: 0, tileChanges: 0, blocked: 0 };
+  let truncated = null;
   const add = (kind, o) => {
     counts[kind]++;
     if (issues[kind].length < (opts.max ?? 10)) issues[kind].push(o);
@@ -76,7 +77,10 @@ export function checkTrace(text, opts = {}) {
       continue;
     }
     if (r.ev === 'blocked') checked.blocked++;
-
+    if (r.k === 'truncated') {
+      truncated = r;
+      continue;
+    }
     if (r.ev === 'spawn' && r.telegraphMs !== undefined) cfgTg.set(r.id, r.telegraphMs);
     if (r.ev === 'dmg' && r.kind === 'melee') {
       checked.melee++;
@@ -115,7 +119,7 @@ export function checkTrace(text, opts = {}) {
     }
   }
   const errors = counts.wall + counts.proj + counts.reach + counts.telegraph;
-  return { file: opts.file, level: header.level, rows: rows.length, ticks: rows.reduce((m, r) => (typeof r.t === 'number' ? Math.max(m, r.t) : m), 0), checked, counts, issues, ok: errors === 0 };
+  return { file: opts.file, level: header.level, rows: rows.length, ticks: rows.reduce((m, r) => (typeof r.t === 'number' ? Math.max(m, r.t) : m), 0), checked, counts, issues, ok: errors === 0, truncated };
 }
 
 function report(res) {
@@ -127,7 +131,8 @@ function report(res) {
     lines.push(`  ${res.counts[k] ? '✗' : '✓'} ${name[k]}: ${res.counts[k]}`);
     for (const i of res.issues[k]) lines.push(`      ${JSON.stringify(i)}`);
   }
-  lines.push(res.ok ? 'KẾT QUẢ: ĐẠT' : 'KẾT QUẢ: LỖI');
+  if (res.truncated) lines.push(`  ⚠ TRACE BỊ CẮT ở trần ${res.truncated.maxLines} dòng (tick ${res.truncated.t}): phần sau không được kiểm — tăng trần (TRACE_MAX_LINES / trace(true,{maxLines})) hoặc TRACE_EVERY`);
+  lines.push(res.ok ? (res.truncated ? 'KẾT QUẢ: ĐẠT (CHƯA ĐỦ — trace bị cắt)' : 'KẾT QUẢ: ĐẠT') : 'KẾT QUẢ: LỖI');
   return lines.join('\n');
 }
 
@@ -150,5 +155,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     process.exit(2);
   }
   console.log(args.includes('--json') ? JSON.stringify(res, null, 2) : report(res));
-  process.exit(res.ok ? 0 : 1);
+  process.exit(!res.ok ? 1 : res.truncated ? 2 : 0);
 }

@@ -18,7 +18,7 @@ export interface TraceOptions {
   cls?: readonly string[];
   /** Thông tin thêm vào header (màn, hạt giống…). */
   meta?: Record<string, unknown>;
-  /** Trần số dòng (chống tràn bộ nhớ khi quên tắt). Mặc định 400 000. */
+  /** Trần số dòng (chống tràn bộ nhớ khi quên tắt). Mặc định 400 000; chạm trần → thêm 1 dòng `{k:"truncated", t, maxLines}` rồi ngừng ghi. */
   maxLines?: number;
 }
 
@@ -134,7 +134,7 @@ export class WorldTrace {
   /** Ảnh lưới ô lần trước (so mỗi bước → `tileChange`) + ô cơ chế theo chỉ số ô. */
   private tiles: Uint8Array;
   private dynAt = new Map<number, { kind: string; id: string }>();
-  /** Lần vào trạng thái báo trước của mỗi quái (tick, thời lượng dự kiến ms). */
+  /** Đã chạm trần `maxLines` (dòng cuối là `{k:"truncated"}`). */
   truncated = false;
 
   constructor(
@@ -164,8 +164,11 @@ export class WorldTrace {
   }
 
   private push(o: object) {
+    if (this.truncated) return;
     if (this.lines.length >= this.maxLines) {
+      // Chạm trần: ghi MỘT dòng báo cắt (vượt trần đúng 1 dòng) rồi ngừng — trace-check thấy dòng này sẽ cảnh báo (mã thoát 2).
       this.truncated = true;
+      this.lines.push(JSON.stringify({ k: 'truncated', t: this.w.tick, maxLines: this.maxLines, note: 'trace bị cắt ở trần dòng; phần sau không được ghi' }));
       return;
     }
     this.lines.push(JSON.stringify(o));

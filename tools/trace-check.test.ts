@@ -43,4 +43,10 @@ describe('trace-check', () => {
     expect(checkTrace(jl3([{ t: 1, ...h, layer: 1 }])).counts.wall).toBe(0);
     expect(checkTrace(jl3([{ t: 1, ...h }])).counts.wall).toBe(1);
   });
+  it('dòng truncated → kết quả mang cờ truncated (CLI thoát 2)', () => {
+    const r = checkTrace(jl([{ t: 1, id: 'h0', k: 'hero', x: 96, y: 96, r: 14 }, { k: 'truncated', t: 1, maxLines: 3 }]));
+    expect(r.ok).toBe(true);
+    expect(r.truncated).toMatchObject({ t: 1, maxLines: 3 });
+    expect(checkTrace(jl([])).truncated).toBeNull();
+  });
 });

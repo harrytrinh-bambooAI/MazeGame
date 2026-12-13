@@ -1,5 +1,5 @@
 // Trace kiểm thử (Docs/qa/TRACE.md): tất định, không đổi mô phỏng, và RUNNER không giao diện —
-// `npx vitest run src/sim/trace` ghi trace-out/<màn>-<nghề>-<seed>.jsonl (đổi bằng TRACE_LEVEL / TRACE_CLS / TRACE_SEED / TRACE_TICKS / TRACE_EVERY).
+// `npx vitest run src/sim/trace` ghi trace-out/<màn>-<nghề>-<seed>.jsonl (đổi bằng TRACE_LEVEL / TRACE_CLS / TRACE_SEED / TRACE_TICKS / TRACE_EVERY / TRACE_MAX_LINES).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Bot } from './bot';
@@ -10,9 +10,9 @@ import type { World } from './world';
 const env = (k: string, d: string) => process.env[k] || d;
 const SC = (seed: string, cls: Scenario['cls'] = 'ranger', level = 'gen:forest:trace'): Scenario => ({ id: 'trace', level, cls, seed, mode: 'bot', ticks: 0, heroLevel: 6, mazeLevel: 6 });
 
-function run(sc: Scenario, ticks: number, withTrace: boolean, every = 1): { w: World; tr: WorldTrace | null } {
+function run(sc: Scenario, ticks: number, withTrace: boolean, every = 1, maxLines?: number): { w: World; tr: WorldTrace | null } {
   const w = buildWorld(sc);
-  const tr = withTrace ? new WorldTrace(w, { everyTicks: every, cls: [sc.cls], meta: { seed: sc.seed } }) : null;
+  const tr = withTrace ? new WorldTrace(w, { everyTicks: every, cls: [sc.cls], meta: { seed: sc.seed }, maxLines }) : null;
   const bot = new Bot(w);
   for (let i = 0; i < ticks; i++) {
     w.step(bot.input());
@@ -80,6 +80,15 @@ describe('trace', () => {
     for (const b of m.layers) expect([b.tiles[0]![2], b.tiles.at(-1)![2]]).toEqual([2, 2]);
   });
 
+  it('chạm trần dòng: thêm đúng một dòng truncated rồi ngừng; trace-check cảnh báo', async () => {
+    const tr = run(SC('t9'), 600, true, 1, 300).tr!;
+    expect(tr.truncated).toBe(true);
+    expect(tr.lines).toHaveLength(301);
+    expect(JSON.parse(tr.lines.at(-1)!)).toMatchObject({ k: 'truncated', maxLines: 300 });
+    const { checkTrace } = await import('../../tools/trace-check.mjs');
+    expect(checkTrace(tr.text()).truncated).toMatchObject({ maxLines: 300 });
+  });
+
   it('godMode: đòn chí mạng không làm ngã (máu dừng ở 1), tắt thì ngã như cũ', () => {
     const w = buildWorld(SC('t6', 'mage'));
     w.godMode = true;
@@ -97,11 +106,11 @@ describe('trace', () => {
     const level = env('TRACE_LEVEL', 'gen:forest:trace');
     const cls = env('TRACE_CLS', 'ranger') as Scenario['cls'];
     const seed = env('TRACE_SEED', 'sample');
-    const { tr } = run(SC(seed, cls, level), Number(env('TRACE_TICKS', '5400')), true, Number(env('TRACE_EVERY', '1')));
+    const { tr } = run(SC(seed, cls, level), Number(env('TRACE_TICKS', '5400')), true, Number(env('TRACE_EVERY', '1')), Number(env('TRACE_MAX_LINES', '400000')));
     mkdirSync('trace-out', { recursive: true });
     const file = `trace-out/${level.replace(/[^a-z0-9]+/gi, '_')}-${cls}-${seed}.jsonl`;
     writeFileSync(file, tr!.text());
-    console.log(`TRACE ${file}: ${tr!.lines.length} dòng, băm ${tr!.hash()}`);
+    console.log(`TRACE ${file}: ${tr!.lines.length} dòng, băm ${tr!.hash()}${tr!.truncated ? ' · BỊ CẮT ở trần TRACE_MAX_LINES' : ''}`);
     expect(tr!.lines.length).toBeGreaterThan(100);
   });
 });
