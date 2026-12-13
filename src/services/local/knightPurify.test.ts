@@ -30,8 +30,10 @@ describe('Lô 6 · thanh tẩy Hiệp Sĩ Máy (dịch vụ)', () => {
   it('TC-M4GEAR-19-2 · thanh tẩy xong: cổng vùng kế (Lâu Đài Nhật Nguyệt) mở, giữ khi nhận trùng', async () => {
     const { svc, charId } = await setup();
     expect(svc.view(charId)!.character.unlockedRegions).not.toContain('sun_moon_castle');
-    const r = await svc.dispatch<{ unlockedRegion?: string }>(claimKnight(charId));
-    expect(r.ok && r.value.unlockedRegion).toBe('sun_moon_castle');
+    const r = await svc.dispatch<{ pendingRegion?: string }>(claimKnight(charId));
+    expect(r.ok && r.value.pendingRegion).toBe('sun_moon_castle');
+    // US-M4X-02: cổng mở vĩnh viễn khi tới lối thoát + xác nhận rời.
+    await svc.dispatch({ type: 'region.leave', charId, requestId: newRequestId(), confirm: true });
     expect(svc.view(charId)!.character.unlockedRegions).toContain('sun_moon_castle');
     await svc.dispatch(claimKnight(charId, 'run2:boss'));
     expect(svc.view(charId)!.character.unlockedRegions).toContain('sun_moon_castle');

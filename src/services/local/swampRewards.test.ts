@@ -22,7 +22,9 @@ describe('Đầm Lầy Sương · thưởng (Lô 4)', () => {
     expect(r.ok).toBe(true);
     const c = svc.view(charId)!.character;
     expect(c.flags['boss:giant_mushroom']).toBe(true);
-    expect(c.unlockedRegions).toContain('gear_citadel');
+    // US-M4X-02: vùng kế mở khi tới lối thoát + xác nhận rời.
+    await svc.dispatch({ type: 'region.leave', charId, requestId: newRequestId(), confirm: true });
+    expect(svc.view(charId)!.character.unlockedRegions).toContain('gear_citadel');
   });
 
   it.each(['MQ05-01', 'MQ06-04'])('TC-M4SWAMP-23-2 thưởng cố định nhiệm vụ cốt truyện Đầm (%s) chỉ nhận 1 lần', async (storyId) => {
