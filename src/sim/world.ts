@@ -171,6 +171,11 @@ export interface WorldOptions {
 
 const INTERACT_RANGE = TILE * 0.95;
 
+/** Một đòn boss tối đa bằng tỉ lệ này của máu tối đa bé (PD-402). */
+export const BOSS_MAX_HIT_PCT = 0.5;
+/** Vùng áp trần (PD-402: boss Đầm/Thành/Lâu Đài; Rừng/Mỏ ở cấp vùng đã dưới trần nên không áp, giữ golden n=1). */
+export const BOSS_HIT_CAP_REGIONS: ReadonlySet<string> = new Set(['mist_swamp', 'gear_citadel', 'sun_moon_castle']);
+
 export class World {
   readonly grid: Grid;
   readonly flow: FlowField;
@@ -247,6 +252,8 @@ export class World {
   /** Thông số ngày đêm từ combat.dayNight (ghi đè được), vắng → DAY_NIGHT. */
   readonly dayNight: DayNightConfig;
   time = 0;
+  /** Đang trong lượt cập nhật boss (đòn gây ra lúc này là đòn boss). */
+  private bossTurn = false;
   tick = 0;
   private events: SimEvent[] = [];
   private nextProjectileId = 1;
@@ -676,7 +683,15 @@ export class World {
       getBehavior(e.def.behavior)(e, this, dt);
     }
     for (let i = this.dangers.length - 1; i >= 0; i--) if (this.dangers[i]!.until <= this.time) this.dangers.splice(i, 1);
-    if (this.boss) this.boss.update(this, dt);
+    if (this.boss) {
+      // Đòn gây ra trong lượt của boss = đòn boss → áp trần `BOSS_MAX_HIT_PCT` trong damageHero (PD-402).
+      this.bossTurn = true;
+      try {
+        this.boss.update(this, dt);
+      } finally {
+        this.bossTurn = false;
+      }
+    }
     for (const pet of this.pets) {
       pet.prev.x = pet.pos.x;
       pet.prev.y = pet.pos.y;
@@ -1557,6 +1572,8 @@ export class World {
     }
     // Bảo hiểm "không ai bị một phát" (đội ≥ 2): một đòn tối đa `maxHitPct` máu tối đa của người bị đánh. n = 1: 1 = tắt.
     if (this.scale.maxHitPct < 1) dmg = Math.min(dmg, Math.max(1, Math.round(h.maxHp * this.scale.maxHitPct)));
+    // Trần đòn boss (PD-402, BUG-T-02): bé tay trắng ở cấp vùng chịu ≥ 2 đòn; đồ chuẩn (13–19%/đòn) không chạm trần.
+    if (this.bossTurn && BOSS_HIT_CAP_REGIONS.has(this.level.regionId ?? '')) dmg = Math.min(dmg, Math.max(1, Math.floor(h.maxHp * BOSS_MAX_HIT_PCT)));
     h.hp = Math.max(0, h.hp - dmg);
     this.emit({ type: 'heroHurt', damage: dmg, x: h.pos.x, y: h.pos.y, seat: h.seat });
     // Chịu đòn thật → bật khiên định kỳ (nếu đã hồi), giữ combat.gear.shieldMs.
