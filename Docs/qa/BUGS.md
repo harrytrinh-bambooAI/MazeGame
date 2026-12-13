@@ -1,5 +1,5 @@
 # BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
-Phiên bản: v1.06 · 2026-12-13 · Anna (QT-2)
+Phiên bản: v1.07 · 2026-12-13 · Anna (QT-2)
 
 Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
 
@@ -79,11 +79,11 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 |---|---|---|---|---|---|---|
 | BUG-L3-01 | Low | Chưa làm | Golem Thạch Anh Tím biến hình chưa tách 4 mảnh vỏ (sim chỉ có sự kiện biến hình chung) | TC-M4MINE-12-1 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Đã sửa (S2-a) · chờ QA |
 | BUG-L3-02 | Low | Chưa làm | Sau biến hình chưa có đòn nạp 1,0 s rồi mọc hàng gai 3,0 s chặn đạn | TC-M4MINE-12-2 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Đã sửa (S2-a) · chờ QA |
-| BUG-L3-03 | Low | Lệch AC | Nấm Pháo Bào Tử báo 1000 ms, AC 0,7 s (dưới sàn 0,9 s); chưa có đạn bay chậm, bào tử rơi thẳng chỗ Bé | TC-M4SWAMP-10-1 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Mở · cần PD |
-| BUG-L3-04 | Low | Lệch AC | Bào tử chạm tường: game để mây bào tử làm chậm 2,5 s; AC: vỡ 6 hạt, không để vũng | TC-M4SWAMP-10-2 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Mở · cần PD |
-| BUG-L3-05 | Low | Lệch AC | Nấm Đầm húc: viền lóe trắng báo 700 ms, AC 600 ms: sửa game hay sửa AC | TC-M4SWAMP-11-1 (heroGear.test.ts) | test tự động Lô 3 · Mason | Mở · cần PD |
-| BUG-L3-06 | Low | Lệch AC | Ảo Sương: vòng hồng–cam chỗ trồi hiện 1200 ms (chung hành vi burrow, PD-403), AC 1,0 s | TC-M4SWAMP-13-1 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Mở · cần PD |
-| BUG-L3-07 | Medium | Lỗi code | Ảo Sương ẩn được ở nơi không có sương (đã xua đèn); AC: chỉ ẩn trong mảng sương (burrow ẩn mọi nơi, ảnh hưởng chơi công bằng) | TC-M4SWAMP-13-2 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Mở · Dev |
+| BUG-L3-03 | Low | Lệch AC | Nấm Pháo Bào Tử báo 1000 ms, AC 0,7 s (dưới sàn 0,9 s); chưa có đạn bay chậm, bào tử rơi thẳng chỗ Bé | TC-M4SWAMP-10-1 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Đã sửa (S3-a) · chờ QA |
+| BUG-L3-04 | Low | Lệch AC | Bào tử chạm tường: game để mây bào tử làm chậm 2,5 s; AC: vỡ 6 hạt, không để vũng | TC-M4SWAMP-10-2 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Đã sửa (S3-a) · chờ QA |
+| BUG-L3-05 | Low | Lệch AC | Nấm Đầm húc: viền lóe trắng báo 700 ms, AC 600 ms: sửa game hay sửa AC | TC-M4SWAMP-11-1 (heroGear.test.ts) | test tự động Lô 3 · Mason | Đã sửa (S3-a) · chờ QA |
+| BUG-L3-06 | Low | Lệch AC | Ảo Sương: vòng hồng–cam chỗ trồi hiện 1200 ms (chung hành vi burrow, PD-403), AC 1,0 s | TC-M4SWAMP-13-1 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Đã sửa (S3-a) · chờ QA |
+| BUG-L3-07 | Medium | Lỗi code | Ảo Sương ẩn được ở nơi không có sương (đã xua đèn); AC: chỉ ẩn trong mảng sương (burrow ẩn mọi nơi, ảnh hưởng chơi công bằng) | TC-M4SWAMP-13-2 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Đã sửa (S3-a) · chờ QA |
 
 ## 6. Lô 5 test tự động (nguồn: test tự động Lô 5 · Mason, nhánh origin/test/auto-lot5)
 
@@ -156,6 +156,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.07 | 2026-12-13 | S3-a: BUG-L3-03..07 (quái Đầm) → Đã sửa · chờ QA (03/05/06 theo PD-412/413/414: giữ số game, thêm đạn bay/lóe trắng) | Mason (FE-3) |
 | v1.06 | 2026-12-13 | Gộp S2-a + S2-b: giữ trạng thái cả hai | Ben (TL-1) |
 | v1.05 | 2026-12-13 | S2-a: BUG-L2-05, L2-06, L3-01, L3-02 → Đã sửa · chờ QA | Mason (FE-3) |
 | v1.05 | 2026-12-13 | BUG-L2-08 → Đã sửa (S2-b: cua máy đào ở làng) | Sven (FE-4) |

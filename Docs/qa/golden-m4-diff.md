@@ -4,3 +4,57 @@ Phiên bản: v1.00 · 2026-12-13
 
 Nhật ký nối thêm do `npm run golden:update-m4` ghi (mỗi lần chạy một mục `## <ngày giờ>`, mới nhất ở cuối); quy trình: Docs/qa/GOLDEN.md.
 
+## 2026-12-13 19:44 · golden:update-m4 swamp-gen-ranger-bot swamp-gen-guardian-bot swamp-story-anchor-bot
+
+- `swamp-gen-ranger-bot`: 14 trường đổi
+  - hashes: 36 mốc → 36 mốc, lệch 36 mốc, đầu tiên mốc 0
+  - final: 4f66ab5c → 2c8a6a0a
+  - summary.events.blocked: 1 → -
+  - summary.events.enemyAttack: 27 → 21
+  - summary.events.enemyFx: 49 → 58
+  - summary.events.heroAttack: 35 → 31
+  - summary.events.heroShot: 45 → 43
+  - summary.events.heroShotGone: 45 → 43
+  - summary.events.heroStep: 286 → 291
+  - summary.events.projectileFired: - → 7
+  - summary.events.projectileGone: - → 7
+  - summary.events.skillCast: 11 → 13
+  - summary.events.strike: 11 → 8
+  - summary.events.telegraph: 42 → 31
+- `swamp-gen-guardian-bot`: 15 trường đổi
+  - hashes: 36 mốc → 36 mốc, lệch 19 mốc, đầu tiên mốc 17
+  - final: 81d091f7 → b18208ad
+  - summary.events.bossFx: 2 → 3
+  - summary.events.enemyAttack: 23 → 18
+  - summary.events.enemyFx: 38 → 50
+  - summary.events.heroAttack: 30 → 38
+  - summary.events.heroBlock: 4 → 3
+  - summary.events.heroHurt: 4 → 3
+  - summary.events.heroStep: 250 → 261
+  - summary.events.projectileFired: - → 7
+  - summary.events.projectileGone: - → 7
+  - summary.events.shieldOn: 5 → 6
+  - summary.events.skillCast: 5 → 6
+  - summary.events.strike: 10 → 9
+  - summary.events.telegraph: 34 → 27
+- `swamp-story-anchor-bot`: 17 trường đổi
+  - hashes: 48 mốc → 48 mốc, lệch 48 mốc, đầu tiên mốc 0
+  - final: a427c4f1 → 561cc3fc
+  - summary.events.blocked: 5 → 4
+  - summary.events.bossFx: 4 → 3
+  - summary.events.enemyAttack: 56 → 38
+  - summary.events.enemyDefeated: 19 → 20
+  - summary.events.enemyFx: 95 → 134
+  - summary.events.enemyHit: 63 → 59
+  - summary.events.heroAttack: 59 → 48
+  - summary.events.heroHurt: 11 → 8
+  - summary.events.heroShot: 69 → 63
+  - summary.events.heroShotGone: 69 → 63
+  - summary.events.heroStep: 316 → 321
+  - summary.events.projectileFired: - → 15
+  - summary.events.projectileGone: - → 15
+  - summary.events.skillCast: 14 → 16
+  - summary.events.telegraph: 74 → 56
+
+Lý do / story đã duyệt / Ben soát / dòng PD: S3-a (Mason) US-M4SWAMP-10/11/13 — Nấm Pháo Bào Tử bắn quả bào tử bay chậm (đạn `spore`, vỡ 6 hạt, bỏ mây làm chậm), Nấm Khiên Mũ thêm sự kiện lóe trắng `shield_flash`, tinh anh Ảo Sương chỉ ẩn trong sương; PD-412/413/414 · Ben soát: chờ · dòng PD: chờ Ben/PO
+

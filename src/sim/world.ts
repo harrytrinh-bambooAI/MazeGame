@@ -63,6 +63,8 @@ export interface Projectile {
   rangeLeft: number;
   /** Hình đạn riêng (mảnh pha lê, đinh tán…) trong atlas fx_enemies; vắng = đạn của atlas quái bắn. */
   fx?: string;
+  /** Vỡ thành N hạt khi tắt mà không trúng bé (bào tử chạm tường, M4 Đầm): N sự kiện `enemyFx` `<fx>_burst`, không để vũng. */
+  burst?: number;
 }
 
 export interface HeroShot {
@@ -2126,7 +2128,7 @@ export class World {
     return exit ? { kind: 'exit', spawn: exit } : null;
   }
 
-  fireProjectile(e: Enemy, dir: Vec, fx?: string, damageMul = 1) {
+  fireProjectile(e: Enemy, dir: Vec, fx?: string, damageMul = 1, burst = 0) {
     const a = e.def.attack;
     const speed = a.projectileSpeed ?? 200;
     const p: Projectile = {
@@ -2140,6 +2142,7 @@ export class World {
       knockback: a.knockback,
       rangeLeft: (a.projectileRangeTiles ?? 6) * TILE,
       ...(fx ? { fx } : {}),
+      ...(burst > 0 ? { burst } : {}),
     };
     this.projectiles.push(p);
     this.emit({ type: 'projectileFired', id: p.id });
@@ -2178,6 +2181,13 @@ export class World {
         this.projectiles.splice(i, 1);
         if (this.dangers.length) this.clearDangers(p); // vạch báo của đạn dội (mai gương) tắt theo đạn
         this.emit({ type: 'projectileGone', id: p.id, x: p.pos.x, y: p.pos.y, hitHero });
+        if (p.burst && !hitHero) {
+          const fx = `${p.fx ?? 'projectile'}_burst`;
+          for (let k = 0; k < p.burst; k++) {
+            const a = (k * 2 * Math.PI) / p.burst;
+            this.emit({ type: 'enemyFx', uid: p.ownerUid, fx, x: p.prev.x, y: p.prev.y, dir: { x: Math.cos(a), y: Math.sin(a) } });
+          }
+        }
       }
     }
   }
