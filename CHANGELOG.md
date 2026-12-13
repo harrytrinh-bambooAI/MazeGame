@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: 17 test case Mỏ Pha Lê chuyển sang “Tự động”, trỏ tới ca test tương ứng.
 - Kiểm thử: test tự động cho 17 test case Mỏ Pha Lê (cửa pha lê, xe mỏ, bẫy đá rơi, boss Cua, nhiệm vụ Tìm chìa / Sửa xe); 9 ca đánh dấu lỗi nghi ngờ để chờ sửa.
 - Tài liệu: test case cho luật boss đặt lại theo pha và khiên với đòn rơi xuống chân.
 - Tài liệu: kế hoạch viết test tự động cho 129 test case chưa có test (9 lô).
