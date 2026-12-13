@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Cảnh kết thúc có 6 tranh vẽ thật: 5 vùng sáng lại với boss đã hiền và Đèn Trụ sáng dần 1→5, tranh chào cuối có Bơ, Sữa, Kem cùng 4 thú cưng (X-33).
 - Chủ dự án duyệt 3 hình mới: hiệp sĩ NPC, quái Long Vuốt, quả cầu trăng (PD-456).
 - QC: chạy thử chơi chung qua mạng bằng 2–4 cửa sổ trình duyệt riêng có quay video: 10 ca đạt (vào phòng, bạn thứ 4 bị chặn, rớt/nối lại, máy thứ hai thay máy cũ, host rớt chuyển quyền, đội thấy nhau), 0 lỗi mới.
 - QA: chạy bằng video 13 ca "cần người nhìn" (mũi tên lối thoát, bộ đồ, mở gói kỹ năng, máy khoan Mỏ, cổng Mỏ/Đầm, HUD hiệu năng…): 9 đạt, 2 lỗi (thiếu điểm an toàn ngay ngoài cửa), thêm bug nhỏ H-17.

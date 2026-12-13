@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { AssetManifest } from '@/assets/types';
 
-interface SFrame {
+export interface SFrame {
   url: string;
   x: number;
   y: number;
@@ -38,10 +38,11 @@ export function loadGroup(group: string): Promise<void> {
         for (const a of m.atlases.filter((x) => (x.group ?? x.key) === group)) {
           const j = (await (await fetch(`assets/${a.json[scale]}`)).json()) as Json;
           for (const [name, f] of Object.entries(j.frames)) {
+            // Sprite: "<clip>/<số khung>"; tranh cảnh/icon: tên trơn = một khung.
             const i = name.lastIndexOf('/');
-            const clip = name.slice(0, i);
+            const clip = i < 0 ? name : name.slice(0, i);
             const list = clips.get(clip) ?? [];
-            list[Number(name.slice(i + 1))] = {
+            list[i < 0 ? 0 : Number(name.slice(i + 1))] = {
               url: `assets/${a.png[scale]}`,
               ...f.frame,
               ox: f.spriteSourceSize.x,
@@ -64,6 +65,9 @@ export function loadGroup(group: string): Promise<void> {
   }
   return p;
 }
+
+/** Khung đầu của một clip/tranh đã tải (chưa tải hoặc không có → undefined). */
+export const firstFrame = (group: string, clip: string): SFrame | undefined => groups.get(group)?.get(clip)?.find(Boolean);
 
 /** Clip đầu tiên có trong atlas (theo thứ tự ưu tiên); chưa tải → null. */
 export function pickClip(group: string, names: string[]): string | null {

@@ -43,6 +43,11 @@ export function endingSlides(content: Content): EndingSlide[] {
   return out;
 }
 
+/** Atlas tranh cảnh kết (pipeline ảnh, kind scene 480×270, bundle `ending`) — art/src/ending_scenes.mjs. */
+export const ENDING_ART_ATLAS = 'scenes_ending';
+/** Tên tranh của một slide trong atlas: tranh vùng = id vùng, tranh chào = "greet". */
+export const endingArtName = (s: Pick<EndingSlide, 'kind' | 'regionId'>) => (s.kind === 'greet' ? 'greet' : s.regionId!);
+
 /** Tổng độ dài cảnh (PD-429: 30–45 s). */
 export const endingDuration = (slides: readonly EndingSlide[]) => slides.reduce((s, x) => s + x.ms, 0);
 
