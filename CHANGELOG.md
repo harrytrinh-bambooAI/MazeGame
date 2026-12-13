@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đầm Lầy Sương: lối ván hẹp một ô có viền thép hai mép cho dễ thấy chỗ đi được; cọc đèn tín hiệu cam ở góc phòng dọc đường chính, ban đêm sáng 2,5 ô xuyên sương và nhấp nháy chậm (bật giảm chuyển động thì sáng đứng yên).
 - Thiết kế: ghi chú chi tiết cho 15 phần chưa làm của Vùng 2–5 (đèn hầm, máy khoan, van, nút đặt lại gương, cảnh báo bộ…) để Dev làm không phải đoán.
 - Nội bộ: tách mã đòn đánh quái vùng 2–5 thành từng tệp theo vùng (Mỏ, Đầm, Thành Cổ, Lâu Đài); trò chơi không đổi gì.
 - Kiểm thử: thêm 6 test case cho gói kỹ năng cấp 20/40/50 (3 story xuyên vùng còn thiếu).

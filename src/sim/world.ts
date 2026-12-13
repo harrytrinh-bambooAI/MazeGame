@@ -9,6 +9,7 @@ import { createBoss, type BossBase } from './boss';
 import { inShape } from './shapes';
 import { mechanismForKind, type MechGoal, type MechanismInstance, type MechanismModule } from './mechanisms';
 import { Pet, type PetKind } from './pet';
+import { SIGNAL_RADIUS } from './maze/decorate';
 import { Enemy, getBehavior } from './enemy';
 import './enemyAttacks'; // đăng ký đòn riêng quái vùng 2–5
 import { FlowField } from './flowField';
@@ -400,6 +401,8 @@ export class World {
     this.vision = new Vision(this.grid, [
       ...this.safes.map((s) => ({ pos: center(s), radius: 2.5 })),
       ...this.exits.map((s) => ({ pos: center(s), radius: 2 })),
+      // Đầm: đèn tín hiệu cam trên cọc sáng 2,5 ô, nguồn sáng tĩnh nên xuyên sương (US-M4SWAMP-08; maze/regions.ts SIGNAL_RADIUS).
+      ...level.spawns.filter((s) => s.kind === 'deco' && s.data?.landmark === 'signal').map((s) => ({ pos: center(s), radius: SIGNAL_RADIUS })),
       // Phòng boss luôn sáng — trẻ phải thấy rõ đòn và cột để nấp.
       ...level.spawns.filter((s) => s.kind === 'boss').map((s) => ({ pos: center(s), radius: 9 })),
     ]);

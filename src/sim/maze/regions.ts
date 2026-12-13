@@ -370,3 +370,26 @@ registerMazeDecorator('sun_moon_castle', (ctx) => {
     taken.add(b);
   }
 });
+
+/** Đầm: cọc đèn tín hiệu cam làm địa danh dẫn đường ban đêm (US-M4SWAMP-08, M4-REGIONS §3 "cọc ở góc").
+ *  Đặt ở góc ô lớn trên tuyến chính, cứ SIGNAL_EVERY ô một cọc (bắt đầu từ ô thứ 2), tối đa SIGNAL_MAX (*).
+ *  Chỉ trang trí (`deco`, không đặc): KHÔNG dùng rng và trả lại ô `used` → quái/bẫy/RNG như cũ. Đăng ký CUỐI cho mist_swamp. */
+export const SIGNAL_EVERY = 3;
+export const SIGNAL_MAX = 6;
+export { SIGNAL_RADIUS } from './decorate';
+
+registerMazeDecorator('mist_swamp', (ctx) => {
+  let k = 0;
+  for (let i = 1; i < ctx.mainPath.length - 1 && k < SIGNAL_MAX; i += SIGNAL_EVERY) {
+    const c = ctx.mainPath[i]!;
+    const e = ctx.inner - 1;
+    const corner = ([[0, 0], [e, 0], [0, e], [e, e]] as const)
+      .map(([x, y]) => [ctx.ox(c) + x, ctx.oy(c) + y] as const)
+      // Cọc đứng sát nước: góc còn ít nhất một cạnh là tường nước (ô gộp phòng có góc mở → bỏ qua góc đó).
+      .find(([x, y]) => !ctx.grid.isSolid(x, y) && !ctx.used.has(`${x},${y}`) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => ctx.grid.isSolid(x + dx!, y + dy!)));
+    if (!corner) continue;
+    ctx.add('deco', corner[0], corner[1], { data: { landmark: 'signal', n: k, decor: 1 } });
+    ctx.used.delete(`${corner[0]},${corner[1]}`); // không giữ ô: quái/bẫy sau vẫn đặt như cũ (RNG không đổi)
+    k++;
+  }
+});

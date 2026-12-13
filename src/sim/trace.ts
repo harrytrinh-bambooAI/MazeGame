@@ -60,6 +60,8 @@ export interface MapDump {
   /** Chỉ hook trình duyệt: hình chìa trên sàn (khung + màu) và lớp trang trí đã vẽ. */
   keyKind?: { frame: string; tint: string; region: string };
   decor?: { tileset: string; floor: string[]; items: { tx: number; ty: number; x: number; y: number; frame: string }[] };
+  /** Lớp hình Đầm Lầy Sương (game/view/SwampView, chỉ hook test điền): số ô ván hẹp 1 ô, đèn tín hiệu (khung + độ đậm quầng). */
+  swamp?: { lanes: number; signals: { tx: number; ty: number; frame: string; glow: number }[] };
 }
 
 export function mapDump(w: World): MapDump {
