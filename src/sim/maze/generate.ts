@@ -410,6 +410,11 @@ function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
 
   // Quái.
   let enemyCount = 0;
+  // US-M4MINE-13: quái đánh xa không đứng canh cửa cơ chế (đổi loại, không gọi thêm rng → thứ tự rng giữ nguyên).
+  const shyRule = p.difficulty?.gateShy;
+  const gates = shyRule ? spawns.filter((s) => s.kind === 'cdoor') : [];
+  const shy = (x: number, y: number, id: string) =>
+    shyRule && shyRule.ids.includes(id) && gates.some((d) => Math.max(Math.abs(d.tx - x), Math.abs(d.ty - y)) <= shyRule.tiles) ? shyRule.swapTo : id;
   // Quái canh / tinh anh của nhiệm vụ.
   for (const g of guardPlans) {
     const tiles = qrng.shuffle(freeTiles(g.cell));
@@ -417,7 +422,7 @@ function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
     for (let i = 0; i < gcount && i < tiles.length; i++) {
       const [x, y] = tiles[i]!;
       add('enemy', x, y, {
-        enemyId: g.elite ? qrng.pick(p.elites ?? enemyIds) : enemyIds[qrng.weightedIndex(weights)]!,
+        enemyId: shy(x, y, g.elite ? qrng.pick(p.elites ?? enemyIds) : enemyIds[qrng.weightedIndex(weights)]!),
         questId: g.questId,
         ...(g.guardOf ? { guardOf: g.guardOf } : {}),
         ...(g.elite ? { elite: true } : {}),
@@ -446,8 +451,72 @@ function tryGenerate(opts: MazeGenOptions, seed: string): GeneratedMaze {
     for (let i = planned.length - 1; i >= 0; i--) if (gone.has(i)) planned.splice(i, 1);
   }
   for (const [x, y, enemyId] of planned) {
-    add('enemy', x, y, { enemyId });
+    add('enemy', x, y, { enemyId: shy(x, y, enemyId) });
     enemyCount++;
+  }
+  // US-M4MINE-13: quái thêm theo độ khó cao nhất của các nhiệm vụ trong màn (Khó / Rất khó). Rng riêng → bản Trung bình không đổi.
+  const rank = { medium: 0, hard: 1, very_hard: 2 } as const;
+  const top = (opts.quests ?? []).reduce((m, q) => Math.max(m, rank[q.difficulty] ?? 0), 0);
+  const extra = top === 2 ? p.difficulty?.very_hard : top === 1 ? p.difficulty?.hard : undefined;
+  if (extra) {
+    const drng = rng.fork('difficulty');
+    const cellOfTile = (tx: number, ty: number): Cell => Math.floor((ty - 1) / S) * cols + Math.floor((tx - 1) / S);
+    const free = (x: number, y: number) => !grid.isSolid(x, y) && !used.has(`${x},${y}`);
+    if (extra.behindGate?.length && spawns.some((s) => s.kind === 'cdoor')) {
+      // Ô đi được từ xuất phát khi mọi cửa cơ chế còn đóng (cửa thường coi như mở) → phần còn lại là "sau cửa".
+      const hero = spawns.find((s) => s.kind === 'hero')!;
+      const front = new Set<string>([`${hero.tx},${hero.ty}`]);
+      const q: [number, number][] = [[hero.tx, hero.ty]];
+      while (q.length) {
+        const [x, y] = q.pop()!;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const k = `${x + dx},${y + dy}`;
+          const t = grid.get(x + dx, y + dy);
+          if (front.has(k) || t === Tile.Wall || t === Tile.Pit) continue;
+          front.add(k);
+          q.push([x + dx, y + dy]);
+        }
+      }
+      const behind: [number, number][] = [];
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) if (free(x, y) && !front.has(`${x},${y}`) && !special.has(cellOfTile(x, y))) behind.push([x, y]);
+      const first = extra.behindGate.length && behind.length ? drng.pick(behind) : null;
+      if (first) {
+        const [bx, by] = first;
+        add('enemy', bx, by, { enemyId: extra.behindGate[0]! });
+        enemyCount++;
+        for (const id of extra.behindGate.slice(1)) {
+          const rest = behind.filter(([x, y]) => free(x, y));
+          if (!rest.length) break;
+          const [x, y] = drng.pick(rest);
+          add('enemy', x, y, { enemyId: id });
+          enemyCount++;
+        }
+        if (extra.guardFront) {
+          const nb = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).map(([dx, dy]) => [bx + dx, by + dy] as const).filter(([x, y]) => free(x, y) && !front.has(`${x},${y}`));
+          if (nb.length) {
+            const [x, y] = drng.pick(nb);
+            add('enemy', x, y, { enemyId: extra.guardFront });
+            enemyCount++;
+          }
+        }
+      }
+    }
+    if (extra.group?.length) {
+      const busy = new Set(spawns.filter((s) => s.kind === 'enemy').map((s) => cellOfTile(s.tx, s.ty)));
+      const cells = Array.from({ length: n }, (_, i) => i)
+        .filter((c) => !special.has(c) && !questCells.has(c) && !keyCells.has(c) && !chestCells.includes(c) && !busy.has(c) && freeTiles(c).length >= extra.group!.length)
+        .sort((a, b) => dStart[b]! - dStart[a]!);
+      const c = cells[0];
+      if (c !== undefined) {
+        const tiles = drng.shuffle(freeTiles(c));
+        extra.group.forEach((g, i) => {
+          const [x, y] = tiles[i]!;
+          add('enemy', x, y, { enemyId: g.enemyId, ...(g.elite ? { elite: true } : {}) });
+          enemyCount++;
+        });
+      }
+    }
   }
 
   // Bẫy gai ở lối nối rộng (≥2 ô) → luôn có cách né hoặc canh nhịp.

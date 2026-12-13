@@ -184,8 +184,8 @@ describe('Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ kh�
     }
   });
 
-  // BUG? AC-M4MINE-13-1: "không đặt quái đánh xa canh cửa pha lê" — bộ sinh không có luật này (quái rải theo trọng số mọi ô).
-  it.fails('TC-M4MINE-13-1 độ khó Trung bình: không có quái đánh xa (Tinh Thể) canh cửa pha lê (≤ 3 ô) trong 20 màn', () => {
+  // US-M4MINE-13: luật `gateShy` (maze/params.ts) đổi Tinh Thể canh cửa pha lê thành Golem Đấm Thạch.
+  it('TC-M4MINE-13-1 độ khó Trung bình: không có quái đánh xa (Tinh Thể) canh cửa pha lê (≤ 3 ô) trong 20 màn', () => {
     for (let i = 0; i < 20; i++) {
       const g = mineMaze(`grp-${i}`);
       const doors = g.level.spawns.filter((s) => s.kind === 'cdoor');
@@ -197,8 +197,8 @@ describe('Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ kh�
   const withDiff = (seed: string, difficulty: 'medium' | 'hard' | 'very_hard') =>
     mineMaze(seed, buildQuestPlans(content, [{ templateId: 'supplies', difficulty }]));
 
-  // BUG? AC-M4MINE-13-2: bộ sinh mê cung chưa có biến thể quái theo độ khó (Trụ sau cửa pha lê ở Khó); nội dung chưa có Thạch Anh Tím.
-  it.fails('TC-M4MINE-13-2 Khó: Trụ đứng sau cửa pha lê; Rất khó: có Thạch Anh Tím + Tinh Thể', () => {
+  // US-M4MINE-13: bảng `difficulty` của crystal_mine (maze/params.ts) — Khó: Trụ sau cửa; Rất khó: + Thạch Anh Tím (tinh anh) + Tinh Thể.
+  it('TC-M4MINE-13-2 Khó: Trụ đứng sau cửa pha lê; Rất khó: có Thạch Anh Tím + Tinh Thể', () => {
     for (let i = 0; i < 10; i++) {
       const hard = withDiff(`hd-${i}`, 'hard').level;
       const groups = new Set(hard.spawns.filter((s) => s.kind === 'cdoor').map((s) => String(s.data?.blocks)));
@@ -220,6 +220,24 @@ describe('Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ kh�
         expect(t.length).toBeGreaterThan(0);
         expect(Math.min(...t), `${d} seed ${i}`).toBeGreaterThanOrEqual(minMed);
       }
+    }
+  });
+
+  it('TC-M4MINE-13-2 Rất khó: Thạch Anh Tím là tinh anh, Golem Khiên chắn trước Trụ sau cửa; mê cung Khó/Rất khó vẫn hợp lệ', () => {
+    for (let i = 0; i < 10; i++) {
+      for (const d of ['hard', 'very_hard'] as const) {
+        const g = withDiff(`vx-${i}`, d);
+        expect(g.report.errors, `${d} seed ${i}`).toEqual([]);
+      }
+      const vh = withDiff(`vx-${i}`, 'very_hard').level;
+      const quartz = vh.spawns.filter((s) => s.enemyId === 'golem_thach_anh');
+      expect(quartz.length, `seed ${i}`).toBe(1);
+      expect(quartz[0]!.elite).toBe(true);
+      const tru = vh.spawns.filter((s) => s.kind === 'enemy' && s.enemyId === 'tru_cong_huong');
+      const shield = vh.spawns.filter((s) => s.kind === 'enemy' && s.enemyId === 'golem_khien');
+      expect(tru.some((t) => shield.some((k) => Math.abs(k.tx - t.tx) + Math.abs(k.ty - t.ty) === 1)), `seed ${i}: Golem Khiên cạnh Trụ`).toBe(true);
+      // Trung bình không có tinh anh Thạch Anh Tím.
+      expect(withDiff(`vx-${i}`, 'medium').level.spawns.some((s) => s.enemyId === 'golem_thach_anh')).toBe(false);
     }
   });
 });

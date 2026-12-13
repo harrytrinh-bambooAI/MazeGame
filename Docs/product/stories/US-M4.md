@@ -1,16 +1,16 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.01 · 2026-12-13 · Mia (PO-1)
+Phiên bản: v1.02 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
 | Nhóm | Số US | Xong | Dở | Chưa |
 |---|---|---|---|---|
-| M4MINE | 23 | 13 | 7 | 3 |
+| M4MINE | 23 | 16 | 5 | 2 |
 | M4SWAMP | 24 | 9 | 13 | 2 |
 | M4GEAR | 24 | 11 | 10 | 3 |
 | M4CASTLE | 23 | 11 | 9 | 3 |
 | M4X | 36 | 20 | 12 | 4 |
-| **Tổng** | **130** | **64** | **51** | **15** |
+| **Tổng** | **130** | **67** | **49** | **14** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -25,11 +25,11 @@ Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
 | US-M4MINE-06 | Là Bé, tôi muốn thấy đèn hầm tắt dần từng dãy ban đêm và đèn mỏ ở trạm sáng bán kính 2,5 ô để đêm trong hầm vẫn có chỗ dựa | Chưa | — | M4-REGIONS §2 "Ngày/đêm" |
 | US-M4MINE-07 | Là Bé, tôi muốn thấy máy khoan khổng lồ làm địa danh, quay khi có điện và đứng yên khi mất điện để nhớ đường từng nhánh | Chưa | — | M4-REGIONS §2 "Máy khoan" |
 | US-M4MINE-08 | Là Bé, tôi muốn gặp Golem Đấm Thạch giơ nắm đấm báo trước rồi nện sóng xung kích bán kính 1,5 ô, nắm đấm cắm đất 1 giây để biết lúc nào lùi và lúc nào đánh | Xong | `src/sim/enemyAttacks.ts`; `src/content/data/enemies.json`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §2.1 |
-| US-M4MINE-09 | Là Bé, tôi muốn thấy Tinh Thể Phóng Mảnh chiếu 3 đường ngắm tím rồi mới phóng 3 mảnh theo quạt hẹp để nấp sau cột đá hoặc đứng giữa hai đường | Dở | `src/sim/enemyAttacks.ts`; `src/content/data/enemies.json`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §2.1 |
+| US-M4MINE-09 | Là Bé, tôi muốn thấy Tinh Thể Phóng Mảnh chiếu 3 đường ngắm tím rồi mới phóng 3 mảnh theo quạt hẹp để nấp sau cột đá hoặc đứng giữa hai đường | Xong | `src/sim/enemies/mine.ts` (fan); `src/content/data/enemies.json`; test `src/sim/enemyAttacks.test.ts` › TC-M4MINE-09-1, 09-2 (S2-a: 3 ca đạt) | M4-REGIONS §2.1 |
 | US-M4MINE-10 | Là Bé, tôi muốn thấy đạn bật lệch sang bên khi trúng mặt trước khiên Golem Khiên Lăng Kính (và đi vòng ra sau mới đánh trúng) để học cách đổi góc đánh | Xong | `src/sim/enemy.ts`; test `src/sim/heroGear.test.ts` | M4-REGIONS §2.1; PROGRESS 2026-10-24 |
 | US-M4MINE-11 | Là Bé, tôi muốn thấy Trụ Cộng Hưởng ngân 1 giây rồi phủ khiên chặn 1 đòn lên quái, và hạ trụ thì mọi khiên vỡ để biết phải phá trụ trước | Xong | `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §2.1 |
-| US-M4MINE-12 | Là Bé, tôi muốn gặp tinh anh Golem Thạch Anh Tím tách vỏ lộ lõi, nạp 1 giây rồi mọc hàng gai làm tường tạm chặn cả đạn để có trận khó nhớ nhất vùng | Dở | `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §2.1 (hiện mới có biến hình tinh anh chung) |
-| US-M4MINE-13 | Là Bé, tôi muốn quái Mỏ được xếp theo độ khó (nhóm 2–3 / Trụ sau cửa pha lê / Thạch Anh kèm Tinh Thể) để mỗi lần chơi lại có thử thách phù hợp | Chưa | — | M4-REGIONS §2.1 "Biến thể độ khó" |
+| US-M4MINE-12 | Là Bé, tôi muốn gặp tinh anh Golem Thạch Anh Tím tách vỏ lộ lõi, nạp 1 giây rồi mọc hàng gai làm tường tạm chặn cả đạn để có trận khó nhớ nhất vùng | Xong | `src/sim/enemies/mine.ts` (quartz); `golem_thach_anh` trong `enemies.json`; test `src/sim/enemyAttacks.test.ts` › TC-M4MINE-12-1, 12-2 (S2-a: 5 ca đạt) | M4-REGIONS §2.1 |
+| US-M4MINE-13 | Là Bé, tôi muốn quái Mỏ được xếp theo độ khó (nhóm 2–3 / Trụ sau cửa pha lê / Thạch Anh kèm Tinh Thể) để mỗi lần chơi lại có thử thách phù hợp | Xong | `src/sim/maze/params.ts` (bảng `difficulty`), `src/sim/maze/generate.ts`; test `src/sim/crystal.test.ts` › TC-M4MINE-13-1, 13-2 (S2-a: 5 ca đạt); golden không đổi (PD-421) | M4-REGIONS §2.1 "Biến thể độ khó" |
 | US-M4MINE-14 | Là Bé, tôi muốn vào phòng Cua Xe Khoan có 2 đường ray, 2 công tắc tường trái và 3 cột pha lê để nấp, cửa phòng nhìn thấy từ xa và có điểm an toàn ngay ngoài cửa | Xong | `src/sim/bossArenas.ts`; test `src/sim/regionBosses.test.ts` | M4-REGIONS §2.2 "Phòng"; §1.3 |
 | US-M4MINE-15 | Là Bé, tôi muốn đánh Cua Xe Khoan giai đoạn 1: né Kẹp Đập và Lướt Ngang, bấm công tắc cùng hàng cho xe mỏ đâm làm cua lật ngửa 3 giây lộ lõi để có cơ hội đánh tự do | Xong | `src/sim/boss/crab.ts`; test `src/sim/crab.test.ts` | M4-REGIONS §2.2 GĐ1 |
 | US-M4MINE-16 | Là Bé, tôi muốn đánh Cua Xe Khoan giai đoạn 2: nấp cột pha lê trước Tia Lăng Kính và Mưa Pha Lê, cột nứt rồi vỡ sau 3 lần trúng, đứng công tắc 2 giây dựng lại cột, đánh lõi lúc cua quá nhiệt | Xong | `src/sim/boss/crab.ts`; test `src/sim/crab.test.ts` | M4-REGIONS §2.2 GĐ2 |
@@ -185,5 +185,6 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-13 | S2-a: US-M4MINE-09, 12 Dở → Xong; US-M4MINE-13 Chưa → Xong (bằng chứng: tệp test › mã TC); số đếm M4MINE 16/5/2 | Mason (FE-3) |
 | v1.01 | 2026-12-13 | US-M4CASTLE-14 Chưa → Dở (đã có mai gương ngày/đêm, huy hiệu, clip swap; còn thiếu quái nhanh hơn/vồ xa hơn ban ngày); số đếm tính lại bằng script | Mia (PO-1) |
 | v1.00 | 2026-12-13 | Tạo US-M4 từ M4-REGIONS (không AC), trạng thái theo code hiện có | PO agent (po-m4) |

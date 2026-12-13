@@ -181,6 +181,17 @@ function eliteAtHalf(w: World, id: string): Enemy {
   return elite;
 }
 
+/** Tinh anh ở ≤ 50% máu cách Bé 4 ô cùng hàng, trên sàn trống (không cột chắn) → đo đòn hàng gai. */
+function openElite(w: World, id: string): Enemy {
+  const e = openShooter(w);
+  w.enemies.length = 0;
+  const elite = new Enemy(99, 'elite', content.enemies.get(id)!, 20, { x: e.pos.x - 64, y: e.pos.y }, true);
+  elite.aggro = true;
+  w.enemies.push(elite);
+  elite.hp = Math.floor(elite.maxHp * 0.45);
+  return elite;
+}
+
 /** Tinh Thể cách Bé đúng 5 ô cùng hàng, trên khoảng sàn trống (5 ô ngang × ±2 hàng) để đo quạt mảnh. */
 function openShooter(w: World): Enemy {
   const free = (x: number, y: number) => !w.grid.isSolid(x, y);
@@ -306,23 +317,84 @@ describe('Lô 3 · đòn quái báo trước Mỏ + Đầm', () => {
     expect(elite.hp).toBeLessThan(hp); // lõi lộ: trúng đòn
   });
 
-  // BUG? AC-M4MINE-12-1 "tách 4 mảnh vỏ": sim chỉ có sự kiện biến hình chung `transform`, chưa có 4 mảnh vỏ (AC ghi "hiện mới có biến hình tinh anh chung").
-  it.fails('TC-M4MINE-12-1: Golem Thạch Anh Tím biến hình tách 4 mảnh vỏ (BUG? chưa có trong sim)', () => {
+  // US-M4MINE-12: tinh anh riêng `golem_thach_anh` (hành vi `quartz`, sim/enemies/mine.ts).
+  it('TC-M4MINE-12-1: Golem Thạch Anh Tím biến hình tách 4 mảnh vỏ, bất tử lúc biến hình, xong lộ lõi (đánh trúng)', () => {
     const w = yard('crystal_mine');
-    const elite = eliteAtHalf(w, 'golem_dam');
-    const evs = runUntil(w, 1500);
+    const elite = eliteAtHalf(w, 'golem_thach_anh');
+    w.step(STILL);
+    expect(elite.state).toBe('transform');
+    const hp = elite.hp;
+    w.hitEnemy(elite, 60, w.hero.pos, 0, 0);
+    expect(elite.hp).toBe(hp); // bất tử lúc biến hình
+    const evs = w.drainEvents().map((ev) => ({ ev, t: w.time }));
+    while (elite.state === 'transform') {
+      w.step(STILL);
+      for (const ev of w.drainEvents()) evs.push({ ev, t: w.time });
+    }
     const shells = evs.filter((x) => x.ev.type === 'enemyFx' && x.ev.uid === elite.uid && /shell/.test(x.ev.fx));
     expect(shells.length).toBe(4);
+    w.hitEnemy(elite, 60, w.hero.pos, 0, 0);
+    expect(elite.hp).toBeLessThan(hp); // lõi lộ: trúng đòn
   });
 
-  // BUG? AC-M4MINE-12-2: sau biến hình nạp 1,0 s → chuỗi ô cam + hàng gai đứng 3,0 s chặn đạn. Sim chưa có đòn gai (chỉ biến hình chung).
-  it.fails('TC-M4MINE-12-2: sau biến hình nạp 1,0 s rồi mọc hàng gai 3,0 s chặn đạn (BUG? chưa có trong sim)', () => {
+  it('TC-M4MINE-12-2: sau biến hình nạp 1,0 s rồi mọc hàng gai 3,0 s chặn đạn', () => {
     const w = yard('crystal_mine');
-    const elite = eliteAtHalf(w, 'golem_dam');
+    const elite = openElite(w, 'golem_thach_anh');
     const evs = runUntil(w, 8000);
     const spikes = evs.filter((x) => x.ev.type === 'enemyFx' && x.ev.uid === elite.uid && /spike/.test(x.ev.fx));
     expect(spikes.length).toBeGreaterThan(0);
     expect((spikes[0]!.ev as Extract<Ev, { type: 'enemyFx' }>).ms).toBe(3000);
+  });
+
+  it('TC-M4MINE-12-2: nạp 1,0 s với chuỗi ô cam về phía Bé, gai mọc dần (ô gần trước), mỗi gai đứng 3,0 s', () => {
+    const w = yard('crystal_mine');
+    const elite = openElite(w, 'golem_thach_anh');
+    const evs = runUntil(w, 8000, (ev) => ev.type === 'enemyFx' && ev.uid === elite.uid && ev.fx === 'quartz_charge');
+    const charge = evs.find((x) => x.ev.type === 'enemyFx' && x.ev.fx === 'quartz_charge')!;
+    expect((charge.ev as Extract<Ev, { type: 'enemyFx' }>).ms).toBe(1000);
+    const orange = evs.filter((x) => x.t === charge.t && x.ev.type === 'telegraph' && x.ev.uid === elite.uid).map((x) => x.ev as Extract<Ev, { type: 'telegraph' }>);
+    expect(orange.length).toBeGreaterThanOrEqual(2);
+    for (const o of orange) expect(o.durationMs).toBeGreaterThanOrEqual(1000);
+    // Ô cam đi từ quái về phía Bé (càng xa quái càng gần Bé).
+    const dHero = orange.map((o) => Math.hypot(o.shape.from.x - w.hero.pos.x, o.shape.from.y - w.hero.pos.y));
+    for (let i = 1; i < dHero.length; i++) expect(dHero[i]!).toBeLessThan(dHero[i - 1]!);
+    const after = runUntil(w, 3000);
+    const rise = after.filter((x) => x.ev.type === 'enemyFx' && x.ev.uid === elite.uid && x.ev.fx === 'quartz_spike');
+    expect(rise.length).toBe(orange.length);
+    expect(rise[0]!.t - charge.t).toBeGreaterThanOrEqual(1000 - FRAME);
+    expect(rise[0]!.t - charge.t).toBeLessThanOrEqual(1000 + FRAME);
+    expect(rise[rise.length - 1]!.t).toBeGreaterThan(rise[0]!.t); // mọc dần
+    for (const r of rise) expect((r.ev as Extract<Ev, { type: 'enemyFx' }>).ms).toBe(3000);
+    const spike = w.barriers.filter((b) => b.fx === 'spike');
+    expect(spike.length).toBe(orange.length);
+    for (const b of spike) expect(b.until - rise[0]!.t).toBeLessThanOrEqual(3000 + (rise[rise.length - 1]!.t - rise[0]!.t) + FRAME);
+  });
+
+  it('TC-M4MINE-12-2: gai chặn đạn (mảnh pha lê bay vào gai thì vỡ), hết 3,0 s gai biến mất', () => {
+    const w = yard('crystal_mine');
+    const elite = openElite(w, 'golem_thach_anh');
+    runUntil(w, 8000, (ev) => ev.type === 'enemyFx' && ev.uid === elite.uid && ev.fx === 'quartz_spike');
+    const bar = w.barriers.find((b) => b.fx === 'spike')!;
+    expect(bar).toBeDefined();
+    // Mảnh pha lê bay xuyên qua thân gai (vuông góc với gai) → bị chặn.
+    const mid = { x: (bar.a.x + bar.b.x) / 2, y: (bar.a.y + bar.b.y) / 2 };
+    const n = { x: -(bar.b.y - bar.a.y), y: bar.b.x - bar.a.x };
+    const nl = Math.hypot(n.x, n.y);
+    const p = { x: mid.x - (n.x / nl) * 40, y: mid.y - (n.y / nl) * 40 };
+    const q = { x: mid.x + (n.x / nl) * 40, y: mid.y + (n.y / nl) * 40 };
+    expect(w.barrierBetween(p, q, () => true, 8)).toBe(bar);
+    // Đòn bay ngang qua gai vào Bé cũng bị chặn (nấp sau gai).
+    w.hero.pos = { ...q };
+    w.hero.prev = { ...q };
+    w.hero.iframesUntil = 0;
+    const hp = w.hero.hp;
+    w.damageHero(50, p, 0);
+    expect(w.hero.hp).toBe(hp);
+    // Đối chứng: cùng đòn từ phía Bé (không cắt gai) thì trúng.
+    w.damageHero(50, { x: q.x + (n.x / nl) * 20, y: q.y + (n.y / nl) * 20 }, 0);
+    expect(w.hero.hp).toBeLessThan(hp);
+    runUntil(w, 3200);
+    expect(w.barriers.some((b) => b.fx === 'spike' && b.id === bar.id)).toBe(false);
   });
 
   it('TC-M4SWAMP-09-1: Nấm Búa Thép (Nấm Lao Sương) báo 1,2 s (±0,05), vùng tròn cam bán kính 1,2 ô rồi đập', () => {
