@@ -2,6 +2,7 @@
 // mê cung phụ không mở vùng, cấp vùng chỉ là gợi ý, chơi lại sau game không vượt cấp 50. Tên ca bắt đầu bằng mã TC.
 import { newRequestId } from '@/core/ids';
 import { MemoryStorage } from '@/storage/memoryStorage';
+import { dropGatesOnStart, gatesToConfirm, type RunKind } from '@/domain/regionGate';
 import { content, factories, harness, type Harness } from './testkit';
 
 const ORDER = ['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'] as const;
@@ -64,6 +65,53 @@ describe('Lô 1 · tiến trình vùng (cổng vùng, lưu, cấp gợi ý)', ()
     expect(again.view().character.unlockedRegions).toContain('crystal_mine');
     await again.ok('reward.claim', { source: { kind: 'chest', key: 'after:c1', regionId: 'crystal_mine', level: 11 } });
     expect((await again.reopen()).view().character.unlockedRegions).toEqual(['village', 'forest', 'crystal_mine']);
+  });
+
+  // BUG Ben (0c9990c): hạ boss trong lượt một mình (đã tự lưu) → ván chung / màn ngắn xoá cờ chờ → tiếp lượt dở, ra cổng vùng kế không mở.
+  // Mô phỏng đúng thứ tự App.play / playParty / completeLevel theo chính sách `@/domain/regionGate`.
+  const SAVED = { mazeKey: 'active', levelId: 'forest_01', seed: 'forest_01', runId: 'solo-1', state: {} };
+  const startRun = async (h: Harness, kind: RunKind, resume = false) => {
+    const savedRun = !!h.view().mazes.get('active');
+    if (kind === 'solo' && !resume && savedRun) await h.ok('maze.end', { mazeKey: 'active' });
+    if (dropGatesOnStart(kind, { resume, savedRun })) await h.ok('region.leave', { confirm: false });
+  };
+  const exitRun = async (h: Harness, kind: RunKind, runGates: string[] = []) => {
+    if (kind === 'solo') await h.ok('maze.end', { mazeKey: 'active' });
+    const g = gatesToConfirm(kind, runGates);
+    return (await h.ok<{ unlocked: string[] }>('region.leave', g === 'all' ? { confirm: true } : { confirm: true, only: g })).unlocked;
+  };
+  for (const kind of ['party', 'short'] as const) {
+    it(`TC-M4X-02-3 (${kind}): hạ boss trong lượt dở đã lưu → ${kind === 'party' ? 'ván chung' : 'màn ngắn'} → tiếp lượt dở, ra lối thoát → vùng kế mở`, async () => {
+      const h = await harness(new MemoryStorage());
+      await startRun(h, 'solo');
+      await h.ok('maze.save', SAVED);
+      expect((await bossClaim(h, 'forest')).pendingRegion).toBe('crystal_mine');
+      // Bé rời lượt dở (về làng) rồi vào ván chung / màn ngắn và chơi tới đích: lượt dở vẫn còn, cổng chưa được mở hộ.
+      await startRun(h, kind);
+      expect(await exitRun(h, kind)).toEqual([]);
+      expect(h.view().mazes.get('active')?.runId).toBe('solo-1');
+      expect(h.view().character.unlockedRegions).not.toContain('crystal_mine');
+      // Tiếp lượt dở (boss đã chết), ra lối thoát → cổng mở, không phải đánh lại boss.
+      await startRun(h, 'solo', true);
+      expect(await exitRun(h, 'solo')).toEqual(['crystal_mine']);
+      expect((await h.reopen()).view().character.unlockedRegions).toContain('crystal_mine');
+    });
+  }
+
+  it('TC-M4X-02-4: không có lượt dở → ván chung tự hạ boss + ra lối thoát mở cổng; cờ chờ cũ bỏ khi lượt một mình mới thay lượt dở', async () => {
+    const h = await harness(new MemoryStorage());
+    // Ván chung (không lượt dở): boss của chính ván mở cổng khi tới đích.
+    await startRun(h, 'party');
+    const r = await bossClaim(h, 'forest');
+    expect(await exitRun(h, 'party', [r.pendingRegion!])).toEqual(['crystal_mine']);
+    // Lượt dở có boss Mỏ, rồi chọn màn một mình mới (bỏ lượt dở) → cờ chờ mất theo.
+    await startRun(h, 'solo');
+    await h.ok('maze.save', SAVED);
+    await bossClaim(h, 'crystal_mine');
+    await startRun(h, 'solo');
+    expect(h.view().mazes.get('active')).toBeUndefined();
+    expect(await exitRun(h, 'solo')).toEqual([]);
+    expect(h.view().character.unlockedRegions).not.toContain('mist_swamp');
   });
 
   it('TC-M4X-03-2: thoát mê cung phụ (quái, tinh anh, rương, kho báu, nhiệm vụ rồi rời) không mở vùng kế', async () => {

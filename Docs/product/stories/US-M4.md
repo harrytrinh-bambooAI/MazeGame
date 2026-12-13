@@ -1,5 +1,5 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.21 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c, S3-c, S6-a, S6-c Hank (FE-2); S2-d, S3-d, S4-d, S5-d, S6-d, S6-d2, S3-c hình Will (FE-1); S3-a Mason (FE-3); S3-b, S5-b Sven (FE-4); S4-a, S4-b, S4-c Mason (FE-3); gộp Ben (TL-1)
+Phiên bản: v1.22 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c, S3-c, S6-a, S6-c Hank (FE-2); S2-d, S3-d, S4-d, S5-d, S6-d, S6-d2, S3-c hình Will (FE-1); S3-a Mason (FE-3); S3-b, S5-b Sven (FE-4); S4-a, S4-b, S4-c Mason (FE-3); gộp Ben (TL-1); sửa X-02 Mason (FE-3)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
@@ -9,8 +9,8 @@ Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E
 | M4SWAMP | 24 | 23 | 1 | 0 |
 | M4GEAR | 24 | 23 | 1 | 0 |
 | M4CASTLE | 23 | 16 | 6 | 1 |
-| M4X | 36 | 32 | 3 | 1 |
-| **Tổng** | **130** | **116** | **12** | **2** |
+| M4X | 36 | 33 | 2 | 1 |
+| **Tổng** | **130** | **117** | **11** | **2** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -136,7 +136,7 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 | Mã | User story | Trạng thái | Bằng chứng | Nguồn |
 |---|---|---|---|---|
 | US-M4X-01 | Là Bé, tôi muốn cổng vùng 2–5 ở làng mở theo cờ vùng đã hoàn thành để đi tuyến tính Rừng → Mỏ → Đầm → Thành Cổ → Lâu Đài | Xong | `src/sim/village.ts`; `src/domain/commands/rewardCommands.ts`; test `src/sim/sim.test.ts` | M4-REGIONS §1.2; PROGRESS M3 "cổng vùng 2–5 khóa" |
-| US-M4X-02 | Là Bé, tôi muốn vùng kế tiếp chỉ mở vĩnh viễn khi đã đánh boss, đi tới lối thoát và xác nhận rời mê cung (đánh boss mà chưa ra lối thoát thì chưa mở) để biết rõ khi nào được đi tiếp | Xong | thưởng boss chỉ đặt cờ `region_gate:<vùng>` (`rewardCommands.ts`); lệnh `region.leave` (`mazeCommands.ts`) mở vĩnh viễn khi tới lối thoát + bấm E (App.completeLevel), lượt mới bỏ cờ chờ; test `src/services/local/regionProgress.test.ts` › TC-M4X-02-1/02-2 (+ mine/swamp/knight cập nhật bước rời) · S6-c Hank | M4-REGIONS §1.2 |
+| US-M4X-02 | Là Bé, tôi muốn vùng kế tiếp chỉ mở vĩnh viễn khi đã đánh boss, đi tới lối thoát và xác nhận rời mê cung (đánh boss mà chưa ra lối thoát thì chưa mở) để biết rõ khi nào được đi tiếp | Xong | thưởng boss chỉ đặt cờ `region_gate:<vùng>` (`rewardCommands.ts`); lệnh `region.leave` (`mazeCommands.ts`) mở vĩnh viễn khi tới lối thoát + bấm E (App.completeLevel), lượt mới bỏ cờ chờ; test `src/services/local/regionProgress.test.ts` › TC-M4X-02-1/02-2/02-3/02-4 (+ mine/swamp/knight cập nhật bước rời) · S6-c Hank; sửa Mason: cờ chờ gắn lượt dở đã lưu (`src/domain/regionGate.ts`), ván chung / màn ngắn không xoá cũng không mở hộ cờ của lượt dở — 02-3 đỏ trước (party/short), xanh sau; golden 35/35 | M4-REGIONS §1.2 |
 | US-M4X-03 | Là Bé, tôi muốn lối thoát khóa cho tới khi boss được thanh tẩy và thoát mê cung phụ không thay lối thoát tuyến chính để không mở nhầm vùng | Xong | `src/sim/world.ts`; test `src/sim/boss.test.ts` | M4-REGIONS §1.2 |
 | US-M4X-04 | Là Bé, tôi muốn thấy Tháp Đèn Trụ ở làng thắp thêm một đoạn (màu cổng vùng) sau mỗi vùng hoàn thành, tổng 5 đoạn, để thấy tiến trình | Xong | `src/domain/story/progress.ts` (towerSegments), `LevelView.drawTower`; unit `progress.test.ts › TC-M4X-04-1` (Will S6-d) | M4-REGIONS §1.2 (có La Bàn Năm Nhịp, chưa kiểm tháp 5 đoạn) |
 | US-M4X-05 | Là Bé, tôi muốn cấp vùng chỉ là khuyến nghị (không khóa cấp cứng) và thấy cấp gợi ý của từng vùng trước khi vào | Xong | `regionLevelHint` (`src/domain/story/progress.ts`), thẻ mê cung ở `screens.tsx › Journeys` "⭐ Gợi ý cấp 11–20", không khóa; unit `progress.test.ts › TC-M4X-05-1/05-2` (Will S6-d) | M4-REGIONS §1.2; Input §7.2 |
@@ -185,6 +185,7 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.22 | 2026-12-13 | US-M4X-02 → Xong: sửa lỗi Ben báo (ván chung / màn ngắn xoá cờ cổng chờ của lượt dở đã lưu) trên `fix/m4-x02-gate`; TC-M4X-02-3/02-4; tổng 117/11/2 | Mason (FE-3) |
 | v1.21 | 2026-12-13 | Gộp B9a S6-c vào integrate/0.4.0: chỉ US-M4X-22/34/36 → Xong; US-M4X-02 giữ Dở (chưa gộp: lỗi mất cổng chờ khi vào ván chung/màn ngắn trong lúc còn lượt dở đã lưu); đếm tính lại bằng script, tổng 116/12/2 | Ben (TL-1) |
 | v1.20 (nhánh s6c-cross) | 2026-12-13 | S6-c: US-M4X-02, 22, 34, 36 → Xong (bảng đếm để Ben tính lại bằng script khi gộp) | Hank (FE-2) |
 | v1.19 | 2026-12-13 | Gộp B8 S4-b+c (Mason 20b0c0c+ea7c05b: US-M4GEAR-06/19/20/21 Xong) vào integrate/0.4.0; đếm tính lại bằng script, tổng 113/15/2 | Ben (TL-1) |

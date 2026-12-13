@@ -14,6 +14,7 @@ import { setDrops, SET_WARN_MS, type SetDrop } from '@/domain/items/setWarning';
 import { PACK_REVEAL_HOLD_MS, PACK_REVEAL_MS, packRevealFor, type PackReveal } from '@/domain/character/packReveal';
 import { encodeQuests, pickQuests } from '@/domain/quest/specs';
 import { isShortRun } from '@/domain/race';
+import { dropGatesOnStart, gatesToConfirm, type RunKind } from '@/domain/regionGate';
 import { storyMarkFlag } from '@/domain/commands/storyCommands';
 import { bossQuestFor, isBossOnly, missingPrereqs, nextMain, storyFlag, storyStatus } from '@/domain/story/story';
 import type { GameService } from '@/services/GameService';
@@ -175,6 +176,8 @@ export class App {
   /** Nhật ký phiên chơi (NDJSON) — Docs/engineering/LOGGING.md. Dev: luôn bật; PROD: theo Cài đặt. */
   readonly logs: LogRuntime = createLogRuntime({ dev: !!import.meta.env.DEV, remote: !!import.meta.env.DEV && import.meta.env.MODE !== 'test' });
   private run: RunSummary | null = null;
+  /** US-M4X-02: cổng vùng chờ do boss của chính lượt đang chơi (ván chung / màn ngắn chỉ mở những cổng này). */
+  private runGates: string[] = [];
   private runStart = 0;
   /** Ván chơi chung (LAN) đang diễn ra; null = chơi một mình. MazeScene đọc để chọn chế độ host/client. */
   party: PartyContext | null = null;
@@ -401,12 +404,16 @@ export class App {
     this.endParty();
     await this.service.openCharacter(charId);
     this.store.set({ inVillage: false });
+    const savedRun = !!this.activeMaze(charId);
     // Bắt đầu màn mới thì bỏ lượt dở cũ (người chơi đã chọn hành trình khác). Vào làng thì giữ lượt dở.
-    if (!resume && levelId !== 'village' && !isShortRun(levelId) && this.activeMaze(charId)) {
+    if (!resume && levelId !== 'village' && !isShortRun(levelId) && savedRun) {
       await this.service.dispatch({ type: 'maze.end', charId, requestId: newRequestId(), mazeKey: ACTIVE_MAZE });
     }
-    // US-M4X-02: lượt mới (không tiếp lượt dở) → cổng vùng chờ của lượt cũ (hạ boss mà chưa ra lối thoát) bị bỏ.
-    if (!resume && levelId !== 'village') await this.leaveRegion(charId, false);
+    // US-M4X-02: cờ cổng chờ gắn với lượt dở — chỉ bỏ khi lượt dở cũng bị bỏ (hoặc không có); màn ngắn giữ lượt dở → giữ cờ.
+    if (levelId !== 'village') {
+      this.runGates = [];
+      if (dropGatesOnStart(isShortRun(levelId) ? 'short' : 'solo', { resume: !!resume, savedRun })) await this.leaveRegion(charId, false);
+    }
     const level = this.content.levels.get(levelId);
     this.run = { levelName: level?.name ?? 'Mê cung', timeMs: 0, exp: 0, gold: 0, defeated: 0, chests: 0, rescues: 0 };
     this.runStart = performance.now();
@@ -422,7 +429,9 @@ export class App {
     this.party = ctx;
     await this.service.openCharacter(charId);
     this.store.set({ inVillage: false });
-    await this.leaveRegion(charId, false); // US-M4X-02: ván chung mới → bỏ cổng vùng chờ của lượt trước
+    // US-M4X-02: ván chung không đụng lượt dở một mình → chỉ bỏ cờ chờ khi không có lượt dở.
+    this.runGates = [];
+    if (dropGatesOnStart('party', { resume: false, savedRun: !!this.activeMaze(charId) })) await this.leaveRegion(charId, false);
     const levelId = ctx.info.start.level;
     const level = this.content.levels.get(levelId);
     this.run = { levelName: level?.name ?? 'Mê cung', timeMs: 0, exp: 0, gold: 0, defeated: 0, chests: 0, rescues: 0 };
@@ -1070,6 +1079,7 @@ export class App {
     const charId = this.store.get().charId;
     // US-M4X-02: cổng vùng kế chỉ mở khi bé tới lối thoát và rời mê cung (completeLevel → region.leave).
     if (r?.pendingRegion) {
+      this.runGates.push(r.pendingRegion);
       const next = this.content.regionById.get(r.pendingRegion);
       if (next) this.toast(`🚪 Ra lối thoát để mở cổng ${next.name}!`, 'reward');
     }
@@ -1129,10 +1139,13 @@ export class App {
   /** `facts` = số liệu chuyến (rương/hợp đồng/hạ gục) do MazeScene đọc từ world; vắng → chỉ đạt "tới lối ra" + "không ngã". */
   async completeLevel(facts: Omit<RunFacts, 'downs'> | RunFacts = NO_FACTS) {
     if (!this.run) return;
-    if (!this.party && !isShortRun(this.store.get().levelId)) await this.endMaze(); // chơi chung / màn ngắn không có lượt dở để xóa
+    const kind: RunKind = this.party ? 'party' : isShortRun(this.store.get().levelId) ? 'short' : 'solo';
+    if (kind === 'solo') await this.endMaze(); // chơi chung / màn ngắn không có lượt dở để xóa
     this.endParty();
     const leaveId = this.store.get().charId;
-    if (leaveId) await this.leaveRegion(leaveId, true);
+    // US-M4X-02: lượt một mình mở mọi cờ chờ của nó; ván chung / màn ngắn chỉ mở cổng do boss của chính ván (giữ cờ của lượt dở).
+    const gates = gatesToConfirm(kind, this.runGates);
+    if (leaveId && (gates === 'all' || gates.length > 0)) await this.leaveRegion(leaveId, true, gates === 'all' ? undefined : gates);
     this.run.timeMs = performance.now() - this.runStart;
     this.telemetry.endRun(true, this.run.timeMs);
     this.logs.log.event('lvl.exit', { result: 'complete', level: this.store.get().levelId, timeMs: Math.round(this.run.timeMs), exp: this.run.exp, gold: this.run.gold, defeated: this.run.defeated, chests: this.run.chests, rescues: this.run.rescues });
@@ -1161,8 +1174,8 @@ export class App {
   }
 
   /** US-M4X-02: tới lối thoát + rời (confirm) → cổng vùng chờ mở thành vĩnh viễn; lượt mới không qua lối thoát → bỏ cờ chờ. */
-  private async leaveRegion(charId: string, confirm: boolean) {
-    const out = await this.service.dispatch<{ unlocked: string[] }>({ type: 'region.leave', charId, requestId: newRequestId(), confirm });
+  private async leaveRegion(charId: string, confirm: boolean, only?: string[]) {
+    const out = await this.service.dispatch<{ unlocked: string[] }>({ type: 'region.leave', charId, requestId: newRequestId(), confirm, ...(only ? { only } : {}) });
     if (!out.ok) return;
     for (const id of out.value.unlocked) {
       const next = this.content.regionById.get(id);

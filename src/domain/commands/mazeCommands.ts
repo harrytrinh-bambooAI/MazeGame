@@ -59,12 +59,16 @@ export interface RegionLeaveCommand extends BaseCommand {
   type: 'region.leave';
   /** true = tới lối thoát + xác nhận rời (mở vĩnh viễn vùng đang chờ); false = bỏ lượt (lượt mới / thoát ngang) → xoá cờ chờ. */
   confirm: boolean;
+  /** Chỉ xét các vùng này (ván chung / màn ngắn mở cổng do boss của chính ván); vắng = mọi cờ chờ. */
+  only?: string[];
 }
 
 /** Rời mê cung: mở vĩnh viễn các vùng đang chờ (confirm) hoặc bỏ chúng (lượt kết thúc không qua lối thoát). */
 export const regionLeave: CommandHandler<RegionLeaveCommand, { unlocked: string[] }> = (view, cmd, ctx) => {
   const cs = new ChangeSet(view, ctx);
-  const pending = Object.keys(cs.character.flags).filter((f) => f.startsWith(REGION_GATE_PREFIX));
+  const pending = Object.keys(cs.character.flags)
+    .filter((f) => f.startsWith(REGION_GATE_PREFIX))
+    .filter((f) => !cmd.only || cmd.only.includes(f.slice(REGION_GATE_PREFIX.length)));
   const unlocked: string[] = [];
   if (cmd.confirm) {
     for (const f of pending) {
