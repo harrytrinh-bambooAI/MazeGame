@@ -1,5 +1,5 @@
 # BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
-Phiên bản: v1.16 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c Mason (FE-3); Will (FE-1)
+Phiên bản: v1.17 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c Mason (FE-3); Will (FE-1); Hank (FE-2)
 
 Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
 
@@ -154,9 +154,16 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 | BUG-L8-01 | Medium | Lỗi code | Giải cứu Thợ mỏ Đá (MQ03-01) không cấp cờ npc:*_rescued (grants.flags rỗng) nên làng/trạng thái cứu không đổi | TC-M4X-23-1 (npcRescue.test.ts) | test tự động Lô 8 · Sven | Đã sửa, chờ QA (S6-a, Hank: MQ03-01 cấp npc:da_rescued) |
 | BUG-L8-02 | Medium | Lỗi code | Giải cứu người máy Thành Cổ (MQ07-03) không cấp cờ npc:*_rescued (grants.flags rỗng) | TC-M4X-24-1 (npcRescue.test.ts) | test tự động Lô 8 · Sven | Đã sửa, chờ QA (S6-a, Hank: MQ07-03 cấp npc:ocvit_rescued) |
 
+## 11. Hợp đồng Hộ tống (nguồn: Sven báo contracts.test.ts đỏ trên integrate/0.4.0 b048647)
+
+| Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
+|---|---|---|---|---|---|---|
+| BUG-ESC-01 | Medium | Bot (không phải lỗi game) | Hộ tống Khó ở Lâu Đài: bot dẫn xe qua cầu tầng trên (xe chỉ đi sàn, không lên cầu) rồi đứng trên cầu chờ xe mãi → hết 25 phút không xong. Bé thật không kẹt: rời cầu là xe theo tiếp. Sửa: khi dẫn xe, bot ưu tiên đường sàn (không có thì mới đi cầu) | contracts.test.ts `bot hoàn thành escort ở sun_moon_castle (hard)`; CONTRACTS_FULL escort 5 vùng × 3 độ khó | Sven · Hank sửa (fix/m4-escort-hard) | Đã sửa, chờ QA |
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.17 | 2026-12-13 | Thêm mục 11 BUG-ESC-01 (bot hộ tống qua cầu Lâu Đài), Đã sửa, chờ QA | Hank (FE-2) |
 | v1.16 | 2026-12-13 | Gộp B8 test/forest-cart-hp: giữ cả hai (S4-b/c + BUG-L4-04 ca xe máu Rừng đạt) | Ben (TL-1) |
 | v1.15 | 2026-12-13 | Gộp B8 S4-b+c: giữ trạng thái cả hai (BUG-L5-01, L6-02..05 Đã sửa, chờ QA; thêm BUG-S4C-01) | Ben (TL-1) |
 | v1.15 (nhánh cart-hp) | 2026-12-13 | BUG-L4-04: ca xe máu Rừng TC-QUEST-02-3 sửa test, `it.fails` → `it` (đạt) | Will (FE-1) |

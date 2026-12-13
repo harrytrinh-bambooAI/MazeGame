@@ -42,7 +42,9 @@ describe('hợp đồng ngẫu nhiên RQ01–RQ15', () => {
   const cases = content.quests.templates.flatMap((t) =>
     process.env['CONTRACTS_FULL'] ? t.regions.flatMap((r) => DIFFS.map((d) => [t.id, r, d] as const)) : DIFFS.map((d, i) => [t.id, t.regions[(i + t.type) % t.regions.length]!, d] as const),
   );
-  it.each(cases)('bot hoàn thành %s ở %s (%s)', (templateId, regionId, difficulty) => {
+  // BUG-ESC-01: Hộ tống Khó ở Lâu Đài — bot dẫn xe lên cầu tầng trên (xe chỉ đi sàn) rồi đứng chờ mãi. Bản đầy đủ 5 vùng × Khó/Rất khó: CONTRACTS_FULL=1.
+  const extra = [['escort', 'sun_moon_castle', 'hard'] as const].filter((c) => !cases.some((x) => x[0] === c[0] && x[1] === c[1] && x[2] === c[2]));
+  it.each([...cases, ...extra])('bot hoàn thành %s ở %s (%s)', (templateId, regionId, difficulty) => {
     const region = content.regionById.get(regionId)!;
     const lvl = region.levelRange![0];
     const r = resolveLevel(content, `gen:${regionId}:c-${templateId}-${difficulty}${encodeQuests([{ templateId, difficulty }])}`, lvl);
