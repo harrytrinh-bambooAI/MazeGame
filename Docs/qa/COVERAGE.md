@@ -15,16 +15,16 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 - Phạm vi: bỏ TC có nhãn 3D (khớp `3D|three.js|webgl` trong dòng TC) và không có TC của nhánh 3D. Số TC bị loại: 0.
 - Phân vùng theo nhóm: Làng=VIL; Rừng=BOSS+QUEST+STORY+FIRE; Mỏ=M4MINE; Đầm=M4SWAMP; Thành Cổ=M4GEAR; Lâu Đài=M4CASTLE; Xuyên vùng=M4X; LAN=PARTY+BAL; Đua=RACE; UI/Mobile=UI+MOBILE+KID+PARENT; còn lại = "Khác (lõi/hệ thống)".
 
-**Nguồn đọc (số TC lấy được kết quả, trước khi hợp nhất):** P6H-lan.md 10 · P6H-vis.md 13 · P6G-castle.md 36 · P6G-cross.md 72 · P6G-gear.md 47 · P6G-mine.md 55 · P6G-swamp.md 48 · P6B-HoVe.md 190 · P6B-PhapSu.md 115 · P6B-XaThu.md 143 · OBSERVE-ControlLanRace.md (mục TC Thủ công) 24 · OBSERVE-HoVe.md (mục TC Thủ công) 0 · OBSERVE-PhapSu.md (mục TC Thủ công) 39 · OBSERVE-XaThu.md (mục TC Thủ công) 17 · P6E-auto.md 161 · P6C-e2e.md 49 · P6D-trace.md 53 · P6F-e2e.md 68
+**Nguồn đọc (số TC lấy được kết quả, trước khi hợp nhất):** P6H-castle.md 6 · P6H-lan.md 10 · P6H-perf.md 0 · P6H-vis.md 13 · P6G-castle.md 36 · P6G-cross.md 72 · P6G-gear.md 47 · P6G-mine.md 55 · P6G-swamp.md 48 · P6B-HoVe.md 190 · P6B-PhapSu.md 115 · P6B-XaThu.md 143 · OBSERVE-ControlLanRace.md (mục TC Thủ công) 24 · OBSERVE-HoVe.md (mục TC Thủ công) 0 · OBSERVE-PhapSu.md (mục TC Thủ công) 39 · OBSERVE-XaThu.md (mục TC Thủ công) 17 · P6E-auto.md 161 · P6C-e2e.md 49 · P6D-trace.md 53 · P6F-e2e.md 68
 
 ## 3. TỔNG
 | Nhóm | Tổng | Pass | Fail | Blocked | UT | TBD | Tự động chưa chạy | % đã test |
 |---|---|---|---|---|---|---|---|---|
-| **TỔNG chung** | 585 | 530 | 15 | 5 | 22 | 12 | 1 | 93,2% |
+| **TỔNG chung** | 588 | 538 | 15 | 4 | 19 | 11 | 1 | 94,0% |
 
-- Đối soát tổng: script đếm 585 TC duy nhất (585 dòng `| TC-`); `grep -c "^| TC-"` cộng mọi TC-*.md = chạy lệnh ở mục 7. Trong phạm vi: 585.
-- **Tỉ lệ đã test tổng: 93,2%** (545/585) · **Tỉ lệ đạt: 97,2%** (530/545).
-- **Trung bình các nhóm: 92,1%** (38 nhóm) · trung bình các vùng: 91,6% (11 vùng).
+- Đối soát tổng: script đếm 588 TC duy nhất (588 dòng `| TC-`); `grep -c "^| TC-"` cộng mọi TC-*.md = chạy lệnh ở mục 7. Trong phạm vi: 588.
+- **Tỉ lệ đã test tổng: 94,0%** (553/588) · **Tỉ lệ đạt: 97,3%** (538/553).
+- **Trung bình các nhóm: 92,5%** (38 nhóm) · trung bình các vùng: 92,7% (11 vùng).
 - Mục tiêu ≥ 70%: ĐẠT (cần thêm 0 TC có kết quả Pass/Fail để tổng chạm 70%).
 
 ## 4. Theo nhóm TC
@@ -45,11 +45,11 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | JUICE | 7 | 6 | 0 | 0 | 1 | 0 | 0 | 85,7% |
 | KID | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | LOOT | 7 | 6 | 0 | 1 | 0 | 0 | 0 | 85,7% |
-| M4CASTLE | 42 | 35 | 1 | 1 | 4 | 1 | 0 | 85,7% |
+| M4CASTLE | 42 | 40 | 1 | 0 | 1 | 0 | 0 | 97,6% |
 | M4GEAR | 48 | 45 | 3 | 0 | 0 | 0 | 0 | 100,0% |
 | M4MINE | 56 | 48 | 5 | 0 | 1 | 2 | 0 | 94,6% |
 | M4SWAMP | 48 | 45 | 1 | 0 | 2 | 0 | 0 | 95,8% |
-| M4X | 71 | 67 | 0 | 1 | 3 | 0 | 0 | 94,4% |
+| M4X | 74 | 70 | 0 | 1 | 3 | 0 | 0 | 94,6% |
 | MAZE | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | MEM | 2 | 1 | 0 | 0 | 1 | 0 | 0 | 50,0% |
 | MOBILE | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 63,6% |
@@ -77,8 +77,8 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | Mỏ | 56 | 48 | 5 | 0 | 1 | 2 | 0 | 94,6% |
 | Đầm | 48 | 45 | 1 | 0 | 2 | 0 | 0 | 95,8% |
 | Thành Cổ | 48 | 45 | 3 | 0 | 0 | 0 | 0 | 100,0% |
-| Lâu Đài | 42 | 35 | 1 | 1 | 4 | 1 | 0 | 85,7% |
-| Xuyên vùng | 71 | 67 | 0 | 1 | 3 | 0 | 0 | 94,4% |
+| Lâu Đài | 42 | 40 | 1 | 0 | 1 | 0 | 0 | 97,6% |
+| Xuyên vùng | 74 | 70 | 0 | 1 | 3 | 0 | 0 | 94,6% |
 | LAN | 22 | 20 | 0 | 0 | 1 | 1 | 0 | 90,9% |
 | Đua | 28 | 17 | 0 | 1 | 3 | 6 | 1 | 60,7% |
 | UI/Mobile | 37 | 33 | 0 | 1 | 3 | 0 | 0 | 89,2% |
