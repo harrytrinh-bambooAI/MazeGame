@@ -1,4 +1,4 @@
-Phiên bản: v1.07 · 2026-12-13
+Phiên bản: v1.09 · 2026-12-13
 
 # Báo cáo khác biệt golden M4 (PD-418)
 
@@ -196,11 +196,12 @@ Lý do / story đã duyệt / Ben soát / dòng PD: S4-a Mason (FE-3) · lần 2
   - final: 91d836ef → 880b37f6
   - summary.events.bossFx: 65 → 66
 
-Lý do / story đã duyệt / Ben soát / dòng PD: S5-b US-M4CASTLE-16 (nón Hơi Thở giữ 0,8 s, BUG-L7-01: vùng cam còn 0,8 s nên bot né khác → lệch từ mốc 1) + US-M4CASTLE-19 (thanh tẩy: +1 bossFx `pillar_lit` Đèn Trụ cuối thắp); số khung không đổi, frozen không đổi · Ben soát: _(chờ)_ · PD: _(chờ)_
+Lý do / story đã duyệt / Ben soát / dòng PD: S5-b US-M4CASTLE-16 (nón Hơi Thở giữ 0,8 s, BUG-L7-01: vùng cam còn 0,8 s nên bot né khác → lệch từ mốc 1) + US-M4CASTLE-19 (thanh tẩy: +1 bossFx `pillar_lit` Đèn Trụ cuối thắp); số khung không đổi, frozen không đổi · Ben soát: ✅ 21:05 — baseline.json chỉ đổi đúng 2 id (32 id so theo id), lock + scenarios.ts 0 diff, golden 35/35 + frozen-guard xanh trên code đã gộp; dragon.ts: nón giữ qua `warn(…, lingerMs=800)` → vùng cam ở lại nên bot né khác ngay lần phun đầu (giải thích lệch từ mốc 1), sát thương khi giữ khoá bằng iframes, reset ở `onPhase`/`onReset`; `bossFx` +1 = `pillar_lit` (`onDefeated`), đổi tên `beam` → `breath` không đổi số đếm; không gọi rng mới · dòng PD: PD-446
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.09 | 2026-12-13 | Gộp S5-b: điền "Ben soát" + PD-446 cho mục boss-castle (20:51) | Ben (TL-1) |
 | v1.08 | 2026-12-13 | Mục S5-b boss-castle-ranger + boss-castle-guardian-hard (nón hơi thở giữ 0,8 s, Đèn Trụ thắp; CASTLE-16/19) | Sven (FE-4) |
 | v1.07 | 2026-12-13 | Gộp S4-a: điền "Ben soát" + PD-438 cho 2 mục citadel (20:08, 20:36) | Ben (TL-1) |
 | v1.06 | 2026-12-13 | + mục citadel ×3 rồi ×2 lần 2 (S4-a quái Thành Cổ GEAR-09/10/11/13/14) | Mason (FE-3) |

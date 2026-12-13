@@ -1,5 +1,5 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.15 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c Hank (FE-2); S2-d, S3-d, S4-d, S5-d, S6-d, S6-d2 Will (FE-1); S3-a Mason (FE-3); S3-b Sven (FE-4); S4-a Mason (FE-3); gộp Ben (TL-1)
+Phiên bản: v1.16 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c, S6-a Hank (FE-2); S2-d, S3-d, S4-d, S5-d, S6-d, S6-d2 Will (FE-1); S3-a Mason (FE-3); S3-b, S5-b Sven (FE-4); S4-a Mason (FE-3); gộp Ben (TL-1)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
@@ -8,9 +8,9 @@ Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E
 | M4MINE | 23 | 22 | 1 | 0 |
 | M4SWAMP | 24 | 18 | 5 | 1 |
 | M4GEAR | 24 | 19 | 5 | 0 |
-| M4CASTLE | 23 | 14 | 8 | 1 |
-| M4X | 36 | 24 | 10 | 2 |
-| **Tổng** | **130** | **97** | **29** | **4** |
+| M4CASTLE | 23 | 16 | 6 | 1 |
+| M4X | 36 | 29 | 6 | 1 |
+| **Tổng** | **130** | **104** | **23** | **3** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -185,6 +185,7 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.16 | 2026-12-13 | Gộp B6 vào integrate/0.4.0: S5-b (US-M4CASTLE-16/19 Xong, Sven), S6-a (US-M4X-13/15/23/24/31 Xong, Hank), hình lõi ngực X-23/24 (Will); đếm tính lại bằng script, tổng 104/23/3 | Ben (TL-1) |
 | v1.14 (nhánh lõi) | 2026-12-13 | X-23/24: hình lõi ngực NPC ở làng (hết nợ Will) | Will (FE-1) |
 | v1.15 | 2026-12-13 | Gộp VIEW-cart vào integrate/0.4.0 (sau S6-d2): US-M4MINE-21 thêm bằng chứng hình xe mỏ (Will); đếm tính lại bằng script, tổng 97/29/4 | Ben (TL-1) |
 | v1.14 | 2026-12-13 | Gộp S6-d2 vào integrate/0.4.0 (sau S4-a): US-M4X-27 Xong đủ, X-32 Xong (PD-428 TẠM A) — Will; đếm tính lại bằng script, tổng 97/29/4 | Ben (TL-1) |

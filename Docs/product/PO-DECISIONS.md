@@ -1,5 +1,5 @@
 # PO-DECISIONS · Mê Cung Ánh Sáng (vòng test 0.4.0)
-Phiên bản: v1.13 · 2026-12-13 · Mia (PO-1); PD-418 Harry; PD-435..PD-438 Ben (TL-1)
+Phiên bản: v1.14 · 2026-12-13 · Mia (PO-1); PD-418 Harry; PD-435..PD-438, PD-446 Ben (TL-1)
 
 Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho trẻ 5–10 tuổi trước; không đổi n=1 và không tạo lại `src/sim/golden/*`; điểm nào "sửa game" đều ghi ảnh hưởng golden.
 
@@ -49,10 +49,12 @@ Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho t
 | PD-443 (AC-M4MINE-21-1) | 2026-12-13 | Xe mỏ sửa: ray hình ≤ 6 ô theo hướng trống dài nhất. Chấp nhận? | CHẤP NHẬN. AC ghi rõ giới hạn 6 ô. | Ray ngắn, dễ hiểu, luôn có đường (hướng trống dài nhất) nên bé không kẹt; phù hợp trẻ 5–10 tuổi. Chưa có thiết kế ray dài hơn. | Trung bình | BA: xong. QC: TC-M4MINE-21-1/21-2 kỳ vọng ray ≤ 6 ô, không đòi hình khác. Dev: không. |
 | PD-444 (AC-M4CASTLE-08-2) | 2026-12-13 | Quầng trăng vẽ bán kính 2 ô, nguồn sáng sim giữ 2,5 ô như vùng khác. Chấp nhận? | CHẤP NHẬN. Hình vẽ 2 ô, luật nhìn thấy quái theo sim 2,5 ô. | Sim không đổi (giữ golden n=1); quầng nhỏ hơn nguồn sáng chỉ làm bé thấy rõ vùng chắc chắn sáng, không làm quái nhìn thấy sai. | Cao | BA: xong. QC: TC-M4CASTLE-08-2 kiểm hình 2 ô, không kiểm 2,5 ô ở UI. Dev: không. |
 | PD-445 (phục kích Hộ tống / dấu giả Quái trộm) | 2026-12-13 | Phục kích Hộ tống Khó (xe 100 máu, mất 10/s khi quái sát, hồi đầy ở ga, hết máu về ga trước, không thua) và 2 dấu giả Quái trộm (Khó/Rất khó) nằm trong mẫu hợp đồng `escort`/`thief` dùng chung 5 vùng kể cả Rừng. Giữ chung hay chỉ vùng 2–5? | GIỮ CHUNG mẫu (Rừng có cả Khó/Rất khó). Điều kiện an toàn: không thua, không mất đồ, hết máu chỉ về ga. Rừng mặc định Dễ/Trung bình khi mở; Khó/Rất khó do bé chọn. | Phục kích không có hình phạt thua nên an toàn cho trẻ; tách vùng 2–5 phải sửa mẫu hợp đồng và có nguy cơ lệch golden n=1. Phương án tách bị loại, xem lại nếu trẻ mới thấy khó ở Rừng. | Trung bình | Dev: giữ nguyên mẫu, không đổi. QC: thêm TC Rừng Khó an toàn (không thua, về ga). BA: không sửa AC. Ben/Harry xem lại sau khi có dữ liệu trẻ chơi. |
+| PD-446 (golden M4: S5-b rồng) | 2026-12-13 | Tạo lại golden M4 cho S5-b (US-M4CASTLE-16/19): 2 kịch bản `boss-castle-ranger`, `boss-castle-guardian-hard` đổi từ mốc 1 — chấp nhận? | CHẤP NHẬN tạo lại 2 kịch bản theo PD-418 (story đã duyệt + báo cáo `Docs/qa/golden-m4-diff.md` mục 20:51). Lock frozen, `scenarios.ts` và 30 kịch bản còn lại không đổi. | Ben (TL-1) kiểm: baseline.json chỉ đổi đúng 2 id; nón Hơi Thở giữ 0,8 s qua `warn(..., lingerMs)` nên vùng cam ở lại → bot né khác từ lần phun đầu (mốc 1); `bossFx` +1 = `pillar_lit` khi hạ rồng (đổi tên `beam` → `breath` cho nón không đổi số đếm); `ticks` giữ nguyên; không gọi rng mới. Phương án khác: giữ baseline cũ (không làm được AC CASTLE-16-1, BUG-L7-01) bị loại. | Cao | QC (S5-QA): chạy TC-M4CASTLE-16/19; 19-2 (nghe chuông) thủ công. Đề xuất bởi Ben (TL-1), chờ PO/Harry xem lại (TẠM). |
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.14 | 2026-12-13 | +PD-446 (golden M4: S5-b rồng, 2 kịch bản boss-castle) | Ben (TL-1) |
 | v1.13 | 2026-12-13 | +PD-440..PD-445 (Pháo Thủ 1,0 s; tên Ốc Vít; cầu SWAMP-18; ray xe mỏ ≤ 6 ô; quầng trăng Lâu Đài; phục kích/dấu giả giữ chung) | Mia (PO-1) |
 | v1.12 | 2026-12-13 | +PD-438 (golden M4: S4-a quái Thành Cổ, 3 kịch bản citadel) | Ben (TL-1) |
 | v1.11 | 2026-12-13 | +PD-437 (golden M4: S3-b thanh tẩy Nấm, boss-swamp-mage) | Ben (TL-1) |
