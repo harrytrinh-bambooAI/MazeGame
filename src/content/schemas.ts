@@ -421,6 +421,8 @@ export const ItemTemplateSchema = z.object({
   craftOnly: z.boolean(),
   /** Chỉ nhận qua quà mốc nhiệm vụ (Vũ Khí Dẫn Lối) — không rơi, không bán, không craft. */
   questOnly: z.boolean().default(false),
+  /** Vật phẩm nhiệm vụ (US-M4X-15, PD-426): không bán / vứt / tự bán / rơi ngẫu nhiên — chặn ở tầng nghiệp vụ. */
+  quest: z.boolean().optional(),
   /** Khung icon riêng trong atlas icons_items (vd bộ vùng `set_<setId>_<slot>`); thiếu → icon theo loại vũ khí / ô. */
   icon: z.string().optional(),
 });
@@ -493,6 +495,8 @@ export const ConsumableSchema = z.object({
     stacking: z.enum(['refresh', 'replace']).optional(),
   }),
   note: z.string().optional(),
+  /** Vật phẩm nhiệm vụ (US-M4X-15, PD-426): người chơi không dùng / bán nhầm được. */
+  quest: z.boolean().optional(),
 });
 export type ConsumableDef = z.infer<typeof ConsumableSchema>;
 
@@ -711,6 +715,8 @@ export const NpcSchema = z.object({
   region: z.string().optional(),
   /** Cờ cần có để NPC xuất hiện (vd Gấu Rêu sau khi được thanh tẩy). */
   requires: z.string().optional(),
+  /** Cờ cứu (US-M4X-23/24): chưa có cờ = mắc kẹt, lõi tắt; có cờ = đã cứu, lõi bật. Không ảnh hưởng việc có mặt ở làng. */
+  rescuedFlag: z.string().optional(),
   /** Ô đứng trong làng. */
   at: z.tuple([z.number().int(), z.number().int()]).optional(),
 });

@@ -1,5 +1,5 @@
 # BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
-Phiên bản: v1.09 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1)
+Phiên bản: v1.10 · 2026-12-13 · Anna (QT-2); S6-a Hank (FE-2); gộp Ben (TL-1)
 
 Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
 
@@ -150,12 +150,13 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 
 | Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
 |---|---|---|---|---|---|---|
-| BUG-L8-01 | Medium | Lỗi code | Giải cứu Thợ mỏ Đá (MQ03-01) không cấp cờ npc:*_rescued (grants.flags rỗng) nên làng/trạng thái cứu không đổi | TC-M4X-23-1 (npcRescue.test.ts) | test tự động Lô 8 · Sven | Mở · Dev |
-| BUG-L8-02 | Medium | Lỗi code | Giải cứu người máy Thành Cổ (MQ07-03) không cấp cờ npc:*_rescued (grants.flags rỗng) | TC-M4X-24-1 (npcRescue.test.ts) | test tự động Lô 8 · Sven | Mở · Dev |
+| BUG-L8-01 | Medium | Lỗi code | Giải cứu Thợ mỏ Đá (MQ03-01) không cấp cờ npc:*_rescued (grants.flags rỗng) nên làng/trạng thái cứu không đổi | TC-M4X-23-1 (npcRescue.test.ts) | test tự động Lô 8 · Sven | Đã sửa, chờ QA (S6-a, Hank: MQ03-01 cấp npc:da_rescued) |
+| BUG-L8-02 | Medium | Lỗi code | Giải cứu người máy Thành Cổ (MQ07-03) không cấp cờ npc:*_rescued (grants.flags rỗng) | TC-M4X-24-1 (npcRescue.test.ts) | test tự động Lô 8 · Sven | Đã sửa, chờ QA (S6-a, Hank: MQ07-03 cấp npc:ocvit_rescued) |
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.10 | 2026-12-13 | S6-a: BUG-L8-01, BUG-L8-02 → Đã sửa, chờ QA | Hank (FE-2) |
 | v1.09 | 2026-12-13 | S3-b: BUG-L4-02, BUG-L4-03 → Đã sửa, chờ QA | Sven (FE-4) |
 | v1.08 | 2026-12-13 | Gộp S3-a: giữ trạng thái S2-c + S3-a | Ben (TL-1) |
 | v1.07 | 2026-12-13 | Gộp S2-c: BUG-L2-09 Đã sửa, giữ trạng thái S2-a/S2-b | Ben (TL-1) |

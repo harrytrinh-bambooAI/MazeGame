@@ -1,5 +1,5 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.12 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c Hank (FE-2); S2-d, S3-d, S4-d, S5-d Will (FE-1); S3-a Mason (FE-3); S3-b Sven (FE-4); gộp Ben (TL-1)
+Phiên bản: v1.13 · 2026-12-13 · Mia (PO-1); S6-a Hank (FE-2); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-c Hank (FE-2); S2-d, S3-d, S4-d, S5-d Will (FE-1); S3-a Mason (FE-3); S3-b Sven (FE-4); gộp Ben (TL-1)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
@@ -9,8 +9,8 @@ Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E
 | M4SWAMP | 24 | 18 | 5 | 1 |
 | M4GEAR | 24 | 14 | 9 | 1 |
 | M4CASTLE | 23 | 14 | 8 | 1 |
-| M4X | 36 | 23 | 10 | 3 |
-| **Tổng** | **130** | **91** | **33** | **6** |
+| M4X | 36 | 28 | 6 | 2 |
+| **Tổng** | **130** | **96** | **29** | **5** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -147,9 +147,9 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 | US-M4X-10 | Là Bé, tôi muốn chơi boss ở độ khó cao (thêm đòn, nghỉ ngắn hơn nhưng báo trước không rút ngắn, vẫn trong khoảng cấp vùng) để thử sức lại | Xong | `src/sim/boss/regionBosses.ts`; test `src/sim/regionBosses.test.ts` | M4-REGIONS §2.2–§5.2 "Độ khó cao" |
 | US-M4X-11 | Là Bé, tôi muốn nếu bị hạ ở giai đoạn sau của boss thì boss giữ mốc HP của giai đoạn đó để không phải đánh lại từ đầu | Xong | `src/sim/boss/base.ts`; test `src/sim/boss.test.ts` | M4-REGIONS §3.2, §4.2, §5.2 chống kẹt |
 | US-M4X-12 | Là Bé, tôi muốn mỗi vùng 2–5 có nhạc ngày/đêm crossfade 8 giây và đổi nhạc đúng khi vào boss | Dở | `src/game/audio/tracks.ts` | M4-REGIONS §1.3 "Nhạc" |
-| US-M4X-13 | Là Bé, tôi muốn thấy 5 loại nhiệm vụ đã có ở Rừng (kho báu, giải cứu, săn thủ lĩnh, thu hồi vật tư, thắp sáng) cũng xuất hiện ở vùng 2–5 với độ khó Trung bình/Khó/Rất khó | Dở | `src/content/data/quests.json`; `src/sim/quests.ts`; test `src/sim/quests.test.ts` | M4-REGIONS §6.1 loại 1, 3, 7, 8, 9 |
+| US-M4X-13 | Là Bé, tôi muốn thấy 5 loại nhiệm vụ đã có ở Rừng (kho báu, giải cứu, săn thủ lĩnh, thu hồi vật tư, thắp sáng) cũng xuất hiện ở vùng 2–5 với độ khó Trung bình/Khó/Rất khó | Xong | `src/content/data/quests.json` (5 loại có ở 4 vùng sau); test `src/sim/quests.test.ts` › TC-M4X-13-1 (4 vùng × 5 loại × 3 độ khó dựng mê cung hợp lệ) + MAZE-01 300 mê cung · S6-a Hank | M4-REGIONS §6.1 loại 1, 3, 7, 8, 9 |
 | US-M4X-14 | Là Bé, tôi muốn mỗi mê cung có 1 nhiệm vụ chính và 1–3 phụ, không lặp ngay loại vừa xong, thưởng ×1,0/1,25/1,5 theo độ khó | Xong | `src/sim/quests.ts`; `src/content/data/quests.json`; test `src/sim/quests.test.ts` | M4-REGIONS §6.1 (Input §11.1–11.3) |
-| US-M4X-15 | Là Bé, tôi muốn vật phẩm nhiệm vụ không thể bán, vứt hay tiêu nhầm để không làm hỏng nhiệm vụ | Chưa | — | M4-REGIONS §6.1 (Input §11.3) |
+| US-M4X-15 | Là Bé, tôi muốn vật phẩm nhiệm vụ không thể bán, vứt hay tiêu nhầm để không làm hỏng nhiệm vụ | Xong | Cờ `quest` ở `ItemTemplateSchema` + `ConsumableSchema` (`src/content/schemas.ts`); chặn ở nghiệp vụ: `item.sell` / `inventory.useConsumable` trả `QUEST_ITEM` "🔒 Vật nhiệm vụ", tự bán giữ (`quest`), không rơi ngẫu nhiên; balo không có lệnh vứt; nút Bán mờ + đọc to (`src/ui/base.tsx`); test `src/services/local/questItem.test.ts` + `src/sim/quests.test.ts` › TC-M4X-15-1 (vật nhiệm vụ trong mê cung là bộ đếm) · S6-a Hank. Content hiện chưa có món mang cờ `quest` | M4-REGIONS §6.1 (Input §11.3) |
 | US-M4X-16 | Là Bé, tôi muốn nhận nhiệm vụ thợ rèn vùng 2 từ Bác Thiết, hạ Cua Xe Khoan rồi mở công thức Giáp/Giày/vũ khí Pha Lê (Tím, cấp 20) | Xong | `src/content/data/recipes.json`; `src/content/data/story.json`; test `src/services/local/craftRegions.test.ts` | M4-REGIONS §6.2; SQ-REN |
 | US-M4X-17 | Là Bé, tôi muốn mở công thức Khiên Sương Mù (Vàng, cấp 30) và bộ Đầm Lầy sau nhiệm vụ thợ rèn vùng 3 | Xong | `src/content/data/recipes.json`; `src/content/data/story.json`; test `src/services/local/craftRegions.test.ts` | M4-REGIONS §6.2; SQ-REN |
 | US-M4X-18 | Là Bé, tôi muốn mở công thức đồ bộ Thành Cổ (Giáp Bánh Răng, Pháo Bánh Răng, đồ bộ 3 nghề) sau nhiệm vụ bộ trang bị vùng 4 | Xong | `src/content/data/recipes.json`; `src/content/data/story.json`; test `src/services/local/craftRegions.test.ts` | M4-REGIONS §6.2; mâu thuẫn §7.6 |
@@ -157,15 +157,15 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 | US-M4X-20 | Là Bé, tôi muốn đổi 4 Huy hiệu cùng vùng lấy 1 Lõi ngay tại xưởng để có đủ nguyên liệu rèn đồ cao cấp | Xong | `src/domain/commands/craftCommands.ts`; test `src/services/local/economy.test.ts` | M4-REGIONS §6.2; Input §16 |
 | US-M4X-21 | Là Bé, tôi muốn rèn thành công 100% với phí 25% giá tham chiếu, vũ khí có bản riêng từng nghề, giáp/khiên chung màu nghề, công thức là cờ mở vĩnh viễn | Xong | `src/domain/craft/craft.ts`; `src/content/data/recipes.json`; test `src/services/local/craftRegions.test.ts` | M4-REGIONS §6.2; Input §16.3–16.6 |
 | US-M4X-22 | Là Bé, tôi muốn chọn biến thể Tấn công / Chống chịu / Năng lượng khi rèn đồ vùng 2–5 (mặc định theo nghề) để chỉnh đồ hợp lối chơi | Dở | `src/domain/craft/craft.ts`; `src/content/data/itemization.json` | M4-REGIONS §6.2 "biến thể" |
-| US-M4X-23 | Là Bé, tôi muốn cứu Thợ mỏ Đá ở Mỏ (lõi ngực tắt khi mắc kẹt, bật khi được cứu) rồi thấy bác về làng và giao nhiệm vụ mới | Dở | `src/content/data/npcs.json`; `src/content/data/story.json`; test `src/sim/story.test.ts` | M4-REGIONS §6.3 |
-| US-M4X-24 | Là Bé, tôi muốn cứu người máy Thành Cổ (Robot Bin / Ốc Vít) rồi thấy nó về làng giao nhiệm vụ mới | Dở | `src/content/data/npcs.json`; `src/content/data/story.json`; test `src/sim/story.test.ts` | M4-REGIONS §6.3; mâu thuẫn tên Robot Bin (code: Ốc Vít) |
+| US-M4X-23 | Là Bé, tôi muốn cứu Thợ mỏ Đá ở Mỏ (lõi ngực tắt khi mắc kẹt, bật khi được cứu) rồi thấy bác về làng và giao nhiệm vụ mới | Xong | MQ03-01 cấp `npc:da_rescued` (BUG-L8-01); `rescuedFlag` ở `npcs.json`, `npcCoreLit` + `data.core` on/off ở spawn làng (`src/sim/village.ts`); test `src/sim/npcRescue.test.ts` › TC-M4X-23-1/23-2 · S6-a Hank. Hình lõi ngực đọc `data.core`: nợ Will | M4-REGIONS §6.3 |
+| US-M4X-24 | Là Bé, tôi muốn cứu người máy Thành Cổ (Robot Bin / Ốc Vít) rồi thấy nó về làng giao nhiệm vụ mới | Xong | MQ07-03 cấp `npc:ocvit_rescued` (BUG-L8-02); lõi như X-23; về làng MQ07-04 mở; test `src/sim/npcRescue.test.ts` › TC-M4X-24-1 · S6-a Hank. TẠM Ốc Vít thay Robot Bin; hình lõi: nợ Will | M4-REGIONS §6.3; mâu thuẫn tên Robot Bin (code: Ốc Vít) |
 | US-M4X-25 | Là Bé, tôi muốn đủ 2 / 4 / 6 món cùng một bộ thì từng mốc hiệu lực kích hoạt cộng dồn (2 món + 4 món + 6 món), phối 2 bộ được, hệ số theo độ hiếm trung bình | Xong | `src/domain/items/equipment.ts`; `src/content/data/sets.json`; test `src/domain/items/items.test.ts` | M4-REGIONS §6.4; Input §12.4 |
 | US-M4X-26 | Là Bé, tôi muốn 6 món bộ có hiệu ứng thật khi chiến đấu (Vệ Binh khiên định kỳ, Lữ Khách Gió đạn xuyên, Tinh Tú sao rơi) và chỉ số phụ (hồi chiêu, giảm mana kỹ năng, hồi mana) | Xong | `src/sim/hero.ts`; `src/domain/items/equipment.ts`; test `src/sim/heroGear.test.ts` | M4-REGIONS §6.4; PROGRESS 2026-10-24 |
 | US-M4X-27 | Là Bé, tôi muốn thấy dải cảnh báo đỏ khi số món bộ rơi qua mốc (6→5, 4→3, 2→1), kể cả khi đổi vũ khí 2 tay tự cất Khiên, và VFX chồng lớp viền/vòng chân/hào quang | Xong (dải cảnh báo; VFX chồng lớp TC-27-2 chưa) | `src/domain/items/setWarning.ts`, `App.warnSetDrop`, `screens.tsx › SetWarning`; unit `setWarning.test.ts › TC-M4X-27-1` (Will S6-d) | M4-REGIONS §6.4 |
 | US-M4X-28 | Là Bé, tôi muốn nhận Gói kỹ năng cấp 20 (Khiên Sao / Tên Xuyên Lá / Cầu Lửa) thay kỹ năng nhập môn trên phím K, kèm nội tại | Xong | `src/sim/skills.ts`; `src/content/data/skills.json`; test `src/sim/skillPacks.test.ts` | M4-REGIONS §6.6 |
 | US-M4X-29 | Là Bé, tôi muốn nhận Gói kỹ năng cấp 40 (Bước Chân Sấm / Bẫy Dây Leo / Vòng Băng) trên phím L, dừng trước tường và không vượt nhịp bẫy | Xong | `src/sim/skills.ts`; `src/content/data/skills.json`; test `src/sim/skillPacks.test.ts` | M4-REGIONS §6.6 |
 | US-M4X-30 | Là Bé, tôi muốn nhận Gói kỹ năng cấp 50 (Hộ Thần Ánh Sáng / Mưa Sao 3 đợt / Bão Ánh Sáng) trên phím Space | Xong | `src/sim/skills.ts`; `src/content/data/skills.json`; test `src/sim/skillPacks.test.ts` | M4-REGIONS §6.6 |
-| US-M4X-31 | Là Bé, tôi muốn mở gói kỹ năng cấp 20/40/50 qua nhiệm vụ nghề (kỹ năng cốt lõi không phụ thuộc sách) để đạt mốc là một dịp ăn mừng | Dở | `src/sim/quests.ts`; `src/game/skillTrial.ts`; test `src/game/skillTrial.test.ts` | M4-REGIONS §6.6; PROGRESS (hiện mở theo cấp) |
+| US-M4X-31 | Là Bé, tôi muốn mở gói kỹ năng cấp 20/40/50 qua nhiệm vụ nghề (kỹ năng cốt lõi không phụ thuộc sách) để đạt mốc là một dịp ăn mừng | Xong | `progression.skillUnlocks[].story` (nghi thức MQ04-04/08-04/10-03) + `skillsFor`/`pendingRitual`; test `src/domain/character/skills.test.ts` › TC-M4X-31-1/31-2 (3 nghề × 3 mốc) · S6-a Hank | M4-REGIONS §6.6; PROGRESS (hiện mở theo cấp) |
 | US-M4X-32 | Là Bé, tôi muốn thấy clip biến hình mini 0,8 giây và icon kỹ năng kiểu Lõi Lục Giác khi mở gói mới | Chưa | — | M4-REGIONS §6.6 |
 | US-M4X-33 | Là Bé, tôi muốn sau khi thanh tẩy Rồng Vành Nhật Thực xem cảnh kết thúc tuyến chính rồi mở nội dung sau game | Chưa | — | M4-REGIONS §5.2 "Sau boss 5", §6.5 |
 | US-M4X-34 | Là Bé, tôi muốn chơi lại mê cung phụ của mọi vùng ở cấp 50 sau game (không vượt cấp 50) để còn việc làm | Dở | `src/sim/maze/generate.ts`; `src/sim/maze/regions.ts`; test `src/sim/maze/generate.test.ts` | M4-REGIONS §6.5 (đề xuất tối thiểu) |
@@ -185,6 +185,7 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.13 | 2026-12-13 | S6-a: US-M4X-13, 15, 23, 24, 31 → Xong + bằng chứng; M4X 28/6/2, tổng 96/29/5 | Hank (FE-2) |
 | v1.12 | 2026-12-13 | Gộp S6-d vào integrate/0.4.0 (sau S3-d2): đếm tính lại bằng script M4X 23/10/3, tổng 91/33/6 | Ben (TL-1) |
 | v1.11 | 2026-12-13 | S6-d: US-M4X-04, 05 Xong; 27 Xong phần dải cảnh báo (VFX chồng lớp chưa) — Will (FE-1); đếm tổng chưa tính lại, chờ Ben khi gộp | Will (FE-1) |
 | v1.10 | 2026-12-13 | Gộp S5-d vào integrate/0.4.0 (sau S3-b): US-M4CASTLE-01/07/08 Xong (Will); đếm tính lại M4CASTLE 14/8/1, tổng 88/35/7 | Ben (TL-1) |
