@@ -50,3 +50,9 @@ export function fmtRaceMs(ms: number, tenths = true): string {
   const s = Math.floor((t % 600) / 10);
   return `${m}:${String(s).padStart(2, '0')}${tenths ? `.${t % 10}` : ''}`;
 }
+
+/** Mục tiêu ngắn (icon trước) của ⏱ Nhanh (BUG-J-04): 🔑 tìm chìa → 🚪 mở cửa → 🏁 ra cổng. */
+export function quickObjective(locked: number, keys: number): string {
+  if (locked <= 0) return '🏁 Ra cổng';
+  return keys > 0 ? '🚪 Mở cửa → 🏁' : '🔑 → 🚪 → 🏁';
+}

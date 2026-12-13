@@ -28,6 +28,22 @@ export function pendingRitual(content: Content, key: SkillKey, classId: ClassId,
   return null;
 }
 
+/** Cấp mở phím trên HUD (khớp nhãn "Cấp 3/40/50"). */
+const LOCK_LEVEL: Record<SkillKey, number> = { K: 3, L: 40, SPACE: 50 };
+
+/**
+ * Lời nhắc khi chạm phím kỹ năng còn khoá (BUG-J-02): đủ cấp nhưng chưa xong nghi thức → nhắc nghi thức (khớp nhãn "Nghi thức"),
+ * chưa đủ cấp → nói cấp mở.
+ */
+export function lockedSkillHint(content: Content, key: SkillKey, classId: ClassId, level: number, flags: Readonly<Record<string, true>>): string {
+  const name = key === 'SPACE' ? 'Space' : key;
+  const ritual = pendingRitual(content, key, classId, level, flags);
+  if (ritual) return `Kỹ năng ${name}: làm nghi thức «${ritual}» để mở.`;
+  // Đủ cấp mà không có nghi thức chờ (lẽ ra không xảy ra): không nói "mở ở cấp N" sai (review F1 #6).
+  if (level >= LOCK_LEVEL[key]) return `Kỹ năng ${name} đang khoá.`;
+  return `Kỹ năng ${name} mở ở cấp ${LOCK_LEVEL[key]}.`;
+}
+
 /** Kỹ năng đang có theo phím. Mốc mở lấy từ progression.skillUnlocks (nhập môn cấp 3; gói I/II/III 20/40/50 + nghi thức). */
 export function skillsFor(content: Content, classId: ClassId, level: number, flags?: Readonly<Record<string, true>>): Partial<Record<SkillKey, SkillDef>> {
   const unlocked = unlockedSet(content, level, flags);

@@ -6,7 +6,7 @@ import { ALL_TUTORIALS, waitForMaze } from './helpers';
 // chỉ bằng chạm. Ảnh chụp ở test-results-touch/*.png để xem bố cục.
 
 mkdirSync('test-results-touch', { recursive: true }); // playwright dọn test-results/ mỗi lần chạy nên ảnh để thư mục riêng
-const BASE = 'http://localhost:5199';
+const BASE = process.env['PW_BASE'] ?? 'http://localhost:5199';
 const { defaultBrowserType: _d, ...IPAD } = devices['iPad (gen 7) landscape']!;
 void _d;
 
@@ -446,6 +446,34 @@ for (const ph of PHONES) {
     await expect(page.getByTestId('touch-size')).toBeVisible();
     await page.getByTestId('touch-size').scrollIntoViewIfNeeded();
     await shot('7-settings');
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
+}
+
+for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
+  test(`TOUCH · BUG-J-01 ${vp.width}x${vp.height}: đặt ngón trên bản đồ nhỏ rồi kéo → bé đi, không mở bản đồ lớn; chạm ngắn vẫn mở`, async ({ browser }) => {
+    const { ctx, page, errors } = await touchPage(browser, vp);
+    await createByTouch(page);
+    await expect(page.getByTestId('touch-controls')).toBeVisible();
+    await page.waitForTimeout(600);
+    const m = await center(page, 'touch-map');
+    const cdp = await ctx.newCDPSession(page);
+    const f = new Fingers(cdp);
+    const before = await page.evaluate(() => window.__mca!.maze()!.world.hero.pos);
+    await f.down(1, m.x, m.y);
+    for (let i = 1; i <= 5; i++) await f.move(1, m.x + i * 12, m.y);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.__mca!.hud()!.mapOpen)).toBe(false);
+    const after = await page.evaluate(() => window.__mca!.maze()!.world.hero.pos);
+    await f.up(1);
+    expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(10);
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => window.__mca!.hud()!.mapOpen)).toBe(false);
+    await page.screenshot({ path: `test-results-touch/j01-drag-on-map-${vp.width}x${vp.height}.png` });
+    // Chạm ngắn (không kéo) vẫn mở bản đồ lớn.
+    await page.getByTestId('touch-map').tap();
+    expect(await page.evaluate(() => window.__mca!.hud()!.mapOpen)).toBe(true);
     expect(errors).toEqual([]);
     await ctx.close();
   });

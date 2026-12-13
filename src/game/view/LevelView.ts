@@ -4,6 +4,7 @@ import { Tile, TILE } from '@/sim/grid';
 import type { Spawn } from '@/sim/level';
 import type { World } from '@/sim/world';
 import { frameSource } from '../assets/AssetLoader';
+import { floorFrame } from './floorPattern';
 import { DEPTH, FONT, RES } from '../config';
 
 const FLOOR = ['floor_0', 'floor_1', 'floor_2', 'floor_3', 'floor_path'];
@@ -72,8 +73,7 @@ export class LevelView {
           walls.putTileAt(idx(`wall_top_${mask}`), x, y);
           continue;
         }
-        const r = hash(x, y);
-        floor.putTileAt(idx(r < 0.7 ? 'floor_0' : r < 0.8 ? 'floor_1' : r < 0.9 ? 'floor_2' : 'floor_3'), x, y);
+        floor.putTileAt(idx(floorFrame(this.world.level.regionId, x, y)), x, y);
         if (isWall(x, y - 1)) faces.putTileAt(idx(WALL_FACE[Math.floor(hash(y, x) * 3)]!), x, y);
       }
     }

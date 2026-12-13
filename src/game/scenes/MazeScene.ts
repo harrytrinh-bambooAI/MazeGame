@@ -4,7 +4,8 @@ import type { App } from '@/app/App';
 import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
 import { petStage } from '@/domain/album';
-import { skillsFor } from '@/domain/character/skills';
+import { lockedSkillHint, skillsFor } from '@/domain/character/skills';
+import { regionKeyName } from '@/domain/regionKeys';
 import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { HeroWeapon } from '@/sim/hero';
 import type { Pet } from '@/sim/pet';
@@ -606,7 +607,11 @@ export class MazeScene extends Phaser.Scene {
       case 'skillFail':
         if (!mine) break;
         if (ev.reason === 'mana') app.toast('Chưa đủ mana — đợi thanh xanh hồi lại.', 'warn');
-        else if (ev.reason === 'locked') app.toast(ev.key === 'K' ? 'Kỹ năng K mở ở cấp 3.' : ev.key === 'L' ? 'Kỹ năng L mở ở cấp 40.' : 'Kỹ năng Space mở ở cấp 50.', 'info');
+        else if (ev.reason === 'locked') {
+          const c = app.character;
+          const key = ev.key as 'K' | 'L' | 'SPACE';
+          app.toast(c ? lockedSkillHint(app.content, key, c.classId, c.level, c.flags) : `Kỹ năng ${key === 'SPACE' ? 'Space' : key} đang khoá.`, 'info');
+        }
         break;
       case 'shieldOn':
         sfx.door();
@@ -754,7 +759,7 @@ export class MazeScene extends Phaser.Scene {
       case 'keyTaken':
         this.levelView.takeKey(ev.spawnId);
         sfx.key();
-        if (mine) app.toast('Nhặt được chìa khóa hình lá!', 'reward');
+        if (mine) app.toast(`Nhặt được ${regionKeyName(this.world.level.regionId)}!`, 'reward');
         break;
       case 'doorOpened':
         this.levelView.openDoor(ev.spawnId);
@@ -762,7 +767,7 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'doorLocked':
         sfx.locked();
-        if (mine) app.toast('Cửa khóa — cần chìa khóa hình lá.', 'warn');
+        if (mine) app.toast(`Cửa khóa — cần ${regionKeyName(this.world.level.regionId)}.`, 'warn');
         break;
       case 'exitReached':
         // Chơi chung: chỉ qua màn khi cả đội (mọi bé còn đứng) ở cổng; host quyết, client nghe sự kiện của host.

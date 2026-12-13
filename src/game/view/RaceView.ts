@@ -61,6 +61,8 @@ export class RaceView {
     this.sfx = new Sfx(scene);
     clearCartLane();
     if (this.cart) document.body.classList.add('cart-run');
+    // 🏁 / ⚡ không quái (BUG-J-03): ẩn nút kỹ năng/bình/E như xe mỏ; E chỉ hiện khi tới đích.
+    else if (kind === 'race' || kind === 'trap') document.body.classList.add('race-run');
     const records = raceRecords(levelId);
     const mine = records[char.id];
     if (kind !== 'quick') {
@@ -191,6 +193,6 @@ export class RaceView {
     // Giữ `result` cho bảng kết quả / tem "Nhanh" trên màn thắng; chỉ tắt đồng hồ.
     raceLive.set({ levelId: null, kind: null, ghosts: 0 });
     clearCartLane();
-    document.body.classList.remove('cart-run');
+    document.body.classList.remove('cart-run', 'race-run');
   }
 }
