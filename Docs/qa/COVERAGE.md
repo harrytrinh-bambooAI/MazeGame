@@ -11,27 +11,27 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 
 ## 2. Quy tắc
 - Nguồn TC: mọi `Docs/qa/TC-*.md` (dòng `| TC-…`).
-- Kết quả mới nhất của mỗi TC: P6D > P6E > P6C > P6B > OBSERVE (chỉ mục TC Thủ công) > cột "Kết quả gần nhất" của TC. TBD/PENDING của nguồn cao không che kết quả thật của nguồn thấp. Cùng cấp xung đột: Fail thắng.
+- Kết quả mới nhất của mỗi TC: P6F > P6D > P6E > P6C > P6B > OBSERVE (chỉ mục TC Thủ công) > cột "Kết quả gần nhất" của TC. TBD/PENDING của nguồn cao không che kết quả thật của nguồn thấp. Cùng cấp xung đột: Fail thắng.
 - Phạm vi: bỏ TC có nhãn 3D (khớp `3D|three.js|webgl` trong dòng TC) và không có TC của nhánh 3D. Số TC bị loại: 0.
 - Phân vùng theo nhóm: Làng=VIL; Rừng=BOSS+QUEST+STORY+FIRE; Mỏ=M4MINE; Đầm=M4SWAMP; Thành Cổ=M4GEAR; Lâu Đài=M4CASTLE; Xuyên vùng=M4X; LAN=PARTY+BAL; Đua=RACE; UI/Mobile=UI+MOBILE+KID+PARENT; còn lại = "Khác (lõi/hệ thống)".
 
-**Nguồn đọc (số TC lấy được kết quả, trước khi hợp nhất):** P6B-HoVe.md 190 · P6B-PhapSu.md 115 · P6B-XaThu.md 143 · OBSERVE-ControlLanRace.md (mục TC Thủ công) 24 · OBSERVE-HoVe.md (mục TC Thủ công) 0 · OBSERVE-PhapSu.md (mục TC Thủ công) 39 · OBSERVE-XaThu.md (mục TC Thủ công) 17 · P6E-auto.md 161 · P6C-e2e.md 49 · P6D-trace.md 53
+**Nguồn đọc (số TC lấy được kết quả, trước khi hợp nhất):** P6B-HoVe.md 190 · P6B-PhapSu.md 115 · P6B-XaThu.md 143 · OBSERVE-ControlLanRace.md (mục TC Thủ công) 24 · OBSERVE-HoVe.md (mục TC Thủ công) 0 · OBSERVE-PhapSu.md (mục TC Thủ công) 39 · OBSERVE-XaThu.md (mục TC Thủ công) 17 · P6E-auto.md 161 · P6C-e2e.md 49 · P6D-trace.md 53 · P6F-e2e.md 68
 
 ## 3. TỔNG
 | Nhóm | Tổng | Pass | Fail | Blocked | UT | TBD | Tự động chưa chạy | % đã test |
 |---|---|---|---|---|---|---|---|---|
-| **TỔNG chung** | 572 | 401 | 49 | 5 | 30 | 26 | 61 | 78,7% |
+| **TỔNG chung** | 572 | 454 | 49 | 5 | 30 | 26 | 8 | 87,9% |
 
 - Đối soát tổng: script đếm 572 TC duy nhất (572 dòng `| TC-`); `grep -c "^| TC-"` cộng mọi TC-*.md = chạy lệnh ở mục 7. Trong phạm vi: 572.
-- **Tỉ lệ đã test tổng: 78,7%** (450/572) · **Tỉ lệ đạt: 89,1%** (401/450).
-- **Trung bình các nhóm: 78,3%** (38 nhóm) · trung bình các vùng: 76,2% (11 vùng).
+- **Tỉ lệ đã test tổng: 87,9%** (503/572) · **Tỉ lệ đạt: 90,3%** (454/503).
+- **Trung bình các nhóm: 89,9%** (38 nhóm) · trung bình các vùng: 86,5% (11 vùng).
 - Mục tiêu ≥ 70%: ĐẠT (cần thêm 0 TC có kết quả Pass/Fail để tổng chạm 70%).
 
 ## 4. Theo nhóm TC
 | Nhóm | Tổng | Pass | Fail | Blocked | UT | TBD | Tự động chưa chạy | % đã test |
 |---|---|---|---|---|---|---|---|---|
 | ALBUM | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 100,0% |
-| ART | 9 | 5 | 0 | 0 | 0 | 1 | 3 | 55,6% |
+| ART | 9 | 8 | 0 | 0 | 0 | 1 | 0 | 88,9% |
 | BAG | 10 | 9 | 0 | 0 | 0 | 1 | 0 | 90,0% |
 | BAL | 3 | 2 | 0 | 0 | 0 | 1 | 0 | 66,7% |
 | BOSS | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 100,0% |
@@ -40,10 +40,10 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | CRAFT | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | DATA | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | FIRE | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 100,0% |
-| FND | 21 | 10 | 0 | 0 | 0 | 3 | 8 | 47,6% |
+| FND | 21 | 18 | 0 | 0 | 0 | 3 | 0 | 85,7% |
 | JRN | 4 | 3 | 0 | 0 | 0 | 1 | 0 | 75,0% |
 | JUICE | 7 | 6 | 0 | 0 | 1 | 0 | 0 | 85,7% |
-| KID | 10 | 1 | 0 | 0 | 0 | 0 | 9 | 10,0% |
+| KID | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | LOOT | 7 | 6 | 0 | 1 | 0 | 0 | 0 | 85,7% |
 | M4CASTLE | 42 | 29 | 7 | 1 | 4 | 1 | 0 | 85,7% |
 | M4GEAR | 47 | 33 | 10 | 0 | 4 | 0 | 0 | 91,5% |
@@ -52,20 +52,20 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | M4X | 62 | 44 | 3 | 1 | 5 | 4 | 5 | 75,8% |
 | MAZE | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | MEM | 2 | 1 | 0 | 0 | 1 | 0 | 0 | 50,0% |
-| MOBILE | 11 | 1 | 0 | 1 | 3 | 0 | 6 | 9,1% |
+| MOBILE | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 63,6% |
 | PARENT | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 100,0% |
-| PARTY | 19 | 14 | 0 | 0 | 3 | 0 | 2 | 73,7% |
+| PARTY | 19 | 16 | 0 | 0 | 3 | 0 | 0 | 84,2% |
 | PET | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | QUEST | 10 | 6 | 3 | 0 | 1 | 0 | 0 | 90,0% |
-| RACE | 28 | 8 | 0 | 1 | 3 | 6 | 10 | 28,6% |
-| REL | 4 | 2 | 0 | 0 | 1 | 0 | 1 | 50,0% |
-| SAVE | 17 | 11 | 0 | 0 | 0 | 0 | 6 | 64,7% |
+| RACE | 28 | 17 | 0 | 1 | 3 | 6 | 1 | 60,7% |
+| REL | 4 | 3 | 0 | 0 | 1 | 0 | 0 | 75,0% |
+| SAVE | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | SELL | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | SHOP | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | SKILL | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | STORY | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 100,0% |
-| TEL | 2 | 1 | 0 | 0 | 0 | 0 | 1 | 50,0% |
-| UI | 11 | 3 | 0 | 0 | 0 | 0 | 8 | 27,3% |
+| TEL | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 100,0% |
+| UI | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | VIL | 7 | 6 | 1 | 0 | 0 | 0 | 0 | 100,0% |
 | VIS | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 
@@ -79,30 +79,22 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | Thành Cổ | 47 | 33 | 10 | 0 | 4 | 0 | 0 | 91,5% |
 | Lâu Đài | 42 | 29 | 7 | 1 | 4 | 1 | 0 | 85,7% |
 | Xuyên vùng | 62 | 44 | 3 | 1 | 5 | 4 | 5 | 75,8% |
-| LAN | 22 | 16 | 0 | 0 | 3 | 1 | 2 | 72,7% |
-| Đua | 28 | 8 | 0 | 1 | 3 | 6 | 10 | 28,6% |
-| UI/Mobile | 37 | 10 | 0 | 1 | 3 | 0 | 23 | 27,0% |
-| Khác (lõi/hệ thống) | 191 | 159 | 1 | 1 | 4 | 7 | 19 | 83,8% |
+| LAN | 22 | 18 | 0 | 0 | 3 | 1 | 0 | 81,8% |
+| Đua | 28 | 17 | 0 | 1 | 3 | 6 | 1 | 60,7% |
+| UI/Mobile | 37 | 33 | 0 | 1 | 3 | 0 | 0 | 89,2% |
+| Khác (lõi/hệ thống) | 191 | 178 | 1 | 1 | 4 | 7 | 0 | 93,7% |
 
 ## 6. Nhóm / vùng dưới 70% (thấp nhất trước)
 | Nhóm | % đã test | Lý do chính (số TC) |
 |---|---|---|
-| MOBILE | 9,1% | Tự động chưa chạy: e2e cần Chrome/dev server 6; UT (chưa chắc, cần video/đo) 3; Blocked (máy thật/dữ liệu) 1 |
-| KID | 10,0% | Tự động chưa chạy: e2e cần Chrome/dev server 9 |
-| UI | 27,3% | Tự động chưa chạy: e2e cần Chrome/dev server 8 |
-| RACE | 28,6% | Tự động chưa chạy: e2e cần Chrome/dev server 9; Thủ công chưa làm 6; UT (chưa chắc, cần video/đo) 3 |
-| FND | 47,6% | Tự động chưa chạy: e2e cần Chrome/dev server 7; Thủ công chưa làm 3; Tự động chưa chạy: vitest chưa chạy lại 1 |
 | MEM | 50,0% | UT (chưa chắc, cần video/đo) 1 |
-| REL | 50,0% | Tự động chưa chạy: vitest chưa chạy lại 1; UT (chưa chắc, cần video/đo) 1 |
-| TEL | 50,0% | Tự động chưa chạy: e2e cần Chrome/dev server 1 |
-| ART | 55,6% | Tự động chưa chạy: e2e cần Chrome/dev server 3; Thủ công chưa làm 1 |
-| SAVE | 64,7% | Tự động chưa chạy: e2e cần Chrome/dev server 6 |
+| RACE | 60,7% | Thủ công chưa làm 6; UT (chưa chắc, cần video/đo) 3; Tự động chưa chạy: vitest chưa chạy lại 1 |
+| MOBILE | 63,6% | UT (chưa chắc, cần video/đo) 3; Blocked (máy thật/dữ liệu) 1 |
 | BAL | 66,7% | Thủ công chưa làm 1 |
 
 | Vùng | % đã test | Lý do chính (số TC) |
 |---|---|---|
-| UI/Mobile | 27,0% | Tự động chưa chạy: e2e cần Chrome/dev server 23; UT (chưa chắc, cần video/đo) 3; Blocked (máy thật/dữ liệu) 1 |
-| Đua | 28,6% | Tự động chưa chạy: e2e cần Chrome/dev server 9; Thủ công chưa làm 6; UT (chưa chắc, cần video/đo) 3 |
+| Đua | 60,7% | Thủ công chưa làm 6; UT (chưa chắc, cần video/đo) 3; Tự động chưa chạy: vitest chưa chạy lại 1 |
 
 ## 7. Kiểm lại
 ```
