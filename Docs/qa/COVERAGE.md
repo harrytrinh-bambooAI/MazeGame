@@ -20,11 +20,11 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 ## 3. TỔNG
 | Nhóm | Tổng | Pass | Fail | Blocked | UT | TBD | Tự động chưa chạy | % đã test |
 |---|---|---|---|---|---|---|---|---|
-| **TỔNG chung** | 585 | 519 | 13 | 5 | 26 | 21 | 1 | 90,9% |
+| **TỔNG chung** | 585 | 520 | 13 | 5 | 26 | 20 | 1 | 91,1% |
 
 - Đối soát tổng: script đếm 585 TC duy nhất (585 dòng `| TC-`); `grep -c "^| TC-"` cộng mọi TC-*.md = chạy lệnh ở mục 7. Trong phạm vi: 585.
-- **Tỉ lệ đã test tổng: 90,9%** (532/585) · **Tỉ lệ đạt: 97,6%** (519/532).
-- **Trung bình các nhóm: 90,7%** (38 nhóm) · trung bình các vùng: 89,4% (11 vùng).
+- **Tỉ lệ đã test tổng: 91,1%** (533/585) · **Tỉ lệ đạt: 97,6%** (520/533).
+- **Trung bình các nhóm: 90,8%** (38 nhóm) · trung bình các vùng: 89,6% (11 vùng).
 - Mục tiêu ≥ 70%: ĐẠT (cần thêm 0 TC có kết quả Pass/Fail để tổng chạm 70%).
 
 ## 4. Theo nhóm TC
@@ -45,7 +45,7 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | JUICE | 7 | 6 | 0 | 0 | 1 | 0 | 0 | 85,7% |
 | KID | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | LOOT | 7 | 6 | 0 | 1 | 0 | 0 | 0 | 85,7% |
-| M4CASTLE | 42 | 35 | 1 | 1 | 4 | 1 | 0 | 85,7% |
+| M4CASTLE | 42 | 36 | 1 | 1 | 4 | 0 | 0 | 88,1% |
 | M4GEAR | 48 | 45 | 3 | 0 | 0 | 0 | 0 | 100,0% |
 | M4MINE | 56 | 47 | 4 | 0 | 1 | 4 | 0 | 91,1% |
 | M4SWAMP | 48 | 45 | 0 | 0 | 2 | 1 | 0 | 93,8% |
@@ -77,7 +77,7 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | Mỏ | 56 | 47 | 4 | 0 | 1 | 4 | 0 | 91,1% |
 | Đầm | 48 | 45 | 0 | 0 | 2 | 1 | 0 | 93,8% |
 | Thành Cổ | 48 | 45 | 3 | 0 | 0 | 0 | 0 | 100,0% |
-| Lâu Đài | 42 | 35 | 1 | 1 | 4 | 1 | 0 | 85,7% |
+| Lâu Đài | 42 | 36 | 1 | 1 | 4 | 0 | 0 | 88,1% |
 | Xuyên vùng | 71 | 64 | 0 | 1 | 5 | 1 | 0 | 90,1% |
 | LAN | 22 | 18 | 0 | 0 | 3 | 1 | 0 | 81,8% |
 | Đua | 28 | 17 | 0 | 1 | 3 | 6 | 1 | 60,7% |

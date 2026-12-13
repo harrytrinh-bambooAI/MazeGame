@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- QC: xem video và ghi âm Lâu Đài: sàn, cầu mờ, quầng trăng, chuông 5 tiếng đạt; nhạc ngày 120, đêm 96, boss 140 nhịp đúng, chuyển dần 8 giây đúng, còn chờ nghe lại lúc máy rảnh.
 - Nhạc riêng cho 4 vùng mới (Mỏ, Đầm, Thành Cổ, Lâu Đài): mỗi vùng có nhạc ngày, nhạc đêm (chuyển dần 8 giây) và nhạc boss riêng; nhạc boss thêm nhạc cụ khi boss sang giai đoạn mới (Lâu Đài: giai đoạn cuối vang lại giai điệu chủ đề game), rời phòng boss thì về nhạc vùng. Ở Đầm, mạch bùn sủi lục bục to dần 1 giây trước khi phun.
 - Chủ dự án chốt: clip mở gói kỹ năng và cảnh kết thúc theo phương án A; bắt đầu làm nhạc riêng cho 4 vùng mới và vẽ 3 hình còn thiếu.
 - Lâu Đài: đánh Rồng mà sau 2 vòng tia chưa xoay gương nào thì gương gần bé nhất sáng lên gợi ý. Thêm kiểm tự động: mật mã cổ ở Mỏ/Thành Cổ, Bảo vệ cổng / Vượt hành lang ở Rừng, phòng boss đặt lại khi cả đội ngã (GĐ1 về đầy máu, GĐ3 về mốc GĐ3) và một bé ngã thì được cứu, boss giữ máu.
