@@ -1,5 +1,5 @@
 # TC · M4MINE · Mỏ Pha Lê (Vùng 2)
-Phiên bản: v1.11 · 2026-12-13 · Sven (FE-4) fix/m4-qa-gaps; Anna (QT-2) PD-452; Helen (QT-1); Lô 2 + S2-b Sven (FE-4), Lô 3 + S2-a Mason (FE-3), S2-c Hank (FE-2); gộp Ben (TL-1)
+Phiên bản: v1.12 · 2026-12-14 · Anna (QT-2) music-rerun; Sven (FE-4) fix/m4-qa-gaps; Anna (QT-2) PD-452; Helen (QT-1); Lô 2 + S2-b Sven (FE-4), Lô 3 + S2-a Mason (FE-3), S2-c Hank (FE-2); gộp Ben (TL-1)
 
 Nguồn: `Docs/product/stories/US-M4.md`, `Docs/product/stories/AC-M4.md`. 55 TC phủ mọi mã AC của nhóm.
 
@@ -58,7 +58,7 @@ Nguồn: `Docs/product/stories/US-M4.md`, `Docs/product/stories/AC-M4.md`. 55 TC
 | TC-M4MINE-21-2 | US-M4MINE-21 · AC-M4MINE-21-2 | Khó đặt đúng chỗ; Rất khó đổi ray + bảo vệ | Độ khó Khó và Rất khó | 1. Lắp sai chỗ 2. Lắp đúng chỗ 3. Rất khó: đổi ray + bảo vệ công trình | Lắp sai không nhận; Rất khó phải đổi ray + bảo vệ công trình | Tự động | src/sim/mineQuests.test.ts › TC-M4MINE-21-2 Khó: lắp khi chưa có bộ phận / chỗ không phát sáng thì không nhận; lắp đúng 2 vị trí thì xong; src/sim/mineQuests.test.ts › TC-M4MINE-21-2 Rất khó: phải đổi ray (sau khi lắp) và bảo vệ chỗ sửa (hạ 3 quái) mới xong | TBD · Helen · code xong S2-c (feat/m4-s2c-mine-quests), chờ QA chạy |
 | TC-M4MINE-22-1 | US-M4MINE-22 · AC-M4MINE-22-1 | Chuỗi MQ03–MQ04 hoàn thành tới thanh tẩy boss | Chương Mỏ, nhận từ Thợ mỏ Đá; bot | 1. Nhận nhiệm vụ 2. Cho bot làm từng bước tới thanh tẩy boss | Bước hoàn thành theo thứ tự; bot hoàn thành mọi bước | Tự động | src/sim/story.test.ts › vùng sau · %s · %s | TBD · Helen · chưa chạy |
 | TC-M4MINE-22-2 | US-M4MINE-22 · AC-M4MINE-22-2 | Thưởng cố định chỉ nhận 1 lần | Nhiệm vụ đã nhận thưởng | 1. Nhận lại thưởng | Không nhận thêm | Tự động | src/services/local/mineRewards.test.ts › TC-M4MINE-22-2 thưởng cố định nhiệm vụ cốt truyện Mỏ (MQ03-01) chỉ nhận 1 lần | TBD · Helen · chờ code |
-| TC-M4MINE-23-1 | US-M4MINE-23 · AC-M4MINE-23-1 | Nhạc ngày/đêm Mỏ: track, BPM, crossfade | Bé ở Mỏ ban ngày rồi đêm | 1. Phát nhạc ngày 2. Chuyển đêm 3. Đo crossfade | Track `crystal_mine_day` ~112 BPM; đêm ~80 BPM; crossfade 8,0 s | Thiếu | — | TBD · Helen · chờ code |
+| TC-M4MINE-23-1 | US-M4MINE-23 · AC-M4MINE-23-1 | Nhạc ngày/đêm Mỏ: track, BPM, crossfade | Bé ở Mỏ ban ngày rồi đêm | 1. Phát nhạc ngày 2. Chuyển đêm 3. Đo crossfade | Track `crystal_mine_day` ~112 BPM; đêm ~80 BPM; crossfade 8,0 s | Thiếu | — | Pass · Anna · 14/12 · tải 7,3 · hook `__mca.setMusicPhase`: `crystal_mine_day` 112 BPM (âm ghi 111,75), `crystal_mine_night` 80 BPM (79,75), crossfade ngày→đêm 8,0 s (gain 0→1 / 0,36→0); 0 đoạn im trong crossfade, lịch muộn 0 ms; boss 126 BPM · `Docs/qa/evidence/music-rerun/mine_*` |
 | TC-M4MINE-23-2 | US-M4MINE-23 · AC-M4MINE-23-2 | Nhạc boss ~126 BPM, GĐ2 thêm lớp | Bé vào phòng boss | 1. Vào trận 2. Đánh tới GĐ2 | Nhạc boss ~126 BPM; GĐ2 thêm lớp nhạc | Thiếu | — | TBD · Helen · chờ code |
 | TC-M4MINE-CIPHER-1 | PD-452 (chưa có AC riêng; đề xuất BA) | Mật mã cổ Trung bình ở Mỏ ghép 3 biểu tượng (mẫu `cipher` dùng chung Mỏ/Thành Cổ/Lâu Đài) | Nhiệm vụ Giải mật mã cổ ở Mỏ, độ khó Trung bình | 1) Nhận nhiệm vụ 2) Thu biểu tượng 3) Ghép | Ghép đúng 3 biểu tượng mới mở phòng phụ, sai thì không mở; Khó/Rất khó giữ như cũ | Tự động | `src/sim/cipherRegions.test.ts › TC-M4MINE-CIPHER-1 · crystal_mine (Mỏ Pha Lê) Trung bình: ghép đúng 3 biểu tượng…`; `… Khó / Rất khó giữ như cũ…` | Pass · Sven · 13/12 vitest fix/m4-qa-gaps; Remark: đề xuất BA thêm AC cho vùng này |
 
@@ -72,6 +72,7 @@ Nguồn: `Docs/product/stories/US-M4.md`, `Docs/product/stories/AC-M4.md`. 55 TC
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.12 | 2026-12-14 | TC-M4MINE-23-1 TBD → Pass (chạy bằng hook ép pha nhạc; evidence/music-rerun) | Anna (QT-2) |
 | v1.11 | 2026-12-13 | Cột kết quả TC-M4MINE-07-2, TC-M4MINE-14-2 theo video V-VIS (P6H-vis.md) | Helen (QT-1) |
 | v1.10 | 2026-12-13 | TC-M4MINE-CIPHER-1 có test tự động (cipherRegions.test.ts), Pass | Sven (FE-4) |
 | v1.09 | 2026-12-13 | +TC-M4MINE-CIPHER-1 mật mã Trung bình 3 biểu tượng ở Mỏ (PD-452) | Anna (QT-2) |

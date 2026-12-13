@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- QA: chạy lại các ca nhạc Lâu Đài, Mỏ, Đầm, Thành bằng lệnh ép nhạc: nhịp, chuyển ngày/đêm 8 giây và không bị đứt tiếng đều đạt (ca Thành còn chờ kiểm lớp nhạc boss giai đoạn 2, 3).
 - QA: thêm lệnh thử (chỉ bản thử) ép nhạc ngày/đêm/boss của vùng đang chơi, để nghe lại nhạc Lâu Đài mà không phải đánh tới boss.
 - Chủ dự án duyệt 3 hình mới: hiệp sĩ NPC, quái Long Vuốt, quả cầu trăng (PD-456).
 - QC: chạy thử chơi chung qua mạng bằng 2–4 cửa sổ trình duyệt riêng có quay video: 10 ca đạt (vào phòng, bạn thứ 4 bị chặn, rớt/nối lại, máy thứ hai thay máy cũ, host rớt chuyển quyền, đội thấy nhau), 0 lỗi mới.

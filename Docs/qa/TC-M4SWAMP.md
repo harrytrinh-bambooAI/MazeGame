@@ -1,5 +1,5 @@
 # TC · M4SWAMP · Đầm Lầy Sương (Vùng 3)
-Phiên bản: v1.10 · 2026-12-13 · Helen (QT-1); Lô 3, S3-a Mason (FE-3), Lô 4, S3-b Sven (FE-4), S3-c Hank (FE-2); S3-d2 Will (FE-1); gộp Ben (TL-1)
+Phiên bản: v1.11 · 2026-12-14 · Anna (QT-2) music-rerun; Helen (QT-1); Lô 3, S3-a Mason (FE-3), Lô 4, S3-b Sven (FE-4), S3-c Hank (FE-2); S3-d2 Will (FE-1); gộp Ben (TL-1)
 
 Nguồn: `Docs/product/stories/US-M4.md`, `Docs/product/stories/AC-M4.md`. 48 TC phủ mọi mã AC của nhóm.
 
@@ -51,7 +51,7 @@ Nguồn: `Docs/product/stories/US-M4.md`, `Docs/product/stories/AC-M4.md`. 48 TC
 | TC-M4SWAMP-22-2 | US-M4SWAMP-22 · AC-M4SWAMP-22-2 | Mạng chưa đủ: chưa xong, hiện n/N | Mạng đèn nối thiếu | 1. Nối thiếu 1 đèn 2. Xem tiến độ | Chưa hoàn thành; hiện tiến độ n/N đèn | Tự động | src/sim/swampQuests.test.ts › TC-M4SWAMP-22-2 mạng chưa đủ: thiếu 1 đèn thì chưa hoàn thành, tiến độ báo n/N (4/5) | Pass · June (QT-4) · vitest 13/12 (P6G-swamp) |
 | TC-M4SWAMP-23-1 | US-M4SWAMP-23 · AC-M4SWAMP-23-1 | Chuỗi MQ05–MQ06 hoàn thành tới thanh tẩy boss | Chương Đầm, nhận từ Bà Sậy/Miên; bot | 1. Nhận nhiệm vụ 2. Cho bot làm tới thanh tẩy boss | Bot hoàn thành mọi bước | Tự động | src/sim/story.test.ts › vùng sau · %s · %s | Pass · June (QT-4) · vitest 13/12 (P6G-swamp) |
 | TC-M4SWAMP-23-2 | US-M4SWAMP-23 · AC-M4SWAMP-23-2 | Thưởng cố định chỉ nhận 1 lần | Nhiệm vụ đã nhận thưởng | 1. Nhận lại | Không nhận thêm | Tự động | src/services/local/swampRewards.test.ts › TC-M4SWAMP-23-2 thưởng cố định nhiệm vụ cốt truyện Đầm (%s) chỉ nhận 1 lần | Pass · June (QT-4) · vitest 13/12 (P6G-swamp) |
-| TC-M4SWAMP-24-1 | US-M4SWAMP-24 · AC-M4SWAMP-24-1 | Nhạc Đầm: BPM ngày/đêm/boss, crossfade | Bé ở Đầm | 1. Phát nhạc ngày, đêm, boss 2. Đo crossfade | Ngày ~100 BPM; đêm ~80 BPM; crossfade 8,0 s; boss ~120 BPM | Thiếu | — | Pass · Helen · 13/12 (kiểm cấu hình: ngày 100 / đêm 80 / boss 120 BPM, chuyển ngày-đêm 8000 ms; chưa nghe) |
+| TC-M4SWAMP-24-1 | US-M4SWAMP-24 · AC-M4SWAMP-24-1 | Nhạc Đầm: BPM ngày/đêm/boss, crossfade | Bé ở Đầm | 1. Phát nhạc ngày, đêm, boss 2. Đo crossfade | Ngày ~100 BPM; đêm ~80 BPM; crossfade 8,0 s; boss ~120 BPM | Thiếu | — | Pass · Anna · 14/12 · tải 9,4 · hook `__mca.setMusicPhase`, chạy thật: ngày 100 BPM (âm ghi 99,75), đêm 80 (lịch phát 80, lưới 100 %; âm ghi ít nốt nên ước lượng nhiễu), boss 120 (119,75); crossfade ngày→đêm 8,0 s, boss 1,5 s; 0 đoạn im trong crossfade, lịch muộn tối đa 35 ms · `Docs/qa/evidence/music-rerun/swamp_*` |
 | TC-M4SWAMP-24-2 | US-M4SWAMP-24 · AC-M4SWAMP-24-2 | Âm bùn sủi tăng dần trước khi phun | Thủ công; Hộ vệ (không khác theo nghề) | 1. Đứng gần mạch bùn 2. Nghe 1 s trước khi phun | Âm bùn sủi tăng dần | Thủ công | — | TBD · Helen · Thủ công: cần người nghe âm bùn sủi tăng dần; headless không có âm thanh |
 
 ## Giả định
@@ -64,6 +64,7 @@ Nguồn: `Docs/product/stories/US-M4.md`, `Docs/product/stories/AC-M4.md`. 48 TC
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.11 | 2026-12-14 | TC-M4SWAMP-24-1 Pass bằng chạy thật (trước: kiểm cấu hình) với hook ép pha nhạc; evidence/music-rerun | Anna (QT-2) |
 | v1.10 | 2026-12-13 | Cột kết quả TC-M4SWAMP-14-2 theo video V-VIS (P6H-vis.md) | Helen (QT-1) |
 | v1.09 | 2026-12-13 | S3-QA: cột Kết quả gần nhất theo P6G-swamp: 45 Pass (40 vitest + 5 e2e/kiểm cấu hình), 3 TBD Thủ công (08-2, 14-2, 24-2) | Helen (QT-1) |
 | v1.08 | 2026-12-13 | Gộp B7 S3-c (Hank) vào integrate/0.4.0 (sau QC PD-442): giữ ghi chú cả hai | Ben (TL-1) |

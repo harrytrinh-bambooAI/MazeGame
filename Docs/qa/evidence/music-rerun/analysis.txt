@@ -1,0 +1,54 @@
+Phân tích TC nhạc 4 vùng · Anna · 2026-12-14 · hook __mca.setMusicPhase (2a4b2eb)
+== castle 3, 1 user, load averages: 2.48 2.42 2.16
+ ngày: BPM game=120 · khớp lưới 120 BPM 48% (91 nốt) · lưới tốt nhất 108.0 BPM
+ đêm: BPM game=96 · khớp lưới 96 BPM 82% (62 nốt) · lưới tốt nhất 96.0 BPM
+ boss: BPM game=140 · khớp lưới 140 BPM 90% (71 nốt) · lưới tốt nhất 140.0 BPM
+ crossfade: [(0, 8), (0.38, 8), (0, 1.5), (0.5, 1.5), (0, 2), (0.42, 2)]
+ âm ghi ngày: BPM≈119.75
+ âm ghi đêm: BPM≈95.75
+ âm ghi boss: BPM≈139.50
+ im lặng trong crossfade ngày→đêm [12.1,20.1] s ghi: []
+ im lặng trong crossfade →boss [34.2,35.7] s ghi: []
+ tổng đoạn im ≥50 ms: 10, dài nhất 0.10 s; lịch muộn {'n': 1188, 'late': 12, 'maxLateMs': 9}
+ bước nhảy mẫu lớn nhất vùng crossfade: 0.099  đỉnh 0.097
+== mine 4, 1 user, load averages: 7.34 3.84 2.71
+ ngày: BPM game=112 · khớp lưới 112 BPM 50% (84 nốt) · lưới tốt nhất 108.0 BPM
+ đêm: BPM game=80 · khớp lưới 80 BPM 100% (15 nốt) · lưới tốt nhất 80.0 BPM
+ boss: BPM game=126 · khớp lưới 126 BPM 100% (75 nốt) · lưới tốt nhất 126.0 BPM
+ crossfade: [(0, 8), (0.36, 8), (0, 1.5), (0.48, 1.5), (0, 2), (0.4, 2)]
+ âm ghi ngày: BPM≈111.75
+ âm ghi đêm: BPM≈79.75
+ âm ghi boss: BPM≈125.75
+ im lặng trong crossfade ngày→đêm [12.1,20.1] s ghi: []
+ im lặng trong crossfade →boss [34.2,35.7] s ghi: []
+ tổng đoạn im ≥50 ms: 3, dài nhất 0.16 s; lịch muộn {'n': 1233, 'late': 0, 'maxLateMs': 0}
+ bước nhảy mẫu lớn nhất vùng crossfade: 0.046  đỉnh 0.102
+== swamp 6, 1 user, load averages: 9.41 5.69 3.54
+ ngày: BPM game=100 · khớp lưới 100 BPM 54% (91 nốt) · lưới tốt nhất 100.0 BPM
+ đêm: BPM game=80 · khớp lưới 80 BPM 100% (13 nốt) · lưới tốt nhất 60.0 BPM
+ boss: BPM game=120 · khớp lưới 120 BPM 100% (73 nốt) · lưới tốt nhất 120.0 BPM
+ crossfade: [(0, 8), (0.36, 8), (0, 1.5), (0.48, 1.5), (0, 2), (0.4, 2)]
+ âm ghi ngày: BPM≈99.75
+ âm ghi đêm: BPM≈159.50
+ âm ghi boss: BPM≈119.75
+ im lặng trong crossfade ngày→đêm [12.1,20.1] s ghi: []
+ im lặng trong crossfade →boss [34.2,35.7] s ghi: []
+ tổng đoạn im ≥50 ms: 5, dài nhất 0.30 s; lịch muộn {'n': 949, 'late': 9, 'maxLateMs': 35}
+ bước nhảy mẫu lớn nhất vùng crossfade: 0.056  đỉnh 0.085
+== gear 7, 1 user, load averages: 9.99 7.04 4.27
+ ngày: BPM game=120 · khớp lưới 120 BPM 66% (116 nốt) · lưới tốt nhất 120.0 BPM
+ đêm: BPM game=90 · khớp lưới 90 BPM 100% (48 nốt) · lưới tốt nhất 90.0 BPM
+ boss: BPM game=132 · khớp lưới 132 BPM 100% (83 nốt) · lưới tốt nhất 132.0 BPM
+ crossfade: [(0, 8), (0.38, 8), (0, 1.5), (0.48, 1.5), (0, 2), (0.42, 2)]
+ âm ghi ngày: BPM≈119.75
+ âm ghi đêm: BPM≈89.75
+ âm ghi boss: BPM≈131.75
+ im lặng trong crossfade ngày→đêm [12.1,20.1] s ghi: [(20.03, 0.14)]
+ im lặng trong crossfade →boss [34.2,35.7] s ghi: []
+ tổng đoạn im ≥50 ms: 3, dài nhất 0.18 s; lịch muộn {'n': 1616, 'late': 25, 'maxLateMs': 174}
+ bước nhảy mẫu lớn nhất vùng crossfade: 0.08  đỉnh 0.105
+== Lớp nhạc boss Lâu Đài theo GĐ (Music.setMood, tải lúc ghi: , 1 user, load averages: 9.84 11.15 7.28 )
+ gd1 mood={'phase': 1, 'night': False}: 183 nốt osc, 1 tần số; tần số MỚI so với GĐ1: []
+ gd2_day mood={'phase': 2, 'night': False}: 223 nốt osc, 1 tần số; tần số MỚI so với GĐ1: []
+ gd2_night mood={'phase': 2, 'night': True}: 222 nốt osc, 1 tần số; tần số MỚI so với GĐ1: []
+ gd3 mood={'phase': 3, 'night': False}: 254 nốt osc, 1 tần số; tần số MỚI so với GĐ1: []
