@@ -22,7 +22,7 @@ import type { LevelDef } from '@/sim/level';
 import { TILE } from '@/sim/grid';
 import { levelRegion, resolveLevel } from '@/sim/resolveLevel';
 import type { SimEvent } from '@/sim/types';
-import { STEP_MS, World, type WorldSnapshot } from '@/sim/world';
+import { STEP_MS, World, center, type WorldSnapshot } from '@/sim/world';
 import { WorldLogger } from '@/sim/worldLogger';
 import { createAnimations, queueBundle } from '../assets/AssetLoader';
 import { TRACKS } from '../audio/tracks';
@@ -48,6 +48,8 @@ import { MineView } from '../view/MineView';
 import { RepairCartView } from '../view/RepairCartView';
 import { SwampView } from '../view/SwampView';
 import { FAKE_CLUE } from '../view/swampMechs';
+import { exitGuide, exitGuideText } from '../view/exitGuide';
+import { frameSource } from '../assets/AssetLoader';
 import { shouldAutoRead, speech } from '@/app/speech';
 import { PartyMarks } from '../view/partyMarks';
 import { RaceView } from '../view/RaceView';
@@ -89,6 +91,8 @@ export class MazeScene extends Phaser.Scene {
   private heroView!: HeroView;
   /** Thành Cổ Bánh Răng: vạch dẫn theo khu, đèn xưởng, đèn đỏ cảnh báo, chớp bản đồ nhỏ (S4-d); hook test đọc `mapDump().gear`. */
   gearView: GearView | null = null;
+  /** US-M4X-02: mũi tên chỉ lối thoát khi cổng vùng kế đang chờ mở (bật sau khi hạ boss). */
+  private exitArrow: Phaser.GameObjects.Image | Phaser.GameObjects.Triangle | null = null;
   /** Chơi chung (LAN): mọi anh hùng theo chỗ; chơi một mình = [heroView]. */
   private heroViews: HeroView[] = [];
   /** Ván chơi chung đang chạy (null = một mình). */
@@ -555,11 +559,34 @@ export class MazeScene extends Phaser.Scene {
     this.castleView?.update();
     this.questProps?.update(now);
     this.gearView?.update(now);
+    this.updateExitGuide(now);
     if (this.world.tick % 20 === 0) this.contextTutorials();
     this.fog.update();
     this.levelView.questDoneAll(this.world.questDone);
     this.race?.update(alpha);
     this.perf.recordWork(performance.now() - t0);
+  }
+
+  /** US-M4X-02: bật mũi tên chỉ lối thoát + đọc to (nếu bật "Đọc to"). Toast chữ do App.bossDefeated phát. */
+  private showExitGuide(regionId: string) {
+    if (this.exitArrow || this.finished) return;
+    const name = this.app.content.regionById.get(regionId)?.name;
+    if (!name) return;
+    const src = frameSource(this, 'icons_core', 'hint_arrow');
+    this.exitArrow = (src ? this.add.image(0, 0, src.key, src.frame).setScale(0.9 / RES) : this.add.triangle(0, 0, 0, 0, 28, 0, 14, 32, 0xff7a1a).setStrokeStyle(3, 0x1a0f05))
+      .setDepth(DEPTH.fx)
+      .setVisible(false);
+    const st = this.app.store.get().settings;
+    if (shouldAutoRead({ readAloud: !!st.readAloud, status: speech.status, unlocked: speech.unlocked })) speech.speak(exitGuideText(name).speak);
+  }
+
+  private updateExitGuide(now: number) {
+    const a = this.exitArrow;
+    if (!a) return;
+    const hv = this.heroView.sprite;
+    const g = exitGuide({ x: hv.x, y: hv.y }, this.world.exits.map(center), now, !!this.app.store.get().settings.reduceMotion);
+    a.setVisible(!!g);
+    if (g) a.setPosition(g.x, g.y).setRotation(g.rotation).setScale((a instanceof Phaser.GameObjects.Image ? 0.9 / RES : 1) * g.scale);
   }
 
   private camSeat = -1;
@@ -1084,6 +1111,7 @@ export class MazeScene extends Phaser.Scene {
         if (!this.credited(ev.credit)) break;
         void app.bossDefeated({ bossId: ev.bossId, key: this.key(ev.spawnId), regionId: this.world.level.regionId, level: ev.level, ...(ev.difficulty ? { difficulty: ev.difficulty } : {}) }).then((r) => {
           if (!r) return;
+          if (r.pendingRegion) this.showExitGuide(r.pendingRegion);
           fx.number(ev.x, ev.y - 60, `+${r.exp} EXP`, '#9BFF3C', true);
           this.time.delayedCall(250, () => fx.number(ev.x, ev.y - 30, `+${r.gold} vàng`, '#FFD23F', true));
         });

@@ -6,6 +6,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Kiểm thử Thành Cổ trên trình duyệt: sàn, đèn xưởng ban đêm, hộp/cổng/cơ cấu bẫy đạt; ghi 2 lỗi nhỏ (nhạc boss chưa riêng, dấu "!" che hình cơ cấu bẫy trước khi gạt).
 - Sửa: hạ boss trong lượt chơi dở rồi sang chơi chung hoặc màn ngắn, quay lại lượt đó ra lối thoát thì cổng vùng kế vẫn mở đúng (trước đây phải đánh lại boss).
 - Ghi nhận: gộp bản sửa bot phòng xoay, phần hình Thành Cổ (hộp, công tắc, cửa, cơ cấu bẫy, cổng giữ, Hiệp Sĩ Máy ở làng), icon biến thể rèn, "Chơi tiếp" đúng vùng và đồ vật nhiệm vụ tải sẵn vào bản 0.4.0 đang làm; cổng vùng "ra lối thoát mới mở" chưa gộp (còn lỗi mất cổng chờ); bảng đếm story M4 116 xong / 130.
+- Hạ boss xong: có mũi tên cam quanh bé chỉ về lối thoát (bé chưa biết đọc vẫn biết đi đâu), đọc to nếu bật "Đọc to"; giảm chuyển động thì mũi tên đứng yên.
+- Xưởng: 3 nút kiểu đồ rèn dùng hình vẽ của game (kiếm / khiên / viên năng lượng) thay cho emoji.
 - Tải theo vùng: vào thẳng Mỏ/Đầm/Thành Cổ/Lâu Đài giờ vẫn thấy đúng hình rương kho báu, lồng, thùng tiếp tế (trước chỉ có khi đã ghé Rừng); mỗi vùng chỉ tải hình của vùng đó.
 - Sau màn thắng, nút "▶ Chơi tiếp" mở mê cung mới ở đúng vùng vừa chơi (trước đây luôn về Rừng), để bé cấp 50 chơi lại mê cung mọi vùng.
 - Xưởng: 3 nút chọn kiểu đồ rèn có hình ⚔️ Tấn công / 🛡️ Chống chịu / ⚡ Năng lượng; không chọn thì tự theo nghề.
