@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi: khung Mục tiêu, lời nhắc cửa khóa và thông báo nhặt chìa gọi đúng chìa của từng vùng (chìa pha lê, chìa van, thẻ bánh răng, chìa mặt trời) thay vì luôn "chìa khóa hình lá".
 - Sửa lỗi: Đường Đua và hành lang bẫy (không có quái) gọn nút: ẩn nút kỹ năng, bình máu; nút E chỉ hiện khi tới đích.
 - Sửa lỗi: chạm nút kỹ năng ghi "Nghi thức" giờ nhắc làm nghi thức, không còn nói sai "mở ở cấp 40/50" khi bé đã đủ cấp.
 - Sửa lỗi: đặt ngón lên bản đồ nhỏ rồi kéo giờ là đi như cần ảo; chỉ chạm nhanh mới mở bản đồ lớn.

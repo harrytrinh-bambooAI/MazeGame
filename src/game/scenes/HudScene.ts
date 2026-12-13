@@ -10,6 +10,7 @@ import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
 import { raceKindOf } from '@/domain/race';
+import { regionKeyName } from '@/domain/regionKeys';
 import { touchActive, onTouchDetected } from '@/app/touch';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { frameSource } from '../assets/AssetLoader';
@@ -991,7 +992,7 @@ export class HudScene extends Phaser.Scene {
     const LABELLED: Record<string, string> = { beacon: '', rotor: 'Xoay một nấc · ', node: 'Bật số ', spawner: 'Đóng cổng · ', anchor: 'Bật điểm neo · ' };
     const lab = near && near.kind in LABELLED ? `Nhấn E · ${LABELLED[near.kind]}${near.kind === 'node' ? `${near.spawn.data?.['order'] ?? ''} · ` : ''}${near.spawn.data?.['label'] ?? 'Tương tác'}` : '';
     let prompt = near ? (PROMPT[near.kind] ?? lab) : '';
-    if (near?.kind === 'door' && h.keys === 0) prompt = 'Cửa khóa — cần chìa khóa hình lá';
+    if (near?.kind === 'door' && h.keys === 0) prompt = `Cửa khóa — cần ${regionKeyName(w.level.regionId)}`;
     if (this.touchOn) prompt = prompt.replace('Nhấn E', 'Chạm nút E');
     this.prompt.setVisible(!!prompt && !this.mapOpen).setText(prompt);
     this.placePrompt();

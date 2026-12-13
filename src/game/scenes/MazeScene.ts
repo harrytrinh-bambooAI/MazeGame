@@ -5,6 +5,7 @@ import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
 import { petStage } from '@/domain/album';
 import { lockedSkillHint, skillsFor } from '@/domain/character/skills';
+import { regionKeyName } from '@/domain/regionKeys';
 import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { HeroWeapon } from '@/sim/hero';
 import type { Pet } from '@/sim/pet';
@@ -758,7 +759,7 @@ export class MazeScene extends Phaser.Scene {
       case 'keyTaken':
         this.levelView.takeKey(ev.spawnId);
         sfx.key();
-        if (mine) app.toast('Nhặt được chìa khóa hình lá!', 'reward');
+        if (mine) app.toast(`Nhặt được ${regionKeyName(this.world.level.regionId)}!`, 'reward');
         break;
       case 'doorOpened':
         this.levelView.openDoor(ev.spawnId);
@@ -766,7 +767,7 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'doorLocked':
         sfx.locked();
-        if (mine) app.toast('Cửa khóa — cần chìa khóa hình lá.', 'warn');
+        if (mine) app.toast(`Cửa khóa — cần ${regionKeyName(this.world.level.regionId)}.`, 'warn');
         break;
       case 'exitReached':
         // Chơi chung: chỉ qua màn khi cả đội (mọi bé còn đứng) ở cổng; host quyết, client nghe sự kiện của host.

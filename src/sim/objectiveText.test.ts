@@ -1,0 +1,30 @@
+// BUG-A-06 / H-03: khung "MỤC TIÊU" ở mọi vùng ghi "chìa khóa hình lá" — chữ phải theo chìa của vùng (M4-REGIONS ô gạch & đạo cụ).
+import { getContent } from '@/content';
+import { baseStats } from '@/domain/character/stats';
+import { resolveLevel } from './resolveLevel';
+import { World } from './world';
+
+const content = getContent();
+const KEY: Record<string, string> = {
+  forest: 'hình lá',
+  crystal_mine: 'pha lê',
+  mist_swamp: 'van',
+  gear_citadel: 'bánh răng',
+  sun_moon_castle: 'mặt trời',
+};
+
+describe('BUG-A-06 · mục tiêu chìa theo vùng', () => {
+  it.each(Object.keys(KEY))('%s: mục tiêu nói đúng chìa của vùng', (region) => {
+    const lvl = content.regionById.get(region)!.levelRange![0];
+    let w: World | null = null;
+    for (let i = 0; i < 12 && !w; i++) {
+      const r = resolveLevel(content, `gen:${region}:obj${i}`, lvl);
+      const cand = new World(r.level, content, { seed: 'o', heroStats: baseStats(content.classes.get('ranger')!, content.progression, lvl) });
+      if (cand.mainObjective().startsWith('Tìm ')) w = cand;
+    }
+    expect(w, 'có mê cung còn cửa khóa').not.toBeNull();
+    const text = w!.mainObjective();
+    expect(text).toContain(KEY[region]);
+    if (region !== 'forest') expect(text).not.toContain('hình lá');
+  });
+});
