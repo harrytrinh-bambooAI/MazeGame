@@ -28,4 +28,19 @@ describe('trace-check', () => {
     const r = checkTrace(jl([{ t: 1, ev: 'door', spawn: 'd1', open: true }, { t: 2, id: 'h0', k: 'hero', x: 224, y: 96, r: 14 }]));
     expect(r.counts.wall).toBe(0);
   });
+  it('ô động: tileChange mở ô → hết lấn tường; đóng lại → bắt lại; cổng G là đặc', () => {
+    const m2 = { ...map, rows: ['####', '#.##', '####'], spawns: [] };
+    const jl2 = (rows: object[]) => [head, m2, ...rows].map((r) => JSON.stringify(r)).join('\n');
+    const h = { id: 'h0', k: 'hero', x: 160, y: 96, r: 14 };
+    expect(checkTrace(jl2([{ t: 1, ...h }])).counts.wall).toBe(1);
+    expect(checkTrace(jl2([{ t: 1, ev: 'tileChange', tx: 2, ty: 1, from: '#', to: '.' }, { t: 2, ...h }])).counts.wall).toBe(0);
+    expect(checkTrace(jl2([{ t: 1, ev: 'tileChange', tx: 2, ty: 1, from: '#', to: 'G' }, { t: 2, ...h }])).counts.wall).toBe(1);
+  });
+  it('cầu tầng trên: anh hùng layer 1 đứng trên ô cầu (ô dưới là tường) không bị tính; layer 0 thì bị', () => {
+    const m3 = { ...map, w: 5, rows: ['#####', '#...#', '#####'], spawns: [], layers: [{ id: 'b1', tiles: [[1, 1, 2], [2, 0, 1], [3, 1, 2]] }] };
+    const jl3 = (rows: object[]) => [head, m3, ...rows].map((r) => JSON.stringify(r)).join('\n');
+    const h = { id: 'h0', k: 'hero', x: 160, y: 32, r: 14 };
+    expect(checkTrace(jl3([{ t: 1, ...h, layer: 1 }])).counts.wall).toBe(0);
+    expect(checkTrace(jl3([{ t: 1, ...h }])).counts.wall).toBe(1);
+  });
 });

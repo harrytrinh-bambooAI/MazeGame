@@ -4,6 +4,8 @@
 // Chỉ dùng ở bản dev/test (hook `window.__mca.trace`, runner `src/sim/trace.test.ts`); tắt mặc định.
 import { Grid, TILE, Tile } from './grid';
 import type { Hero } from './hero';
+import type { LayersInstance } from './mechanisms/layers';
+import { mechanismForKind } from './mechanisms/registry';
 import type { SimEvent, TelegraphShape } from './types';
 import type { World } from './world';
 
@@ -25,6 +27,12 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Ký tự ô trong dump bản đồ. */
 const TILE_CH: Record<number, string> = { [Tile.Floor]: '.', [Tile.Wall]: '#', [Tile.Door]: 'D', [Tile.Gate]: 'G', [Tile.Pit]: '~' };
+const tileCh = (t: number) => TILE_CH[t] ?? '?';
+
+/** Điểm đặt của cơ chế vùng (ô có thể đổi giữa màn: cửa pha lê `cdoor`, đá đổ `mrubble`, hố cầu `bgap`, cầu thang `lstair`, cửa pha `pdoor`, tường bánh răng `gwall`, cổng ánh sáng `lgate`, cổng phòng xoay `rgate`…). */
+function dynSpawns(w: World) {
+  return w.level.spawns.filter((s) => mechanismForKind(s.kind));
+}
 
 export interface MapDump {
   k: 'map';
@@ -43,6 +51,10 @@ export interface MapDump {
   enemies: { id: string; uid: number; type: string; r: number; hp: number; telegraphMs: number; triggerTiles: number }[];
   boss: { type: string; r: number; hp: number } | null;
   heroR: number;
+  /** Ô cơ chế vùng (đổi được giữa màn) + ký tự ô LÚC DUMP; đổi về sau → sự kiện `tileChange`. */
+  dyn: { kind: string; id: string; tx: number; ty: number; ch: string }[];
+  /** Cầu tầng trên (Lâu Đài): mọi ô của dải (`k` 2 = cầu thang, 1 = mặt cầu). Anh hùng `layer` 1 đi trên đó dù ô dưới là tường. */
+  layers: { id: string; tiles: [number, number, number][] }[];
 }
 
 export function mapDump(w: World): MapDump {
@@ -78,6 +90,11 @@ export function mapDump(w: World): MapDump {
     enemies: w.enemies.map((e) => ({ id: `e${e.uid}`, uid: e.uid, type: e.def.id, r: r1(e.radius), hp: e.maxHp, telegraphMs: e.def.attack.telegraphMs, triggerTiles: e.def.attack.triggerTiles })),
     boss: w.boss ? { type: w.boss.spec.id, r: w.boss.radius, hp: w.boss.maxHp } : null,
     heroR: w.heroes[0]!.radius,
+    dyn: dynSpawns(w).map((s) => ({ kind: s.kind, id: s.id, tx: s.tx, ty: s.ty, ch: tileCh(w.grid.get(s.tx, s.ty)) })),
+    layers: ((w.mechs.find((m) => m.id === 'layers')?.inst as LayersInstance | undefined)?.bridges ?? []).map((b) => ({
+      id: b.id,
+      tiles: b.path.map(([x, y], i) => [x, y, i === 0 || i === b.path.length - 1 ? 2 : 1] as [number, number, number]),
+    })),
   };
 }
 
@@ -114,6 +131,9 @@ export class WorldTrace {
   private readonly cls: readonly string[];
   private aliveEnemies = new Set<number>();
   private zonesIn = new Map<string, Set<string>>();
+  /** Ảnh lưới ô lần trước (so mỗi bước → `tileChange`) + ô cơ chế theo chỉ số ô. */
+  private tiles: Uint8Array;
+  private dynAt = new Map<number, { kind: string; id: string }>();
   /** Lần vào trạng thái báo trước của mỗi quái (tick, thời lượng dự kiến ms). */
   truncated = false;
 
@@ -139,6 +159,8 @@ export class WorldTrace {
     });
     this.push(mapDump(w));
     for (const e of w.enemies) if (e.alive) this.aliveEnemies.add(e.uid);
+    this.tiles = Uint8Array.from(w.grid.tiles);
+    for (const s of dynSpawns(w)) this.dynAt.set(s.ty * w.grid.w + s.tx, { kind: s.kind, id: s.id });
   }
 
   private push(o: object) {
@@ -157,6 +179,7 @@ export class WorldTrace {
   afterStep(events: readonly SimEvent[]) {
     const w = this.w;
     this.events(events);
+    this.tileChanges();
     this.spawnsAndKills();
     this.zones();
     if ((w.tick - 0) % this.every === 0) this.entities();
@@ -209,6 +232,7 @@ export class WorldTrace {
         maxHp: h.maxHp,
         mana: Math.round(h.mana),
         ...v(h),
+        ...(w.heroLayer(h) > 0 ? { layer: w.heroLayer(h) } : {}),
         ...(h.removed ? { removed: true } : {}),
       });
     });
@@ -252,6 +276,19 @@ export class WorldTrace {
   }
 
   // ------------------------------------------------------------------ sự kiện
+
+  /** Ô đổi loại so với bước trước (cửa pha lê mở, đá đổ vỡ, cầu dựng, cổng đóng/mở…): `tileChange {tx,ty,from,to,kind?,spawn?}`. */
+  private tileChanges() {
+    const g = this.w.grid;
+    const cur = g.tiles;
+    if (cur.length !== this.tiles.length) return;
+    for (let i = 0; i < cur.length; i++) {
+      if (cur[i] === this.tiles[i]) continue;
+      const d = this.dynAt.get(i);
+      this.ev('tileChange', { tx: i % g.w, ty: Math.floor(i / g.w), from: tileCh(this.tiles[i]!), to: tileCh(cur[i]!), ...(d ? { kind: d.kind, spawn: d.id } : {}) });
+      this.tiles[i] = cur[i]!;
+    }
+  }
 
   private spawnsAndKills() {
     const w = this.w;

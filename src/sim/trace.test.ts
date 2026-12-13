@@ -61,6 +61,25 @@ describe('trace', () => {
     expect(m.enemies.length).toBeGreaterThan(0);
   });
 
+  it('ô động: dump có lớp dyn (cửa pha lê ở Mỏ) và mỗi ô đổi phát đúng một tileChange', () => {
+    const w = buildWorld(SC('t7', 'guardian', 'gen:crystal_mine:t7'));
+    const m = mapDump(w);
+    expect(m.dyn.some((d) => d.kind === 'cdoor' && d.ch === '#')).toBe(true);
+    const tr = new WorldTrace(w);
+    const d = m.dyn.find((x) => x.kind === 'cdoor')!;
+    w.grid.set(d.tx, d.ty, 0); // giả cửa mở (chỉ trong test)
+    tr.afterStep([]);
+    tr.afterStep([]);
+    const tc = tr.lines.map((l) => JSON.parse(l) as Record<string, unknown>).filter((r) => r['ev'] === 'tileChange');
+    expect(tc).toEqual([expect.objectContaining({ tx: d.tx, ty: d.ty, from: '#', to: '.', kind: 'cdoor', spawn: d.id })]);
+  });
+
+  it('cầu tầng trên (Lâu Đài): dump có layers với cầu thang ở hai đầu', () => {
+    const m = mapDump(buildWorld(SC('t8', 'guardian', 'gen:sun_moon_castle:t8')));
+    expect(m.layers.length).toBeGreaterThan(0);
+    for (const b of m.layers) expect([b.tiles[0]![2], b.tiles.at(-1)![2]]).toEqual([2, 2]);
+  });
+
   it('godMode: đòn chí mạng không làm ngã (máu dừng ở 1), tắt thì ngã như cũ', () => {
     const w = buildWorld(SC('t6', 'mage'));
     w.godMode = true;

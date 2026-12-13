@@ -3,7 +3,7 @@ export interface TraceCheckResult {
   level: string;
   rows: number;
   ticks: number;
-  checked: { entities: number; proj: number; melee: number; telegraphs: number };
+  checked: { entities: number; proj: number; melee: number; telegraphs: number; tileChanges: number; blocked: number };
   counts: { wall: number; proj: number; reach: number; telegraph: number };
   issues: Record<'wall' | 'proj' | 'reach' | 'telegraph', Record<string, unknown>[]>;
   ok: boolean;

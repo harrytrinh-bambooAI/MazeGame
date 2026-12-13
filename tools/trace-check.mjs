@@ -5,6 +5,8 @@
 //  2. proj    — đạn: tâm không nằm trong ô chặn đạn (tường/cửa đóng) — đạn phải dừng ở tường.
 //  3. reach   — sát thương cận chiến (`dmg` kind=melee): khoảng cách tâm ≤ tầm + r (+ tol).
 //  4. telegraph — quái: thời gian báo trước → ra đòn ≥ thời lượng đã đặt (tgMs) và ≥ cấu hình (telegraphMs) trừ sai số một nhịp ghi.
+// Ô động: lưới theo THỜI GIAN — `door` (cửa khóa mở) và `tileChange` (cửa pha lê, đá đổ, cầu, cổng… đổi ô) cập nhật lưới khi gặp;
+// cầu tầng trên (map.layers, Lâu Đài): anh hùng `layer ≥ 1` đi được trên mọi ô cầu/cầu thang dù ô dưới là tường.
 // In báo cáo; mã thoát 1 nếu có lỗi (2 nếu tệp hỏng).
 import { readFileSync } from 'node:fs';
 
@@ -24,16 +26,24 @@ export function checkTrace(text, opts = {}) {
   const every = header.everyTicks ?? 1;
   const grid = map.rows.map((r) => [...r]);
   const doorAt = new Map(map.spawns.filter((s) => s.kind === 'door').map((s) => [s.id, s]));
+  /** Ô cầu tầng trên (mặt cầu + cầu thang): anh hùng ở tầng 1 đi được dù ô dưới đặc. */
+  const bridge = new Set();
+  for (const b of map.layers ?? []) for (const [x, y] of b.tiles) bridge.add(y * map.w + x);
   const cfgTg = new Map(map.enemies.map((e) => [e.id, e.telegraphMs]));
   const at = (tx, ty) => (ty < 0 || ty >= map.h || tx < 0 || tx >= map.w ? '#' : grid[ty][tx]);
-  const moveSolid = (c) => c === '#' || c === 'D' || c === '~';
-  const shotSolid = (c) => c === '#' || c === 'D';
+  const moveSolid = (c) => c === '#' || c === 'D' || c === '~' || c === 'G';
+  const shotSolid = (c) => c === '#' || c === 'D' || c === 'G';
+  /** Theo ô (không theo ký tự): anh hùng trên cầu tầng trên bỏ qua ô cầu. */
+  const solidFor = (r, solid) => (r.k === 'hero' && r.layer >= 1 && bridge.size ? (c, tx, ty) => !bridge.has(ty * map.w + tx) && solid(c) : solid);
   /** Tâm nằm HẲN trong một ô đặc (đúng trên mép ô = chạm, không tính — tọa độ ghi làm tròn 0,1 px). */
-  const centerIn = (x, y, solid) => x % T !== 0 && y % T !== 0 && solid(at(Math.floor(x / T), Math.floor(y / T)));
+  const centerIn = (x, y, solid) => {
+    const tx = Math.floor(x / T), ty = Math.floor(y / T);
+    return x % T !== 0 && y % T !== 0 && solid(at(tx, ty), tx, ty);
+  };
 
   const issues = { wall: [], proj: [], reach: [], telegraph: [] };
   const counts = { wall: 0, proj: 0, reach: 0, telegraph: 0 };
-  const checked = { entities: 0, proj: 0, melee: 0, telegraphs: 0 };
+  const checked = { entities: 0, proj: 0, melee: 0, telegraphs: 0, tileChanges: 0, blocked: 0 };
   const add = (kind, o) => {
     counts[kind]++;
     if (issues[kind].length < (opts.max ?? 10)) issues[kind].push(o);
@@ -45,7 +55,7 @@ export function checkTrace(text, opts = {}) {
     const ty0 = Math.floor((y - r) / T), ty1 = Math.floor((y + r) / T);
     for (let ty = ty0; ty <= ty1; ty++)
       for (let tx = tx0; tx <= tx1; tx++) {
-        if (!solid(at(tx, ty))) continue;
+        if (!solid(at(tx, ty), tx, ty)) continue;
         const nx = Math.max(tx * T, Math.min(x, tx * T + T));
         const ny = Math.max(ty * T, Math.min(y, ty * T + T));
         worst = Math.max(worst, r - Math.hypot(x - nx, y - ny));
@@ -60,6 +70,13 @@ export function checkTrace(text, opts = {}) {
       if (d) grid[d.ty][d.tx] = '.';
       continue;
     }
+    if (r.ev === 'tileChange') {
+      checked.tileChanges++;
+      if (r.ty >= 0 && r.ty < map.h && r.tx >= 0 && r.tx < map.w) grid[r.ty][r.tx] = r.to;
+      continue;
+    }
+    if (r.ev === 'blocked') checked.blocked++;
+
     if (r.ev === 'spawn' && r.telegraphMs !== undefined) cfgTg.set(r.id, r.telegraphMs);
     if (r.ev === 'dmg' && r.kind === 'melee') {
       checked.melee++;
@@ -72,8 +89,9 @@ export function checkTrace(text, opts = {}) {
         // boss bay/chui/đổi pha: không ép luật tường
       } else {
         checked.entities++;
-        const centerSolid = centerIn(r.x, r.y, moveSolid);
-        const p = penetration(r.x, r.y, r.r, moveSolid);
+        const solid = solidFor(r, moveSolid);
+        const centerSolid = centerIn(r.x, r.y, solid);
+        const p = penetration(r.x, r.y, r.r, solid);
         if (centerSolid || p > tol) add('wall', { t: r.t, id: r.id, x: r.x, y: r.y, r: r.r, depth: Math.round(p * 10) / 10, center: centerSolid ? at(Math.floor(r.x / T), Math.floor(r.y / T)) : undefined });
       }
       if (r.k === 'enemy') {
@@ -103,7 +121,7 @@ export function checkTrace(text, opts = {}) {
 function report(res) {
   const lines = [];
   lines.push(`trace-check · ${res.file ?? ''} · màn ${res.level} · ${res.rows} dòng · tới tick ${res.ticks}`);
-  lines.push(`  đã kiểm: ${res.checked.entities} vị trí thực thể · ${res.checked.proj} vị trí đạn · ${res.checked.melee} đòn cận chiến · ${res.checked.telegraphs} lần báo trước→ra đòn`);
+  lines.push(`  đã kiểm: ${res.checked.entities} vị trí thực thể · ${res.checked.proj} vị trí đạn · ${res.checked.melee} đòn cận chiến · ${res.checked.telegraphs} lần báo trước→ra đòn · ${res.checked.tileChanges} lần đổi ô · ${res.checked.blocked} đòn bị chặn`);
   const name = { wall: 'lấn tường', proj: 'đạn trong tường', reach: 'đòn quá tầm', telegraph: 'báo trước quá ngắn' };
   for (const k of Object.keys(res.counts)) {
     lines.push(`  ${res.counts[k] ? '✗' : '✓'} ${name[k]}: ${res.counts[k]}`);
