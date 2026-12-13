@@ -1,5 +1,5 @@
 # P6G · Thành Cổ Bánh Răng (Vùng 4) · chạy TC Tự động (vitest)
-Phiên bản: v1.00 · 2026-12-13 · June (QT-4)
+Phiên bản: v1.01 · 2026-12-13 · June (QT-4) + Helen (QT-1) mục 5
 
 Nguồn: `Docs/qa/TC-M4GEAR.md` v1.08 (cột Loại = Tự động), code `origin/integrate/0.4.0` (52e0e0c). Chạy từng tệp `npx vitest run <tệp> --maxWorkers=2 --reporter=json` (trần 300 s, perl alarm), JSON ở /tmp/p6g-gear/ (01–16). `gearQuests.test.ts` trần 1200 s; `story.test.ts` lọc `-t "Thành Cổ|MQ07"` (15.json) rồi `-t "MQ08"` (16.json, vì tên ca MQ08 không chứa "Thành Cổ"), trần 900 s; `sim.test.ts` lọc `-t "đạn không xuyên tường"`. Load 1′ < 20 mọi lần (4–6). 16 lượt chạy, tất cả rc=0, không treo.
 Ánh xạ: ca qua → Pass; `it.fails` (ca "BUG?") → Fail + mã bug; `it.skip`/treo → TBD. Kiểm `grep it.fails|it.skip` trên các tệp nguồn: đúng 1 `it.fails` (knight.test.ts "TC-M4GEAR-16-1 · BUG? PD-410"), 0 `it.skip`.
@@ -82,5 +82,21 @@ Nguồn: `Docs/qa/TC-M4GEAR.md` v1.08 (cột Loại = Tự động), code `origi
 - Độ tin cậy: Pass = các ca vitest cùng tên qua; chưa đối chiếu từng assertion với con số AC (±0,05 s, bán kính ô). Ánh xạ TC → ca dựa vào tên ca ghi trong cột "Test tự động" của TC (khớp tiền tố khi có `%s`/tham số hoá).
 - Không chạy e2e, không sửa code/test (đúng phạm vi).
 
+## 5. e2e (Helen QT-1, 2026-12-13)
+Lệnh: `playwright test <spec thăm dò tạm> -c pw.helen232.config.ts --workers=1` (cổng 5232, outputDir /tmp), 667×375 và 932×430, load 1′ ~5; code `origin/integrate/0.4.0` (d145d07). Đo qua `mapDump().gear`, `world.clock.phase`, `textures.exists`; ảnh ở /tmp/helen-gear (không commit). Config + spec tạm đã xoá.
+| Mã TC | Loại | spec / cách đo | Kết quả | Ghi chú |
+|---|---|---|---|---|
+| TC-M4GEAR-01-1 | Thủ công | regions.spec › REGION · gear_citadel (Pass) + thăm dò hook cả hai cỡ | Pass | `tiles_gear_citadel` có; 0 pageerror; 108 vạch dẫn, khu red/orange/lime; sàn lưới thoát hơi + vạch dẫn thấy bằng mắt; scrollHeight = innerHeight (không cuộn dọc) ở 667×375 và 932×430 |
+| TC-M4GEAR-01-2 | Thủ công | ảnh 932×430 + `gear.zones` | Pass (độ tin cậy TB) | vạch dẫn đủ 3 màu khu (zones = red, orange, lime). Không có ảnh mẫu `region-gear_citadel` để so ngưỡng điểm ảnh → so bằng mắt + số |
+| TC-M4GEAR-07-1 | Thủ công | `gear.bands` theo `world.time` | Pass | ban ngày [0,0,0,0,0]; hoàng hôn +5 s [1,0,0,0,0]; đêm [1,1,1,1,1] = đèn xưởng bật lần lượt theo dãy; 46 đèn; vùng sáng vàng thấy ở ảnh đêm. Bán kính 2,5 ô chỉ đo bằng mắt |
+| TC-M4GEAR-07-2 | Thủ công | `gear.beacons` (57 đèn cảnh báo) + ảnh đêm | Pass (độ tin cậy TB) | beacon bật/tắt theo `on` (mẫu đêm: 2/57 bật), chấm đỏ thấy trong vùng tối; chấm nhỏ, chưa đo `#FF4D2E` bằng điểm ảnh |
+| TC-M4GEAR-24-1 | Thủ công | đọc `tracks.ts` + `MazeScene.updateMusic` | Fail (cấu hình) · BUG-H-12 (đề xuất) | ngày 118 BPM, đêm 92 BPM, crossfade 8000 ms: khớp ~120/~90. Boss dùng track `boss` chung 120 BPM (AC ~132), không có lớp guitar GĐ2 / dây+hợp xướng GĐ3 (grep guitar/choir = 0). Chưa nghe (headless không có âm) |
+| GEAR-06 (hình) | Xem mắt | ảnh `B-crate` | OK | hộp đồng + bánh răng, công tắc sàn, cửa, mũi tên băng chuyền thấy rõ |
+| GEAR-20 (hình) | Xem mắt | `gear.quest.gates` + ảnh | OK | trước khi tới cổng `waves {total 2, next 1}`, tới cổng → `{current 1, next 2}`; chấm đợt đỏ/xám trên cổng + mũi tên cam ở lối vào |
+| GEAR-21 (hình) | Xem mắt | `gear.quest.mechs` + ảnh | Một phần · BUG-H-13 (đề xuất) | sau khi gạt: công tắc/cần chuyển lime đúng. TRƯỚC khi gạt: không thấy hình đỏ, chỉ thấy dấu "!" xanh chung đè lên ô cơ cấu (vòng đồng ló ra dưới dấu) → "đỏ→xanh" không đọc được. Bẫy tắt mờ (alpha 0,35): chỉ có logic vitest, chưa quan sát được bằng mắt → TBD · PIC Helen · lý do: ảnh chưa bắt được bẫy gắn cơ cấu ở trạng thái tắt |
+
+Tổng e2e: Pass 4 · Fail 1 (24-1, đề xuất BUG-H-12) · TBD 0 trong 5 TC; hình: GEAR-06/20 OK, GEAR-21 một phần (BUG-H-13), bẫy mờ TBD. Hồi quy regions.spec gear_citadel Pass. Nghe nhạc thật vẫn cần người (Thủ công).
+
 ## Lịch sử
+- v1.01 · 2026-12-13 · +mục 5 e2e (5 TC + hình mới) · Helen (QT-1)
 - v1.00 · 2026-12-13 · tạo, S4-QA Thành Cổ · June (QT-4)
