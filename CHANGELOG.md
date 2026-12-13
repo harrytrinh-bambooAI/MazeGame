@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Quyết định: tên người máy Thành Cổ là Ốc Vít; tia ngắm Pháo Thủ 1,0 s; phục kích hộ tống và dấu giả dùng chung mọi vùng nhưng bé không bao giờ thua.
 - Mỏ Pha Lê: sửa xe mỏ xong thì thấy xe hú còi (đèn đỏ trên xe, đèn vàng trên ray) rồi lăn bánh chạy dọc đoạn ray và đậu ở cuối; bật giảm chuyển động thì xe vẫn chạy nhưng không nảy, đèn không nháy.
 - Sửa: quái mới xuất hiện ngoài tầm nhìn ban đêm không còn hiện rõ trong chốc lát rồi mới mờ đi (lỗi BUG-H-11, rõ hơn trên máy chậm). Ghi chú thời lượng cho 2 bộ test cốt truyện và hợp đồng (chạy lâu chứ không treo).
 - Kiểm thử: chạy giao diện tự động 4 vùng (4/4 đạt) và hình Mỏ; ghi 1 lỗi nhỏ về độ mờ quái ngoài tầm nhìn.
