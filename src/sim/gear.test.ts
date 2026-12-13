@@ -169,9 +169,8 @@ describe('Lô 5 · cơ chế Thành Cổ', () => {
     expect(w.time).toBeGreaterThanOrEqual(wall.flashUntil as number);
   });
 
-  // BUG? AC-M4GEAR-14-1 "quái ngoài phòng xoay": bộ sinh vẫn đặt quái trong ô phòng xoay, kể cả trên đĩa 3×3
-  // (đo 60 seed: 29 quái trên đĩa / 119 phòng). Ô 5×5 = đĩa + hành lang vào + ngăn rương (regions.ts, phòng xoay).
-  it.fails('TC-M4GEAR-14-1 · BUG? quái không sinh trong phòng xoay (ô 5×5 quanh tâm đĩa)', () => {
+  // BUG-L5-07 đã sửa (S4-a): `difficulty.avoid` rroom 2 ô. Ô 5×5 = đĩa + hành lang vào + ngăn rương (regions.ts, phòng xoay).
+  it('TC-M4GEAR-14-1 · quái không sinh trong phòng xoay (ô 5×5 quanh tâm đĩa)', () => {
     let rooms = 0;
     for (let i = 0; i < 60; i++) {
       const g = gen(`gq-${i}`);
@@ -184,9 +183,8 @@ describe('Lô 5 · cơ chế Thành Cổ', () => {
     expect(rooms).toBeGreaterThan(0);
   });
 
-  // BUG? AC-M4GEAR-14-1 (Trung bình): nhóm 2–3 quái, mỗi nhóm 1 loại báo trước. Code: groupSize [2, 4], mỗi con chọn loại ngẫu nhiên.
-  // (Phần "bẫy và đòn quái không trùng nhịp" chưa đo — cần trace nhịp bẫy piston × đòn quái.)
-  it.fails('TC-M4GEAR-14-1 · BUG? độ khó Trung bình: mỗi nhóm 2–3 quái, cùng 1 loại', () => {
+  // BUG-L5-08 đã sửa (S4-a): groupSize [2, 3] + oneTypeGroups. "Không trùng nhịp" đo ở gearEnemies.test.ts (PD-422).
+  it('TC-M4GEAR-14-1 · độ khó Trung bình: mỗi nhóm 2–3 quái, cùng 1 loại', () => {
     for (let i = 0; i < 30; i++)
       for (const grp of groups(gen(`gq-${i}`))) {
         expect(grp.length, `seed ${i}`).toBeLessThanOrEqual(3);
@@ -194,14 +192,22 @@ describe('Lô 5 · cơ chế Thành Cổ', () => {
       }
   });
 
-  // BUG? AC-M4GEAR-14-2: bộ sinh mê cung chưa có độ khó (MazeGenOptions không có difficulty) → Khó/Rất khó không đổi phối quái.
-  it.fails('TC-M4GEAR-14-2 · BUG? Khó: Thợ luôn đi kèm Khiên; Rất khó: nhóm có Đội Trưởng (tinh anh) đi cùng Khiên', () => {
-    const genD = (seed: string, difficulty: string) =>
-      generateMaze({ id: seed, regionId: 'gear_citadel', seed, level: 35, params: REGION_MAZE_PARAMS.gear_citadel!, difficulty } as Parameters<typeof generateMaze>[0]);
+  // BUG-L5-09 đã sửa (S4-a): MazeGenOptions.difficulty + bảng gear_citadel.difficulty (hard/very_hard).
+  it('TC-M4GEAR-14-2 · Khó: Thợ luôn đi kèm Khiên; Rất khó: nhóm có Đội Trưởng (tinh anh) đi cùng Khiên', () => {
+    const genD = (seed: string, difficulty: 'hard' | 'very_hard') =>
+      generateMaze({ id: seed, regionId: 'gear_citadel', seed, level: 35, params: REGION_MAZE_PARAMS.gear_citadel!, difficulty });
     for (let i = 0; i < 30; i++) {
       for (const grp of groups(genD(`gd-${i}`, 'hard'))) if (grp.includes('tho_van_oc')) expect(grp, `hard seed ${i}`).toContain('linh_khien');
       const vh = genD(`gd-${i}`, 'very_hard');
-      expect(vh.level.spawns.some((s) => s.kind === 'enemy' && s.elite && s.enemyId === 'linh_cot'), `very_hard seed ${i}`).toBe(true);
+      const cap = vh.level.spawns.find((s) => s.kind === 'enemy' && s.elite && s.enemyId === 'linh_cot' && !s.questId);
+      expect(cap, `very_hard seed ${i}`).toBeDefined();
+      // Khiên đi trước: cùng nhóm, đứng gần lối vào hơn Đội Trưởng.
+      const hero = vh.level.spawns.find((s) => s.kind === 'hero')!;
+      const cell = (s: { tx: number; ty: number }) => `${Math.floor((s.tx - 1) / S5)},${Math.floor((s.ty - 1) / S5)}`;
+      const sh = vh.level.spawns.find((s) => s.kind === 'enemy' && s.enemyId === 'linh_khien' && cell(s) === cell(cap!));
+      expect(sh, `very_hard seed ${i}`).toBeDefined();
+      const d = (s: { tx: number; ty: number }) => Math.hypot(s.tx - hero.tx, s.ty - hero.ty);
+      expect(d(sh!), `very_hard seed ${i}`).toBeLessThanOrEqual(d(cap!));
     }
   });
 

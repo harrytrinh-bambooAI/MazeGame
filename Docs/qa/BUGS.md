@@ -1,5 +1,5 @@
 # BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
-Phiên bản: v1.09 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1)
+Phiên bản: v1.10 · 2026-12-13 · Anna (QT-2); gộp Ben (TL-1)
 
 Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
 
@@ -94,12 +94,12 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 | BUG-L5-01 | Low | Chưa làm | Chưa có hộp đẩy trên băng chuyền tới công tắc đè mở cửa (conveyor.ts chỉ đẩy anh hùng) | TC-M4GEAR-06-3 (gear.test.ts) | test tự động Lô 5 · Mason | Backlog US |
 | BUG-L5-02 | Low | Chưa làm | Bản đồ nhỏ chưa chớp vàng 2,0 s đoạn tường vừa đổi chỗ | TC-M4GEAR-08-1 (gear.test.ts) | test tự động Lô 5 · Mason | Backlog US |
 | BUG-L5-03 | Low | Chưa làm | Bản đồ nhỏ chưa trả đoạn tường về màu thường sau 2,0 s (cùng gốc 08-1) | TC-M4GEAR-08-2 (gear.test.ts) | test tự động Lô 5 · Mason | Backlog US |
-| BUG-L5-04 | Low | Chưa làm | Chưa có quái Lính Chốt Búa ở Thành Cổ (búa 4 khung, ô cam 2×2) | TC-M4GEAR-09-2 (gearEnemies.test.ts) | test tự động Lô 5 · Mason | Backlog US |
-| BUG-L5-05 | Medium | Lỗi code | Lính Khiên xoay mặt tức thì theo Bé, AC: quay chậm; Bé không vòng ra sau được nên cơ chế khiên mất ý nghĩa | TC-M4GEAR-11-1 (gearEnemies.test.ts) | test tự động Lô 5 · Mason | Mở · Dev |
-| BUG-L5-06 | Low | Lệch AC | Choáng lúc Đội Trưởng nạp cưa không ngắt đòn (code giữ đòn đã báo, có chủ ý): sửa game hay sửa AC | TC-M4GEAR-13-2 (gearEnemies.test.ts) | test tự động Lô 5 · Mason | Mở · cần PD |
-| BUG-L5-07 | Medium | Lỗi code | Bộ sinh vẫn đặt quái trong phòng xoay (đo 60 seed: 29 quái trên đĩa / 119 phòng), AC: không sinh quái ở đó | TC-M4GEAR-14-1 (gear.test.ts) | test tự động Lô 5 · Mason | Mở · Dev |
-| BUG-L5-08 | Low | Lỗi code | Độ khó Trung bình: nhóm quái 2–4 con lẫn loại (groupSize [2,4]); AC: 2–3 con cùng 1 loại | TC-M4GEAR-14-1 (gear.test.ts) | test tự động Lô 5 · Mason | Mở · Dev |
-| BUG-L5-09 | Low | Chưa làm | Bộ sinh mê cung chưa có độ khó (MazeGenOptions không có difficulty) nên Khó/Rất khó không đổi phối quái | TC-M4GEAR-14-2 (gear.test.ts) | test tự động Lô 5 · Mason | Backlog US |
+| BUG-L5-04 | Low | Chưa làm | Chưa có quái Lính Chốt Búa ở Thành Cổ (búa 4 khung, ô cam 2×2) | TC-M4GEAR-09-2 (gearEnemies.test.ts) | test tự động Lô 5 · Mason | Đã sửa, chờ QA (S4-a, Mason: Lính Chốt Búa `linh_chot_bua` (hammer)) |
+| BUG-L5-05 | Medium | Lỗi code | Lính Khiên xoay mặt tức thì theo Bé, AC: quay chậm; Bé không vòng ra sau được nên cơ chế khiên mất ý nghĩa | TC-M4GEAR-11-1 (gearEnemies.test.ts) | test tự động Lô 5 · Mason | Đã sửa, chờ QA (S4-a, Mason: Khiên quay 90°/s, chỉ húc khi Bé ở trước mặt) |
+| BUG-L5-06 | Low | Lệch AC | Choáng lúc Đội Trưởng nạp cưa không ngắt đòn (code giữ đòn đã báo, có chủ ý): sửa game hay sửa AC | TC-M4GEAR-13-2 (gearEnemies.test.ts) | test tự động Lô 5 · Mason | Đã sửa, chờ QA (S4-a, Mason: choáng/trói lúc nạp → ngắt đòn (`saw_break`)) |
+| BUG-L5-07 | Medium | Lỗi code | Bộ sinh vẫn đặt quái trong phòng xoay (đo 60 seed: 29 quái trên đĩa / 119 phòng), AC: không sinh quái ở đó | TC-M4GEAR-14-1 (gear.test.ts) | test tự động Lô 5 · Mason | Đã sửa, chờ QA (S4-a, Mason: `difficulty.avoid` rroom 2 ô (lọc sau khi xáo, rng giữ nguyên)) |
+| BUG-L5-08 | Low | Lỗi code | Độ khó Trung bình: nhóm quái 2–4 con lẫn loại (groupSize [2,4]); AC: 2–3 con cùng 1 loại | TC-M4GEAR-14-1 (gear.test.ts) | test tự động Lô 5 · Mason | Đã sửa, chờ QA (S4-a, Mason: groupSize [2, 3] + nhóm 1 loại) |
+| BUG-L5-09 | Low | Chưa làm | Bộ sinh mê cung chưa có độ khó (MazeGenOptions không có difficulty) nên Khó/Rất khó không đổi phối quái | TC-M4GEAR-14-2 (gear.test.ts) | test tự động Lô 5 · Mason | Đã sửa, chờ QA (S4-a, Mason: `MazeGenOptions.difficulty` + bảng Khó/Rất khó) |
 
 ## 7. Lô 4 test tự động (nguồn: test tự động Lô 4 · Sven, nhánh origin/integrate/0.4.0)
 
@@ -156,6 +156,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.10 | 2026-12-13 | S4-a: BUG-L5-04..09 → Đã sửa, chờ QA | Mason (FE-3) |
 | v1.09 | 2026-12-13 | S3-b: BUG-L4-02, BUG-L4-03 → Đã sửa, chờ QA | Sven (FE-4) |
 | v1.08 | 2026-12-13 | Gộp S3-a: giữ trạng thái S2-c + S3-a | Ben (TL-1) |
 | v1.07 | 2026-12-13 | Gộp S2-c: BUG-L2-09 Đã sửa, giữ trạng thái S2-a/S2-b | Ben (TL-1) |

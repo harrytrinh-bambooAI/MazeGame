@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Thành Cổ Bánh Răng: thêm Lính Chốt Búa (giơ búa báo ô cam 2×2, đập xong búa cắm đất đứng yên cho bé đánh); Pháo Thủ chiếu tia ngắm đỏ rồi bắn 3 đinh tán bay chậm; Khiên Bánh Răng quay theo bé chậm, đập khiên xong van hơi sau lưng sáng cam; Đội Trưởng Dây Cót mở giáp ngực khi nạp cưa, bị choáng lúc nạp thì mất đòn. Quái đi nhóm 2–3 con cùng loại, không đứng trong phòng xoay, không ra đòn cùng lúc với bẫy gần bé (lệch ít nhất 1 giây); Khó có Thợ đi kèm Khiên, Rất khó có Đội Trưởng với Khiên đi trước.
 - Đầm Lầy Sương: hạ Nấm Lò Phản Ứng thì sương tím tan thành đốm sáng, nấm đổi màu xanh lá dịu, cầu giữa đảo tự nối thẳng ra lối thoát; về làng có nấm "Trạm lọc" ở lại lọc sương. Dải Lốc Bào Tử giữ kiểu nhảy từng bước 45° có vệt cam báo trước.
 - Lâu Đài Nhật Nguyệt: cờ vàng kim cắm dọc chân tường đá trắng; đi dưới cầu tầng trên thì mặt cầu mờ đi nhanh (kể cả khi bạn cùng đội ở dưới) để luôn thấy nhân vật; ban đêm quái khuất tối ở gần chỉ hiện hai chấm mắt đỏ mờ, đài trăng tỏa quầng xanh 2 ô, vùng cam báo đòn vẫn luôn hiện.
 - Quyết định: lối ván ở Đầm Lầy rộng 1–2 ô cho bé dễ né; gai đá chỉ cản quái; máy khoan quay khi dãy đèn còn sáng.

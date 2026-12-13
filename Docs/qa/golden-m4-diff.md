@@ -1,4 +1,4 @@
-Phiên bản: v1.05 · 2026-12-13
+Phiên bản: v1.06 · 2026-12-13
 
 # Báo cáo khác biệt golden M4 (PD-418)
 
@@ -85,9 +85,110 @@ Lý do / story đã duyệt / Ben soát / dòng PD: S4-d Will (FE-1) · US-M4GEA
 
 Lý do / story đã duyệt / Ben soát / dòng PD: S3-b (Sven) US-M4SWAMP-18 — hạ nấm thì "cầu tiếp theo tự nối": 3 ô nước giữa 2 đoạn cầu thành sàn (1 sự kiện `bossFx` `bridge_next` mới, +1), bé đi thẳng ra lối thoát nên nhịp tới lối thoát đổi (`exitReached` 166 → 161, lệch 3 mốc cuối từ mốc 57 — sau khi hạ boss); trước khi hạ boss không đổi gì · Ben soát: ĐẠT 13/12 (Ben TL-1) — chạy lại kịch bản trên code đã gộp: `bossDefeated` + `bridge_next` cùng tick 8593 (mốc 57 = mốc lệch đầu tiên), 57 mốc trước trùng y hệt; `ticks` giữ nguyên, chỉ `bossFx` +1 và `exitReached` đổi; mushroom.ts chỉ thêm `onDefeated` (nối ô nước giữa 2 đoạn cầu, không rng) + sương tắt khi boss đã hạ; lock + scenarios.ts 0 diff, 31 kịch bản còn lại y hệt · dòng PD: PD-437
 
+## 2026-12-13 20:08 · golden:update-m4 citadel-gen-mage-bot citadel-gen-guardian-bot citadel-story-escort-bot
+
+- `citadel-gen-mage-bot`: 18 trường đổi
+  - hashes: 36 mốc → 36 mốc, lệch 36 mốc, đầu tiên mốc 0
+  - final: c1fba5be → 769d0478
+  - summary.events.blocked: 1 → 5
+  - summary.events.enemyAttack: 14 → 8
+  - summary.events.enemyDefeated: 18 → 17
+  - summary.events.enemyFx: 3 → 7
+  - summary.events.enemyHit: 54 → 60
+  - summary.events.heroAttack: 43 → 56
+  - summary.events.heroShot: 56 → 69
+  - summary.events.heroShotGone: 55 → 69
+  - summary.events.heroStep: 237 → 235
+  - summary.events.projectileFired: 26 → 7
+  - summary.events.projectileGone: 26 → 7
+  - summary.events.safeEntered: 1 → 2
+  - summary.events.skillCast: 13 → 14
+  - summary.events.strike: 17 → 16
+  - summary.events.telegraph: 36 → 27
+  - summary.events.wallShift: 820 → 822
+- `citadel-gen-guardian-bot`: 21 trường đổi
+  - hashes: 36 mốc → 36 mốc, lệch 36 mốc, đầu tiên mốc 0
+  - final: 18fdd0a1 → aa8413a1
+  - summary.events.enemyAttack: 46 → 26
+  - summary.events.enemyDefeated: 32 → 13
+  - summary.events.enemyFx: 33 → 30
+  - summary.events.enemyHit: 103 → 50
+  - summary.events.heroAttack: 124 → 69
+  - summary.events.heroBlock: 23 → 6
+  - summary.events.heroHurt: 10 → 7
+  - summary.events.heroShot: 13 → 3
+  - summary.events.heroShotGone: 13 → 3
+  - summary.events.heroStep: 205 → 238
+  - summary.events.keyTaken: 1 → -
+  - summary.events.projectileFired: 69 → 48
+  - summary.events.projectileGone: 67 → 48
+  - summary.events.safeEntered: 1 → 3
+  - summary.events.shieldOn: 14 → 12
+  - summary.events.skillCast: 14 → 12
+  - summary.events.strike: 34 → 32
+  - summary.events.telegraph: 92 → 67
+  - summary.events.wallShift: 1089 → 1079
+- `citadel-story-escort-bot`: 19 trường đổi
+  - hashes: 48 mốc → 48 mốc, lệch 48 mốc, đầu tiên mốc 0
+  - final: 6fa01c1f → d7242e65
+  - summary.events.bossFx: 2 → 5
+  - summary.events.enemyAttack: 27 → 10
+  - summary.events.enemyDefeated: 20 → 6
+  - summary.events.enemyFx: 31 → 15
+  - summary.events.enemyHit: 71 → 22
+  - summary.events.heroAttack: 78 → 26
+  - summary.events.heroBlock: 12 → 2
+  - summary.events.heroHurt: 11 → 2
+  - summary.events.heroShot: 5 → 1
+  - summary.events.heroShotGone: 5 → 1
+  - summary.events.heroStep: 361 → 408
+  - summary.events.projectileFired: 17 → 11
+  - summary.events.projectileGone: 17 → 11
+  - summary.events.shieldOn: 10 → 4
+  - summary.events.skillCast: 11 → 5
+  - summary.events.strike: 41 → 40
+  - summary.events.telegraph: 80 → 59
+
+Lý do / story đã duyệt / Ben soát / dòng PD: S4-a Mason (FE-3) · US-M4GEAR-09/10/11/13/14 — bộ sinh Thành Cổ đổi phối quái (nhóm 2–3 cùng 1 loại, thêm Lính Chốt Búa vào bảng trọng số, không đặt quái trong phòng xoay; số lần gọi rng giữ nguyên nên bẫy/rương không đổi chỗ) + hành vi quái mới (Khiên quay chậm 90°/s, búa 2×2, quái lệch nhịp bẫy ≥ 1,0 s PD-422) → quái gặp và đòn khác từ mốc 0; frozen-guard xanh, boss-citadel và 29 kịch bản còn lại y hệt · Ben soát: _(chờ)_ · dòng PD: _(chờ Ben)_
+
+## 2026-12-13 20:36 · golden:update-m4 citadel-gen-mage-bot citadel-gen-guardian-bot
+
+- `citadel-gen-mage-bot`: 14 trường đổi
+  - hashes: 36 mốc → 36 mốc, lệch 28 mốc, đầu tiên mốc 8
+  - final: 769d0478 → e8b59bfd
+  - summary.events.enemyAttack: 8 → 10
+  - summary.events.enemyDefeated: 17 → 16
+  - summary.events.enemyFx: 7 → 11
+  - summary.events.heroAttack: 56 → 55
+  - summary.events.heroHurt: 5 → 7
+  - summary.events.heroShot: 69 → 70
+  - summary.events.heroShotGone: 69 → 70
+  - summary.events.heroStep: 235 → 234
+  - summary.events.projectileFired: 7 → 9
+  - summary.events.projectileGone: 7 → 9
+  - summary.events.skillCast: 14 → 15
+  - summary.events.strike: 16 → 13
+- `citadel-gen-guardian-bot`: 13 trường đổi
+  - hashes: 36 mốc → 36 mốc, lệch 5 mốc, đầu tiên mốc 31
+  - final: aa8413a1 → 6b2860d0
+  - summary.events.blocked: - → 1
+  - summary.events.enemyAttack: 26 → 28
+  - summary.events.enemyFx: 30 → 29
+  - summary.events.enemyHit: 50 → 52
+  - summary.events.heroAttack: 69 → 72
+  - summary.events.heroBlock: 6 → 7
+  - summary.events.heroHurt: 7 → 6
+  - summary.events.heroShot: 3 → 4
+  - summary.events.heroStep: 238 → 235
+  - summary.events.telegraph: 67 → 70
+  - summary.events.wallShift: 1079 → 1081
+
+Lý do / story đã duyệt / Ben soát / dòng PD: S4-a Mason (FE-3) · lần 2 (thay số của mục 20:08 cho 2 kịch bản gen; citadel-story-escort-bot giữ mục 20:08) — sửa Khiên Bánh Răng kẹt (khiên hướng về Bé khi đuổi, húc tại chỗ khi Bé đứng chạm khiên) sau khi bot mage enemyAttacks.test kẹt 15 phút · Ben soát: _(chờ)_ · dòng PD: _(chờ Ben)_
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.06 | 2026-12-13 | + mục citadel ×3 rồi ×2 lần 2 (S4-a quái Thành Cổ GEAR-09/10/11/13/14) | Mason (FE-3) |
 | v1.05 | 2026-12-13 | Gộp S3-b: điền "Ben soát" + PD-437 cho mục boss-swamp-mage | Ben (TL-1) |
 | v1.04 | 2026-12-13 | Mục S3-b boss-swamp-mage (cầu tiếp theo tự nối, SWAMP-18) | Sven (FE-4) |
 | v1.03 | 2026-12-13 | Gộp S4-d: điền "Ben soát" + PD-436 cho mục citadel | Ben (TL-1) |
