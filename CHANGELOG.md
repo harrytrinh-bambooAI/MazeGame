@@ -5,6 +5,13 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Hook thử nghiệm mới (chỉ bản dev/test, tách khỏi gói phát hành): `load` vào thẳng màn theo nghề + hạt giống, `trace`/`traceDump`, `mapDump`, `bossHp`; tài liệu `Docs/qa/TRACE.md`.
 - Công cụ kiểm thử: trace từng tick (vị trí + vòng va chạm của anh hùng, quái, boss, đạn, vùng) và sự kiện ra tệp JSONL, chạy không cần màn hình; `tools/trace-check.mjs` tự kiểm lấn tường, đạn xuyên tường, đòn quá tầm, báo trước quá ngắn. Bất tử (god) không còn để bé ngã.
+- Tài liệu: sửa tiêu chí nghiệm thu theo quyết định PO (thời gian báo trước của quái, độ Khó, boss đặt lại khi cả đội ngã, đòn rơi xuống chân).
+- Tài liệu: 20 test case cho xe mỏ tốc hành.
+- Tài liệu: PO chốt 6 điểm mở sau vòng test (khiên không đỡ đòn rơi chân, boss không hạ bé quá nửa máu một đòn, sửa AC theo game…).
+- Kiểm thử: test nghề Xạ thủ qua log (18 bản ghi, 143 test case: 79 đạt, 0 lỗi) + 1 lỗi nhỏ của công cụ test.
+- Kiểm thử: test giao diện điều khiển cảm ứng, chơi chung LAN 3 máy và 3 loại đua (đạt, 4 lỗi nhỏ) + bảng tổng hợp mọi lỗi đã tìm.
+- Kiểm thử: test nghề Pháp sư qua log (87 bản ghi, 115 test case: 62 đạt, 0 lỗi) + 3 lỗi nhỏ của công cụ test.
+- Kiểm thử: test nghề Hộ vệ qua log (52 bản ghi, 190 test case: 98 đạt, 3 lỗi) + 4 lỗi mới.
 - Kiểm thử: vòng test giao diện nghề Pháp sư qua 6 map (sổ quan sát + 4 lỗi nhỏ; tái hiện lỗi của nghề Xạ thủ).
 - Kiểm thử: vòng test giao diện nghề Hộ vệ qua 6 map (sổ quan sát + 3 lỗi, không lỗi chặn).
 - Kiểm thử: vòng test giao diện nghề Xạ thủ qua 6 map (sổ quan sát + 6 lỗi, không lỗi chặn).

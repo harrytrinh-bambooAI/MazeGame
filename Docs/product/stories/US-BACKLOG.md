@@ -1,5 +1,5 @@
 # US-BACKLOG · Toàn game trừ nội dung Vùng 2–5 (M4)
-Phiên bản: v1.00 · 2026-12-13 · Mia (PO-1)
+Phiên bản: v1.01 · 2026-12-13 · Celine (BA-1)
 
 Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / Epic E15 (xem `US-M4.md`). Không có AC, không có TC (viết ở pha sau). Quy ước: `README.md` cùng thư mục.
 
@@ -276,7 +276,7 @@ Nguồn: PLAN §3 E11; Input §21.1 SKILL-01
 | US-CLASS-03 | Là Bé, tôi muốn chơi Pháp sư (gậy, quyền trượng) dùng mana để có lối đánh phép. | Xong | `src/sim/hero.ts`; `src/content/data/weaponTypes.json`; test `src/sim/classes.test.ts` | PLAN §3 E11 |
 | US-CLASS-04 | Là Bé, tôi muốn đạn đánh xa không xuyên tường để không bị bắn từ chỗ không thấy. | Xong | `src/sim/hero.ts`; test `src/sim/classes.test.ts`; test `src/sim/projectiles.test.ts` | PLAN §3 E11 |
 | US-CLASS-05 | Là Bé, tôi muốn quy tắc 1 tay/2 tay và khiên tự cất khi cầm vũ khí 2 tay để không bị lỗi đồ. | Xong | `src/domain/items/equipment.ts`; test `src/domain/items/items.test.ts`; test `src/sim/heroGear.test.ts` | PLAN §3 E11 |
-| US-CLASS-06 | Là Bé, tôi muốn cầm khiên thì tự đỡ đòn trực diện (đòn sau lưng thì không) để có cảm giác phòng thủ. | Xong | `src/sim/hero.ts`; test `src/sim/classes.test.ts` | PLAN §3 E11 |
+| US-CLASS-06 | Là Bé, tôi muốn cầm khiên thì tự đỡ đòn trực diện (đòn sau lưng thì không) để có cảm giác phòng thủ. | Xong | `src/sim/hero.ts`; test `src/sim/classes.test.ts` | PLAN §3 E11; ngoại lệ có chủ ý: đòn rơi xuống chân (Nấm Phun Bào Tử, Nấm Lao Sương, Long Giáp) không được khiên đỡ, bắt buộc có vòng cam báo trước dưới chân (PD-401) |
 | US-CLASS-07 | Là Bé, tôi muốn cả ba nghề qua được tuyến chính Vùng 1 bằng bot để mọi nghề đều công bằng. | Xong | `src/sim/bot.ts`; test `tests/e2e/m3.spec.ts`; test `src/sim/classes.test.ts` | PLAN §3 E11 |
 | US-CLASS-08 | Là Bé, tôi muốn đồ khởi đầu theo nghề để vào game là chơi được ngay. | Xong | `src/domain/testing/heroes.ts`; `src/domain/character/character.ts`; test `src/domain/character/character.test.ts` | PROGRESS "Trạng thái Epic" E11 |
 
@@ -592,4 +592,5 @@ Nguồn: Docs/design-art/RENDER3D.md §1–9; CHANGELOG 0.2.0
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-13 | US-CLASS-06: ghi ngoại lệ đòn rơi xuống chân không được khiên đỡ, theo PD-401 | Celine (BA-1) |
 | v1.00 | 2026-12-13 | Tạo backlog US toàn game trừ M4, không AC/TC | Mia (PO-1) |

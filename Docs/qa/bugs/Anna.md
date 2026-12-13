@@ -1,5 +1,5 @@
 # Bug · Anna (QT-2) · P6A Xạ thủ 6 map
-Phiên bản: v1.00 · 2026-12-13 · Anna (QT-2)
+Phiên bản: v1.01 · 2026-12-13 · Anna (QT-2)
 
 Khuôn: `BUG-A-nn | TC | map | nghề | bước | mong đợi | thực tế | ảnh | mức`. Ảnh ở `test-results-p6a-anna/` (từ `Docs/qa/bugs/` là `../../../test-results-p6a-anna/`).
 
@@ -11,8 +11,10 @@ Khuôn: `BUG-A-nn | TC | map | nghề | bước | mong đợi | thực tế | �
 | BUG-A-04 | TC-M4CASTLE-01-1 | Lâu Đài | Xạ thủ | Vào mê cung, chụp 667×375 | Kim cương vàng khảm mỗi 3 ô | Kim cương cách nhau ~43 px = 1 ô (camera zoom 1,3, tỉ lệ màn 0,52) trên mọi ô; chưa thấy nhịp 3 ô | tc-sun_moon_castle-667x375-day.png | nhỏ (cần Designer xác nhận kỳ vọng) |
 | BUG-A-05 | TC-M4GEAR-01-2 | Thành Cổ | Xạ thủ | Lấy mẫu 8 điểm trên map, chụp | Vạch dẫn có ≥ 3 màu khu (đỏ, cam, lime) | Chủ yếu vạch cam/vàng và băng chuyền vàng; không thấy lime/đỏ ở 8 điểm; sàn một số khu xám-xanh | zones-gear-montage.png, tc-gear_citadel-932x430-conveyor-a.png | nhỏ |
 | BUG-A-06 | (HUD mục tiêu) | Mỏ, Đầm, Thành Cổ, Lâu Đài | Xạ thủ | Mở màn, đọc khung "MỤC TIÊU" | Nội dung theo vùng (kiểu chìa của vùng) | Câu "Tìm chìa khóa hình lá mở cổng · còn N cửa" y hệt ở mọi vùng (kể cả Mỏ/Thành/Lâu Đài); chữ "hình lá" chỉ đúng với Rừng nếu chìa vùng khác khác hình | tc-gear_citadel-667x375-day.png, tc-sun_moon_castle-667x375-day.png | nhỏ |
+| BUG-A-07 | (công cụ trace-check) | Mỏ Pha Lê | Xạ thủ | `gen:crystal_mine:a1`/`a2`, bot hết màn, trace-check | trace-check ĐẠT khi bé đi qua cửa pha lê đã mở | trace-check báo LỖI "lấn tường" (a1: 28 điểm, từ t=3872, ô (30,15); a2: 67 điểm, từ t=3032, ô (8,12)). Đúng ô `cdoor1`: `mapDump` ghi `#` (cửa đóng lúc đầu) và trace không có sự kiện mở cửa pha lê (chỉ có `door` cho cửa khóa), nên cửa pha lê đã mở (sàn) vẫn bị coi là tường. Không phải lỗi game: `crystal.ts` đổi ô thành sàn khi bé giẫm công tắc. a3 (cửa ở ô (18,32), bé không qua) ĐẠT | trace-out/anna/gen_crystal_mine_a1-ranger-a1.jsonl t=3872; trace-out/anna/gen_crystal_mine_a2-ranger-a2.jsonl t=3032 | nhỏ (cho Will: thêm sự kiện `cdoor` mở, hoặc trace-check bỏ qua ô `cdoor`) |
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-13 | P6B: +BUG-A-07 (trace-check coi cửa pha lê đã mở là tường); cập nhật A-02/A-03 xem P6B-XaThu.md (không đổi dòng cũ) | Anna (QT-2) |
 | v1.00 | 2026-12-13 | Bản đầu, 6 lỗi (1 nên sửa × 2, 4 nhỏ) | Anna (QT-2) |
