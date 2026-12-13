@@ -8,7 +8,7 @@ import { Bot } from './bot';
 import { Enemy } from './enemy';
 import { MIN_TELEGRAPH_MS } from './enemyAttacks';
 import { resolveLevel } from './resolveLevel';
-import { Grid } from './grid';
+import { Grid, Tile } from './grid';
 import { World } from './world';
 
 const content = getContent();
@@ -145,6 +145,327 @@ describe('đòn riêng quái vùng 2–5', () => {
     w.hitEnemy(elite, 50, w.hero.pos, 0, 0);
     expect(elite.hp).toBe(hp);
     expect(elite.cdMul).toBeLessThan(1);
+  });
+});
+
+// ---------------------------------------------------------------- Lô 3 (Docs/qa/AUTOMATION-PLAN.md): đòn quái báo trước Mỏ + Đầm
+// Số theo AC-M4.md v1.02 (PD-403: Tinh Thể báo 1,0 s; Nấm Búa Thép = Nấm Lao Sương báo 1,2 s / nghỉ 2,0 s / bán kính 1,2 ô).
+// `it.fails` + BUG? = game chưa khớp AC (không sửa game ở đây).
+
+type Ev = ReturnType<World['drainEvents']>[number];
+const FRAME = 1000 / 60;
+
+/** Chạy tới khi `stop` đúng (hoặc hết `ms`); trả mọi sự kiện kèm thời điểm. */
+function runUntil(w: World, ms: number, stop: (ev: Ev) => boolean = () => false): { ev: Ev; t: number }[] {
+  const out: { ev: Ev; t: number }[] = [];
+  for (let t = 0; t < ms; t += FRAME) {
+    w.step(STILL);
+    let done = false;
+    for (const ev of w.drainEvents()) {
+      out.push({ ev, t: w.time });
+      done ||= stop(ev);
+    }
+    if (done) break;
+  }
+  return out;
+}
+
+const isAttackOf = (e: Enemy) => (ev: Ev) => ev.type === 'enemyAttack' && ev.uid === e.uid;
+
+/** Tinh anh (2,2× máu) đặt cách người chơi 4 ô, đã ≤ 50% máu → bước kế tiếp biến hình. */
+function eliteAtHalf(w: World, id: string): Enemy {
+  const elite = new Enemy(99, 'elite', content.enemies.get(id)!, 20, { x: w.hero.pos.x + 256, y: w.hero.pos.y }, true);
+  elite.aggro = true;
+  w.enemies.push(elite);
+  elite.hp = Math.floor(elite.maxHp * 0.45);
+  return elite;
+}
+
+/** Tinh Thể cách Bé đúng 5 ô cùng hàng, trên khoảng sàn trống (5 ô ngang × ±2 hàng) để đo quạt mảnh. */
+function openShooter(w: World): Enemy {
+  const free = (x: number, y: number) => !w.grid.isSolid(x, y);
+  for (let y = 2; y < w.grid.h - 2; y++)
+    for (let x = 1; x < w.grid.w - 7; x++) {
+      let ok = true;
+      for (let dx = -1; dx <= 6 && ok; dx++) for (let dy = -2; dy <= 2 && ok; dy++) ok = free(x + dx, y + dy);
+      if (!ok) continue;
+      w.hero.pos = { x: x * 64 + 32, y: y * 64 + 32 };
+      w.hero.prev = { ...w.hero.pos };
+      const e = w.spawnEnemy('tinh_the', x + 5, y);
+      e.aggro = true;
+      return e;
+    }
+  throw new Error('không có khoảng sàn trống');
+}
+
+describe('Lô 3 · đòn quái báo trước Mỏ + Đầm', () => {
+  it('TC-M4MINE-08-2: Golem Đấm Thạch nện xong cắm đất bất động đúng 1,0 s, đánh trúng bình thường', () => {
+    const w = yard('crystal_mine');
+    const e = spawnNear(w, 'golem_dam', 1);
+    runUntil(w, 6000, isAttackOf(e));
+    expect(e.state).toBe('recover');
+    const t0 = w.time;
+    const pos = { ...e.pos };
+    while (e.state === 'recover' && w.time - t0 < 3000) {
+      w.step(STILL);
+      w.drainEvents();
+      if (e.state === 'recover') expect(e.pos).toEqual(pos); // bất động suốt lúc cắm đất
+    }
+    expect(w.time - t0).toBeGreaterThanOrEqual(1000 - FRAME);
+    expect(w.time - t0).toBeLessThanOrEqual(1000 + FRAME);
+    // Đánh ngay sau cú nện: sát thương tính bình thường (> 0, không bị chặn).
+    const w2 = yard('crystal_mine');
+    const e2 = spawnNear(w2, 'golem_dam', 1);
+    runUntil(w2, 6000, isAttackOf(e2));
+    expect(e2.state).toBe('recover');
+    const hp = e2.hp;
+    w2.hitEnemy(e2, 60, w2.hero.pos, 0, 0);
+    const evs = w2.drainEvents();
+    expect(evs.some((ev) => ev.type === 'blocked')).toBe(false);
+    expect(e2.hp).toBeLessThan(hp);
+  });
+
+  it('TC-M4MINE-09-1: Tinh Thể chiếu 3 đường ngắm 1,0 s (±0,05) rồi phóng 3 mảnh theo quạt hẹp', () => {
+    const w = yard('crystal_mine');
+    const e = openShooter(w);
+    const evs = runUntil(w, 8000, isAttackOf(e));
+    const lanes = evs.filter((x) => x.ev.type === 'telegraph' && x.ev.uid === e.uid);
+    expect(lanes.length).toBe(3);
+    for (const l of lanes) {
+      const ev = l.ev as Extract<Ev, { type: 'telegraph' }>;
+      expect(ev.shape.type).toBe('lane');
+      expect(ev.durationMs).toBeGreaterThanOrEqual(950);
+      expect(ev.durationMs).toBeLessThanOrEqual(1050);
+      expect(ev.durationMs).toBeGreaterThanOrEqual(MIN_TELEGRAPH_MS);
+    }
+    const fireAt = evs[evs.length - 1]!.t;
+    expect(fireAt - lanes[0]!.t).toBeGreaterThanOrEqual(950 - FRAME);
+    expect(fireAt - lanes[0]!.t).toBeLessThanOrEqual(1050 + FRAME);
+    // 3 mảnh cùng lúc, quạt hẹp (lệch nhau ≤ 20°).
+    const shards = w.projectiles.filter((p) => p.ownerUid === e.uid);
+    expect(shards.length).toBe(3);
+    const ang = shards.map((p) => (Math.atan2(p.vel.y, p.vel.x) * 180) / Math.PI).sort((a, b) => a - b);
+    const spread = (x: number) => ((x % 360) + 540) % 360 - 180;
+    expect(Math.abs(spread(ang[2]! - ang[0]!))).toBeLessThanOrEqual(40);
+    expect(Math.abs(spread(ang[1]! - ang[0]!))).toBeGreaterThan(5);
+  });
+
+  it('TC-M4MINE-09-2: mảnh pha lê không xuyên tường (cột chắn giữa quái và Bé)', () => {
+    const w = yard('crystal_mine');
+    const e = openShooter(w);
+    const lanes = runUntil(w, 8000, (ev) => ev.type === 'telegraph' && ev.uid === e.uid);
+    expect(lanes.length).toBeGreaterThan(0);
+    w.drainEvents();
+    // Dựng cột đá cách quái 2 ô trên cả 3 đường ngắm (quạt ±16°).
+    const base = Math.atan2(w.hero.pos.y - e.pos.y, w.hero.pos.x - e.pos.x);
+    for (const deg of [-20, -16, -8, 0, 8, 16, 20]) {
+      const a = base + (deg * Math.PI) / 180;
+      const tx = Grid.tileOf(e.pos.x + Math.cos(a) * 64 * 2);
+      const ty = Grid.tileOf(e.pos.y + Math.sin(a) * 64 * 2);
+      w.grid.set(tx, ty, Tile.Wall);
+    }
+    const evs = runUntil(w, 2500);
+    expect(evs.some((x) => x.ev.type === 'projectileFired')).toBe(true);
+    const gone = evs.filter((x) => x.ev.type === 'projectileGone').map((x) => x.ev as Extract<Ev, { type: 'projectileGone' }>);
+    expect(gone.length).toBeGreaterThanOrEqual(3);
+    for (const g of gone) {
+      expect(g.hitHero).toBe(false);
+      expect(Math.hypot(g.x - e.pos.x, g.y - e.pos.y)).toBeLessThan(64 * 3); // vỡ ở cột, không bay qua
+    }
+    expect(evs.some((x) => x.ev.type === 'heroHurt')).toBe(false);
+  });
+
+  it('TC-M4MINE-09-2: Bé đứng giữa 2 đường ngắm thì 3 mảnh bay sượt qua, không trúng', () => {
+    const w = yard('crystal_mine');
+    const e = openShooter(w);
+    runUntil(w, 8000, (ev) => ev.type === 'telegraph' && ev.uid === e.uid);
+    w.drainEvents();
+    // Lùi vào khe giữa đường giữa và đường lệch 16° (xoay 8° quanh quái, giữ khoảng cách).
+    const d = Math.hypot(w.hero.pos.x - e.pos.x, w.hero.pos.y - e.pos.y);
+    const a = Math.atan2(w.hero.pos.y - e.pos.y, w.hero.pos.x - e.pos.x) + (8 * Math.PI) / 180;
+    const spot = { x: e.pos.x + Math.cos(a) * d, y: e.pos.y + Math.sin(a) * d };
+    expect(w.grid.isSolid(Grid.tileOf(spot.x), Grid.tileOf(spot.y))).toBe(false);
+    w.hero.pos = { ...spot };
+    w.hero.prev = { ...spot };
+    const evs = runUntil(w, 2400);
+    expect(evs.filter((x) => x.ev.type === 'projectileFired').length).toBe(3);
+    expect(evs.some((x) => x.ev.type === 'heroHurt')).toBe(false);
+  });
+
+  it('TC-M4MINE-12-1: tinh anh Mỏ biến hình bất tử, xong biến hình lộ lõi (đánh trúng)', () => {
+    const w = yard('crystal_mine');
+    const elite = eliteAtHalf(w, 'golem_dam');
+    w.step(STILL);
+    expect(elite.state).toBe('transform');
+    const hp = elite.hp;
+    w.hitEnemy(elite, 60, w.hero.pos, 0, 0);
+    expect(elite.hp).toBe(hp); // bất tử lúc biến hình
+    while (elite.state === 'transform') w.step(STILL);
+    w.drainEvents();
+    w.hitEnemy(elite, 60, w.hero.pos, 0, 0);
+    expect(elite.hp).toBeLessThan(hp); // lõi lộ: trúng đòn
+  });
+
+  // BUG? AC-M4MINE-12-1 "tách 4 mảnh vỏ": sim chỉ có sự kiện biến hình chung `transform`, chưa có 4 mảnh vỏ (AC ghi "hiện mới có biến hình tinh anh chung").
+  it.fails('TC-M4MINE-12-1: Golem Thạch Anh Tím biến hình tách 4 mảnh vỏ (BUG? chưa có trong sim)', () => {
+    const w = yard('crystal_mine');
+    const elite = eliteAtHalf(w, 'golem_dam');
+    const evs = runUntil(w, 1500);
+    const shells = evs.filter((x) => x.ev.type === 'enemyFx' && x.ev.uid === elite.uid && /shell/.test(x.ev.fx));
+    expect(shells.length).toBe(4);
+  });
+
+  // BUG? AC-M4MINE-12-2: sau biến hình nạp 1,0 s → chuỗi ô cam + hàng gai đứng 3,0 s chặn đạn. Sim chưa có đòn gai (chỉ biến hình chung).
+  it.fails('TC-M4MINE-12-2: sau biến hình nạp 1,0 s rồi mọc hàng gai 3,0 s chặn đạn (BUG? chưa có trong sim)', () => {
+    const w = yard('crystal_mine');
+    const elite = eliteAtHalf(w, 'golem_dam');
+    const evs = runUntil(w, 8000);
+    const spikes = evs.filter((x) => x.ev.type === 'enemyFx' && x.ev.uid === elite.uid && /spike/.test(x.ev.fx));
+    expect(spikes.length).toBeGreaterThan(0);
+    expect((spikes[0]!.ev as Extract<Ev, { type: 'enemyFx' }>).ms).toBe(3000);
+  });
+
+  it('TC-M4SWAMP-09-1: Nấm Búa Thép (Nấm Lao Sương) báo 1,2 s (±0,05), vùng tròn cam bán kính 1,2 ô rồi đập', () => {
+    const w = yard('mist_swamp');
+    const e = spawnNear(w, 'nam_lao', 3);
+    const evs = runUntil(w, 8000, (ev) => ev.type === 'heroHurt');
+    const tel = evs.find((x) => x.ev.type === 'telegraph' && x.ev.uid === e.uid)!;
+    expect(tel).toBeDefined();
+    const ev = tel.ev as Extract<Ev, { type: 'telegraph' }>;
+    expect(ev.shape.type).toBe('circle');
+    expect((ev.shape as { radius: number }).radius).toBeCloseTo(1.2 * 64, 5);
+    expect(ev.durationMs).toBeGreaterThanOrEqual(1150);
+    expect(ev.durationMs).toBeLessThanOrEqual(1250);
+    const hit = evs.find((x) => x.ev.type === 'enemyAttack' && x.ev.uid === e.uid)!;
+    expect(hit.t - tel.t).toBeGreaterThanOrEqual(1150 - FRAME);
+    expect(hit.t - tel.t).toBeLessThanOrEqual(1250 + FRAME);
+    expect(evs.some((x) => x.ev.type === 'heroHurt')).toBe(true); // đứng yên trong vùng thì trúng
+  });
+
+  it('TC-M4SWAMP-09-2: búa cắm đất nghỉ 2,0 s sau cú đập, bất động và đánh được', () => {
+    const w = yard('mist_swamp');
+    const e = spawnNear(w, 'nam_lao', 3);
+    runUntil(w, 8000, isAttackOf(e));
+    expect(e.state).toBe('recover');
+    expect(e.targetable).toBe(true);
+    const t0 = w.time;
+    const pos = { ...e.pos };
+    while (e.state === 'recover' && w.time - t0 < 4000) {
+      w.step(STILL);
+      w.drainEvents();
+      if (e.state === 'recover') expect(e.pos).toEqual(pos);
+    }
+    expect(w.time - t0).toBeGreaterThanOrEqual(2000 - FRAME);
+    expect(w.time - t0).toBeLessThanOrEqual(2000 + FRAME);
+    const w2 = yard('mist_swamp');
+    const e2 = spawnNear(w2, 'nam_lao', 3);
+    runUntil(w2, 8000, isAttackOf(e2));
+    const hp = e2.hp;
+    w2.hitEnemy(e2, 60, w2.hero.pos, 0, 0);
+    expect(e2.hp).toBeLessThan(hp);
+  });
+
+  // BUG? AC-M4SWAMP-10-1: nòng nạp 0,7 s rồi bắn quả bào tử bay chậm. Sim (nam_bao_tu, hành vi `lob`) báo 1,0 s và rơi thẳng xuống
+  // chỗ Bé, không có đạn bay. 0,7 s cũng thấp hơn sàn MIN_TELEGRAPH_MS 0,9 s → cần PO chốt như PD-403.
+  it.fails('TC-M4SWAMP-10-1: Nấm Pháo Bào Tử nạp 0,7 s rồi bắn bào tử bay chậm (BUG? sim báo 1,0 s, không có đạn bay)', () => {
+    const w = yard('mist_swamp');
+    const e = spawnNear(w, 'nam_bao_tu', 4);
+    const evs = runUntil(w, 8000, isAttackOf(e));
+    const tel = evs.find((x) => x.ev.type === 'telegraph' && x.ev.uid === e.uid)!;
+    expect((tel.ev as Extract<Ev, { type: 'telegraph' }>).durationMs).toBeGreaterThanOrEqual(650);
+    expect((tel.ev as Extract<Ev, { type: 'telegraph' }>).durationMs).toBeLessThanOrEqual(750);
+    runUntil(w, 200);
+    expect(w.projectiles.some((p) => p.ownerUid === e.uid)).toBe(true);
+  });
+
+  // BUG? AC-M4SWAMP-10-2: bào tử chạm tường vỡ 6 hạt, không để vũng. Sim luôn để mây bào tử làm chậm 2,5 s chỗ rơi.
+  it.fails('TC-M4SWAMP-10-2: bào tử chạm tường vỡ 6 hạt, không để vũng (BUG? sim để mây bào tử)', () => {
+    const w = yard('mist_swamp');
+    const e = spawnNear(w, 'nam_bao_tu', 4);
+    const atk = runUntil(w, 8000, isAttackOf(e));
+    expect(atk.some((x) => x.ev.type === 'enemyAttack' && x.ev.uid === e.uid)).toBe(true);
+    expect(w.heroSlowZones.length).toBe(0);
+    const evs = runUntil(w, 3000);
+    expect(evs.filter((x) => x.ev.type === 'enemyFx' && x.ev.uid === e.uid && /burst|shatter/.test(x.ev.fx)).length).toBe(6);
+  });
+
+  it('TC-M4SWAMP-12-2: hạ Nấm Đèn thì vòng hồi biến mất (không hồi nữa), nấm đèn không gây sát thương', () => {
+    const w = yard('mist_swamp');
+    const n = spawnNear(w, 'nam_dam', 4);
+    const lamp = spawnNear(w, 'nam_den', 5);
+    n.hp = Math.round(n.maxHp * 0.3);
+    w.hero.pos.x -= 64 * 3;
+    // Chờ đèn bắt đầu nạp (sáng dần) rồi hạ nó.
+    const charge = runUntil(w, 4000, (ev) => ev.type === 'enemyFx' && ev.uid === lamp.uid && ev.fx === 'heal_charge');
+    expect(charge.some((x) => x.ev.type === 'enemyFx' && x.ev.fx === 'heal_charge')).toBe(true);
+    w.hitEnemy(lamp, 99999, lamp.pos, 0, 0);
+    expect(lamp.alive).toBe(false);
+    const hp = n.hp;
+    const evs = runUntil(w, 8000);
+    expect(evs.some((x) => x.ev.type === 'enemyFx' && x.ev.uid === lamp.uid)).toBe(false); // không còn vòng hồi
+    expect(n.hp).toBeLessThanOrEqual(hp);
+    expect(content.enemies.get('nam_den')!.role).toBe('support');
+    expect(evs.some((x) => x.ev.type === 'telegraph' && x.ev.uid === lamp.uid)).toBe(false);
+  });
+
+  it('TC-M4SWAMP-13-1: tinh anh Nấm Ảo Sương (tinh anh Nấm Lao Sương) ẩn thì không trúng đòn', () => {
+    const w = yard('mist_swamp');
+    const e = new Enemy(98, 'elite', content.enemies.get('nam_lao')!, 25, { x: w.hero.pos.x + 192, y: w.hero.pos.y }, true);
+    e.aggro = true;
+    w.enemies.push(e);
+    let hid = false;
+    for (let i = 0; i < 60 * 4 && !hid; i++) {
+      w.step(STILL);
+      hid = e.hidden;
+    }
+    expect(hid).toBe(true);
+    expect(e.targetable).toBe(false);
+    const hp = e.hp;
+    w.hitEnemy(e, 999, w.hero.pos, 0, 0);
+    expect(e.hp).toBe(hp);
+  });
+
+  // BUG? AC-M4SWAMP-13-1: vòng hồng–cam hiện 1,0 s trước chỗ trồi. Sim dùng chung hành vi `burrow` với Nấm Lao Sương: 1,2 s (PD-403).
+  it.fails('TC-M4SWAMP-13-1: vòng hồng–cam chỗ trồi hiện 1,0 s (±0,05) (BUG? sim 1,2 s)', () => {
+    const w = yard('mist_swamp');
+    const e = new Enemy(98, 'elite', content.enemies.get('nam_lao')!, 25, { x: w.hero.pos.x + 192, y: w.hero.pos.y }, true);
+    e.aggro = true;
+    w.enemies.push(e);
+    const evs = runUntil(w, 8000, isAttackOf(e));
+    const tel = evs.find((x) => x.ev.type === 'telegraph' && x.ev.uid === e.uid)!;
+    const hit = evs.find((x) => x.ev.type === 'enemyAttack' && x.ev.uid === e.uid)!;
+    expect(hit.t - tel.t).toBeGreaterThanOrEqual(950 - FRAME);
+    expect(hit.t - tel.t).toBeLessThanOrEqual(1050 + FRAME);
+  });
+
+  it('TC-M4SWAMP-13-2: tinh anh trồi lên đứng thở 2,0 s, nhận sát thương bình thường', () => {
+    const w = yard('mist_swamp');
+    const e = new Enemy(98, 'elite', content.enemies.get('nam_lao')!, 25, { x: w.hero.pos.x + 192, y: w.hero.pos.y }, true);
+    e.aggro = true;
+    w.enemies.push(e);
+    runUntil(w, 8000, isAttackOf(e));
+    expect(e.state).toBe('recover');
+    expect(e.hidden).toBe(false);
+    expect(e.stateUntil - e.stateSince).toBeCloseTo(2000, 6);
+    const hp = e.hp;
+    w.hitEnemy(e, 60, w.hero.pos, 0, 0);
+    expect(e.hp).toBeLessThan(hp);
+  });
+
+  // BUG? AC-M4SWAMP-13-2: "bật đèn xua sương thì không ẩn được" (M4-REGIONS §3.1: chỉ ẩn trong mảng sương). Sân thử không có sương
+  // (tương đương đã xua hết) nhưng hành vi `burrow` vẫn ẩn ở bất cứ đâu.
+  it.fails('TC-M4SWAMP-13-2: không có sương (đèn đã xua) thì Ảo Sương không ẩn được (BUG? burrow ẩn mọi nơi)', () => {
+    const w = yard('mist_swamp');
+    expect(w.level.spawns.some((s) => s.kind === 'fog')).toBe(false);
+    const e = new Enemy(98, 'elite', content.enemies.get('nam_lao')!, 25, { x: w.hero.pos.x + 192, y: w.hero.pos.y }, true);
+    e.aggro = true;
+    w.enemies.push(e);
+    let hid = false;
+    for (let i = 0; i < 60 * 6; i++) {
+      w.step(STILL);
+      hid ||= e.hidden;
+    }
+    expect(hid).toBe(false);
   });
 });
 
