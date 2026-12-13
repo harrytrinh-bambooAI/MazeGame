@@ -1,5 +1,5 @@
 # User Story · Mốc M4 (Vùng 2–5 + xuyên vùng)
-Phiên bản: v1.04 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-d Will (FE-1); gộp Ben (TL-1)
+Phiên bản: v1.05 · 2026-12-13 · Mia (PO-1); S2-a Mason (FE-3); MINE-18 Sven (FE-4); S2-d, S4-d Will (FE-1); gộp Ben (TL-1)
 
 Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E15). Chỉ user story, chưa có AC/TC. Quy ước ở `Docs/product/stories/README.md`. Code M4 là "nền": Xong = có code và test tự động; Dở = có code một phần hoặc thiếu test; Chưa = chưa có code.
 
@@ -7,10 +7,10 @@ Phạm vi: nội dung Vùng 2–5 và hệ thống xuyên vùng của M4 (Epic E
 |---|---|---|---|---|
 | M4MINE | 23 | 20 | 3 | 0 |
 | M4SWAMP | 24 | 9 | 13 | 2 |
-| M4GEAR | 24 | 11 | 10 | 3 |
+| M4GEAR | 24 | 14 | 9 | 1 |
 | M4CASTLE | 23 | 11 | 9 | 3 |
 | M4X | 36 | 20 | 12 | 4 |
-| **Tổng** | **130** | **71** | **47** | **12** |
+| **Tổng** | **130** | **74** | **46** | **10** |
 
 ## M4MINE · Vùng 2 · Mỏ Pha Lê (cấp 11–20, 35×35, Hầm khoan đường ray)
 Nguồn: M4-REGIONS §1–§2, Input §7.1; PLAN §3 E15
@@ -76,14 +76,14 @@ Nguồn: M4-REGIONS §1, §4; PLAN §3 E15
 
 | Mã | User story | Trạng thái | Bằng chứng | Nguồn |
 |---|---|---|---|---|
-| US-M4GEAR-01 | Là Bé, tôi muốn thấy sàn tấm thép, tường khối máy đai đồng và vạch dẫn màu theo khu (đỏ, cam, lime) để không lạc trong thành xám | Dở | `src/sim/maze/regions.ts`; `art/src/regions.mjs`; test `tests/e2e/regions.spec.ts` | M4-REGIONS §4 ô gạch |
+| US-M4GEAR-01 | Là Bé, tôi muốn thấy sàn tấm thép, tường khối máy đai đồng và vạch dẫn màu theo khu (đỏ, cam, lime) để không lạc trong thành xám | Xong | `art/src/regions.mjs` (`tiles_gear_citadel`: tấm thép, tường đai đồng); `src/game/view/floorPattern.ts` (sàn trơn / lưới thoát hơi, không rải vạch ngẫu nhiên); `GearView.ts` + `gearLights.ts` (vạch dẫn dọc tuyến chính theo 3 khu đỏ → cam → lime (*)); test `src/game/view/gearLights.test.ts` (AC-01-1, AC-01-2: 30 màn đủ 3 màu); TC e2e 01-1/01-2 (ảnh `region-gear_citadel`) chờ QC chạy · S4-d Will | M4-REGIONS §4 ô gạch |
 | US-M4GEAR-02 | Là Bé, tôi muốn thấy tường đổi chỗ báo trước bằng vạch nhấp nháy rồi mới trượt, không bao giờ trượt đè lên tôi để mê cung "sống" mà luôn còn đường | Xong | `src/sim/mechanisms/gear.ts`; test `src/sim/gear.test.ts` | M4-REGIONS §4 "Tường đổi chỗ" |
 | US-M4GEAR-03 | Là Bé, tôi muốn bật máy ổn định (điểm neo) để giữ tường quanh đó luôn mở và không bao giờ chặn lối vào trạm sạc | Xong | `src/sim/mechanisms/gear.ts`; test `src/sim/mechStages.test.ts` | M4-REGIONS §4; §6.1 loại 15 |
 | US-M4GEAR-04 | Là Bé, tôi muốn gạt cần để phòng xoay 3×3 quay 90° mỗi lần (người đứng trên đĩa xoay cùng, nút lime đặt lại) để mở đường tới rương | Xong | `src/sim/mechanisms/rotroom.ts`; test `src/sim/rotroom.test.ts` | M4-REGIONS §4 "Phòng xoay" |
 | US-M4GEAR-05 | Là Bé, tôi muốn thấy 3 đèn báo rồi búa piston đập theo chu kỳ 3 giây và gạt cần để tắt búa để qua hành lang bẫy an toàn | Xong | `src/sim/mechanisms/hazard.ts`; test `src/sim/hazard.test.ts` | M4-REGIONS §4 "Búa piston" |
 | US-M4GEAR-06 | Là Bé, tôi muốn băng chuyền đẩy tôi theo mũi tên (đi ngược được nhưng chậm) để dùng nó di chuyển nhanh hoặc đưa hộp đè công tắc | Dở | `src/sim/mechanisms/conveyor.ts`; test `src/sim/hazard.test.ts` | M4-REGIONS §4 "Băng chuyền" (chưa có hộp đè công tắc) |
-| US-M4GEAR-07 | Là Bé, tôi muốn thấy đèn xưởng bật lần lượt ban đêm và đèn đỏ cảnh báo của tường và bẫy luôn sáng trong tối để đêm vẫn đọc được cơ cấu | Chưa | — | M4-REGIONS §4 "Ngày/đêm" |
-| US-M4GEAR-08 | Là Bé, tôi muốn thấy đoạn tường vừa đổi chỗ chớp vàng 2 giây trên bản đồ nhỏ để cập nhật đường đi | Chưa | — | M4-REGIONS §4 "Tường đổi chỗ" |
+| US-M4GEAR-07 | Là Bé, tôi muốn thấy đèn xưởng bật lần lượt ban đêm và đèn đỏ cảnh báo của tường và bẫy luôn sáng trong tối để đêm vẫn đọc được cơ cấu | Xong | `src/game/view/gearLights.ts` + `GearView.ts` (đèn xưởng 5 dãy bật trái → phải trong hoàng hôn 45 s, quầng vàng 2,5 ô trên lớp tối; đèn đỏ `#FF4D2E` quay 0,75 vòng/s ở góc ô tường đổi chỗ / búa piston, chỉ sáng lúc báo trước, vẽ trên lớp tối; giảm chuyển động: không quay, mờ dần chậm PD-419); test `gearLights.test.ts` (AC-07-1, AC-07-2); TC e2e 07-1/07-2 chờ QC · S4-d Will | M4-REGIONS §4 "Ngày/đêm" |
+| US-M4GEAR-08 | Là Bé, tôi muốn thấy đoạn tường vừa đổi chỗ chớp vàng 2 giây trên bản đồ nhỏ để cập nhật đường đi | Xong | `src/sim/mechanisms/gear.ts` (phát sự kiện `wallShift` + `flashUntil` = giờ sim + 2,0 s; chỉ thêm sự kiện, golden citadel ×3 tạo lại theo PD-418, `Docs/qa/golden-m4-diff.md`); `gearLights.ts` `WallFlashes` + `HudScene` (vàng `#FFD23F` + viền dày, 2 lần/s, 4 nhịp; giảm chuyển động vàng đặc); test `src/sim/gear.test.ts` TC-M4GEAR-08-1/08-2 (it.fails → it), `gearLights.test.ts` · S4-d Will | M4-REGIONS §4 "Tường đổi chỗ" |
 | US-M4GEAR-09 | Là Bé, tôi muốn gặp Lính Chốt Búa giơ búa 4 khung báo ô cam 2×2, van vai phụt hơi, rồi đánh khi búa cắm đất | Dở | `src/content/data/enemies.json`; `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §4.1 |
 | US-M4GEAR-10 | Là Bé, tôi muốn thấy Pháo Thủ Đinh Tán chiếu tia ngắm đỏ 0,8 giây rồi bắn 3 đinh tán bay chậm để bước ngang hoặc nấp sau cột | Dở | `src/content/data/enemies.json`; `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §4.1 |
 | US-M4GEAR-11 | Là Bé, tôi muốn thấy Khiên Bánh Răng chặn phía trước, quay chậm theo tôi, van hơi sau lưng sáng cam sau cú đập để phản đòn | Dở | `src/content/data/enemies.json`; `src/sim/enemyAttacks.ts`; test `src/sim/enemyAttacks.test.ts` | M4-REGIONS §4.1 (code: Lính Khiên Thành Lũy) |
@@ -185,6 +185,7 @@ Nguồn: M4-REGIONS §1.2–§1.3, §6; PLAN §3 E15; Input §7, §11, §12, §1
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-13 | S4-d: US-M4GEAR-01 Dở → Xong, 07 và 08 Chưa → Xong (lớp hình Thành Cổ: vạch dẫn theo khu, đèn xưởng, đèn đỏ cảnh báo, chớp bản đồ nhỏ); đếm M4GEAR 14/9/1, tổng 74/46/10 | Will (FE-1) |
 | v1.04 | 2026-12-13 | Gộp S2-d vào integrate/0.4.0 (sau S2-a, S2-b): đếm M4MINE tính lại bằng script 20/3/0, tổng 71/47/12 | Ben (TL-1) |
 | v1.03 | 2026-12-13 | Gộp S2-a + S2-b vào integrate/0.4.0: giữ trạng thái cả hai; đếm M4MINE tính lại bằng script 17/4/2, tổng 68/48/14 | Ben (TL-1) |
 | v1.02 | 2026-12-13 | S2-a: US-M4MINE-09, 12 Dở → Xong; US-M4MINE-13 Chưa → Xong (bằng chứng: tệp test › mã TC); số đếm M4MINE 16/5/2 | Mason (FE-3) |

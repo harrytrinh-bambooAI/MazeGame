@@ -6,6 +6,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Mỏ Pha Lê: thêm tinh anh Golem Thạch Anh Tím (tách 4 mảnh vỏ, nạp 1 giây rồi mọc hàng gai đứng 3 giây làm chỗ nấp chặn đạn); quái Mỏ xếp theo độ khó (Tinh Thể không canh cửa pha lê; Khó có Trụ sau cửa; Rất khó có Thạch Anh Tím + Tinh Thể, Golem Khiên chắn trước Trụ).
 - Mỏ Pha Lê: hạ Cua Xe Khoan thì cua sáng màu xanh cyan (được thanh tẩy), lời báo đúng tên cua; về làng có Cua "Máy đào" đứng gần cổng Mỏ giúp thợ mỏ.
 - Mỏ Pha Lê: đường ray chạy dọc lối chính, đèn hầm tắt dần từng dãy khi đêm xuống (chập chờn nhẹ, tắt hẳn chập chờn khi bật giảm chuyển động), trạm đèn tỏa vòng sáng, và máy khoan khổng lồ ở mỗi nhánh lớn (mắt màu + hình riêng) quay khi có điện.
+- Thành Cổ Bánh Răng: vạch dẫn màu theo khu dọc lối chính (đỏ → cam → lime gần lối ra); ban đêm đèn xưởng vàng bật lần lượt từng dãy, đèn đỏ cảnh báo quay ngay trước khi tường hay búa sắp chuyển động và vẫn thấy rõ trong tối (giảm chuyển động: không quay); đoạn tường vừa đổi chỗ chớp vàng 2 giây trên bản đồ nhỏ.
 - Thiết kế: ghi chú chi tiết cho 15 phần chưa làm của Vùng 2–5 (đèn hầm, máy khoan, van, nút đặt lại gương, cảnh báo bộ…) để Dev làm không phải đoán.
 - Nội bộ: tách mã đòn đánh quái vùng 2–5 thành từng tệp theo vùng (Mỏ, Đầm, Thành Cổ, Lâu Đài); trò chơi không đổi gì.
 - Kiểm thử: thêm 6 test case cho gói kỹ năng cấp 20/40/50 (3 story xuyên vùng còn thiếu).

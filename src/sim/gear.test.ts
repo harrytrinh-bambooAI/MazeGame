@@ -139,25 +139,30 @@ describe('Lô 5 · cơ chế Thành Cổ', () => {
     w.enemies.length = 0;
     w.hero.pos = { x: 2 * 64 + 32, y: 2 * 64 + 32 };
     const gear = w.mechs.find((m) => m.id === 'gear')!.inst as unknown as { walls: { closed: boolean; flashUntil?: unknown }[] };
+    // Lấy một lần ĐÓNG giữa chừng (mở → đóng), bỏ các đoạn đã đóng ngay bước đầu (pha ban đầu): đoạn vừa đóng giữ yên 3 s > 2 s chớp.
+    w.step(STILL5);
+    let prev = gear.walls.map((c) => c.closed);
     let shiftAt = -1;
+    let wall: (typeof gear.walls)[number] | undefined;
     for (let i = 0; i < 60 * 9 && shiftAt < 0; i++) {
       w.step(STILL5);
-      if (gear.walls.some((c) => c.closed)) shiftAt = w.time;
+      wall = gear.walls.find((c, k) => c.closed && !prev[k]);
+      if (wall) shiftAt = w.time;
+      prev = gear.walls.map((c) => c.closed);
     }
     expect(shiftAt).toBeGreaterThan(0);
-    const wall = gear.walls.find((c) => c.closed)!;
-    return { w, wall, shiftAt };
+    return { w, wall: wall!, shiftAt };
   }
 
-  // BUG? AC-M4GEAR-08-1/08-2: chưa có trạng thái "đoạn vừa đổi chớp vàng 2,0 s" (HudScene.updateMinimap chỉ tô tường/sàn).
-  // Kiểm ở mức sim thay e2e (brief Lô 5: không e2e) — khi Dev thêm hook thì nối e2e `__mca.minimapFlash()`.
-  it.fails('TC-M4GEAR-08-1 · BUG? tường vừa đổi chỗ → đoạn đó chớp vàng 2,0 s trên bản đồ nhỏ', () => {
+  // AC-M4GEAR-08-1/08-2 (S4-d Will): sim đặt `flashUntil` + phát sự kiện `wallShift`; HUD chớp theo sự kiện
+  // (logic hình ở src/game/view/gearLights.test.ts; e2e đọc `mapDump().gear.flashes`).
+  it('TC-M4GEAR-08-1 · tường vừa đổi chỗ → đoạn đó chớp vàng 2,0 s trên bản đồ nhỏ', () => {
     const { wall, shiftAt } = flashAfterShift();
     expect(typeof wall.flashUntil).toBe('number');
     expect(Math.abs((wall.flashUntil as number) - shiftAt - 2000)).toBeLessThanOrEqual(20);
   });
 
-  it.fails('TC-M4GEAR-08-2 · BUG? hết 2,0 s → đoạn tường về màu thường', () => {
+  it('TC-M4GEAR-08-2 · hết 2,0 s → đoạn tường về màu thường', () => {
     const { w, wall, shiftAt } = flashAfterShift();
     expect(typeof wall.flashUntil).toBe('number');
     while (w.time < shiftAt + 2050) w.step(STILL5);

@@ -62,6 +62,8 @@ export interface MapDump {
   decor?: { tileset: string; floor: string[]; items: { tx: number; ty: number; x: number; y: number; frame: string }[] };
   /** Lớp hình Mỏ Pha Lê (game/view/MineView, chỉ hook test điền): số ô ray tuyến chính, số đèn, độ sáng từng dãy, máy khoan. */
   mine?: { rail: number; lamps: number; bands: number[]; drills: { branch: number; eye: string; icon: string; powered: boolean; frame: string }[] };
+  /** Lớp hình Thành Cổ (game/view/GearView, chỉ hook test điền): vạch dẫn theo khu, đèn xưởng (độ sáng từng dãy), đèn đỏ cảnh báo, đoạn tường đang chớp trên bản đồ nhỏ. */
+  gear?: { stripes: number; zones: string[]; lamps: number; bands: number[]; beacons: { tx: number; ty: number; kind: string; on: boolean }[]; flashes: { tx: number; ty: number; on: boolean; untilMs: number }[] };
 }
 
 export function mapDump(w: World): MapDump {
