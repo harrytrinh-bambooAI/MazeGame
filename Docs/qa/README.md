@@ -1,5 +1,5 @@
 # Test case (TC) — quy ước chung
-Phiên bản: v1.00 · 2026-12-13 · Jarvis
+Phiên bản: v1.01 · 2026-12-13 · Jarvis
 
 TC của Mê Cung Ánh Sáng viết từ user story trong `Docs/product/stories/` (US-BACKLOG, US-M4) và AC (AC-M4). Mỗi TC trỏ được tới test tự động nếu có.
 
@@ -26,7 +26,11 @@ Phiên bản: v1.00 · <ngày> · <Tên> (<ghế>)
 - **Kết quả gần nhất**: chỉ dùng `Pass` · `Fail` · `Blocked` (ghi cần gì) · `UT` (ghi lý do) · `TBD` (ghi PIC và lý do). Ở pha viết TC chưa chạy lại thì để `TBD · Helen · chưa chạy`.
 - Cuối tệp có mục `## Giả định` và mục `## Lịch sử`.
 
+## Chạy test (ghi chú QA)
+- Trần thời gian khi chạy vitest: `src/sim/story.test.ts` ≥ 900 s, `src/sim/contracts.test.ts` ≥ 1200 s (chậm, gộp chung một lệnh dễ bị treo). Đặt `--testTimeout` và timeout lệnh theo mức này, chạy từng tệp riêng.
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-13 | +ghi chú QA trần thời gian story.test.ts ≥ 900 s, contracts.test.ts ≥ 1200 s | Anna (QT-2) |
 | v1.00 | 2026-12-13 | Tạo quy ước TC cho P2c / P3b | Jarvis |

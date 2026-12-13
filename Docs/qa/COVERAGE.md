@@ -20,11 +20,11 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 ## 3. TỔNG
 | Nhóm | Tổng | Pass | Fail | Blocked | UT | TBD | Tự động chưa chạy | % đã test |
 |---|---|---|---|---|---|---|---|---|
-| **TỔNG chung** | 578 | 461 | 42 | 5 | 30 | 26 | 14 | 87,0% |
+| **TỔNG chung** | 579 | 461 | 42 | 5 | 30 | 27 | 14 | 86,9% |
 
-- Đối soát tổng: script đếm 578 TC duy nhất (578 dòng `| TC-`); `grep -c "^| TC-"` cộng mọi TC-*.md = chạy lệnh ở mục 7. Trong phạm vi: 578.
-- **Tỉ lệ đã test tổng: 87,0%** (503/578) · **Tỉ lệ đạt: 91,7%** (461/503).
-- **Trung bình các nhóm: 89,7%** (38 nhóm) · trung bình các vùng: 85,9% (11 vùng).
+- Đối soát tổng: script đếm 579 TC duy nhất (579 dòng `| TC-`); `grep -c "^| TC-"` cộng mọi TC-*.md = chạy lệnh ở mục 7. Trong phạm vi: 579.
+- **Tỉ lệ đã test tổng: 86,9%** (503/579) · **Tỉ lệ đạt: 91,7%** (461/503).
+- **Trung bình các nhóm: 89,5%** (38 nhóm) · trung bình các vùng: 85,7% (11 vùng).
 - Mục tiêu ≥ 70%: ĐẠT (cần thêm 0 TC có kết quả Pass/Fail để tổng chạm 70%).
 
 ## 4. Theo nhóm TC
@@ -56,7 +56,7 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | PARENT | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | PARTY | 19 | 16 | 0 | 0 | 3 | 0 | 0 | 84,2% |
 | PET | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 100,0% |
-| QUEST | 10 | 6 | 3 | 0 | 1 | 0 | 0 | 90,0% |
+| QUEST | 11 | 6 | 3 | 0 | 1 | 1 | 0 | 81,8% |
 | RACE | 28 | 17 | 0 | 1 | 3 | 6 | 1 | 60,7% |
 | REL | 4 | 3 | 0 | 0 | 1 | 0 | 0 | 75,0% |
 | SAVE | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 100,0% |
@@ -73,7 +73,7 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | Nhóm | Tổng | Pass | Fail | Blocked | UT | TBD | Tự động chưa chạy | % đã test |
 |---|---|---|---|---|---|---|---|---|
 | Làng | 7 | 6 | 1 | 0 | 0 | 0 | 0 | 100,0% |
-| Rừng | 33 | 29 | 3 | 0 | 1 | 0 | 0 | 97,0% |
+| Rừng | 34 | 29 | 3 | 0 | 1 | 1 | 0 | 94,1% |
 | Mỏ | 55 | 46 | 4 | 0 | 1 | 4 | 0 | 90,9% |
 | Đầm | 48 | 28 | 13 | 0 | 2 | 3 | 2 | 85,4% |
 | Thành Cổ | 47 | 33 | 10 | 0 | 4 | 0 | 0 | 91,5% |
