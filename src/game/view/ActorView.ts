@@ -7,6 +7,7 @@ import type { Hero, HeroWeapon } from '@/sim/hero';
 import type { Facing4 } from '@/sim/types';
 import { DEPTH, RES } from '../config';
 import { bossViewTint } from './bossPurify';
+import { enemyTargetAlpha, stepEnemyFade } from './enemyFade';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -215,7 +216,8 @@ export class EnemyView extends BaseView {
     }
   }
 
-  private shown = 1;
+  /** null = chưa vẽ khung nào (khung đầu nhảy thẳng tới đích, BUG-H-11). */
+  private shown: number | null = null;
 
   update(e: Enemy, alpha: number, now: number, visible = true, shell: readonly ('physical' | 'magic')[] | null = null): boolean {
     if (this.dying) return true;
@@ -223,8 +225,7 @@ export class EnemyView extends BaseView {
     if (e.elite) this.sprite.setScale(1.3 / RES);
     // Ngoài tầm nhìn: ẩn dần; đang báo trước thì vẫn hiện mờ (ban đêm chỉ thấy mắt đỏ + vùng cam).
     // Đang chui đất / bay lên: chỉ còn bóng mờ (vòng cam chỗ trồi lên đã hiện).
-    const target = e.hidden ? 0.12 : visible ? 1 : e.state === 'telegraph' || e.state === 'attack' ? 0.55 : 0;
-    this.shown += (target - this.shown) * 0.2;
+    this.shown = stepEnemyFade(this.shown, enemyTargetAlpha(e.hidden, visible, e.state));
     this.sprite.setAlpha(this.shown);
     if (!e.alive) {
       this.dying = true;

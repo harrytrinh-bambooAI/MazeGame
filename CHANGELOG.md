@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa: quái mới xuất hiện ngoài tầm nhìn ban đêm không còn hiện rõ trong chốc lát rồi mới mờ đi (lỗi BUG-H-11, rõ hơn trên máy chậm). Ghi chú thời lượng cho 2 bộ test cốt truyện và hợp đồng (chạy lâu chứ không treo).
 - Kiểm thử: chạy giao diện tự động 4 vùng (4/4 đạt) và hình Mỏ; ghi 1 lỗi nhỏ về độ mờ quái ngoài tầm nhìn.
 - Kiểm thử: chạy lại 45 test case tự động của Mỏ Pha Lê sau khi làm xong nội dung vùng (40 đạt, 4 lỗi đã biết).
 - Đầm Lầy Sương: hạ Nấm Lò Phản Ứng thì sương tím tan thành đốm sáng, nấm đổi màu xanh lá dịu, cầu giữa đảo tự nối thẳng ra lối thoát; về làng có nấm "Trạm lọc" ở lại lọc sương. Dải Lốc Bào Tử giữ kiểu nhảy từng bước 45° có vệt cam báo trước.
