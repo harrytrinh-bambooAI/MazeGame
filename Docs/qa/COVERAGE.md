@@ -11,20 +11,20 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 
 ## 2. Quy tắc
 - Nguồn TC: mọi `Docs/qa/TC-*.md` (dòng `| TC-…`).
-- Kết quả mới nhất của mỗi TC: P6F > P6D > P6E > P6C > P6B > OBSERVE (chỉ mục TC Thủ công) > cột "Kết quả gần nhất" của TC. TBD/PENDING của nguồn cao không che kết quả thật của nguồn thấp. Cùng cấp xung đột: Fail thắng.
+- Kết quả mới nhất của mỗi TC: P6G > P6F > P6D > P6E > P6C > P6B > OBSERVE (chỉ mục TC Thủ công) > cột "Kết quả gần nhất" của TC. TBD/PENDING của nguồn cao không che kết quả thật của nguồn thấp. Cùng cấp xung đột: Fail thắng.
 - Phạm vi: bỏ TC có nhãn 3D (khớp `3D|three.js|webgl` trong dòng TC) và không có TC của nhánh 3D. Số TC bị loại: 0.
 - Phân vùng theo nhóm: Làng=VIL; Rừng=BOSS+QUEST+STORY+FIRE; Mỏ=M4MINE; Đầm=M4SWAMP; Thành Cổ=M4GEAR; Lâu Đài=M4CASTLE; Xuyên vùng=M4X; LAN=PARTY+BAL; Đua=RACE; UI/Mobile=UI+MOBILE+KID+PARENT; còn lại = "Khác (lõi/hệ thống)".
 
-**Nguồn đọc (số TC lấy được kết quả, trước khi hợp nhất):** P6B-HoVe.md 190 · P6B-PhapSu.md 115 · P6B-XaThu.md 143 · OBSERVE-ControlLanRace.md (mục TC Thủ công) 24 · OBSERVE-HoVe.md (mục TC Thủ công) 0 · OBSERVE-PhapSu.md (mục TC Thủ công) 39 · OBSERVE-XaThu.md (mục TC Thủ công) 17 · P6E-auto.md 161 · P6C-e2e.md 49 · P6D-trace.md 53 · P6F-e2e.md 68
+**Nguồn đọc (số TC lấy được kết quả, trước khi hợp nhất):** P6G-mine.md 45 · P6B-HoVe.md 190 · P6B-PhapSu.md 115 · P6B-XaThu.md 143 · OBSERVE-ControlLanRace.md (mục TC Thủ công) 24 · OBSERVE-HoVe.md (mục TC Thủ công) 0 · OBSERVE-PhapSu.md (mục TC Thủ công) 39 · OBSERVE-XaThu.md (mục TC Thủ công) 17 · P6E-auto.md 161 · P6C-e2e.md 49 · P6D-trace.md 53 · P6F-e2e.md 68
 
 ## 3. TỔNG
 | Nhóm | Tổng | Pass | Fail | Blocked | UT | TBD | Tự động chưa chạy | % đã test |
 |---|---|---|---|---|---|---|---|---|
-| **TỔNG chung** | 572 | 454 | 49 | 5 | 30 | 26 | 8 | 87,9% |
+| **TỔNG chung** | 578 | 461 | 42 | 5 | 30 | 26 | 14 | 87,0% |
 
-- Đối soát tổng: script đếm 572 TC duy nhất (572 dòng `| TC-`); `grep -c "^| TC-"` cộng mọi TC-*.md = chạy lệnh ở mục 7. Trong phạm vi: 572.
-- **Tỉ lệ đã test tổng: 87,9%** (503/572) · **Tỉ lệ đạt: 90,3%** (454/503).
-- **Trung bình các nhóm: 89,9%** (38 nhóm) · trung bình các vùng: 86,5% (11 vùng).
+- Đối soát tổng: script đếm 578 TC duy nhất (578 dòng `| TC-`); `grep -c "^| TC-"` cộng mọi TC-*.md = chạy lệnh ở mục 7. Trong phạm vi: 578.
+- **Tỉ lệ đã test tổng: 87,0%** (503/578) · **Tỉ lệ đạt: 91,7%** (461/503).
+- **Trung bình các nhóm: 89,7%** (38 nhóm) · trung bình các vùng: 85,9% (11 vùng).
 - Mục tiêu ≥ 70%: ĐẠT (cần thêm 0 TC có kết quả Pass/Fail để tổng chạm 70%).
 
 ## 4. Theo nhóm TC
@@ -47,9 +47,9 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | LOOT | 7 | 6 | 0 | 1 | 0 | 0 | 0 | 85,7% |
 | M4CASTLE | 42 | 29 | 7 | 1 | 4 | 1 | 0 | 85,7% |
 | M4GEAR | 47 | 33 | 10 | 0 | 4 | 0 | 0 | 91,5% |
-| M4MINE | 55 | 39 | 11 | 0 | 1 | 4 | 0 | 90,9% |
+| M4MINE | 55 | 46 | 4 | 0 | 1 | 4 | 0 | 90,9% |
 | M4SWAMP | 48 | 28 | 13 | 0 | 2 | 3 | 2 | 85,4% |
-| M4X | 62 | 44 | 3 | 1 | 5 | 4 | 5 | 75,8% |
+| M4X | 68 | 44 | 3 | 1 | 5 | 4 | 11 | 69,1% |
 | MAZE | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | MEM | 2 | 1 | 0 | 0 | 1 | 0 | 0 | 50,0% |
 | MOBILE | 11 | 7 | 0 | 1 | 3 | 0 | 0 | 63,6% |
@@ -74,11 +74,11 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 |---|---|---|---|---|---|---|---|---|
 | Làng | 7 | 6 | 1 | 0 | 0 | 0 | 0 | 100,0% |
 | Rừng | 33 | 29 | 3 | 0 | 1 | 0 | 0 | 97,0% |
-| Mỏ | 55 | 39 | 11 | 0 | 1 | 4 | 0 | 90,9% |
+| Mỏ | 55 | 46 | 4 | 0 | 1 | 4 | 0 | 90,9% |
 | Đầm | 48 | 28 | 13 | 0 | 2 | 3 | 2 | 85,4% |
 | Thành Cổ | 47 | 33 | 10 | 0 | 4 | 0 | 0 | 91,5% |
 | Lâu Đài | 42 | 29 | 7 | 1 | 4 | 1 | 0 | 85,7% |
-| Xuyên vùng | 62 | 44 | 3 | 1 | 5 | 4 | 5 | 75,8% |
+| Xuyên vùng | 68 | 44 | 3 | 1 | 5 | 4 | 11 | 69,1% |
 | LAN | 22 | 18 | 0 | 0 | 3 | 1 | 0 | 81,8% |
 | Đua | 28 | 17 | 0 | 1 | 3 | 6 | 1 | 60,7% |
 | UI/Mobile | 37 | 33 | 0 | 1 | 3 | 0 | 0 | 89,2% |
@@ -91,10 +91,12 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | RACE | 60,7% | Thủ công chưa làm 6; UT (chưa chắc, cần video/đo) 3; Tự động chưa chạy: vitest chưa chạy lại 1 |
 | MOBILE | 63,6% | UT (chưa chắc, cần video/đo) 3; Blocked (máy thật/dữ liệu) 1 |
 | BAL | 66,7% | Thủ công chưa làm 1 |
+| M4X | 69,1% | Tự động chưa chạy: vitest chưa chạy lại 6; Tự động chưa chạy: e2e cần Chrome/dev server 5; UT (chưa chắc, cần video/đo) 5 |
 
 | Vùng | % đã test | Lý do chính (số TC) |
 |---|---|---|
 | Đua | 60,7% | Thủ công chưa làm 6; UT (chưa chắc, cần video/đo) 3; Tự động chưa chạy: vitest chưa chạy lại 1 |
+| Xuyên vùng | 69,1% | Tự động chưa chạy: vitest chưa chạy lại 6; Tự động chưa chạy: e2e cần Chrome/dev server 5; UT (chưa chắc, cần video/đo) 5 |
 
 ## 7. Kiểm lại
 ```
