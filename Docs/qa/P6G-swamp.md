@@ -1,5 +1,5 @@
 # P6G · Đầm Lầy Sương (Vùng 3) · chạy TC Tự động (vitest)
-Phiên bản: v1.00 · 2026-12-13 · June (QT-4)
+Phiên bản: v1.01 · 2026-12-13 · June (QT-4) + Helen (QT-1) mục 5
 
 Nguồn: `Docs/qa/TC-M4SWAMP.md` v1.08 (48 TC), code `origin/integrate/0.4.0` (43cd55b). Chạy từng tệp `npx vitest run <tệp> --maxWorkers=2 --reporter=json` (trần 300 s, perl alarm), JSON ở /tmp/p6g-swamp/ (01–14). `story.test.ts` lọc `-t "MQ05"` (15.json) và `-t "MQ06"` (16.json), trần 900 s. Load 1′ < 20 mọi lần.
 Ánh xạ: qua → Pass; `it.fails` → Fail "BUG? đã biết"; `it.skip`/tệp treo → TBD. Kiểm `grep it.fails|it.skip` trong 14 tệp nguồn: 0 ca (chỉ có dòng chú thích), nên không có Fail/TBD ẩn.
@@ -71,5 +71,22 @@ Nguồn: `Docs/qa/TC-M4SWAMP.md` v1.08 (48 TC), code `origin/integrate/0.4.0` (4
 - Độ tin cậy: Pass = ca vitest cùng tên chạy qua; con số chi tiết (±0,05 s, bán kính ô) chưa đối chiếu từng assertion (như giả định của TC). TC-M4SWAMP-20-1 ghi 16 ca vì `quests.test.ts` chạy cả bộ quest theo tham số (Đầm chỉ chiếm một phần).
 - Việc chưa làm (đúng phạm vi): 8 TC e2e/thủ công; `contracts.test.ts` không liên quan TC Đầm.
 
+## 5. e2e (Helen QT-1, 2026-12-13)
+Lệnh: `playwright test <spec> -c pw.helen232.config.ts --workers=1` (cổng 5232, outputDir /tmp, perl alarm), load 1′ 4–9. Config + spec thăm dò tạm đã xoá; code `origin/integrate/0.4.0`.
+| Mã TC | Loại | spec / cách đo | Kết quả | Ghi chú |
+|---|---|---|---|---|
+| TC-M4SWAMP-01-1 | Thiếu | regions.spec › REGION · mist_swamp (4/4 vùng pass) + thăm dò hook 667×375 | Pass | vùng `mist_swamp`, texture `tiles_mist_swamp` có, 36 ván hẹp 1 ô (narrowLanes), cơ chế `mud` + boss chạy, 0 pageerror. "Thử bước vào nước": theo định nghĩa nước là ô đặc (không giả lập đi vào) |
+| TC-M4SWAMP-01-2 | Thiếu | vision_visual.spec › mist_swamp: phòng / hành lang / góc tường × 4 pha; ảnh 667×375 + 932×430 | Pass | ngày/hoàng hôn/đêm/bình minh ổn (bán kính 9 / 6,75 / 4,5); không cuộn dọc (scrollHeight = innerHeight ở cả hai cỡ). Không có ảnh mẫu so ngưỡng điểm ảnh cho `region-mist_swamp` (chỉ jpg minh họa) nên kiểm bằng mắt + số, độ tin cậy trung bình |
+| TC-M4SWAMP-08-1 | Thiếu | vision_visual.spec › quái hiện/ẩn (forest + mist_swamp, pass 1/1) + đo lưới ánh sáng ban đêm quanh cọc đèn | Pass | cọc đèn cô lập: 13/13 ô trống trong 2,5 ô sáng, 0 ô sáng ngoài ~2,8 ô (tâm ô chéo); đo số, chưa kiểm bằng mắt người "xuyên sương" |
+| TC-M4SWAMP-08-3 | Thiếu | thăm dò `swampView.state()` đêm, lấy mẫu rAF 6 s | Pass (có ghi chú) | logic `signalFrame` đổi mỗi 500 ms (2 fps), 6 cọc đèn; đo giờ thật 1472/1615/1584/835/517 ms vì headless chỉ ~19 fps (đồng hồ game chậm theo khung) → cần xác nhận lại trên máy thật. Không đề xuất bug |
+| TC-M4SWAMP-24-1 | Thiếu | đọc cấu hình tracks.ts + MazeScene.updateMusic | Pass (kiểm cấu hình) | mist_swamp_day 100 BPM, mist_swamp_night 80 BPM, boss 120 BPM, chuyển ngày↔đêm 8000 ms (boss vào 1500 ms); chưa nghe, headless không có âm |
+| TC-M4SWAMP-08-2 | Thủ công | — | TBD | cần người đi trong sương đêm đánh giá định hướng theo đèn. PIC: Helen, chờ lượt thủ công |
+| TC-M4SWAMP-14-2 | Thủ công | — | TBD | "thấy cửa từ ~2 ngã rẽ", điểm an toàn là đánh giá của người chơi; chưa có định nghĩa "cửa" đo được (như BUG-H-02 ở Mỏ). PIC: Helen thủ công + QC |
+| TC-M4SWAMP-24-2 | Thủ công | — | TBD | cần người nghe âm bùn sủi tăng dần. PIC: Helen thủ công |
+
+Tổng e2e: Pass 5 · Fail 0 · TBD 3 (8 TC). Hồi quy regions.spec 4/4 Pass; ca quái hiện/ẩn của vision_visual Pass (BUG-H-11 ở Mỏ không tái hiện ở Đầm).
+Bug mới: không.
+
 ## Lịch sử
+- v1.01 · 2026-12-13 · +mục 5 e2e (8 TC hàng đợi) · Helen (QT-1)
 - v1.00 · 2026-12-13 · tạo, S3-QA · June (QT-4)
