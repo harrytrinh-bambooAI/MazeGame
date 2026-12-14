@@ -832,14 +832,22 @@ export class App {
     if (this.store.get().screen === 'playing') this.coach.start(true);
   }
 
+  /** US-UI-07: mở lại một thẻ hướng dẫn từ Cẩm nang (Kỹ sư Lan) — không kiểm "đã xem", không tạm dừng (Cẩm nang là màn DOM). */
+  replayTutorial(id: string) {
+    if (!TUTORIALS[id] || this.store.get().tutorial) return;
+    this.logs.log.event('ui.tutorialReplay', { id });
+    this.store.set({ tutorial: id });
+  }
+
   dismissTutorial() {
     const st = this.store.get();
     if (!st.tutorial) return;
+    const add = (ids: string[]) => (ids.includes(st.tutorial!) ? ids : [...ids, st.tutorial!]);
     // Ghi theo người chơi đang chơi (người mới vẫn được hướng dẫn); chưa chọn người chơi → ghi chung.
     if (st.charId) {
       const by = st.settings.tutorialSeenBy;
-      this.updateSettings({ tutorialSeenBy: { ...by, [st.charId]: [...(by[st.charId] ?? []), st.tutorial] } });
-    } else this.updateSettings({ tutorialSeen: [...st.settings.tutorialSeen, st.tutorial] });
+      this.updateSettings({ tutorialSeenBy: { ...by, [st.charId]: add(by[st.charId] ?? []) } });
+    } else this.updateSettings({ tutorialSeen: add(st.settings.tutorialSeen) });
     this.store.set({ tutorial: null });
     if (st.screen === 'playing') this.bus.emit('resume', undefined);
   }
