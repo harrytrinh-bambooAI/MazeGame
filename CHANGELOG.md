@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- QA: kiểm tự động trạm an toàn gần cổng đã theo quyết định mới: Đầm cho phép tới 40 bước ở bản đồ thử thêm, 3 bản đồ mẫu và Mỏ vẫn 30 bước; tất cả đều đạt.
 - QA: chủ dự án ủy quyền chốt: trạm an toàn gần cổng ở Đầm chấp nhận tối đa 40 bước với bản đồ thử thêm (3 bản đồ mẫu vẫn ≤ 30), không sửa game; Mỏ giữ 30.
 - QA: thêm kiểm tự động "trạm an toàn gần cổng" ở Mỏ và Đầm: 3 bản đồ mẫu đều trong 30 bước; Đầm có 2/8 bản đồ thử thêm xa hơn (40 và 34 bước), ghi lại chờ chủ dự án quyết.
 - QA: chạy thật 3 cửa sổ trình duyệt cho chơi chung LAN: bé ngã được bạn giữ E cứu, tự dậy sau 12 giây, chìa mở cửa dùng chung, trạm an toàn hồi riêng từng bé, đạn không bắn trúng đồng đội đều đạt; ghi nhận một chỗ lệch nhỏ: tự dậy ở trạm chưa dùng thì được hồi đầy máu (chờ chủ dự án quyết).
