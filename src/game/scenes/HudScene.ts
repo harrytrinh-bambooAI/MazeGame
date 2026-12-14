@@ -111,6 +111,8 @@ export class HudScene extends Phaser.Scene {
   private clockIcon!: Phaser.GameObjects.Graphics;
   private bossBar?: { g: Phaser.GameObjects.Graphics; name: Phaser.GameObjects.Text; tip: Phaser.GameObjects.Text };
   private clockText!: Phaser.GameObjects.Text;
+  /** US-VIS-05: huy hiệu 🏮 + giây còn lại khi đèn lồng đang sáng (cùng hàng đồng hồ ngày/đêm). */
+  private lanternText!: Phaser.GameObjects.Text;
   /** Không gian HUD (đơn vị vẽ) — xem chú thích đầu file. */
   private W = 1280;
   private H = 720;
@@ -327,6 +329,7 @@ export class HudScene extends Phaser.Scene {
     // Đồng hồ ngày/đêm + bản đồ nhỏ (dưới khung mục tiêu; màn nhỏ: bản đồ sang trái, dưới khung trạng thái).
     this.clockIcon = this.add.graphics();
     this.clockText = this.text(this.compact ? ox + 40 : W - R - 280, T + 84, 15, '#C9C6E0');
+    this.lanternText = this.text(0, T + 84, 15, '#FFD27F');
     this.buildMinimap();
     if (this.maze.world.boss) {
       this.bossBar = {
@@ -524,6 +527,7 @@ export class HudScene extends Phaser.Scene {
       { id: 'objective', r: this.toCss(this.objPanel.x - this.objPanel.width, this.objPanel.y, this.objPanel.width, this.objPanel.height) },
     ];
     if (this.mini) out.push({ id: 'minimap', r: this.toCss(this.mini.bg.x, this.mini.bg.y, this.mini.bg.width, this.mini.bg.height) });
+    if (this.lanternText.text) out.push({ id: 'lantern', r: this.toCss(this.lanternText.x, this.lanternText.y, this.lanternText.width, this.lanternText.height) });
     if (this.clockText.text) out.push({ id: 'clock', r: this.toCss(this.clockText.x - 28, this.clockText.y, this.clockText.width + 28, this.clockText.height) });
     if (this.bossBar?.g.visible) {
       const b = this.bossBarBox;
@@ -802,6 +806,25 @@ export class HudScene extends Phaser.Scene {
     this.clockText.setText(label);
   }
 
+  /** US-VIS-05: 🏮 + giây còn lại khi đèn lồng sáng; ngay sau chữ đồng hồ (màn không có đồng hồ: đứng chỗ đồng hồ). */
+  private updateLantern() {
+    const w = this.maze.world;
+    const h = w.hero;
+    if (!w.lanternActive(h)) {
+      if (this.lanternText.text) this.lanternText.setText('');
+      return;
+    }
+    const s = Math.ceil((h.visionBonusUntil - w.time) / 1000);
+    this.lanternText.setText(`🏮 ${s}s`);
+    const x = this.clockText.text ? this.clockText.x + this.clockText.width + 12 : this.clockText.x - 28;
+    this.lanternText.setPosition(x, this.clockText.y);
+  }
+
+  /** Huy hiệu đèn lồng đang hiện (QA/e2e). */
+  lanternBadge(): string {
+    return this.lanternText?.text ?? '';
+  }
+
   private updateSkillSlots() {
     const h = this.maze.world.hero;
     const jLabel: Record<string, string> = { sword: 'Chém', hammer: 'Nện', bow: 'Bắn', gun: 'Bắn', wand: 'Cầu Sáng', scepter: 'Cầu Sáng' };
@@ -1018,6 +1041,7 @@ export class HudScene extends Phaser.Scene {
 
     this.updateMinimap();
     this.updateClock();
+    this.updateLantern();
     this.updateBossBar();
 
     const near = h.state !== 'down' ? w.nearbyInteractable() : null;

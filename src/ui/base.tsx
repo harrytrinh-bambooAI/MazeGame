@@ -339,7 +339,7 @@ function BagTab({ app, inMaze }: { app: App; inMaze: boolean }) {
           </>
         )}
         {group === 'book' && <SkillBooksPanel app={app} inMaze={inMaze} />}
-        {(group === 'consumable' || group === 'material' || group === 'book') && <StackList app={app} group={group} />}
+        {(group === 'consumable' || group === 'material' || group === 'book') && <StackList app={app} group={group} inMaze={inMaze} />}
         {group === 'sold' && <SalesList app={app} />}
         {group === 'autosell' && <AutosellPanel app={app} />}
       </section>}
@@ -530,21 +530,35 @@ function SkillBooksPanel({ app, inMaze }: { app: App; inMaze: boolean }) {
   );
 }
 
-function StackList({ app, group }: { app: App; group: 'consumable' | 'material' | 'book' }) {
+function StackList({ app, group, inMaze = false }: { app: App; group: 'consumable' | 'material' | 'book'; inMaze?: boolean }) {
   const view = useChar(app)!;
   const list = queryStacks(app.content, view, group);
   if (!list.length) return <p class="muted">Chưa có món nào ở đây.</p>;
+  // US-VIS-05: trong mê cung, món có hiệu ứng mê cung (đèn lồng) có nút Dùng; dùng xong đóng balo để bé thấy ngay.
+  const usable = (key: string) => {
+    if (!inMaze || group !== 'consumable' || !key.startsWith('use:')) return null;
+    const id = key.slice(4);
+    return app.canUseInMaze(id) ? id : null;
+  };
   return (
     <div class="item-list">
-      {list.map((s) => (
-        <div key={s.key} class="item-line static">
-          <Icon atlas="icons_items" frame={stackIconFrame(app.content, s.key)} size={36} />
-          <span class="grow">
-            <b>{s.name}</b>
-          </span>
-          <b>× {fmt(s.qty)}</b>
-        </div>
-      ))}
+      {list.map((s) => {
+        const useId = usable(s.key);
+        return (
+          <div key={s.key} class="item-line static" data-testid={`stack-${s.key}`}>
+            <Icon atlas="icons_items" frame={stackIconFrame(app.content, s.key)} size={36} />
+            <span class="grow">
+              <b>{s.name}</b>
+            </span>
+            <b>× {fmt(s.qty)}</b>
+            {useId && (
+              <button class="btn" data-nav data-testid={`use-${useId}`} onClick={() => void app.useInMaze(useId).then((ok) => ok && app.closeBag())}>
+                {useId === 'lantern' ? '🏮 ' : ''}Dùng
+              </button>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

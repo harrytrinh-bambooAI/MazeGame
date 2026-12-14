@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Vùng an toàn (BUG-A-08): giữ như cũ ở 0.4.0 vì sửa ranh giới làm đổi kịch bản kiểm Rừng đã đóng băng (PD-469); thêm ca kiểm ghi lại rằng quái vẫn có thể bước vào ô an toàn, chờ PO chốt lại tiêu chí.
+- Đèn lồng dùng được: mở balo → Vật phẩm dùng → 🏮 Dùng, bé nhìn xa thêm 2 ô trong 60 giây (dùng lại thì tính lại 60 giây, không cộng thêm); góc trên hiện 🏮 và số giây còn lại (US-VIS-05).
 - Mỏ Pha Lê: cửa pha lê chỉ mở khi bé giẫm đủ mọi công tắc cùng màu; giẫm lại công tắc thì cửa đóng (chờ không có ai đứng trong cửa).
 - Đo hiệu năng: thêm bài đo ban đêm với 20 nguồn sáng (lần chạy đầu khi máy đang bận: 60 FPS trung bình, 1 khung chậm/50 giây — đạt ngưỡng).
 - Bàn phím: phím Tab giờ đi lần lượt qua các nút ở mọi bảng (Tạm dừng, Cửa hàng, Xưởng, Cài đặt…), không còn kẹt ở mục đang đóng trong Cài đặt; thêm kiểm tự động bàn phím cho mọi màn chính và so ảnh chụp với ảnh mẫu (ngưỡng 2%) ở 2 cỡ điện thoại.

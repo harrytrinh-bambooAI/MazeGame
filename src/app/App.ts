@@ -155,6 +155,8 @@ export interface AppEvents extends Record<string, unknown> {
   cheat: { op: string; arg?: number | string };
   /** Tiếng báo cho giao diện DOM (AudioDirector phát lại bằng bộ âm hiệu ứng có sẵn). */
   uiSfx: { name: 'key' | 'chest' | 'win' | 'levelUp' | 'heal' | 'coin' };
+  /** US-VIS-05: bé vừa dùng vật phẩm có hiệu ứng trong mê cung (đèn lồng…) — MazeScene áp vào sim. */
+  consumableUsed: { consumableId: string; effect: { type: string; amount: number; durationMs?: number } };
 }
 
 let toastSeq = 1;
@@ -698,6 +700,20 @@ export class App {
     const worn = new Set(Object.values(view.character.equipment));
     for (const it of view.items.values()) if (!worn.has(it.id) && it.level <= view.character.level && it.slot !== 'pet') return true;
     return false;
+  }
+
+  /** Vật phẩm dùng được ngay trong balo khi đang ở mê cung (hiệu ứng mê cung: đèn lồng). Bình máu dùng nút 🧪 riêng. */
+  canUseInMaze(consumableId: string): boolean {
+    const type = (this.content.consumables.get(consumableId)?.effect as { type?: string } | undefined)?.type;
+    return type === 'vision';
+  }
+
+  /** US-VIS-05: dùng vật phẩm có hiệu ứng mê cung từ balo — trừ 1 món rồi báo MazeScene áp hiệu ứng. */
+  async useInMaze(consumableId: string): Promise<boolean> {
+    const r = await this.cmd<{ effect: AppEvents['consumableUsed']['effect']; left: number }>('inventory.useConsumable', { consumableId });
+    if (!r) return false;
+    this.bus.emit('consumableUsed', { consumableId, effect: r.effect });
+    return true;
   }
 
   closeBag() {
