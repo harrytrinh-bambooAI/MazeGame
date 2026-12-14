@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- QA: chạy lại 14 ca lỗi cũ: 11 ca đạt, 3 ca còn lỗi (chuỗi 2 công tắc Mỏ, gạt lại công tắc, quái đánh xuyên vùng an toàn); bảng độ phủ đọc thêm kết quả mới nhất P6I.
 - Chơi chung: chủ phòng ẩn app thì cả đội chờ, không đổi chủ phòng (PD-466).
 - Chốt hoãn: nhạc/tiếng thật, giọng đọc thật, chơi qua Internet; bỏ phòng mẫu Tiled khỏi 0.4.x (PD-462..465).
 - QA: kiểm tự động trạm an toàn gần cổng đã theo quyết định mới: Đầm cho phép tới 40 bước ở bản đồ thử thêm, 3 bản đồ mẫu và Mỏ vẫn 30 bước; tất cả đều đạt.

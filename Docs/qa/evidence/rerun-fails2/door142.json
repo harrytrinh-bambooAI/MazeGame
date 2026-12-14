@@ -1,0 +1,202 @@
+[
+ {
+  "region": "crystal_mine",
+  "seed": "vis142",
+  "calc": {
+   "ex": [
+    27,
+    3
+   ],
+   "P": [
+    29,
+    2
+   ],
+   "W": 37,
+   "pathLen": 73
+  },
+  "seen": {
+   "onScreen": false,
+   "light": 1,
+   "hero": {
+    "tx": 29,
+    "ty": 2
+   }
+  },
+  "errs": []
+ },
+ {
+  "region": "crystal_mine",
+  "seed": "h1",
+  "calc": {
+   "ex": [
+    33,
+    15
+   ],
+   "P": [
+    33,
+    18
+   ],
+   "W": 37,
+   "pathLen": 101
+  },
+  "seen": {
+   "onScreen": false,
+   "light": 1,
+   "hero": {
+    "tx": 33,
+    "ty": 18
+   }
+  },
+  "errs": []
+ },
+ {
+  "region": "crystal_mine",
+  "seed": "h2",
+  "calc": {
+   "ex": [
+    3,
+    3
+   ],
+   "P": [
+    6,
+    3
+   ],
+   "W": 37,
+   "pathLen": 105
+  },
+  "seen": {
+   "onScreen": true,
+   "light": 1,
+   "hero": {
+    "tx": 6,
+    "ty": 3
+   }
+  },
+  "errs": []
+ },
+ {
+  "region": "crystal_mine",
+  "seed": "h3",
+  "calc": {
+   "ex": [
+    33,
+    3
+   ],
+   "P": [
+    32,
+    5
+   ],
+   "W": 37,
+   "pathLen": 71
+  },
+  "seen": {
+   "onScreen": false,
+   "light": 1,
+   "hero": {
+    "tx": 32,
+    "ty": 5
+   }
+  },
+  "errs": []
+ },
+ {
+  "region": "mist_swamp",
+  "seed": "vis142",
+  "calc": {
+   "ex": [
+    33,
+    3
+   ],
+   "P": [
+    34,
+    5
+   ],
+   "W": 43,
+   "pathLen": 101
+  },
+  "seen": {
+   "onScreen": false,
+   "light": 1,
+   "hero": {
+    "tx": 34,
+    "ty": 5
+   }
+  },
+  "errs": []
+ },
+ {
+  "region": "mist_swamp",
+  "seed": "h1",
+  "calc": {
+   "ex": [
+    33,
+    15
+   ],
+   "P": [
+    32,
+    17
+   ],
+   "W": 43,
+   "pathLen": 119
+  },
+  "seen": {
+   "onScreen": false,
+   "light": 1,
+   "hero": {
+    "tx": 32,
+    "ty": 17
+   }
+  },
+  "errs": []
+ },
+ {
+  "region": "mist_swamp",
+  "seed": "h2",
+  "calc": {
+   "ex": [
+    9,
+    3
+   ],
+   "P": [
+    7,
+    4
+   ],
+   "W": 43,
+   "pathLen": 105
+  },
+  "seen": {
+   "onScreen": true,
+   "light": 1,
+   "hero": {
+    "tx": 7,
+    "ty": 4
+   }
+  },
+  "errs": []
+ },
+ {
+  "region": "mist_swamp",
+  "seed": "h3",
+  "calc": {
+   "ex": [
+    39,
+    3
+   ],
+   "P": [
+    38,
+    5
+   ],
+   "W": 43,
+   "pathLen": 87
+  },
+  "seen": {
+   "onScreen": false,
+   "light": 1,
+   "hero": {
+    "tx": 38,
+    "ty": 5
+   }
+  },
+  "errs": []
+ }
+]

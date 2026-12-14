@@ -1,0 +1,74 @@
+
+Running 2 tests using 1 worker
+
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2" is outside of Vite serving allow list.
+[WebServer] 
+[WebServer] - /Users/harry/IdeaProjects/MazeGame/.claude/worktrees/agent-af4c4980994e6c4db
+[WebServer] - /Users/harry/IdeaProjects/MazeGame/node_modules/vite/dist/client
+[WebServer] 
+[WebServer] Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+[WebServer] 
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-800-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-800-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-ext-700-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-vietnamese-700-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-ext-700-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-vietnamese-700-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-700-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-ext-800-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-800-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-ext-800-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-vietnamese-800-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-ext-400-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-700-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-700-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-ext-800-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-800-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-ext-800-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-vietnamese-800-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-700-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-ext-400-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-ext-700-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-ext-700-normal.woff" is outside of Vite serving allow list.
+  ✓  1 [chromium] › tests/e2e/m3.spec.ts:29:3 › E11 · ranger: bắn đánh xa + kỹ năng K, bot hết mê cung, ảnh chụp (31.6s)
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-800-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-800-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-ext-700-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-vietnamese-700-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-ext-700-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-vietnamese-700-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-700-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-ext-800-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-800-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-ext-800-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-vietnamese-800-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-ext-400-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-700-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-ext-800-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-700-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-800-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-latin-ext-800-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/baloo-2/files/baloo-2-vietnamese-800-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-ext-400-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-700-normal.woff" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-ext-700-normal.woff2" is outside of Vite serving allow list.
+[WebServer] The request id "/Users/harry/IdeaProjects/MazeGame/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-ext-700-normal.woff" is outside of Vite serving allow list.
+  ✓  2 [chromium] › tests/e2e/m3.spec.ts:29:3 › E11 · mage: bắn đánh xa + kỹ năng K, bot hết mê cung, ảnh chụp (19.5s)
+
+  2 passed (52.9s)
+exit 0
