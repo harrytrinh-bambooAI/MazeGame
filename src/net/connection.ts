@@ -38,6 +38,13 @@ export interface ConnOptions {
   graceMs?: number;
   backoffMs?: number;
   backoffMaxMs?: number;
+  /**
+   * Không nhận được gì từ relay (kể cả `pong`) trong ngần này → coi kết nối đã chết (Wi-Fi rớt mà trình duyệt chưa báo `close`)
+   * và tự nối lại. Mặc định 3,5 × pingMs.
+   */
+  deadMs?: number;
+  /** Mở kết nối quá ngần này chưa xong (Wi-Fi treo) → bỏ, thử lại. Mặc định 5 s. */
+  connectTimeoutMs?: number;
 }
 
 const OPEN = 1;
@@ -59,12 +66,27 @@ export class LanConnection {
   private lostAt = 0;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private pingTimer: ReturnType<typeof setInterval> | null = null;
+  private dialTimer: ReturnType<typeof setTimeout> | null = null;
+  private probeTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Lần cuối nhận tin từ relay / lần cuối nhịp ping chạy (để biết trang vừa bị đóng băng). */
+  private lastRx = 0;
+  private lastBeat = 0;
+  /** Số lần tự bỏ kết nối "chết im" (đo/test). */
+  deadDrops = 0;
   private readonly now: () => number;
   private readonly o: Required<Omit<ConnOptions, 'WebSocketCtor' | 'url' | 'now'>>;
 
   constructor(private readonly opts: ConnOptions) {
     this.now = opts.now ?? (() => performance.now());
-    this.o = { pingMs: opts.pingMs ?? 2000, graceMs: opts.graceMs ?? 20_000, backoffMs: opts.backoffMs ?? 400, backoffMaxMs: opts.backoffMaxMs ?? 3000 };
+    const pingMs = opts.pingMs ?? 2000;
+    this.o = {
+      pingMs,
+      graceMs: opts.graceMs ?? 20_000,
+      backoffMs: opts.backoffMs ?? 400,
+      backoffMaxMs: opts.backoffMaxMs ?? 3000,
+      deadMs: opts.deadMs ?? Math.round(pingMs * 3.5),
+      connectTimeoutMs: opts.connectTimeoutMs ?? 5000,
+    };
   }
 
   on(fn: (e: ConnEvent) => void): () => void {
@@ -112,6 +134,7 @@ export class LanConnection {
     this.wanted = false;
     if (this.retryTimer) clearTimeout(this.retryTimer);
     if (this.pingTimer) clearInterval(this.pingTimer);
+    this.clearDialTimers();
     this.retryTimer = this.pingTimer = null;
     const ws = this.ws;
     this.ws = null;
@@ -136,6 +159,50 @@ export class LanConnection {
     return this.now() + this.clock.offset;
   }
 
+  private clearDialTimers() {
+    if (this.dialTimer) clearTimeout(this.dialTimer);
+    if (this.probeTimer) clearTimeout(this.probeTimer);
+    this.dialTimer = this.probeTimer = null;
+  }
+
+  /**
+   * Trang vừa hiện lại / có mạng lại: đang chờ nối lại thì thử ngay (bỏ thời gian lùi); đang "mở" thì ping thử,
+   * không có hồi âm trong `probeMs` → coi kết nối đã chết, nối lại ngay.
+   */
+  kick(probeMs = 1500): void {
+    if (!this.wanted) return;
+    if (this.state === 'reconnecting' && this.retryTimer) {
+      clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+      this.attempt = 0;
+      this.dial();
+      return;
+    }
+    if (this.state !== 'open' || !this.ws) return;
+    const sentAt = this.now();
+    this.ping();
+    if (this.probeTimer) clearTimeout(this.probeTimer);
+    this.probeTimer = setTimeout(() => {
+      this.probeTimer = null;
+      if (this.state === 'open' && this.lastRx < sentAt) this.dead();
+    }, probeMs);
+  }
+
+  /** Kết nối đang treo (không có tin vào): bỏ socket ngay (không chờ trình duyệt báo close) rồi nối lại như rớt mạng. */
+  private dead() {
+    const ws = this.ws;
+    if (!ws) return;
+    this.deadDrops++;
+    this.ws = null;
+    ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
+    try {
+      ws.close(4000, 'dead');
+    } catch {
+      /* bỏ qua */
+    }
+    this.onDrop();
+  }
+
   private dial() {
     let ws: WebSocketLike;
     try {
@@ -145,9 +212,16 @@ export class LanConnection {
       return;
     }
     this.ws = ws;
+    this.clearDialTimers();
+    this.dialTimer = setTimeout(() => {
+      this.dialTimer = null;
+      if (this.ws === ws && ws.readyState !== OPEN) this.dead();
+    }, this.o.connectTimeoutMs);
     ws.onopen = () => {
       if (this.ws !== ws) return;
+      this.clearDialTimers();
       this.attempt = 0;
+      this.lastRx = this.lastBeat = this.now();
       const c = this.creds;
       ws.send(JSON.stringify(withVersion(c ? { t: 'rejoin', code: c.code, seat: c.seat, token: c.token } : this.first!)));
       this.setState('open');
@@ -156,6 +230,7 @@ export class LanConnection {
     };
     ws.onmessage = (ev) => {
       if (this.ws !== ws) return;
+      this.lastRx = this.now();
       const msg = parseServerMsg(ev.data);
       if (!msg) return;
       if (msg.t === 'pong') {
@@ -184,12 +259,18 @@ export class LanConnection {
   }
 
   private ping() {
-    this.send({ t: 'ping', c: this.now() });
+    const t = this.now();
+    // Nhịp ping bị trễ quá xa (trang vừa bị đóng băng/ẩn): chưa kết luận gì, cho relay một nhịp để trả lời.
+    if (t - this.lastBeat > this.o.pingMs * 2.5) this.lastRx = Math.max(this.lastRx, t - this.o.pingMs);
+    this.lastBeat = t;
+    if (this.state === 'open' && this.ws && t - this.lastRx > this.o.deadMs) return this.dead();
+    this.send({ t: 'ping', c: t });
   }
 
   private onDrop() {
     if (this.pingTimer) clearInterval(this.pingTimer);
     this.pingTimer = null;
+    this.clearDialTimers();
     if (!this.wanted) return;
     if (!this.creds && this.first?.t === 'list') {
       // Đang xem sảnh: chưa có gì để giữ → cứ nối lại cho tới khi người dùng rời.

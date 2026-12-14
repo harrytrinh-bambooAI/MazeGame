@@ -151,8 +151,8 @@ export class MazeScene extends Phaser.Scene {
   get mySeat() {
     return this.world.viewSeat;
   }
-  /** Trạng thái mạng cho giao diện: ok · stalled (📡) · closed. Một mình = ok. */
-  netState(): 'ok' | 'stalled' | 'closed' {
+  /** Trạng thái mạng cho giao diện: ok · stalled (📡) · wait (⏸👑 chờ chủ phòng) · closed. Một mình = ok. */
+  netState(): 'ok' | 'stalled' | 'wait' | 'closed' {
     return this.party?.link.state() ?? 'ok';
   }
 
