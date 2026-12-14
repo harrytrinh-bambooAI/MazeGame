@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Mỏ Pha Lê: cửa pha lê chỉ mở khi bé giẫm đủ mọi công tắc cùng màu; giẫm lại công tắc thì cửa đóng (chờ không có ai đứng trong cửa).
 - Chốt sửa: đèn lồng dùng được, cửa pha lê Mỏ cần đủ 2 công tắc, ranh giới vùng an toàn (PD-467..469).
 - Chơi chung: chủ phòng ẩn app thì cả đội chờ, không đổi chủ phòng (PD-466).
 - Chốt hoãn: nhạc/tiếng thật, giọng đọc thật, chơi qua Internet; bỏ phòng mẫu Tiled khỏi 0.4.x (PD-462..465).
