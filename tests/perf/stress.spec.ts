@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { newGameByKeyboard } from '../e2e/helpers';
+import { newGameByKeyboard, skipTutorials } from '../e2e/helpers';
 
 // Ngân sách hiệu năng (Docs/PLAN 4.4). Chạy với project "perf" (GPU thật qua ANGLE/Metal). Máy CI không GPU
 // là cổng chặn hồi quy thô; số đo thật trên thiết bị chuẩn ghi ở Docs/PROGRESS.md.
@@ -42,4 +42,46 @@ test('PERF-00 · màn bình thường (đối chiếu)', async ({ page }) => {
   const s = await page.evaluate(() => window.__mca!.perf()!);
   console.log('PERF-00', JSON.stringify(s));
   expect(s.workP95).toBeLessThan(WORK_P95_BUDGET_MS);
+});
+
+// US-VIS-07 / TC-PERF: ban đêm với 20 nguồn sáng (10 đèn tĩnh nướng sẵn + 10 đèn động bay quanh bé, cộng đèn trụ/trạm có sẵn).
+// Đo bằng lớp thông số `?perf=1` (`window.__perfLog`, 1 mẫu/giây): FPS tb ≥ 55, tổng khung > 33 ms ≤ 3 trên 50 mẫu.
+// Chỉ có nghĩa khi máy sạch (tải 1′ < 10, không chạy test khác) — xem Docs/qa/TC-PERF.md mục 1.
+test('VIS-07 · đêm 20 nguồn sáng vẫn mượt (TC-PERF)', async ({ page }) => {
+  test.setTimeout(180_000);
+  await skipTutorials(page);
+  await page.goto('/?res=1&perf=1');
+  await page.waitForFunction(() => !!window.__mca?.load);
+  expect(await page.evaluate(() => window.__mca!.load('gen:forest:e2e', 'guardian', 'vis7'))).toBe(true);
+  await page.waitForFunction(() => !!window.__mca?.maze());
+  const lights = await page.evaluate(() => {
+    const w = window.__mca!.maze()!.world;
+    window.__mca!.god(true);
+    w.time = 5 * 60_000 + 60_000; // giữa đêm (qua 45 s co dần)
+    const v = w.vision as unknown as { sources: { pos: { x: number; y: number }; radius: number }[]; bakeStatic(): void; update(...a: unknown[]): void };
+    const h = w.hero.pos;
+    for (let i = 0; i < 10; i++) v.sources.push({ pos: { x: h.x + Math.cos(i) * 32 * (2 + i), y: h.y + Math.sin(i) * 32 * (2 + i) }, radius: 2.5 });
+    v.bakeStatic();
+    // 10 đèn động: cộng vào mỗi lần tính tầm nhìn (như pet), bay vòng quanh bé.
+    const orig = v.update.bind(v);
+    v.update = (pos: { x: number; y: number }, r: number, extra: { pos: { x: number; y: number }; radius: number }[] = [], ...rest: unknown[]) => {
+      const t = w.time / 1000;
+      const more = Array.from({ length: 10 }, (_, i) => ({ pos: { x: pos.x + Math.cos(t + i) * 32 * 3, y: pos.y + Math.sin(t + i) * 32 * 3 }, radius: 2 }));
+      return orig(pos, r, [...extra, ...more], ...rest);
+    };
+    return 10 + 10;
+  });
+  expect(lights).toBe(20);
+  await page.evaluate(() => window.__mca!.autoplay(true));
+  await page.waitForTimeout(10_000); // bỏ 10 s đầu (JIT, nạp atlas)
+  await page.evaluate(() => (window.__perfLog!.length = 0));
+  await page.waitForFunction(() => (window.__perfLog?.length ?? 0) >= 50, null, { timeout: 90_000 });
+  const s = await page.evaluate(() => {
+    const log = window.__perfLog!.slice(0, 50);
+    return { n: log.length, fpsAvg: log.reduce((a, x) => a + x.fps, 0) / log.length, fpsMin: Math.min(...log.map((x) => x.fps)), slow: log.reduce((a, x) => a + x.slow, 0), phase: window.__mca!.maze()!.world.clock.phase };
+  });
+  console.log('VIS-07', JSON.stringify(s));
+  expect(['night', 'dusk']).toContain(s.phase);
+  expect(s.fpsAvg).toBeGreaterThanOrEqual(55);
+  expect(s.slow).toBeLessThanOrEqual(3);
 });

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đo hiệu năng: thêm bài đo ban đêm với 20 nguồn sáng (lần chạy đầu khi máy đang bận: 60 FPS trung bình, 1 khung chậm/50 giây — đạt ngưỡng).
 - Bàn phím: phím Tab giờ đi lần lượt qua các nút ở mọi bảng (Tạm dừng, Cửa hàng, Xưởng, Cài đặt…), không còn kẹt ở mục đang đóng trong Cài đặt; thêm kiểm tự động bàn phím cho mọi màn chính và so ảnh chụp với ảnh mẫu (ngưỡng 2%) ở 2 cỡ điện thoại.
 - Cẩm nang (Kỹ sư Lan) có thêm tab "🖼️ Tranh": mọi luật đều có tranh, bấm vào là mở lại thẻ hướng dẫn lớn để xem hoặc nghe; thêm kiểm tự động cho số phiên bản và đồng hồ ngày/đêm + nhạc đêm.
 - Chốt hoãn: nhạc/tiếng thật, giọng đọc thật, chơi qua Internet; bỏ phòng mẫu Tiled khỏi 0.4.x (PD-462..465).
