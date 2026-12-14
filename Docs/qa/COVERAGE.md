@@ -20,11 +20,11 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 ## 3. TỔNG
 | Nhóm | Tổng | Pass | Fail | Blocked | UT | TBD | Tự động chưa chạy | % đã test |
 |---|---|---|---|---|---|---|---|---|
-| **TỔNG chung** | 601 | 552 | 14 | 4 | 18 | 12 | 1 | 94,2% |
+| **TỔNG chung** | 601 | 558 | 14 | 5 | 18 | 6 | 0 | 95,2% |
 
 - Đối soát tổng: script đếm 601 TC duy nhất (601 dòng `| TC-`); `grep -c "^| TC-"` cộng mọi TC-*.md = chạy lệnh ở mục 7. Trong phạm vi: 601.
-- **Tỉ lệ đã test tổng: 94,2%** (566/601) · **Tỉ lệ đạt: 97,5%** (552/566).
-- **Trung bình các nhóm: 92,3%** (39 nhóm) · trung bình các vùng: 93,0% (11 vùng).
+- **Tỉ lệ đã test tổng: 95,2%** (572/601) · **Tỉ lệ đạt: 97,6%** (558/572).
+- **Trung bình các nhóm: 92,8%** (39 nhóm) · trung bình các vùng: 94,9% (11 vùng).
 - Mục tiêu ≥ 70%: ĐẠT (cần thêm 0 TC có kết quả Pass/Fail để tổng chạm 70%).
 
 ## 4. Theo nhóm TC
@@ -58,7 +58,7 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | PERF | 11 | 9 | 0 | 0 | 0 | 2 | 0 | 81,8% |
 | PET | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | QUEST | 12 | 9 | 3 | 0 | 0 | 0 | 0 | 100,0% |
-| RACE | 28 | 17 | 0 | 1 | 3 | 6 | 1 | 60,7% |
+| RACE | 28 | 23 | 0 | 2 | 3 | 0 | 0 | 82,1% |
 | REL | 4 | 3 | 0 | 0 | 1 | 0 | 0 | 75,0% |
 | SAVE | 17 | 17 | 0 | 0 | 0 | 0 | 0 | 100,0% |
 | SELL | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 100,0% |
@@ -81,7 +81,7 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | Lâu Đài | 42 | 41 | 1 | 0 | 0 | 0 | 0 | 100,0% |
 | Xuyên vùng | 74 | 70 | 0 | 1 | 3 | 0 | 0 | 94,6% |
 | LAN | 22 | 20 | 0 | 0 | 1 | 1 | 0 | 90,9% |
-| Đua | 28 | 17 | 0 | 1 | 3 | 6 | 1 | 60,7% |
+| Đua | 28 | 23 | 0 | 2 | 3 | 0 | 0 | 82,1% |
 | UI/Mobile | 37 | 33 | 0 | 1 | 3 | 0 | 0 | 89,2% |
 | Khác (lõi/hệ thống) | 202 | 191 | 1 | 1 | 5 | 4 | 0 | 95,0% |
 
@@ -89,13 +89,11 @@ Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`
 | Nhóm | % đã test | Lý do chính (số TC) |
 |---|---|---|
 | MEM | 50,0% | UT (chưa chắc, cần video/đo) 1 |
-| RACE | 60,7% | Thủ công chưa làm 6; UT (chưa chắc, cần video/đo) 3; Tự động chưa chạy: vitest chưa chạy lại 1 |
 | MOBILE | 63,6% | UT (chưa chắc, cần video/đo) 3; Blocked (máy thật/dữ liệu) 1 |
 | BAL | 66,7% | Thủ công chưa làm 1 |
 
 | Vùng | % đã test | Lý do chính (số TC) |
 |---|---|---|
-| Đua | 60,7% | Thủ công chưa làm 6; UT (chưa chắc, cần video/đo) 3; Tự động chưa chạy: vitest chưa chạy lại 1 |
 
 ## 7. Kiểm lại
 ```
