@@ -2512,6 +2512,7 @@ body.touch-on .toasts {
   }
   .settings-pane .setting input[type='range'] {
     width: 90px;
+    min-height: 44px;
     flex: none;
   }
   .settings-pane .setting b {

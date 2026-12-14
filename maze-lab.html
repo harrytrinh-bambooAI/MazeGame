@@ -19,7 +19,8 @@
       <label>Seed <input id="seed" value="1" /></label>
       <div style="display:flex;gap:6px"><button id="prev">◀</button><button id="go">Sinh</button><button id="next">▶</button></div>
       <label><input type="checkbox" id="path" checked /> Hiện đường giải</label>
-      <pre id="stats"></pre>
+      <div style="display:flex;gap:6px"><button id="export">Xuất JSON</button><button id="export20">Xuất 20 seed (CSV)</button></div>
+      <pre id="stats" data-testid="lab-stats"></pre>
       <div class="legend">
         <span style="color:#2de2ff">■ an toàn</span><span style="color:#9bff3c">■ lối thoát</span><span style="color:#ffd23f">■ rương</span>
         <span style="color:#7fff7f">◆ chìa</span><span style="color:#ff7a1a">■ cửa</span><span style="color:#ff4d4d">● quái</span><span style="color:#c08bff">▲ bẫy</span>

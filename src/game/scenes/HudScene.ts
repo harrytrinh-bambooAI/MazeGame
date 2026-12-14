@@ -10,6 +10,7 @@ import { pendingRitual } from '@/domain/character/skills';
 import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
+import { mapSpecials, paintMapPixels } from '../view/minimapPixels';
 import { quickObjective, raceKindOf } from '@/domain/race';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { touchActive, onTouchDetected } from '@/app/touch';
@@ -102,6 +103,8 @@ export class HudScene extends Phaser.Scene {
     dot: Phaser.GameObjects.Arc;
     /** Thành Cổ (US-M4GEAR-08): lớp chớp vàng đoạn tường vừa đổi chỗ, nằm trên ảnh bản đồ, dưới chấm nhân vật. */
     flash?: Phaser.GameObjects.Graphics;
+    /** Số ô đang có màu (= ô đã khám phá). */
+    drawn: number;
   };
   /** Bản đồ lớn (chạm bản đồ nhỏ / phím M) — mô phỏng dừng khi mở. */
   private bigMap: { layer: Phaser.GameObjects.Container; img: { x: number; y: number }; dot: Phaser.GameObjects.Arc; goal: Phaser.GameObjects.Graphics; scale: number } | null = null;
@@ -402,7 +405,12 @@ export class HudScene extends Phaser.Scene {
         t.flag[i]!.setText(o.removed ? '📡' : o.state === 'down' ? '💤' : '').setPosition(bx + bw * 0.5, y0 + 14);
       });
     }
-    this.netText?.setVisible(this.maze.netState() !== 'ok');
+    const net = this.maze.netState();
+    // Chờ chủ phòng (ẩn trang / iOS đóng băng): ⏸👑 thay cho 📡 — icon, không chữ.
+    const netGlyph = net === 'wait' ? '⏸👑' : '📡';
+    if (this.netText && this.netText.text !== netGlyph) this.netText.setText(netGlyph);
+    this.netText?.setVisible(net !== 'ok');
+    this.netText?.setData('net', net);
     // Nút Giúp: sáng khi có bạn trong tầm thiếu máu + còn bình + hết hồi chiêu; xám kèm biểu tượng lý do.
     if (this.touchOn) {
       let glyph = '🤝';
@@ -446,6 +454,16 @@ export class HudScene extends Phaser.Scene {
     return !!this.bigMap;
   }
 
+  /** Hook test US-MAZE-05: số ô bản đồ đang có màu (= số ô đã khám phá) và cỡ nút mở (CSS px). */
+  get mapInfo() {
+    const m = this.mini;
+    if (!m) return null;
+    const v = this.maze.world.vision;
+    let explored = 0;
+    for (let i = 0; i < v.explored.length; i++) explored += v.explored[i]! ? 1 : 0;
+    return { drawn: m.drawn, explored, total: v.explored.length, button: this.toCss(m.bg.x, m.bg.y, m.bg.width, m.bg.height) };
+  }
+
   /** Bản đồ lớn: chạm bản đồ nhỏ / phím M mở; chạm bất kỳ / M đóng. Mở thì mô phỏng dừng. */
   toggleMap(on = !this.bigMap) {
     if (on === !!this.bigMap) return;
@@ -454,6 +472,7 @@ export class HudScene extends Phaser.Scene {
     if (!on) {
       this.bigMap!.layer.destroy();
       this.bigMap = null;
+      this.maze.mapCloser = null;
       this.maze.setMapPause(false);
       this.touchUi?.setMapOpen(false);
       return;
@@ -482,9 +501,10 @@ export class HudScene extends Phaser.Scene {
     const goal = this.add.graphics();
     const dot = this.add.circle(0, 0, Math.max(5, scale * 0.6), 0xffffff).setStrokeStyle(3, 0x14122b);
     const title = this.text(cx, y - 34, 20, '#2DE2FF', true).setOrigin(0.5).setText('BẢN ĐỒ');
-    const close = this.text(cx, Math.min(H - this.ins.b - 14, y + mh + 26), 15, '#C9C6E0').setOrigin(0.5).setText(this.touchOn ? 'Chạm để đóng · trò chơi đang dừng' : 'M / chạm để đóng · trò chơi đang dừng');
+    const close = this.text(cx, Math.min(H - this.ins.b - 14, y + mh + 26), 15, '#C9C6E0').setOrigin(0.5).setText(this.touchOn ? 'Chạm để đóng · trò chơi đang dừng' : 'M / Esc / chạm để đóng · trò chơi đang dừng');
     const layer = this.add.container(0, 0, [dim, frame, tiles, goal, dot, title, close]).setDepth(1000);
     this.bigMap = { layer, img, dot, goal, scale };
+    this.maze.mapCloser = () => this.toggleMap(false);
     this.maze.setMapPause(true);
     this.touchUi?.setMapOpen(true);
     this.updateBigMap();
@@ -635,7 +655,9 @@ export class HudScene extends Phaser.Scene {
     tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
     const flash = w.level.regionId === 'gear_citadel' ? this.add.graphics() : undefined;
     const dot = this.add.circle(0, 0, Math.max(3, scale), 0xffffff).setStrokeStyle(2, 0x14122b);
-    this.mini = { tex, key, img, bg, data: tex.context.createImageData(gw, gh), scale, version: -1, dot, flash };
+    this.mini = { tex, key, img, bg, data: tex.context.createImageData(gw, gh), scale, version: -1, dot, flash, drawn: 0 };
+    // US-MAZE-05: icon bản đồ ở góc (cả khung bản đồ nhỏ ≥ 44 px là nút mở).
+    this.add.text(x - 4, y - 4, '🗺', { fontFamily: FONT, fontSize: '16px' }).setOrigin(0).setAlpha(0.9);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => tex.destroy());
   }
 
@@ -672,25 +694,9 @@ export class HudScene extends Phaser.Scene {
     const stamp = v.version * 1000 + w.questDone.size;
     if (stamp === m.version) return;
     m.version = stamp;
-    const px = m.data.data;
-    const special = new Map<number, number[]>();
-    for (const s of w.safes) special.set(s.ty * w.grid.w + s.tx, [45, 226, 255]);
-    for (const s of w.exits) special.set(s.ty * w.grid.w + s.tx, [155, 255, 60]);
+    const questTiles = w.level.spawns.filter((s) => s.questId && s.kind !== 'enemy' && !w.questDone.has(s.id) && w.quests.some((q) => q.id === s.questId && q.step !== 'Hoàn thành!'));
     // Mục tiêu nhiệm vụ chưa làm (đã khám phá ô đó) hiện chấm vàng.
-    for (const s of w.level.spawns) if (s.questId && s.kind !== 'enemy' && !w.questDone.has(s.id) && w.quests.some((q) => q.id === s.questId && q.step !== 'Hoàn thành!')) special.set(s.ty * w.grid.w + s.tx, [255, 210, 63]);
-    for (let i = 0; i < v.explored.length; i++) {
-      const o = i * 4;
-      if (!v.explored[i]) {
-        px[o + 3] = 0;
-        continue;
-      }
-      const t = w.grid.tiles[i]!;
-      const c = special.get(i) ?? (t === Tile.Wall ? [70, 110, 80] : t === Tile.Door ? [255, 122, 26] : [22, 36, 26]);
-      px[o] = c[0]!;
-      px[o + 1] = c[1]!;
-      px[o + 2] = c[2]!;
-      px[o + 3] = v.visible[i] || t !== Tile.Floor ? 255 : 200;
-    }
+    m.drawn = paintMapPixels(m.data.data, w.grid.tiles, v, mapSpecials(w.grid.w, w.safes, w.exits, questTiles));
     m.tex.context.putImageData(m.data, 0, 0);
     m.tex.refresh();
     m.tex.setFilter(Phaser.Textures.FilterMode.NEAREST); // refresh tải lại texture → giữ ô vuông sắc nét

@@ -21,6 +21,7 @@ import type { CharacterRecord } from '@/domain/records';
 import type { LevelDef } from '@/sim/level';
 import { TILE } from '@/sim/grid';
 import { levelRegion, resolveLevel } from '@/sim/resolveLevel';
+import { genArgsFor, takePrefetched } from '../mazeGen/asyncLevel';
 import type { SimEvent } from '@/sim/types';
 import { STEP_MS, World, center, type WorldSnapshot } from '@/sim/world';
 import { WorldLogger } from '@/sim/worldLogger';
@@ -30,6 +31,7 @@ import { createMechViews, type MechView } from '../view/mech';
 import { UPPER_HERO } from '../view/mech/layers';
 import type { AudioDirector } from '../audio/AudioDirector';
 import { Sfx } from '../audio/Sfx';
+import { eventSfx } from '../audio/sfxCues';
 import { DEPTH, RES, ZOOM, layout } from '../config';
 import { PerfMonitor } from '../dev/PerfMonitor';
 import { InputMap } from '../input/InputMap';
@@ -124,6 +126,8 @@ export class MazeScene extends Phaser.Scene {
   private paused = false;
   /** Đang xem bản đồ lớn (HUD) — dừng mô phỏng như tạm dừng nhưng không mở bảng Dừng. */
   private mapPaused = false;
+  /** HUD gắn khi bản đồ lớn mở: Esc gọi để đóng. */
+  mapCloser: (() => void) | null = null;
   private finished = false;
   private runId = '';
   private unsubs: (() => void)[] = [];
@@ -151,8 +155,8 @@ export class MazeScene extends Phaser.Scene {
   get mySeat() {
     return this.world.viewSeat;
   }
-  /** Trạng thái mạng cho giao diện: ok · stalled (📡) · closed. Một mình = ok. */
-  netState(): 'ok' | 'stalled' | 'closed' {
+  /** Trạng thái mạng cho giao diện: ok · stalled (📡) · wait (⏸👑 chờ chủ phòng) · closed. Một mình = ok. */
+  netState(): 'ok' | 'stalled' | 'wait' | 'closed' {
     return this.party?.link.state() ?? 'ok';
   }
 
@@ -197,7 +201,11 @@ export class MazeScene extends Phaser.Scene {
     const char = app.service.view(this.data_.charId)!.character;
     const party = this.party;
     // Chơi chung: mọi máy dựng CÙNG một màn từ id + cấp + số người của host (mê cung sinh theo hạt giống, xác định).
-    const resolved = party ? resolveLevel(content, this.data_.levelId, party.info.start.lv, char, party.info.start.seats.length) : resolveLevel(content, this.data_.levelId, char.level, char);
+    // US-MAZE-07: màn sinh theo seed đã dựng sẵn trong Web Worker (BootScene) → lấy ra; không có thì dựng như cũ.
+    const genArgs = genArgsFor(app, this.data_.charId, this.data_.levelId);
+    const resolved =
+      (genArgs && takePrefetched(genArgs)) ??
+      (party ? resolveLevel(content, this.data_.levelId, party.info.start.lv, char, party.info.start.seats.length) : resolveLevel(content, this.data_.levelId, char.level, char));
     const level = resolved.level;
     app.setRunName(resolved.name);
     this.world = this.makeWorld(level, char);
@@ -300,7 +308,8 @@ export class MazeScene extends Phaser.Scene {
     const settings = app.store.get().settings;
     this.input2 = new InputMap(this, settings.bindings);
     this.input2.holdToAttack = settings.holdToAttack;
-    this.input2.onPause = () => app.pause();
+    // US-MAZE-05: Esc khi bản đồ lớn đang mở → đóng bản đồ (không mở bảng dừng).
+    this.input2.onPause = () => (this.mapPaused && this.mapCloser ? this.mapCloser() : app.pause());
     this.input2.onBag = () => app.openBag();
     this.input2.onPotion = () => void this.drinkPotion();
     this.unsubs.push(
@@ -653,14 +662,15 @@ export class MazeScene extends Phaser.Scene {
     const mine = seat === undefined || seat === this.mySeat;
     const actor = this.world.heroes[seat ?? this.mySeat] ?? this.world.hero;
     this.feel.onEvent(ev, mine, actor);
+    // Tiếng đánh / trúng / nhặt / cảnh báo theo sự kiện (US-AUD-03, hàm thuần `eventSfx`).
+    const cue = eventSfx(ev.type, actor.ranged);
+    if (cue) sfx.play(cue);
     switch (ev.type) {
       case 'heroAttack':
         if (mine) app.coach.signal('attack');
-        if (!actor.ranged) sfx.swing();
         break;
       case 'heroShot':
         if (mine) app.coach.signal('attack');
-        sfx.shoot();
         break;
       case 'heroShotGone':
         fx.oneShot(ev.aoe > 0 ? 'fire_burst' : ev.fx.startsWith('light') || ev.fx.startsWith('fire') ? 'hit_magic' : 'hit_ranger', ev.x, ev.y, ev.aoe > 0 ? 1.2 : 0.8);
@@ -732,8 +742,7 @@ export class MazeScene extends Phaser.Scene {
         sfx.step();
         break;
       case 'enemyHit':
-        // Số nảy, mảnh vỡ, lóe trắng, lùi hình, khựng, rung, chuỗi: CombatFeel (đợt 1A).
-        sfx.hit();
+        // Số nảy, mảnh vỡ, lóe trắng, lùi hình, khựng, rung, chuỗi: CombatFeel (đợt 1A). Tiếng: eventSfx.
         break;
       case 'blocked':
         fx.number(ev.x, ev.y, 'KENG!', '#FF7A1A');
@@ -758,10 +767,6 @@ export class MazeScene extends Phaser.Scene {
         if (ev.uid >= 0) app.tutorial('telegraph');
         else if (!this.world.boss && this.world.level.spawns.some((sp) => sp.kind === 'hazard')) app.tutorial('hazard');
         fx.telegraph(ev.shape, now, ev.durationMs);
-        sfx.telegraph();
-        break;
-      case 'projectileFired':
-        sfx.shoot();
         break;
       case 'projectileGone':
         fx.burst(ev.x, ev.y, 0x9bff3c, 5);
@@ -770,7 +775,6 @@ export class MazeScene extends Phaser.Scene {
         fx.number(ev.x, ev.y, `-${ev.damage}`, '#FF4D4D');
         if (mine) this.shake(120, 0.004);
         (this.heroViews[seat ?? this.mySeat] ?? this.heroView).flash(now, 70);
-        sfx.hurt();
         if (mine) {
           haptic(app.store.get().settings, [30, 30, 40]);
           this.events.emit('heroHurt');
@@ -819,11 +823,9 @@ export class MazeScene extends Phaser.Scene {
         this.levelView.openChest(ev.spawnId);
         if (ev.treasure) {
           // Rương kho báu: thưởng nằm trong thưởng nhiệm vụ (questComplete) — không cấp thưởng rương thường.
-          sfx.chest();
           fx.burst(ev.x, ev.y, 0xffd23f, 30);
           break;
         }
-        sfx.chest();
         fx.burst(ev.x, ev.y, 0xffd23f, 18);
         void app
           .claim({ kind: 'chest', key: this.key(ev.spawnId), regionId: this.world.level.regionId, level: this.world.level.level })
@@ -835,7 +837,6 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'keyTaken':
         this.levelView.takeKey(ev.spawnId);
-        sfx.key();
         if (mine) app.toast(`Nhặt được ${regionKeyName(this.world.level.regionId)}!`, 'reward');
         break;
       case 'doorOpened':
@@ -925,9 +926,6 @@ export class MazeScene extends Phaser.Scene {
       case 'lightLit':
         fx.burst(ev.x, ev.y - 30, 0x9bff3c, 20);
         sfx.heal();
-        break;
-      case 'supplyTaken':
-        sfx.coin();
         break;
       case 'petAlert': {
         // "!" trên đầu pet + vệt chỉ hướng bí mật (chỉ báo, không tự mở).

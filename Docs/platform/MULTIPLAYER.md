@@ -110,7 +110,7 @@ Máy nối lại cần **trạng thái nhìn thấy được** của ván đang 
 |---|---|
 | Điện thoại ngủ/khóa màn | WebSocket bị ngắt → như rớt mạng: ân hạn 150 s, mở app → ↩ Về đội. `Wake Lock` khi đang chơi đã có (M-Mobile D7) |
 | Wi-Fi chập chờn | tự nối lại; 📡 cho các bạn; snapshot đầy đủ khi về |
-| **Host chuyển sang app khác (iOS đóng băng tab nền)** | sim host dừng → cả đội đứng hình. Host tự ghi `visibilitychange` → báo `hostPause`; các bạn thấy "⏸ host đang bận"; hết ân hạn → đội nghỉ. Hướng dẫn: *host nên là máy tính hoặc iPad cắm sạc, không khóa màn* (nói rõ trên màn Tạo phòng: biểu tượng 🖥/📱 gợi ý) |
+| **Host chuyển sang app khác (iOS đóng băng tab nền)** | (đã làm, §13) host ẩn trang/`freeze`/`pagehide` → gửi `pause` → relay báo cả phòng, các bạn thấy ⏸👑 và chờ (không chuyển quyền kể cả khi socket host bị cắt); quay lại → chơi tiếp đúng chỗ; nghỉ quá ân hạn 150 s → đội nghỉ. Hướng dẫn: *host nên là máy tính hoặc iPad cắm sạc, không khóa màn* (nói rõ trên màn Tạo phòng: biểu tượng 🖥/📱 gợi ý) |
 | Pin host yếu | cảnh báo `navigator.getBattery` khi < 20% (nếu có) |
 | Rớt giữa ván (không phải host), trong ân hạn | hero của bé đó **đứng yên, vô địch, quái bỏ qua**, hiện 📡; không đổi thang cân bằng; về lại → cử động tiếp tại chỗ |
 | Hết ân hạn | hero rời màn; đồ/EXP đã nhận **vẫn ở máy bé đó** (không mất); nhiệm vụ chung đã xong vẫn tính; sau lúc rời bé không được ghi công thêm; không có đồ rơi xuống đất để mất; thang cân bằng không đổi |
@@ -288,3 +288,24 @@ Bot N-hero (`Bot(world, heroIdx)`) chạy mỗi vùng × 3 nghề × n∈{1,2,3}
 - **Test**: `src/sim/netSnapshot.test.ts` (cùng ảnh + seed → cùng băm, chạy tiếp vẫn cùng; giữ trạng thái nhìn thấy; nền tick 0), `src/party/link.test.ts` (chuyển quyền 3 máy trên relay giả; không có ảnh → đội nghỉ), `src/net/net.test.ts`, `tools/lan-server.test.ts` (chuyển quyền, không ai nối, sảnh), `src/sim/worldLogger.test.ts`, e2e `tests/e2e/lan_host_transfer.spec.ts`.
 - **Giới hạn còn lại**: đạn đang bay mất, quái "quên" hồi chiêu và cổng sinh quái đếm lại khi đổi host; host mới chưa ghi nhật ký phiên (logger chỉ mở lúc vào màn); chọn host theo chỗ chứ chưa theo pin/máy mạnh; chưa thử máy thật (iPhone đóng băng tab nền, Wi-Fi thật, thời gian dựng lại trên điện thoại yếu).
 - **Sửa sau soát P4 (2026-12-13)**: `decline` (máy không dựng được nhường bạn kế tiếp), không dựng từ ảnh cũ, giao thức v2 (máy bản cũ bị từ chối, báo 🔄), cổng sinh quái dựng lại bộ đếm, nhật ký có `hostFromTick`/`hostToTick` và host mới mở nhật ký lúc lên host. Còn: đạn đang bay mất, quái quên hồi chiêu khi đổi host.
+
+## 13. US-PARTY-18 — chủ phòng ẩn/đóng băng + Wi-Fi giật (2026-12-14, giả lập; còn thử máy thật)
+- **Giao thức v3**: client→relay `pause{on}`; relay→client `pause{seat,on}`; `joined.members[].p` (đang nghỉ). Máy bản 2 bị từ chối (`ver` 🔄) — relay và app phát hành cùng nhau.
+- **Chủ phòng ẩn trang** (`visibilitychange` hidden, `freeze`, `pagehide`; nghe ở `src/party/lifecycle.ts`, gắn trong `App.playParty`): gửi `pause on` → relay báo cả phòng; HUD các bạn hiện **⏸👑** (icon, không chữ), `ClientLink.state() = 'wait'`, client KHÔNG gửi input lúc chờ (quay lại không dồn cú đánh cũ). Sim host dừng (`HostLink.paused`), quay lại thì host bỏ input đọng + phát ảnh đầy đủ cho cả đội (ảnh đè). Đang nghỉ mà socket host bị cắt (iOS) → relay **không** chuyển quyền (khác §12); hạn duy nhất là `graceMs` (150 s) tính từ lúc nghỉ → `hostLeft` + đóng phòng → "😴 Đội nghỉ rồi". Hiện lại (`visibilitychange` visible, `resume`, `pageshow`) → `pause off` + `kick()` kiểm kết nối ngay; nối lại bằng token thì gửi lại trạng thái nghỉ nếu relay còn nhớ khác.
+- **Wi-Fi giật**: `LanConnection` coi kết nối chết khi không nhận gì (kể cả `pong`) quá `deadMs` = 3,5 × ping (7 s) → bỏ socket, tự nối lại bằng token (không chờ trình duyệt báo close); mở kết nối treo quá 5 s → bỏ, thử lại; nhịp ping trễ xa (trang vừa đóng băng) không bị tính là chết. Sự kiện `online` / trang hiện lại → `kick()` (đang chờ lùi thì thử ngay; đang mở thì ping thử, 1,5 s không hồi âm → nối lại). Input: client không gom/gửi khi mất sóng; host đếm gói theo `tick` (gói cũ/trùng bỏ), nối lại → ảnh đầy đủ đè.
+- **Test**: `src/party/link.test.ts` (7 ca US-PARTY-18: chờ chủ phòng + không chuyển quyền + quay lại đúng chỗ; nghỉ quá hạn → đội nghỉ; client vào lại lúc chủ phòng nghỉ thấy chờ; không nhân đôi input; socket chết im; mở kết nối treo; kick), `src/party/lifecycle.test.ts`, `tools/lan-server.test.ts` (3 ca pause), e2e `tests/e2e/lan_resilience.spec.ts` (relay thật + proxy TCP riêng mỗi máy giả trễ 300–1500 ms / treo 12 s + `context.setOffline`; đóng băng bằng CDP `Page.setWebLifecycleState`; 2 điện thoại 667×375 · 932×430).
+
+### 13.1 Checklist thử tay trên máy thật (chưa làm — cần iPhone/iPad + Android + máy chạy `npm run lan`)
+Chuẩn bị: `npm run build && npm run lan`; 1 iPhone (Safari, **đã "Thêm vào MH chính"** = PWA) làm chủ phòng, 1–2 máy khác (Android Chrome / iPad) cùng Wi-Fi. Ghi kết quả + video vào `Docs/qa/`.
+- [ ] iPhone PWA chủ phòng vuốt về màn hình chính 10 s rồi mở lại: máy khác thấy ⏸👑 trong ≤ 2 s; mở lại → ⏸👑 tắt ≤ 3 s, chơi tiếp đúng chỗ (máu, quái, vị trí), không ai đổi chủ phòng.
+- [ ] Như trên nhưng để nền 60 s (iOS thường cắt socket): máy khác vẫn ⏸👑, không thấy 👑 đổi chủ phòng; chủ phòng mở lại tự vào lại (không bấm ↩ Về đội).
+- [ ] Để nền > 150 s: máy khác hiện "😴 Đội nghỉ rồi" đúng lúc hết hạn; chủ phòng mở lại thấy đội nghỉ, không treo.
+- [ ] Khóa màn hình iPhone chủ phòng (nút nguồn) 20 s rồi mở: như mục 1. Có cuộc gọi đến / kéo Trung tâm điều khiển: ghi lại có báo ⏸👑 không (chỉ `blur`, có thể không ẩn trang).
+- [ ] Safari tab thường (không PWA) chủ phòng chuyển tab khác 20 s rồi quay lại: như mục 1.
+- [ ] Android Chrome làm chủ phòng chuyển app 30 s: ⏸👑 ở máy khác; quay lại chơi tiếp.
+- [ ] Wi-Fi giật thật: máy client đi xa router / bật-tắt Wi-Fi 5 s, 10 s, 20 s giữa trận: 📡 hiện, có mạng lại tự vào lại ≤ 5 s, vị trí khớp chủ phòng, không đánh/dùng kỹ năng hai lần.
+- [ ] Chủ phòng tắt Wi-Fi 10 s (không ẩn trang): cả đội dừng 📡; quá 15 s → chuyển quyền (§12); bật lại → chủ phòng cũ vào làm client.
+- [ ] Điện thoại yếu nhất trong nhà làm chủ phòng: thời gian từ mở lại app tới hết ⏸👑; khung hình sau khi quay lại (ảnh đầy đủ có giật không).
+- [ ] Màn 667×375 thật: biểu tượng ⏸👑 không che nút, không cuộn dọc.
+- **Giới hạn còn lại**: chủ phòng chỉ `blur` (thông báo kéo xuống) không ẩn trang → không báo nghỉ, sim host vẫn chạy (như cũ); chủ phòng nghỉ thì không chuyển quyền dù bạn khác muốn chơi tiếp (theo story: chờ hoặc đội nghỉ) — nếu muốn chuyển quyền sau N giây nghỉ cần PO quyết.
+

@@ -11,8 +11,8 @@ import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 
-/** Bản giao thức (khớp src/net/protocol.ts). 2: chuyển quyền chủ phòng (`host`, `decline`). Máy vào phòng phải gửi đúng `v`. */
-export const PROTOCOL_VERSION = 2;
+/** Bản giao thức (khớp src/net/protocol.ts). 2: chuyển quyền chủ phòng (`host`, `decline`). 3: `pause` (ẩn trang). Máy vào phòng phải gửi đúng `v`. */
+export const PROTOCOL_VERSION = 3;
 export const MAX_MEMBERS = 3;
 /** Mã phòng: 4 chữ số ngẫu nhiên (1000–9999), không trùng phòng đang mở, không dễ đoán (xem isGuessable). */
 export const CODE_LEN = 4;
@@ -211,7 +211,7 @@ export async function startLanServer(options = {}) {
   const send = (ws, msg) => {
     if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg));
   };
-  const members = (room) => [...room.members.values()].map((m) => ({ seat: m.seat, away: !m.ws }));
+  const members = (room) => [...room.members.values()].map((m) => ({ seat: m.seat, away: !m.ws, ...(m.paused ? { p: true } : {}) }));
   const broadcast = (room, msg, exceptSeat = -1) => {
     for (const m of room.members.values()) if (m.seat !== exceptSeat) send(m.ws, msg);
   };
@@ -219,6 +219,7 @@ export async function startLanServer(options = {}) {
   function closeRoom(room, why) {
     if (!rooms.delete(room.code)) return;
     room.closed = true;
+    clearTimeout(room.pauseTimer);
     scheduleList();
     for (const m of room.members.values()) {
       clearTimeout(m.timer);
@@ -259,7 +260,8 @@ export async function startLanServer(options = {}) {
     // Giữ chỗ trong thời gian ân hạn; báo "đang mất sóng" cho các bạn.
     broadcast(room, { t: 'away', seat: m.seat, on: true });
     m.lostAt = now();
-    if (room.locked && m.seat === room.hostSeat && o.hostGraceMs < o.graceMs) m.timer = setTimeout(() => migrateHost(room, m.seat), o.hostGraceMs);
+    // Chủ phòng đang tạm nghỉ (ẩn trang, iOS đóng băng rồi cắt socket): KHÔNG chuyển quyền — cả đội đang chờ đúng máy này; hạn là `pauseTimer`.
+    if (room.locked && m.seat === room.hostSeat && o.hostGraceMs < o.graceMs && !m.paused) m.timer = setTimeout(() => migrateHost(room, m.seat), o.hostGraceMs);
     else m.timer = setTimeout(() => dropMember(room, m.seat), o.graceMs);
     m.timer.unref?.();
   }
@@ -374,6 +376,27 @@ export async function startLanServer(options = {}) {
         } else if (isSeat(msg.to) && msg.to !== seat) {
           const m = room.members.get(msg.to);
           if (m?.ws?.readyState === 1) m.ws.send(out);
+        }
+        return;
+      }
+      case 'pause': {
+        // Ẩn trang / quay lại. Chủ phòng giữa ván tạm nghỉ → cả đội chờ; quá `graceMs` kể từ lúc nghỉ → "đội nghỉ" (đóng phòng).
+        const m = room.members.get(seat);
+        const on = msg.on === true;
+        if (!m || !!m.paused === on) return;
+        m.paused = on;
+        broadcast(room, { t: 'pause', seat, on }, seat);
+        if (seat !== room.hostSeat) return;
+        clearTimeout(room.pauseTimer);
+        room.pauseTimer = null;
+        if (on && room.locked) {
+          room.pauseTimer = setTimeout(() => {
+            const h = room.members.get(room.hostSeat);
+            if (room.closed || !h?.paused) return;
+            broadcast(room, { t: 'hostLeft' });
+            closeRoom(room, 'host');
+          }, o.graceMs);
+          room.pauseTimer.unref?.();
         }
         return;
       }

@@ -1,6 +1,7 @@
 // Dây nối ván chơi chung (Giai đoạn 2): HostLink chạy cạnh World chuẩn của host, ClientLink nuôi World phản chiếu của máy khác.
 // Thuần TypeScript (không Phaser/DOM): đồng hồ được truyền vào nên test chạy bằng relay giả + đồng hồ giả.
 import type { LanSession } from '@/net/session';
+import { hostPaused } from '@/net/room';
 import type { AppMsg, HeroProfile, SeatSummary, StartInfo } from '@/net/protocol';
 import { assembleInputs } from '@/sim/party';
 import { emptyFrame, mergeExplored, mergeSnap, NetMirror, promoteMirror, type NetBase, type NetFrame } from '@/sim/netSnapshot';
@@ -44,7 +45,8 @@ export interface LinkClock {
   now(): number;
 }
 
-export type LinkState = 'ok' | 'stalled' | 'closed';
+/** ok · stalled (📡 mất sóng) · wait (⏸ chủ phòng đang ẩn trang — cả đội chờ, giữ chỗ) · closed. */
+export type LinkState = 'ok' | 'stalled' | 'wait' | 'closed';
 
 export interface LinkCommon {
   readonly role: 'host' | 'client';
@@ -120,9 +122,28 @@ export class HostLink implements LinkCommon {
     return this.closed ? 'closed' : this.session.connState === 'open' ? 'ok' : 'stalled';
   }
 
-  /** Host mất kết nối với relay: dừng sim cho mọi người (ván "tạm dừng") cho tới khi nối lại. Đã mất quyền chủ phòng (chờ đổi sang client) cũng dừng. */
+  /**
+   * Host mất kết nối với relay: dừng sim cho mọi người (ván "tạm dừng") cho tới khi nối lại. Đã mất quyền chủ phòng (chờ đổi sang client) cũng dừng.
+   * Host ẩn trang (tạm nghỉ, cả đội đang chờ) cũng dừng: quay lại thì chạy tiếp đúng chỗ, không ai bị đánh lúc chờ.
+   */
   get paused(): boolean {
-    return this.session.connState !== 'open' || this.session.room.host !== this.session.room.me;
+    const p = this.session.connState !== 'open' || this.session.room.host !== this.session.room.me || this.session.paused;
+    if (this.wasPaused && !p) this.resumeAll();
+    this.wasPaused = p;
+    return p;
+  }
+  private wasPaused = false;
+  /** Vừa hết tạm dừng: bỏ input cũ đọng lại lúc dừng (không nhân đôi), phát ảnh đầy đủ cho cả đội (ảnh đè, không lệch). */
+  private resumeAll() {
+    for (const r of this.remotes.values()) {
+      r.attack = r.interact = false;
+      r.skill = null;
+      r.help = null;
+      r.mx = r.my = 0;
+      r.at = 0;
+    }
+    this.lastFullAt = this.clock.now();
+    this.sendFull('*');
   }
 
   /** World chuẩn đang gắn (để đổi sang client khi mất quyền chủ phòng). */
@@ -355,7 +376,12 @@ export class ClientLink implements LinkCommon {
   state(): LinkState {
     if (this.closed) return 'closed';
     if (this.session.connState !== 'open') return 'stalled';
+    if (this.hostWaiting()) return 'wait';
     return this.clock.now() - this.lastSnapAt > STALL_MS ? 'stalled' : 'ok';
+  }
+  /** Chủ phòng đang ẩn trang (relay báo `pause`). */
+  hostWaiting(): boolean {
+    return hostPaused(this.session.room);
   }
 
   onEnd(fn: (why: 'win' | 'quit' | 'closed') => void) {
@@ -528,6 +554,13 @@ export class ClientLink implements LinkCommon {
   /** Nhận input mỗi khung hình từ InputMap; gửi ~30 Hz (10 Hz khi đứng yên), cạnh lên gửi ngay. */
   push(input: HeroInput, revive: boolean) {
     const a = this.acc;
+    if (this.hostWaiting() || this.session.connState !== 'open') {
+      // Chủ phòng đang nghỉ / mất sóng: không gom, không gửi (quay lại không dồn cú đánh cũ); lần gửi đầu sau đó là trạng thái mới.
+      a.attack = a.interact = false;
+      a.skill = null;
+      this.lastSentF = -1;
+      return;
+    }
     a.mx = input.mx;
     a.my = input.my;
     a.revive = revive;
