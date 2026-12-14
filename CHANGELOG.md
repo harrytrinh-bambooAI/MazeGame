@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm tự động: bỏ cổng gắn cứng trong các bài kiểm giao diện, mỗi người chạy được ở cổng riêng bằng `PW_PORT` (không đặt thì chạy như cũ).
 - Gộp đợt hoàn thiện âm thanh, mê cung (dựng nền) và chơi chung ổn định: kiểm lại cả bộ chơi chung LAN với mê cung dựng nền, đều đạt; sửa kiểm tự động Cài đặt âm lượng chạy được ở mọi cổng.
 - Chốt sửa: đèn lồng dùng được, cửa pha lê Mỏ cần đủ 2 công tắc, ranh giới vùng an toàn (PD-467..469).
 - Chơi chung: chủ phòng ẩn app thì cả đội chờ, không đổi chủ phòng (PD-466).
