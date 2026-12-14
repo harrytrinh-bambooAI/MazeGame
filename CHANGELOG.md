@@ -3,6 +3,9 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đo hiệu năng: thêm bài đo ban đêm với 20 nguồn sáng (lần chạy đầu khi máy đang bận: 60 FPS trung bình, 1 khung chậm/50 giây — đạt ngưỡng).
+- Bàn phím: phím Tab giờ đi lần lượt qua các nút ở mọi bảng (Tạm dừng, Cửa hàng, Xưởng, Cài đặt…), không còn kẹt ở mục đang đóng trong Cài đặt; thêm kiểm tự động bàn phím cho mọi màn chính và so ảnh chụp với ảnh mẫu (ngưỡng 2%) ở 2 cỡ điện thoại.
+- Cẩm nang (Kỹ sư Lan) có thêm tab "🖼️ Tranh": mọi luật đều có tranh, bấm vào là mở lại thẻ hướng dẫn lớn để xem hoặc nghe; thêm kiểm tự động cho số phiên bản và đồng hồ ngày/đêm + nhạc đêm.
 - Gộp đợt hoàn thiện âm thanh, mê cung (dựng nền) và chơi chung ổn định: kiểm lại cả bộ chơi chung LAN với mê cung dựng nền, đều đạt; sửa kiểm tự động Cài đặt âm lượng chạy được ở mọi cổng.
 - Chốt sửa: đèn lồng dùng được, cửa pha lê Mỏ cần đủ 2 công tắc, ranh giới vùng an toàn (PD-467..469).
 - Chơi chung: chủ phòng ẩn app thì cả đội chờ, không đổi chủ phòng (PD-466).

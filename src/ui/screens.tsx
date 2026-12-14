@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { ClassId } from '@/content';
 import type { CharacterRecord, Gender } from '@/domain/records';
@@ -125,21 +125,74 @@ function JourneysOverlay({ app }: { app: App }) {
   return <Journeys app={app} character={c} onBack={back} />;
 }
 
+/** US-UI-07: thẻ luật có tranh (cùng tranh với thẻ hướng dẫn) — mở lại thẻ lớn để xem/nghe. */
+const HELP_PICS = ART_IDS.filter((id) => !!TUTORIALS[id]);
+
+function HelpGallery({ app }: { app: App }) {
+  const open = useStore(app.store, (s) => s.tutorial);
+  const last = useRef<string | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  // Đóng thẻ lớn → trả focus về đúng thẻ vừa mở (bàn phím đi tiếp được, Esc vẫn về).
+  useEffect(() => {
+    if (open || !last.current) return;
+    root.current?.querySelector<HTMLElement>(`[data-pic="${last.current}"]`)?.focus();
+  }, [open]);
+  return (
+    <div class="help-gallery rm" ref={root} data-testid="help-gallery">
+      {HELP_PICS.map((id) => (
+        <button
+          key={id}
+          type="button"
+          class="help-pic"
+          data-nav
+          data-pic={id}
+          data-testid="help-pic"
+          aria-label={TUTORIALS[id]!.title}
+          onClick={() => {
+            last.current = id;
+            app.replayTutorial(id);
+          }}
+        >
+          <span class="help-pic-art" aria-hidden="true">
+            <TutorialArt id={id} touch={false} />
+          </span>
+          <span class="help-pic-title">{TUTORIALS[id]!.title}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function HelpTabs({ pics, setPics }: { pics: boolean; setPics: (v: boolean) => void }) {
+  return (
+    <div class="row help-tabs" role="tablist">
+      <button type="button" role="tab" class={`chip ${pics ? '' : 'selected'}`} aria-selected={!pics} data-nav data-testid="help-tab-rules" onClick={() => setPics(false)}>
+        📜 Luật
+      </button>
+      <button type="button" role="tab" class={`chip ${pics ? 'selected' : ''}`} aria-selected={pics} data-nav data-testid="help-tab-pics" onClick={() => setPics(true)}>
+        🖼️ Tranh
+      </button>
+    </div>
+  );
+}
+
 function HelpScreen({ app }: { app: App }) {
   const back = useCallback(() => app.backToVillageOr('title'), [app]);
   const ref = useKeyboardNav(back);
   const phone = usePhoneLand();
+  const [pics, setPics] = useState(false);
   if (phone)
     return (
       <div class="overlay center dim" ref={ref}>
         <div class="panel wide help-phone">
           <div class="help-bar">
             <h2>❓ Cẩm nang</h2>
-            <button class="btn primary" data-nav data-autofocus onClick={back}>
+            <HelpTabs pics={pics} setPics={setPics} />
+            <button class="btn primary" data-nav data-autofocus data-testid="help-done" onClick={back}>
               Đã hiểu
             </button>
           </div>
-          <div class="help-tiles">
+          {pics ? <HelpGallery app={app} /> : <div class="help-tiles">
             <section>
               <h3>🕹 Điều khiển</h3>
               <p>Cần ảo bên trái để đi. Nút to để đánh. Nút nhỏ: kỹ năng, nói chuyện, bình máu, gợi ý.</p>
@@ -158,7 +211,7 @@ function HelpScreen({ app }: { app: App }) {
               <h3>🎒 Đồ đạc</h3>
               <p>Đồ rơi tự vào balo. Cửa hàng đổi hàng mỗi lần mở — ghim 📌 món muốn mua. Lạc đường? Bấm nút gợi ý 💡.</p>
             </section>
-          </div>
+          </div>}
         </div>
       </div>
     );
@@ -167,7 +220,8 @@ function HelpScreen({ app }: { app: App }) {
       <div class="panel wide">
         <div class="eyebrow">Kỹ sư Lan · Hướng dẫn</div>
         <h2>Cẩm nang Đội Thám Hiểm</h2>
-        <div class="settings-grid">
+        <HelpTabs pics={pics} setPics={setPics} />
+        {pics ? <HelpGallery app={app} /> : <div class="settings-grid">
           <section>
             <h3>Điều khiển</h3>
             <Help />
@@ -180,8 +234,8 @@ function HelpScreen({ app }: { app: App }) {
             <h3>Đồ đạc</h3>
             <p class="muted">Đồ rơi tự vào balo (Tab). Đồ hiếm luôn được giữ. Cửa hàng đổi hàng mỗi lần mở — ghim món muốn tích góp. Bấm G khi lạc để xem gợi ý.</p>
           </section>
-        </div>
-        <button class="btn primary" data-nav onClick={back}>
+        </div>}
+        <button class="btn primary" data-nav data-testid="help-done" onClick={back}>
           Đã hiểu
         </button>
       </div>

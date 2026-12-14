@@ -36,7 +36,8 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
   const tab = useStore(app.store, (s) => s.baseTab);
   const view = useChar(app);
   const back = useCallback(() => (inMaze ? app.closeBag() : app.closeBase()), [app, inMaze]);
-  const ref = useKeyboardNav(back);
+  // Balo mở từ mê cung: Tab là phím đóng balo (giống phím mở) → đi giữa các nút bằng mũi tên.
+  const ref = useKeyboardNav(back, { tab: !inMaze });
   const compact = useCompact();
   useEffect(() => {
     // Tab trong balo đóng balo (giống phím mở).
