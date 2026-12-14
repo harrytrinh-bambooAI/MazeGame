@@ -1,5 +1,5 @@
 # US-BACKLOG · Toàn game trừ nội dung Vùng 2–5 (M4)
-Phiên bản: v1.02 · 2026-12-13 · Mia (PO-1)
+Phiên bản: v1.03 · 2026-12-14 · Will (FE-1)
 
 Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / Epic E15 (xem `US-M4.md`). Không có AC, không có TC (viết ở pha sau). Quy ước: `README.md` cùng thư mục.
 
@@ -29,7 +29,7 @@ Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / 
 | UI | 12 | 7 | 5 | 0 |
 | KID | 10 | 8 | 0 | 2 |
 | MOBILE | 11 | 9 | 1 | 1 |
-| PARTY | 19 | 16 | 0 | 3 |
+| PARTY | 19 | 16 | 1 | 2 |
 | BAL | 4 | 3 | 0 | 1 |
 | JUICE | 7 | 6 | 1 | 0 |
 | FIRE | 4 | 4 | 0 | 0 |
@@ -405,7 +405,7 @@ Nguồn: Docs/platform/MULTIPLAYER.md; Docs/platform/LAN-DECISIONS.md; Docs/prod
 | US-PARTY-15 | Là Chủ dự án, tôi muốn nhật ký thế giới (worldLogger) ghi theo từng chỗ ngồi để tìm lỗi chơi đội. | Xong | `src/sim/worldLogger.ts` (ghi `party.n`, ngã/cứu/Giúp/rớt theo từng chỗ); test `src/sim/worldLogger.test.ts`; `Docs/PROGRESS.md` mục P2a. Giới hạn: host mới chưa ghi nhật ký | AGENT-HANDOFF §5e |
 | US-PARTY-16 | Là Nhóm bé, tôi muốn thẻ Ba Đom Đóm đếm theo từng bé khi chơi đội để thưởng đúng người. | Xong | `src/app/fireflies.ts`; test `src/app/fireflies.test.ts`; `Docs/PROGRESS.md` (Đom đóm khi chơi đội): mỗi máy chạy App riêng, `noteRescue` đếm theo chỗ của mình; mục rương/hợp đồng là mục tiêu chung (cố ý) | AGENT-HANDOFF §9 (việc nhỏ treo) |
 | US-PARTY-17 | Là Nhóm bé, tôi muốn chơi chung qua Internet (mã dài hơn, tài khoản phụ huynh) để chơi với bạn ở xa. | Chưa | — | AGENT-HANDOFF §6.6; MULTIPLAYER Phase 3; FEATURES-VIRAL §3j |
-| US-PARTY-18 | Là Nhóm bé, tôi muốn chơi chung ổn định trên iPhone, Wi-Fi giật và PWA thật (iOS đóng băng tab chủ phòng) để không bị rớt giữa ván. | Chưa | — | AGENT-HANDOFF §7 |
+| US-PARTY-18 | Là Nhóm bé, tôi muốn chơi chung ổn định trên iPhone, Wi-Fi giật và PWA thật (iOS đóng băng tab chủ phòng) để không bị rớt giữa ván. | Xong-giả-lập (tính vào cột Dở: còn thử máy thật) | Giao thức v3 `pause` (`src/net/protocol.ts`, `tools/lan-server.mjs`): chủ phòng ẩn/đóng băng → cả đội ⏸👑 chờ, không chuyển quyền, quá 150 s → đội nghỉ; `src/party/lifecycle.ts`; kết nối tự phát hiện chết im + hết giờ mở (`src/net/connection.ts`); test `src/party/link.test.ts` (US-PARTY-18), `src/party/lifecycle.test.ts`, `tools/lan-server.test.ts`, e2e `tests/e2e/lan_resilience.spec.ts`. **Còn thử máy thật**: checklist `Docs/platform/MULTIPLAYER.md` §13 | AGENT-HANDOFF §7 |
 | US-PARTY-19 | Là Nhóm bé, tôi muốn có Thẻ Đội, sự kiện vai theo nghề, emote 8 biểu tượng và nhãn dán để giao tiếp an toàn mà không cần chat chữ. | Chưa | — | FEATURES-VIRAL §3k |
 
 ## BAL · Cân bằng tổ đội (partyScale)
@@ -592,6 +592,7 @@ Nguồn: Docs/design-art/RENDER3D.md §1–9; CHANGELOG 0.2.0
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2026-12-14 | US-PARTY-18 Chưa → Xong-giả-lập (đếm vào Dở; còn thử iPhone/Safari PWA theo MULTIPLAYER §13); PARTY 16/1/2 | Will (FE-1) |
 | v1.02 | 2026-12-13 | US-RACE-07, US-PARTY-14/15/16 Chưa/Dở → Xong theo code đã gộp ở integrate/0.4.0; tính lại số đếm theo script | Mia (PO-1) |
 | v1.01 | 2026-12-13 | US-CLASS-06: ghi ngoại lệ đòn rơi xuống chân không được khiên đỡ, theo PD-401 | Celine (BA-1) |
 | v1.00 | 2026-12-13 | Tạo backlog US toàn game trừ M4, không AC/TC | Mia (PO-1) |
