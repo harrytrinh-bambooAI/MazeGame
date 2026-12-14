@@ -1,5 +1,5 @@
 # Bug · Tiara (QT-3) · P6A + P6B Pháp sư
-Phiên bản: v1.03 · 2026-12-14 · Tiara (QT-3)
+Phiên bản: v1.04 · 2026-12-14 · Tiara (QT-3)
 
 Khuôn: `BUG-T-nn | TC | map | nghề | bước | mong đợi | thực tế | ảnh | mức` (mức: chặn / nên sửa / nhỏ). Ảnh ở `test-results-p6a-tiara/` (từ `Docs/qa/bugs/` là `../../../test-results-p6a-tiara/`). Không có lỗi chặn. Bug trùng với Anna (A-03, A-04, A-05, A-06) không tạo lại, xem bảng tái hiện cuối tệp.
 
