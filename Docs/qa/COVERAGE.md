@@ -1,5 +1,5 @@
 # COVERAGE · Tỉ lệ TC đã test
-Phiên bản: v1.00 · 2026-12-13 · June (QT-4)
+Phiên bản: v1.00 · 2026-12-14 · June (QT-4)
 
 Sinh bằng `node tools/qa-coverage.mjs > Docs/qa/COVERAGE.md` (hoặc `--write`). Không sửa tay.
 
@@ -106,4 +106,4 @@ node tools/qa-coverage.mjs --write
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
-| v1.00 | 2026-12-13 | Bản đầu: thước đo tỉ lệ đã test | June (QT-4) |
+| v1.00 | 2026-12-14 | Bản đầu: thước đo tỉ lệ đã test | June (QT-4) |
