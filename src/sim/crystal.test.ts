@@ -111,8 +111,8 @@ describe('Mỏ Pha Lê · Lô 2 · cửa pha lê', () => {
     return { level: g.level, sw, sw2, door };
   }
 
-  // BUG? AC-M4MINE-02-2: cửa nối chuỗi N công tắc phải chờ đủ N. Code (mechanisms/crystal.ts) mở nhóm ngay khi giẫm BẤT KỲ công tắc nào.
-  it.fails('TC-M4MINE-02-2 chuỗi N=2 công tắc: giẫm 1 → cửa vẫn đóng; giẫm đủ 2 → cửa mở', () => {
+  // AC-M4MINE-02-2 (PD-468, BUG-L2-01 đã sửa): cửa nối chuỗi N công tắc chỉ mở khi đủ N.
+  it('TC-M4MINE-02-2 chuỗi N=2 công tắc: giẫm 1 → cửa vẫn đóng; giẫm đủ 2 → cửa mở', () => {
     const { level, sw, sw2, door } = chainLevel();
     const w = crystalWorld(level);
     expect(w.grid.get(door.tx, door.ty)).toBe(Tile.Wall);
@@ -123,8 +123,8 @@ describe('Mỏ Pha Lê · Lô 2 · cửa pha lê', () => {
     expect(w.grid.get(door.tx, door.ty)).toBe(Tile.Floor);
   });
 
-  // BUG? AC-M4MINE-02-3: gạt lại công tắc → cửa về đóng. Code: mở cửa pha lê là vĩnh viễn (không có thao tác gạt lại).
-  it.fails('TC-M4MINE-02-3 gạt lại công tắc đã gạt → cửa về đóng', () => {
+  // AC-M4MINE-02-3 (PD-468, BUG-L2-02 đã sửa): bước lại lên công tắc đã bật → cửa về đóng.
+  it('TC-M4MINE-02-3 gạt lại công tắc đã gạt → cửa về đóng', () => {
     const g = mineMaze('regate-1');
     const sw = g.level.spawns.find((s) => s.kind === 'cswitch')!;
     const door = g.level.spawns.find((s) => s.kind === 'cdoor' && String(s.data?.blocks) === String(sw.data?.opens))!;
