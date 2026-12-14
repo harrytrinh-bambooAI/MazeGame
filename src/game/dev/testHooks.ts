@@ -89,6 +89,8 @@ export interface MusicState {
   layers: string[][];
   /** Mọi nhạc cụ đang phát: phần nền + lớp GĐ (không trùng). */
   instruments: string[];
+  /** Âm lượng 3 bus đang áp (US-AUD-04): nhạc / hiệu ứng / giọng. */
+  gains: { music: number; sfx: number; voice: number };
 }
 
 declare global {
@@ -125,6 +127,7 @@ export function installTestHooks(app: App, game: Phaser.Game) {
       stage: mood.phase,
       sky: mood.night ? 'night' : 'day',
       ...playingInstruments(a.mazeTrack, mood),
+      gains: { ...a.gains },
     };
   };
   window.__mca = {
