@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Danh sách US: 5 mục âm thanh (nhạc theo cảnh, chuyển ngày/đêm, tiếng hiệu ứng, 3 âm lượng riêng, giới hạn tiếng khi đông quái) chuyển sang Xong kèm bằng chứng kiểm tự động.
 - Âm thanh: Cài đặt có 3 thanh âm lượng riêng 🎵 Nhạc, 🔔 Hiệu ứng, 🗣️ Giọng đọc; khi đông quái chỉ phát tối đa 8 tiếng cùng lúc và tiếng cảnh báo luôn được nghe; thêm kiểm tự động cho nhạc từng cảnh, chuyển ngày/đêm 8 giây và tiếng đánh/trúng/nhặt/cảnh báo.
 - Kiểm tự động: màn Cài đặt trên điện thoại ngang (667×375 và 932×430) hiện đủ 3 thanh âm lượng có icon, đủ to để bấm, không phải cuộn; kéo thanh nào thì chỉ âm lượng đó đổi.
 - QA: kiểm tự động trạm an toàn gần cổng đã theo quyết định mới: Đầm cho phép tới 40 bước ở bản đồ thử thêm, 3 bản đồ mẫu và Mỏ vẫn 30 bước; tất cả đều đạt.
