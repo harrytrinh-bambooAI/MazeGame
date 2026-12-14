@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Cài app nhẹ hơn ~120 kB (nén): phần dựng mê cung chạy nền chỉ tải khi vào mê cung lần đầu, mất mạng vẫn vào mê cung được; bỏ màn dựng sẵn bị bỏ dở khỏi bộ nhớ; màn cảm ứng có nút 🏮 dùng nhanh đèn lồng khi balo có đèn.
 - Chốt: nút đèn lồng mờ khi đèn đang sáng; chơi chung có emote + Thẻ Đội, nhãn dán để bản sau (PD-471, PD-472).
 - Gộp lô B15 (Cẩm nang tab Tranh, Tab bàn phím, so ảnh mẫu, đèn lồng, cửa pha lê Mỏ, QA Đua + chạy lại lỗi, PD-470): kiểm tích hợp đều đạt, kịch bản kiểm cố định không đổi; ảnh mẫu màn Cài đặt cập nhật vì có thêm thanh 🗣️ Giọng.
 - Tài liệu: không sửa lỗi vùng an toàn ở 0.4.0 (PD-470, giữ nguyên golden Rừng); viết lại tiêu chí và ca kiểm theo hành vi thật; thẻ giữ cho bản sau.

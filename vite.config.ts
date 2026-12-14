@@ -19,6 +19,9 @@ function offlinePlugin(): Plugin {
       const files = walk(outDir)
         .map((f) => relative(outDir, f).split('\\').join('/'))
         .filter((f) => f !== 'sw.js' && !f.startsWith('assets/atlases/') && !f.endsWith('.html') && !f.endsWith('.map') && !/(^|\/)testHooks-[^/]*\.js$/.test(f)) // chunk hook test chỉ tải ở bản dev/?dev — không lưu sẵn cho máy người chơi
+        // Worker sinh mê cung (US-MAZE-07) chứa lại cả nội dung game (~120 kB gzip): không lưu sẵn lúc cài, tải khi vào mê cung
+        // lần đầu rồi service worker tự lưu (cacheFirst). Offline chưa có worker → asyncLevel dựng đồng bộ (cùng kết quả).
+        .filter((f) => !/(^|\/)mazeGen\.worker-[^/]*\.js$/.test(f))
         // Font: chỉ woff2 bộ latin + tiếng Việt (bộ chữ khác không cần cho game).
         .filter((f) => !/\.(woff2?|ttf)$/.test(f) || (f.endsWith('.woff2') && /(latin|vietnamese)/.test(f)))
         .sort();

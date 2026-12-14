@@ -50,6 +50,8 @@ interface Callbacks {
   onObjective: () => void;
   /** Nút Giúp (chỉ hiện khi chơi cùng bạn). */
   onHelp?: () => void;
+  /** US-VIS-05: dùng nhanh đèn lồng (chỉ hiện khi balo có đèn). */
+  onLantern?: () => void;
 }
 
 function union(rs: Rect[]): Rect {
@@ -74,6 +76,9 @@ export class TouchControls {
   private potionBadge: HTMLElement;
   /** Nút Giúp: chỉ có khi chơi cùng bạn (ẩn khi chơi một mình). */
   private helpEl: HTMLElement;
+  private lanternEl: HTMLElement;
+  private lanternBadge: HTMLElement;
+  private lanternCount = 0;
   private party = false;
   private top: HTMLElement[] = [];
   private hot = new Map<Hotspot, HTMLElement>();
@@ -157,6 +162,14 @@ export class TouchControls {
     this.helpEl = this.button('tb tb-util tb-help', TOUCH_PATHS.help, '🤝');
     this.helpEl.hidden = true;
     this.hold(this.helpEl, () => this.cb.onHelp?.(), () => {}, 14);
+    // US-VIS-05: 🏮 dùng nhanh đèn lồng — chỉ hiện khi balo còn đèn (số trên huy hiệu).
+    this.lanternEl = this.button('tb tb-util tb-lantern', 'touch-lantern', '🏮');
+    this.lanternEl.setAttribute('aria-label', 'Đèn lồng');
+    this.lanternEl.hidden = true;
+    this.lanternBadge = document.createElement('b');
+    this.lanternBadge.className = 'tb-badge';
+    this.lanternEl.append(this.lanternBadge);
+    this.hold(this.lanternEl, () => this.cb.onLantern?.(), () => {}, 14);
     const pause = this.button('tb tb-util tb-top tb-pause', TOUCH_PATHS.pause, 'II', 'Dừng');
     this.hold(pause, () => this.cb.onPause(), () => {}, 8);
     const bag = this.button('tb tb-util tb-top tb-bag', TOUCH_PATHS.bag, '▣', 'Balo');
@@ -413,6 +426,9 @@ export class TouchControls {
     const HB = Math.max(56, tb);
     const hr = this.box(this.helpEl, ex, potionY - P / 2 - gap - HB / 2, HB);
     if (this.party) rs.push(hr);
+    // Đèn lồng: cùng hàng bình máu, phía ngoài (xa cung kỹ năng, chưa tới nửa màn của cần ảo). ≥ 52 px.
+    const lr = this.box(this.lanternEl, ex - side * (P / 2 + gap + P / 2), potionY, P);
+    if (this.lanternCount > 0) rs.push(lr);
     this.geo.cluster = union(rs);
 
     // Hàng trên: Dừng · Balo · Gợi ý — trong khe trống giữa hai khung HUD (HUD báo), mặc định giữa màn.
@@ -586,6 +602,22 @@ export class TouchControls {
     this.potionBadge.hidden = n < 0;
     this.potionBadge.textContent = n > 99 ? '99+' : String(n);
     this.potionEl.classList.toggle('dim', n === 0);
+  }
+
+  /** US-VIS-05: số đèn lồng trong balo — 0 thì ẩn nút 🏮 (cụm nút co lại). */
+  setLanternCount(n: number) {
+    const c = Math.max(0, n);
+    if (c === this.lanternCount) return;
+    const show = c > 0 !== this.lanternCount > 0;
+    this.lanternCount = c;
+    this.lanternEl.hidden = c === 0;
+    this.lanternBadge.textContent = c > 99 ? '99+' : String(c);
+    if (show) this.layout();
+  }
+
+  /** Đèn đang sáng → nút 🏮 mờ (chạm không tốn thêm đèn). */
+  setLanternLit(on: boolean) {
+    this.lanternEl.classList.toggle('dim', on);
   }
 
   destroy() {

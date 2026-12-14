@@ -101,5 +101,28 @@ export function takePrefetched(a: GenArgs): ResolvedLevel | null {
   return r;
 }
 
+/** Bỏ màn đã dựng sẵn mà chưa ai lấy (cảnh bị huỷ / đổi màn / về màn chính): một màn (`a`) hoặc tất cả. */
+export function dropPrefetched(a?: GenArgs) {
+  if (a) ready.delete(keyOf(a));
+  else ready.clear();
+}
+
+/** Số màn đang giữ sẵn (test). */
+export const prefetchedCount = () => ready.size;
+
+/**
+ * BootScene: dựng trước màn `a` rồi mở cảnh nếu lượt này còn hiệu lực (`current()`); đã bị huỷ (đổi màn, về màn chính)
+ * thì bỏ màn khỏi bộ đệm thay vì để nằm lại. Lỗi dựng không nuốt: vẫn mở cảnh → MazeScene dựng đồng bộ, lỗi nổi lên như trước.
+ */
+export function prefetchThenLaunch(content: Content, a: GenArgs, current: () => boolean, launch: () => void): Promise<void> {
+  return prefetchLevel(content, a).then(
+    () => (current() ? launch() : dropPrefetched(a)),
+    (e: unknown) => {
+      console.error('Dựng màn lỗi', e);
+      if (current()) launch();
+    },
+  );
+}
+
 /** Số đo lần dựng gần nhất (hook test `__mca.mazeGen()`). */
 export const lastGenTiming = () => last;
