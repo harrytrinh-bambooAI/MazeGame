@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Vùng an toàn (BUG-A-08): giữ như cũ ở 0.4.0 vì sửa ranh giới làm đổi kịch bản kiểm Rừng đã đóng băng (PD-469); thêm ca kiểm ghi lại rằng quái vẫn có thể bước vào ô an toàn, chờ PO chốt lại tiêu chí.
 - Đèn lồng dùng được: mở balo → Vật phẩm dùng → 🏮 Dùng, bé nhìn xa thêm 2 ô trong 60 giây (dùng lại thì tính lại 60 giây, không cộng thêm); góc trên hiện 🏮 và số giây còn lại (US-VIS-05).
 - Chơi chung: chủ phòng ẩn app thì cả đội chờ, không đổi chủ phòng (PD-466).
 - Chốt hoãn: nhạc/tiếng thật, giọng đọc thật, chơi qua Internet; bỏ phòng mẫu Tiled khỏi 0.4.x (PD-462..465).
