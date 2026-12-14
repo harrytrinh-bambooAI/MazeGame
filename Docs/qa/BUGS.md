@@ -1,5 +1,5 @@
 # BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
-Phiên bản: v1.22 · 2026-12-14 · June (QT-4) BUG-H-02; Sven (FE-4) fix/m4-qa-gaps; Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c, BUG-L6-01 Mason (FE-3); Will (FE-1); BUG-S4C-01, BUG-ESC-01 Hank (FE-2); S5-a/S5-c Sven (FE-4)
+Phiên bản: v1.23 · 2026-12-14 · June (QT-4) BUG-H-02; Sven (FE-4) fix/m4-qa-gaps; Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c, BUG-L6-01 Mason (FE-3); Will (FE-1); BUG-S4C-01, BUG-ESC-01 Hank (FE-2); S5-a/S5-c Sven (FE-4)
 
 Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
 
@@ -14,7 +14,7 @@ Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `b
 | BUG-A-06 | Low | Xạ thủ, Pháp sư, Hộ vệ | N4: H-03 (liên quan J-04) | Mỏ, Đầm, Thành, Lâu Đài | Khung "MỤC TIÊU" y hệt mọi vùng: "Tìm chìa khóa hình lá…" | (HUD mục tiêu) | Designer / PO (chữ theo vùng có chủ ý không) | Anna | Đang sửa · Hank F1 · fix/f1-test-bugs |
 | BUG-A-07 | Low | Xạ thủ, Hộ vệ, Pháp sư | N5: H-04, T-05 | Mỏ Pha Lê | trace-check báo giả "lấn tường" khi bé đi qua cửa pha lê đã mở (dump ghi `#`, không có sự kiện mở) | (công cụ trace-check) | Dev (Will FE-1: ghi sự kiện ô động hoặc checker bỏ qua `cdoor`) | Anna | Đang sửa · Will F2 (công cụ test) |
 | BUG-H-01 | Medium | Hộ vệ |  | Mỏ, Đầm, Thành Cổ, Lâu Đài | Khiên không giảm sát thương đòn vòng/AoE (81→81, 179→179…) trong khi đòn trực diện giảm ×0,5 | TC-CLASS-06-1 | PO/BA (có phải ngoại lệ không) rồi Dev | Helen | Đóng · ngoại lệ có chủ ý (PD-401) |
-| BUG-H-02 | Low | Hộ vệ |  | Mỏ, Đầm | Trạm an toàn gần lối ra nhất cách 26 ô (Mỏ), 44 ô (Đầm) | TC-M4MINE-14-2, TC-M4SWAMP-14-2 | QC đã định nghĩa "cửa" = ô exit (TC-M4MINE-14-3, TC-M4SWAMP-14-3); chờ PO chốt PD-457 | Helen | Mở · chờ PO chốt PD-457 TẠM (nếu B: đóng, không phải lỗi) |
+| BUG-H-02 | Low | Hộ vệ |  | Mỏ, Đầm | Trạm an toàn gần lối ra nhất cách 26 ô (Mỏ), 44 ô (Đầm) | TC-M4MINE-14-2, TC-M4SWAMP-14-2 | QC đã định nghĩa "cửa" = ô exit (TC-M4MINE-14-3, TC-M4SWAMP-14-3); chờ PO chốt PD-457 | Helen | Đóng · PO chốt PD-457 phương án B 14/12 (không phải lỗi game) |
 | BUG-H-03 | Low | Hộ vệ, Xạ thủ, Pháp sư | N4: A-06 (liên quan J-04) | Mỏ, Đầm, Thành Cổ, Lâu Đài | Khung "MỤC TIÊU" giống mọi vùng, chữ "hình lá" chỉ hợp Rừng | (HUD mục tiêu) | Designer / PO (gộp với A-06) | Helen | Đang sửa · Hank F1 · fix/f1-test-bugs |
 | BUG-H-04 | Medium | Hộ vệ, Xạ thủ, Pháp sư | N5: A-07, T-05 | Mỏ, Đầm, Lâu Đài | trace-check báo giả "lấn tường" 15/52 tệp: ô cơ chế đổi được (cdoor, mrubble, bgap, lstair) bị coi là tường (công cụ test, không phải lỗi game) | TC-CORE-01-1 | Dev (Will FE-1: ghi trạng thái ô động vào dump, phát sự kiện khi cơ chế mở) | Helen | Đang sửa · Will F2 (công cụ test) |
 | BUG-H-05 | Low | Hộ vệ |  | Lâu Đài | 1/2 464 đòn cận chiến trúng ở dist 95,7 > reach 90 (hero đang lùi) | TC-CORE-02-1 | Dev (xác nhận có chủ ý không) | Helen | Mở (chưa có PD) |
@@ -163,6 +163,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.23 | 2026-12-14 | BUG-H-02 đóng (PD-457 CHỐT B) | Mia (PO-1) |
 | v1.22 | 2026-12-14 | BUG-H-02: ghi định nghĩa "cửa" = ô exit, TC-M4MINE-14-3/SWAMP-14-3, chờ PO chốt PD-457 TẠM | June (QT-4) |
 | v1.21 | 2026-12-13 | BUG-L7-04 Đã sửa, chờ QA | Sven (FE-4) |
 | v1.20 | 2026-12-13 | Gộp B10 S5-a+c: giữ trạng thái cả hai (BUG-L7-05..09 Đã sửa, chờ QA) | Ben (TL-1) |
