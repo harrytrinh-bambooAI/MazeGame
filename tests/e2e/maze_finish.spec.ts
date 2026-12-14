@@ -61,3 +61,33 @@ test('MAZE-06 Maze Lab: sinh theo seed, đường giải, xuất số liệu', a
   expect(lines.length).toBe(21);
   expect(errors).toEqual([]);
 });
+
+test('MAZE-07 mê cung sinh trong Web Worker: luồng chính chặn < 200 ms, màn giống gọi trực tiếp', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await newGameByKeyboard(page);
+  const out: unknown[] = [];
+  for (const levelId of ['gen:forest:m07', 'gen:sun_moon_castle:m07', 'gen:gear_citadel:m07']) {
+    expect(await page.evaluate((id) => window.__mca!.load(id), levelId)).toBe(true);
+    const t = await page.evaluate(() => window.__mca!.mazeGen());
+    out.push(t);
+    expect(t).toMatchObject({ levelId, via: 'worker' });
+    expect(t!.mainMs).toBeLessThan(200);
+    // So với dựng trực tiếp trên luồng chính (tham chiếu): cùng lưới.
+    const same = await page.evaluate(async (id) => {
+      const path = '/src/sim/resolveLevel.ts'; // vite dev phục vụ mã nguồn
+      const { resolveLevel } = (await import(/* @vite-ignore */ path)) as typeof import('../../src/sim/resolveLevel');
+      const m = window.__mca!.maze()!;
+      const c = window.__mca!.app;
+      const ch = c.service.view(c.store.get().charId!)!.character;
+      const t0 = performance.now();
+      const d = resolveLevel(c.content, id, ch.level);
+      const directMs = performance.now() - t0;
+      return { eq: d.level.grid.tiles.join('') === m.world.level.grid.tiles.join('') && JSON.stringify(d.level.spawns) === JSON.stringify(m.world.level.spawns), directMs };
+    }, levelId);
+    out.push(same);
+    expect(same.eq).toBe(true);
+  }
+  console.log('MAZE-07', JSON.stringify(out));
+  expect(errors).toEqual([]);
+});

@@ -1,5 +1,5 @@
 # US-BACKLOG · Toàn game trừ nội dung Vùng 2–5 (M4)
-Phiên bản: v1.02 · 2026-12-13 · Mia (PO-1)
+Phiên bản: v1.03 · 2026-12-14 · Mason (FE-3)
 
 Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / Epic E15 (xem `US-M4.md`). Không có AC, không có TC (viết ở pha sau). Quy ước: `README.md` cùng thư mục.
 
@@ -10,7 +10,7 @@ Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / 
 | SAVE | 8 | 8 | 0 | 0 |
 | CORE | 13 | 11 | 2 | 0 |
 | ART | 8 | 6 | 2 | 0 |
-| MAZE | 9 | 5 | 2 | 2 |
+| MAZE | 9 | 8 | 0 | 1 |
 | VIS | 7 | 4 | 3 | 0 |
 | LOOT | 6 | 5 | 1 | 0 |
 | BAG | 6 | 5 | 1 | 0 |
@@ -46,7 +46,7 @@ Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / 
 | REL | 7 | 3 | 4 | 0 |
 | DOC | 3 | 0 | 2 | 1 |
 | R3D | 6 | 0 | 4 | 2 |
-| **Tổng** | **284** | **201** | **42** | **41** |
+| **Tổng** | **284** | **204** | **40** | **40** |
 
 ## FND · Nền móng kỹ thuật (E0)
 Nguồn: PLAN §3 E0; AGENT-HANDOFF §2–3; Docs/PROGRESS.md "Trạng thái Epic"
@@ -134,9 +134,9 @@ Nguồn: PLAN §3 E5; Input §21.1 MAZE-01
 | US-MAZE-02 | Là Bé, tôi muốn mê cung luôn giải được (chìa không nằm sau cửa của nó, mục tiêu tới được) để không bao giờ bị kẹt vô vọng. | Xong | `src/sim/validate.ts`; test `src/sim/sim.test.ts`; test `src/sim/maze/generate.test.ts` | Input §21.1 MAZE-01; PLAN §3 E5 |
 | US-MAZE-03 | Là Chủ dự án, tôi muốn kiểm ≥ 1.000 seed mỗi vùng đều hợp lệ trong bộ test để không phát hành mê cung hỏng. | Xong | `src/sim/maze/generate.test.ts`; `src/sim/maze/regions.ts` | PLAN §3 E5 (test) |
 | US-MAZE-04 | Là Bé, tôi muốn độ khó mê cung (số ngã rẽ, vòng nối, độ dài đường chính) nằm trong khoảng theo vùng và kích thước tăng theo vùng để thấy tiến bộ. | Xong | `src/sim/maze/params.ts`; test `src/sim/maze/generate.test.ts` | PLAN §3 E5 |
-| US-MAZE-05 | Là Bé, tôi muốn có bản đồ nhỏ trên màn hình và bản đồ lớn đã khám phá để biết mình đã đi đâu. | Dở | `src/game/scenes/HudScene.ts`; `src/game/view/FogView.ts`; chưa có test riêng cho bản đồ nhỏ/lớn | PLAN §3 E5 |
-| US-MAZE-06 | Là Chủ dự án, tôi muốn có trang Maze Lab xem trước mê cung theo seed, tô đường giải, xuất số liệu để chỉnh bộ sinh. | Dở | `src/dev/mazeLab.ts`; `maze-lab.html`; chưa có test | PLAN §3 E5 |
-| US-MAZE-07 | Là Bé, tôi muốn mê cung sinh trong nền không làm đứng hình để chơi mượt (< 200 ms, Web Worker). | Chưa | — | PLAN §3 E5 |
+| US-MAZE-05 | Là Bé, tôi muốn có bản đồ nhỏ trên màn hình và bản đồ lớn đã khám phá để biết mình đã đi đâu. | Xong | `src/game/scenes/HudScene.ts`; `src/game/view/minimapPixels.ts`; test `src/game/view/minimapPixels.test.ts`; test `tests/e2e/maze_finish.spec.ts` (667×375, 932×430) | PLAN §3 E5 |
+| US-MAZE-06 | Là Chủ dự án, tôi muốn có trang Maze Lab xem trước mê cung theo seed, tô đường giải, xuất số liệu để chỉnh bộ sinh. | Xong | `src/dev/mazeLab.ts`; `src/dev/mazeLabCore.ts`; `maze-lab.html`; test `src/dev/mazeLabCore.test.ts`; test `tests/e2e/maze_finish.spec.ts` | PLAN §3 E5 |
+| US-MAZE-07 | Là Bé, tôi muốn mê cung sinh trong nền không làm đứng hình để chơi mượt (< 200 ms, Web Worker). | Xong | `src/game/mazeGen/` (worker + dựng đồng bộ khi không có Worker); test `src/game/mazeGen/levelWire.test.ts`, `asyncLevel.test.ts`; test `tests/e2e/maze_finish.spec.ts` | PLAN §3 E5 |
 | US-MAZE-08 | Là Bé, tôi muốn nút "Mê cung mới" ở Hành trình dựng ngay một mê cung ngẫu nhiên theo vùng và độ khó đã chọn để vào chơi liền. | Xong | `src/sim/resolveLevel.ts`; test `tests/e2e/core.spec.ts` | Docs/PROGRESS.md (E5); PLAN §3 E5 |
 | US-MAZE-09 | Là Chủ dự án, tôi muốn phòng mẫu làm bằng Tiled ghép theo seed để họa sĩ/designer thêm phòng mà không sửa code. | Chưa | — | PLAN §3 E5 (phòng mẫu Tiled); PROGRESS ghi bộ sinh hiện không dùng Tiled |
 
@@ -592,6 +592,7 @@ Nguồn: Docs/design-art/RENDER3D.md §1–9; CHANGELOG 0.2.0
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2026-12-14 | US-MAZE-05/06 Dở → Xong, US-MAZE-07 Chưa → Xong (nhánh feat/maze-finish); cập nhật số đếm MAZE + Tổng | Mason (FE-3) |
 | v1.02 | 2026-12-13 | US-RACE-07, US-PARTY-14/15/16 Chưa/Dở → Xong theo code đã gộp ở integrate/0.4.0; tính lại số đếm theo script | Mia (PO-1) |
 | v1.01 | 2026-12-13 | US-CLASS-06: ghi ngoại lệ đòn rơi xuống chân không được khiên đỡ, theo PD-401 | Celine (BA-1) |
 | v1.00 | 2026-12-13 | Tạo backlog US toàn game trừ M4, không AC/TC | Mia (PO-1) |

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm tự động bản đồ lớn ở 2 cỡ điện thoại, Maze Lab và tốc độ dựng mê cung (luồng chính chặn dưới 1 ms); danh sách việc: bản đồ, Maze Lab, dựng mê cung nền đã Xong.
 - Mê cung mới được dựng ở luồng nền (Web Worker) nên vào màn không còn khựng; máy không hỗ trợ thì dựng như cũ, bản đồ giống hệt.
 - Bản đồ lớn: thêm icon 🗺 trên bản đồ nhỏ, bấm Esc cũng đóng được bản đồ (không bật bảng dừng).
 - Maze Lab (công cụ chỉnh mê cung): nút xuất số liệu JSON và xuất 20 seed ra CSV, ghi độ dài đường giải.
