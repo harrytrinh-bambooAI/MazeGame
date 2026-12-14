@@ -1,6 +1,6 @@
 // Scene chơi một màn: chạy mô phỏng bước cố định, đồng bộ hình ảnh, chuyển sự kiện sang App (thưởng, lưu).
 import Phaser from 'phaser';
-import type { App } from '@/app/App';
+import type { App, AppEvents } from '@/app/App';
 import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
 import { petStage } from '@/domain/album';
@@ -324,6 +324,7 @@ export class MazeScene extends Phaser.Scene {
         app.logs.log.event('cheat', { op: c.op, arg: c.arg }, this.world.time);
         this.cheat(c.op, c.arg);
       }),
+      app.bus.on('consumableUsed', (u) => this.applyConsumable(u)),
       app.bus.on('quitToTitle', () => this.endLog('quit')),
       app.bus.on('levelLeave', () => this.endLog('leave')),
     );
@@ -1312,6 +1313,19 @@ export class MazeScene extends Phaser.Scene {
     this.sfx.heal();
     this.app.logs.log.event('potion', { heal, hp: h.hp, left: r.left }, this.world.time);
     this.app.toast(`Bình hồi phục: còn ${r.left}.`, 'info');
+  }
+
+  /** US-VIS-05: áp hiệu ứng vật phẩm dùng trong mê cung (balo đã trừ món). Đèn lồng: +ô tầm nhìn theo consumables.json. */
+  private applyConsumable(u: AppEvents['consumableUsed']) {
+    const w = this.world;
+    if (!w) return;
+    if (u.effect.type === 'vision') {
+      // Dữ liệu có durationMs (60 s); thiếu thì mặc định 60 s thời gian chơi (dừng khi mở balo/tạm dừng).
+      w.useLantern(w.hero, u.effect.amount, u.effect.durationMs ?? 60_000);
+      this.fx.burst(w.hero.pos.x, w.hero.pos.y, 0xffb347, 14);
+      this.app.logs.log.event('lantern', { amount: u.effect.amount, until: Math.round(w.hero.visionBonusUntil) }, w.time);
+      this.app.toast(`🏮 Đèn lồng: nhìn xa hơn ${u.effect.amount} ô.`, 'info');
+    }
   }
 
   /** Kiểu đánh theo vũ khí đang cầm (búa 2 tay → bộ clip & nhịp búa). */

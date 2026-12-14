@@ -555,8 +555,25 @@ export class World {
     // Docs/M4-REGIONS: sương ban đêm KHÔNG làm vùng sáng co dưới 4 ô.
     const target = mul < 1 ? Math.max(base * mul, Math.min(base, FOG_MIN_SIGHT)) : base;
     const cap = this.boss?.alive ? this.boss.visionCap(this) : null;
+    // US-VIS-05: đèn lồng cộng sau sương (sương vẫn co phần gốc), trần tối của boss vẫn giữ.
+    const lamp = this.lanternActive(h) ? h.visionBonus : 0;
     // Làm tròn 0,25 ô: đủ mịn để mép tối co/giãn không giật, vẫn không tính lại mỗi bước.
-    return Math.round(Math.min(target, cap ?? Infinity) * 4) / 4;
+    return Math.round(Math.min(target + lamp, cap ?? Infinity) * 4) / 4;
+  }
+
+  /** US-VIS-05: đèn lồng của bé `h` còn sáng không. */
+  lanternActive(h: Hero): boolean {
+    return h.visionBonus > 0 && this.time < h.visionBonusUntil;
+  }
+
+  /**
+   * US-VIS-05: bé `h` thắp đèn lồng — +`amount` ô tầm nhìn trong `durationMs` (thời gian sim, dừng khi tạm dừng).
+   * Luật `refresh` (consumables.json): dùng lại khi đang sáng thì tính lại hạn từ bây giờ, không cộng dồn ô.
+   * Có hiệu lực từ bước sim kế tiếp.
+   */
+  useLantern(h: Hero, amount: number, durationMs: number) {
+    h.visionBonus = Math.max(0, amount);
+    h.visionBonusUntil = this.time + Math.max(0, durationMs);
   }
 
   /** Tầm nhìn của sim = HỢP tầm nhìn các bé trong `targetPool` (vẽ sương theo bé của máy mình là việc của lớp game). */
