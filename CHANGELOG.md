@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- QA: thêm kiểm tự động "trạm an toàn gần cổng" ở Mỏ và Đầm: 3 bản đồ mẫu đều trong 30 bước; Đầm có 2/8 bản đồ thử thêm xa hơn (40 và 34 bước), ghi lại chờ chủ dự án quyết.
 - QA: chạy thật 3 cửa sổ trình duyệt cho chơi chung LAN: bé ngã được bạn giữ E cứu, tự dậy sau 12 giây, chìa mở cửa dùng chung, trạm an toàn hồi riêng từng bé, đạn không bắn trúng đồng đội đều đạt; ghi nhận một chỗ lệch nhỏ: tự dậy ở trạm chưa dùng thì được hồi đầy máu (chờ chủ dự án quyết).
 - Gộp lô B13 vào bản thử 0.4.0: lệnh thử ép nhạc, bộ ca hiệu năng, 6 tranh cảnh kết thật (chờ chủ dự án duyệt tranh), nút Chế tạo gọn và nút Bỏ qua rõ.
 - QA: Thành Cổ nhạc boss đạt: giai đoạn 2 thêm guitar, giai đoạn 3 thêm dàn dây và hợp xướng; chỗ nhạc đêm lặng 0,14 giây là nghỉ nhịp, không phải đứt tiếng (Lâu Đài cũng kiểm lớp giai đoạn 2, 3)
