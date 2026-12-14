@@ -44,6 +44,10 @@ export interface TestHooks {
     heroes: { seat: number; hp: number; maxHp: number; state: string; removed: boolean; x: number; y: number; reviveMs: number; keys: number }[];
     camSeat: number;
     stats: unknown;
+    /** Emote đang vẽ trên đầu từng chỗ (US-PARTY-19). */
+    emotes: (string | null)[];
+    /** Thẻ Đội của ván tới lúc này. */
+    team: unknown;
   } | null;
   /** Chỉ host: dịch chuyển anh hùng chỗ `seat` tới ô (tx,ty) (test). */
   partyMove(seat: number, tx: number, ty: number): void;
@@ -208,6 +212,8 @@ export function installTestHooks(app: App, game: Phaser.Game) {
         heroes: w.heroes.map((h) => ({ seat: h.seat, hp: Math.round(h.hp), maxHp: Math.round(h.maxHp), state: h.state, removed: h.removed, x: Math.round(h.pos.x), y: Math.round(h.pos.y), reviveMs: Math.round(h.reviveMs), keys: h.keys })),
         camSeat: m.cameraSeat,
         stats: p.link.stats,
+        emotes: [...m.partyEmotes],
+        team: p.teamCard(),
       };
     },
     partyMove: (seat, tx, ty) => {

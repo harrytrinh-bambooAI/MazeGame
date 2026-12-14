@@ -100,6 +100,10 @@ export class MazeScene extends Phaser.Scene {
   /** Ván chơi chung đang chạy (null = một mình). */
   party: PartyContext | null = null;
   private marks: PartyMarks | null = null;
+  /** Emote đang vẽ trên đầu từng chỗ (test). */
+  get partyEmotes(): readonly (string | null)[] {
+    return this.marks?.shown ?? [];
+  }
   /** Màn ngắn Đợt 2 (Nhanh / đường đua / hành lang bẫy): đồng hồ + bóng ma. */
   private race: RaceView | null = null;
   private localPet: Pet | null = null;
@@ -244,7 +248,12 @@ export class MazeScene extends Phaser.Scene {
     });
     this.heroView = this.heroViews[this.mySeat]!;
     this.syncAura();
-    if (party) this.marks = new PartyMarks(this, this.world, party.info.profiles, this.mySeat, () => !!app.store.get().settings.reduceMotion);
+    if (party)
+      this.marks = new PartyMarks(this, this.world, party.info.profiles, this.mySeat, () => !!app.store.get().settings.reduceMotion, (seat) => {
+        const now = performance.now();
+        const e = party.emotes.at(seat, now);
+        return e ? { ...e, now } : null;
+      });
     for (const e of this.world.enemies) this.enemyViews.set(e.uid, new EnemyView(this, e));
     const shooter = this.world.enemies.find((e) => e.def.attack.projectileSpeed)?.def.atlas ?? null;
     this.fx = new FxView(this, shooter, () => !!app.store.get().settings.reduceMotion);
@@ -656,6 +665,7 @@ export class MazeScene extends Phaser.Scene {
 
   private onSimEvent(ev: SimEvent) {
     const { app, fx, sfx } = this;
+    this.party?.tally.note(ev); // Thẻ Đội (US-PARTY-19): chỉ đếm
     const now = this.world.time;
     // Chơi chung: sự kiện của bạn khác vẫn vẽ/phát tiếng, nhưng thưởng, huấn luyện, rung máy… chỉ của chính mình.
     const seat = 'seat' in ev && typeof ev.seat === 'number' ? ev.seat : undefined;

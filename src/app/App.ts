@@ -32,6 +32,7 @@ import { fireflyCount, fireflyGoals, NO_FACTS, type FireflyResult, type RunFacts
 import { addPlay, BreakReminder } from './parentTime';
 import { bossPickKey, bossPickOptions, pendingBossPicks, type BossPickOption } from '@/domain/loot/bossPick';
 import type { PartyContext } from '@/party/context';
+import type { TeamCardData } from '@/party/teamCard';
 import { watchPageLifecycle } from '@/party/lifecycle';
 
 export type Screen = 'loading' | 'title' | 'playing' | 'paused' | 'victory' | 'base' | 'bag' | 'settings' | 'journeys' | 'help' | 'station';
@@ -56,6 +57,8 @@ export interface RunSummary {
   /** Chuyến là trận boss đã thanh tẩy → thẻ kỷ niệm 📸. */
   bossId?: string;
   regionId?: string;
+  /** Chơi chung: Thẻ Đội của ván (US-PARTY-19). */
+  team?: TeamCardData;
 }
 
 /** Bảng "chọn 1 trong 3" thưởng boss đang mở. */
@@ -1175,6 +1178,7 @@ export class App {
   async completeLevel(facts: Omit<RunFacts, 'downs'> | RunFacts = NO_FACTS) {
     if (!this.run) return;
     const kind: RunKind = this.party ? 'party' : isShortRun(this.store.get().levelId) ? 'short' : 'solo';
+    if (this.party) this.run.team = this.party.teamCard();
     if (kind === 'solo') await this.endMaze(); // chơi chung / màn ngắn không có lượt dở để xóa
     this.endParty();
     const leaveId = this.store.get().charId;

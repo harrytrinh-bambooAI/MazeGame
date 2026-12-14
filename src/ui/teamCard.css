@@ -1,0 +1,96 @@
+/* Thẻ Đội (US-PARTY-19): nền mờ phủ cả màn, thẻ 3 cột; vừa 667×375 không cuộn dọc. */
+.tc-back {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 8, 30, 0.72);
+  padding: max(8px, var(--sa-t, 0px)) max(8px, var(--sa-r, 0px)) max(8px, var(--sa-b, 0px)) max(8px, var(--sa-l, 0px));
+}
+.tc-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-height: 100%;
+  max-width: 640px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: #1b1846;
+  border: 3px solid #ffd23f;
+  color: #fff;
+  overflow: hidden;
+}
+.tc-head {
+  font-size: 22px;
+  font-weight: 800;
+}
+.tc-heroes {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  justify-content: center;
+}
+.tc-hero {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 3px solid;
+  border-radius: 14px;
+  background: #241f5c;
+}
+.tc-name {
+  font-size: 16px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tc-cls {
+  font-size: 14px;
+  opacity: 0.9;
+}
+.tc-stats {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 2px 8px;
+  margin-top: 2px;
+  font-size: 16px;
+}
+.tc-stat b {
+  margin-left: 2px;
+}
+.tc-stat.zero {
+  opacity: 0.45;
+}
+.tc-ok {
+  min-width: 96px;
+  min-height: 48px;
+  border-radius: 14px;
+  border: 2px solid #ffd23f;
+  background: linear-gradient(#ffb23f, #ff7a1a);
+  color: #14122b;
+  font: 800 22px/1 var(--font, sans-serif);
+  cursor: pointer;
+}
+.tc-ok:focus-visible {
+  outline: 3px solid #2de2ff;
+  outline-offset: 2px;
+}
+@media (max-height: 420px) {
+  .tc-card {
+    gap: 4px;
+    padding: 6px 10px;
+  }
+  .tc-head {
+    font-size: 18px;
+  }
+}

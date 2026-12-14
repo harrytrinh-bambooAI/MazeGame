@@ -29,6 +29,7 @@ const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
 
 import { Splash } from './splash';
 import { Victory } from './victory';
+import { PartyEmote } from './partyEmote';
 import { RaceHub, RaceLayer } from './race';
 import { BossPick } from './bossPick';
 import { EndingOverlay } from './ending';
@@ -58,6 +59,7 @@ export function Root({ app }: { app: App }) {
       {screen === 'journeys' && <JourneysOverlay app={app} />}
       {screen === 'help' && <HelpScreen app={app} />}
       {screen === 'station' && <StationScreen app={app} />}
+      <PartyEmote app={app} />
       <RaceLayer app={app} />
       <RestNudge app={app} />
       <BossPick app={app} />

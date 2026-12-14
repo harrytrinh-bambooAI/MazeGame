@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { REVIVE_CHANNEL_MS } from '@/sim/party';
 import type { Hero } from '@/sim/hero';
 import type { World } from '@/sim/world';
+import { EMOTES, EMOTE_SHOW_MS, type ShownEmote } from '@/party/emote';
 import { DEPTH, RES } from '../config';
 
 /** Màu theo chỗ (khác nhau rõ, không chỉ dựa vào màu: còn chấm số 1–3 và tên). */
@@ -21,6 +22,10 @@ export class PartyMarks {
   private g: Phaser.GameObjects.Graphics;
   private tags: Phaser.GameObjects.Text[] = [];
   private zzz: Phaser.GameObjects.Text[] = [];
+  /** Emote trên đầu từng bé (US-PARTY-19): bong bóng tròn + biểu tượng, 2 s. */
+  private bubbles: Phaser.GameObjects.Text[] = [];
+  /** Emote đang vẽ theo chỗ (test đọc qua __mca.party()). */
+  readonly shown: (string | null)[] = [];
 
   constructor(
     scene: Phaser.Scene,
@@ -28,6 +33,8 @@ export class PartyMarks {
     profiles: readonly (MarkProfile | null)[],
     private mySeat: number,
     private reduceMotion: () => boolean,
+    /** Emote đang hiện của một chỗ (đồng hồ giao diện, không phải giờ sim). */
+    private emoteAt: (seat: number) => (ShownEmote & { now: number }) | null = () => null,
   ) {
     this.g = scene.add.graphics().setDepth(DEPTH.fx - 2);
     this.world.heroes.forEach((_h, i) => {
@@ -41,13 +48,22 @@ export class PartyMarks {
           .setDepth(DEPTH.fx - 1),
       );
       this.zzz.push(scene.add.text(0, 0, '💤', { fontSize: '30px' }).setOrigin(0.5, 1).setResolution(RES).setDepth(DEPTH.fx - 1).setVisible(false));
+      this.bubbles.push(
+        scene.add
+          .text(0, 0, '', { fontSize: '34px', backgroundColor: '#FFFFFFE6', padding: { x: 6, y: 4 } })
+          .setOrigin(0.5, 1)
+          .setResolution(RES)
+          .setDepth(DEPTH.fx)
+          .setVisible(false),
+      );
+      this.shown.push(null);
     });
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy());
   }
 
   private destroy() {
     this.g.destroy();
-    for (const t of [...this.tags, ...this.zzz]) t.destroy();
+    for (const t of [...this.tags, ...this.zzz, ...this.bubbles]) t.destroy();
   }
 
   update(now: number) {
@@ -72,6 +88,20 @@ export class PartyMarks {
     tag.setPosition(x, ty).setAlpha(ghost ? 0.4 : 1);
     for (let k = 0; k <= i; k++) g.fillStyle(col, ghost ? 0.4 : 1).fillCircle(x - i * 5 + k * 10, ty + 8, 3);
     if (me) g.fillStyle(col, 1).fillTriangle(x - 7, ty - 24, x + 7, ty - 24, x, ty - 14);
+    // Emote: trên thẻ tên (trên ▼ của mình), viền màu chỗ; nảy nhẹ lúc hiện (giảm chuyển động: đứng yên).
+    const em = ghost ? null : this.emoteAt(i);
+    const bub = this.bubbles[i]!;
+    const glyph = em ? (EMOTES[em.e] ?? null) : null;
+    this.shown[i] = glyph;
+    bub.setVisible(!!glyph);
+    if (em && glyph) {
+      const age = (em.now - em.at) / EMOTE_SHOW_MS;
+      const pop = calm ? 0 : Math.max(0, 1 - age * 6) * 10;
+      if (bub.text !== glyph) bub.setText(glyph);
+      bub.setPosition(x, ty - 28 - pop).setAlpha(age > 0.85 ? Math.max(0, (1 - age) / 0.15) : 1);
+      const b = bub.getBounds();
+      g.lineStyle(3, col, 1).strokeRoundedRect(b.x - 1, b.y - 1, b.width + 2, b.height + 2, 10);
+    }
     // Ngã: 💤 + vòng cứu + vòng đếm lùi.
     const down = h.state === 'down' && !h.removed;
     zzz.setVisible(down);
