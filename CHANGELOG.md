@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Gộp lô B16 (sửa kiểm tự động sau lô B14, cổng riêng cho bài kiểm giao diện, emote + Thẻ Đội khi chơi chung, bước "Giúp bạn" xác định): kiểm tích hợp đều đạt (chơi chung LAN đạt 2 lần liên tiếp, chơi offline đạt), kịch bản kiểm cố định không đổi.
 - Kiểm tự động chơi chung: bước "Giúp bạn" luôn chọn đúng bạn cần hồi (trước khi thử, cả đội được hồi đầy và không bị quái đánh 3 giây), hết lỗi đỏ ngẫu nhiên khi màn có bạn khác đang yếu máu hơn.
 - Sảnh chơi cùng: đóng Thẻ Đội thì con trỏ bàn phím về lại nút vừa bấm; sảnh không giật con trỏ khi bé đã tự chuyển sang nút khác.
 - Kiểm tự động: 3 trình duyệt chơi chung thấy emote của nhau (trễ vẽ 0,2–0,4 giây), bấm dồn bị chặn, Thẻ Đội vừa màn điện thoại; sảnh chơi cùng dùng được bằng bàn phím.
