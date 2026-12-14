@@ -1,5 +1,5 @@
 # PO-DECISIONS · Mê Cung Ánh Sáng (vòng test 0.4.0)
-Phiên bản: v1.26 · 2026-12-14 · Jarvis chốt PD-462..465 theo ủy quyền Harry 14/12 ("tất cả cho PO và Jarvis quyết định"), chờ Mia (PO-1) soát · Mia (PO-1) chốt PD-461 (ngưỡng Đầm hạt giống thêm), PD-457/458..460 theo ủy quyền Harry 14/12; PD-457 June (QT-4) đề xuất TẠM; PD-450 Mia (chốt hẹp, Hank đề xuất); PD-418, PD-456 Harry; PD-435..PD-439, PD-446, PD-447, PD-451 Ben (TL-1); PD-439 Hank (FE-2) đề xuất
+Phiên bản: v1.27 · 2026-12-14 · Jarvis chốt PD-462..465 theo ủy quyền Harry 14/12 ("tất cả cho PO và Jarvis quyết định"), chờ Mia (PO-1) soát · Mia (PO-1) chốt PD-461 (ngưỡng Đầm hạt giống thêm), PD-457/458..460 theo ủy quyền Harry 14/12; PD-457 June (QT-4) đề xuất TẠM; PD-450 Mia (chốt hẹp, Hank đề xuất); PD-418, PD-456 Harry; PD-435..PD-439, PD-446, PD-447, PD-451 Ben (TL-1); PD-439 Hank (FE-2) đề xuất
 
 Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho trẻ 5–10 tuổi trước; không đổi n=1 và không tạo lại `src/sim/golden/*`; điểm nào "sửa game" đều ghi ảnh hưởng golden.
 
@@ -70,10 +70,12 @@ Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho t
 | PD-464 (US-PARTY-17 chơi qua Internet) | 2026-12-14 | Làm chơi chung qua Internet (mã dài, tài khoản phụ huynh)? | **HOÃN tới pha cloud** (PLAN: lưu local trước, cloud sau). Cần server, tài khoản phụ huynh, chính sách riêng tư cho trẻ — phải Harry duyệt riêng khi mở pha cloud. | Rủi ro riêng tư + chi phí server; LAN đã đủ cho 0.4.0. Jarvis chốt, chờ Mia soát. | Không | Không. |
 | PD-465 (US-MAZE-09 phòng mẫu Tiled) | 2026-12-14 | Ghép phòng mẫu Tiled theo seed? | **BỎ khỏi 0.4.x, để backlog.** Bộ sinh hiện không dùng Tiled; đổi bộ sinh làm lệch golden (14 kịch bản đóng băng cấm đổi). Nếu làm sau: chỉ cho vùng mới, PD + báo cáo khác biệt theo PD-418. | Đụng golden đóng băng, lợi ích chưa cần. Jarvis chốt, chờ Mia soát. | Không | Không. |
 | PD-460 (X-33 6 tranh cảnh kết) | 2026-12-14 | Duyệt 6 tranh thật `scenes_ending` (Sven; `Docs/qa/evidence/x33-art/sheet.png`; Helen QA Pass; H-19 7058b8d)? | **DUYỆT — PO chốt theo ủy quyền Harry 14/12.** 5 tranh vùng + tranh chào: tông anh hùng ngầu (robot/ma trận Đèn Trụ sáng dần 1→5, bé Bơ/Sữa/Kem đứng cùng đội), không dễ thương, không thoại/chữ trong tranh; nút Bỏ qua rõ. Tiêu đề tên vùng là nhãn lớp UI, không phải thoại. Bỏ "chờ Harry duyệt tranh" ở US-M4X-33. | Xem ảnh ghép 667×375 và 932×430 đủ 6 tranh, QA đạt, đúng PD-455 phương án A và tông cứng đã chốt. Harry vẫn có thể ghi đè khi xem thật. | Trung bình (PO chỉ xem ảnh ghép, chưa xem chuyển cảnh trên máy) | BA: US-M4 v1.29 xong. Will/Sven: nếu Harry muốn bỏ cả tên vùng ở tranh thì ẩn nhãn (không bắt buộc). Golden: không (chỉ atlas/UI). |
+| PD-466 (US-PARTY-18 chủ phòng nghỉ) | 2026-12-14 | Chủ phòng ẩn trang/đóng băng lâu: chuyển quyền chủ phòng cho bé khác sau N giây? | **KHÔNG chuyển khi đang nghỉ.** Cả đội chờ (⏸👑), giữ chỗ 150 s; quá hạn → "Đội nghỉ" như cũ. Chuyển quyền chủ phòng chỉ khi chủ phòng RỚT thật (luồng `lan_host_transfer` đã có). | Đúng story PARTY-18 + MULTIPLAYER §6; tránh hai chủ phòng khi tab iOS sống lại; đơn giản cho trẻ. Jarvis chốt theo ủy quyền Harry 14/12, Mia soát sau. | Không | Không. |
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.27 | 2026-12-14 | +PD-466 (không chuyển chủ phòng khi đang nghỉ) | Jarvis |
 | v1.26 | 2026-12-14 | +PD-462..465 (hoãn AUD-06, AUD-07, PARTY-17; bỏ MAZE-09 khỏi 0.4.x) theo ủy quyền Harry | Jarvis |
 | v1.25 | 2026-12-14 | +PD-461: ngưỡng điểm an toàn gần cổng 2 tầng (h1–h3 ≤ 30; hạt giống thêm Đầm ≤ 40), không sửa game/golden — PO chốt theo ủy quyền Harry 14/12 | Mia (PO-1) |
 | v1.24 | 2026-12-14 | PD-457 TẠM → CHỐT B; +PD-458 (giữ 445/448/449/450/453), PD-459 (BUG-T-09 là thiết kế), PD-460 (duyệt 6 tranh X-33) — PO chốt theo ủy quyền Harry 14/12 | Mia (PO-1) |
