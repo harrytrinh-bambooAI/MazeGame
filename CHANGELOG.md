@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Chơi chung: chủ phòng ẩn app thì cả đội chờ, không đổi chủ phòng (PD-466).
+- Tài liệu: đối chiếu danh sách việc với code hiện tại (202 xong / 41 dở / 36 chưa / 5 hoãn-bỏ); PO soát đồng ý các quyết định hoãn nhạc/giọng thật, chơi qua Internet, bỏ phòng mẫu Tiled.
 - Chốt hoãn: nhạc/tiếng thật, giọng đọc thật, chơi qua Internet; bỏ phòng mẫu Tiled khỏi 0.4.x (PD-462..465).
 - Danh sách US: 5 mục âm thanh (nhạc theo cảnh, chuyển ngày/đêm, tiếng hiệu ứng, 3 âm lượng riêng, giới hạn tiếng khi đông quái) chuyển sang Xong kèm bằng chứng kiểm tự động.
 - Âm thanh: Cài đặt có 3 thanh âm lượng riêng 🎵 Nhạc, 🔔 Hiệu ứng, 🗣️ Giọng đọc; khi đông quái chỉ phát tối đa 8 tiếng cùng lúc và tiếng cảnh báo luôn được nghe; thêm kiểm tự động cho nhạc từng cảnh, chuyển ngày/đêm 8 giây và tiếng đánh/trúng/nhặt/cảnh báo.

@@ -1,52 +1,52 @@
 # US-BACKLOG · Toàn game trừ nội dung Vùng 2–5 (M4)
-Phiên bản: v1.03 · 2026-12-14 · Hank (FE-2)
+Phiên bản: v1.04 · 2026-12-14 · Ben (TL-1) gộp B14
 
 Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / Epic E15 (xem `US-M4.md`). Không có AC, không có TC (viết ở pha sau). Quy ước: `README.md` cùng thư mục.
 
-| Nhóm | Số US | Xong | Dở | Chưa |
-|---|---|---|---|---|
-| FND | 10 | 9 | 1 | 0 |
-| DATA | 8 | 8 | 0 | 0 |
-| SAVE | 8 | 8 | 0 | 0 |
-| CORE | 13 | 11 | 2 | 0 |
-| ART | 8 | 6 | 2 | 0 |
-| MAZE | 9 | 8 | 0 | 1 |
-| VIS | 7 | 4 | 3 | 0 |
-| LOOT | 6 | 5 | 1 | 0 |
-| BAG | 6 | 5 | 1 | 0 |
-| SELL | 6 | 6 | 0 | 0 |
-| SHOP | 9 | 9 | 0 | 0 |
-| CRAFT | 7 | 7 | 0 | 0 |
-| BOSS | 7 | 6 | 1 | 0 |
-| JRN | 3 | 2 | 1 | 0 |
-| QUEST | 7 | 7 | 0 | 0 |
-| STORY | 8 | 7 | 1 | 0 |
-| CLASS | 8 | 8 | 0 | 0 |
-| SKILL | 7 | 6 | 1 | 0 |
-| PET | 6 | 5 | 0 | 1 |
-| VIL | 8 | 5 | 2 | 1 |
-| AUD | 7 | 5 | 0 | 2 |
-| UI | 12 | 7 | 5 | 0 |
-| KID | 10 | 8 | 0 | 2 |
-| MOBILE | 11 | 9 | 1 | 1 |
-| PARTY | 19 | 16 | 1 | 2 |
-| BAL | 4 | 3 | 0 | 1 |
-| JUICE | 7 | 6 | 1 | 0 |
-| FIRE | 4 | 4 | 0 | 0 |
-| MEM | 3 | 1 | 1 | 1 |
-| PARENT | 4 | 4 | 0 | 0 |
-| RACE | 8 | 7 | 0 | 1 |
-| ALBUM | 4 | 3 | 0 | 1 |
-| PAINT | 1 | 0 | 0 | 1 |
-| EVT | 9 | 0 | 0 | 9 |
-| COS | 5 | 0 | 0 | 5 |
-| TEL | 3 | 1 | 1 | 1 |
-| ACCT | 3 | 0 | 0 | 3 |
-| SRV | 3 | 0 | 0 | 3 |
-| REL | 7 | 3 | 4 | 0 |
-| DOC | 3 | 0 | 2 | 1 |
-| R3D | 6 | 0 | 4 | 2 |
-| **Tổng** | **284** | **206** | **37** | **41** |
+| Nhóm | Số US | Xong | Dở | Chưa | Hoãn/Bỏ |
+|---|---|---|---|---|---|
+| FND | 10 | 9 | 1 | 0 | 0 |
+| DATA | 8 | 8 | 0 | 0 | 0 |
+| SAVE | 8 | 8 | 0 | 0 | 0 |
+| CORE | 13 | 11 | 2 | 0 | 0 |
+| ART | 8 | 7 | 1 | 0 | 0 |
+| MAZE | 9 | 8 | 0 | 0 | 1 |
+| VIS | 7 | 4 | 3 | 0 | 0 |
+| LOOT | 6 | 5 | 1 | 0 | 0 |
+| BAG | 6 | 5 | 1 | 0 | 0 |
+| SELL | 6 | 6 | 0 | 0 | 0 |
+| SHOP | 9 | 9 | 0 | 0 | 0 |
+| CRAFT | 7 | 7 | 0 | 0 | 0 |
+| BOSS | 7 | 6 | 1 | 0 | 0 |
+| JRN | 3 | 2 | 1 | 0 | 0 |
+| QUEST | 7 | 7 | 0 | 0 | 0 |
+| STORY | 8 | 7 | 1 | 0 | 0 |
+| CLASS | 8 | 8 | 0 | 0 | 0 |
+| SKILL | 7 | 6 | 1 | 0 | 0 |
+| PET | 6 | 5 | 0 | 1 | 0 |
+| VIL | 8 | 5 | 2 | 1 | 0 |
+| AUD | 7 | 5 | 0 | 0 | 2 |
+| UI | 12 | 7 | 5 | 0 | 0 |
+| KID | 10 | 8 | 0 | 2 | 0 |
+| MOBILE | 11 | 9 | 1 | 1 | 0 |
+| PARTY | 19 | 16 | 2 | 0 | 1 |
+| BAL | 4 | 3 | 0 | 1 | 0 |
+| JUICE | 7 | 6 | 1 | 0 | 0 |
+| FIRE | 4 | 4 | 0 | 0 | 0 |
+| MEM | 3 | 1 | 1 | 1 | 0 |
+| PARENT | 4 | 4 | 0 | 0 | 0 |
+| RACE | 8 | 7 | 0 | 1 | 0 |
+| ALBUM | 4 | 3 | 0 | 1 | 0 |
+| PAINT | 1 | 0 | 0 | 1 | 0 |
+| EVT | 9 | 0 | 0 | 9 | 0 |
+| COS | 5 | 0 | 0 | 5 | 0 |
+| TEL | 3 | 1 | 1 | 1 | 0 |
+| ACCT | 3 | 0 | 0 | 3 | 0 |
+| SRV | 3 | 0 | 0 | 3 | 0 |
+| REL | 7 | 3 | 3 | 0 | 1 |
+| DOC | 3 | 0 | 2 | 1 | 0 |
+| R3D | 6 | 0 | 4 | 2 | 0 |
+| **Tổng** | **284** | **210** | **35** | **34** | **5** |
 
 ## FND · Nền móng kỹ thuật (E0)
 Nguồn: PLAN §3 E0; AGENT-HANDOFF §2–3; Docs/PROGRESS.md "Trạng thái Epic"
@@ -118,7 +118,7 @@ Nguồn: PLAN §3 E4; Docs/design-art/ASSET-STYLE-LOCK.md
 |---|---|---|---|---|
 | US-ART-01 | Là Chủ dự án, tôi muốn hình vẽ SVG tự thành atlas và manifest để thêm nhân vật không cần xếp ảnh tay. | Xong | `tools/asset-pipeline/build.mjs`; `public/assets/manifest.json`; test `tools/asset-pipeline/pipeline.test.ts` | PLAN §3 E4 |
 | US-ART-02 | Là Chủ dự án, tôi muốn pipeline tự kiểm số khung, kích thước, atlas ≤ 2048² và thiếu clip để hoạt ảnh không lệch chuẩn. | Xong | `tools/asset-pipeline/lib`; test `tools/asset-pipeline/pipeline.test.ts` | PLAN §3 E4 |
-| US-ART-03 | Là Chủ dự án, tôi muốn có ảnh ghép mọi khung (contact sheet) để duyệt bằng mắt trước khi đưa vào game. | Dở | `tools/asset-pipeline/build.mjs`; chưa xác nhận test cho contact sheet | PLAN §3 E4 |
+| US-ART-03 | Là Chủ dự án, tôi muốn có ảnh ghép mọi khung (contact sheet) để duyệt bằng mắt trước khi đưa vào game. | Xong | `tools/asset-pipeline/lib/contact.mjs` (writeContactSheet) gọi từ `build.mjs` → `art/_preview/<atlas>.png`; chưa có test riêng cho contact sheet (đối chiếu 14/12) | PLAN §3 E4 |
 | US-ART-04 | Là Bé, tôi muốn Hộ vệ nam và nữ có đủ clip (đi, đánh, đau, ngã, lên cấp, biến hình, đỡ) để nhân vật sống động. | Xong | `public/assets/atlases`; `src/game/view/ActorView.ts`; test `tests/e2e/visual.spec.ts` | PLAN §3 E4; PROGRESS (E4a, E4c) |
 | US-ART-05 | Là Bé, tôi muốn tileset Rừng Đom Đóm và 3 quái Rừng có hình riêng để môi trường nhận ra ngay. | Xong | `public/assets/atlases`; `src/game/view/LevelView.ts`; test `tests/e2e/visual.spec.ts` | PLAN §3 E4; PROGRESS (E4b) |
 | US-ART-06 | Là Bé, tôi muốn có icon vật phẩm, kỹ năng và UI cơ bản đồng bộ để nhận ra đồ không cần đọc chữ. | Xong | `src/ui/icons.tsx`; `tools/make-icons.mjs`; test `src/content/icons.test.ts` | PLAN §3 E4; Input §21.1 UI-01 |
@@ -138,7 +138,7 @@ Nguồn: PLAN §3 E5; Input §21.1 MAZE-01
 | US-MAZE-06 | Là Chủ dự án, tôi muốn có trang Maze Lab xem trước mê cung theo seed, tô đường giải, xuất số liệu để chỉnh bộ sinh. | Xong | `src/dev/mazeLab.ts`; `src/dev/mazeLabCore.ts`; `maze-lab.html`; test `src/dev/mazeLabCore.test.ts`; test `tests/e2e/maze_finish.spec.ts` | PLAN §3 E5 |
 | US-MAZE-07 | Là Bé, tôi muốn mê cung sinh trong nền không làm đứng hình để chơi mượt (< 200 ms, Web Worker). | Xong | `src/game/mazeGen/` (worker + dựng đồng bộ khi không có Worker); test `src/game/mazeGen/levelWire.test.ts`, `asyncLevel.test.ts`; test `tests/e2e/maze_finish.spec.ts` | PLAN §3 E5 |
 | US-MAZE-08 | Là Bé, tôi muốn nút "Mê cung mới" ở Hành trình dựng ngay một mê cung ngẫu nhiên theo vùng và độ khó đã chọn để vào chơi liền. | Xong | `src/sim/resolveLevel.ts`; test `tests/e2e/core.spec.ts` | Docs/PROGRESS.md (E5); PLAN §3 E5 |
-| US-MAZE-09 | Là Chủ dự án, tôi muốn phòng mẫu làm bằng Tiled ghép theo seed để họa sĩ/designer thêm phòng mà không sửa code. | Chưa | — | PLAN §3 E5 (phòng mẫu Tiled); PROGRESS ghi bộ sinh hiện không dùng Tiled |
+| US-MAZE-09 | Là Chủ dự án, tôi muốn phòng mẫu làm bằng Tiled ghép theo seed để họa sĩ/designer thêm phòng mà không sửa code. | Bỏ | PD-465 (14/12): bỏ khỏi 0.4.x, để backlog; bộ sinh không dùng Tiled, đổi sẽ lệch golden (PD-418) | PLAN §3 E5 (phòng mẫu Tiled); PROGRESS ghi bộ sinh hiện không dùng Tiled |
 
 ## VIS · Tầm nhìn và ngày đêm (E6)
 Nguồn: PLAN §3 E6; Input §21.1 DAY-01
@@ -329,8 +329,8 @@ Nguồn: PLAN §3 E13; PROGRESS "Trạng thái Epic" E13
 | US-AUD-03 | Là Bé, tôi muốn có tiếng hiệu ứng (đánh, trúng, nhặt, cảnh báo) kiểu năng lượng/kim loại để nghe ra hành động. | Xong | `src/game/audio/Sfx.ts`; `src/game/audio/sfxCues.ts` (`eventSfx`); test `src/game/audio/audioStories.test.ts` (4 nhóm đánh/trúng/nhặt/cảnh báo, 3 lớp mọi vũ khí, âm sắc square/sawtooth/triangle) | PLAN §3 E13 |
 | US-AUD-04 | Là Phụ huynh, tôi muốn chỉnh riêng âm lượng nhạc, hiệu ứng, giọng để con nghe vừa tai. | Xong | `src/game/audio/audioBus.ts`; `src/app/settings.ts` (`voiceVolume`); `src/ui/settings.tsx`; test `src/game/audio/audioStories.test.ts`; test `tests/e2e/audio_settings.spec.ts` (667×375 + 932×430) | PLAN §3 E13, E14 |
 | US-AUD-05 | Là Bé, tôi muốn giới hạn số âm phát cùng lúc để không ồn khi đông quái. | Xong | `src/game/audio/sfxCues.ts` (`SfxVoicePool`, tối đa 8, cảnh báo ưu tiên); test `src/game/audio/audioStories.test.ts` | PLAN §3 E13 |
-| US-AUD-06 | Là Bé, tôi muốn nghe file âm thanh và nhạc thật (không chỉ tổng hợp) để game có chất lượng hoàn chỉnh. | Chưa | — | PROGRESS "Trạng thái Epic" E13 (chờ file âm thanh) |
-| US-AUD-07 | Là Bé, tôi muốn giọng đọc lời thoại và hướng dẫn thật cho người chưa biết đọc để hiểu truyện. | Chưa | — | PLAN §3 E13 (giọng đọc: hỏi chủ dự án); PROGRESS E13 |
+| US-AUD-06 | Là Bé, tôi muốn nghe file âm thanh và nhạc thật (không chỉ tổng hợp) để game có chất lượng hoàn chỉnh. | Hoãn | PD-462 (14/12): hoãn sau 0.4.0; giữ nhạc/tiếng tổng hợp; khi làm chỉ nguồn CC0/tự làm + tệp giấy phép | PROGRESS "Trạng thái Epic" E13 (chờ file âm thanh) |
+| US-AUD-07 | Là Bé, tôi muốn giọng đọc lời thoại và hướng dẫn thật cho người chưa biết đọc để hiểu truyện. | Hoãn | PD-463 (14/12): hoãn; giữ đọc to giọng `vi` của máy (`settings.readAloud`, `src/app/speech.ts`, test `src/app/speech.test.ts`) | PLAN §3 E13 (giọng đọc: hỏi chủ dự án); PROGRESS E13 |
 
 ## UI · Giao diện, cài đặt, trợ năng (E14)
 Nguồn: PLAN §3 E14; Input §18.3, §21.1 UI-01
@@ -404,9 +404,9 @@ Nguồn: Docs/platform/MULTIPLAYER.md; Docs/platform/LAN-DECISIONS.md; Docs/prod
 | US-PARTY-14 | Là Nhóm bé, tôi muốn chủ phòng rớt thì đội dừng chờ rồi chuyển quyền chủ phòng cho bạn khác để không phải bỏ ván. | Xong | `Docs/platform/MULTIPLAYER.md` §12; `Docs/platform/LAN-DECISIONS.md` qđ 20–26; thử thật `Docs/qa/OBSERVE-ControlLanRace.md` (Sữa thành host sau 15,03 s). Giới hạn: đạn đang bay mất khi đổi host | AGENT-HANDOFF §6.6, §5e; LAN-DECISIONS |
 | US-PARTY-15 | Là Chủ dự án, tôi muốn nhật ký thế giới (worldLogger) ghi theo từng chỗ ngồi để tìm lỗi chơi đội. | Xong | `src/sim/worldLogger.ts` (ghi `party.n`, ngã/cứu/Giúp/rớt theo từng chỗ); test `src/sim/worldLogger.test.ts`; `Docs/PROGRESS.md` mục P2a. Giới hạn: host mới chưa ghi nhật ký | AGENT-HANDOFF §5e |
 | US-PARTY-16 | Là Nhóm bé, tôi muốn thẻ Ba Đom Đóm đếm theo từng bé khi chơi đội để thưởng đúng người. | Xong | `src/app/fireflies.ts`; test `src/app/fireflies.test.ts`; `Docs/PROGRESS.md` (Đom đóm khi chơi đội): mỗi máy chạy App riêng, `noteRescue` đếm theo chỗ của mình; mục rương/hợp đồng là mục tiêu chung (cố ý) | AGENT-HANDOFF §9 (việc nhỏ treo) |
-| US-PARTY-17 | Là Nhóm bé, tôi muốn chơi chung qua Internet (mã dài hơn, tài khoản phụ huynh) để chơi với bạn ở xa. | Chưa | — | AGENT-HANDOFF §6.6; MULTIPLAYER Phase 3; FEATURES-VIRAL §3j |
+| US-PARTY-17 | Là Nhóm bé, tôi muốn chơi chung qua Internet (mã dài hơn, tài khoản phụ huynh) để chơi với bạn ở xa. | Hoãn | PD-464 (14/12): hoãn tới pha cloud; cần Harry duyệt riêng (tài khoản phụ huynh, riêng tư trẻ em) | AGENT-HANDOFF §6.6; MULTIPLAYER Phase 3; FEATURES-VIRAL §3j |
 | US-PARTY-18 | Là Nhóm bé, tôi muốn chơi chung ổn định trên iPhone, Wi-Fi giật và PWA thật (iOS đóng băng tab chủ phòng) để không bị rớt giữa ván. | Xong-giả-lập (tính vào cột Dở: còn thử máy thật) | Giao thức v3 `pause` (`src/net/protocol.ts`, `tools/lan-server.mjs`): chủ phòng ẩn/đóng băng → cả đội ⏸👑 chờ, không chuyển quyền, quá 150 s → đội nghỉ; `src/party/lifecycle.ts`; kết nối tự phát hiện chết im + hết giờ mở (`src/net/connection.ts`); test `src/party/link.test.ts` (US-PARTY-18), `src/party/lifecycle.test.ts`, `tools/lan-server.test.ts`, e2e `tests/e2e/lan_resilience.spec.ts`. **Còn thử máy thật**: checklist `Docs/platform/MULTIPLAYER.md` §13 | AGENT-HANDOFF §7 |
-| US-PARTY-19 | Là Nhóm bé, tôi muốn có Thẻ Đội, sự kiện vai theo nghề, emote 8 biểu tượng và nhãn dán để giao tiếp an toàn mà không cần chat chữ. | Chưa | — | FEATURES-VIRAL §3k |
+| US-PARTY-19 | Là Nhóm bé, tôi muốn có Thẻ Đội, sự kiện vai theo nghề, emote 8 biểu tượng và nhãn dán để giao tiếp an toàn mà không cần chat chữ. | Dở | Có emote 8 biểu tượng ở tầng mạng: `src/net/protocol.ts` (EMOTES), `room.ts`, test `src/net/net.test.ts`; chưa thấy UI emote, Thẻ Đội, sự kiện vai, nhãn dán (đối chiếu 14/12) | FEATURES-VIRAL §3k |
 
 ## BAL · Cân bằng tổ đội (partyScale)
 Nguồn: Docs/balance/HANDOFF-BALANCE-PARTY.md; Docs/platform/MULTIPLAYER.md §A.2b; Docs/balance/BALANCE.md §11
@@ -553,8 +553,8 @@ Nguồn: PLAN §3 E17; Docs/platform/RELEASE.md; CLAUDE.md (phát hành)
 | US-REL-02 | Là Chủ dự án, tôi muốn deploy bản tĩnh tự động lên GitHub Pages khi gộp để có bản thử luôn mới. | Dở | `.github/workflows/pages.yml`; chưa có kiểm sau deploy | PLAN §3 E17; Docs/platform/RELEASE.md |
 | US-REL-03 | Là Chủ dự án, tôi muốn có checklist kiểm phát hành chạy bằng lệnh (`release:check`) để không quên bước nào. | Xong | `tools/release-check.mjs`; `package.json` | PLAN §3 E17; RELEASE.md |
 | US-REL-04 | Là Chủ dự án, tôi muốn mỗi tag vX.Y.Z tự tạo GitHub Release với ghi chú từ CHANGELOG để người chơi và nhóm biết bản này có gì. | Xong | `.github/workflows/release.yml`; `tools/release-notes.mjs`; `tools/bump-version.mjs`; `CHANGELOG.md` | CLAUDE.md; CHANGELOG 0.3.0 |
-| US-REL-05 | Là Chủ dự án, tôi muốn triển khai lên Vercel (dist, gói Hobby phi thương mại) để có link thử ổn định cho phụ huynh. | Dở | `public/vercel.json`; `public/_headers`; chưa deploy (cần chủ dự án đăng nhập Vercel) | AGENT-HANDOFF §6.5, §9 |
-| US-REL-06 | Là Chủ dự án, tôi muốn theo dõi lỗi từ máy người chơi mà không thu dữ liệu cá nhân để biết lỗi thật. | Dở | `src/app/errorLog.ts`; `src/app/telemetry.ts`; mới ghi cục bộ, chưa gửi về | PLAN §3 E17 |
+| US-REL-05 | Là Chủ dự án, tôi muốn triển khai lên Vercel (dist, gói Hobby phi thương mại) để có link thử ổn định cho phụ huynh. | Dở | `public/vercel.json`; `public/_headers`; chờ Harry đăng nhập Vercel để deploy | AGENT-HANDOFF §6.5, §9 |
+| US-REL-06 | Là Chủ dự án, tôi muốn theo dõi lỗi từ máy người chơi mà không thu dữ liệu cá nhân để biết lỗi thật. | Hoãn | Hoãn theo pha cloud (PD-464); hiện `src/app/errorLog.ts` + test `src/app/errorLog.test.ts` ghi cục bộ, chưa gửi về | PLAN §3 E17 |
 | US-REL-07 | Là Chủ dự án, tôi muốn kiểm kích thước bundle sau khi gộp (lobby tải lười ≈ 20 KB) để bản tải không phình. | Dở | `vite.config.ts`; `tools/release-check.mjs`; chưa đo sau lần gộp mới nhất | AGENT-HANDOFF §9 |
 
 ## DOC · Tài liệu hướng dẫn: PDF và walkthrough
@@ -592,9 +592,11 @@ Nguồn: Docs/design-art/RENDER3D.md §1–9; CHANGELOG 0.2.0
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2026-12-14 | Gộp B14 (bốn bản v1.03 bên dưới): AUD-01..05 Xong (Hank), MAZE-05/06/07 Xong (Mason), PARTY-18 Xong-giả-lập tính Dở (Will), phần còn lại theo đối chiếu của Mia; đếm lại bằng script: 284 = 210 Xong / 35 Dở / 34 Chưa / 5 Hoãn-Bỏ | Ben (TL-1) |
 | v1.03 | 2026-12-14 | US-AUD-01..05 Dở → Xong: bus giọng + 3 thanh âm lượng, giới hạn 8 tiếng (cảnh báo ưu tiên), test `audioStories.test.ts` + e2e `audio_settings.spec.ts` | Hank (FE-2) |
 | v1.03 | 2026-12-14 | US-MAZE-05/06 Dở → Xong, US-MAZE-07 Chưa → Xong (nhánh feat/maze-finish); cập nhật số đếm MAZE + Tổng | Mason (FE-3) |
 | v1.03 | 2026-12-14 | US-PARTY-18 Chưa → Xong-giả-lập (đếm vào Dở; còn thử iPhone/Safari PWA theo MULTIPLAYER §13); PARTY 16/1/2 | Will (FE-1) |
+| v1.03 | 2026-12-14 | Đối chiếu code/test tại integrate/0.4.0 e392a87: AUD-06/AUD-07/PARTY-17 → Hoãn, MAZE-09 → Bỏ (PD-462..465); REL-06 Hoãn (PD-464); REL-05 ghi chờ Harry đăng nhập Vercel; ART-03 Dở → Xong; PARTY-19 Chưa → Dở; thêm cột Hoãn/Bỏ, đếm lại bằng script; không đụng AUD-01..05, MAZE-05/06/07, PARTY-18 | Mia (PO-1) |
 | v1.02 | 2026-12-13 | US-RACE-07, US-PARTY-14/15/16 Chưa/Dở → Xong theo code đã gộp ở integrate/0.4.0; tính lại số đếm theo script | Mia (PO-1) |
 | v1.01 | 2026-12-13 | US-CLASS-06: ghi ngoại lệ đòn rơi xuống chân không được khiên đỡ, theo PD-401 | Celine (BA-1) |
 | v1.00 | 2026-12-13 | Tạo backlog US toàn game trừ M4, không AC/TC | Mia (PO-1) |
