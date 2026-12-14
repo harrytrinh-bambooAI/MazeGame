@@ -2,6 +2,8 @@
 export interface Settings {
   musicVolume: number;
   sfxVolume: number;
+  /** Âm lượng giọng đọc to (US-AUD-04) 0..1. */
+  voiceVolume: number;
   muted: boolean;
   /** Hệ số cỡ chữ giao diện (Input 18.1: chữ phóng to được). */
   textScale: number;
@@ -42,6 +44,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   musicVolume: 0.6,
   sfxVolume: 0.9,
+  voiceVolume: 1,
   muted: false,
   textScale: 1,
   reduceMotion: false,

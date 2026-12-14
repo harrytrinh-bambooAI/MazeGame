@@ -8,6 +8,7 @@ interface FMember {
   token: string;
   sock: FakeSocket | null;
   timer: ReturnType<typeof setTimeout> | null;
+  paused?: boolean;
 }
 interface FRoom {
   code: string;
@@ -16,6 +17,7 @@ interface FRoom {
   locked: boolean;
   members: Map<number, FMember>;
   declined?: Set<number>;
+  pauseTimer?: ReturnType<typeof setTimeout> | null;
 }
 
 export class FakeSocket implements WebSocketLike {
@@ -34,6 +36,7 @@ export class FakeSocket implements WebSocketLike {
     queueMicrotask(() => {
       if (this.readyState !== 0) return;
       if (net.down) return this.fail();
+      if (net.hang) return;
       this.readyState = 1;
       net.sockets.add(this);
       net.all.push(this);
@@ -47,6 +50,7 @@ export class FakeSocket implements WebSocketLike {
   }
   send(data: string) {
     if (this.readyState !== 1) throw new Error('not open');
+    if (this.silent) return;
     queueMicrotask(() => this.net.onClient(this, data, true));
   }
   close() {
@@ -67,7 +71,15 @@ export class FakeSocket implements WebSocketLike {
     this.net.detach(this);
     this.onclose?.({});
   }
+  /** Kết nối "chết im" (Wi-Fi treo): phía client vẫn tưởng mở, nhưng không tin nào đi/đến; relay đã cắt phía nó (như nhịp tim). */
+  silent = false;
+  blackhole() {
+    this.silent = true;
+    this.net.sockets.delete(this);
+    this.net.detach(this);
+  }
   deliver(msg: unknown) {
+    if (this.silent) return;
     if (this.readyState === 1) queueMicrotask(() => this.readyState === 1 && this.onmessage?.({ data: JSON.stringify(msg) }));
   }
 }
@@ -79,6 +91,8 @@ export class FakeNetwork {
   readonly all: FakeSocket[] = [];
   /** true = mọi lần nối mới đều thất bại (mô phỏng mất Wi-Fi). */
   down = false;
+  /** true = lần nối mới treo (không mở, không lỗi) — Wi-Fi treo. */
+  hang = false;
   serverTime = 1_000_000;
   graceMs = 150_000;
   /** Như relay thật: chủ phòng rớt giữa ván quá ngần này → chuyển quyền cho bạn còn nối có chỗ nhỏ nhất. */
@@ -107,7 +121,7 @@ export class FakeNetwork {
   }
 
   private members(r: FRoom) {
-    return [...r.members.values()].map((m) => ({ seat: m.seat, away: !m.sock }));
+    return [...r.members.values()].map((m) => ({ seat: m.seat, away: !m.sock, ...(m.paused ? { p: true } : {}) }));
   }
   private bcast(r: FRoom, msg: unknown, except = -1) {
     for (const m of r.members.values()) if (m.seat !== except) m.sock?.deliver(msg);
@@ -121,7 +135,7 @@ export class FakeNetwork {
     if (!m || m.sock !== s) return;
     m.sock = null;
     this.bcast(r, { t: 'away', seat: m.seat, on: true });
-    if (r.locked && m.seat === r.host && this.hostGraceMs < this.graceMs) m.timer = setTimeout(() => this.migrate(r, m.seat), this.hostGraceMs);
+    if (r.locked && m.seat === r.host && this.hostGraceMs < this.graceMs && !m.paused) m.timer = setTimeout(() => this.migrate(r, m.seat), this.hostGraceMs);
     else m.timer = setTimeout(() => this.drop(r, m.seat), this.graceMs);
   }
 
@@ -193,6 +207,20 @@ export class FakeNetwork {
           this.pushList();
         }
         for (const m of r.members.values()) if (m.seat !== s.seat && (msg.to === undefined || msg.to === '*' || msg.to === m.seat)) m.sock?.deliver({ t: 'm', from: s.seat, d: msg.d });
+      } else if (msg.t === 'pause') {
+        const m = r.members.get(s.seat);
+        const on = msg.on === true;
+        if (!m || !!m.paused === on) return;
+        m.paused = on;
+        this.bcast(r, { t: 'pause', seat: s.seat, on }, s.seat);
+        if (s.seat !== r.host) return;
+        if (r.pauseTimer) clearTimeout(r.pauseTimer);
+        r.pauseTimer = null;
+        if (on && r.locked)
+          r.pauseTimer = setTimeout(() => {
+            if (!this.rooms.has(r.code) || !r.members.get(r.host)?.paused) return;
+            this.drop(r, r.host);
+          }, this.graceMs);
       } else if (msg.t === 'decline' && s.seat === r.host && r.locked && r.declined) {
         r.declined.add(s.seat);
         this.pickHost(r);

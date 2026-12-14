@@ -49,10 +49,10 @@ export function SettingsScreen({ app }: { app: App }) {
   const [tab, setTab] = useState<'sound' | 'touch' | 'display' | 'keys' | 'adv'>('sound');
   // Điện thoại ngang: nhãn có biểu tượng, bỏ chú thích dài.
   const L = (ic: string, t: string) => (phone ? `${ic} ${t}` : t);
-  const slider = (label: string, value: number, set: (v: number) => void, min = 0, max = 1, step = 0.1) => (
+  const slider = (label: string, value: number, set: (v: number) => void, min = 0, max = 1, step = 0.1, testid?: string) => (
     <label class="row setting">
       <span class="grow">{label}</span>
-      <input type="range" data-nav min={min} max={max} step={step} value={value} onInput={(e) => set(Number((e.target as HTMLInputElement).value))} />
+      <input type="range" data-nav data-testid={testid} aria-label={label} min={min} max={max} step={step} value={value} onInput={(e) => set(Number((e.target as HTMLInputElement).value))} />
       <b>{Math.round(value * 100)}%</b>
     </label>
   );
@@ -67,8 +67,10 @@ export function SettingsScreen({ app }: { app: App }) {
   );
   const sound = (
     <>
-      {slider(L('🎵', 'Nhạc'), s.musicVolume, (v) => app.updateSettings({ musicVolume: v }))}
-      {slider(L('🔔', 'Hiệu ứng'), s.sfxVolume, (v) => app.updateSettings({ sfxVolume: v }))}
+      {/* Ba bus âm lượng riêng (US-AUD-04): icon luôn đứng trước cho bé chưa biết đọc. */}
+      {slider('🎵 Nhạc', s.musicVolume, (v) => app.updateSettings({ musicVolume: v }), 0, 1, 0.1, 'vol-music')}
+      {slider('🔔 Hiệu ứng', s.sfxVolume, (v) => app.updateSettings({ sfxVolume: v }), 0, 1, 0.1, 'vol-sfx')}
+      {slider('🗣️ Giọng', s.voiceVolume ?? 1, (v) => app.updateSettings({ voiceVolume: v }), 0, 1, 0.1, 'vol-voice')}
       {toggle(L('🔇', 'Tắt tiếng'), s.muted, (v) => app.updateSettings({ muted: v }))}
       <ReadAloudRow app={app} />
     </>
