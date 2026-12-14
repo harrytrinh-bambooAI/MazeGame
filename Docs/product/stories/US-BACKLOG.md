@@ -1,5 +1,5 @@
 # US-BACKLOG · Toàn game trừ nội dung Vùng 2–5 (M4)
-Phiên bản: v1.02 · 2026-12-13 · Mia (PO-1)
+Phiên bản: v1.03 · 2026-12-14 · Hank (FE-2)
 
 Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / Epic E15 (xem `US-M4.md`). Không có AC, không có TC (viết ở pha sau). Quy ước: `README.md` cùng thư mục.
 
@@ -25,7 +25,7 @@ Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / 
 | SKILL | 7 | 6 | 1 | 0 |
 | PET | 6 | 5 | 0 | 1 |
 | VIL | 8 | 5 | 2 | 1 |
-| AUD | 7 | 0 | 5 | 2 |
+| AUD | 7 | 5 | 0 | 2 |
 | UI | 12 | 7 | 5 | 0 |
 | KID | 10 | 8 | 0 | 2 |
 | MOBILE | 11 | 9 | 1 | 1 |
@@ -46,7 +46,7 @@ Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / 
 | REL | 7 | 3 | 4 | 0 |
 | DOC | 3 | 0 | 2 | 1 |
 | R3D | 6 | 0 | 4 | 2 |
-| **Tổng** | **284** | **201** | **42** | **41** |
+| **Tổng** | **284** | **206** | **37** | **41** |
 
 ## FND · Nền móng kỹ thuật (E0)
 Nguồn: PLAN §3 E0; AGENT-HANDOFF §2–3; Docs/PROGRESS.md "Trạng thái Epic"
@@ -324,11 +324,11 @@ Nguồn: PLAN §3 E13; PROGRESS "Trạng thái Epic" E13
 
 | Mã | User story | Trạng thái | Bằng chứng | Nguồn |
 |---|---|---|---|---|
-| US-AUD-01 | Là Bé, tôi muốn có nhạc tổng hợp cho tiêu đề, Rừng ngày, Rừng đêm, boss và làng để cảm nhận từng nơi. | Dở | `src/game/audio/Music.ts`; `src/game/audio/tracks.ts`; chưa có test tự động | PLAN §3 E13 |
-| US-AUD-02 | Là Bé, tôi muốn nhạc đổi ngày/đêm mượt (crossfade 8 giây) để không bị giật. | Dở | `src/game/audio/AudioDirector.ts`; chưa có test tự động | PLAN §3 E13 |
-| US-AUD-03 | Là Bé, tôi muốn có tiếng hiệu ứng (đánh, trúng, nhặt, cảnh báo) kiểu năng lượng/kim loại để nghe ra hành động. | Dở | `src/game/audio/Sfx.ts`; chưa có test tự động | PLAN §3 E13 |
-| US-AUD-04 | Là Phụ huynh, tôi muốn chỉnh riêng âm lượng nhạc, hiệu ứng, giọng để con nghe vừa tai. | Dở | `src/app/settings.ts`; `src/ui/settings.tsx`; chưa có test riêng cho bus âm lượng | PLAN §3 E13, E14 |
-| US-AUD-05 | Là Bé, tôi muốn giới hạn số âm phát cùng lúc để không ồn khi đông quái. | Dở | `src/game/audio/AudioDirector.ts`; chưa có test tự động | PLAN §3 E13 |
+| US-AUD-01 | Là Bé, tôi muốn có nhạc tổng hợp cho tiêu đề, Rừng ngày, Rừng đêm, boss và làng để cảm nhận từng nơi. | Xong | `src/game/audio/tracks.ts`; `src/game/audio/musicSelect.ts` (`screenTrack`, `pickMazeMusic`); test `src/game/audio/audioStories.test.ts` (5 bài + BPM 100/108/84/120/90, chọn bài theo cảnh) | PLAN §3 E13 |
+| US-AUD-02 | Là Bé, tôi muốn nhạc đổi ngày/đêm mượt (crossfade 8 giây) để không bị giật. | Xong | `src/game/audio/Music.ts`; `src/game/audio/AudioDirector.ts`; test `src/game/audio/audioStories.test.ts` (dốc gain 8 s ngày ↔ đêm, gỡ bài cũ); test `src/game/audio/forcedMusic.test.ts` | PLAN §3 E13 |
+| US-AUD-03 | Là Bé, tôi muốn có tiếng hiệu ứng (đánh, trúng, nhặt, cảnh báo) kiểu năng lượng/kim loại để nghe ra hành động. | Xong | `src/game/audio/Sfx.ts`; `src/game/audio/sfxCues.ts` (`eventSfx`); test `src/game/audio/audioStories.test.ts` (4 nhóm đánh/trúng/nhặt/cảnh báo, 3 lớp mọi vũ khí, âm sắc square/sawtooth/triangle) | PLAN §3 E13 |
+| US-AUD-04 | Là Phụ huynh, tôi muốn chỉnh riêng âm lượng nhạc, hiệu ứng, giọng để con nghe vừa tai. | Xong | `src/game/audio/audioBus.ts`; `src/app/settings.ts` (`voiceVolume`); `src/ui/settings.tsx`; test `src/game/audio/audioStories.test.ts`; test `tests/e2e/audio_settings.spec.ts` (667×375 + 932×430) | PLAN §3 E13, E14 |
+| US-AUD-05 | Là Bé, tôi muốn giới hạn số âm phát cùng lúc để không ồn khi đông quái. | Xong | `src/game/audio/sfxCues.ts` (`SfxVoicePool`, tối đa 8, cảnh báo ưu tiên); test `src/game/audio/audioStories.test.ts` | PLAN §3 E13 |
 | US-AUD-06 | Là Bé, tôi muốn nghe file âm thanh và nhạc thật (không chỉ tổng hợp) để game có chất lượng hoàn chỉnh. | Chưa | — | PROGRESS "Trạng thái Epic" E13 (chờ file âm thanh) |
 | US-AUD-07 | Là Bé, tôi muốn giọng đọc lời thoại và hướng dẫn thật cho người chưa biết đọc để hiểu truyện. | Chưa | — | PLAN §3 E13 (giọng đọc: hỏi chủ dự án); PROGRESS E13 |
 
@@ -592,6 +592,7 @@ Nguồn: Docs/design-art/RENDER3D.md §1–9; CHANGELOG 0.2.0
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2026-12-14 | US-AUD-01..05 Dở → Xong: bus giọng + 3 thanh âm lượng, giới hạn 8 tiếng (cảnh báo ưu tiên), test `audioStories.test.ts` + e2e `audio_settings.spec.ts` | Hank (FE-2) |
 | v1.02 | 2026-12-13 | US-RACE-07, US-PARTY-14/15/16 Chưa/Dở → Xong theo code đã gộp ở integrate/0.4.0; tính lại số đếm theo script | Mia (PO-1) |
 | v1.01 | 2026-12-13 | US-CLASS-06: ghi ngoại lệ đòn rơi xuống chân không được khiên đỡ, theo PD-401 | Celine (BA-1) |
 | v1.00 | 2026-12-13 | Tạo backlog US toàn game trừ M4, không AC/TC | Mia (PO-1) |
