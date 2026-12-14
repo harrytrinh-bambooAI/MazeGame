@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Gộp đợt hoàn thiện âm thanh, mê cung (dựng nền) và chơi chung ổn định: kiểm lại cả bộ chơi chung LAN với mê cung dựng nền, đều đạt; sửa kiểm tự động Cài đặt âm lượng chạy được ở mọi cổng.
 - Chốt sửa: đèn lồng dùng được, cửa pha lê Mỏ cần đủ 2 công tắc, ranh giới vùng an toàn (PD-467..469).
 - Chơi chung: chủ phòng ẩn app thì cả đội chờ, không đổi chủ phòng (PD-466).
 - Tài liệu: đối chiếu danh sách việc với code hiện tại (202 xong / 41 dở / 36 chưa / 5 hoãn-bỏ); PO soát đồng ý các quyết định hoãn nhạc/giọng thật, chơi qua Internet, bỏ phòng mẫu Tiled.
