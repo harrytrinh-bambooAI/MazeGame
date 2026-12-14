@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Cài app nhẹ hơn ~120 kB (nén): phần dựng mê cung chạy nền chỉ tải khi vào mê cung lần đầu, mất mạng vẫn vào mê cung được; bỏ màn dựng sẵn bị bỏ dở khỏi bộ nhớ; màn cảm ứng có nút 🏮 dùng nhanh đèn lồng khi balo có đèn.
 - Đèn lồng dùng được: mở balo → Vật phẩm dùng → 🏮 Dùng, bé nhìn xa thêm 2 ô trong 60 giây (dùng lại thì tính lại 60 giây, không cộng thêm); góc trên hiện 🏮 và số giây còn lại (US-VIS-05).
 - Gộp đợt hoàn thiện âm thanh, mê cung (dựng nền) và chơi chung ổn định: kiểm lại cả bộ chơi chung LAN với mê cung dựng nền, đều đạt; sửa kiểm tự động Cài đặt âm lượng chạy được ở mọi cổng.
 - Chốt sửa: đèn lồng dùng được, cửa pha lê Mỏ cần đủ 2 công tắc, ranh giới vùng an toàn (PD-467..469).

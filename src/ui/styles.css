@@ -1200,6 +1200,19 @@ kbd {
     0 0 16px #ff7ab8cc,
     0 4px 10px #000a;
 }
+.tb-lantern {
+  --rim: #ffd27f;
+  --core: #4a3010;
+}
+.tb-lantern[hidden] {
+  display: none;
+}
+.tb-lantern.dim {
+  filter: grayscale(0.6) brightness(0.8);
+}
+.tb-lantern .tb-key {
+  font-size: calc(var(--tb) * 0.42);
+}
 .tb-badge {
   position: absolute;
   top: 4%;

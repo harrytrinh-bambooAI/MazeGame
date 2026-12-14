@@ -586,6 +586,15 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
+  /** US-VIS-05: nút 🏮 cảm ứng — đèn đang sáng thì bỏ qua (chạm hai lần không tốn thêm đèn), đang gửi lệnh thì chờ. */
+  private lanternBusy = false;
+  private quickLantern() {
+    const w = this.maze.world;
+    if (this.lanternBusy || !w || w.lanternActive(w.hero)) return;
+    this.lanternBusy = true;
+    void this.app.useInMaze('lantern').finally(() => (this.lanternBusy = false));
+  }
+
   /** Tạo lớp nút cảm ứng sớm (trước bản đồ nhỏ) để HUD biết chỗ các nút. */
   private createTouch() {
     const input = this.maze.input2;
@@ -602,6 +611,7 @@ export class HudScene extends Phaser.Scene {
         onMapClose: () => this.toggleMap(false),
         onObjective: () => this.toggleObjective(),
         onHelp: () => this.maze.useHelp(),
+        onLantern: () => this.quickLantern(),
       },
       host,
     );
@@ -1058,7 +1068,10 @@ export class HudScene extends Phaser.Scene {
     if (this.touchOn && this.time.now - this.potionAt > 400) {
       this.potionAt = this.time.now;
       const id = this.app.store.get().charId;
-      this.touchUi?.setPotionCount(id ? (this.app.service.view(id)?.stacks.get('use:hp_potion')?.qty ?? 0) : -1);
+      const stacks = id ? this.app.service.view(id)?.stacks : undefined;
+      this.touchUi?.setPotionCount(id ? (stacks?.get('use:hp_potion')?.qty ?? 0) : -1);
+      this.touchUi?.setLanternLit(w.lanternActive(h));
+      this.touchUi?.setLanternCount(this.app.canUseInMaze('lantern') ? (stacks?.get('use:lantern')?.qty ?? 0) : 0);
     }
 
     if (this.showPerf) {
