@@ -1,5 +1,5 @@
 # US-BACKLOG · Toàn game trừ nội dung Vùng 2–5 (M4)
-Phiên bản: v1.04 · 2026-12-14 · Ben (TL-1) gộp B14
+Phiên bản: v1.05 · 2026-12-14 · Mia (PO-1) PD-470: US-VIL-06 → Hoãn
 
 Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / Epic E15 (xem `US-M4.md`). Không có AC, không có TC (viết ở pha sau). Quy ước: `README.md` cùng thư mục.
 
@@ -24,7 +24,7 @@ Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / 
 | CLASS | 8 | 8 | 0 | 0 | 0 |
 | SKILL | 7 | 6 | 1 | 0 | 0 |
 | PET | 6 | 5 | 0 | 1 | 0 |
-| VIL | 8 | 5 | 2 | 1 | 0 |
+| VIL | 8 | 5 | 1 | 1 | 1 |
 | AUD | 7 | 5 | 0 | 0 | 2 |
 | UI | 12 | 7 | 5 | 0 | 0 |
 | KID | 10 | 8 | 0 | 2 | 0 |
@@ -46,7 +46,7 @@ Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / 
 | REL | 7 | 3 | 3 | 0 | 1 |
 | DOC | 3 | 0 | 2 | 1 | 0 |
 | R3D | 6 | 0 | 4 | 2 | 0 |
-| **Tổng** | **284** | **210** | **35** | **34** | **5** |
+| **Tổng** | **284** | **210** | **34** | **34** | **6** |
 
 ## FND · Nền móng kỹ thuật (E0)
 Nguồn: PLAN §3 E0; AGENT-HANDOFF §2–3; Docs/PROGRESS.md "Trạng thái Epic"
@@ -315,9 +315,16 @@ Nguồn: PLAN §3 E12; Input §21.1 SAFE-01, MAP-02/03
 | US-VIL-03 | Là Bé, tôi muốn NPC trạm của vùng chỉ có mặt khi vùng đã mở và giao hợp đồng cho tôi để làng "sống" theo tiến trình. | Xong | `src/sim/village.ts`; test `src/sim/sim.test.ts`; test `tests/e2e/village.spec.ts` | PROGRESS (Làng) |
 | US-VIL-04 | Là Bé, tôi muốn trạm sạc/Đèn Trụ ở làng hồi máu không giới hạn và cổng vùng mở hành trình để chuẩn bị rồi đi. | Xong | `src/sim/village.ts`; test `src/sim/safeNight.test.ts`; test `tests/e2e/m3.spec.ts` | PLAN §3 E12 |
 | US-VIL-05 | Là Bé, tôi muốn dùng "Cuộn Về Làng" (phím T) để dịch chuyển về làng và giữa các điểm đã mở khi muốn nghỉ. | Dở | `src/ui/restNudge.tsx`; `src/ui/victory.tsx`; hiện chỉ có nút 🏡 ở điểm an toàn, chưa có vật phẩm Cuộn hay dịch chuyển giữa điểm đã mở | PLAN §3 E12 |
-| US-VIL-06 | Là Bé, tôi muốn quái và nhân vật hai bên vùng bảo vệ không đánh xuyên ranh giới để làng/điểm an toàn thật sự an toàn. | Dở | `src/sim/village.ts`; `src/sim/world.ts`; test `src/sim/sim.test.ts` (làng không quái); chưa có test ranh giới vùng bảo vệ | Input §21.1 SAFE-01 |
+| US-VIL-06 | Là Bé, tôi muốn quái và nhân vật hai bên vùng bảo vệ không đánh xuyên ranh giới để làng/điểm an toàn thật sự an toàn. | Hoãn | `src/sim/village.ts`; `src/sim/world.ts`; test `src/sim/sim.test.ts` (làng không quái). Hoãn bản sau (PD-470): sửa đổi 2 golden Rừng đóng băng; cần Harry mở khoá. Hành vi 0.4.0 xem AC-VIL-04-2 bên dưới | Input §21.1 SAFE-01 |
 | US-VIL-07 | Là Bé, tôi muốn có sân tập trong làng để thử chiêu với hình nhân mà không sợ thua. | Chưa | — | AGENT-HANDOFF §6.4 (F1); FEATURES-VIRAL §4 |
 | US-VIL-08 | Là Bé, tôi muốn có bộ sưu tập (Sưu tập) trong làng để xem những gì mình đã gom. | Xong | `src/ui/collection.tsx`; `src/domain/character/collection.ts`; test `src/services/local/collection.test.ts`; test `tests/e2e/village.spec.ts` | PROGRESS (bộ sưu tập) |
+
+**AC-VIL-04-2 (v1.01, PD-470) · Vùng an toàn: hành vi thật ở 0.4.0** (thay AC cũ "không bên nào đánh xuyên ranh giới", Hoãn bản sau):
+- Vùng an toàn là MỘT ô dấu (`safes`); không có ranh giới chặn đòn. `world.ts` chỉ dùng dấu cho hồi phục, lưu điểm hồi sinh và vùng sáng.
+- Khi bé bước vào ô dấu: lưu điểm hồi sinh (luôn); hồi đầy máu/mana nếu đang thiếu, MỘT lần mỗi dấu mỗi bé (làng: không giới hạn, dấu không bị tiêu); vào lại dấu đã dùng thì không hồi nữa nhưng vẫn lưu điểm.
+- Ban đêm quanh dấu có vùng sáng bán kính 2,5 ô.
+- GIỚI HẠN ĐÃ CHẤP NHẬN: quái ngoài vẫn có thể bước vào ô dấu và đánh trúng bé đứng trên dấu; bé đứng trên dấu vẫn đánh trúng quái ngoài. Chỉ làng không có quái. Không dùng "quái không vào được vùng an toàn" làm tiêu chí (sói rêu vào ô dấu 100/480 khung).
+- Bản sau (PD-470): thêm ranh giới sau khi Harry mở khoá golden Rừng (`forest-gen-guardian-script-turtle`, `forest-gen-ranger-script-weak-death`).
 
 ## AUD · Âm thanh (E13)
 Nguồn: PLAN §3 E13; PROGRESS "Trạng thái Epic" E13
@@ -592,6 +599,7 @@ Nguồn: Docs/design-art/RENDER3D.md §1–9; CHANGELOG 0.2.0
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-14 | US-VIL-06 Dở → Hoãn (PD-470); +AC-VIL-04-2 v1.01 theo hành vi thật; VIL 5/1/1/1, Tổng 210/34/34/6 = 284 | Mia (PO-1) |
 | v1.04 | 2026-12-14 | Gộp B14 (bốn bản v1.03 bên dưới): AUD-01..05 Xong (Hank), MAZE-05/06/07 Xong (Mason), PARTY-18 Xong-giả-lập tính Dở (Will), phần còn lại theo đối chiếu của Mia; đếm lại bằng script: 284 = 210 Xong / 35 Dở / 34 Chưa / 5 Hoãn-Bỏ | Ben (TL-1) |
 | v1.03 | 2026-12-14 | US-AUD-01..05 Dở → Xong: bus giọng + 3 thanh âm lượng, giới hạn 8 tiếng (cảnh báo ưu tiên), test `audioStories.test.ts` + e2e `audio_settings.spec.ts` | Hank (FE-2) |
 | v1.03 | 2026-12-14 | US-MAZE-05/06 Dở → Xong, US-MAZE-07 Chưa → Xong (nhánh feat/maze-finish); cập nhật số đếm MAZE + Tổng | Mason (FE-3) |

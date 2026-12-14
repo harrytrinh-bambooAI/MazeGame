@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: không sửa lỗi vùng an toàn ở 0.4.0 (PD-470, giữ nguyên golden Rừng); viết lại tiêu chí và ca kiểm theo hành vi thật; thẻ giữ cho bản sau.
+- QA: chạy lại 14 ca lỗi cũ: 11 ca đạt, 3 ca còn lỗi (chuỗi 2 công tắc Mỏ, gạt lại công tắc, quái đánh xuyên vùng an toàn); bảng độ phủ đọc thêm kết quả mới nhất P6I.
 - QA: chạy thật nhóm Đua Ánh Sáng: 12 ca Pass (xe mỏ ẩn nút đánh, đổi làn bằng phím/cần/giữ, camera lệch trái, giảm chuyển động không rung, Nhanh, bóng ma, huy chương), 2 ca cần bé 5 tuổi vẫn chờ máy thật; không có lỗi mới.
 - Vùng an toàn (BUG-A-08): giữ như cũ ở 0.4.0 vì sửa ranh giới làm đổi kịch bản kiểm Rừng đã đóng băng (PD-469); thêm ca kiểm ghi lại rằng quái vẫn có thể bước vào ô an toàn, chờ PO chốt lại tiêu chí.
 - Đèn lồng dùng được: mở balo → Vật phẩm dùng → 🏮 Dùng, bé nhìn xa thêm 2 ô trong 60 giây (dùng lại thì tính lại 60 giây, không cộng thêm); góc trên hiện 🏮 và số giây còn lại (US-VIS-05).
