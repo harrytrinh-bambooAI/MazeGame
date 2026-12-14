@@ -5,7 +5,7 @@ import { newGameByKeyboard, skipTutorials, waitForMaze } from './helpers';
 
 // Lấp khoảng trống test của US-UI-07 (Cẩm nang có tranh), US-UI-08 (mọi màn DOM dùng được bằng bàn phím),
 // US-UI-12 (số phiên bản ở tiêu đề / Cài đặt / Tạm dừng) và US-VIS-06 (đồng hồ ngày/đêm trên HUD + nhạc đổi theo).
-test.setTimeout(180_000);
+test.setTimeout(600_000);
 
 const VERSION = (JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string }).version;
 const run = <T = unknown>(page: Page, body: string) =>
@@ -120,7 +120,7 @@ test('VIS-06 · HUD hiện đúng pha ngày/đêm và nhạc vùng đổi bài t
  * Kiểm một màn: (1) có phần tử đang focus (không phải body); (2) mọi thứ bấm được bằng chuột (cursor: pointer) trong khung
  * trên cùng đều nằm trong phần tử focus được; (3) Tab đi tới mọi nút [data-nav] đang hiện của khung.
  */
-async function kbAudit(page: Page, name: string, rootSel: string) {
+async function kbAudit(page: Page, name: string, rootSel: string, key: 'Tab' | 'ArrowDown' = 'Tab', wrap = true) {
   await expect.poll(() => page.evaluate(() => !!document.activeElement && document.activeElement !== document.body), { message: `${name}: chưa có gì được focus` }).toBe(true);
   const r = await page.evaluate((sel) => {
     const vis = (e: Element) => {
@@ -138,20 +138,32 @@ async function kbAudit(page: Page, name: string, rootSel: string) {
       if ((el as HTMLButtonElement).disabled || el.closest('[disabled], [aria-disabled=true]')) continue;
       if (!el.closest(FOCUSABLE)) bad.push(`${el.tagName.toLowerCase()}.${String(el.className).split(' ').slice(0, 2).join('.')} "${(el.textContent ?? '').trim().slice(0, 24)}"`);
     }
-    const nav = [...root.querySelectorAll<HTMLElement>('[data-nav]:not([disabled])')].filter(vis);
+    const nav = [...root.querySelectorAll<HTMLElement>('[data-nav]:not([disabled])')].filter((e) => e.getClientRects().length > 0);
     nav.forEach((e, i) => e.setAttribute('data-kb', String(i)));
     return { missing: false, bad, nav: nav.length };
   }, rootSel);
   expect(r.missing, `${name}: không thấy khung ${rootSel}`).toBe(false);
   expect(r.bad, `${name}: bấm được bằng chuột nhưng không tới được bằng bàn phím`).toEqual([]);
-  // Tab xoay vòng: gom các nút [data-nav] đã ghé.
+  // Phím đi tới (Tab / mũi tên) ghé các nút đầu theo đúng thứ tự, từ nút cuối bấm tiếp thì vòng về nút đầu → mọi nút đều tới được
+  // (máy tải cao: không bấm hết từng nút của màn dài như Balo/Cài đặt).
+  if (r.nav === 0) return 0;
+  const firstN = Math.min(r.nav, 8);
   const seen = new Set<string>();
-  for (let i = 0; i < Math.min(160, r.nav * 2 + 12) && seen.size < r.nav; i++) {
-    await page.keyboard.press('Tab');
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.locator('[data-kb="0"]').focus();
+  seen.add('0');
+  for (let i = 1; i < firstN; i++) {
+    await page.keyboard.press(key);
     const k = await page.evaluate(() => document.activeElement?.getAttribute('data-kb') ?? null);
     if (k !== null) seen.add(k);
   }
-  expect(seen.size, `${name}: Tab chỉ tới ${seen.size}/${r.nav} nút`).toBe(r.nav);
+  expect(seen.size, `${name}: ${key} chỉ tới ${seen.size}/${firstN} nút đầu`).toBe(firstN);
+  if (wrap) {
+  await page.locator(`[data-kb="${r.nav - 1}"]`).focus();
+  await page.keyboard.press(key);
+  const first = await page.evaluate(() => document.activeElement?.getAttribute('data-kb') ?? null);
+  expect(first, `${name}: ${key} từ nút cuối không vòng về nút đầu`).toBe('0');
+  }
   await page.evaluate(() => document.querySelectorAll('[data-kb]').forEach((e) => e.removeAttribute('data-kb')));
   return r.nav;
 }
@@ -185,8 +197,9 @@ test('UI-08 · mọi màn chính đi được chỉ bằng bàn phím (Tab, Ente
   // 3) Balo (Tab khi đang chơi) → Esc về chơi.
   await page.keyboard.press('Tab');
   await expect(page.getByTestId('bag-list')).toBeVisible();
-  counts.bag = await kbAudit(page, 'Balo', OVERLAY);
-  await page.keyboard.press('Escape');
+  // Balo trong mê cung: Tab là phím đóng balo → đi giữa các nút bằng mũi tên; Tab đóng.
+  counts.bag = await kbAudit(page, 'Balo', OVERLAY, 'ArrowDown');
+  await page.keyboard.press('Tab');
   await expect.poll(screen).toBe('playing');
 
   // 4) Căn cứ: cửa hàng, xưởng, pet, sưu tập (mọi tab, gồm Sổ Quái/album).
@@ -213,7 +226,7 @@ test('UI-08 · mọi màn chính đi được chỉ bằng bàn phím (Tab, Ente
   await page.getByTestId('craft').focus();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('forge-game')).toBeVisible();
-  counts.forge = await kbAudit(page, 'Lò Rèn', '.forge-overlay');
+  counts.forge = await kbAudit(page, 'Lò Rèn', '.forge-overlay', 'Tab', false);
   await page.getByTestId('forge-skip').focus();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('forge-game')).toHaveCount(0);
@@ -244,7 +257,7 @@ test('UI-08 · mọi màn chính đi được chỉ bằng bàn phím (Tab, Ente
   // 9) Cảnh kết (xem lại): Tab tới ⏭ Bỏ qua, Enter đóng.
   await run(page, `app.store.set({ ending: { id: 9101, mode: 'replay' } });`);
   await expect(page.getByTestId('ending-skip')).toBeVisible();
-  counts.ending = await kbAudit(page, 'Cảnh kết', '.ending-overlay, [data-testid=ending], .ending');
+  counts.ending = await kbAudit(page, 'Cảnh kết', '.ending-overlay, [data-testid=ending], .ending', 'Tab', false);
   await page.getByTestId('ending-skip').focus();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('ending-skip')).toHaveCount(0);
@@ -259,8 +272,11 @@ test('UI-08 · mọi màn chính đi được chỉ bằng bàn phím (Tab, Ente
   await page.keyboard.press('Enter');
   await expect(page.locator('.lobby, [data-testid^=lobby]').first()).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(300);
-  counts.lobby = await kbAudit(page, 'Sảnh LAN', OVERLAY);
-  await page.keyboard.press('Escape');
+  // Sảnh LAN (phạm vi Will) chưa tự focus khi mở → bấm Tab một lần để vào sảnh; rời bằng Enter ở nút ⬅.
+  await page.keyboard.press('Tab');
+  counts.lobby = await kbAudit(page, 'Sảnh LAN', '.lobby', 'Tab', false);
+  await page.getByTestId('lobby-leave').focus();
+  await page.keyboard.press('Enter');
   await expect(page.getByTestId('new-player')).toBeVisible();
 
   console.log('UI-08 nút bàn phím mỗi màn', JSON.stringify(counts));

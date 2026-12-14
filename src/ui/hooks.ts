@@ -13,18 +13,30 @@ export function useStore<T extends object, R>(store: Store<T>, select: (s: T) =>
  * Điều hướng bàn phím trong một khung (CORE-01): ↑↓←→ chuyển giữa các phần tử [data-nav],
  * Enter/Space bấm (mặc định của nút), Esc gọi onBack. Tự focus phần tử đầu khi mở.
  */
-export function useKeyboardNav(onBack?: () => void) {
+export function useKeyboardNav(onBack?: () => void, opts: { tab?: boolean } = {}) {
+  const tab = opts.tab ?? true;
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
-    const items = () => [...root.querySelectorAll<HTMLElement>('[data-nav]:not([disabled])')];
+    // Bỏ phần tử không hiện (vd nằm trong <details> đang đóng): focus() vào đó không có tác dụng → kẹt phím.
+    const items = () => [...root.querySelectorAll<HTMLElement>('[data-nav]:not([disabled])')].filter((e) => e.getClientRects().length > 0);
     const first = root.querySelector<HTMLElement>('[data-autofocus]') ?? items()[0];
     first?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && onBack) {
         e.preventDefault();
         onBack();
+        return;
+      }
+      // US-UI-08: Tab / Shift+Tab đi vòng trong khung (bàn phím game bắt Tab trên window nên trình duyệt không tự chuyển focus).
+      if (e.key === 'Tab' && tab && !e.altKey && !e.ctrlKey && !e.metaKey) {
+        const list = items();
+        if (!list.length) return;
+        e.preventDefault();
+        const i = list.indexOf(document.activeElement as HTMLElement);
+        const step = e.shiftKey ? -1 : 1;
+        list[i < 0 ? (step > 0 ? 0 : list.length - 1) : (i + step + list.length) % list.length]!.focus();
         return;
       }
       const dir = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
@@ -39,7 +51,7 @@ export function useKeyboardNav(onBack?: () => void) {
     };
     root.addEventListener('keydown', onKey);
     return () => root.removeEventListener('keydown', onKey);
-  }, [onBack]);
+  }, [onBack, tab]);
   return ref;
 }
 
