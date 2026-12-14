@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chốt hoãn: nhạc/tiếng thật, giọng đọc thật, chơi qua Internet; bỏ phòng mẫu Tiled khỏi 0.4.x (PD-462..465).
 - QA: kiểm tự động trạm an toàn gần cổng đã theo quyết định mới: Đầm cho phép tới 40 bước ở bản đồ thử thêm, 3 bản đồ mẫu và Mỏ vẫn 30 bước; tất cả đều đạt.
 - QA: chủ dự án ủy quyền chốt: trạm an toàn gần cổng ở Đầm chấp nhận tối đa 40 bước với bản đồ thử thêm (3 bản đồ mẫu vẫn ≤ 30), không sửa game; Mỏ giữ 30.
 - QA: thêm kiểm tự động "trạm an toàn gần cổng" ở Mỏ và Đầm: 3 bản đồ mẫu đều trong 30 bước; Đầm có 2/8 bản đồ thử thêm xa hơn (40 và 34 bước), ghi lại chờ chủ dự án quyết.
