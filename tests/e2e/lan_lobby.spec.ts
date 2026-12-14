@@ -207,8 +207,11 @@ test('LAN sảnh bằng bàn phím: tự focus, Tab, Esc', async ({ browser }) =
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('team-card')).toBeVisible();
   await expect.poll(focused).toBe('team-card-close');
+  await page.keyboard.press('Tab'); // thẻ chỉ có một nút: Tab giữ focus trong thẻ (không nhảy ra sảnh phía sau)
+  await expect.poll(focused).toBe('team-card-close');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('team-card')).toHaveCount(0);
+  await expect.poll(focused).toBe('lobby-team'); // focus về nút đã mở thẻ
   await expect(page.getByTestId('lobby')).toHaveAttribute('data-phase', 'lobby');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('lobby')).toHaveAttribute('data-phase', 'browsing', { timeout: 10_000 });

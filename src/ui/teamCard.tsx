@@ -1,6 +1,7 @@
 // Thẻ Đội (US-PARTY-19, FEATURES-VIRAL §3k): 3 bé chơi chung (chân dung theo nghề/giới, tên tự chọn hoặc 🙈) + số liệu ván bằng biểu tượng.
 // Mở từ sảnh (chưa có số liệu) và màn thắng ván chung. Không dữ liệu cá nhân, không nhập liệu. Vừa 667×375 không cuộn.
 import type { TeamCardData, TeamSeatStats } from '@/party/teamCard';
+import { useEffect, useState } from 'preact/hooks';
 import { useKeyboardNav } from './hooks';
 import { Icon } from './icons';
 import './teamCard.css';
@@ -16,7 +17,15 @@ const STAT_ROWS: { k: keyof TeamSeatStats; icon: string; label: string }[] = [
 ];
 
 export function TeamCardView({ data, stats, onClose }: { data: TeamCardData; stats: boolean; onClose: () => void }) {
+  // Nút đã mở thẻ: lấy lúc vẽ lần đầu (trước khi hook bàn phím chuyển focus vào thẻ).
+  const [opener] = useState(() => document.activeElement as HTMLElement | null);
   const ref = useKeyboardNav(onClose);
+  // Đóng thẻ: trả focus về nút đã mở thẻ (không rơi về <body> — Esc/mũi tên tiếp theo vẫn đi trong màn phía sau).
+  useEffect(() => {
+    return () => {
+      if (opener && opener !== document.body && opener.isConnected) opener.focus();
+    };
+  }, []);
   return (
     <div class="tc-back" data-testid="team-card" role="dialog" aria-label="Thẻ Đội" ref={ref}>
       <div class="tc-card">

@@ -308,14 +308,20 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
   // Đổi bước (đang nối → xem phòng → trong phòng → bắt đầu / bàn phím số / đóng thẻ): focus nút chính của bước mới nếu focus đã rơi khỏi sảnh.
   const stepKey = `${room.phase}|${keypad}|${s.canStart && !!sum}`;
   const lastStep = useRef('');
+  /** Phần tử do sảnh tự focus gần nhất: bé đã tự chuyển focus đi chỗ khác thì đổi bước không cướp lại. */
+  const autoEl = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const root = navRef.current;
-    if (!root || guide || team) return;
+    const first = lastStep.current === '';
     const changed = lastStep.current !== stepKey;
-    lastStep.current = stepKey;
+    lastStep.current = stepKey; // đổi bước lúc thẻ/hướng dẫn đang mở: không cướp focus khi đóng (thẻ tự trả focus về nút mở)
+    if (!root || guide || team) return;
     const a = document.activeElement as HTMLElement | null;
-    if (!changed && a && root.contains(a) && a.isConnected && !a.hasAttribute('disabled')) return;
-    (root.querySelector<HTMLElement>('[data-autofocus]:not([disabled])') ?? root.querySelector<HTMLElement>('[data-nav]:not([disabled])'))?.focus();
+    const valid = !!a && a !== document.body && root.contains(a) && a.isConnected && !a.hasAttribute('disabled');
+    if (valid && (!changed || (!first && a !== autoEl.current))) return;
+    const t = root.querySelector<HTMLElement>('[data-autofocus]:not([disabled])') ?? root.querySelector<HTMLElement>('[data-nav]:not([disabled])');
+    t?.focus();
+    autoEl.current = t;
   }, [stepKey, guide, team, !!toast]);
 
   return (

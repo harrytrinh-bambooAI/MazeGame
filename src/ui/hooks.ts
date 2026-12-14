@@ -35,6 +35,7 @@ export function useKeyboardNav(onBack?: () => void, opts: { tab?: boolean } = {}
         const list = items();
         if (!list.length) return;
         e.preventDefault();
+        e.stopPropagation();
         const i = list.indexOf(document.activeElement as HTMLElement);
         const step = e.shiftKey ? -1 : 1;
         list[i < 0 ? (step > 0 ? 0 : list.length - 1) : (i + step + list.length) % list.length]!.focus();
