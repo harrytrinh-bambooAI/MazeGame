@@ -1,8 +1,7 @@
 // Âm thanh tạm tổng hợp bằng WebAudio (phong cách "năng lượng & kim loại"). E13 thay bằng file thật
-// cùng tên sự kiện. Giới hạn số âm cùng lúc để đông quái không bị ồn.
+// cùng tên sự kiện. Giới hạn số âm cùng lúc để đông quái không bị ồn (US-AUD-05: ≤ 8 tiếng, cảnh báo ưu tiên).
 import Phaser from 'phaser';
-
-const MAX_VOICES = 10;
+import { SfxVoicePool, type SfxCue } from './sfxCues';
 
 export class Sfx {
   static muted = false;
@@ -18,107 +17,184 @@ export class Sfx {
     Sfx.bus.gain.value = Sfx.muted ? 0 : Sfx.volume;
     return Sfx.bus;
   }
-  private voices = 0;
+  /** Bể tiếng dùng chung cho mọi Sfx (mê cung + giao diện): tối đa MAX_SFX_VOICES tiếng cùng lúc. */
+  static pool = new SfxVoicePool();
+  /** Dao động của tiếng đang dựng (gom để dừng/giải phóng cả tiếng một lần). */
+  private group: OscillatorNode[] | null = null;
 
   constructor(private scene: Phaser.Scene) {}
 
+  /** Phát tiếng theo tên (sự kiện sim → `eventSfx`). */
+  play(cue: SfxCue) {
+    this[cue]();
+  }
+
   swing() {
-    this.tone(520, 0.08, 'triangle', 160, 0, 0.05);
+    this.sound('swing', () => {
+      this.tone(520, 0.08, 'triangle', 160, 0, 0.05);
+    });
   }
   hit() {
-    this.tone(240, 0.09, 'square', 90, 0, 0.06);
-    this.tone(1400, 0.04, 'sawtooth', 600, 0, 0.025);
+    this.sound('hit', () => {
+      this.tone(240, 0.09, 'square', 90, 0, 0.06);
+      this.tone(1400, 0.04, 'sawtooth', 600, 0, 0.025);
+    });
   }
   clang() {
-    this.tone(1800, 0.12, 'square', 1500, 0, 0.04);
-    this.tone(2600, 0.1, 'triangle', 2400, 0.01, 0.03);
+    this.sound('clang', () => {
+      this.tone(1800, 0.12, 'square', 1500, 0, 0.04);
+      this.tone(2600, 0.1, 'triangle', 2400, 0.01, 0.03);
+    });
   }
   defeat() {
-    this.tone(700, 0.18, 'sine', 1400, 0, 0.06);
+    this.sound('defeat', () => {
+      this.tone(700, 0.18, 'sine', 1400, 0, 0.06);
+    });
   }
   coin() {
-    this.tone(1180, 0.06, 'square', undefined, 0, 0.035);
-    this.tone(1760, 0.1, 'square', undefined, 0.06, 0.035);
+    this.sound('coin', () => {
+      this.tone(1180, 0.06, 'square', undefined, 0, 0.035);
+      this.tone(1760, 0.1, 'square', undefined, 0.06, 0.035);
+    });
   }
   hurt() {
-    this.tone(300, 0.22, 'sawtooth', 80, 0, 0.06);
+    this.sound('hurt', () => {
+      this.tone(300, 0.22, 'sawtooth', 80, 0, 0.06);
+    });
   }
   /** Mai Rùa Long đổi ngày↔đêm: ngày = hai nốt sáng đi lên, đêm = hai nốt trầm đi xuống. */
   shellSwap(night: boolean) {
-    const f = night ? [660, 440] : [440, 660];
-    f.forEach((x, i) => this.tone(x, 0.14, night ? 'sine' : 'triangle', undefined, i * 0.08, 0.045));
-    this.tone(night ? 1200 : 1800, 0.18, 'sine', night ? 700 : 2400, 0.04, 0.02);
+    this.sound('shellSwap', () => {
+      const f = night ? [660, 440] : [440, 660];
+      f.forEach((x, i) => this.tone(x, 0.14, night ? 'sine' : 'triangle', undefined, i * 0.08, 0.045));
+      this.tone(night ? 1200 : 1800, 0.18, 'sine', night ? 700 : 2400, 0.04, 0.02);
+    });
   }
   telegraph() {
-    this.tone(180, 0.35, 'sawtooth', 420, 0, 0.025);
+    this.sound('telegraph', () => {
+      this.tone(180, 0.35, 'sawtooth', 420, 0, 0.025);
+    });
   }
   shoot() {
-    this.tone(900, 0.1, 'square', 300, 0, 0.03);
+    this.sound('shoot', () => {
+      this.tone(900, 0.1, 'square', 300, 0, 0.03);
+    });
   }
   step() {
-    this.tone(120, 0.04, 'triangle', 80, 0, 0.025);
+    this.sound('step', () => {
+      this.tone(120, 0.04, 'triangle', 80, 0, 0.025);
+    });
   }
   key() {
-    [988, 1319, 1976].forEach((f, i) => this.tone(f, 0.1, 'triangle', undefined, i * 0.06, 0.05));
+    this.sound('key', () => {
+      [988, 1319, 1976].forEach((f, i) => this.tone(f, 0.1, 'triangle', undefined, i * 0.06, 0.05));
+    });
   }
   door() {
-    this.tone(160, 0.25, 'sawtooth', 320, 0, 0.04);
+    this.sound('door', () => {
+      this.tone(160, 0.25, 'sawtooth', 320, 0, 0.04);
+    });
   }
   locked() {
-    this.tone(200, 0.12, 'square', 150, 0, 0.04);
+    this.sound('locked', () => {
+      this.tone(200, 0.12, 'square', 150, 0, 0.04);
+    });
   }
   chest() {
-    [523, 784, 1047].forEach((f, i) => this.tone(f, 0.14, 'square', undefined, i * 0.08, 0.04));
+    this.sound('chest', () => {
+      [523, 784, 1047].forEach((f, i) => this.tone(f, 0.14, 'square', undefined, i * 0.08, 0.04));
+    });
   }
   heal() {
-    [440, 660, 880].forEach((f, i) => this.tone(f, 0.16, 'sine', undefined, i * 0.07, 0.05));
+    this.sound('heal', () => {
+      [440, 660, 880].forEach((f, i) => this.tone(f, 0.16, 'sine', undefined, i * 0.07, 0.05));
+    });
   }
   /** Tiếng hót của Tí Tách theo chặng (đợt 3A): chặng càng cao càng nhiều nốt, càng cao. Chỉ âm thanh. */
   chirp(stage: number) {
-    const notes = [[1180, 1560], [1000, 1250, 1670], [1000, 1250, 1500, 2000]][Math.max(1, Math.min(3, stage)) - 1]!;
-    notes.forEach((f, i) => this.tone(f, 0.11, 'sine', f * 1.15, i * 0.07, 0.05));
+    this.sound('chirp', () => {
+      const notes = [[1180, 1560], [1000, 1250, 1670], [1000, 1250, 1500, 2000]][Math.max(1, Math.min(3, stage)) - 1]!;
+      notes.forEach((f, i) => this.tone(f, 0.11, 'sine', f * 1.15, i * 0.07, 0.05));
+    });
   }
   levelUp() {
-    [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.18, 'square', undefined, i * 0.09, 0.045));
+    this.sound('levelUp', () => {
+      [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.18, 'square', undefined, i * 0.09, 0.045));
+    });
   }
   win() {
-    [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.2, 'square', undefined, i * 0.12, 0.05));
+    this.sound('win', () => {
+      [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.2, 'square', undefined, i * 0.12, 0.05));
+    });
   }
   rescued() {
-    [784, 659, 523].forEach((f, i) => this.tone(f, 0.2, 'triangle', undefined, i * 0.14, 0.05));
+    this.sound('rescued', () => {
+      [784, 659, 523].forEach((f, i) => this.tone(f, 0.2, 'triangle', undefined, i * 0.14, 0.05));
+    });
   }
 
   /** Đợt 1A: tiếng chuỗi đòn — cao dần theo `pitch` (×1 = nốt gốc). */
   combo(pitch: number) {
-    this.tone(880 * pitch, 0.09, 'triangle', 1320 * pitch, 0, 0.04);
+    this.sound('combo', () => {
+      this.tone(880 * pitch, 0.09, 'triangle', 1320 * pitch, 0, 0.04);
+    });
   }
   /** Đợt 1A: né hoàn hảo — chuỗi nốt lấp lánh đi lên. */
   sparkle() {
-    [1320, 1760, 2350].forEach((f, i) => this.tone(f, 0.12, 'sine', f * 1.2, i * 0.05, 0.04));
+    this.sound('sparkle', () => {
+      [1320, 1760, 2350].forEach((f, i) => this.tone(f, 0.12, 'sine', f * 1.2, i * 0.05, 0.04));
+    });
   }
   /** Chuông ngân (US-M4CASTLE-19: Đèn Trụ cuối thắp — 5 tiếng). */
   bell(notes: readonly { freq: number; delay: number }[]) {
-    for (const n of notes) {
-      this.tone(n.freq, 0.9, 'sine', n.freq * 0.995, n.delay, 0.06);
-      this.tone(n.freq * 2.01, 0.5, 'triangle', undefined, n.delay, 0.02);
-    }
+    this.sound('bell', () => {
+      for (const n of notes) {
+        this.tone(n.freq, 0.9, 'sine', n.freq * 0.995, n.delay, 0.06);
+        this.tone(n.freq * 2.01, 0.5, 'triangle', undefined, n.delay, 0.02);
+      }
+    });
   }
   /** US-M4SWAMP-24: bùn sủi tăng dần trong 1 s trước khi mạch bùn phun (bọt "lục bục" to và cao dần). */
   mudBubble() {
-    for (let i = 0; i < 7; i++) this.tone(160 + i * 28, 0.07, 'sine', (160 + i * 28) * 1.9, i * 0.14, 0.012 + i * 0.007);
+    this.sound('mudBubble', () => {
+      for (let i = 0; i < 7; i++) this.tone(160 + i * 28, 0.07, 'sine', (160 + i * 28) * 1.9, i * 0.14, 0.012 + i * 0.007);
+    });
   }
   /** Đợt 1A: nhặt Pin kỹ năng. */
   charge() {
-    this.tone(330, 0.3, 'sawtooth', 1320, 0, 0.035);
-    this.tone(1320, 0.16, 'triangle', 1980, 0.26, 0.04);
+    this.sound('charge', () => {
+      this.tone(330, 0.3, 'sawtooth', 1320, 0, 0.035);
+      this.tone(1320, 0.16, 'triangle', 1980, 0.26, 0.04);
+    });
+  }
+
+  /** Xin chỗ trong bể rồi dựng tiếng; hết chỗ (và không ưu tiên hơn tiếng nào) thì bỏ. */
+  private sound(cue: string, build: () => void) {
+    if (Sfx.muted) return;
+    const manager = this.scene.sound;
+    if (!(manager instanceof Phaser.Sound.WebAudioSoundManager) || manager.context.state !== 'running') return;
+    const oscs: OscillatorNode[] = [];
+    const voice = Sfx.pool.acquire(cue, () => oscs.forEach((o) => {
+      try {
+        o.stop();
+      } catch {
+        // đã dừng
+      }
+    }));
+    if (!voice) return;
+    this.group = oscs;
+    try {
+      build();
+    } finally {
+      this.group = null;
+    }
+    let left = oscs.length;
+    if (!left) return Sfx.pool.release(voice);
+    for (const o of oscs) o.onended = () => --left === 0 && Sfx.pool.release(voice);
   }
 
   private tone(freq: number, duration: number, type: OscillatorType, slideTo?: number, delay = 0, volume = 0.06) {
-    if (Sfx.muted || this.voices >= MAX_VOICES) return;
-    const manager = this.scene.sound;
-    if (!(manager instanceof Phaser.Sound.WebAudioSoundManager)) return;
-    const ctx = manager.context;
-    if (ctx.state !== 'running') return;
+    const ctx = (this.scene.sound as Phaser.Sound.WebAudioSoundManager).context;
     const t = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -130,7 +206,6 @@ export class Sfx {
     osc.connect(gain).connect(Sfx.busFor(ctx));
     osc.start(t);
     osc.stop(t + duration);
-    this.voices++;
-    osc.onended = () => this.voices--;
+    this.group?.push(osc);
   }
 }

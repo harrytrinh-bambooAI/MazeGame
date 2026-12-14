@@ -2,8 +2,9 @@
 import Phaser from 'phaser';
 import type { App } from '@/app/App';
 import { speech } from '@/app/speech';
+import { busGains } from './audioBus';
 import { Music } from './Music';
-import type { MusicMood, MusicPick } from './musicSelect';
+import { screenTrack, type MusicMood, type MusicPick } from './musicSelect';
 import { Sfx } from './Sfx';
 
 export class AudioDirector {
@@ -15,6 +16,8 @@ export class AudioDirector {
   forced: MusicPick | null = null;
   /** Thời gian crossfade của lần đổi bài mê cung gần nhất (hook test đọc). */
   lastFadeMs = 0;
+  /** Âm lượng 3 bus đang áp (hook test đọc). */
+  gains = { music: 0, sfx: 0, voice: 0 };
 
   constructor(
     game: Phaser.Game,
@@ -22,11 +25,13 @@ export class AudioDirector {
   ) {
     const apply = () => {
       const s = app.store.get().settings;
-      // Đang đọc to thì hạ nhạc/hiệu ứng để bé nghe rõ giọng đọc; đọc xong trả lại.
-      const duck = speech.speaking ? 0.3 : 1;
-      Sfx.volume = s.sfxVolume * duck;
+      // Ba bus riêng (US-AUD-04). Đang đọc to thì hạ nhạc/hiệu ứng để bé nghe rõ giọng đọc; đọc xong trả lại.
+      const g = busGains(s, speech.speaking);
+      this.gains = g;
+      Sfx.volume = g.sfx;
       Sfx.muted = s.muted;
-      this.music?.setVolume(s.musicVolume * duck, s.muted);
+      speech.volume = g.voice;
+      this.music?.setVolume(g.music, s.muted);
       this.pick();
     };
     app.store.subscribe(apply);
@@ -78,9 +83,6 @@ export class AudioDirector {
 
   private pick(fadeMs = 1500) {
     if (!this.music) return;
-    const screen = this.app.store.get().screen;
-    const track =
-      screen === 'title' || screen === 'loading' ? 'title' : screen === 'base' ? 'village' : this.mazeTrack;
-    this.music.play(track, fadeMs);
+    this.music.play(screenTrack(this.app.store.get().screen, this.mazeTrack), fadeMs);
   }
 }

@@ -11,6 +11,8 @@ export interface UtteranceLike {
   text: string;
   lang: string;
   rate: number;
+  /** 0..1 (US-AUD-04: bus giọng). */
+  volume?: number;
   voice: unknown;
   onend: ((e?: unknown) => void) | null;
   onerror: ((e?: unknown) => void) | null;
@@ -60,6 +62,8 @@ export class Speech {
   private _speaking = false;
   private _text = '';
   unlocked = false;
+  /** Âm lượng giọng 0..1 (bus giọng, US-AUD-04; AudioDirector đặt theo Cài đặt). */
+  volume = 1;
 
   constructor(
     private synth: SynthLike | null,
@@ -125,6 +129,7 @@ export class Speech {
         if (!u) return;
         u.lang = 'vi-VN';
         u.rate = 0.9;
+        u.volume = this.volume;
         u.voice = this.voice;
         const done = () => {
           if (my === this.token && i === chunks.length - 1) this.finish();

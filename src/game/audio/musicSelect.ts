@@ -54,6 +54,11 @@ export function pickMazeMusic(i: MusicInput): MusicPick {
   return { track: regionTrackFor(i.regionId, i.night), fadeMs: inBoss ? BOSS_EXIT_FADE_MS : DAY_NIGHT_FADE_MS, mood: { phase: 1, night: false } };
 }
 
+/** Nhạc theo màn hình (US-AUD-01): tiêu đề/đang tải → 'title', làng → 'village', còn lại → nhạc mê cung đang chọn. */
+export function screenTrack(screen: string, mazeTrack: string): string {
+  return screen === 'title' || screen === 'loading' ? 'title' : screen === 'base' ? 'village' : mazeTrack;
+}
+
 /** Pha nhạc ép bằng hook test (`__mca.setMusicPhase`, chỉ dev/test). */
 export type ForcedMusicPhase = 'day' | 'night' | 'boss';
 
