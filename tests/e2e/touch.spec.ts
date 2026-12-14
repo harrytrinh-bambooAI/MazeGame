@@ -6,14 +6,15 @@ import { ALL_TUTORIALS, waitForMaze } from './helpers';
 // chỉ bằng chạm. Ảnh chụp ở test-results-touch/*.png để xem bố cục.
 
 mkdirSync('test-results-touch', { recursive: true }); // playwright dọn test-results/ mỗi lần chạy nên ảnh để thư mục riêng
-const BASE = process.env['PW_BASE'] ?? 'http://localhost:5199';
+// baseURL lấy từ config đang chạy (đổi cổng bằng PW_PORT, xem Docs/qa/README.md); context tự tạo không kế thừa `use`.
+const BASE = () => test.info().project.use.baseURL;
 const { defaultBrowserType: _d, ...IPAD } = devices['iPad (gen 7) landscape']!;
 void _d;
 
 async function touchPage(browser: Browser, viewport: { width: number; height: number }, opts: { tutorials?: boolean; mobile?: boolean } = {}) {
   const ctx = await browser.newContext({
     ...IPAD,
-    baseURL: BASE,
+    baseURL: BASE(),
     viewport,
     screen: viewport,
     isMobile: opts.mobile ?? true,
@@ -501,7 +502,7 @@ test('TOUCH · đổi cỡ màn (điện thoại → tablet → điện thoại)
 });
 
 test('TOUCH · D9 điện thoại dpr 3: canvas không vượt trần điểm ảnh, khung hình ổn', async ({ browser }) => {
-  const ctx = await browser.newContext({ ...IPAD, baseURL: BASE, viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  const ctx = await browser.newContext({ ...IPAD, baseURL: BASE(), viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
   await ctx.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids })), ALL_TUTORIALS);
   const page = await ctx.newPage();
   await page.goto('/');

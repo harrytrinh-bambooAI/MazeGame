@@ -7,7 +7,8 @@ import { ALL_TUTORIALS } from './helpers';
 
 const OUT = 'test-results-render3d';
 mkdirSync(OUT, { recursive: true });
-const BASE = 'http://localhost:5205';
+// baseURL lấy từ config đang chạy (đổi cổng bằng PW_PORT, xem Docs/qa/README.md); context tự tạo không kế thừa `use`.
+const BASE = () => test.info().project.use.baseURL;
 const STYLES = ['cel', 'voxel', 'painted'] as const;
 type Style = (typeof STYLES)[number];
 
@@ -118,7 +119,7 @@ for (const style of STYLES) {
 }
 
 test('R3D · cel · 667×375: cỡ điện thoại nhỏ nhất vẫn đọc được', async ({ browser }) => {
-  const ctx = await browser.newContext({ baseURL: BASE, viewport: { width: 667, height: 375 } });
+  const ctx = await browser.newContext({ baseURL: BASE(), viewport: { width: 667, height: 375 } });
   const page = await ctx.newPage();
   await newGame(page, 'cel');
   await page.keyboard.down('KeyD');
@@ -151,7 +152,7 @@ test('R3D · boss Gấu Rêu (painted): vùng cam + boss thức giấc', async (
 test('R3D · voxel · boss + cảm ứng (iPad)', async ({ browser }) => {
   const { defaultBrowserType: _d, ...IPAD } = devices['iPad (gen 7) landscape']!;
   void _d;
-  const ctx = await browser.newContext({ ...IPAD, baseURL: BASE, viewport: { width: 932, height: 430 }, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ ...IPAD, baseURL: BASE(), viewport: { width: 932, height: 430 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'], touchControls: 'on' })), ALL_TUTORIALS);
   await page.goto('/?r3d=voxel&r3dLevel=boss:forest');
@@ -181,7 +182,7 @@ test('R3D · voxel · boss + cảm ứng (iPad)', async ({ browser }) => {
 });
 
 async function measure(browser: Browser, style: Style) {
-  const ctx = await browser.newContext({ baseURL: BASE, viewport: { width: 932, height: 430 }, screen: { width: 932, height: 430 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  const ctx = await browser.newContext({ baseURL: BASE(), viewport: { width: 932, height: 430 }, screen: { width: 932, height: 430 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
   const page = await ctx.newPage();
   await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })), ALL_TUTORIALS);
   await page.goto(`/?r3d=${style}`);

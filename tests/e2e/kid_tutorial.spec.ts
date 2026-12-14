@@ -7,7 +7,8 @@ import { ALL_TUTORIALS, waitForMaze } from './helpers';
 // Ảnh: test-results-touch/kid-*.png
 
 mkdirSync('test-results-touch', { recursive: true });
-const BASE = 'http://localhost:5199';
+// baseURL lấy từ config đang chạy (đổi cổng bằng PW_PORT, xem Docs/qa/README.md); context tự tạo không kế thừa `use`.
+const BASE = () => test.info().project.use.baseURL;
 const { defaultBrowserType: _d, ...PHONE } = devices['iPhone 13']!;
 void _d;
 const SIZES = [
@@ -20,7 +21,7 @@ const SEEN_BUT_MOVE = ALL_TUTORIALS.filter((i) => i !== 'move');
 type Opts = { seen?: string[]; coachDone?: string[]; speech?: 'vi' | 'none' | 'en'; settings?: Record<string, unknown> };
 
 async function phone(browser: Browser, v: { w: number; h: number }, o: Opts = {}) {
-  const ctx = await browser.newContext({ ...PHONE, baseURL: BASE, viewport: { width: v.w, height: v.h }, screen: { width: v.w, height: v.h }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ ...PHONE, baseURL: BASE(), viewport: { width: v.w, height: v.h }, screen: { width: v.w, height: v.h }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await ctx.addInitScript(
     ([seen, done, sp, extra]) => {
       const KEY = 'mca.settings.v1';
@@ -298,7 +299,7 @@ test('KID · giảm chuyển động: coach và tranh đứng yên', async ({ br
 });
 
 test('KID · bàn phím (máy tính): coach hiện phím W A S D, J, Tab, E — không có mũi tên cảm ứng', async ({ browser }) => {
-  const ctx = await browser.newContext({ baseURL: BASE, viewport: { width: 1280, height: 720 } });
+  const ctx = await browser.newContext({ baseURL: BASE(), viewport: { width: 1280, height: 720 } });
   await ctx.addInitScript((seen) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: seen })), SEEN_BUT_MOVE);
   const page = await ctx.newPage();
   await page.goto('/?res=1');
