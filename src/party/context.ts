@@ -5,6 +5,8 @@ import type { SeatSummary } from '@/net/protocol';
 import { World } from '@/sim/world';
 import { ClientLink, HostLink, partyInfoFromSession, type LinkClock, type PartyInfo, type PartyLink } from './link';
 import { seatFromBase, seatFromSummary } from './summary';
+import { EmoteBoard } from './emote';
+import { TeamTally, type TeamCardData } from './teamCard';
 
 /** Giữa ván: máy tự nối lại bằng đúng thời gian relay giữ chỗ (máy rớt lâu — kể cả host cũ — vẫn tự về đội). */
 export const IN_GAME_RECONNECT_MS = 150_000;
@@ -24,6 +26,11 @@ export class PartyContext {
   private offRoom: () => void;
   /** Số lần đổi vai trong ván (đo/test). */
   roleChanges = 0;
+  /** Emote của đội (US-PARTY-19): ngoài sim. */
+  readonly emotes: EmoteBoard;
+  /** Số liệu ván theo chỗ cho Thẻ Đội (MazeScene đưa sự kiện sim vào). */
+  readonly tally: TeamTally;
+  private lastEmoteId: number;
 
   constructor(
     readonly session: LanSession,
@@ -35,8 +42,27 @@ export class PartyContext {
     this.info = info;
     this.sums = sums;
     this.link = this.wire(info.isHost ? new HostLink(session, info, sums, clock) : new ClientLink(session, info, clock));
+    this.emotes = new EmoteBoard(info.party, info.mySeat);
+    this.tally = new TeamTally(info.party.length);
+    this.lastEmoteId = session.room.emote?.id ?? 0;
     this.offRoom = session.subscribe(() => this.onRoom());
     session.conn.setGraceMs(IN_GAME_RECONNECT_MS);
+  }
+
+  private now() {
+    return (this.clock ?? { now: () => performance.now() }).now();
+  }
+
+  /** Bé bấm một emote: false nếu còn hồi chiêu (2 s). */
+  sendEmote(e: number): boolean {
+    if (this.closed || !this.emotes.send(e, this.now())) return false;
+    this.session.emote(e);
+    return true;
+  }
+
+  /** Thẻ Đội của ván (hồ sơ lúc bắt đầu + số liệu đã đếm). */
+  teamCard(): TeamCardData {
+    return this.tally.card(this.info.profiles);
   }
 
   get isHost() {
@@ -74,6 +100,10 @@ export class PartyContext {
   private onRoom() {
     if (this.closed) return;
     const r = this.session.room;
+    if (r.emote && r.emote.id !== this.lastEmoteId) {
+      this.lastEmoteId = r.emote.id;
+      this.emotes.receive(r.emote.seat, r.emote.e, this.now());
+    }
     if (r.phase !== 'started') return;
     const amHost = r.me === r.host;
     if (!amHost) this.declined = false;

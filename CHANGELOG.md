@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi chung: nền cho emote (giới hạn 1 emote mỗi 2 giây, chống bấm dồn) và Thẻ Đội đếm đỡ bạn, giúp bạn, chìa, rương của từng bé.
 - Gộp lô B15 (Cẩm nang tab Tranh, Tab bàn phím, so ảnh mẫu, đèn lồng, cửa pha lê Mỏ, QA Đua + chạy lại lỗi, PD-470): kiểm tích hợp đều đạt, kịch bản kiểm cố định không đổi; ảnh mẫu màn Cài đặt cập nhật vì có thêm thanh 🗣️ Giọng.
 - Tài liệu: không sửa lỗi vùng an toàn ở 0.4.0 (PD-470, giữ nguyên golden Rừng); viết lại tiêu chí và ca kiểm theo hành vi thật; thẻ giữ cho bản sau.
 - QA: chạy lại 14 ca lỗi cũ: 11 ca đạt, 3 ca còn lỗi (chuỗi 2 công tắc Mỏ, gạt lại công tắc, quái đánh xuyên vùng an toàn); bảng độ phủ đọc thêm kết quả mới nhất P6I.
