@@ -26,6 +26,7 @@ export function useKeyboardNav(onBack?: () => void, opts: { tab?: boolean } = {}
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && onBack) {
         e.preventDefault();
+        e.stopPropagation(); // khung lồng nhau (thẻ trong màn): chỉ khung trong cùng đóng
         onBack();
         return;
       }
@@ -34,6 +35,7 @@ export function useKeyboardNav(onBack?: () => void, opts: { tab?: boolean } = {}
         const list = items();
         if (!list.length) return;
         e.preventDefault();
+        e.stopPropagation();
         const i = list.indexOf(document.activeElement as HTMLElement);
         const step = e.shiftKey ? -1 : 1;
         list[i < 0 ? (step > 0 ? 0 : list.length - 1) : (i + step + list.length) % list.length]!.focus();
@@ -46,6 +48,7 @@ export function useKeyboardNav(onBack?: () => void, opts: { tab?: boolean } = {}
       const list = items();
       if (!list.length) return;
       e.preventDefault();
+      e.stopPropagation();
       const i = list.indexOf(document.activeElement as HTMLElement);
       list[(i + dir + list.length) % list.length]!.focus();
     };

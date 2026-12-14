@@ -1,0 +1,67 @@
+/* Emote chơi chung (US-PARTY-19). Nút ≥ 44 px (52), biểu tượng không chữ. */
+.pe-btn {
+  position: fixed;
+  z-index: 40;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 3px solid #ffd23f;
+  background: rgba(27, 24, 70, 0.85);
+  font-size: 28px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pe-btn.on {
+  border-color: #2de2ff;
+}
+.pe-btn.cool {
+  opacity: 0.55;
+  background: conic-gradient(rgba(255, 255, 255, 0.35) var(--cd, 0deg), rgba(27, 24, 70, 0.85) 0);
+}
+.pe-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+}
+.pe-wheel {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  margin: -100px 0 0 -100px;
+}
+.pe-item {
+  position: absolute;
+  left: calc(50% - 26px);
+  top: calc(50% - 26px);
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: #241f5c;
+  font-size: 28px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+}
+.pe-item:focus-visible,
+.pe-btn:focus-visible {
+  outline: 3px solid #2de2ff;
+  outline-offset: 2px;
+}
+.pe-close {
+  font-size: 20px;
+  background: #14122b;
+  border-color: #ffffff80;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pe-item {
+    animation: pe-pop 0.14s ease-out;
+  }
+}
+@keyframes pe-pop {
+  from {
+    opacity: 0;
+  }
+}

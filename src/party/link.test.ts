@@ -708,3 +708,48 @@ describe('US-PARTY-18 · chủ phòng ẩn trang / đóng băng + Wi-Fi giật',
     expect(r.sessions[1]!.conn.state).toBe('open');
   });
 });
+
+describe('US-PARTY-19 emote + Thẻ Đội qua PartyContext', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('emote hiện ở mọi máy trên đầu chỗ của bé gửi; gửi lại trong 2 s bị chặn; hết 2 s thì tắt', async () => {
+    const r = await ctxRig();
+    expect(r.ctx[1]!.sendEmote(6)).toBe(true);
+    await flush();
+    for (const c of r.ctx) expect(c.emotes.at(1, r.now.t)?.e).toBe(6);
+    expect(r.ctx[0]!.emotes.at(0, r.now.t)).toBeNull();
+    // Bấm dồn: máy gửi chặn trong 2 s, không gửi gì lên mạng.
+    r.now.t += 500;
+    expect(r.ctx[1]!.sendEmote(2)).toBe(false);
+    await flush();
+    for (const c of r.ctx) expect(c.emotes.at(1, r.now.t)?.e).toBe(6);
+    // Máy lạ gửi thẳng qua phiên (bỏ qua giới hạn) → máy nhận vẫn bỏ emote dồn < 1,5 s.
+    r.sessions[1]!.emote(3);
+    await flush();
+    expect(r.ctx[0]!.emotes.at(1, r.now.t)?.e).toBe(6);
+    expect(r.ctx[0]!.emotes.dropped).toBe(1);
+    r.now.t += 1600;
+    expect(r.ctx[0]!.emotes.at(1, r.now.t)).toBeNull();
+    expect(r.ctx[1]!.sendEmote(2)).toBe(true);
+    await flush();
+    expect(r.ctx[2]!.emotes.at(1, r.now.t)?.e).toBe(2);
+  });
+
+  it('Thẻ Đội: hồ sơ 3 bé + số liệu đếm theo chỗ từ sự kiện sim', async () => {
+    const r = await ctxRig();
+    const t = r.ctx[2]!.tally;
+    t.note({ type: 'heroRevived', seat: 0, by: 2, hp: 10, x: 0, y: 0 });
+    t.note({ type: 'heroRevived', seat: 1, by: -1, hp: 10, x: 0, y: 0 });
+    t.note({ type: 'helpOk', from: 1, to: 0, heal: 5 });
+    t.note({ type: 'keyTaken', spawnId: 'k', seat: 0 });
+    t.note({ type: 'keyTaken', spawnId: 'k2', seat: 0 });
+    const card = r.ctx[2]!.teamCard();
+    expect(card.heroes.map((h) => [h.cls, h.n, h.revives, h.helps, h.keys])).toEqual([
+      [CLASSES[0], 'Bơ', 0, 0, 2],
+      [CLASSES[1], 'Sữa', 0, 1, 0],
+      [CLASSES[2], 'Kem', 1, 0, 0],
+    ]);
+    expect(card.totals).toMatchObject({ revives: 1, helps: 1, keys: 2 });
+  });
+});

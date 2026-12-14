@@ -175,3 +175,49 @@ test('LAN: 3 bạn vào phòng (thẻ phòng + bàn phím số), sẵn sàng, b�
 
   for (const p of [A, B, C, D]) await p.ctx.close();
 });
+
+// UI-08 (Sven): sảnh mở phải tự focus, Tab/mũi tên đi trong sảnh, Esc lùi từng bước (bàn phím số → xem phòng → đóng sảnh; trong phòng → rời phòng).
+test('LAN sảnh bằng bàn phím: tự focus, Tab, Esc', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const p = await newPlayer(browser, 'Bơ', SIZES.a);
+  const page = p.page;
+  const focused = () => page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset['testid'] ?? document.activeElement?.tagName ?? null);
+  const inLobby = () => page.evaluate(() => !!document.activeElement && !!document.querySelector('[data-testid=lobby]')?.contains(document.activeElement));
+  await expect.poll(focused, { timeout: 15_000 }).toBe('lobby-create');
+  // Tab: focus đi sang nút khác nhưng vẫn trong sảnh.
+  await page.keyboard.press('Tab');
+  expect(await inLobby()).toBe(true);
+  expect(await focused()).not.toBe('lobby-create');
+  // ↓ cũng chuyển nút trong sảnh.
+  await page.keyboard.press('ArrowDown');
+  expect(await inLobby()).toBe(true);
+  // Bàn phím số: Enter mở → focus phím 1; gõ mã bằng phím số trên màn; Esc đóng bàn phím số (sảnh vẫn mở, focus về nút chính).
+  await page.getByTestId('lobby-enter-code').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('keypad')).toBeVisible();
+  await expect.poll(focused).toBe('key-1');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('keypad')).toHaveCount(0);
+  await expect(page.getByTestId('lobby')).toBeVisible();
+  await expect.poll(focused).toBe('lobby-create');
+  // Tạo phòng bằng Enter → trong phòng; Thẻ Đội mở/đóng bằng Esc không làm rời phòng; Esc lần nữa rời phòng về danh sách.
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('lobby-code')).toBeVisible();
+  await page.getByTestId('lobby-team').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('team-card')).toBeVisible();
+  await expect.poll(focused).toBe('team-card-close');
+  await page.keyboard.press('Tab'); // thẻ chỉ có một nút: Tab giữ focus trong thẻ (không nhảy ra sảnh phía sau)
+  await expect.poll(focused).toBe('team-card-close');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('team-card')).toHaveCount(0);
+  await expect.poll(focused).toBe('lobby-team'); // focus về nút đã mở thẻ
+  await expect(page.getByTestId('lobby')).toHaveAttribute('data-phase', 'lobby');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('lobby')).toHaveAttribute('data-phase', 'browsing', { timeout: 10_000 });
+  await expect.poll(focused).toBe('lobby-create');
+  // Esc ở danh sách phòng → đóng sảnh.
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('lobby')).toHaveCount(0);
+  await p.ctx.close();
+});

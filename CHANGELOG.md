@@ -3,6 +3,10 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sảnh chơi cùng: đóng Thẻ Đội thì con trỏ bàn phím về lại nút vừa bấm; sảnh không giật con trỏ khi bé đã tự chuyển sang nút khác.
+- Kiểm tự động: 3 trình duyệt chơi chung thấy emote của nhau (trễ vẽ 0,2–0,4 giây), bấm dồn bị chặn, Thẻ Đội vừa màn điện thoại; sảnh chơi cùng dùng được bằng bàn phím.
+- Chơi chung: nút 😀 mở vòng 8 biểu tượng, biểu tượng hiện trên đầu bé ở mọi máy 2 giây; Thẻ Đội (3 bé + số lần đỡ bạn, giúp bạn, chìa, rương, hạ quái) ở sảnh và màn thắng; sảnh chơi cùng tự chọn nút và đóng được bằng Esc.
+- Chơi chung: nền cho emote (giới hạn 1 emote mỗi 2 giây, chống bấm dồn) và Thẻ Đội đếm đỡ bạn, giúp bạn, chìa, rương của từng bé.
 - Kiểm tự động: bỏ cổng gắn cứng trong các bài kiểm giao diện, mỗi người chạy được ở cổng riêng bằng `PW_PORT` (không đặt thì chạy như cũ).
 - Cài app nhẹ hơn ~120 kB (nén): phần dựng mê cung chạy nền chỉ tải khi vào mê cung lần đầu, mất mạng vẫn vào mê cung được; bỏ màn dựng sẵn bị bỏ dở khỏi bộ nhớ; màn cảm ứng có nút 🏮 dùng nhanh đèn lồng khi balo có đèn.
 - Chốt: nút đèn lồng mờ khi đèn đang sáng; chơi chung có emote + Thẻ Đội, nhãn dán để bản sau (PD-471, PD-472).

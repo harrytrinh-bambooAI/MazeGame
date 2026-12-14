@@ -44,6 +44,14 @@ export interface TestHooks {
     heroes: { seat: number; hp: number; maxHp: number; state: string; removed: boolean; x: number; y: number; reviveMs: number; keys: number }[];
     camSeat: number;
     stats: unknown;
+    /** Emote đang vẽ trên đầu từng chỗ (US-PARTY-19). */
+    emotes: (string | null)[];
+    /** Emote đang có hiệu lực theo bảng dữ liệu (chỗ, chỉ số) — để phân biệt lỗi mạng với lỗi vẽ. */
+    emoteBoard: [number, number][];
+    /** Nhật ký emote đã vẽ theo chỗ: [biểu tượng, Date.now()]. */
+    emoteSeen: [string, number][][];
+    /** Thẻ Đội của ván tới lúc này. */
+    team: unknown;
   } | null;
   /** Chỉ host: dịch chuyển anh hùng chỗ `seat` tới ô (tx,ty) (test). */
   partyMove(seat: number, tx: number, ty: number): void;
@@ -53,6 +61,10 @@ export interface TestHooks {
   partyHurt(seat: number, ratio: number): void;
   /** Chỉ host: đưa cả đội tới con quái còn sống gần nhất rồi hạ nó (chỗ 0 gây đòn) — test EXP theo từng bé. Trả về số quái đã hạ (0/1). */
   partyKill(): number;
+  /** Gửi emote thẳng qua phiên LAN, bỏ qua giới hạn của nút (test: máy nhận phải tự bỏ emote dồn). */
+  partyEmoteRaw(e: number): void;
+  /** Bấm emote như nút (qua giới hạn 2 s): true nếu gửi được. */
+  partyEmote(e: number): boolean;
   /** Chỉ host: mọi quái ngừng đánh (hồi chiêu vô hạn) để bài test ngã/cứu/Giúp không bị quái làm nhiễu. */
   partyCalm(): void;
   /** Chỉ host: tập cả đội sát chỗ 0 (trong ~1,2 ô), xóa hồi chiêu Giúp, quái ngừng đánh, mọi bé bất tử 3 s — để bước Giúp luôn trong tầm và không bị bẫy/quái làm nhiễu (test). */
@@ -208,6 +220,10 @@ export function installTestHooks(app: App, game: Phaser.Game) {
         heroes: w.heroes.map((h) => ({ seat: h.seat, hp: Math.round(h.hp), maxHp: Math.round(h.maxHp), state: h.state, removed: h.removed, x: Math.round(h.pos.x), y: Math.round(h.pos.y), reviveMs: Math.round(h.reviveMs), keys: h.keys })),
         camSeat: m.cameraSeat,
         stats: p.link.stats,
+        emotes: [...m.partyEmotes],
+        emoteBoard: p.emotes.active(performance.now()).map((e) => [e.seat, e.e] as [number, number]),
+        emoteSeen: m.partyEmoteSeen.map((x) => x.map((y) => [y[0], y[1]] as [string, number])),
+        team: p.teamCard(),
       };
     },
     partyMove: (seat, tx, ty) => {
@@ -258,6 +274,10 @@ export function installTestHooks(app: App, game: Phaser.Game) {
         h.helpCdUntil = 0;
       });
       for (const e of w.enemies) e.cooldownUntil = 1e12;
+    },
+    partyEmote: (e) => !!app.party?.sendEmote(e),
+    partyEmoteRaw: (e) => {
+      app.party?.session.emote(e);
     },
     partyCalm: () => {
       const m = maze();
