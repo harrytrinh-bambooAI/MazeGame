@@ -402,7 +402,12 @@ export class HudScene extends Phaser.Scene {
         t.flag[i]!.setText(o.removed ? '📡' : o.state === 'down' ? '💤' : '').setPosition(bx + bw * 0.5, y0 + 14);
       });
     }
-    this.netText?.setVisible(this.maze.netState() !== 'ok');
+    const net = this.maze.netState();
+    // Chờ chủ phòng (ẩn trang / iOS đóng băng): ⏸👑 thay cho 📡 — icon, không chữ.
+    const netGlyph = net === 'wait' ? '⏸👑' : '📡';
+    if (this.netText && this.netText.text !== netGlyph) this.netText.setText(netGlyph);
+    this.netText?.setVisible(net !== 'ok');
+    this.netText?.setData('net', net);
     // Nút Giúp: sáng khi có bạn trong tầm thiếu máu + còn bình + hết hồi chiêu; xám kèm biểu tượng lý do.
     if (this.touchOn) {
       let glyph = '🤝';

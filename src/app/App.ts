@@ -32,6 +32,7 @@ import { fireflyCount, fireflyGoals, NO_FACTS, type FireflyResult, type RunFacts
 import { addPlay, BreakReminder } from './parentTime';
 import { bossPickKey, bossPickOptions, pendingBossPicks, type BossPickOption } from '@/domain/loot/bossPick';
 import type { PartyContext } from '@/party/context';
+import { watchPageLifecycle } from '@/party/lifecycle';
 
 export type Screen = 'loading' | 'title' | 'playing' | 'paused' | 'victory' | 'base' | 'bag' | 'settings' | 'journeys' | 'help' | 'station';
 export type BaseTab = 'bag' | 'shop' | 'craft' | 'pet' | 'collection';
@@ -184,6 +185,8 @@ export class App {
   private runStart = 0;
   /** Ván chơi chung (LAN) đang diễn ra; null = chơi một mình. MazeScene đọc để chọn chế độ host/client. */
   party: PartyContext | null = null;
+  /** Gỡ nghe vòng đời trang (ẩn/đóng băng) của ván chơi chung. */
+  private partyLife: (() => void) | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */
   nextRunSeed: string | null = null;
 
@@ -431,6 +434,8 @@ export class App {
   async playParty(ctx: PartyContext, charId: string) {
     this.endParty();
     this.party = ctx;
+    const d = globalThis.document;
+    if (d && typeof window !== 'undefined') this.partyLife = watchPageLifecycle(ctx.session, d, window, () => d.hidden);
     await this.service.openCharacter(charId);
     this.store.set({ inVillage: false });
     // US-M4X-02: ván chung không đụng lượt dở một mình → chỉ bỏ cờ chờ khi không có lượt dở.
@@ -450,6 +455,8 @@ export class App {
   endParty() {
     const p = this.party;
     this.party = null;
+    this.partyLife?.();
+    this.partyLife = null;
     p?.close();
   }
 

@@ -407,6 +407,48 @@ describe('đã bắt đầu, giữ chỗ, nối lại', () => {
     expect((await b.t('closed')).why).toBe('host');
     expect(srv.rooms.has(code)).toBe(false);
   });
+  it('US-PARTY-18 pause: chủ phòng ẩn trang → các bạn nhận pause; socket rớt lúc nghỉ KHÔNG chuyển quyền; nối lại thấy p; quay lại → hết nghỉ', async () => {
+    await srv.close();
+    srv = await startLanServer({ port: 0, host: '127.0.0.1', graceMs: 1500, hostGraceMs: 150, listDebounceMs: 5 });
+    const { code, joined, h, a, b } = await started();
+    h.send({ t: 'pause', on: true });
+    expect(await a.t('pause')).toMatchObject({ seat: 0, on: true });
+    expect(await b.t('pause')).toMatchObject({ seat: 0, on: true });
+    h.drop();
+    expect(await a.next((m) => m.t === 'away')).toMatchObject({ seat: 0, on: true });
+    await a.noMsg('host', 500); // > hostGraceMs 150: vẫn chờ đúng máy chủ phòng
+    const h2 = await connect();
+    h2.send({ t: 'rejoin', code, seat: 0, token: joined[0]!.token });
+    const j = await h2.t('joined');
+    expect(j).toMatchObject({ seat: 0, host: 0, locked: true });
+    expect(j.members.find((m: Msg) => m.seat === 0).p).toBe(true);
+    h2.send({ t: 'pause', on: false });
+    expect(await a.next((m) => m.t === 'pause' && !m.on)).toMatchObject({ seat: 0 });
+    await new Promise((r) => setTimeout(r, 1700)); // quá graceMs kể từ lúc nghỉ, nhưng đã quay lại → phòng còn
+    expect(srv.rooms.has(code)).toBe(true);
+  });
+
+  it('US-PARTY-18 pause: chủ phòng nghỉ quá graceMs (socket vẫn mở) → hostLeft + đóng phòng ("đội nghỉ")', async () => {
+    await srv.close();
+    srv = await startLanServer({ port: 0, host: '127.0.0.1', graceMs: 400, hostGraceMs: 150, listDebounceMs: 5 });
+    const { code, h, a } = await started();
+    h.send({ t: 'pause', on: true });
+    expect(await a.t('pause')).toMatchObject({ seat: 0, on: true });
+    expect(await a.t('hostLeft', 1500)).toBeTruthy();
+    expect(await h.next((m) => m.t === 'closed')).toMatchObject({ why: 'host' });
+    expect(srv.rooms.has(code)).toBe(false);
+  });
+
+  it('US-PARTY-18 pause: thành viên thường nghỉ chỉ được báo cho các bạn, không có hẹn giờ đóng phòng', async () => {
+    await srv.close();
+    srv = await startLanServer({ port: 0, host: '127.0.0.1', graceMs: 300, hostGraceMs: 150, listDebounceMs: 5 });
+    const { code, h, a } = await started();
+    a.send({ t: 'pause', on: true });
+    expect(await h.t('pause')).toMatchObject({ seat: 1, on: true });
+    await new Promise((r) => setTimeout(r, 500));
+    expect(srv.rooms.has(code)).toBe(true);
+  });
+
   it('host cũ nối lại đúng lúc sắp hết ân hạn chủ phòng: vẫn là host, không có tin host', async () => {
     await srv.close();
     srv = await startLanServer({ port: 0, host: '127.0.0.1', graceMs: 1500, hostGraceMs: 300, listDebounceMs: 5 });
