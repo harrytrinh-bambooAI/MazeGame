@@ -8,6 +8,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Danh sách US: 5 mục âm thanh (nhạc theo cảnh, chuyển ngày/đêm, tiếng hiệu ứng, 3 âm lượng riêng, giới hạn tiếng khi đông quái) chuyển sang Xong kèm bằng chứng kiểm tự động.
 - Âm thanh: Cài đặt có 3 thanh âm lượng riêng 🎵 Nhạc, 🔔 Hiệu ứng, 🗣️ Giọng đọc; khi đông quái chỉ phát tối đa 8 tiếng cùng lúc và tiếng cảnh báo luôn được nghe; thêm kiểm tự động cho nhạc từng cảnh, chuyển ngày/đêm 8 giây và tiếng đánh/trúng/nhặt/cảnh báo.
 - Kiểm tự động: màn Cài đặt trên điện thoại ngang (667×375 và 932×430) hiện đủ 3 thanh âm lượng có icon, đủ to để bấm, không phải cuộn; kéo thanh nào thì chỉ âm lượng đó đổi.
+- Kiểm tự động bản đồ lớn ở 2 cỡ điện thoại, Maze Lab và tốc độ dựng mê cung (luồng chính chặn dưới 1 ms); danh sách việc: bản đồ, Maze Lab, dựng mê cung nền đã Xong.
+- Mê cung mới được dựng ở luồng nền (Web Worker) nên vào màn không còn khựng; máy không hỗ trợ thì dựng như cũ, bản đồ giống hệt.
+- Bản đồ lớn: thêm icon 🗺 trên bản đồ nhỏ, bấm Esc cũng đóng được bản đồ (không bật bảng dừng).
+- Maze Lab (công cụ chỉnh mê cung): nút xuất số liệu JSON và xuất 20 seed ra CSV, ghi độ dài đường giải.
 - QA: kiểm tự động trạm an toàn gần cổng đã theo quyết định mới: Đầm cho phép tới 40 bước ở bản đồ thử thêm, 3 bản đồ mẫu và Mỏ vẫn 30 bước; tất cả đều đạt.
 - QA: chủ dự án ủy quyền chốt: trạm an toàn gần cổng ở Đầm chấp nhận tối đa 40 bước với bản đồ thử thêm (3 bản đồ mẫu vẫn ≤ 30), không sửa game; Mỏ giữ 30.
 - QA: thêm kiểm tự động "trạm an toàn gần cổng" ở Mỏ và Đầm: 3 bản đồ mẫu đều trong 30 bước; Đầm có 2/8 bản đồ thử thêm xa hơn (40 và 34 bước), ghi lại chờ chủ dự án quyết.

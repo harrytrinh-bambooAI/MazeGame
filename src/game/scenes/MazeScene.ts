@@ -21,6 +21,7 @@ import type { CharacterRecord } from '@/domain/records';
 import type { LevelDef } from '@/sim/level';
 import { TILE } from '@/sim/grid';
 import { levelRegion, resolveLevel } from '@/sim/resolveLevel';
+import { genArgsFor, takePrefetched } from '../mazeGen/asyncLevel';
 import type { SimEvent } from '@/sim/types';
 import { STEP_MS, World, center, type WorldSnapshot } from '@/sim/world';
 import { WorldLogger } from '@/sim/worldLogger';
@@ -125,6 +126,8 @@ export class MazeScene extends Phaser.Scene {
   private paused = false;
   /** Đang xem bản đồ lớn (HUD) — dừng mô phỏng như tạm dừng nhưng không mở bảng Dừng. */
   private mapPaused = false;
+  /** HUD gắn khi bản đồ lớn mở: Esc gọi để đóng. */
+  mapCloser: (() => void) | null = null;
   private finished = false;
   private runId = '';
   private unsubs: (() => void)[] = [];
@@ -198,7 +201,11 @@ export class MazeScene extends Phaser.Scene {
     const char = app.service.view(this.data_.charId)!.character;
     const party = this.party;
     // Chơi chung: mọi máy dựng CÙNG một màn từ id + cấp + số người của host (mê cung sinh theo hạt giống, xác định).
-    const resolved = party ? resolveLevel(content, this.data_.levelId, party.info.start.lv, char, party.info.start.seats.length) : resolveLevel(content, this.data_.levelId, char.level, char);
+    // US-MAZE-07: màn sinh theo seed đã dựng sẵn trong Web Worker (BootScene) → lấy ra; không có thì dựng như cũ.
+    const genArgs = genArgsFor(app, this.data_.charId, this.data_.levelId);
+    const resolved =
+      (genArgs && takePrefetched(genArgs)) ??
+      (party ? resolveLevel(content, this.data_.levelId, party.info.start.lv, char, party.info.start.seats.length) : resolveLevel(content, this.data_.levelId, char.level, char));
     const level = resolved.level;
     app.setRunName(resolved.name);
     this.world = this.makeWorld(level, char);
@@ -301,7 +308,8 @@ export class MazeScene extends Phaser.Scene {
     const settings = app.store.get().settings;
     this.input2 = new InputMap(this, settings.bindings);
     this.input2.holdToAttack = settings.holdToAttack;
-    this.input2.onPause = () => app.pause();
+    // US-MAZE-05: Esc khi bản đồ lớn đang mở → đóng bản đồ (không mở bảng dừng).
+    this.input2.onPause = () => (this.mapPaused && this.mapCloser ? this.mapCloser() : app.pause());
     this.input2.onBag = () => app.openBag();
     this.input2.onPotion = () => void this.drinkPotion();
     this.unsubs.push(

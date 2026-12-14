@@ -12,6 +12,7 @@ import type { MazeScene } from '../scenes/MazeScene';
 import type { AudioDirector } from '../audio/AudioDirector';
 import { forcedMazeMusic, playingInstruments, type ForcedBossStage, type ForcedMusicPhase } from '../audio/musicSelect';
 import { TRACKS } from '../audio/tracks';
+import { lastGenTiming, type GenTiming } from '../mazeGen/asyncLevel';
 
 export interface TestHooks {
   app: App;
@@ -60,6 +61,8 @@ export interface TestHooks {
   partyDrop(holdMs?: number): void;
   /** Vào thẳng màn `levelId` bằng nhân vật thử nghề `cls` (tạo nếu chưa có), hạt giống `seed`. Xong khi màn đã dựng. */
   load(levelId: string, cls?: ClassId, seed?: string): Promise<boolean>;
+  /** US-MAZE-07: số đo lần dựng màn gần nhất (worker/đồng bộ, ms chặn luồng chính). */
+  mazeGen(): GenTiming | null;
   /** Bật/tắt trace từng tick (Docs/qa/TRACE.md). Bật lại = trace mới. */
   trace(on: boolean, opts?: { everyTicks?: number; maxLines?: number }): void;
   /** Trace đang/đã ghi (JSONL), rỗng nếu chưa bật. */
@@ -261,6 +264,7 @@ export function installTestHooks(app: App, game: Phaser.Game) {
       if (!m || !app.party?.isHost) return;
       for (const e of m.world.enemies) e.cooldownUntil = 1e12;
     },
+    mazeGen: () => lastGenTiming(),
     load: async (levelId, cls = 'ranger', seed = 'trace') => {
       const name = `Thử ${cls}`;
       let c = app.store.get().characters.find((x) => x.name === name && x.classId === cls);
