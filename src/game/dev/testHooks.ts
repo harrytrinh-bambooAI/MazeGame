@@ -13,6 +13,7 @@ import type { AudioDirector } from '../audio/AudioDirector';
 import { forcedMazeMusic, playingInstruments, type ForcedBossStage, type ForcedMusicPhase } from '../audio/musicSelect';
 import { TRACKS } from '../audio/tracks';
 import { lastGenTiming, type GenTiming } from '../mazeGen/asyncLevel';
+import { calmEnemies, gatherParty, hurtSeat } from './partyPrep';
 
 export interface TestHooks {
   app: App;
@@ -245,8 +246,7 @@ export function installTestHooks(app: App, game: Phaser.Game) {
     },
     partyHurt: (seat, ratio) => {
       const m = maze();
-      const h = m && app.party?.isHost ? m.world.heroes[seat] : null;
-      if (h) h.hp = Math.max(1, Math.round(h.maxHp * ratio));
+      if (m && app.party?.isHost) hurtSeat(m.world, seat, ratio);
     },
     partyKill: () => {
       const m = maze();
@@ -263,17 +263,7 @@ export function installTestHooks(app: App, game: Phaser.Game) {
     },
     partyGather: () => {
       const m = maze();
-      if (!m || !app.party?.isHost) return;
-      const w = m.world;
-      const c = w.heroes[0]!.pos;
-      w.heroes.forEach((h, i) => {
-        if (i > 0) {
-          h.pos = { x: c.x + i * 24, y: c.y };
-          h.prev = { ...h.pos };
-        }
-        h.helpCdUntil = 0;
-      });
-      for (const e of w.enemies) e.cooldownUntil = 1e12;
+      if (m && app.party?.isHost) gatherParty(m.world);
     },
     partyEmote: (e) => !!app.party?.sendEmote(e),
     partyEmoteRaw: (e) => {
@@ -281,8 +271,7 @@ export function installTestHooks(app: App, game: Phaser.Game) {
     },
     partyCalm: () => {
       const m = maze();
-      if (!m || !app.party?.isHost) return;
-      for (const e of m.world.enemies) e.cooldownUntil = 1e12;
+      if (m && app.party?.isHost) calmEnemies(m.world);
     },
     mazeGen: () => lastGenTiming(),
     load: async (levelId, cls = 'ranger', seed = 'trace') => {
