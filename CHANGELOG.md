@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm tự động: 3 trình duyệt chơi chung thấy emote của nhau (trễ vẽ 0,2–0,4 giây), bấm dồn bị chặn, Thẻ Đội vừa màn điện thoại; sảnh chơi cùng dùng được bằng bàn phím.
 - Chơi chung: nút 😀 mở vòng 8 biểu tượng, biểu tượng hiện trên đầu bé ở mọi máy 2 giây; Thẻ Đội (3 bé + số lần đỡ bạn, giúp bạn, chìa, rương, hạ quái) ở sảnh và màn thắng; sảnh chơi cùng tự chọn nút và đóng được bằng Esc.
 - Chơi chung: nền cho emote (giới hạn 1 emote mỗi 2 giây, chống bấm dồn) và Thẻ Đội đếm đỡ bạn, giúp bạn, chìa, rương của từng bé.
 - Gộp lô B15 (Cẩm nang tab Tranh, Tab bàn phím, so ảnh mẫu, đèn lồng, cửa pha lê Mỏ, QA Đua + chạy lại lỗi, PD-470): kiểm tích hợp đều đạt, kịch bản kiểm cố định không đổi; ảnh mẫu màn Cài đặt cập nhật vì có thêm thanh 🗣️ Giọng.

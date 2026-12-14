@@ -27,13 +27,14 @@
 }
 .pe-wheel {
   position: absolute;
-  width: 0;
-  height: 0;
+  width: 200px;
+  height: 200px;
+  margin: -100px 0 0 -100px;
 }
 .pe-item {
   position: absolute;
-  left: -26px;
-  top: -26px;
+  left: calc(50% - 26px);
+  top: calc(50% - 26px);
   width: 52px;
   height: 52px;
   border-radius: 50%;

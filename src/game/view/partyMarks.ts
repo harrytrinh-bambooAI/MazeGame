@@ -26,6 +26,9 @@ export class PartyMarks {
   private bubbles: Phaser.GameObjects.Text[] = [];
   /** Emote đang vẽ theo chỗ (test đọc qua __mca.party()). */
   readonly shown: (string | null)[] = [];
+  /** Nhật ký emote đã vẽ theo chỗ: [biểu tượng, Date.now() lúc bắt đầu vẽ] — test đo độ trễ giữa các máy (cùng đồng hồ máy). */
+  readonly seen: [string, number][][] = [];
+  private lastAt: number[] = [];
 
   constructor(
     scene: Phaser.Scene,
@@ -57,6 +60,7 @@ export class PartyMarks {
           .setVisible(false),
       );
       this.shown.push(null);
+      this.seen.push([]);
     });
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy());
   }
@@ -92,6 +96,11 @@ export class PartyMarks {
     const em = ghost ? null : this.emoteAt(i);
     const bub = this.bubbles[i]!;
     const glyph = em ? (EMOTES[em.e] ?? null) : null;
+    if (glyph && (this.shown[i] !== glyph || this.lastAt[i] !== em!.at)) {
+      this.seen[i]!.push([glyph, Date.now()]);
+      if (this.seen[i]!.length > 20) this.seen[i]!.shift();
+    }
+    this.lastAt[i] = em ? em.at : -1;
     this.shown[i] = glyph;
     bub.setVisible(!!glyph);
     if (em && glyph) {

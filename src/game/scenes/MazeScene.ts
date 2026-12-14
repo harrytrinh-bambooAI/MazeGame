@@ -104,6 +104,9 @@ export class MazeScene extends Phaser.Scene {
   get partyEmotes(): readonly (string | null)[] {
     return this.marks?.shown ?? [];
   }
+  get partyEmoteSeen(): readonly (readonly [string, number][])[] {
+    return this.marks?.seen ?? [];
+  }
   /** Màn ngắn Đợt 2 (Nhanh / đường đua / hành lang bẫy): đồng hồ + bóng ma. */
   private race: RaceView | null = null;
   private localPet: Pet | null = null;
