@@ -5,8 +5,10 @@ import type { LevelDef } from '../level';
 import { Tile } from '../grid';
 import { resolveLevel } from '../resolveLevel';
 
-/** Ngưỡng bước (ô) theo PD-457 TẠM, phương án B (≤ 30). Nếu PO chốt phương án A thì đổi thành 3. */
+/** Ngưỡng bước (ô) theo PD-457 CHỐT phương án B (≤ 30): h1–h3 cả hai vùng + hạt giống thêm của Mỏ. */
 const SAFE_NEAR_EXIT_MAX_STEPS = 30;
+/** PD-461 (Mia chốt 14/12): hạt giống thêm của Đầm ≤ 40 bước (max đo được z3m8 = 40), không sửa game/golden. */
+const SAFE_NEAR_EXIT_MAX_STEPS_EXTRA_SWAMP = 40;
 
 /** h1–h3 là hạt giống trong TC (số nền June, P6B-HoVe §4); phần sau là hạt giống cố định thêm để phủ rộng. */
 const SEEDS = ['h1', 'h2', 'h3', 'q7f2', 'k19a', 'z3m8', 'b42x', 'w0p5', 'n6c1', 'r88d', 'v5t0'] as const;
@@ -54,22 +56,22 @@ describe.each([
   const lvl = content.regionById.get(region)!.levelRange![0];
   const rows = SEEDS.map((seed) => ({ seed, steps: stepsExitToSafe(resolveLevel(content, `gen:${region}:${seed}`, lvl).level) }));
 
-  const check = (subset: typeof rows) => {
+  const check = (subset: typeof rows, max: number) => {
     for (const r of subset) {
       expect(r.steps, `${region} ${r.seed}: không tới được trạm an toàn`).toBeGreaterThanOrEqual(0);
-      expect(r.steps, `${region} ${r.seed}: ${r.steps} bước > ${SAFE_NEAR_EXIT_MAX_STEPS}`).toBeLessThanOrEqual(SAFE_NEAR_EXIT_MAX_STEPS);
+      expect(r.steps, `${region} ${r.seed}: ${r.steps} bước > ${max}`).toBeLessThanOrEqual(max);
     }
   };
 
   it(`h1–h3: BFS ô exit → trạm an toàn gần nhất ≤ ${SAFE_NEAR_EXIT_MAX_STEPS} bước (PD-457 TẠM, phương án B)`, () => {
     console.log(`${tc} ${region} · ngưỡng ${SAFE_NEAR_EXIT_MAX_STEPS}\n` + rows.map((r) => `  ${r.seed.padEnd(5)} ${r.steps}`).join('\n'));
-    check(rows.slice(0, 3));
+    check(rows.slice(0, 3), SAFE_NEAR_EXIT_MAX_STEPS);
   });
 
-  // Hạt giống thêm: Đầm có z3m8 = 40, r88d = 34 bước > 30 (đo 14/12, Hank) → `it.fails` = lỗi nghi ngờ (BUG?) chờ PO/Dev;
-  // khi bộ sinh đặt trạm gần cổng hơn thì ca này đỏ → đổi thành `it`.
-  (region === 'mist_swamp' ? it.fails : it)(`${EXTRA_COUNT} hạt giống thêm: cùng ngưỡng ≤ ${SAFE_NEAR_EXIT_MAX_STEPS} bước`, () => {
-    check(rows.slice(3));
+  // Hạt giống thêm: Mỏ ≤ 30; Đầm ≤ 40 (PD-461 — z3m8 = 40, r88d = 34 đo 14/12). Hạt giống mới > 40 → mở BUG mới.
+  const extraMax = region === 'mist_swamp' ? SAFE_NEAR_EXIT_MAX_STEPS_EXTRA_SWAMP : SAFE_NEAR_EXIT_MAX_STEPS;
+  it(`${EXTRA_COUNT} hạt giống thêm: ${region === 'mist_swamp' ? `ngưỡng ≤ ${extraMax} bước (PD-461)` : `cùng ngưỡng ≤ ${extraMax} bước`}`, () => {
+    check(rows.slice(3), extraMax);
   });
 
   it('số nền h1–h3 khớp đo tay của QA (P6B-HoVe §4) — cùng định nghĩa đo', () => {
