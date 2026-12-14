@@ -1,0 +1,120 @@
+// QA TẠM (Tiara QT-3): TC-PARTY-05-1 + 08-1 theo Docs/qa/SPEC-PARTY-05-08.md v1.00. Mỗi bước ghi Pass/Fail + số đo vào results.json; không ném lỗi giữa chừng.
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
+import { ALL_TUTORIALS, waitForMaze } from './helpers';
+
+const OUT = process.env.OUT || 'Docs/qa/evidence/party-05-1-station';
+const PROBE = !!process.env.PROBE;
+mkdirSync(OUT + '/shots', { recursive: true });
+let relay: LanServer;
+test.beforeAll(async () => { relay = await startLanServer({ port: 0, host: '127.0.0.1' }); });
+test.afterAll(async () => { await relay.close(); });
+
+interface Player { ctx: BrowserContext; page: Page; name: string; size: { width: number; height: number }; touch: boolean }
+const PARTY_CARDS = ['partyHelp', 'partyRevive'];
+type R = { id: string; res: 'Pass' | 'Fail'; info: unknown };
+const results: R[] = [];
+const rec = (id: string, ok: boolean, info: unknown) => { results.push({ id, res: ok ? 'Pass' : 'Fail', info }); console.log(`[${ok ? 'PASS' : 'FAIL'}] ${id}`, JSON.stringify(info)); writeFileSync(OUT + '/results.json', JSON.stringify({ load1: os.loadavg()[0], results }, null, 1)); };
+async function step(id: string, fn: () => Promise<{ ok: boolean; info: unknown }>) {
+  try { const r = await fn(); rec(id, r.ok, r.info); } catch (e) { rec(id, false, { error: String(e).slice(0, 300) }); }
+}
+
+async function newPlayer(browser: Browser, name: string, size: { width: number; height: number }, touch: boolean, cls?: string): Promise<Player> {
+  const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch, recordVideo: { dir: `${OUT}/raw-${name}`, size } });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => console.log('PAGEERROR', name, e.message));
+  await page.addInitScript((ids) => {
+    localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] }));
+    localStorage.setItem('mca.partyGuide.seen', '1');
+  }, [...ALL_TUTORIALS, ...PARTY_CARDS]);
+  await page.goto('/?res=1');
+  await page.getByTestId('register-name').fill(name);
+  if (cls) { await page.locator('.class-card', { hasText: cls }).click(); await page.getByTestId('start').click(); } else await page.keyboard.press('Enter');
+  await waitForMaze(page);
+  await page.goto(`/?res=1&lobby&lan=127.0.0.1:${relay.port}`);
+  await expect(page.getByTestId('lobby')).toBeVisible();
+  return { ctx, page, name, size, touch };
+}
+const tap = (p: Player, id: string) => (p.touch ? p.page.getByTestId(id).tap() : p.page.getByTestId(id).click());
+type PV = NonNullable<ReturnType<NonNullable<Window['__mca']>['party']>>;
+const view = (p: Player) => p.page.evaluate(() => window.__mca!.party()) as Promise<PV>;
+const sleep = (p: Player, ms: number) => p.page.waitForTimeout(ms);
+const alive = (p: Player) => p.page.evaluate(() => window.__mca!.maze()!.world.enemies.filter((e) => e.alive).length);
+const shot = (p: Player, n: string) => p.page.screenshot({ path: `${OUT}/shots/${p.name}-${n}.png` });
+
+test('PARTY-05-1 ca trạm đã/chưa tiêu: 3 cửa sổ Chrome', async ({ browser }) => {
+  test.setTimeout(600_000);
+  const load0 = os.loadavg()[0];
+  console.log('LOAD1 đầu', load0);
+  const A = await newPlayer(browser, 'Bơ', { width: 667, height: 375 }, true, 'Xạ thủ');
+  const B = await newPlayer(browser, 'Sữa', { width: 932, height: 430 }, true);
+  const C = await newPlayer(browser, 'Kem', { width: 1280, height: 720 }, false);
+  const all = [A, B, C];
+  await tap(A, 'lobby-create');
+  await expect(A.page.getByTestId('lobby-code')).toBeVisible();
+  const code = (await A.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
+  for (const p of [B, C]) { await p.page.getByTestId(`room-card-${code}`).click(); await expect(p.page.getByTestId('lobby-code')).toBeVisible(); }
+  for (const p of [B, C]) await tap(p, 'lobby-ready');
+  await expect(A.page.getByTestId('lobby-start')).toBeEnabled({ timeout: 30_000 });
+  await tap(A, 'lobby-start');
+  for (const p of all) await waitForMaze(p.page);
+  for (const p of all) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.party()!.time > 300, null, { timeout: 30_000 });
+  const v0 = await Promise.all(all.map(view));
+  console.log('LEVEL', v0[0]!.level, v0.map((v) => v.role + v.seat));
+  const info = await A.page.evaluate(() => {
+    const w = window.__mca!.maze()!.world;
+    return { doors: w.doors.map((d) => ({ id: d.id, tx: d.tx, ty: d.ty })), safes: w.safes.map((s) => ({ id: s.id, tx: s.tx, ty: s.ty })), keysOnGround: w.keysOnGround.length, enemies: w.enemies.filter((e) => e.alive).length, weapons: w.heroes.map((h) => h.weapon), cp: w.heroes.map((h) => h.checkpoint) };
+  });
+  console.log('INFO', JSON.stringify(info));
+  if (PROBE) { for (const p of all) await p.ctx.close(); return; }
+
+  await A.page.evaluate(() => window.__mca!.partyCalm());
+  const grp = await A.page.evaluate(() => { const h = window.__mca!.party()!.heroes[0]!; return { tx: Math.floor(h.x / 64), ty: Math.floor(h.y / 64) }; });
+  const plain = await A.page.evaluate((g) => {
+    const w = window.__mca!.maze()!.world;
+    for (let r = 2; r < 12; r++) for (let dx = -r; dx <= r; dx++) for (const dy of [-r, r]) {
+      const tx = g.tx + dx, ty = g.ty + dy;
+      if (w.grid.get(tx, ty) === 0 && w.safes.every((s) => Math.hypot(s.tx - tx, s.ty - ty) >= 2)) return { tx, ty };
+    }
+    return null;
+  }, grp) as { tx: number; ty: number };
+  for (const s of [0, 1, 2]) await A.page.evaluate((a) => window.__mca!.partyMove(a.s, a.tx, a.ty), { s, tx: plain.tx, ty: plain.ty });
+  await sleep(A, 600);
+  // tự dậy: seat, trạm, hạ máu trước khi vào trạm (tiêu) hay không
+  async function autoRise(id: string, seat: number, safeIdx: number, consume: boolean) {
+    await step(id, async () => {
+      const sf = await A.page.evaluate((i) => { const w = window.__mca!.maze()!.world; const s = w.safes[i]!; return { id: s.id, tx: s.tx, ty: s.ty }; }, safeIdx);
+      const key = seat === 0 ? sf.id : `${sf.id}#${seat}`;
+      await A.page.evaluate((a) => { const w = window.__mca!.maze()!.world; w.usedSafes.delete(a.key); for (const h of w.heroes) h.lastSafeId = ''; }, { key });
+      if (consume) await A.page.evaluate((a) => window.__mca!.partyHurt(a.seat, 0.3), { seat });
+      await A.page.evaluate((a) => window.__mca!.partyMove(a.seat, a.tx, a.ty), { seat, tx: sf.tx, ty: sf.ty });
+      await sleep(A, 900);
+      const cp = await A.page.evaluate((a) => { const c = window.__mca!.maze()!.world.heroes[a.seat]!.checkpoint; return { x: Math.round(c.x), y: Math.round(c.y) }; }, { seat });
+      await A.page.evaluate((a) => window.__mca!.partyMove(a.seat, a.tx, a.ty), { seat, tx: plain.tx, ty: plain.ty });
+      await sleep(A, 600);
+      const pre = await A.page.evaluate((a) => { const w = window.__mca!.maze()!.world; const h = w.heroes[a.seat]!; return { hp: h.hp, maxHp: h.maxHp, hpPct: Math.round(h.hp / h.maxHp * 100), usedKey: w.usedSafes.has(a.key) }; }, { seat, key });
+      const fall = (await view(A)).heroes[seat]!;
+      const tSim0 = await A.page.evaluate((a) => { window.__mca!.partyDown(a.seat); const w = window.__mca!.maze()!.world; w.heroes[a.seat]!.downedUntil = w.time + 12000; return w.time; }, { seat });
+      for (const p of all) await p.page.waitForFunction((s) => window.__mca!.party()!.heroes[s]!.state === 'down', seat, { timeout: 10_000 });
+      await shot(A, id + '-down');
+      await A.page.waitForFunction((s) => window.__mca!.party()!.heroes[s]!.state !== 'down', seat, { timeout: 25_000, polling: 100 });
+      const simMs = (await view(A)).time - tSim0;
+      await sleep(A, 500);
+      const vs = await Promise.all(all.map(view));
+      const h = vs.map((v) => v.heroes[seat]!);
+      const ratio = h.map((x) => x.hp / x.maxHp);
+      const hp = h.map((x) => Math.round(x.hp));
+      const atCp = h.map((x) => Math.round(Math.hypot(x.x - cp.x, x.y - cp.y)));
+      const usedAfter = await A.page.evaluate((a) => window.__mca!.maze()!.world.usedSafes.has(a.key), { key });
+      await shot(A, id + '-up-host'); await shot(C, id + '-up-C');
+      const want = consume ? 0.5 : 1;
+      return { ok: simMs >= 11500 && simMs <= 13500 && ratio.every((r) => Math.abs(r - want) <= 0.02) && atCp.every((d) => d < 40), info: { seat, trạm: sf.id, kỳVọng: want, hpTrướcKhiNgã: pre, simMs: Math.round(simMs), hpSauDậyMỗiMáy: hp, maxHp: h[0]!.maxHp, tỉLệ: ratio, khoảngCáchDấuAnToàn: atCp, usedTrướcKhiNgã: pre.usedKey, usedSauDậy: usedAfter, fall: { x: fall.x, y: fall.y } } };
+    });
+  }
+  await autoRise('CA1_trạm_đã_tiêu', 2, 1, true);
+  await autoRise('CA2_trạm_chưa_tiêu', 1, 2, false);
+  for (const p of all) await p.ctx.close();
+  expect(true).toBe(true);
+});
