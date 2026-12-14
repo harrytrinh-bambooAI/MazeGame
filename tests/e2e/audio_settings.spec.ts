@@ -8,8 +8,9 @@ for (const vp of [
   { width: 667, height: 375 },
   { width: 932, height: 430 },
 ]) {
-  test(`Cài đặt âm lượng 3 bus ở ${vp.width}×${vp.height}`, async ({ browser }) => {
-    const ctx = await browser.newContext({ baseURL: 'http://localhost:5258', viewport: vp, screen: vp, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  test(`Cài đặt âm lượng 3 bus ở ${vp.width}×${vp.height}`, async ({ browser, baseURL }) => {
+    // baseURL theo config đang chạy (không gắn cứng cổng của một agent).
+    const ctx = await browser.newContext({ baseURL, viewport: vp, screen: vp, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
     await ctx.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })), ALL_TUTORIALS);
     const page = await ctx.newPage();
     await page.goto('/?res=1');
