@@ -1,5 +1,5 @@
 # BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
-Phiên bản: v1.25 · 2026-12-14 · Mia (PO-1) BUG-A-08 Hoãn (PD-470); Anna (QT-2) BUG-A-08; June (QT-4) BUG-H-02; Sven (FE-4) fix/m4-qa-gaps; Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c, BUG-L6-01 Mason (FE-3); Will (FE-1); BUG-S4C-01, BUG-ESC-01 Hank (FE-2); S5-a/S5-c Sven (FE-4)
+Phiên bản: v1.26 · 2026-12-15 · Jarvis BUG-L2-01/02 Đã sửa; Mia (PO-1) BUG-A-08 Hoãn (PD-470); Anna (QT-2) BUG-A-08; June (QT-4) BUG-H-02; Sven (FE-4) fix/m4-qa-gaps; Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c, BUG-L6-01 Mason (FE-3); Will (FE-1); BUG-S4C-01, BUG-ESC-01 Hank (FE-2); S5-a/S5-c Sven (FE-4)
 
 Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
 
@@ -62,8 +62,8 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 
 | Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
 |---|---|---|---|---|---|---|
-| BUG-L2-01 | Medium | Lỗi code | Chuỗi 2 công tắc: giẫm 1 công tắc đã mở cửa, AC cần đủ 2 (mechanisms/crystal.ts mở nhóm ngay) | TC-M4MINE-02-2 (it.fails crystal.test.ts) | test tự động Lô 2 · Sven | Mở · Dev |
-| BUG-L2-02 | Medium | Lỗi code | Gạt lại công tắc không đóng cửa; mở cửa pha lê là vĩnh viễn | TC-M4MINE-02-3 (crystal.test.ts) | test tự động Lô 2 · Sven | Mở · Dev |
+| BUG-L2-01 | Medium | Lỗi code | Chuỗi 2 công tắc: giẫm 1 công tắc đã mở cửa, AC cần đủ 2 (mechanisms/crystal.ts mở nhóm ngay) | TC-M4MINE-02-2 (crystal.test.ts) | test tự động Lô 2 · Sven | Đã sửa (B15, PD-468; crystal.test 12/12) |
+| BUG-L2-02 | Medium | Lỗi code | Gạt lại công tắc không đóng cửa; mở cửa pha lê là vĩnh viễn | TC-M4MINE-02-3 (crystal.test.ts) | test tự động Lô 2 · Sven | Đã sửa (B15, PD-468; crystal.test 12/12) |
 | BUG-L2-03 | Low | Lệch AC | Còi/đèn xe mỏ báo trước 600 ms (CART_HORN_MS), AC 1 s: sửa game hay sửa AC | TC-M4MINE-03-4 (minecart.test.ts) | test tự động Lô 2 · Sven | Mở · cần PD |
 | BUG-L2-04 | Low | Chưa làm (US Dở) | Chưa có máy khoan địa danh 3×2, đèn mắt mỗi nhánh khác màu. US-M4MINE-07 đang Chưa | TC-M4MINE-07-1 (crystal.test.ts) | test tự động Lô 2 · Sven | Backlog US |
 | BUG-L2-05 | Low | Lỗi code | Quái đánh xa (Tinh Thể) vẫn đứng canh cửa pha lê ≤ 3 ô (seed grp-2), bộ sinh chưa có luật; độ khó Trung bình | TC-M4MINE-13-1 (crystal.test.ts) | test tự động Lô 2 · Sven | Đã sửa (S2-a, luật `gateShy`) · chờ QA |
@@ -164,6 +164,7 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.26 | 2026-12-15 | BUG-L2-01, L2-02 → Đã sửa (B15, PD-468; crystal.test 12/12 lúc 15/12 22:34) | Jarvis |
 | v1.25 | 2026-12-14 | BUG-A-08 → Hoãn – bản sau (PD-470) | Mia (PO-1) |
 | v1.24 | 2026-12-14 | +BUG-A-08 (TC-VIL-04-2, từ P6I-rerun.md) | Anna (QT-2) |
 | v1.23 | 2026-12-14 | BUG-H-02 đóng (PD-457 CHỐT B) | Mia (PO-1) |

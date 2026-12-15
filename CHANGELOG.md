@@ -3,6 +3,9 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.4.0] · 2026-12-15
+- Phát hành 0.4.0: chơi chung LAN ổn định hơn (chuyển quyền chủ phòng, emote, Thẻ Đội), xe mỏ tốc hành, nhạc và tranh cảnh kết 4 vùng mới, đèn lồng, cửa pha lê Mỏ; bảng lỗi ghi 2 lỗi công tắc Mỏ đã sửa.
 - Gộp lô B16 (sửa kiểm tự động sau lô B14, cổng riêng cho bài kiểm giao diện, emote + Thẻ Đội khi chơi chung, bước "Giúp bạn" xác định): kiểm tích hợp đều đạt (chơi chung LAN đạt 2 lần liên tiếp, chơi offline đạt), kịch bản kiểm cố định không đổi.
 - Kiểm tự động chơi chung: bước "Giúp bạn" luôn chọn đúng bạn cần hồi (trước khi thử, cả đội được hồi đầy và không bị quái đánh 3 giây), hết lỗi đỏ ngẫu nhiên khi màn có bạn khác đang yếu máu hơn.
 - Sảnh chơi cùng: đóng Thẻ Đội thì con trỏ bàn phím về lại nút vừa bấm; sảnh không giật con trỏ khi bé đã tự chuyển sang nút khác.

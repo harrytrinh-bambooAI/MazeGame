@@ -580,3 +580,10 @@ Thuần trang trí — không chỉ số, không chuỗi ngày, không bảng x�
 - **Quyết định tự chốt**: (1) pha lê = tăng tốc ngắn + đếm 💎 trang trí (không trừ giờ để đồng hồ luôn = tick thật, bóng ma khớp); (2) huy chương xe: 3★ ≤ 1,1× chuẩn, 2★ ≤ 1,3× (chuẩn = chạy không đụng đá, vì xe tự chạy nên thời gian sát chuẩn); (3) xe tự lăn sau 1,2 s nếu bé chưa bấm (đồng hồ chỉ tính từ lúc lăn); (4) chạm nhanh 2 lần = đổi 2 làn, giữ thì đổi tiếp khi vào hẳn làn; (5) màn sáng toàn bộ (không sương) để thấy đá trước; (6) cụm đá không bao giờ chắn cả 3 làn; (7) chỉ vùng Mỏ Pha Lê.
 - Kiểm: test mới `src/sim/raceCart.test.ts` (8), E2E `tests/e2e/raceCart.spec.ts` bằng `playwright.p3a.config.ts` (cổng 5222, ảnh `test-results-p3a/shots/`).
 - **Cần máy thật**: độ nhanh xe (300 px/s) với bé 5 tuổi — chỉnh `CART` trong `cartrun.ts`; cảm giác nút ▲▼ 76 px khi cầm ngang; camera lệch trái có đủ nhìn trước ở 667 px; rung khi đụng đá có khó chịu không.
+
+## Chuẩn bị phát hành 0.4.0 · 2026-12-15
+- Gồm: B13–B16 trên `integrate/0.4.0` (LAN chuyển quyền chủ phòng + chờ khi chủ phòng ẩn app, emote + Thẻ Đội, xe mỏ tốc hành, M4 vùng 2–5, nhạc/tranh cảnh kết, đèn lồng, cửa pha lê Mỏ, test tự động + US/AC/TC). Chi tiết: CHANGELOG mục 0.4.0.
+- Kiểm: boundaries OK, build + `release:check` OK (dist 57,8 MB, lõi 4,8 MB), golden n=1 35/35, `crystal.test` 12/12; kiểm tích hợp B16 (caa6267): lan_party 2/2, offline 2/2, vitest 144/144.
+- Soát lại: 3 lỗi xe mỏ P4 (Mục tiêu, đồng hồ, camera) đã sửa ở 24d8049; BUG-L2-01/02 đã sửa ở B15 (PD-468).
+- Chưa làm: tag `v0.4.0` + push tag (tạo GitHub Release) và gộp PR #1 vào `main` — chờ Harry.
+- Còn mở (không chặn): lỗi Low/chờ PD trong `Docs/qa/BUGS.md`; LAN đổi host mất đạn đang bay, quái quên hồi chiêu, host mới chưa ghi nhật ký (MULTIPLAYER §12); thử máy thật.
