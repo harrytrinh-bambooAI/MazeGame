@@ -78,6 +78,9 @@ export class Hero {
   attackBufferedAt = -Infinity;
   iframesUntil = 0;
   knock = { vx: 0, vy: 0, until: 0 };
+  /** US-VIS-05 Đèn lồng: cộng thêm số ô tầm nhìn tới hạn `visionBonusUntil` (ms thời gian sim). Không dùng món → 0, sim không đổi. */
+  visionBonus = 0;
+  visionBonusUntil = 0;
   downAt = 0;
   /** Quãng đường chạy tích lũy — phát âm bước chân. */
   stride = 0;

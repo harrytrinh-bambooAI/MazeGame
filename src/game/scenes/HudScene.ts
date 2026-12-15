@@ -4,11 +4,15 @@
 // HUD vẽ trong "không gian HUD" W×H = (rộng logic / K) × (720 / K), camera zoom ZOOM×K → chữ to lên mà không đổi code vẽ.
 // Vùng an toàn (tai thỏ/Dynamic Island/lỗ camera/thanh home, `safeArea()`): đổi sang đơn vị HUD rồi dời mép các khung
 // (L/R/T = mép trái/phải/trên, B = phần đáy bị che). Máy tính (vùng an toàn 0) giữ y nguyên 20/20/18/0.
+import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
 import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
+import { mapSpecials, paintMapPixels } from '../view/minimapPixels';
+import { quickObjective, raceKindOf } from '@/domain/race';
+import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { touchActive, onTouchDetected } from '@/app/touch';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { frameSource } from '../assets/AssetLoader';
@@ -17,6 +21,18 @@ import { HUD_SHORTCUTS } from '../input/actions';
 import { COLORS, FONT, FONT_TITLE, LAYOUT_EVENT, RES, VIEW_H, ZOOM, layout } from '../config';
 import { CLASS_GLYPH, SEAT_COLORS } from '../view/partyMarks';
 import type { MazeScene } from './MazeScene';
+
+/** Màn đua cố định (không tính "Nhanh" — đó là mê cung thật, vẫn cần mục tiêu tìm cổng). */
+const isRaceTrack = (levelId: string) => {
+  const k = raceKindOf(levelId);
+  return k === 'race' || k === 'trap' || k === 'cart';
+};
+/** Mục tiêu ngắn trong màn đua (icon trước). */
+/** Mục tiêu riêng của màn đua (hook test `mapDump().objective` dùng chung). */
+export function raceObjective(levelId: string): string | null {
+  const k = raceKindOf(levelId);
+  return k === 'cart' ? '🛤️ Né đá → 🏁' : k === 'trap' ? '⚡ Canh nhịp → 🏁' : k === 'race' ? '🏁 Về đích' : null;
+}
 
 interface HudData {
   app: App;
@@ -31,6 +47,7 @@ const PROMPT: Record<string, string> = {
   bgap: 'Cầu gãy — tìm bộ phận cầu phát sáng ở nhánh khác',
   bgap_fix: 'Nhấn E · lắp bộ phận, sửa cầu',
   lmirror: 'Nhấn E · xoay gương 90° (dẫn tia tới bộ thu lục giác)',
+  lmreset: 'Nhấn E · đặt lại gương về hướng đầu (cửa nắng đóng lại)',
   mlamp: 'Nhấn E · bật đèn xua sương',
   hlever: 'Nhấn E · gạt cần tắt búa piston',
   rlever: 'Nhấn E · gạt cần, phòng xoay quay 90°',
@@ -38,10 +55,11 @@ const PROMPT: Record<string, string> = {
   mcart: 'Nhấn E · đẩy xe mỏ (đứng sát xe = ngồi lên)',
   mswitch: 'Nhấn E · đổi bộ ghi (đèn cam = nhánh xe sẽ đi)',
   mreset: 'Nhấn E · đưa xe mỏ về đầu ray',
+  crate: 'Nhấn E · đẩy hộp lên băng chuyền (hộp đè công tắc mở cửa)',
 };
 
 /** Nhãn ngắn trên nút E cảm ứng theo loại vật tương tác. */
-const E_LABEL: Record<string, string> = { chest: 'Mở', door: 'Mở', exit: 'Ra', npc: 'Nói', hlever: 'Gạt', rlever: 'Gạt', mswitch: 'Gạt', mcart: 'Đẩy', lmirror: 'Xoay', rotor: 'Xoay', bgap_fix: 'Lắp' };
+const E_LABEL: Record<string, string> = { chest: 'Mở', door: 'Mở', exit: 'Ra', npc: 'Nói', hlever: 'Gạt', rlever: 'Gạt', mswitch: 'Gạt', mcart: 'Đẩy', crate: 'Đẩy', lmirror: 'Xoay', lmreset: 'Đặt lại', rotor: 'Xoay', bgap_fix: 'Lắp' };
 
 const HINT_MSG = ['Đã tắt gợi ý.', 'Gợi ý 1: nhắc mục tiêu.', 'Gợi ý 2: đánh dấu nơi cần tới trên bản đồ nhỏ.', 'Gợi ý 3: mũi tên chỉ hướng đi.'];
 
@@ -83,12 +101,18 @@ export class HudScene extends Phaser.Scene {
     scale: number;
     version: number;
     dot: Phaser.GameObjects.Arc;
+    /** Thành Cổ (US-M4GEAR-08): lớp chớp vàng đoạn tường vừa đổi chỗ, nằm trên ảnh bản đồ, dưới chấm nhân vật. */
+    flash?: Phaser.GameObjects.Graphics;
+    /** Số ô đang có màu (= ô đã khám phá). */
+    drawn: number;
   };
   /** Bản đồ lớn (chạm bản đồ nhỏ / phím M) — mô phỏng dừng khi mở. */
   private bigMap: { layer: Phaser.GameObjects.Container; img: { x: number; y: number }; dot: Phaser.GameObjects.Arc; goal: Phaser.GameObjects.Graphics; scale: number } | null = null;
   private clockIcon!: Phaser.GameObjects.Graphics;
   private bossBar?: { g: Phaser.GameObjects.Graphics; name: Phaser.GameObjects.Text; tip: Phaser.GameObjects.Text };
   private clockText!: Phaser.GameObjects.Text;
+  /** US-VIS-05: huy hiệu 🏮 + giây còn lại khi đèn lồng đang sáng (cùng hàng đồng hồ ngày/đêm). */
+  private lanternText!: Phaser.GameObjects.Text;
   /** Không gian HUD (đơn vị vẽ) — xem chú thích đầu file. */
   private W = 1280;
   private H = 720;
@@ -305,6 +329,7 @@ export class HudScene extends Phaser.Scene {
     // Đồng hồ ngày/đêm + bản đồ nhỏ (dưới khung mục tiêu; màn nhỏ: bản đồ sang trái, dưới khung trạng thái).
     this.clockIcon = this.add.graphics();
     this.clockText = this.text(this.compact ? ox + 40 : W - R - 280, T + 84, 15, '#C9C6E0');
+    this.lanternText = this.text(0, T + 84, 15, '#FFD27F');
     this.buildMinimap();
     if (this.maze.world.boss) {
       this.bossBar = {
@@ -380,7 +405,12 @@ export class HudScene extends Phaser.Scene {
         t.flag[i]!.setText(o.removed ? '📡' : o.state === 'down' ? '💤' : '').setPosition(bx + bw * 0.5, y0 + 14);
       });
     }
-    this.netText?.setVisible(this.maze.netState() !== 'ok');
+    const net = this.maze.netState();
+    // Chờ chủ phòng (ẩn trang / iOS đóng băng): ⏸👑 thay cho 📡 — icon, không chữ.
+    const netGlyph = net === 'wait' ? '⏸👑' : '📡';
+    if (this.netText && this.netText.text !== netGlyph) this.netText.setText(netGlyph);
+    this.netText?.setVisible(net !== 'ok');
+    this.netText?.setData('net', net);
     // Nút Giúp: sáng khi có bạn trong tầm thiếu máu + còn bình + hết hồi chiêu; xám kèm biểu tượng lý do.
     if (this.touchOn) {
       let glyph = '🤝';
@@ -424,6 +454,16 @@ export class HudScene extends Phaser.Scene {
     return !!this.bigMap;
   }
 
+  /** Hook test US-MAZE-05: số ô bản đồ đang có màu (= số ô đã khám phá) và cỡ nút mở (CSS px). */
+  get mapInfo() {
+    const m = this.mini;
+    if (!m) return null;
+    const v = this.maze.world.vision;
+    let explored = 0;
+    for (let i = 0; i < v.explored.length; i++) explored += v.explored[i]! ? 1 : 0;
+    return { drawn: m.drawn, explored, total: v.explored.length, button: this.toCss(m.bg.x, m.bg.y, m.bg.width, m.bg.height) };
+  }
+
   /** Bản đồ lớn: chạm bản đồ nhỏ / phím M mở; chạm bất kỳ / M đóng. Mở thì mô phỏng dừng. */
   toggleMap(on = !this.bigMap) {
     if (on === !!this.bigMap) return;
@@ -432,6 +472,7 @@ export class HudScene extends Phaser.Scene {
     if (!on) {
       this.bigMap!.layer.destroy();
       this.bigMap = null;
+      this.maze.mapCloser = null;
       this.maze.setMapPause(false);
       this.touchUi?.setMapOpen(false);
       return;
@@ -460,9 +501,10 @@ export class HudScene extends Phaser.Scene {
     const goal = this.add.graphics();
     const dot = this.add.circle(0, 0, Math.max(5, scale * 0.6), 0xffffff).setStrokeStyle(3, 0x14122b);
     const title = this.text(cx, y - 34, 20, '#2DE2FF', true).setOrigin(0.5).setText('BẢN ĐỒ');
-    const close = this.text(cx, Math.min(H - this.ins.b - 14, y + mh + 26), 15, '#C9C6E0').setOrigin(0.5).setText(this.touchOn ? 'Chạm để đóng · trò chơi đang dừng' : 'M / chạm để đóng · trò chơi đang dừng');
+    const close = this.text(cx, Math.min(H - this.ins.b - 14, y + mh + 26), 15, '#C9C6E0').setOrigin(0.5).setText(this.touchOn ? 'Chạm để đóng · trò chơi đang dừng' : 'M / Esc / chạm để đóng · trò chơi đang dừng');
     const layer = this.add.container(0, 0, [dim, frame, tiles, goal, dot, title, close]).setDepth(1000);
     this.bigMap = { layer, img, dot, goal, scale };
+    this.maze.mapCloser = () => this.toggleMap(false);
     this.maze.setMapPause(true);
     this.touchUi?.setMapOpen(true);
     this.updateBigMap();
@@ -485,6 +527,7 @@ export class HudScene extends Phaser.Scene {
       { id: 'objective', r: this.toCss(this.objPanel.x - this.objPanel.width, this.objPanel.y, this.objPanel.width, this.objPanel.height) },
     ];
     if (this.mini) out.push({ id: 'minimap', r: this.toCss(this.mini.bg.x, this.mini.bg.y, this.mini.bg.width, this.mini.bg.height) });
+    if (this.lanternText.text) out.push({ id: 'lantern', r: this.toCss(this.lanternText.x, this.lanternText.y, this.lanternText.width, this.lanternText.height) });
     if (this.clockText.text) out.push({ id: 'clock', r: this.toCss(this.clockText.x - 28, this.clockText.y, this.clockText.width + 28, this.clockText.height) });
     if (this.bossBar?.g.visible) {
       const b = this.bossBarBox;
@@ -543,6 +586,15 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
+  /** US-VIS-05: nút 🏮 cảm ứng — đèn đang sáng thì bỏ qua (chạm hai lần không tốn thêm đèn), đang gửi lệnh thì chờ. */
+  private lanternBusy = false;
+  private quickLantern() {
+    const w = this.maze.world;
+    if (this.lanternBusy || !w || w.lanternActive(w.hero)) return;
+    this.lanternBusy = true;
+    void this.app.useInMaze('lantern').finally(() => (this.lanternBusy = false));
+  }
+
   /** Tạo lớp nút cảm ứng sớm (trước bản đồ nhỏ) để HUD biết chỗ các nút. */
   private createTouch() {
     const input = this.maze.input2;
@@ -559,6 +611,7 @@ export class HudScene extends Phaser.Scene {
         onMapClose: () => this.toggleMap(false),
         onObjective: () => this.toggleObjective(),
         onHelp: () => this.maze.useHelp(),
+        onLantern: () => this.quickLantern(),
       },
       host,
     );
@@ -610,9 +663,26 @@ export class HudScene extends Phaser.Scene {
     bg.setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.toggleMap(true));
     const img = this.add.image(x, y, key).setOrigin(0).setDisplaySize(gw * scale, gh * scale);
     tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    const flash = w.level.regionId === 'gear_citadel' ? this.add.graphics() : undefined;
     const dot = this.add.circle(0, 0, Math.max(3, scale), 0xffffff).setStrokeStyle(2, 0x14122b);
-    this.mini = { tex, key, img, bg, data: tex.context.createImageData(gw, gh), scale, version: -1, dot };
+    this.mini = { tex, key, img, bg, data: tex.context.createImageData(gw, gh), scale, version: -1, dot, flash, drawn: 0 };
+    // US-MAZE-05: icon bản đồ ở góc (cả khung bản đồ nhỏ ≥ 44 px là nút mở).
+    this.add.text(x - 4, y - 4, '🗺', { fontFamily: FONT, fontSize: '16px' }).setOrigin(0).setAlpha(0.9);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => tex.destroy());
+  }
+
+  /** US-M4GEAR-08: đoạn tường vừa đổi chỗ chớp vàng `#FFD23F` 2,0 s kèm viền dày (không chỉ dựa màu); giảm chuyển động: vàng đặc. */
+  private drawWallFlash(g: Phaser.GameObjects.Graphics, img: { x: number; y: number }, scale: number) {
+    g.clear();
+    const list = this.maze.gearView?.minimapFlashes() ?? [];
+    const pad = Math.max(2, Math.round(scale / 2));
+    for (const f of list) {
+      if (!f.on) continue;
+      const x = img.x + f.tx * scale;
+      const y = img.y + f.ty * scale;
+      g.fillStyle(GEAR_LIGHTS.flashColor, 1).fillRect(x, y, scale, scale);
+      g.lineStyle(pad, GEAR_LIGHTS.flashColor, 1).strokeRect(x - pad / 2, y - pad / 2, scale + pad, scale + pad);
+    }
   }
 
   private updateMinimap() {
@@ -621,6 +691,7 @@ export class HudScene extends Phaser.Scene {
     if (!m || !w) return;
     const h = w.hero;
     m.dot.setPosition(m.img.x + (h.pos.x / 64) * m.scale, m.img.y + (h.pos.y / 64) * m.scale);
+    if (m.flash) this.drawWallFlash(m.flash, m.img, m.scale);
     if (this.maze.party) {
       // Bạn đồng đội trên bản đồ nhỏ: chấm theo màu chỗ (hợp tầm nhìn của cả đội).
       const others = w.heroes.filter((o) => o !== h);
@@ -633,25 +704,9 @@ export class HudScene extends Phaser.Scene {
     const stamp = v.version * 1000 + w.questDone.size;
     if (stamp === m.version) return;
     m.version = stamp;
-    const px = m.data.data;
-    const special = new Map<number, number[]>();
-    for (const s of w.safes) special.set(s.ty * w.grid.w + s.tx, [45, 226, 255]);
-    for (const s of w.exits) special.set(s.ty * w.grid.w + s.tx, [155, 255, 60]);
+    const questTiles = w.level.spawns.filter((s) => s.questId && s.kind !== 'enemy' && !w.questDone.has(s.id) && w.quests.some((q) => q.id === s.questId && q.step !== 'Hoàn thành!'));
     // Mục tiêu nhiệm vụ chưa làm (đã khám phá ô đó) hiện chấm vàng.
-    for (const s of w.level.spawns) if (s.questId && s.kind !== 'enemy' && !w.questDone.has(s.id) && w.quests.some((q) => q.id === s.questId && q.step !== 'Hoàn thành!')) special.set(s.ty * w.grid.w + s.tx, [255, 210, 63]);
-    for (let i = 0; i < v.explored.length; i++) {
-      const o = i * 4;
-      if (!v.explored[i]) {
-        px[o + 3] = 0;
-        continue;
-      }
-      const t = w.grid.tiles[i]!;
-      const c = special.get(i) ?? (t === Tile.Wall ? [70, 110, 80] : t === Tile.Door ? [255, 122, 26] : [22, 36, 26]);
-      px[o] = c[0]!;
-      px[o + 1] = c[1]!;
-      px[o + 2] = c[2]!;
-      px[o + 3] = v.visible[i] || t !== Tile.Floor ? 255 : 200;
-    }
+    m.drawn = paintMapPixels(m.data.data, w.grid.tiles, v, mapSpecials(w.grid.w, w.safes, w.exits, questTiles));
     m.tex.context.putImageData(m.data, 0, 0);
     m.tex.refresh();
     m.tex.setFilter(Phaser.Textures.FilterMode.NEAREST); // refresh tải lại texture → giữ ô vuông sắc nét
@@ -738,7 +793,9 @@ export class HudScene extends Phaser.Scene {
     const g = this.clockIcon.clear();
     const cx = this.compact ? this.objPanel.x - this.objPanel.width + 22 : this.W - this.R - 298;
     const cy = this.clockY;
-    if (!w.hasDayNight) {
+    // Màn đua (🏁 / ⚡ / 🛤️) không cần ngày/đêm — đồng hồ đua ở lớp DOM.
+    // ⏱ Nhanh có đồng hồ 3 phút riêng → không hiện thêm đồng hồ ngày/đêm (BUG-J-04: một đồng hồ).
+    if (!w.hasDayNight || isRaceTrack(w.level.id) || raceKindOf(w.level.id) === 'quick') {
       this.clockText.setText('');
       return;
     }
@@ -757,6 +814,25 @@ export class HudScene extends Phaser.Scene {
     const label =
       c.phase === 'dusk' ? `Trời tối dần · tầm nhìn thu hẹp` : c.phase === 'dawn' ? `Trời sáng dần · tầm nhìn rộng ra` : c.phase === 'night' ? `Đêm · trời sáng sau ${mmss}` : c.nightSoon ? `Sắp tối · ${mmss}` : `Ngày · còn ${mmss}`;
     this.clockText.setText(label);
+  }
+
+  /** US-VIS-05: 🏮 + giây còn lại khi đèn lồng sáng; ngay sau chữ đồng hồ (màn không có đồng hồ: đứng chỗ đồng hồ). */
+  private updateLantern() {
+    const w = this.maze.world;
+    const h = w.hero;
+    if (!w.lanternActive(h)) {
+      if (this.lanternText.text) this.lanternText.setText('');
+      return;
+    }
+    const s = Math.ceil((h.visionBonusUntil - w.time) / 1000);
+    this.lanternText.setText(`🏮 ${s}s`);
+    const x = this.clockText.text ? this.clockText.x + this.clockText.width + 12 : this.clockText.x - 28;
+    this.lanternText.setPosition(x, this.clockText.y);
+  }
+
+  /** Huy hiệu đèn lồng đang hiện (QA/e2e). */
+  lanternBadge(): string {
+    return this.lanternText?.text ?? '';
   }
 
   private updateSkillSlots() {
@@ -921,20 +997,23 @@ export class HudScene extends Phaser.Scene {
     this.updateSkillSlots();
     if (this.maze.party) this.updateParty();
 
-    const lines = [`▸ ${w.mainObjective()}`];
+    const quick = raceKindOf(w.level.id) === 'quick';
+    const locked = quick ? w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door).length : 0;
+    const lines = [`▸ ${raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : w.mainObjective())}`];
     let lastStory = '';
     for (const q of w.quests) {
       const done = q.step === 'Hoàn thành!';
       const group = q.storyId ?? q.group?.id;
       if (group) {
         // Nhiệm vụ cốt truyện / hợp đồng nhiều bước: tên một lần, mỗi bước một dòng (bước khóa hiện mờ bằng dấu ▫).
+        const kt = (t: string) => questKeyText(t, q.group?.templateId, w.level.regionId);
         if (group !== lastStory) {
           lastStory = group;
-          lines.push(`${q.storyId ? '★' : '◆'} ${q.name}`);
+          lines.push(`${q.storyId ? '★' : '◆'} ${kt(q.name)}`);
         }
         const locked = !done && !!q.after?.some((id) => w.quests.find((x) => x.id === id)?.step !== 'Hoàn thành!');
         const n = q.target > 1 ? ` · ${Math.min(q.progress, q.target)}/${q.target}` : '';
-        lines.push(`  ${done ? '✓' : locked ? '▫' : '◇'} ${q.templateId === 'st_chest' && q.revealed && !done ? 'Mở rương kho báu' : q.goal}${done ? '' : n}`);
+        lines.push(`  ${done ? '✓' : locked ? '▫' : '◇'} ${q.templateId === 'st_chest' && q.revealed && !done ? 'Mở rương kho báu' : kt(q.goal)}${done ? '' : n}`);
         continue;
       }
       const prog = q.templateId === 'treasure' && q.revealed ? q.step : `${q.goal} · ${Math.min(q.progress, q.target)}/${q.target}`;
@@ -972,13 +1051,14 @@ export class HudScene extends Phaser.Scene {
 
     this.updateMinimap();
     this.updateClock();
+    this.updateLantern();
     this.updateBossBar();
 
     const near = h.state !== 'down' ? w.nearbyInteractable() : null;
     const LABELLED: Record<string, string> = { beacon: '', rotor: 'Xoay một nấc · ', node: 'Bật số ', spawner: 'Đóng cổng · ', anchor: 'Bật điểm neo · ' };
     const lab = near && near.kind in LABELLED ? `Nhấn E · ${LABELLED[near.kind]}${near.kind === 'node' ? `${near.spawn.data?.['order'] ?? ''} · ` : ''}${near.spawn.data?.['label'] ?? 'Tương tác'}` : '';
     let prompt = near ? (PROMPT[near.kind] ?? lab) : '';
-    if (near?.kind === 'door' && h.keys === 0) prompt = 'Cửa khóa — cần chìa khóa hình lá';
+    if (near?.kind === 'door' && h.keys === 0) prompt = `Cửa khóa — cần ${regionKeyName(w.level.regionId)}`;
     if (this.touchOn) prompt = prompt.replace('Nhấn E', 'Chạm nút E');
     this.prompt.setVisible(!!prompt && !this.mapOpen).setText(prompt);
     this.placePrompt();
@@ -988,7 +1068,10 @@ export class HudScene extends Phaser.Scene {
     if (this.touchOn && this.time.now - this.potionAt > 400) {
       this.potionAt = this.time.now;
       const id = this.app.store.get().charId;
-      this.touchUi?.setPotionCount(id ? (this.app.service.view(id)?.stacks.get('use:hp_potion')?.qty ?? 0) : -1);
+      const stacks = id ? this.app.service.view(id)?.stacks : undefined;
+      this.touchUi?.setPotionCount(id ? (stacks?.get('use:hp_potion')?.qty ?? 0) : -1);
+      this.touchUi?.setLanternLit(w.lanternActive(h));
+      this.touchUi?.setLanternCount(this.app.canUseInMaze('lantern') ? (stacks?.get('use:lantern')?.qty ?? 0) : 0);
     }
 
     if (this.showPerf) {

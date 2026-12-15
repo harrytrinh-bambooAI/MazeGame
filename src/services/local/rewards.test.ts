@@ -279,3 +279,32 @@ describe('thưởng nhiệm vụ cốt truyện (Story/)', () => {
     expect(r.ok).toBe(false);
   });
 });
+
+describe('Lô 1 · rơi nguyên liệu vùng (Input 16.5)', () => {
+  it('TC-M4X-08-2: quái thường và tinh anh vùng 2–5 không bao giờ rơi Mảnh/Lõi vùng; chỉ boss rơi', async () => {
+    const content = getContent();
+    const { svc, charId } = await setup();
+    const regionMats = new Set<string>();
+    for (const m of content.materialsByRegion.values()) for (const x of [m.shard, m.core]) regionMats.add(`mat:${x.id}`);
+    expect(regionMats.size).toBeGreaterThanOrEqual(10);
+    const N = 60;
+    for (const r of content.regions.filter((x) => x.levelRange && x.index >= 2)) {
+      const enemies = [...content.enemies.values()].filter((e) => e.regionId === r.id);
+      expect(enemies.length, r.id).toBeGreaterThan(0);
+      for (const e of enemies)
+        for (let i = 0; i < N; i++) {
+          const out = await svc.dispatch<{ stacks: { key: string; qty: number }[] }>(
+            claim(charId, { kind: 'enemy', key: `${r.id}:${e.id}:${i}`, enemyId: e.id, level: r.levelRange![1], elite: i % 2 === 1 }),
+          );
+          if (!out.ok) throw new Error(out.error.message);
+          for (const s of out.value.stacks) expect(regionMats.has(s.key), `${e.id} rơi ${s.key}`).toBe(false);
+        }
+      // Đối chứng: boss của vùng thì rơi mảnh vùng.
+      const b = await svc.dispatch<{ stacks: { key: string; qty: number }[] }>(
+        claim(charId, { kind: 'boss', key: `${r.id}:boss`, bossId: r.bossId, regionId: r.id, level: r.levelRange![1] }),
+      );
+      if (!b.ok) throw new Error(b.error.message);
+      expect(b.value.stacks.some((s) => s.key === `mat:${content.materialsByRegion.get(r.id)!.shard.id}`)).toBe(true);
+    }
+  }, 60_000);
+});

@@ -1,0 +1,95 @@
+/* US-M4X-33 cảnh kết thúc tuyến chính: toàn màn, không cuộn (667×375 / 932×430), tôn trọng --sa-*. */
+.ending {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  background: #0b1030;
+}
+.end-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vh;
+  background: radial-gradient(ellipse at 50% 70%, var(--end-b, #fff4c2) 0%, var(--end-a, #222) 65%, #0b1030 100%);
+  animation: end-in 900ms ease-out both;
+}
+.end-slide.greet {
+  background: radial-gradient(ellipse at 50% 60%, #fff4c2 0%, #ffd23f 30%, #2d4a8a 75%, #0b1030 100%);
+}
+.end-slide.still {
+  animation: none;
+}
+.end-region {
+  position: absolute;
+  z-index: 1;
+  top: max(10px, var(--sa-t, 0px));
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: clamp(16px, 5vh, 26px);
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 2px 6px #0008;
+}
+/* Tranh 16:9 phủ kín màn (667×375 vừa khít; 932×430 cắt nhẹ trên/dưới), tâm tranh luôn ở giữa. */
+.end-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 177.78vh);
+  height: max(100vh, 56.25vw);
+  transform: translate(-50%, -50%);
+  background-repeat: no-repeat;
+}
+.end-dots {
+  position: absolute;
+  bottom: max(18px, var(--sa-b, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+.end-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff40;
+}
+.end-dots i.on {
+  background: #fff4c2;
+}
+/* Nút Bỏ qua: nền tối đặc + viền trắng + biểu tượng SVG trắng → rõ trên cả tranh sáng lẫn tối (icon/nền ~15:1). */
+.end-skip {
+  position: absolute;
+  z-index: 2;
+  right: max(12px, var(--sa-r, 0px));
+  bottom: max(12px, var(--sa-b, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  background: #141a44;
+  color: #fff;
+  box-shadow: 0 2px 8px #000a;
+  cursor: pointer;
+}
+.end-skip svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+}
+@keyframes end-in {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .end-slide { animation: none; }
+}

@@ -1,11 +1,25 @@
 // Vẽ băng chuyền: dải thép + mũi tên chạy theo hướng đẩy.
 import { TILE } from '@/sim/grid';
-import { CONVEYOR_ID } from '@/sim/mechanisms/conveyor';
+import { CONVEYOR_ID, type ConveyorInstance } from '@/sim/mechanisms/conveyor';
+import { crateShapes, doorAcross, doorShapes, plateShapes } from '../gearProps';
+import { paintShapes } from '../gearPaint';
 import { MechFrames } from './frames';
 import { registerMechView } from './registry';
 
-registerMechView(CONVEYOR_ID, (scene, world) => {
+registerMechView(CONVEYOR_ID, (scene, world, inst) => {
   const g = scene.add.graphics().setDepth(4);
+  // US-M4GEAR-06 (AC-06-3): hộp đồng, công tắc sàn nhấn/nhả, cửa ngõ cụt đóng/mở — hình thuần ở gearProps.ts (tĩnh, không lóe).
+  const box = scene.add.graphics().setDepth(6);
+  const ci = inst as unknown as ConveyorInstance;
+  const plates = world.level.spawns.filter((s) => s.kind === 'bplate');
+  const doors = world.level.spawns.filter((s) => s.kind === 'bdoor').map((d) => ({ d, across: doorAcross((x, y) => world.grid.isWall(x, y), d.tx, d.ty) }));
+  const mid = (tx: number) => tx * TILE + TILE / 2;
+  const drawBoxes = () => {
+    box.clear();
+    for (const p of plates) paintShapes(box, plateShapes(mid(p.tx), mid(p.ty), ci.open.has(String(p.data?.opens))));
+    for (const { d, across } of doors) paintShapes(box, doorShapes(mid(d.tx), mid(d.ty), ci.open.has(String(d.data?.blocks)), across));
+    for (const c of ci.crates) paintShapes(box, crateShapes(c.pos.x, c.pos.y));
+  };
   const belts = world.level.spawns.filter((s) => s.kind === 'conveyor');
   const F = new MechFrames(scene, world);
   // Khung băng chuyền cuộn theo trục x → xoay theo hướng đẩy.
@@ -17,6 +31,7 @@ registerMechView(CONVEYOR_ID, (scene, world) => {
   return {
     update(_alpha: number, now: number) {
       g.clear();
+      if (ci.crates.length) drawBoxes();
       if (imgs[0]) {
         for (const im of imgs) F.set(im, `conveyor_${Math.floor(now / 90) % 4}`);
         return;

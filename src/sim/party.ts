@@ -11,6 +11,24 @@ export function partyScaleRow(combat: CombatDef, n: number): PartyScaleRow {
   return combat.partyScale[String(Math.min(3, Math.max(1, Math.round(n)))) as '1' | '2' | '3'];
 }
 
+const scaleVer = new WeakMap<object, string>();
+/**
+ * Phiên bản bảng `partyScale` cho nhật ký/telemetry: băm FNV-1a 32 bit của bảng (đổi số nào cũng đổi phiên bản, không cần ai nhớ tăng tay).
+ * Dạng `ps-xxxxxxxx`.
+ */
+export function partyScaleVersion(combat: CombatDef): string {
+  const t = combat.partyScale;
+  let v = scaleVer.get(t);
+  if (!v) {
+    const s = JSON.stringify(t);
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+    v = `ps-${(h >>> 0).toString(16).padStart(8, '0')}`;
+    scaleVer.set(t, v);
+  }
+  return v;
+}
+
 /** Số chỗ tối đa trong đội. */
 export const MAX_PARTY = 3;
 

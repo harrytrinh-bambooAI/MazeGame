@@ -17,6 +17,8 @@ const BREATH_ARC = 50;
 const TAIL_RADIUS = 2.2 * TILE;
 const TAIL_ARC = 140;
 const VENT_MS = 2000;
+/** AC-M4CASTLE-16-1 (BUG-L7-01): nón hơi thở GIỮ 0,8 s sau lúc phun — bước vào nón lúc này vẫn trúng (sát thương theo thời gian, khoá bằng iframes). */
+const BREATH_HOLD_MS = 800;
 const DAYNIGHT_MS = 20_000;
 const DAYNIGHT_WARN_MS = 3000;
 const DIVE_RADIUS = 1.4 * TILE;
@@ -29,6 +31,7 @@ const BEAM_STEP_MS = 1000;
 const BEAM_WIDTH = 0.9 * TILE;
 const MIRROR_REACH = 1.6 * TILE;
 const FALL_MS = 4000;
+const PILLAR_LIGHT = 4;
 
 export class DragonBoss extends PatternBoss {
   private mirrors: Spawn[] | null = null;
@@ -41,6 +44,10 @@ export class DragonBoss extends PatternBoss {
   private beamAngle = 0;
   private beamSteps = 0;
   private breathDir: Vec = { x: 0, y: 1 };
+  /** Nón hơi thở còn cháy tới lúc này (GĐ1, trong lúc rồng cúi đầu xả nhiệt). */
+  private breathUntil = 0;
+  /** US-M4CASTLE-19: Đèn Trụ cuối (ngai) đã thắp lại sau thanh tẩy. */
+  private pillarLit = false;
   private tailDir: Vec = { x: 0, y: -1 };
   /** Lần vung đòn gần nhất đã tính, theo từng chỗ (đánh gương: bé nào đánh cạnh gương sáng cũng xoay được). */
   private lastAttackSeen: number[] = [];
@@ -80,6 +87,7 @@ export class DragonBoss extends PatternBoss {
   }
 
   protected override onPhase(w: World, phase: number) {
+    this.breathUntil = 0;
     if (phase === 2) this.dayNightStart = w.time;
     if (phase === 3) {
       // Về giữa ngai, đứng yên quay tia.
@@ -103,6 +111,34 @@ export class DragonBoss extends PatternBoss {
     super.onReset();
     this.diveLeft = 0;
     this.beamSteps = 0;
+    this.breathUntil = 0;
+  }
+
+  /** Đèn Trụ cuối ở ngai (ô lối thoát `X` của phòng). */
+  private pillar(w: World): Spawn | undefined {
+    return w.level.spawns.find((s) => s.kind === 'exit');
+  }
+
+  /** US-M4CASTLE-19 · thanh tẩy: rồng phục xuống cúi chào (clip defeat), mặt trời bừng (purifyTint), thắp lại Đèn Trụ cuối. */
+  protected override onDefeated(w: World) {
+    this.breathUntil = 0;
+    this.pillarLit = true;
+    const p = this.pillar(w);
+    const c = p ? center(p) : this.pos;
+    w.emit({ type: 'bossFx', fx: 'pillar_lit', x: c.x, y: c.y });
+  }
+
+  /** Nón hơi thở trúng ai đang đứng trong nón (cột đá chặn). */
+  private breathHit(w: World) {
+    for (const x of w.heroes) {
+      if (x.state === 'down') continue;
+      const dx = x.pos.x - this.pos.x;
+      const dy = x.pos.y - this.pos.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const inCone = (dx * this.breathDir.x + dy * this.breathDir.y) / d >= Math.cos(((BREATH_ARC / 2) * Math.PI) / 180);
+      // Cột đá chặn hơi thở: không nhìn thẳng thấy người chơi thì không trúng.
+      if (inCone && d <= BREATH_RADIUS + x.radius * 0.5 && w.grid.lineOfSight(this.pos.x, this.pos.y, x.pos.x, x.pos.y)) w.damageHero(this.atk, this.pos, 360, x);
+    }
   }
 
   private eBeamDir: Vec = { x: 1, y: 0 };
@@ -164,16 +200,20 @@ export class DragonBoss extends PatternBoss {
     const T = this.P.telegraphMs;
     const h = this.target(w).pos;
     if (mv === 'breath' || mv === 'tail') {
-      const behind = (h.x - this.pos.x) * this.facing.x + (h.y - this.pos.y) * this.facing.y < 0;
+      // BUG-L7-02: begin() đã quay về phía bé → xét "sau lưng" theo hướng TRƯỚC khi quay.
+      const f = this.facingBefore;
+      const behind = (h.x - this.pos.x) * f.x + (h.y - this.pos.y) * f.y < 0;
       if (mv === 'tail' && behind) {
-        this.tailDir = { x: -this.facing.x, y: -this.facing.y };
+        this.face(f.x, f.y); // rồng giữ hướng cũ, quật đuôi ra sau lưng
+        this.tailDir = { x: -f.x, y: -f.y };
         this.warn(w, { type: 'fan', from: { ...this.pos }, dir: { ...this.tailDir }, radius: TAIL_RADIUS, arcDeg: TAIL_ARC }, Math.max(800, T - 100));
         this.set('telegraph_tail', now, Math.max(800, T - 100));
         return true;
       }
       this.face(ux, uy);
       this.breathDir = { x: ux, y: uy };
-      this.warn(w, { type: 'fan', from: { ...this.pos }, dir: { ...this.breathDir }, radius: BREATH_RADIUS, arcDeg: BREATH_ARC }, Math.max(T, 1000));
+      // Vùng cam còn lại thêm 0,8 s (nón giữ) để bot/bé thấy chỗ vẫn cháy.
+      this.warn(w, { type: 'fan', from: { ...this.pos }, dir: { ...this.breathDir }, radius: BREATH_RADIUS, arcDeg: BREATH_ARC }, Math.max(T, 1000), BREATH_HOLD_MS);
       this.set('telegraph_breath', now, Math.max(T, 1000));
       return true;
     }
@@ -213,19 +253,14 @@ export class DragonBoss extends PatternBoss {
   protected override actCustom(w: World, _dt: number): boolean {
     const now = w.time;
     this.updateMirrors(w);
+    // Nón hơi thở còn giữ (0,8 s đầu lúc cúi đầu xả nhiệt): ai bước vào vẫn trúng.
+    if (this.state === 'open' && now < this.breathUntil) this.breathHit(w);
     switch (this.state) {
       case 'telegraph_breath':
         if (now >= this.stateUntil) {
-          for (const x of w.heroes) {
-            if (x.state === 'down') continue;
-            const dx = x.pos.x - this.pos.x;
-            const dy = x.pos.y - this.pos.y;
-            const d = Math.hypot(dx, dy) || 1;
-            const inCone = (dx * this.breathDir.x + dy * this.breathDir.y) / d >= Math.cos(((BREATH_ARC / 2) * Math.PI) / 180);
-            // Cột đá chặn hơi thở: không nhìn thẳng thấy người chơi thì không trúng.
-            if (inCone && d <= BREATH_RADIUS + x.radius * 0.5 && w.grid.lineOfSight(this.pos.x, this.pos.y, x.pos.x, x.pos.y)) w.damageHero(this.atk, this.pos, 360, x);
-          }
-          w.emit({ type: 'bossFx', fx: 'beam', x: this.pos.x, y: this.pos.y, dir: { ...this.breathDir }, radius: BREATH_RADIUS });
+          this.breathHit(w);
+          this.breathUntil = now + BREATH_HOLD_MS;
+          w.emit({ type: 'bossFx', fx: 'breath', x: this.pos.x, y: this.pos.y, dir: { ...this.breathDir }, radius: BREATH_RADIUS });
           this.set('open', now, VENT_MS); // cúi đầu xả nhiệt
         }
         return true;
@@ -346,15 +381,22 @@ export class DragonBoss extends PatternBoss {
     const out: BossProp[] = [];
     const next = this.phase >= 3 ? this.nextMirror(w) : null;
     const hintHard = this.beamSteps >= 2 * BEAM_STEPS;
+    // AC-M4CASTLE-18-3 (BUG-L7-04): sau 2 vòng tia, gương GẦN BÉ NHẤT cũng sáng (gợi ý), không chỉ gương kế tiếp trong tia.
+    const h = w.hero.pos;
+    const dist = (m: { tx: number; ty: number }) => Math.hypot(center(m).x - h.x, center(m).y - h.y);
+    const near = hintHard && this.phase >= 3 ? [...this.M(w)].sort((a, b) => dist(a) - dist(b))[0] ?? null : null;
     for (const m of this.M(w)) {
       const c = center(m);
       const turned = this.turned.has(m.id);
       // Gương xoay về rồng: mặt gương vuông góc hướng tới rồng.
       const a = turned ? this.angleTo(c) + Math.PI : this.angleTo(c) + Math.PI / 2;
-      out.push({ kind: 'mirror', x: c.x, y: c.y, on: m === next || (hintHard && m === next), dir: { x: Math.cos(a), y: Math.sin(a) }, p: turned ? 1 : 0 });
+      out.push({ kind: 'mirror', x: c.x, y: c.y, on: m === next || m === near, dir: { x: Math.cos(a), y: Math.sin(a) }, p: turned ? 1 : 0 });
     }
     const night = this.night(w);
     for (const n of this.N(w)) out.push({ kind: 'lamp', x: center(n).x, y: center(n).y, on: night, w: LAMP_LIGHT * TILE });
+    // Đèn Trụ cuối ở ngai: tắt suốt trận, thắp lại khi rồng được thanh tẩy.
+    const p = this.pillar(w);
+    if (p) out.push({ kind: 'lamp', x: center(p).x, y: center(p).y, on: this.pillarLit, w: PILLAR_LIGHT * TILE });
     return out;
   }
 

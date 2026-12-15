@@ -1,3 +1,6 @@
+// Thời lượng (đo 13/12, tải máy ~7): không treo, CHẬM ~15 phút cả tệp (48 ca tuần tự; Bot tìm đường ~95% thời gian):
+// Thành Cổ 16–32 s/ca, Lâu Đài 54–75 s/ca, vùng khác ≤ 9 s. Trần ngoài khi chạy QA nên ≥ 1200 s, hoặc lọc `-t "ở forest"`.
+// Mỗi ca có trần 25 phút sim (90 000 bước) nên luôn kết thúc; timeout 300 s của vitest không cắt được vòng lặp đồng bộ.
 // Hợp đồng ngẫu nhiên RQ01–RQ15 (Story bible v1.2 mục 10): mọi mẫu × độ khó × vùng của mẫu sinh được mê cung hợp lệ và bot làm xong.
 import { getContent, type QuestDifficulty } from '@/content';
 import { referenceHeroStats } from '@/domain/testing/heroes';
@@ -39,7 +42,9 @@ describe('hợp đồng ngẫu nhiên RQ01–RQ15', () => {
   const cases = content.quests.templates.flatMap((t) =>
     process.env['CONTRACTS_FULL'] ? t.regions.flatMap((r) => DIFFS.map((d) => [t.id, r, d] as const)) : DIFFS.map((d, i) => [t.id, t.regions[(i + t.type) % t.regions.length]!, d] as const),
   );
-  it.each(cases)('bot hoàn thành %s ở %s (%s)', (templateId, regionId, difficulty) => {
+  // BUG-ESC-01: Hộ tống Khó ở Lâu Đài — bot dẫn xe lên cầu tầng trên (xe chỉ đi sàn) rồi đứng chờ mãi. Bản đầy đủ 5 vùng × Khó/Rất khó: CONTRACTS_FULL=1.
+  const extra = [['escort', 'sun_moon_castle', 'hard'] as const].filter((c) => !cases.some((x) => x[0] === c[0] && x[1] === c[1] && x[2] === c[2]));
+  it.each([...cases, ...extra])('bot hoàn thành %s ở %s (%s)', (templateId, regionId, difficulty) => {
     const region = content.regionById.get(regionId)!;
     const lvl = region.levelRange![0];
     const r = resolveLevel(content, `gen:${regionId}:c-${templateId}-${difficulty}${encodeQuests([{ templateId, difficulty }])}`, lvl);

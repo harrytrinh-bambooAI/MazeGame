@@ -1,5 +1,5 @@
 // Kỷ lục + bóng ma màn ngắn (Đợt 2): chỉ trên máy, theo nhân vật; dữ liệu hỏng/cũ bị bỏ qua, không làm hỏng game.
-import { raceRecord, raceRecords, recordRaceFinish } from './raceStore';
+import { clearCartLane, queueCartLane, raceRecord, raceRecords, recordRaceFinish, takeCartLane } from './raceStore';
 
 const mem = new Map<string, string>();
 beforeEach(() => {
@@ -59,5 +59,44 @@ describe('raceStore', () => {
     const r = recordRaceFinish({ levelId: 'gen:forest:x', kind: 'race', charId: 'bo', ms: 1, parMs: 1 });
     expect(r.newBest).toBe(false);
     expect(mem.size).toBe(0);
+  });
+});
+
+describe('🛤️ Xe mỏ: hàng lệnh ▲▼ (lớp app)', () => {
+  let t = 10_000;
+  beforeEach(() => {
+    t += 10_000;
+    vi.spyOn(performance, 'now').mockImplementation(() => t);
+    clearCartLane();
+  });
+  afterEach(() => vi.restoreAllMocks());
+  const drain = () => {
+    const out: number[] = [];
+    for (let v = takeCartLane(); v !== undefined; v = takeCartLane()) out.push(v);
+    return out;
+  };
+
+  it('TC-RACE-07-16: bấm ▲ lúc Tạm dừng / mở bản đồ rồi tiếp tục → lệnh cũ hơn 300 ms bị bỏ, xe không tự nhảy làn', () => {
+    // Lúc chạy: bấm nhanh 2 lần = 2 lệnh (xen bước 0).
+    queueCartLane(-1);
+    queueCartLane(-1);
+    expect(drain()).toEqual([-1, 0, -1, 0]);
+    // Tạm dừng: bấm ▲ nhiều lần, game không lấy lệnh (sim đứng).
+    for (let i = 0; i < 5; i++) queueCartLane(-1);
+    t += 2_000; // mở lại sau 2 s
+    expect(takeCartLane()).toBeUndefined();
+    expect(drain()).toEqual([]);
+    // Còn trong 300 ms thì vẫn nhận; quá 300 ms thì bỏ cả hàng.
+    queueCartLane(1);
+    t += 299;
+    expect(takeCartLane()).toBe(1);
+    queueCartLane(1);
+    t += 301;
+    expect(takeCartLane()).toBeUndefined();
+    // Bấm mới sau khi tiếp tục chỉ còn lệnh mới, không kèm lệnh cũ.
+    queueCartLane(-1);
+    t += 400;
+    queueCartLane(1);
+    expect(drain()).toEqual([1, 0]);
   });
 });

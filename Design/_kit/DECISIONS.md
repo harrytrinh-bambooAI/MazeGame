@@ -141,3 +141,7 @@ Mục đánh dấu (*) = agent không đề xuất cụ thể, Claude chọn m�
 - Pháp sư nữ: tóc tím bạc `#E3C4FF` (bóng `#B58AE8`), hai lọn dài ôm mặt, bím kết ruy băng vàng, kẹp sao vàng; váy xòe viền vàng răng cưa + bùa sao, nơ hồng vàng ở eo (hướng ngang).
 - Chung: môi `#D63A6E`, má `#FF8DB5` 55%, mi dài; thân hẹp ~10% (trước 6%).
 - Nguồn code: `art/src/{guardian,ranger,mage}_f.mjs`; bảng `Design/02-nhan-vat/*/nu/*-female.dc.html` có mục "Cập nhật v2" ở đầu trang (ảnh sprite thật `*-female-v2.png`).
+
+## US/AC/TC + chơi chung + gacha (2026-12-13, Harry)
+- **COS-05 / FEATURES-VIRAL 3i "Máy Viên Nang Đom Đóm" (gacha): CHO PHÉP** — Harry 13/12 "cho phép COS-05 gacha". Ghi đè luật cứng "không hộp quà may rủi" (CLAUDE.md dự án) **riêng cho 3i**, theo đặc tả 3i: chỉ dùng điểm kiếm được trong game. Các nơi khác vẫn giữ luật cũ. Khi làm 3i: công bố tỉ lệ, kiểm luật kho ứng dụng (Kids Category) và luật nơi phát hành trong go/no-go (FEATURES-VIRAL §4).
+- Team roster MazeGame = roster chung `TEAM_ROSTER.common.md` (roster duy nhất, Harry 13/12).

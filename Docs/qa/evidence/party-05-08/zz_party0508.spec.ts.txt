@@ -1,0 +1,340 @@
+// QA TẠM (Tiara QT-3): TC-PARTY-05-1 + 08-1 theo Docs/qa/SPEC-PARTY-05-08.md v1.00. Mỗi bước ghi Pass/Fail + số đo vào results.json; không ném lỗi giữa chừng.
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
+import { ALL_TUTORIALS, waitForMaze } from './helpers';
+
+const OUT = process.env.OUT || 'Docs/qa/evidence/party-05-08';
+const PROBE = !!process.env.PROBE;
+mkdirSync(OUT + '/shots', { recursive: true });
+let relay: LanServer;
+test.beforeAll(async () => { relay = await startLanServer({ port: 0, host: '127.0.0.1' }); });
+test.afterAll(async () => { await relay.close(); });
+
+interface Player { ctx: BrowserContext; page: Page; name: string; size: { width: number; height: number }; touch: boolean }
+const PARTY_CARDS = ['partyHelp', 'partyRevive'];
+type R = { id: string; res: 'Pass' | 'Fail'; info: unknown };
+const results: R[] = [];
+const rec = (id: string, ok: boolean, info: unknown) => { results.push({ id, res: ok ? 'Pass' : 'Fail', info }); console.log(`[${ok ? 'PASS' : 'FAIL'}] ${id}`, JSON.stringify(info)); writeFileSync(OUT + '/results.json', JSON.stringify({ load1: os.loadavg()[0], results }, null, 1)); };
+async function step(id: string, fn: () => Promise<{ ok: boolean; info: unknown }>) {
+  try { const r = await fn(); rec(id, r.ok, r.info); } catch (e) { rec(id, false, { error: String(e).slice(0, 300) }); }
+}
+
+async function newPlayer(browser: Browser, name: string, size: { width: number; height: number }, touch: boolean, cls?: string): Promise<Player> {
+  const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch, recordVideo: { dir: `${OUT}/raw-${name}`, size } });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => console.log('PAGEERROR', name, e.message));
+  await page.addInitScript((ids) => {
+    localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] }));
+    localStorage.setItem('mca.partyGuide.seen', '1');
+  }, [...ALL_TUTORIALS, ...PARTY_CARDS]);
+  await page.goto('/?res=1');
+  await page.getByTestId('register-name').fill(name);
+  if (cls) { await page.locator('.class-card', { hasText: cls }).click(); await page.getByTestId('start').click(); } else await page.keyboard.press('Enter');
+  await waitForMaze(page);
+  await page.goto(`/?res=1&lobby&lan=127.0.0.1:${relay.port}`);
+  await expect(page.getByTestId('lobby')).toBeVisible();
+  return { ctx, page, name, size, touch };
+}
+const tap = (p: Player, id: string) => (p.touch ? p.page.getByTestId(id).tap() : p.page.getByTestId(id).click());
+type PV = NonNullable<ReturnType<NonNullable<Window['__mca']>['party']>>;
+const view = (p: Player) => p.page.evaluate(() => window.__mca!.party()) as Promise<PV>;
+const sleep = (p: Player, ms: number) => p.page.waitForTimeout(ms);
+const alive = (p: Player) => p.page.evaluate(() => window.__mca!.maze()!.world.enemies.filter((e) => e.alive).length);
+const shot = (p: Player, n: string) => p.page.screenshot({ path: `${OUT}/shots/${p.name}-${n}.png` });
+
+test('PARTY-05-1 + 08-1: 3 cửa sổ Chrome', async ({ browser }) => {
+  test.setTimeout(600_000);
+  const load0 = os.loadavg()[0];
+  console.log('LOAD1 đầu', load0);
+  const A = await newPlayer(browser, 'Bơ', { width: 667, height: 375 }, true, 'Xạ thủ');
+  const B = await newPlayer(browser, 'Sữa', { width: 932, height: 430 }, true);
+  const C = await newPlayer(browser, 'Kem', { width: 1280, height: 720 }, false);
+  const all = [A, B, C];
+  await tap(A, 'lobby-create');
+  await expect(A.page.getByTestId('lobby-code')).toBeVisible();
+  const code = (await A.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
+  for (const p of [B, C]) { await p.page.getByTestId(`room-card-${code}`).click(); await expect(p.page.getByTestId('lobby-code')).toBeVisible(); }
+  for (const p of [B, C]) await tap(p, 'lobby-ready');
+  await expect(A.page.getByTestId('lobby-start')).toBeEnabled({ timeout: 30_000 });
+  await tap(A, 'lobby-start');
+  for (const p of all) await waitForMaze(p.page);
+  for (const p of all) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.party()!.time > 300, null, { timeout: 30_000 });
+  const v0 = await Promise.all(all.map(view));
+  console.log('LEVEL', v0[0]!.level, v0.map((v) => v.role + v.seat));
+  const info = await A.page.evaluate(() => {
+    const w = window.__mca!.maze()!.world;
+    return { doors: w.doors.map((d) => ({ id: d.id, tx: d.tx, ty: d.ty })), safes: w.safes.map((s) => ({ id: s.id, tx: s.tx, ty: s.ty })), keysOnGround: w.keysOnGround.length, enemies: w.enemies.filter((e) => e.alive).length, weapons: w.heroes.map((h) => h.weapon), cp: w.heroes.map((h) => h.checkpoint) };
+  });
+  console.log('INFO', JSON.stringify(info));
+  if (PROBE) { for (const p of all) await p.ctx.close(); return; }
+
+  await A.page.evaluate(() => window.__mca!.partyCalm());
+  // ===== A =====
+  const E0 = await alive(A);
+  const grp = await A.page.evaluate(() => { const h = window.__mca!.party()!.heroes[0]!; return { tx: Math.floor(h.x / 64), ty: Math.floor(h.y / 64) }; });
+  const plain = await A.page.evaluate((g) => {
+    const w = window.__mca!.maze()!.world;
+    for (let r = 2; r < 12; r++) for (let dx = -r; dx <= r; dx++) for (const dy of [-r, r]) {
+      const tx = g.tx + dx, ty = g.ty + dy;
+      if (w.grid.get(tx, ty) === 0 && w.safes.every((s) => Math.hypot(s.tx - tx, s.ty - ty) >= 2)) return { tx, ty };
+    }
+    return null;
+  }, grp) as { tx: number; ty: number };
+  console.log('PLAIN', JSON.stringify(plain));
+  await A.page.evaluate((g) => { window.__mca!.partyMove(1, g.tx, g.ty); window.__mca!.partyMove(2, g.tx, g.ty); }, plain);
+  await A.page.evaluate((g) => window.__mca!.partyMove(0, g.tx, g.ty), plain);
+  await sleep(A, 600);
+  const maxHp = await A.page.evaluate(() => window.__mca!.party()!.heroes.map((h) => h.maxHp));
+  await step('A0', async () => { const vs = await Promise.all(all.map(view)); const near = vs.every((v) => v.heroes.every((h, i) => Math.hypot(h.x - vs[0]!.heroes[0]!.x, h.y - vs[0]!.heroes[0]!.y) < 40)); return { ok: near && E0 > 0, info: { E0, maxHp, grp, load1: os.loadavg()[0] } }; });
+  await shot(A, 'A0');
+
+  await A.page.evaluate(() => window.__mca!.partyDown(1));
+  await step('A1', async () => {
+    for (const p of all) await p.page.waitForFunction(() => window.__mca!.party()!.heroes[1]!.state === 'down', null, { timeout: 10_000 });
+    await B.page.waitForFunction(() => window.__mca!.party()!.camSeat !== 1, null, { timeout: 15_000 });
+    return { ok: true, info: { camB: (await view(B)).camSeat } };
+  });
+  await shot(A, 'A1-host'); await shot(B, 'A1-B-camera'); await shot(C, 'A1-C');
+
+  // A2: giữ E ~1,0 s rồi nhả
+  await step('A2', async () => {
+    await C.page.keyboard.down('e');
+    const t0 = Date.now();
+    // thả khi host đo được tiến độ cứu ≥ 600 ms (< 1500 ms) — theo giờ giả lập, không theo giờ tường (máy tải)
+    await A.page.waitForFunction(() => window.__mca!.party()!.heroes[1]!.reviveMs >= 600, null, { timeout: 10_000, polling: 'raf' });
+    const held = Date.now() - t0;
+    const seen = (await view(A)).heroes[1]!.reviveMs;
+    const peakB = (await view(B)).heroes[1]!.reviveMs;
+    await shot(B, 'A2-after-release');
+    await C.page.keyboard.up('e');
+    const tRel = Date.now();
+    await sleep(C, 800);
+    let settle = -1;
+    for (let k = 0; k < 40; k++) { const z = await Promise.all(all.map(view)); if (z.every((v) => v.heroes[1]!.reviveMs === 0)) { settle = Date.now() - tRel; break; } await sleep(C, 100); }
+    const vs = await Promise.all(all.map(view));
+    const after = vs.map((v) => ({ rv: v.heroes[1]!.reviveMs, st: v.heroes[1]!.state }));
+    return { ok: seen > 0 && settle >= 0 && after.every((a) => a.rv === 0 && a.st === 'down'), info: { settleToZeroAllMachinesWallMs: settle, heldWallMs: held, hostReviveMsAtRelease: seen, peakB, afterRelease: after } };
+  });
+
+  // A3: giữ E ≥ 1,6 s
+  let revT: number | null = null;
+  await step('A3', async () => {
+    let tHold = 0;
+    await A.page.evaluate(() => {
+      const w = window.__mca!.maze()!.world; const L = window as any; L.__rv = { start: -1, done: -1 }; L.__prev = 0;
+      window.__mca!.maze()!.events.on('prestep', () => { const h = w.heroes[1]!; if (h.reviveMs > 0 && L.__prev === 0) L.__rv.start = w.time; L.__prev = h.reviveMs; if (h.state !== 'down' && L.__rv.start >= 0 && L.__rv.done < 0) L.__rv.done = w.time; });
+    });
+    for (let k = 0; k < 4; k++) {
+      await C.page.keyboard.down('e'); tHold = Date.now();
+      const ok = await A.page.waitForFunction(() => window.__mca!.party()!.heroes[1]!.reviveMs > 200 || window.__mca!.party()!.heroes[1]!.state !== 'down', null, { timeout: 3000 }).then(() => true, () => false);
+      if (ok) break;
+      await C.page.keyboard.up('e'); await sleep(C, 200);
+    }
+    await A.page.waitForFunction(() => window.__mca!.party()!.heroes[1]!.state !== 'down', null, { timeout: 8000 });
+    revT = Date.now() - tHold;
+    const sim = await A.page.evaluate(() => (window as any).__rv as { start: number; done: number });
+    const hostRev = await A.page.evaluate(() => { const w = window.__mca!.maze()!.world; return { hp: w.heroes[1]!.hp, maxHp: w.heroes[1]!.maxHp, iframesLeft: w.heroes[1]!.iframesUntil - w.time, st: w.heroes[1]!.state }; });
+    await C.page.keyboard.up('e');
+    await shot(A, 'A3-revived-host');
+    for (const p of all) await p.page.waitForFunction(() => window.__mca!.party()!.heroes[1]!.state !== 'down', null, { timeout: 8000 });
+    const vs = await Promise.all(all.map(view));
+    const hps = vs.map((v) => v.heroes[1]!.hp / v.heroes[1]!.maxHp);
+    return { ok: Math.abs(hostRev.hp / hostRev.maxHp - 0.4) <= 0.02 && vs.every((v) => v.heroes[1]!.state !== 'down') && sim.done - sim.start >= 1400 && sim.done - sim.start <= 2200, info: { holdSimMs: Math.round(sim.done - sim.start), holdToReviveWallMs: revT, hostRev, hpRatioAllMachines: hps } };
+  });
+
+  await step('A4', async () => {
+    const hp0 = (await view(A)).heroes[1]!.hp;
+    const hpSeries: number[] = [];
+    for (let i = 0; i < 4; i++) { await sleep(A, 500); hpSeries.push((await view(A)).heroes[1]!.hp); }
+    const ifr = await A.page.evaluate(() => { const w = window.__mca!.maze()!.world; return w.heroes[1]!.iframesUntil - w.time; });
+    return { ok: hpSeries.every((h) => h >= hp0), info: { hp0, hpSeries, iframesLeftAfter2s: Math.round(ifr), note: 'quái đã partyCalm: bất tử chỉ kiểm bằng iframesUntil lúc dậy (xem A3.hostRev.iframesLeft)' } };
+  });
+  await step('A5', async () => { const n = await Promise.all(all.map(alive)); return { ok: n.every((x) => x === E0), info: { E0, alivePerMachine: n } }; });
+
+  // A6: tự dậy sau 12 s. partyDown đặt downedUntil +600 s (hook), nên đặt lại = time + 12 s trên host.
+  const load6 = os.loadavg()[0];
+  await step('A6', async () => {
+    // đặt dấu an toàn riêng cho Kem (seat 2): bước vào trạm đầu rồi về chỗ cũ
+    const sf = await A.page.evaluate(() => { const w = window.__mca!.maze()!.world; const s = w.safes[1] ?? w.safes[0]; return s ? { tx: s.tx, ty: s.ty } : null; });
+    if (!sf) return { ok: false, info: { error: 'màn không có trạm an toàn' } };
+    // tiêu phần hồi của trạm cho Kem (hạ máu → vào trạm → hồi → ra), để lúc tự dậy không bị trạm hồi đầy; dấu an toàn = trạm này
+    await A.page.evaluate(() => window.__mca!.partyHurt(2, 0.3));
+    await A.page.evaluate((s) => window.__mca!.partyMove(2, s.tx, s.ty), sf);
+    await sleep(A, 900);
+    const cp = await A.page.evaluate(() => { const c = window.__mca!.maze()!.world.heroes[2]!.checkpoint; return { x: Math.round(c.x), y: Math.round(c.y) }; });
+    await A.page.evaluate((g) => window.__mca!.partyMove(2, g.tx, g.ty), plain);
+    await sleep(A, 600);
+    const fall = (await view(A)).heroes[2]!;
+    const t0wall = Date.now();
+    const pre6 = await A.page.evaluate(() => { const w = window.__mca!.maze()!.world; const h = w.heroes[2]!; return { hpBefore: Math.round(h.hp / h.maxHp * 100), used: [...w.usedSafes], lastSafe: h.lastSafeId }; });
+    const tSim0 = await A.page.evaluate(() => { window.__mca!.partyDown(2); const w = window.__mca!.maze()!.world; w.heroes[2]!.downedUntil = w.time + 12000; return w.time; });
+    for (const p of all) await p.page.waitForFunction(() => window.__mca!.party()!.heroes[2]!.state === 'down', null, { timeout: 10_000 });
+    await shot(A, 'A6-down');
+    // chờ dậy (host), đo thời gian giả lập và thời gian tường
+    await A.page.waitForFunction(() => window.__mca!.party()!.heroes[2]!.state !== 'down', null, { timeout: 25_000, polling: 100 });
+    const tw = Date.now() - t0wall;
+    const vh = await view(A);
+    const simMs = vh.time - tSim0;
+    await sleep(A, 500);
+    const vs = await Promise.all(all.map(view));
+    const h = vs.map((v) => v.heroes[2]!);
+    const ratio = h.map((x) => x.hp / x.maxHp);
+    const atCp = h.map((x) => Math.round(Math.hypot(x.x - cp.x, x.y - cp.y)));
+    const awayFromFall = Math.round(Math.hypot(h[0]!.x - fall.x, h[0]!.y - fall.y));
+    await shot(A, 'A6-up-host'); await shot(C, 'A6-up-C');
+    return { ok: simMs >= 11500 && simMs <= 13500 && ratio.every((r) => Math.abs(r - 0.5) <= 0.02) && atCp.every((d) => d < 40) && awayFromFall > 40 && h.every((x) => x.state !== 'down'), info: { simMs, wallMs: tw, hpRatio: ratio, pre6, distToCheckpointPerMachine: atCp, distFromFallPlace: awayFromFall, checkpoint: cp, fall: { x: fall.x, y: fall.y }, load1AtStart: load6, note: 'hook partyDown đặt downedUntil+600 s → đặt lại = time+12 s trên host' } };
+  });
+  // A6b (quan sát thêm): dấu an toàn CHƯA tiêu phần hồi → tự dậy ở trạm có được hồi đầy không
+  await step('A6b_obs', async () => {
+    const sf = { tx: grp.tx, ty: grp.ty };
+    await A.page.evaluate((s) => window.__mca!.partyMove(1, s.tx, s.ty), sf);
+    await sleep(A, 700);
+    await A.page.evaluate((g) => window.__mca!.partyMove(1, g.tx, g.ty), plain);
+    await sleep(A, 600);
+    const usedBefore = await A.page.evaluate(() => [...window.__mca!.maze()!.world.usedSafes]);
+    await A.page.evaluate(() => { window.__mca!.partyDown(1); const w = window.__mca!.maze()!.world; w.heroes[1]!.downedUntil = w.time + 12000; });
+    await A.page.waitForFunction(() => window.__mca!.party()!.heroes[1]!.state === 'down', null, { timeout: 10_000 });
+    await A.page.waitForFunction(() => window.__mca!.party()!.heroes[1]!.state !== 'down', null, { timeout: 30_000, polling: 100 });
+    await sleep(A, 500);
+    const v = await Promise.all(all.map(view));
+    const usedAfter = await A.page.evaluate(() => [...window.__mca!.maze()!.world.usedSafes]);
+    return { ok: true, info: { OBSERVATION: 'không phải điều kiện Pass/Fail của spec', hpRatioPerMachine: v.map((x) => x.heroes[1]!.hp / x.heroes[1]!.maxHp), usedBefore, usedAfter } };
+  });
+  await step('A7', async () => { const n = await Promise.all(all.map(alive)); return { ok: n.every((x) => x === E0), info: { E0, alivePerMachine: n } }; });
+
+  // ===== B =====
+  const loadB = os.loadavg()[0];
+  const b0 = await A.page.evaluate(() => {
+    const w = window.__mca!.maze()!.world;
+    return { doors: w.doors.map((d) => ({ id: d.id, tx: d.tx, ty: d.ty, tile: w.grid.get(d.tx, d.ty) })), safes: w.safes.map((s) => ({ id: s.id, tx: s.tx, ty: s.ty })), used: [...w.usedSafes], keys: w.heroes.map((h) => h.keys), partyKeys: w.partyKeys };
+  });
+  console.log('B0', JSON.stringify(b0));
+  await shot(A, 'B0');
+  let doorOk = b0.doors.length > 0;
+  await step('B0', async () => { const vs = await Promise.all(all.map(view)); return { ok: doorOk, info: { seedLevel: v0[0]!.level, b0, keysPerMachine: vs.map((v) => v.heroes.map((h) => h.keys)), load1: loadB } }; });
+  if (doorOk) {
+    await step('B1', async () => {
+      const d = b0.doors[0]!;
+      // chỉ Sữa (seat 1) có chìa; Bơ (seat 0) đứng sát cửa. Tìm ô sàn kề cửa.
+      const spot = await A.page.evaluate((d) => {
+        const w = window.__mca!.maze()!.world;
+        for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) if (w.grid.get(d.tx + dx, d.ty + dy) === 0) return { tx: d.tx + dx, ty: d.ty + dy };
+        return null;
+      }, d);
+      if (!spot) return { ok: false, info: { error: 'không có ô sàn kề cửa', d } };
+      await A.page.evaluate((s) => {
+        const w = window.__mca!.maze()!.world;
+        for (const h of w.heroes) h.keys = 0;
+        w.heroes[1]!.keys = 1;
+        window.__mca!.partyMove(0, s.tx, s.ty);
+      }, spot);
+      await sleep(A, 800);
+      const pre = await Promise.all(all.map(view));
+      await shot(A, 'B1-before');
+      // Bơ bấm nút cảm ứng "Dùng" (E)
+      await A.page.getByTestId('touch-e').tap();
+      await A.page.waitForFunction((d) => window.__mca!.maze()!.world.grid.get(d.tx, d.ty) === 0, d, { timeout: 8000 }).catch(() => null);
+      await sleep(A, 800);
+      const tiles = await Promise.all(all.map((p) => p.page.evaluate((d) => window.__mca!.maze()!.world.grid.get(d.tx, d.ty), d)));
+      const post = await Promise.all(all.map(view));
+      const pk = await Promise.all(all.map((p) => p.page.evaluate(() => window.__mca!.maze()!.world.partyKeys)));
+      await shot(A, 'B1-after'); await shot(C, 'B1-after-C');
+      return { ok: tiles.every((t) => t === 0) && post.every((v) => v.heroes.reduce((s, h) => s + h.keys, 0) === 0), info: { spot, keysBefore: pre.map((v) => v.heroes.map((h) => h.keys)), keysAfter: post.map((v) => v.heroes.map((h) => h.keys)), doorTilePerMachine: tiles, partyKeysPerMachine: pk, key: 'nút cảm ứng "Dùng" (touch-e, nhãn E)' } };
+    });
+  } else rec('B1', false, { res: 'Blocked', error: 'màn không có cửa khóa', b0 });
+
+  // B2/B3: trạm an toàn riêng
+  await step('B2', async () => {
+    const s = b0.safes[2] ?? b0.safes[0];
+    if (!s) return { ok: false, info: { error: 'không có trạm' } };
+    const key = (seat: number) => (seat === 0 ? s.id : `${s.id}#${seat}`);
+    await A.page.evaluate((k) => { const w = window.__mca!.maze()!.world; for (const x of k) w.usedSafes.delete(x); for (const h of w.heroes) h.lastSafeId = ''; }, [key(0), key(1), key(2)]);
+    await A.page.evaluate((g) => { window.__mca!.partyMove(1, g.tx, g.ty); window.__mca!.partyMove(2, g.tx, g.ty); window.__mca!.partyHurt(1, 0.2); window.__mca!.partyHurt(2, 0.2); }, plain);
+    await sleep(A, 600);
+    await A.page.evaluate((t) => window.__mca!.partyMove(1, t.tx, t.ty), s);
+    await sleep(A, 1000);
+    const vs = await Promise.all(all.map(view));
+    const r = vs.map((v) => ({ s1: v.heroes[1]!.hp / v.heroes[1]!.maxHp, s2: v.heroes[2]!.hp / v.heroes[2]!.maxHp }));
+    await shot(B, 'B2-B');
+    return { ok: r.every((x) => x.s1 >= 0.99 && Math.abs(x.s2 - 0.2) < 0.03), info: { ratiosPerMachine: r, safe: s } };
+  });
+  await step('B3', async () => {
+    const s = (b0.safes[2] ?? b0.safes[0])!;
+    await A.page.evaluate((t) => window.__mca!.partyMove(2, t.tx, t.ty), s);
+    await sleep(A, 1000);
+    const vs = await Promise.all(all.map(view));
+    const used = await A.page.evaluate(() => [...window.__mca!.maze()!.world.usedSafes]);
+    // seat 1 hạ máu lại, ra rồi vào trạm: KHÔNG hồi lần hai
+    await A.page.evaluate((g) => { window.__mca!.partyMove(1, g.tx, g.ty); window.__mca!.partyHurt(1, 0.2); }, plain);
+    await sleep(A, 600);
+    await A.page.evaluate((t) => window.__mca!.partyMove(1, t.tx, t.ty), s);
+    await sleep(A, 1000);
+    const again = await Promise.all(all.map(view));
+    const r2 = vs.map((v) => v.heroes[2]!.hp / v.heroes[2]!.maxHp);
+    const r1 = again.map((v) => v.heroes[1]!.hp / v.heroes[1]!.maxHp);
+    return { ok: r2.every((x) => x >= 0.99) && used.length >= 2 && r1.every((x) => x < 0.3), info: { seat2RatioPerMachine: r2, usedSafes: used, seat1SecondVisitRatio: r1 } };
+  });
+
+  // B4/B5: đạn không bắn đồng đội. Bơ = Xạ thủ (chọn ở màn đăng ký).
+  await step('B4_B5', async () => {
+    const row = await A.page.evaluate(() => {
+      const w = window.__mca!.maze()!.world;
+      const g = w.grid;
+      for (let ty = 1; ty < 64; ty++) for (let tx = 1; tx < 64; tx++) {
+        let okRow = true;
+        for (let k = 0; k < 6; k++) if (g.get(tx + k, ty) !== 0) { okRow = false; break; }
+        if (okRow) {
+          const near = w.enemies.some((e) => e.alive && Math.hypot(e.pos.x - (tx + 3) * 64, e.pos.y - ty * 64) < 6 * 64);
+          if (!near) return { tx, ty };
+        }
+      }
+      return null;
+    });
+    if (!row) return { ok: false, info: { error: 'không có hàng 6 ô sàn xa quái' } };
+    await A.page.evaluate((r) => {
+      window.__mca!.partyMove(0, r.tx, r.ty); window.__mca!.partyMove(1, r.tx + 2, r.ty); window.__mca!.partyMove(2, r.tx + 4, r.ty);
+      const w = window.__mca!.maze()!.world; w.heroes[0]!.setFacing(1, 0);
+      for (const h of w.heroes) { h.iframesUntil = 0; h.hp = h.maxHp; }
+    }, row);
+    await sleep(A, 600);
+    await A.page.evaluate(() => {
+      const w = window.__mca!.maze()!.world as any; const L = window as any; L.__dmg = [];
+      for (const e of w.enemies) e.cooldownUntil = 1e12;
+      const orig = w.damageHero.bind(w);
+      w.damageHero = (atk: number, from: any, kb: number, target: any) => { L.__dmg.push({ seat: target?.seat, atk, t: Math.round(w.time), caller: (new Error().stack ?? '').split('\n').slice(2, 4).map((x: string) => x.trim().slice(0, 70)) }); return orig(atk, from, kb, target); };
+    });
+    const hp0 = (await view(A)).heroes.map((h) => h.hp);
+    const wpn = await A.page.evaluate(() => window.__mca!.maze()!.world.heroes[0]!.weapon);
+    // Bơ giữ đánh: setInput attack (cảm ứng), đếm số đạn từng thấy
+    await A.page.evaluate(() => { (window as any).__maxShots = 0; (window as any).__shotIds = new Set(); window.__mca!.maze()!.events.on('prestep', () => { const s = window.__mca!.maze()!.world.heroShots; (window as any).__maxShots = Math.max((window as any).__maxShots, s.length); for (const x of s) (window as any).__shotIds.add(x.id); }); });
+    for (let i = 0; i < 6; i++) { await A.page.evaluate(() => window.__mca!.setInput({ mx: 0, my: 0, attack: true, interact: false, skill: null })); await sleep(A, 250); await A.page.evaluate(() => window.__mca!.setInput(null)); await sleep(A, 250); await A.page.evaluate((r) => window.__mca!.maze()!.world.heroes[0]!.setFacing(1, 0), row); }
+    await shot(A, 'B5-shooting'); await shot(C, 'B5-shooting-C');
+    await sleep(A, 2500);
+    const shots = await A.page.evaluate(() => ({ max: (window as any).__maxShots, ids: (window as any).__shotIds.size, left: window.__mca!.maze()!.world.heroShots.length }));
+    const vs = await Promise.all(all.map(view));
+    const hpAfter = vs.map((v) => v.heroes.map((h) => h.hp));
+    const dmg = await A.page.evaluate(() => (window as any).__dmg);
+    return { ok: shots.ids > 0 && shots.left === 0 && hpAfter.every((h) => h[1] === hp0[1] && h[2] === hp0[2]), info: { weapon: wpn, dmgCalls: dmg, shots, hp0, hpAfterPerMachine: hpAfter, row } };
+  });
+
+  // A8: cả đội ngã (cuối cùng, vì đặt lại ván)
+  await step('A8', async () => {
+    await A.page.evaluate((g) => { for (const s of [1, 2]) window.__mca!.partyMove(s, g.tx, g.ty); }, plain);
+    const pre = await alive(A);
+    const hurt = await A.page.evaluate(() => { const w = window.__mca!.maze()!.world; const e = w.enemies.find((x) => x.alive)!; e.hp -= 10; e.pos = { x: e.pos.x + 100, y: e.pos.y }; (window as any).__e = e; return { uid: e.uid, hp: e.hp, maxHp: e.maxHp }; });
+    await A.page.evaluate(() => { window.__mca!.partyDown(0); window.__mca!.partyDown(1); window.__mca!.partyDown(2); const w = window.__mca!.maze()!.world; for (const h of w.heroes) h.downedUntil = w.time + 600000; });
+    await A.page.waitForFunction(() => window.__mca!.party()!.heroes.every((h) => h.state !== 'down'), null, { timeout: 30_000, polling: 200 }).catch(() => null);
+    await sleep(A, 1500);
+    await shot(A, 'A8-wipe-host'); await shot(B, 'A8-wipe-B');
+    const vs = await Promise.all(all.map(view));
+    const n = await Promise.all(all.map(alive));
+    const eAfter = await A.page.evaluate(() => { const e = (window as any).__e; return { hp: e.hp, maxHp: e.maxHp, distFromHome: Math.round(Math.hypot(e.pos.x - e.home.x, e.pos.y - e.home.y)) }; });
+    return { ok: vs.every((v) => v.heroes.every((h) => h.state !== 'down')) && new Set(n).size === 1 && eAfter.hp === eAfter.maxHp && eAfter.distFromHome < 128, info: { hurt, eAfter, enemiesAliveBefore: pre, E0, afterPerMachine: n, states: vs.map((v) => v.heroes.map((h) => h.state + ':' + Math.round(h.hp / h.maxHp * 100))) } };
+  });
+
+  console.log('LOAD1 cuối', os.loadavg()[0]);
+  for (const p of all) await p.ctx.close();
+  expect(true).toBe(true);
+});

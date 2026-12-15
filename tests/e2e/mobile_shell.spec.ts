@@ -8,7 +8,8 @@ import { ALL_TUTORIALS, waitForMaze } from './helpers';
 
 mkdirSync('test-results-touch', { recursive: true });
 test.use({ actionTimeout: 10_000 });
-const BASE = 'http://localhost:5199';
+// baseURL lấy từ config đang chạy (đổi cổng bằng PW_PORT, xem Docs/qa/README.md); context tự tạo không kế thừa `use`.
+const BASE = () => test.info().project.use.baseURL;
 const { defaultBrowserType: _d, ...IPHONE } = devices['iPhone 14 landscape']!;
 void _d;
 
@@ -24,7 +25,7 @@ async function phonePage(browser: Browser, vp: { width: number; height: number }
   const ctx = await browser.newContext({
     ...IPHONE,
     ...(ua ? { userAgent: ua } : {}),
-    baseURL: BASE,
+    baseURL: BASE(),
     viewport: vp,
     screen: vp,
     isMobile: true,
@@ -732,7 +733,7 @@ test('MATRIX · xoay 180° (tai thỏ đổi bên) + Android vào/ra toàn màn 
 
 test('MATRIX · iPad: dọc → nhắc xoay; Split View cửa sổ dọc trên máy ngang → chơi được (678) hoặc nhắc mở rộng cửa sổ (507), không bảo xoay máy', async ({ browser }) => {
   const mk = async (vp: { width: number; height: number }, screen: { width: number; height: number }) => {
-    const ctx = await browser.newContext({ ...IPHONE, userAgent: UA.ipad, baseURL: BASE, viewport: vp, screen, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+    const ctx = await browser.newContext({ ...IPHONE, userAgent: UA.ipad, baseURL: BASE(), viewport: vp, screen, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
     await ctx.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids })), ALL_TUTORIALS);
     const page = await ctx.newPage();
     const errors: string[] = [];

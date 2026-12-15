@@ -9,6 +9,7 @@ import { buildQuestPlans, buildStoryPlans, decodeQuests, type QuestPlan } from '
 import { REGION_MAZE_PARAMS } from './maze/params';
 import { generateRaceTrack, quickMazeParams, RACE_TRACKS } from './maze/race';
 import { partyScaleRow } from './party';
+import { CART_REGIONS, type RaceKind } from '@/domain/race';
 
 export interface ResolvedLevel {
   level: LevelDef;
@@ -68,10 +69,10 @@ export function resolveLevel(content: Content, levelId: string, playerLevel: num
   return { level: g.level, name: story ? `${region.name} · ${story.title}` : `${region.name} · Mê cung #${m[2]!.slice(0, 4).toUpperCase()}`, generated: true };
 }
 
-/** `quick:<vùng>:<seed>` (mê cung 4×4 ô lớn, không hợp đồng con) · `race:<vùng>:<1..3>[|t=trap]` (hành lang cố định theo đường). */
+/** `quick:<vùng>:<seed>` (mê cung 4×4 ô lớn, không hợp đồng con) · `race:<vùng>:<1..3>[|t=trap|cart]` (đường cố định theo số đường). */
 function resolveShortRun(content: Content, levelId: string, playerLevel: number): ResolvedLevel | null {
   const q = /^quick:([a-z_]+):([A-Za-z0-9-]+)$/.exec(levelId);
-  const r = q ? null : /^race:([a-z_]+):([1-9])(\|t=trap)?$/.exec(levelId);
+  const r = q ? null : /^race:([a-z_]+):([1-9])(?:\|t=(trap|cart))?$/.exec(levelId);
   const m = q ?? r;
   if (!m) return null;
   const region = content.regionById.get(m[1]!);
@@ -84,9 +85,12 @@ function resolveShortRun(content: Content, levelId: string, playerLevel: number)
   }
   const track = Number(m[2]);
   if (track > RACE_TRACKS) throw new Error(`Màn không tồn tại: ${levelId}`);
-  const trap = !!m[3];
-  const t = generateRaceTrack({ id: levelId, regionId: region.id, track: String(track), level, kind: trap ? 'trap' : 'race' });
-  return { level: t.level, name: `${trap ? '⚡' : '🏁'} ${region.name} · ${trap ? 'Hành lang bẫy' : 'Đường đua'} ${track}`, generated: true };
+  const kind = (m[3] ?? 'race') as RaceKind;
+  if (kind === 'cart' && !CART_REGIONS.includes(region.id)) throw new Error(`Màn không tồn tại: ${levelId}`);
+  const t = generateRaceTrack({ id: levelId, regionId: region.id, track: String(track), level, kind });
+  const label = kind === 'trap' ? '⚡ · Hành lang bẫy' : kind === 'cart' ? '🛤️ · Xe mỏ tốc hành' : '🏁 · Đường đua';
+  const [icon, title] = label.split(' · ');
+  return { level: t.level, name: `${icon} ${region.name} · ${title} ${track}`, generated: true };
 }
 
 /** Phòng boss làm tay không có bộ sinh: đặt vật thể "điểm tương tác" của các bước phụ ở vài ô nền cố định. */

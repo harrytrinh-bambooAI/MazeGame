@@ -87,7 +87,8 @@ registerMechanism({
           // Còn việc làm được ngay → chưa cần đổi pha (đi làm trước, rồi mới tính chuyện đổi pha).
           const workNow = todo.some(at);
           blocked = !workNow && targets.some((t) => !at(t));
-          if (blocked && (cacheToggle !== lastToggle || (bestDisk && !at(bestDisk)))) {
+          // Chưa có đĩa nào giúp được (vd. lúc tính bé còn ở góc kín sau cửa ánh sáng) → tính lại mỗi lần kiểm, không giữ kết quả rỗng.
+          if (blocked && (cacheToggle !== lastToggle || !bestDisk || !at(bestDisk))) {
             cacheToggle = lastToggle;
             const next: SunMoon = inst.phase === 'sun' ? 'moon' : 'sun';
             bestDisk = null;

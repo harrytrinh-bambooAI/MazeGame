@@ -1,0 +1,201 @@
+# BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
+Phiên bản: v1.25 · 2026-12-14 · Mia (PO-1) BUG-A-08 Hoãn (PD-470); Anna (QT-2) BUG-A-08; June (QT-4) BUG-H-02; Sven (FE-4) fix/m4-qa-gaps; Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c, BUG-L6-01 Mason (FE-3); Will (FE-1); BUG-S4C-01, BUG-ESC-01 Hank (FE-2); S5-a/S5-c Sven (FE-4)
+
+Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
+
+## 1. Bảng tổng
+| Mã gốc | Mức | Tái hiện ở nghề | Trùng / liên quan | Màn | Tóm tắt | TC | Gợi ý PIC | Tệp gốc | Trạng thái (theo PD) |
+|---|---|---|---|---|---|---|---|---|---|
+| BUG-A-01 | Low | Xạ thủ, Pháp sư | N1: T-01, T-07 | Thành Cổ, Lâu Đài | Bot tự chơi kẹt giữa map (chưa chắc lỗi game: có thể bot không giải cơ chế phòng xoay/đĩa) | (chạy map đầy đủ) | Dev (xác nhận map giải được bằng tay) | Anna | Mở (bot, chưa có PD) |
+| BUG-A-02 | Medium | Xạ thủ; Pháp sư khi bật god | N2: T-03 | Boss Đầm (+ Thành, Lâu Đài) | Boss hồi đầy máu, bé bị đưa về điểm đầu giữa trận dù bật god | (boss, không có TC Thủ công) | Dev (quy tắc reset); PO xác nhận | Anna | Đóng · là thiết kế (PD-404) |
+| BUG-A-03 | Medium | Xạ thủ, Pháp sư (Hộ vệ chưa ghi) |  | Rừng, Mỏ, Thành Cổ, Lâu Đài | Quái báo trước tấn công ngay lúc tải màn (5–6 ô cách bé), không có khoảng đệm đầu màn | (vào màn) | PO (khoảng đệm bao lâu) rồi Dev | Anna | Đã biết · Won't fix (PD-411, Harry 13/12) |
+| BUG-A-04 | Low | Xạ thủ, Pháp sư | N3: T-04 | Lâu Đài | Kim cương vàng khảm mỗi ô (~43 px), không phải mỗi 3 ô | TC-M4CASTLE-01-1 | Designer (xác nhận kỳ vọng; nếu "mỗi ô" đúng thì sửa TC/AC) | Anna | Mở → Dev F1 (PD-405, Low, không chặn 0.4.0; giữ TC-M4CASTLE-01-1) |
+| BUG-A-05 | Low | Xạ thủ, Pháp sư (2 điểm mẫu) |  | Thành Cổ | Vạch dẫn chủ yếu cam/vàng, chưa thấy đỏ/lime | TC-M4GEAR-01-2 | Designer | Anna | Mở (chưa có PD) |
+| BUG-A-06 | Low | Xạ thủ, Pháp sư, Hộ vệ | N4: H-03 (liên quan J-04) | Mỏ, Đầm, Thành, Lâu Đài | Khung "MỤC TIÊU" y hệt mọi vùng: "Tìm chìa khóa hình lá…" | (HUD mục tiêu) | Designer / PO (chữ theo vùng có chủ ý không) | Anna | Đang sửa · Hank F1 · fix/f1-test-bugs |
+| BUG-A-07 | Low | Xạ thủ, Hộ vệ, Pháp sư | N5: H-04, T-05 | Mỏ Pha Lê | trace-check báo giả "lấn tường" khi bé đi qua cửa pha lê đã mở (dump ghi `#`, không có sự kiện mở) | (công cụ trace-check) | Dev (Will FE-1: ghi sự kiện ô động hoặc checker bỏ qua `cdoor`) | Anna | Đang sửa · Will F2 (công cụ test) |
+| BUG-A-08 | Medium | Hộ vệ, Xạ thủ, Pháp sư (mô phỏng, không phụ thuộc nghề) |  | Điểm an toàn (Làng, mọi vùng) | Sim chưa có ranh giới vùng bảo vệ: quái ngoài vẫn đánh trúng bé đứng trong điểm an toàn, bé vẫn đánh xuyên ra | TC-VIL-04-2 (safeNight.test.ts it.fails) | Dev (thêm ranh giới) / PO (chốt có làm 0.4.0) | Anna | Hoãn – bản sau (PD-470): sửa đổi 2 golden Rừng đóng băng, cần Harry mở khoá; AC-VIL-04-2 đã viết lại theo hành vi thật |
+| BUG-H-01 | Medium | Hộ vệ |  | Mỏ, Đầm, Thành Cổ, Lâu Đài | Khiên không giảm sát thương đòn vòng/AoE (81→81, 179→179…) trong khi đòn trực diện giảm ×0,5 | TC-CLASS-06-1 | PO/BA (có phải ngoại lệ không) rồi Dev | Helen | Đóng · ngoại lệ có chủ ý (PD-401) |
+| BUG-H-02 | Low | Hộ vệ |  | Mỏ, Đầm | Trạm an toàn gần lối ra nhất cách 26 ô (Mỏ), 44 ô (Đầm) | TC-M4MINE-14-2, TC-M4SWAMP-14-2 | QC đã định nghĩa "cửa" = ô exit (TC-M4MINE-14-3, TC-M4SWAMP-14-3); chờ PO chốt PD-457 | Helen | Đóng · PO chốt PD-457 phương án B 14/12 (không phải lỗi game) |
+| BUG-H-03 | Low | Hộ vệ, Xạ thủ, Pháp sư | N4: A-06 (liên quan J-04) | Mỏ, Đầm, Thành Cổ, Lâu Đài | Khung "MỤC TIÊU" giống mọi vùng, chữ "hình lá" chỉ hợp Rừng | (HUD mục tiêu) | Designer / PO (gộp với A-06) | Helen | Đang sửa · Hank F1 · fix/f1-test-bugs |
+| BUG-H-04 | Medium | Hộ vệ, Xạ thủ, Pháp sư | N5: A-07, T-05 | Mỏ, Đầm, Lâu Đài | trace-check báo giả "lấn tường" 15/52 tệp: ô cơ chế đổi được (cdoor, mrubble, bgap, lstair) bị coi là tường (công cụ test, không phải lỗi game) | TC-CORE-01-1 | Dev (Will FE-1: ghi trạng thái ô động vào dump, phát sự kiện khi cơ chế mở) | Helen | Đang sửa · Will F2 (công cụ test) |
+| BUG-H-05 | Low | Hộ vệ |  | Lâu Đài | 1/2 464 đòn cận chiến trúng ở dist 95,7 > reach 90 (hero đang lùi) | TC-CORE-02-1 | Dev (xác nhận có chủ ý không) | Helen | Mở (chưa có PD) |
+| BUG-H-06 | Low | Hộ vệ |  | Đầm, Thành Cổ, Lâu Đài | Trace cắt âm thầm ở 400 000 dòng, trace-check vẫn báo ĐẠT | (công cụ trace) | Dev (thêm dòng `truncated` hoặc tăng trần) | Helen | Đang sửa · Will F2 (công cụ test) |
+| BUG-H-07 | Low | Hộ vệ |  | Mỏ, Đầm | Báo trước Tinh Thể 1000 ms (AC 0,6 s), Nấm Lao Sương báo 1200 ms, nghỉ 2000 ms: AC lệch code | TC-M4MINE-09-1, TC-M4SWAMP-09-1, TC-M4SWAMP-09-2 | PO/BA/QC (chốt con số đúng) | Helen | Đóng sau sửa AC (PD-403; AC-M4MINE-09-1, M4SWAMP-09-1/2 v1.01, TC đã sửa) |
+| BUG-T-01 | Low | Pháp sư; Xạ thủ (A-01) | N1: A-01, T-07 | Thành Cổ | Bot Pháp sư đứng im 346 s, mana không đổi (không bắn) dù quái trong tầm 6 ô | (chạy map đầy đủ) | Dev (bot gậy phép) | Tiara | Mở (bot, chưa có PD) |
+| BUG-T-02 | Low | Pháp sư (cấp 33, 379 máu) |  | Boss Thành Cổ | Một đòn quét 900 ms hạ trọn bé đứng sát boss 2–3 ô | (boss) | PO (cân bằng) | Tiara | Mở → Dev F1 (PD-402: trần 50% máu bé mỗi đòn boss) |
+| BUG-T-03 | Low | Pháp sư; Xạ thủ (A-02) | N2: A-02 | Boss Đầm, Thành, Lâu Đài | Bật god vẫn bị đưa về điểm đầu và boss hồi đầy (chỉ bản dev) | (boss) | Dev (công cụ test) | Tiara | Đóng (PD-404; god đã sửa ở T2) |
+| BUG-T-04 | Low | Pháp sư, Xạ thủ (A-04) | N3: A-04 | Lâu Đài | Kim cương cách ~43 px = mỗi ô (tái hiện A-04) | TC-M4CASTLE-01-1 | Designer | Tiara | Mở → Dev F1 (PD-405) |
+| BUG-T-05 | Low | Pháp sư, Hộ vệ, Xạ thủ | N5: A-07, H-04 | Mỏ Pha Lê, Lâu Đài | trace-check báo giả (5/18 tệp): ô cửa pha lê, đá đổ, cầu thang ánh sáng đã mở vẫn là `#` | (công cụ trace) | Dev (Will FE-1) | Tiara | Đang sửa · Will F2 (công cụ test) |
+| BUG-T-06 | Low | Pháp sư |  | mọi vùng | Trace thiếu sự kiện `blocked`, cờ `targetable`/`locked`, tên đòn boss nên không chứng minh được 12/216 ca không sát thương | TC-M4MINE-15-1, TC-M4X-03-1 | Dev (bổ sung trường trace) | Tiara | Đang sửa · Will F2 (công cụ test) |
+| BUG-T-07 | Low | Pháp sư | N1: A-01, T-01 | Đầm Lầy Sương | Bot đứng đẩy vào khoảng cầu hỏng `bgap` tới hết 200 s, 0/3 hạt tới lối ra (bot không có logic sửa cầu) | TC-M4X-06-1 | Dev (bot; người chơi thật sửa được cầu) | Tiara | Mở (bot, chưa có PD) |
+| BUG-J-01 | Low | Xạ thủ (cảm ứng 667, 932) |  | Mọi mê cung | Ngón đặt xuống trên bản đồ nhỏ mở bản đồ lớn, bé không đi (cần ảo không nhận) | TC-MOBILE-01-1, TC-UI-03-1 | Designer (chủ ý?) rồi Dev | June | Đang sửa · Hank F1 · fix/f1-test-bugs |
+| BUG-J-02 | Low | Xạ thủ cấp 50 |  | Rừng | Toast khoá nút L/␣ nói "mở ở cấp 40/50" dù bé đã cấp 50 và nhãn là "Nghi thức" | (HUD kỹ năng khoá) | PO/Designer (câu chữ) | June | Đang sửa · Hank F1 · fix/f1-test-bugs |
+| BUG-J-03 | Low | Xạ thủ |  | 🏁 Đường Đua, ⚡ Hành lang bẫy | Đường đua không quái nhưng vẫn hiện K, L, ␣, E, bình Máu | TC-RACE-02-1, TC-RACE-05-1 | Designer | June | Đang sửa · Hank F1 · fix/f1-test-bugs |
+| BUG-J-04 | Low | Xạ thủ | liên quan A-06 | ⏱ Nhanh | Hai đồng hồ (⏱ 3 phút và "Ngày · còn 5:00") và mục tiêu dài | TC-RACE-01-1 | PO (ngày/đêm trong Nhanh?) rồi Designer | June | Đang sửa · Hank F1 · fix/f1-test-bugs |
+
+Trạng thái cập nhật 2026-12-13 theo PO-DECISIONS v1.00 (PD-401..406) và AC-M4 v1.01. Ghi chú: TC-M4X-10-1 sửa theo PD-406 (HP Khó = thường; Rất khó +10%), không phải bug. Tổng kết: Đóng 4 (A-02, H-01, H-07, T-03); Mở → Dev F1 3 (T-02, T-04, A-04); Đang sửa Hank F1 7 (A-03, A-06, H-03, J-01..04); Đang sửa Will F2 5 (A-07, H-04, H-06, T-05, T-06); Mở chưa có PD 6 (A-01, A-05, H-02, H-05, T-01, T-07).
+
+## 2. Nhóm trùng (cùng một lỗi)
+| Nhóm | Mã | Lỗi chung | Mức nhóm | Gợi ý PIC |
+|---|---|---|---|---|
+| N1 | A-01 + T-01 + T-07 | Bot tự chơi kẹt giữa map (Thành Cổ, Lâu Đài, Đầm: không giải được cơ chế phòng xoay/đĩa/cầu) | Low | Dev (bot) |
+| N2 | A-02 + T-03 | Boss reset (hồi đầy, đưa bé về điểm đầu) khi bật god / khi bé ngã | Medium | Dev + PO |
+| N3 | A-04 + T-04 | Kim cương Lâu Đài mỗi ô thay vì mỗi 3 ô | Low | Designer |
+| N4 | A-06 + H-03 (J-04 cùng gốc câu chữ) | "MỤC TIÊU" giống mọi vùng | Low | Designer / PO |
+| N5 | A-07 + H-04 + T-05 | trace-check báo giả "lấn tường" ở ô cơ chế đổi được (công cụ test, không phải lỗi game) | Medium (theo H-04) | Dev (Will FE-1) |
+
+## 3. Đếm
+| Mức | Số mã | Số lỗi riêng biệt |
+|---|---|---|
+| Critical / High (chặn) | 0 | 0 |
+| Medium (nên sửa) | 4 (A-02, A-03, H-01, H-04) | 4 (N2, A-03, H-01, N5) |
+| Low (nhỏ) | 21 | 14 |
+| Tổng | 25 | 18 |
+
+Theo nguồn: Helen 7, Anna 7, Tiara 7, June 4.
+
+Ghi chú: BUG-A-03 chưa kiểm ở Hộ vệ (Helen không ghi): đề nghị Helen đối chiếu. A-05 mới lấy mẫu 2 điểm ở Pháp sư. Các mã chỉ nằm ở công cụ test hoặc bản dev (A-07, H-04, T-05, H-06, T-06, T-03) không ảnh hưởng người chơi thật.
+
+## 4. Lô 2 test tự động (nguồn: test tự động Lô 2 · Sven, nhánh origin/test/auto-lot2)
+
+Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa tính vào bảng tổng mục 1–3 (25 mã). Mức: Medium = lỗi chức năng cơ chế/nhiệm vụ; Low = lệch AC hoặc chưa làm. Loại "Chưa làm (US Dở)" không phải lỗi code mà là hạng mục US chưa xong (xem `Docs/product/stories/US-M4.md`); 13-2 thuộc US Chưa, 07-1 Chưa.
+
+| Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
+|---|---|---|---|---|---|---|
+| BUG-L2-01 | Medium | Lỗi code | Chuỗi 2 công tắc: giẫm 1 công tắc đã mở cửa, AC cần đủ 2 (mechanisms/crystal.ts mở nhóm ngay) | TC-M4MINE-02-2 (it.fails crystal.test.ts) | test tự động Lô 2 · Sven | Mở · Dev |
+| BUG-L2-02 | Medium | Lỗi code | Gạt lại công tắc không đóng cửa; mở cửa pha lê là vĩnh viễn | TC-M4MINE-02-3 (crystal.test.ts) | test tự động Lô 2 · Sven | Mở · Dev |
+| BUG-L2-03 | Low | Lệch AC | Còi/đèn xe mỏ báo trước 600 ms (CART_HORN_MS), AC 1 s: sửa game hay sửa AC | TC-M4MINE-03-4 (minecart.test.ts) | test tự động Lô 2 · Sven | Mở · cần PD |
+| BUG-L2-04 | Low | Chưa làm (US Dở) | Chưa có máy khoan địa danh 3×2, đèn mắt mỗi nhánh khác màu. US-M4MINE-07 đang Chưa | TC-M4MINE-07-1 (crystal.test.ts) | test tự động Lô 2 · Sven | Backlog US |
+| BUG-L2-05 | Low | Lỗi code | Quái đánh xa (Tinh Thể) vẫn đứng canh cửa pha lê ≤ 3 ô (seed grp-2), bộ sinh chưa có luật; độ khó Trung bình | TC-M4MINE-13-1 (crystal.test.ts) | test tự động Lô 2 · Sven | Đã sửa (S2-a, luật `gateShy`) · chờ QA |
+| BUG-L2-06 | Low | Chưa làm (US Dở) | Chưa có quái theo độ khó (Trụ sau cửa pha lê ở Khó, Thạch Anh Tím + Tinh Thể ở Rất khó). US-M4MINE-13 đang Chưa | TC-M4MINE-13-2 (crystal.test.ts) | test tự động Lô 2 · Sven | Đã sửa (S2-a) · chờ QA |
+| BUG-L2-07 | Low | Lệch AC | Mưa Pha Lê của Cua báo trước 900 ms (telegraphMs), AC 1,0 s: sửa game hay sửa AC | TC-M4MINE-16-3 (crab.test.ts) | test tự động Lô 2 · Sven | Mở · cần PD |
+| BUG-L2-08 | Low | Chưa làm (US Dở) | Hạ Cua xong, về làng không thấy cua làm máy đào (Gấu Rêu có, Cua chưa). US-M4MINE-18 đang Dở | TC-M4MINE-18-2 (crab.test.ts) | test tự động Lô 2 · Sven | Đã sửa (S2-b, Sven) · chờ QT kiểm lại |
+| BUG-L2-09 | Medium | Lỗi code | Sửa xe mỏ: lắp bộ phận xong xe không chạy (bước lắp chỉ là điểm tương tác, chưa nối xe). US-M4MINE-21 đang Dở | TC-M4MINE-21-1 (mineQuests.test.ts) | test tự động Lô 2 · Sven | Đã sửa · Hank S2-c · feat/m4-s2c-mine-quests (còi 1 s rồi xe chạy; hình xe chạy: nợ Will) |
+
+## 5. Lô 3 test tự động (nguồn: test tự động Lô 3 · Mason, nhánh origin/test/auto-lot3)
+
+7 ca `it.fails` (BUG?) ghi thành lỗi riêng, chưa tính vào mục 1–3. Quy ước mức như mục 4. Ba ca lệch thời gian (10-1, 11-1, 13-1) cần PO chốt như PD-403; 10-1 còn dưới sàn báo trước 0,9 s.
+
+| Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
+|---|---|---|---|---|---|---|
+| BUG-L3-01 | Low | Chưa làm | Golem Thạch Anh Tím biến hình chưa tách 4 mảnh vỏ (sim chỉ có sự kiện biến hình chung) | TC-M4MINE-12-1 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Đã sửa (S2-a) · chờ QA |
+| BUG-L3-02 | Low | Chưa làm | Sau biến hình chưa có đòn nạp 1,0 s rồi mọc hàng gai 3,0 s chặn đạn | TC-M4MINE-12-2 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Đã sửa (S2-a) · chờ QA |
+| BUG-L3-03 | Low | Lệch AC | Nấm Pháo Bào Tử báo 1000 ms, AC 0,7 s (dưới sàn 0,9 s); chưa có đạn bay chậm, bào tử rơi thẳng chỗ Bé | TC-M4SWAMP-10-1 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Đã sửa (S3-a) · chờ QA |
+| BUG-L3-04 | Low | Lệch AC | Bào tử chạm tường: game để mây bào tử làm chậm 2,5 s; AC: vỡ 6 hạt, không để vũng | TC-M4SWAMP-10-2 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Đã sửa (S3-a) · chờ QA |
+| BUG-L3-05 | Low | Lệch AC | Nấm Đầm húc: viền lóe trắng báo 700 ms, AC 600 ms: sửa game hay sửa AC | TC-M4SWAMP-11-1 (heroGear.test.ts) | test tự động Lô 3 · Mason | Đã sửa (S3-a) · chờ QA |
+| BUG-L3-06 | Low | Lệch AC | Ảo Sương: vòng hồng–cam chỗ trồi hiện 1200 ms (chung hành vi burrow, PD-403), AC 1,0 s | TC-M4SWAMP-13-1 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Đã sửa (S3-a) · chờ QA |
+| BUG-L3-07 | Medium | Lỗi code | Ảo Sương ẩn được ở nơi không có sương (đã xua đèn); AC: chỉ ẩn trong mảng sương (burrow ẩn mọi nơi, ảnh hưởng chơi công bằng) | TC-M4SWAMP-13-2 (enemyAttacks.test.ts) | test tự động Lô 3 · Mason | Đã sửa (S3-a) · chờ QA |
+
+## 6. Lô 5 test tự động (nguồn: test tự động Lô 5 · Mason, nhánh origin/test/auto-lot5)
+
+9 ca BUG? (gear.test.ts 6, gearEnemies.test.ts 3) ghi thành lỗi riêng, chưa tính vào mục 1–3. Phần "bẫy và đòn quái không trùng nhịp" của 14-1 chưa đo.
+
+| Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
+|---|---|---|---|---|---|---|
+| BUG-L5-01 | Low | Chưa làm | Chưa có hộp đẩy trên băng chuyền tới công tắc đè mở cửa (conveyor.ts chỉ đẩy anh hùng) | TC-M4GEAR-06-3 (gear.test.ts) | test tự động Lô 5 · Mason | Đã sửa, chờ QA (S4-c, Mason: hộp `crate` E đẩy lên băng → công tắc sàn → cửa ngõ cụt có rương mở) |
+| BUG-L5-02 | Low | Chưa làm | Bản đồ nhỏ chưa chớp vàng 2,0 s đoạn tường vừa đổi chỗ | TC-M4GEAR-08-1 (gear.test.ts) | test tự động Lô 5 · Mason | Backlog US |
+| BUG-L5-03 | Low | Chưa làm | Bản đồ nhỏ chưa trả đoạn tường về màu thường sau 2,0 s (cùng gốc 08-1) | TC-M4GEAR-08-2 (gear.test.ts) | test tự động Lô 5 · Mason | Backlog US |
+| BUG-L5-04 | Low | Chưa làm | Chưa có quái Lính Chốt Búa ở Thành Cổ (búa 4 khung, ô cam 2×2) | TC-M4GEAR-09-2 (gearEnemies.test.ts) | test tự động Lô 5 · Mason | Đã sửa, chờ QA (S4-a, Mason: Lính Chốt Búa `linh_chot_bua` (hammer)) |
+| BUG-L5-05 | Medium | Lỗi code | Lính Khiên xoay mặt tức thì theo Bé, AC: quay chậm; Bé không vòng ra sau được nên cơ chế khiên mất ý nghĩa | TC-M4GEAR-11-1 (gearEnemies.test.ts) | test tự động Lô 5 · Mason | Đã sửa, chờ QA (S4-a, Mason: Khiên quay 90°/s, chỉ húc khi Bé ở trước mặt) |
+| BUG-L5-06 | Low | Lệch AC | Choáng lúc Đội Trưởng nạp cưa không ngắt đòn (code giữ đòn đã báo, có chủ ý): sửa game hay sửa AC | TC-M4GEAR-13-2 (gearEnemies.test.ts) | test tự động Lô 5 · Mason | Đã sửa, chờ QA (S4-a, Mason: choáng/trói lúc nạp → ngắt đòn (`saw_break`)) |
+| BUG-L5-07 | Medium | Lỗi code | Bộ sinh vẫn đặt quái trong phòng xoay (đo 60 seed: 29 quái trên đĩa / 119 phòng), AC: không sinh quái ở đó | TC-M4GEAR-14-1 (gear.test.ts) | test tự động Lô 5 · Mason | Đã sửa, chờ QA (S4-a, Mason: `difficulty.avoid` rroom 2 ô (lọc sau khi xáo, rng giữ nguyên)) |
+| BUG-L5-08 | Low | Lỗi code | Độ khó Trung bình: nhóm quái 2–4 con lẫn loại (groupSize [2,4]); AC: 2–3 con cùng 1 loại | TC-M4GEAR-14-1 (gear.test.ts) | test tự động Lô 5 · Mason | Đã sửa, chờ QA (S4-a, Mason: groupSize [2, 3] + nhóm 1 loại) |
+| BUG-L5-09 | Low | Chưa làm | Bộ sinh mê cung chưa có độ khó (MazeGenOptions không có difficulty) nên Khó/Rất khó không đổi phối quái | TC-M4GEAR-14-2 (gear.test.ts) | test tự động Lô 5 · Mason | Đã sửa, chờ QA (S4-a, Mason: `MazeGenOptions.difficulty` + bảng Khó/Rất khó) |
+
+## 7. Lô 4 test tự động (nguồn: test tự động Lô 4 · Sven, nhánh origin/integrate/0.4.0)
+
+6 ca `it.fails` (BUG?) và 2 ca `it.skip` (cần van, chưa có trong code) ghi thành lỗi riêng, chưa tính vào mục 1–3. Quy ước mức như mục 4.
+
+| Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
+|---|---|---|---|---|---|---|
+| BUG-L4-01 | Medium | Lỗi code | Đèn xua sương chưa nối với cửa/cầu nào (mlamp không có data.opens): bật hết đèn không đổi ô nào | TC-M4SWAMP-04-2 (mist.test.ts) | test tự động Lô 4 · Sven | Đã sửa, chờ QA (S3-c, Hank: mạng 2–3 đèn xua sương mở cầu ánh sáng vào ngõ có rương; test 04-2 `it.fails` → `it`) |
+| BUG-L4-02 | Low | Lỗi code | Dải Lốc của Nấm Lò Phản Ứng xoay nhảy 45° mỗi lần ra đòn, hướng đứng yên lúc báo; AC: quay liên tục 1 vòng/8 s | TC-M4SWAMP-16-1 (mushroom.test.ts) | test tự động Lô 4 · Sven | Đã sửa, chờ QA (S3-b, Sven: theo PD-417 giữ nhảy 45°, báo cam trước mỗi bước; test đổi kỳ vọng) |
+| BUG-L4-03 | Low | Chưa làm | Thanh tẩy xong chưa có cầu tự nối và nấm ở lại làm trạm lọc sương (làng không có trạm lọc theo cờ boss:giant_mushroom) | TC-M4SWAMP-18-2 (mushroom.test.ts) | test tự động Lô 4 · Sven | Đã sửa, chờ QA (S3-b, Sven: cầu tiếp theo tự nối khi hạ nấm, npc Trạm lọc ở làng) |
+| BUG-L4-04 | Low | Chưa làm | Hộ tống Khó chưa có phục kích (guards 0), xe/NPC chưa có máu và điểm khôi phục | TC-M4SWAMP-19-2 (swampQuests.test.ts); TC-QUEST-02-3 Rừng (forestQuests.test.ts, mẫu chung) | test tự động Lô 4 · Sven; Rừng · Will | Đã sửa, chờ QA (S3-c, Hank: Khó 2 ga phục kích × 2 quái; xe hợp đồng có máu, ga = điểm khôi phục; Rừng TC-QUEST-02-3: đạt, test sửa đặt quái sát xe tới khi hết máu → về ga, hồi 100; `it.fails` → `it` · Will 13/12) |
+| BUG-L4-05 | Low | Chưa làm | Quái trộm đồ Khó/Rất khó chưa có dấu giả: mọi dấu đều thật (số dấu = target) | TC-M4SWAMP-21-2 (swampQuests.test.ts); TC-QUEST-02-3 Rừng (forestQuests.test.ts, mẫu chung) | test tự động Lô 4 · Sven; Rừng · Will | Đã sửa, chờ QA (S3-c, Hank: Khó/Rất khó thêm 2 dấu giả, E vào dấu giả không tiến bước; Rừng TC-QUEST-02-3 đạt sau B7) |
+| BUG-L4-06 | Medium | Lỗi code | Thắp sáng Rất khó: thắp đủ đèn chỉ hoàn thành nhiệm vụ, không mở cửa/cầu liên kết (cùng gốc 04-2) | TC-M4SWAMP-22-1 (swampQuests.test.ts) | test tự động Lô 4 · Sven | Đã sửa, chờ QA (S3-c, Hank: đèn trụ Rất khó ở Đầm là mạng đèn mở cầu ánh sáng) |
+| BUG-L4-07 | Low | Chưa làm | Chưa có cần gạt van (đèn đỏ → lime, van mở); test để it.skip chờ cơ chế (vd mechanisms/valve.ts) | TC-M4SWAMP-07-1 (valve.test.ts, it.skip) | test tự động Lô 4 · Sven | Đã sửa, chờ QA (S3-c, Hank: `src/sim/mechanisms/valve.ts`, bỏ it.skip) |
+| BUG-L4-08 | Low | Chưa làm | Chưa có cơ chế van nên chưa kiểm gạt lại về trạng thái đầu, không tính lượt hỏng, đường không khóa (cùng gốc 07-1) | TC-M4SWAMP-07-2 (valve.test.ts, it.skip) | test tự động Lô 4 · Sven | Đã sửa, chờ QA (S3-c, Hank: gạt lại về đầu, 10 lần liên tiếp, mọi trạng thái có đường ra, cần ở cả hai phía) |
+
+## 8. Lô 6 test tự động (nguồn: test tự động Lô 6 · Mason, nhánh origin/integrate/0.4.0)
+
+5 ca BUG? (knight.test.ts 2, gearQuests.test.ts 3 ca, trong đó 20-2 chạy cho 2 độ khó). Ca 16-1 lệch thời gian báo trước cần PO chốt theo PD-410. knightPurify.test.ts không có BUG?.
+
+| Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
+|---|---|---|---|---|---|---|
+| BUG-L6-01 | Low | Lệch AC | Chém Quét của Hiệp Sĩ Máy báo 900 ms (PD-410: mọi đòn boss ≥ 1,0 s), AC-M4GEAR-16-1 ghi 0,8 s: sửa game hay sửa AC | TC-M4GEAR-16-1 (knight.test.ts) | test tự động Lô 6 · Mason | Đã sửa, chờ QA (Mason, `fix/m4-knight-sweep`: báo max(1000, telegraph−100); golden boss-citadel-guardian tạo lại) |
+| BUG-L6-02 | Low | Chưa làm | npcs.json chưa có NPC Hiệp Sĩ (requires boss:mech_knight): thanh tẩy xong làng không đổi | TC-M4GEAR-19-2 (knight.test.ts) | test tự động Lô 6 · Mason | Đã sửa, chờ QA (S4-b, Mason: NPC `knight` hộ vệ cạnh cổng Thành Cổ, cần cờ boss:mech_knight) |
+| BUG-L6-03 | Low | Chưa làm | Bảo vệ cổng làng Trung bình: quái canh rải khắp mê cung từ đầu, chưa có 2 đợt kéo tới cổng (≤ 12 ô) từ một hướng | TC-M4GEAR-20-1 (gearQuests.test.ts) | test tự động Lô 6 · Mason | Đã sửa, chờ QA (S4-c, Mason: 2 đợt ở 1 lối kề cổng ≤ 12 ô, ra khi giữ cổng / hạ hết đợt trước) |
+| BUG-L6-04 | Low | Chưa làm | Bảo vệ cổng làng Khó/Rất khó: chưa có 2 lối vào hay luân phiên nhiều lối quanh cổng (2 ca hard, very_hard) | TC-M4GEAR-20-2 (gearQuests.test.ts) | test tự động Lô 6 · Mason | Đã sửa, chờ QA (S4-c, Mason: Khó 2 lối, Rất khó luân phiên 3 lối theo đợt sau bước sửa cổng) |
+| BUG-L6-05 | Low | Chưa làm | Hành lang bẫy Khó: hai cơ cấu cùng loại switch, công tắc không gắn bẫy, chưa có bước tắt 2 loại cơ cấu | TC-M4GEAR-21-1 (gearQuests.test.ts) | test tự động Lô 6 · Mason | Đã sửa, chờ QA (S4-c, Mason: Khó công tắc + cần gạt, mỗi cơ cấu tắt một búa piston; mọi độ khó có bước "Tới cuối hành lang") |
+| BUG-S4C-01 | Low | Lỗi code | Bot gạt phòng xoay rr0 mãi không mở được rương (mê cung `gen:gear_citadel:bot-…trap_corridor…medium`, bot kẹt tới hết 25 phút); không liên quan hợp đồng — cùng hạt giống không hợp đồng bot vẫn ra | (thăm dò khi viết bot S4-c, gearQuests.test.ts dùng hạt giống `s4c-`) | S4-c · Mason | Đã sửa, chờ QA (lỗi bot: đứng giữa cần rr0 và nút đặt lại cách 2 ô, E trúng nút → đĩa quay về đầu mãi; bot không bấm khi E trúng nút đặt lại; test `BUG-S4C-01` gearQuests.test.ts đỏ 681 lần xoay → xanh; golden không đổi · Hank) |
+
+## 9. Lô 7 test tự động (nguồn: test tự động Lô 7 · Mason, nhánh origin/integrate/0.4.0)
+
+9 ca BUG? (dragon.lot7 4, castleEnemies 3, castleMirror 1, castleQuests 1; 16-2 có hai ca). **BUG-L7-02 (Rồng không bao giờ ra Quật Đuôi) mức High, Mở · Dev**: lỗi hành vi boss làm mất một đòn của trận boss. dragonPurify.test.ts không có BUG?.
+
+| Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
+|---|---|---|---|---|---|---|
+| BUG-L7-01 | Low | Lỗi code | Nón hơi thở Rồng chỉ tính sát thương một lần lúc nổ; AC: nón giữ 0,8 s, bước vào nón 0,4 s sau vẫn trúng | TC-M4CASTLE-16-1 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (S5-b, Sven: nón giữ 0,8 s, ai bước vào vẫn trúng; it.fails → it) |
+| BUG-L7-02 | High | Lỗi code | Rồng không bao giờ ra Quật Đuôi: PatternBoss.begin() gọi face() quay về phía bé TRƯỚC khi xét bé ở sau lưng, nên đòn vòng cung 140° sau lưng không bao giờ kích hoạt | TC-M4CASTLE-16-2 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (6b58d85, Hank; S5-b Sven chạy lại test xanh) |
+| BUG-L7-03 | Low | Lệch AC | Quật Đuôi báo 900 ms (PD-410: mọi đòn boss ≥ 1,0 s), AC-M4CASTLE-16-2 ghi 0,8 s: sửa game hay sửa AC | TC-M4CASTLE-16-2 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (PD-416: sửa AC theo game 0,9 s; S5-b Sven đổi test it.fails → it 0,9 s) |
+| BUG-L7-04 | Low | Lỗi code | Mật mã gương sau 2 vòng: gợi ý chỉ sáng gương kế tiếp trong tia (vế hintHard trùng m === next), không sáng gương gần bé nhất | TC-M4CASTLE-18-3 (dragon.lot7.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (Sven, fix/m4-qa-gaps: sau 2 vòng tia gương gần bé nhất cũng sáng — `props` dragon.ts; ca it.fails → it; chỉ lớp hiển thị, golden không đổi) |
+| BUG-L7-05 | Low | Chưa làm | Khó + ban ngày: quái chưa nhanh hơn/vồ xa hơn (sim chỉ đổi mai Rùa Long theo ngày/đêm) | TC-M4CASTLE-14-1 (castleEnemies.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (S5-a, Sven: Khó + ban ngày rồng đuổi ×1,25, vồ/lao +0,5 ô — `sunPhase`, enemies/castle.ts) |
+| BUG-L7-06 | Low | Chưa làm | Lâu Đài chưa có Long Vuốt Thép (nhún → dải cam 3 ô → lao vồ, trượt thêm 0,5 ô) | TC-M4CASTLE-09-2 (castleEnemies.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (S5-a, Sven: Long Vuốt Thép `long_vuot` (claw_pounce) nhún 4 khung, dải 3 ô, trượt 0,5 ô, quay đầu) |
+| BUG-L7-07 | Low | Chưa làm | Ban đêm đòn Long Phun chưa sáng hơn ban ngày: sự kiện hiển thị tia ngày và đêm giống hệt | TC-M4CASTLE-10-2 (castleEnemies.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (S5-a, Sven: Long Phun đổi tia → cầu trăng bay chậm, đêm fx `moon_orb_night`; hình sáng hơn chờ Will) |
+| BUG-L7-08 | Low | Chưa làm | Chưa có nút đặt lại gương: cửa nắng đã mở là mở vĩnh viễn, gương đã mở cửa không nhận E nữa | TC-M4CASTLE-03-1 (castleMirror.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (S5-c, Sven: gương đã mở bấm E = đặt lại, cửa đóng lại, PD-423) |
+| BUG-L7-09 | Low | Lỗi code | Giải mật mã Trung bình: quests.json cipher.stages.medium[0].target = 2, AC ghép đúng 3 biểu tượng | TC-M4CASTLE-20-1 (castleQuests.test.ts) | test tự động Lô 7 · Mason | Đã sửa, chờ QA (S5-c, Sven: cipher Trung bình target 3 — mẫu dùng chung Mỏ/Thành Cổ/Lâu Đài theo M4-REGIONS §6.1 loại 11) |
+
+## 10. Lô 8 test tự động (nguồn: test tự động Lô 8 · Sven, nhánh origin/integrate/0.4.0)
+
+2 ca BUG? (cứu NPC không đặt cờ). Hai ca `it.skip` (lõi ngực/lõi người máy chưa có trong code) cùng mã TC nhưng không tính là BUG?, ghi chú ở đây, chưa lập mã.
+
+| Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
+|---|---|---|---|---|---|---|
+| BUG-L8-01 | Medium | Lỗi code | Giải cứu Thợ mỏ Đá (MQ03-01) không cấp cờ npc:*_rescued (grants.flags rỗng) nên làng/trạng thái cứu không đổi | TC-M4X-23-1 (npcRescue.test.ts) | test tự động Lô 8 · Sven | Đã sửa, chờ QA (S6-a, Hank: MQ03-01 cấp npc:da_rescued) |
+| BUG-L8-02 | Medium | Lỗi code | Giải cứu người máy Thành Cổ (MQ07-03) không cấp cờ npc:*_rescued (grants.flags rỗng) | TC-M4X-24-1 (npcRescue.test.ts) | test tự động Lô 8 · Sven | Đã sửa, chờ QA (S6-a, Hank: MQ07-03 cấp npc:ocvit_rescued) |
+
+## 11. Hợp đồng Hộ tống (nguồn: Sven báo contracts.test.ts đỏ trên integrate/0.4.0 b048647)
+
+| Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
+|---|---|---|---|---|---|---|
+| BUG-ESC-01 | Medium | Bot (không phải lỗi game) | Hộ tống Khó ở Lâu Đài: bot dẫn xe qua cầu tầng trên (xe chỉ đi sàn, không lên cầu) rồi đứng trên cầu chờ xe mãi → hết 25 phút không xong. Bé thật không kẹt: rời cầu là xe theo tiếp. Sửa: khi dẫn xe, bot ưu tiên đường sàn (không có thì mới đi cầu) | contracts.test.ts `bot hoàn thành escort ở sun_moon_castle (hard)`; CONTRACTS_FULL escort 5 vùng × 3 độ khó | Sven · Hank sửa (fix/m4-escort-hard) | Đã sửa, chờ QA |
+
+## Lịch sử
+| Phiên bản | Ngày | Thay đổi | Ai |
+|---|---|---|---|
+| v1.25 | 2026-12-14 | BUG-A-08 → Hoãn – bản sau (PD-470) | Mia (PO-1) |
+| v1.24 | 2026-12-14 | +BUG-A-08 (TC-VIL-04-2, từ P6I-rerun.md) | Anna (QT-2) |
+| v1.23 | 2026-12-14 | BUG-H-02 đóng (PD-457 CHỐT B) | Mia (PO-1) |
+| v1.22 | 2026-12-14 | BUG-H-02: ghi định nghĩa "cửa" = ô exit, TC-M4MINE-14-3/SWAMP-14-3, chờ PO chốt PD-457 TẠM | June (QT-4) |
+| v1.21 | 2026-12-13 | BUG-L7-04 Đã sửa, chờ QA | Sven (FE-4) |
+| v1.20 | 2026-12-13 | Gộp B10 S5-a+c: giữ trạng thái cả hai (BUG-L7-05..09 Đã sửa, chờ QA) | Ben (TL-1) |
+| v1.19 | 2026-12-13 | Thêm mục 11 BUG-ESC-01 (bot hộ tống qua cầu Lâu Đài), Đã sửa, chờ QA; gộp B9b (Ben TL-1) | Hank (FE-2) |
+| v1.18 | 2026-12-13 | BUG-L6-01 → Đã sửa, chờ QA (Chém Quét báo 1,0 s); gộp B9b vào integrate/0.4.0 (Ben TL-1) | Mason (FE-3) |
+| v1.17 | 2026-12-13 | Gộp B9a fix/m4-s4c-rotroom: BUG-S4C-01 → Đã sửa, chờ QA (bot phòng xoay) | Ben (TL-1) |
+| v1.16 | 2026-12-13 | Gộp B8 test/forest-cart-hp: giữ cả hai (S4-b/c + BUG-L4-04 ca xe máu Rừng đạt) | Ben (TL-1) |
+| v1.15 | 2026-12-13 | Gộp B8 S4-b+c: giữ trạng thái cả hai (BUG-L5-01, L6-02..05 Đã sửa, chờ QA; thêm BUG-S4C-01) | Ben (TL-1) |
+| v1.15 (nhánh cart-hp) | 2026-12-13 | BUG-L4-04: ca xe máu Rừng TC-QUEST-02-3 sửa test, `it.fails` → `it` (đạt) | Will (FE-1) |
+| v1.14 | 2026-12-13 | Gộp B7 test/m4-pd-align: BUG-L4-04/05 giữ "Đã sửa" (S3-c) + thêm TC-QUEST-02-3 Rừng (dấu giả đạt; ca xe máu test còn it.fails) | Ben (TL-1) |
+| v1.13 | 2026-12-13 | Gộp B7 S3-c: giữ trạng thái cả hai (BUG-L4-01/04..08 Đã sửa, chờ QA) | Ben (TL-1) |
+| v1.13 (nhánh pd-align) | 2026-12-13 | BUG-L4-04/05 thêm TC-QUEST-02-3 Rừng (cùng mẫu `escort`/`thief`), ghi lệch PD-445 | Will (FE-1) |
+| v1.13 (nhánh S4-bc) | 2026-12-13 | S4-b/S4-c: BUG-L5-01, L6-02..05 → Đã sửa, chờ QA; thêm BUG-S4C-01 (bot kẹt phòng xoay) | Mason (FE-3) |
+| v1.14 (nhánh rotroom) | 2026-12-13 | BUG-S4C-01 → Đã sửa, chờ QA (bot phòng xoay) | Hank (FE-2) |
+| v1.13 (nhánh S5-ac) | 2026-12-13 | S5-a/S5-c: BUG-L7-05, L7-06, L7-07, L7-08, L7-09 → Đã sửa, chờ QA | Sven (FE-4) |
+| v1.12 | 2026-12-13 | S6-a: BUG-L8-01, BUG-L8-02 → Đã sửa, chờ QA | Hank (FE-2) |
+| v1.11 | 2026-12-13 | S5-b: BUG-L7-01, L7-02, L7-03 → Đã sửa, chờ QA | Sven (FE-4) |
+| v1.10 | 2026-12-13 | S4-a: BUG-L5-04..09 → Đã sửa, chờ QA | Mason (FE-3) |
+| v1.10 (nhánh S3-c) | 2026-12-13 | S3-c: BUG-L4-01, 04, 05, 06, 07, 08 → Đã sửa, chờ QA | Hank (FE-2) |
+| v1.09 | 2026-12-13 | S3-b: BUG-L4-02, BUG-L4-03 → Đã sửa, chờ QA | Sven (FE-4) |
+| v1.08 | 2026-12-13 | Gộp S3-a: giữ trạng thái S2-c + S3-a | Ben (TL-1) |
+| v1.07 | 2026-12-13 | Gộp S2-c: BUG-L2-09 Đã sửa, giữ trạng thái S2-a/S2-b | Ben (TL-1) |
+| v1.07 | 2026-12-13 | S3-a: BUG-L3-03..07 (quái Đầm) → Đã sửa · chờ QA (03/05/06 theo PD-412/413/414: giữ số game, thêm đạn bay/lóe trắng) | Mason (FE-3) |
+| v1.06 | 2026-12-13 | Gộp S2-a + S2-b: giữ trạng thái cả hai | Ben (TL-1) |
+| v1.05 | 2026-12-13 | S2-a: BUG-L2-05, L2-06, L3-01, L3-02 → Đã sửa · chờ QA | Mason (FE-3) |
+| v1.05 | 2026-12-13 | BUG-L2-08 → Đã sửa (S2-b: cua máy đào ở làng) | Sven (FE-4) |
+| v1.05 | 2026-12-13 | BUG-L2-09 → Đã sửa (S2-c) | Hank (FE-2) |
+| v1.04 | 2026-12-13 | Thêm mục 7 (Lô 4: BUG-L4-01..08), 8 (Lô 6: BUG-L6-01..05), 9 (Lô 7: BUG-L7-01..09, có 1 High), 10 (Lô 8: BUG-L8-01..02) | Anna (QT-2) |
+| v1.03 | 2026-12-13 | Thêm mục 5 (Lô 3: BUG-L3-01..07) và mục 6 (Lô 5: BUG-L5-01..09); BUG-A-03 → Đã biết · Won't fix (PD-411, Harry 13/12) | Anna (QT-2) |
+| v1.02 | 2026-12-13 | Thêm mục 4: 9 lỗi Lô 2 test tự động BUG-L2-01..09 | June (QT-4) |
+| v1.01 | 2026-12-13 | Thêm cột Trạng thái theo PD-401..406 cho 25 mã; ghi PD-406 cho TC-M4X-10-1 | June (QT-4) |
+| v1.00 | 2026-12-13 | Bản đầu: gộp Helen 7, Anna 7, Tiara 7, June 4 = 25 mã | June (QT-4) |

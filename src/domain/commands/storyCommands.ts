@@ -1,5 +1,6 @@
 // Lệnh nhiệm vụ cốt truyện chơi ngoài mê cung (EP01 ở làng): ghi dấu từng việc đã làm, chỉ khi nhiệm vụ đang nhận được.
 import { storyStatus } from '../story/story';
+import { MAIN_STORY_DONE, bossRegions } from '../story/ending';
 import { ChangeSet } from './changeset';
 import { fail, type BaseCommand, type CommandHandler } from './types';
 
@@ -21,4 +22,18 @@ export const storyMark: CommandHandler<StoryMarkCommand, { flag: string }> = (vi
   const cs = new ChangeSet(view, ctx);
   cs.setFlags([flag]);
   return cs.ok('STORY_MARK', { flag });
+};
+
+export interface StoryEndingCommand extends BaseCommand {
+  type: 'story.ending';
+}
+
+/** US-M4X-33: xem xong / bỏ qua cảnh kết thúc tuyến chính → cờ bền `mainStoryDone` (chỉ khi đã thanh tẩy boss vùng cuối). */
+export const storyEnding: CommandHandler<StoryEndingCommand, { flag: string }> = (view, _cmd, ctx) => {
+  const all = bossRegions(ctx.content);
+  const last = all[all.length - 1];
+  if (!last || !view.character.flags[`boss:${last.bossId}`]) return fail('LOCKED', 'Chưa thanh tẩy boss cuối.');
+  const cs = new ChangeSet(view, ctx);
+  if (!view.character.flags[MAIN_STORY_DONE]) cs.setFlags([MAIN_STORY_DONE]);
+  return cs.ok('STORY_ENDING', { flag: MAIN_STORY_DONE });
 };

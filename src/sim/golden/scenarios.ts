@@ -69,6 +69,58 @@ export const SCENARIOS: Scenario[] = [
 ];
 
 /**
+ * Nhóm golden theo PD-418 (Docs/product/PO-DECISIONS.md, Docs/qa/GOLDEN.md). Danh sách TƯỜNG MINH, không đoán theo tên lúc chạy.
+ * - `frozen`: Rừng / Làng / lõi — giữ từng bit, KHÔNG BAO GIỜ tạo lại (khoá bằng `baseline.frozen.lock.json`).
+ * - `m4`: Vùng 2–5 (mine / swamp / citadel / castle) — chỉ tạo lại bằng `npm run golden:update-m4 -- <id…>`
+ *   khi story đã duyệt + báo cáo khác biệt + Ben soát + 1 dòng PD.
+ */
+export type GoldenGroup = 'frozen' | 'm4';
+
+export const FROZEN_IDS: readonly string[] = [
+  'forest-gen-guardian-bot',
+  'forest-gen-ranger-bot-drone',
+  'forest-gen-mage-bot-fox',
+  'forest-gen-guardian-script-turtle',
+  'forest-gen-ranger-script-weak-death',
+  'forest-hand-guardian-bot',
+  'village-script',
+  'boss-forest-guardian',
+  'boss-forest-ranger-drone',
+  'boss-forest-weak-death',
+  'boss-forest-weak-script',
+  'boss-forest-veryhard-guardian',
+  'forest-story-escort-bot',
+  'forest-story-spawner-bot',
+];
+
+export const M4_IDS: readonly string[] = [
+  'mine-gen-guardian-bot',
+  'mine-gen-mage-bot',
+  'swamp-gen-ranger-bot',
+  'swamp-gen-guardian-bot',
+  'citadel-gen-mage-bot',
+  'citadel-gen-guardian-bot',
+  'castle-gen-ranger-bot',
+  'castle-gen-guardian-bot',
+  'boss-mine-ranger',
+  'boss-swamp-mage',
+  'boss-citadel-guardian',
+  'boss-castle-ranger',
+  'boss-castle-guardian-hard',
+  'boss-swamp-echo-script',
+  'mine-story-escort-bot',
+  'swamp-story-anchor-bot',
+  'citadel-story-escort-bot',
+  'castle-story-escort-bot',
+];
+
+export function goldenGroup(id: string): GoldenGroup | undefined {
+  if (FROZEN_IDS.includes(id)) return 'frozen';
+  if (M4_IDS.includes(id)) return 'm4';
+  return undefined;
+}
+
+/**
  * Dựng thế giới + nhân vật như App (kỹ năng theo nghề, vũ khí, khiên, pet). `n` > 1: đội n chỗ — chỗ 0 là `sc.cls`, các chỗ sau là hai nghề còn lại
  * (Sữa hộ vệ / Bơ xạ thủ / Kem pháp sư); chỉ chỗ 0 có pet. n = 1 là đường của kịch bản vàng (không đụng API N-hero).
  */

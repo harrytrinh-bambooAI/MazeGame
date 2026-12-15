@@ -191,6 +191,17 @@ input:focus-visible {
   display: block;
   color: var(--muted);
 }
+/* Xưởng rèn: 3 chip biến thể (BUG-H-15) — ≥ 44 px, không co trong cột chi tiết nên không bị khối chỉ số đè */
+.craft-variants {
+  flex-shrink: 0;
+  gap: 6px;
+}
+.craft-variants .chip {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .grow {
   flex: 1;
 }
@@ -616,6 +627,13 @@ kbd {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+/* BUG-H-17: khung cuộn riêng trong .detail.split, nút hành động nằm ngoài khung */
+.detail-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-height: 0;
 }
 .detail h3 {
   font-size: 1.3em;
@@ -1181,6 +1199,19 @@ kbd {
     inset 0 0 0 6px #0b0d1fcc,
     0 0 16px #ff7ab8cc,
     0 4px 10px #000a;
+}
+.tb-lantern {
+  --rim: #ffd27f;
+  --core: #4a3010;
+}
+.tb-lantern[hidden] {
+  display: none;
+}
+.tb-lantern.dim {
+  filter: grayscale(0.6) brightness(0.8);
+}
+.tb-lantern .tb-key {
+  font-size: calc(var(--tb) * 0.42);
 }
 .tb-badge {
   position: absolute;
@@ -2215,6 +2246,40 @@ body.touch-on .toasts {
     bottom: 0;
     margin: 6px 0 8px;
   }
+  .detail-col.pane > .detail.split {
+    overflow: hidden;
+  }
+  .detail.split > .detail-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .detail.split > .btn.actions {
+    position: static;
+    flex: none;
+  }
+}
+/* BUG-H-18: nút Chế tạo gọn ≤ ~60 px — icon + "Chế tạo" một dòng, "✓ 100%" nhỏ cùng dòng (xuống dòng 2 nếu hẹp), luôn ≥ 48 px. */
+.detail > .btn.craft-go {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 8px;
+  min-height: 48px;
+  margin: 6px 0 8px;
+  padding: 6px 12px;
+  font-size: 1.05em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.btn.craft-go .craft-go-ic {
+  font-size: 1.15em;
+}
+.btn.craft-go small {
+  font-size: 0.78em;
+  font-weight: 800;
 }
 /* Căn cứ có 5 tab: màn hẹp thì ẩn tên nhân vật để hàng tab + vàng + nút Về vừa một dòng */
 @media (max-height: 500px) and (max-width: 860px), (max-width: 760px) {
@@ -2460,6 +2525,7 @@ body.touch-on .toasts {
   }
   .settings-pane .setting input[type='range'] {
     width: 90px;
+    min-height: 44px;
     flex: none;
   }
   .settings-pane .setting b {
@@ -2569,11 +2635,13 @@ body.touch-on .toasts {
   .journeys-tabs .chip {
     flex: 1 1 0;
     min-width: 0;
+    min-height: 44px; /* BUG-H-16: vùng chạm ≥ 44 px cả khi không phải màn cảm ứng */
     padding: 6px 4px;
     font-size: 0.8em;
     white-space: nowrap;
   }
   .journeys-bar > .btn {
+    min-height: 44px;
     padding: 8px 12px;
     white-space: nowrap;
     min-width: 46px;
@@ -2586,7 +2654,8 @@ body.touch-on .toasts {
   .journeys-phone > .row .chip {
     flex: 1 1 0;
     min-width: 0;
-    padding: 6px 4px;
+    min-height: 44px; /* BUG-H-16 */
+    padding: 4px;
     font-size: 0.8em;
     white-space: nowrap;
   }
@@ -2625,6 +2694,15 @@ body.touch-on .toasts {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  /* BUG-H-14: dòng 🔒 Rất khó tách khỏi dòng mô tả (không bị cắt chung 2 dòng), một dòng ngắn */
+  .journeys-phone .card-btn.vh-locked small:not(.vh-lock) {
+    -webkit-line-clamp: 1;
+  }
+  .journeys-phone .card-btn small.vh-lock {
+    display: block;
+    overflow: visible;
+    color: var(--text, #fff);
   }
 
   /* --- Cẩm nang: 4 ô --- */
@@ -2866,4 +2944,156 @@ body.touch-on .toasts {
   min-width: 44px;
   border-color: var(--cyan);
   color: var(--cyan);
+}
+
+/* ---------- US-M4X-05 · cấp gợi ý vùng (không khóa) ---------- */
+.level-hint {
+  color: var(--gold);
+  font-weight: 800;
+}
+.level-hint.below {
+  color: var(--orange);
+}
+
+/* ---------- US-M4X-27 · dải cảnh báo rơi mốc bộ (PD-427: 1,5 s, không chặn thao tác) ---------- */
+.set-warn {
+  position: absolute;
+  top: max(64px, calc(var(--sa-t) + 56px));
+  left: max(0px, var(--sa-l));
+  right: max(0px, var(--sa-r));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 12px;
+  background: linear-gradient(90deg, #b3121f00, #d3202ee6 18%, #d3202ee6 82%, #b3121f00);
+  color: #fff;
+  font-weight: 800;
+  pointer-events: none !important;
+  z-index: 40;
+  animation: set-warn 1.5s ease-out forwards;
+}
+.set-warn-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+.set-warn-row b {
+  font-size: 1.25em;
+  color: #ffd23f;
+}
+.set-warn.still {
+  animation: none;
+}
+@keyframes set-warn {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .set-warn {
+    animation: none;
+  }
+}
+
+/* US-M4X-32 · PD-428 (TẠM A): clip mở gói kỹ năng 0,8 s — Lõi Lục Giác nở thành icon. Giảm chuyển động → icon tĩnh. */
+.pack-reveal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, #0b1030cc 0%, #0b103000 70%);
+  z-index: 60;
+}
+.pr-stage {
+  position: relative;
+  width: min(168px, 44vh);
+  height: min(168px, 44vh);
+}
+.pr-hex {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pr-frame {
+  fill: #0b1030b0;
+  stroke: var(--pr-color);
+  stroke-width: 3;
+}
+.pr-core {
+  fill: var(--pr-color);
+  opacity: 0;
+  animation: pr-core linear both;
+}
+.pr-ring {
+  fill: none;
+  stroke: var(--pr-color);
+  stroke-width: 4;
+  opacity: 0;
+  animation: pr-ring ease-out both;
+}
+.pr-face {
+  fill: var(--pr-color);
+  fill-opacity: 0.55;
+  stroke: #fff;
+  stroke-width: 1;
+  opacity: 0;
+  animation: pr-face steps(2, end) both;
+}
+.pr-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pr-icon ease-out both;
+}
+.pr-skip {
+  position: absolute;
+  right: max(12px, var(--sa-r));
+  bottom: max(12px, var(--sa-b));
+  min-width: 48px;
+  min-height: 48px;
+  font-size: 22px;
+  border-radius: 12px;
+}
+@keyframes pr-core {
+  0% { opacity: 0; transform: scale(0.4); transform-origin: 50px 50px; }
+  100% { opacity: 1; transform: scale(1); transform-origin: 50px 50px; }
+}
+@keyframes pr-face {
+  0% { opacity: 0; transform: translate(calc(var(--pr-dx) * 1.2), calc(var(--pr-dy) * 1.2)); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes pr-ring {
+  0% { opacity: 0; transform: scale(0.6); transform-origin: 50px 50px; }
+  60% { opacity: 1; }
+  100% { opacity: 0.8; transform: scale(1); transform-origin: 50px 50px; }
+}
+@keyframes pr-icon {
+  0% { opacity: 0; transform: scale(0.3); }
+  70% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.pack-reveal.still * {
+  animation: none !important;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pack-reveal * {
+    animation: none !important;
+  }
 }

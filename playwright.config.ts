@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Cổng riêng cho từng agent: PW_PORT=5252 npx playwright test … (mặc định 5199). Xem Docs/qa/README.md.
+const PORT = Number(process.env['PW_PORT'] ?? 5199);
+
 export default defineConfig({
   testDir: 'tests',
   testMatch: ['e2e/**/*.spec.ts', 'perf/**/*.spec.ts'],
@@ -7,7 +10,7 @@ export default defineConfig({
   fullyParallel: false,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:5199',
+    baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1280, height: 720 },
     deviceScaleFactor: 1,
     trace: 'retain-on-failure',
@@ -27,8 +30,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npx vite --port 5199 --strictPort',
-    url: 'http://localhost:5199',
+    command: `npx vite --port ${PORT} --strictPort`,
+    url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
     timeout: 60_000,
   },

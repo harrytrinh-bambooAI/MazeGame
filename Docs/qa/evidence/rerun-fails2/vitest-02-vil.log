@@ -1,0 +1,31 @@
+
+ RUN  v5.0.4 /Users/harry/IdeaProjects/MazeGame/.claude/worktrees/agent-af54cf8e0af7c7cfc
+
+ ↓ src/sim/safeNight.test.ts > dấu an toàn: hồi phục đúng 1 lần > đầy máu thì chưa tiêu dấu; hết máu → hồi 1 lần rồi chuyển "đã dùng"
+ ↓ src/sim/safeNight.test.ts > dấu an toàn: hồi phục đúng 1 lần > vào lại dấu đã dùng: không hồi nữa nhưng vẫn lưu checkpoint
+ ↓ src/sim/safeNight.test.ts > dấu an toàn: hồi phục đúng 1 lần > trạng thái "đã dùng" sống qua lưu/tải; mê cung mới thì dấu mới
+ ↓ src/sim/safeNight.test.ts > dấu an toàn: hồi phục đúng 1 lần > làng: dấu luôn hồi, không bị tiêu
+ ↓ src/sim/safeNight.test.ts > ngày/đêm và tầm nhìn > bán kính nhìn giảm đều (không tăng) suốt đầu đêm, rồi tăng đều khi sáng
+ ↓ src/sim/safeNight.test.ts > ngày/đêm và tầm nhìn > bước đổi bán kính mỗi giây ≤ 0,5 ô (không giật)
+ ↓ src/sim/safeNight.test.ts > ngày/đêm và tầm nhìn > ô thấy được ban ngày nhiều hơn ban đêm; đúng theo bán kính
+ ↓ src/sim/safeNight.test.ts > ngày/đêm và tầm nhìn > quái ngoài vùng sáng đêm bị ẩn khỏi tầm nhìn (ngày thì thấy)
+ ✓ src/sim/safeNight.test.ts > Lô 1 · ranh giới vùng bảo vệ (SAFE-01) > TC-VIL-04-2: quái đứng ngoài không đánh trúng bé đứng trong điểm an toàn (BUG? chưa có ranh giới) 23ms
+ ✓ src/sim/safeNight.test.ts > Lô 1 · ranh giới vùng bảo vệ (SAFE-01) > TC-VIL-04-2: bé đứng trong điểm an toàn không đánh xuyên ra quái bên ngoài (BUG? chưa có ranh giới) 6ms
+ ↓ src/sim/crystal.test.ts > Mỏ Pha Lê · công tắc & cửa pha lê > 300 mê cung hợp lệ, có cửa pha lê và công tắc đi cặp
+ ↓ src/sim/crystal.test.ts > Mỏ Pha Lê · công tắc & cửa pha lê > bot giẫm công tắc → cửa mở → hết mê cung; lưu/khôi phục giữ trạng thái cửa
+ ✓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · cửa pha lê > TC-M4MINE-02-2 chuỗi N=2 công tắc: giẫm 1 → cửa vẫn đóng; giẫm đủ 2 → cửa mở 18ms
+ ✓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · cửa pha lê > TC-M4MINE-02-3 gạt lại công tắc đã gạt → cửa về đóng 3ms
+ ✓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · cửa pha lê > TC-M4MINE-02-3 gạt lại không khóa đường: 300 mê cung, công tắc luôn ở phía trước cửa nó mở, mở dần được tới lối thoát 921ms
+ ↓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ khó > TC-M4MINE-07-1 mỗi nhánh lớn có đúng 1 máy khoan, đèn mắt mỗi nhánh khác màu
+ ↓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ khó > TC-M4MINE-07-1 máy khoan 3×2 nằm trọn trên nền, ≤ 4 máy, màu mắt + biểu tượng riêng (PD-420), không đổi chỗ quái (100 màn)
+ ↓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ khó > TC-M4MINE-13-1 độ khó Trung bình: quái thường đi nhóm 2–3 mỗi ô lớn (20 màn)
+ ↓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ khó > TC-M4MINE-13-1 độ khó Trung bình: không có quái đánh xa (Tinh Thể) canh cửa pha lê (≤ 3 ô) trong 20 màn
+ ↓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ khó > TC-M4MINE-13-2 Khó: Trụ đứng sau cửa pha lê; Rất khó: có Thạch Anh Tím + Tinh Thể
+ ↓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ khó > TC-M4MINE-13-2 Khó / Rất khó: báo trước đòn quái không ngắn hơn bản Trung bình
+ ↓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ khó > TC-M4MINE-13-2 Rất khó: Thạch Anh Tím là tinh anh, Golem Khiên chắn trước Trụ sau cửa; mê cung Khó/Rất khó vẫn hợp lệ
+
+ Test Files  2 passed (2)
+      Tests  1 passed | 4 expected fail | 17 skipped (22)
+   Start at  09:54:32
+   Duration  1.89s (transform 47%, tests 39%, import 14%)
+

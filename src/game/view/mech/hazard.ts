@@ -3,6 +3,9 @@
 import type Phaser from 'phaser';
 import { TILE } from '@/sim/grid';
 import { HAZARD_ID, HAZARDS, type HazardInstance } from '@/sim/mechanisms/hazard';
+import { Sfx } from '../../audio/Sfx';
+import { bubbleCycle, canHearMud } from '../../audio/mudBubble';
+import { TRAP_OFF_ALPHA } from '../gearProps';
 import { MechFrames } from './frames';
 import { registerMechView } from './registry';
 
@@ -30,6 +33,8 @@ registerMechView(HAZARD_ID, (scene, world, inst) => {
     return { main: null, extra: [] };
   });
   // Cần gạt tắt búa: khung `trap_switch` (Thành Cổ) — tô lime khi đã tắt; thiếu khung → vẽ cần.
+  const sfx = new Sfx(scene);
+  const bubbleAt = new Map<number, number>();
   const leverImgs = (inst as HazardInstance).levers.map((l) => F.img('trap_switch', l.spawn.tx * TILE + TILE / 2, l.spawn.ty * TILE + TILE / 2, 5));
   return {
     update(_alpha: number, now: number) {
@@ -50,9 +55,19 @@ registerMechView(HAZARD_ID, (scene, world, inst) => {
       for (const [hi, hz] of list.entries()) {
         const P = HAZARDS[hz.kind] ?? HAZARDS['rockfall']!;
         const A = art[hi]!;
+        if (hz.kind === 'geyser' && !hz.off) {
+          const k = bubbleCycle(world.time, hz.phase, P.cycleMs);
+          const prev = bubbleAt.get(hi);
+          bubbleAt.set(hi, k);
+          if (prev !== undefined && k !== prev && canHearMud(hz.pos, world.hero.pos)) sfx.mudBubble();
+        }
         if (hz.off) {
-          if (A.main) F.set(A.main, `${hz.kind}_0`);
-          else g.fillStyle(0x3e4656, 0.6).fillRect(hz.pos.x - 20, hz.pos.y - 20, 40, 40);
+          // Bẫy đã tắt (cần gạt / cơ cấu hành lang US-M4GEAR-21): khung nghỉ, mờ đi, tĩnh.
+          if (A.main) {
+            F.set(A.main, `${hz.kind}_0`);
+            A.main.setAlpha(TRAP_OFF_ALPHA);
+            for (const r of A.extra) r.setAlpha(TRAP_OFF_ALPHA);
+          } else g.fillStyle(0x3e4656, TRAP_OFF_ALPHA).fillRect(hz.pos.x - 20, hz.pos.y - 20, 40, 40);
           continue;
         }
         if (A.main) {

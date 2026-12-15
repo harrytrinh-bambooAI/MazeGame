@@ -67,7 +67,20 @@ export class Bot {
   /** Quỹ bước được né vùng cam đòn quái (giảm khi né, hồi ¼ mỗi bước không né). */
   private dodgeBudget = 120;
 
+  /** Đang dẫn xe hộ tống (BUG-ESC-01): xe đi theo trường dòng chảy tầng 0, không lên được cầu tầng trên → bot đi đường sàn khi có. */
+  private groundOnly = false;
+
   private bfsNext(goals: { tx: number; ty: number }[], allowGoalSolid: boolean, avoidBoss = false): { next: Vec; goal: { tx: number; ty: number }; dist: number } | null {
+    if (this.groundOnly && this.w.mechs.some((m) => m.id === LAYERS_ID)) {
+      this.groundOnly = false;
+      const r = this.bfsSearch(goals, allowGoalSolid, avoidBoss, true) ?? this.bfsSearch(goals, allowGoalSolid, avoidBoss, false);
+      this.groundOnly = true;
+      return r;
+    }
+    return this.bfsSearch(goals, allowGoalSolid, avoidBoss, false);
+  }
+
+  private bfsSearch(goals: { tx: number; ty: number }[], allowGoalSolid: boolean, avoidBoss: boolean, ground: boolean): { next: Vec; goal: { tx: number; ty: number }; dist: number } | null {
     const g = this.w.grid;
     // Đi vòng thân boss (boss to, đứng yên giữa phòng thì đường thẳng xuyên qua bị chặn).
     const b = avoidBoss && this.w.boss?.alive ? this.w.boss : null;
@@ -77,7 +90,9 @@ export class Bot {
     const sy = Grid.tileOf(h.pos.y);
     const goalSet = new Map(goals.map((p) => [p.ty * g.w + p.tx, p]));
     // Đường nhiều lớp (Lâu Đài): trạng thái = (ô, tầng); không có cầu thì chỉ 1 tầng như cũ.
-    const lay = this.w.mechs.find((m) => m.id === LAYERS_ID)?.inst as LayersInstance | undefined;
+    const lay0 = this.w.mechs.find((m) => m.id === LAYERS_ID)?.inst as LayersInstance | undefined;
+    // Chỉ đi sàn khi bé đang ở tầng 0 (đang trên cầu thì cứ đi hết cầu như thường).
+    const lay = ground && lay0 && lay0.layerOf(this.seat) === 0 ? undefined : lay0;
     const LN = lay ? 2 : 1;
     const prev = new Int32Array(g.w * g.h * LN).fill(-2);
     const q = [(sy * g.w + sx) * LN + (lay ? Math.min(1, lay.layerOf(this.seat)) : 0)];
@@ -129,6 +144,7 @@ export class Bot {
   input(): HeroInput {
     const w = this.w;
     const h = this.h;
+    this.groundOnly = false;
     if (h.state === 'down' || h.removed) return { mx: 0, my: 0, attack: false, interact: false };
     this.interactToggle = !this.interactToggle;
 
@@ -164,7 +180,10 @@ export class Bot {
       const d = Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y);
       // Phải đi tới được (nước/hố nhìn qua được nhưng không lội qua): tầm cận chiến cần lối đi thẳng; bắn xa chỉ cần tầm nhìn.
       const walkable = w.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y, !h.ranged);
-      if (d < 3 * TILE && (!target || d < target.d) && walkable) target = { pos: e.pos, d, enemy: e };
+      // Bắn xa: quái bên kia hố/cầu gãy (thấy nhưng đạn không bay qua, cũng không lội qua) → bỏ qua, đi làm mục tiêu
+      // (vd. lắp cầu) thay vì đứng ép mép nước mãi (S3-c, gen:mist_swamp:ea-mage).
+      const across = h.ranged && !w.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y, true);
+      if (d < 3 * TILE && (!target || d < target.d) && walkable && !across) target = { pos: e.pos, d, enemy: e };
     }
     if (target) {
       const dx = target.pos.x - h.pos.x;
@@ -225,6 +244,7 @@ export class Bot {
     const chests = this.opts.chests === false ? [] : w.chests.filter((c) => !c.opened && !c.hidden).map((c) => c.spawn);
     // Hộ tống: xe chỉ theo khi cách 2–9 ô — đứng chờ xe đuổi kịp, quay lại đón nếu bỏ xa.
     const escort = w.cart && w.quests.some((q) => q.templateId === 'st_escort' && !isComplete(q) && !w.stageLocked(q));
+    this.groundOnly = !!escort;
     if (escort && w.cart) {
       const dc = Math.hypot(w.cart.pos.x - h.pos.x, w.cart.pos.y - h.pos.y);
       const cartReach = this.bfsNext([{ tx: Grid.tileOf(w.cart.pos.x), ty: Grid.tileOf(w.cart.pos.y) }], false);
@@ -274,7 +294,10 @@ export class Bot {
     // Bẫy chu kỳ đang báo trước phía trước mặt: đứng chờ (đang đứng trong vùng cam thì đi tiếp cho thoát).
     if (w.inDanger({ x: h.pos.x + dx * 30, y: h.pos.y + dy * 30 }, h.radius) && !w.inDanger(h.pos, h.radius) && this.hazardWait++ < 180) return { mx: 0, my: 0, attack: false, interact: false };
     if (!w.inDanger({ x: h.pos.x + dx * 30, y: h.pos.y + dy * 30 }, h.radius)) this.hazardWait = 0;
-    return { mx: near && plan.dist === 0 ? dx * 0.3 : dx, my: near && plan.dist === 0 ? dy * 0.3 : dy, attack: false, interact: near && this.interactToggle };
+    // Nút đặt lại phòng xoay nằm sát cần gạt (BUG-S4C-01): bot không bao giờ cần nút này — đứng giữa hai vật mà E trúng nút
+    // thì đĩa quay ngược về đầu, bot gạt lại, mãi không thông. Đang trúng nút thì đi tiếp lại gần cần rồi mới bấm.
+    const press = near && this.interactToggle && w.nearbyInteractable()?.kind !== 'rreset';
+    return { mx: near && plan.dist === 0 ? dx * 0.3 : dx, my: near && plan.dist === 0 ? dy * 0.3 : dy, attack: false, interact: press };
   }
 
   /** Boss bất kỳ: đứng trong vùng cam → chạy tới chỗ an toàn gần nhất; còn lại áp sát/giữ tầm và đánh,

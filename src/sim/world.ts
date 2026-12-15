@@ -1,5 +1,6 @@
 // Thế giới mô phỏng một màn: bước cố định 60 Hz, xác định (cùng seed + cùng input → cùng kết quả).
 // Không phụ thuộc Phaser → chạy được trong test/bot. Phaser chỉ đọc trạng thái để vẽ.
+import { regionKeyName } from '@/domain/regionKeys';
 import type { Content } from '@/content';
 import { Rng } from '@/core/rng';
 import { mitigate, type Stats } from '@/domain/character/stats';
@@ -8,6 +9,7 @@ import { createBoss, type BossBase } from './boss';
 import { inShape } from './shapes';
 import { mechanismForKind, type MechGoal, type MechanismInstance, type MechanismModule } from './mechanisms';
 import { Pet, type PetKind } from './pet';
+import { SIGNAL_RADIUS } from './maze/decorate';
 import { Enemy, getBehavior } from './enemy';
 import './enemyAttacks'; // đăng ký đòn riêng quái vùng 2–5
 import { FlowField } from './flowField';
@@ -18,7 +20,7 @@ import { Hero } from './hero';
 import type { LevelDef, Spawn } from './level';
 import { CREDIT_RADIUS, MAX_PARTY, NO_LOS_PENALTY, REVIVE_RANGE, partyScaleRow, type PartyScaleRow } from './party';
 import { NO_INPUT, type HeroInput, type SimEvent, type TelegraphShape } from './types';
-import { compactEvents, NetEncoder, type NetSnap } from './netSnapshot';
+import { compactEvents, NetEncoder, type NetBase, type NetSnap } from './netSnapshot';
 import { clockAt, DAY_NIGHT, FOG_MIN_SIGHT, Vision, type ClockState, type DayNightConfig } from './vision';
 
 export const STEP_MS = 1000 / 60;
@@ -62,6 +64,8 @@ export interface Projectile {
   rangeLeft: number;
   /** Hình đạn riêng (mảnh pha lê, đinh tán…) trong atlas fx_enemies; vắng = đạn của atlas quái bắn. */
   fx?: string;
+  /** Vỡ thành N hạt khi tắt mà không trúng bé (bào tử chạm tường, M4 Đầm): N sự kiện `enemyFx` `<fx>_burst`, không để vũng. */
+  burst?: number;
 }
 
 export interface HeroShot {
@@ -110,7 +114,8 @@ export interface Barrier {
   a: Vec;
   b: Vec;
   until: number;
-  fx: 'anchor' | 'ice';
+  /** 'spike' = hàng gai Golem Thạch Anh Tím (sim/enemies/mine.ts, US-M4MINE-12): tường tạm của quái, không phát barrierOn. */
+  fx: 'anchor' | 'ice' | 'spike';
   /** Chỗ của người dựng. Khiên Neo che MỌI anh hùng trong đội (khiên đồng đội), không riêng chủ. */
   ownerSeat: number;
   /** Chặn quái đi qua (anh hùng vẫn đi xuyên). */
@@ -170,6 +175,15 @@ export interface WorldOptions {
 
 const INTERACT_RANGE = TILE * 0.95;
 
+/** Còi xe mỏ vừa sửa trước khi chạy (ms): ≥ 1 s như AC-M4MINE-03-3 (báo trước, xe không gây sát thương). */
+export const REPAIR_CART_HORN_MS = 1000;
+/** Xe hộ tống của HỢP ĐỒNG Hộ tống (US-M4SWAMP-19): có máu; quái đứng sát xe (≤ 1 ô) làm xe mất máu; tới ga = hồi đầy + lưu điểm khôi phục;
+ *  hết máu → xe về điểm khôi phục với máu đầy (không thua nhiệm vụ). Xe nhiệm vụ cốt truyện vẫn bất tử (golden n=1 không đổi). */
+export const ESCORT_CART_HP = 100;
+export const ESCORT_CART_DPS = 10;
+/** Một đòn boss tối đa bằng tỉ lệ này của máu tối đa bé (PD-402). Vùng áp trần: cờ `bossHitCap` trong regions.json (Đầm/Thành/Lâu Đài; Rừng/Mỏ không áp, giữ golden n=1). */
+export const BOSS_MAX_HIT_PCT = 0.5;
+
 export class World {
   readonly grid: Grid;
   readonly flow: FlowField;
@@ -220,7 +234,9 @@ export class World {
   readonly questObjects: Spawn[] = [];
   readonly supplies: Spawn[] = [];
   /** Xe hộ tống của nhiệm vụ cốt truyện (bất tử, theo người chơi khi ở gần, chờ khi xa). */
-  cart: { pos: Vec; prev: Vec; spawn: Spawn } | null = null;
+  cart: { pos: Vec; prev: Vec; spawn: Spawn; hp?: number; maxHp?: number; home?: Vec } | null = null;
+  /** US-M4MINE-21: xe mỏ vừa sửa xong đang hú còi, chạy lúc `at` (ms). Chỉ phát sự kiện, không lưu giữa màn. */
+  private repairCartGo: { at: number; x: number; y: number } | null = null;
   private readonly stops: Spawn[] = [];
   /** Vùng làm chậm quái (kỹ năng gói II) và các đợt đòn đang chờ (gói III). */
   readonly slowZones: { x: number; y: number; r: number; until: number; mul: number }[] = [];
@@ -246,6 +262,8 @@ export class World {
   /** Thông số ngày đêm từ combat.dayNight (ghi đè được), vắng → DAY_NIGHT. */
   readonly dayNight: DayNightConfig;
   time = 0;
+  /** Đang trong lượt cập nhật boss (đòn gây ra lúc này là đòn boss). */
+  private bossTurn = false;
   tick = 0;
   private events: SimEvent[] = [];
   private nextProjectileId = 1;
@@ -284,6 +302,11 @@ export class World {
         case 'enemy': {
           const def = content.enemies.get(s.enemyId ?? '');
           if (!def) throw new Error(`Màn ${level.id}: quái lạ ${s.enemyId}`);
+          // Quái theo đợt (giữ cổng, US-M4GEAR-20): chưa có mặt lúc vào màn — updateWaves() đưa ra khi tới đợt.
+          if (s.data?.wave !== undefined) {
+            this.waveSpawns.push(s);
+            break;
+          }
           const en = new Enemy(uid++, s.id, def, level.level, center(s), !!s.elite, s.questId, s.guardOf);
           en.applyParty(this.scale);
           this.enemies.push(en);
@@ -373,10 +396,20 @@ export class World {
         }
         return this.grid.isSolid(tx, ty);
       };
+    const drivers = this.mechs.map((m) => m.inst).filter((m) => m.heroDrive);
+    if (drivers.length)
+      this.heroDrive = (h, input, dt) => {
+        for (const m of drivers) if (m.heroDrive!(this, h, input, dt)) return true;
+        return false;
+      };
     this.computePool();
     this.refreshFlow(true);
     this.quests = (level.quests ?? []).map(newQuestState);
     this.unlockStages();
+    if (this.cart && this.quests.some((q) => q.templateId === 'st_escort' && q.group?.templateId === 'escort')) {
+      this.cart.hp = this.cart.maxHp = ESCORT_CART_HP;
+      this.cart.home = { ...this.cart.pos };
+    }
     seats.forEach((seat, i) => {
       const petDef = seat.petId ? content.petById.get(seat.petId) : undefined;
       const hh = this.heroes[i]!;
@@ -388,10 +421,12 @@ export class World {
     this.vision = new Vision(this.grid, [
       ...this.safes.map((s) => ({ pos: center(s), radius: 2.5 })),
       ...this.exits.map((s) => ({ pos: center(s), radius: 2 })),
+      // Đầm: đèn tín hiệu cam trên cọc sáng 2,5 ô, nguồn sáng tĩnh nên xuyên sương (US-M4SWAMP-08; maze/regions.ts SIGNAL_RADIUS).
+      ...level.spawns.filter((s) => s.kind === 'deco' && s.data?.landmark === 'signal').map((s) => ({ pos: center(s), radius: SIGNAL_RADIUS })),
       // Phòng boss luôn sáng — trẻ phải thấy rõ đòn và cột để nấp.
       ...level.spawns.filter((s) => s.kind === 'boss').map((s) => ({ pos: center(s), radius: 9 })),
     ]);
-    if (level.regionId === 'village') this.vision.lightAll();
+    if (level.regionId === 'village' || this.mechs.some((m) => m.inst.lightAll)) this.vision.lightAll();
     this.updateVision();
   }
 
@@ -520,8 +555,25 @@ export class World {
     // Docs/M4-REGIONS: sương ban đêm KHÔNG làm vùng sáng co dưới 4 ô.
     const target = mul < 1 ? Math.max(base * mul, Math.min(base, FOG_MIN_SIGHT)) : base;
     const cap = this.boss?.alive ? this.boss.visionCap(this) : null;
+    // US-VIS-05: đèn lồng cộng sau sương (sương vẫn co phần gốc), trần tối của boss vẫn giữ.
+    const lamp = this.lanternActive(h) ? h.visionBonus : 0;
     // Làm tròn 0,25 ô: đủ mịn để mép tối co/giãn không giật, vẫn không tính lại mỗi bước.
-    return Math.round(Math.min(target, cap ?? Infinity) * 4) / 4;
+    return Math.round(Math.min(target + lamp, cap ?? Infinity) * 4) / 4;
+  }
+
+  /** US-VIS-05: đèn lồng của bé `h` còn sáng không. */
+  lanternActive(h: Hero): boolean {
+    return h.visionBonus > 0 && this.time < h.visionBonusUntil;
+  }
+
+  /**
+   * US-VIS-05: bé `h` thắp đèn lồng — +`amount` ô tầm nhìn trong `durationMs` (thời gian sim, dừng khi tạm dừng).
+   * Luật `refresh` (consumables.json): dùng lại khi đang sáng thì tính lại hạn từ bây giờ, không cộng dồn ô.
+   * Có hiệu lực từ bước sim kế tiếp.
+   */
+  useLantern(h: Hero, amount: number, durationMs: number) {
+    h.visionBonus = Math.max(0, amount);
+    h.visionBonusUntil = this.time + Math.max(0, durationMs);
   }
 
   /** Tầm nhìn của sim = HỢP tầm nhìn các bé trong `targetPool` (vẽ sương theo bé của máy mình là việc của lớp game). */
@@ -549,6 +601,9 @@ export class World {
     else if (e.type === 'skillCast') this.stageEvent('st_skill', e.seat ?? -1);
   }
 
+  /** Chỉ test/cheat (`god`): máu không xuống dưới 1 nên không bao giờ ngã (ngã một mình = đặt lại màn, boss về đầu — lỗi T-03). Mặc định tắt. */
+  godMode = false;
+
   // ---- Chơi chung qua mạng (Giai đoạn 2, xem netSnapshot.ts). Chơi một mình không dùng gì ở đây.
   /** Host bật: mọi sự kiện được ghi thêm vào `netOut` để gửi cho client (không ảnh hưởng `drainEvents`). */
   netTap = false;
@@ -567,6 +622,14 @@ export class World {
   /** Ảnh đầy đủ cho một máy nối lại/xin lại (không ảnh hưởng chuỗi delta đang phát). */
   netFull(): NetSnap {
     return (this.netEnc ??= new NetEncoder(this)).full();
+  }
+  /** Host mới sau chuyển quyền: bộ mã hóa mới tính delta từ trạng thái hiện tại; `base` = nền lúc dựng màn (giữ ảnh đầy đủ gọn). */
+  netResetEncoder(base?: NetBase) {
+    this.netEnc = new NetEncoder(this, base);
+  }
+  /** Chuyển quyền host: gieo lại dòng ngẫu nhiên chung (World phản chiếu không biết trạng thái `rng` của host cũ). */
+  reseedRng(seed: string) {
+    (this as unknown as { rng: Rng }).rng = new Rng(seed);
   }
   /** World phản chiếu (client): sau khi ghi trạng thái từ ảnh, dựng lại tập mục tiêu + tầm nhìn (hợp các bé) rồi bỏ sự kiện nội bộ. */
   netRefresh() {
@@ -661,7 +724,15 @@ export class World {
       getBehavior(e.def.behavior)(e, this, dt);
     }
     for (let i = this.dangers.length - 1; i >= 0; i--) if (this.dangers[i]!.until <= this.time) this.dangers.splice(i, 1);
-    if (this.boss) this.boss.update(this, dt);
+    if (this.boss) {
+      // Đòn gây ra trong lượt của boss = đòn boss → áp trần `BOSS_MAX_HIT_PCT` trong damageHero (PD-402).
+      this.bossTurn = true;
+      try {
+        this.boss.update(this, dt);
+      } finally {
+        this.bossTurn = false;
+      }
+    }
     for (const pet of this.pets) {
       pet.prev.x = pet.pos.x;
       pet.prev.y = pet.pos.y;
@@ -674,7 +745,9 @@ export class World {
     this.updateHeroShots(dt);
     this.updateTraps();
     this.updateCart(dt);
+    this.updateRepairCart();
     this.updateSpawners();
+    this.updateWaves();
     this.updateStrikes();
     this.updateVision();
   }
@@ -697,6 +770,8 @@ export class World {
       return;
     }
     if (h.removed) return;
+    // Xe mỏ tốc hành: cơ chế lái thay (chỉ đổi làn) — màn khác không có `heroDrive`.
+    if (this.heroDrive?.(h, input, dt)) return;
     h.mana = Math.min(h.maxMana, h.mana + (h.manaRegen * dt) / 1000);
     // Lệnh Giúp (cạnh lên) — chỉ có nghĩa trong đội.
     if (input.help && this.partyN > 1) this.applyHelp(h, input.help.target, input.help.healPct);
@@ -1176,6 +1251,53 @@ export class World {
   /** Các đợt đòn (Mưa Sao, Bão Ánh Sáng) tới giờ thì nện xuống: trúng quái và boss trong vùng. */
   /** Cổng sinh quái của nhiệm vụ: còn mở thì sinh thêm quái (tối đa 2 con còn sống, 5 con mỗi cổng) khi người chơi ở gần. */
   private readonly spawnerState = new Map<string, { next: number; alive: number[]; total: number }>();
+  /** Quái theo đợt của bước "giữ cổng" (data.wave ≥ 1): xuất hiện khi bước mở và mọi đợt trước đã bị hạ (suy từ questDone → lưu/khôi phục sẵn). */
+  readonly waveSpawns: Spawn[] = [];
+  private updateWaves() {
+    if (this.waveSpawns.length === 0) return;
+    for (const q of this.quests) {
+      if (isComplete(q) || this.stageLocked(q)) continue;
+      const mine = this.waveSpawns.filter((s) => s.questId === q.id && !this.questDone.has(s.id));
+      if (mine.length === 0) continue;
+      const wave = Math.min(...mine.map((s) => Number(s.data!.wave)));
+      let at: Spawn | null = null;
+      for (const s of mine) {
+        if (Number(s.data!.wave) !== wave || this.enemies.some((e) => e.spawnId === s.id)) continue;
+        const def = this.content.enemies.get(s.enemyId ?? '');
+        if (!def) continue;
+        const uid = this.enemies.reduce((m, e) => Math.max(m, e.uid), 0) + 1;
+        const e = new Enemy(uid, s.id, def, this.level.level, center(s), !!s.elite, s.questId, s.guardOf);
+        e.applyParty(this.scale);
+        e.aggro = true; // kéo thẳng tới cổng (bé đang giữ cổng)
+        this.enemies.push(e);
+        at ??= s;
+      }
+      if (at) {
+        const c = center(at);
+        this.emit({ type: 'bossFx', fx: 'gate_wave', x: c.x, y: c.y, radius: wave });
+      }
+    }
+  }
+  /**
+   * Chuyển quyền host: dựng lại bộ đếm cổng sinh quái từ quái đang có (`spawnId` = `<cổng>:m<k>`), để cổng không sinh lại đủ
+   * `spawnerTotalMax` con lần nữa. Lượt sinh kế tiếp hẹn như lúc cổng mới bật.
+   */
+  restoreSpawnerCounts() {
+    this.spawnerState.clear();
+    for (const s of this.questObjects) {
+      if (s.kind !== 'spawner') continue;
+      const pre = `${s.id}:m`;
+      let total = 0;
+      const alive: number[] = [];
+      for (const e of this.enemies) {
+        if (!e.spawnId.startsWith(pre)) continue;
+        const k = Number(e.spawnId.slice(pre.length));
+        if (Number.isInteger(k)) total = Math.max(total, k + 1);
+        if (e.alive) alive.push(e.uid);
+      }
+      if (total > 0) this.spawnerState.set(s.id, { next: this.time + 2000, alive, total });
+    }
+  }
   private updateSpawners() {
     if (this.tick % 30 !== 0) return;
     for (const s of this.questObjects) {
@@ -1230,6 +1352,9 @@ export class World {
       this.emit({ type: 'strike', x: st.x, y: st.y, radius: st.r, fx: st.fx });
     }
   }
+
+  /** Cơ chế tự lái anh hùng (xe mỏ tốc hành); vắng = di chuyển thường. */
+  private heroDrive?: (h: Hero, input: HeroInput, dt: number) => boolean;
 
   /** Luật ô đặc riêng của anh hùng `h` (đường nhiều lớp, tầng theo TỪNG bé); undefined = lưới thường. */
   private heroSolid?: (h: Hero, tx: number, ty: number) => boolean;
@@ -1369,7 +1494,7 @@ export class World {
    * Dựng tường kỹ năng vuông góc hướng nhìn, tâm cách anh hùng `ahead` px, dài `width` px.
    * Tâm rơi vào tường thì lùi dần về phía anh hùng; hai đầu cắt ở ô đặc. Không sửa lưới.
    */
-  addBarrier(o: { ahead: number; width: number; ms: number; fx: Barrier['fx']; blocksMove: boolean; blocksHits: boolean }, h: Hero = this.hero): Barrier {
+  addBarrier(o: { ahead: number; width: number; ms: number; fx: Exclude<Barrier['fx'], 'spike'>; blocksMove: boolean; blocksHits: boolean }, h: Hero = this.hero): Barrier {
     const f = h.facing;
     let c = { ...h.pos };
     for (let d = o.ahead; d > 0; d -= 8) {
@@ -1517,7 +1642,9 @@ export class World {
     }
     // Bảo hiểm "không ai bị một phát" (đội ≥ 2): một đòn tối đa `maxHitPct` máu tối đa của người bị đánh. n = 1: 1 = tắt.
     if (this.scale.maxHitPct < 1) dmg = Math.min(dmg, Math.max(1, Math.round(h.maxHp * this.scale.maxHitPct)));
-    h.hp = Math.max(0, h.hp - dmg);
+    // Trần đòn boss (PD-402, BUG-T-02): bé tay trắng ở cấp vùng chịu ≥ 2 đòn; đồ chuẩn (13–19%/đòn) không chạm trần.
+    if (this.bossTurn && this.content.regionById.get(this.level.regionId ?? '')?.bossHitCap) dmg = Math.min(dmg, Math.max(1, Math.floor(h.maxHp * BOSS_MAX_HIT_PCT)));
+    h.hp = Math.max(this.godMode ? 1 : 0, h.hp - dmg);
     this.emit({ type: 'heroHurt', damage: dmg, x: h.pos.x, y: h.pos.y, seat: h.seat });
     // Chịu đòn thật → bật khiên định kỳ (nếu đã hồi), giữ combat.gear.shieldMs.
     if (h.hp > 0 && h.gearShieldPct > 0 && now >= h.gearShieldReadyAt) {
@@ -1885,6 +2012,8 @@ export class World {
       nodesOf: (qq) => this.level.spawns.filter((x) => x.questId === qq.id).map((x) => x.id),
     });
     if (spawn.kind === 'anchor' && this.questDone.has(spawn.id)) this.applyAnchor(spawn);
+    // US-M4SWAMP-21: dấu giả — tắt dấu, báo "dấu giả", không tiến bước.
+    if (!changed && spawn.data?.fake && this.questDone.has(spawn.id)) this.emit({ type: 'hint', text: 'fake_clue' });
     if (changed) this.afterQuestChange(q, wasRevealed, seat, center(spawn));
   }
 
@@ -1918,9 +2047,25 @@ export class World {
       if (g && this.quests.filter((x) => x.group?.id === g.id).every(isComplete)) {
         this.emit({ type: 'questComplete', questId: g.id, templateId: g.templateId, difficulty: q.difficulty, name: q.name, seat, credit: this.creditSeats(at ?? this.heroes[Math.max(0, seat)]!.pos, seat) });
       }
+      this.repairCartStart(q, at);
       this.unlockStages();
       if (q.storyId && this.quests.filter((x) => x.storyId === q.storyId).every(isComplete)) this.emit({ type: 'storyComplete', storyId: q.storyId });
     } else this.emit({ type: 'questProgress', questId: q.id, progress: q.progress, target: q.target, step: q.step, seat });
+  }
+
+  /** US-M4MINE-21 (BUG-L2-09): vùng có cờ `repairCart`, bước "lắp bộ phận" (mark bridge) của hợp đồng Sửa xong → xe mỏ hú còi rồi chạy trên ray. */
+  private repairCartStart(q: QuestState, at?: Vec) {
+    if (q.group?.templateId !== 'repair' || q.mark !== 'bridge' || !this.content.regionById.get(this.level.regionId ?? '')?.repairCart) return;
+    const p = at ?? this.hero.pos;
+    this.emit({ type: 'bossFx', fx: 'cart_horn', x: p.x, y: p.y });
+    this.repairCartGo = { at: this.time + REPAIR_CART_HORN_MS, x: p.x, y: p.y };
+  }
+
+  private updateRepairCart() {
+    const c = this.repairCartGo;
+    if (!c || this.time < c.at) return;
+    this.repairCartGo = null;
+    this.emit({ type: 'bossFx', fx: 'cart_go', x: c.x, y: c.y });
   }
 
   /** Xe hộ tống: theo người chơi khi cách 2–9 ô (đường đi thật), chờ khi xa hoặc khi bước còn khóa; qua điểm dừng thì ghi nhận. */
@@ -1952,8 +2097,29 @@ export class World {
       if (Math.hypot(c.x - cart.pos.x, c.y - cart.pos.y) <= 2.4 * TILE) {
         this.questHook('interact', stop);
         this.emit({ type: 'cartStop', x: c.x, y: c.y, index: q.progress });
+        // Ga = điểm khôi phục của xe có máu.
+        if (cart.maxHp !== undefined) {
+          cart.hp = cart.maxHp;
+          cart.home = { ...c };
+        }
       }
     }
+    this.hurtCart(dt);
+  }
+
+  /** Xe hợp đồng Hộ tống: quái sát xe làm mất máu; hết máu → về điểm khôi phục (ga gần nhất đã qua / chỗ xuất phát) với máu đầy. */
+  private hurtCart(dt: number) {
+    const cart = this.cart;
+    if (!cart || cart.hp === undefined || cart.maxHp === undefined || !cart.home) return;
+    const foes = this.enemies.filter((e) => e.alive && Math.hypot(e.pos.x - cart.pos.x, e.pos.y - cart.pos.y) <= TILE + e.radius).length;
+    if (foes === 0) return;
+    cart.hp = Math.max(0, cart.hp - foes * ESCORT_CART_DPS * (dt / 1000));
+    if (cart.hp > 0) return;
+    this.emit({ type: 'bossFx', fx: 'cart_down', x: cart.pos.x, y: cart.pos.y });
+    cart.pos = { ...cart.home };
+    cart.prev = { ...cart.home };
+    cart.hp = cart.maxHp;
+    this.emit({ type: 'bossFx', fx: 'cart_restore', x: cart.home.x, y: cart.home.y });
   }
 
   /**
@@ -2067,7 +2233,7 @@ export class World {
     return exit ? { kind: 'exit', spawn: exit } : null;
   }
 
-  fireProjectile(e: Enemy, dir: Vec, fx?: string, damageMul = 1) {
+  fireProjectile(e: Enemy, dir: Vec, fx?: string, damageMul = 1, burst = 0) {
     const a = e.def.attack;
     const speed = a.projectileSpeed ?? 200;
     const p: Projectile = {
@@ -2081,6 +2247,7 @@ export class World {
       knockback: a.knockback,
       rangeLeft: (a.projectileRangeTiles ?? 6) * TILE,
       ...(fx ? { fx } : {}),
+      ...(burst > 0 ? { burst } : {}),
     };
     this.projectiles.push(p);
     this.emit({ type: 'projectileFired', id: p.id });
@@ -2119,6 +2286,13 @@ export class World {
         this.projectiles.splice(i, 1);
         if (this.dangers.length) this.clearDangers(p); // vạch báo của đạn dội (mai gương) tắt theo đạn
         this.emit({ type: 'projectileGone', id: p.id, x: p.pos.x, y: p.pos.y, hitHero });
+        if (p.burst && !hitHero) {
+          const fx = `${p.fx ?? 'projectile'}_burst`;
+          for (let k = 0; k < p.burst; k++) {
+            const a = (k * 2 * Math.PI) / p.burst;
+            this.emit({ type: 'enemyFx', uid: p.ownerUid, fx, x: p.prev.x, y: p.prev.y, dir: { x: Math.cos(a), y: Math.sin(a) } });
+          }
+        }
       }
     }
   }
@@ -2269,7 +2443,7 @@ export class World {
     if (this.level.id === 'village') return 'Làng Đom Đóm · đi tới cổng Rừng (phía trên) để lên đường';
     if (this.boss?.alive) return this.boss.echo ? `Thắng ${this.boss.displayName}, rồi ra cổng` : `Thanh tẩy ${this.boss.spec.name}, rồi ra cổng`;
     const locked = this.doors.filter((d) => this.grid.get(d.tx, d.ty) === Tile.Door).length;
-    if (locked > 0) return `Tìm chìa khóa hình lá mở cổng · còn ${locked} cửa · có ${this.partyKeys} chìa`;
+    if (locked > 0) return `Tìm ${regionKeyName(this.level.regionId)} mở cổng · còn ${locked} cửa · có ${this.partyKeys} chìa`;
     return 'Tìm lối thoát (cổng xanh lá)';
   }
 

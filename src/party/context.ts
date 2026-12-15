@@ -1,25 +1,72 @@
 // Ván chơi chung đang diễn ra, giữ ở App (`app.party`): phiên LAN + dây nối host/client. MazeScene đọc để biết đang chơi một mình hay cùng bạn.
+// Chuyển quyền chủ phòng (relay gửi `host`): client được chọn dựng World chuẩn từ ảnh gần nhất và thành host; host cũ nối lại thì thành client.
 import type { LanSession } from '@/net/session';
 import type { SeatSummary } from '@/net/protocol';
-import { ClientLink, HostLink, partyInfoFromSession, type PartyInfo, type PartyLink } from './link';
+import { World } from '@/sim/world';
+import { ClientLink, HostLink, partyInfoFromSession, type LinkClock, type PartyInfo, type PartyLink } from './link';
+import { seatFromBase, seatFromSummary } from './summary';
+import { EmoteBoard } from './emote';
+import { TeamTally, type TeamCardData } from './teamCard';
+
+/** Giữa ván: máy tự nối lại bằng đúng thời gian relay giữ chỗ (máy rớt lâu — kể cả host cũ — vẫn tự về đội). */
+export const IN_GAME_RECONNECT_MS = 150_000;
+
+export type PartyEnd = 'win' | 'quit' | 'closed';
 
 export class PartyContext {
-  readonly info: PartyInfo;
-  readonly link: PartyLink;
+  info: PartyInfo;
+  link: PartyLink;
+  /** Tóm tắt đầy đủ theo chỗ trong sim (host cần; client giữ để dựng lại khi được chuyển quyền). */
+  sums: readonly (SeatSummary | undefined)[];
   private closed = false;
+  /** Đã từ chối làm chủ phòng (không dựng lại được) — chờ relay chọn bạn khác, không từ chối lặp. */
+  private declined = false;
+  private endFns = new Set<(why: PartyEnd) => void>();
+  private roleFns = new Set<(role: 'host' | 'client', ok: boolean) => void>();
+  private offRoom: () => void;
+  /** Số lần đổi vai trong ván (đo/test). */
+  roleChanges = 0;
+  /** Emote của đội (US-PARTY-19): ngoài sim. */
+  readonly emotes: EmoteBoard;
+  /** Số liệu ván theo chỗ cho Thẻ Đội (MazeScene đưa sự kiện sim vào). */
+  readonly tally: TeamTally;
+  private lastEmoteId: number;
 
   constructor(
     readonly session: LanSession,
     info: PartyInfo,
-    /** Tóm tắt đầy đủ theo chỗ trong sim (chỉ host có đủ; client chỉ có của mình). */
-    readonly sums: readonly (SeatSummary | undefined)[],
+    sums: readonly (SeatSummary | undefined)[],
+    /** Đồng hồ cho dây nối (test truyền đồng hồ giả). */
+    private readonly clock?: LinkClock,
   ) {
     this.info = info;
-    this.link = info.isHost ? new HostLink(session, info, sums) : new ClientLink(session, info);
+    this.sums = sums;
+    this.link = this.wire(info.isHost ? new HostLink(session, info, sums, clock) : new ClientLink(session, info, clock));
+    this.emotes = new EmoteBoard(info.party, info.mySeat);
+    this.tally = new TeamTally(info.party.length);
+    this.lastEmoteId = session.room.emote?.id ?? 0;
+    this.offRoom = session.subscribe(() => this.onRoom());
+    session.conn.setGraceMs(IN_GAME_RECONNECT_MS);
+  }
+
+  private now() {
+    return (this.clock ?? { now: () => performance.now() }).now();
+  }
+
+  /** Bé bấm một emote: false nếu còn hồi chiêu (2 s). */
+  sendEmote(e: number): boolean {
+    if (this.closed || !this.emotes.send(e, this.now())) return false;
+    this.session.emote(e);
+    return true;
+  }
+
+  /** Thẻ Đội của ván (hồ sơ lúc bắt đầu + số liệu đã đếm). */
+  teamCard(): TeamCardData {
+    return this.tally.card(this.info.profiles);
   }
 
   get isHost() {
-    return this.info.isHost;
+    return this.link.role === 'host';
   }
   get mySeat() {
     return this.info.mySeat;
@@ -31,10 +78,88 @@ export class PartyContext {
     return this.link.role === 'client' ? (this.link as ClientLink) : null;
   }
 
+  /** Ván kết thúc (dây nối nào đang dùng cũng báo về đây — kể cả sau khi đổi vai). */
+  onEnd(fn: (why: PartyEnd) => void): () => void {
+    this.endFns.add(fn);
+    return () => this.endFns.delete(fn);
+  }
+  /** Máy này vừa đổi vai (chuyển quyền chủ phòng). `ok` = false: không dựng lại được, ván kết thúc. */
+  onRole(fn: (role: 'host' | 'client', ok: boolean) => void): () => void {
+    this.roleFns.add(fn);
+    return () => this.roleFns.delete(fn);
+  }
+
+  private wire<L extends PartyLink>(link: L): L {
+    link.onEnd((why) => {
+      if (link !== this.link) return;
+      for (const f of [...this.endFns]) f(why);
+    });
+    return link;
+  }
+
+  private onRoom() {
+    if (this.closed) return;
+    const r = this.session.room;
+    if (r.emote && r.emote.id !== this.lastEmoteId) {
+      this.lastEmoteId = r.emote.id;
+      this.emotes.receive(r.emote.seat, r.emote.e, this.now());
+    }
+    if (r.phase !== 'started') return;
+    const amHost = r.me === r.host;
+    if (!amHost) this.declined = false;
+    if (this.declined) return;
+    if (amHost && this.link.role === 'client') this.promote();
+    else if (!amHost && this.link.role === 'host' && this.session.connState === 'open') this.demote();
+  }
+
+  /** Tóm tắt mới nhất của từng chỗ (hello của mỗi bạn mang tóm tắt; bạn đã rời thì dùng bản lúc bắt đầu). */
+  private freshSums(): (SeatSummary | undefined)[] {
+    const r = this.session.room;
+    return this.info.party.map((ls, i) => r.members.find((m) => m.seat === ls)?.sum ?? this.sums[i]);
+  }
+
+  /**
+   * Relay chọn máy này làm chủ phòng: World phản chiếu → World chuẩn, rồi chạy HostLink.
+   * Không dựng được (chưa có ảnh, hoặc ảnh có thể cũ) → `decline`: relay chọn bạn kế tiếp; không còn ai thì relay đóng phòng → "đội nghỉ".
+   */
+  private promote() {
+    const c = this.link as ClientLink;
+    const sums = this.freshSums();
+    const t = c.takeOver(sums.map((s) => (s ? seatFromSummary(s) : undefined)));
+    this.roleChanges++;
+    if (!t) {
+      this.declined = true;
+      this.session.decline();
+      for (const f of [...this.roleFns]) f('host', false);
+      return;
+    }
+    c.close();
+    this.sums = sums;
+    this.info = { ...this.info, isHost: true };
+    const h = new HostLink(this.session, this.info, sums, this.clock);
+    this.link = this.wire(h);
+    h.attach(t.world, t.base);
+    for (const f of [...this.roleFns]) f('host', true);
+  }
+
+  /** Máy này (host cũ) nối lại sau khi đã chuyển quyền: World đang có thành World phản chiếu, nền lấy từ một World dựng mới. */
+  private demote() {
+    const h = this.link as HostLink;
+    const w = h.attached;
+    h.close();
+    this.roleChanges++;
+    this.info = { ...this.info, isHost: false };
+    const c = new ClientLink(this.session, this.info, this.clock);
+    this.link = this.wire(c);
+    if (w) c.attach(w, new World(w.level, w.content, { seed: this.info.start.seed, party: this.info.start.seats.map(seatFromBase) }));
+    for (const f of [...this.roleFns]) f('client', true);
+  }
+
   /** Rời ván: ngắt dây nối và thoát phòng (host rời = đóng phòng). */
   close() {
     if (this.closed) return;
     this.closed = true;
+    this.offRoom();
     this.link.close();
     this.session.leave();
     this.session.forget();

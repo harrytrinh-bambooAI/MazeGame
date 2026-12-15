@@ -1,6 +1,8 @@
 import { getContent } from '@/content';
 import { baseStats } from '@/domain/character/stats';
 import { Bot } from '../bot';
+import { resolveLevel } from '../resolveLevel';
+import { NO_INPUT } from '../types';
 import { World } from '../world';
 import { generateMaze, type MazeMetrics } from './generate';
 import { REGION_MAZE_PARAMS } from './params';
@@ -59,5 +61,41 @@ describe('MAZE-01 · sinh mê cung', () => {
     }
     console.log(`Rừng ngẫu nhiên: TB ${(times.reduce((a, b) => a + b) / times.length).toFixed(1)} phút, chậm nhất ${Math.max(...times).toFixed(1)}, bị hạ ${downs} lần / 20 màn`);
     expect(downs / 20).toBeLessThan(1);
+  });
+});
+
+describe('Lô 1 · vào vùng theo cấp', () => {
+  const ORDER = ['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'];
+
+  it('TC-M4X-05-2: bé cấp thấp hơn gợi ý vẫn vào được mê cung vùng (không khóa cấp cứng); quái theo khoảng vùng', () => {
+    for (const regionId of ORDER.slice(1)) {
+      const range = content.regionById.get(regionId)!.levelRange!;
+      const lv = 1;
+      expect(lv).toBeLessThan(range[0]);
+      const r = resolveLevel(content, `gen:${regionId}:lowlv`, lv);
+      expect(r.generated).toBe(true);
+      expect(r.level.level).toBe(range[0]);
+      const w = new World(r.level, content, { seed: 's', heroStats: baseStats(content.classes.get('guardian')!, content.progression, lv) });
+      const x0 = w.hero.pos.x;
+      const y0 = w.hero.pos.y;
+      for (let i = 0; i < 30; i++) w.step({ ...NO_INPUT, mx: 1, my: 1 });
+      expect(w.hero.hp, regionId).toBeGreaterThan(0);
+      expect(Math.hypot(w.hero.pos.x - x0, w.hero.pos.y - y0), `${regionId} đi được`).toBeGreaterThan(0);
+    }
+  });
+
+  it('TC-M4X-34-1: sau game chơi lại mê cung phụ mọi vùng ở cấp 50 (và hơn); cấp màn không vượt 50, giữ trong khoảng vùng', () => {
+    const max = content.progression.maxLevel;
+    expect(max).toBe(50);
+    for (const id of ORDER) {
+      const reg = content.regionById.get(id)!.levelRange!;
+      for (const lv of [max, max + 10]) {
+        const r = resolveLevel(content, `gen:${id}:post${lv}`, lv);
+        expect(r.generated, id).toBe(true);
+        expect(r.level.level, `${id} cấp ${lv}`).toBeLessThanOrEqual(max);
+        expect(r.level.level).toBe(reg[1]);
+        expect(r.level.spawns.filter((s) => s.kind === 'exit')).toHaveLength(1);
+      }
+    }
   });
 });

@@ -99,3 +99,69 @@ describe.each(['forest', ...REGIONS])('boss %s · biến thể độ khó cao', 
     }
   }, 300_000);
 });
+
+describe('Lô 1 · nội dung sau game: độ khó boss', () => {
+  type Inner = { maxHp: number; level: number; restK: number; difficulty: string; P?: { telegraphMs: number; restMs: number; rainCount: [number, number] }; extraCannon?: number };
+  const bossOf = (region: string, diff: 'hard' | 'very_hard' | null, cls: 'guardian' | 'ranger' | 'mage', playerLv = 50) => {
+    const level = diff ? resolveLevel(content, `boss:${region}|d=${diff}`, playerLv).level : resolveLevel(content, `boss:${region}`, playerLv).level;
+    const w = new World(level, content, { seed: 'pg', heroStats: baseStats(content.classes.get(cls)!, content.progression, playerLv) });
+    return w.boss as unknown as Inner;
+  };
+
+  it.each(['guardian', 'ranger', 'mage'] as const)(
+    'TC-M4X-35-1: Rồng Nhật Thực Rất khó cấp 50 HP +10%%; 4 boss còn lại Khó: thêm đòn, nghỉ ngắn hơn, báo trước giữ nguyên, HP không đổi, cấp trong khoảng vùng (%s)',
+    (cls) => {
+      const normal = bossOf('sun_moon_castle', null, cls);
+      const vh = bossOf('sun_moon_castle', 'very_hard', cls);
+      expect(vh.difficulty).toBe('very_hard');
+      expect(vh.level).toBe(50);
+      expect(vh.maxHp).toBe(Math.round(normal.maxHp * 1.1));
+      expect(vh.P!.telegraphMs).toBe(normal.P!.telegraphMs);
+      for (const region of ['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel']) {
+        const r = content.regionById.get(region)!;
+        const base = bossOf(region, null, cls);
+        const hard = bossOf(region, 'hard', cls);
+        expect(hard.difficulty, region).toBe('hard');
+        expect(hard.maxHp, `${region} HP`).toBe(base.maxHp);
+        expect(hard.level, `${region} cấp`).toBeGreaterThanOrEqual(r.levelRange![0]);
+        expect(hard.level).toBeLessThanOrEqual(r.levelRange![1]);
+        expect(hard.restK, `${region} nghỉ`).toBeLessThan(base.restK);
+        if (hard.P) {
+          expect(hard.P.telegraphMs, `${region} báo trước`).toBe(base.P!.telegraphMs);
+          expect(hard.P.restMs).toBeLessThan(base.P!.restMs);
+          expect(hard.P.rainCount[0], `${region} thêm đòn`).toBeGreaterThan(base.P!.rainCount[0]);
+        } else {
+          expect(hard.extraCannon, `${region} thêm đòn`).toBeGreaterThan(base.extraCannon ?? 0);
+        }
+      }
+    },
+  );
+
+  // Mỗi boss có cờ cơ chế riêng chỉ bật ở Rất khó (thêm đòn so với bản Khó); cấp boss = cấp bản thường (không tăng cấp).
+  const VH_MECH: Record<string, (b: Record<string, unknown>) => boolean> = {
+    forest: (b) => (b.extraCharges as number) > 0,
+    crystal_mine: (b) => b.parkRain === true,
+    mist_swamp: (b) => b.crossFollow === true,
+    gear_citadel: (b) => b.doubleSweep === true && (b.wallCycle as number) < 6000,
+    sun_moon_castle: (b) => b.orbCount === 3 && (b.dayNightMs as number) === 15_000,
+  };
+  it.each(Object.keys(VH_MECH))(
+    'TC-M4X-35-1: boss %s Rất khó (sau game) thêm cơ chế so với Khó, cấp không đổi, báo trước giữ nguyên',
+    (region) => {
+      const base = bossOf(region, null, 'guardian');
+      const hard = bossOf(region, 'hard', 'guardian') as unknown as Record<string, unknown>;
+      const vh = bossOf(region, 'very_hard', 'guardian');
+      expect(vh.difficulty).toBe('very_hard');
+      expect(vh.level, 'cấp giữ như bản thường').toBe(base.level);
+      expect(vh.level).toBeLessThanOrEqual(50);
+      if (region === 'sun_moon_castle') expect(vh.level).toBe(50);
+      expect(VH_MECH[region]!(hard), 'bản Khó chưa có cơ chế Rất khó').toBe(false);
+      expect(VH_MECH[region]!(vh as unknown as Record<string, unknown>), 'Rất khó thêm cơ chế').toBe(true);
+      expect(vh.restK).toBeLessThan((hard as unknown as Inner).restK);
+      if (vh.P) {
+        expect(vh.P.telegraphMs).toBe(base.P!.telegraphMs);
+        expect(vh.P.rainCount[0]).toBeGreaterThan((hard as unknown as Inner).P!.rainCount[0]);
+      }
+    },
+  );
+});

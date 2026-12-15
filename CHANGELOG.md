@@ -3,6 +3,223 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Gộp lô B16 (sửa kiểm tự động sau lô B14, cổng riêng cho bài kiểm giao diện, emote + Thẻ Đội khi chơi chung, bước "Giúp bạn" xác định): kiểm tích hợp đều đạt (chơi chung LAN đạt 2 lần liên tiếp, chơi offline đạt), kịch bản kiểm cố định không đổi.
+- Kiểm tự động chơi chung: bước "Giúp bạn" luôn chọn đúng bạn cần hồi (trước khi thử, cả đội được hồi đầy và không bị quái đánh 3 giây), hết lỗi đỏ ngẫu nhiên khi màn có bạn khác đang yếu máu hơn.
+- Sảnh chơi cùng: đóng Thẻ Đội thì con trỏ bàn phím về lại nút vừa bấm; sảnh không giật con trỏ khi bé đã tự chuyển sang nút khác.
+- Kiểm tự động: 3 trình duyệt chơi chung thấy emote của nhau (trễ vẽ 0,2–0,4 giây), bấm dồn bị chặn, Thẻ Đội vừa màn điện thoại; sảnh chơi cùng dùng được bằng bàn phím.
+- Chơi chung: nút 😀 mở vòng 8 biểu tượng, biểu tượng hiện trên đầu bé ở mọi máy 2 giây; Thẻ Đội (3 bé + số lần đỡ bạn, giúp bạn, chìa, rương, hạ quái) ở sảnh và màn thắng; sảnh chơi cùng tự chọn nút và đóng được bằng Esc.
+- Chơi chung: nền cho emote (giới hạn 1 emote mỗi 2 giây, chống bấm dồn) và Thẻ Đội đếm đỡ bạn, giúp bạn, chìa, rương của từng bé.
+- Kiểm tự động: bỏ cổng gắn cứng trong các bài kiểm giao diện, mỗi người chạy được ở cổng riêng bằng `PW_PORT` (không đặt thì chạy như cũ).
+- Cài app nhẹ hơn ~120 kB (nén): phần dựng mê cung chạy nền chỉ tải khi vào mê cung lần đầu, mất mạng vẫn vào mê cung được; bỏ màn dựng sẵn bị bỏ dở khỏi bộ nhớ; màn cảm ứng có nút 🏮 dùng nhanh đèn lồng khi balo có đèn.
+- Chốt: nút đèn lồng mờ khi đèn đang sáng; chơi chung có emote + Thẻ Đội, nhãn dán để bản sau (PD-471, PD-472).
+- Gộp lô B15 (Cẩm nang tab Tranh, Tab bàn phím, so ảnh mẫu, đèn lồng, cửa pha lê Mỏ, QA Đua + chạy lại lỗi, PD-470): kiểm tích hợp đều đạt, kịch bản kiểm cố định không đổi; ảnh mẫu màn Cài đặt cập nhật vì có thêm thanh 🗣️ Giọng.
+- Tài liệu: không sửa lỗi vùng an toàn ở 0.4.0 (PD-470, giữ nguyên golden Rừng); viết lại tiêu chí và ca kiểm theo hành vi thật; thẻ giữ cho bản sau.
+- QA: chạy lại 14 ca lỗi cũ: 11 ca đạt, 3 ca còn lỗi (chuỗi 2 công tắc Mỏ, gạt lại công tắc, quái đánh xuyên vùng an toàn); bảng độ phủ đọc thêm kết quả mới nhất P6I.
+- QA: chạy thật nhóm Đua Ánh Sáng: 12 ca Pass (xe mỏ ẩn nút đánh, đổi làn bằng phím/cần/giữ, camera lệch trái, giảm chuyển động không rung, Nhanh, bóng ma, huy chương), 2 ca cần bé 5 tuổi vẫn chờ máy thật; không có lỗi mới.
+- Vùng an toàn (BUG-A-08): giữ như cũ ở 0.4.0 vì sửa ranh giới làm đổi kịch bản kiểm Rừng đã đóng băng (PD-469); thêm ca kiểm ghi lại rằng quái vẫn có thể bước vào ô an toàn, chờ PO chốt lại tiêu chí.
+- Đèn lồng dùng được: mở balo → Vật phẩm dùng → 🏮 Dùng, bé nhìn xa thêm 2 ô trong 60 giây (dùng lại thì tính lại 60 giây, không cộng thêm); góc trên hiện 🏮 và số giây còn lại (US-VIS-05).
+- Mỏ Pha Lê: cửa pha lê chỉ mở khi bé giẫm đủ mọi công tắc cùng màu; giẫm lại công tắc thì cửa đóng (chờ không có ai đứng trong cửa).
+- Đo hiệu năng: thêm bài đo ban đêm với 20 nguồn sáng (lần chạy đầu khi máy đang bận: 60 FPS trung bình, 1 khung chậm/50 giây — đạt ngưỡng).
+- Bàn phím: phím Tab giờ đi lần lượt qua các nút ở mọi bảng (Tạm dừng, Cửa hàng, Xưởng, Cài đặt…), không còn kẹt ở mục đang đóng trong Cài đặt; thêm kiểm tự động bàn phím cho mọi màn chính và so ảnh chụp với ảnh mẫu (ngưỡng 2%) ở 2 cỡ điện thoại.
+- Cẩm nang (Kỹ sư Lan) có thêm tab "🖼️ Tranh": mọi luật đều có tranh, bấm vào là mở lại thẻ hướng dẫn lớn để xem hoặc nghe; thêm kiểm tự động cho số phiên bản và đồng hồ ngày/đêm + nhạc đêm.
+- Gộp đợt hoàn thiện âm thanh, mê cung (dựng nền) và chơi chung ổn định: kiểm lại cả bộ chơi chung LAN với mê cung dựng nền, đều đạt; sửa kiểm tự động Cài đặt âm lượng chạy được ở mọi cổng.
+- Chốt sửa: đèn lồng dùng được, cửa pha lê Mỏ cần đủ 2 công tắc, ranh giới vùng an toàn (PD-467..469).
+- Chơi chung: chủ phòng ẩn app thì cả đội chờ, không đổi chủ phòng (PD-466).
+- Tài liệu: đối chiếu danh sách việc với code hiện tại (202 xong / 41 dở / 36 chưa / 5 hoãn-bỏ); PO soát đồng ý các quyết định hoãn nhạc/giọng thật, chơi qua Internet, bỏ phòng mẫu Tiled.
+- Chốt hoãn: nhạc/tiếng thật, giọng đọc thật, chơi qua Internet; bỏ phòng mẫu Tiled khỏi 0.4.x (PD-462..465).
+- Danh sách US: 5 mục âm thanh (nhạc theo cảnh, chuyển ngày/đêm, tiếng hiệu ứng, 3 âm lượng riêng, giới hạn tiếng khi đông quái) chuyển sang Xong kèm bằng chứng kiểm tự động.
+- Âm thanh: Cài đặt có 3 thanh âm lượng riêng 🎵 Nhạc, 🔔 Hiệu ứng, 🗣️ Giọng đọc; khi đông quái chỉ phát tối đa 8 tiếng cùng lúc và tiếng cảnh báo luôn được nghe; thêm kiểm tự động cho nhạc từng cảnh, chuyển ngày/đêm 8 giây và tiếng đánh/trúng/nhặt/cảnh báo.
+- Kiểm tự động: màn Cài đặt trên điện thoại ngang (667×375 và 932×430) hiện đủ 3 thanh âm lượng có icon, đủ to để bấm, không phải cuộn; kéo thanh nào thì chỉ âm lượng đó đổi.
+- Kiểm tự động bản đồ lớn ở 2 cỡ điện thoại, Maze Lab và tốc độ dựng mê cung (luồng chính chặn dưới 1 ms); danh sách việc: bản đồ, Maze Lab, dựng mê cung nền đã Xong.
+- Mê cung mới được dựng ở luồng nền (Web Worker) nên vào màn không còn khựng; máy không hỗ trợ thì dựng như cũ, bản đồ giống hệt.
+- Bản đồ lớn: thêm icon 🗺 trên bản đồ nhỏ, bấm Esc cũng đóng được bản đồ (không bật bảng dừng).
+- Maze Lab (công cụ chỉnh mê cung): nút xuất số liệu JSON và xuất 20 seed ra CSV, ghi độ dài đường giải.
+- Kiểm tự động chơi chung khi Wi-Fi trễ, rớt hẳn 12 giây và khi chủ phòng bị đóng băng trang; thêm danh sách việc cần thử tay trên iPhone thật.
+- Chơi chung ổn định hơn: chủ phòng chuyển sang app khác (iPhone đóng băng trang) thì cả đội thấy ⏸👑 và chờ, giữ chỗ tới 2,5 phút; quay lại là chơi tiếp đúng chỗ. Wi-Fi treo im thì máy tự phát hiện sau vài giây và tự vào lại đội.
+- QA: kiểm tự động trạm an toàn gần cổng đã theo quyết định mới: Đầm cho phép tới 40 bước ở bản đồ thử thêm, 3 bản đồ mẫu và Mỏ vẫn 30 bước; tất cả đều đạt.
+- QA: chủ dự án ủy quyền chốt: trạm an toàn gần cổng ở Đầm chấp nhận tối đa 40 bước với bản đồ thử thêm (3 bản đồ mẫu vẫn ≤ 30), không sửa game; Mỏ giữ 30.
+- QA: thêm kiểm tự động "trạm an toàn gần cổng" ở Mỏ và Đầm: 3 bản đồ mẫu đều trong 30 bước; Đầm có 2/8 bản đồ thử thêm xa hơn (40 và 34 bước), ghi lại chờ chủ dự án quyết.
+- QA: chạy thêm hai ca bé tự dậy sau 12 giây khi chơi chung 3 cửa sổ: ở trạm an toàn đã dùng thì dậy 50% máu (63/126), ở trạm chưa dùng thì được hồi đầy máu (126/126) đúng như đã chốt là thiết kế; cả hai đạt.
+- QA: chạy thật 3 cửa sổ trình duyệt cho chơi chung LAN: bé ngã được bạn giữ E cứu, tự dậy sau 12 giây, chìa mở cửa dùng chung, trạm an toàn hồi riêng từng bé, đạn không bắn trúng đồng đội đều đạt; ghi nhận một chỗ lệch nhỏ: tự dậy ở trạm chưa dùng thì được hồi đầy máu (chờ chủ dự án quyết).
+- Gộp lô B13 vào bản thử 0.4.0: lệnh thử ép nhạc, bộ ca hiệu năng, 6 tranh cảnh kết thật (chờ chủ dự án duyệt tranh), nút Chế tạo gọn và nút Bỏ qua rõ.
+- QA: Thành Cổ nhạc boss đạt: giai đoạn 2 thêm guitar, giai đoạn 3 thêm dàn dây và hợp xướng; chỗ nhạc đêm lặng 0,14 giây là nghỉ nhịp, không phải đứt tiếng (Lâu Đài cũng kiểm lớp giai đoạn 2, 3)
+- QA: chạy lại các ca nhạc Lâu Đài, Mỏ, Đầm, Thành bằng lệnh ép nhạc: nhịp, chuyển ngày/đêm 8 giây và không bị đứt tiếng đều đạt (ca Thành còn chờ kiểm lớp nhạc boss giai đoạn 2, 3).
+- QA: lệnh thử ép nhạc boss nay chọn được giai đoạn 1/2/3 và cho biết lớp nhạc cụ đang phát (guitar, dàn dây, hợp xướng…), để kiểm nhạc boss Thành Cổ/Lâu Đài bằng số, không cần nghe.
+- QA: thêm lệnh thử (chỉ bản thử) ép nhạc ngày/đêm/boss của vùng đang chơi, để nghe lại nhạc Lâu Đài mà không phải đánh tới boss.
+- QA: thêm bộ 11 ca hiệu năng có ngưỡng đo được (mượt ≥ 55 khung/giây, gần như không giật, trễ chạm ≤ 40 ms máy tính / ≤ 75 ms điện thoại giả lập), định nghĩa "cửa" cho Mỏ/Đầm (đề xuất tạm: cổng, trạm an toàn trong 30 bước) và kịch bản thử chơi chung 3 cửa sổ cho ngã/cứu, chìa chung, trạm an toàn, đạn không bắn bạn. Chỉ tài liệu, không đổi game.
+- QA kiểm lại tranh cảnh kết sau khi dời bố cục: ở điện thoại 667×375 và 932×430 (có/không giảm chuyển động) boss, Bơ/Sữa/Kem, 4 thú cưng và 5 Đèn Trụ đều nằm trọn trong màn, chấm tiến độ và nút Bỏ qua không che ai; 6 tranh đúng thứ tự, không chữ trong tranh (H-19 đạt)
+- Cảnh kết thúc: boss, Bơ/Sữa/Kem và thú cưng được dời lên cao trong tranh nên ở điện thoại màn dài (932×430) không còn bị cắt chân; chấm tiến độ và nút Bỏ qua không che ai nữa, ong Ti Tách bay lơ lửng ở góc phải (H-19).
+- QA kiểm lại bằng font thật: nút Chế tạo 48 px một dòng (chữ/nền 6,99:1) và nút Bỏ qua cảnh kết rõ, bấm được ở 667×375 và 932×430 (H-17, H-18 đạt); 6 tranh cảnh kết đúng thứ tự, không chữ trong tranh, có/không giảm chuyển động đều đạt; ghi nhận bản 932×430 cắt chân boss/pet ở đáy tranh (H-19, nhẹ).
+- Xưởng rèn: nút Chế tạo gọn một dòng (⚒ Chế tạo ✓ 100%), cao 48 px thay vì 110 px trên điện thoại nhỏ, chữ tối trên nền cam rõ ràng; nút Bỏ qua cảnh kết có nền tối viền trắng, biểu tượng ⏭ trắng dễ thấy (H-18).
+- Cảnh kết thúc có 6 tranh vẽ thật: 5 vùng sáng lại với boss đã hiền và Đèn Trụ sáng dần 1→5, tranh chào cuối có Bơ, Sữa, Kem cùng 4 thú cưng (X-33).
+- QA cảnh kết và font thật: cảnh kết (Bỏ qua 48 px, Xem lại ở Sổ Quái, giảm chuyển động, cờ còn sau tải lại) đạt ở 667×375 và 932×430; kiểm lại 4 lỗi cỡ nút bằng font thật: 3 đạt, nút Chế tạo bị cao 110 px ở điện thoại nhỏ (thêm bug nhỏ H-18).
+- Chủ dự án duyệt 3 hình mới: hiệp sĩ NPC, quái Long Vuốt, quả cầu trăng (PD-456).
+- QC: chạy thử chơi chung qua mạng bằng 2–4 cửa sổ trình duyệt riêng có quay video: 10 ca đạt (vào phòng, bạn thứ 4 bị chặn, rớt/nối lại, máy thứ hai thay máy cũ, host rớt chuyển quyền, đội thấy nhau), 0 lỗi mới.
+- QA: chạy bằng video 13 ca "cần người nhìn" (mũi tên lối thoát, bộ đồ, mở gói kỹ năng, máy khoan Mỏ, cổng Mỏ/Đầm, HUD hiệu năng…): 9 đạt, 2 lỗi (thiếu điểm an toàn ngay ngoài cửa), thêm bug nhỏ H-17.
+- QC: xem video và ghi âm Lâu Đài: sàn, cầu mờ, quầng trăng, chuông 5 tiếng đạt; nhạc ngày 120, đêm 96, boss 140 nhịp đúng, chuyển dần 8 giây đúng, còn chờ nghe lại lúc máy rảnh.
+- Nhạc riêng cho 4 vùng mới (Mỏ, Đầm, Thành Cổ, Lâu Đài): mỗi vùng có nhạc ngày, nhạc đêm (chuyển dần 8 giây) và nhạc boss riêng; nhạc boss thêm nhạc cụ khi boss sang giai đoạn mới (Lâu Đài: giai đoạn cuối vang lại giai điệu chủ đề game), rời phòng boss thì về nhạc vùng. Ở Đầm, mạch bùn sủi lục bục to dần 1 giây trước khi phun.
+- Hình mới: Hiệp Sĩ Máy giáp đồng cắm kiếm đứng gác ở làng; Long Vuốt Thép thép xanh vuốt vàng (nhún, vồ, trượt, quay đầu thở); cầu trăng của Long Phun có vệt sáng, ban đêm quầng to hơn. Thiếu hình thì game vẫn vẽ bản tạm như trước.
+- QC: đo hiệu năng trên bản build (mê cung thường, đông 76 quái, boss Rồng giai đoạn 2/3, màn đua, điện thoại 667×375): 60 khung/giây, 0% khung giật, trễ chạm dưới 50 ms; 26 ca chưa chắc không có ca nào là ca hiệu năng nên chuyển cho người xem/nghe.
+- QA: thêm lớp thông số hiệu năng khi mở game với `?perf=1` (FPS, độ trễ chạm→hình, đồng hồ để khớp video, ghi `__perfLog`); người chơi bình thường không thấy và không tải phần này.
+- Kết thúc tuyến chính: thanh tẩy Rồng và thắp Đèn Trụ cuối xong, bé xem cảnh kết ~35 giây (5 vùng sáng lại, Đèn Trụ sáng dần theo tiếng chuông, Bơ/Sữa/Kem và các pet chào), có nút Bỏ qua; xem một lần rồi mở nội dung sau game (Rồng Rất khó), muốn xem lại thì bấm 🎬 ở Sổ Quái. Tranh hiện ghép từ hình có sẵn, chờ Art vẽ tranh thật.
+- Sửa 2 kịch bản kiểm thử màn hình (nhiệm vụ, lớp nhân vật) để nhận đúng bảng "Hoàn thành" (lỗi H-08, H-09 là lỗi của kịch bản, không phải của game).
+- Chủ dự án chốt: clip mở gói kỹ năng và cảnh kết thúc theo phương án A; bắt đầu làm nhạc riêng cho 4 vùng mới và vẽ 3 hình còn thiếu.
+- Xưởng rèn trên điện thoại: nút "Chế tạo" không còn che dòng chỉ số cuối (chi tiết cuộn riêng, nút luôn ở dưới).
+- Màn điện thoại: dòng 🔒 "Rất khó" ở thẻ boss Rồng hiện gọn không bị cắt; nút ở màn Hành trình và 3 nút biến thể ở Xưởng rèn to đủ để chạm (≥ 44 px), không bị chữ chỉ số đè.
+- Lâu Đài: đánh Rồng mà sau 2 vòng tia chưa xoay gương nào thì gương gần bé nhất sáng lên gợi ý. Thêm kiểm tự động: mật mã cổ ở Mỏ/Thành Cổ, Bảo vệ cổng / Vượt hành lang ở Rừng, phòng boss đặt lại khi cả đội ngã (GĐ1 về đầy máu, GĐ3 về mốc GĐ3) và một bé ngã thì được cứu, boss giữ máu.
+- QC: chạy thử màn hình thật (e2e) xuyên vùng: tiến trình vùng, ban đêm, rương chọn 1 đạt; nhiệm vụ phụ vẫn lỗi cũ; ghi 3 lỗi nhỏ về chữ bị cắt và nút nhỏ ở màn điện thoại.
+- QC: chạy thử các ca kiểm tự động xuyên vùng (cổng vùng, boss, nhiệm vụ, rèn đồ, kỹ năng): 67 ca đạt, 0 lỗi mới; 22 ca còn lại chờ kiểm tay/e2e.
+- QC: chạy kiểm thử tự động cho Lâu Đài: 35 ca đạt, 1 ca còn lỗi đã biết (gợi ý mật mã gương), 6 ca cần người xem/nghe.
+- Lâu Đài (hình): Long Vuốt Thép có dáng riêng thép xanh vuốt vàng, nhún 4 nhịp trước khi vồ, để lại vệt cào khi trượt, lúc quay đầu hiện vòng ngắm cyan + mũi tên vàng "đánh ngay"; cầu trăng có vệt và quầng (đêm sáng hơn), miệng rồng sáng dần khi sắp phun; gương đặt lại có vòng vàng co về + mũi tên quay lại. Giảm chuyển động: hình đứng yên, không nhấp nháy.
+- QC: cập nhật kịch bản kiểm thử theo quyết định mới (giữ cổng không thua, mật mã 3 biểu tượng, Hiệp Sĩ 1,0 s) và thêm 3 ca mới.
+- Ghi nhận: duyệt và gộp quái + cơ chế Lâu Đài (Long Vuốt Thép, cầu trăng, Khó ban ngày, gương đặt lại, mật mã 3 biểu tượng), khóa Rồng Rất khó tới khi thanh tẩy và 3 sửa nhỏ phần hình vào bản 0.4.0 đang làm; bảng đếm story M4 124 xong / 130.
+- Sửa: chơi tiếp lượt dở đã hạ boss thì mũi tên chỉ lối thoát hiện lại; bật "Giảm chuyển động" thì dấu "!" nhiệm vụ đứng yên; Thành Cổ nhận đúng đợt quái khi đổi danh sách cùng số lượng.
+- Rồng Nhật Thực bản Rất khó (cấp 50) thành thử thách sau game: chỉ mở khi đã thanh tẩy Rồng; chưa tới thì trận Rồng chạy bản Khó và có dòng 🔒 giải thích. Boss các vùng khác vẫn chọn Rất khó được mọi lúc như trước (thêm đòn, không tăng cấp).
+- Quyết định: mật mã cổ ghép 3 biểu tượng ở cả Mỏ, Thành Cổ, Lâu Đài; trạm duy trì Lâu Đài tính là xong (còn giới hạn ghi rõ); Hiệp Sĩ báo đòn 1,0 s.
+- Lâu Đài: thêm quái Long Vuốt Thép (nhún rồi lao vồ, trượt thêm rồi quay đầu — lúc đó đánh được); Long Phun giờ phun cầu trăng bay chậm, ban đêm sáng hơn, chạm tường thì vỡ; độ Khó ban ngày rồng chạy nhanh hơn, vồ xa hơn; gương xoay có thể bấm đặt lại để thử lại; mật mã cổ Trung bình ghép đủ 3 biểu tượng.
+- Lâu Đài: sửa gợi ý đĩa Nhật/Nguyệt có lúc không hiện khi bé bị cửa nguyệt chặn hết lối (bé/bot đứng mãi một chỗ).
+- Thành Cổ, hành lang bẫy: dấu "!" trên công tắc/cần gạt giờ nhỏ, đỏ, nằm lệch góc nên thấy rõ cơ cấu đỏ (chưa gạt) → xanh (đã gạt); đồng thời bớt tính toán thừa mỗi khung hình.
+- Kiểm thử Thành Cổ trên trình duyệt: sàn, đèn xưởng ban đêm, hộp/cổng/cơ cấu bẫy đạt; ghi 2 lỗi nhỏ (nhạc boss chưa riêng, dấu "!" che hình cơ cấu bẫy trước khi gạt).
+- Sửa: hạ boss trong lượt chơi dở rồi sang chơi chung hoặc màn ngắn, quay lại lượt đó ra lối thoát thì cổng vùng kế vẫn mở đúng (trước đây phải đánh lại boss).
+- Ghi nhận: gộp bản sửa bot phòng xoay, phần hình Thành Cổ (hộp, công tắc, cửa, cơ cấu bẫy, cổng giữ, Hiệp Sĩ Máy ở làng), icon biến thể rèn, "Chơi tiếp" đúng vùng và đồ vật nhiệm vụ tải sẵn vào bản 0.4.0 đang làm; cổng vùng "ra lối thoát mới mở" chưa gộp (còn lỗi mất cổng chờ); bảng đếm story M4 116 xong / 130.
+- Hạ boss xong: có mũi tên cam quanh bé chỉ về lối thoát (bé chưa biết đọc vẫn biết đi đâu), đọc to nếu bật "Đọc to"; giảm chuyển động thì mũi tên đứng yên.
+- Xưởng: 3 nút kiểu đồ rèn dùng hình vẽ của game (kiếm / khiên / viên năng lượng) thay cho emoji.
+- Tải theo vùng: vào thẳng Mỏ/Đầm/Thành Cổ/Lâu Đài giờ vẫn thấy đúng hình rương kho báu, lồng, thùng tiếp tế (trước chỉ có khi đã ghé Rừng); mỗi vùng chỉ tải hình của vùng đó.
+- Sau màn thắng, nút "▶ Chơi tiếp" mở mê cung mới ở đúng vùng vừa chơi (trước đây luôn về Rừng), để bé cấp 50 chơi lại mê cung mọi vùng.
+- Xưởng: 3 nút chọn kiểu đồ rèn có hình ⚔️ Tấn công / 🛡️ Chống chịu / ⚡ Năng lượng; không chọn thì tự theo nghề.
+- Vùng mới: hạ boss xong phải ra tới lối thoát và bấm rời mê cung thì cổng vùng kế mới mở hẳn; hạ boss rồi về làng hoặc chọn đường khác thì cổng vẫn khóa.
+- Thành Cổ có hình thật cho cơ chế mới: hộp đồng có bánh răng, công tắc sàn lún xuống và đèn chuyển xanh khi bị đè, cửa ngõ cụt mở chỉ còn hai trụ; công tắc và cần gạt tắt bẫy đổi sang xanh, bẫy đã tắt mờ đi; cổng cần giữ có chấm đếm đợt và mũi tên cam chỉ hướng đợt quái sắp tới; Hiệp Sĩ Máy ở làng có hình riêng. Không lóe, không nhấp nháy.
+- Sửa: bé máy tự chơi (bot) ở Thành Cổ không còn gạt phòng xoay mãi — trước đây đứng giữa cần gạt và nút đặt lại thì bấm nhầm nút, đĩa quay về chỗ cũ (BUG-S4C-01).
+- Sửa lỗi: Hiệp Sĩ Máy (Thành Cổ) nay báo đòn Chém Quét trước 1 giây thay vì 0,9 giây, đủ thời gian cho bé né như mọi đòn boss khác.
+- Sửa: ở Lâu Đài, hợp đồng Hộ tống Khó, bot tự chơi không còn dẫn xe lên cầu tầng trên (xe không lên cầu được) rồi đứng chờ mãi; bot đi đường sàn để xe theo kịp. Bé chơi tay không bị ảnh hưởng.
+- Kiểm thử: chạy 42 ca kiểm tự động của Vùng 4 Thành Cổ Bánh Răng, đạt 40; 2 ca còn lỗi đã biết (Chém Quét Hiệp Sĩ Máy báo chậm hơn quyết định; bot kẹt phòng xoay ở một hạt giống), 5 ca xem bằng mắt/nghe chuyển cho tổ kiểm tra giao diện.
+- Ghi nhận: duyệt và gộp hộp băng chuyền, giữ cổng theo đợt, hành lang bẫy và Hiệp Sĩ Máy thanh tẩy (Thành Cổ) vào bản 0.4.0 đang làm; bảng đếm story M4 113 xong / 130.
+- Quyết định: nhiệm vụ giữ cổng không có máu cổng, bé không thể thua; mẫu giữ cổng và hành lang bẫy dùng chung mọi vùng.
+- Kiểm thử: chạy thử Đầm Lầy Sương trên trình duyệt (cỡ điện thoại 667×375 và 932×430): tileset, ván hẹp, đèn cam sáng 2,5 ô, nhạc ngày/đêm đạt 5/8 ca; 3 ca cần người nghe/nhìn chờ chơi tay.
+- Kiểm thử: chạy 40 ca kiểm tự động của Vùng 3 Đầm Lầy Sương, đạt cả 40 (không còn ca nghi lỗi); 8 ca xem bằng mắt/e2e chuyển cho tổ kiểm tra giao diện.
+- Kiểm thử: ca Rừng Hộ tống Khó giờ kiểm đúng cách chơi thật — quái đứng sát xe tới khi xe hết máu thì xe về ga trước, hồi đầy máu, bé không thua (đạt).
+- Ghi nhận: duyệt và gộp cơ chế Đầm Lầy Sương (cầu ánh sáng, van, hộ tống có phục kích, dấu giả) cả phần hình vào bản 0.4.0 đang làm; dấu giả Quái trộm ở Rừng đã kiểm đạt; bảng đếm story M4 109 xong / 130.
+- Kiểm thử: chỉnh 3 ca kiểm theo quyết định mới (còi xe mỏ + đèn ray đủ 1 giây, Mưa Pha Lê 0,9 giây, tia ngắm Pháo Thủ 1 giây) và thêm ca Rừng Khó: bé không thua khi hộ tống/đuổi quái trộm; xe hộ tống chưa có máu và chưa có dấu giả (đã ghi lỗi).
+- Đầm Lầy Sương (hình): cửa van có song chắn thép vạch đỏ, cần gạt có đèn đỏ ↔ xanh lá và núm lên/xuống (giảm chuyển động: đổi màu tức thì, không lóe); trên ô cầu ánh sáng có chấm vàng đếm số đèn đã bật; xe hộ tống có thanh máu nhỏ phía trên; bấm vào dấu chân giả hiện "🐾❌ Dấu giả! Tìm dấu khác." (đọc to nếu bật Đọc to).
+- Sửa lỗi: bot chơi thử (pháp sư/xạ thủ) không còn đứng ép mép nước mãi vì quái bên kia cầu gãy — giờ đi lắp cầu rồi mới đánh. Người chơi không bị ảnh hưởng.
+- Đầm Lầy Sương: bật đủ 2–3 đèn xua sương thì cây cầu ánh sáng hiện ra dẫn vào ngõ có rương; nhiệm vụ Thắp sáng bản Rất khó thắp đủ đèn trụ cũng mở một cầu. Thêm cần gạt van (đèn đỏ → xanh lá mở cửa van, gạt lại bao nhiêu lần cũng được, có cần ở cả hai phía cửa nên không bao giờ bị kẹt). Hộ tống bản Khó có quái phục kích ở ga, xe có máu và hồi đầy khi tới ga (hết máu thì xe về ga trước, không thua). Quái trộm đồ bản Khó/Rất khó có dấu chân giả: đi theo dấu giả không tính.
+- QC: cập nhật kịch bản kiểm thử theo các quyết định mới (tia ngắm 1,0 s, Ốc Vít, ray xe mỏ, quầng trăng) và thêm ca kiểm Rừng Khó an toàn cho bé.
+- Thành Cổ: hộp cạnh băng chuyền — nhấn E đẩy hộp lên băng, băng chở hộp tới công tắc sàn, cửa ngõ cụt có rương mở. Nhiệm vụ Bảo vệ cổng: quái tới theo từng đợt từ lối vào sát cổng (Trung bình 2 đợt một hướng, Khó 2 lối, Rất khó luân phiên 3 lối). Hành lang bẫy: mỗi công tắc/cần gạt tắt một búa piston trên đường, Khó có 2 loại cơ cấu, Rất khó chọn tắt 2 trong 3; xong khi tới cuối hành lang.
+- Thành Cổ: hạ Hiệp Sĩ Máy thì hiệp sĩ quỳ cắm kiếm, mắt đỏ chuyển xanh, cổng thành mở; về làng thấy Hiệp Sĩ Máy đứng gác cạnh cổng Thành Cổ.
+- Ghi nhận: duyệt và gộp phần Rồng Lâu Đài, nhiệm vụ cứu NPC và lõi ngực NPC vào bản 0.4.0 đang làm; cập nhật bảng đếm story M4 (104 xong / 130).
+- Quyết định: tên người máy Thành Cổ là Ốc Vít; tia ngắm Pháo Thủ 1,0 s; phục kích hộ tống và dấu giả dùng chung mọi vùng nhưng bé không bao giờ thua.
+- Mỏ Pha Lê: sửa xe mỏ xong thì thấy xe hú còi (đèn đỏ trên xe, đèn vàng trên ray) rồi lăn bánh chạy dọc đoạn ray và đậu ở cuối; bật giảm chuyển động thì xe vẫn chạy nhưng không nảy, đèn không nháy.
+- Sửa: quái mới xuất hiện ngoài tầm nhìn ban đêm không còn hiện rõ trong chốc lát rồi mới mờ đi (lỗi BUG-H-11, rõ hơn trên máy chậm). Ghi chú thời lượng cho 2 bộ test cốt truyện và hợp đồng (chạy lâu chứ không treo).
+- Lâu Đài Nhật Nguyệt: Hơi Thở Nhật Quang của Rồng giờ cháy thêm 0,8 giây sau khi phun (nón cam mờ dần) — chạy vào nón lúc đó vẫn bị trúng, nấp sau cột vẫn an toàn; Quật Đuôi báo trước 0,9 giây. Hạ Rồng thì mặt trời bừng sáng vàng, rồng cúi chào, Đèn Trụ cuối ở ngai thắp lại và chuông ngân 5 tiếng.
+- Làng: Thợ mỏ Đá và người máy Ốc Vít có lõi ngực xám khi còn mắc kẹt, sáng màu cổng vùng (Mỏ xanh cyan, Thành Cổ đồng) khi đã được cứu; lõi đứng yên, không nhấp nháy.
+- Nhiệm vụ: cứu Thợ mỏ Đá (Mỏ) và người máy Thành Cổ giờ được ghi nhận là "đã cứu" (làng biết lõi ngực đã bật, hình sáng lên làm sau) và về làng giao nhiệm vụ tiếp; vật phẩm nhiệm vụ không bán, tự bán hay dùng nhầm được (nút Bán mờ, hiện "🔒 Vật nhiệm vụ" và đọc to).
+- Kiểm thử: chạy giao diện tự động 4 vùng (4/4 đạt) và hình Mỏ; ghi 1 lỗi nhỏ về độ mờ quái ngoài tầm nhìn.
+- Kiểm thử: chạy lại 45 test case tự động của Mỏ Pha Lê sau khi làm xong nội dung vùng (40 đạt, 4 lỗi đã biết).
+- Bộ trang bị: mặc 2 món cùng bộ thì quanh bé có viền sáng, 4 món thêm vòng sáng dưới chân, 6 món thêm hào quang (khiên lục giác / lốc gió / chòm sao theo bộ); tháo bớt thì lớp sáng tắt ngay cùng lúc dải đỏ. Mở gói kỹ năng mới: Lõi Lục Giác sáng lên, 6 mảnh ráp lại rồi nở thành icon kỹ năng trong 0,8 giây (bấm ⏭ để bỏ qua; bật giảm chuyển động thì hiện icon luôn).
+- Tiến trình: Tháp Đèn Trụ ở làng sáng thêm một đoạn đúng màu cổng vùng mỗi khi bé hạ boss vùng đó; màn chọn hành trình hiện "⭐ Gợi ý cấp 11–20…" (thấp hơn vẫn vào được, chỉ nhắc "hơi khó"); tháo đồ hoặc cầm vũ khí 2 tay làm bộ trang bị rơi mốc 6→5, 4→3, 2→1 thì hiện dải đỏ có icon giáp vỡ 1,5 giây, không chặn thao tác.
+- Thành Cổ Bánh Răng: thêm Lính Chốt Búa (giơ búa báo ô cam 2×2, đập xong búa cắm đất đứng yên cho bé đánh); Pháo Thủ chiếu tia ngắm đỏ rồi bắn 3 đinh tán bay chậm; Khiên Bánh Răng quay theo bé chậm, đập khiên xong van hơi sau lưng sáng cam; Đội Trưởng Dây Cót mở giáp ngực khi nạp cưa, bị choáng lúc nạp thì mất đòn. Quái đi nhóm 2–3 con cùng loại, không đứng trong phòng xoay, không ra đòn cùng lúc với bẫy gần bé (lệch ít nhất 1 giây); Khó có Thợ đi kèm Khiên, Rất khó có Đội Trưởng với Khiên đi trước.
+- Đầm Lầy Sương: hạ Nấm Lò Phản Ứng thì sương tím tan thành đốm sáng, nấm đổi màu xanh lá dịu, cầu giữa đảo tự nối thẳng ra lối thoát; về làng có nấm "Trạm lọc" ở lại lọc sương. Dải Lốc Bào Tử giữ kiểu nhảy từng bước 45° có vệt cam báo trước.
+- Lâu Đài Nhật Nguyệt: cờ vàng kim cắm dọc chân tường đá trắng; đi dưới cầu tầng trên thì mặt cầu mờ đi nhanh (kể cả khi bạn cùng đội ở dưới) để luôn thấy nhân vật; ban đêm quái khuất tối ở gần chỉ hiện hai chấm mắt đỏ mờ, đài trăng tỏa quầng xanh 2 ô, vùng cam báo đòn vẫn luôn hiện.
+- Đầm Sương (hình ảnh): thấy rõ nòng nạp hồng của Nấm Pháo Bào Tử, quả bào tử kéo vệt hồng (thấy cả trong sương), vỡ thành 6 hạt khi chạm tường, và viền lóe trắng ở mặt khiên Nấm Khiên Mũ trước khi húc; bật giảm chuyển động thì hiệu ứng đứng yên, không nhấp nháy.
+- Quyết định: lối ván ở Đầm Lầy rộng 1–2 ô cho bé dễ né; gai đá chỉ cản quái; máy khoan quay khi dãy đèn còn sáng.
+- Đầm Sương: Nấm Pháo Bào Tử nạp nòng hồng 1 giây rồi bắn quả bào tử bay chậm (né ngang hoặc nấp được), chạm tường vỡ 6 hạt, không còn để mây làm chậm; Nấm Khiên Mũ lóe viền trắng 0,7 giây trước khi húc; tinh anh Nấm Ảo Sương chỉ ẩn được trong sương, bật đèn xua sương thì nó phải đánh lộ diện.
+- Mỏ Pha Lê: thêm tinh anh Golem Thạch Anh Tím (tách 4 mảnh vỏ, nạp 1 giây rồi mọc hàng gai đứng 3 giây làm chỗ nấp chặn đạn); quái Mỏ xếp theo độ khó (Tinh Thể không canh cửa pha lê; Khó có Trụ sau cửa; Rất khó có Thạch Anh Tím + Tinh Thể, Golem Khiên chắn trước Trụ).
+- Mỏ Pha Lê: hạ Cua Xe Khoan thì cua sáng màu xanh cyan (được thanh tẩy), lời báo đúng tên cua; về làng có Cua "Máy đào" đứng gần cổng Mỏ giúp thợ mỏ.
+- Mỏ Pha Lê: đường ray chạy dọc lối chính, đèn hầm tắt dần từng dãy khi đêm xuống (chập chờn nhẹ, tắt hẳn chập chờn khi bật giảm chuyển động), trạm đèn tỏa vòng sáng, và máy khoan khổng lồ ở mỗi nhánh lớn (mắt màu + hình riêng) quay khi có điện.
+- Mỏ Pha Lê: nhiệm vụ Sửa xe mỏ — lắp đủ bộ phận thì xe hú còi 1 giây rồi chạy trên ray (trước đây lắp xong xe không chạy); nhiệm vụ Tìm chìa ở Mỏ gọi đúng tên "chìa khóa pha lê".
+- Đầm Lầy Sương: lối ván hẹp một ô có viền thép hai mép cho dễ thấy chỗ đi được; cọc đèn tín hiệu cam ở góc phòng dọc đường chính, ban đêm sáng 2,5 ô xuyên sương và nhấp nháy chậm (bật giảm chuyển động thì sáng đứng yên).
+- Thành Cổ Bánh Răng: vạch dẫn màu theo khu dọc lối chính (đỏ → cam → lime gần lối ra); ban đêm đèn xưởng vàng bật lần lượt từng dãy, đèn đỏ cảnh báo quay ngay trước khi tường hay búa sắp chuyển động và vẫn thấy rõ trong tối (giảm chuyển động: không quay); đoạn tường vừa đổi chỗ chớp vàng 2 giây trên bản đồ nhỏ.
+- Thiết kế: ghi chú chi tiết cho 15 phần chưa làm của Vùng 2–5 (đèn hầm, máy khoan, van, nút đặt lại gương, cảnh báo bộ…) để Dev làm không phải đoán.
+- Nội bộ: tách mã đòn đánh quái vùng 2–5 thành từng tệp theo vùng (Mỏ, Đầm, Thành Cổ, Lâu Đài); trò chơi không đổi gì.
+- Kiểm thử: thêm 6 test case cho gói kỹ năng cấp 20/40/50 (3 story xuyên vùng còn thiếu).
+- Công cụ: khoá dấu vân tay mô phỏng của Rừng và Làng (sửa là test báo đỏ); thêm lệnh chỉ cập nhật dấu vân tay Vùng 2–5 kèm báo cáo khác biệt.
+- Quyết định: cho phép cập nhật có kiểm soát dấu vân tay mô phỏng của Vùng 2–5 để làm tiếp nội dung các vùng này; Rừng và Làng giữ nguyên tuyệt đối.
+- Kiểm thử: chạy hết hàng đợi 68 test case giao diện tự động (67 đạt) cho điện thoại, giao diện, trẻ em, đường đua, phát hành; tỉ lệ đã test 87,9%.
+- Kiểm thử: chạy lại 49 test case giao diện trên Chrome (42 đạt, 2 lỗi mới ở nhiệm vụ và nghề đánh xa); tỉ lệ đã test 78,7%.
+- Sửa lỗi: rồng Lâu Đài giờ quật đuôi khi bé đứng sau lưng (trước đây đòn này không bao giờ ra); báo trước giữ 0,9 s.
+- Kiểm thử: chạy 19 test case tự động của Lâu Đài và tiến trình (8 đạt, 9 lỗi đã biết); tỉ lệ đã test 76,6%.
+- Kiểm thử: chạy thêm 83 test case tự động của các lô mới (47 đạt, 33 lỗi đã biết); tỉ lệ đã test đạt 73,6%, vượt mục tiêu 70%.
+- Kiểm thử: thêm 24 lỗi tìm được nhờ test tự động Đầm, Thành Cổ, Lâu Đài, làng vào bảng lỗi (1 nặng: rồng không ra đòn quật đuôi).
+- Tài liệu: PO chốt 6 mốc thời gian báo trước đòn quái theo game (giữ nguyên dấu vân tay mô phỏng).
+- Nội bộ: danh sách vùng có trần đòn boss (Đầm, Thành Cổ, Lâu Đài) chuyển sang dữ liệu vùng; cách chơi không đổi.
+- Tài liệu: 11 ca kiểm thử Lô 8 chuyển sang tự động; ghi 2 lỗi nghi ngờ: cứu Thợ mỏ Đá và Ốc Vít chưa ghi nhận "đã cứu".
+- Kiểm thử: test tự động Lô 8 cho cứu NPC vùng, công cụ phát hành (kiểm trước phát hành, ghi chú phát hành, tăng phiên bản) và ranh giới lớp; thêm bài e2e tiến trình (chưa chạy).
+- Tài liệu: 16 ca kiểm thử Lâu Đài Nhật–Nguyệt chuyển sang chạy tự động (9 ca ghi lỗi nghi ngờ chờ xem).
+- Kiểm thử: test tự động Lâu Đài Nhật–Nguyệt (rồng 3 pha, ngày/đêm, quái, nhiệm vụ); phát hiện rồng không bao giờ quật đuôi khi bé đứng sau lưng.
+- Kiểm thử: chạy 59 test case tự động còn tồn (58 đạt); tỉ lệ đã test lên 59,6%.
+- Kiểm thử: thêm 16 lỗi tìm được nhờ test tự động Mỏ, Đầm, Thành Cổ vào bảng lỗi chung.
+- Tài liệu: quyết định giữ nguyên việc quái báo trước đòn sớm đầu màn (lỗi nhỏ đã biết).
+- Tài liệu: tiêu chí còi xe mỏ (đèn + còi ≥ 1 giây) và mưa pha lê (0,9 giây) theo phương án dự phòng của PO.
+- Tài liệu: 13 test case Thành Cổ Bánh Răng chuyển sang test tự động (Lô 5).
+- Kiểm thử: test tự động Thành Cổ Bánh Răng (tường đổi chỗ, băng chuyền, quái, phối quái): 10 ca đạt, 9 ca ghi lỗi nghi ngờ chờ Dev/PO.
+- Kiểm thử: test tự động Lô 6 cho Thành Cổ (boss Hiệp Sĩ Máy 3 pha, thanh tẩy, nhiệm vụ giữ cổng và hành lang bẫy); 5 điểm nghi lỗi chờ PO/Dev.
+- Tài liệu: 9 test case Thành Cổ (boss Hiệp Sĩ Máy, nhiệm vụ giữ cổng, hành lang bẫy) chuyển sang kiểm tự động.
+- Tài liệu: PO chốt chữ mục tiêu ghi đúng tên chìa từng vùng, còi xe mỏ và mưa pha lê báo trước đủ 1 giây.
+- Kiểm thử: chạy lại test qua log bằng công cụ mới: hết báo nhầm tường, giải thích đủ các ca nổ lan không trúng.
+- Kiểm thử: công cụ đo tỉ lệ test theo nhóm và vùng (`node tools/qa-coverage.mjs --write`); hiện đã test 43,7%.
+- Kiểm thử: thêm test tự động cho 15 test case đòn quái báo trước ở Mỏ Pha Lê và Đầm Lầy (7 ca đánh dấu nghi lỗi: gai Thạch Anh Tím, Pháo Bào Tử, lóe khiên, Ảo Sương).
+- Tài liệu: 15 test case đòn quái Mỏ Pha Lê và Đầm Lầy chuyển sang "Tự động", trỏ tới tên test.
+- Tài liệu: 18 test case Đầm Lầy Sương chuyển sang “Tự động”, trỏ tới ca test tương ứng.
+- Kiểm thử: test tự động cho 18 test case Đầm Lầy Sương (đèn xua sương, cầu, van, boss Nấm, nhiệm vụ Hộ tống / Quái trộm / Thắp sáng); 6 ca đánh dấu lỗi nghi ngờ, 2 ca van chờ có cơ chế.
+- Kiểm thử: thêm 9 lỗi tìm được nhờ test tự động Mỏ Pha Lê vào bảng lỗi chung.
+- Tài liệu: 19 test case lô 1 chuyển sang "Tự động", trỏ tới tệp và tên ca test.
+- Kiểm thử: thêm test tự động cho 19 test case lô 1 (mở vùng, rơi đồ, rèn, nhiệm vụ, gói kỹ năng, xe mỏ, điểm an toàn); phát hiện 2 lỗi nghi ngờ (vùng kế mở ngay khi hạ boss, điểm an toàn chưa chặn đòn).
+- Tài liệu: 17 test case Mỏ Pha Lê chuyển sang “Tự động”, trỏ tới ca test tương ứng.
+- Kiểm thử: test tự động cho 17 test case Mỏ Pha Lê (cửa pha lê, xe mỏ, bẫy đá rơi, boss Cua, nhiệm vụ Tìm chìa / Sửa xe); 9 ca đánh dấu lỗi nghi ngờ để chờ sửa.
+- Tài liệu: test case cho luật boss đặt lại theo pha và khiên với đòn rơi xuống chân.
+- Tài liệu: kế hoạch viết test tự động cho 129 test case chưa có test (9 lô).
+- Tài liệu: PO chốt luật boss đặt lại khi cả đội ngã (về mốc máu đầu pha); cập nhật trạng thái user story (xe mỏ, chơi chung LAN đã xong).
+- Tài liệu: sửa test case theo quyết định PO, thêm test boss đặt lại phòng; bảng lỗi có trạng thái (4 đóng, 12 đang sửa).
+- Tài liệu: `Docs/qa/TRACE.md` v1.01 (trường/sự kiện mới, biến runner, cảnh báo trace bị cắt); e2e trace kiểm thêm mục tiêu, hình chìa, lớp trang trí.
+- Công cụ test (soát T2 của Ben): trace tự tắt khi đổi màn/đổi World (không ghi trộn), hạt giống thử không lọt sang ván thật khi `load` lỗi, `trace-check` chạy đúng với đường dẫn có dấu cách, tệp hook test không còn bị lưu sẵn trên máy người chơi (PWA).
+- Công cụ test trace: runner nhận cấp anh hùng (`TRACE_LEVEL_HERO`, `TRACE_LEVEL_MAZE`) và bất tử (`TRACE_GOD=1`), tester không cần tự viết mã thử; runner chỉ chạy khi gọi riêng (`TRACE_RUN=1` hoặc có `TRACE_LEVEL`), `npm test` không còn ghi đè `trace-out/`.
+- Công cụ test trace: dump bản đồ có chữ mục tiêu như HUD (`objective`, kèm sự kiện khi đổi), hình chìa trên sàn (`keyKind`) và lớp trang trí đã vẽ (`decor`: khung nền từng ô, đồ trang trí) → đo được BUG-A-04/A-06 bằng log.
+- Công cụ test trace: ghi đòn bị chặn (`blocked` + lý do: khiên, mai gương, khiên pha lê, biến hình, boss), quái đang chui đất/bổ nhào (`targetable:false`), tên đòn (`attackId`) ở báo trước và sát thương của quái/boss/bẫy (BUG-T-06).
+- Công cụ test trace: chạm trần dòng thì ghi dòng `truncated` (không còn cắt âm thầm), `trace-check` cảnh báo "trace bị cắt" và thoát mã 2; trần đổi được (`TRACE_MAX_LINES`, `trace(true,{maxLines})`) (BUG-H-06).
+- Công cụ test trace: cửa pha lê, đá đổ, hố cầu, cổng… đổi ô giữa màn được ghi (`tileChange`, lớp `dyn`), cầu tầng trên Lâu Đài ghi tầng của bé → `trace-check` hết báo giả "lấn tường"/"đạn trong tường" (BUG-H-04, T-05, A-07).
+- Hook thử nghiệm mới (chỉ bản dev/test, tách khỏi gói phát hành): `load` vào thẳng màn theo nghề + hạt giống, `trace`/`traceDump`, `mapDump`, `bossHp`; tài liệu `Docs/qa/TRACE.md`.
+- Công cụ kiểm thử: trace từng tick (vị trí + vòng va chạm của anh hùng, quái, boss, đạn, vùng) và sự kiện ra tệp JSONL, chạy không cần màn hình; `tools/trace-check.mjs` tự kiểm lấn tường, đạn xuyên tường, đòn quá tầm, báo trước quá ngắn. Bất tử (god) không còn để bé ngã.
+- Tài liệu: sửa tiêu chí nghiệm thu theo quyết định PO (thời gian báo trước của quái, độ Khó, boss đặt lại khi cả đội ngã, đòn rơi xuống chân).
+- Tài liệu: 20 test case cho xe mỏ tốc hành.
+- Tài liệu: PO chốt 6 điểm mở sau vòng test (khiên không đỡ đòn rơi chân, boss không hạ bé quá nửa máu một đòn, sửa AC theo game…).
+- Sửa lỗi: máy tính bảng — kéo trên bản đồ nhỏ (nằm phía bên kia cần ảo) không còn làm bé chạy vọt.
+- Sửa lỗi: một ngón giữ cần ảo, ngón kia kéo trên bản đồ nhỏ rồi nhấc không còn mở bản đồ lớn giữa lúc chạy.
+- Sửa lỗi: chạm phím kỹ năng còn khoá khi bé đã đủ cấp không còn nói sai "mở ở cấp N".
+- Hình: xe mỏ Mỏ Pha Lê bật đèn vàng nhấp nháy trên ray chỗ xe sắp tới (sáng sẵn khi bé đứng sát xe), báo trước ít nhất 1 giây; giảm chuyển động thì đèn sáng tĩnh.
+- Chỉnh chữ: Thành Cổ gọi là "chìa khóa dây cót"; mọi vùng giữ câu "còn N cửa · có N chìa".
+- Sửa lỗi: ⏱ Nhanh chỉ còn một đồng hồ (3 phút), bỏ đồng hồ ngày/đêm; mục tiêu ngắn bằng hình 🔑 → 🚪 → 🏁.
+- Hình: sàn Lâu Đài Nhật Nguyệt chỉ khảm kim cương mỗi 3 ô (dễ đếm ô, bớt rối mắt).
+- Cân bằng: boss Đầm Lầy, Thành Cổ, Lâu Đài không còn hạ bé chưa có đồ chỉ trong một đòn (mỗi đòn tối đa nửa thanh máu); bé có đồ chuẩn không đổi.
+- Sửa lỗi: khung Mục tiêu, lời nhắc cửa khóa và thông báo nhặt chìa gọi đúng chìa của từng vùng (chìa khóa pha lê, van, dây cót, mặt trời) thay vì luôn "chìa khóa hình lá".
+- Sửa lỗi: Đường Đua và hành lang bẫy (không có quái) gọn nút: ẩn nút kỹ năng, bình máu; nút E chỉ hiện khi tới đích.
+- Sửa lỗi: chạm nút kỹ năng ghi "Nghi thức" giờ nhắc làm nghi thức, không còn nói sai "mở ở cấp 40/50" khi bé đã đủ cấp.
+- Sửa lỗi: đặt ngón lên bản đồ nhỏ rồi kéo giờ là đi như cần ảo; chỉ chạm nhanh mới mở bản đồ lớn.
+- Kiểm thử: test nghề Xạ thủ qua log (18 bản ghi, 143 test case: 79 đạt, 0 lỗi) + 1 lỗi nhỏ của công cụ test.
+- Kiểm thử: test giao diện điều khiển cảm ứng, chơi chung LAN 3 máy và 3 loại đua (đạt, 4 lỗi nhỏ) + bảng tổng hợp mọi lỗi đã tìm.
+- Kiểm thử: test nghề Pháp sư qua log (87 bản ghi, 115 test case: 62 đạt, 0 lỗi) + 3 lỗi nhỏ của công cụ test.
+- Kiểm thử: test nghề Hộ vệ qua log (52 bản ghi, 190 test case: 98 đạt, 3 lỗi) + 4 lỗi mới.
+- Kiểm thử: vòng test giao diện nghề Pháp sư qua 6 map (sổ quan sát + 4 lỗi nhỏ; tái hiện lỗi của nghề Xạ thủ).
+- Kiểm thử: vòng test giao diện nghề Hộ vệ qua 6 map (sổ quan sát + 3 lỗi, không lỗi chặn).
+- Kiểm thử: vòng test giao diện nghề Xạ thủ qua 6 map (sổ quan sát + 6 lỗi, không lỗi chặn).
+- Tài liệu: test case cho Mỏ Pha Lê và Đầm Lầy Sương (103 TC theo AC).
+- Tài liệu: test case cho Thành Cổ Bánh Răng, Lâu Đài Nhật Nguyệt và nội dung xuyên vùng (147 TC theo AC).
+- Tài liệu: test case cho nhiệm vụ, nghề, pet, làng, giao diện, Bé học chơi, điện thoại, chơi chung, đua, phụ huynh, phát hành (146 TC, 106 user story đã xong).
+- Tài liệu: test case cho phần lõi, mê cung, đồ, cửa hàng, chế tạo, boss (151 TC, 91 user story đã xong).
+- Tài liệu: quy ước viết test case (mã TC, khuôn bảng, trạng thái kết quả).
+- Quyết định: cho phép Máy Viên Nang Đom Đóm (gacha chỉ dùng điểm kiếm được) — ngoại lệ riêng của luật "không hộp quà may rủi".
+- Tài liệu: chia lại user story cho toàn game (284 US, 40 nhóm; trạng thái Xong/Dở/Chưa kèm bằng chứng code + test; phủ đủ 31 mã kiểm tra bắt buộc).
+- Tài liệu: tiêu chí nghiệm thu (AC) Given/When/Then cho 130 user story Vùng 2–5 (252 AC).
+- Tài liệu: chia lại user story cho Vùng 2–5 (130 US, có trạng thái Xong/Dở/Chưa và bằng chứng) + quy ước US chung.
+- Ghi lại các quyết định sửa sau soát chuyển quyền chủ phòng (LAN-DECISIONS 27–30, MULTIPLAYER §12).
+- Chuyển quyền chủ phòng chắc hơn: máy chưa có ảnh mới thì nhường cho bạn kế tiếp (không tua lùi cả đội); máy bản cũ được báo 🔄 cần cập nhật (giao thức v2); cổng sinh quái không sinh lại từ đầu; nhật ký ghi rõ đoạn máy nào làm chủ phòng.
+- Kiểm thử tự động mới: chủ phòng mất mạng → bạn lên dẫn đội → chủ phòng cũ quay lại làm bạn đồng đội (3 trình duyệt); tài liệu chơi chung cập nhật.
+- Chơi chung: chủ phòng rớt lâu thì bạn khác tự lên dẫn đội, cả đội chơi tiếp từ chỗ đang chơi (👑); chủ phòng cũ quay lại thì vào làm bạn đồng đội (🤝). Không dựng lại được thì vẫn "đội nghỉ" như cũ.
+- Máy chủ LAN: chủ phòng rớt giữa ván quá 15 s thì bạn còn nối có chỗ nhỏ nhất làm chủ phòng (tin `host`), thay vì đóng phòng; chỉnh bằng `--host-grace`.
+- Nhật ký chơi chung ghi theo từng bé: số người, phiên bản bảng cân bằng đội, số lần ngã / được đỡ dậy / đỡ bạn / Giúp / rớt mạng.
+- 🛤️ Xe mỏ tốc hành (Mỏ Pha Lê, 3 đường): xe tự chạy trên ray 3 làn, bé chỉ đổi làn né đá, nhặt pha lê; đụng đá chỉ chậm lại, không mất máu.
+- 🛤️ Xe mỏ: hàng ô thứ 3 trong bảng chọn đường Mỏ Pha Lê, 2 nút to ▲▼ đổi làn, đếm 💎, kỷ lục + ★ + bóng ma như Đường Đua.
+- Màn đua (🏁 ⚡ 🛤️): hộp mục tiêu ghi ngắn "🏁 Về đích" thay vì "Tìm lối thoát", ẩn đồng hồ ngày/đêm; xe mỏ đặt lệch trái để thấy đá xa hơn; bấm ▲▼ lúc tạm dừng không bị dồn lệnh.
+- Kiểm thử: bật tự chơi lần nữa trên cùng màn không tạo lại bot (thời gian đua lặp lại đúng).
 
 ## [0.3.0] · 2026-11-22
 - Số phiên bản hiện trong app (tiêu đề, Cài đặt, Tạm dừng) lấy từ `package.json`; mỗi tag `vX.Y.Z` tự tạo GitHub Release với ghi chú từ CHANGELOG (`.github/workflows/release.yml`, `npm run release:notes`).

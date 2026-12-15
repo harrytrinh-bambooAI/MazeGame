@@ -6,28 +6,39 @@ export const QUICK_GOAL_MS = 180_000;
 /** Số đường đua cố định mỗi vùng (đường 1..N). */
 export const RACE_TRACKS = 3;
 
-export type RaceKind = 'race' | 'trap';
+/** race = Đường Đua Ánh Sáng · trap = hành lang bẫy · cart = 🛤️ Xe mỏ tốc hành (US-RACE-07, chỉ vùng có mỏ). */
+export type RaceKind = 'race' | 'trap' | 'cart';
+/** Vùng có đường xe mỏ tốc hành (3 đường, như đường đua). */
+export const CART_REGIONS: readonly string[] = ['crystal_mine'];
 
 /** Màn ngắn chơi một mình, không lưu lượt dở (không xóa mê cung đang dở của bé). */
 export const isShortRun = (levelId: string | null | undefined) => !!levelId && (levelId.startsWith('quick:') || levelId.startsWith('race:'));
 export const quickLevelId = (regionId: string, seed: string) => `quick:${regionId}:${seed}`;
-export const raceLevelId = (regionId: string, track: number, trap = false) => `race:${regionId}:${track}${trap ? '|t=trap' : ''}`;
+/** `trap`: true = hành lang bẫy (giữ chữ ký cũ) hoặc loại đường; 'race' / false = đường đua thường. */
+export const raceLevelId = (regionId: string, track: number, trap: boolean | RaceKind = false) => {
+  const kind: RaceKind = trap === true ? 'trap' : trap === false ? 'race' : trap;
+  return `race:${regionId}:${track}${kind === 'race' ? '' : `|t=${kind}`}`;
+};
 
 /** Khóa lưu kỷ lục: đường đua/hành lang theo id màn; "Nhanh" theo vùng (mỗi lần một mê cung mới nên không có bóng ma). */
 export function raceKey(levelId: string): string | null {
   const q = /^quick:([a-z_]+):/.exec(levelId);
   if (q) return `quick:${q[1]}`;
-  return /^race:[a-z_]+:[1-9](\|t=trap)?$/.test(levelId) ? levelId : null;
+  return /^race:[a-z_]+:[1-9](\|t=(trap|cart))?$/.test(levelId) ? levelId : null;
 }
 
 export function raceKindOf(levelId: string): RaceKind | 'quick' | null {
   if (levelId.startsWith('quick:')) return 'quick';
   if (!levelId.startsWith('race:')) return null;
-  return levelId.endsWith('|t=trap') ? 'trap' : 'race';
+  return levelId.endsWith('|t=trap') ? 'trap' : levelId.endsWith('|t=cart') ? 'cart' : 'race';
 }
 
-/** Huy chương (thuần trang trí): 3 = ≤ 1,3× chuẩn · 2 = ≤ 1,7× · 1 = về đích. Hành lang bẫy nới 1,5× vì phải chờ nhịp. */
+/**
+ * Huy chương (thuần trang trí): 3 = ≤ 1,3× chuẩn · 2 = ≤ 1,7× · 1 = về đích. Hành lang bẫy nới 1,5× vì phải chờ nhịp.
+ * Xe mỏ: chuẩn = xe chạy không đụng đá (xe tự chạy nên thời gian sát chuẩn) → 3 = ≤ 1,1× · 2 = ≤ 1,3×.
+ */
 export function raceMedal(ms: number, parMs: number, kind: RaceKind = 'race'): 1 | 2 | 3 {
+  if (kind === 'cart') return ms <= parMs * 1.1 ? 3 : ms <= parMs * 1.3 ? 2 : 1;
   const par = kind === 'trap' ? parMs * 1.5 : parMs;
   return ms <= par * 1.3 ? 3 : ms <= par * 1.7 ? 2 : 1;
 }
@@ -38,4 +49,10 @@ export function fmtRaceMs(ms: number, tenths = true): string {
   const m = Math.floor(t / 600);
   const s = Math.floor((t % 600) / 10);
   return `${m}:${String(s).padStart(2, '0')}${tenths ? `.${t % 10}` : ''}`;
+}
+
+/** Mục tiêu ngắn (icon trước) của ⏱ Nhanh (BUG-J-04): 🔑 tìm chìa → 🚪 mở cửa → 🏁 ra cổng. */
+export function quickObjective(locked: number, keys: number): string {
+  if (locked <= 0) return '🏁 Ra cổng';
+  return keys > 0 ? '🚪 Mở cửa → 🏁' : '🔑 → 🚪 → 🏁';
 }

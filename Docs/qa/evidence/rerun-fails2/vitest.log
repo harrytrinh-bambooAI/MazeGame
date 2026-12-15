@@ -1,0 +1,108 @@
+
+ RUN  v5.0.4 /Users/harry/IdeaProjects/MazeGame/.claude/worktrees/agent-af4c4980994e6c4db
+
+ ✓ src/sim/crystal.test.ts > Mỏ Pha Lê · công tắc & cửa pha lê > 300 mê cung hợp lệ, có cửa pha lê và công tắc đi cặp 134ms
+ ✓ src/sim/crystal.test.ts > Mỏ Pha Lê · công tắc & cửa pha lê > bot giẫm công tắc → cửa mở → hết mê cung; lưu/khôi phục giữ trạng thái cửa 1171ms
+ ✓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · cửa pha lê > TC-M4MINE-02-2 chuỗi N=2 công tắc: giẫm 1 → cửa vẫn đóng; giẫm đủ 2 → cửa mở 4ms
+ ✓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · cửa pha lê > TC-M4MINE-02-3 gạt lại công tắc đã gạt → cửa về đóng 1ms
+ ✓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · cửa pha lê > TC-M4MINE-02-3 gạt lại không khóa đường: 300 mê cung, công tắc luôn ở phía trước cửa nó mở, mở dần được tới lối thoát 394ms
+ ✓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ khó > TC-M4MINE-07-1 mỗi nhánh lớn có đúng 1 máy khoan, đèn mắt mỗi nhánh khác màu 6ms
+ ✓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ khó > TC-M4MINE-07-1 máy khoan 3×2 nằm trọn trên nền, ≤ 4 máy, màu mắt + biểu tượng riêng (PD-420), không đổi chỗ quái (100 màn) 32ms
+ ✓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ khó > TC-M4MINE-13-1 độ khó Trung bình: quái thường đi nhóm 2–3 mỗi ô lớn (20 màn) 7ms
+ ✓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ khó > TC-M4MINE-13-1 độ khó Trung bình: không có quái đánh xa (Tinh Thể) canh cửa pha lê (≤ 3 ô) trong 20 màn 6ms
+ ✓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ khó > TC-M4MINE-13-2 Khó: Trụ đứng sau cửa pha lê; Rất khó: có Thạch Anh Tím + Tinh Thể 32ms
+ ✓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ khó > TC-M4MINE-13-2 Khó / Rất khó: báo trước đòn quái không ngắn hơn bản Trung bình 8ms
+ ✓ src/sim/crystal.test.ts > Mỏ Pha Lê · Lô 2 · máy khoan địa danh + quái theo độ khó > TC-M4MINE-13-2 Rất khó: Thạch Anh Tím là tinh anh, Golem Khiên chắn trước Trụ sau cửa; mê cung Khó/Rất khó vẫn hợp lệ 22ms
+ ✓ src/sim/crab.test.ts > Cua Xe Khoan — xe mỏ, công tắc, cột pha lê > bot guardian dùng xe mỏ lật cua ở GĐ1 rồi thắng 306ms
+ ✓ src/sim/crab.test.ts > Cua Xe Khoan — xe mỏ, công tắc, cột pha lê > bot ranger dùng xe mỏ lật cua ở GĐ1 rồi thắng 120ms
+ ✓ src/sim/crab.test.ts > Cua Xe Khoan — xe mỏ, công tắc, cột pha lê > bot mage dùng xe mỏ lật cua ở GĐ1 rồi thắng 153ms
+ ✓ src/sim/crab.test.ts > Cua Xe Khoan — xe mỏ, công tắc, cột pha lê > cua tự lật sau 2 lần lướt nếu không ai bấm công tắc (chống kẹt) 1ms
+ ✓ src/sim/crab.test.ts > Cua Xe Khoan — xe mỏ, công tắc, cột pha lê > tia làm cột nứt, vỡ sau 3 lần; đứng công tắc 2 s dựng lại 1ms
+ ✓ src/sim/crab.test.ts > Cua Xe Khoan · Lô 2 > TC-M4MINE-16-3 sau tia: quá nhiệt 3,0 s, sát thương lên lõi tăng; Mưa Pha Lê 3 vòng, 1 vòng ngay chỗ Bé 1ms
+ ✓ src/sim/crab.test.ts > Cua Xe Khoan · Lô 2 > TC-M4MINE-16-3 Mưa Pha Lê báo trước 0,9 s 0ms
+ ✓ src/sim/crab.test.ts > Cua Xe Khoan · Lô 2 > TC-M4MINE-18-1 hạ cua (HP về 0): thanh tẩy (hoạt ảnh defeat), cờ boss:crystal_crab, lối thoát mở 0ms
+ ✓ src/sim/crab.test.ts > Cua Xe Khoan · Lô 2 > TC-M4MINE-18-2 đã thanh tẩy cua → về làng thấy cua làm "máy đào" 0ms
+ ✓ src/sim/crab.test.ts > Cua Xe Khoan · Lô 2 > TC-M4MINE-18-2 chưa thanh tẩy cua → làng chưa có cua máy đào 0ms
+ ✓ src/sim/knight.test.ts > Hiệp Sĩ Máy — khiên, tường đổi chỗ, phòng xoay > GĐ1: khiên chặn đòn từ phía trước, đánh sau lưng thì trúng 3ms
+ ✓ src/sim/knight.test.ts > Hiệp Sĩ Máy — khiên, tường đổi chỗ, phòng xoay > GĐ2: tường đổi chỗ theo chu kỳ, không đóng lên người chơi 5ms
+ ✓ src/sim/knight.test.ts > Hiệp Sĩ Máy — khiên, tường đổi chỗ, phòng xoay > GĐ3: sàn xoay kéo người chơi ở vành ngoài theo chiều kim đồng hồ 1ms
+ ✓ src/sim/knight.test.ts > Hiệp Sĩ Máy — khiên, tường đổi chỗ, phòng xoay > bot guardian thắng, có quỳ nạp lõi ở GĐ3 82ms
+ ✓ src/sim/knight.test.ts > Hiệp Sĩ Máy — khiên, tường đổi chỗ, phòng xoay > bot ranger thắng, có quỳ nạp lõi ở GĐ3 56ms
+ ✓ src/sim/knight.test.ts > Hiệp Sĩ Máy — khiên, tường đổi chỗ, phòng xoay > bot mage thắng, có quỳ nạp lõi ở GĐ3 54ms
+ ✓ src/sim/knight.test.ts > Lô 6 · Hiệp Sĩ Máy — phòng, 3 pha, thanh tẩy > TC-M4GEAR-15-2 · cửa phòng ngai vàng nhìn thấy từ lối vào; điểm an toàn ngay ngoài cửa 1ms
+ ✓ src/sim/knight.test.ts > Lô 6 · Hiệp Sĩ Máy — phòng, 3 pha, thanh tẩy > TC-M4GEAR-16-1 · GĐ1: Chém Quét = quạt 120° báo ≥ 0,8 s; Nện Khiên = sóng tròn bán kính 3 ô báo 1,0 s 1ms
+ ✓ src/sim/knight.test.ts > Lô 6 · Hiệp Sĩ Máy — phòng, 3 pha, thanh tẩy > TC-M4GEAR-16-1 · PD-410: Chém Quét báo trước ≥ 1,0 s 0ms
+ ✓ src/sim/knight.test.ts > Lô 6 · Hiệp Sĩ Máy — phòng, 3 pha, thanh tẩy > TC-M4GEAR-17-1 · GĐ2: Pháo Hơi Nước 2 luồng nhắm bé, báo ≥ 1,0 s; cột bánh răng chặn luồng 1ms
+ ✓ src/sim/knight.test.ts > Lô 6 · Hiệp Sĩ Máy — phòng, 3 pha, thanh tẩy > TC-M4GEAR-18-1 · GĐ3: Lốc Bánh Răng = vòng quanh thân luôn chừa 2 khe, báo ≥ 1,0 s; đứng trong khe không trúng 1ms
+ ✓ src/sim/knight.test.ts > Lô 6 · Hiệp Sĩ Máy — phòng, 3 pha, thanh tẩy > TC-M4GEAR-19-1 · HP về 0: thanh tẩy Hiệp Sĩ Máy (bossDefeated mech_knight), lối thoát mở 1ms
+ ✓ src/sim/knight.test.ts > Lô 6 · Hiệp Sĩ Máy ở lại làm NPC hộ vệ > TC-M4GEAR-19-2 · sau thanh tẩy, làng có NPC hộ vệ Hiệp Sĩ Máy (chỉ khi có cờ boss:mech_knight) 0ms
+ ✓ src/sim/knight.test.ts > Lô 6 · Hiệp Sĩ Máy ở lại làm NPC hộ vệ > TC-M4GEAR-19-1 · thanh tẩy xong: Hiệp Sĩ quỳ cắm kiếm (dáng quỳ nhìn xuống), có màu cyan thanh tẩy 0ms
+ ✓ src/sim/minecart.test.ts > xe mỏ + bộ ghi Mỏ Pha Lê > nhiều mê cung Mỏ có xe mỏ; màn hợp lệ (giải được) 38ms
+ ✓ src/sim/minecart.test.ts > xe mỏ + bộ ghi Mỏ Pha Lê > nhánh cụt → xe dừng, nút đặt lại đưa xe về; nhánh thẳng → phá đá; ngồi lên xe thì đi cùng 16ms
+ ✓ src/sim/minecart.test.ts > xe mỏ + bộ ghi Mỏ Pha Lê > quái đứng trên ray bị xe chạy qua → choáng 2 s 2ms
+ ✓ src/sim/minecart.test.ts > xe mỏ + bộ ghi Mỏ Pha Lê > bot gạt bộ ghi, đẩy xe, phá đá 117ms
+ ✓ src/sim/minecart.test.ts > xe mỏ Mỏ Pha Lê · Lô 2 > TC-M4MINE-03-4 sau nút đặt lại: còi sim 600 ms + đèn lớp hình, tổng báo trước ≥ 1 s 2ms
+ ✓ src/sim/minecart.test.ts > xe mỏ Mỏ Pha Lê · Lô 2 > TC-M4MINE-04-2 quái ngoài ray (sát cạnh ray) không bị choáng, không mất máu khi xe chạy qua 1ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-15-2 · cửa phòng ngai nhìn thấy từ lối vào; điểm an toàn ngay ngoài cửa 3ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-16-1 · mốc pha 70% / 35% (PD-407) 1ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-16-1 · GĐ1 (guardian): Hơi Thở Nhật Quang = nón cam trước mặt báo ≥ 1,0 s; trúng ở chỗ trống, cột chặn hơi thở 4ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-16-1 · GĐ1 (ranger): Hơi Thở Nhật Quang = nón cam trước mặt báo ≥ 1,0 s; trúng ở chỗ trống, cột chặn hơi thở 1ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-16-1 · GĐ1 (mage): Hơi Thở Nhật Quang = nón cam trước mặt báo ≥ 1,0 s; trúng ở chỗ trống, cột chặn hơi thở 1ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-16-1 · BUG? nón hơi thở giữ 0,8 s (bước vào nón 0,4 s sau lúc phun vẫn trúng) 1ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-16-1 · nón hơi thở hết cháy sau 0,8 s: bước vào nón 0,9 s sau lúc phun không trúng; cột vẫn chặn lúc nón giữ 2ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-16-2 · GĐ1 (guardian): sau Hơi Thở rồng cúi đầu xả nhiệt 2,0 s (lõi lộ) 1ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-16-2 · GĐ1 (ranger): sau Hơi Thở rồng cúi đầu xả nhiệt 2,0 s (lõi lộ) 0ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-16-2 · GĐ1 (mage): sau Hơi Thở rồng cúi đầu xả nhiệt 2,0 s (lõi lộ) 0ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-16-2 · BUG? bé sau lưng: Quật Đuôi = vòng cung 140° sau lưng, báo ≥ 0,8 s, trúng bé 0ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-16-2 · PD-416: Quật Đuôi báo trước 0,9 s 1ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-17-1 · GĐ2 ban ngày (guardian): Bổ Nhào 3 điểm, mỗi điểm vòng cam báo 1,0 s; sau lần thứ 3 vuốt cắm sàn 3,0 s 2ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-17-1 · GĐ2 ban ngày (ranger): Bổ Nhào 3 điểm, mỗi điểm vòng cam báo 1,0 s; sau lần thứ 3 vuốt cắm sàn 3,0 s 1ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-17-1 · GĐ2 ban ngày (mage): Bổ Nhào 3 điểm, mỗi điểm vòng cam báo 1,0 s; sau lần thứ 3 vuốt cắm sàn 3,0 s 1ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-17-1 · GĐ2: mỗi lần bổ nhào là vòng tròn 1,4 ô dưới chỗ bé, báo 1,0 s 1ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-18-1 · GĐ3 (guardian): 1 tia quay 1 vòng / 10 s; luôn đúng 1 gương "sáng" (gương tia sắp quét) 12ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-18-1 · GĐ3 (ranger): 1 tia quay 1 vòng / 10 s; luôn đúng 1 gương "sáng" (gương tia sắp quét) 10ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-18-1 · GĐ3 (mage): 1 tia quay 1 vòng / 10 s; luôn đúng 1 gương "sáng" (gương tia sắp quét) 8ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-18-3 · sau 2 vòng tia không xoay gương: vẫn có gợi ý đánh gương 2ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-18-3 · sau 2 vòng, gương gần bé nhất sáng (gợi ý) kể cả khi tia chưa tới gương đó 8ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-19-1 · HP về 0 (guardian): thanh tẩy Rồng (bossDefeated eclipse_dragon), lối thoát mở 1ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-19-1 · HP về 0 (ranger): thanh tẩy Rồng (bossDefeated eclipse_dragon), lối thoát mở 0ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-19-1 · HP về 0 (mage): thanh tẩy Rồng (bossDefeated eclipse_dragon), lối thoát mở 0ms
+ ✓ src/sim/dragon.lot7.test.ts > Lô 7 · Rồng Vành Nhật Thực — phòng, 3 pha, thanh tẩy > TC-M4CASTLE-19-1 · thanh tẩy: Đèn Trụ cuối ở ngai tắt suốt trận, thắp lại khi rồng hạ (bossFx pillar_lit), mặt trời bừng (purifyTint #FFF4C2) 0ms
+ ✓ src/sim/safeNight.test.ts > dấu an toàn: hồi phục đúng 1 lần > đầy máu thì chưa tiêu dấu; hết máu → hồi 1 lần rồi chuyển "đã dùng" 3ms
+ ✓ src/sim/safeNight.test.ts > dấu an toàn: hồi phục đúng 1 lần > vào lại dấu đã dùng: không hồi nữa nhưng vẫn lưu checkpoint 0ms
+ ✓ src/sim/safeNight.test.ts > dấu an toàn: hồi phục đúng 1 lần > trạng thái "đã dùng" sống qua lưu/tải; mê cung mới thì dấu mới 1ms
+ ✓ src/sim/safeNight.test.ts > dấu an toàn: hồi phục đúng 1 lần > làng: dấu luôn hồi, không bị tiêu 0ms
+ ✓ src/sim/safeNight.test.ts > ngày/đêm và tầm nhìn > bán kính nhìn giảm đều (không tăng) suốt đầu đêm, rồi tăng đều khi sáng 3ms
+ ✓ src/sim/safeNight.test.ts > ngày/đêm và tầm nhìn > bước đổi bán kính mỗi giây ≤ 0,5 ô (không giật) 1ms
+ ✓ src/sim/safeNight.test.ts > ngày/đêm và tầm nhìn > ô thấy được ban ngày nhiều hơn ban đêm; đúng theo bán kính 0ms
+ ✓ src/sim/safeNight.test.ts > ngày/đêm và tầm nhìn > quái ngoài vùng sáng đêm bị ẩn khỏi tầm nhìn (ngày thì thấy) 0ms
+ ✓ src/sim/safeNight.test.ts > Lô 1 · ranh giới vùng bảo vệ (SAFE-01) > TC-VIL-04-2: quái đứng ngoài không đánh trúng bé đứng trong điểm an toàn (BUG? chưa có ranh giới) 7ms
+ ✓ src/sim/safeNight.test.ts > Lô 1 · ranh giới vùng bảo vệ (SAFE-01) > TC-VIL-04-2: bé đứng trong điểm an toàn không đánh xuyên ra quái bên ngoài (BUG? chưa có ranh giới) 1ms
+ ✓ src/game/view/cartWarn.test.ts > cartEtaMs > xe đang còi: ETA = còi còn lại + quãng/tốc độ 1ms
+ ✓ src/game/view/cartWarn.test.ts > cartEtaMs > đi theo nhánh rẽ khi bộ ghi không thẳng; ô nhánh kia → null 0ms
+ ✓ src/game/view/cartWarn.test.ts > cartEtaMs > xe đang chạy: trừ quãng đã đi; ô đã qua → null 0ms
+ ✓ src/game/view/cartWarn.test.ts > cartEtaMs > xe đứng yên / kẹt / xong → null; ô ngoài ray → null 0ms
+ ✓ src/game/view/cartWarn.test.ts > cartWarnTiles — tổng cảnh báo ≥ 1 s > WARN_LEAD_MS ≥ 1000 0ms
+ ✓ src/game/view/cartWarn.test.ts > cartWarnTiles — tổng cảnh báo ≥ 1 s > còi: chỉ sáng ô xe tới trong WARN_LEAD_MS 0ms
+ ✓ src/game/view/cartWarn.test.ts > cartWarnTiles — tổng cảnh báo ≥ 1 s > xe đứng yên, có bé sát xe (sắp bấm): báo trước các ô mà còi + quãng < 1 s 0ms
+ ✓ src/game/view/cartWarn.test.ts > cartWarnTiles — tổng cảnh báo ≥ 1 s > mô phỏng: mọi ô trên ray được báo ≥ 1 s trước khi xe tới (đèn sáng trước + còi) 1ms
+ ✓ src/sim/gearQuests.test.ts > Lô 6 · Bảo vệ cổng làng (defend_gate, Thành Cổ) > TC-M4GEAR-20-1 · Trung bình: tới cổng trước rồi chặn quái một hướng; hoàn thành khi hạ hết quái 17ms
+ ✓ src/sim/gearQuests.test.ts > Lô 6 · Bảo vệ cổng làng (defend_gate, Thành Cổ) > TC-M4GEAR-20-1 · Trung bình: 2 đợt quái kéo tới cổng (≤ 12 ô) từ cùng một hướng 5ms
+ ✓ src/sim/gearQuests.test.ts > Lô 6 · Bảo vệ cổng làng (defend_gate, Thành Cổ) > TC-M4GEAR-20-2 · Khó nhiều quái hơn Trung bình; Rất khó có bước thu vật liệu → sửa cổng → chặn quái 4ms
+ ✓ src/sim/gearQuests.test.ts > Lô 6 · Bảo vệ cổng làng (defend_gate, Thành Cổ) > TC-M4GEAR-20-2 · hard: quái kéo tới cổng (≤ 12 ô) từ ≥ 2 lối vào 2ms
+ ✓ src/sim/gearQuests.test.ts > Lô 6 · Bảo vệ cổng làng (defend_gate, Thành Cổ) > TC-M4GEAR-20-2 · very_hard: quái kéo tới cổng (≤ 12 ô) từ ≥ 2 lối vào 3ms
+ ✓ src/sim/gearQuests.test.ts > Lô 6 · Vượt hành lang bẫy (trap_corridor, Thành Cổ) > TC-M4GEAR-21-1 · Trung bình tắt 1, Khó tắt 2 loại, Rất khó chọn 2 trong 3 rồi dọn quái; xong khi tới cuối hành lang 9ms
+ ✓ src/sim/gearQuests.test.ts > Lô 6 · Vượt hành lang bẫy (trap_corridor, Thành Cổ) > TC-M4GEAR-21-1 · Khó tắt 2 LOẠI cơ cấu; mọi độ khó hoàn thành khi tới cuối hành lang 3ms
+ ✓ src/sim/gearQuests.test.ts > Thành Cổ · bot làm xong Bảo vệ cổng / Hành lang bẫy ở 3 độ khó > TC-M4GEAR-20 bot hoàn thành defend_gate ở Thành Cổ (medium) 7630ms
+ ✓ src/sim/gearQuests.test.ts > Thành Cổ · bot làm xong Bảo vệ cổng / Hành lang bẫy ở 3 độ khó > TC-M4GEAR-20 bot hoàn thành defend_gate ở Thành Cổ (hard) 25984ms
+ ✓ src/sim/gearQuests.test.ts > Thành Cổ · bot làm xong Bảo vệ cổng / Hành lang bẫy ở 3 độ khó > TC-M4GEAR-20 bot hoàn thành defend_gate ở Thành Cổ (very_hard) 40544ms
+ ✓ src/sim/gearQuests.test.ts > Thành Cổ · bot làm xong Bảo vệ cổng / Hành lang bẫy ở 3 độ khó > TC-M4GEAR-21 bot hoàn thành trap_corridor ở Thành Cổ (medium) 35992ms
+ ✓ src/sim/gearQuests.test.ts > Thành Cổ · bot làm xong Bảo vệ cổng / Hành lang bẫy ở 3 độ khó > TC-M4GEAR-21 bot hoàn thành trap_corridor ở Thành Cổ (hard) 37520ms
+ ✓ src/sim/gearQuests.test.ts > Thành Cổ · bot làm xong Bảo vệ cổng / Hành lang bẫy ở 3 độ khó > TC-M4GEAR-21 bot hoàn thành trap_corridor ở Thành Cổ (very_hard) 42463ms
+ ✓ src/sim/gearQuests.test.ts > BUG-S4C-01 · bot không bấm nút đặt lại phòng xoay khi đứng giữa cần và nút > bot-trap_corridor-medium: bot mở rương sau đĩa, nhận thưởng hợp đồng và ra cửa; đĩa xoay ít lần 24490ms
+
+ Test Files  8 passed (8)
+      Tests  95 passed | 4 expected fail (99)
+   Start at  07:52:29
+   Duration  215.20s (tests 99%)
+
