@@ -190,15 +190,26 @@ export function createRelayCore(options = {}) {
     room.members.clear();
   }
 
-  function dropMember(room, seat) {
+  function dropMember(room, seat, transfer = false) {
     const m = room.members.get(seat);
     if (!m) return;
     clearTimeout(m.timer);
     room.members.delete(seat);
-    if (seat === room.hostSeat) {
-      // Máy chủ ván (host) chạy mô phỏng → host đi là hết ván; các bạn còn lại được báo rồi phòng đóng.
+    if (seat === room.hostSeat && !transfer) {
+      // Hết ân hạn ở sảnh: host đi là hết phòng; các bạn còn lại được báo rồi phòng đóng.
       broadcast(room, { t: 'hostLeft' });
       closeRoom(room, 'host');
+      return;
+    }
+    if (seat === room.hostSeat) {
+      // Host bấm rời (bye): như rớt mạng — chuyển quyền cho bạn còn nối (client dựng lại như `lan_host_transfer`);
+      // không còn ai nối thì `pickHost` báo hostLeft + đóng phòng. Cả phòng sảnh lẫn phòng đang chơi.
+      broadcast(room, { t: 'leave', seat });
+      if (room.party) room.party.delete(seat);
+      room.declined = new Set([seat]);
+      if (!pickHost(room)) return;
+      if (room.members.size === 0) closeRoom(room, 'empty');
+      scheduleList();
       return;
     }
     broadcast(room, { t: 'leave', seat });
@@ -466,7 +477,7 @@ export function createRelayCore(options = {}) {
         ws.ctx.room = null;
         const m = room.members.get(seat);
         if (m) m.ws = null;
-        dropMember(room, seat);
+        dropMember(room, seat, true);
         ws.close(1000, 'bye');
         return;
       }
