@@ -132,6 +132,21 @@ export async function recordRun(region, kind, { solo = false } = {}) {
 
     const screen = () => ev(A, () => window.__mca.state().screen).catch(() => 'gone');
     const hero0 = () => ev(A, () => { const h = window.__mca.party()?.heroes[0]; return h ? [h.x, h.y] : null; }).catch(() => null);
+    // Bảng thưởng boss (src/ui/bossPick.tsx, "1/3 2/3 3/3") chặn màn chơi tới khi bấm một thẻ rồi ✅ (boss-pick-ok) — ở cả 3 máy.
+    const dismissPicks = async () => {
+      for (let i = 0; i < 12; i++) {
+        let seen = 0;
+        for (const p of players) {
+          const n = await p.page.locator('[data-testid^="boss-pick-"]').count().catch(() => 0);
+          seen += n;
+          if (!n) continue;
+          await p.page.locator('[data-testid^="boss-pick-"]:not([data-testid="boss-pick-ok"])').first().click({ timeout: 2000 }).catch(() => {});
+          await p.page.getByTestId('boss-pick-ok').click({ timeout: 2000 }).catch(() => {});
+        }
+        if (!seen && i > 2) break;
+        await sleep(700);
+      }
+    };
     const gotoExit = async (why) => {
       if (!exit) { mk('skip', why + ' (Làng không có cổng ra: bỏ qua)'); return; }
       mk('skip', why);
@@ -146,6 +161,14 @@ export async function recordRun(region, kind, { solo = false } = {}) {
         // Thoát màn cần bấm E ở cổng: host bấm tương tác (bot tắt một nhịp).
         await ev(A, () => { window.__mca.autoplay(false); });
         for (let i = 0; i < 3; i++) {
+          await ev(A, () => window.__mca.setInput({ mx: 0, my: 0, attack: false, interact: true }));
+          await sleep(200);
+          await ev(A, () => window.__mca.setInput(null));
+          await sleep(400);
+        }
+        await dismissPicks();
+        await ev(A, () => { window.__mca.autoplay(false); });
+        for (let i = 0; i < 2; i++) {
           await ev(A, () => window.__mca.setInput({ mx: 0, my: 0, attack: false, interact: true }));
           await sleep(200);
           await ev(A, () => window.__mca.setInput(null));
@@ -263,11 +286,8 @@ export async function recordRun(region, kind, { solo = false } = {}) {
         if (!b2 && el > 40) { b2 = true; await ev(A, () => window.__mca.bossHp(0.2)); mk('skip', 'boss: tua máu 20%'); }
         if (b && !b.alive) {
           mk('boss', 'boss ngã');
-          // Bảng thưởng boss (1/3, 2/3, 3/3) chặn màn chơi tới khi bấm ✅: bấm xác nhận ở cả 3 máy.
-          for (let i = 0; i < 8; i++) {
-            for (const p of players) await p.page.locator('button:has-text("✅")').first().click({ timeout: 800 }).catch(() => {});
-            await sleep(600);
-          }
+          await sleep(2500); // bảng thưởng hiện sau khi boss ngã một nhịp
+          await dismissPicks();
           await gotoExit('ra cổng sau boss'); await sleep(3000);
         }
         if (el > 70 && b?.alive && !b.inv && (el - lastKill > 10)) {
