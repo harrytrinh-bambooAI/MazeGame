@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Video hướng dẫn cho bé bản 1.01: mỗi thẻ dừng hình khoanh đúng vật đang nói tới (cần gạt, chìa, công tắc, gương, boss, bạn ra chiêu), thẻ chiêu L chiếu đúng cảnh ra chiêu L, thẻ skin ở Làng khoanh mục Ngoại hình pet trong Bộ sưu tập; cảnh phòng xoay quay riêng vì màn chơi chung chưa có phòng xoay (chỉ công cụ trong tools/video, game không đổi).
 - Công cụ quay và dựng video hướng dẫn cho bé: mỗi vùng một video, Bơ, Sữa, Kem chơi chung rồi có thẻ dừng hình giải thích chiêu, cơ chế và cách đánh boss (chỉ công cụ trong tools/video, game không đổi).
 
 ## [0.4.0] · 2026-12-15

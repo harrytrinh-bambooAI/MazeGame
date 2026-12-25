@@ -6,8 +6,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { openParty, register, BASE, HEROES } from './lib.mjs';
+import { createStage } from './stage.mjs';
+import { MECH, castNeeded } from './cues.mjs';
 
-const OUT = process.env.OUT || '/Users/harry/IdeaProjects/MazeGame/.claude/qa-video/regions-v1.00';
+const OUT = process.env.OUT || '/Users/harry/IdeaProjects/MazeGame/.claude/qa-video/regions-v1.01';
+const SCRIPT_DIR = process.env.SCRIPT_DIR || '/Users/harry/IdeaProjects/MazeGame/.claude/qa-video/regions-v1.00/script';
 const REGIONS = ['village', 'forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'];
 const MAZE_CAP_S = Number(process.env.MAZE_CAP_S || 150); // quá giờ này mà chưa ra cổng → tua (dịch chuyển tới cổng)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -24,9 +27,11 @@ export async function recordRun(region, kind, { solo = false } = {}) {
   const { relay, browser, players, t0 } = await openParty({ outDir: dir, solo });
   const markers = [];
   const log = [];
-  const mk = (type, note = '') => {
-    markers.push({ t: Date.now() - t0, type, note });
-    console.log(`  [${region}/${kind}] +${((Date.now() - t0) / 1000).toFixed(1)}s ${type} ${note}`);
+  // `focus` = vật thể đang được nói tới: {key: bo|sua|kem, x, y, r} theo toạ độ trang 1280x720 của trình duyệt đó (hoặc rect [x,y,w,h]).
+  const mk = (type, note = '', focus = undefined, ts = undefined) => {
+    const t = (ts ?? Date.now()) - t0;
+    markers.push({ t, type, note, ...(focus ? { focus } : {}) });
+    console.log(`  [${region}/${kind}] +${(t / 1000).toFixed(1)}s ${type} ${note}${focus ? ' @' + JSON.stringify(focus) : ''}`);
   };
   const [A, ...rest] = players; // A = Bơ (host)
   const ev = (p, fn, arg) => p.page.evaluate(fn, arg);
@@ -63,12 +68,13 @@ export async function recordRun(region, kind, { solo = false } = {}) {
       w.emit = (e) => {
         try {
           const b = w.boss;
-          if (e.type === 'skillFail') window.__vidEv.push({ k: 'sfail', key: e.key, why: e.reason, seat: e.seat ?? 0 });
-          if (e.type === 'skillCast') window.__vidEv.push({ k: 'skill', seat: e.seat ?? 0, key: e.key });
-          else if (e.type === 'telegraph' && b && b.alive) window.__vidEv.push({ k: 'tele', name: String(b.state ?? '') + ':' + String(e.shape?.kind ?? e.shape?.type ?? '') });
-          else if (e.type === 'bossHit') window.__vidEv.push({ k: 'bhit', seat: e.seat ?? 0 });
-          else if (/^(keyTaken|doorOpened|lightLit|gateUse|wallShift|cartStop|zoneOn|supplyTaken|chestOpened)$/.test(e.type)) window.__vidEv.push({ k: 'mech', name: e.type })
-          else if (e.type === 'bossSlam' || e.type === 'bossSpore' || e.type === 'bossFx') window.__vidEv.push({ k: 'tele', name: e.type === 'bossFx' ? 'fx_' + e.fx : e.type });
+          const ts = Date.now();
+          if (e.type === 'skillFail') window.__vidEv.push({ k: 'sfail', key: e.key, why: e.reason, seat: e.seat ?? 0, ts });
+          if (e.type === 'skillCast') window.__vidEv.push({ k: 'skill', seat: e.seat ?? 0, key: e.key, ts });
+          else if (e.type === 'telegraph' && b && b.alive) { const f = window.__vidScr ? window.__vidScr(b.pos.x, b.pos.y) : null; window.__vidEv.push({ k: 'tele', name: String(b.state ?? '') + ':' + String(e.shape?.kind ?? e.shape?.type ?? ''), ts, bs: f ? { x: Math.round(f.x), y: Math.round(f.y), s: f.s, r: b.radius } : null }); }
+          else if (e.type === 'bossHit') window.__vidEv.push({ k: 'bhit', seat: e.seat ?? 0, ts });
+          else if (/^(keyTaken|doorOpened|lightLit|gateUse|wallShift|cartStop|zoneOn|supplyTaken|chestOpened)$/.test(e.type)) window.__vidEv.push({ k: 'mech', name: e.type, ts })
+          else if (e.type === 'bossSlam' || e.type === 'bossSpore' || e.type === 'bossFx') window.__vidEv.push({ k: 'tele', name: e.type === 'bossFx' ? 'fx_' + e.fx : e.type, ts, bs: null });
         } catch { /* bỏ qua */ }
         return orig(e);
       };
@@ -110,11 +116,19 @@ export async function recordRun(region, kind, { solo = false } = {}) {
       const evs = await ev(A, () => { const o = window.__vidEv ?? []; window.__vidEv = []; return o; }).catch(() => []);
       const now = Date.now() - t0;
       for (const e of evs) {
+        const tsE = e.ts ?? Date.now();
+        const nowE = tsE - t0;
         if (e.k === 'sfail') console.log('  skillFail', e.seat, e.key, e.why);
-        if (e.k === 'mech' && now - (lastTele['m:' + e.name] ?? -1e9) > 4000) { lastTele['m:' + e.name] = now; mk(`mechanic:${e.name}`); }
-        if (e.k === 'skill') mk(`skill:${HEROES[e.seat]?.clsId ?? e.seat}:${e.key === 'SPACE' ? 'Space' : e.key}`);
-        else if (e.k === 'tele' && now - (lastTele[e.name] ?? -1e9) > 1500) { lastTele[e.name] = now; mk(`boss:telegraph:${e.name}`); }
-        else if (e.k === 'bhit' && now - lastHit > 2000) { lastHit = now; mk('boss:hit', `seat ${e.seat}`); }
+        if (e.k === 'mech' && nowE - (lastTele['m:' + e.name] ?? -1e9) > 4000) { lastTele['m:' + e.name] = nowE; mk(`mechanic:${e.name}`, '', undefined, tsE); }
+        if (e.k === 'skill') mk(`skill:${HEROES[e.seat]?.clsId ?? e.seat}:${e.key === 'SPACE' ? 'Space' : e.key}`, '', undefined, tsE);
+        else if (e.k === 'tele' && nowE - (lastTele[e.name] ?? -1e9) > 1500) {
+          lastTele[e.name] = nowE;
+          const fb = e.bs && e.bs.x > 60 && e.bs.x < 1220 && e.bs.y > 60 && e.bs.y < 660 ? { key: 'bo', x: e.bs.x, y: e.bs.y, r: Math.round(Math.min(200, Math.max(90, e.bs.r * e.bs.s * 1.3))) } : undefined;
+          mk(`boss:telegraph:${e.name}`, '', fb, tsE);
+          // Thẻ boss khoanh đúng boss: mốc `boss:card` ở lần báo đòn đầu tiên mà boss đang trong màn hình Bơ.
+          if (fb && !markers.some((m) => m.type === 'boss:card')) mk('boss:card', e.name, fb, tsE);
+        }
+        else if (e.k === 'bhit' && nowE - lastHit > 2000) { lastHit = nowE; mk('boss:hit', `seat ${e.seat}`, undefined, tsE); }
       }
       // Mốc loot (vàng tăng) và cơ chế (ô cơ chế đổi).
       const g = await ev(A, () => window.__mca.state().gold).catch(() => lastGold);
@@ -150,7 +164,7 @@ export async function recordRun(region, kind, { solo = false } = {}) {
     const gotoExit = async (why) => {
       if (!exit) { mk('skip', why + ' (Làng không có cổng ra: bỏ qua)'); return; }
       mk('skip', why);
-      for (let attempt = 0; attempt < 4; attempt++) {
+      for (let attempt = 0; attempt < Number(process.env.EXIT_TRIES || 4); attempt++) {
         // Cả đội: đủ chìa, dịch tới ô cổng ra (hook test).
         await ev(A, ([tx, ty]) => {
           const w = window.__mca.maze().world;
@@ -181,54 +195,121 @@ export async function recordRun(region, kind, { solo = false } = {}) {
       await ev(A, () => window.__mca.autoplay(true));
     };
 
+    // ---- Dàn cảnh (VID-02): mỗi mốc cơ chế do dàn cảnh thật, có toạ độ vật thể để vòng sáng khoanh đúng ----
+    const S = createStage({ players, A, mk, probeDir: process.env.PROBE_DIR ? path.join(process.env.PROBE_DIR, region) : null });
+    await S.init();
+    // Làng quay qua sảnh LAN không đặt cờ inVillage → đóng menu (cửa hàng, bản đồ, bộ sưu tập) sẽ về màn chính. Đặt cờ để đóng menu thì quay lại Làng.
+    if (region === 'village') await ev(A, () => window.__mca.app.store.set({ inVillage: true }));
+    const script = JSON.parse(fs.readFileSync(path.join(SCRIPT_DIR, region + '.json'), 'utf8'));
+    const keyCard = (cls, key) => `skill:${cls}:${key === 'SPACE' ? 'Space' : key}:card`;
+    const castSkill = async (seat, key) => {
+      await ev(A, () => { for (const h of window.__mca.maze().world.heroes) { h.mana = h.maxMana ?? 999; h.cooldownUntil = {}; } });
+      const p = players[seat];
+      await p.page.evaluate((k) => window.__mca.setInput({ mx: 0, my: 0, attack: false, interact: false, skill: k }), key).catch(() => {});
+      let hit = null;
+      for (let i = 0; i < 25 && !hit; i++) {
+        await sleep(100);
+        const evs = await ev(A, () => window.__vidEv ?? []);
+        hit = evs.find((e) => (e.k === 'skill' && e.seat === seat && e.key === key) || (e.k === 'sfail' && e.seat === seat && e.key === key)) ?? null;
+      }
+      await p.page.evaluate(() => window.__mca.setInput(null)).catch(() => {});
+      if (!hit) { problems.push(`chiêu ${HEROES[seat].clsId} ${key}: không có sự kiện`); return false; }
+      if (hit.k === 'sfail') { problems.push(`chiêu ${HEROES[seat].clsId} ${key} thất bại: ${hit.why}`); return false; }
+      const f = await S.focusHero(seat, 1.6);
+      mk(keyCard(HEROES[seat].clsId, key), '', f, hit.ts);
+      await watch();
+      return true;
+    };
+    const cueDone = {};
+    const builtin = {
+      combat: async () => {
+        mk('combat');
+        await ev(A, () => window.__mca.partyKill());
+        await sleep(2500);
+      },
+      skills: async () => {
+        // ép bấm đúng phím chiêu mà thẻ dừng nói tới (K / L / Space), từng bạn một, kèm quái gần để chiêu có chỗ tác dụng
+        for (const { cls, key } of castNeeded(script)) {
+          const seat = HEROES.findIndex((h) => h.clsId === cls);
+          if (seat < 0) continue;
+          await ev(A, () => window.__mca.partyKill());
+          await sleep(900);
+          for (let k = 0; k < 2; k++) if (await castSkill(seat, key)) break;
+          await sleep(1800);
+        }
+      },
+      revive: async () => {
+        await ev(A, () => { window.__mca.autoplay(false); window.__mca.setInput(null); window.__mca.partyGather(); });
+        await sleep(600);
+        await ev(A, () => window.__mca.partyDown(1));
+        mk('revive', 'Sữa ngã, Kem giữ E');
+        const kem = rest[1];
+        for (let i = 0; i < 30; i++) {
+          const st = await ev(A, () => window.__mca.party().heroes[1].state);
+          if (st !== 'down') break;
+          await kem.page.evaluate(() => {
+            const v = window.__mca.party(); const me = v.heroes[2], t = v.heroes[1];
+            const dx = t.x - me.x, dy = t.y - me.y, d = Math.hypot(dx, dy);
+            window.__mca.setInput({ mx: d > 40 ? dx / d : 0, my: d > 40 ? dy / d : 0, attack: false, interact: false, revive: d <= 60 });
+          }).catch(() => {});
+          await sleep(200);
+        }
+        await kem.page.evaluate(() => window.__mca.setInput(null)).catch(() => {});
+        await sleep(800);
+      },
+      help: async () => {
+        await ev(A, () => { window.__mca.partyGather(); window.__mca.partyHurt(1, 0.6); });
+        mk('help', 'Kem đưa bình cho Sữa');
+        await sleep(400);
+        await rest[1].page.keyboard.down('f'); await sleep(150); await rest[1].page.keyboard.up('f');
+        await sleep(2500);
+      },
+    };
+    const uiCtx = (await import('./ui-cues.mjs')).makeUi({ S, A, players, mk, sleep, ev, problems });
+    const runOne = async (cue) => {
+      if (builtin[cue]) { await builtin[cue](); return true; }
+      const h = MECH[cue + '@' + region] ?? MECH[cue];
+      if (!h) return false;
+      await ev(A, () => window.__mca.partyCalm()).catch(() => {});
+      const ok = await h(S, uiCtx);
+      for (const p of players) await p.page.evaluate(() => window.__mca.setInput(null)).catch(() => {});
+      if (!ok) problems.push(`không dàn được cảnh ${cue} (màn quay không có vật đó)`);
+      return ok;
+    };
+    if (process.env.STAGE_ONLY) {
+      for (const cue of process.env.STAGE_ONLY.split(',')) {
+        console.log('== STAGE', cue);
+        await stopFollow();
+        await ev(A, () => { window.__mca.autoplay(false); window.__mca.setInput(null); });
+        await runOne(cue).catch((e) => console.log('LỖI cue', cue, String(e).slice(0, 300)));
+        await watch();
+      }
+      followOn = false;
+      return { region, kind, stageOnly: true, problems, markers: markers.filter((m) => m.focus || /^(mechanic|skill|boss:card)/.test(m.type)) };
+    }
+
     if (kind === 'maze') {
-      // Cảnh 1: đi. Cảnh 2: giao chiến. Cảnh 3: ngã + đỡ dậy. Cảnh 4: Giúp. Rồi bot chạy tới cổng.
       mk('move');
       await sleep(7000);
       await watch();
-      // combat: bot đánh khi gặp quái; nếu chưa thấy, đưa cả đội tới quái gần nhất rồi hạ (hook partyKill, như lan_party.spec).
-      mk('combat');
-      await ev(A, () => window.__mca.partyKill());
-      await sleep(2500);
-      // ngã + đỡ dậy
       await stopFollow();
-      await ev(A, () => { window.__mca.autoplay(false); window.__mca.setInput(null); window.__mca.partyGather(); });
-      await sleep(600);
-      await ev(A, () => window.__mca.partyDown(1));
-      mk('revive', 'Sữa ngã, Kem giữ E');
-      const kem = rest[1];
-      for (let i = 0; i < 30; i++) {
-        const st = await ev(A, () => window.__mca.party().heroes[1].state);
-        if (st !== 'down') break;
-        await kem.page.evaluate(() => {
-          const v = window.__mca.party(); const me = v.heroes[2], t = v.heroes[1];
-          const dx = t.x - me.x, dy = t.y - me.y, d = Math.hypot(dx, dy);
-          window.__mca.setInput({ mx: d > 40 ? dx / d : 0, my: d > 40 ? dy / d : 0, attack: false, interact: false, revive: d <= 60 });
-        }).catch(() => {});
-        await sleep(200);
-      }
-      await kem.page.evaluate(() => window.__mca.setInput(null)).catch(() => {});
-      await sleep(800);
-      // Giúp: Kem đưa bình cho Sữa (phím F, như lan_party.spec)
-      await ev(A, () => { window.__mca.partyGather(); window.__mca.partyHurt(1, 0.6); });
-      mk('help', 'Kem đưa bình cho Sữa');
-      await sleep(400);
-      await kem.page.keyboard.down('f'); await sleep(150); await kem.page.keyboard.up('f');
-      await sleep(2500);
-      // Chiêu: mỗi bạn dùng lần lượt K, L, Space một lần (chiêu còn khóa thì ghi nhận thất bại, không có mốc).
-      for (const key of ['K', 'L', 'SPACE']) {
-        await ev(A, () => { for (const h of window.__mca.maze().world.heroes) { h.mana = h.maxMana ?? 999; h.cooldownUntil = {}; } });
-        for (const p of players) {
-          await p.page.evaluate((k) => window.__mca.setInput({ mx: 0, my: 0, attack: false, interact: false, skill: k }), key).catch(() => {});
-        }
-        await sleep(220);
-        for (const p of players) await p.page.evaluate(() => window.__mca.setInput(null)).catch(() => {});
+      await ev(A, () => { window.__mca.autoplay(false); window.__mca.setInput(null); });
+      const cues = script.segments.map((x) => x.cue).filter((c) => c !== 'start' && c !== 'move');
+      // thẻ pause kiểu cơ chế / skin không có đoạn lời riêng (vd skin ở Làng) cũng được dàn cảnh
+      for (const pz of script.pauses ?? []) if (/^mechanic:/.test(pz.cue) && !cues.includes(pz.cue)) cues.push(pz.cue);
+      const order = [...cues];
+      if (!order.includes('combat')) order.push('combat');
+      // chiêu ngay sau cảnh giao chiến (quái còn ở gần)
+      const ci = order.indexOf('combat');
+      order.splice(ci + 1, 0, 'skills');
+      for (const cue of order) {
+        if (cue === 'boss' || (cue === 'exit' && region !== 'village') || cue.startsWith('boss')) continue;
+        console.log('  -- cue', cue);
+        await runOne(cue).catch((e) => problems.push(`cue ${cue}: ${String(e).slice(0, 120)}`));
         await watch();
-        await sleep(1100);
       }
       for (const p of players) await ev(p, () => window.__mca.god(true));
       followOn = true;
-      void (async () => { /* khởi động lại follower */ })();
     }
     // Chạy tới cổng ra (hoặc hạ boss).
     if (kind === 'boss') {
@@ -242,7 +323,7 @@ export async function recordRun(region, kind, { solo = false } = {}) {
     let done = false;
     let b1 = false, b2 = false, lastKill = -1e9, killTry = 0;
     // Làng không có cổng ra / boss: đi dạo một đoạn rồi kết thúc.
-    const villageEnd = region === 'village' ? Date.now() + 45000 : 0;
+    const villageEnd = region === 'village' ? Date.now() + 1500 : 0;
     // follower tạm dừng khi followOn=false (đã dừng ở cảnh maze) → bật lại
     if (!followOn || kind === 'maze') {
       followOn = true;
@@ -269,14 +350,6 @@ export async function recordRun(region, kind, { solo = false } = {}) {
       const s = await screen();
       const el = (Date.now() - tStart) / 1000;
       if (region === 'village' && Date.now() > villageEnd) {
-        // Bơ mở màn bộ sưu tập / skin (hook test: app.openBase) và lướt các thẻ.
-        await ev(A, () => { window.__mca.autoplay(false); const a = window.__mca.app; return a.openBase(a.store.get().charId ?? a.store.get().characters[0].id, 'collection'); }).catch((e) => problems.push('openBase: ' + String(e).slice(0, 100)));
-        mk('collection', 'bộ sưu tập / skin');
-        await sleep(2500);
-        for (const tab of ['coll-tab-album', 'coll-tab-skins', 'coll-tab-stamps']) {
-          const el = A.page.getByTestId(tab);
-          if (await el.count()) { await el.first().click().catch(() => {}); mk('collection', tab); await sleep(2500); }
-        }
         done = true; break;
       }
       if (s !== 'playing') { mk('exit', `screen=${s}`); done = true; break; }
@@ -336,7 +409,7 @@ export async function recordRun(region, kind, { solo = false } = {}) {
   }
 }
 
-async function ctxClose(players, dir, kind) {
+export async function ctxClose(players, dir, kind, tmpBase = dir) {
   // Đóng song song: Playwright ghi xong webm lúc đóng context (máy bận thì mỗi bên mất cả phút).
   await Promise.all(players.map(async (p) => {
     const v = p.page.video();
@@ -347,7 +420,7 @@ async function ctxClose(players, dir, kind) {
       for (let i = 0; i < 20 && !fs.existsSync(src); i++) await sleep(500);
       try { fs.copyFileSync(src, dst); } catch (e) { console.log('KHÔNG LƯU ĐƯỢC', dst, String(e).slice(0, 120)); }
     }
-    fs.rmSync(path.join(dir, 'tmp-' + p.key), { recursive: true, force: true });
+    fs.rmSync(path.join(tmpBase, 'tmp-' + p.key), { recursive: true, force: true });
   }));
 }
 

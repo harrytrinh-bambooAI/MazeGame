@@ -7,12 +7,13 @@ TTS : Google Cloud TTS vi-VN-Chirp3-HD-Charon, speakingRate 0.9. Khoá API đọ
       Chỉ văn bản lời thoại được gửi lên API; mp3 cache theo hash trong <ROOT>/tts_cache. API lỗi thì dừng, không đổi dịch vụ.
 Bố cục: Bơ lớn bên trái, Sữa + Kem xếp dọc bên phải, nhãn tên; phụ đề cháy vào hình; nhãn phím keycap; thẻ dừng hình (pause):
         nền tối + khoanh sáng + mũi tên, icon trước, chữ lớn, bước 1-2-3, "Bé thử nhé", giữ >= 4 s và >= lời + 1,5 s.
-Phiên bản: v1.00 · 2026-12-25
+Phiên bản: v1.01 · 2026-12-25 (v1.01: mốc cơ chế THẬT có toạ độ vật thể → vòng sáng khoanh đúng; thẻ chiêu khớp đúng phím K/L/Space; thẻ boss khoanh đúng boss)
 """
 import base64, hashlib, json, os, re, subprocess, sys, urllib.request, urllib.error
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = os.environ.get('OUT', '/Users/harry/IdeaProjects/MazeGame/.claude/qa-video/regions-v1.00')
+ROOT = os.environ.get('OUT', '/Users/harry/IdeaProjects/MazeGame/.claude/qa-video/regions-v1.01')
+SCRIPT_DIR = os.environ.get('SCRIPT_DIR', '/Users/harry/IdeaProjects/MazeGame/.claude/qa-video/regions-v1.00/script')
 KEYFILE = '/Users/harry/IdeaProjects/Retail-Inventory/.claude/secrets/gcloud_tts_key.local'
 VOICE, RATE = 'vi-VN-Chirp3-HD-Charon', 0.9
 ORDER = ['village', 'forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle']
@@ -182,14 +183,20 @@ def hud_image(text, keys, badge):
     return im
 
 
-def spotlight(dark, cx, cy, r):
-    """Khoanh sáng: tối cả khung trừ vòng tròn bán kính r quanh (cx, cy)."""
+def spotlight(dark, cx, cy, r, box=None):
+    """Khoanh sáng: tối cả khung trừ vòng tròn bán kính r quanh (cx, cy) (hoặc khung chữ nhật `box`)."""
     ov = Image.new('RGBA', (W, H), (0, 0, 0, 190))
     m = Image.new('L', (W, H), 255)
-    ImageDraw.Draw(m).ellipse((cx - r, cy - r, cx + r, cy + r), fill=0)
+    if box:
+        ImageDraw.Draw(m).rounded_rectangle(box, 24, fill=0)
+    else:
+        ImageDraw.Draw(m).ellipse((cx - r, cy - r, cx + r, cy + r), fill=0)
     ov.putalpha(Image.eval(m, lambda v: int(v * 190 / 255)))
     dark.alpha_composite(ov)
-    ImageDraw.Draw(dark).ellipse((cx - r, cy - r, cx + r, cy + r), outline=(255, 214, 0, 255), width=10)
+    if box:
+        ImageDraw.Draw(dark).rounded_rectangle(box, 24, outline=(255, 214, 0, 255), width=10)
+    else:
+        ImageDraw.Draw(dark).ellipse((cx - r, cy - r, cx + r, cy + r), outline=(255, 214, 0, 255), width=10)
 
 
 def arrow(d, x0, y0, x1, y1):
@@ -198,6 +205,17 @@ def arrow(d, x0, y0, x1, y1):
     a = math.atan2(y1 - y0, x1 - x0)
     p = [(x1, y1), (x1 - 56 * math.cos(a - 0.5), y1 - 56 * math.sin(a - 0.5)), (x1 - 56 * math.cos(a + 0.5), y1 - 56 * math.sin(a + 0.5))]
     d.polygon(p, fill=(255, 214, 0, 255))
+
+
+def focus_from_marker(fo):
+    """Mốc thật: {key, x, y, r} (toạ độ trang 1280x720 của trình duyệt `key`) hoặc {key, rect:[x,y,w,h]} -> (cx, cy, r, rect) trong khung 1920x1080."""
+    x0, y0, w, h = PANE[fo['key']]
+    k = w / 1280.0
+    if fo.get('rect'):
+        rx, ry, rw, rh = fo['rect']
+        box = (x0 + rx * k, y0 + ry * k, x0 + (rx + rw) * k, y0 + (ry + rh) * k)
+        return ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2, max(rw, rh) * k / 2, box)
+    return (x0 + fo['x'] * k, y0 + fo['y'] * k, max(40, fo['r'] * k), None)
 
 
 def focus_xy(focus):
@@ -212,15 +230,24 @@ def focus_xy(focus):
     return (x + w // 2, y + h // 2 - 20, 130)
 
 
-def card_image(frames, region, p):
-    """Thẻ dừng hình: khung ghép đã làm tối + khoanh sáng + mũi tên + thẻ lớn."""
+def card_image(frames, region, p, fo=None):
+    """Thẻ dừng hình: khung ghép đã làm tối + khoanh sáng + mũi tên + thẻ lớn. `fo` = focus của mốc thật (toạ độ vật thể)."""
     im = compose_still(frames, region)
-    cx, cy, r = focus_xy(p.get('focus', 'tile'))
-    spotlight(im, cx, cy, r)
+    box = None
+    if fo:
+        cx, cy, r, box = focus_from_marker(fo)
+        if box:
+            r = (box[3] - box[1]) / 2
+            cy = box[3] - r
+    else:
+        cx, cy, r = focus_xy(p.get('focus', 'tile'))
+    spotlight(im, cx, cy, r, box)
     d = ImageDraw.Draw(im)
     top = 668
     rrect(d, (30, top, W - 30, H - 24), 28, (12, 14, 30, 245), (255, 214, 0, 255), 6)
-    arrow(d, cx, top - 6, cx, cy + r + 14)
+    ay = (box[3] if box else cy + r) + 14
+    if ay < top - 40:
+        arrow(d, cx, top - 6, cx, ay)
     em, title = split_emoji(p['title'])
     x = 70
     if em:
@@ -353,13 +380,13 @@ def find_marker(run, cue, used):
 
 def build(region):
     idx = ORDER.index(region) + 1
-    sc = json.load(open(os.path.join(ROOT, 'script', region + '.json')))
-    maze, boss = load_run(region, 'maze'), load_run(region, 'boss')
+    sc = json.load(open(os.path.join(SCRIPT_DIR, region + '.json')))
+    maze, boss, room = load_run(region, 'maze'), load_run(region, 'boss'), load_run(region, 'room')
     if not maze:
         sys.exit(f'Thiếu markers-maze.json của {region}')
     tmp = os.path.join(TMP, region)
     os.makedirs(tmp, exist_ok=True)
-    for r, k in ((maze, 'maze'), (boss, 'boss')):
+    for r, k in ((maze, 'maze'), (room, 'room'), (boss, 'boss')):
         if r:
             r['kind'] = k
             r['start'] = next(m['T'] for m in r['markers'] if m['type'] == 'start')
@@ -393,31 +420,45 @@ def build(region):
 
     # các mục theo từng lần quay
     n = 1
-    for run in [r for r in (maze, boss) if r]:
+    for run in [r for r in (maze, room, boss) if r]:
         is_boss = run['kind'] == 'boss'
+        is_room = run['kind'] == 'room'
         used = set()
+        used_p = set()  # thẻ pause và đoạn lời (segment) cùng cue được dùng chung một mốc thật
         items = []
         order = 0
 
         def want(cue, kind):
+            if is_room:  # cảnh quay riêng 1 người (màn 3 người không có phòng xoay): chỉ cue có mốc trong lần quay này
+                return any(m['type'] == cue for m in run['markers'])
             if is_boss:
                 return kind == 'boss' or cue.startswith('boss') or cue == 'exit'
+            if room and any(m['type'] == cue for m in room['markers']):
+                return False
             return not (kind == 'boss' or cue.startswith('boss') or (cue == 'exit' and boss))
 
         pool = [('seg', s) for s in sc['segments']] + [('pause', p) for p in sc.get('pauses', [])]
         mine = [(t, o) for t, o in pool if want(o['cue'], o.get('kind', 'seg'))]
         for t, o in mine:
-            m = find_marker(run, o['cue'], used)
+            m = None
+            u = used_p if t == 'pause' else used
+            if t == 'pause' and o['kind'] == 'skill':
+                km = re.match(r'^Bấm (K|L|Space)', o['steps'][0]['text'])
+                m = find_marker(run, f"{o['cue']}:{km.group(1)}:card", u) if km else None
+            elif t == 'pause' and o['kind'] == 'boss':
+                m = find_marker(run, 'boss:card', u)
+            else:
+                m = find_marker(run, o['cue'], u)
             e = False
             if m:
-                used.add(id(m))
-                T = m['T'] + (0.35 if t == 'pause' and o['cue'].startswith('skill') else 0)
+                u.add(id(m))
+                T = m['T'] + (0.35 if t == 'pause' and o['kind'] == 'skill' else 0)
             else:
                 e = True
                 T = run['start'] + (run['end'] - run['start']) * (order + 1) / (len(mine) + 1)
                 est.append(f'{o.get("id")}:{o["cue"]}')
             order += 1
-            items.append({'T': T, 'ord': order, 't': t, 'o': o, 'e': e})
+            items.append({'T': T, 'ord': order, 't': t, 'o': o, 'e': e, 'm': m})
         items.sort(key=lambda x: (x['T'], 0 if x['t'] == 'seg' else 1, x['ord']))
         segs = [x for x in items if x['t'] == 'seg']
         for it in items:
@@ -443,29 +484,35 @@ def build(region):
             else:
                 T = it['T']
                 if o['kind'] == 'boss':
-                    # chiếu chậm 0,5x đoạn báo đòn rồi mới dừng hình
-                    tel = next((m['T'] for m in run['markers'] if m['type'].startswith('boss:telegraph')), None) or T
-                    s0 = max(run['start'], tel - 0.8)
+                    # chiếu chậm 0,5x đoạn dẫn tới lúc báo đòn, kết thúc ngay sau khi vùng báo hiện → dừng hình đúng khung đó (boss còn ở chỗ đã khoanh)
+                    tel = (it['m']['T'] if it['m'] else next((m['T'] for m in run['markers'] if m['type'].startswith('boss:telegraph')), None)) or T
+                    T = tel + 0.25
+                    s0 = max(run['start'], T - 2.2)
                     hud = os.path.join(tmp, f'h{n:03d}.png')
                     hud_image('', None, '🐢 chiếu chậm ×0,5').save(hud)
                     out = os.path.join(tmp, f'p{n:03d}.mp4')
-                    play_piece(region, run, s0, s0 + 3.0, 0.5, hud, None, 6.0, out, base_png)
-                    add(out, 6.0)
+                    dsl = (T - s0) / 0.5
+                    play_piece(region, run, s0, T, 0.5, hud, None, dsl, out, base_png)
+                    add(out, dsl)
                     n += 1
-                    T = s0 + 3.0
                 frames = {}
                 for key, *_ in HEROES:
                     fp = os.path.join(tmp, f'f{n:03d}_{key}.png')
                     grab(run, key, T, fp)
                     frames[key] = fp
                 png = os.path.join(tmp, f'c{n:03d}.png')
-                card_image(frames, region, o).save(png)
+                fo = (it['m'] or {}).get('focus')
+                card_image(frames, region, o, fo).save(png)
                 say = (o['say'] + ' ' + o.get('tryIt', '')).strip()
                 mp3 = voice(say)
                 D = max(4.0, dur(mp3) + 1.5 + 0.3)
                 out = os.path.join(tmp, f'p{n:03d}.mp4')
                 still_piece(png, mp3, D, out)
-                add(out, D, say, mkentry(o['id'], 'pause:' + o['kind'], o['cue'], say, mp3, run['kind'], it['T'], it['e']))
+                en = mkentry(o['id'], 'pause:' + o['kind'], o['cue'], say, mp3, run['kind'], it['T'], it['e'])
+                en['focus_real'] = bool(fo)
+                en['focus'] = fo
+                en['D'] = round(D, 2)
+                add(out, D, say, en)
                 n += 1
 
     # outro
@@ -489,12 +536,15 @@ def build(region):
             f.write(f'{i}\n{srt_t(a)} --> {srt_t(b)}\n{t}\n\n')
     final = os.path.join(ROOT, f'{idx:02d}-{region}.mp4')
     sh(['ffmpeg', '-v', 'error', '-y', '-i', cat, '-i', sf, '-map', '0:v', '-map', '0:a', '-map', '1:s', '-c:v', 'copy', '-c:a', 'copy', '-c:s', 'mov_text', '-metadata:s:s:0', 'language=vie', '-metadata', f'title={NAMES[region]} - walkthrough', final])
-    json.dump({'version': 'v1.00', 'region': region, 'voice': VOICE, 'speakingRate': RATE, 'total_s': round(clock[0], 1), 'markers_estimated': est, 'items': narr}, open(os.path.join(ROOT, f'narration_{region}.json'), 'w'), ensure_ascii=False, indent=1)
+    json.dump({'version': 'v1.01', 'region': region, 'voice': VOICE, 'speakingRate': RATE, 'total_s': round(clock[0], 1), 'markers_estimated': est, 'items': narr}, open(os.path.join(ROOT, f'narration_{region}.json'), 'w'), ensure_ascii=False, indent=1)
     print(f'{final}  {clock[0]:.0f}s  ước lượng mốc: {est}')
     # 4 khung kiểm tra
     fr = os.path.join(ROOT, 'frames')
     os.makedirs(fr, exist_ok=True)
     total = dur(final)
+    for en in narr:
+        if en['kind'].startswith('pause:'):
+            sh(['ffmpeg', '-v', 'error', '-y', '-ss', f"{en['start_s'] - 0.3 + en['D'] / 2:.2f}", '-i', final, '-frames:v', '1', os.path.join(fr, f"{idx:02d}-{region}_{en['id']}.png")])
     for j, frac in enumerate((0.04, 0.3, 0.55, 0.8), 1):
         sh(['ffmpeg', '-v', 'error', '-y', '-ss', f'{total * frac:.2f}', '-i', final, '-frames:v', '1', os.path.join(fr, f'{idx:02d}-{region}_{j}.png')])
 

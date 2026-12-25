@@ -20,7 +20,7 @@ export async function openParty({ outDir, solo = false }) {
   const t0 = Date.now();
   const players = [];
   for (const h of solo ? HEROES.slice(0, 1) : HEROES) {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, recordVideo: { dir: path.join(outDir, 'tmp-' + h.key), size: { width: 1280, height: 720 } } });
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, ...(process.env.NOVIDEO ? {} : { recordVideo: { dir: path.join(outDir, 'tmp-' + h.key), size: { width: 1280, height: 720 } } }) });
     const created = Date.now();
     const page = await ctx.newPage();
     page.setDefaultTimeout(180000);
