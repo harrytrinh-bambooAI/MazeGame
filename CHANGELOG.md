@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Công cụ quay và dựng video hướng dẫn cho bé: mỗi vùng một video, Bơ, Sữa, Kem chơi chung rồi có thẻ dừng hình giải thích chiêu, cơ chế và cách đánh boss (chỉ công cụ trong tools/video, game không đổi).
 
 ## [0.4.0] · 2026-12-15
 - Phát hành 0.4.0: chơi chung LAN ổn định hơn (chuyển quyền chủ phòng, emote, Thẻ Đội), xe mỏ tốc hành, nhạc và tranh cảnh kết 4 vùng mới, đèn lồng, cửa pha lê Mỏ; bảng lỗi ghi 2 lỗi công tắc Mỏ đã sửa.
