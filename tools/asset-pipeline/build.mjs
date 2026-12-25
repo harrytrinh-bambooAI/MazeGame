@@ -18,15 +18,15 @@ export const PADDING = 2;
 export const SCALES = [1, 2];
 export const SPRITE_ANCHOR = { x: 64, y: 112 };
 
-/** Rasterize một SVG ở tỉ lệ cho trước → ảnh RGBA thẳng, đúng size*scale. */
-function rasterize(frame, size, scale) {
+/** Rasterize một SVG ở tỉ lệ cho trước → ảnh RGBA thẳng, đúng size*scale (tranh cảnh: rộng size, cao h). */
+function rasterize(frame, size, scale, h = size) {
   const r = new Resvg(frame.svg, {
     fitTo: { mode: 'width', value: size * scale },
     font: { loadSystemFonts: false },
     shapeRendering: 2,
   }).render();
-  if (r.width !== size * scale || r.height !== size * scale)
-    throw new Error(`${frame.rel}: kết xuất ra ${r.width}×${r.height}, cần ${size * scale}×${size * scale} (kiểm width/height/viewBox)`);
+  if (r.width !== size * scale || r.height !== h * scale)
+    throw new Error(`${frame.rel}: kết xuất ra ${r.width}×${r.height}, cần ${size * scale}×${h * scale} (kiểm width/height/viewBox)`);
   return fromPremultiplied(r.width, r.height, r.pixels);
 }
 
@@ -61,15 +61,15 @@ export function build({ root = ROOT, preview = true, log = console.log } = {}) {
       for (const s of SCALES) {
         let img;
         try {
-          img = rasterize(f, a.size, s);
+          img = rasterize(f, a.size, s, a.h);
         } catch (e) {
           errors.push(e.message.startsWith('art/') ? e.message : `${f.rel}: không kết xuất được — ${e.message}`);
           break;
         }
         f.img[s] = img;
         const full = { x: 0, y: 0, w: img.width, h: img.height };
-        // Ô nền giữ nguyên 64×64 (không cắt) để lát khít; sprite/icon cắt viền trong suốt.
-        f.trim[s] = a.kind === 'tile' ? full : alphaBounds(img) ?? { x: 0, y: 0, w: 1, h: 1 };
+        // Ô nền giữ nguyên 64×64 (không cắt) để lát khít, tranh cảnh giữ nguyên khung; sprite/icon cắt viền trong suốt.
+        f.trim[s] = a.kind === 'tile' || a.kind === 'scene' ? full : alphaBounds(img) ?? { x: 0, y: 0, w: 1, h: 1 };
       }
     }
   }
@@ -133,13 +133,14 @@ export function build({ root = ROOT, preview = true, log = console.log } = {}) {
           blit(f.img[s], t.x, t.y, t.w, t.h, img, x, y);
           if (a.kind === 'tile') extrude(img, x, y, t.w, t.h, PADDING);
           const src = a.size * s;
-          const trimmed = t.w !== src || t.h !== src;
+          const srcH = (a.h ?? a.size) * s;
+          const trimmed = t.w !== src || t.h !== srcH;
           framesJson[f.name] = {
             frame: { x, y, w: t.w, h: t.h },
             rotated: false,
             trimmed,
             spriteSourceSize: { x: t.x, y: t.y, w: t.w, h: t.h },
-            sourceSize: { w: src, h: src },
+            sourceSize: { w: src, h: srcH },
             ...(a.kind === 'sprite' ? { pivot: { x: SPRITE_ANCHOR.x / 128, y: SPRITE_ANCHOR.y / 128 } } : {}),
           };
           pageOfFrame.set(f.name, page.key);

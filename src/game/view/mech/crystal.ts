@@ -1,7 +1,7 @@
 // Vẽ cửa pha lê và công tắc/cần pha lê theo nhóm màu. Có art vùng (tiles_crystal_mine: crystal_door_closed/open,
 // lever_off/on — phần pha lê/núm vẽ gần trắng) → tô màu nhóm bằng setTint; thiếu khung → khối màu tạm.
 import { TILE } from '@/sim/grid';
-import { CRYSTAL_ID } from '@/sim/mechanisms/crystal';
+import { CRYSTAL_ID, type CrystalInstance } from '@/sim/mechanisms/crystal';
 import { MechFrames } from './frames';
 import { registerMechView } from './registry';
 
@@ -16,7 +16,7 @@ const NAMED: Record<string, number> = {
 const PALETTE = [0x2de2ff, 0xb266ff, 0xff7a1a, 0x9bff3c, 0xffd23f, 0xff4d8d];
 
 registerMechView(CRYSTAL_ID, (scene, world, inst) => {
-  const open = (inst as unknown as { open: ReadonlySet<string> }).open;
+  const { open, on: onSet } = inst as unknown as CrystalInstance;
   const doors = world.level.spawns.filter((s) => s.kind === 'cdoor');
   const switches = world.level.spawns.filter((s) => s.kind === 'cswitch');
   const groupOf = (s: { data?: Record<string, string | number> }) => String(s.data?.blocks ?? s.data?.opens);
@@ -37,8 +37,8 @@ registerMechView(CRYSTAL_ID, (scene, world, inst) => {
   const g = scene.add.graphics().setDepth(5);
   let key = '\u0000'; // khác mọi chuỗi nhóm → luôn vẽ lần đầu
   const draw = (now: number) => {
-    const k = [...open].join(',');
-    const animated = switches.some((s, i) => !leverImgs[i] && !open.has(groupOf(s)));
+    const k = `${[...open].join(',')}|${switches.map((s) => (onSet.has(s) ? 1 : 0)).join('')}`;
+    const animated = switches.some((s, i) => !leverImgs[i] && !onSet.has(s));
     if (k === key && !animated) return;
     key = k;
     g.clear();
@@ -54,7 +54,7 @@ registerMechView(CRYSTAL_ID, (scene, world, inst) => {
       g.lineStyle(3, 0xb266ff, 1).strokeRect(d.tx * TILE + 4, d.ty * TILE + 4, TILE - 8, TILE - 8);
     }
     for (const [i, s] of switches.entries()) {
-      const on = open.has(groupOf(s));
+      const on = onSet.has(s); // PD-468: cần gạt theo từng công tắc, không theo nhóm
       const im = leverImgs[i];
       if (im) {
         F.set(im, on ? 'lever_on' : 'lever_off');

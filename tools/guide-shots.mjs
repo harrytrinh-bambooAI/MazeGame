@@ -27,7 +27,7 @@ const REGION_ENEMIES = {
   crystal_mine: ['golem_dam', 'tinh_the', 'golem_khien'],
   mist_swamp: ['nam_dam', 'nam_bao_tu', 'nam_lao'],
   gear_citadel: ['linh_cot', 'phao_banh_rang', 'linh_khien'],
-  sun_moon_castle: ['long_giap', 'long_phun', 'long_khien'],
+  sun_moon_castle: ['long_giap', 'long_vuot', 'long_phun', 'long_khien'],
 };
 
 const meta = existsSync(join(OUT, 'shots.json')) ? JSON.parse(readFileSync(join(OUT, 'shots.json'), 'utf8')) : {};

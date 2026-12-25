@@ -6,6 +6,10 @@ import type { Pet } from '@/sim/pet';
 import type { Hero, HeroWeapon } from '@/sim/hero';
 import type { Facing4 } from '@/sim/types';
 import { DEPTH, RES } from '../config';
+import { bossViewTint } from './bossPurify';
+import { CASTLE_FX, clawHooks, crouchFrame, crouchScale, enemyAtlas, enemyLook } from './castleFx';
+import { auraFrame, auraKey, type SetAura } from './setAura';
+import { enemyTargetAlpha, stepEnemyFade } from './enemyFade';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -104,6 +108,11 @@ export class HeroView extends BaseView {
   private lastAttackAt = -1;
   private lastCastAt = -1;
   private shieldFx: Phaser.GameObjects.Sprite | null = null;
+  /** US-M4X-27-2: VFX bộ chồng lớp (viền / vòng chân / hào quang), null = không bộ nào đạt 2 món. */
+  private aura: SetAura | null = null;
+  private auraGfx: Phaser.GameObjects.Graphics | null = null;
+  private auraDrawn = '';
+  private reduceMotion: () => boolean = () => false;
 
   constructor(scene: Phaser.Scene, atlas: string, hero: Hero) {
     super(scene, atlas, 'ph_actor', hero.pos.x, hero.pos.y);
@@ -133,6 +142,7 @@ export class HeroView extends BaseView {
   override destroy() {
     this.hpBar.destroy();
     this.shieldFx?.destroy();
+    this.auraGfx?.destroy();
     super.destroy();
   }
 
@@ -171,7 +181,53 @@ export class HeroView extends BaseView {
     const blinking = now < h.iframesUntil && h.state !== 'down';
     this.sprite.setAlpha(blinking ? (Math.floor(now / 80) % 2 ? 0.45 : 1) : 1);
     this.updateShield(h, now);
+    this.updateAura(h, now);
     this.updateHpBar(h);
+  }
+
+  /** Đặt VFX bộ (gọi khi đồng bộ trang bị). Rơi mốc → lớp tắt ngay, cùng lúc dải đỏ SetWarning. */
+  setAura(aura: SetAura | null, reduceMotion?: () => boolean) {
+    this.aura = aura;
+    if (reduceMotion) this.reduceMotion = reduceMotion;
+    this.auraDrawn = '';
+  }
+
+  /** Vẽ lớp bộ quanh bé: hào quang sau lưng, viền sáng quanh thân, vòng chân dưới đất. Giảm chuyển động → ảnh tĩnh. */
+  private updateAura(h: Hero, now: number) {
+    if (!this.aura || h.state === 'down') {
+      this.auraGfx?.setVisible(false);
+      return;
+    }
+    const rm = this.reduceMotion();
+    const g = (this.auraGfx ??= this.scene.add.graphics());
+    g.setVisible(true).setPosition(this.sprite.x, this.sprite.y).setDepth(this.sprite.depth - 0.5);
+    const key = `${auraKey(this.aura)}:${rm}`;
+    if (rm && key === this.auraDrawn) return; // tĩnh: vẽ một lần
+    this.auraDrawn = key;
+    const f = auraFrame(this.aura, now, rm);
+    const c = this.aura.color;
+    const top = this.atlas ? -34 : -22; // tâm thân (so với chân)
+    g.clear();
+    if (f.halo) {
+      const { radius: r, alpha: a, rot } = f.halo;
+      if (f.halo.kind === 'hex_shield') {
+        const pts = Array.from({ length: 6 }, (_, i) => new Phaser.Math.Vector2(Math.cos(rot + (i * Math.PI) / 3) * r, top + Math.sin(rot + (i * Math.PI) / 3) * r));
+        g.fillStyle(c, a * 0.35).fillPoints(pts, true).lineStyle(3, c, a).strokePoints(pts, true);
+      } else if (f.halo.kind === 'whirlwind') {
+        for (let i = 0; i < 3; i++) {
+          const a0 = rot * 2 + (i * Math.PI * 2) / 3;
+          g.lineStyle(3, c, a).beginPath().arc(0, top, r - i * 6, a0, a0 + Math.PI * 0.9).strokePath();
+        }
+      } else {
+        for (let i = 0; i < 5; i++) {
+          const ang = rot + (i * Math.PI * 2) / 5;
+          g.fillStyle(c, Math.min(1, a * 2)).fillCircle(Math.cos(ang) * r, top + Math.sin(ang) * r, 3);
+        }
+        g.lineStyle(1, c, a).strokeCircle(0, top, r);
+      }
+    }
+    if (f.ring) g.lineStyle(3, c, f.ring.alpha).strokeEllipse(0, 2, f.ring.radius * 2, f.ring.radius * 0.8);
+    if (f.rim) g.lineStyle(f.rim.width, c, f.rim.alpha).strokeEllipse(0, top, 34, this.atlas ? 72 : 46);
   }
 
   /** Khiên Sao: lục giác năng lượng trước mặt khi đang bật. */
@@ -205,16 +261,56 @@ export class EnemyView extends BaseView {
     scene: Phaser.Scene,
     readonly enemy: Enemy,
   ) {
-    super(scene, enemy.def.atlas, 'ph_enemy', enemy.pos.x, enemy.pos.y);
+    super(scene, enemyAtlas(enemy.def, (k) => scene.textures.exists(k)), 'ph_enemy', enemy.pos.x, enemy.pos.y);
     this.hpBar = scene.add.graphics().setDepth(DEPTH.fx - 1);
     if (!this.atlas && enemy.def.tint !== undefined) this.sprite.setTint(enemy.def.tint);
+    // Long Vuốt Thép: có atlas riêng (PD-455) thì art tự có màu/vuốt/nhún; thiếu atlas → tô thép xanh lên atlas mượn + vuốt vẽ bằng đồ họa.
+    this.look = enemyLook(enemy.def.id, !!this.atlas && this.atlas.replace(/-\d+$/, '') === `creep_${enemy.def.id}`);
+    if (this.look) {
+      this.sprite.setTint(this.look.tint);
+      if (this.look.claws) this.claws = scene.add.graphics();
+    }
     if (enemy.elite) {
       this.sprite.setScale(1.3 / RES);
       this.sprite.preFX?.addGlow(0xffd23f, 4, 0, false, 0.1, 12);
     }
   }
 
-  private shown = 1;
+  private look: ReturnType<typeof enemyLook> = null;
+  private claws: Phaser.GameObjects.Graphics | null = null;
+  private crouchAt = 0;
+  private crouchMs = 0;
+  private crouchReduce = false;
+
+  /** enemyFx `claw_crouch`: nhún thân 4 khung suốt `ms` (thời gian sim). */
+  crouch(now: number, ms: number, reduce: boolean) {
+    this.crouchAt = now;
+    this.crouchMs = ms;
+    this.crouchReduce = reduce;
+  }
+
+  /** Nhún (scale) + tô lại màu riêng (chớp trúng đòn xoá tint) + vẽ vuốt theo chân khung. */
+  private updateLook(e: Enemy, now: number) {
+    if (!this.look) return;
+    if (!this.sprite.isTinted) this.sprite.setTint(this.look.tint);
+    const frame = this.crouchMs > 0 && e.state === 'telegraph' ? crouchFrame(now - this.crouchAt, this.crouchMs, this.crouchReduce) : -1;
+    const base = (e.elite ? 1.3 : 1) / RES;
+    const k = crouchScale(frame);
+    this.sprite.setScale(base * k.sx, base * k.sy);
+    const g = this.claws;
+    if (!g) return;
+    g.clear();
+    if (this.sprite.alpha <= 0.05) return;
+    g.setPosition(this.sprite.x, this.sprite.y - (this.atlas ? 16 : 0)).setDepth(this.sprite.depth + 1).setAlpha(this.sprite.alpha);
+    const hooks = clawHooks(this.sprite.flipX, frame);
+    g.lineStyle(4, 0x3a3020, 0.7);
+    for (const h of hooks) g.lineBetween(h.x1, h.y1, h.x2, h.y2);
+    g.lineStyle(2, CASTLE_FX.gold, 1);
+    for (const h of hooks) g.lineBetween(h.x1, h.y1, h.x2, h.y2);
+  }
+
+  /** null = chưa vẽ khung nào (khung đầu nhảy thẳng tới đích, BUG-H-11). */
+  private shown: number | null = null;
 
   update(e: Enemy, alpha: number, now: number, visible = true, shell: readonly ('physical' | 'magic')[] | null = null): boolean {
     if (this.dying) return true;
@@ -222,11 +318,12 @@ export class EnemyView extends BaseView {
     if (e.elite) this.sprite.setScale(1.3 / RES);
     // Ngoài tầm nhìn: ẩn dần; đang báo trước thì vẫn hiện mờ (ban đêm chỉ thấy mắt đỏ + vùng cam).
     // Đang chui đất / bay lên: chỉ còn bóng mờ (vòng cam chỗ trồi lên đã hiện).
-    const target = e.hidden ? 0.12 : visible ? 1 : e.state === 'telegraph' || e.state === 'attack' ? 0.55 : 0;
-    this.shown += (target - this.shown) * 0.2;
+    this.shown = stepEnemyFade(this.shown, enemyTargetAlpha(e.hidden, visible, e.state));
     this.sprite.setAlpha(this.shown);
+    this.updateLook(e, now);
     if (!e.alive) {
       this.dying = true;
+      this.claws?.setVisible(false);
       this.hpBar.destroy();
       this.wardFx?.setVisible(false);
       this.shellBadge?.setVisible(false);
@@ -244,10 +341,12 @@ export class EnemyView extends BaseView {
     const moving = Math.hypot(e.pos.x - e.prev.x, e.pos.y - e.prev.y) > 0.2;
     const anim =
       e.state === 'telegraph' ? 'telegraph' : e.state === 'attack' ? 'attack' : e.state === 'hurt' ? 'hurt' : moving || this.wasMoving ? 'move' : 'idle';
+    // Đứng thở sau đòn (recover): clip `turn` nếu atlas có (Long Vuốt Thép quay đầu), không thì như cũ.
+    const clips = e.state === 'recover' ? ['turn', anim] : anim;
     this.wasMoving = moving;
     // Tinh anh biến hình: clip transform (thiếu → telegraph).
     if (e.state === 'transform') this.play(['transform', 'telegraph'], 'down');
-    else this.play(anim, e.facing4);
+    else this.play(clips, e.facing4);
     this.updateWard(e, visible);
     this.updateShell(e, visible, shell);
     // Thanh máu nhỏ chỉ hiện khi đã mất máu.
@@ -323,6 +422,7 @@ export class EnemyView extends BaseView {
 
   override destroy() {
     this.hpBar.destroy();
+    this.claws?.destroy();
     this.wardFx?.destroy();
     this.shellBadge?.destroy();
     this.shellSwap?.destroy();
@@ -339,7 +439,6 @@ export class BossView extends BaseView {
     super(scene, boss.spec.atlas, 'ph_enemy', boss.pos.x, boss.pos.y);
     this.scale = boss.spec.scale ?? 1.5;
     this.sprite.setScale(this.scale / RES);
-    this.tint = boss.spec.tint ?? null;
   }
 
   private tint: number | null = null;
@@ -348,7 +447,13 @@ export class BossView extends BaseView {
     this.place(b.prev, b.pos, alpha, b.facing4 === 'side' && b.flipX, now);
     this.sprite.setScale(this.scale / RES);
     this.sprite.y += 8;
-    if (!this.atlas && this.tint !== null && !this.sprite.isTinted) this.sprite.setTint(this.tint);
+    // Màu vẽ (thanh tẩy US-M4MINE-18: hạ xong → cyan). Chớp trắng (flash) xoá tint → tô lại khi hết chớp.
+    const tint = bossViewTint(b.spec, b.alive, !!this.atlas);
+    if (tint !== this.tint) {
+      this.tint = tint;
+      if (tint === null) this.sprite.clearTint();
+    }
+    if (tint !== null && !this.sprite.isTinted) this.sprite.setTint(tint);
     const c = b.clip();
     const restart = b.state !== this.lastState && !!c.restart;
     this.lastState = b.state;

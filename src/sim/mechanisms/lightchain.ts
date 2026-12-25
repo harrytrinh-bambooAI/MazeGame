@@ -1,7 +1,9 @@
 // Vùng 5 · Lâu Đài Nhật Nguyệt: chuỗi ánh sáng (Docs/product/M4-REGIONS.md mục 5): thấu kính → gương xoay → bộ thu → cửa nắng mở.
-// Gương: E xoay 90° (xoay tiếp = đặt lại, không bao giờ kẹt). Tia đi thẳng tới ô chắn; trúng bộ thu → mở cửa (vĩnh viễn).
+// Gương: E xoay 90° (xoay tiếp = đặt lại, không bao giờ kẹt). Tia đi thẳng tới ô chắn; trúng bộ thu → mở cửa.
+// Đặt lại (US-M4CASTLE-03, PD-423): gương đã mở cửa, bấm E lần nữa → gương về hướng đầu, cửa liên kết đóng lại (ô có người
+// đứng thì đóng khi người rời đi — không nhốt ai), xoay lại được ngay; không giới hạn lượt, không hồi chiêu.
 // Cửa nắng = ô `lgate` (data.blocks = nhóm); gương có data.opens = nhóm (validator kiểm giải được).
-import { Grid, Tile, type Vec } from '../grid';
+import { Grid, TILE, Tile, type Vec } from '../grid';
 import type { Spawn } from '../level';
 import { center, type World } from '../world';
 import { registerMechanism, type MechanismInstance } from './registry';
@@ -24,6 +26,8 @@ export interface LightChain {
   open: boolean;
   /** Đường tia hiện tại (để vẽ): các điểm px. */
   path: Vec[];
+  /** Ô cửa chờ đóng sau khi đặt lại (đang có người/quái đứng trên). */
+  closing?: Spawn[];
 }
 
 export interface LightInstance extends MechanismInstance {
@@ -80,13 +84,43 @@ registerMechanism({
       w.gridChanged();
       if (!silent) w.emit({ type: 'bossFx', fx: 'receptor_open', x: center(c.receptor).x, y: center(c.receptor).y });
     };
+    /** Ô cửa đang có bé hoặc quái chồng lên (không đóng đè lên người). */
+    const occupied = (s: Spawn) => {
+      const x0 = s.tx * TILE;
+      const y0 = s.ty * TILE;
+      const over = (p: Vec, r: number) => p.x + r > x0 && p.x - r < x0 + TILE && p.y + r > y0 && p.y - r < y0 + TILE;
+      return w.heroes.some((h) => over(h.pos, h.radius)) || w.enemies.some((e) => e.alive && over(e.pos, e.radius));
+    };
+    const closeGates = (c: LightChain) => {
+      const wait: Spawn[] = [];
+      for (const s of c.closing ?? c.gates) {
+        if (occupied(s)) wait.push(s);
+        else w.grid.set(s.tx, s.ty, Tile.Gate);
+      }
+      c.closing = wait.length ? wait : undefined;
+      w.gridChanged();
+    };
+    /** Đặt lại: gương về hướng đầu, cửa liên kết đóng lại. */
+    const reset = (c: LightChain) => {
+      c.dir = Number(c.mirror.data?.start ?? 2);
+      c.open = false;
+      c.closing = undefined;
+      closeGates(c);
+      trace(c);
+      w.emit({ type: 'bossFx', fx: 'mirror_reset', x: center(c.mirror).x, y: center(c.mirror).y });
+    };
     for (const c of chains) trace(c);
-    const mirrorNear = (near: (s: Spawn) => boolean) => chains.find((c) => !c.open && near(c.mirror));
+    // Gương chưa mở ưu tiên (xoay); không có thì gương đã mở cạnh bé (đặt lại).
+    const mirrorNear = (near: (s: Spawn) => boolean) => chains.find((c) => !c.open && near(c.mirror)) ?? chains.find((c) => c.open && near(c.mirror));
     return {
       chains,
       interact(world: World, near) {
         const c = mirrorNear(near);
         if (!c) return false;
+        if (c.open) {
+          reset(c);
+          return true;
+        }
         c.dir = (c.dir + 1) % 4;
         world.emit({ type: 'bossFx', fx: 'mirror_turn', x: center(c.mirror).x, y: center(c.mirror).y });
         if (trace(c)) open(c);
@@ -94,11 +128,12 @@ registerMechanism({
       },
       nearby(_world: World, near) {
         const c = mirrorNear(near);
-        return c ? { kind: 'lmirror', spawn: c.mirror } : null;
+        return c ? { kind: c.open ? 'lmreset' : 'lmirror', spawn: c.mirror } : null;
       },
       update(world: World) {
         // Tia vẽ lại khi lưới đổi (cửa khác mở…) — rẻ, vài chuỗi mỗi màn.
         if (world.tick % 30 === 0) for (const c of chains) if (!c.open) trace(c);
+        for (const c of chains) if (c.closing && !c.open) closeGates(c);
       },
       goals(world: World) {
         return chains

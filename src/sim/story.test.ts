@@ -1,3 +1,6 @@
+// Thời lượng (đo 13/12, tải máy ~7, 1 worker): không treo, nhưng CHẬM vì vitest chạy tuần tự trong một tệp và Bot
+// (src/sim/bot.ts, tìm đường mỗi bước) chiếm ~95% thời gian: Thành Cổ 20–33 s/ca, Lâu Đài 57–67 s/ca, cả tệp ~8 phút.
+// Trần ngoài khi chạy QA nên ≥ 900 s, hoặc lọc `-t "vùng sau · MQ09"` để chạy riêng. Vòng lặp nào cũng có trần bước.
 import { getContent } from '@/content';
 import { referenceHeroStats } from '@/domain/testing/heroes';
 import { baseStats } from '@/domain/character/stats';
@@ -25,10 +28,11 @@ function play(storyId: string, seed = 'a') {
   w.hero.skills = skillsFor(content, 'guardian', Math.max(q.minLevel, hasBoss ? 10 : 5));
   const bot = new Bot(w);
   const seen: SimEvent[] = [];
-  for (let t = 0; t < 60 * 60 * 30; t++) {
+  let done = false;
+  // Trần 30 phút sim (108 000 bước) để không bao giờ lặp vô hạn. Cờ `done` thay cho quét lại cả mảng sự kiện mỗi bước.
+  for (let t = 0; t < 60 * 60 * 30 && !done; t++) {
     w.step(bot.input());
-    for (const e of w.drainEvents()) seen.push(e);
-    if (seen.some((e) => e.type === 'storyComplete')) break;
+    for (const e of w.drainEvents()) (seen.push(e), e.type === 'storyComplete' && (done = true));
   }
   return { w, seen };
 }

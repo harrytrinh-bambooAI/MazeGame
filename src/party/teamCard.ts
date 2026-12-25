@@ -1,0 +1,92 @@
+// Thẻ Đội (US-PARTY-19, FEATURES-VIRAL §3k): 3 bé (nghề + giới + tên tự chọn sẵn có, không dữ liệu cá nhân) + số liệu ván theo chỗ.
+// Đếm từ sự kiện sim mà mọi máy đều thấy (host: sim chuẩn; client: sự kiện kèm ảnh mạng) → chỉ đọc, không đổi sim.
+import type { HeroProfile } from '@/net/protocol';
+import type { SimEvent } from '@/sim/types';
+
+export interface TeamSeatStats {
+  /** Số lần đỡ bạn dậy. */
+  revives: number;
+  /** Số lần cho bạn bình (🤝 Giúp). */
+  helps: number;
+  /** Chìa nhặt được (chìa dùng chung cả đội). */
+  keys: number;
+  chests: number;
+  defeated: number;
+}
+
+export interface TeamCardHero extends TeamSeatStats {
+  seat: number;
+  cls: string;
+  g: 'm' | 'f';
+  /** Tên tự chọn; vắng = bé bật 🙈 ẩn tên. */
+  n?: string;
+  lv: number;
+}
+
+export interface TeamCardData {
+  heroes: TeamCardHero[];
+  totals: TeamSeatStats;
+}
+
+const zero = (): TeamSeatStats => ({ revives: 0, helps: 0, keys: 0, chests: 0, defeated: 0 });
+
+export class TeamTally {
+  private seats: TeamSeatStats[];
+
+  constructor(n: number) {
+    this.seats = Array.from({ length: n }, zero);
+  }
+
+  note(ev: SimEvent) {
+    const s = (i: number | undefined) => (typeof i === 'number' && i >= 0 ? this.seats[i] : undefined);
+    switch (ev.type) {
+      case 'heroRevived': {
+        const by = s(ev.by);
+        if (by && ev.by !== ev.seat) by.revives++;
+        return;
+      }
+      case 'helpOk': {
+        const a = s(ev.from);
+        if (a) a.helps++;
+        return;
+      }
+      case 'keyTaken': {
+        const a = s(ev.seat);
+        if (a) a.keys++;
+        return;
+      }
+      case 'chestOpened': {
+        const a = s(ev.seat);
+        if (a) a.chests++;
+        return;
+      }
+      case 'enemyDefeated': {
+        const a = s(ev.seat);
+        if (a) a.defeated++;
+        return;
+      }
+      default:
+        return;
+    }
+  }
+
+  stats(seat: number): TeamSeatStats {
+    return { ...(this.seats[seat] ?? zero()) };
+  }
+
+  card(profiles: readonly (HeroProfile | null)[]): TeamCardData {
+    return teamCard(profiles, this.seats);
+  }
+}
+
+/** Dựng Thẻ Đội từ hồ sơ (sảnh: chưa có số liệu → `stats` vắng = 0). */
+export function teamCard(profiles: readonly (HeroProfile | null)[], stats?: readonly TeamSeatStats[]): TeamCardData {
+  const totals = zero();
+  const heroes: TeamCardHero[] = [];
+  profiles.forEach((p, seat) => {
+    const st = stats?.[seat] ?? zero();
+    for (const k of Object.keys(totals) as (keyof TeamSeatStats)[]) totals[k] += st[k];
+    heroes.push({ seat, cls: p?.cls ?? 'guardian', g: p?.g ?? 'm', ...(p?.n ? { n: p.n } : {}), lv: p?.lv ?? 1, ...st });
+  });
+  return { heroes, totals };
+}

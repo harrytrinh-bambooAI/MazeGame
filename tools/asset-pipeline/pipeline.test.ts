@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { AssetManifest } from '../../src/assets/types';
 // @ts-expect-error — module JS thuần của pipeline
-import { checkViewBox, KIND_SIZE, loadArt } from './lib/spec.mjs';
+import { checkViewBox, KIND_SIZE, kindH, loadArt } from './lib/spec.mjs';
 // @ts-expect-error — module JS thuần của pipeline
 import { decodePng, pngSize } from './lib/png.mjs';
 
@@ -54,7 +54,7 @@ describe('nguồn art/', () => {
 
   it('mọi SVG nguồn có viewBox đúng loại', () => {
     for (const a of art.atlases) {
-      for (const f of a.frames) expect(checkViewBox(f.svg, KIND_SIZE[a.kind]), f.rel).toBeNull();
+      for (const f of a.frames) expect(checkViewBox(f.svg, KIND_SIZE[a.kind], kindH(a.kind)), f.rel).toBeNull();
     }
   });
 
@@ -119,7 +119,7 @@ describe('atlas PNG + JSON', () => {
           const { x, y, w, h } = f.frame;
           expect(x >= 2 && y >= 2 && x + w <= size.width && y + h <= size.height, name).toBe(true);
           const src = f.sourceSize.w;
-          expect([64, 128].map((s) => s * Number(scale))).toContain(src);
+          expect(Object.values(KIND_SIZE).map((s) => (s as number) * Number(scale))).toContain(src);
           const s = f.spriteSourceSize;
           expect(s.x + s.w <= src && s.y + s.h <= f.sourceSize.h && s.w === w && s.h === h, name).toBe(true);
         }

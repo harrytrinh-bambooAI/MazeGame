@@ -228,8 +228,9 @@
         "hard": [
           {
             "type": "escort",
-            "label": "Dẫn xe qua nhiều ga",
-            "target": 3
+            "label": "Dẫn xe qua nhiều ga (coi chừng phục kích)",
+            "target": 3,
+            "ambush": 2
           }
         ],
         "very_hard": [
@@ -265,7 +266,7 @@
         "gear_citadel"
       ],
       "goal": "Giữ cổng an toàn",
-      "hint": "Tới cổng trước, rồi hạ quái kéo tới.",
+      "hint": "Tới cổng trước, rồi hạ quái kéo tới theo từng đợt — đợt sau tới khi đợt trước bị hạ hết.",
       "variants": {
         "medium": {
           "guards": 0
@@ -283,15 +284,18 @@
             "type": "visit",
             "label": "Tới cổng cần bảo vệ",
             "target": 1,
-            "mark": "gate"
+            "mark": "gate",
+            "junction": 2
           },
           {
             "type": "defeat",
-            "label": "Chặn quái một hướng",
+            "label": "Chặn 2 đợt quái từ một hướng",
             "target": 3,
             "after": [
               0
-            ]
+            ],
+            "waves": 2,
+            "lanes": 1
           }
         ],
         "hard": [
@@ -299,15 +303,18 @@
             "type": "visit",
             "label": "Tới cổng cần bảo vệ",
             "target": 1,
-            "mark": "gate"
+            "mark": "gate",
+            "junction": 2
           },
           {
             "type": "defeat",
-            "label": "Chặn quái hai hướng",
+            "label": "Chặn 2 đợt quái từ hai lối vào",
             "target": 5,
             "after": [
               0
-            ]
+            ],
+            "waves": 2,
+            "lanes": 2
           }
         ],
         "very_hard": [
@@ -323,15 +330,19 @@
             "after": [
               0
             ],
-            "mark": "gate"
+            "mark": "gate",
+            "junction": 3
           },
           {
             "type": "defeat",
-            "label": "Phân tuyến và chặn quái",
+            "label": "Chặn quái luân phiên nhiều lối",
             "target": 5,
             "after": [
               1
-            ]
+            ],
+            "waves": 3,
+            "lanes": 3,
+            "rotate": true
           }
         ]
       }
@@ -592,8 +603,8 @@
         "medium": [
           {
             "type": "clue",
-            "label": "Ghép hình ký hiệu",
-            "target": 2
+            "label": "Ghép 3 biểu tượng",
+            "target": 3
           },
           {
             "type": "treasure",
@@ -657,7 +668,7 @@
         "sun_moon_castle"
       ],
       "goal": "Vượt hành lang bẫy",
-      "hint": "Bẫy luôn báo trước — chờ bẫy thu rồi đi, hoặc tìm cơ cấu để tắt.",
+      "hint": "Bẫy luôn báo trước. Tắt cơ cấu thì bẫy gắn với nó ngừng — rồi đi tới cuối hành lang.",
       "variants": {
         "medium": {
           "guards": 0
@@ -676,22 +687,51 @@
             "label": "Tắt cơ cấu bẫy",
             "target": 1,
             "mark": "switch"
+          },
+          {
+            "type": "visit",
+            "label": "Tới cuối hành lang",
+            "target": 1,
+            "after": [
+              0
+            ],
+            "mark": "corridor_end",
+            "trapsOf": 0
           }
         ],
         "hard": [
           {
             "type": "visit",
-            "label": "Tắt hai cơ cấu bẫy",
+            "label": "Tắt hai loại cơ cấu bẫy",
             "target": 2,
-            "mark": "switch"
+            "mark": "switch",
+            "marks": [
+              "switch",
+              "lever"
+            ]
+          },
+          {
+            "type": "visit",
+            "label": "Tới cuối hành lang",
+            "target": 1,
+            "after": [
+              0
+            ],
+            "mark": "corridor_end",
+            "trapsOf": 0
           }
         ],
         "very_hard": [
           {
             "type": "visit",
-            "label": "Chọn tuyến và tắt bẫy",
+            "label": "Chọn tuyến: tắt 2 trong 3 cơ cấu bẫy",
             "target": 2,
-            "mark": "switch"
+            "extra": 1,
+            "mark": "switch",
+            "marks": [
+              "switch",
+              "lever"
+            ]
           },
           {
             "type": "defeat",
@@ -700,6 +740,16 @@
             "after": [
               0
             ]
+          },
+          {
+            "type": "visit",
+            "label": "Tới cuối hành lang",
+            "target": 1,
+            "after": [
+              1
+            ],
+            "mark": "corridor_end",
+            "trapsOf": 0
           }
         ]
       }
@@ -756,7 +806,8 @@
           {
             "type": "clue",
             "label": "Theo dấu (coi chừng dấu giả)",
-            "target": 3
+            "target": 3,
+            "fakes": 2
           },
           {
             "type": "elite",
@@ -779,7 +830,8 @@
           {
             "type": "clue",
             "label": "Theo dấu (coi chừng dấu giả)",
-            "target": 3
+            "target": 3,
+            "fakes": 2
           },
           {
             "type": "visit",

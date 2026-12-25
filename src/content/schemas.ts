@@ -139,6 +139,10 @@ export const RegionSchema = z.object({
   /** Một dòng mô tả cơ chế riêng của vùng (Hành trình / Cẩm nang). */
   blurb: z.string().default(''),
   hasDayNight: z.boolean(),
+  /** PD-402: đòn boss vùng này bị trần theo máu tối đa bé (`BOSS_MAX_HIT_PCT`). Vắng = không áp. */
+  bossHitCap: z.boolean().optional(),
+  /** US-M4MINE-21: nhiệm vụ Sửa (`repair`) lắp xong bộ phận thì xe mỏ chạy trên ray (còi rồi chạy). Vắng = không. */
+  repairCart: z.boolean().optional(),
 });
 export type RegionDef = z.infer<typeof RegionSchema>;
 
@@ -417,6 +421,8 @@ export const ItemTemplateSchema = z.object({
   craftOnly: z.boolean(),
   /** Chỉ nhận qua quà mốc nhiệm vụ (Vũ Khí Dẫn Lối) — không rơi, không bán, không craft. */
   questOnly: z.boolean().default(false),
+  /** Vật phẩm nhiệm vụ (US-M4X-15, PD-426): không bán / vứt / tự bán / rơi ngẫu nhiên — chặn ở tầng nghiệp vụ. */
+  quest: z.boolean().optional(),
   /** Khung icon riêng trong atlas icons_items (vd bộ vùng `set_<setId>_<slot>`); thiếu → icon theo loại vũ khí / ô. */
   icon: z.string().optional(),
 });
@@ -489,6 +495,8 @@ export const ConsumableSchema = z.object({
     stacking: z.enum(['refresh', 'replace']).optional(),
   }),
   note: z.string().optional(),
+  /** Vật phẩm nhiệm vụ (US-M4X-15, PD-426): người chơi không dùng / bán nhầm được. */
+  quest: z.boolean().optional(),
 });
 export type ConsumableDef = z.infer<typeof ConsumableSchema>;
 
@@ -573,10 +581,26 @@ export const StoryStageSchema = z.object({
   guards: z.number().int().min(0).optional(),
   /** Loại điểm tương tác (nhãn/biểu tượng): lever, latch, station, post, mirror… */
   mark: z.string().optional(),
+  /** Bước visit: nhãn từng vật xoay vòng (Hành lang bẫy Khó: 2 loại cơ cấu) — US-M4GEAR-21. */
+  marks: z.array(z.string()).min(1).optional(),
+  /** Bước visit: số vật thêm ngoài target (chọn đường, làm đủ target là xong). */
+  extra: z.number().int().min(0).optional(),
+  /** Bước visit: ưu tiên ô lớn có ≥ N lối vào (cổng cần bảo vệ) — US-M4GEAR-20. */
+  junction: z.number().int().min(1).optional(),
+  /** Bước visit cuối hành lang: chỉ số bước có cơ cấu bẫy (mỗi cơ cấu gắn một bẫy vùng trên lối tới đây). */
+  trapsOf: z.number().int().min(0).optional(),
+  /** Bước defeat giữ cổng: số đợt quái (đợt sau xuất hiện khi đợt trước hạ hết), số lối vào quanh cổng, luân phiên lối theo đợt. */
+  waves: z.number().int().min(1).optional(),
+  lanes: z.number().int().min(1).optional(),
+  rotate: z.boolean().optional(),
   /** Bước xoay: số nấc mỗi vật (gương 4, ghi ray 2, mặt số 16…). */
   states: z.number().int().min(2).max(24).optional(),
   /** Bước xoay: nấc đích cố định (vd mặt số ô 13); vắng = mỗi vật một đích theo ký hiệu. */
   goal: z.number().int().min(0).optional(),
+  /** Hộ tống (hợp đồng): số ga có phục kích (2 quái mỗi ga, thuộc bước) — US-M4SWAMP-19. */
+  ambush: z.number().int().min(0).optional(),
+  /** Theo dấu: số dấu giả thêm vào (đi dấu giả không tiến bước) — US-M4SWAMP-21. */
+  fakes: z.number().int().min(0).optional(),
 });
 export type StoryStage = z.infer<typeof StoryStageSchema>;
 
@@ -707,6 +731,8 @@ export const NpcSchema = z.object({
   region: z.string().optional(),
   /** Cờ cần có để NPC xuất hiện (vd Gấu Rêu sau khi được thanh tẩy). */
   requires: z.string().optional(),
+  /** Cờ cứu (US-M4X-23/24): chưa có cờ = mắc kẹt, lõi tắt; có cờ = đã cứu, lõi bật. Không ảnh hưởng việc có mặt ở làng. */
+  rescuedFlag: z.string().optional(),
   /** Ô đứng trong làng. */
   at: z.tuple([z.number().int(), z.number().int()]).optional(),
 });

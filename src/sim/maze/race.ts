@@ -9,6 +9,7 @@ import type { LevelDef, Spawn, SpawnKind } from '../level';
 import { validateLevel } from '../validate';
 import type { MazeGenParams } from './params';
 import type { RaceKind } from '@/domain/race';
+import { CART_LANES, CART_ROWS, cartParMs } from '../mechanisms/cartrun';
 
 /** Tốc độ tham chiếu (px/s) để tính thời gian chuẩn của đường (anh hùng cơ bản 200–215). */
 const PAR_SPEED = 200;
@@ -52,6 +53,7 @@ export interface RaceOptions {
  * Hành lang bẫy: hàng gai 3 ô mỗi 5–6 ô, lệch pha 400 ms nối nhau thành "sóng"; điểm an toàn ở đầu mỗi làn.
  */
 export function generateRaceTrack(opts: RaceOptions): RaceTrack {
+  if (opts.kind === 'cart') return generateCartTrack(opts);
   const rng = new Rng(`race:${opts.regionId}:${opts.track}:${opts.kind}`);
   const trap = opts.kind === 'trap';
   const lanes = trap ? rng.int(3, 4) : rng.int(3, 5);
@@ -113,4 +115,39 @@ export function generateRaceTrack(opts: RaceOptions): RaceTrack {
   const report = validateLevel(level);
   if (!report.ok) throw new Error(`Đường đua lỗi ${opts.id}: ${report.errors.join('; ')}`);
   return { level, kind: opts.kind, pathTiles: report.pathToExit, parMs: Math.round(((report.pathToExit * TILE) / PAR_SPEED) * 1000) };
+}
+
+/**
+ * 🛤️ Xe mỏ tốc hành (US-RACE-07): ray thẳng 3 làn (ô y 1·3·5, cách 2 ô), xe xuất phát làn giữa ở ô x 2, đích ở cuối làn giữa.
+ * Đá chắn theo cụm cách nhau 5–10 ô, mỗi cụm chắn 1–2 làn (KHÔNG bao giờ cả 3 → luôn có làn trống); pha lê ở một làn trống
+ * của khoảng 60 % cụm. Đường sau dài hơn, cụm dày hơn. Cố định theo (vùng, đường) → bóng ma khớp đúng đường.
+ */
+export function generateCartTrack(opts: RaceOptions): RaceTrack {
+  const rng = new Rng(`race:${opts.regionId}:${opts.track}:cart`);
+  const n = Math.max(1, Math.min(3, Number(opts.track) || 1));
+  const W = [70, 84, 98][n - 1]! + rng.int(0, 6);
+  const grid = new Grid(W, CART_ROWS);
+  grid.tiles.fill(Tile.Wall);
+  for (let y = 1; y < CART_ROWS - 1; y++) for (let x = 1; x < W - 1; x++) grid.set(x, y, Tile.Floor);
+  const mid = CART_LANES[1];
+  const finish = W - 3;
+  const spawns: Spawn[] = [
+    { id: 'hero1', kind: 'hero', tx: 2, ty: mid },
+    { id: 'safe1', kind: 'safe', tx: 2, ty: mid },
+    { id: 'exit1', kind: 'exit', tx: finish, ty: mid },
+    { id: 'cartrun1', kind: 'cartrun', tx: 2, ty: mid, data: { finish } },
+  ];
+  const [gapMin, gapMax] = ([[7, 10], [6, 9], [5, 8]] as const)[n - 1]!;
+  let rocks = 0;
+  let gems = 0;
+  for (let x = 10; x <= finish - 6; x += rng.int(gapMin, gapMax)) {
+    const lanes = rng.shuffle([0, 1, 2]);
+    const count = n === 1 ? 1 : rng.int(1, 2);
+    for (const l of lanes.slice(0, count)) spawns.push({ id: `cartrock${++rocks}`, kind: 'cartrock', tx: x, ty: CART_LANES[l]! });
+    if (rng.chance(0.6)) spawns.push({ id: `cartgem${++gems}`, kind: 'cartgem', tx: x, ty: CART_LANES[lanes[count]!]! });
+  }
+  const level: LevelDef = { id: opts.id, regionId: opts.regionId, level: opts.level, grid, spawns };
+  const report = validateLevel(level);
+  if (!report.ok) throw new Error(`Đường xe mỏ lỗi ${opts.id}: ${report.errors.join('; ')}`);
+  return { level, kind: 'cart', pathTiles: finish - 2, parMs: cartParMs((finish - 2) * TILE) };
 }

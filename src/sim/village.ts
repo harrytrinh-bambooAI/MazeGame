@@ -1,6 +1,6 @@
 // Làng Đom Đóm — "Căn cứ vòng Đèn Trụ" (map-0, phương án A đã chốt): quảng trường thép quanh tháp Đèn Trụ,
 // đường thẳng tới cổng vùng; mọi dịch vụ trong ~12 ô. Không quái, không ngày đêm, toàn bộ là vùng an toàn.
-import type { Content } from '@/content';
+import type { Content, NpcDef } from '@/content';
 import { Grid, Tile } from './grid';
 import type { LevelDef, Spawn } from './level';
 
@@ -26,6 +26,11 @@ export function villageNpcs(content: Content, who?: VillageVisitor) {
   );
 }
 
+/** Lõi NPC được cứu (US-M4X-23/24, Thợ mỏ Đá · Ốc Vít): null = NPC không có lõi; false = mắc kẹt, lõi tắt; true = đã cứu, lõi bật. */
+export function npcCoreLit(npc: Pick<NpcDef, 'rescuedFlag'>, flags: Readonly<Record<string, true>>): boolean | null {
+  return npc.rescuedFlag ? !!flags[npc.rescuedFlag] : null;
+}
+
 export function villageLevel(content: Content, who?: VillageVisitor): LevelDef {
   const W = 27;
   const H = 19;
@@ -44,7 +49,11 @@ export function villageLevel(content: Content, who?: VillageVisitor): LevelDef {
   add({ id: 'tower1', kind: 'tower', tx: cx, ty: cy });
   add({ id: 'safe1', kind: 'safe', tx: 18, ty: 13 });
   // NPC đọc từ npcs.json (tên, ô đứng, điều kiện có mặt).
-  for (const n of villageNpcs(content, who)) add({ id: `npc_${n.id}`, kind: 'npc', tx: n.at![0], ty: n.at![1], npcId: n.id });
+  // Lõi NPC chỉ ghi khi biết người chơi (golden/xem bản đồ không có `who` → spawn giữ nguyên).
+  for (const n of villageNpcs(content, who)) {
+    const core = who ? npcCoreLit(n, who.flags) : null;
+    add({ id: `npc_${n.id}`, kind: 'npc', tx: n.at![0], ty: n.at![1], npcId: n.id, ...(core === null ? {} : { data: { core: core ? 'on' : 'off' } }) });
+  }
   for (const d of VILLAGE_DECOS) if (!who || who.flags[`deco:${d.id}`]) add({ id: `deco_${d.id}`, kind: 'deco', tx: d.tx, ty: d.ty, data: { deco: d.id } });
   // Năm cổng vùng ở rìa (màu theo vùng).
   add({ id: 'gate_forest', kind: 'gate', tx: cx, ty: 1, regionId: 'forest' });

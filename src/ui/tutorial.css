@@ -181,3 +181,44 @@ body.touch-on .coach-bubble { left: var(--tc-free-l, 25%); right: var(--tc-free-
 .rm .ta-svg *, .rm .ta-row *, .rm .ta-key { animation: none !important; }
 .rm .ta-ph1, .rm .ta-ph2, .rm .ta-ph12 { opacity: 0; }
 .rm .ta-ph3 { opacity: 1; }
+
+/* --- US-UI-07 Cẩm nang: thẻ luật có tranh (cuộn ngang 2 hàng, không cuộn dọc ở 667×375 / 932×430) --- */
+.help-tabs { gap: 6px; flex-wrap: nowrap; }
+.help-tabs .chip { min-height: 44px; }
+.help-gallery {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-columns: 132px;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  padding: 4px 2px 6px;
+  margin: 6px 0;
+  max-width: 100%;
+}
+.help-pic {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-height: 44px;
+  padding: 4px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #1c2045;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+.help-pic:focus-visible, .help-pic:hover { border-color: var(--gold, #ffd23f); outline: none; }
+.help-pic-art { display: block; height: 76px; overflow: hidden; border-radius: 8px; }
+.help-pic-art .ta-svg { border-radius: 8px; }
+/* Tranh dạng hàng biểu tượng: thu nhỏ bằng zoom (giữ đúng chỗ trong bố cục, không như transform). */
+.help-pic-art .ta-row { zoom: 0.55; min-height: 138px; height: 138px; flex-wrap: nowrap; overflow: hidden; }
+.help-pic-title { font-size: 0.8em; line-height: 1.15; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-height: 500px) {
+  .help-gallery { grid-auto-columns: 116px; gap: 6px; }
+}

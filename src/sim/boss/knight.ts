@@ -57,6 +57,8 @@ export class KnightBoss extends PatternBoss {
 
   override clip(): BossClip {
     if (this.state === 'kneel') return { name: 'stunned', facing: 'down' };
+    // US-M4GEAR-19: thanh tẩy xong → quỳ cắm kiếm (dáng quỳ, mặt nhìn xuống), không đổ gục như boss khác. Chỉ để vẽ.
+    if (this.state === 'defeated') return { name: 'stunned', facing: 'down' };
     return super.clip();
   }
 
@@ -145,8 +147,8 @@ export class KnightBoss extends PatternBoss {
     const T = this.P.telegraphMs;
     if (mv === 'sweep') {
       this.sweepDir = { x: ux, y: uy };
-      this.warn(w, { type: 'fan', from: { ...this.pos }, dir: { ...this.sweepDir }, radius: SWEEP_RADIUS, arcDeg: SWEEP_ARC }, Math.max(800, T - 100));
-      this.set('telegraph_sweep', now, Math.max(800, T - 100));
+      this.warn(w, { type: 'fan', from: { ...this.pos }, dir: { ...this.sweepDir }, radius: SWEEP_RADIUS, arcDeg: SWEEP_ARC }, Math.max(1000, T - 100));
+      this.set('telegraph_sweep', now, Math.max(1000, T - 100));
       return true;
     }
     if (mv === 'steam') {

@@ -7,6 +7,7 @@ import { killPatch, petPointsFor } from '../album';
 import { autosellVerdict } from '../autosell/autosell';
 import { clampEnemyLevel, enemyExp, enemyRegion } from '../combat/enemyStats';
 import { bossFlag } from '../craft/craft';
+import { regionGateFlag } from './mazeCommands';
 import { bossOfferKey, bossPickKey } from '../loot/bossPick';
 import { matKey } from '../inventory/keys';
 import { storyFlag, storyStatus } from '../story/story';
@@ -72,8 +73,8 @@ export interface RewardResult {
   items: RewardItem[];
   stacks: { key: string; name: string; qty: number }[];
   summary: RewardSummary;
-  /** Vùng vừa mở nhờ thanh tẩy boss. */
-  unlockedRegion?: string;
+  /** US-M4X-02: vùng kế đang chờ mở — mở vĩnh viễn khi tới lối thoát + xác nhận rời (lệnh `region.leave`). */
+  pendingRegion?: string;
 }
 
 const EMPTY_SUMMARY: RewardSummary = { picked: 0, kept: 0, autoSold: 0, gold: 0, text: '' };
@@ -109,7 +110,7 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
   let lootKind: LootSourceKind | null;
   /** Quà nhiệm vụ cốt truyện: nguồn QUEST, vào thẳng balo, không qua tự bán (bible 7.2 / 15.4). */
   const questEquip: ItemSpec[] = [];
-  let unlockedRegion: string | undefined;
+  let pendingRegion: string | undefined;
   const stacks: Record<string, number> = {};
   if (src.kind === 'enemy') {
     const def = content.enemies.get(src.enemyId);
@@ -174,11 +175,11 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     // Lượt "chọn 1 trong 3" đang chờ (lưu cùng giao dịch) — đóng app trước khi chọn vẫn còn lượt.
     const offer = bossOfferKey(view.character.id, src.bossId);
     if (!cs.isGranted(bossPickKey(view.character.id, src.bossId)) && !cs.isGranted(offer)) cs.markGranted(offer);
-    // Thanh tẩy boss mở vùng kế tiếp (cổng làng sáng lên).
+    // US-M4X-02: thanh tẩy boss chỉ đặt cổng vùng kế "chờ mở"; mở vĩnh viễn khi bé tới lối thoát + xác nhận rời (region.leave).
     const next = content.regions.find((r) => r.index === region.index + 1);
     if (next && !cs.character.unlockedRegions.includes(next.id)) {
-      cs.patchCharacter({ unlockedRegions: [...cs.character.unlockedRegions, next.id] });
-      unlockedRegion = next.id;
+      cs.setFlags([regionGateFlag(next.id)]);
+      pendingRegion = next.id;
     }
   } else if (src.kind === 'story') {
     const q = content.storyById.get(src.storyId);
@@ -299,6 +300,6 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     items,
     stacks: stackList,
     summary,
-    unlockedRegion,
+    pendingRegion,
   });
 };

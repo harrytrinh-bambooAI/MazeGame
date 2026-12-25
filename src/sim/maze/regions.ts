@@ -370,3 +370,230 @@ registerMazeDecorator('sun_moon_castle', (ctx) => {
     taken.add(b);
   }
 });
+
+/** Mỏ: máy khoan địa danh 3×2 ô, đúng 1 máy / nhánh lớn (US-M4MINE-07, PD-420: màu mắt + biểu tượng riêng mỗi nhánh).
+ *  Chỉ trang trí (`deco`, không đặc, không chặn đường) — KHÔNG dùng rng và trả lại ô `used` để không đổi thứ tự RNG/chỗ quái
+ *  (golden n=1 giữ nguyên). Nhánh = cụm ô lớn ngoài tuyến chính nối với nhau; "lớn" = ≥ DRILL_BRANCH_MIN ô (*), tối đa 4 nhánh. */
+export const DRILL_BRANCH_MIN = 3;
+export const DRILL_EYES = [
+  { eye: 'cyan', icon: 'circle' },
+  { eye: 'amber', icon: 'triangle' },
+  { eye: 'lime', icon: 'square' },
+  { eye: 'pink', icon: 'star' },
+] as const;
+
+/** Nhánh lớn của cây ô lớn: cụm ô ngoài tuyến chính (BFS theo `adj`), lọc cỡ ≥ min, lớn trước, tối đa `max`. Thuần (test được). */
+export function bigBranches(adj: readonly Set<number>[], onMain: ReadonlySet<number>, min = DRILL_BRANCH_MIN, max = DRILL_EYES.length): number[][] {
+  const seen = new Set<number>();
+  const out: number[][] = [];
+  for (let c = 0; c < adj.length; c++) {
+    if (onMain.has(c) || seen.has(c)) continue;
+    const comp: number[] = [];
+    const q = [c];
+    seen.add(c);
+    while (q.length) {
+      const x = q.shift()!;
+      comp.push(x);
+      for (const y of adj[x]!) if (!onMain.has(y) && !seen.has(y)) (seen.add(y), q.push(y));
+    }
+    if (comp.length >= min) out.push(comp);
+  }
+  return out.sort((a, b) => b.length - a.length || a[0]! - b[0]!).slice(0, max);
+}
+
+registerMazeDecorator('crystal_mine', (ctx) => {
+  if (ctx.inner < 3) return;
+  const fits = (x: number, y: number) => {
+    for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 3; dx++) if (ctx.grid.isSolid(x + dx, y + dy) || ctx.used.has(`${x + dx},${y + dy}`)) return false;
+    return true;
+  };
+  let k = 0;
+  for (const branch of bigBranches(ctx.adj, ctx.onMain)) {
+    // Ô sâu nhất trước (xa tuyến chính hơn → địa danh cuối nhánh); thứ tự xác định theo số hiệu ô.
+    const order = [...branch].sort((a, b) => ctx.adj[a]!.size - ctx.adj[b]!.size || a - b);
+    let spot: [number, number] | null = null;
+    for (const c of order) {
+      for (let y = 0; y + 2 <= ctx.inner && !spot; y++)
+        for (let x = 0; x + 3 <= ctx.inner && !spot; x++) if (fits(ctx.ox(c) + x, ctx.oy(c) + y)) spot = [ctx.ox(c) + x, ctx.oy(c) + y];
+      if (spot) break;
+    }
+    if (!spot) continue;
+    const { eye, icon } = DRILL_EYES[k]!;
+    ctx.add('deco', spot[0], spot[1], { data: { landmark: 'drill', branch: k, eye, icon, w: 3, h: 2, decor: 1 } });
+    ctx.used.delete(`${spot[0]},${spot[1]}`); // không giữ ô: quái/bẫy sau vẫn đặt như cũ (RNG không đổi)
+    k++;
+  }
+});
+
+/** Đầm: cọc đèn tín hiệu cam làm địa danh dẫn đường ban đêm (US-M4SWAMP-08, M4-REGIONS §3 "cọc ở góc").
+ *  Đặt ở góc ô lớn trên tuyến chính, cứ SIGNAL_EVERY ô một cọc (bắt đầu từ ô thứ 2), tối đa SIGNAL_MAX (*).
+ *  Chỉ trang trí (`deco`, không đặc): KHÔNG dùng rng và trả lại ô `used` → quái/bẫy/RNG như cũ. Đăng ký CUỐI cho mist_swamp. */
+export const SIGNAL_EVERY = 3;
+export const SIGNAL_MAX = 6;
+export { SIGNAL_RADIUS } from './decorate';
+
+registerMazeDecorator('mist_swamp', (ctx) => {
+  let k = 0;
+  for (let i = 1; i < ctx.mainPath.length - 1 && k < SIGNAL_MAX; i += SIGNAL_EVERY) {
+    const c = ctx.mainPath[i]!;
+    const e = ctx.inner - 1;
+    const corner = ([[0, 0], [e, 0], [0, e], [e, e]] as const)
+      .map(([x, y]) => [ctx.ox(c) + x, ctx.oy(c) + y] as const)
+      // Cọc đứng sát nước: góc còn ít nhất một cạnh là tường nước (ô gộp phòng có góc mở → bỏ qua góc đó).
+      .find(([x, y]) => !ctx.grid.isSolid(x, y) && !ctx.used.has(`${x},${y}`) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => ctx.grid.isSolid(x + dx!, y + dy!)));
+    if (!corner) continue;
+    ctx.add('deco', corner[0], corner[1], { data: { landmark: 'signal', n: k, decor: 1 } });
+    ctx.used.delete(`${corner[0]},${corner[1]}`); // không giữ ô: quái/bẫy sau vẫn đặt như cũ (RNG không đổi)
+    k++;
+  }
+});
+
+// ---------------------------------------------------------------- Đầm: mạng đèn mở cầu, cần gạt van (S3-c)
+// Đăng ký SAU cọc đèn tín hiệu: các bộ trang trí trước giữ nguyên RNG/vị trí; chỉ thêm vật mới (và gắn `opens` cho đèn có sẵn).
+// Thứ tự giành lối: đèn trụ nhiệm vụ (bắt buộc có) → mạng đèn xua sương → van.
+type Ctx = Parameters<Parameters<typeof registerMazeDecorator>[1]>[0];
+type Opening = Ctx['openings'][number];
+const cellAt = (ctx: Ctx, tx: number, ty: number) => Math.floor((tx - ctx.ox(0)) / ctx.cellSize) + Math.floor((ty - ctx.oy(0)) / ctx.cellSize) * ctx.cols;
+/** Ô lớn ngõ cụt phụ (không trên tuyến chính). */
+const isLeaf = (ctx: Ctx, c: number) => ctx.adj[c]!.size === 1 && !ctx.onMain.has(c);
+const free = (ctx: Ctx, o: Opening) => !o.tiles.some(([x, y]) => ctx.used.has(`${x},${y}`));
+/** Lối nối thuộc vòng (chặn vĩnh viễn vẫn tới được cả hai phía). */
+function onLoop(ctx: Ctx, o: Opening) {
+  const seen = new Set([o.a]);
+  const q = [o.a];
+  while (q.length) {
+    const c = q.pop()!;
+    for (const nb of ctx.adj[c]!) {
+      if ((c === o.a && nb === o.b) || (c === o.b && nb === o.a) || seen.has(nb)) continue;
+      seen.add(nb);
+      q.push(nb);
+    }
+  }
+  return seen.has(o.b);
+}
+/**
+ * Lối để chắn: vào ngõ cụt phụ còn trống (không việc bắt buộc) — ưu tiên ngõ có rương; `needChest` = chỉ ngõ có rương.
+ * `loops` = hết ngõ cụt thì lấy lối nối thuộc vòng (chặn không cắt đường nào).
+ */
+function pickOpening(ctx: Ctx, needChest: boolean, loops = false) {
+  const has = (c: number, f: (s: (typeof ctx.spawns)[number]) => boolean) => ctx.spawns.some((s) => cellAt(ctx, s.tx, s.ty) === c && f(s));
+  const ok = (c: number) => isLeaf(ctx, c) && !ctx.important.has(c) && !has(c, (s) => s.kind !== 'chest' && s.kind !== 'enemy' && !s.data?.decor);
+  const list = ctx.openings
+    .filter((o) => free(ctx, o))
+    .map((o) => {
+      const leaf = [o.a, o.b].find((c) => ok(c));
+      return leaf === undefined ? null : { o, leaf, from: leaf === o.a ? o.b : o.a, chest: has(leaf, (s) => s.kind === 'chest') };
+    })
+    .filter((x) => x !== null);
+  const best = list.find((x) => x.chest) ?? (needChest ? undefined : list[0]);
+  if (best || !loops) return best;
+  const o = ctx.openings.find((x) => free(ctx, x) && onLoop(ctx, x));
+  return o ? { o, leaf: o.b, from: o.a, chest: false } : undefined;
+}
+/**
+ * Ô trống trong ô lớn c, không có vật nào (kể cả cọc trang trí không giữ ô), cách vật khác ≥ 2 ô; cách vật nhiệm vụ (đèn trụ, ga, điểm…) ≥ 3 ô:
+ * bé/bot đứng sát đích (≤ 1,1 ô) bấm E không chạm cần (tầm E ~1,3 ô). Rương/cửa/lối thoát gần hơn cần thì E dành cho chúng (valve.ts).
+ */
+function quietTiles(ctx: Ctx, c: number) {
+  const busy = ctx.spawns.filter((s) => s.kind !== 'enemy' && s.kind !== 'mud' && s.kind !== 'fog' && s.kind !== 'hazard');
+  const far = (s: (typeof busy)[number]) => (s.questId ? 3 : 2);
+  return ctx.freeTiles(c).filter(([x, y]) => busy.every((s) => Math.max(Math.abs(s.tx - x), Math.abs(s.ty - y)) >= far(s)));
+}
+const nearestTo = (tiles: [number, number][], ref: [number, number][]) =>
+  [...tiles].sort((a, b) => Math.min(...ref.map(([x, y]) => Math.abs(a[0] - x) + Math.abs(a[1] - y))) - Math.min(...ref.map(([x, y]) => Math.abs(b[0] - x) + Math.abs(b[1] - y))))[0];
+
+/** US-M4SWAMP-22 (BUG-L4-06): Thắp sáng Rất khó — đèn trụ nhiệm vụ (data.net) là mạng đèn mở cầu ánh sáng; thắp đủ thì đường mở. */
+function questLightNet(ctx: Ctx) {
+  const byQuest = new Map<string, (typeof ctx.spawns)[number][]>();
+  for (const s of ctx.spawns) if (s.kind === 'light' && s.data?.net && s.questId) byQuest.set(s.questId, [...(byQuest.get(s.questId) ?? []), s]);
+  let n = 0;
+  for (const lights of byQuest.values()) {
+    const pick = pickOpening(ctx, false, true);
+    if (!pick) return;
+    const group = `lm${n++}`;
+    for (const [tx, ty] of pick.o.tiles) ctx.add('bgap', tx, ty, { data: { blocks: group, lamp: 1 } });
+    for (const l of lights) l.data = { ...l.data, opens: group };
+  }
+}
+
+/** US-M4SWAMP-04 (BUG-L4-01): mạng 2–3 đèn xua sương mở cầu ánh sáng vào ngõ cụt có rương. Đèn ở ô lớn không phải ngõ cụt, chặng ≤ chặng lối vào. */
+export const LAMP_NET_MIN = 2;
+export const LAMP_NET_MAX = 3;
+function lampNet(ctx: Ctx) {
+  const pick = pickOpening(ctx, true);
+  if (!pick) return;
+  const okCell = (c: number) => c !== pick.leaf && !isLeaf(ctx, c) && ctx.zone[c]! <= ctx.zone[pick.from]!;
+  const door = pick.o.tiles[0]!;
+  const dist = (s: { tx: number; ty: number }) => Math.abs(s.tx - door[0]) + Math.abs(s.ty - door[1]);
+  const lamps = ctx.spawns.filter((s) => s.kind === 'mlamp' && s.data?.opens === undefined && okCell(cellAt(ctx, s.tx, s.ty))).sort((a, b) => dist(a) - dist(b)).slice(0, LAMP_NET_MAX);
+  while (lamps.length < LAMP_NET_MIN) {
+    const cells = [];
+    for (let c = 0; c < ctx.cols * ctx.rows; c++) if (okCell(c) && !lamps.some((l) => cellAt(ctx, l.tx, l.ty) === c) && quietTiles(ctx, c).length) cells.push(c);
+    if (cells.length === 0) return;
+    const [tx, ty] = ctx.rng.pick(quietTiles(ctx, ctx.rng.pick(cells)));
+    lamps.push(ctx.add('mlamp', tx, ty, { data: { decor: 1 } }));
+  }
+  const group = 'ln0';
+  for (const [tx, ty] of pick.o.tiles) ctx.add('bgap', tx, ty, { data: { blocks: group, lamp: 1 } });
+  for (const l of lamps) l.data = { ...l.data, opens: group };
+}
+
+/** US-M4SWAMP-07 (PD-423): cần gạt van chắn ngõ cụt có rương (hết thì lối vòng); cần ở cả hai phía cửa → không bao giờ kẹt, mọi trạng thái đều có đường ra. */
+function valve(ctx: Ctx) {
+  const pick = pickOpening(ctx, true, true);
+  if (!pick) return;
+  const outer = nearestTo(quietTiles(ctx, pick.from), pick.o.tiles);
+  const inner = nearestTo(quietTiles(ctx, pick.leaf), pick.o.tiles);
+  if (!outer || !inner) return;
+  const group = 'vv0';
+  for (const [tx, ty] of pick.o.tiles) ctx.add('vgate', tx, ty, { data: { blocks: group } });
+  ctx.add('vlever', outer[0], outer[1], { data: { opens: group } });
+  ctx.add('vlever', inner[0], inner[1], { data: { group, inner: 1 } });
+}
+
+registerMazeDecorator('mist_swamp', (ctx) => {
+  questLightNet(ctx);
+  lampNet(ctx);
+  valve(ctx);
+});
+
+/** Thành Cổ (US-M4GEAR-06, AC-06-3): hộp + băng chuyền đè công tắc mở cửa ngõ cụt có rương. Cửa = lối nối vào ngõ cụt;
+ *  ở ô lớn phía trước: một hàng thẳng 5 ô trống = ô hộp chờ → 3 ô băng → công tắc sàn. Bé nhấn E đẩy hộp lên băng.
+ *  Tối đa 1 chỗ mỗi màn; đăng ký SAU mọi bộ trang trí Thành Cổ khác (RNG của chúng giữ nguyên). Không chặn lối chính. */
+registerMazeDecorator('gear_citadel', (ctx) => {
+  if (ctx.inner < 5) return;
+  const cellOf = (tx: number, ty: number) => Math.floor((tx - ctx.ox(0)) / ctx.cellSize) + Math.floor((ty - ctx.oy(0)) / ctx.cellSize) * ctx.cols;
+  const chestOf = (c: number) => ctx.spawns.find((s) => s.kind === 'chest' && cellOf(s.tx, s.ty) === c);
+  const otherStuff = (c: number) => ctx.spawns.some((s) => s.kind !== 'chest' && s.kind !== 'enemy' && cellOf(s.tx, s.ty) === c);
+  const free = (x: number, y: number) => !ctx.grid.isSolid(x, y) && !ctx.used.has(`${x},${y}`);
+  for (const o of ctx.openings) {
+    if (o.tiles.some(([x, y]) => ctx.used.has(`${x},${y}`))) continue;
+    const leaf = [o.a, o.b].find((c) => ctx.adj[c]!.size === 1 && !ctx.onMain.has(c) && !ctx.important.has(c) && chestOf(c) && !otherStuff(c));
+    if (leaf === undefined) continue;
+    const front = leaf === o.a ? o.b : o.a;
+    if (ctx.important.has(front) || front === ctx.start || front === ctx.exit) continue;
+    // Hàng/cột thẳng 5 ô trống trong ô phía trước (không đè lối nối vào ngõ cụt).
+    const lines: [number, number, number, number][] = [];
+    for (let k = 0; k < ctx.inner; k++) {
+      lines.push([ctx.ox(front), ctx.oy(front) + k, 1, 0], [ctx.ox(front) + k, ctx.oy(front), 0, 1]);
+    }
+    const okLines = lines.filter(([x, y, dx, dy]) => Array.from({ length: 5 }, (_, i) => i).every((i) => free(x + i * dx, y + i * dy)));
+    if (okLines.length === 0) continue;
+    const [x0, y0, ldx, ldy] = ctx.rng.pick(okLines);
+    const sign = ctx.rng.chance(0.5) ? 1 : -1;
+    const tiles = Array.from({ length: 5 }, (_, i) => [x0 + i * ldx, y0 + i * ldy] as [number, number]);
+    if (sign < 0) tiles.reverse();
+    const dx = ldx * sign;
+    const dy = ldy * sign;
+    const group = 'belt0';
+    ctx.add('crate', tiles[0]![0], tiles[0]![1], { data: { opens: group, dx, dy } });
+    for (let i = 1; i <= 3; i++) ctx.add('conveyor', tiles[i]![0], tiles[i]![1], { data: { dx, dy, decor: 1 } });
+    ctx.add('bplate', tiles[4]![0], tiles[4]![1], { data: { opens: group } });
+    for (const [tx, ty] of o.tiles) {
+      ctx.grid.set(tx, ty, Tile.Wall);
+      ctx.add('bdoor', tx, ty, { data: { blocks: group, decor: 1 } });
+    }
+    ctx.reserved.add(leaf);
+    return;
+  }
+});

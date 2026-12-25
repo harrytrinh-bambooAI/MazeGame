@@ -4,6 +4,7 @@ import { MOSS_BEAR } from './boss';
 import { bossArena } from './bossArenas';
 import { Bot } from './bot';
 import type { SimEvent } from './types';
+import { resolveLevel } from './resolveLevel';
 import { validateLevel } from './validate';
 import { World } from './world';
 
@@ -41,6 +42,27 @@ describe('Boss Gấu Rêu', () => {
     w.hero.pos = { x: exit.tx * 64 + 32, y: (exit.ty + 1) * 64 + 32 };
     w.step({ mx: 0, my: 0, attack: false, interact: true });
     expect(w.drainEvents().map((e) => e.type)).toContain('exitLocked');
+  });
+
+  it('TC-M4X-03-2: mê cung phụ không có boss → thoát chỉ phát exitReached, không bossDefeated (không có đường mở vùng kế)', () => {
+    for (const regionId of ['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle']) {
+      const lv = content.regionById.get(regionId)!.levelRange![0];
+      const r = resolveLevel(content, `gen:${regionId}:side1`, lv);
+      expect(r.level.spawns.some((s) => s.kind === 'boss'), regionId).toBe(false);
+      const w = new World(r.level, content, { seed: 'x', heroStats: baseStats(content.classes.get('guardian')!, content.progression, lv) });
+      expect(w.boss ?? null).toBeNull();
+      const exit = w.exits[0]!;
+      w.hero.pos = { x: exit.tx * 64 + 32, y: exit.ty * 64 + 32 };
+      w.hero.prev = { ...w.hero.pos };
+      const types: SimEvent['type'][] = [];
+      for (let i = 0; i < 5; i++) {
+        w.step({ mx: 0, my: 0, attack: false, interact: true });
+        types.push(...w.drainEvents().map((e) => e.type));
+      }
+      expect(types, regionId).toContain('exitReached');
+      expect(types).not.toContain('exitLocked');
+      expect(types).not.toContain('bossDefeated');
+    }
   });
 
   it.each(['a', 'b', 'c', 'd'])('bot biết né thắng được boss ở cấp 10 (seed %s), đủ 2 giai đoạn', (seed) => {

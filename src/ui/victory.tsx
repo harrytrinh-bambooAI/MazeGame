@@ -4,6 +4,8 @@ import type { App, RunSummary } from '@/app/App';
 import { titleOf } from '@/domain/character/collection';
 import { useKeyboardNav, useStore } from './hooks';
 import { FireflyCard } from './fireflyCard';
+import { TeamCardView } from './teamCard';
+import { replayRegionOf } from './replayRegion';
 import { BOSS_EMOJI, canvasToBlob, memoryFileName, renderMemoryCard, shareOrSave } from './memoryCard';
 import './wave1b.css';
 
@@ -21,6 +23,7 @@ export function Victory({ app }: { app: App }) {
   const [cardUrl, setCardUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [blob, setBlob] = useState<Blob | null>(null);
+  const [team, setTeam] = useState(false);
   if (!summary) return null;
   const ff = summary.fireflies;
   const village = () => {
@@ -29,7 +32,7 @@ export function Victory({ app }: { app: App }) {
   };
   const again = () => {
     app.restDismiss();
-    if (charId) void app.play(charId, app.newMazeId('forest'));
+    if (charId) void app.play(charId, app.newMazeId(replayRegionOf(app.content, levelId, app.character?.unlockedRegions ?? [])));
   };
   const makeCard = async () => {
     const c = app.character;
@@ -87,10 +90,14 @@ export function Victory({ app }: { app: App }) {
             {summary.bossId && (
               <button class="btn ghost vic-mini" data-nav data-testid="memory-btn" aria-label="Thẻ kỷ niệm" disabled={busy} onClick={() => void makeCard()}>📸</button>
             )}
+            {summary.team && (
+              <button class="btn ghost vic-mini" data-nav data-testid="victory-team" aria-label="Thẻ Đội" onClick={() => setTeam(true)}>🪪</button>
+            )}
             <button class="btn ghost vic-mini" data-nav data-testid="victory-switch" aria-label="Đổi người chơi" onClick={() => void app.switchPlayer()}>👥</button>
           </div>
         </div>
       </div>
+      {team && summary.team && <TeamCardView data={summary.team} stats onClose={() => setTeam(false)} />}
       {cardUrl && (
         <div class="mem-veil" data-testid="memory-preview" role="dialog" aria-label="Thẻ kỷ niệm">
           <img src={cardUrl} alt={`Thẻ kỷ niệm của ${c?.name ?? ''}${c ? (titleOf(c) ? ' ' + titleOf(c) : '') : ''}`} class="mem-img" />

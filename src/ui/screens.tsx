@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { ClassId } from '@/content';
 import type { CharacterRecord, Gender } from '@/domain/records';
@@ -17,6 +17,9 @@ import { ART_IDS, TutorialArt } from './tutorialArt';
 import { onTouchDetected, touchActive, windowAdvice } from '@/app/touch';
 import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
 import { bossQuestFor, missingPrereqs, openStory, storyDone } from '@/domain/story/story';
+import { regionLevelHint } from '@/domain/story/progress';
+import { bossRunId, veryHardLocked } from '@/domain/story/bossDifficulty';
+import { PACK_REVEAL_VARIANT, revealSteps } from '@/domain/character/packReveal';
 
 const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
   guardian: { blurb: 'Cận chiến, khiên chắc, đẩy lùi quái.', ready: true },
@@ -26,8 +29,10 @@ const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
 
 import { Splash } from './splash';
 import { Victory } from './victory';
+import { PartyEmote } from './partyEmote';
 import { RaceHub, RaceLayer } from './race';
 import { BossPick } from './bossPick';
+import { EndingOverlay } from './ending';
 import { ParentCorner } from './parentCorner';
 import { RestNudge } from './restNudge';
 import { FireflyTotal } from './fireflyCard';
@@ -54,6 +59,7 @@ export function Root({ app }: { app: App }) {
       {screen === 'journeys' && <JourneysOverlay app={app} />}
       {screen === 'help' && <HelpScreen app={app} />}
       {screen === 'station' && <StationScreen app={app} />}
+      <PartyEmote app={app} />
       <RaceLayer app={app} />
       <RestNudge app={app} />
       <BossPick app={app} />
@@ -66,6 +72,9 @@ export function Root({ app }: { app: App }) {
       <CheatConsole app={app} />
       {import.meta.env.DEV && <DebugChip app={app} />}
       <Toasts app={app} />
+      <SetWarning app={app} />
+      <PackRevealOverlay app={app} />
+      <EndingOverlay app={app} />
       <SaveBanner app={app} />
       <IosInstallSheet />
       {splash && <Splash app={app} />}
@@ -118,21 +127,74 @@ function JourneysOverlay({ app }: { app: App }) {
   return <Journeys app={app} character={c} onBack={back} />;
 }
 
+/** US-UI-07: thẻ luật có tranh (cùng tranh với thẻ hướng dẫn) — mở lại thẻ lớn để xem/nghe. */
+const HELP_PICS = ART_IDS.filter((id) => !!TUTORIALS[id]);
+
+function HelpGallery({ app }: { app: App }) {
+  const open = useStore(app.store, (s) => s.tutorial);
+  const last = useRef<string | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  // Đóng thẻ lớn → trả focus về đúng thẻ vừa mở (bàn phím đi tiếp được, Esc vẫn về).
+  useEffect(() => {
+    if (open || !last.current) return;
+    root.current?.querySelector<HTMLElement>(`[data-pic="${last.current}"]`)?.focus();
+  }, [open]);
+  return (
+    <div class="help-gallery rm" ref={root} data-testid="help-gallery">
+      {HELP_PICS.map((id) => (
+        <button
+          key={id}
+          type="button"
+          class="help-pic"
+          data-nav
+          data-pic={id}
+          data-testid="help-pic"
+          aria-label={TUTORIALS[id]!.title}
+          onClick={() => {
+            last.current = id;
+            app.replayTutorial(id);
+          }}
+        >
+          <span class="help-pic-art" aria-hidden="true">
+            <TutorialArt id={id} touch={false} />
+          </span>
+          <span class="help-pic-title">{TUTORIALS[id]!.title}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function HelpTabs({ pics, setPics }: { pics: boolean; setPics: (v: boolean) => void }) {
+  return (
+    <div class="row help-tabs" role="tablist">
+      <button type="button" role="tab" class={`chip ${pics ? '' : 'selected'}`} aria-selected={!pics} data-nav data-testid="help-tab-rules" onClick={() => setPics(false)}>
+        📜 Luật
+      </button>
+      <button type="button" role="tab" class={`chip ${pics ? 'selected' : ''}`} aria-selected={pics} data-nav data-testid="help-tab-pics" onClick={() => setPics(true)}>
+        🖼️ Tranh
+      </button>
+    </div>
+  );
+}
+
 function HelpScreen({ app }: { app: App }) {
   const back = useCallback(() => app.backToVillageOr('title'), [app]);
   const ref = useKeyboardNav(back);
   const phone = usePhoneLand();
+  const [pics, setPics] = useState(false);
   if (phone)
     return (
       <div class="overlay center dim" ref={ref}>
         <div class="panel wide help-phone">
           <div class="help-bar">
             <h2>❓ Cẩm nang</h2>
-            <button class="btn primary" data-nav data-autofocus onClick={back}>
+            <HelpTabs pics={pics} setPics={setPics} />
+            <button class="btn primary" data-nav data-autofocus data-testid="help-done" onClick={back}>
               Đã hiểu
             </button>
           </div>
-          <div class="help-tiles">
+          {pics ? <HelpGallery app={app} /> : <div class="help-tiles">
             <section>
               <h3>🕹 Điều khiển</h3>
               <p>Cần ảo bên trái để đi. Nút to để đánh. Nút nhỏ: kỹ năng, nói chuyện, bình máu, gợi ý.</p>
@@ -151,7 +213,7 @@ function HelpScreen({ app }: { app: App }) {
               <h3>🎒 Đồ đạc</h3>
               <p>Đồ rơi tự vào balo. Cửa hàng đổi hàng mỗi lần mở — ghim 📌 món muốn mua. Lạc đường? Bấm nút gợi ý 💡.</p>
             </section>
-          </div>
+          </div>}
         </div>
       </div>
     );
@@ -160,7 +222,8 @@ function HelpScreen({ app }: { app: App }) {
       <div class="panel wide">
         <div class="eyebrow">Kỹ sư Lan · Hướng dẫn</div>
         <h2>Cẩm nang Đội Thám Hiểm</h2>
-        <div class="settings-grid">
+        <HelpTabs pics={pics} setPics={setPics} />
+        {pics ? <HelpGallery app={app} /> : <div class="settings-grid">
           <section>
             <h3>Điều khiển</h3>
             <Help />
@@ -173,8 +236,8 @@ function HelpScreen({ app }: { app: App }) {
             <h3>Đồ đạc</h3>
             <p class="muted">Đồ rơi tự vào balo (Tab). Đồ hiếm luôn được giữ. Cửa hàng đổi hàng mỗi lần mở — ghim món muốn tích góp. Bấm G khi lạc để xem gợi ý.</p>
           </section>
-        </div>
-        <button class="btn primary" data-nav onClick={back}>
+        </div>}
+        <button class="btn primary" data-nav data-testid="help-done" onClick={back}>
           Đã hiểu
         </button>
       </div>
@@ -195,9 +258,12 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
   const region = regions.find((r) => r.id === picked) ?? regions[regions.length - 1] ?? app.content.regionById.get('forest')!;
   const nextRegion = app.content.regions.find((r) => r.index === region.index + 1);
   const bossLevel = Math.max(1, (region.levelRange?.[1] ?? 10) - 2);
+  // US-M4X-05: cấp vùng chỉ là gợi ý — không khóa nút vào mê cung.
+  const hint = regionLevelHint(region, character.level);
   // Trận boss là mốc cốt truyện: phải xong các nhiệm vụ dẫn tới hang (nhân vật đã thanh tẩy rồi thì luôn vào lại được).
   const bossQuest = bossQuestFor(app.content, region.id);
   const bossBlock = bossQuest && !character.flags[`boss:${region.bossId}`] ? missingPrereqs(app.content, character, bossQuest)[0] : undefined;
+  const vhLocked = diff === 'very_hard' && veryHardLocked(app.content, character.flags, region.id);
   useEffect(() => {
     void app.service.openCharacter(character.id).then(() => setActive(!!app.activeMaze(character.id)));
   }, [app, character.id]);
@@ -280,7 +346,13 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
           <span class="grow">
             <b>{region.name} · Mê cung mới</b>
             <small>
-              Bố cục ngẫu nhiên · 1–2 nhiệm vụ phụ · quái cấp {region.levelRange?.[0]}–{region.levelRange?.[1]}
+              {hint && (
+                <span class={`level-hint${hint.below ? ' below' : ''}`} data-testid="journey-level-hint">
+                  ⭐ Gợi ý cấp {hint.range}
+                  {hint.below ? ' · hơi khó, vẫn vào được' : ''}
+                </span>
+              )}
+              {' · '}Bố cục ngẫu nhiên · 1–2 nhiệm vụ phụ
               {region.blurb ? ` · ${region.blurb}` : ''}
             </small>
           </span>
@@ -296,7 +368,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
           </button>
         )}
         {region.bossId && (
-          <button class="card-btn" data-nav data-testid="journey-boss" disabled={!!bossBlock} onClick={() => void app.play(character.id, `boss:${region.id}${diff !== 'medium' ? `|d=${diff}` : ''}`)}>
+          <button class={`card-btn${vhLocked ? ' vh-locked' : ''}`} data-nav data-testid="journey-boss" disabled={!!bossBlock} onClick={() => void app.play(character.id, bossRunId(app.content, character.flags, region.id, diff))}>
             <span class="grow">
               <b>
                 {region.lairName} · Boss {region.bossName}
@@ -313,6 +385,11 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
                       : `Thanh tẩy ${region.bossName} để thắp sáng Đèn Trụ cuối cùng`
                   : `Khuyên cấp ${bossLevel} trở lên (bạn đang cấp ${character.level})`}
               </small>
+              {vhLocked && (
+                <small class="vh-lock" data-testid="journey-boss-vh-locked" title="Rất khó mở sau khi thanh tẩy Rồng — trận này chơi bản Khó">
+                  {phone ? '🔒 Rất khó: hạ Rồng trước' : '🔒 Rất khó mở sau khi thanh tẩy Rồng — trận này chơi bản Khó'}
+                </small>
+              )}
             </span>
             <span class="go">Vào ▶</span>
           </button>
@@ -920,6 +997,76 @@ function Toasts({ app }: { app: App }) {
           {t.text}
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Icon giáp vỡ (khiên có vết nứt) — không chỉ dựa vào màu đỏ (US-M4X-27). */
+function BrokenArmorIcon() {
+  return (
+    <svg class="set-warn-icon" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+      <path d="M16 3 L27 7 V15 C27 22 22 27 16 29 C10 27 5 22 5 15 V7 Z" fill="#3a0d06" stroke="#FFD23F" stroke-width="2.5" stroke-linejoin="round" />
+      <path d="M17 5 L13 13 L18 16 L12 26" fill="none" stroke="#FF4D2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  );
+}
+
+/** US-M4X-27 · PD-427: dải đỏ 1,5 s khi số món bộ rơi qua mốc 6→5 / 4→3 / 2→1; không chặn chạm (pointer-events: none). */
+function SetWarning({ app }: { app: App }) {
+  const warn = useStore(app.store, (s) => s.setWarn);
+  const rm = useStore(app.store, (s) => s.settings.reduceMotion);
+  if (!warn) return null;
+  return (
+    <div key={warn.id} class={`set-warn${rm ? ' still' : ''}`} role="status" aria-live="assertive" data-testid="set-warn">
+      {warn.drops.map((d) => (
+        <div key={d.setId} class="set-warn-row" data-testid={`set-warn-${d.setId}`}>
+          <BrokenArmorIcon />
+          <b>
+            {d.from}→{d.to}
+          </b>
+          <span>{d.name}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** US-M4X-32 · PD-428 (TẠM A): Lõi Lục Giác sáng → 6 mặt ráp lại → nở thành icon kỹ năng. Kịch bản lấy từ revealSteps (đổi phương án không sửa ở đây). */
+function PackRevealOverlay({ app }: { app: App }) {
+  const r = useStore(app.store, (s) => s.packReveal);
+  const rm = useStore(app.store, (s) => s.settings.reduceMotion);
+  if (!r) return null;
+  const steps = revealSteps(PACK_REVEAL_VARIANT, !!rm);
+  const anim = (at: number, ms: number) => (ms ? { animationDelay: `${at}ms`, animationDuration: `${ms}ms` } : { animation: 'none' });
+  const hex = (rad: number) => Array.from({ length: 6 }, (_, i) => [50 + rad * Math.cos(((i * 60 - 90) * Math.PI) / 180), 50 + rad * Math.sin(((i * 60 - 90) * Math.PI) / 180)] as const);
+  const p = hex(46);
+  return (
+    <div key={r.id} class={`pack-reveal${rm ? ' still' : ''}`} style={{ '--pr-color': r.color }} data-testid="pack-reveal" data-skill={r.skillId} role="status" onClick={() => app.closePackReveal(r.id)}>
+      <div class="pr-stage">
+        <svg class="pr-hex" viewBox="0 0 100 100" aria-hidden="true">
+          {steps.map((st, k) => {
+            if (st.part === 'core') return <circle key={k} class="pr-core" cx="50" cy="50" r="18" style={anim(st.at, st.ms)} />;
+            if (st.part === 'ring') return <circle key={k} class="pr-ring" cx="50" cy="50" r="44" style={anim(st.at, st.ms)} />;
+            if (st.part === 'face') {
+              const a = p[st.index!]!;
+              const b = p[(st.index! + 1) % 6]!;
+              return <polygon key={k} class="pr-face" points={`50,50 ${a[0]},${a[1]} ${b[0]},${b[1]}`} style={{ ...anim(st.at, st.ms), '--pr-dx': `${(a[0] + b[0] - 100) / 2}px`, '--pr-dy': `${(a[1] + b[1] - 100) / 2}px` }} />;
+            }
+            return null;
+          })}
+          <polygon class="pr-frame" points={p.map(([x, y]) => `${x},${y}`).join(' ')} />
+        </svg>
+        {steps
+          .filter((st) => st.part === 'icon')
+          .map((st, k) => (
+            <div key={k} class="pr-icon" style={anim(st.at, st.ms)} data-testid="pack-reveal-icon">
+              <Icon atlas="icons_skills" frame={r.skillId} size={72} />
+            </div>
+          ))}
+      </div>
+      <button class="pr-skip" aria-label="Bỏ qua" data-testid="pack-reveal-skip" onClick={(e) => (e.stopPropagation(), app.closePackReveal(r.id))}>
+        ⏭
+      </button>
     </div>
   );
 }

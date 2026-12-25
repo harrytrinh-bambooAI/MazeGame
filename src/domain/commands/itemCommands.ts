@@ -4,7 +4,7 @@ import { autosellVerdict, validatePolicy } from '../autosell/autosell';
 import { useKey } from '../inventory/keys';
 import { sellInto } from '../inventory/selling';
 import { canEquip, equipResult, equippedIds } from '../items/equipment';
-import { itemName, rarityTier, sellPrice } from '../items/items';
+import { isQuestItem, itemName, QUEST_ITEM_REASON, rarityTier, sellPrice } from '../items/items';
 import type { AutoSellPolicy, ItemRecord } from '../records';
 import { ChangeSet } from './changeset';
 import { fail, type BaseCommand, type CommandHandler } from './types';
@@ -118,6 +118,7 @@ export const sellItems: CommandHandler<SellCommand, SellResult> = (view, cmd, ct
     if (worn.has(id)) return fail('EQUIPPED', `${itemName(ctx.content, it)} đang được mặc — hãy tháo ra trước.`);
     if (it.locked) return fail('LOCKED', `${itemName(ctx.content, it)} đã khóa — hãy mở khóa trước.`);
     if (it.slot === 'pet') return fail('FORBIDDEN', 'Không bán bạn đồng hành.');
+    if (isQuestItem(ctx.content, it)) return fail('QUEST_ITEM', `${QUEST_ITEM_REASON} — ${itemName(ctx.content, it)} không bán được.`);
     if ((rarityTier(ctx.content, it.rarity) >= 2 || it.favorite) && !cmd.confirm)
       return fail('NEEDS_CONFIRM', `${itemName(ctx.content, it)} là đồ hiếm/ưa thích — cần xác nhận để bán.`);
     const sale = sellInto(cs, ctx, it, sellPrice(ctx.content, it), false);
@@ -208,6 +209,7 @@ export const useConsumable: CommandHandler<UseConsumableCommand, { consumableId:
 ) => {
   const def = ctx.content.consumables.get(cmd.consumableId);
   if (!def) return fail('BAD_REQUEST', 'Vật phẩm lạ.');
+  if (def.quest) return fail('QUEST_ITEM', `${QUEST_ITEM_REASON} — ${def.name} để dành cho nhiệm vụ.`);
   const cs = new ChangeSet(view, ctx);
   if (!cs.takeStack(useKey(def.id), 1)) return fail('NOT_ENOUGH', `Hết ${def.name}.`);
   return cs.ok('USE', { consumableId: def.id, effect: def.effect, left: cs.stackQty(useKey(def.id)) });

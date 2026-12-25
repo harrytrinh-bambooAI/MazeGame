@@ -1,7 +1,7 @@
 {
   "name": "maze-game",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "boundaries": "node tools/check-boundaries.mjs",
+    "golden:update-m4": "node tools/golden-update-m4.mjs",
     "content:validate": "vitest run src/content",
     "e2e": "playwright test",
     "release:check": "node tools/release-check.mjs",

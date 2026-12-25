@@ -6,14 +6,15 @@ import { ALL_TUTORIALS, waitForMaze } from './helpers';
 // chỉ bằng chạm. Ảnh chụp ở test-results-touch/*.png để xem bố cục.
 
 mkdirSync('test-results-touch', { recursive: true }); // playwright dọn test-results/ mỗi lần chạy nên ảnh để thư mục riêng
-const BASE = 'http://localhost:5199';
+// baseURL lấy từ config đang chạy (đổi cổng bằng PW_PORT, xem Docs/qa/README.md); context tự tạo không kế thừa `use`.
+const BASE = () => test.info().project.use.baseURL;
 const { defaultBrowserType: _d, ...IPAD } = devices['iPad (gen 7) landscape']!;
 void _d;
 
 async function touchPage(browser: Browser, viewport: { width: number; height: number }, opts: { tutorials?: boolean; mobile?: boolean } = {}) {
   const ctx = await browser.newContext({
     ...IPAD,
-    baseURL: BASE,
+    baseURL: BASE(),
     viewport,
     screen: viewport,
     isMobile: opts.mobile ?? true,
@@ -451,6 +452,34 @@ for (const ph of PHONES) {
   });
 }
 
+for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
+  test(`TOUCH · BUG-J-01 ${vp.width}x${vp.height}: đặt ngón trên bản đồ nhỏ rồi kéo → bé đi, không mở bản đồ lớn; chạm ngắn vẫn mở`, async ({ browser }) => {
+    const { ctx, page, errors } = await touchPage(browser, vp);
+    await createByTouch(page);
+    await expect(page.getByTestId('touch-controls')).toBeVisible();
+    await page.waitForTimeout(600);
+    const m = await center(page, 'touch-map');
+    const cdp = await ctx.newCDPSession(page);
+    const f = new Fingers(cdp);
+    const before = await page.evaluate(() => window.__mca!.maze()!.world.hero.pos);
+    await f.down(1, m.x, m.y);
+    for (let i = 1; i <= 5; i++) await f.move(1, m.x + i * 12, m.y);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.__mca!.hud()!.mapOpen)).toBe(false);
+    const after = await page.evaluate(() => window.__mca!.maze()!.world.hero.pos);
+    await f.up(1);
+    expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(10);
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => window.__mca!.hud()!.mapOpen)).toBe(false);
+    await page.screenshot({ path: `test-results-touch/j01-drag-on-map-${vp.width}x${vp.height}.png` });
+    // Chạm ngắn (không kéo) vẫn mở bản đồ lớn.
+    await page.getByTestId('touch-map').tap();
+    expect(await page.evaluate(() => window.__mca!.hud()!.mapOpen)).toBe(true);
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
+}
+
 test('TOUCH · đổi cỡ màn (điện thoại → tablet → điện thoại): HUD dựng lại theo khung mới, không lỗi', async ({ browser }) => {
   const { ctx, page, errors } = await touchPage(browser, { width: 844, height: 390 });
   await createByTouch(page);
@@ -473,7 +502,7 @@ test('TOUCH · đổi cỡ màn (điện thoại → tablet → điện thoại)
 });
 
 test('TOUCH · D9 điện thoại dpr 3: canvas không vượt trần điểm ảnh, khung hình ổn', async ({ browser }) => {
-  const ctx = await browser.newContext({ ...IPAD, baseURL: BASE, viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  const ctx = await browser.newContext({ ...IPAD, baseURL: BASE(), viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
   await ctx.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids })), ALL_TUTORIALS);
   const page = await ctx.newPage();
   await page.goto('/');

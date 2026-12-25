@@ -1,0 +1,14 @@
+Phân tích music-rerun-2 · Anna (QT-2) · 2026-12-14 · hook 17a621a (setMusicPhase tham số stage, sky)
+Tải khi bắt đầu: crossfade 4,48 (cuối 6,96); lớp gear 6,20; lớp castle 7,28 (đều < 10); lịch muộn 0 / 9 (tối đa 3 ms) / 0 ms.
+Lượt đầu (tải 9,82 → 15,55, bỏ làm bằng chứng chính): 70 lịch muộn, tối đa 129 ms; đoạn im y hệt lượt sạch → không do tải.
+== Thành Cổ crossfade ngày→đêm (gear_crossfade.*)
+ gọi night ở ctx 14,48 s, crossfade 8,0 s → kết thúc ctx 22,48 s (âm ghi ≈ 20,2 s).
+ trong crossfade: khoảng cách nốt lớn nhất 0,125 s (96 nốt) → không có lỗ lịch.
+ sau crossfade: khoảng cách nốt lớn nhất 0,334 s (= 2 bước 1/16 ở 90 BPM; arp 'x-x-' đặt nốt mỗi 2 bước, '-' là nốt kéo).
+ âm ghi: đoạn im 0,18–0,25 s lặp chu kỳ 5,33 s (= 2 ô nhịp 16 bước ở 90 BPM: 2 × 2,667 s) ở âm ghi 19,99 / 22,43 / 27,77 / 33,12 s…; hai lượt (tải cao và tải thấp) cho cùng vị trí → đặc tính bài, không phải rớt tiếng.
+ kết luận: nghỉ nhịp (nốt arp ngắn tắt trước nốt kế, cách 0,333 s), không rớt tiếng.
+== lớp boss GĐ (music() sau setMusicPhase('boss', 200, stage[, sky]))
+ gear GĐ1 layers [] · instruments kick,snare,hat,anvil,bass,brass,lead
+ gear GĐ2 layers [[guitar]] · + guitar
+ gear GĐ3 layers [[guitar],[strings,choir]] · + guitar,strings,choir
+ castle GĐ1 [] · GĐ2 day [[brass]] · GĐ2 night [[pad,bell]] · GĐ3 [[lead,brass]]

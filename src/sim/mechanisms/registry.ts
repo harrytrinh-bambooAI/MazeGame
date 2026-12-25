@@ -3,6 +3,7 @@
 import type { Hero } from '../hero';
 import type { Spawn } from '../level';
 import type { Vec } from '../grid';
+import type { HeroInput } from '../types';
 import type { World } from '../world';
 
 export interface MechGoal {
@@ -42,6 +43,13 @@ export interface MechanismInstance {
   onAnchor?(w: World, p: Vec): void;
   /** Anh hùng hồi sinh ở trạm / đứng dậy / nối lại. `h` vắng = cả đội (đặt lại màn). */
   onRespawn?(w: World, h?: Hero): void;
+  /**
+   * Cơ chế tự lái anh hùng `h` thay cho di chuyển/đánh thường trong bước này (xe mỏ tốc hành); true = đã xử lý.
+   * Chỉ màn có cơ chế này mới gọi → màn cũ không đổi một bit.
+   */
+  heroDrive?(w: World, h: Hero, input: HeroInput, dt: number): boolean;
+  /** Màn sáng toàn bộ (không sương tối), vd đường xe mỏ chạy nhanh cần thấy đá phía trước. */
+  lightAll?: boolean;
   snapshot?(): unknown;
   restore?(w: World, data: unknown): void;
 }

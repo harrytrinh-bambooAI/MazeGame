@@ -203,6 +203,66 @@ describe('khiên đặc biệt quái (M4)', () => {
     expect(g.hp).toBeLessThan(g.maxHp);
   });
 
+  // Lô 3 (AUTOMATION-PLAN): khiên Golem Khiên nhấc lên sau cú đập; Nấm Khiên Mũ (code: Nấm Chiến Giáp `nam_dam`).
+  it('TC-M4MINE-10-3: Golem Khiên húc xong nhấc khiên 1,5 s (đánh mặt trước trúng), hết 1,5 s khiên chặn lại', () => {
+    const w = yard('crystal_mine', 'ranger');
+    const g = place(w, 'golem_khien', 2);
+    g.freezeUntil = 0;
+    g.aggro = true;
+    run(w, 5000, STILL, () => g.state === 'recover');
+    expect(g.state).toBe('recover');
+    const t0 = w.time;
+    expect(g.shieldOpenUntil - t0).toBeGreaterThanOrEqual(1500 - 1000 / 60);
+    expect(g.shieldOpenUntil - t0).toBeLessThanOrEqual(1500);
+    const front = { x: g.pos.x + g.facing.x * 60, y: g.pos.y + g.facing.y * 60 };
+    expect(g.shieldBlocks(front, t0 + 1400)).toBe(false); // còn nhấc
+    expect(g.shieldBlocks(front, t0 + 1520)).toBe(true); // hạ khiên lại
+    // Đánh mặt trước ngay sau cú đập: trúng.
+    const hp = g.hp;
+    w.hitEnemy(g, 60, front, 0, 0);
+    expect(w.drainEvents().some((e) => e.type === 'blocked')).toBe(false);
+    expect(g.hp).toBeLessThan(hp);
+  });
+
+  it('TC-M4SWAMP-11-1: Nấm Khiên Mũ đối mặt Bé thì đòn phía trước bị chặn', () => {
+    const w = yard('mist_swamp', 'ranger');
+    const n = place(w, 'nam_dam', 3);
+    const hp = n.hp;
+    w.hitEnemy(n, 60, w.hero.pos, 0, 0);
+    expect(w.drainEvents().some((e) => e.type === 'blocked' && e.uid === n.uid)).toBe(true);
+    expect(n.hp).toBe(hp);
+  });
+
+  // AC-M4SWAMP-11-1 (PD-413: 0,7 s): viền lóe trắng suốt lúc báo trước húc.
+  it('TC-M4SWAMP-11-1: viền lóe trắng 0,7 s (±0,05) trước khi húc', () => {
+    const w = yard('mist_swamp', 'ranger');
+    const n = place(w, 'nam_dam', 2);
+    n.freezeUntil = 0;
+    n.aggro = true;
+    const evs = run(w, 5000, STILL, (es) => es.some((e) => e.type === 'enemyAttack' && e.uid === n.uid));
+    const tel = evs.find((e) => e.type === 'telegraph' && e.uid === n.uid) as Extract<SimEvent, { type: 'telegraph' }>;
+    expect(tel.durationMs).toBeGreaterThanOrEqual(650);
+    expect(tel.durationMs).toBeLessThanOrEqual(750);
+    const flash = evs.find((e) => e.type === 'enemyFx' && e.uid === n.uid && e.fx === 'shield_flash') as Extract<SimEvent, { type: 'enemyFx' }>;
+    expect(flash).toBeDefined();
+    expect(flash.ms).toBeGreaterThanOrEqual(650);
+    expect(flash.ms).toBeLessThanOrEqual(750);
+    expect(evs.some((e) => e.type === 'enemyAttack' && e.uid === n.uid)).toBe(true);
+  });
+
+  it('TC-M4SWAMP-11-2: đánh điểm sáng vàng sau lưng Nấm Khiên Mũ thì trúng (> 0), mặt trước = 0', () => {
+    const w = yard('mist_swamp', 'ranger');
+    const n = place(w, 'nam_dam', 3);
+    const hp = n.hp;
+    w.hitEnemy(n, 60, w.hero.pos, 0, 0); // mặt trước
+    expect(n.hp).toBe(hp);
+    const back = { x: n.pos.x - n.facing.x * 60, y: n.pos.y - n.facing.y * 60 };
+    w.hitEnemy(n, 60, back, 0, 0); // sau lưng
+    const hit = w.drainEvents().find((e) => e.type === 'enemyHit' && e.uid === n.uid) as Extract<SimEvent, { type: 'enemyHit' }>;
+    expect(hit.damage).toBeGreaterThan(0);
+    expect(n.hp).toBeLessThan(hp);
+  });
+
   it('Rùa Long: mai gương dội đạn về phía bắn, có vạch báo, chậm → bước ngang thì né được', () => {
     const w = yard('sun_moon_castle', 'ranger');
     const r = place(w, 'long_khien', 4);

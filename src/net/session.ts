@@ -65,6 +65,8 @@ export class LanSession {
   readonly conn: LanConnection;
   private listeners = new Set<() => void>();
   private myReady = false;
+  /** Máy này đang ẩn trang / bị đóng băng (gửi `pause` cho relay; nối lại thì gửi lại). */
+  private myPaused = false;
   /** Đang giữ kết nối xem sảnh (chưa vào phòng). */
   private browsing = false;
   hero: HeroProfile;
@@ -105,6 +107,12 @@ export class LanSession {
         this.dispatch({ type: 'localReady', on: this.myReady });
         this.sendApp(this.helloMsg());
         if (this.myReady) this.sendApp({ k: 'ready', on: true });
+        // Relay nhớ trạng thái tạm nghỉ của chỗ này; lệch với máy (vd. ẩn rồi hiện lại khi đang mất sóng) → gửi lại.
+        const relayPaused = m.t === 'joined' && m.members.some((x) => x.seat === m.seat && x.p === true);
+        if (relayPaused !== this.myPaused) {
+          this.conn.send({ t: 'pause', on: this.myPaused });
+          this.dispatch({ type: 'server', msg: { t: 'pause', seat: m.seat, on: this.myPaused } });
+        }
         // Nối lại giữa ván: xin host gửi lại trạng thái đầy đủ.
         if (m.t === 'joined' && m.locked && m.host !== m.seat) this.sendApp({ k: 'need' }, m.host);
       } else if (m.t === 'join' || (m.t === 'away' && !m.on && m.seat !== r.me)) {
@@ -118,13 +126,13 @@ export class LanSession {
       } else if (m.t === 'err') {
         if (r.phase === 'lobby' || r.phase === 'started') {
           // Nối lại mà phòng/chỗ không còn (hết ân hạn, relay khởi động lại) → đội đã nghỉ.
-          if (m.c === 'nocode') {
+          if (m.c === 'nocode' || m.c === 'ver') {
             this.forget();
             this.dispatch({ type: 'server', msg: { t: 'closed', why: 'gone' } });
           }
           return; // lỗi tốc độ/tin xấu trong phòng: bỏ qua
         }
-        if (m.c === 'nocode' || m.c === 'started') this.forget();
+        if (m.c === 'nocode' || m.c === 'started' || m.c === 'ver') this.forget();
         // Vào/nối lại không được: quay lại xem sảnh trên cùng kết nối.
         this.browsing = true;
         this.conn.send({ t: 'list' });
@@ -241,6 +249,31 @@ export class LanSession {
     if (summary) this.summary = summary;
     this.dispatch({ type: 'localHello', hero, sum: this.summary });
     this.sendApp(this.helloMsg());
+  }
+  /**
+   * Trang bị ẩn / sắp đóng băng (`on`) hoặc hiện lại. Báo relay (relay báo cả phòng); khi hiện lại thì kiểm kết nối ngay
+   * (Wi-Fi/iOS có thể đã cắt socket mà trình duyệt chưa báo) để nối lại sớm.
+   */
+  setPaused(on: boolean) {
+    if (this.myPaused !== on) {
+      this.myPaused = on;
+      if (this.room.me >= 0) {
+        this.conn.send({ t: 'pause', on });
+        this.dispatch({ type: 'server', msg: { t: 'pause', seat: this.room.me, on } });
+      }
+    }
+    if (!on) this.conn.kick();
+  }
+  get paused(): boolean {
+    return this.myPaused;
+  }
+  /** Có mạng lại (sự kiện `online`): thử nối lại ngay. */
+  kick() {
+    this.conn.kick();
+  }
+  /** Được chọn làm chủ phòng nhưng không dựng lại được ván: nhờ relay chọn bạn kế tiếp (không còn ai → đội nghỉ). */
+  decline() {
+    this.conn.send({ t: 'decline' });
   }
   emote(e: number) {
     this.sendApp({ k: 'emote', e });

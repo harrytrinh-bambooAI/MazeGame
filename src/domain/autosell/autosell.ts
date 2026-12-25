@@ -2,7 +2,7 @@
 import type { Content, RarityId } from '@/content';
 import type { AutoSellPolicy, CharacterRecord, ItemRecord } from '../records';
 import { equippedIds, equippedItems, improvesOver, shieldLocked } from '../items/equipment';
-import { rarityTier, sellPrice, usableByClass } from '../items/items';
+import { isQuestItem, rarityTier, sellPrice, usableByClass } from '../items/items';
 
 /** Lý do giữ — theo đúng thứ tự bảng 14.4, rồi tới các điều kiện 14.5. */
 export type KeepReason =
@@ -11,6 +11,7 @@ export type KeepReason =
   | 'rare' // tím, vàng, bạch kim
   | 'set' // thuộc bộ
   | 'pet'
+  | 'quest' // vật phẩm nhiệm vụ (US-M4X-15)
   | 'not_usable' // chưa đủ cấp hoặc nghề khác
   | 'active_source' // vừa mua / craft / thưởng nhiệm vụ / mua lại (tới khi người chơi đánh dấu "không cần")
   | 'no_comparison' // ô chưa lấp hoặc không có món dùng được để so
@@ -47,6 +48,7 @@ export function protection(
   if (item.state !== 'OWNED' || item.charId !== character.id) return 'not_owned';
   if (equippedIds(character).has(item.id)) return 'equipped';
   if (item.locked || item.favorite) return 'locked';
+  if (isQuestItem(content, item)) return 'quest';
   const t = content.itemTemplates.get(item.templateId);
   if (!t || !content.rarityById.has(item.rarity)) return 'unknown';
   if (rarityTier(content, item.rarity) > MAX_AUTOSELL_TIER) return 'rare';
@@ -112,6 +114,7 @@ export const KEEP_REASON_TEXT: Record<KeepReason, string> = {
   rare: 'Đồ hiếm luôn được giữ',
   set: 'Đồ bộ luôn được giữ',
   pet: 'Bạn đồng hành',
+  quest: 'Vật nhiệm vụ — không bán được',
   not_usable: 'Chưa đủ cấp hoặc của nghề khác — giữ để dùng sau',
   active_source: 'Đồ vừa mua / chế tạo / phần thưởng nhiệm vụ',
   no_comparison: 'Chưa có món để so sánh',

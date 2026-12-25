@@ -1,6 +1,6 @@
 // Sảnh chơi cùng (LAN): xem phòng đang mở, tạo phòng, nhập mã bằng bàn phím số, danh sách thành viên + sẵn sàng.
 // Icon trước, chữ ngắn; không có ô gõ chữ; không cuộn trên điện thoại ngang. Logic ở src/net (LanSession).
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
 import { defaultLanUrl, LanSession, type SavedSeat } from '@/net/session';
@@ -8,7 +8,9 @@ import type { HeroProfile, RoomCard, SeatSummary, StartInfo } from '@/net/protoc
 import { createPartyContext } from '@/party/context';
 import { baseOf, buildSummary } from '@/party/summary';
 import type { Member, RoomError } from '@/net/room';
-import { useStore } from './hooks';
+import { useKeyboardNav, useStore } from './hooks';
+import { TeamCardView } from './teamCard';
+import { teamCard } from '@/party/teamCard';
 import { Icon } from './icons';
 import { PartyGuide, partyGuideSeen } from './partyGuide';
 import './lobby.css';
@@ -32,6 +34,7 @@ const ERR_TEXT: Record<RoomError, string> = {
   tries: '⚠️ Thử lại sau',
   connect: '📡 Không nối được',
   grace: '📡 Mất kết nối',
+  ver: '🔄 Cần cập nhật',
 };
 
 function profileOf(c: CharacterRecord, hide: boolean): HeroProfile {
@@ -97,7 +100,7 @@ function RoomGrid({ rooms, onJoin }: { rooms: RoomCard[]; onJoin: (code: string)
       ) : (
         <div class="lb-grid">
           {shown.map((r) => (
-            <button key={r.code} class={`lb-card${r.full ? ' full' : ''}`} data-testid={`room-card-${r.code}`} disabled={r.full} onClick={() => onJoin(r.code)} aria-label={`Phòng ${r.code}`}>
+            <button data-nav key={r.code} class={`lb-card${r.full ? ' full' : ''}`} data-testid={`room-card-${r.code}`} disabled={r.full} onClick={() => onJoin(r.code)} aria-label={`Phòng ${r.code}`}>
               <Digits code={r.code} />
               <span class="lb-card-host">
                 {r.host ? <Portrait cls={r.host.cls} g={r.host.g} size={28} /> : <span>👤</span>}
@@ -111,13 +114,13 @@ function RoomGrid({ rooms, onJoin }: { rooms: RoomCard[]; onJoin: (code: string)
       )}
       {pages > 1 && (
         <div class="lb-pager">
-          <button class="lb-btn small" data-testid="rooms-prev" disabled={p === 0} onClick={() => setPage(p - 1)} aria-label="Trước">
+          <button data-nav class="lb-btn small" data-testid="rooms-prev" disabled={p === 0} onClick={() => setPage(p - 1)} aria-label="Trước">
             ◀
           </button>
           <span>
             {p + 1}/{pages}
           </span>
-          <button class="lb-btn small" data-testid="rooms-next" disabled={p >= pages - 1} onClick={() => setPage(p + 1)} aria-label="Sau">
+          <button data-nav class="lb-btn small" data-testid="rooms-next" disabled={p >= pages - 1} onClick={() => setPage(p + 1)} aria-label="Sau">
             ▶
           </button>
         </div>
@@ -133,23 +136,23 @@ function Keypad({ onJoin, onCancel }: { onJoin: (code: string) => void; onCancel
     <div class="lb-keypad-wrap" data-testid="keypad">
       <div class="lb-keypad-left">
         <Digits code={code} big />
-        <button class="lb-btn small" data-testid="key-cancel" onClick={onCancel} aria-label="Hủy">
+        <button data-nav class="lb-btn small" data-testid="key-cancel" onClick={onCancel} aria-label="Hủy">
           ⬅
         </button>
       </div>
       <div class="lb-keypad">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
-          <button key={d} class="lb-key" data-testid={`key-${d}`} onClick={() => press(d)}>
+          <button data-nav data-autofocus={d === '1' ? '' : undefined} key={d} class="lb-key" data-testid={`key-${d}`} onClick={() => press(d)}>
             {d}
           </button>
         ))}
-        <button class="lb-key" data-testid="key-back" onClick={() => setCode((c) => c.slice(0, -1))} aria-label="Xóa">
+        <button data-nav class="lb-key" data-testid="key-back" onClick={() => setCode((c) => c.slice(0, -1))} aria-label="Xóa">
           ⌫
         </button>
-        <button class="lb-key" data-testid="key-0" onClick={() => press('0')}>
+        <button data-nav class="lb-key" data-testid="key-0" onClick={() => press('0')}>
           0
         </button>
-        <button class="lb-key ok" data-testid="key-ok" disabled={code.length < 4} onClick={() => onJoin(code)} aria-label="Vào">
+        <button data-nav class="lb-key ok" data-testid="key-ok" disabled={code.length < 4} onClick={() => onJoin(code)} aria-label="Vào">
           ✅
         </button>
       </div>
@@ -194,6 +197,7 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
   const [sum, setSum] = useState<SeatSummary | undefined>();
   const [region, setRegion] = useState(initialRegion ?? 'forest');
   const [guide, setGuide] = useState(() => !partyGuideSeen());
+  const [team, setTeam] = useState(false);
   /** Đã giao phiên cho ván chơi (App giữ kết nối): rời sảnh không được ngắt nó. */
   const handedOff = useRef(false);
   const sref = useRef<LanSession | null>(null);
@@ -291,10 +295,39 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
   const inRoom = room.phase === 'lobby' || started;
   const partyMembers = started ? room.members.filter((m) => room.party.includes(m.seat)) : room.members;
 
+  // Bàn phím (UI-08): mở sảnh tự focus, ↑↓←→ chuyển nút, Esc = lùi một bước (đóng bàn phím số → rời phòng → đóng sảnh).
+  // Hàm Esc giữ cố định (ref) để hook không chạy lại mỗi lần vẽ (ping cập nhật liên tục) và cướp focus.
+  const escRef = useRef<() => void>(() => {});
+  escRef.current = () => {
+    if (guide) return setGuide(false);
+    if (keypad) return setKeypad(false);
+    leave();
+  };
+  const onEsc = useCallback(() => escRef.current(), []);
+  const navRef = useKeyboardNav(onEsc);
+  // Đổi bước (đang nối → xem phòng → trong phòng → bắt đầu / bàn phím số / đóng thẻ): focus nút chính của bước mới nếu focus đã rơi khỏi sảnh.
+  const stepKey = `${room.phase}|${keypad}|${s.canStart && !!sum}`;
+  const lastStep = useRef('');
+  /** Phần tử do sảnh tự focus gần nhất: bé đã tự chuyển focus đi chỗ khác thì đổi bước không cướp lại. */
+  const autoEl = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const root = navRef.current;
+    const first = lastStep.current === '';
+    const changed = lastStep.current !== stepKey;
+    lastStep.current = stepKey; // đổi bước lúc thẻ/hướng dẫn đang mở: không cướp focus khi đóng (thẻ tự trả focus về nút mở)
+    if (!root || guide || team) return;
+    const a = document.activeElement as HTMLElement | null;
+    const valid = !!a && a !== document.body && root.contains(a) && a.isConnected && !a.hasAttribute('disabled');
+    if (valid && (!changed || (!first && a !== autoEl.current))) return;
+    const t = root.querySelector<HTMLElement>('[data-autofocus]:not([disabled])') ?? root.querySelector<HTMLElement>('[data-nav]:not([disabled])');
+    t?.focus();
+    autoEl.current = t;
+  }, [stepKey, guide, team, !!toast]);
+
   return (
-    <div class="lobby" data-testid="lobby" data-phase={room.phase}>
+    <div class="lobby" data-testid="lobby" data-phase={room.phase} ref={navRef}>
       <div class="lb-top">
-        <button class="lb-btn icon" data-testid="lobby-leave" onClick={leave} aria-label="Rời">
+        <button data-nav class="lb-btn icon" data-testid="lobby-leave" onClick={leave} aria-label="Rời">
           ⬅
         </button>
         <ConnBadge s={s} />
@@ -307,21 +340,29 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
         {mine.length > 1 && room.phase === 'browsing' && (
           <span class="lb-chars">
             {mine.slice(0, 4).map((c) => (
-              <button key={c.id} class={`lb-btn icon${c.id === char?.id ? ' on' : ''}`} onClick={() => setCharId(c.id)} aria-label={c.name}>
+              <button data-nav key={c.id} class={`lb-btn icon${c.id === char?.id ? ' on' : ''}`} onClick={() => setCharId(c.id)} aria-label={c.name}>
                 <Portrait cls={c.classId} g={c.gender === 'female' ? 'f' : 'm'} size={30} />
               </button>
             ))}
           </span>
         )}
-        <button class="lb-btn icon" data-testid="lobby-guide" onClick={() => setGuide(true)} aria-label="Hướng dẫn" title="Hướng dẫn">
+        {inRoom && (
+          <button data-nav class="lb-btn icon" data-testid="lobby-team" onClick={() => setTeam(true)} aria-label="Thẻ Đội" title="Thẻ Đội">
+            🪪
+          </button>
+        )}
+        <button data-nav class="lb-btn icon" data-testid="lobby-guide" onClick={() => setGuide(true)} aria-label="Hướng dẫn" title="Hướng dẫn">
           ❓
         </button>
-        <button class={`lb-btn icon${hide ? ' on' : ''}`} data-testid="lobby-hidename" onClick={toggleHide} aria-pressed={hide} aria-label="Ẩn tên" title="Ẩn tên">
+        <button data-nav class={`lb-btn icon${hide ? ' on' : ''}`} data-testid="lobby-hidename" onClick={toggleHide} aria-pressed={hide} aria-label="Ẩn tên" title="Ẩn tên">
           🙈
         </button>
       </div>
 
       {guide && <PartyGuide onClose={() => setGuide(false)} />}
+      {team && inRoom && (
+        <TeamCardView data={teamCard(partyMembers.slice().sort((a, b) => a.seat - b.seat).map((m) => m.hero))} stats={false} onClose={() => setTeam(false)} />
+      )}
 
       {toast && (
         <div class="lb-toast" data-testid="lobby-error" role="status">
@@ -333,7 +374,7 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
         <div class="lb-center" data-testid="lobby-closed">
           <div class="lb-big">{room.closeReason === 'other' ? '📱↔📱' : '😴'}</div>
           <div class="lb-msg">{room.closeReason === 'other' ? 'Đã vào từ máy khác' : room.closeReason === 'host' ? 'Đội nghỉ rồi' : 'Mất kết nối'}</div>
-          <button class="lb-btn big" data-testid="lobby-closed-ok" onClick={() => s.leave(true)}>
+          <button data-nav data-autofocus class="lb-btn big" data-testid="lobby-closed-ok" onClick={() => s.leave(true)}>
             ✔
           </button>
         </div>
@@ -343,7 +384,7 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
         <div class="lb-center">
           <div class="lb-big">{s.connState === 'reconnecting' || s.connState === 'idle' ? '📡 ✖' : '⏳'}</div>
           {s.connState !== 'connecting' && (
-            <button class="lb-btn big" data-testid="lobby-retry" onClick={() => s.browse()}>
+            <button data-nav class="lb-btn big" data-testid="lobby-retry" onClick={() => s.browse()}>
               🔄
             </button>
           )}
@@ -353,23 +394,23 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
       {room.phase === 'browsing' && !keypad && (
         <div class="lb-browse">
           <div class="lb-actions">
-            <button class="lb-btn big primary" data-testid="lobby-create" onClick={() => s.create()}>
+            <button data-nav data-autofocus class="lb-btn big primary" data-testid="lobby-create" onClick={() => s.create()}>
               ➕ <span>Tạo phòng</span>
             </button>
             <span class="lb-hosthint" data-testid="lobby-host-hint" role="note" aria-label="Máy cắm sạc, ổn định nên làm chủ phòng">
               🖥📱 🔌
             </span>
-            <button class="lb-btn big" data-testid="lobby-enter-code" onClick={() => setKeypad(true)}>
+            <button data-nav class="lb-btn big" data-testid="lobby-enter-code" onClick={() => setKeypad(true)}>
               🔑 <span>Vào phòng</span>
             </button>
             {saved && (
               <div class="lb-rejoin" data-testid="lobby-rejoin-box">
-                <button class="lb-btn big warn" data-testid="lobby-rejoin" onClick={() => s.rejoinSaved()}>
+                <button data-nav class="lb-btn big warn" data-testid="lobby-rejoin" onClick={() => s.rejoinSaved()}>
                   ↩ <span>Về đội</span>
                   <Digits code={saved.code} />
                   <span class="lb-saved-icons">{savedPreview(saved)}</span>
                 </button>
-                <button class="lb-btn small" data-testid="lobby-giveup" onClick={() => (s.forget(), force((n) => n + 1))} aria-label="Bỏ">
+                <button data-nav class="lb-btn small" data-testid="lobby-giveup" onClick={() => (s.forget(), force((n) => n + 1))} aria-label="Bỏ">
                   ✖
                 </button>
               </div>
@@ -414,18 +455,18 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
               {regions.length > 1 && (
                 <span class="lb-regions" role="tablist">
                   {regions.map((r) => (
-                    <button key={r.id} class={`lb-btn icon${region === r.id ? ' on' : ''}`} data-testid={`lobby-region-${r.id}`} style={{ borderColor: r.gateColor }} onClick={() => setRegion(r.id)} aria-label={r.name} title={r.name}>
+                    <button data-nav key={r.id} class={`lb-btn icon${region === r.id ? ' on' : ''}`} data-testid={`lobby-region-${r.id}`} style={{ borderColor: r.gateColor }} onClick={() => setRegion(r.id)} aria-label={r.name} title={r.name}>
                       🗺
                     </button>
                   ))}
                 </span>
               )}
-              <button class="lb-btn big primary" data-testid="lobby-start" disabled={!s.canStart || !sum} onClick={() => void startParty()}>
+              <button data-nav class="lb-btn big primary" data-testid="lobby-start" data-autofocus disabled={!s.canStart || !sum} onClick={() => void startParty()}>
                 🚀 <span>Bắt đầu</span>
               </button>
             </>
           ) : (
-            <button class={`lb-btn big${me?.ready ? ' on' : ' primary'}`} data-testid="lobby-ready" aria-pressed={!!me?.ready} onClick={() => s.setReady(!me?.ready)}>
+            <button data-nav class={`lb-btn big${me?.ready ? ' on' : ' primary'}`} data-testid="lobby-ready" data-autofocus aria-pressed={!!me?.ready} onClick={() => s.setReady(!me?.ready)}>
               {me?.ready ? '✅' : '⏳'} <span>{me?.ready ? 'Sẵn sàng' : 'Bấm khi sẵn sàng'}</span>
             </button>
           )}

@@ -4,13 +4,15 @@ import { MAX_MEMBERS, parseAppMsg, type HeroProfile, type RoomCard, type SeatSum
 
 export type RoomPhase = 'idle' | 'connecting' | 'browsing' | 'lobby' | 'started' | 'closed';
 export type CloseReason = 'host' | 'other' | 'error' | 'left' | 'server';
-export type RoomError = 'full' | 'nocode' | 'started' | 'busy' | 'bad' | 'rate' | 'tries' | 'connect' | 'grace';
+export type RoomError = 'full' | 'nocode' | 'started' | 'busy' | 'bad' | 'rate' | 'tries' | 'connect' | 'grace' | 'ver';
 
 export interface Member {
   seat: number;
   hero: HeroProfile | null;
   ready: boolean;
   away: boolean;
+  /** Đang ẩn trang / bị đóng băng (tin `pause`). Chủ phòng tạm nghỉ → cả đội chờ. */
+  paused?: boolean;
   /** Tóm tắt nhân vật (chỉ host dùng để dựng chỗ trong sim). */
   sum?: SeatSummary;
 }
@@ -78,7 +80,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
     case 'joined': {
       const known = new Map(v.members.map((m) => [m.seat, m]));
       // Nối lại (rejoin): giữ hồ sơ/ready đã biết; vào mới: bắt đầu trống.
-      const members = sorted(msg.members.map((m) => ({ seat: m.seat, hero: known.get(m.seat)?.hero ?? null, ready: known.get(m.seat)?.ready ?? false, away: m.away })));
+      const members = sorted(msg.members.map((m) => ({ seat: m.seat, hero: known.get(m.seat)?.hero ?? null, ready: known.get(m.seat)?.ready ?? false, away: m.away, ...(m.p ? { paused: true } : {}) })));
       return { ...v, phase: msg.locked ? 'started' : 'lobby', code: msg.code, me: msg.seat, host: msg.host, members, locked: msg.locked, error: null, closeReason: null };
     }
     case 'join':
@@ -92,8 +94,13 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
     case 'away':
       // Mất sóng ở sảnh: bỏ "sẵn sàng" (về lại thì bấm lại) để mọi máy cùng thấy một trạng thái.
       return upd(v, msg.seat, (m) => ({ ...m, away: msg.on, ready: msg.on && v.phase === 'lobby' ? false : m.ready }));
+    case 'pause':
+      return upd(v, msg.seat, (m) => ({ ...m, paused: msg.on }));
     case 'hostLeft':
       return { ...v, phase: 'closed', closeReason: 'host' };
+    case 'host':
+      // Chuyển quyền chủ phòng giữa ván (relay chọn bạn còn nối có chỗ nhỏ nhất).
+      return v.phase === 'closed' ? v : { ...v, host: msg.seat };
     case 'closed':
       return v.phase === 'closed' ? v : { ...v, phase: 'closed', closeReason: msg.why === 'host' ? 'host' : msg.why === 'other' ? 'other' : 'server' };
     case 'err': {
@@ -122,6 +129,11 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
       }
     }
   }
+}
+
+/** Chủ phòng đang ẩn trang / bị đóng băng (cả đội chờ). */
+export function hostPaused(v: RoomView): boolean {
+  return v.members.some((m) => m.seat === v.host && m.paused === true);
 }
 
 /** Host chỉ được bắt đầu khi đủ ≥ 2 bạn, tất cả (trừ host) đã sẵn sàng và không ai đang mất sóng. */

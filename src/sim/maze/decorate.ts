@@ -45,6 +45,9 @@ export interface MazeCtx {
   hazardMul: number;
 }
 
+/** Đầm: bán kính sáng đèn tín hiệu cam (ô) — world.ts dùng làm nguồn sáng tĩnh (xuyên sương); để ở đây vì tệp này không kéo world (tránh vòng import). */
+export const SIGNAL_RADIUS = 2.5;
+
 export type MazeDecorator = (ctx: MazeCtx) => void;
 
 const DECORATORS = new Map<string, MazeDecorator[]>();

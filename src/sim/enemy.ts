@@ -266,8 +266,11 @@ export function dirTo(from: Vec, to: Vec): Vec {
   return { x: dx / len, y: dy / len };
 }
 
-/** Lao theo làn (Sói Thép Rêu; Tê Tê dùng với giáp). */
-function dashAttack(e: Enemy, w: World, dt: number, onRecover?: () => void) {
+/**
+ * Lao theo làn (Sói Thép Rêu; Tê Tê dùng với giáp). `canTrigger` (mặc định luôn đúng) cho hành vi vùng chặn bắt đầu báo trước
+ * (vd Khiên Bánh Răng chỉ húc khi bé ở trước mặt, lệch nhịp bẫy — `enemies/gear.ts`).
+ */
+export function dashAttack(e: Enemy, w: World, dt: number, onRecover?: () => void, canTrigger?: (h: Vec) => boolean) {
   const a = e.def.attack;
   if (e.state === 'telegraph') {
     if (w.time >= e.stateUntil) {
@@ -309,7 +312,9 @@ function dashAttack(e: Enemy, w: World, dt: number, onRecover?: () => void) {
   if (
     d <= a.triggerTiles * TILE &&
     w.time >= e.cooldownUntil &&
-    w.grid.clearPath(e.pos, h.pos, e.radius)
+    // Có `canTrigger`: bé đứng sát (chạm nhau) thì húc tại chỗ dù clearPath sai (góc tường) — tránh kẹt mãi trước khiên.
+    (w.grid.clearPath(e.pos, h.pos, e.radius) || (!!canTrigger && d <= e.radius + h.radius + 8)) &&
+    (!canTrigger || canTrigger(h.pos))
   ) {
     e.attackDir = dirTo(e.pos, h.pos);
     e.face(e.attackDir.x, e.attackDir.y);

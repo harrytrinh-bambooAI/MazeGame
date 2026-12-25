@@ -9,10 +9,15 @@ import { nameProblem, type NewCharacterInput } from '@/domain/character/characte
 import { accountSummary, type AccountSummary } from '@/domain/character/account';
 import type { RewardResult, RewardSource } from '@/domain/commands/rewardCommands';
 import type { CharacterRecord } from '@/domain/records';
+import { equipmentBonuses } from '@/domain/items/equipment';
+import { setDrops, SET_WARN_MS, type SetDrop } from '@/domain/items/setWarning';
+import { PACK_REVEAL_HOLD_MS, PACK_REVEAL_MS, packRevealFor, type PackReveal } from '@/domain/character/packReveal';
 import { encodeQuests, pickQuests } from '@/domain/quest/specs';
 import { isShortRun } from '@/domain/race';
+import { dropGatesOnStart, gatesToConfirm, type RunKind } from '@/domain/regionGate';
 import { storyMarkFlag } from '@/domain/commands/storyCommands';
 import { bossQuestFor, isBossOnly, missingPrereqs, nextMain, storyFlag, storyStatus } from '@/domain/story/story';
+import { canReplayEnding, endingWritesFlag, shouldPlayEnding, type EndingMode } from '@/domain/story/ending';
 import type { GameService } from '@/services/GameService';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { createStore, type Store } from './store';
@@ -27,6 +32,8 @@ import { fireflyCount, fireflyGoals, NO_FACTS, type FireflyResult, type RunFacts
 import { addPlay, BreakReminder } from './parentTime';
 import { bossPickKey, bossPickOptions, pendingBossPicks, type BossPickOption } from '@/domain/loot/bossPick';
 import type { PartyContext } from '@/party/context';
+import type { TeamCardData } from '@/party/teamCard';
+import { watchPageLifecycle } from '@/party/lifecycle';
 
 export type Screen = 'loading' | 'title' | 'playing' | 'paused' | 'victory' | 'base' | 'bag' | 'settings' | 'journeys' | 'help' | 'station';
 export type BaseTab = 'bag' | 'shop' | 'craft' | 'pet' | 'collection';
@@ -50,6 +57,8 @@ export interface RunSummary {
   /** Chuyến là trận boss đã thanh tẩy → thẻ kỷ niệm 📸. */
   bossId?: string;
   regionId?: string;
+  /** Chơi chung: Thẻ Đội của ván (US-PARTY-19). */
+  team?: TeamCardData;
 }
 
 /** Bảng "chọn 1 trong 3" thưởng boss đang mở. */
@@ -104,6 +113,12 @@ export interface AppState {
   restNudge: boolean;
   /** Vừa vào điểm an toàn (≈20 giây) — lúc đó lời mời "Về làng" bấm được. */
   restSafe: boolean;
+  /** US-M4X-27 · PD-427: dải đỏ khi số món bộ rơi qua mốc (hiện 1,5 s, không chặn thao tác). */
+  setWarn: { id: number; drops: SetDrop[] } | null;
+  /** US-M4X-32 · PD-428 (TẠM A): clip mở gói kỹ năng 0,8 s + icon Lõi Lục Giác; bỏ qua được. */
+  packReveal: ({ id: number } & PackReveal) | null;
+  /** US-M4X-33 · PD-455: cảnh kết thúc tuyến chính đang phát ('auto' = lần đầu sau Rồng → ghi `mainStoryDone`; 'replay' = Xem lại ở album). */
+  ending: { id: number; mode: EndingMode } | null;
 }
 
 export interface StoryDialogue {
@@ -143,6 +158,8 @@ export interface AppEvents extends Record<string, unknown> {
   cheat: { op: string; arg?: number | string };
   /** Tiếng báo cho giao diện DOM (AudioDirector phát lại bằng bộ âm hiệu ứng có sẵn). */
   uiSfx: { name: 'key' | 'chest' | 'win' | 'levelUp' | 'heal' | 'coin' };
+  /** US-VIS-05: bé vừa dùng vật phẩm có hiệu ứng trong mê cung (đèn lồng…) — MazeScene áp vào sim. */
+  consumableUsed: { consumableId: string; effect: { type: string; amount: number; durationMs?: number } };
 }
 
 let toastSeq = 1;
@@ -168,9 +185,15 @@ export class App {
   /** Nhật ký phiên chơi (NDJSON) — Docs/engineering/LOGGING.md. Dev: luôn bật; PROD: theo Cài đặt. */
   readonly logs: LogRuntime = createLogRuntime({ dev: !!import.meta.env.DEV, remote: !!import.meta.env.DEV && import.meta.env.MODE !== 'test' });
   private run: RunSummary | null = null;
+  /** US-M4X-02: cổng vùng chờ do boss của chính lượt đang chơi (ván chung / màn ngắn chỉ mở những cổng này). */
+  private runGates: string[] = [];
   private runStart = 0;
   /** Ván chơi chung (LAN) đang diễn ra; null = chơi một mình. MazeScene đọc để chọn chế độ host/client. */
   party: PartyContext | null = null;
+  /** Gỡ nghe vòng đời trang (ẩn/đóng băng) của ván chơi chung. */
+  private partyLife: (() => void) | null = null;
+  /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */
+  nextRunSeed: string | null = null;
 
   constructor(
     readonly service: GameService,
@@ -185,6 +208,8 @@ export class App {
       charId: null,
       levelId: null,
       toasts: [],
+      setWarn: null,
+      packReveal: null,
       summary: null,
       error: null,
       rev: 0,
@@ -204,6 +229,7 @@ export class App {
       bossPick: null,
       restNudge: false,
       restSafe: false,
+      ending: null,
     });
     this.logs.apply(this.store.get().settings.diagLog);
     this.instrumentLog();
@@ -233,6 +259,7 @@ export class App {
       if (e.type === 'domain' && e.event.type === 'character.unlock' && String(e.event['unlock']).startsWith('pack_')) {
         const key = { pack_1: 'K (Gói I — thay kỹ năng nhập môn)', pack_2: 'L (Gói II)', pack_3: 'Space (Gói III)' }[String(e.event['unlock'])] ?? '';
         this.toast(`Mở khóa kỹ năng phím ${key}!`, 'level');
+        this.revealPack(String(e.event['unlock']));
         setTimeout(() => this.character && this.bus.emit('characterChanged', this.character), 0); // nghi thức xong mà không lên cấp → cập nhật phím ngay
       }
       if (e.type === 'domain' && e.event.type === 'skill.upgraded' && Number(e.event['tier']) === 3) setTimeout(() => this.tutorial('runeSlot'), 400);
@@ -389,9 +416,15 @@ export class App {
     this.endParty();
     await this.service.openCharacter(charId);
     this.store.set({ inVillage: false });
+    const savedRun = !!this.activeMaze(charId);
     // Bắt đầu màn mới thì bỏ lượt dở cũ (người chơi đã chọn hành trình khác). Vào làng thì giữ lượt dở.
-    if (!resume && levelId !== 'village' && !isShortRun(levelId) && this.activeMaze(charId)) {
+    if (!resume && levelId !== 'village' && !isShortRun(levelId) && savedRun) {
       await this.service.dispatch({ type: 'maze.end', charId, requestId: newRequestId(), mazeKey: ACTIVE_MAZE });
+    }
+    // US-M4X-02: cờ cổng chờ gắn với lượt dở — chỉ bỏ khi lượt dở cũng bị bỏ (hoặc không có); màn ngắn giữ lượt dở → giữ cờ.
+    if (levelId !== 'village') {
+      this.runGates = [];
+      if (dropGatesOnStart(isShortRun(levelId) ? 'short' : 'solo', { resume: !!resume, savedRun })) await this.leaveRegion(charId, false);
     }
     const level = this.content.levels.get(levelId);
     this.run = { levelName: level?.name ?? 'Mê cung', timeMs: 0, exp: 0, gold: 0, defeated: 0, chests: 0, rescues: 0 };
@@ -406,8 +439,13 @@ export class App {
   async playParty(ctx: PartyContext, charId: string) {
     this.endParty();
     this.party = ctx;
+    const d = globalThis.document;
+    if (d && typeof window !== 'undefined') this.partyLife = watchPageLifecycle(ctx.session, d, window, () => d.hidden);
     await this.service.openCharacter(charId);
     this.store.set({ inVillage: false });
+    // US-M4X-02: ván chung không đụng lượt dở một mình → chỉ bỏ cờ chờ khi không có lượt dở.
+    this.runGates = [];
+    if (dropGatesOnStart('party', { resume: false, savedRun: !!this.activeMaze(charId) })) await this.leaveRegion(charId, false);
     const levelId = ctx.info.start.level;
     const level = this.content.levels.get(levelId);
     this.run = { levelName: level?.name ?? 'Mê cung', timeMs: 0, exp: 0, gold: 0, defeated: 0, chests: 0, rescues: 0 };
@@ -422,6 +460,8 @@ export class App {
   endParty() {
     const p = this.party;
     this.party = null;
+    this.partyLife?.();
+    this.partyLife = null;
     p?.close();
   }
 
@@ -429,12 +469,19 @@ export class App {
   async cmd<R = unknown>(type: string, params: Record<string, unknown> = {}): Promise<R | null> {
     const charId = this.store.get().charId;
     if (!charId) return null;
+    const gear = type === 'item.equip' || type === 'item.unequip';
+    const setsNow = () => {
+      const v = this.service.view(charId);
+      return v ? equipmentBonuses(this.content, v.character, v.items).sets : [];
+    };
+    const before = gear ? setsNow() : [];
     const out = await this.service.dispatch<R>({ type, charId, requestId: newRequestId(), ...params });
     if (!out.ok) {
       this.toast(out.error.message, 'warn');
       return null;
     }
     if (type === 'item.equip') this.coach.signal('equip');
+    if (gear) this.warnSetDrop(setDrops(before, setsNow()));
     this.bump();
     return out.value;
   }
@@ -658,6 +705,20 @@ export class App {
     return false;
   }
 
+  /** Vật phẩm dùng được ngay trong balo khi đang ở mê cung (hiệu ứng mê cung: đèn lồng). Bình máu dùng nút 🧪 riêng. */
+  canUseInMaze(consumableId: string): boolean {
+    const type = (this.content.consumables.get(consumableId)?.effect as { type?: string } | undefined)?.type;
+    return type === 'vision';
+  }
+
+  /** US-VIS-05: dùng vật phẩm có hiệu ứng mê cung từ balo — trừ 1 món rồi báo MazeScene áp hiệu ứng. */
+  async useInMaze(consumableId: string): Promise<boolean> {
+    const r = await this.cmd<{ effect: AppEvents['consumableUsed']['effect']; left: number }>('inventory.useConsumable', { consumableId });
+    if (!r) return false;
+    this.bus.emit('consumableUsed', { consumableId, effect: r.effect });
+    return true;
+  }
+
   closeBag() {
     if (this.store.get().screen !== 'bag') return;
     this.store.set({ screen: 'playing' });
@@ -745,7 +806,7 @@ export class App {
   /** Chờ hội thoại kết nhiệm vụ (nếu có) đóng rồi mới hiện bảng chọn — không chồng hai bảng. */
   private openBossPickWhenFree(src: { key: string; regionId: string; bossId: string }, delay: number, tries = 0) {
     setTimeout(() => {
-      if (this.store.get().dialogue && tries < 40) return this.openBossPickWhenFree(src, 700, tries + 1);
+      if ((this.store.get().dialogue || this.store.get().ending) && tries < 60) return this.openBossPickWhenFree(src, 700, tries + 1);
       this.openBossPick(src);
     }, delay);
   }
@@ -797,14 +858,22 @@ export class App {
     if (this.store.get().screen === 'playing') this.coach.start(true);
   }
 
+  /** US-UI-07: mở lại một thẻ hướng dẫn từ Cẩm nang (Kỹ sư Lan) — không kiểm "đã xem", không tạm dừng (Cẩm nang là màn DOM). */
+  replayTutorial(id: string) {
+    if (!TUTORIALS[id] || this.store.get().tutorial) return;
+    this.logs.log.event('ui.tutorialReplay', { id });
+    this.store.set({ tutorial: id });
+  }
+
   dismissTutorial() {
     const st = this.store.get();
     if (!st.tutorial) return;
+    const add = (ids: string[]) => (ids.includes(st.tutorial!) ? ids : [...ids, st.tutorial!]);
     // Ghi theo người chơi đang chơi (người mới vẫn được hướng dẫn); chưa chọn người chơi → ghi chung.
     if (st.charId) {
       const by = st.settings.tutorialSeenBy;
-      this.updateSettings({ tutorialSeenBy: { ...by, [st.charId]: [...(by[st.charId] ?? []), st.tutorial] } });
-    } else this.updateSettings({ tutorialSeen: [...st.settings.tutorialSeen, st.tutorial] });
+      this.updateSettings({ tutorialSeenBy: { ...by, [st.charId]: add(by[st.charId] ?? []) } });
+    } else this.updateSettings({ tutorialSeen: add(st.settings.tutorialSeen) });
     this.store.set({ tutorial: null });
     if (st.screen === 'playing') this.bus.emit('resume', undefined);
   }
@@ -1046,9 +1115,11 @@ export class App {
   async bossDefeated(src: { bossId: string; key: string; regionId: string; level: number; difficulty?: 'hard' | 'very_hard' }): Promise<RewardResult | null> {
     const r = await this.claim({ kind: 'boss', ...src });
     const charId = this.store.get().charId;
-    if (r?.unlockedRegion) {
-      const next = this.content.regionById.get(r.unlockedRegion);
-      if (next) this.toast(`Cổng ${next.name} đã mở! Về làng, đi qua cổng để lên đường.`, 'reward');
+    // US-M4X-02: cổng vùng kế chỉ mở khi bé tới lối thoát và rời mê cung (completeLevel → region.leave).
+    if (r?.pendingRegion) {
+      this.runGates.push(r.pendingRegion);
+      const next = this.content.regionById.get(r.pendingRegion);
+      if (next) this.toast(`🚪 Ra lối thoát để mở cổng ${next.name}!`, 'reward');
     }
     if (charId && src.bossId === 'moss_bear') {
       const out = await this.service.dispatch<{ alreadyUnlocked: boolean }>({ type: 'quest.workshopUnlock', charId, requestId: newRequestId() });
@@ -1106,8 +1177,14 @@ export class App {
   /** `facts` = số liệu chuyến (rương/hợp đồng/hạ gục) do MazeScene đọc từ world; vắng → chỉ đạt "tới lối ra" + "không ngã". */
   async completeLevel(facts: Omit<RunFacts, 'downs'> | RunFacts = NO_FACTS) {
     if (!this.run) return;
-    if (!this.party && !isShortRun(this.store.get().levelId)) await this.endMaze(); // chơi chung / màn ngắn không có lượt dở để xóa
+    const kind: RunKind = this.party ? 'party' : isShortRun(this.store.get().levelId) ? 'short' : 'solo';
+    if (this.party) this.run.team = this.party.teamCard();
+    if (kind === 'solo') await this.endMaze(); // chơi chung / màn ngắn không có lượt dở để xóa
     this.endParty();
+    const leaveId = this.store.get().charId;
+    // US-M4X-02: lượt một mình mở mọi cờ chờ của nó; ván chung / màn ngắn chỉ mở cổng do boss của chính ván (giữ cờ của lượt dở).
+    const gates = gatesToConfirm(kind, this.runGates);
+    if (leaveId && (gates === 'all' || gates.length > 0)) await this.leaveRegion(leaveId, true, gates === 'all' ? undefined : gates);
     this.run.timeMs = performance.now() - this.runStart;
     this.telemetry.endRun(true, this.run.timeMs);
     this.logs.log.event('lvl.exit', { result: 'complete', level: this.store.get().levelId, timeMs: Math.round(this.run.timeMs), exp: this.run.exp, gold: this.run.gold, defeated: this.run.defeated, chests: this.run.chests, rescues: this.run.rescues });
@@ -1132,7 +1209,20 @@ export class App {
     }
     await this.service.backupNow().catch(() => {});
     this.store.set({ screen: 'victory', summary: { ...this.run } });
+    // US-M4X-33: thanh tẩy Rồng + Đèn Trụ cuối → cảnh kết thúc tuyến chính (một lần; bảng thắng nằm dưới, hiện ra khi xong/bỏ qua).
+    if (this.character && !this.party && shouldPlayEnding(this.content, this.character.flags, levelId)) this.store.set({ ending: { id: toastSeq++, mode: 'auto' } });
     this.offerPendingBossPick(2000);
+  }
+
+  /** US-M4X-02: tới lối thoát + rời (confirm) → cổng vùng chờ mở thành vĩnh viễn; lượt mới không qua lối thoát → bỏ cờ chờ. */
+  private async leaveRegion(charId: string, confirm: boolean, only?: string[]) {
+    const out = await this.service.dispatch<{ unlocked: string[] }>({ type: 'region.leave', charId, requestId: newRequestId(), confirm, ...(only ? { only } : {}) });
+    if (!out.ok) return;
+    for (const id of out.value.unlocked) {
+      const next = this.content.regionById.get(id);
+      if (next) this.toast(`Cổng ${next.name} đã mở! Về làng, đi qua cổng để lên đường.`, 'reward');
+    }
+    if (out.value.unlocked.length > 0) this.emitCharacter();
   }
 
   /** Grant đã cấp (rương đã mở) — để vào lại màn thấy rương mở sẵn. */
@@ -1145,6 +1235,48 @@ export class App {
   emitCharacter() {
     const c = this.character;
     if (c) this.bus.emit('characterChanged', c);
+  }
+
+  /** Dải cảnh báo rơi mốc bộ (chỉ khi chính bé tháo/đổi đồ): tự tắt sau SET_WARN_MS, không chặn thao tác. */
+  warnSetDrop(drops: SetDrop[]) {
+    if (!drops.length) return;
+    const id = toastSeq++;
+    this.logs.log.event('ui.setWarn', { drops: drops.map((d) => `${d.setId} ${d.from}→${d.to}`) });
+    this.store.set({ setWarn: { id, drops } });
+    setTimeout(() => this.store.set((s) => (s.setWarn?.id === id ? { setWarn: null } : {})), SET_WARN_MS);
+  }
+
+  /** US-M4X-33: Xem lại cảnh kết thúc (album) — chỉ khi đã có `mainStoryDone`; không ghi gì thêm. */
+  replayEnding() {
+    if (!this.character || !canReplayEnding(this.character.flags)) return;
+    this.store.set({ ending: { id: toastSeq++, mode: 'replay' } });
+  }
+
+  /** US-M4X-33: cảnh kết thúc xong hoặc bé bấm Bỏ qua → lần đầu ghi cờ bền `mainStoryDone` (mở nội dung sau game). */
+  async finishEnding(id?: number) {
+    const e = this.store.get().ending;
+    if (!e || (id !== undefined && e.id !== id)) return;
+    this.store.set({ ending: null });
+    const charId = this.store.get().charId;
+    if (!endingWritesFlag(e.mode) || !charId) return;
+    const out = await this.service.dispatch({ type: 'story.ending', charId, requestId: newRequestId() });
+    if (out.ok) this.emitCharacter();
+    this.logs.log.event('ui.ending', { ok: out.ok });
+  }
+
+  /** US-M4X-32: phát clip mở gói (tự đóng sau clip + giữ icon; bấm/bỏ qua đóng sớm qua closePackReveal). */
+  revealPack(unlock: string) {
+    const c = this.character;
+    const r = c ? packRevealFor(this.content, c.classId, unlock) : null;
+    if (!r) return;
+    const id = toastSeq++;
+    this.logs.log.event('ui.packReveal', { skill: r.skillId, pack: r.pack });
+    this.store.set({ packReveal: { id, ...r } });
+    setTimeout(() => this.closePackReveal(id), PACK_REVEAL_MS + PACK_REVEAL_HOLD_MS);
+  }
+
+  closePackReveal(id?: number) {
+    this.store.set((s) => (s.packReveal && (id === undefined || s.packReveal.id === id) ? { packReveal: null } : {}));
   }
 
   toast(text: string, tone: Toast['tone'] = 'info') {

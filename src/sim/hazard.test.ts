@@ -2,6 +2,7 @@
 import { getContent } from '@/content';
 import { baseStats } from '@/domain/character/stats';
 import { resolveLevel } from './resolveLevel';
+import { validateLevel } from './validate';
 import { World } from './world';
 
 const content = getContent();
@@ -81,5 +82,38 @@ describe('cần gạt búa piston', () => {
       for (const e of w.drainEvents()) if (e.type === 'strike' && Math.hypot(e.x - (target.tx + 0.5) * 64, e.y - (target.ty + 0.5) * 64) < 10) strikes++;
     }
     expect(strikes).toBe(0);
+  });
+});
+
+// ---------------------------------------------------------------- Lô 2 tự động hoá (Docs/qa/AUTOMATION-PLAN.md) — Sven
+describe('bẫy đá rơi Mỏ Pha Lê · Lô 2', () => {
+  it('TC-M4MINE-05-3 chu kỳ cố định 4,0 s (3 lần liên tiếp); bé ngoài vòng không mất máu; validator đạt (luôn có đường vòng)', () => {
+    const seeds = ['hz', 'hz1', 'hz2', 'hz3', 'hz4', 'hz5'];
+    const seed = seeds.find((sd) => resolveLevel(content, `gen:crystal_mine:${sd}`, 11).level.spawns.some((s) => s.kind === 'hazard' && s.data?.variant === 'rockfall'))!;
+    const r = resolveLevel(content, `gen:crystal_mine:${seed}`, 11);
+    expect(validateLevel(r.level).errors).toEqual([]);
+    const target = r.level.spawns.find((s) => s.kind === 'hazard' && s.data?.variant === 'rockfall')!;
+    // Bẫy không đặt lên ô đặc (không chặn lối) — đường vòng/đi qua luôn còn.
+    expect(r.level.grid.isSolid(target.tx, target.ty)).toBe(false);
+    const w = new World(r.level, content, { seed: 's', heroStats: baseStats(content.classes.get('guardian')!, content.progression, 11) });
+    w.enemies.length = 0;
+    const tx = (target.tx + 0.5) * 64;
+    const ty = (target.ty + 0.5) * 64;
+    // Bé đứng ngoài vòng (2 ô) nhưng trong tầm kích hoạt bẫy.
+    const spot = ([[2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [-2, -2]] as const).find(([dx, dy]) => !w.grid.isSolid(target.tx + dx, target.ty + dy))!;
+    const strikes: number[] = [];
+    let hurt = false;
+    for (let i = 0; i < 60 * 17 && strikes.length < 4; i++) {
+      w.hero.pos = { x: tx + spot[0] * 64, y: ty + spot[1] * 64 };
+      w.step({ mx: 0, my: 0, attack: false, interact: false });
+      for (const e of w.drainEvents()) {
+        if (e.type === 'strike' && e.fx === 'rockfall' && Math.hypot(e.x - tx, e.y - ty) < 1) strikes.push(w.time);
+        if (e.type === 'heroHurt') hurt = true;
+      }
+    }
+    expect(strikes.length).toBe(4);
+    const gaps = strikes.slice(1).map((t, i) => t - strikes[i]!);
+    for (const g of gaps) expect(Math.abs(g - 4000)).toBeLessThanOrEqual(17); // lệch ≤ 1 khung hình
+    expect(hurt).toBe(false);
   });
 });

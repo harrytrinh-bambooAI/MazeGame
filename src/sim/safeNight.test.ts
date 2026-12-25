@@ -141,3 +141,58 @@ describe('ngày/đêm và tầm nhìn', () => {
     expect(night.vision.isVisible(n.pos.x, n.pos.y)).toBe(false);
   });
 });
+
+// BUG? SAFE-01 (§21.1) / AC-M4X-06-2: sim chưa có vùng bảo vệ quanh điểm an toàn — world.ts chỉ dùng `safes` cho hồi phục
+// và vùng sáng, quái vẫn đánh trúng bé đứng trên dấu và bé vẫn đánh ra quái ngoài. Gỡ `.fails` khi Dev thêm ranh giới.
+// BUG-A-08 / PD-469 (Mason 14/12): chặn đòn của bé trong dấu làm đổi 2 golden ĐÓNG BĂNG (forest-gen-guardian-script-turtle,
+// forest-gen-ranger-script-weak-death) → giữ hành vi cũ ở 0.4.0. Ca cuối cho thấy phương án thay AC "quái không vào được
+// vùng an toàn" cũng CHƯA đúng với sim hiện tại (sói rêu bước vào ô dấu).
+describe('Lô 1 · ranh giới vùng bảo vệ (SAFE-01)', () => {
+  const rows = ['##############', '#P....S.....X#', '##############'];
+  const stand = (w: World, tx: number) => {
+    w.hero.pos = { x: tx * TILE + TILE / 2, y: 1 * TILE + TILE / 2 };
+    w.hero.prev = { ...w.hero.pos };
+  };
+
+  it.fails('TC-VIL-04-2: quái đứng ngoài không đánh trúng bé đứng trong điểm an toàn (BUG? chưa có ranh giới)', () => {
+    const w = mk(rows);
+    stand(w, 6);
+    w.spawnEnemy('moss_wolf', 7, 1);
+    w.spawnEnemy('leaf_beetle', 9, 1);
+    const ev: SimEvent[] = [];
+    for (let i = 0; i < 60 * 8; i++) {
+      stand(w, 6);
+      w.step(NO_INPUT);
+      ev.push(...w.drainEvents());
+    }
+    expect(ev.filter((e) => e.type === 'heroHurt')).toEqual([]);
+  });
+
+  it.fails('TC-VIL-04-2: bé đứng trong điểm an toàn không đánh xuyên ra quái bên ngoài (BUG? chưa có ranh giới)', () => {
+    const w = mk(rows);
+    stand(w, 6);
+    w.spawnEnemy('moss_wolf', 7, 1);
+    const ev: SimEvent[] = [];
+    for (let i = 0; i < 60 * 4; i++) {
+      stand(w, 6);
+      w.step({ ...NO_INPUT, mx: i % 2 ? 0 : 1, attack: true });
+      ev.push(...w.drainEvents());
+    }
+    expect(ev.filter((e) => e.type === 'enemyHit')).toEqual([]);
+  });
+
+  it.fails('PD-469 phương án thay AC: quái không vào được ô dấu an toàn (BUG? sói rêu vẫn bước vào ô dấu)', () => {
+    const w = mk(rows);
+    stand(w, 6);
+    w.spawnEnemy('moss_wolf', 9, 1);
+    let inside = 0;
+    for (let i = 0; i < 60 * 8; i++) {
+      stand(w, 6);
+      w.step(NO_INPUT);
+      w.drainEvents();
+      const e = w.enemies[0]!;
+      if (Math.floor(e.pos.x / TILE) === 6 && Math.floor(e.pos.y / TILE) === 1) inside++;
+    }
+    expect(inside).toBe(0);
+  });
+});

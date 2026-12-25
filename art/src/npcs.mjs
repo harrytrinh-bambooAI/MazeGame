@@ -641,9 +641,72 @@ function bear(s) {
   return frameSvg(G(`scale(${k})`, legs, G(`translate(0,${f1(bob)})`, back, arm(-1, s.armL, B.body), body, arm(1, s.clip === 'talk' ? s.armR * 1.6 : 0, B.bodyD), head)), 84);
 }
 
+// Hiệp Sĩ Máy (dạng NPC làng, đã thanh tẩy — US-M4GEAR-19, PD-455): robot hiệp sĩ giáp ĐỒNG #D08A4E, khe mắt CYAN,
+// hai tay đặt trên chuôi kiếm CẮM ĐẤT trước mặt, áo choàng xanh thép, vai giáp nhọn. Ngầu kiểu mecha, không dễ thương.
+function knight(s) {
+  const B = { br: '#D08A4E', brD: '#8A5426', brHi: '#F0B27A', steel: '#5B6478', steelD: '#3E4656', steelHi: '#B4BDCF', cape: '#232A45', capeD: '#161B30', cyan: '#2DE2FF' };
+  const k = 1.08;
+  const bob = s.bob * 0.6;
+  const eye = s.clip === 'talk' ? [1, 0.75, 1, 0.85][s.i] : 0.65 + 0.35 * s.pulse;
+  const sway = [0, 3, 6, 3][s.i];
+  // Áo choàng phía sau (lay nhẹ theo khung).
+  const cape =
+    P(`M-84 -236 L84 -236 L${110 + sway} -30 L${60 + sway} -14 L0 -26 L${-60 - sway} -14 L${-110 - sway} -30 Z`, B.cape) +
+    P(`M0 -236 L84 -236 L${110 + sway} -30 L${60 + sway} -14 L0 -26 Z`, B.capeD, 0, ' opacity="0.8"');
+  // Chân giáp + ủng đồng.
+  const legs =
+    P('M-62 -92 L-18 -92 L-20 -22 L-60 -22 Z', B.steel) + P('M62 -92 L18 -92 L20 -22 L60 -22 Z', B.steelD) +
+    P('M-58 -78 L-22 -78 L-24 -54 L-56 -54 Z', B.br, 4) + P('M58 -78 L22 -78 L24 -54 L56 -54 Z', B.brD, 4) +
+    P('M-72 -26 L-12 -26 L-10 0 L-78 0 Z', B.br) + P('M72 -26 L12 -26 L10 0 L78 0 Z', B.brD);
+  // Thân: giáp ngực đồng, bánh răng ngực + lõi cyan, đai thắt lưng.
+  const gear = (cx, cy, r) =>
+    'M' + Array.from({ length: 16 }, (_, j) => {
+      const a = (j * Math.PI) / 8;
+      const rr = j % 2 ? r : r * 1.28;
+      return `${f1(cx + rr * Math.cos(a))} ${f1(cy + rr * Math.sin(a))}`;
+    }).join(' L') + ' Z';
+  const body =
+    P('M-88 -232 L88 -232 L96 -150 L70 -90 L-70 -90 L-96 -150 Z', B.br) +
+    P('M0 -232 L88 -232 L96 -150 L70 -90 L0 -90 Z', B.brD, 0, ' opacity="0.55"') +
+    L('M-70 -214 L-20 -222', B.brHi, 5) +
+    P(gear(0, -168, 26), B.brD, 4) +
+    glow(0, -168, 24 + 6 * eye, B.cyan, 0.35 + 0.35 * eye) +
+    P(hexD(0, -168, 14), B.cyan, 3.5) + P(hexD(0, -168, 6), '#FFFFFF', 0) +
+    P('M-74 -104 L74 -104 L70 -84 L-70 -84 Z', B.steelD, 4) + P('M-12 -106 L12 -106 L12 -82 L-12 -82 Z', B.br, 3);
+  // Vai giáp nhọn (đồng, viền sáng).
+  const pauldron = (sx) =>
+    P(`M${sx * 70} -250 L${sx * 128} -262 L${sx * 136} -216 L${sx * 118} -188 L${sx * 72} -196 Z`, sx < 0 ? B.br : B.brD) +
+    P(`M${sx * 100} -258 L${sx * 112} -286 L${sx * 120} -260 Z`, B.brHi, 4) +
+    L(`M${sx * 80} -244 L${sx * 124} -252`, B.brHi, 4, ' opacity="0.7"');
+  // Kiếm cắm đất giữa hai chân phía trước: lưỡi thép, chắn tay đồng, chuôi + đá cyan; vết nứt đất ở mũi kiếm.
+  const sword =
+    L('M-18 4 L-34 12 M18 4 L32 14 M0 6 L4 18', INK, 4, ' opacity="0.6"') +
+    P('M-10 -150 L10 -150 L8 -10 L0 4 L-8 -10 Z', B.steelHi) + P('M0 -150 L10 -150 L8 -10 L0 4 Z', B.steel, 0) +
+    L('M0 -146 L0 -20', '#FFFFFF', 3, ' opacity="0.6"') +
+    P('M-46 -164 L46 -164 L40 -148 L-40 -148 Z', B.br) +
+    P('M-7 -200 L7 -200 L7 -164 L-7 -164 Z', B.steelD, 4) +
+    glow(0, -208, 14, B.cyan, 0.3 + 0.4 * eye) + P(hexD(0, -208, 10), B.cyan, 3.5);
+  // Tay: hai găng đồng úp lên chuôi kiếm (talk: tay trái giơ lên ra hiệu).
+  const armL = s.clip === 'talk'
+    ? G(rotAt(-40 + s.armR, -84, -214), P('M-100 -220 L-68 -220 L-66 -150 L-98 -146 Z', B.steel) + P('M-108 -152 L-58 -152 L-60 -116 L-104 -112 Z', B.br))
+    : P('M-100 -218 L-70 -218 L-36 -196 L-46 -176 Z', B.steel) + P('M-46 -210 L-6 -212 L-4 -186 L-44 -182 Z', B.br);
+  const armR = P('M100 -218 L70 -218 L36 -196 L46 -176 Z', B.steelD) + P('M46 -210 L6 -212 L4 -186 L44 -182 Z', B.brD);
+  // Đầu: mũ giáp mào sừng, khe mắt cyan ngang (đã thanh tẩy — không đỏ).
+  const head = G(rotAt(s.head, 0, -240),
+    P('M-50 -332 L50 -332 L62 -290 L50 -244 L-50 -244 L-62 -290 Z', B.br) +
+    P('M0 -332 L50 -332 L62 -290 L50 -244 L0 -244 Z', B.brD, 0, ' opacity="0.55"') +
+    P('M-10 -330 L0 -372 L10 -330 Z', B.brHi, 4) +
+    P('M-52 -318 L-84 -350 L-60 -304 Z', B.br, 4) + P('M52 -318 L84 -350 L60 -304 Z', B.brD, 4) +
+    P('M-46 -300 L46 -300 L42 -278 L-42 -278 Z', '#0B1030', 4) +
+    glow(0, -289, 22, B.cyan, 0.3 + 0.45 * eye) +
+    L('M-34 -289 L34 -289', B.cyan, 6) + L('M-20 -289 L20 -289', '#FFFFFF', 2.5, ` opacity="${f1(0.5 + 0.5 * eye)}"`) +
+    L('M-30 -262 L-10 -262 M10 -262 L30 -262 M-30 -254 L30 -254', INK, 3, ' opacity="0.7"'));
+  return frameSvg(G(`scale(${k})`, cape, legs, G(`translate(0,${f1(bob)})`, body, pauldron(-1), pauldron(1)), sword, G(`translate(0,${f1(bob)})`, armL, armR, head)), 70);
+}
+
 // ───────────────────────── Xuất ─────────────────────────
-const IDS = ['bao', 'thiet', 'hai', 'lan', 'bin', 'da', 'say', 'mien', 'ocvit', 'guardian', 'bear'];
-const CUSTOM = { bin, ocvit, bear };
+const IDS = ['bao', 'thiet', 'hai', 'lan', 'bin', 'da', 'say', 'mien', 'ocvit', 'guardian', 'bear', 'knight'];
+const CUSTOM = { bin, ocvit, bear, knight };
 for (const id of IDS) {
   const atlas = `npc_${id}`;
   const draw = CUSTOM[id] ?? ((s) => human(NPCS[id], s));

@@ -3,6 +3,8 @@ import Phaser from 'phaser';
 import type { App } from '@/app/App';
 import { createAnimations, getManifest, makePlaceholders, preloadManifest, queueBundle } from '../assets/AssetLoader';
 import { COLORS, VIEW_H, ZOOM, layout } from '../config';
+import { dropPrefetched, genArgsFor, prefetchThenLaunch } from '../mazeGen/asyncLevel';
+import { isGeneratedLevelId } from '../mazeGen/levelWire';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -23,18 +25,29 @@ export class BootScene extends Phaser.Scene {
     makePlaceholders(this);
     createAnimations(this);
     const app = this.registry.get('app') as App;
+    // US-MAZE-07: màn sinh theo seed dựng trong Web Worker trước khi mở cảnh (luồng chính không đứng hình).
+    let token = 0;
     const start = (data: { charId: string; levelId: string; resume?: { runId: string; state: unknown } }) => {
       this.scene.stop('Hud');
       this.scene.stop('Maze');
-      this.scene.launch('Maze', { app, ...data });
+      dropPrefetched(); // màn dựng sẵn của lượt trước mà cảnh chưa lấy → bỏ
+      const my = ++token;
+      const current = () => my === token;
+      const launch = () => void (current() && this.scene.launch('Maze', { app, ...data }));
+      const args = isGeneratedLevelId(data.levelId) ? genArgsFor(app, data.charId, data.levelId) : null;
+      if (!args) return void launch();
+      void prefetchThenLaunch(app.content, args, current, launch);
     };
     app.bus.on('startLevel', start);
     app.bus.on('quitToTitle', () => {
+      token++; // màn đang dựng dở trong worker: không mở nữa (xong thì tự bỏ khỏi bộ đệm)
+      dropPrefetched();
       this.scene.stop('Hud');
       this.scene.stop('Maze');
       // Bỏ giữ phím W/A/S/D/Space… của màn cũ → ô nhập tên ở màn chọn người chơi gõ được đủ chữ (màn mới tự giữ lại).
       this.input.keyboard?.clearCaptures();
     });
+    this.events.once(Phaser.Scenes.Events.DESTROY, () => dropPrefetched()); // game bị huỷ: không giữ màn dựng sẵn
     this.scene.sendToBack();
     this.game.events.emit('booted');
   }

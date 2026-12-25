@@ -1,6 +1,7 @@
 // Căn cứ: Balo (nhân vật + trang bị + tự bán + lịch sử bán), Cửa hàng (8 ô + ghim + quầy), Xưởng (công thức + đổi huy hiệu).
 // Toàn bộ thao tác bằng bàn phím: ↑↓←→ chọn, Enter bấm, Esc quay lại. Logic nằm ở domain; UI chỉ gọi lệnh.
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
+import { VARIANT_ICON } from './craftVariantIcon';
 import type { App, BaseTab } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
 import type { ItemStatId, RarityId, SlotId } from '@/content';
@@ -11,7 +12,8 @@ import { BAG_GROUPS, bagCounts, isRecommended, querySales, queryEquipment, query
 import { characterStats, equipmentBonuses, equippedItems, shieldLocked } from '@/domain/items/equipment';
 import { unlockedSet, unlockLevel, unlockReady } from '@/domain/character/skills';
 import { bookFits, ownsVariant, packSkills, PAGE_KEY, runeKey, runeOf, tierOf, usesVariant, variantOfSkill } from '@/domain/character/skillBooks';
-import { EQUIP_SLOTS, itemName, sellPrice, totalStats } from '@/domain/items/items';
+import { EQUIP_SLOTS, isQuestItem, itemName, QUEST_ITEM_REASON, sellPrice, totalStats } from '@/domain/items/items';
+import { shouldAutoRead, speech } from '@/app/speech';
 import { offerUsableNow, savingProgress } from '@/domain/shop/shop';
 import type { ItemRecord, OfferRecord } from '@/domain/records';
 import { useCompact, useKeyboardNav, usePhoneLand, useStore } from './hooks';
@@ -34,7 +36,8 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
   const tab = useStore(app.store, (s) => s.baseTab);
   const view = useChar(app);
   const back = useCallback(() => (inMaze ? app.closeBag() : app.closeBase()), [app, inMaze]);
-  const ref = useKeyboardNav(back);
+  // Balo mở từ mê cung: Tab là phím đóng balo (giống phím mở) → đi giữa các nút bằng mũi tên.
+  const ref = useKeyboardNav(back, { tab: !inMaze });
   const compact = useCompact();
   useEffect(() => {
     // Tab trong balo đóng balo (giống phím mở).
@@ -336,7 +339,7 @@ function BagTab({ app, inMaze }: { app: App; inMaze: boolean }) {
           </>
         )}
         {group === 'book' && <SkillBooksPanel app={app} inMaze={inMaze} />}
-        {(group === 'consumable' || group === 'material' || group === 'book') && <StackList app={app} group={group} />}
+        {(group === 'consumable' || group === 'material' || group === 'book') && <StackList app={app} group={group} inMaze={inMaze} />}
         {group === 'sold' && <SalesList app={app} />}
         {group === 'autosell' && <AutosellPanel app={app} />}
       </section>}
@@ -359,7 +362,15 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
   useEffect(() => {
     if (item.isNew) void app.cmd('item.setFlags', { itemIds: [item.id], isNew: false });
   }, [item.id]);
+  const quest = isQuestItem(app.content, item);
   const sell = async () => {
+    // Vật nhiệm vụ (PD-426): nút mờ nhưng vẫn bấm được → nghiệp vụ từ chối, hiện lý do (toast) + đọc to.
+    if (quest) {
+      const st = app.store.get().settings;
+      if (shouldAutoRead({ readAloud: st.readAloud, status: speech.status, unlocked: speech.unlocked })) speech.speak(QUEST_ITEM_REASON);
+      await app.cmd('item.sell', { itemIds: [item.id] });
+      return;
+    }
     const rare = app.content.rarityById.get(item.rarity)!.tier >= 2 || item.favorite;
     if (rare && !window.confirm(`Bán ${itemName(app.content, item)}? Đây là đồ hiếm/ưa thích. Bạn có thể mua lại trong Lịch sử bán.`)) return;
     await app.cmd('item.sell', { itemIds: [item.id], confirm: rare });
@@ -402,8 +413,8 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
           {item.favorite ? 'Bỏ ưa thích' : '★ Ưa thích'}
         </button>
         {!isWorn && !item.locked && (
-          <button class="btn ghost" data-nav onClick={() => void sell()}>
-            Bán · {fmt(sellPrice(app.content, item))} vàng
+          <button class={`btn ghost${quest ? ' muted' : ''}`} data-nav data-testid="sell" aria-disabled={quest} style={quest ? { opacity: 0.5 } : undefined} onClick={() => void sell()}>
+            {quest ? QUEST_ITEM_REASON : `Bán · ${fmt(sellPrice(app.content, item))} vàng`}
           </button>
         )}
       </div>
@@ -519,21 +530,35 @@ function SkillBooksPanel({ app, inMaze }: { app: App; inMaze: boolean }) {
   );
 }
 
-function StackList({ app, group }: { app: App; group: 'consumable' | 'material' | 'book' }) {
+function StackList({ app, group, inMaze = false }: { app: App; group: 'consumable' | 'material' | 'book'; inMaze?: boolean }) {
   const view = useChar(app)!;
   const list = queryStacks(app.content, view, group);
   if (!list.length) return <p class="muted">Chưa có món nào ở đây.</p>;
+  // US-VIS-05: trong mê cung, món có hiệu ứng mê cung (đèn lồng) có nút Dùng; dùng xong đóng balo để bé thấy ngay.
+  const usable = (key: string) => {
+    if (!inMaze || group !== 'consumable' || !key.startsWith('use:')) return null;
+    const id = key.slice(4);
+    return app.canUseInMaze(id) ? id : null;
+  };
   return (
     <div class="item-list">
-      {list.map((s) => (
-        <div key={s.key} class="item-line static">
-          <Icon atlas="icons_items" frame={stackIconFrame(app.content, s.key)} size={36} />
-          <span class="grow">
-            <b>{s.name}</b>
-          </span>
-          <b>× {fmt(s.qty)}</b>
-        </div>
-      ))}
+      {list.map((s) => {
+        const useId = usable(s.key);
+        return (
+          <div key={s.key} class="item-line static" data-testid={`stack-${s.key}`}>
+            <Icon atlas="icons_items" frame={stackIconFrame(app.content, s.key)} size={36} />
+            <span class="grow">
+              <b>{s.name}</b>
+            </span>
+            <b>× {fmt(s.qty)}</b>
+            {useId && (
+              <button class="btn" data-nav data-testid={`use-${useId}`} onClick={() => void app.useInMaze(useId).then((ok) => ok && app.closeBag())}>
+                {useId === 'lantern' ? '🏮 ' : ''}Dùng
+              </button>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -803,6 +828,7 @@ function RuneCraft({ app }: { app: App }) {
   );
 }
 
+
 function CraftTab({ app }: { app: App }) {
   const view = useChar(app)!;
   const c = view.character;
@@ -867,40 +893,45 @@ function CraftTab({ app }: { app: App }) {
       </section>
       <DetailCol compact={compact} open={!!sel} onClose={() => setSelId(null)} empty="Chọn công thức để xem nguyên liệu và kết quả trước khi chế tạo.">
         {sel && (
-          <div class="detail">
-            <h3 style={{ color: app.content.rarityById.get(sel.output.rarity)!.color }}>{itemName(app.content, sel.output)}</h3>
-            <RarityBadge content={app.content} rarity={sel.output.rarity} />
-            <p class="muted">
-              Cấp yêu cầu {sel.output.level} · {sel.canWear ? 'bạn mặc được' : `chưa mặc được (bạn cấp ${c.level})`}
-            </p>
-            <div class="row wrap">
-              {Object.entries(app.content.itemization.craftVariants).map(([id, v]) => (
-                <button key={id} class={`chip ${(variant ?? app.content.itemization.defaultVariant[c.classId]) === id ? 'selected' : ''}`} data-nav onClick={() => setVariant(id)}>
-                  {v.name}
-                </button>
-              ))}
-            </div>
-            <StatsBlock app={app} item={sel.output} />
-            <h4>Nguyên liệu</h4>
-            <ul class="stats-list">
-              {sel.materials.map((m) => (
-                <li key={m.materialId} class={m.have >= m.need ? '' : 'missing'}>
-                  <span>{m.name}</span>
-                  <b>
-                    {m.have} / {m.need}
-                  </b>
+          <div class="detail split">
+            {/* BUG-H-17: nội dung cuộn trong khung riêng, nút Chế tạo nằm dưới khung (không đè dòng chỉ số cuối). */}
+            <div class="detail-scroll" data-testid="craft-detail-scroll">
+              <h3 style={{ color: app.content.rarityById.get(sel.output.rarity)!.color }}>{itemName(app.content, sel.output)}</h3>
+              <RarityBadge content={app.content} rarity={sel.output.rarity} />
+              <p class="muted">
+                Cấp yêu cầu {sel.output.level} · {sel.canWear ? 'bạn mặc được' : `chưa mặc được (bạn cấp ${c.level})`}
+              </p>
+              <div class="row wrap craft-variants" data-testid="craft-variants">
+                {Object.entries(app.content.itemization.craftVariants).map(([id, v]) => (
+                  <button key={id} class={`chip ${(variant ?? app.content.itemization.defaultVariant[c.classId]) === id ? 'selected' : ''}`} data-nav data-testid={`craft-variant-${id}`} onClick={() => setVariant(id)}>
+                    {VARIANT_ICON[id] ? <Icon atlas={VARIANT_ICON[id].atlas} frame={VARIANT_ICON[id].frame} size={22} /> : null} {v.name}
+                  </button>
+                ))}
+              </div>
+              <StatsBlock app={app} item={sel.output} />
+              <h4>Nguyên liệu</h4>
+              <ul class="stats-list">
+                {sel.materials.map((m) => (
+                  <li key={m.materialId} class={m.have >= m.need ? '' : 'missing'}>
+                    <span>{m.name}</span>
+                    <b>
+                      {m.have} / {m.need}
+                    </b>
+                  </li>
+                ))}
+                <li class={sel.enoughGold ? '' : 'missing'}>
+                  <span>Phí</span>
+                  <b>{fmt(sel.fee)} vàng</b>
                 </li>
-              ))}
-              <li class={sel.enoughGold ? '' : 'missing'}>
-                <span>Phí</span>
-                <b>{fmt(sel.fee)} vàng</b>
-              </li>
-            </ul>
-            {!sel.enoughMaterials && <p class="warn">Còn thiếu nguyên liệu — đánh boss vùng hoặc đổi huy hiệu tại xưởng.</p>}
+              </ul>
+              {!sel.enoughMaterials && <p class="warn">Còn thiếu nguyên liệu — đánh boss vùng hoặc đổi huy hiệu tại xưởng.</p>}
+            </div>
+            {/* BUG-H-18: icon trước, nhãn ngắn 1 dòng, "100%" là dòng phụ nhỏ; class riêng (không dùng .actions — nền tối của .actions đè gradient). */}
             <button
-              class="btn primary actions"
+              class="btn primary craft-go"
               data-nav
               data-testid="craft"
+              aria-label="Chế tạo (thành công 100%)"
               disabled={!sel.canCraft}
               onClick={async () => {
                 const r = await app.cmd<CraftResult>('craft.make', { recipeId: sel.recipe.id, variant: variant ?? undefined });
@@ -908,7 +939,11 @@ function CraftTab({ app }: { app: App }) {
                 if (r) setForge({ itemId: r.itemId, icon: itemIconFrame(app.content, r.item), color: app.content.rarityById.get(r.item.rarity)!.color });
               }}
             >
-              Chế tạo (thành công 100%)
+              <span class="craft-go-ic" aria-hidden="true">
+                ⚒
+              </span>
+              <span>Chế tạo</span>
+              <small aria-hidden="true">✓ 100%</small>
             </button>
           </div>
         )}

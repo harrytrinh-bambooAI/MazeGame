@@ -1,0 +1,22 @@
+{
+  "atlas": "npc_knight",
+  "bundle": "core",
+  "clips": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "facings": [
+        "down"
+      ],
+      "frames": 4
+    },
+    "talk": {
+      "fps": 10,
+      "loop": true,
+      "facings": [
+        "down"
+      ],
+      "frames": 4
+    }
+  }
+}

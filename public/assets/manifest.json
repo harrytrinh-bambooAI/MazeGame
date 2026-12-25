@@ -287,6 +287,18 @@
       }
     },
     {
+      "key": "creep_long_vuot",
+      "group": "creep_long_vuot",
+      "png": {
+        "1": "atlases/creep_long_vuot.png",
+        "2": "atlases/creep_long_vuot@2x.png"
+      },
+      "json": {
+        "1": "atlases/creep_long_vuot.json",
+        "2": "atlases/creep_long_vuot@2x.json"
+      }
+    },
+    {
       "key": "creep_nam_bao_tu",
       "group": "creep_nam_bao_tu",
       "png": {
@@ -671,6 +683,18 @@
       }
     },
     {
+      "key": "npc_knight",
+      "group": "npc_knight",
+      "png": {
+        "1": "atlases/npc_knight.png",
+        "2": "atlases/npc_knight@2x.png"
+      },
+      "json": {
+        "1": "atlases/npc_knight.json",
+        "2": "atlases/npc_knight@2x.json"
+      }
+    },
+    {
       "key": "npc_lan",
       "group": "npc_lan",
       "png": {
@@ -836,6 +860,18 @@
       "json": {
         "1": "atlases/ranger_m.json",
         "2": "atlases/ranger_m@2x.json"
+      }
+    },
+    {
+      "key": "scenes_ending",
+      "group": "scenes_ending",
+      "png": {
+        "1": "atlases/scenes_ending.png",
+        "2": "atlases/scenes_ending@2x.png"
+      },
+      "json": {
+        "1": "atlases/scenes_ending.json",
+        "2": "atlases/scenes_ending@2x.json"
       }
     },
     {
@@ -5527,6 +5563,253 @@
       "loop": false
     },
     {
+      "key": "creep_long_vuot.attack.down",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "attack_down/00",
+        "attack_down/01",
+        "attack_down/02",
+        "attack_down/03"
+      ],
+      "fps": 7,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "creep_long_vuot.attack.side",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "attack_side/00",
+        "attack_side/01",
+        "attack_side/02",
+        "attack_side/03"
+      ],
+      "fps": 7,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "creep_long_vuot.attack.up",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "attack_up/00",
+        "attack_up/01",
+        "attack_up/02",
+        "attack_up/03"
+      ],
+      "fps": 7,
+      "loop": false,
+      "events": {
+        "1": "hit"
+      }
+    },
+    {
+      "key": "creep_long_vuot.defeat.down",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "defeat_down/00",
+        "defeat_down/01",
+        "defeat_down/02",
+        "defeat_down/03",
+        "defeat_down/04",
+        "defeat_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_long_vuot.hurt.down",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_long_vuot.hurt.side",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_long_vuot.hurt.up",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "creep_long_vuot.idle.down",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "creep_long_vuot.idle.side",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "creep_long_vuot.idle.up",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "creep_long_vuot.move.down",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "move_down/00",
+        "move_down/01",
+        "move_down/02",
+        "move_down/03",
+        "move_down/04",
+        "move_down/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "creep_long_vuot.move.side",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "move_side/00",
+        "move_side/01",
+        "move_side/02",
+        "move_side/03",
+        "move_side/04",
+        "move_side/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "creep_long_vuot.move.up",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "move_up/00",
+        "move_up/01",
+        "move_up/02",
+        "move_up/03",
+        "move_up/04",
+        "move_up/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "creep_long_vuot.telegraph.down",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "telegraph_down/00",
+        "telegraph_down/01",
+        "telegraph_down/02",
+        "telegraph_down/03"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    {
+      "key": "creep_long_vuot.telegraph.side",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "telegraph_side/00",
+        "telegraph_side/01",
+        "telegraph_side/02",
+        "telegraph_side/03"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    {
+      "key": "creep_long_vuot.telegraph.up",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "telegraph_up/00",
+        "telegraph_up/01",
+        "telegraph_up/02",
+        "telegraph_up/03"
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    {
+      "key": "creep_long_vuot.transform.down",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "transform_down/00",
+        "transform_down/01",
+        "transform_down/02",
+        "transform_down/03",
+        "transform_down/04",
+        "transform_down/05"
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "key": "creep_long_vuot.turn.down",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "turn_down/00",
+        "turn_down/01"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "key": "creep_long_vuot.turn.side",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "turn_side/00",
+        "turn_side/01"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "key": "creep_long_vuot.turn.up",
+      "atlas": "creep_long_vuot",
+      "frames": [
+        "turn_up/00",
+        "turn_up/01"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
       "key": "creep_nam_bao_tu.attack.down",
       "atlas": "creep_nam_bao_tu",
       "frames": [
@@ -7913,6 +8196,30 @@
       "loop": false
     },
     {
+      "key": "fx_enemies.moon_orb.side",
+      "atlas": "fx_enemies",
+      "frames": [
+        "moon_orb_side/00",
+        "moon_orb_side/01",
+        "moon_orb_side/02",
+        "moon_orb_side/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "key": "fx_enemies.moon_orb_night.side",
+      "atlas": "fx_enemies",
+      "frames": [
+        "moon_orb_night_side/00",
+        "moon_orb_night_side/01",
+        "moon_orb_night_side/02",
+        "moon_orb_night_side/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
       "key": "fx_enemies.repair.side",
       "atlas": "fx_enemies",
       "frames": [
@@ -10278,6 +10585,30 @@
       "loop": true
     },
     {
+      "key": "npc_knight.idle.down",
+      "atlas": "npc_knight",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "key": "npc_knight.talk.down",
+      "atlas": "npc_knight",
+      "frames": [
+        "talk_down/00",
+        "talk_down/01",
+        "talk_down/02",
+        "talk_down/03"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
       "key": "npc_lan.idle.down",
       "atlas": "npc_lan",
       "frames": [
@@ -12082,6 +12413,7 @@
       "npc_da",
       "npc_guardian",
       "npc_hai",
+      "npc_knight",
       "npc_lan",
       "npc_mien",
       "npc_ocvit",
@@ -12093,6 +12425,7 @@
       "pet_titach",
       "pet_turtle",
       "props_echo",
+      "props_quest",
       "ranger_f",
       "ranger_m",
       "tiles_village"
@@ -12106,6 +12439,9 @@
       "creep_tru_cong_huong",
       "tiles_crystal_mine"
     ],
+    "ending": [
+      "scenes_ending"
+    ],
     "forest": [
       "boss_moss_bear-0",
       "boss_moss_bear-1",
@@ -12113,7 +12449,6 @@
       "creep_bo_phao",
       "creep_soi_thep",
       "creep_te_te",
-      "props_quest",
       "tiles_forest"
     ],
     "gear_citadel": [
@@ -12144,6 +12479,7 @@
       "creep_long_giap",
       "creep_long_khien",
       "creep_long_phun",
+      "creep_long_vuot",
       "creep_xa_long",
       "tiles_sun_moon_castle"
     ]

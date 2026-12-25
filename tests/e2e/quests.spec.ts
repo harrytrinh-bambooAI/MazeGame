@@ -22,7 +22,7 @@ test('E10 · nhiệm vụ phụ: khung mục tiêu, gợi ý 3 mức, bot hoàn 
     window.__mca!.autoplay(true);
     window.__mca!.speed(4);
   });
-  await expect(page.getByText('Hoàn thành', { exact: true })).toBeVisible({ timeout: 200_000 });
+  await expect(page.getByTestId('victory')).toBeVisible({ timeout: 200_000 });
   const r = await page.evaluate(() => ({
     flags: Object.keys(window.__mca!.app.character!.flags),
     gold: window.__mca!.app.character!.gold,
