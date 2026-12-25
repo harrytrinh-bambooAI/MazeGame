@@ -1,4 +1,4 @@
-// Giao thức phòng LAN (v1). Máy chủ relay (tools/lan-server.mjs) chỉ hiểu lớp ngoài ("t"); nội dung ván nằm trong `d`.
+// Giao thức phòng LAN/Internet (v4 khai báo; số `v` trên dây vẫn 3 tới khi relay R4 nâng cùng lúc — xem PROTOCOL_VERSION). Máy chủ relay (tools/lan-server.mjs) chỉ hiểu lớp ngoài ("t"); nội dung ván nằm trong `d`.
 // Mã phòng = 4 chữ số ngẫu nhiên (1000–9999). Danh sách phòng đang ở sảnh được máy chủ đẩy cho máy nào đang "xem sảnh".
 // Không có chuỗi tự do nào từ người chơi, ngoại trừ tên nhân vật (≤ 12 ký tự, có thể ẩn).
 import { z } from 'zod';
@@ -8,14 +8,22 @@ import { z } from 'zod';
  * 3: thêm `pause` (máy ẩn trang / bị đóng băng — chủ phòng ẩn thì cả đội chờ, relay giữ chỗ tối đa ân hạn) và `p` trong `members`.
  */
 export const PROTOCOL_VERSION = 3;
+/**
+ * v4 (Internet, Docs/platform/INTERNET-PLAY.md): mã phòng 4|6 số, lỗi `wait`, tin sảnh theo bản đồ `pick/count/wait`, `to:'all'`, `lock.party`,
+ * khung tin giao dịch `t*`. Toàn bộ là THÊM (tin cũ không đổi) nên `PROTOCOL_VERSION` giữ 3 để relay LAN hiện tại (v3) không trả `ver`;
+ * nâng lên 4 CÙNG LÚC với relay (R4 / tools/lan-server.mjs / fake.ts) — đổi một chỗ này + hai chỗ kia.
+ */
+export const PROTOCOL_FEATURES = 4;
 export const MAX_MEMBERS = 3;
+/** Độ dài mã phòng theo đường nối: LAN 4 số, Internet 6 số (bàn phím lấy theo `kind`, không đoán theo mã). */
 export const CODE_LEN = 4;
+export const CODE_LEN_INTERNET = 6;
 export const LAN_PATH = '/lan';
 
 /** Lời nhắn nhanh (nhãn dán) — gửi bằng chỉ số. */
 export const EMOTES = ['👋', '👍', '❤️', '😄', '😮', '🆘', '🎉', '⏳'] as const;
 
-export const Code = z.string().regex(/^[0-9]{4}$/);
+export const Code = z.string().regex(/^(?:[0-9]{4}|[0-9]{6})$/);
 export const Seat = z.number().int().min(0).max(MAX_MEMBERS - 1);
 
 /** Hồ sơ hiển thị của một bạn: biểu tượng nghề + giới + tên (vắng = ẩn tên) + cấp. */
@@ -78,6 +86,19 @@ export const StartInfo = z.object({
 });
 export type StartInfo = z.infer<typeof StartInfo>;
 
+// ----- v4: dạng dây của giao dịch (không có id bản lưu, không tên). Bên nhận kiểm lại với nội dung (zero-trust).
+export const TradeId = z.string().min(1).max(40);
+export const ItemWire = z.object({
+  id: z.string().min(1).max(40),
+  rarity: z.string().max(16),
+  lv: z.number().int().min(1).max(999),
+  lines: z.array(z.object({ s: z.string().max(24), v: z.number().finite() })).max(8),
+  star: z.number().int().min(0).max(9).optional(),
+});
+export type ItemWire = z.infer<typeof ItemWire>;
+export const TradeSide = z.object({ items: z.array(ItemWire).max(3), gold: z.number().int().min(0).max(999_999) });
+export type TradeSide = z.infer<typeof TradeSide>;
+
 // ----- Nội dung ván / phòng chờ (trường "d"), gửi giữa các thành viên qua relay.
 export const AppMsg = z.discriminatedUnion('k', [
   z.object({ k: z.literal('hello'), hero: HeroProfile, sum: SeatSummary.optional() }),
@@ -112,6 +133,29 @@ export const AppMsg = z.discriminatedUnion('k', [
   }),
   /** Host → mọi máy: báo ván kết thúc (về sảnh/làng). */
   z.object({ k: z.literal('end'), why: z.enum(['win', 'quit']) }),
+  // ----- v4: sảnh theo bản đồ
+  /** Mọi máy → tất cả (`to:'all'`): bản đồ bé đang chọn; gửi lại khi đổi / có người vào / nối lại. */
+  z.object({ k: z.literal('pick'), r: z.string().min(1).max(24), lv: z.number().int().min(1).max(999).optional() }),
+  /** Host → tất cả: đếm 3-2-1 theo `at` (giờ relay, ms) cho nhóm `party`; hoặc `cancel` huỷ đếm. */
+  z.object({
+    k: z.literal('count'),
+    r: z.string().min(1).max(24).optional(),
+    party: z.array(Seat).min(2).max(MAX_MEMBERS).optional(),
+    at: z.number().int().min(0).optional(),
+    cancel: z.literal(true).optional(),
+  }),
+  /** Host → máy không trong nhóm: "đội đang chơi" bản đồ `r` (vẽ ⏳). */
+  z.object({ k: z.literal('wait'), r: z.string().min(1).max(24) }),
+  // ----- v4: khung giao dịch (chỉ khai báo kiểu — T1/T2 làm logic; host điều phối, không chạm bản lưu bé khác)
+  z.object({ k: z.literal('tOffer'), id: TradeId.optional(), to: Seat.optional(), from: Seat.optional(), give: TradeSide, want: TradeSide }),
+  z.object({ k: z.literal('tAns'), id: TradeId, ok: z.boolean() }),
+  z.object({ k: z.literal('tPrep'), id: TradeId }),
+  z.object({ k: z.literal('tReady'), id: TradeId, ok: z.boolean() }),
+  z.object({ k: z.literal('tDo'), id: TradeId }),
+  z.object({ k: z.literal('tDone'), id: TradeId }),
+  z.object({ k: z.literal('tStop'), id: TradeId, why: z.enum(['no', 'fail']) }),
+  /** Máy thấy giao dịch dở (`prep`) sau khi nối lại: hỏi host và bên kia quyết định. */
+  z.object({ k: z.literal('tAsk'), id: TradeId }),
 ]);
 export type AppMsg = z.infer<typeof AppMsg>;
 
@@ -125,8 +169,10 @@ export const ClientMsg = z.discriminatedUnion('t', [
   z.object({ t: z.literal('decline') }),
   /** Máy này ẩn trang / sắp bị đóng băng (`on`) hoặc đã quay lại. Chủ phòng giữa ván: relay KHÔNG chuyển quyền khi đang tạm nghỉ, quá ân hạn thì đóng phòng. */
   z.object({ t: z.literal('pause'), on: z.boolean() }),
-  z.object({ t: z.literal('m'), to: z.union([Seat, z.literal('*')]).optional(), d: AppMsg }),
-  z.object({ t: z.literal('lock'), on: z.boolean() }),
+  /** `to`: chỗ · `'*'` (khi khoá = chỉ nhóm chơi) · `'all'` (v4: mọi người trong phòng, kể cả bé đang chờ). */
+  z.object({ t: z.literal('m'), to: z.union([Seat, z.literal('*'), z.literal('all')]).optional(), d: AppMsg }),
+  /** `party` (v4): các chỗ trong ván khi khoá; vắng = mọi chỗ như bản cũ. */
+  z.object({ t: z.literal('lock'), on: z.boolean(), party: z.array(Seat).max(MAX_MEMBERS).optional() }),
   z.object({ t: z.literal('bye') }),
   z.object({ t: z.literal('ping'), c: z.number() }),
 ]);
@@ -134,7 +180,8 @@ export type ClientMsg = z.infer<typeof ClientMsg>;
 
 // ----- Relay → client
 const MemberInfo = z.object({ seat: Seat, away: z.boolean(), p: z.boolean().optional() });
-export const ErrCode = z.enum(['full', 'nocode', 'bad', 'rate', 'started', 'busy', 'tries', 'ver']);
+/** `wait` (v4): khoá đoán mã theo địa chỉ, kèm `s` giây còn lại ở tin `err`. */
+export const ErrCode = z.enum(['full', 'nocode', 'bad', 'rate', 'started', 'busy', 'tries', 'ver', 'wait']);
 export type ErrCode = z.infer<typeof ErrCode>;
 export const RoomCard = z.object({
   code: Code,
@@ -167,7 +214,7 @@ export const ServerMsg = z.discriminatedUnion('t', [
   /** Bạn chỗ `seat` vừa ẩn trang (`on`) / quay lại. Chủ phòng ẩn → cả đội "chờ chủ phòng". */
   z.object({ t: z.literal('pause'), seat: Seat, on: z.boolean() }),
   z.object({ t: z.literal('closed'), why: z.string().max(16) }),
-  z.object({ t: z.literal('err'), c: ErrCode }),
+  z.object({ t: z.literal('err'), c: ErrCode, s: z.number().int().min(0).max(3600).optional() }),
   z.object({ t: z.literal('pong'), c: z.number(), s: z.number() }),
   z.object({ t: z.literal('m'), from: Seat, d: z.unknown() }),
 ]);

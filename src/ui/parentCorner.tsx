@@ -84,6 +84,12 @@ function ParentBody({ app }: { app: App }) {
                   {s.readAloud ? '✅ Đọc to' : '🔇 Đọc to'}
                 </button>
               </div>
+              <div class="pc-row">
+                <span class="pc-ico" aria-hidden="true">🌐</span>
+                <button class={`chip pc-chip wide${s.internetPlay ? ' on' : ''}`} data-nav role="switch" aria-checked={s.internetPlay} aria-label="Chơi qua Internet" data-testid="parent-internet" onClick={() => app.updateSettings({ internetPlay: !s.internetPlay })}>
+                  {s.internetPlay ? '✅ Chơi qua Internet' : '🚫 Chơi qua Internet'}
+                </button>
+              </div>
               <button class="btn primary pc-done" data-nav data-testid="parent-close" aria-label="Xong" onClick={() => app.closeParent()}>✔</button>
             </div>
           </div>

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chuẩn bị chơi qua Internet (phần máy khách): giao thức sảnh thêm mã phòng 6 số, báo "chờ" khi nhập sai mã nhiều lần, tin chọn bản đồ/đếm 3-2-1 và khung đổi đồ (mới khai báo, chưa dùng); góc phụ huynh có công tắc "🌐 Chơi qua Internet" (mặc định bật; bản lưu cũ vẫn dùng được). Chơi qua mạng LAN không đổi.
 - Thành Cổ chơi chung 3 người giờ có phòng xoay như chơi 1–2 người (trước đây ô rộng hơn nên phòng xoay biến mất).
 - Cửa pha lê ở Mỏ không còn bị tường che: cửa nổi lên trên tường, có viền sáng và quầng cùng màu với công tắc, có ổ khoá trên đầu; cửa mở thì ô tường biến mất; bật "giảm chuyển động" thì quầng đứng yên.
 - Cần ảo cảm ứng: chạm ở gần đáy màn hình không còn bị "đi xuống" sẵn, đi LÊN không còn chậm hơn các hướng khác.

@@ -37,6 +37,8 @@ export interface Settings {
   haptics: boolean;
   /** Ghi nhật ký chơi (NDJSON) để kiểm tra lỗi — dev luôn bật; PROD mặc định TẮT (máy yếu), bật ở Cài đặt. Chỉ lưu trên máy. */
   diagLog: boolean;
+  /** Công tắc phụ huynh "🌐 Chơi qua Internet" (REL-04): mặc định BẬT; tắt thì sảnh không hiện đường Internet. Save cũ không có trường này → bật. */
+  internetPlay: boolean;
   /** Phút chơi mỗi ngày (khóa YYYY-MM-DD → ms), giữ 14 ngày — cho góc phụ huynh; chỉ lưu trên máy. */
   playLog: Record<string, number>;
 }
@@ -62,15 +64,24 @@ export const DEFAULT_SETTINGS: Settings = {
   touchLefty: false,
   haptics: true,
   diagLog: false,
+  internetPlay: true,
   playLog: {},
 };
 
 const KEY = 'mca.settings.v1';
 
+/** Gộp bản lưu với mặc định; trường mới sai kiểu (hỏng/sửa tay) → về mặc định, không ném lỗi. */
+export function parseSettings(raw: unknown): Settings {
+  const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Partial<Settings>) : {};
+  const m = { ...DEFAULT_SETTINGS, ...o };
+  if (typeof m.internetPlay !== 'boolean') m.internetPlay = DEFAULT_SETTINGS.internetPlay;
+  return m;
+}
+
 export function loadSettings(): Settings {
   try {
     const raw = globalThis.localStorage?.getItem(KEY);
-    return raw ? { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<Settings>) } : { ...DEFAULT_SETTINGS };
+    return raw ? parseSettings(JSON.parse(raw)) : { ...DEFAULT_SETTINGS };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }

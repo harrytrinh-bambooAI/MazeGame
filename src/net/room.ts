@@ -104,7 +104,8 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
     case 'closed':
       return v.phase === 'closed' ? v : { ...v, phase: 'closed', closeReason: msg.why === 'host' ? 'host' : msg.why === 'other' ? 'other' : 'server' };
     case 'err': {
-      const e = msg.c;
+      // `wait` (v4, khoá đoán mã) chưa có chữ riêng trong sảnh (C3 thêm ⏳ + `s`): tạm hiện như 'tries'.
+      const e: RoomError = msg.c === 'wait' ? 'tries' : msg.c;
       return { ...v, phase: v.phase === 'lobby' || v.phase === 'started' ? v.phase : v.phase === 'connecting' ? 'browsing' : v.phase, error: e };
     }
     case 'pong':

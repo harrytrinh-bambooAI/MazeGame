@@ -44,6 +44,8 @@ export interface SessionOptions {
   wallNow?: () => number;
   reserveMs?: number;
   url: string;
+  /** Đường nối: 'lan' (relay cùng nguồn, mã 4 số, có `list`) hoặc 'internet' (relay công cộng, mã 6 số, không `list`). Mặc định 'lan'. */
+  kind?: RelayKind;
   WebSocketCtor: WebSocketCtor;
   hero: HeroProfile;
   /** Tóm tắt nhân vật gửi kèm hello cho host (Giai đoạn 2). */
@@ -60,7 +62,45 @@ export function defaultLanUrl(loc: { protocol: string; host: string; search: str
   return `${loc.protocol === 'https:' ? 'wss' : 'ws'}://${host}${LAN_PATH}`;
 }
 
+export type RelayKind = 'lan' | 'internet';
+export interface Endpoint {
+  kind: RelayKind;
+  url: string;
+}
+export interface EndpointInput {
+  loc: { protocol: string; host: string; search: string };
+  /** `import.meta.env.VITE_RELAY_URL` (vắng/rỗng = không có đường Internet). */
+  relayUrl?: string | undefined;
+  /** Công tắc phụ huynh "Chơi qua Internet" (REL-04, mặc định bật). */
+  internetOn: boolean;
+  /** Kết quả `GET /lan/ping` = 204 (trang đang mở từ `npm run lan`). */
+  lanPing: boolean;
+}
+
+/**
+ * Các đường nối khả dụng, theo thứ tự LAN rồi Internet (Docs/platform/INTERNET-PLAY.md §1.6). Thuần: kết quả ping và công tắc do nơi gọi truyền vào.
+ * 1) `?lan=host:port` → chỉ [lan] (thử tay như 0.4.0). 2) LAN cùng nguồn chỉ khi `lanPing`. 3) Internet khi có `VITE_RELAY_URL` hợp lệ (ws/wss) VÀ công tắc bật.
+ */
+export function relayEndpoints(i: EndpointInput): Endpoint[] {
+  if (new URLSearchParams(i.loc.search).get('lan')) return [{ kind: 'lan', url: defaultLanUrl(i.loc) }];
+  const out: Endpoint[] = [];
+  if (i.lanPing) out.push({ kind: 'lan', url: defaultLanUrl(i.loc) });
+  const u = i.relayUrl?.trim();
+  if (i.internetOn && u && /^wss?:\/\/[^\s]+$/i.test(u)) out.push({ kind: 'internet', url: u });
+  return out;
+}
+
+/** Hỏi `GET /lan/ping` cùng nguồn; 204 = có máy chủ LAN. Lỗi mạng/404 (Vercel) = không có. */
+export async function probeLanPing(fetchFn: (url: string) => Promise<{ status: number }>): Promise<boolean> {
+  try {
+    return (await fetchFn(`${LAN_PATH}/ping`)).status === 204;
+  } catch {
+    return false;
+  }
+}
+
 export class LanSession {
+  readonly kind: RelayKind;
   room: RoomView = initialRoom();
   readonly conn: LanConnection;
   private listeners = new Set<() => void>();
@@ -78,6 +118,7 @@ export class LanSession {
   private readonly reserveMs: number;
 
   constructor(opts: SessionOptions) {
+    this.kind = opts.kind ?? 'lan';
     this.hero = opts.hero;
     this.summary = opts.summary;
     this.storage = opts.storage;
