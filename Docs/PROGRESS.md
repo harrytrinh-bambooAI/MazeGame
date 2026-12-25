@@ -591,7 +591,7 @@ Thuần trang trí — không chỉ số, không chuỗi ngày, không bảng x�
 ## Đợt 0.4.1 (đang làm) · cập nhật 2026-12-26 01:06 · nhánh fix/0.4.1
 - Mục tiêu (Harry 26/12): sửa 4 lỗi video + quay lại video Mỏ/Thành Cổ; chơi qua Internet (Fly) + vật phẩm nhiệm vụ chung đội + sảnh theo map + Chơi cùng mọi lúc + icon mới; balo búp bê giấy; giọng Google TTS (cả thoại nhiệm vụ) + sửa đọc ngắt; đi lên chậm; đổi đồ bằng vàng giữa các bé.
 - Đã xong (commit): 9816f03 TTS + thiết kế/PD · 7e40754 4 lỗi (phòng xoay 3 người, cửa pha lê, cần ảo đi lên, partyKill) + TC-041 + INTERNET-PLAY + PD-477 · 0dc0b95 giao thức sảnh v4 client + công tắc Internet · 880c5f7 relay Internet R1–R4 · 1d7d74a kho đội HUD.
-- Đang dở: Will K-251226-21 (sửa BUG-041-01..04 rồi màn đổi đồ T3) · Hank K-251226-20 (xong ván/host rời → về sảnh). Đã xong thêm: ffc6580 sảnh theo map C3 (client v4; quyết định LOB-01) · 2a74507 TC-041 đợt 1 43 ca 33 đạt (BUG-041-01..04, quyết định BUG-041).
-- Chưa làm (thẻ trong .claude/queue.md): TC-041 đợt 2 (sảnh/Internet/đổi đồ + ca 3 máy; QC viết TC cửa pha lê + cần ảo), Q1 e2e 3 trình duyệt qua relay cục bộ, F1 deploy Fly, K-251226-06 quay lại video Mỏ + Thành Cổ (v1.04), deploy lại Vercel.
+- Đang dở: Sven K-251226-23 (đổi đồ: kiểm balo đầy) · Helen K-251226-24 (TC-041 đợt 2 + chạy lại Fail đợt 1) · Hank K-251226-06 (video Mỏ + Thành Cổ v1.04). Đã xong thêm: d1d7351 chủ phòng thoát → chuyển host (Sven) · 45120f8 đổi đồ T3 + về sảnh sau ván + BUG-041-01..04 (Will, Hank); quyết định TRD-02.
+- Chưa làm: deploy lại Vercel (sau K-23), F1 deploy Fly (chờ H-05), phát hành 0.4.1 (PR fix/0.4.1 → main, tag).
 - Chặn: Fly cần thẻ thanh toán (H-05 trên .claude/boards/OWNER.md) → sau đó `fly apps create me-cung-anh-sang-relay` + `fly deploy --ha=false` + đặt VITE_RELAY_URL khi build Vercel.
 - Quyết định: .claude/DECISIONS.md (REL-02..04, DES-01, TRD-01, INB-03 — claim --dry-run nhận thật, đừng dùng); PO-DECISIONS PD-473..477, PM-1..8.
