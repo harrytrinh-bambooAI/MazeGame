@@ -3,7 +3,7 @@
 // đọc `trades[id].state` nên chạy lại sau khi tắt app giữa chừng cũng không đổi hai lần.
 import { makeItemRecord } from '../items/items';
 import type { ItemRecord, TradeItemWire, TradeRecord } from '../records';
-import { checkItemWire, tradePriceTiers, TRADE_KEEP_MAX, TRADE_KEEP_MS, TRADE_MAX_ITEMS, TRADE_PREP_TTL_MS, whyNotTradable } from '../trade/trade';
+import { bagHasRoom, checkItemWire, tradePriceTiers, TRADE_KEEP_MAX, TRADE_KEEP_MS, TRADE_MAX_ITEMS, TRADE_PREP_TTL_MS, whyNotTradable } from '../trade/trade';
 import { ChangeSet } from './changeset';
 import { fail, type BaseCommand, type CommandHandler } from './types';
 
@@ -17,6 +17,7 @@ const MSG: Record<string, string> = {
   FORBIDDEN: 'Món này không đổi được.',
   QUEST_ITEM: '🔒 Vật nhiệm vụ không đổi được.',
   HELD: 'Món này đang trong một giao dịch.',
+  BAG_FULL: 'Balo đầy.',
 };
 
 // ───────────── trade.prepare
@@ -81,6 +82,8 @@ export const tradePrepare: CommandHandler<TradePrepareCommand, TradePrepareResul
   const price = ids.length === 1 ? get.gold : give.gold;
   if (!tradePriceTiers(ctx.content, priced).includes(price)) return fail('BAD_PRICE', 'Giá không thuộc ba bậc.');
   if (give.gold > gold) return fail('NO_GOLD', 'Không đủ vàng.');
+  // Bên NHẬN món: balo phải còn chỗ (TRD-02). Không đổi gì khi đầy.
+  if (!bagHasRoom(view.items.values(), get.items.length)) return fail('BAG_FULL', MSG.BAG_FULL!);
 
   gold -= give.gold;
   escrow += give.gold;
@@ -122,6 +125,8 @@ export const tradeCommit: CommandHandler<TradeCommitCommand, TradeCommitResult> 
     );
     got.push(r.spec.sparkle ? { ...rec, sparkle: true } : rec);
   }
+  // Kiểm lại sức chứa lúc chốt (TRD-02): đầy thì không đổi gì, giao dịch vẫn `prep` để huỷ trả lại an toàn.
+  if (!bagHasRoom(view.items.values(), got.length, t.give.itemIds.length)) return fail('BAG_FULL', MSG.BAG_FULL!);
   for (const id of t.give.itemIds) {
     const it = view.items.get(id);
     if (!it || it.state !== 'OWNED') return fail('NOT_OWNED', 'Món đang giữ không còn.');

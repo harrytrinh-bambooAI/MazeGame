@@ -49,6 +49,8 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
 
 const SELLER = "{ gold: 100, items: [{ templateId: 'forest_helmet', level: 1, rarity: 'rare' }, { templateId: 'forest_helmet', level: 1, rarity: 'common' }] }";
 const BUYER = '{ gold: 2000 }';
+// Balo đầy (BAG_CAPACITY = 200 món, TRD-02): đầy sẵn từ lúc vào phòng.
+const BUYER_FULL = "{ gold: 2000, items: Array.from({ length: 200 }, () => ({ templateId: 'forest_helmet', level: 1, rarity: 'common' })) }";
 
 async function join(a: Page, b: Page) {
   await a.getByTestId('lobby-create').tap();
@@ -131,6 +133,32 @@ for (const size of SIZES) {
       expect(await holding(A.page)).toBe(0);
       expect(await holding(B.page)).toBe(0);
       await expect(A.page.getByTestId('trade')).toHaveCount(0, { timeout: 6000 }); // tự đóng sau 2 s
+      await A.ctx.close();
+      await B.ctx.close();
+    });
+
+    test('balo bạn đầy: cả hai thấy 🎒✖ \"Balo đầy\", không ai mất vàng hay món (TRD-02)', async ({ browser }) => {
+      test.setTimeout(180_000);
+      const A = await newPlayer(browser, 'Bơ', size, SELLER);
+      const B = await newPlayer(browser, 'Sữa', size, BUYER_FULL);
+      await join(A.page, B.page);
+      const [gA, gB, hA, hB] = [await goldOf(A.page), await goldOf(B.page), await ownedHelmets(A.page), await ownedHelmets(B.page)];
+      await offer(A.page, 'common', 'last', 'A');
+      await step(B.page, 'invite');
+      await B.page.getByTestId('trade-accept').tap();
+      await step(A.page, 'confirm');
+      await A.page.getByTestId('trade-accept').tap();
+      await expect(A.page.getByTestId('trade-result')).toHaveAttribute('data-res', 'full', { timeout: 25_000 });
+      await expect(B.page.getByTestId('trade-result')).toHaveAttribute('data-res', 'full', { timeout: 25_000 });
+      await expect(A.page.getByTestId('trade-result')).toContainText('🎒✖');
+      await expect(B.page.getByTestId('trade-result')).toContainText('🎒✖');
+      await audit(B.page, 'B balo đầy');
+      expect(await goldOf(A.page)).toBe(gA);
+      expect(await goldOf(B.page)).toBe(gB);
+      expect(await ownedHelmets(A.page)).toBe(hA);
+      expect(await ownedHelmets(B.page)).toBe(hB);
+      expect(await holding(A.page)).toBe(0);
+      expect(await holding(B.page)).toBe(0);
       await A.ctx.close();
       await B.ctx.close();
     });

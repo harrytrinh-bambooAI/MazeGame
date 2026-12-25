@@ -85,6 +85,7 @@ class Vault implements TradeVault {
   gotItem = 0;
   commits = 0;
   failPrepare = false;
+  bagFull = false;
   constructor(private net: Net, init: { gold?: number; item?: boolean }) {
     this.gold = init.gold ?? 0;
     this.hasItem = init.item ?? false;
@@ -93,6 +94,7 @@ class Vault implements TradeVault {
     return this.hasItem && w.id === wire.id ? 'item-1' : null;
   }
   async prepare(a: Parameters<TradeVault['prepare']>[0]) {
+    if (this.bagFull && a.get.items.length) return 'bagFull' as const;
     if (this.failPrepare || [...this.trades.values()].some((t) => t.state === 'prep') || this.trades.has(a.id) || a.give.gold > this.gold) return false;
     this.gold -= a.give.gold;
     this.trades.set(a.id, { state: 'prep', peer: a.peer, at: this.net.wall, give: a.give.gold, got: a.get.gold });
@@ -258,6 +260,19 @@ describe('TradeEngine · luồng hai pha (host = bé bán)', () => {
     r.v[1]!.failPrepare = true;
     const id = await toCount(r);
     await r.net.advance(TRADE_COUNT_MS);
+    expect(r.v[0]!.state(id)).toBe('void');
+    expect(r.v[0]!.hasItem).toBe(true);
+    expect(r.v[1]!.gold).toBe(500);
+    expect(r.v.map((x) => x.commits)).toEqual([0, 0, 0]);
+  });
+
+  it('balo bên nhận đầy → tStop bagFull cho CẢ HAI, bên đưa món abort, không ai mất gì', async () => {
+    const r = rig();
+    r.v[1]!.bagFull = true;
+    const id = await toCount(r);
+    await r.net.advance(TRADE_COUNT_MS);
+    expect(r.ev[0]!.at(-1)).toMatchObject({ type: 'stopped', why: 'bagFull' });
+    expect(r.ev[1]!.at(-1)).toMatchObject({ type: 'stopped', why: 'bagFull' });
     expect(r.v[0]!.state(id)).toBe('void');
     expect(r.v[0]!.hasItem).toBe(true);
     expect(r.v[1]!.gold).toBe(500);

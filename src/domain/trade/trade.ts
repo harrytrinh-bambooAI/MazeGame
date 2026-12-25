@@ -7,6 +7,18 @@ import type { CharacterRecord, ItemRecord, StatLine, TradeItemWire } from '../re
 
 /** Số món tối đa mỗi giao dịch (PD-477: đúng một món). */
 export const TRADE_MAX_ITEMS = 1;
+/** Sức chứa balo tính theo món (không tính pet): bên NHẬN món phải còn chỗ, nếu không giao dịch bị từ chối `BAG_FULL` (TRD-02). TẠM, chờ PO chốt số. */
+export const BAG_CAPACITY = 200;
+/** Số món đang nằm trong balo (OWNED, không pet). */
+export function bagCount(items: Iterable<Pick<ItemRecord, 'state' | 'slot'>>): number {
+  let n = 0;
+  for (const it of items) if (it.state === 'OWNED' && it.slot !== 'pet') n++;
+  return n;
+}
+/** Còn chỗ cho `incoming` món nữa không (đã trừ `leaving` món sắp đưa đi). */
+export function bagHasRoom(items: Iterable<Pick<ItemRecord, 'state' | 'slot'>>, incoming: number, leaving = 0): boolean {
+  return incoming <= leaving || bagCount(items) - leaving + incoming <= BAG_CAPACITY;
+}
 /** Giao dịch `prep` quá hạn này thì tự huỷ (INTERNET-PLAY §4.4: 24 giờ). */
 export const TRADE_PREP_TTL_MS = 24 * 3_600_000;
 /** Mục `done`/`void` quá hạn này thì dọn; giữ tối đa số mục này. */

@@ -1,6 +1,6 @@
 // T1 · INTERNET-PLAY §5.3 "Unit giao dịch": lệnh trade.prepare/commit/abort trên cả MemoryStorage và IdbStorage.
 // (Ở services vì cần bộ xử lý + sổ ledger; domain không được import services.)
-import { itemToWire, tradePriceTiers } from '@/domain/trade/trade';
+import { BAG_CAPACITY, itemToWire, tradePriceTiers } from '@/domain/trade/trade';
 import { checkLedgerInvariants, content, factories, harness, type Harness } from './testkit';
 
 const TPL = 'forest_helmet';
@@ -152,5 +152,44 @@ describe.each(factories)('trade.* trên $name', ({ make }) => {
     expect(b.view().character.trades?.[id('s')]?.state).toBe('void');
     expect(b.view().character.gold).toBe(1000 - price);
     expect(b.view().character.escrowGold).toBe(price);
+  });
+
+  it('balo bên nhận đầy (TRD-02): prepare bị từ chối BAG_FULL, không trừ vàng/đồ bên nào; còn đúng 1 chỗ thì được', async () => {
+    const { a, b, item, price, wire } = await pair(make);
+    const fill = (n: number) => b.ok('dev.grant', { items: Array.from({ length: n }, () => ({ templateId: TPL, level: 1, rarity: 'common' })) });
+    await fill(BAG_CAPACITY);
+    const r = await prepB(b, id('f1'), wire, price);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error.code).toBe('BAG_FULL');
+    expect(b.view().character.gold).toBe(1000);
+    expect(b.view().character.escrowGold ?? 0).toBe(0);
+    expect(b.view().character.trades?.[id('f1')]).toBeUndefined();
+    expect((await prepA(a, id('f1'), item.id, price)).ok).toBe(true); // bên đưa món không bị chặn
+    expect(a.view().character.trades?.[id('f1')]?.state).toBe('prep');
+    expect([...a.view().items.values()].filter((i) => i.state === 'OWNED')).toHaveLength(1);
+    await checkLedgerInvariants(b);
+  });
+
+  it('balo còn đúng 1 chỗ: prepare được', async () => {
+    const { b, price, wire } = await pair(make);
+    await b.ok('dev.grant', { items: Array.from({ length: BAG_CAPACITY - 1 }, () => ({ templateId: TPL, level: 1, rarity: 'common' })) });
+    expect((await prepB(b, id('f0'), wire, price)).ok).toBe(true);
+  });
+
+  it('balo đầy lúc commit (sau prepare): commit từ chối BAG_FULL, không đổi gì; abort trả lại vàng', async () => {
+    const { b, price, wire } = await pair(make);
+    expect((await prepB(b, id('f2'), wire, price)).ok).toBe(true);
+    await b.ok('dev.grant', { items: Array.from({ length: BAG_CAPACITY }, () => ({ templateId: TPL, level: 1, rarity: 'common' })) });
+    const goldBefore = b.view().character.gold;
+    const c = await b.run('trade.commit', { tradeId: id('f2') }, req(id('f2'), 'commit'));
+    expect(c.ok).toBe(false);
+    if (!c.ok) expect(c.error.code).toBe('BAG_FULL');
+    expect(b.view().character.gold).toBe(goldBefore);
+    expect(b.view().character.trades?.[id('f2')]?.state).toBe('prep');
+    expect([...b.view().items.values()].filter((i) => i.state === 'OWNED' && i.source === 'TRADE')).toHaveLength(0);
+    await b.ok('trade.abort', { tradeId: id('f2') }, req(id('f2'), 'abort'));
+    expect(b.view().character.gold).toBe(1000);
+    expect(b.view().character.escrowGold ?? 0).toBe(0);
+    await checkLedgerInvariants(b);
   });
 });

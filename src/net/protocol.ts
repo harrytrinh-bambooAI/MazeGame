@@ -147,10 +147,10 @@ export const AppMsg = z.discriminatedUnion('k', [
   z.object({ k: z.literal('tOffer'), id: TradeId.optional(), to: Seat.optional(), from: Seat.optional(), give: TradeSide, want: TradeSide }),
   z.object({ k: z.literal('tAns'), id: TradeId, ok: z.boolean() }),
   z.object({ k: z.literal('tPrep'), id: TradeId }),
-  z.object({ k: z.literal('tReady'), id: TradeId, ok: z.boolean() }),
+  z.object({ k: z.literal('tReady'), id: TradeId, ok: z.boolean(), why: z.literal('bagFull').optional() }),
   z.object({ k: z.literal('tDo'), id: TradeId }),
   z.object({ k: z.literal('tDone'), id: TradeId }),
-  z.object({ k: z.literal('tStop'), id: TradeId, why: z.enum(['no', 'fail']) }),
+  z.object({ k: z.literal('tStop'), id: TradeId, why: z.enum(['no', 'fail', 'bagFull']) }),
   /** Máy thấy giao dịch dở (`prep`) sau khi nối lại: hỏi host và bên kia quyết định. */
   z.object({ k: z.literal('tAsk'), id: TradeId }),
 ]);

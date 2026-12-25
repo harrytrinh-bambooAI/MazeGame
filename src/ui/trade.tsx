@@ -122,6 +122,7 @@ export function useTrade(p: { app: App; s: LanSession; charId: string | undefine
         if (u.k === 'idle' || u.k === 'result') return;
         const d = 'd' in u ? u.d : undefined;
         if (u.k === 'sending') return go({ k: 'result', r: 'busy', d });
+        if (ev.why === 'bagFull') return go({ k: 'result', r: 'full', d }); // balo bên nhận đầy: cả hai bé thấy 🎒✖ (TRD-02)
         if (ev.why === 'no') return go({ k: 'result', r: 'no', d });
         const gold = d && !d.seller ? d.gold : 0;
         const online = s.connState === 'open';

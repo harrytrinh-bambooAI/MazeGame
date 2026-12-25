@@ -9,7 +9,7 @@ import type { TradeVault } from './trade';
 /** Phần của GameService mà adapter cần. */
 export interface TradeService {
   view(charId: string): CharacterView | undefined;
-  dispatch<R = unknown>(cmd: { type: string; requestId: string; charId: string } & Record<string, unknown>): Promise<{ ok: boolean; value?: R }>;
+  dispatch<R = unknown>(cmd: { type: string; requestId: string; charId: string } & Record<string, unknown>): Promise<{ ok: boolean; value?: R; error?: { code: string } }>;
 }
 
 const sameWire = (a: ItemWire, b: ItemWire) => a.id === b.id && a.rarity === b.rarity && a.lv === b.lv && (a.star ?? 0) === (b.star ?? 0) && a.lines.length === b.lines.length && a.lines.every((l, i) => l.s === b.lines[i]!.s && l.v === b.lines[i]!.v);
@@ -30,7 +30,7 @@ export function createTradeVault(service: TradeService, content: Content, charId
     },
     async prepare(a) {
       const r = await cmd('trade.prepare', a.id, 'prep', { peer: a.peer, give: a.give, get: a.get });
-      return r.ok;
+      return r.ok ? true : r.error?.code === 'BAG_FULL' ? 'bagFull' : false;
     },
     async commit(id) {
       const r = await cmd('trade.commit', id, 'commit');

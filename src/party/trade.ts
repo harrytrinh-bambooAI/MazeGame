@@ -39,7 +39,7 @@ export interface TradePort {
 export interface TradeVault {
   /** Đồ trên dây → id bản lưu của mình (OWNED, chưa mặc/khoá/giữ) hoặc null. */
   findItem(w: ItemWire): string | null;
-  prepare(a: { id: string; peer: string; give: { itemIds: string[]; gold: number }; get: TradeSide }): Promise<boolean>;
+  prepare(a: { id: string; peer: string; give: { itemIds: string[]; gold: number }; get: TradeSide }): Promise<boolean | 'bagFull'>;
   commit(id: string): Promise<boolean>;
   abort(id: string): Promise<void>;
   /** Giao dịch đang `prep` trong bản lưu. */
@@ -47,13 +47,16 @@ export interface TradeVault {
   state(id: string): 'none' | 'prep' | 'done' | 'void';
 }
 
+/** Lý do dừng: `no` = ai đó ✖/hết giờ; `fail` = lỗi; `bagFull` = balo bên nhận đầy (TRD-02). */
+export type TradeStopWhy = 'no' | 'fail' | 'bagFull';
+
 export type TradeEvent =
   | { type: 'offer'; id: string; from: number; give: TradeSide; want: TradeSide }
   | { type: 'asked'; id: string; to: number }
   | { type: 'accepted'; id: string }
   | { type: 'count'; id: string; ms: number }
   | { type: 'done'; id: string }
-  | { type: 'stopped'; id: string; why: 'no' | 'fail' }
+  | { type: 'stopped'; id: string; why: TradeStopWhy }
   | { type: 'error'; id: string; code: string };
 
 export const emptySide = (): TradeSide => ({ items: [], gold: 0 });
@@ -188,7 +191,7 @@ export class TradeEngine {
         if (up) return this.hostAns(from, d.id, d.ok);
         return from === this.port.host() ? this.gotAns(d.id) : undefined;
       case 'tReady':
-        return up && this.isHost() ? this.hostReady(from, d.id, d.ok) : undefined;
+        return up && this.isHost() ? this.hostReady(from, d.id, d.ok, d.why) : undefined;
       case 'tDone':
         return up && this.isHost() ? this.hostDone(from, d.id) : undefined;
       case 'tPrep':
@@ -265,10 +268,10 @@ export class TradeEngine {
     this.both(deal, { k: 'tPrep', id: deal.id });
   }
 
-  private hostReady(from: number, id: string, ok: boolean) {
+  private hostReady(from: number, id: string, ok: boolean, why?: 'bagFull') {
     const deal = this.deals.get(id);
     if (!deal || deal.stage !== 'prep' || (from !== deal.a && from !== deal.b)) return;
-    if (!ok) return this.stop(deal, 'fail');
+    if (!ok) return this.stop(deal, why === 'bagFull' ? 'bagFull' : 'fail');
     deal.ready.set(from, true);
     if (deal.ready.size < 2) return;
     deal.stage = 'do';
@@ -291,7 +294,7 @@ export class TradeEngine {
   }
 
   /** Dừng (chỉ khi chưa chốt `do`): nhớ quyết định, báo cả hai, giải phóng hai bé. */
-  private stop(deal: Deal, why: 'no' | 'fail') {
+  private stop(deal: Deal, why: TradeStopWhy) {
     if (deal.stage === 'do' || deal.stage === 'closed') return;
     this.decisions.set(deal.id, { seats: [deal.a, deal.b], d: 'stop' });
     this.both(deal, { k: 'tStop', id: deal.id, why });
@@ -362,20 +365,21 @@ export class TradeEngine {
     if (!l || l.stage === 'closed' || l.stage === 'prep') return;
     l.stage = 'prep';
     const ids = l.mine.items.map((w) => this.vault.findItem(w));
-    let ok = false;
+    let res: boolean | 'bagFull' = false;
     if (ids.every((x): x is string => x !== null)) {
       try {
-        ok = await this.vault.prepare({ id, peer: String(l.peer), give: { itemIds: ids, gold: l.mine.gold }, get: l.theirs });
+        res = await this.vault.prepare({ id, peer: String(l.peer), give: { itemIds: ids, gold: l.mine.gold }, get: l.theirs });
       } catch {
-        ok = false;
+        res = false;
       }
     }
+    const ok = res === true;
     if (l.stopped) {
       if (ok) await this.vault.abort(id);
       return;
     }
-    this.toHost({ k: 'tReady', id, ok });
-    if (!ok) this.close1(l, 'fail');
+    this.toHost(res === 'bagFull' ? { k: 'tReady', id, ok: false, why: 'bagFull' } : { k: 'tReady', id, ok });
+    if (!ok) this.close1(l, res === 'bagFull' ? 'bagFull' : 'fail');
   }
 
   /** tDo: từ host, hoặc từ bạn trả lời tAsk (chỉ nhận cho giao dịch `prep` đúng bạn). */
@@ -393,7 +397,7 @@ export class TradeEngine {
     );
   }
 
-  private gotStop(from: number, id: string, why: 'no' | 'fail') {
+  private gotStop(from: number, id: string, why: TradeStopWhy) {
     const l = this.locals.get(id);
     if (!l) {
       if (this.pendingOffer && from === this.port.host() && this.vault.state(id) === 'none') {
@@ -407,7 +411,7 @@ export class TradeEngine {
     if (this.vault.state(id) === 'prep') void this.vault.abort(id);
   }
 
-  private close1(l: Local, why: 'no' | 'fail') {
+  private close1(l: Local, why: TradeStopWhy) {
     l.stage = 'closed';
     l.stopped = true;
     this.emit({ type: 'stopped', id: l.id, why });
