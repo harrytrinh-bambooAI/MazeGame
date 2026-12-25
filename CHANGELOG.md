@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đọc to nhiệm vụ bằng giọng Google đầy đủ hơn: thêm 219 câu thoại tạo sẵn cho những câu app tự ghép (Bảng nhiệm vụ gợi ý bước kế, câu Hướng dẫn khi nhận nhiệm vụ, rương chọn 1 món, Lễ Hội EP01, báo mất kết nối sảnh, vật nhiệm vụ); lời thoại giữ nguyên văn, máy chưa tải được giọng thì tự dùng giọng máy như cũ.
 - Đổi đồ giữa các bé bằng vàng (phần lõi, chưa có màn hình): đổi đúng một món trang bị lấy vàng theo 3 bậc giá (20% / 60% / 100% giá cửa hàng, làm tròn lên bội 5), hai bước giữ chỗ rồi mới chuyển nên rớt mạng thì hoàn lại, không bé nào mất cả đồ lẫn vàng hay bị nhân đôi; món đang giữ không bán/mặc được; chủ phòng điều phối, tắt công tắc phụ huynh thì huỷ giao dịch đang mở (PD-477, AC-PARTY-23).
 - Chơi chung: chìa khoá của cả đội hiện chung trên màn hình của mọi bé (ai nhặt cũng tính cho cả đội); khi bạn đang giữ chìa thì cửa khoá không còn báo "cần chìa" sai; nhặt chìa/mảnh nhiệm vụ thì cả đội thấy chip nhỏ có hình nghề của bé nhặt bay vào ô chìa (giảm chuyển động thì đứng yên). Chơi một mình giữ như cũ (PD-475, AC-PARTY-21).
 - Bảng chọn quà sau boss có mũi tên 👇 chỉ vào ba thẻ và ba thẻ nhấp nháy nhẹ cho tới khi bé chạm thẻ đầu tiên; bật "giảm chuyển động" thì mũi tên đứng yên; lời đọc "Chọn một món quà nhé!" giữ như cũ (PD-473).

@@ -26,6 +26,7 @@ import { errorLog } from './errors';
 import { APP_VERSION } from './version';
 import { Telemetry } from './telemetry';
 import { TUTORIALS } from './tutorials';
+import { CHEST_WHO, chestPickText, epilogueMeetText, fallbackIntro, fallbackOutro, GUIDE_WHO, HINT_DONE, hintAvailable, hintEpilogue, hintNeedLevel, hintNeedPrereq, NEXT_CRAFT, NEXT_PET } from './storySpeech';
 import { Coach } from './coach';
 import { speech } from './speech';
 import { fireflyCount, fireflyGoals, NO_FACTS, type FireflyResult, type RunFacts } from './fireflies';
@@ -632,7 +633,7 @@ export class App {
     }
     const lines = [
       ...this.storyLines(ep, 'intro'),
-      ...all.map((n) => ({ who: ep.title, text: `${met.includes(n) ? '✓' : '◇'} Gặp ${this.npcLabel(n)}` })),
+      ...all.map((n) => ({ who: ep.title, text: epilogueMeetText(met.includes(n), this.npcLabel(n)) })),
     ];
     this.openDialogue({ title: ep.title, lines, doneLabel: 'Đi gặp mọi người' });
   }
@@ -694,8 +695,8 @@ export class App {
   nextStoryStep(): string {
     const c = this.character;
     if (!c) return '';
-    if (c.level >= 10 && !c.petId) return 'Tới Bệ Đồng Hành cạnh Trạm sạc để chọn bạn đồng hành!';
-    if (c.flags['craft_tutorial:available'] && !c.flags['craft_tutorial:done']) return 'Bác Mộc đã sửa xong lò — vào Xưởng chế tạo món đầu tiên miễn phí!';
+    if (c.level >= 10 && !c.petId) return NEXT_PET;
+    if (c.flags['craft_tutorial:available'] && !c.flags['craft_tutorial:done']) return NEXT_CRAFT;
     return this.storyHint().text;
   }
 
@@ -969,9 +970,7 @@ export class App {
     const d = this.content.story.dialogues[q.id]?.[part];
     if (d?.length) return d;
     // Chưa có thoại trong kịch bản → hiện mục tiêu / phần thưởng từ dữ liệu nhiệm vụ (không tự viết lời thoại).
-    return part === 'intro'
-      ? q.steps.map((t) => ({ who: q.title, text: t }))
-      : [{ who: q.title, text: q.rewardText ?? 'Hoàn thành.' }];
+    return part === 'intro' ? fallbackIntro(q) : fallbackOutro(q);
   }
 
   /** id màn của một nhiệm vụ cốt truyện (mê cung mới mỗi lần; trận boss dùng phòng boss). */
@@ -991,7 +990,7 @@ export class App {
       return this.toast(need ? `Hãy hoàn thành "${need.title}" trước.` : 'Nhiệm vụ này đã xong.', 'warn');
     }
     // Thoại kịch bản + câu hướng dẫn người chơi của bible (cả hai đều nguyên văn từ Story/).
-    const lines = [...this.storyLines(q, 'intro'), ...(q.guide ? [{ who: 'Hướng dẫn', text: q.guide }] : [])];
+    const lines = [...this.storyLines(q, 'intro'), ...(q.guide ? [{ who: GUIDE_WHO, text: q.guide }] : [])];
     this.openDialogue({ title: q.title, lines, doneLabel: 'Lên đường' }, () => void this.play(charId, this.storyLevelId(q)));
   }
 
@@ -1007,7 +1006,7 @@ export class App {
       this.openDialogue(
         {
           title: q.title,
-          lines: [{ who: 'Rương chọn 1', text: `Chọn một món (${rarity} · cấp ${c.level}). ${q.rewardText ?? ''}` }],
+          lines: [{ who: CHEST_WHO, text: chestPickText(rarity, c.level, q.rewardText) }],
           choices: opts.map((o) => ({ label: this.chestOptionLabel(o), value: o, ...this.chestOptionArt(o) })),
         },
         undefined,
@@ -1028,13 +1027,13 @@ export class App {
     const c = this.character;
     const nx = c ? nextMain(this.content, c) : null;
     const ep = c && !nx ? this.epilogue() : null;
-    if (ep) return { text: `${ep.title}: ${ep.steps.join(' ')}`, region: null };
-    if (!c || !nx) return { text: 'Chiến dịch đã hoàn tất — hãy làm nhiệm vụ phụ và săn đồ hiếm nhé!', region: null };
+    if (ep) return { text: hintEpilogue(ep.title, ep.steps), region: null };
+    if (!c || !nx) return { text: HINT_DONE, region: null };
     const q = nx.quest;
     const where = this.content.regionById.get(q.region)?.name ?? '';
-    if (nx.status === 'need_level') return { text: `Nhiệm vụ chính "${q.title}" (${where}) cần cấp ${q.minLevel} — bạn đang cấp ${c.level}. Làm nhiệm vụ phụ hoặc luyện thêm ở ${where}.`, region: q.region };
-    if (nx.status === 'need_prereq') return { text: `Hãy hoàn thành "${missingPrereqs(this.content, c, q)[0]?.title ?? '…'}" trước.`, region: q.region };
-    return { text: `Nhiệm vụ chính: "${q.title}" ở ${where}. Mở cổng vùng để nhận từ ${this.npcName(q.giver)}.`, region: q.region };
+    if (nx.status === 'need_level') return { text: hintNeedLevel(q.title, where, q.minLevel, c.level), region: q.region };
+    if (nx.status === 'need_prereq') return { text: hintNeedPrereq(missingPrereqs(this.content, c, q)[0]?.title ?? '…'), region: q.region };
+    return { text: hintAvailable(q.title, where, this.npcName(q.giver)), region: q.region };
   }
 
   updateSettings(patch: Partial<Settings>) {

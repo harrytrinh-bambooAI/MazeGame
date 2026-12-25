@@ -7,8 +7,9 @@
 // Nguồn câu (phải khớp những chỗ app gọi speech.speak — test src/app/voiceCoverage.test.ts canh lệch):
 //   src/app/tutorials.ts (thẻ hướng dẫn: `tiêu đề. short` và `tiêu đề. body`; biến thể chạm của thẻ 'move'),
 //   src/ui/coach.tsx (META touch/keys + 'Giỏi quá!'), src/content/data/story.json + npcs.json (thoại nhiệm vụ: `Tên người nói. câu`, giữ NGUYÊN VĂN),
-//   chọn quà boss, bật Đọc to, lối thoát từng vùng, dấu giả.
-// Phiên bản: v1.00 · 2026-12-26 · Mason (Dev FE)
+//   câu ghép của App.ts (src/app/storySpeech.ts), chọn quà boss, bật Đọc to, lối thoát từng vùng, dấu giả.
+// Phiên bản: v1.01 · 2026-12-26 · Mason (Dev FE)
+// Lịch sử: v1.01 · thêm câu ghép của App.ts (storySpeech.ts) ‖ v1.00 · tạo
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -61,6 +62,20 @@ export async function collectTexts() {
       for (const l of lines) add(`${rename.get(l.who) ?? l.who}. ${l.text}`, `dialogue:${id}`);
     }
   }
+  // 3b. Câu App.ts GHÉP (bảng nhiệm vụ, Hướng dẫn, rương chọn 1, thoại dự phòng, EP01): tập hữu hạn từ src/app/storySpeech.ts
+  const ss = await import(pathToFileURL(join(ROOT, 'src/app/storySpeech.ts')).href);
+  const npcList = json('src/content/data/npcs.json');
+  const composed = ss.storyComposedTexts({
+    story,
+    regions: json('src/content/data/regions.json'),
+    rarities: json('src/content/data/rarities.json'),
+    npcs: npcList,
+    epilogueNpcs: ['bao', 'thiet', 'da'], // = App.EPILOGUE_NPCS (test voiceCoverage canh lệch)
+    speakerRename: rename,
+  });
+  for (const [t, src] of composed) add(t, src);
+  add(ss.OFFLINE_SPEECH, 'lobbyOffline');
+  add('🔒 Vật nhiệm vụ', 'questItemReason'); // = QUEST_ITEM_REASON (domain/items/items.ts)
   // 4. Câu lẻ trong app
   add('Chọn một món quà nhé!', 'bossPick');
   add('Đọc to đã bật', 'readAloud');
