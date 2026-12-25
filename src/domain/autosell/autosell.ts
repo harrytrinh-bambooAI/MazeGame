@@ -3,6 +3,7 @@ import type { Content, RarityId } from '@/content';
 import type { AutoSellPolicy, CharacterRecord, ItemRecord } from '../records';
 import { equippedIds, equippedItems, improvesOver, shieldLocked } from '../items/equipment';
 import { isQuestItem, rarityTier, sellPrice, usableByClass } from '../items/items';
+import { heldItemIds } from '../trade/trade';
 
 /** Lý do giữ — theo đúng thứ tự bảng 14.4, rồi tới các điều kiện 14.5. */
 export type KeepReason =
@@ -36,16 +37,17 @@ export function validatePolicy(content: Content, policy: AutoSellPolicy): string
 }
 
 type ItemLookup = { get(id: string): Readonly<ItemRecord> | undefined };
-const ACTIVE_SOURCES: readonly ItemRecord['source'][] = ['SHOP', 'CRAFT', 'QUEST', 'BUYBACK'];
+const ACTIVE_SOURCES: readonly ItemRecord['source'][] = ['SHOP', 'CRAFT', 'QUEST', 'BUYBACK', 'TRADE'];
 
 /** Chỉ các bảo vệ (không xét chính sách) — dùng chung cho tự bán và gợi ý. */
 export function protection(
   content: Content,
-  character: Pick<CharacterRecord, 'id' | 'level' | 'classId' | 'equipment'>,
+  character: Pick<CharacterRecord, 'id' | 'level' | 'classId' | 'equipment'> & Partial<Pick<CharacterRecord, 'trades'>>,
   items: ItemLookup,
   item: Readonly<ItemRecord>,
 ): KeepReason | null {
   if (item.state !== 'OWNED' || item.charId !== character.id) return 'not_owned';
+  if (heldItemIds(character).has(item.id)) return 'not_owned'; // đang giữ cho giao dịch đổi đồ
   if (equippedIds(character).has(item.id)) return 'equipped';
   if (item.locked || item.favorite) return 'locked';
   if (isQuestItem(content, item)) return 'quest';

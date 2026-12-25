@@ -5,6 +5,7 @@ import { unlockedSet } from '../character/skills';
 import { finalStats, type StatModifier, type Stats } from '../character/stats';
 import type { CharacterRecord, ItemRecord } from '../records';
 import { isTwoHanded, rarityTier, totalStats, usableByClass } from './items';
+import { heldItemIds } from '../trade/trade';
 
 type ItemLookup = { get(id: string): Readonly<ItemRecord> | undefined };
 
@@ -32,12 +33,13 @@ export type EquipError = 'NOT_FOUND' | 'NOT_OWNED' | 'LEVEL_TOO_LOW' | 'WRONG_CL
 
 export function canEquip(
   content: Content,
-  character: Pick<CharacterRecord, 'id' | 'level' | 'classId' | 'equipment'>,
+  character: Pick<CharacterRecord, 'id' | 'level' | 'classId' | 'equipment'> & Partial<Pick<CharacterRecord, 'trades'>>,
   items: ItemLookup,
   item: Readonly<ItemRecord> | undefined,
 ): EquipError | null {
   if (!item) return 'NOT_FOUND';
   if (item.charId !== character.id || item.state !== 'OWNED') return 'NOT_OWNED';
+  if (heldItemIds(character).has(item.id)) return 'NOT_OWNED'; // đang giữ cho giao dịch đổi đồ
   const t = content.itemTemplates.get(item.templateId);
   if (!t || t.slot === 'pet') return 'NOT_EQUIPPABLE';
   if (item.level > character.level) return 'LEVEL_TOO_LOW';

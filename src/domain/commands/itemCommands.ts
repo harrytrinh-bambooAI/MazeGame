@@ -6,6 +6,7 @@ import { sellInto } from '../inventory/selling';
 import { canEquip, equipResult, equippedIds } from '../items/equipment';
 import { isQuestItem, itemName, QUEST_ITEM_REASON, rarityTier, sellPrice } from '../items/items';
 import type { AutoSellPolicy, ItemRecord } from '../records';
+import { heldItemIds } from '../trade/trade';
 import { ChangeSet } from './changeset';
 import { fail, type BaseCommand, type CommandHandler } from './types';
 
@@ -110,11 +111,13 @@ export interface SellResult {
 export const sellItems: CommandHandler<SellCommand, SellResult> = (view, cmd, ctx) => {
   if (!Array.isArray(cmd.itemIds) || cmd.itemIds.length === 0) return fail('BAD_REQUEST', 'Chưa chọn món để bán.');
   const worn = equippedIds(view.character);
+  const held = heldItemIds(view.character);
   const cs = new ChangeSet(view, ctx);
   const out: SellResult = { sold: [], gold: 0 };
   for (const id of new Set(cmd.itemIds)) {
     const it = view.items.get(id);
     if (!it || it.state !== 'OWNED' || it.charId !== view.character.id) return fail('NOT_OWNED', 'Món này không còn trong balo.');
+    if (held.has(id)) return fail('HELD', 'Món đang trong một giao dịch đổi đồ.');
     if (worn.has(id)) return fail('EQUIPPED', `${itemName(ctx.content, it)} đang được mặc — hãy tháo ra trước.`);
     if (it.locked) return fail('LOCKED', `${itemName(ctx.content, it)} đã khóa — hãy mở khóa trước.`);
     if (it.slot === 'pet') return fail('FORBIDDEN', 'Không bán bạn đồng hành.');

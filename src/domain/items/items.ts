@@ -41,8 +41,8 @@ export const EQUIP_SLOTS: readonly SlotId[] = [
   'necklace',
 ];
 
-const at = (s: { base: number; perLevel: number }, level: number) => s.base + s.perLevel * (level - 1);
-const roundTo = (v: number, decimals: number) => {
+export const statAt = (s: { base: number; perLevel: number }, level: number) => s.base + s.perLevel * (level - 1);
+export const roundTo = (v: number, decimals: number) => {
   const f = 10 ** decimals;
   return Math.max(1 / f, Math.round(v * f) / f);
 };
@@ -74,7 +74,7 @@ export function affixPool(content: Content, t: ItemTemplate, forClass: ClassId |
   return pool.filter((s) => classes.every((c) => content.itemization.classStats[c].includes(s)));
 }
 
-function baseStatDefs(content: Content, t: ItemTemplate) {
+export function baseStatDefs(content: Content, t: ItemTemplate) {
   const it = content.itemization;
   const defs = t.weaponType ? it.weaponStats[t.weaponType] : it.slotStats[t.slot];
   if (!defs) throw new Error(`Thiếu ngân sách chỉ số cho ${t.id}`);
@@ -87,13 +87,13 @@ export function baseStatLines(content: Content, t: ItemTemplate, level: number, 
   const [lo, hi] = content.itemization.baseVariance;
   return baseStatDefs(content, t).map((d) => {
     const v = rng ? lo + rng.next() * (hi - lo) : 1;
-    return { stat: d.stat, value: Math.max(1, Math.round(at(d, level) * mult * v)) };
+    return { stat: d.stat, value: Math.max(1, Math.round(statAt(d, level) * mult * v)) };
   });
 }
 
 function affixValue(content: Content, stat: ItemStatId, level: number, roll: number): number {
   const a = content.itemization.affixes[stat];
-  return roundTo(at(a, level) * roll, a.decimals);
+  return roundTo(statAt(a, level) * roll, a.decimals);
 }
 
 export function rollAffixes(
