@@ -1,0 +1,21 @@
+import { test } from '@playwright/test';
+import { startRelayServer } from '../../../../tools/relay/relay-server.mjs';
+import { ev, newPlayer, rec, state, PHONE } from './common';
+const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5280);
+let relay: Awaited<ReturnType<typeof startRelayServer>>;
+test.beforeAll(async () => { relay = await startRelayServer({ port: RELAY_PORT, host: '127.0.0.1', allowedOrigins: ['*'], lockMs: 20_000 }); });
+test.afterAll(async () => { await relay.close(); });
+test('P9 tiêu vàng khi ở sảnh', async ({ browser }) => {
+  test.setTimeout(200_000);
+  const A = await newPlayer(browser, 'Bơ', PHONE, { grant: '{ gold: 260, items: [{ templateId: "forest_helmet", level: 1, rarity: "common" }] }', ws: true });
+  const out: string[] = [];
+  await state(A);
+  const tryCmd = async (label: string, body: string) => { const r = await ev<any>(A.page, `try { const r = await (${body}); return JSON.stringify(r)?.slice(0, 160) ?? 'undefined'; } catch (e) { return 'ERR ' + e.message; }`); out.push(`${label}: ${r} → gold ${(await state(A)).gold}`); };
+  await tryCmd('buyConsumable', `app.cmd('shop.buyConsumable', { consumableId: 'hp_potion', qty: 1 })`);
+  await tryCmd('service.run buyConsumable', `app.service.run ? app.service.run('shop.buyConsumable', { consumableId: 'hp_potion', qty: 1 }) : 'no run'`);
+  await tryCmd('dev.grant -50', `app.cmd('dev.grant', { gold: -50 })`);
+  await tryCmd('dispatch buyConsumable', `app.service.dispatch({ type: 'shop.buyConsumable', charId: app.store.get().characters[0].id, requestId: 'p9-' + Date.now(), consumableId: 'hp_potion', qty: 1 })`);
+  const cmds = await ev<string>(A.page, `return Object.keys(app).filter((k) => /cmd|run|service|shop|buy/i.test(k)).join(',');`);
+  out.push('app keys: ' + cmds);
+  rec('INFO-P9b', 'Pass', out.join(' | '));
+});
