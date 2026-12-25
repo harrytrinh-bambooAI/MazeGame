@@ -90,12 +90,43 @@ export function relayEndpoints(i: EndpointInput): Endpoint[] {
   return out;
 }
 
-/** Hỏi `GET /lan/ping` cùng nguồn; 204 = có máy chủ LAN. Lỗi mạng/404 (Vercel) = không có. */
-export async function probeLanPing(fetchFn: (url: string) => Promise<{ status: number }>): Promise<boolean> {
+/** Trạng thái từng cách chơi trên màn chọn (DES-NET-01 §3): ok hoặc lý do mờ. */
+export type NetState = 'ok' | 'noserver' | 'parent' | 'nobuild' | 'offline';
+export interface NetChoice {
+  kind: RelayKind;
+  url: string;
+  state: NetState;
+}
+/** Nhớ cách chơi lần trước (chỉ để focus sẵn ở màn chọn, DQ-NET-02). */
+export const LAST_KIND_KEY = 'mca.lan.kind';
+
+/**
+ * Cả hai cách kèm trạng thái (không lọc bỏ): LAN = ok khi `?lan=` hoặc ping 204, không thì `noserver`;
+ * Internet = `nobuild` (không có VITE_RELAY_URL hợp lệ) > `parent` (công tắc phụ huynh tắt) > `offline` (navigator.onLine = false) > ok.
+ */
+export function netChoices(i: EndpointInput & { online?: boolean }): NetChoice[] {
+  const manual = !!new URLSearchParams(i.loc.search).get('lan');
+  const u = i.relayUrl?.trim() ?? '';
+  const valid = /^wss?:\/\/[^\s]+$/i.test(u);
+  const net: NetState = !valid ? 'nobuild' : !i.internetOn ? 'parent' : i.online === false ? 'offline' : 'ok';
+  return [
+    { kind: 'lan', url: defaultLanUrl(i.loc), state: manual || i.lanPing ? 'ok' : 'noserver' },
+    { kind: 'internet', url: valid ? u : '', state: net },
+  ];
+}
+
+/** Hỏi `GET /lan/ping` cùng nguồn; 204 = có máy chủ LAN. Lỗi mạng/404 (Vercel)/quá `ms` (1,5 s) = không có. */
+export async function probeLanPing(fetchFn: (url: string) => Promise<{ status: number }>, ms = 1500): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    return (await fetchFn(`${LAN_PATH}/ping`)).status === 204;
+    const slow = new Promise<{ status: number }>((_, rej) => {
+      timer = setTimeout(() => rej(new Error('timeout')), ms);
+    });
+    return (await Promise.race([fetchFn(`${LAN_PATH}/ping`), slow])).status === 204;
   } catch {
     return false;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AppMsg, ClientMsg, Code, ErrCode, ServerMsg } from './protocol';
 import { FakeNetwork } from './fake';
-import { LanSession, probeLanPing, relayEndpoints } from './session';
+import { LanSession, netChoices, probeLanPing, relayEndpoints } from './session';
 
 const loc = (search = '') => ({ protocol: 'https:', host: 'game.test', search });
 const INET = 'wss://mca-relay.fly.dev/lan';
@@ -78,5 +78,21 @@ describe('LanSession.kind', () => {
   it("mặc định 'lan' (tương thích), nhận 'internet'", () => {
     expect(mk().kind).toBe('lan');
     expect(mk('internet').kind).toBe('internet');
+  });
+});
+
+describe('netChoices (DES-NET-01 §3)', () => {
+  const st = (i: Parameters<typeof netChoices>[0]) => netChoices(i).map((c) => `${c.kind}:${c.state}`);
+  it('luôn trả cả hai cách kèm lý do', () => {
+    expect(st({ loc: loc(), internetOn: true, lanPing: false })).toEqual(['lan:noserver', 'internet:nobuild']);
+    expect(st({ loc: loc(), relayUrl: INET, internetOn: true, lanPing: true })).toEqual(['lan:ok', 'internet:ok']);
+    expect(st({ loc: loc(), relayUrl: INET, internetOn: false, lanPing: true })).toEqual(['lan:ok', 'internet:parent']);
+    expect(st({ loc: loc(), relayUrl: INET, internetOn: true, lanPing: false, online: false })).toEqual(['lan:noserver', 'internet:offline']);
+  });
+  it('?lan= → LAN ok dù không ping; nobuild thắng parent', () => {
+    expect(st({ loc: loc('?lan=1.2.3.4:8787'), internetOn: false, lanPing: false })).toEqual(['lan:ok', 'internet:nobuild']);
+  });
+  it('probeLanPing quá giờ = không có máy chủ (không kẹt)', async () => {
+    expect(await probeLanPing(() => new Promise(() => {}), 20)).toBe(false);
   });
 });

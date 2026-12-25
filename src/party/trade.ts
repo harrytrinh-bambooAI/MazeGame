@@ -62,6 +62,9 @@ export type TradeEvent =
 export const emptySide = (): TradeSide => ({ items: [], gold: 0 });
 
 /** Luật PD-477 cho một lời đề nghị: đúng một món trang bị hợp lệ ở một bên; bên kia chỉ vàng thuộc một trong ba bậc giá. */
+/** Giao dịch còn `prep`: hỏi lại host/bạn mỗi chừng này (ms) cho tới khi có quyết định. */
+export const TRADE_ASK_EVERY_MS = 5000;
+
 export function checkOffer(content: Content, give: TradeSide, want: TradeSide): boolean {
   const items = [...give.items, ...want.items];
   if (items.length !== TRADE_MAX_ITEMS) return false;
@@ -104,8 +107,9 @@ export class TradeEngine {
   private pendingOffer: { to: number; give: TradeSide; want: TradeSide } | null = null;
   private fns = new Set<(e: TradeEvent) => void>();
   private offs: (() => void)[] = [];
-  private asked = new Map<string, string>();
+  private asked = new Map<string, { key: string; at: number }>();
   private wasHost: boolean;
+  private lastHost = -1;
   private closed = false;
 
   constructor(
@@ -114,6 +118,7 @@ export class TradeEngine {
     private content: Content,
   ) {
     this.wasHost = port.me() === port.host();
+    this.lastHost = port.host();
     this.offs.push(port.onApp((from, d) => this.onMsg(from, d)));
     this.offs.push(port.onRoom(() => this.onRoom()));
     this.recover();
@@ -316,6 +321,19 @@ export class TradeEngine {
       this.deals.clear();
     }
     this.wasHost = host;
+    // BUG-041-13: chủ phòng (người điều phối) rớt/đổi khi giao dịch chưa vào `prep` → huỷ ngay (chưa giữ gì), không treo tới khi relay đóng phòng.
+    if (!host) {
+      const hostGone = !this.port.present(this.port.host());
+      const hostChanged = this.lastHost !== -1 && this.lastHost !== this.port.host();
+      if (hostGone || hostChanged) {
+        for (const l of this.locals.values()) if (l.stage !== 'closed' && l.stage !== 'prep') this.close1(l, 'fail');
+        if (this.pendingOffer) {
+          this.pendingOffer = null;
+          this.emit({ type: 'stopped', id: '', why: 'fail' });
+        }
+      }
+    }
+    this.lastHost = this.port.host();
     if (host) {
       for (const d of [...this.deals.values()]) {
         if (d.stage === 'do' || d.stage === 'closed') continue;
@@ -438,15 +456,19 @@ export class TradeEngine {
   recover() {
     if (this.closed) return;
     for (const p of this.vault.pending()) {
-      if (this.locals.get(p.id)?.stage === 'prep' || this.deals.has(p.id)) continue; // đang chạy bình thường
+      if (this.deals.has(p.id)) continue; // host đang điều phối: tự quyết
+      // BUG-041-08: bé đang `prep` mà mất tin tDo/tStop thì vẫn phải hỏi lại khi nối lại (khoá `asked` chặn hỏi lặp)
       if (this.port.wallNow() - p.at > TRADE_PREP_TTL_MS) {
         void this.vault.abort(p.id);
         continue;
       }
       const peer = Number(p.peer);
+      // Hỏi lại khi đổi host/bạn có mặt, và định kỳ (5 s) nếu vẫn `prep`: sau nối lại các khoá đó có thể không đổi (BUG-041-08).
       const key = `${this.port.host()}:${this.port.present(peer)}`;
-      if (this.asked.get(p.id) === key) continue;
-      this.asked.set(p.id, key);
+      const now = this.port.wallNow();
+      const prev = this.asked.get(p.id);
+      if (prev && prev.key === key && now - prev.at < TRADE_ASK_EVERY_MS) continue;
+      this.asked.set(p.id, { key, at: now });
       if (this.isHost()) this.hostAsk(this.port.me(), p.id);
       else this.toHost({ k: 'tAsk', id: p.id });
       if (Number.isInteger(peer) && peer !== this.port.host()) this.sendTo(peer, { k: 'tAsk', id: p.id });

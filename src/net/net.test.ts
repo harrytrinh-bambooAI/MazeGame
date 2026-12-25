@@ -222,6 +222,20 @@ describe('LanSession (3 người, fake relay)', () => {
 
   const mk = (h: ReturnType<typeof hero>, storage?: SeatStorage) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: h, storage, pingMs: 1000, graceMs: 20_000 });
 
+  it('BUG-041-12: rớt quá ân hạn giữa ván → phòng chuyển "closed" (ván kết thúc, không đứng yên ở màn chơi)', async () => {
+    const a = mk(hero('ranger'));
+    a.create();
+    await flush();
+    a.conn.setGraceMs(1000);
+    net.down = true;
+    net.dropAll();
+    for (let i = 0; i < 12 && a.connState !== 'lost'; i++) {
+      await vi.advanceTimersByTimeAsync(450);
+      await flush();
+    }
+    expect(a.connState).toBe('lost');
+    expect(a.room.phase).toBe('closed');
+  });
   it('bản giao thức: máy chủ khác bản → rời ngay, báo "cần cập nhật" (ver); không chiếm chỗ', async () => {
     const s = mk(hero('ranger'));
     // Relay giả "bản cũ": trả created với v khác.

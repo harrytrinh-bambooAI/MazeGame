@@ -6,6 +6,7 @@ import type { CharacterRecord, ItemRecord } from '@/domain/records';
 import type { SlotId } from '@/content';
 import { itemName } from '@/domain/items/items';
 import { AtlasSprite } from './atlasSprite';
+import { useStore } from './hooks';
 import { Icon, itemIconFrame } from './icons';
 import { Sparkle } from './forgeGame';
 import './paperDoll.css';
@@ -54,6 +55,7 @@ export function PaperDoll(p: PaperDollProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [dim, setDim] = useState({ w: 300, h: 290 });
   const [bubble, setBubble] = useState(false);
+  const rm = useStore(app.store, (st) => st.settings.reduceMotion);
   useLayoutEffect(() => {
     const el = frameRef.current;
     if (!el) return;
@@ -77,7 +79,7 @@ export function PaperDoll(p: PaperDollProps) {
   const g = c.gender === 'female' ? 'f' : 'm';
   return (
     <section class="col doll-col">
-      <div class="doll-frame" ref={frameRef} role="group" aria-label={`Trang bị của ${c.name}`} data-testid="bag-doll" style={{ '--cls': color } as never}>
+      <div class={`doll-frame${rm ? ' rm' : ''}`} ref={frameRef} role="group" aria-label={`Trang bị của ${c.name}`} data-testid="bag-doll" style={{ '--cls': color } as never}>
         <span class="doll-glow" aria-hidden="true" />
         <span class="doll-floor" aria-hidden="true" style={{ left: `${boxX + box * 0.15}px`, width: `${box * 0.7}px`, top: `${12 + box * 0.94}px` }} />
         <span class="doll-hero" aria-hidden="true" style={{ left: `${boxX}px`, top: '12px' }}>

@@ -895,10 +895,16 @@ export class App {
   }
 
   /** Hiện thẻ hướng dẫn lần đầu gặp tình huống. Đang chơi thì tạm dừng tới khi bấm "Đã hiểu". */
+  private tutorialQueue: string[] = [];
   tutorial(id: string) {
     const st = this.store.get();
     const mine = st.charId ? st.settings.tutorialSeenBy[st.charId] ?? [] : [];
-    if (st.settings.tutorialSeen.includes(id) || mine.includes(id) || st.tutorial || !TUTORIALS[id]) return;
+    if (st.settings.tutorialSeen.includes(id) || mine.includes(id) || !TUTORIALS[id]) return;
+    // Hàng đợi (T-09 / R04-3): đang có thẻ khác thì xếp hàng, mỗi lần chỉ một thẻ.
+    if (st.tutorial) {
+      if (st.tutorial !== id && !this.tutorialQueue.includes(id)) this.tutorialQueue.push(id);
+      return;
+    }
     // Lần đầu vào mê cung: "Bé học chơi" thay thẻ chữ — chạy cùng lúc với game, không tạm dừng.
     if (id === 'move' && this.coach.start()) return;
     if (st.screen === 'playing') this.bus.emit('pause', undefined);
@@ -931,6 +937,9 @@ export class App {
     } else this.updateSettings({ tutorialSeen: add(st.settings.tutorialSeen) });
     this.store.set({ tutorial: null });
     if (st.screen === 'playing') this.bus.emit('resume', undefined);
+    // Thẻ đang xếp hàng: mở sau một nhịp, chỉ khi vẫn chưa xem và không có thẻ / bảng khác đang mở.
+    const next = this.tutorialQueue.shift();
+    if (next) setTimeout(() => this.tutorial(next), 1500);
   }
 
 

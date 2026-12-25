@@ -251,7 +251,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         recSlots={recSlots}
         stats={stats}
         setPieces={best > 0 ? `⭐ ${best}/6` : ''}
-        onWorn={(it) => (setGroup('equipment'), pick(it.id))}
+        onWorn={(it) => (setGroup('equipment'), pick(it.id), setFilter({ ...filter, slot: undefined }))}
         onEmpty={(slot) => (setGroup('equipment'), pick(null), setFilter({ ...filter, slot: filter.slot === slot ? undefined : slot }))}
       />
       <section class="col bag-right">
@@ -1149,6 +1149,7 @@ function PetTab({ app }: { app: App }) {
             style={{ '--class-color': p.color }}
             data-nav
             data-testid={`pet-${p.id}`}
+            title={p.move}
             onClick={() => void app.cmd('pet.choose', { petId: p.id })}
           >
             <span class="class-name">{p.name}</span>

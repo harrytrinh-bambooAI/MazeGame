@@ -4,6 +4,8 @@ import type { App } from '@/app/App';
 import { shouldAutoRead, speech } from '@/app/speech';
 import { useStore } from './hooks';
 import './tutorial.css';
+import { Switch } from './switch';
+import './uiShared.css';
 
 export function useSpeech() {
   const [, force] = useState(0);
@@ -104,13 +106,12 @@ export function ReadAloudRow({ app }: { app: App }) {
     <>
       <label class="row setting">
         <span class="grow">{ready ? '🔊' : '🔇'} Đọc to</span>
-        <input
-          type="checkbox"
-          data-nav
-          data-testid="read-aloud-setting"
+        <Switch
+          on={on && ready}
+          label="Đọc to"
+          testid="read-aloud-setting"
           disabled={!ready}
-          checked={on && ready}
-          onChange={() => {
+          onToggle={() => {
             app.updateSettings({ readAloud: !on });
             if (!on) speech.speak('Đọc to đã bật');
             else speech.stop();

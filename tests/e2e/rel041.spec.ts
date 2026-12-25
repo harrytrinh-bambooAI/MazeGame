@@ -148,12 +148,28 @@ for (const { w, h } of SIZES) {
         await app(page, 'app.openJourneys();');
         await page.getByTestId('journey-party').tap();
       });
+      // DES-NET-01: màn chọn luôn hiện. Không có máy chủ ở nhà; có VITE_RELAY_URL thì chọn Internet (nối hỏng 3 lần → khung 8),
+      // không có thì cả hai mờ và màn chọn có 🔄 (không nối thử lần nào).
+      await expect(page.getByTestId('net-choose')).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByTestId('net-pick-lan')).toHaveAttribute('data-state', 'noserver');
+      const viaNet = (await page.getByTestId('net-pick-internet').getAttribute('data-state')) === 'ok';
+      if (!viaNet) {
+        await expect(page.getByTestId('lobby-retry')).toBeVisible();
+        expect(await page.evaluate(() => (window as unknown as { __wsTries: number }).__wsTries)).toBe(0);
+        await page.evaluate(() => (window as unknown as { __mcaSafeArea: (...n: number[]) => void }).__mcaSafeArea(0, 47, 21, 47)); // audit so với vùng an toàn thử 47/47/21
+        await audit(page, '[data-testid=net-choose]');
+        await page.screenshot({ path: `${OUT}/after-mat-mang-${w}x${h}.png` });
+        return;
+      }
+      await page.getByTestId('net-pick-internet').tap();
       await expect(page.getByTestId('lobby-offline')).toBeVisible({ timeout: 20_000 });
       await expect(page.getByTestId('lobby-retry')).toBeVisible();
+      await expect(page.getByTestId('lobby-offline-switch')).toBeDisabled(); // Ở nhà cũng không dùng được
       const n = await page.evaluate(() => (window as unknown as { __wsTries: number }).__wsTries);
       expect(n).toBe(3);
       await page.waitForTimeout(6000);
       expect(await page.evaluate(() => (window as unknown as { __wsTries: number }).__wsTries)).toBe(3);
+      await page.evaluate(() => (window as unknown as { __mcaSafeArea: (...n: number[]) => void }).__mcaSafeArea(0, 47, 21, 47));
       await audit(page, '[data-testid=lobby-offline]');
       await page.screenshot({ path: `${OUT}/after-mat-mang-${w}x${h}.png` });
       await page.getByTestId('lobby-retry').tap();

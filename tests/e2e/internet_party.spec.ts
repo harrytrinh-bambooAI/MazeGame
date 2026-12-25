@@ -38,6 +38,7 @@ async function newPlayer(browser: Browser, name: string, size = PHONE, unlockAll
   if (unlockAll) await page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('movung'); })()`);
   await page.goto('/?res=1&lobby'); // không có ?lan= → đường Internet (VITE_RELAY_URL)
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId('net-pick-internet').click(); // DES-NET-01: màn chọn cách chơi (A) luôn hiện trước sảnh
   await expect(page.getByTestId('lobby-kind')).toHaveAttribute('data-kind', 'internet');
   await expect(page.getByTestId('conn-ping')).toContainText('ms', { timeout: 15_000 });
   return { ctx, page, name, size };
@@ -178,7 +179,9 @@ test('Internet: nhập sai mã 6 số liên tiếp → ⏳ kèm số giây, khô
   const secs = Number(await A.page.getByTestId('lobby-wait-secs').textContent());
   expect(secs).toBeGreaterThan(0);
   expect(secs).toBeLessThanOrEqual(20);
-  await expect(A.page.getByTestId('lobby-enter-code')).toBeDisabled();
+  // DES-NET-01 khung 7: bàn phím mở lại phủ mờ + ⏳, mã đã gõ giữ nguyên, ✅ khoá
+  await expect(A.page.getByTestId('key-ok')).toBeDisabled();
+  await expect(A.page.getByTestId('keypad').locator('.lb-digits.big i').first()).toHaveText('1');
   await audit(A, 'A ⏳');
   // tải lại trang / máy khác cùng địa chỉ vẫn bị khoá
   const B = await newPlayer(browser, 'Sữa');
@@ -186,7 +189,7 @@ test('Internet: nhập sai mã 6 số liên tiếp → ⏳ kèm số giây, khô
   await expect(B.page.getByTestId('lobby-wait')).toBeVisible();
   // hết khoá → vào lại được (mã sai thì báo không thấy phòng như thường)
   await expect(A.page.getByTestId('lobby-wait')).toHaveCount(0, { timeout: 30_000 });
-  await expect(A.page.getByTestId('lobby-enter-code')).toBeEnabled();
+  await expect(A.page.getByTestId('key-ok')).toBeEnabled();
   await A.ctx.close();
   await B.ctx.close();
 });

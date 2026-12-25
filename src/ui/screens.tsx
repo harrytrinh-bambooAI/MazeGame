@@ -8,6 +8,8 @@ import { BaseScreen } from './base';
 import { CoopIcon, Icon } from './icons';
 import { isShortRun } from '@/domain/race';
 import { SettingsScreen } from './settings';
+import { AtlasSprite } from './atlasSprite';
+import './uiShared.css';
 import { CheatConsole } from './cheats';
 import { DebugChip } from './debug';
 import { StationScreen } from './station';
@@ -191,8 +193,8 @@ function HelpScreen({ app }: { app: App }) {
           <div class="help-bar">
             <h2>❓ Cẩm nang</h2>
             <HelpTabs pics={pics} setPics={setPics} />
-            <button class="btn primary" data-nav data-autofocus data-testid="help-done" onClick={back}>
-              Đã hiểu
+            <button class="btn close-x inbar" data-nav data-autofocus data-testid="help-done" aria-label="Đóng" onClick={back}>
+              ✖
             </button>
           </div>
           {pics ? <HelpGallery app={app} /> : <div class="help-tiles">
@@ -253,6 +255,14 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
   const [active, setActive] = useState(false);
   const [partyLobby, setPartyLobby] = useState(() => app.store.get().partyAutoOpen);
   const [fromMaze] = useState(() => app.store.get().partyAutoOpen);
+  // BUG-041-10 / AC-PARTY-22-7: chip Chơi cùng xám khi chưa có phòng; chấm xanh khi App đang giữ phòng có bạn chờ (đọc lại mỗi 2 s).
+  const [, tickParty] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => tickParty((n) => n + 1), 2000);
+    return () => clearInterval(t);
+  }, []);
+  const partyRoom = app['lobbySess']?.room;
+  const partyLive = !!partyRoom && partyRoom.phase === 'lobby' && partyRoom.members.length > 1;
   useEffect(() => {
     if (app.store.get().partyAutoOpen) app.store.set({ partyAutoOpen: false }); // chỉ mở sảnh một lần (từ nút Chơi cùng ở bảng Tạm dừng)
   }, []);
@@ -322,8 +332,9 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
           <button class="chip race-chip" data-nav data-testid="journey-race" aria-label={`Đường đua và Nhanh · ${region.name}`} title="🏁 Đường đua · ⏱ Nhanh 3 phút" onClick={() => setRaceHub(true)}>
             🏁{phone ? '' : ' Đua'}
           </button>
-          <button class="chip party-chip" data-nav data-testid="journey-party" aria-label={`Chơi cùng bạn · ${region.name}`} title="Chơi cùng bạn (cùng Wi-Fi, mã 4 số)" onClick={() => setPartyLobby(true)}>
+          <button class={`chip party-chip ${partyLive ? 'live' : 'idle'}`} data-nav data-testid="journey-party" data-live={partyLive ? '1' : '0'} aria-label={`Chơi cùng bạn · ${region.name}${partyLive ? ' · có bạn đang chờ' : ''}`} title="Chơi cùng bạn" onClick={() => setPartyLobby(true)}>
             <CoopIcon size={28} />{phone ? '' : ' Chơi cùng bạn'}
+            {partyLive && <i class="party-dot" aria-hidden="true" />}
           </button>
         </div>
         {regions.length > 1 && (
@@ -696,7 +707,7 @@ function CreateCharacter({ app, onBack }: { app: App; onBack?: () => void }) {
   return (
     <div class="overlay center" ref={ref}>
       <div class="panel wide register-panel">
-        <div class="eyebrow">Đăng ký người chơi mới · không cần mật khẩu</div>
+        <div class="eyebrow">Người chơi mới</div>
         <h2>Bạn là ai trong Đội Thám Hiểm?</h2>
         <label class="register">
           <span>Tên người chơi</span>
@@ -715,7 +726,7 @@ function CreateCharacter({ app, onBack }: { app: App; onBack?: () => void }) {
             onKeyDown={(e) => e.key === 'Enter' && void start()}
           />
           <small class={msg ? 'warn' : name.trim() ? 'ok' : 'muted'} data-testid="register-msg">
-            {msg ?? (name.trim() ? '✓ Tên dùng được' : 'Nhập tên của bạn rồi bấm Bắt đầu — chọn nghề bên dưới nếu muốn.')}
+            {msg ?? (name.trim() ? '✓ Tên dùng được' : '')}
           </small>
         </label>
         <div class="classes">
@@ -727,6 +738,8 @@ function CreateCharacter({ app, onBack }: { app: App; onBack?: () => void }) {
                 class={`class-card ${classId === c.id ? 'selected' : ''}`}
                 style={{ '--class-color': c.color }}
                 data-nav
+                aria-label={`${c.name}: ${info.blurb}`}
+                title={info.blurb}
                 disabled={!info.ready}
                 onClick={() => {
                   setClassId(c.id);
@@ -734,8 +747,8 @@ function CreateCharacter({ app, onBack }: { app: App; onBack?: () => void }) {
                   if (p) setGender(p.gender);
                 }}
               >
+                <AtlasSprite group={`${c.id}_${(HERO_PRESET[c.id]?.gender ?? gender) === 'female' ? 'f' : 'm'}`} names={['idle_down']} size={56} loop={false} />
                 <span class="class-name">{c.name}</span>
-                <span class="class-blurb">{info.blurb}</span>
                 {!info.ready && <span class="soon">Sắp có</span>}
               </button>
             );

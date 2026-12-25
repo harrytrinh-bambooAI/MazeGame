@@ -1,5 +1,6 @@
 // Trạm nhiệm vụ vùng (B12): bấm E vào NPC cạnh cổng vùng ở làng → nhận nhiệm vụ cốt truyện của NPC đó
 // hoặc chọn một hợp đồng vùng (loại + độ khó) rồi vào mê cung mới có đúng hợp đồng ấy.
+import './uiShared.css';
 import { useCallback, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { stationContracts, stationStory } from '@/domain/story/station';
@@ -58,8 +59,8 @@ export function StationScreen({ app }: { app: App }) {
                 </button>
               )}
             </div>
-            <button class="btn ghost" data-nav data-autofocus aria-label="Quay lại làng" onClick={back}>
-              ✖ Làng
+            <button class="btn close-x inbar" data-nav data-autofocus aria-label="Quay lại làng" onClick={back}>
+              ✖
             </button>
           </div>
           {tab === 'story' ? (

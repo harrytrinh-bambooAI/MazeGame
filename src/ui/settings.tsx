@@ -1,5 +1,7 @@
 // Cài đặt (E14): âm thanh, cỡ chữ, giảm chuyển động, đánh lặp, đổi phím, nhắc nghỉ. Thao tác bằng bàn phím.
 import { ReadAloudRow } from './readAloud';
+import { Switch } from './switch';
+import './uiShared.css';
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
@@ -62,7 +64,7 @@ export function SettingsScreen({ app }: { app: App }) {
         {label}
         {note && !phone && <small class="muted"> — {note}</small>}
       </span>
-      <input type="checkbox" data-nav checked={value} onChange={() => set(!value)} />
+      <Switch on={value} onToggle={() => set(!value)} label={label} />
     </label>
   );
   const sound = (
@@ -155,8 +157,8 @@ export function SettingsScreen({ app }: { app: App }) {
     </>
   );
   const close = (
-    <button class="btn primary" data-nav data-testid="settings-close" onClick={back}>
-      Xong
+    <button class="btn close-x inbar" data-nav data-testid="settings-close" aria-label="Đóng" onClick={back}>
+      ✖
     </button>
   );
   if (phone) {
@@ -174,8 +176,8 @@ export function SettingsScreen({ app }: { app: App }) {
             <h2>⚙️</h2>
             <div class="settings-tabs" role="tablist">
               {TABS.map(([id, ic, name]) => (
-                <button key={id} role="tab" aria-selected={tab === id} aria-label={name} class={`chip ${tab === id ? 'selected' : ''}`} data-nav data-testid={`settings-tab-${id}`} onClick={() => setTab(id)}>
-                  {ic} {name}
+                <button key={id} role="tab" aria-selected={tab === id} aria-label={name} title={name} class={`chip tab-ico ${tab === id ? 'selected' : ''}`} data-nav data-testid={`settings-tab-${id}`} onClick={() => setTab(id)}>
+                  {ic}
                 </button>
               ))}
             </div>

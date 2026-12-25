@@ -30,8 +30,23 @@ const goldOf = (p: Page) => ev<number>(p, 'return (await app.service.openCharact
 const ownedHelmets = (p: Page) => ev<number>(p, "return [...(await app.service.openCharacter(app.store.get().characters[0].id), app.service.view(app.store.get().characters[0].id)).items.values()].filter((i) => i.state === 'OWNED' && i.templateId === 'forest_helmet').length;");
 const holding = (p: Page) => ev<number>(p, 'const t = (await app.service.openCharacter(app.store.get().characters[0].id), app.service.view(app.store.get().characters[0].id)).character.trades ?? {}; return Object.values(t).filter((x) => x.state === "prep").length;');
 
-async function newPlayer(browser: Browser, name: string, size: { width: number; height: number }, grant: string): Promise<Player> {
+/** Bọc WebSocket để mô phỏng rớt mạng đúng lúc: `__eat` = regex tin nhận bị nuốt, `__drop()` ngắt + chặn nối lại, `__restore()` cho nối lại. */
+const WS_SCRIPT = `(() => {
+  const O = window.WebSocket;
+  window.__ws = []; window.__block = false; window.__eat = null; window.__eaten = 0;
+  class W extends O {
+    constructor(u, p) { if (window.__block && /\\/lan/.test(String(u))) super('ws://127.0.0.1:9/'); else if (p) super(u, p); else super(u); if (/\\/lan/.test(String(u))) window.__ws.push(this); }
+    set onmessage(f) { super.onmessage = f ? (e) => { const s = typeof e.data === 'string' ? e.data : ''; if (window.__eat && new RegExp(window.__eat).test(s)) { window.__eaten++; return; } f.call(this, e); } : f; }
+    get onmessage() { return super.onmessage; }
+  }
+  window.WebSocket = W;
+  window.__drop = () => { window.__block = true; for (const w of window.__ws) { try { w.close(); } catch (e) {} } };
+  window.__restore = () => { window.__block = false; };
+})();`;
+
+async function newPlayer(browser: Browser, name: string, size: { width: number; height: number }, grant: string, ws = false): Promise<Player> {
   const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  if (ws) await ctx.addInitScript(WS_SCRIPT);
   const page = await ctx.newPage();
   await skipTutorials(page);
   await page.goto('/?res=1');
@@ -42,6 +57,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   await ev(page, `await app.cmd('dev.grant', ${grant});`);
   await page.goto('/?res=1&lobby');
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId('net-pick-internet').click(); // DES-NET-01: màn chọn cách chơi (A) luôn hiện trước sảnh
   await page.evaluate((sa) => (window as unknown as { __mcaSafeArea: (...n: number[]) => void }).__mcaSafeArea(sa.t, sa.r, sa.b, sa.l), SA);
   await expect(page.getByTestId('conn-ping')).toContainText('ms', { timeout: 15_000 });
   return { ctx, page };
@@ -274,3 +290,42 @@ for (const size of SIZES) {
     });
   });
 }
+
+// BUG-041-08 (TC-PARTY-23-8-3/4/5, 23-10-3): mất tin tDo khi rớt mạng → nối lại bên mua tự hỏi host (tAsk) và hoàn tất; mời lại được.
+for (const mode of ['nối lại', 'tải lại'] as const)
+test(`rớt mạng lúc chốt (tDo bị mất), ${mode}: bên mua tự hoàn tất, không lệch vàng/món, mời lại được`, async ({ browser }) => {
+  test.setTimeout(240_000);
+  const size = SIZES[0]!;
+  const A = await newPlayer(browser, 'Bơ', size, SELLER);
+  const B = await newPlayer(browser, 'Sữa', size, BUYER, true);
+  await join(A.page, B.page);
+  const [gA, gB, hA, hB] = [await goldOf(A.page), await goldOf(B.page), await ownedHelmets(A.page), await ownedHelmets(B.page)];
+  const price = await offer(A.page, 'common', 'last', 'A');
+  await step(B.page, 'invite');
+  await B.page.getByTestId('trade-accept').tap();
+  await step(A.page, 'confirm');
+  await A.page.getByTestId('trade-accept').tap();
+  await step(B.page, 'count');
+  await B.page.evaluate(`window.__eat = '"k":"tDo"'`);
+  await expect(A.page.getByTestId('trade-result')).toHaveAttribute('data-res', 'ok', { timeout: 20_000 });
+  expect(await B.page.evaluate('window.__eaten')).toBeGreaterThan(0); // B đã bị mất tDo
+  expect(await holding(B.page)).toBe(1); // còn giữ escrow
+  await B.page.evaluate(`window.__drop()`);
+  await B.page.waitForTimeout(3000);
+  if (mode === 'nối lại') {
+    await B.page.evaluate(`window.__eat = null; window.__restore()`);
+    await expect(B.page.getByTestId('trade-result')).toHaveAttribute('data-res', 'ok', { timeout: 60_000 });
+  } else {
+    await B.page.goto('/?res=1&lobby'); // tải lại trang: bản lưu còn giao dịch `prep`
+    await B.page.getByTestId('net-pick-internet').click();
+    await B.page.getByTestId('lobby-rejoin').tap({ timeout: 20_000 }).catch(() => undefined); // nếu có thẻ "vào lại đội"
+    await expect(B.page.getByTestId('lobby-code')).toBeVisible({ timeout: 30_000 });
+  }
+  await expect.poll(() => holding(B.page), { timeout: 60_000 }).toBe(0);
+  expect(await goldOf(A.page)).toBe(gA + price);
+  expect(await goldOf(B.page)).toBe(gB - price);
+  expect(await ownedHelmets(A.page)).toBe(hA - 1);
+  expect(await ownedHelmets(B.page)).toBe(hB + 1);
+  await A.ctx.close();
+  await B.ctx.close();
+});

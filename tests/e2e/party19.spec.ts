@@ -37,6 +37,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   await waitForMaze(page);
   await page.goto(`/?res=1&lobby&nocount&lan=127.0.0.1:${relay.port}`); // `nocount`: tắt đếm 3-2-1 tự động (v4)
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId('net-pick-lan').click(); // DES-NET-01: màn chọn cách chơi (A) luôn hiện trước sảnh
   return { ctx, page, name, size, touch };
 }
 

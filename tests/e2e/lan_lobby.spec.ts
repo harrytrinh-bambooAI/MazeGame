@@ -34,6 +34,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   await waitForMaze(page);
   await page.goto(lobbyUrl());
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId('net-pick-lan').click(); // DES-NET-01: màn chọn cách chơi (A) luôn hiện trước sảnh
   return { ctx, page, name, size };
 }
 
@@ -143,6 +144,7 @@ test('LAN: 3 bạn vào phòng (thẻ phòng + bàn phím số), sẵn sàng, b�
     C.page = await C.ctx.newPage();
     await skipTutorials(C.page);
     await C.page.goto(lobbyUrl());
+    await C.page.getByTestId('net-pick-lan').click(); // DES-NET-01: màn chọn luôn hiện
     await expect(C.page.getByTestId('lobby-rejoin')).toBeVisible();
     await expect(C.page.getByTestId('lobby-rejoin')).toContainText(code);
     await audit(C, 'C rejoin button');
@@ -166,7 +168,7 @@ test('LAN: 3 bạn vào phòng (thẻ phòng + bàn phím số), sẵn sàng, b�
     await expect(D.page.getByTestId(`room-card-${code}`)).toHaveCount(0);
     await typeCode(D, code);
     await tap(D, 'key-ok');
-    await expect(D.page.getByTestId('lobby-error')).toContainText('Đầy rồi'); // phòng đã khoá và đủ 3 chỗ (v4: phòng đang chơi còn chỗ thì vào ở dạng chờ, xem internet_party.spec.ts)
+    await expect(D.page.getByTestId('lobby-error')).toContainText('🚫'); // phòng đã khoá và đủ 3 chỗ (v4: phòng đang chơi còn chỗ thì vào ở dạng chờ, xem internet_party.spec.ts)
     await audit(D, 'D refused');
     await shot(D, '8-refused');
     await expect(D.page.getByTestId('lobby-create')).toBeVisible(); // vẫn xem sảnh tiếp

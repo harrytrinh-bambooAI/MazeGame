@@ -44,6 +44,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   await waitForMaze(page);
   await page.goto(lobbyUrl());
   await expect(page.getByTestId('lobby')).toBeVisible();
+  await page.getByTestId('net-pick-lan').click(); // DES-NET-01: màn chọn cách chơi (A) luôn hiện trước sảnh
   return { ctx, page, name, size, touch };
 }
 

@@ -327,8 +327,56 @@ describe('TradeEngine · luồng hai pha (host = bé bán)', () => {
   });
 });
 
+describe('TradeEngine · chủ phòng rớt (BUG-041-13)', () => {
+  it('host (bé thứ ba) rớt khi hai bé đang đếm → huỷ ngay cả hai, chưa giữ gì, mời lại được', async () => {
+    const r = rig();
+    r.net.host = 2;
+    const id = await toCount(r);
+    expect(r.e[0]!.offer(1, ITEM, GOLD)).toBe(false); // đang bận
+    r.net.online.delete(2);
+    r.net.roomChanged();
+    await flush();
+    expect(kinds(r, 0)).toContain('stopped');
+    expect(kinds(r, 1)).toContain('stopped');
+    expect(r.v[0]!.state(id)).toBe('none');
+    expect(r.v[1]!.state(id)).toBe('none');
+    r.net.online.add(2);
+    expect(r.e[0]!.offer(1, ITEM, GOLD)).toBe(true);
+  });
+
+  it('chuyển quyền host khi đang đếm → bé huỷ ngay', async () => {
+    const r = rig();
+    r.net.host = 2;
+    await toCount(r);
+    r.net.host = 1;
+    r.net.roomChanged();
+    await flush();
+    expect(kinds(r, 0)).toContain('stopped');
+  });
+});
+
 describe('TradeEngine · rớt mạng (§4.4)', () => {
   const reopen = swap;
+
+  it('BUG-041-08: rớt tDo, KHÔNG tải lại (engine còn sống ở prep): nối lại (phòng đổi) → tAsk → tDo → commit, màn đóng, mời mới được', async () => {
+    const r = rig();
+    r.net.intercept = (_f, to, k) => k === 'tDo' && to === 1;
+    const id = await toCount(r);
+    await r.net.advance(TRADE_COUNT_MS);
+    expect(r.v[1]!.state(id)).toBe('prep');
+    expect(r.v[0]!.state(id)).toBe('done');
+    r.net.intercept = null;
+    r.net.online.delete(1);
+    r.net.roomChanged(); // bé 1 rớt
+    r.net.online.add(1);
+    r.net.wall += 6000; // thời gian trôi trong lúc mất mạng
+    r.net.roomChanged(); // nối lại
+    await flush();
+    expect(r.v[1]!.state(id)).toBe('done');
+    expect(r.v[1]!.commits).toBe(1);
+    expect(kinds(r, 1)).toContain('done');
+    expect(r.e[1]!.offer(2, GOLD, ITEM)).toBe(true); // không còn kẹt, mời mới được
+  });
 
   it('rớt sau prepare, host đã quyết do: nối lại → tAsk → tDo → commit đúng một lần', async () => {
     const r = rig();

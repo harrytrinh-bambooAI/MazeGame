@@ -118,6 +118,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   await waitForMaze(page);
   await page.goto(`/?res=1&lobby&lan=127.0.0.1:${proxy.port}`);
   await expect(page.getByTestId('lobby')).toBeVisible();
+  await page.getByTestId('net-pick-lan').click(); // DES-NET-01: màn chọn cách chơi (A) luôn hiện trước sảnh
   return { ctx, page, name, size, proxy };
 }
 
