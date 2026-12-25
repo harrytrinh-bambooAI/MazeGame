@@ -9,7 +9,7 @@ import { openParty, register, BASE, HEROES } from './lib.mjs';
 import { createStage } from './stage.mjs';
 import { MECH, castNeeded } from './cues.mjs';
 
-const OUT = process.env.OUT || '/Users/harry/IdeaProjects/MazeGame/.claude/qa-video/regions-v1.01';
+const OUT = process.env.OUT || '/Users/harry/IdeaProjects/MazeGame/.claude/qa-video/regions-v1.02';
 const SCRIPT_DIR = process.env.SCRIPT_DIR || '/Users/harry/IdeaProjects/MazeGame/.claude/qa-video/regions-v1.00/script';
 const REGIONS = ['village', 'forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'];
 const MAZE_CAP_S = Number(process.env.MAZE_CAP_S || 150); // quá giờ này mà chưa ra cổng → tua (dịch chuyển tới cổng)
@@ -40,7 +40,7 @@ export async function recordRun(region, kind, { solo = false } = {}) {
   try {
     for (const p of players) await register(p);
     for (const p of players) await p.page.goto(`${BASE}/?res=1&dev&lobby&lan=127.0.0.1:${relay.port}`);
-    let level = levelOf(region, kind);
+    let level = process.env.SCENE_LEVEL || levelOf(region, kind);
     if (!solo) {
       await A.page.getByTestId('lobby-create').click();
       await A.page.getByTestId('lobby-code').waitFor();
@@ -126,7 +126,7 @@ export async function recordRun(region, kind, { solo = false } = {}) {
           const fb = e.bs && e.bs.x > 60 && e.bs.x < 1220 && e.bs.y > 60 && e.bs.y < 660 ? { key: 'bo', x: e.bs.x, y: e.bs.y, r: Math.round(Math.min(200, Math.max(90, e.bs.r * e.bs.s * 1.3))) } : undefined;
           mk(`boss:telegraph:${e.name}`, '', fb, tsE);
           // Thẻ boss khoanh đúng boss: mốc `boss:card` ở lần báo đòn đầu tiên mà boss đang trong màn hình Bơ.
-          if (fb && !markers.some((m) => m.type === 'boss:card')) mk('boss:card', e.name, fb, tsE);
+          if (fb && fb.x > 140 && fb.x < 1140 && fb.y > 110 && fb.y < 500 && !markers.some((m) => m.type === 'boss:card')) mk('boss:card', e.name, fb, tsE); // v1.02: boss cách mép khung ≥ 8% (v1.01: x=90 sát mép)
         }
         else if (e.k === 'bhit' && nowE - lastHit > 2000) { lastHit = nowE; mk('boss:hit', `seat ${e.seat}`, undefined, tsE); }
       }
@@ -199,12 +199,15 @@ export async function recordRun(region, kind, { solo = false } = {}) {
     const S = createStage({ players, A, mk, probeDir: process.env.PROBE_DIR ? path.join(process.env.PROBE_DIR, region) : null });
     await S.init();
     // Làng quay qua sảnh LAN không đặt cờ inVillage → đóng menu (cửa hàng, bản đồ, bộ sưu tập) sẽ về màn chính. Đặt cờ để đóng menu thì quay lại Làng.
-    if (region === 'village') await ev(A, () => window.__mca.app.store.set({ inVillage: true }));
+    if (region === 'village' && level === 'village') await ev(A, () => window.__mca.app.store.set({ inVillage: true }));
     const script = JSON.parse(fs.readFileSync(path.join(SCRIPT_DIR, region + '.json'), 'utf8'));
     const keyCard = (cls, key) => `skill:${cls}:${key === 'SPACE' ? 'Space' : key}:card`;
     const castSkill = async (seat, key) => {
       await ev(A, () => { for (const h of window.__mca.maze().world.heroes) { h.mana = h.maxMana ?? 999; h.cooldownUntil = {}; } });
       const p = players[seat];
+      // v1.02: camera đặt thẳng vào anh hùng của từng máy TRƯỚC khi ra chiêu → anh hùng nằm giữa khung lúc khoanh (v1.01: camera nội suy chậm, Kem lệch xuống y=735)
+      for (const q of players) await q.page.evaluate(() => { const m = window.__mca.maze(); const v = window.__mca.party(); const h = m?.world.heroes[v ? v.seat : 0]; if (h) m.cameras.main.centerOn(h.pos.x, h.pos.y); }).catch(() => {});
+      await sleep(1300);
       await p.page.evaluate((k) => window.__mca.setInput({ mx: 0, my: 0, attack: false, interact: false, skill: k }), key).catch(() => {});
       let hit = null;
       for (let i = 0; i < 25 && !hit; i++) {
@@ -267,6 +270,14 @@ export async function recordRun(region, kind, { solo = false } = {}) {
     };
     const uiCtx = (await import('./ui-cues.mjs')).makeUi({ S, A, players, mk, sleep, ev, problems });
     const runOne = async (cue) => {
+      if (cue.startsWith('cast:')) { // cast:<nghề>:<phím> — cảnh quay riêng một chiêu (v1.02)
+        const [, cls, key] = cue.split(':');
+        const seat = HEROES.findIndex((h) => h.clsId === cls);
+        await ev(A, () => window.__mca.partyKill());
+        await sleep(900);
+        for (let k = 0; k < 3; k++) if (await castSkill(seat, key)) return true;
+        return false;
+      }
       if (builtin[cue]) { await builtin[cue](); return true; }
       const h = MECH[cue + '@' + region] ?? MECH[cue];
       if (!h) return false;
@@ -285,6 +296,14 @@ export async function recordRun(region, kind, { solo = false } = {}) {
         await watch();
       }
       followOn = false;
+      if (process.env.SCENE_NAME) { // v1.02: cảnh quay riêng (scene) — lưu webm + markers-<tên>.json cho build-region.py
+        await sleep(1500);
+        mk('end');
+        const sn = process.env.SCENE_NAME;
+        await ctxClose(players, dir, sn);
+        fs.writeFileSync(path.join(dir, `markers-${sn}.json`), JSON.stringify({ region, kind: sn, level, solo, reached: true, skips: 0, problems, markers, offsets: Object.fromEntries(players.map((p) => [p.key, p.offset])), files: Object.fromEntries(players.map((p) => [p.key, `${sn}-${p.key}.webm`])) }, null, 1));
+        return { region, kind: sn, level, problems };
+      }
       return { region, kind, stageOnly: true, problems, markers: markers.filter((m) => m.focus || /^(mechanic|skill|boss:card)/.test(m.type)) };
     }
 

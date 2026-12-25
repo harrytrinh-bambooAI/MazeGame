@@ -8,7 +8,7 @@ const objStage = (cue, kind, o = {}) => async (S) => {
   const list = S.spawns(kind);
   const sp = (o.pick ?? ((a) => a[0]))(list);
   if (!sp) return false;
-  await S.moveTeam(sp.tx, sp.ty, { minD: o.minD ?? 1.5 });
+  await S.moveTeamSpread(sp.tx, sp.ty, { boMin: o.minD ?? 1.5, oMin: 3 }); // v1.02: vật nằm giữa khung Bơ, Sữa/Kem đứng xa
   const f = await S.focusSpawn(sp, o.tiles ?? 1.4);
   await S.mark(cue, `${kind} ${sp.tx},${sp.ty}`, f);
   await sleep(o.pre ?? 1500);
@@ -39,14 +39,21 @@ export const MECH = {
   'loot@forest': objStage('loot', 'chest', { minD: 1, act: async (S) => { await S.pressE(2); }, post: 2500 }),
   // --- Mỏ Pha Lê ---
   'mechanic:crystal_door': async (S) => {
-    const d = S.spawns('cdoor')[0], sw = S.spawns('cswitch')[0];
-    if (!d || !sw) return false;
-    await S.moveTeam(sw.tx, sw.ty, { minD: 2.2 });
-    const f = await S.focusStable('bo', (d.x + sw.x) / 2, (d.y + sw.y) / 2, Math.hypot(d.x - sw.x, d.y - sw.y) / 64 + 1.4);
-    await S.mark('mechanic:crystal_door', 'cửa + công tắc', f);
+    // v1.02: khoanh ĐÚNG cửa pha lê (v1.01 khoanh nhóm người + công tắc). Bơ đứng cách cửa ~3 ô, Sữa/Kem xa hơn; sau đó cả đội giẫm công tắc → cửa mở.
+    const ds = S.spawns('cdoor'), sw = S.spawns('cswitch')[0];
+    if (!ds.length || !sw) return false;
+    const d = [...ds].sort((a, b) => S.edgeDepth(b.tx, b.ty) - S.edgeDepth(a.tx, a.ty))[0];
+    console.log('  doors', JSON.stringify(ds.map((q) => [q.tx, q.ty, q.x, q.y, q.data])), 'sw', JSON.stringify([sw.tx, sw.ty, sw.x, sw.y]));
+    const imgs = await S.imgs('crystal_door');
+    console.log('  door imgs', JSON.stringify(imgs));
+    await S.moveTeamSpread(d.tx, d.ty, { boMin: 2.5, oMin: 4 });
+    await S.cameraOn(d.x, d.y); // cửa nằm giữa khung Bơ (v1.01 khoanh nhóm người; v1.02 lần đầu cửa lệch xuống sát thẻ chữ)
+    const f = await S.focusStable('bo', d.x, d.y, 1.2);
+    await S.mark('mechanic:crystal_door', 'cửa pha lê ' + d.tx + ',' + d.ty, f);
     await sleep(1500);
     await S.partyMoveAll(sw.tx, sw.ty); // cả đội giẫm công tắc
     await sleep(3500);
+    await S.shot('door_after');
     return true;
   },
   'mechanic:minecart': objStage('mechanic:minecart', 'mcart', { minD: 1.2, act: async (S) => { await S.pressE(1); }, post: 4500 }),
@@ -78,7 +85,18 @@ export const MECH = {
   'mechanic:rotating_room': objStage('mechanic:rotating_room', 'rlever', { minD: 1, act: async (S) => { await S.pressE(1); }, post: 3500 }),
   'mechanic:cycle_trap': objStage('mechanic:cycle_trap', 'hazard', { minD: 2.2, post: 3500 }),
   // --- Lâu Đài ---
-  'mechanic:mirror': objStage('mechanic:mirror', 'lmirror', { minD: 1, act: async (S) => { await S.pressE(1); }, post: 3000 }),
+  'mechanic:mirror': async (S) => { // v1.02: chọn gương xa mép bản đồ, Bơ cách gương 2,2 ô (v1.01: gương ở ô y=1 sát mép → vòng sát mép khung)
+    const ms = S.spawns('lmirror');
+    if (!ms.length) return false;
+    const m = [...ms].sort((a, b) => S.edgeDepth(b.tx, b.ty) - S.edgeDepth(a.tx, a.ty))[0];
+    await S.moveTeamSpread(m.tx, m.ty, { boMin: 2.2, oMin: 3.5 });
+    const f = await S.focusStable('bo', m.x, m.y, 1.5);
+    await S.mark('mechanic:mirror', 'gương ' + m.tx + ',' + m.ty, f);
+    await sleep(1500);
+    await S.pressE(1);
+    await sleep(3000);
+    return true;
+  },
   'mechanic:sun_moon_disc': objStage('mechanic:sun_moon_disc', 'pdisk', { minD: 1, act: async (S) => { await S.pressE(1); }, post: 3000 }),
   'mechanic:multilayer': objStage('mechanic:multilayer', 'lstair', { minD: 1.5, post: 3000 }),
 };

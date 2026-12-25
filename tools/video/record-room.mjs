@@ -7,7 +7,7 @@ import path from 'node:path';
 import { openParty, register, BASE, HEROES } from './lib.mjs';
 import { ctxClose } from './record-party.mjs';
 
-const OUT = process.env.OUT || '/Users/harry/IdeaProjects/MazeGame/.claude/qa-video/regions-v1.01';
+const OUT = process.env.OUT || '/Users/harry/IdeaProjects/MazeGame/.claude/qa-video/regions-v1.02';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const region = process.argv[2] || 'gear_citadel';
 const level = `gen:${region}:vid01`;

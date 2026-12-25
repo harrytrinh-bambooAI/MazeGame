@@ -25,7 +25,7 @@ export function makeUi({ S, A, players, mk, sleep, ev, problems }) {
   const npcStage = (cue, npcId, { after } = {}) => async () => {
     const sp = S.spawns('npc').find((q) => q.id === npcId);
     if (!sp) return false;
-    await S.moveTeam(sp.tx, sp.ty, { minD: 1 });
+    await S.moveTeamSpread(sp.tx, sp.ty, { boMin: 1.3, oMin: 3 }); // v1.02: bác không bị 3 bạn che
     const f = await S.focusSpawn(sp, 1.6);
     await S.mark(cue, npcId, f);
     await sleep(1200);

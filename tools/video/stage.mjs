@@ -49,6 +49,25 @@ export function createStage(env) {
       await sleep(1100);
       return t;
     },
+    /** v1.02: Bơ đứng cách vật `boMin` ô (vật nằm gần giữa khung Bơ), Sữa/Kem cách ≥ `oMin` ô và cách nhau ≥ 1,5 ô → không ai che vật được khoanh. */
+    async moveTeamSpread(tx, ty, { boMin = 1.3, oMin = 2.8 } = {}) {
+      const b = S.floorNear(tx, ty, 1, boMin)[0];
+      const cand = S.floorNear(tx, ty, 80, oMin).filter((c) => Math.hypot(c[0] - b[0], c[1] - b[1]) >= 1.5);
+      const o = [];
+      for (const c of cand) { if (o.length < 2 && o.every((q) => Math.hypot(q[0] - c[0], q[1] - c[1]) >= 1.5)) o.push(c); }
+      const t = [b, ...o];
+      await ev(A, (ts) => { const w = window.__mca.maze().world; for (const h of w.heroes) if (h.state === 'down') h.hp = h.maxHp; ts.forEach((q, i) => window.__mca.partyMove(i, q[0], q[1])); }, t);
+      await sleep(500);
+      for (const p of players) await p.page.evaluate(() => { const m = window.__mca.maze(); const v = window.__mca.party(); const h = m?.world.heroes[v ? v.seat : 0]; if (h) m.cameras.main.centerOn(h.pos.x, h.pos.y); }).catch(() => {});
+      await sleep(1300);
+      return t;
+    },
+    /** v1.02: camera của Bơ đặt thẳng vào điểm thế giới (wx,wy) và thôi bám anh hùng → vật được khoanh nằm đúng giữa khung. */
+    async cameraOn(wx, wy) { await ev(A, ([x, y]) => { const c = window.__mca.maze().cameras.main; c.stopFollow(); c.centerOn(x, y); }, [wx, wy]); await sleep(900); },
+    /** Ảnh trong scene có tên khung chứa `name` (toạ độ thế giới + hiện/ẩn) — để khoanh đúng thứ người chơi THẤY. */
+    imgs(name) { return ev(A, (nm) => { const m = window.__mca.maze(); return m.children.list.filter((c) => String(c.frame?.name ?? '').includes(nm)).map((c) => ({ f: c.frame.name, x: Math.round(c.x), y: Math.round(c.y), v: c.visible, a: c.alpha, w: Math.round(c.displayWidth) })); }, name); },
+    /** Độ sâu của ô (tx,ty) so với mép bản đồ (ô): vật sát mép thì camera bị kẹp và vật nằm sát mép khung. */
+    edgeDepth(tx, ty) { const R = dump.rows; return Math.min(tx, R[0].length - 1 - tx, ty, R.length - 1 - ty); },
     /** Toạ độ màn hình (trình duyệt `key`) của điểm thế giới (wx,wy); r = bán kính khoanh (px màn hình). */
     async focus(key, wx, wy, tiles = 1.3) {
       const p = players[KEYS.indexOf(key)];
