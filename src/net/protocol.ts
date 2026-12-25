@@ -1,4 +1,4 @@
-// Giao thức phòng LAN/Internet (v4 khai báo; số `v` trên dây vẫn 3 tới khi relay R4 nâng cùng lúc — xem PROTOCOL_VERSION). Máy chủ relay (tools/lan-server.mjs) chỉ hiểu lớp ngoài ("t"); nội dung ván nằm trong `d`.
+// Giao thức phòng LAN/Internet (v4: sảnh theo bản đồ, mã 4|6 số; relay nhận cả v3 và v4). Máy chủ relay (tools/lan-server.mjs) chỉ hiểu lớp ngoài ("t"); nội dung ván nằm trong `d`.
 // Mã phòng = 4 chữ số ngẫu nhiên (1000–9999). Danh sách phòng đang ở sảnh được máy chủ đẩy cho máy nào đang "xem sảnh".
 // Không có chuỗi tự do nào từ người chơi, ngoại trừ tên nhân vật (≤ 12 ký tự, có thể ẩn).
 import { z } from 'zod';
@@ -6,13 +6,10 @@ import { z } from 'zod';
 /**
  * 2: thêm tin `host` (chuyển quyền chủ phòng), `decline`, trường ảnh `cp`; máy vào phòng phải gửi `v` đúng bản này.
  * 3: thêm `pause` (máy ẩn trang / bị đóng băng — chủ phòng ẩn thì cả đội chờ, relay giữ chỗ tối đa ân hạn) và `p` trong `members`.
+ * 4: sảnh theo bản đồ (`pick/count/wait`, `to:'all'`, `lock.party`, vào phòng đang chơi ở dạng chờ, `joined.party`), mã 4|6 số, lỗi `wait`. Relay nhận cả 3 và 4 (máy v3 không vào được phòng đang chơi).
  */
-export const PROTOCOL_VERSION = 3;
-/**
- * v4 (Internet, Docs/platform/INTERNET-PLAY.md): mã phòng 4|6 số, lỗi `wait`, tin sảnh theo bản đồ `pick/count/wait`, `to:'all'`, `lock.party`,
- * khung tin giao dịch `t*`. Toàn bộ là THÊM (tin cũ không đổi) nên `PROTOCOL_VERSION` giữ 3 để relay LAN hiện tại (v3) không trả `ver`;
- * nâng lên 4 CÙNG LÚC với relay (R4 / tools/lan-server.mjs / fake.ts) — đổi một chỗ này + hai chỗ kia.
- */
+export const PROTOCOL_VERSION = 4;
+/** Số bản có tính năng v4 (relay so với `v` của máy để bật `to:'all'`, `lock.party`…). Chi tiết: Docs/platform/INTERNET-PLAY.md §3.2. */
 export const PROTOCOL_FEATURES = 4;
 export const MAX_MEMBERS = 3;
 /** Độ dài mã phòng theo đường nối: LAN 4 số, Internet 6 số (bàn phím lấy theo `kind`, không đoán theo mã). */
@@ -103,7 +100,7 @@ export type TradeSide = z.infer<typeof TradeSide>;
 export const AppMsg = z.discriminatedUnion('k', [
   z.object({ k: z.literal('hello'), hero: HeroProfile, sum: SeatSummary.optional() }),
   z.object({ k: z.literal('ready'), on: z.boolean() }),
-  z.object({ k: z.literal('start'), party: z.array(Seat).min(2).max(MAX_MEMBERS), g: StartInfo.optional() }),
+  z.object({ k: z.literal('start'), party: z.array(Seat).min(2).max(MAX_MEMBERS), g: StartInfo.optional(), /** v4: id vùng của ván (bé ngoài nhóm vẽ ⏳ + bản đồ của đội). */ r: z.string().min(1).max(24).optional() }),
   /** Bạn vừa nối lại giữa ván: xin host gửi lại toàn bộ trạng thái (Phase 1). */
   z.object({ k: z.literal('need') }),
   z.object({ k: z.literal('emote'), e: z.number().int().min(0).max(EMOTES.length - 1) }),
@@ -203,6 +200,8 @@ export const ServerMsg = z.discriminatedUnion('t', [
     host: Seat,
     members: z.array(MemberInfo).max(MAX_MEMBERS),
     locked: z.boolean(),
+    /** v4: khi phòng đang chơi, các chỗ trong ván; chỗ không có ở đây = đang chờ ván kế. Vắng = máy chủ cũ (mọi chỗ trong ván). */
+    party: z.array(Seat).max(MAX_MEMBERS).optional(),
     max: z.number(),
   }),
   z.object({ t: z.literal('join'), seat: Seat }),

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { isGuessable, newCode, PROTOCOL_VERSION, startLanServer, type LanServer } from './lan-server.mjs';
 import { PROTOCOL_VERSION as CLIENT_VERSION } from '../src/net/protocol';
+import { PROTOCOL_FEATURES } from './relay/core.mjs';
 
 type Msg = Record<string, any>;
 
@@ -373,8 +374,8 @@ describe('đã bắt đầu, giữ chỗ, nối lại', () => {
     expect(members[1]!.inbox.some((m) => m.t === 'host')).toBe(false);
     expect(srv.rooms.has(code)).toBe(false);
   });
-  it('bản giao thức: relay = client; máy bản cũ (không gửi v) nhận "bad", bản khác nhận "ver", không vào được phòng', async () => {
-    expect(PROTOCOL_VERSION).toBe(CLIENT_VERSION);
+  it('bản giao thức: relay nhận bản của client (v3 cũ hoặc v4); máy bản cũ (không gửi v) nhận "bad", bản khác nhận "ver", không vào được phòng', async () => {
+    expect([PROTOCOL_VERSION, PROTOCOL_FEATURES]).toContain(CLIENT_VERSION);
     expect(PROTOCOL_VERSION).toBeGreaterThanOrEqual(2);
     const old = await connect();
     old.send({ t: 'create' }, true);

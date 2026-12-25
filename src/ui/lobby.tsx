@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
-import { defaultLanUrl, LanSession, type SavedSeat } from '@/net/session';
-import type { HeroProfile, RoomCard, SeatSummary, StartInfo } from '@/net/protocol';
+import { defaultLanUrl, LanSession, probeLanPing, relayEndpoints, type Endpoint, type RelayKind, type SavedSeat } from '@/net/session';
+import { CODE_LEN, CODE_LEN_INTERNET, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
 import { baseOf, buildSummary } from '@/party/summary';
-import type { Member, RoomError } from '@/net/room';
+import { regionOf, type Member, type RoomError } from '@/net/room';
 import { useKeyboardNav, useStore } from './hooks';
 import { useAutoRead } from './readAloud';
 import { TeamCardView } from './teamCard';
@@ -36,7 +36,10 @@ const ERR_TEXT: Record<RoomError, string> = {
   connect: '📡 Không nối được',
   grace: '📡 Mất kết nối',
   ver: '🔄 Cần cập nhật',
+  wait: '⏳',
 };
+
+const codeLen = (kind: RelayKind) => (kind === 'internet' ? CODE_LEN_INTERNET : CODE_LEN);
 
 function profileOf(c: CharacterRecord, hide: boolean): HeroProfile {
   return { cls: c.classId, g: c.gender === 'female' ? 'f' : 'm', ...(hide ? {} : { n: c.name.slice(0, 12) }), lv: Math.max(1, Math.min(999, c.level)) };
@@ -46,10 +49,10 @@ function Portrait({ cls, g, size = 40 }: { cls: string; g: 'm' | 'f'; size?: num
   return <Icon atlas="icons_portraits" frame={`${cls}_${g === 'f' ? 'female' : 'male'}`} size={size} />;
 }
 
-function Digits({ code, big }: { code: string; big?: boolean }) {
+function Digits({ code, big, len = CODE_LEN }: { code: string; big?: boolean; len?: number }) {
   return (
-    <span class={`lb-digits${big ? ' big' : ''}`} data-testid={big ? 'lobby-code' : undefined} aria-label={`Mã ${code.split('').join(' ')}`}>
-      {code.padEnd(4, '·').split('').map((d, i) => (
+    <span class={`lb-digits${big ? ' big' : ''}${len > CODE_LEN ? ' six' : ''}`} data-testid={big ? 'lobby-code' : undefined} aria-label={`Mã ${code.split('').join(' ')}`}>
+      {code.padEnd(len, '·').split('').map((d, i) => (
         <i key={i}>{d}</i>
       ))}
     </span>
@@ -131,13 +134,13 @@ function RoomGrid({ rooms, onJoin }: { rooms: RoomCard[]; onJoin: (code: string)
   );
 }
 
-function Keypad({ onJoin, onCancel }: { onJoin: (code: string) => void; onCancel: () => void }) {
+function Keypad({ onJoin, onCancel, len, locked }: { onJoin: (code: string) => void; onCancel: () => void; len: number; locked: boolean }) {
   const [code, setCode] = useState('');
-  const press = (d: string) => setCode((c) => (c.length < 4 ? c + d : c));
+  const press = (d: string) => setCode((c) => (c.length < len ? c + d : c));
   return (
     <div class="lb-keypad-wrap" data-testid="keypad">
       <div class="lb-keypad-left">
-        <Digits code={code} big />
+        <Digits code={code} big len={len} />
         <button data-nav class="lb-btn small" data-testid="key-cancel" onClick={onCancel} aria-label="Hủy">
           ⬅
         </button>
@@ -154,7 +157,7 @@ function Keypad({ onJoin, onCancel }: { onJoin: (code: string) => void; onCancel
         <button data-nav class="lb-key" data-testid="key-0" onClick={() => press('0')}>
           0
         </button>
-        <button data-nav class="lb-key ok" data-testid="key-ok" disabled={code.length < 4} onClick={() => onJoin(code)} aria-label="Vào">
+        <button data-nav class="lb-key ok" data-testid="key-ok" disabled={code.length < len || locked} onClick={() => onJoin(code)} aria-label="Vào">
           ✅
         </button>
       </div>
@@ -162,7 +165,17 @@ function Keypad({ onJoin, onCancel }: { onJoin: (code: string) => void; onCancel
   );
 }
 
-function MemberRow({ m, s, started }: { m: Member | undefined; s: LanSession; started: boolean }) {
+function MapBadge({ app, r, seat }: { app: App; r: string | null; seat: number }) {
+  if (!r) return null;
+  const reg = app.content.regions.find((x) => x.id === r);
+  return (
+    <span class="lb-map" data-testid={`member-map-${seat}`} data-region={r} style={{ borderColor: reg?.gateColor }} title={reg?.name} aria-label={reg?.name ?? r}>
+      🗺
+    </span>
+  );
+}
+
+function MemberRow({ m, s, started, app }: { m: Member | undefined; s: LanSession; started: boolean; app: App }) {
   if (!m)
     return (
       <div class="lb-member empty">
@@ -171,12 +184,21 @@ function MemberRow({ m, s, started }: { m: Member | undefined; s: LanSession; st
     );
   const room = s.room;
   const isHost = m.seat === room.host;
-  const status = m.away ? '📡' : started ? '🟢' : isHost ? '👑' : m.ready ? '✅' : '⏳';
+  const inGame = room.waiting && room.party.includes(m.seat);
+  const status = m.away ? '📡' : started || inGame ? '🟢' : isHost ? '👑' : m.ready ? '✅' : '⏳';
+  const mine = regionOf(room, m.seat);
+  const split = !isHost && !started && !!mine && mine !== regionOf(room, room.host);
   return (
     <div class={`lb-member${m.away ? ' away' : ''}${m.seat === room.me ? ' me' : ''}`} data-testid={`member-${m.seat}`} data-away={m.away ? '1' : '0'} data-ready={m.ready || isHost ? '1' : '0'}>
       {m.hero ? <Portrait cls={m.hero.cls} g={m.hero.g} size={40} /> : <span class="lb-unknown">👤</span>}
       <b class="lb-name">{m.hero ? (m.hero.n ?? '🙈') : '…'}</b>
       {m.seat === room.me && <span class="lb-you">⭐</span>}
+      {!started && <MapBadge app={app} r={mine} seat={m.seat} />}
+      {split && (
+        <span class="lb-split" data-testid={`member-split-${m.seat}`} role="img" aria-label="Khác bản đồ với chủ phòng">
+          🔀
+        </span>
+      )}
       <span class="lb-status" data-testid={`member-status-${m.seat}`}>
         {status}
       </span>
@@ -188,7 +210,44 @@ function savedPreview(sv: SavedSeat) {
   return sv.roster.map((r) => <Portrait key={r.seat} cls={r.cls} g={r.g} size={28} />);
 }
 
-export function Lobby({ app, onClose, initialRegion, onBackToMaze }: { app: App; onClose: () => void; initialRegion?: string; onBackToMaze?: () => void }) {
+interface LobbyProps {
+  app: App;
+  onClose: () => void;
+  initialRegion?: string;
+  onBackToMaze?: () => void;
+}
+
+/** Chọn đường nối (INTERNET-PLAY §1.6): LAN nếu trang mở từ `npm run lan` (hoặc `?lan=`), Internet nếu có `VITE_RELAY_URL`; có cả hai thì bé chọn 🏠💻 / 🌐. */
+export function Lobby(props: LobbyProps) {
+  const relayUrl = import.meta.env.VITE_RELAY_URL;
+  // Công tắc phụ huynh "Chơi qua Internet" (REL-04, mặc định BẬT): tắt thì không có đường Internet.
+  const internetOn = useStore(props.app.store, (st) => st.settings.internetPlay);
+  const compute = (lanPing: boolean) => relayEndpoints({ loc: location, relayUrl, internetOn, lanPing });
+  const [eps, setEps] = useState<Endpoint[] | null>(() => (new URLSearchParams(location.search).get('lan') ? compute(false) : null));
+  const [chosen, setChosen] = useState<RelayKind | null>(null);
+  useEffect(() => {
+    if (eps) return;
+    let live = true;
+    void probeLanPing((u) => fetch(u)).then((ping) => live && setEps(compute(ping)));
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!eps)
+    return (
+      <div class="lobby" data-testid="lobby" data-phase="connecting">
+        <div class="lb-center">
+          <div class="lb-big">⏳</div>
+        </div>
+      </div>
+    );
+  // Không có đường nào → thử LAN cùng nguồn (sảnh sẽ báo "nhờ bố mẹ bật máy chủ").
+  const list: Endpoint[] = eps.length ? eps : [{ kind: 'lan', url: defaultLanUrl(location) }];
+  const ep = list.find((e) => e.kind === chosen) ?? list[0]!;
+  return <LobbyBody key={ep.kind} {...props} endpoint={ep} kinds={list.map((e) => e.kind)} onChoose={setChosen} />;
+}
+
+function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, kinds, onChoose }: LobbyProps & { endpoint: Endpoint; kinds: RelayKind[]; onChoose: (k: RelayKind) => void }) {
   const characters = useStore(app.store, (s) => s.characters);
   const mine = useMemo(() => [...characters].sort((a, b) => b.updatedAt - a.updatedAt), [characters]);
   const [charId, setCharId] = useState(mine[0]?.id ?? '');
@@ -213,9 +272,10 @@ export function Lobby({ app, onClose, initialRegion, onBackToMaze }: { app: App;
     } catch {
       storage = undefined;
     }
-    sref.current = new LanSession({ url: defaultLanUrl(location), WebSocketCtor: WebSocket as never, hero, storage });
+    sref.current = new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage });
   }
   const s = sref.current;
+  const len = codeLen(endpoint.kind);
 
   // Không nối được máy chủ (PD-474): sau 3 lần hỏng LanConnection dừng (state 'idle' sau khi đã thử) → báo rõ, không quay mãi.
   const tried = useRef(false);
@@ -245,6 +305,37 @@ export function Lobby({ app, onClose, initialRegion, onBackToMaze }: { app: App;
   useEffect(() => {
     s.setHero(hero, sum);
   }, [hero.cls, hero.g, hero.n, hero.lv, sum]);
+  // Thử nghiệm: `?nocount` tắt đếm tự động (test cũ bấm 🚀 thủ công).
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has('nocount')) s.setAutoCount(false);
+  }, []);
+  // Bản đồ của mình: gửi cho cả phòng (cùng bản đồ với chủ phòng là vào chơi chung).
+  useEffect(() => {
+    s.setPick(region);
+  }, [region]);
+  // Host: dựng thông tin ván cho nhóm (màn + hạt giống + chỗ). Chưa có tóm tắt nhân vật thì không dựng (nhóm cũng chưa tính bạn đó).
+  const hostRef = useRef({ char, sum });
+  hostRef.current = { char, sum };
+  useEffect(() => {
+    s.setStarter((party, r): StartInfo | null => {
+      const { char: c, sum: me } = hostRef.current;
+      const members = s.room.members.filter((m) => party.includes(m.seat)).sort((a, b) => a.seat - b.seat);
+      if (!c || !me || members.some((m) => !m.sum)) return null;
+      return {
+        level: app.newMazeId(r),
+        lv: Math.max(1, Math.min(999, c.level)),
+        seed: Array.from({ length: 12 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''),
+        seats: members.map((m) => baseOf(m.sum!)),
+      };
+    });
+  }, []);
+  // Đồng hồ cho ⏳ khoá đoán mã và đếm 3-2-1 (vẽ lại mỗi 0,25 s khi cần).
+  const ticking = s.waitSecs() > 0 || !!s.room.count;
+  useEffect(() => {
+    if (!ticking) return;
+    const t = setInterval(() => force((n) => n + 1), 250);
+    return () => clearInterval(t);
+  }, [ticking]);
   // Phòng đã bắt đầu (host bấm 🚀 hoặc nối lại giữa ván): giao phiên cho App rồi vào màn.
   const launched = useRef(false);
   useEffect(() => {
@@ -259,13 +350,16 @@ export function Lobby({ app, onClose, initialRegion, onBackToMaze }: { app: App;
   const err = s.room.error;
   useEffect(() => {
     if (!err) return;
-    setToast(err);
     setKeypad(false);
+    if (err === 'wait') return; // có biển ⏳ + số giây riêng
+    setToast(err);
     const t = setTimeout(() => setToast(null), 2500);
     return () => clearTimeout(t);
   }, [err, s.room.rooms, s.room.phase]);
 
   const room = s.room;
+  const waitSecs = s.waitSecs();
+  const countLeft = room.count && room.count.party.includes(room.me) && room.phase === 'lobby' ? Math.max(1, Math.min(3, Math.ceil((room.count.at - s.relayNow()) / 1000))) : 0;
   const toggleHide = () => {
     const v = !hide;
     setHide(v);
@@ -283,18 +377,9 @@ export function Lobby({ app, onClose, initialRegion, onBackToMaze }: { app: App;
     }
   };
   const regions = char ? app.content.regions.filter((r) => r.levelRange && (r.id === 'forest' || char.unlockedRegions.includes(r.id))) : [];
-  /** Host: chọn màn (cùng một mê cung cho cả đội) + hạt giống, rồi báo cả phòng bắt đầu. */
-  const startParty = async () => {
-    if (!char || !sum || !s.canStart) return;
-    const members = [...s.room.members].sort((a, b) => a.seat - b.seat);
-    if (members.some((m) => !m.sum)) return setToast('bad');
-    const info: StartInfo = {
-      level: app.newMazeId(region),
-      lv: Math.max(1, Math.min(999, char.level)),
-      seed: Array.from({ length: 12 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''),
-      seats: members.map((m) => baseOf(m.sum!)),
-    };
-    s.start(info);
+  /** Host bấm 🚀: vào ván ngay với nhóm hiện tại (bỏ đếm 3-2-1). */
+  const startParty = () => {
+    if (!s.canStart || !s.start()) setToast('bad');
   };
   const saved = room.phase === 'browsing' ? s.saved() : null;
   const me = room.members.find((m) => m.seat === room.me);
@@ -338,9 +423,12 @@ export function Lobby({ app, onClose, initialRegion, onBackToMaze }: { app: App;
           ⬅
         </button>
         <ConnBadge s={s} />
+        <span class="lb-kind" data-testid="lobby-kind" data-kind={endpoint.kind} title={endpoint.kind === 'internet' ? 'Internet' : 'Trong nhà'}>
+          {endpoint.kind === 'internet' ? '🌐' : '🏠'}
+        </span>
         {inRoom && room.code && (
           <span class="lb-topcode">
-            🔑 <Digits code={room.code} />
+            🔑 <Digits code={room.code} len={len} />
           </span>
         )}
         <span class="grow" />
@@ -371,6 +459,11 @@ export function Lobby({ app, onClose, initialRegion, onBackToMaze }: { app: App;
         <TeamCardView data={teamCard(partyMembers.slice().sort((a, b) => a.seat - b.seat).map((m) => m.hero))} stats={false} onClose={() => setTeam(false)} />
       )}
 
+      {waitSecs > 0 && room.phase === 'browsing' && (
+        <div class="lb-toast lb-wait" data-testid="lobby-wait" role="status" aria-label={`Chờ ${waitSecs} giây`}>
+          ⏳ <b data-testid="lobby-wait-secs">{waitSecs}</b>
+        </div>
+      )}
       {toast && (
         <div class="lb-toast" data-testid="lobby-error" role="status">
           {ERR_TEXT[toast]}
@@ -420,9 +513,18 @@ export function Lobby({ app, onClose, initialRegion, onBackToMaze }: { app: App;
             <span class="lb-hosthint" data-testid="lobby-host-hint" role="note" aria-label="Máy cắm sạc, ổn định nên làm chủ phòng">
               🖥📱 🔌
             </span>
-            <button data-nav class="lb-btn big" data-testid="lobby-enter-code" onClick={() => setKeypad(true)}>
+            <button data-nav class="lb-btn big" data-testid="lobby-enter-code" disabled={waitSecs > 0} onClick={() => setKeypad(true)}>
               🔑 <span>Vào phòng</span>
             </button>
+            {kinds.length > 1 && (
+              <span class="lb-paths" role="radiogroup" aria-label="Chơi ở đâu">
+                {kinds.map((k) => (
+                  <button data-nav key={k} class={`lb-btn icon${k === endpoint.kind ? ' on' : ''}`} data-testid={`lobby-path-${k}`} role="radio" aria-checked={k === endpoint.kind} aria-label={k === 'internet' ? 'Internet' : 'Trong nhà'} onClick={() => onChoose(k)}>
+                    {k === 'internet' ? '🌐' : '🏠'}
+                  </button>
+                ))}
+              </span>
+            )}
             {saved && (
               <div class="lb-rejoin" data-testid="lobby-rejoin-box">
                 <button data-nav class="lb-btn big warn" data-testid="lobby-rejoin" onClick={() => s.rejoinSaved()}>
@@ -436,19 +538,31 @@ export function Lobby({ app, onClose, initialRegion, onBackToMaze }: { app: App;
               </div>
             )}
           </div>
-          <RoomGrid rooms={room.rooms} onJoin={(c) => s.join(c)} />
+          {endpoint.kind === 'lan' ? (
+            <RoomGrid rooms={room.rooms} onJoin={(c) => s.join(c)} />
+          ) : (
+            <div class="lb-rooms lb-net" data-testid="lobby-internet-hint" role="note" aria-label="Nhập mã phòng của bạn bè">
+              <div class="lb-big">🌐 🔑 ➜ 📱📱</div>
+            </div>
+          )}
         </div>
       )}
 
-      {room.phase === 'browsing' && keypad && <Keypad onCancel={() => setKeypad(false)} onJoin={(c) => (setKeypad(false), s.join(c))} />}
+      {room.phase === 'browsing' && keypad && <Keypad len={len} locked={waitSecs > 0} onCancel={() => setKeypad(false)} onJoin={(c) => (setKeypad(false), s.join(c))} />}
 
       {inRoom && (
         <div class="lb-room">
           <div class="lb-room-left">
             {!started && (
               <>
-                <Digits code={room.code ?? ''} big />
-                <span class="lb-hint">🔑 ➜ 📱📱</span>
+                <Digits code={room.code ?? ''} big len={len} />
+                {room.waiting ? (
+                  <span class="lb-hint lb-waiting" data-testid="lobby-waiting" data-region={room.playRegion ?? ''}>
+                    ⏳ <MapBadge app={app} r={room.playRegion} seat={-1} />
+                  </span>
+                ) : (
+                  <span class="lb-hint">🔑 ➜ 📱📱</span>
+                )}
               </>
             )}
             {started && (
@@ -462,29 +576,33 @@ export function Lobby({ app, onClose, initialRegion, onBackToMaze }: { app: App;
           </div>
           <div class="lb-members" data-testid="members">
             {[0, 1, 2].map((i) => (
-              <MemberRow key={i} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} />
+              <MemberRow app={app} key={i} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} />
             ))}
           </div>
         </div>
       )}
 
+      {countLeft > 0 && (
+        <div class="lb-count" data-testid="lobby-count" role="status" aria-label={`Bắt đầu sau ${countLeft}`}>
+          {countLeft}
+        </div>
+      )}
+
       {room.phase === 'lobby' && (
         <div class="lb-bottom">
-          {room.me === room.host ? (
-            <>
-              {regions.length > 1 && (
-                <span class="lb-regions" role="tablist">
-                  {regions.map((r) => (
-                    <button data-nav key={r.id} class={`lb-btn icon${region === r.id ? ' on' : ''}`} data-testid={`lobby-region-${r.id}`} style={{ borderColor: r.gateColor }} onClick={() => setRegion(r.id)} aria-label={r.name} title={r.name}>
-                      🗺
-                    </button>
-                  ))}
-                </span>
-              )}
-              <button data-nav class="lb-btn big primary" data-testid="lobby-start" data-autofocus disabled={!s.canStart || !sum} onClick={() => void startParty()}>
-                🚀 <span>Bắt đầu</span>
-              </button>
-            </>
+          {regions.length > 1 && (
+            <span class="lb-regions" role="tablist">
+              {regions.map((r) => (
+                <button data-nav key={r.id} class={`lb-btn icon${region === r.id ? ' on' : ''}`} data-testid={`lobby-region-${r.id}`} style={{ borderColor: r.gateColor }} onClick={() => setRegion(r.id)} aria-label={r.name} title={r.name}>
+                  🗺
+                </button>
+              ))}
+            </span>
+          )}
+          {room.waiting ? null : room.me === room.host ? (
+            <button data-nav class="lb-btn big primary" data-testid="lobby-start" data-autofocus disabled={!s.canStart} onClick={startParty}>
+              🚀 <span>Bắt đầu</span>
+            </button>
           ) : (
             <button data-nav class={`lb-btn big${me?.ready ? ' on' : ' primary'}`} data-testid="lobby-ready" data-autofocus aria-pressed={!!me?.ready} onClick={() => s.setReady(!me?.ready)}>
               {me?.ready ? '✅' : '⏳'} <span>{me?.ready ? 'Sẵn sàng' : 'Bấm khi sẵn sàng'}</span>

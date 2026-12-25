@@ -28,7 +28,8 @@ interface Player {
 type PartyView = NonNullable<ReturnType<NonNullable<Window['__mca']>['party']>>;
 const view = (p: Player) => p.page.evaluate(() => window.__mca!.party()) as Promise<PartyView | null>;
 const shot = (p: Player, name: string) => p.page.screenshot({ path: `${test.info().project.outputDir}/shots/host-transfer-${p.name}-${p.size.width}x${p.size.height}-${name}.png` });
-const lobbyUrl = () => `/?res=1&lobby&lan=127.0.0.1:${relay.port}`;
+// `nocount`: tắt đếm 3-2-1 tự động (v4) để test bấm 🚀 thủ công, không chạy đua với đếm.
+const lobbyUrl = () => `/?res=1&lobby&nocount&lan=127.0.0.1:${relay.port}`;
 
 async function newPlayer(browser: Browser, name: string, size: { width: number; height: number }, touch: boolean): Promise<Player> {
   const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch });

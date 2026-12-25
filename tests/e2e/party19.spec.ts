@@ -35,7 +35,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   await page.getByTestId('register-name').fill(name);
   await page.keyboard.press('Enter');
   await waitForMaze(page);
-  await page.goto(`/?res=1&lobby&lan=127.0.0.1:${relay.port}`);
+  await page.goto(`/?res=1&lobby&nocount&lan=127.0.0.1:${relay.port}`); // `nocount`: tắt đếm 3-2-1 tự động (v4)
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
   return { ctx, page, name, size, touch };
 }

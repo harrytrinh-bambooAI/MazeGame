@@ -15,6 +15,8 @@ interface FRoom {
   host: number;
   hostHero: unknown;
   locked: boolean;
+  /** v4: chỗ trong ván khi khoá. */
+  party?: Set<number> | null;
   members: Map<number, FMember>;
   declined?: Set<number>;
   pauseTimer?: ReturnType<typeof setTimeout> | null;
@@ -196,7 +198,7 @@ export class FakeNetwork {
 
   onClient(s: FakeSocket, text: string, sent = false) {
     if (s.readyState !== 1 && !sent) return;
-    const msg = JSON.parse(text) as { t: string; v?: number; code?: string; seat?: number; token?: string; to?: number | '*'; d?: unknown; c?: number; on?: boolean };
+    const msg = JSON.parse(text) as { t: string; v?: number; code?: string; seat?: number; token?: string; to?: number | '*' | 'all'; d?: unknown; c?: number; on?: boolean; party?: number[] };
     if (msg.t === 'ping') return s.deliver({ t: 'pong', c: msg.c, s: this.serverTime });
     const r = s.room;
     if (r) {
@@ -206,7 +208,13 @@ export class FakeNetwork {
           r.hostHero = d.hero;
           this.pushList();
         }
-        for (const m of r.members.values()) if (m.seat !== s.seat && (msg.to === undefined || msg.to === '*' || msg.to === m.seat)) m.sock?.deliver({ t: 'm', from: s.seat, d: msg.d });
+        // Khoá + `*` = chỉ nhóm chơi; `all` = mọi người trong phòng (như relay thật).
+        for (const m of r.members.values()) {
+          if (m.seat === s.seat) continue;
+          const broadcast = msg.to === undefined || msg.to === '*' || msg.to === 'all';
+          if (broadcast && msg.to !== 'all' && r.locked && r.party && !r.party.has(m.seat)) continue;
+          if (broadcast || msg.to === m.seat) m.sock?.deliver({ t: 'm', from: s.seat, d: msg.d });
+        }
       } else if (msg.t === 'pause') {
         const m = r.members.get(s.seat);
         const on = msg.on === true;
@@ -226,6 +234,7 @@ export class FakeNetwork {
         this.pickHost(r);
       } else if (msg.t === 'lock' && s.seat === r.host) {
         r.locked = !!msg.on;
+        r.party = r.locked ? new Set(Array.isArray(msg.party) ? msg.party.filter((x) => r.members.has(x)) : [...r.members.keys()]) : null;
         this.pushList();
       }
       else if (msg.t === 'bye') {
@@ -259,17 +268,16 @@ export class FakeNetwork {
         m.sock.room = null;
       }
       this.attach(s, room, m.seat);
-      s.deliver({ t: 'joined', v: PROTOCOL_VERSION, code: room.code, seat: m.seat, token: m.token, host: room.host, members: this.members(room), locked: room.locked, max: MAX_MEMBERS });
+      s.deliver({ t: 'joined', v: PROTOCOL_VERSION, code: room.code, seat: m.seat, token: m.token, host: room.host, members: this.members(room), locked: room.locked, ...(room.locked && room.party ? { party: [...room.party] } : {}), max: MAX_MEMBERS });
       return this.bcast(room, { t: 'away', seat: m.seat, on: false }, m.seat);
     }
     if (msg.t === 'join') {
-      if (room.locked) return s.deliver({ t: 'err', c: 'started' });
       let seat = 0;
       while (seat < MAX_MEMBERS && room.members.has(seat)) seat++;
       if (seat >= MAX_MEMBERS) return s.deliver({ t: 'err', c: 'full' });
       room.members.set(seat, { seat, token: `t${room.code}${seat}`, sock: null, timer: null });
       this.attach(s, room, seat);
-      s.deliver({ t: 'joined', v: PROTOCOL_VERSION, code: room.code, seat, token: `t${room.code}${seat}`, host: room.host, members: this.members(room), locked: room.locked, max: MAX_MEMBERS });
+      s.deliver({ t: 'joined', v: PROTOCOL_VERSION, code: room.code, seat, token: `t${room.code}${seat}`, host: room.host, members: this.members(room), locked: room.locked, ...(room.locked && room.party ? { party: [...room.party] } : {}), max: MAX_MEMBERS });
       this.bcast(room, { t: 'join', seat }, seat);
       this.pushList();
     }

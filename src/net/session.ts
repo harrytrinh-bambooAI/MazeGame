@@ -2,7 +2,7 @@
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
 import { Code, LAN_PATH, parseAppMsg, Seat, type AppMsg, type ClientMsg, type SeatSummary, type StartInfo } from './protocol';
-import { canStart, initialRoom, reduceRoom, type RoomEvent, type RoomView } from './room';
+import { canStart, hostGroup, initialRoom, planCount, reduceRoom, regionOf, type RoomEvent, type RoomView } from './room';
 import type { HeroProfile } from './protocol';
 
 /** Nơi nhớ chỗ ngồi để "↩ Về đội" (localStorage; rỗng/lỗi thì bỏ qua). */
@@ -111,6 +111,17 @@ export class LanSession {
   private browsing = false;
   hero: HeroProfile;
   summary?: SeatSummary;
+  /** Bản đồ mình đang chọn (gửi `pick` khi vào phòng / có người vào / đổi). */
+  private myPick: { r: string; lv?: number } | null = null;
+  /** Host: dựng thông tin ván cho nhóm + vùng; có hàm này thì nhóm chỉ tính bạn đã gửi tóm tắt nhân vật. Trả null = chưa dựng được. */
+  private starter: ((party: number[], r: string) => StartInfo | null) | null = null;
+  private countTimer: ReturnType<typeof setTimeout> | null = null;
+  private evaluating = false;
+  /** Tự đếm 3-2-1 khi đủ nhóm (mặc định bật). Tắt (thử nghiệm `?nocount`) thì host chỉ bắt đầu bằng nút 🚀. */
+  private autoCount = true;
+  /** Giờ treo tường (ms) hết khoá đoán mã (lỗi `wait`); 0 = không khoá. */
+  private waitUntilMs = 0;
+  private readonly nowFn: () => number;
   /** Tin giữa ván (in/snap/helpUse/end/need) đi đường riêng — không đánh thức giao diện sảnh 20 lần/giây. */
   private appListeners = new Set<(from: number, d: AppMsg) => void>();
   private readonly storage?: SeatStorage;
@@ -119,6 +130,7 @@ export class LanSession {
 
   constructor(opts: SessionOptions) {
     this.kind = opts.kind ?? 'lan';
+    this.nowFn = opts.now ?? (() => Date.now());
     this.hero = opts.hero;
     this.summary = opts.summary;
     this.storage = opts.storage;
@@ -148,6 +160,7 @@ export class LanSession {
         this.dispatch({ type: 'localReady', on: this.myReady });
         this.sendApp(this.helloMsg());
         if (this.myReady) this.sendApp({ k: 'ready', on: true });
+        this.announcePick();
         // Relay nhớ trạng thái tạm nghỉ của chỗ này; lệch với máy (vd. ẩn rồi hiện lại khi đang mất sóng) → gửi lại.
         const relayPaused = m.t === 'joined' && m.members.some((x) => x.seat === m.seat && x.p === true);
         if (relayPaused !== this.myPaused) {
@@ -161,6 +174,9 @@ export class LanSession {
         const to = m.t === 'join' ? m.seat : m.seat;
         this.sendApp(this.helloMsg(), to);
         if (this.myReady) this.sendApp({ k: 'ready', on: true }, to);
+        if (this.myPick) this.sendApp({ k: 'pick', ...this.myPick }, to);
+        // Phòng đang chơi: bạn mới vào chờ ván kế, báo bản đồ của đội (⏳).
+        if (m.t === 'join' && r.me === r.host && r.phase === 'started' && r.playRegion) this.sendApp({ k: 'wait', r: r.playRegion }, to);
         if (m.t === 'away' && r.phase === 'started' && r.me === r.host) this.sendApp({ k: 'start', party: r.party, ...(r.startInfo ? { g: r.startInfo } : {}) }, to);
       } else if (m.t === 'closed' || m.t === 'hostLeft') {
         this.forget();
@@ -174,9 +190,10 @@ export class LanSession {
           return; // lỗi tốc độ/tin xấu trong phòng: bỏ qua
         }
         if (m.c === 'nocode' || m.c === 'started' || m.c === 'ver') this.forget();
-        // Vào/nối lại không được: quay lại xem sảnh trên cùng kết nối.
+        // Vào/nối lại không được: quay lại xem sảnh trên cùng kết nối (Internet không có danh sách phòng: khỏi hỏi, đỡ tốn lượt của relay).
+        if (m.c === 'wait') this.waitUntilMs = this.wallNow() + (m.s ?? 60) * 1000;
         this.browsing = true;
-        this.conn.send({ t: 'list' });
+        if (this.kind === 'lan') this.conn.send({ t: 'list' });
         this.dispatch({ type: 'browsing' });
         this.dispatch({ type: 'server', msg: m });
       }
@@ -193,7 +210,84 @@ export class LanSession {
   }
   private dispatch(ev: RoomEvent) {
     this.room = reduceRoom(this.room, ev);
+    this.hostTick();
     this.notify();
+  }
+
+  /** Giờ của relay (ms): giờ máy cộng độ lệch đã đo (chưa đo thì giờ máy). */
+  relayNow(): number {
+    return this.nowFn() + (this.conn.clock.has ? this.conn.clock.offset : 0);
+  }
+  /** Số giây còn lại bị khoá đoán mã (0 = không khoá). */
+  waitSecs(): number {
+    return Math.max(0, Math.ceil((this.waitUntilMs - this.wallNow()) / 1000));
+  }
+  /** Host: đăng ký hàm dựng thông tin ván; từ đó nhóm chỉ tính bạn đã có tóm tắt nhân vật. */
+  setStarter(fn: ((party: number[], r: string) => StartInfo | null) | null) {
+    this.starter = fn;
+    this.hostTick();
+  }
+  setAutoCount(on: boolean) {
+    this.autoCount = on;
+    this.hostTick();
+  }
+  /** Chọn bản đồ (gửi cho cả phòng, kể cả bạn đang chờ). Đổi bản đồ thì bỏ sẵn sàng. */
+  setPick(r: string, lv?: number) {
+    const changed = !!this.myPick && this.myPick.r !== r;
+    this.myPick = { r, ...(lv === undefined ? {} : { lv }) };
+    this.announcePick();
+    if (changed && this.myReady) this.setReady(false);
+  }
+  get pick(): string | null {
+    return this.myPick?.r ?? null;
+  }
+  private announcePick() {
+    if (!this.myPick) return;
+    this.dispatch({ type: 'localPick', ...this.myPick });
+    this.sendApp({ k: 'pick', ...this.myPick }, 'all');
+  }
+
+  /** Host: giữ đếm 3-2-1 đúng với nhóm hiện tại; tới giờ thì vào ván. */
+  private hostTick() {
+    const r = this.room;
+    if (this.evaluating) return;
+    if (!this.autoCount || r.me < 0 || r.me !== r.host || r.phase !== 'lobby') {
+      if (this.countTimer) clearTimeout(this.countTimer);
+      this.countTimer = null;
+      return;
+    }
+    this.evaluating = true;
+    try {
+      // Huỷ rồi (nếu còn đủ nhóm) đếm lại từ đầu trong cùng một lượt.
+      for (let i = 0; i < 2; i++) {
+        const plan = planCount(this.room, this.relayNow(), !!this.starter);
+        if (plan.act === 'none') break;
+        const d: AppMsg = plan.act === 'cancel' ? { k: 'count', cancel: true } : { k: 'count', r: plan.r, party: plan.party, at: Math.round(plan.at) };
+        this.sendApp(d, 'all');
+        this.room = reduceRoom(this.room, { type: 'server', msg: { t: 'm', from: this.room.me, d } });
+        if (plan.act === 'count') break;
+      }
+      const c = this.room.count;
+      if (this.countTimer) clearTimeout(this.countTimer);
+      this.countTimer = null;
+      if (c) this.countTimer = setTimeout(() => this.fireCount(), Math.max(0, c.at - this.relayNow()));
+    } finally {
+      this.evaluating = false;
+    }
+  }
+  private fireCount() {
+    this.countTimer = null;
+    const c = this.room.count;
+    if (!c || this.room.phase !== 'lobby') return;
+    if (planCount(this.room, this.relayNow(), !!this.starter).act !== 'none') return this.hostTick();
+    const info = this.starter?.(c.party, c.r) ?? undefined;
+    if (this.starter && !info) {
+      // Chưa dựng được ván (thiếu dữ liệu): huỷ đếm, chờ lượt sau.
+      this.sendApp({ k: 'count', cancel: true }, 'all');
+      this.room = reduceRoom(this.room, { type: 'server', msg: { t: 'm', from: this.room.me, d: { k: 'count', cancel: true } } });
+      return this.notify();
+    }
+    this.begin(c.party, c.r, info);
   }
 
   /** Chỗ đã lưu còn giữ được → hiện nút "↩ Về đội". */
@@ -239,7 +333,7 @@ export class LanSession {
     return this.conn.clock.has;
   }
   get canStart(): boolean {
-    return canStart(this.room);
+    return canStart(this.room, !!this.starter);
   }
 
   private helloMsg(): AppMsg {
@@ -247,7 +341,7 @@ export class LanSession {
   }
 
   /** Gửi một tin ván (`to` vắng = mọi bạn). Trả false nếu đang không nối được. */
-  sendApp(d: AppMsg, to?: number | '*'): boolean {
+  sendApp(d: AppMsg, to?: number | '*' | 'all'): boolean {
     const msg: ClientMsg = { t: 'm', d, ...(to === undefined ? {} : { to }) };
     return this.conn.send(msg);
   }
@@ -321,18 +415,29 @@ export class LanSession {
   }
   /** Host: khóa phòng + báo cả phòng bắt đầu (kèm thông tin ván nếu có). */
   start(info?: StartInfo): boolean {
-    if (!this.canStart) return false;
-    const party = this.room.members.map((m) => m.seat);
-    this.conn.send({ t: 'lock', on: true });
-    const d: AppMsg = { k: 'start', party, ...(info ? { g: info } : {}) };
-    this.sendApp(d);
-    this.dispatch({ type: 'server', msg: { t: 'm', from: this.room.me, d } });
+    const party = hostGroup(this.room, !!this.starter);
+    if (!party) return false;
+    const r = regionOf(this.room, this.room.me) ?? undefined;
+    const made = info ?? (r && this.starter ? this.starter(party, r) : undefined);
+    if (this.starter && !made) return false; // chưa dựng được ván: không bắt đầu
+    this.begin(party, r, made ?? undefined);
     return true;
+  }
+  /** Khoá phòng theo nhóm, báo nhóm vào ván và báo ⏳ cho bạn ngoài nhóm. */
+  private begin(party: number[], r: string | undefined, info?: StartInfo) {
+    const outside = this.room.members.filter((m) => !party.includes(m.seat)).map((m) => m.seat);
+    this.conn.send({ t: 'lock', on: true, party });
+    const d: AppMsg = { k: 'start', party, ...(info ? { g: info } : {}), ...(r ? { r } : {}) };
+    this.sendApp(d, '*');
+    if (r) for (const seat of outside) this.sendApp({ k: 'wait', r }, seat);
+    this.dispatch({ type: 'server', msg: { t: 'm', from: this.room.me, d } });
   }
   /** Rời phòng (về xem sảnh) hoặc, khi đang xem sảnh, ngắt hẳn. */
   leave(backToBrowse = false) {
     this.conn.stop();
     this.forget();
+    if (this.countTimer) clearTimeout(this.countTimer);
+    this.countTimer = null;
     this.myReady = false;
     this.browsing = false;
     this.dispatch({ type: 'leave' });
