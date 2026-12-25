@@ -74,7 +74,7 @@ export async function recordRun(region, kind, { solo = false } = {}) {
           else if (e.type === 'telegraph' && b && b.alive) { const f = window.__vidScr ? window.__vidScr(b.pos.x, b.pos.y) : null; window.__vidEv.push({ k: 'tele', name: String(b.state ?? '') + ':' + String(e.shape?.kind ?? e.shape?.type ?? ''), ts, bs: f ? { x: Math.round(f.x), y: Math.round(f.y), s: f.s, r: b.radius } : null }); }
           else if (e.type === 'bossHit') window.__vidEv.push({ k: 'bhit', seat: e.seat ?? 0, ts });
           else if (/^(keyTaken|doorOpened|lightLit|gateUse|wallShift|cartStop|zoneOn|supplyTaken|chestOpened)$/.test(e.type)) window.__vidEv.push({ k: 'mech', name: e.type, ts })
-          else if (e.type === 'bossSlam' || e.type === 'bossSpore' || e.type === 'bossFx') window.__vidEv.push({ k: 'tele', name: e.type === 'bossFx' ? 'fx_' + e.fx : e.type, ts, bs: null });
+          else if (e.type === 'bossSlam' || e.type === 'bossSpore' || e.type === 'bossFx') { const f = b && window.__vidScr ? window.__vidScr(b.pos.x, b.pos.y) : null; window.__vidEv.push({ k: 'tele', name: e.type === 'bossFx' ? 'fx_' + e.fx : e.type, ts, bs: f ? { x: Math.round(f.x), y: Math.round(f.y), s: f.s, r: b.radius } : null }); }
         } catch { /* bỏ qua */ }
         return orig(e);
       };
@@ -321,7 +321,7 @@ export async function recordRun(region, kind, { solo = false } = {}) {
     let lastPos = await hero0();
     let lastMove = Date.now();
     let done = false;
-    let b1 = false, b2 = false, lastKill = -1e9, killTry = 0;
+    let b1 = false, b2 = false, lastKill = -1e9, killTry = 0, shortT = 0;
     // Làng không có cổng ra / boss: đi dạo một đoạn rồi kết thúc.
     const villageEnd = region === 'village' ? Date.now() + 1500 : 0;
     // follower tạm dừng khi followOn=false (đã dừng ở cảnh maze) → bật lại
@@ -355,15 +355,27 @@ export async function recordRun(region, kind, { solo = false } = {}) {
       if (s !== 'playing') { mk('exit', `screen=${s}`); done = true; break; }
       if (kind === 'boss') {
         const b = await ev(A, () => { const w = window.__mca.maze()?.world; return w?.boss ? { hp: w.boss.hp, max: w.boss.maxHp, alive: w.boss.alive, inv: w.boss.invulnerable } : null; });
-        if (!b1 && el > 20) { b1 = true; await ev(A, () => window.__mca.bossHp(0.6)); mk('skip', 'boss: tua máu 60%'); }
-        if (!b2 && el > 40) { b2 = true; await ev(A, () => window.__mca.bossHp(0.2)); mk('skip', 'boss: tua máu 20%'); }
+        // BOSS_SHORT=1: chỉ cần cảnh báo đòn đầu tiên (mốc boss:card) — quay ngắn thay vì cả trận (máy tải: quay dài làm đóng video mất hàng chục phút)
+        if (process.env.BOSS_SHORT) {
+          const card = markers.find((m) => m.type === 'boss:card');
+          if (card && !shortT) shortT = Date.now();
+          // boss ngủ / chưa tấn công: tua máu một lần để boss thức rồi ra đòn (ghi mốc skip)
+          if (!card && !b1 && el > 45) { b1 = true; await ev(A, () => window.__mca.bossHp(0.6)); mk('skip', 'boss: tua máu 60% để boss ra đòn'); }
+          if ((shortT && Date.now() - shortT > 7000) || el > Number(process.env.BOSS_SHORT_CAP_S || 150)) {
+            if (!card) problems.push('không thấy báo đòn boss trong khung nhìn Bơ (quay ngắn)');
+            mk('skip', 'boss: quay ngắn tới hết cảnh báo đòn đầu, bỏ phần còn lại');
+            done = true; break;
+          }
+        }
+        if (!b1 && el > 20 && !process.env.BOSS_SHORT) { b1 = true; await ev(A, () => window.__mca.bossHp(0.6)); mk('skip', 'boss: tua máu 60%'); }
+        if (!b2 && el > 40 && !process.env.BOSS_SHORT) { b2 = true; await ev(A, () => window.__mca.bossHp(0.2)); mk('skip', 'boss: tua máu 20%'); }
         if (b && !b.alive) {
           mk('boss', 'boss ngã');
           await sleep(2500); // bảng thưởng hiện sau khi boss ngã một nhịp
           await dismissPicks();
           await gotoExit('ra cổng sau boss'); await sleep(3000);
         }
-        if (el > 70 && b?.alive && !b.inv && (el - lastKill > 10)) {
+        if (!process.env.BOSS_SHORT && el > 70 && b?.alive && !b.inv && (el - lastKill > 10)) {
           // Boss có luật riêng (cua cần lộ điểm yếu, nấm cần đèn…): bot không hạ nổi thì hạ bằng lệnh thử khi boss đã thức và hết bất tử.
           lastKill = el;
           // Pha boss đổi ở đòn trúng kế tiếp và đòn bị trần (bossHitCap): đánh liên tiếp vài nhát tới khi boss ngã.

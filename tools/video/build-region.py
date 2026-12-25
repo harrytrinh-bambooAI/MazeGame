@@ -340,7 +340,12 @@ def play_piece(region, run, t0, t1, speed, hud_png, mp3, D, out, base_png):
 
 def grab(run, key, T, out):
     off = run['offsets'][key] / 1000.0
-    sh(['ffmpeg', '-v', 'error', '-y', '-ss', f'{max(0.0, T - off):.3f}', '-i', os.path.join(run['dir'], run['files'][key]), '-frames:v', '1', out])
+    src = os.path.join(run['dir'], run['files'][key])
+    if os.path.exists(out):
+        os.remove(out)
+    sh(['ffmpeg', '-v', 'error', '-y', '-ss', f'{max(0.0, T - off):.3f}', '-i', src, '-frames:v', '1', out])
+    if not os.path.exists(out):  # webm của máy đó ngắn hơn (máy tải: trình duyệt ngừng phát khung hình) → lấy khung cuối cùng
+        sh(['ffmpeg', '-v', 'error', '-y', '-sseof', '-0.3', '-i', src, '-frames:v', '1', out])
 
 
 def srt_t(s):
@@ -430,10 +435,10 @@ def build(region):
 
         def want(cue, kind):
             if is_room:  # cảnh quay riêng 1 người (màn 3 người không có phòng xoay): chỉ cue có mốc trong lần quay này
-                return any(m['type'] == cue for m in run['markers'])
+                return cue.startswith('mechanic:') and any(m['type'] == cue for m in run['markers'])
             if is_boss:
                 return kind == 'boss' or cue.startswith('boss') or cue == 'exit'
-            if room and any(m['type'] == cue for m in room['markers']):
+            if room and cue.startswith('mechanic:') and any(m['type'] == cue for m in room['markers']):
                 return False
             return not (kind == 'boss' or cue.startswith('boss') or (cue == 'exit' and boss))
 
