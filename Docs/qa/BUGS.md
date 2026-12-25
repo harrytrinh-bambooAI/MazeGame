@@ -1,5 +1,5 @@
 # BUGS · bảng gộp P6A + P6B (Hộ vệ, Xạ thủ, Pháp sư, điều khiển + LAN + đua)
-Phiên bản: v1.27 · 2026-12-25 · Ben (TL-1) BUG-VID-02 (video vùng); Jarvis BUG-L2-01/02 Đã sửa; Mia (PO-1) BUG-A-08 Hoãn (PD-470); Anna (QT-2) BUG-A-08; June (QT-4) BUG-H-02; Sven (FE-4) fix/m4-qa-gaps; Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c, BUG-L6-01 Mason (FE-3); Will (FE-1); BUG-S4C-01, BUG-ESC-01 Hank (FE-2); S5-a/S5-c Sven (FE-4)
+Phiên bản: v1.28 · 2026-12-26 · Hank (FE-2) BUG-VID-02 Đã sửa, chờ QA; Ben (TL-1) BUG-VID-02 (video vùng); Jarvis BUG-L2-01/02 Đã sửa; Mia (PO-1) BUG-A-08 Hoãn (PD-470); Anna (QT-2) BUG-A-08; June (QT-4) BUG-H-02; Sven (FE-4) fix/m4-qa-gaps; Anna (QT-2); gộp Ben (TL-1); S4-b/S4-c, BUG-L6-01 Mason (FE-3); Will (FE-1); BUG-S4C-01, BUG-ESC-01 Hank (FE-2); S5-a/S5-c Sven (FE-4)
 
 Gộp từ 4 tệp gốc (không sửa tệp gốc), đọc ở phiên bản: `bugs/Helen.md` v1.01 (Hộ vệ), `bugs/Anna.md` v1.01 (Xạ thủ), `bugs/Tiara.md` v1.01 (Pháp sư), `bugs/June.md` v1.00 (điều khiển + LAN + đua). Tổng **25 mã**; 5 nhóm trùng (cùng một lỗi báo nhiều lần) nên còn **18 lỗi riêng biệt**. Không có lỗi mức chặn (Critical/High). Quy đổi mức gốc: "nên sửa" = **Medium**, "nhỏ" = **Low**. Ảnh và số đo chi tiết nằm trong tệp gốc (cột "Tệp gốc"). Nếu tệp gốc có mã mới sau ngày này, chạy lại đối chiếu (mục 3).
 
@@ -165,12 +165,13 @@ Chín ca `it.fails` (chú thích BUG?) được ghi thành lỗi riêng, chưa t
 
 | Mã | Mức | Loại | Tóm tắt | TC (test) | Nguồn | Trạng thái |
 |---|---|---|---|---|---|---|
-| BUG-VID-02 | Medium | Lỗi code (chơi chung 3 người) | Thành Cổ chơi chung 3 người không có phòng xoay: `partyScale["3"].cellSizeAdd = 1` → inner 6, bộ trang trí gear_citadel chỉ chạy khi `inner === 5` (`regions.ts:243`). n=1 40/40, n=2 40/40, n=3 0/40 hạt giống có phòng xoay. Sửa mặc định: tổng quát cho inner ≥ 5, khung 5×5 sát lối vào (2–3 giờ, chạy golden + frozen-guard) | TC-M4GEAR-VID02 (`src/sim/bugVid02.test.ts`, `it.fails` → đổi `it` khi sửa) | Hank (video v1.01), Ben (TL-1) | Mở |
+| BUG-VID-02 | Medium | Lỗi code (chơi chung 3 người) | Thành Cổ chơi chung 3 người không có phòng xoay: `partyScale["3"].cellSizeAdd = 1` → inner 6, bộ trang trí gear_citadel chỉ chạy khi `inner === 5` (`regions.ts:243`). n=1 40/40, n=2 40/40, n=3 0/40 hạt giống có phòng xoay. Sửa mặc định: tổng quát cho inner ≥ 5, khung 5×5 sát lối vào (2–3 giờ, chạy golden + frozen-guard) | TC-M4GEAR-VID02 (`src/sim/bugVid02.test.ts`, đã đổi `it.fails` → `it`) | Hank (video v1.01), Ben (TL-1) | Đã sửa, chờ QA (Hank 26/12: `regions.ts` khung 5×5 sát lối vào, phần ô dư lấp tường; n=1/2 giữ nguyên) |
 | BUG-VID-03 | — | Hook test (không phải lỗi game) | Số 739036818 ở video Mỏ: `partyKill()` dùng `hitEnemy(e, 1e9)` khi quay; đòn thật cấp 50 ≤ 139, không tràn số. Đề xuất `partyKill` dùng `e.hp` | `src/sim/bugVid03.test.ts` | Ben (TL-1) | Đóng (không phải lỗi) |
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.28 | 2026-12-26 | BUG-VID-02 → Đã sửa, chờ QA | Hank (FE-2) |
 | v1.27 | 2026-12-25 | Mục 12: BUG-VID-02 Mở (phòng xoay chơi 3 người), BUG-VID-03 không phải lỗi | Ben (TL-1), Jarvis ghi |
 | v1.26 | 2026-12-15 | BUG-L2-01, L2-02 → Đã sửa (B15, PD-468; crystal.test 12/12 lúc 15/12 22:34) | Jarvis |
 | v1.25 | 2026-12-14 | BUG-A-08 → Hoãn – bản sau (PD-470) | Mia (PO-1) |

@@ -1,5 +1,5 @@
 # US-BACKLOG · Toàn game trừ nội dung Vùng 2–5 (M4)
-Phiên bản: v1.07 · 2026-12-26 · Mia (PO-1) PD-474..476: US-PARTY-17 mở lại (Hoãn → Chưa) + US-PARTY-20/21/22 + AC-PARTY-17/20/21/22 · Mia (PO-1) PD-473: +US-FIRE-05 (gợi ý chọn thưởng boss) + AC-FIRE-05-1..4
+Phiên bản: v1.08 · 2026-12-26 · Mia (PO-1) PD-477: +US-PARTY-23 + AC-PARTY-23-1..10, chốt M-1..M-8 (sửa 8 AC) · Mia (PO-1) PD-474..476: US-PARTY-17 mở lại (Hoãn → Chưa) + US-PARTY-20/21/22 + AC-PARTY-17/20/21/22 · Mia (PO-1) PD-473: +US-FIRE-05 (gợi ý chọn thưởng boss) + AC-FIRE-05-1..4
 
 Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / Epic E15 (xem `US-M4.md`). Không có AC, không có TC (viết ở pha sau). Quy ước: `README.md` cùng thư mục.
 
@@ -29,7 +29,7 @@ Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / 
 | UI | 12 | 7 | 5 | 0 | 0 |
 | KID | 10 | 8 | 0 | 2 | 0 |
 | MOBILE | 11 | 9 | 1 | 1 | 0 |
-| PARTY | 22 | 16 | 2 | 4 | 0 |
+| PARTY | 23 | 16 | 2 | 5 | 0 |
 | BAL | 4 | 3 | 0 | 1 | 0 |
 | JUICE | 7 | 6 | 1 | 0 | 0 |
 | FIRE | 5 | 4 | 0 | 1 | 0 |
@@ -46,7 +46,7 @@ Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / 
 | REL | 7 | 3 | 3 | 0 | 1 |
 | DOC | 3 | 0 | 2 | 1 | 0 |
 | R3D | 6 | 0 | 4 | 2 | 0 |
-| **Tổng** | **288** | **210** | **34** | **39** | **5** |
+| **Tổng** | **289** | **210** | **34** | **40** | **5** |
 
 ## FND · Nền móng kỹ thuật (E0)
 Nguồn: PLAN §3 E0; AGENT-HANDOFF §2–3; Docs/PROGRESS.md "Trạng thái Epic"
@@ -417,19 +417,20 @@ Nguồn: Docs/platform/MULTIPLAYER.md; Docs/platform/LAN-DECISIONS.md; Docs/prod
 | US-PARTY-20 | Là Nhóm bé, tôi muốn khi không nối được máy chủ chơi chung thì thấy icon rõ và game dừng quay, còn chơi LAN tại nhà vẫn được, để không tưởng game hỏng. | Chưa | PD-474; AC-PARTY-20-1..3 (June P7 ca 1, 4: hiện chỉ 📡✖ quay mãi) | PD-474; `Docs/qa/P7-LAN-DEPLOY.md` |
 | US-PARTY-21 | Là Nhóm bé, tôi muốn chìa khoá và đồ nhiệm vụ là của cả đội, ai nhặt cũng tính cho đội và cả đội đều thấy, để không kẹt cửa và không phải đưa nhau. | Chưa | PD-475; AC-PARTY-21-1..6 (chìa đã chung ở sim: US-PARTY-08; còn HUD đội + đồ nhiệm vụ khác) | PD-475; MULTIPLAYER §5 "Chìa", §A.6 |
 | US-PARTY-22 | Là Nhóm bé, tôi muốn bấm Chơi cùng ngay trong bảng Tạm dừng, vào sảnh, chọn cùng bản đồ với bạn là tự vào chơi chung, và mê cung đang dở vẫn được giữ, để chơi cùng nhanh mà không phải thoát ra. | Chưa | PD-476; AC-PARTY-22-1..7 | PD-476; `Docs/design-art/DES-BAG-01.md` §3; LAN-DECISIONS #3, #6; US-PARTY-10 |
+| US-PARTY-23 | Là Nhóm bé, tôi muốn đổi một món trang bị với bạn trong cùng phòng chơi chung bằng vàng trong game, cả hai cùng bấm đồng ý, để giúp nhau có đồ hợp mà không bị thiệt. | Chưa | PD-477 (26/12, Harry: "trade đồ bằng tiền vàng"; Jarvis giả định phạm vi, Mia chốt TẠM); AC-PARTY-23-1..10 | PD-477; PD-474, PD-475; `Docs/platform/MULTIPLAYER.md`; US-SHOP-06 (giá bán lại 20%) |
 
 **AC-PARTY-17 (v1.00, PD-474) · Chơi qua Internet bằng mã phòng** (đường nối do Ben thiết kế; không đụng sim/golden). Bản: 0.4.1:
-- **AC-PARTY-17-1** · Given phụ huynh chưa bật công tắc "Chơi qua Internet" trong góc phụ huynh (mặc định TẮT), When bé mở sảnh, Then nút chơi qua Internet mờ và chạm không tác dụng; chơi LAN vẫn dùng bình thường.
-- **AC-PARTY-17-2** · Given công tắc đã bật và máy nối được máy chủ, When bé tạo phòng Internet, Then hiện mã 6 số to; When bạn ở nhà khác gõ đúng 6 số bằng bàn phím số, Then vào đúng phòng đó.
+- **AC-PARTY-17-1** · Given phụ huynh đã tắt công tắc "Chơi qua Internet" trong góc phụ huynh (công tắc mặc định BẬT theo REL-04; phụ huynh tắt được), When bé mở sảnh, Then nút chơi qua Internet mờ và chạm không tác dụng; chơi LAN vẫn dùng bình thường.
+- **AC-PARTY-17-2** · Given công tắc đang bật (mặc định) và máy nối được máy chủ, When bé tạo phòng Internet, Then hiện mã 6 số to (phòng LAN giữ mã 4 số như cũ, PM-2); When bạn ở nhà khác gõ đúng 6 số bằng bàn phím số, Then vào đúng phòng đó.
 - **AC-PARTY-17-3** · Given phòng Internet, When bé xem sảnh, Then không có danh sách phòng công khai (chỉ phòng LAN cùng mạng mới hiện danh sách) và không có cách tìm/ghép người lạ.
 - **AC-PARTY-17-4** · Given phòng đã đủ 3 bé, When bé thứ 4 gõ đúng mã, Then bị chặn bằng icon (🚫👥), không vào được.
-- **AC-PARTY-17-5** · Given bé gõ sai mã 5 lần liên tiếp, When gõ lần thứ 6, Then bị khoá 60 giây với icon ⏳ và thông báo trung tính (không cho biết phòng có tồn tại), hết 60 giây thì thử lại được.
-- **AC-PARTY-17-6** · Given phòng không còn ai 10 phút, Then phòng đóng và gõ mã đó nhận cùng thông báo trung tính như mã sai; Given phòng đã mở 3 giờ, Then không nhận thêm bé mới và đóng khi ván hiện tại kết thúc; mã đã đóng không cấp lại trong 24 giờ.
+- **AC-PARTY-17-5** · Given bé gõ sai mã 5 lần liên tiếp, Then ngay sau lần sai thứ 5 máy bị khoá 60 giây (tính theo địa chỉ mạng ở máy chủ chuyển tiếp, nên tải lại trang hay xoá dữ liệu không lách được); When gõ lần thứ 6 hoặc gõ MÃ ĐÚNG trong lúc khoá, Then bị từ chối với icon ⏳ và thông báo trung tính giống nhau (không cho biết phòng có tồn tại), lần gõ trong lúc khoá không gia hạn; hết 60 giây thì thử lại được (PM-3).
+- **AC-PARTY-17-6** · Given phòng không còn ai 10 phút, Then phòng đóng và gõ mã đó nhận cùng thông báo trung tính như mã sai; Given phòng đã mở 3 giờ, Then không nhận thêm bé mới và đóng khi ván hiện tại kết thúc, còn nếu đang ở sảnh (chưa có ván) thì đóng ngay, bé trong sảnh thấy icon "phòng đã đóng" và tạo/vào phòng mới được (PM-4); mã đã đóng không cấp lại trong 24 giờ.
 - **AC-PARTY-17-7** · Given bé ở trong phòng Internet ở bất kỳ màn nào (sảnh, chơi, kết thúc), When xem màn hình, Then không có ô gõ chữ, không hiện tên/ảnh/địa chỉ mạng của ai; bạn chỉ thể hiện bằng nhân vật Bơ/Sữa/Kem và 8 emote.
 
 **AC-PARTY-20 (v1.00, PD-474) · Báo lỗi khi không nối được** (UI sảnh; theo June P7 ca 1, 4). Bản: 0.4.1:
 - **AC-PARTY-20-1** · Given máy không nối được máy chủ chơi chung, When 3 lần thử liên tiếp hỏng, Then sảnh dừng quay, hiện 📶✖ + 🏠 và nút 🔄 to, không tự thử nữa; When bé chạm 🔄, Then thử lại tối đa 3 lần rồi dừng lại như trên.
-- **AC-PARTY-20-2** · Given cùng trạng thái AC-PARTY-20-1 và bật đọc to (`useAutoRead`), When sảnh dừng quay, Then đọc to MỘT lần "Chưa nối được, thử lại nhé"; Given đọc to tắt, Then không có tiếng nói (chỉ icon).
+- **AC-PARTY-20-2** · Given cùng trạng thái AC-PARTY-20-1 và bật đọc to (`useAutoRead`), When sảnh chuyển từ đang nối sang dừng quay, Then đọc to MỘT lần "Chưa nối được, thử lại nhé" (mỗi lần vào trạng thái này một lần, không lặp khi trạng thái giữ nguyên; thử lại rồi lỗi lại thì đọc lại, PM-8); Given đọc to tắt, Then không có tiếng nói (chỉ icon).
 - **AC-PARTY-20-3** · Given Internet không nối được nhưng máy chủ LAN tại nhà đang chạy (`npm run lan` hoặc `?lan=`), When bé mở sảnh, Then vẫn tạo/vào được phòng LAN như hiện nay.
 
 **AC-PARTY-21 (v1.00, PD-475) · Vật phẩm nhiệm vụ chung đội** (chỉ chơi đội n ≥ 2; n=1 giữ từng bit, không đụng golden). Bản: 0.4.1:
@@ -442,12 +443,24 @@ Nguồn: Docs/platform/MULTIPLAYER.md; Docs/platform/LAN-DECISIONS.md; Docs/prod
 
 **AC-PARTY-22 (v1.00, PD-476; khớp `DES-BAG-01.md` §3) · Chơi cùng từ bảng Tạm dừng, sảnh theo bản đồ** (không vào giữa ván đang chạy của đội khác). Bản: 0.4.1:
 - **AC-PARTY-22-1** · Given bé đang chơi một mình và mở bảng Tạm dừng (không đang đánh boss, không đua, không ở ván chung), When bé chạm nút Chơi cùng (icon 3 bé + sóng Wi-Fi, dưới "Chơi tiếp"), Then mở thẳng sảnh với bản đồ = mê cung đang chơi, không hỏi xác nhận; Given đang đánh boss, Then nút mờ và chạm không tác dụng.
-- **AC-PARTY-22-2** · Given bé mở sảnh từ bảng Tạm dừng, When bé chạm ✕ thoát sảnh (hoặc chơi chung xong), Then về màn Hành trình có thẻ "Tiếp tục mê cung đang dở" được chọn sẵn; When chạm thẻ, Then vào lại mê cung gần điểm an toàn, đồ/vàng/EXP đã nhận giữ nguyên.
+- **AC-PARTY-22-2** · Given bé mở sảnh từ bảng Tạm dừng, When bé chạm ✕ thoát sảnh (hoặc chơi chung xong), Then về màn Hành trình, có thẻ "Tiếp tục mê cung đang dở" được chọn sẵn CHỈ KHI có mê cung đang dở (nếu không có thì không hiện thẻ, màn Hành trình như bình thường, PM-7); When chạm thẻ, Then vào lại mê cung gần điểm an toàn, đồ/vàng/EXP đã nhận giữ nguyên.
 - **AC-PARTY-22-3** · Given bé mở sảnh từ bảng Tạm dừng nhưng không nối được mạng, When sảnh hiện 📡✖, Then có nút Quay lại mê cung đưa bé về đúng ván đang dở không qua Hành trình.
 - **AC-PARTY-22-4** · Given phòng có 2–3 bé trong sảnh, When các bé chọn cùng một bản đồ và đều sẵn sàng, Then sảnh tự đếm 3-2-1 rồi cùng vào ván chung trên bản đồ đó từ đầu bản đồ, không cần bấm Bắt đầu; ván chung không trộn vào mê cung đang dở.
-- **AC-PARTY-22-5** · Given bé C chọn bản đồ khác bạn, When bạn đếm 3-2-1, Then C không bị kéo vào (icon 🔀 cạnh C, C ở lại sảnh); When C đổi sang bản đồ của bạn trước khi vào ván, Then C cùng vào chung.
+- **AC-PARTY-22-5** · Given bé C chọn bản đồ khác bạn, When bạn đếm 3-2-1, Then C không bị kéo vào (icon 🔀 cạnh C, C ở lại sảnh); When C đổi sang bản đồ của bạn trước khi vào ván, Then C cùng vào chung; When C đổi sang bản đồ của bạn sau khi ván đã bắt đầu, Then C không vào muộn, ở lại sảnh với ⏳ "đội đang chơi" và vào ván kế (PM-6).
 - **AC-PARTY-22-6** · Given phòng có ván đang chạy, When bé khác vào sảnh phòng đó, Then bé chỉ thấy ⏳ + icon "đội đang chơi", không vào giữa ván; khi ván kết thúc bé cùng chọn bản đồ với bạn thì vào ván kế; rớt mạng được nối lại trong 150 s như cũ.
 - **AC-PARTY-22-7** · Given nút 👥 ở màn chọn bản đồ, When chưa nối phòng thì xám, When có bạn đang chờ trong phòng cùng mã thì có chấm xanh, Then ý nghĩa đọc được bằng icon, không chữ.
+
+**AC-PARTY-23 (v1.00, PD-477) · Đổi đồ giữa các bé bằng vàng** (chỉ trong phòng chơi chung, chỉ vàng trong game, không tiền thật, không chợ, không người lạ, không chat chữ, không may rủi; giao dịch nằm ngoài sim, không đụng golden). Bản: 0.4.1 hoặc sau (Ben chốt khả thi):
+- **AC-PARTY-23-1** · Given bé ở sảnh phòng (chưa đếm 3-2-1) hoặc ở màn kết quả sau ván chung, và trong phòng có ít nhất một bạn, When bé nhìn ô bạn, Then thấy nút Đổi (icon 2 mũi tên + đồng xu); Given đang trong ván, đánh boss, đua, đang đếm 3-2-1 hoặc chơi một mình (n=1), Then nút ẩn hoặc mờ, chạm không tác dụng.
+- **AC-PARTY-23-2** · Given bé chạm Đổi ở ô một bạn, When mở bảng chọn món, Then chỉ liệt kê đồ trang bị trong balo chưa mặc, mỗi lần chọn đúng MỘT món; vật phẩm nhiệm vụ chung đội (PD-475), bình/vật tư, vàng, EXP không có trong danh sách.
+- **AC-PARTY-23-3** · Given bé đã chọn món, When chọn giá, Then chỉ có 3 bậc icon đồng xu (🪙 = giá bán lại shop 20%, 🪙🪙 = 60%, 🪙🪙🪙 = giá mua shop), không gõ số tự do, không có bậc thấp hơn sàn hay cao hơn trần, không có bậc 0 (không "tặng"); số vàng hiện bằng số to cạnh icon.
+- **AC-PARTY-23-4** · Given bé bán gửi lời mời, When bạn nhận, Then bạn thấy icon nhân vật người mời + hình món (kèm chỉ số/độ hiếm như trong balo) + giá + vàng của mình đủ hay không (🪙✖ nếu thiếu, khi đó nút đồng ý mờ); When bạn chạm ✖, Then lời mời đóng, bên kia chỉ thấy icon "chưa đổi", không có chữ lý do.
+- **AC-PARTY-23-5** · Given bạn đã chạm ✔ đồng ý, When bé bán bấm xác nhận cuối ✔ (cả hai đều đã ✔), Then đếm ngược 5 giây hiện vòng tròn cho cả hai; When ai chạm ✖ trong 5 giây, Then huỷ, không ai mất gì; When hết 5 giây, Then chốt và không hoàn tác.
+- **AC-PARTY-23-6** · Given món độ hiếm từ Hiếm trở lên và giá bậc 🪙 hoặc 🪙🪙 (dưới 100% giá shop), When bé bán xác nhận ✔, Then hiện cảnh báo ⚠ + icon "món mạnh, ít xu" và nút ✔ phải GIỮ 1,5 giây mới nhận (chạm nhanh không tác dụng); Given món/giá không thuộc ca này, Then ✔ chạm bình thường.
+- **AC-PARTY-23-7** · Given đã chốt sau 5 giây, When giao dịch hoàn tất, Then món rời balo người bán và vào balo người mua (không tự mặc), vàng giảm đúng giá ở người mua và tăng đúng giá ở người bán (tổng vàng hai bé không đổi), cả hai thấy hiệu ứng ngắn + tiếng nhẹ + icon "xong ✔".
+- **AC-PARTY-23-8** · Given giao dịch đang chờ hoặc đang đếm ngược, When một bên rớt mạng hoặc chủ phòng rớt, Then giao dịch bị huỷ (món và vàng của cả hai y nguyên, không nhân đôi, không mất); Given rớt mạng đúng lúc chốt, When nối lại (150 s), Then cả hai máy cùng thấy MỘT kết quả duy nhất theo bản ghi của chủ phòng: đã đổi xong cả hai hoặc chưa đổi gì.
+- **AC-PARTY-23-9** · Given người mua không đủ vàng, hoặc balo người mua đầy, hoặc món đã không còn trong balo người bán (đã mặc/bán/đổi) khi chốt, When chốt, Then giao dịch bị từ chối an toàn với icon 🪙✖ hoặc 🎒✖, không trừ vàng, không chuyển món.
+- **AC-PARTY-23-10** · Given phụ huynh tắt công tắc "Đổi đồ giữa bạn" trong góc phụ huynh (mặc định BẬT, tắt qua cổng phép tính), When bé vào sảnh, Then nút Đổi ẩn; Given một bé đã có một giao dịch đang mở, When có lời mời thứ hai tới bé đó, Then bị từ chối bằng icon ⏳ (mỗi bé tối đa MỘT giao dịch mở).
 
 ## BAL · Cân bằng tổ đội (partyScale)
 Nguồn: Docs/balance/HANDOFF-BALANCE-PARTY.md; Docs/platform/MULTIPLAYER.md §A.2b; Docs/balance/BALANCE.md §11
@@ -485,7 +498,7 @@ Nguồn: PROGRESS "Đợt 1B"; CHANGELOG 0.2.0, 0.3.0
 
 **AC-FIRE-05 (v1.00, PD-473) · Gợi ý chọn thưởng boss** (chỉ gợi ý hình/tiếng; không đổi luật thưởng, không đổi `bossPick.ts`, không đụng sim/golden). Bản: 0.4.1:
 - **AC-FIRE-05-1** · Given bảng chọn thưởng boss (`boss-pick`) vừa hiện và bé chưa chạm thẻ nào, When bảng mở, Then có mũi tên 👇 chỉ vào hàng 3 thẻ quà và 3 thẻ nhấp nháy nhẹ (viền sáng), không thêm chữ mới.
-- **AC-FIRE-05-2** · Given cùng trạng thái AC-FIRE-05-1 và bật đọc to (`useAutoRead`), When bảng mở, Then đọc to MỘT lần "Chọn 1 món quà nhé!"; Given đọc to tắt, Then không có tiếng nói nào (chỉ gợi ý hình).
+- **AC-FIRE-05-2** · Given cùng trạng thái AC-FIRE-05-1 và bật đọc to (`useAutoRead`), When bảng mở, Then đọc to MỘT lần "Chọn 1 món quà nhé!" (mỗi lần bảng mở một lần; đóng rồi mở lại thì đọc lại, PM-8); Given đọc to tắt, Then không có tiếng nói nào (chỉ gợi ý hình).
 - **AC-FIRE-05-3** · Given mũi tên/nhấp nháy đang hiện, When bé chạm thẻ đầu tiên (chọn), Then mũi tên và nhấp nháy tắt ngay; Given giảm chuyển động (`rm`), Then mũi tên đứng yên (không nhấp nháy, không nảy) nhưng vẫn hiện.
 - **AC-FIRE-05-4** · Given chơi chung LAN 3 máy và bảng hiện cùng lúc, When mỗi bé tự chọn, Then gợi ý hiện và tắt độc lập trên từng máy, không cần đồng bộ mạng thêm, và luật chọn 1/3 từng bé giữ nguyên.
 - Ràng buộc trẻ: không đếm ngược, không giới hạn thời gian chọn, nút ≥ 44 px như hiện có, không cuộn dọc ở 667×375 và 932×430.
@@ -641,6 +654,7 @@ Nguồn: Docs/design-art/RENDER3D.md §1–9; CHANGELOG 0.2.0
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.08 | 2026-12-26 | PD-477: +US-PARTY-23 + AC-PARTY-23-1..10 (đổi đồ bằng vàng giữa các bé); chốt M-1..M-8 của TC-041 (sửa AC-PARTY-17-1/2/5/6, 20-2, 22-2/22-5, FIRE-05-2); PARTY 23/16/2/5/0, Tổng 289/210/34/40/5 = 289 | Mia (PO-1) |
 | v1.07 | 2026-12-26 | PD-474..476 (REL-03): US-PARTY-17 Hoãn → Chưa (viết lại), +US-PARTY-20/21/22, +AC-PARTY-17-1..7, 20-1..3, 21-1..6, 22-1..7; PARTY 22/16/2/4/0, Tổng 288/210/34/39/5 = 288 | Mia (PO-1) |
 | v1.06 | 2026-12-25 | +US-FIRE-05 + AC-FIRE-05-1..4 (PD-473, UX-VID-01); FIRE 5/4/0/1/0, Tổng 285/210/34/35/6 = 285 | Mia (PO-1) |
 | v1.05 | 2026-12-14 | US-VIL-06 Dở → Hoãn (PD-470); +AC-VIL-04-2 v1.01 theo hành vi thật; VIL 5/1/1/1, Tổng 210/34/34/6 = 284 | Mia (PO-1) |

@@ -3,6 +3,10 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Thành Cổ chơi chung 3 người giờ có phòng xoay như chơi 1–2 người (trước đây ô rộng hơn nên phòng xoay biến mất).
+- Cửa pha lê ở Mỏ không còn bị tường che: cửa nổi lên trên tường, có viền sáng và quầng cùng màu với công tắc, có ổ khoá trên đầu; cửa mở thì ô tường biến mất; bật "giảm chuyển động" thì quầng đứng yên.
+- Cần ảo cảm ứng: chạm ở gần đáy màn hình không còn bị "đi xuống" sẵn, đi LÊN không còn chậm hơn các hướng khác.
+- Công cụ quay video: `partyKill` đánh bằng đúng máu quái nên số sát thương không còn 9 chữ số.
 - Đọc to không còn bị ngắt sau từ đầu tiên; thẻ hướng dẫn, "Bé học chơi" và mọi lời thoại nhiệm vụ giờ có giọng đọc thật (Google Chirp3 HD) tạo sẵn, phát được cả khi mất mạng sau lần nghe đầu; không có tệp thì vẫn dùng giọng máy; theo thanh âm lượng 🗣️ Giọng.
 - Xử lý góp ý từ video hướng dẫn: ghi lỗi Thành Cổ chơi 3 người không có phòng xoay (BUG-VID-02, kèm bài kiểm tái hiện); số sát thương rất lớn trong video là do công cụ quay, không phải lỗi game; chốt thêm mũi tên + lời đọc "Chọn 1 món quà nhé!" cho bảng quà sau boss ở 0.4.1 (PD-473); đề xuất làm rõ cửa pha lê Mỏ (đang bị lớp tường vẽ đè).
 

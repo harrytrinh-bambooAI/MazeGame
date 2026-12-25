@@ -258,7 +258,8 @@ export function installTestHooks(app: App, game: Phaser.Game) {
         h.pos = { x: e.pos.x - 20, y: e.pos.y };
         h.prev = { ...h.pos };
       }
-      w.hitEnemy(e, 1e9, { x: e.pos.x - 20, y: e.pos.y }, 0, 0, { seat: 0, ignoreShield: true });
+      // Sát thương = máu quái (số hiện trên màn nhỏ, không 9 chữ số); giáp/dao động ±10% có thể chưa đủ → đánh thêm tới khi chết.
+      for (let i = 0; i < 6 && e.alive; i++) w.hitEnemy(e, Math.max(1, e.hp), { x: e.pos.x - 20, y: e.pos.y }, 0, 0, { seat: 0, ignoreShield: true });
       return 1;
     },
     partyGather: () => {

@@ -240,7 +240,8 @@ registerMazeDecorator('sun_moon_castle', hazards('sunbeam', 0.12));
 /** Thành Cổ: phòng xoay 3 × 3 trong ngõ cụt có rương (tối đa 2). Đĩa chữ T (luôn mở 3 cạnh), lối vào một phía,
  *  ngăn rương ở phía vuông góc; mỗi phía có cần gạt + nút lime đặt lại cạnh cần chính → đứng đâu cũng không bị nhốt. */
 registerMazeDecorator('gear_citadel', (ctx) => {
-  if (ctx.inner !== 5) return;
+  // BUG-VID-02: ô rộng hơn 5 (chơi chung 3 người: inner 6) → khung 5×5 đặt sát phía lối vào, phần dư lấp tường.
+  if (ctx.inner < 5) return;
   const cellOf = (tx: number, ty: number) => Math.floor((tx - ctx.ox(0)) / ctx.cellSize) + Math.floor((ty - ctx.oy(0)) / ctx.cellSize) * ctx.cols;
   const chestOf = (c: number) => ctx.spawns.find((s) => s.kind === 'chest' && cellOf(s.tx, s.ty) === c);
   const otherStuff = (c: number) => ctx.spawns.some((s) => s.kind !== 'chest' && s.kind !== 'enemy' && cellOf(s.tx, s.ty) === c);
@@ -251,11 +252,19 @@ registerMazeDecorator('gear_citadel', (ctx) => {
     const leaf = [o.a, o.b].find((c) => ctx.adj[c]!.size === 1 && !ctx.onMain.has(c) && !ctx.important.has(c) && chestOf(c) && !otherStuff(c));
     if (leaf === undefined) continue;
     const chest = chestOf(leaf)!;
-    const x0 = ctx.ox(leaf);
-    const y0 = ctx.oy(leaf);
+    const cx0 = ctx.ox(leaf);
+    const cy0 = ctx.oy(leaf);
+    const extra = ctx.inner - 5;
     // Khung chuẩn: lối vào ở cột u = 0 (phía Tây); quay theo phía thật của lối nối (phép quay, giữ chiều kim đồng hồ).
     const [ox0, oy0] = o.tiles[0]!;
-    const side = ox0 < x0 ? 'W' : ox0 > x0 + 4 ? 'E' : oy0 < y0 ? 'N' : 'S';
+    const side = ox0 < cx0 ? 'W' : ox0 > cx0 + ctx.inner - 1 ? 'E' : oy0 < cy0 ? 'N' : 'S';
+    // Dịch khung theo phương vuông góc sao cho mọi ô lối nối nằm trong khung (inner = 5 → dịch 0, như cũ).
+    const horizSide = side === 'W' || side === 'E';
+    const perp = (t: readonly [number, number]) => (horizSide ? t[1] - cy0 : t[0] - cx0);
+    const off = Array.from({ length: extra + 1 }, (_, i) => i).find((d) => o.tiles.every((t) => perp(t) >= d && perp(t) <= d + 4));
+    if (off === undefined) continue;
+    const x0 = side === 'W' ? cx0 : side === 'E' ? cx0 + extra : cx0 + off;
+    const y0 = side === 'N' ? cy0 : side === 'S' ? cy0 + extra : cy0 + off;
     const T = (u: number, v: number): [number, number] =>
       side === 'W' ? [x0 + u, y0 + v] : side === 'E' ? [x0 + 4 - u, y0 + 4 - v] : side === 'N' ? [x0 + 4 - v, y0 + u] : [x0 + v, y0 + 4 - u];
     let clean = true;
@@ -264,6 +273,11 @@ registerMazeDecorator('gear_citadel', (ctx) => {
         const [x, y] = T(u, v);
         if (ctx.grid.isSolid(x, y) || (ctx.used.has(`${x},${y}`) && !(x === chest.tx && y === chest.ty))) clean = false;
       }
+    // Phần dư của ô (ngoài khung) sẽ lấp tường: không được có vật nào đứng đó (trừ rương, rương dời vào khung).
+    const inFrame = (x: number, y: number) => x >= x0 && x <= x0 + 4 && y >= y0 && y <= y0 + 4;
+    for (let y = cy0; y < cy0 + ctx.inner; y++)
+      for (let x = cx0; x < cx0 + ctx.inner; x++)
+        if (!inFrame(x, y) && ctx.used.has(`${x},${y}`) && !(x === chest.tx && y === chest.ty)) clean = false;
     if (!clean) continue;
     // Ngăn rương ở hàng v = vp (u = 2..4), nối với cạnh đĩa (2, vp±1). Cột u = 0 là hành lang vào, nối cạnh Tây (1,2).
     const vp = ctx.rng.chance(0.5) ? 0 : 4;
@@ -298,6 +312,8 @@ registerMazeDecorator('gear_citadel', (ctx) => {
         const [x, y] = T(u, v);
         if (!open(u, v, initClosed)) ctx.grid.set(x, y, Tile.Wall);
       }
+    for (let y = cy0; y < cy0 + ctx.inner; y++)
+      for (let x = cx0; x < cx0 + ctx.inner; x++) if (!inFrame(x, y)) ctx.grid.set(x, y, Tile.Wall);
     const [cx, cy] = T(2, 2);
     let mask = 0;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!ctx.grid.isSolid(cx + dx, cy + dy)) mask |= 1 << ((dy + 1) * 3 + (dx + 1));

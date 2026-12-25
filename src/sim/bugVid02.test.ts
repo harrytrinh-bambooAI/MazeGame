@@ -24,7 +24,7 @@ describe('BUG-VID-02 · phòng xoay Thành Cổ theo số người', () => {
     expect(count(1)).toBeGreaterThan(SEEDS.length / 2);
     expect(count(2)).toBeGreaterThan(SEEDS.length / 2);
   });
-  it.fails('n=3 cũng phải có phòng xoay (đang 0 → lỗi)', () => {
+  it('n=3 cũng phải có phòng xoay', () => {
     expect(count(3)).toBeGreaterThan(0);
   });
 });

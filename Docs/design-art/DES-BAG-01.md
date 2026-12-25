@@ -1,5 +1,5 @@
 # DES-BAG-01 · Balo búp bê giấy + icon và lối vào "Chơi cùng" mọi lúc
-Phiên bản: v1.00 · 2026-12-26 · (Designer) Dom · thẻ K-251226-02 · nguồn: Harry 26/12
+Phiên bản: v1.01 · 2026-12-26 · (Designer) Dom · thẻ K-251226-02, K-251226-13 · nguồn: Harry 26/12; DECISIONS DES-01; PO-DECISIONS v1.34 (PM-2, PD-477); US-BACKLOG v1.08 (AC-PARTY-23)
 
 Nguồn đã đọc (bản mới nhất trên nhánh `fix/0.4.1`, 26/12): `src/ui/base.tsx` (BagTab), `src/ui/screens.tsx` (Journey :320, Pause :780, Accounts :596), `src/app/App.ts` (`quitToTitle`, `restGoVillage`), `src/content/data/slots.json`, `src/domain/items/items.ts` (`EQUIP_SLOTS`), `src/content/data/classes.json`, `src/ui/styles.css` (`:root`), `Docs/platform/MULTIPLAYER.md` §3. Ảnh "hiện tại" chụp mới 26/12 00:25 (dev :5242, Playwright headless); ảnh cũ ở `test-results-touch/` (13/12) **không dùng** vì cũ hơn code.
 
@@ -121,12 +121,13 @@ Hành vi chạm:
 Mockup: `des-bag-01/mock-667-pause-choi-cung.png`, `mock-932-pause-choi-cung.png`.
 - **Bảng Tạm dừng**: nút lớn "Chơi cùng" (icon glyph 48 + chữ, viền `--cyan` 3 px, cao 56) ngay dưới "Chơi tiếp", cạnh "Cài đặt". Bé đã quen ⏸ (nút HUD luôn có); không thêm nút vào HUD vì HUD điện thoại đã chật và dễ bấm nhầm khi đánh.
 - Phương án bỏ: nút riêng trên HUD (chật, chạm nhầm giữa trận); trong balo (sai chỗ, balo là đồ đạc).
-- Ẩn nút khi: đang ở ván chơi chung (đã có đội), đang đua (`race`), đang cảnh truyện / ending. Trận boss: **hiện** nhưng xem DQ-02.
+- Ẩn nút khi: đang ở ván chơi chung (đã có đội), đang đua (`race`), đang cảnh truyện / ending.
+- **Đang đánh boss: nút hiện nhưng MỜ** (alpha 0.4, viền `--line` thay `--cyan`, `aria-disabled="true"`), chạm không tác dụng, chỉ rung nhẹ + bong bóng icon 👑🚫 1,5 s (không chữ). Không vào sảnh giữa trận boss (DECISIONS DES-01, DQ-02 đã chốt). Hết trận boss (thắng / thua / rời) nút sáng lại.
 
 ### 3.3 Luồng (đang trong mê cung)
 1. Bé chạm ⏸ → bảng Tạm dừng (đồng hồ mê cung đã dừng — như hiện nay).
 2. Chạm **Chơi cùng** → **không hỏi xác nhận** (không mất gì): app gọi `saveNow`, ghi giờ chơi, đóng lượt hiện tại như `quitToTitle` nhưng **không** về màn tiêu đề → mở thẳng `LobbyHost` với `region` = vùng của mê cung đang chơi. Thanh đầu sảnh hiện dòng icon "💾 ✓" 2 s (đã lưu).
-3. Sảnh (như `MULTIPLAYER.md` §3): **Tạo phòng** (nhận mã 4 số, chờ bạn, 🚀 khi ≥ 2 bé sẵn sàng) hoặc **Vào phòng** (chạm thẻ phòng / gõ mã).
+3. Sảnh (như `MULTIPLAYER.md` §3): **Tạo phòng** (nhận mã phòng, chờ bạn, 🚀 khi ≥ 2 bé sẵn sàng) hoặc **Vào phòng** (chạm thẻ phòng / gõ mã). **Độ dài mã theo kiểu mạng (PM-2):** chơi trong nhà **LAN = 4 số** (giữ như bản đang chạy); chơi **qua Internet = 6 số**. Ô nhập mã hiện đúng số ô theo kiểu đang chọn (4 hoặc 6 ô, mỗi ô ≥ 44 px, bàn phím số to), không trộn: ở 667×375 hàng 6 ô = 6×44 + 5×6 = 294 px, vừa một hàng.
 4. Lượt mê cung đang dở: **được giữ** (đã có cơ chế `activeMaze` + thẻ "Tiếp tục mê cung đang dở" ở màn Hành trình). Vàng, đồ, cửa/rương/quái đã hạ đã lưu. Ván chơi chung là ván mới, không trộn vào lượt cũ.
 5. Thoát sảnh (✕) hoặc chơi chung xong → về màn **Hành trình** của nhân vật, thẻ "Tiếp tục mê cung đang dở" được tự focus → một chạm là vào lại đúng chỗ (điểm an toàn gần nhất).
 6. Nhánh lỗi: không có máy chủ LAN / mất mạng → sảnh hiện 📡✖ + nút **Quay lại mê cung** (gọi `resumeMaze`, không qua Hành trình). Phòng đầy → thẻ mờ 🚫 (như hiện nay).
@@ -147,10 +148,10 @@ Tổng ≈ 16–19 h (2–3 ngày một Dev FE). Không đụng `src/sim`, domai
 ## 5. DQ mở (mặc định đề xuất, chờ owner/PO)
 | Mã | Câu hỏi | Mặc định đề xuất | Người chốt |
 |---|---|---|---|
-| DQ-01 | Chạm ô trống: lọc lưới theo slot (đề xuất) hay mở chi tiết rỗng? | Lọc lưới | PO (Mia) |
-| DQ-02 | Trong trận boss có cho Chơi cùng? Boss có lưu giữa trận không — chưa kiểm | Cho, nhưng trận boss tính lại từ cửa hang (như rời boss hiện nay) | PO + Ben |
-| DQ-03 | Có cần hỏi xác nhận trước khi rời mê cung sang sảnh? | Không (đã lưu, vào lại một chạm) | PO |
-| DQ-04 | Hình nhân vật có đổi theo đồ đang mặc (skin) không? | Chưa — v1 dùng sprite gốc; skin là bước sau | Harry |
+| DQ-01 | Chạm ô trống: lọc lưới theo slot (đề xuất) hay mở chi tiết rỗng? | **Đã chốt: Lọc lưới** (DES-01) | PO (Mia) |
+| DQ-02 | Trong trận boss có cho Chơi cùng? | **Đã chốt: KHÔNG — nút mờ khi đánh boss** (DES-01, §3.2) | Jarvis |
+| DQ-03 | Có cần hỏi xác nhận trước khi rời mê cung sang sảnh? | **Đã chốt: Không** (DES-01) | PO |
+| DQ-04 | Hình nhân vật có đổi theo đồ đang mặc (skin) không? | **Đã chốt: chưa ở 0.4.1** — sprite gốc; skin bản sau (DES-01) | Harry |
 
 ## 6. Ảnh trong `Docs/design-art/des-bag-01/`
 - Hiện tại: `now-667-*.png`, `now-932-*.png` (maze, pause, bag, bag-worn).
@@ -158,5 +159,55 @@ Tổng ≈ 16–19 h (2–3 ngày một Dev FE). Không đụng `src/sim`, domai
 - Chơi cùng: `icon-choi-cung.png`, `icon-choi-cung-256.png`, `icon-choi-cung-glyph-96.png`, `mock-667-pause-choi-cung.png`, `mock-932-pause-choi-cung.png`.
 - Mockup vẽ bằng PIL từ atlas thật; chữ trong mockup dùng Arial thay Baloo/Be Vietnam Pro (font thật lấy theo CSS).
 
+## 7. Màn ĐỔI ĐỒ giữa các bé (PD-477, AC-PARTY-23-1..10)
+Mockup (6 khung đúng cỡ màn, ghép một tấm): `des-bag-01/trade-667.png` (667×375), `des-bag-01/trade-932.png` (932×430). Vẽ bằng PIL từ atlas thật (`icons_portraits`, `icons_items`, `icons_core/coin`, `rarity_*`); số vàng là số minh hoạ (Kiếm Hiếm, giá shop 300).
+
+### 7.1 Lối vào và nơi hiện
+- Nút **Đổi** (icon 2 mũi tên ngược chiều cyan/cam + đồng xu giữa, ≥ 44 px) trên **ô mỗi bạn** ở **sảnh phòng** (chưa đếm 3-2-1) và **màn kết quả** sau ván chung.
+- **Ẩn**: n=1 (chơi một mình), Làng / Căn cứ, phụ huynh tắt "Đổi đồ giữa bạn". **Mờ, chạm không tác dụng**: đang đếm 3-2-1 (AC-PARTY-23-1, -10). Không có trong ván / boss / đua (màn đó không có ô bạn).
+- Màn đổi đồ là lớp phủ toàn màn trên sảnh / kết quả; thanh đầu: ◀ · chân dung mình · icon Đổi + "Đổi đồ" · 3 chấm bước · 🪙 vàng của mình · ✕ đóng (= huỷ, không mất gì).
+
+### 7.2 Luồng (6 khung trong mockup)
+| Khung | Ai thấy | Nội dung | Chạm |
+|---|---|---|---|
+| 1 Chọn bạn + món | bé bán | cột trái: thẻ chân dung từng bạn (Sữa / Kem) ≥ 104×80, chọn = viền `--cyan` 3 px; bạn đang có giao dịch mở: phủ tối + huy hiệu đồng hồ cát vàng (AC-23-10). Phải: lưới **chỉ đồ trang bị chưa mặc** (ô 52 / 62, viền màu độ hiếm), chọn 1 món = vòng cyan | chọn bạn, chọn món → nút cam [chân dung bạn ▶] |
+| 2 Chọn giá | bé bán | trái: thẻ món (icon 88/110, icon độ hiếm + tên màu độ hiếm, 1 dòng chỉ số) + dòng nhỏ 🏪🪙 giá shop. Giữa: **3 nút giá xếp dọc** (cao ≥ 56): 🪙 = 20 % (sàn, US-SHOP-06) · 🪙🪙 = 60 % · 🪙🪙🪙 = 100 % (= 🏪). Số vàng to 28 px màu `--gold`. Không ô gõ số, không bậc 0 | chọn 1 bậc → nút cam lớn [chân dung bạn + ➤] gửi lời mời |
+| 3 Lời mời | bạn (người mua) | thẻ viền cyan: chân dung người mời ➜ món (độ hiếm + chỉ số như balo, ▲ nếu tốt hơn đồ đang mặc) ➜ 🪙 + giá; dưới: vàng của mình + ✔ lime (đủ) hoặc 🪙✖ cam (thiếu → nút ✔ mờ). Hai nút 150×64: **✖** (nền `--card`, viền `--line`) và **✔** (nền `--lime`) | ✖ → bé bán thấy ô "Chưa đổi" (không chữ lý do); ✔ → khung 4 ở bé bán |
+| 4 Xác nhận cuối | bé bán | chân dung bạn + huy hiệu ✔ lime (bạn đã đồng ý), món, giá. **Ca ⚠** (độ hiếm ≥ Hiếm VÀ bậc 🪙/🪙🪙): ô cảnh báo nền `#3a2a12` viền `--gold` 3 px: tam giác ⚠ + icon độ hiếm + 🪙↓ ("món mạnh, ít xu"); nút ✔ phải **GIỮ 1,5 s**: viền ngoài chạy vàng theo thời gian giữ, nhả sớm = về 0, chạm nhanh không tác dụng. Ca thường: ✔ chạm bình thường | ✖ huỷ; ✔ (hoặc giữ đủ) → khung 5 |
+| 5 Đếm 5 s | cả hai | hai chân dung có ✔, mũi tên về phía người nhận; **vòng đếm** r 62/72, viền 9 px `--cyan` rút dần, số giây 44 px giữa vòng, icon món + xu nhỏ dưới số. Nút **✖** 160×60 viền `--orange` — ai chạm cũng huỷ | ✖ → huỷ cho cả hai, không ai mất gì; hết 5 s → chốt, không hoàn tác |
+| 6 Kết quả / lỗi | cả hai | ô icon + 1–2 từ: **Xong** (món + ✔ lime; món bay vào icon balo 300 ms + tiếng nhẹ) · **Thiếu vàng** 🪙✖ · **Balo đầy** 🎒✖ · **Bạn đang đổi** ⏳ · **Chưa đổi** (chân dung + ✖) · **Mất mạng: huỷ** 📡✖. Tự đóng sau 2 s về sảnh / kết quả | chạm bất kỳ = đóng |
+
+### 7.3 Ràng buộc cỡ màn và giảm chuyển động
+- Ô chạm nhỏ nhất 44 px (nút giá ≥ 56, ✔/✖ ≥ 60). Không cuộn dọc ở 667×375 và 932×430: lưới món khung 1 là phần DUY NHẤT cuộn bên trong (> 15 món ở 667); mọi khung khác cố định. Toạ độ tính trong `--sa-*` như §2.1.
+- **Giảm chuyển động**: vòng đếm nhảy theo giây (không quay mượt), không bay icon ở "Xong" (chỉ hiện ✔), viền giữ-nút vẫn chạy (là phản hồi, không trang trí) nhưng không nhấp nháy.
+- Chữ tối đa 2 từ, luôn đi sau icon; mọi trạng thái đọc to được bằng TTS có sẵn (tên truy cập dưới).
+
+### 7.4 Token (dùng lại, không biến mới)
+`--bg` nền · `--card` thẻ / ✖ · `--line` viền thường · `--cyan` chọn / vòng đếm / thẻ lời mời · `--orange` nút gửi, ✖ ở khung 5, dấu ✖ lỗi · `--lime` ✔ và huy hiệu đồng ý · `--gold` số vàng, ⚠, viền giữ-nút · `--muted` nhãn. Màu độ hiếm từ `rarities.json`. Duy nhất một màu phụ: nền ô ⚠ `#3a2a12` (= `--gold` trộn `--bg` ~15 %; Dev có thể dùng `color-mix(in srgb, var(--gold) 15%, var(--bg))`).
+
+### 7.5 Ma trận trạng thái (data × UI)
+| Khối | Có data | Rỗng | Quá dài | Lỗi |
+|---|---|---|---|---|
+| Danh sách bạn | 1–2 thẻ | (không xảy ra: nút Đổi chỉ hiện khi có bạn) | 3 bạn (4 bé): thẻ co còn 80 cao, vẫn ≥ 44 | bạn rời phòng: thẻ biến mất; nếu đang chọn → về khung 1 |
+| Lưới món chưa mặc | ô icon | icon balo mờ + ✖ nhỏ, nút ▶ mờ (không có gì để đổi) | cuộn trong lưới | — |
+| Giá | 3 bậc | — | số ≥ 10 000: `fmt` hiện có | giá shop = 0 (món không bán được): món không có trong lưới |
+| Lời mời | 1 | — | lời mời thứ 2 tới bé đang bận → bé gửi thấy ⏳ | rớt mạng / chủ phòng rớt → 📡✖ huỷ; rớt đúng lúc chốt → chờ nối lại (vòng xoay mờ) rồi hiện MỘT kết quả theo chủ phòng (AC-23-8) |
+
+### 7.6 Accessible name / selector
+| Phần tử | role | Tên truy cập | testid |
+|---|---|---|---|
+| Nút Đổi trên ô bạn | button | `Đổi đồ với <tên>` | `trade-open-<seat>` |
+| Thẻ bạn | button | `<tên>` / `<tên>: đang đổi` | `trade-friend-<seat>` |
+| Ô món | button | `<tên món>, <độ hiếm>` | `trade-item` |
+| Nút giá | radio (nhóm `radiogroup` "Giá") | `<số> vàng` | `trade-price-1/2/3` |
+| Gửi | button | `Gửi cho <tên>` | `trade-send` |
+| Đồng ý / Huỷ | button | `Đồng ý` / `Huỷ` (giữ-nút: `Giữ để đồng ý`) | `trade-accept` / `trade-cancel` |
+| Vòng đếm | timer (`aria-live="polite"`) | `Còn <n> giây` | `trade-countdown` |
+| Kết quả | status | `Xong` / `Thiếu vàng` / `Balo đầy` / `Bạn đang đổi` / `Chưa đổi` / `Mất mạng` | `trade-result` |
+
+### 7.7 Ngoài phạm vi thiết kế này
+Giao dịch hai pha qua chủ phòng, chống nhân đôi, công tắc phụ huynh (Dev FE/BE + Ben, PD-477). Copy lời đọc TTS cho các trạng thái: lấy theo câu đã có, thiếu thì BA bổ sung. Chưa có DQ mới: mọi điểm đã có quyết định ở PD-477.
+
 ## Lịch sử
+- v1.01 · 2026-12-26 · Sửa §3.2: nút Chơi cùng **mờ** khi đánh boss (trước: hiện, chờ DQ-02) theo DECISIONS DES-01 · §3.3 bước 3: mã phòng LAN 4 số, Internet 6 số (trước: chỉ "mã 4 số") theo PM-2 (PO-DECISIONS v1.34) · §5: đánh dấu DQ-01..04 đã chốt (DES-01) · **Thêm §7** màn Đổi đồ giữa các bé (PD-477, AC-PARTY-23) + mockup `trade-667.png`, `trade-932.png` · dòng Phiên bản đầu tệp · (Designer) Dom · K-251226-13
 - v1.00 · 2026-12-26 · Tạo mới: ảnh hiện tại + 7 điểm chưa đẹp, spec búp bê giấy (bố cục, toạ độ 10 slot × 2 cỡ, neo theo nghề, trạng thái, token, selector), icon Chơi cùng + nút trong Tạm dừng + luồng giữ lượt mê cung, 6 việc FE, 4 DQ · (Designer) Dom · K-251226-02
