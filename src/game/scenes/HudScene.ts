@@ -20,6 +20,7 @@ import { TouchControls, type Rect, type SlotView } from '../input/TouchControls'
 import { HUD_SHORTCUTS } from '../input/actions';
 import { COLORS, FONT, FONT_TITLE, LAYOUT_EVENT, RES, VIEW_H, ZOOM, layout } from '../config';
 import { CLASS_GLYPH, SEAT_COLORS } from '../view/partyMarks';
+import { doorNeedsKey, pickupChip, teamBag, type PickupChip } from '../party/teamBag';
 import type { MazeScene } from './MazeScene';
 
 /** Màn đua cố định (không tính "Nhanh" — đó là mê cung thật, vẫn cần mục tiêu tìm cổng). */
@@ -71,6 +72,8 @@ export class HudScene extends Phaser.Scene {
   private levelText!: Phaser.GameObjects.Text;
   private goldText!: Phaser.GameObjects.Text;
   private keyText!: Phaser.GameObjects.Text;
+  /** Vị trí ô chìa (toạ độ HUD) — chip nhặt của đội bay về đây (PD-475). */
+  private keyAt = { x: 0, y: 0 };
   private objective!: Phaser.GameObjects.Text;
   private objHead!: Phaser.GameObjects.Text;
   private prompt!: Phaser.GameObjects.Text;
@@ -308,6 +311,7 @@ export class HudScene extends Phaser.Scene {
     this.goldText = st(this.text(150, 112, 19, '#FFD23F'));
     st(this.icon(keyX, 124, 'key_leaf', 24));
     this.keyText = st(this.text(keyX + 18, 112, 19, '#9BFF3C'));
+    this.keyAt = { x: L - 20 + keyX, y: T - 18 + 124 };
     this.add.container(L - 20, T - 18, statusBits);
     if (this.maze.party) this.buildTeamStrip();
 
@@ -358,6 +362,9 @@ export class HudScene extends Phaser.Scene {
       this.perfText.setVisible(this.showPerf);
     });
 
+    const onTeamPickup = (ev: { type: string; seat?: number; step?: string }) => this.onTeamPickup(pickupChip(ev, this.maze.party?.info.profiles, this.maze.world.heroes.length));
+    this.maze.events.on('teamPickupEv', onTeamPickup);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.maze.events.off('teamPickupEv', onTeamPickup));
     this.maze.events.on('heroHurt', this.onHurt, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.maze.events.off('heroHurt', this.onHurt, this));
     const onSwap = (mode: 'day' | 'night') => this.onShellSwap(mode);
@@ -376,6 +383,24 @@ export class HudScene extends Phaser.Scene {
       this.team.flag.push(this.add.text(0, 0, '', { fontSize: '17px' }).setOrigin(0.5).setResolution(RES * this.K));
     }
     this.netText = this.add.text(this.cx, this.H * 0.3, '📡', { fontSize: '44px' }).setOrigin(0.5).setResolution(RES * this.K).setVisible(false).setDepth(50);
+  }
+
+  /** Hiệu ứng nhặt cả đội (AC-PARTY-21-3): chip "icon nghề của bé nhặt + icon vật" bay về ô HUD; giảm chuyển động thì đứng yên. Không chữ. */
+  private onTeamPickup(chip: PickupChip | null) {
+    if (!chip) return;
+    const { x, y } = this.keyAt;
+    const col = SEAT_COLORS[chip.seat % 3]!;
+    const bg = this.add.circle(0, 0, 20, 0x14122b, 0.9).setStrokeStyle(3, col);
+    const glyph = this.add.text(-9, 0, CLASS_GLYPH[chip.cls ?? ''] ?? '🙂', { fontSize: '18px' }).setOrigin(0.5).setResolution(RES * this.K);
+    const src = frameSource(this, 'icons_core', chip.icon);
+    const ico = (src ? this.add.image(11, 0, src.key, src.frame) : this.add.image(11, 0, 'ph_dot')).setDisplaySize(20, 20);
+    const c = this.add.container(x, y + 44, [bg, glyph, ico]).setDepth(60);
+    c.setData('teamChip', true);
+    if (this.app.store.get().settings.reduceMotion) {
+      this.time.delayedCall(1200, () => c.destroy());
+      return;
+    }
+    this.tweens.add({ targets: c, y, duration: 650, ease: 'Cubic.easeOut', onComplete: () => this.time.delayedCall(450, () => c.destroy()) });
   }
 
   /** Chơi chung mỗi khung hình: ô bạn đồng đội, trạng thái nút Giúp, 📡 khi ảnh của host chậm. */
@@ -993,7 +1018,7 @@ export class HudScene extends Phaser.Scene {
     bar(92, 6, need ? (c?.exp ?? 0) / need : 1, COLORS.lime);
     this.hpText.setText(h.gearShield > 0 ? `${Math.ceil(h.hp)} / ${h.maxHp} (+${Math.ceil(h.gearShield)})` : `${Math.ceil(h.hp)} / ${h.maxHp}`);
     this.goldText.setText((c?.gold ?? 0).toLocaleString('vi-VN'));
-    this.keyText.setText(`× ${h.keys}`);
+    this.keyText.setText(`× ${teamBag(w).keys}`); // kho đội: chìa của cả đội (n=1 = chìa của bé)
     this.updateSkillSlots();
     if (this.maze.party) this.updateParty();
 
@@ -1058,7 +1083,7 @@ export class HudScene extends Phaser.Scene {
     const LABELLED: Record<string, string> = { beacon: '', rotor: 'Xoay một nấc · ', node: 'Bật số ', spawner: 'Đóng cổng · ', anchor: 'Bật điểm neo · ' };
     const lab = near && near.kind in LABELLED ? `Nhấn E · ${LABELLED[near.kind]}${near.kind === 'node' ? `${near.spawn.data?.['order'] ?? ''} · ` : ''}${near.spawn.data?.['label'] ?? 'Tương tác'}` : '';
     let prompt = near ? (PROMPT[near.kind] ?? lab) : '';
-    if (near?.kind === 'door' && h.keys === 0) prompt = `Cửa khóa — cần ${regionKeyName(w.level.regionId)}`;
+    if (near?.kind === 'door' && doorNeedsKey(w)) prompt = `Cửa khóa — cần ${regionKeyName(w.level.regionId)}`;
     if (this.touchOn) prompt = prompt.replace('Nhấn E', 'Chạm nút E');
     this.prompt.setVisible(!!prompt && !this.mapOpen).setText(prompt);
     this.placePrompt();

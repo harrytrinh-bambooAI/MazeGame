@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi chung: chìa khoá của cả đội hiện chung trên màn hình của mọi bé (ai nhặt cũng tính cho cả đội); khi bạn đang giữ chìa thì cửa khoá không còn báo "cần chìa" sai; nhặt chìa/mảnh nhiệm vụ thì cả đội thấy chip nhỏ có hình nghề của bé nhặt bay vào ô chìa (giảm chuyển động thì đứng yên). Chơi một mình giữ như cũ (PD-475, AC-PARTY-21).
 - Chuẩn bị chơi qua Internet (phần máy chủ ghép phòng): lõi phòng tách riêng dùng chung cho LAN và relay Internet (`npm run relay`); chế độ Internet có mã phòng 6 số, không liệt kê phòng, khoá 60 giây khi dò sai mã 5 lần, giới hạn kết nối theo địa chỉ, phòng trống 10 phút hoặc đủ 3 giờ thì đóng, kiểm Origin, `/healthz`; kèm Dockerfile + `fly.toml` (chưa triển khai). Phòng đang chơi cho bạn mới vào chờ (giao thức v4, máy v3 vẫn chạy như cũ). Chơi qua LAN không đổi.
 - Chuẩn bị chơi qua Internet (phần máy khách): giao thức sảnh thêm mã phòng 6 số, báo "chờ" khi nhập sai mã nhiều lần, tin chọn bản đồ/đếm 3-2-1 và khung đổi đồ (mới khai báo, chưa dùng); góc phụ huynh có công tắc "🌐 Chơi qua Internet" (mặc định bật; bản lưu cũ vẫn dùng được). Chơi qua mạng LAN không đổi.
 - Thành Cổ chơi chung 3 người giờ có phòng xoay như chơi 1–2 người (trước đây ô rộng hơn nên phòng xoay biến mất).
