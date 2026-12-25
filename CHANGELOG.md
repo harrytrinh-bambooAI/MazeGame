@@ -3,7 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
-- Video hướng dẫn cho bé bản 1.02: sửa đủ lỗi QC soát bản 1.01: thẻ mở đầu giữ lâu hơn lời đọc, mọi thẻ đều có mũi tên, vòng sáng cách mép khung, nhãn phím không tràn viền, thẻ Làng hiện đủ bước; quay lại có dàn cảnh cho Khiên Sao, Cầu Lửa, cửa pha lê, bác Lan, gương và boss Mỏ; đọc lại 3 câu boss mới (chỉ công cụ trong tools/video, game không đổi).
+
+- Video hướng dẫn vùng 1.03: sửa video Mỏ Pha Lê bị mất hình game, khung chữ ở Làng không còn sát mép; công cụ dựng tự báo nếu có màn hình trống.- Video hướng dẫn cho bé bản 1.02: sửa đủ lỗi QC soát bản 1.01: thẻ mở đầu giữ lâu hơn lời đọc, mọi thẻ đều có mũi tên, vòng sáng cách mép khung, nhãn phím không tràn viền, thẻ Làng hiện đủ bước; quay lại có dàn cảnh cho Khiên Sao, Cầu Lửa, cửa pha lê, bác Lan, gương và boss Mỏ; đọc lại 3 câu boss mới (chỉ công cụ trong tools/video, game không đổi).
 - Video hướng dẫn cho bé bản 1.01: mỗi thẻ dừng hình khoanh đúng vật đang nói tới (cần gạt, chìa, công tắc, gương, boss, bạn ra chiêu), thẻ chiêu L chiếu đúng cảnh ra chiêu L, thẻ skin ở Làng khoanh mục Ngoại hình pet trong Bộ sưu tập; cảnh phòng xoay quay riêng vì màn chơi chung chưa có phòng xoay (chỉ công cụ trong tools/video, game không đổi).
 - Công cụ quay và dựng video hướng dẫn cho bé: mỗi vùng một video, Bơ, Sữa, Kem chơi chung rồi có thẻ dừng hình giải thích chiêu, cơ chế và cách đánh boss (chỉ công cụ trong tools/video, game không đổi).
 
