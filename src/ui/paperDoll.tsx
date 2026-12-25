@@ -1,0 +1,142 @@
+// Balo búp bê giấy (DES-BAG-01 §2): hình nhân vật tĩnh + 10 ô trang bị nối dây tới bộ phận. Chỉ dùng ở điện thoại ngang.
+// Toạ độ ô tính bằng công thức (không chép số cứng): gap = (khungCao − 16 − 5·S) / 4, y_i = 8 + i·(S + gap).
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import type { App } from '@/app/App';
+import type { CharacterRecord, ItemRecord } from '@/domain/records';
+import type { SlotId } from '@/content';
+import { itemName } from '@/domain/items/items';
+import { AtlasSprite } from './atlasSprite';
+import { Icon, itemIconFrame } from './icons';
+import { Sparkle } from './forgeGame';
+import './paperDoll.css';
+
+/** Trái trên→dưới, phải trên→dưới; điểm neo (x, y) theo phân số hộp hình nhân vật. */
+export const DOLL_LEFT: SlotId[] = ['helmet', 'armor', 'shield', 'pants', 'boots'];
+export const DOLL_RIGHT: SlotId[] = ['necklace', 'gloves', 'weapon', 'ring', 'belt'];
+const ANCHOR: Record<string, [number, number]> = {
+  helmet: [0.5, 0.1], armor: [0.5, 0.4], shield: [0.22, 0.52], pants: [0.4, 0.76], boots: [0.38, 0.95],
+  necklace: [0.5, 0.27], gloves: [0.8, 0.5], weapon: [0.86, 0.42], ring: [0.8, 0.56], belt: [0.55, 0.6],
+};
+
+export interface DollSlot { slot: SlotId; x: number; y: number; side: 'l' | 'r'; ax: number; ay: number }
+
+/** Thuần: vị trí 10 ô trong khung W×H (ô cỡ S). */
+export function dollLayout(W: number, H: number, S: number): { slots: DollSlot[]; box: number; boxX: number } {
+  const gap = (H - 16 - 5 * S) / 4;
+  const box = Math.max(60, H - 40);
+  const boxX = (W - box) / 2;
+  const mk = (list: SlotId[], side: 'l' | 'r'): DollSlot[] =>
+    list.map((slot, i) => {
+      const [fx, fy] = ANCHOR[slot]!;
+      return { slot, side, x: side === 'l' ? 10 : W - 10 - S, y: 8 + i * (S + gap), ax: boxX + fx * box, ay: 12 + fy * box };
+    });
+  return { slots: [...mk(DOLL_LEFT, 'l'), ...mk(DOLL_RIGHT, 'r')], box, boxX };
+}
+
+export interface PaperDollProps {
+  app: App;
+  c: CharacterRecord;
+  worn: ReadonlyMap<SlotId, Readonly<ItemRecord>>;
+  shieldLocked: boolean;
+  selItemId: string | null;
+  filterSlot: SlotId | undefined;
+  recSlots: ReadonlySet<SlotId>;
+  stats: { hp: number; mana: number; atk: number; def: number; speed: number };
+  setPieces: string;
+  onWorn: (it: Readonly<ItemRecord>) => void;
+  onEmpty: (slot: SlotId) => void;
+}
+
+const fmt = (n: number) => n.toLocaleString('vi-VN');
+
+export function PaperDoll(p: PaperDollProps) {
+  const { app, c } = p;
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [dim, setDim] = useState({ w: 300, h: 290 });
+  const [bubble, setBubble] = useState(false);
+  useLayoutEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const read = () => setDim({ w: el.clientWidth, h: el.clientHeight });
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!bubble) return;
+    const t = setTimeout(() => setBubble(false), 1500);
+    return () => clearTimeout(t);
+  }, [bubble]);
+  // Ô 56 (khung rộng ≥ 340) hoặc 48; co lại (tối thiểu 44) nếu khung thấp để 5 ô + khoảng cách vẫn vừa chiều cao.
+  const S = Math.max(44, Math.min(dim.w >= 340 ? 56 : 48, Math.floor((dim.h - 32) / 5)));
+  const { slots, box, boxX } = dollLayout(dim.w, dim.h, S);
+  const cls = app.content.classes.get(c.classId);
+  const color = cls?.color ?? '#2de2ff';
+  const g = c.gender === 'female' ? 'f' : 'm';
+  return (
+    <section class="col doll-col">
+      <div class="doll-frame" ref={frameRef} role="group" aria-label={`Trang bị của ${c.name}`} data-testid="bag-doll" style={{ '--cls': color } as never}>
+        <span class="doll-glow" aria-hidden="true" />
+        <span class="doll-floor" aria-hidden="true" style={{ left: `${boxX + box * 0.15}px`, width: `${box * 0.7}px`, top: `${12 + box * 0.94}px` }} />
+        <span class="doll-hero" aria-hidden="true" style={{ left: `${boxX}px`, top: '12px' }}>
+          <AtlasSprite group={`${c.classId}_${g}`} names={['idle_down']} size={box} loop={false} testid="doll-hero" />
+        </span>
+        {p.setPieces && <span class="doll-set" aria-hidden="true">{p.setPieces}</span>}
+        <svg class="doll-wires" width={dim.w} height={dim.h} aria-hidden="true">
+          {slots.map((s) => {
+            const has = !!p.worn.get(s.slot);
+            const ex = s.side === 'l' ? s.x + S : s.x;
+            const ey = s.y + S / 2;
+            const hx = s.side === 'l' ? ex + 12 : ex - 12;
+            return (
+              <g key={s.slot} class={has ? 'on' : ''}>
+                <polyline points={`${ex},${ey} ${hx},${ey} ${s.ax},${s.ay}`} />
+                <circle cx={s.ax} cy={s.ay} r="4" />
+              </g>
+            );
+          })}
+        </svg>
+        {slots.map((s) => {
+          const it = p.worn.get(s.slot);
+          const locked = s.slot === 'shield' && p.shieldLocked;
+          const def = app.content.slots.find((d) => d.id === s.slot)!;
+          const rar = it ? app.content.rarityById.get(it.rarity)!.color : undefined;
+          const chosen = (it && it.id === p.selItemId) || p.filterSlot === s.slot;
+          const label = locked ? `${def.name}: khoá` : `${def.name}: ${it ? itemName(app.content, it) : 'trống'}`;
+          return (
+            <button
+              key={s.slot}
+              class={`doll-slot${it ? ' has' : ' empty'}${locked ? ' locked' : ''}${chosen ? ' chosen' : ''}${p.recSlots.has(s.slot) ? ' rec' : ''}`}
+              style={{ left: `${s.x}px`, top: `${s.y}px`, width: `${S}px`, height: `${S}px`, ...(rar ? { '--rc': rar } : {}) } as never}
+              data-nav
+              data-testid={`doll-slot-${s.slot}`}
+              aria-label={label}
+              aria-pressed={chosen ? true : undefined}
+              onClick={() => (locked ? setBubble(true) : it ? p.onWorn(it) : p.onEmpty(s.slot))}
+            >
+              {it ? (
+                <Sparkle on={it.sparkle}>
+                  <Icon atlas="icons_items" frame={itemIconFrame(app.content, it)} size={Math.round(S * 0.78)} />
+                </Sparkle>
+              ) : (
+                <span class="doll-ghost"><Icon atlas="icons_items" frame={s.slot} size={Math.round(S * 0.6)} /></span>
+              )}
+              {!it && !locked && <i class="doll-plus" aria-hidden="true">+</i>}
+              {locked && <i class="doll-lock" aria-hidden="true">🔒</i>}
+              {p.recSlots.has(s.slot) && <i class="doll-up" aria-hidden="true">▲</i>}
+            </button>
+          );
+        })}
+        {bubble && <span class="doll-bubble" role="status" aria-label="Cung hai tay: không dùng khiên được">🏹🚫🛡️</span>}
+      </div>
+      <ul class="doll-stats" aria-label="Chỉ số">
+        <li title="HP"><Icon atlas="icons_core" frame="heart" size={16} /><b>{fmt(p.stats.hp)}</b></li>
+        <li title="Mana"><Icon atlas="icons_core" frame="mana" size={16} /><b>{fmt(p.stats.mana)}</b></li>
+        <li><small>ATK</small><b>{fmt(p.stats.atk)}</b></li>
+        <li><small>DEF</small><b>{fmt(p.stats.def)}</b></li>
+        <li><small>SPD</small><b>{Math.round(p.stats.speed)}</b></li>
+      </ul>
+    </section>
+  );
+}

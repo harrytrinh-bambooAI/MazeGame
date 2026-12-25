@@ -29,7 +29,7 @@ const META: Record<CoachStep, Meta> = {
   skill: { sel: ['[data-testid="touch-k"]:not(.locked)', '[data-testid="touch-l"]:not(.locked)', '[data-testid="touch-space"]:not(.locked)'], icon: '✨', touch: 'Chạm nút kỹ năng', keys: 'Bấm K dùng kỹ năng', caps: ['K'] },
   bag: { sel: ['[data-testid="touch-bag"]'], icon: '🎒', touch: 'Chạm để mở balo', keys: 'Bấm Tab mở balo', caps: ['Tab'] },
   // Trong balo: chỉ vào nút "Mặc vào" nếu đã chọn món, không thì món đầu danh sách; ngoài màn chơi thì chỉ nút balo.
-  equip: { sel: ['[data-testid="equip"]', '[data-testid="bag-list"] .item-line', '[data-testid="touch-bag"]'], icon: '👕', touch: 'Chạm món đồ, rồi chạm Mặc vào', keys: 'Chọn món đồ, rồi bấm Mặc vào', caps: ['Tab'] },
+  equip: { sel: ['[data-testid="equip"]', '[data-testid="bag-list"] .item-line', '[data-testid="bag-list"] [data-testid="bag-item"]', '[data-testid="touch-bag"]'], icon: '👕', touch: 'Chạm món đồ, rồi chạm Mặc vào', keys: 'Chọn món đồ, rồi bấm Mặc vào', caps: ['Tab'] },
   interact: { sel: ['[data-testid="touch-e"]'], icon: '🤚', touch: 'Lại gần rương hoặc cửa, chạm E', keys: 'Lại gần rương hoặc cửa, bấm E', caps: ['E'] },
 };
 

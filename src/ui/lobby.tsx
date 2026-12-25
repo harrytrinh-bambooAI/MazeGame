@@ -9,6 +9,7 @@ import { createPartyContext } from '@/party/context';
 import { baseOf, buildSummary } from '@/party/summary';
 import type { Member, RoomError } from '@/net/room';
 import { useKeyboardNav, useStore } from './hooks';
+import { useAutoRead } from './readAloud';
 import { TeamCardView } from './teamCard';
 import { teamCard } from '@/party/teamCard';
 import { Icon } from './icons';
@@ -85,6 +86,7 @@ function ConnBadge({ s }: { s: LanSession }) {
 }
 
 const PAGE = 6;
+const OFFLINE_SPEECH = 'Chưa nối được máy chủ. Nhờ bố mẹ bật máy chủ trong nhà nhé!';
 
 function RoomGrid({ rooms, onJoin }: { rooms: RoomCard[]; onJoin: (code: string) => void }) {
   const [page, setPage] = useState(0);
@@ -186,7 +188,7 @@ function savedPreview(sv: SavedSeat) {
   return sv.roster.map((r) => <Portrait key={r.seat} cls={r.cls} g={r.g} size={28} />);
 }
 
-export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () => void; initialRegion?: string }) {
+export function Lobby({ app, onClose, initialRegion, onBackToMaze }: { app: App; onClose: () => void; initialRegion?: string; onBackToMaze?: () => void }) {
   const characters = useStore(app.store, (s) => s.characters);
   const mine = useMemo(() => [...characters].sort((a, b) => b.updatedAt - a.updatedAt), [characters]);
   const [charId, setCharId] = useState(mine[0]?.id ?? '');
@@ -215,6 +217,11 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
   }
   const s = sref.current;
 
+  // Không nối được máy chủ (PD-474): sau 3 lần hỏng LanConnection dừng (state 'idle' sau khi đã thử) → báo rõ, không quay mãi.
+  const tried = useRef(false);
+  if (s.connState !== 'idle') tried.current = true;
+  const offline = tried.current && s.connState === 'idle' && (s.room.phase === 'idle' || s.room.phase === 'connecting');
+  useAutoRead(app, offline ? OFFLINE_SPEECH : '');
   useEffect(() => {
     const off = s.subscribe(() => force((n) => n + 1));
     s.browse();
@@ -380,7 +387,20 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
         </div>
       )}
 
-      {(room.phase === 'connecting' || (room.phase === 'idle' && !toast)) && (
+      {offline && (
+        <div class="lb-center lb-offline" data-testid="lobby-offline" role="status" aria-label="Chưa nối được máy chủ. Nhờ bố mẹ bật máy chủ trong nhà.">
+          <div class="lb-big" aria-hidden="true">📶✖ 🏠</div>
+          <button data-nav data-autofocus class="lb-btn big" data-testid="lobby-retry" aria-label="Thử lại" onClick={() => s.browse()}>
+            🔄
+          </button>
+          {onBackToMaze && (
+            <button data-nav class="lb-btn" data-testid="lobby-back-maze" aria-label="Quay lại mê cung" onClick={onBackToMaze}>
+              ◀ 🗺️
+            </button>
+          )}
+        </div>
+      )}
+      {!offline && (room.phase === 'connecting' || (room.phase === 'idle' && !toast)) && (
         <div class="lb-center">
           <div class="lb-big">{s.connState === 'reconnecting' || s.connState === 'idle' ? '📡 ✖' : '⏳'}</div>
           {s.connState !== 'connecting' && (

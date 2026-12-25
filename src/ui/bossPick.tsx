@@ -34,6 +34,7 @@ function BossPickBody({ app }: { app: App }) {
   const rm = useStore(app.store, (s) => s.settings.reduceMotion);
   const [sel, setSel] = useState<string | null>(null);
   const ref = useKeyboardNav();
+  const hint = !sel && !st.chosen; // gợi ý tắt ngay khi bé chạm thẻ đầu (AC-FIRE-05-3)
   useAutoRead(app, 'Chọn một món quà nhé!');
   useEffect(() => {
     if (!st.chosen) return;
@@ -43,7 +44,9 @@ function BossPickBody({ app }: { app: App }) {
   return (
     <div class="overlay center tutorial-veil" ref={ref}>
       <div class={`panel bp-panel${rm ? ' rm' : ''}`} role="dialog" aria-label="Chọn một món quà" data-testid="boss-pick">
-        <h2 class="bp-title"><span aria-hidden="true">🎁</span> 1 / 3</h2>
+        <h2 class="bp-title"><span aria-hidden="true">🎁</span> 1 / 3
+          {hint && <span class="bp-hint" data-testid="bp-hint" aria-hidden="true"> 👇</span>}
+        </h2>
         <div class="bp-row">
           {st.options.map((o, i) => {
             const rar = app.content.rarityById.get(o.rarity)!;
@@ -52,7 +55,7 @@ function BossPickBody({ app }: { app: App }) {
             return (
               <button
                 key={o.id}
-                class={`bp-card${sel === o.id ? ' sel' : ''}${chosen ? ' chosen' : ''}${grey ? ' grey' : ''}`}
+                class={`bp-card${hint ? ' nudge' : ''}${sel === o.id ? ' sel' : ''}${chosen ? ' chosen' : ''}${grey ? ' grey' : ''}`}
                 style={{ '--rar': rar.color } as never}
                 data-nav
                 data-autofocus={i === 0 ? true : undefined}

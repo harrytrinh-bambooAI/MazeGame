@@ -5,7 +5,8 @@ import type { CharacterRecord, Gender } from '@/domain/records';
 import { nameKey } from '@/domain/character/character';
 import { titleOf } from '@/domain/character/collection';
 import { BaseScreen } from './base';
-import { Icon } from './icons';
+import { CoopIcon, Icon } from './icons';
+import { isShortRun } from '@/domain/race';
 import { SettingsScreen } from './settings';
 import { CheatConsole } from './cheats';
 import { DebugChip } from './debug';
@@ -94,7 +95,7 @@ function hasSavedSeat(): boolean {
 }
 
 /** Sảnh chơi cùng — tải khi mở lần đầu (mã mạng + giao diện nằm ở gói riêng). */
-function LobbyHost({ app, onClose, region }: { app: App; onClose: () => void; region?: string }) {
+function LobbyHost({ app, onClose, region, onBackToMaze }: { app: App; onClose: () => void; region?: string; onBackToMaze?: () => void }) {
   const [mod, setMod] = useState<typeof import('./lobby') | null>(null);
   useEffect(() => {
     let live = true;
@@ -103,7 +104,7 @@ function LobbyHost({ app, onClose, region }: { app: App; onClose: () => void; re
       live = false;
     };
   }, []);
-  return mod ? <mod.Lobby app={app} onClose={onClose} initialRegion={region} /> : <div class="overlay center"><div class="loading">…</div></div>;
+  return mod ? <mod.Lobby app={app} onClose={onClose} initialRegion={region} onBackToMaze={onBackToMaze} /> : <div class="overlay center"><div class="loading">…</div></div>;
 }
 
 function Title({ app }: { app: App }) {
@@ -250,7 +251,11 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
   const phone = usePhoneLand();
   const [jtab, setJtab] = useState<'go' | 'story'>('go');
   const [active, setActive] = useState(false);
-  const [partyLobby, setPartyLobby] = useState(false);
+  const [partyLobby, setPartyLobby] = useState(() => app.store.get().partyAutoOpen);
+  const [fromMaze] = useState(() => app.store.get().partyAutoOpen);
+  useEffect(() => {
+    if (app.store.get().partyAutoOpen) app.store.set({ partyAutoOpen: false }); // chỉ mở sảnh một lần (từ nút Chơi cùng ở bảng Tạm dừng)
+  }, []);
   const [raceHub, setRaceHub] = useState(false);
   const diff = useStore(app.store, (s) => s.questDifficulty);
   const picked = useStore(app.store, (s) => s.journeyRegion);
@@ -276,7 +281,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
         <span class="go">Tiếp ▶</span>
       </button>
     );
-  if (partyLobby) return <LobbyHost app={app} region={region.id} onClose={() => setPartyLobby(false)} />;
+  if (partyLobby) return <LobbyHost app={app} region={region.id} onClose={() => setPartyLobby(false)} onBackToMaze={fromMaze && active ? () => void app.resumeMaze(character.id) : undefined} />;
   if (raceHub) return <RaceHub app={app} regionId={region.id} onClose={() => setRaceHub(false)} />;
   return (
     <div class="overlay center" ref={ref}>
@@ -318,7 +323,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
             🏁{phone ? '' : ' Đua'}
           </button>
           <button class="chip party-chip" data-nav data-testid="journey-party" aria-label={`Chơi cùng bạn · ${region.name}`} title="Chơi cùng bạn (cùng Wi-Fi, mã 4 số)" onClick={() => setPartyLobby(true)}>
-            👥{phone ? '' : ' Chơi cùng bạn'}
+            <CoopIcon size={28} />{phone ? '' : ' Chơi cùng bạn'}
           </button>
         </div>
         {regions.length > 1 && (
@@ -594,7 +599,7 @@ function CharacterPicker({
         </button>
         <div class="row accounts-foot">
           <button class={`btn ${hasSavedSeat() ? 'primary' : 'ghost'}`} data-nav data-testid="open-lobby" aria-label="Chơi cùng bạn" onClick={onLobby}>
-            {hasSavedSeat() ? '↩ 👥 Về đội' : '👥 Chơi cùng'}
+            {hasSavedSeat() ? <>↩ <CoopIcon size={28} /> Về đội</> : <><CoopIcon size={28} /> Chơi cùng</>}
           </button>
           <button class="btn ghost grow" data-nav onClick={() => app.openSettings()}>
             Cài đặt
@@ -781,16 +786,27 @@ function Pause({ app }: { app: App }) {
   const resume = useCallback(() => app.resume(), [app]);
   const parentOpen = useStore(app.store, (s) => s.parentOpen);
   const rest = useStore(app.store, (s) => s.restNudge);
+  const levelId = useStore(app.store, (s) => s.levelId) ?? '';
   const ref = useKeyboardNav(parentOpen ? undefined : resume);
+  // Chơi cùng mọi lúc (DES-BAG-01 §3.2): ẩn khi đã ở ván chơi chung / đua / chạy nhanh; mờ khi đánh boss (boss không lưu giữa trận).
+  const canParty = !app.party && !isShortRun(levelId);
+  const inBoss = levelId.startsWith('boss:');
   return (
     <div class="overlay center dim" ref={ref}>
       <div class="panel pause-panel">
         <div class="eyebrow">Tạm dừng · {app.character?.name}</div>
         <h2>Nghỉ một chút nhé!</h2>
         <p class="muted">Đồng hồ trong mê cung đã dừng. Vàng và đồ bạn nhận đều đã được lưu.</p>
+        <div class={`pause-main${canParty ? ' two' : ''}`}>
         <button class="btn primary" data-nav data-testid="resume" onClick={resume}>
           Chơi tiếp
         </button>
+        {canParty && (
+          <button class="btn coop-btn" data-nav data-testid="pause-party" aria-label="Chơi cùng bạn" disabled={inBoss} onClick={() => void app.openPartyFromMaze()}>
+            <CoopIcon size={40} /> <span>Chơi cùng</span>
+          </button>
+        )}
+        </div>
         <div class="btn-grid">
         <button class="btn ghost" data-nav onClick={() => app.openSettings()}>
           Cài đặt

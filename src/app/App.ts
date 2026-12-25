@@ -88,6 +88,8 @@ export interface AppState {
   questDifficulty: QuestDifficulty;
   /** Vùng đang chọn ở màn Hành trình (null = vùng mới nhất đã mở). */
   journeyRegion: string | null;
+  /** Mở thẳng sảnh Chơi cùng khi vào màn Hành trình (đặt bởi openPartyFromMaze, Journeys đọc rồi xoá). */
+  partyAutoOpen: boolean;
   settings: Settings;
   /** Màn hình trước khi mở Cài đặt (để quay lại). */
   settingsReturn: Screen;
@@ -216,6 +218,7 @@ export class App {
       baseTab: 'bag',
       questDifficulty: 'medium',
       journeyRegion: null,
+      partyAutoOpen: false,
       settings: loadSettings(),
       settingsReturn: 'title',
       inVillage: false,
@@ -569,6 +572,17 @@ export class App {
   openJourneys(regionId?: string) {
     this.bus.emit('pause', undefined);
     this.store.set({ screen: 'journeys', ...(regionId ? { journeyRegion: regionId } : {}) });
+  }
+
+  /** Chơi cùng từ bảng Tạm dừng (DES-BAG-01 §3.3): lưu mê cung đang chơi (không hỏi xác nhận) rồi mở thẳng sảnh với vùng của mê cung. Thoát sảnh → Hành trình có thẻ "Tiếp tục mê cung đang dở". Trận boss không lưu giữa trận → không cho. */
+  async openPartyFromMaze() {
+    const st = this.store.get();
+    const levelId = st.levelId ?? '';
+    if (st.screen !== 'paused' || !st.charId || this.party || levelId.startsWith('boss:') || isShortRun(levelId)) return;
+    this.bus.emit('saveNow', undefined);
+    await this.flushPlaytime();
+    const regionId = this.content.levels.get(levelId)?.regionId ?? (levelId.startsWith('gen:') ? levelId.split(':')[1] : undefined);
+    this.store.set({ partyAutoOpen: true, ...(regionId ? { journeyRegion: regionId } : {}), screen: 'journeys' });
   }
 
   openHelp() {

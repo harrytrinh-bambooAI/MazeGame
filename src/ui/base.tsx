@@ -16,7 +16,8 @@ import { EQUIP_SLOTS, isQuestItem, itemName, QUEST_ITEM_REASON, sellPrice, total
 import { shouldAutoRead, speech } from '@/app/speech';
 import { offerUsableNow, savingProgress } from '@/domain/shop/shop';
 import type { ItemRecord, OfferRecord } from '@/domain/records';
-import { useCompact, useKeyboardNav, usePhoneLand, useStore } from './hooks';
+import { useCompact, useKeyboardNav, useMedia860, usePhoneLand, useStore } from './hooks';
+import { PaperDoll } from './paperDoll';
 import { Icon, itemIconFrame, RarityBadge, stackIconFrame } from './icons';
 import { CollectionTab } from './collection';
 import { ForgeGame, Sparkle, type ForgeItem } from './forgeGame';
@@ -183,6 +184,158 @@ function StatsBlock({ app, item, compareTo }: { app: App; item: { stats: readonl
 }
 
 function BagTab({ app, inMaze }: { app: App; inMaze: boolean }) {
+  return usePhoneLand() ? <BagLand app={app} inMaze={inMaze} /> : <BagTabClassic app={app} inMaze={inMaze} />;
+}
+
+const SORTS: { id: NonNullable<EquipmentFilter['sort']>; icon: string; name: string }[] = [
+  { id: 'newest', icon: '🕒', name: 'Mới nhất' },
+  { id: 'rarity', icon: '💎', name: 'Độ hiếm' },
+  { id: 'level', icon: '🎚️', name: 'Cấp' },
+  { id: 'name', icon: '🔤', name: 'Tên' },
+];
+
+/** Điện thoại ngang: búp bê giấy + lưới đồ icon (DES-BAG-01). Chạm ô trống = lọc lưới theo ô; chi tiết thay lưới (667) hoặc cột riêng (≥ 860). */
+function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
+  const view = useChar(app)!;
+  const c = view.character;
+  const [group, setGroup] = useState<string>('equipment');
+  const [filter, setFilter] = useState<EquipmentFilter>({ sort: 'newest' });
+  const [limit, setLimit] = useState(PAGE);
+  const [selId, setSelId] = useState<string | null>(null);
+  const wide = useMedia860();
+  const counts = bagCounts(view);
+  const worn = equippedItems(c, view.items);
+  const stats = characterStats(app.content, c, view.items);
+  const bonuses = equipmentBonuses(app.content, c, view.items);
+  const page = useMemo(
+    () =>
+      group === 'equipment' || group === 'favorite'
+        ? queryEquipment(app.content, view, { ...filter, slot: undefined, lockedOrFavorite: group === 'favorite' || undefined, excludeEquipped: true }, { offset: 0, limit })
+        : null,
+    [view, filter, group, limit, view.items.size, c.equipment],
+  );
+  const sel = selId ? view.items.get(selId) : undefined;
+  const lockedShield = shieldLocked(app.content, c, view.items);
+  const recSlots = useMemo(() => {
+    const out = new Set<SlotId>();
+    for (const it of queryEquipment(app.content, view, { sort: 'newest', excludeEquipped: true }, { offset: 0, limit: 400 }).items) if (isRecommended(app.content, view, it)) out.add(it.slot);
+    return out;
+  }, [view, view.items.size, c.equipment]);
+  const best = bonuses.sets.reduce((m, s) => Math.max(m, s.pieces), 0);
+  const GROUP_ICON: Record<string, string> = { equipment: '⚔️', consumable: '🧪', book: '📖', material: '🪵', favorite: '⭐', sold: '🧾', autosell: '💰' };
+  const sort = SORTS.find((x) => x.id === filter.sort) ?? SORTS[0]!;
+  const slotName = filter.slot ? app.content.slots.find((s) => s.id === filter.slot)?.name ?? '' : '';
+  const showSheet = !!sel && !wide && (group === 'equipment' || group === 'favorite');
+  const pick = (id: string | null) => setSelId(id);
+  useEffect(() => {
+    if (!showSheet) return;
+    // Esc đóng tấm chi tiết trước (không đóng cả balo).
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      setSelId(null);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [showSheet]);
+  return (
+    <div class="base-body bag-doll-body" data-testid="bag-body">
+      <PaperDoll
+        app={app}
+        c={c}
+        worn={worn}
+        shieldLocked={lockedShield}
+        selItemId={selId}
+        filterSlot={filter.slot}
+        recSlots={recSlots}
+        stats={stats}
+        setPieces={best > 0 ? `⭐ ${best}/6` : ''}
+        onWorn={(it) => (setGroup('equipment'), pick(it.id))}
+        onEmpty={(slot) => (setGroup('equipment'), pick(null), setFilter({ ...filter, slot: filter.slot === slot ? undefined : slot }))}
+      />
+      <section class="col bag-right">
+        {!showSheet && <nav class="bag-groups-row" data-testid="bag-groups">
+          {BAG_GROUPS.filter((g) => g.id !== 'pet' && g.id !== 'quest').map((g) => (
+            <button key={g.id} class={`chip ${group === g.id ? 'selected' : ''}`} data-nav aria-label={g.name} title={g.name} onClick={() => (setGroup(g.id), setSelId(null))}>
+              <span class="gi">{GROUP_ICON[g.id]}</span>
+              <small>{counts[g.id]}</small>
+            </button>
+          ))}
+          <button class={`chip ${group === 'autosell' ? 'selected' : ''}`} data-nav aria-label="Tự bán" title="Tự bán" onClick={() => (setGroup('autosell'), setSelId(null))}>
+            <span class="gi">{GROUP_ICON.autosell}</span>
+          </button>
+        </nav>}
+        {page && !showSheet && (
+          <>
+            <div class="bag-grid" data-testid="bag-list">
+              {page.items.length === 0 && <p><Icon atlas="icons_items" frame="armor" size={28} /> Trống</p>}
+              {page.items.map((it) => {
+                const r = app.content.rarityById.get(it.rarity)!;
+                const dim = !!filter.slot && it.slot !== filter.slot;
+                return (
+                  <button
+                    key={it.id}
+                    class={`bag-item${it.id === selId ? ' selected' : ''}${dim ? ' dim' : ''}`}
+                    style={{ '--rc': r.color } as never}
+                    data-nav
+                    data-testid="bag-item"
+                    aria-label={itemName(app.content, it)}
+                    onClick={() => pick(it.id)}
+                  >
+                    <Sparkle on={it.sparkle}>
+                      <Icon atlas="icons_items" frame={itemIconFrame(app.content, it)} size={34} />
+                    </Sparkle>
+                    {isRecommended(app.content, view, it) && <i class="up" aria-hidden="true">▲</i>}
+                    {it.level > c.level && <i class="lk" aria-hidden="true">🔒</i>}
+                  </button>
+                );
+              })}
+              {page.total > page.items.length && (
+                <button class="btn ghost" data-nav onClick={() => setLimit(limit + PAGE)}>
+                  Xem thêm ({fmt(page.total - page.items.length)} món)
+                </button>
+              )}
+            </div>
+            <div class="bag-tools">
+              <button class="chip" data-nav data-testid="bag-sort" aria-label={`Sắp xếp: ${sort.name}`} title={sort.name} onClick={() => setFilter({ ...filter, sort: SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length]!.id })}>
+                {sort.icon}
+              </button>
+              <button class={`chip ${filter.recommended ? 'selected' : ''}`} data-nav aria-label="Gợi ý" title="Gợi ý" onClick={() => setFilter({ ...filter, recommended: !filter.recommended || undefined })}>
+                ▲
+              </button>
+              {filter.slot && (
+                <button class="chip selected" data-nav data-testid="bag-slot-filter" aria-label={`Bỏ lọc ${slotName}`} onClick={() => setFilter({ ...filter, slot: undefined })}>
+                  <Icon atlas="icons_items" frame={filter.slot} size={26} />
+                  <span class="x" aria-hidden="true">✕</span>
+                </button>
+              )}
+            </div>
+          </>
+        )}
+        {group === 'book' && <SkillBooksPanel app={app} inMaze={inMaze} />}
+        {(group === 'consumable' || group === 'material' || group === 'book') && <StackList app={app} group={group} inMaze={inMaze} />}
+        {group === 'sold' && <SalesList app={app} />}
+        {group === 'autosell' && <AutosellPanel app={app} />}
+        {showSheet && sel && (
+          <section class="col detail-col pane bag-sheet" data-testid="detail-pane">
+            <button class="btn ghost sheet-back" data-nav data-testid="detail-back" aria-label="Quay lại" onClick={() => setSelId(null)}>
+              ◀
+            </button>
+            <ItemDetail app={app} item={sel} />
+          </section>
+        )}
+      </section>
+      {wide && (
+        <DetailCol compact open={!!sel} onClose={() => setSelId(null)} empty="">
+          {sel && <ItemDetail app={app} item={sel} />}
+        </DetailCol>
+      )}
+    </div>
+  );
+}
+
+function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
   const view = useChar(app)!;
   const c = view.character;
   const [group, setGroup] = useState<string>('equipment');

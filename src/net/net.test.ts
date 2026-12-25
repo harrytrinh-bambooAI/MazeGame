@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClockSync } from './clock';
-import { LanConnection } from './connection';
+import { CONNECT_TIMEOUT_INTERNET_MS, CONNECT_TIMEOUT_LAN_MS, LanConnection } from './connection';
 import { FakeNetwork } from './fake';
 import { AppMsg, ClientMsg, EMOTES, parseAppMsg, parseServerMsg, ServerMsg } from './protocol';
 import { canStart, initialRoom, reduceRoom, type RoomView } from './room';
@@ -167,17 +167,41 @@ describe('LanConnection + fake relay', () => {
     expect(c.state).toBe('lost');
     expect(events).toContain('failed');
   });
-  it('xem sảnh không có chỗ để giữ vẫn tự nối lại (không failed)', async () => {
+  it('xem sảnh: hỏng 2 lần rồi có máy chủ → vẫn nối được (chưa failed)', async () => {
     const { c, events } = mk();
     net.down = true;
     c.start({ t: 'list' });
     await flush();
-    await vi.advanceTimersByTimeAsync(2000);
+    await vi.advanceTimersByTimeAsync(150);
     expect(events).not.toContain('failed');
     net.down = false;
-    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(1500);
     await flush();
     expect(c.state).toBe('open');
+    expect(events).not.toContain('failed');
+  });
+  it('xem sảnh: hỏng 3 lần liên tiếp (PD-474) → dừng, state idle, failed connect, không thử mãi', async () => {
+    const { c, events } = mk();
+    net.down = true;
+    c.start({ t: 'list' });
+    await flush();
+    await vi.advanceTimersByTimeAsync(5000);
+    await flush();
+    expect(events.filter((e) => e === 'failed')).toHaveLength(1);
+    expect(c.state).toBe('idle');
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(events.filter((e) => e === 'failed')).toHaveLength(1);
+    expect(c.state).toBe('idle');
+  });
+  it('connectTimeoutMs: LAN 5 s, relay Internet (wss://) 8 s; maxConnectTries mặc định 3', () => {
+    expect(CONNECT_TIMEOUT_LAN_MS).toBe(5000);
+    expect(CONNECT_TIMEOUT_INTERNET_MS).toBe(8000);
+    const c = new LanConnection({ url: 'wss://relay.example/ws', WebSocketCtor: net.WebSocketCtor as never });
+    const o = (c as unknown as { o: { connectTimeoutMs: number; maxConnectTries: number } }).o;
+    expect(o.connectTimeoutMs).toBe(8000);
+    expect(o.maxConnectTries).toBe(3);
+    const l = (new LanConnection({ url: 'ws://192.168.1.5:4275', WebSocketCtor: net.WebSocketCtor as never }) as unknown as { o: { connectTimeoutMs: number } }).o;
+    expect(l.connectTimeoutMs).toBe(5000);
   });
   it('tạo/join lỗi ngay lần nối đầu (không có máy chủ) → failed connect', async () => {
     const { c, events } = mk();

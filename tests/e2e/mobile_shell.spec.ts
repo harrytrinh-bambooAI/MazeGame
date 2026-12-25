@@ -223,13 +223,21 @@ for (const ph of PHONES) {
     await expect(page.getByTestId('base-close')).toBeVisible();
     await check(page, ph.id, '07-bag');
     // Màn nhỏ: nhóm "Đang mặc" (cột trang bị) → chạm ô đang mặc → tấm chi tiết → quay lại
-    await page.getByTestId('bag-worn').tap();
-    await check(page, ph.id, '08-bag-worn');
-    await page.locator('.slot:not(.empty)').first().tap();
+    if (await page.getByTestId('bag-worn').count()) {
+      await page.getByTestId('bag-worn').tap();
+      await check(page, ph.id, '08-bag-worn');
+      await page.locator('.slot:not(.empty)').first().tap();
+    } else {
+      // Điện thoại ngang: búp bê giấy luôn hiện (DES-BAG-01), chạm ô đang mặc mở chi tiết.
+      await check(page, ph.id, '08-bag-doll');
+      await page.locator('.doll-slot.has').first().tap();
+    }
     // Điện thoại ngang (cao ≤ 500, rộng ≥ 600): chi tiết là cột phải cố định; màn khác: tấm trượt có nút quay lại.
     await expect(page.getByTestId('detail-pane')).toBeVisible();
     await expect(page.getByTestId('detail-pane').locator('.actions').first()).toBeInViewport({ ratio: 1 });
     await check(page, ph.id, '08b-bag-detail');
+    // Búp bê giấy: tấm chi tiết che hàng nhóm → quay lại lưới trước (◀).
+    if (await page.getByTestId('bag-body').count()) await page.getByTestId('detail-back').tap();
     await page.getByTestId('bag-groups').getByRole('button', { name: /Vật phẩm/ }).tap();
     await check(page, ph.id, '08c-bag-consumables');
     await page.getByTestId('base-close').tap();

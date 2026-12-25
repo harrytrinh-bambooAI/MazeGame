@@ -1,0 +1,72 @@
+/* Balo búp bê giấy (DES-BAG-01). Token dùng lại: --line --card --cyan --gold --lime --muted; màu nghề qua --cls. */
+@keyframes doll-pulse { 50% { box-shadow: 0 0 0 7px #2de2ff55 } }
+@keyframes doll-shake { 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+.doll-col { display: flex; flex-direction: column; gap: 4px; padding: 6px !important; overflow: hidden !important; min-width: 0 }
+.doll-frame { position: relative; flex: 1; min-height: 0; border: 2px solid var(--line); border-radius: 14px; overflow: hidden }
+.doll-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--cls) 45%, transparent), transparent 68%) }
+.doll-floor { position: absolute; height: 12px; border: 2px solid var(--cyan); border-radius: 50%; opacity: .55 }
+.doll-hero { position: absolute; display: block }
+.doll-wires { position: absolute; inset: 0; pointer-events: none }
+.doll-wires polyline { fill: none; stroke: var(--line); stroke-width: 2 }
+.doll-wires circle { fill: var(--muted); opacity: .55 }
+.doll-wires g.on polyline { stroke: var(--cyan) }
+.doll-wires g.on circle { fill: var(--cyan); opacity: 1 }
+.doll-set { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--gold); font-weight: 800 }
+.doll-slot { position: absolute; padding: 0; display: grid; place-items: center; background: #1a1d3d; border: 2px solid var(--line); border-radius: 10px; color: var(--text); cursor: pointer }
+.doll-slot.has { background: var(--card); border: 3px solid var(--rc, var(--cyan)) }
+.doll-ghost { opacity: .35; display: grid }
+.doll-plus { position: absolute; right: 3px; bottom: 0; font: 800 14px/1 var(--font); color: var(--cyan); font-style: normal }
+.doll-lock { position: absolute; right: 1px; bottom: 0; font-size: 14px; font-style: normal }
+.doll-up { position: absolute; right: 3px; top: 0; font-size: 11px; color: var(--lime); font-style: normal }
+.doll-slot.locked { border-style: dashed }
+.doll-slot.locked .doll-ghost { opacity: .3 }
+.doll-slot.chosen { outline: 3px solid var(--cyan); outline-offset: 3px; animation: doll-pulse 1.2s ease-in-out infinite }
+.doll-slot.locked:active { animation: doll-shake .25s }
+.doll-bubble { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #0b0a19ee; border: 2px solid var(--gold); border-radius: 14px; padding: 6px 12px; font-size: 26px; pointer-events: none }
+.doll-stats { list-style: none; margin: 0; padding: 0 4px; height: 22px; display: flex; gap: 10px; align-items: center; justify-content: space-between }
+.doll-stats li { display: flex; align-items: baseline; gap: 3px; font-size: 13px }
+.doll-stats li small { font-size: 9px; color: var(--muted) }
+.doll-stats li .icon { align-self: center }
+.rm .doll-slot.chosen, .rm .doll-slot.locked:active { animation: none }
+
+/* Phần bên phải: hàng nhóm, lưới đồ, chip lọc, tấm chi tiết */
+.bag-right { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 6px 4px !important; min-width: 0; overflow: hidden !important }
+.bag-groups-row { display: flex; gap: 2px; flex: none }
+.bag-groups-row .chip { position: relative; flex: 0 0 44px; width: 44px; height: 44px; min-width: 0; padding: 0; display: grid; place-items: center; border-radius: 12px }
+.bag-groups-row .chip .gi { font-size: 1.35rem; line-height: 1 }
+.bag-groups-row .chip small { position: absolute; right: 3px; bottom: 1px; font-size: .65rem; font-weight: 800; color: var(--gold); text-shadow: 0 1px 2px #000 }
+.bag-groups-row .chip.selected { box-shadow: inset 0 0 0 2px var(--cyan); background: #2de2ff26 }
+.bag-grid { display: grid; grid-template-columns: repeat(6, 44px); grid-auto-rows: 44px; gap: 6px; align-content: start; justify-content: start; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain }
+.bag-item { position: relative; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; background: var(--card); border: 3px solid var(--rc, var(--line)); border-radius: 10px; cursor: pointer }
+.bag-item.dim { opacity: .25 }
+.bag-item.selected { outline: 3px solid var(--cyan); outline-offset: 2px }
+.bag-item .up { position: absolute; right: 1px; top: -1px; font-size: 11px; color: var(--lime) }
+.bag-item .lk { position: absolute; right: 0; bottom: -1px; font-size: 11px }
+.bag-grid > p { grid-column: 1 / -1; margin: 0; color: var(--muted); display: flex; align-items: center; gap: 6px }
+.bag-grid > .btn { grid-column: 1 / -1 }
+.bag-tools { display: flex; gap: 6px; flex: none; align-items: center }
+.bag-tools .chip { height: 44px; min-width: 44px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 22px }
+.bag-tools .chip .x { color: var(--muted); font-weight: 800 }
+.bag-sheet { position: absolute !important; inset: 0; z-index: 2; display: flex; flex-direction: column; background: #181b3c !important; padding: 0 !important }
+.bag-sheet > .sheet-back { flex: none; margin: 6px 8px 0; min-height: 44px; align-self: flex-start }
+.bag-sheet > .detail { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 10px 8px }
+
+/* Bố cục cột: búp bê | (lưới hoặc tấm chi tiết) | [chi tiết cột riêng ≥ 860] */
+@media (max-height: 500px) and (min-width: 600px) {
+  .overlay.base .base-body.bag-doll-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; min-height: 0 }
+  .overlay.base .base-body.bag-doll-body > .col { overflow: hidden; border-right: 2px solid var(--line) }
+  .overlay.base .base-body.bag-doll-body > .col:last-child { border-right: 0 }
+}
+@media (max-height: 500px) and (min-width: 860px) {
+  .overlay.base .base-body.bag-doll-body { grid-template-columns: minmax(0, 1fr) 340px 200px }
+}
+
+/* Nút Chơi cùng trong bảng Tạm dừng (DES-BAG-01 §3.2) + chỉ số gọn */
+.coop-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border: 3px solid var(--cyan); background: #1c2045; color: var(--text); font-weight: 800 }
+.coop-btn:disabled { opacity: .45; border-color: var(--line) }
+.coop-icon { display: inline-block; vertical-align: middle; flex: none }
+.doll-stats { gap: 4px }
+.doll-stats li { font-size: 12px; gap: 2px }
+.pause-main { display: grid; gap: 6px }
+.pause-main.two { grid-template-columns: 1fr 1fr }
+.pause-main .coop-btn { min-height: 48px }
