@@ -1,0 +1,17 @@
+{
+  "name": "mca-relay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Relay Internet của Mê Cung Ánh Sáng (Fly.io): ghép phòng, chuyển tiếp tin, không lưu gì.",
+  "type": "module",
+  "main": "relay-server.mjs",
+  "scripts": {
+    "start": "node relay-server.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ws": "^8.23.0"
+  }
+}

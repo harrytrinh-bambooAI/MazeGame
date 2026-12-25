@@ -255,12 +255,18 @@ describe('đã bắt đầu, giữ chỗ, nối lại', () => {
     await new Promise((r) => setTimeout(r, 30));
     return { ...room, h, a, b };
   }
-  it('không ai vào được sau khi bắt đầu (mã "started")', async () => {
-    const { code, a } = await started();
+  it('vào phòng đang khoá còn chỗ: v4 vào dạng chờ (joined.locked), v3 nhận "started"', async () => {
+    const { code, a, h } = await started();
     a.send({ t: 'bye' }); // có chỗ trống nhưng phòng đã khóa
+    await h.next((m) => m.t === 'leave');
+    const old = await connect();
+    old.send({ t: 'join', code }); // máy v3: như cũ
+    expect((await old.t('err')).c).toBe('started');
     const late = await connect();
-    late.send({ t: 'join', code });
-    expect((await late.t('err')).c).toBe('started');
+    late.send({ t: 'join', code, v: 4 }); // máy v4: vào dạng chờ
+    const j = await late.t('joined');
+    expect(j).toMatchObject({ seat: 1, locked: true, v: 4, party: [0, 2] });
+    expect(await h.t('join')).toMatchObject({ seat: 1 });
   });
   it('rớt mạng → các bạn thấy "away"; nối lại bằng mã bí mật → trả đúng chỗ', async () => {
     const { code, joined, h, a, b } = await started();
@@ -284,7 +290,7 @@ describe('đã bắt đầu, giữ chỗ, nối lại', () => {
     await a.t('away');
     const x = await connect();
     x.send({ t: 'join', code });
-    expect((await x.t('err')).c).toBe('started');
+    expect((await x.t('err')).c).toBe('started'); // máy v3: phòng đã khoá
     x.send({ t: 'rejoin', code, seat: 2, token: 'deadbeef' });
     expect((await x.t('err')).c).toBe('nocode');
     x.send({ t: 'rejoin', code, seat: 1, token: joined[2]!.token }); // mã của chỗ khác
@@ -374,7 +380,7 @@ describe('đã bắt đầu, giữ chỗ, nối lại', () => {
     old.send({ t: 'create' }, true);
     expect((await old.t('err')).c).toBe('bad');
     const other = await connect();
-    other.send({ t: 'create', v: PROTOCOL_VERSION + 1 });
+    other.send({ t: 'create', v: PROTOCOL_VERSION + 2 });
     expect((await other.t('err')).c).toBe('ver');
     const { code } = await makeRoom(1);
     old.send({ t: 'join', code }, true);

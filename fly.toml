@@ -1,0 +1,33 @@
+# Relay Internet của Mê Cung Ánh Sáng (INTERNET-PLAY.md §1.5). CHƯA tạo app, CHƯA deploy.
+# Đúng MỘT máy: deploy bằng `fly deploy --ha=false` rồi kiểm `fly machines list` = 1 (phòng nằm trong bộ nhớ của một tiến trình).
+app = "mca-relay"            # tên đề xuất, Harry chọn khi tạo
+primary_region = "sin"
+
+[build]
+  dockerfile = "tools/relay/Dockerfile"
+
+[env]
+  RELAY_MODE = "internet"
+  ALLOWED_ORIGINS = "https://me-cung-anh-sang.vercel.app"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "suspend"   # giữ bộ nhớ (phòng đang chờ) khi ngủ, dậy nhanh hơn "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 800
+    hard_limit = 1000
+
+[[http_service.checks]]
+  method = "GET"
+  path = "/healthz"
+  interval = "30s"
+  timeout = "2s"
+  grace_period = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

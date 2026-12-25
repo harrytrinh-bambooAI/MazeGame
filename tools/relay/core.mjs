@@ -1,0 +1,620 @@
+// Lõi phòng của relay (dùng chung máy chủ LAN `tools/lan-server.mjs` và relay Internet `tools/relay/relay-server.mjs`).
+// Chỉ chuyển tiếp tin giữa các thành viên: KHÔNG chạy game, KHÔNG lưu gì, KHÔNG ghi nội dung tin / địa chỉ mạng / mã phòng (xem Docs/platform/INTERNET-PLAY.md §1).
+// Không biết HTTP: máy chủ gọi `core.accept(ws, { ip })` cho mỗi WebSocket đã nâng cấp.
+import { randomBytes, randomInt } from 'node:crypto';
+
+/** Bản giao thức (khớp src/net/protocol.ts). 2: chuyển quyền chủ phòng. 3: `pause`. Máy vào phòng phải gửi đúng `v`. */
+export const PROTOCOL_VERSION = 3;
+/** Giao thức v4 (lock.party, to:'all', vào phòng khoá ở dạng chờ). Giai đoạn chuyển: relay nhận cả v=3 và v=4; tính năng v4 chỉ bật cho kết nối gửi v=4. */
+export const PROTOCOL_FEATURES = 4;
+const versionOk = (v) => v === PROTOCOL_VERSION || v === PROTOCOL_FEATURES;
+export const MAX_MEMBERS = 3;
+/** Mã phòng LAN: 4 chữ số. Internet: 6 chữ số (PM-2). */
+export const CODE_LEN = 4;
+export const CODE_LEN_INTERNET = 6;
+
+const LAN = {
+  /** Thời gian giữ chỗ khi một thành viên rớt mạng (điện thoại ngủ, mở lại PWA, Wi-Fi chập chờn) trước khi coi là rời phòng: 2,5 phút. */
+  graceMs: 150_000,
+  /**
+   * Chủ phòng rớt GIỮA VÁN quá ngần này → chuyển quyền chủ phòng cho bạn còn nối có chỗ nhỏ nhất (tin `host`), cả đội chơi tiếp.
+   * Ở sảnh (chưa bắt đầu) vẫn như cũ: hết `graceMs` → đóng phòng.
+   */
+  hostGraceMs: 15_000,
+  heartbeatMs: 10_000,
+  /** Giới hạn mỗi phòng: xô token (dung lượng, tin/giây). 3 người × (input 60Hz + trạng thái 20Hz) ≈ 250/s → dư gấp 2. */
+  rateBurst: 600,
+  rateRefill: 500,
+  maxRooms: 50,
+  /** Số lần thử vào/tạo phòng tối đa trên một kết nối (chống dò mã). */
+  maxJoinTries: 12,
+  /** Gộp các thay đổi danh sách phòng trong khoảng này rồi mới đẩy cho các máy đang xem sảnh. */
+  listDebounceMs: 40,
+  codeLen: CODE_LEN,
+  sweepMs: 5_000,
+};
+
+/** Chỉ áp ở chế độ `internet` (có thể đè bằng biến môi trường ở relay-server). */
+const INTERNET = {
+  codeLen: CODE_LEN_INTERNET,
+  maxRooms: 300,
+  /** Sai mã liên tiếp theo địa chỉ mạng → khoá (PM-3). */
+  lockFails: 5,
+  lockMs: 60_000,
+  /** Phòng không còn ai nối → đóng (PM-5). */
+  idleMs: 600_000,
+  /** Tuổi tối đa của phòng: 3 giờ (kể cả đang ở sảnh). */
+  roomMaxMs: 10_800_000,
+  /** Mã đã đóng không cấp lại trong 24 giờ. */
+  codeCooldownMs: 86_400_000,
+  maxConnsPerIp: 8,
+  connsPerMin: 20,
+  /** Mục theo địa chỉ không hoạt động quá ngần này thì dọn. */
+  ipIdleMs: 600_000,
+  /** Danh sách Origin được nhận (mảng chuỗi, hoặc ['*']). */
+  allowedOrigins: [],
+};
+
+// ---------------------------------------------------------------------------------------------- Mã phòng
+
+/**
+ * Mã quá dễ đoán/dễ gõ nhầm: toàn số giống nhau, dãy tăng/giảm liên tiếp (1234, 654321), lặp 2 ký tự (1212, 121212),
+ * lặp 3 ký tự (123123), hoặc đối xứng (1221, 123321).
+ */
+export function isGuessable(code) {
+  const d = [...code].map(Number);
+  const n = d.length;
+  if (d.every((x) => x === d[0])) return true;
+  const step = d[1] - d[0];
+  if ((step === 1 || step === -1) && d.every((x, i) => i === 0 || x - d[i - 1] === step)) return true;
+  for (const p of [2, 3]) if (n % p === 0 && n > p && d.every((x, i) => x === d[i % p])) return true;
+  if (d.every((x, i) => x === d[n - 1 - i])) return true;
+  return false;
+}
+
+/**
+ * Mã mới: `len` chữ số, không trùng phòng đang mở, không dễ đoán, không nằm trong `recent` (Map mã → giờ đóng) còn hạn `cooldownMs`.
+ * Hết chỗ → null.
+ */
+export function newCode(rooms, opts = {}) {
+  const len = typeof opts === 'number' ? opts : (opts.len ?? CODE_LEN);
+  const recent = typeof opts === 'object' ? opts.recent : undefined;
+  const nowMs = typeof opts === 'object' && opts.now ? opts.now() : Date.now();
+  const cooldown = typeof opts === 'object' ? (opts.cooldownMs ?? 0) : 0;
+  const lo = 10 ** (len - 1);
+  for (let tries = 0; tries < 500; tries++) {
+    const code = String(randomInt(lo, lo * 10));
+    if (isGuessable(code) || rooms.has(code)) continue;
+    const closedAt = recent?.get(code);
+    if (closedAt !== undefined && nowMs - closedAt < cooldown) continue;
+    return code;
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------------------------- Tiện ích
+
+export class Bucket {
+  constructor(burst, refill, now) {
+    this.burst = burst;
+    this.refill = refill;
+    this.tokens = burst;
+    this.at = now();
+    this.now = now;
+  }
+  take() {
+    const t = this.now();
+    this.tokens = Math.min(this.burst, this.tokens + ((t - this.at) / 1000) * this.refill);
+    this.at = t;
+    if (this.tokens < 1) return false;
+    this.tokens -= 1;
+    return true;
+  }
+}
+
+const isSeat = (v) => Number.isInteger(v) && v >= 0 && v < MAX_MEMBERS;
+
+/** Origin có được nhận không. `internet`: chỉ trong danh sách (hoặc '*'), không có Origin = từ chối. `lan`: nhận hết (xem ghi chú ở lan-server). */
+export function originAllowed(mode, origin, allowed) {
+  if (mode !== 'internet') return true;
+  if (allowed.includes('*')) return true;
+  return typeof origin === 'string' && allowed.includes(origin);
+}
+
+/** Địa chỉ mạng của yêu cầu: chỉ tin `Fly-Client-IP` ở chế độ internet (relay chạy sau Fly proxy). */
+export function clientIp(mode, req) {
+  if (mode === 'internet') {
+    const h = req.headers?.['fly-client-ip'];
+    if (typeof h === 'string' && h) return h;
+  }
+  return req.socket?.remoteAddress ?? '';
+}
+
+// ---------------------------------------------------------------------------------------------- Lõi
+
+/**
+ * Tạo lõi phòng. Trả về { rooms, accept(ws, info), sweep(), stats(), close(), mode, originAllowed(origin), clientIp(req) }.
+ * `options.now` = đồng hồ (test dùng đồng hồ giả; sau khi chỉnh giờ gọi `sweep()` để chạy dọn hạn).
+ */
+export function createRelayCore(options = {}) {
+  const mode = options.mode === 'internet' ? 'internet' : 'lan';
+  const o = { ...LAN, ...(mode === 'internet' ? INTERNET : {}), ...stripUndefined(options) };
+  const internet = mode === 'internet';
+  const now = o.now ?? (() => Date.now());
+  /** @type {Map<string, any>} */
+  const rooms = new Map();
+  /** Mã đã đóng → giờ đóng (chỉ internet). */
+  const recentCodes = new Map();
+  /** Theo địa chỉ mạng (chỉ internet): { conns, fails, lockUntil, opens: number[], at }. Chỉ trong bộ nhớ, không ghi log. */
+  const perIp = new Map();
+  /** @type {Set<any>} */
+  const sockets = new Set();
+  const browsers = new Set();
+
+  const send = (ws, msg) => {
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg));
+  };
+  const members = (room) => [...room.members.values()].map((m) => ({ seat: m.seat, away: !m.ws, ...(m.paused ? { p: true } : {}) }));
+  const broadcast = (room, msg, exceptSeat = -1) => {
+    for (const m of room.members.values()) if (m.seat !== exceptSeat) send(m.ws, msg);
+  };
+  const joinedMsg = (room, seat, token, ver) => ({
+    t: 'joined',
+    v: ver,
+    code: room.code,
+    seat,
+    token,
+    host: room.hostSeat,
+    members: members(room),
+    locked: room.locked,
+    ...(ver >= 4 && room.locked && room.party ? { party: [...room.party] } : {}),
+    max: MAX_MEMBERS,
+  });
+
+  // -------------------------------------------------------------------------------------------- Phòng
+
+  function closeRoom(room, why) {
+    if (!rooms.delete(room.code)) return;
+    room.closed = true;
+    if (internet) recentCodes.set(room.code, now());
+    clearTimeout(room.pauseTimer);
+    scheduleList();
+    for (const m of room.members.values()) {
+      clearTimeout(m.timer);
+      if (m.ws) {
+        m.ws.ctx.room = null;
+        send(m.ws, { t: 'closed', why });
+        m.ws.close(1000, why);
+      }
+    }
+    room.members.clear();
+  }
+
+  function dropMember(room, seat) {
+    const m = room.members.get(seat);
+    if (!m) return;
+    clearTimeout(m.timer);
+    room.members.delete(seat);
+    if (seat === room.hostSeat) {
+      // Máy chủ ván (host) chạy mô phỏng → host đi là hết ván; các bạn còn lại được báo rồi phòng đóng.
+      broadcast(room, { t: 'hostLeft' });
+      closeRoom(room, 'host');
+      return;
+    }
+    broadcast(room, { t: 'leave', seat });
+    if (room.party) room.party.delete(seat);
+    if (room.members.size === 0) closeRoom(room, 'empty');
+    scheduleList();
+  }
+
+  function detach(ws) {
+    const c = ws.ctx;
+    const room = c.room;
+    if (!room) return;
+    c.room = null;
+    const m = room.members.get(c.seat);
+    if (!m || m.ws !== ws) return; // đã bị kết nối mới thay thế (rejoin)
+    m.ws = null;
+    if (room.closed) return;
+    // Giữ chỗ trong thời gian ân hạn; báo "đang mất sóng" cho các bạn.
+    broadcast(room, { t: 'away', seat: m.seat, on: true });
+    m.lostAt = now();
+    if (room.idleSince === null && ![...room.members.values()].some((x) => x.ws)) room.idleSince = now();
+    // Chủ phòng đang tạm nghỉ (ẩn trang, iOS đóng băng rồi cắt socket): KHÔNG chuyển quyền — cả đội đang chờ đúng máy này; hạn là `pauseTimer`.
+    if (room.locked && m.seat === room.hostSeat && o.hostGraceMs < o.graceMs && !m.paused) m.timer = setTimeout(() => migrateHost(room, m.seat), o.hostGraceMs);
+    else m.timer = setTimeout(() => dropMember(room, m.seat), o.graceMs);
+    m.timer.unref?.();
+  }
+
+  /** Chọn chủ phòng mới: bạn còn nối, chưa từ chối, chỗ nhỏ nhất. Không còn ai → báo hostLeft + đóng phòng ("đội nghỉ"). */
+  function pickHost(room) {
+    const next = [...room.members.values()].filter((x) => x.ws && !room.declined.has(x.seat)).sort((a, b) => a.seat - b.seat)[0];
+    if (!next) {
+      broadcast(room, { t: 'hostLeft' });
+      closeRoom(room, 'host');
+      return false;
+    }
+    room.hostSeat = next.seat;
+    broadcast(room, { t: 'host', seat: next.seat });
+    return true;
+  }
+
+  /** Chủ phòng rớt giữa ván quá `hostGraceMs`: bạn còn nối có chỗ nhỏ nhất làm chủ phòng; không còn ai nối → đóng phòng như cũ. */
+  function migrateHost(room, oldSeat) {
+    const old = room.members.get(oldSeat);
+    if (!old || old.ws || room.closed || room.hostSeat !== oldSeat) return;
+    room.declined = new Set([oldSeat]);
+    if (!pickHost(room)) return;
+    // Chủ phòng cũ giờ là thành viên thường: vẫn giữ chỗ (token cũ) tới hết ân hạn tính từ lúc rớt.
+    const left = Math.max(0, o.graceMs - (now() - (old.lostAt ?? now())));
+    old.timer = setTimeout(() => dropMember(room, oldSeat), left);
+    old.timer.unref?.();
+  }
+
+  function attach(ws, room, seat) {
+    const m = room.members.get(seat);
+    ws.ctx.room = room;
+    ws.ctx.seat = seat;
+    ws.ctx.browse = false;
+    m.ws = ws;
+    clearTimeout(m.timer);
+  }
+
+  /** Phòng quá tuổi (internet): không nhận bé mới. */
+  const expired = (room) => internet && now() - room.createdAt >= o.roomMaxMs;
+
+  // -------------------------------------------------------------------------------------------- Địa chỉ mạng (internet)
+
+  function ipEntry(ip) {
+    let e = perIp.get(ip);
+    if (!e) perIp.set(ip, (e = { conns: 0, fails: 0, lockUntil: 0, opens: [], at: now() }));
+    e.at = now();
+    return e;
+  }
+  /** Còn khoá? Trả số giây còn lại (≥ 1) hoặc 0. */
+  function lockedSeconds(ip) {
+    const e = perIp.get(ip);
+    if (!e || e.lockUntil <= now()) return 0;
+    return Math.max(1, Math.ceil((e.lockUntil - now()) / 1000));
+  }
+  function guessFailed(ip) {
+    const e = ipEntry(ip);
+    if (e.lockUntil > 0 && e.lockUntil <= now()) {
+      e.lockUntil = 0;
+      e.fails = 0;
+    }
+    if (++e.fails >= o.lockFails) {
+      e.lockUntil = now() + o.lockMs;
+      e.fails = 0;
+    }
+  }
+  function guessOk(ip) {
+    const e = perIp.get(ip);
+    if (e) e.fails = 0;
+  }
+
+  // -------------------------------------------------------------------------------------------- Tin sảnh
+
+  function handleLobby(ws, msg) {
+    const c = ws.ctx;
+    if (++c.tries > o.maxJoinTries) {
+      send(ws, { t: 'err', c: 'tries' });
+      ws.close(1008, 'tries');
+      return;
+    }
+    // Khác bản giao thức: máy bản cũ (không gửi `v`) nhận `bad` (mã nó hiểu), máy bản khác nhận `ver` → "cần cập nhật". Không vào phòng.
+    if (!versionOk(msg.v)) return send(ws, { t: 'err', c: msg.v === undefined ? 'bad' : 'ver' });
+    c.v = msg.v;
+    if (msg.t === 'create') {
+      if (rooms.size >= o.maxRooms) return send(ws, { t: 'err', c: 'busy' });
+      const code = newCode(rooms, { len: o.codeLen, recent: recentCodes, now, cooldownMs: internet ? o.codeCooldownMs : 0 });
+      if (!code) return send(ws, { t: 'err', c: 'busy' });
+      const room = {
+        code,
+        members: new Map(),
+        hostSeat: 0,
+        hostHero: null,
+        locked: false,
+        party: null,
+        closed: false,
+        declined: null,
+        createdAt: now(),
+        idleSince: null,
+        bucket: new Bucket(o.rateBurst, o.rateRefill, now),
+      };
+      const token = randomBytes(8).toString('hex');
+      room.members.set(0, { seat: 0, token, ws: null, timer: null });
+      rooms.set(code, room);
+      attach(ws, room, 0);
+      scheduleList();
+      send(ws, { t: 'created', v: msg.v, code, seat: 0, token, max: MAX_MEMBERS });
+      return;
+    }
+    // join / rejoin: ở internet, bị khoá theo địa chỉ thì từ chối NGAY, không tra mã (không lộ phòng có hay không; mã đúng cũng từ chối).
+    if (internet) {
+      const s = lockedSeconds(c.ip);
+      if (s > 0) return send(ws, { t: 'err', c: 'wait', s });
+    }
+    const code = typeof msg.code === 'string' && new RegExp(`^[0-9]{${o.codeLen}}$`).test(msg.code) ? msg.code : null;
+    if (!code) return send(ws, { t: 'err', c: 'bad' });
+    const room = rooms.get(code);
+    if (!room) {
+      if (internet) guessFailed(c.ip);
+      return send(ws, { t: 'err', c: 'nocode' });
+    }
+    if (msg.t === 'rejoin') {
+      const seat = msg.seat;
+      const m = isSeat(seat) ? room.members.get(seat) : undefined;
+      if (!m || typeof msg.token !== 'string' || m.token !== msg.token) {
+        if (internet) guessFailed(c.ip);
+        return send(ws, { t: 'err', c: 'nocode' });
+      }
+      if (internet) guessOk(c.ip);
+      const old = m.ws;
+      if (old) {
+        // Hai máy cùng một chỗ: máy mới thắng, máy cũ được báo "đã vào từ máy khác".
+        old.ctx.room = null;
+        send(old, { t: 'closed', why: 'other' });
+        old.close(1000, 'other');
+      }
+      attach(ws, room, seat);
+      send(ws, joinedMsg(room, seat, m.token, c.v));
+      broadcast(room, { t: 'away', seat, on: false }, seat);
+      return;
+    }
+    // join
+    if (internet) guessOk(c.ip);
+    // Phòng quá 3 giờ: không nhận bé mới, nói trung tính như mã sai/đã đóng.
+    if (expired(room)) return send(ws, { t: 'err', c: 'nocode' });
+    // Phòng đang chơi (khoá): v4 vào ở dạng CHỜ (`joined.locked = true`, không thuộc `party`); v3 như cũ → `started`.
+    if (room.locked && c.v < PROTOCOL_FEATURES) return send(ws, { t: 'err', c: 'started' });
+    let seat = 0;
+    while (seat < MAX_MEMBERS && room.members.has(seat)) seat++;
+    if (seat >= MAX_MEMBERS) return send(ws, { t: 'err', c: 'full' });
+    const token = randomBytes(8).toString('hex');
+    room.members.set(seat, { seat, token, ws: null, timer: null });
+    attach(ws, room, seat);
+    send(ws, joinedMsg(room, seat, token, c.v));
+    broadcast(room, { t: 'join', seat }, seat);
+    scheduleList();
+  }
+
+  /** `to:'*'` (hoặc bỏ trống) khi phòng khoá = chỉ trong nhóm chơi (snap không tới bé đang chờ). `to:'all'` = mọi người trong phòng. */
+  function route(room, seat, msg, out, v) {
+    if (msg.to === 'all' && v < PROTOCOL_FEATURES) return; // v3 không có 'all'
+    const to = msg.to;
+    if (to === '*' || to === undefined || to === 'all') {
+      const onlyParty = to !== 'all' && room.locked && room.party;
+      for (const m of room.members.values()) {
+        if (m.seat === seat || m.ws?.readyState !== 1) continue;
+        if (onlyParty && !room.party.has(m.seat)) continue;
+        m.ws.send(out);
+      }
+    } else if (isSeat(to) && to !== seat) {
+      const m = room.members.get(to);
+      if (m?.ws?.readyState === 1) m.ws.send(out);
+    }
+  }
+
+  function handleRoom(ws, msg, room) {
+    const seat = ws.ctx.seat;
+    switch (msg.t) {
+      case 'm': {
+        if (!room.bucket.take()) return send(ws, { t: 'err', c: 'rate' });
+        if (msg.d === undefined) return;
+        if (!internet && seat === room.hostSeat && msg.d?.k === 'hello') {
+          // Chỉ để hiện thẻ phòng (LAN): lấy biểu tượng nghề + tên nhân vật (cắt ngắn) của host; không lưu/ghi gì thêm.
+          const h = msg.d.hero;
+          const cls = typeof h?.cls === 'string' ? h.cls.slice(0, 24) : '';
+          if (cls) {
+            room.hostHero = { cls, g: h.g === 'f' ? 'f' : 'm', ...(typeof h.n === 'string' && h.n ? { n: h.n.slice(0, 12) } : {}), lv: Number.isInteger(h.lv) ? h.lv : 1 };
+            scheduleList();
+          }
+        }
+        route(room, seat, msg, JSON.stringify({ t: 'm', from: seat, d: msg.d }), ws.ctx.v);
+        return;
+      }
+      case 'pause': {
+        // Ẩn trang / quay lại. Chủ phòng giữa ván tạm nghỉ → cả đội chờ; quá `graceMs` kể từ lúc nghỉ → "đội nghỉ" (đóng phòng).
+        const m = room.members.get(seat);
+        const on = msg.on === true;
+        if (!m || !!m.paused === on) return;
+        m.paused = on;
+        broadcast(room, { t: 'pause', seat, on }, seat);
+        if (seat !== room.hostSeat) return;
+        clearTimeout(room.pauseTimer);
+        room.pauseTimer = null;
+        if (on && room.locked) {
+          room.pauseTimer = setTimeout(() => {
+            const h = room.members.get(room.hostSeat);
+            if (room.closed || !h?.paused) return;
+            broadcast(room, { t: 'hostLeft' });
+            closeRoom(room, 'host');
+          }, o.graceMs);
+          room.pauseTimer.unref?.();
+        }
+        return;
+      }
+      case 'decline':
+        // Chủ phòng vừa được chọn không dựng lại được ván → chọn bạn kế tiếp.
+        if (seat === room.hostSeat && room.locked && room.declined) {
+          room.declined.add(seat);
+          pickHost(room);
+        }
+        return;
+      case 'lock':
+        if (seat === room.hostSeat) {
+          const on = !!msg.on;
+          room.locked = on;
+          if (on) {
+            // Nhóm chơi: `party` (chỗ hợp lệ, đang có trong phòng); không gửi thì mặc định = mọi người đang có mặt lúc khoá.
+            const given = ws.ctx.v >= PROTOCOL_FEATURES && Array.isArray(msg.party) ? msg.party.filter((s) => isSeat(s) && room.members.has(s)) : [...room.members.keys()];
+            room.party = new Set(given);
+          } else {
+            room.party = null;
+            // Ván kết thúc ở phòng đã quá 3 giờ → đóng.
+            if (expired(room)) {
+              closeRoom(room, 'time');
+              return;
+            }
+          }
+          scheduleList();
+        }
+        return;
+      case 'bye': {
+        // Rời phòng chủ động: không chờ ân hạn.
+        ws.ctx.room = null;
+        const m = room.members.get(seat);
+        if (m) m.ws = null;
+        dropMember(room, seat);
+        ws.close(1000, 'bye');
+        return;
+      }
+      default:
+        return send(ws, { t: 'err', c: 'bad' });
+    }
+  }
+
+  // -------------------------------------------------------------------------------------------- Danh sách phòng (LAN)
+
+  /** Danh sách phòng đang ở sảnh (chưa bắt đầu). Đầy phòng vẫn hiện (mờ); phòng đã khóa/bắt đầu thì biến mất. Internet: luôn rỗng. */
+  function roomList() {
+    if (internet) return [];
+    return [...rooms.values()]
+      .filter((r) => !r.locked && !r.closed)
+      .map((r) => ({ code: r.code, host: r.hostHero, n: r.members.size, max: MAX_MEMBERS, full: r.members.size >= MAX_MEMBERS }))
+      .sort((a, b) => (a.code < b.code ? -1 : 1));
+  }
+  let lastList = '';
+  let listTimer = null;
+  function pushList(force = false, only = null) {
+    const text = JSON.stringify({ t: 'rooms', rooms: roomList() });
+    if (only) return only.readyState === 1 && only.send(text);
+    if (!force && text === lastList) return;
+    lastList = text;
+    for (const ws of browsers) if (ws.readyState === 1 && !ws.ctx.room) ws.send(text);
+  }
+  function scheduleList() {
+    if (internet || listTimer) return;
+    listTimer = setTimeout(() => {
+      listTimer = null;
+      pushList();
+    }, o.listDebounceMs);
+    listTimer.unref?.();
+  }
+
+  // -------------------------------------------------------------------------------------------- Kết nối
+
+  /**
+   * Nhận một WebSocket đã nâng cấp. `info.ip` = địa chỉ mạng (chỉ dùng ở internet, không ghi log).
+   * Trả false nếu bị từ chối (quá số kết nối / tốc độ mở kết nối theo địa chỉ): đã gửi `busy` và đóng 1008.
+   */
+  function accept(ws, info = {}) {
+    const ip = info.ip ?? '';
+    ws.ctx = { v: 0, room: null, seat: -1, alive: true, tries: 0, browse: false, ip, counted: false, bucket: new Bucket(20, 10, now) };
+    if (internet) {
+      const e = ipEntry(ip);
+      const t = now();
+      e.opens = e.opens.filter((x) => t - x < 60_000);
+      if (e.conns >= o.maxConnsPerIp || e.opens.length >= o.connsPerMin) {
+        send(ws, { t: 'err', c: 'busy' });
+        ws.close(1008, 'busy');
+        return false;
+      }
+      e.opens.push(t);
+      e.conns++;
+      ws.ctx.counted = true;
+    }
+    sockets.add(ws);
+    ws.on('pong', () => (ws.ctx.alive = true));
+    ws.on('message', (data, isBinary) => {
+      if (isBinary) return send(ws, { t: 'err', c: 'bad' });
+      let msg;
+      try {
+        msg = JSON.parse(data.toString());
+      } catch {
+        return send(ws, { t: 'err', c: 'bad' });
+      }
+      if (!msg || typeof msg !== 'object' || typeof msg.t !== 'string') return send(ws, { t: 'err', c: 'bad' });
+      if (msg.t === 'ping') return send(ws, { t: 'pong', c: msg.c, s: now() });
+      const room = ws.ctx.room;
+      if (room) return handleRoom(ws, msg, room);
+      if (!ws.ctx.bucket.take()) return; // chưa vào phòng: giới hạn nhẹ để không bị dội tin
+      if (msg.t === 'list') {
+        // Internet: không bao giờ liệt kê phòng; trả rỗng để client cũ không treo.
+        if (internet) return send(ws, { t: 'rooms', rooms: [] });
+        ws.ctx.browse = true;
+        browsers.add(ws);
+        return pushList(false, ws);
+      }
+      if (msg.t === 'create' || msg.t === 'join' || msg.t === 'rejoin') return handleLobby(ws, msg);
+      send(ws, { t: 'err', c: 'bad' });
+    });
+    ws.on('close', () => {
+      sockets.delete(ws);
+      browsers.delete(ws);
+      if (ws.ctx.counted) {
+        const e = perIp.get(ws.ctx.ip);
+        if (e) e.conns = Math.max(0, e.conns - 1);
+      }
+      detach(ws);
+    });
+    ws.on('error', () => ws.terminate());
+    return true;
+  }
+
+  // -------------------------------------------------------------------------------------------- Dọn hạn + nhịp tim
+
+  /** Dọn theo đồng hồ `now`: phòng không ai nối quá `idleMs`, phòng quá 3 giờ ở sảnh, mã hết cooldown, mục địa chỉ cũ. Chỉ internet. */
+  function sweep() {
+    if (!internet) return;
+    const t = now();
+    for (const room of [...rooms.values()]) {
+      const anyone = [...room.members.values()].some((m) => m.ws);
+      if (anyone) room.idleSince = null;
+      else if (room.idleSince === null) room.idleSince = t;
+      if (room.idleSince !== null && t - room.idleSince >= o.idleMs) closeRoom(room, 'idle');
+      else if (!room.locked && t - room.createdAt >= o.roomMaxMs) closeRoom(room, 'time');
+    }
+    for (const [code, at] of recentCodes) if (t - at >= o.codeCooldownMs) recentCodes.delete(code);
+    for (const [ip, e] of perIp) if (e.conns === 0 && e.lockUntil <= t && t - e.at >= o.ipIdleMs) perIp.delete(ip);
+  }
+
+  // Nhịp tim: socket không trả pong trong một chu kỳ → ngắt (rồi vào ân hạn giữ chỗ).
+  const beat = setInterval(() => {
+    for (const ws of sockets) {
+      if (!ws.ctx.alive) {
+        ws.terminate();
+        continue;
+      }
+      ws.ctx.alive = false;
+      ws.ping();
+    }
+  }, o.heartbeatMs);
+  beat.unref?.();
+  const sweeper = internet ? setInterval(sweep, o.sweepMs) : null;
+  sweeper?.unref?.();
+
+  return {
+    mode,
+    rooms,
+    options: o,
+    accept,
+    sweep,
+    /** Chỉ số đếm (không có địa chỉ/mã): dùng cho log 5 phút một lần. */
+    stats: () => ({ rooms: rooms.size, conns: sockets.size, locks: [...perIp.values()].filter((e) => e.lockUntil > now()).length }),
+    originAllowed: (origin) => originAllowed(mode, origin, o.allowedOrigins),
+    clientIp: (req) => clientIp(mode, req),
+    close() {
+      clearInterval(beat);
+      if (sweeper) clearInterval(sweeper);
+      clearTimeout(listTimer);
+      for (const r of [...rooms.values()]) closeRoom(r, 'server');
+      for (const ws of sockets) ws.terminate();
+    },
+  };
+}
+
+function stripUndefined(obj) {
+  return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
+}
