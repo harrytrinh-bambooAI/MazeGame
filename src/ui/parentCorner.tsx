@@ -90,6 +90,12 @@ function ParentBody({ app }: { app: App }) {
                   {s.internetPlay ? '✅ Chơi qua Internet' : '🚫 Chơi qua Internet'}
                 </button>
               </div>
+              <div class="pc-row">
+                <span class="pc-ico" aria-hidden="true">🔁</span>
+                <button class={`chip pc-chip wide${s.tradeOn ? ' on' : ''}`} data-nav role="switch" aria-checked={s.tradeOn} aria-label="Đổi đồ giữa bạn" data-testid="parent-trade" onClick={() => app.updateSettings({ tradeOn: !s.tradeOn })}>
+                  {s.tradeOn ? '✅ Đổi đồ giữa bạn' : '🚫 Đổi đồ giữa bạn'}
+                </button>
+              </div>
               <button class="btn primary pc-done" data-nav data-testid="parent-close" aria-label="Xong" onClick={() => app.closeParent()}>✔</button>
             </div>
           </div>

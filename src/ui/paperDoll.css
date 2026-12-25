@@ -58,7 +58,7 @@
   .overlay.base .base-body.bag-doll-body > .col:last-child { border-right: 0 }
 }
 @media (max-height: 500px) and (min-width: 860px) {
-  .overlay.base .base-body.bag-doll-body { grid-template-columns: minmax(0, 1fr) 340px 200px }
+  .overlay.base .base-body.bag-doll-body { grid-template-columns: minmax(0, 1fr) 336px 190px }
 }
 
 /* Nút Chơi cùng trong bảng Tạm dừng (DES-BAG-01 §3.2) + chỉ số gọn */
@@ -70,3 +70,5 @@
 .pause-main { display: grid; gap: 6px }
 .pause-main.two { grid-template-columns: 1fr 1fr }
 .pause-main .coop-btn { min-height: 48px }
+.pause-main .btn.coop-btn { border: 3px solid var(--cyan); background: #1c2045 }
+.pause-main .btn.coop-btn:disabled { border-color: var(--line) }

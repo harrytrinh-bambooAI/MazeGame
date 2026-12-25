@@ -39,6 +39,8 @@ export interface Settings {
   diagLog: boolean;
   /** Công tắc phụ huynh "🌐 Chơi qua Internet" (REL-04): mặc định BẬT; tắt thì sảnh không hiện đường Internet. Save cũ không có trường này → bật. */
   internetPlay: boolean;
+  /** Công tắc phụ huynh "🔁 Đổi đồ giữa bạn" (PD-477, AC-PARTY-23-10): mặc định BẬT; tắt thì nút Đổi ẩn, lời mời tới bị từ chối. */
+  tradeOn: boolean;
   /** Phút chơi mỗi ngày (khóa YYYY-MM-DD → ms), giữ 14 ngày — cho góc phụ huynh; chỉ lưu trên máy. */
   playLog: Record<string, number>;
 }
@@ -65,6 +67,7 @@ export const DEFAULT_SETTINGS: Settings = {
   haptics: true,
   diagLog: false,
   internetPlay: true,
+  tradeOn: true,
   playLog: {},
 };
 
@@ -75,6 +78,7 @@ export function parseSettings(raw: unknown): Settings {
   const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Partial<Settings>) : {};
   const m = { ...DEFAULT_SETTINGS, ...o };
   if (typeof m.internetPlay !== 'boolean') m.internetPlay = DEFAULT_SETTINGS.internetPlay;
+  if (typeof m.tradeOn !== 'boolean') m.tradeOn = DEFAULT_SETTINGS.tradeOn;
   return m;
 }
 

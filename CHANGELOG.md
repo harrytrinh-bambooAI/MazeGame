@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa 4 lỗi nhẹ vòng test 0.4.1: ở màn điện thoại rộng (932) ô trang bị trong balo to lên 56 (màn 667 giữ 44, không cuộn); nút "Chơi cùng" ở bảng Tạm dừng có viền xanh cyan rõ; mở sảnh từ Tạm dừng hiện 💾✓ ở thanh trên trong 2 giây để bé biết đã lưu; sửa bài test màn rộng.
+- Màn Đổi đồ giữa các bé (nút 🔁 trên ô mỗi bạn ở sảnh): chọn bạn, chọn một món chưa mặc, chọn 1 trong 3 bậc giá, bạn bấm ✔, bé bán xác nhận lần cuối, đếm 5 giây (ai chạm ✖ cũng huỷ) rồi đổi; món Hiếm mà giá thấp thì hiện ⚠ và phải GIỮ nút ✔ 1,5 giây; bạn đang đổi thì báo ⏳. Phụ huynh có công tắc "Đổi đồ giữa bạn" (mặc định bật) trong góc phụ huynh; bật "giảm chuyển động" thì vòng đếm nhảy theo giây.
 - Chơi cùng: chủ phòng bấm thoát (⬅) ở sảnh hay giữa ván thì quyền chủ phòng chuyển cho bạn kế tiếp như khi rớt mạng, không còn báo "Đội nghỉ" cho cả đội; chỉ khi không còn bạn nào mới đóng phòng (relay LAN + Internet, giữ tương thích v3/v4).
 - Sảnh chơi cùng theo bản đồ: mỗi bé chọn bản đồ (🗺 màu cổng), ai chọn cùng bản đồ với chủ phòng và bấm sẵn sàng thì cả nhóm tự đếm 3-2-1 rồi vào chơi chung; bé chọn bản đồ khác thấy 🔀 và chờ ⏳ ở sảnh (vào được ván kế, không bị đuổi); bé vào phòng đang chơi cũng ở dạng chờ ⏳ kèm bản đồ của đội thay vì báo lỗi. Có cả LAN (mã 4 số) và Internet (mã 6 số, ô nhập 6 ô); nhập sai mã nhiều lần thì hiện ⏳ + số giây đếm ngược. Có cả hai đường thì chọn 🏠 / 🌐 ngay ở sảnh. Giao thức nâng lên v4 (PD-476, AC-PARTY-22).
 - Đọc to nhiệm vụ bằng giọng Google đầy đủ hơn: thêm 219 câu thoại tạo sẵn cho những câu app tự ghép (Bảng nhiệm vụ gợi ý bước kế, câu Hướng dẫn khi nhận nhiệm vụ, rương chọn 1 món, Lễ Hội EP01, báo mất kết nối sảnh, vật nhiệm vụ); lời thoại giữ nguyên văn, máy chưa tải được giọng thì tự dùng giọng máy như cũ.
@@ -20,6 +22,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Cần ảo cảm ứng: chạm ở gần đáy màn hình không còn bị "đi xuống" sẵn, đi LÊN không còn chậm hơn các hướng khác.
 - Công cụ quay video: `partyKill` đánh bằng đúng máu quái nên số sát thương không còn 9 chữ số.
 - Xử lý góp ý từ video hướng dẫn: ghi lỗi Thành Cổ chơi 3 người không có phòng xoay (BUG-VID-02, kèm bài kiểm tái hiện); số sát thương rất lớn trong video là do công cụ quay, không phải lỗi game; chốt thêm mũi tên + lời đọc "Chọn 1 món quà nhé!" cho bảng quà sau boss ở 0.4.1 (PD-473); đề xuất làm rõ cửa pha lê Mỏ (đang bị lớp tường vẽ đè).
+- Chơi chung: xong ván (hoặc chủ phòng thoát) thì cả đội và bé đang chờ ⏳ cùng về sảnh, vẫn ở trong phòng, giữ bản đồ đã chọn để vào ván kế — không còn báo "Đội nghỉ rồi" cho bé chờ; chủ phòng và cả nhóm rớt mạng thì bé chờ được giao phòng và về sảnh (AC-PARTY-22).
 
 ## [0.4.0] · 2026-12-15
 - Phát hành 0.4.0: chơi chung LAN ổn định hơn (chuyển quyền chủ phòng, emote, Thẻ Đội), xe mỏ tốc hành, nhạc và tranh cảnh kết 4 vùng mới, đèn lồng, cửa pha lê Mỏ; bảng lỗi ghi 2 lỗi công tắc Mỏ đã sửa.

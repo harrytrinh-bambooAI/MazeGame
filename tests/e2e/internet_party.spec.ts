@@ -12,7 +12,7 @@ test.skip(!RELAY_URL, 'đặt VITE_RELAY_URL=ws://localhost:5253/lan (cùng cổ
 
 let relay: Awaited<ReturnType<typeof startRelayServer>>;
 test.beforeAll(async () => {
-  relay = await startRelayServer({ port: RELAY_PORT, host: '127.0.0.1', allowedOrigins: ['*'], lockMs: 20_000 });
+  relay = await startRelayServer({ port: RELAY_PORT, host: '127.0.0.1', allowedOrigins: ['*'], lockMs: 20_000, hostGraceMs: 3000 });
 });
 test.afterAll(async () => {
   await relay.close();
@@ -189,4 +189,53 @@ test('Internet: nhập sai mã 6 số liên tiếp → ⏳ kèm số giây, khô
   await expect(A.page.getByTestId('lobby-enter-code')).toBeEnabled();
   await A.ctx.close();
   await B.ctx.close();
+});
+
+/** Bơ (host) + Sữa vào ván cùng bản đồ; Kem vào muộn → ⏳ chờ. */
+async function twoPlayingOneWaiting(browser: Browser) {
+  const A = await newPlayer(browser, 'Bơ', PHONE);
+  const B = await newPlayer(browser, 'Sữa', PHONE);
+  const C = await newPlayer(browser, 'Kem', PHONE);
+  await tap(A, 'lobby-create');
+  const code = await codeOf(A);
+  await typeCode(B, code);
+  await expect(B.page.getByTestId('lobby-code')).toBeVisible();
+  await tap(B, 'lobby-ready');
+  for (const p of [A, B]) await waitForMaze(p.page);
+  for (const p of [A, B]) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok', null, { timeout: 30_000 });
+  await typeCode(C, code);
+  await expect(C.page.getByTestId('lobby-waiting')).toBeVisible({ timeout: 15_000 });
+  return { A, B, C };
+}
+
+/** Bé C ở sảnh, đã hết chờ: thấy đủ 3 bé đang nối (🟢), có nút sẵn sàng, không có "Đội nghỉ". */
+async function expectBackInLobby(C: Player, allOnline = true) {
+  await expect(C.page.getByTestId('lobby-waiting')).toHaveCount(0, { timeout: 20_000 });
+  await expect(C.page.getByTestId('lobby-ready').or(C.page.getByTestId('lobby-start'))).toBeVisible();
+  await expect(C.page.getByTestId('lobby-closed')).toHaveCount(0);
+  if (allOnline) await expect(C.page.locator('[data-testid^="member-"][data-away="0"]')).toHaveCount(3);
+}
+
+test('Internet: xong ván (thắng) → bé đang chờ về sảnh, nhóm cũ ở lại phòng (không "Đội nghỉ")', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const { A, B, C } = await twoPlayingOneWaiting(browser);
+  await A.page.evaluate(`(() => { const m = window.__mca.maze(); m.hostLink.end('win'); void window.__mca.app.completeLevel(m.runFacts()); })()`);
+  await expectBackInLobby(C);
+  await audit(C, 'C về sảnh');
+  for (const p of [A, B]) {
+    // App giữ phiên cho sảnh: vẫn trong phòng, về sảnh, hết khoá.
+    await p.page.waitForFunction(() => { const s = (window.__mca!.app as any).lobbySess; return s?.room.phase === 'lobby' && !s.room.locked && s.room.members.length === 3; }, null, { timeout: 20_000 });
+  }
+  for (const p of [A, B, C]) await p.ctx.close();
+});
+
+test('Internet: host và nhóm đang chơi rớt mạng, bé chờ được relay giao quyền → về sảnh; nhóm cũ nối lại cũng về sảnh', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const { A, B, C } = await twoPlayingOneWaiting(browser);
+  for (const p of [A, B]) await p.page.evaluate(() => window.__mca!.partyDrop(12_000));
+  await expectBackInLobby(C, false); // A, B còn mất sóng (💤)
+  for (const p of [A, B]) {
+    await p.page.waitForFunction(() => { const s = (window.__mca!.app as any).lobbySess; return s?.room.phase === 'lobby' && !s.room.locked; }, null, { timeout: 60_000 });
+  }
+  for (const p of [A, B, C]) await p.ctx.close();
 });

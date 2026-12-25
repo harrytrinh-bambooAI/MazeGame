@@ -68,8 +68,9 @@ export function PaperDoll(p: PaperDollProps) {
     const t = setTimeout(() => setBubble(false), 1500);
     return () => clearTimeout(t);
   }, [bubble]);
-  // Ô 56 (khung rộng ≥ 340) hoặc 48; co lại (tối thiểu 44) nếu khung thấp để 5 ô + khoảng cách vẫn vừa chiều cao.
-  const S = Math.max(44, Math.min(dim.w >= 340 ? 56 : 48, Math.floor((dim.h - 32) / 5)));
+  // BUG-041-01: ≥ 932 (khung rộng ≥ 280) ô 56 theo DES-BAG-01 §2.1; màn nhỏ giữ 48 co lại (tối thiểu 44) cho vừa chiều cao.
+  const wide = dim.w >= 280;
+  const S = Math.max(44, Math.min(wide ? 56 : 48, Math.floor((dim.h - (wide ? 24 : 32)) / 5)));
   const { slots, box, boxX } = dollLayout(dim.w, dim.h, S);
   const cls = app.content.classes.get(c.classId);
   const color = cls?.color ?? '#2de2ff';

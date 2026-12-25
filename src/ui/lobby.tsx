@@ -14,6 +14,7 @@ import { TeamCardView } from './teamCard';
 import { teamCard } from '@/party/teamCard';
 import { Icon } from './icons';
 import { PartyGuide, partyGuideSeen } from './partyGuide';
+import { useTrade } from './trade';
 import './lobby.css';
 
 const HIDE_KEY = 'mca.lan.hidename';
@@ -175,7 +176,7 @@ function MapBadge({ app, r, seat }: { app: App; r: string | null; seat: number }
   );
 }
 
-function MemberRow({ m, s, started, app }: { m: Member | undefined; s: LanSession; started: boolean; app: App }) {
+function MemberRow({ m, s, started, app, onTrade }: { m: Member | undefined; s: LanSession; started: boolean; app: App; onTrade?: (seat: number) => void }) {
   if (!m)
     return (
       <div class="lb-member empty">
@@ -202,7 +203,22 @@ function MemberRow({ m, s, started, app }: { m: Member | undefined; s: LanSessio
       <span class="lb-status" data-testid={`member-status-${m.seat}`}>
         {status}
       </span>
+      {onTrade && m.seat !== room.me && !m.away && m.hero && (
+        <button class="lb-trade" data-nav data-testid={`trade-open-${m.seat}`} aria-label={`Đổi đồ với ${m.hero.n ?? 'bạn'}`} disabled={!!room.count || room.waiting} onClick={() => onTrade(m.seat)}>
+          <TradeIcon />
+        </button>
+      )}
     </div>
+  );
+}
+
+function TradeIcon() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M4 10h20m0 0-5-5m5 5-5 5" fill="none" stroke="#2de2ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M28 22H8m0 0 5-5m-5 5 5 5" fill="none" stroke="#ff7a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="16" cy="16" r="4.5" fill="#ffd23f" />
+    </svg>
   );
 }
 
@@ -259,6 +275,13 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, kinds,
   const [region, setRegion] = useState(initialRegion ?? 'forest');
   const [guide, setGuide] = useState(() => !partyGuideSeen());
   const [team, setTeam] = useState(false);
+  // BUG-041-03: mở từ Tạm dừng → ván đã lưu, hiện 💾✓ 2 s ở thanh đầu (DES-BAG-01 §3.1).
+  const [savedTick, setSavedTick] = useState(!!onBackToMaze);
+  useEffect(() => {
+    if (!savedTick) return;
+    const t = setTimeout(() => setSavedTick(false), 2000);
+    return () => clearTimeout(t);
+  }, []);
   /** Đã giao phiên cho ván chơi (App giữ kết nối): rời sảnh không được ngắt nó. */
   const handedOff = useRef(false);
   const sref = useRef<LanSession | null>(null);
@@ -272,9 +295,10 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, kinds,
     } catch {
       storage = undefined;
     }
-    sref.current = new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage });
+    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage });
   }
   const s = sref.current;
+  const tradeOn = useStore(app.store, (st) => st.settings.tradeOn);
   const len = codeLen(endpoint.kind);
 
   // Không nối được máy chủ (PD-474): sau 3 lần hỏng LanConnection dừng (state 'idle' sau khi đã thử) → báo rõ, không quay mãi.
@@ -284,7 +308,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, kinds,
   useAutoRead(app, offline ? OFFLINE_SPEECH : '');
   useEffect(() => {
     const off = s.subscribe(() => force((n) => n + 1));
-    s.browse();
+    if (s.room.phase !== 'lobby') s.browse(); // phiên giữ lại sau ván chung đã ở trong phòng
     return () => {
       off();
       if (!handedOff.current) s.conn.stop();
@@ -384,6 +408,8 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, kinds,
   const saved = room.phase === 'browsing' ? s.saved() : null;
   const me = room.members.find((m) => m.seat === room.me);
   const started = room.phase === 'started';
+  // Đổi đồ (PD-477): engine chỉ sống ở pha sảnh; nút Đổi ẩn khi chơi một mình hoặc công tắc phụ huynh tắt.
+  const trade = useTrade({ app, s, charId: char?.id, active: room.phase === 'lobby' && !room.waiting });
   const inRoom = room.phase === 'lobby' || started;
   const partyMembers = started ? room.members.filter((m) => room.party.includes(m.seat)) : room.members;
 
@@ -422,6 +448,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, kinds,
         <button data-nav class="lb-btn icon" data-testid="lobby-leave" onClick={leave} aria-label="Rời">
           ⬅
         </button>
+        {savedTick && <span class="lb-saved" data-testid="lobby-saved" role="img" aria-label="Đã lưu">💾✓</span>}
         <ConnBadge s={s} />
         <span class="lb-kind" data-testid="lobby-kind" data-kind={endpoint.kind} title={endpoint.kind === 'internet' ? 'Internet' : 'Trong nhà'}>
           {endpoint.kind === 'internet' ? '🌐' : '🏠'}
@@ -454,6 +481,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, kinds,
         </button>
       </div>
 
+      {trade.node}
       {guide && <PartyGuide onClose={() => setGuide(false)} />}
       {team && inRoom && (
         <TeamCardView data={teamCard(partyMembers.slice().sort((a, b) => a.seat - b.seat).map((m) => m.hero))} stats={false} onClose={() => setTeam(false)} />
@@ -576,7 +604,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, kinds,
           </div>
           <div class="lb-members" data-testid="members">
             {[0, 1, 2].map((i) => (
-              <MemberRow app={app} key={i} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} />
+              <MemberRow app={app} key={i} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} onTrade={tradeOn && !started && room.members.length > 1 ? trade.open : undefined} />
             ))}
           </div>
         </div>

@@ -126,3 +126,4 @@
 .lb-wait { border-color: var(--cyan); font-size: 26px; }
 .lb-wait b { font-family: var(--font-title); color: var(--gold); min-width: 2ch; display: inline-block; text-align: center; }
 .lb-count { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; pointer-events: none; font: 900 clamp(90px, 40vh, 180px) var(--font-title); color: var(--gold); text-shadow: 0 0 24px #000, 0 4px 0 #000; background: #0005; }
+.lb-saved { font: 800 15px var(--font); padding: 6px 10px; border-radius: 12px; background: #0006; color: var(--lime); white-space: nowrap; }

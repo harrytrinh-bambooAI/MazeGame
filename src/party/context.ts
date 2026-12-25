@@ -19,6 +19,10 @@ export class PartyContext {
   /** Tóm tắt đầy đủ theo chỗ trong sim (host cần; client giữ để dựng lại khi được chuyển quyền). */
   sums: readonly (SeatSummary | undefined)[];
   private closed = false;
+  /** Ván xong (thắng / host thoát): phòng còn → phiên đã về sảnh cùng bản đồ, giữ kết nối để vào ván kế (xem `close(true)`). */
+  returned = false;
+  /** Dây nối đã báo kết thúc (đang về sảnh) — onRoom không báo thêm lần nữa. */
+  private ending = false;
   /** Đã từ chối làm chủ phòng (không dựng lại được) — chờ relay chọn bạn khác, không từ chối lặp. */
   private declined = false;
   private endFns = new Set<(why: PartyEnd) => void>();
@@ -92,6 +96,8 @@ export class PartyContext {
   private wire<L extends PartyLink>(link: L): L {
     link.onEnd((why) => {
       if (link !== this.link) return;
+      this.ending = true;
+      if (why !== 'closed') this.returned = this.session.backToLobby();
       for (const f of [...this.endFns]) f(why);
     });
     return link;
@@ -103,6 +109,12 @@ export class PartyContext {
     if (r.emote && r.emote.id !== this.lastEmoteId) {
       this.lastEmoteId = r.emote.id;
       this.emotes.receive(r.emote.seat, r.emote.e, this.now());
+    }
+    if (r.phase === 'lobby' && !this.returned && !this.ending) {
+      // Phòng đã về sảnh trong khi máy này còn tưởng đang chơi (rớt mạng lúc ván kết thúc / chủ phòng đổi sang bé chờ): coi như ván nghỉ, giữ phòng.
+      this.returned = this.ending = true;
+      for (const f of [...this.endFns]) f('quit');
+      return;
     }
     if (r.phase !== 'started') return;
     const amHost = r.me === r.host;
@@ -155,12 +167,16 @@ export class PartyContext {
     for (const f of [...this.roleFns]) f('client', true);
   }
 
-  /** Rời ván: ngắt dây nối và thoát phòng (host rời = đóng phòng). */
-  close() {
+  /**
+   * Rời ván: ngắt dây nối và thoát phòng (host rời = đóng phòng).
+   * `keepRoom` + ván đã xong (`returned`): chỉ ngắt dây nối, phiên ở lại phòng (sảnh) cho App giao lại cho sảnh.
+   */
+  close(keepRoom = false) {
     if (this.closed) return;
     this.closed = true;
     this.offRoom();
     this.link.close();
+    if (keepRoom && this.returned) return;
     this.session.leave();
     this.session.forget();
   }

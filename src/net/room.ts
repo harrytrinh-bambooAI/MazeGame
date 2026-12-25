@@ -56,6 +56,7 @@ export type RoomEvent =
   | { type: 'server'; msg: ServerMsg }
   | { type: 'fail'; error: RoomError }
   | { type: 'leave' }
+  | { type: 'lobbyAgain' }
   | { type: 'localHello'; hero: HeroProfile; sum?: SeatSummary }
   | { type: 'localReady'; on: boolean }
   | { type: 'localPick'; r: string; lv?: number };
@@ -71,6 +72,9 @@ export function reduceRoom(v: RoomView, ev: RoomEvent): RoomView {
       return { ...initialRoom(), phase: 'connecting' };
     case 'browsing':
       return { ...initialRoom(), phase: 'browsing', rooms: v.rooms };
+    case 'lobbyAgain':
+      // Ván xong: cả phòng về sảnh, giữ chỗ + bản đồ đã chọn (vào ván kế); sẵn sàng đặt lại.
+      return v.phase === 'started' || v.phase === 'lobby' ? { ...v, phase: 'lobby', locked: false, waiting: false, party: [], startInfo: null, count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
     case 'leave':
       return { ...initialRoom(), phase: 'idle', closeReason: v.phase === 'idle' ? null : 'left' };
     case 'fail':

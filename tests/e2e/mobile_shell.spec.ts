@@ -237,7 +237,7 @@ for (const ph of PHONES) {
     await expect(page.getByTestId('detail-pane').locator('.actions').first()).toBeInViewport({ ratio: 1 });
     await check(page, ph.id, '08b-bag-detail');
     // Búp bê giấy: tấm chi tiết che hàng nhóm → quay lại lưới trước (◀).
-    if (await page.getByTestId('bag-body').count()) await page.getByTestId('detail-back').tap();
+    if (await page.getByTestId('detail-back').isVisible().catch(() => false)) await page.getByTestId('detail-back').tap();
     await page.getByTestId('bag-groups').getByRole('button', { name: /Vật phẩm/ }).tap();
     await check(page, ph.id, '08c-bag-consumables');
     await page.getByTestId('base-close').tap();

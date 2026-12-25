@@ -33,6 +33,10 @@ import { fireflyCount, fireflyGoals, NO_FACTS, type FireflyResult, type RunFacts
 import { addPlay, BreakReminder } from './parentTime';
 import { bossPickKey, bossPickOptions, pendingBossPicks, type BossPickOption } from '@/domain/loot/bossPick';
 import type { PartyContext } from '@/party/context';
+type LanSession = PartyContext['session']; // App không import tầng net: lấy kiểu phiên từ ngữ cảnh ván
+
+/** Giữ phòng sau ván chung chờ sảnh nhận lại (ms). */
+const LOBBY_KEEP_MS = 10 * 60_000;
 import type { TeamCardData } from '@/party/teamCard';
 import { watchPageLifecycle } from '@/party/lifecycle';
 
@@ -195,6 +199,9 @@ export class App {
   party: PartyContext | null = null;
   /** Gỡ nghe vòng đời trang (ẩn/đóng băng) của ván chơi chung. */
   private partyLife: (() => void) | null = null;
+  /** Ván chung vừa xong, phòng còn: phiên giữ lại cho sảnh (bé về sảnh cùng bản đồ, vào ván kế). Hết `LOBBY_KEEP_MS` không ai nhận thì rời phòng. */
+  private lobbySess: LanSession | null = null;
+  private lobbyKeepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */
   nextRunSeed: string | null = null;
 
@@ -417,7 +424,7 @@ export class App {
   }
 
   async play(charId: string, levelId = 'forest_01', resume?: { runId: string; state: unknown }) {
-    this.endParty();
+    this.endParty(levelId === 'village'); // ván chung thoát về làng: giữ phòng cho sảnh
     await this.service.openCharacter(charId);
     this.store.set({ inVillage: false });
     const savedRun = !!this.activeMaze(charId);
@@ -461,12 +468,45 @@ export class App {
   }
 
   /** Rời ván chơi chung (hết màn, về làng, thoát): ngắt kết nối LAN. */
-  endParty() {
+  endParty(keepRoom = false) {
     const p = this.party;
     this.party = null;
     this.partyLife?.();
     this.partyLife = null;
-    p?.close();
+    if (!p) {
+      if (!keepRoom) this.dropLobbySession();
+      return;
+    }
+    this.dropLobbySession();
+    p.close(keepRoom);
+    if (keepRoom && p.returned) {
+      this.lobbySess = p.session;
+      this.store.set({ partyAutoOpen: true }); // mở Hành trình → sảnh tự mở lại
+      this.lobbyKeepTimer = setTimeout(() => this.dropLobbySession(), LOBBY_KEEP_MS);
+    }
+  }
+
+  /** Sảnh nhận phiên đang giữ (một lần; sai loại đường nối thì bỏ). */
+  takeLobbySession(kind: string): LanSession | null {
+    const s = this.lobbySess;
+    if (!s) return null;
+    if (this.lobbyKeepTimer) clearTimeout(this.lobbyKeepTimer);
+    this.lobbyKeepTimer = null;
+    this.lobbySess = null;
+    if (s.kind !== kind || s.room.phase !== 'lobby') {
+      s.leave();
+      return null;
+    }
+    return s;
+  }
+
+  private dropLobbySession() {
+    if (this.lobbyKeepTimer) clearTimeout(this.lobbyKeepTimer);
+    this.lobbyKeepTimer = null;
+    if (!this.lobbySess) return;
+    this.lobbySess.leave();
+    this.lobbySess = null;
+    this.store.set({ partyAutoOpen: false });
   }
 
   /** Gửi lệnh của nhân vật đang chọn; lỗi → thông báo tiếng Việt. Trả kết quả hoặc null. */
@@ -1193,7 +1233,7 @@ export class App {
     const kind: RunKind = this.party ? 'party' : isShortRun(this.store.get().levelId) ? 'short' : 'solo';
     if (this.party) this.run.team = this.party.teamCard();
     if (kind === 'solo') await this.endMaze(); // chơi chung / màn ngắn không có lượt dở để xóa
-    this.endParty();
+    this.endParty(true); // ván chung xong: giữ phòng, về sảnh cùng bản đồ
     const leaveId = this.store.get().charId;
     // US-M4X-02: lượt một mình mở mọi cờ chờ của nó; ván chung / màn ngắn chỉ mở cổng do boss của chính ván (giữ cờ của lượt dở).
     const gates = gatesToConfirm(kind, this.runGates);
