@@ -7,12 +7,12 @@ TTS : Google Cloud TTS vi-VN-Chirp3-HD-Charon, speakingRate 0.9. Khoá API đọ
       Chỉ văn bản lời thoại được gửi lên API; mp3 cache theo hash trong <ROOT>/tts_cache. API lỗi thì dừng, không đổi dịch vụ.
 Bố cục: Bơ lớn bên trái, Sữa + Kem xếp dọc bên phải, nhãn tên; phụ đề cháy vào hình; nhãn phím keycap; thẻ dừng hình (pause):
         nền tối + khoanh sáng + mũi tên, icon trước, chữ lớn, bước 1-2-3, "Bé thử nhé", giữ >= 4 s và >= lời + 1,5 s.
-Phiên bản: v1.02 · 2026-12-25 (v1.02: intro giữ ≥ lời+1,5 s; mọi thẻ có mũi tên (hướng tự chọn); vòng sáng thu nhỏ cho cách mép ≥ 8%; nhãn phím vừa viền; thẻ nhiều bước theo kịch bản; cảnh quay riêng `scene-*`; v1.01: mốc cơ chế THẬT có toạ độ vật thể → vòng sáng khoanh đúng; thẻ chiêu khớp đúng phím K/L/Space; thẻ boss khoanh đúng boss)
+Phiên bản: v1.03 · 2026-12-25 (v1.03: khung chữ nhật cách mép ≥ 8%; tự dò màn trống sau khi dựng bằng check-blank.py; v1.02: intro giữ ≥ lời+1,5 s; mọi thẻ có mũi tên (hướng tự chọn); vòng sáng thu nhỏ cho cách mép ≥ 8%; nhãn phím vừa viền; thẻ nhiều bước theo kịch bản; cảnh quay riêng `scene-*`; v1.01: mốc cơ chế THẬT có toạ độ vật thể → vòng sáng khoanh đúng; thẻ chiêu khớp đúng phím K/L/Space; thẻ boss khoanh đúng boss)
 """
 import base64, hashlib, json, os, re, subprocess, sys, urllib.request, urllib.error
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = os.environ.get('OUT', '/Users/harry/IdeaProjects/MazeGame/.claude/qa-video/regions-v1.02')
+ROOT = os.environ.get('OUT', '/Users/harry/IdeaProjects/MazeGame/.claude/qa-video/regions-v1.03')
 SCRIPT_DIR = os.environ.get('SCRIPT_DIR', '/Users/harry/IdeaProjects/MazeGame/.claude/qa-video/regions-v1.00/script')
 KEYFILE = '/Users/harry/IdeaProjects/Retail-Inventory/.claude/secrets/gcloud_tts_key.local'
 VOICE, RATE = 'vi-VN-Chirp3-HD-Charon', 0.9
@@ -276,6 +276,10 @@ def card_image(frames, region, p, fo=None):
         key = fo['key']
         cx, cy, r, box = focus_from_marker(fo)
         if box:
+            # v1.03: khung chữ nhật cũng cách mép trái/phải ô ≥ 8% (VID-04)
+            px, _py, pw, _ph = PANE[key]
+            box = (max(box[0], px + pw * 0.08), box[1], min(box[2], px + pw * 0.92), box[3])
+            cx = (box[0] + box[2]) / 2
             r = (box[3] - box[1]) / 2
             cy = box[3] - r
         else:
@@ -646,8 +650,16 @@ def build(region):
             f.write(f'{i}\n{srt_t(a)} --> {srt_t(b)}\n{t}\n\n')
     final = os.path.join(ROOT, f'{idx:02d}-{region}.mp4')
     sh(['ffmpeg', '-v', 'error', '-y', '-i', cat, '-i', sf, '-map', '0:v', '-map', '0:a', '-map', '1:s', '-c:v', 'copy', '-c:a', 'copy', '-c:s', 'mov_text', '-metadata:s:s:0', 'language=vie', '-metadata', f'title={NAMES[region]} - walkthrough', final])
-    json.dump({'version': 'v1.02', 'region': region, 'voice': VOICE, 'speakingRate': RATE, 'total_s': round(clock[0], 1), 'markers_estimated': est, 'items': narr}, open(os.path.join(ROOT, f'narration_{region}.json'), 'w'), ensure_ascii=False, indent=1)
+    json.dump({'version': 'v1.03', 'region': region, 'voice': VOICE, 'speakingRate': RATE, 'total_s': round(clock[0], 1), 'markers_estimated': est, 'items': narr}, open(os.path.join(ROOT, f'narration_{region}.json'), 'w'), ensure_ascii=False, indent=1)
     print(f'{final}  {clock[0]:.0f}s  ước lượng mốc: {est}')
+    # v1.03: tự chặn video có màn trống (VID-03): lỗi quay (vd webm rỗng) không được lọt qua
+    import importlib.util
+    spec_ = importlib.util.spec_from_file_location('check_blank', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'check-blank.py'))
+    cb = importlib.util.module_from_spec(spec_)
+    spec_.loader.exec_module(cb)
+    bl = cb.blank_seconds(final)
+    if bl:
+        sys.exit(f'MÀN TRỐNG {len(bl)} giây trong {final} (giây {bl[0]}..{bl[-1]}): kiểm raw/{region}/*.webm (tệp rỗng/quay lỗi) rồi quay lại')
     # 4 khung kiểm tra
     fr = os.path.join(ROOT, 'frames')
     os.makedirs(fr, exist_ok=True)
