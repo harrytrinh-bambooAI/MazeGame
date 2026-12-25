@@ -1,5 +1,5 @@
 # US-BACKLOG · Toàn game trừ nội dung Vùng 2–5 (M4)
-Phiên bản: v1.05 · 2026-12-14 · Mia (PO-1) PD-470: US-VIL-06 → Hoãn
+Phiên bản: v1.06 · 2026-12-25 · Mia (PO-1) PD-473: +US-FIRE-05 (gợi ý chọn thưởng boss) + AC-FIRE-05-1..4
 
 Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / Epic E15 (xem `US-M4.md`). Không có AC, không có TC (viết ở pha sau). Quy ước: `README.md` cùng thư mục.
 
@@ -32,7 +32,7 @@ Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / 
 | PARTY | 19 | 16 | 2 | 0 | 1 |
 | BAL | 4 | 3 | 0 | 1 | 0 |
 | JUICE | 7 | 6 | 1 | 0 | 0 |
-| FIRE | 4 | 4 | 0 | 0 | 0 |
+| FIRE | 5 | 4 | 0 | 1 | 0 |
 | MEM | 3 | 1 | 1 | 1 | 0 |
 | PARENT | 4 | 4 | 0 | 0 | 0 |
 | RACE | 8 | 7 | 0 | 1 | 0 |
@@ -46,7 +46,7 @@ Phạm vi: mọi thứ của Mê Cung Ánh Sáng trừ Vùng 2–5 / mốc M4 / 
 | REL | 7 | 3 | 3 | 0 | 1 |
 | DOC | 3 | 0 | 2 | 1 | 0 |
 | R3D | 6 | 0 | 4 | 2 | 0 |
-| **Tổng** | **284** | **210** | **34** | **34** | **6** |
+| **Tổng** | **285** | **210** | **34** | **35** | **6** |
 
 ## FND · Nền móng kỹ thuật (E0)
 Nguồn: PLAN §3 E0; AGENT-HANDOFF §2–3; Docs/PROGRESS.md "Trạng thái Epic"
@@ -447,6 +447,14 @@ Nguồn: PROGRESS "Đợt 1B"; CHANGELOG 0.2.0, 0.3.0
 | US-FIRE-02 | Là Bé, tôi muốn bị hạ thì mất đom đóm 2, hợp đồng hay rương chưa xong thì mất đom đóm 3 (chỉ là nhận xét, không phạt vàng) để biết chỗ làm chưa tốt. | Xong | `src/app/fireflies.ts`; test `src/app/fireflies.test.ts`; test `tests/e2e/wave1b.spec.ts` | PROGRESS Đợt 1B |
 | US-FIRE-03 | Là Bé, tôi muốn chọn 1 trong 3 thưởng sau khi hạ boss (món khác xám) để thưởng hợp ý mình. | Xong | `src/ui/bossPick.tsx`; `src/domain/loot/bossPick.ts`; test `src/services/local/wave1b.test.ts`; test `tests/e2e/wave1b.spec.ts` | PROGRESS Đợt 1B |
 | US-FIRE-04 | Là Bé, tôi muốn đóng app trước khi chọn thưởng boss thì lần sau vào làng được mời chọn lại để không mất lượt. | Xong | `src/domain/commands/wave1bCommands.ts`; test `tests/e2e/smallfixes.spec.ts` | CHANGELOG 0.3.0 |
+| US-FIRE-05 | Là Bé, tôi muốn sau khi hạ boss được chỉ rõ "chọn 1 món quà" (mũi tên/nhấp nháy ở thẻ quà và giọng đọc) để biết phải chọn quà trước khi ra cổng, không tưởng game bị đứng. | Chưa | — | PD-473; inbox UX-VID-01 (REPORT video v1.00 25/12; crystal_mine, sun_moon_castle) |
+
+**AC-FIRE-05 (v1.00, PD-473) · Gợi ý chọn thưởng boss** (chỉ gợi ý hình/tiếng; không đổi luật thưởng, không đổi `bossPick.ts`, không đụng sim/golden). Bản: 0.4.1:
+- **AC-FIRE-05-1** · Given bảng chọn thưởng boss (`boss-pick`) vừa hiện và bé chưa chạm thẻ nào, When bảng mở, Then có mũi tên 👇 chỉ vào hàng 3 thẻ quà và 3 thẻ nhấp nháy nhẹ (viền sáng), không thêm chữ mới.
+- **AC-FIRE-05-2** · Given cùng trạng thái AC-FIRE-05-1 và bật đọc to (`useAutoRead`), When bảng mở, Then đọc to MỘT lần "Chọn 1 món quà nhé!"; Given đọc to tắt, Then không có tiếng nói nào (chỉ gợi ý hình).
+- **AC-FIRE-05-3** · Given mũi tên/nhấp nháy đang hiện, When bé chạm thẻ đầu tiên (chọn), Then mũi tên và nhấp nháy tắt ngay; Given giảm chuyển động (`rm`), Then mũi tên đứng yên (không nhấp nháy, không nảy) nhưng vẫn hiện.
+- **AC-FIRE-05-4** · Given chơi chung LAN 3 máy và bảng hiện cùng lúc, When mỗi bé tự chọn, Then gợi ý hiện và tắt độc lập trên từng máy, không cần đồng bộ mạng thêm, và luật chọn 1/3 từng bé giữ nguyên.
+- Ràng buộc trẻ: không đếm ngược, không giới hạn thời gian chọn, nút ≥ 44 px như hiện có, không cuộn dọc ở 667×375 và 932×430.
 
 ## MEM · Thẻ kỷ niệm và chia sẻ
 Nguồn: FEATURES-VIRAL §3f; PROGRESS "Đợt 1B"
@@ -599,6 +607,7 @@ Nguồn: Docs/design-art/RENDER3D.md §1–9; CHANGELOG 0.2.0
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.06 | 2026-12-25 | +US-FIRE-05 + AC-FIRE-05-1..4 (PD-473, UX-VID-01); FIRE 5/4/0/1/0, Tổng 285/210/34/35/6 = 285 | Mia (PO-1) |
 | v1.05 | 2026-12-14 | US-VIL-06 Dở → Hoãn (PD-470); +AC-VIL-04-2 v1.01 theo hành vi thật; VIL 5/1/1/1, Tổng 210/34/34/6 = 284 | Mia (PO-1) |
 | v1.04 | 2026-12-14 | Gộp B14 (bốn bản v1.03 bên dưới): AUD-01..05 Xong (Hank), MAZE-05/06/07 Xong (Mason), PARTY-18 Xong-giả-lập tính Dở (Will), phần còn lại theo đối chiếu của Mia; đếm lại bằng script: 284 = 210 Xong / 35 Dở / 34 Chưa / 5 Hoãn-Bỏ | Ben (TL-1) |
 | v1.03 | 2026-12-14 | US-AUD-01..05 Dở → Xong: bus giọng + 3 thanh âm lượng, giới hạn 8 tiếng (cảnh báo ưu tiên), test `audioStories.test.ts` + e2e `audio_settings.spec.ts` | Hank (FE-2) |

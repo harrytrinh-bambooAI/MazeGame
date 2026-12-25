@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Xử lý góp ý từ video hướng dẫn: ghi lỗi Thành Cổ chơi 3 người không có phòng xoay (BUG-VID-02, kèm bài kiểm tái hiện); số sát thương rất lớn trong video là do công cụ quay, không phải lỗi game; chốt thêm mũi tên + lời đọc "Chọn 1 món quà nhé!" cho bảng quà sau boss ở 0.4.1 (PD-473); đề xuất làm rõ cửa pha lê Mỏ (đang bị lớp tường vẽ đè).
 
 ## [0.4.0] · 2026-12-15
 - Phát hành 0.4.0: chơi chung LAN ổn định hơn (chuyển quyền chủ phòng, emote, Thẻ Đội), xe mỏ tốc hành, nhạc và tranh cảnh kết 4 vùng mới, đèn lồng, cửa pha lê Mỏ; bảng lỗi ghi 2 lỗi công tắc Mỏ đã sửa.
