@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đọc to không còn bị ngắt sau từ đầu tiên; thẻ hướng dẫn, "Bé học chơi" và mọi lời thoại nhiệm vụ giờ có giọng đọc thật (Google Chirp3 HD) tạo sẵn, phát được cả khi mất mạng sau lần nghe đầu; không có tệp thì vẫn dùng giọng máy; theo thanh âm lượng 🗣️ Giọng.
 - Xử lý góp ý từ video hướng dẫn: ghi lỗi Thành Cổ chơi 3 người không có phòng xoay (BUG-VID-02, kèm bài kiểm tái hiện); số sát thương rất lớn trong video là do công cụ quay, không phải lỗi game; chốt thêm mũi tên + lời đọc "Chọn 1 món quà nhé!" cho bảng quà sau boss ở 0.4.1 (PD-473); đề xuất làm rõ cửa pha lê Mỏ (đang bị lớp tường vẽ đè).
 
 ## [0.4.0] · 2026-12-15
