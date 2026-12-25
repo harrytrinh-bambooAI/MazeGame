@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Góc phụ huynh có mục 🔊⬇ "Giọng đọc offline": bấm một lần để tải trọn bộ giọng đọc (khoảng 14 MB, có thanh tiến độ) vào máy; xong thì hiện ✅ và chơi không có mạng vẫn nghe giọng Google ở mọi câu. Rớt mạng giữa chừng thì bấm lại, tải tiếp từ chỗ dở; có nút 🗑 để xoá; khi có giọng mới thì hiện 🔄 để tải lại. Chưa tải thì vẫn như cũ (câu nào đã nghe thì có sẵn, còn lại rơi về giọng máy) (Mason).
 - Đổi đồ giữa các bé: bé nhận món mà balo đầy (tối đa 200 món) thì cả hai bé thấy 🎒✖ "Balo đầy", không ai mất vàng hay món; kiểm lại lúc chốt cho chắc (Sven).
 - Sửa 4 lỗi nhẹ vòng test 0.4.1: ở màn điện thoại rộng (932) ô trang bị trong balo to lên 56 (màn 667 giữ 44, không cuộn); nút "Chơi cùng" ở bảng Tạm dừng có viền xanh cyan rõ; mở sảnh từ Tạm dừng hiện 💾✓ ở thanh trên trong 2 giây để bé biết đã lưu; sửa bài test màn rộng.
 - Màn Đổi đồ giữa các bé (nút 🔁 trên ô mỗi bạn ở sảnh): chọn bạn, chọn một món chưa mặc, chọn 1 trong 3 bậc giá, bạn bấm ✔, bé bán xác nhận lần cuối, đếm 5 giây (ai chạm ✖ cũng huỷ) rồi đổi; món Hiếm mà giá thấp thì hiện ⚠ và phải GIỮ nút ✔ 1,5 giây; bạn đang đổi thì báo ⏳. Phụ huynh có công tắc "Đổi đồ giữa bạn" (mặc định bật) trong góc phụ huynh; bật "giảm chuyển động" thì vòng đếm nhảy theo giây.
