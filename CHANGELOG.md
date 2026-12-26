@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🧪 Bộ thử Thẻ Đội bỏ bước nút mặt cười đã gỡ (Will, K-91).
 - 🎨 Thiết kế lại màn chọn đường: một màn, cốt truyện là nút chính có tiến độ 📜, Mê cung tự do là lựa chọn phụ, đổi ⭐ thành Cấp (Dom, K-101).
 - 🗺️ Hiện "Màn N · ⭐ cấp vùng" ở Tạm dừng và màn thắng; đội trưởng chọn bản đồ đã mở cho cả đội; nút 🏠 về căn cứ trong Tạm dừng (Hank, K-93).
 - 🔢 Đồ hiện cấp ở góc ô và khi nhận; bấm ⭐ bộ xem từng mốc 2/4/6 cộng gì, mốc nào đã bật (Mason, K-99).

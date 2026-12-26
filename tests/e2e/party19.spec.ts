@@ -59,7 +59,7 @@ async function auditCard(p: Player, label: string) {
   expect(r.ok.h).toBeGreaterThanOrEqual(44);
 }
 
-test('US-PARTY-19: Thẻ Đội ở sảnh + màn thắng, emote hiện ở máy khác, giới hạn 1 emote / 2 s', async ({ browser }) => {
+test('US-PARTY-19: Thẻ Đội ở sảnh + màn thắng, không còn nút emote (IN-02)', async ({ browser }) => {
   test.setTimeout(300_000);
   const A = await newPlayer(browser, 'Bơ', { width: 667, height: 375 }, true);
   const B = await newPlayer(browser, 'Sữa', { width: 932, height: 430 }, true);
@@ -90,98 +90,8 @@ test('US-PARTY-19: Thẻ Đội ở sảnh + màn thắng, emote hiện ở máy
     for (const p of all) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.party()!.time > 300, null, { timeout: 30_000 });
   });
 
-  await test.step('nút 😀 ≥ 44 px, không chồng nút cảm ứng; vòng 8 biểu tượng nằm trong màn, không che cần ảo (nửa trái)', async () => {
-    for (const p of all) {
-      await expect(p.page.getByTestId('emote-btn')).toBeVisible({ timeout: 10_000 });
-      await p.page.waitForTimeout(700); // nút bám chỗ nút cảm ứng (đọc lại mỗi 500 ms)
-      const r = await p.page.evaluate(() => {
-        const b = document.querySelector('[data-testid=emote-btn]')!.getBoundingClientRect();
-        const others = [...document.querySelectorAll<HTMLElement>('[data-testid=touch-controls] [data-testid]')]
-          .filter((el) => el.offsetParent !== null && el.getBoundingClientRect().width > 0 && el.dataset['testid'] !== 'touch-zone' && !el.classList.contains('tz'))
-          .map((el) => ({ id: el.dataset['testid'], r: el.getBoundingClientRect() }))
-          .filter((o) => o.r.width < 200);
-        const hit = others.filter((o) => !(o.r.right <= b.left || o.r.left >= b.right || o.r.bottom <= b.top || o.r.top >= b.bottom)).map((o) => o.id);
-        return { w: b.width, h: b.height, inside: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, hit };
-      });
-      expect(r.w).toBeGreaterThanOrEqual(44);
-      expect(r.h).toBeGreaterThanOrEqual(44);
-      expect(r.inside, p.name).toBe(true);
-      expect(r.hit, `${p.name}: chồng nút`).toEqual([]);
-    }
-    await tap(A, 'emote-btn');
-    await expect(A.page.getByTestId('emote-wheel')).toBeVisible();
-    const items = await A.page.evaluate(() =>
-      [...document.querySelectorAll('[data-testid^=emote-]')].filter((el) => /^emote-\d$/.test((el as HTMLElement).dataset['testid']!)).map((el) => {
-        const r = el.getBoundingClientRect();
-        return { t: (el.textContent ?? '').trim(), x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height };
-      }),
-    );
-    expect(items.length).toBe(8);
-    for (const it of items) {
-      expect(it.w).toBeGreaterThanOrEqual(44);
-      expect(it.x).toBeGreaterThanOrEqual(667 / 2); // nửa phải: cần ảo ở nửa trái
-      expect(it.y).toBeGreaterThanOrEqual(0);
-      expect(it.r).toBeLessThanOrEqual(667);
-      expect(it.b).toBeLessThanOrEqual(375);
-      expect(it.t).not.toMatch(/[a-zA-ZÀ-ỹ]/); // không chữ
-    }
-    await shot(A, '2-emote-wheel');
-  });
-
-  await test.step('Bơ gửi 🎉 → vẽ trên đầu Bơ ở cả 3 máy; bấm lại ngay bị chặn; spam qua phiên bị máy nhận bỏ; hết 2 s tắt', async () => {
-    // Bấm + đọc trạng thái nút trong cùng một lượt (máy test tải nặng: mỗi lệnh Playwright có thể mất cả giây, dài hơn 2 s hiện emote).
-    const r = await A.page.evaluate(async () => {
-      const t = Date.now();
-      (document.querySelector('[data-testid=emote-6]') as HTMLElement).click();
-      window.__mca!.partyEmoteRaw(0); // máy lạ: gửi dồn qua phiên, bỏ qua nút
-      await new Promise((res) => setTimeout(res, 50));
-      const b = document.querySelector('[data-testid=emote-btn]') as HTMLButtonElement;
-      return { t, disabled: b.disabled, cd: b.dataset['cooldown'], again: window.__mca!.partyEmote(1), wheel: !!document.querySelector('[data-testid=emote-wheel]') };
-    });
-    expect(r.wheel).toBe(false);
-    expect(r.disabled, 'nút khóa trong hồi chiêu').toBe(true);
-    expect(r.cd).toBe('1');
-    expect(r.again, 'gửi lại ngay bị chặn').toBe(false);
-    const lags: number[] = [];
-    for (const p of all) {
-      await p.page.waitForFunction((t) => (window.__mca!.party()!.emoteSeen[0] ?? []).some(([g, at]) => g === '🎉' && at >= t - 50), r.t, { timeout: 10_000 });
-      const seen = (await view(p))!.emoteSeen[0]!;
-      lags.push(seen.find(([g, at]) => g === '🎉' && at >= r.t - 50)![1] - r.t);
-      expect(seen.some(([g]) => g === '👋'), `${p.name}: emote dồn bị bỏ`).toBe(false);
-      expect(seen.some(([g]) => g === '👍'), `${p.name}: emote bị chặn không hiện`).toBe(false);
-    }
-    console.log(`emote 🎉 trễ vẽ (ms) Bơ/Sữa/Kem: ${lags.join(' / ')}`);
-    for (const l of lags) expect(l).toBeLessThan(1500);
-    await shot(B, '3-emote-on-head');
-    await shot(C, '3-emote-on-head');
-    // Hết 2 s: emote tắt ở mọi máy; nút bấm lại được.
-    for (const p of all) await p.page.waitForFunction(() => window.__mca!.party()!.emotes[0] === null, null, { timeout: 10_000 });
-    await expect(A.page.getByTestId('emote-btn')).toBeEnabled({ timeout: 5_000 });
-    await expect(A.page.getByTestId('emote-btn')).toHaveAttribute('data-cooldown', '0');
-  });
-
-  await test.step('Sữa (chạm) và Kem (chuột, Esc đóng vòng) cũng gửi được; mọi máy thấy', async () => {
-    const t = Date.now();
-    await tap(B, 'emote-btn');
-    await tap(B, 'emote-2');
-    await shot(B, '4-emote-self');
-    await C.page.getByTestId('emote-btn').click();
-    await expect(C.page.getByTestId('emote-wheel')).toBeVisible();
-    await C.page.keyboard.press('Escape');
-    await expect(C.page.getByTestId('emote-wheel')).toHaveCount(0);
-    await C.page.getByTestId('emote-btn').click();
-    await C.page.getByTestId('emote-0').click();
-    for (const p of all)
-      await p.page.waitForFunction(
-        (t0) => {
-          const s = window.__mca!.party()!.emoteSeen;
-          return (s[1] ?? []).some(([g, at]) => g === '❤️' && at >= t0) && (s[2] ?? []).some(([g, at]) => g === '👋' && at >= t0);
-        },
-        t,
-        { timeout: 15_000 },
-      );
-    await shot(A, '4-emotes-two');
-  });
+  // IN-02 (Harry 26/12): đã gỡ nút emote khi chơi → không còn nút; phần Thẻ Đội giữ nguyên.
+  await expect(A.page.getByTestId('emote-btn')).toHaveCount(0);
 
   await test.step('kết thúc ván: màn thắng có 🪪 Thẻ Đội có số liệu (hạ quái), vừa màn, không cuộn', async () => {
     // Bơ hạ một quái (hook test của host) → Thẻ Đội có số liệu khác 0 ở mọi máy (client đếm từ sự kiện kèm ảnh mạng).
