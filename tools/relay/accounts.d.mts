@@ -1,4 +1,5 @@
 export const MAX_SAVE_BYTES: number;
+export function ipKey(ip: string): string;
 export function idLetter(name: string): string;
 export function createAccountApi(o: {
   dir: string;
@@ -11,4 +12,9 @@ export function createAccountApi(o: {
   guessWindowMs?: number;
   guessLockMs?: number;
   registerPerMin?: number;
+  globalFailsPerMin?: number;
+  maxAccounts?: number;
+  maxTotalBytes?: number;
+  registerPerHour?: number;
+  futureSlackMs?: number;
 }): { handle(req: any, res: any, path: string): Promise<boolean> };
