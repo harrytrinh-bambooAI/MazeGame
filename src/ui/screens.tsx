@@ -282,13 +282,22 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
   useEffect(() => {
     void app.service.openCharacter(character.id).then(() => setActive(!!app.activeMaze(character.id)));
   }, [app, character.id]);
+  // R19-1 (top 10 #7): thẻ màn có ảnh vùng + huy hiệu loại; chữ 1 dòng, nút chỉ ▶. aria-label giữ nghĩa đầy đủ (chữ hiển thị đã rút gọn).
+  const thumb = (icon: string, locked = false) => (
+    <span class="jcard-thumb" aria-hidden="true" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}ui/regions/${region.id}.webp)` }}>
+      {locked && <i class="jcard-lock">🔒</i>}
+      <i class="jcard-type">{icon}</i>
+    </span>
+  );
+  const jstyle = { '--region': region.gateColor } as Record<string, string>;
   const resumeCard = active && (
-      <button class="card-btn" data-nav data-autofocus data-testid="journey-resume" onClick={() => void app.resumeMaze(character.id)}>
+      <button class="card-btn jcard" style={jstyle} data-nav data-autofocus data-testid="journey-resume" aria-label="Tiếp tục mê cung đang dở" title="Vào lại ở điểm an toàn gần nhất · cửa, rương, quái đã hạ được giữ nguyên" onClick={() => void app.resumeMaze(character.id)}>
+        {thumb('⏯')}
         <span class="grow">
-          <b>Tiếp tục mê cung đang dở</b>
-          <small>Vào lại ở điểm an toàn gần nhất · cửa, rương, quái đã hạ được giữ nguyên</small>
+          <b>Tiếp tục</b>
+          <small>💾 Chỗ an toàn</small>
         </span>
-        <span class="go">Tiếp ▶</span>
+        <span class="go" aria-hidden="true">▶</span>
       </button>
     );
   if (partyLobby) return <LobbyHost app={app} region={region.id} onClose={() => setPartyLobby(false)} onBackToMaze={fromMaze && active ? () => void app.resumeMaze(character.id) : undefined} />;
@@ -298,7 +307,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
       <div class={`panel journeys${phone ? ' journeys-phone' : ''}`}>
         {phone ? (
           <div class="journeys-bar">
-            <h2>🧭 {character.name}</h2>
+            <h2 class="journeys-title" aria-label={`Hành trình của ${character.name}`} title={character.name}>🧭</h2>
             <div class="journeys-tabs" role="tablist">
               <button role="tab" aria-selected={jtab === 'go'} class={`chip ${jtab === 'go' ? 'selected' : ''}`} data-nav data-testid="journeys-tab-go" onClick={() => setJtab('go')}>
                 🗺 Mê cung
@@ -323,11 +332,15 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
         {!phone && resumeCard}
         <div class="row">
           <small class="muted">{phone ? '🎯' : 'Độ khó nhiệm vụ phụ:'}</small>
-          {app.content.quests.difficulties.map((d) => (
-            <button key={d.id} class={`chip ${diff === d.id ? 'selected' : ''}`} data-nav onClick={() => app.store.set({ questDifficulty: d.id })}>
-              {d.name} {d.rewardMul > 1 ? `${phone ? '' : '· thưởng '}×${String(d.rewardMul).replace('.', ',')}` : ''}
-            </button>
-          ))}
+          {app.content.quests.difficulties.map((d) => {
+            const mul = d.rewardMul > 1 ? ` · thưởng ×${String(d.rewardMul).replace('.', ',')}` : '';
+            const skulls = d.id === 'hard' ? '💀💀' : d.id === 'very_hard' ? '💀💀💀' : '💀';
+            return (
+              <button key={d.id} class={`chip diff-chip ${diff === d.id ? 'selected' : ''}`} data-nav data-testid={`journey-diff-${d.id === 'medium' ? 'normal' : d.id}`} aria-pressed={diff === d.id} aria-label={`${d.name}${mul}`} title={`${d.name}${mul}`} onClick={() => app.store.set({ questDifficulty: d.id })}>
+                <span class="sk" aria-hidden="true">{skulls}</span>
+              </button>
+            );
+          })}
           <span class="grow" />
           <button class="chip race-chip" data-nav data-testid="journey-race" aria-label={`Đường đua và Nhanh · ${region.name}`} title="🏁 Đường đua · ⏱ Nhanh 3 phút" onClick={() => setRaceHub(true)}>
             🏁{phone ? '' : ' Đua'}
@@ -358,58 +371,62 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
         </div>
         <div class="journey-go" hidden={phone && jtab !== 'go'}>
         {phone && resumeCard}
-        <button class="card-btn" data-nav data-testid="journey-maze" onClick={() => void app.play(character.id, app.newMazeId(region.id))}>
+        <button class="card-btn jcard" style={jstyle} data-nav data-testid="journey-maze" aria-label={`Mê cung mới · ${region.name}${hint ? ` · gợi ý cấp ${hint.range}${hint.below ? ' · hơi khó, vẫn vào được' : ''}` : ''}`} title={`${region.name} · Bố cục ngẫu nhiên · 1–2 nhiệm vụ phụ${region.blurb ? ` · ${region.blurb}` : ''}`} onClick={() => void app.play(character.id, app.newMazeId(region.id))}>
+          {thumb('🌀')}
           <span class="grow">
-            <b>{region.name} · Mê cung mới</b>
+            <b>Mê cung mới</b>
             <small>
               {hint && (
                 <span class={`level-hint${hint.below ? ' below' : ''}`} data-testid="journey-level-hint">
-                  ⭐ Gợi ý cấp {hint.range}
-                  {hint.below ? ' · hơi khó, vẫn vào được' : ''}
+                  ⭐ {hint.range}
+                  {hint.below ? ' · hơi khó' : ''}
                 </span>
               )}
-              {' · '}Bố cục ngẫu nhiên · 1–2 nhiệm vụ phụ
-              {region.blurb ? ` · ${region.blurb}` : ''}
             </small>
           </span>
-          <span class="go">Vào ▶</span>
+          <span class="go" aria-hidden="true">▶</span>
         </button>
         {region.id === 'forest' && (
-          <button class="card-btn" data-nav data-testid="journey-tutorial" onClick={() => void app.play(character.id, 'forest_01')}>
+          <button class="card-btn jcard" style={jstyle} data-nav data-testid="journey-tutorial" aria-label="Lối Vào · màn làm quen" title="Màn làm sẵn — hợp để làm quen" onClick={() => void app.play(character.id, 'forest_01')}>
+            {thumb('🚪')}
             <span class="grow">
-              <b>Rừng Đom Đóm · Lối Vào</b>
-              <small>Màn làm sẵn — hợp để làm quen</small>
+              <b>Lối Vào</b>
+              <small>🎓 Làm quen</small>
             </span>
-            <span class="go">Vào ▶</span>
+            <span class="go" aria-hidden="true">▶</span>
           </button>
         )}
-        {region.bossId && (
-          <button class={`card-btn${vhLocked ? ' vh-locked' : ''}`} data-nav data-testid="journey-boss" disabled={!!bossBlock} onClick={() => void app.play(character.id, bossRunId(app.content, character.flags, region.id, diff))}>
-            <span class="grow">
-              <b>
-                {region.lairName} · Boss {region.bossName}
-                {character.flags[`boss:${region.bossId}`] ? ' ✓' : ''}
-              </b>
-              <small>
-                {bossBlock
-                  ? `Hoàn thành "${bossBlock.title}" trước để tới hang`
-                  : character.level >= bossLevel
-                  ? character.flags[`boss:${region.bossId}`]
-                    ? 'Đã thanh tẩy — đánh lại để săn đồ boss'
-                    : nextRegion
-                      ? `Thanh tẩy ${region.bossName} để mở ${nextRegion.name}`
-                      : `Thanh tẩy ${region.bossName} để thắp sáng Đèn Trụ cuối cùng`
-                  : `Khuyên cấp ${bossLevel} trở lên (bạn đang cấp ${character.level})`}
-              </small>
-              {vhLocked && (
-                <small class="vh-lock" data-testid="journey-boss-vh-locked" title="Rất khó mở sau khi thanh tẩy Rồng — trận này chơi bản Khó">
-                  {phone ? '🔒 Rất khó: hạ Rồng trước' : '🔒 Rất khó mở sau khi thanh tẩy Rồng — trận này chơi bản Khó'}
-                </small>
-              )}
-            </span>
-            <span class="go">Vào ▶</span>
-          </button>
-        )}
+        {region.bossId && (() => {
+          const bossDone = !!character.flags[`boss:${region.bossId}`];
+          const longState = bossBlock
+            ? `Hoàn thành "${bossBlock.title}" trước để tới hang`
+            : character.level >= bossLevel
+            ? bossDone
+              ? 'Đã thanh tẩy — đánh lại để săn đồ boss'
+              : nextRegion
+                ? `Thanh tẩy ${region.bossName} để mở ${nextRegion.name}`
+                : `Thanh tẩy ${region.bossName} để thắp sáng Đèn Trụ cuối cùng`
+            : `Khuyên cấp ${bossLevel} trở lên (bạn đang cấp ${character.level})`;
+          const shortState = bossBlock ? `🔒 ${bossBlock.title}` : character.level >= bossLevel ? (bossDone ? '✓ Săn đồ' : nextRegion ? `Mở ${nextRegion.name}` : '💡 Đèn Trụ cuối') : `⭐ ${bossLevel}+`;
+          return (
+            <button class={`card-btn jcard${vhLocked ? ' vh-locked' : ''}${bossBlock ? ' jlocked' : ''}`} style={jstyle} data-nav data-testid="journey-boss" disabled={!!bossBlock} aria-label={`Boss ${region.bossName} · ${longState}`} title={`${region.lairName} · ${longState}`} onClick={() => void app.play(character.id, bossRunId(app.content, character.flags, region.id, diff))}>
+              {thumb('👑', !!bossBlock)}
+              <span class="grow">
+                <b>
+                  {region.bossName}
+                  {bossDone ? ' ✓' : ''}
+                </b>
+                <small>{shortState}</small>
+                {vhLocked && (
+                  <small class="vh-lock" data-testid="journey-boss-vh-locked" title="Rất khó mở sau khi thanh tẩy Rồng — trận này chơi bản Khó">
+                    🔒 💀💀💀
+                  </small>
+                )}
+              </span>
+              <span class="go" aria-hidden="true">▶</span>
+            </button>
+          );
+        })()}
         </div>
         {!phone && (
           <>

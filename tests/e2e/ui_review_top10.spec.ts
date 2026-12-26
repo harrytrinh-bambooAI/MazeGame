@@ -193,6 +193,84 @@ for (const v of SIZES) {
       await ctx.close();
     });
 
+    test('#7 Hành trình: thẻ màn có ảnh vùng + huy hiệu loại, chữ 1 dòng, độ khó 💀 (hệ số ở aria-label); nút ≥ 44, không cuộn, tôn trọng --sa-*', async ({ browser }) => {
+      const { ctx, page } = await phone(browser, v, { tutorialSeen: ALL_TUTORIALS, coachDone: ['*'] });
+      await create(page);
+      await page.evaluate(() => window.__mca!.app.openJourneys('forest'));
+      await expect(page.getByTestId('journey-maze')).toBeVisible();
+      const panel = page.locator('.panel.journeys');
+      // thẻ: ảnh vùng tải được (HTTP 200, ≤ 40 KB), huy hiệu loại, 1 dòng, nút chỉ ▶
+      for (const id of ['journey-maze', 'journey-tutorial', 'journey-boss']) {
+        const card = page.getByTestId(id);
+        await expect(card.locator('.jcard-thumb')).toBeVisible();
+        await expect(card.locator('.jcard-type')).toBeVisible();
+        expect(await card.getAttribute('aria-label'), id).toBeTruthy();
+        expect((await card.locator('.go').textContent())!.trim(), id).toBe('▶');
+        const m = await card.evaluate((e) => {
+          const b = e.querySelector('b')!;
+          const sm = e.querySelector('small')!;
+          return { bw: b.scrollWidth - b.clientWidth, bh: b.clientHeight, sw: sm.scrollWidth - sm.clientWidth, h: e.getBoundingClientRect().height, gw: e.scrollWidth - e.clientWidth };
+        });
+        expect(m.bw, `${id} tiêu đề không bị cắt`).toBeLessThanOrEqual(1);
+        expect(m.bh, `${id} tiêu đề 1 dòng`).toBeLessThanOrEqual(24);
+        expect(m.gw, `${id} không tràn thẻ`).toBeLessThanOrEqual(1);
+        expect(m.h, id).toBeGreaterThanOrEqual(44);
+      }
+      const img = await page.getByTestId('journey-maze').locator('.jcard-thumb').evaluate(async (el) => {
+        const u = /url\("?([^")]+)"?\)/.exec(getComputedStyle(el).backgroundImage)![1]!;
+        const r = await fetch(u);
+        const bl = await r.blob();
+        const bmp = await createImageBitmap(bl);
+        return { ok: r.ok, kb: bl.size / 1024, w: bmp.width, shown: Math.round(el.getBoundingClientRect().width) };
+      });
+      expect(img.ok).toBe(true);
+      expect(img.w).toBeGreaterThan(0);
+      expect(img.kb).toBeLessThanOrEqual(40);
+      expect(img.shown).toBe(96);
+      // thẻ boss khoá: xám + 🔒
+      const boss = page.getByTestId('journey-boss');
+      await expect(boss).toBeDisabled();
+      await expect(boss.locator('.jcard-lock')).toBeVisible();
+      // độ khó 💀 / 💀💀 / 💀💀💀, hệ số thưởng ở aria-label (DQ-UI-03 = Có)
+      const want: Record<string, [string, RegExp]> = { normal: ['💀', /^Trung bình$/], hard: ['💀💀', /×1,25/], very_hard: ['💀💀💀', /×1,5/] };
+      for (const [id, [sk, re]] of Object.entries(want)) {
+        const chip = page.getByTestId(`journey-diff-${id}`);
+        expect((await chip.locator('.sk').textContent())!.trim()).toBe(sk);
+        expect(await chip.getAttribute('aria-label')).toMatch(re);
+        expect((await chip.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
+      // BUG-041-10/17: lần vào Hành trình đầu (chưa mở sảnh) chip Chơi cùng đã xám
+      const party = page.getByTestId('journey-party');
+      await expect(party).toHaveAttribute('data-live', '0');
+      expect(await party.locator('.coop-icon').evaluate((e) => getComputedStyle(e).filter)).toContain('grayscale');
+      await page.getByTestId('journey-diff-hard').tap();
+      await expect(page.getByTestId('journey-diff-hard')).toHaveClass(/selected/);
+      // tiêu đề đầu bảng không bị cắt; mọi nút ≥ 44; không cuộn; nằm trong vùng an toàn
+      const title = await page.locator('.journeys-title').evaluate((e) => ({ cut: e.scrollWidth - e.clientWidth, w: e.getBoundingClientRect().width }));
+      expect(title.cut).toBeLessThanOrEqual(1);
+      expect(title.w).toBeGreaterThan(20);
+      const small = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('.panel.journeys button')]
+          .map((b) => ({ id: b.dataset.testid ?? b.textContent?.trim(), r: b.getBoundingClientRect() }))
+          .filter((x) => x.r.width > 0 && (x.r.width < 44 || x.r.height < 44 || x.r.bottom > innerHeight + 1 || x.r.right > innerWidth + 1))
+          .map((x) => `${x.id} ${Math.round(x.r.width)}x${Math.round(x.r.height)}`),
+      );
+      expect(small).toEqual([]);
+      const ns = await noScroll(page);
+      expect(ns.y).toBeLessThanOrEqual(0);
+      expect(ns.x).toBeLessThanOrEqual(0);
+      expect(await panel.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--sa-t').trim() !== '')).toBe(true);
+      const pb = (await panel.boundingBox())!;
+      expect(pb.x).toBeGreaterThanOrEqual(0);
+      expect(pb.x + pb.width).toBeLessThanOrEqual(v.w + 1);
+      expect(pb.y + pb.height).toBeLessThanOrEqual(v.h + 1);
+      await page.waitForTimeout(400);
+      await page.addStyleTag({ content: '.toasts{display:none!important}' });
+      await page.screenshot({ path: `${OUT}/after-19-hanh-trinh-${v.w}x${v.h}.png` });
+      await ctx.close();
+    });
+
     test('#10 giảm chuyển động trade/teamCard; Thẻ Đội dùng CoopIcon, không 👥', async () => {
       const css = (f: string) => readFileSync(`src/ui/${f}`, 'utf8');
       expect(css('trade.css')).toMatch(/prefers-reduced-motion: reduce\)[^}]*tr-spin[^}]*animation: none/);

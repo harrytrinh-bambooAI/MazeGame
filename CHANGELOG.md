@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chip 👥 Chơi cùng ở Hành trình xám ngay lần vào đầu tiên (luật xám / chấm xanh chuyển sang gói giao diện chính, không còn đợi nạp sảnh) (Mason).
+- Hành trình: mỗi thẻ màn có ảnh vùng nhỏ viền màu vùng + huy hiệu loại (🌀 mê cung mới, 🚪 lối vào, ⏯ tiếp tục, 👑 boss), chữ một dòng, nút chỉ ▶, thẻ boss chưa mở xám + 🔒; độ khó nhiệm vụ phụ là 💀 / 💀💀 / 💀💀💀 (hệ số thưởng đọc ở nhãn trợ năng); tiêu đề đầu bảng không còn bị cắt (Mason).
 - Khung MỤC TIÊU trong mê cung và làng giờ là hàng hình + số (🔑 1/2 → 🚪, ⚔️ → 🚪, 🌲⬆️…) thay cho câu dài; bố mẹ bật "📝 Chữ đầy đủ ở mục tiêu" trong Cài đặt › hiển thị để xem lại chữ (mặc định tắt); đọc to / trợ năng vẫn nhận câu đầy đủ (Hank).
 - Kiểm thử: các ca "đọc to" và "không có giọng Việt" của bài Bé học chơi kiểm đường giọng máy (chặn danh sách giọng tạo sẵn), vì câu có trong danh sách giọng tạo sẵn (0.4.1) nay phát tệp mp3 và luôn hiện 🔊; không đổi hành vi game (Hank).
 - Đổi đồ: rớt mạng đúng lúc chốt không còn làm bé mua kẹt và lệch vàng/món — nối lại (hoặc mở lại app) bé mua tự hỏi chủ phòng, hoàn tất đúng, màn đếm đóng và mời đổi tiếp được; chủ phòng rớt khi đang đếm thì đổi đồ huỷ ngay thay vì treo vài phút (Sven).
