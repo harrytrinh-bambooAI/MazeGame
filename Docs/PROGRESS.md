@@ -611,3 +611,10 @@ Thuần trang trí — không chỉ số, không chuỗi ngày, không bảng x�
 - Redis dùng chung `sos-gm2-kv` (Harry gắn vào project), khoá tiền tố `mcas_` (a89159b). Sửa deploy: `.vercelignore` neo gốc (dòng `Story` từng loại nhầm `src/domain/story`), plugin offline không che lỗi build gốc.
 - Deploy prod me-cung-anh-sang.vercel.app OK. Thử API thật: GET ID lạ → 404 (kho chạy, không 503), POST đăng ký → 201 cấp ID `T3114` (tên "Thử", tài khoản thử của Jarvis), GET kèm token → đúng tên + save; trang chủ 200.
 - Còn: H-15 duyệt phát hành 0.4.2; H-11 Harry `fly deploy` relay (không ổ đĩa); Anna chạy TC-ACC High trên bản thật.
+
+## 2026-12-26 22:xx · Đợt 0.5.0 (nhánh feat/0.4.3) xong code + hotfix 0.4.3 chờ duyệt
+- Xong (commit trên feat/0.4.3, đến d1a1ab8): ACC-08 LAN đăng nhập ID qua Vercel (đã deploy) · 🧥 nút + tự mặc đồ trong balo (Mason) · ping từng bé (Will) · giọng offline tự tải + 🔇 + watchdog (Charlie) · nút 🔄 Tải lại (Mason) · nút [X] mọi hộp thoại (Hank, Brian) · quái ×2/×3 theo số người, trần 140/180 (Sven, PARTY-SCALE-02/03) · EXP +1 khi vượt cấp, mở vùng phải thắng boss (Charlie) · giảm lag P1-a/P1-b + sửa R1–R7 (Will, Ben soát REVIEW-NET-LAG-02) · cả đội sang màn kế (Hank) · sửa hồi quy US-PARTY-18 do ping (Will).
+- Kiểm: hồi quy toàn bộ ff2aee6 2217 đạt/1 trượt (đã sửa ở d1a1ab8); d1a1ab8 sạch: tsc 0, boundaries OK, 518/518 (party/net/app/ui/domain/relay), build OK.
+- Hotfix 0.4.3 (nút 🧪 cảm ứng, df1269b) ở worktree /Users/harry/.claude/jobs/51cfd598/tmp/hotfix-0421 nhánh fix/0.4.2.1 — chưa đổi version/tag (chờ H-21). Sau phát hành: cherry-pick df1269b sang feat/0.4.3.
+- Chờ Harry: H-21 hotfix, H-22 deploy 0.5.0, H-07 mockup, H-20 WebRTC. Server LAN đang chạy cổng 4174 (task nền của phiên).
+- Bài học: .claude/LESSONS.md (tách hunk -U0, bisect "lỗi có sẵn" theo bản phát hành).
