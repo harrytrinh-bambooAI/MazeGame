@@ -63,7 +63,7 @@ Giọng tiếng Việt iPhone/Android và luật "chạm trước khi phát ti�
 - Hướng sản phẩm: web app điện thoại ngang; chơi chung LAN → sau đó Internet. Chơi chung: **3 người**, mỗi bé dùng nhân vật của mình, chủ phòng chạy mô phỏng, mã phòng **4 số ngẫu nhiên** + danh sách phòng đang mở trong sảnh, không vào giữa màn nhưng rớt mạng vào lại được (giữ chỗ 150 s), chủ phòng rớt = dừng chờ rồi "đội nghỉ", nút giúp đồng đội dùng bình HP (tầm 5 ô, phím F), cứu bạn bị hạ bằng giữ E.
 - Mọi ý tưởng vui hơn của Fable được duyệt ("tất cả đều có thể"). Giả định: giữ mốc mở kỹ năng 20/40/50 (dùng Pin kỹ năng để thử sớm), thưởng chỉ ngoại hình hoặc rất nhỏ, máy yếu nhất ≈ Android 3 GB RAM, không streak/bảng xếp hạng/hộp quà. Các đợt: 1A (cảm giác chiến đấu: A1 A3 A2 A4) **chưa làm**; 1B xong; 2 (đua: B1 B2 B3 E1 + hợp đồng "Nhanh" D2) **chưa làm**; 3A xong; còn C2 sơn giáp, F1 sân tập.
 - Thứ tự: sau chơi chung mới chỉnh độ khó (đã giao agent `partyScale`).
-- Chưa commit theo yêu cầu ("chưa"). Chưa deploy Vercel: chủ dự án phải tự `! npx vercel login`, rồi `npx vercel deploy dist --prod --yes --project me-cung-anh-sang` (chỉ đẩy thư mục `dist`, gói Hobby chỉ phi thương mại).
+- Chưa commit theo yêu cầu ("chưa"). Chưa deploy Vercel: chủ dự án phải tự `! npx vercel login`, rồi `npm run deploy:vercel` (deploy từ GỐC repo để giữ `/api`; KHÔNG deploy thư mục `dist` nữa vì mất API tài khoản; gói Hobby chỉ phi thương mại).
 - Walkthrough chưa có phần event vì game chưa có event.
 
 **Việc lead phải làm khi các agent phụ xong** (theo thứ tự)

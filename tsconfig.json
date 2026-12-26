@@ -17,5 +17,5 @@
     "types": ["vite/client", "vitest/globals", "node"],
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "tests", "tools/**/*.ts", "api/**/*.ts"]
+  "include": ["src", "tests", "tools/**/*.ts"]
 }

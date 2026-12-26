@@ -8,7 +8,8 @@ const ID_RE = /^[A-Z]\d{4}$/;
 export const MAX_SAVE_BYTES = 512 * 1024;
 const MAX_TOKENS = 5;
 /** Khoá IP trong kho là BĂM (sha256, cắt 24 hex) của ipKey, không bao giờ lưu IP thô; khoá có TTL nên tự hết. */
-const ipHash = (ip) => createHash('sha256').update(ipKey(ip)).digest('hex').slice(0, 24);
+/** Muối mặc định cố định trong mã (đặt ACCOUNTS_IP_SALT để đổi); chống dò ngược IPv4 từ khoá băm. */
+export const DEFAULT_IP_SALT = 'mca-ip-v1';
 const sha = (t) => createHash('sha256').update(t).digest('hex');
 const sameHex = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -40,6 +41,8 @@ export function idLetter(name) {
  */
 export function createAccountApi(o) {
   const now = o.now ?? Date.now;
+  const salt = o.ipSalt || DEFAULT_IP_SALT;
+  const ipHash = (ip) => createHash('sha256').update(`${salt}|${ipKey(ip)}`).digest('hex').slice(0, 24);
   const store = o.store ?? (o.dir ? fileStore(o.dir, { now }) : memoryStore({ now }));
   const maxBytes = o.maxBytes ?? MAX_SAVE_BYTES;
   const guessFails = o.guessFails ?? 10;
@@ -94,10 +97,10 @@ export function createAccountApi(o) {
     });
   };
 
-  /** Khoá IP bị khoá, hoặc toàn cục chạm ngưỡng (làm chậm kẻ quét nhiều IP). Đếm cửa sổ cố định qua store. */
+  /** Khoá IP bị khoá (đoán ID quá nhiều), hoặc toàn cục chạm ngưỡng (làm chậm kẻ quét nhiều IP). Cửa sổ cố định qua store. */
   const blocked = async (ip) => {
     const [lock, g] = await store.peek([`gl:${ipHash(ip)}`, 'gg']);
-    return lock > 0 || g >= globalFails;
+    return { lock: lock > 0, global: g >= globalFails };
   };
   const noteFail = async (rawIp) => {
     const ip = ipHash(rawIp);
@@ -177,26 +180,33 @@ export function createAccountApi(o) {
       let id;
       try { id = decodeURIComponent(path.slice('/api/accounts/'.length)).toUpperCase(); } catch { id = ''; }
       if (req.method !== 'GET' && req.method !== 'PUT') return err(req, res, 405, 'method_not_allowed'), true;
-      if (await blocked(ip)) return err(req, res, 429, 'try_later'), true;
+      const blk = await blocked(ip);
+      if (blk.lock) return err(req, res, 429, 'try_later'), true;
       const cur = ID_RE.test(id) ? await store.getAccount(id) : null;
+      const m = /^Bearer ([0-9a-f]{32})$/.exec(String(req.headers.authorization ?? ''));
+      const h = m ? sha(m[1]) : '';
+      // Token đúng = đã xác thực: bộ đếm sai TOÀN CỤC chỉ chặn/làm chậm yêu cầu chưa xác thực (đoán ID), không chặn PUT/GET có token đúng.
+      const authed = !!(cur && h && (await store.getTokens(id)).some((x) => typeof x === 'string' && sameHex(x, h)));
+      if (blk.global && !authed) return err(req, res, 429, 'try_later'), true;
       if (!cur) {
         await noteFail(ip);
         return err(req, res, 404, 'not_found'), true;
       }
       if (req.method === 'GET') {
-        // "Chỉ cần ID là vào": GET đúng ID cấp luôn token mới cho thiết bị này (giữ tối đa MAX_TOKENS token gần nhất).
+        if (authed) {
+          // GET có Bearer còn hợp lệ: không cấp token mới (không đẩy token cũ ra khỏi danh sách), trả lại đúng token đang dùng.
+          send(req, res, 200, { id: cur.id, name: cur.name, save: cur.save, updatedAt: cur.updatedAt, token: m[1], serverNow: now() });
+          return true;
+        }
+        // "Chỉ cần ID là vào": GET đúng ID (không/hết token) cấp token mới cho thiết bị này (giữ tối đa MAX_TOKENS token gần nhất).
+        // addToken chỉ đụng khoá token (nguyên tử), không ghi lại bản ghi save → không đè PUT song song (R2).
         const token = randomBytes(16).toString('hex');
-        const tokens = [...(Array.isArray(cur.tokens) ? cur.tokens : []), sha(token)].slice(-MAX_TOKENS);
-        await store.putAccount(id, { ...cur, tokens }, bytesOf(cur));
+        await store.addToken(id, sha(token), MAX_TOKENS);
         send(req, res, 200, { id: cur.id, name: cur.name, save: cur.save, updatedAt: cur.updatedAt, token, serverNow: now() });
         return true;
       }
-      const m = /^Bearer ([0-9a-f]{32})$/.exec(String(req.headers.authorization ?? ''));
-      const h = m ? sha(m[1]) : '';
-      if (!h || !(Array.isArray(cur.tokens) ? cur.tokens : []).some((x) => typeof x === 'string' && sameHex(x, h))) {
-        await noteFail(ip);
-        return err(req, res, 404, 'not_found'), true;
-      }
+      // PUT với ID có thật nhưng token sai/cũ: 404, KHÔNG tính là "đoán sai" (R4; token 128-bit không dò được).
+      if (!authed) return err(req, res, 404, 'not_found'), true;
       let body;
       try { body = JSON.parse(await readBody(req, res)); } catch (e) {
         return err(req, res, e?.code === 'too_large' ? 413 : 400, e?.code === 'too_large' ? 'too_large' : 'bad_request'), true;

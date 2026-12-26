@@ -3,10 +3,12 @@
 // - Cài: lưu sẵn phần lõi (html, js, css, font, icon, manifest, cấu hình mặc định).
 // - Trang gửi { type: 'warm', urls } → tải dần atlas đúng độ phân giải của máy; xong thì báo { type: 'warmed' }.
 // - Trang + config/*.json: mạng trước (sửa file cấu hình vẫn có hiệu lực), mất mạng thì dùng bản đã lưu.
+// - /api/*: bỏ qua hẳn, đi thẳng mạng.
 // - Còn lại: bản đã lưu trước, chưa có thì tải mạng rồi lưu.
 const VERSION = '__VERSION__';
 const SHELL = __SHELL__;
-const CACHE = `mca-${VERSION}`;
+// -r2: đổi tên cache để máy chạy SW cũ (từng cache nhầm /api/) xoá cache cũ khi kích hoạt bản này (ACCV-R1).
+const CACHE = `mca-${VERSION}-r2`;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
@@ -72,6 +74,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return; // API tài khoản: đi thẳng mạng, không cache, không chặn (ACCV-R1)
   const rel = url.pathname.slice(new URL(self.registration.scope).pathname.length);
   if (req.mode === 'navigate' || rel === '' || rel === 'index.html' || rel.startsWith('config/') || rel === 'assets/manifest.json' || rel === 'audio/voice/manifest.json') {
     e.respondWith(networkFirst(req));

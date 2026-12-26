@@ -18,6 +18,7 @@ export function accountApiBase(relayUrl?: string): string | null {
 export function isPublicHost(hostname: string): boolean {
   const h = hostname.toLowerCase();
   if (!h || h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local')) return false;
+  if (/\.(ngrok(-free)?\.(app|dev|io)|trycloudflare\.com|loca\.lt)$/.test(h)) return false; // tunnel dev: không có /api cùng domain
   if (h.includes(':') || /^\d{1,3}(\.\d{1,3}){3}$/.test(h)) return false;
   return h.includes('.');
 }

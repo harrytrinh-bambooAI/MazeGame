@@ -1,8 +1,8 @@
 # API tài khoản User ID (Vercel Functions + Upstash Redis)
-Phiên bản: v1.02 · 2026-12-26 · (Dev BE) Justin · thẻ K-251226-68 · quyết định ACC-02 / ACC-03 / ACC-04 / ACC-06 / ACC-07
+Phiên bản: v1.03 · 2026-12-26 · (Dev BE) Justin · thẻ K-251226-72 (sửa theo REVIEW-ACC-VERCEL-01) · quyết định ACC-02 / ACC-03 / ACC-04 / ACC-06 / ACC-07
 
-Máy chủ (ACC-06): Vercel Functions cùng địa chỉ với game, `api/accounts/index.mjs` (POST, OPTIONS) và `api/accounts/[id].mjs` (GET, PUT, OPTIONS), Node. Kho: Upstash Redis (Vercel Marketplace) qua REST. Lõi dùng chung: `tools/relay/accounts.mjs` (không biết kho) + `tools/relay/accounts-store.mjs` (kho tệp / bộ nhớ / Upstash). Relay Fly vẫn phục vụ cùng đường dẫn cho LAN/e2e: kho tệp khi có `ACCOUNTS_DIR`, không thì bộ nhớ; Fly KHÔNG còn volume. Test: `tools/relay/accounts.test.ts`, `tools/relay/accounts-store.test.ts`, `api/accounts/handler.test.ts`.
-Mỗi tài khoản chỉ giữ `{id, name, save, updatedAt, tokens}` (`tokens` = tối đa 5 bản băm sha256 của token thiết bị, không giữ token gốc); khoá đếm chống đoán dùng BĂM của IP (sha256 cắt 24 hex) có TTL, không lưu IP thô.
+Máy chủ (ACC-06): Vercel Functions cùng địa chỉ với game, `api/accounts/index.mjs` (POST, OPTIONS) và `api/accounts/[id].mjs` (GET, PUT, OPTIONS), Node. Kho: Upstash Redis (Vercel Marketplace) qua REST. Cầu nối Vercel: `tools/relay/vercel-accounts.mjs` (`api/_lib/accounts-handler.mjs` chỉ re-export; trong `api/` chỉ còn tệp route + `_lib`, không test/`.d.mts`). Lõi dùng chung: `tools/relay/accounts.mjs` (không biết kho) + `tools/relay/accounts-store.mjs` (kho tệp / bộ nhớ / Upstash). Relay Fly vẫn phục vụ cùng đường dẫn cho LAN/e2e: kho tệp khi có `ACCOUNTS_DIR`; KHÔNG có `ACCOUNTS_DIR` (relay Fly internet) thì `/api/accounts` trả 404, không lưu RAM; Fly KHÔNG còn volume. Test: `tools/relay/accounts.test.ts`, `tools/relay/accounts-store.test.ts`, `tools/relay/vercel-accounts.test.ts`.
+Mỗi tài khoản chỉ giữ `{id, name, save, updatedAt, tokens}` (`tokens` = tối đa 5 bản băm sha256 của token thiết bị, không giữ token gốc); khoá đếm chống đoán dùng BĂM của IP (sha256 có muối `ACCOUNTS_IP_SALT`, không đặt thì muối cố định trong mã; cắt 24 hex) có TTL, không lưu IP thô. Trên Redis token nằm khoá riêng `tok:<id>` (danh sách băm), tách khỏi khoá save: GET cấp token và PUT ghi save không đè nhau (R2).
 
 ## Biến môi trường (đặt trên Vercel, không commit)
 - Kho: `KV_REST_API_URL` + `KV_REST_API_TOKEN` (Marketplace tự đặt khi gắn Upstash) hoặc `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`. Thiếu → mọi yêu cầu trả `503 {"error":"store"}` (không sập). Kho lỗi lúc chạy cũng `503 store`.
@@ -30,9 +30,10 @@ Mỗi tài khoản chỉ giữ `{id, name, save, updatedAt, tokens}` (`tokens` =
 
 ## Chống đoán ID và trần tài nguyên (ACC-04)
 - Khoá theo IP (Vercel: `x-forwarded-for` phần tử đầu, rồi `x-real-ip`; Fly: `Fly-Client-IP`), IPv6 gộp theo /64: 10 lần sai trong 60 giây (ID không có/sai mẫu/token sai, cho GET và PUT) → khoá 5 phút, mọi GET/PUT từ IP (hoặc /64) đó trả `429 try_later` (kể cả ID đúng). Lỗi luôn trung tính.
-- Toàn cục: từ 100 lượt sai/phút (mọi IP cộng lại) trở lên thì mọi GET/PUT trả `429 try_later` cho đến khi tụt dưới 100 trong cửa sổ 60 giây (làm chậm kẻ quét bằng nhiều IP; app thử lại sau).
+- Toàn cục: từ 100 lượt đoán sai ID/phút (mọi IP cộng lại) trở lên thì yêu cầu CHƯA XÁC THỰC (GET chỉ có ID, đoán ID) trả `429 try_later` cho đến khi tụt dưới 100 trong 60 giây. PUT/GET có token đúng KHÔNG bị chặn. Chỉ ID không tồn tại mới tính là "sai"; PUT token cũ/sai trên ID có thật trả 404 nhưng không tính.
+- GET kèm `Authorization: Bearer` còn hợp lệ: không cấp token mới, trả lại chính token đó (không đẩy token cũ ra khỏi tối đa 5). GET không/sai token vẫn cấp token mới như cũ.
 - Trần toàn cục, vượt thì `POST` trả `503 {"error":"full"}` (PUT làm phình dung lượng quá trần cũng 503): 2 000 tài khoản · 200 MB tổng (tổng byte JSON đã lưu, ACC-07) · 200 đăng ký/giờ. App coi `full` như mất mạng (chơi tiếp bằng hồ sơ cục bộ, thử đăng ký lại sau).
-- Mọi bộ đếm (sai theo IP, khoá, toàn cục, đăng ký/phút/giờ) đi qua kho nên đúng giữa nhiều instance serverless; đếm theo cửa sổ cố định có TTL (INCR + PEXPIRE NX). Tạo ID mới bằng `SET NX` nguyên tử nên không cấp trùng. Số tài khoản và tổng byte là bộ đếm Redis (`INCR`/`INCRBY`), xấp xỉ khi lỗi giữa chừng.
+- Mọi bộ đếm (sai theo IP, khoá, toàn cục, đăng ký/phút/giờ) đi qua kho nên đúng giữa nhiều instance serverless; đếm theo cửa sổ cố định có TTL (`SET NX PX` đặt TTL khi tạo khoá, rồi `INCR`; chạy chắc trên Upstash). Tạo ID mới bằng `SET NX` nguyên tử nên không cấp trùng. Số tài khoản và tổng byte là bộ đếm Redis (`INCR`/`INCRBY`), xấp xỉ khi lỗi giữa chừng.
 - Giới hạn đã biết: `PUT` và `GET` (cấp token) cùng ghi cả bản ghi, hai yêu cầu đồng thời trên một ID có thể làm mất một bản ghi cuối cùng (rất hiếm; app thử lại). Kho tệp (relay) ghi tệp tạm + `fsync` + `rename`.
 - Chưa làm (cần PD của PO): bỏ `name` khỏi GET/lưu (A-6); PIN (ACC-03).
 
@@ -49,6 +50,7 @@ curl -s -X POST https://me-cung-anh-sang.vercel.app/api/accounts -H 'Content-Typ
 Volume `mca_data` cũ (nếu đã tạo) không còn dùng: tài khoản trên đó không tự chuyển sang Redis; xoá bằng `fly volumes delete` khi Harry chắc chắn. Chạy relay cục bộ có tài khoản trên đĩa: `ACCOUNTS_DIR=/tmp/acc ALLOWED_ORIGINS=http://localhost:4173 npm run relay`.
 
 ## Lịch sử
+- v1.03 · 2026-12-26 · sửa theo REVIEW-ACC-VERCEL-01: R2 token khoá riêng (không đè save), R3 relay không ACCOUNTS_DIR → 404, R4 toàn cục chỉ chặn yêu cầu chưa xác thực + GET Bearer không xoay token + PUT token cũ không tính sai, R5 dời test và `.d.mts` ra khỏi `api/` (vào `tools/relay/`), `SET NX PX`+`INCR` thay PEXPIRE NX, băm IP có muối ACCOUNTS_IP_SALT · Justin (K-251226-72)
 - v1.02 · 2026-12-26 · ACC-06/07: chuyển sang Vercel Functions + Upstash Redis (lõi tách kho, 3 kho), env, bỏ volume/`[mounts]`/entrypoint root, trần dung lượng 200 MB, khoá IP băm có TTL, trần chỉnh bằng env, bỏ `functions.runtime` khỏi vercel.json · Justin (K-251226-68)
 - v1.00 · 2026-12-26 · tạo mới: hợp đồng API, chống đoán ID, lệnh deploy · Justin
 - v1.01 · 2026-12-26 · ACC-04: token thiết bị (POST/GET cấp, PUT bắt buộc), kẹp updatedAt +5 phút, `serverNow`, khoá /64 + toàn cục, trần 2 000 tài khoản / 500 MB / 200 đăng ký/giờ (503 full), PUT không chen ngang, fsync, chạy user node · Justin (K-251226-66)

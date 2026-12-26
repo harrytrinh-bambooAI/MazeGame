@@ -68,8 +68,8 @@ describe('sw.template cache', () => {
     const sw = boot('new', store, async () => ({ ok: true }));
     await sw.run('install', {});
     await sw.run('activate', {});
-    expect([...store.keys()]).toEqual(['mca-new']);
-    const urls = [...store.get('mca-new')!.m.keys()];
+    expect([...store.keys()]).toEqual(['mca-new-r2']);
+    const urls = [...store.get('mca-new-r2')!.m.keys()];
     expect(urls).toContain('http://x/assets/atlases/a.png');
     expect(urls).toContain('http://x/audio/voice/v.mp3');
     expect(urls).not.toContain('http://x/assets/index-old.js');
@@ -85,5 +85,26 @@ describe('sw.template cache', () => {
     const res = (await sw.run('fetch', { request: { url: 'http://x/assets/lobby-new.js', method: 'GET', mode: 'cors' } })) as { url: string };
     expect(res.url).toBe('http://x/assets/lobby-new.js');
     expect(fetched).toBe(0);
+  });
+
+  it('ACCV-R1: /api/ không bị SW chặn (không respondWith) và không vào cache', async () => {
+    const store = new Map<string, FakeCache>();
+    let fetched = 0;
+    const sw = boot('cur', store, async () => (fetched++, { ok: true }));
+    for (let i = 0; i < 2; i++) {
+      const res = await sw.run('fetch', { request: { url: 'http://x/api/accounts/abc', method: 'GET', mode: 'cors' } });
+      expect(res).toBeUndefined(); // không gọi respondWith → trình duyệt tự đi mạng ở cả lần 1 và lần 2
+    }
+    expect([...store.values()].some((c) => [...c.m.keys()].some((k) => k.includes('/api/')))).toBe(false);
+    expect(fetched).toBe(0);
+  });
+
+  it('ACCV-R1: tên cache đổi (-r2) để SW cũ bị xoá khi kích hoạt', async () => {
+    const store = new Map<string, FakeCache>();
+    store.set('mca-cur', new FakeCache());
+    const sw = boot('cur', store, async () => ({ ok: true }));
+    await sw.run('install', {});
+    await sw.run('activate', {});
+    expect([...store.keys()]).toEqual(['mca-cur-r2']);
   });
 });

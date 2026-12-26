@@ -1,6 +1,6 @@
 // Kho cho API tài khoản (ACC-06): lõi accounts.mjs chỉ nói chuyện với giao diện này (bất đồng bộ), nên chạy được trên
 // tệp (relay cục bộ/LAN), bộ nhớ (test), hoặc Upstash Redis (Vercel Functions: instance serverless không chung bộ nhớ).
-// Giao diện: getAccount(id) · createAccount(id, rec) → boolean (chỉ khi id MỚI, nguyên tử) · putAccount(id, rec, prevBytes)
+// Giao diện: getTokens(id) · addToken(id, hash, max) (token nằm riêng khỏi bản ghi save trên Redis; putAccount không đụng token) · getAccount(id) · createAccount(id, rec) → boolean (chỉ khi id MỚI, nguyên tử) · putAccount(id, rec, prevBytes)
 //   stats() → {count, bytes} · incr(key, ttlMs) → số đếm trong cửa sổ (đặt TTL ở lần đầu) · peek(keys[]) → số[] · flag(key, ttlMs).
 // KHÔNG BAO GIỜ log/in token hay biến môi trường bí mật.
 import { mkdirSync, readFileSync, readdirSync, statSync, openSync, writeSync, fsyncSync, closeSync, renameSync, unlinkSync } from 'node:fs';
@@ -44,9 +44,21 @@ export function memoryStore({ now = Date.now } = {}) {
       total += Buffer.byteLength(s);
       return true;
     },
+    // putAccount KHÔNG ghi đè token: giữ danh sách token đang lưu (R2: GET cấp token và PUT ghi save không đè nhau).
     async putAccount(id, rec) {
+      const cur = accs.get(id);
+      const s = JSON.stringify({ ...rec, tokens: cur ? JSON.parse(cur).tokens ?? [] : rec.tokens });
+      total += Buffer.byteLength(s) - Buffer.byteLength(cur ?? '');
+      accs.set(id, s);
+    },
+    async getTokens(id) { const s = accs.get(id); return s ? JSON.parse(s).tokens ?? [] : []; },
+    async addToken(id, hash, max) {
+      const cur = accs.get(id);
+      if (!cur) return;
+      const rec = JSON.parse(cur);
+      rec.tokens = [...(rec.tokens ?? []), hash].slice(-max);
       const s = JSON.stringify(rec);
-      total += Buffer.byteLength(s) - Buffer.byteLength(accs.get(id) ?? '');
+      total += Buffer.byteLength(s) - Buffer.byteLength(cur);
       accs.set(id, s);
     },
     async stats() { return { count: accs.size, bytes: total }; },
@@ -91,7 +103,20 @@ export function fileStore(dir, { now = Date.now } = {}) {
       atomicWrite(id, rec);
       return true;
     },
-    async putAccount(id, rec) { atomicWrite(id, rec); },
+    // Đọc-ghi đồng bộ (không await ở giữa) nên nguyên tử trong một tiến trình; putAccount giữ nguyên token đang lưu (R2).
+    async putAccount(id, rec) {
+      let tokens = rec.tokens;
+      try { tokens = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8')).tokens ?? []; } catch { /* tệp chưa có */ }
+      atomicWrite(id, { ...rec, tokens });
+    },
+    async getTokens(id) {
+      try { return JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8')).tokens ?? []; } catch { return []; }
+    },
+    async addToken(id, hash, max) {
+      let rec;
+      try { rec = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8')); } catch { return; }
+      atomicWrite(id, { ...rec, tokens: [...(rec.tokens ?? []), hash].slice(-max) });
+    },
     async stats() { let n = 0; for (const v of index().values()) n += v; return { count: index().size, bytes: n }; },
   };
 }
@@ -125,6 +150,8 @@ export function redisStore({ url, token, fetch: f = globalThis.fetch, prefix = '
   };
   const K = (s) => prefix + s;
   const A = (id) => K(`acc:${id}`);
+  const T = (id) => K(`tok:${id}`); // token tách khoá riêng (danh sách băm): GET cấp token và PUT ghi save không đè nhau (R2)
+  const strip = (rec) => { const { tokens: _t, ...r } = rec; return r; };
   const CNT = K('n');
   const BYTES = K('b');
   return {
@@ -133,24 +160,29 @@ export function redisStore({ url, token, fetch: f = globalThis.fetch, prefix = '
       return v == null ? null : JSON.parse(v);
     },
     async createAccount(id, rec) {
-      const s = JSON.stringify(rec);
+      const s = JSON.stringify(strip(rec));
       const [ok] = await pipeline([['SET', A(id), s, 'NX']]);
       if (ok !== 'OK') return false;
-      await pipeline([['INCR', CNT], ['INCRBY', BYTES, Buffer.byteLength(s)]]);
+      const toks = Array.isArray(rec.tokens) ? rec.tokens : [];
+      await pipeline([['INCR', CNT], ['INCRBY', BYTES, Buffer.byteLength(s)], ...(toks.length ? [['RPUSH', T(id), ...toks]] : [])]);
       return true;
     },
     async putAccount(id, rec, prevBytes = 0) {
-      const s = JSON.stringify(rec);
+      const s = JSON.stringify(strip(rec));
       const delta = Buffer.byteLength(s) - prevBytes;
-      await pipeline([['SET', A(id), s], ['INCRBY', BYTES, delta]]);
+      await pipeline([['SET', A(id), s, 'XX'], ['INCRBY', BYTES, delta]]);
     },
+    async getTokens(id) { const [l] = await pipeline([['LRANGE', T(id), 0, -1]]); return Array.isArray(l) ? l : []; },
+    // RPUSH + LTRIM: mỗi lệnh nguyên tử trên khoá token riêng, không đụng khoá save.
+    async addToken(id, hash, max) { await pipeline([['RPUSH', T(id), hash], ['LTRIM', T(id), -max, -1]]); },
     async stats() {
       const [n, b] = await pipeline([['GET', CNT], ['GET', BYTES]]);
       return { count: Number(n) || 0, bytes: Number(b) || 0 };
     },
     async incr(key, ttlMs) {
-      const [n] = await pipeline([['INCR', K(key)], ['PEXPIRE', K(key), ttlMs, 'NX']]);
-      return Number(n);
+      // SET NX PX (đặt TTL khi tạo khoá) rồi INCR: chạy chắc trên Upstash (không dùng PEXPIRE NX).
+      const r = await pipeline([['SET', K(key), 0, 'NX', 'PX', ttlMs], ['INCR', K(key)]]);
+      return Number(r[1]);
     },
     async peek(keys) {
       const r = await pipeline(keys.map((k) => ['GET', K(k)]));

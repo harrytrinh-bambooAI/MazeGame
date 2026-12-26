@@ -97,7 +97,7 @@ export default defineConfig({
   plugins: [offlinePlugin(), sessionLogPlugin()],
   test: {
     globals: true,
-    include: ['src/**/*.test.ts', 'tests/unit/**/*.test.ts', 'tools/**/*.test.ts', 'api/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'tests/unit/**/*.test.ts', 'tools/**/*.test.ts'],
     environment: 'node',
     testTimeout: 60_000,
   },

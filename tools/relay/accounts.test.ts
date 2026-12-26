@@ -177,7 +177,7 @@ describe('ACC-04 · token thiết bị (A-1)', () => {
     expect((await put(body.id, g.token, { save: { v: 2 }, updatedAt: 20 })).status).toBe(200);
     expect((await put(body.id, body.token, { save: { v: 3 }, updatedAt: 30 })).status).toBe(200);
   });
-  it('PUT thiếu / sai token / token của ID khác → 404 trung tính, không ghi, tính một lần sai', async () => {
+  it('PUT thiếu / sai token / token của ID khác → 404 trung tính, không ghi', async () => {
     const a = (await reg('Kem', { save: { v: 'a' }, updatedAt: 10 })).body;
     const b = (await reg('Sua', { save: { v: 'b' }, updatedAt: 10 })).body;
     for (const tok of [undefined, 'x', '0'.repeat(32), b.token]) {
@@ -187,9 +187,11 @@ describe('ACC-04 · token thiết bị (A-1)', () => {
     }
     expect((await (await call(`/${a.id}`)).json()).save).toEqual({ v: 'a' });
   });
-  it('sai token 10 lần → khoá IP', async () => {
+  it('đoán sai ID 10 lần → khoá IP; PUT token cũ/sai trên ID có thật KHÔNG tính là đoán sai (R4)', async () => {
     const a = (await reg('Kem')).body;
-    for (let i = 0; i < 10; i++) await put(a.id, '0'.repeat(32), { save: {}, updatedAt: 1 }, '8.8.8.8');
+    for (let i = 0; i < 20; i++) await put(a.id, '0'.repeat(32), { save: {}, updatedAt: 1 }, '8.8.4.4');
+    expect((await call(`/${a.id}`, 'GET', undefined, { ip: '8.8.4.4' })).status).toBe(200);
+    for (let i = 0; i < 10; i++) await call('/Z0000', 'GET', undefined, { ip: '8.8.8.8' });
     expect((await call(`/${a.id}`, 'GET', undefined, { ip: '8.8.8.8' })).status).toBe(429);
   });
   it('tối đa 5 token mỗi ID: token cũ nhất bị thu hồi', async () => {
@@ -302,5 +304,19 @@ describe('ACC-04 · PUT đồng thời (A-4)', () => {
     ]);
     expect([x.status, y.status]).toEqual([200, 200]);
     expect((await (await call(`/${a.id}`)).json()).save).toEqual({ v: 'new' });
+  });
+});
+
+describe('R3 · relay internet không có ACCOUNTS_DIR', () => {
+  it('/api/accounts trả 404, không lưu RAM; /healthz vẫn sống', async () => {
+    await srv.close();
+    const s2 = await startRelayServer({ port: 0, host: '127.0.0.1', allowedOrigins: [ORIGIN] });
+    try {
+      const b = `http://127.0.0.1:${s2.port}`;
+      const h = { Origin: ORIGIN, 'Content-Type': 'application/json' };
+      expect((await fetch(`${b}/api/accounts`, { method: 'POST', headers: h, body: '{"name":"Kem"}' })).status).toBe(404);
+      expect((await fetch(`${b}/api/accounts/K0001`, { headers: h })).status).toBe(404);
+      expect((await fetch(`${b}/healthz`)).status).toBe(200);
+    } finally { await s2.close(); }
   });
 });

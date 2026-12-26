@@ -3,6 +3,8 @@ export interface AccountStore {
   getAccount(id: string): Promise<AccountRecord | null>;
   createAccount(id: string, rec: AccountRecord): Promise<boolean>;
   putAccount(id: string, rec: AccountRecord, prevBytes?: number): Promise<void>;
+  getTokens(id: string): Promise<string[]>;
+  addToken(id: string, hash: string, max: number): Promise<void>;
   stats(): Promise<{ count: number; bytes: number }>;
   incr(key: string, ttlMs: number): Promise<number>;
   peek(keys: string[]): Promise<number[]>;

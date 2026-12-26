@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Relay Internet (Fly.io): chỉ WebSocket /lan + GET /healthz. Không phục vụ tệp tĩnh, không chạy game, không lưu gì, không ghi địa chỉ/mã/tin.
 // Cấu hình bằng biến môi trường: PORT (8080), HOST (0.0.0.0), ALLOWED_ORIGINS (phân tách dấu phẩy; bắt buộc khi NODE_ENV=production),
-// ACCOUNTS_DIR (không đặt = tài khoản trong bộ nhớ), CODE_LEN, LOCK_FAILS, LOCK_MS, IDLE_MS, ROOM_MAX_MS, CODE_COOLDOWN_MS, MAX_ROOMS, FLY_MACHINE_ID. Xem Docs/platform/INTERNET-PLAY.md §1.
+// ACCOUNTS_DIR (không đặt = KHÔNG có /api/accounts, trả 404), CODE_LEN, LOCK_FAILS, LOCK_MS, IDLE_MS, ROOM_MAX_MS, CODE_COOLDOWN_MS, MAX_ROOMS, FLY_MACHINE_ID. Xem Docs/platform/INTERNET-PLAY.md §1.
 // Chạy cục bộ: npm run relay   (hoặc: PORT=5246 ALLOWED_ORIGINS=http://localhost:4173 npm run relay)
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
@@ -17,8 +17,8 @@ export async function startRelayServer(options = {}) {
   const { port: listenPort = 8080, host = '0.0.0.0', maxPayload = 16 * 1024, machineId = process.env.FLY_MACHINE_ID ?? '', accountsDir, accountOpts = {}, ...coreOpts } = options;
   const core = createRelayCore({ ...coreOpts, mode: 'internet' });
 
-  // Thư mục tài khoản: tham số `accountsDir` (Fly: /data/accounts); không đặt = bộ nhớ (ACC-06: bản Internet nay chạy trên Vercel + Upstash).
-  const accounts = createAccountApi({ dir: accountsDir, originAllowed: core.originAllowed, clientIp: core.clientIp, allowedOrigins: [], ...accountOpts });
+  // Thư mục tài khoản: `accountsDir` (LAN/e2e). Không đặt (relay Fly internet) = KHÔNG mở /api/accounts (404): tài khoản nay ở Vercel + Upstash, không lưu RAM (R3).
+  const accounts = accountsDir ? createAccountApi({ dir: accountsDir, ipSalt: process.env.ACCOUNTS_IP_SALT, originAllowed: core.originAllowed, clientIp: core.clientIp, allowedOrigins: [], ...accountOpts }) : null;
 
   const server = createServer(async (req, res) => {
     let path = '';
@@ -33,7 +33,7 @@ export async function startRelayServer(options = {}) {
       res.end(req.method === 'HEAD' ? undefined : 'ok');
       return;
     }
-    if (await accounts.handle(req, res, path)) return;
+    if (accounts && (await accounts.handle(req, res, path))) return;
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('404');
   });
   const wss = new WebSocketServer({ noServer: true, maxPayload, perMessageDeflate: false });

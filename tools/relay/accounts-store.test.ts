@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { createAccountApi } from './accounts.mjs';
 import { memoryStore, redisEnv, redisStore } from './accounts-store.mjs';
 
-/** Upstash giả: /pipeline nhận mảng lệnh. Hỗ trợ GET SET(NX,PX) INCR INCRBY PEXPIRE(NX). Ghi lại lệnh và Authorization. */
+/** Upstash giả: /pipeline nhận mảng lệnh. Hỗ trợ GET SET(NX,XX,PX) INCR INCRBY PEXPIRE(NX) RPUSH LTRIM LRANGE. Mỗi gói lệnh chờ một nhịp bất đồng bộ (mô phỏng mạng) để lộ lỗi đua. Ghi lại lệnh và Authorization. */
 function fakeUpstash(now: () => number) {
   const kv = new Map<string, { v: string; exp: number }>();
+  const lists = new Map<string, string[]>();
   const log: string[][] = [];
   const auths: string[] = [];
   const live = (k: string) => { const e = kv.get(k); if (e && e.exp <= now()) { kv.delete(k); return undefined; } return e; };
@@ -18,6 +19,7 @@ function fakeUpstash(now: () => number) {
       case 'SET': {
         const up = c.map((x) => String(x).toUpperCase());
         if (up.includes('NX') && live(k)) return null;
+        if (up.includes('XX') && !live(k)) return null;
         const pxi = up.indexOf('PX');
         kv.set(k, { v: String(c[2]), exp: pxi > 0 ? now() + Number(c[pxi + 1]) : Infinity });
         return 'OK';
@@ -35,16 +37,20 @@ function fakeUpstash(now: () => number) {
         e.exp = now() + Number(c[2]);
         return 1;
       }
+      case 'RPUSH': { const l = lists.get(k) ?? []; l.push(...c.slice(2).map(String)); lists.set(k, l); return l.length; }
+      case 'LTRIM': { const l = lists.get(k) ?? []; const a = Number(c[2]); lists.set(k, l.slice(a < 0 ? Math.max(0, l.length + a) : a)); return 'OK'; }
+      case 'LRANGE': return [...(lists.get(k) ?? [])];
       default: throw new Error('lệnh lạ ' + op);
     }
   };
   const fetch = (async (url: string, init: any) => {
     auths.push(init.headers.Authorization);
+    await Promise.resolve();
     expect(url.endsWith('/pipeline')).toBe(true);
     const out = (JSON.parse(init.body) as any[]).map((c) => ({ result: run(c) }));
     return { ok: true, json: async () => out };
   }) as unknown as typeof globalThis.fetch;
-  return { fetch, kv, log, auths };
+  return { fetch, kv, lists, log, auths };
 }
 
 function fakeRes() {
@@ -86,6 +92,56 @@ describe.each([
     const old = await call(api, 'PUT', `/api/accounts/${r.body.id}`, '1.1.1.1', { save: { a: 3 }, updatedAt: 5 }, auth);
     expect(old.body.saved).toBe(false);
     expect(old.body.save).toEqual({ a: 2 });
+  });
+  // ---- Sửa theo REVIEW-ACC-VERCEL-01 (R2, R4, muối IP) ----
+  it('R2: GET (cấp token) và PUT (ghi save) chạy song song không mất save hay token', async () => {
+    const { api } = boot();
+    const r = await call(api, 'POST', '/api/accounts', '1.1.1.1', { name: 'Kem', save: { v: 0 }, updatedAt: 10 });
+    const id = r.body.id;
+    const auth = { authorization: `Bearer ${r.body.token}` };
+    const out = await Promise.all([
+      call(api, 'GET', `/api/accounts/${id}`, '1.1.1.2'),
+      call(api, 'PUT', `/api/accounts/${id}`, '1.1.1.1', { save: { v: 1 }, updatedAt: 20 }, auth),
+      call(api, 'GET', `/api/accounts/${id}`, '1.1.1.3'),
+      call(api, 'GET', `/api/accounts/${id}`, '1.1.1.4'),
+    ]);
+    expect(out[1].body.saved).toBe(true);
+    const tokens = [r.body.token, out[0].body.token, out[2].body.token, out[3].body.token];
+    expect(new Set(tokens).size).toBe(4);
+    const g = await call(api, 'GET', `/api/accounts/${id}`, '1.1.1.1', undefined, auth);
+    expect(g.body.save).toEqual({ v: 1 });
+    for (const t of tokens) {
+      const p = await call(api, 'PUT', `/api/accounts/${id}`, '1.1.1.1', { save: { v: 2 }, updatedAt: 30 }, { authorization: `Bearer ${t}` });
+      expect(p.status).toBe(200);
+    }
+  });
+  it('R4: toàn cục bị chặn → ID-only GET và đoán ID bị 429, nhưng PUT/GET có token đúng vẫn qua', async () => {
+    const { api } = boot({ globalFailsPerMin: 3 });
+    const r = await call(api, 'POST', '/api/accounts', '1.1.1.1', { name: 'Kem', save: { v: 0 }, updatedAt: 10 });
+    const id = r.body.id;
+    const auth = { authorization: `Bearer ${r.body.token}` };
+    for (let i = 0; i < 3; i++) expect((await call(api, 'GET', '/api/accounts/Z0000', `9.9.9.${i}`)).status).toBe(404);
+    expect((await call(api, 'GET', '/api/accounts/Z0000', '9.9.9.50')).status).toBe(429);
+    expect((await call(api, 'GET', `/api/accounts/${id}`, '9.9.9.51')).status).toBe(429);
+    const p = await call(api, 'PUT', `/api/accounts/${id}`, '1.1.1.1', { save: { v: 1 }, updatedAt: 20 }, auth);
+    expect(p.status).toBe(200);
+    expect(p.body.saved).toBe(true);
+    expect((await call(api, 'GET', `/api/accounts/${id}`, '1.1.1.1', undefined, auth)).status).toBe(200);
+  });
+  it('R4: GET có Bearer hợp lệ không cấp token mới và không đẩy token cũ ra; PUT token cũ → 404, không tính đoán sai', async () => {
+    const { api } = boot({ guessFails: 3 });
+    const r = await call(api, 'POST', '/api/accounts', '1.1.1.1', { name: 'Kem', save: { v: 0 }, updatedAt: 10 });
+    const id = r.body.id;
+    const auth = { authorization: `Bearer ${r.body.token}` };
+    for (let i = 0; i < 8; i++) {
+      const g = await call(api, 'GET', `/api/accounts/${id}`, '1.1.1.1', undefined, auth);
+      expect(g.body.token).toBe(r.body.token);
+    }
+    expect((await call(api, 'PUT', `/api/accounts/${id}`, '1.1.1.1', { save: {}, updatedAt: 20 }, auth)).status).toBe(200);
+    for (let i = 0; i < 6; i++) {
+      expect((await call(api, 'PUT', `/api/accounts/${id}`, '2.2.2.2', { save: {}, updatedAt: 30 }, { authorization: `Bearer ${'a'.repeat(32)}` })).status).toBe(404);
+    }
+    expect((await call(api, 'GET', `/api/accounts/${id}`, '2.2.2.2')).status).toBe(200);
   });
   it('kẹp updatedAt tương lai và có serverNow', async () => {
     const { api } = boot();
@@ -158,6 +214,21 @@ describe('khoá IP băm và trần mặc định (ACC-07)', () => {
   });
 });
 
+describe('muối băm IP', () => {
+  it('khoá IP trong kho phụ thuộc muối ACCOUNTS_IP_SALT và không chứa IP thô', async () => {
+    const keysFor = async (ipSalt?: string) => {
+      const f = fakeUpstash(() => 0);
+      const api = createAccountApi({ ...common, store: redisStore({ url: 'https://x', token: 'T', fetch: f.fetch }), now: () => 0, ipSalt });
+      await call(api, 'GET', '/api/accounts/Z0000', '5.6.7.8');
+      return [...f.kv.keys()].filter((k) => k.includes('gf:'));
+    };
+    const a = await keysFor(), b = await keysFor('muoi-khac'), c = await keysFor();
+    expect(a).toEqual(c);
+    expect(a).not.toEqual(b);
+    expect(a.join()).not.toContain('5.6.7.8');
+  });
+});
+
 describe('redisStore riêng', () => {
   it('tạo ID bằng SET NX; trùng thì false và không tăng đếm', async () => {
     const f = fakeUpstash(() => 0);
@@ -168,13 +239,14 @@ describe('redisStore riêng', () => {
     expect(f.log.some((c) => c[0] === 'SET' && c.includes('NX'))).toBe(true);
     expect((await s.stats()).count).toBe(1);
   });
-  it('incr đặt TTL một lần (PEXPIRE NX) và đếm hết hạn', async () => {
+  it('incr đặt TTL khi tạo khoá (SET NX PX rồi INCR, không dùng PEXPIRE) và đếm hết hạn', async () => {
     let t = 0;
     const f = fakeUpstash(() => t);
     const s = redisStore({ url: 'https://x', token: 'T', fetch: f.fetch });
     expect(await s.incr('k', 1000)).toBe(1);
     expect(await s.incr('k', 1000)).toBe(2);
-    expect(f.log.filter((c) => c[0] === 'PEXPIRE').every((c) => c.includes('NX'))).toBe(true);
+    expect(f.log.some((c) => c[0] === 'PEXPIRE')).toBe(false);
+    expect(f.log.filter((c) => c[0] === 'SET').every((c) => c.includes('NX') && c.includes('PX'))).toBe(true);
     t = 1001;
     expect(await s.incr('k', 1000)).toBe(1);
     await s.flag('lock', 500);

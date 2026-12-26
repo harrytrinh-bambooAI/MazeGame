@@ -1,10 +1,14 @@
-// Test Vercel Functions api/accounts với req/res giả: thân đã parse sẵn, thân dạng luồng, CORS, IP, thiếu env, trần theo env.
+// Test Vercel Functions api/accounts (cầu nối tools/relay/vercel-accounts.mjs) với req/res giả: thân đã parse sẵn, thân dạng luồng, CORS, IP, thiếu env, trần theo env.
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import { memoryStore } from '../../tools/relay/accounts-store.mjs';
-import { limitsFromEnv, makeHandler, makeOriginAllowed, vercelClientIp } from '../_lib/accounts-handler.mjs';
-import index from './index.mjs';
-import byId from './[id].mjs';
+import { memoryStore } from './accounts-store.mjs';
+import { limitsFromEnv, makeHandler, makeOriginAllowed, vercelClientIp } from './vercel-accounts.mjs';
+
+// Tệp route ở api/ (không có .d.mts trong api/): nạp động, kiểu any.
+const routeIndex = '../../api/accounts/index.mjs';
+const routeById = '../../api/accounts/[id].mjs';
+const index = ((await import(/* @vite-ignore */ routeIndex)) as any).default;
+const byId = ((await import(/* @vite-ignore */ routeById)) as any).default;
 
 const ORIGIN = 'https://me-cung-anh-sang.vercel.app';
 function res() {

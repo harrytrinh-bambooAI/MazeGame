@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🛡️ Máy chủ tài khoản: lưu save và token không còn đè nhau khi hai máy cùng vào, bộ chặn đoán ID không còn chặn người có chìa đúng, relay Fly không còn mở API tài khoản (Justin, K-251226-72).
+- 🩹 Máy cũ không còn lưu nhầm yêu cầu tài khoản (/api) trong bộ nhớ offline; sửa theo review của Ben (Brian, K-251226-73).
 - ☁️ Máy chủ tài khoản chạy trên Vercel và lưu ở kho Upstash Redis (không còn ổ đĩa Fly), giới hạn chống đoán ID giữ nguyên, trần dung lượng hạ còn 200 MB (Justin, K-251226-68).
 - ☁️ Tài khoản ID giờ lưu ở máy chủ Vercel cùng địa chỉ với game (không cần relay riêng); thêm lệnh `npm run deploy:vercel` và `vercel.json` ở gốc dự án (Brian, K-251226-69).
 - 🩹 Chip "Chơi cùng" ở Hành trình lại xám khi chưa có phòng (BUG-042-01, lỗi sau khi thay icon mới).
