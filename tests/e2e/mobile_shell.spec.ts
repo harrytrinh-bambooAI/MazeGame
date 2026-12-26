@@ -624,11 +624,11 @@ for (const d of DEVICES) {
 
     // Gợi ý mức 3 (mũi tên + gợi ý trong khung mục tiêu) + mở khung mục tiêu.
     while ((await page.evaluate(() => window.__mca!.hud()!.hintLevelNow)) !== 3) await page.getByTestId('touch-hint').tap();
-    if (!(await page.evaluate(() => window.__mca!.hud()!.objectiveOpen))) await page.getByTestId('touch-objective').tap();
+    if (!(await page.evaluate(() => window.__mca!.hud()!.objectiveOpen))) await page.evaluate(() => window.__mca!.hud()!.toggleObjective());
     await page.waitForTimeout(300);
     await checkHud(page, d, `${d.fam} ${d.w}x${d.h} gợi ý`);
     await devShot(page, d, '3-hint');
-    await page.getByTestId('touch-objective').tap();
+    await page.evaluate(() => window.__mca!.hud()!.toggleObjective());
     // Bản đồ lớn.
     await page.getByTestId('touch-map').tap();
     expect(await page.evaluate(() => window.__mca!.hud()!.mapOpen)).toBe(true);

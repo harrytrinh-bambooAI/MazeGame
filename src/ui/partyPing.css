@@ -1,0 +1,2 @@
+/* Ping khi chơi chung (IN-03): góc dưới trái, nhỏ, không chặn chạm. */
+.party-ping { position: fixed; left: calc(6px + env(safe-area-inset-left, 0px)); bottom: calc(2px + env(safe-area-inset-bottom, 0px)); z-index: 30; padding: 1px 6px; border-radius: 8px; background: rgba(20, 18, 43, 0.7); color: #fff; font: 700 12px/1.3 system-ui, sans-serif; pointer-events: none }

@@ -28,6 +28,7 @@ import { onTouchDetected, touchActive, windowAdvice } from '@/app/touch';
 import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
 import { bossQuestFor, missingPrereqs, openStory, storyDone } from '@/domain/story/story';
 import { regionLevelHint } from '@/domain/story/progress';
+import { mapBadge, playingRegion } from './mapBadge';
 import { bossRunId, veryHardLocked } from '@/domain/story/bossDifficulty';
 import { PACK_REVEAL_VARIANT, revealSteps } from '@/domain/character/packReveal';
 
@@ -39,12 +40,13 @@ const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
 
 import { Splash } from './splash';
 import { Victory } from './victory';
-import { PartyEmote } from './partyEmote';
 import { RaceHub, RaceLayer } from './race';
 import { BossPick } from './bossPick';
 import { EndingOverlay } from './ending';
 import { ParentCorner } from './parentCorner';
 import { RestNudge } from './restNudge';
+import { QuestBoard } from './questBoard';
+import { PartyPing } from './partyPing';
 import { FireflyTotal } from './fireflyCard';
 import { InstallButton, IosInstallSheet } from './shell';
 import { enterAppMode, maybeShowIosHint } from './appShell';
@@ -69,9 +71,10 @@ export function Root({ app }: { app: App }) {
       {screen === 'journeys' && <JourneysOverlay app={app} />}
       {screen === 'help' && <HelpScreen app={app} />}
       {screen === 'station' && <StationScreen app={app} />}
-      <PartyEmote app={app} />
       <RaceLayer app={app} />
       <RestNudge app={app} />
+      <QuestBoard />
+      <PartyPing app={app} />
       <BossPick app={app} />
       <ParentCorner app={app} />
       <TextScale app={app} />
@@ -386,7 +389,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
                 data-testid={`journey-region-${r.id}`}
                 onClick={() => app.store.set({ journeyRegion: r.id })}
               >
-                {r.name}
+                {r.name} <small>⭐ {r.levelRange![0]}–{r.levelRange![1]}</small>
               </button>
             ))}
           </div>
@@ -864,11 +867,12 @@ function Pause({ app }: { app: App }) {
   // Chơi cùng mọi lúc (DES-BAG-01 §3.2): ẩn khi đã ở ván chơi chung / đua / chạy nhanh; mờ khi đánh boss (boss không lưu giữa trận).
   const canParty = !app.party && !isShortRun(levelId);
   const inBoss = levelId.startsWith('boss:');
+  const curRegion = playingRegion(app.content, levelId);
   return (
     <div class="overlay center dim" ref={ref}>
       <div class="panel pause-panel">
         <CloseX onClose={resume} label="Chơi tiếp" />
-        <div class="eyebrow">Tạm dừng · {app.character?.name}</div>
+        <div class="eyebrow">Tạm dừng · {app.character?.name}{curRegion ? <span data-testid="pause-map"> · {mapBadge(curRegion)}</span> : null}</div>
         <h2>Nghỉ một chút nhé!</h2>
         <p class="muted">Đồng hồ trong mê cung đã dừng. Vàng và đồ bạn nhận đều đã được lưu.</p>
         <div class={`pause-main${canParty ? ' two' : ''}`}>
@@ -892,9 +896,9 @@ function Pause({ app }: { app: App }) {
         </div>
         <div class="pause-extra">
           <ReloadButton app={app} testId="reload-pause" />
-          {rest && (
-            <button class="btn primary pause-rest" data-nav data-testid="pause-rest-village" aria-label="Về làng" onClick={() => void app.restGoVillage()}>
-              😴 🏡
+          {levelId !== 'village' && (
+            <button class={`btn ${rest ? 'primary pause-rest' : 'ghost'}`} data-nav data-testid={rest ? 'pause-rest-village' : 'pause-home'} aria-label="Về căn cứ" onClick={() => void app.restGoVillage()}>
+              {rest ? '😴 🏡' : '🏠'}
             </button>
           )}
           <button class="btn ghost pause-lock" data-nav data-testid="parent-lock" aria-label="Góc phụ huynh" onClick={() => app.openParent()}>

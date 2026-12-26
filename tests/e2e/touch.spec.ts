@@ -351,12 +351,11 @@ for (const ph of PHONES) {
     await page.waitForTimeout(300);
     await shot('2-hint');
 
-    // Khung mục tiêu: chạm để mở / thu.
-    const open0 = await page.evaluate(() => window.__mca!.hud()!.objectiveOpen);
+    // Khung mục tiêu: chạm → bảng nhiệm vụ chính (IN-22), [X] đóng.
     await page.getByTestId('touch-objective').tap();
-    expect(await page.evaluate(() => window.__mca!.hud()!.objectiveOpen)).toBe(!open0);
-    await page.getByTestId('touch-objective').tap();
-    expect(await page.evaluate(() => window.__mca!.hud()!.objectiveOpen)).toBe(open0);
+    await expect(page.getByTestId('quest-board')).toBeVisible();
+    await page.getByTestId('quest-board-close').tap();
+    await expect(page.getByTestId('quest-board')).toHaveCount(0);
 
     // Bản đồ nhỏ: chạm → bản đồ lớn, trò chơi dừng; chạm bất kỳ → đóng, chơi tiếp.
     await page.getByTestId('touch-map').tap();
