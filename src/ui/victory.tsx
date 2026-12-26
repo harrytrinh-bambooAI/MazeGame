@@ -1,9 +1,11 @@
 // Màn thắng: thẻ Ba Đom Đóm, câu hỏi lớn "🏡 Về làng?" / "▶ Chơi tiếp", nút 📸 thẻ kỷ niệm sau boss.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { App, RunSummary } from '@/app/App';
 import { titleOf } from '@/domain/character/collection';
 import { useKeyboardNav, useStore } from './hooks';
 import { Icon } from './icons';
+import { CloseX, DlgWait } from './closeX';
+import './uiShared.css';
 import { FireflyCard } from './fireflyCard';
 import { TeamCardView } from './teamCard';
 import { replayRegionOf } from './replayRegion';
@@ -17,7 +19,6 @@ const fmtTime = (ms: number) => {
 
 export function Victory({ app }: { app: App }) {
   const summary = useStore(app.store, (s) => s.summary) as RunSummary | null;
-  const ref = useKeyboardNav();
   const charId = useStore(app.store, (s) => s.charId);
   const levelId = useStore(app.store, (s) => s.levelId);
   const rest = useStore(app.store, (s) => s.restNudge);
@@ -25,20 +26,32 @@ export function Victory({ app }: { app: App }) {
   const [busy, setBusy] = useState(false);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [team, setTeam] = useState(false);
-  if (!summary) return null;
-  const ff = summary.fireflies;
-  const village = () => {
+  // UI-DLG-01: bấm là có phản hồi ngay (⏳ + khoá nút chống bấm đôi); lỗi/kẹt quá 8 s → báo + mở lại nút (không im lặng).
+  const [nav, setNav] = useState<null | 'village' | 'again'>(null);
+  useEffect(() => {
+    if (!nav) return;
+    const t = setTimeout(() => {
+      setNav(null);
+      app.toast('😕 Chưa được — bấm lại nhé', 'warn');
+    }, 8000);
+    return () => clearTimeout(t);
+  }, [nav, app]);
+  const go = (kind: 'village' | 'again', run: () => Promise<unknown>) => {
+    if (nav || !charId) return;
+    setNav(kind);
     app.restDismiss();
-    if (charId) void app.enterVillage(charId);
+    run().catch((e: unknown) => {
+      setNav(null);
+      app.toast('😕 Không mở được: ' + (e instanceof Error ? e.message : 'thử lại nhé'), 'warn');
+    });
   };
-  const again = () => {
-    app.restDismiss();
-    if (charId) void app.play(charId, app.newMazeId(replayRegionOf(app.content, levelId, app.character?.unlockedRegions ?? [])));
-  };
+  const village = () => go('village', () => app.enterVillage(charId!));
+  const again = () => go('again', () => app.play(charId!, app.newMazeId(replayRegionOf(app.content, levelId, app.character?.unlockedRegions ?? []))));
+  const ff = summary?.fireflies;
   const makeCard = async () => {
     const c = app.character;
-    const region = summary.regionId ? app.content.regionById.get(summary.regionId) : undefined;
-    if (!c || !region || busy) return;
+    const region = summary?.regionId ? app.content.regionById.get(summary.regionId) : undefined;
+    if (!summary || !c || !region || busy) return;
     setBusy(true);
     try {
       const cv = await renderMemoryCard({
@@ -64,9 +77,13 @@ export function Victory({ app }: { app: App }) {
     setBlob(null);
   };
   const c = app.character;
+  // [X] và Esc/○ = Về làng (an toàn: phần thưởng đã lưu lúc thắng, không mất tiến trình). Hộp thông tin con (thẻ đội/kỷ niệm) tự đóng trước.
+  const ref = useKeyboardNav(team ? undefined : cardUrl ? closeCard : village);
+  if (!summary) return null;
   return (
     <div class="overlay center dim" ref={ref}>
-      <div class="panel victory" data-testid="victory">
+      <div class="panel victory" data-testid="victory" data-busy={nav ?? undefined}>
+        <CloseX onClose={village} label="Về làng" />
         <div class="vic-left">
           <div class="eyebrow">Hoàn thành · {summary.levelName}</div>
           <div class="stats vic-stats">
@@ -80,12 +97,13 @@ export function Victory({ app }: { app: App }) {
         </div>
         <div class="vic-right">
           <div class={`vic-ask${rest ? ' tired' : ''}`} aria-hidden="true">{rest ? '😴 ' : ''}🏡 ?</div>
-          <button class={`btn vic-big ${rest ? 'primary' : 'ghost'}`} data-nav data-testid="victory-village" aria-label="Về làng" onClick={village}>
+          <button class={`btn vic-big ${rest ? 'primary' : 'ghost'}`} data-nav data-testid="victory-village" aria-label="Về làng" aria-disabled={nav ? 'true' : undefined} onClick={village}>
             <span class="vic-ico">🏡</span> Về làng
           </button>
-          <button class={`btn vic-big ${rest ? 'ghost' : 'primary'}`} data-nav data-autofocus data-testid="new-maze" aria-label="Chơi tiếp" onClick={again}>
+          <button class={`btn vic-big ${rest ? 'ghost' : 'primary'}`} data-nav data-autofocus data-testid="new-maze" aria-label="Chơi tiếp" aria-disabled={nav ? 'true' : undefined} onClick={again}>
             <span class="vic-ico">▶</span> Chơi tiếp
           </button>
+          {nav && <DlgWait text={nav === 'village' ? '🏡' : '▶'} />}
           <div class="vic-small">
             <button class="btn ghost vic-mini" data-nav data-testid="replay" aria-label="Chơi lại bố cục này" onClick={() => charId && void app.play(charId, levelId ?? undefined)}>🔁</button>
             {summary.bossId && (
@@ -101,6 +119,7 @@ export function Victory({ app }: { app: App }) {
       {team && summary.team && <TeamCardView data={summary.team} stats onClose={() => setTeam(false)} />}
       {cardUrl && (
         <div class="mem-veil" data-testid="memory-preview" role="dialog" aria-label="Thẻ kỷ niệm">
+          <CloseX onClose={closeCard} testid="memory-close" />
           <img src={cardUrl} alt={`Thẻ kỷ niệm của ${c?.name ?? ''}${c ? (titleOf(c) ? ' ' + titleOf(c) : '') : ''}`} class="mem-img" />
           <div class="mem-actions">
             <button
@@ -113,7 +132,6 @@ export function Victory({ app }: { app: App }) {
             >
               📤
             </button>
-            <button class="btn ghost vic-mini" data-nav data-testid="memory-close" aria-label="Đóng" onClick={closeCard}>✖</button>
           </div>
         </div>
       )}

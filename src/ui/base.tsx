@@ -26,6 +26,7 @@ import { AtlasSprite } from './atlasSprite';
 import { CollectionTab } from './collection';
 import { ForgeGame, Sparkle, type ForgeItem } from './forgeGame';
 import { petStageOf } from '@/domain/album';
+import './uiShared.css';
 
 const fmt = (n: number) => n.toLocaleString('vi-VN');
 const PAGE = 40;
@@ -100,8 +101,8 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
           <div class="gold-box">
             <Icon atlas="icons_core" frame="coin" size={24} /> <b>{fmt(c.gold)}</b> <span class="gold-word">vàng</span>
           </div>
-          <button class="btn ghost" data-nav data-testid="base-close" onClick={back}>
-            {inMaze ? (compact ? 'Đóng' : 'Đóng (Tab)') : 'Về ▶'}
+          <button class="btn close-x inbar" data-nav data-testid="base-close" aria-label={inMaze ? 'Đóng Balo' : 'Về làng'} title={inMaze ? 'Đóng (Tab)' : 'Về làng'} onClick={back}>
+            <span aria-hidden="true">✖</span>
           </button>
         </header>
         {tab === 'bag' && <BagTab app={app} inMaze={inMaze} />}

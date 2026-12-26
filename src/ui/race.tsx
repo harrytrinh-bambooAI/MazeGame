@@ -7,6 +7,8 @@ import { newRequestId } from '@/core/ids';
 import { CART_REGIONS, fmtRaceMs, QUICK_GOAL_MS, quickLevelId, raceLevelId, RACE_TRACKS, type RaceKind } from '@/domain/race';
 import { useKeyboardNav, useStore } from './hooks';
 import './race.css';
+import { CloseX } from './closeX';
+import './uiShared.css';
 
 const GLYPH: Record<string, string> = { guardian: '🛡', ranger: '🏹', mage: '🔮' };
 /** Icon + tên ngắn (aria) theo loại đường. */
@@ -72,6 +74,7 @@ export function RaceHub({ app, regionId, onClose }: { app: App; regionId: string
   return (
     <div class="overlay center" ref={ref}>
       <div class="panel race-hub" data-testid="race-hub">
+        <CloseX onClose={onClose} label="Quay lại" testid="race-hub-close" />
         <div class="race-bar">
           <h2>🏁 {region.name}</h2>
           <span class="grow" />
@@ -156,8 +159,12 @@ function CartLanes() {
 
 // Kết quả nhận qua prop từ RaceLayer (không tự đọc store: lúc `result` về null, con không được vẽ lại với dữ liệu rỗng).
 function RaceResult({ app, r }: { app: App; r: RaceOutcome }) {
-  const ref = useKeyboardNav();
   const [hub, setHub] = useState(false);
+  const leave = () => {
+    raceLive.set({ result: null });
+    if (app.character) void app.enterVillage(app.character.id);
+  };
+  const ref = useKeyboardNav(hub ? undefined : leave);
   const rm = useStore(app.store, (s) => s.settings.reduceMotion);
   const c = app.character;
   const region = /^race:([a-z_]+):/.exec(r.levelId)?.[1] ?? 'forest';
@@ -167,6 +174,7 @@ function RaceResult({ app, r }: { app: App; r: RaceOutcome }) {
   return (
     <div class="overlay center dim race-result-wrap" ref={ref}>
       <div class={`panel race-result${rm ? ' still' : ''}`} data-testid="race-result">
+        <CloseX onClose={leave} label="Về làng" />
         <div class="race-res-main">
           <Stars n={r.medal} big />
           <div class="race-res-time" data-testid="race-result-time">

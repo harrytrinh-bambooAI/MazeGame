@@ -9,6 +9,8 @@ import { useKeyboardNav } from './hooks';
 import { Gate } from './parentCorner';
 import './wave1b.css';
 import './accountPin.css';
+import { CloseX } from './closeX';
+import './uiShared.css';
 
 /** Bàn phím số: gõ đủ 4 số là tự gửi. Hiện ●/○, không hiện chữ số. Nhận cả phím số của bàn phím máy. */
 function PinPad({ disabled, lockSecs, onDone, mark }: { disabled?: boolean; lockSecs?: number; onDone: (pin: string) => void; mark?: number }) {
@@ -103,6 +105,7 @@ export function PinSetup({ who, onDone, onBack }: { who?: preact.ComponentChild;
   return (
     <div class="overlay center" ref={ref}>
       <div class="panel ap-panel" data-testid="pin-setup" data-step={first === null ? 1 : 2}>
+        <CloseX onClose={onBack} label="Quay lại" />
         <div class="ap-main">
           <div class="ap-left">
             {who}
@@ -188,6 +191,7 @@ export function AccountGate({ app, character, onOk, onBack }: { app: App; charac
   return (
     <div class="overlay center" ref={ref}>
       <div class="panel ap-panel" data-testid="pin-login">
+        <CloseX onClose={onBack} label="Quay lại" />
         <div class="ap-main">
           <div class="ap-left">
             <Who app={app} c={character} />

@@ -1,6 +1,8 @@
 // Nút "Cài app" + tấm hướng dẫn iOS (D7). Logic ở appShell.ts.
 import { useEffect, useState } from 'preact/hooks';
 import { canInstall, iosSheetOpen, onShellChange, promptInstall, setIosSheet } from './appShell';
+import { CloseX } from './closeX';
+import './uiShared.css';
 
 function useShell() {
   const [, force] = useState(0);
@@ -45,7 +47,8 @@ export function IosInstallSheet() {
   if (!iosSheetOpen()) return null;
   return (
     <div class="ios-veil" onClick={(e) => e.target === e.currentTarget && setIosSheet(false)}>
-      <div class="ios-sheet" role="dialog" aria-label="Cài app lên màn hình chính" data-testid="ios-install">
+      <div class="ios-sheet dlg-host" role="dialog" aria-label="Cài app lên màn hình chính" data-testid="ios-install">
+        <CloseX onClose={() => setIosSheet(false)} />
         <div class="ios-head">
           <div>
             <div class="eyebrow">Cài như app · miễn phí</div>

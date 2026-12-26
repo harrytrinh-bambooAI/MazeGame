@@ -6,6 +6,8 @@ import { useAutoRead } from './readAloud';
 import { useKeyboardNav, useStore } from './hooks';
 import { Icon, stackIconFrame } from './icons';
 import './wave1b.css';
+import { CloseX } from './closeX';
+import './uiShared.css';
 
 const NAME = { pages: 'Trang sách kỹ năng', shards: 'Mảnh nguyên liệu', potions: 'Bình máu và bình mana' } as const;
 
@@ -33,7 +35,7 @@ function BossPickBody({ app }: { app: App }) {
   const st = useStore(app.store, (s) => s.bossPick)!;
   const rm = useStore(app.store, (s) => s.settings.reduceMotion);
   const [sel, setSel] = useState<string | null>(null);
-  const ref = useKeyboardNav();
+  const ref = useKeyboardNav(st.chosen ? undefined : () => app.closeBossPick());
   const hint = !sel && !st.chosen; // gợi ý tắt ngay khi bé chạm thẻ đầu (AC-FIRE-05-3)
   useAutoRead(app, 'Chọn một món quà nhé!');
   useEffect(() => {
@@ -44,6 +46,7 @@ function BossPickBody({ app }: { app: App }) {
   return (
     <div class="overlay center tutorial-veil" ref={ref}>
       <div class={`panel bp-panel${rm ? ' rm' : ''}`} role="dialog" aria-label="Chọn một món quà" data-testid="boss-pick">
+        {!st.chosen && <CloseX onClose={() => app.closeBossPick()} label="Để sau" />}
         <h2 class="bp-title"><span aria-hidden="true">🎁</span> 1 / 3
           {hint && <span class="bp-hint" data-testid="bp-hint" aria-hidden="true"> 👇</span>}
         </h2>

@@ -15,6 +15,8 @@ import { speech } from '@/app/speech';
 import { NetChooser, ModeChip, SwitchButton, KIND_ICON } from './lobbyNet';
 import { useAutoRead, useSpeech } from './readAloud';
 import { TeamCardView } from './teamCard';
+import { CloseX } from './closeX';
+import './uiShared.css';
 import { teamCard } from '@/party/teamCard';
 import { Icon } from './icons';
 import { PartyGuide, partyGuideSeen } from './partyGuide';
@@ -171,7 +173,8 @@ function Keypad({ code, setCode, onJoin, onCancel, len, secs }: { code: string; 
   const locked = secs > 0;
   const press = (d: string) => setCode((c) => (c.length < len ? c + d : c));
   return (
-    <div class="lb-keypad-wrap" data-testid="keypad">
+    <div class="lb-keypad-wrap dlg-host" data-testid="keypad">
+      <CloseX onClose={onCancel} label="Hủy" testid="keypad-close" />
       <div class="lb-keypad-left">
         <Digits code={code} big len={len} />
         <button data-nav class="lb-btn small" data-testid="key-cancel" onClick={onCancel} aria-label="Hủy">

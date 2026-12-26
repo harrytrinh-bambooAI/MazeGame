@@ -11,6 +11,8 @@ import { isShortRun } from '@/domain/race';
 import { SettingsScreen } from './settings';
 import { AtlasSprite } from './atlasSprite';
 import './uiShared.css';
+import { CloseX } from './closeX';
+import { ReloadButton } from './reloadButton';
 import { UpdateChip } from './updateChip';
 import { partyOpenStore } from '@/app/swUpdate';
 import { CheatConsole } from './cheats';
@@ -327,6 +329,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
   return (
     <div class="overlay center" ref={ref}>
       <div class={`panel journeys${phone ? ' journeys-phone' : ''}`}>
+        {!phone && <CloseX onClose={onBack} label="Quay lại" testid="journeys-close" />}
         {phone ? (
           <div class="journeys-bar">
             <h2 class="journeys-title" aria-label={`Hành trình của ${character.name}`} title={character.name}>🧭</h2>
@@ -341,8 +344,8 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
             <button class="btn" data-nav data-testid="open-base" aria-label="Căn cứ, Balo, Cửa hàng, Xưởng" onClick={() => void app.openBase(character.id)}>
               <Icon atlas="icons_ui" frame="base" size={22} /> Căn cứ
             </button>
-            <button class="btn ghost" data-nav aria-label="Quay lại" onClick={onBack}>
-              ◀
+            <button class="btn close-x inbar" data-nav data-testid="journeys-close" aria-label="Quay lại" onClick={onBack}>
+              <span aria-hidden="true">✖</span>
             </button>
           </div>
         ) : (
@@ -864,6 +867,7 @@ function Pause({ app }: { app: App }) {
   return (
     <div class="overlay center dim" ref={ref}>
       <div class="panel pause-panel">
+        <CloseX onClose={resume} label="Chơi tiếp" />
         <div class="eyebrow">Tạm dừng · {app.character?.name}</div>
         <h2>Nghỉ một chút nhé!</h2>
         <p class="muted">Đồng hồ trong mê cung đã dừng. Vàng và đồ bạn nhận đều đã được lưu.</p>
@@ -887,6 +891,7 @@ function Pause({ app }: { app: App }) {
         <InstallButton />
         </div>
         <div class="pause-extra">
+          <ReloadButton app={app} testId="reload-pause" />
           {rest && (
             <button class="btn primary pause-rest" data-nav data-testid="pause-rest-village" aria-label="Về làng" onClick={() => void app.restGoVillage()}>
               😴 🏡
@@ -929,6 +934,7 @@ function TutorialCardBody({ app, id }: { app: App; id: string }) {
   return (
     <div class="overlay center tutorial-veil" ref={ref}>
       <div class={`panel tutorial pic${rm ? ' rm' : ''}${hasArt ? '' : ' nopic'}${reading ? ' reading' : ''}`} role="dialog" aria-label={t.title} data-testid="tutorial-card">
+        <CloseX onClose={close} testid="tutorial-close" />
         {hasArt && !reading && <div class="tut-art" data-testid="tutorial-art">{art}</div>}
         <div class="tut-side">
           <h2>{t.title}</h2>
@@ -985,6 +991,7 @@ function StoryDialogBody({ app, d }: { app: App; d: NonNullable<ReturnType<typeo
           if (!(e.target as HTMLElement).closest('button') && !(last && d.choices?.length)) next();
         }}
       >
+        <CloseX onClose={() => app.closeDialogue()} label="Để sau" />
         <div class="eyebrow">{d.title}</div>
         <h2 class="dlg-who">
           {speaker}

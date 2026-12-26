@@ -6,6 +6,8 @@ import { contentOverrideState, readLocalOverrides, tryContentOverrides, writeLoc
 import { mergeValue } from '@/content/overrides';
 import { useKeyboardNav, useStore } from './hooks';
 import './configPanel.css';
+import { CloseX } from './closeX';
+import './uiShared.css';
 
 type FileKey = keyof RawContent;
 type Entry = { path: string[]; item: Record<string, unknown> & { id: string } };
@@ -83,6 +85,7 @@ export function ConfigPanel({ app, onClose }: { app: App; onClose: () => void })
   return (
     <div class="overlay center dim config-veil" ref={ref} role="dialog" aria-label="Cấu hình dữ liệu">
       <div class="panel wide config-panel">
+        <CloseX onClose={onClose} />
         <div class="row">
           <div class="grow">
             <div class="eyebrow">Kiểm thử · phụ huynh</div>

@@ -8,6 +8,8 @@ import { Icon } from './icons';
 import { useKeyboardNav } from './hooks';
 import './wave1b.css';
 import './accountPin.css';
+import { CloseX } from './closeX';
+import './uiShared.css';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
@@ -31,6 +33,7 @@ export function IdReveal({ app, character, onContinue }: { app: App; character: 
   return (
     <div class="overlay center" ref={ref}>
       <div class="panel ap-panel" data-testid="id-reveal">
+        <CloseX onClose={() => void onContinue()} label="Tiếp tục" />
         <div class="ap-who">
           <Icon atlas="icons_portraits" frame={`${character.classId}_${character.gender}`} size={40} title={cls?.name ?? ''} />
           <span>{character.name}</span>
@@ -120,6 +123,7 @@ export function IdLogin({ app, onBack, onOk }: { app: App; onBack: () => void; o
   return (
     <div class="overlay center" ref={ref}>
       <div class="panel ap-panel" data-testid="id-login" data-phase={val === '' ? 'letter' : 'digits'}>
+        <CloseX onClose={onBack} label="Quay lại" />
         <div class="ai-note" aria-label="Nhập ID của bạn">🆔</div>
         <div class="ai-slots" data-testid="id-slots" data-filled={val.length} aria-label={`${val.length} trên ${ID_DIGITS + 1}`}>
           {slots.map((c, i) => (

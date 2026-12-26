@@ -71,3 +71,12 @@ button.btn.primary:disabled { background: #2a2d55; border-color: var(--line); co
 /* ICON-01: tab khoá = icon gốc xám + ổ khoá nhỏ góc phải (Docs/design-art/DES-ICON-01.md §5) */
 .base-tab .bt-lock { font-size: 0; display: block }
 .base-tab:has(.bt-lock) .bt-ico { filter: grayscale(.6) brightness(.8) }
+
+/* UI-DLG-01 · v1.00 · 2026-12-26 — [X] dùng chung mọi hộp thoại (CloseX) + dòng chờ */
+.panel:has(> .close-x.dlg), .dlg-host { position: relative }
+.btn.close-x.dlg { position: absolute; top: 6px; right: 6px; width: 48px; min-width: 48px; height: 48px; min-height: 48px; padding: 0; z-index: 5 }
+.dlg-wait { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-weight: 800; font-size: 1.05em; color: var(--cyan) }
+.dlg-wait-ico { font-size: 1.5em; animation: dlg-spin 1.2s linear infinite; display: inline-block }
+@keyframes dlg-spin { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .dlg-wait-ico { animation: none } }
+.rm .dlg-wait-ico { animation: none }
