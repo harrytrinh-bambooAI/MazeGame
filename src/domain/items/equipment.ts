@@ -1,6 +1,7 @@
 // Mặc/tháo đồ theo 11 ô + quy tắc tay (DECISIONS), và modifier chỉ số từ trang bị + hiệu ứng bộ
 // cho finalStats (Input 4.2, 12.4). Mỗi nguồn ("item:<id>", "set:<id>:<mốc>") chỉ tính một lần.
 import type { ClassId, Content, SetEffect, SlotId, StatId } from '@/content';
+import { achievementMods } from '../character/collection';
 import { unlockedSet } from '../character/skills';
 import { finalStats, type StatModifier, type Stats } from '../character/stats';
 import type { CharacterRecord, ItemRecord } from '../records';
@@ -199,7 +200,7 @@ export function characterStats(
   const cls = content.classes.get(character.classId)!;
   // Chỉ số cộng thêm từ chế độ kiểm thử (cheat) — phẳng.
   const cheat: StatModifier[] = Object.entries(character.cheatStats ?? {}).map(([stat, value]) => ({ stat: stat as StatModifier['stat'], kind: 'flat', value: value ?? 0, source: 'cheat' }));
-  return finalStats(cls, content.progression, character.level, [...equipmentBonuses(content, character, items).mods, ...passiveMods(content, character), ...cheat, ...extraMods]);
+  return finalStats(cls, content.progression, character.level, [...equipmentBonuses(content, character, items).mods, ...passiveMods(content, character), ...achievementMods(content, { flags: character.flags ?? {} }), ...cheat, ...extraMods]);
 }
 
 /** Thuộc tính liên quan nghề (dùng so sánh "có cải thiện không"). */

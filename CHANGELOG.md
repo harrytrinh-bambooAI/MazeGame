@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🏅 Bộ sưu tập trình bày gọn, có tiến độ từng nhóm; mỗi món mở khoá cộng chỉ số nhỏ (Tem +1 Phòng thủ, Kỷ vật +1 Tấn công, Pet +8 HP, Trang trí +4 Mana) và tăng ⚡ Chiến lực (Tommy, K-98).
 - 🧪 Bộ thử Thẻ Đội bỏ bước nút mặt cười đã gỡ (Will, K-91).
 - 🎨 Thiết kế lại màn chọn đường: một màn, cốt truyện là nút chính có tiến độ 📜, Mê cung tự do là lựa chọn phụ, đổi ⭐ thành Cấp (Dom, K-101).
 - 🗺️ Hiện "Màn N · ⭐ cấp vùng" ở Tạm dừng và màn thắng; đội trưởng chọn bản đồ đã mở cho cả đội; nút 🏠 về căn cứ trong Tạm dừng (Hank, K-93).

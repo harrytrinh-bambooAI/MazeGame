@@ -3064,6 +3064,10 @@ body.touch-on .toasts {
     margin: 0;
     font-size: 1.3em;
   }
+  /* IN-21: [X] (48 px, góc trên phải) không đè hàng Chơi tiếp / Chơi cùng */
+  .pause-panel > .pause-main {
+    margin-right: 54px;
+  }
   .pause-panel .btn-grid {
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 6px;
