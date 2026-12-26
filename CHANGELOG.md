@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 📄 Đề xuất làm 3 nghề khác biệt + cơ chế chiêu (Mia, K-94).
 - 🌗 Ngày và đêm khác nhau rõ: ban ngày sáng trong, ban đêm phủ xanh tím đậm (Sven, K-92).
 - 🧭 Màn chơi: bỏ nút mặt cười; ping hiện số ms ở góc; mục tiêu mặc định hiện chữ; đồng đội hiện chân dung nghề, màu Hộ vệ xanh dương / Bơ xanh lá / Kem tím; chạm khung mục tiêu mở bảng nhiệm vụ cốt truyện có tiến độ (Will, K-91).
 - 🐾 Màn thú cưng: dấu "Đang đi cùng" đổi thành ✅ rõ hơn, chỉ hiện ở bạn đang đi cùng; thông số bạn đồng hành (⚡ tốc độ, 💡 vùng sáng, bay hay đi đất) hiện ở bên phải (Brian, K-97, IN-18).
