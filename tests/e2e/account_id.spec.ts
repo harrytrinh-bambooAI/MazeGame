@@ -102,8 +102,8 @@ test('ACC-ID · save cũ (chưa ID) được cấp ID, hiện cho bé, dữ li�
   await page.reload();
   await page.getByTestId('continue').filter({ hasText: 'Sữa' }).click();
   await expect(page.getByTestId('id-reveal')).toBeVisible();
+  await expect(page.getByTestId('user-id')).toHaveText(/^S\d{4}$/); // ID cấp bất đồng bộ: lúc mới hiện thẻ còn '…'
   const id = (await page.getByTestId('user-id').innerText()).trim();
-  expect(id).toMatch(/^S\d{4}$/);
   await page.getByTestId('id-continue').click();
   await page.waitForFunction(() => window.__mca?.app.character?.name === 'Sữa');
   expect(await gold(page)).toBe(55);

@@ -3,13 +3,15 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
-- Nút và tab trong game (Balo, Cửa hàng, Xưởng, Tạm dừng, Gợi ý, Dùng, Chơi cùng, Cài đặt, Cập nhật, ổ khoá…) dùng bộ icon mới đồng bộ thay emoji (Charlie, K-57).
+- 🩹 Chip "Chơi cùng" ở Hành trình lại xám khi chưa có phòng (BUG-042-01, lỗi sau khi thay icon mới).
 - 🧪 Sửa bộ thử chơi chung: thẻ hướng dẫn của ván chung làm máy tạm dừng nên lần thử "giữ nút mở cửa" đôi khi không ăn; game không đổi (Hank, K-61).
-- 📶 Không có mạng lúc đăng ký: không hiện ID giả nữa, báo "cần mạng để nhận ID" (icon 📶 + giọng), vẫn chơi bằng hồ sơ trên máy; có mạng thì tự nhận ID. Đồng bộ không còn lệch theo giờ máy.
-- 🔄 Hai máy cùng ID luôn thấy bản mới nhất: mở app hoặc quay lại tab thì tự kéo save mới hơn từ máy chủ (không đụng khi đang chơi); chọn người chơi ở sảnh cũng lấy bản mới nhất.
 - 🔐 Máy chủ tài khoản chắc hơn: chỉ máy có "chìa" (token cấp khi nhập đúng ID) mới ghi đè được save; giờ lưu không thể đặt xa tương lai; chống quét ID nhiều IP; có trần tài khoản/dung lượng/đăng ký mỗi giờ (Justin, K-66).
+- 📶 Không có mạng lúc đăng ký: không hiện ID giả nữa, báo "cần mạng để nhận ID" (icon 📶 + giọng), vẫn chơi bằng hồ sơ trên máy; có mạng thì tự nhận ID. Đồng bộ không còn lệch theo giờ máy.
+
+- Nút và tab trong game (Balo, Cửa hàng, Xưởng, Tạm dừng, Gợi ý, Dùng, Chơi cùng, Cài đặt, Cập nhật, ổ khoá…) dùng bộ icon mới đồng bộ thay emoji (Charlie, K-57).
 - Quái hồi trong ván chung có trần 60 con mỗi ván, quái hồi đã hạ được dọn đi cho nhẹ, bé đã rời phòng không còn chặn chỗ quái hồi (Sven, K-67).
 - 🔍 Soát kỹ thuật quái hồi + tài khoản ID (Ben): 4 Cao / 7 Trung / 8 Thấp, đang sửa trước khi phát hành 0.4.2.
+- 🔄 Hai máy cùng ID luôn thấy bản mới nhất: mở app hoặc quay lại tab thì tự kéo save mới hơn từ máy chủ (không đụng khi đang chơi); chọn người chơi ở sảnh cũng lấy bản mới nhất.
 - Quái hồi trong ván chơi chung: hạ chỉ nhận một nửa EXP/vàng, không rơi đồ, không tính vào Sổ Quái hay nhiệm vụ.
 - 📋 Kịch bản kiểm thử chơi chung cập nhật theo chế độ đội trưởng (bỏ bước "Sẵn sàng", đội trưởng bấm 🚀).
 - 🧪 Kiểm lại chơi chung (Đợt 5): đổi đồ khi rớt mạng rồi gặp lại ở phòng mới đã ổn; phát hiện lỗi cửa đôi khi không mở khi bạn thứ 3 giữ nút Dùng (BUG-041-18, đang sửa).

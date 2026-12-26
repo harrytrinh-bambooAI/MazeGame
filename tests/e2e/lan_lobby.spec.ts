@@ -130,8 +130,8 @@ test('LAN: 3 bạn vào phòng (thẻ phòng + bàn phím số), sẵn sàng, b�
 
   await test.step('giữa sảnh: Kem đóng app → 📡 cho các bạn; mở lại → ↩ Về đội', async () => {
     await C.page.close();
-    await expect(A.page.getByTestId('member-status-2')).toHaveText('📡');
-    await expect(B.page.getByTestId('member-status-2')).toHaveText('📡');
+    await expect(A.page.getByTestId('member-status-2')).toHaveAttribute('aria-label', 'Mất sóng'); // icon 📡 thay bằng icons_ui/net (K-57)
+    await expect(B.page.getByTestId('member-status-2')).toHaveAttribute('aria-label', 'Mất sóng'); // icon 📡 thay bằng icons_ui/net (K-57)
     await shot(A, '5-away'); // bạn 📡 không chặn 🚀
     C.page = await C.ctx.newPage();
     await skipTutorials(C.page);
@@ -156,7 +156,9 @@ test('LAN: 3 bạn vào phòng (thẻ phòng + bàn phím số), sẵn sàng, b�
 
   const D = await newPlayer(browser, 'Khách', SIZES.d);
   await test.step('phòng đã bắt đầu biến mất khỏi danh sách; bạn thứ 4 nhập mã bị 🚫', async () => {
-    await expect(D.page.getByTestId(`room-card-${code}`)).toHaveCount(0);
+    // 0.4.2 (K-48/49/50): thẻ phòng đang chơi vẫn hiện, đánh dấu 🎮 (data-playing) và khoá khi đủ 3 chỗ — không còn biến mất.
+    await expect(D.page.getByTestId(`room-card-${code}`)).toHaveAttribute('data-playing', '1');
+    await expect(D.page.getByTestId(`room-card-${code}`)).toBeDisabled();
     await typeCode(D, code);
     await tap(D, 'key-ok');
     await expect(D.page.getByTestId('lobby-error')).toContainText('🚫'); // phòng đã khoá và đủ 3 chỗ (v4: phòng đang chơi còn chỗ thì vào ở dạng chờ, xem internet_party.spec.ts)

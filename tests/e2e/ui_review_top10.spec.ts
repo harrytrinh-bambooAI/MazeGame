@@ -242,7 +242,7 @@ for (const v of SIZES) {
       // BUG-041-10/17: lần vào Hành trình đầu (chưa mở sảnh) chip Chơi cùng đã xám
       const party = page.getByTestId('journey-party');
       await expect(party).toHaveAttribute('data-live', '0');
-      expect(await party.locator('.coop-icon').evaluate((e) => getComputedStyle(e).filter)).toContain('grayscale');
+      expect(await party.locator('.icon, .coop-icon').first().evaluate((e) => getComputedStyle(e).filter)).toContain('grayscale');
       await page.getByTestId('journey-diff-hard').tap();
       await expect(page.getByTestId('journey-diff-hard')).toHaveClass(/selected/);
       // tiêu đề đầu bảng không bị cắt; mọi nút ≥ 44; không cuộn; nằm trong vùng an toàn

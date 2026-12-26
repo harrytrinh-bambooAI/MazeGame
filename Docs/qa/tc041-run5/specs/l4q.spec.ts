@@ -40,7 +40,7 @@ test('L4q chìa', async ({ browser }) => {
   const B = await newPlayer(browser, 'Sữa', PHONE_L, { unlockAll: true, rm: true, ws: true });
   const C = await newPlayer(browser, 'Kem', PHONE, { unlockAll: true, ws: true });
   await makeRoom(A, [B, C]);
-  await tap(B, 'lobby-ready'); await tap(C, 'lobby-ready');
+  await tap(A, 'lobby-start'); // 0.4.2 chế độ đội trưởng (K-48): bỏ ✅ Sẵn sàng, host bấm 🚀
   for (const p of [A, B, C]) await waitForMaze(p.page);
   for (const p of [A, B, C]) await partyNet(p);
   await sleep(1500);
