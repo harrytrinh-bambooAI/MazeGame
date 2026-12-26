@@ -1,0 +1,16 @@
+node_modules
+.claude
+.git
+.vercel
+dist
+tests
+test-results*
+playwright-report
+coverage
+logs
+Docs
+Design
+Input
+Story
+art
+*.iml

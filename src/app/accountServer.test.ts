@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { LocalAccountStore } from './accountId';
-import { ApiError, HttpAccountApi, SyncedAccountStore, accountApiBase, type AccountApi } from './accountServer';
+import { ApiError, HttpAccountApi, SyncedAccountStore, accountApiBase, resolveAccountBase, type AccountApi } from './accountServer';
 
 const mem = () => {
   const m = new Map<string, string>();
@@ -14,6 +14,23 @@ describe('accountApiBase', () => {
     expect(accountApiBase('')).toBeNull();
     expect(accountApiBase('https://x')).toBeNull();
     expect(accountApiBase('rác')).toBeNull();
+  });
+});
+
+describe('resolveAccountBase (ACC-06)', () => {
+  const relay = 'wss://mca-relay.fly.dev/lan';
+  const at = (url: string) => new URL(url);
+  it('VITE_ACCOUNT_BASE thắng mọi thứ (bỏ dấu / cuối)', () => {
+    expect(resolveAccountBase({ account: 'https://api.x.dev/', relay }, at('https://me-cung.vercel.app/'))).toBe('https://api.x.dev');
+  });
+  it('https + host công khai → cùng domain', () => {
+    expect(resolveAccountBase({ relay }, at('https://me-cung-anh-sang.vercel.app/play'))).toBe('https://me-cung-anh-sang.vercel.app');
+  });
+  it('dev/LAN (localhost, IP, http, .local) → suy từ relay như cũ', () => {
+    for (const u of ['http://localhost:5199/', 'https://localhost/', 'http://192.168.1.5:5173/', 'https://192.168.1.5/', 'https://[::1]/', 'https://may-ba.local/', 'http://me-cung.vercel.app/'])
+      expect(resolveAccountBase({ relay }, at(u)), u).toBe('https://mca-relay.fly.dev');
+    expect(resolveAccountBase({}, at('http://localhost:5199/'))).toBeNull();
+    expect(resolveAccountBase({ relay })).toBe('https://mca-relay.fly.dev');
   });
 });
 

@@ -8,7 +8,7 @@ import { newRequestId } from '@/core/ids';
 import { nameProblem, type NewCharacterInput } from '@/domain/character/character';
 import { LocalPinVault, type PinVault } from './accountPin';
 import { LocalAccountStore, idFlowOn, type AccountStore } from './accountId';
-import { HttpAccountApi, SyncedAccountStore, accountApiBase } from './accountServer';
+import { HttpAccountApi, SyncedAccountStore, resolveAccountBase } from './accountServer';
 import { accountSummary, type AccountSummary } from '@/domain/character/account';
 import type { RewardResult, RewardSource } from '@/domain/commands/rewardCommands';
 import type { CharacterRecord } from '@/domain/records';
@@ -188,7 +188,7 @@ export class App {
   readonly accounts: AccountStore = this.makeAccounts();
   private makeAccounts(): AccountStore {
     const local = new LocalAccountStore({ get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) });
-    const base = idFlowOn() ? accountApiBase(import.meta.env.VITE_RELAY_URL) : null; // không có relay (hoặc e2e cũ): chỉ bản cục bộ
+    const base = idFlowOn() ? resolveAccountBase({ account: import.meta.env.VITE_ACCOUNT_BASE, relay: import.meta.env.VITE_RELAY_URL }, location) : null; // không có relay (hoặc e2e cũ): chỉ bản cục bộ
     if (!base) return local;
     return new SyncedAccountStore(local, new HttpAccountApi(base), {
       exportSave: async (charId) => {

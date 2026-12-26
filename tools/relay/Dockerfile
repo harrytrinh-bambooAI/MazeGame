@@ -1,12 +1,11 @@
 # Relay Internet. Ngữ cảnh build = gốc repo:  docker build -f tools/relay/Dockerfile .
+# Từ ACC-06 relay không còn lưu tài khoản trên ổ đĩa (API tài khoản chạy trên Vercel + Upstash): không volume, không root.
 FROM node:22-alpine
 WORKDIR /app
 COPY tools/relay/package.json tools/relay/package-lock.json ./
 RUN npm ci --omit=dev
-COPY tools/relay/*.mjs tools/relay/entrypoint.sh ./
-RUN apk add --no-cache su-exec && chmod +x entrypoint.sh
+COPY tools/relay/*.mjs ./
 ENV NODE_ENV=production PORT=8080 RELAY_MODE=internet
-# entrypoint.sh chạy root một bước (mkdir + chown volume /data) rồi hạ xuống user `node` bằng su-exec.
-ENV ACCOUNTS_DIR=/data/accounts
+USER node
 EXPOSE 8080
-ENTRYPOINT ["/app/entrypoint.sh"]
+CMD ["node", "relay-server.mjs"]

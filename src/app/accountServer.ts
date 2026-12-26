@@ -14,6 +14,25 @@ export function accountApiBase(relayUrl?: string): string | null {
   }
 }
 
+/** Host công khai (tên miền thật): không phải localhost, IP (v4/v6) hay .local → API chạy cùng domain (Vercel, ACC-06). */
+export function isPublicHost(hostname: string): boolean {
+  const h = hostname.toLowerCase();
+  if (!h || h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local')) return false;
+  if (h.includes(':') || /^\d{1,3}(\.\d{1,3}){3}$/.test(h)) return false;
+  return h.includes('.');
+}
+
+/**
+ * URL gốc API tài khoản (ACC-06): `VITE_ACCOUNT_BASE` nếu đặt; không thì trang https trên host công khai → cùng domain (`location.origin`);
+ * còn lại (dev / LAN) → suy từ `VITE_RELAY_URL` như cũ.
+ */
+export function resolveAccountBase(env: { account?: string; relay?: string }, loc?: { protocol: string; hostname: string; origin: string }): string | null {
+  const a = env.account?.trim().replace(/\/+$/, '');
+  if (a) return a;
+  if (loc && loc.protocol === 'https:' && isPublicHost(loc.hostname)) return loc.origin;
+  return accountApiBase(env.relay);
+}
+
 export class ApiError extends Error {
   constructor(public status: number, public code: string) {
     super(code);

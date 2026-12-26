@@ -1,11 +1,17 @@
-# API tài khoản User ID (relay Fly)
-Phiên bản: v1.01 · 2026-12-26 · (Dev BE) Justin · thẻ K-251226-60, K-251226-66 · quyết định ACC-02 / ACC-03 / ACC-04
+# API tài khoản User ID (Vercel Functions + Upstash Redis)
+Phiên bản: v1.02 · 2026-12-26 · (Dev BE) Justin · thẻ K-251226-68 · quyết định ACC-02 / ACC-03 / ACC-04 / ACC-06 / ACC-07
 
-Máy chủ: relay `https://mca-relay.fly.dev` (cùng tiến trình với WebSocket `/lan`). Mã nguồn: `tools/relay/accounts.mjs`, test: `tools/relay/accounts.test.ts`.
-Máy chủ chỉ giữ `{id, name, save, updatedAt, tokens}` mỗi tài khoản (`tokens` = tối đa 5 bản băm sha256 của token thiết bị, không giữ token gốc) (tệp `/data/accounts/<ID>.json`), không giữ IP hay dữ liệu khác.
+Máy chủ (ACC-06): Vercel Functions cùng địa chỉ với game, `api/accounts/index.mjs` (POST, OPTIONS) và `api/accounts/[id].mjs` (GET, PUT, OPTIONS), Node. Kho: Upstash Redis (Vercel Marketplace) qua REST. Lõi dùng chung: `tools/relay/accounts.mjs` (không biết kho) + `tools/relay/accounts-store.mjs` (kho tệp / bộ nhớ / Upstash). Relay Fly vẫn phục vụ cùng đường dẫn cho LAN/e2e: kho tệp khi có `ACCOUNTS_DIR`, không thì bộ nhớ; Fly KHÔNG còn volume. Test: `tools/relay/accounts.test.ts`, `tools/relay/accounts-store.test.ts`, `api/accounts/handler.test.ts`.
+Mỗi tài khoản chỉ giữ `{id, name, save, updatedAt, tokens}` (`tokens` = tối đa 5 bản băm sha256 của token thiết bị, không giữ token gốc); khoá đếm chống đoán dùng BĂM của IP (sha256 cắt 24 hex) có TTL, không lưu IP thô.
+
+## Biến môi trường (đặt trên Vercel, không commit)
+- Kho: `KV_REST_API_URL` + `KV_REST_API_TOKEN` (Marketplace tự đặt khi gắn Upstash) hoặc `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`. Thiếu → mọi yêu cầu trả `503 {"error":"store"}` (không sập). Kho lỗi lúc chạy cũng `503 store`.
+- Tuỳ chọn: `ALLOWED_ORIGINS` (phẩy; mặc định `https://me-cung-anh-sang.vercel.app`; luôn nhận thêm cùng host và localhost; không có `Origin` = nhận).
+- Trần chỉnh được để thử trên preview: `ACCOUNTS_MAX` (2 000), `ACCOUNTS_MAX_MB` (200), `ACCOUNTS_REG_PER_MIN` (10), `ACCOUNTS_REG_PER_HOUR` (200).
+- Không runtime nào cần khai trong `vercel.json` (`functions.runtime` chỉ nhận tên gói runtime cộng phiên bản; `nodejs22.x` không hợp lệ): thư mục `api/` tự chạy Node mặc định của Vercel.
 
 ## Quy ước chung
-- Mọi yêu cầu phải có `Origin` thuộc `ALLOWED_ORIGINS` (Vercel); lạ hoặc thiếu → `403 {"error":"forbidden"}`. CORS: trả `Access-Control-Allow-Origin` đúng Origin; có preflight `OPTIONS` (204). Header cần gửi: `Content-Type: application/json`.
+- `Origin` phải thuộc danh sách cho phép (cùng domain, `ALLOWED_ORIGINS`, localhost); lạ → `403 {"error":"forbidden"}` (Vercel nhận yêu cầu không có `Origin`, relay Fly internet thì thiếu cũng 403). CORS: trả `Access-Control-Allow-Origin` đúng Origin; có preflight `OPTIONS` (204). Header cần gửi: `Content-Type: application/json`.
 - ID: `^[A-Z]\d{4}$` (chữ đầu tên bỏ dấu, viết hoa; không có chữ → `B`; vd "Đào" → `D0417`). Gõ thường vẫn được (máy chủ đổi hoa).
 - `updatedAt`: số, mili giây epoch (đồng hồ máy bé). Bản có `updatedAt` lớn hơn thắng; bằng hoặc nhỏ hơn thì không ghi đè. Máy chủ KẸP `updatedAt ≤ giờ máy chủ + 5 phút` (POST và PUT); giá trị trả về là giá trị đã kẹp.
 - Token thiết bị (ACC-04): `POST` và `GET` đúng ID đều trả `token` (32 ký tự hex, 128 bit). `PUT` bắt buộc header `Authorization: Bearer <token>` của đúng ID đó; thiếu/sai → `404 not_found` (trung tính) và tính một lần sai cho IP. Mỗi ID giữ tối đa 5 token gần nhất (cấp token thứ 6 thì thu hồi token cũ nhất). Nhập ID ở máy mới: `GET` cấp token mới (vẫn "chỉ cần ID là vào"). App lưu token cạnh ID; mất token thì `GET` lại.
@@ -23,24 +29,26 @@ Máy chủ chỉ giữ `{id, name, save, updatedAt, tokens}` mỗi tài khoản 
 Đồng bộ gợi ý cho app: mở app → `GET` (nhận token, lưu lại), so `updatedAt` với bản cục bộ, bản nào mới thì thắng (cục bộ mới hơn thì `PUT`); khi lưu thì `PUT` (bỏ qua nếu offline, thử lại sau). Nhân vật đang có trên máy: `POST` kèm `save` + `updatedAt` của nó, nhận ID rồi hiện cho bé.
 
 ## Chống đoán ID và trần tài nguyên (ACC-04)
-- Khoá theo IP (`Fly-Client-IP`), IPv6 gộp theo /64: 10 lần sai trong 60 giây (ID không có/sai mẫu/token sai, cho GET và PUT) → khoá 5 phút, mọi GET/PUT từ IP (hoặc /64) đó trả `429 try_later` (kể cả ID đúng). Lỗi luôn trung tính.
+- Khoá theo IP (Vercel: `x-forwarded-for` phần tử đầu, rồi `x-real-ip`; Fly: `Fly-Client-IP`), IPv6 gộp theo /64: 10 lần sai trong 60 giây (ID không có/sai mẫu/token sai, cho GET và PUT) → khoá 5 phút, mọi GET/PUT từ IP (hoặc /64) đó trả `429 try_later` (kể cả ID đúng). Lỗi luôn trung tính.
 - Toàn cục: từ 100 lượt sai/phút (mọi IP cộng lại) trở lên thì mọi GET/PUT trả `429 try_later` cho đến khi tụt dưới 100 trong cửa sổ 60 giây (làm chậm kẻ quét bằng nhiều IP; app thử lại sau).
-- Trần toàn cục, vượt thì `POST` trả `503 {"error":"full"}` (PUT làm phình dung lượng quá trần cũng 503): 2 000 tài khoản · 500 MB tổng · 200 đăng ký/giờ. App coi `full` như mất mạng (chơi tiếp bằng hồ sơ cục bộ, thử đăng ký lại sau).
-- Bộ đếm nằm trong bộ nhớ, mất khi khởi động lại; không ghi IP ra đĩa. Ghi tệp: tệp tạm + `fsync` + `rename` + `fsync` thư mục. `PUT` đọc lại bản hiện có sau khi nhận thân yêu cầu rồi so `updatedAt` (không chen ngang được).
-- Container chạy user `node` (entrypoint chạy root đúng một bước `chown` volume rồi `su-exec node`).
+- Trần toàn cục, vượt thì `POST` trả `503 {"error":"full"}` (PUT làm phình dung lượng quá trần cũng 503): 2 000 tài khoản · 200 MB tổng (tổng byte JSON đã lưu, ACC-07) · 200 đăng ký/giờ. App coi `full` như mất mạng (chơi tiếp bằng hồ sơ cục bộ, thử đăng ký lại sau).
+- Mọi bộ đếm (sai theo IP, khoá, toàn cục, đăng ký/phút/giờ) đi qua kho nên đúng giữa nhiều instance serverless; đếm theo cửa sổ cố định có TTL (INCR + PEXPIRE NX). Tạo ID mới bằng `SET NX` nguyên tử nên không cấp trùng. Số tài khoản và tổng byte là bộ đếm Redis (`INCR`/`INCRBY`), xấp xỉ khi lỗi giữa chừng.
+- Giới hạn đã biết: `PUT` và `GET` (cấp token) cùng ghi cả bản ghi, hai yêu cầu đồng thời trên một ID có thể làm mất một bản ghi cuối cùng (rất hiếm; app thử lại). Kho tệp (relay) ghi tệp tạm + `fsync` + `rename`.
 - Chưa làm (cần PD của PO): bỏ `name` khỏi GET/lưu (A-6); PIN (ACC-03).
 
-## Lệnh Harry tự chạy (Jarvis và Justin KHÔNG chạy fly)
+## Lệnh Harry tự chạy (Jarvis và Justin KHÔNG chạy fly / vercel)
 ```
 cd /Users/harry/IdeaProjects/MazeGame
-fly volumes create mca_data --region sin --size 1 -a mca-relay     # 1 GB, một lần
-fly deploy --ha=false -a mca-relay                                  # fly.toml đã có [mounts] mca_data -> /data
-fly machines list -a mca-relay                                      # phải đúng 1 máy (volume gắn một máy)
-curl -s -X POST https://mca-relay.fly.dev/api/accounts -H 'Origin: https://me-cung-anh-sang.vercel.app' -H 'Content-Type: application/json' -d '{"name":"Kem"}'   # ra {"id":"K....."}
-fly ssh console -a mca-relay -C 'ls /data/accounts'                 # thấy K....json
+# 1) Vercel: Storage > Marketplace > Upstash Redis, gắn vào dự án (tự đặt KV_REST_API_URL / KV_REST_API_TOKEN); rồi deploy lại.
+# 2) Fly (chỉ relay phòng; không còn `fly volumes create`, không còn [mounts]):
+fly deploy --ha=false -a mca-relay
+fly machines list -a mca-relay                                      # phải đúng 1 máy (phòng nằm trong bộ nhớ)
+# 3) Kiểm tài khoản trên Vercel:
+curl -s -X POST https://me-cung-anh-sang.vercel.app/api/accounts -H 'Content-Type: application/json' -d '{"name":"Kem"}'   # ra {"id":"K....."}
 ```
-Sao lưu: `fly volumes snapshots list -a mca-relay` (Fly tự chụp hằng ngày). Chạy cục bộ: `ACCOUNTS_DIR=/tmp/acc ALLOWED_ORIGINS=http://localhost:4173 npm run relay`. Lưu ý: `tools/relay/entrypoint.sh` chạy root một bước (chown `/data/accounts`) rồi hạ xuống user `node`.
+Volume `mca_data` cũ (nếu đã tạo) không còn dùng: tài khoản trên đó không tự chuyển sang Redis; xoá bằng `fly volumes delete` khi Harry chắc chắn. Chạy relay cục bộ có tài khoản trên đĩa: `ACCOUNTS_DIR=/tmp/acc ALLOWED_ORIGINS=http://localhost:4173 npm run relay`.
 
 ## Lịch sử
+- v1.02 · 2026-12-26 · ACC-06/07: chuyển sang Vercel Functions + Upstash Redis (lõi tách kho, 3 kho), env, bỏ volume/`[mounts]`/entrypoint root, trần dung lượng 200 MB, khoá IP băm có TTL, trần chỉnh bằng env, bỏ `functions.runtime` khỏi vercel.json · Justin (K-251226-68)
 - v1.00 · 2026-12-26 · tạo mới: hợp đồng API, chống đoán ID, lệnh deploy · Justin
 - v1.01 · 2026-12-26 · ACC-04: token thiết bị (POST/GET cấp, PUT bắt buộc), kẹp updatedAt +5 phút, `serverNow`, khoá /64 + toàn cục, trần 2 000 tài khoản / 500 MB / 200 đăng ký/giờ (503 full), PUT không chen ngang, fsync, chạy user node · Justin (K-251226-66)

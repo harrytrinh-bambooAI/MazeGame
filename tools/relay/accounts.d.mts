@@ -1,13 +1,15 @@
 export const MAX_SAVE_BYTES: number;
 export function ipKey(ip: string): string;
 export function idLetter(name: string): string;
+import type { AccountStore } from './accounts-store.mjs';
 export function createAccountApi(o: {
-  dir: string;
+  store?: AccountStore;
+  dir?: string;
   now?: () => number;
   maxBytes?: number;
   allowedOrigins?: string[];
   clientIp: (req: any) => string;
-  originAllowed: (origin: unknown) => boolean;
+  originAllowed: (origin: unknown, req?: any) => boolean;
   guessFails?: number;
   guessWindowMs?: number;
   guessLockMs?: number;

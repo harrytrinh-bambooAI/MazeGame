@@ -1,14 +1,11 @@
 #!/usr/bin/env node
 // Relay Internet (Fly.io): chỉ WebSocket /lan + GET /healthz. Không phục vụ tệp tĩnh, không chạy game, không lưu gì, không ghi địa chỉ/mã/tin.
 // Cấu hình bằng biến môi trường: PORT (8080), HOST (0.0.0.0), ALLOWED_ORIGINS (phân tách dấu phẩy; bắt buộc khi NODE_ENV=production),
-// ACCOUNTS_DIR (mặc định /data/accounts), CODE_LEN, LOCK_FAILS, LOCK_MS, IDLE_MS, ROOM_MAX_MS, CODE_COOLDOWN_MS, MAX_ROOMS, FLY_MACHINE_ID. Xem Docs/platform/INTERNET-PLAY.md §1.
+// ACCOUNTS_DIR (không đặt = tài khoản trong bộ nhớ), CODE_LEN, LOCK_FAILS, LOCK_MS, IDLE_MS, ROOM_MAX_MS, CODE_COOLDOWN_MS, MAX_ROOMS, FLY_MACHINE_ID. Xem Docs/platform/INTERNET-PLAY.md §1.
 // Chạy cục bộ: npm run relay   (hoặc: PORT=5246 ALLOWED_ORIGINS=http://localhost:4173 npm run relay)
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { createRelayCore } from './core.mjs';
 import { createAccountApi } from './accounts.mjs';
 
@@ -20,8 +17,8 @@ export async function startRelayServer(options = {}) {
   const { port: listenPort = 8080, host = '0.0.0.0', maxPayload = 16 * 1024, machineId = process.env.FLY_MACHINE_ID ?? '', accountsDir, accountOpts = {}, ...coreOpts } = options;
   const core = createRelayCore({ ...coreOpts, mode: 'internet' });
 
-  // Thư mục tài khoản: tham số `accountsDir` (Fly: /data/accounts); không đặt = thư mục tạm (test/chạy cục bộ).
-  const accounts = createAccountApi({ dir: accountsDir ?? mkdtempSync(join(tmpdir(), 'mca-accounts-')), originAllowed: core.originAllowed, clientIp: core.clientIp, allowedOrigins: [], ...accountOpts });
+  // Thư mục tài khoản: tham số `accountsDir` (Fly: /data/accounts); không đặt = bộ nhớ (ACC-06: bản Internet nay chạy trên Vercel + Upstash).
+  const accounts = createAccountApi({ dir: accountsDir, originAllowed: core.originAllowed, clientIp: core.clientIp, allowedOrigins: [], ...accountOpts });
 
   const server = createServer(async (req, res) => {
     let path = '';
@@ -113,7 +110,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       roomMaxMs: num('ROOM_MAX_MS'),
       codeCooldownMs: num('CODE_COOLDOWN_MS'),
       maxRooms: num('MAX_ROOMS'),
-      accountsDir: process.env.ACCOUNTS_DIR || '/data/accounts',
+      accountsDir: process.env.ACCOUNTS_DIR || undefined,
     });
   } catch (e) {
     console.error(e?.code === 'EADDRINUSE' ? `Cổng ${port} đang bận — đặt PORT khác.` : String(e));

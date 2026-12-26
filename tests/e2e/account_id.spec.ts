@@ -221,3 +221,26 @@ test('ACC-ID · đồng bộ: A thêm vàng, B (đã có nhân vật) mở lại
     relay.kill();
   }
 });
+
+// ACC-06: trang https trên tên miền thật (giả bằng route) → app gọi /api CÙNG domain, không cần relay.
+test('ACC-ID · host công khai: đăng ký gọi /api cùng domain, hiện ID máy chủ cấp', async ({ page }) => {
+  const ORIGIN = 'https://mca-test.example.com';
+  const local = `http://localhost:${process.env['PW_PORT'] ?? 5199}`;
+  const apiCalls: string[] = [];
+  await page.route(`${ORIGIN}/**`, async (route) => {
+    const u = new globalThis.URL(route.request().url());
+    if (u.pathname.startsWith('/api/')) {
+      apiCalls.push(`${route.request().method()} ${u.pathname}`);
+      const body = route.request().method() === 'POST' ? { id: 'K4821', name: 'Kem', updatedAt: 1, token: 't' } : { error: 'not_found' };
+      return route.fulfill({ status: route.request().method() === 'POST' ? 201 : 404, contentType: 'application/json', body: JSON.stringify(body) });
+    }
+    return route.fulfill({ response: await route.fetch({ url: local + u.pathname + u.search }) });
+  });
+  await skipTutorials(page);
+  await page.goto(`${ORIGIN}/?res=1&id`);
+  await expect(page.getByTestId('register-name')).toBeFocused();
+  await page.keyboard.type('Kem');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('user-id')).toHaveText('K4821');
+  expect(apiCalls).toContain('POST /api/accounts');
+});
