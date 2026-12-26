@@ -606,3 +606,8 @@ Thuần trang trí — không chỉ số, không chuỗi ngày, không bảng x�
 - Xong: 4c2e1b2 (Justin K-68 kho Redis + api/accounts, Brian K-69 app /api cùng domain + vercel.json + `npm run deploy:vercel`, Helen K-70 TC-ACC v1.00 76 TC), 34143a5 (Ben REVIEW-ACC-VERCEL-01: 1 Cao/4 Trung/4 Thấp), 22e5e40 (sửa hết 9 mục). Kiểm: tsc 0, boundaries OK, vitest 2162/0 fail, e2e account_id 4 pass/2 skip, build OK.
 - Chờ Harry: H-17 gắn Upstash Redis vào project Vercel; H-15 duyệt phát hành 0.4.2; H-11 deploy relay Fly (không cần ổ đĩa nữa).
 - Bước tiếp: sau H-17 → `npm run deploy:vercel` (từ gốc repo, KHÔNG deploy dist) → thử đăng ký ID trên bản thật; Anna chạy TC-ACC High.
+
+## 2026-12-26 19:5x · Database tài khoản chạy thật (DB-01)
+- Redis dùng chung `sos-gm2-kv` (Harry gắn vào project), khoá tiền tố `mcas_` (a89159b). Sửa deploy: `.vercelignore` neo gốc (dòng `Story` từng loại nhầm `src/domain/story`), plugin offline không che lỗi build gốc.
+- Deploy prod me-cung-anh-sang.vercel.app OK. Thử API thật: GET ID lạ → 404 (kho chạy, không 503), POST đăng ký → 201 cấp ID `T3114` (tên "Thử", tài khoản thử của Jarvis), GET kèm token → đúng tên + save; trang chủ 200.
+- Còn: H-15 duyệt phát hành 0.4.2; H-11 Harry `fly deploy` relay (không ổ đĩa); Anna chạy TC-ACC High trên bản thật.

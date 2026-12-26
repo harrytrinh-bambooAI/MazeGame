@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { appendFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
@@ -15,6 +15,7 @@ function offlinePlugin(): Plugin {
       outDir = c.build.outDir;
     },
     closeBundle() {
+      if (!existsSync(outDir)) return; // build lỗi trước khi ghi dist: đừng che lỗi gốc
       const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
       const files = walk(outDir)
         .map((f) => relative(outDir, f).split('\\').join('/'))

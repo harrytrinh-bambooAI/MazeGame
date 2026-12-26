@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🩹 Sửa lỗi deploy Vercel: danh sách bỏ qua loại nhầm thư mục cốt truyện của game; bước tạo bộ nhớ offline không còn che lỗi build gốc.
 - 🗄️ Kho tài khoản dùng chung Redis có sẵn (miễn phí), mọi khoá của game bắt đầu bằng `mcas_` nên không đụng dữ liệu dự án khác.
 - 🛡️ Máy chủ tài khoản: lưu save và token không còn đè nhau khi hai máy cùng vào, bộ chặn đoán ID không còn chặn người có chìa đúng, relay Fly không còn mở API tài khoản (Justin, K-251226-72).
 - 🩹 Máy cũ không còn lưu nhầm yêu cầu tài khoản (/api) trong bộ nhớ offline; sửa theo review của Ben (Brian, K-251226-73).
