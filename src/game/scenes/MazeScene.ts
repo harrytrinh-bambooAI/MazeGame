@@ -804,7 +804,7 @@ export class MazeScene extends Phaser.Scene {
         // Chơi chung: EXP/rơi đồ chỉ cho các bé được ghi công (còn đứng gần + bé hạ); mỗi máy tự nhận phần của mình (khóa chống nhận trùng giữ nguyên).
         if (!this.credited(ev.credit)) break;
         void app
-          .claim({ kind: 'enemy', key: this.key(ev.spawnId), enemyId: ev.enemyId, level: ev.level, elite: ev.elite })
+          .claim({ kind: 'enemy', key: this.key(ev.spawnId), enemyId: ev.enemyId, level: ev.level, elite: ev.elite, ...(ev.rewardPct !== undefined ? { rewardPct: ev.rewardPct } : {}), ...(ev.noLoot ? { noLoot: true } : {}) })
           .then((r) => {
             if (!r || r.duplicate) return;
             fx.number(ev.x, ev.y - 24, `+${r.exp} EXP`, '#9BFF3C');

@@ -346,7 +346,7 @@ export class Render3dRun {
         break;
       case 'enemyDefeated':
         fx.burst(ev.x, ev.y, PAL.lime, 18, 5);
-        void app.claim({ kind: 'enemy', key: this.key(ev.spawnId), enemyId: ev.enemyId, level: ev.level, elite: ev.elite }).then((r) => {
+        void app.claim({ kind: 'enemy', key: this.key(ev.spawnId), enemyId: ev.enemyId, level: ev.level, elite: ev.elite, ...(ev.rewardPct !== undefined ? { rewardPct: ev.rewardPct } : {}), ...(ev.noLoot ? { noLoot: true } : {}) }).then((r) => {
           if (!r || r.duplicate) return;
           fx.number(ev.x, ev.y - 24, `+${r.exp} EXP`, '#9BFF3C');
           if (r.gold) {
