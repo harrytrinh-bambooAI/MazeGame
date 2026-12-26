@@ -1321,6 +1321,8 @@ export class App {
   async bossDefeated(src: { bossId: string; key: string; regionId: string; level: number; difficulty?: 'hard' | 'very_hard' }): Promise<RewardResult | null> {
     const r = await this.claim({ kind: 'boss', ...src });
     const charId = this.store.get().charId;
+    // EXP-CAP-01: bị giới hạn EXP → toast nhỏ + icon gợi ý đi đánh boss (chưa có câu giọng sẵn nên chỉ icon).
+    if (!out.value.duplicate && out.value.expCapped) this.toast('EXP +1 🔼👑', 'info');
     // US-M4X-02: cổng vùng kế chỉ mở khi bé tới lối thoát và rời mê cung (completeLevel → region.leave).
     if (r?.pendingRegion) {
       this.runGates.push(r.pendingRegion);

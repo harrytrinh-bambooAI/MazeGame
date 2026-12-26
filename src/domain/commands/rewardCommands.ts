@@ -75,7 +75,12 @@ export interface RewardResult {
   summary: RewardSummary;
   /** US-M4X-02: vùng kế đang chờ mở — mở vĩnh viễn khi tới lối thoát + xác nhận rời (lệnh `region.leave`). */
   pendingRegion?: string;
+  /** EXP-CAP-01: cấp bé cao hơn quái / cận trên vùng → EXP chỉ còn +1 (UI hiện toast "EXP +1 🔼👑"). */
+  expCapped?: 'enemy' | 'region';
 }
+
+/** EXP-CAP-01: mức EXP khi bé cấp cao hơn nguồn thưởng. */
+export const EXP_CAPPED = 1;
 
 const EMPTY_SUMMARY: RewardSummary = { picked: 0, kept: 0, autoSold: 0, gold: 0, text: '' };
 
@@ -111,6 +116,8 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
   /** Quà nhiệm vụ cốt truyện: nguồn QUEST, vào thẳng balo, không qua tự bán (bible 7.2 / 15.4). */
   const questEquip: ItemSpec[] = [];
   let pendingRegion: string | undefined;
+  let expCapped: 'enemy' | 'region' | undefined;
+  const heroLevel = view.character.level;
   const stacks: Record<string, number> = {};
   if (src.kind === 'enemy') {
     const def = content.enemies.get(src.enemyId);
@@ -131,6 +138,11 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
       gold = Math.round(gold * pct);
     }
     if (src.noLoot) lootKind = null;
+    // EXP-CAP-01: bé cấp CAO HƠN cấp quái → hạ quái chỉ +1 EXP (xét theo từng bé; không đụng sim).
+    if (heroLevel > level && exp > EXP_CAPPED) {
+      exp = EXP_CAPPED;
+      expCapped = 'enemy';
+    }
   } else if (src.kind === 'chest') {
     const region = content.regionById.get(src.regionId);
     if (!region?.levelRange) return fail('BAD_REQUEST', `Vùng lạ: ${src.regionId}`);
@@ -143,6 +155,11 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
       exp = Math.round(exp * content.loot.treasure.expMultiplier);
       gold = Math.round(gold * content.loot.treasure.goldMultiplier);
     }
+    // EXP-CAP-01: bé cấp cao hơn cận trên của vùng → EXP qua rương của màn chỉ +1.
+    if (heroLevel > region.levelRange[1] && exp > EXP_CAPPED) {
+      exp = EXP_CAPPED;
+      expCapped = 'region';
+    }
   } else if (src.kind === 'quest') {
     const t = content.quests.templates.find((q) => q.id === src.templateId);
     const diff = content.quests.difficulties.find((d) => d.id === src.difficulty);
@@ -154,6 +171,11 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     gold = Math.round(r.goldShare * floor10((r.gold.a + r.gold.b * level + r.gold.c * level * level) * diff.goldMul));
     exp = level >= content.progression.maxLevel ? 0 : Math.round(r.expShare * floor10(r.expRate * expToNext(content.progression, level) * diff.rewardMul));
     lootKind = 'treasure';
+    // EXP-CAP-01: bé cấp cao hơn cận trên của vùng → EXP qua nhiệm vụ của màn chỉ +1.
+    if (heroLevel > region.levelRange[1] && exp > EXP_CAPPED) {
+      exp = EXP_CAPPED;
+      expCapped = 'region';
+    }
     // Mẫu có thưởng "sách" (RQ02/03/06/09/14): trang sách kỹ năng theo độ khó.
     const pg = r.pages && r.pages.templates.includes(t.id) ? (r.pages.byDifficulty[diff.id] ?? 0) : 0;
     if (pg > 0) stacks['page:skill'] = (stacks['page:skill'] ?? 0) + pg;
@@ -308,5 +330,6 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     stacks: stackList,
     summary,
     pendingRegion,
+    ...(expCapped ? { expCapped } : {}),
   });
 };

@@ -2,6 +2,7 @@
 // `state` là JSON do game định nghĩa (vị trí, cửa/công tắc/rương đã mở, ô đã khám phá, đồng hồ…).
 // Đọc lại: GameService.view(charId).mazes.get(mazeKey).
 import { ChangeSet } from './changeset';
+import { bossFlag } from '../craft/craft';
 import { fail, type BaseCommand, type CommandHandler } from './types';
 
 /** Giới hạn kích thước state (ký tự JSON) — tránh lỗi ghi vô hạn [cân bằng]. */
@@ -73,7 +74,12 @@ export const regionLeave: CommandHandler<RegionLeaveCommand, { unlocked: string[
   if (cmd.confirm) {
     for (const f of pending) {
       const id = f.slice(REGION_GATE_PREFIX.length);
-      if (!cs.character.unlockedRegions.includes(id) && !unlocked.includes(id)) unlocked.push(id);
+      if (cs.character.unlockedRegions.includes(id) || unlocked.includes(id)) continue;
+      // EXP-CAP-01: mở vùng BẮT BUỘC đã thắng boss vùng liền trước (cờ cổng đơn lẻ không đủ).
+      const next = ctx.content.regionById.get(id);
+      const prev = next ? ctx.content.regions.find((r) => r.index === next.index - 1) : undefined;
+      if (prev?.bossId && !cs.character.flags[bossFlag(prev.bossId)]) continue;
+      unlocked.push(id);
     }
     if (unlocked.length > 0) cs.patchCharacter({ unlockedRegions: [...cs.character.unlockedRegions, ...unlocked] });
   }
