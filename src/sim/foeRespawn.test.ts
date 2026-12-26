@@ -17,7 +17,7 @@ const MAP = ['#'.repeat(40), ROW('..P'), ROW('.............W.W.W.W.W.W.W.W.W.W..
 
 function build(opts: { foeRespawn?: boolean; seed?: string; n?: number } = {}) {
   const level = parseAsciiLevel('t', 'forest', 1, MAP);
-  return new World(level, content, { seed: opts.seed ?? 's', party: seats(opts.n ?? 2), foeRespawn: opts.foeRespawn });
+  return new World(level, content, { seed: opts.seed ?? 's', party: seats(opts.n ?? 1), foeRespawn: opts.foeRespawn });
 }
 const normal = (w: World) => w.level.spawns.filter((s) => s.kind === 'enemy');
 const alive = (w: World) => w.enemies.filter((e) => e.alive && !e.spawnId.includes(':m'));
@@ -104,7 +104,7 @@ describe('quái tự hồi · cờ bật', () => {
   });
 
   it('mọi quái mới cách MỌI bé ≥ 8 ô (kể cả bé ngã); không chỗ xa thì chờ rồi hồi khi bé đi xa (TC-24-2)', () => {
-    const w = build({ foeRespawn: true });
+    const w = build({ foeRespawn: true, n: 2 });
     killAllBut(w, 0);
     // Bé 0 đứng gần quái ở x≈14 (cách 3 ô), bé 1 ngã gần x≈20.
     const put = (i: number, x: number, y: number) => {
@@ -205,18 +205,18 @@ describe('quái tự hồi · cờ bật', () => {
     };
     expect(play()).toBe(play());
   });
-  it('trần: tối đa FOE_RESPAWN.totalMax (60) quái hồi mỗi ván, hết thì thôi (PARTY-MAP-06 · S-1)', () => {
+  it('trần: tối đa 60 (n=1, partyScale.foeRespawnTotalMax) quái hồi mỗi ván, hết thì thôi (PARTY-MAP-06 · S-1)', () => {
     const w = build({ foeRespawn: true });
     for (let r = 0; r < 20; r++) {
       killAllBut(w, 0);
       run(w, 31_000);
     }
     const spawned = (w as unknown as { respawnTotal: number }).respawnTotal;
-    expect(spawned).toBe(FOE_RESPAWN.totalMax);
+    expect(spawned).toBe(content.combat.partyScale['1'].foeRespawnTotalMax);
     killAllBut(w, 0);
     run(w, 100_000);
     expect(alive(w).filter((e) => e.spawnId.includes(':r')).length).toBe(0);
-    expect((w as unknown as { respawnTotal: number }).respawnTotal).toBe(FOE_RESPAWN.totalMax);
+    expect((w as unknown as { respawnTotal: number }).respawnTotal).toBe(content.combat.partyScale['1'].foeRespawnTotalMax);
   });
 
   it('dọn: quái hồi đã chết rời mảng enemies, mảng không phình; uid không dùng lại; đổi chủ không dùng lại khoá :r<k>', () => {

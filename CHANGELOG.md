@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 👾 Chơi chung đông quái hơn theo số bạn: 2 bé ×2, 3 bé ×3 số quái và tốc độ quái hồi; máu quái ×2/×3, đòn quái ×1,3/×1,5; boss máu ×3/×4,5; trần 140/180 quái mỗi màn để máy không giật; chơi một mình không đổi (Sven, K-75).
 - ✖ Mọi hộp thoại chính có nút [X] góc trên (cuối màn, Tạm dừng, hướng dẫn, cốt truyện, Hành trình, Balo, đua, chọn quà boss, ID/PIN, bàn phím mã sảnh…); hộp thoại cuối màn bấm là hiện ⏳ + khoá nút, lỗi thì báo, kẹt quá 8 s thì báo và mở lại nút; menu Tạm dừng có nút 🔄 Tải lại (Hank, K-78).
 - 🔄 Nút Tải lại trò chơi luôn có ở màn chính, Hành trình và Cài đặt: lưu trước rồi tải lại; đang chơi thì hỏi "Tải lại? Con sẽ rời ván" (Mason, K-80).
 - 🔼 Cấp cao hơn quái hoặc vượt cấp màn thì hạ quái / làm nhiệm vụ chỉ được +1 EXP (hiện "EXP +1 🔼👑" gợi ý đi đánh boss); boss vẫn EXP đầy đủ, và mở vùng mới bắt buộc đã thắng boss vùng trước (Charlie, K-83).

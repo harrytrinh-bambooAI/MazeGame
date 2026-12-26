@@ -290,6 +290,9 @@ export const PartyScaleRow = z.object({
   helpCooldownMs: z.number().int().min(0),
   tauntMul: z.number().min(1),
   stickyMs: z.number().int().min(0),
+  // --- quái hồi (PARTY-SCALE-02): nhịp nhanh ×rate (1 = nhịp gốc 30 s), trần tổng quái hồi mỗi ván
+  foeRespawnRateMul: z.number().positive(),
+  foeRespawnTotalMax: z.number().int().positive(),
 });
 export type PartyScaleRowDef = z.infer<typeof PartyScaleRow>;
 

@@ -178,8 +178,8 @@ export interface WorldOptions {
   foeRespawn?: boolean;
 }
 
-/** Quái tự hồi: ngưỡng còn sống (≤ 20 % số ban đầu), nhịp (ms), cách mọi bé (ô), trần mỗi lượt, tỉ lệ thưởng. */
-export const FOE_RESPAWN = { alivePct: 0.2, everyMs: 30000, minTiles: 8, perBatch: 6, rewardPct: 0.5, totalMax: 60 } as const;
+/** Quái tự hồi: ngưỡng còn sống (≤ 20 % số ban đầu), nhịp (ms), cách mọi bé (ô), trần mỗi lượt, tỉ lệ thưởng. Nhịp và trần tổng theo `partyScale` (foeRespawnRateMul/TotalMax). */
+export const FOE_RESPAWN = { alivePct: 0.2, everyMs: 30000, minTiles: 8, perBatch: 6, rewardPct: 0.5 } as const;
 /** `spawnId` quái hồi = `<chỗ gốc>:r<k>`. */
 export const isRespawnId = (id: string) => /:r\d+$/.test(id);
 
@@ -296,6 +296,7 @@ export class World {
     if (!seats[0]?.stats) throw new Error('World: thiếu heroStats / party');
     this.partyN = seats.length;
     this.scale = partyScaleRow(content.combat, this.partyN);
+    this.respawnNextAt = this.respawnEveryMs();
     const start = center(heroSpawn);
     this.heroes = seats.map((seat, i) => {
       const hh = new Hero(i === 0 ? start : this.seatStart(start, i), seat.stats, content.combat);
@@ -1270,8 +1271,8 @@ export class World {
   readonly foeRespawn: boolean;
   private readonly respawnSlots: Spawn[] = [];
   private readonly respawnCount = new Map<string, number>();
-  private respawnNextAt: number = FOE_RESPAWN.everyMs;
-  /** Tổng quái đã hồi cả ván (trần `FOE_RESPAWN.totalMax`) và uid cao nhất từng cấp (không dùng lại uid của quái đã dọn). */
+  private respawnNextAt = 0;
+  /** Tổng quái đã hồi cả ván (trần `scale.foeRespawnTotalMax`) và uid cao nhất từng cấp (không dùng lại uid của quái đã dọn). */
   private respawnTotal = 0;
   private uidFloor = 0;
   /** Dọn quái hồi đã chết khỏi mảng, giữ lại con có k cao nhất mỗi chỗ để `restoreSpawnerCounts` dựng lại bộ đếm (khoá thưởng không bị dùng lại). */
@@ -1303,12 +1304,16 @@ export class World {
     const pre = `${s.id}:r`;
     return this.enemies.some((e) => e.alive && (e.spawnId === s.id || e.spawnId.startsWith(pre)));
   }
+  /** Nhịp hồi (ms) theo số người: nhịp gốc / foeRespawnRateMul. */
+  private respawnEveryMs() {
+    return Math.round(FOE_RESPAWN.everyMs / this.scale.foeRespawnRateMul);
+  }
   private updateFoeRespawn() {
     if (!this.foeRespawn || this.respawnSlots.length === 0 || this.tick % 30 !== 0) return;
     // Không hồi lúc đang đánh boss (boss đã thức, còn sống); boss còn ngủ thì vẫn hồi.
     if (this.time < this.respawnNextAt || (this.boss?.alive && this.boss.state !== 'dormant')) return;
     this.pruneDeadRespawns();
-    if (this.respawnTotal >= FOE_RESPAWN.totalMax) return; // hết trần: thôi hồi
+    if (this.respawnTotal >= this.scale.foeRespawnTotalMax) return; // hết trần: thôi hồi
     const dead = this.respawnSlots.filter((s) => !this.slotAlive(s));
     if ((this.respawnSlots.length - dead.length) / this.respawnSlots.length > FOE_RESPAWN.alivePct) return;
     const far = FOE_RESPAWN.minTiles * TILE;
@@ -1322,7 +1327,7 @@ export class World {
       const j = Math.floor(this.rng.next() * (i + 1));
       [ok[i], ok[j]] = [ok[j]!, ok[i]!];
     }
-    for (const s of ok.slice(0, Math.min(FOE_RESPAWN.perBatch, FOE_RESPAWN.totalMax - this.respawnTotal))) {
+    for (const s of ok.slice(0, Math.min(FOE_RESPAWN.perBatch, this.scale.foeRespawnTotalMax - this.respawnTotal))) {
       const def = this.content.enemies.get(s.enemyId ?? '');
       if (!def) continue;
       const k = this.respawnCount.get(s.id) ?? 0;
@@ -1333,7 +1338,7 @@ export class World {
       e.applyParty(this.scale);
       this.enemies.push(e);
     }
-    this.respawnNextAt = this.time + FOE_RESPAWN.everyMs;
+    this.respawnNextAt = this.time + this.respawnEveryMs();
   }
   private updateWaves() {
     if (this.waveSpawns.length === 0) return;
@@ -1386,7 +1391,7 @@ export class World {
       if (m) this.respawnCount.set(m[1]!, Math.max(this.respawnCount.get(m[1]!) ?? 0, Number(m[2]) + 1));
     }
     this.respawnTotal = [...this.respawnCount.values()].reduce((a, b) => a + b, 0);
-    this.respawnNextAt = this.time + FOE_RESPAWN.everyMs;
+    this.respawnNextAt = this.time + this.respawnEveryMs();
   }
   private updateSpawners() {
     if (this.tick % 30 !== 0) return;

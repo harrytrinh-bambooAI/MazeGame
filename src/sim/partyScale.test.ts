@@ -144,7 +144,7 @@ describe('partyScale · áp dụng lúc dựng màn', () => {
     }
   });
 
-  it('số quái tăng theo n nhưng dưới ×n (đo trung bình 20 hạt giống)', () => {
+  it('số quái tăng theo n ≈ ×n (PARTY-SCALE-02; đo trung bình 20 hạt giống)', () => {
     const avg = (n: 1 | 2 | 3) => {
       let t = 0;
       for (const r of REGIONS) for (let i = 0; i < 20; i++) t += generateMaze({ id: 'c', regionId: r, seed: `avg-${r}-${i}`, level: LV[r]!, params: REGION_MAZE_PARAMS[r]!, party: n === 1 ? undefined : ps[String(n) as '2' | '3'] }).metrics.enemies;
@@ -155,7 +155,9 @@ describe('partyScale · áp dụng lúc dựng màn', () => {
     const a3 = avg(3);
     expect(a2).toBeGreaterThan(a1);
     expect(a3).toBeGreaterThan(a2);
-    expect(a3 / a1).toBeLessThan(3);
+    expect(a2 / a1).toBeGreaterThan(1.6); // PARTY-SCALE-02: ×2 (trần 140 có thể cắt vùng sâu)
+    expect(a3 / a1).toBeGreaterThan(2.2); // ×3 (trần 180)
+    expect(a3 / a1).toBeLessThan(3.6); // + groupSizeAdd 1 ở n=3
   });
 });
 
