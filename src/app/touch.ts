@@ -17,7 +17,19 @@ export function deviceHasTouch(): boolean {
   }
 }
 
+let padOn = false;
+/** Tay cầm đang cắm (PAD-01): ẩn nút cảm ứng (trừ khi người chơi chọn "Tắt" — vốn đã ẩn). */
+export function setPadActive(on: boolean) {
+  if (on === padOn) return;
+  padOn = on;
+  for (const f of listeners) f();
+}
+export function padActive(): boolean {
+  return padOn;
+}
+
 export function touchActive(setting: TouchSetting | undefined): boolean {
+  if (padOn) return false;
   if (setting === 'on') return true;
   if (setting === 'off') return false;
   return deviceHasTouch();

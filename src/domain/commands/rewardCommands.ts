@@ -23,7 +23,7 @@ import { fail, type BaseCommand, type CommandHandler } from './types';
 
 export type RewardSource =
   /** elite: quái tinh anh do nhiệm vụ "Săn thủ lĩnh" đặt (thưởng & loot bậc tinh anh). */
-  | { kind: 'enemy'; key: string; enemyId: string; level: number; elite?: boolean }
+  | { kind: 'enemy'; key: string; enemyId: string; level: number; elite?: boolean; /** Quái hồi (`:r<k>`, PARTY-MAP-01): chỉ nhận tỉ lệ này (0..1) của EXP/vàng. */ rewardPct?: number; /** Quái hồi: không rơi đồ/rương, không đếm Sổ Quái/nhiệm vụ. */ noLoot?: boolean }
   /** Hoàn thành nhiệm vụ phụ trong mê cung (Input 11.3): thưởng theo mẫu × độ khó; rương nhiệm vụ = bảng kho báu. */
   | { kind: 'quest'; key: string; templateId: string; difficulty: QuestDifficulty; regionId: string; level: number }
   /** tier 'treasure' = rương nhiệm vụ/kho báu lớn (bảng 13.2). */
@@ -124,6 +124,13 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
       exp = Math.round(exp * content.loot.elite.expMultiplier);
       gold = Math.round(gold * content.loot.elite.goldMultiplier);
     }
+    // Quái hồi: giảm theo rewardPct (kẹp 0..1, không tin client để nhân > 100 %).
+    if (src.rewardPct !== undefined) {
+      const pct = Math.min(1, Math.max(0, Number.isFinite(src.rewardPct) ? src.rewardPct : 1));
+      exp = Math.round(exp * pct);
+      gold = Math.round(gold * pct);
+    }
+    if (src.noLoot) lootKind = null;
   } else if (src.kind === 'chest') {
     const region = content.regionById.get(src.regionId);
     if (!region?.levelRange) return fail('BAD_REQUEST', `Vùng lạ: ${src.regionId}`);
@@ -225,7 +232,7 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
 
   cs.markGranted(src.key);
   // Đợt 3A (thuần trang trí): đếm quái cho Sổ Quái; chiến công cho pet đang đi cùng. Không đổi thưởng.
-  if (src.kind === 'enemy') {
+  if (src.kind === 'enemy' && !src.noLoot) {
     const def = content.enemies.get(src.enemyId);
     cs.patchCharacter(killPatch(cs.character, src.enemyId, !!src.elite || def?.role === 'elite'));
   }

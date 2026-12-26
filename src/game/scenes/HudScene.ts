@@ -7,6 +7,7 @@
 import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
+import { attackPopupInfo, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
@@ -14,7 +15,8 @@ import { mapSpecials, paintMapPixels } from '../view/minimapPixels';
 import { quickObjective, raceKindOf } from '@/domain/race';
 import { goalIcons, questChips, questSummary } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
-import { touchActive, onTouchDetected } from '@/app/touch';
+import { touchActive, onTouchDetected, padActive } from '@/app/touch';
+import { PAD_LABEL } from '@/domain/input/gamepadMap';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { frameSource } from '../assets/AssetLoader';
 import { TouchControls, type Rect, type SlotView } from '../input/TouchControls';
@@ -145,7 +147,8 @@ export class HudScene extends Phaser.Scene {
   private miniLeft = false;
   /** Chơi chung: thanh bạn đồng đội dưới khung trạng thái + biểu tượng mất sóng. */
   private team?: { g: Phaser.GameObjects.Graphics; glyph: Phaser.GameObjects.Text[]; flag: Phaser.GameObjects.Text[]; seats: number[] };
-  private netText?: Phaser.GameObjects.Text;
+  private netText?: Phaser.GameObjects.Image;
+  private lanternImg?: Phaser.GameObjects.Image;
   private partyDots: Phaser.GameObjects.Arc[] = [];
   /** Chiều cao thanh bạn (đơn vị HUD); 0 khi chơi một mình → bố cục y hệt cũ. */
   private stripH = 0;
@@ -172,8 +175,8 @@ export class HudScene extends Phaser.Scene {
       .setResolution(RES * this.K);
   }
 
-  private icon(x: number, y: number, frame: string, size = 28) {
-    const src = frameSource(this, 'icons_core', frame);
+  private icon(x: number, y: number, frame: string, size = 28, atlas = 'icons_core') {
+    const src = frameSource(this, atlas, frame);
     const img = src ? this.add.image(x, y, src.key, src.frame) : this.add.image(x, y, 'ph_dot');
     return img.setDisplaySize(size, size);
   }
@@ -338,6 +341,7 @@ export class HudScene extends Phaser.Scene {
     this.clockIcon = this.add.graphics();
     this.clockText = this.text(this.compact ? ox + 40 : W - R - 280, T + 84, 15, '#C9C6E0');
     this.lanternText = this.text(0, T + 84, 15, '#FFD27F');
+    this.lanternImg = this.icon(0, T + 84, 'lantern', 16, 'icons_ui').setVisible(false);
     this.buildMinimap();
     if (this.maze.world.boss) {
       this.bossBar = {
@@ -354,6 +358,7 @@ export class HudScene extends Phaser.Scene {
     this.skillK = this.skillSlot(W - R - 60, H - B - 70, 'K', 'Cấp 3', false);
     this.skillL = this.skillSlot(W - R - 150, H - B - 150, 'L', 'Cấp 40', false);
     this.skillSp = this.skillSlot(W - R - 60, H - B - 150, '␣', 'Cấp 50', false);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => hideSkillPopup());
     this.cdGfx = this.add.graphics();
 
     this.perfText = this.add
@@ -386,7 +391,7 @@ export class HudScene extends Phaser.Scene {
       this.team.glyph.push(this.add.text(0, 0, '', { fontSize: '17px' }).setOrigin(0.5).setResolution(RES * this.K));
       this.team.flag.push(this.add.text(0, 0, '', { fontSize: '17px' }).setOrigin(0.5).setResolution(RES * this.K));
     }
-    this.netText = this.add.text(this.cx, this.H * 0.3, '📡', { fontSize: '44px' }).setOrigin(0.5).setResolution(RES * this.K).setVisible(false).setDepth(50);
+    this.netText = this.icon(this.cx, this.H * 0.3, 'net', 44, 'icons_ui').setVisible(false).setDepth(50); // ICON-01 #18
   }
 
   /** Hiệu ứng nhặt cả đội (AC-PARTY-21-3): chip "icon nghề của bé nhặt + icon vật" bay về ô HUD; giảm chuyển động thì đứng yên. Không chữ. */
@@ -436,8 +441,12 @@ export class HudScene extends Phaser.Scene {
     }
     const net = this.maze.netState();
     // Chờ chủ phòng (ẩn trang / iOS đóng băng): ⏸👑 thay cho 📡 — icon, không chữ.
-    const netGlyph = net === 'wait' ? '⏸👑' : '📡';
-    if (this.netText && this.netText.text !== netGlyph) this.netText.setText(netGlyph);
+    const netGlyph = net === 'wait' ? 'crown' : 'net';
+    if (this.netText && this.netText.getData('glyph') !== netGlyph) {
+      const src = frameSource(this, 'icons_ui', netGlyph);
+      if (src) this.netText.setTexture(src.key, src.frame);
+      this.netText.setData('glyph', netGlyph);
+    }
     this.netText?.setVisible(net !== 'ok');
     this.netText?.setData('net', net);
     // Nút Giúp: sáng khi có bạn trong tầm thiếu máu + còn bình + hết hồi chiêu; xám kèm biểu tượng lý do.
@@ -605,6 +614,10 @@ export class HudScene extends Phaser.Scene {
         // Ô kỹ năng của HUD nhường chỗ cho nút cảm ứng (nút cảm ứng tự hiện icon + hồi chiêu).
         for (const o of [this.skillJ, this.skillK, this.skillL, this.skillSp, this.cdGfx]) o.setVisible(!enabled);
       }
+      // PAD-01: có tay cầm → nhãn ô kỹ năng đổi sang ✕ ○ □ △.
+      const padOn = padActive();
+      const labels = padOn ? [PAD_LABEL.J, PAD_LABEL.K, PAD_LABEL.L, PAD_LABEL.SPACE] : ['J', 'K', 'L', '␣'];
+      [this.skillJ, this.skillK, this.skillL, this.skillSp].forEach((c, i) => (c.list[1] as Phaser.GameObjects.Text).setText(labels[i]!));
     };
     refresh();
     const unsub = [this.app.store.subscribe(refresh), onTouchDetected(refresh)];
@@ -627,6 +640,7 @@ export class HudScene extends Phaser.Scene {
   /** Tạo lớp nút cảm ứng sớm (trước bản đồ nhỏ) để HUD biết chỗ các nút. */
   private createTouch() {
     const input = this.maze.input2;
+    input.onLantern = () => this.quickLantern(); // L1 trên tay cầm (PAD-01)
     const host = document.getElementById('touch') ?? document.body;
     const st = this.app.store.get().settings;
     this.touchUi = new TouchControls(
@@ -641,6 +655,7 @@ export class HudScene extends Phaser.Scene {
         onObjective: () => this.toggleObjective(),
         onHelp: () => this.maze.useHelp(),
         onLantern: () => this.quickLantern(),
+        skillInfo: (k) => this.popupInfo(k),
       },
       host,
     );
@@ -696,7 +711,7 @@ export class HudScene extends Phaser.Scene {
     const dot = this.add.circle(0, 0, Math.max(3, scale), 0xffffff).setStrokeStyle(2, 0x14122b);
     this.mini = { tex, key, img, bg, data: tex.context.createImageData(gw, gh), scale, version: -1, dot, flash, drawn: 0 };
     // US-MAZE-05: icon bản đồ ở góc (cả khung bản đồ nhỏ ≥ 44 px là nút mở).
-    this.add.text(x - 4, y - 4, '🗺', { fontFamily: FONT, fontSize: '16px' }).setOrigin(0).setAlpha(0.9);
+    this.icon(x + 4, y + 4, 'map', 16, 'icons_ui').setAlpha(0.9); // ICON-01 #16
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => tex.destroy());
   }
 
@@ -851,12 +866,15 @@ export class HudScene extends Phaser.Scene {
     const h = w.hero;
     if (!w.lanternActive(h)) {
       if (this.lanternText.text) this.lanternText.setText('');
+      this.lanternImg?.setVisible(false);
       return;
     }
     const s = Math.ceil((h.visionBonusUntil - w.time) / 1000);
-    this.lanternText.setText(`🏮 ${s}s`);
+    this.lanternText.setText(`${s}s`);
     const x = this.clockText.text ? this.clockText.x + this.clockText.width + 12 : this.clockText.x - 28;
-    this.lanternText.setPosition(x, this.clockText.y);
+    // ICON-01 #17: icon đèn 16 px (ảnh) + số giây (chữ)
+    this.lanternText.setPosition(x + 20, this.clockText.y);
+    this.lanternImg?.setPosition(x + 8, this.clockText.y + this.lanternText.height / 2).setVisible(true);
   }
 
   /** Huy hiệu đèn lồng đang hiện (QA/e2e). */
@@ -871,7 +889,8 @@ export class HudScene extends Phaser.Scene {
     const g = this.cdGfx.clear();
     const now = this.maze.world.time;
     const tv = this.touchUi;
-    if (tv) tv.setSlot('J', { label: jLabel[h.weapon] ?? 'Đánh', icon: null, cd: 0, dim: false, locked: false });
+    if (tv) tv.setSlot('J', { label: jLabel[h.weapon] ?? 'Đánh', icon: tv ? this.iconFrame(`atk_${h.weapon}`) : null, cd: 0, dim: false, locked: false });
+    this.setSlotIcon(this.skillJ, `atk_${h.weapon}`);
     const slots: [Phaser.GameObjects.Container, 'K' | 'L' | 'SPACE', string][] = [
       [this.skillK, 'K', 'Cấp 3'],
       [this.skillL, 'L', 'Cấp 40'],
@@ -923,7 +942,36 @@ export class HudScene extends Phaser.Scene {
     const l = this.text(0, 40, 12, '#C9C6E0').setText(label).setOrigin(0.5);
     const c = this.add.container(x, y, [bg, k, l]);
     c.setAlpha(enabled ? 1 : 0.45);
+    // Máy tính: rê chuột lên ô chiêu ~0,4 s → pop-up mô tả (DES-SKILL-01); rời chuột → ẩn ngay.
+    const skey = key === '␣' ? 'SPACE' : (key as 'J' | 'K' | 'L');
+    let timer = 0;
+    c.setSize(64, 64).setInteractive();
+    c.on('pointerover', (p: Phaser.Input.Pointer) => {
+      if (p.wasTouch) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const info = this.popupInfo(skey);
+        if (info) showSkillPopup(info, { kind: 'above', rect: this.toCss(c.x - 32, c.y - 32, 64, 64) });
+      }, HOVER_MS);
+    });
+    c.on('pointerout', () => {
+      window.clearTimeout(timer);
+      hideSkillPopupGrace();
+    });
     return c;
+  }
+
+  /** Nội dung pop-up chiêu của ô J/K/L/Space theo trạng thái hiện tại (đủ mana, hồi chiêu, khoá). */
+  private popupInfo(key: 'J' | 'K' | 'L' | 'SPACE'): PopupInfo | null {
+    const w = this.maze.world;
+    if (!w) return null;
+    const h = w.hero;
+    const cls = this.app.character?.classId;
+    if (key === 'J') return attackPopupInfo(this.app.content, h.weapon, cls);
+    const sk = h.skills[key];
+    if (!sk) return cls ? lockedPopupInfo(this.app.content, key, cls, key === 'K' ? 3 : key === 'L' ? 40 : 50) : null;
+    const frame = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : sk.id;
+    return skillPopupInfo(sk, { frame, manaLow: h.mana < h.skillCost(sk), cdLeftMs: (h.cooldownUntil[key] ?? 0) - w.time });
   }
 
   /** Icon kỹ năng (atlas icons_skills, tên khung = id kỹ năng) trong ô; thiếu khung → giữ chữ phím ở giữa như cũ. */

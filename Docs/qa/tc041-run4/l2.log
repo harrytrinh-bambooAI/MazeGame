@@ -1,0 +1,149 @@
+
+Running 6 tests using 1 worker
+
+[Pass] INFO-L2 · bản đồ có trong sảnh: forest,crystal_mine,mist_swamp,gear_citadel,sun_moon_castle; dùng forest/crystal_mine/mist_swamp
+[Pass*] TC-PARTY-22-5-3·ghi chú · 🔀 thấy ở seat 1,2 (host không tự 🔀 chính mình; 3 bản đồ khác nhau)
+[Pass] TC-PARTY-22-5-3 · không đếm trong 4,5 s, không ai vào ván; 🔀 hiện ở seat 1,2 trên máy A
+[Pass] TC-PARTY-22-4-3 · bỏ sẵn sàng khi đếm "2" → đếm dừng, không ai vào ván (4 s); sẵn sàng lại → đếm lại từ 3
+[Pass] TC-PARTY-22-5-1+22-4-2 · A,B vào ván 2 bé (heroes=2,2); C ở lại sảnh, thấy 🔀 ở seat 2
+[Pass] TC-PARTY-22-1-3·ván chung · ván chung 2 bé: bảng Tạm dừng không có nút Chơi cùng (0); đua: xem P22; cảnh truyện/kết: N/A (không có Tạm dừng)
+[Pass] TC-PARTY-21-6-3 · đội 2 bé (n=2): A nhặt 1 chìa → cả 2 máy chìa đội = 1/1 (không nhân theo 2)
+[Pass] TC-PARTY-22-4-2 · phòng 2 bé cùng bản đồ sẵn sàng → đếm 3-2-1 → vào ván chung 2 bé (heroes=2 trên cả A,B)
+[Pass] TC-PARTY-22-5-4 · C đổi sang forest giữa ván: ở lại sảnh, ⏳ (lobby-waiting); ván A,B vẫn chạy (+5316 ms), heroes=2
+[FULL] TC-PARTY-22-6-1 expect(locator).toBeVisible() failed
+
+Locator: getByTestId('lobby-waiting')
+Expected: visible
+Timeout: 20000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" getByTestId('lobby-waiting') with timeout 20000ms
+  - waiting for getByTestId('lobby-waiting')
+
+[Fail] TC-PARTY-22-6-1 · expect(locator).toBeVisible() failed  Locator: getByTestId('lobby-waiting') Expected: visible
+[FULL] TC-PARTY-23-1-2 locator.tap: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid^="trade-open-"]').first()
+    - locator resolved to <button data-nav="true" class="lb-trade" data-testid="trade-open-1" aria-label="Đổi đồ với Sữa">…</button>
+  - attempting tap action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="tut-side">…</div> from <div class="overlay center tutorial-veil">…</div> subtree intercepts pointer events
+    - retrying tap action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="tut-side">…</div> from <div class="overlay center tutorial-veil">…</div> subtree intercepts pointer events
+    - retrying tap action
+      - waiting 100ms
+    20 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div class="tut-side">…</div> from <div class="overlay center tutorial-veil">…</div> subtree intercepts pointer events
+     - retrying tap action
+       - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+
+[Fail] TC-PARTY-23-1-2 · locator.tap: Timeout 20000ms exceeded. Call log:   - waiting for locator('[data-testid^="trade-open-"]').first()     - locator resolved to <button data-nav="true" class="lb-trade" data-te
+[FULL] TC-PARTY-22-6-2 locator.tap: Timeout 20000ms exceeded.
+Call log:
+  - waiting for getByTestId('lobby-region-forest')
+    - locator resolved to <button data-nav="true" class="lb-btn icon" title="Rừng Đom Đóm" aria-label="Rừng Đom Đóm" data-testid="lobby-region-forest">🗺</button>
+  - attempting tap action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="overlay center tutorial-veil">…</div> intercepts pointer events
+    - retrying tap action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="overlay center tutorial-veil">…</div> intercepts pointer events
+    - retrying tap action
+      - waiting 100ms
+    20 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div class="overlay center tutorial-veil">…</div> intercepts pointer events
+     - retrying tap action
+       - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+
+[Fail] TC-PARTY-22-6-2 · locator.tap: Timeout 20000ms exceeded. Call log:   - waiting for getByTestId('lobby-region-forest')     - locator resolved to <button data-nav="true" class="lb-btn icon" title="Rừng Đom Đ
+  ✓  1 [chromium] › Docs/qa/tc041-run4/specs/l2.spec.ts:17:1 › L2 chọn bản đồ trong sảnh (2.0m)
+[Pass] INFO-22-5-2 · C đổi bản đồ 69 ms sau khi đếm hiện; 🔀 còn 1; C vào ván=false; ván có 2 bé
+[FULL] TC-PARTY-22-5-2 C vào cùng ván (đổi bản đồ sau 69 ms, 🔀 còn 1, ván 2 bé)
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+[Fail] TC-PARTY-22-5-2 · C vào cùng ván (đổi bản đồ sau 69 ms, 🔀 còn 1, ván 2 bé)  expect(received).toBe(expected) // Object.is equality 
+  ✓  2 [chromium] › Docs/qa/tc041-run4/specs/l2b.spec.ts:9:1 › L2b đổi bản đồ trong lúc đếm (21.5s)
+  -  3 [chromium] › Docs/qa/tc041-run4/specs/l2c.spec.ts:15:6 › L2c 22-6-1 bé tới sau
+[Pass] INFO-22-6-2 màn Bơ · ["touch-controls","touch-joystick","touch-map","touch-objective","touch-j","touch-k","touch-l","touch-space","touch-e","touch-potion","touch-help","touch-lantern","touch-pause","touch-bag","touch-hint
+[Pass] INFO-22-6-2 màn Kem · ["lobby","lobby-leave","conn-status","conn-ping","lobby-kind","lobby-switch","lobby-team","lobby-guide","lobby-hidename","lobby-stripe","lobby-code","members","member-0","member-map-0","member-status-
+[FULL] TC-PARTY-22-6-2 locator.tap: Timeout 20000ms exceeded.
+Call log:
+  - waiting for getByTestId('lobby-region-forest')
+    - locator resolved to <button data-nav="true" class="lb-btn icon" title="Rừng Đom Đóm" aria-label="Rừng Đom Đóm" data-testid="lobby-region-forest">🗺</button>
+  - attempting tap action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="overlay center tutorial-veil">…</div> intercepts pointer events
+    - retrying tap action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="overlay center tutorial-veil">…</div> intercepts pointer events
+    - retrying tap action
+      - waiting 100ms
+    22 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div class="overlay center tutorial-veil">…</div> intercepts pointer events
+     - retrying tap action
+       - waiting 500ms
+
+[Fail] TC-PARTY-22-6-2 · locator.tap: Timeout 20000ms exceeded. Call log:   - waiting for getByTestId('lobby-region-forest')     - locator resolved to <button data-nav="true" class="lb-btn icon" title="Rừng Đom Đ
+  ✓  4 [chromium] › Docs/qa/tc041-run4/specs/l2c.spec.ts:41:1 › L2c 22-6-2 ván kế + 22-5-2 (37.4s)
+[FULL] TC-PARTY-22-5-2·C đã sẵn sàng C đã bấm sẵn sàng, đổi sang bản đồ của nhóm sau 63 ms khi đang đếm: ván 2 bé, 🔀 còn 0
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+[Fail] TC-PARTY-22-5-2·C đã sẵn sàng · C đã bấm sẵn sàng, đổi sang bản đồ của nhóm sau 63 ms khi đang đếm: ván 2 bé, 🔀 còn 0  expect(received).toBe(expected) // Object.is equality 
+  ✓  5 [chromium] › Docs/qa/tc041-run4/specs/l2c.spec.ts:73:3 › L2c 22-5-2 C đã sẵn sàng (21.3s)
+[FULL] TC-PARTY-22-5-2·C chưa sẵn sàng C chưa bấm sẵn sàng, đổi sang bản đồ của nhóm sau 256 ms khi đang đếm: ván 2 bé, 🔀 còn 0
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+[Fail] TC-PARTY-22-5-2·C chưa sẵn sàng · C chưa bấm sẵn sàng, đổi sang bản đồ của nhóm sau 256 ms khi đang đếm: ván 2 bé, 🔀 còn 0  expect(received).toBe(expected) // Object.is equality
+  ✓  6 [chromium] › Docs/qa/tc041-run4/specs/l2c.spec.ts:73:3 › L2c 22-5-2 C chưa sẵn sàng (21.7s)
+
+  1 skipped
+  5 passed (3.7m)

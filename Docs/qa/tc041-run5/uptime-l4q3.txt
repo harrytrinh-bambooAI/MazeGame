@@ -1,0 +1,3 @@
+start
+14:16  up 23 days, 15:36, 1 user, load averages: 12.33 18.13 25.97
+14:18  up 23 days, 15:38, 1 user, load averages: 17.29 17.24 24.52

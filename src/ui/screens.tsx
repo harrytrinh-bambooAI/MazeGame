@@ -5,14 +5,19 @@ import type { CharacterRecord, Gender } from '@/domain/records';
 import { nameKey } from '@/domain/character/character';
 import { titleOf } from '@/domain/character/collection';
 import { BaseScreen } from './base';
-import { CoopIcon, Icon } from './icons';
+import { CoopIcon, Icon, itemIconFrame } from './icons';
+import type { ItemRecord } from '@/domain/records';
 import { isShortRun } from '@/domain/race';
 import { SettingsScreen } from './settings';
 import { AtlasSprite } from './atlasSprite';
 import './uiShared.css';
+import { UpdateChip } from './updateChip';
+import { partyOpenStore } from '@/app/swUpdate';
 import { CheatConsole } from './cheats';
 import { DebugChip } from './debug';
 import { StationScreen } from './station';
+import { IdLogin, IdReveal } from './accountId';
+import { idFlowOn } from '@/app/accountId';
 import { TUTORIALS } from '@/app/tutorials';
 import { CoachOverlay, CoachTools } from './coach';
 import { SpeakButton, useAutoRead } from './readAloud';
@@ -79,6 +84,7 @@ export function Root({ app }: { app: App }) {
       <PackRevealOverlay app={app} />
       <EndingOverlay app={app} />
       <SaveBanner app={app} />
+      <UpdateChip app={app} />
       <IosInstallSheet />
       {splash && <Splash app={app} />}
     </>
@@ -100,6 +106,10 @@ function hasSavedSeat(): boolean {
 function LobbyHost({ app, onClose, region, onBackToMaze }: { app: App; onClose: () => void; region?: string; onBackToMaze?: () => void }) {
   const [mod, setMod] = useState<typeof import('./lobby') | null>(null);
   useEffect(() => {
+    partyOpenStore.set({ open: true }); // đang ở sảnh: ẩn nút 🔄 (tải lại sẽ rớt phòng)
+    return () => partyOpenStore.set({ open: false });
+  }, []);
+  useEffect(() => {
     let live = true;
     void import('./lobby').then((m) => live && setMod(m));
     return () => {
@@ -113,13 +123,25 @@ function Title({ app }: { app: App }) {
   const characters = useStore(app.store, (s) => s.characters);
   const [creating, setCreating] = useState(false);
   const [lobby, setLobby] = useState(() => new URLSearchParams(location.search).has('lobby'));
+  const [fresh, setFresh] = useState<CharacterRecord | null>(null); // vừa đăng ký: hiện User ID cho bé nhớ (ACC-02)
+  if (fresh) return <IdReveal app={app} character={fresh} onContinue={() => (setFresh(null), void app.play(fresh.id))} />;
   if (lobby && characters.length) return <LobbyHost app={app} onClose={() => setLobby(false)} />;
-  if (creating || characters.length === 0) return <CreateCharacter app={app} onBack={characters.length ? () => setCreating(false) : undefined} />;
+  if (creating || characters.length === 0) return <CreateCharacter app={app} onCreated={setFresh} onBack={characters.length ? () => setCreating(false) : undefined} />;
   return <CharacterList app={app} characters={characters} onNew={() => setCreating(true)} onLobby={() => setLobby(true)} />;
 }
 
 function CharacterList({ app, characters, onNew, onLobby }: { app: App; characters: CharacterRecord[]; onNew: () => void; onLobby: () => void }) {
-  return <CharacterPicker app={app} characters={characters} onNew={onNew} onLobby={onLobby} onPick={(c) => (enterAppMode(), void app.enterVillage(c.id))} />;
+  const [reveal, setReveal] = useState<CharacterRecord | null>(null); // lần đầu có ID: hiện cho bé nhớ (ACC-02)
+  const [byId, setById] = useState(false);
+  const enter = (c: CharacterRecord) => (enterAppMode(), void app.enterVillage(c.id));
+  if (reveal) return <IdReveal app={app} character={reveal} onContinue={() => (setReveal(null), enter(reveal))} />;
+  if (byId) return <IdLogin app={app} onBack={() => setById(false)} onOk={(id) => { const c = characters.find((x) => x.id === id); setById(false); if (c) enter(c); }} />;
+  const pick = (c: CharacterRecord) => {
+    if (!idFlowOn()) return enter(c);
+    enterAppMode();
+    void app.accounts.ensure(c.id, c.name).then(() => app.accounts.wasShown(c.id)).then((seen) => (seen ? enter(c) : setReveal(c)));
+  };
+  return <CharacterPicker app={app} characters={characters} onNew={onNew} onLobby={onLobby} onPick={pick} onId={idFlowOn() ? () => setById(true) : undefined} />;
 }
 
 function JourneysOverlay({ app }: { app: App }) {
@@ -285,7 +307,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
   // R19-1 (top 10 #7): thẻ màn có ảnh vùng + huy hiệu loại; chữ 1 dòng, nút chỉ ▶. aria-label giữ nghĩa đầy đủ (chữ hiển thị đã rút gọn).
   const thumb = (icon: string, locked = false) => (
     <span class="jcard-thumb" aria-hidden="true" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}ui/regions/${region.id}.webp)` }}>
-      {locked && <i class="jcard-lock">🔒</i>}
+      {locked && <i class="jcard-lock"><Icon atlas="icons_ui" frame="lock" size={20} /></i>}
       <i class="jcard-type">{icon}</i>
     </span>
   );
@@ -295,7 +317,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
         {thumb('⏯')}
         <span class="grow">
           <b>Tiếp tục</b>
-          <small>💾 Chỗ an toàn</small>
+          <small><Icon atlas="icons_ui" frame="save" size={18} /> Chỗ an toàn</small>
         </span>
         <span class="go" aria-hidden="true">▶</span>
       </button>
@@ -310,14 +332,14 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
             <h2 class="journeys-title" aria-label={`Hành trình của ${character.name}`} title={character.name}>🧭</h2>
             <div class="journeys-tabs" role="tablist">
               <button role="tab" aria-selected={jtab === 'go'} class={`chip ${jtab === 'go' ? 'selected' : ''}`} data-nav data-testid="journeys-tab-go" onClick={() => setJtab('go')}>
-                🗺 Mê cung
+                <Icon atlas="icons_ui" frame="map" size={22} /> Mê cung
               </button>
               <button role="tab" aria-selected={jtab === 'story'} class={`chip ${jtab === 'story' ? 'selected' : ''}`} data-nav data-testid="journeys-tab-story" onClick={() => setJtab('story')}>
-                📜 Cốt truyện
+                <Icon atlas="icons_ui" frame="story" size={22} /> Cốt truyện
               </button>
             </div>
             <button class="btn" data-nav data-testid="open-base" aria-label="Căn cứ, Balo, Cửa hàng, Xưởng" onClick={() => void app.openBase(character.id)}>
-              🎒 Căn cứ
+              <Icon atlas="icons_ui" frame="base" size={22} /> Căn cứ
             </button>
             <button class="btn ghost" data-nav aria-label="Quay lại" onClick={onBack}>
               ◀
@@ -511,7 +533,7 @@ function StoryPanel({ app, character, regionId }: { app: App; character: Charact
               {q.guide ?? q.steps.slice(0, 2).join(' · ')} · +{q.exp.toLocaleString('vi-VN')} EXP · +{q.gold.toLocaleString('vi-VN')} vàng
             </small>
           </span>
-          <span class="go">{status === 'available' ? 'Nhận ▶' : '🔒'}</span>
+          <span class="go">{status === 'available' ? 'Nhận ▶' : <Icon atlas="icons_ui" frame="lock" size={20} />}</span>
         </button>
       ))}
     </div>
@@ -544,12 +566,14 @@ function CharacterPicker({
   onNew,
   onLobby,
   onPick,
+  onId,
 }: {
   app: App;
   characters: CharacterRecord[];
   onNew: () => void;
   onLobby: () => void;
   onPick: (c: CharacterRecord) => void;
+  onId?: () => void;
 }) {
   const ref = useKeyboardNav();
   const accounts = useStore(app.store, (s) => s.accounts);
@@ -610,7 +634,7 @@ function CharacterPicker({
                     <span title="Tổng thời gian chơi">⏱ {fmtPlay(a.playMs)}</span>
                     <span class="ai-x" title="Lần chơi gần nhất">🕘 {fmtAgo(a.lastPlayedAt)}</span>
                     <span class="save-point" data-testid="save-point" title="Điểm lưu: chơi tiếp sẽ bắt đầu từ đây">
-                      💾 {a.savePoint.kind === 'maze' ? `Mê cung dở: ${a.savePoint.place}${phone ? '' : ' (vào lại ở trạm sạc gần nhất)'}` : `Ở ${a.savePoint.place}`}
+                      <Icon atlas="icons_ui" frame="save" size={18} /> {a.savePoint.kind === 'maze' ? `Mê cung dở: ${a.savePoint.place}${phone ? '' : ' (vào lại ở trạm sạc gần nhất)'}` : `Ở ${a.savePoint.place}`}
                     </span>
                     {c.flags['cheated'] && <span class="muted">· đã dùng cheat</span>}
                   </div>
@@ -629,8 +653,13 @@ function CharacterPicker({
           <button class={`btn ${hasSavedSeat() ? 'primary' : 'ghost'}`} data-nav data-testid="open-lobby" aria-label="Chơi cùng bạn" onClick={onLobby}>
             {hasSavedSeat() ? <>↩ <CoopIcon size={28} /> Về đội</> : <><CoopIcon size={28} /> Chơi cùng</>}
           </button>
+          {onId && (
+            <button class="btn ghost" data-nav data-testid="login-by-id" aria-label="Vào bằng ID" onClick={onId}>
+              🆔
+            </button>
+          )}
           <button class="btn ghost grow" data-nav onClick={() => app.openSettings()}>
-            Cài đặt
+            <Icon atlas="icons_ui" frame="settings" size={24} /> Cài đặt
           </button>
           <InstallButton />
         </div>
@@ -697,7 +726,7 @@ const HERO_PRESET: Record<string, { name: string; gender: Gender }> = {
 };
 
 /** Đăng ký người chơi mới: chỉ cần tên (không mật khẩu), kiểm trùng ngay khi gõ. Nghề & giới tính có mặc định. */
-function CreateCharacter({ app, onBack }: { app: App; onBack?: () => void }) {
+function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => void; onCreated?: (c: CharacterRecord) => void }) {
   const [classId, setClassId] = useState<ClassId>('guardian');
   const [gender, setGender] = useState<Gender>('male');
   const [name, setName] = useState('');
@@ -706,20 +735,26 @@ function CreateCharacter({ app, onBack }: { app: App; onBack?: () => void }) {
   const [error, setError] = useState('');
   const back = useCallback(() => onBack?.(), [onBack]);
   const ref = useKeyboardNav(onBack ? back : undefined);
+  const [byId, setById] = useState(false);
   const problem = app.nameProblem(name);
-  const start = async () => {
-    setTouched(true);
-    if (busy || problem) return;
+  const create = async () => {
     enterAppMode(); // ngay trong sự kiện chạm/phím: toàn màn hình + khóa ngang (trình duyệt trên máy cảm ứng)
     setBusy(true);
     try {
       const c = await app.createCharacter({ name, classId, gender });
+      if (idFlowOn()) return onCreated?.(c); // Title hiện ID (CreateCharacter bị gỡ khi danh sách có người đầu tiên)
       await app.play(c.id);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       setBusy(false);
     }
   };
+  const start = async () => {
+    setTouched(true);
+    if (busy || problem) return;
+    await create();
+  };
+  if (byId) return <IdLogin app={app} onBack={() => setById(false)} onOk={(id) => { const c = app.store.get().characters.find((x) => x.id === id); setById(false); if (c) (enterAppMode(), void app.enterVillage(c.id)); }} />;
   const msg = error || (name.trim() ? problem : touched ? problem : null);
   return (
     <div class="overlay center" ref={ref}>
@@ -781,6 +816,11 @@ function CreateCharacter({ app, onBack }: { app: App; onBack?: () => void }) {
         </div>
         <div class="row end actions-sticky">
           <InstallButton />
+          {idFlowOn() && (
+            <button class="btn ghost" data-nav data-testid="login-by-id" aria-label="Vào bằng ID" onClick={() => setById(true)}>
+              🆔
+            </button>
+          )}
           {onBack && (
             <button class="btn ghost" data-nav onClick={onBack}>
               Quay lại
@@ -839,7 +879,7 @@ function Pause({ app }: { app: App }) {
         </div>
         <div class="btn-grid">
         <button class="btn ghost" data-nav onClick={() => app.openSettings()}>
-          Cài đặt
+          <Icon atlas="icons_ui" frame="settings" size={24} /> Cài đặt
         </button>
         <button class="btn ghost" data-nav data-testid="switch-player" onClick={() => void app.switchPlayer()}>
           Đổi người chơi (đã lưu tiến độ)
@@ -853,7 +893,7 @@ function Pause({ app }: { app: App }) {
             </button>
           )}
           <button class="btn ghost pause-lock" data-nav data-testid="parent-lock" aria-label="Góc phụ huynh" onClick={() => app.openParent()}>
-            🔒
+            <Icon atlas="icons_ui" frame="lock" size={24} />
           </button>
         </div>
         <CoachTools app={app} />
@@ -1039,8 +1079,9 @@ function Toasts({ app }: { app: App }) {
   return (
     <div class="toasts" aria-live="polite">
       {toasts.map((t) => (
-        <div key={t.id} class={`toast ${t.tone}`}>
+        <div key={t.id} class={`toast ${t.tone}${t.item ? ' with-item' : ''}`} data-testid={t.item ? 'toast-autoequip' : undefined}>
           {t.text}
+          {t.item && <Icon atlas="icons_items" frame={itemIconFrame(app.content, t.item as Pick<ItemRecord, 'templateId' | 'slot'>)} size={28} />}
         </div>
       ))}
     </div>

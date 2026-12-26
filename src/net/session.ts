@@ -156,6 +156,10 @@ export class LanSession {
   private evaluating = false;
   /** Tự đếm 3-2-1 khi đủ nhóm (mặc định bật). Tắt (thử nghiệm `?nocount`) thì host chỉ bắt đầu bằng nút 🚀. */
   private autoCount = true;
+  /** Đội trưởng vừa bấm 🚀: host bắt đầu đếm 3-2-1 ngay khi tính được nhóm (chỉ một lần). */
+  private goReq = false;
+  /** Khách có tự theo bản đồ của đội trưởng không (tắt = giả lập máy v4 cũ, chỉ để thử). */
+  followLeader = true;
   /** Giờ treo tường (ms) hết khoá đoán mã (lỗi `wait`); 0 = không khoá. */
   private waitUntilMs = 0;
   private readonly nowFn: () => number;
@@ -253,8 +257,28 @@ export class LanSession {
   }
   private dispatch(ev: RoomEvent) {
     this.room = reduceRoom(this.room, ev);
+    this.follow();
     this.hostTick();
     this.notify();
+  }
+  /** Khách theo đội trưởng (PARTY-MAP-01): bản đồ của chủ phòng là bản đồ của mình, gửi lại cho cả phòng. */
+  private follow() {
+    const r = this.room;
+    if (!this.followLeader || r.phase !== 'lobby' || r.me < 0 || r.me === r.host || r.waiting || r.locked) return;
+    const lead = r.picks[r.host];
+    if (!lead || (this.myPick?.r === lead.r && this.myPick?.lv === lead.lv)) return;
+    this.myPick = { ...lead };
+    this.announcePick();
+  }
+  /** Đội trưởng (chủ phòng) bấm 🚀: đếm 3-2-1 rồi cả đội cùng vào. false = chưa có bạn nối (🚀 mờ). */
+  go(): boolean {
+    if (!this.canStart) return false;
+    if (!this.autoCount) return this.start();
+    if (this.room.count) return true;
+    this.goReq = true;
+    this.hostTick();
+    this.goReq = false;
+    return true;
   }
 
   /** Giờ của relay (ms): giờ máy cộng độ lệch đã đo (chưa đo thì giờ máy). */
@@ -276,6 +300,8 @@ export class LanSession {
   }
   /** Chọn bản đồ (gửi cho cả phòng, kể cả bạn đang chờ). Đổi bản đồ thì bỏ sẵn sàng. */
   setPick(r: string, lv?: number) {
+    // Khách không tự chọn bản đồ (đi theo đội trưởng); đang đếm 3-2-1 thì bản đồ khoá (AC-25-1, 25-6).
+    if (this.room.phase === 'lobby' && this.room.me >= 0 && (this.room.count || (this.followLeader && this.room.me !== this.room.host))) return;
     const changed = !!this.myPick && this.myPick.r !== r;
     this.myPick = { r, ...(lv === undefined ? {} : { lv }) };
     this.announcePick();
@@ -303,8 +329,9 @@ export class LanSession {
     try {
       // Huỷ rồi (nếu còn đủ nhóm) đếm lại từ đầu trong cùng một lượt.
       for (let i = 0; i < 2; i++) {
-        const plan = planCount(this.room, this.relayNow(), !!this.starter);
+        const plan = planCount(this.room, this.relayNow(), !!this.starter, this.goReq);
         if (plan.act === 'none') break;
+        if (plan.act === 'count' || plan.act === 'cancel') this.goReq = false;
         const d: AppMsg = plan.act === 'cancel' ? { k: 'count', cancel: true } : { k: 'count', r: plan.r, party: plan.party, at: Math.round(plan.at) };
         this.sendApp(d, 'all');
         this.room = reduceRoom(this.room, { type: 'server', msg: { t: 'm', from: this.room.me, d } });
@@ -323,14 +350,16 @@ export class LanSession {
     const c = this.room.count;
     if (!c || this.room.phase !== 'lobby') return;
     if (planCount(this.room, this.relayNow(), !!this.starter).act !== 'none') return this.hostTick();
-    const info = this.starter?.(c.party, c.r) ?? undefined;
+    // Nhóm vào = bạn trong nhóm chốt lúc đếm mà còn nối (bạn rớt giữa chừng không chặn).
+    const party = hostGroup(this.room, !!this.starter) ?? c.party;
+    const info = this.starter?.(party, c.r) ?? undefined;
     if (this.starter && !info) {
       // Chưa dựng được ván (thiếu dữ liệu): huỷ đếm, chờ lượt sau.
       this.sendApp({ k: 'count', cancel: true }, 'all');
       this.room = reduceRoom(this.room, { type: 'server', msg: { t: 'm', from: this.room.me, d: { k: 'count', cancel: true } } });
       return this.notify();
     }
-    this.begin(c.party, c.r, info);
+    this.begin(party, c.r, info);
   }
 
   /** Chỗ đã lưu còn giữ được → hiện nút "↩ Về đội". */
@@ -469,7 +498,7 @@ export class LanSession {
   /** Khoá phòng theo nhóm, báo nhóm vào ván và báo ⏳ cho bạn ngoài nhóm. */
   private begin(party: number[], r: string | undefined, info?: StartInfo) {
     const outside = this.room.members.filter((m) => !party.includes(m.seat)).map((m) => m.seat);
-    this.conn.send({ t: 'lock', on: true, party });
+    this.conn.send({ t: 'lock', on: true, party, ...(r ? { r } : {}) });
     const d: AppMsg = { k: 'start', party, ...(info ? { g: info } : {}), ...(r ? { r } : {}) };
     this.sendApp(d, '*');
     if (r) for (const seat of outside) this.sendApp({ k: 'wait', r }, seat);
@@ -485,6 +514,7 @@ export class LanSession {
     if (this.conn.state !== 'open' || (p !== 'started' && p !== 'lobby')) return false;
     this.conn.setGraceMs(LOBBY_RECONNECT_MS);
     this.myReady = false;
+    this.goReq = false;
     if (this.countTimer) clearTimeout(this.countTimer);
     this.countTimer = null;
     this.dispatch({ type: 'lobbyAgain' });

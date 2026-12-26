@@ -375,4 +375,37 @@ describe('LAN không đổi', () => {
     c.send({ t: 'create' });
     expect((await c.t('created')).code).toMatch(/^[1-9][0-9]{3}$/);
   });
+
+  it('thẻ phòng: lock.r → thẻ có r/p; máy v4 cũ không gửi r thì thẻ như cũ (không r/p)', async () => {
+    lan = await startLanServer({ port: 0, host: '127.0.0.1', dist: '.', listDebounceMs: 5 });
+    const host = await new Client(lan.port, '1.1.1.1', null, 4).opened();
+    const old = await new Client(lan.port, '2.2.2.2', null, 4).opened();
+    clients.push(host, old);
+    host.send({ t: 'create' });
+    const code = (await host.t('created')).code;
+    const watcher = await new Client(lan.port, '3.3.3.3', null, 4).opened();
+    clients.push(watcher);
+    const card = async (): Promise<Msg | undefined> => {
+      await new Promise((r) => setTimeout(r, 60));
+      watcher.inbox.length = 0;
+      watcher.send({ t: 'list' });
+      return (await watcher.t('rooms')).rooms.find((r: Msg) => r.code === code);
+    };
+    const before = await card();
+    expect(before).toMatchObject({ code, n: 1 });
+    expect(before?.r).toBeUndefined();
+    // máy v4 cũ nối bình thường
+    old.send({ t: 'join', code, v: 4 });
+    expect((await old.t('joined')).code).toBe(code);
+    // khoá KHÔNG kèm r: phòng biến mất như cũ
+    host.send({ t: 'lock', on: true });
+    expect(await card()).toBeUndefined();
+    // mở khoá rồi khoá kèm r → thẻ có r + p
+    host.send({ t: 'lock', on: false });
+    host.send({ t: 'lock', on: true, r: 'forest' });
+    expect(await card()).toMatchObject({ code, n: 2, r: 'forest', p: true });
+    // r sai dạng bị bỏ qua
+    host.send({ t: 'lock', on: true, r: 'x y<' });
+    expect(await card()).toBeUndefined();
+  });
 });

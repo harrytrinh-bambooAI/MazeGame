@@ -4,11 +4,13 @@
 // • Vị trí tính bằng JS theo chiều cao màn (tối thiểu 52px), cỡ Nhỏ/Vừa/Lớn, độ đậm, đổi bên cho tay trái.
 // • Vùng chạm phủ lên HUD: bản đồ nhỏ (chạm = bản đồ lớn) và khung mục tiêu (chạm = mở/thu) — HUD báo vị trí.
 // Ghi vào InputMap — cùng đường với bàn phím.
+import { domIcon } from '@/assets/iconFrames';
 import { joystickVector } from './joystick';
 import { mapEnd, mapMove, newMapGesture } from './mapGesture';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { TOUCH_PATHS } from './actions';
 import type { InputMap } from './InputMap';
+import { HOLD_MS, hideSkillPopup, hideSkillPopupSoon, showSkillPopup, type PopupInfo } from '@/app/skillPopupApi';
 
 export interface SlotView {
   label: string;
@@ -52,6 +54,8 @@ interface Callbacks {
   onHelp?: () => void;
   /** US-VIS-05: dùng nhanh đèn lồng (chỉ hiện khi balo có đèn). */
   onLantern?: () => void;
+  /** Nội dung pop-up chiêu khi giữ nút K/L/Space (DES-SKILL-01); null = không hiện. */
+  skillInfo?: (key: SlotKey) => PopupInfo | null;
 }
 
 function union(rs: Rect[]): Rect {
@@ -150,33 +154,33 @@ export class TouchControls {
       el.append(canvas, k, label);
       this.slots.set(key, { el, label, canvas, icon: '', cd: -1 });
       if (key === 'J') this.hold(el, () => ((this.input.touch.attackHeld = true), this.input.press('attack')), () => (this.input.touch.attackHeld = false), 12);
-      else this.hold(el, () => this.input.press(key), () => {}, 16);
+      else this.holdSkill(el, key, 16);
     }
-    this.interactEl = this.button('tb tb-e', TOUCH_PATHS.interact, 'E', 'Dùng');
+    this.interactEl = this.button('tb tb-e', TOUCH_PATHS.interact, 'E', 'Dùng', { atlas: 'icons_ui', frame: 'interact', size: 34 });
     // Giữ nút E cạnh bạn đã ngã = cứu (đội); một chạm vẫn là tương tác như cũ.
     this.hold(this.interactEl, () => (this.input.press('interact'), (this.input.touch.interactHeld = true)), () => (this.input.touch.interactHeld = false), 14);
-    this.potionEl = this.button('tb tb-util tb-potion', TOUCH_PATHS.potion, '✚', 'Máu');
+    this.potionEl = this.button('tb tb-util tb-potion', TOUCH_PATHS.potion, '✚', 'Máu', { atlas: 'icons_core', frame: 'potion_hp', size: 30 });
     this.potionBadge = document.createElement('b');
     this.potionBadge.className = 'tb-badge';
     this.potionBadge.hidden = true;
     this.potionEl.append(this.potionBadge);
     this.hold(this.potionEl, () => this.cb.onPotion(), () => {}, 14);
-    this.helpEl = this.button('tb tb-util tb-help', TOUCH_PATHS.help, '🤝');
+    this.helpEl = this.button('tb tb-util tb-help', TOUCH_PATHS.help, '🤝', undefined, { atlas: 'icons_ui', frame: 'help', size: 30 });
     this.helpEl.hidden = true;
     this.hold(this.helpEl, () => this.cb.onHelp?.(), () => {}, 14);
     // US-VIS-05: 🏮 dùng nhanh đèn lồng — chỉ hiện khi balo còn đèn (số trên huy hiệu).
-    this.lanternEl = this.button('tb tb-util tb-lantern', 'touch-lantern', '🏮');
+    this.lanternEl = this.button('tb tb-util tb-lantern', 'touch-lantern', '🏮', undefined, { atlas: 'icons_ui', frame: 'lantern', size: 30 });
     this.lanternEl.setAttribute('aria-label', 'Đèn lồng');
     this.lanternEl.hidden = true;
     this.lanternBadge = document.createElement('b');
     this.lanternBadge.className = 'tb-badge';
     this.lanternEl.append(this.lanternBadge);
     this.hold(this.lanternEl, () => this.cb.onLantern?.(), () => {}, 14);
-    const pause = this.button('tb tb-util tb-top tb-pause', TOUCH_PATHS.pause, 'II', 'Dừng');
+    const pause = this.button('tb tb-util tb-top tb-pause', TOUCH_PATHS.pause, 'II', 'Dừng', { atlas: 'icons_ui', frame: 'hud_pause', size: 26 });
     this.hold(pause, () => this.cb.onPause(), () => {}, 8);
-    const bag = this.button('tb tb-util tb-top tb-bag', TOUCH_PATHS.bag, '▣', 'Balo');
+    const bag = this.button('tb tb-util tb-top tb-bag', TOUCH_PATHS.bag, '▣', 'Balo', { atlas: 'icons_ui', frame: 'bag', size: 26 });
     this.hold(bag, () => this.cb.onBag(), () => {}, 8);
-    const hint = this.button('tb tb-util tb-top tb-hint', TOUCH_PATHS.hint, '?', 'Gợi ý');
+    const hint = this.button('tb tb-util tb-top tb-hint', TOUCH_PATHS.hint, '?', 'Gợi ý', { atlas: 'icons_ui', frame: 'hint', size: 26 });
     this.hold(hint, () => this.cb.onHint(), () => {}, 8);
     this.top = [pause, bag, hint];
 
@@ -199,7 +203,7 @@ export class TouchControls {
     return el;
   }
 
-  private button(cls: string, testid: string, glyph?: string, label?: string) {
+  private button(cls: string, testid: string, glyph?: string, label?: string, ico?: { atlas: string; frame: string; size: number }) {
     const el = this.add('button', cls);
     el.type = 'button';
     el.tabIndex = -1;
@@ -207,7 +211,8 @@ export class TouchControls {
     if (glyph) {
       const k = document.createElement('span');
       k.className = 'tb-key';
-      k.textContent = glyph;
+      if (ico) k.append(domIcon(ico.atlas, ico.frame, ico.size)); // ICON-01: icon thay chữ; glyph còn làm aria-label
+      else k.textContent = glyph;
       el.append(k);
     }
     if (label) {
@@ -227,6 +232,56 @@ export class TouchControls {
     } catch {
       // Trình duyệt chặn rung — bỏ qua.
     }
+  }
+
+  /**
+   * Nút chiêu K/L/Space (DES-SKILL-01): chạm nhanh → ra chiêu khi nhấc ngón (như cũ); giữ ≥ HOLD_MS → hiện pop-up mô tả,
+   * thả ra KHÔNG ra chiêu, game không dừng. Vòng cyan chạy quanh nút trong lúc giữ (CSS .holding).
+   */
+  private holdSkill(el: HTMLElement, key: Exclude<SlotKey, 'J'>, buzz: number) {
+    let id = -1;
+    let timer = 0;
+    let shown = false;
+    let downAt = 0;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (id >= 0) return;
+      id = e.pointerId;
+      shown = false;
+      downAt = e.timeStamp;
+      try {
+        el.setPointerCapture(id);
+      } catch {
+        /* bỏ qua */
+      }
+      el.classList.add('down', 'holding');
+      this.buzz(buzz);
+      hideSkillPopup();
+      timer = window.setTimeout(() => {
+        const info = this.cb.skillInfo?.(key);
+        if (!info) return;
+        shown = true;
+        el.classList.remove('holding');
+        showSkillPopup(info, { kind: 'corner', rest: this.geo.rest, cluster: this.geo.cluster, lefty: this.opts.lefty }, { hold: true });
+      }, HOLD_MS);
+    });
+    const end = (fire: boolean) => (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      id = -1;
+      window.clearTimeout(timer);
+      el.classList.remove('down', 'holding');
+      // Giữ lâu hay chạm nhanh tính theo mốc thời gian của sự kiện (không theo timer: máy chậm có thể trễ timer).
+      const long = e.timeStamp - downAt >= HOLD_MS;
+      if (long) {
+        if (shown) hideSkillPopupSoon();
+      } else {
+        if (shown) hideSkillPopup();
+        if (fire) this.input.press(key);
+      }
+    };
+    el.addEventListener('pointerup', end(true));
+    el.addEventListener('pointercancel', end(false));
+    el.addEventListener('lostpointercapture', end(false));
   }
 
   /** Nhấn giữ độc lập từng ngón (pointer capture) — vừa đi vừa đánh được. */
@@ -588,7 +643,11 @@ export class TouchControls {
     this.helpEl.classList.toggle('dim', !ready);
     this.helpEl.classList.toggle('ready', ready);
     const k = this.helpEl.querySelector('.tb-key')!;
-    if (k.textContent !== glyph) k.textContent = glyph;
+    // ICON-01 #15: glyph mặc định 🤝 = icon `help`; glyph lý do (xám) vẫn là ký tự.
+    const asIcon = glyph === '🤝';
+    if (asIcon) {
+      if (!k.querySelector('.icon')) k.replaceChildren(domIcon('icons_ui', 'help', 30));
+    } else if (k.textContent !== glyph || k.querySelector('.icon')) k.textContent = glyph;
     const deg = Math.round(Math.max(0, Math.min(1, cd)) * 360);
     this.helpEl.style.setProperty('--cd', `${deg}deg`);
     this.helpEl.classList.toggle('cooling', deg > 0);

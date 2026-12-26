@@ -1,0 +1,27 @@
+/* Nút 🔄 cập nhật (UPD-01): góc trên-trái, trong vùng an toàn; ≥ 44 px; đập nhẹ, tắt khi giảm chuyển động. */
+.upd-chip {
+  position: fixed;
+  z-index: 60;
+  top: max(8px, var(--sa-t, 0px));
+  left: max(8px, var(--sa-l, 0px));
+  width: 48px;
+  height: 48px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  border: 2px solid #ffd84a;
+  background: #10243a;
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px #0008;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .upd-chip:not(.rm) { animation: upd-pulse 1.6s ease-in-out infinite; }
+}
+@keyframes upd-pulse { 50% { transform: scale(1.1); } }
+.upd-row .btn { min-height: 44px; }
+.upd-status { min-width: 1.5em; text-align: center; }

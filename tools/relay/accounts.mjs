@@ -1,0 +1,238 @@
+// API tài khoản User ID cho relay (ACC-02/ACC-03): cấp ID, lưu/đọc save theo ID trên đĩa. Hợp đồng: Docs/platform/ACCOUNT-API.md.
+// Chỉ lưu {id, name, save, updatedAt, tokens (băm sha256)}; KHÔNG lưu IP. Lõi không biết kho: nhận `store` bất đồng bộ (accounts-store.mjs: tệp / bộ nhớ / Upstash Redis), mọi bộ đếm giới hạn đi qua store (ACC-06).
+// ACC-04: token thiết bị (PUT bắt buộc), kẹp updatedAt, khoá sai theo /64 + toàn cục, trần toàn cục (tài khoản, dung lượng, đăng ký/giờ).
+import { randomInt, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
+import { fileStore, memoryStore, bytesOf } from './accounts-store.mjs';
+
+const ID_RE = /^[A-Z]\d{4}$/;
+export const MAX_SAVE_BYTES = 512 * 1024;
+const MAX_TOKENS = 5;
+/** Khoá IP trong kho là BĂM (sha256, cắt 24 hex) của ipKey, không bao giờ lưu IP thô; khoá có TTL nên tự hết. */
+/** Muối mặc định cố định trong mã (đặt ACCOUNTS_IP_SALT để đổi); chống dò ngược IPv4 từ khoá băm. */
+export const DEFAULT_IP_SALT = 'mca-ip-v1';
+const sha = (t) => createHash('sha256').update(t).digest('hex');
+const sameHex = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+/** Khoá theo IP: IPv4 giữ nguyên; IPv6 gộp /64 (4 nhóm đầu); ::ffff:a.b.c.d coi như IPv4. */
+export function ipKey(ip) {
+  const s = String(ip).toLowerCase().split('%')[0];
+  const m4 = s.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  if (m4) return m4[1];
+  if (!s.includes(':')) return s;
+  const [head, tail = null] = s.split('::');
+  const h = head ? head.split(':') : [];
+  const t = tail === null ? [] : tail ? tail.split(':') : [];
+  const full = tail === null ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t];
+  return full.slice(0, 4).map((g) => (g || '0').replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
+
+/** Chữ đầu tên bỏ dấu, viết hoa; không có chữ thì 'B'. */
+export function idLetter(name) {
+  const s = String(name).normalize('NFD').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[\u0300-\u036f]/g, '');
+  const m = s.match(/[A-Za-z]/);
+  return m ? m[0].toUpperCase() : 'B';
+}
+
+/**
+ * @param {{store?:import('./accounts-store.mjs').AccountStore, dir?:string, now?:()=>number, maxBytes?:number, allowedOrigins?:string[], clientIp:(req:any)=>string, originAllowed:(o:any, req?:any)=>boolean,
+ *   guessFails?:number, guessWindowMs?:number, guessLockMs?:number, registerPerMin?:number,
+ *   globalFailsPerMin?:number, maxAccounts?:number, maxTotalBytes?:number, registerPerHour?:number, futureSlackMs?:number}} o
+ * `store` > `dir` (kho tệp) > bộ nhớ. Trả về { handle(req,res,path) → Promise<boolean> (true = đã xử lý) }.
+ */
+export function createAccountApi(o) {
+  const now = o.now ?? Date.now;
+  const salt = o.ipSalt || DEFAULT_IP_SALT;
+  const ipHash = (ip) => createHash('sha256').update(`${salt}|${ipKey(ip)}`).digest('hex').slice(0, 24);
+  const store = o.store ?? (o.dir ? fileStore(o.dir, { now }) : memoryStore({ now }));
+  const maxBytes = o.maxBytes ?? MAX_SAVE_BYTES;
+  const guessFails = o.guessFails ?? 10;
+  const guessWindowMs = o.guessWindowMs ?? 60_000;
+  const guessLockMs = o.guessLockMs ?? 300_000;
+  const regPerMin = o.registerPerMin ?? 10;
+  const globalFails = o.globalFailsPerMin ?? 100;
+  const maxAccounts = o.maxAccounts ?? 2000;
+  const maxTotalBytes = o.maxTotalBytes ?? 200 * 1024 * 1024;
+  const regPerHour = o.registerPerHour ?? 200;
+  const futureSlack = o.futureSlackMs ?? 5 * 60_000;
+
+  const send = (req, res, status, body) => {
+    const origin = req.headers.origin;
+    const h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', Vary: 'Origin' };
+    if (typeof origin === 'string' && o.originAllowed(origin, req)) {
+      h['Access-Control-Allow-Origin'] = origin;
+    }
+    res.writeHead(status, h);
+    res.end(JSON.stringify(body));
+  };
+  const err = (req, res, status, code) => send(req, res, status, { error: code });
+  const tooLarge = () => Object.assign(new Error('too_large'), { code: 'too_large' });
+
+  const readBody = (req, res) => {
+    // Vercel đã đọc sẵn thân (req.body: object đã parse / chuỗi / Buffer); truy cập có thể ném khi JSON hỏng.
+    if (req.body !== undefined || req.readableEnded) {
+      let b;
+      try { b = req.body; } catch { return Promise.reject(Object.assign(new Error('bad'), { code: 'bad' })); }
+      const text = b === undefined || b === null ? '' : typeof b === 'string' ? b : Buffer.isBuffer(b) ? b.toString('utf8') : JSON.stringify(b);
+      return Buffer.byteLength(text) > maxBytes ? Promise.reject(tooLarge()) : Promise.resolve(text);
+    }
+    return new Promise((ok, fail) => {
+      const chunks = [];
+      let n = 0;
+      let failed = false;
+      req.on('data', (c) => {
+        n += c.length;
+        if (n > maxBytes) {
+          if (failed) return;
+          failed = true;
+          // Trả 413 trước, rồi mới ngắt kết nối (destroy ngay sẽ làm client thấy ECONNRESET thay vì 413).
+          res.once('finish', () => req.destroy?.());
+          chunks.length = 0;
+          fail(tooLarge());
+          return;
+        }
+        if (!failed) chunks.push(c);
+      });
+      req.on('end', () => !failed && ok(Buffer.concat(chunks).toString('utf8')));
+      req.on('error', fail);
+    });
+  };
+
+  /** Khoá IP bị khoá (đoán ID quá nhiều), hoặc toàn cục chạm ngưỡng (làm chậm kẻ quét nhiều IP). Cửa sổ cố định qua store. */
+  const blocked = async (ip) => {
+    const [lock, g] = await store.peek([`gl:${ipHash(ip)}`, 'gg']);
+    return { lock: lock > 0, global: g >= globalFails };
+  };
+  const noteFail = async (rawIp) => {
+    const ip = ipHash(rawIp);
+    await store.incr('gg', 60_000);
+    const n = await store.incr(`gf:${ip}`, guessWindowMs);
+    if (n >= guessFails) await store.flag(`gl:${ip}`, guessLockMs);
+  };
+
+  const validSave = (s) => s !== null && typeof s === 'object' && !Array.isArray(s);
+  const cleanName = (n) => (typeof n === 'string' ? n.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24) : '');
+  const validTs = (t) => typeof t === 'number' && Number.isFinite(t) && t >= 0;
+
+  /** Cấp tài khoản với ID mới: createAccount là NX nguyên tử, nên hai instance không bao giờ cấp trùng. */
+  async function createWithNewId(name, make) {
+    const L = idLetter(name);
+    for (let i = 0; i < 200; i++) {
+      const id = `${L}${String(randomInt(0, 10000)).padStart(4, '0')}`;
+      const rec = make(id);
+      if (await store.createAccount(id, rec)) return rec;
+    }
+    // quét tuần tự từ số ngẫu nhiên khi gần đầy
+    const start = randomInt(0, 10000);
+    for (let k = 0; k < 10000; k++) {
+      const id = `${L}${String((start + k) % 10000).padStart(4, '0')}`;
+      const rec = make(id);
+      if (await store.createAccount(id, rec)) return rec;
+    }
+    return null;
+  }
+
+  async function handle(req, res, path) {
+    if (path !== '/api/accounts' && !path.startsWith('/api/accounts/')) return false;
+    const origin = req.headers.origin;
+    if (!o.originAllowed(origin, req)) {
+      err(req, res, 403, 'forbidden');
+      return true;
+    }
+    if (req.method === 'OPTIONS') {
+      const h = {
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+        'Access-Control-Max-Age': '600',
+        Vary: 'Origin',
+      };
+      if (typeof origin === 'string') h['Access-Control-Allow-Origin'] = origin;
+      res.writeHead(204, h);
+      res.end();
+      return true;
+    }
+    const ip = o.clientIp(req);
+
+    try {
+      if (path === '/api/accounts') {
+        if (req.method !== 'POST') return err(req, res, 405, 'method_not_allowed'), true;
+        if ((await store.incr(`rm:${ipHash(ip)}`, 60_000)) > regPerMin) return err(req, res, 429, 'try_later'), true;
+        const [hourRegs] = await store.peek(['rh']);
+        const st = await store.stats();
+        if (hourRegs >= regPerHour || st.count >= maxAccounts || st.bytes >= maxTotalBytes) return err(req, res, 503, 'full'), true;
+        let body;
+        try { body = JSON.parse(await readBody(req, res)); } catch (e) {
+          return err(req, res, e?.code === 'too_large' ? 413 : 400, e?.code === 'too_large' ? 'too_large' : 'bad_request'), true;
+        }
+        const name = cleanName(body?.name);
+        if (!name) return err(req, res, 400, 'bad_request'), true;
+        if (body.save !== undefined && !validSave(body.save)) return err(req, res, 400, 'bad_request'), true;
+        if (body.updatedAt !== undefined && !validTs(body.updatedAt)) return err(req, res, 400, 'bad_request'), true;
+        const token = randomBytes(16).toString('hex');
+        const tNow = now();
+        const updatedAt = Math.min(body.updatedAt ?? (body.save ? tNow : 0), tNow + futureSlack);
+        const rec = await createWithNewId(name, (id) => ({ id, name, save: body.save ?? null, updatedAt, tokens: [sha(token)] }));
+        if (!rec) return err(req, res, 409, 'letter_full'), true;
+        await store.incr('rh', 3_600_000);
+        send(req, res, 201, { id: rec.id, name, updatedAt, token, serverNow: tNow });
+        return true;
+      }
+
+      let id;
+      try { id = decodeURIComponent(path.slice('/api/accounts/'.length)).toUpperCase(); } catch { id = ''; }
+      if (req.method !== 'GET' && req.method !== 'PUT') return err(req, res, 405, 'method_not_allowed'), true;
+      const blk = await blocked(ip);
+      if (blk.lock) return err(req, res, 429, 'try_later'), true;
+      const cur = ID_RE.test(id) ? await store.getAccount(id) : null;
+      const m = /^Bearer ([0-9a-f]{32})$/.exec(String(req.headers.authorization ?? ''));
+      const h = m ? sha(m[1]) : '';
+      // Token đúng = đã xác thực: bộ đếm sai TOÀN CỤC chỉ chặn/làm chậm yêu cầu chưa xác thực (đoán ID), không chặn PUT/GET có token đúng.
+      const authed = !!(cur && h && (await store.getTokens(id)).some((x) => typeof x === 'string' && sameHex(x, h)));
+      if (blk.global && !authed) return err(req, res, 429, 'try_later'), true;
+      if (!cur) {
+        await noteFail(ip);
+        return err(req, res, 404, 'not_found'), true;
+      }
+      if (req.method === 'GET') {
+        if (authed) {
+          // GET có Bearer còn hợp lệ: không cấp token mới (không đẩy token cũ ra khỏi danh sách), trả lại đúng token đang dùng.
+          send(req, res, 200, { id: cur.id, name: cur.name, save: cur.save, updatedAt: cur.updatedAt, token: m[1], serverNow: now() });
+          return true;
+        }
+        // "Chỉ cần ID là vào": GET đúng ID (không/hết token) cấp token mới cho thiết bị này (giữ tối đa MAX_TOKENS token gần nhất).
+        // addToken chỉ đụng khoá token (nguyên tử), không ghi lại bản ghi save → không đè PUT song song (R2).
+        const token = randomBytes(16).toString('hex');
+        await store.addToken(id, sha(token), MAX_TOKENS);
+        send(req, res, 200, { id: cur.id, name: cur.name, save: cur.save, updatedAt: cur.updatedAt, token, serverNow: now() });
+        return true;
+      }
+      // PUT với ID có thật nhưng token sai/cũ: 404, KHÔNG tính là "đoán sai" (R4; token 128-bit không dò được).
+      if (!authed) return err(req, res, 404, 'not_found'), true;
+      let body;
+      try { body = JSON.parse(await readBody(req, res)); } catch (e) {
+        return err(req, res, e?.code === 'too_large' ? 413 : 400, e?.code === 'too_large' ? 'too_large' : 'bad_request'), true;
+      }
+      if (!validSave(body?.save) || !validTs(body?.updatedAt)) return err(req, res, 400, 'bad_request'), true;
+      // A-4: đọc lại SAU khi nhận thân yêu cầu (bản mới nhất trong kho).
+      const fresh = await store.getAccount(id);
+      if (!fresh) return err(req, res, 404, 'not_found'), true;
+      const tNow = now();
+      const ts = Math.min(body.updatedAt, tNow + futureSlack);
+      if (ts > fresh.updatedAt) {
+        const rec = { ...fresh, save: body.save, updatedAt: ts };
+        const prev = bytesOf(fresh);
+        const delta = bytesOf(rec) - prev;
+        if (delta > 0 && (await store.stats()).bytes + delta > maxTotalBytes) return err(req, res, 503, 'full'), true;
+        await store.putAccount(id, rec, prev);
+        send(req, res, 200, { saved: true, updatedAt: ts, serverNow: tNow });
+      } else {
+        send(req, res, 200, { saved: false, save: fresh.save, updatedAt: fresh.updatedAt, name: fresh.name, serverNow: tNow });
+      }
+      return true;
+    } catch (e) {
+      if (e?.code === 'store') err(req, res, 503, 'store');
+      else err(req, res, 500, 'server_error');
+      return true;
+    }
+  }
+  return { handle };
+}

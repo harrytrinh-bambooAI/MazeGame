@@ -1,0 +1,69 @@
+
+Running 2 tests using 1 worker
+
+[Pass] INFO-L4 · ván 3 bé: team keys ban đầu 0; HUD A: × 0
+[Pass] TC-PARTY-21-1-1 · B (seat 1) nhặt chìa: tổng chìa đội=1 trên cả 3 máy sau 670 ms (≤1000); HUD A/B/C="× 1 | × 1 | × 1" (không có 3); chìa nằm ở hero B: [1,0,0]
+[FULL] TC-PARTY-21-3-1 máy 0 nhận sự kiện nhặt của seat 1
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+[Fail] TC-PARTY-21-3-1 · máy 0 nhận sự kiện nhặt của seat 1  expect(received).toBe(expected) // Object.is equality 
+[Pass*] TC-PARTY-21-3-1·ghi chú · chỉ kiểm sự kiện nhặt tới đủ 3 máy; thời lượng ≤ 2 s, tiếng nhẹ: HUD vẽ trong canvas Phaser, không đọc được → cần người nhìn/nghe (Thủ công)
+[DIAG] after-hold {"door":{"id":"hdmtm2","x":25,"y":1},"doorTile":2,"heroes":[{"x":27,"y":3,"keys":1,"inp":null,"hp":118},{"x":27,"y":3,"keys":0,"inp":null,"hp":126},{"x":26,"y":1,"keys":0,"inp":null,"hp":126}],"teamKeys":1}
+[DIAG] after-wait {"door":{"id":"hdmtm2","x":25,"y":1},"doorTile":2,"heroes":[{"x":27,"y":3,"keys":1,"inp":null,"hp":102},{"x":27,"y":3,"keys":0,"inp":null,"hp":126},{"x":26,"y":1,"keys":0,"inp":null,"hp":126}],"teamKeys":1}
+[FULL] TC-PARTY-21-4-1 cửa mở (-1)
+
+expect(received).toBeGreaterThanOrEqual(expected)
+
+Expected: >= 0
+Received:    -1
+[Fail] TC-PARTY-21-4-1 · cửa mở (-1)  expect(received).toBeGreaterThanOrEqual(expected) 
+[FULL] TC-PARTY-21-4-2 chìa không âm
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: 0
+Received: 1
+[Fail] TC-PARTY-21-4-2 · chìa không âm  expect(received).toBe(expected) // Object.is equality 
+[FULL] TC-PARTY-21-1-3 expect(received).toBe(expected) // Object.is equality
+
+Expected: 0
+Received: 1
+[Fail] TC-PARTY-21-1-3 · expect(received).toBe(expected) // Object.is equality  Expected: 0 Received: 1
+  ✓  1 [chromium] › specs/l4d.spec.ts:35:1 › L4d chìa-diag (46.1s)
+[Pass] INFO-L4 · ván 3 bé: team keys ban đầu 0; HUD A: × 0
+[Pass] TC-PARTY-21-1-1 · B (seat 1) nhặt chìa: tổng chìa đội=1 trên cả 3 máy sau 495 ms (≤1000); HUD A/B/C="× 1 | × 1 | × 1" (không có 3); chìa nằm ở hero B: [1,0,0]
+[FULL] TC-PARTY-21-3-1 máy 0 nhận sự kiện nhặt của seat 1
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+[Fail] TC-PARTY-21-3-1 · máy 0 nhận sự kiện nhặt của seat 1  expect(received).toBe(expected) // Object.is equality 
+[Pass*] TC-PARTY-21-3-1·ghi chú · chỉ kiểm sự kiện nhặt tới đủ 3 máy; thời lượng ≤ 2 s, tiếng nhẹ: HUD vẽ trong canvas Phaser, không đọc được → cần người nhìn/nghe (Thủ công)
+[DIAG] after-hold {"door":{"id":"hdksoe","x":1,"y":25},"doorTile":2,"heroes":[{"x":3,"y":27,"keys":1,"inp":null,"hp":126},{"x":3,"y":27,"keys":0,"inp":null,"hp":126},{"x":2,"y":25,"keys":0,"inp":null,"hp":126}],"teamKeys":1}
+[DIAG] after-wait {"door":{"id":"hdksoe","x":1,"y":25},"doorTile":2,"heroes":[{"x":3,"y":27,"keys":1,"inp":null,"hp":126},{"x":3,"y":27,"keys":0,"inp":null,"hp":126},{"x":2,"y":25,"keys":0,"inp":null,"hp":126}],"teamKeys":1}
+[FULL] TC-PARTY-21-4-1 cửa mở (-1)
+
+expect(received).toBeGreaterThanOrEqual(expected)
+
+Expected: >= 0
+Received:    -1
+[Fail] TC-PARTY-21-4-1 · cửa mở (-1)  expect(received).toBeGreaterThanOrEqual(expected) 
+[FULL] TC-PARTY-21-4-2 chìa không âm
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: 0
+Received: 1
+[Fail] TC-PARTY-21-4-2 · chìa không âm  expect(received).toBe(expected) // Object.is equality 
+[FULL] TC-PARTY-21-1-3 expect(received).toBe(expected) // Object.is equality
+
+Expected: 0
+Received: 1
+[Fail] TC-PARTY-21-1-3 · expect(received).toBe(expected) // Object.is equality  Expected: 0 Received: 1
+  ✓  2 [chromium] › specs/l4d.spec.ts:35:1 › L4d chìa-diag (36.3s)
+
+  2 passed (1.4m)

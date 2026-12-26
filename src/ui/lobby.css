@@ -120,10 +120,37 @@
 .lb-kind { font-size: 20px; padding: 2px 6px; border-radius: 10px; background: #0006; }
 .lb-paths { display: inline-flex; gap: 6px; justify-content: center; }
 .lb-net { align-items: center; justify-content: center; opacity: 0.8; }
-.lb-map { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; border: 3px solid var(--line); background: #0006; font-size: 16px; flex: none; }
+.lb-map { display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 36px; border-radius: 8px; border: 3px solid var(--line); background: #1a1d3d center / cover no-repeat; font-size: 16px; flex: none; }
+.lb-map.small { width: 44px; height: 30px; }
+.lb-map.none { border-style: dashed; background-image: none; opacity: 0.5; }
+.lb-member.away .lb-map { filter: grayscale(0.7); }
 .lb-split { font-size: 22px; flex: none; }
 .lb-waiting { display: inline-flex; align-items: center; gap: 8px; font-size: 30px; }
 .lb-wait { border-color: var(--cyan); font-size: 26px; }
 .lb-wait b { font-family: var(--font-title); color: var(--gold); min-width: 2ch; display: inline-block; text-align: center; }
 .lb-count { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; pointer-events: none; font: 900 clamp(90px, 40vh, 180px) var(--font-title); color: var(--gold); text-shadow: 0 0 24px #000, 0 4px 0 #000; background: #0005; }
 .lb-saved { font: 800 15px var(--font); padding: 6px 10px; border-radius: 12px; background: #0006; color: var(--lime); white-space: nowrap; }
+
+/* B1-UI (DES-PARTY-MAP-01): 👑 trên chân dung, vòng trạng thái, thẻ phòng đang chơi */
+.lb-pwrap { position: relative; display: inline-flex; flex: none; }
+.lb-crown { position: absolute; left: -6px; top: -8px; font-size: 20px; line-height: 1; filter: drop-shadow(0 1px 2px #000a); }
+.lb-status { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--gold); font-size: 18px; flex: none; }
+.lb-status.play { border-color: var(--lime); }
+.lb-status.away { border-color: var(--orange); border-style: dashed; }
+.lb-card.playing { border-color: var(--lime); background: #0a0c20 center / cover no-repeat; }
+.lb-card-play { position: absolute; left: 3px; top: 3px; font-size: 14px; line-height: 1; padding: 2px 4px; border-radius: 8px; border: 2px solid var(--lime); background: #000a; }
+.lb-card-map { position: absolute; right: 3px; top: 3px; width: 42px; height: 28px; border-radius: 6px; border: 3px solid var(--line); background: #1a1d3d center / cover no-repeat; }
+.lb-card .lb-digits i { font-size: 16px; min-width: 16px; }
+
+/* K-48 đội trưởng: ô bản đồ dạng ảnh, 🚀 mờ khi một mình, chip khoá "theo 👑" của khách (DES-PARTY-MAP-01 §2.2–2.3). */
+.lb-regions { display: flex; gap: 6px; align-items: center; margin-right: 8px; }
+.lb-rthumb { position: relative; width: 56px; height: 48px; background-size: cover; background-position: center; border-width: 3px; }
+.lb-rthumb.on { outline: 3px solid #fff; outline-offset: -1px; }
+.lb-tick { position: absolute; right: -6px; top: -8px; font: 900 13px/18px var(--font); width: 20px; height: 20px; border-radius: 50%; background: var(--lime); color: #04210f; text-align: center; font-style: normal; }
+.lb-go { position: relative; }
+.lb-go[aria-disabled='true'] { opacity: 0.45; filter: grayscale(0.6); }
+.lb-need { position: absolute; right: -4px; top: -10px; font: 800 14px/1 var(--font); background: #000a; border-radius: 10px; padding: 3px 5px; font-style: normal; }
+.lb-follow { min-width: 150px; min-height: 56px; border: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--card)); font-family: var(--font-title); font-weight: 800; }
+.lb-fthumb { display: inline-block; width: 62px; height: 42px; border: 3px solid var(--line); border-radius: 8px; background-size: cover; background-position: center; background-color: #1a1d3d; text-align: center; line-height: 36px; }
+.lb-fthumb.empty { border-style: dashed; opacity: 0.6; }
+@media (prefers-reduced-motion: no-preference) { .lb-fthumb { transition: opacity 0.15s; } }

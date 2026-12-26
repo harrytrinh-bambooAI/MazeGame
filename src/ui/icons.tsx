@@ -1,78 +1,20 @@
 // Icon trong giao diện DOM lấy thẳng từ atlas của game (manifest) — không nhân đôi ảnh.
 import { useEffect, useState } from 'preact/hooks';
-import type { AssetManifest } from '@/assets/types';
+import { iconFrames as frames, iconStyle, loadIconFrames, onIconsLoaded } from '@/assets/iconFrames';
 import type { Content, RarityId } from '@/content';
 import type { ItemRecord } from '@/domain/records';
-
-interface Frame {
-  url: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  sheetW: number;
-  sheetH: number;
-}
-
-const scale = (window.devicePixelRatio ?? 1) >= 1.5 ? '2' : '1';
-const frames = new Map<string, Frame>();
-let loading: Promise<void> | null = null;
-const listeners = new Set<() => void>();
-
-function load(): Promise<void> {
-  return (loading ??= (async () => {
-    try {
-      const m = (await (await fetch('assets/manifest.json')).json()) as AssetManifest;
-      await Promise.all(
-        m.atlases
-          .filter((a) => (a.group ?? a.key).startsWith('icons_'))
-          .map(async (a) => {
-            const json = (await (await fetch(`assets/${a.json[scale]}`)).json()) as {
-              frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
-              meta: { size: { w: number; h: number } };
-            };
-            for (const [name, f] of Object.entries(json.frames)) {
-              frames.set(`${a.group ?? a.key}/${name}`, {
-                url: `assets/${a.png[scale]}`,
-                ...f.frame,
-                sheetW: json.meta.size.w,
-                sheetH: json.meta.size.h,
-              });
-            }
-          }),
-      );
-    } catch (e) {
-      console.warn('Không tải được icon', e);
-    }
-    for (const l of listeners) l();
-  })());
-}
 
 export function Icon({ atlas, frame, size = 40, title }: { atlas: string; frame: string; size?: number; title?: string }) {
   const [, force] = useState(0);
   useEffect(() => {
-    const l = () => force((n) => n + 1);
-    listeners.add(l);
-    void load();
-    return () => void listeners.delete(l);
+    const off = onIconsLoaded(() => force((n) => n + 1));
+    void loadIconFrames();
+    return off;
   }, []);
   const f = frames.get(`${atlas}/${frame}`);
   const px = `${size}px`;
   if (!f) return <span class="icon ph" style={{ width: px, height: px }} title={title} />;
-  const k = size / Math.max(f.w, f.h);
-  return (
-    <span
-      class="icon"
-      title={title}
-      style={{
-        width: px,
-        height: px,
-        backgroundImage: `url(${f.url})`,
-        backgroundPosition: `${-f.x * k + (size - f.w * k) / 2}px ${-f.y * k + (size - f.h * k) / 2}px`,
-        backgroundSize: `${f.sheetW * k}px ${f.sheetH * k}px`,
-      }}
-    />
-  );
+  return <span class="icon" title={title} style={{ width: px, height: px, ...iconStyle(f, size) }} />;
 }
 
 export function itemIconFrame(content: Content, item: Pick<ItemRecord, 'templateId' | 'slot'>): string {
@@ -107,5 +49,6 @@ export function RarityBadge({ content, rarity }: { content: Content; rarity: Rar
 
 /** Icon "Chơi cùng" (DES-BAG-01 §3.1): 3 bé anh hùng cạnh nhau + sóng Wi-Fi. `portrait` = bản chân dung 256 (sảnh), mặc định glyph 96. */
 export function CoopIcon({ size = 32, portrait = false }: { size?: number; portrait?: boolean }) {
-  return <img class="coop-icon" src={portrait ? 'icons/icon-choi-cung-256.png' : 'icons/icon-choi-cung-96.png'} width={size} height={size} alt="" aria-hidden="true" draggable={false} />;
+  if (!portrait) return <Icon atlas="icons_ui" frame="coop" size={size} />; // ICON-01: frame mới; sảnh (portrait) giữ PNG 256 tới khi có bản lớn (DQ-IC-2)
+  return <img class="coop-icon" src="icons/icon-choi-cung-256.png" width={size} height={size} alt="" aria-hidden="true" draggable={false} />;
 }

@@ -10,6 +10,8 @@ primary_region = "sin"
   RELAY_MODE = "internet"
   ALLOWED_ORIGINS = "https://me-cung-anh-sang.vercel.app"
 
+# Không còn [mounts]: tài khoản (ACC-06) nằm ở Vercel Functions + Upstash Redis; relay chỉ giữ phòng trong bộ nhớ.
+
 [http_service]
   internal_port = 8080
   force_https = true

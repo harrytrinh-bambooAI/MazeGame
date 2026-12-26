@@ -1,15 +1,18 @@
 // Cài đặt (E14): âm thanh, cỡ chữ, giảm chuyển động, đánh lặp, đổi phím, nhắc nghỉ. Thao tác bằng bàn phím.
+import { IdRow } from './accountId';
 import { ReadAloudRow } from './readAloud';
 import { Switch } from './switch';
 import './uiShared.css';
 import { useCallback, useEffect, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { Icon } from './icons';
 import type { App } from '@/app/App';
 import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
 import { CheatSettings } from './cheats';
 import { ConfigPanelButton } from './configPanel';
 import { ErrorLogPanel } from './errorPanel';
 import { SessionLogPanel } from './logPanel';
-import { APP_VERSION } from '@/app/version';
+import { UpdateRow } from './updateChip';
 
 const ACTIONS: { id: string; name: string; def: string[] }[] = [
   { id: 'up', name: 'Đi lên', def: ['W', 'UP'] },
@@ -58,13 +61,13 @@ export function SettingsScreen({ app }: { app: App }) {
       <b>{Math.round(value * 100)}%</b>
     </label>
   );
-  const toggle = (label: string, value: boolean, set: (v: boolean) => void, note?: string) => (
+  const toggle = (label: string, value: boolean, set: (v: boolean) => void, note?: string, testid?: string, lead?: ComponentChildren) => (
     <label class="row setting">
       <span class="grow">
-        {label}
+        {lead}{lead && ' '}{label}
         {note && !phone && <small class="muted"> — {note}</small>}
       </span>
-      <Switch on={value} onToggle={() => set(!value)} label={label} />
+      <Switch on={value} onToggle={() => set(!value)} label={label} testid={testid} />
     </label>
   );
   const sound = (
@@ -73,14 +76,16 @@ export function SettingsScreen({ app }: { app: App }) {
       {slider('🎵 Nhạc', s.musicVolume, (v) => app.updateSettings({ musicVolume: v }), 0, 1, 0.1, 'vol-music')}
       {slider('🔔 Hiệu ứng', s.sfxVolume, (v) => app.updateSettings({ sfxVolume: v }), 0, 1, 0.1, 'vol-sfx')}
       {slider('🗣️ Giọng', s.voiceVolume ?? 1, (v) => app.updateSettings({ voiceVolume: v }), 0, 1, 0.1, 'vol-voice')}
-      {toggle(L('🔇', 'Tắt tiếng'), s.muted, (v) => app.updateSettings({ muted: v }))}
+      {toggle('Tắt tiếng', s.muted, (v) => app.updateSettings({ muted: v }), undefined, undefined, phone ? <Icon atlas="icons_ui" frame="sound_off" size={22} /> : undefined)}
       <ReadAloudRow app={app} />
+      {toggle(L('🔔', 'Nhắc nhiệm vụ'), s.voiceNudge !== false, (v) => app.updateSettings({ voiceNudge: v }), 'đứng yên lâu thì đọc to việc cần làm', 'voice-nudge-switch')}
     </>
   );
   const textRows = (
     <>
       {slider(L('🔠', 'Cỡ chữ'), s.textScale, (v) => app.updateSettings({ textScale: v }), 0.9, 1.5, 0.1)}
       {toggle(L('🌀', 'Giảm chuyển động'), s.reduceMotion, (v) => app.updateSettings({ reduceMotion: v }), 'tắt rung màn hình')}
+      {toggle(L('🧥', 'Tự mặc đồ'), s.autoEquip !== false, (v) => app.updateSettings({ autoEquip: v }), 'đồ mới tốt hơn thì tự mặc', 'auto-equip-switch')}
       {toggle(L('📝', 'Chữ đầy đủ ở mục tiêu'), !!s.fullGoalText, (v) => app.updateSettings({ fullGoalText: v }), 'mặc định chỉ hiện hình')}
     </>
   );
@@ -154,7 +159,7 @@ export function SettingsScreen({ app }: { app: App }) {
       <ConfigPanelButton app={app} />
       <ErrorLogPanel />
       <SessionLogPanel app={app} />
-      <p class="muted small" data-testid="app-version">Phiên bản {APP_VERSION}</p>
+      <UpdateRow app={app} />
     </>
   );
   const close = (
@@ -164,7 +169,7 @@ export function SettingsScreen({ app }: { app: App }) {
   );
   if (phone) {
     const TABS = [
-      ['sound', '🔊', 'Âm thanh'],
+      ['sound', <Icon atlas="icons_ui" frame="sound_on" size={22} />, 'Âm thanh'],
       ['touch', '📱', 'Cảm ứng'],
       ['display', '👁', 'Hiển thị'],
       ['keys', '⌨️', 'Phím'],
@@ -174,7 +179,7 @@ export function SettingsScreen({ app }: { app: App }) {
       <div class="overlay center dim" ref={ref}>
         <div class="panel wide settings settings-phone">
           <div class="settings-bar">
-            <h2>⚙️</h2>
+            <h2><Icon atlas="icons_ui" frame="settings" size={32} /></h2>
             <div class="settings-tabs" role="tablist">
               {TABS.map(([id, ic, name]) => (
                 <button key={id} role="tab" aria-selected={tab === id} aria-label={name} title={name} class={`chip tab-ico ${tab === id ? 'selected' : ''}`} data-nav data-testid={`settings-tab-${id}`} onClick={() => setTab(id)}>
@@ -185,7 +190,12 @@ export function SettingsScreen({ app }: { app: App }) {
             {close}
           </div>
           <div class={`settings-pane ${tab}`}>
-            {tab === 'sound' && sound}
+            {tab === 'sound' && (
+              <>
+                {sound}
+                <IdRow app={app} />
+              </>
+            )}
             {tab === 'touch' && (
               <>
                 {touchRows}
@@ -229,6 +239,7 @@ export function SettingsScreen({ app }: { app: App }) {
             {keys}
           </section>
         </div>
+        <IdRow app={app} />
         {adv}
         {close}
       </div>

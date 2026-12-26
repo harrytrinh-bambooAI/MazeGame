@@ -363,6 +363,45 @@ test('rớt lúc chốt rồi phòng đóng: bên bán chưa commit, bên mua gi
   await B.ctx.close();
 });
 
+// BUG-041-08 (phần còn mở, TC-PARTY-23-8-5): phòng đóng, hai bên vào PHÒNG MỚI cùng nhau → giao dịch không treo: hoàn trả cả hai.
+test('rớt lúc chốt, phòng đóng, hai bên vào phòng mới: không treo, hoàn trả cả hai, tổng vàng và món bảo toàn', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const size = SIZES[0]!;
+  const A = await newPlayer(browser, 'Bơ', size, SELLER);
+  const B = await newPlayer(browser, 'Sữa', size, BUYER, true);
+  await join(A.page, B.page);
+  const [gA, gB, hA, hB] = [await goldOf(A.page), await goldOf(B.page), await ownedHelmets(A.page), await ownedHelmets(B.page)];
+  await offer(A.page, 'common', 'last', 'A');
+  await step(B.page, 'invite');
+  await B.page.getByTestId('trade-accept').tap();
+  await step(A.page, 'confirm');
+  await A.page.getByTestId('trade-accept').tap();
+  await step(B.page, 'count');
+  await B.page.evaluate(`window.__eat = '"k":"tDo"'`);
+  await expect.poll(() => B.page.evaluate('window.__eaten'), { timeout: 45_000 }).toBeGreaterThan(0);
+  await B.page.evaluate(`window.__drop()`);
+  await A.page.goto('/?res=1&lobby');
+  await B.page.waitForTimeout(3000);
+  await B.page.goto('/?res=1&lobby');
+  await expect(B.page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
+  await expect(A.page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
+  expect(await holding(B.page)).toBe(1);
+  expect(await holding(A.page)).toBe(1);
+  for (const pg of [A.page, B.page]) {
+    const pick = pg.getByTestId('net-pick-internet');
+    if (await pick.isVisible().catch(() => false)) await pick.tap();
+    await expect(pg.getByTestId('conn-ping')).toContainText('ms', { timeout: 30_000 });
+  }
+  await join(A.page, B.page); // PHÒNG MỚI (A tạo, B vào bằng mã)
+  await expect.poll(async () => (await holding(A.page)) + (await holding(B.page)), { timeout: 60_000 }).toBe(0);
+  expect(await goldOf(B.page)).toBe(gB);
+  expect(await goldOf(A.page)).toBe(gA);
+  expect(await ownedHelmets(B.page)).toBe(hB);
+  expect(await ownedHelmets(A.page)).toBe(hA);
+  await A.ctx.close();
+  await B.ctx.close();
+});
+
 // BUG-041-16 (TC-PARTY-23-10-3): bên mua rớt lúc đếm → màn đếm không treo, nhận được lời mời mới.
 test('bên mua rớt lúc đếm: màn đếm tự đóng, nối lại nhận lời mời mới', async ({ browser }) => {
   test.setTimeout(240_000);

@@ -20,6 +20,8 @@ const isTradeMsg = (d: AppMsg): d is TradeMsg => d.k.length > 1 && d.k[0] === 't
 export interface TradePort {
   me(): number;
   host(): number;
+  /** Mã phòng hiện tại (id giao dịch bắt đầu bằng `<mã phòng>-`). Không có = không phân biệt phòng cũ/mới. */
+  roomCode?(): string;
   /** Đang ở sảnh (chưa đếm 3-2-1, chưa vào ván) hoặc màn kết quả sau ván. */
   canTrade(): boolean;
   /** Công tắc phụ huynh "Đổi đồ giữa bạn" ở MÁY CHỦ PHÒNG (TRD-01 M-10). */
@@ -114,6 +116,7 @@ export class TradeEngine {
   private asked = new Map<string, { key: string; at: number }>();
   private wasHost: boolean;
   private lastHost = -1;
+  private lastCode: string | undefined;
   private closed = false;
 
   constructor(
@@ -123,6 +126,7 @@ export class TradeEngine {
   ) {
     this.wasHost = port.me() === port.host();
     this.lastHost = port.host();
+    this.lastCode = port.roomCode?.();
     this.offs.push(port.onApp((from, d) => this.onMsg(from, d)));
     this.offs.push(port.onRoom(() => this.onRoom()));
     this.recover();
@@ -335,6 +339,14 @@ export class TradeEngine {
       this.deals.clear();
     }
     this.wasHost = host;
+    // BUG-041-08: sang PHÒNG MỚI (mã khác) thì sổ quyết định của phòng cũ không còn hiệu lực (không ai còn phát tDo cho id cũ).
+    const code = this.port.roomCode?.();
+    if (code !== this.lastCode) {
+      this.lastCode = code;
+      for (const d of this.deals.values()) d.cancel();
+      this.deals.clear();
+      this.decisions.clear();
+    }
     // BUG-041-16: máy mình rớt khỏi phòng → host đã huỷ giao dịch chưa `prep` (bạn vắng) nhưng tin tStop không tới được mình: tự huỷ để
     // màn đếm không treo và nhận được lời mời mới. Đã `prep` thì giữ (chờ tDo/tStop qua tAsk).
     if (this.port.online && !this.port.online()) this.dropPrePrep();
@@ -475,6 +487,20 @@ export class TradeEngine {
     const s = this.vault.state(id);
     if (s === 'done') this.sendTo(from, { k: 'tDo', id });
     else if (s === 'void') this.sendTo(from, { k: 'tStop', id, why: 'fail' });
+    else if (s === 'prep' && this.foreign(id) && this.vault.pending().some((x) => x.id === id && x.peer === String(from))) {
+      // BUG-041-08: gặp lại bạn ở PHÒNG MỚI, cả hai cùng còn `prep` → chưa ai commit (bên sau chỉ commit khi bên đầu báo tDone; bên đầu chỉ
+      // commit khi có tDo của chủ phòng cũ hoặc của bạn — cả hai đều không còn) → hoàn trả cả hai, an toàn, không nhân đôi/mất.
+      this.sendTo(from, { k: 'tStop', id, why: 'fail' });
+      void this.vault.abort(id);
+      const l = this.locals.get(id);
+      if (l && !l.stopped) this.close1(l, 'fail');
+    }
+  }
+
+  /** Giao dịch tạo ở phòng khác (mã phòng khác phòng hiện tại): chủ phòng cũ đã đóng. */
+  private foreign(id: string): boolean {
+    const code = this.port.roomCode?.();
+    return code !== undefined && !id.startsWith(`${code}-`);
   }
 
   // ───────────── rớt mạng: phục hồi
@@ -515,6 +541,7 @@ export function tradePortFromSession(
   return {
     me: () => s.room.me,
     host: () => s.room.host,
+    roomCode: () => s.room.code ?? 'room',
     canTrade: () => s.room.phase === 'lobby' && (extra.canTrade?.() ?? true),
     enabled: extra.enabled,
     present: (seat) => s.room.members.some((m) => m.seat === seat && !m.away),

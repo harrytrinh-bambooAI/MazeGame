@@ -17,3 +17,7 @@ test-results-*/
 .claude/
 *.iml
 trace-out/
+
+.vercel
+.env*.local
+.env*

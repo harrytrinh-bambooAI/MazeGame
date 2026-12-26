@@ -68,3 +68,6 @@ button.btn.primary:disabled { background: #2a2d55; border-color: var(--line); co
   .pet-tab .classes { gap: 4px }
 }
 @media (prefers-reduced-motion: reduce) { .tc-back, .tc-card { animation: none !important } }
+/* ICON-01: tab khoá = icon gốc xám + ổ khoá nhỏ góc phải (Docs/design-art/DES-ICON-01.md §5) */
+.base-tab .bt-lock { font-size: 0; display: block }
+.base-tab:has(.bt-lock) .bt-ico { filter: grayscale(.6) brightness(.8) }

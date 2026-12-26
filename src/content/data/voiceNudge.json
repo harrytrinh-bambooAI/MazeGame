@@ -1,0 +1,33 @@
+{
+  "_note": "VOICE-NUDGE-01: sau 60 s không tiến triển mục tiêu thì đọc `goal. tip` (mp3 sinh bằng tools/tts-gen.mjs). tip ≤ 14 từ. Không có loại boss: đang đánh boss thì không nhắc. Thêm/đổi câu → chạy lại tts-gen. questKind: mẫu nhiệm vụ → loại câu (không có thì 'quest').",
+  "idleMs": 60000,
+  "repeatMs": 90000,
+  "maxPerGoal": 3,
+  "kinds": {
+    "village": { "goal": "Lên đường thôi", "tip": "Đi lên phía trên tới cổng Rừng nhé!" },
+    "key": { "goal": "Tìm chìa khóa để mở cổng", "tip": "Đi theo mũi tên sáng nhé!" },
+    "door": { "goal": "Mở cửa khóa bằng chìa", "tip": "Đi tới cửa rồi nhấn nút E!" },
+    "exit": { "goal": "Ra lối thoát để lên đường", "tip": "Đi tới cổng xanh lá rồi nhấn nút E!" },
+    "hunt": { "goal": "Hạ quái theo nhiệm vụ", "tip": "Đi theo mũi tên sáng và đánh nút J!" },
+    "pickup": { "goal": "Nhặt vật phẩm nhiệm vụ", "tip": "Đi qua vật đang phát sáng là nhặt được!" },
+    "activate": { "goal": "Bật thiết bị nhiệm vụ", "tip": "Đứng sát bên và nhấn nút E!" },
+    "quest": { "goal": "Làm nhiệm vụ trên bảng", "tip": "Đi theo mũi tên sáng nhé!" }
+  },
+  "questKind": {
+    "treasure": "pickup",
+    "find_key": "pickup",
+    "supplies": "pickup",
+    "energy_gem": "pickup",
+    "repair": "pickup",
+    "cipher": "pickup",
+    "rescue": "hunt",
+    "hunt_elite": "hunt",
+    "defend_gate": "hunt",
+    "thief": "hunt",
+    "escort": "quest",
+    "close_spawner": "activate",
+    "light_maze": "activate",
+    "stabilize": "activate",
+    "trap_corridor": "quest"
+  }
+}

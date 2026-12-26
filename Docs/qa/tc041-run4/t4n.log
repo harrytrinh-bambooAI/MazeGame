@@ -1,0 +1,6 @@
+
+Running 3 tests using 1 worker
+
+[Pass] TC-PARTY-23-5-3 · B bấm ✖ ở 4.50 s sau khi hiện vòng đếm: kết quả A="no" B="null"; huỷ thành công: 0 món/xu chuyển (A 100, B 5000); tổng vàng/món bảo toàn [5100,8]
+[Pass] TC-PARTY-23-2-3 · mẫu vật phẩm nhiệm vụ trong content: {"id":"guide_sword","quest":false,"qo":true}; gửi tay tOffer với món đó: B thấy 0 lời mời, 0 giao dịch prep, vàng/đồ giữ nguyên. Bảng chọn món chỉ liệt kê trang bị
+  ✓  1 [chromium] › Docs/qa/tc041-run4/specs/t4n.spec.ts:46:1 › T4a huỷ sát giây 5 + vật phẩm nhiệm vụ (1.2m)

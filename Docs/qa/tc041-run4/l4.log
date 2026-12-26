@@ -1,0 +1,48 @@
+
+Running 2 tests using 1 worker
+
+[Pass] INFO-L4 · ván 3 bé: team keys ban đầu 0; HUD A: × 0
+[Pass] TC-PARTY-21-1-1 · B (seat 1) nhặt chìa: tổng chìa đội=1 trên cả 3 máy sau 332 ms (≤1000); HUD A/B/C="× 1 | × 1 | × 1" (không có 3); chìa nằm ở hero B: [1,0,0]
+[FULL] TC-PARTY-21-3-1 máy 0 nhận sự kiện nhặt của seat 1
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+[Fail] TC-PARTY-21-3-1 · máy 0 nhận sự kiện nhặt của seat 1  expect(received).toBe(expected) // Object.is equality 
+[Pass*] TC-PARTY-21-3-1·ghi chú · chỉ kiểm sự kiện nhặt tới đủ 3 máy; thời lượng ≤ 2 s, tiếng nhẹ: HUD vẽ trong canvas Phaser, không đọc được → cần người nhìn/nghe (Thủ công)
+[FULL] TC-PARTY-21-4-1 cửa mở (-1)
+
+expect(received).toBeGreaterThanOrEqual(expected)
+
+Expected: >= 0
+Received:    -1
+[Fail] TC-PARTY-21-4-1 · cửa mở (-1)  expect(received).toBeGreaterThanOrEqual(expected) 
+[FULL] TC-PARTY-21-4-2 chìa không âm
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: 0
+Received: 1
+[Fail] TC-PARTY-21-4-2 · chìa không âm  expect(received).toBe(expected) // Object.is equality 
+[FULL] TC-PARTY-21-1-3 expect(received).toBe(expected) // Object.is equality
+
+Expected: 0
+Received: 1
+[Fail] TC-PARTY-21-1-3 · expect(received).toBe(expected) // Object.is equality  Expected: 0 Received: 1
+[Pass] TC-PARTY-21-2-1 · nhiệm vụ supplies 4 mảnh: A nhặt 1, C nhặt 2 → cả 3 máy 2/4 sau 385 ms ([2,2,2]); B nhặt 3 → 3/4 (455 ms), bước "Nhặt 4 thùng vật tư"; icon HUD đội từ teamBag (teamBag.test.ts)
+[Pass] TC-PARTY-21-6-1 · 3 bé, kho đội chỉ gồm chìa/mảnh (teamBag.test.ts 10/10); vàng/EXP/đồ/rương/bình HP theo credit riêng từng bé: không có hook đọc credit ở sim → ghi Pass* theo vitest, chưa đo 3 máy (3 bé)
+[Pass*] TC-PARTY-21-6-1 · HUD đội chỉ có chìa + tiến độ gom (teamBag.test.ts 10/10); credit vàng/EXP theo bé nằm ở sim/credit (golden 35/35). Không đo được 3 máy vì không có hook đọc vàng/EXP theo bé
+[Pass] TC-FIRE-05-4-1 · A chạm thẻ: gợi ý A 0 (tắt), B 1, C 1 (còn); B chạm sau: B 0, C 1; khung WebSocket gửi của A quanh lần chạm: 32 (gồm nhịp định kỳ ván); khung chứa chữ boss/hint/pick: 0. (Bảng mở bằng app.openBossPick
+[FULL] TC-PARTY-21-5-3 expect(received).toBe(expected) // Object.is equality
+
+Expected: 2
+Received: 1
+[Fail] TC-PARTY-21-5-3 · expect(received).toBe(expected) // Object.is equality  Expected: 2 Received: 1
+  ✓  1 [chromium] › Docs/qa/tc041-run4/specs/l4.spec.ts:35:1 › L4 kho đội 3 máy (27.9s)
+[Pass] INFO-L4b-pre · [{"keys":[0,0,0],"hud":"× 0","ground":2,"role":"host","net":"ok"},{"keys":[0,0,0],"hud":"× 0","ground":2,"role":"client","net":"ok"},{"keys":[0,0,0],"hud":"× 0","ground":2,"role":"client","net":"ok"}]
+[Pass] INFO-L4b · thấy chìa lần đầu sau (ms): {"A(host)":90,"B":376,"C":376}; cuối: [{"keys":[0,1,0],"hud":"× 1","ground":2,"role":"host","net":"ok"},{"keys":[0,1,0],"hud":"× 1","ground":2,"role":"client","net":"ok"},{
+[Pass] TC-PARTY-21-1-1 · B (seat 1) nhặt chìa: cả 3 máy thấy tổng chìa=1 sau {"A(host)":90,"B":376,"C":376} ms (≤ 1000); HUD × 1 | × 1 | × 1 (không nhân theo 3); chìa nằm ở bé B: [0,1,0]
+  ✓  2 [chromium] › Docs/qa/tc041-run4/specs/l4b.spec.ts:10:1 › L4b kho đội (13.5s)
+
+  2 passed (41.8s)

@@ -1,6 +1,10 @@
 // Scene chơi một màn: chạy mô phỏng bước cố định, đồng bộ hình ảnh, chuyển sự kiện sang App (thưởng, lưu).
 import Phaser from 'phaser';
 import type { App, AppEvents } from '@/app/App';
+import type { NudgeData, NudgeSnap } from '@/app/voiceNudge';
+import voiceNudgeData from '@/content/data/voiceNudge.json';
+import { raceKindOf } from '@/domain/race';
+import { Tile } from '@/sim/grid';
 import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
 import { petStage } from '@/domain/album';
@@ -355,6 +359,10 @@ export class MazeScene extends Phaser.Scene {
       this.unsubs = [];
     });
 
+    app.nudgeProbe = () => this.nudgeSnap();
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      if (app.nudgeProbe) app.nudgeProbe = null;
+    });
     this.scene.launch('Hud', { app, maze: this });
     if (!this.isVillage) this.time.delayedCall(600, () => app.tutorial('move'));
     if (party) this.startParty(party);
@@ -375,7 +383,8 @@ export class MazeScene extends Phaser.Scene {
     }
     const start = party.info.start;
     const seats = start.seats.map((b, i) => (party.isHost && party.sums[i] ? seatFromSummary(party.sums[i]!) : seatFromBase(b)));
-    const w = new World(level, content, { seed: start.seed, party: seats });
+    // foeRespawn: ván chơi chung (PARTY-MAP-01, US-PARTY-24); chơi một mình / golden không truyền cờ → giữ nguyên.
+    const w = new World(level, content, { seed: start.seed, party: seats, foeRespawn: true });
     if (party.host) party.host.attach(w);
     else party.client!.attach(w);
     this.unsubs.push(
@@ -458,6 +467,31 @@ export class MazeScene extends Phaser.Scene {
     this.wlog.summary(result, { level: this.data_.levelId });
     if (result !== 'complete') this.app.logs.log.event('lvl.exit', { result, level: this.data_.levelId }, this.world.time);
     this.app.logs.log.flush();
+  }
+
+  /** Mục tiêu hiện tại cho bộ nhắc giọng (VOICE-NUDGE-01); null = không nhắc (đang đánh boss, màn đua). */
+  private nudgeMinAlive = Infinity;
+  private nudgeLevel = '';
+  nudgeSnap(): NudgeSnap | null {
+    const w = this.world;
+    const rk = w ? raceKindOf(w.level.id) : null;
+    if (!w || (rk && rk !== 'quick')) return null;
+    if (w.level.id !== this.nudgeLevel) (this.nudgeLevel = w.level.id), (this.nudgeMinAlive = Infinity);
+    this.nudgeMinAlive = Math.min(this.nudgeMinAlive, w.aliveEnemies);
+    const lv = w.level.id;
+    const locked = w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door).length;
+    const open = w.quests.filter((q) => q.step !== 'Hoàn thành!' && !q.after?.some((id) => w.quests.find((x) => x.id === id)?.step !== 'Hoàn thành!'));
+    const qsig = w.quests.map((q) => `${q.progress}${q.step === 'Hoàn thành!' ? 'd' : ''}`).join(',');
+    let kind: string;
+    let goalKey = lv;
+    if (lv === 'village') kind = 'village';
+    else if (w.boss?.alive) return null;
+    else if (locked > 0) kind = w.partyKeys > 0 ? 'door' : 'key';
+    else if (open[0]) {
+      kind = (voiceNudgeData as NudgeData).questKind[open[0].templateId] ?? 'quest';
+      goalKey += `|${open[0].id}`;
+    } else kind = 'exit';
+    return { kind, goalKey: `${goalKey}|${kind}`, sig: `${locked}|${w.partyKeys}|${qsig}|${this.nudgeMinAlive}` };
   }
 
   override update(_time: number, delta: number) {
@@ -770,7 +804,7 @@ export class MazeScene extends Phaser.Scene {
         // Chơi chung: EXP/rơi đồ chỉ cho các bé được ghi công (còn đứng gần + bé hạ); mỗi máy tự nhận phần của mình (khóa chống nhận trùng giữ nguyên).
         if (!this.credited(ev.credit)) break;
         void app
-          .claim({ kind: 'enemy', key: this.key(ev.spawnId), enemyId: ev.enemyId, level: ev.level, elite: ev.elite })
+          .claim({ kind: 'enemy', key: this.key(ev.spawnId), enemyId: ev.enemyId, level: ev.level, elite: ev.elite, ...(ev.rewardPct !== undefined ? { rewardPct: ev.rewardPct } : {}), ...(ev.noLoot ? { noLoot: true } : {}) })
           .then((r) => {
             if (!r || r.duplicate) return;
             fx.number(ev.x, ev.y - 24, `+${r.exp} EXP`, '#9BFF3C');

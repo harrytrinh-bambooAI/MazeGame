@@ -3235,7 +3235,8 @@ body.touch-on .toasts {
 .party-chip {
   position: relative;
 }
-.party-chip.idle .coop-icon {
+.party-chip.idle .coop-icon,
+.party-chip.idle .icon {
   filter: grayscale(1);
   opacity: 0.7;
 }
@@ -3248,4 +3249,10 @@ body.touch-on .toasts {
   border-radius: 50%;
   background: var(--lime, #9bff3c);
   border: 2px solid var(--bg);
+}
+/* EQ-AUTO-01: toast Tự mặc đồ — icon món đứng cạnh chữ */
+.toast.with-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }

@@ -1,0 +1,17 @@
+export interface AccountRecord { id: string; name: string; save: unknown; updatedAt: number; tokens: string[] }
+export interface AccountStore {
+  getAccount(id: string): Promise<AccountRecord | null>;
+  createAccount(id: string, rec: AccountRecord): Promise<boolean>;
+  putAccount(id: string, rec: AccountRecord, prevBytes?: number): Promise<void>;
+  getTokens(id: string): Promise<string[]>;
+  addToken(id: string, hash: string, max: number): Promise<void>;
+  stats(): Promise<{ count: number; bytes: number }>;
+  incr(key: string, ttlMs: number): Promise<number>;
+  peek(keys: string[]): Promise<number[]>;
+  flag(key: string, ttlMs: number): Promise<void>;
+}
+export function memoryStore(o?: { now?: () => number }): AccountStore;
+export function fileStore(dir: string, o?: { now?: () => number }): AccountStore;
+export function redisEnv(env?: Record<string, string | undefined>): { url: string; token: string } | null;
+export function redisStore(o: { url: string; token: string; fetch?: typeof fetch; prefix?: string }): AccountStore;
+export function bytesOf(rec: unknown): number;

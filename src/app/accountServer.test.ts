@@ -1,0 +1,291 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { LocalAccountStore } from './accountId';
+import { ApiError, HttpAccountApi, SyncedAccountStore, accountApiBase, resolveAccountBase, type AccountApi } from './accountServer';
+
+const mem = () => {
+  const m = new Map<string, string>();
+  return { get: (k: string) => m.get(k) ?? null, set: (k: string, v: string) => void m.set(k, v) };
+};
+
+describe('accountApiBase', () => {
+  it('wss→https, bỏ /lan; vắng/sai → null', () => {
+    expect(accountApiBase('wss://mca-relay.fly.dev/lan')).toBe('https://mca-relay.fly.dev');
+    expect(accountApiBase('ws://localhost:8787/lan')).toBe('http://localhost:8787');
+    expect(accountApiBase('')).toBeNull();
+    expect(accountApiBase('https://x')).toBeNull();
+    expect(accountApiBase('rác')).toBeNull();
+  });
+});
+
+describe('resolveAccountBase (ACC-06)', () => {
+  const relay = 'wss://mca-relay.fly.dev/lan';
+  const at = (url: string) => new URL(url);
+  it('VITE_ACCOUNT_BASE thắng mọi thứ (bỏ dấu / cuối)', () => {
+    expect(resolveAccountBase({ account: 'https://api.x.dev/', relay }, at('https://me-cung.vercel.app/'))).toBe('https://api.x.dev');
+  });
+  it('https + host công khai → cùng domain', () => {
+    expect(resolveAccountBase({ relay }, at('https://me-cung-anh-sang.vercel.app/play'))).toBe('https://me-cung-anh-sang.vercel.app');
+  });
+  it('dev/LAN (localhost, IP, http, .local) → suy từ relay như cũ', () => {
+    for (const u of ['http://localhost:5199/', 'https://localhost/', 'http://192.168.1.5:5173/', 'https://192.168.1.5/', 'https://[::1]/', 'https://may-ba.local/', 'http://me-cung.vercel.app/'])
+      expect(resolveAccountBase({ relay }, at(u)), u).toBe('https://mca-relay.fly.dev');
+    expect(resolveAccountBase({}, at('http://localhost:5199/'))).toBeNull();
+    expect(resolveAccountBase({ relay })).toBe('https://mca-relay.fly.dev');
+  });
+});
+
+describe('HttpAccountApi (giả fetch)', () => {
+  it('gọi đúng đường dẫn/phương thức/thân; lỗi thành ApiError theo mã', async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const f = (async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      if (url.endsWith('/K0000')) return new Response('{"error":"not_found"}', { status: 404 });
+      return new Response(JSON.stringify({ id: 'K4821', name: 'Kem', updatedAt: 5, save: null }), { status: url.endsWith('accounts') ? 201 : 200 });
+    }) as unknown as typeof fetch;
+    const api = new HttpAccountApi('https://r', f);
+    expect((await api.create('Kem', { a: 1 }, 5)).id).toBe('K4821');
+    expect(calls[0]!.url).toBe('https://r/api/accounts');
+    expect(calls[0]!.init.method).toBe('POST');
+    expect(JSON.parse(calls[0]!.init.body as string)).toEqual({ name: 'Kem', save: { a: 1 }, updatedAt: 5 });
+    await api.get('K4821');
+    expect(calls[1]!.url).toBe('https://r/api/accounts/K4821');
+    await api.put('K4821', { a: 2 }, 9);
+    expect(JSON.parse(calls[2]!.init.body as string)).toEqual({ save: { a: 2 }, updatedAt: 9 });
+    await expect(api.get('K0000')).rejects.toMatchObject({ status: 404, code: 'not_found' });
+  });
+});
+
+function fake(): AccountApi & { posted: unknown[]; accounts: Map<string, { name: string; save: object | null; updatedAt: number }>; down: boolean; limited: boolean } {
+  const accounts = new Map<string, { name: string; save: object | null; updatedAt: number }>();
+  const o = {
+    posted: [] as unknown[],
+    accounts,
+    down: false,
+    limited: false,
+    async create(name: string, save?: object, updatedAt?: number) {
+      if (o.down) throw new TypeError('offline');
+      o.posted.push({ name, save, updatedAt });
+      const id = `${name[0]!.toUpperCase()}4821`;
+      accounts.set(id, { name, save: save ?? null, updatedAt: updatedAt ?? 1 });
+      return { id, name, updatedAt: updatedAt ?? 1 };
+    },
+    async get(id: string) {
+      if (o.limited) throw new ApiError(429, 'try_later');
+      const a = accounts.get(id);
+      if (!a) throw new ApiError(404, 'not_found');
+      return { id, ...a };
+    },
+    async put(id: string, save: object, updatedAt: number) {
+      const a = accounts.get(id)!;
+      if (updatedAt > a.updatedAt) return Object.assign(a, { save, updatedAt }), { saved: true, updatedAt };
+      return { saved: false, save: a.save!, updatedAt: a.updatedAt, name: a.name };
+    },
+  };
+  return o;
+}
+const clock = { at: 100 };
+const bridge = (imported: string[] = []) => ({
+  exportSave: async (c: string) => ({ save: { char: c, gold: 55 }, updatedAt: clock.at }),
+  importSave: async (s: object) => (imported.push(JSON.stringify(s)), "new-char"),
+});
+
+describe('SyncedAccountStore', () => {
+  beforeEach(() => void (clock.at = 100));
+  it('save cũ: gửi kèm save + updatedAt để nhận ID máy chủ, giữ ID; không gọi lại khi đã có', async () => {
+    const api = fake();
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge());
+    expect(await s.ensure('c1', 'Kem')).toBe('K4821');
+    expect(api.posted).toEqual([{ name: 'Kem', save: { char: 'c1', gold: 55 }, updatedAt: 100 }]);
+    expect(await s.ensure('c1', 'Kem')).toBe('K4821');
+    expect(api.posted.length).toBe(1);
+  });
+  it('C-1 mất mạng: KHÔNG tạo ID giả (null); có mạng lại thì tự đăng ký; sync lúc chưa có ID không gọi máy chủ', async () => {
+    const api = fake();
+    api.down = true;
+    const local = new LocalAccountStore(mem());
+    const s = new SyncedAccountStore(local, api, bridge());
+    expect(await s.ensure('c1', 'Kem')).toBeNull();
+    expect(await local.idOf('c1')).toBeNull();
+    expect(await s.sync('c1')).toBe('offline');
+    expect(await s.push('c1')).toBe(false);
+    api.down = false;
+    expect(await s.ensure('c1', 'Kem')).toBe('K4821');
+    expect(await local.idOf('c1')).toBe('K4821');
+  });
+  it('C-1 máy chủ báo 404 cho ID này thì không thử lặp trong phiên', async () => {
+    const api = fake();
+    let gets = 0;
+    const g = api.get.bind(api);
+    api.get = async (id: string) => (gets++, g(id));
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge(), mem());
+    await s.ensure('c1', 'Kem');
+    api.accounts.clear();
+    expect(await s.sync('c1')).toBe('offline');
+    expect(await s.sync('c1')).toBe('offline');
+    expect(await s.push('c1')).toBe(false);
+    expect(gets).toBe(1);
+  });
+  it('PUT 404 (token bị thu hồi): GET lấy token mới rồi PUT lại đúng một lần', async () => {
+    const api = fake();
+    const used: (string | undefined)[] = [];
+    let n = 0;
+    const g = api.get.bind(api);
+    api.get = async (id: string) => ({ ...(await g(id)), token: `t${++n}` });
+    const p = api.put.bind(api);
+    api.put = async (id, save, at, tok) => {
+      used.push(tok);
+      if (tok === 't1') throw new ApiError(404, 'not_found');
+      return p(id, save, at);
+    };
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge(), mem());
+    await s.ensure('c1', 'Kem');
+    expect(await s.sync('c1')).toBe('same'); // GET đầu: lưu t1
+    clock.at = 150;
+    expect(await s.sync('c1')).toBe('pushed');
+    expect(used).toEqual(['t1', 't3']); // t1 → 404 → GET (t3) → PUT lại một lần
+  });
+  it('429 thì nghỉ, không gọi máy chủ dồn; 503 full lúc đăng ký = như mất mạng (không ID giả)', async () => {
+    const api = fake();
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge(), mem());
+    await s.ensure('c1', 'Kem');
+    api.limited = true;
+    let gets = 0;
+    const g = api.get.bind(api);
+    api.get = async (id: string) => (gets++, g(id));
+    expect(await s.sync('c1')).toBe('offline');
+    expect(await s.sync('c1')).toBe('offline');
+    expect(gets).toBe(1);
+    const api2 = fake();
+    api2.create = async () => { throw new ApiError(503, 'full'); };
+    const local = new LocalAccountStore(mem());
+    const s2 = new SyncedAccountStore(local, api2, bridge());
+    expect(await s2.ensure('c9', 'Bo')).toBeNull();
+    expect(await local.idOf('c9')).toBeNull();
+  });
+  it('token thiết bị: lưu từ POST/GET, gửi kèm PUT, không in ra', async () => {
+    const api = fake();
+    const seen: (string | undefined)[] = [];
+    const p = api.put.bind(api);
+    api.put = async (id, save, at, tok) => (seen.push(tok), p(id, save, at));
+    const c = api.create.bind(api);
+    api.create = async (n, sv, at) => ({ ...(await c(n, sv, at)), token: 'tok-1' });
+    const kv = mem();
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge(), kv);
+    await s.ensure('c1', 'Kem');
+    clock.at = 200;
+    expect(await s.sync('c1')).toBe('pushed');
+    expect(seen).toEqual(['tok-1']);
+    expect(kv.get('mca.acc.token')).toContain('tok-1');
+  });
+  it('C-2 lệch giờ: máy chậm 1 giờ chơi thêm vẫn thắng (không bị kéo bản cũ về), PUT dùng giờ máy chủ', async () => {
+    const api = fake();
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge(), mem());
+    await s.ensure('c1', 'Kem'); // máy 100, máy chủ 100
+    api.accounts.get('K4821')!.updatedAt = 10_000_000; // máy chủ ở giờ "thật" xa hơn nhiều (đồng hồ máy này chậm)
+    api.accounts.get('K4821')!.save = { gold: 55 };
+    await (s as unknown as { setBase(c: string, l: number, s: number): void }).setBase('c1', 100, 10_000_000);
+    clock.at = 160; // bé chơi thêm 60 ms theo đồng hồ máy này
+    expect(await s.sync('c1')).toBe('pushed');
+    expect(api.accounts.get('K4821')!.updatedAt).toBe(10_000_060);
+  });
+  it('C-2 chỉ máy chủ đổi → kéo về', async () => {
+    const api = fake();
+    const imported: string[] = [];
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge(imported), mem());
+    await s.ensure('c1', 'Kem');
+    api.accounts.set('K4821', { name: 'Kem', save: { gold: 1 }, updatedAt: 150 }); // máy này không chơi thêm (updatedAt vẫn 100)
+    expect(await s.sync('c1')).toBe('pulled');
+    expect(imported).toEqual(['{"gold":1}']);
+  });
+  it('C-3 login: hết 3 giây thì sync chạy nền không nhập đè', async () => {
+    const api = fake();
+    const imported: string[] = [];
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge(imported), mem());
+    await s.ensure('c1', 'Kem');
+    api.accounts.set('K4821', { name: 'Kem', save: { gold: 9 }, updatedAt: 900 });
+    const g = api.get.bind(api);
+    api.get = async (id: string) => (await new Promise((r) => setTimeout(r, 3300)), g(id)); // mạng chậm
+    expect(await s.login('K4821')).toEqual({ ok: true, charId: 'c1' });
+    await new Promise((r) => setTimeout(r, 600));
+    expect(imported).toEqual([]);
+  }, 10000);
+  it('đăng nhập máy khác: tải save theo ID, nhập thành nhân vật, ID gắn vào; ID gõ thường vẫn nhận', async () => {
+    const api = fake();
+    api.accounts.set('K4821', { name: 'Kem', save: { gold: 9 }, updatedAt: 3 });
+    const imported: string[] = [];
+    const local = new LocalAccountStore(mem());
+    const s = new SyncedAccountStore(local, api, bridge(imported));
+    expect(await s.login('k4821')).toEqual({ ok: true, charId: 'new-char' });
+    expect(imported).toEqual(['{"gold":9}']);
+    expect(await s.idOf('new-char')).toBe('K4821');
+    expect(await s.login('K4821')).toEqual({ ok: true, charId: 'new-char' }); // lần sau vào thẳng, không gọi máy chủ
+  });
+  it('ID sai báo trung tính + đếm sai; máy chủ khoá 429 thì báo ⏳', async () => {
+    const api = fake();
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge());
+    expect(await s.login('Z0000')).toMatchObject({ ok: false, triesLeft: 4 });
+    api.limited = true;
+    expect(await s.login('Z0001')).toMatchObject({ ok: false, lockLeftMs: 300000 });
+  });
+  it('push: gửi save mới hơn; máy chủ mới hơn thì không ghi đè', async () => {
+    const api = fake();
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge(), mem());
+    await s.ensure('c1', 'Kem');
+    expect(await s.push('c1')).toBe(false); // chưa chơi thêm gì
+    clock.at = 130;
+    expect(await s.push('c1')).toBe(true);
+    api.accounts.get('K4821')!.updatedAt = 5000; // máy khác đẩy bản mới hơn
+    expect(await s.push('c1')).toBe(false); // push không kéo về, không ghi đè
+  });
+  it('sync: máy chủ mới hơn → ghi đè bản máy này (importSave + refresh)', async () => {
+    const api = fake();
+    const imported: string[] = [];
+    let refreshed = 0;
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, { ...bridge(imported), refresh: async () => void refreshed++ });
+    await s.ensure('c1', 'Kem'); // máy chủ updatedAt 100, cục bộ 100
+    api.accounts.set('K4821', { name: 'Kem', save: { gold: 999 }, updatedAt: 500 });
+    expect(await s.sync('c1')).toBe('pulled');
+    expect(imported).toEqual(['{"gold":999}']);
+    expect(refreshed).toBe(1);
+  });
+  it('sync: cục bộ mới hơn → PUT; bằng nhau → không làm gì', async () => {
+    const api = fake();
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge(), mem());
+    await s.ensure('c1', 'Kem');
+    expect(await s.sync('c1')).toBe('same');
+    clock.at = 140;
+    expect(await s.sync('c1')).toBe('pushed');
+    expect(api.accounts.get('K4821')!.updatedAt).toBe(140);
+  });
+  it('sync: không ghi đè giữa ván (kể cả khi vào ván trong lúc chờ mạng)', async () => {
+    const api = fake();
+    const imported: string[] = [];
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge(imported));
+    await s.ensure('c1', 'Kem');
+    api.accounts.set('K4821', { name: 'Kem', save: { gold: 999 }, updatedAt: 500 });
+    expect(await s.sync('c1', () => false)).toBe('skipped');
+    let n = 0;
+    expect(await s.sync('c1', () => ++n < 2)).toBe('skipped'); // lần kiểm 2 (sau GET) đã vào ván
+    expect(imported).toEqual([]);
+  });
+  it('sync: offline / 404 / bị khoá 429 không ném lỗi', async () => {
+    const api = fake();
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge());
+    await s.ensure('c1', 'Kem');
+    api.limited = true;
+    expect(await s.sync('c1')).toBe('offline');
+    api.limited = false;
+    api.accounts.clear();
+    expect(await s.sync('c1')).toBe('offline');
+    expect(await s.sync('khong-co')).toBe('offline');
+  });
+  it('login nhân vật đã có trên máy: kéo bản mới hơn của ID đó về trước khi vào', async () => {
+    const api = fake();
+    const imported: string[] = [];
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge(imported));
+    await s.ensure('c1', 'Kem');
+    api.accounts.set('K4821', { name: 'Kem', save: { gold: 7 }, updatedAt: 900 });
+    expect(await s.login('k4821')).toEqual({ ok: true, charId: 'c1' });
+    expect(imported).toEqual(['{"gold":7}']);
+  });
+});

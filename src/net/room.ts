@@ -1,6 +1,6 @@
 // Máy trạng thái phòng chờ phía client: thuần dữ liệu, không I/O. Mỗi bạn tự phát hello/ready/pick cho cả phòng;
-// mọi máy dựng cùng danh sách từ cùng chuỗi tin. v4 (Docs/platform/INTERNET-PLAY.md §3.2): nhóm = các bạn cùng bản đồ với host, tất cả sẵn sàng (≥ 2);
-// đủ nhóm → host phát `count` 3-2-1 rồi `start`; bạn ngoài nhóm (hoặc vào muộn) ở dạng chờ ⏳.
+// mọi máy dựng cùng danh sách từ cùng chuỗi tin. Chế độ đội trưởng (PARTY-MAP-01): khách tự theo `pick` của chủ phòng, không cần ✅;
+// đội trưởng bấm 🚀 → host phát `count` 3-2-1 cho các bạn đang nối cùng bản đồ rồi `start`; bạn ngoài nhóm (hoặc vào muộn) ở dạng chờ ⏳.
 import { MAX_MEMBERS, parseAppMsg, type HeroProfile, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo } from './protocol';
 
 export type RoomPhase = 'idle' | 'connecting' | 'browsing' | 'lobby' | 'started' | 'closed';
@@ -121,20 +121,20 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
     case 'leave': {
       const members = v.members.filter((m) => m.seat !== msg.seat);
       const { [msg.seat]: _gone, ...picks } = v.picks;
-      v = { ...v, picks, count: v.count?.party.includes(msg.seat) ? null : v.count };
-      // Có người rời → sảnh bắt đầu lại phần "sẵn sàng" để không vào ván bất ngờ (chỉ khi chưa bắt đầu).
-      return v.phase === 'started' ? { ...v, members } : { ...v, members: members.map((m) => ({ ...m, ready: false })) };
+      const party = v.count?.party.filter((x) => x !== msg.seat);
+      v = { ...v, picks, count: v.count && party && party.length >= 2 ? { ...v.count, party } : null };
+      return { ...v, members };
     }
     case 'away':
-      // Mất sóng ở sảnh: bỏ "sẵn sàng" (về lại thì bấm lại) để mọi máy cùng thấy một trạng thái.
-      return upd(v, msg.seat, (m) => ({ ...m, away: msg.on, ready: msg.on && v.phase === 'lobby' ? false : m.ready }));
+      // Mất sóng ở sảnh: không chặn 🚀; đội trưởng mất sóng giữa lúc đếm → đếm huỷ (AC-25-5).
+      return { ...upd(v, msg.seat, (m) => ({ ...m, away: msg.on })), count: msg.on && msg.seat === v.host ? null : v.count };
     case 'pause':
       return upd(v, msg.seat, (m) => ({ ...m, paused: msg.on }));
     case 'hostLeft':
       return { ...v, phase: 'closed', closeReason: 'host' };
     case 'host':
       // Chuyển quyền chủ phòng giữa ván (relay chọn bạn còn nối có chỗ nhỏ nhất).
-      return v.phase === 'closed' ? v : { ...v, host: msg.seat };
+      return v.phase === 'closed' ? v : { ...v, host: msg.seat, count: null };
     case 'closed':
       return v.phase === 'closed' ? v : { ...v, phase: 'closed', closeReason: msg.why === 'host' ? 'host' : msg.why === 'other' ? 'other' : 'server' };
     case 'err': {
@@ -189,53 +189,39 @@ export function regionOf(v: RoomView, seat: number): string | null {
 }
 
 /**
- * Nhóm vào ván (chỉ host tính): các bạn cùng bản đồ với host, tất cả đang nối và sẵn sàng (host coi như sẵn sàng), ≥ 2.
- * Lúc BẮT ĐẦU đếm: bạn cùng bản đồ mà chưa sẵn sàng / đang mất sóng thì CHẶN (đội chờ bạn, như LAN cũ); bạn khác bản đồ không chặn (họ ⏳ chờ ván kế).
- * Khi ĐANG đếm: ai đã trong nhóm mà rớt thì huỷ; bạn khác sẵn sàng kịp thì vào nhóm lớn hơn.
+ * Nhóm vào ván (chỉ host = đội trưởng tính; PARTY-MAP-01, thay LOB-01 a): các bạn đang nối, đã có hồ sơ và cùng bản đồ với đội trưởng, ≥ 2.
+ * KHÔNG cần ✅ Sẵn sàng; bạn 📡 mất sóng KHÔNG chặn (vào sau bằng nối lại). Khách máy cũ chọn bản đồ khác (không tự theo) ở lại sảnh với 🔀, không chặn.
+ * Khi ĐANG đếm: bản đồ + nhóm chốt lúc bắt đầu đếm (AC-25-6); bạn rớt thì bị bỏ khỏi nhóm, đội vẫn vào nếu còn ≥ 2 gồm đội trưởng.
  * `needSum` = host cần tóm tắt nhân vật của từng bạn trong nhóm để dựng ván. Trả danh sách chỗ (tăng dần) hoặc null.
  */
 export function hostGroup(v: RoomView, needSum = false): number[] | null {
   if (v.phase !== 'lobby' || v.me !== v.host || v.waiting || v.locked) return null;
-  const r = regionOf(v, v.host);
-  const g = v.members.filter((m) => regionOf(v, m.seat) === r);
-  if (g.length < 2 || !g.some((m) => m.seat === v.host)) return null;
   const c = v.count;
-  if (c) {
-    // Đang đếm: bạn ĐÃ trong nhóm mà mất sóng / bỏ sẵn sàng / đổi bản đồ / rời → huỷ (host đếm lại từ đầu nếu còn đủ nhóm).
-    if (c.r !== r) return null;
-    const kept = c.party.every((seat) => {
-      const m = v.members.find((x) => x.seat === seat);
-      return !!m && !m.away && m.hero !== null && regionOf(v, seat) === r && (seat === v.host || m.ready);
-    });
-    if (!kept) return null;
-    // Bạn khác vừa đổi sang bản đồ này (tự bỏ sẵn sàng) không làm huỷ đếm; ai sẵn sàng kịp trước giờ thì vào nhóm lớn hơn (AC-PARTY-22-5).
-    const ready = g.filter((m) => m.seat === v.host || (m.ready && !m.away && m.hero !== null));
-    if (needSum && ready.some((m) => !m.sum)) return null;
-    return ready.map((m) => m.seat).sort((a, b) => a - b);
-  }
-  if (g.some((m) => m.away || m.hero === null || (m.seat !== v.host && !m.ready) || (needSum && !m.sum))) return null;
+  const r = c ? c.r : regionOf(v, v.host);
+  const ok = (m: Member) => !m.away && m.hero !== null && (!needSum || !!m.sum);
+  const g = c
+    ? v.members.filter((m) => c.party.includes(m.seat) && ok(m))
+    : v.members.filter((m) => regionOf(v, m.seat) === r && ok(m));
+  if (g.length < 2 || !g.some((m) => m.seat === v.host)) return null;
   return g.map((m) => m.seat).sort((a, b) => a - b);
 }
 
 export type CountPlan = { act: 'none' } | { act: 'cancel' } | { act: 'count'; r: string; party: number[]; at: number };
 
 /**
- * Việc host phải làm lúc này với đếm 3-2-1. Nhóm đổi: lớn hơn (có bạn mới đổi sang bản đồ này trước `at`) → giữ `at`;
- * có bạn rời nhóm → đếm lại từ đầu; hết nhóm → huỷ. `now` = giờ relay (ms).
+ * Việc host phải làm lúc này với đếm 3-2-1. Chưa đếm: chỉ bắt đầu khi đội trưởng đã bấm 🚀 (`go`) và có nhóm; đang đếm: giữ nguyên
+ * nhóm/bản đồ đã chốt, nhóm hết hợp lệ (đội trưởng đứng một mình / mất sóng) → huỷ. `now` = giờ relay (ms).
  */
-export function planCount(v: RoomView, now: number, needSum = false): CountPlan {
+export function planCount(v: RoomView, now: number, needSum = false, go = false): CountPlan {
   const g = hostGroup(v, needSum);
   const c = v.count;
-  if (!g) return c ? { act: 'cancel' } : { act: 'none' };
+  if (c) return g ? { act: 'none' } : { act: 'cancel' };
+  if (!go || !g) return { act: 'none' };
   const r = regionOf(v, v.host);
-  if (!r) return { act: 'none' };
-  const same = c && c.r === r && c.party.length === g.length && c.party.every((s, i) => s === g[i]);
-  if (same) return { act: 'none' };
-  const grown = !!c && c.r === r && c.party.every((s) => g.includes(s));
-  return { act: 'count', r, party: g, at: grown && c ? c.at : now + COUNT_MS };
+  return r ? { act: 'count', r, party: g, at: now + COUNT_MS } : { act: 'none' };
 }
 
-/** Host chỉ được bắt đầu khi có nhóm ≥ 2 bạn cùng bản đồ với host, tất cả đã sẵn sàng và không ai mất sóng. */
+/** 🚀 sáng khi có ít nhất một bạn đang nối cùng bản đồ với đội trưởng (không cần sẵn sàng). */
 export function canStart(v: RoomView, needSum = false): boolean {
   return hostGroup(v, needSum) !== null;
 }

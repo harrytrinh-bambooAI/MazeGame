@@ -1,6 +1,7 @@
 // Màn ĐỔI ĐỒ giữa các bé (PD-477, DES-BAG-01 §7, AC-PARTY-23): 6 khung, không cuộn (chỉ lưới món khung 1), icon trước chữ ngắn.
 // Luồng mạng + hai pha lưu nằm ở src/party/trade.ts (TradeEngine) và tradeVault.ts; ở đây chỉ là máy trạng thái giao diện.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import type { App } from '@/app/App';
 import type { RarityId } from '@/content';
 import type { ItemRecord } from '@/domain/records';
@@ -39,12 +40,12 @@ type Ui =
   | { k: 'count'; id: string; d: Deal; endAt: number }
   | { k: 'result'; r: Res; d?: Deal };
 
-const RES: Record<Res, { icon: string; text: string; speech: string }> = {
-  ok: { icon: '✔', text: 'Xong', speech: 'Đổi xong rồi!' },
+const RES: Record<Res, { icon: ComponentChildren; text: string; speech: string }> = {
+  ok: { icon: <Icon atlas="icons_ui" frame="ok" size={28} />, text: 'Xong', speech: 'Đổi xong rồi!' },
   nogold: { icon: '🪙✖', text: 'Thiếu vàng', speech: 'Chưa đủ vàng.' },
   full: { icon: '🎒✖', text: 'Balo đầy', speech: 'Balo đầy.' },
   busy: { icon: '⏳', text: 'Bạn đang đổi', speech: 'Bạn đang đổi với người khác.' },
-  no: { icon: '✖', text: 'Chưa đổi', speech: 'Chưa đổi.' },
+  no: { icon: <Icon atlas="icons_ui" frame="close" size={28} />, text: 'Chưa đổi', speech: 'Chưa đổi.' },
   net: { icon: '📡✖', text: 'Mất mạng: huỷ', speech: 'Mất mạng, đã huỷ.' },
 };
 
@@ -433,10 +434,10 @@ function InviteFrame({ app, ui, gold, friendHero, engine, close, go, charId }: {
         </span>
       </div>
       <p class="tr-mygold" aria-label={enough ? 'Đủ vàng' : 'Thiếu vàng'}>
-        <Icon atlas="icons_core" frame="coin" size={20} /> <b>{fmt(gold)}</b> {enough ? <span class="tr-ok">✔</span> : <span class="tr-no">🪙✖</span>}
+        <Icon atlas="icons_core" frame="coin" size={20} /> <b>{fmt(gold)}</b> {enough ? <span class="tr-ok"><Icon atlas="icons_ui" frame="ok" size={20} /></span> : <span class="tr-no">🪙✖</span>}
       </p>
       <div class="tr-actions">
-        <button class="tr-yn no" data-nav data-testid="trade-cancel" aria-label="Huỷ" onClick={close}>✖</button>
+        <button class="tr-yn no" data-nav data-testid="trade-cancel" aria-label="Huỷ" onClick={close}><Icon atlas="icons_ui" frame="close" size={28} /></button>
         <button
           class="tr-yn yes"
           data-nav
@@ -449,7 +450,7 @@ function InviteFrame({ app, ui, gold, friendHero, engine, close, go, charId }: {
             go({ k: 'wait', id: ui.id, d: ui.d });
           }}
         >
-          ✔
+          <Icon atlas="icons_ui" frame="ok" size={28} />
         </button>
       </div>
     </div>
@@ -467,7 +468,7 @@ function WaitFrame({ ui, friendHero, app, close }: { ui: Extract<Ui, { k: 'sendi
       {tpl && <Icon atlas="icons_items" frame={itemIconFrame(app.content, { templateId: tpl.id, slot: tpl.slot })} size={56} />}
       <Coins n={1} />
       <b class="tr-big">{fmt(ui.d.gold)}</b>
-      <button class="tr-yn no wide" data-nav data-testid="trade-cancel" aria-label="Huỷ" onClick={close}>✖</button>
+      <button class="tr-yn no wide" data-nav data-testid="trade-cancel" aria-label="Huỷ" onClick={close}><Icon atlas="icons_ui" frame="close" size={28} /></button>
     </div>
   );
 }
@@ -543,7 +544,7 @@ function ConfirmFrame({ app, ui, friendHero, engine, close, charId }: { app: App
       <div class="tr-row">
         <span class="tr-who">
           {friendHero && <Portrait cls={friendHero.cls} g={friendHero.g} size={64} />}
-          <i class="tr-badge" aria-hidden="true">✔</i>
+          <i class="tr-badge" aria-hidden="true"><Icon atlas="icons_ui" frame="ok" size={16} /></i>
         </span>
         <span class="tr-offer-item" style={rar ? ({ '--rc': rar.color } as never) : undefined}>
           {tpl && <Icon atlas="icons_items" frame={itemIconFrame(app.content, { templateId: tpl.id, slot: tpl.slot })} size={64} />}
@@ -561,14 +562,14 @@ function ConfirmFrame({ app, ui, friendHero, engine, close, charId }: { app: App
         )}
       </div>
       <div class="tr-actions">
-        <button class="tr-yn no" data-nav data-testid="trade-cancel" aria-label="Huỷ" onClick={close}>✖</button>
+        <button class="tr-yn no" data-nav data-testid="trade-cancel" aria-label="Huỷ" onClick={close}><Icon atlas="icons_ui" frame="close" size={28} /></button>
         {warn ? (
           <HoldButton testid="trade-accept" label="Giữ để đồng ý" onDone={accept}>
             <span class="tr-holdhint" aria-hidden="true">giữ 1,5 s</span>
-            ✔
+            <Icon atlas="icons_ui" frame="ok" size={28} />
           </HoldButton>
         ) : (
-          <button class="tr-yn yes" data-nav data-testid="trade-accept" aria-label="Đồng ý" onClick={accept}>✔</button>
+          <button class="tr-yn yes" data-nav data-testid="trade-accept" aria-label="Đồng ý" onClick={accept}><Icon atlas="icons_ui" frame="ok" size={28} /></button>
         )}
       </div>
     </div>
@@ -601,7 +602,7 @@ function CountFrame({ app, ui, friendHero, me, close, reduce }: { app: App; ui: 
     <div class="tr-count">
       <span class="tr-who">
         {sellerH && <Portrait cls={sellerH.cls} g={sellerH.g} size={64} />}
-        <i class="tr-badge" aria-hidden="true">✔</i>
+        <i class="tr-badge" aria-hidden="true"><Icon atlas="icons_ui" frame="ok" size={16} /></i>
       </span>
       <span class="tr-arrow" aria-hidden="true">➜</span>
       <div class="tr-ring" data-testid="trade-countdown" role="timer" aria-live="polite" aria-label={`Còn ${secs} giây`} data-secs={secs}>
@@ -618,9 +619,9 @@ function CountFrame({ app, ui, friendHero, me, close, reduce }: { app: App; ui: 
       <span class="tr-arrow" aria-hidden="true">➜</span>
       <span class="tr-who">
         {buyerH && <Portrait cls={buyerH.cls} g={buyerH.g} size={64} />}
-        <i class="tr-badge" aria-hidden="true">✔</i>
+        <i class="tr-badge" aria-hidden="true"><Icon atlas="icons_ui" frame="ok" size={16} /></i>
       </span>
-      <button class="tr-yn no wide orange" data-nav data-testid="trade-cancel" aria-label="Huỷ" disabled={left <= 0} onClick={close}>✖</button>
+      <button class="tr-yn no wide orange" data-nav data-testid="trade-cancel" aria-label="Huỷ" disabled={left <= 0} onClick={close}><Icon atlas="icons_ui" frame="close" size={28} /></button>
     </div>
   );
 }

@@ -13,7 +13,8 @@
       "durationMs": 2200,
       "frontArcDeg": 170
     },
-    "desc": "Bật khiên lục giác chặn mọi đòn phía trước trong chốc lát."
+    "desc": "Bật khiên lục giác chặn mọi đòn phía trước trong chốc lát.",
+    "descShort": "Bật khiên chặn mọi đòn phía trước."
   },
   {
     "id": "leaf_arrow_intro",
@@ -33,7 +34,8 @@
       "fx": "arrow_pierce",
       "pierce": 0
     },
-    "desc": "Nạp lực rồi bắn một mũi tên mạnh vào mục tiêu."
+    "desc": "Nạp lực rồi bắn một mũi tên mạnh vào mục tiêu.",
+    "descShort": "Nạp lực, bắn một mũi tên thật mạnh."
   },
   {
     "id": "fire_spark",
@@ -54,7 +56,8 @@
       "aoeRadius": 72,
       "aoeMul": 0.6
     },
-    "desc": "Phóng đốm lửa vào mục tiêu gần nhất, nổ nhỏ quanh nó."
+    "desc": "Phóng đốm lửa vào mục tiêu gần nhất, nổ nhỏ quanh nó.",
+    "descShort": "Phóng đốm lửa, nổ nhỏ quanh quái."
   },
   {
     "id": "star_shield_1",
@@ -73,7 +76,8 @@
       "counterRangeTiles": 7,
       "counterFx": "arrow_pierce"
     },
-    "desc": "Dựng khiên sao đỡ mọi đòn phía trước, rồi phản công tia sao vào quái vừa đánh."
+    "desc": "Dựng khiên sao đỡ mọi đòn phía trước, rồi phản công tia sao vào quái vừa đánh.",
+    "descShort": "Đỡ đòn phía trước rồi bắn trả tia sao."
   },
   {
     "id": "leaf_arrow_1",
@@ -93,7 +97,8 @@
       "fx": "arrow_pierce",
       "pierce": 99
     },
-    "desc": "Mũi tên xuyên mọi quái trên đường thẳng, dừng ở tường."
+    "desc": "Mũi tên xuyên mọi quái trên đường thẳng, dừng ở tường.",
+    "descShort": "Mũi tên xuyên mọi quái trên đường thẳng."
   },
   {
     "id": "fireball_1",
@@ -114,7 +119,8 @@
       "aoeRadius": 84,
       "aoeMul": 0.7
     },
-    "desc": "Cầu lửa nổ vùng nhỏ quanh mục tiêu, không cháy lan."
+    "desc": "Cầu lửa nổ vùng nhỏ quanh mục tiêu, không cháy lan.",
+    "descShort": "Cầu lửa nổ vùng nhỏ quanh quái."
   },
   {
     "id": "thunder_step_2",
@@ -131,7 +137,8 @@
       "pushRadius": 70,
       "pushForce": 380
     },
-    "desc": "Lao ngắn theo hướng nhìn, đẩy quái sang hai bên; dừng trước tường."
+    "desc": "Lao ngắn theo hướng nhìn, đẩy quái sang hai bên; dừng trước tường.",
+    "descShort": "Lao nhanh tới trước, hất quái sang hai bên."
   },
   {
     "id": "vine_trap_2",
@@ -150,7 +157,8 @@
       "slowMul": 0.4,
       "fx": "vine"
     },
-    "desc": "Ném đĩa bẫy, bung lưới làm chậm mọi quái trong vùng."
+    "desc": "Ném đĩa bẫy, bung lưới làm chậm mọi quái trong vùng.",
+    "descShort": "Ném bẫy, làm chậm quái trong vùng."
   },
   {
     "id": "ice_ring_2",
@@ -169,7 +177,8 @@
       "slowMul": 0.45,
       "fx": "ice"
     },
-    "desc": "Đặt vòng băng trước mặt, quái bước vào bị làm chậm."
+    "desc": "Đặt vòng băng trước mặt, quái bước vào bị làm chậm.",
+    "descShort": "Đặt vòng băng, quái bước vào bị chậm."
   },
   {
     "id": "light_dome_3",
@@ -186,7 +195,8 @@
       "frontArcDeg": 360,
       "counterMul": 0
     },
-    "desc": "Vòm lục giác quanh Hộ vệ che mọi đòn từ ngoài trong chốc lát."
+    "desc": "Vòm lục giác quanh Hộ vệ che mọi đòn từ ngoài trong chốc lát.",
+    "descShort": "Vòm sáng che mọi đòn quanh mình."
   },
   {
     "id": "star_rain_3",
@@ -206,7 +216,8 @@
       "aheadTiles": 4,
       "fx": "star"
     },
-    "desc": "Bắn tên lên trời, sao rơi ba đợt xuống vùng trước mặt."
+    "desc": "Bắn tên lên trời, sao rơi ba đợt xuống vùng trước mặt.",
+    "descShort": "Sao rơi ba đợt xuống trước mặt."
   },
   {
     "id": "light_storm_3",
@@ -226,7 +237,8 @@
       "aheadTiles": 3.5,
       "fx": "light"
     },
-    "desc": "Ba đợt cột sáng giáng xuống vùng lớn trước mặt."
+    "desc": "Ba đợt cột sáng giáng xuống vùng lớn trước mặt.",
+    "descShort": "Ba đợt cột sáng giáng xuống vùng lớn."
   },
   {
     "id": "star_shield_1_v",
@@ -244,6 +256,7 @@
       "durationMs": 4000
     },
     "desc": "Cắm khiên sao trước mặt 4 giây, chặn đạn bay tới cho mọi người đứng sau.",
+    "descShort": "Cắm khiên chắn đạn cho cả đội.",
     "variantOf": "star_shield_1"
   },
   {
@@ -262,6 +275,7 @@
       "damageMul": 0.6
     },
     "desc": "Nện búa sấm tại chỗ, làm choáng quái xung quanh trong chốc lát.",
+    "descShort": "Nện búa sấm, làm choáng quái xung quanh.",
     "variantOf": "thunder_step_2"
   },
   {
@@ -285,6 +299,7 @@
       "spreadDeg": 15
     },
     "desc": "Bắn ba mũi tên hình quạt, mỗi mũi yếu hơn một chút.",
+    "descShort": "Bắn ba mũi tên hình quạt.",
     "variantOf": "leaf_arrow_1"
   },
   {
@@ -305,6 +320,7 @@
       "fx": "vine"
     },
     "desc": "Đặt bẫy dây nhỏ; quái đầu tiên giẫm vào bị trói đứng yên 2 giây.",
+    "descShort": "Bẫy dây trói quái đầu tiên hai giây.",
     "variantOf": "vine_trap_2"
   },
   {
@@ -328,6 +344,7 @@
       "bounceRangeTiles": 4
     },
     "desc": "Cầu lửa nảy sang quái gần đó, tối đa ba lần.",
+    "descShort": "Cầu lửa nảy sang quái gần, ba lần.",
     "variantOf": "fireball_1"
   },
   {
@@ -346,6 +363,7 @@
       "durationMs": 4000
     },
     "desc": "Dựng tường băng 3 ô trước mặt 4 giây: quái và đạn không qua được, riêng mình vẫn đi qua.",
+    "descShort": "Dựng tường băng, quái và đạn không qua.",
     "variantOf": "ice_ring_2"
   }
 ]

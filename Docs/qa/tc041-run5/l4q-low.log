@@ -1,0 +1,35 @@
+
+Running 1 test using 1 worker
+
+[Pass] INFO-L4 · ván 3 bé: team keys ban đầu 0; HUD A: × 0
+[Pass] TC-PARTY-21-1-1 · B (seat 1) nhặt chìa: tổng chìa đội=1 trên cả 3 máy sau 510 ms (≤1000); HUD A/B/C="× 1 | × 1 | × 1" (không có 3); chìa nằm ở hero B: [1,0,0]
+[FULL] TC-PARTY-21-3-1 máy 0 nhận sự kiện nhặt của seat 1
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+[Fail] TC-PARTY-21-3-1 · máy 0 nhận sự kiện nhặt của seat 1  expect(received).toBe(expected) // Object.is equality 
+[Pass*] TC-PARTY-21-3-1·ghi chú · chỉ kiểm sự kiện nhặt tới đủ 3 máy; thời lượng ≤ 2 s, tiếng nhẹ: HUD vẽ trong canvas Phaser, không đọc được → cần người nhìn/nghe (Thủ công)
+[FULL] TC-PARTY-21-4-1 cửa mở (-1)
+
+expect(received).toBeGreaterThanOrEqual(expected)
+
+Expected: >= 0
+Received:    -1
+[Fail] TC-PARTY-21-4-1 · cửa mở (-1)  expect(received).toBeGreaterThanOrEqual(expected) 
+[FULL] TC-PARTY-21-4-2 chìa không âm
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: 0
+Received: 1
+[Fail] TC-PARTY-21-4-2 · chìa không âm  expect(received).toBe(expected) // Object.is equality 
+[FULL] TC-PARTY-21-1-3 expect(received).toBe(expected) // Object.is equality
+
+Expected: 0
+Received: 1
+[Fail] TC-PARTY-21-1-3 · expect(received).toBe(expected) // Object.is equality  Expected: 0 Received: 1
+  ✓  1 [chromium] › specs/l4q.spec.ts:35:1 › L4q chìa (41.3s)
+
+  1 passed (42.0s)

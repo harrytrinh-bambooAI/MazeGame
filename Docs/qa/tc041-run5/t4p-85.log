@@ -1,0 +1,19 @@
+
+Running 1 test using 1 worker
+
+[P] toCount… 07:05:42
+[P] toCount xong
+[P] resA chưa có kết quả
+[P] drop; chờ 200000
+[P] backInRoom: tự nối lại
+[P] rejoin: không có nút Về đội
+[Pass] INFO-TC-PARTY-23-8-5-1 · tDo bị nuốt 10; A kết quả "chưa có kết quả" (vàng A 100→100); B ngắt 200 s, tự nối lại; không có nút Về đội; sau tải lại: A 100/6 món prep 1; B 4960(+escrow 40)/2 món prep 1; sums đầu [5100,8] nay [51
+[P] post [[100,0,1,6],[4960,40,1,2]]
+[P] makeRoom
+[P] room ok
+[Pass] TC-PARTY-23-8-5 · gặp lại: A,B vào phòng mới → 1 s; kết quả cuối A 100/6 món prep 0; B 5000(+escrow 0)/2 món prep 0; đã đổi=false; tổng vàng/món bảo toàn
+  ✓  1 [chromium] › specs/t4p.spec.ts:83:3 › T4 TC-PARTY-23-8-5 B rớt sau khi chủ phòng ghi, nối lại sau 200 s (6.1m)
+
+  Slow test file: [chromium] › specs/t4p.spec.ts (6.1m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (6.1m)

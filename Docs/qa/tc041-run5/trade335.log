@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › ../../../tests/e2e/trade.spec.ts:335:1 › rớt lúc chốt rồi phòng đóng: bên bán chưa commit, bên mua giữ chỗ, tổng vàng và món bảo toàn; gặp lại thì hoàn tất đúng một lần (29.8s)
+
+  1 passed (31.1s)

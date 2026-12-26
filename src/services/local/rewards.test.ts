@@ -308,3 +308,36 @@ describe('Lô 1 · rơi nguyên liệu vùng (Input 16.5)', () => {
     }
   }, 60_000);
 });
+
+describe('reward.claim — quái hồi (PARTY-MAP-01/04)', () => {
+  it('rewardPct 0,5: EXP/vàng một nửa; quái thường vẫn 100 %', async () => {
+    const { svc, charId } = await setup();
+    const full = await svc.dispatch<{ exp: number; gold: number }>(claim(charId, { kind: 'enemy', key: 'a:e1', enemyId: 'moss_wolf', level: 1 }));
+    const half = await svc.dispatch<{ exp: number; gold: number }>(
+      claim(charId, { kind: 'enemy', key: 'a:e1:r1', enemyId: 'moss_wolf', level: 1, rewardPct: 0.5, noLoot: true }),
+    );
+    expect(full.ok && full.value.exp).toBe(22);
+    expect(half.ok && half.value.exp).toBe(11);
+    if (!half.ok || !full.ok) throw new Error('claim lỗi');
+    expect(half.value.gold).toBeLessThanOrEqual(Math.ceil(full.value.gold * 0.5) + 2);
+  });
+
+  it('noLoot: không rơi đồ/nguyên liệu và không đếm Sổ Quái; quái thường thì đếm', async () => {
+    const { svc, charId } = await setup();
+    for (let i = 0; i < 60; i++)
+      await svc.dispatch(claim(charId, { kind: 'enemy', key: `r${i}:r1`, enemyId: 'moss_wolf', level: 1, rewardPct: 0.5, noLoot: true }));
+    const gear0 = svc.view(charId)!.items.size;
+    const r = await svc.dispatch<{ items: unknown[]; stacks: unknown[] }>(claim(charId, { kind: 'enemy', key: 'z:r1', enemyId: 'moss_wolf', level: 1, rewardPct: 0.5, noLoot: true }));
+    expect(r.ok && r.value.items.length + r.value.stacks.length).toBe(0);
+    expect(svc.view(charId)!.items.size).toBe(gear0);
+    expect(svc.view(charId)!.character.kills?.moss_wolf ?? 0).toBe(0);
+    await svc.dispatch(claim(charId, { kind: 'enemy', key: 'n1', enemyId: 'moss_wolf', level: 1 }));
+    expect(svc.view(charId)!.character.kills?.moss_wolf).toBe(1);
+  });
+
+  it('rewardPct > 1 bị kẹp về 100 % (không tin client)', async () => {
+    const { svc, charId } = await setup();
+    const r = await svc.dispatch<{ exp: number }>(claim(charId, { kind: 'enemy', key: 'q', enemyId: 'moss_wolf', level: 1, rewardPct: 9 }));
+    expect(r.ok && r.value.exp).toBe(22);
+  });
+});

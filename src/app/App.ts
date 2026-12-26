@@ -6,10 +6,15 @@ import { Rng } from '@/core/rng';
 import { EventBus } from '@/core/eventBus';
 import { newRequestId } from '@/core/ids';
 import { nameProblem, type NewCharacterInput } from '@/domain/character/character';
+import { LocalPinVault, type PinVault } from './accountPin';
+import { LocalAccountStore, idFlowOn, type AccountStore } from './accountId';
+import { HttpAccountApi, SyncedAccountStore, resolveAccountBase } from './accountServer';
 import { accountSummary, type AccountSummary } from '@/domain/character/account';
 import type { RewardResult, RewardSource } from '@/domain/commands/rewardCommands';
 import type { CharacterRecord } from '@/domain/records';
 import { equipmentBonuses } from '@/domain/items/equipment';
+import { pickAutoEquips } from '@/domain/autoequip/autoequip';
+import { itemName } from '@/domain/items/items';
 import { setDrops, SET_WARN_MS, type SetDrop } from '@/domain/items/setWarning';
 import { PACK_REVEAL_HOLD_MS, PACK_REVEAL_MS, packRevealFor, type PackReveal } from '@/domain/character/packReveal';
 import { encodeQuests, pickQuests } from '@/domain/quest/specs';
@@ -28,7 +33,9 @@ import { Telemetry } from './telemetry';
 import { TUTORIALS } from './tutorials';
 import { CHEST_WHO, chestPickText, epilogueMeetText, fallbackIntro, fallbackOutro, GUIDE_WHO, HINT_DONE, hintAvailable, hintEpilogue, hintNeedLevel, hintNeedPrereq, NEXT_CRAFT, NEXT_PET } from './storySpeech';
 import { Coach } from './coach';
-import { speech } from './speech';
+import { speech, shouldAutoRead } from './speech';
+import { VoiceNudge, type NudgeData, type NudgeSnap } from './voiceNudge';
+import voiceNudgeData from '../content/data/voiceNudge.json';
 import { fireflyCount, fireflyGoals, NO_FACTS, type FireflyResult, type RunFacts } from './fireflies';
 import { addPlay, BreakReminder } from './parentTime';
 import { bossPickKey, bossPickOptions, pendingBossPicks, type BossPickOption } from '@/domain/loot/bossPick';
@@ -47,6 +54,8 @@ export interface Toast {
   id: number;
   text: string;
   tone: 'info' | 'reward' | 'warn' | 'level';
+  /** Món hiện icon cạnh chữ (toast Tự mặc đồ). */
+  item?: { templateId: string; slot: string };
 }
 
 export interface RunSummary {
@@ -174,6 +183,27 @@ const ACTIVE_MAZE = 'active';
 
 export class App {
   readonly store: Store<AppState>;
+  /** Hồ sơ bé: PIN 4 số (băm có muối) theo id người chơi, lưu trên máy (ACC-01 bước 1; bước 2 máy chủ cắm lớp khác cùng giao diện). */
+  /** User ID đăng nhập (ACC-02/03): bản cục bộ; bản máy chủ (K-60) cắm cùng giao diện `AccountStore`. */
+  readonly accounts: AccountStore = this.makeAccounts();
+  private makeAccounts(): AccountStore {
+    const local = new LocalAccountStore({ get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) });
+    const base = idFlowOn() ? resolveAccountBase({ account: import.meta.env.VITE_ACCOUNT_BASE, relay: import.meta.env.VITE_RELAY_URL }, location) : null; // không có relay (hoặc e2e cũ): chỉ bản cục bộ
+    if (!base) return local;
+    return new SyncedAccountStore(local, new HttpAccountApi(base), {
+      exportSave: async (charId) => {
+        const save = JSON.parse(await this.service.exportCharacter(charId)) as object;
+        const c = (await this.service.listCharacters()).find((x) => x.id === charId);
+        return { save, updatedAt: c?.updatedAt ?? Date.now() };
+      },
+      importSave: async (save) => {
+        return (await this.service.importCharacter(JSON.stringify(save))).id;
+      },
+      refresh: () => this.refreshCharacters(),
+    }, { get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) });
+  }
+  /** PIN 4 số: viết sẵn, CHƯA nối vào luồng (bước sau, phụ huynh bật tuỳ chọn — ACC-03). */
+  readonly pins: PinVault = new LocalPinVault({ get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) });
   readonly bus = new EventBus<AppEvents>();
   readonly telemetry = new Telemetry();
   /** "Bé học chơi": hướng dẫn bằng hình từng bước (src/app/coach.ts, giao diện src/ui/coach.tsx). */
@@ -244,6 +274,7 @@ export class App {
     });
     this.logs.apply(this.store.get().settings.diagLog);
     this.instrumentLog();
+    this.hookAutoEquip();
     // Coach chỉ sống trong một lần chơi: rời màn chơi (về làng, tiêu đề, tổng kết, màn mới) thì tắt và ghi nhớ.
     let lastScreen = this.store.get().screen;
     this.store.subscribe((s) => {
@@ -279,6 +310,44 @@ export class App {
         setTimeout(() => this.tutorial('skillK'), 1200);
       }
     });
+  }
+
+  /**
+   * 🧥 Tự mặc đồ (EQ-AUTO-01): sau mỗi lệnh thành công của bé đang chơi, món OWNED mới xuất hiện (nhặt rơi, mua, thưởng, đổi đồ)
+   * mà hợp + tốt hơn hẳn thì mặc ngay (lệnh item.equip thường), món cũ về balo. Chỉ nhân vật của máy này; tắt ở Cài đặt.
+   */
+  /** EQ-AUTO-02: coach đang bật mà chưa xong bước 'equip' → bé phải tự học mặc đồ trước; ⏭ bỏ qua/xong equip thì chạy lại. */
+  autoEquipPaused(): boolean {
+    const st = this.coach.store.get();
+    return st.active && !st.done.includes('equip');
+  }
+
+  private hookAutoEquip() {
+    const svc = this.service;
+    const inner = svc.dispatch.bind(svc) as GameService['dispatch'];
+    const owned = (charId: string) => {
+      const v = svc.view(charId);
+      return v ? new Set([...v.items.values()].filter((i) => i.state === 'OWNED').map((i) => i.id)) : null;
+    };
+    svc.dispatch = (async (cmd: Parameters<GameService['dispatch']>[0]) => {
+      const skip = !this.store.get().settings.autoEquip || this.autoEquipPaused() || /^(item\.|sales\.|autosell\.|dev\.|cheat\.)/.test(cmd.type) || cmd.charId !== this.store.get().charId;
+      const before = skip ? null : owned(cmd.charId);
+      const out = await inner(cmd);
+      if (!out.ok || !before) return out;
+      const v = svc.view(cmd.charId);
+      if (!v) return out;
+      const fresh = [...v.items.values()].filter((i) => i.state === 'OWNED' && !before.has(i.id)).sort((a, b) => a.acquiredAt - b.acquiredAt).map((i) => i.id);
+      if (!fresh.length) return out;
+      for (const id of pickAutoEquips(this.content, v.character, v.items, fresh, true)) {
+        const r = await inner({ type: 'item.equip', charId: cmd.charId, requestId: newRequestId(), itemId: id });
+        const it = svc.view(cmd.charId)?.items.get(id);
+        if (r.ok && it) {
+          this.toast(`🧥 ${itemName(this.content, it)}`, 'reward', { templateId: it.templateId, slot: it.slot });
+          this.bump();
+        }
+      }
+      return out;
+    }) as GameService['dispatch'];
   }
 
   /** Gắn nhật ký vào: lệnh domain (dispatch), đổi màn hình, lỗi. Không đổi kết quả lệnh. */
@@ -346,15 +415,45 @@ export class App {
     this.startBreakTimer();
     globalThis.document?.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') void this.flushPlaytime();
+      else void this.syncAccounts(); // quay lại tab: lấy bản mới hơn từ máy chủ (không đụng khi đang trong ván)
     });
+    globalThis.addEventListener?.('online', () => void this.refreshCharacters().then(() => this.syncAccounts())); // có mạng lại: nhận ID còn thiếu + đồng bộ
     await this.service.init();
     await this.refreshCharacters();
     this.store.set({ screen: 'title' });
+    void this.syncAccounts(); // mở app: GET theo ID
+  }
+
+  /** Chỉ ghi đè nhân vật từ máy chủ ở sảnh / Làng, không giữa ván. */
+  private canApplySync = () => ['title', 'base'].includes(this.store.get().screen);
+  private syncing = false;
+  /** Đồng bộ mọi nhân vật theo ID (mới hơn thắng hai chiều); offline thì bỏ qua. */
+  async syncAccounts() {
+    if (this.syncing || !(this.accounts instanceof SyncedAccountStore)) return;
+    this.syncing = true;
+    try {
+      let pulled = false;
+      for (const c of this.store.get().characters) if ((await this.accounts.sync(c.id, this.canApplySync)) === 'pulled') pulled = true;
+      const cur = this.store.get().charId;
+      if (pulled && cur && this.store.get().screen === 'base') {
+        await this.service.openCharacter(cur);
+        this.bump();
+      }
+    } finally {
+      this.syncing = false;
+    }
+  }
+  /** Chọn người chơi ở sảnh: kéo bản mới hơn của đúng ID đó về trước khi mở (tối đa 3 giây, offline bỏ qua). */
+  private async pullFor(charId: string) {
+    if (this.store.get().screen !== 'title' || !(this.accounts instanceof SyncedAccountStore)) return;
+    await Promise.race([this.accounts.sync(charId, this.canApplySync), new Promise((ok) => setTimeout(ok, 3000))]);
   }
 
   async refreshCharacters() {
     const characters = (await this.service.listCharacters()).sort((a, b) => b.updatedAt - a.updatedAt);
     this.store.set({ characters });
+    for (const c of characters) await this.accounts.ensure(c.id, c.name).catch(() => {}); // save cũ tự được cấp ID, không đụng dữ liệu
+    if (this.accounts instanceof SyncedAccountStore) for (const c of characters) void this.accounts.push(c.id); // đồng bộ lên máy chủ (bỏ qua khi offline)
     // Tóm tắt từng người chơi (mở dữ liệu từng nhân vật: trang bị, mê cung dở). Lỗi một người không chặn danh sách.
     const accounts: Record<string, AccountSummary> = {};
     for (const c of characters) {
@@ -376,7 +475,7 @@ export class App {
     const problem = this.nameProblem(input.name);
     if (problem) throw new Error(problem);
     const c = await this.service.createCharacter(input, { starterKit: true });
-    await this.refreshCharacters();
+    await this.refreshCharacters(); // cấp ID luôn ở đây
     return c;
   }
 
@@ -384,6 +483,8 @@ export class App {
   async deleteAccount(charId: string) {
     await this.service.backupNow().catch(() => {});
     await this.service.deleteCharacter(charId);
+    await this.pins.clear(charId);
+    await this.accounts.clear(charId);
     const by = { ...this.store.get().settings.tutorialSeenBy };
     delete by[charId];
     this.updateSettings({ tutorialSeenBy: by });
@@ -417,6 +518,7 @@ export class App {
   }
 
   async resumeMaze(charId: string) {
+    await this.pullFor(charId);
     await this.service.openCharacter(charId);
     const m = this.activeMaze(charId);
     if (!m) return this.play(charId);
@@ -425,6 +527,7 @@ export class App {
 
   async play(charId: string, levelId = 'forest_01', resume?: { runId: string; state: unknown }) {
     this.endParty(levelId === 'village'); // ván chung thoát về làng: giữ phòng cho sảnh
+    await this.pullFor(charId);
     await this.service.openCharacter(charId);
     this.store.set({ inVillage: false });
     const savedRun = !!this.activeMaze(charId);
@@ -577,6 +680,7 @@ export class App {
 
   /** Căn cứ (giữa các hành trình): balo, cửa hàng, xưởng. Làng thật ở E12. */
   async openBase(charId: string, tab: BaseTab = 'bag') {
+    await this.pullFor(charId);
     await this.service.openCharacter(charId);
     this.beginLog(charId);
     this.logs.log.event('ui.base', { tab });
@@ -790,6 +894,23 @@ export class App {
   private startBreakTimer() {
     if (this.breakTimer) return;
     this.breakTimer = setInterval(() => this.breakTick(10_000), 10_000);
+    setInterval(() => this.nudgeTick(5_000), 5_000);
+  }
+
+  /** Nhắc nhiệm vụ bằng giọng (VOICE-NUDGE-01, chỉ máy mình): bộ đếm thuần ở voiceNudge.ts; màn chơi gắn `nudgeProbe` cho mục tiêu hiện tại. */
+  readonly nudge = new VoiceNudge(voiceNudgeData as NudgeData);
+  nudgeProbe: (() => NudgeSnap | null) | null = null;
+  /** Một nhịp của bộ nhắc (tách ra để test giả lập thời gian). */
+  nudgeTick(dt: number) {
+    const st = this.store.get();
+    const s = st.settings;
+    const quiet = st.screen !== 'playing' || !!(st.dialogue || st.tutorial || st.bossPick || st.ending || st.restNudge || st.parentOpen || this.coach.active);
+    const canSpeak = shouldAutoRead({ readAloud: true, status: speech.status, unlocked: speech.unlocked }) && !s.muted && (s.voiceVolume ?? 1) > 0 && !speech.speaking;
+    const text = this.nudge.tick(dt, { on: s.voiceNudge !== false && !quiet && canSpeak, snap: st.screen === 'playing' ? (this.nudgeProbe?.() ?? null) : null });
+    if (text) {
+      this.logs.log.event('ui.voiceNudge', { text });
+      speech.speak(text);
+    }
   }
 
   /** Một nhịp của đồng hồ chơi (tách ra để test e2e/đơn vị giả lập thời gian). */
@@ -1341,9 +1462,9 @@ export class App {
     this.store.set((s) => (s.packReveal && (id === undefined || s.packReveal.id === id) ? { packReveal: null } : {}));
   }
 
-  toast(text: string, tone: Toast['tone'] = 'info') {
+  toast(text: string, tone: Toast['tone'] = 'info', item?: Toast['item']) {
     this.logs.log.event('ui.toast', { text, tone });
-    const t = { id: toastSeq++, text, tone };
+    const t: Toast = { id: toastSeq++, text, tone, ...(item ? { item } : {}) };
     this.store.set((s) => ({ toasts: [...s.toasts.slice(-3), t] }));
     setTimeout(() => this.store.set((s) => ({ toasts: s.toasts.filter((x) => x.id !== t.id) })), 3200);
   }

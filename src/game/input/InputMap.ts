@@ -3,6 +3,8 @@
 import Phaser from 'phaser';
 import type { HeroInput } from '@/sim/types';
 
+import { onPadButton, pad, pollGamepad } from '@/app/gamepad';
+import { GAME_ACT } from '@/domain/input/gamepadMap';
 import { DEFAULT_BINDINGS, type Action } from './actions';
 export { DEFAULT_BINDINGS, type Action } from './actions';
 
@@ -16,12 +18,25 @@ export class InputMap {
   onPause: (() => void) | null = null;
   onBag: (() => void) | null = null;
   onPotion: (() => void) | null = null;
+  onLantern: (() => void) | null = null;
 
   /** Giữ phím đánh = đánh lặp (cài đặt). */
   holdToAttack = true;
 
   constructor(scene: Phaser.Scene, custom: Partial<Record<string, string[]>> = {}) {
     const bindings = { ...DEFAULT_BINDINGS, ...custom } as Record<Action, string[]>;
+    // Tay cầm PS (PAD-01): cùng hàng chờ với phím. Gỡ khi cảnh đóng.
+    const offPad = onPadButton((b) => {
+      const a = GAME_ACT[b];
+      if (a === 'attack') this.queued.attack = true;
+      else if (a === 'interact') this.queued.interact = true;
+      else if (a === 'K' || a === 'L' || a === 'SPACE') this.queued.skill = a;
+      else if (a === 'pause') this.onPause?.();
+      else if (a === 'bag') this.onBag?.();
+      else if (a === 'lantern') this.onLantern?.();
+    });
+    scene.events.once('shutdown', offPad);
+    scene.events.once('destroy', offPad);
     const kb = scene.input.keyboard!;
     for (const [action, codes] of Object.entries(bindings) as [Action, string[]][]) {
       const list = codes.map((c) => kb.addKey(c, true, false));
@@ -61,7 +76,12 @@ export class InputMap {
       mx = this.touch.mx;
       my = this.touch.my;
     }
-    const out = { mx, my, attack: this.queued.attack || (this.holdToAttack && (this.held('attack') || this.touch.attackHeld)), interact: this.queued.interact, skill: this.queued.skill };
+    pollGamepad();
+    if (!this.touch.active && (pad.mx || pad.my)) {
+      mx = pad.mx;
+      my = pad.my;
+    }
+    const out = { mx, my, attack: this.queued.attack || (this.holdToAttack && (this.held('attack') || this.touch.attackHeld || pad.attackHeld)), interact: this.queued.interact, skill: this.queued.skill };
     this.queued.attack = this.queued.interact = false;
     this.queued.skill = null;
     return out;

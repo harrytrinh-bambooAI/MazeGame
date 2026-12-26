@@ -169,7 +169,7 @@ export const ClientMsg = z.discriminatedUnion('t', [
   /** `to`: chỗ · `'*'` (khi khoá = chỉ nhóm chơi) · `'all'` (v4: mọi người trong phòng, kể cả bé đang chờ). */
   z.object({ t: z.literal('m'), to: z.union([Seat, z.literal('*'), z.literal('all')]).optional(), d: AppMsg }),
   /** `party` (v4): các chỗ trong ván khi khoá; vắng = mọi chỗ như bản cũ. */
-  z.object({ t: z.literal('lock'), on: z.boolean(), party: z.array(Seat).max(MAX_MEMBERS).optional() }),
+  z.object({ t: z.literal('lock'), on: z.boolean(), party: z.array(Seat).max(MAX_MEMBERS).optional(), r: z.string().min(1).max(24).optional() }),
   z.object({ t: z.literal('bye') }),
   z.object({ t: z.literal('ping'), c: z.number() }),
 ]);
@@ -186,6 +186,9 @@ export const RoomCard = z.object({
   n: z.number().int().min(0).max(MAX_MEMBERS),
   max: z.number().int(),
   full: z.boolean(),
+  /** Tùy chọn (không đổi PROTOCOL_VERSION): bản đồ của ván đang chơi và cờ "đang chơi". Vắng = phòng ở sảnh / chủ phòng cũ. */
+  r: z.string().min(1).max(24).optional(),
+  p: z.boolean().optional(),
 });
 export type RoomCard = z.infer<typeof RoomCard>;
 export const ServerMsg = z.discriminatedUnion('t', [

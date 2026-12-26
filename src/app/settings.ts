@@ -43,7 +43,11 @@ export interface Settings {
   internetPlay: boolean;
   /** Công tắc phụ huynh "🔁 Đổi đồ giữa bạn" (PD-477, AC-PARTY-23-10): mặc định BẬT; tắt thì nút Đổi ẩn, lời mời tới bị từ chối. */
   tradeOn: boolean;
+  /** "🧥 Tự mặc đồ" (EQ-AUTO-01): đồ mới tốt hơn (không giảm chỉ số nào) tự mặc, món cũ về balo. Mặc định BẬT; save cũ không có trường này → bật. */
+  autoEquip: boolean;
   /** Phút chơi mỗi ngày (khóa YYYY-MM-DD → ms), giữ 14 ngày — cho góc phụ huynh; chỉ lưu trên máy. */
+  /** "🔔 Nhắc nhiệm vụ" (VOICE-NUDGE-01): đứng yên 60 s không tiến triển thì đọc mục tiêu + 1 câu hướng dẫn. Mặc định BẬT; save cũ → bật. */
+  voiceNudge: boolean;
   playLog: Record<string, number>;
 }
 
@@ -71,6 +75,8 @@ export const DEFAULT_SETTINGS: Settings = {
   diagLog: false,
   internetPlay: true,
   tradeOn: true,
+  autoEquip: true,
+  voiceNudge: true,
   playLog: {},
 };
 
@@ -82,6 +88,8 @@ export function parseSettings(raw: unknown): Settings {
   const m = { ...DEFAULT_SETTINGS, ...o };
   if (typeof m.internetPlay !== 'boolean') m.internetPlay = DEFAULT_SETTINGS.internetPlay;
   if (typeof m.tradeOn !== 'boolean') m.tradeOn = DEFAULT_SETTINGS.tradeOn;
+  if (typeof m.autoEquip !== 'boolean') m.autoEquip = DEFAULT_SETTINGS.autoEquip;
+  if (typeof m.voiceNudge !== 'boolean') m.voiceNudge = DEFAULT_SETTINGS.voiceNudge;
   if (typeof m.fullGoalText !== 'boolean') m.fullGoalText = DEFAULT_SETTINGS.fullGoalText;
   return m;
 }
