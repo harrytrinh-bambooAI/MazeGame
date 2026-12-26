@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 👥 Sảnh LAN thấy phòng đang chơi: thẻ phòng có thêm bản đồ và dấu "đang chơi" (máy cũ vẫn nối được, thấy thẻ như trước).
 
 ## [0.4.1] · 2026-12-26
 - Bản web đã bật 🌐 Chơi qua Internet: bé tạo phòng nhận mã 6 số, bạn ở xa nhập mã là vào chung.

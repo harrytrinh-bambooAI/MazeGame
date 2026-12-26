@@ -327,6 +327,7 @@ export function createRelayCore(options = {}) {
         hostHero: null,
         locked: false,
         party: null,
+        region: null,
         closed: false,
         declined: null,
         createdAt: now(),
@@ -461,8 +462,11 @@ export function createRelayCore(options = {}) {
             // Nhóm chơi: `party` (chỗ hợp lệ, đang có trong phòng); không gửi thì mặc định = mọi người đang có mặt lúc khoá.
             const given = ws.ctx.v >= PROTOCOL_FEATURES && Array.isArray(msg.party) ? msg.party.filter((s) => isSeat(s) && room.members.has(s)) : [...room.members.keys()];
             room.party = new Set(given);
+            // Tùy chọn (PARTY-MAP-01): bản đồ của ván, hiện trên thẻ phòng LAN. Sai dạng → bỏ qua, không lỗi.
+            room.region = typeof msg.r === 'string' && /^[\w-]{1,24}$/.test(msg.r) ? msg.r : null;
           } else {
             room.party = null;
+            room.region = null;
             // Ván kết thúc ở phòng đã quá 3 giờ → đóng.
             if (expired(room)) {
               closeRoom(room, 'time');
@@ -491,9 +495,17 @@ export function createRelayCore(options = {}) {
   /** Danh sách phòng đang ở sảnh (chưa bắt đầu). Đầy phòng vẫn hiện (mờ); phòng đã khóa/bắt đầu thì biến mất. Internet: luôn rỗng. */
   function roomList() {
     if (internet) return [];
+    // Phòng khoá vẫn hiện nếu chủ phòng (v4+) báo bản đồ (`lock.r`): thẻ có `r` + `p:true` để sảnh thấy ai đang ở bản đồ nào.
     return [...rooms.values()]
-      .filter((r) => !r.locked && !r.closed)
-      .map((r) => ({ code: r.code, host: r.hostHero, n: r.members.size, max: MAX_MEMBERS, full: r.members.size >= MAX_MEMBERS }))
+      .filter((r) => !r.closed && (!r.locked || r.region))
+      .map((r) => ({
+        code: r.code,
+        host: r.hostHero,
+        n: r.members.size,
+        max: MAX_MEMBERS,
+        full: r.members.size >= MAX_MEMBERS,
+        ...(r.region ? { r: r.region, p: !!r.locked } : {}),
+      }))
       .sort((a, b) => (a.code < b.code ? -1 : 1));
   }
   let lastList = '';
