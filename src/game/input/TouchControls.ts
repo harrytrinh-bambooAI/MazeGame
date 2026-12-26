@@ -164,7 +164,8 @@ export class TouchControls {
     this.potionBadge.className = 'tb-badge';
     this.potionBadge.hidden = true;
     this.potionEl.append(this.potionBadge);
-    this.hold(this.potionEl, () => this.cb.onPotion(), () => {}, 14);
+    // HOTFIX-0421: uống bình chỉ khi NHẤC ngón ngay trên nút (không uống lúc chạm xuống) + nghỉ 0,6 s giữa hai lần.
+    this.tap(this.potionEl, () => this.cb.onPotion(), 14, 600);
     this.helpEl = this.button('tb tb-util tb-help', TOUCH_PATHS.help, '🤝', undefined, { atlas: 'icons_ui', frame: 'help', size: 30 });
     this.helpEl.hidden = true;
     this.hold(this.helpEl, () => this.cb.onHelp?.(), () => {}, 14);
@@ -282,6 +283,45 @@ export class TouchControls {
     el.addEventListener('pointerup', end(true));
     el.addEventListener('pointercancel', end(false));
     el.addEventListener('lostpointercapture', end(false));
+  }
+
+  /**
+   * Nút "chạm thật" cho việc tốn đồ (bình máu): chỉ làm khi NHẤC ngón ngay trên nút, ngón chưa trượt xa và chưa giữ quá lâu.
+   * Ngón đặt nhầm rồi lướt đi / chạm dồn trong `coolMs` thì không làm (tránh tự uống bình khi vừa đi vừa đánh).
+   */
+  private tap(el: HTMLElement, fire: () => void, buzz: number, coolMs: number) {
+    let id = -1;
+    let downAt = 0;
+    let lastFire = -1e9;
+    const clear = () => {
+      id = -1;
+      el.classList.remove('down');
+    };
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (id >= 0) return;
+      id = e.pointerId;
+      downAt = e.timeStamp;
+      try {
+        el.setPointerCapture(id);
+      } catch {
+        /* bỏ qua */
+      }
+      el.classList.add('down');
+    });
+    el.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== id) return;
+      const r = el.getBoundingClientRect();
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      const quick = e.timeStamp - downAt <= 900;
+      clear();
+      if (!inside || !quick || e.timeStamp - lastFire < coolMs) return;
+      lastFire = e.timeStamp;
+      this.buzz(buzz);
+      fire();
+    });
+    el.addEventListener('pointercancel', clear);
+    el.addEventListener('lostpointercapture', (e) => e.pointerId === id && clear());
   }
 
   /** Nhấn giữ độc lập từng ngón (pointer capture) — vừa đi vừa đánh được. */
