@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🎨 Vẽ sẵn 27 icon cho hệ chiêu mới: 20 chiêu mới (Giáp Đá, Sét Chuỗi, Lốc Xoáy…) và 7 huy hiệu dòng chiêu (Lửa, Băng-Nước, Sét, Gió, Thực vật, Kim, Thổ); chưa hiện trong game (Dom, K-251227-109).
 - 📝 Tài liệu: đề xuất mới cho 3 nghề (Sữa trâu / Kem phép rộng / Bơ chí mạng) và chiêu mở ở cấp 10, 20, 30, 40, 50; chờ duyệt, chưa đổi game (Mia, K-251227-107).
 
 ## [0.6.0] · 2026-12-27

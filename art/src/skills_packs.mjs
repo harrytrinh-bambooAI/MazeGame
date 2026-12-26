@@ -9,6 +9,7 @@
 //    Clip bắn (leaf_arrow_1, fireball_1) vẽ hướng sang phải từ tâm — game xoay theo hướng ngắm.
 // Chạy: node art/src/skills_packs.mjs && npm run assets
 import { C, Svg, bolt, circle, cleanDir, ellipse, g, line, nn, ngon, path, poly, polyline, rect, star, writeArt } from './lib.mjs';
+import { addClassKitIcons } from './class_kit_icons.mjs';
 
 const ICONS = 'icons_skills';
 const FX = 'fx_skills';
@@ -851,6 +852,9 @@ const GEN = {
   star_rain_3: starRain3,
   light_storm_3: lightStorm3,
 };
+
+// Hệ chiêu theo dòng (IN-28, K-251227-109): 20 chiêu MỚI + 7 icon dòng, vẽ ở class_kit_icons.mjs.
+addClassKitIcons(icon);
 
 // ----------------------------------------------------------------------- ghi file
 cleanDir(`icons/${ICONS}`);
