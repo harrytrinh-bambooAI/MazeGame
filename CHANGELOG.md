@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🚀 Chơi qua Internet mượt hơn nữa: vừa chạy vừa đánh không còn bị trượt lùi, bạn dùng chiêu lướt không còn vọt xuyên tường, vùng chậm của boss/sàn kéo không còn giật về, mất sóng lâu thì đứng chờ thay vì chạy lạc (Will, K-87).
 - 🔍 Soát kỹ thuật phần giảm lag (Ben): không có lỗi nặng, 3 lỗi vừa đang sửa (Ben, K-86).
 - ✖ Thêm nút [X] cho hướng dẫn chơi cùng, Lò Rèn, cảnh kết, bước học chơi, nhắc nghỉ (Esc/○ cũng tắt) (Brian, K-85).
 - 🧥 Tự mặc đồ trong rương đồ: bật công tắc thì lên cấp, vào game, bật công tắc, nhận đồ đổi, ra khỏi ván đều tự mặc món tốt hơn trong balo.

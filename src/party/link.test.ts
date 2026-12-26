@@ -865,4 +865,27 @@ describe('US-PARTY-19 emote + Thẻ Đội qua PartyContext', () => {
     expect(Math.abs(me.pos.x - host.pos.x)).toBeLessThan(2);
     expect(Math.abs(me.pos.y - host.pos.y)).toBeLessThan(2);
   });
+
+  it('NL2-R1: chạy + đánh liên tục với RTT 220 ms: vị trí vẽ của mình không bao giờ lùi quá 2 px theo hướng chạy', async () => {
+    const r = await rig(true);
+    r.clients[0]!.predictSelf = true;
+    const pump = addLag(r, 110);
+    for (let i = 0; i < 90; i++) {
+      await pump();
+      await r.tick();
+    }
+    const me = r.mirrors[0]!.heroes[1]!;
+    let prev = me.pos.x;
+    let worst = 0;
+    let attacked = 0;
+    for (let f = 0; f < 150; f++) {
+      await pump();
+      await r.tick({ clients: [{ ...idle, mx: 1, attack: f % 25 === 0 }, null] });
+      worst = Math.max(worst, prev - me.pos.x);
+      prev = me.pos.x;
+      if (r.hostWorld.heroes[1]!.state === 'attack') attacked++;
+    }
+    expect(attacked).toBeGreaterThan(5); // host có vào trạng thái đánh khi đang chạy
+    expect(worst).toBeLessThanOrEqual(2);
+  });
 });

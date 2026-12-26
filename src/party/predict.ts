@@ -16,6 +16,8 @@ export const PRED_DEAD_PX = 1.5;
 export const PRED_TAU_MS = 100;
 /** Vị trí host khớp với điểm đường đoán cũ hơn từng này ms thì host đang chậm hơn mình (vùng chậm, bị chặn mà máy khách không biết): kéo về. */
 export const PRED_MAX_AGE_MS = 700;
+/** Mất ảnh host quá bấy nhiêu ms (NL2-R6) thì đứng yên chờ, không đi tự do tiếp. */
+export const PRED_STALE_MS = 300;
 
 interface Sample extends Pt {
   t: number;
@@ -43,6 +45,7 @@ export class SelfPredictor {
   /** Vị trí đoán hiện tại; null = chưa/không đoán (theo host). */
   pos: Pt | null = null;
   private hist: Sample[] = [];
+  private lastFreshAt = 0;
   /** Đếm để test/overlay. */
   readonly stats = { snaps: 0, corrections: 0 };
 
@@ -56,10 +59,11 @@ export class SelfPredictor {
 
   /**
    * Một khung hình. `host` = vị trí + cờ rảnh của ảnh mới nhất (null nếu chưa có / ảnh quá cũ → chỉ đoán, không chỉnh).
-   * `free` = host báo đang đi/đứng (không đánh, niệm, bị đẩy, ngã): khi bận trả null để bên gọi theo host.
+   * `free` = còn đoán được (đi/đứng/đánh/niệm/đỡ; bên gọi đã nhân hệ số tốc độ vào `speedPxPerSec`); false = bị đẩy, ngã, bị loại → trả null để bên gọi theo host.
+   * `push` = lực kéo (px/s) của sàn xoay / băng chuyền, cộng vào bước đi (NL2-R3).
    * Trả vị trí để vẽ, hoặc null = không đoán.
    */
-  step(now: number, dtMs: number, mx: number, my: number, speedPxPerSec: number, host: { x: number; y: number; free: boolean; fresh: boolean } | null): Pt | null {
+  step(now: number, dtMs: number, mx: number, my: number, speedPxPerSec: number, host: { x: number; y: number; free: boolean; fresh: boolean } | null, push?: Pt | null): Pt | null {
     if (!host || !host.free) {
       this.reset();
       return null;
@@ -67,13 +71,18 @@ export class SelfPredictor {
     if (!this.pos) {
       this.pos = { x: host.x, y: host.y };
       this.hist = [{ ...this.pos, t: now }];
+      this.lastFreshAt = now;
     }
+    if (host.fresh) this.lastFreshAt = now;
+    const stale = now - this.lastFreshAt > PRED_STALE_MS; // R6: mất ảnh lâu → giữ nguyên chỗ
     const len = Math.hypot(mx, my);
-    if (len > 0.1) {
+    const dts = Math.min(dtMs, 50) / 1000;
+    if (!stale && len > 0.1) {
       const k = Math.min(1, 1 / len);
-      const step = (speedPxPerSec * Math.min(dtMs, 50)) / 1000;
+      const step = speedPxPerSec * dts;
       this.move(this.pos, mx * k * step, my * k * step);
     }
+    if (!stale && push && (push.x !== 0 || push.y !== 0)) this.move(this.pos, push.x * dts, push.y * dts);
     this.hist.push({ x: this.pos.x, y: this.pos.y, t: now });
     while (this.hist.length > 2 && now - this.hist[1]!.t > PRED_HISTORY_MS) this.hist.shift();
     if (host.fresh) this.reconcile(host, now, dtMs);

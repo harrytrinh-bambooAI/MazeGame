@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PRED_SNAP_PX, SelfPredictor, type Pt } from './predict';
+import { PRED_SNAP_PX, PRED_STALE_MS, SelfPredictor, type Pt } from './predict';
 
 const SPEED = 200; // px/s
 const DT = 1000 / 60;
@@ -97,5 +97,51 @@ describe('SelfPredictor · tự đoán bước đi (NET-LAG-02 P1-b)', () => {
     const stop = p.pos!.x;
     for (let i = 0; i < 90; i++) p.step((now += DT), DT, 0, 0, SPEED, free({ x: stop, y: 0 }));
     expect(Math.abs(p.pos!.x - stop)).toBeLessThan(1.5);
+  });
+
+  it('R6: mất ảnh host quá PRED_STALE_MS thì đứng yên chờ, không đi tự do; ảnh về lại thì đi tiếp', () => {
+    const p = new SelfPredictor(slide);
+    let now = 0;
+    for (let i = 0; i < 10; i++) p.step((now += DT), DT, 1, 0, SPEED, free({ x: i * 3, y: 0 }));
+    const x0 = p.pos!.x;
+    for (let i = 0; i < 120; i++) p.step((now += DT), DT, 1, 0, SPEED, free({ x: 0, y: 0 }, false)); // 2 s không có ảnh
+    expect(p.pos!.x - x0).toBeLessThanOrEqual((SPEED * (PRED_STALE_MS + 2 * DT)) / 1000);
+    const x1 = p.pos!.x;
+    p.step((now += DT), DT, 1, 0, SPEED, free({ x: x1, y: 0 }));
+    p.step((now += DT), DT, 1, 0, SPEED, free({ x: x1, y: 0 }));
+    expect(p.pos!.x).toBeGreaterThan(x1);
+  });
+
+  it('R3: lực kéo (băng chuyền) cộng vào bước đoán; tốc độ đã nhân hệ số vùng chậm thì host khớp, không kéo giật', () => {
+    const p = new SelfPredictor(slide);
+    let now = 0;
+    p.step(now, DT, 0, 0, SPEED, free({ x: 0, y: 0 }));
+    for (let i = 0; i < 15; i++) p.step((now += DT), DT, 0, 0, SPEED, free({ x: 0, y: 0 }, false), { x: 0, y: 60 });
+    expect(p.pos!.y).toBeCloseTo((60 * 15 * DT) / 1000, 0);
+    // vùng chậm 0,5: host đi 100 px/s, máy khách dùng cùng hệ số → không chỉnh
+    const q = new SelfPredictor(slide);
+    const h = hostSim();
+    let t = 0;
+    let hostPos: Pt = { x: 0, y: 0 };
+    for (let i = 0; i < 240; i++) {
+      t += DT;
+      const out = q.step(t, DT, 1, 0, SPEED * 0.5, free(hostPos, i % 3 === 0));
+      h.record(t, out!.x);
+      if (i % 3 === 0) hostPos = h.at(t - 220);
+    }
+    expect(q.stats.corrections).toBe(0);
+  });
+
+  it('R1: đánh/niệm/đỡ vẫn đoán (chỉ giảm tốc), vị trí vẽ không lùi', () => {
+    const p = new SelfPredictor(slide);
+    let now = 0;
+    let prev = 0;
+    for (let i = 0; i < 120; i++) {
+      const locked = i % 20 >= 10; // 10 khung đánh xen 10 khung chạy
+      const out = p.step((now += DT), DT, 1, 0, locked ? SPEED * 0.4 : SPEED, free({ x: Math.max(0, prev - 25), y: 0 }, i % 3 === 0));
+      expect(out).not.toBeNull();
+      expect(out!.x).toBeGreaterThanOrEqual(prev - 0.01);
+      prev = out!.x;
+    }
   });
 });

@@ -9,6 +9,8 @@ import { assembleInputs } from '@/sim/party';
 import { emptyFrame, mergeExplored, mergeSnap, NetMirror, promoteMirror, type NetBase, type NetFrame } from '@/sim/netSnapshot';
 import { NO_INPUT, type HeroInput, type SimEvent } from '@/sim/types';
 import { TILE } from '@/sim/grid';
+/** Thứ tự trạng thái anh hùng trong ảnh mạng (khớp HERO_STATES của sim/netSnapshot.ts, chỉ đọc). */
+const HERO_STATE_NAMES = ['idle', 'run', 'attack', 'cast', 'hurt', 'block', 'down'] as const;
 import type { PartySeat, World } from '@/sim/world';
 
 /** Thông tin ván đã chốt (từ lệnh Bắt đầu). `party[i]` = chỗ trong phòng của anh hùng thứ i trong sim. */
@@ -496,8 +498,10 @@ export class ClientLink implements LinkCommon {
       this.lastSnapAt = now;
       this.stats.snaps++;
       const frame = mergeSnap(this.newest ?? emptyFrame(), d.d);
+      let reset = false;
       if (full) {
         if (this.resyncing || this.awaitHostFull) {
+          reset = true;
           // Nối lại / lần đầu / host mới: bỏ bộ đệm cũ, bắt đầu nội suy từ ảnh này.
           this.frames = [];
           this.pendingEv = [];
@@ -512,7 +516,7 @@ export class ClientLink implements LinkCommon {
         if (frame.ex) mergeExplored(w, frame.ex);
       }
       this.jitter.onSnap(now, frame.t);
-      this.prevNewest = full ? null : this.newest;
+      this.prevNewest = reset ? null : this.newest; // R7: ảnh đầy đủ định kỳ vẫn giữ ảnh trước (chỉ nhánh nối lại mới xoá, ở trên)
       this.newest = frame;
       this.frames.push(frame);
       if (this.frames.length > 16) this.frames.shift();
@@ -575,7 +579,7 @@ export class ClientLink implements LinkCommon {
       const c = nf.h[h.seat];
       const p = pv.h[h.seat];
       if (!c || !p) continue;
-      const q = extrapolate({ x: Number(c['x']), y: Number(c['y']) }, { x: Number(p['x']), y: Number(p['y']) }, gap, over);
+      const q = extrapolate({ x: Number(c['x']), y: Number(c['y']) }, { x: Number(p['x']), y: Number(p['y']) }, gap, over, h.speed * 1.5);
       if (!Number.isFinite(q.x + q.y)) continue;
       h.pos.x = h.prev.x = q.x;
       h.pos.y = h.prev.y = q.y;
@@ -584,7 +588,7 @@ export class ClientLink implements LinkCommon {
       const c = nf.e[e.uid];
       const p = pv.e[e.uid];
       if (!c || !p || c['h'] === true) continue;
-      const q = extrapolate({ x: Number(c['x']), y: Number(c['y']) }, { x: Number(p['x']), y: Number(p['y']) }, gap, over);
+      const q = extrapolate({ x: Number(c['x']), y: Number(c['y']) }, { x: Number(p['x']), y: Number(p['y']) }, gap, over, e.def.speed * 1.5);
       if (!Number.isFinite(q.x + q.y)) continue;
       e.pos.x = e.prev.x = q.x;
       e.pos.y = e.prev.y = q.y;
@@ -609,18 +613,43 @@ export class ClientLink implements LinkCommon {
     const y = Number(r['y']);
     if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
     const now = this.clock.now();
-    const free = me.state === 'idle' || me.state === 'run';
+    // R5: trạng thái đọc từ cùng ảnh mới nhất với vị trí (không phải ảnh nội suy).
+    const st = HERO_STATE_NAMES[Number(r['s'])] ?? 'idle';
+    const free = st === 'idle' || st === 'run' || st === 'attack' || st === 'cast' || st === 'block';
+    const locked = st === 'attack' || st === 'cast' || st === 'block';
     const { mx, my } = this.curIn;
-    const slow = w.speedMulAt(Math.floor(me.pos.x / TILE), Math.floor(me.pos.y / TILE));
-    const out = this.predictor.step(now, dtMs, mx, my, me.speed * slow, { x, y, free, fresh: now - this.lastSnapAt < 800 });
+    // R1/R3/R4: cùng công thức host (world.ts updateHero): hệ số tốc độ ô × boss × vùng chậm × hệ số đánh/niệm/đỡ; tính tại chỗ đang đoán.
+    const at = this.predictor.pos ?? me.pos;
+    const cfg = w.content.combat;
+    const sw = me.weapon === 'sword' || me.weapon === 'hammer' ? cfg[me.weapon] : cfg.ranged[me.weapon];
+    const slow = w.speedMulAt(Math.floor(at.x / TILE), Math.floor(at.y / TILE)) * (w.boss?.alive ? w.boss.heroSpeedMul(w, at) : 1) * (w.heroSlowZones.length ? w.heroZoneMul(at) : 1);
+    const factor = (st === 'attack' ? sw.moveFactor : st === 'cast' ? 0.3 : st === 'block' ? 0.5 : 1) * slow;
+    // R3: sàn xoay / băng chuyền kéo người chơi (đọc từ World phản chiếu, không sửa sim).
+    let px = 0;
+    let py = 0;
+    const bp = w.boss?.alive ? w.boss.heroPush(w, me) : null;
+    if (bp) {
+      px += bp.x;
+      py += bp.y;
+    }
+    for (const m of w.mechs) {
+      const p = m.inst.heroPush?.(w, me);
+      if (p) {
+        px += p.x;
+        py += p.y;
+      }
+    }
+    const out = this.predictor.step(now, dtMs, mx, my, me.speed * factor, { x, y, free, fresh: now - this.lastSnapAt < 800 }, px || py ? { x: px, y: py } : null);
     if (!out) return false;
     me.pos.x = me.prev.x = out.x;
     me.pos.y = me.prev.y = out.y;
     const len = Math.hypot(mx, my);
-    if (len > 0.1) {
-      me.setFacing(mx / Math.max(1, len), my / Math.max(1, len));
-      me.state = 'run';
-    } else if (me.state === 'run') me.state = 'idle';
+    if (!locked) {
+      if (len > 0.1) {
+        me.setFacing(mx / Math.max(1, len), my / Math.max(1, len));
+        me.state = 'run';
+      } else if (me.state === 'run') me.state = 'idle';
+    }
     this.selfPos = { x: out.x, y: out.y }; // host bận (đánh/niệm…) thì smoothSelf êm dần từ chỗ đã đoán về host, không giật lùi
     return true;
   }

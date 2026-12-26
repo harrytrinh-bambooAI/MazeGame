@@ -55,4 +55,11 @@ describe('extrapolate · đoán trước ngắn', () => {
     expect(extrapolate({ x: 900, y: 0 }, { x: 100, y: 0 }, 50, 80)).toEqual({ x: 900, y: 0 });
     expect(extrapolate(cur, prev, 0, 80)).toBe(cur);
   });
+
+  it('R2: bạn lướt 192 px trong một ảnh (> 2 × tốc độ tối đa × gap) → không đoán thêm; đi thường vẫn đoán', () => {
+    const prev = { x: 0, y: 0 };
+    const dash = { x: 192, y: 0 };
+    expect(extrapolate(dash, prev, 50, 100, 300)).toEqual(dash);
+    expect(extrapolate({ x: 10, y: 0 }, prev, 50, 50, 300)).toEqual({ x: 20, y: 0 });
+  });
 });

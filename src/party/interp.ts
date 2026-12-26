@@ -41,11 +41,13 @@ export class JitterMeter {
 }
 
 /** Dịch `cur` thêm `overMs` theo vận tốc giữa hai ảnh liền nhau (`prev` → `cur`, cách nhau `gapMs`). Nhảy xa (dịch chuyển) thì giữ nguyên. */
-export function extrapolate(cur: { x: number; y: number }, prev: { x: number; y: number } | undefined, gapMs: number, overMs: number): { x: number; y: number } {
+/** `maxSpeed` (px/s, nếu có): quãng giữa hai ảnh > 2 × maxSpeed × gap thì là lướt/dịch chuyển → không đoán (NL2-R2). */
+export function extrapolate(cur: { x: number; y: number }, prev: { x: number; y: number } | undefined, gapMs: number, overMs: number, maxSpeed?: number): { x: number; y: number } {
   if (!prev || gapMs <= 0 || overMs <= 0) return cur;
   const dx = cur.x - prev.x;
   const dy = cur.y - prev.y;
   if (!Number.isFinite(dx) || !Number.isFinite(dy) || Math.hypot(dx, dy) > 400) return cur;
+  if (maxSpeed !== undefined && Math.hypot(dx, dy) > (2 * maxSpeed * gapMs) / 1000) return cur;
   const k = Math.min(overMs, EXTRAP_MAX_MS) / gapMs;
   return { x: cur.x + dx * k, y: cur.y + dy * k };
 }
