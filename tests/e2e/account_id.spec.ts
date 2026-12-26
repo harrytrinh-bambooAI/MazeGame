@@ -164,3 +164,60 @@ test('ACC-ID · máy chủ: đăng ký ở máy A, nhập ID ở máy B (trình 
     relay.kill();
   }
 });
+
+// K-64: hai máy cùng ID — A thêm vàng, B mở lại app thấy vàng mới (kéo từ máy chủ, không cần nhập lại ID).
+test('ACC-ID · đồng bộ: A thêm vàng, B (đã có nhân vật) mở lại app thấy vàng mới', async ({ browser }) => {
+  test.skip(!(process.env['VITE_RELAY_URL'] ?? '').includes(':5432'), 'cần VITE_RELAY_URL=ws://localhost:5432/lan');
+  const { spawn } = await import('node:child_process');
+  const { mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const relay = spawn('node', ['tools/relay/relay-server.mjs'], { env: { ...process.env, PORT: '5432', ACCOUNTS_DIR: mkdtempSync(join(tmpdir(), 'acc-')) }, stdio: 'ignore' });
+  try {
+    for (let i = 0; i < 50; i++) {
+      if (await fetch('http://localhost:5432/api/accounts/K0000').then((r) => r.status === 404, () => false)) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    const mk = async () => {
+      const ctx = await browser.newContext({ viewport: { width: 667, height: 375 } });
+      const page = await ctx.newPage();
+      await skipTutorials(page);
+      return { ctx, page };
+    };
+    const A = await mk();
+    await A.page.goto(URL);
+    await A.page.getByTestId('register-name').fill('Kem');
+    await A.page.keyboard.press('Enter');
+    await expect(A.page.getByTestId('user-id')).toHaveText(/^K\d{4}$/);
+    const id = (await A.page.getByTestId('user-id').innerText()).trim();
+    await A.page.getByTestId('id-continue').click();
+    await waitForMaze(A.page);
+    const B = await mk(); // máy B nhập ID lần đầu → có nhân vật trên máy
+    await B.page.goto(URL);
+    await B.page.getByTestId('login-by-id').click();
+    await keys(B.page, id);
+    await B.page.waitForFunction(() => window.__mca?.app.character?.name === 'Kem');
+    const before = await gold(B.page);
+    await A.page.evaluate(async () => {
+      const app = window.__mca!.app;
+      await app.service.dispatch({ type: 'dev.grant', charId: app.store.get().charId!, requestId: crypto.randomUUID(), gold: 77 });
+    });
+    await A.page.reload(); // A mở lại → đẩy save mới lên
+    await A.page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title');
+    await expect.poll(async () => JSON.stringify(await (await fetch(`http://localhost:5432/api/accounts/${id}`)).json()).includes(`"gold":${before + 77}`)).toBe(true);
+    await B.page.reload(); // B mở lại → GET theo ID, máy chủ mới hơn → ghi đè
+    await B.page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title');
+    await expect.poll(async () => {
+      const app = await B.page.evaluate(async () => {
+        const a = window.__mca!.app;
+        const c = a.store.get().characters[0];
+        return c ? JSON.parse(await a.service.exportCharacter(c.id)).character.gold : -1;
+      });
+      return app;
+    }).toBe(before + 77);
+    await A.ctx.close();
+    await B.ctx.close();
+  } finally {
+    relay.kill();
+  }
+});

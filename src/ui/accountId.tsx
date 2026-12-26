@@ -15,11 +15,17 @@ const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 export function IdReveal({ app, character, onContinue }: { app: App; character: CharacterRecord; onContinue: () => void }) {
   const [id, setId] = useState<string | null>(null);
   const ref = useKeyboardNav();
+  const [needNet, setNeedNet] = useState(false);
   useEffect(() => {
-    void app.accounts.ensure(character.id, character.name).then((v) => {
-      setId(v);
-      speech.speak(speakId(v));
-    });
+    const get = () =>
+      void app.accounts.ensure(character.id, character.name).then((v) => {
+        setId(v);
+        setNeedNet(!v);
+        speech.speak(v ? speakId(v) : 'Cần có mạng để nhận ID nhé');
+      });
+    get();
+    globalThis.addEventListener?.('online', get); // có mạng lại thì tự đăng ký và hiện ID
+    return () => globalThis.removeEventListener?.('online', get);
   }, [app, character.id, character.name]);
   const cls = app.content.classes.get(character.classId);
   return (
@@ -30,10 +36,14 @@ export function IdReveal({ app, character, onContinue }: { app: App; character: 
           <span>{character.name}</span>
         </div>
         <div class="ai-note" aria-label="Nhớ ID này">🆔 <span>Nhớ ID này nhé!</span></div>
-        <div class="ai-big" data-testid="user-id" aria-label={id ? speakId(id) : ''}>{id ?? '…'}</div>
+        {needNet ? (
+          <div class="ai-big" data-testid="need-net" aria-label="Cần có mạng để nhận ID">📶 ?</div>
+        ) : (
+          <div class="ai-big" data-testid="user-id" aria-label={id ? speakId(id) : ''}>{id ?? '…'}</div>
+        )}
         <div class="ap-foot">
           <button class="btn ghost" data-nav data-testid="id-speak" aria-label="Đọc ID" disabled={!id} onClick={() => id && speech.speak(speakId(id))}>🔊</button>
-          <button class="btn primary" data-nav data-autofocus data-testid="id-continue" aria-label="Tiếp tục" disabled={!id} onClick={() => void app.accounts.markShown(character.id).then(onContinue)}>▶</button>
+          <button class="btn primary" data-nav data-autofocus data-testid="id-continue" aria-label="Tiếp tục" disabled={!id && !needNet} onClick={() => void (id ? app.accounts.markShown(character.id) : Promise.resolve()).then(onContinue)}>▶</button>
         </div>
       </div>
     </div>

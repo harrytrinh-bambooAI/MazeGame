@@ -35,8 +35,8 @@ export type LoginResult = { ok: true; charId: string } | { ok: false; lockLeftMs
 export interface AccountStore {
   /** ID của nhân vật, null nếu chưa cấp. */
   idOf(charId: string): Promise<string | null>;
-  /** Cấp ID nếu chưa có (đăng ký mới hoặc save cũ); trả ID hiện có nếu đã có. Không đổi dữ liệu nhân vật. */
-  ensure(charId: string, name: string): Promise<string>;
+  /** Cấp ID nếu chưa có (đăng ký mới hoặc save cũ); trả ID hiện có nếu đã có; null = chưa có mạng nên chưa nhận được ID (ACC-04: không bao giờ hiện ID giả). Không đổi dữ liệu nhân vật. */
+  ensure(charId: string, name: string): Promise<string | null>;
   /** Đã hiện ID cho bé xem chưa (màn "nhớ ID này"). */
   wasShown(charId: string): Promise<boolean>;
   markShown(charId: string): Promise<void>;

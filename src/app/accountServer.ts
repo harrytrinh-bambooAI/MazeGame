@@ -20,27 +20,29 @@ export class ApiError extends Error {
   }
 }
 export interface AccountApi {
-  create(name: string, save?: object, updatedAt?: number): Promise<{ id: string; name: string; updatedAt: number }>;
-  get(id: string): Promise<{ id: string; name: string; save: object | null; updatedAt: number }>;
-  put(id: string, save: object, updatedAt: number): Promise<{ saved: boolean; save?: object; updatedAt: number; name?: string }>;
+  create(name: string, save?: object, updatedAt?: number): Promise<{ id: string; name: string; updatedAt: number; token?: string; serverNow?: number }>;
+  get(id: string): Promise<{ id: string; name: string; save: object | null; updatedAt: number; token?: string; serverNow?: number }>;
+  put(id: string, save: object, updatedAt: number, token?: string): Promise<{ saved: boolean; save?: object; updatedAt: number; name?: string; serverNow?: number }>;
 }
 
 export class HttpAccountApi implements AccountApi {
   constructor(private base: string, private f: typeof fetch = (...a) => fetch(...a)) {}
-  private async call<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const r = await this.f(this.base + path, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  private async call<T>(method: string, path: string, body?: unknown, token?: string): Promise<T> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`; // token thiết bị (hợp đồng v1.01, K-66); không bao giờ ghi log
+    const r = await this.f(this.base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(8000) });
     const j = (await r.json().catch(() => ({}))) as T & { error?: string };
     if (!r.ok) throw new ApiError(r.status, j.error ?? 'error');
     return j;
   }
   create(name: string, save?: object, updatedAt?: number) {
-    return this.call<{ id: string; name: string; updatedAt: number }>('POST', '/api/accounts', { name, ...(save ? { save, updatedAt } : {}) });
+    return this.call<{ id: string; name: string; updatedAt: number; token?: string }>('POST', '/api/accounts', { name, ...(save ? { save, updatedAt } : {}) });
   }
   get(id: string) {
-    return this.call<{ id: string; name: string; save: object | null; updatedAt: number }>('GET', `/api/accounts/${encodeURIComponent(id)}`);
+    return this.call<{ id: string; name: string; save: object | null; updatedAt: number; token?: string }>('GET', `/api/accounts/${encodeURIComponent(id)}`);
   }
-  put(id: string, save: object, updatedAt: number) {
-    return this.call<{ saved: boolean; save?: object; updatedAt: number; name?: string }>('PUT', `/api/accounts/${encodeURIComponent(id)}`, { save, updatedAt });
+  put(id: string, save: object, updatedAt: number, token?: string) {
+    return this.call<{ saved: boolean; save?: object; updatedAt: number; name?: string }>('PUT', `/api/accounts/${encodeURIComponent(id)}`, { save, updatedAt }, token);
   }
 }
 
@@ -53,10 +55,59 @@ export interface SaveBridge {
   refresh?(): Promise<void>;
 }
 
+/** Kết quả một lần đồng bộ: kéo về / đẩy lên / bằng nhau / bỏ qua (đang trong ván) / offline. */
+export type SyncResult = 'pulled' | 'pushed' | 'same' | 'skipped' | 'offline';
+
 export const LOCK_REMOTE_MS = 5 * 60_000;
 
+/** Kho nhỏ (localStorage): token thiết bị theo ID và mốc đồng bộ lần trước theo nhân vật. */
+export interface Kv {
+  get(k: string): string | null;
+  set(k: string, v: string): void;
+}
+const TOKEN_KEY = 'mca.acc.token';
+const BASE_KEY = 'mca.acc.base';
+/** Mốc lần đồng bộ trước: l = updatedAt máy này, s = updatedAt máy chủ, cùng một thời điểm (dùng bù lệch giờ, ACC-04 C-2). */
+type Base = { l: number; s: number };
+
 export class SyncedAccountStore implements AccountStore {
-  constructor(private local: LocalAccountStore, private api: AccountApi, private bridge: SaveBridge) {}
+  private dead = new Set<string>(); // ID máy chủ báo 404/401 trong phiên này: không thử lặp (tránh khoá IP cả nhà)
+  constructor(private local: LocalAccountStore, private api: AccountApi, private bridge: SaveBridge, private kv: Kv = { get: () => null, set: () => {} }) {}
+
+  private readMap<T>(key: string): Record<string, T> {
+    try {
+      return JSON.parse(this.kv.get(key) ?? '{}') as Record<string, T>;
+    } catch {
+      return {};
+    }
+  }
+  private writeMap<T>(key: string, k: string, v: T) {
+    const m = this.readMap<T>(key);
+    m[k] = v;
+    this.kv.set(key, JSON.stringify(m));
+  }
+  private token(id: string): string | undefined {
+    return this.readMap<string>(TOKEN_KEY)[id];
+  }
+  /** Mỗi GET máy chủ cấp token mới (giữ tối đa 5/ID): chỉ giữ token đầu tiên, token mới chỉ thay khi PUT bị 404 (`force`). */
+  private saveToken(id: string, t?: string, force = false) {
+    if (t && (force || !this.token(id))) this.writeMap(TOKEN_KEY, id, t);
+  }
+  private coolUntil = 0; // 429: nghỉ 60 giây, không dồn yêu cầu
+  private hot() {
+    return Date.now() < this.coolUntil;
+  }
+  private fail(id: string | null, e: unknown) {
+    if (!(e instanceof ApiError)) return;
+    if (e.status === 429) this.coolUntil = Date.now() + 60_000;
+    else if (id && (e.status === 404 || e.status === 401)) this.dead.add(id);
+  }
+  private base(charId: string): Base | undefined {
+    return this.readMap<Base>(BASE_KEY)[charId];
+  }
+  private setBase(charId: string, l: number, s: number) {
+    this.writeMap<Base>(BASE_KEY, charId, { l, s });
+  }
 
   idOf(charId: string) {
     return this.local.idOf(charId);
@@ -71,29 +122,82 @@ export class SyncedAccountStore implements AccountStore {
     return this.local.clear(charId);
   }
 
-  /** Nhân vật chưa có ID: máy chủ cấp (kèm save hiện có để không mất dữ liệu); mất mạng thì cấp ID ở máy. */
+  /** Nhân vật chưa có ID: máy chủ cấp (kèm save hiện có). Mất mạng → null (KHÔNG tạo ID giả); có mạng lại thì gọi lại. */
   async ensure(charId: string, name: string) {
     const have = await this.local.idOf(charId);
     if (have) return have;
+    if (this.hot()) return null;
     try {
       const snap = await this.bridge.exportSave(charId).catch(() => null);
       const r = await this.api.create(name, snap?.save, snap?.updatedAt);
       await this.local.adopt(charId, r.id);
+      this.saveToken(r.id, r.token);
+      if (snap) this.setBase(charId, snap.updatedAt, r.updatedAt ?? snap.updatedAt);
       return r.id;
-    } catch {
-      return this.local.ensure(charId, name);
+    } catch (e) {
+      this.fail(null, e); // 503 full / mất mạng / 429: không có ID giả, thử lại sau
+      return null;
     }
   }
 
-  /** Gửi save lên máy chủ (bỏ qua khi offline). Máy chủ có bản mới hơn thì giữ nguyên bản máy này, không ghi đè nhân vật đang chơi. */
+  /** Gửi save lên máy chủ (không kéo về; bỏ qua khi offline). Trả true khi máy chủ nhận bản mới. */
   async push(charId: string): Promise<boolean> {
-    const id = await this.local.idOf(charId);
-    const snap = id ? await this.bridge.exportSave(charId).catch(() => null) : null;
-    if (!id || !snap) return false;
+    return (await this.sync(charId, () => true, false)) === 'pushed';
+  }
+
+  /**
+   * Đồng bộ hai chiều. So theo MỐC lần trước (không so giờ máy bé với giờ máy chủ):
+   * chỉ máy chủ đổi → kéo về; chỉ máy này đổi → PUT với updatedAt = mốc máy chủ + phần đã chơi thêm (bù lệch giờ);
+   * cả hai đổi → bản có updatedAt (đã bù) lớn hơn thắng. Chưa có mốc → so thẳng như hợp đồng.
+   * `canApply` false (đang trong ván…) thì không ghi đè gì. Offline/lỗi → 'offline', không ném lỗi.
+   */
+  async sync(charId: string, canApply: () => boolean = () => true, pull = true): Promise<SyncResult> {
+    if (!canApply()) return 'skipped';
+    if (this.hot()) return 'offline';
+    let id: string | null = null;
     try {
-      return (await this.api.put(id, snap.save, snap.updatedAt)).saved;
-    } catch {
-      return false;
+      id = await this.local.idOf(charId);
+      const snap = id ? await this.bridge.exportSave(charId) : null;
+      if (!id || !snap || this.dead.has(id)) return 'offline';
+      const r = await this.api.get(id);
+      this.saveToken(id, r.token);
+      const b = this.base(charId);
+      const localChanged = !b || snap.updatedAt !== b.l;
+      const serverChanged = !b || r.updatedAt !== b.s;
+      const skew = r.serverNow ? r.serverNow - Date.now() : 0; // lệch đồng hồ máy này so với máy chủ
+      const localAt = b ? b.s + (snap.updatedAt - b.l) : snap.updatedAt + skew; // updatedAt máy này quy về đồng hồ máy chủ
+      const serverWins = r.save && serverChanged && (!localChanged || r.updatedAt > localAt);
+      if (serverWins) {
+        if (!pull) return 'same';
+        if (!canApply()) return 'skipped'; // người chơi vào ván trong lúc chờ mạng
+        if (!(await this.bridge.importSave(r.save as object))) return 'offline';
+        await this.bridge.refresh?.();
+        const after = await this.bridge.exportSave(charId).catch(() => null);
+        this.setBase(charId, after?.updatedAt ?? snap.updatedAt, r.updatedAt);
+        return 'pulled';
+      }
+      if (localChanged || !r.save) {
+        const sendAt = Math.max(localAt, r.updatedAt + 1);
+        let w;
+        try {
+          w = await this.api.put(id, snap.save, sendAt, this.token(id));
+        } catch (e) {
+          if (!(e instanceof ApiError) || e.status !== 404) throw e;
+          const again = await this.api.get(id); // token bị thu hồi (hoặc mất): lấy token mới rồi PUT lại ĐÚNG MỘT lần
+          this.saveToken(id, again.token, true);
+          w = await this.api.put(id, snap.save, sendAt, this.token(id));
+        }
+        if (w.saved) {
+          this.setBase(charId, snap.updatedAt, w.updatedAt ?? sendAt);
+          return 'pushed';
+        }
+        return 'same';
+      }
+      this.setBase(charId, snap.updatedAt, r.updatedAt);
+      return 'same';
+    } catch (e) {
+      this.fail(id, e);
+      return 'offline';
     }
   }
 
@@ -101,12 +205,20 @@ export class SyncedAccountStore implements AccountStore {
     const id = normalizeId(raw);
     if ((await this.local.lockLeftMs()) > 0) return this.local.login(id);
     const here = await this.local.charOf(id);
-    if (here) return this.local.login(id);
+    if (here) {
+      let late = false; // hết 3 giây thì sync chạy nền không được nhập đè nhân vật bé đã mở (C-3); lần syncAccounts sau xử lý
+      await Promise.race([this.sync(here, () => !late), new Promise((ok) => setTimeout(ok, 3000))]);
+      late = true;
+      return this.local.login(id);
+    }
     try {
       const r = await this.api.get(id);
       const charId = r.save ? await this.bridge.importSave(r.save) : null;
       if (charId) {
         await this.local.adopt(charId, id, true);
+        this.saveToken(id, r.token);
+        const after = await this.bridge.exportSave(charId).catch(() => null);
+        if (after) this.setBase(charId, after.updatedAt, r.updatedAt);
         await this.bridge.refresh?.();
         return { ok: true, charId };
       }

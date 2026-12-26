@@ -193,13 +193,14 @@ export class App {
     return new SyncedAccountStore(local, new HttpAccountApi(base), {
       exportSave: async (charId) => {
         const save = JSON.parse(await this.service.exportCharacter(charId)) as object;
-        return { save, updatedAt: this.store.get().characters.find((c) => c.id === charId)?.updatedAt ?? Date.now() };
+        const c = (await this.service.listCharacters()).find((x) => x.id === charId);
+        return { save, updatedAt: c?.updatedAt ?? Date.now() };
       },
       importSave: async (save) => {
         return (await this.service.importCharacter(JSON.stringify(save))).id;
       },
       refresh: () => this.refreshCharacters(),
-    });
+    }, { get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) });
   }
   /** PIN 4 số: viết sẵn, CHƯA nối vào luồng (bước sau, phụ huynh bật tuỳ chọn — ACC-03). */
   readonly pins: PinVault = new LocalPinVault({ get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) });
@@ -414,10 +415,38 @@ export class App {
     this.startBreakTimer();
     globalThis.document?.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') void this.flushPlaytime();
+      else void this.syncAccounts(); // quay lại tab: lấy bản mới hơn từ máy chủ (không đụng khi đang trong ván)
     });
+    globalThis.addEventListener?.('online', () => void this.refreshCharacters().then(() => this.syncAccounts())); // có mạng lại: nhận ID còn thiếu + đồng bộ
     await this.service.init();
     await this.refreshCharacters();
     this.store.set({ screen: 'title' });
+    void this.syncAccounts(); // mở app: GET theo ID
+  }
+
+  /** Chỉ ghi đè nhân vật từ máy chủ ở sảnh / Làng, không giữa ván. */
+  private canApplySync = () => ['title', 'base'].includes(this.store.get().screen);
+  private syncing = false;
+  /** Đồng bộ mọi nhân vật theo ID (mới hơn thắng hai chiều); offline thì bỏ qua. */
+  async syncAccounts() {
+    if (this.syncing || !(this.accounts instanceof SyncedAccountStore)) return;
+    this.syncing = true;
+    try {
+      let pulled = false;
+      for (const c of this.store.get().characters) if ((await this.accounts.sync(c.id, this.canApplySync)) === 'pulled') pulled = true;
+      const cur = this.store.get().charId;
+      if (pulled && cur && this.store.get().screen === 'base') {
+        await this.service.openCharacter(cur);
+        this.bump();
+      }
+    } finally {
+      this.syncing = false;
+    }
+  }
+  /** Chọn người chơi ở sảnh: kéo bản mới hơn của đúng ID đó về trước khi mở (tối đa 3 giây, offline bỏ qua). */
+  private async pullFor(charId: string) {
+    if (this.store.get().screen !== 'title' || !(this.accounts instanceof SyncedAccountStore)) return;
+    await Promise.race([this.accounts.sync(charId, this.canApplySync), new Promise((ok) => setTimeout(ok, 3000))]);
   }
 
   async refreshCharacters() {
@@ -489,6 +518,7 @@ export class App {
   }
 
   async resumeMaze(charId: string) {
+    await this.pullFor(charId);
     await this.service.openCharacter(charId);
     const m = this.activeMaze(charId);
     if (!m) return this.play(charId);
@@ -497,6 +527,7 @@ export class App {
 
   async play(charId: string, levelId = 'forest_01', resume?: { runId: string; state: unknown }) {
     this.endParty(levelId === 'village'); // ván chung thoát về làng: giữ phòng cho sảnh
+    await this.pullFor(charId);
     await this.service.openCharacter(charId);
     this.store.set({ inVillage: false });
     const savedRun = !!this.activeMaze(charId);
@@ -649,6 +680,7 @@ export class App {
 
   /** Căn cứ (giữa các hành trình): balo, cửa hàng, xưởng. Làng thật ở E12. */
   async openBase(charId: string, tab: BaseTab = 'bag') {
+    await this.pullFor(charId);
     await this.service.openCharacter(charId);
     this.beginLog(charId);
     this.logs.log.event('ui.base', { tab });
