@@ -1,0 +1,48 @@
+
+Running 2 tests using 1 worker
+
+[Pass] INFO-5-2 · trước ✖: {"step":"count","res":null,"lobby":true,"away":["0","0"],"body":"⬅\n📶 2 ms ✓\n🏠\nỞ nhà\n⇄\n🪪\n❓\n🙈\n◀\nĐổi đồ\n100\n✕\n✔\n➜\n4\n➜\n✔\n✖\nMã phòng 🔑\n5\n9\n5\n8\n🔑 ➜ 📱📱\nBơ\n⭐\n🗺\n👑\
+[FULL] TC-PARTY-23-5-2 A kết quả null; {"step":null,"res":null,"lobby":true,"away":["0","0"],"body":"⬅\n📶 1 ms ✓\n🏠\nỞ nhà\n⇄\n🪪\n❓\n🙈\nMã phòng 🔑\n5\n9\n5\n8\n🔑 ➜ 📱📱\nBơ\n⭐\n🗺\n👑\nSữa\n🗺\n⏳\n⬜\n🚀\nBắt đầu"}
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: "no"
+Received: null
+[Fail] TC-PARTY-23-5-2 · A kết quả null; {"step":null,"res":null,"lobby":true,"away":["0","0"],"body":"⬅\n📶 1 ms ✓\n🏠\nỞ nhà\n⇄\n🪪\n❓\n🙈\nMã phòng 🔑\n5\n9\n5\n8\n🔑 ➜ 📱📱\nBơ\n⭐\n🗺\n👑\nSữa\n🗺\n⏳\n⬜\n🚀\nBắt đầu"}  [
+[Pass] INFO-10-3 · sau rớt+nối lại (0s): A {"step":null,"res":null,"lobby":true,"away":["0","0"],"body":"⬅\n📶 0 ms ✓\n🏠\nỞ nhà\n⇄\n🪪\n❓\n🙈\nMã phòng 🔑\n5\n9\n5\n8\n🔑 ➜ 📱📱\nBơ\n⭐\n🗺\n👑\nSữa\n🗺\n⏳\n⬜\n🚀\nBắt đ
+[Pass] INFO-10-3b · B sau khi A mời lại: {"step":"invite","res":null,"lobby":true,"away":["0","0"],"body":"⬅\n📶 0 ms ✓\n🏠\nỞ nhà\n⇄\n🪪\n❓\n🙈\n◀\nĐổi đồ\n500\n✕\n➜\nHP 11 ▲11\n100\n\n500\n✔\n\n✖\n✔\nMã phòng 🔑\n5\n9\
+[Pass] TC-PARTY-23-10-3 · sau rớt mạng ở đếm + nối lại (0s): A mời lại ngay, B nhận lời mời mới (step=invite); huỷ ✖ → A "no"
+  ✓  1 [chromium] › Docs/qa/tc041-run4/specs/t5.spec.ts:32:1 › T5 chẩn đoán (44.7s)
+  ✘  2 [chromium] › Docs/qa/tc041-run4/specs/t5.spec.ts:80:1 › T5b rớt mạng sau khi chủ phòng ghi (tDo bị mất): B tự phục hồi? (28.4s)
+
+
+  1) [chromium] › Docs/qa/tc041-run4/specs/t5.spec.ts:80:1 › T5b rớt mạng sau khi chủ phòng ghi (tDo bị mất): B tự phục hồi? 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByTestId('trade-result')
+    Expected: "ok"
+    Timeout: 25000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('trade-result') with timeout 25000ms
+      - waiting for getByTestId('trade-result')
+
+
+      84 |   await B.page.evaluate(() => { (window as any).__eat = '"k":"tDo"'; });
+      85 |   await toCount(A, B);
+    > 86 |   await expect(A.page.getByTestId('trade-result')).toHaveAttribute('data-res', 'ok', { timeout: 25_000 });
+         |                                                    ^
+      87 |   const eaten = await B.page.evaluate(() => (window as any).__eaten);
+      88 |   await B.page.evaluate(() => (window as any).__drop());
+      89 |   await sleep(4000);
+        at /Users/harry/IdeaProjects/MazeGame/.claude/worktrees/docs-us-ac-tc/Docs/qa/tc041-run4/specs/t5.spec.ts:86:52
+
+    Error Context: ../../../../../../../tmp/helen-k37/o-t5/t5-T5b-rớt-mạng-sau-khi-ch-56d96-i-tDo-bị-mất-B-tự-phục-hồi--chromium/error-context.md
+
+    Error Context: ../../../../../../../tmp/helen-k37/o-t5/t5-T5b-rớt-mạng-sau-khi-ch-56d96-i-tDo-bị-mất-B-tự-phục-hồi--chromium/error-context.md
+
+  1 failed
+    [chromium] › Docs/qa/tc041-run4/specs/t5.spec.ts:80:1 › T5b rớt mạng sau khi chủ phòng ghi (tDo bị mất): B tự phục hồi? 
+  1 passed (1.2m)

@@ -1,0 +1,31 @@
+
+Running 2 tests using 1 worker
+
+[FULL] TC-PARTY-23-8-4 expect(locator).toHaveAttribute(expected) failed
+
+Locator: getByTestId('trade-result')
+Expected: "ok"
+Timeout: 25000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toHaveAttribute" getByTestId('trade-result') with timeout 25000ms
+  - waiting for getByTestId('trade-result')
+
+[Fail] TC-PARTY-23-8-4 · expect(locator).toHaveAttribute(expected) failed  Locator: getByTestId('trade-result') Expected: "ok"
+  ✓  1 [chromium] › Docs/qa/tc041-run4/specs/t4.spec.ts:83:3 › T4 TC-PARTY-23-8-4 B rớt sau khi chủ phòng ghi, nối lại sau 30 s (28.7s)
+[FULL] TC-PARTY-23-8-5 expect(locator).toHaveAttribute(expected) failed
+
+Locator: getByTestId('trade-result')
+Expected: "ok"
+Timeout: 25000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toHaveAttribute" getByTestId('trade-result') with timeout 25000ms
+  - waiting for getByTestId('trade-result')
+
+[Fail] TC-PARTY-23-8-5 · expect(locator).toHaveAttribute(expected) failed  Locator: getByTestId('trade-result') Expected: "ok"
+  ✓  2 [chromium] › Docs/qa/tc041-run4/specs/t4.spec.ts:83:3 › T4 TC-PARTY-23-8-5 B rớt sau khi chủ phòng ghi, nối lại sau 200 s (28.6s)
+
+  2 passed (57.7s)
