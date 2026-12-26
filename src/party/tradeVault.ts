@@ -29,7 +29,7 @@ export function createTradeVault(service: TradeService, content: Content, charId
       return null;
     },
     async prepare(a) {
-      const r = await cmd('trade.prepare', a.id, 'prep', { peer: a.peer, give: a.give, get: a.get });
+      const r = await cmd('trade.prepare', a.id, 'prep', { peer: a.peer, give: a.give, get: a.get, canExpire: a.canExpire === true });
       return r.ok ? true : r.error?.code === 'BAG_FULL' ? 'bagFull' : false;
     },
     async commit(id) {
@@ -43,7 +43,7 @@ export function createTradeVault(service: TradeService, content: Content, charId
       const t = view()?.character.trades ?? {};
       return Object.entries(t)
         .filter(([, x]) => x.state === 'prep')
-        .map(([id, x]) => ({ id, peer: x.peer, at: x.at }));
+        .map(([id, x]) => ({ id, peer: x.peer, at: x.at, canExpire: x.canExpire === true }));
     },
     state(id) {
       return view()?.character.trades?.[id]?.state ?? 'none';

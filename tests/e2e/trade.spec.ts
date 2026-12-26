@@ -307,9 +307,10 @@ test(`rớt mạng lúc chốt (tDo bị mất), ${mode}: bên mua tự hoàn t�
   await A.page.getByTestId('trade-accept').tap();
   await step(B.page, 'count');
   await B.page.evaluate(`window.__eat = '"k":"tDo"'`);
-  await expect(A.page.getByTestId('trade-result')).toHaveAttribute('data-res', 'ok', { timeout: 20_000 });
-  expect(await B.page.evaluate('window.__eaten')).toBeGreaterThan(0); // B đã bị mất tDo
+  await expect.poll(() => B.page.evaluate('window.__eaten'), { timeout: 20_000 }).toBeGreaterThan(0); // B đã bị mất tDo
   expect(await holding(B.page)).toBe(1); // còn giữ escrow
+  expect(await holding(A.page)).toBe(1); // hai pha: bên bán CHƯA commit khi bên mua chưa xong (bug cũ: A đã commit, B treo)
+  expect(await goldOf(A.page)).toBe(gA);
   await B.page.evaluate(`window.__drop()`);
   await B.page.waitForTimeout(3000);
   if (mode === 'nối lại') {
@@ -326,6 +327,69 @@ test(`rớt mạng lúc chốt (tDo bị mất), ${mode}: bên mua tự hoàn t�
   expect(await goldOf(B.page)).toBe(gB - price);
   expect(await ownedHelmets(A.page)).toBe(hA - 1);
   expect(await ownedHelmets(B.page)).toBe(hB + 1);
+  await A.ctx.close();
+  await B.ctx.close();
+});
+
+// BUG-041-08 (TC-PARTY-23-8-5): rớt lâu, phòng đóng → bên mua KHÔNG treo escrow trong khi bên bán đã giữ vàng: bên bán chưa commit.
+test('rớt lúc chốt rồi phòng đóng: bên bán chưa commit, bên mua giữ chỗ, tổng vàng và món bảo toàn; gặp lại thì hoàn tất đúng một lần', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const size = SIZES[0]!;
+  const A = await newPlayer(browser, 'Bơ', size, SELLER);
+  const B = await newPlayer(browser, 'Sữa', size, BUYER, true);
+  await join(A.page, B.page);
+  const [gA, gB, hA, hB] = [await goldOf(A.page), await goldOf(B.page), await ownedHelmets(A.page), await ownedHelmets(B.page)];
+  const price = await offer(A.page, 'common', 'last', 'A');
+  await step(B.page, 'invite');
+  await B.page.getByTestId('trade-accept').tap();
+  await step(A.page, 'confirm');
+  await A.page.getByTestId('trade-accept').tap();
+  await step(B.page, 'count');
+  await B.page.evaluate(`window.__eat = '"k":"tDo"'`);
+  await expect.poll(() => B.page.evaluate('window.__eaten'), { timeout: 20_000 }).toBeGreaterThan(0);
+  await B.page.evaluate(`window.__drop()`);
+  // Phòng đóng: bên bán rời phòng (về sảnh chính), bên mua tải lại một mình.
+  await A.page.goto('/?res=1&lobby');
+  await B.page.waitForTimeout(3000);
+  await B.page.goto('/?res=1&lobby');
+  await expect(B.page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
+  expect(await holding(B.page)).toBe(1);
+  expect(await holding(A.page)).toBe(1);
+  expect(await goldOf(B.page)).toBe(gB - price); // vàng nằm trong escrow của bên mua
+  expect(await goldOf(A.page)).toBe(gA); // bên bán KHÔNG giữ vàng (bug cũ: gA + price → nhân đôi khi bên mua hoàn)
+  expect(await ownedHelmets(B.page)).toBe(hB);
+  expect(await ownedHelmets(A.page)).toBe(hA); // món bên bán vẫn của bên bán (chỉ bị giữ chỗ, chưa SOLD)
+  await A.ctx.close();
+  await B.ctx.close();
+});
+
+// BUG-041-16 (TC-PARTY-23-10-3): bên mua rớt lúc đếm → màn đếm không treo, nhận được lời mời mới.
+test('bên mua rớt lúc đếm: màn đếm tự đóng, nối lại nhận lời mời mới', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const size = SIZES[0]!;
+  const A = await newPlayer(browser, 'Bơ', size, SELLER);
+  const B = await newPlayer(browser, 'Sữa', size, BUYER, true);
+  await join(A.page, B.page);
+  const [gB, hB] = [await goldOf(B.page), await ownedHelmets(B.page)];
+  await offer(A.page, 'common', 'last', 'A');
+  await step(B.page, 'invite');
+  await B.page.getByTestId('trade-accept').tap();
+  await step(A.page, 'confirm');
+  await A.page.getByTestId('trade-accept').tap();
+  await step(B.page, 'count');
+  await B.page.evaluate(`window.__eat = '"k":"tStop"'`); // tin huỷ của host cũng mất
+  await B.page.evaluate(`window.__drop()`);
+  await expect(A.page.getByTestId('trade-result')).toBeVisible({ timeout: 20_000 }); // bên bán thấy huỷ
+  await B.page.waitForTimeout(3000);
+  await B.page.evaluate(`window.__eat = null; window.__restore()`);
+  await expect(B.page.getByTestId('trade')).toHaveCount(0, { timeout: 20_000 }); // không treo ở bước đếm: tự huỷ → kết quả → đóng
+  await expect(B.page.getByTestId('conn-ping')).toContainText('ms', { timeout: 40_000 });
+  await expect(A.page.getByTestId('trade')).toHaveCount(0, { timeout: 10_000 });
+  await offer(A.page, 'common', 'last', 'A2');
+  await step(B.page, 'invite', 30_000); // lời mời mới hiện, không phải bấm ✕ trước
+  expect(await goldOf(B.page)).toBe(gB);
+  expect(await ownedHelmets(B.page)).toBe(hB);
+  expect(await holding(B.page)).toBe(0);
   await A.ctx.close();
   await B.ctx.close();
 });

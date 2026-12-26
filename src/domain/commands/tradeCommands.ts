@@ -30,6 +30,8 @@ export interface TradePrepareCommand extends BaseCommand {
   give: { itemIds: string[]; gold: number };
   /** Phần mình nhận: món dạng dây + vàng. */
   get: { items: TradeItemWire[]; gold: number };
+  /** BUG-041-08: bên đưa vàng (commit trước) — chỉ bên này tự hoàn khi quá 24 giờ. */
+  canExpire?: boolean;
 }
 export interface TradePrepareResult {
   state: 'prep';
@@ -55,7 +57,7 @@ export const tradePrepare: CommandHandler<TradePrepareCommand, TradePrepareResul
   let gold = view.character.gold;
   // Quá hạn 24 giờ → tự huỷ (trả giữ chỗ) rồi mới xét "đang có giao dịch khác".
   for (const [id, t] of Object.entries(trades)) {
-    if (t.state === 'prep' && ctx.now - t.at > TRADE_PREP_TTL_MS) {
+    if (t.state === 'prep' && t.canExpire === true && ctx.now - t.at > TRADE_PREP_TTL_MS) {
       gold += t.give.gold;
       escrow -= t.give.gold;
       trades[id] = { ...t, state: 'void' };
@@ -87,7 +89,7 @@ export const tradePrepare: CommandHandler<TradePrepareCommand, TradePrepareResul
 
   gold -= give.gold;
   escrow += give.gold;
-  trades[cmd.tradeId] = { state: 'prep', give: { itemIds: ids, gold: give.gold }, get: { items: get.items.map((w) => ({ ...w, lines: w.lines.map((l) => ({ ...l })) })), gold: get.gold }, peer: cmd.peer, at: ctx.now };
+  trades[cmd.tradeId] = { state: 'prep', give: { itemIds: ids, gold: give.gold }, get: { items: get.items.map((w) => ({ ...w, lines: w.lines.map((l) => ({ ...l })) })), gold: get.gold }, peer: cmd.peer, at: ctx.now, ...(cmd.canExpire === true && give.gold > 0 ? { canExpire: true } : {}) };
   cs.patchCharacter({ gold, escrowGold: escrow, trades });
   cs.emit({ type: 'trade.prepared', tradeId: cmd.tradeId });
   return cs.ok('TRADE_PREP', { state: 'prep', escrowGold: escrow });

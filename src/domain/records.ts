@@ -41,6 +41,8 @@ export const TradeRecord = z.object({
   /** Chỗ tạm của bạn kia (chuỗi do app đặt; để hỏi `tAsk` khi nối lại). */
   peer: z.string().max(40),
   at: z.number(),
+  /** Chỉ bên đưa vàng (commit TRƯỚC, BUG-041-08) mới tự hoàn khi quá 24 giờ; vắng (save cũ / bên sau) = giữ chờ gặp lại bạn, không hoàn mù. */
+  canExpire: z.boolean().optional(),
   /** Id món mới đã nhận khi `done` (để gửi lại lệnh trả đúng kết quả). */
   got: z.array(z.string()).optional(),
 });

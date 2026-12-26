@@ -142,9 +142,12 @@ describe.each(factories)('trade.* trên $name', ({ make }) => {
     await checkLedgerInvariants(a3);
   });
 
-  it('prep quá 24 giờ tự huỷ khi mở giao dịch mới (không ai mất gì)', async () => {
+  const prepBx = (b: Harness, tid: string, wire: ReturnType<typeof itemToWire>, price: number, canExpire: boolean) =>
+    b.run('trade.prepare', { tradeId: tid, peer: 'A', give: { itemIds: [], gold: price }, get: { items: [wire], gold: 0 }, canExpire }, req(tid, 'prep'));
+
+  it('prep của bên đưa vàng (canExpire) quá 24 giờ tự huỷ khi mở giao dịch mới (không ai mất gì)', async () => {
     const { b, price, wire } = await pair(make);
-    await prepB(b, id('s'), wire, price);
+    await prepBx(b, id('s'), wire, price, true);
     // đồng hồ testkit tăng 1 mỗi lệnh → chỉnh `at` về quá khứ trong bộ nhớ để mô phỏng 25 giờ
     const t = b.view().character.trades![id('s')]!;
     (b.view().character.trades as Record<string, typeof t>)[id('s')] = { ...t, at: t.at - 25 * 3_600_000 };
@@ -152,6 +155,22 @@ describe.each(factories)('trade.* trên $name', ({ make }) => {
     expect(b.view().character.trades?.[id('s')]?.state).toBe('void');
     expect(b.view().character.gold).toBe(1000 - price);
     expect(b.view().character.escrowGold).toBe(price);
+  });
+
+  it('BUG-041-08: prep không có cờ canExpire (bên sau / save cũ) quá 24 giờ KHÔNG tự hoàn (bạn có thể đã commit → nhân đôi); giữ nguyên vàng, TRADE_BUSY', async () => {
+    const { b, price, wire } = await pair(make);
+    await prepB(b, id('s'), wire, price); // không cờ = save cũ
+    const t = b.view().character.trades![id('s')]!;
+    (b.view().character.trades as Record<string, typeof t>)[id('s')] = { ...t, at: t.at - 25 * 3_600_000 };
+    const r = await prepB(b, id('s2'), wire, price);
+    expect(r.ok).toBe(false);
+    expect(b.view().character.trades?.[id('s')]?.state).toBe('prep');
+    expect(b.view().character.gold).toBe(1000 - price);
+    expect(b.view().character.escrowGold).toBe(price);
+    // gặp lại bạn đã commit → tDo → commit bù: vàng bên mua chốt, escrow về 0
+    await b.ok('trade.commit', { tradeId: id('s') }, req(id('s'), 'commit'));
+    expect(b.view().character.escrowGold).toBe(0);
+    expect(b.view().character.gold).toBe(1000 - price);
   });
 
   it('balo bên nhận đầy (TRD-02): prepare bị từ chối BAG_FULL, không trừ vàng/đồ bên nào; còn đúng 1 chỗ thì được', async () => {

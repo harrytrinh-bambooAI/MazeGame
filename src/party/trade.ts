@@ -25,6 +25,8 @@ export interface TradePort {
   /** Công tắc phụ huynh "Đổi đồ giữa bạn" ở MÁY CHỦ PHÒNG (TRD-01 M-10). */
   enabled(): boolean;
   present(seat: number): boolean;
+  /** Máy mình còn nối với phòng (không có = luôn nối). Rớt thì giao dịch chưa `prep` bị huỷ ngay (BUG-041-16). */
+  online?(): boolean;
   send(d: AppMsg, to: number): void;
   newId(): string;
   /** Giờ tường (ms, Date.now) — để tính hạn 24 giờ của giao dịch dở. */
@@ -39,11 +41,12 @@ export interface TradePort {
 export interface TradeVault {
   /** Đồ trên dây → id bản lưu của mình (OWNED, chưa mặc/khoá/giữ) hoặc null. */
   findItem(w: ItemWire): string | null;
-  prepare(a: { id: string; peer: string; give: { itemIds: string[]; gold: number }; get: TradeSide }): Promise<boolean | 'bagFull'>;
+  /** `canExpire`: bên đưa vàng (commit TRƯỚC) — chỉ bên này được tự hoàn khi quá 24 giờ (BUG-041-08). */
+  prepare(a: { id: string; peer: string; give: { itemIds: string[]; gold: number }; get: TradeSide; canExpire?: boolean }): Promise<boolean | 'bagFull'>;
   commit(id: string): Promise<boolean>;
   abort(id: string): Promise<void>;
   /** Giao dịch đang `prep` trong bản lưu. */
-  pending(): { id: string; peer: string; at: number }[];
+  pending(): { id: string; peer: string; at: number; canExpire?: boolean }[];
   state(id: string): 'none' | 'prep' | 'done' | 'void';
 }
 
@@ -101,7 +104,8 @@ interface Local {
 
 export class TradeEngine {
   private deals = new Map<string, Deal>();
-  private decisions = new Map<string, { seats: [number, number]; d: 'do' | 'stop' }>();
+  /** Quyết định đã biết. `do`: `first` = bên đưa vàng, commit TRƯỚC; bên kia chỉ được tDo sau khi `first` báo tDone (`firstDone`). */
+  private decisions = new Map<string, { seats: [number, number]; d: 'do' | 'stop'; first?: number; firstDone?: boolean }>();
   private locals = new Map<string, Local>();
   /** Lời đề nghị mình vừa gửi, chưa có id (host chưa trả lời). */
   private pendingOffer: { to: number; give: TradeSide; want: TradeSide } | null = null;
@@ -280,12 +284,21 @@ export class TradeEngine {
     deal.ready.set(from, true);
     if (deal.ready.size < 2) return;
     deal.stage = 'do';
-    this.decisions.set(id, { seats: [deal.a, deal.b], d: 'do' });
+    // BUG-041-08: hai pha thật. tDo tới bên đưa vàng TRƯỚC; bên kia chỉ nhận tDo khi bên đó đã commit xong (tDone). Nhờ vậy không bao giờ có
+    // bên bán đã chốt mà bên mua còn treo vàng rồi hoàn khi hết hạn (nhân đôi).
+    const first = deal.give.items.length ? deal.b : deal.a;
+    this.decisions.set(id, { seats: [deal.a, deal.b], d: 'do', first, firstDone: false });
     this.arm(deal, TRADE_DONE_MS, () => this.finish(deal));
-    this.both(deal, { k: 'tDo', id });
+    this.sendTo(first, { k: 'tDo', id });
   }
 
   private hostDone(from: number, id: string) {
+    const dec = this.decisions.get(id);
+    if (dec?.d === 'do' && dec.first === from && !dec.firstDone) {
+      // Kể cả khi deal đã đóng vì quá giờ: bên đầu đã commit thì bên kia PHẢI được phép commit.
+      dec.firstDone = true;
+      this.sendTo(dec.seats[0] === from ? dec.seats[1] : dec.seats[0], { k: 'tDo', id });
+    }
     const deal = this.deals.get(id);
     if (!deal || deal.stage !== 'do' || (from !== deal.a && from !== deal.b)) return;
     deal.done.add(from);
@@ -309,7 +322,8 @@ export class TradeEngine {
   private hostAsk(from: number, id: string) {
     const dec = this.decisions.get(id);
     if (!dec || !dec.seats.includes(from)) return;
-    this.sendTo(from, dec.d === 'do' ? { k: 'tDo', id } : { k: 'tStop', id, why: 'fail' });
+    if (dec.d === 'stop') return this.sendTo(from, { k: 'tStop', id, why: 'fail' });
+    if (dec.first === from || dec.firstDone) this.sendTo(from, { k: 'tDo', id }); // bên sau chỉ khi bên đầu đã commit
   }
 
   /** Phòng đổi: công tắc tắt / rời sảnh / bé rời → dừng giao dịch chưa chốt; mất quyền chủ phòng → bỏ sổ điều phối. */
@@ -321,6 +335,9 @@ export class TradeEngine {
       this.deals.clear();
     }
     this.wasHost = host;
+    // BUG-041-16: máy mình rớt khỏi phòng → host đã huỷ giao dịch chưa `prep` (bạn vắng) nhưng tin tStop không tới được mình: tự huỷ để
+    // màn đếm không treo và nhận được lời mời mới. Đã `prep` thì giữ (chờ tDo/tStop qua tAsk).
+    if (this.port.online && !this.port.online()) this.dropPrePrep();
     // BUG-041-13: chủ phòng (người điều phối) rớt/đổi khi giao dịch chưa vào `prep` → huỷ ngay (chưa giữ gì), không treo tới khi relay đóng phòng.
     if (!host) {
       const hostGone = !this.port.present(this.port.host());
@@ -357,6 +374,8 @@ export class TradeEngine {
       this.locals.set(id, { id, peer: p.to, mine: p.give, theirs: p.want, role: 'offerer', stage: 'asked', stopped: false });
       return this.emit({ type: 'asked', id, to: p.to });
     }
+    // Host chỉ gửi tOffer khi nó không còn giao dịch nào của mình → mọi giao dịch chưa `prep` còn sót ở máy mình là cũ (mất tStop): dọn trước.
+    for (const l of this.locals.values()) if (l.stage !== 'closed' && l.stage !== 'prep') this.close1(l, 'fail');
     if (d.from === undefined || this.busyLocal() || !checkOffer(this.content, d.give, d.want)) {
       return this.toHost({ k: 'tAns', id, ok: false });
     }
@@ -386,7 +405,7 @@ export class TradeEngine {
     let res: boolean | 'bagFull' = false;
     if (ids.every((x): x is string => x !== null)) {
       try {
-        res = await this.vault.prepare({ id, peer: String(l.peer), give: { itemIds: ids, gold: l.mine.gold }, get: l.theirs });
+        res = await this.vault.prepare({ id, peer: String(l.peer), give: { itemIds: ids, gold: l.mine.gold }, get: l.theirs, canExpire: l.mine.gold > 0 });
       } catch {
         res = false;
       }
@@ -429,6 +448,14 @@ export class TradeEngine {
     if (this.vault.state(id) === 'prep') void this.vault.abort(id);
   }
 
+  private dropPrePrep() {
+    for (const l of this.locals.values()) if (l.stage !== 'closed' && l.stage !== 'prep') this.close1(l, 'fail');
+    if (this.pendingOffer) {
+      this.pendingOffer = null;
+      this.emit({ type: 'stopped', id: '', why: 'fail' });
+    }
+  }
+
   private close1(l: Local, why: TradeStopWhy) {
     l.stage = 'closed';
     l.stopped = true;
@@ -458,7 +485,9 @@ export class TradeEngine {
     for (const p of this.vault.pending()) {
       if (this.deals.has(p.id)) continue; // host đang điều phối: tự quyết
       // BUG-041-08: bé đang `prep` mà mất tin tDo/tStop thì vẫn phải hỏi lại khi nối lại (khoá `asked` chặn hỏi lặp)
-      if (this.port.wallNow() - p.at > TRADE_PREP_TTL_MS) {
+      // Quá 24 giờ: CHỈ bên đưa vàng (commit trước) được tự hoàn — bên kia chưa thể đã commit. Bên sau và save cũ (không có cờ) giữ chỗ chờ
+      // gặp lại bạn (tAsk → tDo | tStop): hoàn mù có thể nhân đôi vàng/món.
+      if (p.canExpire && this.port.wallNow() - p.at > TRADE_PREP_TTL_MS) {
         void this.vault.abort(p.id);
         continue;
       }
@@ -478,7 +507,7 @@ export class TradeEngine {
 
 /** Cổng thật từ phiên chơi chung: tin đi qua `sendApp`/`onApp`, phòng đổi qua `subscribe`. `extra` = nối thêm điều kiện của UI (công tắc phụ huynh, đang đếm 3-2-1). */
 export function tradePortFromSession(
-  s: Pick<LanSession, 'room' | 'sendApp' | 'onApp' | 'subscribe'>,
+  s: Pick<LanSession, 'room' | 'sendApp' | 'onApp' | 'subscribe' | 'connState'>,
   extra: { enabled: () => boolean; canTrade?: () => boolean; rand?: () => number } = { enabled: () => true },
 ): TradePort {
   let n = 0;
@@ -489,6 +518,7 @@ export function tradePortFromSession(
     canTrade: () => s.room.phase === 'lobby' && (extra.canTrade?.() ?? true),
     enabled: extra.enabled,
     present: (seat) => s.room.members.some((m) => m.seat === seat && !m.away),
+    online: () => s.connState === 'open',
     send: (d, to) => void s.sendApp(d, to),
     newId: () => `${s.room.code ?? 'room'}-${++n}-${Math.floor(rand() * 36 ** 6).toString(36).padStart(6, '0')}`.slice(0, 40),
     wallNow: () => Date.now(),

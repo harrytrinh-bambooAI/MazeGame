@@ -39,6 +39,7 @@ class Net {
       canTrade: () => this.phase === 'lobby',
       enabled: () => this.on,
       present: (s) => this.online.has(s),
+      online: () => this.online.has(me),
       send: (d, to) => {
         this.log.push({ from: me, to, k: d.k });
         if (this.intercept?.(me, to, d.k)) return;
@@ -79,7 +80,7 @@ class Net {
 
 /** Kho đồ giả: một bé có vàng, có thể có món trùng dây. */
 class Vault implements TradeVault {
-  trades = new Map<string, { state: 'prep' | 'done' | 'void'; peer: string; at: number; give: number; got: number }>();
+  trades = new Map<string, { state: 'prep' | 'done' | 'void'; peer: string; at: number; give: number; got: number; canExpire: boolean }>();
   gold: number;
   hasItem: boolean;
   gotItem = 0;
@@ -97,7 +98,7 @@ class Vault implements TradeVault {
     if (this.bagFull && a.get.items.length) return 'bagFull' as const;
     if (this.failPrepare || [...this.trades.values()].some((t) => t.state === 'prep') || this.trades.has(a.id) || a.give.gold > this.gold) return false;
     this.gold -= a.give.gold;
-    this.trades.set(a.id, { state: 'prep', peer: a.peer, at: this.net.wall, give: a.give.gold, got: a.get.gold });
+    this.trades.set(a.id, { state: 'prep', peer: a.peer, at: this.net.wall, give: a.give.gold, got: a.get.gold, canExpire: a.canExpire === true });
     if (a.give.itemIds.length) this.hasItem = false; // đang giữ (ẩn)
     return true;
   }
@@ -122,7 +123,7 @@ class Vault implements TradeVault {
     }
   }
   pending() {
-    return [...this.trades].filter(([, t]) => t.state === 'prep').map(([id, t]) => ({ id, peer: t.peer, at: t.at }));
+    return [...this.trades].filter(([, t]) => t.state === 'prep').map(([id, t]) => ({ id, peer: t.peer, at: t.at, canExpire: t.canExpire }));
   }
   state(id: string) {
     return this.trades.get(id)?.state ?? 'none';
@@ -364,7 +365,7 @@ describe('TradeEngine · rớt mạng (§4.4)', () => {
     const id = await toCount(r);
     await r.net.advance(TRADE_COUNT_MS);
     expect(r.v[1]!.state(id)).toBe('prep');
-    expect(r.v[0]!.state(id)).toBe('done');
+    expect(r.v[0]!.state(id)).toBe('prep'); // hai pha: bên bán CHƯA commit khi bên mua chưa xong
     r.net.intercept = null;
     r.net.online.delete(1);
     r.net.roomChanged(); // bé 1 rớt
@@ -384,7 +385,7 @@ describe('TradeEngine · rớt mạng (§4.4)', () => {
     const id = await toCount(r);
     await r.net.advance(TRADE_COUNT_MS);
     expect(r.v[1]!.state(id)).toBe('prep');
-    expect(r.v[0]!.state(id)).toBe('done'); // bé bán đã commit
+    expect(r.v[0]!.state(id)).toBe('prep'); // bé bán CHƯA commit (chờ bé mua xong)
     r.net.intercept = null;
     reopen(r, 1); // mở lại app: đọc `prep` trong bản lưu
     await flush();
@@ -429,8 +430,10 @@ describe('TradeEngine · rớt mạng (§4.4)', () => {
     await flush();
     expect([r.v[0]!.state(id), r.v[1]!.state(id)]).toEqual(['prep', 'prep']); // chưa ai quyết → chờ, vẫn ⏳
     r.net.wall += 25 * 3_600_000;
+    r.e[1]!.recover(); // bên đưa vàng hết hạn → tự hoàn; bên bán hỏi bạn → nghe tStop → hoàn
+    await flush();
+    r.net.wall += 6000;
     r.e[0]!.recover();
-    r.e[1]!.recover();
     await flush();
     expect([r.v[0]!.state(id), r.v[1]!.state(id)]).toEqual(['void', 'void']);
     expect(r.v[0]!.hasItem).toBe(true);
@@ -442,18 +445,19 @@ describe('TradeEngine · rớt mạng (§4.4)', () => {
     const r = rig();
     r.net.host = 2;
     reopen(r, 2);
-    r.net.intercept = (_f, to, k) => k === 'tDo' && to === 1;
+    r.net.intercept = (_f, to, k) => k === 'tDo' && to === 0; // tDo tới bên bán (bên sau) bị rớt, bên mua đã commit
     const id = await toCount(r);
     await r.net.advance(TRADE_COUNT_MS);
-    expect(r.v[0]!.state(id)).toBe('done');
-    expect(r.v[1]!.state(id)).toBe('prep');
+    expect(r.v[1]!.state(id)).toBe('done');
+    expect(r.v[0]!.state(id)).toBe('prep');
     r.net.intercept = null;
     r.net.online.delete(2);
     r.net.host = 0;
     reopen(r, 0);
     reopen(r, 1);
     await flush();
-    expect(r.v[1]!.state(id)).toBe('done');
+    expect(r.v[0]!.state(id)).toBe('done');
+    expect(r.v[0]!.commits).toBe(1);
     expect(r.v[1]!.commits).toBe(1);
   });
 
@@ -465,5 +469,169 @@ describe('TradeEngine · rớt mạng (§4.4)', () => {
     await flush();
     expect(r.v[1]!.gold).toBe(500 - price);
     expect(r.v[1]!.gotItem).toBe(1);
+  });
+});
+
+/** Vàng của cả hai bé: số dư + vàng đang giữ (escrow) của giao dịch `prep`. Bất biến: không đổi trước/sau giao dịch, ở mọi bước. */
+const goldTotal = (r: Rig) => r.v.reduce((n, v) => n + v.gold + [...v.trades.values()].filter((t) => t.state === 'prep').reduce((m, t) => m + t.give, 0), 0);
+/** Món "đang tồn tại": của bên bán (còn / đang giữ) + bên mua đã nhận. Bất biến: luôn đúng 1 trừ lúc bên bán đã bán mà chưa commit (giữ chỗ, không dùng được). */
+const usableItems = (r: Rig) => (r.v[0]!.hasItem ? 1 : 0) + r.v[1]!.gotItem;
+
+describe('TradeEngine · BUG-041-08 phòng đóng / hết hạn 24 giờ: bảo toàn vàng + món', () => {
+  it('rớt > 150 s, phòng đóng: bên mua mở lại một mình → không ai commit, vàng giữ nguyên; hết 24 giờ hoàn đúng một lần, bên bán nghe tStop → hoàn', async () => {
+    const r = rig();
+    r.net.host = 2;
+    swap(r, 2);
+    const total = goldTotal(r);
+    r.net.intercept = (_f, to, k) => k === 'tDo' && to === 1; // mất tDo ở bên mua rồi rớt
+    const id = await toCount(r);
+    await r.net.advance(TRADE_COUNT_MS);
+    // Hai pha: bên bán KHÔNG commit khi bên mua chưa xong (bug cũ: bên bán đã commit, bên mua treo).
+    expect([r.v[0]!.state(id), r.v[1]!.state(id)]).toEqual(['prep', 'prep']);
+    expect(goldTotal(r)).toBe(total);
+    r.net.intercept = null;
+    r.net.online = new Set(); // phòng đóng, ai cũng offline
+    r.net.wall += 200_000;
+    reopen2(r, 1);
+    await flush();
+    expect(r.v[1]!.state(id)).toBe('prep'); // còn trong hạn, chưa ai có bằng chứng
+    expect(goldTotal(r)).toBe(total);
+    r.net.wall += 25 * 3_600_000;
+    r.e[1]!.recover();
+    await flush();
+    expect(r.v[1]!.state(id)).toBe('void'); // bên mua hoàn: AN TOÀN vì bên bán chưa thể commit
+    expect(r.v[1]!.gold).toBe(500);
+    expect(r.v[0]!.state(id)).toBe('prep'); // bên bán chờ gặp lại, không hoàn mù
+    expect(r.v[0]!.hasItem).toBe(false);
+    // gặp lại: bên bán hỏi bạn → tStop → hoàn đủ
+    r.net.online = new Set([0, 1]);
+    r.net.host = 0;
+    reopen2(r, 0);
+    reopen2(r, 1);
+    await flush();
+    r.net.wall += 6000;
+    r.e[0]!.recover();
+    await flush();
+    expect([r.v[0]!.state(id), r.v[1]!.state(id)]).toEqual(['void', 'void']);
+    expect(goldTotal(r)).toBe(total);
+    expect(usableItems(r)).toBe(1);
+    expect(r.v.map((x) => x.commits)).toEqual([0, 0, 0]);
+  });
+
+  it('bên mua đã commit nhưng bên bán mất tDo, phòng đóng, hết 24 giờ: bên bán KHÔNG hoàn mù (không nhân đôi món); gặp lại → commit', async () => {
+    const r = rig();
+    r.net.host = 2;
+    swap(r, 2);
+    const total = goldTotal(r);
+    r.net.intercept = (_f, to, k) => k === 'tDo' && to === 0;
+    const id = await toCount(r);
+    await r.net.advance(TRADE_COUNT_MS);
+    expect([r.v[1]!.state(id), r.v[0]!.state(id)]).toEqual(['done', 'prep']);
+    r.net.intercept = null;
+    r.net.online = new Set();
+    r.net.wall += 25 * 3_600_000;
+    reopen2(r, 0);
+    await flush();
+    expect(r.v[0]!.state(id)).toBe('prep'); // giữ chờ: bên mua đã có món, hoàn ở đây = nhân đôi món
+    expect(r.v[0]!.hasItem).toBe(false);
+    r.net.online = new Set([0, 1]);
+    r.net.host = 0;
+    reopen2(r, 0);
+    reopen2(r, 1);
+    await flush();
+    expect(r.v[0]!.state(id)).toBe('done');
+    expect(goldTotal(r)).toBe(total);
+    expect(usableItems(r)).toBe(1);
+    expect(r.v[0]!.gold).toBe(price);
+    expect(r.v[1]!.gold).toBe(500 - price);
+  });
+
+  it('save CŨ kẹt prep (bên bán đã commit trước, bên mua không có cờ canExpire): quá 24 giờ KHÔNG hoàn; gặp bên bán → tDo → commit, vàng bảo toàn', async () => {
+    const r = rig();
+    const id = 'OLD-1';
+    // bên bán (0) đã commit theo giao thức cũ; bên mua (1) treo prep, không canExpire
+    r.v[0]!.trades.set(id, { state: 'done', peer: '1', at: r.net.wall, give: 0, got: price, canExpire: false });
+    r.v[0]!.gold = price;
+    r.v[0]!.hasItem = false;
+    r.v[1]!.gold = 500 - price;
+    r.v[1]!.trades.set(id, { state: 'prep', peer: '0', at: r.net.wall, give: price, got: 0, canExpire: false });
+    const total = 1000; // cả ba bé; lúc kẹt: bên bán đã nhận + bên mua còn giữ = tạm dư `price` (chính là chỗ bug nhân đôi); chốt xong phải về 1000
+    r.net.online = new Set([1]);
+    r.net.wall += 30 * 3_600_000;
+    reopen2(r, 1);
+    await flush();
+    expect(r.v[1]!.state(id)).toBe('prep'); // trước đây: hoàn → bên mua giữ lại 40 + bên bán giữ 40 = nhân đôi
+    expect(r.v[1]!.gold).toBe(500 - price);
+    r.net.online = new Set([0, 1]);
+    r.net.host = 0;
+    reopen2(r, 0);
+    reopen2(r, 1);
+    await flush();
+    expect(r.v[1]!.state(id)).toBe('done');
+    expect(r.v[1]!.gotItem).toBe(1);
+    expect(goldTotal(r)).toBe(total);
+    expect(r.v[1]!.commits).toBe(1);
+  });
+
+  it('luồng bình thường: tDo tới bên mua trước, bên bán chỉ nhận sau khi bên mua tDone', async () => {
+    const r = rig();
+    r.net.host = 2;
+    swap(r, 2);
+    const id = await toCount(r);
+    await r.net.advance(TRADE_COUNT_MS);
+    const doTo = r.net.log.filter((m) => m.k === 'tDo').map((m) => m.to);
+    expect(doTo[0]).toBe(1);
+    expect(r.net.log.findIndex((m) => m.k === 'tDone' && m.from === 1)).toBeLessThan(r.net.log.findIndex((m) => m.k === 'tDo' && m.to === 0));
+    expect([r.v[0]!.state(id), r.v[1]!.state(id)]).toEqual(['done', 'done']);
+  });
+});
+function reopen2(r: Rig, i: number) {
+  swap(r, i);
+}
+
+describe('TradeEngine · BUG-041-16 màn đếm bên mua không treo khi rớt', () => {
+  it('bên mua rớt lúc đếm: tự huỷ ngay (stopped), nối lại vẫn nhận lời mời mới, không giữ gì', async () => {
+    const r = rig();
+    const id = await toCount(r);
+    expect(kinds(r, 1)).toEqual(['offer', 'count']);
+    r.net.online.delete(1);
+    r.net.roomChanged(); // host (0) thấy bé 1 vắng → stop; tin tStop không tới được bé 1
+    await flush();
+    expect(kinds(r, 1)).toContain('stopped'); // bé 1 tự huỷ, không đợi tStop
+    expect(kinds(r, 0)).toContain('stopped');
+    r.net.online.add(1);
+    r.net.roomChanged();
+    await flush();
+    expect(r.v[1]!.state(id)).toBe('none');
+    r.v[0]!.hasItem = true;
+    expect(r.e[0]!.offer(1, ITEM, GOLD)).toBe(true);
+    await flush();
+    expect(kinds(r, 1).filter((k) => k === 'offer')).toHaveLength(2); // lời mời mới tới
+  });
+
+  it('mất tStop mà KHÔNG nhận ra rớt (online vẫn true): lời mời mới của host dọn giao dịch cũ chưa prep rồi hiện', async () => {
+    const r = rig();
+    r.net.intercept = (_f, to, k) => k === 'tStop' && to === 1;
+    await toCount(r);
+    r.e[0]!.answer((r.ev[0]!.find((x) => x.type === 'asked') as { id: string }).id, false); // bên bán ✖ lúc đếm
+    await flush();
+    expect(r.e[1]!.offer(2, GOLD, ITEM)).toBe(false); // bé 1 còn nghĩ đang đếm (busy)
+    r.net.intercept = null;
+    r.v[0]!.hasItem = true;
+    expect(r.e[0]!.offer(1, ITEM, GOLD)).toBe(true);
+    await flush();
+    expect(kinds(r, 1)).toContain('stopped');
+    expect(kinds(r, 1).filter((k) => k === 'offer')).toHaveLength(2);
+  });
+
+  it('giao dịch đã `prep` KHÔNG bị huỷ khi rớt (chờ tDo/tStop, không hoàn mù)', async () => {
+    const r = rig();
+    r.net.intercept = (_f, to, k) => k === 'tDo' && to === 1;
+    const id = await toCount(r);
+    await r.net.advance(TRADE_COUNT_MS);
+    r.net.online.delete(1);
+    r.net.roomChanged();
+    await flush();
+    expect(r.v[1]!.state(id)).toBe('prep');
   });
 });
