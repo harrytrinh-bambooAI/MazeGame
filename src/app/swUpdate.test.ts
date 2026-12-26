@@ -47,3 +47,58 @@ describe('R1/R6: chặn tải lại khi đang trong sảnh / giữa ván', () =>
     expect(canApplyUpdateNow('title', true)).toBe(false);
   });
 });
+
+import { vi } from 'vitest';
+import { needsReloadConfirm, reloadNow, updateActions } from './swUpdate';
+
+describe('UPD-03 needsReloadConfirm', () => {
+  it('trong ván / tạm dừng / Cài đặt mở từ ván / chơi chung → hỏi xác nhận', () => {
+    expect(needsReloadConfirm('playing', 'title', false)).toBe(true);
+    expect(needsReloadConfirm('paused', 'title', false)).toBe(true);
+    expect(needsReloadConfirm('settings', 'paused', false)).toBe(true);
+    expect(needsReloadConfirm('title', 'title', true)).toBe(true);
+  });
+  it('màn chính / Hành trình / Cài đặt từ màn chính → tải lại thẳng', () => {
+    for (const s of ['title', 'journeys', 'base']) expect(needsReloadConfirm(s, 'title', false)).toBe(false);
+    expect(needsReloadConfirm('settings', 'title', false)).toBe(false);
+  });
+});
+
+describe('UPD-03 reloadNow', () => {
+  const orig = updateActions.apply;
+  const origLoc = globalThis.location;
+  const reload = vi.fn();
+  const setup = () => {
+    reload.mockReset();
+    updateActions.apply = vi.fn();
+    Object.defineProperty(globalThis, 'location', { value: { reload }, configurable: true });
+  };
+  const restore = () => {
+    updateActions.apply = orig;
+    Object.defineProperty(globalThis, 'location', { value: origLoc, configurable: true });
+  };
+  it('lưu xong rồi mới tải lại (không có bản mới)', async () => {
+    setup();
+    const order: string[] = [];
+    reload.mockImplementation(() => order.push('reload'));
+    await reloadNow(async () => { await Promise.resolve(); order.push('save'); }, 'latest');
+    expect(order).toEqual(['save', 'reload']);
+    expect(updateActions.apply).not.toHaveBeenCalled();
+    restore();
+  });
+  it('có bản mới → lưu rồi kích hoạt như UPD-01, không reload trực tiếp', async () => {
+    setup();
+    const save = vi.fn();
+    await reloadNow(save, 'available');
+    expect(save).toHaveBeenCalled();
+    expect(updateActions.apply).toHaveBeenCalledTimes(1);
+    expect(reload).not.toHaveBeenCalled();
+    restore();
+  });
+  it('lưu lỗi vẫn tải lại', async () => {
+    setup();
+    await reloadNow(() => { throw new Error('x'); }, 'idle');
+    expect(reload).toHaveBeenCalled();
+    restore();
+  });
+});

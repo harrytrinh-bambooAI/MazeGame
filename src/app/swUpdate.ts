@@ -49,3 +49,20 @@ export const updateActions: { check: () => Promise<void>; apply: () => void } = 
   },
   apply: () => location.reload(),
 };
+
+/** UPD-03: nút 🔄 Tải lại luôn có. Đang trong ván (kể cả Cài đặt mở từ ván) hoặc sảnh/phòng chơi cùng → phải hỏi xác nhận trước. */
+export function needsReloadConfirm(screen: string, settingsReturn: string, inParty: boolean): boolean {
+  const inRun = (s: string) => s === 'playing' || s === 'paused';
+  return inParty || inRun(screen) || (screen === 'settings' && inRun(settingsReturn));
+}
+
+/** Lưu trước, rồi: có bản mới chờ → kích hoạt như UPD-01 (updateActions.apply tự tải lại), không thì tải lại trang. Lỗi lưu không chặn tải lại. */
+export async function reloadNow(save: () => Promise<void> | void, status: UpdateStatus = updateStore.get().status): Promise<void> {
+  try {
+    await save();
+  } catch {
+    /* lưu lỗi vẫn cho tải lại: app tự lưu định kỳ */
+  }
+  if (status === 'available') updateActions.apply();
+  else location.reload();
+}

@@ -1,9 +1,10 @@
 // Cập nhật bản mới (UPD-01): nút 🔄 nổi ở màn chính / Hành trình khi có bản đang chờ + dòng "Kiểm tra cập nhật" trong Cài đặt.
 import type { App } from '@/app/App';
 import { APP_VERSION } from '@/app/version';
-import { canApplyUpdateNow, canShowUpdateChip, partyOpenStore, updateActions, updateStore } from '@/app/swUpdate';
+import { UPDATE_CHIP_SCREENS, canApplyUpdateNow, canShowUpdateChip, partyOpenStore, updateActions, updateStore } from '@/app/swUpdate';
 import { useStore } from './hooks';
 import { Icon } from './icons';
+import { ReloadButton } from './reloadButton';
 import './updateChip.css';
 
 export function UpdateChip({ app }: { app: App }) {
@@ -12,6 +13,8 @@ export function UpdateChip({ app }: { app: App }) {
   const splash = useStore(app.store, (s) => s.splash);
   const rm = useStore(app.store, (s) => s.settings.reduceMotion);
   const inParty = useStore(partyOpenStore, (s) => s.open);
+  // UPD-03: chưa có bản mới vẫn có nút 🔄 Tải lại (không đập) ở màn chính / Hành trình / căn cứ.
+  if (status !== 'available' && !splash && !inParty && UPDATE_CHIP_SCREENS.includes(screen)) return <ReloadButton app={app} class="reload-chip" />;
   if (!canShowUpdateChip(status, screen, !!splash, inParty)) return null;
   return (
     <button class={`upd-chip${rm ? ' rm' : ''}`} data-testid="update-chip" aria-label="Có bản mới — bấm để cập nhật" onClick={() => updateActions.apply()}>
@@ -39,6 +42,7 @@ export function UpdateRow({ app }: { app: App }) {
           {status === 'checking' ? '⏳' : status === 'latest' ? '✓' : <Icon atlas="icons_ui" frame="update" size={24} />} Kiểm tra cập nhật
         </button>
       )}
+      <ReloadButton app={app} testId="reload-settings" />
       <span class="upd-status" data-testid="update-status" data-status={status} role="status" aria-live="polite">
         {status === 'latest' ? '✓' : status === 'error' ? '⚠️' : ''}
       </span>
