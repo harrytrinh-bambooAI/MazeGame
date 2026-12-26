@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 📱 Căn cứ trên điện thoại nhỏ: tab Balo không còn che nút 🔄 Tải lại (Brian, K-105).
 - 🗺️ Màn chọn đường mới: một màn, 5 vùng ghi Cấp + tiến độ 📜, nút to ▶ Chơi tiếp cốt truyện, Mê cung tự do / Nhiệm vụ phụ / Boss là thẻ phụ, độ khó vào màn con; Tạm dừng không còn nút [X] che "Chơi cùng" (Hank, K-102).
 - 🏅 Bộ sưu tập trình bày gọn, có tiến độ từng nhóm; mỗi món mở khoá cộng chỉ số nhỏ (Tem +1 Phòng thủ, Kỷ vật +1 Tấn công, Pet +8 HP, Trang trí +4 Mana) và tăng ⚡ Chiến lực (Tommy, K-98).
 - 🧪 Bộ thử Thẻ Đội bỏ bước nút mặt cười đã gỡ (Will, K-91).

@@ -3197,3 +3197,10 @@ body.touch-on .toasts {
   align-items: center;
   gap: 8px;
 }
+
+/* K-105: nút 🔄 Tải lại nổi ở góc trái trên → hàng đầu Căn cứ chừa chỗ, tab Balo không bị chồng. */
+@media (max-width: 1000px) {
+  .overlay.base:not(.in-maze) .base-head {
+    padding-left: calc(max(8px, var(--sa-l, 0px)) + 58px);
+  }
+}
