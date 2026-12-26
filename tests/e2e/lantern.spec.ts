@@ -27,7 +27,7 @@ test('667×375: balo → Vật phẩm dùng → 🏮 Dùng → tầm nhìn +2 ô
   // Dùng xong balo đóng, mô phỏng chạy lại → bán kính +2 ô, huy hiệu 🏮 trên HUD.
   await expect.poll(() => app<string>(page, "return app.store.get().screen;")).toBe('playing');
   await expect.poll(() => sim<number>(page, 'return w.visionRadius;')).toBe(before + 2);
-  await expect.poll(() => page.evaluate(() => window.__mca!.hud()?.lanternBadge() ?? '')).toMatch(/^🏮 \d+s$/);
+  await expect.poll(() => page.evaluate(() => window.__mca!.hud()?.lanternBadge() ?? '')).toMatch(/^\d+s$/);
   expect(await app<number>(page, "return app.service.view(app.store.get().charId).stacks.get('use:lantern')?.qty ?? 0;")).toBe(1);
   const rect = await page.evaluate(() => window.__mca!.hud()?.panelRects().find((p) => p.id === 'lantern')?.r ?? null);
   expect(rect).not.toBeNull();
@@ -71,7 +71,7 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
       const before = await sim<number>(page, 'return w.visionRadius;');
       await btn.tap();
       await expect.poll(() => sim<number>(page, 'return w.visionRadius;')).toBe(before + 2);
-      await expect.poll(() => page.evaluate(() => window.__mca!.hud()?.lanternBadge() ?? '')).toMatch(/^🏮 \d+s$/);
+      await expect.poll(() => page.evaluate(() => window.__mca!.hud()?.lanternBadge() ?? '')).toMatch(/^\d+s$/);
       expect(await app<number>(page, "return app.service.view(app.store.get().charId).stacks.get('use:lantern')?.qty ?? 0;")).toBe(0);
       await expect(btn).toBeHidden();
     });

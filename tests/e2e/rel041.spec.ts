@@ -105,7 +105,7 @@ for (const { w, h } of SIZES) {
       await app(page, 'app.pause();');
       await expect(page.getByTestId('pause-party')).toBeVisible();
       await expect(page.getByTestId('pause-party')).toBeEnabled();
-      await expect(page.getByTestId('pause-party').locator('img.coop-icon')).toBeVisible();
+      await expect(page.getByTestId('pause-party').locator('.icon')).toBeVisible();
       await audit(page, '.pause-panel');
       await page.screenshot({ path: `${OUT}/after-pause-${w}x${h}.png` });
       let dialog = false;

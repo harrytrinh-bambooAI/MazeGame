@@ -61,13 +61,13 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
   // Màn nhỏ: nhãn tab ngắn (khóa = 🔒) để cả hàng tab vừa một dòng trên điện thoại ngang.
   // R14-1: tab có icon trước chữ; điện thoại ngang chỉ còn icon (chữ vào aria-label), khoá = 🔒 cạnh icon.
   const tabs: { id: BaseTab; ico: string; label: string; locked?: boolean }[] = inMaze
-    ? [{ id: 'bag', ico: '🎒', label: 'Balo' }]
+    ? [{ id: 'bag', ico: 'bag', label: 'Balo' }]
     : [
-        { id: 'bag', ico: '🎒', label: 'Balo' },
-        { id: 'shop', ico: '🛒', label: 'Cửa hàng' },
-        { id: 'craft', ico: '⚒️', label: 'Xưởng', locked: !workshop },
-        { id: 'pet', ico: '🐾', label: 'Đồng hành', locked: !petOpen },
-        { id: 'collection', ico: '🏅', label: compact ? 'Sưu tập' : 'Bộ sưu tập' },
+        { id: 'bag', ico: 'bag', label: 'Balo' },
+        { id: 'shop', ico: 'shop', label: 'Cửa hàng' },
+        { id: 'craft', ico: 'forge', label: 'Xưởng', locked: !workshop },
+        { id: 'pet', ico: 'pet', label: 'Đồng hành', locked: !petOpen },
+        { id: 'collection', ico: 'collection', label: compact ? 'Sưu tập' : 'Bộ sưu tập' },
       ];
   return (
     <div class={`overlay base${compact ? ' compact' : ''}${inMaze ? ' in-maze' : ''}`} ref={ref}>
@@ -90,8 +90,8 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
                 title={t.label}
                 onClick={() => app.store.set({ baseTab: t.id })}
               >
-                <span class="bt-ico" aria-hidden="true">{t.ico}</span>
-                {t.locked && <span class="bt-lock" aria-hidden="true">🔒</span>}
+                <span class="bt-ico" aria-hidden="true"><Icon atlas="icons_ui" frame={t.ico} size={26} /></span>
+                {t.locked && <span class="bt-lock" aria-hidden="true"><Icon atlas="icons_ui" frame="lock" size={16} /></span>}
                 <span class="bt-lbl">{t.label}</span>
               </button>
             ))}
@@ -203,7 +203,7 @@ function BagTab({ app, inMaze }: { app: App; inMaze: boolean }) {
 
 const SORTS: { id: NonNullable<EquipmentFilter['sort']>; icon: string; name: string }[] = [
   { id: 'newest', icon: '🕒', name: 'Mới nhất' },
-  { id: 'rarity', icon: '💎', name: 'Độ hiếm' },
+  { id: 'rarity', icon: 'gem', name: 'Độ hiếm' },
   { id: 'level', icon: '🎚️', name: 'Cấp' },
   { id: 'name', icon: '🔤', name: 'Tên' },
 ];
@@ -301,7 +301,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
                       <Icon atlas="icons_items" frame={itemIconFrame(app.content, it)} size={34} />
                     </Sparkle>
                     {isRecommended(app.content, view, it) && <i class="up" aria-hidden="true">▲</i>}
-                    {it.level > c.level && <i class="lk" aria-hidden="true">🔒</i>}
+                    {it.level > c.level && <i class="lk" aria-hidden="true"><Icon atlas="icons_ui" frame="lock" size={14} /></i>}
                   </button>
                 );
               })}
@@ -313,7 +313,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
             </div>
             <div class="bag-tools">
               <button class="chip" data-nav data-testid="bag-sort" aria-label={`Sắp xếp: ${sort.name}`} title={sort.name} onClick={() => setFilter({ ...filter, sort: SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length]!.id })}>
-                {sort.icon}
+                {sort.icon === 'gem' ? <Icon atlas="icons_ui" frame="gem" size={18} /> : sort.icon}
               </button>
               <button class={`chip ${filter.recommended ? 'selected' : ''}`} data-nav aria-label="Gợi ý" title="Gợi ý" onClick={() => setFilter({ ...filter, recommended: !filter.recommended || undefined })}>
                 ▲
@@ -1022,7 +1022,7 @@ function CraftTab({ app }: { app: App }) {
       <div class="base-body single lock-pane" data-testid="craft-locked">
         <div class="lock-art" aria-hidden="true">
           <span class="lock-furnace">🔥</span>
-          <span class="lock-pad">🔒</span>
+          <span class="lock-pad"><Icon atlas="icons_ui" frame="lock" size={20} /></span>
           <AtlasSprite group="npc_bear" names={['idle_down']} size={72} />
         </div>
         <p class="lock-line">
@@ -1172,7 +1172,7 @@ function PetTab({ app }: { app: App }) {
           ))}
         </div>
         <p class="lock-line">
-          🔒 Mở ở <b>cấp {P.minLevel}</b> · bạn đang cấp {c.level}
+          <Icon atlas="icons_ui" frame="lock" size={18} /> Mở ở <b>cấp {P.minLevel}</b> · bạn đang cấp {c.level}
         </p>
       </div>
     );

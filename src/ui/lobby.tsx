@@ -1,6 +1,7 @@
 // Sảnh chơi cùng (LAN): xem phòng đang mở, tạo phòng, nhập mã bằng bàn phím số, danh sách thành viên + sẵn sàng.
 // Icon trước, chữ ngắn; không có ô gõ chữ; không cuộn trên điện thoại ngang. Logic ở src/net (LanSession).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import type { App } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
 import { defaultLanUrl, LanSession, LAST_KIND_KEY, netChoices, probeLanPing, type Endpoint, type RelayKind, type SavedSeat } from '@/net/session';
@@ -29,7 +30,7 @@ const readHide = () => {
   }
 };
 
-const ERR_TEXT: Record<RoomError, string> = {
+const ERR_TEXT: Record<RoomError, ComponentChildren> = {
   full: '🚫👥',
   nocode: '🔎 Không thấy phòng',
   started: '🚫 Đã bắt đầu',
@@ -37,9 +38,9 @@ const ERR_TEXT: Record<RoomError, string> = {
   bad: '⚠️ Lỗi',
   rate: '⚠️ Chậm lại nhé',
   tries: '⚠️ Thử lại sau',
-  connect: '📡 Không nối được',
-  grace: '📡 Mất kết nối',
-  ver: '🔄 Cần cập nhật',
+  connect: <><Icon atlas="icons_ui" frame="net" size={20} /> Không nối được</>,
+  grace: <><Icon atlas="icons_ui" frame="net" size={20} /> Mất kết nối</>,
+  ver: <><Icon atlas="icons_ui" frame="update" size={24} /> Cần cập nhật</>,
   wait: '⏳',
 };
 
@@ -82,12 +83,12 @@ function ConnBadge({ s }: { s: LanSession }) {
   if (st === 'connecting' || st === 'reconnecting')
     return (
       <span class="lb-conn warn" data-testid="conn-status" title="Đang nối lại">
-        📡 ⏳
+        <Icon atlas="icons_ui" frame="net" size={20} /> ⏳
       </span>
     );
   return (
     <span class="lb-conn bad" data-testid="conn-status" title="Chưa kết nối">
-      📡 ✖
+      <Icon atlas="icons_ui" frame="net" size={20} /><Icon atlas="icons_ui" frame="close" size={16} />
     </span>
   );
 }
@@ -190,7 +191,7 @@ function Keypad({ code, setCode, onJoin, onCancel, len, secs }: { code: string; 
           0
         </button>
         <button data-nav class="lb-key ok" data-testid="key-ok" disabled={code.length < len || locked} onClick={() => onJoin(code)} aria-label="Vào">
-          ✅
+          <Icon atlas="icons_ui" frame="ok" size={24} />
         </button>
         {locked && (
           <div class="lb-lock" data-testid="lobby-wait" role="status" aria-label={`Chờ ${secs} giây`}>
@@ -236,7 +237,7 @@ function MemberRow({ m, s, started, app, onTrade }: { m: Member | undefined; s: 
   const inGame = room.waiting && room.party.includes(m.seat);
   const state = m.away ? 'away' : started || inGame ? 'play' : 'wait';
   // ✅ chỉ còn cho máy cũ còn gửi "sẵn sàng" (AC-25-2 bỏ nút; Will K-48 gỡ hẳn).
-  const status = state === 'away' ? '📡' : state === 'play' ? '🟢' : !isHost && m.ready ? '✅' : '⏳';
+  const status = state === 'away' ? <Icon atlas="icons_ui" frame="net" size={20} /> : state === 'play' ? '🟢' : !isHost && m.ready ? <Icon atlas="icons_ui" frame="ok" size={20} /> : '⏳';
   const stateName = state === 'away' ? 'Mất sóng' : state === 'play' ? 'Đang trong ván' : 'Đang chờ ở sảnh';
   const mine = regionOf(room, m.seat);
   const split = !isHost && !started && !!mine && mine !== regionOf(room, room.host);
@@ -246,7 +247,7 @@ function MemberRow({ m, s, started, app, onTrade }: { m: Member | undefined; s: 
         {m.hero ? <Portrait cls={m.hero.cls} g={m.hero.g} size={40} /> : <span class="lb-unknown">👤</span>}
         {isHost && (
           <span class="lb-crown" data-testid={`member-crown-${m.seat}`} role="img" aria-label="Đội trưởng">
-            👑
+            <Icon atlas="icons_ui" frame="crown" size={20} />
           </span>
         )}
       </span>
@@ -662,7 +663,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
           <div class="lb-big">{room.closeReason === 'other' ? '📱↔📱' : '😴'}</div>
           <div class="lb-msg">{room.closeReason === 'other' ? 'Đã vào từ máy khác' : room.closeReason === 'host' ? 'Đội nghỉ rồi' : 'Mất kết nối'}</div>
           <button data-nav data-autofocus class="lb-btn big" data-testid="lobby-closed-ok" onClick={switchWay} aria-label="Xong">
-            ✔
+            <Icon atlas="icons_ui" frame="ok" size={24} />
           </button>
         </div>
       )}
@@ -672,7 +673,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
           <div class="lb-big" aria-hidden="true">📶✖ {KIND_ICON[endpoint.kind]}</div>
           <div class="nc-retry">
             <button data-nav data-autofocus class="lb-btn nc-act" data-testid="lobby-retry" aria-label="Thử lại" onClick={() => s.browse()}>
-              🔄
+              <Icon atlas="icons_ui" frame="update" size={24} />
             </button>
             <SwitchButton hold={false} big testid="lobby-offline-switch" disabled={!otherOk} onSwitch={switchWay}>
               ⇄ {KIND_ICON[endpoint.kind === 'lan' ? 'internet' : 'lan']}
@@ -687,10 +688,10 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
       )}
       {!offline && (room.phase === 'connecting' || (room.phase === 'idle' && !toast)) && (
         <div class="lb-center">
-          <div class="lb-big">{s.connState === 'reconnecting' || s.connState === 'idle' ? '📡 ✖' : '⏳'}</div>
+          <div class="lb-big">{s.connState === 'reconnecting' || s.connState === 'idle' ? <><Icon atlas="icons_ui" frame="net" size={28} /><Icon atlas="icons_ui" frame="close" size={24} /></> : '⏳'}</div>
           {s.connState !== 'connecting' && (
             <button data-nav class="lb-btn big" data-testid="lobby-retry" onClick={() => s.browse()}>
-              🔄
+              <Icon atlas="icons_ui" frame="update" size={24} />
             </button>
           )}
         </div>
@@ -716,7 +717,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
                   <span class="lb-saved-icons">{savedPreview(saved)}</span>
                 </button>
                 <button data-nav class="lb-btn small" data-testid="lobby-giveup" onClick={() => (s.forget(), force((n) => n + 1))} aria-label="Bỏ">
-                  ✖
+                  <Icon atlas="icons_ui" frame="close" size={20} />
                 </button>
               </div>
             )}
@@ -756,7 +757,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
               <div class="lb-started" data-testid="lobby-started">
                 <div class="lb-big">🚀</div>
                 <div class="lb-okline" data-testid="party-conn">
-                  {s.connState === 'open' ? '✓' : '📡'} <span data-testid="party-ping">{s.synced ? `${Math.round(s.rtt)} ms` : '…'}</span>
+                  {s.connState === 'open' ? '✓' : <Icon atlas="icons_ui" frame="net" size={20} />} <span data-testid="party-ping">{s.synced ? `${Math.round(s.rtt)} ms` : '…'}</span>
                 </div>
               </div>
             )}
@@ -795,7 +796,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
             </>
           ) : (
             <button data-nav class="lb-btn lb-follow" data-testid="lobby-follow" data-region={leadRegion ?? ''} aria-label={`Theo đội trưởng: ${lead?.name ?? 'chưa chọn bản đồ'}`} onClick={() => nudge('Đội trưởng chọn bản đồ')}>
-              👑 ➜ <span class={`lb-fthumb${lead ? '' : ' empty'}`} style={{ borderColor: lead?.gateColor, ...(lead ? thumb(lead.id) : {}) }}>{lead ? '' : '🗺'}</span> 🔒
+              <Icon atlas="icons_ui" frame="crown" size={20} /> ➜ <span class={`lb-fthumb${lead ? '' : ' empty'}`} style={{ borderColor: lead?.gateColor, ...(lead ? thumb(lead.id) : {}) }}>{lead ? '' : '🗺'}</span> <Icon atlas="icons_ui" frame="lock" size={20} />
             </button>
           )}
         </div>

@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import type { App, RunSummary } from '@/app/App';
 import { titleOf } from '@/domain/character/collection';
 import { useKeyboardNav, useStore } from './hooks';
+import { Icon } from './icons';
 import { FireflyCard } from './fireflyCard';
 import { TeamCardView } from './teamCard';
 import { replayRegionOf } from './replayRegion';
@@ -93,7 +94,7 @@ export function Victory({ app }: { app: App }) {
             {summary.team && (
               <button class="btn ghost vic-mini" data-nav data-testid="victory-team" aria-label="Thẻ Đội" onClick={() => setTeam(true)}>🪪</button>
             )}
-            <button class="btn ghost vic-mini" data-nav data-testid="victory-switch" aria-label="Đổi người chơi" onClick={() => void app.switchPlayer()}>👥</button>
+            <button class="btn ghost vic-mini" data-nav data-testid="victory-switch" aria-label="Đổi người chơi" onClick={() => void app.switchPlayer()}><Icon atlas="icons_ui" frame="switch_player" size={28} /></button>
           </div>
         </div>
       </div>

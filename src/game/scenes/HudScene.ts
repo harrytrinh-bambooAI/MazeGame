@@ -147,7 +147,8 @@ export class HudScene extends Phaser.Scene {
   private miniLeft = false;
   /** Chơi chung: thanh bạn đồng đội dưới khung trạng thái + biểu tượng mất sóng. */
   private team?: { g: Phaser.GameObjects.Graphics; glyph: Phaser.GameObjects.Text[]; flag: Phaser.GameObjects.Text[]; seats: number[] };
-  private netText?: Phaser.GameObjects.Text;
+  private netText?: Phaser.GameObjects.Image;
+  private lanternImg?: Phaser.GameObjects.Image;
   private partyDots: Phaser.GameObjects.Arc[] = [];
   /** Chiều cao thanh bạn (đơn vị HUD); 0 khi chơi một mình → bố cục y hệt cũ. */
   private stripH = 0;
@@ -174,8 +175,8 @@ export class HudScene extends Phaser.Scene {
       .setResolution(RES * this.K);
   }
 
-  private icon(x: number, y: number, frame: string, size = 28) {
-    const src = frameSource(this, 'icons_core', frame);
+  private icon(x: number, y: number, frame: string, size = 28, atlas = 'icons_core') {
+    const src = frameSource(this, atlas, frame);
     const img = src ? this.add.image(x, y, src.key, src.frame) : this.add.image(x, y, 'ph_dot');
     return img.setDisplaySize(size, size);
   }
@@ -340,6 +341,7 @@ export class HudScene extends Phaser.Scene {
     this.clockIcon = this.add.graphics();
     this.clockText = this.text(this.compact ? ox + 40 : W - R - 280, T + 84, 15, '#C9C6E0');
     this.lanternText = this.text(0, T + 84, 15, '#FFD27F');
+    this.lanternImg = this.icon(0, T + 84, 'lantern', 16, 'icons_ui').setVisible(false);
     this.buildMinimap();
     if (this.maze.world.boss) {
       this.bossBar = {
@@ -389,7 +391,7 @@ export class HudScene extends Phaser.Scene {
       this.team.glyph.push(this.add.text(0, 0, '', { fontSize: '17px' }).setOrigin(0.5).setResolution(RES * this.K));
       this.team.flag.push(this.add.text(0, 0, '', { fontSize: '17px' }).setOrigin(0.5).setResolution(RES * this.K));
     }
-    this.netText = this.add.text(this.cx, this.H * 0.3, '📡', { fontSize: '44px' }).setOrigin(0.5).setResolution(RES * this.K).setVisible(false).setDepth(50);
+    this.netText = this.icon(this.cx, this.H * 0.3, 'net', 44, 'icons_ui').setVisible(false).setDepth(50); // ICON-01 #18
   }
 
   /** Hiệu ứng nhặt cả đội (AC-PARTY-21-3): chip "icon nghề của bé nhặt + icon vật" bay về ô HUD; giảm chuyển động thì đứng yên. Không chữ. */
@@ -439,8 +441,12 @@ export class HudScene extends Phaser.Scene {
     }
     const net = this.maze.netState();
     // Chờ chủ phòng (ẩn trang / iOS đóng băng): ⏸👑 thay cho 📡 — icon, không chữ.
-    const netGlyph = net === 'wait' ? '⏸👑' : '📡';
-    if (this.netText && this.netText.text !== netGlyph) this.netText.setText(netGlyph);
+    const netGlyph = net === 'wait' ? 'crown' : 'net';
+    if (this.netText && this.netText.getData('glyph') !== netGlyph) {
+      const src = frameSource(this, 'icons_ui', netGlyph);
+      if (src) this.netText.setTexture(src.key, src.frame);
+      this.netText.setData('glyph', netGlyph);
+    }
     this.netText?.setVisible(net !== 'ok');
     this.netText?.setData('net', net);
     // Nút Giúp: sáng khi có bạn trong tầm thiếu máu + còn bình + hết hồi chiêu; xám kèm biểu tượng lý do.
@@ -705,7 +711,7 @@ export class HudScene extends Phaser.Scene {
     const dot = this.add.circle(0, 0, Math.max(3, scale), 0xffffff).setStrokeStyle(2, 0x14122b);
     this.mini = { tex, key, img, bg, data: tex.context.createImageData(gw, gh), scale, version: -1, dot, flash, drawn: 0 };
     // US-MAZE-05: icon bản đồ ở góc (cả khung bản đồ nhỏ ≥ 44 px là nút mở).
-    this.add.text(x - 4, y - 4, '🗺', { fontFamily: FONT, fontSize: '16px' }).setOrigin(0).setAlpha(0.9);
+    this.icon(x + 4, y + 4, 'map', 16, 'icons_ui').setAlpha(0.9); // ICON-01 #16
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => tex.destroy());
   }
 
@@ -860,12 +866,15 @@ export class HudScene extends Phaser.Scene {
     const h = w.hero;
     if (!w.lanternActive(h)) {
       if (this.lanternText.text) this.lanternText.setText('');
+      this.lanternImg?.setVisible(false);
       return;
     }
     const s = Math.ceil((h.visionBonusUntil - w.time) / 1000);
-    this.lanternText.setText(`🏮 ${s}s`);
+    this.lanternText.setText(`${s}s`);
     const x = this.clockText.text ? this.clockText.x + this.clockText.width + 12 : this.clockText.x - 28;
-    this.lanternText.setPosition(x, this.clockText.y);
+    // ICON-01 #17: icon đèn 16 px (ảnh) + số giây (chữ)
+    this.lanternText.setPosition(x + 20, this.clockText.y);
+    this.lanternImg?.setPosition(x + 8, this.clockText.y + this.lanternText.height / 2).setVisible(true);
   }
 
   /** Huy hiệu đèn lồng đang hiện (QA/e2e). */

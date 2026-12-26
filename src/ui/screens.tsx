@@ -307,7 +307,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
   // R19-1 (top 10 #7): thẻ màn có ảnh vùng + huy hiệu loại; chữ 1 dòng, nút chỉ ▶. aria-label giữ nghĩa đầy đủ (chữ hiển thị đã rút gọn).
   const thumb = (icon: string, locked = false) => (
     <span class="jcard-thumb" aria-hidden="true" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}ui/regions/${region.id}.webp)` }}>
-      {locked && <i class="jcard-lock">🔒</i>}
+      {locked && <i class="jcard-lock"><Icon atlas="icons_ui" frame="lock" size={20} /></i>}
       <i class="jcard-type">{icon}</i>
     </span>
   );
@@ -317,7 +317,7 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
         {thumb('⏯')}
         <span class="grow">
           <b>Tiếp tục</b>
-          <small>💾 Chỗ an toàn</small>
+          <small><Icon atlas="icons_ui" frame="save" size={18} /> Chỗ an toàn</small>
         </span>
         <span class="go" aria-hidden="true">▶</span>
       </button>
@@ -332,14 +332,14 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
             <h2 class="journeys-title" aria-label={`Hành trình của ${character.name}`} title={character.name}>🧭</h2>
             <div class="journeys-tabs" role="tablist">
               <button role="tab" aria-selected={jtab === 'go'} class={`chip ${jtab === 'go' ? 'selected' : ''}`} data-nav data-testid="journeys-tab-go" onClick={() => setJtab('go')}>
-                🗺 Mê cung
+                <Icon atlas="icons_ui" frame="map" size={22} /> Mê cung
               </button>
               <button role="tab" aria-selected={jtab === 'story'} class={`chip ${jtab === 'story' ? 'selected' : ''}`} data-nav data-testid="journeys-tab-story" onClick={() => setJtab('story')}>
-                📜 Cốt truyện
+                <Icon atlas="icons_ui" frame="story" size={22} /> Cốt truyện
               </button>
             </div>
             <button class="btn" data-nav data-testid="open-base" aria-label="Căn cứ, Balo, Cửa hàng, Xưởng" onClick={() => void app.openBase(character.id)}>
-              🎒 Căn cứ
+              <Icon atlas="icons_ui" frame="base" size={22} /> Căn cứ
             </button>
             <button class="btn ghost" data-nav aria-label="Quay lại" onClick={onBack}>
               ◀
@@ -533,7 +533,7 @@ function StoryPanel({ app, character, regionId }: { app: App; character: Charact
               {q.guide ?? q.steps.slice(0, 2).join(' · ')} · +{q.exp.toLocaleString('vi-VN')} EXP · +{q.gold.toLocaleString('vi-VN')} vàng
             </small>
           </span>
-          <span class="go">{status === 'available' ? 'Nhận ▶' : '🔒'}</span>
+          <span class="go">{status === 'available' ? 'Nhận ▶' : <Icon atlas="icons_ui" frame="lock" size={20} />}</span>
         </button>
       ))}
     </div>
@@ -634,7 +634,7 @@ function CharacterPicker({
                     <span title="Tổng thời gian chơi">⏱ {fmtPlay(a.playMs)}</span>
                     <span class="ai-x" title="Lần chơi gần nhất">🕘 {fmtAgo(a.lastPlayedAt)}</span>
                     <span class="save-point" data-testid="save-point" title="Điểm lưu: chơi tiếp sẽ bắt đầu từ đây">
-                      💾 {a.savePoint.kind === 'maze' ? `Mê cung dở: ${a.savePoint.place}${phone ? '' : ' (vào lại ở trạm sạc gần nhất)'}` : `Ở ${a.savePoint.place}`}
+                      <Icon atlas="icons_ui" frame="save" size={18} /> {a.savePoint.kind === 'maze' ? `Mê cung dở: ${a.savePoint.place}${phone ? '' : ' (vào lại ở trạm sạc gần nhất)'}` : `Ở ${a.savePoint.place}`}
                     </span>
                     {c.flags['cheated'] && <span class="muted">· đã dùng cheat</span>}
                   </div>
@@ -659,7 +659,7 @@ function CharacterPicker({
             </button>
           )}
           <button class="btn ghost grow" data-nav onClick={() => app.openSettings()}>
-            Cài đặt
+            <Icon atlas="icons_ui" frame="settings" size={24} /> Cài đặt
           </button>
           <InstallButton />
         </div>
@@ -879,7 +879,7 @@ function Pause({ app }: { app: App }) {
         </div>
         <div class="btn-grid">
         <button class="btn ghost" data-nav onClick={() => app.openSettings()}>
-          Cài đặt
+          <Icon atlas="icons_ui" frame="settings" size={24} /> Cài đặt
         </button>
         <button class="btn ghost" data-nav data-testid="switch-player" onClick={() => void app.switchPlayer()}>
           Đổi người chơi (đã lưu tiến độ)
@@ -893,7 +893,7 @@ function Pause({ app }: { app: App }) {
             </button>
           )}
           <button class="btn ghost pause-lock" data-nav data-testid="parent-lock" aria-label="Góc phụ huynh" onClick={() => app.openParent()}>
-            🔒
+            <Icon atlas="icons_ui" frame="lock" size={24} />
           </button>
         </div>
         <CoachTools app={app} />

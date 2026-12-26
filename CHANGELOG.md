@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nút và tab trong game (Balo, Cửa hàng, Xưởng, Tạm dừng, Gợi ý, Dùng, Chơi cùng, Cài đặt, Cập nhật, ổ khoá…) dùng bộ icon mới đồng bộ thay emoji (Charlie, K-57).
 - 🧪 Sửa bộ thử chơi chung: thẻ hướng dẫn của ván chung làm máy tạm dừng nên lần thử "giữ nút mở cửa" đôi khi không ăn; game không đổi (Hank, K-61).
 - 📶 Không có mạng lúc đăng ký: không hiện ID giả nữa, báo "cần mạng để nhận ID" (icon 📶 + giọng), vẫn chơi bằng hồ sơ trên máy; có mạng thì tự nhận ID. Đồng bộ không còn lệch theo giờ máy.
 - 🔄 Hai máy cùng ID luôn thấy bản mới nhất: mở app hoặc quay lại tab thì tự kéo save mới hơn từ máy chủ (không đụng khi đang chơi); chọn người chơi ở sảnh cũng lấy bản mới nhất.

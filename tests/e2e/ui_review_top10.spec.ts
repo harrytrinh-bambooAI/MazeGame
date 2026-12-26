@@ -278,7 +278,7 @@ for (const v of SIZES) {
       const tsx = css('teamCard.tsx');
       expect(tsx).toContain('<CoopIcon');
       expect(tsx).not.toContain('👥');
-      expect(css('victory.tsx')).toContain('👥');
+      expect(css('victory.tsx')).toContain('switch_player'); // ICON-01 #22: icon atlas thay 👥
     });
   });
 }
