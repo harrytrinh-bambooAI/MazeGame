@@ -6,6 +6,7 @@ import { nameKey } from '@/domain/character/character';
 import { titleOf } from '@/domain/character/collection';
 import { BaseScreen } from './base';
 import { CoopIcon, Icon } from './icons';
+import { UpdateChip } from './updateChip';
 import { isShortRun } from '@/domain/race';
 import { SettingsScreen } from './settings';
 import { AtlasSprite } from './atlasSprite';
@@ -79,6 +80,7 @@ export function Root({ app }: { app: App }) {
       <PackRevealOverlay app={app} />
       <EndingOverlay app={app} />
       <SaveBanner app={app} />
+      <UpdateChip app={app} />
       <IosInstallSheet />
       {splash && <Splash app={app} />}
     </>

@@ -2,40 +2,59 @@
 // Bản dev không đăng ký (tránh cache đè HMR/e2e). Tắt bằng ?nosw.
 import type { AssetManifest } from '@/assets/types';
 import { RES } from '@/game/config';
+import { setUpdate, shouldCheckOnVisible, updateActions } from '@/app/swUpdate';
 
 const READY_KEY = 'mca.offline.ready';
-const UPDATE_CHECK_MS = 30 * 60_000;
+const UPDATE_CHECK_MS = 10 * 60_000;
 
-/** `onReady` chỉ gọi lần đầu một phiên bản tải xong toàn bộ (để báo "chơi được không cần mạng"). */
-export function registerOffline(onReady?: () => void, onUpdate?: () => void): void {
+/** `onReady` chỉ gọi lần đầu một phiên bản tải xong toàn bộ (để báo "chơi được không cần mạng"). Bản mới → `swUpdate` (nút 🔄). */
+export function registerOffline(onReady?: () => void): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator) || new URLSearchParams(location.search).has('nosw'))
     return;
-  if (document.readyState === 'complete') void start(onReady, onUpdate);
-  else window.addEventListener('load', () => void start(onReady, onUpdate));
+  if (document.readyState === 'complete') void start(onReady);
+  else window.addEventListener('load', () => void start(onReady));
 }
 
-async function start(onReady?: () => void, onUpdate?: () => void) {
+async function start(onReady?: () => void) {
   try {
-    // Có bản mới: SW mới thay SW cũ (đã có bộ điều khiển trước đó) hoặc đang chờ. KHÔNG tự tải lại — báo để bé tải lại khi xong màn.
-    const hadController = !!navigator.serviceWorker.controller;
-    let notified = false;
-    const notify = () => {
-      if (notified) return;
-      notified = true;
-      onUpdate?.();
-    };
-    if (hadController) navigator.serviceWorker.addEventListener('controllerchange', notify);
+    // Bản mới KHÔNG tự thay bản cũ (sw.js chờ lệnh SKIP_WAITING): có bản chờ → báo nút 🔄; bấm mới kích hoạt + tải lại.
     const reg = await navigator.serviceWorker.register('./sw.js');
-    // App đã cài (standalone) có thể chạy ngầm nhiều ngày mà không tải lại trang → trình duyệt ít khi tự kiểm bản mới.
-    // Mỗi lần quay lại app (tối đa 30 phút/lần) thì hỏi máy chủ; có bản mới → luồng báo "Có bản mới" như thường.
+    let applying = false;
+    const flagWaiting = (w: ServiceWorker | null) => {
+      if (!w || !navigator.serviceWorker.controller) return; // lần cài đầu (chưa có bản cũ) không phải "bản mới"
+      if (w.state === 'installed') setUpdate('waiting');
+      else w.addEventListener('statechange', () => w.state === 'installed' && setUpdate('waiting'));
+    };
+    reg.addEventListener('updatefound', () => flagWaiting(reg.installing));
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (applying) location.reload();
+    });
+    updateActions.apply = () => {
+      if (!reg.waiting) return location.reload();
+      applying = true;
+      reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+    };
+    updateActions.check = async () => {
+      setUpdate('checkStart');
+      try {
+        await reg.update();
+        // update() xong khi bản mới bắt đầu cài; đợi cài xong (tối đa ~20 s) rồi mới kết luận.
+        for (let i = 0; i < 40 && reg.installing && !reg.waiting; i++) await new Promise((r) => setTimeout(r, 500));
+        if (reg.waiting && navigator.serviceWorker.controller) setUpdate('waiting');
+        else setUpdate('noUpdate');
+      } catch {
+        setUpdate('failed');
+      }
+    };
+    // App đã cài (standalone, nhất là iOS) có thể chạy ngầm nhiều ngày mà không tải lại trang → mỗi lần quay lại foreground thì hỏi máy chủ.
     let lastCheck = Date.now();
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState !== 'visible' || Date.now() - lastCheck < UPDATE_CHECK_MS) return;
+      if (document.visibilityState !== 'visible' || !shouldCheckOnVisible(Date.now(), lastCheck, UPDATE_CHECK_MS)) return;
       lastCheck = Date.now();
       void reg.update().catch(() => {});
     });
     await navigator.serviceWorker.ready;
-    if (reg.waiting && hadController) notify();
+    if (reg.waiting) flagWaiting(reg.waiting);
     const sw = reg.active ?? navigator.serviceWorker.controller;
     if (!sw) return;
     const m = (await (await fetch('assets/manifest.json')).json()) as AssetManifest;

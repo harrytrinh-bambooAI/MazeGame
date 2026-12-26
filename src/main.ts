@@ -16,7 +16,6 @@ import { shouldShowSplash } from '@/ui/splash';
 import { installViewport } from '@/ui/viewport';
 import { install as installSafeArea } from '@/app/safeArea';
 import { installAppShell } from '@/ui/appShell';
-import { whenNotPlaying } from '@/ui/updateNotice';
 
 const devMode =
   import.meta.env.DEV || import.meta.env.MODE === 'test' || new URLSearchParams(location.search).has('dev');
@@ -57,11 +56,7 @@ async function main() {
   if (r3d) (await import('@/render3d')).installRender3d(app, r3d);
   else await createGame(app, 'game');
   await app.boot();
-  registerOffline(
-    () => app.toast('Đã tải xong — từ giờ chơi được cả khi không có mạng.', 'info'),
-    // Không chen vào giữa màn: đang chơi thì đợi tới lúc tạm dừng / balo / xong màn rồi mới báo; không tự tải lại.
-    () => whenNotPlaying(app.store, () => showNotice('update', 'Có bản mới — tải lại khi xong màn (tiến trình đã lưu).', 'Tải lại', () => location.reload())),
-  );
+  registerOffline(() => app.toast('Đã tải xong — từ giờ chơi được cả khi không có mạng.', 'info'));
   if (overrides.error) {
     console.warn(overrides.error);
     app.store.set({ error: overrides.error });

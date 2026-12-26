@@ -9,7 +9,7 @@ import { CheatSettings } from './cheats';
 import { ConfigPanelButton } from './configPanel';
 import { ErrorLogPanel } from './errorPanel';
 import { SessionLogPanel } from './logPanel';
-import { APP_VERSION } from '@/app/version';
+import { UpdateRow } from './updateChip';
 
 const ACTIONS: { id: string; name: string; def: string[] }[] = [
   { id: 'up', name: 'Đi lên', def: ['W', 'UP'] },
@@ -154,7 +154,7 @@ export function SettingsScreen({ app }: { app: App }) {
       <ConfigPanelButton app={app} />
       <ErrorLogPanel />
       <SessionLogPanel app={app} />
-      <p class="muted small" data-testid="app-version">Phiên bản {APP_VERSION}</p>
+      <UpdateRow />
     </>
   );
   const close = (

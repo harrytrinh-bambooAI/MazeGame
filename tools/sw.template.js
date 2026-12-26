@@ -1,4 +1,5 @@
 // Service worker chơi offline (E17). Bản build điền phiên bản + danh sách phần lõi (xem vite.config.ts → offlinePlugin).
+// - Bản mới cài xong thì CHỜ; trang gửi { type: 'SKIP_WAITING' } mới thay bản cũ (UPD-01).
 // - Cài: lưu sẵn phần lõi (html, js, css, font, icon, manifest, cấu hình mặc định).
 // - Trang gửi { type: 'warm', urls } → tải dần atlas đúng độ phân giải của máy; xong thì báo { type: 'warmed' }.
 // - Trang + config/*.json: mạng trước (sửa file cấu hình vẫn có hiệu lực), mất mạng thì dùng bản đã lưu.
@@ -8,7 +9,8 @@ const SHELL = __SHELL__;
 const CACHE = `mca-${VERSION}`;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
+  // Không skipWaiting ở đây: bản mới chờ tới khi trang gửi { type: 'SKIP_WAITING' } (nút 🔄, UPD-01).
 });
 
 self.addEventListener('activate', (e) => {
@@ -57,6 +59,7 @@ self.addEventListener('fetch', (e) => {
 
 self.addEventListener('message', (e) => {
   const msg = e.data;
+  if (msg && msg.type === 'SKIP_WAITING') return void self.skipWaiting();
   if (!msg || msg.type !== 'warm' || !Array.isArray(msg.urls)) return;
   const source = e.source;
   e.waitUntil(
