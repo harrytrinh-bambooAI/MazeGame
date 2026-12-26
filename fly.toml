@@ -1,6 +1,6 @@
-# Relay Internet của Mê Cung Ánh Sáng (INTERNET-PLAY.md §1.5). CHƯA tạo app, CHƯA deploy.
+# Relay Internet của Mê Cung Ánh Sáng (INTERNET-PLAY.md §1.5). ĐÃ deploy 2026-12-26: https://mca-relay.fly.dev (sin, 1 máy).
 # Đúng MỘT máy: deploy bằng `fly deploy --ha=false` rồi kiểm `fly machines list` = 1 (phòng nằm trong bộ nhớ của một tiến trình).
-app = "mca-relay"            # tên đề xuất, Harry chọn khi tạo
+app = "mca-relay"
 primary_region = "sin"
 
 [build]
