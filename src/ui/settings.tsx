@@ -154,7 +154,7 @@ export function SettingsScreen({ app }: { app: App }) {
       <ConfigPanelButton app={app} />
       <ErrorLogPanel />
       <SessionLogPanel app={app} />
-      <UpdateRow />
+      <UpdateRow app={app} />
     </>
   );
   const close = (

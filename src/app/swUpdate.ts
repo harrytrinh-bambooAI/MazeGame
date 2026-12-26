@@ -27,11 +27,18 @@ export function shouldCheckOnVisible(now: number, lastCheck: number, minGapMs: n
 
 /** Màn nào được hiện nút 🔄: màn chính / Hành trình / căn cứ; không hiện khi đang chơi, tạm dừng, boss, sảnh chơi cùng. */
 export const UPDATE_CHIP_SCREENS: readonly string[] = ['title', 'journeys', 'base'];
-export function canShowUpdateChip(status: UpdateStatus, screen: string, splash: boolean): boolean {
-  return status === 'available' && !splash && UPDATE_CHIP_SCREENS.includes(screen);
+export function canShowUpdateChip(status: UpdateStatus, screen: string, splash: boolean, inParty = false): boolean {
+  return status === 'available' && !splash && !inParty && UPDATE_CHIP_SCREENS.includes(screen);
+}
+
+/** Nút "Cập nhật" trong Cài đặt: khoá khi Cài đặt mở từ tạm dừng giữa ván hoặc khi đang ở sảnh/phòng chơi cùng (tải lại sẽ rớt phòng). */
+export function canApplyUpdateNow(settingsReturn: string, inParty: boolean): boolean {
+  return !inParty && settingsReturn !== 'paused' && settingsReturn !== 'playing';
 }
 
 export const updateStore: Store<{ status: UpdateStatus }> = createStore<{ status: UpdateStatus }>({ status: 'idle' });
+/** Sảnh chơi cùng đang mở (LobbyHost bật/tắt): chặn nút 🔄 vì tải lại sẽ rớt phòng. */
+export const partyOpenStore: Store<{ open: boolean }> = createStore<{ open: boolean }>({ open: false });
 export const setUpdate = (ev: UpdateEvent): void => updateStore.set((s) => ({ status: reduceUpdate(s.status, ev) }));
 
 /** Móc do offline.ts điền khi service worker đã đăng ký (bản dev không có → "đã mới nhất"). */

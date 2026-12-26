@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canShowUpdateChip, reduceUpdate, shouldCheckOnVisible } from './swUpdate';
+import { canApplyUpdateNow, canShowUpdateChip, reduceUpdate, shouldCheckOnVisible } from './swUpdate';
 
 describe('reduceUpdate', () => {
   it('kiểm → không có gì mới → latest', () => {
@@ -31,5 +31,19 @@ describe('canShowUpdateChip', () => {
     for (const s of ['playing', 'paused', 'victory', 'bag', 'settings']) expect(canShowUpdateChip('available', s, false)).toBe(false);
     expect(canShowUpdateChip('available', 'title', true)).toBe(false);
     expect(canShowUpdateChip('latest', 'title', false)).toBe(false);
+  });
+});
+
+describe('R1/R6: chặn tải lại khi đang trong sảnh / giữa ván', () => {
+  it('nút nổi ẩn khi ở sảnh chơi cùng', () => {
+    expect(canShowUpdateChip('available', 'title', false, true)).toBe(false);
+    expect(canShowUpdateChip('available', 'journeys', false, false)).toBe(true);
+  });
+  it('nút Cập nhật trong Cài đặt khoá khi mở từ tạm dừng / đang trong phòng', () => {
+    expect(canApplyUpdateNow('title', false)).toBe(true);
+    expect(canApplyUpdateNow('base', false)).toBe(true);
+    expect(canApplyUpdateNow('paused', false)).toBe(false);
+    expect(canApplyUpdateNow('playing', false)).toBe(false);
+    expect(canApplyUpdateNow('title', true)).toBe(false);
   });
 });

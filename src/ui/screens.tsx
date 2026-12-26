@@ -7,6 +7,7 @@ import { titleOf } from '@/domain/character/collection';
 import { BaseScreen } from './base';
 import { CoopIcon, Icon } from './icons';
 import { UpdateChip } from './updateChip';
+import { partyOpenStore } from '@/app/swUpdate';
 import { isShortRun } from '@/domain/race';
 import { SettingsScreen } from './settings';
 import { AtlasSprite } from './atlasSprite';
@@ -101,6 +102,10 @@ function hasSavedSeat(): boolean {
 /** Sảnh chơi cùng — tải khi mở lần đầu (mã mạng + giao diện nằm ở gói riêng). */
 function LobbyHost({ app, onClose, region, onBackToMaze }: { app: App; onClose: () => void; region?: string; onBackToMaze?: () => void }) {
   const [mod, setMod] = useState<typeof import('./lobby') | null>(null);
+  useEffect(() => {
+    partyOpenStore.set({ open: true }); // đang ở sảnh: ẩn nút 🔄 (tải lại sẽ rớt phòng)
+    return () => partyOpenStore.set({ open: false });
+  }, []);
   useEffect(() => {
     let live = true;
     void import('./lobby').then((m) => live && setMod(m));

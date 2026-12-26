@@ -54,6 +54,7 @@ const dumpSave = (page: Page) =>
         r.onerror = () => rej(r.error);
       });
       for (const store of Array.from(db.objectStoreNames)) {
+        if (store === 'backups') continue; // bản sao lưu tự động (tạo trễ lúc khởi động) — không phải save
         out[`idb:${info.name}/${store}`] = await new Promise((res, rej) => {
           const r = db.transaction(store).objectStore(store).getAll();
           r.onsuccess = () => res(r.result);
@@ -180,6 +181,46 @@ test('UPD-01 · giảm chuyển động: nút 🔄 không đập; không hiện 
   await page.goto('/?res=1');
   await expect(page.getByTestId('update-chip')).toBeVisible({ timeout: 30_000 });
   expect(await page.getByTestId('update-chip').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+  await ctx.close();
+  stop();
+});
+
+// R1 + R6 (REVIEW-UPD-01): có bản chờ nhưng đang ở sảnh chơi cùng → không có 🔄; Cài đặt mở từ tạm dừng giữa ván → nút Cập nhật khoá.
+// (c) offline sau 🔄: logic cache của sw kiểm bằng unit `src/app/swCache.test.ts` (e2e offline không ổn định).
+test('UPD-02 · bản chờ: sảnh chơi cùng không có 🔄; Cài đặt từ tạm dừng khoá Cập nhật', async ({ browser }) => {
+  test.setTimeout(180_000);
+  await serve('a');
+  const ctx = await browser.newContext({ baseURL: ORIGIN, viewport: { width: 667, height: 375 }, hasTouch: true });
+  await ctx.addInitScript((ids) => {
+    localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] }));
+    localStorage.setItem('mca.partyGuide.seen', '1');
+  }, ALL_TUTORIALS);
+  const page = await ctx.newPage();
+  await page.goto('/?res=1');
+  await page.getByTestId('register-name').fill('Bao');
+  await page.getByTestId('start').tap();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 30_000 }).toBe(true);
+  await expect(page.locator('canvas').first()).toBeVisible({ timeout: 30_000 }); // đã vào mê cung
+  await page.waitForTimeout(3000);
+  await serve('b');
+  await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()));
+  await page.waitForTimeout(4000);
+
+  // (b) tạm dừng giữa ván → Cài đặt → nút Cập nhật khoá (có bản chờ).
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Cài đặt' }).first().tap();
+  const adv = page.getByTestId('settings-tab-adv');
+  if (await adv.count()) await adv.tap();
+  await expect(page.getByTestId('update-apply')).toBeDisabled({ timeout: 20_000 });
+  await page.screenshot({ path: 'test-results-touch/app-update-paused-settings-locked.png' });
+  await page.getByTestId('settings-close').tap();
+
+  // (a) về màn chính: có 🔄; mở sảnh chơi cùng → không còn 🔄.
+  await page.goto('/?res=1');
+  await expect(page.getByTestId('update-chip')).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId('open-lobby').tap();
+  await expect(page.getByTestId('net-pick-lan')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('update-chip')).toHaveCount(0);
   await ctx.close();
   stop();
 });
