@@ -7,6 +7,7 @@
 import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
+import { attackPopupInfo, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
@@ -354,6 +355,7 @@ export class HudScene extends Phaser.Scene {
     this.skillK = this.skillSlot(W - R - 60, H - B - 70, 'K', 'Cấp 3', false);
     this.skillL = this.skillSlot(W - R - 150, H - B - 150, 'L', 'Cấp 40', false);
     this.skillSp = this.skillSlot(W - R - 60, H - B - 150, '␣', 'Cấp 50', false);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => hideSkillPopup());
     this.cdGfx = this.add.graphics();
 
     this.perfText = this.add
@@ -641,6 +643,7 @@ export class HudScene extends Phaser.Scene {
         onObjective: () => this.toggleObjective(),
         onHelp: () => this.maze.useHelp(),
         onLantern: () => this.quickLantern(),
+        skillInfo: (k) => this.popupInfo(k),
       },
       host,
     );
@@ -871,7 +874,8 @@ export class HudScene extends Phaser.Scene {
     const g = this.cdGfx.clear();
     const now = this.maze.world.time;
     const tv = this.touchUi;
-    if (tv) tv.setSlot('J', { label: jLabel[h.weapon] ?? 'Đánh', icon: null, cd: 0, dim: false, locked: false });
+    if (tv) tv.setSlot('J', { label: jLabel[h.weapon] ?? 'Đánh', icon: tv ? this.iconFrame(`atk_${h.weapon}`) : null, cd: 0, dim: false, locked: false });
+    this.setSlotIcon(this.skillJ, `atk_${h.weapon}`);
     const slots: [Phaser.GameObjects.Container, 'K' | 'L' | 'SPACE', string][] = [
       [this.skillK, 'K', 'Cấp 3'],
       [this.skillL, 'L', 'Cấp 40'],
@@ -923,7 +927,36 @@ export class HudScene extends Phaser.Scene {
     const l = this.text(0, 40, 12, '#C9C6E0').setText(label).setOrigin(0.5);
     const c = this.add.container(x, y, [bg, k, l]);
     c.setAlpha(enabled ? 1 : 0.45);
+    // Máy tính: rê chuột lên ô chiêu ~0,4 s → pop-up mô tả (DES-SKILL-01); rời chuột → ẩn ngay.
+    const skey = key === '␣' ? 'SPACE' : (key as 'J' | 'K' | 'L');
+    let timer = 0;
+    c.setSize(64, 64).setInteractive();
+    c.on('pointerover', (p: Phaser.Input.Pointer) => {
+      if (p.wasTouch) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const info = this.popupInfo(skey);
+        if (info) showSkillPopup(info, { kind: 'above', rect: this.toCss(c.x - 32, c.y - 32, 64, 64) });
+      }, HOVER_MS);
+    });
+    c.on('pointerout', () => {
+      window.clearTimeout(timer);
+      hideSkillPopupGrace();
+    });
     return c;
+  }
+
+  /** Nội dung pop-up chiêu của ô J/K/L/Space theo trạng thái hiện tại (đủ mana, hồi chiêu, khoá). */
+  private popupInfo(key: 'J' | 'K' | 'L' | 'SPACE'): PopupInfo | null {
+    const w = this.maze.world;
+    if (!w) return null;
+    const h = w.hero;
+    const cls = this.app.character?.classId;
+    if (key === 'J') return attackPopupInfo(this.app.content, h.weapon, cls);
+    const sk = h.skills[key];
+    if (!sk) return cls ? lockedPopupInfo(this.app.content, key, cls, key === 'K' ? 3 : key === 'L' ? 40 : 50) : null;
+    const frame = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : sk.id;
+    return skillPopupInfo(sk, { frame, manaLow: h.mana < h.skillCost(sk), cdLeftMs: (h.cooldownUntil[key] ?? 0) - w.time });
   }
 
   /** Icon kỹ năng (atlas icons_skills, tên khung = id kỹ năng) trong ô; thiếu khung → giữ chữ phím ở giữa như cũ. */

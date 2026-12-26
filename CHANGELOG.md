@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 💬 Bé rê chuột (hoặc giữ nút ~0,5 giây trên điện thoại) vào chiêu là hiện thẻ giải thích: hình to, tên, 1 câu ngắn, 💧mana, ⏱hồi chiêu, nút 🔊 đọc to, chiêu chưa mở có 🔒 + cấp; thả tay ra không tung chiêu. Nút đánh J có icon theo vũ khí.
 - 🗺 Sảnh thấy bạn đang ở bản đồ nào: thẻ bạn có ảnh vùng + viền màu, 👑 trên đội trưởng, vòng ⏳ chờ / 🟢 trong ván / 📡 mất sóng; danh sách phòng LAN hiện phòng đang chơi với 🎮 và ảnh bản đồ.
 - 👑 Chơi chung có đội trưởng: chủ phòng chọn bản đồ, các bạn tự đi theo (không cần bấm "Sẵn sàng"), bấm 🚀 là đếm 3-2-1 rồi cả đội vào cùng; một mình thì 🚀 mờ "chờ bạn vào nhé"; bạn mất sóng không làm kẹt đội.
 - 🔁 Đổi đồ: rớt mạng lâu, phòng đóng rồi hai bạn vào phòng mới thì giao dịch dở không còn treo, vàng và món được trả lại đủ cho cả hai.

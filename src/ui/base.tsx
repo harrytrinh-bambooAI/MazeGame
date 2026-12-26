@@ -1,6 +1,6 @@
 // Căn cứ: Balo (nhân vật + trang bị + tự bán + lịch sử bán), Cửa hàng (8 ô + ghim + quầy), Xưởng (công thức + đổi huy hiệu).
 // Toàn bộ thao tác bằng bàn phím: ↑↓←→ chọn, Enter bấm, Esc quay lại. Logic nằm ở domain; UI chỉ gọi lệnh.
-import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { VARIANT_ICON } from './craftVariantIcon';
 import type { App, BaseTab } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
@@ -19,6 +19,8 @@ import type { ItemRecord, OfferRecord } from '@/domain/records';
 import { useCompact, useKeyboardNav, useMedia860, usePhoneLand, useStore } from './hooks';
 import { PaperDoll } from './paperDoll';
 import { Icon, itemIconFrame, RarityBadge, stackIconFrame } from './icons';
+import { bindSkillPopup } from './skillPopup';
+import { LOCK_COLOR, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import { AtlasSprite } from './atlasSprite';
 import { CollectionTab } from './collection';
 import { ForgeGame, Sparkle, type ForgeItem } from './forgeGame';
@@ -588,6 +590,19 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
   );
 }
 
+/** Dòng kỹ năng ở màn kỹ năng: rê chuột / giữ ngón ~0,5 s → pop-up mô tả chiêu (DES-SKILL-01). */
+function SkillRow({ info, skillId, class: cls, children }: { info: () => PopupInfo; skillId: string; class: string; children: preact.ComponentChildren }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const get = useRef(info);
+  get.current = info;
+  useEffect(() => (ref.current ? bindSkillPopup(ref.current, () => get.current()) : undefined), []);
+  return (
+    <div ref={ref} class={cls} data-testid={`skill-row-${skillId}`}>
+      {children}
+    </div>
+  );
+}
+
 /** Sách kỹ năng (Docs/product/PROPOSAL-SACH.md): bậc bằng trang · dạng biến thể · ô Ấn ở bậc 3. Đổi dạng/Ấn chỉ ở làng. */
 function SkillBooksPanel({ app, inMaze }: { app: App; inMaze: boolean }) {
   const view = useChar(app)!;
@@ -612,17 +627,17 @@ function SkillBooksPanel({ app, inMaze }: { app: App; inMaze: boolean }) {
         const rune = runeOf(c.flags, s.id);
         if (!open)
           return (
-            <div key={s.id} class="item-line static dim">
+            <SkillRow key={s.id} skillId={s.id} class="item-line static dim" info={() => ({ ...skillPopupInfo(s), color: LOCK_COLOR, lockLevel: unlockLevel(app.content, s.unlock) })}>
               <Icon atlas="icons_skills" frame={s.id} size={36} />
               <span class="grow">
                 <b>{s.name}</b>
                 <small>Mở ở cấp {unlockLevel(app.content, s.unlock)} + nghi thức cốt truyện</small>
               </span>
-            </div>
+            </SkillRow>
           );
         return (
           <div key={s.id} class="skill-book">
-            <div class="item-line static">
+            <SkillRow skillId={s.id} class="item-line static" info={() => skillPopupInfo(using && v ? v : s)}>
               <Icon atlas="icons_skills" frame={using && v ? v.id : s.id} size={36} />
               <span class="grow">
                 <b>{using && v ? v.name : s.name}</b> · Bậc {tier}/3
@@ -633,7 +648,7 @@ function SkillBooksPanel({ app, inMaze }: { app: App; inMaze: boolean }) {
                   Nâng bậc · {cost} trang
                 </button>
               )}
-            </div>
+            </SkillRow>
             {v && (
               <div class="row wrap indent">
                 {owns ? (

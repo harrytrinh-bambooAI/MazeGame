@@ -9,6 +9,7 @@ import { mapEnd, mapMove, newMapGesture } from './mapGesture';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { TOUCH_PATHS } from './actions';
 import type { InputMap } from './InputMap';
+import { HOLD_MS, hideSkillPopup, hideSkillPopupSoon, showSkillPopup, type PopupInfo } from '@/app/skillPopupApi';
 
 export interface SlotView {
   label: string;
@@ -52,6 +53,8 @@ interface Callbacks {
   onHelp?: () => void;
   /** US-VIS-05: dùng nhanh đèn lồng (chỉ hiện khi balo có đèn). */
   onLantern?: () => void;
+  /** Nội dung pop-up chiêu khi giữ nút K/L/Space (DES-SKILL-01); null = không hiện. */
+  skillInfo?: (key: SlotKey) => PopupInfo | null;
 }
 
 function union(rs: Rect[]): Rect {
@@ -150,7 +153,7 @@ export class TouchControls {
       el.append(canvas, k, label);
       this.slots.set(key, { el, label, canvas, icon: '', cd: -1 });
       if (key === 'J') this.hold(el, () => ((this.input.touch.attackHeld = true), this.input.press('attack')), () => (this.input.touch.attackHeld = false), 12);
-      else this.hold(el, () => this.input.press(key), () => {}, 16);
+      else this.holdSkill(el, key, 16);
     }
     this.interactEl = this.button('tb tb-e', TOUCH_PATHS.interact, 'E', 'Dùng');
     // Giữ nút E cạnh bạn đã ngã = cứu (đội); một chạm vẫn là tương tác như cũ.
@@ -227,6 +230,56 @@ export class TouchControls {
     } catch {
       // Trình duyệt chặn rung — bỏ qua.
     }
+  }
+
+  /**
+   * Nút chiêu K/L/Space (DES-SKILL-01): chạm nhanh → ra chiêu khi nhấc ngón (như cũ); giữ ≥ HOLD_MS → hiện pop-up mô tả,
+   * thả ra KHÔNG ra chiêu, game không dừng. Vòng cyan chạy quanh nút trong lúc giữ (CSS .holding).
+   */
+  private holdSkill(el: HTMLElement, key: Exclude<SlotKey, 'J'>, buzz: number) {
+    let id = -1;
+    let timer = 0;
+    let shown = false;
+    let downAt = 0;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (id >= 0) return;
+      id = e.pointerId;
+      shown = false;
+      downAt = e.timeStamp;
+      try {
+        el.setPointerCapture(id);
+      } catch {
+        /* bỏ qua */
+      }
+      el.classList.add('down', 'holding');
+      this.buzz(buzz);
+      hideSkillPopup();
+      timer = window.setTimeout(() => {
+        const info = this.cb.skillInfo?.(key);
+        if (!info) return;
+        shown = true;
+        el.classList.remove('holding');
+        showSkillPopup(info, { kind: 'corner', rest: this.geo.rest, cluster: this.geo.cluster, lefty: this.opts.lefty }, { hold: true });
+      }, HOLD_MS);
+    });
+    const end = (fire: boolean) => (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      id = -1;
+      window.clearTimeout(timer);
+      el.classList.remove('down', 'holding');
+      // Giữ lâu hay chạm nhanh tính theo mốc thời gian của sự kiện (không theo timer: máy chậm có thể trễ timer).
+      const long = e.timeStamp - downAt >= HOLD_MS;
+      if (long) {
+        if (shown) hideSkillPopupSoon();
+      } else {
+        if (shown) hideSkillPopup();
+        if (fire) this.input.press(key);
+      }
+    };
+    el.addEventListener('pointerup', end(true));
+    el.addEventListener('pointercancel', end(false));
+    el.addEventListener('lostpointercapture', end(false));
   }
 
   /** Nhấn giữ độc lập từng ngón (pointer capture) — vừa đi vừa đánh được. */

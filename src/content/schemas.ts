@@ -105,6 +105,8 @@ export const WeaponTypeSchema = z.object({
   name: z.string(),
   hands: z.union([z.literal(1), z.literal(2)]),
   ranged: z.boolean(),
+  /** Mô tả ngắn đòn J cho pop-up (DES-SKILL-01). */
+  descShort: z.string().optional(),
 });
 export type WeaponTypeDef = z.infer<typeof WeaponTypeSchema>;
 
@@ -386,6 +388,8 @@ export const SkillSchema = z.object({
   behavior: z.string(),
   params: z.record(z.string(), z.union([z.number(), z.string()])),
   desc: z.string(),
+  /** Câu mô tả ngắn (≤ 12 từ) cho pop-up chiêu (DES-SKILL-01). */
+  descShort: z.string().optional(),
   /** Dạng biến thể (Sách biến thể, Docs/product/PROPOSAL-SACH.md): id kỹ năng gốc cùng phím/gói. Chỉ dùng khi người chơi chọn dạng này. */
   variantOf: z.string().optional(),
 });
