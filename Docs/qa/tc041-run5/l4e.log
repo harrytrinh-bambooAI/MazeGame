@@ -1,0 +1,39 @@
+
+Running 2 tests using 1 worker
+
+[Pass] INFO-L4 · ván 3 bé: team keys ban đầu 0; HUD A: × 0
+[FULL] TC-PARTY-21-1-1 expect(received).toBeLessThanOrEqual(expected)
+
+Expected: <= 1000
+Received:    4005
+[Fail] TC-PARTY-21-1-1 · expect(received).toBeLessThanOrEqual(expected)  Expected: <= 1000 Received:    4005
+[FULL] TC-PARTY-21-3-1 máy 0 nhận sự kiện nhặt của seat 1
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+[Fail] TC-PARTY-21-3-1 · máy 0 nhận sự kiện nhặt của seat 1  expect(received).toBe(expected) // Object.is equality 
+[Pass*] TC-PARTY-21-3-1·ghi chú · chỉ kiểm sự kiện nhặt tới đủ 3 máy; thời lượng ≤ 2 s, tiếng nhẹ: HUD vẽ trong canvas Phaser, không đọc được → cần người nhìn/nghe (Thủ công)
+[Pass] TC-PARTY-21-4-2 · 0 chìa: B dùng → cửa đóng, chìa 0 (không âm); 1 chìa, 2 cửa, B và C dùng cùng lúc: đúng 1 cửa mở (cửa1=true, cửa2=false), chìa đội về 0/0/0
+[Pass] TC-PARTY-21-1-3 · A và B nhặt cùng khung: đội +2 chính xác (1881 ms), cả 3 máy = 2; HUD × 2 | × 2 | × 2
+  ✓  1 [chromium] › specs/l4e.spec.ts:35:1 › L4e chìa-riêng (1.5m)
+[Pass] INFO-L4 · ván 3 bé: team keys ban đầu 0; HUD A: × 0
+[FULL] TC-PARTY-21-1-1 expect(received).toBeLessThanOrEqual(expected)
+
+Expected: <= 1000
+Received:    1783
+[Fail] TC-PARTY-21-1-1 · expect(received).toBeLessThanOrEqual(expected)  Expected: <= 1000 Received:    1783
+[FULL] TC-PARTY-21-3-1 máy 0 nhận sự kiện nhặt của seat 1
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+[Fail] TC-PARTY-21-3-1 · máy 0 nhận sự kiện nhặt của seat 1  expect(received).toBe(expected) // Object.is equality 
+[Pass*] TC-PARTY-21-3-1·ghi chú · chỉ kiểm sự kiện nhặt tới đủ 3 máy; thời lượng ≤ 2 s, tiếng nhẹ: HUD vẽ trong canvas Phaser, không đọc được → cần người nhìn/nghe (Thủ công)
+[Pass] TC-PARTY-21-4-2 · 0 chìa: B dùng → cửa đóng, chìa 0 (không âm); 1 chìa, 2 cửa, B và C dùng cùng lúc: đúng 1 cửa mở (cửa1=true, cửa2=false), chìa đội về 0/0/0
+[Pass] TC-PARTY-21-1-3 · A và B nhặt cùng khung: đội +2 chính xác (3437 ms), cả 3 máy = 2; HUD × 2 | × 2 | × 2
+  ✓  2 [chromium] › specs/l4e.spec.ts:35:1 › L4e chìa-riêng (1.1m)
+
+  2 passed (2.7m)

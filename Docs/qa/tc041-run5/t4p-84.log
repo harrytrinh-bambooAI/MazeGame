@@ -1,0 +1,15 @@
+
+Running 1 test using 1 worker
+
+[P] toCount… 07:05:42
+[P] toCount xong
+[P] resA chưa có kết quả
+[P] drop; chờ 30000
+[P] backInRoom: không về
+[P] rejoin: bấm Về đội sau tải lại
+[Pass] INFO-TC-PARTY-23-8-4-1 · tDo bị nuốt 10; A kết quả "chưa có kết quả" (vàng A 100→100); B ngắt 30 s, không về; bấm Về đội sau tải lại; sau tải lại: A 140/5 món prep 0; B 4960(+escrow 0)/3 món prep 0; sums đầu [5100,8] nay [510
+[P] post [[140,0,0,5],[4960,0,0,3]]
+[Pass] TC-PARTY-23-8-4 · gặp lại: không cần gặp lại; kết quả cuối A 140/5 món prep 0; B 4960(+escrow 0)/3 món prep 0; đã đổi=true; tổng vàng/món bảo toàn
+  ✓  1 [chromium] › specs/t4p.spec.ts:83:3 › T4 TC-PARTY-23-8-4 B rớt sau khi chủ phòng ghi, nối lại sau 30 s (2.4m)
+
+  1 passed (2.4m)
