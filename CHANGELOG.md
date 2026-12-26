@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🔊 Giọng đọc tự tải về máy ở nền khi có mạng (~14 MB), chơi không cần Internet; mất mạng mà chưa đủ bộ giọng thì tự tắt giọng (🔇), câu nào không lên tiếng trong 1,5 s thì bỏ qua — game không còn bị đơ vì giọng (Charlie, K-81).
 - 📶 Chơi chung: thẻ từng bạn ở sảnh hiện cột sóng + số ms (xanh/vàng/đỏ), trong ván hiện cột sóng màu cạnh tên; máy bản cũ hiện "?" (Will, K-76).
 - 🔍 Đo và tìm nguyên nhân chơi qua Internet bị trễ: máy chủ Fly không chậm, trễ do cách đồng bộ (máy khách chưa tự đoán bước đi) — đang sửa (Ben, K-77).
 - 🧥 Balo có nút "Mặc đồ tốt nhất" (bấm 1 lần mặc mọi món tốt hơn) và công tắc Tự mặc đồ ngay trong Balo (Mason, K-74).

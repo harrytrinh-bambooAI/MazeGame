@@ -7,9 +7,12 @@
 //  • Lỗi "ngắt sau từ đầu" (Chrome/Safari): speak() ngay sau cancel() bị cắt + utterance bị GC giữa chừng →
 //    nếu synth đang bận thì cancel rồi ĐỢI một nhịp mới speak, và giữ tham chiếu utterance đến khi đọc xong.
 //  • iOS chỉ cho nói sau một thao tác chạm: tự đọc chỉ khi đã có thao tác (`unlocked`); không bao giờ ném lỗi.
+import { voicePack } from './voiceOffline';
 export interface VoiceLike {
   lang: string;
   name?: string;
+  /** false = giọng máy chủ cần mạng (mất mạng thì không dùng). */
+  localService?: boolean;
 }
 export interface UtteranceLike {
   text: string;
@@ -20,6 +23,7 @@ export interface UtteranceLike {
   voice: unknown;
   onend: ((e?: unknown) => void) | null;
   onerror: ((e?: unknown) => void) | null;
+  onstart?: ((e?: unknown) => void) | null;
 }
 export interface SynthLike {
   speak(u: UtteranceLike): void;
@@ -35,6 +39,8 @@ export interface AudioLike {
   volume: number;
   onended: ((e?: unknown) => void) | null;
   onerror: ((e?: unknown) => void) | null;
+  /** Đã thật sự phát (có tiếng) — không có trong 1,5 s thì bỏ câu (VOICE-OFF-01). */
+  onplaying?: ((e?: unknown) => void) | null;
   play(): Promise<void> | void;
   pause(): void;
 }
@@ -72,6 +78,15 @@ export class VoiceFiles {
     return f ? this.makeAudio(this.urlOf(f)) : null;
   }
 }
+
+/** Mạng + bộ giọng offline (tiêm vào; không có = luôn coi như có mạng, không tự tắt). */
+export interface VoiceNet {
+  online(): boolean;
+  /** Bộ giọng tải sẵn đã đủ trọn bộ. */
+  packComplete(): boolean;
+}
+/** Chờ tối đa bao lâu cho tệp giọng/giọng máy bắt đầu phát; quá thì bỏ câu đó, không treo (VOICE-OFF-01). */
+export const VOICE_START_MS = 1500;
 
 export type SpeechStatus = 'unsupported' | 'no-voice' | 'ready';
 
@@ -111,6 +126,7 @@ export class Speech {
   private _speaking = false;
   private _text = '';
   private audio: AudioLike | null = null;
+  private wd: ReturnType<typeof setTimeout> | undefined;
   private live = new Set<UtteranceLike>();
   /** Mốc (ms) trước đó synth vừa bị cancel() lúc đang bận: chưa nên speak() mới. */
   private coolUntil = 0;
@@ -122,6 +138,7 @@ export class Speech {
     private synth: SynthLike | null,
     private make: (text: string) => UtteranceLike | null,
     private files: VoiceFiles | null = null,
+    private net: VoiceNet | null = null,
   ) {
     if (files) files.onLoad = () => this.emit();
     this.refresh();
@@ -135,6 +152,14 @@ export class Speech {
   get status(): SpeechStatus {
     if (this.files && this.files.count > 0) return 'ready'; // có tệp giọng tạo sẵn: không cần giọng máy
     return !this.synth ? 'unsupported' : this.voice ? 'ready' : 'no-voice';
+  }
+  /** Mất mạng mà bộ giọng chưa đủ → giọng tạm tắt (icon 🔇); tự hết khi có mạng hoặc đủ bộ. */
+  get suspended(): boolean {
+    return !!this.net && !this.net.online() && !this.net.packComplete();
+  }
+  /** Báo đổi mạng/bộ giọng để UI vẽ lại icon 🔇. */
+  notifyNet() {
+    this.emit();
   }
   /** Số utterance đang được giữ tham chiếu (test). */
   get liveCount() {
@@ -185,6 +210,7 @@ export class Speech {
     this.stop();
     const chunks = chunkText(text);
     if (!chunks.length) return false;
+    if (this.suspended) return false; // offline + chưa đủ bộ giọng: bỏ qua ngay, không chờ gì
     const my = ++this.token;
     const file = this.tryAudio(text);
     if (file) {
@@ -193,7 +219,14 @@ export class Speech {
       this.audio = file;
       const fallback = () => {
         if (my !== this.token) return;
+        clearTimeout(this.wd);
         this.audio = null;
+        file.onended = file.onerror = file.onplaying = null;
+        try {
+          file.pause();
+        } catch {
+          /* bỏ qua */
+        }
         if (!this.speakSynth(text, chunks, my)) this.finish();
       };
       try {
@@ -205,6 +238,8 @@ export class Speech {
           }
         };
         file.onerror = fallback;
+        file.onplaying = () => clearTimeout(this.wd);
+        this.wd = setTimeout(fallback, VOICE_START_MS); // mạng treo/tệp không về: không giữ "đang đọc" mãi
         const r = file.play();
         if (r && typeof (r as Promise<void>).catch === 'function') (r as Promise<void>).catch(fallback);
       } catch {
@@ -233,6 +268,7 @@ export class Speech {
   /** Giao các đoạn cho synth. Synth đang bận (vừa cancel) thì đợi một nhịp: speak() ngay sau cancel() bị Chrome/Safari cắt. */
   private speakSynth(text: string, chunks: string[], my: number): boolean {
     if (!this.synth || !this.voice) return false;
+    if (this.net && !this.net.online() && this.voice.localService === false) return false; // giọng máy cần mạng
     this._text = text;
     this._speaking = true;
     const go = (): boolean => {
@@ -252,6 +288,21 @@ export class Speech {
           };
           u.onend = end;
           u.onerror = end;
+          if (i === 0) {
+            clearTimeout(this.wd);
+            u.onstart = () => clearTimeout(this.wd);
+            this.wd = setTimeout(() => {
+              // synth không lên tiếng kịp (giọng mạng treo, trình duyệt kẹt): bỏ câu, không treo "đang đọc"
+              if (my !== this.token) return;
+              try {
+                this.synth?.cancel();
+              } catch {
+                /* bỏ qua */
+              }
+              this.live.clear();
+              this.finish();
+            }, VOICE_START_MS + 500);
+          }
           this.synth!.speak(u);
         });
         return true;
@@ -272,6 +323,7 @@ export class Speech {
   /** Dừng ngay (đóng thẻ, bỏ qua, tạm dừng, đổi màn, pagehide). */
   stop() {
     this.token++;
+    clearTimeout(this.wd);
     try {
       const busy = !!(this.synth?.speaking || this.synth?.pending);
       this.synth?.cancel();
@@ -298,6 +350,7 @@ export class Speech {
   }
 
   private finish() {
+    clearTimeout(this.wd);
     if (!this._speaking) return;
     this._speaking = false;
     this._text = '';
@@ -350,6 +403,7 @@ export const speech = new Speech(
     }
   },
   realFiles(),
+  typeof navigator !== 'undefined' ? { online: () => navigator.onLine, packComplete: () => voicePack().complete } : null,
 );
 
 if (typeof window !== 'undefined') {
@@ -361,6 +415,9 @@ if (typeof window !== 'undefined') {
     loadVoices();
   };
   for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock, { passive: true, capture: true });
+  window.addEventListener('online', () => speech.notifyNet());
+  window.addEventListener('offline', () => speech.notifyNet());
+  voicePack().onChange(() => speech.notifyNet());
   const stop = () => speech.stop();
   window.addEventListener('pagehide', stop);
   document.addEventListener('visibilitychange', () => document.hidden && stop());

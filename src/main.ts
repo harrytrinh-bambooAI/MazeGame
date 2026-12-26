@@ -7,6 +7,8 @@ import { getContent, loadContentOverrides } from '@/content';
 import { fontsReady } from '@/fonts';
 import { createGame } from '@/game/createGame';
 import { registerOffline } from '@/offline';
+import { startVoiceAuto } from '@/app/voiceOffline';
+import { mountVoiceOffChip } from '@/ui/voiceOffChip';
 import { LocalGameService } from '@/services/local/LocalGameService';
 import { IdbStorage } from '@/storage/idbStorage';
 import { MemoryStorage } from '@/storage/memoryStorage';
@@ -58,6 +60,8 @@ async function main() {
   if (r3d) (await import('@/render3d')).installRender3d(app, r3d);
   else await createGame(app, 'game');
   await app.boot();
+  startVoiceAuto(); // VOICE-OFF-01: tự tải bộ giọng ở nền khi có mạng
+  mountVoiceOffChip();
   registerOffline(() => app.toast('Đã tải xong — từ giờ chơi được cả khi không có mạng.', 'info'));
   if (overrides.error) {
     console.warn(overrides.error);

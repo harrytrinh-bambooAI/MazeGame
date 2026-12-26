@@ -34,7 +34,7 @@ test('tải trọn bộ giọng → mất mạng → phát câu chưa từng ngh
       return a;
     } as unknown as typeof Audio;
     Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true }); // không giọng máy → nghe được là nhờ tệp
-    localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'], readAloud: true }));
+    localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'], readAloud: true })); localStorage.setItem('mca.voicePack.off', '1'); // VOICE-OFF-01: tắt tự tải để thử nút ⬇ tay
   }, ALL_TUTORIALS);
   await page.goto('/?dev');
   await expect(page.getByText('chơi được cả khi không có mạng')).toBeVisible({ timeout: 120_000 });
@@ -91,7 +91,7 @@ test('tải trọn bộ giọng → mất mạng → phát câu chưa từng ngh
 
 test('xoá giọng đã tải: về lại trạng thái chưa tải, tệp giọng khỏi cache', async ({ page }) => {
   test.setTimeout(170_000);
-  await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })), ALL_TUTORIALS);
+  await page.addInitScript((ids) => { localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })); localStorage.setItem('mca.voicePack.off', '1'); }, ALL_TUTORIALS);
   await page.goto('/?dev');
   await expect(page.getByText('chơi được cả khi không có mạng')).toBeVisible({ timeout: 120_000 });
   await page.reload();

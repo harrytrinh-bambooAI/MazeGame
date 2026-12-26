@@ -1,0 +1,15 @@
+/* 🔇 giọng tạm tắt (VOICE-OFF-01): nhỏ, góc dưới-trái trong vùng an toàn, không chặn chạm. */
+.voice-off-chip {
+  position: fixed;
+  z-index: 55;
+  bottom: max(6px, var(--sa-b, 0px));
+  left: max(6px, var(--sa-l, 0px));
+  font-size: 16px;
+  line-height: 1;
+  padding: 3px 5px;
+  border-radius: 10px;
+  background: #10243acc;
+  color: #fff;
+  opacity: 0.85;
+  pointer-events: none;
+}
