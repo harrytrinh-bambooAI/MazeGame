@@ -76,4 +76,3 @@
 .auto-equip-bar { display: inline-flex; align-items: center; gap: 4px }
 .auto-equip-bar .chip { min-width: 52px }
 .auto-equip-bar .chip .gi { font-size: 1.2rem; line-height: 1 }
-.auto-equip-bar .ae-sw { display: inline-flex; align-items: center; gap: 2px }

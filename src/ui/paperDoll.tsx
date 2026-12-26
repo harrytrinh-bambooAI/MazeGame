@@ -43,6 +43,8 @@ export interface PaperDollProps {
   filterSlot: SlotId | undefined;
   recSlots: ReadonlySet<SlotId>;
   stats: { hp: number; mana: number; atk: number; def: number; speed: number };
+  /** Chiến lực (IN-12). */
+  power: number;
   setPieces: string;
   onWorn: (it: Readonly<ItemRecord>) => void;
   onEmpty: (slot: SlotId) => void;
@@ -134,6 +136,7 @@ export function PaperDoll(p: PaperDollProps) {
         {bubble && <span class="doll-bubble" role="status" aria-label="Cung hai tay: không dùng khiên được">🏹🚫🛡️</span>}
       </div>
       <ul class="doll-stats" aria-label="Chỉ số">
+        <li class="doll-power" title="Chiến lực" data-testid="power"><span aria-hidden="true">⚡</span><b>{fmt(p.power)}</b></li>
         <li title="HP"><Icon atlas="icons_core" frame="heart" size={16} /><b>{fmt(p.stats.hp)}</b></li>
         <li title="Mana"><Icon atlas="icons_core" frame="mana" size={16} /><b>{fmt(p.stats.mana)}</b></li>
         <li><small>ATK</small><b>{fmt(p.stats.atk)}</b></li>

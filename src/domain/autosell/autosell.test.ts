@@ -56,8 +56,8 @@ describe('tự bán — bảo vệ trước, quy tắc sau', () => {
     });
   });
 
-  it('SELL-01 · đồ tím/vàng/bạch kim, đồ bộ luôn giữ (kể cả trắng)', () => {
-    for (const r of ['rare', 'legendary', 'mythic'] as const) expect(verdict(item('forest_sword', 3, r))).toEqual({ sell: false, reason: 'rare' });
+  it('SELL-01 · đồ vàng/bạch kim, đồ bộ luôn giữ (kể cả trắng)', () => {
+    for (const r of ['legendary', 'mythic'] as const) expect(verdict(item('forest_sword', 3, r))).toEqual({ sell: false, reason: 'rare' });
     expect(verdict(item('set_dawn_guard_helmet', 6, 'common'))).toEqual({ sell: false, reason: 'set' });
   });
 
@@ -85,8 +85,9 @@ describe('tự bán — bảo vệ trước, quy tắc sau', () => {
     expect(verdict(item('forest_boots', 3, 'common'))).toEqual({ sell: false, reason: 'no_comparison' });
   });
 
-  it('không cho bật tự bán đồ tím trở lên', () => {
-    expect(validatePolicy(content, { enabled: true, rarities: ['rare'] })).toMatch(/Không được tự bán/);
+  it('cho bật tự bán đồ tím, không cho vàng trở lên', () => {
+    expect(validatePolicy(content, { enabled: true, rarities: ['rare'] })).toBeNull();
+    expect(validatePolicy(content, { enabled: true, rarities: ['legendary'] })).toMatch(/Không được tự bán/);
     expect(validatePolicy(content, ON)).toBeNull();
   });
 

@@ -5,6 +5,7 @@ import { VARIANT_ICON } from './craftVariantIcon';
 import type { App, BaseTab } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
 import type { ItemStatId, RarityId, SlotId } from '@/content';
+import { powerOfStats } from '@/domain/character/power';
 import { KEEP_REASON_TEXT, previewAutosell, protection } from '@/domain/autosell/autosell';
 import type { CraftResult } from '@/domain/commands/craftCommands';
 import { recipesFor, recipeStatus, WORKSHOP_FLAG, type RecipeStatus } from '@/domain/craft/craft';
@@ -18,7 +19,6 @@ import { offerUsableNow, savingProgress } from '@/domain/shop/shop';
 import type { ItemRecord, OfferRecord } from '@/domain/records';
 import { useCompact, useKeyboardNav, useMedia860, usePhoneLand, useStore } from './hooks';
 import { PaperDoll } from './paperDoll';
-import { Switch } from './switch';
 import { Icon, itemIconFrame, RarityBadge, stackIconFrame } from './icons';
 import { bindSkillPopup } from './skillPopup';
 import { LOCK_COLOR, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
@@ -199,15 +199,13 @@ function StatsBlock({ app, item, compareTo }: { app: App; item: { stats: readonl
   );
 }
 
-/** 🧥 Mặc đồ tốt nhất + công tắc Tự mặc đồ (đồng bộ Cài đặt) ngay trong Balo (EQ-AUTO-03). */
+/** 🧥 Mặc đồ tốt nhất ngay trong Balo (EQ-AUTO-03). Công tắc Tự mặc đồ nằm ở Cài đặt (IN-12). */
 function AutoEquipBar({ app }: { app: App }) {
-  const on = useStore(app.store, (s) => s.settings.autoEquip !== false);
   return (
     <span class="auto-equip-bar" data-testid="auto-equip-bar">
       <button class="chip" data-nav data-testid="equip-best" aria-label="Mặc đồ tốt nhất" title="Mặc đồ tốt nhất" onClick={() => void app.equipBest()}>
         <span class="gi">🧥</span><span aria-hidden="true">✨</span>
       </button>
-      <span class="ae-sw"><span aria-hidden="true">🧥</span><Switch on={on} label="Tự mặc đồ" testid="bag-auto-equip-switch" onToggle={() => app.updateSettings({ autoEquip: !on })} /></span>
     </span>
   );
 }
@@ -279,6 +277,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         filterSlot={filter.slot}
         recSlots={recSlots}
         stats={stats}
+        power={powerOfStats(stats)}
         setPieces={best > 0 ? `⭐ ${best}/6` : ''}
         onWorn={(it) => (setGroup('equipment'), pick(it.id), setFilter({ ...filter, slot: undefined }))}
         onEmpty={(slot) => (setGroup('equipment'), pick(null), setFilter({ ...filter, slot: filter.slot === slot ? undefined : slot }))}
@@ -443,6 +442,7 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
           })}
         </div>
         <ul class="stats-list char-stats">
+          <li data-testid="power"><span>⚡ Chiến lực</span><b>{fmt(powerOfStats(stats))}</b></li>
           <li><span>HP</span><b>{fmt(stats.hp)}</b></li>
           <li><span>Mana</span><b>{fmt(stats.mana)}</b></li>
           <li><span>Tấn công</span><b>{fmt(stats.atk)}</b></li>
@@ -792,20 +792,22 @@ function AutosellPanel({ app }: { app: App }) {
   const view = useChar(app)!;
   const policy = view.character.autosell;
   const [preview, setPreview] = useState<ReturnType<typeof previewAutosell> | null>(null);
+  const [skip, setSkip] = useState<ReadonlySet<string>>(new Set()); // IN-13: món bỏ chọn trong xem trước
   const setPolicy = (p: Partial<typeof policy>) => {
     setPreview(null);
     void app.cmd('autosell.setPolicy', { policy: { ...policy, ...p } });
   };
   const toggleRarity = (r: RarityId) =>
     setPolicy({ rarities: policy.rarities.includes(r) ? policy.rarities.filter((x) => x !== r) : [...policy.rarities, r] });
+  const picked = preview ? preview.items.filter((i) => !skip.has(i.itemId)) : [];
   return (
     <div class="autosell">
-      <p>Đồ trắng không cần sẽ đổi thành vàng. Đồ hiếm, đồ bộ và đồ bạn khóa luôn được giữ.</p>
+      <p>Đồ không cần (trắng, xanh, tím) sẽ đổi thành vàng. Đồ huyền thoại, đồ bộ và đồ bạn khóa luôn được giữ.</p>
       <label class="row">
         <input type="checkbox" data-nav checked={policy.enabled} onChange={() => setPolicy({ enabled: !policy.enabled })} /> Bật tự bán khi nhặt đồ
       </label>
       <div class="row">
-        {(['common', 'uncommon'] as RarityId[]).map((r) => (
+        {(['common', 'uncommon', 'rare'] as RarityId[]).map((r) => (
           <label key={r} class="row">
             <input type="checkbox" data-nav checked={policy.rarities.includes(r)} onChange={() => toggleRarity(r)} />
             <RarityBadge content={app.content} rarity={r} />
@@ -813,27 +815,35 @@ function AutosellPanel({ app }: { app: App }) {
         ))}
       </div>
       <p class="muted small">Đổi quy tắc không tự bán đồ cũ. Muốn dọn balo hiện tại, bấm xem trước rồi xác nhận.</p>
-      <button class="btn ghost" data-nav disabled={!policy.enabled} onClick={() => setPreview(previewAutosell(app.content, view))}>
+      <button class="btn ghost" data-nav disabled={!policy.enabled} onClick={() => (setSkip(new Set()), setPreview(previewAutosell(app.content, view)))}>
         Xem trước áp dụng cho balo hiện tại
       </button>
       {preview && (
         <div class="preview">
           <p>
-            Sẽ bán <b>{preview.items.length}</b> món · +{fmt(preview.totalGold)} vàng
+            Sẽ bán <b>{picked.length}</b> món · +{fmt(picked.reduce((a, i) => a + i.gold, 0))} vàng
           </p>
           <div class="item-list short">
             {preview.items.map((p) => {
               const it = view.items.get(p.itemId)!;
-              return <ItemLine key={p.itemId} app={app} item={it} selected={false} onPick={() => {}} extra={<small>+{p.gold}</small>} />;
+              const on = !skip.has(p.itemId);
+              const flip = () => setSkip((o) => { const n = new Set(o); if (n.has(p.itemId)) n.delete(p.itemId); else n.add(p.itemId); return n; });
+              return (
+                <div key={p.itemId} class="row" data-testid="autosell-pick">
+                  <input type="checkbox" data-nav checked={on} aria-label="Bán món này" onChange={flip} />
+                  <ItemLine app={app} item={it} selected={false} onPick={flip} extra={<small>+{p.gold}</small>} />
+                </div>
+              );
             })}
           </div>
           <button
             class="btn primary"
             data-nav
-            disabled={!preview.items.length}
-            onClick={() => void app.cmd('autosell.apply', { itemIds: preview.items.map((i) => i.itemId) }).then(() => setPreview(null))}
+            data-testid="autosell-confirm"
+            disabled={!picked.length}
+            onClick={() => void app.cmd('autosell.apply', { itemIds: picked.map((i) => i.itemId) }).then(() => setPreview(null))}
           >
-            Xác nhận bán {preview.items.length} món
+            Xác nhận bán {picked.length} món
           </button>
         </div>
       )}
@@ -863,6 +873,12 @@ function ShopTab({ app }: { app: App }) {
   }, []);
   const shop = view.shop;
   if (!opened || !shop) return <p class="muted">Đang mở cửa hàng…</p>;
+  // IN-19: làm mới = một lượt ghé mới (cùng tỷ lệ độ hiếm; món ghim giữ nguyên; miễn phí).
+  const refresh = (
+    <button class="btn ghost shop-refresh" data-nav data-testid="shop-refresh" aria-label="Làm mới hàng" title="Làm mới hàng" onClick={() => void app.cmd<ShopStateView>('shop.open')}>
+      🔄
+    </button>
+  );
   const all = [...shop.offers, ...shop.pins];
   const sel = all.find((o) => o.offerId === selId);
   const pinned = (o: OfferRecord) => shop.pins.some((p) => p.offerId === o.offerId);
@@ -880,10 +896,16 @@ function ShopTab({ app }: { app: App }) {
             <button class={`chip ${sub === 'counter' ? 'selected' : ''}`} data-nav onClick={() => setSub('counter')}>
               🧪 Bình
             </button>
+            {refresh}
           </nav>
         )}
         {(!land || sub === 'offers') && <>
-        {!land && <h3>Quầy trang bị · lượt ghé #{shop.visitCount}</h3>}
+        {!land && (
+          <div class="row shop-head">
+            <h3 class="grow">Quầy trang bị · lượt ghé #{shop.visitCount}</h3>
+            {refresh}
+          </div>
+        )}
         <div class="item-list" data-testid="shop-offers">
           {shop.offers.map((o) => (
             <ItemLine
@@ -1176,6 +1198,7 @@ function PetPips({ app, petId, points }: { app: App; petId: string; points: numb
 
 function PetTab({ app }: { app: App }) {
   const view = useChar(app)!;
+  const [focus, setFocus] = useState<string | null>(null);
   const c = view.character;
   const P = app.content.pets;
   if (c.level < P.minLevel) {
@@ -1195,49 +1218,68 @@ function PetTab({ app }: { app: App }) {
     );
   }
   const skins = P.skins.filter((s) => c.flags[s.flag]);
+  const shown = P.pets.find((p) => p.id === (focus ?? c.petId)) ?? P.pets[0]!;
   return (
     <div class="base-body single pet-tab">
       <p class="muted">Chọn bạn đồng hành yêu thích. Không có pet "mạnh hơn"; đổi miễn phí ở căn cứ. Pet không đói, không buồn khi bạn nghỉ.</p>
-      <div class="classes">
-        {P.pets.map((p) => (
-          <button
-            key={p.id}
-            class={`class-card ${c.petId === p.id ? 'selected' : ''}`}
-            style={{ '--class-color': p.color }}
-            data-nav
-            data-testid={`pet-${p.id}`}
-            title={p.move}
-            onClick={() => void app.cmd('pet.choose', { petId: p.id })}
-          >
-            <AtlasSprite group={`pet_${p.id}`} names={['idle_down']} size={72} testid={`pet-sprite-${p.id}`} />
-            <span class="class-name">{p.name}</span>
-            <PetPips app={app} petId={p.id} points={c.petDeeds?.[p.id] ?? 0} />
-            {c.petId === p.id && <span class="soon pet-with" data-testid="pet-with">✓ Đang đi cùng</span>}
-          </button>
-        ))}
-      </div>
-      <h3>Ngoại hình pet</h3>
-      {skins.length === 0 ? (
-        <small class="muted">Làm nhiệm vụ của bạn đồng hành (◆ PET) để mở ngoại hình: {P.skins.map((s) => s.name).join(', ')}.</small>
-      ) : (
-        <div class="row wrap">
-          <button class={`chip ${!c.petSkin ? 'selected' : ''}`} data-nav onClick={() => void app.cmd('pet.skin', { skinId: null })}>
-            Mặc định
-          </button>
-          {skins.map((s) => (
+      <div class="pet-split">
+        <div class="classes">
+          {P.pets.map((p) => (
             <button
-              key={s.id}
-              class={`chip ${c.petSkin === s.id ? 'selected' : ''}`}
-              style={{ borderColor: s.tint }}
+              key={p.id}
+              class={`class-card ${c.petId === p.id ? 'selected' : ''}`}
+              style={{ '--class-color': p.color }}
               data-nav
-              data-testid={`pet-skin-${s.id}`}
-              onClick={() => void app.cmd('pet.skin', { skinId: s.id })}
+              data-testid={`pet-${p.id}`}
+              title={p.move}
+              onClick={() => {
+                setFocus(p.id);
+                void app.cmd('pet.choose', { petId: p.id });
+              }}
             >
-              <Icon atlas="icons_items" frame={`skin_${s.id}`} size={20} /> {s.name}
+              <AtlasSprite group={`pet_${p.id}`} names={['idle_down']} size={48} testid={`pet-sprite-${p.id}`} />
+              <span class="class-name">{p.name}</span>
+              <PetPips app={app} petId={p.id} points={c.petDeeds?.[p.id] ?? 0} />
+              {c.petId === p.id && (
+                <span class="soon pet-with" data-testid="pet-with">
+                  ✅ Đang đi cùng
+                </span>
+              )}
             </button>
           ))}
         </div>
-      )}
+        <div class="pet-side">
+          <div class="pet-stats" data-testid="pet-stats" data-pet={shown.id} style={{ '--class-color': shown.color }}>
+            <b class="pet-stats-name">{shown.name}</b>
+            <span title="Tốc độ">⚡ {shown.speed}</span>
+            <span title="Vùng sáng">💡 {shown.light}</span>
+            <span title="Bay xuyên góc tường">{shown.flies ? '🕊️ Bay xuyên tường' : '🐾 Đi trên đất'}</span>
+            <small class="muted">{shown.move}</small>
+          </div>
+          <h3>Ngoại hình pet</h3>
+          {skins.length === 0 ? (
+            <small class="muted">Làm nhiệm vụ của bạn đồng hành (◆ PET) để mở ngoại hình: {P.skins.map((s) => s.name).join(', ')}.</small>
+          ) : (
+            <div class="row wrap">
+              <button class={`chip ${!c.petSkin ? 'selected' : ''}`} data-nav onClick={() => void app.cmd('pet.skin', { skinId: null })}>
+                Mặc định
+              </button>
+              {skins.map((s) => (
+                <button
+                  key={s.id}
+                  class={`chip ${c.petSkin === s.id ? 'selected' : ''}`}
+                  style={{ borderColor: s.tint }}
+                  data-nav
+                  data-testid={`pet-skin-${s.id}`}
+                  onClick={() => void app.cmd('pet.skin', { skinId: s.id })}
+                >
+                  <Icon atlas="icons_items" frame={`skin_${s.id}`} size={20} /> {s.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

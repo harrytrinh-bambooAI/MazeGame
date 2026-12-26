@@ -3,6 +3,10 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🐾 Màn thú cưng: dấu "Đang đi cùng" đổi thành ✅ rõ hơn, chỉ hiện ở bạn đang đi cùng; thông số bạn đồng hành (⚡ tốc độ, 💡 vùng sáng, bay hay đi đất) hiện ở bên phải (Brian, K-97, IN-18).
+- 🔄 Cửa hàng có nút làm mới hàng (miễn phí, giữ tỷ lệ độ hiếm, món đã ghim ở lại, tối đa 3 ghim như cũ) (Brian, K-97, IN-19).
+- 💬 Nói chuyện với NPC trạm: hiện hình NPC kèm lời thoại nguyên văn kịch bản, như đang trò chuyện (Brian, K-97, IN-20).
+- ⚡ Chiến lực: điểm sức mạnh hiện ở màn nhân vật và khung nhân vật; tự mặc đồ chọn món làm Chiến lực tăng nhiều nhất; công tắc tự mặc đồ chỉ còn ở Cài đặt; tự bán đồ chọn được trắng/xanh/tím và bỏ chọn từng món (Mason, K-96).
 - 🎵🔔 Cài đặt tách Nhạc nền và Hiệu ứng: tắt nhạc nền vẫn nghe tiếng đánh, nhặt đồ (Charlie, K-95).
 - 🗣️ Thêm 23 câu giọng đọc còn thiếu (sảnh, tài khoản, đổi đồ, thắng) — giờ đủ 694/694 câu (Charlie, K-95).
 - 🔓🔒 Tạo phòng chọn Mở hoặc Khoá: phòng Mở hiện trong danh sách (cả chơi Internet) và bấm là vào; phòng Khoá hiện 🔒, phải gõ mật khẩu 4 số (sai nhiều lần thì nghỉ một lát). Vào bằng mã phòng vẫn dùng được (Hank, K-89).

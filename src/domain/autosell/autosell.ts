@@ -9,7 +9,7 @@ import { heldItemIds } from '../trade/trade';
 export type KeepReason =
   | 'equipped' // đang dùng
   | 'locked' // đã khóa / ưa thích
-  | 'rare' // tím, vàng, bạch kim
+  | 'rare' // vàng, bạch kim (huyền thoại, thần thoại)
   | 'set' // thuộc bộ
   | 'pet'
   | 'quest' // vật phẩm nhiệm vụ (US-M4X-15)
@@ -24,14 +24,14 @@ export type KeepReason =
 
 export type Verdict = { sell: true; gold: number } | { sell: false; reason: KeepReason };
 
-/** Độ hiếm tối đa được phép tự bán ở bản cơ sở: Thường, Tốt (Input 14.3). */
-export const MAX_AUTOSELL_TIER = 1;
+/** Độ hiếm tối đa được phép tự bán: Thường (trắng), Tốt (xanh), Hiếm (tím) (Input 14.3; IN-13 thêm tím). */
+export const MAX_AUTOSELL_TIER = 2;
 
 export function validatePolicy(content: Content, policy: AutoSellPolicy): string | null {
   for (const r of policy.rarities) {
     const def = content.rarityById.get(r as RarityId);
     if (!def) return `Độ hiếm lạ: ${r}`;
-    if (def.tier > MAX_AUTOSELL_TIER) return 'Không được tự bán đồ Hiếm, Huyền thoại hoặc Thần thoại.';
+    if (def.tier > MAX_AUTOSELL_TIER) return 'Không được tự bán đồ Huyền thoại hoặc Thần thoại.';
   }
   return null;
 }
@@ -113,7 +113,7 @@ export function previewAutosell(
 export const KEEP_REASON_TEXT: Record<KeepReason, string> = {
   equipped: 'Đang mặc',
   locked: 'Đã khóa / ưa thích',
-  rare: 'Đồ hiếm luôn được giữ',
+  rare: 'Đồ huyền thoại luôn được giữ',
   set: 'Đồ bộ luôn được giữ',
   pet: 'Bạn đồng hành',
   quest: 'Vật nhiệm vụ — không bán được',

@@ -1,7 +1,7 @@
 import { getContent, type RarityId } from '@/content';
 import { craftItemSpec, getTemplate, makeItemRecord } from '../items/items';
 import type { CharacterRecord, ItemRecord } from '../records';
-import { pickAutoEquips, strictlyBetter } from './autoequip';
+import { pickAutoEquips } from './autoequip';
 
 const content = getContent();
 let n = 0;
@@ -29,13 +29,13 @@ describe('tự mặc đồ (EQ-AUTO-01)', () => {
     const nw = item('forest_helmet', 5, [['def', 10], ['hp', 20]]);
     expect(pick(hero({ helmet: cur.id }), [cur, nw], [nw.id])).toEqual([]);
   });
-  it('có một chỉ số giảm → không mặc dù tổng cao hơn', () => {
+  it('Chiến lực tăng dù một chỉ số giảm → mặc', () => {
     const nw = item('forest_helmet', 5, [['def', 50], ['hp', 5]]);
-    expect(pick(hero({ helmet: cur.id }), [cur, nw], [nw.id])).toEqual([]);
-    expect(strictlyBetter(nw, cur)).toBe(false);
+    expect(pick(hero({ helmet: cur.id }), [cur, nw], [nw.id])).toEqual([nw.id]);
   });
-  it('thiếu hẳn một chỉ số món đang mặc có → coi là giảm', () => {
-    expect(strictlyBetter(item('forest_helmet', 5, [['def', 99]]), cur)).toBe(false);
+  it('Chiến lực giảm (dù có chỉ số tăng) → không mặc', () => {
+    const nw = item('forest_helmet', 5, [['def', 5], ['hp', 90]]);
+    expect(pick(hero({ helmet: cur.id }), [cur, nw], [nw.id])).toEqual([]);
   });
   it('thiếu cấp → không mặc', () => {
     const nw = item('forest_helmet', 11, [['def', 99]]);
@@ -56,7 +56,7 @@ describe('tự mặc đồ (EQ-AUTO-01)', () => {
     const a = item('forest_helmet', 5, [['def', 5]]);
     const b = item('forest_helmet', 5, [['def', 8]]);
     const c = item('forest_helmet', 5, [['def', 6]]);
-    expect(pick(hero(), [a, b, c], [a.id, b.id, c.id])).toEqual([a.id, b.id]);
+    expect(pick(hero(), [a, b, c], [a.id, b.id, c.id])).toEqual([b.id]); // món tăng nhiều nhất trước, hai món còn lại kém hơn
   });
   it('vũ khí 2 tay không mặc khi đang cầm khiên (sẽ mất khiên)', () => {
     const shield = item('forest_shield', 5, [['def', 7]]);
