@@ -69,7 +69,6 @@ test('LAN: host rớt quá ân hạn → client thành host, đội chơi tiếp
       await p.page.getByTestId(`room-card-${code}`).click();
       await expect(p.page.getByTestId('lobby-code')).toBeVisible();
     }
-    for (const p of [B, C]) await tap(p, 'lobby-ready');
     await expect(A.page.getByTestId('lobby-start')).toBeEnabled({ timeout: 15_000 });
     await tap(A, 'lobby-start');
     for (const p of all) await waitForMaze(p.page);

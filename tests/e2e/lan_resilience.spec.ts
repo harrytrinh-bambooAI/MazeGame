@@ -142,7 +142,6 @@ test('US-PARTY-18: chủ phòng ẩn/đóng băng → cả đội chờ, quay l�
     const code = (await A.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
     await B.page.getByTestId(`room-card-${code}`).tap();
     await expect(B.page.getByTestId('lobby-code')).toBeVisible();
-    await B.page.getByTestId('lobby-ready').tap();
     await expect(A.page.getByTestId('lobby-start')).toBeEnabled({ timeout: 15_000 });
     await A.page.getByTestId('lobby-start').tap();
     for (const p of all) await waitForMaze(p.page);

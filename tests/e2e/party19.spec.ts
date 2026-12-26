@@ -73,7 +73,6 @@ test('US-PARTY-19: Thẻ Đội ở sảnh + màn thắng, emote hiện ở máy
       await p.page.getByTestId(`room-card-${code}`).click();
       await expect(p.page.getByTestId('lobby-code')).toBeVisible();
     }
-    for (const p of [B, C]) await tap(p, 'lobby-ready');
     await expect(A.page.getByTestId('lobby-start')).toBeEnabled({ timeout: 15_000 });
     for (const p of [A, B]) {
       await tap(p, 'lobby-team');

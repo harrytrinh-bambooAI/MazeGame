@@ -21,8 +21,8 @@ interface Player {
   size: { width: number; height: number };
 }
 
-// `nocount`: tắt đếm 3-2-1 tự động (v4) để test bấm 🚀 thủ công, không chạy đua với đếm.
-const lobbyUrl = () => `/?res=1&lobby&nocount&lan=127.0.0.1:${relay.port}`;
+// Chế độ đội trưởng (K-48): không còn ✅ Sẵn sàng; đội trưởng bấm 🚀 → đếm 3-2-1 → cả đội vào.
+const lobbyUrl = () => `/?res=1&lobby&lan=127.0.0.1:${relay.port}`;
 
 async function newPlayer(browser: Browser, name: string, size: { width: number; height: number }): Promise<Player> {
   const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
@@ -115,19 +115,12 @@ test('LAN: 3 bạn vào phòng (thẻ phòng + bàn phím số), sẵn sàng, b�
     await expect(C.page.getByTestId('lobby-code')).toBeVisible();
   });
 
-  await test.step('cả 3 thấy nhau; ✅ sẵn sàng; chỉ host bắt đầu được khi đủ', async () => {
+  await test.step('cả 3 thấy nhau; không có ✅ Sẵn sàng; 🚀 sáng khi đã có bạn', async () => {
     for (const p of all) await expect(p.page.locator('[data-testid^="member-"][data-away]')).toHaveCount(3);
-    await expect(A.page.getByTestId('lobby-start')).toBeDisabled();
-    await tap(B, 'lobby-ready');
-    await expect(A.page.getByTestId('member-status-1')).toHaveText('✅');
-    await expect(A.page.getByTestId('lobby-start')).toBeDisabled(); // Kem chưa sẵn sàng
-    await tap(C, 'lobby-ready');
-    for (const p of all) {
-      await expect(p.page.getByTestId('member-status-1')).toHaveText('✅');
-      await expect(p.page.getByTestId('member-status-2')).toHaveText('✅');
-      await audit(p, `${p.name} ready`);
-    }
-    await expect(A.page.getByTestId('lobby-start')).toBeEnabled();
+    for (const p of all) await expect(p.page.getByTestId('lobby-ready')).toHaveCount(0);
+    await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('data-alone', '0');
+    for (const p of [B, C]) await expect(p.page.getByTestId('lobby-follow')).toBeVisible();
+    for (const p of all) await audit(p, `${p.name} captain mode`);
     await expect(C.page.getByTestId('member-0')).toContainText('Bơ');
     await expect(A.page.getByTestId('member-2')).toContainText('Kem');
     await shot(A, '4-ready');
@@ -139,8 +132,7 @@ test('LAN: 3 bạn vào phòng (thẻ phòng + bàn phím số), sẵn sàng, b�
     await C.page.close();
     await expect(A.page.getByTestId('member-status-2')).toHaveText('📡');
     await expect(B.page.getByTestId('member-status-2')).toHaveText('📡');
-    await expect(A.page.getByTestId('lobby-start')).toBeDisabled();
-    await shot(A, '5-away');
+    await shot(A, '5-away'); // bạn 📡 không chặn 🚀
     C.page = await C.ctx.newPage();
     await skipTutorials(C.page);
     await C.page.goto(lobbyUrl());
@@ -151,14 +143,13 @@ test('LAN: 3 bạn vào phòng (thẻ phòng + bàn phím số), sẵn sàng, b�
     await shot(C, '6-rejoin-button');
     await tap(C, 'lobby-rejoin');
     await expect(C.page.getByTestId('lobby-code')).toBeVisible();
-    await expect(A.page.getByTestId('member-status-2')).toHaveText('⏳'); // về đội nhưng chưa bấm sẵn sàng lại
+    await expect(A.page.getByTestId('member-status-2')).toHaveText('⏳'); // về đội (không cần bấm sẵn sàng)
     await expect(C.page.getByTestId('member-0')).toContainText('Bơ');
-    await tap(C, 'lobby-ready');
-    await expect(A.page.getByTestId('member-status-2')).toHaveText('✅');
   });
 
-  await test.step('host bắt đầu → cả 3 vào màn chơi (giai đoạn 2; chi tiết ván ở lan_party.spec.ts)', async () => {
+  await test.step('đội trưởng bấm 🚀 → đếm 3-2-1 → cả 3 vào màn chơi (giai đoạn 2; chi tiết ván ở lan_party.spec.ts)', async () => {
     await tap(A, 'lobby-start');
+    await expect(B.page.getByTestId('lobby-count')).toBeVisible();
     for (const p of all) await waitForMaze(p.page);
     for (const p of all) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok', null, { timeout: 30_000 });
   });

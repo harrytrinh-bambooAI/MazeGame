@@ -96,7 +96,40 @@ const PAGE = 6;
 const OFFLINE_SPEECH = 'Chưa nối được máy chủ. Nhờ bố mẹ bật máy chủ trong nhà nhé!';
 const OFFLINE_NET_SPEECH = 'Chưa nối được Internet. Bấm thử lại, hoặc đổi cách chơi nhé!';
 
-function RoomGrid({ rooms, onJoin }: { rooms: RoomCard[]; onJoin: (code: string) => void }) {
+function RoomCardBtn({ r, app, onJoin }: { r: RoomCard; app: App; onJoin: (code: string) => void }) {
+  const playing = !!r.p && !!r.r;
+  const reg = r.r ? app.content.regions.find((x) => x.id === r.r) : undefined;
+  const img = playing && reg ? `url(${import.meta.env.BASE_URL}ui/regions/${reg.id}.webp)` : undefined;
+  return (
+    <button
+      data-nav
+      class={`lb-card${r.full ? ' full' : ''}${playing ? ' playing' : ''}`}
+      data-testid={`room-card-${r.code}`}
+      data-playing={playing ? '1' : '0'}
+      data-region={playing && reg ? reg.id : ''}
+      style={img ? { backgroundImage: `linear-gradient(180deg, #0a0c20cc 46%, #0a0c20f2), ${img}` } : undefined}
+      disabled={r.full}
+      onClick={() => onJoin(r.code)}
+      aria-label={playing ? `Phòng ${r.code}, đang chơi ở ${reg?.name ?? r.r}` : `Phòng ${r.code}`}
+    >
+      <Digits code={r.code} />
+      <span class="lb-card-host">
+        {r.host ? <Portrait cls={r.host.cls} g={r.host.g} size={28} /> : <span>👤</span>}
+        <b>{r.host?.n ?? '🙈'}</b>
+      </span>
+      <Slots n={r.n} max={r.max} />
+      {r.full && <span class="lb-card-x">🚫</span>}
+      {playing && (
+        <span class="lb-card-play" data-testid={`room-playing-${r.code}`} role="img" aria-label="Đang chơi">
+          🎮
+        </span>
+      )}
+      {playing && reg && <span class="lb-card-map" data-testid={`room-map-${r.code}`} data-region={reg.id} role="img" aria-label={reg.name} style={{ borderColor: reg.gateColor, backgroundImage: `url(${import.meta.env.BASE_URL}ui/regions/${reg.id}.webp)` }} />}
+    </button>
+  );
+}
+
+function RoomGrid({ rooms, onJoin, app }: { rooms: RoomCard[]; onJoin: (code: string) => void; app: App }) {
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(rooms.length / PAGE));
   const p = Math.min(page, pages - 1);
@@ -111,15 +144,7 @@ function RoomGrid({ rooms, onJoin }: { rooms: RoomCard[]; onJoin: (code: string)
       ) : (
         <div class="lb-grid">
           {shown.map((r) => (
-            <button data-nav key={r.code} class={`lb-card${r.full ? ' full' : ''}`} data-testid={`room-card-${r.code}`} disabled={r.full} onClick={() => onJoin(r.code)} aria-label={`Phòng ${r.code}`}>
-              <Digits code={r.code} />
-              <span class="lb-card-host">
-                {r.host ? <Portrait cls={r.host.cls} g={r.host.g} size={28} /> : <span>👤</span>}
-                <b>{r.host?.n ?? '🙈'}</b>
-              </span>
-              <Slots n={r.n} max={r.max} />
-              {r.full && <span class="lb-card-x">🚫</span>}
-            </button>
+            <RoomCardBtn key={r.code} r={r} app={app} onJoin={onJoin} />
           ))}
         </div>
       )}
@@ -180,12 +205,21 @@ function Keypad({ code, setCode, onJoin, onCancel, len, secs }: { code: string; 
   );
 }
 
-function MapBadge({ app, r, seat }: { app: App; r: string | null; seat: number }) {
-  if (!r) return null;
-  const reg = app.content.regions.find((x) => x.id === r);
+/** Ảnh vùng + viền gateColor (kênh chính). `r` rỗng → ô viền đứt 🗺 (chưa đồng bộ). */
+function RegionThumb({ app, r, seat, small, cls = 'lb-map' }: { app: App; r: string | null; seat: number; small?: boolean; cls?: string }) {
+  const reg = r ? app.content.regions.find((x) => x.id === r) : undefined;
+  const name = reg?.name ?? r ?? 'Chưa chọn bản đồ';
   return (
-    <span class="lb-map" data-testid={`member-map-${seat}`} data-region={r} style={{ borderColor: reg?.gateColor }} title={reg?.name} aria-label={reg?.name ?? r}>
-      🗺
+    <span
+      class={`${cls}${small ? ' small' : ''}${r ? '' : ' none'}`}
+      data-testid={`member-map-${seat}`}
+      data-region={r ?? ''}
+      role="img"
+      style={r ? { borderColor: reg?.gateColor, backgroundImage: `url(${import.meta.env.BASE_URL}ui/regions/${r}.webp)` } : undefined}
+      title={name}
+      aria-label={name}
+    >
+      {r ? null : '🗺'}
     </span>
   );
 }
@@ -200,21 +234,31 @@ function MemberRow({ m, s, started, app, onTrade }: { m: Member | undefined; s: 
   const room = s.room;
   const isHost = m.seat === room.host;
   const inGame = room.waiting && room.party.includes(m.seat);
-  const status = m.away ? '📡' : started || inGame ? '🟢' : isHost ? '👑' : m.ready ? '✅' : '⏳';
+  const state = m.away ? 'away' : started || inGame ? 'play' : 'wait';
+  // ✅ chỉ còn cho máy cũ còn gửi "sẵn sàng" (AC-25-2 bỏ nút; Will K-48 gỡ hẳn).
+  const status = state === 'away' ? '📡' : state === 'play' ? '🟢' : !isHost && m.ready ? '✅' : '⏳';
+  const stateName = state === 'away' ? 'Mất sóng' : state === 'play' ? 'Đang trong ván' : 'Đang chờ ở sảnh';
   const mine = regionOf(room, m.seat);
   const split = !isHost && !started && !!mine && mine !== regionOf(room, room.host);
   return (
-    <div class={`lb-member${m.away ? ' away' : ''}${m.seat === room.me ? ' me' : ''}`} data-testid={`member-${m.seat}`} data-away={m.away ? '1' : '0'} data-ready={m.ready || isHost ? '1' : '0'}>
-      {m.hero ? <Portrait cls={m.hero.cls} g={m.hero.g} size={40} /> : <span class="lb-unknown">👤</span>}
+    <div class={`lb-member${m.away ? ' away' : ''}${m.seat === room.me ? ' me' : ''}`} data-testid={`member-${m.seat}`} data-away={m.away ? '1' : '0'} data-ready={m.ready || isHost ? '1' : '0'} data-state={state} data-host={isHost ? '1' : '0'} role="group" aria-label={`${m.hero?.n ?? `Bạn ${m.seat + 1}`}, ${mine ? (app.content.regions.find((x) => x.id === mine)?.name ?? mine) : 'chưa chọn bản đồ'}, ${stateName}`}>
+      <span class="lb-pwrap">
+        {m.hero ? <Portrait cls={m.hero.cls} g={m.hero.g} size={40} /> : <span class="lb-unknown">👤</span>}
+        {isHost && (
+          <span class="lb-crown" data-testid={`member-crown-${m.seat}`} role="img" aria-label="Đội trưởng">
+            👑
+          </span>
+        )}
+      </span>
       <b class="lb-name">{m.hero ? (m.hero.n ?? '🙈') : '…'}</b>
       {m.seat === room.me && <span class="lb-you">⭐</span>}
-      {!started && <MapBadge app={app} r={mine} seat={m.seat} />}
+      {!started && <RegionThumb app={app} r={mine} seat={m.seat} small={!!onTrade} />}
       {split && (
         <span class="lb-split" data-testid={`member-split-${m.seat}`} role="img" aria-label="Khác bản đồ với chủ phòng">
           🔀
         </span>
       )}
-      <span class="lb-status" data-testid={`member-status-${m.seat}`}>
+      <span class={`lb-status ${state}`} data-testid={`member-status-${m.seat}`} role="img" aria-label={stateName}>
         {status}
       </span>
       {onTrade && m.seat !== room.me && !m.away && m.hero && (
@@ -422,10 +466,14 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   useEffect(() => {
     if (new URLSearchParams(location.search).has('nocount')) s.setAutoCount(false);
   }, []);
-  // Bản đồ của mình: gửi cho cả phòng (cùng bản đồ với chủ phòng là vào chơi chung).
+  // Bản đồ của mình: gửi cho cả phòng. Đội trưởng (chủ phòng) chọn; khách tự theo bản đồ của đội trưởng (LanSession bỏ qua pick tự chọn của khách).
   useEffect(() => {
     s.setPick(region);
   }, [region]);
+  const leadRegion = s.room.picks[s.room.host]?.r;
+  useEffect(() => {
+    if (s.room.me >= 0 && s.room.me !== s.room.host && leadRegion) setRegion(leadRegion);
+  }, [leadRegion, s.room.me, s.room.host]);
   // Host: dựng thông tin ván cho nhóm (màn + hạt giống + chỗ). Chưa có tóm tắt nhân vật thì không dựng (nhóm cũng chưa tính bạn đó).
   const hostRef = useRef({ char, sum });
   hostRef.current = { char, sum };
@@ -504,12 +552,20 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     onSwitch();
   };
   const regions = char ? app.content.regions.filter((r) => r.levelRange && (r.id === 'forest' || char.unlockedRegions.includes(r.id))) : [];
-  /** Host bấm 🚀: vào ván ngay với nhóm hiện tại (bỏ đếm 3-2-1). */
-  const startParty = () => {
-    if (!s.canStart || !s.start()) setToast('bad');
+  /** Chạm nút khoá / 🚀 mờ: rung nhẹ (tắt khi giảm chuyển động) + đọc nhắc, không đổi gì (AC-25-1/25-3). */
+  const nudge = (say: string) => {
+    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) navigator.vibrate?.(30);
+    speech.speak(say);
   };
+  /** Đội trưởng bấm 🚀: đếm 3-2-1 rồi cả đội đang nối cùng vào (không cần ✅). Một mình: 🚀 mờ, chỉ nhắc. */
+  const startParty = () => {
+    if (!s.canStart) return nudge('Chờ bạn vào nhé');
+    if (!s.go()) setToast('bad');
+  };
+  const regionOpts = regions.length > 1 ? regions : [];
+  const lead = regions.find((r) => r.id === leadRegion) ?? app.content.regions.find((r) => r.id === leadRegion);
+  const thumb = (id: string) => ({ backgroundImage: `url(${import.meta.env.BASE_URL}ui/regions/${id}.webp)` });
   const saved = room.phase === 'browsing' ? s.saved() : null;
-  const me = room.members.find((m) => m.seat === room.me);
   const started = room.phase === 'started';
   // Đổi đồ (PD-477): engine chỉ sống ở pha sảnh; nút Đổi ẩn khi chơi một mình hoặc công tắc phụ huynh tắt.
   const trade = useTrade({ app, s, charId: char?.id, active: room.phase === 'lobby' && !room.waiting });
@@ -666,7 +722,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
             )}
           </div>
           {endpoint.kind === 'lan' ? (
-            <RoomGrid rooms={room.rooms} onJoin={(c) => ((joinRef.current = s.room), s.join(c))} />
+            <RoomGrid app={app} rooms={room.rooms} onJoin={(c) => ((joinRef.current = s.room), s.join(c))} />
           ) : (
             <div class="lb-rooms lb-net" data-testid="lobby-internet-hint" role="note" aria-label="Nhập mã phòng của bạn bè">
               <div class="lb-big">🌐 🔑 ➜ 📱📱</div>
@@ -689,7 +745,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
                 {endpoint.kind === 'internet' && room.code && <ReadCode code={room.code} />}
                 {room.waiting ? (
                   <span class="lb-hint lb-waiting" data-testid="lobby-waiting" data-region={room.playRegion ?? ''}>
-                    ⏳ <MapBadge app={app} r={room.playRegion} seat={-1} />
+                    ⏳ <RegionThumb app={app} r={room.playRegion} seat={-1} />
                   </span>
                 ) : (
                   <span class="lb-hint">🔑 ➜ 📱📱</span>
@@ -721,22 +777,25 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
 
       {room.phase === 'lobby' && (
         <div class="lb-bottom">
-          {regions.length > 1 && (
-            <span class="lb-regions" role="tablist">
-              {regions.map((r) => (
-                <button data-nav key={r.id} class={`lb-btn icon${region === r.id ? ' on' : ''}`} data-testid={`lobby-region-${r.id}`} style={{ borderColor: r.gateColor }} onClick={() => setRegion(r.id)} aria-label={r.name} title={r.name}>
-                  🗺
-                </button>
-              ))}
-            </span>
-          )}
           {room.waiting ? null : room.me === room.host ? (
-            <button data-nav class="lb-btn big primary" data-testid="lobby-start" data-autofocus disabled={!s.canStart} onClick={startParty}>
-              🚀 <span>Bắt đầu</span>
-            </button>
+            <>
+              {regionOpts.length > 0 && (
+                <span class="lb-regions" role="radiogroup" aria-label="Chọn bản đồ cho cả đội" data-testid="lobby-regions">
+                  {regionOpts.map((r) => (
+                    <button data-nav key={r.id} role="radio" aria-checked={region === r.id} class={`lb-btn icon lb-rthumb${region === r.id ? ' on' : ''}`} data-testid={`lobby-region-${r.id}`} style={{ borderColor: r.gateColor, ...thumb(r.id) }} disabled={!!room.count} onClick={() => setRegion(r.id)} aria-label={r.name} title={r.name}>
+                      {region === r.id && <i class="lb-tick">{room.count ? '🔒' : '✓'}</i>}
+                    </button>
+                  ))}
+                </span>
+              )}
+              <button data-nav class="lb-btn big primary lb-go" data-testid="lobby-start" data-alone={s.canStart ? '0' : '1'} data-autofocus aria-disabled={!s.canStart} aria-label={s.canStart ? 'Bắt đầu cho cả đội' : 'Bắt đầu: cần thêm bạn'} onClick={startParty}>
+                🚀 <span>Bắt đầu</span>
+                {!s.canStart && <i class="lb-need">👤+</i>}
+              </button>
+            </>
           ) : (
-            <button data-nav class={`lb-btn big${me?.ready ? ' on' : ' primary'}`} data-testid="lobby-ready" data-autofocus aria-pressed={!!me?.ready} onClick={() => s.setReady(!me?.ready)}>
-              {me?.ready ? '✅' : '⏳'} <span>{me?.ready ? 'Sẵn sàng' : 'Bấm khi sẵn sàng'}</span>
+            <button data-nav class="lb-btn lb-follow" data-testid="lobby-follow" data-region={leadRegion ?? ''} aria-label={`Theo đội trưởng: ${lead?.name ?? 'chưa chọn bản đồ'}`} onClick={() => nudge('Đội trưởng chọn bản đồ')}>
+              👑 ➜ <span class={`lb-fthumb${lead ? '' : ' empty'}`} style={{ borderColor: lead?.gateColor, ...(lead ? thumb(lead.id) : {}) }}>{lead ? '' : '🗺'}</span> 🔒
             </button>
           )}
         </div>

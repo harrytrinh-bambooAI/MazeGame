@@ -101,16 +101,15 @@ test('Internet: 3 bé cùng bản đồ vào chung phòng (mã 6 số), đếm 3
     await expect(p.page.locator('[data-testid^="member-split-"]')).toHaveCount(0);
     await audit(p, `${p.name} room`);
   }
-  await tap(B, 'lobby-ready');
-  await expect(A.page.getByTestId('lobby-count')).toHaveCount(0); // Kem chưa sẵn sàng
-  await tap(C, 'lobby-ready');
+  await expect(A.page.getByTestId('lobby-count')).toHaveCount(0); // chưa bấm 🚀 thì không đếm
+  await tap(A, 'lobby-start');
   for (const p of all) await expect(p.page.getByTestId('lobby-count')).toBeVisible({ timeout: 10_000 });
   for (const p of all) await waitForMaze(p.page);
   for (const p of all) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok', null, { timeout: 30_000 });
   for (const p of all) await p.ctx.close();
 });
 
-test('Internet: khác bản đồ → khác nhóm (🔀, không đếm); cùng bản đồ → vào; vào phòng đang chơi → ở dạng chờ ⏳', async ({ browser }) => {
+test('Internet: khách tự theo bản đồ đội trưởng, 🚀 → vào; vào phòng đang chơi → ở dạng chờ ⏳', async ({ browser }) => {
   test.setTimeout(240_000);
   const A = await newPlayer(browser, 'Bơ', PHONE, true);
   const B = await newPlayer(browser, 'Sữa', PHONE, true);
@@ -125,27 +124,22 @@ test('Internet: khác bản đồ → khác nhóm (🔀, không đếm); cùng b
   const [mapA, mapB] = [ids[0]!, ids[1]!];
   await tap(A, `lobby-region-${mapA}`);
 
-  await test.step('B chọn bản đồ khác: ai cũng thấy 🔀 ở B, B sẵn sàng cũng KHÔNG đếm', async () => {
-    await tap(B, `lobby-region-${mapB}`);
-    for (const p of [A, B]) {
-      await expect(p.page.getByTestId('member-split-1')).toBeVisible();
-      await expect(p.page.getByTestId('member-map-1')).toHaveAttribute('data-region', mapB);
-      await expect(p.page.getByTestId('member-map-0')).toHaveAttribute('data-region', mapA);
-    }
-    await tap(B, 'lobby-ready');
-    await expect(A.page.getByTestId('member-status-1')).toHaveText('✅');
-    await expect(A.page.getByTestId('lobby-start')).toBeDisabled();
-    await A.page.waitForTimeout(3500);
-    for (const p of [A, B]) await expect(p.page.getByTestId('lobby-count')).toHaveCount(0);
-    await audit(A, 'A 🔀');
-    await audit(B, 'B 🔀');
+  await test.step('B tự theo bản đồ của đội trưởng A (chip 🔒, chạm không đổi); A đổi bản đồ → B đổi theo, không còn 🔀', async () => {
+    await expect(B.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', mapA, { timeout: 5_000 });
+    await expect(B.page.getByTestId('lobby-ready')).toHaveCount(0);
+    await expect(B.page.locator('[data-testid^="lobby-region-"]')).toHaveCount(0); // khách không có dãy chọn
+    await B.page.getByTestId('lobby-follow').tap();
+    await expect(B.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', mapA);
+    await tap(A, `lobby-region-${mapB}`);
+    for (const p of [A, B]) await expect(p.page.getByTestId('member-map-1')).toHaveAttribute('data-region', mapB, { timeout: 5_000 });
+    await expect(B.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', mapB, { timeout: 5_000 });
+    await expect(A.page.locator('[data-testid^="member-split-"]')).toHaveCount(0);
+    await audit(A, 'A captain');
+    await audit(B, 'B follow chip');
   });
 
-  await test.step('B đổi sang bản đồ của A: hết 🔀, bỏ sẵn sàng; sẵn sàng lại → đếm 3-2-1 → cả hai vào ván', async () => {
-    await tap(B, `lobby-region-${mapA}`);
-    await expect(A.page.locator('[data-testid^="member-split-"]')).toHaveCount(0);
-    await expect(A.page.getByTestId('member-status-1')).toHaveText('⏳');
-    await tap(B, 'lobby-ready');
+  await test.step('A bấm 🚀 (B chưa bấm gì) → đếm 3-2-1 → cả hai vào ván', async () => {
+    await tap(A, 'lobby-start');
     for (const p of [A, B]) await expect(p.page.getByTestId('lobby-count')).toBeVisible({ timeout: 10_000 });
     for (const p of [A, B]) await waitForMaze(p.page);
     for (const p of [A, B]) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok', null, { timeout: 30_000 });
@@ -157,7 +151,6 @@ test('Internet: khác bản đồ → khác nhóm (🔀, không đếm); cùng b
     await expect(C.page.getByTestId('lobby-waiting')).toHaveAttribute('data-region', mapA);
     await expect(C.page.getByTestId('lobby-error')).toHaveCount(0);
     await expect(C.page.getByTestId('member-status-0')).toHaveText('🟢');
-    await expect(C.page.getByTestId('lobby-ready')).toHaveCount(0);
     await expect(C.page.getByTestId('lobby-start')).toHaveCount(0);
     await audit(C, 'C waiting');
   });
@@ -203,7 +196,7 @@ async function twoPlayingOneWaiting(browser: Browser) {
   const code = await codeOf(A);
   await typeCode(B, code);
   await expect(B.page.getByTestId('lobby-code')).toBeVisible();
-  await tap(B, 'lobby-ready');
+  await tap(A, 'lobby-start');
   for (const p of [A, B]) await waitForMaze(p.page);
   for (const p of [A, B]) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok', null, { timeout: 30_000 });
   await typeCode(C, code);
@@ -214,7 +207,7 @@ async function twoPlayingOneWaiting(browser: Browser) {
 /** Bé C ở sảnh, đã hết chờ: thấy đủ 3 bé đang nối (🟢), có nút sẵn sàng, không có "Đội nghỉ". */
 async function expectBackInLobby(C: Player, allOnline = true) {
   await expect(C.page.getByTestId('lobby-waiting')).toHaveCount(0, { timeout: 20_000 });
-  await expect(C.page.getByTestId('lobby-ready').or(C.page.getByTestId('lobby-start'))).toBeVisible();
+  await expect(C.page.getByTestId('lobby-follow').or(C.page.getByTestId('lobby-start'))).toBeVisible();
   await expect(C.page.getByTestId('lobby-closed')).toHaveCount(0);
   if (allOnline) await expect(C.page.locator('[data-testid^="member-"][data-away="0"]')).toHaveCount(3);
 }

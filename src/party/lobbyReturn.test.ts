@@ -93,7 +93,8 @@ describe('xong ván → về sảnh (K-251226-20)', () => {
     expect(r.c.room.closeReason).toBeNull();
     r.ctx[0].close(true);
     r.ctx[1].close(true);
-    for (const s of [r.b, r.c]) s.setReady(true);
+    // Chế độ đội trưởng: không còn ✅; host bấm 🚀 → đếm cho các bé cùng map.
+    r.a.go();
     await flush();
     // Mỗi bé còn nhớ bản đồ của nhau → host đủ nhóm 3 bé cùng map.
     expect(r.a.room.count?.party.sort()).toEqual([0, 1, 2]);
