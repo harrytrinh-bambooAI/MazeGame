@@ -4,6 +4,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+## [0.4.3] · 2026-12-26
+- 🧪 Bình máu không còn tự uống nhầm khi vừa đi vừa đánh: chỉ uống khi nhấc ngón ngay trên nút 🧪 (ngón lướt qua không uống), chạm dồn nhanh chỉ mất 1 bình.
+
 ## [0.4.2] · 2026-12-26
 - 🩹 Sửa lỗi deploy Vercel: danh sách bỏ qua loại nhầm thư mục cốt truyện của game; bước tạo bộ nhớ offline không còn che lỗi build gốc.
 - 🗄️ Kho tài khoản dùng chung Redis có sẵn (miễn phí), mọi khoá của game bắt đầu bằng `mcas_` nên không đụng dữ liệu dự án khác.

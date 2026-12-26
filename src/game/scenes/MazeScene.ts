@@ -1337,9 +1337,21 @@ export class MazeScene extends Phaser.Scene {
     this.app.logs.log.event('ui.map', { on: on ? 1 : 0 }, this.world.time);
   }
 
+  /** HOTFIX-0421: đang trừ bình (lệnh chạy bất đồng bộ) thì không nhận lệnh uống thứ hai — chạm dồn không mất 2 bình. */
+  private drinking = false;
   private async drinkPotion() {
     const h = this.world.hero;
-    if (this.paused || h.state === 'down') return;
+    if (this.paused || h.state === 'down' || this.drinking) return;
+    this.drinking = true;
+    try {
+      await this.drinkPotionNow();
+    } finally {
+      this.drinking = false;
+    }
+  }
+
+  private async drinkPotionNow() {
+    const h = this.world.hero;
     if (h.hp >= h.maxHp) {
       this.app.toast('Máu đang đầy.', 'info');
       return;
