@@ -14,7 +14,9 @@ const keysBy = (p: Player) => p.page.evaluate(() => (window as any).__mca.party(
 /** Host: đặt một chìa dưới chân bé seat s (nhặt ngay). */
 const giveKey = (host: Player, s: number) => host.page.evaluate((s) => { const w = (window as any).__mca.maze().world; const h = w.heroes[s]; const tx = Math.floor(h.pos.x / 64), ty = Math.floor(h.pos.y / 64); h.pos = { x: tx * 64 + 32, y: ty * 64 + 32 }; h.prev = { ...h.pos }; w.keysOnGround.push({ id: 'hk' + Math.random().toString(36).slice(2, 7), kind: 'key', tx, ty }); }, s);
 async function until(fn: () => Promise<boolean>, ms = 3000, step = 60) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return Date.now() - t0; await sleep(step); } return -1; }
-const setIn = (p: Player, interact: boolean) => p.page.evaluate((i) => (window as any).__mca.setInput(i ? { mx: 0, my: 0, attack: false, interact: true } : null), interact);
+/** K-61 (BUG-041-18): máy đang tạm dừng (`maze().paused`) thì partyInput trả NO_INPUT → cạnh `interact` của hook bị nuốt. Chờ hết dừng (≤ 5 s), còn dừng thì `app.resume()`. */
+const unpaused = async (p: Player) => { const ok = await until(async () => !(await p.page.evaluate(() => (window as any).__mca.maze().paused)), 5000, 50); if (ok < 0) await p.page.evaluate(() => (window as any).__mca.app.resume()); };
+const setIn = async (p: Player, interact: boolean) => { if (interact) await unpaused(p); await p.page.evaluate((i) => (window as any).__mca.setInput(i ? { mx: 0, my: 0, attack: false, interact: true } : null), interact); };
 /** Host dựng cửa khoá: tìm ô sàn X có ô sàn kề Y gần seat 0; X thành Door; đưa bé `s` đứng ở Y. Trả toạ độ cửa. */
 const makeDoor = (host: Player, s: number, nth = 0) => host.page.evaluate(([s, nth]) => {
   const w = (window as any).__mca.maze().world; const h0 = w.heroes[0];

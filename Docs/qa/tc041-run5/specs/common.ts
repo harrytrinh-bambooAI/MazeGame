@@ -64,6 +64,8 @@ export async function newPlayer(browser: Browser, name: string, size = PHONE, o:
   await ctx.addInitScript(PICK_SCRIPT);
   const page = await ctx.newPage();
   await skipTutorials(page);
+  // K-61 (BUG-041-18): ALL_TUTORIALS chưa có thẻ chơi chung partyHelp/partyRevive; thẻ này tự hiện vài giây sau khi vào ván và TẠM DỪNG máy → partyInput trả NO_INPUT, hook setInput bị nuốt cạnh `interact` (chỉ Fail khi spec tới bước giữ E kịp lúc thẻ đang mở = tải máy thấp).
+  await page.addInitScript(() => { try { const k = 'mca.settings.v1'; const s = JSON.parse(localStorage.getItem(k) || '{}'); s.tutorialSeen = [...(s.tutorialSeen || []), 'partyHelp', 'partyRevive']; localStorage.setItem(k, JSON.stringify(s)); } catch { /* bỏ qua */ } });
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill(name);
   await page.keyboard.press('Enter');
