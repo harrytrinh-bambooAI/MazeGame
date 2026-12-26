@@ -3,9 +3,12 @@
 import type { LanSession } from '@/net/session';
 import { hostPaused } from '@/net/room';
 import type { AppMsg, HeroProfile, SeatSummary, StartInfo } from '@/net/protocol';
+import { EXTRAP_MAX_MS, extrapolate, INTERP_MIN_MS, JitterMeter } from './interp';
+import { SelfPredictor } from './predict';
 import { assembleInputs } from '@/sim/party';
 import { emptyFrame, mergeExplored, mergeSnap, NetMirror, promoteMirror, type NetBase, type NetFrame } from '@/sim/netSnapshot';
 import { NO_INPUT, type HeroInput, type SimEvent } from '@/sim/types';
+import { TILE } from '@/sim/grid';
 import type { PartySeat, World } from '@/sim/world';
 
 /** Thông tin ván đã chốt (từ lệnh Bắt đầu). `party[i]` = chỗ trong phòng của anh hùng thứ i trong sim. */
@@ -29,8 +32,8 @@ export function partyInfoFromSession(s: LanSession): PartyInfo | null {
 
 export const SNAP_EVERY_TICKS = 3; // 20 Hz
 export const FULL_EVERY_MS = 8000;
-/** Độ trễ nội suy phía client (ms): hai ảnh 50 ms + chút dư cho mạng giật. */
-export const INTERP_MS = 100;
+/** Độ trễ nội suy tối thiểu phía client (ms); tự co giãn 100–200 theo jitter đo được (xem interp.ts). */
+export const INTERP_MS = INTERP_MIN_MS;
 export const STALL_MS = 700;
 const MAX_SNAP_CHARS = 15_000; // relay giới hạn 16 KB/tin
 
@@ -330,6 +333,13 @@ export class ClientLink implements LinkCommon {
   readonly role = 'client' as const;
   private frames: NetFrame[] = [];
   private newest: NetFrame | null = null;
+  /** Ảnh liền trước `newest` (để tính vận tốc đoán trước). */
+  private prevNewest: NetFrame | null = null;
+  private jitter = new JitterMeter();
+  /** Tự đoán bước đi của chính mình (NET-LAG-02 P1-b): mặc định bật khi chơi qua Internet. */
+  predictSelf: boolean;
+  private predictor: SelfPredictor;
+  private curIn = { mx: 0, my: 0 };
   private pendingEv: { t: number; ev: SimEvent[] }[] = [];
   private renderT = 0;
   private haveRender = false;
@@ -362,6 +372,20 @@ export class ClientLink implements LinkCommon {
     readonly info: PartyInfo,
     private clock: LinkClock = { now: () => performance.now() },
   ) {
+    this.predictSelf = session.kind === 'internet';
+    this.predictor = new SelfPredictor((p, dx, dy) => {
+      const w = this.world;
+      const me = w?.heroes[this.info.mySeat];
+      if (!w || !me) return;
+      const keep = { x: me.pos.x, y: me.pos.y };
+      me.pos.x = p.x;
+      me.pos.y = p.y;
+      w.moveHero(dx, dy, me);
+      p.x = me.pos.x;
+      p.y = me.pos.y;
+      me.pos.x = keep.x;
+      me.pos.y = keep.y;
+    });
     this.offs.push(session.onApp((from, d) => this.onMsg(from, d)));
     this.offs.push(session.subscribe(() => this.onRoom()));
   }
@@ -478,12 +502,17 @@ export class ClientLink implements LinkCommon {
           this.frames = [];
           this.pendingEv = [];
           this.haveRender = false;
+          this.prevNewest = null;
+          this.jitter.gap();
+          this.predictor.reset();
         }
         this.resyncing = false;
         this.awaitHostFull = false;
         this.ready = true;
         if (frame.ex) mergeExplored(w, frame.ex);
       }
+      this.jitter.onSnap(now, frame.t);
+      this.prevNewest = full ? null : this.newest;
       this.newest = frame;
       this.frames.push(frame);
       if (this.frames.length > 16) this.frames.shift();
@@ -502,17 +531,20 @@ export class ClientLink implements LinkCommon {
     const w = this.world;
     const nf = this.newest;
     if (!w || !nf || !this.ready) return [];
-    const target = nf.t - INTERP_MS;
+    const target = nf.t - this.jitter.interpMs();
     if (!this.haveRender) {
       this.renderT = Math.max(this.frames[0]?.t ?? nf.t, target);
       this.haveRender = true;
     } else {
       this.renderT += dtMs;
       const err = target - this.renderT;
-      if (Math.abs(err) > 200) this.renderT = target;
+      // Chậm quá 200 ms thì nhảy; đang đoán trước (renderT vượt ảnh mới nhất tới EXTRAP_MAX_MS) là bình thường, không nhảy lùi.
+      if (err > 200 || err < -(this.jitter.interpMs() + EXTRAP_MAX_MS + 100)) this.renderT = target;
       else this.renderT += err * 0.05; // kéo mượt về đúng độ trễ, không giật
     }
-    if (this.renderT > nf.t) this.renderT = nf.t; // hết ảnh mới: đứng yên chờ, không ngoại suy
+    // Hết ảnh mới: đoán trước theo vận tốc tối đa EXTRAP_MS rồi đứng yên chờ.
+    if (this.renderT > nf.t + EXTRAP_MAX_MS) this.renderT = nf.t + EXTRAP_MAX_MS;
+    const over = Math.max(0, this.renderT - nf.t);
     // Bỏ khung cũ hơn A.
     let ai = 0;
     for (let i = 0; i < this.frames.length; i++) if (this.frames[i]!.t <= this.renderT) ai = i;
@@ -522,7 +554,8 @@ export class ClientLink implements LinkCommon {
     const k = b && b.t > a.t ? Math.min(1, Math.max(0, (this.renderT - a.t) / (b.t - a.t))) : 0;
     try {
       this.mirror!.apply(a, b, k, this.renderT);
-      this.smoothSelf(w, nf, dtMs);
+      if (over > 0) this.extrapolateOthers(w, nf, over);
+      if (!this.predictOwn(w, nf, dtMs)) this.smoothSelf(w, nf, dtMs);
       w.netRefresh();
     } catch {
       this.stats.applyErrors++;
@@ -530,6 +563,66 @@ export class ClientLink implements LinkCommon {
     const out: SimEvent[] = [];
     while (this.pendingEv.length && this.pendingEv[0]!.t <= this.renderT) out.push(...this.pendingEv.shift()!.ev);
     return out;
+  }
+
+  /** Bạn và quái: hết ảnh mới thì đẩy thêm `over` ms theo vận tốc giữa hai ảnh cuối (chính mình do smoothSelf lo). */
+  private extrapolateOthers(w: World, nf: NetFrame, over: number) {
+    const pv = this.prevNewest;
+    if (!pv) return;
+    const gap = nf.t - pv.t;
+    for (const h of w.heroes) {
+      if (h.seat === this.info.mySeat) continue;
+      const c = nf.h[h.seat];
+      const p = pv.h[h.seat];
+      if (!c || !p) continue;
+      const q = extrapolate({ x: Number(c['x']), y: Number(c['y']) }, { x: Number(p['x']), y: Number(p['y']) }, gap, over);
+      if (!Number.isFinite(q.x + q.y)) continue;
+      h.pos.x = h.prev.x = q.x;
+      h.pos.y = h.prev.y = q.y;
+    }
+    for (const e of w.enemies) {
+      const c = nf.e[e.uid];
+      const p = pv.e[e.uid];
+      if (!c || !p || c['h'] === true) continue;
+      const q = extrapolate({ x: Number(c['x']), y: Number(c['y']) }, { x: Number(p['x']), y: Number(p['y']) }, gap, over);
+      if (!Number.isFinite(q.x + q.y)) continue;
+      e.pos.x = e.prev.x = q.x;
+      e.pos.y = e.prev.y = q.y;
+    }
+  }
+
+  /** Độ trễ nội suy đang dùng (ms) và jitter đo được — để test/overlay. */
+  get interpMs(): number {
+    return this.jitter.interpMs();
+  }
+
+  /**
+   * Chính mình: đi ngay theo cần đang giữ (chỉ di chuyển + chặn tường bằng luật của World phản chiếu), chỉnh dần về vị trí host báo.
+   * Host đang bận (đánh, niệm, bị đẩy, ngã) thì trả false → `smoothSelf` bám host như cũ.
+   */
+  private predictOwn(w: World, nf: NetFrame, dtMs: number): boolean {
+    if (!this.predictSelf) return false;
+    const me = w.heroes[this.info.mySeat];
+    const r = nf.h[this.info.mySeat];
+    if (!me || !r || me.removed) return false;
+    const x = Number(r['x']);
+    const y = Number(r['y']);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+    const now = this.clock.now();
+    const free = me.state === 'idle' || me.state === 'run';
+    const { mx, my } = this.curIn;
+    const slow = w.speedMulAt(Math.floor(me.pos.x / TILE), Math.floor(me.pos.y / TILE));
+    const out = this.predictor.step(now, dtMs, mx, my, me.speed * slow, { x, y, free, fresh: now - this.lastSnapAt < 800 });
+    if (!out) return false;
+    me.pos.x = me.prev.x = out.x;
+    me.pos.y = me.prev.y = out.y;
+    const len = Math.hypot(mx, my);
+    if (len > 0.1) {
+      me.setFacing(mx / Math.max(1, len), my / Math.max(1, len));
+      me.state = 'run';
+    } else if (me.state === 'run') me.state = 'idle';
+    this.selfPos = { x: out.x, y: out.y }; // host bận (đánh/niệm…) thì smoothSelf êm dần từ chỗ đã đoán về host, không giật lùi
+    return true;
   }
 
   /** Chính mình: bám ảnh mới nhất bằng làm mượt nhanh (~60 ms) thay vì trễ nội suy 100 ms. */
@@ -561,10 +654,13 @@ export class ClientLink implements LinkCommon {
       a.attack = a.interact = false;
       a.skill = null;
       this.lastSentF = -1;
+      this.curIn.mx = this.curIn.my = 0;
       return;
     }
     a.mx = input.mx;
     a.my = input.my;
+    this.curIn.mx = input.mx;
+    this.curIn.my = input.my;
     a.revive = revive;
     if (input.attack) a.attack = true;
     if (input.interact) a.interact = true;

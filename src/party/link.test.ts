@@ -51,7 +51,7 @@ interface Rig {
   hostEvents: SimEvent[];
   hist: { t: number; pos: { x: number; y: number }[] }[];
   /** Một bước sim ở host + một khung hình ở mỗi client. */
-  tick(opts?: { host?: HeroInput; clients?: (HeroInput | null)[]; revive?: boolean[] }): Promise<void>;
+  tick(opts?: { host?: HeroInput; clients?: (HeroInput | null)[]; revive?: boolean[]; stall?: boolean }): Promise<void>;
 }
 
 const ARENA = ['#'.repeat(40), ...Array.from({ length: 14 }, (_, i) => (i === 6 ? '#.....P' + '.'.repeat(26) + '#' : '#' + '.'.repeat(38) + '#')), '#'.repeat(40)];
@@ -110,13 +110,13 @@ async function rig(open = false): Promise<Rig> {
     hist,
     async tick(o = {}) {
       now.t += 1000 / 60;
-      if (!host.paused) {
+      if (!host.paused && !o.stall) {
         hostWorld.step(host.inputs(o.host ?? idle));
         hostEvents.push(...hostWorld.drainEvents());
         host.afterStep();
         hist.push({ t: hostWorld.time, pos: hostWorld.heroes.map((h) => ({ x: h.pos.x, y: h.pos.y })) });
       }
-      if (hostWorld.tick % 3 === 0) await flush();
+      if (hostWorld.tick % 3 === 0 || o.stall) await flush();
       clients.forEach((c, i) => {
         events[i]!.push(...c.frame(1000 / 60));
         const inp = o.clients?.[i];
@@ -751,5 +751,118 @@ describe('US-PARTY-19 emote + Thẻ Đội qua PartyContext', () => {
       [CLASSES[2], 'Kem', 1, 0, 0],
     ]);
     expect(card.totals).toMatchObject({ revives: 1, helps: 1, keys: 2 });
+  });
+
+  it('NET-LAG-02 P1-a: host im (mạng kẹt) thì bạn được đoán trước đúng ≤ 100 ms theo vận tốc rồi đứng yên, không trôi tiếp', async () => {
+    const r = await rig(true);
+    for (let i = 0; i < 30; i++) await r.tick();
+    for (let i = 0; i < 60; i++) await r.tick({ host: { ...idle, mx: 1 } }); // host chạy đều sang phải (chưa chạm tường)
+    const n = r.hist.length;
+    const v = (r.hist[n - 1]!.pos[0]!.x - r.hist[n - 4]!.pos[0]!.x) / 50; // px/ms của host
+    expect(v).toBeGreaterThan(0.05);
+    const m = r.mirrors[0]!;
+    const xs: number[] = [];
+    for (let i = 0; i < 60; i++) {
+      await r.tick({ stall: true });
+      xs.push(m.heroes[0]!.pos.x);
+    }
+    // sau 1 s kẹt: renderT = ảnh mới nhất + 100 ms → vị trí = host tại ảnh đó + v × 100
+    const newestT = m.time - 100;
+    const base = histAt(r, newestT)[0]!.x;
+    expect(Math.abs(m.heroes[0]!.pos.x - (base + v * 100))).toBeLessThan(2);
+    // không đứng hình trước đó: có chuyển động vượt vị trí ảnh cuối
+    expect(Math.max(...xs)).toBeLessThanOrEqual(base + v * 100 + 2);
+    // dừng hẳn
+    const tail = xs.slice(-20);
+    expect(Math.max(...tail) - Math.min(...tail)).toBeLessThan(0.01);
+  });
+
+  it('NET-LAG-02 P1-a: ảnh về trễ/dồn (jitter giả) → độ trễ nội suy co lên tối đa 200 ms, êm lại thì co về 100 ms', async () => {
+    const r = await rig(true);
+    const c = r.clients[0]!;
+    for (let i = 0; i < 40; i++) await r.tick();
+    expect(c.interpMs).toBe(100);
+    // mạng giật: host im 300 ms rồi ảnh dồn về, lặp vài lần
+    for (let k = 0; k < 4; k++) {
+      for (let i = 0; i < 18; i++) await r.tick({ stall: true });
+      for (let i = 0; i < 12; i++) await r.tick({ host: { ...idle, mx: 1 } });
+    }
+    expect(c.interpMs).toBeGreaterThan(100);
+    expect(c.interpMs).toBeLessThanOrEqual(200);
+    for (let i = 0; i < 1500; i++) await r.tick();
+    expect(c.interpMs).toBe(100);
+  });
+
+  /** Chèn độ trễ một chiều `ms` (giờ giả của rig) cho mọi tin ứng dụng giữa các máy; trả hàm xả hàng đợi tới hạn. */
+  const addLag = (r: Rig, ms: number) => {
+    const q: { at: number; fn: () => void }[] = [];
+    for (const s of r.sessions) {
+      const orig = s.sendApp.bind(s);
+      (s as unknown as { sendApp: typeof s.sendApp }).sendApp = (d, to) => {
+        q.push({ at: r.now.t + ms, fn: () => void orig(d, to) });
+        return true;
+      };
+    }
+    return async () => {
+      for (let i = 0; i < q.length; ) {
+        if (q[i]!.at <= r.now.t) q.splice(i, 1)[0]!.fn();
+        else i++;
+      }
+      await flush();
+    };
+  };
+
+  /** Số khung (16,7 ms) từ lúc bấm đi trái tới lúc bé của MÌNH dịch ≥ 3 px trên màn, với độ trễ một chiều 110 ms (RTT 220). */
+  const framesToMove = async (predict: boolean) => {
+    const r = await rig(true);
+    r.clients[0]!.predictSelf = predict;
+    const pump = addLag(r, 110);
+    for (let i = 0; i < 90; i++) {
+      await pump();
+      await r.tick();
+    }
+    const me = r.mirrors[0]!.heroes[1]!;
+    const x0 = me.pos.x;
+    for (let f = 1; f <= 120; f++) {
+      await pump();
+      await r.tick({ clients: [{ ...idle, mx: -1 }, null] });
+      if (Math.abs(me.pos.x - x0) >= 3) return f;
+    }
+    return 999;
+  };
+
+  it('NET-LAG-02 P1-b: độ trễ từ bấm tới thấy bé đi (RTT giả 220 ms): có tự đoán ≤ 3 khung, không có ≥ 12 khung', async () => {
+    const off = await framesToMove(false);
+    const on = await framesToMove(true);
+    process.stdout.write(`\n[NET-LAG-02 đo] bấm→thấy đi: không đoán ${off} khung (${Math.round(off * 16.7)} ms) · tự đoán ${on} khung (${Math.round(on * 16.7)} ms)\n`);
+    expect(off).toBeGreaterThanOrEqual(12);
+    expect(on).toBeLessThanOrEqual(3);
+  });
+
+  it('NET-LAG-02 P1-b: đi tới tường rồi dừng với RTT 220 ms: không xuyên tường, dẫn trước host khi đang đi, dừng thì khớp host (không trôi)', async () => {
+    const r = await rig(true);
+    r.clients[0]!.predictSelf = true;
+    const pump = addLag(r, 110);
+    for (let i = 0; i < 90; i++) {
+      await pump();
+      await r.tick();
+    }
+    const me = r.mirrors[0]!.heroes[1]!;
+    const host = r.hostWorld.heroes[1]!;
+    const minX = 64 + me.radius - 0.01; // ô tường cột 0 (TILE = 64)
+    let lead = 0;
+    for (let f = 0; f < 240; f++) {
+      await pump();
+      await r.tick({ clients: [{ ...idle, mx: -1 }, null] });
+      expect(me.pos.x).toBeGreaterThanOrEqual(minX);
+      lead = Math.max(lead, host.pos.x - me.pos.x);
+    }
+    expect(lead).toBeGreaterThan(20); // máy khách thấy mình đi trước vị trí host (host trễ cỡ nửa RTT)
+    for (let f = 0; f < 150; f++) {
+      await pump();
+      await r.tick();
+    }
+    expect(Math.abs(me.pos.x - host.pos.x)).toBeLessThan(2);
+    expect(Math.abs(me.pos.y - host.pos.y)).toBeLessThan(2);
   });
 });
