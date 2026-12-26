@@ -633,3 +633,10 @@ Thuần trang trí — không chỉ số, không chuỗi ngày, không bảng x�
 - Lô Harry 19 mục: .claude/inbox.md (IN-02..IN-19). Đang chạy 6 agent: Will K-91 (HUD/ping/màu), Sven K-92 (ngày/đêm), Hank K-93 (chọn màn theo sao), Mia K-94 (đề xuất 3 nghề, chỉ tài liệu), Charlie K-95 (BGM/SFX + TTS), Mason K-96 (chiến lực/tự mặc/tự bán). Chờ ghế trống: Brian K-97 (pet + làm mới cửa hàng, rồi gộp nút sắp xếp + chữ xuống dòng), Tommy K-98 (thành tựu).
 - Agent không commit; Jarvis commit từng phần (diff -U3, tsc trước commit), kiểm chỉ phần bị ảnh hưởng (TEST-SCOPE-01).
 - K-90: lan_resilience:133 e2e trượt có từ ≤ v0.4.3.
+
+## 2026-12-27 · 0.5.1 + 0.6.0 đã phát hành
+- 0.5.1 (phòng 🔓/🔒): nhánh release/0.5.1, tag v0.5.1, relay Fly deploy trước, Vercel sau.
+- 0.6.0 (9a15343, tag v0.6.0, trên feat/0.4.3): lô Harry IN-02..IN-27 (HUD, Chiến lực, tự mặc/bán, ngày/đêm, BGM/SFX + TTS 694, pet/cửa hàng/NPC, icon NPC, cấp đồ + bộ, Bộ sưu tập cộng thuộc tính, màn chọn đường mới, ẩn LAN). Deploy Vercel, trang thật 0.6.0.
+- Harry cho tự phát hành các bản sau (REL-AUTO-01). Luật: NO-EXTRA-01 (cấm tự thêm tính năng), TEST-SCOPE-01 (chỉ test phần bị ảnh hưởng).
+- Lỗi có từ trước (đỏ ở v0.5.1): lan_resilience US-PARTY-18 (K-90), internet_party "khách tự theo bản đồ", touch.spec đa chạm K/L/SPACE (K-103).
+- Chờ Harry: H-25 hệ chiêu (Docs/design/CLASS-SKILL-PROPOSAL.md + ≥3 dòng chiêu/mốc + bậc cấp 30), H-07 mockup Chơi cùng.
