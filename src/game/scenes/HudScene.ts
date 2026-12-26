@@ -15,7 +15,8 @@ import { mapSpecials, paintMapPixels } from '../view/minimapPixels';
 import { quickObjective, raceKindOf } from '@/domain/race';
 import { goalIcons, questChips, questSummary } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
-import { touchActive, onTouchDetected } from '@/app/touch';
+import { touchActive, onTouchDetected, padActive } from '@/app/touch';
+import { PAD_LABEL } from '@/domain/input/gamepadMap';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { frameSource } from '../assets/AssetLoader';
 import { TouchControls, type Rect, type SlotView } from '../input/TouchControls';
@@ -607,6 +608,10 @@ export class HudScene extends Phaser.Scene {
         // Ô kỹ năng của HUD nhường chỗ cho nút cảm ứng (nút cảm ứng tự hiện icon + hồi chiêu).
         for (const o of [this.skillJ, this.skillK, this.skillL, this.skillSp, this.cdGfx]) o.setVisible(!enabled);
       }
+      // PAD-01: có tay cầm → nhãn ô kỹ năng đổi sang ✕ ○ □ △.
+      const padOn = padActive();
+      const labels = padOn ? [PAD_LABEL.J, PAD_LABEL.K, PAD_LABEL.L, PAD_LABEL.SPACE] : ['J', 'K', 'L', '␣'];
+      [this.skillJ, this.skillK, this.skillL, this.skillSp].forEach((c, i) => (c.list[1] as Phaser.GameObjects.Text).setText(labels[i]!));
     };
     refresh();
     const unsub = [this.app.store.subscribe(refresh), onTouchDetected(refresh)];
@@ -629,6 +634,7 @@ export class HudScene extends Phaser.Scene {
   /** Tạo lớp nút cảm ứng sớm (trước bản đồ nhỏ) để HUD biết chỗ các nút. */
   private createTouch() {
     const input = this.maze.input2;
+    input.onLantern = () => this.quickLantern(); // L1 trên tay cầm (PAD-01)
     const host = document.getElementById('touch') ?? document.body;
     const st = this.app.store.get().settings;
     this.touchUi = new TouchControls(

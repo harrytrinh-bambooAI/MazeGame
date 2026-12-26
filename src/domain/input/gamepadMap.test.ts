@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import { applyDeadzone, BTN_INDEX, DEADZONE, GAME_ACT, navDir, pressedEdges, readPad, type PadBtn } from './gamepadMap';
+
+const pad = (axes: number[], pressed: PadBtn[] = []) => {
+  const buttons = Array.from({ length: 18 }, () => ({ pressed: false, value: 0 }));
+  for (const b of pressed) buttons[BTN_INDEX[b]] = { pressed: true, value: 1 };
+  return { axes, buttons };
+};
+
+describe('ánh xạ nút PAD-01', () => {
+  it('✕○□△ R1 L1 Options Share/Touchpad → việc', () => {
+    expect(GAME_ACT).toMatchObject({ cross: 'attack', circle: 'K', square: 'L', triangle: 'SPACE', r1: 'interact', l1: 'lantern', options: 'pause', share: 'bag', touchpad: 'bag' });
+  });
+  it('chỉ số standard mapping', () => {
+    expect([BTN_INDEX.cross, BTN_INDEX.circle, BTN_INDEX.square, BTN_INDEX.triangle]).toEqual([0, 1, 2, 3]);
+    expect([BTN_INDEX.l1, BTN_INDEX.r1, BTN_INDEX.options, BTN_INDEX.touchpad]).toEqual([4, 5, 9, 17]);
+  });
+  it('đọc nút bấm + cạnh nhấn', () => {
+    const a = readPad(pad([0, 0], ['cross']));
+    const b = readPad(pad([0, 0], ['cross', 'circle']));
+    expect([...a.down]).toEqual(['cross']);
+    expect(pressedEdges(a.down, b.down)).toEqual(['circle']);
+    expect(pressedEdges(b.down, b.down)).toEqual([]);
+  });
+});
+
+describe('vùng chết cần analog', () => {
+  it('trong vùng chết → 0; ngoài → co giãn, tối đa 1', () => {
+    expect(applyDeadzone(DEADZONE - 0.01, 0)).toEqual({ x: 0, y: 0 });
+    expect(applyDeadzone(0.1, 0.1)).toEqual({ x: 0, y: 0 });
+    const full = applyDeadzone(1, 0);
+    expect(full.x).toBeCloseTo(1);
+    const mid = applyDeadzone(0.6, 0);
+    expect(mid.x).toBeGreaterThan(0);
+    expect(mid.x).toBeLessThan(0.6);
+  });
+  it('cần lệch nhẹ (drift) không làm nhân vật trôi', () => {
+    const r = readPad(pad([0.08, -0.12]));
+    expect(r.mx).toBe(0);
+    expect(r.my).toBe(0);
+  });
+  it('D-pad thắng cần, chéo được chuẩn hoá', () => {
+    const r = readPad(pad([-1, 0], ['right', 'down']));
+    expect(r.mx).toBeCloseTo(Math.SQRT1_2);
+    expect(r.my).toBeCloseTo(Math.SQRT1_2);
+  });
+});
+
+describe('hướng menu', () => {
+  it('trục trội, ngưỡng', () => {
+    expect(navDir(0.3, 0.3)).toBeNull();
+    expect(navDir(0.9, 0.2)).toBe('right');
+    expect(navDir(-0.1, -0.8)).toBe('up');
+  });
+});

@@ -13,6 +13,7 @@ import { MemoryStorage } from '@/storage/memoryStorage';
 import type { StorageAdapter } from '@/storage/types';
 import { mountUi } from '@/ui/mount';
 import { shouldShowSplash } from '@/ui/splash';
+import { startGamepad } from '@/app/gamepad';
 import { installViewport } from '@/ui/viewport';
 import { install as installSafeArea } from '@/app/safeArea';
 import { installAppShell } from '@/ui/appShell';
@@ -46,6 +47,7 @@ async function main() {
     const st = app.store.get();
     return { screen: st.screen, charId: st.charId ?? null };
   });
+  startGamepad(); // tay cầm PS (PAD-01)
   installViewport();
   installSafeArea(); // vùng an toàn: ?sa=t,r,b,l / window.__mcaSafeArea (thử nghiệm), nghe xoay 180°
   installAppShell(app);
