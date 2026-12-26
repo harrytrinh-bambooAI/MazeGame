@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 📋 Kịch bản kiểm thử chơi chung cập nhật theo chế độ đội trưởng (bỏ bước "Sẵn sàng", đội trưởng bấm 🚀).
 - 🧪 Kiểm lại chơi chung (Đợt 5): đổi đồ khi rớt mạng rồi gặp lại ở phòng mới đã ổn; phát hiện lỗi cửa đôi khi không mở khi bạn thứ 3 giữ nút Dùng (BUG-041-18, đang sửa).
 - 🆔 Máy chủ tài khoản: bé nhập tên được cấp mã 1 chữ + 4 số (vd K4821), lưu nhân vật lên máy chủ theo mã, máy khác nhập mã là vào lại; đoán mã sai 10 lần/phút bị khoá 5 phút (máy chủ chỉ giữ tên, mã và save).
 - 🎮 Chơi bằng tay cầm PS: cần trái/D-pad đi, ✕ đánh, ○ □ △ ra chiêu, R1 dùng, L1 đèn lồng, Options tạm dừng, Touchpad mở balo; cắm tay cầm thì nút cảm ứng ẩn, menu chọn bằng D-pad + ✕, ○ quay lại, bị đánh thì tay cầm rung nhẹ
