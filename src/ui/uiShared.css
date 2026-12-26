@@ -46,3 +46,25 @@ button.btn.primary:disabled { background: #2a2d55; border-color: var(--line); co
   .pet-tab { padding-top: 4px; padding-bottom: 4px }
 }
 @media (prefers-reduced-motion: reduce) { .doll-slot.chosen { animation: none } }
+
+/* Căn cứ: tab icon trước chữ (R14-1), Xưởng khoá + Đồng hành khoá có hình (R15-1, R16-1) */
+.base-tab { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; position: relative }
+.base-tab .bt-ico { font-size: 1.25em; line-height: 1 }
+.base-tab .bt-lock { font-size: .7em; position: absolute; right: 2px; top: 1px; line-height: 1 }
+.base-body.single.lock-pane { height: 100%; min-height: 0; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center }
+.lock-art { display: flex; align-items: center; gap: 10px; font-size: 40px; line-height: 1 }
+.lock-art .lock-furnace { filter: grayscale(1) brightness(.5) }
+.lock-line { margin: 0; font-size: 1.05em }
+.pet-row { display: flex; gap: 10px; justify-content: center }
+.pet-lock { opacity: .55 }
+.pet-tab .class-card .asprite { flex: none; align-self: center }
+@media (max-height: 500px) and (min-width: 600px) {
+  .base-tabs .base-tab { min-width: 48px; padding: 4px 8px }
+  .base-tabs .bt-lbl { display: none }
+  .base-tabs .bt-ico { font-size: 1.5em }
+  .lock-pane { gap: 6px }
+  .lock-art { font-size: 32px }
+  .lock-pane .btn { min-height: 44px }
+  .pet-tab .classes { gap: 4px }
+}
+@media (prefers-reduced-motion: reduce) { .tc-back, .tc-card { animation: none !important } }

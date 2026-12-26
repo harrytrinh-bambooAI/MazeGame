@@ -19,6 +19,7 @@ import type { ItemRecord, OfferRecord } from '@/domain/records';
 import { useCompact, useKeyboardNav, useMedia860, usePhoneLand, useStore } from './hooks';
 import { PaperDoll } from './paperDoll';
 import { Icon, itemIconFrame, RarityBadge, stackIconFrame } from './icons';
+import { AtlasSprite } from './atlasSprite';
 import { CollectionTab } from './collection';
 import { ForgeGame, Sparkle, type ForgeItem } from './forgeGame';
 import { petStageOf } from '@/domain/album';
@@ -56,14 +57,15 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
   const workshop = c.flags[WORKSHOP_FLAG] === true;
   const petOpen = c.level >= app.content.pets.minLevel;
   // Màn nhỏ: nhãn tab ngắn (khóa = 🔒) để cả hàng tab vừa một dòng trên điện thoại ngang.
-  const tabs: { id: BaseTab; label: string; disabled?: boolean }[] = inMaze
-    ? [{ id: 'bag', label: 'Balo' }]
+  // R14-1: tab có icon trước chữ; điện thoại ngang chỉ còn icon (chữ vào aria-label), khoá = 🔒 cạnh icon.
+  const tabs: { id: BaseTab; ico: string; label: string; locked?: boolean }[] = inMaze
+    ? [{ id: 'bag', ico: '🎒', label: 'Balo' }]
     : [
-        { id: 'bag', label: 'Balo' },
-        { id: 'shop', label: 'Cửa hàng' },
-        { id: 'craft', label: workshop ? 'Xưởng' : compact ? 'Xưởng 🔒' : 'Xưởng (khóa)' },
-        { id: 'pet', label: petOpen ? 'Đồng hành' : compact ? 'Đồng hành 🔒' : `Đồng hành (cấp ${app.content.pets.minLevel})` },
-        { id: 'collection', label: compact ? 'Sưu tập' : 'Bộ sưu tập' },
+        { id: 'bag', ico: '🎒', label: 'Balo' },
+        { id: 'shop', ico: '🛒', label: 'Cửa hàng' },
+        { id: 'craft', ico: '⚒️', label: 'Xưởng', locked: !workshop },
+        { id: 'pet', ico: '🐾', label: 'Đồng hành', locked: !petOpen },
+        { id: 'collection', ico: '🏅', label: compact ? 'Sưu tập' : 'Bộ sưu tập' },
       ];
   return (
     <div class={`overlay base${compact ? ' compact' : ''}${inMaze ? ' in-maze' : ''}`} ref={ref}>
@@ -77,8 +79,18 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
           </div>
           <nav class={`tabs base-tabs${tabs.length < 2 ? ' single' : ''}`}>
             {tabs.map((t) => (
-              <button key={t.id} class={`chip ${tab === t.id ? 'selected' : ''}`} data-nav onClick={() => app.store.set({ baseTab: t.id })}>
-                {t.label}
+              <button
+                key={t.id}
+                class={`chip base-tab ${tab === t.id ? 'selected' : ''}`}
+                data-nav
+                data-testid={`base-tab-${t.id}`}
+                aria-label={t.locked ? `${t.label} (khóa)` : t.label}
+                title={t.label}
+                onClick={() => app.store.set({ baseTab: t.id })}
+              >
+                <span class="bt-ico" aria-hidden="true">{t.ico}</span>
+                {t.locked && <span class="bt-lock" aria-hidden="true">🔒</span>}
+                <span class="bt-lbl">{t.label}</span>
               </button>
             ))}
           </nav>
@@ -992,10 +1004,18 @@ function CraftTab({ app }: { app: App }) {
   const land = usePhoneLand();
   if (c.flags[WORKSHOP_FLAG] !== true) {
     return (
-      <div class="base-body single">
-        <p>
-          Xưởng chế tạo đang tắt lửa. Hoàn thành nhiệm vụ <b>"Ánh Lửa Trong Xưởng"</b>: thanh tẩy <b>Gấu Rêu</b> ở cuối Rừng Đom Đóm để thợ rèn khôi phục lò.
+      <div class="base-body single lock-pane" data-testid="craft-locked">
+        <div class="lock-art" aria-hidden="true">
+          <span class="lock-furnace">🔥</span>
+          <span class="lock-pad">🔒</span>
+          <AtlasSprite group="npc_bear" names={['idle_down']} size={72} />
+        </div>
+        <p class="lock-line">
+          Cần thanh tẩy <b>Gấu Rêu</b> ở cuối Rừng Đom Đóm.
         </p>
+        <button class="btn" data-nav data-testid="craft-go-journey" aria-label="Mở Hành trình" onClick={() => app.openJourneys('forest')}>
+          ➜ 🗺️ Đi
+        </button>
       </div>
     );
   }
@@ -1126,13 +1146,18 @@ function PetTab({ app }: { app: App }) {
   const view = useChar(app)!;
   const c = view.character;
   const P = app.content.pets;
-  const names = P.pets.map((p) => p.name).join(', ');
   if (c.level < P.minLevel) {
     return (
-      <div class="base-body single">
-        <p>
-          Bạn đồng hành mở ở <b>cấp {P.minLevel}</b> (bạn đang cấp {c.level}). {P.pets.length} pet ({names}) có chức năng như nhau — soi sáng, báo bí mật gần, bắn tia
-          hỗ trợ nhẹ — chỉ khác cách di chuyển. Chọn miễn phí, đổi được ở căn cứ bất cứ lúc nào.
+      <div class="base-body single lock-pane" data-testid="pet-locked">
+        <div class="pet-row" aria-hidden="true">
+          {P.pets.map((p) => (
+            <span class="pet-lock" key={p.id}>
+              <AtlasSprite group={`pet_${p.id}`} names={['idle_down']} size={56} silhouette />
+            </span>
+          ))}
+        </div>
+        <p class="lock-line">
+          🔒 Mở ở <b>cấp {P.minLevel}</b> · bạn đang cấp {c.level}
         </p>
       </div>
     );
@@ -1152,8 +1177,8 @@ function PetTab({ app }: { app: App }) {
             title={p.move}
             onClick={() => void app.cmd('pet.choose', { petId: p.id })}
           >
+            <AtlasSprite group={`pet_${p.id}`} names={['idle_down']} size={72} testid={`pet-sprite-${p.id}`} />
             <span class="class-name">{p.name}</span>
-            <span class="class-blurb">{p.move}</span>
             <PetPips app={app} petId={p.id} points={c.petDeeds?.[p.id] ?? 0} />
             {c.petId === p.id && <span class="soon pet-with" data-testid="pet-with">✓ Đang đi cùng</span>}
           </button>

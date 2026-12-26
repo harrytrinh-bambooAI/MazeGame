@@ -3,7 +3,7 @@
 import type { TeamCardData, TeamSeatStats } from '@/party/teamCard';
 import { useEffect, useState } from 'preact/hooks';
 import { useKeyboardNav } from './hooks';
-import { Icon } from './icons';
+import { CoopIcon, Icon } from './icons';
 import './teamCard.css';
 
 const SEAT_CSS = ['#2DE2FF', '#FF7AB8', '#B8FF3C'] as const;
@@ -30,7 +30,7 @@ export function TeamCardView({ data, stats, onClose }: { data: TeamCardData; sta
     <div class="tc-back" data-testid="team-card" role="dialog" aria-label="Thẻ Đội" ref={ref}>
       <div class="tc-card">
         <div class="tc-head" aria-hidden="true">
-          👥 <span class="tc-title">Đội</span>
+          <CoopIcon size={28} /> <span class="tc-title">Đội</span>
         </div>
         <div class="tc-heroes">
           {data.heroes.map((h) => (

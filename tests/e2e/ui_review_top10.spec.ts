@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { expect, devices, test, type Browser, type Page } from '@playwright/test';
 import { ALL_TUTORIALS, waitForMaze } from './helpers';
 
@@ -144,6 +144,63 @@ for (const v of SIZES) {
       await expect.poll(() => page.evaluate(() => window.__mca!.app.store.get().tutorial), { timeout: 6000 }).toBe('skillK');
       await page.screenshot({ path: `${OUT}/after-04-the-huong-dan-${v.w}x${v.h}.png` });
       await ctx.close();
+    });
+
+    test('#6 căn cứ: tab có icon (667 chỉ icon), Xưởng khoá có hình + ➜ 🗺️, Đồng hành khoá/mở có hình pet; không cuộn', async ({ browser }) => {
+      const { ctx, page } = await phone(browser, v, { tutorialSeen: ALL_TUTORIALS, coachDone: ['*'] });
+      await create(page);
+      await page.evaluate(() => window.__mca!.app.openBase(window.__mca!.app.store.get().charId!, 'shop'));
+      for (const t of ['bag', 'shop', 'craft', 'pet', 'collection']) {
+        const tab = page.getByTestId(`base-tab-${t}`);
+        const b = (await tab.boundingBox())!;
+        expect(b.height, t).toBeGreaterThanOrEqual(44);
+        expect(b.width, t).toBeGreaterThanOrEqual(44);
+        expect(await tab.getAttribute('aria-label')).toBeTruthy();
+        await expect(tab.locator('.bt-ico')).toBeVisible();
+        const lbl = await tab.locator('.bt-lbl').isVisible();
+        expect(lbl, 'điện thoại ngang chỉ icon').toBe(false);
+      }
+      await expect(page.getByTestId('base-tab-craft').locator('.bt-lock')).toBeVisible();
+      expect((await noScroll(page)).y).toBeLessThanOrEqual(0);
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${OUT}/after-14-cua-hang-${v.w}x${v.h}.png` });
+      await page.getByTestId('base-tab-craft').tap();
+      await expect(page.getByTestId('craft-locked')).toBeVisible();
+      await expect(page.locator('[data-testid=craft-locked] .asprite:not(.ph)').first()).toBeVisible();
+      const go = page.getByTestId('craft-go-journey');
+      expect((await go.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect((await noScroll(page)).y, 'xưởng khoá không cuộn').toBeLessThanOrEqual(0);
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${OUT}/after-15-xuong-ren-${v.w}x${v.h}.png` });
+      await page.getByTestId('base-tab-pet').tap();
+      await expect(page.getByTestId('pet-locked')).toBeVisible();
+      expect((await noScroll(page)).y, 'đồng hành khoá không cuộn').toBeLessThanOrEqual(0);
+      await page.evaluate(async () => {
+        const a = window.__mca!.app;
+        await a.service.dispatch({ type: 'dev.grant', charId: a.store.get().charId!, requestId: crypto.randomUUID(), exp: 200_000 } as never);
+        a.bump();
+        await a.openBase(a.store.get().charId!, 'pet');
+      });
+      await expect(page.getByTestId('pet-fox')).toBeVisible();
+      for (const id of ['drone', 'fox', 'turtle', 'titach']) {
+        await expect(page.locator(`[data-testid=pet-${id}] .asprite:not(.ph)`)).toBeVisible();
+        expect((await page.getByTestId(`pet-${id}`).boundingBox())!.height, id).toBeGreaterThanOrEqual(44);
+      }
+      expect((await noScroll(page)).y, 'đồng hành mở không cuộn').toBeLessThanOrEqual(0);
+      await page.waitForTimeout(400);
+      await page.addStyleTag({ content: '.toasts{display:none!important}' });
+      await page.screenshot({ path: `${OUT}/after-16-pet-${v.w}x${v.h}.png` });
+      await ctx.close();
+    });
+
+    test('#10 giảm chuyển động trade/teamCard; Thẻ Đội dùng CoopIcon, không 👥', async () => {
+      const css = (f: string) => readFileSync(`src/ui/${f}`, 'utf8');
+      expect(css('trade.css')).toMatch(/prefers-reduced-motion: reduce\)[^}]*tr-spin[^}]*animation: none/);
+      expect(css('teamCard.css')).toContain('prefers-reduced-motion: reduce');
+      const tsx = css('teamCard.tsx');
+      expect(tsx).toContain('<CoopIcon');
+      expect(tsx).not.toContain('👥');
+      expect(css('victory.tsx')).toContain('👥');
     });
   });
 }

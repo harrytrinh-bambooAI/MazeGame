@@ -96,3 +96,5 @@
 /* Nút Đổi ở ô bạn trong sảnh */
 .lb-trade { margin-left: auto; width: 44px; height: 44px; min-width: 44px; padding: 0; border-radius: 12px; border: 2px solid var(--cyan); background: #1f4d66; display: inline-grid; place-items: center; cursor: pointer }
 .lb-trade:disabled { opacity: .35; border-color: var(--line); background: var(--card) }
+/* T-02: theo cả cài đặt hệ thống (không chỉ lớp .tr-rm) */
+@media (prefers-reduced-motion: reduce) { .tr-spin, .tr-result.fx .tr-result-ico { animation: none } }
