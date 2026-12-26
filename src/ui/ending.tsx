@@ -7,7 +7,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { ENDING_ART_ATLAS, endingArtName, endingDuration, endingSlides, slideAt, type EndingSlide } from '@/domain/story/ending';
 import { firstFrame, reducedMotion, useGroup } from './atlasSprite';
-import { useStore } from './hooks';
+import { CloseX } from './closeX';
+import { useKeyboardNav, useStore } from './hooks';
 import './ending.css';
 
 /** Màu nền từng vùng khi tranh chưa tải xong. */
@@ -91,6 +92,8 @@ export function EndingOverlay({ app }: { app: App }) {
   const [idx, setIdx] = useState(0);
   const skipBtn = useRef<HTMLButtonElement>(null);
   const still = !!rmSetting || reducedMotion();
+  const close = () => void (e && app.finishEnding(e.id));
+  const nav = useKeyboardNav(e ? close : undefined); // Esc / ○ = bỏ qua cảnh (UI-DLG-01)
 
   useEffect(() => {
     if (!e) return;
@@ -117,13 +120,14 @@ export function EndingOverlay({ app }: { app: App }) {
   if (!e) return null;
   const s = slides[idx];
   return (
-    <div class="ending" data-testid="ending" data-mode={e.mode} role="dialog" aria-label="Kết thúc">
+    <div ref={nav} class="ending" data-testid="ending" data-mode={e.mode} role="dialog" aria-label="Kết thúc">
       {s && <Slide key={idx} s={s} still={still} />}
       <div class="end-dots" aria-hidden="true">
         {slides.map((_, i) => (
           <i key={i} class={i <= idx ? 'on' : ''} />
         ))}
       </div>
+      <CloseX onClose={close} label="Đóng" testid="ending-close" />
       <button ref={skipBtn} class="end-skip" data-nav aria-label="Bỏ qua" data-testid="ending-skip" onClick={() => void app.finishEnding(e.id)}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M2 5l8.5 7L2 19zM10.5 5l8.5 7-8.5 7z" />

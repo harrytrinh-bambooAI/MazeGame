@@ -135,7 +135,7 @@ function CoachBody({ app }: { app: App }) {
         <span class="coach-tools">
           <ReadAloudToggle app={app} compact />
           <button type="button" class="coach-skip" data-testid="coach-skip" aria-label="Bỏ qua hướng dẫn" onClick={skip}>
-            ⏭
+            ✖
           </button>
         </span>
       </div>

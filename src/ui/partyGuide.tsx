@@ -1,5 +1,7 @@
 // Hướng dẫn chơi cùng cho trẻ: 4 bước, tranh icon trước, một câu ngắn mỗi bước. Tự hiện lần đầu mở sảnh, mở lại bằng nút ❓.
 import { useState } from 'preact/hooks';
+import { CloseX } from './closeX';
+import { useKeyboardNav } from './hooks';
 import { CoopIcon } from './icons';
 
 const SEEN_KEY = 'mca.partyGuide.seen';
@@ -40,9 +42,11 @@ export function PartyGuide({ onClose }: { onClose: () => void }) {
     markPartyGuideSeen();
     onClose();
   };
+  const nav = useKeyboardNav(done); // Esc / ○ = bỏ qua (UI-DLG-01)
   return (
-    <div class="pg-back" data-testid="party-guide" role="dialog" aria-label="Hướng dẫn chơi cùng">
+    <div ref={nav} class="pg-back" data-testid="party-guide" role="dialog" aria-label="Hướng dẫn chơi cùng">
       <div class="pg-card">
+        <CloseX onClose={done} label="Bỏ qua" testid="party-guide-skip" />
         <div class="pg-art" role="img" aria-label={st.label}>
           {st.icons.map((ic, k) => (
             <span key={k} class={`pg-ic${ic.length > 2 && /^\d+$/.test(ic) ? ' num' : ''}`}>
@@ -59,9 +63,6 @@ export function PartyGuide({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         <div class="pg-nav">
-          <button class="lb-btn small" data-testid="party-guide-skip" onClick={done} aria-label="Bỏ qua">
-            ✖
-          </button>
           <button class="lb-btn small" data-testid="party-guide-back" disabled={i === 0} onClick={() => setI(i - 1)} aria-label="Trước">
             ◀
           </button>

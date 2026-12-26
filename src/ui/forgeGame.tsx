@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { haptic } from '@/app/haptics';
 import { beatExpired, beatTimes, isSparkling, judgeTap, type BeatResult } from '@/domain/forge';
+import { CloseX } from './closeX';
+import { useKeyboardNav } from './hooks';
 import { Icon } from './icons';
 import { reducedMotion } from './atlasSprite';
 import './forgeGame.css';
@@ -112,13 +114,12 @@ export function ForgeGame({ app, item, onClose }: { app: App; item: ForgeItem; o
   const inWin = !!bt && Math.abs(t - bt.target) <= cfg.windowMs;
   const R = RING_NEAR + (1 - p) * 34;
   const state = done ? 'done' : t < 0 ? 'ready' : 'play';
+  const nav = useKeyboardNav(onClose); // Esc / ○ = bỏ qua rèn (UI-DLG-01)
 
   return (
-    <div class={`forge-overlay ${calm ? 'calm' : ''}`} data-testid="forge-game" data-state={state} data-beat={i} data-ring={ringOn ? '1' : '0'} data-window={inWin ? '1' : '0'} data-results={results.join(',')} data-sparkle={sparkle ? '1' : '0'}>
+    <div ref={nav} class={`forge-overlay ${calm ? 'calm' : ''}`} data-testid="forge-game" data-state={state} data-beat={i} data-ring={ringOn ? '1' : '0'} data-window={inWin ? '1' : '0'} data-results={results.join(',')} data-sparkle={sparkle ? '1' : '0'}>
       <div class="forge-card">
-        <button class="btn forge-skip" data-nav data-testid="forge-skip" aria-label="Bỏ qua" onClick={onClose}>
-          ⏭
-        </button>
+        <CloseX onClose={onClose} label="Bỏ qua" testid="forge-skip" />
         <div class="forge-left">
           <div class={`forge-item ${done && sparkle ? 'shiny' : ''}`}>
             <Icon atlas="icons_items" frame={item.icon} size={72} />

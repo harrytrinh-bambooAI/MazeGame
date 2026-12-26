@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- ✖ Thêm nút [X] cho hướng dẫn chơi cùng, Lò Rèn, cảnh kết, bước học chơi, nhắc nghỉ (Esc/○ cũng tắt) (Brian, K-85).
+- 🧥 Tự mặc đồ trong rương đồ: bật công tắc thì lên cấp, vào game, bật công tắc, nhận đồ đổi, ra khỏi ván đều tự mặc món tốt hơn trong balo.
 - 🚀 Chơi qua Internet bớt trễ: máy của bé tự đoán bước đi của mình (bấm là thấy đi, ~33 ms thay vì ~330 ms ở bộ thử), không xuyên tường, dừng lại khớp máy chủ phòng; sóng chập chờn thì hình bạn bè đi tiếp mượt thay vì đứng rồi giật (Will, K-82).
 - 👾 Chơi chung đông quái hơn theo số bạn: 2 bé ×2, 3 bé ×3 số quái và tốc độ quái hồi; máu quái ×2/×3, đòn quái ×1,3/×1,5; boss máu ×3/×4,5; trần 140/180 quái mỗi màn để máy không giật; chơi một mình không đổi (Sven, K-75).
 - ✖ Mọi hộp thoại chính có nút [X] góc trên (cuối màn, Tạm dừng, hướng dẫn, cốt truyện, Hành trình, Balo, đua, chọn quà boss, ID/PIN, bàn phím mã sảnh…); hộp thoại cuối màn bấm là hiện ⏳ + khoá nút, lỗi thì báo, kẹt quá 8 s thì báo và mở lại nút; menu Tạm dừng có nút 🔄 Tải lại (Hank, K-78).
