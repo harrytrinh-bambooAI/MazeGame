@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🔁 Đổi đồ: rớt mạng lâu, phòng đóng rồi hai bạn vào phòng mới thì giao dịch dở không còn treo, vàng và món được trả lại đủ cho cả hai.
 - 🔄 Cập nhật bản mới an toàn hơn: nút 🔄 không hiện ở sảnh chơi cùng, nút "Cập nhật" trong Cài đặt khoá khi đang tạm dừng giữa ván; bản mới giữ lại hình và giọng đã tải để chơi không cần mạng
 - 🔄 Cập nhật bản mới không cần cài lại: có bản mới thì hiện nút 🔄 ở màn chính/Hành trình (không chen giữa ván), bấm là chạy bản mới, tiến trình giữ nguyên; Cài đặt có số phiên bản và nút "Kiểm tra cập nhật".
 - 🎨 Thêm icon riêng cho 3 chiêu nhập môn (Khiên Sao, Tên Xuyên Lá, Tia Lửa) và 8 icon đòn J theo vũ khí; nút K ở cấp 3 hết hiện chữ trơn (Dom).
