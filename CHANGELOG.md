@@ -3,6 +3,9 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.5.0] · 2026-12-26
+- 🛡️ Bộ kiểm phát hành chặn đúng tên miền quảng cáo (doubleclick.net), không báo nhầm tên sự kiện nhấp đúp của thư viện giao diện.
 - 🩹 Chủ phòng ẩn app quá lâu: cả đội lại thấy đúng lý do "chủ phòng đã nghỉ" (lỗi do phần ping mới, Will K-88).
 - 👑 Chơi chung xong màn: đội trưởng bấm Chơi tiếp là cả đội cùng sang màn mới (giữ phòng); bé nào chưa mở vùng/chưa đủ cấp thì hiện 🔒 trên ảnh bé đó và nút mờ, vẫn Chơi lại / Về làng cả đội được; các bạn khác thấy 👑⏳ chờ đội trưởng (Hank, K-79).
 - 🚀 Chơi qua Internet mượt hơn nữa: vừa chạy vừa đánh không còn bị trượt lùi, bạn dùng chiêu lướt không còn vọt xuyên tường, vùng chậm của boss/sàn kéo không còn giật về, mất sóng lâu thì đứng chờ thay vì chạy lạc (Will, K-87).

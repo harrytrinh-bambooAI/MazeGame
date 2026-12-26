@@ -33,7 +33,7 @@ else {
   for (const i of mf.icons ?? []) if (!existsSync(join(DIST, i.src))) problems.push(`Manifest trỏ tới icon không có: ${i.src}`);
 
   // Không được có URL bên ngoài tải tài nguyên (font/CDN/analytics): game chạy hoàn toàn offline, không gửi gì đi.
-  const BAD = /(fonts\.googleapis|fonts\.gstatic|googletagmanager|google-analytics|cdn\.jsdelivr|unpkg\.com|cdnjs\.|sentry\.io|facebook\.net|doubleclick)/i;
+  const BAD = /(fonts\.googleapis|fonts\.gstatic|googletagmanager|google-analytics|cdn\.jsdelivr|unpkg\.com|cdnjs\.|sentry\.io|facebook\.net|doubleclick\.net)/i;
   let total = 0;
   const files = walk(DIST);
   for (const f of files) {
