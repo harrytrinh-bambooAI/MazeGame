@@ -12,6 +12,7 @@ import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
 import { mapSpecials, paintMapPixels } from '../view/minimapPixels';
+import { npcMapIcons } from '../view/npcIcons';
 import { quickObjective, raceKindOf } from '@/domain/race';
 import { goalIcons, questChips, questSummary } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
@@ -566,7 +567,8 @@ export class HudScene extends Phaser.Scene {
     const dot = this.add.circle(0, 0, Math.max(5, scale * 0.6), 0xffffff).setStrokeStyle(3, 0x14122b);
     const title = this.text(cx, y - 34, 20, '#2DE2FF', true).setOrigin(0.5).setText('BẢN ĐỒ');
     const close = this.text(cx, Math.min(H - this.ins.b - 14, y + mh + 26), 15, '#C9C6E0').setOrigin(0.5).setText(this.touchOn ? 'Chạm để đóng · trò chơi đang dừng' : 'M / Esc / chạm để đóng · trò chơi đang dừng');
-    const layer = this.add.container(0, 0, [dim, frame, tiles, goal, dot, title, close]).setDepth(1000);
+    const npcIcons = npcMapIcons(this.maze.world.npcs, this.maze.world.content.npcs).map((n) => this.text(x + (n.tx + 0.5) * scale, y + (n.ty + 0.5) * scale, Math.max(14, scale * 2.2)).setOrigin(0.5).setText(n.icon)); // IN-26
+    const layer = this.add.container(0, 0, [dim, frame, tiles, ...npcIcons, goal, dot, title, close]).setDepth(1000);
     this.bigMap = { layer, img, dot, goal, scale };
     this.maze.mapCloser = () => this.toggleMap(false);
     this.maze.setMapPause(true);
@@ -738,6 +740,7 @@ export class HudScene extends Phaser.Scene {
     this.mini = { tex, key, img, bg, data: tex.context.createImageData(gw, gh), scale, version: -1, dot, flash, drawn: 0 };
     // US-MAZE-05: icon bản đồ ở góc (cả khung bản đồ nhỏ ≥ 44 px là nút mở).
     this.icon(x + 4, y + 4, 'map', 16, 'icons_ui').setAlpha(0.9); // ICON-01 #16
+    for (const n of npcMapIcons(w.npcs, w.content.npcs)) this.text(x + (n.tx + 0.5) * scale, y + (n.ty + 0.5) * scale, Math.max(10, scale * 2.4)).setOrigin(0.5).setText(n.icon); // IN-26
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => tex.destroy());
   }
 

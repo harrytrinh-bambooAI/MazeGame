@@ -962,6 +962,27 @@ kbd {
   margin: 2px 0 0;
 }
 
+/* IN-15: thẻ sưu tập đều chữ — tên 2 dòng, điểm cộng một dòng, gợi ý cắt gọn (đủ chữ ở title) */
+.collect b {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.15;
+  min-height: 2.3em;
+  text-align: center;
+}
+.collect .collect-bonus {
+  white-space: nowrap;
+}
+.collect small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.15;
+}
+
 /* Nút làm mới cửa hàng (IN-19) */
 .shop-refresh {
   flex: none;
@@ -1040,6 +1061,40 @@ kbd {
 .collect small {
   color: var(--muted);
   font-size: 0.75em;
+}
+.collect-bonus {
+  font-style: normal;
+  font-size: 0.78em;
+  font-weight: 700;
+  color: var(--muted);
+}
+.collect.owned .collect-bonus {
+  color: var(--gold);
+}
+.collect.owned {
+  background: #262a58;
+}
+.coll-sum {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0;
+  font-size: 0.85em;
+  color: var(--gold);
+  font-weight: 700;
+}
+.coll-prog {
+  flex: 0 0 90px;
+  height: 8px;
+  border-radius: 4px;
+  background: #0f1230;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.coll-prog i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
 }
 .account-title { color: var(--gold); font-weight: 800; }
 
@@ -2947,6 +3002,14 @@ body.touch-on .toasts {
   .collection-phone .collect b {
     font-size: 0.78em;
     line-height: 1.15;
+  }
+  .collection-phone .collect-bonus {
+    font-size: 0.72em;
+    line-height: 1.15;
+  }
+  .collection-phone .coll-sum {
+    margin: 0;
+    flex: none;
   }
   .collection-phone .collect small {
     font-size: 0.72em;

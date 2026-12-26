@@ -64,3 +64,37 @@ for (const { w, h } of SIZES) {
     });
   });
 }
+
+for (const { w, h } of SIZES) {
+  test.describe(`IN-26 ${w}x${h}`, () => {
+    test.use({ viewport: { width: w, height: h } });
+    test('icon chức năng NPC ở làng, bản đồ nhỏ và bản đồ lớn', async ({ page }) => {
+      await newGameByKeyboard(page, 'Lang');
+      await app(page, `const id = app.store.get().charId; await app.cmd('dev.grant', { exp: 3000, flags: ['boss:moss_bear'] }); await app.enterVillage(id);`);
+      await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'village');
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: `test-results-in1820/map-village-${w}x${h}.png` });
+      await page.evaluate(() => (window.__mca!.maze() as unknown as { scene: { get(k: string): { toggleMap(on: boolean): void } } }).scene.get('Hud').toggleMap(true));
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `test-results-in1820/map-big-${w}x${h}.png` });
+    });
+  });
+}
+
+for (const { w, h } of SIZES) {
+  test.describe(`IN-15 ${w}x${h}`, () => {
+    test.use({ viewport: { width: w, height: h } });
+    test('rà chữ các màn chính', async ({ page }) => {
+      await newGameByKeyboard(page, 'Bo');
+      await app(page, `const id = app.store.get().charId; await app.cmd('dev.grant', { exp: 200000 }); globalThis.__id = id;`);
+      for (const tab of ['bag', 'shop', 'craft', 'pet', 'collection']) {
+        await app(page, `await app.openBase(globalThis.__id, '${tab}');`);
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `test-results-in1820/rv-${tab}-${w}x${h}.png` });
+      }
+      await app(page, `app.openSettings?.()`);
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `test-results-in1820/rv-settings-${w}x${h}.png` });
+    });
+  });
+}

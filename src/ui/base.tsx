@@ -10,6 +10,7 @@ import { KEEP_REASON_TEXT, previewAutosell, protection } from '@/domain/autosell
 import type { CraftResult } from '@/domain/commands/craftCommands';
 import { recipesFor, recipeStatus, WORKSHOP_FLAG, type RecipeStatus } from '@/domain/craft/craft';
 import { BAG_GROUPS, bagCounts, isRecommended, querySales, queryEquipment, queryStacks, type EquipmentFilter } from '@/domain/inventory/query';
+import { SetBenefits } from './setBenefits';
 import { characterStats, equipmentBonuses, equippedItems, shieldLocked } from '@/domain/items/equipment';
 import { unlockedSet, unlockLevel, unlockReady } from '@/domain/character/skills';
 import { bookFits, ownsVariant, packSkills, PAGE_KEY, runeKey, runeOf, tierOf, usesVariant, variantOfSkill } from '@/domain/character/skillBooks';
@@ -279,6 +280,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         stats={stats}
         power={powerOfStats(stats)}
         setPieces={best > 0 ? `⭐ ${best}/6` : ''}
+        setInfo={bonuses.sets}
         onWorn={(it) => (setGroup('equipment'), pick(it.id), setFilter({ ...filter, slot: undefined }))}
         onEmpty={(slot) => (setGroup('equipment'), pick(null), setFilter({ ...filter, slot: filter.slot === slot ? undefined : slot }))}
       />
@@ -314,6 +316,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
                     <Sparkle on={it.sparkle}>
                       <Icon atlas="icons_items" frame={itemIconFrame(app.content, it)} size={34} />
                     </Sparkle>
+                    <i class="lv" aria-hidden="true" data-testid="bag-item-lv">{it.level}</i>
                     {isRecommended(app.content, view, it) && <i class="up" aria-hidden="true">▲</i>}
                     {it.level > c.level && <i class="lk" aria-hidden="true"><Icon atlas="icons_ui" frame="lock" size={14} /></i>}
                   </button>
@@ -369,6 +372,7 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
   const c = view.character;
   const [group, setGroup] = useState<string>('equipment');
   const [filter, setFilter] = useState<EquipmentFilter>({ sort: 'newest' });
+  const sortNow = SORTS.find((x) => x.id === filter.sort) ?? SORTS[0]!;
   const [limit, setLimit] = useState(PAGE);
   const [selId, setSelId] = useState<string | null>(null);
   const compact = useCompact();
@@ -455,14 +459,7 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
             <small> · {ps.on ? 'đang bật' : ps.need}</small>
           </div>
         ))}
-        {bonuses.sets.filter((s) => s.pieces > 0).map((s) => (
-          <div key={s.setId} class="set-status">
-            <b>{s.name}</b> · {s.pieces}/6 món · ×{s.multiplier.toFixed(2)}
-            {s.active.map((a) => (
-              <small key={a}> · mốc {a} đang bật</small>
-            ))}
-          </div>
-        ))}
+        <SetBenefits app={app} sets={bonuses.sets} />
       </section>}
 
       {(!compact || group !== 'worn') && <section class="col list-col">
@@ -485,12 +482,9 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
                   <option key={s.id} value={s.id}>{s.name}</option>
                 ))}
               </select>
-              <select data-nav value={filter.sort} onChange={(e) => setFilter({ ...filter, sort: (e.target as HTMLSelectElement).value as EquipmentFilter['sort'] })}>
-                <option value="newest">{land ? 'Mới' : 'Mới nhất'}</option>
-                <option value="rarity">{land ? 'Hiếm' : 'Độ hiếm'}</option>
-                <option value="level">Cấp</option>
-                <option value="name">Tên</option>
-              </select>
+              <button class="chip" data-nav data-testid="bag-sort" aria-label={`Sắp xếp: ${sortNow.name}`} title={sortNow.name} onClick={() => setFilter({ ...filter, sort: SORTS[(SORTS.indexOf(sortNow) + 1) % SORTS.length]!.id })}>
+                {sortNow.icon === 'gem' ? <Icon atlas="icons_ui" frame="gem" size={18} /> : sortNow.icon} {land ? '' : sortNow.name}
+              </button>
               <button class={`chip ${filter.recommended ? 'selected' : ''}`} data-nav onClick={() => setFilter({ ...filter, recommended: !filter.recommended || undefined })}>
                 Gợi ý
               </button>

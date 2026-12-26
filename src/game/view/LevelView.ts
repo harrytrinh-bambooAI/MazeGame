@@ -9,6 +9,7 @@ import { CART_BAR, cartBar } from './swampMechs';
 import { DEPTH, FONT, RES } from '../config';
 import { towerSegments, type TowerSegment } from '@/domain/story/progress';
 import { npcCoreLook, NPC_CORE } from './npcCore';
+import { npcIcon } from './npcIcons';
 import { knightNpcShapes, questMarkerBob, questMarkerLook, QUEST_MARKER_BOB } from './gearProps';
 import { paintShapes } from './gearPaint';
 
@@ -153,7 +154,7 @@ export class LevelView {
       }
       // Tên + nhãn đọc từ npcs.json (đổi tên trong file cấu hình, không sửa code).
       const def = this.world.content.npcs.get(n.npcId ?? '');
-      const npcLabel = def ? (def.label ? `${def.name} · ${def.label}` : def.name) : '';
+      const npcLabel = def ? `${npcIcon(def)} ${def.label ? `${def.name} · ${def.label}` : def.name}`.trim() : '';
       if (n.npcId === 'pedestal' && frameSource(this.scene, this.tileGroup, 'pedestal')) {
         this.img(p.x, p.y, 'pedestal').setDepth(DEPTH.actors + p.y);
         this.label(p.x, p.y - 50, npcLabel, '#C08BFF');
