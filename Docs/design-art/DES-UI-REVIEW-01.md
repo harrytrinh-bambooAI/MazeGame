@@ -1,5 +1,5 @@
 # DES-UI-REVIEW-01 · Soát toàn bộ màn hình theo luật giao diện cho trẻ
-Phiên bản: v1.00 · 2026-12-26 · (Designer) Dom · thẻ K-251226-26 · nguồn: Harry 26/12 "review lại một loạt tất cả màn hình" (DECISIONS UI-01); CLAUDE.md dự án (luật cứng giao diện); MEMORY "anh hùng ngầu, không dễ thương"
+Phiên bản: v1.01 · 2026-12-26 · (Designer) Dom · thẻ K-251226-26, K-251226-34 · nguồn: Harry 26/12 "review lại một loạt tất cả màn hình" (DECISIONS UI-01); CLAUDE.md dự án (luật cứng giao diện); MEMORY "anh hùng ngầu, không dễ thương"
 
 Bản soát: nhánh `fix/0.4.1`, HEAD `fea1ae5` (= bản trên me-cung-anh-sang.vercel.app) **cộng phần Mason đang sửa dở ở góc phụ huynh** (giọng offline, `parentCorner.tsx` + `parentVoice.css` chưa commit, chụp 26/12 ~03:20). Chụp bằng Playwright headless, cảm ứng, `deviceScaleFactor 1`, vùng an toàn thử `__mcaSafeArea(0, 47, 21, 47)` (tai thỏ + thanh home iPhone ngang), dev :5295 + relay cục bộ :5296, font thật (Baloo 2 + Be Vietnam Pro). Ảnh: `Docs/design-art/ui-review-01/<số>-<màn>-<667x375|932x430>.png`. Máy đo kèm (script `/tmp/domk26/shoot.mjs`, không vào repo): nút < 44 px, nút ra ngoài vùng an toàn, phần tử cuộn dọc, chữ trong nút > 18 ký tự.
 
@@ -110,6 +110,37 @@ Máy đo tổng: 0 nút < 44 px ở mọi màn đã chụp (kết quả tốt); 
 | R19-2 | L1 | "Khó ×1,25", "Rất khó ×1,5" — hệ số là chữ số người lớn | Vừa | 💀 / 💀💀 / 💀💀💀 |
 | R19-3 | L8 | Chip chơi cùng và 🏁 đua nhỏ, cùng hàng với độ khó, không có nhãn | Vừa | Hàng dưới cùng: 2 nút to "Chơi cùng" (CoopIcon) và "Đua" (🏁) |
 
+#### 19 · Spec bàn giao R19-1 + R19-2 (v1.01, top 10 #7, thẻ K-251226-34)
+Mockup (DOM thật của game + CSS đề xuất tiêm vào, font thật, `deviceScaleFactor 2`, vùng an toàn như §đầu): `ui-review-01/mock-19-hanh-trinh-667x375.png`, `…-932x430.png`. Bảng 6 ảnh: `ui-review-01/regions-6-thumb.png`. Đo trong mockup: thẻ 270×84 (667) và 363×84 (932); khung `.journeys` 294 = 294 (không cuộn); không nút < 44 px; trang không cuộn dọc ở cả 2 cỡ.
+
+**Ảnh vùng** (`public/ui/regions/<regionId>.webp`, 288×192 = 3:2, hiển thị 96×64 CSS → nét ở dpr 3; mỗi ảnh 5–14 KB, ≤ 40 KB). Nguồn: chụp chính game (Playwright headless :5350, `?res=2`, 960×540, ẩn sương mù + HudScene + DOM), cắt 540×360 rồi thu nhỏ LANCZOS, WebP q90. Không vẽ mới, không lấy hình ngoài.
+| regionId | Tên | Viền ảnh `--region` (= `gateColor` trong regions.json) | Cảnh |
+|---|---|---|---|
+| village | Làng Đom Đóm | #7FE0C2 | Đèn Trụ + NPC |
+| forest | Rừng Đom Đóm | #9BFF3C | hành lang cỏ, anh hùng + quái |
+| crystal_mine | Mỏ Pha Lê | #2DE2FF | tường tinh thể, đường ray, máy khoan |
+| mist_swamp | Đầm Lầy Sương | #FF6FB5 | sàn gỗ, nước đầm |
+| gear_citadel | Thành Cổ Bánh Răng | #D08A4E | bàn đẩy bánh răng, tấm thép |
+| sun_moon_castle | Lâu Đài Nhật Nguyệt | #FFD23F | tường trắng, nền sao, rương vàng |
+
+**Thẻ màn** (`.journey-go .card-btn`, giữ cả thẻ là một nút; thứ tự trái → phải):
+| Phần | Spec | Nguồn / lý do |
+|---|---|---|
+| Ảnh `span.jcard-thumb` (`aria-hidden`) | 96×64, `border-radius 10px`, viền 2 px `var(--region)`, bóng mờ cùng màu 8 px, `background: center/cover url(/ui/regions/${region.id}.webp)`; ảnh nền CSS → không chặn tải, thiếu ảnh vẫn còn nền `#0b0d22` | L1 icon/hình trước chữ; màu vùng đã dùng cho chip vùng |
+| Huy hiệu loại `i.jcard-type` | tròn 30 px, góc dưới-trái ảnh lệch −4 px, nền `--bg`, viền 2 px `--cyan` (boss: `--gold`), emoji 17 px: **⏯** Tiếp tục (`journey-resume`) · **🌀** Mê cung mới (`journey-maze`) · **🚪** Lối Vào (`journey-tutorial`) · **👑** Boss (`journey-boss`). Nếu sau này Đua/Nhanh dùng cùng thẻ: **🏁** Đua · **⏱** Nhanh | R19-1; emoji sẵn có, không tốn ảnh |
+| Tiêu đề `b` | 1 dòng, 17 px, `nowrap + ellipsis`: "Tiếp tục" · "Mê cung mới" · "Lối Vào" · tên boss ("Gấu Rêu", bỏ chữ "Boss" vì đã có 👑) | L2 chữ ngắn; ở 667 "Boss Gấu Rêu" bị cắt |
+| Dòng phụ `small` | 1 dòng `ellipsis`: Tiếp tục "💾 Chỗ an toàn" · Mê cung mới "⭐ 1–10" (màu `--gold`, giữ `data-testid="journey-level-hint"`; khi `hint.below` thêm "· hơi khó") · Lối Vào "🎓 Làm quen" · Boss: khoá "🔒 <tên nhiệm vụ thiếu>", đủ cấp "Mở <vùng kế>", đã hạ "✓ Săn đồ", chưa đủ cấp "⭐ <bossLevel>+". Bỏ "Bố cục ngẫu nhiên · 1–2 nhiệm vụ phụ · blurb" (đưa vào `title`/🔊) | L2; câu dài chuyển sang đọc to |
+| Nút đi `.go` | chỉ "▶" 22 px, `flex: 0 0 auto`; `.grow { min-width: 0 }` (thiếu dòng này chữ đẩy ▶ ra ngoài thẻ) | L1; lỗi tràn thấy khi dựng mockup |
+| Thẻ khoá (boss `disabled`) | ảnh `grayscale(1) brightness(.6)` + 🔒 24 px giữa ảnh; huy hiệu xám | thấy ngay "chưa vào được" không cần đọc |
+| Padding | `6px 12px 6px 6px`, `gap 10px`; cao thẻ 84 px (cả 2 cỡ) | vừa 2 hàng × 2 cột không cuộn |
+
+**Accessible name (selector cho Dev/Tester, giữ testid cũ):** `journey-resume` "Tiếp tục mê cung đang dở" · `journey-maze` "Mê cung mới · <vùng> · gợi ý cấp <a–b>" · `journey-tutorial` "Lối Vào · màn làm quen" · `journey-boss` "Boss <tên> · <trạng thái>" (đặt `aria-label` trên nút vì chữ hiển thị đã rút gọn).
+
+**Độ khó (R19-2, DQ-UI-03 mặc định Có):** chip hiện `💀` / `💀💀` / `💀💀💀` trong `span.sk aria-hidden`, cỡ 18 px, `letter-spacing −2px`, `min-width 56px`; kiểu "sọ robot" bằng lọc màu: `filter: grayscale(1) brightness(1.15) drop-shadow(0 0 3px var(--cyan))`, chip chọn thêm một lớp phát sáng cyan (không đỏ, không máu). Chữ + hệ số thưởng chuyển vào `aria-label`/`title`: "Trung bình" · "Khó · thưởng ×1,25" · "Rất khó · thưởng ×1,5". Testid mới: `journey-diff-normal|hard|very_hard`. Nhãn "🔒 Rất khó: hạ Rồng trước" ở thẻ boss đổi thành "🔒 💀💀💀" + `title` giữ câu dài.
+
+**Trạng thái:** có ảnh (6 vùng) · thiếu tệp ảnh → nền tối + viền màu vùng (vẫn có huy hiệu) · vùng mới thêm sau → cần ảnh mới cùng quy cách (DQ nếu chưa có) · không có mê cung dở → ẩn thẻ Tiếp tục (như hiện nay) · thẻ khoá như trên · giảm chuyển động: không có chuyển động mới.
+Ngoài phạm vi thẻ này: R19-3 (hàng nút Chơi cùng / Đua), sọ robot vẽ riêng (SVG) nếu owner muốn thay emoji.
+
 ### 20–21 · Hội thoại, Trạm vùng
 | R20-1 | L2 | Hội thoại là chữ (bình thường cho cốt truyện) nhưng không tự đọc | Vừa | Tự đọc khi bật đọc to (đã có 🔊), thêm chân dung NPC bên trái |
 | R21-1 | L2 | Trạm vùng: danh sách nhiệm vụ toàn chữ ("Mái nấm cho người đi đường") | Vừa | Icon nhiệm vụ + phần thưởng icon; tên chữ 1 dòng |
@@ -164,4 +195,5 @@ Chi tiết và thiết kế lại ở **DES-NET-01** (vấn đề N1–N6). Tóm
 - Giả định TẠM: nút DEBUG là bản dev, không tính lỗi; góc phụ huynh soát ở trạng thái Mason đang sửa (có thể đổi trước khi gộp). Độ tin cậy chung: trung bình-cao cho lỗi đo bằng máy và nhìn ảnh; mức Cao/Vừa là phán đoán thiết kế.
 
 ## Lịch sử
+- v1.01 · 2026-12-26 · §19 thêm spec bàn giao R19-1/R19-2: 6 ảnh vùng `public/ui/regions/*.webp` (chụp từ game), huy hiệu loại màn, chữ 1 dòng, độ khó 💀 kiểu robot, accessible name, trạng thái; mockup 667/932 + bảng 6 ảnh · (Designer) Dom · K-251226-34
 - v1.00 · 2026-12-26 · Tạo mới: danh sách 30+ màn, ảnh 2 cỡ, lỗi theo 8 luật cho từng màn + 9 lỗi xuyên màn, top 10, 5 DQ · (Designer) Dom · K-251226-26
