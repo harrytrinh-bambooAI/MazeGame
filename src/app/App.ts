@@ -285,6 +285,20 @@ export class App {
       if (this.coach.active && !['playing', 'paused', 'bag', 'settings'].includes(s.screen)) this.coach.stop();
     });
     this.bus.on('startLevel', () => this.coach.stop());
+    // EQ-AUTO-04: vào nhân vật / bật công tắc / ra khỏi ván → quét balo tự mặc.
+    let swChar = this.store.get().charId;
+    let swOn = this.store.get().settings.autoEquip;
+    let swScreen = this.store.get().screen;
+    this.store.subscribe((s) => {
+      const left = swScreen === 'playing' && s.screen !== 'playing' && s.screen !== 'paused' && s.screen !== 'bag';
+      const changed = s.charId !== swChar && !!s.charId;
+      const turnedOn = s.settings.autoEquip && !swOn;
+      swChar = s.charId;
+      swOn = s.settings.autoEquip;
+      swScreen = s.screen;
+      if (left || changed || turnedOn) setTimeout(() => this.autoSweep(), 400);
+    });
+    if (swChar) setTimeout(() => this.autoSweep(), 1500); // mở game với nhân vật đã lưu
     service.onEvent((e) => {
       if (e.type === 'domain') {
         const { type, ...rest } = e.event;
@@ -296,6 +310,7 @@ export class App {
         const to = Number(e.event['to']);
         this.toast(`Lên cấp ${to}!`, 'level');
         this.bus.emit('levelUp', { level: to });
+        setTimeout(() => this.autoSweep(), 300); // EQ-AUTO-04: lên cấp → món đủ cấp trong balo tự mặc
         if (to >= 10) setTimeout(() => this.tutorial('pet'), 1500);
       }
       if (e.type === 'domain' && e.event.type === 'character.unlock' && String(e.event['unlock']).startsWith('pack_')) {
@@ -324,6 +339,28 @@ export class App {
 
   /** 🧥 Nút "Mặc đồ tốt nhất" trong Balo (EQ-AUTO-03): mặc mọi món OWNED trong balo theo đúng luật EQ-AUTO-01. Trả số món đã mặc. */
   async equipBest(): Promise<number> {
+    const n = await this.equipSweep();
+    if (!n) this.toast('🧥 ✔', 'info');
+    this.bump();
+    return n;
+  }
+
+  private sweeping = false;
+  /**
+   * EQ-AUTO-04: công tắc Tự mặc đồ bật → quét balo, mặc món tốt hơn (im lặng, chỉ toast từng món đã mặc) khi: lên cấp, vào nhân vật / mở game,
+   * bật công tắc, nhận đồ từ đổi đồ (hook dispatch), ra khỏi ván. Chưa xong bước Mặc của coach (EQ-AUTO-02) thì chưa mặc.
+   */
+  autoSweep() {
+    if (this.sweeping || !this.store.get().charId || !this.store.get().settings.autoEquip || this.autoEquipPaused()) return;
+    this.sweeping = true;
+    void this.equipSweep()
+      .then((n) => n && this.bump())
+      .catch(() => {})
+      .finally(() => (this.sweeping = false));
+  }
+
+  /** Quét balo: mặc mọi món OWNED chưa mặc mà hợp + tốt hơn hẳn (`item.equip` thường). Trả số món đã mặc. */
+  private async equipSweep(): Promise<number> {
     const charId = this.store.get().charId;
     if (!charId) return 0;
     const svc = this.service;
@@ -340,8 +377,6 @@ export class App {
         this.toast(`🧥 ${itemName(this.content, it)}`, 'reward', { templateId: it.templateId, slot: it.slot });
       }
     }
-    if (!n) this.toast('🧥 ✔', 'info');
-    this.bump();
     return n;
   }
 
