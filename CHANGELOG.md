@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🔍 Soát kỹ thuật phần giảm lag (Ben): không có lỗi nặng, 3 lỗi vừa đang sửa (Ben, K-86).
 - ✖ Thêm nút [X] cho hướng dẫn chơi cùng, Lò Rèn, cảnh kết, bước học chơi, nhắc nghỉ (Esc/○ cũng tắt) (Brian, K-85).
 - 🧥 Tự mặc đồ trong rương đồ: bật công tắc thì lên cấp, vào game, bật công tắc, nhận đồ đổi, ra khỏi ván đều tự mặc món tốt hơn trong balo.
 - 🚀 Chơi qua Internet bớt trễ: máy của bé tự đoán bước đi của mình (bấm là thấy đi, ~33 ms thay vì ~330 ms ở bộ thử), không xuyên tường, dừng lại khớp máy chủ phòng; sóng chập chờn thì hình bạn bè đi tiếp mượt thay vì đứng rồi giật (Will, K-82).
