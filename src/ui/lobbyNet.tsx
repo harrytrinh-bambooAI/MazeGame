@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { speech } from '@/app/speech';
-import type { NetChoice, NetState, RelayKind } from '@/net/session';
+import { LAN_ENABLED, type NetChoice, type NetState, type RelayKind } from '@/net/session';
 import { useKeyboardNav, useStore } from './hooks';
 import { CoopIcon, Icon } from './icons';
 import { PartyGuide, partyGuideSeen } from './partyGuide';
 import { SpeakButton, useAutoRead } from './readAloud';
 import './lobbyNet.css';
 
-export const INTRO_SPEECH = 'Chơi ở nhà, hay với bạn ở xa?';
+export const INTRO_SPEECH = LAN_ENABLED ? 'Chơi ở nhà, hay với bạn ở xa?' : 'Chơi với bạn ở xa?';
 
 export const KIND_NAME: Record<RelayKind, string> = { lan: 'Ở nhà', internet: 'Qua Internet' };
 export const KIND_ICON: Record<RelayKind, string> = { lan: '🏠', internet: '🌐' };
@@ -146,8 +146,8 @@ export function NetChooser({ app, choices, probing, last, saved, onPick, onRetry
   const by = (k: RelayKind) => choices.find((c) => c.kind === k)!;
   const lan = by('lan');
   const net = by('internet');
-  const lanOk = lan.state === 'ok' && !probing;
-  const none = !probing && lan.state !== 'ok' && net.state !== 'ok';
+  const lanOk = LAN_ENABLED && lan.state === 'ok' && !probing;
+  const none = !probing && (!LAN_ENABLED || lan.state !== 'ok') && net.state !== 'ok';
   // Đang đo ping (≤ 1,5 s) thì chưa focus thẻ nào: tránh nhảy focus khi có kết quả.
   const focusKind: RelayKind | null = probing ? null : last && by(last).state === 'ok' ? last : lanOk ? 'lan' : net.state === 'ok' ? 'internet' : null;
   const autoEl = useRef<HTMLElement | null>(null);
@@ -190,10 +190,10 @@ export function NetChooser({ app, choices, probing, last, saved, onPick, onRetry
         </button>
       </div>
       <div class="nc-cards">
-        <Card kind="lan" c={lan} probing={probing} calm={calm} focus={focusKind === 'lan'} shake={shaken === 'lan'} onPick={() => pick('lan')} />
+        {LAN_ENABLED && <Card kind="lan" c={lan} probing={probing} calm={calm} focus={focusKind === 'lan'} shake={shaken === 'lan'} onPick={() => pick('lan')} />}
         <Card kind="internet" c={net} probing={false} calm={calm} focus={focusKind === 'internet'} shake={shaken === 'internet'} onPick={() => pick('internet')} />
       </div>
-      {lan.state === 'noserver' && !probing && (
+      {LAN_ENABLED && lan.state === 'noserver' && !probing && (
         <p class="nc-parent" data-testid="net-parent-note">
           Bố mẹ: bật máy chủ ở nhà (npm run lan)
         </p>

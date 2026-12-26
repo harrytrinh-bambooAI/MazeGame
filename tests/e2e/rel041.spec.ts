@@ -116,10 +116,10 @@ for (const { w, h } of SIZES) {
       const region = await app<string | null>(page, 'return app.store.get().journeyRegion;');
       expect(region).toBe('forest');
       await page.getByTestId('lobby-leave').tap();
-      await expect(page.getByTestId('journey-resume')).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByTestId('journey-next')).toBeVisible({ timeout: 10_000 });
       await page.screenshot({ path: `${OUT}/after-hanhtrinh-${w}x${h}.png` });
       // Tiếp tục đúng mê cung đang dở.
-      await page.getByTestId('journey-resume').tap();
+      await page.getByTestId('journey-next').tap();
       await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:r041-1');
     });
 
@@ -132,6 +132,7 @@ for (const { w, h } of SIZES) {
     });
 
     test('P4 không nối được máy chủ: dừng quay, 📶✖🏠 + 🔄, không thử mãi', async ({ page }) => {
+      
       await page.addInitScript(() => {
         // Máy chủ chung không có: mọi WebSocket tới /lan hỏng ngay, đếm số lần thử.
         const W = window as unknown as { __wsTries: number };

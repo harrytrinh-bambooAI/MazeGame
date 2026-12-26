@@ -218,8 +218,8 @@ test('UPD-02 · bản chờ: sảnh chơi cùng không có 🔄; Cài đặt t�
   // (a) về màn chính: có 🔄; mở sảnh chơi cùng → không còn 🔄.
   await page.goto('/?res=1');
   await expect(page.getByTestId('update-chip')).toBeVisible({ timeout: 30_000 });
-  await page.getByTestId('open-lobby').tap();
-  await expect(page.getByTestId('net-pick-lan')).toBeVisible({ timeout: 20_000 });
+  await page.getByTestId('open-lobby').tap(); // bản build người chơi: LAN tạm ẩn (LAN-HIDE-01), còn thẻ Internet
+  await expect(page.getByTestId('net-pick-internet')).toBeVisible({ timeout: 20_000 }); // bản build người chơi: LAN tạm ẩn (LAN-HIDE-01)
   await expect(page.getByTestId('update-chip')).toHaveCount(0);
   await ctx.close();
   stop();

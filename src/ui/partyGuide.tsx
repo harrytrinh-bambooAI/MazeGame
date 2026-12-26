@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import { CloseX } from './closeX';
 import { useKeyboardNav } from './hooks';
 import { CoopIcon } from './icons';
+import { LAN_ENABLED } from '@/net/session';
 
 const SEEN_KEY = 'mca.partyGuide.seen';
 
@@ -25,19 +26,22 @@ interface Step {
   icons: string[];
   text: string;
   label: string;
+  /** Chỉ đúng khi chơi LAN (ẩn khi LAN_ENABLED=false, LAN-HIDE-01). */
+  lanOnly?: boolean;
 }
 export const PARTY_STEPS: readonly Step[] = [
   { icons: ['🗺️', '➜', 'coop'], text: 'Chọn bản đồ, bấm Chơi cùng', label: 'Chọn bản đồ rồi bấm Chơi cùng' },
   { icons: ['➕', '🏠', '🔑'], text: 'Tạo phòng — phòng có mã 4 số', label: 'Tạo phòng. Phòng có mã bốn số' },
-  { icons: ['📶', '👀', '👆'], text: 'Bạn cùng Wi-Fi thấy phòng. Chạm để vào', label: 'Bạn cùng Wi-Fi thấy phòng. Chạm vào phòng để vào' },
+  { icons: ['📶', '👀', '👆'], text: 'Bạn cùng Wi-Fi thấy phòng. Chạm để vào', label: 'Bạn cùng Wi-Fi thấy phòng. Chạm vào phòng để vào', lanOnly: true },
   { icons: ['🔑', '1234', '✔'], text: 'Hoặc gõ mã 4 số của phòng', label: 'Hoặc gõ mã bốn số của phòng' },
   { icons: ['✔', '✔', '🚀'], text: 'Ai cũng bấm ✔. Chủ phòng bấm 🚀', label: 'Mọi người bấm dấu tích. Chủ phòng bấm tên lửa để bắt đầu' },
 ];
 
 export function PartyGuide({ onClose }: { onClose: () => void }) {
   const [i, setI] = useState(0);
-  const st = PARTY_STEPS[i]!;
-  const last = i === PARTY_STEPS.length - 1;
+  const steps = LAN_ENABLED ? PARTY_STEPS : PARTY_STEPS.filter((x) => !x.lanOnly);
+  const st = steps[i]!;
+  const last = i === steps.length - 1;
   const done = () => {
     markPartyGuideSeen();
     onClose();
@@ -58,7 +62,7 @@ export function PartyGuide({ onClose }: { onClose: () => void }) {
           {st.text}
         </div>
         <div class="pg-dots" aria-hidden="true">
-          {PARTY_STEPS.map((_, k) => (
+          {steps.map((_, k) => (
             <i key={k} class={k === i ? 'on' : ''} />
           ))}
         </div>

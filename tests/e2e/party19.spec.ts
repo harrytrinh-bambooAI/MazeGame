@@ -4,6 +4,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
 import { ALL_TUTORIALS, waitForMaze } from './helpers';
 
+
 let relay: LanServer;
 test.beforeAll(async () => {
   relay = await startLanServer({ port: 0, host: '127.0.0.1' });
@@ -19,8 +20,6 @@ interface Player {
   size: { width: number; height: number };
   touch: boolean;
 }
-type PartyView = NonNullable<ReturnType<NonNullable<Window['__mca']>['party']>>;
-const view = (p: Player) => p.page.evaluate(() => window.__mca!.party()) as Promise<PartyView | null>;
 const shot = (p: Player, name: string) => p.page.screenshot({ path: `test-results-p19/shots/${p.name}-${p.size.width}x${p.size.height}-${name}.png` });
 const tap = (p: Player, id: string) => (p.touch ? p.page.getByTestId(id).tap() : p.page.getByTestId(id).click());
 

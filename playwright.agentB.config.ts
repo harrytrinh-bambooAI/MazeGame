@@ -28,7 +28,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npx vite --port 5212 --strictPort',
+    command: 'VITE_LAN=1 npx vite --port 5212 --strictPort',
     url: 'http://localhost:5212',
     reuseExistingServer: true,
     timeout: 60_000,

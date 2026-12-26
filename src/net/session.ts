@@ -99,6 +99,11 @@ export interface NetChoice {
 }
 /** Nhớ cách chơi lần trước (chỉ để focus sẵn ở màn chọn, DQ-NET-02). */
 export const LAST_KIND_KEY = 'mca.lan.kind';
+/**
+ * LAN-HIDE-01: TẠM ẨN lựa chọn chơi LAN ở màn Chơi cùng với người chơi (thẻ Ở nhà, hướng dẫn Wi-Fi, ghi chú máy chủ). Mã LAN + relay giữ nguyên.
+ * Bật lại: đặt VITE_LAN=1 lúc build/chạy (playwright webServer đã đặt). Dev có `?nolan` để giả lập bản người chơi (test lan_hide).
+ */
+export const LAN_ENABLED = import.meta.env.VITE_LAN === '1' && !(import.meta.env.DEV && typeof location !== 'undefined' && /[?&]nolan\b/.test(location.search));
 
 /**
  * Cả hai cách kèm trạng thái (không lọc bỏ): LAN = ok khi `?lan=` hoặc ping 204, không thì `noserver`;

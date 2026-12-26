@@ -66,6 +66,7 @@ for (const { w, h } of SIZES) {
     });
 
     test('chơi chung n=2: đội trưởng và khách đều thấy phản hồi, không kẹt', async ({ browser }) => {
+      
       test.setTimeout(240_000);
       const relay: LanServer = await startLanServer({ port: 0, host: '127.0.0.1' });
       const mk = async (name: string, b: Browser, unlockAll = false) => {

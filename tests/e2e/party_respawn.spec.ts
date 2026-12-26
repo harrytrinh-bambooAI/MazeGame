@@ -5,6 +5,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
 import { skipTutorials, waitForMaze } from './helpers';
 
+
 let relay: LanServer;
 test.beforeAll(async () => {
   relay = await startLanServer({ port: 0, host: '127.0.0.1' });

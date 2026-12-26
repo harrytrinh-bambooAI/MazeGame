@@ -6,6 +6,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
 import { skipTutorials, waitForMaze } from './helpers';
 
+
 mkdirSync('test-results-partynext', { recursive: true });
 const SIZES = [
   { w: 667, h: 375 },
@@ -108,7 +109,7 @@ for (const { w, h } of SIZES) {
       await C!.ctx.close();
       await relay.close();
     });
-    test('IN-08: đội trưởng chọn bản đồ chơi tiếp (⭐), khách theo; hiện "Màn N"', async ({ browser }) => {
+    test('IN-08: đội trưởng chọn bản đồ chơi tiếp (Cấp a–b), khách theo; hiện "Màn N"', async ({ browser }) => {
       test.setTimeout(240_000);
       const relay = await startLanServer({ port: 0, host: '127.0.0.1' });
       const [A, B] = await room(browser, relay, ['Bo', 'Sua'], [true, true]);

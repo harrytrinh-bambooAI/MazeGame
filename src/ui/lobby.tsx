@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { ComponentChildren } from 'preact';
 import type { App } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
-import { defaultLanUrl, LanSession, LAST_KIND_KEY, netChoices, probeLanPing, type Endpoint, type RelayKind, type SavedSeat } from '@/net/session';
+import { defaultLanUrl, LAN_ENABLED, LanSession, LAST_KIND_KEY, netChoices, probeLanPing, type Endpoint, type RelayKind, type SavedSeat } from '@/net/session';
 import { CODE_LEN, CODE_LEN_INTERNET, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
 import { pingLevel, PING_BARS } from '@/party/pingLevel';
@@ -390,14 +390,17 @@ export function Lobby(props: LobbyProps) {
   const relayUrl = import.meta.env.DEV && new URLSearchParams(location.search).has('norelay') ? '' : import.meta.env.VITE_RELAY_URL;
   // Công tắc phụ huynh "Chơi qua Internet" (REL-04, mặc định BẬT): tắt thì thẻ Internet mờ 🔒👪.
   const internetOn = useStore(props.app.store, (st) => st.settings.internetPlay);
-  const manual = !!new URLSearchParams(location.search).get('lan'); // thử tay `?lan=host:port`: coi như có máy chủ nhà
-  const [ping, setPing] = useState<boolean | null>(manual ? true : null);
+  const manual = LAN_ENABLED && !!new URLSearchParams(location.search).get('lan'); // thử tay `?lan=host:port`: coi như có máy chủ nhà
+  const [ping, setPing] = useState<boolean | null>(manual ? true : LAN_ENABLED ? null : false);
   const [online, setOnline] = useState(() => navigator.onLine !== false);
   const [gen, setGen] = useState(0);
   // Phiên giữ lại sau ván chung (App.lobbySess là private; chỉ đọc loại đường nối để vào thẳng sảnh đó).
-  const [step, setStep] = useState<'choose' | RelayKind>(() => (props.app['lobbySess']?.kind as RelayKind | undefined) ?? 'choose');
+  const [step, setStep] = useState<'choose' | RelayKind>(() => {
+    const k = props.app['lobbySess']?.kind as RelayKind | undefined;
+    return k === 'lan' && !LAN_ENABLED ? 'choose' : (k ?? 'choose');
+  });
   useEffect(() => {
-    if (manual) return;
+    if (manual || !LAN_ENABLED) return;
     let live = true;
     setPing(null);
     void probeLanPing((u) => fetch(u)).then((ok) => live && setPing(ok));
@@ -707,7 +710,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
         {savedTick && <span class="lb-saved" data-testid="lobby-saved" role="img" aria-label="Đã lưu">💾✓</span>}
         <ConnBadge s={s} />
         <ModeChip kind={endpoint.kind} />
-        <SwitchButton hold={room.phase === 'lobby' && room.members.length > 1} onSwitch={switchWay} />
+        {LAN_ENABLED && <SwitchButton hold={room.phase === 'lobby' && room.members.length > 1} onSwitch={switchWay} />}
         {started && room.code && (
           <span class="lb-topcode">
             🔑 <Digits code={room.code} len={len} />
@@ -771,9 +774,11 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
             <button data-nav data-autofocus class="lb-btn nc-act" data-testid="lobby-retry" aria-label="Thử lại" onClick={() => s.browse()}>
               <Icon atlas="icons_ui" frame="update" size={24} />
             </button>
-            <SwitchButton hold={false} big testid="lobby-offline-switch" disabled={!otherOk} onSwitch={switchWay}>
-              ⇄ {KIND_ICON[endpoint.kind === 'lan' ? 'internet' : 'lan']}
-            </SwitchButton>
+            {LAN_ENABLED && (
+              <SwitchButton hold={false} big testid="lobby-offline-switch" disabled={!otherOk} onSwitch={switchWay}>
+                ⇄ {KIND_ICON[endpoint.kind === 'lan' ? 'internet' : 'lan']}
+              </SwitchButton>
+            )}
             {onBackToMaze && (
               <button data-nav class="lb-btn nc-act" data-testid="lobby-back-maze" aria-label="Quay lại mê cung" onClick={onBackToMaze}>
                 ◀ 🗺️

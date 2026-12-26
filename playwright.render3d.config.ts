@@ -30,7 +30,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npx vite --port 5205 --strictPort',
+    command: 'VITE_LAN=1 npx vite --port 5205 --strictPort',
     url: 'http://localhost:5205',
     reuseExistingServer: true,
     timeout: 60_000,

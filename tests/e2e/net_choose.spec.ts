@@ -73,6 +73,7 @@ for (const size of SIZES) {
   const tag = `${size.width}x${size.height}`;
   test.describe(tag, () => {
     test('A: 5 trạng thái (ok / noserver / parent / nobuild / offline), không cuộn, nút ≥ 44, trong vùng an toàn', async ({ browser }) => {
+      
       test.setTimeout(300_000);
       const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
       const page = await register(ctx, 'Bơ');
@@ -168,6 +169,7 @@ for (const size of SIZES) {
     });
 
     test('N2: máy chủ ở nhà hỏng → ⇄ đổi sang Internet, không kẹt ⏳', async ({ browser }) => {
+      
       test.skip(!RELAY_URL, 'cần VITE_RELAY_URL + RELAY_PORT');
       test.setTimeout(150_000);
       const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

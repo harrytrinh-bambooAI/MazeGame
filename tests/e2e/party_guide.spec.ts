@@ -12,6 +12,7 @@ test.afterAll(async () => {
 });
 
 test('hướng dẫn chơi cùng: tự hiện lần đầu, 5 bước, không cuộn, mở lại bằng ❓', async ({ browser }) => {
+  
   const ctx = await browser.newContext({ viewport: { width: 667, height: 375 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   await skipTutorials(page);
