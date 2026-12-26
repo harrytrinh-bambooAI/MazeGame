@@ -1,7 +1,7 @@
 // Lõi phòng của relay (dùng chung máy chủ LAN `tools/lan-server.mjs` và relay Internet `tools/relay/relay-server.mjs`).
 // Chỉ chuyển tiếp tin giữa các thành viên: KHÔNG chạy game, KHÔNG lưu gì, KHÔNG ghi nội dung tin / địa chỉ mạng / mã phòng (xem Docs/platform/INTERNET-PLAY.md §1).
 // Không biết HTTP: máy chủ gọi `core.accept(ws, { ip })` cho mỗi WebSocket đã nâng cấp.
-import { randomBytes, randomInt } from 'node:crypto';
+import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 
 /** Bản giao thức (khớp src/net/protocol.ts). 2: chuyển quyền chủ phòng. 3: `pause`. Máy vào phòng phải gửi đúng `v`. */
 export const PROTOCOL_VERSION = 3;
@@ -32,6 +32,11 @@ const LAN = {
   listDebounceMs: 40,
   codeLen: CODE_LEN,
   sweepMs: 5_000,
+  /** ROOM-LOCK-01: sai mật khẩu phòng liên tiếp (theo địa chỉ, theo phòng) → nghỉ `pinLockMs`. Chỉ trong RAM, không log. */
+  pinFails: 5,
+  pinLockMs: 30_000,
+  /** Số thẻ phòng tối đa trong danh sách Internet (LAN không giới hạn ngoài maxRooms). */
+  listMax: 20,
 };
 
 /** Chỉ áp ở chế độ `internet` (có thể đè bằng biến môi trường ở relay-server). */
@@ -170,6 +175,16 @@ export function createRelayCore(options = {}) {
     ...(ver >= 4 && room.locked && room.party ? { party: [...room.party] } : {}),
     max: MAX_MEMBERS,
   });
+  /** Trạng thái đoán mật khẩu của một địa chỉ ở một phòng (chỉ RAM). */
+  const pinEntry = (room, ip) => {
+    let e = room.pinTries.get(ip);
+    if (!e) room.pinTries.set(ip, (e = { fails: 0, until: 0 }));
+    return e;
+  };
+  const pinMatches = (room, pin) => {
+    if (typeof pin !== 'string' || !/^[0-9]{4}$/.test(pin)) return false;
+    return timingSafeEqual(Buffer.from(pin), Buffer.from(room.pin));
+  };
 
   // -------------------------------------------------------------------------------------------- Phòng
 
@@ -325,6 +340,9 @@ export function createRelayCore(options = {}) {
         members: new Map(),
         hostSeat: 0,
         hostHero: null,
+        /** ROOM-LOCK-01: mật khẩu 4 số (chỉ RAM, không log, không ghi đĩa); null = phòng Mở. */
+        pin: typeof msg.pin === 'string' && /^[0-9]{4}$/.test(msg.pin) ? msg.pin : null,
+        pinTries: new Map(),
         locked: false,
         party: null,
         region: null,
@@ -378,6 +396,23 @@ export function createRelayCore(options = {}) {
     if (internet) guessOk(c.ip);
     // Phòng quá 3 giờ: không nhận bé mới, nói trung tính như mã sai/đã đóng.
     if (expired(room)) return send(ws, { t: 'err', c: 'nocode' });
+    // Phòng Khoá (ROOM-LOCK-01): cần đúng mật khẩu. Máy cũ không gửi `pin` → `bad`; gửi rỗng = "cần mật khẩu" (không tính lần sai);
+    // sai `pinFails` lần liên tiếp (theo địa chỉ + phòng) → `wait` `pinLockMs`.
+    if (room.pin) {
+      const pe = pinEntry(room, c.ip);
+      if (pe.until > now()) return send(ws, { t: 'err', c: 'wait', s: Math.max(1, Math.ceil((pe.until - now()) / 1000)) });
+      if (msg.pin === undefined) return send(ws, { t: 'err', c: 'bad' });
+      if (msg.pin === '') return send(ws, { t: 'err', c: 'pin' });
+      if (!pinMatches(room, msg.pin)) {
+        if (++pe.fails >= o.pinFails) {
+          pe.fails = 0;
+          pe.until = now() + o.pinLockMs;
+          return send(ws, { t: 'err', c: 'wait', s: Math.ceil(o.pinLockMs / 1000) });
+        }
+        return send(ws, { t: 'err', c: 'pin' });
+      }
+      room.pinTries.delete(c.ip);
+    }
     // Phòng đang chơi (khoá): v4 vào ở dạng CHỜ (`joined.locked = true`, không thuộc `party`); v3 như cũ → `started`.
     if (room.locked && c.v < PROTOCOL_FEATURES) return send(ws, { t: 'err', c: 'started' });
     let seat = 0;
@@ -414,8 +449,8 @@ export function createRelayCore(options = {}) {
       case 'm': {
         if (!room.bucket.take()) return send(ws, { t: 'err', c: 'rate' });
         if (msg.d === undefined) return;
-        if (!internet && seat === room.hostSeat && msg.d?.k === 'hello') {
-          // Chỉ để hiện thẻ phòng (LAN): lấy biểu tượng nghề + tên nhân vật (cắt ngắn) của host; không lưu/ghi gì thêm.
+        if (seat === room.hostSeat && msg.d?.k === 'hello') {
+          // Chỉ để hiện thẻ phòng (LAN + Internet): lấy biểu tượng nghề + tên nhân vật (cắt ngắn) của host; không lưu/ghi gì thêm.
           const h = msg.d.hero;
           const cls = typeof h?.cls === 'string' ? h.cls.slice(0, 24) : '';
           if (cls) {
@@ -492,11 +527,13 @@ export function createRelayCore(options = {}) {
 
   // -------------------------------------------------------------------------------------------- Danh sách phòng (LAN)
 
-  /** Danh sách phòng đang ở sảnh (chưa bắt đầu). Đầy phòng vẫn hiện (mờ); phòng đã khóa/bắt đầu thì biến mất. Internet: luôn rỗng. */
+  /**
+   * Danh sách phòng đang ở sảnh (chưa bắt đầu). Đầy phòng vẫn hiện (mờ); phòng đã khóa/bắt đầu thì biến mất.
+   * ROOM-LOCK-01: Internet cũng có danh sách (tối đa `listMax` thẻ, phòng còn chỗ lên trước); thẻ phòng Khoá có `lk:true`, không bao giờ kèm mật khẩu.
+   */
   function roomList() {
-    if (internet) return [];
     // Phòng khoá vẫn hiện nếu chủ phòng (v4+) báo bản đồ (`lock.r`): thẻ có `r` + `p:true` để sảnh thấy ai đang ở bản đồ nào.
-    return [...rooms.values()]
+    const all = [...rooms.values()]
       .filter((r) => !r.closed && (!r.locked || r.region))
       .map((r) => ({
         code: r.code,
@@ -504,9 +541,11 @@ export function createRelayCore(options = {}) {
         n: r.members.size,
         max: MAX_MEMBERS,
         full: r.members.size >= MAX_MEMBERS,
+        ...(r.pin ? { lk: true } : {}),
         ...(r.region ? { r: r.region, p: !!r.locked } : {}),
       }))
-      .sort((a, b) => (a.code < b.code ? -1 : 1));
+      .sort((a, b) => (internet && a.full !== b.full ? (a.full ? 1 : -1) : a.code < b.code ? -1 : 1));
+    return internet ? all.slice(0, o.listMax) : all;
   }
   let lastList = '';
   let listTimer = null;
@@ -518,7 +557,7 @@ export function createRelayCore(options = {}) {
     for (const ws of browsers) if (ws.readyState === 1 && !ws.ctx.room) ws.send(text);
   }
   function scheduleList() {
-    if (internet || listTimer) return;
+    if (listTimer) return;
     listTimer = setTimeout(() => {
       listTimer = null;
       pushList();
@@ -564,8 +603,6 @@ export function createRelayCore(options = {}) {
       if (room) return handleRoom(ws, msg, room);
       if (!ws.ctx.bucket.take()) return; // chưa vào phòng: giới hạn nhẹ để không bị dội tin
       if (msg.t === 'list') {
-        // Internet: không bao giờ liệt kê phòng; trả rỗng để client cũ không treo.
-        if (internet) return send(ws, { t: 'rooms', rooms: [] });
         ws.ctx.browse = true;
         browsers.add(ws);
         return pushList(false, ws);

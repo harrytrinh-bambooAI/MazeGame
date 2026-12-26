@@ -68,6 +68,7 @@ test('US-PARTY-19: Thẻ Đội ở sảnh + màn thắng, emote hiện ở máy
 
   await test.step('sảnh: 3 bạn vào phòng; Thẻ Đội ở sảnh vừa 667×375 và 932×430, không cuộn', async () => {
     await tap(A, 'lobby-create');
+    await tap(A, 'create-ok'); // ROOM-LOCK-01: màn tạo phòng (mặc định 🔓 Mở)
     const code = (await A.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
     for (const p of [B, C]) {
       await p.page.getByTestId(`room-card-${code}`).click();

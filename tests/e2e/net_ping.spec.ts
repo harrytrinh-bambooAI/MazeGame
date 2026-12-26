@@ -31,6 +31,7 @@ test('sảnh hiện ping từng bạn: số ms thật, màu theo mức, không c
   test.setTimeout(120_000);
   const a = await player(browser, 'Bơ', { width: 667, height: 375 });
   await a.getByTestId('lobby-create').tap();
+  await a.getByTestId('create-ok').tap(); // ROOM-LOCK-01
   await expect(a.getByTestId('lobby-code')).toBeVisible();
   const code = (await a.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
   const b = await player(browser, 'Sữa', { width: 932, height: 430 });

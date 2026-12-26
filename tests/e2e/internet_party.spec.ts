@@ -85,6 +85,7 @@ test('Internet: 3 bé cùng bản đồ vào chung phòng (mã 6 số), đếm 3
   const all = [A, B, C];
   await audit(A, 'A browse');
   await tap(A, 'lobby-create');
+  await tap(A, 'create-ok'); // ROOM-LOCK-01: màn tạo phòng (mặc định 🔓 Mở)
   await expect(A.page.getByTestId('lobby-code')).toBeVisible();
   const code = await codeOf(A);
   expect(code).toMatch(/^\d{6}$/);
@@ -115,6 +116,7 @@ test('Internet: khách tự theo bản đồ đội trưởng, 🚀 → vào; v�
   const B = await newPlayer(browser, 'Sữa', PHONE, true);
   const C = await newPlayer(browser, 'Kem', PHONE);
   await tap(A, 'lobby-create');
+  await tap(A, 'create-ok'); // ROOM-LOCK-01: màn tạo phòng (mặc định 🔓 Mở)
   const code = await codeOf(A);
   await typeCode(B, code);
   await expect(B.page.getByTestId('lobby-code')).toBeVisible();
@@ -193,6 +195,7 @@ async function twoPlayingOneWaiting(browser: Browser) {
   const B = await newPlayer(browser, 'Sữa', PHONE);
   const C = await newPlayer(browser, 'Kem', PHONE);
   await tap(A, 'lobby-create');
+  await tap(A, 'create-ok'); // ROOM-LOCK-01: màn tạo phòng (mặc định 🔓 Mở)
   const code = await codeOf(A);
   await typeCode(B, code);
   await expect(B.page.getByTestId('lobby-code')).toBeVisible();

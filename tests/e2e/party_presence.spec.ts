@@ -69,6 +69,7 @@ for (const cSize of [
     const C = await newPlayer(browser, 'Kem', cSize);
     let code = '';
     await tap(A, 'lobby-create');
+    await tap(A, 'create-ok'); // ROOM-LOCK-01: màn tạo phòng (mặc định 🔓 Mở)
     await expect(A.page.getByTestId('lobby-code')).toBeVisible();
     code = (await A.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
     await C.page.getByTestId(`room-card-${code}`).waitFor();

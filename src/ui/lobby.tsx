@@ -45,6 +45,7 @@ const ERR_TEXT: Record<RoomError, ComponentChildren> = {
   grace: <><Icon atlas="icons_ui" frame="net" size={20} /> Mất kết nối</>,
   ver: <><Icon atlas="icons_ui" frame="update" size={24} /> Cần cập nhật</>,
   wait: '⏳',
+  pin: '🔒✖',
 };
 
 const codeLen = (kind: RelayKind) => (kind === 'internet' ? CODE_LEN_INTERNET : CODE_LEN);
@@ -100,23 +101,29 @@ const PAGE = 6;
 const OFFLINE_SPEECH = 'Chưa nối được máy chủ. Nhờ bố mẹ bật máy chủ trong nhà nhé!';
 const OFFLINE_NET_SPEECH = 'Chưa nối được Internet. Bấm thử lại, hoặc đổi cách chơi nhé!';
 
-function RoomCardBtn({ r, app, onJoin }: { r: RoomCard; app: App; onJoin: (code: string) => void }) {
+function RoomCardBtn({ r, app, onJoin }: { r: RoomCard; app: App; onJoin: (r: RoomCard) => void }) {
   const playing = !!r.p && !!r.r;
   const reg = r.r ? app.content.regions.find((x) => x.id === r.r) : undefined;
   const img = playing && reg ? `url(${import.meta.env.BASE_URL}ui/regions/${reg.id}.webp)` : undefined;
   return (
     <button
       data-nav
-      class={`lb-card${r.full ? ' full' : ''}${playing ? ' playing' : ''}`}
+      class={`lb-card${r.full ? ' full' : ''}${playing ? ' playing' : ''}${r.lk ? ' locked' : ''}`}
       data-testid={`room-card-${r.code}`}
+      data-lk={r.lk ? '1' : '0'}
       data-playing={playing ? '1' : '0'}
       data-region={playing && reg ? reg.id : ''}
       style={img ? { backgroundImage: `linear-gradient(180deg, #0a0c20cc 46%, #0a0c20f2), ${img}` } : undefined}
       disabled={r.full}
-      onClick={() => onJoin(r.code)}
-      aria-label={playing ? `Phòng ${r.code}, đang chơi ở ${reg?.name ?? r.r}` : `Phòng ${r.code}`}
+      onClick={() => onJoin(r)}
+      aria-label={`${r.lk ? 'Phòng khoá ' : 'Phòng '}${r.code}${playing ? `, đang chơi ở ${reg?.name ?? r.r}` : ''}`}
     >
-      <Digits code={r.code} />
+      <Digits code={r.code} len={r.code.length} />
+      {r.lk && (
+        <span class="lb-card-lock" data-testid={`room-lock-${r.code}`} role="img" aria-label="Khoá">
+          🔒
+        </span>
+      )}
       <span class="lb-card-host">
         {r.host ? <Portrait cls={r.host.cls} g={r.host.g} size={28} /> : <span>👤</span>}
         <b>{r.host?.n ?? '🙈'}</b>
@@ -133,15 +140,15 @@ function RoomCardBtn({ r, app, onJoin }: { r: RoomCard; app: App; onJoin: (code:
   );
 }
 
-function RoomGrid({ rooms, onJoin, app }: { rooms: RoomCard[]; onJoin: (code: string) => void; app: App }) {
+function RoomGrid({ rooms, onJoin, app, empty }: { rooms: RoomCard[]; onJoin: (r: RoomCard) => void; app: App; empty?: ComponentChildren }) {
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(rooms.length / PAGE));
   const p = Math.min(page, pages - 1);
   const shown = rooms.slice(p * PAGE, p * PAGE + PAGE);
   return (
     <div class="lb-rooms">
-      {rooms.length === 0 ? (
-        <div class="lb-empty home" data-testid="rooms-empty" role="img" aria-label="Chưa có phòng. Bấm Tạo phòng">
+ {rooms.length === 0 ? (
+        empty ?? <div class="lb-empty home" data-testid="rooms-empty" role="img" aria-label="Chưa có phòng. Bấm Tạo phòng">
           <span class="pt">💻 ➜ 📱📱</span>
           <span class="arrow blink">⬅</span>
         </div>
@@ -169,48 +176,89 @@ function RoomGrid({ rooms, onJoin, app }: { rooms: RoomCard[]; onJoin: (code: st
   );
 }
 
-function Keypad({ code, setCode, onJoin, onCancel, len, secs }: { code: string; setCode: (f: (c: string) => string) => void; onJoin: (code: string) => void; onCancel: () => void; len: number; secs: number }) {
+function KeypadGrid({ code, setCode, len, secs, onOk, okTestid = 'key-ok' }: { code: string; setCode: (f: (c: string) => string) => void; len: number; secs: number; onOk: () => void; okTestid?: string }) {
   const locked = secs > 0;
   const press = (d: string) => setCode((c) => (c.length < len ? c + d : c));
   return (
-    <div class="lb-keypad-wrap dlg-host" data-testid="keypad">
-      <CloseX onClose={onCancel} label="Hủy" testid="keypad-close" />
-      <div class="lb-keypad-left">
-        <Digits code={code} big len={len} />
-        <button data-nav class="lb-btn small" data-testid="key-cancel" onClick={onCancel} aria-label="Hủy">
-          ⬅
+    <div class="lb-keypad">
+      {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+        <button data-nav data-autofocus={d === '1' ? '' : undefined} key={d} class="lb-key" data-testid={`key-${d}`} onClick={() => press(d)}>
+          {d}
         </button>
-        {locked && <p class="lb-note">Sai mã nhiều lần: chờ một chút</p>}
-      </div>
-      <div class="lb-keypad">
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
-          <button data-nav data-autofocus={d === '1' ? '' : undefined} key={d} class="lb-key" data-testid={`key-${d}`} onClick={() => press(d)}>
-            {d}
-          </button>
-        ))}
-        <button data-nav class="lb-key" data-testid="key-back" onClick={() => setCode((c) => c.slice(0, -1))} aria-label="Xóa">
-          ⌫
-        </button>
-        <button data-nav class="lb-key" data-testid="key-0" onClick={() => press('0')}>
-          0
-        </button>
-        <button data-nav class="lb-key ok" data-testid="key-ok" disabled={code.length < len || locked} onClick={() => onJoin(code)} aria-label="Vào">
-          <Icon atlas="icons_ui" frame="ok" size={24} />
-        </button>
-        {locked && (
-          <div class="lb-lock" data-testid="lobby-wait" role="status" aria-label={`Chờ ${secs} giây`}>
-            <span>
-              <i>⏳</i>
-              <b data-testid="lobby-wait-secs">{secs}</b>
-            </span>
-          </div>
-        )}
-      </div>
+      ))}
+      <button data-nav class="lb-key" data-testid="key-back" onClick={() => setCode((c) => c.slice(0, -1))} aria-label="Xóa">
+        ⌫
+      </button>
+      <button data-nav class="lb-key" data-testid="key-0" onClick={() => press('0')}>
+        0
+      </button>
+      <button data-nav class="lb-key ok" data-testid={okTestid} disabled={code.length < len || locked} onClick={onOk} aria-label="Vào">
+        <Icon atlas="icons_ui" frame="ok" size={24} />
+      </button>
+      {locked && (
+        <div class="lb-lock" data-testid="lobby-wait" role="status" aria-label={`Chờ ${secs} giây`}>
+          <span>
+            <i>⏳</i>
+            <b data-testid="lobby-wait-secs">{secs}</b>
+          </span>
+        </div>
+      )}
     </div>
   );
 }
 
-/** Ảnh vùng + viền gateColor (kênh chính). `r` rỗng → ô viền đứt 🗺 (chưa đồng bộ). */
+/** `head` = chỗ thêm phía trên ô số (vd. 🔒 + mã phòng khi nhập mật khẩu); `pin` = ô số che bằng chấm (mật khẩu 4 số). */
+function Keypad({ code, setCode, onJoin, onCancel, len, secs, head, pin }: { code: string; setCode: (f: (c: string) => string) => void; onJoin: (code: string) => void; onCancel: () => void; len: number; secs: number; head?: ComponentChildren; pin?: boolean }) {
+  const locked = secs > 0;
+  return (
+    <div class="lb-keypad-wrap dlg-host" data-testid={pin ? 'pin-keypad' : 'keypad'}>
+      <CloseX onClose={onCancel} label="Hủy" testid="keypad-close" />
+      <div class="lb-keypad-left">
+        {head}
+        <Digits code={pin ? '•'.repeat(code.length) : code} big len={len} />
+        <button data-nav class="lb-btn small" data-testid="key-cancel" onClick={onCancel} aria-label="Hủy">
+          ⬅
+        </button>
+        {locked && <p class="lb-note">{pin ? '🔒⏳' : 'Sai mã nhiều lần: chờ một chút'}</p>}
+      </div>
+      <KeypadGrid code={code} setCode={setCode} len={len} secs={secs} onOk={() => onJoin(code)} />
+    </div>
+  );
+}
+
+/** ROOM-LOCK-01: màn tạo phòng. 🔓 Mở (mặc định) hoặc 🔒 Khoá; chỉ khi Khoá mới hiện ô mật khẩu 4 số + bàn phím số to. */
+function CreateRoom({ onCreate, onCancel }: { onCreate: (pin?: string) => void; onCancel: () => void }) {
+  const [lock, setLock] = useState(false);
+  const [pin, setPin] = useState('');
+  return (
+    <div class="lb-keypad-wrap dlg-host lb-create" data-testid="create-room" data-lock={lock ? '1' : '0'}>
+      <CloseX onClose={onCancel} label="Hủy" testid="create-close" />
+      <div class="lb-keypad-left">
+        <div class="lb-lockswitch" role="radiogroup" aria-label="Phòng mở hay khoá">
+          <button data-nav data-autofocus={lock ? undefined : ''} class={`lb-btn big${lock ? '' : ' primary'}`} data-testid="create-open" role="radio" aria-checked={!lock} onClick={() => (setLock(false), setPin(''))}>
+            🔓 <span>Mở</span>
+          </button>
+          <button data-nav class={`lb-btn big${lock ? ' primary' : ''}`} data-testid="create-lock" role="radio" aria-checked={lock} onClick={() => setLock(true)}>
+            🔒 <span>Khoá</span>
+          </button>
+        </div>
+        {lock && (
+          <span data-testid="create-pin" data-len={pin.length} aria-label={`Mật khẩu ${pin.length} số`}>
+            <Digits code={pin} big len={4} />
+          </span>
+        )}
+      </div>
+      {lock ? (
+        <KeypadGrid code={pin} setCode={setPin} len={4} secs={0} onOk={() => onCreate(pin)} okTestid="create-ok" />
+      ) : (
+        <button data-nav data-autofocus class="lb-btn big primary lb-create-go" data-testid="create-ok" onClick={() => onCreate()} aria-label="Tạo phòng">
+          <Icon atlas="icons_ui" frame="ok" size={36} />
+        </button>
+      )}
+    </div>
+  );
+}
+
 function RegionThumb({ app, r, seat, small, cls = 'lb-map' }: { app: App; r: string | null; seat: number; small?: boolean; cls?: string }) {
   const reg = r ? app.content.regions.find((x) => x.id === r) : undefined;
   const name = reg?.name ?? r ?? 'Chưa chọn bản đồ';
@@ -407,6 +455,11 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const [, force] = useState(0);
   const [keypad, setKeypad] = useState(false);
   const [code, setCode] = useState('');
+  /** ROOM-LOCK-01: màn tạo phòng (🔓/🔒) và ô nhập mật khẩu khi vào phòng Khoá (`pinFor` = mã phòng). */
+  const [creating, setCreating] = useState(false);
+  const [pinFor, setPinFor] = useState<string | null>(null);
+  const [pin, setPin] = useState('');
+  const lastPin = useRef<{ code: string; sent: boolean } | null>(null);
   const lastCode = useRef('');
   const joinRef = useRef<unknown>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -457,7 +510,20 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     const off = s.subscribe(() => {
       // BUG-041-05: cùng một lỗi lặp lại (gõ sai mã lần 2+) không đổi `room.error` nên effect bên dưới không chạy → bắt phản hồi của lần vào phòng vừa gửi.
       const j = joinRef.current;
-      if (j && s.room !== j && s.room.error && s.room.error !== 'wait') {
+      const lp = lastPin.current ?? (lastCode.current ? { code: lastCode.current, sent: false } : null);
+      if (j && s.room !== j && s.room.error === 'pin' && lp) {
+        // Phòng Khoá: thiếu/sai mật khẩu → mở (lại) ô mật khẩu; sai thì kèm 🔒✖.
+        joinRef.current = null;
+        lastPin.current = lp;
+        lastCode.current = '';
+        setPin('');
+        setPinFor(lp.code);
+        if (lp.sent) {
+          setToast('pin');
+          clearTimeout(toastTimer.current);
+          toastTimer.current = setTimeout(() => setToast(null), 2500);
+        }
+      } else if (j && s.room !== j && s.room.error && s.room.error !== 'wait') {
         joinRef.current = null;
         showErr(s.room.error);
       }
@@ -533,6 +599,13 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const err = s.room.error;
   useEffect(() => {
     if (!err) return;
+    if (err === 'pin') return; // đã xử lý ở subscribe
+    if (err === 'wait' && lastPin.current) {
+      // Sai mật khẩu nhiều lần (ROOM-LOCK-01): ô mật khẩu mở lại, mờ + ⏳ số giây.
+      setPin('');
+      setPinFor(lastPin.current.code);
+      return;
+    }
     if (err === 'wait') {
       // Khoá đoán mã (PM-3): bàn phím mở lại với mã đã gõ, phủ mờ + ⏳ số giây (DES-NET-01 khung 7).
       if (lastCode.current) {
@@ -599,13 +672,15 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const escRef = useRef<() => void>(() => {});
   escRef.current = () => {
     if (guide) return setGuide(false);
+    if (creating) return setCreating(false);
+    if (pinFor) return (setPinFor(null), setPin(''));
     if (keypad) return setKeypad(false);
     leave();
   };
   const onEsc = useCallback(() => escRef.current(), []);
   const navRef = useKeyboardNav(onEsc);
   // Đổi bước (đang nối → xem phòng → trong phòng → bắt đầu / bàn phím số / đóng thẻ): focus nút chính của bước mới nếu focus đã rơi khỏi sảnh.
-  const stepKey = `${room.phase}|${keypad}|${s.canStart && !!sum}`;
+  const stepKey = `${room.phase}|${keypad}|${creating}|${pinFor}|${s.canStart && !!sum}`;
   const lastStep = useRef('');
   /** Phần tử do sảnh tự focus gần nhất: bé đã tự chuyển focus đi chỗ khác thì đổi bước không cướp lại. */
   const autoEl = useRef<HTMLElement | null>(null);
@@ -668,7 +743,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
         <TeamCardView data={teamCard(partyMembers.slice().sort((a, b) => a.seat - b.seat).map((m) => m.hero))} stats={false} onClose={() => setTeam(false)} />
       )}
 
-      {waitSecs > 0 && room.phase === 'browsing' && !keypad && (
+      {waitSecs > 0 && room.phase === 'browsing' && !keypad && !pinFor && (
         <div class="lb-toast lb-wait" data-testid="lobby-wait" role="status" aria-label={`Chờ ${waitSecs} giây`}>
           ⏳ <b data-testid="lobby-wait-secs">{waitSecs}</b>
         </div>
@@ -718,10 +793,10 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
         </div>
       )}
 
-      {room.phase === 'browsing' && !keypad && (
+      {room.phase === 'browsing' && !keypad && !creating && !pinFor && (
         <div class="lb-browse">
           <div class="lb-actions">
-            <button data-nav data-autofocus class="lb-btn big primary" data-testid="lobby-create" onClick={() => s.create()}>
+            <button data-nav data-autofocus class="lb-btn big primary" data-testid="lobby-create" onClick={() => setCreating(true)}>
               ➕ <span>Tạo phòng</span>
             </button>
             <span class="lb-hosthint" data-testid="lobby-host-hint" role="note" aria-label="Máy cắm sạc, ổn định nên làm chủ phòng">
@@ -743,17 +818,65 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
               </div>
             )}
           </div>
-          {endpoint.kind === 'lan' ? (
-            <RoomGrid app={app} rooms={room.rooms} onJoin={(c) => ((joinRef.current = s.room), s.join(c))} />
-          ) : (
-            <div class="lb-rooms lb-net" data-testid="lobby-internet-hint" role="note" aria-label="Nhập mã phòng của bạn bè">
-              <div class="lb-big">🌐 🔑 ➜ 📱📱</div>
-            </div>
-          )}
+          <RoomGrid
+            app={app}
+            rooms={room.rooms}
+            onJoin={(r) => {
+              if (r.lk) {
+                lastPin.current = { code: r.code, sent: false };
+                setPin('');
+                setPinFor(r.code);
+                return;
+              }
+              lastPin.current = null;
+              joinRef.current = s.room;
+              s.join(r.code);
+            }}
+            empty={
+              endpoint.kind === 'lan' ? undefined : (
+                <div class="lb-rooms lb-net" data-testid="lobby-internet-hint" role="note" aria-label="Nhập mã phòng của bạn bè">
+                  <div class="lb-big">🌐 🔑 ➜ 📱📱</div>
+                </div>
+              )
+            }
+          />
         </div>
       )}
 
-      {room.phase === 'browsing' && keypad && <Keypad code={code} setCode={setCode} len={len} secs={waitSecs} onCancel={() => (setKeypad(false), setCode(''))} onJoin={(c) => ((lastCode.current = c), (joinRef.current = s.room), setKeypad(false), s.join(c))} />}
+      {room.phase === 'browsing' && keypad && <Keypad code={code} setCode={setCode} len={len} secs={waitSecs} onCancel={() => (setKeypad(false), setCode(''))} onJoin={(c) => ((lastCode.current = c), (lastPin.current = null), (joinRef.current = s.room), setKeypad(false), s.join(c))} />}
+
+      {room.phase === 'browsing' && creating && (
+        <CreateRoom
+          onCancel={() => setCreating(false)}
+          onCreate={(p) => {
+            setCreating(false);
+            s.create(p);
+          }}
+        />
+      )}
+
+      {room.phase === 'browsing' && pinFor && !keypad && (
+        <Keypad
+          pin
+          code={pin}
+          setCode={setPin}
+          len={4}
+          secs={waitSecs}
+          head={
+            <span class="lb-pinhead" data-testid="pin-room">
+              🔒 <Digits code={pinFor} len={pinFor.length} />
+            </span>
+          }
+          onCancel={() => (setPinFor(null), setPin(''), (lastPin.current = null))}
+          onJoin={(p) => {
+            lastPin.current = { code: pinFor, sent: true };
+            joinRef.current = s.room;
+            setPinFor(null);
+            setPin('');
+            s.join(pinFor, p);
+          }}
+        />
+      )}
 
       {inRoom && (
         <div class="lb-room">

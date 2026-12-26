@@ -20,6 +20,12 @@ describe('protocol', () => {
     expect(ClientMsg.safeParse({ t: 'join', code: '4827' }).success).toBe(true);
     expect(ClientMsg.safeParse({ t: 'join', code: '48a7' }).success).toBe(false);
     expect(ClientMsg.safeParse({ t: 'join', code: '482' }).success).toBe(false);
+    // ROOM-LOCK-01: mật khẩu 4 số khi tạo phòng; thẻ phòng có lk
+    expect(ClientMsg.safeParse({ t: 'create', pin: '1357' }).success).toBe(true);
+    expect(ClientMsg.safeParse({ t: 'create', pin: '13a7' }).success).toBe(false);
+    expect(ClientMsg.safeParse({ t: 'join', code: '482719', pin: '' }).success).toBe(true);
+    expect(parseServerMsg(JSON.stringify({ t: 'rooms', rooms: [{ code: '482719', host: null, n: 1, max: 3, full: false, lk: true }] }))).not.toBeNull();
+    expect(parseServerMsg(JSON.stringify({ t: 'err', c: 'pin' }))).not.toBeNull();
     expect(ClientMsg.safeParse({ t: 'rejoin', code: '4827', seat: 3, token: 'x' }).success).toBe(false);
     expect(ClientMsg.safeParse({ t: 'm', to: '*', d: { k: 'ready', on: true } }).success).toBe(true);
     expect(ClientMsg.safeParse({ t: 'm', d: { k: 'chat', text: 'hi' } }).success).toBe(false); // không có chat tự do

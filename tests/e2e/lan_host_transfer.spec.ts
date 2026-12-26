@@ -63,6 +63,7 @@ test('LAN: host rớt quá ân hạn → client thành host, đội chơi tiếp
 
   await test.step('sảnh: tạo phòng, vào, sẵn sàng, host bắt đầu; cả 3 vào màn', async () => {
     await tap(A, 'lobby-create');
+    await tap(A, 'create-ok'); // ROOM-LOCK-01: màn tạo phòng (mặc định 🔓 Mở)
     await expect(A.page.getByTestId('lobby-code')).toBeVisible();
     const code = (await A.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
     for (const p of [B, C]) {

@@ -39,6 +39,7 @@ for (const { w, h } of SIZES) {
       }
       const [A, ...rest] = players as [(typeof players)[0], ...typeof players];
       await A.page.getByTestId('lobby-create').tap();
+      await A.page.getByTestId('create-ok').tap(); // ROOM-LOCK-01
       await expect(A.page.getByTestId('lobby-code')).toBeVisible();
       const code = (await A.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
       for (const p of rest) await p.page.getByTestId(`room-card-${code}`).tap();

@@ -70,6 +70,7 @@ const BUYER_FULL = "{ gold: 2000, items: Array.from({ length: 200 }, () => ({ te
 
 async function join(a: Page, b: Page) {
   await a.getByTestId('lobby-create').tap();
+  await a.getByTestId('create-ok').tap(); // ROOM-LOCK-01
   await expect(a.getByTestId('lobby-code')).toBeVisible();
   const code = (await a.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
   await b.getByTestId('lobby-enter-code').tap();

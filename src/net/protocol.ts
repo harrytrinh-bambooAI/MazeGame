@@ -165,8 +165,10 @@ export type AppMsg = z.infer<typeof AppMsg>;
 // ----- Client → relay
 export const ClientMsg = z.discriminatedUnion('t', [
   z.object({ t: z.literal('list') }),
-  z.object({ t: z.literal('create'), v: z.number().int().optional() }),
-  z.object({ t: z.literal('join'), code: Code, v: z.number().int().optional() }),
+  /** ROOM-LOCK-01 (không đổi `v`): `pin` = mật khẩu 4 số của phòng Khoá (vắng = phòng Mở). Relay cũ bỏ qua trường lạ. */
+  z.object({ t: z.literal('create'), v: z.number().int().optional(), pin: z.string().regex(/^[0-9]{4}$/).optional() }),
+  /** `pin`: máy mới luôn gửi (rỗng = chưa có); vắng = máy cũ (vào phòng Khoá bị `bad`). */
+  z.object({ t: z.literal('join'), code: Code, v: z.number().int().optional(), pin: z.string().max(4).optional() }),
   z.object({ t: z.literal('rejoin'), code: Code, seat: Seat, token: z.string().min(1).max(64), v: z.number().int().optional() }),
   /** Máy vừa được chọn làm chủ phòng nhưng không dựng lại được ván (chưa có ảnh mới) → relay chọn bạn kế tiếp. */
   z.object({ t: z.literal('decline') }),
@@ -184,7 +186,8 @@ export type ClientMsg = z.infer<typeof ClientMsg>;
 // ----- Relay → client
 const MemberInfo = z.object({ seat: Seat, away: z.boolean(), p: z.boolean().optional() });
 /** `wait` (v4): khoá đoán mã theo địa chỉ, kèm `s` giây còn lại ở tin `err`. */
-export const ErrCode = z.enum(['full', 'nocode', 'bad', 'rate', 'started', 'busy', 'tries', 'ver', 'wait']);
+/** `pin` (ROOM-LOCK-01): phòng Khoá, thiếu/sai mật khẩu. */
+export const ErrCode = z.enum(['full', 'nocode', 'bad', 'rate', 'started', 'busy', 'tries', 'ver', 'wait', 'pin']);
 export type ErrCode = z.infer<typeof ErrCode>;
 export const RoomCard = z.object({
   code: Code,
@@ -195,6 +198,8 @@ export const RoomCard = z.object({
   /** Tùy chọn (không đổi PROTOCOL_VERSION): bản đồ của ván đang chơi và cờ "đang chơi". Vắng = phòng ở sảnh / chủ phòng cũ. */
   r: z.string().min(1).max(24).optional(),
   p: z.boolean().optional(),
+  /** ROOM-LOCK-01: phòng Khoá (cần mật khẩu 4 số). Vắng = phòng Mở / relay cũ. */
+  lk: z.boolean().optional(),
 });
 export type RoomCard = z.infer<typeof RoomCard>;
 export const ServerMsg = z.discriminatedUnion('t', [

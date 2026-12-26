@@ -138,6 +138,7 @@ test('US-PARTY-18: chủ phòng ẩn/đóng băng → cả đội chờ, quay l�
 
   await test.step('sảnh → vào ván 2 người', async () => {
     await A.page.getByTestId('lobby-create').tap();
+    await A.page.getByTestId('create-ok').tap(); // ROOM-LOCK-01
     await expect(A.page.getByTestId('lobby-code')).toBeVisible();
     const code = (await A.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
     await B.page.getByTestId(`room-card-${code}`).tap();

@@ -50,6 +50,7 @@ test('quái hồi: diệt hết quái thường → ≤ 45 s cả hai máy thấ
   const A = await newPlayer(browser, 'Bơ', { width: 667, height: 375 });
   const B = await newPlayer(browser, 'Sữa', { width: 932, height: 430 });
   await A.page.getByTestId('lobby-create').tap();
+  await A.page.getByTestId('create-ok').tap(); // ROOM-LOCK-01
   const code = (await A.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
   await B.page.getByTestId(`room-card-${code}`).tap();
   await expect(B.page.getByTestId('lobby-code')).toBeVisible();

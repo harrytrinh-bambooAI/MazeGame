@@ -131,14 +131,107 @@ describe('Unit relay · mã phòng', () => {
   });
 });
 
-describe('Unit relay · không liệt kê', () => {
-  it('list trả rooms rỗng dù có phòng; thẻ host không lưu', async () => {
-    const { members } = await makeRoom(1);
-    members[0]!.send({ t: 'm', d: { k: 'hello', hero: { cls: 'guardian', g: 'f', n: 'Sữa', lv: 3 } } });
-    const w = await connect('3.3.3.3');
+describe('Unit relay · danh sách phòng + mật khẩu (ROOM-LOCK-01)', () => {
+  const HERO = { cls: 'guardian', g: 'f', n: 'Sữa', lv: 3 };
+  const listOf = async (ip = '3.3.3.3'): Promise<Msg[]> => {
+    const w = await connect(ip);
     w.send({ t: 'list' });
-    expect((await w.t('rooms')).rooms).toEqual([]);
-    expect([...srv.rooms.values()][0]).toMatchObject({ hostHero: null });
+    const rooms = (await w.t('rooms')).rooms as Msg[];
+    w.ws.terminate();
+    return rooms;
+  };
+  async function lockedRoom(pin = '2468') {
+    const host = await connect('2.2.2.2');
+    host.send({ t: 'create', pin });
+    const { code } = await host.t('created');
+    return { host, code: code as string };
+  }
+
+  it('phòng Mở hiện trong danh sách Internet (nghề/tên/cấp/số người), không có lk, vào bằng bấm là được', async () => {
+    const { code, members } = await makeRoom(1);
+    members[0]!.send({ t: 'm', d: { k: 'hello', hero: HERO } });
+    await new Promise((r) => setTimeout(r, 40));
+    const cards = await listOf();
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toMatchObject({ code, n: 1, max: 3, full: false, host: HERO });
+    expect(cards[0]!.lk).toBeUndefined();
+    const j = await connect('4.4.4.4');
+    j.send({ t: 'join', code, pin: '' });
+    expect((await j.t('joined')).code).toBe(code);
+  });
+
+  it('phòng Khoá vẫn hiện với lk:true; danh sách không lộ mật khẩu', async () => {
+    const { code } = await lockedRoom('2468');
+    const cards = await listOf();
+    expect(cards[0]).toMatchObject({ code, lk: true });
+    expect(JSON.stringify(cards)).not.toContain('2468');
+    expect(Object.keys(cards[0]!).sort()).toEqual(['code', 'full', 'host', 'lk', 'max', 'n']);
+  });
+
+  it('phòng Khoá: thiếu mật khẩu → pin (không tính lần sai); sai → pin; đúng → vào', async () => {
+    const { code } = await lockedRoom('2468');
+    const j = await connect('4.4.4.4');
+    j.send({ t: 'join', code, pin: '' });
+    expect((await j.t('err')).c).toBe('pin');
+    j.send({ t: 'join', code, pin: '1111' });
+    expect((await j.t('err')).c).toBe('pin');
+    j.send({ t: 'join', code, pin: '2468' });
+    expect((await j.t('joined')).code).toBe(code);
+  });
+
+  it('máy cũ (không gửi pin) không vào được phòng Khoá (bad)', async () => {
+    const { code } = await lockedRoom('2468');
+    const j = await connect('4.4.4.4');
+    j.send({ t: 'join', code });
+    expect((await j.t('err')).c).toBe('bad');
+  });
+
+  it('sai 5 lần → nghỉ 30 s (mật khẩu đúng cũng bị chặn), hết 30 s thì vào được; địa chỉ khác không bị', async () => {
+    const { code } = await lockedRoom('2468');
+    const bad = await connect('4.4.4.4');
+    for (let i = 0; i < 4; i++) {
+      bad.send({ t: 'join', code, pin: '0000' });
+      expect((await bad.t('err')).c).toBe('pin');
+    }
+    bad.send({ t: 'join', code, pin: '0000' });
+    expect(await bad.t('err')).toMatchObject({ c: 'wait', s: 30 });
+    bad.send({ t: 'join', code, pin: '2468' });
+    expect((await bad.t('err')).c).toBe('wait');
+    const other = await connect('5.5.5.5');
+    other.send({ t: 'join', code, pin: '2468' });
+    expect((await other.t('joined')).code).toBe(code);
+    await tick(31_000);
+    bad.send({ t: 'join', code, pin: '2468' });
+    expect((await bad.t('joined')).code).toBe(code);
+  });
+
+  it('rejoin bằng token không cần mật khẩu; mật khẩu không nằm ở created/joined/list', async () => {
+    const { code, host } = await lockedRoom('2468');
+    const j = await connect('4.4.4.4');
+    j.send({ t: 'join', code, pin: '2468' });
+    const joined = await j.t('joined');
+    expect(JSON.stringify(joined)).not.toContain('2468');
+    const re = await connect('6.6.6.6');
+    re.send({ t: 'rejoin', code, seat: joined.seat, token: joined.token });
+    expect((await re.t('joined')).seat).toBe(joined.seat);
+    host.ws.terminate();
+  });
+
+  it('mật khẩu sai dạng khi tạo bị bỏ qua (phòng Mở)', async () => {
+    const host = await connect('2.2.2.2');
+    host.send({ t: 'create', pin: 'abcd' });
+    await host.t('created');
+    expect((await listOf())[0]!.lk).toBeUndefined();
+  });
+
+  it('danh sách Internet tối đa 20 thẻ, phòng còn chỗ lên trước', async () => {
+    for (let i = 0; i < 24; i++) {
+      const h = await connect(`9.9.${i}.1`);
+      h.send({ t: 'create' });
+      await h.t('created');
+    }
+    const cards = await listOf('8.8.8.8');
+    expect(cards).toHaveLength(20);
   });
 });
 

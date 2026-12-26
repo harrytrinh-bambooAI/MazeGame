@@ -28,6 +28,9 @@ export interface RelayCoreOptions {
   maxConnsPerIp?: number;
   connsPerMin?: number;
   allowedOrigins?: string[];
+  pinFails?: number;
+  pinLockMs?: number;
+  listMax?: number;
 }
 export interface RelayCore {
   mode: 'lan' | 'internet';

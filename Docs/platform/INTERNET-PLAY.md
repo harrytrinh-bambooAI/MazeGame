@@ -43,7 +43,7 @@ Máy chủ phòng (host) = trình duyệt của bé tạo phòng: chạy World, 
 | Mục | `lan` (như nay) | `internet` (mới) | Nguồn |
 |---|---|---|---|
 | Mã phòng | 4 số, bỏ mã dễ đoán | **6 số** (100000–999999), bỏ mã dễ đoán (mở rộng `isGuessable` cho 6 số: toàn số giống nhau, dãy tăng/giảm, lặp 2 hoặc 3 ký tự, đối xứng) | PD-474 (2) |
-| Danh sách phòng `list` | có (thẻ phòng trong sảnh) | **tắt**: trả `{t:'rooms', rooms:[]}` để client cũ không treo, không bao giờ liệt kê | PD-474 (1), AC-PARTY-17-3 |
+| Danh sách phòng `list` | có (thẻ phòng trong sảnh) | **có từ ROOM-LOCK-01** (trước đó tắt, PD-474 (1)): tối đa 20 thẻ, phòng còn chỗ lên trước; thẻ chỉ có mã/nghề/tên ngắn/cấp/số người (+ `lk` nếu Khoá), không địa chỉ, không mật khẩu | ROOM-LOCK-01 |
 | Thẻ phòng `hostHero` | có | không lưu, không gửi | AC-PARTY-17-7 |
 | Sai mã | `nocode` | 5 lần sai **liên tiếp** theo địa chỉ mạng → khoá 60 s, mã lỗi mới `wait` kèm `s` (giây còn lại). Sai mã, phòng đã đóng, mã đã hết hạn: cùng một lỗi `nocode` (trung tính) | PD-474 (2), AC-PARTY-17-5/6 |
 | Phòng trống | xoá khi `members.size === 0` | thêm: không còn ai **nối** trong **10 phút** → đóng (`closed why:'idle'`) | PD-474 (3) |
@@ -337,3 +337,9 @@ Song song an toàn (khác nhóm tệp): {R1–R4} ‖ {C1, C2, C5} ‖ {S1} ‖ 
 
 ## Lịch sử
 - v1.00 · 2026-12-26 · tạo mới: relay Internet trên Fly (sin, 1 máy, suspend, Origin, mã 6 số, khoá đoán, hết hạn, URL `VITE_RELAY_URL`), rà vật phẩm nhiệm vụ (chỉ `Hero.keys` lưu theo bé, kho đội chỉ đọc, không đổi sim), giao thức sảnh v4 theo bản đồ + xác nhận không làm 2 nhóm bản đồ/phòng ở 0.4.1, khung giao dịch vàng hai pha qua host (mặc định chờ PD-477), chia việc ~48 giờ agent + rủi ro + cách kiểm · (Tech Lead) Ben (TL-1), thẻ K-251226-08
+
+## 5. Phòng Mở / Khoá (ROOM-LOCK-01, Hank K-251226-89, 26/12/2026)
+- Tạo phòng: `{t:'create', pin?:'1234'}` (pin 4 số; vắng = phòng Mở, mặc định). Sai dạng thì bỏ qua (phòng Mở). Không đổi `v` (3/4 vẫn nhận): trường lạ bị relay cũ bỏ qua, nên phòng Khoá chỉ có hiệu lực khi relay đã cập nhật.
+- Vào phòng: `{t:'join', code, pin}`. Máy mới luôn gửi `pin` (rỗng = chưa có). Phòng Khoá: `pin` rỗng → `err pin` (không tính lần sai, client mở ô mật khẩu); sai → `err pin`; sai 5 lần liên tiếp (theo địa chỉ + phòng) → `err wait s=30` rồi nghỉ 30 s kể cả nhập đúng; máy cũ (không có trường `pin`) vào phòng Khoá → `err bad`. `rejoin` bằng token không cần mật khẩu. Vào bằng mã vẫn dùng được nhưng đòi mật khẩu nếu phòng Khoá.
+- Mật khẩu chỉ nằm trong RAM của phòng: không log, không ghi đĩa, không có trong `created`/`joined`/`rooms`. Thẻ phòng Khoá có `lk:true` (client vẽ 🔒).
+- Client: nút ➕ Tạo phòng mở màn 🔓 Mở / 🔒 Khoá (bàn phím số chỉ hiện khi Khoá); thẻ 🔒 trong danh sách → ô mật khẩu; danh sách có ở cả LAN lẫn Internet. Cần **deploy lại relay Fly** để Internet có danh sách + mật khẩu (client mới nối relay cũ vẫn chạy, chỉ thiếu hai tính năng này).

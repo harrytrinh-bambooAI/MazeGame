@@ -247,10 +247,10 @@ export class LanSession {
           return; // lỗi tốc độ/tin xấu trong phòng: bỏ qua
         }
         if (m.c === 'nocode' || m.c === 'started' || m.c === 'ver') this.forget();
-        // Vào/nối lại không được: quay lại xem sảnh trên cùng kết nối (Internet không có danh sách phòng: khỏi hỏi, đỡ tốn lượt của relay).
+        // Vào/nối lại không được: quay lại xem sảnh trên cùng kết nối (ROOM-LOCK-01: Internet cũng có danh sách).
         if (m.c === 'wait') this.waitUntilMs = this.wallNow() + (m.s ?? 60) * 1000;
         this.browsing = true;
-        if (this.kind === 'lan') this.conn.send({ t: 'list' });
+        this.conn.send({ t: 'list' });
         this.dispatch({ type: 'browsing' });
         this.dispatch({ type: 'server', msg: m });
       }
@@ -470,11 +470,13 @@ export class LanSession {
     this.dispatch({ type: 'connecting' });
     this.conn.start(msg);
   }
-  create() {
-    this.enter({ t: 'create' });
+  /** `pin` (4 số) = phòng Khoá; vắng = phòng Mở (ROOM-LOCK-01). */
+  create(pin?: string) {
+    this.enter({ t: 'create', ...(pin ? { pin } : {}) });
   }
-  join(code: string) {
-    this.enter({ t: 'join', code });
+  /** `pin`: mật khẩu phòng Khoá (rỗng = chưa có; máy mới luôn gửi trường này để relay phân biệt với máy cũ). */
+  join(code: string, pin = '') {
+    this.enter({ t: 'join', code, pin });
   }
 
   setReady(on: boolean) {

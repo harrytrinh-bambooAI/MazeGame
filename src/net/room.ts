@@ -5,7 +5,7 @@ import { MAX_MEMBERS, parseAppMsg, type HeroProfile, type RoomCard, type SeatSum
 
 export type RoomPhase = 'idle' | 'connecting' | 'browsing' | 'lobby' | 'started' | 'closed';
 export type CloseReason = 'host' | 'other' | 'error' | 'left' | 'server';
-export type RoomError = 'full' | 'nocode' | 'started' | 'busy' | 'bad' | 'rate' | 'tries' | 'connect' | 'grace' | 'ver' | 'wait';
+export type RoomError = 'full' | 'nocode' | 'started' | 'busy' | 'bad' | 'rate' | 'tries' | 'connect' | 'grace' | 'ver' | 'wait' | 'pin';
 
 /** Đếm 3-2-1 trước khi vào ván (ms). */
 export const COUNT_MS = 3000;

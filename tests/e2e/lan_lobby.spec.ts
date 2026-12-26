@@ -84,6 +84,7 @@ test('LAN: 3 bạn vào phòng (thẻ phòng + bàn phím số), sẵn sàng, b�
   let code = '';
   await test.step('A tạo phòng, thấy mã lớn', async () => {
     await tap(A, 'lobby-create');
+    await tap(A, 'create-ok'); // ROOM-LOCK-01: màn tạo phòng (mặc định 🔓 Mở)
     await expect(A.page.getByTestId('lobby-code')).toBeVisible();
     code = (await A.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
     expect(code).toMatch(/^[1-9]\d{3}$/);
@@ -197,6 +198,9 @@ test('LAN sảnh bằng bàn phím: tự focus, Tab, Esc', async ({ browser }) =
   await expect(page.getByTestId('lobby')).toBeVisible();
   await expect.poll(focused).toBe('lobby-create');
   // Tạo phòng bằng Enter → trong phòng; Thẻ Đội mở/đóng bằng Esc không làm rời phòng; Esc lần nữa rời phòng về danh sách.
+  await page.keyboard.press('Enter'); // ROOM-LOCK-01: màn tạo phòng (🔓 Mở sẵn) → focus ✓ rồi Enter
+  await expect(page.getByTestId('create-room')).toBeVisible();
+  await page.getByTestId('create-ok').focus();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('lobby-code')).toBeVisible();
   await page.getByTestId('lobby-team').focus();
