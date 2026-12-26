@@ -171,7 +171,17 @@ export interface WorldOptions {
   petId?: PetKind | null;
   /** Chỉ số phụ + hiệu ứng 6 món bộ nghề (domain `characterGear`). Vắng = không có. */
   heroGear?: CombatGear;
+  /**
+   * Quái tự hồi (PARTY-MAP-01, US-PARTY-24): chỉ ván chơi chung bật. Mặc định TẮT → chơi một mình và golden không đổi
+   * (không đụng dòng ngẫu nhiên, không thêm quái).
+   */
+  foeRespawn?: boolean;
 }
+
+/** Quái tự hồi: ngưỡng còn sống (≤ 20 % số ban đầu), nhịp (ms), cách mọi bé (ô), trần mỗi lượt, tỉ lệ thưởng. */
+export const FOE_RESPAWN = { alivePct: 0.2, everyMs: 30000, minTiles: 8, perBatch: 6, rewardPct: 0.5 } as const;
+/** `spawnId` quái hồi = `<chỗ gốc>:r<k>`. */
+export const isRespawnId = (id: string) => /:r\d+$/.test(id);
 
 const INTERACT_RANGE = TILE * 0.95;
 
@@ -278,6 +288,7 @@ export class World {
     this.grid = new Grid(level.grid.w, level.grid.h, level.grid.tiles);
     this.flow = new FlowField(this.grid);
     this.rng = new Rng(opts.seed);
+    this.foeRespawn = !!opts.foeRespawn;
     const heroSpawn = level.spawns.find((s) => s.kind === 'hero')!;
     const seats: readonly PartySeat[] = opts.party?.length
       ? opts.party.slice(0, MAX_PARTY)
@@ -418,6 +429,7 @@ export class World {
     this.dayNight = content.combat.dayNight ?? DAY_NIGHT;
     this.hasDayNight = content.regionById.get(level.regionId)?.hasDayNight ?? false;
     this.clock = clockAt(0, this.hasDayNight, this.dayNight);
+    this.initRespawnSlots();
     this.vision = new Vision(this.grid, [
       ...this.safes.map((s) => ({ pos: center(s), radius: 2.5 })),
       ...this.exits.map((s) => ({ pos: center(s), radius: 2 })),
@@ -748,6 +760,7 @@ export class World {
     this.updateRepairCart();
     this.updateSpawners();
     this.updateWaves();
+    this.updateFoeRespawn();
     this.updateStrikes();
     this.updateVision();
   }
@@ -1253,6 +1266,51 @@ export class World {
   private readonly spawnerState = new Map<string, { next: number; alive: number[]; total: number }>();
   /** Quái theo đợt của bước "giữ cổng" (data.wave ≥ 1): xuất hiện khi bước mở và mọi đợt trước đã bị hạ (suy từ questDone → lưu/khôi phục sẵn). */
   readonly waveSpawns: Spawn[] = [];
+  /** Quái tự hồi (cờ `foeRespawn`): chỗ quái thường, bộ đếm `:r<k>` mỗi chỗ, giờ hẹn lượt kế. */
+  readonly foeRespawn: boolean;
+  private readonly respawnSlots: Spawn[] = [];
+  private readonly respawnCount = new Map<string, number>();
+  private respawnNextAt: number = FOE_RESPAWN.everyMs;
+  /** Quái THƯỜNG hồi được: không nhiệm vụ, không canh, không đợt, không tinh anh (boss/cổng sinh không nằm trong level.spawns kind enemy). */
+  private initRespawnSlots() {
+    if (!this.foeRespawn) return;
+    for (const s of this.level.spawns) {
+      if (s.kind === 'enemy' && !s.questId && !s.guardOf && !s.elite && s.data?.wave === undefined) this.respawnSlots.push(s);
+    }
+  }
+  private slotAlive(s: Spawn) {
+    const pre = `${s.id}:r`;
+    return this.enemies.some((e) => e.alive && (e.spawnId === s.id || e.spawnId.startsWith(pre)));
+  }
+  private updateFoeRespawn() {
+    if (!this.foeRespawn || this.respawnSlots.length === 0 || this.tick % 30 !== 0) return;
+    // Không hồi lúc đang đánh boss (boss đã thức, còn sống); boss còn ngủ thì vẫn hồi.
+    if (this.time < this.respawnNextAt || (this.boss?.alive && this.boss.state !== 'dormant')) return;
+    const dead = this.respawnSlots.filter((s) => !this.slotAlive(s));
+    if ((this.respawnSlots.length - dead.length) / this.respawnSlots.length > FOE_RESPAWN.alivePct) return;
+    const far = FOE_RESPAWN.minTiles * TILE;
+    // Kể cả bé đã ngã: chỗ nào có bé trong 8 ô thì chưa hồi, thử lại ở lần kiểm kế.
+    const ok = dead.filter((s) => {
+      const c = center(s);
+      return this.heroes.every((h) => Math.hypot(h.pos.x - c.x, h.pos.y - c.y) >= far);
+    });
+    if (ok.length === 0) return;
+    for (let i = ok.length - 1; i > 0; i--) {
+      const j = Math.floor(this.rng.next() * (i + 1));
+      [ok[i], ok[j]] = [ok[j]!, ok[i]!];
+    }
+    for (const s of ok.slice(0, FOE_RESPAWN.perBatch)) {
+      const def = this.content.enemies.get(s.enemyId ?? '');
+      if (!def) continue;
+      const k = this.respawnCount.get(s.id) ?? 0;
+      this.respawnCount.set(s.id, k + 1);
+      const uid = this.enemies.reduce((m, e) => Math.max(m, e.uid), 0) + 1;
+      const e = new Enemy(uid, `${s.id}:r${k}`, def, this.level.level, center(s));
+      e.applyParty(this.scale);
+      this.enemies.push(e);
+    }
+    this.respawnNextAt = this.time + FOE_RESPAWN.everyMs;
+  }
   private updateWaves() {
     if (this.waveSpawns.length === 0) return;
     for (const q of this.quests) {
@@ -1297,6 +1355,13 @@ export class World {
       }
       if (total > 0) this.spawnerState.set(s.id, { next: this.time + 2000, alive, total });
     }
+    // Quái hồi: dựng lại bộ đếm `:r<k>`; lượt kế hẹn đủ 30 s (không hồi dồn một lần sau khi đổi chủ phòng).
+    this.respawnCount.clear();
+    for (const e of this.enemies) {
+      const m = /^(.*):r(\d+)$/.exec(e.spawnId);
+      if (m) this.respawnCount.set(m[1]!, Math.max(this.respawnCount.get(m[1]!) ?? 0, Number(m[2]) + 1));
+    }
+    this.respawnNextAt = this.time + FOE_RESPAWN.everyMs;
   }
   private updateSpawners() {
     if (this.tick % 30 !== 0) return;
@@ -1457,6 +1522,7 @@ export class World {
         elite: e.elite,
         seat,
         credit: this.creditSeats(e.pos, seat),
+        ...(isRespawnId(e.spawnId) ? { rewardPct: FOE_RESPAWN.rewardPct, noLoot: true } : {}),
       });
       const spawn = this.level.spawns.find((x) => x.id === e.spawnId);
       if (spawn) this.questHook('enemyDefeated', spawn, seat);

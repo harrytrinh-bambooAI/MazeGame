@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 👾 Chơi chung: khi mê cung gần hết quái thì sau 30 giây quái mới hiện lại ở chỗ xa các bạn (không bao giờ hiện sát mặt), cho nửa kinh nghiệm và vàng, không tính nhiệm vụ, không rơi rương; chơi một mình không đổi.
 - 📋 Kịch bản kiểm thử chơi chung cập nhật theo chế độ đội trưởng (bỏ bước "Sẵn sàng", đội trưởng bấm 🚀).
 - 🧪 Kiểm lại chơi chung (Đợt 5): đổi đồ khi rớt mạng rồi gặp lại ở phòng mới đã ổn; phát hiện lỗi cửa đôi khi không mở khi bạn thứ 3 giữ nút Dùng (BUG-041-18, đang sửa).
 - 🆔 Máy chủ tài khoản: bé nhập tên được cấp mã 1 chữ + 4 số (vd K4821), lưu nhân vật lên máy chủ theo mã, máy khác nhập mã là vào lại; đoán mã sai 10 lần/phút bị khoá 5 phút (máy chủ chỉ giữ tên, mã và save).

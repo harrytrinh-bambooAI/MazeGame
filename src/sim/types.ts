@@ -40,7 +40,7 @@ export type SimEvent =
   | { type: 'enemyHit'; uid: number; damage: number; x: number; y: number; killed: boolean; seat?: number }
   | { type: 'blocked'; uid: number; x: number; y: number }
   /** `seat` = bé hạ gục; `credit` = các chỗ được ghi công/nhận EXP (còn sống, trong 14 ô, luôn gồm bé hạ gục) — mỗi máy chỉ nhận phần của mình. */
-  | { type: 'enemyDefeated'; uid: number; enemyId: string; spawnId: string; level: number; x: number; y: number; elite: boolean; seat?: number; credit?: number[] }
+  | { type: 'enemyDefeated'; uid: number; enemyId: string; spawnId: string; level: number; x: number; y: number; elite: boolean; seat?: number; credit?: number[]; /** Quái hồi (`:r<k>`): chỉ nhận tỉ lệ này của EXP/vàng, không rơi đồ, không tính nhiệm vụ. */ rewardPct?: number; noLoot?: boolean }
   | { type: 'telegraph'; uid: number; shape: TelegraphShape; durationMs: number }
   | { type: 'enemyAttack'; uid: number }
   /**
