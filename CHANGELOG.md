@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 📝 Tài liệu: đề xuất mới cho 3 nghề (Sữa trâu / Kem phép rộng / Bơ chí mạng) và chiêu mở ở cấp 10, 20, 30, 40, 50; chờ duyệt, chưa đổi game (Mia, K-251227-107).
 
 ## [0.6.0] · 2026-12-27
 - 🌐 Tạm ẩn chơi LAN (Wi-Fi nhà); màn Chơi cùng chỉ còn chơi qua Internet và hướng dẫn chơi Internet. Bộ thử vẫn kiểm đường LAN (Will, K-104).
