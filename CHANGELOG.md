@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.6.0] · 2026-12-27
 - 🌐 Tạm ẩn chơi LAN (Wi-Fi nhà); màn Chơi cùng chỉ còn chơi qua Internet và hướng dẫn chơi Internet. Bộ thử vẫn kiểm đường LAN (Will, K-104).
 - 📱 Căn cứ trên điện thoại nhỏ: tab Balo không còn che nút 🔄 Tải lại (Brian, K-105).
 - 🗺️ Màn chọn đường mới: một màn, 5 vùng ghi Cấp + tiến độ 📜, nút to ▶ Chơi tiếp cốt truyện, Mê cung tự do / Nhiệm vụ phụ / Boss là thẻ phụ, độ khó vào màn con; Tạm dừng không còn nút [X] che "Chơi cùng" (Hank, K-102).
@@ -24,6 +26,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - ⚡ Chiến lực: điểm sức mạnh hiện ở màn nhân vật và khung nhân vật; tự mặc đồ chọn món làm Chiến lực tăng nhiều nhất; công tắc tự mặc đồ chỉ còn ở Cài đặt; tự bán đồ chọn được trắng/xanh/tím và bỏ chọn từng món (Mason, K-96).
 - 🎵🔔 Cài đặt tách Nhạc nền và Hiệu ứng: tắt nhạc nền vẫn nghe tiếng đánh, nhặt đồ (Charlie, K-95).
 - 🗣️ Thêm 23 câu giọng đọc còn thiếu (sảnh, tài khoản, đổi đồ, thắng) — giờ đủ 694/694 câu (Charlie, K-95).
+
+## [0.5.1] · 2026-12-26
 - 🔓🔒 Tạo phòng chọn Mở hoặc Khoá: phòng Mở hiện trong danh sách (cả chơi Internet) và bấm là vào; phòng Khoá hiện 🔒, phải gõ mật khẩu 4 số (sai nhiều lần thì nghỉ một lát). Vào bằng mã phòng vẫn dùng được (Hank, K-89).
 
 ## [0.5.0] · 2026-12-26
