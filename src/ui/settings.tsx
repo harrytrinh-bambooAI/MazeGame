@@ -1,4 +1,5 @@
 // Cài đặt (E14): âm thanh, cỡ chữ, giảm chuyển động, đánh lặp, đổi phím, nhắc nghỉ. Thao tác bằng bàn phím.
+import { IdRow } from './accountId';
 import { ReadAloudRow } from './readAloud';
 import { Switch } from './switch';
 import './uiShared.css';
@@ -58,13 +59,13 @@ export function SettingsScreen({ app }: { app: App }) {
       <b>{Math.round(value * 100)}%</b>
     </label>
   );
-  const toggle = (label: string, value: boolean, set: (v: boolean) => void, note?: string) => (
+  const toggle = (label: string, value: boolean, set: (v: boolean) => void, note?: string, testid?: string) => (
     <label class="row setting">
       <span class="grow">
         {label}
         {note && !phone && <small class="muted"> — {note}</small>}
       </span>
-      <Switch on={value} onToggle={() => set(!value)} label={label} />
+      <Switch on={value} onToggle={() => set(!value)} label={label} testid={testid} />
     </label>
   );
   const sound = (
@@ -75,12 +76,14 @@ export function SettingsScreen({ app }: { app: App }) {
       {slider('🗣️ Giọng', s.voiceVolume ?? 1, (v) => app.updateSettings({ voiceVolume: v }), 0, 1, 0.1, 'vol-voice')}
       {toggle(L('🔇', 'Tắt tiếng'), s.muted, (v) => app.updateSettings({ muted: v }))}
       <ReadAloudRow app={app} />
+      {toggle(L('🔔', 'Nhắc nhiệm vụ'), s.voiceNudge !== false, (v) => app.updateSettings({ voiceNudge: v }), 'đứng yên lâu thì đọc to việc cần làm', 'voice-nudge-switch')}
     </>
   );
   const textRows = (
     <>
       {slider(L('🔠', 'Cỡ chữ'), s.textScale, (v) => app.updateSettings({ textScale: v }), 0.9, 1.5, 0.1)}
       {toggle(L('🌀', 'Giảm chuyển động'), s.reduceMotion, (v) => app.updateSettings({ reduceMotion: v }), 'tắt rung màn hình')}
+      {toggle(L('🧥', 'Tự mặc đồ'), s.autoEquip !== false, (v) => app.updateSettings({ autoEquip: v }), 'đồ mới tốt hơn thì tự mặc', 'auto-equip-switch')}
       {toggle(L('📝', 'Chữ đầy đủ ở mục tiêu'), !!s.fullGoalText, (v) => app.updateSettings({ fullGoalText: v }), 'mặc định chỉ hiện hình')}
     </>
   );
@@ -185,7 +188,12 @@ export function SettingsScreen({ app }: { app: App }) {
             {close}
           </div>
           <div class={`settings-pane ${tab}`}>
-            {tab === 'sound' && sound}
+            {tab === 'sound' && (
+              <>
+                {sound}
+                <IdRow app={app} />
+              </>
+            )}
             {tab === 'touch' && (
               <>
                 {touchRows}
@@ -229,6 +237,7 @@ export function SettingsScreen({ app }: { app: App }) {
             {keys}
           </section>
         </div>
+        <IdRow app={app} />
         {adv}
         {close}
       </div>

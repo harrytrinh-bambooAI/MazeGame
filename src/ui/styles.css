@@ -3249,3 +3249,9 @@ body.touch-on .toasts {
   background: var(--lime, #9bff3c);
   border: 2px solid var(--bg);
 }
+/* EQ-AUTO-01: toast Tự mặc đồ — icon món đứng cạnh chữ */
+.toast.with-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

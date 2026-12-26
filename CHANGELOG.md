@@ -3,19 +3,23 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
-- 👾 Chơi chung: khi mê cung gần hết quái thì sau 30 giây quái mới hiện lại ở chỗ xa các bạn (không bao giờ hiện sát mặt), cho nửa kinh nghiệm và vàng, không tính nhiệm vụ, không rơi rương; chơi một mình không đổi.
 - 📋 Kịch bản kiểm thử chơi chung cập nhật theo chế độ đội trưởng (bỏ bước "Sẵn sàng", đội trưởng bấm 🚀).
 - 🧪 Kiểm lại chơi chung (Đợt 5): đổi đồ khi rớt mạng rồi gặp lại ở phòng mới đã ổn; phát hiện lỗi cửa đôi khi không mở khi bạn thứ 3 giữ nút Dùng (BUG-041-18, đang sửa).
+
+- Đăng nhập bằng ID: đăng ký xong bé nhận ID (chữ đầu tên + 4 số, vd K4821) được đọc to và xem lại ở Cài đặt; nhập ID để vào đúng nhân vật (máy khác cũng vào được khi có mạng), nhân vật cũ tự được cấp ID, mất mạng vẫn chơi bình thường (Brian, K-59).
 - 🆔 Máy chủ tài khoản: bé nhập tên được cấp mã 1 chữ + 4 số (vd K4821), lưu nhân vật lên máy chủ theo mã, máy khác nhập mã là vào lại; đoán mã sai 10 lần/phút bị khoá 5 phút (máy chủ chỉ giữ tên, mã và save).
 - 🎮 Chơi bằng tay cầm PS: cần trái/D-pad đi, ✕ đánh, ○ □ △ ra chiêu, R1 dùng, L1 đèn lồng, Options tạm dừng, Touchpad mở balo; cắm tay cầm thì nút cảm ứng ẩn, menu chọn bằng D-pad + ✕, ○ quay lại, bị đánh thì tay cầm rung nhẹ
-- 💬 Bé rê chuột (hoặc giữ nút ~0,5 giây trên điện thoại) vào chiêu là hiện thẻ giải thích: hình to, tên, 1 câu ngắn, 💧mana, ⏱hồi chiêu, nút 🔊 đọc to, chiêu chưa mở có 🔒 + cấp; thả tay ra không tung chiêu. Nút đánh J có icon theo vũ khí.
+- 👾 Chơi chung: khi mê cung gần hết quái thì sau 30 giây quái mới hiện lại ở chỗ xa các bạn (không bao giờ hiện sát mặt), cho nửa kinh nghiệm và vàng, không tính nhiệm vụ, không rơi rương; chơi một mình không đổi.
+- 🔄 Cập nhật bản mới an toàn hơn: nút 🔄 không hiện ở sảnh chơi cùng, nút "Cập nhật" trong Cài đặt khoá khi đang tạm dừng giữa ván; bản mới giữ lại hình và giọng đã tải để chơi không cần mạng
+- 🔁 Đổi đồ: rớt mạng lâu, phòng đóng rồi hai bạn vào phòng mới thì giao dịch dở không còn treo, vàng và món được trả lại đủ cho cả hai.
 - 🗺 Sảnh thấy bạn đang ở bản đồ nào: thẻ bạn có ảnh vùng + viền màu, 👑 trên đội trưởng, vòng ⏳ chờ / 🟢 trong ván / 📡 mất sóng; danh sách phòng LAN hiện phòng đang chơi với 🎮 và ảnh bản đồ.
 - 👑 Chơi chung có đội trưởng: chủ phòng chọn bản đồ, các bạn tự đi theo (không cần bấm "Sẵn sàng"), bấm 🚀 là đếm 3-2-1 rồi cả đội vào cùng; một mình thì 🚀 mờ "chờ bạn vào nhé"; bạn mất sóng không làm kẹt đội.
-- 🔁 Đổi đồ: rớt mạng lâu, phòng đóng rồi hai bạn vào phòng mới thì giao dịch dở không còn treo, vàng và món được trả lại đủ cho cả hai.
-- 🔄 Cập nhật bản mới an toàn hơn: nút 🔄 không hiện ở sảnh chơi cùng, nút "Cập nhật" trong Cài đặt khoá khi đang tạm dừng giữa ván; bản mới giữ lại hình và giọng đã tải để chơi không cần mạng
+- 🔔 Nhắc nhiệm vụ bằng giọng: đứng yên 60 giây mà chưa làm được gì thì giọng đọc việc cần làm kèm 1 câu chỉ đường (tối đa 3 lần, cách nhau ≥ 90 giây; không nhắc lúc đánh trùm, nói chuyện hay khi tắt giọng); bật/tắt ở Cài đặt 🔔.
 - 🔄 Cập nhật bản mới không cần cài lại: có bản mới thì hiện nút 🔄 ở màn chính/Hành trình (không chen giữa ván), bấm là chạy bản mới, tiến trình giữ nguyên; Cài đặt có số phiên bản và nút "Kiểm tra cập nhật".
-- 🎨 Thêm icon riêng cho 3 chiêu nhập môn (Khiên Sao, Tên Xuyên Lá, Tia Lửa) và 8 icon đòn J theo vũ khí; nút K ở cấp 3 hết hiện chữ trơn (Dom).
 - 👥 Sảnh LAN thấy phòng đang chơi: thẻ phòng có thêm bản đồ và dấu "đang chơi" (máy cũ vẫn nối được, thấy thẻ như trước).
+- 🧥 Tự mặc đồ: đồ mới nhặt/mua/nhận/đổi mà tốt hơn hẳn (không giảm chỉ số nào) thì bé tự mặc, món cũ về balo; tắt được ở Cài đặt.
+- 🎨 Thêm icon riêng cho 3 chiêu nhập môn (Khiên Sao, Tên Xuyên Lá, Tia Lửa) và 8 icon đòn J theo vũ khí; nút K ở cấp 3 hết hiện chữ trơn (Dom).
+- 💬 Bé rê chuột (hoặc giữ nút ~0,5 giây trên điện thoại) vào chiêu là hiện thẻ giải thích: hình to, tên, 1 câu ngắn, 💧mana, ⏱hồi chiêu, nút 🔊 đọc to, chiêu chưa mở có 🔒 + cấp; thả tay ra không tung chiêu. Nút đánh J có icon theo vũ khí.
 
 ## [0.4.1] · 2026-12-26
 - Bản web đã bật 🌐 Chơi qua Internet: bé tạo phòng nhận mã 6 số, bạn ở xa nhập mã là vào chung.

@@ -16,7 +16,7 @@ export function ParentCorner({ app }: { app: App }) {
   return <ParentBody app={app} />;
 }
 
-function Gate({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
+export function Gate({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
   const [q, setQ] = useState<GateQuestion>(() => gateQuestion(Math.random));
   const [txt, setTxt] = useState('');
   const [wrong, setWrong] = useState(0);

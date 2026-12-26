@@ -76,6 +76,9 @@ export async function collectTexts() {
   for (const [t, src] of composed) add(t, src);
   add(ss.OFFLINE_SPEECH, 'lobbyOffline');
   add('🔒 Vật nhiệm vụ', 'questItemReason'); // = QUEST_ITEM_REASON (domain/items/items.ts)
+  // 3c. Nhắc nhiệm vụ (VOICE-NUDGE-01): `mục tiêu. hướng dẫn` theo loại, nguồn content/voiceNudge.json
+  const vn = await import(pathToFileURL(join(ROOT, 'src/app/voiceNudge.ts')).href);
+  for (const [t, src] of vn.nudgeTexts(json('src/content/data/voiceNudge.json'))) add(t, src);
   // 4. Câu lẻ trong app
   add('Chọn một món quà nhé!', 'bossPick');
   add('Đọc to đã bật', 'readAloud');

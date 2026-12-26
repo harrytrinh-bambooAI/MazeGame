@@ -5,16 +5,19 @@ import type { CharacterRecord, Gender } from '@/domain/records';
 import { nameKey } from '@/domain/character/character';
 import { titleOf } from '@/domain/character/collection';
 import { BaseScreen } from './base';
-import { CoopIcon, Icon } from './icons';
-import { UpdateChip } from './updateChip';
-import { partyOpenStore } from '@/app/swUpdate';
+import { CoopIcon, Icon, itemIconFrame } from './icons';
+import type { ItemRecord } from '@/domain/records';
 import { isShortRun } from '@/domain/race';
 import { SettingsScreen } from './settings';
 import { AtlasSprite } from './atlasSprite';
 import './uiShared.css';
+import { UpdateChip } from './updateChip';
+import { partyOpenStore } from '@/app/swUpdate';
 import { CheatConsole } from './cheats';
 import { DebugChip } from './debug';
 import { StationScreen } from './station';
+import { IdLogin, IdReveal } from './accountId';
+import { idFlowOn } from '@/app/accountId';
 import { TUTORIALS } from '@/app/tutorials';
 import { CoachOverlay, CoachTools } from './coach';
 import { SpeakButton, useAutoRead } from './readAloud';
@@ -120,13 +123,25 @@ function Title({ app }: { app: App }) {
   const characters = useStore(app.store, (s) => s.characters);
   const [creating, setCreating] = useState(false);
   const [lobby, setLobby] = useState(() => new URLSearchParams(location.search).has('lobby'));
+  const [fresh, setFresh] = useState<CharacterRecord | null>(null); // vừa đăng ký: hiện User ID cho bé nhớ (ACC-02)
+  if (fresh) return <IdReveal app={app} character={fresh} onContinue={() => (setFresh(null), void app.play(fresh.id))} />;
   if (lobby && characters.length) return <LobbyHost app={app} onClose={() => setLobby(false)} />;
-  if (creating || characters.length === 0) return <CreateCharacter app={app} onBack={characters.length ? () => setCreating(false) : undefined} />;
+  if (creating || characters.length === 0) return <CreateCharacter app={app} onCreated={setFresh} onBack={characters.length ? () => setCreating(false) : undefined} />;
   return <CharacterList app={app} characters={characters} onNew={() => setCreating(true)} onLobby={() => setLobby(true)} />;
 }
 
 function CharacterList({ app, characters, onNew, onLobby }: { app: App; characters: CharacterRecord[]; onNew: () => void; onLobby: () => void }) {
-  return <CharacterPicker app={app} characters={characters} onNew={onNew} onLobby={onLobby} onPick={(c) => (enterAppMode(), void app.enterVillage(c.id))} />;
+  const [reveal, setReveal] = useState<CharacterRecord | null>(null); // lần đầu có ID: hiện cho bé nhớ (ACC-02)
+  const [byId, setById] = useState(false);
+  const enter = (c: CharacterRecord) => (enterAppMode(), void app.enterVillage(c.id));
+  if (reveal) return <IdReveal app={app} character={reveal} onContinue={() => (setReveal(null), enter(reveal))} />;
+  if (byId) return <IdLogin app={app} onBack={() => setById(false)} onOk={(id) => { const c = characters.find((x) => x.id === id); setById(false); if (c) enter(c); }} />;
+  const pick = (c: CharacterRecord) => {
+    if (!idFlowOn()) return enter(c);
+    enterAppMode();
+    void app.accounts.ensure(c.id, c.name).then(() => app.accounts.wasShown(c.id)).then((seen) => (seen ? enter(c) : setReveal(c)));
+  };
+  return <CharacterPicker app={app} characters={characters} onNew={onNew} onLobby={onLobby} onPick={pick} onId={idFlowOn() ? () => setById(true) : undefined} />;
 }
 
 function JourneysOverlay({ app }: { app: App }) {
@@ -551,12 +566,14 @@ function CharacterPicker({
   onNew,
   onLobby,
   onPick,
+  onId,
 }: {
   app: App;
   characters: CharacterRecord[];
   onNew: () => void;
   onLobby: () => void;
   onPick: (c: CharacterRecord) => void;
+  onId?: () => void;
 }) {
   const ref = useKeyboardNav();
   const accounts = useStore(app.store, (s) => s.accounts);
@@ -636,6 +653,11 @@ function CharacterPicker({
           <button class={`btn ${hasSavedSeat() ? 'primary' : 'ghost'}`} data-nav data-testid="open-lobby" aria-label="Chơi cùng bạn" onClick={onLobby}>
             {hasSavedSeat() ? <>↩ <CoopIcon size={28} /> Về đội</> : <><CoopIcon size={28} /> Chơi cùng</>}
           </button>
+          {onId && (
+            <button class="btn ghost" data-nav data-testid="login-by-id" aria-label="Vào bằng ID" onClick={onId}>
+              🆔
+            </button>
+          )}
           <button class="btn ghost grow" data-nav onClick={() => app.openSettings()}>
             Cài đặt
           </button>
@@ -704,7 +726,7 @@ const HERO_PRESET: Record<string, { name: string; gender: Gender }> = {
 };
 
 /** Đăng ký người chơi mới: chỉ cần tên (không mật khẩu), kiểm trùng ngay khi gõ. Nghề & giới tính có mặc định. */
-function CreateCharacter({ app, onBack }: { app: App; onBack?: () => void }) {
+function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => void; onCreated?: (c: CharacterRecord) => void }) {
   const [classId, setClassId] = useState<ClassId>('guardian');
   const [gender, setGender] = useState<Gender>('male');
   const [name, setName] = useState('');
@@ -713,20 +735,26 @@ function CreateCharacter({ app, onBack }: { app: App; onBack?: () => void }) {
   const [error, setError] = useState('');
   const back = useCallback(() => onBack?.(), [onBack]);
   const ref = useKeyboardNav(onBack ? back : undefined);
+  const [byId, setById] = useState(false);
   const problem = app.nameProblem(name);
-  const start = async () => {
-    setTouched(true);
-    if (busy || problem) return;
+  const create = async () => {
     enterAppMode(); // ngay trong sự kiện chạm/phím: toàn màn hình + khóa ngang (trình duyệt trên máy cảm ứng)
     setBusy(true);
     try {
       const c = await app.createCharacter({ name, classId, gender });
+      if (idFlowOn()) return onCreated?.(c); // Title hiện ID (CreateCharacter bị gỡ khi danh sách có người đầu tiên)
       await app.play(c.id);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       setBusy(false);
     }
   };
+  const start = async () => {
+    setTouched(true);
+    if (busy || problem) return;
+    await create();
+  };
+  if (byId) return <IdLogin app={app} onBack={() => setById(false)} onOk={(id) => { const c = app.store.get().characters.find((x) => x.id === id); setById(false); if (c) (enterAppMode(), void app.enterVillage(c.id)); }} />;
   const msg = error || (name.trim() ? problem : touched ? problem : null);
   return (
     <div class="overlay center" ref={ref}>
@@ -788,6 +816,11 @@ function CreateCharacter({ app, onBack }: { app: App; onBack?: () => void }) {
         </div>
         <div class="row end actions-sticky">
           <InstallButton />
+          {idFlowOn() && (
+            <button class="btn ghost" data-nav data-testid="login-by-id" aria-label="Vào bằng ID" onClick={() => setById(true)}>
+              🆔
+            </button>
+          )}
           {onBack && (
             <button class="btn ghost" data-nav onClick={onBack}>
               Quay lại
@@ -1046,8 +1079,9 @@ function Toasts({ app }: { app: App }) {
   return (
     <div class="toasts" aria-live="polite">
       {toasts.map((t) => (
-        <div key={t.id} class={`toast ${t.tone}`}>
+        <div key={t.id} class={`toast ${t.tone}${t.item ? ' with-item' : ''}`} data-testid={t.item ? 'toast-autoequip' : undefined}>
           {t.text}
+          {t.item && <Icon atlas="icons_items" frame={itemIconFrame(app.content, t.item as Pick<ItemRecord, 'templateId' | 'slot'>)} size={28} />}
         </div>
       ))}
     </div>
