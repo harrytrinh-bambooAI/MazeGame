@@ -303,9 +303,12 @@ for (const ph of PHONES) {
     await page.evaluate(() => window.__mca!.app.openJourneys());
     await page.waitForTimeout(300);
     await check(page, ph.id, '18-journeys');
-    await page.getByTestId('journeys-tab-story').tap();
-    await check(page, ph.id, '18b-journeys-story');
-    await page.getByTestId('journeys-tab-go').tap();
+    await page.getByTestId('journey-side').tap();
+    await check(page, ph.id, '18b-journeys-side');
+    await page.getByTestId('journey-sub-back').tap();
+    await page.getByTestId('journey-maze').tap();
+    await check(page, ph.id, '18c-journeys-diff');
+    await page.getByTestId('journey-sub-back').tap();
     await page.evaluate(() => window.__mca!.app.openHelp());
     await page.waitForTimeout(300);
     await check(page, ph.id, '19-help');

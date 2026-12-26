@@ -1,0 +1,268 @@
+// IN-27 · Chọn hành trình (Docs/design/MAP-SELECT-REDESIGN.md v1.00): một màn — đường vùng + thẻ "Chơi tiếp" + 3 thẻ phụ + 2 màn con.
+// Chỉ trình bày lại luật có sẵn (startStory, newMazeId, bossRunId, độ khó, khoá vùng); không thêm chế độ.
+import { useEffect, useState } from 'preact/hooks';
+import type { App } from '@/app/App';
+import type { CharacterRecord } from '@/domain/records';
+import { bossQuestFor, missingPrereqs, storyDone } from '@/domain/story/story';
+import { regionLevelHint } from '@/domain/story/progress';
+import { bossRunId, veryHardLocked } from '@/domain/story/bossDifficulty';
+import { bossMissing, mainDoneCount, mainQuests, nextCard, pathRegions, regionState, sideRows, sideStats } from '@/domain/story/journeyView';
+import { CoopIcon, Icon } from './icons';
+import { CloseX } from './closeX';
+import { useKeyboardNav, useStore } from './hooks';
+import './journeys.css';
+
+const thumbUrl = (id: string) => `url(${import.meta.env.BASE_URL}ui/regions/${id}.webp)`;
+const lvl = (r: { levelRange: readonly [number, number] | null | undefined }) => (r.levelRange ? `Cấp ${r.levelRange[0]}–${r.levelRange[1]}` : '');
+const DIFFS = [
+  { id: 'medium', tid: 'normal', skulls: '💀', mul: '×1' },
+  { id: 'hard', tid: 'hard', skulls: '💀💀', mul: '🎁×1,25' },
+  { id: 'very_hard', tid: 'very_hard', skulls: '💀💀💀', mul: '🎁×1,5' },
+] as const;
+
+type Sub = null | { k: 'diff'; target: 'maze' | 'boss' } | { k: 'side' };
+
+/** Thư viện cảnh (quà EP01, bible 12.2): xem lại thoại của các nhiệm vụ đã xong. */
+function SceneLibrary({ app, character }: { app: App; character: CharacterRecord }) {
+  if (!character.flags['library:scenes']) return null;
+  const done = app.content.story.quests.filter((q) => app.content.story.dialogues[q.id] && storyDone(app.content, character, q));
+  return (
+    <details class="scene-library" data-testid="scene-library">
+      <summary>Thư viện cảnh · {done.length} cảnh</summary>
+      {done.map((q) => (
+        <button key={q.id} class="chip" data-nav onClick={() => app.replayScene(q.id)}>
+          {q.episode} · {q.title}
+        </button>
+      ))}
+    </details>
+  );
+}
+
+export function Journeys({ app, character, onBack, onRace, onParty, partyLive }: { app: App; character: CharacterRecord; onBack: () => void; onRace: () => void; onParty: () => void; partyLive: boolean }) {
+  const ref = useKeyboardNav(onBack);
+  const [activeLevel, setActiveLevel] = useState<string | null>(null);
+  const [sub, setSub] = useState<Sub>(null);
+  const [nudge, setNudge] = useState(false);
+  const diff = useStore(app.store, (s) => s.questDifficulty);
+  const picked = useStore(app.store, (s) => s.journeyRegion);
+  const content = app.content;
+  const path = pathRegions(content);
+  const open = path.filter((r) => character.unlockedRegions.includes(r.id));
+  const region = open.find((r) => r.id === picked) ?? open[open.length - 1] ?? content.regionById.get('forest')!;
+  const nextRegion = path.find((r) => r.index === region.index + 1);
+  const hint = regionLevelHint(region, character.level);
+  const bossLevel = Math.max(1, (region.levelRange?.[1] ?? 10) - 2);
+  const bossDone = !!(region.bossId && character.flags[`boss:${region.bossId}`]);
+  const bossQuest = bossQuestFor(content, region.id);
+  const left = bossMissing(content, character, region.id);
+  const bossLocked = !bossDone && !!bossQuest && missingPrereqs(content, character, bossQuest).length > 0;
+  const vhLocked = veryHardLocked(content, character.flags, region.id);
+  useEffect(() => {
+    void app.service.openCharacter(character.id).then(() => setActiveLevel(app.activeMaze(character.id)?.levelId ?? null));
+  }, [app, character.id]);
+  useEffect(() => {
+    if (!nudge) return;
+    const t = setTimeout(() => setNudge(false), 2400);
+    return () => clearTimeout(t);
+  }, [nudge]);
+
+  const mains = mainQuests(content, region.id);
+  const done = mainDoneCount(content, character, region.id);
+  const card = nextCard(content, character, region.id, activeLevel !== null);
+  const side = sideStats(content, character, region.id);
+  const jstyle = { '--region': region.gateColor } as Record<string, string>;
+  const pickRegion = (id: string) => {
+    const r = content.regionById.get(id)!;
+    if (character.unlockedRegions.includes(id)) return app.store.set({ journeyRegion: id });
+    const prev = path.find((p) => p.index === r.index - 1);
+    app.toast(`Hạ 👑 ${prev?.bossName ?? 'boss'} để mở`);
+  };
+  const playMaze = (d: string) => {
+    app.store.set({ questDifficulty: d as typeof diff });
+    void app.play(character.id, app.newMazeId(region.id));
+  };
+  const playBoss = (d: string) => {
+    app.store.set({ questDifficulty: d as typeof diff });
+    void app.play(character.id, bossRunId(content, character.flags, region.id, d));
+  };
+
+  if (sub?.k === 'diff') {
+    const boss = sub.target === 'boss';
+    return (
+      <div class="overlay center" ref={ref}>
+        <div class="jn jn-sub" style={jstyle} data-testid="journey-diff-panel">
+          <div class="jn-subbar">
+            <button class="btn" data-nav data-testid="journey-sub-back" aria-label="Quay lại" onClick={() => setSub(null)}>◀</button>
+            <h2>{boss ? `👑 ${region.bossName}` : '🌀 Mê cung tự do'}</h2>
+            <CloseX onClose={onBack} label="Đóng" testid="journeys-close" />
+          </div>
+          <div class="jn-diffs">
+            {DIFFS.map((d) => {
+              const locked = boss && d.id === 'very_hard' && vhLocked;
+              return (
+                <button key={d.id} class={`jn-diff${diff === d.id ? ' selected' : ''}`} data-nav data-testid={`journey-diff-${d.tid}`} aria-pressed={diff === d.id} disabled={locked}
+                  aria-label={`${content.quests.difficulties.find((x) => x.id === d.id)?.name ?? d.id} · thưởng ${d.mul.replace('🎁', '')}`} onClick={() => (boss ? playBoss(d.id) : playMaze(d.id))}>
+                  <span class="sk" aria-hidden="true">{d.skulls}</span>
+                  <b>{d.mul}</b>
+                  {locked ? <span class="jn-lockic" data-testid="journey-boss-vh-locked" title="Rất khó mở sau khi thanh tẩy Rồng — trận này chơi bản Khó">🔒</span> : <span class="jn-go-sm" aria-hidden="true">▶</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (sub?.k === 'side') {
+    const rows = sideRows(content, character, region.id);
+    return (
+      <div class="overlay center" ref={ref}>
+        <div class="jn jn-sub" style={jstyle} data-testid="journey-side-panel">
+          <div class="jn-subbar">
+            <button class="btn" data-nav data-testid="journey-sub-back" aria-label="Quay lại" onClick={() => setSub(null)}>◀</button>
+            <h2>◆ Nhiệm vụ phụ · {region.name}</h2>
+            <CloseX onClose={onBack} label="Đóng" testid="journeys-close" />
+          </div>
+          <div class="jn-rows">
+            {rows.map(({ quest: q, status, need }) => (
+              <button key={q.id} class={`jn-row ${status}`} data-nav data-testid={`story-start-${q.id}`} disabled={status !== 'available'} title={need ? `Xong "${need}" trước` : undefined} aria-label={`${q.title}${status === 'need_level' ? ` · cần cấp ${q.minLevel}` : need ? ` · xong ${need} trước` : ''}`} onClick={() => app.startStory(character.id, q.id)}>
+                <span class="jn-rt"><i aria-hidden="true">◆</i> {q.title}</span>
+                <span class="jn-rr">
+                  {status === 'done' ? '✓' : status === 'available' ? <>🎁 +{q.gold.toLocaleString('vi-VN')} <b>▶</b></> : status === 'need_level' ? `🔒 Cấp ${q.minLevel}` : '🔒 📜'}
+                </span>
+              </button>
+            ))}
+          </div>
+          <SceneLibrary app={app} character={character} />
+        </div>
+      </div>
+    );
+  }
+
+  const resumeTitle = (() => {
+    const id = activeLevel ?? '';
+    const m = /^(gen|boss):([a-z0-9_]+)/.exec(id);
+    const r = content.regionById.get(m?.[2] ?? '');
+    if (m?.[1] === 'boss') return `👑 ${r?.bossName ?? 'Boss'}`;
+    if (m?.[1] === 'gen') return `🌀 ${r?.name ?? 'Mê cung'}`;
+    return content.levels.get(id)?.name ?? 'Chỗ an toàn';
+  })();
+  const q = card.quest;
+  const label = {
+    resume: '⏯ CHƠI TIẾP CHỖ DỞ',
+    story: '📜 CHƠI TIẾP CỐT TRUYỆN',
+    need_level: `📜 CẦN CẤP ${q?.minLevel ?? ''}`,
+    done: '✓ ĐÃ XONG VÙNG',
+  }[card.kind];
+  const title = card.kind === 'resume' ? resumeTitle : card.kind === 'done' ? (nextRegion ? `Đi tiếp: ${nextRegion.name}` : '💡 Đèn Trụ cuối') : q?.title ?? '';
+  const nextOpen = !!nextRegion && character.unlockedRegions.includes(nextRegion.id);
+  const mainClick = () => {
+    if (card.kind === 'resume') return void app.resumeMaze(character.id);
+    if (card.kind === 'story' && q && !card.blocked) return app.startStory(character.id, q.id);
+    if (card.kind === 'need_level') {
+      setNudge(true);
+      return app.toast('Chơi Mê cung tự do để lên cấp');
+    }
+    if (card.kind === 'done' && nextRegion) return nextOpen ? pickRegion(nextRegion.id) : app.toast(`Đi qua cổng để mở ${nextRegion.name}`);
+  };
+  // Ma trận §4 "Có mê cung dở": thẻ chính là chỗ dở, nhiệm vụ chính kế tiếp hiện thành dòng nhỏ bấm được (không mất đường vào cốt truyện).
+  const after = card.kind === 'resume' ? nextCard(content, character, region.id, false) : null;
+  const afterQ = after?.kind === 'story' && !after.blocked ? after.quest : undefined;
+  const tutorialShown = !afterQ && region.id === 'forest' && mains[0] && !storyDone(content, character, mains[0]);
+  const mainDisabled = (card.kind === 'story' && !!card.blocked) || (card.kind === 'done' && !nextRegion);
+  const bossSub = bossLocked ? <><span aria-hidden="true">🔒</span> còn {left} 📜</> : bossDone ? '✓ Săn đồ' : <>⚔ Thanh tẩy{character.level < bossLevel ? <em class="jn-lv"> · Cấp {bossLevel}+</em> : null}</>;
+  const bossLong = bossLocked ? `còn ${left} nhiệm vụ chính trước khi tới hang` : bossDone ? 'Đã thanh tẩy — đánh lại để săn đồ boss' : `Thanh tẩy ${region.bossName}${nextRegion ? ` để mở ${nextRegion.name}` : ''}`;
+
+  return (
+    <div class="overlay center" ref={ref}>
+      <div class="jn" style={jstyle} data-testid="journeys">
+        <div class="jn-top">
+          <div class="jn-me" aria-label={`${character.name} · Cấp ${character.level}`}>
+            <span class="jn-face"><Icon atlas="icons_portraits" frame={`${character.classId}_${character.gender}`} size={40} /></span>
+            <span><b>{character.name}</b><small>Cấp {character.level}</small></span>
+          </div>
+          <span class="grow" />
+          <button class="btn" data-nav data-testid="journey-race" aria-label={`Đường đua và Nhanh · ${region.name}`} title="🏁 Đường đua · ⏱ Nhanh 3 phút" onClick={onRace}>🏁 <span>Đua</span></button>
+          <button class={`btn party-chip ${partyLive ? 'live' : 'idle'}`} data-nav data-testid="journey-party" data-live={partyLive ? '1' : '0'} aria-label={`Chơi cùng bạn · ${region.name}${partyLive ? ' · có bạn đang chờ' : ''}`} title="Chơi cùng bạn" onClick={onParty}>
+            <CoopIcon size={26} /> <span>Cùng bạn</span>
+            {partyLive && <i class="party-dot" aria-hidden="true" />}
+          </button>
+          <button class="btn" data-nav data-testid="open-base" aria-label="Căn cứ, Balo, Cửa hàng, Xưởng" onClick={() => void app.openBase(character.id)}>🏰 <span>Căn cứ</span></button>
+          <button class="btn close-x inbar" data-nav data-testid="journeys-close" aria-label="Quay lại" onClick={onBack}><span aria-hidden="true">✖</span></button>
+        </div>
+        <div class="jn-path" data-testid="journey-path">
+          {path.map((r, i) => {
+            const st = regionState(content, character, r.id, region.id);
+            const isDone = !!(r.bossId && character.flags[`boss:${r.bossId}`]);
+            const prevDone = i > 0 && !!path[i - 1]!.bossId && !!character.flags[`boss:${path[i - 1]!.bossId}`];
+            const nm = mainDoneCount(content, character, r.id);
+            const isOpen = character.unlockedRegions.includes(r.id);
+            return (
+              <button key={r.id} class={`jn-node ${st}${prevDone ? ' after-done' : ''}`} style={{ '--g': r.gateColor, '--gp': i > 0 ? path[i - 1]!.gateColor : r.gateColor } as Record<string, string>} data-nav data-testid={`journey-region-${r.id}`} data-state={st === 'cur' ? 'cur' : isDone ? 'done' : isOpen ? 'open' : 'locked'}
+                aria-current={st === 'cur' ? 'true' : undefined} aria-label={`${r.name} · ${lvl(r).toLowerCase()}${isOpen ? ` · cốt truyện ${nm}/8` : ' · khoá'}`} onClick={() => pickRegion(r.id)}>
+                <span class="jn-circ" style={{ backgroundImage: thumbUrl(r.id) }}>
+                  <i class="jn-badge" aria-hidden="true">{isDone ? '👑' : isOpen ? '📜' : '🔒'}</i>
+                </span>
+                <span class="jn-nlv">{lvl(r)}</span>
+                <span class={`jn-nprog${isDone ? ' ok' : ''}`}>{isOpen ? <>📜 {nm}/8{isDone ? ' ✓' : ''}</> : '🔒'}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div class="jn-body">
+          <div class="jn-mainwrap">
+          <button class={`jn-main k-${card.kind}`} style={{ backgroundImage: `linear-gradient(180deg,#0b0d22cc 0%,#0b0d2255 40%,#0b0d22ee 100%),${thumbUrl(region.id)}` }} data-nav data-autofocus data-testid="journey-next" data-kind={card.kind} disabled={mainDisabled}
+            aria-label={`${label.replace(/^\S+\s/, '').toLowerCase()} · ${title}`} onClick={mainClick}>
+            <span class="jn-mhead">
+              <b>{region.name}</b>
+              {hint && <span class={`jn-fit${hint.below ? ' below' : ''}`} data-testid="journey-level-hint">{hint.below ? '⚠ hơi khó' : '✓ vừa sức'}</span>}
+            </span>
+            <span class="jn-go" aria-hidden="true">{card.kind === 'need_level' || mainDisabled ? '⏸' : '▶'}</span>
+            <span class="jn-mfoot">
+              <small>{label}</small>
+              <strong>{title}</strong>
+              <span class="jn-cells" aria-hidden="true">
+                {mains.map((m, i) => {
+                  const d = storyDone(content, character, m);
+                  const now = !d && mains.findIndex((x) => !storyDone(content, character, x)) === i;
+                  const isBoss = i === mains.length - 1;
+                  return <i key={m.id} class={`${isBoss ? 'boss ' : ''}${d ? 'done' : now ? 'now' : ''}`}>{isBoss ? '👑' : d ? '✓' : ''}</i>;
+                })}
+                <em>→</em>
+                {nextRegion ? <i class="nxt" style={{ backgroundImage: thumbUrl(nextRegion.id) }} /> : <i class="nxt">💡</i>}
+                <span>{nextRegion ? (nextOpen ? '🔓' : '🔒') : ''}</span>
+              </span>
+              <span class="sr-only" data-testid="journey-progress">{done}/{mains.length}</span>
+            </span>
+          </button>
+          {afterQ && (
+            <button class="jn-tut jn-after" data-nav data-testid="journey-next-story" aria-label={`Cốt truyện tiếp theo · ${afterQ.title}`} title={afterQ.title} onClick={() => app.startStory(character.id, afterQ.id)}>📜 <span>{afterQ.title}</span></button>
+          )}
+          {tutorialShown && (
+            <button class="jn-tut" data-nav data-testid="journey-tutorial" aria-label="Lối Vào · màn làm quen" title="Màn làm sẵn — hợp để làm quen" onClick={() => void app.play(character.id, 'forest_01')}>🎓 Làm quen</button>
+          )}
+          </div>
+          <div class="jn-cards">
+            <button class="jn-card" data-nav data-testid="journey-side" aria-label={`Nhiệm vụ phụ · ${side.done} trên ${side.total}${side.fresh ? ` · ${side.fresh} mới` : ''}`} onClick={() => setSub({ k: 'side' })}>
+              {side.fresh > 0 && <i class="jn-new" data-testid="journey-side-new">{side.fresh} mới</i>}
+              <span class="jn-ico side" aria-hidden="true">◆</span>
+              <span class="grow"><b>Nhiệm vụ phụ</b><span class="jn-chips"><small>◆ {side.done}/{side.total}</small><small title="Có thưởng">🎁 thưởng</small></span></span>
+              <span class="jn-arrow" aria-hidden="true">▶</span>
+            </button>
+            <button class={`jn-card${nudge ? ' nudge' : ''}`} style={jstyle} data-nav data-testid="journey-maze" aria-label={`Mê cung tự do · ${region.name}${hint ? ` · gợi ý ${lvl(region).toLowerCase()}${hint.below ? ' · hơi khó, vẫn vào được' : ''}` : ''} · bố cục mới, lên cấp, kiếm đồ, không tính cốt truyện`} onClick={() => setSub({ k: 'diff', target: 'maze' })}>
+              <span class="jn-ico maze" aria-hidden="true">🌀</span>
+              <span class="grow"><b>Mê cung tự do</b><span class="jn-chips"><small title="Bố cục mới mỗi lần">🎲 mới</small><small title="Lên cấp, kiếm đồ, vàng">💰 đồ</small><small title="Không tính cốt truyện">📜<s>✕</s></small></span></span>
+              <span class="jn-arrow" aria-hidden="true">▶</span>
+            </button>
+            <button class={`jn-card boss${bossLocked ? ' jlocked' : ''}`} data-nav data-testid="journey-boss" disabled={bossLocked} aria-label={`Boss ${region.bossName} · ${bossLong}`} title={`${region.lairName} · ${bossLong}`} onClick={() => setSub({ k: 'diff', target: 'boss' })}>
+              <span class="jn-ico boss" aria-hidden="true">👑</span>
+              <span class="grow"><b>{region.bossName}{bossDone ? ' ✓' : ''}</b><span class="jn-chips"><small>{bossSub}</small></span></span>
+              <span class="jn-arrow" aria-hidden="true">{bossLocked ? '🔒' : '▶'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

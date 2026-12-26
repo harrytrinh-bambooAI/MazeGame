@@ -84,10 +84,6 @@
 }
 .race-result.still .race-stars.big .on { animation: none }
 
-/* Nút vào ở màn Hành trình (cạnh 👥). */
-.chip.race-chip { min-height: 44px; min-width: 44px; border-color: #ffd23f; color: #ffd23f }
-.journeys-phone > .row .chip.race-chip,
-.journeys-phone > .row .chip.party-chip { flex: 0 0 52px; font-size: 1.1em }
 
 /* 🛤️ Xe mỏ tốc hành (US-RACE-07): 2 nút đổi làn to bên phải; ẩn nút đánh/kỹ năng/E (xe tự chạy, không đánh). */
 .race-gems { font-weight: 800; color: #7df9ff }

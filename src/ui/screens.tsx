@@ -26,10 +26,8 @@ import { SpeakButton, useAutoRead } from './readAloud';
 import { ART_IDS, TutorialArt } from './tutorialArt';
 import { onTouchDetected, touchActive, windowAdvice } from '@/app/touch';
 import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
-import { bossQuestFor, missingPrereqs, openStory, storyDone } from '@/domain/story/story';
-import { regionLevelHint } from '@/domain/story/progress';
+import { Journeys } from './journeys';
 import { mapBadge, playingRegion } from './mapBadge';
-import { bossRunId, veryHardLocked } from '@/domain/story/bossDifficulty';
 import { PACK_REVEAL_VARIANT, revealSteps } from '@/domain/character/packReveal';
 
 const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
@@ -154,7 +152,7 @@ function JourneysOverlay({ app }: { app: App }) {
   const c = app.character;
   const back = useCallback(() => app.backToVillageOr('title'), [app]);
   if (!c) return null;
-  return <Journeys app={app} character={c} onBack={back} />;
+  return <JourneysHost app={app} character={c} onBack={back} />;
 }
 
 /** US-UI-07: thẻ luật có tranh (cùng tranh với thẻ hướng dẫn) — mở lại thẻ lớn để xem/nghe. */
@@ -275,13 +273,10 @@ function HelpScreen({ app }: { app: App }) {
   );
 }
 
-function Journeys({ app, character, onBack }: { app: App; character: CharacterRecord; onBack: () => void }) {
-  const ref = useKeyboardNav(onBack);
-  const phone = usePhoneLand();
-  const [jtab, setJtab] = useState<'go' | 'story'>('go');
-  const [active, setActive] = useState(false);
+function JourneysHost({ app, character, onBack }: { app: App; character: CharacterRecord; onBack: () => void }) {
   const [partyLobby, setPartyLobby] = useState(() => app.store.get().partyAutoOpen);
   const [fromMaze] = useState(() => app.store.get().partyAutoOpen);
+  const [active, setActive] = useState(false);
   // BUG-041-10 / AC-PARTY-22-7: chip Chơi cùng xám khi chưa có phòng; chấm xanh khi App đang giữ phòng có bạn chờ (đọc lại mỗi 2 s).
   const [, tickParty] = useState(0);
   useEffect(() => {
@@ -293,259 +288,17 @@ function Journeys({ app, character, onBack }: { app: App; character: CharacterRe
   useEffect(() => {
     if (app.store.get().partyAutoOpen) app.store.set({ partyAutoOpen: false }); // chỉ mở sảnh một lần (từ nút Chơi cùng ở bảng Tạm dừng)
   }, []);
-  const [raceHub, setRaceHub] = useState(false);
-  const diff = useStore(app.store, (s) => s.questDifficulty);
-  const picked = useStore(app.store, (s) => s.journeyRegion);
-  const regions = app.content.regions.filter((r) => r.levelRange && character.unlockedRegions.includes(r.id));
-  const region = regions.find((r) => r.id === picked) ?? regions[regions.length - 1] ?? app.content.regionById.get('forest')!;
-  const nextRegion = app.content.regions.find((r) => r.index === region.index + 1);
-  const bossLevel = Math.max(1, (region.levelRange?.[1] ?? 10) - 2);
-  // US-M4X-05: cấp vùng chỉ là gợi ý — không khóa nút vào mê cung.
-  const hint = regionLevelHint(region, character.level);
-  // Trận boss là mốc cốt truyện: phải xong các nhiệm vụ dẫn tới hang (nhân vật đã thanh tẩy rồi thì luôn vào lại được).
-  const bossQuest = bossQuestFor(app.content, region.id);
-  const bossBlock = bossQuest && !character.flags[`boss:${region.bossId}`] ? missingPrereqs(app.content, character, bossQuest)[0] : undefined;
-  const vhLocked = diff === 'very_hard' && veryHardLocked(app.content, character.flags, region.id);
   useEffect(() => {
     void app.service.openCharacter(character.id).then(() => setActive(!!app.activeMaze(character.id)));
   }, [app, character.id]);
-  // R19-1 (top 10 #7): thẻ màn có ảnh vùng + huy hiệu loại; chữ 1 dòng, nút chỉ ▶. aria-label giữ nghĩa đầy đủ (chữ hiển thị đã rút gọn).
-  const thumb = (icon: string, locked = false) => (
-    <span class="jcard-thumb" aria-hidden="true" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}ui/regions/${region.id}.webp)` }}>
-      {locked && <i class="jcard-lock"><Icon atlas="icons_ui" frame="lock" size={20} /></i>}
-      <i class="jcard-type">{icon}</i>
-    </span>
-  );
-  const jstyle = { '--region': region.gateColor } as Record<string, string>;
-  const resumeCard = active && (
-      <button class="card-btn jcard" style={jstyle} data-nav data-autofocus data-testid="journey-resume" aria-label="Tiếp tục mê cung đang dở" title="Vào lại ở điểm an toàn gần nhất · cửa, rương, quái đã hạ được giữ nguyên" onClick={() => void app.resumeMaze(character.id)}>
-        {thumb('⏯')}
-        <span class="grow">
-          <b>Tiếp tục</b>
-          <small><Icon atlas="icons_ui" frame="save" size={18} /> Chỗ an toàn</small>
-        </span>
-        <span class="go" aria-hidden="true">▶</span>
-      </button>
-    );
+  const [raceHub, setRaceHub] = useState(false);
+  const picked = useStore(app.store, (s) => s.journeyRegion);
+  const regions = app.content.regions.filter((r) => r.levelRange && character.unlockedRegions.includes(r.id));
+  const region = regions.find((r) => r.id === picked) ?? regions[regions.length - 1] ?? app.content.regionById.get('forest')!;
   if (partyLobby) return <LobbyHost app={app} region={region.id} onClose={() => setPartyLobby(false)} onBackToMaze={fromMaze && active ? () => void app.resumeMaze(character.id) : undefined} />;
   if (raceHub) return <RaceHub app={app} regionId={region.id} onClose={() => setRaceHub(false)} />;
-  return (
-    <div class="overlay center" ref={ref}>
-      <div class={`panel journeys${phone ? ' journeys-phone' : ''}`}>
-        {!phone && <CloseX onClose={onBack} label="Quay lại" testid="journeys-close" />}
-        {phone ? (
-          <div class="journeys-bar">
-            <h2 class="journeys-title" aria-label={`Hành trình của ${character.name}`} title={character.name}>🧭</h2>
-            <div class="journeys-tabs" role="tablist">
-              <button role="tab" aria-selected={jtab === 'go'} class={`chip ${jtab === 'go' ? 'selected' : ''}`} data-nav data-testid="journeys-tab-go" onClick={() => setJtab('go')}>
-                <Icon atlas="icons_ui" frame="map" size={22} /> Mê cung
-              </button>
-              <button role="tab" aria-selected={jtab === 'story'} class={`chip ${jtab === 'story' ? 'selected' : ''}`} data-nav data-testid="journeys-tab-story" onClick={() => setJtab('story')}>
-                <Icon atlas="icons_ui" frame="story" size={22} /> Cốt truyện
-              </button>
-            </div>
-            <button class="btn" data-nav data-testid="open-base" aria-label="Căn cứ, Balo, Cửa hàng, Xưởng" onClick={() => void app.openBase(character.id)}>
-              <Icon atlas="icons_ui" frame="base" size={22} /> Căn cứ
-            </button>
-            <button class="btn close-x inbar" data-nav data-testid="journeys-close" aria-label="Quay lại" onClick={onBack}>
-              <span aria-hidden="true">✖</span>
-            </button>
-          </div>
-        ) : (
-          <>
-            <div class="eyebrow">{character.name} · Cấp {character.level}</div>
-            <h2>Chọn hành trình</h2>
-          </>
-        )}
-        {!phone && resumeCard}
-        <div class="row">
-          <small class="muted">{phone ? '🎯' : 'Độ khó nhiệm vụ phụ:'}</small>
-          {app.content.quests.difficulties.map((d) => {
-            const mul = d.rewardMul > 1 ? ` · thưởng ×${String(d.rewardMul).replace('.', ',')}` : '';
-            const skulls = d.id === 'hard' ? '💀💀' : d.id === 'very_hard' ? '💀💀💀' : '💀';
-            return (
-              <button key={d.id} class={`chip diff-chip ${diff === d.id ? 'selected' : ''}`} data-nav data-testid={`journey-diff-${d.id === 'medium' ? 'normal' : d.id}`} aria-pressed={diff === d.id} aria-label={`${d.name}${mul}`} title={`${d.name}${mul}`} onClick={() => app.store.set({ questDifficulty: d.id })}>
-                <span class="sk" aria-hidden="true">{skulls}</span>
-              </button>
-            );
-          })}
-          <span class="grow" />
-          <button class="chip race-chip" data-nav data-testid="journey-race" aria-label={`Đường đua và Nhanh · ${region.name}`} title="🏁 Đường đua · ⏱ Nhanh 3 phút" onClick={() => setRaceHub(true)}>
-            🏁{phone ? '' : ' Đua'}
-          </button>
-          <button class={`chip party-chip ${partyLive ? 'live' : 'idle'}`} data-nav data-testid="journey-party" data-live={partyLive ? '1' : '0'} aria-label={`Chơi cùng bạn · ${region.name}${partyLive ? ' · có bạn đang chờ' : ''}`} title="Chơi cùng bạn" onClick={() => setPartyLobby(true)}>
-            <CoopIcon size={28} />{phone ? '' : ' Chơi cùng bạn'}
-            {partyLive && <i class="party-dot" aria-hidden="true" />}
-          </button>
-        </div>
-        {regions.length > 1 && (
-          <div class="row" role="tablist">
-            {regions.map((r) => (
-              <button
-                key={r.id}
-                class={`chip ${region.id === r.id ? 'selected' : ''}`}
-                style={{ borderColor: r.gateColor }}
-                data-nav
-                data-testid={`journey-region-${r.id}`}
-                onClick={() => app.store.set({ journeyRegion: r.id })}
-              >
-                {r.name} <small>⭐ {r.levelRange![0]}–{r.levelRange![1]}</small>
-              </button>
-            ))}
-          </div>
-        )}
-        <div class="journey-story" hidden={phone && jtab !== 'story'}>
-          <StoryPanel app={app} character={character} regionId={region.id} />
-        </div>
-        <div class="journey-go" hidden={phone && jtab !== 'go'}>
-        {phone && resumeCard}
-        <button class="card-btn jcard" style={jstyle} data-nav data-testid="journey-maze" aria-label={`Mê cung mới · ${region.name}${hint ? ` · gợi ý cấp ${hint.range}${hint.below ? ' · hơi khó, vẫn vào được' : ''}` : ''}`} title={`${region.name} · Bố cục ngẫu nhiên · 1–2 nhiệm vụ phụ${region.blurb ? ` · ${region.blurb}` : ''}`} onClick={() => void app.play(character.id, app.newMazeId(region.id))}>
-          {thumb('🌀')}
-          <span class="grow">
-            <b>Mê cung mới</b>
-            <small>
-              {hint && (
-                <span class={`level-hint${hint.below ? ' below' : ''}`} data-testid="journey-level-hint">
-                  ⭐ {hint.range}
-                  {hint.below ? ' · hơi khó' : ''}
-                </span>
-              )}
-            </small>
-          </span>
-          <span class="go" aria-hidden="true">▶</span>
-        </button>
-        {region.id === 'forest' && (
-          <button class="card-btn jcard" style={jstyle} data-nav data-testid="journey-tutorial" aria-label="Lối Vào · màn làm quen" title="Màn làm sẵn — hợp để làm quen" onClick={() => void app.play(character.id, 'forest_01')}>
-            {thumb('🚪')}
-            <span class="grow">
-              <b>Lối Vào</b>
-              <small>🎓 Làm quen</small>
-            </span>
-            <span class="go" aria-hidden="true">▶</span>
-          </button>
-        )}
-        {region.bossId && (() => {
-          const bossDone = !!character.flags[`boss:${region.bossId}`];
-          const longState = bossBlock
-            ? `Hoàn thành "${bossBlock.title}" trước để tới hang`
-            : character.level >= bossLevel
-            ? bossDone
-              ? 'Đã thanh tẩy — đánh lại để săn đồ boss'
-              : nextRegion
-                ? `Thanh tẩy ${region.bossName} để mở ${nextRegion.name}`
-                : `Thanh tẩy ${region.bossName} để thắp sáng Đèn Trụ cuối cùng`
-            : `Khuyên cấp ${bossLevel} trở lên (bạn đang cấp ${character.level})`;
-          const shortState = bossBlock ? `🔒 ${bossBlock.title}` : character.level >= bossLevel ? (bossDone ? '✓ Săn đồ' : nextRegion ? `Mở ${nextRegion.name}` : '💡 Đèn Trụ cuối') : `⭐ ${bossLevel}+`;
-          return (
-            <button class={`card-btn jcard${vhLocked ? ' vh-locked' : ''}${bossBlock ? ' jlocked' : ''}`} style={jstyle} data-nav data-testid="journey-boss" disabled={!!bossBlock} aria-label={`Boss ${region.bossName} · ${longState}`} title={`${region.lairName} · ${longState}`} onClick={() => void app.play(character.id, bossRunId(app.content, character.flags, region.id, diff))}>
-              {thumb('👑', !!bossBlock)}
-              <span class="grow">
-                <b>
-                  {region.bossName}
-                  {bossDone ? ' ✓' : ''}
-                </b>
-                <small>{shortState}</small>
-                {vhLocked && (
-                  <small class="vh-lock" data-testid="journey-boss-vh-locked" title="Rất khó mở sau khi thanh tẩy Rồng — trận này chơi bản Khó">
-                    🔒 💀💀💀
-                  </small>
-                )}
-              </span>
-              <span class="go" aria-hidden="true">▶</span>
-            </button>
-          );
-        })()}
-        </div>
-        {!phone && (
-          <>
-            <button class="btn" data-nav data-testid="open-base" onClick={() => void app.openBase(character.id)}>
-              Căn cứ · Balo · Cửa hàng · Xưởng
-            </button>
-            <button class="btn ghost" data-nav onClick={onBack}>
-              Quay lại
-            </button>
-          </>
-        )}
-      </div>
-    </div>
-  );
+  return <Journeys app={app} character={character} onBack={onBack} onRace={() => setRaceHub(true)} onParty={() => setPartyLobby(true)} partyLive={partyLive} />;
 }
-
-
-/** Nhiệm vụ cốt truyện của vùng: chính ★ (một nhiệm vụ kế tiếp) + phụ (đủ tiền đề). Thưởng cố định, nhận một lần. */
-/** Thư viện cảnh (quà EP01, bible 12.2): xem lại thoại của các nhiệm vụ đã xong. */
-function SceneLibrary({ app, character }: { app: App; character: CharacterRecord }) {
-  if (!character.flags['library:scenes']) return null;
-  const done = app.content.story.quests.filter((q) => app.content.story.dialogues[q.id] && storyDone(app.content, character, q));
-  return (
-    <details class="scene-library" data-testid="scene-library">
-      <summary>Thư viện cảnh · {done.length} cảnh</summary>
-      {done.map((q) => (
-        <button key={q.id} class="chip" data-nav onClick={() => app.replayScene(q.id)}>
-          {q.episode} · {q.title}
-        </button>
-      ))}
-    </details>
-  );
-}
-
-function StoryPanel({ app, character, regionId }: { app: App; character: CharacterRecord; regionId: string }) {
-  const open = openStory(app.content, character, regionId);
-  const main = open.filter((o) => o.quest.kind === 'main').slice(0, 1);
-  const side = open.filter((o) => o.quest.kind === 'side');
-  const list = [...main, ...side];
-  const mainDone = app.content.story.quests.filter((q) => q.kind === 'main' && storyDone(app.content, character, q)).length;
-  const compass = app.content.regions.filter((r) => r.bossId && character.flags[`boss:${r.bossId}`]).length; // mỗi boss thanh tẩy = một Đèn Trụ = một ô la bàn
-  const doneCount = app.content.story.quests.filter((q) => q.region === regionId && storyDone(app.content, character, q)).length;
-  const total = app.content.story.quests.filter((q) => q.region === regionId).length;
-  if (list.length === 0)
-    return (
-      <>
-        <small class="muted" data-testid="story-empty">
-          Nhiệm vụ cốt truyện vùng này: {doneCount}/{total} xong.
-        </small>
-        <SceneLibrary app={app} character={character} />
-      </>
-    );
-  return (
-    <div class="story-panel" data-testid="story-panel">
-      <SceneLibrary app={app} character={character} />
-      <div class="eyebrow">
-        Nhiệm vụ cốt truyện · vùng {doneCount}/{total} · chiến dịch chính {mainDone}/40
-        {(character.flags['item:compass'] || compass > 0) && (
-          <span data-testid="compass" title="La Bàn Năm Nhịp: mỗi Đèn Trụ khôi phục thắp sáng một ô">
-            {' '}
-            · La bàn {'●'.repeat(compass)}
-            {'○'.repeat(5 - compass)}
-          </span>
-        )}
-      </div>
-      {list.map(({ quest: q, status }) => (
-        <button
-          key={q.id}
-          class="card-btn"
-          data-nav
-          data-testid={`story-start-${q.id}`}
-          disabled={status !== 'available'}
-          onClick={() => app.startStory(character.id, q.id)}
-        >
-          <span class="grow">
-            <b>
-              {q.kind === 'main' ? '★ ' : '◆ '}
-              {q.title}
-            </b>
-            <small>
-              {status === 'need_level' ? `Cần cấp ${q.minLevel} (bạn cấp ${character.level}) · ` : ''}
-              {q.guide ?? q.steps.slice(0, 2).join(' · ')} · +{q.exp.toLocaleString('vi-VN')} EXP · +{q.gold.toLocaleString('vi-VN')} vàng
-            </small>
-          </span>
-          <span class="go">{status === 'available' ? 'Nhận ▶' : <Icon atlas="icons_ui" frame="lock" size={20} />}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
 
 const fmtPlay = (ms: number) => {
   const m = Math.floor(ms / 60_000);

@@ -43,7 +43,7 @@ test.describe('Lô 8 · tiến trình', () => {
     await page.evaluate(() => window.__mca!.app.openJourneys());
     for (const [region, range] of Object.entries(want)) {
       await page.getByTestId(`journey-region-${region}`).click();
-      await expect(page.getByText(new RegExp(`cấp ${range}`))).toBeVisible();
+      await expect(page.getByTestId(`journey-region-${region}`)).toContainText(`Cấp ${range}`);
       await expect(page.getByTestId('journey-maze')).toBeEnabled();
     }
   });

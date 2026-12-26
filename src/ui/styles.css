@@ -1823,10 +1823,6 @@ body.touch-on .toasts {
   .panel .help {
     display: none;
   }
-  .panel.journeys {
-    max-width: min(760px, 100%);
-    width: 100%;
-  }
   .panel .row:not(.end) {
     flex-wrap: wrap;
   }
@@ -2775,104 +2771,8 @@ body.touch-on .toasts {
     max-height: 2.4em;
   }
 
-  /* --- Hành trình: thanh trên + 2 tab (Mê cung / Cốt truyện), thẻ 2 cột gọn --- */
   [hidden] {
     display: none !important;
-  }
-  .journeys-phone {
-    gap: 6px;
-    padding: 8px 12px;
-    max-height: calc(100vh - 12px);
-    overflow: hidden;
-    box-sizing: border-box;
-  }
-  .journeys-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .journeys-bar h2 {
-    margin: 0;
-    font-size: 1.1em;
-    white-space: nowrap;
-  }
-  .journeys-tabs {
-    display: flex;
-    gap: 6px;
-    flex: 1;
-    min-width: 0;
-  }
-  .journeys-tabs .chip {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 44px; /* BUG-H-16: vùng chạm ≥ 44 px cả khi không phải màn cảm ứng */
-    padding: 6px 4px;
-    font-size: 0.8em;
-    white-space: nowrap;
-  }
-  .journeys-bar > .btn {
-    min-height: 44px;
-    padding: 8px 12px;
-    white-space: nowrap;
-    min-width: 46px;
-  }
-  .journeys-phone > .row {
-    flex-wrap: nowrap;
-    gap: 6px;
-    align-items: center;
-  }
-  .journeys-phone > .row .chip {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 44px; /* BUG-H-16 */
-    padding: 4px;
-    font-size: 0.8em;
-    white-space: nowrap;
-  }
-  .journeys-phone > .row > small {
-    flex: none;
-  }
-  .journeys-phone .journey-go,
-  .journeys-phone .story-panel {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-  .journeys-phone .journey-story {
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .journeys-phone .story-panel > .eyebrow {
-    display: none;
-  }
-  .journeys-phone .card-btn {
-    gap: 6px;
-    padding: 6px 10px;
-    min-height: 52px;
-    border-radius: 12px;
-    min-width: 0;
-  }
-  .journeys-phone .card-btn b {
-    font-size: 0.9em;
-    line-height: 1.2;
-  }
-  .journeys-phone .card-btn small {
-    font-size: 0.78em;
-    line-height: 1.25;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  /* BUG-H-14: dòng 🔒 Rất khó tách khỏi dòng mô tả (không bị cắt chung 2 dòng), một dòng ngắn */
-  .journeys-phone .card-btn.vh-locked small:not(.vh-lock) {
-    -webkit-line-clamp: 1;
-  }
-  .journeys-phone .card-btn small.vh-lock {
-    display: block;
-    overflow: visible;
-    color: var(--text, #fff);
   }
 
   /* --- Cẩm nang: 4 ô --- */
@@ -3128,15 +3028,6 @@ body.touch-on .toasts {
   color: var(--cyan);
 }
 
-/* ---------- US-M4X-05 · cấp gợi ý vùng (không khóa) ---------- */
-.level-hint {
-  color: var(--gold);
-  font-weight: 800;
-}
-.level-hint.below {
-  color: var(--orange);
-}
-
 /* ---------- US-M4X-27 · dải cảnh báo rơi mốc bộ (PD-427: 1,5 s, không chặn thao tác) ---------- */
 .set-warn {
   position: absolute;
@@ -3278,138 +3169,6 @@ body.touch-on .toasts {
   .pack-reveal * {
     animation: none !important;
   }
-}
-
-/* ---------- Top 10 #7 · Hành trình: thẻ màn có ảnh vùng + huy hiệu loại, độ khó 💀 (DES-UI-REVIEW-01 §19, R19-1/R19-2) ---------- */
-.jcard {
-  --region: var(--cyan);
-  gap: 10px;
-  padding: 6px 12px 6px 6px;
-  min-height: 84px;
-  height: 84px;
-  box-sizing: border-box;
-  min-width: 0;
-}
-.jcard .grow {
-  flex: 1 1 auto;
-  min-width: 0; /* thiếu dòng này chữ đẩy ▶ ra ngoài thẻ */
-}
-.jcard b,
-.jcard small {
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  -webkit-line-clamp: unset;
-  -webkit-box-orient: unset;
-}
-.jcard b {
-  font-size: 17px;
-  line-height: 1.25;
-}
-.jcard small {
-  font-size: 14px;
-  line-height: 1.3;
-}
-.jcard .go {
-  flex: 0 0 auto;
-  font-size: 22px;
-  color: var(--cyan);
-}
-.jcard-thumb {
-  position: relative;
-  flex: 0 0 96px;
-  width: 96px;
-  height: 64px;
-  border-radius: 10px;
-  border: 2px solid var(--region);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--region) 55%, transparent);
-  background: #0b0d22 center / cover no-repeat;
-  box-sizing: border-box;
-}
-.jcard-type {
-  position: absolute;
-  left: -4px;
-  bottom: -4px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--bg);
-  border: 2px solid var(--cyan);
-  display: grid;
-  place-items: center;
-  font-style: normal;
-  font-size: 17px;
-  line-height: 1;
-  box-sizing: border-box;
-}
-[data-testid='journey-boss'] .jcard-type {
-  border-color: var(--gold);
-}
-.jcard-lock {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-style: normal;
-  font-size: 24px;
-}
-.jcard.jlocked {
-  opacity: 1;
-  color: var(--muted);
-}
-.jcard.jlocked .jcard-thumb {
-  filter: grayscale(1) brightness(0.6);
-  border-color: #777;
-  box-shadow: none;
-}
-.jcard.jlocked .jcard-lock {
-  filter: none;
-}
-.jcard.jlocked .jcard-type {
-  border-color: #777;
-  filter: grayscale(1);
-}
-.jcard.vh-locked small.vh-lock {
-  color: var(--text, #fff);
-}
-.journeys-phone .jcard {
-  gap: 10px;
-  padding: 6px 12px 6px 6px;
-  min-height: 84px;
-  height: 84px;
-  border-radius: 14px;
-}
-.journeys-phone .jcard b {
-  font-size: 17px;
-  line-height: 1.25;
-}
-.journeys-phone .jcard small,
-.journeys-phone .jcard.vh-locked small:not(.vh-lock),
-.journeys-phone .jcard small.vh-lock {
-  font-size: 14px;
-  line-height: 1.3;
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  -webkit-line-clamp: unset;
-}
-/* Độ khó: sọ robot bằng lọc màu (không đỏ, không máu); hệ số thưởng nằm ở aria-label/title */
-.diff-chip .sk {
-  display: inline-block;
-  min-width: 56px;
-  font-size: 18px;
-  letter-spacing: -2px;
-  line-height: 1;
-  filter: grayscale(1) brightness(1.15) drop-shadow(0 0 3px var(--cyan));
-}
-.diff-chip.selected .sk {
-  filter: grayscale(1) brightness(1.3) drop-shadow(0 0 5px var(--cyan)) drop-shadow(0 0 2px var(--cyan));
-}
-.journeys-phone .journeys-bar h2.journeys-title {
-  font-size: 1.5em;
-  flex: 0 0 auto;
 }
 
 /* BUG-041-10/17 · chip Chơi cùng ở Hành trình: xám khi chưa có phòng, chấm xanh khi có bạn chờ (AC-PARTY-22-7).

@@ -134,7 +134,7 @@ export function Victory({ app }: { app: App }) {
             <div class="vic-maps" role="tablist" data-testid="vic-maps">
               {party.regions.map((r) => (
                 <button key={r.id} class={`chip vic-map${party.region === r.id ? ' selected' : ''}`} data-nav data-testid={`vic-map-${r.id}`} aria-pressed={party.region === r.id} aria-label={`${r.name} · Màn ${r.index}`} onClick={() => party.choose(r.id)}>
-                  {r.index} <small>⭐ {r.range[0]}–{r.range[1]}</small>
+                  {r.index} <small>Cấp {r.range[0]}–{r.range[1]}</small>
                 </button>
               ))}
             </div>

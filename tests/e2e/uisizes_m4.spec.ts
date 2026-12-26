@@ -59,35 +59,39 @@ for (const { w, h } of SIZES) {
   test.describe(`${w}x${h}`, () => {
     test.use({ viewport: { width: w, height: h } });
 
-    test('BUG-H-14/16 · Hành trình: tab/chip ≥ 44 px, dòng 🔒 Rất khó hiện đủ', async ({ page }) => {
+    test('BUG-H-14/16 · Hành trình: nút ≥ 44 px, ô 🔒 Rất khó hiện đủ', async ({ page }) => {
       await newGameByKeyboard(page, 'Ui');
       await page.evaluate(async () => {
         const app = window.__mca!.app;
         const charId = app.store.get().charId!;
-        await app.service.dispatch({ type: 'dev.grant', charId, requestId: crypto.randomUUID(), exp: 400_000, flags: ['boss:moss_bear'] });
+        // IN-27: thẻ Boss chỉ bấm được khi xong 7 nhiệm vụ chính trước boss → cấp cờ story để mở màn con độ khó.
+        const pre = app.content.story.quests.filter((q) => q.region === 'sun_moon_castle' && q.kind === 'main').slice(0, 7).map((q) => `story:${q.id}`);
+        await app.service.dispatch({ type: 'dev.grant', charId, requestId: crypto.randomUUID(), exp: 400_000, flags: ['boss:moss_bear', ...pre] });
         await app.service.dispatch({ type: 'cheat.apply', charId, requestId: crypto.randomUUID(), ops: [{ op: 'regions' }] });
         app.store.set({ questDifficulty: 'very_hard', journeyRegion: 'sun_moon_castle' });
         app.openJourneys('sun_moon_castle');
       });
+      // IN-27: độ khó nằm ở màn con của thẻ Boss; ô 💀💀💀 khoá (🔒) khi chưa mở Rất khó.
+      await page.getByTestId('journey-boss').click();
       const lock = page.getByTestId('journey-boss-vh-locked');
       await expect(lock).toBeVisible();
       // H-14: không bị cắt (nội dung vừa hộp) và nằm trong thẻ boss.
       const clip = await lock.evaluate((e) => ({ sh: e.scrollHeight, ch: e.clientHeight, sw: e.scrollWidth, cw: e.clientWidth }));
       expect(clip.sh).toBeLessThanOrEqual(clip.ch + 1);
       expect(clip.sw).toBeLessThanOrEqual(clip.cw + 1);
-      const card = (await page.getByTestId('journey-boss').boundingBox())!;
+      const card = (await page.getByTestId('journey-diff-very_hard').boundingBox())!;
       const lb = (await lock.boundingBox())!;
       expect(lb.y + lb.height).toBeLessThanOrEqual(card.y + card.height + 1);
       expect(card.y + card.height).toBeLessThanOrEqual(h + 1);
       // H-16: mọi nút trong bảng Hành trình ≥ 44 px.
       const small = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>('.panel.journeys button')]
+        [...document.querySelectorAll<HTMLElement>('.jn button')]
           .map((b) => ({ id: b.dataset.testid ?? b.textContent?.trim(), r: b.getBoundingClientRect() }))
           .filter((x) => x.r.width > 0 && (x.r.width < 44 || x.r.height < 44 || x.r.bottom > innerHeight + 1))
           .map((x) => `${x.id} ${Math.round(x.r.width)}x${Math.round(x.r.height)}`),
       );
       const sizes = await page.evaluate(() =>
-        ['journeys-tab-go', 'journey-race', 'journey-region-sun_moon_castle', 'journey-boss'].map((id) => {
+        ['journey-sub-back', 'journey-diff-very_hard', 'journey-diff-hard'].map((id) => {
           const r = document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect();
           return `${id}=${r ? Math.round(r.height) : 'none'}`;
         }),

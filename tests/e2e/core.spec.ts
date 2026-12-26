@@ -140,7 +140,7 @@ test('E5 · lưu giữa màn: tải lại trang → tiếp tục, rương đã m
   await page.getByTestId('continue').filter({ hasText: 'Save' }).click();
   await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'village');
   await page.evaluate(() => window.__mca!.app.openJourneys());
-  await page.getByTestId('journey-resume').click();
+  await page.getByTestId('journey-next').click();
   await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:save-1');
   const r = await page.evaluate(() => ({ opened: window.__mca!.maze()!.world.chests[0]!.opened, gold: window.__mca!.app.character!.gold }));
   expect(r.opened).toBe(true);
