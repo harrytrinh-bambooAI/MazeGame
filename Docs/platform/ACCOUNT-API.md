@@ -1,10 +1,11 @@
 # API tài khoản User ID (Vercel Functions + Upstash Redis)
-Phiên bản: v1.03 · 2026-12-26 · (Dev BE) Justin · thẻ K-251226-72 (sửa theo REVIEW-ACC-VERCEL-01) · quyết định ACC-02 / ACC-03 / ACC-04 / ACC-06 / ACC-07
+Phiên bản: v1.04 · 2026-12-26 · (Dev BE) Justin · thẻ K-251226-72 (sửa theo REVIEW-ACC-VERCEL-01) · quyết định ACC-02 / ACC-03 / ACC-04 / ACC-06 / ACC-07
 
 Máy chủ (ACC-06): Vercel Functions cùng địa chỉ với game, `api/accounts/index.mjs` (POST, OPTIONS) và `api/accounts/[id].mjs` (GET, PUT, OPTIONS), Node. Kho: Upstash Redis (Vercel Marketplace) qua REST. Cầu nối Vercel: `tools/relay/vercel-accounts.mjs` (`api/_lib/accounts-handler.mjs` chỉ re-export; trong `api/` chỉ còn tệp route + `_lib`, không test/`.d.mts`). Lõi dùng chung: `tools/relay/accounts.mjs` (không biết kho) + `tools/relay/accounts-store.mjs` (kho tệp / bộ nhớ / Upstash). Relay Fly vẫn phục vụ cùng đường dẫn cho LAN/e2e: kho tệp khi có `ACCOUNTS_DIR`; KHÔNG có `ACCOUNTS_DIR` (relay Fly internet) thì `/api/accounts` trả 404, không lưu RAM; Fly KHÔNG còn volume. Test: `tools/relay/accounts.test.ts`, `tools/relay/accounts-store.test.ts`, `tools/relay/vercel-accounts.test.ts`.
 Mỗi tài khoản chỉ giữ `{id, name, save, updatedAt, tokens}` (`tokens` = tối đa 5 bản băm sha256 của token thiết bị, không giữ token gốc); khoá đếm chống đoán dùng BĂM của IP (sha256 có muối `ACCOUNTS_IP_SALT`, không đặt thì muối cố định trong mã; cắt 24 hex) có TTL, không lưu IP thô. Trên Redis token nằm khoá riêng `tok:<id>` (danh sách băm), tách khỏi khoá save: GET cấp token và PUT ghi save không đè nhau (R2).
 
 ## Biến môi trường (đặt trên Vercel, không commit)
+- Redis dùng chung `sos-gm2-kv` (DB-01, 26/12): mọi khoá có tiền tố `mcas_` — `mcas_acc:<id>` (tên+save+updatedAt), `mcas_tok:<id>` (danh sách băm token, tối đa 5), `mcas_n` (số tài khoản), `mcas_b` (tổng byte), `mcas_gg` (đếm toàn cục/phút), `mcas_gf:<ip>` / `mcas_gl:<ip>` (đoán sai / khoá theo IP băm), `mcas_rm:<ipHash>` (đăng ký/phút), `mcas_rh` (đăng ký/giờ). Bộ đếm có TTL; khoá dự án khác không bị đọc hay ghi.
 - Kho: `KV_REST_API_URL` + `KV_REST_API_TOKEN` (Marketplace tự đặt khi gắn Upstash) hoặc `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`. Thiếu → mọi yêu cầu trả `503 {"error":"store"}` (không sập). Kho lỗi lúc chạy cũng `503 store`.
 - Tuỳ chọn: `ALLOWED_ORIGINS` (phẩy; mặc định `https://me-cung-anh-sang.vercel.app`; luôn nhận thêm cùng host và localhost; không có `Origin` = nhận).
 - Trần chỉnh được để thử trên preview: `ACCOUNTS_MAX` (2 000), `ACCOUNTS_MAX_MB` (200), `ACCOUNTS_REG_PER_MIN` (10), `ACCOUNTS_REG_PER_HOUR` (200).
@@ -50,6 +51,7 @@ curl -s -X POST https://me-cung-anh-sang.vercel.app/api/accounts -H 'Content-Typ
 Volume `mca_data` cũ (nếu đã tạo) không còn dùng: tài khoản trên đó không tự chuyển sang Redis; xoá bằng `fly volumes delete` khi Harry chắc chắn. Chạy relay cục bộ có tài khoản trên đĩa: `ACCOUNTS_DIR=/tmp/acc ALLOWED_ORIGINS=http://localhost:4173 npm run relay`.
 
 ## Lịch sử
+- v1.04 · 2026-12-26 · DB-01: dùng chung Redis sos-gm2-kv, tiền tố khoá `mcas_` + danh sách khoá · Jarvis
 - v1.03 · 2026-12-26 · sửa theo REVIEW-ACC-VERCEL-01: R2 token khoá riêng (không đè save), R3 relay không ACCOUNTS_DIR → 404, R4 toàn cục chỉ chặn yêu cầu chưa xác thực + GET Bearer không xoay token + PUT token cũ không tính sai, R5 dời test và `.d.mts` ra khỏi `api/` (vào `tools/relay/`), `SET NX PX`+`INCR` thay PEXPIRE NX, băm IP có muối ACCOUNTS_IP_SALT · Justin (K-251226-72)
 - v1.02 · 2026-12-26 · ACC-06/07: chuyển sang Vercel Functions + Upstash Redis (lõi tách kho, 3 kho), env, bỏ volume/`[mounts]`/entrypoint root, trần dung lượng 200 MB, khoá IP băm có TTL, trần chỉnh bằng env, bỏ `functions.runtime` khỏi vercel.json · Justin (K-251226-68)
 - v1.00 · 2026-12-26 · tạo mới: hợp đồng API, chống đoán ID, lệnh deploy · Justin

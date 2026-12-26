@@ -129,9 +129,10 @@ export function redisEnv(env = process.env) {
 }
 
 const storeError = () => Object.assign(new Error('store'), { code: 'store' });
+/** Mọi khoá có tiền tố `mcas_` (DB-01: dùng chung Redis sos-gm2-kv): mcas_acc:<id> · mcas_tok:<id> · mcas_n · mcas_b · mcas_gg · mcas_gf:<ip> · mcas_gl:<ip> · mcas_rm:<ipHash> · mcas_rh */
 
 /** Kho Upstash Redis qua REST (fetch). Lỗi mạng/HTTP → ném {code:'store'} (không kèm URL/token). */
-export function redisStore({ url, token, fetch: f = globalThis.fetch, prefix = 'mca:' }) {
+export function redisStore({ url, token, fetch: f = globalThis.fetch, prefix = 'mcas_' }) {
   const base = String(url).replace(/\/+$/, '');
   const pipeline = async (cmds) => {
     let r;
