@@ -26,8 +26,9 @@ describe('resolveAccountBase (ACC-06)', () => {
   it('https + host công khai → cùng domain', () => {
     expect(resolveAccountBase({ relay }, at('https://me-cung-anh-sang.vercel.app/play'))).toBe('https://me-cung-anh-sang.vercel.app');
   });
-  it('dev/LAN (localhost, IP, http, .local) → suy từ relay như cũ', () => {
-    for (const u of ['http://localhost:5199/', 'https://localhost/', 'http://192.168.1.5:5173/', 'https://192.168.1.5/', 'https://[::1]/', 'https://may-ba.local/', 'http://me-cung.vercel.app/'])
+  it('dev (localhost, IPv6, .local, http) → suy từ relay như cũ; IP LAN → Vercel (ACC-08)', () => {
+    for (const u of ['http://192.168.1.5:5173/', 'https://192.168.1.5/']) expect(resolveAccountBase({ relay }, at(u)), u).toBe('https://me-cung-anh-sang.vercel.app');
+    for (const u of ['http://localhost:5199/', 'https://localhost/', 'https://[::1]/', 'https://may-ba.local/', 'http://me-cung.vercel.app/'])
       expect(resolveAccountBase({ relay }, at(u)), u).toBe('https://mca-relay.fly.dev');
     expect(resolveAccountBase({}, at('http://localhost:5199/'))).toBeNull();
     expect(resolveAccountBase({ relay })).toBe('https://mca-relay.fly.dev');
@@ -287,5 +288,16 @@ describe('SyncedAccountStore', () => {
     api.accounts.set('K4821', { name: 'Kem', save: { gold: 7 }, updatedAt: 900 });
     expect(await s.login('k4821')).toEqual({ ok: true, charId: 'c1' });
     expect(imported).toEqual(['{"gold":7}']);
+  });
+});
+
+describe('ACC-08: trang LAN dùng tài khoản Vercel', () => {
+  it('IP nội bộ → máy chủ Vercel; localhost/dev vẫn theo relay; Vercel cùng domain', async () => {
+    const { resolveAccountBase, isPrivateLanIp, CLOUD_ACCOUNT_BASE } = await import('./accountServer');
+    for (const h of ['192.168.1.113', '10.0.0.5', '172.20.1.2', '100.77.36.118']) expect(isPrivateLanIp(h)).toBe(true);
+    for (const h of ['8.8.8.8', '172.32.0.1', '100.128.0.1', 'localhost', 'me-cung-anh-sang.vercel.app']) expect(isPrivateLanIp(h)).toBe(false);
+    expect(resolveAccountBase({ relay: 'wss://mca-relay.fly.dev/lan' }, { protocol: 'http:', hostname: '192.168.1.113', origin: 'http://192.168.1.113:4174' })).toBe(CLOUD_ACCOUNT_BASE);
+    expect(resolveAccountBase({ relay: 'ws://127.0.0.1:4174/lan' }, { protocol: 'http:', hostname: '127.0.0.1', origin: 'http://127.0.0.1:4174' })).toBe('http://127.0.0.1:4174');
+    expect(resolveAccountBase({}, { protocol: 'https:', hostname: 'me-cung-anh-sang.vercel.app', origin: 'https://me-cung-anh-sang.vercel.app' })).toBe('https://me-cung-anh-sang.vercel.app');
   });
 });

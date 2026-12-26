@@ -23,6 +23,17 @@ export function isPublicHost(hostname: string): boolean {
   return h.includes('.');
 }
 
+/** Máy chủ tài khoản thật (Vercel + Redis): trang LAN (IP nội bộ) đăng nhập ID vào đây để dùng chung save với link Vercel (ACC-08). */
+export const CLOUD_ACCOUNT_BASE = 'https://me-cung-anh-sang.vercel.app';
+
+/** IP nội bộ trong nhà: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x (Tailscale/CGNAT). */
+export function isPrivateLanIp(hostname: string): boolean {
+  const m = /^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/.exec(hostname);
+  if (!m) return false;
+  const a = +m[1], b = +m[2];
+  return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127);
+}
+
 /**
  * URL gốc API tài khoản (ACC-06): `VITE_ACCOUNT_BASE` nếu đặt; không thì trang https trên host công khai → cùng domain (`location.origin`);
  * còn lại (dev / LAN) → suy từ `VITE_RELAY_URL` như cũ.
@@ -31,6 +42,7 @@ export function resolveAccountBase(env: { account?: string; relay?: string }, lo
   const a = env.account?.trim().replace(/\/+$/, '');
   if (a) return a;
   if (loc && loc.protocol === 'https:' && isPublicHost(loc.hostname)) return loc.origin;
+  if (loc && isPrivateLanIp(loc.hostname)) return CLOUD_ACCOUNT_BASE; // chơi LAN, tài khoản trên Vercel (ACC-08)
   return accountApiBase(env.relay);
 }
 

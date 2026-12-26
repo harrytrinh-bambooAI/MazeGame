@@ -91,3 +91,12 @@ describe('api/accounts handler', () => {
     expect((await run(h, { method: 'GET', headers: hdr(), url: '/api/accounts' })).status).toBe(405);
   });
 });
+
+describe('ACC-08: Origin LAN', () => {
+  it('nhận http://IP nội bộ, chặn IP công khai và https lạ', async () => {
+    const { makeOriginAllowed } = await import('./vercel-accounts.mjs');
+    const ok = makeOriginAllowed({});
+    for (const o of ['http://192.168.1.113:4174', 'http://10.1.2.3:4174', 'http://172.16.0.9', 'http://100.77.36.118:4174']) expect(ok(o, { headers: {} })).toBe(true);
+    for (const o of ['http://8.8.8.8:4174', 'http://172.32.0.1', 'https://evil.example', 'http://192.168.1.1.evil.com']) expect(ok(o, { headers: {} })).toBe(false);
+  });
+});

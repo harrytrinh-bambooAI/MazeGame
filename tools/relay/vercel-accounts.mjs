@@ -5,6 +5,8 @@ import { redisEnv, redisStore } from './accounts-store.mjs';
 
 const DEFAULT_ORIGINS = ['https://me-cung-anh-sang.vercel.app'];
 const LOCAL_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+/** Trang game chạy từ máy chủ LAN trong nhà (http://IP nội bộ:cổng) — ACC-08. */
+const LAN_RE = /^http:\/\/(10\.\d{1,3}|172\.(1[6-9]|2\d|3[01])|192\.168|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}(:\d+)?$/;
 
 /** Origin game được phép: cùng domain (chính), danh sách ALLOWED_ORIGINS, localhost. Không có Origin (GET cùng domain, công cụ) = nhận. */
 export function makeOriginAllowed(env = process.env) {
@@ -12,7 +14,7 @@ export function makeOriginAllowed(env = process.env) {
   return (origin, req) => {
     if (origin === undefined || origin === null || origin === '') return true;
     if (typeof origin !== 'string') return false;
-    if (list.includes('*') || list.includes(origin) || LOCAL_RE.test(origin)) return true;
+    if (list.includes('*') || list.includes(origin) || LOCAL_RE.test(origin) || LAN_RE.test(origin)) return true;
     const host = req?.headers?.host;
     return typeof host === 'string' && (origin === `https://${host}` || origin === `http://${host}`);
   };

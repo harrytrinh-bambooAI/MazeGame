@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🏠 Chơi qua máy chủ LAN trong nhà vẫn đăng nhập bằng ID và dùng chung nhân vật/save với link Vercel.
 
 ## [0.4.2] · 2026-12-26
 - 🩹 Sửa lỗi deploy Vercel: danh sách bỏ qua loại nhầm thư mục cốt truyện của game; bước tạo bộ nhớ offline không còn che lỗi build gốc.
