@@ -9,6 +9,8 @@ import './uiShared.css';
 import { FireflyCard } from './fireflyCard';
 import { TeamCardView } from './teamCard';
 import { replayRegionOf } from './replayRegion';
+import { MateStrip, useVictoryParty } from './victoryParty';
+import { useAutoRead } from './readAloud';
 import { BOSS_EMOJI, canvasToBlob, memoryFileName, renderMemoryCard, shareOrSave } from './memoryCard';
 import './wave1b.css';
 
@@ -45,8 +47,38 @@ export function Victory({ app }: { app: App }) {
       app.toast('😕 Không mở được: ' + (e instanceof Error ? e.message : 'thử lại nhé'), 'warn');
     });
   };
-  const village = () => go('village', () => app.enterVillage(charId!));
-  const again = () => go('again', () => app.play(charId!, app.newMazeId(replayRegionOf(app.content, levelId, app.character?.unlockedRegions ?? []))));
+  const fallbackRegion = replayRegionOf(app.content, levelId, app.character?.unlockedRegions ?? []);
+  // PARTY-NEXT-01: chơi chung → Chơi tiếp / Chơi lại / Về làng cho CẢ ĐỘI (đội trưởng); khách chờ 👑⏳.
+  const goHome = () => go('village', () => app.enterVillage(charId!));
+  const party = useVictoryParty(app, fallbackRegion, levelId, charId, () => {
+    app.toast('🏡', 'info');
+    goHome();
+  });
+  const pk = party.st.kind;
+  const inParty = pk === 'wait' || pk === 'ready' || pk === 'blocked' || pk === 'guest';
+  useAutoRead(app, pk === 'blocked' ? 'Có bạn chưa vào được màn này.' : '');
+  const village = () => {
+    if (inParty && pk !== 'guest') party.homeAll();
+    goHome();
+  };
+  const soloAgain = () => go('again', () => app.play(charId!, app.newMazeId(fallbackRegion)));
+  const again = () => {
+    if (pk === 'wait' || pk === 'blocked' || party.moving) {
+      if (pk === 'blocked') app.toast('🔒', 'warn');
+      return;
+    }
+    if (pk !== 'ready') return soloAgain();
+    go('again', async () => {
+      if (!party.next()) throw new Error('đội chưa sẵn sàng');
+    });
+  };
+  const replay = () => {
+    if (pk === 'ready' || pk === 'blocked' || pk === 'wait') {
+      go('again', async () => {
+        if (!party.replay()) throw new Error('đội chưa sẵn sàng');
+      });
+    } else if (charId) void app.play(charId, levelId ?? undefined);
+  };
   const ff = summary?.fireflies;
   const makeCard = async () => {
     const c = app.character;
@@ -96,16 +128,31 @@ export function Victory({ app }: { app: App }) {
           {ff && <FireflyCard app={app} result={ff} />}
         </div>
         <div class="vic-right">
-          <div class={`vic-ask${rest ? ' tired' : ''}`} aria-hidden="true">{rest ? '😴 ' : ''}🏡 ?</div>
+          {inParty ? <MateStrip mates={party.mates} /> : <div class={`vic-ask${rest ? ' tired' : ''}`} aria-hidden="true">{rest ? '😴 ' : ''}🏡 ?</div>}
           <button class={`btn vic-big ${rest ? 'primary' : 'ghost'}`} data-nav data-testid="victory-village" aria-label="Về làng" aria-disabled={nav ? 'true' : undefined} onClick={village}>
             <span class="vic-ico">🏡</span> Về làng
           </button>
-          <button class={`btn vic-big ${rest ? 'ghost' : 'primary'}`} data-nav data-autofocus data-testid="new-maze" aria-label="Chơi tiếp" aria-disabled={nav ? 'true' : undefined} onClick={again}>
-            <span class="vic-ico">▶</span> Chơi tiếp
-          </button>
+          {pk === 'guest' ? (
+            <button class="btn vic-big ghost" data-nav data-autofocus data-testid="victory-wait-lead" aria-label="Chờ đội trưởng" aria-disabled="true" onClick={() => undefined}>
+              <span class="vic-ico">👑⏳</span>
+            </button>
+          ) : (
+            <button
+              class={`btn vic-big ${rest ? 'ghost' : 'primary'}${pk === 'blocked' || pk === 'wait' ? ' dim' : ''}`}
+              data-nav
+              data-autofocus
+              data-testid="new-maze"
+              data-next={pk}
+              aria-label="Chơi tiếp"
+              aria-disabled={nav || pk === 'blocked' || pk === 'wait' ? 'true' : undefined}
+              onClick={again}
+            >
+              <span class="vic-ico">▶</span> {pk === 'blocked' ? '🔒' : 'Chơi tiếp'}
+            </button>
+          )}
           {nav && <DlgWait text={nav === 'village' ? '🏡' : '▶'} />}
           <div class="vic-small">
-            <button class="btn ghost vic-mini" data-nav data-testid="replay" aria-label="Chơi lại bố cục này" onClick={() => charId && void app.play(charId, levelId ?? undefined)}>🔁</button>
+            {pk !== 'guest' && <button class="btn ghost vic-mini" data-nav data-testid="replay" aria-label="Chơi lại bố cục này" onClick={replay}>🔁</button>}
             {summary.bossId && (
               <button class="btn ghost vic-mini" data-nav data-testid="memory-btn" aria-label="Thẻ kỷ niệm" disabled={busy} onClick={() => void makeCard()}>📸</button>
             )}

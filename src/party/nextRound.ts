@@ -1,0 +1,54 @@
+// PARTY-NEXT-01: sau màn thắng, đội trưởng bấm "Chơi tiếp" → CẢ ĐỘI cùng sang màn kế (một lệnh, giữ phòng/đội).
+// Thuần dữ liệu: quyết định nút theo `elig` (mỗi máy tự báo đủ điều kiện vào bản đồ kế) + dựng thông tin ván cho lệnh Bắt đầu.
+import type { Content } from '@/content';
+import type { StartInfo } from '@/net/protocol';
+import { regionOf, type RoomView } from '@/net/room';
+import { baseOf } from './summary';
+
+/** Chờ tin `elig` của bạn này tối đa bao lâu (ms) trước khi coi là máy cũ (không gửi) → giữ hành vi cũ. */
+export const ELIG_WAIT_MS = 3500;
+
+/** Một bé đủ điều kiện vào bản đồ `regionId`: đã mở vùng (Rừng luôn mở) và đủ cấp khởi điểm của vùng (nếu có). */
+export function eligibleFor(content: Content, regionId: string, unlocked: readonly string[], level: number): boolean {
+  const reg = content.regionById.get(regionId);
+  if (!reg?.levelRange) return false;
+  if (regionId !== 'forest' && !unlocked.includes(regionId)) return false;
+  return level >= reg.levelRange[0];
+}
+
+export type NextState =
+  /** Không có phòng dùng được (hoặc có máy cũ không báo) → Chơi tiếp chạy như cũ (một mình). */
+  | { kind: 'solo' }
+  /** Khách: 👑⏳ chờ đội trưởng. */
+  | { kind: 'guest'; blocked: number[] }
+  /** Đội trưởng: chưa đủ tin `elig` của cả đội. */
+  | { kind: 'wait' }
+  /** Đội trưởng: cả đội đủ điều kiện → Chơi tiếp sáng. */
+  | { kind: 'ready' }
+  /** Đội trưởng: có bé chưa đủ → Chơi tiếp mờ + 🔒 trên các bé đó. */
+  | { kind: 'blocked'; blocked: number[] };
+
+/**
+ * Trạng thái nút Chơi tiếp của đội. `due` = đã quá `ELIG_WAIT_MS` kể từ lúc hiện màn thắng.
+ * Chỉ tính bạn đang nối có hồ sơ (bạn 📡 mất sóng không chặn, như hostGroup). Một mình trong phòng = chơi như cũ.
+ */
+export function nextState(room: RoomView, regionId: string, due: boolean): NextState {
+  if (room.phase !== 'lobby' || room.me < 0) return { kind: 'solo' };
+  const mates = room.members.filter((m) => !m.away && m.hero);
+  if (mates.length < 2) return { kind: 'solo' };
+  const rep = (seat: number) => room.elig[seat]?.r === regionId ? room.elig[seat]! : null;
+  const blocked = mates.filter((m) => rep(m.seat)?.ok === false).map((m) => m.seat);
+  const missing = mates.some((m) => !rep(m.seat));
+  const isHost = room.me === room.host;
+  if (!isHost) return { kind: 'guest', blocked };
+  if (blocked.length) return { kind: 'blocked', blocked };
+  if (missing) return due ? { kind: 'solo' } : { kind: 'wait' };
+  return { kind: 'ready' };
+}
+
+/** Thông tin ván cho lệnh Bắt đầu của đội trưởng (`level` = màn mới hoặc đúng màn vừa chơi); null nếu thiếu tóm tắt nhân vật của ai đó. */
+export function buildNextStart(room: RoomView, level: string, lv: number, seed: string): StartInfo | null {
+  const party = room.members.filter((m) => !m.away && m.hero && regionOf(room, m.seat) === regionOf(room, room.host)).sort((a, b) => a.seat - b.seat);
+  if (party.length < 2 || party.some((m) => !m.sum)) return null;
+  return { level, lv: Math.max(1, Math.min(999, lv)), seed, seats: party.map((m) => baseOf(m.sum!)) };
+}

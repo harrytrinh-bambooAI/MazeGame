@@ -49,6 +49,10 @@ export interface RoomView {
   playRegion: string | null;
   /** Số giây còn lại của lỗi `wait` (khoá đoán mã) do relay báo. */
   errorSecs: number | null;
+  /** PARTY-NEXT-01: mỗi bạn đã báo đủ/không đủ điều kiện vào bản đồ `r` (tin `elig`). */
+  elig: Record<number, { r: string; ok: boolean }>;
+  /** PARTY-NEXT-01: đếm số lần đội trưởng báo "cả đội về làng" (tin `home`). */
+  homeCall: number;
 }
 
 export type RoomEvent =
@@ -61,9 +65,10 @@ export type RoomEvent =
   | { type: 'lobbyAgain' }
   | { type: 'localHello'; hero: HeroProfile; sum?: SeatSummary }
   | { type: 'localReady'; on: boolean }
-  | { type: 'localPick'; r: string; lv?: number };
+  | { type: 'localPick'; r: string; lv?: number }
+  | { type: 'localElig'; r: string; ok: boolean };
 
-export const initialRoom = (): RoomView => ({ phase: 'idle', code: null, me: -1, host: -1, members: [], rooms: [], party: [], startInfo: null, locked: false, closeReason: null, error: null, emote: null, picks: {}, count: null, waiting: false, playRegion: null, errorSecs: null });
+export const initialRoom = (): RoomView => ({ phase: 'idle', code: null, me: -1, host: -1, members: [], rooms: [], party: [], startInfo: null, locked: false, closeReason: null, error: null, emote: null, picks: {}, count: null, waiting: false, playRegion: null, errorSecs: null, elig: {}, homeCall: 0 });
 
 const sorted = (m: Member[]) => m.sort((a, b) => a.seat - b.seat);
 const upd = (v: RoomView, seat: number, f: (m: Member) => Member): RoomView => ({ ...v, members: v.members.map((m) => (m.seat === seat ? f(m) : m)) });
@@ -89,6 +94,8 @@ export function reduceRoom(v: RoomView, ev: RoomEvent): RoomView {
       return v.me < 0 ? v : upd(v, v.me, (m) => ({ ...m, ready: ev.on }));
     case 'localPick':
       return v.me < 0 ? v : setPick(v, v.me, ev.r, ev.lv);
+    case 'localElig':
+      return v.me < 0 ? v : { ...v, elig: { ...v.elig, [v.me]: { r: ev.r, ok: ev.ok } } };
     case 'server':
       return reduceServer(v, ev.msg);
   }
@@ -123,8 +130,9 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
     case 'leave': {
       const members = v.members.filter((m) => m.seat !== msg.seat);
       const { [msg.seat]: _gone, ...picks } = v.picks;
+      const { [msg.seat]: _el, ...elig } = v.elig;
       const party = v.count?.party.filter((x) => x !== msg.seat);
-      v = { ...v, picks, count: v.count && party && party.length >= 2 ? { ...v.count, party } : null };
+      v = { ...v, picks, elig, count: v.count && party && party.length >= 2 ? { ...v.count, party } : null };
       return { ...v, members };
     }
     case 'away':
@@ -159,12 +167,16 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
           // Chỉ nghe đếm từ host.
           if (msg.from !== v.host || v.phase !== 'lobby') return v;
           return d.cancel || !d.party || d.at === undefined || !d.r ? { ...v, count: null } : { ...v, count: { r: d.r, party: d.party, at: d.at } };
+        case 'elig':
+          return { ...v, elig: { ...v.elig, [msg.from]: { r: d.r, ok: d.ok } } };
+        case 'home':
+          return msg.from === v.host ? { ...v, homeCall: v.homeCall + 1 } : v;
         case 'wait':
           return msg.from === v.host && v.phase === 'lobby' ? { ...v, waiting: true, locked: true, playRegion: d.r, count: null } : v;
         case 'start':
           // Chỉ nghe lệnh Bắt đầu từ host. Ngoài nhóm → ở lại sảnh dạng chờ.
           if (msg.from !== v.host) return v;
-          if (d.party.includes(v.me)) return { ...v, phase: 'started', party: d.party, startInfo: d.g ?? v.startInfo, count: null, waiting: false, playRegion: d.r ?? v.playRegion };
+          if (d.party.includes(v.me)) return { ...v, elig: {}, phase: 'started', party: d.party, startInfo: d.g ?? v.startInfo, count: null, waiting: false, playRegion: d.r ?? v.playRegion };
           return v.phase === 'lobby' ? { ...v, waiting: true, locked: true, party: d.party, count: null, playRegion: d.r ?? v.playRegion } : v;
         case 'end':
           // Ván kết thúc: bạn đang chờ về sảnh (sẵn sàng đặt lại).

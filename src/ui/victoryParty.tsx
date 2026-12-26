@@ -1,0 +1,99 @@
+// PARTY-NEXT-01: màn thắng khi chơi chung — Chơi tiếp cả đội. Đội trưởng bấm → mọi máy cùng vào màn kế (phòng/đội giữ nguyên);
+// bé nào chưa đủ điều kiện → Chơi tiếp mờ + 🔒 trên ảnh bé đó; khách thấy 👑⏳. Logic thuần ở `party/nextRound.ts`.
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { App } from '@/app/App';
+import { regionOf } from '@/net/room';
+import { createPartyContext } from '@/party/context';
+import { ELIG_WAIT_MS, buildNextStart, eligibleFor, nextState, type NextState } from '@/party/nextRound';
+import { useStore } from './hooks';
+import { Icon } from './icons';
+
+const hexSeed = () => Array.from({ length: 12 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+
+export interface VictoryParty {
+  st: NextState;
+  /** Đã vào ván kế (phiên giao cho App) hoặc lệnh Bắt đầu đang chạy. */
+  moving: boolean;
+  mates: { seat: number; cls: string; g: 'm' | 'f'; name: string; blocked: boolean; host: boolean; me: boolean }[];
+  /** Đội trưởng: cả đội sang màn mới của cùng vùng / chơi lại đúng màn này. false = chưa dựng được (thiếu tóm tắt / mất sóng). */
+  next: () => boolean;
+  replay: () => boolean;
+  /** Đội trưởng: báo cả đội về làng (gọi trước khi tự về). */
+  homeAll: () => void;
+}
+
+export function useVictoryParty(app: App, regionFallback: string, levelId: string | null, charId: string | null, onHome: () => void): VictoryParty {
+  useStore(app.store, (s) => s.partyAutoOpen); // phiên giữ được gắn cùng lúc với cờ này → vẽ lại khi có
+  const [, force] = useState(0);
+  const [due, setDue] = useState(false);
+  const s = app.keptLobby;
+  const homeSeen = useRef(s?.room.homeCall ?? 0);
+  const launched = useRef(false);
+  useEffect(() => {
+    const t = setTimeout(() => setDue(true), ELIG_WAIT_MS);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (!s) return;
+    homeSeen.current = s.room.homeCall;
+    return s.subscribe(() => force((n) => n + 1));
+  }, [s]);
+  const room = s?.room;
+  const region = room && room.me >= 0 ? (regionOf(room, room.host) ?? regionFallback) : regionFallback;
+  const c = app.character;
+  // Báo cả phòng: máy mình đủ điều kiện vào bản đồ kế chưa.
+  useEffect(() => {
+    if (!s || !c || s.room.phase !== 'lobby' || s.room.me < 0) return;
+    s.announceElig(region, eligibleFor(app.content, region, c.unlockedRegions, c.level));
+  }, [s, c?.id, c?.level, region, room?.phase, room?.me]);
+  // Đội trưởng bấm Chơi tiếp / Chơi lại → phòng `started`: giao phiên cho App và vào ván (cả đội cùng lúc).
+  useEffect(() => {
+    if (!s || launched.current || !charId || s.room.phase !== 'started' || !s.room.startInfo) return;
+    const live = app.releaseKeptLobby();
+    const ctx = live ? createPartyContext(live) : null;
+    if (!ctx) return;
+    launched.current = true;
+    void app.playParty(ctx, charId);
+  });
+  // Đội trưởng báo "cả đội về làng".
+  useEffect(() => {
+    if (!room || room.homeCall === homeSeen.current) return;
+    homeSeen.current = room.homeCall;
+    if (room.me !== room.host) onHome();
+  }, [room?.homeCall]);
+
+  const st: NextState = room ? nextState(room, region, due) : { kind: 'solo' };
+  const blockedSeats = st.kind === 'blocked' || st.kind === 'guest' ? st.blocked : [];
+  const mates =
+    room && st.kind !== 'solo'
+      ? room.members.filter((m) => !m.away && m.hero).map((m) => ({ seat: m.seat, cls: m.hero!.cls, g: m.hero!.g, name: m.hero!.n ?? '', blocked: blockedSeats.includes(m.seat), host: m.seat === room.host, me: m.seat === room.me }))
+      : [];
+  const start = (level: string) => {
+    if (!s || !c || s.room.me !== s.room.host) return false;
+    const info = buildNextStart(s.room, level, c.level, hexSeed());
+    return !!info && s.start(info);
+  };
+  return {
+    st,
+    moving: !!room && room.phase === 'started',
+    mates,
+    next: () => start(app.newMazeId(region)),
+    replay: () => !!levelId && start(levelId),
+    homeAll: () => void s?.homeAll(),
+  };
+}
+
+/** Hàng ảnh cả đội trên màn thắng: 👑 đội trưởng, 🔒 trên bé chưa đủ điều kiện vào màn kế. */
+export function MateStrip({ mates }: { mates: VictoryParty['mates'] }) {
+  return (
+    <div class="vic-mates" data-testid="vic-mates" role="list">
+      {mates.map((m) => (
+        <span key={m.seat} class={`vic-mate${m.blocked ? ' blocked' : ''}`} data-testid={`vic-mate-${m.seat}`} data-blocked={m.blocked ? '1' : '0'} data-host={m.host ? '1' : '0'} role="listitem" aria-label={`${m.name || 'Bạn'}${m.blocked ? ', chưa vào được màn kế' : ''}`}>
+          <Icon atlas="icons_portraits" frame={`${m.cls}_${m.g === 'f' ? 'female' : 'male'}`} size={36} />
+          {m.host && <i class="vic-crown">👑</i>}
+          {m.blocked && <i class="vic-lock" data-testid={`vic-lock-${m.seat}`}>🔒</i>}
+        </span>
+      ))}
+    </div>
+  );
+}

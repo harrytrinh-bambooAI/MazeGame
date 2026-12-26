@@ -152,6 +152,8 @@ export class LanSession {
   summary?: SeatSummary;
   /** Bản đồ mình đang chọn (gửi `pick` khi vào phòng / có người vào / đổi). */
   private myPick: { r: string; lv?: number } | null = null;
+  /** PARTY-NEXT-01: máy này đủ điều kiện vào bản đồ kế chưa (gửi lại khi có người vào / nối lại). */
+  private myElig: { r: string; ok: boolean } | null = null;
   /** Host: dựng thông tin ván cho nhóm + vùng; có hàm này thì nhóm chỉ tính bạn đã gửi tóm tắt nhân vật. Trả null = chưa dựng được. */
   private starter: ((party: number[], r: string) => StartInfo | null) | null = null;
   private countTimer: ReturnType<typeof setTimeout> | null = null;
@@ -208,6 +210,7 @@ export class LanSession {
         this.sendApp(this.helloMsg());
         if (this.myReady) this.sendApp({ k: 'ready', on: true });
         this.announcePick();
+        if (this.myElig) this.sendApp({ k: 'elig', ...this.myElig }, 'all');
         // Relay nhớ trạng thái tạm nghỉ của chỗ này; lệch với máy (vd. ẩn rồi hiện lại khi đang mất sóng) → gửi lại.
         const relayPaused = m.t === 'joined' && m.members.some((x) => x.seat === m.seat && x.p === true);
         if (relayPaused !== this.myPaused) {
@@ -222,6 +225,7 @@ export class LanSession {
         this.sendApp(this.helloMsg(), to);
         if (this.myReady) this.sendApp({ k: 'ready', on: true }, to);
         if (this.myPick) this.sendApp({ k: 'pick', ...this.myPick }, to);
+        if (this.myElig) this.sendApp({ k: 'elig', ...this.myElig }, to);
         // Phòng đang chơi: bạn mới vào chờ ván kế, báo bản đồ của đội (⏳).
         if (m.t === 'join' && r.me === r.host && r.phase === 'started' && r.playRegion) this.sendApp({ k: 'wait', r: r.playRegion }, to);
         if (m.t === 'away' && r.phase === 'started' && r.me === r.host) this.sendApp({ k: 'start', party: r.party, ...(r.startInfo ? { g: r.startInfo } : {}) }, to);
@@ -315,6 +319,17 @@ export class LanSession {
   }
   get pick(): string | null {
     return this.myPick?.r ?? null;
+  }
+  /** PARTY-NEXT-01: báo cả phòng máy mình đủ/không đủ điều kiện vào bản đồ `r` (sau màn thắng). Chỉ gửi khi đổi. */
+  announceElig(r: string, ok: boolean) {
+    if (this.myElig?.r === r && this.myElig.ok === ok) return;
+    this.myElig = { r, ok };
+    this.dispatch({ type: 'localElig', r, ok });
+    this.sendApp({ k: 'elig', r, ok }, 'all');
+  }
+  /** PARTY-NEXT-01: đội trưởng báo cả đội về làng. */
+  homeAll(): boolean {
+    return this.room.me >= 0 && this.room.me === this.room.host && this.sendApp({ k: 'home' }, 'all');
   }
   private announcePick() {
     if (!this.myPick) return;

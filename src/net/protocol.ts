@@ -145,6 +145,10 @@ export const AppMsg = z.discriminatedUnion('k', [
   }),
   /** Host → máy không trong nhóm: "đội đang chơi" bản đồ `r` (vẽ ⏳). */
   z.object({ k: z.literal('wait'), r: z.string().min(1).max(24) }),
+  /** PARTY-NEXT-01: mỗi máy → tất cả: máy mình đủ điều kiện (đã mở vùng, đủ cấp) vào bản đồ `r` chưa. Máy cũ không gửi → đội trưởng tính là máy cũ. */
+  z.object({ k: z.literal('elig'), r: z.string().min(1).max(24), ok: z.boolean() }),
+  /** PARTY-NEXT-01: đội trưởng → tất cả: cả đội về làng (sau màn thắng). Máy cũ bỏ qua. */
+  z.object({ k: z.literal('home') }),
   // ----- v4: khung giao dịch (chỉ khai báo kiểu — T1/T2 làm logic; host điều phối, không chạm bản lưu bé khác)
   z.object({ k: z.literal('tOffer'), id: TradeId.optional(), to: Seat.optional(), from: Seat.optional(), give: TradeSide, want: TradeSide }),
   z.object({ k: z.literal('tAns'), id: TradeId, ok: z.boolean() }),

@@ -101,11 +101,8 @@ for (const { w, h } of SIZES) {
       for (const p of [A, B]) await expect(p.page.getByTestId('victory-village')).toBeVisible({ timeout: 30_000 });
       await A.page.screenshot({ path: `test-results-dlg/victory-party-captain-${w}x${h}.png` });
       await B.page.screenshot({ path: `test-results-dlg/victory-party-guest-${w}x${h}.png` });
-      await B.page.getByTestId('new-maze').tap();
-      await B.page.waitForTimeout(1500);
-      const sB = await screen(B.page);
-      const waiting = await B.page.getByTestId('dlg-wait').count();
-      expect(sB !== 'victory' || waiting > 0, `khách: screen=${sB} wait=${waiting}`).toBe(true);
+      // PARTY-NEXT-01: khách không có Chơi tiếp riêng — thấy 👑⏳ chờ đội trưởng (đội trưởng bấm Chơi tiếp cho cả đội).
+      await expect(B.page.getByTestId('victory-wait-lead')).toBeVisible();
       await B.page.screenshot({ path: `test-results-dlg/victory-party-guest-after-${w}x${h}.png` });
       await A.page.getByTestId('victory-village').tap();
       await A.page.waitForTimeout(1500);

@@ -661,6 +661,20 @@ export class App {
     return s;
   }
 
+  /** PARTY-NEXT-01: phiên sảnh đang giữ sau ván chung (không lấy ra) — màn thắng dùng để "Chơi tiếp" cả đội. */
+  get keptLobby(): LanSession | null {
+    return this.lobbySess;
+  }
+  /** PARTY-NEXT-01: giao phiên đang giữ cho ván kế (không ngắt kết nối): `playParty` sau đó nhận phiên này. */
+  releaseKeptLobby(): LanSession | null {
+    const s = this.lobbySess;
+    if (this.lobbyKeepTimer) clearTimeout(this.lobbyKeepTimer);
+    this.lobbyKeepTimer = null;
+    this.lobbySess = null;
+    this.store.set({ partyAutoOpen: false });
+    return s;
+  }
+
   private dropLobbySession() {
     if (this.lobbyKeepTimer) clearTimeout(this.lobbyKeepTimer);
     this.lobbyKeepTimer = null;
@@ -1342,6 +1356,8 @@ export class App {
       const commons = v ? [...v.items.values()].filter((i) => i.state === 'OWNED' && i.rarity === 'common').length : 0;
       if (commons >= 8 && !this.character?.autosell.enabled) setTimeout(() => this.tutorial('autosell'), 800);
     }
+    // EXP-CAP-01: bị giới hạn EXP → toast nhỏ + icon gợi ý đi đánh boss (chưa có câu giọng sẵn nên chỉ icon).
+    if (!out.value.duplicate && out.value.expCapped) this.toast('EXP +1 🔼👑', 'info');
     if (!out.value.duplicate && this.run) {
       this.run.exp += out.value.exp;
       this.run.gold += out.value.gold;
@@ -1356,8 +1372,6 @@ export class App {
   async bossDefeated(src: { bossId: string; key: string; regionId: string; level: number; difficulty?: 'hard' | 'very_hard' }): Promise<RewardResult | null> {
     const r = await this.claim({ kind: 'boss', ...src });
     const charId = this.store.get().charId;
-    // EXP-CAP-01: bị giới hạn EXP → toast nhỏ + icon gợi ý đi đánh boss (chưa có câu giọng sẵn nên chỉ icon).
-    if (!out.value.duplicate && out.value.expCapped) this.toast('EXP +1 🔼👑', 'info');
     // US-M4X-02: cổng vùng kế chỉ mở khi bé tới lối thoát và rời mê cung (completeLevel → region.leave).
     if (r?.pendingRegion) {
       this.runGates.push(r.pendingRegion);
