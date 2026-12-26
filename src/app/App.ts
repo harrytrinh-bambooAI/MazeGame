@@ -10,6 +10,7 @@ import { LocalPinVault, type PinVault } from './accountPin';
 import { LocalAccountStore, idFlowOn, type AccountStore } from './accountId';
 import { HttpAccountApi, SyncedAccountStore, resolveAccountBase } from './accountServer';
 import { accountSummary, type AccountSummary } from '@/domain/character/account';
+import { CLASS_KIT_LIVE } from '@/domain/character/classKit';
 import type { RewardResult, RewardSource } from '@/domain/commands/rewardCommands';
 import type { CharacterRecord } from '@/domain/records';
 import { equipmentBonuses } from '@/domain/items/equipment';
@@ -369,7 +370,7 @@ export class App {
     const worn = new Set(Object.values(v0.character.equipment));
     const cand = [...v0.items.values()].filter((i) => i.state === 'OWNED' && !worn.has(i.id)).sort((a, b) => a.acquiredAt - b.acquiredAt).map((i) => i.id);
     let n = 0;
-    for (const id of pickAutoEquips(this.content, v0.character, v0.items, cand, true)) {
+    for (const id of pickAutoEquips(this.content, v0.character, v0.items, cand, true, CLASS_KIT_LIVE)) {
       const r = await svc.dispatch({ type: 'item.equip', charId, requestId: newRequestId(), itemId: id });
       const it = svc.view(charId)?.items.get(id);
       if (r.ok && it) {
@@ -396,7 +397,7 @@ export class App {
       if (!v) return out;
       const fresh = [...v.items.values()].filter((i) => i.state === 'OWNED' && !before.has(i.id)).sort((a, b) => a.acquiredAt - b.acquiredAt).map((i) => i.id);
       if (!fresh.length) return out;
-      for (const id of pickAutoEquips(this.content, v.character, v.items, fresh, true)) {
+      for (const id of pickAutoEquips(this.content, v.character, v.items, fresh, true, CLASS_KIT_LIVE)) {
         const r = await inner({ type: 'item.equip', charId: cmd.charId, requestId: newRequestId(), itemId: id });
         const it = svc.view(cmd.charId)?.items.get(id);
         if (r.ok && it) {

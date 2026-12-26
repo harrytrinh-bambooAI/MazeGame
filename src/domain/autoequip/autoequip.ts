@@ -9,12 +9,12 @@ type Char = Pick<CharacterRecord, 'id' | 'level' | 'classId' | 'equipment'> & Pa
 
 /**
  * Trong các món `newIds` (đúng thứ tự nhận), chọn các món nên tự mặc: mỗi vòng mặc món làm Chiến lực tăng NHIỀU NHẤT (IN-12);
- * ô trống thì mặc món có Chiến lực không giảm. Mô phỏng trang bị sau từng món nên hai món cùng ô vẫn đúng. Công tắc tắt → rỗng.
+ * ô trống thì mặc món có Chiến lực không giảm. `classKit` (cờ nghề mới) tính Chiến lực theo bảng mới. Mô phỏng trang bị sau từng món nên hai món cùng ô vẫn đúng. Công tắc tắt → rỗng.
  */
-export function pickAutoEquips(content: Content, character: Char, items: ItemLookup, newIds: readonly string[], enabled: boolean): string[] {
+export function pickAutoEquips(content: Content, character: Char, items: ItemLookup, newIds: readonly string[], enabled: boolean, classKit = false): string[] {
   if (!enabled) return [];
   let cur: Char = character;
-  const rawPower = (c: Char) => rawPowerOfStats(characterStats(content, c, items));
+  const rawPower = (c: Char) => rawPowerOfStats(characterStats(content, { ...c, classKit }, items), classKit); // classKit: chỉ số nghề mới + Phòng thủ ×1 (Q3)
   const out: string[] = [];
   const left = [...newIds];
   for (;;) {

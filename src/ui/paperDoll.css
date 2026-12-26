@@ -79,3 +79,5 @@
 
 .doll-lv { position: absolute; left: 2px; bottom: 0; font: 800 11px/1 var(--font); font-style: normal; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000 }
 .bag-item .lv { position: absolute; left: 2px; bottom: 0; font: 800 11px/1 var(--font); font-style: normal; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000 }
+/* Cờ classKit: chí mạng / giảm hồi chiêu — màn hẹp (điện thoại ngang) đã có dòng riêng ở tab Sách, hàng chỉ số này không đủ chỗ. */
+@media (max-width: 760px) { .doll-stats li.kit-x { display: none } }

@@ -1,0 +1,19 @@
+/* Kho chiêu nghề mới (Balo → Sách). Nút ≥ 44 px, không dựa vào màu, tôn trọng giảm chuyển động. */
+.kit-vault { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px }
+.kit-vault h3 { margin: 0 }
+.kit-hint { margin: 0 }
+.kit-slots { display: flex; gap: 8px }
+.kit-slot, .kit-skill { position: relative; min-width: 46px; min-height: 46px; padding: 3px; border-radius: 12px; border: 2px solid var(--line, #2c3354); background: #1c2045; display: grid; place-items: center; cursor: pointer }
+.kit-slot { min-width: 56px; min-height: 56px; border-style: dashed }
+.kit-slot.target { border-color: var(--cyan, #2de2ff); border-style: solid }
+.kit-slot[aria-disabled='true'] { cursor: default }
+.kit-n { position: absolute; left: 3px; top: 1px; font: 700 11px/1 inherit; font-style: normal; color: var(--muted, #8c97ad) }
+.kit-empty { font-size: 22px; color: var(--muted, #8c97ad) }
+.kit-combat { list-style: none; margin: 0; padding: 0; display: flex; gap: 12px; font-size: 13px }
+.kit-line { display: flex; align-items: center; gap: 6px }
+.kit-badge { display: flex; flex-direction: column; align-items: center; width: 44px; font-size: 11px; line-height: 1.1 }
+.kit-skills { display: flex; flex-wrap: wrap; gap: 4px }
+.kit-skill.locked { opacity: 0.55; filter: grayscale(0.7); cursor: default }
+.kit-skill.selected { border-color: var(--cyan, #2de2ff); box-shadow: 0 0 0 2px var(--cyan, #2de2ff) }
+.kit-on, .kit-lv { position: absolute; right: 2px; bottom: 1px; font: 700 11px/1 inherit; font-style: normal; background: #14122b; border-radius: 6px; padding: 1px 3px }
+@media (prefers-reduced-motion: no-preference) { .kit-skill, .kit-slot { transition: border-color 0.12s } }

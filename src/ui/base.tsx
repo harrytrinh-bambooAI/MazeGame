@@ -6,6 +6,7 @@ import type { App, BaseTab } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
 import type { ItemStatId, RarityId, SlotId } from '@/content';
 import { powerOfStats } from '@/domain/character/power';
+import { CLASS_KIT_LIVE, kitCombat } from '@/domain/character/classKit';
 import { KEEP_REASON_TEXT, previewAutosell, protection } from '@/domain/autosell/autosell';
 import type { CraftResult } from '@/domain/commands/craftCommands';
 import { recipesFor, recipeStatus, WORKSHOP_FLAG, type RecipeStatus } from '@/domain/craft/craft';
@@ -23,6 +24,7 @@ import { PaperDoll } from './paperDoll';
 import { Icon, itemIconFrame, RarityBadge, stackIconFrame } from './icons';
 import { bindSkillPopup } from './skillPopup';
 import { LOCK_COLOR, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
+import { KitVault } from './kitVault';
 import { AtlasSprite } from './atlasSprite';
 import { CollectionTab } from './collection';
 import { ForgeGame, Sparkle, type ForgeItem } from './forgeGame';
@@ -233,7 +235,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
   const wide = useMedia860();
   const counts = bagCounts(view);
   const worn = equippedItems(c, view.items);
-  const stats = characterStats(app.content, c, view.items);
+  const stats = characterStats(app.content, { ...c, classKit: CLASS_KIT_LIVE }, view.items);
   const bonuses = equipmentBonuses(app.content, c, view.items);
   const page = useMemo(
     () =>
@@ -278,7 +280,8 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         filterSlot={filter.slot}
         recSlots={recSlots}
         stats={stats}
-        power={powerOfStats(stats)}
+        power={powerOfStats(stats, CLASS_KIT_LIVE)}
+        kit={CLASS_KIT_LIVE ? kitCombat(app.content, c.classId, c.level) : null}
         setPieces={best > 0 ? `⭐ ${best}/6` : ''}
         setInfo={bonuses.sets}
         onWorn={(it) => (setGroup('equipment'), pick(it.id), setFilter({ ...filter, slot: undefined }))}
@@ -379,8 +382,9 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
   const land = usePhoneLand();
   const counts = bagCounts(view);
   const worn = equippedItems(c, view.items);
-  const stats = characterStats(app.content, c, view.items);
+  const stats = characterStats(app.content, { ...c, classKit: CLASS_KIT_LIVE }, view.items);
   const bonuses = equipmentBonuses(app.content, c, view.items);
+  const kit = CLASS_KIT_LIVE ? kitCombat(app.content, c.classId, c.level) : null;
   const page = useMemo(
     () =>
       group === 'equipment' || group === 'favorite'
@@ -446,12 +450,14 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
           })}
         </div>
         <ul class="stats-list char-stats">
-          <li data-testid="power"><span>⚡ Chiến lực</span><b>{fmt(powerOfStats(stats))}</b></li>
+          <li data-testid="power"><span>⚡ Chiến lực</span><b>{fmt(powerOfStats(stats, CLASS_KIT_LIVE))}</b></li>
           <li><span>HP</span><b>{fmt(stats.hp)}</b></li>
           <li><span>Mana</span><b>{fmt(stats.mana)}</b></li>
           <li><span>Tấn công</span><b>{fmt(stats.atk)}</b></li>
           <li><span>Phòng thủ</span><b>{fmt(stats.def)}</b></li>
           <li><span>Tốc độ</span><b>{Math.round(stats.speed)}</b></li>
+          {kit && <li data-testid="kit-crit"><span>💥 Chí mạng</span><b>{Math.round(kit.critRate * 100)}%</b></li>}
+          {kit && <li data-testid="kit-cdr"><span>⏱ Giảm hồi chiêu</span><b>−{Math.round(kit.cdr * 100)}%</b></li>}
         </ul>
         {passivesFor(app, c).map((ps) => (
           <div key={ps.unlock} class={`set-status ${ps.on ? '' : 'muted'}`} data-testid={`passive-${ps.unlock}`}>
@@ -624,6 +630,12 @@ function SkillBooksPanel({ app, inMaze }: { app: App; inMaze: boolean }) {
   const unlocked = unlockedSet(app.content, c.level, c.flags);
   const books = ['book:variant_1', 'book:variant_2', 'book:variant'];
   const runesOwned = cfg.runes.filter((r) => qty(runeKey(r.id)) > 0);
+  if (CLASS_KIT_LIVE)
+    return (
+      <div class="skill-books" data-testid="skill-books">
+        <KitVault app={app} c={c} inMaze={inMaze} />
+      </div>
+    );
   return (
     <div class="skill-books" data-testid="skill-books">
       <h3>Sách kỹ năng · {fmt(pages)} trang</h3>

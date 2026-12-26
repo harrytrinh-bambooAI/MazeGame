@@ -7,7 +7,7 @@
 import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
-import { attackPopupInfo, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
+import { attackPopupInfo, kitIconFrame, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
@@ -947,7 +947,7 @@ export class HudScene extends Phaser.Scene {
         tv?.setSlot(key, { label: ritual ? 'Nghi thức' : locked, icon: null, cd: 0, dim: false, locked: true });
         continue;
       }
-      const iconId = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : sk.id; // biến thể có icon riêng → dùng, thiếu → icon gốc
+      const iconId = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk); // biến thể có icon riêng → dùng, thiếu → icon gốc
       this.setSlotIcon(slot, iconId);
       const left = Math.max(0, (h.cooldownUntil[key] ?? 0) - now);
       slot.setAlpha(h.mana < h.skillCost(sk) ? 0.6 : 1);
@@ -1008,7 +1008,7 @@ export class HudScene extends Phaser.Scene {
     if (key === 'J') return attackPopupInfo(this.app.content, h.weapon, cls);
     const sk = h.skills[key];
     if (!sk) return cls ? lockedPopupInfo(this.app.content, key, cls, key === 'K' ? 3 : key === 'L' ? 40 : 50) : null;
-    const frame = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : sk.id;
+    const frame = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk);
     return skillPopupInfo(sk, { frame, manaLow: h.mana < h.skillCost(sk), cdLeftMs: (h.cooldownUntil[key] ?? 0) - w.time });
   }
 

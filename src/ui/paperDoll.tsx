@@ -47,6 +47,8 @@ export interface PaperDollProps {
   stats: { hp: number; mana: number; atk: number; def: number; speed: number };
   /** Chiến lực (IN-12). */
   power: number;
+  /** Chiến đấu của nghề mới (cờ classKit): chí mạng + giảm hồi chiêu; null = cờ tắt. */
+  kit?: { critRate: number; cdr: number } | null;
   setPieces: string;
   /** IN-25: trạng thái các bộ đang mặc (lợi ích từng mốc). */
   setInfo?: SetStatus[];
@@ -151,6 +153,8 @@ export function PaperDoll(p: PaperDollProps) {
         <li><small>ATK</small><b>{fmt(p.stats.atk)}</b></li>
         <li><small>DEF</small><b>{fmt(p.stats.def)}</b></li>
         <li><small>SPD</small><b>{Math.round(p.stats.speed)}</b></li>
+        {p.kit && <li class="kit-x" title="Chí mạng" data-testid="kit-crit"><small>💥</small><b>{Math.round(p.kit.critRate * 100)}%</b></li>}
+        {p.kit && <li class="kit-x" title="Giảm hồi chiêu" data-testid="kit-cdr"><small>⏱</small><b>−{Math.round(p.kit.cdr * 100)}%</b></li>}
       </ul>
     </section>
   );

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🎒 Balo → Sách có kho chiêu nghề mới: chiêu xếp theo dòng (có huy hiệu, khoá + cấp mở), chạm chiêu rồi chạm ô 1/2/3 để thay; hiện chí mạng và giảm hồi chiêu; Chiến lực và tự mặc đồ tính theo nghề mới (Will, K-251227-110).
 - 🔍 Soát kỹ thuật hệ nghề/chiêu mới: 1 lỗi nặng (chiêu nổ vùng cấp 40 của Bơ không nổ đúng chỗ), 2 lỗi vừa, 4 lỗi nhẹ; chơi chung tạm giữ bộ cũ đợt này (Ben, K-251227-112).
 - ⚔️ 3 nghề mới (Sữa trâu / Kem phép rộng / Bơ chí mạng xuyên) + 35 chiêu mở ở cấp 10–50 chọn 3 tự do, chạy sau cờ classKit (bản chơi thật bật, bot/golden giữ nguyên); phần lõi chơi, giao diện chọn chiêu làm riêng (Justin, K-251227-108).
 - 🎨 Vẽ sẵn 27 icon cho hệ chiêu mới: 20 chiêu mới (Giáp Đá, Sét Chuỗi, Lốc Xoáy…) và 7 huy hiệu dòng chiêu (Lửa, Băng-Nước, Sét, Gió, Thực vật, Kim, Thổ); chưa hiện trong game (Dom, K-251227-109).

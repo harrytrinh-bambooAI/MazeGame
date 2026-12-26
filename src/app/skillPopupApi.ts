@@ -41,10 +41,13 @@ export const LOCK_COLOR = '#8C97AD';
 /** Mô tả ngắn: `descShort` (≤ 12 từ) nếu có, thiếu thì dùng câu dài. */
 const short = (s: { descShort?: string; desc?: string }) => s.descShort ?? s.desc ?? '';
 
+/** Khung icon của chiêu mốc nghề mới (CLASS-KIT-ICONS DQ-CK-01): chiêu MỚI (`kitOnly`) = khung cùng id; chiêu GIỮ dùng icon cũ theo trường `from`. */
+export const kitIconFrame = (sk: { id: string; kitOnly?: boolean; from?: string }): string => (sk.kitOnly === false && sk.from ? sk.from : sk.id);
+
 export function skillPopupInfo(sk: SkillDef, o: { frame?: string; manaLow?: boolean; cdLeftMs?: number } = {}): PopupInfo {
   return {
     id: sk.id,
-    frame: o.frame ?? sk.id,
+    frame: o.frame ?? kitIconFrame(sk),
     name: sk.name.split(' ·')[0]!,
     desc: short(sk),
     color: CLASS_COLOR[sk.classId] ?? '#2de2ff',
