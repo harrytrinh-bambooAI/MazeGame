@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🔢 Đồ hiện cấp ở góc ô và khi nhận; bấm ⭐ bộ xem từng mốc 2/4/6 cộng gì, mốc nào đã bật (Mason, K-99).
 - 🛒❗🔨 NPC có icon chức năng (cửa hàng, nhiệm vụ, xưởng, trợ giúp, balo, thú cưng) ở làng, bản đồ nhỏ và bản đồ lớn (Brian, K-100, IN-26).
 - 🔤 Balo (máy lớn): các nút sắp xếp gộp thành MỘT nút bấm xoay vòng có icon kiểu đang chọn (Brian, K-100, IN-14).
 - 📐 Thẻ sưu tập: tên, điểm cộng, gợi ý xuống dòng đều nhau, gọn hơn (Brian, K-100, IN-15).

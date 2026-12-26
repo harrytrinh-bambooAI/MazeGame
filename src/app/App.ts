@@ -374,7 +374,7 @@ export class App {
       const it = svc.view(charId)?.items.get(id);
       if (r.ok && it) {
         n++;
-        this.toast(`🧥 ${itemName(this.content, it)}`, 'reward', { templateId: it.templateId, slot: it.slot });
+        this.toast(`🧥 ${itemName(this.content, it)} · Cấp ${it.level}`, 'reward', { templateId: it.templateId, slot: it.slot });
       }
     }
     return n;
@@ -400,7 +400,7 @@ export class App {
         const r = await inner({ type: 'item.equip', charId: cmd.charId, requestId: newRequestId(), itemId: id });
         const it = svc.view(cmd.charId)?.items.get(id);
         if (r.ok && it) {
-          this.toast(`🧥 ${itemName(this.content, it)}`, 'reward', { templateId: it.templateId, slot: it.slot });
+          this.toast(`🧥 ${itemName(this.content, it)} · Cấp ${it.level}`, 'reward', { templateId: it.templateId, slot: it.slot });
           this.bump();
         }
       }
@@ -1351,6 +1351,8 @@ export class App {
     }
     if (!out.value.duplicate && out.value.items.length > 0) {
       this.toast(out.value.summary.text, 'reward');
+      // IN-25: hiện cấp từng món giữ lại (tối đa 3 món đầu).
+      for (const ri of out.value.items.filter((i) => !i.autoSold).slice(0, 3)) this.toast(`${ri.name} · Cấp ${ri.level}`, 'reward', { templateId: ri.templateId, slot: ri.slot });
       this.tutorial('loot');
       const v = this.service.view(charId);
       const commons = v ? [...v.items.values()].filter((i) => i.state === 'OWNED' && i.rarity === 'common').length : 0;

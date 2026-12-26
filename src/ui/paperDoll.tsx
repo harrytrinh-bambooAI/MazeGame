@@ -9,6 +9,8 @@ import { AtlasSprite } from './atlasSprite';
 import { useStore } from './hooks';
 import { Icon, itemIconFrame } from './icons';
 import { Sparkle } from './forgeGame';
+import { SetBenefits } from './setBenefits';
+import type { SetStatus } from '@/domain/items/equipment';
 import './paperDoll.css';
 
 /** Trái trên→dưới, phải trên→dưới; điểm neo (x, y) theo phân số hộp hình nhân vật. */
@@ -46,6 +48,8 @@ export interface PaperDollProps {
   /** Chiến lực (IN-12). */
   power: number;
   setPieces: string;
+  /** IN-25: trạng thái các bộ đang mặc (lợi ích từng mốc). */
+  setInfo?: SetStatus[];
   onWorn: (it: Readonly<ItemRecord>) => void;
   onEmpty: (slot: SlotId) => void;
 }
@@ -56,6 +60,7 @@ export function PaperDoll(p: PaperDollProps) {
   const { app, c } = p;
   const frameRef = useRef<HTMLDivElement>(null);
   const [dim, setDim] = useState({ w: 300, h: 290 });
+  const [setOpen, setSetOpen] = useState(false);
   const [bubble, setBubble] = useState(false);
   const rm = useStore(app.store, (st) => st.settings.reduceMotion);
   useLayoutEffect(() => {
@@ -87,7 +92,10 @@ export function PaperDoll(p: PaperDollProps) {
         <span class="doll-hero" aria-hidden="true" style={{ left: `${boxX}px`, top: '12px' }}>
           <AtlasSprite group={`${c.classId}_${g}`} names={['idle_down']} size={box} loop={false} testid="doll-hero" />
         </span>
-        {p.setPieces && <span class="doll-set" aria-hidden="true">{p.setPieces}</span>}
+        {p.setPieces && (
+          <button class="doll-set" data-nav data-testid="doll-set" aria-expanded={setOpen} aria-label="Lợi ích bộ trang bị" onClick={() => setSetOpen(!setOpen)}>{p.setPieces}</button>
+        )}
+        {p.setPieces && setOpen && p.setInfo && <div class="doll-set-pop" data-testid="doll-set-pop"><SetBenefits app={app} sets={p.setInfo} /></div>}
         <svg class="doll-wires" width={dim.w} height={dim.h} aria-hidden="true">
           {slots.map((s) => {
             const has = !!p.worn.get(s.slot);
@@ -129,6 +137,7 @@ export function PaperDoll(p: PaperDollProps) {
               )}
               {!it && !locked && <i class="doll-plus" aria-hidden="true">+</i>}
               {locked && <i class="doll-lock" aria-hidden="true">🔒</i>}
+              {it && <i class="doll-lv" aria-hidden="true">{it.level}</i>}
               {p.recSlots.has(s.slot) && <i class="doll-up" aria-hidden="true">▲</i>}
             </button>
           );

@@ -76,3 +76,6 @@
 .auto-equip-bar { display: inline-flex; align-items: center; gap: 4px }
 .auto-equip-bar .chip { min-width: 52px }
 .auto-equip-bar .chip .gi { font-size: 1.2rem; line-height: 1 }
+
+.doll-lv { position: absolute; left: 2px; bottom: 0; font: 800 11px/1 var(--font); font-style: normal; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000 }
+.bag-item .lv { position: absolute; left: 2px; bottom: 0; font: 800 11px/1 var(--font); font-style: normal; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000 }
