@@ -1,5 +1,6 @@
 // Hướng dẫn chơi cùng cho trẻ: 4 bước, tranh icon trước, một câu ngắn mỗi bước. Tự hiện lần đầu mở sảnh, mở lại bằng nút ❓.
 import { useState } from 'preact/hooks';
+import { CoopIcon } from './icons';
 
 const SEEN_KEY = 'mca.partyGuide.seen';
 
@@ -24,7 +25,7 @@ interface Step {
   label: string;
 }
 export const PARTY_STEPS: readonly Step[] = [
-  { icons: ['🗺️', '➜', '👥'], text: 'Chọn bản đồ, bấm Chơi cùng', label: 'Chọn bản đồ rồi bấm Chơi cùng' },
+  { icons: ['🗺️', '➜', 'coop'], text: 'Chọn bản đồ, bấm Chơi cùng', label: 'Chọn bản đồ rồi bấm Chơi cùng' },
   { icons: ['➕', '🏠', '🔑'], text: 'Tạo phòng — phòng có mã 4 số', label: 'Tạo phòng. Phòng có mã bốn số' },
   { icons: ['📶', '👀', '👆'], text: 'Bạn cùng Wi-Fi thấy phòng. Chạm để vào', label: 'Bạn cùng Wi-Fi thấy phòng. Chạm vào phòng để vào' },
   { icons: ['🔑', '1234', '✔'], text: 'Hoặc gõ mã 4 số của phòng', label: 'Hoặc gõ mã bốn số của phòng' },
@@ -45,7 +46,7 @@ export function PartyGuide({ onClose }: { onClose: () => void }) {
         <div class="pg-art" role="img" aria-label={st.label}>
           {st.icons.map((ic, k) => (
             <span key={k} class={`pg-ic${ic.length > 2 && /^\d+$/.test(ic) ? ' num' : ''}`}>
-              {ic}
+              {ic === 'coop' ? <CoopIcon size={56} /> : ic}
             </span>
           ))}
         </div>

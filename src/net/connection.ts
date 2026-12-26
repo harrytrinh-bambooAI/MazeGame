@@ -45,7 +45,13 @@ export interface ConnOptions {
   deadMs?: number;
   /** Mở kết nối quá ngần này chưa xong (Wi-Fi treo) → bỏ, thử lại. Mặc định 5 s. */
   connectTimeoutMs?: number;
+  /** Số lần nối hỏng liên tiếp (lần nối đầu, hoặc đang xem sảnh) trước khi bỏ cuộc và báo `failed: connect`. Mặc định 3 (PD-474). */
+  maxConnectTries?: number;
 }
+
+/** Relay Internet (wss://) có thể đang ngủ → lần nối đầu cần dư giờ hơn LAN (INTERNET-PLAY §3). */
+export const CONNECT_TIMEOUT_LAN_MS = 5000;
+export const CONNECT_TIMEOUT_INTERNET_MS = 8000;
 
 const OPEN = 1;
 
@@ -85,7 +91,8 @@ export class LanConnection {
       backoffMs: opts.backoffMs ?? 400,
       backoffMaxMs: opts.backoffMaxMs ?? 3000,
       deadMs: opts.deadMs ?? Math.round(pingMs * 3.5),
-      connectTimeoutMs: opts.connectTimeoutMs ?? 5000,
+      connectTimeoutMs: opts.connectTimeoutMs ?? (/^wss:/i.test(opts.url) ? CONNECT_TIMEOUT_INTERNET_MS : CONNECT_TIMEOUT_LAN_MS),
+      maxConnectTries: opts.maxConnectTries ?? 3,
     };
   }
 
@@ -273,9 +280,16 @@ export class LanConnection {
     this.clearDialTimers();
     if (!this.wanted) return;
     if (!this.creds && this.first?.t === 'list') {
-      // Đang xem sảnh: chưa có gì để giữ → cứ nối lại cho tới khi người dùng rời.
+      // Đang xem sảnh: chưa có gì để giữ → thử lại, nhưng sau maxConnectTries lần hỏng liên tiếp thì dừng (không quay mãi) và báo lỗi.
+      const tries = ++this.attempt;
+      if (tries >= this.o.maxConnectTries) {
+        this.wanted = false;
+        this.setState('idle');
+        this.emit({ type: 'failed', reason: 'connect' });
+        return;
+      }
       this.setState('reconnecting');
-      const wait = Math.min(this.o.backoffMaxMs, this.o.backoffMs * 2 ** this.attempt++);
+      const wait = Math.min(this.o.backoffMaxMs, this.o.backoffMs * 2 ** (tries - 1));
       this.retryTimer = setTimeout(() => {
         this.retryTimer = null;
         if (this.wanted) this.dial();

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { isGuessable, newCode, PROTOCOL_VERSION, startLanServer, type LanServer } from './lan-server.mjs';
 import { PROTOCOL_VERSION as CLIENT_VERSION } from '../src/net/protocol';
+import { PROTOCOL_FEATURES } from './relay/core.mjs';
 
 type Msg = Record<string, any>;
 
@@ -162,15 +163,19 @@ describe('phòng và chuyển tin', () => {
     again.send({ t: 'join', code });
     expect((await again.t('joined')).seat).toBe(2);
   });
-  it('host rời khi còn 2 bạn: cả hai nhận hostLeft rồi phòng đóng', async () => {
+  it('host bye ở sảnh khi còn 2 bạn: chuyển host cho chỗ nhỏ nhất, phòng KHÔNG đóng', async () => {
     const { code, members } = await makeRoom(3);
     const [h, a, b] = members as [Client, Client, Client];
     h.send({ t: 'bye' });
-    await a.t('hostLeft');
-    await b.t('hostLeft');
-    expect((await a.t('closed')).why).toBe('host');
-    await a.waitClosed();
-    await b.waitClosed();
+    expect(await a.next((m) => m.t === 'host')).toMatchObject({ seat: 1 });
+    expect(await b.next((m) => m.t === 'host')).toMatchObject({ seat: 1 });
+    expect(a.inbox.some((m) => m.t === 'hostLeft' || m.t === 'closed')).toBe(false);
+    expect(srv.rooms.has(code)).toBe(true);
+  });
+  it('host bye khi phòng chỉ có host: đóng phòng', async () => {
+    const { code, members } = await makeRoom(1);
+    members[0]!.send({ t: 'bye' });
+    await members[0]!.waitClosed();
     expect(srv.rooms.has(code)).toBe(false);
   });
   it('giới hạn tốc độ theo phòng và cỡ tin tối đa', async () => {
@@ -221,7 +226,7 @@ describe('danh sách phòng trực tiếp', () => {
     host.send({ t: 'lock', on: true });
     expect((await watcher.next((m) => m.t === 'rooms' && m.rooms.length === 0)).rooms).toEqual([]);
     host.send({ t: 'bye' });
-    await b.t('closed');
+    expect((await b.t('host')).seat).toBe(1);
   });
   it('không lộ gì ngoài biểu tượng nghề + tên host; thành viên trong phòng không nhận danh sách', async () => {
     const { members } = await makeRoom(1);
@@ -255,12 +260,18 @@ describe('đã bắt đầu, giữ chỗ, nối lại', () => {
     await new Promise((r) => setTimeout(r, 30));
     return { ...room, h, a, b };
   }
-  it('không ai vào được sau khi bắt đầu (mã "started")', async () => {
-    const { code, a } = await started();
+  it('vào phòng đang khoá còn chỗ: v4 vào dạng chờ (joined.locked), v3 nhận "started"', async () => {
+    const { code, a, h } = await started();
     a.send({ t: 'bye' }); // có chỗ trống nhưng phòng đã khóa
+    await h.next((m) => m.t === 'leave');
+    const old = await connect();
+    old.send({ t: 'join', code }); // máy v3: như cũ
+    expect((await old.t('err')).c).toBe('started');
     const late = await connect();
-    late.send({ t: 'join', code });
-    expect((await late.t('err')).c).toBe('started');
+    late.send({ t: 'join', code, v: 4 }); // máy v4: vào dạng chờ
+    const j = await late.t('joined');
+    expect(j).toMatchObject({ seat: 1, locked: true, v: 4, party: [0, 2] });
+    expect(await h.t('join')).toMatchObject({ seat: 1 });
   });
   it('rớt mạng → các bạn thấy "away"; nối lại bằng mã bí mật → trả đúng chỗ', async () => {
     const { code, joined, h, a, b } = await started();
@@ -284,7 +295,7 @@ describe('đã bắt đầu, giữ chỗ, nối lại', () => {
     await a.t('away');
     const x = await connect();
     x.send({ t: 'join', code });
-    expect((await x.t('err')).c).toBe('started');
+    expect((await x.t('err')).c).toBe('started'); // máy v3: phòng đã khoá
     x.send({ t: 'rejoin', code, seat: 2, token: 'deadbeef' });
     expect((await x.t('err')).c).toBe('nocode');
     x.send({ t: 'rejoin', code, seat: 1, token: joined[2]!.token }); // mã của chỗ khác
@@ -367,29 +378,29 @@ describe('đã bắt đầu, giữ chỗ, nối lại', () => {
     expect(members[1]!.inbox.some((m) => m.t === 'host')).toBe(false);
     expect(srv.rooms.has(code)).toBe(false);
   });
-  it('bản giao thức: relay = client; máy bản cũ (không gửi v) nhận "bad", bản khác nhận "ver", không vào được phòng', async () => {
-    expect(PROTOCOL_VERSION).toBe(CLIENT_VERSION);
+  it('bản giao thức: relay nhận bản của client (v3 cũ hoặc v4); máy bản cũ (không gửi v) nhận "bad", bản khác nhận "ver", không vào được phòng', async () => {
+    expect([PROTOCOL_VERSION, PROTOCOL_FEATURES]).toContain(CLIENT_VERSION);
     expect(PROTOCOL_VERSION).toBeGreaterThanOrEqual(2);
     const old = await connect();
     old.send({ t: 'create' }, true);
     expect((await old.t('err')).c).toBe('bad');
     const other = await connect();
-    other.send({ t: 'create', v: PROTOCOL_VERSION + 1 });
+    other.send({ t: 'create', v: PROTOCOL_VERSION + 2 });
     expect((await other.t('err')).c).toBe('ver');
     const { code } = await makeRoom(1);
     old.send({ t: 'join', code }, true);
     expect((await old.t('err')).c).toBe('bad');
     expect(srv.rooms.size).toBe(1);
   });
-  it('host rời bằng bye giữa ván: đóng phòng ngay, KHÔNG chuyển quyền (chủ ý: host bấm ⬅ = kết thúc ván cho cả đội)', async () => {
+  it('host bye giữa ván: chuyển host cho bạn còn nối (không đóng phòng)', async () => {
     await srv.close();
     srv = await startLanServer({ port: 0, host: '127.0.0.1', graceMs: 1500, hostGraceMs: 150, listDebounceMs: 5 });
     const { code, h, a, b } = await started();
     h.send({ t: 'bye' });
-    await a.t('hostLeft');
-    expect((await b.t('closed')).why).toBe('host');
-    expect(a.inbox.some((m) => m.t === 'host')).toBe(false);
-    expect(srv.rooms.has(code)).toBe(false);
+    expect(await a.next((m) => m.t === 'host')).toMatchObject({ seat: 1 });
+    expect(await b.next((m) => m.t === 'host')).toMatchObject({ seat: 1 });
+    expect(a.inbox.some((m) => m.t === 'hostLeft')).toBe(false);
+    expect(srv.rooms.has(code)).toBe(true);
   });
   it('decline: máy được chọn không dựng lại được → relay chọn chỗ kế tiếp; không còn ai → hostLeft + đóng', async () => {
     await srv.close();

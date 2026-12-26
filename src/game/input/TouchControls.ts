@@ -4,6 +4,7 @@
 // • Vị trí tính bằng JS theo chiều cao màn (tối thiểu 52px), cỡ Nhỏ/Vừa/Lớn, độ đậm, đổi bên cho tay trái.
 // • Vùng chạm phủ lên HUD: bản đồ nhỏ (chạm = bản đồ lớn) và khung mục tiêu (chạm = mở/thu) — HUD báo vị trí.
 // Ghi vào InputMap — cùng đường với bàn phím.
+import { joystickVector } from './joystick';
 import { mapEnd, mapMove, newMapGesture } from './mapGesture';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { TOUCH_PATHS } from './actions';
@@ -35,7 +36,6 @@ export interface Rect {
 
 type SlotKey = 'J' | 'K' | 'L' | 'SPACE';
 type Hotspot = 'map' | 'objective';
-const DEAD = 0.18;
 const SIZE_K: Record<TouchOptions['size'], number> = { S: 0.86, M: 1, L: 1.18 };
 /** Cỡ nút tối thiểu (CSS px) — D4. */
 export const TB_MIN = 52;
@@ -87,6 +87,8 @@ export class TouchControls {
   private joyPointer = -1;
   private joyR = 56;
   private origin = { x: 0, y: 0 };
+  /** Điểm chạm đầu của ngón: vector cần tính từ đây, không từ đế đã bị kẹp trong màn (kẹp đáy làm "đi xuống" sẵn → đi LÊN chậm hơn). */
+  private grab = { x: 0, y: 0 };
   private active = false;
   private mapOpen = false;
   private opts: TouchOptions = { size: 'M', opacity: 0.85, lefty: false, haptics: true };
@@ -335,6 +337,7 @@ export class TouchControls {
     const y0 = Math.max(r.top, m.t) + R + 8;
     const y1 = Math.min(r.bottom, window.innerHeight - m.b) - R - 8;
     this.origin = { x: Math.max(x0, Math.min(x1, cx)), y: Math.max(y0, Math.min(y1, cy)) };
+    this.grab = { x: cx, y: cy };
     this.place(this.base, this.origin.x, this.origin.y);
     this.place(this.thumb, this.origin.x, this.origin.y);
     this.base.hidden = this.thumb.hidden = false;
@@ -344,21 +347,17 @@ export class TouchControls {
 
   private move(e: { clientX: number; clientY: number }) {
     const R = this.joyR;
-    let dx = e.clientX - this.origin.x;
-    let dy = e.clientY - this.origin.y;
+    let dx = e.clientX - this.grab.x;
+    let dy = e.clientY - this.grab.y;
     const len = Math.hypot(dx, dy);
     if (len > R) {
       dx = (dx / len) * R;
       dy = (dy / len) * R;
     }
     this.place(this.thumb, this.origin.x + dx, this.origin.y + dy);
-    const n = Math.min(1, len / R);
-    if (n < DEAD) {
-      this.input.touch.mx = this.input.touch.my = 0;
-    } else {
-      this.input.touch.mx = (dx / Math.max(len, 1)) * n;
-      this.input.touch.my = (dy / Math.max(len, 1)) * n;
-    }
+    const v = joystickVector(dx, dy, R);
+    this.input.touch.mx = v.mx;
+    this.input.touch.my = v.my;
   }
 
   private place(el: HTMLElement, x: number, y: number) {

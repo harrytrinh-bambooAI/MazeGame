@@ -22,6 +22,10 @@ type Opts = { seen?: string[]; coachDone?: string[]; speech?: 'vi' | 'none' | 'e
 
 async function phone(browser: Browser, v: { w: number; h: number }, o: Opts = {}) {
   const ctx = await browser.newContext({ ...PHONE, baseURL: BASE(), viewport: { width: v.w, height: v.h }, screen: { width: v.w, height: v.h }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  // 0.4.1: câu có trong manifest giọng tạo sẵn (public/audio/voice) phát tệp mp3 thay speechSynthesis, và có tệp thì trạng thái luôn "ready".
+  // Các ca đọc to ở đây kiểm đường speechSynthesis (giọng máy) và "không có giọng" → chặn manifest để đường đó được kiểm ổn định.
+  // Đường mp3 do tests/e2e/voice_files.spec.ts kiểm.
+  if (o.speech) await ctx.route('**/audio/voice/manifest.json', (r) => r.abort());
   await ctx.addInitScript(
     ([seen, done, sp, extra]) => {
       const KEY = 'mca.settings.v1';

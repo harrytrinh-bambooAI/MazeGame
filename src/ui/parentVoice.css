@@ -1,0 +1,14 @@
+/* Góc phụ huynh: mục 🔊⬇ Giọng đọc offline (K-251226-25). */
+.pc-left { flex: 1.4; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.pc-left > .pc-chart { flex: none }
+.pc-voice { flex-wrap: nowrap }
+.pc-prog { flex: 1; min-width: 60px; height: 14px; border-radius: 8px; background: #14122b; border: 2px solid var(--line); overflow: hidden }
+.pc-prog > span { display: block; height: 100%; background: var(--lime) }
+@media (prefers-reduced-motion: no-preference) { .pc-prog > span { transition: width .2s linear } }
+.chip.pc-chip:disabled { opacity: .85 }
+
+/* Cột phải gọn lại: mỗi công tắc một hàng (icon + chip), để cả bảng không cuộn ở 667×375 / 932×430. */
+.pc-left { flex: 1 }
+.pc-set { flex: 1.25; min-width: 0 }
+.pc-set .pc-row { flex-wrap: nowrap }
+.pc-set .chip.pc-chip.wide { min-width: 0; flex: 1; white-space: nowrap; padding-inline: 8px; font-size: 15px }

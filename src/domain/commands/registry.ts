@@ -18,6 +18,7 @@ import { storyEnding, storyMark } from './storyCommands';
 import { cheatApply } from './cheatCommands';
 import { runeCraft, runeEquip, skillLearnVariant, skillSetForm, skillUpgrade } from './skillBookCommands';
 import { buyConsumable, buyOffer, openShop, pinOffer, unpinOffer } from './shopCommands';
+import { tradeAbort, tradeCommit, tradePrepare } from './tradeCommands';
 import type { BaseCommand, CommandHandler } from './types';
 
 const handlers = new Map<string, CommandHandler<never, unknown>>();
@@ -76,3 +77,7 @@ registerCommand('rune.craft', runeCraft);
 registerCommand('rune.equip', runeEquip);
 // Chế độ kiểm thử (cheat) — bật trong Cài đặt bằng mã
 registerCommand('cheat.apply', cheatApply);
+// Đổi đồ bằng vàng (PD-477)
+registerCommand('trade.prepare', tradePrepare);
+registerCommand('trade.commit', tradeCommit);
+registerCommand('trade.abort', tradeAbort);

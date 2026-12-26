@@ -12,6 +12,7 @@ import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
 import { mapSpecials, paintMapPixels } from '../view/minimapPixels';
 import { quickObjective, raceKindOf } from '@/domain/race';
+import { goalIcons, questChips, questSummary } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { touchActive, onTouchDetected } from '@/app/touch';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
@@ -20,6 +21,7 @@ import { TouchControls, type Rect, type SlotView } from '../input/TouchControls'
 import { HUD_SHORTCUTS } from '../input/actions';
 import { COLORS, FONT, FONT_TITLE, LAYOUT_EVENT, RES, VIEW_H, ZOOM, layout } from '../config';
 import { CLASS_GLYPH, SEAT_COLORS } from '../view/partyMarks';
+import { doorNeedsKey, pickupChip, teamBag, type PickupChip } from '../party/teamBag';
 import type { MazeScene } from './MazeScene';
 
 /** Màn đua cố định (không tính "Nhanh" — đó là mê cung thật, vẫn cần mục tiêu tìm cổng). */
@@ -71,7 +73,12 @@ export class HudScene extends Phaser.Scene {
   private levelText!: Phaser.GameObjects.Text;
   private goldText!: Phaser.GameObjects.Text;
   private keyText!: Phaser.GameObjects.Text;
+  /** Vị trí ô chìa (toạ độ HUD) — chip nhặt của đội bay về đây (PD-475). */
+  private keyAt = { x: 0, y: 0 };
   private objective!: Phaser.GameObjects.Text;
+  /** Câu mục tiêu đầy đủ (đọc to / aria-label / test), kể cả khi HUD chỉ hiện icon. */
+  objFullText = '';
+  private ariaGoal = '';
   private objHead!: Phaser.GameObjects.Text;
   private prompt!: Phaser.GameObjects.Text;
   private perfText!: Phaser.GameObjects.Text;
@@ -308,6 +315,7 @@ export class HudScene extends Phaser.Scene {
     this.goldText = st(this.text(150, 112, 19, '#FFD23F'));
     st(this.icon(keyX, 124, 'key_leaf', 24));
     this.keyText = st(this.text(keyX + 18, 112, 19, '#9BFF3C'));
+    this.keyAt = { x: L - 20 + keyX, y: T - 18 + 124 };
     this.add.container(L - 20, T - 18, statusBits);
     if (this.maze.party) this.buildTeamStrip();
 
@@ -358,6 +366,9 @@ export class HudScene extends Phaser.Scene {
       this.perfText.setVisible(this.showPerf);
     });
 
+    const onTeamPickup = (ev: { type: string; seat?: number; step?: string }) => this.onTeamPickup(pickupChip(ev, this.maze.party?.info.profiles, this.maze.world.heroes.length));
+    this.maze.events.on('teamPickupEv', onTeamPickup);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.maze.events.off('teamPickupEv', onTeamPickup));
     this.maze.events.on('heroHurt', this.onHurt, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.maze.events.off('heroHurt', this.onHurt, this));
     const onSwap = (mode: 'day' | 'night') => this.onShellSwap(mode);
@@ -376,6 +387,24 @@ export class HudScene extends Phaser.Scene {
       this.team.flag.push(this.add.text(0, 0, '', { fontSize: '17px' }).setOrigin(0.5).setResolution(RES * this.K));
     }
     this.netText = this.add.text(this.cx, this.H * 0.3, '📡', { fontSize: '44px' }).setOrigin(0.5).setResolution(RES * this.K).setVisible(false).setDepth(50);
+  }
+
+  /** Hiệu ứng nhặt cả đội (AC-PARTY-21-3): chip "icon nghề của bé nhặt + icon vật" bay về ô HUD; giảm chuyển động thì đứng yên. Không chữ. */
+  private onTeamPickup(chip: PickupChip | null) {
+    if (!chip) return;
+    const { x, y } = this.keyAt;
+    const col = SEAT_COLORS[chip.seat % 3]!;
+    const bg = this.add.circle(0, 0, 20, 0x14122b, 0.9).setStrokeStyle(3, col);
+    const glyph = this.add.text(-9, 0, CLASS_GLYPH[chip.cls ?? ''] ?? '🙂', { fontSize: '18px' }).setOrigin(0.5).setResolution(RES * this.K);
+    const src = frameSource(this, 'icons_core', chip.icon);
+    const ico = (src ? this.add.image(11, 0, src.key, src.frame) : this.add.image(11, 0, 'ph_dot')).setDisplaySize(20, 20);
+    const c = this.add.container(x, y + 44, [bg, glyph, ico]).setDepth(60);
+    c.setData('teamChip', true);
+    if (this.app.store.get().settings.reduceMotion) {
+      this.time.delayedCall(1200, () => c.destroy());
+      return;
+    }
+    this.tweens.add({ targets: c, y, duration: 650, ease: 'Cubic.easeOut', onComplete: () => this.time.delayedCall(450, () => c.destroy()) });
   }
 
   /** Chơi chung mỗi khung hình: ô bạn đồng đội, trạng thái nút Giúp, 📡 khi ảnh của host chậm. */
@@ -993,15 +1022,23 @@ export class HudScene extends Phaser.Scene {
     bar(92, 6, need ? (c?.exp ?? 0) / need : 1, COLORS.lime);
     this.hpText.setText(h.gearShield > 0 ? `${Math.ceil(h.hp)} / ${h.maxHp} (+${Math.ceil(h.gearShield)})` : `${Math.ceil(h.hp)} / ${h.maxHp}`);
     this.goldText.setText((c?.gold ?? 0).toLocaleString('vi-VN'));
-    this.keyText.setText(`× ${h.keys}`);
+    this.keyText.setText(`× ${teamBag(w).keys}`); // kho đội: chìa của cả đội (n=1 = chìa của bé)
     this.updateSkillSlots();
     if (this.maze.party) this.updateParty();
 
     const quick = raceKindOf(w.level.id) === 'quick';
     const locked = quick ? w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door).length : 0;
-    const lines = [`▸ ${raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : w.mainObjective())}`];
+    const full = !!this.app.store.get().settings.fullGoalText;
+    const mainFull = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : w.mainObjective());
+    // Chữ đầy đủ (công tắc Cài đặt) hoặc câu đọc to / aria-label; mặc định hàng icon + số (màn đua / Nhanh đã là icon sẵn).
+    this.objFullText = mainFull;
+    const doorsLeft = w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door).length;
+    const mainIcons = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : goalIcons({ village: w.level.id === 'village', boss: !!w.boss?.alive, locked: doorsLeft, keys: teamBag(w).keys }));
+    const lines = [`▸ ${full ? mainFull : mainIcons}`];
+    const chips = w.quests.map((q) => ({ done: q.step === 'Hoàn thành!', progress: q.progress, target: q.target }));
+    if (!full && chips.length) lines.push(questChips(chips));
     let lastStory = '';
-    for (const q of w.quests) {
+    for (const q of full ? w.quests : []) {
       const done = q.step === 'Hoàn thành!';
       const group = q.storyId ?? q.group?.id;
       if (group) {
@@ -1022,8 +1059,15 @@ export class HudScene extends Phaser.Scene {
     // Khung mục tiêu thu gọn (màn nhỏ, mặc định): chỉ dòng chính + số việc còn lại; chạm để mở hết.
     const open = this.objectiveOpen;
     const more = lines.length - 1;
-    this.objective.setText(open || more === 0 ? lines.join('\n') : `${lines[0]}  · +${more}`);
-    this.objHead.setText(this.touchOn ? (more > 0 ? `MỤC TIÊU   ${open ? '▲ thu gọn' : '▼ xem hết'}` : 'MỤC TIÊU') : 'MỤC TIÊU  ·  G: gợi ý');
+    const sum = questSummary(chips);
+    this.objective.setFontSize(full ? 15 : 24).setLineSpacing(full ? 4 : 6);
+    this.objective.setText(open || more === 0 ? lines.join('\n') : full ? `${lines[0]}  · +${more}` : `${lines[0]}  ${sum}`);
+    const arrow = open ? '▲' : '▼';
+    this.objHead.setText(full ? (this.touchOn ? (more > 0 ? `MỤC TIÊU   ${open ? '▲ thu gọn' : '▼ xem hết'}` : 'MỤC TIÊU') : 'MỤC TIÊU  ·  G: gợi ý') : this.touchOn ? (more > 0 ? arrow : '') : '💡 G');
+    if (this.ariaGoal !== mainFull) {
+      this.ariaGoal = mainFull;
+      document.querySelector('[data-testid="touch-objective"]')?.setAttribute('aria-label', `Mục tiêu: ${mainFull}`);
+    }
     this.updateHint();
     // Cảm ứng: gợi ý nằm trong khung mục tiêu (giữa màn dành cho nhân vật + nút).
     let objH = 46 + this.objective.height;
@@ -1058,7 +1102,7 @@ export class HudScene extends Phaser.Scene {
     const LABELLED: Record<string, string> = { beacon: '', rotor: 'Xoay một nấc · ', node: 'Bật số ', spawner: 'Đóng cổng · ', anchor: 'Bật điểm neo · ' };
     const lab = near && near.kind in LABELLED ? `Nhấn E · ${LABELLED[near.kind]}${near.kind === 'node' ? `${near.spawn.data?.['order'] ?? ''} · ` : ''}${near.spawn.data?.['label'] ?? 'Tương tác'}` : '';
     let prompt = near ? (PROMPT[near.kind] ?? lab) : '';
-    if (near?.kind === 'door' && h.keys === 0) prompt = `Cửa khóa — cần ${regionKeyName(w.level.regionId)}`;
+    if (near?.kind === 'door' && doorNeedsKey(w)) prompt = `Cửa khóa — cần ${regionKeyName(w.level.regionId)}`;
     if (this.touchOn) prompt = prompt.replace('Nhấn E', 'Chạm nút E');
     this.prompt.setVisible(!!prompt && !this.mapOpen).setText(prompt);
     this.placePrompt();

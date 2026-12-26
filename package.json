@@ -1,7 +1,7 @@
 {
   "name": "maze-game",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -29,6 +29,7 @@
     "guide:preview": "node tools/make-guide.mjs --preview",
     "walkthrough": "node tools/make-walkthrough.mjs",
     "lan": "node tools/lan-server.mjs",
+    "relay": "node tools/relay/relay-server.mjs",
     "release:notes": "node tools/release-notes.mjs"
   },
   "dependencies": {

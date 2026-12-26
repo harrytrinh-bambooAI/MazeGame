@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClockSync } from './clock';
-import { LanConnection } from './connection';
+import { CONNECT_TIMEOUT_INTERNET_MS, CONNECT_TIMEOUT_LAN_MS, LanConnection } from './connection';
 import { FakeNetwork } from './fake';
-import { AppMsg, ClientMsg, EMOTES, parseAppMsg, parseServerMsg, ServerMsg } from './protocol';
-import { canStart, initialRoom, reduceRoom, type RoomView } from './room';
+import { AppMsg, ClientMsg, EMOTES, parseAppMsg, parseServerMsg, PROTOCOL_VERSION, ServerMsg } from './protocol';
+import { canStart, hostGroup, initialRoom, planCount, reduceRoom, type RoomView } from './room';
 import { LanSession, readSavedSeat, SAVED_SEAT_KEY, type SeatStorage } from './session';
 
 const flush = async () => {
@@ -167,17 +167,41 @@ describe('LanConnection + fake relay', () => {
     expect(c.state).toBe('lost');
     expect(events).toContain('failed');
   });
-  it('xem sảnh không có chỗ để giữ vẫn tự nối lại (không failed)', async () => {
+  it('xem sảnh: hỏng 2 lần rồi có máy chủ → vẫn nối được (chưa failed)', async () => {
     const { c, events } = mk();
     net.down = true;
     c.start({ t: 'list' });
     await flush();
-    await vi.advanceTimersByTimeAsync(2000);
+    await vi.advanceTimersByTimeAsync(150);
     expect(events).not.toContain('failed');
     net.down = false;
-    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(1500);
     await flush();
     expect(c.state).toBe('open');
+    expect(events).not.toContain('failed');
+  });
+  it('xem sảnh: hỏng 3 lần liên tiếp (PD-474) → dừng, state idle, failed connect, không thử mãi', async () => {
+    const { c, events } = mk();
+    net.down = true;
+    c.start({ t: 'list' });
+    await flush();
+    await vi.advanceTimersByTimeAsync(5000);
+    await flush();
+    expect(events.filter((e) => e === 'failed')).toHaveLength(1);
+    expect(c.state).toBe('idle');
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(events.filter((e) => e === 'failed')).toHaveLength(1);
+    expect(c.state).toBe('idle');
+  });
+  it('connectTimeoutMs: LAN 5 s, relay Internet (wss://) 8 s; maxConnectTries mặc định 3', () => {
+    expect(CONNECT_TIMEOUT_LAN_MS).toBe(5000);
+    expect(CONNECT_TIMEOUT_INTERNET_MS).toBe(8000);
+    const c = new LanConnection({ url: 'wss://relay.example/ws', WebSocketCtor: net.WebSocketCtor as never });
+    const o = (c as unknown as { o: { connectTimeoutMs: number; maxConnectTries: number } }).o;
+    expect(o.connectTimeoutMs).toBe(8000);
+    expect(o.maxConnectTries).toBe(3);
+    const l = (new LanConnection({ url: 'ws://192.168.1.5:4275', WebSocketCtor: net.WebSocketCtor as never }) as unknown as { o: { connectTimeoutMs: number } }).o;
+    expect(l.connectTimeoutMs).toBe(5000);
   });
   it('tạo/join lỗi ngay lần nối đầu (không có máy chủ) → failed connect', async () => {
     const { c, events } = mk();
@@ -198,6 +222,20 @@ describe('LanSession (3 người, fake relay)', () => {
 
   const mk = (h: ReturnType<typeof hero>, storage?: SeatStorage) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: h, storage, pingMs: 1000, graceMs: 20_000 });
 
+  it('BUG-041-12: rớt quá ân hạn giữa ván → phòng chuyển "closed" (ván kết thúc, không đứng yên ở màn chơi)', async () => {
+    const a = mk(hero('ranger'));
+    a.create();
+    await flush();
+    a.conn.setGraceMs(1000);
+    net.down = true;
+    net.dropAll();
+    for (let i = 0; i < 12 && a.connState !== 'lost'; i++) {
+      await vi.advanceTimersByTimeAsync(450);
+      await flush();
+    }
+    expect(a.connState).toBe('lost');
+    expect(a.room.phase).toBe('closed');
+  });
   it('bản giao thức: máy chủ khác bản → rời ngay, báo "cần cập nhật" (ver); không chiếm chỗ', async () => {
     const s = mk(hero('ranger'));
     // Relay giả "bản cũ": trả created với v khác.
@@ -243,7 +281,7 @@ describe('LanSession (3 người, fake relay)', () => {
     for (const s of [host, a, b]) expect(s.room.members.map((m) => m.hero?.n)).toEqual(['Bơ', 'Sữa', 'Kem']);
     a.setReady(true);
     await flush();
-    expect(host.canStart).toBe(false);
+    expect(host.canStart).toBe(false); // Kem cùng bản đồ mà chưa sẵn sàng → đội chờ
     b.setReady(true);
     await flush();
     expect(host.canStart).toBe(true);
@@ -251,14 +289,14 @@ describe('LanSession (3 người, fake relay)', () => {
     await flush();
     expect([host, a, b].map((s) => s.room.phase)).toEqual(['started', 'started', 'started']);
     expect(a.room.party).toEqual([0, 1, 2]);
-    // phòng đã khóa: người thứ 4 không vào được và phòng không còn trong danh sách
+    // phòng đã khóa + đủ 3 chỗ: người thứ 4 không vào được và phòng không còn trong danh sách
     const late = mk(hero('mage'));
     late.browse();
     await flush();
     expect(late.room.rooms).toEqual([]);
     late.join(code);
     await flush();
-    expect(late.room.error).toBe('started');
+    expect(late.room.error).toBe('full');
     expect(late.room.phase).toBe('browsing');
   });
 
@@ -350,5 +388,151 @@ describe('LanSession (3 người, fake relay)', () => {
     await flush();
     expect(a.room.closeReason).toBe('other');
     expect(a2.room.phase).toBe('lobby');
+  });
+});
+
+describe('sảnh theo bản đồ (v4)', () => {
+  let net: FakeNetwork;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    net = new FakeNetwork();
+  });
+  afterEach(() => vi.useRealTimers());
+  const mk = (h: ReturnType<typeof hero>) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: h, pingMs: 1000, graceMs: 20_000 });
+  /** Host tạo phòng, các bạn vào, mỗi bạn chọn bản đồ rồi sẵn sàng. */
+  async function room(maps: string[]) {
+    const names = ['Bơ', 'Sữa', 'Kem'];
+    const ss = maps.map((_, i) => mk(hero('ranger', names[i])));
+    for (const [i, s] of ss.entries()) s.setPick(maps[i]!);
+    ss[0]!.create();
+    await flush();
+    for (const s of ss.slice(1)) {
+      s.join(ss[0]!.room.code!);
+      await flush();
+    }
+    return ss;
+  }
+
+  it('PROTOCOL_VERSION = 4; tin pick/count/wait hợp lệ, joined có party', () => {
+    expect(PROTOCOL_VERSION).toBe(4);
+    expect(AppMsg.safeParse({ k: 'pick', r: 'forest' }).success).toBe(true);
+    expect(AppMsg.safeParse({ k: 'count', r: 'forest', party: [0, 1], at: 5 }).success).toBe(true);
+    expect(AppMsg.safeParse({ k: 'wait', r: 'mine' }).success).toBe(true);
+    expect(AppMsg.safeParse({ k: 'start', party: [0, 1], r: 'forest' }).success).toBe(true);
+    expect(ServerMsg.safeParse({ t: 'joined', v: 4, code: '123456', seat: 2, token: 't', host: 0, members: [{ seat: 0, away: false }], locked: true, party: [0, 1], max: 3 }).success).toBe(true);
+    expect(ServerMsg.safeParse({ t: 'err', c: 'wait', s: 42 }).success).toBe(true);
+  });
+  it('luật nhóm: cùng bản đồ với host + sẵn sàng + ≥ 2; chưa chọn thì theo host; mất sóng thì rớt', () => {
+    let v = reduceRoom(initialRoom(), { type: 'server', msg: { t: 'created', v: 4, code: '1234', seat: 0, token: 't', max: 3 } });
+    const hello = (seat: number) => reduceRoom(v, { type: 'server', msg: { t: 'm', from: seat, d: { k: 'hello', hero: hero('ranger', `n${seat}`) } } });
+    v = reduceRoom(v, { type: 'localHello', hero: hero('ranger', 'h') });
+    v = reduceRoom(v, { type: 'localPick', r: 'forest' });
+    expect(hostGroup(v)).toBeNull();
+    for (const seat of [1, 2]) {
+      v = reduceRoom(v, { type: 'server', msg: { t: 'join', seat } });
+      v = hello(seat);
+    }
+    expect(hostGroup(v)).toBeNull(); // chưa ai sẵn sàng
+    v = reduceRoom(v, { type: 'server', msg: { t: 'm', from: 1, d: { k: 'ready', on: true } } });
+    expect(hostGroup(v)).toBeNull(); // 2 cùng bản đồ (chưa chọn = theo host) mà chưa sẵn sàng → chặn
+    v = reduceRoom(v, { type: 'server', msg: { t: 'm', from: 2, d: { k: 'pick', r: 'mine' } } });
+    expect(hostGroup(v)).toEqual([0, 1]); // 2 khác bản đồ → không chặn, không trong nhóm
+    v = reduceRoom(v, { type: 'server', msg: { t: 'm', from: 1, d: { k: 'pick', r: 'mine' } } });
+    expect(hostGroup(v)).toBeNull(); // 1 đổi bản đồ → khác host, và tự bỏ sẵn sàng
+    expect(v.members.find((m) => m.seat === 1)?.ready).toBe(false);
+    v = reduceRoom(v, { type: 'server', msg: { t: 'm', from: 2, d: { k: 'pick', r: 'forest' } } });
+    v = reduceRoom(v, { type: 'server', msg: { t: 'm', from: 2, d: { k: 'ready', on: true } } });
+    expect(hostGroup(v)).toEqual([0, 2]);
+    expect(canStart(v)).toBe(true);
+    expect(hostGroup(v, true)).toBeNull(); // cần tóm tắt nhân vật mà chưa có
+    // kế hoạch đếm: nhóm mới → count at = now + 3000; nhóm lớn hơn → giữ at; có bạn rời nhóm → đếm lại; hết nhóm → huỷ
+    const p1 = planCount(v, 1000);
+    expect(p1).toEqual({ act: 'count', r: 'forest', party: [0, 2], at: 4000 });
+    v = reduceRoom(v, { type: 'server', msg: { t: 'm', from: 0, d: { k: 'count', r: 'forest', party: [0, 2], at: 4000 } } });
+    expect(planCount(v, 1500)).toEqual({ act: 'none' });
+    v = reduceRoom(v, { type: 'server', msg: { t: 'm', from: 1, d: { k: 'pick', r: 'forest' } } });
+    v = reduceRoom(v, { type: 'server', msg: { t: 'm', from: 1, d: { k: 'ready', on: true } } });
+    expect(planCount(v, 2000)).toEqual({ act: 'count', r: 'forest', party: [0, 1, 2], at: 4000 });
+    v = reduceRoom(v, { type: 'server', msg: { t: 'm', from: 2, d: { k: 'pick', r: 'mine' } } });
+    expect(planCount(v, 2500)).toEqual({ act: 'cancel' }); // bạn 2 đã trong nhóm mà đổi bản đồ → huỷ
+    v = reduceRoom(v, { type: 'server', msg: { t: 'm', from: 0, d: { k: 'count', cancel: true } } });
+    expect(planCount(v, 2500)).toEqual({ act: 'count', r: 'forest', party: [0, 1], at: 5500 }); // còn đủ nhóm → đếm lại từ đầu
+    v = reduceRoom(v, { type: 'server', msg: { t: 'm', from: 0, d: { k: 'count', r: 'forest', party: [0, 1], at: 5500 } } });
+    v = reduceRoom(v, { type: 'server', msg: { t: 'away', seat: 1, on: true } });
+    expect(planCount(v, 2600)).toEqual({ act: 'cancel' });
+  });
+  it('cùng bản đồ → đếm 3-2-1 rồi cả nhóm vào ván; khác bản đồ → ở lại sảnh ⏳ (wait)', async () => {
+    const [host, a, b] = await room(['forest', 'forest', 'mine']);
+    a.setReady(true);
+    b.setReady(true);
+    await flush();
+    for (const s of [host, a]) expect(s.room.count?.party).toEqual([0, 1]);
+    expect(b.room.count?.party).toEqual([0, 1]); // mọi máy nhận đếm; chỉ nhóm vẽ 3-2-1
+    await vi.advanceTimersByTimeAsync(3100);
+    await flush();
+    expect([host!.room.phase, a!.room.phase]).toEqual(['started', 'started']);
+    expect(a!.room.party).toEqual([0, 1]);
+    expect(b!.room.phase).toBe('lobby');
+    expect(b!.room.waiting).toBe(true);
+    expect(b!.room.playRegion).toBe('forest');
+  });
+  it('bạn đổi sang bản đồ của nhóm TRƯỚC giờ đếm → nhóm lớn hơn, giữ nguyên giờ; đổi đi → huỷ đếm', async () => {
+    const [host, a, b] = await room(['forest', 'forest', 'mine']);
+    a!.setReady(true);
+    await flush();
+    const at = host!.room.count!.at;
+    await vi.advanceTimersByTimeAsync(1000);
+    b!.setPick('forest');
+    b!.setReady(true);
+    await flush();
+    expect(host!.room.count?.party).toEqual([0, 1, 2]);
+    expect(host!.room.count?.at).toBe(at);
+    expect(b!.room.count?.party).toEqual([0, 1, 2]);
+    a!.setPick('mine'); // đổi bản đồ: tự bỏ sẵn sàng, rời nhóm → huỷ rồi đếm lại cho nhóm còn lại, giờ mới
+    await flush();
+    expect(host!.room.members.find((m) => m.seat === 1)?.ready).toBe(false);
+    expect(host!.room.count?.party).toEqual([0, 2]);
+    expect(host!.room.count?.at).toBeGreaterThan(at);
+    b!.setReady(false);
+    await flush();
+    expect(host!.room.count).toBeNull();
+    expect(b!.room.count).toBeNull();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(host!.room.phase).toBe('lobby');
+  });
+  it('vào phòng đang chơi → ở dạng chờ (không phải lỗi started); host báo bản đồ của đội', async () => {
+    const [host, a] = await room(['forest', 'forest']);
+    a!.setReady(true);
+    await flush();
+    await vi.advanceTimersByTimeAsync(3100);
+    await flush();
+    expect(host!.room.phase).toBe('started');
+    const late = mk(hero('mage', 'Kem'));
+    late.setPick('mine');
+    late.join(host!.room.code!);
+    await flush();
+    expect(late.room.error).toBeNull();
+    expect(late.room.phase).toBe('lobby');
+    expect(late.room.waiting).toBe(true);
+    expect(late.room.party).toEqual([0, 1]);
+    expect(late.room.playRegion).toBe('forest');
+  });
+  it('lỗi wait: có số giây, session đếm ngược', async () => {
+    const s = mk(hero('ranger', 'Bơ'));
+    const orig = net.onClient.bind(net);
+    net.onClient = (sock, text, sent) => {
+      const m = JSON.parse(text) as { t: string };
+      if (m.t === 'join') return sock.deliver({ t: 'err', c: 'wait', s: 42 });
+      return orig(sock, text, sent);
+    };
+    s.browse();
+    await flush();
+    s.join('123456');
+    await flush();
+    expect(s.room.error).toBe('wait');
+    expect(s.room.errorSecs).toBe(42);
+    expect(s.waitSecs()).toBe(42);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(s.waitSecs()).toBe(32);
   });
 });

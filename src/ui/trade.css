@@ -1,0 +1,100 @@
+/* Màn Đổi đồ (DES-BAG-01 §7). Token dùng lại: --bg --card --line --cyan --orange --lime --gold --muted. Không cuộn (trừ lưới món). */
+@keyframes tr-pop { from { transform: scale(.6); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes tr-spin { 50% { transform: rotate(14deg) } }
+.tr-root { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; padding: max(8px, var(--sa-t)) max(10px, var(--sa-r)) max(8px, var(--sa-b)) max(10px, var(--sa-l)); background: radial-gradient(120% 120% at 50% 0%, #2a2f66 0%, var(--bg) 70%); color: var(--text); font-family: var(--font); overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation }
+.tr-root .grow { flex: 1 }
+.tr-top { display: flex; align-items: center; gap: 8px; min-height: 48px; flex: none; background: #1c2045; border: 2px solid var(--line); border-radius: 14px; padding: 2px 8px }
+.tr-title { font-size: 16px }
+.tr-dots { display: inline-flex; gap: 6px; margin-left: 10px }
+.tr-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line) }
+.tr-dots i.on { background: var(--cyan) }
+.tr-gold { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-size: 16px }
+.tr-btn { min-width: 44px; min-height: 44px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--text); font: 800 18px/1 var(--font); cursor: pointer; display: inline-grid; place-items: center; padding: 0 }
+.tr-body { flex: 1; min-height: 0; display: flex }
+.tr-body > * { flex: 1; min-width: 0; min-height: 0 }
+.tr-coins { display: inline-flex }
+
+/* Khung 1 */
+.tr-pick { display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 6px 8px }
+.tr-friends { grid-row: 1 / 3; display: flex; flex-direction: column; gap: 6px; min-height: 0 }
+.tr-friend { flex: 1; max-height: 130px; min-height: 80px; min-width: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--card); border: 2px solid var(--line); border-radius: 14px; color: var(--text); cursor: pointer; padding: 0 }
+.tr-friend.small { min-height: 64px; flex-direction: row; gap: 4px }
+.tr-friend.sel { border: 3px solid var(--cyan) }
+.tr-friend small { color: var(--muted); font-weight: 800 }
+.tr-items { display: grid; grid-template-columns: repeat(auto-fill, 52px); grid-auto-rows: 52px; gap: 6px; align-content: start; overflow-y: auto; overscroll-behavior: contain; min-height: 0 }
+.tr-item { width: 52px; height: 52px; padding: 0; display: grid; place-items: center; background: var(--card); border: 3px solid var(--rc, var(--line)); border-radius: 10px; cursor: pointer }
+.tr-item.sel { outline: 3px solid var(--cyan); outline-offset: 2px }
+.tr-empty { grid-column: 1 / -1; margin: 0; font-size: 40px; opacity: .5; display: flex; gap: 6px; align-items: center }
+.tr-send { justify-self: end; min-width: 120px; min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--orange); border: 3px solid #ffd29a; border-radius: 14px; color: #1b0f00; font: 800 24px/1 var(--font); cursor: pointer; padding: 4px 14px }
+.tr-send:disabled { opacity: .35 }
+
+/* Khung 2 */
+.tr-price { display: grid; grid-template-columns: 150px minmax(0, 1fr) 120px; gap: 8px; align-items: stretch }
+.tr-left { display: flex; flex-direction: column; gap: 4px; justify-content: space-between; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 6px; align-items: center; min-height: 0 }
+.tr-card { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center }
+.tr-card-ico { display: grid; place-items: center; border: 3px solid var(--rc, var(--line)); border-radius: 12px; padding: 4px }
+.tr-card-name { font-size: 13px; display: flex; align-items: center; gap: 3px }
+.tr-card-stat { color: var(--muted); font-weight: 800 }
+.tr-shop { color: var(--muted); display: inline-flex; align-items: center; gap: 4px }
+.tr-tiers { display: flex; flex-direction: column; gap: 6px; min-height: 0 }
+.tr-tier { flex: 1; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px; background: var(--card); border: 2px solid var(--line); border-radius: 14px; color: var(--gold); font: 800 28px/1 var(--font); cursor: pointer }
+.tr-tier.sel { border: 3px solid var(--cyan) }
+.tr-shopmark { font-size: 14px; color: var(--muted) }
+.tr-price .tr-send { align-self: stretch; flex-direction: column; justify-self: stretch; min-width: 0 }
+
+/* Khung 3 */
+.tr-invite, .tr-confirm, .tr-wait, .tr-count { align-items: center; justify-content: center; display: flex; flex-direction: column; gap: 10px }
+.tr-offer, .tr-row { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border: 3px solid var(--cyan); border-radius: 16px; background: #1c2045 }
+.tr-row { border-color: transparent; background: none }
+.tr-arrow { font-size: 28px; color: var(--muted) }
+.tr-offer-item { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; border: 3px solid var(--rc, var(--line)); border-radius: 12px; padding: 4px }
+.tr-offer-item small { font-weight: 800; color: var(--muted) }
+.tr-up { color: var(--lime); font-style: normal }
+.tr-price-tag { display: inline-flex; flex-direction: column; align-items: center; color: var(--gold); font-size: 28px }
+.tr-mygold { margin: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--gold); font-size: 18px }
+.tr-ok { color: var(--lime) }
+.tr-no { color: var(--orange) }
+.tr-actions { display: flex; gap: 16px }
+.tr-yn { min-width: 150px; min-height: 64px; border-radius: 16px; border: 3px solid var(--line); background: var(--card); color: var(--text); font: 800 34px/1 var(--font); cursor: pointer; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px }
+.tr-yn.yes { background: var(--lime); border-color: #d7ffa0; color: #10230a }
+.tr-yn:disabled { opacity: .35 }
+.tr-yn.wide { min-width: 160px; min-height: 60px }
+.tr-yn.orange { border-color: var(--orange) }
+
+/* Khung 4: ⚠ + giữ nút */
+.tr-warn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; background: color-mix(in srgb, var(--gold) 15%, var(--bg)); border: 3px solid var(--gold); border-radius: 12px; font-size: 24px }
+.tr-warn b { color: var(--gold); font-size: 36px }
+.tr-who { position: relative; display: inline-flex }
+.tr-badge { position: absolute; right: -6px; top: -6px; width: 26px; height: 26px; border-radius: 50%; background: var(--lime); color: #10230a; display: grid; place-items: center; font: 800 16px/1 var(--font); font-style: normal }
+.tr-yn.hold { --hold: 0; overflow: visible; touch-action: none; -webkit-touch-callout: none }
+.tr-yn.hold::after { content: ''; position: absolute; inset: -7px; border-radius: 20px; padding: 4px; background: conic-gradient(var(--gold) calc(var(--hold) * 360deg), transparent 0); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none }
+.tr-holdhint { position: absolute; top: -22px; left: 0; right: 0; text-align: center; font-size: 12px; color: var(--gold); font-weight: 700 }
+
+/* Khung 5 */
+.tr-count { flex-direction: row; gap: 10px; flex-wrap: wrap }
+.tr-count > .tr-yn { flex-basis: 100% ; max-width: 160px }
+.tr-ring { position: relative; width: 150px; height: 150px; display: grid; place-items: center }
+.tr-ring svg { position: absolute; inset: 0 }
+.tr-secs { font-size: 44px; color: var(--text); position: relative }
+.tr-mini { position: absolute; bottom: 22px; display: inline-flex; gap: 2px }
+
+/* Chờ */
+.tr-wait { flex-direction: row; flex-wrap: wrap; gap: 14px }
+.tr-spin { font-size: 36px; animation: tr-spin 1.2s ease-in-out infinite }
+.tr-big { font-size: 28px; color: var(--gold) }
+.tr-wait > .tr-yn { flex-basis: 100%; max-width: 160px }
+
+/* Khung 6 */
+.tr-result { margin: auto; width: min(320px, 100%); min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #1c2045; border: 3px solid var(--gold); border-radius: 16px; color: var(--text); font: 800 18px/1.1 var(--font); cursor: pointer }
+.tr-result.ok { border-color: var(--lime) }
+.tr-result.no, .tr-result.net { border-color: var(--line) }
+.tr-result-ico { font-size: 54px }
+.tr-result.ok .tr-result-ico { color: var(--lime) }
+.tr-result.fx .tr-result-ico { animation: tr-pop .3s ease-out }
+.tr-rm .tr-spin, .tr-rm .tr-result-ico { animation: none }
+
+/* Nút Đổi ở ô bạn trong sảnh */
+.lb-trade { margin-left: auto; width: 44px; height: 44px; min-width: 44px; padding: 0; border-radius: 12px; border: 2px solid var(--cyan); background: #1f4d66; display: inline-grid; place-items: center; cursor: pointer }
+.lb-trade:disabled { opacity: .35; border-color: var(--line); background: var(--card) }
+/* T-02: theo cả cài đặt hệ thống (không chỉ lớp .tr-rm) */
+@media (prefers-reduced-motion: reduce) { .tr-spin, .tr-result.fx .tr-result-ico { animation: none } }

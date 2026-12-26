@@ -21,6 +21,33 @@ export const AutoSellPolicy = z.object({
 export type AutoSellPolicy = z.infer<typeof AutoSellPolicy>;
 export const DEFAULT_AUTOSELL: AutoSellPolicy = { enabled: false, rarities: ['common'] };
 
+/** Đồ trên dây (đổi đồ PD-477): id mẫu, độ hiếm, cấp, dòng chỉ số đã quay (cơ bản trước, phụ sau), sao (1 = viền lấp lánh). Không id bản lưu. */
+export const TradeItemWire = z.object({
+  id: z.string().min(1).max(40),
+  rarity: z.string().max(16),
+  lv: z.number().int().min(1).max(999),
+  lines: z.array(z.object({ s: z.string().max(24), v: z.number().finite() })).max(8),
+  star: z.number().int().min(0).max(9).optional(),
+});
+export type TradeItemWire = z.infer<typeof TradeItemWire>;
+
+/** Một giao dịch đổi đồ đang giữ/đã xong/đã huỷ trong bản lưu của bé (T1, INTERNET-PLAY §4.3). */
+export const TradeRecord = z.object({
+  state: z.enum(['prep', 'done', 'void']),
+  /** Phần mình đưa: món (id bản lưu của mình, đang GIỮ) + vàng (đã chuyển sang escrowGold). */
+  give: z.object({ itemIds: z.array(z.string()).max(3), gold: z.number().int().min(0) }),
+  /** Phần mình nhận: món dạng dây (chưa thành bản ghi) + vàng. */
+  get: z.object({ items: z.array(TradeItemWire).max(3), gold: z.number().int().min(0) }),
+  /** Chỗ tạm của bạn kia (chuỗi do app đặt; để hỏi `tAsk` khi nối lại). */
+  peer: z.string().max(40),
+  at: z.number(),
+  /** Chỉ bên đưa vàng (commit TRƯỚC, BUG-041-08) mới tự hoàn khi quá 24 giờ; vắng (save cũ / bên sau) = giữ chờ gặp lại bạn, không hoàn mù. */
+  canExpire: z.boolean().optional(),
+  /** Id món mới đã nhận khi `done` (để gửi lại lệnh trả đúng kết quả). */
+  got: z.array(z.string()).optional(),
+});
+export type TradeRecord = z.infer<typeof TradeRecord>;
+
 export const CharacterRecord = z.object({
   id: z.string(),
   name: z.string().min(1).max(24),
@@ -55,10 +82,14 @@ export const CharacterRecord = z.object({
   eliteKills: z.record(z.string(), z.number().int().min(0)).optional(),
   /** Điểm chiến công theo pet (đợt 3A) → chặng "ánh sáng" 0–3. Vắng = 0 (save cũ). */
   petDeeds: z.record(z.string(), z.number().int().min(0)).optional(),
+  /** Giao dịch đổi đồ gần nhất (≤ 20, theo id giao dịch). Vắng = rỗng (save cũ hợp lệ). */
+  trades: z.record(z.string(), TradeRecord).optional(),
+  /** Vàng đang giữ cho giao dịch `prep` (đã trừ khỏi `gold`). Vắng = 0. */
+  escrowGold: z.number().int().min(0).optional(),
 });
 export type CharacterRecord = z.infer<typeof CharacterRecord>;
 
-export const ItemSource = z.enum(['DROP', 'SHOP', 'CRAFT', 'QUEST', 'STARTER', 'BUYBACK']);
+export const ItemSource = z.enum(['DROP', 'SHOP', 'CRAFT', 'QUEST', 'STARTER', 'BUYBACK', 'TRADE']);
 export type ItemSource = z.infer<typeof ItemSource>;
 
 export const StatLine = z.object({ stat: z.string(), value: z.number() });

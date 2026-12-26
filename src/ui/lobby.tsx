@@ -3,17 +3,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
-import { defaultLanUrl, LanSession, type SavedSeat } from '@/net/session';
-import type { HeroProfile, RoomCard, SeatSummary, StartInfo } from '@/net/protocol';
+import { defaultLanUrl, LanSession, LAST_KIND_KEY, netChoices, probeLanPing, type Endpoint, type RelayKind, type SavedSeat } from '@/net/session';
+import { CODE_LEN, CODE_LEN_INTERNET, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
 import { baseOf, buildSummary } from '@/party/summary';
-import type { Member, RoomError } from '@/net/room';
+import { regionOf, type Member, type RoomError } from '@/net/room';
 import { useKeyboardNav, useStore } from './hooks';
+import { speech } from '@/app/speech';
+import { NetChooser, ModeChip, SwitchButton, KIND_ICON } from './lobbyNet';
+import { useAutoRead, useSpeech } from './readAloud';
 import { TeamCardView } from './teamCard';
 import { teamCard } from '@/party/teamCard';
 import { Icon } from './icons';
 import { PartyGuide, partyGuideSeen } from './partyGuide';
+import { useTrade } from './trade';
 import './lobby.css';
+import './lobbyNet.css';
 
 const HIDE_KEY = 'mca.lan.hidename';
 const readHide = () => {
@@ -25,7 +30,7 @@ const readHide = () => {
 };
 
 const ERR_TEXT: Record<RoomError, string> = {
-  full: '🚫 Đầy rồi',
+  full: '🚫👥',
   nocode: '🔎 Không thấy phòng',
   started: '🚫 Đã bắt đầu',
   busy: '⏳ Máy chủ bận',
@@ -35,7 +40,10 @@ const ERR_TEXT: Record<RoomError, string> = {
   connect: '📡 Không nối được',
   grace: '📡 Mất kết nối',
   ver: '🔄 Cần cập nhật',
+  wait: '⏳',
 };
+
+const codeLen = (kind: RelayKind) => (kind === 'internet' ? CODE_LEN_INTERNET : CODE_LEN);
 
 function profileOf(c: CharacterRecord, hide: boolean): HeroProfile {
   return { cls: c.classId, g: c.gender === 'female' ? 'f' : 'm', ...(hide ? {} : { n: c.name.slice(0, 12) }), lv: Math.max(1, Math.min(999, c.level)) };
@@ -45,10 +53,10 @@ function Portrait({ cls, g, size = 40 }: { cls: string; g: 'm' | 'f'; size?: num
   return <Icon atlas="icons_portraits" frame={`${cls}_${g === 'f' ? 'female' : 'male'}`} size={size} />;
 }
 
-function Digits({ code, big }: { code: string; big?: boolean }) {
+function Digits({ code, big, len = CODE_LEN }: { code: string; big?: boolean; len?: number }) {
   return (
-    <span class={`lb-digits${big ? ' big' : ''}`} data-testid={big ? 'lobby-code' : undefined} aria-label={`Mã ${code.split('').join(' ')}`}>
-      {code.padEnd(4, '·').split('').map((d, i) => (
+    <span class={`lb-digits${big ? ' big' : ''}${len > CODE_LEN ? ' six' : ''}`} data-testid={big ? 'lobby-code' : undefined} aria-label={`Mã ${code.split('').join(' ')}`}>
+      {code.padEnd(len, '·').split('').map((d, i) => (
         <i key={i}>{d}</i>
       ))}
     </span>
@@ -85,6 +93,8 @@ function ConnBadge({ s }: { s: LanSession }) {
 }
 
 const PAGE = 6;
+const OFFLINE_SPEECH = 'Chưa nối được máy chủ. Nhờ bố mẹ bật máy chủ trong nhà nhé!';
+const OFFLINE_NET_SPEECH = 'Chưa nối được Internet. Bấm thử lại, hoặc đổi cách chơi nhé!';
 
 function RoomGrid({ rooms, onJoin }: { rooms: RoomCard[]; onJoin: (code: string) => void }) {
   const [page, setPage] = useState(0);
@@ -94,8 +104,9 @@ function RoomGrid({ rooms, onJoin }: { rooms: RoomCard[]; onJoin: (code: string)
   return (
     <div class="lb-rooms">
       {rooms.length === 0 ? (
-        <div class="lb-empty" data-testid="rooms-empty">
-          🏠 ❔
+        <div class="lb-empty home" data-testid="rooms-empty" role="img" aria-label="Chưa có phòng. Bấm Tạo phòng">
+          <span class="pt">💻 ➜ 📱📱</span>
+          <span class="arrow blink">⬅</span>
         </div>
       ) : (
         <div class="lb-grid">
@@ -129,16 +140,17 @@ function RoomGrid({ rooms, onJoin }: { rooms: RoomCard[]; onJoin: (code: string)
   );
 }
 
-function Keypad({ onJoin, onCancel }: { onJoin: (code: string) => void; onCancel: () => void }) {
-  const [code, setCode] = useState('');
-  const press = (d: string) => setCode((c) => (c.length < 4 ? c + d : c));
+function Keypad({ code, setCode, onJoin, onCancel, len, secs }: { code: string; setCode: (f: (c: string) => string) => void; onJoin: (code: string) => void; onCancel: () => void; len: number; secs: number }) {
+  const locked = secs > 0;
+  const press = (d: string) => setCode((c) => (c.length < len ? c + d : c));
   return (
     <div class="lb-keypad-wrap" data-testid="keypad">
       <div class="lb-keypad-left">
-        <Digits code={code} big />
+        <Digits code={code} big len={len} />
         <button data-nav class="lb-btn small" data-testid="key-cancel" onClick={onCancel} aria-label="Hủy">
           ⬅
         </button>
+        {locked && <p class="lb-note">Sai mã nhiều lần: chờ một chút</p>}
       </div>
       <div class="lb-keypad">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
@@ -152,15 +164,33 @@ function Keypad({ onJoin, onCancel }: { onJoin: (code: string) => void; onCancel
         <button data-nav class="lb-key" data-testid="key-0" onClick={() => press('0')}>
           0
         </button>
-        <button data-nav class="lb-key ok" data-testid="key-ok" disabled={code.length < 4} onClick={() => onJoin(code)} aria-label="Vào">
+        <button data-nav class="lb-key ok" data-testid="key-ok" disabled={code.length < len || locked} onClick={() => onJoin(code)} aria-label="Vào">
           ✅
         </button>
+        {locked && (
+          <div class="lb-lock" data-testid="lobby-wait" role="status" aria-label={`Chờ ${secs} giây`}>
+            <span>
+              <i>⏳</i>
+              <b data-testid="lobby-wait-secs">{secs}</b>
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-function MemberRow({ m, s, started }: { m: Member | undefined; s: LanSession; started: boolean }) {
+function MapBadge({ app, r, seat }: { app: App; r: string | null; seat: number }) {
+  if (!r) return null;
+  const reg = app.content.regions.find((x) => x.id === r);
+  return (
+    <span class="lb-map" data-testid={`member-map-${seat}`} data-region={r} style={{ borderColor: reg?.gateColor }} title={reg?.name} aria-label={reg?.name ?? r}>
+      🗺
+    </span>
+  );
+}
+
+function MemberRow({ m, s, started, app, onTrade }: { m: Member | undefined; s: LanSession; started: boolean; app: App; onTrade?: (seat: number) => void }) {
   if (!m)
     return (
       <div class="lb-member empty">
@@ -169,16 +199,51 @@ function MemberRow({ m, s, started }: { m: Member | undefined; s: LanSession; st
     );
   const room = s.room;
   const isHost = m.seat === room.host;
-  const status = m.away ? '📡' : started ? '🟢' : isHost ? '👑' : m.ready ? '✅' : '⏳';
+  const inGame = room.waiting && room.party.includes(m.seat);
+  const status = m.away ? '📡' : started || inGame ? '🟢' : isHost ? '👑' : m.ready ? '✅' : '⏳';
+  const mine = regionOf(room, m.seat);
+  const split = !isHost && !started && !!mine && mine !== regionOf(room, room.host);
   return (
     <div class={`lb-member${m.away ? ' away' : ''}${m.seat === room.me ? ' me' : ''}`} data-testid={`member-${m.seat}`} data-away={m.away ? '1' : '0'} data-ready={m.ready || isHost ? '1' : '0'}>
       {m.hero ? <Portrait cls={m.hero.cls} g={m.hero.g} size={40} /> : <span class="lb-unknown">👤</span>}
       <b class="lb-name">{m.hero ? (m.hero.n ?? '🙈') : '…'}</b>
       {m.seat === room.me && <span class="lb-you">⭐</span>}
+      {!started && <MapBadge app={app} r={mine} seat={m.seat} />}
+      {split && (
+        <span class="lb-split" data-testid={`member-split-${m.seat}`} role="img" aria-label="Khác bản đồ với chủ phòng">
+          🔀
+        </span>
+      )}
       <span class="lb-status" data-testid={`member-status-${m.seat}`}>
         {status}
       </span>
+      {onTrade && m.seat !== room.me && !m.away && m.hero && (
+        <button class="lb-trade" data-nav data-testid={`trade-open-${m.seat}`} aria-label={`Đổi đồ với ${m.hero.n ?? 'bạn'}`} disabled={!!room.count || room.waiting} onClick={() => onTrade(m.seat)}>
+          <TradeIcon />
+        </button>
+      )}
     </div>
+  );
+}
+
+function TradeIcon() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M4 10h20m0 0-5-5m5 5-5 5" fill="none" stroke="#2de2ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M28 22H8m0 0 5-5m-5 5 5 5" fill="none" stroke="#ff7a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="16" cy="16" r="4.5" fill="#ffd23f" />
+    </svg>
+  );
+}
+
+/** 🔊 đọc mã cho bạn ở xa (bé đọc qua điện thoại). Ẩn khi máy không có giọng đọc. */
+function ReadCode({ code }: { code: string }) {
+  const sp = useSpeech();
+  if (sp.status === 'unsupported') return null;
+  return (
+    <button data-nav class="lb-btn icon lb-readcode" data-testid="lobby-read-code" aria-label="Đọc mã phòng" onClick={() => speech.speak(`Mã phòng ${code.split('').join(', ')}`)}>
+      🔊
+    </button>
   );
 }
 
@@ -186,18 +251,118 @@ function savedPreview(sv: SavedSeat) {
   return sv.roster.map((r) => <Portrait key={r.seat} cls={r.cls} g={r.g} size={28} />);
 }
 
-export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () => void; initialRegion?: string }) {
+interface LobbyProps {
+  app: App;
+  onClose: () => void;
+  initialRegion?: string;
+  onBackToMaze?: () => void;
+}
+
+const readLast = (): RelayKind | null => {
+  try {
+    const v = localStorage.getItem(LAST_KIND_KEY);
+    return v === 'lan' || v === 'internet' ? v : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Chơi cùng (DES-NET-01): luôn hiện màn chọn "Ở nhà" / "Qua Internet" (A) trước sảnh, cách không dùng được thì mờ kèm lý do.
+ * Chỉ khi App đang giữ phiên sảnh sau ván chung thì vào thẳng sảnh đó. ⇄ ở sảnh quay về (A).
+ */
+export function Lobby(props: LobbyProps) {
+  // `?norelay` (chỉ bản dev): giả lập bản build không có máy chủ Internet (e2e NET-7, trạng thái nobuild).
+  const relayUrl = import.meta.env.DEV && new URLSearchParams(location.search).has('norelay') ? '' : import.meta.env.VITE_RELAY_URL;
+  // Công tắc phụ huynh "Chơi qua Internet" (REL-04, mặc định BẬT): tắt thì thẻ Internet mờ 🔒👪.
+  const internetOn = useStore(props.app.store, (st) => st.settings.internetPlay);
+  const manual = !!new URLSearchParams(location.search).get('lan'); // thử tay `?lan=host:port`: coi như có máy chủ nhà
+  const [ping, setPing] = useState<boolean | null>(manual ? true : null);
+  const [online, setOnline] = useState(() => navigator.onLine !== false);
+  const [gen, setGen] = useState(0);
+  // Phiên giữ lại sau ván chung (App.lobbySess là private; chỉ đọc loại đường nối để vào thẳng sảnh đó).
+  const [step, setStep] = useState<'choose' | RelayKind>(() => (props.app['lobbySess']?.kind as RelayKind | undefined) ?? 'choose');
+  useEffect(() => {
+    if (manual) return;
+    let live = true;
+    setPing(null);
+    void probeLanPing((u) => fetch(u)).then((ok) => live && setPing(ok));
+    return () => {
+      live = false;
+    };
+  }, [gen]);
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    addEventListener('online', on);
+    addEventListener('offline', off);
+    return () => {
+      removeEventListener('online', on);
+      removeEventListener('offline', off);
+    };
+  }, []);
+  const choices = netChoices({ loc: location, relayUrl, internetOn, lanPing: ping === true, online });
+  const pick = (k: RelayKind) => {
+    try {
+      localStorage.setItem(LAST_KIND_KEY, k);
+    } catch {
+      /* bỏ qua */
+    }
+    setStep(k);
+  };
+  if (step === 'choose')
+    return (
+      <NetChooser
+        app={props.app}
+        choices={choices}
+        probing={ping === null}
+        last={readLast()}
+        saved={!!props.onBackToMaze}
+        onPick={pick}
+        onClose={props.onClose}
+        {...(props.onBackToMaze ? { onBackToMaze: props.onBackToMaze } : {})}
+        onRetry={() => {
+          setOnline(navigator.onLine !== false);
+          setGen((n) => n + 1);
+        }}
+      />
+    );
+  const other = choices.find((c) => c.kind !== step)!;
+  const mine = choices.find((c) => c.kind === step)!;
+  const ep: Endpoint = { kind: step, url: mine.kind === 'lan' ? defaultLanUrl(location) : mine.url };
+  return <LobbyBody key={step} {...props} endpoint={ep} otherOk={other.state === 'ok' && !(other.kind === 'lan' && ping === null)} onSwitch={() => setStep('choose')} />;
+}
+
+function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherOk, onSwitch }: LobbyProps & { endpoint: Endpoint; otherOk: boolean; onSwitch: () => void }) {
   const characters = useStore(app.store, (s) => s.characters);
   const mine = useMemo(() => [...characters].sort((a, b) => b.updatedAt - a.updatedAt), [characters]);
   const [charId, setCharId] = useState(mine[0]?.id ?? '');
   const [hide, setHide] = useState(readHide);
   const [, force] = useState(0);
   const [keypad, setKeypad] = useState(false);
+  const [code, setCode] = useState('');
+  const lastCode = useRef('');
+  const joinRef = useRef<unknown>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const showErr = (e: RoomError) => {
+    setKeypad(false);
+    setCode('');
+    setToast(e);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2500);
+  };
   const [toast, setToast] = useState<RoomError | null>(null);
   const [sum, setSum] = useState<SeatSummary | undefined>();
   const [region, setRegion] = useState(initialRegion ?? 'forest');
   const [guide, setGuide] = useState(() => !partyGuideSeen());
   const [team, setTeam] = useState(false);
+  // BUG-041-03: mở từ Tạm dừng → ván đã lưu, hiện 💾✓ 2 s ở thanh đầu (DES-BAG-01 §3.1).
+  const [savedTick, setSavedTick] = useState(!!onBackToMaze);
+  useEffect(() => {
+    if (!savedTick) return;
+    const t = setTimeout(() => setSavedTick(false), 2000);
+    return () => clearTimeout(t);
+  }, []);
   /** Đã giao phiên cho ván chơi (App giữ kết nối): rời sảnh không được ngắt nó. */
   const handedOff = useRef(false);
   const sref = useRef<LanSession | null>(null);
@@ -211,13 +376,28 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
     } catch {
       storage = undefined;
     }
-    sref.current = new LanSession({ url: defaultLanUrl(location), WebSocketCtor: WebSocket as never, hero, storage });
+    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage });
   }
   const s = sref.current;
+  const tradeOn = useStore(app.store, (st) => st.settings.tradeOn);
+  const len = codeLen(endpoint.kind);
 
+  // Không nối được máy chủ (PD-474): sau 3 lần hỏng LanConnection dừng (state 'idle' sau khi đã thử) → báo rõ, không quay mãi.
+  const tried = useRef(false);
+  if (s.connState !== 'idle') tried.current = true;
+  const offline = tried.current && s.connState === 'idle' && (s.room.phase === 'idle' || s.room.phase === 'connecting');
+  useAutoRead(app, offline ? (endpoint.kind === 'lan' ? OFFLINE_SPEECH : OFFLINE_NET_SPEECH) : '');
   useEffect(() => {
-    const off = s.subscribe(() => force((n) => n + 1));
-    s.browse();
+    const off = s.subscribe(() => {
+      // BUG-041-05: cùng một lỗi lặp lại (gõ sai mã lần 2+) không đổi `room.error` nên effect bên dưới không chạy → bắt phản hồi của lần vào phòng vừa gửi.
+      const j = joinRef.current;
+      if (j && s.room !== j && s.room.error && s.room.error !== 'wait') {
+        joinRef.current = null;
+        showErr(s.room.error);
+      }
+      force((n) => n + 1);
+    });
+    if (s.room.phase !== 'lobby') s.browse(); // phiên giữ lại sau ván chung đã ở trong phòng
     return () => {
       off();
       if (!handedOff.current) s.conn.stop();
@@ -238,6 +418,37 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
   useEffect(() => {
     s.setHero(hero, sum);
   }, [hero.cls, hero.g, hero.n, hero.lv, sum]);
+  // Thử nghiệm: `?nocount` tắt đếm tự động (test cũ bấm 🚀 thủ công).
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has('nocount')) s.setAutoCount(false);
+  }, []);
+  // Bản đồ của mình: gửi cho cả phòng (cùng bản đồ với chủ phòng là vào chơi chung).
+  useEffect(() => {
+    s.setPick(region);
+  }, [region]);
+  // Host: dựng thông tin ván cho nhóm (màn + hạt giống + chỗ). Chưa có tóm tắt nhân vật thì không dựng (nhóm cũng chưa tính bạn đó).
+  const hostRef = useRef({ char, sum });
+  hostRef.current = { char, sum };
+  useEffect(() => {
+    s.setStarter((party, r): StartInfo | null => {
+      const { char: c, sum: me } = hostRef.current;
+      const members = s.room.members.filter((m) => party.includes(m.seat)).sort((a, b) => a.seat - b.seat);
+      if (!c || !me || members.some((m) => !m.sum)) return null;
+      return {
+        level: app.newMazeId(r),
+        lv: Math.max(1, Math.min(999, c.level)),
+        seed: Array.from({ length: 12 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''),
+        seats: members.map((m) => baseOf(m.sum!)),
+      };
+    });
+  }, []);
+  // Đồng hồ cho ⏳ khoá đoán mã và đếm 3-2-1 (vẽ lại mỗi 0,25 s khi cần).
+  const ticking = s.waitSecs() > 0 || !!s.room.count;
+  useEffect(() => {
+    if (!ticking) return;
+    const t = setInterval(() => force((n) => n + 1), 250);
+    return () => clearInterval(t);
+  }, [ticking]);
   // Phòng đã bắt đầu (host bấm 🚀 hoặc nối lại giữa ván): giao phiên cho App rồi vào màn.
   const launched = useRef(false);
   useEffect(() => {
@@ -252,13 +463,25 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
   const err = s.room.error;
   useEffect(() => {
     if (!err) return;
-    setToast(err);
+    if (err === 'wait') {
+      // Khoá đoán mã (PM-3): bàn phím mở lại với mã đã gõ, phủ mờ + ⏳ số giây (DES-NET-01 khung 7).
+      if (lastCode.current) {
+        setCode(lastCode.current);
+        setKeypad(true);
+        lastCode.current = '';
+      }
+      return;
+    }
     setKeypad(false);
+    setCode('');
+    setToast(err);
     const t = setTimeout(() => setToast(null), 2500);
     return () => clearTimeout(t);
   }, [err, s.room.rooms, s.room.phase]);
 
   const room = s.room;
+  const waitSecs = s.waitSecs();
+  const countLeft = room.count && room.count.party.includes(room.me) && room.phase === 'lobby' ? Math.max(1, Math.min(3, Math.ceil((room.count.at - s.relayNow()) / 1000))) : 0;
   const toggleHide = () => {
     const v = !hide;
     setHide(v);
@@ -275,23 +498,21 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
       onClose();
     }
   };
+  /** ⇄ Đổi cách: rời phòng (nếu đang ở) rồi về màn chọn (A). */
+  const switchWay = () => {
+    s.leave();
+    onSwitch();
+  };
   const regions = char ? app.content.regions.filter((r) => r.levelRange && (r.id === 'forest' || char.unlockedRegions.includes(r.id))) : [];
-  /** Host: chọn màn (cùng một mê cung cho cả đội) + hạt giống, rồi báo cả phòng bắt đầu. */
-  const startParty = async () => {
-    if (!char || !sum || !s.canStart) return;
-    const members = [...s.room.members].sort((a, b) => a.seat - b.seat);
-    if (members.some((m) => !m.sum)) return setToast('bad');
-    const info: StartInfo = {
-      level: app.newMazeId(region),
-      lv: Math.max(1, Math.min(999, char.level)),
-      seed: Array.from({ length: 12 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''),
-      seats: members.map((m) => baseOf(m.sum!)),
-    };
-    s.start(info);
+  /** Host bấm 🚀: vào ván ngay với nhóm hiện tại (bỏ đếm 3-2-1). */
+  const startParty = () => {
+    if (!s.canStart || !s.start()) setToast('bad');
   };
   const saved = room.phase === 'browsing' ? s.saved() : null;
   const me = room.members.find((m) => m.seat === room.me);
   const started = room.phase === 'started';
+  // Đổi đồ (PD-477): engine chỉ sống ở pha sảnh; nút Đổi ẩn khi chơi một mình hoặc công tắc phụ huynh tắt.
+  const trade = useTrade({ app, s, charId: char?.id, active: room.phase === 'lobby' && !room.waiting });
   const inRoom = room.phase === 'lobby' || started;
   const partyMembers = started ? room.members.filter((m) => room.party.includes(m.seat)) : room.members;
 
@@ -330,10 +551,13 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
         <button data-nav class="lb-btn icon" data-testid="lobby-leave" onClick={leave} aria-label="Rời">
           ⬅
         </button>
+        {savedTick && <span class="lb-saved" data-testid="lobby-saved" role="img" aria-label="Đã lưu">💾✓</span>}
         <ConnBadge s={s} />
-        {inRoom && room.code && (
+        <ModeChip kind={endpoint.kind} />
+        <SwitchButton hold={room.phase === 'lobby' && room.members.length > 1} onSwitch={switchWay} />
+        {started && room.code && (
           <span class="lb-topcode">
-            🔑 <Digits code={room.code} />
+            🔑 <Digits code={room.code} len={len} />
           </span>
         )}
         <span class="grow" />
@@ -358,14 +582,21 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
           🙈
         </button>
       </div>
+      <div class={`lb-stripe ${endpoint.kind}`} data-testid="lobby-stripe" aria-hidden="true" />
 
+      {trade.node}
       {guide && <PartyGuide onClose={() => setGuide(false)} />}
       {team && inRoom && (
         <TeamCardView data={teamCard(partyMembers.slice().sort((a, b) => a.seat - b.seat).map((m) => m.hero))} stats={false} onClose={() => setTeam(false)} />
       )}
 
+      {waitSecs > 0 && room.phase === 'browsing' && !keypad && (
+        <div class="lb-toast lb-wait" data-testid="lobby-wait" role="status" aria-label={`Chờ ${waitSecs} giây`}>
+          ⏳ <b data-testid="lobby-wait-secs">{waitSecs}</b>
+        </div>
+      )}
       {toast && (
-        <div class="lb-toast" data-testid="lobby-error" role="status">
+        <div class="lb-toast" data-testid="lobby-error" role="status" aria-label={toast === 'full' ? 'Phòng đầy' : undefined}>
           {ERR_TEXT[toast]}
         </div>
       )}
@@ -374,13 +605,31 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
         <div class="lb-center" data-testid="lobby-closed">
           <div class="lb-big">{room.closeReason === 'other' ? '📱↔📱' : '😴'}</div>
           <div class="lb-msg">{room.closeReason === 'other' ? 'Đã vào từ máy khác' : room.closeReason === 'host' ? 'Đội nghỉ rồi' : 'Mất kết nối'}</div>
-          <button data-nav data-autofocus class="lb-btn big" data-testid="lobby-closed-ok" onClick={() => s.leave(true)}>
+          <button data-nav data-autofocus class="lb-btn big" data-testid="lobby-closed-ok" onClick={switchWay} aria-label="Xong">
             ✔
           </button>
         </div>
       )}
 
-      {(room.phase === 'connecting' || (room.phase === 'idle' && !toast)) && (
+      {offline && (
+        <div class="lb-center lb-offline" data-testid="lobby-offline" role="status" aria-label={endpoint.kind === 'lan' ? 'Chưa nối được máy chủ. Nhờ bố mẹ bật máy chủ trong nhà.' : 'Chưa nối được Internet.'}>
+          <div class="lb-big" aria-hidden="true">📶✖ {KIND_ICON[endpoint.kind]}</div>
+          <div class="nc-retry">
+            <button data-nav data-autofocus class="lb-btn nc-act" data-testid="lobby-retry" aria-label="Thử lại" onClick={() => s.browse()}>
+              🔄
+            </button>
+            <SwitchButton hold={false} big testid="lobby-offline-switch" disabled={!otherOk} onSwitch={switchWay}>
+              ⇄ {KIND_ICON[endpoint.kind === 'lan' ? 'internet' : 'lan']}
+            </SwitchButton>
+            {onBackToMaze && (
+              <button data-nav class="lb-btn nc-act" data-testid="lobby-back-maze" aria-label="Quay lại mê cung" onClick={onBackToMaze}>
+                ◀ 🗺️
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      {!offline && (room.phase === 'connecting' || (room.phase === 'idle' && !toast)) && (
         <div class="lb-center">
           <div class="lb-big">{s.connState === 'reconnecting' || s.connState === 'idle' ? '📡 ✖' : '⏳'}</div>
           {s.connState !== 'connecting' && (
@@ -400,7 +649,7 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
             <span class="lb-hosthint" data-testid="lobby-host-hint" role="note" aria-label="Máy cắm sạc, ổn định nên làm chủ phòng">
               🖥📱 🔌
             </span>
-            <button data-nav class="lb-btn big" data-testid="lobby-enter-code" onClick={() => setKeypad(true)}>
+            <button data-nav class="lb-btn big" data-testid="lobby-enter-code" disabled={waitSecs > 0} onClick={() => setKeypad(true)}>
               🔑 <span>Vào phòng</span>
             </button>
             {saved && (
@@ -416,19 +665,35 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
               </div>
             )}
           </div>
-          <RoomGrid rooms={room.rooms} onJoin={(c) => s.join(c)} />
+          {endpoint.kind === 'lan' ? (
+            <RoomGrid rooms={room.rooms} onJoin={(c) => ((joinRef.current = s.room), s.join(c))} />
+          ) : (
+            <div class="lb-rooms lb-net" data-testid="lobby-internet-hint" role="note" aria-label="Nhập mã phòng của bạn bè">
+              <div class="lb-big">🌐 🔑 ➜ 📱📱</div>
+            </div>
+          )}
         </div>
       )}
 
-      {room.phase === 'browsing' && keypad && <Keypad onCancel={() => setKeypad(false)} onJoin={(c) => (setKeypad(false), s.join(c))} />}
+      {room.phase === 'browsing' && keypad && <Keypad code={code} setCode={setCode} len={len} secs={waitSecs} onCancel={() => (setKeypad(false), setCode(''))} onJoin={(c) => ((lastCode.current = c), (joinRef.current = s.room), setKeypad(false), s.join(c))} />}
 
       {inRoom && (
         <div class="lb-room">
           <div class="lb-room-left">
             {!started && (
               <>
-                <Digits code={room.code ?? ''} big />
-                <span class="lb-hint">🔑 ➜ 📱📱</span>
+                <span class="lb-codehead" aria-hidden="true">
+                  Mã phòng 🔑
+                </span>
+                <Digits code={room.code ?? ''} big len={len} />
+                {endpoint.kind === 'internet' && room.code && <ReadCode code={room.code} />}
+                {room.waiting ? (
+                  <span class="lb-hint lb-waiting" data-testid="lobby-waiting" data-region={room.playRegion ?? ''}>
+                    ⏳ <MapBadge app={app} r={room.playRegion} seat={-1} />
+                  </span>
+                ) : (
+                  <span class="lb-hint">🔑 ➜ 📱📱</span>
+                )}
               </>
             )}
             {started && (
@@ -442,29 +707,33 @@ export function Lobby({ app, onClose, initialRegion }: { app: App; onClose: () =
           </div>
           <div class="lb-members" data-testid="members">
             {[0, 1, 2].map((i) => (
-              <MemberRow key={i} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} />
+              <MemberRow app={app} key={i} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} onTrade={tradeOn && !started && room.members.length > 1 ? trade.open : undefined} />
             ))}
           </div>
         </div>
       )}
 
+      {countLeft > 0 && (
+        <div class="lb-count" data-testid="lobby-count" role="status" aria-label={`Bắt đầu sau ${countLeft}`}>
+          {countLeft}
+        </div>
+      )}
+
       {room.phase === 'lobby' && (
         <div class="lb-bottom">
-          {room.me === room.host ? (
-            <>
-              {regions.length > 1 && (
-                <span class="lb-regions" role="tablist">
-                  {regions.map((r) => (
-                    <button data-nav key={r.id} class={`lb-btn icon${region === r.id ? ' on' : ''}`} data-testid={`lobby-region-${r.id}`} style={{ borderColor: r.gateColor }} onClick={() => setRegion(r.id)} aria-label={r.name} title={r.name}>
-                      🗺
-                    </button>
-                  ))}
-                </span>
-              )}
-              <button data-nav class="lb-btn big primary" data-testid="lobby-start" data-autofocus disabled={!s.canStart || !sum} onClick={() => void startParty()}>
-                🚀 <span>Bắt đầu</span>
-              </button>
-            </>
+          {regions.length > 1 && (
+            <span class="lb-regions" role="tablist">
+              {regions.map((r) => (
+                <button data-nav key={r.id} class={`lb-btn icon${region === r.id ? ' on' : ''}`} data-testid={`lobby-region-${r.id}`} style={{ borderColor: r.gateColor }} onClick={() => setRegion(r.id)} aria-label={r.name} title={r.name}>
+                  🗺
+                </button>
+              ))}
+            </span>
+          )}
+          {room.waiting ? null : room.me === room.host ? (
+            <button data-nav class="lb-btn big primary" data-testid="lobby-start" data-autofocus disabled={!s.canStart} onClick={startParty}>
+              🚀 <span>Bắt đầu</span>
+            </button>
           ) : (
             <button data-nav class={`lb-btn big${me?.ready ? ' on' : ' primary'}`} data-testid="lobby-ready" data-autofocus aria-pressed={!!me?.ready} onClick={() => s.setReady(!me?.ready)}>
               {me?.ready ? '✅' : '⏳'} <span>{me?.ready ? 'Sẵn sàng' : 'Bấm khi sẵn sàng'}</span>

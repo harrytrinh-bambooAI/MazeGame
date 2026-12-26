@@ -2,6 +2,10 @@
 // Logic thuần + synth tiêm vào (test dùng synth giả). Quy tắc:
 //  • Chỉ dùng giọng có lang bắt đầu bằng "vi" — không có thì KHÔNG đọc bằng giọng sai ngôn ngữ (trạng thái 'no-voice').
 //  • Mỗi lần nói mới thì cancel() trước; dừng khi đóng thẻ / bỏ qua / tạm dừng / đổi màn / pagehide.
+//  • Câu có trong manifest giọng tạo sẵn (public/audio/voice, Google Chirp3 HD, tools/tts-gen.mjs) thì phát tệp (tải lười);
+//    không có tệp / offline / phát lỗi thì dự phòng giọng máy. Âm lượng theo bus giọng (`volume`).
+//  • Lỗi "ngắt sau từ đầu" (Chrome/Safari): speak() ngay sau cancel() bị cắt + utterance bị GC giữa chừng →
+//    nếu synth đang bận thì cancel rồi ĐỢI một nhịp mới speak, và giữ tham chiếu utterance đến khi đọc xong.
 //  • iOS chỉ cho nói sau một thao tác chạm: tự đọc chỉ khi đã có thao tác (`unlocked`); không bao giờ ném lỗi.
 export interface VoiceLike {
   lang: string;
@@ -21,7 +25,52 @@ export interface SynthLike {
   speak(u: UtteranceLike): void;
   cancel(): void;
   getVoices(): VoiceLike[];
+  speaking?: boolean;
+  pending?: boolean;
   addEventListener?(type: 'voiceschanged', fn: () => void): void;
+}
+
+/** Phát tệp âm thanh (HTMLAudioElement thu gọn, tiêm vào để test). */
+export interface AudioLike {
+  volume: number;
+  onended: ((e?: unknown) => void) | null;
+  onerror: ((e?: unknown) => void) | null;
+  play(): Promise<void> | void;
+  pause(): void;
+}
+
+/** Chuẩn hóa câu như lúc tạo tệp (tools/tts-gen.mjs): gộp khoảng trắng, bỏ đầu/cuối. */
+export const normalizeVoiceText = (t: string) => t.replace(/\s+/g, ' ').trim();
+
+/** Manifest giọng tạo sẵn: câu (chuẩn hóa) → tên tệp. Tải lười một lần; lỗi (offline) thì coi như không có. */
+export class VoiceFiles {
+  private map = new Map<string, string>();
+  private p: Promise<void> | null = null;
+  constructor(
+    private fetchManifest: () => Promise<{ files: Record<string, string> }>,
+    private makeAudio: (url: string) => AudioLike | null,
+    private urlOf: (file: string) => string,
+  ) {}
+  get count() {
+    return this.map.size;
+  }
+  load(): Promise<void> {
+    this.p ??= this.fetchManifest().then(
+      (m) => {
+        for (const [k, v] of Object.entries(m.files ?? {})) this.map.set(k, v);
+        this.onLoad?.();
+      },
+      () => {
+        this.p = null; // thử lại lần sau (mạng về)
+      },
+    );
+    return this.p;
+  }
+  onLoad: (() => void) | null = null;
+  audioFor(text: string): AudioLike | null {
+    const f = this.map.get(normalizeVoiceText(text));
+    return f ? this.makeAudio(this.urlOf(f)) : null;
+  }
 }
 
 export type SpeechStatus = 'unsupported' | 'no-voice' | 'ready';
@@ -61,6 +110,10 @@ export class Speech {
   private token = 0;
   private _speaking = false;
   private _text = '';
+  private audio: AudioLike | null = null;
+  private live = new Set<UtteranceLike>();
+  /** Mốc (ms) trước đó synth vừa bị cancel() lúc đang bận: chưa nên speak() mới. */
+  private coolUntil = 0;
   unlocked = false;
   /** Âm lượng giọng 0..1 (bus giọng, US-AUD-04; AudioDirector đặt theo Cài đặt). */
   volume = 1;
@@ -68,7 +121,9 @@ export class Speech {
   constructor(
     private synth: SynthLike | null,
     private make: (text: string) => UtteranceLike | null,
+    private files: VoiceFiles | null = null,
   ) {
+    if (files) files.onLoad = () => this.emit();
     this.refresh();
     try {
       this.synth?.addEventListener?.('voiceschanged', () => this.refresh());
@@ -78,7 +133,12 @@ export class Speech {
   }
 
   get status(): SpeechStatus {
+    if (this.files && this.files.count > 0) return 'ready'; // có tệp giọng tạo sẵn: không cần giọng máy
     return !this.synth ? 'unsupported' : this.voice ? 'ready' : 'no-voice';
+  }
+  /** Số utterance đang được giữ tham chiếu (test). */
+  get liveCount() {
+    return this.live.size;
   }
   get speaking() {
     return this._speaking;
@@ -102,6 +162,11 @@ export class Speech {
     }
   }
 
+  /** Tải manifest giọng tạo sẵn (lười, một lần). */
+  loadFiles(): Promise<void> {
+    return this.files?.load() ?? Promise.resolve();
+  }
+
   /** Báo đã có thao tác chạm/phím của người dùng (iOS mở khóa nói). */
   noteGesture() {
     if (!this.unlocked) {
@@ -115,46 +180,115 @@ export class Speech {
     return () => this.listeners.delete(fn);
   }
 
-  /** Nói `text` (hủy câu đang nói). Trả về true nếu đã giao cho synth. Không bao giờ ném lỗi. */
+  /** Nói `text` (hủy câu đang nói). Trả về true nếu đã giao cho tệp giọng hoặc synth. Không bao giờ ném lỗi. */
   speak(text: string): boolean {
     this.stop();
     const chunks = chunkText(text);
-    if (!this.synth || !this.voice || !chunks.length) return false;
+    if (!chunks.length) return false;
     const my = ++this.token;
-    try {
+    const file = this.tryAudio(text);
+    if (file) {
       this._text = text;
       this._speaking = true;
-      chunks.forEach((c, i) => {
-        const u = this.make(c);
-        if (!u) return;
-        u.lang = 'vi-VN';
-        u.rate = 0.9;
-        u.volume = this.volume;
-        u.voice = this.voice;
-        const done = () => {
-          if (my === this.token && i === chunks.length - 1) this.finish();
+      this.audio = file;
+      const fallback = () => {
+        if (my !== this.token) return;
+        this.audio = null;
+        if (!this.speakSynth(text, chunks, my)) this.finish();
+      };
+      try {
+        file.volume = this.volume;
+        file.onended = () => {
+          if (my === this.token) {
+            this.audio = null;
+            this.finish();
+          }
         };
-        u.onend = done;
-        u.onerror = () => {
-          if (my === this.token) this.finish();
-        };
-        this.synth!.speak(u);
-      });
+        file.onerror = fallback;
+        const r = file.play();
+        if (r && typeof (r as Promise<void>).catch === 'function') (r as Promise<void>).catch(fallback);
+      } catch {
+        fallback();
+      }
       this.emit();
       return true;
-    } catch {
-      this.finish();
-      return false;
     }
+    if (!this.synth || !this.voice) return false;
+    this._text = text;
+    this._speaking = true;
+    const ok = this.speakSynth(text, chunks, my);
+    if (!ok) this.finish();
+    else this.emit();
+    return ok;
+  }
+
+  private tryAudio(text: string): AudioLike | null {
+    try {
+      return this.files?.audioFor(text) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Giao các đoạn cho synth. Synth đang bận (vừa cancel) thì đợi một nhịp: speak() ngay sau cancel() bị Chrome/Safari cắt. */
+  private speakSynth(text: string, chunks: string[], my: number): boolean {
+    if (!this.synth || !this.voice) return false;
+    this._text = text;
+    this._speaking = true;
+    const go = (): boolean => {
+      if (my !== this.token || !this.synth) return true;
+      try {
+        chunks.forEach((c, i) => {
+          const u = this.make(c);
+          if (!u) return;
+          u.lang = 'vi-VN';
+          u.rate = 0.9;
+          u.volume = this.volume;
+          u.voice = this.voice;
+          this.live.add(u); // giữ tham chiếu: utterance bị GC thì Chrome ngừng đọc giữa chừng
+          const end = () => {
+            this.live.delete(u);
+            if (my === this.token && i === chunks.length - 1) this.finish();
+          };
+          u.onend = end;
+          u.onerror = end;
+          this.synth!.speak(u);
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const wait = this.coolUntil - Date.now();
+    if (wait > 0) {
+      setTimeout(() => {
+        if (!go() && my === this.token) this.finish();
+      }, wait);
+      return true;
+    }
+    return go();
   }
 
   /** Dừng ngay (đóng thẻ, bỏ qua, tạm dừng, đổi màn, pagehide). */
   stop() {
     this.token++;
     try {
+      const busy = !!(this.synth?.speaking || this.synth?.pending);
       this.synth?.cancel();
+      if (busy || this.coolUntil > Date.now()) this.coolUntil = Date.now() + 80;
     } catch {
       /* bỏ qua */
+    }
+    this.live.clear();
+    const a = this.audio;
+    this.audio = null;
+    if (a) {
+      a.onended = a.onerror = null;
+      try {
+        a.pause();
+      } catch {
+        /* bỏ qua */
+      }
     }
     if (this._speaking) {
       this._speaking = false;
@@ -183,17 +317,49 @@ function realSynth(): SynthLike | null {
   }
 }
 
-/** Bộ đọc dùng chung của app (synth thật; không hỗ trợ → status 'unsupported'). */
-export const speech = new Speech(realSynth(), (t) => {
-  try {
-    return new window.SpeechSynthesisUtterance(t) as unknown as UtteranceLike;
-  } catch {
-    return null;
-  }
-});
+const voiceBase = () => (typeof document !== 'undefined' ? document.baseURI : 'http://localhost/');
+function realFiles(): VoiceFiles | null {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+  return new VoiceFiles(
+    async () => {
+      const r = await fetch(new URL('audio/voice/manifest.json', voiceBase()));
+      if (!r.ok) throw new Error('manifest');
+      return (await r.json()) as { files: Record<string, string> };
+    },
+    (url) => {
+      try {
+        const a = new Audio(url);
+        a.preload = 'auto';
+        return a as unknown as AudioLike;
+      } catch {
+        return null;
+      }
+    },
+    (f) => new URL(`audio/voice/${f}`, voiceBase()).href,
+  );
+}
+
+/** Bộ đọc dùng chung của app (tệp giọng tạo sẵn nếu có, không thì synth thật; không hỗ trợ → status 'unsupported'). */
+export const speech = new Speech(
+  realSynth(),
+  (t) => {
+    try {
+      return new window.SpeechSynthesisUtterance(t) as unknown as UtteranceLike;
+    } catch {
+      return null;
+    }
+  },
+  realFiles(),
+);
 
 if (typeof window !== 'undefined') {
-  const unlock = () => speech.noteGesture();
+  // Manifest giọng (nhỏ, ngoài bộ tải trước của service worker): tải sau khi trang rảnh; thử lại ở lần chạm đầu nếu lỡ offline.
+  const loadVoices = () => void speech.loadFiles();
+  setTimeout(loadVoices, 1500);
+  const unlock = () => {
+    speech.noteGesture();
+    loadVoices();
+  };
   for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock, { passive: true, capture: true });
   const stop = () => speech.stop();
   window.addEventListener('pagehide', stop);

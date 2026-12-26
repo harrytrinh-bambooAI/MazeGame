@@ -16,8 +16,10 @@ import { EQUIP_SLOTS, isQuestItem, itemName, QUEST_ITEM_REASON, sellPrice, total
 import { shouldAutoRead, speech } from '@/app/speech';
 import { offerUsableNow, savingProgress } from '@/domain/shop/shop';
 import type { ItemRecord, OfferRecord } from '@/domain/records';
-import { useCompact, useKeyboardNav, usePhoneLand, useStore } from './hooks';
+import { useCompact, useKeyboardNav, useMedia860, usePhoneLand, useStore } from './hooks';
+import { PaperDoll } from './paperDoll';
 import { Icon, itemIconFrame, RarityBadge, stackIconFrame } from './icons';
+import { AtlasSprite } from './atlasSprite';
 import { CollectionTab } from './collection';
 import { ForgeGame, Sparkle, type ForgeItem } from './forgeGame';
 import { petStageOf } from '@/domain/album';
@@ -55,14 +57,15 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
   const workshop = c.flags[WORKSHOP_FLAG] === true;
   const petOpen = c.level >= app.content.pets.minLevel;
   // Màn nhỏ: nhãn tab ngắn (khóa = 🔒) để cả hàng tab vừa một dòng trên điện thoại ngang.
-  const tabs: { id: BaseTab; label: string; disabled?: boolean }[] = inMaze
-    ? [{ id: 'bag', label: 'Balo' }]
+  // R14-1: tab có icon trước chữ; điện thoại ngang chỉ còn icon (chữ vào aria-label), khoá = 🔒 cạnh icon.
+  const tabs: { id: BaseTab; ico: string; label: string; locked?: boolean }[] = inMaze
+    ? [{ id: 'bag', ico: '🎒', label: 'Balo' }]
     : [
-        { id: 'bag', label: 'Balo' },
-        { id: 'shop', label: 'Cửa hàng' },
-        { id: 'craft', label: workshop ? 'Xưởng' : compact ? 'Xưởng 🔒' : 'Xưởng (khóa)' },
-        { id: 'pet', label: petOpen ? 'Đồng hành' : compact ? 'Đồng hành 🔒' : `Đồng hành (cấp ${app.content.pets.minLevel})` },
-        { id: 'collection', label: compact ? 'Sưu tập' : 'Bộ sưu tập' },
+        { id: 'bag', ico: '🎒', label: 'Balo' },
+        { id: 'shop', ico: '🛒', label: 'Cửa hàng' },
+        { id: 'craft', ico: '⚒️', label: 'Xưởng', locked: !workshop },
+        { id: 'pet', ico: '🐾', label: 'Đồng hành', locked: !petOpen },
+        { id: 'collection', ico: '🏅', label: compact ? 'Sưu tập' : 'Bộ sưu tập' },
       ];
   return (
     <div class={`overlay base${compact ? ' compact' : ''}${inMaze ? ' in-maze' : ''}`} ref={ref}>
@@ -76,8 +79,18 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
           </div>
           <nav class={`tabs base-tabs${tabs.length < 2 ? ' single' : ''}`}>
             {tabs.map((t) => (
-              <button key={t.id} class={`chip ${tab === t.id ? 'selected' : ''}`} data-nav onClick={() => app.store.set({ baseTab: t.id })}>
-                {t.label}
+              <button
+                key={t.id}
+                class={`chip base-tab ${tab === t.id ? 'selected' : ''}`}
+                data-nav
+                data-testid={`base-tab-${t.id}`}
+                aria-label={t.locked ? `${t.label} (khóa)` : t.label}
+                title={t.label}
+                onClick={() => app.store.set({ baseTab: t.id })}
+              >
+                <span class="bt-ico" aria-hidden="true">{t.ico}</span>
+                {t.locked && <span class="bt-lock" aria-hidden="true">🔒</span>}
+                <span class="bt-lbl">{t.label}</span>
               </button>
             ))}
           </nav>
@@ -183,6 +196,158 @@ function StatsBlock({ app, item, compareTo }: { app: App; item: { stats: readonl
 }
 
 function BagTab({ app, inMaze }: { app: App; inMaze: boolean }) {
+  return usePhoneLand() ? <BagLand app={app} inMaze={inMaze} /> : <BagTabClassic app={app} inMaze={inMaze} />;
+}
+
+const SORTS: { id: NonNullable<EquipmentFilter['sort']>; icon: string; name: string }[] = [
+  { id: 'newest', icon: '🕒', name: 'Mới nhất' },
+  { id: 'rarity', icon: '💎', name: 'Độ hiếm' },
+  { id: 'level', icon: '🎚️', name: 'Cấp' },
+  { id: 'name', icon: '🔤', name: 'Tên' },
+];
+
+/** Điện thoại ngang: búp bê giấy + lưới đồ icon (DES-BAG-01). Chạm ô trống = lọc lưới theo ô; chi tiết thay lưới (667) hoặc cột riêng (≥ 860). */
+function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
+  const view = useChar(app)!;
+  const c = view.character;
+  const [group, setGroup] = useState<string>('equipment');
+  const [filter, setFilter] = useState<EquipmentFilter>({ sort: 'newest' });
+  const [limit, setLimit] = useState(PAGE);
+  const [selId, setSelId] = useState<string | null>(null);
+  const wide = useMedia860();
+  const counts = bagCounts(view);
+  const worn = equippedItems(c, view.items);
+  const stats = characterStats(app.content, c, view.items);
+  const bonuses = equipmentBonuses(app.content, c, view.items);
+  const page = useMemo(
+    () =>
+      group === 'equipment' || group === 'favorite'
+        ? queryEquipment(app.content, view, { ...filter, slot: undefined, lockedOrFavorite: group === 'favorite' || undefined, excludeEquipped: true }, { offset: 0, limit })
+        : null,
+    [view, filter, group, limit, view.items.size, c.equipment],
+  );
+  const sel = selId ? view.items.get(selId) : undefined;
+  const lockedShield = shieldLocked(app.content, c, view.items);
+  const recSlots = useMemo(() => {
+    const out = new Set<SlotId>();
+    for (const it of queryEquipment(app.content, view, { sort: 'newest', excludeEquipped: true }, { offset: 0, limit: 400 }).items) if (isRecommended(app.content, view, it)) out.add(it.slot);
+    return out;
+  }, [view, view.items.size, c.equipment]);
+  const best = bonuses.sets.reduce((m, s) => Math.max(m, s.pieces), 0);
+  const GROUP_ICON: Record<string, string> = { equipment: '⚔️', consumable: '🧪', book: '📖', material: '🪵', favorite: '⭐', sold: '🧾', autosell: '💰' };
+  const sort = SORTS.find((x) => x.id === filter.sort) ?? SORTS[0]!;
+  const slotName = filter.slot ? app.content.slots.find((s) => s.id === filter.slot)?.name ?? '' : '';
+  const showSheet = !!sel && !wide && (group === 'equipment' || group === 'favorite');
+  const pick = (id: string | null) => setSelId(id);
+  useEffect(() => {
+    if (!showSheet) return;
+    // Esc đóng tấm chi tiết trước (không đóng cả balo).
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      setSelId(null);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [showSheet]);
+  return (
+    <div class="base-body bag-doll-body" data-testid="bag-body">
+      <PaperDoll
+        app={app}
+        c={c}
+        worn={worn}
+        shieldLocked={lockedShield}
+        selItemId={selId}
+        filterSlot={filter.slot}
+        recSlots={recSlots}
+        stats={stats}
+        setPieces={best > 0 ? `⭐ ${best}/6` : ''}
+        onWorn={(it) => (setGroup('equipment'), pick(it.id), setFilter({ ...filter, slot: undefined }))}
+        onEmpty={(slot) => (setGroup('equipment'), pick(null), setFilter({ ...filter, slot: filter.slot === slot ? undefined : slot }))}
+      />
+      <section class="col bag-right">
+        {!showSheet && <nav class="bag-groups-row" data-testid="bag-groups">
+          {BAG_GROUPS.filter((g) => g.id !== 'pet' && g.id !== 'quest').map((g) => (
+            <button key={g.id} class={`chip ${group === g.id ? 'selected' : ''}`} data-nav aria-label={g.name} title={g.name} onClick={() => (setGroup(g.id), setSelId(null))}>
+              <span class="gi">{GROUP_ICON[g.id]}</span>
+              <small>{counts[g.id]}</small>
+            </button>
+          ))}
+          <button class={`chip ${group === 'autosell' ? 'selected' : ''}`} data-nav aria-label="Tự bán" title="Tự bán" onClick={() => (setGroup('autosell'), setSelId(null))}>
+            <span class="gi">{GROUP_ICON.autosell}</span>
+          </button>
+        </nav>}
+        {page && !showSheet && (
+          <>
+            <div class="bag-grid" data-testid="bag-list">
+              {page.items.length === 0 && <p><Icon atlas="icons_items" frame="armor" size={28} /> Trống</p>}
+              {page.items.map((it) => {
+                const r = app.content.rarityById.get(it.rarity)!;
+                const dim = !!filter.slot && it.slot !== filter.slot;
+                return (
+                  <button
+                    key={it.id}
+                    class={`bag-item${it.id === selId ? ' selected' : ''}${dim ? ' dim' : ''}`}
+                    style={{ '--rc': r.color } as never}
+                    data-nav
+                    data-testid="bag-item"
+                    aria-label={itemName(app.content, it)}
+                    onClick={() => pick(it.id)}
+                  >
+                    <Sparkle on={it.sparkle}>
+                      <Icon atlas="icons_items" frame={itemIconFrame(app.content, it)} size={34} />
+                    </Sparkle>
+                    {isRecommended(app.content, view, it) && <i class="up" aria-hidden="true">▲</i>}
+                    {it.level > c.level && <i class="lk" aria-hidden="true">🔒</i>}
+                  </button>
+                );
+              })}
+              {page.total > page.items.length && (
+                <button class="btn ghost" data-nav onClick={() => setLimit(limit + PAGE)}>
+                  Xem thêm ({fmt(page.total - page.items.length)} món)
+                </button>
+              )}
+            </div>
+            <div class="bag-tools">
+              <button class="chip" data-nav data-testid="bag-sort" aria-label={`Sắp xếp: ${sort.name}`} title={sort.name} onClick={() => setFilter({ ...filter, sort: SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length]!.id })}>
+                {sort.icon}
+              </button>
+              <button class={`chip ${filter.recommended ? 'selected' : ''}`} data-nav aria-label="Gợi ý" title="Gợi ý" onClick={() => setFilter({ ...filter, recommended: !filter.recommended || undefined })}>
+                ▲
+              </button>
+              {filter.slot && (
+                <button class="chip selected" data-nav data-testid="bag-slot-filter" aria-label={`Bỏ lọc ${slotName}`} onClick={() => setFilter({ ...filter, slot: undefined })}>
+                  <Icon atlas="icons_items" frame={filter.slot} size={26} />
+                  <span class="x" aria-hidden="true">✕</span>
+                </button>
+              )}
+            </div>
+          </>
+        )}
+        {group === 'book' && <SkillBooksPanel app={app} inMaze={inMaze} />}
+        {(group === 'consumable' || group === 'material' || group === 'book') && <StackList app={app} group={group} inMaze={inMaze} />}
+        {group === 'sold' && <SalesList app={app} />}
+        {group === 'autosell' && <AutosellPanel app={app} />}
+        {showSheet && sel && (
+          <section class="col detail-col pane bag-sheet" data-testid="detail-pane">
+            <button class="btn ghost sheet-back" data-nav data-testid="detail-back" aria-label="Quay lại" onClick={() => setSelId(null)}>
+              ◀
+            </button>
+            <ItemDetail app={app} item={sel} />
+          </section>
+        )}
+      </section>
+      {wide && (
+        <DetailCol compact open={!!sel} onClose={() => setSelId(null)} empty="">
+          {sel && <ItemDetail app={app} item={sel} />}
+        </DetailCol>
+      )}
+    </div>
+  );
+}
+
+function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
   const view = useChar(app)!;
   const c = view.character;
   const [group, setGroup] = useState<string>('equipment');
@@ -839,10 +1004,18 @@ function CraftTab({ app }: { app: App }) {
   const land = usePhoneLand();
   if (c.flags[WORKSHOP_FLAG] !== true) {
     return (
-      <div class="base-body single">
-        <p>
-          Xưởng chế tạo đang tắt lửa. Hoàn thành nhiệm vụ <b>"Ánh Lửa Trong Xưởng"</b>: thanh tẩy <b>Gấu Rêu</b> ở cuối Rừng Đom Đóm để thợ rèn khôi phục lò.
+      <div class="base-body single lock-pane" data-testid="craft-locked">
+        <div class="lock-art" aria-hidden="true">
+          <span class="lock-furnace">🔥</span>
+          <span class="lock-pad">🔒</span>
+          <AtlasSprite group="npc_bear" names={['idle_down']} size={72} />
+        </div>
+        <p class="lock-line">
+          Cần thanh tẩy <b>Gấu Rêu</b> ở cuối Rừng Đom Đóm.
         </p>
+        <button class="btn" data-nav data-testid="craft-go-journey" aria-label="Mở Hành trình" onClick={() => app.openJourneys('forest')}>
+          ➜ 🗺️ Đi
+        </button>
       </div>
     );
   }
@@ -973,13 +1146,18 @@ function PetTab({ app }: { app: App }) {
   const view = useChar(app)!;
   const c = view.character;
   const P = app.content.pets;
-  const names = P.pets.map((p) => p.name).join(', ');
   if (c.level < P.minLevel) {
     return (
-      <div class="base-body single">
-        <p>
-          Bạn đồng hành mở ở <b>cấp {P.minLevel}</b> (bạn đang cấp {c.level}). {P.pets.length} pet ({names}) có chức năng như nhau — soi sáng, báo bí mật gần, bắn tia
-          hỗ trợ nhẹ — chỉ khác cách di chuyển. Chọn miễn phí, đổi được ở căn cứ bất cứ lúc nào.
+      <div class="base-body single lock-pane" data-testid="pet-locked">
+        <div class="pet-row" aria-hidden="true">
+          {P.pets.map((p) => (
+            <span class="pet-lock" key={p.id}>
+              <AtlasSprite group={`pet_${p.id}`} names={['idle_down']} size={56} silhouette />
+            </span>
+          ))}
+        </div>
+        <p class="lock-line">
+          🔒 Mở ở <b>cấp {P.minLevel}</b> · bạn đang cấp {c.level}
         </p>
       </div>
     );
@@ -996,10 +1174,11 @@ function PetTab({ app }: { app: App }) {
             style={{ '--class-color': p.color }}
             data-nav
             data-testid={`pet-${p.id}`}
+            title={p.move}
             onClick={() => void app.cmd('pet.choose', { petId: p.id })}
           >
+            <AtlasSprite group={`pet_${p.id}`} names={['idle_down']} size={72} testid={`pet-sprite-${p.id}`} />
             <span class="class-name">{p.name}</span>
-            <span class="class-blurb">{p.move}</span>
             <PetPips app={app} petId={p.id} points={c.petDeeds?.[p.id] ?? 0} />
             {c.petId === p.id && <span class="soon pet-with" data-testid="pet-with">✓ Đang đi cùng</span>}
           </button>

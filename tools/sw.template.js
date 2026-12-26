@@ -48,7 +48,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   const rel = url.pathname.slice(new URL(self.registration.scope).pathname.length);
-  if (req.mode === 'navigate' || rel === '' || rel === 'index.html' || rel.startsWith('config/') || rel === 'assets/manifest.json') {
+  if (req.mode === 'navigate' || rel === '' || rel === 'index.html' || rel.startsWith('config/') || rel === 'assets/manifest.json' || rel === 'audio/voice/manifest.json') {
     e.respondWith(networkFirst(req));
   } else {
     e.respondWith(cacheFirst(req));

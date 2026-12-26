@@ -9,6 +9,8 @@ export interface Settings {
   textScale: number;
   /** Tắt rung màn hình & chớp (bảng boss: tùy chọn "Giảm chuyển động"). */
   reduceMotion: boolean;
+  /** "Chữ đầy đủ" ở khung mục tiêu HUD (DQ-UI-02): mặc định TẮT = hàng icon + số. */
+  fullGoalText: boolean;
   /** Giữ J để đánh lặp (Input 3.1: hỗ trợ đánh lặp). */
   holdToAttack: boolean;
   /** Đổi phím: hành động → danh sách phím Phaser (rỗng = mặc định). */
@@ -37,6 +39,10 @@ export interface Settings {
   haptics: boolean;
   /** Ghi nhật ký chơi (NDJSON) để kiểm tra lỗi — dev luôn bật; PROD mặc định TẮT (máy yếu), bật ở Cài đặt. Chỉ lưu trên máy. */
   diagLog: boolean;
+  /** Công tắc phụ huynh "🌐 Chơi qua Internet" (REL-04): mặc định BẬT; tắt thì sảnh không hiện đường Internet. Save cũ không có trường này → bật. */
+  internetPlay: boolean;
+  /** Công tắc phụ huynh "🔁 Đổi đồ giữa bạn" (PD-477, AC-PARTY-23-10): mặc định BẬT; tắt thì nút Đổi ẩn, lời mời tới bị từ chối. */
+  tradeOn: boolean;
   /** Phút chơi mỗi ngày (khóa YYYY-MM-DD → ms), giữ 14 ngày — cho góc phụ huynh; chỉ lưu trên máy. */
   playLog: Record<string, number>;
 }
@@ -49,6 +55,7 @@ export const DEFAULT_SETTINGS: Settings = {
   textScale: 1,
   reduceMotion: false,
   holdToAttack: true,
+  fullGoalText: false,
   bindings: {},
   breakReminderMin: 0,
   tutorialSeen: [],
@@ -62,15 +69,27 @@ export const DEFAULT_SETTINGS: Settings = {
   touchLefty: false,
   haptics: true,
   diagLog: false,
+  internetPlay: true,
+  tradeOn: true,
   playLog: {},
 };
 
 const KEY = 'mca.settings.v1';
 
+/** Gộp bản lưu với mặc định; trường mới sai kiểu (hỏng/sửa tay) → về mặc định, không ném lỗi. */
+export function parseSettings(raw: unknown): Settings {
+  const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Partial<Settings>) : {};
+  const m = { ...DEFAULT_SETTINGS, ...o };
+  if (typeof m.internetPlay !== 'boolean') m.internetPlay = DEFAULT_SETTINGS.internetPlay;
+  if (typeof m.tradeOn !== 'boolean') m.tradeOn = DEFAULT_SETTINGS.tradeOn;
+  if (typeof m.fullGoalText !== 'boolean') m.fullGoalText = DEFAULT_SETTINGS.fullGoalText;
+  return m;
+}
+
 export function loadSettings(): Settings {
   try {
     const raw = globalThis.localStorage?.getItem(KEY);
-    return raw ? { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<Settings>) } : { ...DEFAULT_SETTINGS };
+    return raw ? parseSettings(JSON.parse(raw)) : { ...DEFAULT_SETTINGS };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }

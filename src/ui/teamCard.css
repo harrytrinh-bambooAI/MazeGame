@@ -94,3 +94,6 @@
     font-size: 18px;
   }
 }
+/* T-02: Thẻ Đội không chuyển động; tôn trọng giảm chuyển động của hệ thống */
+@media (prefers-reduced-motion: reduce) { .tc-back, .tc-card, .tc-ok { animation: none !important; transition: none !important } }
+.tc-head { display: flex; align-items: center; gap: 6px }

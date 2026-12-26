@@ -676,6 +676,8 @@ export class MazeScene extends Phaser.Scene {
     const actor = this.world.heroes[seat ?? this.mySeat] ?? this.world.hero;
     this.feel.onEvent(ev, mine, actor);
     // Tiếng đánh / trúng / nhặt / cảnh báo theo sự kiện (US-AUD-03, hàm thuần `eventSfx`).
+    // Vật nhiệm vụ chung đội (PD-475): mọi máy báo HUD vẽ chip "ai nhặt" (HUD tự lọc n=1 / sự kiện không phải nhặt).
+    if (ev.type === 'keyTaken' || ev.type === 'questProgress') this.events.emit('teamPickupEv', ev);
     const cue = eventSfx(ev.type, actor.ranged);
     if (cue) sfx.play(cue);
     switch (ev.type) {

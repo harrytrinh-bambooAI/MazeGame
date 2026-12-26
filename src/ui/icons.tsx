@@ -104,3 +104,8 @@ export function RarityBadge({ content, rarity }: { content: Content; rarity: Rar
     </span>
   );
 }
+
+/** Icon "Chơi cùng" (DES-BAG-01 §3.1): 3 bé anh hùng cạnh nhau + sóng Wi-Fi. `portrait` = bản chân dung 256 (sảnh), mặc định glyph 96. */
+export function CoopIcon({ size = 32, portrait = false }: { size?: number; portrait?: boolean }) {
+  return <img class="coop-icon" src={portrait ? 'icons/icon-choi-cung-256.png' : 'icons/icon-choi-cung-96.png'} width={size} height={size} alt="" aria-hidden="true" draggable={false} />;
+}

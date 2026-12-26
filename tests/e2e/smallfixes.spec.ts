@@ -108,7 +108,7 @@ for (const { w, h } of SIZES) {
       await expect(page.getByTestId('coach')).toHaveAttribute('data-step', 'equip', { timeout: 5000 });
       await expect(page.getByTestId('coach-ring')).toBeVisible();
       await page.screenshot({ path: `test-results-smallfixes/coach-equip-1-${w}x${h}.png` });
-      await page.locator('[data-testid=bag-list] .item-line').first().click();
+      await page.locator('[data-testid=bag-list] .item-line, [data-testid=bag-list] [data-testid=bag-item]').first().click();
       await expect(page.getByTestId('equip')).toBeVisible();
       await page.screenshot({ path: `test-results-smallfixes/coach-equip-2-${w}x${h}.png` });
       await page.getByTestId('equip').click();

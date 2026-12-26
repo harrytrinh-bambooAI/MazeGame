@@ -304,7 +304,9 @@ export class HostLink implements LinkCommon {
   /** Báo cả đội ván kết thúc. */
   end(why: 'win' | 'quit') {
     if (this.closed) return;
-    this.session.sendApp({ k: 'end', why }, '*');
+    // 'all': bé đang chờ ⏳ cũng nghe; mở khoá phòng ở relay để cả phòng về sảnh (không rời phòng).
+    this.session.sendApp({ k: 'end', why }, 'all');
+    this.session.unlock();
     this.finish(why);
   }
 

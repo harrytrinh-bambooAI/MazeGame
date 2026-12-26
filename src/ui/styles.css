@@ -3097,3 +3097,155 @@ body.touch-on .toasts {
     animation: none !important;
   }
 }
+
+/* ---------- Top 10 #7 · Hành trình: thẻ màn có ảnh vùng + huy hiệu loại, độ khó 💀 (DES-UI-REVIEW-01 §19, R19-1/R19-2) ---------- */
+.jcard {
+  --region: var(--cyan);
+  gap: 10px;
+  padding: 6px 12px 6px 6px;
+  min-height: 84px;
+  height: 84px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.jcard .grow {
+  flex: 1 1 auto;
+  min-width: 0; /* thiếu dòng này chữ đẩy ▶ ra ngoài thẻ */
+}
+.jcard b,
+.jcard small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: unset;
+}
+.jcard b {
+  font-size: 17px;
+  line-height: 1.25;
+}
+.jcard small {
+  font-size: 14px;
+  line-height: 1.3;
+}
+.jcard .go {
+  flex: 0 0 auto;
+  font-size: 22px;
+  color: var(--cyan);
+}
+.jcard-thumb {
+  position: relative;
+  flex: 0 0 96px;
+  width: 96px;
+  height: 64px;
+  border-radius: 10px;
+  border: 2px solid var(--region);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--region) 55%, transparent);
+  background: #0b0d22 center / cover no-repeat;
+  box-sizing: border-box;
+}
+.jcard-type {
+  position: absolute;
+  left: -4px;
+  bottom: -4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--cyan);
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 17px;
+  line-height: 1;
+  box-sizing: border-box;
+}
+[data-testid='journey-boss'] .jcard-type {
+  border-color: var(--gold);
+}
+.jcard-lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 24px;
+}
+.jcard.jlocked {
+  opacity: 1;
+  color: var(--muted);
+}
+.jcard.jlocked .jcard-thumb {
+  filter: grayscale(1) brightness(0.6);
+  border-color: #777;
+  box-shadow: none;
+}
+.jcard.jlocked .jcard-lock {
+  filter: none;
+}
+.jcard.jlocked .jcard-type {
+  border-color: #777;
+  filter: grayscale(1);
+}
+.jcard.vh-locked small.vh-lock {
+  color: var(--text, #fff);
+}
+.journeys-phone .jcard {
+  gap: 10px;
+  padding: 6px 12px 6px 6px;
+  min-height: 84px;
+  height: 84px;
+  border-radius: 14px;
+}
+.journeys-phone .jcard b {
+  font-size: 17px;
+  line-height: 1.25;
+}
+.journeys-phone .jcard small,
+.journeys-phone .jcard.vh-locked small:not(.vh-lock),
+.journeys-phone .jcard small.vh-lock {
+  font-size: 14px;
+  line-height: 1.3;
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  -webkit-line-clamp: unset;
+}
+/* Độ khó: sọ robot bằng lọc màu (không đỏ, không máu); hệ số thưởng nằm ở aria-label/title */
+.diff-chip .sk {
+  display: inline-block;
+  min-width: 56px;
+  font-size: 18px;
+  letter-spacing: -2px;
+  line-height: 1;
+  filter: grayscale(1) brightness(1.15) drop-shadow(0 0 3px var(--cyan));
+}
+.diff-chip.selected .sk {
+  filter: grayscale(1) brightness(1.3) drop-shadow(0 0 5px var(--cyan)) drop-shadow(0 0 2px var(--cyan));
+}
+.journeys-phone .journeys-bar h2.journeys-title {
+  font-size: 1.5em;
+  flex: 0 0 auto;
+}
+
+/* BUG-041-10/17 · chip Chơi cùng ở Hành trình: xám khi chưa có phòng, chấm xanh khi có bạn chờ (AC-PARTY-22-7).
+   Luật nằm ở gói chính (không chỉ trong lobbyNet.css, tệp nạp lười cùng sảnh) để lần vào Hành trình đầu tiên đã đúng. */
+.party-chip {
+  position: relative;
+}
+.party-chip.idle .coop-icon {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+.party-chip .party-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--lime, #9bff3c);
+  border: 2px solid var(--bg);
+}

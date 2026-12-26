@@ -1,0 +1,72 @@
+/* Chơi cùng · màn chọn cách (A) + chip chế độ (DES-NET-01). Dùng token sẵn có, vùng an toàn do .lobby lo. */
+.nc { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.nc-top { gap: 8px; }
+.nc-title { display: inline-flex; align-items: center; gap: 8px; font: 800 20px var(--font-title); }
+.nc-title .coop-icon { width: 36px; height: 36px; }
+.nc-cards { flex: 1; min-height: 0; display: flex; gap: 12px; }
+.nc-card {
+  position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px;
+  padding: 8px 8px 6px; border-radius: 18px; border: 4px solid var(--lime); background: var(--card); color: var(--text); font: 700 16px var(--font); cursor: pointer; overflow: hidden;
+}
+.nc-card.internet { border-color: var(--cyan); }
+.nc-card:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.nc-card.dim { border-color: var(--line); }
+.nc-card.dim > :not(.nc-badge):not(.nc-wait) { opacity: 0.5; }
+.nc-art { position: relative; flex: 1 1 56%; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #1a1d3d; }
+.nc-svg { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
+.nc-heroes { position: absolute; left: 0; right: 0; bottom: 8%; display: flex; justify-content: center; gap: 2px; }
+.nc-pc { position: absolute; right: 6%; bottom: 4%; font-size: 22px; line-height: 1; }
+.nc-far { position: absolute; bottom: 8%; line-height: 0; }
+.nc-far.l { left: 4%; } .nc-far.r { right: 4%; }
+.nc-name { font: 800 22px/1.1 var(--font-title); white-space: nowrap; }
+.nc-code { display: inline-flex; gap: 4px; }
+.nc-code i { width: 20px; height: 22px; border: 2px solid var(--lime); border-radius: 6px; box-sizing: border-box; }
+.nc-card.internet .nc-code i { border-color: var(--cyan); }
+.nc-sub { font: 600 12px var(--font); color: var(--muted); }
+.nc-badge {
+  position: absolute; top: 6px; right: 6px; width: 52px; height: 52px; border-radius: 50%; box-sizing: border-box; border: 3px solid var(--gold); background: #141a44;
+  display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; opacity: 1;
+}
+.nc-badge b { position: absolute; right: 2px; bottom: 2px; font-size: 18px; color: var(--orange); font-weight: 900; }
+.nc-badge i { font-style: normal; }
+.nc-wait { position: absolute; top: 8px; right: 10px; font-size: 20px; }
+.nc-parent { flex: none; margin: 0; font: 600 12px var(--font); color: var(--muted); }
+.nc-retry { flex: none; display: flex; gap: 12px; justify-content: center; }
+.lb-btn.nc-act { min-width: 120px; min-height: 56px; font-size: 22px; }
+@media (prefers-reduced-motion: no-preference) {
+  .nc-card.shake { animation: nc-shake 0.35s linear; }
+}
+@keyframes nc-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* Chip chế độ + dải màu + ⇄ trong sảnh */
+.lb-kind.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 20px; border: 3px solid var(--lime); background: color-mix(in srgb, var(--lime) 16%, transparent); font: 800 17px var(--font-title); white-space: nowrap; box-sizing: border-box; }
+.lb-kind.chip.internet { border-color: var(--cyan); background: color-mix(in srgb, var(--cyan) 16%, transparent); }
+.lb-kind.chip span { font-size: 20px; }
+.lb-stripe { flex: none; height: 4px; border-radius: 2px; margin: -2px 0 0; background: var(--lime); }
+.lb-stripe.internet { background: var(--cyan); }
+.nc-switch.hold { --hold: 0; position: relative; touch-action: none; -webkit-touch-callout: none; overflow: visible; }
+.nc-switch.hold::after { content: ''; position: absolute; inset: -5px; border-radius: 18px; padding: 3px; background: conic-gradient(var(--gold) calc(var(--hold) * 360deg), transparent 0); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.lobby .speak-btn { min-width: 48px; min-height: 48px; }
+
+/* Phòng Ở nhà chưa có: tranh 💻➜📱📱 + mũi tên chỉ nút Tạo phòng */
+.lb-empty.home { flex-direction: column; gap: 6px; font-size: 40px; opacity: 0.85; }
+.lb-empty.home .pt { font-size: 28px; }
+.lb-empty.home .arrow { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .lb-empty.home .arrow.blink { animation: nc-blink 1.2s ease-in-out infinite; }
+}
+@keyframes nc-blink { 50% { transform: translateX(-8px); opacity: 0.5; } }
+
+/* Bàn phím khoá 60 s: phủ mờ cả bàn phím + vòng ⏳ + số giây */
+.lb-keypad { position: relative; }
+.lb-lock { position: absolute; inset: -4px; border-radius: 14px; background: #14122bb0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.lb-lock span { width: 84px; height: 84px; border-radius: 50%; border: 4px solid var(--gold); background: #141a44; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 800 26px/1 var(--font-title); color: var(--gold); }
+.lb-lock span i { font-style: normal; font-size: 24px; }
+.lb-note { font: 600 12px var(--font); color: var(--muted); max-width: 200px; text-align: center; }
+.lb-codehead { display: inline-flex; align-items: center; gap: 6px; font: 600 14px var(--font); color: var(--muted); }
+.lb-readcode { min-width: 48px; min-height: 48px; }
+
+/* Chip Chơi cùng ở Hành trình: xám khi chưa có phòng, chấm xanh khi có bạn chờ (AC-PARTY-22-7) */
+.party-chip { position: relative; }
+.party-chip.idle .coop-icon { filter: grayscale(1); opacity: 0.7; }
+.party-chip .party-dot { position: absolute; top: 2px; right: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--lime); border: 2px solid var(--bg); }

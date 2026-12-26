@@ -587,3 +587,12 @@ Thuần trang trí — không chỉ số, không chuỗi ngày, không bảng x�
 - Soát lại: 3 lỗi xe mỏ P4 (Mục tiêu, đồng hồ, camera) đã sửa ở 24d8049; BUG-L2-01/02 đã sửa ở B15 (PD-468).
 - Chưa làm: tag `v0.4.0` + push tag (tạo GitHub Release) và gộp PR #1 vào `main` — chờ Harry.
 - Còn mở (không chặn): lỗi Low/chờ PD trong `Docs/qa/BUGS.md`; LAN đổi host mất đạn đang bay, quái quên hồi chiêu, host mới chưa ghi nhật ký (MULTIPLAYER §12); thử máy thật.
+
+## Đợt 0.4.1 (đang làm) · cập nhật 2026-12-26 01:06 · nhánh fix/0.4.1
+- Mục tiêu (Harry 26/12): sửa 4 lỗi video + quay lại video Mỏ/Thành Cổ; chơi qua Internet (Fly) + vật phẩm nhiệm vụ chung đội + sảnh theo map + Chơi cùng mọi lúc + icon mới; balo búp bê giấy; giọng Google TTS (cả thoại nhiệm vụ) + sửa đọc ngắt; đi lên chậm; đổi đồ bằng vàng giữa các bé.
+- Đã xong (commit): 9816f03 TTS + thiết kế/PD · 7e40754 4 lỗi (phòng xoay 3 người, cửa pha lê, cần ảo đi lên, partyKill) + TC-041 + INTERNET-PLAY + PD-477 · 0dc0b95 giao thức sảnh v4 client + công tắc Internet · 880c5f7 relay Internet R1–R4 · 1d7d74a kho đội HUD.
+- Đang dở: Mason K-251226-35 (Hành trình ảnh vùng #7 + BUG-041-10/17 chip CSS) · Sven K-251226-36 (BUG-041-08 rớt >150 s vàng nhân đôi + -16 màn đếm treo). Đã xong thêm: 93cf8a6 căn cứ icon + giảm chuyển động (Mason) · 48c54b2 HUD mục tiêu icon (Hank) · ffe0f85 6 ảnh vùng + spec #7 (Dom) · bc5c254 TC-041 đợt 3: 109 Pass / 25 Pass* / 2 Fail / 6 TBD (Helen).
+- Chưa làm: Helen verify lại sau K-35/K-36 (+ đo BUG-041-15 khi máy rảnh); deploy lại Vercel (xin Harry); F1 deploy Fly (chờ H-05); phát hành 0.4.1 (PR fix/0.4.1 → main, tag).
+- Chặn: Fly cần thẻ thanh toán (H-05 trên .claude/boards/OWNER.md) → sau đó `fly apps create me-cung-anh-sang-relay` + `fly deploy --ha=false` + đặt VITE_RELAY_URL khi build Vercel.
+- Quyết định: .claude/DECISIONS.md (REL-02..04, DES-01, TRD-01, INB-03 — claim --dry-run nhận thật, đừng dùng); PO-DECISIONS PD-473..477, PM-1..8.
+- 26/12 chiều: Sven BUG-041-08/16 vào nhánh (479218a). Relay Internet `mca-relay` chạy trên Fly (sin, 1 máy, suspend) — NET-02; deploy Vercel bản d8ffdfe kèm `VITE_RELAY_URL=wss://mca-relay.fly.dev/lan` (kiểm: healthz ok, 1 máy, Origin Vercel tạo phòng 6 số, Origin lạ bị chặn, chunk sảnh live có URL relay). Đang dở: Helen K-251226-37 verify -08/-10/-16/-17 + 4 ca chập chờn. Còn: H-07 mockup; phát hành 0.4.1 (PR → main, tag).

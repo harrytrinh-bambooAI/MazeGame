@@ -26,12 +26,17 @@ import { errorLog } from './errors';
 import { APP_VERSION } from './version';
 import { Telemetry } from './telemetry';
 import { TUTORIALS } from './tutorials';
+import { CHEST_WHO, chestPickText, epilogueMeetText, fallbackIntro, fallbackOutro, GUIDE_WHO, HINT_DONE, hintAvailable, hintEpilogue, hintNeedLevel, hintNeedPrereq, NEXT_CRAFT, NEXT_PET } from './storySpeech';
 import { Coach } from './coach';
 import { speech } from './speech';
 import { fireflyCount, fireflyGoals, NO_FACTS, type FireflyResult, type RunFacts } from './fireflies';
 import { addPlay, BreakReminder } from './parentTime';
 import { bossPickKey, bossPickOptions, pendingBossPicks, type BossPickOption } from '@/domain/loot/bossPick';
 import type { PartyContext } from '@/party/context';
+type LanSession = PartyContext['session']; // App không import tầng net: lấy kiểu phiên từ ngữ cảnh ván
+
+/** Giữ phòng sau ván chung chờ sảnh nhận lại (ms). */
+const LOBBY_KEEP_MS = 10 * 60_000;
 import type { TeamCardData } from '@/party/teamCard';
 import { watchPageLifecycle } from '@/party/lifecycle';
 
@@ -88,6 +93,8 @@ export interface AppState {
   questDifficulty: QuestDifficulty;
   /** Vùng đang chọn ở màn Hành trình (null = vùng mới nhất đã mở). */
   journeyRegion: string | null;
+  /** Mở thẳng sảnh Chơi cùng khi vào màn Hành trình (đặt bởi openPartyFromMaze, Journeys đọc rồi xoá). */
+  partyAutoOpen: boolean;
   settings: Settings;
   /** Màn hình trước khi mở Cài đặt (để quay lại). */
   settingsReturn: Screen;
@@ -192,6 +199,9 @@ export class App {
   party: PartyContext | null = null;
   /** Gỡ nghe vòng đời trang (ẩn/đóng băng) của ván chơi chung. */
   private partyLife: (() => void) | null = null;
+  /** Ván chung vừa xong, phòng còn: phiên giữ lại cho sảnh (bé về sảnh cùng bản đồ, vào ván kế). Hết `LOBBY_KEEP_MS` không ai nhận thì rời phòng. */
+  private lobbySess: LanSession | null = null;
+  private lobbyKeepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */
   nextRunSeed: string | null = null;
 
@@ -216,6 +226,7 @@ export class App {
       baseTab: 'bag',
       questDifficulty: 'medium',
       journeyRegion: null,
+      partyAutoOpen: false,
       settings: loadSettings(),
       settingsReturn: 'title',
       inVillage: false,
@@ -413,7 +424,7 @@ export class App {
   }
 
   async play(charId: string, levelId = 'forest_01', resume?: { runId: string; state: unknown }) {
-    this.endParty();
+    this.endParty(levelId === 'village'); // ván chung thoát về làng: giữ phòng cho sảnh
     await this.service.openCharacter(charId);
     this.store.set({ inVillage: false });
     const savedRun = !!this.activeMaze(charId);
@@ -457,12 +468,45 @@ export class App {
   }
 
   /** Rời ván chơi chung (hết màn, về làng, thoát): ngắt kết nối LAN. */
-  endParty() {
+  endParty(keepRoom = false) {
     const p = this.party;
     this.party = null;
     this.partyLife?.();
     this.partyLife = null;
-    p?.close();
+    if (!p) {
+      if (!keepRoom) this.dropLobbySession();
+      return;
+    }
+    this.dropLobbySession();
+    p.close(keepRoom);
+    if (keepRoom && p.returned) {
+      this.lobbySess = p.session;
+      this.store.set({ partyAutoOpen: true }); // mở Hành trình → sảnh tự mở lại
+      this.lobbyKeepTimer = setTimeout(() => this.dropLobbySession(), LOBBY_KEEP_MS);
+    }
+  }
+
+  /** Sảnh nhận phiên đang giữ (một lần; sai loại đường nối thì bỏ). */
+  takeLobbySession(kind: string): LanSession | null {
+    const s = this.lobbySess;
+    if (!s) return null;
+    if (this.lobbyKeepTimer) clearTimeout(this.lobbyKeepTimer);
+    this.lobbyKeepTimer = null;
+    this.lobbySess = null;
+    if (s.kind !== kind || s.room.phase !== 'lobby') {
+      s.leave();
+      return null;
+    }
+    return s;
+  }
+
+  private dropLobbySession() {
+    if (this.lobbyKeepTimer) clearTimeout(this.lobbyKeepTimer);
+    this.lobbyKeepTimer = null;
+    if (!this.lobbySess) return;
+    this.lobbySess.leave();
+    this.lobbySess = null;
+    this.store.set({ partyAutoOpen: false });
   }
 
   /** Gửi lệnh của nhân vật đang chọn; lỗi → thông báo tiếng Việt. Trả kết quả hoặc null. */
@@ -571,6 +615,17 @@ export class App {
     this.store.set({ screen: 'journeys', ...(regionId ? { journeyRegion: regionId } : {}) });
   }
 
+  /** Chơi cùng từ bảng Tạm dừng (DES-BAG-01 §3.3): lưu mê cung đang chơi (không hỏi xác nhận) rồi mở thẳng sảnh với vùng của mê cung. Thoát sảnh → Hành trình có thẻ "Tiếp tục mê cung đang dở". Trận boss không lưu giữa trận → không cho. */
+  async openPartyFromMaze() {
+    const st = this.store.get();
+    const levelId = st.levelId ?? '';
+    if (st.screen !== 'paused' || !st.charId || this.party || levelId.startsWith('boss:') || isShortRun(levelId)) return;
+    this.bus.emit('saveNow', undefined);
+    await this.flushPlaytime();
+    const regionId = this.content.levels.get(levelId)?.regionId ?? (levelId.startsWith('gen:') ? levelId.split(':')[1] : undefined);
+    this.store.set({ partyAutoOpen: true, ...(regionId ? { journeyRegion: regionId } : {}), screen: 'journeys' });
+  }
+
   openHelp() {
     if (this.store.get().screen === 'playing') this.bus.emit('pause', undefined);
     this.store.set({ screen: 'help' });
@@ -618,7 +673,7 @@ export class App {
     }
     const lines = [
       ...this.storyLines(ep, 'intro'),
-      ...all.map((n) => ({ who: ep.title, text: `${met.includes(n) ? '✓' : '◇'} Gặp ${this.npcLabel(n)}` })),
+      ...all.map((n) => ({ who: ep.title, text: epilogueMeetText(met.includes(n), this.npcLabel(n)) })),
     ];
     this.openDialogue({ title: ep.title, lines, doneLabel: 'Đi gặp mọi người' });
   }
@@ -680,8 +735,8 @@ export class App {
   nextStoryStep(): string {
     const c = this.character;
     if (!c) return '';
-    if (c.level >= 10 && !c.petId) return 'Tới Bệ Đồng Hành cạnh Trạm sạc để chọn bạn đồng hành!';
-    if (c.flags['craft_tutorial:available'] && !c.flags['craft_tutorial:done']) return 'Bác Mộc đã sửa xong lò — vào Xưởng chế tạo món đầu tiên miễn phí!';
+    if (c.level >= 10 && !c.petId) return NEXT_PET;
+    if (c.flags['craft_tutorial:available'] && !c.flags['craft_tutorial:done']) return NEXT_CRAFT;
     return this.storyHint().text;
   }
 
@@ -840,10 +895,16 @@ export class App {
   }
 
   /** Hiện thẻ hướng dẫn lần đầu gặp tình huống. Đang chơi thì tạm dừng tới khi bấm "Đã hiểu". */
+  private tutorialQueue: string[] = [];
   tutorial(id: string) {
     const st = this.store.get();
     const mine = st.charId ? st.settings.tutorialSeenBy[st.charId] ?? [] : [];
-    if (st.settings.tutorialSeen.includes(id) || mine.includes(id) || st.tutorial || !TUTORIALS[id]) return;
+    if (st.settings.tutorialSeen.includes(id) || mine.includes(id) || !TUTORIALS[id]) return;
+    // Hàng đợi (T-09 / R04-3): đang có thẻ khác thì xếp hàng, mỗi lần chỉ một thẻ.
+    if (st.tutorial) {
+      if (st.tutorial !== id && !this.tutorialQueue.includes(id)) this.tutorialQueue.push(id);
+      return;
+    }
     // Lần đầu vào mê cung: "Bé học chơi" thay thẻ chữ — chạy cùng lúc với game, không tạm dừng.
     if (id === 'move' && this.coach.start()) return;
     if (st.screen === 'playing') this.bus.emit('pause', undefined);
@@ -876,6 +937,9 @@ export class App {
     } else this.updateSettings({ tutorialSeen: add(st.settings.tutorialSeen) });
     this.store.set({ tutorial: null });
     if (st.screen === 'playing') this.bus.emit('resume', undefined);
+    // Thẻ đang xếp hàng: mở sau một nhịp, chỉ khi vẫn chưa xem và không có thẻ / bảng khác đang mở.
+    const next = this.tutorialQueue.shift();
+    if (next) setTimeout(() => this.tutorial(next), 1500);
   }
 
 
@@ -955,9 +1019,7 @@ export class App {
     const d = this.content.story.dialogues[q.id]?.[part];
     if (d?.length) return d;
     // Chưa có thoại trong kịch bản → hiện mục tiêu / phần thưởng từ dữ liệu nhiệm vụ (không tự viết lời thoại).
-    return part === 'intro'
-      ? q.steps.map((t) => ({ who: q.title, text: t }))
-      : [{ who: q.title, text: q.rewardText ?? 'Hoàn thành.' }];
+    return part === 'intro' ? fallbackIntro(q) : fallbackOutro(q);
   }
 
   /** id màn của một nhiệm vụ cốt truyện (mê cung mới mỗi lần; trận boss dùng phòng boss). */
@@ -977,7 +1039,7 @@ export class App {
       return this.toast(need ? `Hãy hoàn thành "${need.title}" trước.` : 'Nhiệm vụ này đã xong.', 'warn');
     }
     // Thoại kịch bản + câu hướng dẫn người chơi của bible (cả hai đều nguyên văn từ Story/).
-    const lines = [...this.storyLines(q, 'intro'), ...(q.guide ? [{ who: 'Hướng dẫn', text: q.guide }] : [])];
+    const lines = [...this.storyLines(q, 'intro'), ...(q.guide ? [{ who: GUIDE_WHO, text: q.guide }] : [])];
     this.openDialogue({ title: q.title, lines, doneLabel: 'Lên đường' }, () => void this.play(charId, this.storyLevelId(q)));
   }
 
@@ -993,7 +1055,7 @@ export class App {
       this.openDialogue(
         {
           title: q.title,
-          lines: [{ who: 'Rương chọn 1', text: `Chọn một món (${rarity} · cấp ${c.level}). ${q.rewardText ?? ''}` }],
+          lines: [{ who: CHEST_WHO, text: chestPickText(rarity, c.level, q.rewardText) }],
           choices: opts.map((o) => ({ label: this.chestOptionLabel(o), value: o, ...this.chestOptionArt(o) })),
         },
         undefined,
@@ -1014,13 +1076,13 @@ export class App {
     const c = this.character;
     const nx = c ? nextMain(this.content, c) : null;
     const ep = c && !nx ? this.epilogue() : null;
-    if (ep) return { text: `${ep.title}: ${ep.steps.join(' ')}`, region: null };
-    if (!c || !nx) return { text: 'Chiến dịch đã hoàn tất — hãy làm nhiệm vụ phụ và săn đồ hiếm nhé!', region: null };
+    if (ep) return { text: hintEpilogue(ep.title, ep.steps), region: null };
+    if (!c || !nx) return { text: HINT_DONE, region: null };
     const q = nx.quest;
     const where = this.content.regionById.get(q.region)?.name ?? '';
-    if (nx.status === 'need_level') return { text: `Nhiệm vụ chính "${q.title}" (${where}) cần cấp ${q.minLevel} — bạn đang cấp ${c.level}. Làm nhiệm vụ phụ hoặc luyện thêm ở ${where}.`, region: q.region };
-    if (nx.status === 'need_prereq') return { text: `Hãy hoàn thành "${missingPrereqs(this.content, c, q)[0]?.title ?? '…'}" trước.`, region: q.region };
-    return { text: `Nhiệm vụ chính: "${q.title}" ở ${where}. Mở cổng vùng để nhận từ ${this.npcName(q.giver)}.`, region: q.region };
+    if (nx.status === 'need_level') return { text: hintNeedLevel(q.title, where, q.minLevel, c.level), region: q.region };
+    if (nx.status === 'need_prereq') return { text: hintNeedPrereq(missingPrereqs(this.content, c, q)[0]?.title ?? '…'), region: q.region };
+    return { text: hintAvailable(q.title, where, this.npcName(q.giver)), region: q.region };
   }
 
   updateSettings(patch: Partial<Settings>) {
@@ -1180,7 +1242,7 @@ export class App {
     const kind: RunKind = this.party ? 'party' : isShortRun(this.store.get().levelId) ? 'short' : 'solo';
     if (this.party) this.run.team = this.party.teamCard();
     if (kind === 'solo') await this.endMaze(); // chơi chung / màn ngắn không có lượt dở để xóa
-    this.endParty();
+    this.endParty(true); // ván chung xong: giữ phòng, về sảnh cùng bản đồ
     const leaveId = this.store.get().charId;
     // US-M4X-02: lượt một mình mở mọi cờ chờ của nó; ván chung / màn ngắn chỉ mở cổng do boss của chính ván (giữ cờ của lượt dở).
     const gates = gatesToConfirm(kind, this.runGates);
