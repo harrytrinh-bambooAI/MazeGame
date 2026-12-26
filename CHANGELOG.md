@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🧪 Bộ thử giọng đọc offline tự đếm số câu theo danh sách giọng, không còn số cố định (Charlie, K-95).
 - 📄 Đề xuất làm 3 nghề khác biệt + cơ chế chiêu (Mia, K-94).
 - 🌗 Ngày và đêm khác nhau rõ: ban ngày sáng trong, ban đêm phủ xanh tím đậm (Sven, K-92).
 - 🧭 Màn chơi: bỏ nút mặt cười; ping hiện số ms ở góc; mục tiêu mặc định hiện chữ; đồng đội hiện chân dung nghề, màu Hộ vệ xanh dương / Bơ xanh lá / Kem tím; chạm khung mục tiêu mở bảng nhiệm vụ cốt truyện có tiến độ (Will, K-91).

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { ALL_TUTORIALS } from './helpers';
 
@@ -57,7 +58,8 @@ test('tải trọn bộ giọng → mất mạng → phát câu chưa từng ngh
   const row = page.getByTestId('voice-pack');
   await expect(row).toBeVisible();
   await expect(row).toHaveAttribute('data-phase', 'idle');
-  await expect(row).toHaveAttribute('data-total', '663');
+  const total = String(Object.keys(JSON.parse(readFileSync('public/audio/voice/manifest.json', 'utf8')).files).length); // số tệp = số câu trong manifest (không chép cứng)
+  await expect(row).toHaveAttribute('data-total', total);
   await page.screenshot({ path: '/tmp/mason-k25/voice-idle-667.png' });
   const noScroll = () => page.evaluate(() => ({ docH: document.documentElement.scrollHeight, winH: window.innerHeight, panel: (() => { const p = document.querySelector('[data-testid=parent-corner]')!.getBoundingClientRect(); return p.bottom <= window.innerHeight && p.top >= 0; })() }));
   const before = await noScroll();
@@ -68,7 +70,7 @@ test('tải trọn bộ giọng → mất mạng → phát câu chưa từng ngh
 
   await page.getByTestId('voice-download').click();
   await expect(row).toHaveAttribute('data-phase', 'ready', { timeout: 150_000 });
-  await expect(row).toHaveAttribute('data-done', '663');
+  await expect(row).toHaveAttribute('data-done', total);
   await expect(page.getByTestId('voice-download')).toContainText('Đã sẵn sàng offline');
   await page.screenshot({ path: '/tmp/mason-k25/voice-ready-667.png' });
   const after = await noScroll();
