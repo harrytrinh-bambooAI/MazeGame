@@ -5,11 +5,14 @@ export interface Settings {
   /** Âm lượng giọng đọc to (US-AUD-04) 0..1. */
   voiceVolume: number;
   muted: boolean;
+  /** Công tắc riêng nhạc nền (BGM) / hiệu ứng (SFX) — IN-10: tắt nhạc vẫn nghe hiệu ứng. Mặc định bật. */
+  bgmOn: boolean;
+  sfxOn: boolean;
   /** Hệ số cỡ chữ giao diện (Input 18.1: chữ phóng to được). */
   textScale: number;
   /** Tắt rung màn hình & chớp (bảng boss: tùy chọn "Giảm chuyển động"). */
   reduceMotion: boolean;
-  /** "Chữ đầy đủ" ở khung mục tiêu HUD (DQ-UI-02): mặc định TẮT = hàng icon + số. */
+  /** "Chữ đầy đủ" ở khung mục tiêu HUD (DQ-UI-02): mặc định BẬT (IN-04); tắt = hàng icon + số. */
   fullGoalText: boolean;
   /** Giữ J để đánh lặp (Input 3.1: hỗ trợ đánh lặp). */
   holdToAttack: boolean;
@@ -56,10 +59,12 @@ export const DEFAULT_SETTINGS: Settings = {
   sfxVolume: 0.9,
   voiceVolume: 1,
   muted: false,
+  bgmOn: true,
+  sfxOn: true,
   textScale: 1,
   reduceMotion: false,
   holdToAttack: true,
-  fullGoalText: false,
+  fullGoalText: true,
   bindings: {},
   breakReminderMin: 0,
   tutorialSeen: [],
@@ -89,6 +94,8 @@ export function parseSettings(raw: unknown): Settings {
   if (typeof m.internetPlay !== 'boolean') m.internetPlay = DEFAULT_SETTINGS.internetPlay;
   if (typeof m.tradeOn !== 'boolean') m.tradeOn = DEFAULT_SETTINGS.tradeOn;
   if (typeof m.autoEquip !== 'boolean') m.autoEquip = DEFAULT_SETTINGS.autoEquip;
+  if (typeof m.bgmOn !== 'boolean') m.bgmOn = true;
+  if (typeof m.sfxOn !== 'boolean') m.sfxOn = true;
   if (typeof m.voiceNudge !== 'boolean') m.voiceNudge = DEFAULT_SETTINGS.voiceNudge;
   if (typeof m.fullGoalText !== 'boolean') m.fullGoalText = DEFAULT_SETTINGS.fullGoalText;
   return m;

@@ -13,7 +13,7 @@ import './forgeGame.css';
 let actx: AudioContext | null = null;
 function tone(app: App, freq: number, dur: number, type: OscillatorType, slideTo?: number, delay = 0, vol = 0.08) {
   const s = app.store.get().settings;
-  if (s.muted || s.sfxVolume <= 0) return;
+  if (s.muted || s.sfxOn === false || s.sfxVolume <= 0) return;
   try {
     actx ??= new AudioContext();
     if (actx.state === 'suspended') void actx.resume();

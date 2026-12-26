@@ -76,6 +76,8 @@ export function SettingsScreen({ app }: { app: App }) {
       {slider('🎵 Nhạc', s.musicVolume, (v) => app.updateSettings({ musicVolume: v }), 0, 1, 0.1, 'vol-music')}
       {slider('🔔 Hiệu ứng', s.sfxVolume, (v) => app.updateSettings({ sfxVolume: v }), 0, 1, 0.1, 'vol-sfx')}
       {slider('🗣️ Giọng', s.voiceVolume ?? 1, (v) => app.updateSettings({ voiceVolume: v }), 0, 1, 0.1, 'vol-voice')}
+      {toggle(L('🎵', 'Nhạc nền'), s.bgmOn !== false, (v) => app.updateSettings({ bgmOn: v }), 'tắt nhạc vẫn nghe hiệu ứng', 'bgm-switch')}
+      {toggle(L('🔔', 'Hiệu ứng'), s.sfxOn !== false, (v) => app.updateSettings({ sfxOn: v }), 'tiếng đánh, nhặt đồ…', 'sfx-switch')}
       {toggle('Tắt tiếng', s.muted, (v) => app.updateSettings({ muted: v }), undefined, undefined, phone ? <Icon atlas="icons_ui" frame="sound_off" size={22} /> : undefined)}
       <ReadAloudRow app={app} />
       {toggle(L('🔔', 'Nhắc nhiệm vụ'), s.voiceNudge !== false, (v) => app.updateSettings({ voiceNudge: v }), 'đứng yên lâu thì đọc to việc cần làm', 'voice-nudge-switch')}
@@ -86,7 +88,7 @@ export function SettingsScreen({ app }: { app: App }) {
       {slider(L('🔠', 'Cỡ chữ'), s.textScale, (v) => app.updateSettings({ textScale: v }), 0.9, 1.5, 0.1)}
       {toggle(L('🌀', 'Giảm chuyển động'), s.reduceMotion, (v) => app.updateSettings({ reduceMotion: v }), 'tắt rung màn hình')}
       {toggle(L('🧥', 'Tự mặc đồ'), s.autoEquip !== false, (v) => app.updateSettings({ autoEquip: v }), 'đồ mới tốt hơn thì tự mặc', 'auto-equip-switch')}
-      {toggle(L('📝', 'Chữ đầy đủ ở mục tiêu'), !!s.fullGoalText, (v) => app.updateSettings({ fullGoalText: v }), 'mặc định chỉ hiện hình')}
+      {toggle(L('📝', 'Chữ đầy đủ ở mục tiêu'), !!s.fullGoalText, (v) => app.updateSettings({ fullGoalText: v }), 'tắt = chỉ hiện hình')}
     </>
   );
   const holdRow = toggle(L('⚔️', 'Giữ J để đánh liên tục'), s.holdToAttack, (v) => app.updateSettings({ holdToAttack: v }));

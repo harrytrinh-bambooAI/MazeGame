@@ -83,6 +83,32 @@ export async function collectTexts() {
   add('Chọn một món quà nhé!', 'bossPick');
   add('Đọc to đã bật', 'readAloud');
   add('Dấu giả! Tìm dấu khác.', 'fakeClue');
+  // 5. Câu lẻ ở sảnh / tài khoản / đổi đồ / thắng (IN-11, 26/12): nguyên văn như trong src/ui (lobby, lobbyNet, accountId, accountPin, trade, victory)
+  for (const [t, src] of [
+    ['Chơi ở nhà, hay với bạn ở xa?', 'lobbyNet:intro'],
+    ['Cần máy tính ở nhà bật máy chủ', 'lobbyNet:noserver'],
+    ['Hỏi bố mẹ nhé', 'lobbyNet:parent'],
+    ['Chưa có đường Internet', 'lobbyNet:nobuild'],
+    ['Mất mạng rồi. Bấm thử lại nhé', 'lobbyNet:offline'],
+    ['Chưa nối được Internet. Bấm thử lại, hoặc đổi cách chơi nhé!', 'lobby:offlineNet'],
+    ['Chờ bạn vào nhé', 'lobby:nudge'],
+    ['Đội trưởng chọn bản đồ', 'lobby:nudge'],
+    ['Cần có mạng để nhận ID nhé', 'account'],
+    ['Chờ một chút nhé', 'account'],
+    ['ID chưa đúng, thử lại nhé', 'account'],
+    ['Chưa giống nhau, thử lại nhé', 'account'],
+    ['Sai nhiều lần, chờ một chút nhé', 'account'],
+    ['Sai rồi, thử lại nhé', 'account'],
+    ['Có bạn chưa vào được màn này.', 'victory'],
+    ['Bạn nhận được lời mời đổi đồ.', 'trade'],
+    ['Bạn đồng ý đổi chưa?', 'trade'],
+    ['Đổi xong rồi!', 'trade'],
+    ['Chưa đủ vàng.', 'trade'],
+    ['Balo đầy.', 'trade'],
+    ['Bạn đang đổi với người khác.', 'trade'],
+    ['Chưa đổi.', 'trade'],
+    ['Mất mạng, đã huỷ.', 'trade'],
+  ]) add(t, src);
   for (const r of json('src/content/data/regions.json')) add(`Ra lối thoát để mở cổng ${r.name}!`, `exitGuide:${r.id}`);
   return out;
 }

@@ -25,7 +25,7 @@ const BELL = [523, 659, 784, 880, 1047];
 let actx: AudioContext | null = null;
 function ring(app: App, notes: number[]) {
   const s = app.store.get().settings;
-  if (s.muted || s.sfxVolume <= 0) return;
+  if (s.muted || s.sfxOn === false || s.sfxVolume <= 0) return;
   try {
     actx ??= new AudioContext();
     if (actx.state === 'suspended') void actx.resume();

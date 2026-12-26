@@ -252,6 +252,9 @@ describe('US-AUD-04 âm lượng riêng nhạc / hiệu ứng / giọng', () => 
     expect(d.sfx).toBeCloseTo(0.8 * SPEECH_DUCK);
     expect(d.voice).toBe(0.5);
     expect(busGains({ ...s, muted: true }, false)).toEqual({ music: 0, sfx: 0, voice: 0 });
+    // IN-10: tắt nhạc nền vẫn giữ hiệu ứng (và ngược lại)
+    expect(busGains({ ...s, bgmOn: false }, false)).toEqual({ music: 0, sfx: 0.8, voice: 0.5 });
+    expect(busGains({ ...s, sfxOn: false }, false)).toEqual({ music: 0.4, sfx: 0, voice: 0.5 });
     // Cài đặt cũ chưa có voiceVolume → giọng 100 %.
     expect(busGains({ ...s, voiceVolume: undefined as never }, false).voice).toBe(1);
   });

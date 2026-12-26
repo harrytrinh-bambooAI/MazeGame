@@ -10,9 +10,9 @@ export interface BusGains {
   voice: number;
 }
 
-export function busGains(s: Pick<Settings, 'musicVolume' | 'sfxVolume' | 'voiceVolume' | 'muted'>, speaking: boolean): BusGains {
+export function busGains(s: Pick<Settings, 'musicVolume' | 'sfxVolume' | 'voiceVolume' | 'muted'> & Partial<Pick<Settings, 'bgmOn' | 'sfxOn'>>, speaking: boolean): BusGains {
   if (s.muted) return { music: 0, sfx: 0, voice: 0 };
   const duck = speaking ? SPEECH_DUCK : 1;
   const clamp = (v: number) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : 1));
-  return { music: clamp(s.musicVolume) * duck, sfx: clamp(s.sfxVolume) * duck, voice: clamp(s.voiceVolume) };
+  return { music: s.bgmOn === false ? 0 : clamp(s.musicVolume) * duck, sfx: s.sfxOn === false ? 0 : clamp(s.sfxVolume) * duck, voice: clamp(s.voiceVolume) };
 }

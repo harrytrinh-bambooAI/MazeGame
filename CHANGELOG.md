@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🎵🔔 Cài đặt tách Nhạc nền và Hiệu ứng: tắt nhạc nền vẫn nghe tiếng đánh, nhặt đồ (Charlie, K-95).
+- 🗣️ Thêm 23 câu giọng đọc còn thiếu (sảnh, tài khoản, đổi đồ, thắng) — giờ đủ 694/694 câu (Charlie, K-95).
 - 🔓🔒 Tạo phòng chọn Mở hoặc Khoá: phòng Mở hiện trong danh sách (cả chơi Internet) và bấm là vào; phòng Khoá hiện 🔒, phải gõ mật khẩu 4 số (sai nhiều lần thì nghỉ một lát). Vào bằng mã phòng vẫn dùng được (Hank, K-89).
 
 ## [0.5.0] · 2026-12-26
