@@ -618,3 +618,11 @@ Thuần trang trí — không chỉ số, không chuỗi ngày, không bảng x�
 - Hotfix 0.4.3 (nút 🧪 cảm ứng, df1269b) ở worktree /Users/harry/.claude/jobs/51cfd598/tmp/hotfix-0421 nhánh fix/0.4.2.1 — chưa đổi version/tag (chờ H-21). Sau phát hành: cherry-pick df1269b sang feat/0.4.3.
 - Chờ Harry: H-21 hotfix, H-22 deploy 0.5.0, H-07 mockup, H-20 WebRTC. Server LAN đang chạy cổng 4174 (task nền của phiên).
 - Bài học: .claude/LESSONS.md (tách hunk -U0, bisect "lỗi có sẵn" theo bản phát hành).
+
+## 2026-12-26 23:xx · Hotfix 0.4.3 phát hành + bản thử 0.5.0 đã deploy
+- Harry duyệt: tag v0.4.3 + GitHub Release (nhánh fix/0.4.2.1, PR #4 vào main); hotfix cherry-pick sang feat/0.4.3 = ced51f6; deploy ced51f6 lên me-cung-anh-sang.vercel.app (kiểm bản thật có code mới).
+- Server LAN cổng 4174 chạy từ $CLAUDE_JOB_DIR/tmp/reg050 (dist ced51f6).
+- Dự án Vercel thừa "reg050" (lần deploy đầu chưa link) → thẻ H-23 chờ Harry xoá.
+- Luật mới TEST-SCOPE-01: hồi quy chỉ test phần bị ảnh hưởng (vitest related) + tsc/boundaries/build.
+- Đang chạy: Hank K-89 ROOM-LOCK-01 (tạo phòng 🔓/🔒, mật khẩu 4 số, danh sách phòng Internet) — xong thì Jarvis commit, kiểm affected, cần Harry duyệt deploy relay Fly + Vercel.
+- Chờ Harry: H-07, H-20, H-23. Tiếp: phát hành 0.5.0 khi Harry thử xong.
