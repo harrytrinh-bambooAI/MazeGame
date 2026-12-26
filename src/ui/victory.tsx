@@ -9,6 +9,7 @@ import './uiShared.css';
 import { FireflyCard } from './fireflyCard';
 import { TeamCardView } from './teamCard';
 import { replayRegionOf } from './replayRegion';
+import { mapBadge, playingRegion } from './mapBadge';
 import { MateStrip, useVictoryParty } from './victoryParty';
 import { useAutoRead } from './readAloud';
 import { BOSS_EMOJI, canvasToBlob, memoryFileName, renderMemoryCard, shareOrSave } from './memoryCard';
@@ -54,6 +55,7 @@ export function Victory({ app }: { app: App }) {
     app.toast('🏡', 'info');
     goHome();
   });
+  const playedRegion = playingRegion(app.content, levelId);
   const pk = party.st.kind;
   const inParty = pk === 'wait' || pk === 'ready' || pk === 'blocked' || pk === 'guest';
   useAutoRead(app, pk === 'blocked' ? 'Có bạn chưa vào được màn này.' : '');
@@ -117,7 +119,7 @@ export function Victory({ app }: { app: App }) {
       <div class="panel victory" data-testid="victory" data-busy={nav ?? undefined}>
         <CloseX onClose={village} label="Về làng" />
         <div class="vic-left">
-          <div class="eyebrow">Hoàn thành · {summary.levelName}</div>
+          <div class="eyebrow">Hoàn thành · {summary.levelName}{playedRegion ? <span data-testid="victory-map"> · {mapBadge(playedRegion)}</span> : null}</div>
           <div class="stats vic-stats">
             <div><b>{fmtTime(summary.timeMs)}</b><small>⏱</small></div>
             <div><b class="exp">+{summary.exp}</b><small>EXP</small></div>
@@ -128,6 +130,15 @@ export function Victory({ app }: { app: App }) {
           {ff && <FireflyCard app={app} result={ff} />}
         </div>
         <div class="vic-right">
+          {(pk === 'wait' || pk === 'ready' || pk === 'blocked') && party.regions.length > 1 && (
+            <div class="vic-maps" role="tablist" data-testid="vic-maps">
+              {party.regions.map((r) => (
+                <button key={r.id} class={`chip vic-map${party.region === r.id ? ' selected' : ''}`} data-nav data-testid={`vic-map-${r.id}`} aria-pressed={party.region === r.id} aria-label={`${r.name} · Màn ${r.index}`} onClick={() => party.choose(r.id)}>
+                  {r.index} <small>⭐ {r.range[0]}–{r.range[1]}</small>
+                </button>
+              ))}
+            </div>
+          )}
           {inParty ? <MateStrip mates={party.mates} /> : <div class={`vic-ask${rest ? ' tired' : ''}`} aria-hidden="true">{rest ? '😴 ' : ''}🏡 ?</div>}
           <button class={`btn vic-big ${rest ? 'primary' : 'ghost'}`} data-nav data-testid="victory-village" aria-label="Về làng" aria-disabled={nav ? 'true' : undefined} onClick={village}>
             <span class="vic-ico">🏡</span> Về làng

@@ -108,5 +108,22 @@ for (const { w, h } of SIZES) {
       await C!.ctx.close();
       await relay.close();
     });
+    test('IN-08: đội trưởng chọn bản đồ chơi tiếp (⭐), khách theo; hiện "Màn N"', async ({ browser }) => {
+      test.setTimeout(240_000);
+      const relay = await startLanServer({ port: 0, host: '127.0.0.1' });
+      const [A, B] = await room(browser, relay, ['Bo', 'Sua'], [true, true]);
+      await winAll(A!.page, [A!.page, B!.page]);
+      await expect(A!.page.getByTestId('victory-map')).toContainText('Màn 1');
+      await expect(A!.page.getByTestId('new-maze')).toHaveAttribute('data-next', 'ready', { timeout: 15_000 });
+      await expect(B!.page.getByTestId('vic-maps')).toHaveCount(0); // khách không chọn
+      await A!.page.getByTestId('vic-map-crystal_mine').tap();
+      await expect(A!.page.getByTestId('new-maze')).toHaveAttribute('data-next', 'ready', { timeout: 15_000 });
+      await A!.page.screenshot({ path: `test-results-partynext/in08-captain-${w}x${h}.png` });
+      await A!.page.getByTestId('new-maze').tap();
+      for (const p of [A!, B!]) await p.page.waitForFunction(() => !!window.__mca?.maze()?.world.level.id.startsWith('gen:crystal_mine:'), null, { timeout: 40_000 });
+      await A!.ctx.close();
+      await B!.ctx.close();
+      await relay.close();
+    });
   });
 }

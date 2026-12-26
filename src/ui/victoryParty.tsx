@@ -20,7 +20,13 @@ export interface VictoryParty {
   replay: () => boolean;
   /** Đội trưởng: báo cả đội về làng (gọi trước khi tự về). */
   homeAll: () => void;
+  /** IN-08: bản đồ cả đội sẽ chơi tiếp + danh sách bản đồ đội trưởng đã mở; đội trưởng chọn (khách tự theo qua `pick`). */
+  region: string;
+  regions: { id: string; name: string; index: number; range: readonly [number, number] }[];
+  choose: (regionId: string) => void;
 }
+
+const party_moving = (room?: { phase: string }) => !!room && room.phase === 'started';
 
 export function useVictoryParty(app: App, regionFallback: string, levelId: string | null, charId: string | null, onHome: () => void): VictoryParty {
   useStore(app.store, (s) => s.partyAutoOpen); // phiên giữ được gắn cùng lúc với cờ này → vẽ lại khi có
@@ -73,8 +79,18 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
     const info = buildNextStart(s.room, level, c.level, hexSeed());
     return !!info && s.start(info);
   };
+  const regions = (app.character?.unlockedRegions ?? ['forest'])
+    .map((id) => app.content.regionById.get(id))
+    .filter((r): r is NonNullable<typeof r> & { levelRange: [number, number] } => !!r?.levelRange)
+    .sort((a, b) => a.index - b.index)
+    .map((r) => ({ id: r.id, name: r.name, index: r.index, range: r.levelRange }));
   return {
     st,
+    region,
+    regions,
+    choose: (id: string) => {
+      if (s && s.room.me === s.room.host && s.room.phase === 'lobby' && !party_moving(room)) s.setPick(id);
+    },
     moving: !!room && room.phase === 'started',
     mates,
     next: () => start(app.newMazeId(region)),

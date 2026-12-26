@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🗺️ Hiện "Màn N · ⭐ cấp vùng" ở Tạm dừng và màn thắng; đội trưởng chọn bản đồ đã mở cho cả đội; nút 🏠 về căn cứ trong Tạm dừng (Hank, K-93).
 - 🔢 Đồ hiện cấp ở góc ô và khi nhận; bấm ⭐ bộ xem từng mốc 2/4/6 cộng gì, mốc nào đã bật (Mason, K-99).
 - 🛒❗🔨 NPC có icon chức năng (cửa hàng, nhiệm vụ, xưởng, trợ giúp, balo, thú cưng) ở làng, bản đồ nhỏ và bản đồ lớn (Brian, K-100, IN-26).
 - 🔤 Balo (máy lớn): các nút sắp xếp gộp thành MỘT nút bấm xoay vòng có icon kiểu đang chọn (Brian, K-100, IN-14).
