@@ -434,7 +434,7 @@ export class LanSession {
   /** Phát ping của máy này cho cả phòng (≥ 3 s/lần; chỉ khi đã vào phòng và đo được). Relay chỉ chuyển tiếp. */
   private sharePing() {
     const t = this.monoNow();
-    if (this.room.me < 0 || !this.conn.clock.has || t - this.lastPingAt < PING_SHARE_MS) return;
+    if (this.room.me < 0 || (this.room.phase !== 'lobby' && this.room.phase !== 'started') || this.myPaused || this.conn.state !== 'open' || !this.conn.clock.has || t - this.lastPingAt < PING_SHARE_MS) return;
     this.lastPingAt = t;
     this.sendApp({ k: 'ping', ms: Math.min(9999, Math.max(0, Math.round(this.conn.clock.rtt))) }, 'all');
   }
