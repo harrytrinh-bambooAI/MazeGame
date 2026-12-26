@@ -286,15 +286,15 @@ icon('atk_sword', (s) => {
   s.add(circle(8, 56, 3.5, C.gold, { sw: 2 }));
 });
 
-// Búa: búa tạ hai mặt nện xuống + sóng nện vàng dưới chân.
+// Búa (DES-ICON-01, DQ-3): búa tạ vung CHÉO từ trên phải xuống trái + 2 vệt vung + sao nện ở góc dưới trái
+// — dáng chéo, khác hẳn thunder_step_2_v (búa đứng thẳng + vòng sóng).
 icon('atk_hammer', (s) => {
-  s.add(s.glow(32, 44, 28, C.gold, 0.35, 16));
-  s.add(ellipse(32, 54, 26, 7, 'none', { sw: 5, stroke: C.ink }), ellipse(32, 54, 26, 7, 'none', { sw: 2.5, stroke: C.gold }));
-  for (const d of [-1, 1]) s.add(line(32 + d * 18, 46, 32 + d * 28, 40, C.gold, 3));
-  s.add(rect(29, 4, 6, 26, C.wood, { sw: 2.5 }));
-  s.add(rect(12, 26, 40, 20, C.steel, { sw: 3.5 }), rect(12, 26, 40, 7, C.steelL), rect(12, 26, 40, 20, 'none', { sw: 3.5 }));
-  s.add(rect(8, 28, 6, 16, C.armor, { sw: 2.5 }), rect(50, 28, 6, 16, C.armor, { sw: 2.5 }));
-  s.add(poly(ngon(32, 36, 5, 6), C.gold, { sw: 1.8 }));
+  s.add(s.glow(20, 44, 24, C.gold, 0.45));
+  s.add(path('M52 40 A30 30 0 0 0 26 10', 'none', { sw: 6, stroke: C.ink }), path('M52 40 A30 30 0 0 0 26 10', 'none', { sw: 2.5, stroke: C.gold }));
+  s.add(path('M58 30 A34 34 0 0 0 38 6', 'none', { sw: 4.5, stroke: C.ink }), path('M58 30 A34 34 0 0 0 38 6', 'none', { sw: 1.8, stroke: C.white, op: 0.8 }));
+  s.add(line(56, 58, 30, 32, C.ink, 9), line(56, 58, 30, 32, C.wood, 4.5), line(52, 54, 48, 50, C.gold, 4.5));
+  s.add(g('rotate(45 24 26)', rect(8, 14, 32, 24, C.steel, { sw: 4 }), rect(8, 14, 32, 8, C.steelHi), rect(8, 14, 32, 24, 'none', { sw: 4 }), rect(4, 17, 6, 18, C.armor, { sw: 2.5 }), rect(38, 17, 6, 18, C.armor, { sw: 2.5 }), poly(ngon(24, 26, 5, 6), C.gold, { sw: 2 })));
+  s.add(poly(star(10, 54, 9, 3.2, 4), C.gold, { sw: 2 }), circle(10, 54, 2, C.white));
 });
 
 // Cung: cung giương dọc, dây kéo căng, mũi tên đặt sẵn hướng phải.

@@ -563,6 +563,18 @@
       }
     },
     {
+      "key": "icons_ui",
+      "group": "icons_ui",
+      "png": {
+        "1": "atlases/icons_ui.png",
+        "2": "atlases/icons_ui@2x.png"
+      },
+      "json": {
+        "1": "atlases/icons_ui.json",
+        "2": "atlases/icons_ui@2x.json"
+      }
+    },
+    {
       "key": "mage_f-0",
       "group": "mage_f",
       "png": {
@@ -12403,6 +12415,7 @@
       "icons_items",
       "icons_portraits",
       "icons_skills",
+      "icons_ui",
       "mage_f-0",
       "mage_f-1",
       "mage_m-0",
