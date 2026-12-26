@@ -134,6 +134,8 @@ export async function probeLanPing(fetchFn: (url: string) => Promise<{ status: n
 export const LOBBY_RECONNECT_MS = 20_000;
 
 /** Tin đổi đồ (PD-477): đi thẳng tới người nghe `onApp` (TradeEngine), không qua bộ giảm phòng. */
+/** Nhịp phát ping của mình cho cả phòng. */
+export const PING_SHARE_MS = 3000;
 const TRADE_KINDS = new Set<string>(['tOffer', 'tAns', 'tPrep', 'tReady', 'tDo', 'tDone', 'tStop', 'tAsk']);
 
 export class LanSession {
@@ -176,6 +178,7 @@ export class LanSession {
     this.summary = opts.summary;
     this.storage = opts.storage;
     this.wallNow = opts.wallNow ?? (() => Date.now());
+    if (opts.now) this.monoNow = opts.now;
     this.reserveMs = opts.reserveMs ?? 150_000;
     this.conn = new LanConnection({ url: opts.url, WebSocketCtor: opts.WebSocketCtor, now: opts.now, pingMs: opts.pingMs, graceMs: opts.graceMs });
     this.conn.on((e) => {
@@ -183,7 +186,10 @@ export class LanSession {
         if (e.state === 'open' && this.room.phase === 'connecting' && this.browsing) this.dispatch({ type: 'browsing' });
         return this.notify();
       }
-      if (e.type === 'clock') return this.notify();
+      if (e.type === 'clock') {
+        this.sharePing();
+        return this.notify();
+      }
       if (e.type === 'failed') return this.dispatch({ type: 'fail', error: e.reason });
       const m = e.msg;
       if (m.t === 'm') {
@@ -406,6 +412,16 @@ export class LanSession {
   }
   get canStart(): boolean {
     return canStart(this.room, !!this.starter);
+  }
+
+  private lastPingAt = -Infinity;
+  private monoNow: () => number = () => performance.now();
+  /** Phát ping của máy này cho cả phòng (≥ 3 s/lần; chỉ khi đã vào phòng và đo được). Relay chỉ chuyển tiếp. */
+  private sharePing() {
+    const t = this.monoNow();
+    if (this.room.me < 0 || !this.conn.clock.has || t - this.lastPingAt < PING_SHARE_MS) return;
+    this.lastPingAt = t;
+    this.sendApp({ k: 'ping', ms: Math.min(9999, Math.max(0, Math.round(this.conn.clock.rtt))) }, 'all');
   }
 
   private helloMsg(): AppMsg {

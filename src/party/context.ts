@@ -64,6 +64,14 @@ export class PartyContext {
     return true;
   }
 
+  /** Ping (ms) của bé ở chỗ sim `seat`: mình = đo trực tiếp, bạn = số họ phát (vắng = máy cũ). */
+  pingOf(seat: number): number | undefined {
+    const ls = this.info.party[seat];
+    if (ls === undefined) return undefined;
+    if (ls === this.session.room.me) return this.session.synced ? Math.round(this.session.rtt) : undefined;
+    return this.session.room.members.find((m) => m.seat === ls)?.ping;
+  }
+
   /** Thẻ Đội của ván (hồ sơ lúc bắt đầu + số liệu đã đếm). */
   teamCard(): TeamCardData {
     return this.tally.card(this.info.profiles);

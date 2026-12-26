@@ -154,3 +154,10 @@
 .lb-fthumb { display: inline-block; width: 62px; height: 42px; border: 3px solid var(--line); border-radius: 8px; background-size: cover; background-position: center; background-color: #1a1d3d; text-align: center; line-height: 36px; }
 .lb-fthumb.empty { border-style: dashed; opacity: 0.6; }
 @media (prefers-reduced-motion: no-preference) { .lb-fthumb { transition: opacity 0.15s; } }
+
+/* NET-PING-01: cột sóng + ms trên thẻ thành viên */
+.lb-ping { display: inline-flex; align-items: center; gap: 3px; flex: none; font: 800 12px var(--font); color: #46d36a; }
+.lb-ping.fair { color: #ffc933; }
+.lb-ping.bad { color: #ff4d4d; }
+.lb-ping.unknown { color: #8a90b4; }
+.lb-ping-n { min-width: 2ch; text-align: right; }

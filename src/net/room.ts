@@ -17,6 +17,8 @@ export interface Member {
   away: boolean;
   /** Đang ẩn trang / bị đóng băng (tin `pause`). Chủ phòng tạm nghỉ → cả đội chờ. */
   paused?: boolean;
+  /** Ping (ms) bạn này tự đo tới relay và phát cho phòng; vắng = máy cũ / chưa có (hiện "?"). */
+  ping?: number;
   /** Tóm tắt nhân vật (chỉ host dùng để dựng chỗ trong sim). */
   sum?: SeatSummary;
 }
@@ -169,6 +171,8 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
           return v.waiting ? { ...v, waiting: false, locked: false, party: [], count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;
         case 'need':
           return v;
+        case 'ping':
+          return upd(v, msg.from, (m) => ({ ...m, ping: d.ms }));
         case 'emote':
           return { ...v, emote: { seat: msg.from, e: d.e, id: (v.emote?.id ?? 0) + 1 } };
         default:

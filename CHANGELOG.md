@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 📶 Chơi chung: thẻ từng bạn ở sảnh hiện cột sóng + số ms (xanh/vàng/đỏ), trong ván hiện cột sóng màu cạnh tên; máy bản cũ hiện "?" (Will, K-76).
 - 🔍 Đo và tìm nguyên nhân chơi qua Internet bị trễ: máy chủ Fly không chậm, trễ do cách đồng bộ (máy khách chưa tự đoán bước đi) — đang sửa (Ben, K-77).
 - 🧥 Balo có nút "Mặc đồ tốt nhất" (bấm 1 lần mặc mọi món tốt hơn) và công tắc Tự mặc đồ ngay trong Balo (Mason, K-74).
 - 🏠 Chơi qua máy chủ LAN trong nhà vẫn đăng nhập bằng ID và dùng chung nhân vật/save với link Vercel.

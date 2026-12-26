@@ -108,6 +108,9 @@ export class MazeScene extends Phaser.Scene {
   get partyEmotes(): readonly (string | null)[] {
     return this.marks?.shown ?? [];
   }
+  get partyPingLevels(): readonly string[] {
+    return this.marks?.pingLevels ?? [];
+  }
   get partyEmoteSeen(): readonly (readonly [string, number][])[] {
     return this.marks?.seen ?? [];
   }
@@ -260,7 +263,7 @@ export class MazeScene extends Phaser.Scene {
         const now = performance.now();
         const e = party.emotes.at(seat, now);
         return e ? { ...e, now } : null;
-      });
+      }, (seat) => party.pingOf(seat));
     for (const e of this.world.enemies) this.enemyViews.set(e.uid, new EnemyView(this, e));
     const shooter = this.world.enemies.find((e) => e.def.attack.projectileSpeed)?.def.atlas ?? null;
     this.fx = new FxView(this, shooter, () => !!app.store.get().settings.reduceMotion);

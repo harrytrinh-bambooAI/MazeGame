@@ -7,6 +7,7 @@ import type { CharacterRecord } from '@/domain/records';
 import { defaultLanUrl, LanSession, LAST_KIND_KEY, netChoices, probeLanPing, type Endpoint, type RelayKind, type SavedSeat } from '@/net/session';
 import { CODE_LEN, CODE_LEN_INTERNET, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
+import { pingLevel, PING_BARS } from '@/party/pingLevel';
 import { baseOf, buildSummary } from '@/party/summary';
 import { regionOf, type Member, type RoomError } from '@/net/room';
 import { useKeyboardNav, useStore } from './hooks';
@@ -262,12 +263,29 @@ function MemberRow({ m, s, started, app, onTrade }: { m: Member | undefined; s: 
       <span class={`lb-status ${state}`} data-testid={`member-status-${m.seat}`} role="img" aria-label={stateName}>
         {status}
       </span>
+      <PingBars seat={m.seat} ms={m.seat === room.me && s.synced ? Math.round(s.rtt) : m.ping} away={m.away} />
       {onTrade && m.seat !== room.me && !m.away && m.hero && (
         <button class="lb-trade" data-nav data-testid={`trade-open-${m.seat}`} aria-label={`Đổi đồ với ${m.hero.n ?? 'bạn'}`} disabled={!!room.count || room.waiting} onClick={() => onTrade(m.seat)}>
           <TradeIcon />
         </button>
       )}
     </div>
+  );
+}
+
+/** Cột sóng + số ms của một bạn (NET-PING-01): xanh < 80, vàng 80–200, đỏ > 200; máy cũ / chưa đo → "?". */
+function PingBars({ seat, ms, away }: { seat: number; ms: number | undefined; away: boolean }) {
+  const lv = away ? 'unknown' : pingLevel(ms);
+  const on = PING_BARS[lv];
+  return (
+    <span class={`lb-ping ${lv}`} data-testid={`member-ping-${seat}`} data-level={lv} data-ms={lv === 'unknown' ? '' : String(ms)} role="img" aria-label={lv === 'unknown' ? 'Chưa biết độ trễ' : `Độ trễ ${ms} ms`}>
+      <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <rect x={i * 6} y={10 - i * 5} width="4" height={6 + i * 5} rx="1" fill="currentColor" opacity={i < on ? 1 : 0.25} />
+        ))}
+      </svg>
+      <span class="lb-ping-n">{lv === 'unknown' ? '?' : ms}</span>
+    </span>
   );
 }
 

@@ -51,6 +51,8 @@ export interface TestHooks {
     emoteBoard: [number, number][];
     /** Nhật ký emote đã vẽ theo chỗ: [biểu tượng, Date.now()]. */
     emoteSeen: [string, number][][];
+    /** Mức ping đã vẽ theo chỗ (good/fair/bad/unknown, NET-PING-01). */
+    pingLevels: string[];
     /** Thẻ Đội của ván tới lúc này. */
     team: unknown;
   } | null;
@@ -224,6 +226,7 @@ export function installTestHooks(app: App, game: Phaser.Game) {
         emotes: [...m.partyEmotes],
         emoteBoard: p.emotes.active(performance.now()).map((e) => [e.seat, e.e] as [number, number]),
         emoteSeen: m.partyEmoteSeen.map((x) => x.map((y) => [y[0], y[1]] as [string, number])),
+        pingLevels: [...m.partyPingLevels],
         team: p.teamCard(),
       };
     },

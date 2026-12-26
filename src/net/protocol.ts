@@ -103,6 +103,8 @@ export const AppMsg = z.discriminatedUnion('k', [
   z.object({ k: z.literal('start'), party: z.array(Seat).min(2).max(MAX_MEMBERS), g: StartInfo.optional(), /** v4: id vùng của ván (bé ngoài nhóm vẽ ⏳ + bản đồ của đội). */ r: z.string().min(1).max(24).optional() }),
   /** Bạn vừa nối lại giữa ván: xin host gửi lại toàn bộ trạng thái (Phase 1). */
   z.object({ k: z.literal('need') }),
+  /** Mọi máy → tất cả: ping (RTT tới relay, ms) của máy gửi, ~3 s/lần. Máy cũ bỏ qua; máy không gửi → hiện "?" (NET-PING-01). */
+  z.object({ k: z.literal('ping'), ms: z.number().int().min(0).max(9999) }),
   z.object({ k: z.literal('emote'), e: z.number().int().min(0).max(EMOTES.length - 1) }),
   // Giai đoạn 2: client → host, ~30 Hz. `tick` = đếm gói của máy gửi (host bỏ gói cũ/trùng); `f` = cờ bit:
   // 1 đánh · 2 tương tác · 4 K · 8 L · 16 Space (cạnh lên, host giữ tới khi sim dùng) · 32 giữ nút cứu (giữ theo mức).

@@ -568,3 +568,50 @@ describe('sảnh theo bản đồ (v4)', () => {
     expect(s.waitSecs()).toBe(32);
   });
 });
+
+describe('ping từng người (NET-PING-01)', () => {
+  let net: FakeNetwork;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    net = new FakeNetwork();
+  });
+  afterEach(() => vi.useRealTimers());
+  const mk = (n: string) => new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: hero('ranger', n), pingMs: 1000, graceMs: 20_000 });
+
+  it('giao thức: tin ping hợp lệ trong [0, 9999], sai dạng bị loại', () => {
+    expect(AppMsg.safeParse({ k: 'ping', ms: 42 }).success).toBe(true);
+    expect(AppMsg.safeParse({ k: 'ping', ms: -1 }).success).toBe(false);
+    expect(AppMsg.safeParse({ k: 'ping', ms: 1.5 }).success).toBe(false);
+  });
+
+  it('reducer: ping lưu theo chỗ gửi; chưa có ping (máy cũ) → undefined ("?")', () => {
+    let v = initialRoom();
+    v = reduceRoom(v, { type: 'server', msg: { t: 'joined', v: PROTOCOL_VERSION, code: '1234', seat: 0, token: 't', host: 0, locked: false, max: 6, members: [{ seat: 0, away: false }, { seat: 1, away: false }] } });
+    v = reduceRoom(v, { type: 'server', msg: { t: 'm', from: 1, d: { k: 'ping', ms: 95 } } });
+    expect(v.members.find((m) => m.seat === 1)?.ping).toBe(95);
+    expect(v.members.find((m) => m.seat === 0)?.ping).toBeUndefined();
+  });
+
+  it('mỗi máy tự phát ping của mình; bạn thấy số đó, máy không phát thì vắng', async () => {
+    const a = mk('A');
+    const b = mk('B');
+    a.create();
+    await flush();
+    b.join(a.room.code!);
+    await flush();
+    await vi.advanceTimersByTimeAsync(4000);
+    await flush();
+    const pa = b.room.members.find((m) => m.seat === a.room.me)?.ping;
+    const pb = a.room.members.find((m) => m.seat === b.room.me)?.ping;
+    expect(typeof pa).toBe('number');
+    expect(typeof pb).toBe('number');
+    // máy cũ: không phát ping → bạn thấy undefined
+    const old = mk('C');
+    (old as unknown as { sharePing: () => void }).sharePing = () => {};
+    old.join(a.room.code!);
+    await flush();
+    await vi.advanceTimersByTimeAsync(4000);
+    await flush();
+    expect(a.room.members.find((m) => m.seat === old.room.me)?.ping).toBeUndefined();
+  });
+});

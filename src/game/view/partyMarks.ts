@@ -5,6 +5,7 @@ import { REVIVE_CHANNEL_MS } from '@/sim/party';
 import type { Hero } from '@/sim/hero';
 import type { World } from '@/sim/world';
 import { EMOTES, EMOTE_SHOW_MS, type ShownEmote } from '@/party/emote';
+import { pingLevel, PING_BARS, PING_COLORS } from '@/party/pingLevel';
 import { DEPTH, RES } from '../config';
 
 /** Màu theo chỗ (khác nhau rõ, không chỉ dựa vào màu: còn chấm số 1–3 và tên). */
@@ -29,6 +30,8 @@ export class PartyMarks {
   /** Nhật ký emote đã vẽ theo chỗ: [biểu tượng, Date.now() lúc bắt đầu vẽ] — test đo độ trễ giữa các máy (cùng đồng hồ máy). */
   readonly seen: [string, number][][] = [];
   private lastAt: number[] = [];
+  /** Mức ping đã vẽ theo chỗ (test đọc qua __mca.party()). */
+  readonly pingLevels: string[] = [];
 
   constructor(
     scene: Phaser.Scene,
@@ -38,6 +41,8 @@ export class PartyMarks {
     private reduceMotion: () => boolean,
     /** Emote đang hiện của một chỗ (đồng hồ giao diện, không phải giờ sim). */
     private emoteAt: (seat: number) => (ShownEmote & { now: number }) | null = () => null,
+    /** Ping (ms) của từng bé theo chỗ sim; undefined = chưa biết (NET-PING-01). */
+    private pingAt: (seat: number) => number | undefined = () => undefined,
   ) {
     this.g = scene.add.graphics().setDepth(DEPTH.fx - 2);
     this.world.heroes.forEach((_h, i) => {
@@ -91,6 +96,12 @@ export class PartyMarks {
     const ty = y - (h.state === 'down' ? 56 : 100);
     tag.setPosition(x, ty).setAlpha(ghost ? 0.4 : 1);
     for (let k = 0; k <= i; k++) g.fillStyle(col, ghost ? 0.4 : 1).fillCircle(x - i * 5 + k * 10, ty + 8, 3);
+    // Cột sóng ping bên phải thẻ tên (xanh/vàng/đỏ, không số; chưa biết = 3 cột xám mờ).
+    const lv = pingLevel(this.pingAt(i));
+    const bx = x + tag.width / 2 + 6;
+    const pc = parseInt(PING_COLORS[lv].slice(1), 16);
+    for (let k = 0; k < 3; k++) g.fillStyle(pc, ghost ? 0.3 : k < PING_BARS[lv] ? 1 : 0.3).fillRect(bx + k * 5, ty - 4 - (k + 1) * 4, 3, (k + 1) * 4);
+    this.pingLevels[i] = lv;
     if (me) g.fillStyle(col, 1).fillTriangle(x - 7, ty - 24, x + 7, ty - 24, x, ty - 14);
     // Emote: trên thẻ tên (trên ▼ của mình), viền màu chỗ; nảy nhẹ lúc hiện (giảm chuyển động: đứng yên).
     const em = ghost ? null : this.emoteAt(i);
