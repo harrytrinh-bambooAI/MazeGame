@@ -45,7 +45,18 @@ registerSkill('shield', {
     h.starCounterFx = String(s.params['counterFx'] ?? 'arrow_pierce');
     h.starCounterStunMs = num(s, 'stunMs');
     h.starCounterHealPct = num(s, 'healPct');
+    // Hộ Thần (chiêu mốc 50): hồi % máu tối đa cho mọi bạn còn đứng (mỗi bé tối đa 1 lần/giây như Ấn Hồi). Vắng tham số → không hồi.
+    const team = num(s, 'healTeamPct');
+    if (team > 0) for (const o of w.heroes) if (!o.removed) w.skillHeal(team, o);
     w.emit({ type: 'shieldOn', untilMs: h.starShieldUntil, seat: h.seat });
+  },
+});
+
+/** Núi Chắn (chiêu mốc 50 của Hộ vệ): dựng khiên rồi nện quanh mình trong một chiêu (dùng lại hành vi shield + slam). */
+registerSkill('shield_slam', {
+  release(w, s, h) {
+    getSkill('shield').release(w, s, h);
+    getSkill('slam').release(w, s, h);
   },
 });
 
@@ -131,7 +142,7 @@ registerSkill('slam', {
     const b = w.boss;
     if (dmg > 0 && b?.alive && !b.invulnerable && Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y) <= r + b.radius) {
       const exposed = b.exposed;
-      const got = b.takeHit(w, dmg, h.seat);
+      const got = b.takeHit(w, Math.round(dmg * w.critMulFor(h.seat)), h.seat);
       if (got > 0) w.skillHeal(healPct, h);
       w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
     }
@@ -156,6 +167,8 @@ registerSkill('dash', {
     const force = num(s, 'pushForce', 380);
     const stun = num(s, 'stunMs');
     const stunned = new Set<number>();
+    const dashDmg = Math.round(h.atk * num(s, 'damageMul', 0)); // Lao Kim (chiêu mốc): sát thương mỗi quái trên đường, 1 lần; vắng = không (Bước Chân Sấm cũ)
+    const struck = new Set<number>();
     let moved = 0;
     while (moved < total) {
       const step = Math.min(16, total - moved);
@@ -169,6 +182,10 @@ registerSkill('dash', {
         // Đẩy sang bên (vuông góc hướng lao), phía quái đang đứng.
         const side = Math.sign((e.pos.x - h.pos.x) * -f.y + (e.pos.y - h.pos.y) * f.x) || 1;
         e.knock = { vx: -f.y * side * force, vy: f.x * side * force, until: w.time + 220 };
+        if (dashDmg > 0 && !struck.has(e.uid)) {
+          struck.add(e.uid);
+          w.hitEnemy(e, dashDmg, h.pos, 0, 60, { seat: h.seat });
+        }
         if (stun > 0 && !stunned.has(e.uid)) {
           stunned.add(e.uid);
           w.stunEnemy(e, stun);
@@ -190,6 +207,24 @@ registerSkill('slow_zone', {
     const ms = num(s, 'durationMs', 4000);
     const stun = num(s, 'stunMs');
     if (stun > 0) for (const e of w.enemies) if (e.alive && Math.hypot(e.pos.x - here.x, e.pos.y - here.y) <= num(s, 'radius', 96) + e.radius) w.stunEnemy(e, stun);
+    // Chiêu mốc có sát thương (Vòng Băng, Bẫy Dây Leo, Lưới Điện, Sóng Nước, Lốc Xoáy, Rừng Gai): đòn một lần lúc đặt vùng; vắng damageMul = không (đường cũ).
+    const dmg = Math.round(h.atk * num(s, 'damageMul', 0));
+    if (dmg > 0) {
+      const r = num(s, 'radius', 96);
+      const healPct = num(s, 'healPct');
+      for (const e of w.enemies) {
+        if (!e.alive || Math.hypot(e.pos.x - here.x, e.pos.y - here.y) > r + e.radius) continue;
+        if (!w.grid.lineOfSight(here.x, here.y, e.pos.x, e.pos.y)) continue;
+        w.hitEnemy(e, dmg, here, 0, 60, { healPct, seat: h.seat });
+      }
+      const b = w.boss;
+      if (b?.alive && !b.invulnerable && Math.hypot(b.pos.x - here.x, b.pos.y - here.y) <= r + b.radius) {
+        const exposed = b.exposed;
+        const got = b.takeHit(w, Math.round(dmg * w.critMulFor(h.seat)), h.seat);
+        if (got > 0) w.skillHeal(healPct, h);
+        w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+      }
+    }
     w.slowZones.push({ x: here.x, y: here.y, r: num(s, 'radius', 96), until: w.time + ms, mul: num(s, 'slowMul', 0.5) });
     w.emit({ type: 'zoneOn', x: here.x, y: here.y, radius: num(s, 'radius', 96), ms, fx: String(s.params['fx'] ?? 'ice') });
   },

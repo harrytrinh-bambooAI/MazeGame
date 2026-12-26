@@ -2,6 +2,7 @@
 // chế Ấn ở Xưởng (mảnh boss + huy hiệu vùng), gắn/tháo Ấn ở kỹ năng bậc 3. Tháo Ấn trả Ấn về túi (đổi thoải mái).
 import { WORKSHOP_FLAG } from '../craft/craft';
 import { unlockedSet } from '../character/skills';
+import { kitSkillsOf, kitUnlocked } from '../character/classKit';
 import {
   PAGE_KEY,
   bookFits,
@@ -29,13 +30,20 @@ function ownedPackSkill(view: CharacterView, ctx: CommandContext, skillId: strin
   return unlockedSet(ctx.content, c.level, c.flags).has(s.unlock) ? s : null;
 }
 
+/** Chiêu mốc (cờ classKit) đã mở của nhân vật theo id — nâng bậc bằng trang sách như chiêu gói (±10%/bậc). */
+function ownedKitSkill(view: CharacterView, ctx: CommandContext, skillId: string) {
+  const c = view.character;
+  const s = kitSkillsOf(ctx.content, c.classId).find((x) => x.id === skillId);
+  return s && kitUnlocked(s, c.level) ? s : null;
+}
+
 export interface SkillUpgradeCommand extends BaseCommand {
   type: 'skill.upgrade';
   skillId: string;
 }
 
 export const skillUpgrade: CommandHandler<SkillUpgradeCommand, { tier: number; pages: number }> = (view, cmd, ctx) => {
-  const s = ownedPackSkill(view, ctx, cmd.skillId);
+  const s = ownedPackSkill(view, ctx, cmd.skillId) ?? ownedKitSkill(view, ctx, cmd.skillId);
   if (!s) return fail('LOCKED', 'Kỹ năng này chưa mở.');
   const tier = tierOf(view.character.flags, s.id);
   if (tier >= 3) return fail('MAXED', 'Kỹ năng đã ở bậc cao nhất.');

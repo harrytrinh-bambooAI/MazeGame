@@ -398,6 +398,46 @@ export const SkillSchema = z.object({
 });
 export type SkillDef = z.infer<typeof SkillSchema>;
 
+/**
+ * Nghề + chiêu mốc mới (Docs/design/CLASS-SKILL-PROPOSAL.md v1.02). Chỉ đọc khi cờ `classKit` bật; `classes.json` / `skills.json` giữ nguyên.
+ * Chiêu mốc = SkillDef + dòng (`line`) + cấp mở (`level`: 10/20/30/40/50); `kitOnly` = chiêu mới (không có trong skills.json); `from` = id chiêu cũ được giữ.
+ */
+export const KitLineSchema = z.object({ id: z.string(), name: z.string() });
+export const KitClassSchema = z.object({
+  id: ClassId,
+  baseStats: statBlock,
+  growth: statBlock,
+  baseSpeed: z.number().positive(),
+  /** Hồi mana/giây thay `combat.manaRegenPerSec` của nghề này. */
+  manaRegen: z.number().min(0),
+  /** Hồi máu: tỉ lệ HP tối đa mỗi giây. */
+  hpRegenPct: z.number().min(0).max(0.2),
+  /** Giảm hồi chiêu cố định của nghề (cộng với đồ, tổng kẹp ở combat.gear.cdrCap). */
+  cdr: z.number().min(0).max(0.4),
+  /** Chí mạng nội suy tuyến tính cấp 1 → maxLevel: [cấp 1, cấp tối đa]. */
+  crit: z.object({ rate: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]), mul: z.tuple([z.number().min(1), z.number().min(1)]) }),
+  /** Đòn thường và chiêu bắn xuyên hết quái. */
+  pierce: z.boolean(),
+  /** Hệ số sát thương đòn thường (nội tại Hộ vệ +15% = 1,15). */
+  basicMul: z.number().min(0.1).max(3),
+  lines: z.array(KitLineSchema).min(1),
+});
+export const KitSkillSchema = SkillSchema.omit({ variantOf: true }).extend({
+  line: z.string(),
+  level: z.number().int().min(1),
+  kitOnly: z.boolean(),
+  from: z.string().optional(),
+  note: z.string().optional(),
+});
+export const ClassKitSchema = z.object({
+  _note: z.string().optional(),
+  classes: z.array(KitClassSchema),
+  skills: z.array(KitSkillSchema),
+});
+export type KitClassDef = z.infer<typeof KitClassSchema>;
+export type KitSkillDef = z.infer<typeof KitSkillSchema>;
+export type ClassKitDef = z.infer<typeof ClassKitSchema>;
+
 export const LevelSchema = z.object({
   id: z.string(),
   regionId: z.string(),

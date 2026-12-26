@@ -5,6 +5,7 @@ import combatJson from './data/combat.json';
 import enemiesJson from './data/enemies.json';
 import forest01 from './data/levels/forest_01.json';
 import skillsJson from './data/skills.json';
+import classKitJson from './data/classKit.json';
 import metaJson from './data/meta.json';
 import progressionJson from './data/progression.json';
 import raritiesJson from './data/rarities.json';
@@ -33,6 +34,7 @@ import {
   EnemySchema,
   LevelSchema,
   SkillSchema,
+  ClassKitSchema,
   MetaSchema,
   ProgressionSchema,
   RaritySchema,
@@ -53,6 +55,7 @@ import {
   PetsSchema,
   AlbumSchema,
   JuiceSchema,
+  type ClassKitDef,
   type JuiceConfig,
   type AlbumConfig,
   type NpcDef,
@@ -98,6 +101,8 @@ export interface RawContent {
   enemies: unknown;
   levels: unknown;
   skills: unknown;
+  /** Bảng nghề + chiêu mốc mới (cờ classKit). */
+  classKit?: unknown;
   items: unknown;
   itemization: unknown;
   sets: unknown;
@@ -137,6 +142,8 @@ export interface Content {
   enemies: ReadonlyMap<string, EnemyDef>;
   levels: ReadonlyMap<string, LevelData>;
   skills: ReadonlyMap<string, SkillDef>;
+  /** Nghề + chiêu mốc mới; chỉ dùng khi cờ classKit bật. */
+  classKit: ClassKitDef;
   itemTemplates: ReadonlyMap<string, ItemTemplate>;
   itemTemplateList: readonly ItemTemplate[];
   itemization: Itemization;
@@ -200,6 +207,18 @@ export function buildContent(raw: RawContent): Content {
   const skills = byId(skillList, 'skills');
   for (const sk of skillList) {
     if (!progression.skillUnlocks.some((u) => u.unlock === sk.unlock)) skillErrors.push(`Kỹ năng ${sk.id}: mốc mở ${sk.unlock} không có trong progression`);
+  }
+  const classKit = parse('classKit', ClassKitSchema, raw.classKit ?? { classes: [], skills: [] });
+  if (raw.classKit !== undefined) {
+    const kitIds = new Set<string>();
+    for (const sk of classKit.skills) {
+      if (kitIds.has(sk.id) || skills.has(sk.id)) skillErrors.push(`classKit: id chiêu trùng ${sk.id}`);
+      kitIds.add(sk.id);
+      const kc = classKit.classes.find((c) => c.id === sk.classId);
+      if (!kc || !kc.lines.some((l) => l.id === sk.line)) skillErrors.push(`classKit: chiêu ${sk.id} có dòng lạ ${sk.line}`);
+      if (sk.from && !skills.has(sk.from)) skillErrors.push(`classKit: chiêu ${sk.id} giữ từ chiêu không có ${sk.from}`);
+    }
+    for (const kc of classKit.classes) if (!classesList.some((c) => c.id === kc.id)) skillErrors.push(`classKit: nghề lạ ${kc.id}`);
   }
   const weaponTypes = byId(weaponList, 'weaponTypes');
   byId(slots, 'slots');
@@ -315,6 +334,7 @@ export function buildContent(raw: RawContent): Content {
     enemies,
     levels,
     skills,
+    classKit,
     itemTemplates,
     itemTemplateList,
     itemization,
@@ -349,6 +369,7 @@ export const RAW_CONTENT: RawContent = {
   enemies: enemiesJson,
   levels: [forest01],
   skills: skillsJson,
+  classKit: classKitJson,
   items: itemsJson,
   itemization: itemizationJson,
   sets: setsJson,

@@ -16,6 +16,7 @@ import { claimReward } from './rewardCommands';
 import { addFireflies, claimBossPick } from './wave1bCommands';
 import { storyEnding, storyMark } from './storyCommands';
 import { cheatApply } from './cheatCommands';
+import { kitSetSlot } from './kitCommands';
 import { runeCraft, runeEquip, skillLearnVariant, skillSetForm, skillUpgrade } from './skillBookCommands';
 import { buyConsumable, buyOffer, openShop, pinOffer, unpinOffer } from './shopCommands';
 import { tradeAbort, tradeCommit, tradePrepare } from './tradeCommands';
@@ -73,6 +74,7 @@ registerCommand('story.ending', storyEnding);
 registerCommand('skill.upgrade', skillUpgrade);
 registerCommand('skill.learnVariant', skillLearnVariant);
 registerCommand('skill.setForm', skillSetForm);
+registerCommand('kit.setSlot', kitSetSlot); // chọn 3 chiêu tự do (cờ classKit)
 registerCommand('rune.craft', runeCraft);
 registerCommand('rune.equip', runeEquip);
 // Chế độ kiểm thử (cheat) — bật trong Cài đặt bằng mã

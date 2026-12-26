@@ -1,0 +1,982 @@
+{
+ "_note": "Bảng nghề + chiêu mốc mới (Docs/design/CLASS-SKILL-PROPOSAL.md v1.02, Harry duyệt 27/12). Chỉ đọc khi cờ classKit bật; không đụng classes.json / skills.json. Số [tạm] chỉnh bằng playtest.",
+ "classes": [
+  {
+   "id": "guardian",
+   "baseStats": {
+    "hp": 150,
+    "mana": 30,
+    "atk": 12,
+    "def": 10
+   },
+   "growth": {
+    "hp": 20,
+    "mana": 1.5,
+    "atk": 2.6,
+    "def": 2.4
+   },
+   "baseSpeed": 200,
+   "manaRegen": 2,
+   "hpRegenPct": 0.01,
+   "cdr": 0,
+   "crit": {
+    "rate": [
+     0.05,
+     0.05
+    ],
+    "mul": [
+     1.5,
+     1.5
+    ]
+   },
+   "pierce": false,
+   "basicMul": 1.15,
+   "lines": [
+    {
+     "id": "kim",
+     "name": "Kim"
+    },
+    {
+     "id": "tho",
+     "name": "Thổ"
+    }
+   ]
+  },
+  {
+   "id": "mage",
+   "baseStats": {
+    "hp": 95,
+    "mana": 100,
+    "atk": 13,
+    "def": 3
+   },
+   "growth": {
+    "hp": 9,
+    "mana": 8,
+    "atk": 2.8,
+    "def": 0.7
+   },
+   "baseSpeed": 200,
+   "manaRegen": 3,
+   "hpRegenPct": 0,
+   "cdr": 0.15,
+   "crit": {
+    "rate": [
+     0.05,
+     0.05
+    ],
+    "mul": [
+     1.5,
+     1.5
+    ]
+   },
+   "pierce": false,
+   "basicMul": 1,
+   "lines": [
+    {
+     "id": "lua",
+     "name": "Lửa"
+    },
+    {
+     "id": "bang",
+     "name": "Băng-Nước"
+    },
+    {
+     "id": "set",
+     "name": "Sét"
+    }
+   ]
+  },
+  {
+   "id": "ranger",
+   "baseStats": {
+    "hp": 100,
+    "mana": 60,
+    "atk": 12,
+    "def": 5
+   },
+   "growth": {
+    "hp": 11,
+    "mana": 3.5,
+    "atk": 2.4,
+    "def": 1
+   },
+   "baseSpeed": 220,
+   "manaRegen": 2.5,
+   "hpRegenPct": 0,
+   "cdr": 0.1,
+   "crit": {
+    "rate": [
+     0.15,
+     0.3
+    ],
+    "mul": [
+     2.0,
+     3.0
+    ]
+   },
+   "pierce": true,
+   "basicMul": 1,
+   "lines": [
+    {
+     "id": "thucvat",
+     "name": "Thực vật"
+    },
+    {
+     "id": "gio",
+     "name": "Gió"
+    }
+   ]
+  }
+ ],
+ "skills": [
+  {
+   "id": "kit_guardian_kim_10",
+   "classId": "guardian",
+   "name": "Khiên Sao",
+   "line": "kim",
+   "level": 10,
+   "kitOnly": false,
+   "key": "K",
+   "unlock": "kit_10",
+   "manaCost": 12,
+   "cooldownMs": 6000,
+   "castMs": 250,
+   "behavior": "shield",
+   "params": {
+    "durationMs": 2600,
+    "frontArcDeg": 170,
+    "counterMul": 1.6,
+    "counterRangeTiles": 7,
+    "counterFx": "arrow_pierce"
+   },
+   "desc": "Dựng khiên sao đỡ đòn phía trước, rồi bắn trả tia sao.",
+   "descShort": "Đỡ đòn, bắn trả.",
+   "from": "star_shield_1"
+  },
+  {
+   "id": "kit_guardian_tho_10",
+   "classId": "guardian",
+   "name": "Giáp Đá",
+   "line": "tho",
+   "level": 10,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_10",
+   "manaCost": 14,
+   "cooldownMs": 8000,
+   "castMs": 250,
+   "behavior": "shield",
+   "params": {
+    "durationMs": 3000,
+    "frontArcDeg": 360
+   },
+   "desc": "Giáp đá bao quanh mình, chặn mọi đòn trong chốc lát.",
+   "descShort": "Mặc giáp đá.",
+   "note": "Đề xuất: +30% Phòng thủ 8 s; sim chưa có buff Phòng thủ nên dùng khiên 360° 3 s (hành vi shield). Ben/Mia xác nhận."
+  },
+  {
+   "id": "kit_guardian_kim_20",
+   "classId": "guardian",
+   "name": "Lao Kim",
+   "line": "kim",
+   "level": 20,
+   "kitOnly": false,
+   "key": "K",
+   "unlock": "kit_20",
+   "manaCost": 16,
+   "cooldownMs": 6000,
+   "castMs": 120,
+   "behavior": "dash",
+   "params": {
+    "tiles": 3.2,
+    "pushRadius": 70,
+    "pushForce": 380,
+    "damageMul": 1.8
+   },
+   "desc": "Lao tới trước, hất bay và đánh mọi quái trên đường.",
+   "descShort": "Lao húc bay.",
+   "from": "thunder_step_2"
+  },
+  {
+   "id": "kit_guardian_tho_20",
+   "classId": "guardian",
+   "name": "Nện Đất",
+   "line": "tho",
+   "level": 20,
+   "kitOnly": false,
+   "key": "K",
+   "unlock": "kit_20",
+   "manaCost": 18,
+   "cooldownMs": 6000,
+   "castMs": 200,
+   "behavior": "slam",
+   "params": {
+    "radius": 160,
+    "stunMs": 1500,
+    "damageMul": 2.4
+   },
+   "desc": "Nện đất tại chỗ, quái xung quanh bị choáng.",
+   "descShort": "Nện, quái choáng.",
+   "from": "thunder_step_2_v"
+  },
+  {
+   "id": "kit_guardian_kim_30",
+   "classId": "guardian",
+   "name": "Khiên Neo",
+   "line": "kim",
+   "level": 30,
+   "kitOnly": false,
+   "key": "K",
+   "unlock": "kit_30",
+   "manaCost": 20,
+   "cooldownMs": 8000,
+   "castMs": 250,
+   "behavior": "anchor_shield",
+   "params": {
+    "aheadTiles": 1,
+    "widthTiles": 1.6,
+    "durationMs": 4000
+   },
+   "desc": "Cắm khiên trước mặt 4 giây, chắn đạn cho cả đội.",
+   "descShort": "Khiên che bạn.",
+   "from": "star_shield_1_v"
+  },
+  {
+   "id": "kit_guardian_tho_30",
+   "classId": "guardian",
+   "name": "Tường Đá",
+   "line": "tho",
+   "level": 30,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_30",
+   "manaCost": 18,
+   "cooldownMs": 8000,
+   "castMs": 300,
+   "behavior": "ice_wall",
+   "params": {
+    "aheadTiles": 2,
+    "widthTiles": 3,
+    "durationMs": 4000
+   },
+   "desc": "Dựng tường đá chặn đường quái 4 giây.",
+   "descShort": "Dựng tường.",
+   "note": "Dùng hành vi ice_wall (hiệu ứng vẽ vẫn là băng cho tới khi Dom làm hiệu ứng đá)."
+  },
+  {
+   "id": "kit_guardian_kim_40",
+   "classId": "guardian",
+   "name": "Chém Kim",
+   "line": "kim",
+   "level": 40,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_40",
+   "manaCost": 26,
+   "cooldownMs": 14000,
+   "castMs": 200,
+   "behavior": "slam",
+   "params": {
+    "radius": 192,
+    "stunMs": 0,
+    "damageMul": 4.5
+   },
+   "desc": "Chém một nhát lớn quanh mình.",
+   "descShort": "Chém lớn."
+  },
+  {
+   "id": "kit_guardian_tho_40",
+   "classId": "guardian",
+   "name": "Động Đất",
+   "line": "tho",
+   "level": 40,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_40",
+   "manaCost": 28,
+   "cooldownMs": 14000,
+   "castMs": 200,
+   "behavior": "slam",
+   "params": {
+    "radius": 256,
+    "stunMs": 2000,
+    "damageMul": 3.9
+   },
+   "desc": "Đất rung mạnh, quái bị choáng 2 giây.",
+   "descShort": "Đất rung."
+  },
+  {
+   "id": "kit_guardian_kim_50",
+   "classId": "guardian",
+   "name": "Hộ Thần Ánh Sáng",
+   "line": "kim",
+   "level": 50,
+   "kitOnly": false,
+   "key": "K",
+   "unlock": "kit_50",
+   "manaCost": 30,
+   "cooldownMs": 22000,
+   "castMs": 350,
+   "behavior": "shield",
+   "params": {
+    "durationMs": 4000,
+    "frontArcDeg": 360,
+    "counterMul": 0,
+    "healTeamPct": 0.1
+   },
+   "desc": "Vòm sáng che mọi đòn quanh mình và hồi máu cả đội.",
+   "descShort": "Che cả đội.",
+   "from": "light_dome_3"
+  },
+  {
+   "id": "kit_guardian_tho_50",
+   "classId": "guardian",
+   "name": "Núi Chắn",
+   "line": "tho",
+   "level": 50,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_50",
+   "manaCost": 32,
+   "cooldownMs": 20000,
+   "castMs": 350,
+   "behavior": "shield_slam",
+   "params": {
+    "durationMs": 3000,
+    "frontArcDeg": 360,
+    "counterMul": 0,
+    "radius": 256,
+    "stunMs": 0,
+    "damageMul": 4.2
+   },
+   "desc": "Núi đá che chở rồi nện mạnh quanh mình.",
+   "descShort": "Núi che chở.",
+   "note": "Đề xuất: -50% sát thương nhận 5 s; sim chưa có nên dùng khiên 360° 3 s + nện (hành vi ghép shield_slam)."
+  },
+  {
+   "id": "kit_mage_lua_10",
+   "classId": "mage",
+   "name": "Cầu Lửa",
+   "line": "lua",
+   "level": 10,
+   "kitOnly": false,
+   "key": "K",
+   "unlock": "kit_10",
+   "manaCost": 18,
+   "cooldownMs": 4000,
+   "castMs": 285,
+   "behavior": "power_shot",
+   "params": {
+    "damageMul": 2.3,
+    "projectileSpeed": 440,
+    "rangeTiles": 8,
+    "radius": 12,
+    "fx": "fire_bolt",
+    "aoeRadius": 128,
+    "aoeMul": 0.7
+   },
+   "desc": "Cầu lửa nổ vùng nhỏ quanh mục tiêu.",
+   "descShort": "Cầu lửa nổ.",
+   "from": "fireball_1"
+  },
+  {
+   "id": "kit_mage_bang_10",
+   "classId": "mage",
+   "name": "Tia Băng",
+   "line": "bang",
+   "level": 10,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_10",
+   "manaCost": 14,
+   "cooldownMs": 3500,
+   "castMs": 285,
+   "behavior": "power_shot",
+   "params": {
+    "damageMul": 1.9,
+    "projectileSpeed": 440,
+    "rangeTiles": 7,
+    "radius": 11,
+    "fx": "fire_bolt",
+    "stunMs": 300
+   },
+   "desc": "Bắn tia băng vào mục tiêu, làm quái khựng lại.",
+   "descShort": "Tia băng.",
+   "note": "Đề xuất: chậm 2 s; đạn bắn chưa có hiệu ứng chậm nên dùng choáng 0,3 s. Hiệu ứng vẽ dùng fire_bolt tạm."
+  },
+  {
+   "id": "kit_mage_set_10",
+   "classId": "mage",
+   "name": "Tia Sét",
+   "line": "set",
+   "level": 10,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_10",
+   "manaCost": 14,
+   "cooldownMs": 3500,
+   "castMs": 285,
+   "behavior": "power_shot",
+   "params": {
+    "damageMul": 2.0,
+    "projectileSpeed": 480,
+    "rangeTiles": 7,
+    "radius": 11,
+    "fx": "fire_bolt",
+    "stunMs": 500
+   },
+   "desc": "Bắn tia sét, quái bị choáng nửa giây.",
+   "descShort": "Tia sét.",
+   "note": "Hiệu ứng vẽ dùng fire_bolt tạm."
+  },
+  {
+   "id": "kit_mage_lua_20",
+   "classId": "mage",
+   "name": "Lửa Nảy",
+   "line": "lua",
+   "level": 20,
+   "kitOnly": false,
+   "key": "K",
+   "unlock": "kit_20",
+   "manaCost": 20,
+   "cooldownMs": 4500,
+   "castMs": 285,
+   "behavior": "bounce_shot",
+   "params": {
+    "damageMul": 2.0,
+    "projectileSpeed": 480,
+    "rangeTiles": 8,
+    "radius": 11,
+    "fx": "fire_bolt",
+    "bounces": 3,
+    "bounceMul": 0.7,
+    "bounceRangeTiles": 4
+   },
+   "desc": "Cầu lửa nảy sang quái gần, tối đa ba lần.",
+   "descShort": "Lửa nảy.",
+   "from": "fireball_1_v"
+  },
+  {
+   "id": "kit_mage_bang_20",
+   "classId": "mage",
+   "name": "Vòng Băng",
+   "line": "bang",
+   "level": 20,
+   "kitOnly": false,
+   "key": "K",
+   "unlock": "kit_20",
+   "manaCost": 22,
+   "cooldownMs": 7000,
+   "castMs": 300,
+   "behavior": "slow_zone",
+   "params": {
+    "aheadTiles": 2,
+    "radius": 160,
+    "durationMs": 5000,
+    "slowMul": 0.45,
+    "fx": "ice",
+    "damageMul": 0.8
+   },
+   "desc": "Đặt vòng băng quanh trước mặt, quái bị đau và chậm.",
+   "descShort": "Băng quanh mình.",
+   "from": "ice_ring_2"
+  },
+  {
+   "id": "kit_mage_set_20",
+   "classId": "mage",
+   "name": "Sét Chuỗi",
+   "line": "set",
+   "level": 20,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_20",
+   "manaCost": 22,
+   "cooldownMs": 6000,
+   "castMs": 285,
+   "behavior": "bounce_shot",
+   "params": {
+    "damageMul": 1.4,
+    "projectileSpeed": 520,
+    "rangeTiles": 8,
+    "radius": 11,
+    "fx": "fire_bolt",
+    "bounces": 4,
+    "bounceMul": 1.0,
+    "bounceRangeTiles": 4
+   },
+   "desc": "Tia sét nhảy qua bốn quái liền nhau.",
+   "descShort": "Sét nhảy.",
+   "note": "Hiệu ứng vẽ dùng fire_bolt tạm."
+  },
+  {
+   "id": "kit_mage_lua_30",
+   "classId": "mage",
+   "name": "Mưa Lửa",
+   "line": "lua",
+   "level": 30,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_30",
+   "manaCost": 28,
+   "cooldownMs": 10000,
+   "castMs": 500,
+   "behavior": "rain",
+   "params": {
+    "waves": 3,
+    "intervalMs": 380,
+    "radius": 118,
+    "damageMul": 1.6,
+    "aheadTiles": 3.5,
+    "fx": "light"
+   },
+   "desc": "Ba đợt lửa rơi xuống vùng trước mặt.",
+   "descShort": "Mưa lửa."
+  },
+  {
+   "id": "kit_mage_bang_30",
+   "classId": "mage",
+   "name": "Tường Băng",
+   "line": "bang",
+   "level": 30,
+   "kitOnly": false,
+   "key": "K",
+   "unlock": "kit_30",
+   "manaCost": 22,
+   "cooldownMs": 8000,
+   "castMs": 300,
+   "behavior": "ice_wall",
+   "params": {
+    "aheadTiles": 2,
+    "widthTiles": 3,
+    "durationMs": 4000
+   },
+   "desc": "Dựng tường băng, quái và đạn không qua được.",
+   "descShort": "Tường băng.",
+   "from": "ice_ring_2_v",
+   "note": "Đề xuất có sát thương ×0,9; hành vi ice_wall không gây sát thương nên bỏ."
+  },
+  {
+   "id": "kit_mage_set_30",
+   "classId": "mage",
+   "name": "Lưới Điện",
+   "line": "set",
+   "level": 30,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_30",
+   "manaCost": 24,
+   "cooldownMs": 8000,
+   "castMs": 300,
+   "behavior": "slow_zone",
+   "params": {
+    "aheadTiles": 2.5,
+    "radius": 192,
+    "durationMs": 3000,
+    "slowMul": 0.6,
+    "fx": "ice",
+    "damageMul": 1.2,
+    "stunMs": 1000
+   },
+   "desc": "Giăng lưới điện, quái trong vùng bị choáng.",
+   "descShort": "Lưới điện."
+  },
+  {
+   "id": "kit_mage_lua_40",
+   "classId": "mage",
+   "name": "Bão Lửa",
+   "line": "lua",
+   "level": 40,
+   "kitOnly": false,
+   "key": "K",
+   "unlock": "kit_40",
+   "manaCost": 36,
+   "cooldownMs": 14000,
+   "castMs": 500,
+   "behavior": "rain",
+   "params": {
+    "waves": 3,
+    "intervalMs": 380,
+    "radius": 118,
+    "damageMul": 2.8,
+    "aheadTiles": 3.5,
+    "fx": "light"
+   },
+   "desc": "Ba đợt bão lửa giáng xuống vùng lớn.",
+   "descShort": "Bão lửa.",
+   "from": "light_storm_3"
+  },
+  {
+   "id": "kit_mage_bang_40",
+   "classId": "mage",
+   "name": "Sóng Nước",
+   "line": "bang",
+   "level": 40,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_40",
+   "manaCost": 34,
+   "cooldownMs": 14000,
+   "castMs": 300,
+   "behavior": "slow_zone",
+   "params": {
+    "aheadTiles": 2.5,
+    "radius": 256,
+    "durationMs": 2000,
+    "slowMul": 0.5,
+    "fx": "ice",
+    "damageMul": 3.6
+   },
+   "desc": "Sóng nước quét vùng lớn, quái bị chậm.",
+   "descShort": "Sóng nước."
+  },
+  {
+   "id": "kit_mage_set_40",
+   "classId": "mage",
+   "name": "Mưa Sét",
+   "line": "set",
+   "level": 40,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_40",
+   "manaCost": 36,
+   "cooldownMs": 14000,
+   "castMs": 500,
+   "behavior": "rain",
+   "params": {
+    "waves": 3,
+    "intervalMs": 380,
+    "radius": 118,
+    "damageMul": 2.8,
+    "aheadTiles": 3.5,
+    "fx": "light"
+   },
+   "desc": "Ba đợt sét giáng xuống vùng lớn.",
+   "descShort": "Mưa sét."
+  },
+  {
+   "id": "kit_mage_lua_50",
+   "classId": "mage",
+   "name": "Núi Lửa",
+   "line": "lua",
+   "level": 50,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_50",
+   "manaCost": 46,
+   "cooldownMs": 20000,
+   "castMs": 500,
+   "behavior": "rain",
+   "params": {
+    "waves": 1,
+    "intervalMs": 380,
+    "radius": 256,
+    "damageMul": 9.1,
+    "aheadTiles": 3.5,
+    "fx": "light"
+   },
+   "desc": "Núi lửa phun, một đòn rất lớn.",
+   "descShort": "Núi lửa."
+  },
+  {
+   "id": "kit_mage_bang_50",
+   "classId": "mage",
+   "name": "Bão Tuyết",
+   "line": "bang",
+   "level": 50,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_50",
+   "manaCost": 46,
+   "cooldownMs": 20000,
+   "castMs": 500,
+   "behavior": "rain",
+   "params": {
+    "waves": 4,
+    "intervalMs": 380,
+    "radius": 118,
+    "damageMul": 2.5,
+    "aheadTiles": 3.5,
+    "fx": "light"
+   },
+   "desc": "Bốn đợt bão tuyết giáng xuống.",
+   "descShort": "Bão tuyết.",
+   "note": "Đề xuất có chậm; hành vi rain chưa có chậm nên chỉ sát thương."
+  },
+  {
+   "id": "kit_mage_set_50",
+   "classId": "mage",
+   "name": "Thiên Lôi",
+   "line": "set",
+   "level": 50,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_50",
+   "manaCost": 44,
+   "cooldownMs": 20000,
+   "castMs": 500,
+   "behavior": "rain",
+   "params": {
+    "waves": 1,
+    "intervalMs": 380,
+    "radius": 256,
+    "damageMul": 8.4,
+    "aheadTiles": 3.5,
+    "fx": "light"
+   },
+   "desc": "Sét lớn giáng xuống một đòn mạnh.",
+   "descShort": "Sét lớn."
+  },
+  {
+   "id": "kit_ranger_thucvat_10",
+   "classId": "ranger",
+   "name": "Tên Xuyên Lá",
+   "line": "thucvat",
+   "level": 10,
+   "kitOnly": false,
+   "key": "K",
+   "unlock": "kit_10",
+   "manaCost": 16,
+   "cooldownMs": 4500,
+   "castMs": 333,
+   "behavior": "power_shot",
+   "params": {
+    "damageMul": 2.6,
+    "projectileSpeed": 720,
+    "rangeTiles": 9,
+    "radius": 10,
+    "fx": "arrow_pierce",
+    "pierce": 99
+   },
+   "desc": "Mũi tên xuyên mọi quái trên đường thẳng.",
+   "descShort": "Tên xuyên quái.",
+   "from": "leaf_arrow_1"
+  },
+  {
+   "id": "kit_ranger_gio_10",
+   "classId": "ranger",
+   "name": "Tên Gió",
+   "line": "gio",
+   "level": 10,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_10",
+   "manaCost": 14,
+   "cooldownMs": 4000,
+   "castMs": 333,
+   "behavior": "power_shot",
+   "params": {
+    "damageMul": 2.2,
+    "projectileSpeed": 720,
+    "rangeTiles": 9,
+    "radius": 10,
+    "fx": "arrow_pierce",
+    "pierce": 99
+   },
+   "desc": "Mũi tên gió xuyên quái.",
+   "descShort": "Tên gió.",
+   "note": "Đề xuất có đẩy lùi; hiệu ứng đẩy lùi cho đạn chưa có nên bỏ."
+  },
+  {
+   "id": "kit_ranger_thucvat_20",
+   "classId": "ranger",
+   "name": "Bẫy Dây Leo",
+   "line": "thucvat",
+   "level": 20,
+   "kitOnly": false,
+   "key": "K",
+   "unlock": "kit_20",
+   "manaCost": 20,
+   "cooldownMs": 8000,
+   "castMs": 300,
+   "behavior": "slow_zone",
+   "params": {
+    "aheadTiles": 3,
+    "radius": 160,
+    "durationMs": 4500,
+    "slowMul": 0.4,
+    "fx": "vine",
+    "damageMul": 1.8
+   },
+   "desc": "Ném bẫy dây leo, quái trong vùng bị đau và chậm.",
+   "descShort": "Dây leo giữ quái.",
+   "from": "vine_trap_2"
+  },
+  {
+   "id": "kit_ranger_gio_20",
+   "classId": "ranger",
+   "name": "Tên Chẻ Ba",
+   "line": "gio",
+   "level": 20,
+   "kitOnly": false,
+   "key": "K",
+   "unlock": "kit_20",
+   "manaCost": 18,
+   "cooldownMs": 5000,
+   "castMs": 333,
+   "behavior": "power_shot",
+   "params": {
+    "damageMul": 1.56,
+    "projectileSpeed": 720,
+    "rangeTiles": 8,
+    "radius": 10,
+    "fx": "arrow_pierce",
+    "pierce": 99,
+    "count": 3,
+    "spreadDeg": 15
+   },
+   "desc": "Bắn ba mũi tên hình quạt, xuyên quái.",
+   "descShort": "Ba mũi tên.",
+   "from": "leaf_arrow_1_v"
+  },
+  {
+   "id": "kit_ranger_thucvat_30",
+   "classId": "ranger",
+   "name": "Dây Trói",
+   "line": "thucvat",
+   "level": 30,
+   "kitOnly": false,
+   "key": "K",
+   "unlock": "kit_30",
+   "manaCost": 18,
+   "cooldownMs": 7000,
+   "castMs": 300,
+   "behavior": "root_zone",
+   "params": {
+    "aheadTiles": 2,
+    "radius": 44,
+    "durationMs": 6000,
+    "rootMs": 3000,
+    "fx": "vine"
+   },
+   "desc": "Đặt bẫy dây, quái đầu tiên bị trói ba giây.",
+   "descShort": "Trói quái.",
+   "from": "vine_trap_2_v",
+   "note": "Đề xuất có sát thương ×1,0; root_zone không gây sát thương nên bỏ."
+  },
+  {
+   "id": "kit_ranger_gio_30",
+   "classId": "ranger",
+   "name": "Lốc Xoáy",
+   "line": "gio",
+   "level": 30,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_30",
+   "manaCost": 22,
+   "cooldownMs": 8000,
+   "castMs": 300,
+   "behavior": "slow_zone",
+   "params": {
+    "aheadTiles": 2.5,
+    "radius": 192,
+    "durationMs": 3000,
+    "slowMul": 0.4,
+    "fx": "vine",
+    "damageMul": 1.8
+   },
+   "desc": "Lốc xoáy làm quái trong vùng đau và chậm.",
+   "descShort": "Lốc làm chậm.",
+   "note": "Đề xuất có hút quái vào; chưa có hiệu ứng hút nên đổi thành làm chậm."
+  },
+  {
+   "id": "kit_ranger_thucvat_40",
+   "classId": "ranger",
+   "name": "Hạt Nổ",
+   "line": "thucvat",
+   "level": 40,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_40",
+   "manaCost": 30,
+   "cooldownMs": 14000,
+   "castMs": 333,
+   "behavior": "power_shot",
+   "params": {
+    "damageMul": 4.5,
+    "projectileSpeed": 560,
+    "rangeTiles": 8,
+    "radius": 12,
+    "fx": "arrow_pierce",
+    "pierce": 0,
+    "aoeRadius": 160,
+    "aoeMul": 1.0
+   },
+   "desc": "Bắn hạt nổ, nổ vùng quanh mục tiêu.",
+   "descShort": "Hạt nổ."
+  },
+  {
+   "id": "kit_ranger_gio_40",
+   "classId": "ranger",
+   "name": "Mưa Tên Gió",
+   "line": "gio",
+   "level": 40,
+   "kitOnly": false,
+   "key": "K",
+   "unlock": "kit_40",
+   "manaCost": 34,
+   "cooldownMs": 14000,
+   "castMs": 500,
+   "behavior": "rain",
+   "params": {
+    "waves": 3,
+    "intervalMs": 420,
+    "radius": 104,
+    "damageMul": 2.8,
+    "aheadTiles": 4,
+    "fx": "star"
+   },
+   "desc": "Bắn tên lên trời, mưa tên rơi ba đợt.",
+   "descShort": "Mưa tên.",
+   "from": "star_rain_3"
+  },
+  {
+   "id": "kit_ranger_thucvat_50",
+   "classId": "ranger",
+   "name": "Rừng Gai",
+   "line": "thucvat",
+   "level": 50,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_50",
+   "manaCost": 40,
+   "cooldownMs": 20000,
+   "castMs": 300,
+   "behavior": "slow_zone",
+   "params": {
+    "aheadTiles": 2.5,
+    "radius": 192,
+    "durationMs": 5000,
+    "slowMul": 0.4,
+    "fx": "vine",
+    "damageMul": 3.5
+   },
+   "desc": "Rừng gai mọc lên, quái bị đau và chậm.",
+   "descShort": "Rừng gai."
+  },
+  {
+   "id": "kit_ranger_gio_50",
+   "classId": "ranger",
+   "name": "Bão Gió",
+   "line": "gio",
+   "level": 50,
+   "kitOnly": true,
+   "key": "K",
+   "unlock": "kit_50",
+   "manaCost": 44,
+   "cooldownMs": 20000,
+   "castMs": 500,
+   "behavior": "rain",
+   "params": {
+    "waves": 4,
+    "intervalMs": 420,
+    "radius": 192,
+    "damageMul": 2.8,
+    "aheadTiles": 4,
+    "fx": "star"
+   },
+   "desc": "Bão gió giáng bốn đợt xuống vùng lớn.",
+   "descShort": "Bão gió."
+  }
+ ]
+}

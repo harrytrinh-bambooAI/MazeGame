@@ -7,6 +7,7 @@ import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
 import { petStage } from '@/domain/album';
 import { skillsFor } from '@/domain/character/skills';
+import { CLASS_KIT_LIVE, kitCombat, kitSkillsFor } from '@/domain/character/classKit';
 import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { HeroWeapon } from '@/sim/hero';
 import { Grid, TILE } from '@/sim/grid';
@@ -91,7 +92,14 @@ export class Render3dRun {
     this.levelName = resolved.name;
     app.setRunName(resolved.name);
     this.runId = data.resume?.runId ?? uuidFrom(new Rng(`${data.charId}:${data.levelId}:${Date.now()}`));
-    this.world = new World(resolved.level, content, { seed: this.runId, heroStats: characterStats(content, char, view.items), petId: char.petId, heroGear: characterGear(content, char, view.items) });
+    this.world = new World(resolved.level, content, {
+      seed: this.runId,
+      heroStats: characterStats(content, { ...char, classKit: CLASS_KIT_LIVE }, view.items),
+      petId: char.petId,
+      heroGear: characterGear(content, char, view.items),
+      classKit: CLASS_KIT_LIVE,
+      heroKit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level) : null,
+    });
     // Vũ khí/khiên/kỹ năng như MazeScene.applyWeapon.
     const weaponId = char.equipment.weapon;
     const item = weaponId ? view.items.get(weaponId) : undefined;
@@ -101,7 +109,7 @@ export class Render3dRun {
     const h = this.world.hero;
     h.weapon = (type && map[type]) || fallback[char.classId] || 'sword';
     h.hasShield = !!char.equipment.shield && !!view.items.get(char.equipment.shield);
-    h.skills = skillsFor(content, char.classId, char.level, char.flags);
+    h.skills = CLASS_KIT_LIVE ? kitSkillsFor(content, char.classId, char.level, char.flags) : skillsFor(content, char.classId, char.level, char.flags);
     if (data.resume?.state) {
       try {
         this.world.restore(data.resume.state as WorldSnapshot);

@@ -7,14 +7,15 @@ import type { Stats } from './stats';
 
 type S = Pick<Stats, 'hp' | 'mana' | 'atk' | 'def' | 'speed'>;
 /** Chưa làm tròn — dùng để so hơn kém (tự mặc đồ). */
-export const rawPowerOfStats = (s: S): number => s.hp / 10 + s.mana / 10 + 2 * s.atk + 2 * s.def + s.speed / 10;
-export const powerOfStats = (s: S): number => Math.round(rawPowerOfStats(s));
+/** `classKit` (Q3, CLASS-SKILL-PROPOSAL v1.02): Phòng thủ ×1 thay ×2. Mặc định tắt = công thức cũ. */
+export const rawPowerOfStats = (s: S, classKit = false): number => s.hp / 10 + s.mana / 10 + 2 * s.atk + (classKit ? 1 : 2) * s.def + s.speed / 10;
+export const powerOfStats = (s: S, classKit = false): number => Math.round(rawPowerOfStats(s, classKit));
 
 /** Chiến lực của nhân vật với trang bị hiện tại (chỉ số cuối từ `characterStats`, gồm cả modifier thêm như thành tựu). */
 export function characterPower(
   content: Content,
-  character: Pick<CharacterRecord, 'classId' | 'level' | 'equipment'> & { flags?: CharacterRecord['flags']; cheatStats?: CharacterRecord['cheatStats'] },
+  character: Pick<CharacterRecord, 'classId' | 'level' | 'equipment'> & { flags?: CharacterRecord['flags']; cheatStats?: CharacterRecord['cheatStats']; classKit?: boolean },
   items: { get(id: string): Readonly<ItemRecord> | undefined },
 ): number {
-  return powerOfStats(characterStats(content, character, items));
+  return powerOfStats(characterStats(content, character, items), !!character.classKit);
 }

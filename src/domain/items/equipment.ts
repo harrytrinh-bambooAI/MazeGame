@@ -3,6 +3,7 @@
 import type { ClassId, Content, SetEffect, SlotId, StatId } from '@/content';
 import { achievementMods } from '../character/collection';
 import { unlockedSet } from '../character/skills';
+import { kitClassDef } from '../character/classKit';
 import { finalStats, type StatModifier, type Stats } from '../character/stats';
 import type { CharacterRecord, ItemRecord } from '../records';
 import { isTwoHanded, rarityTier, totalStats, usableByClass } from './items';
@@ -183,7 +184,9 @@ export function characterGear(content: Content, character: Pick<CharacterRecord,
 }
 
 /** Nội tại của các gói kỹ năng đã mở (theo cấp) — cộng dồn, mỗi gói một nguồn. */
-export function passiveMods(content: Content, character: Pick<CharacterRecord, 'classId' | 'level'> & { flags?: CharacterRecord['flags'] }): StatModifier[] {
+export function passiveMods(content: Content, character: Pick<CharacterRecord, 'classId' | 'level'> & { flags?: CharacterRecord['flags'] }, classKit = false): StatModifier[] {
+  // Cờ classKit: nội tại nghề nằm sẵn trong bảng classKit.json (chỉ số mới, hồi máu, chí mạng…) → bỏ nội tại gói cũ để khỏi cộng đôi.
+  if (classKit) return [];
   const unlocked = unlockedSet(content, character.level, character.flags);
   return content.progression.passives
     .filter((p) => p.classId === character.classId && unlocked.has(p.unlock))
@@ -193,14 +196,17 @@ export function passiveMods(content: Content, character: Pick<CharacterRecord, '
 /** Chỉ số cuối của nhân vật gồm trang bị + bộ (+ modifier tạm thời truyền thêm). */
 export function characterStats(
   content: Content,
-  character: Pick<CharacterRecord, 'classId' | 'level' | 'equipment'> & { flags?: CharacterRecord['flags']; cheatStats?: CharacterRecord['cheatStats'] },
+  character: Pick<CharacterRecord, 'classId' | 'level' | 'equipment'> & { flags?: CharacterRecord['flags']; cheatStats?: CharacterRecord['cheatStats']; classKit?: boolean },
   items: ItemLookup,
   extraMods: readonly StatModifier[] = [],
 ): Stats {
-  const cls = content.classes.get(character.classId)!;
+  const classKit = !!character.classKit;
+  const base = content.classes.get(character.classId)!;
+  // Cờ classKit bật: chỉ số gốc / tăng / tốc chạy đọc bảng classKit.json; tắt → classes.json y hệt cũ.
+  const cls = classKit ? kitClassDef(content, base) : base;
   // Chỉ số cộng thêm từ chế độ kiểm thử (cheat) — phẳng.
   const cheat: StatModifier[] = Object.entries(character.cheatStats ?? {}).map(([stat, value]) => ({ stat: stat as StatModifier['stat'], kind: 'flat', value: value ?? 0, source: 'cheat' }));
-  return finalStats(cls, content.progression, character.level, [...equipmentBonuses(content, character, items).mods, ...passiveMods(content, character), ...achievementMods(content, { flags: character.flags ?? {} }), ...cheat, ...extraMods]);
+  return finalStats(cls, content.progression, character.level, [...equipmentBonuses(content, character, items).mods, ...passiveMods(content, character, classKit), ...achievementMods(content, { flags: character.flags ?? {} }), ...cheat, ...extraMods]);
 }
 
 /** Thuộc tính liên quan nghề (dùng so sánh "có cải thiện không"). */

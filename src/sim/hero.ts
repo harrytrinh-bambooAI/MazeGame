@@ -2,6 +2,7 @@
 import type { CombatDef, SkillDef } from '@/content';
 import type { Stats } from '@/domain/character/stats';
 import { NO_GEAR, type CombatGear } from '@/domain/items/equipment';
+import type { KitCombat } from '@/domain/character/classKit';
 import type { Vec } from './grid';
 import type { Facing4 } from './types';
 
@@ -73,6 +74,24 @@ export class Hero {
   bonusSpellCdMs = 0;
   bonusSpellReadyAt = 0;
 
+  // --- Nghề mới (cờ classKit của World; mặc định 0 / false = sim cũ y hệt, không gọi RNG thêm). Đặt qua applyKit.
+  /** Chí mạng: tỉ lệ (0 = không roll RNG) và hệ số sát thương. */
+  critRate = 0;
+  critMul = 1;
+  /** Hồi máu: tỉ lệ HP tối đa mỗi giây; phần lẻ cộng dồn tới khi đủ 1 máu. */
+  hpRegenPct = 0;
+  hpRegenAcc = 0;
+  /** Đạn (đòn thường + chiêu bắn) xuyên hết quái. */
+  kitPierce = false;
+  /** Hệ số sát thương đòn thường cận chiến (nội tại Hộ vệ). */
+  basicMul = 1;
+  /** Giảm hồi chiêu của nghề (cộng với đồ, tổng kẹp ở combat.gear.cdrCap) và phần từ đồ gần nhất. */
+  kitCdr = 0;
+  gearCdr = 0;
+  private gearCur: CombatGear = NO_GEAR;
+  /** Hồi mana nền (mặc định combat.manaRegenPerSec; nghề mới ghi đè). */
+  manaRegenBase: number;
+
   attackAt = -Infinity;
   attackHitDone = false;
   attackBufferedAt = -Infinity;
@@ -116,16 +135,20 @@ export class Hero {
     this.speed = stats.speed;
     this.radius = cfg.hero.radius;
     this.manaRegen = cfg.manaRegenPerSec;
+    this.manaRegenBase = cfg.manaRegenPerSec;
   }
 
   /** Áp trang bị chiến đấu (gọi lại được khi đổi đồ; giữ khiên/hồi chiêu đang chạy). Kẹp trần theo combat.gear. */
   applyGear(g: CombatGear = NO_GEAR) {
+    this.gearCur = g;
     const caps = this.cfg.gear;
     const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : 0));
     this.rangedMul = 1 + clamp(g.rangedDamage, -0.5, caps.rangedDamageCap);
     this.costMul = 1 + clamp(g.skillCost, -caps.skillCostCap, 1);
-    this.cdMul = 1 - clamp(g.cdr, 0, caps.cdrCap);
-    this.manaRegen = this.cfg.manaRegenPerSec + clamp(g.manaRegen, 0, caps.manaRegenCap);
+    this.gearCdr = clamp(g.cdr, 0, caps.cdrCap);
+    // kitCdr = 0 (cờ tắt): 1 − min(cap, 0 + đồ) = 1 − đồ, giống hệt cũ.
+    this.cdMul = 1 - Math.min(caps.cdrCap, this.kitCdr + this.gearCdr);
+    this.manaRegen = this.manaRegenBase + clamp(g.manaRegen, 0, caps.manaRegenCap);
     const sp = (id: string) => g.specials.filter((s) => s.id === id).sort((a, b) => b.value - a.value)[0];
     const shield = sp('periodic_shield');
     this.gearShieldPct = shield ? clamp(shield.value, 0, 0.5) : 0;
@@ -135,6 +158,18 @@ export class Hero {
     const spell = sp('bonus_spell');
     this.bonusSpellValue = spell ? clamp(spell.value, 0, 1) : 0;
     this.bonusSpellCdMs = spell ? Math.max(1000, spell.cooldownMs) : 0;
+  }
+
+  /** Áp phần chiến đấu của nghề mới (cờ classKit): chí mạng, hồi máu %/s, giảm hồi chiêu nghề, hồi mana, xuyên, đòn thường. Giữ nguyên đồ đang mặc. */
+  applyKit(k: KitCombat) {
+    this.critRate = k.critRate;
+    this.critMul = k.critMul;
+    this.hpRegenPct = k.hpRegenPct;
+    this.kitPierce = k.pierce;
+    this.basicMul = k.basicMul;
+    this.kitCdr = k.cdr;
+    this.manaRegenBase = k.manaRegen;
+    this.applyGear(this.gearCur);
   }
 
   /** Mana thực tế của kỹ năng (sau skillCost). */

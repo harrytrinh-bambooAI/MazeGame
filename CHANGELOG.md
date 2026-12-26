@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- ⚔️ 3 nghề mới (Sữa trâu / Kem phép rộng / Bơ chí mạng xuyên) + 35 chiêu mở ở cấp 10–50 chọn 3 tự do, chạy sau cờ classKit (bản chơi thật bật, bot/golden giữ nguyên); phần lõi chơi, giao diện chọn chiêu làm riêng (Justin, K-251227-108).
 - 🎨 Vẽ sẵn 27 icon cho hệ chiêu mới: 20 chiêu mới (Giáp Đá, Sét Chuỗi, Lốc Xoáy…) và 7 huy hiệu dòng chiêu (Lửa, Băng-Nước, Sét, Gió, Thực vật, Kim, Thổ); chưa hiện trong game (Dom, K-251227-109).
 - 📝 Tài liệu: đề xuất mới cho 3 nghề (Sữa trâu / Kem phép rộng / Bơ chí mạng) và chiêu mở ở cấp 10, 20, 30, 40, 50; chờ duyệt, chưa đổi game (Mia, K-251227-107).
 

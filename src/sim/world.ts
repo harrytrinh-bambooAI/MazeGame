@@ -5,6 +5,7 @@ import type { Content } from '@/content';
 import { Rng } from '@/core/rng';
 import { mitigate, type Stats } from '@/domain/character/stats';
 import type { CombatGear } from '@/domain/items/equipment';
+import type { KitCombat } from '@/domain/character/classKit';
 import { createBoss, type BossBase } from './boss';
 import { inShape } from './shapes';
 import { mechanismForKind, type MechGoal, type MechanismInstance, type MechanismModule } from './mechanisms';
@@ -106,6 +107,8 @@ export interface HitMods {
   healPct?: number;
   /** Đạn xuyên giáp trước/mai gương (đã qua kiểm tra loại đạn) — đánh trúng như đòn thường. */
   ignoreShield?: boolean;
+  /** Đòn không chí mạng (pet): không roll RNG chí mạng. */
+  noCrit?: boolean;
 }
 
 /** Tường kỹ năng tạm (Khiên Neo, Tường Băng): đoạn thẳng a→b. Không đổi ô lưới → không bao giờ nhốt người chơi. */
@@ -148,6 +151,8 @@ export interface Danger {
 /** Một chỗ trong đội: chỉ số + đồ + pet của bé đó. */
 export interface PartySeat {
   stats: Stats;
+  /** Phần chiến đấu nghề mới (domain `kitCombat`); chỉ áp khi `WorldOptions.classKit` bật. */
+  kit?: KitCombat | null;
   gear?: CombatGear;
   petId?: PetKind | null;
   /** Bộ đồ chiến đấu của bé (lớp game hiện đặt thẳng lên `world.hero`; với chỗ ≥ 1 host đặt ở đây hoặc lên `world.heroes[i]`). */
@@ -176,6 +181,13 @@ export interface WorldOptions {
    * (không đụng dòng ngẫu nhiên, không thêm quái).
    */
   foeRespawn?: boolean;
+  /**
+   * Nghề + chiêu mốc mới (CLASS-SKILL-PROPOSAL v1.02): chí mạng (dùng `rng` của World), xuyên, hồi máu %/s, giảm hồi chiêu nghề, hồi mana nghề, đòn thường Hộ vệ +15%.
+   * Mặc định TẮT → chơi một mình / bot / golden không đổi một bit (không gọi RNG thêm). Ván nhiều người: host quyết định (mọi máy cùng cờ).
+   */
+  classKit?: boolean;
+  /** Chơi một mình + cờ classKit: phần chiến đấu nghề mới của anh hùng (domain `kitCombat`). Có `party` thì mỗi chỗ có `kit` riêng. */
+  heroKit?: KitCombat | null;
 }
 
 /** Quái tự hồi: ngưỡng còn sống (≤ 20 % số ban đầu), nhịp (ms), cách mọi bé (ô), trần mỗi lượt, tỉ lệ thưởng. Nhịp và trần tổng theo `partyScale` (foeRespawnRateMul/TotalMax). */
@@ -289,10 +301,11 @@ export class World {
     this.flow = new FlowField(this.grid);
     this.rng = new Rng(opts.seed);
     this.foeRespawn = !!opts.foeRespawn;
+    this.classKit = !!opts.classKit;
     const heroSpawn = level.spawns.find((s) => s.kind === 'hero')!;
     const seats: readonly PartySeat[] = opts.party?.length
       ? opts.party.slice(0, MAX_PARTY)
-      : [{ stats: opts.heroStats!, gear: opts.heroGear, petId: opts.petId }];
+      : [{ stats: opts.heroStats!, gear: opts.heroGear, petId: opts.petId, kit: opts.heroKit }];
     if (!seats[0]?.stats) throw new Error('World: thiếu heroStats / party');
     this.partyN = seats.length;
     this.scale = partyScaleRow(content.combat, this.partyN);
@@ -305,6 +318,7 @@ export class World {
       if (seat.weapon) hh.weapon = seat.weapon;
       if (seat.hasShield !== undefined) hh.hasShield = seat.hasShield;
       if (seat.skills) hh.skills = seat.skills;
+      if (this.classKit && seat.kit) hh.applyKit(seat.kit);
       return hh;
     });
     let uid = 1;
@@ -787,6 +801,15 @@ export class World {
     // Xe mỏ tốc hành: cơ chế lái thay (chỉ đổi làn) — màn khác không có `heroDrive`.
     if (this.heroDrive?.(h, input, dt)) return;
     h.mana = Math.min(h.maxMana, h.mana + (h.manaRegen * dt) / 1000);
+    if (h.hpRegenPct > 0 && h.hp < h.maxHp) {
+      // Hồi máu %/s của nghề mới (chỉ khi cờ classKit): cộng dồn phần lẻ, trả máu nguyên.
+      h.hpRegenAcc += (h.maxHp * h.hpRegenPct * dt) / 1000;
+      const whole = Math.floor(h.hpRegenAcc);
+      if (whole > 0) {
+        h.hpRegenAcc -= whole;
+        h.hp = Math.min(h.maxHp, h.hp + whole);
+      }
+    }
     // Lệnh Giúp (cạnh lên) — chỉ có nghĩa trong đội.
     if (input.help && this.partyN > 1) this.applyHelp(h, input.help.target, input.help.healPct);
     // Đang giữ nút cứu cạnh một bạn ngã → không đánh/dùng kỹ năng trong lúc đó (vẫn đi được).
@@ -920,6 +943,8 @@ export class World {
   ): HeroShot {
     // Chỉ số phụ rangedDamage: mọi đạn của anh hùng (đánh thường + kỹ năng bắn).
     const atk = h.atk * h.rangedMul;
+    // Cung thủ (cờ classKit): đạn xuyên hết quái, không giảm sát thương sau xuyên.
+    if (h.kitPierce) o = { ...o, pierce: 99, pierceMul: 1 };
     const shot: HeroShot = {
       id: this.nextProjectileId++,
       ownerSeat: h.seat,
@@ -1023,7 +1048,7 @@ export class World {
           if (b.invulnerable) this.emit({ type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
           else {
             const exposed = b.exposed;
-            const dmg = b.takeHit(this, p.damage, p.ownerSeat);
+            const dmg = b.takeHit(this, Math.round(p.damage * this.critMulFor(p.ownerSeat)), p.ownerSeat);
             if (dmg > 0) this.skillHeal(p.healPct, this.heroes[p.ownerSeat]);
             this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: p.ownerSeat } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
           }
@@ -1202,7 +1227,7 @@ export class World {
 
   private swordHit(h: Hero) {
     const sw = this.content.combat[h.weapon === 'hammer' ? 'hammer' : 'sword'];
-    const atk = Math.round(h.atk * sw.damageMul);
+    const atk = Math.round(h.atk * sw.damageMul * (h.basicMul === 1 ? 1 : h.basicMul)); // basicMul chỉ ≠ 1 khi cờ classKit (nội tại Hộ vệ +15%)
     const halfArc = Math.cos(((sw.arcDeg / 2) * Math.PI) / 180);
     for (const e of this.enemies) {
       if (!e.targetable) continue;
@@ -1223,7 +1248,7 @@ export class World {
         if (b.invulnerable) this.emit({ type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
         else {
           const exposed = b.exposed;
-          const dmg = b.takeHit(this, Math.round(atk * (0.9 + this.rng.next() * 0.2)), h.seat);
+          const dmg = b.takeHit(this, Math.round(atk * (0.9 + this.rng.next() * 0.2) * this.critMulFor(h.seat)), h.seat);
           this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
         }
       }
@@ -1269,6 +1294,8 @@ export class World {
   readonly waveSpawns: Spawn[] = [];
   /** Quái tự hồi (cờ `foeRespawn`): chỗ quái thường, bộ đếm `:r<k>` mỗi chỗ, giờ hẹn lượt kế. */
   readonly foeRespawn: boolean;
+  /** Cờ nghề mới (WorldOptions.classKit). */
+  readonly classKit: boolean;
   private readonly respawnSlots: Spawn[] = [];
   private readonly respawnCount = new Map<string, number>();
   private respawnNextAt = 0;
@@ -1440,7 +1467,7 @@ export class World {
       const b = this.boss;
       if (b?.alive && !b.invulnerable && Math.hypot(b.pos.x - st.x, b.pos.y - st.y) <= st.r + b.radius) {
         const exposed = b.exposed;
-        const dmg = b.takeHit(this, st.dmg, st.seat ?? 0);
+        const dmg = b.takeHit(this, Math.round(st.dmg * this.critMulFor(st.seat ?? 0)), st.seat ?? 0);
         if (dmg > 0) this.skillHeal(st.healPct, this.heroes[st.seat ?? 0]);
         this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: st.seat ?? 0 } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
       }
@@ -1506,6 +1533,16 @@ export class World {
     for (const m of this.mossSpawns) this.slowTiles.add(m.ty * this.grid.w + m.tx);
   }
 
+  /**
+   * Chí mạng của nghề mới: hệ số sát thương của một đòn của chỗ `seat`. Chỉ khi cờ classKit bật và chỗ đó có tỉ lệ > 0 mới gọi `rng` của World
+   * (đúng 1 lần/đòn, sau biên độ ±10%); ngược lại 1 và KHÔNG đụng dòng ngẫu nhiên (golden n=1 giữ bit).
+   */
+  critMulFor(seat: number): number {
+    const h = this.heroes[seat];
+    if (!this.classKit || !h || h.critRate <= 0) return 1;
+    return this.rng.next() < h.critRate ? h.critMul : 1;
+  }
+
   hitEnemy(e: Enemy, atk: number, from: Vec, knockback: number, hitstopMs: number, mods?: HitMods) {
     const now = this.time;
     if (!e.targetable) return; // đang chui đất / bay: đòn trượt
@@ -1523,7 +1560,7 @@ export class World {
       return;
     }
     const variance = 0.9 + this.rng.next() * 0.2;
-    const dmg = mitigate(Math.round(atk * variance), e.defense);
+    const dmg = mitigate(Math.round(atk * variance * (mods?.noCrit ? 1 : this.critMulFor(mods?.seat ?? 0))), e.defense);
     e.hp = Math.max(0, e.hp - dmg);
     e.aggro = true;
     const killed = e.hp <= 0;
