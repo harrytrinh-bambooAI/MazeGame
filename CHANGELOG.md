@@ -19,6 +19,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 🔍 Đo và tìm nguyên nhân chơi qua Internet bị trễ: máy chủ Fly không chậm, trễ do cách đồng bộ (máy khách chưa tự đoán bước đi) — đang sửa (Ben, K-77).
 - 🧥 Balo có nút "Mặc đồ tốt nhất" (bấm 1 lần mặc mọi món tốt hơn) và công tắc Tự mặc đồ ngay trong Balo (Mason, K-74).
 - 🏠 Chơi qua máy chủ LAN trong nhà vẫn đăng nhập bằng ID và dùng chung nhân vật/save với link Vercel.
+- 🧪 Bình máu không còn tự uống nhầm khi vừa đi vừa đánh: chỉ uống khi nhấc ngón ngay trên nút 🧪 (ngón lướt qua không uống), chạm dồn nhanh chỉ mất 1 bình.
 
 ## [0.4.2] · 2026-12-26
 - 🩹 Sửa lỗi deploy Vercel: danh sách bỏ qua loại nhầm thư mục cốt truyện của game; bước tạo bộ nhớ offline không còn che lỗi build gốc.
