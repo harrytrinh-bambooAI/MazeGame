@@ -1,5 +1,185 @@
 {
  "frames": {
+  "atk_beam_cannon": {
+   "frame": {
+    "x": 443,
+    "y": 136,
+    "w": 60,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 4,
+    "w": 60,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "atk_bow": {
+   "frame": {
+    "x": 515,
+    "y": 70,
+    "w": 59,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 2,
+    "w": 59,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "atk_crossbow": {
+   "frame": {
+    "x": 257,
+    "y": 136,
+    "w": 59,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 4,
+    "w": 59,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "atk_gun": {
+   "frame": {
+    "x": 507,
+    "y": 136,
+    "w": 58,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 6,
+    "y": 0,
+    "w": 58,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "atk_hammer": {
+   "frame": {
+    "x": 402,
+    "y": 2,
+    "w": 60,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 2,
+    "w": 60,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "atk_scepter": {
+   "frame": {
+    "x": 66,
+    "y": 70,
+    "w": 52,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 6,
+    "y": 0,
+    "w": 52,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "atk_sword": {
+   "frame": {
+    "x": 196,
+    "y": 136,
+    "w": 57,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 4,
+    "w": 57,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "atk_wand": {
+   "frame": {
+    "x": 2,
+    "y": 136,
+    "w": 58,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 6,
+    "y": 0,
+    "w": 58,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "fire_spark": {
+   "frame": {
+    "x": 122,
+    "y": 70,
+    "w": 61,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 2,
+    "w": 61,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
   "fireball_1": {
    "frame": {
     "x": 137,
@@ -22,8 +202,8 @@
   },
   "fireball_1_v": {
    "frame": {
-    "x": 2,
-    "y": 136,
+    "x": 385,
+    "y": 70,
     "w": 62,
     "h": 60
    },
@@ -42,8 +222,8 @@
   },
   "ice_ring_2": {
    "frame": {
-    "x": 2,
-    "y": 70,
+    "x": 466,
+    "y": 2,
     "w": 60,
     "h": 62
    },
@@ -62,7 +242,7 @@
   },
   "ice_ring_2_v": {
    "frame": {
-    "x": 132,
+    "x": 64,
     "y": 136,
     "w": 64,
     "h": 58
@@ -82,7 +262,7 @@
   },
   "leaf_arrow_1": {
    "frame": {
-    "x": 130,
+    "x": 187,
     "y": 70,
     "w": 61,
     "h": 61
@@ -120,9 +300,29 @@
     "h": 64
    }
   },
+  "leaf_arrow_intro": {
+   "frame": {
+    "x": 336,
+    "y": 2,
+    "w": 62,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 2,
+    "w": 62,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
   "light_dome_3": {
    "frame": {
-    "x": 200,
+    "x": 132,
     "y": 136,
     "w": 60,
     "h": 58
@@ -142,7 +342,7 @@
   },
   "light_storm_3": {
    "frame": {
-    "x": 66,
+    "x": 2,
     "y": 70,
     "w": 60,
     "h": 62
@@ -182,7 +382,7 @@
   },
   "star_shield_1": {
    "frame": {
-    "x": 195,
+    "x": 252,
     "y": 70,
     "w": 61,
     "h": 61
@@ -202,7 +402,7 @@
   },
   "star_shield_1_v": {
    "frame": {
-    "x": 260,
+    "x": 317,
     "y": 70,
     "w": 64,
     "h": 60
@@ -214,6 +414,26 @@
     "y": 4,
     "w": 64,
     "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "star_shield_intro": {
+   "frame": {
+    "x": 320,
+    "y": 136,
+    "w": 59,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 6,
+    "w": 59,
+    "h": 56
    },
    "sourceSize": {
     "w": 64,
@@ -262,8 +482,8 @@
   },
   "vine_trap_2": {
    "frame": {
-    "x": 68,
-    "y": 136,
+    "x": 451,
+    "y": 70,
     "w": 60,
     "h": 60
    },
@@ -282,7 +502,7 @@
   },
   "vine_trap_2_v": {
    "frame": {
-    "x": 264,
+    "x": 383,
     "y": 136,
     "w": 56,
     "h": 56
@@ -307,7 +527,7 @@
   "image": "icons_skills.png",
   "format": "RGBA8888",
   "size": {
-   "w": 336,
+   "w": 576,
    "h": 198
   },
   "scale": "1"

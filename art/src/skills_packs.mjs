@@ -237,6 +237,128 @@ icon('ice_ring_2_v', (s) => {
   s.add(poly(star(31, 30, 5, 1.6, 6, -90), C.white, { sw: 1.2 }));
 });
 
+// ----------------------------------------------------------------------- Nhập môn (skill_k_intro) · DES-SKILL-01 (Dom, 26/12)
+// Bản "tập sự" của chiêu gói I: cùng họ hình với icon gói I nhưng đơn giản hơn, không có chi tiết nâng cấp
+// (khiên không tia phản công, tên không xuyên vòng, đốm lửa nhỏ không đuôi) → bé thấy "cùng chiêu, bậc thấp".
+
+// Hộ vệ · Khiên Sao · Nhập môn: khiên lục giác trơn chắn trước, cung chắn cyan phía trước, không tia phản công.
+icon('star_shield_intro', (s) => {
+  s.add(s.glow(30, 34, 28, C.cyan, 0.35));
+  s.add(path('M48 12 A30 30 0 0 1 48 56', 'none', { sw: 6, stroke: C.ink }), path('M48 12 A30 30 0 0 1 48 56', 'none', { sw: 3, stroke: C.cyan }));
+  const hex = ngon(28, 34, 22, 6, -90);
+  s.add(poly(hex, BLUE, { sw: 4 }));
+  s.add(poly([hex[0], hex[1], hex[2], hex[3], [28, 34]], '#1E48B8', { sw: 0 }));
+  s.add(poly(hex, 'none', { sw: 4 }));
+  s.add(poly(ngon(28, 34, 14, 6, -90), 'none', { sw: 2, stroke: C.cyan }));
+  s.add(poly(star(28, 34, 7, 3, 5, -90), C.white, { sw: 1.8 }));
+});
+
+// Xạ thủ · Tên Xuyên Lá · Nhập môn: một mũi tên chéo đầu lá, vòng nạp lực ở đuôi (nạp rồi bắn), không vòng xuyên.
+icon('leaf_arrow_intro', (s) => {
+  s.add(s.glow(34, 30, 28, C.lime, 0.3));
+  s.add(circle(14, 50, 11, 'none', { sw: 5, stroke: C.ink }), circle(14, 50, 11, 'none', { sw: 2.5, stroke: C.lime }));
+  s.add(path('M5 44 A11 11 0 0 1 20 40', 'none', { sw: 2, stroke: C.white, op: 0.9 }));
+  s.add(line(12, 52, 46, 18, C.ink, 7), line(12, 52, 46, 18, '#C9A27A', 3.5));
+  s.add(poly([[12, 52], [6, 46], [14, 46]], C.leaf, { sw: 2 }), poly([[12, 52], [18, 58], [18, 50]], C.leaf, { sw: 2 }));
+  s.add(g('rotate(-45 50 14)', path('M40 14 Q50 6 60 14 Q50 22 40 14Z', C.lime, { sw: 3 }), path('M40 14 Q50 6 60 14Z', '#5FCB1E', { sw: 0 }), line(42, 14, 58, 14, C.ink, 1.5)));
+});
+
+// Pháp sư · Tia Lửa: đốm lửa hình thoi nhọn lao chéo, vệt tia ngắn phía sau, chớp nổ nhỏ ở mũi.
+icon('fire_spark', (s) => {
+  s.add(s.glow(38, 28, 26, C.orange, 0.45));
+  for (const [x1, y1, x2, y2] of [[8, 58, 26, 40], [6, 46, 18, 36], [20, 60, 30, 48]]) s.add(line(x1, y1, x2, y2, C.ink, 5), line(x1, y1, x2, y2, C.orange, 2.5));
+  s.add(g('rotate(-45 36 30)', path('M18 30 Q30 22 52 30 Q30 38 18 30Z', C.orange, { sw: 3 }), path('M24 30 Q34 26 48 30 Q34 34 24 30Z', C.gold, { sw: 0 })));
+  s.add(poly(star(50, 16, 10, 3, 4, 0), C.white, { sw: 1.8 }), circle(50, 16, 2.5, C.gold));
+  for (const [x, y] of [[58, 28], [40, 8]]) s.add(diamond(x, y, 2, 2.5, C.gold, { sw: 1 }));
+});
+
+// ----------------------------------------------------------------------- Đòn J theo vũ khí · DES-SKILL-01 (Dom, 26/12)
+// Tên khung = atk_<weaponTypes.id>. Mỗi vũ khí một hình bóng (kiếm chéo / búa nện / cung giương / nỏ ngang /
+// pháo tia / súng / gậy phép / quyền trượng) + 1 dấu "đòn" (vệt chém, sóng nện, tia bắn). Màu kim loại + nhấn màu đòn.
+
+// Kiếm: lưỡi kiếm chéo + vệt chém cung trắng-cyan.
+icon('atk_sword', (s) => {
+  s.add(s.glow(32, 32, 28, C.cyan, 0.3));
+  s.add(path('M10 20 A30 30 0 0 1 48 58', 'none', { sw: 7, stroke: C.ink }), path('M10 20 A30 30 0 0 1 48 58', 'none', { sw: 3.5, stroke: C.cyan }), path('M14 22 A26 26 0 0 1 46 52', 'none', { sw: 1.5, stroke: C.white, op: 0.8 }));
+  s.add(poly([[50, 6], [58, 6], [58, 14], [26, 46], [18, 38]], C.steelHi, { sw: 3.5 }), poly([[58, 6], [58, 14], [26, 46], [22, 42]], C.steelL, { sw: 0 }), poly([[50, 6], [58, 6], [58, 14], [26, 46], [18, 38]], 'none', { sw: 3.5 }));
+  s.add(line(14, 34, 30, 50, C.ink, 8), line(14, 34, 30, 50, C.gold, 4));
+  s.add(line(10, 54, 20, 44, C.ink, 7), line(10, 54, 20, 44, C.armor, 3.5));
+  s.add(circle(8, 56, 3.5, C.gold, { sw: 2 }));
+});
+
+// Búa: búa tạ hai mặt nện xuống + sóng nện vàng dưới chân.
+icon('atk_hammer', (s) => {
+  s.add(s.glow(32, 44, 28, C.gold, 0.35, 16));
+  s.add(ellipse(32, 54, 26, 7, 'none', { sw: 5, stroke: C.ink }), ellipse(32, 54, 26, 7, 'none', { sw: 2.5, stroke: C.gold }));
+  for (const d of [-1, 1]) s.add(line(32 + d * 18, 46, 32 + d * 28, 40, C.gold, 3));
+  s.add(rect(29, 4, 6, 26, C.wood, { sw: 2.5 }));
+  s.add(rect(12, 26, 40, 20, C.steel, { sw: 3.5 }), rect(12, 26, 40, 7, C.steelL), rect(12, 26, 40, 20, 'none', { sw: 3.5 }));
+  s.add(rect(8, 28, 6, 16, C.armor, { sw: 2.5 }), rect(50, 28, 6, 16, C.armor, { sw: 2.5 }));
+  s.add(poly(ngon(32, 36, 5, 6), C.gold, { sw: 1.8 }));
+});
+
+// Cung: cung giương dọc, dây kéo căng, mũi tên đặt sẵn hướng phải.
+icon('atk_bow', (s) => {
+  s.add(s.glow(32, 32, 28, C.lime, 0.3));
+  s.add(path('M22 6 Q2 32 22 58', 'none', { sw: 8, stroke: C.ink }), path('M22 6 Q2 32 22 58', 'none', { sw: 4.5, stroke: C.wood }), path('M20 10 Q6 32 20 54', 'none', { sw: 1.5, stroke: C.lime }));
+  s.add(polyline([[22, 6], [34, 32], [22, 58]], C.white, 1.5));
+  s.add(line(34, 32, 54, 32, C.ink, 6), line(34, 32, 54, 32, '#C9A27A', 3));
+  s.add(poly([[62, 32], [52, 26], [52, 38]], C.lime, { sw: 2.2 }));
+  s.add(poly([[34, 32], [30, 26], [38, 28]], C.leaf, { sw: 1.5 }), poly([[34, 32], [30, 38], [38, 36]], C.leaf, { sw: 1.5 }));
+});
+
+// Nỏ: nỏ nằm ngang có báng, cánh cung ngang, mũi tên ngắn bắn phải + vệt.
+icon('atk_crossbow', (s) => {
+  s.add(s.glow(32, 32, 28, C.lime, 0.28));
+  s.add(path('M40 10 Q30 32 40 54', 'none', { sw: 8, stroke: C.ink }), path('M40 10 Q30 32 40 54', 'none', { sw: 4.5, stroke: C.steelL }));
+  s.add(polyline([[40, 10], [24, 32], [40, 54]], C.white, 1.5));
+  s.add(rect(6, 28, 40, 9, C.wood, { sw: 3 }), rect(6, 34, 14, 10, C.wood, { sw: 2.5 }), rect(30, 28, 10, 9, C.armor));
+  s.add(line(24, 32, 54, 32, C.ink, 5), line(24, 32, 54, 32, C.steelHi, 2.5), poly([[62, 32], [53, 27], [53, 37]], C.lime, { sw: 2 }));
+  for (const y of [20, 44]) s.add(line(48, y, 58, y, C.lime, 2.5));
+});
+
+// Pháo tia sáng: nòng pháo dày hai tay, miệng pháo hút sáng, chùm tia vàng-trắng bắn phải.
+icon('atk_beam_cannon', (s) => {
+  s.add(s.glow(46, 30, 26, C.gold, 0.45));
+  s.add(rect(36, 25, 28, 10, C.gold, { op: 0.55 }), rect(36, 28, 28, 4, GOLD_L));
+  s.add(rect(6, 20, 32, 20, C.armor, { sw: 3.5 }), rect(6, 20, 32, 6, BLUE), rect(6, 20, 32, 20, 'none', { sw: 3.5 }));
+  s.add(rect(14, 40, 8, 12, C.steel, { sw: 2.5 }));
+  s.add(circle(40, 30, 9, C.steel, { sw: 3 }), circle(40, 30, 5, C.gold), circle(40, 30, 2.2, C.white));
+  s.add(poly(star(58, 30, 7, 2, 4, 0), C.white, { sw: 1.2 }));
+  for (const x of [12, 20, 28]) s.add(line(x, 30, x, 36, C.cyan, 2));
+});
+
+// Súng ánh sáng: súng ngắn một tay, nòng cyan, viên đạn sáng + chớp nòng.
+icon('atk_gun', (s) => {
+  s.add(s.glow(40, 26, 26, C.cyan, 0.38));
+  s.add(poly([[8, 18], [42, 18], [42, 30], [26, 30], [22, 48], [10, 48], [14, 30], [8, 30]], C.armor, { sw: 3.5 }));
+  s.add(rect(10, 20, 30, 4, C.steelL));
+  s.add(rect(40, 20, 8, 8, C.cyan, { sw: 2.5 }));
+  s.add(line(18, 36, 24, 36, C.cyan, 2));
+  s.add(poly(star(52, 24, 7, 2.5, 4, 0), C.white, { sw: 1.5 }));
+  s.add(rect(56, 22, 6, 4, C.cyan, { sw: 1.2 }));
+});
+
+// Gậy phép: gậy ngắn chéo, đầu tinh thể tím, phóng quả cầu phép vàng.
+icon('atk_wand', (s) => {
+  s.add(s.glow(40, 22, 26, '#B266FF', 0.38));
+  s.add(line(10, 56, 36, 30, C.ink, 7), line(10, 56, 36, 30, C.wood, 3.5));
+  s.add(poly([[34, 24], [42, 22], [44, 30], [38, 34]], C.gold, { sw: 2 }));
+  s.add(poly([[40, 12], [48, 18], [44, 28], [36, 24]], '#B266FF', { sw: 2.5 }), poly([[40, 12], [48, 18], [44, 22]], '#D9B3FF', { sw: 0 }));
+  s.add(circle(54, 10, 6, C.gold, { sw: 2.5 }), circle(54, 10, 2.5, GOLD_L));
+  for (const [x, y] of [[58, 22], [46, 4]]) s.add(diamond(x, y, 2, 2.5, '#B266FF', { sw: 1 }));
+});
+
+// Quyền trượng: trượng dài hai tay đứng thẳng, vòng lục giác + lõi sáng ở đỉnh, vòng sóng phép quanh đỉnh.
+icon('atk_scepter', (s) => {
+  s.add(s.glow(32, 18, 26, C.gold, 0.4));
+  s.add(circle(32, 18, 18, 'none', { sw: 2, stroke: '#B266FF', op: 0.85 }));
+  s.add(rect(29, 26, 6, 34, C.wood, { sw: 2.5 }), rect(26, 56, 12, 5, C.gold, { sw: 2 }));
+  s.add(poly(ngon(32, 18, 11, 6, -90), 'none', { sw: 6, stroke: C.ink }), poly(ngon(32, 18, 11, 6, -90), 'none', { sw: 3, stroke: C.gold }));
+  s.add(poly(star(32, 18, 7, 3, 4, -90), C.white, { sw: 1.5 }), circle(32, 18, 2.2, C.gold));
+  s.add(rect(24, 28, 16, 4, C.gold, { sw: 2 }));
+});
+
 // ======================================================================= CLIP 128×128
 const CLIPS = {
   star_shield_1: { fps: 16, loop: false, facings: ['side'], frames: 6 },

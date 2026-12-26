@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🎨 Thêm icon riêng cho 3 chiêu nhập môn (Khiên Sao, Tên Xuyên Lá, Tia Lửa) và 8 icon đòn J theo vũ khí; nút K ở cấp 3 hết hiện chữ trơn (Dom).
 - 👥 Sảnh LAN thấy phòng đang chơi: thẻ phòng có thêm bản đồ và dấu "đang chơi" (máy cũ vẫn nối được, thấy thẻ như trước).
 
 ## [0.4.1] · 2026-12-26
