@@ -322,6 +322,29 @@ export class App {
     return st.active && !st.done.includes('equip');
   }
 
+  /** 🧥 Nút "Mặc đồ tốt nhất" trong Balo (EQ-AUTO-03): mặc mọi món OWNED trong balo theo đúng luật EQ-AUTO-01. Trả số món đã mặc. */
+  async equipBest(): Promise<number> {
+    const charId = this.store.get().charId;
+    if (!charId) return 0;
+    const svc = this.service;
+    const v0 = svc.view(charId);
+    if (!v0) return 0;
+    const worn = new Set(Object.values(v0.character.equipment));
+    const cand = [...v0.items.values()].filter((i) => i.state === 'OWNED' && !worn.has(i.id)).sort((a, b) => a.acquiredAt - b.acquiredAt).map((i) => i.id);
+    let n = 0;
+    for (const id of pickAutoEquips(this.content, v0.character, v0.items, cand, true)) {
+      const r = await svc.dispatch({ type: 'item.equip', charId, requestId: newRequestId(), itemId: id });
+      const it = svc.view(charId)?.items.get(id);
+      if (r.ok && it) {
+        n++;
+        this.toast(`🧥 ${itemName(this.content, it)}`, 'reward', { templateId: it.templateId, slot: it.slot });
+      }
+    }
+    if (!n) this.toast('🧥 ✔', 'info');
+    this.bump();
+    return n;
+  }
+
   private hookAutoEquip() {
     const svc = this.service;
     const inner = svc.dispatch.bind(svc) as GameService['dispatch'];

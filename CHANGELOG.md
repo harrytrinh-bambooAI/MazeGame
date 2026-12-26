@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🧥 Balo có nút "Mặc đồ tốt nhất" (bấm 1 lần mặc mọi món tốt hơn) và công tắc Tự mặc đồ ngay trong Balo (Mason, K-74).
 - 🏠 Chơi qua máy chủ LAN trong nhà vẫn đăng nhập bằng ID và dùng chung nhân vật/save với link Vercel.
 
 ## [0.4.2] · 2026-12-26

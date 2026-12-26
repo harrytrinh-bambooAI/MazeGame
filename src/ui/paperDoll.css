@@ -72,3 +72,8 @@
 .pause-main .coop-btn { min-height: 48px }
 .pause-main .btn.coop-btn { border: 3px solid var(--cyan); background: #1c2045 }
 .pause-main .btn.coop-btn:disabled { border-color: var(--line) }
+/* EQ-AUTO-03: nút Mặc đồ tốt nhất + công tắc tự mặc trong Balo */
+.auto-equip-bar { display: inline-flex; align-items: center; gap: 4px }
+.auto-equip-bar .chip { min-width: 52px }
+.auto-equip-bar .chip .gi { font-size: 1.2rem; line-height: 1 }
+.auto-equip-bar .ae-sw { display: inline-flex; align-items: center; gap: 2px }

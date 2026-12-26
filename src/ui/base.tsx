@@ -18,6 +18,7 @@ import { offerUsableNow, savingProgress } from '@/domain/shop/shop';
 import type { ItemRecord, OfferRecord } from '@/domain/records';
 import { useCompact, useKeyboardNav, useMedia860, usePhoneLand, useStore } from './hooks';
 import { PaperDoll } from './paperDoll';
+import { Switch } from './switch';
 import { Icon, itemIconFrame, RarityBadge, stackIconFrame } from './icons';
 import { bindSkillPopup } from './skillPopup';
 import { LOCK_COLOR, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
@@ -197,6 +198,19 @@ function StatsBlock({ app, item, compareTo }: { app: App; item: { stats: readonl
   );
 }
 
+/** 🧥 Mặc đồ tốt nhất + công tắc Tự mặc đồ (đồng bộ Cài đặt) ngay trong Balo (EQ-AUTO-03). */
+function AutoEquipBar({ app }: { app: App }) {
+  const on = useStore(app.store, (s) => s.settings.autoEquip !== false);
+  return (
+    <span class="auto-equip-bar" data-testid="auto-equip-bar">
+      <button class="chip" data-nav data-testid="equip-best" aria-label="Mặc đồ tốt nhất" title="Mặc đồ tốt nhất" onClick={() => void app.equipBest()}>
+        <span class="gi">🧥</span><span aria-hidden="true">✨</span>
+      </button>
+      <span class="ae-sw"><span aria-hidden="true">🧥</span><Switch on={on} label="Tự mặc đồ" testid="bag-auto-equip-switch" onToggle={() => app.updateSettings({ autoEquip: !on })} /></span>
+    </span>
+  );
+}
+
 function BagTab({ app, inMaze }: { app: App; inMaze: boolean }) {
   return usePhoneLand() ? <BagLand app={app} inMaze={inMaze} /> : <BagTabClassic app={app} inMaze={inMaze} />;
 }
@@ -318,6 +332,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
               <button class={`chip ${filter.recommended ? 'selected' : ''}`} data-nav aria-label="Gợi ý" title="Gợi ý" onClick={() => setFilter({ ...filter, recommended: !filter.recommended || undefined })}>
                 ▲
               </button>
+              <AutoEquipBar app={app} />
               {filter.slot && (
                 <button class="chip selected" data-nav data-testid="bag-slot-filter" aria-label={`Bỏ lọc ${slotName}`} onClick={() => setFilter({ ...filter, slot: undefined })}>
                   <Icon atlas="icons_items" frame={filter.slot} size={26} />
@@ -451,6 +466,7 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
 
       {(!compact || group !== 'worn') && <section class="col list-col">
         {!compact && groupNav}
+        <AutoEquipBar app={app} />
         {land && <h3 class="group-title">{GROUP_NAME[group]}</h3>}
         {page && (
           <>
