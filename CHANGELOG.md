@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bản web đã bật 🌐 Chơi qua Internet: bé tạo phòng nhận mã 6 số, bạn ở xa nhập mã là vào chung.
 - Chơi qua Internet: máy chủ relay đã chạy trên Fly (Singapore); bản web sẽ bật nút 🌐 khi deploy lại.
 - Chip 👥 Chơi cùng ở Hành trình xám ngay lần vào đầu tiên (luật xám / chấm xanh chuyển sang gói giao diện chính, không còn đợi nạp sảnh) (Mason).
 - Hành trình: mỗi thẻ màn có ảnh vùng nhỏ viền màu vùng + huy hiệu loại (🌀 mê cung mới, 🚪 lối vào, ⏯ tiếp tục, 👑 boss), chữ một dòng, nút chỉ ▶, thẻ boss chưa mở xám + 🔒; độ khó nhiệm vụ phụ là 💀 / 💀💀 / 💀💀💀 (hệ số thưởng đọc ở nhãn trợ năng); tiêu đề đầu bảng không còn bị cắt (Mason).
