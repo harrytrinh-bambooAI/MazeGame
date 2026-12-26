@@ -4,7 +4,21 @@ import './uiShared.css';
 import { useCallback, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { stationContracts, stationStory } from '@/domain/story/station';
+import { AtlasSprite } from './atlasSprite';
 import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
+
+/** Khung hội thoại: hình NPC bên trái, lời thoại bên phải. */
+function NpcSay({ npcId, name, text, size }: { npcId: string; name: string; text: string; size: number }) {
+  return (
+    <div class="station-say" data-testid="station-say">
+      <AtlasSprite group={`npc_${npcId}`} names={['idle_down']} size={size} testid="station-npc" />
+      <div class="station-bubble">
+        <b>{name}</b>
+        <p>{text}</p>
+      </div>
+    </div>
+  );
+}
 
 export function StationScreen({ app }: { app: App }) {
   useStore(app.store, (s) => s.rev);
@@ -27,6 +41,10 @@ export function StationScreen({ app }: { app: App }) {
     const n = Object.values(t.variants[diff])[0];
     return t.goal.replace('{n}', String(n ?? ''));
   };
+  // Lời NPC = câu đầu của kịch bản nhiệm vụ đang mở (nguyên văn story.json), ưu tiên nhiệm vụ nhận được.
+  const sayQuest = open[0]?.quest;
+  const sayLines = sayQuest ? app.content.story.dialogues[sayQuest.id]?.intro : undefined;
+  const say = sayLines?.find((l) => l.who === npc.storyId)?.text ?? sayLines?.[0]?.text ?? '';
   const hasContracts = !!region?.levelRange && contracts.length > 0;
   const tab = tabSel ?? (open.length > 0 || !hasContracts ? 'story' : 'contracts');
   if (phone) {
@@ -63,6 +81,7 @@ export function StationScreen({ app }: { app: App }) {
               ✖
             </button>
           </div>
+          {say && tab === 'story' && <NpcSay npcId={npc.id} name={npc.name} text={say} size={56} />}
           {tab === 'story' ? (
             <div class="station-pane">
               {open.length === 0 && <small class="muted">🎉 Đã xong mọi nhiệm vụ của {npc.name}.</small>}
@@ -129,6 +148,7 @@ export function StationScreen({ app }: { app: App }) {
         <h2>
           {npc.name} <small class="muted">· {npc.role}</small>
         </h2>
+        {say && <NpcSay npcId={npc.id} name={npc.name} text={say} size={96} />}
         <h3>
           Nhiệm vụ cốt truyện · đã xong {done}/{story.length}
         </h3>

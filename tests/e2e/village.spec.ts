@@ -43,6 +43,6 @@ test('VIL · NPC trạm vùng giao hợp đồng; bộ sưu tập; chọn Tí T�
   await page.getByTestId('pet-titach').click();
   await expect(page.getByTestId('pet-titach')).toContainText('Đang đi cùng');
   await page.getByTestId('pet-skin-leaf').click();
-  expect(await page.evaluate(() => window.__mca!.app.service.view(window.__mca!.app.store.get().charId!)!.character.petSkin)).toBe('leaf');
+  await expect.poll(() => page.evaluate(() => window.__mca!.app.service.view(window.__mca!.app.store.get().charId!)!.character.petSkin)).toBe('leaf');
   expect(errors).toEqual([]);
 });

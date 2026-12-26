@@ -896,6 +896,121 @@ kbd {
   gap: 8px;
 }
 
+/* Tab Đồng hành (IN-18): thẻ pet bên trái, thông số pet bên phải */
+.pet-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.pet-tab .pet-split .classes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.pet-tab .pet-split .class-card {
+  min-height: 0;
+  padding: 4px 6px;
+  align-items: center;
+  text-align: center;
+  gap: 1px;
+}
+.pet-tab .pet-split .class-name {
+  font-size: 0.85em;
+  line-height: 1.1;
+}
+.pet-tab .pet-split .soon.pet-with {
+  align-self: center;
+  font-size: 0.62em;
+  padding: 1px 6px;
+}
+.pet-tab .pet-split .pet-pips {
+  font-size: 14px;
+}
+.pet-stats small {
+  font-size: 0.78em;
+  line-height: 1.2;
+  font-weight: 400;
+}
+.pet-stats {
+  font-size: 0.9em;
+}
+.pet-side small.muted {
+  font-size: 0.75em;
+  line-height: 1.2;
+}
+.pet-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.pet-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--class-color, var(--line));
+  background: #1c2045;
+  font-weight: 700;
+}
+.pet-stats-name {
+  color: var(--class-color);
+  font-family: var(--font-title);
+}
+.pet-side h3 {
+  margin: 2px 0 0;
+}
+
+/* Nút làm mới cửa hàng (IN-19) */
+.shop-refresh {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 10px;
+  font-size: 1.2em;
+}
+.shop-head {
+  align-items: center;
+}
+.shop-head h3 {
+  margin: 0;
+}
+
+/* Hội thoại ở trạm: hình NPC + lời thoại */
+.station-say {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.station-say .asprite {
+  flex: none;
+}
+.station-bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.station-bubble p {
+  margin: 2px 0 0;
+  line-height: 1.35;
+}
+.station-phone .station-bubble {
+  padding: 4px 10px;
+}
+.station-phone .station-bubble p {
+  font-size: 0.85em;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 /* ---- Bộ sưu tập ---- */
 .collection h3 {
   margin: 10px 0 4px;
