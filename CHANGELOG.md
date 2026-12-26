@@ -32,6 +32,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 🧥 Tự mặc đồ: đồ mới nhặt/mua/nhận/đổi mà tốt hơn hẳn (không giảm chỉ số nào) thì bé tự mặc, món cũ về balo; tắt được ở Cài đặt.
 - 🎨 Thêm icon riêng cho 3 chiêu nhập môn (Khiên Sao, Tên Xuyên Lá, Tia Lửa) và 8 icon đòn J theo vũ khí; nút K ở cấp 3 hết hiện chữ trơn (Dom).
 - 💬 Bé rê chuột (hoặc giữ nút ~0,5 giây trên điện thoại) vào chiêu là hiện thẻ giải thích: hình to, tên, 1 câu ngắn, 💧mana, ⏱hồi chiêu, nút 🔊 đọc to, chiêu chưa mở có 🔒 + cấp; thả tay ra không tung chiêu. Nút đánh J có icon theo vũ khí.
+- 🔎 Ben soát chuyển tài khoản sang Vercel: 1 lỗi Cao (bộ nhớ đệm có thể đè save mới bằng save cũ), 4 Trung, 4 Thấp — đang sửa (REVIEW-ACC-VERCEL-01).
 
 ## [0.4.1] · 2026-12-26
 - Bản web đã bật 🌐 Chơi qua Internet: bé tạo phòng nhận mã 6 số, bạn ở xa nhập mã là vào chung.
