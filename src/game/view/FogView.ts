@@ -37,15 +37,15 @@ export class FogView {
     this.lastNight = night;
     const px = this.data.data;
     // Docs/M4-REGIONS: đêm phủ tối tới ~.6 trong vùng đang thấy (trước đây .9 → mép tầm nhìn tối hơn cả ô đã nhớ, vòng sáng trông chỉ ~3,5 ô).
-    const maxVisibleDark = lerp(0.5, 0.62, night);
-    const memoryDark = lerp(0.5, 0.82, night);
+    const maxVisibleDark = lerp(0.1, 0.78, night);
+    const memoryDark = lerp(0.38, 0.9, night);
     // Màu tối: đêm ngả xanh tím.
-    const r = Math.round(lerp(8, 6, night));
-    const g = Math.round(lerp(10, 8, night));
-    const b = Math.round(lerp(18, 34, night));
+    const r = Math.round(lerp(10, 4, night));
+    const g = Math.round(lerp(12, 6, night));
+    const b = Math.round(lerp(20, 48, night));
     for (let i = 0; i < v.light.length; i++) {
       let a: number;
-      if (v.visible[i]) a = (1 - v.light[i]!) * maxVisibleDark;
+      if (v.visible[i]) a = Math.max((1 - v.light[i]!) * maxVisibleDark, night * 0.24); // đêm: cả vùng thấy cũng phủ xanh tối, ngày: sáng trong
       else if (v.light[i]! > 0) a = Math.min(memoryDark, (1 - v.light[i]!) * maxVisibleDark); // đèn cố định
       else if (v.explored[i]) a = memoryDark;
       else a = 0.97;
