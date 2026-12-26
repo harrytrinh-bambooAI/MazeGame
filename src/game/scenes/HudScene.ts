@@ -12,6 +12,7 @@ import { expToNext } from '@/domain/character/progression';
 import { Tile } from '@/sim/grid';
 import { mapSpecials, paintMapPixels } from '../view/minimapPixels';
 import { quickObjective, raceKindOf } from '@/domain/race';
+import { goalIcons, questChips, questSummary } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { touchActive, onTouchDetected } from '@/app/touch';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
@@ -75,6 +76,9 @@ export class HudScene extends Phaser.Scene {
   /** Vị trí ô chìa (toạ độ HUD) — chip nhặt của đội bay về đây (PD-475). */
   private keyAt = { x: 0, y: 0 };
   private objective!: Phaser.GameObjects.Text;
+  /** Câu mục tiêu đầy đủ (đọc to / aria-label / test), kể cả khi HUD chỉ hiện icon. */
+  objFullText = '';
+  private ariaGoal = '';
   private objHead!: Phaser.GameObjects.Text;
   private prompt!: Phaser.GameObjects.Text;
   private perfText!: Phaser.GameObjects.Text;
@@ -1024,9 +1028,17 @@ export class HudScene extends Phaser.Scene {
 
     const quick = raceKindOf(w.level.id) === 'quick';
     const locked = quick ? w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door).length : 0;
-    const lines = [`▸ ${raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : w.mainObjective())}`];
+    const full = !!this.app.store.get().settings.fullGoalText;
+    const mainFull = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : w.mainObjective());
+    // Chữ đầy đủ (công tắc Cài đặt) hoặc câu đọc to / aria-label; mặc định hàng icon + số (màn đua / Nhanh đã là icon sẵn).
+    this.objFullText = mainFull;
+    const doorsLeft = w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door).length;
+    const mainIcons = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : goalIcons({ village: w.level.id === 'village', boss: !!w.boss?.alive, locked: doorsLeft, keys: teamBag(w).keys }));
+    const lines = [`▸ ${full ? mainFull : mainIcons}`];
+    const chips = w.quests.map((q) => ({ done: q.step === 'Hoàn thành!', progress: q.progress, target: q.target }));
+    if (!full && chips.length) lines.push(questChips(chips));
     let lastStory = '';
-    for (const q of w.quests) {
+    for (const q of full ? w.quests : []) {
       const done = q.step === 'Hoàn thành!';
       const group = q.storyId ?? q.group?.id;
       if (group) {
@@ -1047,8 +1059,15 @@ export class HudScene extends Phaser.Scene {
     // Khung mục tiêu thu gọn (màn nhỏ, mặc định): chỉ dòng chính + số việc còn lại; chạm để mở hết.
     const open = this.objectiveOpen;
     const more = lines.length - 1;
-    this.objective.setText(open || more === 0 ? lines.join('\n') : `${lines[0]}  · +${more}`);
-    this.objHead.setText(this.touchOn ? (more > 0 ? `MỤC TIÊU   ${open ? '▲ thu gọn' : '▼ xem hết'}` : 'MỤC TIÊU') : 'MỤC TIÊU  ·  G: gợi ý');
+    const sum = questSummary(chips);
+    this.objective.setFontSize(full ? 15 : 24).setLineSpacing(full ? 4 : 6);
+    this.objective.setText(open || more === 0 ? lines.join('\n') : full ? `${lines[0]}  · +${more}` : `${lines[0]}  ${sum}`);
+    const arrow = open ? '▲' : '▼';
+    this.objHead.setText(full ? (this.touchOn ? (more > 0 ? `MỤC TIÊU   ${open ? '▲ thu gọn' : '▼ xem hết'}` : 'MỤC TIÊU') : 'MỤC TIÊU  ·  G: gợi ý') : this.touchOn ? (more > 0 ? arrow : '') : '💡 G');
+    if (this.ariaGoal !== mainFull) {
+      this.ariaGoal = mainFull;
+      document.querySelector('[data-testid="touch-objective"]')?.setAttribute('aria-label', `Mục tiêu: ${mainFull}`);
+    }
     this.updateHint();
     // Cảm ứng: gợi ý nằm trong khung mục tiêu (giữa màn dành cho nhân vật + nút).
     let objH = 46 + this.objective.height;

@@ -9,6 +9,8 @@ export interface Settings {
   textScale: number;
   /** Tắt rung màn hình & chớp (bảng boss: tùy chọn "Giảm chuyển động"). */
   reduceMotion: boolean;
+  /** "Chữ đầy đủ" ở khung mục tiêu HUD (DQ-UI-02): mặc định TẮT = hàng icon + số. */
+  fullGoalText: boolean;
   /** Giữ J để đánh lặp (Input 3.1: hỗ trợ đánh lặp). */
   holdToAttack: boolean;
   /** Đổi phím: hành động → danh sách phím Phaser (rỗng = mặc định). */
@@ -53,6 +55,7 @@ export const DEFAULT_SETTINGS: Settings = {
   textScale: 1,
   reduceMotion: false,
   holdToAttack: true,
+  fullGoalText: false,
   bindings: {},
   breakReminderMin: 0,
   tutorialSeen: [],
@@ -79,6 +82,7 @@ export function parseSettings(raw: unknown): Settings {
   const m = { ...DEFAULT_SETTINGS, ...o };
   if (typeof m.internetPlay !== 'boolean') m.internetPlay = DEFAULT_SETTINGS.internetPlay;
   if (typeof m.tradeOn !== 'boolean') m.tradeOn = DEFAULT_SETTINGS.tradeOn;
+  if (typeof m.fullGoalText !== 'boolean') m.fullGoalText = DEFAULT_SETTINGS.fullGoalText;
   return m;
 }
 

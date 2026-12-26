@@ -3,12 +3,13 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
-- Căn cứ: các tab Balo / Cửa hàng / Xưởng / Đồng hành / Sưu tập có icon 🎒🛒⚒️🐾🏅 (điện thoại ngang chỉ còn icon, khoá = 🔒); Xưởng chưa mở hiện lò tắt + 🔒 + Gấu Rêu và nút ➜ 🗺️ mở Hành trình; Đồng hành có hình 4 bạn pet, chưa mở thì hiện bóng pet + 🔒 cấp 10 (Mason).
-- Thẻ Đội dùng icon Chơi cùng thay 👥; Đổi đồ và Thẻ Đội tắt chuyển động khi máy bật "giảm chuyển động" (Mason).
+- Khung MỤC TIÊU trong mê cung và làng giờ là hàng hình + số (🔑 1/2 → 🚪, ⚔️ → 🚪, 🌲⬆️…) thay cho câu dài; bố mẹ bật "📝 Chữ đầy đủ ở mục tiêu" trong Cài đặt › hiển thị để xem lại chữ (mặc định tắt); đọc to / trợ năng vẫn nhận câu đầy đủ (Hank).
 - Kiểm thử: các ca "đọc to" và "không có giọng Việt" của bài Bé học chơi kiểm đường giọng máy (chặn danh sách giọng tạo sẵn), vì câu có trong danh sách giọng tạo sẵn (0.4.1) nay phát tệp mp3 và luôn hiện 🔊; không đổi hành vi game (Hank).
 - Đổi đồ: rớt mạng đúng lúc chốt không còn làm bé mua kẹt và lệch vàng/món — nối lại (hoặc mở lại app) bé mua tự hỏi chủ phòng, hoàn tất đúng, màn đếm đóng và mời đổi tiếp được; chủ phòng rớt khi đang đếm thì đổi đồ huỷ ngay thay vì treo vài phút (Sven).
 - Cài đặt trên điện thoại ngang: các tab chỉ còn icon 🔊📱👁⌨️🛠 (hết bị cắt chữ), ô tích đổi thành công tắc to dễ chạm, nút đóng là ✖ góc phải (Mason).
 - Hướng dẫn "Bé học chơi": bong bóng không còn bị ép một chữ mỗi dòng, thông báo nổi lên trên bong bóng không đè nhau; thẻ hướng dẫn xếp hàng, mỗi lần chỉ hiện một thẻ (Mason).
+- Căn cứ: các tab Balo / Cửa hàng / Xưởng / Đồng hành / Sưu tập có icon 🎒🛒⚒️🐾🏅 (điện thoại ngang chỉ còn icon, khoá = 🔒); Xưởng chưa mở hiện lò tắt + 🔒 + Gấu Rêu và nút ➜ 🗺️ mở Hành trình; Đồng hành có hình 4 bạn pet, chưa mở thì hiện bóng pet + 🔒 cấp 10 (Mason).
+- Thẻ Đội dùng icon Chơi cùng thay 👥; Đổi đồ và Thẻ Đội tắt chuyển động khi máy bật "giảm chuyển động" (Mason).
 - Đăng ký người chơi: thẻ Hộ vệ / Xạ thủ / Pháp sư có hình nhân vật, bỏ đoạn hướng dẫn dài (Mason).
 - Nút đóng bảng thống nhất ✖ (Cẩm nang, Trạm nhiệm vụ, Cài đặt) và mọi nút chưa bấm được cùng một kiểu mờ xám thay vì cam đục (Mason).
 - Balo: bật Giảm chuyển động thì ô đang chọn không còn nhấp nháy; chỉ một ô được viền chọn; bảng Thú cưng vừa màn 667 không cuộn dọc (Mason).

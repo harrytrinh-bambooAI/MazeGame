@@ -81,6 +81,7 @@ export function SettingsScreen({ app }: { app: App }) {
     <>
       {slider(L('🔠', 'Cỡ chữ'), s.textScale, (v) => app.updateSettings({ textScale: v }), 0.9, 1.5, 0.1)}
       {toggle(L('🌀', 'Giảm chuyển động'), s.reduceMotion, (v) => app.updateSettings({ reduceMotion: v }), 'tắt rung màn hình')}
+      {toggle(L('📝', 'Chữ đầy đủ ở mục tiêu'), !!s.fullGoalText, (v) => app.updateSettings({ fullGoalText: v }), 'mặc định chỉ hiện hình')}
     </>
   );
   const holdRow = toggle(L('⚔️', 'Giữ J để đánh liên tục'), s.holdToAttack, (v) => app.updateSettings({ holdToAttack: v }));
