@@ -10,6 +10,11 @@ primary_region = "sin"
   RELAY_MODE = "internet"
   ALLOWED_ORIGINS = "https://me-cung-anh-sang.vercel.app"
 
+# Ổ đĩa lưu tài khoản (ACCOUNT-API.md). Tạo trước: fly volumes create mca_data --region sin --size 1
+[mounts]
+  source = "mca_data"
+  destination = "/data"
+
 [http_service]
   internal_port = 8080
   force_https = true

@@ -5,6 +5,7 @@ COPY tools/relay/package.json tools/relay/package-lock.json ./
 RUN npm ci --omit=dev
 COPY tools/relay/*.mjs ./
 ENV NODE_ENV=production PORT=8080 RELAY_MODE=internet
-USER node
+# Chạy root: volume Fly /data gắn root-sở-hữu, user `node` không ghi được (ACCOUNTS_DIR=/data/accounts). VM Fly đã cô lập.
+ENV ACCOUNTS_DIR=/data/accounts
 EXPOSE 8080
 CMD ["node", "relay-server.mjs"]
