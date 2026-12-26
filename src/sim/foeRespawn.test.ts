@@ -205,4 +205,60 @@ describe('quái tự hồi · cờ bật', () => {
     };
     expect(play()).toBe(play());
   });
+  it('trần: tối đa FOE_RESPAWN.totalMax (60) quái hồi mỗi ván, hết thì thôi (PARTY-MAP-06 · S-1)', () => {
+    const w = build({ foeRespawn: true });
+    for (let r = 0; r < 20; r++) {
+      killAllBut(w, 0);
+      run(w, 31_000);
+    }
+    const spawned = (w as unknown as { respawnTotal: number }).respawnTotal;
+    expect(spawned).toBe(FOE_RESPAWN.totalMax);
+    killAllBut(w, 0);
+    run(w, 100_000);
+    expect(alive(w).filter((e) => e.spawnId.includes(':r')).length).toBe(0);
+    expect((w as unknown as { respawnTotal: number }).respawnTotal).toBe(FOE_RESPAWN.totalMax);
+  });
+
+  it('dọn: quái hồi đã chết rời mảng enemies, mảng không phình; uid không dùng lại; đổi chủ không dùng lại khoá :r<k>', () => {
+    const w = build({ foeRespawn: true });
+    for (let r = 0; r < 12; r++) {
+      killAllBut(w, 0);
+      run(w, 31_000);
+    }
+    const base = normal(w).length;
+    const deadResp = w.enemies.filter((e) => !e.alive && e.spawnId.includes(':r'));
+    // chỉ giữ tối đa 1 con chết (k cao nhất) mỗi chỗ
+    const perSlot = new Map<string, number>();
+    for (const e of deadResp) perSlot.set(e.spawnId.replace(/:r\d+$/, ''), (perSlot.get(e.spawnId.replace(/:r\d+$/, '')) ?? 0) + 1);
+    for (const n of perSlot.values()) expect(n).toBeLessThanOrEqual(1);
+    expect(w.enemies.length).toBeLessThanOrEqual(base + normal(w).length * 2 + FOE_RESPAWN.perBatch);
+    expect(new Set(w.enemies.map((e) => e.uid)).size).toBe(w.enemies.length);
+    const seen = new Set(w.enemies.map((e) => e.spawnId));
+    killAllBut(w, 0);
+    w.restoreSpawnerCounts();
+    run(w, 31_000);
+    for (const e of w.enemies.filter((x) => x.spawnId.includes(':r') && !seen.has(x.spawnId))) expect(seen.has(e.spawnId)).toBe(false);
+    const ids = w.enemies.map((e) => e.spawnId);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('bé đã rời phòng (removed) không chặn chỗ hồi quanh chỗ đứng cuối (S-2)', () => {
+    const w = build({ foeRespawn: true });
+    killAllBut(w, 0);
+    for (const h of w.heroes) {
+      h.pos = { x: 24 * TILE, y: 2.5 * TILE };
+      h.prev = { x: 24 * TILE, y: 2.5 * TILE };
+    }
+    const b = w.enemies.length;
+    run(w, 40_000);
+    for (const e of w.enemies.slice(b)) expect(dist(w, e)).toBeGreaterThanOrEqual(FOE_RESPAWN.minTiles);
+    // cả 2 bé rời, nằm giữa chỗ quái: mọi chỗ hồi được
+    for (const h of w.heroes) h.removed = true;
+    killAllBut(w, 0);
+    const b2 = w.enemies.length;
+    run(w, 40_000);
+    const fresh = w.enemies.slice(b2).filter((e) => e.spawnId.includes(':r'));
+    expect(fresh.length).toBeGreaterThan(0);
+    expect(fresh.some((e) => Math.hypot(e.pos.x - 24 * TILE, e.pos.y - 2.5 * TILE) < FOE_RESPAWN.minTiles * TILE)).toBe(true);
+  });
 });

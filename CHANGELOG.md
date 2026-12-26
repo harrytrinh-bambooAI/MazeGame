@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Quái hồi trong ván chung có trần 60 con mỗi ván, quái hồi đã hạ được dọn đi cho nhẹ, bé đã rời phòng không còn chặn chỗ quái hồi (Sven, K-67).
 - 🔍 Soát kỹ thuật quái hồi + tài khoản ID (Ben): 4 Cao / 7 Trung / 8 Thấp, đang sửa trước khi phát hành 0.4.2.
 - Quái hồi trong ván chơi chung: hạ chỉ nhận một nửa EXP/vàng, không rơi đồ, không tính vào Sổ Quái hay nhiệm vụ.
 - 📋 Kịch bản kiểm thử chơi chung cập nhật theo chế độ đội trưởng (bỏ bước "Sẵn sàng", đội trưởng bấm 🚀).
