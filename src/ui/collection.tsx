@@ -26,11 +26,12 @@ function bonusTotal(list: Collectible[]): string {
 }
 
 function Grid({ list, testid }: { list: Collectible[]; testid: string }) {
+  const phone = usePhoneLand();
   return (
     <div class="collect-grid" data-testid={testid}>
       {list.map((x) => (
         <div key={x.id} class={`collect ${x.owned ? 'owned' : 'missing'}`} data-testid="collect-item" title={x.owned ? `${x.name} — ${bonusText(x.bonus)}` : `${x.name} — ${x.how}`}>
-          <Icon atlas="icons_items" frame={x.icon} size={52} />
+          <Icon atlas="icons_items" frame={x.icon} size={phone ? 36 : 52} />
           <b>{x.name}</b>
           <em class="collect-bonus" data-testid="collect-bonus">{x.owned ? '✓ ' : '🔒 '}{bonusText(x.bonus)}</em>
           {!x.owned && <small>{x.how}</small>}
@@ -78,19 +79,19 @@ export function CollectionTab({ app }: { app: App }) {
         <div class="coll-tabs" role="tablist">
           {TABS.map(([id, ic, name, list]) => (
             <button key={id} role="tab" aria-selected={tab === id} class={`chip ${tab === id ? 'selected' : ''}`} data-nav data-testid={`coll-tab-${id}`} onClick={() => setTab(id)}>
-              {ic} {name} {list.filter((x) => x.owned).length}/{list.length}
+              <span class="ct-name">{ic} {name}</span>
+              <span class="ct-n">{list.filter((x) => x.owned).length}/{list.length}</span>
             </button>
           ))}
           <button role="tab" aria-selected={tab === 'album'} class={`chip ${tab === 'album' ? 'selected' : ''}`} data-nav data-testid="coll-tab-album" onClick={() => setTab('album')}>
-            📖 Quái {al.owned}/{al.total}
+            <span class="ct-name">📖 Quái</span>
+            <span class="ct-n">{al.owned}/{al.total}</span>
           </button>
-          <span class="muted coll-total">
-            ⭐ {owned}/{total.length}
-          </span>
         </div>
         <div class="coll-sum" data-testid="coll-sum">
-          <Progress list={cur[3]} />
-          <span>⚡ {bonusTotal(total)}</span>
+          <span class="coll-star">⭐ {owned}/{total.length}</span>
+          <Progress list={total} />
+          <span class="coll-bonus">⚡ {bonusTotal(total)}</span>
         </div>
         <div class="collect-pane">
           {tab === 'album' ? (
