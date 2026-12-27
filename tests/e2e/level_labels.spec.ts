@@ -16,7 +16,7 @@ async function dump(page: Page) {
   return page.evaluate(() => {
     const hud = window.__mca!.hud() as unknown as Sc;
     const maze = hud.scene.get('Maze');
-    const lv = (s: Sc) => s.children.list.filter((t) => typeof t.text === 'string' && /^Lv \d+$/.test(t.text) && t.visible).map((t) => ({ text: t.text, b: t.getBounds() }));
+    const lv = (s: Sc) => s.children.list.filter((t) => typeof t.text === 'string' && /^(Quái )?Lv \d+$/.test(t.text) && t.visible).map((t) => ({ text: t.text, b: t.getBounds() }));
     const head = (hud as unknown as { objHead: TxtLike }).objHead.getBounds();
     const w = (maze as unknown as { world: { level: { level: number }; enemies: { level: number; alive: boolean }[] } }).world;
     return {
@@ -55,13 +55,13 @@ for (const v of SIZES) {
     await page.waitForTimeout(600);
     const d = await dump(page);
     // Lv của màn = cấp sim dùng sinh quái.
-    expect(d.hud.map((t) => t.text)).toContain(`Lv ${d.mapLevel}`);
+    expect(d.hud.map((t) => t.text)).toContain(`Quái Lv ${d.mapLevel}`);
     // Mỗi quái sống (đang hiện) có nhãn; số nhãn ≤ số quái, nhãn khớp cấp quái.
     expect(d.enemyLevels.length).toBeGreaterThan(0);
     expect(d.enemies.length).toBeGreaterThan(0);
     for (const t of d.enemies) expect(d.enemyLevels).toContain(Number(t.text.slice(3)));
     // Chữ Lv của màn không đè chữ "MỤC TIÊU".
-    const m = d.hud.find((t) => t.text === `Lv ${d.mapLevel}`)!.b;
+    const m = d.hud.find((t) => t.text === `Quái Lv ${d.mapLevel}`)!.b;
     expect(m.x).toBeGreaterThanOrEqual(d.head.x + d.head.width - 1);
     expect(d.scroll[0]).toBeLessThanOrEqual(d.scroll[1]);
     await page.screenshot({ path: `Docs/qa/level-labels/lv-${v.w}x${v.h}.png` });
