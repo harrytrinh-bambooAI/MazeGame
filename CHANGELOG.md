@@ -42,6 +42,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 🐾 Màn thú cưng: chọn pet là hiện khung chi tiết bên cạnh, có hình pet tự xoay vòng, chỉ số, cách di chuyển và đã lớn lên mấy sao (IN-36).
 - 🛡️ Tự mặc đồ giờ chỉ so tổng Chiến lực (đồ + nghề + cấp + hiệu ứng bộ): món cam/tím/xanh lẻ hay vũ khí 2 tay mạnh hơn vẫn được mặc thay, không còn bị chặn vì vỡ bộ (Justin, K-251227-127).
 - 📝 Ghi tiến độ 0.7.0 vào PROGRESS.
+- 📜🌀 Chơi cùng nhau có 2 chế độ: 📜 Cốt truyện (cả đội đi màn chính tuyến thấp nhất mà ai cũng đang ở, vd 2/8; xong màn thì cả đội chưa qua màn đó được tính, người đi trước giữ nguyên) và 🌀 Tự do (đội trưởng chọn bản đồ như cũ); mọi bạn thấy chế độ + màn đang chọn (Mason, K-251227-201)
 
 ## [0.7.7] · 2026-12-27
 - Khối góc trái trên của màn chơi gọn và cân đối hơn, giống nhau ở làng và trong mê cung: chân dung, nhãn cấp Lv gối mép vòng, ô ⚡ chiến lực riêng dưới cột trái, thẳng hàng với vàng và lá (K-251227-178).

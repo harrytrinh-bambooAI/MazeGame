@@ -40,7 +40,7 @@ export interface RoomView {
   /** Nhãn dán mới nhất để hiển thị (tăng id mỗi lần có mới). */
   emote: { seat: number; e: number; id: number } | null;
   /** Bản đồ mỗi bạn đang chọn (tin `pick`). Chưa có = theo bản đồ của host. */
-  picks: Record<number, { r: string; lv?: number }>;
+  picks: Record<number, { r: string; lv?: number; m?: 's' | 'f' }>;
   /** Đang đếm 3-2-1 (host phát): `at` = giờ relay (ms). */
   count: { r: string; party: number[]; at: number } | null;
   /** Phòng đang chơi mà mình KHÔNG trong nhóm: ở sảnh dạng chờ ⏳ (vào muộn hoặc bản đồ khác). */
@@ -51,6 +51,8 @@ export interface RoomView {
   errorSecs: number | null;
   /** PARTY-NEXT-01: mỗi bạn đã báo đủ/không đủ điều kiện vào bản đồ `r` (tin `elig`). */
   elig: Record<number, { r: string; ok: boolean }>;
+  /** HOTFIX 0.7.8: tiến độ cốt truyện chính của từng bạn (tin `sp`). */
+  story: Record<number, number>;
   /** PARTY-NEXT-01: đếm số lần đội trưởng báo "cả đội về làng" (tin `home`). */
   homeCall: number;
 }
@@ -65,10 +67,11 @@ export type RoomEvent =
   | { type: 'lobbyAgain' }
   | { type: 'localHello'; hero: HeroProfile; sum?: SeatSummary }
   | { type: 'localReady'; on: boolean }
-  | { type: 'localPick'; r: string; lv?: number }
+  | { type: 'localPick'; r: string; lv?: number; m?: 's' | 'f' }
+  | { type: 'localStory'; n: number }
   | { type: 'localElig'; r: string; ok: boolean };
 
-export const initialRoom = (): RoomView => ({ phase: 'idle', code: null, me: -1, host: -1, members: [], rooms: [], party: [], startInfo: null, locked: false, closeReason: null, error: null, emote: null, picks: {}, count: null, waiting: false, playRegion: null, errorSecs: null, elig: {}, homeCall: 0 });
+export const initialRoom = (): RoomView => ({ phase: 'idle', code: null, me: -1, host: -1, members: [], rooms: [], party: [], startInfo: null, locked: false, closeReason: null, error: null, emote: null, picks: {}, count: null, waiting: false, playRegion: null, errorSecs: null, elig: {}, story: {}, homeCall: 0 });
 
 const sorted = (m: Member[]) => m.sort((a, b) => a.seat - b.seat);
 const upd = (v: RoomView, seat: number, f: (m: Member) => Member): RoomView => ({ ...v, members: v.members.map((m) => (m.seat === seat ? f(m) : m)) });
@@ -93,7 +96,9 @@ export function reduceRoom(v: RoomView, ev: RoomEvent): RoomView {
     case 'localReady':
       return v.me < 0 ? v : upd(v, v.me, (m) => ({ ...m, ready: ev.on }));
     case 'localPick':
-      return v.me < 0 ? v : setPick(v, v.me, ev.r, ev.lv);
+      return v.me < 0 ? v : setPick(v, v.me, ev.r, ev.lv, ev.m);
+    case 'localStory':
+      return v.me < 0 ? v : { ...v, story: { ...v.story, [v.me]: ev.n } };
     case 'localElig':
       return v.me < 0 ? v : { ...v, elig: { ...v.elig, [v.me]: { r: ev.r, ok: ev.ok } } };
     case 'server':
@@ -102,11 +107,12 @@ export function reduceRoom(v: RoomView, ev: RoomEvent): RoomView {
 }
 
 /** Ghi bản đồ của một bạn; đổi bản đồ thì tự bỏ sẵn sàng (đội phải xác nhận lại). */
-function setPick(v: RoomView, seat: number, r: string, lv?: number): RoomView {
+function setPick(v: RoomView, seat: number, r: string, lv?: number, m?: 's' | 'f'): RoomView {
   const old = regionOf(v, seat) ?? undefined;
-  const picks = { ...v.picks, [seat]: { r, ...(lv === undefined ? {} : { lv }) } };
+  const oldMode = v.picks[seat]?.m;
+  const picks = { ...v.picks, [seat]: { r, ...(lv === undefined ? {} : { lv }), ...(m === undefined ? {} : { m }) } };
   const base = { ...v, picks };
-  return old !== undefined && old !== r ? upd(base, seat, (m) => ({ ...m, ready: false })) : base;
+  return (old !== undefined && old !== r) || (oldMode ?? 'f') !== (m ?? 'f') ? upd(base, seat, (m) => ({ ...m, ready: false })) : base;
 }
 
 function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
@@ -131,8 +137,9 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
       const members = v.members.filter((m) => m.seat !== msg.seat);
       const { [msg.seat]: _gone, ...picks } = v.picks;
       const { [msg.seat]: _el, ...elig } = v.elig;
+      const { [msg.seat]: _st, ...story } = v.story;
       const party = v.count?.party.filter((x) => x !== msg.seat);
-      v = { ...v, picks, elig, count: v.count && party && party.length >= 2 ? { ...v.count, party } : null };
+      v = { ...v, picks, elig, story, count: v.count && party && party.length >= 2 ? { ...v.count, party } : null };
       return { ...v, members };
     }
     case 'away':
@@ -162,7 +169,9 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
         case 'ready':
           return upd(v, msg.from, (m) => ({ ...m, ready: d.on }));
         case 'pick':
-          return setPick(v, msg.from, d.r, d.lv);
+          return setPick(v, msg.from, d.r, d.lv, d.m);
+        case 'sp':
+          return { ...v, story: { ...v.story, [msg.from]: d.n } };
         case 'count':
           // Chỉ nghe đếm từ host.
           if (msg.from !== v.host || v.phase !== 'lobby') return v;
