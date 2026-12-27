@@ -11,6 +11,7 @@ import { TeamCardView } from './teamCard';
 import { replayRegionOf } from './replayRegion';
 import { mapBadge, playingRegion } from './mapBadge';
 import { MateStrip, useVictoryParty } from './victoryParty';
+import { ConfirmBtn } from './partyControls';
 import { useAutoRead } from './readAloud';
 import { BOSS_EMOJI, canvasToBlob, memoryFileName, renderMemoryCard, shareOrSave } from './memoryCard';
 import './wave1b.css';
@@ -57,6 +58,7 @@ export function Victory({ app }: { app: App }) {
   });
   const playedRegion = playingRegion(app.content, levelId);
   const pk = party.st.kind;
+  const playedRegionNext = pk === 'guest' ? app.content.regionById.get(party.region) : undefined;
   const inParty = pk === 'wait' || pk === 'ready' || pk === 'blocked' || pk === 'guest';
   useAutoRead(app, pk === 'blocked' ? 'Có bạn chưa vào được màn này.' : '');
   const village = () => {
@@ -65,6 +67,7 @@ export function Victory({ app }: { app: App }) {
   };
   const soloAgain = () => go('again', () => app.play(charId!, app.newMazeId(fallbackRegion)));
   const again = () => {
+    if (pk === 'guest') return; // IN-54: chỉ đội trưởng bấm Chơi tiếp; khách chờ, không tự rẽ chơi lẻ
     if (pk === 'wait' || pk === 'blocked' || party.moving) {
       if (pk === 'blocked') app.toast('🔒', 'warn');
       return;
@@ -75,6 +78,7 @@ export function Victory({ app }: { app: App }) {
     });
   };
   const replay = () => {
+    if (pk === 'guest') return;
     if (pk === 'ready' || pk === 'blocked' || pk === 'wait') {
       go('again', async () => {
         if (!party.replay()) throw new Error('đội chưa sẵn sàng');
@@ -112,12 +116,12 @@ export function Victory({ app }: { app: App }) {
   };
   const c = app.character;
   // [X] và Esc/○ = Về làng (an toàn: phần thưởng đã lưu lúc thắng, không mất tiến trình). Hộp thông tin con (thẻ đội/kỷ niệm) tự đóng trước.
-  const ref = useKeyboardNav(team ? undefined : cardUrl ? closeCard : village);
+  const ref = useKeyboardNav(team ? undefined : cardUrl ? closeCard : pk === 'guest' ? undefined : village);
   if (!summary) return null;
   return (
     <div class="overlay center dim" ref={ref}>
       <div class="panel victory" data-testid="victory" data-busy={nav ?? undefined}>
-        <CloseX onClose={village} label="Về làng" />
+        {pk !== 'guest' && <CloseX onClose={village} label="Về làng" />}
         <div class="vic-left">
           <div class="eyebrow">Hoàn thành · {summary.levelName}{playedRegion ? <span data-testid="victory-map"> · {mapBadge(playedRegion)}</span> : null}</div>
           <div class="stats vic-stats">
@@ -139,13 +143,18 @@ export function Victory({ app }: { app: App }) {
               ))}
             </div>
           )}
-          {inParty ? <MateStrip mates={party.mates} /> : <div class={`vic-ask${rest ? ' tired' : ''}`} aria-hidden="true">{rest ? '😴 ' : ''}🏡 ?</div>}
-          <button class={`btn vic-big ${rest ? 'primary' : 'ghost'}`} data-nav data-testid="victory-village" aria-label="Về làng" aria-disabled={nav ? 'true' : undefined} onClick={village}>
-            <span class="vic-ico">🏡</span> Về làng
-          </button>
+          {pk === 'guest' && playedRegionNext && (
+            <div class="vic-maps" data-testid="vic-maps-guest"><span class="chip vic-map selected" data-testid="vic-map-picked" aria-label={`${playedRegionNext.name} · Màn ${playedRegionNext.index}`}>{playedRegionNext.index} <small>Cấp {playedRegionNext.levelRange![0]}–{playedRegionNext.levelRange![1]}</small></span></div>
+          )}
+          {inParty ? <MateStrip mates={party.mates} onKick={pk === 'guest' ? undefined : (seat) => { if (!party.kick(seat)) app.toast('👢…', 'info'); }} /> : <div class={`vic-ask${rest ? ' tired' : ''}`} aria-hidden="true">{rest ? '😴 ' : ''}🏡 ?</div>}
+          {pk !== 'guest' && (
+            <button class={`btn vic-big ${rest ? 'primary' : 'ghost'}`} data-nav data-testid="victory-village" aria-label="Về làng" aria-disabled={nav ? 'true' : undefined} onClick={village}>
+              <span class="vic-ico">🏡</span> Về làng
+            </button>
+          )}
           {pk === 'guest' ? (
             <button class="btn vic-big ghost" data-nav data-autofocus data-testid="victory-wait-lead" aria-label="Chờ đội trưởng" aria-disabled="true" onClick={() => undefined}>
-              <span class="vic-ico">👑⏳</span>
+              <span class="vic-ico">⏳</span> <small class="vic-wait-txt">Chờ đội trưởng…</small>
             </button>
           ) : (
             <button
@@ -154,15 +163,16 @@ export function Victory({ app }: { app: App }) {
               data-autofocus
               data-testid="new-maze"
               data-next={pk}
-              aria-label="Chơi tiếp"
+              aria-label="Đi tiếp"
               aria-disabled={nav || pk === 'blocked' || pk === 'wait' ? 'true' : undefined}
               onClick={again}
             >
-              <span class="vic-ico">▶</span> {pk === 'blocked' ? '🔒' : 'Chơi tiếp'}
+              <span class="vic-ico">▶</span> {pk === 'blocked' ? '🔒' : 'Đi tiếp'}
             </button>
           )}
           {nav && <DlgWait text={nav === 'village' ? '🏡' : '▶'} />}
           <div class="vic-small">
+            {pk === 'guest' && <ConfirmBtn icon="🚪" label="Rời đội" testid="victory-leave" cls="btn ghost vic-mini" onYes={() => { app.keptLobby?.leave(); goHome(); }} />}
             {pk !== 'guest' && <button class="btn ghost vic-mini" data-nav data-testid="replay" aria-label="Chơi lại bố cục này" onClick={replay}>🔁</button>}
             {summary.bossId && (
               <button class="btn ghost vic-mini" data-nav data-testid="memory-btn" aria-label="Thẻ kỷ niệm" disabled={busy} onClick={() => void makeCard()}>📸</button>

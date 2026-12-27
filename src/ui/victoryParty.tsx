@@ -6,6 +6,7 @@ import { regionOf } from '@/net/room';
 import { createPartyContext } from '@/party/context';
 import { ELIG_WAIT_MS, buildNextStart, eligibleFor, nextState, type NextState } from '@/party/nextRound';
 import { useStore } from './hooks';
+import { ConfirmBtn, kickMember } from './partyControls';
 import { Icon } from './icons';
 
 const hexSeed = () => Array.from({ length: 12 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
@@ -24,6 +25,8 @@ export interface VictoryParty {
   region: string;
   regions: { id: string; name: string; index: number; range: readonly [number, number] }[];
   choose: (regionId: string) => void;
+  /** IN-54: đội trưởng kick bạn (👢). false = chưa làm được. */
+  kick: (seat: number) => boolean;
 }
 
 const party_moving = (room?: { phase: string }) => !!room && room.phase === 'started';
@@ -68,7 +71,12 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
     if (room.me !== room.host) onHome();
   }, [room?.homeCall]);
 
-  const st: NextState = room ? nextState(room, region, due) : { kind: 'solo' };
+  let st: NextState = room ? nextState(room, region, due) : { kind: 'solo' };
+  // IN-54: còn trong phòng thì LUÔN ở trong đội — khách không bao giờ có nút tự chơi lẻ; đội trưởng thiếu tin `elig` vẫn chơi tiếp cả đội.
+  if (st.kind === 'solo' && room && room.me >= 0 && room.phase === 'lobby') {
+    if (room.me !== room.host) st = { kind: 'guest', blocked: [] };
+    else if (room.members.filter((m) => !m.away && m.hero).length >= 2) st = { kind: 'ready' };
+  }
   const blockedSeats = st.kind === 'blocked' || st.kind === 'guest' ? st.blocked : [];
   const mates =
     room && st.kind !== 'solo'
@@ -96,18 +104,20 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
     next: () => start(app.newMazeId(region)),
     replay: () => !!levelId && start(levelId),
     homeAll: () => void s?.homeAll(),
+    kick: (seat: number) => !!s && s.room.me === s.room.host && kickMember(s, seat),
   };
 }
 
 /** Hàng ảnh cả đội trên màn thắng: 👑 đội trưởng, 🔒 trên bé chưa đủ điều kiện vào màn kế. */
-export function MateStrip({ mates }: { mates: VictoryParty['mates'] }) {
+export function MateStrip({ mates, onKick }: { mates: VictoryParty['mates']; onKick?: (seat: number) => void }) {
   return (
-    <div class="vic-mates" data-testid="vic-mates" role="list">
+    <div class={`vic-mates${onKick ? ' can-kick' : ''}`} data-testid="vic-mates" role="list">
       {mates.map((m) => (
         <span key={m.seat} class={`vic-mate${m.blocked ? ' blocked' : ''}`} data-testid={`vic-mate-${m.seat}`} data-blocked={m.blocked ? '1' : '0'} data-host={m.host ? '1' : '0'} role="listitem" aria-label={`${m.name || 'Bạn'}${m.blocked ? ', chưa vào được màn kế' : ''}`}>
           <Icon atlas="icons_portraits" frame={`${m.cls}_${m.g === 'f' ? 'female' : 'male'}`} size={36} />
           {m.host && <i class="vic-crown">👑</i>}
           {m.blocked && <i class="vic-lock" data-testid={`vic-lock-${m.seat}`}>🔒</i>}
+          {onKick && !m.me && <ConfirmBtn icon="👢" label="Mời bạn ra khỏi đội" testid={`vic-kick-${m.seat}`} cls="kick" onYes={() => onKick(m.seat)} />}
         </span>
       ))}
     </div>

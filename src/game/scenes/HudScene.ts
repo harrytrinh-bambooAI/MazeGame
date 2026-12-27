@@ -4,6 +4,7 @@
 // HUD vẽ trong "không gian HUD" W×H = (rộng logic / K) × (720 / K), camera zoom ZOOM×K → chữ to lên mà không đổi code vẽ.
 // Vùng an toàn (tai thỏ/Dynamic Island/lỗ camera/thanh home, `safeArea()`): đổi sang đơn vị HUD rồi dời mép các khung
 // (L/R/T = mép trái/phải/trên, B = phần đáy bị che). Máy tính (vùng an toàn 0) giữ y nguyên 20/20/18/0.
+import { kitNextLevel } from '@/domain/character/classKit';
 import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
@@ -334,6 +335,8 @@ export class HudScene extends Phaser.Scene {
     this.objPanel.setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.openQuestBoard()); // cảm ứng: vùng chạm DOM lo (tránh bấm đôi)
     this.icon(ox + 24, T + 24, 'quest_marker', 24);
     this.objHead = this.text(ox + 42, T + 10, 15, '#FF7A1A').setText('MỤC TIÊU  ·  G: gợi ý');
+    // IN-56: cấp của màn đang chơi (LevelDef.level — chính cấp sim dùng sinh quái); làng không có cấp.
+    if (this.maze.world.level.id !== 'village') this.text(W - R - 10, T + 10, 15, '#FFD23F', true).setOrigin(1, 0).setText(`Lv ${this.maze.world.level.level}`);
     this.objective = this.text(ox, T + 34, 15).setWordWrapWidth(this.objW - 20).setLineSpacing(4);
     this.hintText = this.text(cx, H - B - 160, 17, '#FFD23F').setOrigin(0.5).setWordWrapWidth(Math.min(640, W * 0.5)).setAlign('center');
     this.hintGfx = this.add.graphics();
@@ -738,7 +741,7 @@ export class HudScene extends Phaser.Scene {
     const img = this.add.image(x, y, key).setOrigin(0).setDisplaySize(gw * scale, gh * scale);
     tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
     const flash = w.level.regionId === 'gear_citadel' ? this.add.graphics() : undefined;
-    const dot = this.add.circle(0, 0, Math.max(3, scale), this.maze.party ? (CLASS_COLORS[this.app.character?.classId ?? ''] ?? 0xffffff) : 0xffffff).setStrokeStyle(2, 0x14122b); // IN-06: chơi chung → chấm mình theo màu nghề
+    const dot = this.add.circle(0, 0, Math.max(5, scale * 1.2), this.maze.party ? (CLASS_COLORS[this.app.character?.classId ?? ''] ?? 0xffffff) : 0xffffff).setStrokeStyle(3, 0xff2d2d).setDepth(5); // IN-06: chơi chung → chấm mình theo màu nghề; IN-55: vòng ĐỎ quanh chấm của mình (đồng đội viền trắng)
     this.mini = { tex, key, img, bg, data: tex.context.createImageData(gw, gh), scale, version: -1, dot, flash, drawn: 0 };
     // US-MAZE-05: icon bản đồ ở góc (cả khung bản đồ nhỏ ≥ 44 px là nút mở).
     this.icon(x + 4, y + 4, 'map', 16, 'icons_ui').setAlpha(0.9); // ICON-01 #16
@@ -838,7 +841,7 @@ export class HudScene extends Phaser.Scene {
     g.fillStyle(0x3a1d5c).fillRoundedRect(x, y, w, 14, 5);
     g.fillStyle(b.exposed ? 0xffd23f : 0xc08bff).fillRoundedRect(x, y, w * (b.hp / b.maxHp), 14, 5);
     for (const th of b.spec.phases) g.lineStyle(2, 0xffffff, 0.8).lineBetween(x + w * th, y - 3, x + w * th, y + 17); // mốc giai đoạn
-    const label = b.state === 'phase_change' ? 'BIẾN HÌNH!' : b.exposed ? 'LÕI LỘ — ĐÁNH NGAY!' : `${b.displayName} · Giai đoạn ${b.phase}`;
+    const label = b.state === 'phase_change' ? 'BIẾN HÌNH!' : b.exposed ? 'LÕI LỘ — ĐÁNH NGAY!' : `${b.displayName} · Lv ${b.level} · Giai đoạn ${b.phase}`;
     bar.name.setText(label).setColor(b.exposed ? '#FFD23F' : '#FFFFFF');
   }
 
@@ -936,6 +939,12 @@ export class HudScene extends Phaser.Scene {
       [this.skillL, 'L', 'Cấp 40'],
       [this.skillSp, 'SPACE', 'Cấp 50'],
     ];
+    // IN-61: hệ chiêu mới (classKit) → ô trống ghi cấp mở chiêu kế tiếp theo classKit; hệ cũ (chơi chung) giữ nhãn cũ.
+    const ch = this.app.character;
+    if (this.maze.world.classKit && ch) {
+      const next = kitNextLevel(this.app.content, ch.classId, ch.level);
+      for (const s of slots) s[2] = next ? `Cấp ${next}` : '—';
+    }
     for (const [slot, key, locked] of slots) {
       const sk = h.skills[key];
       const label = slot.list[2] as Phaser.GameObjects.Text;

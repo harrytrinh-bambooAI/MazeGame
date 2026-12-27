@@ -327,7 +327,9 @@ export class LanSession {
   }
   /** PARTY-NEXT-01: báo cả phòng máy mình đủ/không đủ điều kiện vào bản đồ `r` (sau màn thắng). Chỉ gửi khi đổi. */
   announceElig(r: string, ok: boolean) {
-    if (this.myElig?.r === r && this.myElig.ok === ok) return;
+    // IN-54: ván mới xoá bảng `elig` của cả phòng → chỉ bỏ qua khi bảng của mình còn đúng tin này (trước đây kẹt 'wait' từ màn 2).
+    const cur = this.room.elig[this.room.me];
+    if (this.myElig?.r === r && this.myElig.ok === ok && cur?.r === r && cur.ok === ok) return;
     this.myElig = { r, ok };
     this.dispatch({ type: 'localElig', r, ok });
     this.sendApp({ k: 'elig', r, ok }, 'all');
@@ -559,6 +561,13 @@ export class LanSession {
     this.sendApp({ k: 'ready', on: false }, 'all');
     this.announcePick();
     this.persist();
+    return true;
+  }
+  /** HOTFIX 0.7.3: đội trưởng mời bạn ở chỗ `seat` ra khỏi đội. false = không phải chủ phòng / không có bạn đó. */
+  kickMember(seat: number): boolean {
+    const r = this.room;
+    if (r.me < 0 || r.me !== r.host || seat === r.me || !r.members.some((m) => m.seat === seat)) return false;
+    this.conn.send({ t: 'kick', seat });
     return true;
   }
   /** Rời phòng (về xem sảnh) hoặc, khi đang xem sảnh, ngắt hẳn. */

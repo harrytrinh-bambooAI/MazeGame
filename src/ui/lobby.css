@@ -174,3 +174,12 @@
 /* ROOM-LOCK-01: thẻ phòng Internet có mã 6 số → ô số nhỏ hơn để 3 thẻ vừa 667 px */
 .lb-card .lb-digits.six { gap: 2px; }
 .lb-card .lb-digits.six i { min-width: 13px; font-size: 14px; padding: 0 1px; border-width: 1px; }
+
+/* IN-54: 👢 kick (đội trưởng) / 🚪 rời đội (thành viên) — nút ≥ 44 px, xác nhận ✔/✖ bằng icon */
+.party-ctl { min-width: 44px; min-height: 44px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); font-size: 22px; line-height: 1; cursor: pointer; color: inherit }
+.party-ctl.yes { border-color: var(--lime) }
+.party-ctl.no { border-color: #ff5a5a }
+.party-ask { display: inline-flex; gap: 4px }
+.vic-mate .party-ctl.kick { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 2px }
+.vic-mates.can-kick { padding-bottom: 50px }
+.vic-wait-txt { font-size: 15px }

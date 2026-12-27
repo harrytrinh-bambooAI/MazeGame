@@ -254,6 +254,7 @@ export class HeroView extends BaseView {
 
 export class EnemyView extends BaseView {
   private hpBar: Phaser.GameObjects.Graphics;
+  private lvText: Phaser.GameObjects.Text;
   private dying = false;
   private wasMoving = false;
 
@@ -263,6 +264,8 @@ export class EnemyView extends BaseView {
   ) {
     super(scene, enemyAtlas(enemy.def, (k) => scene.textures.exists(k)), 'ph_enemy', enemy.pos.x, enemy.pos.y);
     this.hpBar = scene.add.graphics().setDepth(DEPTH.fx - 1);
+    // IN-56: nhãn cấp quái nhỏ trên thanh máu (cấp từ sim: enemy.level).
+    this.lvText = scene.add.text(0, 0, `Lv ${enemy.level}`, { fontFamily: 'sans-serif', fontSize: '11px', fontStyle: '800', color: '#FFFFFF', stroke: '#14122b', strokeThickness: 3 }).setOrigin(0.5, 1).setResolution(RES).setDepth(DEPTH.fx - 1);
     if (!this.atlas && enemy.def.tint !== undefined) this.sprite.setTint(enemy.def.tint);
     // Long Vuốt Thép: có atlas riêng (PD-455) thì art tự có màu/vuốt/nhún; thiếu atlas → tô thép xanh lên atlas mượn + vuốt vẽ bằng đồ họa.
     this.look = enemyLook(enemy.def.id, !!this.atlas && this.atlas.replace(/-\d+$/, '') === `creep_${enemy.def.id}`);
@@ -325,6 +328,7 @@ export class EnemyView extends BaseView {
       this.dying = true;
       this.claws?.setVisible(false);
       this.hpBar.destroy();
+      this.lvText.setVisible(false);
       this.wardFx?.setVisible(false);
       this.shellBadge?.setVisible(false);
       this.shellSwap?.setVisible(false);
@@ -351,9 +355,11 @@ export class EnemyView extends BaseView {
     this.updateShell(e, visible, shell);
     // Thanh máu nhỏ chỉ hiện khi đã mất máu.
     this.hpBar.clear();
+    const barY = this.sprite.y - (this.atlas ? 86 : 56);
+    this.lvText.setVisible(visible && (this.shown ?? 1) > 0.3).setPosition(this.sprite.x, barY - 3);
     if (e.hp < e.maxHp && visible) {
       const x = this.sprite.x - 20;
-      const y = this.sprite.y - (this.atlas ? 86 : 56);
+      const y = barY;
       this.hpBar.fillStyle(0x000000, 0.6).fillRect(x - 1, y - 1, 42, 7);
       this.hpBar.fillStyle(0xff4d4d).fillRect(x, y, 40 * (e.hp / e.maxHp), 5);
     }
@@ -422,6 +428,7 @@ export class EnemyView extends BaseView {
 
   override destroy() {
     this.hpBar.destroy();
+    this.lvText.destroy();
     this.claws?.destroy();
     this.wardFx?.destroy();
     this.shellBadge?.destroy();

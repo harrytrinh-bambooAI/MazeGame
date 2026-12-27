@@ -100,9 +100,11 @@ describe('xong ván → về sảnh (K-251226-20)', () => {
     expect(r.a.room.count?.party.sort()).toEqual([0, 1, 2]);
   });
 
-  it('phòng đã đóng (host mất): không giữ phiên — close(true) vẫn rời hẳn', async () => {
+  it('phòng đã đóng (cả đội rời): không giữ phiên — close(true) vẫn rời hẳn', async () => {
     const r = await rig();
     r.a.leave();
+    r.b.leave();
+    r.c.leave();
     await flush();
     expect(r.ctx[1].returned).toBe(false);
     r.ctx[1].close(true);

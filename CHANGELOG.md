@@ -4,6 +4,12 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Ô chiêu còn trống trên màn chơi ghi đúng cấp mở chiêu kế tiếp của hệ chiêu mới (Cấp 10, Cấp 20…), không còn "Cấp 40/50" cũ; chơi chung vẫn giữ nhãn cũ (Hank, K-251227-143, IN-61)
+- Chơi chung: đội không còn tách ra chơi lẻ sau vài màn (chỉ đội trưởng bấm Chơi tiếp, cả đội cùng vào), đội trưởng có thể mời bạn ra khỏi đội, đội trưởng rớt thì quyền chuyển cho bạn kế tiếp, đội không giải tán (IN-54/57)
+- Chơi chung: khách không còn nút tự chơi lẻ, chỉ đội trưởng bấm ▶ Đi tiếp / 🏠 Về làng, khách thấy ⏳ Chờ đội trưởng…; đội trưởng có 👢 mời bạn ra, thành viên có 🚪 rời đội (hỏi ✔/✖), khách thấy bản đồ đã chọn; đội trưởng đổi người thì nút hiện ngay cho người kế (Hank, K-251227-143, IN-54/57)
+- Bản đồ nhỏ luôn hiện chấm của mình có vòng đỏ (cả chơi một mình và chơi chung), đồng đội viền trắng (Hank, K-251227-143, IN-55)
+- Trong mê cung hiện cấp của màn (Lv N, góc khung Mục tiêu) và mỗi con quái có nhãn Lv N trên thanh máu; boss hiện Lv trên thanh máu boss (IN-56)
+
 ## [0.7.2] · 2026-12-27
 
 - Chơi trên máy tính có đủ nút như điện thoại ngang: đánh, 3 chiêu, E, bình máu, Balo, Tạm dừng, Gợi ý hiện trên màn, bấm chuột được, ghi phím (J K L ␣ E H Esc Tab G); cắm tay cầm thì ghi nút theo loại: PS ✕○□△ L1 R1 L2 R2, Xbox A B X Y LB RB LT RT, chưa rõ ghi cả hai (IN-51)

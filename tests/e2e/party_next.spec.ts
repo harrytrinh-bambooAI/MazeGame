@@ -1,9 +1,14 @@
 // PARTY-NEXT-01: xong màn chơi chung → đội trưởng bấm "Chơi tiếp" → CẢ ĐỘI cùng sang màn kế (giữ phòng/đội);
 // có bé chưa đủ điều kiện → Chơi tiếp mờ + 🔒 trên ảnh bé đó; khách thấy 👑⏳. Ảnh: test-results-partynext/.
-// Chạy: PW_PORT=5252 npx playwright test --workers=1 tests/e2e/party_next.spec.ts
+// Đường Internet + relay cục bộ (LAN bị ẩn): VITE_RELAY_URL=ws://127.0.0.1:5253/lan PW_PORT=5201 npx playwright test --workers=1 tests/e2e/party_next.spec.ts
+const RELAY_URL = process.env['VITE_RELAY_URL'] ?? '';
+const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5253);
+test.skip(!RELAY_URL, 'đặt VITE_RELAY_URL=ws://127.0.0.1:5253/lan');
+type Relay = Awaited<ReturnType<typeof startRelayServer>>;
+const startRelay = (o: Record<string, unknown> = {}) => startRelayServer({ port: RELAY_PORT, host: '127.0.0.1', allowedOrigins: ['*'], lockMs: 20_000, ...o });
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { startLanServer, type LanServer } from '../../tools/lan-server.mjs';
+import { startRelayServer } from '../../tools/relay/relay-server.mjs';
 import { skipTutorials, waitForMaze } from './helpers';
 
 
@@ -19,7 +24,7 @@ for (const { w, h } of SIZES) {
   test.describe(`${w}x${h}`, () => {
     test.use({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
 
-    async function room(browser: Browser, relay: LanServer, names: string[], strong: boolean[], region?: string) {
+    async function room(browser: Browser, _relay: Relay, names: string[], strong: boolean[], region?: string) {
       const players = [] as { ctx: Awaited<ReturnType<Browser['newContext']>>; page: Page }[];
       for (const [i, name] of names.entries()) {
         const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
@@ -30,10 +35,10 @@ for (const { w, h } of SIZES) {
         await page.keyboard.press('Enter');
         await waitForMaze(page);
         if (strong[i]) await page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('movung'); await app.runCheat('level 12'); })()`);
-        await page.goto(`/?res=1&lobby&lan=127.0.0.1:${relay.port}`);
+        await page.goto('/?res=1&lobby');
         await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
         await expect(async () => {
-          if (await page.getByTestId('net-pick-lan').isVisible()) await page.getByTestId('net-pick-lan').click();
+          if (await page.getByTestId('net-pick-internet').isVisible()) await page.getByTestId('net-pick-internet').click();
           await expect(page.getByTestId('lobby-create')).toBeVisible({ timeout: 3_000 });
         }).toPass({ timeout: 60_000 });
         players.push({ ctx, page });
@@ -43,7 +48,12 @@ for (const { w, h } of SIZES) {
       await A.page.getByTestId('create-ok').tap(); // ROOM-LOCK-01
       await expect(A.page.getByTestId('lobby-code')).toBeVisible();
       const code = (await A.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
-      for (const p of rest) await p.page.getByTestId(`room-card-${code}`).tap();
+      for (const p of rest) {
+        await p.page.getByTestId('lobby-enter-code').tap();
+        for (const d of code) await p.page.getByTestId(`key-${d}`).tap();
+        await p.page.getByTestId('key-ok').tap();
+        await expect(p.page.getByTestId('lobby-code')).toBeVisible();
+      }
       await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('data-alone', '0', { timeout: 10_000 });
       if (region) await A.page.getByTestId(`lobby-region-${region}`).tap();
       await A.page.getByTestId('lobby-start').tap();
@@ -53,12 +63,12 @@ for (const { w, h } of SIZES) {
     }
     const winAll = async (A: Page, ps: Page[]) => {
       await A.evaluate(`(() => { const m = window.__mca.maze(); m.finished = true; m.partyEnded = true; m.hostLink?.end('win'); return window.__mca.app.completeLevel(); })()`);
-      for (const p of ps) await expect(p.getByTestId('victory-village')).toBeVisible({ timeout: 30_000 });
+      for (const p of ps) await expect(p.getByTestId('victory')).toBeVisible({ timeout: 30_000 });
     };
 
     test('n=2: đội trưởng Chơi tiếp → cả đội vào màn kế; khách thấy 👑⏳', async ({ browser }) => {
       test.setTimeout(240_000);
-      const relay = await startLanServer({ port: 0, host: '127.0.0.1' });
+      const relay = await startRelay();
       const [A, B] = await room(browser, relay, ['Bo', 'Sua'], [true, false]);
       const first = (await level(A!.page))!;
       await winAll(A!.page, [A!.page, B!.page]);
@@ -82,7 +92,7 @@ for (const { w, h } of SIZES) {
 
     test('n=3: một bé chưa mở vùng → Chơi tiếp mờ + 🔒 trên bé đó; Chơi lại cả đội vẫn được', async ({ browser }) => {
       test.setTimeout(300_000);
-      const relay = await startLanServer({ port: 0, host: '127.0.0.1' });
+      const relay = await startRelay();
       const [A, B, C] = await room(browser, relay, ['Bo', 'Sua', 'Kem'], [true, true, false], 'crystal_mine');
       const first = (await level(A!.page))!;
       expect(first).toContain('crystal_mine');
@@ -111,7 +121,7 @@ for (const { w, h } of SIZES) {
     });
     test('IN-08: đội trưởng chọn bản đồ chơi tiếp (Cấp a–b), khách theo; hiện "Màn N"', async ({ browser }) => {
       test.setTimeout(240_000);
-      const relay = await startLanServer({ port: 0, host: '127.0.0.1' });
+      const relay = await startRelay();
       const [A, B] = await room(browser, relay, ['Bo', 'Sua'], [true, true]);
       await winAll(A!.page, [A!.page, B!.page]);
       await expect(A!.page.getByTestId('victory-map')).toContainText('Màn 1');

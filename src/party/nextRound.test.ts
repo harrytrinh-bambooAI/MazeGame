@@ -111,13 +111,13 @@ describe('Chơi tiếp cả đội (PARTY-NEXT-01)', () => {
     expect(r.b.room.phase).toBe('started');
   });
 
-  it('máy cũ không báo elig: chờ rồi chơi như cũ (solo), không kẹt', async () => {
+  it('máy cũ không báo elig: chờ rồi đội trưởng vẫn dẫn cả đội (ready), không rời phòng chơi lẻ', async () => {
     const r = await won();
     r.a.announceElig('forest', true);
     r.b.announceElig('forest', true); // c = máy cũ
     await flush();
     expect(nextState(r.a.room, 'forest', false).kind).toBe('wait');
-    expect(nextState(r.a.room, 'forest', true).kind).toBe('solo');
+    expect(nextState(r.a.room, 'forest', true).kind).toBe('ready');
     expect(ELIG_WAIT_MS).toBeGreaterThan(0);
   });
 
