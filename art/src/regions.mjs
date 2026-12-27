@@ -112,7 +112,8 @@ function floor(region, P, v) {
     // Lâu Đài: đá chàm; khảm kim cương vàng (hoa văn để đếm ô).
     s.add(rect(0, 0, T, T, v % 2 ? P.floorL : P.floor));
     s.add(line(0, 0.5, T, 0.5, P.floorD, 1.5), line(0.5, 0, 0.5, T, P.floorD, 1.5));
-    if (v === 0 || v === 2) s.add(poly([[32, 22], [42, 32], [32, 42], [22, 32]], P.mark, { sw: 2 }), poly([[32, 27], [37, 32], [32, 37], [27, 32]], '#3A3468', { sw: 0 }));
+    // Kim cương chỉ ở floor_0 (nhịp 3 ô, PD-405 · AC-M4CASTLE-01-1); floor_2 là sàn trơn (B-K-251227-208-1).
+    if (v === 0) s.add(poly([[32, 22], [42, 32], [32, 42], [22, 32]], P.mark, { sw: 2 }), poly([[32, 27], [37, 32], [32, 37], [27, 32]], '#3A3468', { sw: 0 }));
     if (v === 3) s.add(circle(16, 18, 1.5, '#C9B6FF', { op: 0.8 }), circle(46, 44, 1.2, '#FFD23F', { op: 0.8 }));
   }
   return s;
