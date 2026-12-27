@@ -98,6 +98,9 @@ export function parseSettings(raw: unknown): Settings {
   if (typeof m.sfxOn !== 'boolean') m.sfxOn = true;
   if (typeof m.voiceNudge !== 'boolean') m.voiceNudge = DEFAULT_SETTINGS.voiceNudge;
   if (typeof m.fullGoalText !== 'boolean') m.fullGoalText = DEFAULT_SETTINGS.fullGoalText;
+  // IN-39 (Harry 27/12): chữ đầy đủ là mặc định cho MỌI máy — bản lưu cũ (trước 0.7.1, từng mặc định tắt) bật lại một lần; sau đó bé vẫn tắt được.
+  if ((o as { goalTextV2?: boolean }).goalTextV2 !== true) m.fullGoalText = true;
+  (m as Settings & { goalTextV2?: boolean }).goalTextV2 = true;
   return m;
 }
 
