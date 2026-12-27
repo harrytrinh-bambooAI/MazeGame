@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🪪 Chạm vào bạn cùng chơi trong ván chung thì hiện thẻ thông tin: 10 ô đồ đang mặc, ⚡ Chiến lực, chỉ số (không vàng, balo, thú cưng); bạn dùng máy cũ thì hiện 📵; nút ➕ Mời và 🔁 Đổi xám chờ luồng mời và cửa sổ đổi đồ (Hank, K-251228-SOC-5)
 - 🔁 (Nền cửa sổ đổi đồ) Sửa lỗ hở: nếu bên kia vừa đổi đồ/vàng đúng lúc mình bấm ✔ thì ✔ đó bị từ chối (mình phải ✔ lại sau khi thấy thay đổi), không còn khóa nhầm phần đã bị sửa (Justin, K-251228-254).
 - 🔁 (Nền cửa sổ đổi đồ, chưa có giao diện) Máy chủ phòng điều phối cửa sổ đổi đồ hai bên: mở rỗng, đặt/bớt tới 20 món + vàng, ✔ khóa, bên kia sửa thì ✔ bị xóa, cả hai ✔ thì đếm 10 giây rồi mới giữ chỗ và đổi; hủy trong 10 giây mở khóa cả hai; rớt mạng thì hủy, đồ và vàng nguyên vẹn; phòng có máy bản cũ không mở được (Justin, K-251228-SOC-3).
 - 🪪 (Nền thẻ thông tin, chưa có giao diện) Máy trả lời khi bạn chạm xem: gửi đồ đang mặc, ⚡ Chiến lực, cấp, nghề và chỉ số của mình — không vàng, balo, pet hay tên thật; máy nhận kiểm lại từng món, hỏi dồn thì bỏ bớt (Justin, K-251228-SOC-4).
