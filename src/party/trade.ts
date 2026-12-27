@@ -90,7 +90,7 @@ export const emptySide = (): TradeSide => ({ items: [], gold: 0 });
 /** Giao dịch còn `prep`: hỏi lại host/bạn mỗi chừng này (ms) cho tới khi có quyết định. */
 export const TRADE_ASK_EVERY_MS = 5000;
 
-/** Luật PD-478 cho một lời đề nghị: mỗi bên ≤ 20 món (ItemWire hợp lệ), vàng 0..999 999. Hai bên rỗng = yêu cầu mở cửa sổ giao dịch (SOC-3). Giá tự do. */
+/** Luật PD-480 cho một lời đề nghị: mỗi bên ≤ 20 món (ItemWire hợp lệ), vàng 0..999 999. Hai bên rỗng = yêu cầu mở cửa sổ giao dịch (SOC-3). Giá tự do. */
 export function checkOffer(content: Content, give: TradeSide, want: TradeSide): boolean {
   for (const s of [give, want]) {
     if (s.items.length > TRADE_MAX_ITEMS || !Number.isInteger(s.gold) || s.gold < 0 || s.gold > TRADE_MAX_GOLD) return false;
@@ -402,7 +402,7 @@ export class TradeEngine {
     deal.stage = 'do';
     // BUG-041-08: hai pha thật. tDo tới bên được mời (commit TRƯỚC); bên kia chỉ nhận tDo khi bên đó đã commit xong (tDone). Nhờ vậy không bao giờ có
     // bên bán đã chốt mà bên mua còn treo vàng rồi hoàn khi hết hạn (nhân đôi).
-    const first = deal.b; // PD-478: bên được mời commit TRƯỚC (cố định, vì cả hai bên đều có thể đưa vàng + đồ)
+    const first = deal.b; // PD-480: bên được mời commit TRƯỚC (cố định, vì cả hai bên đều có thể đưa vàng + đồ)
     this.decisions.set(id, { seats: [deal.a, deal.b], d: 'do', first, firstDone: false });
     this.arm(deal, TRADE_DONE_MS, () => this.finish(deal));
     this.sendTo(first, { k: 'tDo', id });

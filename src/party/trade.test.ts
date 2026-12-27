@@ -242,7 +242,7 @@ describe('TradeEngine · luồng hai pha (host = bé bán)', () => {
     expect(r.net.log.filter((m) => m.k === 'tOffer' && m.to === 1).length).toBe(1); // bé 1 không nhận thêm lời mời
   });
 
-  it('đề nghị sai luật PD-478 (21 món, vàng ngoài 0..999 999, rỗng, mẫu lạ) bị chặn; 20 món + vàng hai bên, giá tự do thì qua', () => {
+  it('đề nghị sai luật PD-480 (21 món, vàng ngoài 0..999 999, rỗng, mẫu lạ) bị chặn; 20 món + vàng hai bên, giá tự do thì qua', () => {
     expect(checkOffer(content, { items: Array(21).fill(wire), gold: 0 }, GOLD)).toBe(false);
     expect(checkOffer(content, { items: Array(20).fill(wire), gold: 5 }, { items: Array(20).fill(wire), gold: 999_999 })).toBe(true);
     expect(checkOffer(content, ITEM, { items: [], gold: 1_000_000 })).toBe(false);
@@ -255,7 +255,7 @@ describe('TradeEngine · luồng hai pha (host = bé bán)', () => {
     expect(checkOffer(content, GOLD, ITEM)).toBe(true);
   });
 
-  it('PD-478: đếm ngược 10 s (không phải 5 s): sự kiện count ms = 10 000; 9 999 ms chưa tPrep, đủ 10 000 ms mới giữ chỗ', async () => {
+  it('PD-480: đếm ngược 10 s (không phải 5 s): sự kiện count ms = 10 000; 9 999 ms chưa tPrep, đủ 10 000 ms mới giữ chỗ', async () => {
     expect(TRADE_COUNT_MS).toBe(10_000);
     const r = rig();
     const id = await toCount(r);

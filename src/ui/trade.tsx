@@ -245,7 +245,7 @@ function TradeView({ app, s, charId, ui, go, cur, close, engine }: { app: App; s
   );
 }
 
-/** Đổi đồ ở làng chung (PD-480): engine sống theo phiên ván chung khi `inVillage`; nút 🔁 trên thẻ thông tin (SOC-5) cắm vào đây. Trong ván chiến đấu không cắm → nút giữ ⚔. */
+/** Đổi đồ ở làng chung (PD-482): engine sống theo phiên ván chung khi `inVillage`; nút 🔁 trên thẻ thông tin (SOC-5) cắm vào đây. Trong ván chiến đấu không cắm → nút giữ ⚔. */
 export function TradeHost({ app }: { app: App }) {
   const party = app.party;
   const screen = useStore(app.store, (st) => st.screen);

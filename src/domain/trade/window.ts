@@ -1,4 +1,4 @@
-// Máy trạng thái cửa sổ giao dịch (PD-478, LAN-SOCIAL §6.3): pha chỉnh → khóa ✔ → (cả hai khóa) đếm → hết giờ thì mới giữ chỗ.
+// Máy trạng thái cửa sổ giao dịch (PD-480, LAN-SOCIAL §6.3): pha chỉnh → khóa ✔ → (cả hai khóa) đếm → hết giờ thì mới giữ chỗ.
 // Thuần: không đồng hồ, không mạng. Người gọi (TradeEngine, SOC-3) đếm 10 s rồi mới gọi `windowSettle`; chưa gọi thì chưa có gì rời bản lưu ai
 // (giữ chỗ = lệnh trade.prepare, 2 pha như cũ), nên hủy/rớt mạng trước đó không cần hoàn gì.
 import { TRADE_MAX_GOLD, TRADE_MAX_ITEMS } from './trade';

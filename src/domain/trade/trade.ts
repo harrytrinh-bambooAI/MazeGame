@@ -1,11 +1,11 @@
 // Đổi đồ bằng vàng giữa các bé (PD-477, TRD-01): luật thuần, dùng chung cho lệnh `trade.*` (domain) và điều phối ở host (party).
-//   Luật (PD-478, Harry 28/12): mỗi bên đặt tối đa 20 món + vàng tự do (0..999 999); hai bên cùng xác nhận. Không còn bậc giá (UI cũ đã gỡ ở SOC-6).
+//   Luật (PD-480, Harry 28/12): mỗi bên đặt tối đa 20 món + vàng tự do (0..999 999); hai bên cùng xác nhận. Không còn bậc giá (UI cũ đã gỡ ở SOC-6).
 //   Dạng dây (ItemWire) không tin: bên nhận kiểm lại với content (mẫu, độ hiếm, cấp, khoảng chỉ số quay).
 import type { Content, ItemTemplate } from '@/content';
 import { baseStatDefs, isQuestItem, roundTo, statAt } from '../items/items';
 import type { CharacterRecord, ItemRecord, StatLine, TradeItemWire } from '../records';
 
-/** Số món tối đa MỖI BÊN trong một giao dịch (PD-478: 20 ô). */
+/** Số món tối đa MỖI BÊN trong một giao dịch (PD-480: 20 ô). */
 export const TRADE_MAX_ITEMS = 20;
 /** Vàng tối đa mỗi bên. */
 export const TRADE_MAX_GOLD = 999_999;

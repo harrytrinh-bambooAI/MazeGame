@@ -1,4 +1,4 @@
-// US-SOC-4 phần domain (PD-478): lệnh trade.* với 20 món + vàng hai bên, giá tự do; bảo toàn đồ/vàng; chạy lại không đổi hai lần.
+// US-SOC-4 phần domain (PD-480): lệnh trade.* với 20 món + vàng hai bên, giá tự do; bảo toàn đồ/vàng; chạy lại không đổi hai lần.
 import { BAG_CAPACITY, itemToWire } from '@/domain/trade/trade';
 import { content, factories, harness, type Harness } from './testkit';
 

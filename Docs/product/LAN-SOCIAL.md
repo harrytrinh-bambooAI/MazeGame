@@ -52,7 +52,7 @@ Chỉ 4 phần. Không code trong thẻ này.
 | Làng (nhà) | **Không**: `home` đưa mỗi bé về làng riêng (World 1 người) | làng chung `start{level:'village'}`, bản làng `villageLevel(content)` không `who` | K-222/223 |
 | Vào giữa ván (bạn vào sau khi ván đã chạy) | Không (phòng khóa, bạn mới ⏳) | `World.addSeat`, tin `seat`, nút mời | K-222/223 |
 
-*Giả định TẠM (xem PD-482)*: "phó bản" = màn boss/phòng boss của vùng; repo không có loại màn "phó bản" riêng (tìm 28/12 không thấy). Nếu Harry muốn một loại màn mới thì là việc khác, không làm ở đây.
+*Giả định TẠM (xem PD-484)*: "phó bản" = màn boss/phòng boss của vùng; repo không có loại màn "phó bản" riêng (tìm 28/12 không thấy). Nếu Harry muốn một loại màn mới thì là việc khác, không làm ở đây.
 
 ### 3.2 AC (SC = đúng; FC = lỗi). Số đo: ms theo đồng hồ test, ≥ 2 máy trên relay giả hoặc `tools/lan-server.mjs`
 
@@ -87,7 +87,7 @@ AC-SOC-1-4/1-5 do K-222/223 hiện thực; thẻ này chỉ **nghiệm thu** (xe
 |---|---|
 | tên hiển thị (theo công tắc 🙈), nghề, giới, cấp, ⚡ Chiến lực, chỉ số, trang bị đang mặc (id mẫu + độ hiếm + cấp + dòng chỉ số, dạng `ItemWire`) | vàng, nội dung balo, cờ cốt truyện, nhiệm vụ, pet (Harry không nêu; TẠM bỏ), tên thật, bất kỳ dữ liệu cá nhân |
 
-*Cách lấy dữ liệu (TẠM, PD-479)*: **kéo theo yêu cầu** (pull), không gửi sẵn: bé chạm → gửi `iAsk` tới chỗ đó → máy đó trả `iCard` từ bản lưu của chính nó. Lý do: trang bị đổi liên tục; không rải dữ liệu đồ cho ai không hỏi. Máy tính payload từ bản lưu mình, **máy nhận kiểm lại** mọi `ItemWire` bằng `checkItemWire` (zero-trust), sai dạng thì bỏ và hiện thẻ "không xem được" (icon ❓), không lỗi.
+*Cách lấy dữ liệu (TẠM, PD-481)*: **kéo theo yêu cầu** (pull), không gửi sẵn: bé chạm → gửi `iAsk` tới chỗ đó → máy đó trả `iCard` từ bản lưu của chính nó. Lý do: trang bị đổi liên tục; không rải dữ liệu đồ cho ai không hỏi. Máy tính payload từ bản lưu mình, **máy nhận kiểm lại** mọi `ItemWire` bằng `checkItemWire` (zero-trust), sai dạng thì bỏ và hiện thẻ "không xem được" (icon ❓), không lỗi.
 
 ### 4.3 AC
 
@@ -127,7 +127,7 @@ AC-SOC-1-4/1-5 do K-222/223 hiện thực; thẻ này chỉ **nghiệm thu** (xe
 
 **Là** Nhóm bé, **tôi muốn** đặt đồ và vàng vào một cửa sổ chung, cả hai cùng xác nhận rồi mới đổi, **để** đổi đồ cho nhau an toàn.
 
-### 6.1 Luật (Harry 28/12, thay luật cũ của PD-477 — PD-478)
+### 6.1 Luật (Harry 28/12, thay luật cũ của PD-477 — PD-480)
 
 1. Chạm người chơi → **🔁 Đổi đồ** → bên kia thấy yêu cầu → **chấp nhận** → mở cửa sổ giao dịch trên cả hai máy.
 2. Mỗi bên có **20 ô đồ** và **một ô nhập vàng** (bàn số lớn cho trẻ). Mỗi bên chỉ đặt đồ **của mình**.
@@ -136,7 +136,7 @@ AC-SOC-1-4/1-5 do K-222/223 hiện thực; thẻ này chỉ **nghiệm thu** (xe
 5. Bên nào **đổi đồ hoặc vàng** thì **xác nhận của bên kia bị xóa** (mở khóa phía bên kia, đếm ngược nếu đang chạy thì dừng).
 6. **Chống lỗi**: rớt mạng giữa 10 s → hủy cả giao dịch, không mất đồ, không nhân đôi. Đồ đang mặc / đã khóa ⭐ (ưa thích) / vật nhiệm vụ / pet / đang nằm trong giao dịch khác → **không bỏ được vào ô**.
 
-*Giả định TẠM đã ghi (PD-478..481): ⭐ "ưa thích" = cờ `locked` của món (`whyNotTradable` trả `LOCKED`, UI Balo gọi "khóa ⭐"); vàng chỉ chuyển qua lại, không tạo vàng mới và không phí; giá tự do (không bậc giá).*
+*Giả định TẠM đã ghi (PD-480..483): ⭐ "ưa thích" = cờ `locked` của món (`whyNotTradable` trả `LOCKED`, UI Balo gọi "khóa ⭐"); vàng chỉ chuyển qua lại, không tạo vàng mới và không phí; giá tự do (không bậc giá).*
 
 ### 6.2 Dùng lại gì / đổi gì (đã đọc code 28/12)
 
@@ -153,7 +153,7 @@ AC-SOC-1-4/1-5 do K-222/223 hiện thực; thẻ này chỉ **nghiệm thu** (xe
 | Kiểm đầu vào của `tradePrepare` ("đúng một món", "một bên món một bên vàng", bậc giá) | `tradeCommands.ts` | **Sửa**: ≤ 20 món mỗi bên, vàng cả hai bên được, tổng một bên > 0; **thêm** kiểm vàng khả dụng (`gold − escrowGold ≥ give.gold`) |
 | Khung giao diện cũ `src/ui/trade.tsx` (640 dòng) + `trade.css` | giao diện chọn món + 3 bậc xu | **Làm lại** theo cửa sổ 2 bên (§6.4); giữ khung mở/đóng, kết nối `TradeEngine`, công tắc phụ huynh |
 | Giao thức: `tOffer/tAns/tPrep/tReady/tDo/tDone/tStop/tAsk`; `TradeSide{items≤3, gold}` | `protocol.ts` | **Dùng lại 7 tin.** `TradeSide.items` nới `max(3)` → `max(20)`; thêm 4 tin mới (§7). `tOffer` thành "yêu cầu mở cửa sổ" (hai bên rỗng) |
-| Chỉ cho đổi ở sảnh / màn kết quả (`TradePort.canTrade`) | `trade.ts` | **Nới** (PD-480): thêm làng chung |
+| Chỉ cho đổi ở sảnh / màn kết quả (`TradePort.canTrade`) | `trade.ts` | **Nới** (PD-482): thêm làng chung |
 | Công tắc phụ huynh "Đổi đồ giữa bạn" ở máy chủ phòng (TRD-01 M-10) | `TradePort.enabled()` | **Giữ nguyên** |
 
 ### 6.3 Luồng trạng thái (chủ phòng điều phối, `TradeEngine`)
@@ -206,7 +206,7 @@ Số đo: cổng giả `TradePort` (như `trade.test.ts`) + e2e 2 trình duyệt
 | AC-SOC-4-2 | B bấm ✖ hoặc 30 s không trả lời | Khung đóng ở cả hai; không giữ chỗ gì |
 | AC-SOC-4-3 | Công tắc phụ huynh "Đổi đồ giữa bạn" TẮT (máy chủ phòng) | Nút 🔁 xám (icon 🔒); không gửi `tOffer` |
 | AC-SOC-4-4 | Mình hoặc bạn đã có một giao dịch mở | Nút 🔁 xám (icon ⏳); một giao dịch mở mỗi bé (như hôm nay) |
-| AC-SOC-4-5 | Đang ở nơi chưa cho đổi (PD-480: trong ván chiến đấu) | Nút 🔁 xám (icon ⚔); chỉ cho: làng chung, sảnh, màn kết quả |
+| AC-SOC-4-5 | Đang ở nơi chưa cho đổi (PD-482: trong ván chiến đấu) | Nút 🔁 xám (icon ⚔); chỉ cho: làng chung, sảnh, màn kết quả |
 
 **Đặt đồ, vàng**
 
@@ -260,7 +260,7 @@ Số đo: cổng giả `TradePort` (như `trade.test.ts`) + e2e 2 trình duyệt
 
 ### 6.6 Rủi ro đã nêu (không phải câu hỏi)
 
-- Giá tự do + 20 món: bé có thể "tặng" món mạnh hoặc bị gạt (đòi vàng thấp). Luật cũ PD-477 ngăn bằng 3 bậc giá + ⚠ giữ nút; **Harry ghi đè** (PD-478). Còn lại để chống: hai bên cùng xác nhận + khóa + 10 s + ✖ Hủy + công tắc phụ huynh. Không thêm tính năng bảo vệ khác. Ghi vào báo cáo cho Harry biết (tin cậy: cao rằng rủi ro có).
+- Giá tự do + 20 món: bé có thể "tặng" món mạnh hoặc bị gạt (đòi vàng thấp). Luật cũ PD-477 ngăn bằng 3 bậc giá + ⚠ giữ nút; **Harry ghi đè** (PD-480). Còn lại để chống: hai bên cùng xác nhận + khóa + 10 s + ✖ Hủy + công tắc phụ huynh. Không thêm tính năng bảo vệ khác. Ghi vào báo cáo cho Harry biết (tin cậy: cao rằng rủi ro có).
 - Bộ chọn đồ có 200 ô balo: Dom cần thiết kế để chọn nhanh (lọc theo loại) — nếu cần lọc thì Dom/PO quyết, BA không thêm.
 
 ## 7. Sự kiện relay / giao thức mới (`src/net/protocol.ts`)
@@ -320,7 +320,7 @@ Phụ thuộc K-222/223 (đang `blocked` chờ gộp 0.7.9): SOC-2, SOC-5 (phầ
 
 ## 10. Câu hỏi còn mở (không chặn; đã có mặc định trong PD)
 
-Mọi chỗ mơ hồ đã chốt TẠM vào `PO-DECISIONS` (PD-478..482), kèm độ tin cậy. Không có câu hỏi nào cần Harry trả lời trước khi Dev nhận thẻ.
+Mọi chỗ mơ hồ đã chốt TẠM vào `PO-DECISIONS` (PD-480..484), kèm độ tin cậy. Không có câu hỏi nào cần Harry trả lời trước khi Dev nhận thẻ.
 
 ## Tư duy phía sau
 
@@ -333,4 +333,4 @@ Mọi chỗ mơ hồ đã chốt TẠM vào `PO-DECISIONS` (PD-478..482), kèm �
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
-| v1.00 | 2026-12-28 | Bản đầu: 4 phần (thấy nhau, thẻ thông tin, mời tổ, giao dịch 2 bên); bỏ chat theo Harry; đọc lại khung trade/escrow; sự kiện relay; an toàn trẻ em; 9 thẻ Dev; PD-478..482 · K-251228-249 | (BA) Celine (BA-1) |
+| v1.00 | 2026-12-28 | Bản đầu: 4 phần (thấy nhau, thẻ thông tin, mời tổ, giao dịch 2 bên); bỏ chat theo Harry; đọc lại khung trade/escrow; sự kiện relay; an toàn trẻ em; 9 thẻ Dev; PD-480..484 · K-251228-249 | (BA) Celine (BA-1) |

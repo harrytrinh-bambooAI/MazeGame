@@ -66,7 +66,7 @@ export const tradePrepare: CommandHandler<TradePrepareCommand, TradePrepareResul
   if (trades[cmd.tradeId]) return fail('TRADE_EXISTS', 'Giao dịch này đã có.');
   if (Object.values(trades).some((t) => t.state === 'prep')) return fail('TRADE_BUSY', 'Đang có một giao dịch khác.');
 
-  // Đồ mình đưa: phải của mình, đổi được. Giá tự do (PD-478).
+  // Đồ mình đưa: phải của mình, đổi được. Giá tự do (PD-480).
   for (const id of ids) {
     const it = view.items.get(id);
     const why = whyNotTradable(ctx.content, { ...view.character, trades }, it);

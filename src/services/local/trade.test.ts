@@ -111,7 +111,7 @@ describe.each(factories)('trade.* trên $name', ({ make }) => {
     for (const [code, w] of cases) expect(await bad(w), code).toMatchObject({ ok: false, error: { code } });
     expect(b.view().character.gold).toBe(1000);
     expect(b.view().character.trades ?? {}).toEqual({});
-    // giá tự do (PD-478) nhưng không quá vàng khả dụng
+    // giá tự do (PD-480) nhưng không quá vàng khả dụng
     expect(await prepB(b, id('p'), wire, 1001)).toMatchObject({ ok: false, error: { code: 'NO_GOLD' } });
     expect(await b.run('trade.prepare', { tradeId: id('q'), peer: 'A', give: { itemIds: [], gold: price }, get: { items: [wire], gold: 0 } }, 'sai-requestId')).toMatchObject({ ok: false, error: { code: 'BAD_REQUEST' } });
   });

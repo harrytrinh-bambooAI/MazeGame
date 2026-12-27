@@ -183,7 +183,7 @@ Chưa làm: số hồi máu xanh nổi trên boss (FE chưa nghe sự kiện `bo
 - `heroHp/heroDef` của sàn công lấy theo chỗ 0; khách chơi chung dựng quái phản chiếu từ máy chủ nên thanh máu có thể lệch nhẹ nếu chỉ số chỗ 0 hai máy khác nhau.
 - Boss chưa chỉnh (59–198 s, 0 lần hạ); quái hỗ trợ không đánh và quái giáp chặn đòn trước mặt không nằm trong bảng.
 - Khiên Hộ vệ giảm 50% đòn trực diện khi không đánh: Hộ vệ thực tế chịu nhiều hơn bảng.
-- Mọi số là chốt TẠM (PD-478), cần Harry chơi thử.
+- Mọi số là chốt TẠM (PD-479), cần Harry chơi thử.
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
