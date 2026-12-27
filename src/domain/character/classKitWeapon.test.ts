@@ -8,10 +8,10 @@ const ws = content.classKit.weaponSkills;
 const base = (id: string) => content.classKit.skills.find((s) => s.id === id)!;
 
 describe('chiêu theo vũ khí: dữ liệu', () => {
-  it('Hộ vệ Búa có 10 chiêu (2 hệ × 5 mốc), mỗi chiêu cùng nghề/dòng/mốc/hành vi với chiêu gốc nhưng khác chỉ số', () => {
-    const h = ws.filter((s) => s.classId === 'guardian' && s.weapon === 'hammer');
-    expect(h).toHaveLength(10);
-    expect(new Set(h.map((s) => `${s.line}${s.level}`)).size).toBe(10);
+  it.each([['guardian', 'hammer', 10], ['mage', 'scepter', 15]] as const)('%s cầm %s có %i chiêu (hệ × 5 mốc), mỗi chiêu cùng nghề/dòng/mốc/hành vi với chiêu gốc nhưng khác chỉ số', (cls, weapon, n) => {
+    const h = ws.filter((s) => s.classId === cls && s.weapon === weapon);
+    expect(h).toHaveLength(n);
+    expect(new Set(h.map((s) => `${s.line}${s.level}`)).size).toBe(n);
     for (const s of h) {
       const b = base(s.counterpart);
       expect(s.behavior, s.id).toBe(b.behavior);
@@ -33,6 +33,14 @@ describe('chiêu theo vũ khí: bộ chiêu theo vũ khí đang cầm', () => {
     expect(kit('hammer')).toHaveLength(10);
     expect(kit('hammer').every((id) => id.endsWith('_hammer'))).toBe(true);
     expect(kitVault(content, 'mage', 50, {}, 'hammer').flatMap((l) => l.skills).every((x) => !x.skill.id.endsWith('_hammer'))).toBe(true);
+  });
+
+  it('Phù thuỷ: gậy 1 tay = bộ gốc, quyền trượng = 15 chiêu riêng; đổi gậy ↔ trượng giữ ô chọn', () => {
+    const flags = { [kitSlotFlag(1, 'kit_mage_lua_50')]: true, [kitSlotFlag(2, 'kit_mage_bang_20')]: true, [kitSlotFlag(3, 'kit_mage_set_30')]: true } as const;
+    expect(kitLoadoutIds(content, 'mage', 50, flags, 'wand')).toEqual(['kit_mage_lua_50', 'kit_mage_bang_20', 'kit_mage_set_30']);
+    expect(kitLoadoutIds(content, 'mage', 50, flags, 'scepter')).toEqual(['kit_mage_lua_50_scepter', 'kit_mage_bang_20_scepter', 'kit_mage_set_30_scepter']);
+    expect(kitVault(content, 'mage', 50, {}, 'scepter').flatMap((l) => l.skills)).toHaveLength(15);
+    expect(kitVault(content, 'mage', 50, {}, 'beam_cannon').flatMap((l) => l.skills).every((x) => !x.skill.id.endsWith('_scepter'))).toBe(true);
   });
 
   it('đổi kiếm ↔ búa: ô chọn giữ nguyên (map sang chiêu tương ứng), cờ lưu theo id gốc', () => {

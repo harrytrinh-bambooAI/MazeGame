@@ -46,3 +46,29 @@ test('đổi Kiếm ↔ Búa: bộ chiêu đổi, ô chọn giữ nguyên', asyn
   await page.screenshot({ path: `${OUT}/sach-kiem.png` });
   expect(errs, errs.join('\n')).toEqual([]);
 });
+
+test('Phù thuỷ: gậy 1 tay = bộ gốc, quyền trượng = bộ riêng (Balo → Sách), ô chọn giữ nguyên', async ({ page }) => {
+  await newGameByKeyboard(page, 'Bo');
+  const ids = await app<{ id: string; wand: string; scepter: string }>(
+    page,
+    `app.updateSettings({ cheats: true });
+     const c = await app.createCharacter({ name: 'Kem', classId: 'mage', gender: 'male' });
+     await app.openBase(c.id, 'bag'); await app.runCheat('level 50');
+     const find = (t) => [...app.content.itemTemplates.values()].find((x) => x.weaponType === t && !x.craftOnly);
+     const w = find('wand'), s = find('scepter');
+     const r = await app.service.dispatch({ type: 'dev.grant', charId: c.id, requestId: crypto.randomUUID(), items: [{ templateId: w.id, level: Math.max(1, w.minLevel), rarity: 'rare' }, { templateId: s.id, level: Math.max(1, s.minLevel), rarity: 'rare' }] });
+     return { id: c.id, wand: r.value.itemIds[0], scepter: r.value.itemIds[1] };`,
+  );
+  await app(page, `await app.cmd('item.equip', { itemId: '${ids.wand}' });`);
+  await page.getByLabel('Sách kỹ năng').first().click();
+  await expect(page.getByTestId('kit-vault')).toBeVisible();
+  await page.waitForTimeout(6000);
+  await expect(page.getByTestId('kit-skill-kit_mage_lua_50')).toBeVisible();
+  const gocs = await Promise.all([1, 2, 3].map((n) => page.getByTestId(`kit-slot-${n}`).getAttribute('data-skill')));
+  await page.screenshot({ path: `${OUT}/sach-gay1tay.png` });
+  await app(page, `await app.cmd('item.equip', { itemId: '${ids.scepter}' });`);
+  for (const [i, g] of gocs.entries()) await expect(page.getByTestId(`kit-slot-${i + 1}`)).toHaveAttribute('data-skill', `${g}_scepter`);
+  await expect(page.getByTestId('kit-skill-kit_mage_lua_50_scepter')).toBeVisible();
+  await expect(page.getByTestId('kit-skill-kit_mage_lua_50')).toHaveCount(0);
+  await page.screenshot({ path: `${OUT}/sach-gay2tay.png` });
+});
