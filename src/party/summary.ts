@@ -10,7 +10,7 @@ import type { PartySeat } from '@/sim/world';
 import { SeatBase, SeatSummary } from '@/net/protocol';
 import type { Stats } from '@/domain/character/stats';
 
-const WEAPON_OF: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'bow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'scepter' };
+const WEAPON_OF: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon' };
 const FALLBACK_WEAPON: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand' };
 
 /** Vũ khí/khiên của nhân vật (cùng luật với MazeScene.applyWeapon). */

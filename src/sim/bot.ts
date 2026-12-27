@@ -382,7 +382,7 @@ export class Bot {
     const h = this.h;
     if (!e.shieldBlocks(h.pos, w.time)) return false;
     const kinds = w.shellKinds(e);
-    if (kinds && h.ranged) return kinds.includes(h.weapon === 'wand' || h.weapon === 'scepter' ? 'magic' : 'physical');
+    if (kinds && h.ranged) return kinds.includes(h.weapon === 'wand' || h.weapon === 'scepter' || h.weapon === 'beam_cannon' ? 'magic' : 'physical');
     return true;
   }
 

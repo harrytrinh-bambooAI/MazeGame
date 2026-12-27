@@ -7,8 +7,8 @@ import type { Vec } from './grid';
 import type { Facing4 } from './types';
 
 export type HeroState = 'idle' | 'run' | 'attack' | 'cast' | 'hurt' | 'block' | 'down';
-export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'gun' | 'wand' | 'scepter';
-export const RANGED_WEAPONS: readonly HeroWeapon[] = ['bow', 'gun', 'wand', 'scepter'];
+export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'crossbow' | 'gun' | 'wand' | 'scepter' | 'beam_cannon';
+export const RANGED_WEAPONS: readonly HeroWeapon[] = ['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon'];
 
 export class Hero {
   pos: Vec;

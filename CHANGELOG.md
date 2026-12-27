@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- 🎯 Chiêu theo vũ khí – Xạ thủ cầm Nỏ: bộ 10 chiêu riêng cho hai hệ (mũi tên nặng xa, bẫy và trói rộng lâu, nổ lớn); Nỏ và Pháo tia sáng giờ là loại vũ khí riêng trong trận (trước đây Nỏ dùng chung Cung, Pháo dùng chung Quyền trượng), chỉ số đánh thường giữ nguyên; hình tạm dùng của Cung/Quyền trượng (Charlie, K-251227-152, IN-59)
 - 🔫 Chiêu theo vũ khí – Xạ thủ cầm Súng: bộ 10 chiêu riêng cho hai hệ Thực vật và Gió (bắn nhiều viên nhỏ, tầm ngắn hơn, mưa đạn dày, trói ngắn hồi nhanh); Cung giữ bộ gốc; hình dùng tạm hình chiêu Cung, chờ vẽ riêng (Charlie, K-251227-152, IN-59)
 - 🔮 Chiêu theo vũ khí – Phù thuỷ: cầm Gậy 1 tay giữ bộ chiêu nhanh gọn, cầm Gậy 2 tay (quyền trượng) có bộ 15 chiêu riêng cho cả 3 hệ Lửa, Băng-Nước, Sét: vùng rộng hơn, đau hơn, hồi chiêu chậm hơn, thêm choáng; đổi gậy ↔ trượng thì 3 ô chiêu tự chuyển sang chiêu tương ứng; hình dùng tạm hình chiêu Gậy 1 tay, chờ vẽ riêng (Charlie, K-251227-152, IN-59)
 - 🔨 Chiêu theo vũ khí – Hộ vệ cầm Búa: bộ 10 chiêu riêng cho cả hai hệ Kim và Thổ (giáp không khiên, lao ngắn húc văng, nện rộng choáng lâu, tường rộng, bổ/dộng vùng lớn…), tầm, vùng, choáng và sát thương khác bộ Kiếm, hồi chiêu chậm hơn; Kiếm giữ bộ gốc; hình dùng tạm hình chiêu Kiếm, chờ vẽ riêng (Charlie, K-251227-152, IN-59)

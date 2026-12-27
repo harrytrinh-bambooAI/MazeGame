@@ -102,6 +102,8 @@ const HERO_CLIPS: Record<HeroWeapon, [string, string, string, string]> = {
   gun: ['idle_gun', 'run_gun', 'attack_gun', 'attack_gun'],
   wand: ['idle', 'run', 'attack_wand', 'skill_cast'],
   scepter: ['idle_scepter', 'run_scepter', 'attack_scepter', 'attack_scepter'],
+  crossbow: ['idle', 'run', 'attack_bow', 'skill_bow'], // nỏ dùng chung clip cung (chờ vẽ riêng)
+  beam_cannon: ['idle_scepter', 'run_scepter', 'attack_scepter', 'attack_scepter'], // pháo dùng chung clip quyền trượng (chờ vẽ riêng)
 };
 
 export class HeroView extends BaseView {

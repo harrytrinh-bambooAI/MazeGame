@@ -59,7 +59,7 @@ export interface NetSnap {
 
 const HERO_STATES: HeroState[] = ['idle', 'run', 'attack', 'cast', 'hurt', 'block', 'down'];
 const ENEMY_STATES: EnemyState[] = ['idle', 'chase', 'telegraph', 'attack', 'recover', 'hurt', 'dead', 'return', 'transform'];
-const WEAPONS = ['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter'] as const;
+const WEAPONS = ['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon'] as const;
 const F4 = ['down', 'side', 'up'] as const;
 const TRAP_PHASE = ['hidden', 'warn', 'active', 'retract'] as const;
 const PET_STATES = ['follow', 'alert', 'beam'] as const;

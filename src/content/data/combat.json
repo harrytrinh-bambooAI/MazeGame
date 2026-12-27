@@ -57,6 +57,16 @@
       "damageMul": 1.0,
       "fx": "arrow"
     },
+    "crossbow": {
+      "windupMs": 214,
+      "recoverMs": 214,
+      "moveFactor": 0.45,
+      "projectileSpeed": 560,
+      "rangeTiles": 7,
+      "radius": 7,
+      "damageMul": 1.0,
+      "fx": "arrow"
+    },
     "gun": {
       "windupMs": 56,
       "recoverMs": 170,
@@ -78,6 +88,16 @@
       "fx": "light_orb"
     },
     "scepter": {
+      "windupMs": 333,
+      "recoverMs": 333,
+      "moveFactor": 0.3,
+      "projectileSpeed": 320,
+      "rangeTiles": 7,
+      "radius": 14,
+      "damageMul": 1.5,
+      "fx": "light_orb_big"
+    },
+    "beam_cannon": {
       "windupMs": 333,
       "recoverMs": 333,
       "moveFactor": 0.3,

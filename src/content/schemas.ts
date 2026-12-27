@@ -323,7 +323,7 @@ export const CombatSchema = z.object({
   chestExp: scaled,
   /** Đánh thường tầm xa theo vũ khí. */
   ranged: z.record(
-    z.enum(['bow', 'gun', 'wand', 'scepter']),
+    z.enum(['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon']),
     z.object({
       windupMs: z.number().int(),
       recoverMs: z.number().int(),

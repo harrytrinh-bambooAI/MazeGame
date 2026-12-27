@@ -142,7 +142,7 @@ export function heroSpec(cls: HeroClass, weapon: string, hasShield: boolean): Mo
   const wp: Prim[] = [];
   if (weapon === 'sword') wp.push(box(0, 0.32, 0.12, 0.09, 0.78, 0.04, 0xcfeeff, { glow: 0.6 }), box(0, -0.08, 0.12, 0.3, 0.07, 0.07, PAL.gold), cyl(0, -0.18, 0.12, 0.08, 0.2, INK));
   else if (weapon === 'hammer') wp.push(cyl(0, 0.2, 0.12, 0.07, 0.7, 0x6b4a2a), box(0, 0.58, 0.12, 0.42, 0.28, 0.28, 0x9aa3b0, { round: 0.2 }), box(0, 0.58, 0.12, 0.44, 0.1, 0.1, PAL.cyan, { glow: 1.2 }));
-  else if (weapon === 'bow' || weapon === 'gun') {
+  else if (weapon === 'bow' || weapon === 'crossbow' || weapon === 'gun') {
     wp.push(box(0, 0.25, 0.1, 0.06, 0.5, 0.06, 0x8a5a2b, { rx: 0.5 }), box(0, -0.25, 0.1, 0.06, 0.5, 0.06, 0x8a5a2b, { rx: -0.5 }), box(0, 0, 0.0, 0.02, 0.9, 0.02, 0xe8ffe0, { glow: 0.8 }));
   } else wp.push(cyl(0, 0.2, 0.1, 0.07, 1.0, 0x5a3a8a), sph(0, 0.76, 0.1, 0.24, PAL.gold, { glow: 2.2 }), sph(0, 0.76, 0.1, 0.36, 0xffe9a0, { glow: 0.6 }));
   parts['weapon'] = { parent: 'armR', pivot: [0.02, -0.46, 0.06], prims: wp };

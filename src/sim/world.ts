@@ -968,7 +968,7 @@ export class World {
       bounceDamage: Math.round(atk * o.damageMul * (o.bounceMul ?? 0.7)),
       bounceRange: (o.bounceRangeTiles ?? 4) * TILE,
       pierceMul: o.pierceMul ?? 1,
-      magic: h.weapon === 'wand' || h.weapon === 'scepter',
+      magic: h.weapon === 'wand' || h.weapon === 'scepter' || h.weapon === 'beam_cannon',
     };
     this.heroShots.push(shot);
     this.emit({ type: 'heroShot', id: shot.id, fx: shot.fx, seat: h.seat });
