@@ -4,7 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
-- Hành trình: nút ▶ to giờ có nhãn chế độ ngay cạnh — "📜 Cốt truyện · Màn 1/8" hoặc "⏯ Chơi tiếp" (chỗ dở) — để bé biết đang chơi cốt truyện hay tiếp ván dở; Mê cung tự do vẫn là 🌀 riêng (Hank, K-251227-175)
+- Hành trình: hết nhầm 📜 0/8 với chỗ dừng đom đóm — bấm mốc vùng ở hàng trên cùng (▶ 📜 0/8) là vào màn cốt truyện kế; thẻ lớn bên dưới chỉ còn đi mê cung (nhãn "🌀 Đi mê cung", hoặc "⏯ Chơi tiếp" khi có ván dở), không còn huy hiệu 📜 hay tên màn cốt truyện (Hank, K-251227-177)
 
 ## [0.7.5] · 2026-12-27
 

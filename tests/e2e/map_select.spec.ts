@@ -55,8 +55,9 @@ for (const { w, h } of SIZES) {
       for (const r of ['crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle']) await expect(page.getByTestId(`journey-region-${r}`)).toHaveAttribute('data-state', 'locked');
       await expect(page.getByTestId('journey-region-forest')).toContainText('Cấp 1–10');
       await expect(page.getByTestId('journey-region-forest')).toContainText('0/8');
-      await expect(page.getByTestId('journey-next')).toHaveAttribute('data-kind', 'story');
-      await expect(page.getByTestId('journey-next')).toContainText('Bức tường biết đi');
+      await expect(page.getByTestId('journey-next')).toHaveAttribute('data-kind', 'maze'); // HOTFIX 0.7.6: thẻ lớn = đi mê cung, cốt truyện nằm ở timeline
+      await expect(page.getByTestId('journey-next')).not.toContainText('Bức tường biết đi');
+      await expect(page.getByTestId('journey-next')).not.toContainText('📜');
       await expect(page.getByTestId('journey-tutorial')).toBeVisible(); // DQ-1: còn hiện khi chưa xong MQ01-01
       await expect(page.getByTestId('journey-boss')).toBeDisabled();
       await expect(page.getByTestId('journey-boss')).toContainText('còn 7');
@@ -79,7 +80,7 @@ for (const { w, h } of SIZES) {
       await expect(page.getByTestId('journey-region-forest')).toContainText('8/8');
       await expect(page.getByTestId('journey-region-crystal_mine')).toHaveAttribute('data-state', 'cur');
       await expect(page.getByTestId('journey-region-crystal_mine')).toContainText('2/8');
-      await expect(page.getByTestId('journey-next')).toHaveAttribute('data-kind', 'story');
+      await expect(page.getByTestId('journey-next')).toHaveAttribute('data-kind', 'maze');
       await expect(page.getByTestId('journey-level-hint')).toContainText('vừa sức');
       await expect(page.getByTestId('journey-tutorial')).toHaveCount(0); // DQ-1: ẩn sau MQ01-01
       await expect(page.getByTestId('journey-boss')).toContainText('còn 5');
@@ -102,10 +103,9 @@ for (const { w, h } of SIZES) {
 
     test('C · thiếu cấp cho nhiệm vụ chính kế: Cần cấp n, bấm → nhắc + 🌀 nháy; boss khoá', async ({ page }) => {
       await openWith(page, { flags: ['boss:moss_bear'], regions: true, region: 'crystal_mine' });
-      await expect(page.getByTestId('journey-next')).toHaveAttribute('data-kind', 'need_level');
-      await expect(page.getByTestId('journey-next')).toContainText('CẦN CẤP');
+      await expect(page.getByTestId('journey-next')).toHaveAttribute('data-kind', 'maze');
       await expect(page.getByTestId('journey-level-hint')).toContainText('hơi khó');
-      await page.getByTestId('journey-next').click();
+      await page.getByTestId('journey-region-crystal_mine').click(); // cốt truyện vào từ timeline: thiếu cấp → nhắc
       await expect(page.getByTestId('journey-maze')).toHaveClass(/nudge/);
       await audit(page, w, h);
       await page.addStyleTag({ content: '.toasts{display:none!important}' });
@@ -128,10 +128,10 @@ for (const { w, h } of SIZES) {
 
     test('E · xong vùng (hạ boss): thẻ chính "Đã xong vùng", bấm đi tiếp sang vùng sau nếu đã mở', async ({ page }) => {
       await openWith(page, { flags: ['boss:moss_bear'], regions: true, region: 'forest' });
-      await expect(page.getByTestId('journey-next')).toHaveAttribute('data-kind', 'done');
+      await expect(page.getByTestId('journey-next')).toHaveAttribute('data-kind', 'maze');
       await expect(page.getByTestId('journey-boss')).toContainText('Săn đồ');
       await audit(page, w, h);
-      await page.getByTestId('journey-next').click();
+      await page.getByTestId('journey-region-crystal_mine').click(); // vùng sau đã mở → chọn vùng đó
       await expect(page.getByTestId('journey-region-crystal_mine')).toHaveAttribute('data-state', 'cur');
     });
 
@@ -146,7 +146,7 @@ for (const { w, h } of SIZES) {
       await openWith(page, { keepMaze: true });
       await expect(page.getByTestId('journey-next')).toHaveAttribute('data-kind', 'resume');
       await expect(page.getByTestId('journey-next')).toContainText('CHƠI TIẾP CHỖ DỞ');
-      await expect(page.getByTestId('journey-next-story')).toContainText('Bức tường biết đi');
+      await expect(page.getByTestId('journey-next-story')).toHaveCount(0);
       await audit(page, w, h);
       await page.screenshot({ path: `${OUT}/G-resume-${w}x${h}.png` });
       await page.getByTestId('journey-next').click();

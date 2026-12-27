@@ -19,13 +19,13 @@ test('STORY · nhận MQ01-01 từ bảng nhiệm vụ → thoại → bot hoàn
   await expect(page.getByTestId('story-dialog')).toBeVisible();
   await page.getByTestId('story-next').click(); // câu 2
   await page.getByTestId('story-next').click(); // đóng → mở hành trình
-  // IN-27: thẻ chính "Chơi tiếp cốt truyện" = MQ01-01 (nhiệm vụ chính kế tiếp), tiến độ 0/8; boss bị khóa vì chưa xong chuỗi nhiệm vụ.
+  // IN-27: timeline Rừng → MQ01-01 (nhiệm vụ chính kế tiếp), tiến độ 0/8; boss bị khóa vì chưa xong chuỗi nhiệm vụ.
   // Ván mở đầu (Lối Vào) còn dở → thẻ chính là "Tiếp tục"; nhiệm vụ chính kế tiếp là dòng nhỏ bấm được.
   await expect(page.getByTestId('journey-next')).toHaveAttribute('data-kind', 'resume');
-  await expect(page.getByTestId('journey-next-story')).toContainText('Bức tường biết đi');
+  await expect(page.getByTestId('journey-next')).not.toContainText('Bức tường biết đi');
   await expect(page.getByTestId('journey-progress')).toHaveText('0/8');
   await expect(page.getByTestId('journey-boss')).toBeDisabled();
-  await page.getByTestId('journey-next-story').click();
+  await page.getByTestId('journey-region-forest').click(); // timeline = lối vào cốt truyện
   await expect(page.getByTestId('story-dialog')).toBeVisible();
   // Thoại nhận nhiệm vụ (nguyên văn kịch bản) + câu hướng dẫn: bấm tiếp tới khi đóng.
   while (await page.getByTestId('story-dialog').isVisible()) await page.getByTestId('story-next').click();

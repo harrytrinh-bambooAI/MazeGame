@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { newGameByKeyboard } from './helpers';
 
-// HOTFIX 0.7.6 · nút ▶ to ở Hành trình tự nói chế độ (📜 Cốt truyện · Màn N/8 hoặc ⏯ Chơi tiếp); Mê cung tự do giữ 🌀.
+// HOTFIX 0.7.6 · timeline (mốc vùng) = lối vào cốt truyện; thẻ lớn = ⏯ Chơi tiếp hoặc 🌀 Đi mê cung.
 const OUT = process.env['JOURNEY_START_OUT'] ?? 'Docs/qa/journey-start';
 const SIZES = [
   { w: 667, h: 375 },
@@ -49,18 +49,30 @@ for (const { w, h } of SIZES) {
   test.describe(`journey-start ${w}x${h}`, () => {
     test.use({ viewport: { width: w, height: h } });
 
-    test('▶ cốt truyện: nhãn Màn 1/8, bấm vào đúng ván cốt truyện; Mê cung tự do giữ 🌀', async ({ page }) => {
+    test('timeline vào cốt truyện; thẻ lớn = đi mê cung (không 📜, không tên màn cốt truyện)', async ({ page }) => {
       await openJourneys(page, false);
-      await expect(page.getByTestId('journey-next')).toHaveAttribute('data-kind', 'story');
-      await expect(page.getByTestId('journey-mode')).toHaveText('📜 Cốt truyện · Màn 1/8');
-      await expect(page.getByTestId('journey-maze')).toContainText('🌀');
-      expect(await page.getByTestId('journey-mode').textContent()).not.toContain('🌀');
+      const big = page.getByTestId('journey-next');
+      await expect(big).toHaveAttribute('data-kind', 'maze');
+      await expect(page.getByTestId('journey-mode')).toHaveText('🌀 Đi mê cung');
+      await expect(big).not.toContainText('📜');
+      await expect(big).not.toContainText('Bức tường biết đi');
+      await expect(big).not.toContainText('0/8');
+      await expect(page.getByTestId('journey-region-forest')).toContainText('▶ 📜 0/8');
       await page.screenshot({ path: `${OUT}/story-${w}x${h}.png` });
       await layout(page, w, h);
-      await page.getByTestId('journey-next').click();
+      const box = await page.getByTestId('journey-region-forest').boundingBox();
+      expect(box!.height, `${w}x${h} mốc timeline ≥44px`).toBeGreaterThanOrEqual(44);
+      await page.getByTestId('journey-region-forest').click();
       await expect(page.getByTestId('story-dialog')).toBeVisible(); // đúng nhiệm vụ cốt truyện đầu (MQ01-01)
       while (await page.getByTestId('story-dialog').isVisible()) await page.getByTestId('story-next').click();
       await page.waitForFunction(() => window.__mca?.maze()?.world.level.id.endsWith('|s=MQ01-01'));
+    });
+
+    test('▶ to không vào cốt truyện: vào mê cung của vùng', async ({ page }) => {
+      await openJourneys(page, false);
+      await page.getByTestId('journey-next').click();
+      await page.waitForFunction(() => window.__mca?.maze()?.world.level.id.startsWith('gen:forest'));
+      expect(await page.evaluate(() => window.__mca!.maze()!.world.level.id)).not.toContain('|s=');
     });
 
     test('▶ chỗ dở: nhãn ⏯ Chơi tiếp, bấm vào lại đúng ván dở', async ({ page }) => {
