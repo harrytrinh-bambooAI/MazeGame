@@ -3,7 +3,7 @@ import type { App } from '@/app/App';
 import { SET_TIER_LIVE, setBonusTable, type SetStatus } from '@/domain/items/equipment';
 import './setBenefits.css';
 
-const STAT_ICON: Record<string, string> = { hp: '❤️', mana: '💧', atk: '⚔️', def: '🛡️', speed: '👟' };
+export const STAT_ICON: Record<string, string> = { hp: '❤️', mana: '💧', atk: '⚔️', def: '🛡️', speed: '👟' };
 const SET_TOTAL = 12;
 
 function effectLabel(app: App, e: Record<string, unknown>, mult: number, fallback: string): string {

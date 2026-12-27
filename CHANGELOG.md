@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - 🔀 Gộp 0.7.14 vào nhánh 0.8 (Bán nhanh chọn theo loại, bảng so sánh đồ, giao diện vừa mọi cỡ màn, chip 💡 Gợi ý giữ nguyên)
+- ⚖️ So đồ ngay khi chọn món ở Cửa hàng và Balo: hiện ⚡ Chiến lực trước → sau, chỉ số nào tăng (xanh ▲) hay giảm (đỏ ▼), bộ đồ bị phá 💔 hay thêm ✨, và ✅ mặc được hay 🚫 lý do (Hank, K-251228-246)
 - 🔀 Gộp các sửa của 0.7.9–0.7.13 vào lô 0.8.x (boss % máu, giáp, hồi; bình 25 giây; bớt giật khi bắn chiêu liên tục)
 - 📖 Đổi dạng chiêu thật dễ: ở làng có nút 📖 to cạnh các nút chiêu, bấm một cái là mở ngay bảng chọn dạng chiêu (chỉ hiện khi bé đã học ít nhất 1 dạng 2); đang ở ngoài làng thì nút nằm trong màn Tạm dừng, mờ kèm nhắc "về làng để đổi" (Charlie, K-251228-242)
 - Lâu Đài Nhật Nguyệt: sàn lại chỉ có kim cương vàng mỗi 3 ô (bản art Full HD lỡ vẽ lại kim cương lên ô trơn); sửa ở nguồn vẽ để lần dựng sau không mất (Heather, B-K-251227-208-1).

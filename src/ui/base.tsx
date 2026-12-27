@@ -13,6 +13,7 @@ import type { CraftResult } from '@/domain/commands/craftCommands';
 import { recipesFor, recipeStatus, WORKSHOP_FLAG, type RecipeStatus } from '@/domain/craft/craft';
 import { BAG_GROUPS, bagCounts, isRecommended, querySales, queryEquipment, queryStacks, type EquipmentFilter } from '@/domain/inventory/query';
 import { compareEquip, equipPowerDelta } from '@/domain/autoequip/autoequip';
+import { EquipCompareBox } from './equipCompare';
 import { SetBenefits, SetChip, SetTierMark } from './setBenefits';
 import { characterStats, equipmentBonuses, equippedItems, SET_TIER_LIVE, setTierOfRarity, shieldLocked, wornSlotOf, type SetStatus } from '@/domain/items/equipment';
 import { unlockedSet, unlockLevel, unlockReady } from '@/domain/character/skills';
@@ -212,6 +213,13 @@ type PowerDelta = 'up' | 'same' | 'down';
 const POWER_MARK: Record<PowerDelta, string> = { up: '↑', same: '=', down: '↓' };
 function powerDelta(app: App, view: NonNullable<ReturnType<typeof useChar>>, it: Readonly<ItemRecord>): PowerDelta | undefined {
   return equipPowerDelta(app.content, view.character, view.items, it, CLASS_KIT_LIVE, SET_TIER_LIVE) ?? undefined;
+}
+
+/** IN-44: bảng so với món đang mặc cùng ô (Balo + Cửa hàng; món cửa hàng = offer, id = offerId). Không hiện khi chính món đang mặc. */
+function compareBox(app: App, view: NonNullable<ReturnType<typeof useChar>>, it: Readonly<ItemRecord> | OfferRecord) {
+  const item = ('id' in it ? it : { ...it, id: it.offerId }) as Readonly<ItemRecord>;
+  if (view.character.equipment[item.slot] === item.id) return null;
+  return <EquipCompareBox itemId={item.id} c={compareEquip(app.content, view.character, view.items, item, CLASS_KIT_LIVE, SET_TIER_LIVE)} statName={(k) => statName(app, k)} />;
 }
 
 /** 🧥 Mặc đồ tốt nhất ngay trong Balo (EQ-AUTO-03). Công tắc Tự mặc đồ nằm ở Cài đặt (IN-12). */
@@ -750,6 +758,7 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
       )}
       <StatsBlock app={app} item={item} compareTo={!isWorn ? current : undefined} />
       {!isWorn && current && <p class="muted small more-text">So với {itemName(app.content, current)} đang mặc.</p>}
+      {compareBox(app, view, item)}
       <div class="row wrap actions">
         {isWorn ? (
           <button class="btn" data-nav onClick={() => void app.cmd('item.unequip', { slot: wslot ?? item.slot })}>Tháo ra</button>
@@ -1104,6 +1113,7 @@ function ShopTab({ app }: { app: App }) {
             </div>
             <StatsBlock app={app} item={sel} compareTo={equippedItems(c, view.items).get(sel.slot)} />
             {SET_TIER_LIVE && sel.setId && <ShopSetLine app={app} view={view} offer={sel} />}
+            {compareBox(app, view, sel)}
             <p class="price-line more-text">
               Giá <b class="gold">{fmt(sel.price)}</b> vàng
             </p>
