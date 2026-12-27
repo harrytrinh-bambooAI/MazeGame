@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- 🔫 Chiêu theo vũ khí – Xạ thủ cầm Súng: bộ 10 chiêu riêng cho hai hệ Thực vật và Gió (bắn nhiều viên nhỏ, tầm ngắn hơn, mưa đạn dày, trói ngắn hồi nhanh); Cung giữ bộ gốc; hình dùng tạm hình chiêu Cung, chờ vẽ riêng (Charlie, K-251227-152, IN-59)
 - 🔮 Chiêu theo vũ khí – Phù thuỷ: cầm Gậy 1 tay giữ bộ chiêu nhanh gọn, cầm Gậy 2 tay (quyền trượng) có bộ 15 chiêu riêng cho cả 3 hệ Lửa, Băng-Nước, Sét: vùng rộng hơn, đau hơn, hồi chiêu chậm hơn, thêm choáng; đổi gậy ↔ trượng thì 3 ô chiêu tự chuyển sang chiêu tương ứng; hình dùng tạm hình chiêu Gậy 1 tay, chờ vẽ riêng (Charlie, K-251227-152, IN-59)
 - 🔨 Chiêu theo vũ khí – Hộ vệ cầm Búa: bộ 10 chiêu riêng cho cả hai hệ Kim và Thổ (giáp không khiên, lao ngắn húc văng, nện rộng choáng lâu, tường rộng, bổ/dộng vùng lớn…), tầm, vùng, choáng và sát thương khác bộ Kiếm, hồi chiêu chậm hơn; Kiếm giữ bộ gốc; hình dùng tạm hình chiêu Kiếm, chờ vẽ riêng (Charlie, K-251227-152, IN-59)
 - ⚔️ Chiêu theo vũ khí (nền): đổi vũ khí là đổi bộ chiêu — ô chiêu đã chọn tự chuyển sang chiêu tương ứng của vũ khí mới, bậc sách và Ấn giữ nguyên; bảng chiêu và 3 nút hiện đúng bộ theo vũ khí đang cầm (Charlie, K-251227-152, IN-59)

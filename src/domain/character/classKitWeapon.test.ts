@@ -8,7 +8,7 @@ const ws = content.classKit.weaponSkills;
 const base = (id: string) => content.classKit.skills.find((s) => s.id === id)!;
 
 describe('chiêu theo vũ khí: dữ liệu', () => {
-  it.each([['guardian', 'hammer', 10], ['mage', 'scepter', 15]] as const)('%s cầm %s có %i chiêu (hệ × 5 mốc), mỗi chiêu cùng nghề/dòng/mốc/hành vi với chiêu gốc nhưng khác chỉ số', (cls, weapon, n) => {
+  it.each([['guardian', 'hammer', 10], ['mage', 'scepter', 15], ['ranger', 'gun', 10]] as const)('%s cầm %s có %i chiêu (hệ × 5 mốc), mỗi chiêu cùng nghề/dòng/mốc/hành vi với chiêu gốc nhưng khác chỉ số', (cls, weapon, n) => {
     const h = ws.filter((s) => s.classId === cls && s.weapon === weapon);
     expect(h).toHaveLength(n);
     expect(new Set(h.map((s) => `${s.line}${s.level}`)).size).toBe(n);
@@ -41,6 +41,13 @@ describe('chiêu theo vũ khí: bộ chiêu theo vũ khí đang cầm', () => {
     expect(kitLoadoutIds(content, 'mage', 50, flags, 'scepter')).toEqual(['kit_mage_lua_50_scepter', 'kit_mage_bang_20_scepter', 'kit_mage_set_30_scepter']);
     expect(kitVault(content, 'mage', 50, {}, 'scepter').flatMap((l) => l.skills)).toHaveLength(15);
     expect(kitVault(content, 'mage', 50, {}, 'beam_cannon').flatMap((l) => l.skills).every((x) => !x.skill.id.endsWith('_scepter'))).toBe(true);
+  });
+
+  it('Xạ thủ: cung = bộ gốc, súng = 10 chiêu riêng; đổi cung ↔ súng giữ ô chọn', () => {
+    const flags = { [kitSlotFlag(1, 'kit_ranger_gio_50')]: true, [kitSlotFlag(2, 'kit_ranger_thucvat_20')]: true, [kitSlotFlag(3, 'kit_ranger_gio_20')]: true } as const;
+    expect(kitLoadoutIds(content, 'ranger', 50, flags, 'bow')).toEqual(['kit_ranger_gio_50', 'kit_ranger_thucvat_20', 'kit_ranger_gio_20']);
+    expect(kitLoadoutIds(content, 'ranger', 50, flags, 'gun')).toEqual(['kit_ranger_gio_50_gun', 'kit_ranger_thucvat_20_gun', 'kit_ranger_gio_20_gun']);
+    expect(kitSkillsFor(content, 'ranger', 50, flags, 'gun').K!.params['waves']).toBeGreaterThan(base('kit_ranger_gio_50').params['waves'] as number);
   });
 
   it('đổi kiếm ↔ búa: ô chọn giữ nguyên (map sang chiêu tương ứng), cờ lưu theo id gốc', () => {

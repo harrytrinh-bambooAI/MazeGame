@@ -72,3 +72,28 @@ test('Phù thuỷ: gậy 1 tay = bộ gốc, quyền trượng = bộ riêng (Ba
   await expect(page.getByTestId('kit-skill-kit_mage_lua_50')).toHaveCount(0);
   await page.screenshot({ path: `${OUT}/sach-gay2tay.png` });
 });
+
+test('Xạ thủ: cung = bộ gốc, súng = bộ riêng (Balo → Sách), ô chọn giữ nguyên', async ({ page }) => {
+  await newGameByKeyboard(page, 'Bo');
+  const ids = await app<{ bow: string; gun: string }>(
+    page,
+    `app.updateSettings({ cheats: true });
+     const c = await app.createCharacter({ name: 'Bơ', classId: 'ranger', gender: 'male' });
+     await app.openBase(c.id, 'bag'); await app.runCheat('level 50');
+     const find = (t) => [...app.content.itemTemplates.values()].find((x) => x.weaponType === t && !x.craftOnly);
+     const w = find('bow'), s = find('gun');
+     const r = await app.service.dispatch({ type: 'dev.grant', charId: c.id, requestId: crypto.randomUUID(), items: [{ templateId: w.id, level: Math.max(1, w.minLevel), rarity: 'rare' }, { templateId: s.id, level: Math.max(1, s.minLevel), rarity: 'rare' }] });
+     return { bow: r.value.itemIds[0], gun: r.value.itemIds[1] };`,
+  );
+  await app(page, `await app.cmd('item.equip', { itemId: '${ids.bow}' });`);
+  await page.getByLabel('Sách kỹ năng').first().click();
+  await expect(page.getByTestId('kit-vault')).toBeVisible();
+  await page.waitForTimeout(6000);
+  await expect(page.getByTestId('kit-skill-kit_ranger_gio_50')).toBeVisible();
+  const gocs = await Promise.all([1, 2, 3].map((n) => page.getByTestId(`kit-slot-${n}`).getAttribute('data-skill')));
+  await page.screenshot({ path: `${OUT}/sach-cung.png` });
+  await app(page, `await app.cmd('item.equip', { itemId: '${ids.gun}' });`);
+  for (const [i, g] of gocs.entries()) await expect(page.getByTestId(`kit-slot-${i + 1}`)).toHaveAttribute('data-skill', `${g}_gun`);
+  await expect(page.getByTestId('kit-skill-kit_ranger_gio_50_gun')).toBeVisible();
+  await page.screenshot({ path: `${OUT}/sach-sung.png` });
+});
