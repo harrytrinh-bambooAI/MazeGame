@@ -4,6 +4,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - 🔀 Gộp 0.7.14 vào nhánh 0.8 (Bán nhanh chọn theo loại, bảng so sánh đồ, giao diện vừa mọi cỡ màn, chip 💡 Gợi ý giữ nguyên)
+
+- Sửa 2 bài kiểm Balo cho khớp bản hiện tại: thanh công cụ có 4 nút (thêm chip 💡 Gợi ý đã chốt K-225) và Bán nhanh tick màu rồi xác nhận; game không đổi (Sven, K-251228-255)
+- Nối 18 icon lô 1 vào màn: nhóm/thanh công cụ Balo, dấu so ⚡ Chiến lực (Balo + bảng so đồ), icon NPC trên bản đồ nhỏ/lớn — hết emoji, hết chữ "RECEIPT" (Sven, K-251228-245).
 - ⚖️ So đồ ngay khi chọn món ở Cửa hàng và Balo: hiện ⚡ Chiến lực trước → sau, chỉ số nào tăng (xanh ▲) hay giảm (đỏ ▼), bộ đồ bị phá 💔 hay thêm ✨, và ✅ mặc được hay 🚫 lý do (Hank, K-251228-246)
 - 🔀 Gộp các sửa của 0.7.9–0.7.13 vào lô 0.8.x (boss % máu, giáp, hồi; bình 25 giây; bớt giật khi bắn chiêu liên tục)
 - 📖 Đổi dạng chiêu thật dễ: ở làng có nút 📖 to cạnh các nút chiêu, bấm một cái là mở ngay bảng chọn dạng chiêu (chỉ hiện khi bé đã học ít nhất 1 dạng 2); đang ở ngoài làng thì nút nằm trong màn Tạm dừng, mờ kèm nhắc "về làng để đổi" (Charlie, K-251228-242)

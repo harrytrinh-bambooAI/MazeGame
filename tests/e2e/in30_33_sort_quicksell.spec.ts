@@ -25,12 +25,12 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
     await expect(page.locator('.bag-tools button')).toHaveCount(4);
     await expect(page.getByTestId('equip-best')).toHaveCount(1);
     await expect(page.getByTestId('bag-item-power').first()).toBeVisible();
-    const marks = () => page.getByTestId('bag-item-power').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-delta')}${e.textContent}`));
+    const marks = () => page.getByTestId('bag-item-power').evaluateAll((els) => els.map((e) => e.getAttribute('data-delta')));
     const deltas = new Set(await marks());
     await app(page, `await app.equipBest(); await app.cmd('dev.grant', { items: [${[0, 1, 2].map((i) => `{ templateId: '${tpl[i]}', level: 1, rarity: 'common' }`).join(',')}] }); app.bump();`);
     for (const d of await marks()) deltas.add(d);
-    expect(deltas.has('up↑')).toBe(true);
-    expect(deltas.has('down↓')).toBe(true);
+    expect(deltas.has('up')).toBe(true);
+    expect(deltas.has('down')).toBe(true);
     await page.screenshot({ path: `${SHOT}/power-${vp.width}.png` });
 
     // Sắp xếp
