@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getContent } from '@/content';
-import { bossMissing, mainDoneCount, nextCard, pathRegions, regionState, sideRows, sideStats } from './journeyView';
+import { playingStage, bossMissing, mainDoneCount, nextCard, pathRegions, regionState, sideRows, sideStats } from './journeyView';
 
 const content = getContent();
 const actor = (level: number, flags: string[] = [], unlocked = ['forest']) => ({ level, flags: Object.fromEntries(flags.map((f) => [f, true as const])), unlockedRegions: unlocked });
@@ -39,5 +39,14 @@ describe('journeyView (IN-27)', () => {
     const rows = sideRows(content, actor(1), 'forest');
     expect(rows).toHaveLength(6);
     expect(rows.every((r) => ['available', 'need_level', 'need_prereq', 'done'].includes(r.status))).toBe(true);
+  });
+});
+
+describe('playingStage (IN-34)', () => {
+  it('màn cốt truyện chính: tên + x/y; mê cung tự do: null; tiến độ đếm đúng sau 3 màn', () => {
+    const m = mains('forest');
+    expect(playingStage(content, `gen:forest:abc|s=${m[3]!.id}`)).toEqual({ title: m[3]!.title, no: 4, total: 8 });
+    expect(playingStage(content, 'gen:forest:abc')).toBeNull();
+    expect(mainDoneCount(content, actor(5, m.slice(0, 3).map((q) => `story:${q.id}`)), 'forest')).toBe(3);
   });
 });

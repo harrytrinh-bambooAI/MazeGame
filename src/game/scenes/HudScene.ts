@@ -15,6 +15,7 @@ import { Tile } from '@/sim/grid';
 import { mapSpecials, paintMapPixels } from '../view/minimapPixels';
 import { npcMapIcons } from '../view/npcIcons';
 import { quickObjective, raceKindOf } from '@/domain/race';
+import { playingStage } from '@/domain/story/journeyView';
 import { goalIcons, questChips, questSummary } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { questBoard } from '@/app/questBoardApi';
@@ -338,6 +339,14 @@ export class HudScene extends Phaser.Scene {
     // IN-56: cấp của màn đang chơi (LevelDef.level — chính cấp sim dùng sinh quái); làng không có cấp.
     if (this.maze.world.level.id !== 'village') this.text(W - R - 10, T + 10, 15, '#FFD23F', true).setOrigin(1, 0).setText(`Lv ${this.maze.world.level.level}`);
     this.objective = this.text(ox, T + 34, 15).setWordWrapWidth(this.objW - 20).setLineSpacing(4);
+    // IN-34: tên màn cốt truyện + "Màn x/y" của vùng (giữa trên; mê cung tự do không có).
+    const stage = playingStage(this.maze.world.content, this.maze.world.level.id);
+    if (stage) {
+      const gapL = this.L + this.panelW + 8;
+      const budget = Math.max(120, ox - 8 - gapL);
+      const lbl = this.text((gapL + ox - 8) / 2, T + 2, 15, '#FFD23F').setOrigin(0.5, 0).setData('testid', 'hud-stage').setText(`📜 ${stage.no ? `${stage.no}/${stage.total} · ` : ''}${stage.title}`);
+      while (lbl.width > budget && lbl.text.length > 8) lbl.setText(lbl.text.slice(0, -2) + '…');
+    }
     this.hintText = this.text(cx, H - B - 160, 17, '#FFD23F').setOrigin(0.5).setWordWrapWidth(Math.min(640, W * 0.5)).setAlign('center');
     this.hintGfx = this.add.graphics();
     const kb = this.input.keyboard!;

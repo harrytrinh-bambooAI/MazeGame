@@ -94,3 +94,8 @@
 .jn-after { max-width: 52%; display: inline-flex; align-items: center; gap: 4px }
 .jn-after span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
 .jn-mhead { min-height: 44px; align-items: center }
+/* IN-34: nút danh sách màn cốt truyện (góc phải trên); nút phụ (Làm quen / chỗ dở kế) hạ xuống dưới nó */
+.jn-tut.jn-after, .jn-tut[data-testid="journey-tutorial"] { top: 56px }
+.jn-row.now { border-color: var(--cyan) }
+.jn-row.now .jn-rr { color: var(--cyan) }
+.jn-row.todo { opacity: .7 }
