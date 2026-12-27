@@ -3,7 +3,7 @@
 // Bảng nằm ở src/content/data/classKit.json — không đụng classes.json / skills.json / progression.json.
 // Chọn chiêu lưu bằng cờ nhân vật (không đổi lược đồ bản ghi): `kitslot:<1|2|3>:<id chiêu>`; bậc sách dùng `skilltier:<id chiêu mốc>:<2|3>` như cũ.
 import type { ClassDef, ClassId, Content, KitClassDef, KitSkillDef, SkillDef } from '@/content';
-import { applySkillProgress } from './skillBooks';
+import { applySkillProgress, runeFlagPrefix, runeOf, tierFlag } from './skillBooks';
 import { unlockLevel, type SkillKey } from './skills';
 
 type Flags = Readonly<Record<string, true>>;
@@ -72,10 +72,24 @@ export function kitIntro(content: Content, classId: ClassId): SkillDef | undefin
 /** Chiêu mốc đã mở theo cấp (mở theo cấp thuần, không nghi thức). */
 export const kitUnlocked = (s: Pick<KitSkillDef, 'level'>, level: number) => level >= s.level;
 
-/** Bậc sách áp lên chiêu mốc (±10%/bậc, Ấn) — dùng lại `applySkillProgress` (khóa theo id chiêu mốc). Không cờ nhân vật → chiêu gốc. */
+/**
+ * Cờ tiến độ sách của chiêu mốc: chiêu mốc có `from` thừa hưởng bậc và Ấn của chiêu cũ tương ứng (khóa theo chiêu gốc, biến thể dùng khóa của gốc),
+ * nên người chơi cũ không mất trang đã tiêu. Bậc = cao hơn của cờ riêng và cờ thừa hưởng; Ấn riêng (nếu có) thắng Ấn thừa hưởng. Không `from` → nguyên cờ.
+ */
+export function kitProgressFlags(content: Content, skill: Pick<KitSkillDef, 'id'> & { from?: string }, flags: Flags): Flags {
+  if (!skill.from) return flags;
+  const base = content.skills.get(skill.from)?.variantOf ?? skill.from;
+  const out: Record<string, true> = { ...flags };
+  for (const t of [2, 3] as const) if (flags[tierFlag(base, t)]) out[tierFlag(skill.id, t)] = true;
+  const rune = runeOf(flags, base);
+  if (rune && !runeOf(flags, skill.id)) out[runeFlagPrefix(skill.id) + rune] = true;
+  return out;
+}
+
+/** Bậc sách áp lên chiêu mốc (±10%/bậc, Ấn; thừa hưởng từ chiêu cũ `from`) — dùng lại `applySkillProgress` (khóa theo id chiêu mốc). Không cờ nhân vật → chiêu gốc. */
 export function kitResolve<T extends SkillDef>(content: Content, skill: T, flags?: Flags): T {
   if (!flags) return skill;
-  return applySkillProgress(content, skill, flags) as T;
+  return applySkillProgress(content, skill, kitProgressFlags(content, skill as T & { from?: string }, flags)) as T;
 }
 
 /** Kho chiêu mở theo dòng cho Balo → Sách: mỗi dòng gồm các chiêu mốc (đã mở hay chưa), đã áp bậc sách. */

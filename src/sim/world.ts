@@ -266,7 +266,7 @@ export class World {
   /** Tường kỹ năng tạm (biến thể Khiên Neo / Tường Băng). */
   readonly barriers: Barrier[] = [];
   /** Bẫy trói (Dây Trói): quái đầu tiên chạm bị trói `ms`, rồi bẫy mất. */
-  readonly roots: { id: number; x: number; y: number; r: number; until: number; ms: number }[] = [];
+  readonly roots: { id: number; x: number; y: number; r: number; until: number; ms: number; dmg?: number; seat?: number; healPct?: number }[] = [];
   /** Mây bào tử của quái (Nấm Phun Bào Tử): anh hùng đi chậm trong vùng, không gây sát thương. */
   readonly heroSlowZones: { x: number; y: number; r: number; until: number; mul: number }[] = [];
   private nextZoneId = 1;
@@ -943,8 +943,8 @@ export class World {
   ): HeroShot {
     // Chỉ số phụ rangedDamage: mọi đạn của anh hùng (đánh thường + kỹ năng bắn).
     const atk = h.atk * h.rangedMul;
-    // Cung thủ (cờ classKit): đạn xuyên hết quái, không giảm sát thương sau xuyên.
-    if (h.kitPierce) o = { ...o, pierce: 99, pierceMul: 1 };
+    // Cung thủ (cờ classKit): đạn xuyên hết quái, không giảm sát thương sau xuyên. Đạn nổ vùng (Hạt Nổ) hoặc nảy thì giữ nguyên: nổ/nảy chỉ chạy khi đạn tan ở quái đầu.
+    if (h.kitPierce && !(o.aoeRadius > 0) && !o.bounces) o = { ...o, pierce: 99, pierceMul: 1 };
     const shot: HeroShot = {
       id: this.nextProjectileId++,
       ownerSeat: h.seat,
@@ -1048,9 +1048,10 @@ export class World {
           if (b.invulnerable) this.emit({ type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
           else {
             const exposed = b.exposed;
-            const dmg = b.takeHit(this, Math.round(p.damage * this.critMulFor(p.ownerSeat)), p.ownerSeat);
+            const cm = this.critMulFor(p.ownerSeat);
+            const dmg = b.takeHit(this, Math.round(p.damage * cm), p.ownerSeat);
             if (dmg > 0) this.skillHeal(p.healPct, this.heroes[p.ownerSeat]);
-            this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: p.ownerSeat } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+            this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: p.ownerSeat, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
           }
           hitAt = { ...b.pos };
           gone = true;
@@ -1248,8 +1249,10 @@ export class World {
         if (b.invulnerable) this.emit({ type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
         else {
           const exposed = b.exposed;
-          const dmg = b.takeHit(this, Math.round(atk * (0.9 + this.rng.next() * 0.2) * this.critMulFor(h.seat)), h.seat);
-          this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+          const vr = 0.9 + this.rng.next() * 0.2;
+          const cm = this.critMulFor(h.seat);
+          const dmg = b.takeHit(this, Math.round(atk * vr * cm), h.seat);
+          this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
         }
       }
     }
@@ -1467,9 +1470,10 @@ export class World {
       const b = this.boss;
       if (b?.alive && !b.invulnerable && Math.hypot(b.pos.x - st.x, b.pos.y - st.y) <= st.r + b.radius) {
         const exposed = b.exposed;
-        const dmg = b.takeHit(this, Math.round(st.dmg * this.critMulFor(st.seat ?? 0)), st.seat ?? 0);
+        const cm = this.critMulFor(st.seat ?? 0);
+        const dmg = b.takeHit(this, Math.round(st.dmg * cm), st.seat ?? 0);
         if (dmg > 0) this.skillHeal(st.healPct, this.heroes[st.seat ?? 0]);
-        this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: st.seat ?? 0 } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+        this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: st.seat ?? 0, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
       }
       this.emit({ type: 'strike', x: st.x, y: st.y, radius: st.r, fx: st.fx });
     }
@@ -1560,12 +1564,13 @@ export class World {
       return;
     }
     const variance = 0.9 + this.rng.next() * 0.2;
-    const dmg = mitigate(Math.round(atk * variance * (mods?.noCrit ? 1 : this.critMulFor(mods?.seat ?? 0))), e.defense);
+    const cm = mods?.noCrit ? 1 : this.critMulFor(mods?.seat ?? 0);
+    const dmg = mitigate(Math.round(atk * variance * cm), e.defense);
     e.hp = Math.max(0, e.hp - dmg);
     e.aggro = true;
     const killed = e.hp <= 0;
     const seat = mods?.seat ?? 0;
-    this.emit({ type: 'enemyHit', uid: e.uid, damage: dmg, x: e.pos.x, y: e.pos.y, killed, seat });
+    this.emit({ type: 'enemyHit', uid: e.uid, damage: dmg, x: e.pos.x, y: e.pos.y, killed, seat, ...(cm > 1 ? { crit: true } : {}) });
     if (dmg > 0 && mods?.healPct) this.skillHeal(mods.healPct, this.heroes[seat]);
     if (killed) {
       e.setState('dead', now);
@@ -1615,9 +1620,9 @@ export class World {
   }
 
   /** Ấn Hồi: hồi `pct` máu tối đa cho CHÍNH bé gây đòn (`h`), tối đa 1 lần/giây mỗi bé. */
-  skillHeal(pct: number | undefined, h: Hero = this.hero) {
-    if (!pct || pct <= 0 || h.state === 'down' || this.time - h.lastSkillHealAt < 1000 || h.hp >= h.maxHp) return;
-    h.lastSkillHealAt = this.time;
+  skillHeal(pct: number | undefined, h: Hero = this.hero, ignoreLock = false) {
+    if (!pct || pct <= 0 || h.state === 'down' || (!ignoreLock && this.time - h.lastSkillHealAt < 1000) || h.hp >= h.maxHp) return;
+    if (!ignoreLock) h.lastSkillHealAt = this.time; // Hộ Thần (ignoreLock) hồi đội không dùng chung khoá 1 giây của Ấn Hồi
     const amount = Math.min(h.maxHp - h.hp, Math.max(1, Math.round(h.maxHp * pct)));
     h.hp += amount;
     this.emit({ type: 'heroHeal', amount, x: h.pos.x, y: h.pos.y, seat: h.seat });
@@ -1654,9 +1659,9 @@ export class World {
   }
 
   /** Đặt bẫy trói (Dây Trói). */
-  addRoot(x: number, y: number, r: number, durationMs: number, rootMs: number) {
+  addRoot(x: number, y: number, r: number, durationMs: number, rootMs: number, dmg = 0, seat = 0, healPct = 0) {
     const id = this.nextZoneId++;
-    this.roots.push({ id, x, y, r, until: this.time + durationMs, ms: rootMs });
+    this.roots.push({ id, x, y, r, until: this.time + durationMs, ms: rootMs, dmg, seat, healPct });
     this.emit({ type: 'rootOn', id, x, y, radius: r, ms: durationMs });
   }
 
@@ -1672,6 +1677,7 @@ export class World {
       const e = this.enemies.find((q) => q.targetable && Math.hypot(q.pos.x - z.x, q.pos.y - z.y) <= z.r + q.radius);
       if (!e) continue;
       this.stunEnemy(e, z.ms);
+      if (z.dmg) this.hitEnemy(e, z.dmg, { x: z.x, y: z.y }, 0, 60, { healPct: z.healPct, seat: z.seat ?? 0 }); // Dây Trói chiêu mốc: đòn một lần lúc bẫy sập
       this.roots.splice(i, 1);
       this.emit({ type: 'rootOff', id: z.id, x: e.pos.x, y: e.pos.y, hit: true });
     }

@@ -2,7 +2,7 @@
 // chế Ấn ở Xưởng (mảnh boss + huy hiệu vùng), gắn/tháo Ấn ở kỹ năng bậc 3. Tháo Ấn trả Ấn về túi (đổi thoải mái).
 import { WORKSHOP_FLAG } from '../craft/craft';
 import { unlockedSet } from '../character/skills';
-import { kitSkillsOf, kitUnlocked } from '../character/classKit';
+import { kitProgressFlags, kitSkillsOf, kitUnlocked } from '../character/classKit';
 import {
   PAGE_KEY,
   bookFits,
@@ -45,7 +45,7 @@ export interface SkillUpgradeCommand extends BaseCommand {
 export const skillUpgrade: CommandHandler<SkillUpgradeCommand, { tier: number; pages: number }> = (view, cmd, ctx) => {
   const s = ownedPackSkill(view, ctx, cmd.skillId) ?? ownedKitSkill(view, ctx, cmd.skillId);
   if (!s) return fail('LOCKED', 'Kỹ năng này chưa mở.');
-  const tier = tierOf(view.character.flags, s.id);
+  const tier = tierOf(kitProgressFlags(ctx.content, s, view.character.flags), s.id); // chiêu mốc: bậc đã thừa hưởng từ chiêu cũ
   if (tier >= 3) return fail('MAXED', 'Kỹ năng đã ở bậc cao nhất.');
   const cost = ctx.content.progression.skillBooks.tierCost[tier - 1]!;
   const cs = new ChangeSet(view, ctx);
@@ -131,9 +131,9 @@ export interface RuneEquipCommand extends BaseCommand {
 }
 
 export const runeEquip: CommandHandler<RuneEquipCommand, { runeId: string | null }> = (view, cmd, ctx) => {
-  const s = ownedPackSkill(view, ctx, cmd.skillId);
+  const s = ownedPackSkill(view, ctx, cmd.skillId) ?? ownedKitSkill(view, ctx, cmd.skillId);
   if (!s) return fail('LOCKED', 'Kỹ năng này chưa mở.');
-  const flags = view.character.flags;
+  const flags = kitProgressFlags(ctx.content, s, view.character.flags); // chiêu mốc: bậc / Ấn thừa hưởng từ chiêu cũ
   if (tierOf(flags, s.id) < 3) return fail('LOCKED', 'Kỹ năng cần đạt bậc 3 để có ô Ấn.');
   const cs = new ChangeSet(view, ctx);
   const cur = runeOf(flags, s.id);
@@ -142,7 +142,13 @@ export const runeEquip: CommandHandler<RuneEquipCommand, { runeId: string | null
     if (!ctx.content.progression.skillBooks.runes.some((r) => r.id === cmd.runeId)) return fail('BAD_REQUEST', 'Ấn lạ.');
     if (!cs.takeStack(runeKey(cmd.runeId), 1)) return fail('NOT_ENOUGH', 'Không có Ấn này trong túi.');
   }
+  // Ấn đang tính cho chiêu này (riêng hoặc thừa hưởng) trả về túi; cờ của cả hai nơi được gỡ để Ấn không sống lại / nhân đôi.
+  const own = runeOf(view.character.flags, s.id);
+  const sFrom = (s as { from?: string }).from;
+  const from = sFrom ? (ctx.content.skills.get(sFrom)?.variantOf ?? sFrom) : null;
+  const old = from ? runeOf(view.character.flags, from) : null;
+  const gone = [own ? runeFlagPrefix(s.id) + own : null, old && !own ? runeFlagPrefix(from!) + old : null].filter((x): x is string => !!x);
   if (cur) cs.addStack(runeKey(cur), 1);
-  cs.setFlags(cmd.runeId ? [runeFlagPrefix(s.id) + cmd.runeId] : [], cur ? [runeFlagPrefix(s.id) + cur] : []);
+  cs.setFlags(cmd.runeId ? [runeFlagPrefix(s.id) + cmd.runeId] : [], gone);
   return cs.ok('RUNE_EQUIP', { runeId: cmd.runeId });
 };

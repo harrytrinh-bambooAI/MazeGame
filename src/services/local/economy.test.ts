@@ -7,6 +7,7 @@ import type { RewardResult } from '@/domain/commands/rewardCommands';
 import type { ShopState } from '@/domain/commands/shopCommands';
 import { matKey, useKey } from '@/domain/inventory/keys';
 import { queryEquipment } from '@/domain/inventory/query';
+import { CLASS_KIT_LIVE } from '@/domain/character/classKit';
 import { characterStats } from '@/domain/items/equipment';
 import { buyPrice, getTemplate, rarityTier, usableByClass } from '@/domain/items/items';
 import { MemoryStorage } from '@/storage/memoryStorage';
@@ -81,7 +82,7 @@ describe.each(factories)('E7–E9 trên $name', ({ make }) => {
       expect(await h.run('item.equip', { itemId: shield })).toMatchObject({ ok: false, error: { code: 'SHIELD_LOCKED' } });
       await h.ok('item.equip', { itemId: armor });
       const hp = await h.ok<{ hp: number }>('character.rest');
-      expect(hp.hp).toBe(characterStats(content, h.view().character, h.view().items).hp);
+      expect(hp.hp).toBe(characterStats(content, { ...h.view().character, classKit: CLASS_KIT_LIVE }, h.view().items).hp); // nghỉ lưu theo chỉ số ván chơi (kit)
       expect(hp.hp).toBeGreaterThan(120);
     });
 

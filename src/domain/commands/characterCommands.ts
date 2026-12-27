@@ -1,6 +1,7 @@
 // Lệnh nhân vật cơ bản: hồi phục ở điểm an toàn, và các lệnh dev để thử nghiệm.
 import { addExp, unlocksBetween } from '../character/progression';
 import type { Content, RarityId } from '@/content';
+import { CLASS_KIT_LIVE } from '../character/classKit';
 import { unlockReady } from '../character/skills';
 import { characterStats } from '../items/equipment';
 import { getTemplate, makeItemRecord, rollItemSpec } from '../items/items';
@@ -24,7 +25,7 @@ export interface DevGrantCommand extends BaseCommand {
 
 /** Hồi đầy HP/mana (điểm an toàn, Input 9.2). */
 export const rest: CommandHandler<RestCommand, { hp: number; mana: number }> = (view, _cmd, ctx) => {
-  const s = characterStats(ctx.content, view.character, view.items);
+  const s = characterStats(ctx.content, { ...view.character, classKit: CLASS_KIT_LIVE }, view.items); // ván chơi dựng từ chỉ số kit: nghỉ lưu cùng chỉ số
   const cs = new ChangeSet(view, ctx);
   cs.patchCharacter({ hp: s.hp, mana: s.mana });
   return cs.ok('REST', { hp: s.hp, mana: s.mana });

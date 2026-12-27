@@ -549,12 +549,12 @@
    "params": {
     "aheadTiles": 2,
     "widthTiles": 3,
-    "durationMs": 4000
+    "durationMs": 4000,
+    "damageMul": 0.9
    },
    "desc": "Dựng tường băng, quái và đạn không qua được.",
    "descShort": "Tường băng.",
-   "from": "ice_ring_2_v",
-   "note": "Đề xuất có sát thương ×0,9; hành vi ice_wall không gây sát thương nên bỏ."
+   "from": "ice_ring_2_v"
   },
   {
    "id": "kit_mage_set_30",
@@ -847,12 +847,12 @@
     "radius": 44,
     "durationMs": 6000,
     "rootMs": 3000,
-    "fx": "vine"
+    "fx": "vine",
+    "damageMul": 1.0
    },
    "desc": "Đặt bẫy dây, quái đầu tiên bị trói ba giây.",
    "descShort": "Trói quái.",
-   "from": "vine_trap_2_v",
-   "note": "Đề xuất có sát thương ×1,0; root_zone không gây sát thương nên bỏ."
+   "from": "vine_trap_2_v"
   },
   {
    "id": "kit_ranger_gio_30",

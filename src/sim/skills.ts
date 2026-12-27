@@ -45,9 +45,9 @@ registerSkill('shield', {
     h.starCounterFx = String(s.params['counterFx'] ?? 'arrow_pierce');
     h.starCounterStunMs = num(s, 'stunMs');
     h.starCounterHealPct = num(s, 'healPct');
-    // Hộ Thần (chiêu mốc 50): hồi % máu tối đa cho mọi bạn còn đứng (mỗi bé tối đa 1 lần/giây như Ấn Hồi). Vắng tham số → không hồi.
+    // Hộ Thần (chiêu mốc 50): hồi % máu tối đa cho mọi bạn còn đứng (không dùng chung khoá 1 giây của Ấn Hồi). Vắng tham số → không hồi.
     const team = num(s, 'healTeamPct');
-    if (team > 0) for (const o of w.heroes) if (!o.removed) w.skillHeal(team, o);
+    if (team > 0) for (const o of w.heroes) if (!o.removed) w.skillHeal(team, o, true);
     w.emit({ type: 'shieldOn', untilMs: h.starShieldUntil, seat: h.seat });
   },
 });
@@ -122,7 +122,18 @@ registerSkill('anchor_shield', {
  */
 registerSkill('ice_wall', {
   release(w, s, h) {
-    w.addBarrier({ ahead: num(s, 'aheadTiles', 2) * TILE, width: num(s, 'widthTiles', 3) * TILE, ms: num(s, 'durationMs', 4000), fx: 'ice', blocksMove: true, blocksHits: false }, h);
+    const bar = w.addBarrier({ ahead: num(s, 'aheadTiles', 2) * TILE, width: num(s, 'widthTiles', 3) * TILE, ms: num(s, 'durationMs', 4000), fx: 'ice', blocksMove: true, blocksHits: false }, h);
+    // Tường Băng (chiêu mốc): đòn một lần lên quái đứng trên tường lúc dựng; vắng damageMul = không (Tường Đá, đường cũ).
+    const dmg = Math.round(h.atk * num(s, 'damageMul', 0));
+    if (dmg <= 0) return;
+    const healPct = num(s, 'healPct');
+    const reach = (p: { x: number; y: number }) => {
+      const dx = bar.b.x - bar.a.x;
+      const dy = bar.b.y - bar.a.y;
+      const t = Math.max(0, Math.min(1, ((p.x - bar.a.x) * dx + (p.y - bar.a.y) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(p.x - (bar.a.x + dx * t), p.y - (bar.a.y + dy * t));
+    };
+    for (const e of w.enemies) if (e.alive && reach(e.pos) <= e.radius + bar.half) w.hitEnemy(e, dmg, h.pos, 0, 60, { healPct, seat: h.seat });
   },
 });
 
@@ -142,9 +153,10 @@ registerSkill('slam', {
     const b = w.boss;
     if (dmg > 0 && b?.alive && !b.invulnerable && Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y) <= r + b.radius) {
       const exposed = b.exposed;
-      const got = b.takeHit(w, Math.round(dmg * w.critMulFor(h.seat)), h.seat);
+      const cm = w.critMulFor(h.seat);
+      const got = b.takeHit(w, Math.round(dmg * cm), h.seat);
       if (got > 0) w.skillHeal(healPct, h);
-      w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+      w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
     }
     w.emit({ type: 'zoneOn', x: h.pos.x, y: h.pos.y, radius: r, ms: 400, fx: 'slam' });
   },
@@ -154,7 +166,8 @@ registerSkill('slam', {
 registerSkill('root_zone', {
   release(w, s, h) {
     const p = ahead(w, h, num(s, 'aheadTiles', 2) * TILE);
-    w.addRoot(p.x, p.y, num(s, 'radius', 44), num(s, 'durationMs', 6000), num(s, 'rootMs', 2000) + num(s, 'stunMs'));
+    // Dây Trói (chiêu mốc): damageMul = đòn một lần lúc bẫy sập lên quái bị trói; vắng = không (Dây Trói cũ).
+    w.addRoot(p.x, p.y, num(s, 'radius', 44), num(s, 'durationMs', 6000), num(s, 'rootMs', 2000) + num(s, 'stunMs'), Math.round(h.atk * num(s, 'damageMul', 0)), h.seat, num(s, 'healPct'));
   },
 });
 
@@ -191,6 +204,15 @@ registerSkill('dash', {
           w.stunEnemy(e, stun);
         }
       }
+      // Lao Kim trúng boss 1 lần khi lao ngang qua (boss không bị đẩy / choáng).
+      const b = w.boss;
+      if (dashDmg > 0 && b?.alive && !b.invulnerable && !struck.has(-1) && Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y) <= push + b.radius) {
+        struck.add(-1);
+        const exposed = b.exposed;
+        const cm = w.critMulFor(h.seat);
+        const got = b.takeHit(w, Math.round(dashDmg * cm), h.seat);
+        w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+      }
     }
     h.prev = { ...h.pos };
     h.iframesUntil = Math.max(h.iframesUntil, w.time + 350);
@@ -220,9 +242,10 @@ registerSkill('slow_zone', {
       const b = w.boss;
       if (b?.alive && !b.invulnerable && Math.hypot(b.pos.x - here.x, b.pos.y - here.y) <= r + b.radius) {
         const exposed = b.exposed;
-        const got = b.takeHit(w, Math.round(dmg * w.critMulFor(h.seat)), h.seat);
+        const cm = w.critMulFor(h.seat);
+        const got = b.takeHit(w, Math.round(dmg * cm), h.seat);
         if (got > 0) w.skillHeal(healPct, h);
-        w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+        w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
       }
     }
     w.slowZones.push({ x: here.x, y: here.y, r: num(s, 'radius', 96), until: w.time + ms, mul: num(s, 'slowMul', 0.5) });
