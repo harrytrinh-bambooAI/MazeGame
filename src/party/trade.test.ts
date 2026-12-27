@@ -1069,3 +1069,51 @@ describe('TradeEngine · cửa sổ giao dịch (SOC-3)', () => {
   });
 });
 const kinds2 = (r: WRig, i: number) => r.ev[i]!.map((x) => x.type);
+
+describe('TradeEngine · B-262 mời chéo cùng lúc (AC-SOC-4-30)', () => {
+  const EMPTY: TradeSide = { items: [], gold: 0 };
+  it('hai bé bấm 🔁 nhau, nhiều thứ tự đến khác nhau (host, bên mời trước, độ lệch) → luôn đúng 1 cửa sổ, vàng bảo toàn', async () => {
+    let runs = 0;
+    for (const host of [0, 1, 2]) {
+      for (const first of [1, 2]) {
+        for (const gap of [0, 1, 2, 3]) {
+          for (const sameTick of [false, true]) {
+            const r = rig();
+            r.net.host = host;
+            const a = first;
+            const b = first === 1 ? 2 : 1;
+            expect(r.e[a]!.offer(b, EMPTY, EMPTY)).toBe(true);
+            if (!sameTick) for (let i = 0; i < gap; i++) await Promise.resolve();
+            if (gap === 0 || sameTick) expect(r.e[b]!.offer(a, EMPTY, EMPTY)).toBe(true);
+            else if (!r.e[b]!.offer(a, EMPTY, EMPTY)) {
+              await flush(); // lời của bạn đã tới tay: không còn là mời chéo, bé ✔ như thường
+              r.e[b]!.answer((r.ev[b]!.find((x) => x.type === 'offer') as { id: string }).id, true);
+            }
+            await flush();
+            for (const i of [a, b]) {
+              expect(r.ev[i]!.filter((x) => x.type === 'window')).toHaveLength(1);
+              expect(r.ev[i]!.filter((x) => x.type === 'stopped')).toHaveLength(0);
+            }
+            const ids = new Set(r.ev.flat().filter((x) => x.type === 'window').map((x) => (x as { id: string }).id));
+            expect(ids.size).toBe(1);
+            const id = [...ids][0]!;
+            expect(r.e[a]!.gold(id, 10, 500)).toBe(true);
+            expect(r.e[b]!.gold(id, 20, 500)).toBe(true);
+            await flush();
+            expect(r.e[a]!.lock(id, true)).toBe(true);
+            expect(r.e[b]!.lock(id, true)).toBe(true);
+            await flush();
+            await r.net.advance(TRADE_COUNT_MS);
+            await flush();
+            expect(r.v[a]!.commits).toBe(1);
+            expect(r.v[b]!.commits).toBe(1);
+            expect(goldTotal(r)).toBe(1000);
+            expect(r.v[a]!.gold + r.v[b]!.gold).toBe(1000);
+            runs++;
+          }
+        }
+      }
+    }
+    expect(runs).toBeGreaterThanOrEqual(20);
+  });
+});

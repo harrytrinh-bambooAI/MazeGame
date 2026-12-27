@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🔁 Hai bé bấm 🔁 mời nhau cùng lúc thì chỉ mở đúng một cửa sổ đổi đồ cho cả hai (trước đó nhiều lần không mở được cửa sổ nào) (Justin, B-K-251228-262)
 - ➕ Thẻ thông tin bạn: nút Mời dùng đúng cổng mời tổ (👑 chỉ đội trưởng, 🚫 đã chung tổ/tổ đủ, 🔄 máy cũ, ⏳ đang chờ) và bấm là gửi lời mời (Hank, K-251228-SOC-9)
 - 🔁 Ở làng chung, chạm bạn rồi bấm 🔁 Đổi thì mở cửa sổ đổi đồ cho cả hai bé (trong ván chiến đấu vẫn xám ⚔); đổi đồ ở sảnh như cũ (Hank, K-251228-SOC-9)
 - 🪪 Chạm vào bạn cùng chơi trong ván chung thì hiện thẻ thông tin: 10 ô đồ đang mặc, ⚡ Chiến lực, chỉ số (không vàng, balo, thú cưng); bạn dùng máy cũ thì hiện 📵; nút ➕ Mời và 🔁 Đổi xám chờ luồng mời và cửa sổ đổi đồ (Hank, K-251228-SOC-5)
