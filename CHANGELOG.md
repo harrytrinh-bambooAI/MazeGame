@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Ô ⚡ chiến lực ở góc trái trên luôn có số: không còn trống khi tải chậm, chơi chung, đổi nhân vật hay HUD dựng lại; thiếu dữ liệu thì tính từ chỉ số nhân vật đang có (K-251227-205).
 - Bảng mô tả chiêu khi rê hoặc giữ nút đầy đủ hơn: cấp, hệ, kiểu chiêu, sát thương tính thật theo Công của nhân vật, hiệu ứng kèm thời gian (choáng, làm chậm, khiên…), mana, hồi chiêu và một mẹo ngắn (K-251227-198).
 - Bấm hoặc chạm vào chân dung nhân vật (vòng, nhãn Lv, ô ⚡) ở góc trái trên sẽ mở Balo, xem đồ đang mặc và chỉ số, ở cả làng lẫn mê cung (K-251227-185).
 - Tên quái hiện ngay phía trên nhãn Lv và thanh máu khi đi trong mê cung; ô ⚡ chiến lực không còn trống sau khi màn hình dựng lại, số đếm nhảy (xanh khi tăng, đỏ khi giảm) khi đổi đồ hoặc lên cấp; làng không còn hiện nhầm "🌀 Mê cung tự do" (K-251227-185).
