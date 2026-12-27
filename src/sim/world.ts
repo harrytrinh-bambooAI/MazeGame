@@ -902,6 +902,11 @@ export class World {
     const skill = h.skills[key];
     const now = this.time;
     if (!skill) return this.emit({ type: 'skillFail', key, reason: 'locked', seat: h.seat });
+    // Cờ classKit: chiêu mốc chỉ tung được khi đang cầm đúng vũ khí của bộ chiêu (bộ riêng: `weapon`; bộ gốc: vũ khí khởi đầu của nghề).
+    if (this.classKit && 'line' in skill) {
+      const own = (skill as { weapon?: string }).weapon ?? this.content.classes.get(skill.classId)?.starterWeapon;
+      if (own && own !== h.weapon) return this.emit({ type: 'skillFail', key, reason: 'locked', seat: h.seat });
+    }
     if (now < (h.cooldownUntil[key] ?? 0)) return this.emit({ type: 'skillFail', key, reason: 'cooldown', seat: h.seat });
     const cost = h.skillCost(skill);
     if (h.mana < cost) return this.emit({ type: 'skillFail', key, reason: 'mana', seat: h.seat });

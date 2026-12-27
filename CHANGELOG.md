@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🔒 Cầm vũ khí nào chỉ tung được chiêu của vũ khí đó: lệnh tung chặn chiêu Búa khi đang cầm Kiếm (và ngược lại), cả bàn phím, cảm ứng và tay cầm (Charlie, K-251227-199)
 - 📋 Bảng chiêu theo vũ khí (Hộ vệ Kiếm/Búa, Pháp sư Gậy 1 tay/Gậy 2 tay, Xạ thủ Cung/Súng/Nỏ/Pháo): mỗi vũ khí đủ mọi hệ × 5 chiêu mở ở cấp 10/20/30/40/50, không thiếu chiêu nào; có máy kiểm tự động (Charlie, K-251227-199)
 - 🏡 Ở làng không còn hiện nhầm dấu "🌀 Mê cung tự do" còn sót từ ván trước trên khung Mục tiêu.
 - 📖 22 dạng 2 cho chiêu theo vũ khí (Búa 4, Gậy 2 tay 6, Súng 4, Nỏ 4, Pháo 4, mốc cấp 10 và 20): mở bằng sách biến thể như bộ chiêu gốc, đổi dạng ở làng ngay trong Balo → Sách (Charlie, K-251227-183)
