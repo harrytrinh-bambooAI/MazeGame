@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🧪 Chạy thử nâng bậc ⭐, Ấn, thừa hưởng từ chiêu cũ, Chiến lực và số chí mạng của nghề mới, cùng chạy lại tốc chạy cấp 50: cả 28 ca đạt, tốc chạy đã đúng 200/200/220; không có lỗi mới (Jennie, K-251227-122).
 - 🧪 Chạy thử giao diện kho chiêu nghề mới và hồi quy (golden, cờ tắt, chơi chung): 23/31 ca đạt, 8 ca lỗi nhẹ-vừa do nhãn dòng "Băng-Nước"/"Thực vật" bị cắt chữ và Kem ở 667×375 tràn 20 px (Tiara, K-251227-118).
 - 🔧 Nghề mới chạy đúng tốc bảng thiết kế (Sữa 200, Kem 200, Bơ 220 ở cấp 50, không còn cộng thêm thưởng mốc cũ); hiệu ứng tạm của 11 chiêu mới đổi sang hình đúng hệ hơn (Tia Sét/Sét Chuỗi là sét, Tường Đá thành khiên đá, Mưa Lửa/Núi Lửa cam…); chiêu chưa có hình đúng hệ (gió) dùng hình trung tính (Justin, K-251227-121).
 - 🔧 Ấn cũ không còn hiện trùng ở hai chiêu mới cùng gốc: chỉ chiêu mới tạo thẳng từ chiêu gốc nhận Ấn, tháo/gắn ở chiêu này không đổi chiêu kia, Ấn về túi đúng 1 (Justin, K-251227-120).
