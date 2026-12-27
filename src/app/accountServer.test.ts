@@ -291,6 +291,126 @@ describe('SyncedAccountStore', () => {
   });
 });
 
+describe('B-K-251227-241: bản tiến độ thấp không đè bản cao hơn', () => {
+  beforeEach(() => void (clock.at = 100));
+  const sv = (level: number, exp = 0, flags: string[] = [], gold = 0) => ({ character: { level, exp, gold, flags: Object.fromEntries(flags.map((f) => [f, true])) } });
+  // Máy giữ save theo nhân vật; clock.at là updatedAt máy này.
+  const setup = (local: Record<string, object>) => {
+    const imported: string[] = [];
+    const b = { exportSave: async (c: string) => ({ save: local[c]!, updatedAt: clock.at }), importSave: async (x: object) => (imported.push(JSON.stringify(x)), 'new-char') };
+    return { imported, b };
+  };
+  it('máy A cấp 11 đang mở, máy chủ cấp 20 (updatedAt cũ hơn) → kéo cấp 20, không đẩy bản 11', async () => {
+    const api = fake();
+    const { imported, b } = setup({ c1: sv(11) });
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, b, mem());
+    await s.ensure('c1', 'Kem'); // cả hai 100
+    clock.at = 900; // máy A chơi tiếp, mới sửa hơn
+    api.accounts.set('K4821', { name: 'Kem', save: sv(20), updatedAt: 500 }); // máy chủ đổi sau mốc nhưng cũ hơn bản máy A
+    expect(await s.sync('c1')).toBe('pulled');
+    expect(imported).toEqual([JSON.stringify(sv(20))]);
+    expect(api.accounts.get('K4821')!.save).toEqual(sv(20));
+    expect(api.accounts.get('K4821')!.updatedAt).toBe(500);
+  });
+  it('push() (không kéo) cũng không ghi đè bản máy chủ cao hơn', async () => {
+    const api = fake();
+    const { b } = setup({ c1: sv(11) });
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, b, mem());
+    await s.ensure('c1', 'Kem');
+    clock.at = 900;
+    api.accounts.set('K4821', { name: 'Kem', save: sv(20), updatedAt: 500 });
+    expect(await s.push('c1')).toBe(false);
+    expect(api.accounts.get('K4821')!.save).toEqual(sv(20));
+  });
+  it('ca bình thường: máy chơi tiến lên (cấp 12 > máy chủ 11) dù máy chủ có đổi → vẫn đẩy lên', async () => {
+    const api = fake();
+    const { b } = setup({ c1: sv(12) });
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, b, mem());
+    await s.ensure('c1', 'Kem');
+    clock.at = 900;
+    api.accounts.set('K4821', { name: 'Kem', save: sv(11), updatedAt: 950 }); // máy chủ mới hơn về giờ nhưng tiến độ thấp
+    expect(await s.sync('c1')).toBe('pushed');
+    expect(api.accounts.get('K4821')!.save).toEqual(sv(12));
+  });
+  it('cấp bằng nhau: so EXP rồi cờ nhiệm vụ; bằng hết thì theo updatedAt như cũ', async () => {
+    for (const [loc, srv, want] of [
+      [sv(15, 300), sv(15, 100), 'pushed'],
+      [sv(15, 100), sv(15, 300), 'pulled'],
+      [sv(15, 100, ['story:q1']), sv(15, 100, ['story:q1', 'story:q2']), 'pulled'],
+      [sv(15, 100, ['story:q1', 'story:q2']), sv(15, 100, ['story:q1']), 'pushed'],
+      [sv(15, 100, ['story:q1']), sv(15, 100, ['story:q1']), 'pushed'], // bằng tiến độ: local mới hơn (900 > 500)
+    ] as const) {
+      const api = fake();
+      const { b } = setup({ c1: loc });
+      const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, b, mem());
+      clock.at = 100;
+      await s.ensure('c1', 'Kem');
+      clock.at = 900;
+      api.accounts.set('K4821', { name: 'Kem', save: srv, updatedAt: 500 });
+      expect(await s.sync('c1'), JSON.stringify([loc, srv])).toBe(want);
+    }
+  });
+  it('Ben Thấp-1: PUT bị 404, GET lại thấy máy khác vừa đẩy bản cao hơn → kéo về, không PUT đè', async () => {
+    const api = fake();
+    const { imported, b } = setup({ c1: sv(11) });
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, b, mem());
+    await s.ensure('c1', 'Kem');
+    clock.at = 900;
+    api.accounts.set('K4821', { name: 'Kem', save: sv(5), updatedAt: 500 });
+    const realPut = api.put.bind(api);
+    let puts = 0;
+    api.put = async (...a: Parameters<typeof realPut>) => {
+      puts++;
+      if (puts === 1) {
+        api.accounts.set('K4821', { name: 'Kem', save: sv(20), updatedAt: 600 }); // máy khác đẩy trong lúc chờ
+        throw new ApiError(404, 'not_found');
+      }
+      return realPut(...a);
+    };
+    expect(await s.sync('c1')).toBe('pulled');
+    expect(puts).toBe(1);
+    expect(imported).toEqual([JSON.stringify(sv(20))]);
+    expect(api.accounts.get('K4821')!.save).toEqual(sv(20));
+  });
+  it('Ben Thấp-2: bản đã xong nhiệm vụ (xoá cờ tạm, ít cờ hơn) vẫn hơn bản đang dở nhiều cờ', async () => {
+    const api = fake();
+    const done = sv(50, 0, ['story:q1']); // xong: 2 cờ tạm bị xoá, thêm 1 cờ xong
+    const { imported, b } = setup({ c1: done });
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, b, mem());
+    await s.ensure('c1', 'Kem');
+    clock.at = 900;
+    api.accounts.set('K4821', { name: 'Kem', save: sv(50, 0, ['qlast:a', 'tmp1', 'tmp2']), updatedAt: 500 });
+    expect(await s.sync('c1')).toBe('pushed');
+    expect(imported).toEqual([]);
+    expect(api.accounts.get('K4821')!.save).toEqual(done);
+  });
+  it('nhiều nhân vật lệch khác chiều: mỗi nhân vật so riêng (Kem kéo về, Bơ đẩy lên)', async () => {
+    const api = fake();
+    const { b } = setup({ kem: sv(11), bo: sv(20) });
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, b, mem());
+    clock.at = 100;
+    await s.ensure('kem', 'Kem'); // ID K4821
+    await s.ensure('bo', 'Bơ'); // ID B4821
+    clock.at = 900;
+    api.accounts.set('K4821', { name: 'Kem', save: sv(20), updatedAt: 500 });
+    api.accounts.set('B4821', { name: 'Bơ', save: sv(15), updatedAt: 950 });
+    expect(await s.sync('kem')).toBe('pulled');
+    expect(await s.sync('bo')).toBe('pushed');
+    expect(api.accounts.get('B4821')!.save).toEqual(sv(20));
+    expect(api.accounts.get('K4821')!.save).toEqual(sv(20));
+  });
+  it('cùng nhân vật hai bên đổi khác nhau: giữ bản tiến độ cao hơn, bản kia (vàng/đồ mới nhặt) bị bỏ — hành vi có chủ đích', async () => {
+    const api = fake();
+    const { imported, b } = setup({ c1: sv(11, 0, [], 900) }); // máy: cấp 11 + vàng 900 mới nhặt
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, b, mem());
+    await s.ensure('c1', 'Kem');
+    clock.at = 900;
+    api.accounts.set('K4821', { name: 'Kem', save: sv(20, 0, [], 10), updatedAt: 500 });
+    expect(await s.sync('c1')).toBe('pulled');
+    expect(imported).toEqual([JSON.stringify(sv(20, 0, [], 10))]); // vàng 10 của máy chủ, không gộp vàng 900
+  });
+});
+
 describe('ACC-08: trang LAN dùng tài khoản Vercel', () => {
   it('IP nội bộ → máy chủ Vercel; localhost/dev vẫn theo relay; Vercel cùng domain', async () => {
     const { resolveAccountBase, isPrivateLanIp, CLOUD_ACCOUNT_BASE } = await import('./accountServer');
