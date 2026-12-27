@@ -20,6 +20,8 @@ export interface CreepScale {
   /** BAL 0.7.9: đòn 💨 (công ×heavyMul) và báo trước theo id quái (World điền từ liveRules). */
   heavyIds?: readonly string[];
   heavyMul?: number;
+  /** 0.7.11: sàn công tinh anh so với quái thường cùng loại (0 = tắt). */
+  eliteVsCreep?: number;
   teleMs?: Readonly<Record<string, number>>;
   /** Một đòn đánh thường của người mạnh nhất (trước giáp quái). */
   heroHit?: number;
@@ -141,6 +143,13 @@ export class Enemy {
       }
     }
     if (creep?.heavyIds?.includes(this.def.id) && creep.heavyMul) this.atk = Math.round(this.atk * creep.heavyMul);
+    // 0.7.11 (live): đòn tinh anh ≥ eliteVsCreep × đòn quái thường cùng loại (trước nhân theo số người, nhân như nhau nên giữ tỉ lệ).
+    if (creep?.eliteVsCreep && this.elite) {
+      let n = Math.round(enemyStats(this.def, this.level).atk * creep.atk);
+      if (creep.heroHp && creep.minHitPct > 0) n = Math.max(n, Math.ceil((creep.minHitPct * creep.heroHp * (50 + (creep.heroDef ?? 0))) / 50));
+      if (creep.heavyIds?.includes(this.def.id) && creep.heavyMul) n = Math.round(n * creep.heavyMul);
+      this.atk = Math.max(this.atk, Math.round(n * creep.eliteVsCreep));
+    }
     if (creep?.teleMs?.[this.def.id]) this.teleMs = creep.teleMs[this.def.id]!;
     if (row.enemyHpMul !== 1) this.hp = this.maxHp = Math.round(this.maxHp * row.enemyHpMul);
     if (row.enemyDamageMul !== 1) this.atk = Math.round(this.atk * row.enemyDamageMul);

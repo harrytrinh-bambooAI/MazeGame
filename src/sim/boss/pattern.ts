@@ -66,7 +66,7 @@ export class PatternBoss extends BossBase {
       ...P,
       restMs: Math.round(P.restMs * this.restK),
       openMs: Math.round(P.openMs * 0.9),
-      walkSpeed: Math.round(P.walkSpeed * (d === 'very_hard' ? 1.2 : 1.1)),
+      walkSpeed: Math.round(P.walkSpeed * (this.live ? 1 : d === 'very_hard' ? 1.2 : 1.1)),
       rainCount: [P.rainCount[0] + extra, P.rainCount[1] + extra],
     };
   }
@@ -198,7 +198,7 @@ export class PatternBoss extends BossBase {
         }
         this.state = 'walk';
         this.face(dx, dy);
-        const s = (P.walkSpeed * dt) / 1000;
+        const s = (P.walkSpeed * this.moveMul * dt) / 1000;
         if (dist > this.radius * 2) w.grid.moveCircle(this.pos, this.radius, (dx / dist) * s, (dy / dist) * s);
       }
     }

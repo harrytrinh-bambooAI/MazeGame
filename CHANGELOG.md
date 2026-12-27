@@ -4,6 +4,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- 💥 Boss đánh đau thật: một chiêu mất 20% máu (Vừa 25%, Khó 30%), đòn nặng 💨 35–45%, đòn thường 6–10%; đòn thường của boss luôn mạnh hơn quái mạnh nhất cùng vùng, quái tinh anh đau hơn quái thường; khiên vẫn đỡ bớt, đòn ‼️ vẫn phải né (Charlie, K-251227-233)
+- 🩹 Bé ngã thì boss hồi 20% máu (Vừa 25%, Khó 30%; chơi đội cách nhau ít nhất 10 giây) (Charlie, K-251227-233)
+- ⚔️ Boss ra combo 3 đòn liên tiếp (đòn 1–2 báo nhanh, đòn 3 mạnh báo lâu hơn; mỗi 10 giây, Vừa 8, Khó 6), đánh nhanh hơn và chạy nhanh hơn; trong phòng boss bé không tự hồi máu, chỉ hồi bằng bình máu (Charlie, K-251227-237)
+
 ## [0.7.10] · 2026-12-27
 
 - Sửa nút nhỏ trên điện thoại: 5 tab con Bộ sưu tập và nút bộ đồ ở ô nhân vật nay cao đủ 44 px, dễ bấm cho trẻ (Mason, K-251227-231).

@@ -427,6 +427,9 @@ export const CombatSchema = z.object({
       eliteLethalRadius: z.number().positive().default(120),
       eliteShieldMs: z.number().int().min(0).default(0),
       eliteShieldAt: z.array(z.number().min(0).max(1)).default([]),
+      /** 0.7.11 sàn công (live): đòn boss (Dễ) ≥ bossVsCreep × đòn quái mạnh nhất cùng vùng/cấp; đòn tinh anh ≥ eliteVsCreep × quái thường cùng loại. 0 = tắt. */
+      bossVsCreep: z.number().min(0).default(0),
+      eliteVsCreep: z.number().min(0).default(0),
     })
     .prefault({}),
   /**
@@ -446,6 +449,14 @@ export const CombatSchema = z.object({
         hitPct: z.number().min(0).max(1),
         hitPctParty: z.number().min(0).max(1),
         ults: z.array(z.tuple([z.number().int().positive(), z.number().int().positive()])),
+        /** K-251227-233/237 (0.7.11, creepLive): sát thương tối thiểu theo % máu tối đa của bé (đòn thường / chiêu / đòn nặng 💨), boss hồi % máu tối đa khi bé ngã, combo 3 đòn mỗi `comboEveryMs`, tốc đánh (nghỉ giữa đòn ÷) và tốc chạy ×. Vắng = không đổi. */
+        hitBasicPct: z.number().min(0).max(1).default(0),
+        hitSkillPct: z.number().min(0).max(1).default(0),
+        hitHeavyPct: z.number().min(0).max(1).default(0),
+        healPct: z.number().min(0).max(1).default(0),
+        comboEveryMs: z.number().int().min(0).default(0),
+        atkSpeed: z.number().positive().default(1),
+        moveSpeed: z.number().positive().default(1),
       }),
     )
     .default({}),

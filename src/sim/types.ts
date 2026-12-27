@@ -98,6 +98,7 @@ export type SimEvent =
   | { type: 'enemyStunned'; uid: number; x: number; y: number; ms: number }
   /** Ấn Hồi: hồi máu khi đòn kỹ năng trúng. */
   | { type: 'heroHeal'; amount: number; x: number; y: number; seat?: number }
+  | { type: 'bossHeal'; amount: number; x: number; y: number }
   | { type: 'heroBlock'; x: number; y: number; full: boolean; seat?: number }
   /** Khiên định kỳ (bộ Vệ Binh 6 món): bật (absorbed 0) / hút đòn (`amount` còn lại, on=false khi vỡ). */
   | { type: 'gearShield'; on: boolean; amount: number; absorbed: number; x: number; y: number; seat?: number }
