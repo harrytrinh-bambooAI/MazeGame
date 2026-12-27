@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- QA: ca điện thoại 667×375 đỏ ở Bộ sưu tập do 5 nút tab con cao 42 px (< 44 px), không phải lỗi font hay kỳ vọng cũ; có số đo cho Dev ở Docs/qa/B228-RESULT.md (K-251227-228).
 - HUD trên điện thoại nhỏ: chữ EXP và số ⚡ chiến lực không còn nhỏ hơn 11 px (trước đây co còn khoảng 9 px).
 - Ô ⚡ chiến lực ở góc trái trên luôn có số: không còn trống khi tải chậm, chơi chung, đổi nhân vật hay HUD dựng lại; thiếu dữ liệu thì tính từ chỉ số nhân vật đang có (K-251227-205).
 - Balo có nút 💰 Bán nhanh (làng và trong mê cung): bấm là hiện số món + vàng sẽ nhận theo cài đặt Tự bán (chưa cài thì bán đồ Trắng + Xanh), xác nhận mới bán, không bán đồ đang mặc/khóa; nút 🕒 sắp xếp thành MỘT nút chọn kiểu + chiều tăng/giảm, lọc Gợi ý đổi thành chip 💡 để khỏi lẫn với nút xếp (K-251227-186).
