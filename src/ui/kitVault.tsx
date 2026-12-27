@@ -90,14 +90,18 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
               </button>
             )}
             <small class="muted">{fmtPages(pages)} trang</small>
+            {tier >= 3 && (
+              <>
+                {rune && <Icon atlas="icons_items" frame={stackIconFrame(app.content, runeKey(rune))} size={20} />}
+                <small class="kit-rune" data-testid="kit-rune">Ấn: {rune ? cfg.runes.find((r) => r.id === rune)?.name : 'trống'}</small>
+              </>
+            )}
             </div>
             <div class="kit-row">
             {tier < 3 ? (
               <small class="muted">Ô Ấn mở ở bậc 3</small>
             ) : (
               <>
-                {rune && <Icon atlas="icons_items" frame={stackIconFrame(app.content, runeKey(rune))} size={20} />}
-                <small class="kit-rune" data-testid="kit-rune">Ấn: {rune ? cfg.runes.find((r) => r.id === rune)?.name : 'trống'}</small>
                 {!inMaze &&
                   runesOwned.map((r) => (
                     <button key={r.id} class="chip" data-nav data-testid={`kit-rune-${r.id}`} title={r.desc} aria-label={`Gắn ${r.name}`} onClick={() => void app.cmd('rune.equip', { skillId: picked.skill.id, runeId: r.id })}>

@@ -260,7 +260,7 @@ const toLevel = async (page: Page, id: string, lvl = LV) => {
   await page.waitForFunction((l) => window.__mca?.maze()?.world.level.id === l, lvl, { timeout: 30_000 });
   await waitForMaze(page);
 };
-const heroInfo = (page: Page) => page.evaluate(() => { const w = window.__mca!.maze()!.world; const h = w.hero as unknown as { skills: Record<string, { id: string } | undefined>; critRate?: number }; return { maxHp: w.heroes[0]!.maxHp, hp: window.__mca!.state().hero?.hp, K: h.skills.K?.id, L: h.skills.L?.id, SPACE: h.skills.SPACE?.id }; });
+const heroInfo = (page: Page) => page.evaluate(() => { const w = window.__mca!.maze()!.world; const h = w.hero as unknown as { skills: Record<string, { id: string } | undefined>; critRate?: number }; return { maxHp: w.heroes[0]!.maxHp, hp: (window.__mca!.state() as { hero?: { hp: number } }).hero?.hp, K: h.skills.K?.id, L: h.skills.L?.id, SPACE: h.skills.SPACE?.id }; });
 
 test.describe('REG e2e 667x375', () => {
   test.use({ viewport: { width: 667, height: 375 } });
@@ -324,7 +324,7 @@ test.describe('REG e2e 667x375', () => {
     if (!(await page.evaluate(() => !!window.__mca3d?.run()))) await page.getByText('Hộ vệ nam · Cấp 50').click();
     await page.waitForFunction(() => !!window.__mca3d?.run(), null, { timeout: 30_000 });
     await page.waitForTimeout(1500);
-    const r = await page.evaluate(() => { const w = (window.__mca3d!.run() as unknown as { world: { heroes: { maxHp: number }[]; hero: { skills: Record<string, { id: string } | undefined> } } }).world; return { maxHp: w.heroes[0]!.maxHp, K: w.hero.skills.K?.id, L: w.hero.skills.L?.id, SPACE: w.hero.skills.SPACE?.id, st: window.__mca3d!.state().hero }; });
+    const r = await page.evaluate(() => { const w = (window.__mca3d!.run() as unknown as { world: { heroes: { maxHp: number }[]; hero: { skills: Record<string, { id: string } | undefined> } } }).world; return { maxHp: w.heroes[0]!.maxHp, K: w.hero.skills.K?.id, L: w.hero.skills.L?.id, SPACE: w.hero.skills.SPACE?.id, st: (window.__mca3d!.state() as { hero?: unknown }).hero }; });
     await page.screenshot({ path: `${OUT}/KIT-REG-12.png` });
     log('KIT-REG-12', '667x375', { r, errors });
     // Nhân vật đăng ký bằng UI có đồ khởi đầu (khiên +6 HP): 1130 + 6 = 1136; đường cũ sẽ là 806/812.

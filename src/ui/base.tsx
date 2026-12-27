@@ -349,7 +349,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
           </>
         )}
         {group === 'book' && <SkillBooksPanel app={app} inMaze={inMaze} />}
-        {(group === 'consumable' || group === 'material' || group === 'book') && <StackList app={app} group={group} inMaze={inMaze} />}
+        {(group === 'consumable' || group === 'material' || (group === 'book' && !CLASS_KIT_LIVE)) && <StackList app={app} group={group} inMaze={inMaze} />}
         {group === 'sold' && <SalesList app={app} />}
         {group === 'autosell' && <AutosellPanel app={app} />}
         {showSheet && sel && (
@@ -523,7 +523,7 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
           </>
         )}
         {group === 'book' && <SkillBooksPanel app={app} inMaze={inMaze} />}
-        {(group === 'consumable' || group === 'material' || group === 'book') && <StackList app={app} group={group} inMaze={inMaze} />}
+        {(group === 'consumable' || group === 'material' || (group === 'book' && !CLASS_KIT_LIVE)) && <StackList app={app} group={group} inMaze={inMaze} />}
         {group === 'sold' && <SalesList app={app} />}
         {group === 'autosell' && <AutosellPanel app={app} />}
       </section>}

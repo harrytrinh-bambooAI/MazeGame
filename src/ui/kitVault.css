@@ -11,8 +11,8 @@
 .kit-empty { font-size: 22px; color: var(--muted, #8c97ad) }
 .kit-combat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; white-space: nowrap }
 .kit-line { display: flex; align-items: center; gap: 6px }
-.kit-badge { display: flex; flex-direction: column; align-items: center; flex: none; width: 44px; font-size: 11px; line-height: 12px; overflow: hidden }
-.kit-badge b { max-width: 44px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+.kit-badge { display: flex; flex-direction: column; align-items: center; flex: none; width: 54px; font-size: 10px; line-height: 11px; text-align: center }
+.kit-badge b { max-width: 54px; overflow-wrap: anywhere }
 .kit-skills { display: flex; flex-wrap: wrap; gap: 4px }
 .kit-skill.locked { opacity: 0.55; filter: grayscale(0.7); cursor: default }
 .kit-skill.selected { border-color: var(--cyan, #2de2ff); box-shadow: 0 0 0 2px var(--cyan, #2de2ff) }
@@ -22,8 +22,15 @@
 .kit-book { display: flex; flex-direction: column; gap: 4px; padding: 4px 6px; border-radius: 10px; background: #1c2045 }
 .kit-row { display: flex; align-items: center; gap: 6px; min-width: 0 }
 .kit-row > * { flex: none }
-.kit-row .kit-rune { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.kit-row .kit-rune { flex: 0 1 auto; min-width: 0; line-height: 13px }
 .kit-book .btn, .kit-book .chip { min-height: 44px; min-width: 44px; padding: 0 8px; white-space: nowrap }
 .kit-book .chip { display: inline-grid; place-items: center; padding: 0 }
 .kit-stars small { font-size: 11px }
 .kit-star { position: absolute; left: 2px; bottom: 1px; font: 700 10px/1 inherit; font-style: normal; background: #14122b; border-radius: 6px; padding: 1px 3px }
+/* Điện thoại ngang thấp (kể cả khi tai thỏ ăn --sa-t/--sa-b): nén khoảng cách để kho vẫn vừa vùng an toàn. */
+@media (max-height: 400px) {
+  .kit-vault { gap: 2px }
+  .kit-slot { min-width: 44px; min-height: 44px }
+  .kit-book { gap: 2px; padding: 2px 6px }
+  .bag-right:has(.kit-vault) { gap: 4px }
+}

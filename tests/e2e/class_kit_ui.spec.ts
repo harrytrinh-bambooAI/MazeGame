@@ -35,6 +35,12 @@ const MEASURE = `(() => {
     }
     if (r.width < 43.5 || r.height < 43.5) bad.push(name + ' nhỏ ' + Math.round(r.width) + 'x' + Math.round(r.height));
   }
+  // Nhãn dòng + nhãn Ấn không được cắt chữ (CLASS-UI-TEXT).
+  for (const el of document.querySelectorAll('.kit-badge b, .kit-rune')) {
+    if (el.scrollWidth > el.clientWidth + 0.5) bad.push('chữ bị cắt: ' + el.textContent + ' ' + el.scrollWidth + '>' + el.clientWidth);
+    const b = el.getBoundingClientRect(), pr = el.closest('.bag-right')?.getBoundingClientRect();
+    if (pr && (b.right > pr.right + 0.5 || b.bottom > pr.bottom + 0.5)) bad.push('nhãn ngoài khung: ' + el.textContent);
+  }
   const right = document.querySelector('.bag-right');
   if (right && right.scrollHeight > right.clientHeight + 1) bad.push('.bag-right tràn ' + right.scrollHeight + '>' + right.clientHeight);
   if (document.documentElement.scrollHeight > innerHeight + 1) bad.push('trang cuộn');
@@ -119,6 +125,36 @@ for (const { w, h } of SIZES) {
       expect(await app<boolean>(page, `return !!app.service.view('${id}').character.flags['kitslot:2:kit_guardian_tho_10'];`)).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1)).toBe(true);
       await page.screenshot({ path: `${OUT}/sau-${w}x${h}.png` });
+    });
+
+    test('Tai thỏ (trên 24, phải 44, dưới 20, trái 44): Kem cấp 50, mọi nút chiêu / ô nằm trong vùng an toàn, nhãn không cắt', async ({ page }) => {
+      await newGameByKeyboard(page, 'Bo');
+      const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: 'mage', gender: 'male' }); return c.id;`);
+      await app(page, `await app.openBase('${id}', 'bag'); await app.runCheat('level 50'); await app.runCheat('trang 10');`);
+      await page.evaluate(() => (window as unknown as { __mcaSafeArea: (...a: number[]) => void }).__mcaSafeArea(24, 44, 20, 44));
+      await page.getByLabel('Sách kỹ năng').first().click();
+      await expect(page.getByTestId('kit-vault')).toBeVisible();
+      await page.waitForTimeout(6000);
+      const check = async (label: string) => {
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(500);
+        const bad = await page.evaluate(() => {
+          const out: string[] = [];
+          for (const el of document.querySelectorAll('[data-testid^="kit-skill-"], [data-testid^="kit-slot-"], [data-testid="kit-book"] button, [data-testid="kit-upgrade"], [data-testid^="kit-rune-"], .kit-badge b, .kit-rune')) {
+            const r = el.getBoundingClientRect();
+            if (r.top < 24 - 0.5 || r.bottom > innerHeight - 20 + 0.5 || r.left < 44 - 0.5 || r.right > innerWidth - 44 + 0.5) out.push((el.getAttribute('data-testid') ?? el.textContent) + ' ngoài vùng an toàn ' + [r.left, r.top, r.right, r.bottom].map(Math.round));
+            if ((el.matches('.kit-badge b, .kit-rune')) && el.scrollWidth > el.clientWidth + 0.5) out.push('chữ bị cắt: ' + el.textContent);
+          }
+          return out;
+        });
+        expect(bad, label).toEqual([]);
+      };
+      await check(`Kem ${w}x${h} tai thỏ chưa chọn`);
+      await page.screenshot({ path: `${OUT}/taitho-Kem-chua-${w}x${h}.png` });
+      const last = page.locator('.kit-line').last().locator('.kit-skill:not(.locked)').first();
+      await last.click();
+      await check(`Kem ${w}x${h} tai thỏ bậc 1`);
+      await page.screenshot({ path: `${OUT}/taitho-Kem-bac1-${w}x${h}.png` });
     });
 
     test('Nâng bậc chiêu mốc: ⭐ tăng, trang trừ đúng; bậc 3 gắn Ấn → hiện đúng, tháo → trống', async ({ page }) => {
