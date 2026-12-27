@@ -109,3 +109,44 @@ test('Xạ thủ: cung = bộ gốc, súng = bộ riêng (Balo → Sách), ô ch
   for (const [i, g] of gocs.entries()) await expect(page.getByTestId(`kit-slot-${i + 1}`)).toHaveAttribute('data-skill', `${g}_beam_cannon`);
   await page.screenshot({ path: `${OUT}/sach-phao.png` });
 });
+
+// Charlie K-251227-176: chiêu theo vũ khí phát đúng clip riêng (SKILL-VFX §5d/§5e). Đợi theo giờ mô phỏng; gán chiêu vào ô K như skill_vfx_lot2.
+const VFX_OUT = 'Docs/qa/weapon-skill-vfx-wire';
+async function castOwnClip(page: Page, weapon: string, id: string, shot: string) {
+  await page.evaluate(`(() => { const m = window.__mca.maze(); const w = m.world; const s = window.__mca.app.content.classKit.weaponSkills.find((x) => x.id === '${id}'); w.hero.weapon = '${weapon}'; w.hero.skills.K = s; w.hero.maxMana = 999; w.hero.mana = 999; w.hero.hp = w.hero.maxHp; w.hero.state === 'cast' && w.hero.setState('idle', w.time); w.hero.cooldownUntil.K = 0; window.__seen = new Set(); m.events.on('postupdate', () => { for (const o of m.children.list) { const k = o.anims && o.anims.currentAnim && o.anims.currentAnim.key; if (k && k.startsWith('fx_skills')) window.__seen.add(k); } }); })()`);
+  const t0 = (await page.evaluate(`window.__mca.maze().world.time`)) as number;
+  const untilSim = (ms: number) => page.waitForFunction(`window.__mca.maze().world.time >= ${t0 + ms}`, null, { timeout: 40_000 });
+  await page.keyboard.press('k');
+  await untilSim(500);
+  await page.screenshot({ path: `${VFX_OUT}/${shot}.png` });
+  await untilSim(1800);
+  return page.evaluate(() => [...(window as unknown as { __seen: Set<string> }).__seen]);
+}
+
+test('55 chiêu theo vũ khí: mỗi vũ khí tung ≥ 2 chiêu thấy clip riêng (atlas fx_skills / fx_skills_ranger)', async ({ page }) => {
+  const errs: string[] = [];
+  page.on('pageerror', (e) => errs.push(String(e)));
+  await newGameByKeyboard(page, 'Bo');
+  await page.evaluate(`(async () => { const a = window.__mca.app; a.updateSettings({ cheats: true }); await a.runCheat('level 50'); })()`);
+  const cases: [string, string, string, string][] = [
+    ['hammer', 'kit_guardian_tho_20_hammer', 'fx_skills', 'bua-chan-dia'],
+    ['hammer', 'kit_guardian_kim_20_hammer', 'fx_skills', 'bua-lao'],
+    ['hammer', 'kit_guardian_kim_30_hammer', 'fx_skills', 'bua-neo'],
+    ['scepter', 'kit_mage_lua_10_scepter', 'fx_skills', 'gay2tay-cau-lua'],
+    ['scepter', 'kit_mage_bang_20_scepter', 'fx_skills', 'gay2tay-vong-bang'],
+    ['scepter', 'kit_mage_bang_30_scepter', 'fx_skills', 'gay2tay-tuong-bang'],
+    ['gun', 'kit_ranger_gio_10_gun', 'fx_skills_ranger', 'sung-hai-vien'],
+    ['gun', 'kit_ranger_thucvat_30_gun', 'fx_skills_ranger', 'sung-troi'],
+    ['crossbow', 'kit_ranger_thucvat_20_crossbow', 'fx_skills_ranger', 'no-bay-rong'],
+    ['crossbow', 'kit_ranger_gio_10_crossbow', 'fx_skills_ranger', 'no-mui-xa'],
+    ['beam_cannon', 'kit_ranger_gio_10_beam_cannon', 'fx_skills_ranger', 'phao-no-lan'],
+    ['beam_cannon', 'kit_ranger_thucvat_50_beam_cannon', 'fx_skills_ranger', 'phao-vung-rong'],
+  ];
+  for (const [weapon, id, atlas, shot] of cases) {
+    const seen = await castOwnClip(page, weapon, id, shot);
+    console.log(id, JSON.stringify(seen));
+    // Đạn bay nhanh có thể chỉ kịp thấy clip trúng (_hit); chiêu vùng / tường / lao thấy chính clip chiêu.
+    expect(seen.some((k) => k === `${atlas}.${id}.side` || k === `${atlas}.${id}_hit.side`), `${id} → ${seen.join(',')}`).toBe(true);
+  }
+  expect(errs, errs.join('\n')).toEqual([]);
+});

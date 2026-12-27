@@ -489,6 +489,254 @@
         "side"
       ],
       "frames": 8
+    },
+    "kit_guardian_kim_10_hammer": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_guardian_tho_10_hammer": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_guardian_kim_20_hammer": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_guardian_tho_20_hammer": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_guardian_kim_30_hammer": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_guardian_tho_30_hammer": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_guardian_kim_40_hammer": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_guardian_tho_40_hammer": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_guardian_kim_50_hammer": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_guardian_tho_50_hammer": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_guardian_tho_50_hammer_shield": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_mage_lua_10_scepter": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_mage_lua_10_scepter_hit": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "kit_mage_bang_10_scepter": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_mage_bang_10_scepter_hit": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_mage_set_10_scepter": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_mage_set_10_scepter_hit": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_mage_lua_20_scepter": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_mage_lua_20_scepter_hit": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "kit_mage_set_20_scepter": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_mage_set_20_scepter_hit": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "kit_mage_bang_20_scepter": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_mage_set_30_scepter": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_mage_bang_30_scepter": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_mage_bang_40_scepter": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "kit_mage_lua_30_scepter": {
+      "fps": 15,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_mage_lua_40_scepter": {
+      "fps": 15,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_mage_set_40_scepter": {
+      "fps": 15,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_mage_lua_50_scepter": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_mage_bang_50_scepter": {
+      "fps": 15,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_mage_set_50_scepter": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
     }
   }
 }

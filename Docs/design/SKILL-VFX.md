@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2026-12-27
+Phiên bản: v1.03 · 2026-12-27
 
 # Hiệu ứng chiêu riêng (IN-41a): chuẩn hiệu ứng + lô 1
 
@@ -108,6 +108,84 @@ Nguồn vẽ `art/src/skill_vfx_lot2.mjs` (gọi từ `skills_packs.mjs` bằng 
 
 Màu theo bảng §2 (Sét tím-trắng, đúng DQ-VFX-03 TẠM). Dùng cùng gợi ý nối ít sửa nhất của §4 (một chỗ tra "clip theo id chiêu trước, rồi mới theo fx cũ").
 
+## 5d. Chiêu Xạ thủ theo vũ khí: 30 chiêu, 45 clip mới, 270 khung (Dom, K-251227-170)
+Nguồn vẽ `art/src/skill_vfx_ranger_weapon.mjs` (chạy riêng: `node art/src/skill_vfx_ranger_weapon.mjs && npm run assets`), atlas RIÊNG `fx_skills_ranger` (bundle core) nên `fx_skills` / `fx_weapons` giữ nguyên byte. Tên clip = id chiêu, hậu tố `_hit` (trúng) / `_wrap` (quấn trên quái). Sheet soát: `Docs/qa/dom-weapon-skill-vfx/gun.png`, `crossbow.png`, `beam_cannon.png` (cột đỏ = clip đang mượn, khung 128 px, vòng mờ = r 54). Màu hệ Thực vật / Gió như chiêu gốc (§2).
+
+Dấu nhận vũ khí: **Súng** = nhiều viên NHỎ, nhanh (hạt/giọt, vạch tốc độ; vùng = nhiều chấm nhỏ dày). **Nỏ** = mũi NẶNG thân gỗ đầu rộng như `crossbow_bolt` (bẫy/trói RỘNG, cọc nỏ cắm đất, dây dày). **Pháo** = năng lượng CYAN lõi trắng như `cannon_shot` (nổ lan vòng kép, lưới ô/lục giác; màu hệ chỉ để nhấn).
+
+Nối cho Dev (ít sửa nhất): (1) thêm `'fx_skills_ranger'` vào danh sách atlas tra đạn (`FxView` dòng tìm clip đạn, cạnh `'fx_skills'`) và tra clip kỹ năng (`skillSprite`, cạnh `'fx_skills', 'fx_weapons'`); (2) đổi `params.fx` của 30 chiêu dưới đây thành id chiêu (các nhánh `kit_*` → clip theo id, `<fx>_hit` đã có sẵn); (3) quấn trên quái: chỗ đang cứng `kit_ranger_thucvat_30_wrap` trong `FxView` (bẫy trói) đổi thành `<id clip vùng>_wrap` nếu có.
+
+| # | Vũ khí | Id chiêu | Mô tả game | Fx đang mượn | Clip mới (khung) | Hình | Nơi nối |
+|---|---|---|---|---|---|---|---|
+| 1 | Súng | `kit_ranger_thucvat_10_gun` | Hai viên xuyên. | `arrow_pierce` | `kit_ranger_thucvat_10_gun` (4) + `kit_ranger_thucvat_10_gun_hit` (5) | 2 hạt xanh nhọn bay song song, vạch tốc độ trắng. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit` |
+| 2 | Súng | `kit_ranger_gio_10_gun` | Hai viên gió. | `arrow` | `kit_ranger_gio_10_gun` (4) + `kit_ranger_gio_10_gun_hit` (5) | 2 giọt gió trắng-ngọc, đuôi gió xoắn ngắn. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit` |
+| 3 | Súng | `kit_ranger_thucvat_20_gun` | Lưới dây nhỏ. | `vine` | `kit_ranger_thucvat_20_gun` (8) | hạt bắn rải kín vòng rồi nảy tua dây mảnh nối nhau thành lưới chấm. | `skillZone` `radius` 136, `holdMs` 3500 |
+| 4 | Súng | `kit_ranger_gio_20_gun` | Chùm 5 viên. | `kit_ranger_gio_20` | `kit_ranger_gio_20_gun` (4) + `kit_ranger_gio_20_gun_hit` (5) | viên gió mảnh có vòng gió nhỏ quanh, rất ngắn. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit` |
+| 5 | Súng | `kit_ranger_thucvat_30_gun` | Trói ngắn, nhanh. | `vine` | `kit_ranger_thucvat_30_gun` (8) + `kit_ranger_thucvat_30_gun_wrap` (6) | 4 vòng dây MẢNH quanh thân + hạt nhỏ (khác bản gốc: dây dày + lá to). | `skillZone` `radius` 40, giữ 5000 ms; `_wrap` lên quái trong `rootMs` 2200 |
+| 6 | Súng | `kit_ranger_gio_30_gun` | Lốc nhỏ. | `kit_ranger_gio_30` | `kit_ranger_gio_30_gun` (8) | 3 lốc mini chạy vòng trong vùng, bụi gió chấm. | `skillZone` `radius` 160, `holdMs` 2500 |
+| 7 | Súng | `kit_ranger_thucvat_40_gun` | Đạn nổ nhỏ. | `kit_ranger_thucvat_40` | `kit_ranger_thucvat_40_gun` (4) + `kit_ranger_thucvat_40_gun_hit` (6) | quả hạt nhỏ có vỏ sọc, đuôi tia; trúng = vỡ vỏ, hạt văng kín vòng. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit`, phóng theo `aoeRadius` 136 |
+| 8 | Súng | `kit_ranger_gio_40_gun` | Mưa đạn dày. | `star` | `kit_ranger_gio_40_gun` (7) | 9 viên nhỏ cắm chéo xuống vùng, mỗi viên một chớp nhỏ. | `skillStrike` mỗi đợt (4), `radius` 88 |
+| 9 | Súng | `kit_ranger_thucvat_50_gun` | Gai nhỏ dày. | `vine` | `kit_ranger_thucvat_50_gun` (8) | ~26 gai NHỎ mọc dày khắp vòng, mọc từ ngoài vào. | `skillZone` `radius` 168, `holdMs` 4200 |
+| 10 | Súng | `kit_ranger_gio_50_gun` | Xả sáu đợt. | `kit_ranger_gio_50` | `kit_ranger_gio_50_gun` (7) | 3 hàng viên gió quét chéo + vòng gió xoay. | `skillStrike` mỗi đợt (6), `radius` 160 |
+| 11 | Nỏ | `kit_ranger_thucvat_10_crossbow` | Mũi nặng xuyên. | `arrow_pierce` | `kit_ranger_thucvat_10_crossbow` (4) + `kit_ranger_thucvat_10_crossbow_hit` (5) | mũi nỏ đầu lá xanh, dây leo quấn thân, vạch tốc độ. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit` |
+| 12 | Nỏ | `kit_ranger_gio_10_crossbow` | Mũi nỏ xa, đau. | `arrow` | `kit_ranger_gio_10_crossbow` (4) + `kit_ranger_gio_10_crossbow_hit` (5) | mũi lưỡi gió trắng, 2 vòng gió xoắn quanh thân. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit` |
+| 13 | Nỏ | `kit_ranger_thucvat_20_crossbow` | Bẫy rộng, lâu. | `vine` | `kit_ranger_thucvat_20_crossbow` (8) | 5 cọc nỏ cắm quanh mép, dây leo dày căng giữa cọc + chéo qua tâm. | `skillZone` `radius` 192, `holdMs` 5500 |
+| 14 | Nỏ | `kit_ranger_gio_20_crossbow` | Hai mũi nặng. | `kit_ranger_gio_20` | `kit_ranger_gio_20_crossbow` (4) + `kit_ranger_gio_20_crossbow_hit` (5) | mũi gió nặng, cánh đuôi kép, lốc vạch. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit` |
+| 15 | Nỏ | `kit_ranger_thucvat_30_crossbow` | Trói lâu, rộng. | `vine` | `kit_ranger_thucvat_30_crossbow` (8) + `kit_ranger_thucvat_30_crossbow_wrap` (6) | 3 dây dày + kẹp thép ngang thân. | `skillZone` `radius` 56, giữ 6500 ms; `_wrap` lên quái trong `rootMs` 4000 |
+| 16 | Nỏ | `kit_ranger_gio_30_crossbow` | Lốc lớn, lâu. | `kit_ranger_gio_30` | `kit_ranger_gio_30_crossbow` (8) | một lốc phễu TO neo bởi mũi nỏ cắm tâm, 3 tay xoắn dày quét hết vòng. | `skillZone` `radius` 232, `holdMs` 3500 |
+| 17 | Nỏ | `kit_ranger_thucvat_40_crossbow` | Nổ lớn, đau. | `kit_ranger_thucvat_40` | `kit_ranger_thucvat_40_crossbow` (4) + `kit_ranger_thucvat_40_crossbow_hit` (6) | mũi nỏ buộc quả hạt nổ ở đầu; trúng = nổ lớn lá văng + cọc ở tâm. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit`, phóng theo `aoeRadius` 192 |
+| 18 | Nỏ | `kit_ranger_gio_40_crossbow` | Mưa nỏ rộng. | `star` | `kit_ranger_gio_40_crossbow` (7) | 3 mũi nỏ nặng cắm chéo xuống rộng, đất nứt + vòng gió. | `skillStrike` mỗi đợt (2), `radius` 130 |
+| 19 | Nỏ | `kit_ranger_thucvat_50_crossbow` | Gai rất rộng. | `vine` | `kit_ranger_thucvat_50_crossbow` (8) | 8 gai TO cao quanh mép + 1 cọc nỏ ở tâm, dây nối gai. | `skillZone` `radius` 232, `holdMs` 6000 |
+| 20 | Nỏ | `kit_ranger_gio_50_crossbow` | Bão nỏ rộng. | `kit_ranger_gio_50` | `kit_ranger_gio_50_crossbow` (7) | xoáy bão rộng, 4 mũi nỏ xoay vòng rồi cắm vào tâm. | `skillStrike` mỗi đợt (3), `radius` 224 |
+| 21 | Pháo | `kit_ranger_thucvat_10_beam_cannon` | Tia pháo xuyên. | `arrow_pierce` | `kit_ranger_thucvat_10_beam_cannon` (4) + `kit_ranger_thucvat_10_beam_cannon_hit` (6) | cầu năng lượng cyan, lõi lá lime, vòng quay lime. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit`, phóng theo `aoeRadius` 96 |
+| 22 | Pháo | `kit_ranger_gio_10_beam_cannon` | Pháo nổ lan. | `arrow` | `kit_ranger_gio_10_beam_cannon` (4) + `kit_ranger_gio_10_beam_cannon_hit` (6) | cầu cyan lõi xoắn gió, vòng trắng-ngọc. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit`, phóng theo `aoeRadius` 112 |
+| 23 | Pháo | `kit_ranger_thucvat_20_beam_cannon` | Lưới năng lượng. | `vine` | `kit_ranger_thucvat_20_beam_cannon` (8) | lưới ô vuông cyan phủ vòng, nút giao là mầm lime, chớp chạy dọc dây. | `skillZone` `radius` 176, `holdMs` 5000 |
+| 24 | Pháo | `kit_ranger_gio_20_beam_cannon` | Ba tia pháo. | `kit_ranger_gio_20` | `kit_ranger_gio_20_beam_cannon` (4) + `kit_ranger_gio_20_beam_cannon_hit` (6) | tia năng lượng thuôn dài cyan, viền gió trắng. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit`, phóng theo `aoeRadius` 80 |
+| 25 | Pháo | `kit_ranger_thucvat_30_beam_cannon` | Trói, choáng. | `vine` | `kit_ranger_thucvat_30_beam_cannon` (8) + `kit_ranger_thucvat_30_beam_cannon_wrap` (6) | 2 vòng năng lượng cyan quay + dây lime + tia choáng nhỏ. | `skillZone` `radius` 52, giữ 6000 ms; `_wrap` lên quái trong `rootMs` 3200 |
+| 26 | Pháo | `kit_ranger_gio_30_beam_cannon` | Lốc năng lượng. | `kit_ranger_gio_30` | `kit_ranger_gio_30_beam_cannon` (8) | lốc là chồng vòng năng lượng cyan xoay lệch, trục sáng ở tâm. | `skillZone` `radius` 208, `holdMs` 3200 |
+| 27 | Pháo | `kit_ranger_thucvat_40_beam_cannon` | Pháo nổ lớn. | `kit_ranger_thucvat_40` | `kit_ranger_thucvat_40_beam_cannon` (4) + `kit_ranger_thucvat_40_beam_cannon_hit` (6) | đạn pháo TO cyan, 3 cánh lá lime đằng sau; trúng = nổ vòng kép + cánh lá. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit`, phóng theo `aoeRadius` 224 |
+| 28 | Pháo | `kit_ranger_gio_40_beam_cannon` | Mưa pháo. | `star` | `kit_ranger_gio_40_beam_cannon` (7) | 3 cột tia sáng cyan rọi thẳng xuống, mỗi cột nổ vòng nhỏ + gió tạt. | `skillStrike` mỗi đợt (3), `radius` 120 |
+| 29 | Pháo | `kit_ranger_thucvat_50_beam_cannon` | Vùng pháo rộng. | `vine` | `kit_ranger_thucvat_50_beam_cannon` (8) | lưới lục giác cyan phủ rộng, tinh thể gai lime mọc ở nút, vòng nhịp. | `skillZone` `radius` 224, `holdMs` 5000 |
+| 30 | Pháo | `kit_ranger_gio_50_beam_cannon` | Bão pháo. | `kit_ranger_gio_50` | `kit_ranger_gio_50_beam_cannon` (7) | xoáy năng lượng cyan rộng, 6 tia phóng điện cyan ra mép, chớp tâm. | `skillStrike` mỗi đợt (4), `radius` 224 |
+
+## 5e. Chiêu Búa + Gậy 2 tay theo vũ khí: 25 chiêu, 31 clip mới, 200 khung (Heather, K-251227-169)
+Nguồn vẽ `art/src/skill_vfx_hammer_scepter.mjs` (gọi từ `skills_packs.mjs` bằng `addSkillVfxHammerScepter(CLIPS, GEN)`, chạy trong `npm run assets`), cùng atlas `fx_skills` như lô 1/2. Tên clip = id chiêu, hậu tố `_hit` (trúng đạn) / `_shield` (phần khiên của chiêu khiên + sóng, như `kit_guardian_tho_50_shield`). Sheet soát: `Docs/qa/heather-weapon-skill-vfx/hammer.png`, `scepter-shots.png`, `scepter-areas.png` (cột viền đỏ = clip gốc đang mượn, khung 128 px, vòng mờ = r 54, cột cuối = cỡ nhỏ trong trận). Màu hệ giữ như chiêu gốc (§2: Kim, Thổ, Lửa, Băng, Sét tím-trắng). Clip cũ, lô 1, lô 2 giữ nguyên.
+
+Dấu nhận vũ khí: **Búa** = mảng đất / tấm thép nặng, đầu búa vát góc một khối, vòng chấn dày nhiều lớp, sao choáng vàng quay (cả khi chiêu không choáng thì không có sao). **Gậy 2 tay** = cầu phép TO (r 16–20), chậm, đuôi ngắn nặng, vòng phép có ký tự hình thoi quay; trúng / đòn rơi = nổ lớn hai vòng tới r 54.
+
+Nối cho Dev (ít sửa nhất, như §4): (1) chiêu đạn: đổi `params.fx` → id chiêu; trúng chọn `<fx>_hit` (đã có ở `heroShotGone`), nổ vùng phóng theo `aoeRadius`; (2) vùng / sóng / đòn rơi / trụ tường / khiên / lao: chỗ tra clip theo id chiêu trước rồi mới theo fx cũ (`FxView.skillZone` / `skillStrike` / `skillBarrier`, `ActorView.updateShield`, hiệu ứng lao) — với chiêu không có `params.fx` (Búa Lao, Búa Neo, Tường Băng Dày) cũng tra theo id chiêu; (3) `shield_slam` (Núi Đổ): khiên dùng `params.shieldFx` → `kit_guardian_tho_50_hammer_shield`, sóng dùng `kit_guardian_tho_50_hammer`.
+
+| # | Vũ khí | Id chiêu | Tên | Kiểu | Fx đang mượn | Clip mới (khung) | Hình | Nơi nối |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Búa | `kit_guardian_kim_10_hammer` | Giáp Búa Kim | shield 360° | `kit_guardian_kim_10` | `kit_guardian_kim_10_hammer` (6, lặp) | 6 tấm thép dày có đinh tán xoay quanh thân, vành cyan dưới chân. | `ActorView.updateShield`: khiên 360° tâm bé, `params.fx` → id chiêu |
+| 2 | Búa | `kit_guardian_tho_10_hammer` | Giáp Đá Nặng | shield 360° | `kit_guardian_tho_10` | `kit_guardian_tho_10_hammer` (6, lặp) | 8 khối đá vuông to đứng thành vòng, vết nứt sáng, rêu. | như #1 |
+| 3 | Búa | `kit_guardian_kim_20_hammer` | Búa Lao | dash | (không có fx) | `kit_guardian_kim_20_hammer` (6) | đầu búa thép đi đầu sang phải, vạch tốc độ, vòng chấn ở mũi, sao choáng (stunMs 500). | hiệu ứng lúc lao: neo (64,64), lật theo hướng lao |
+| 4 | Búa | `kit_guardian_tho_20_hammer` | Chấn Địa | slam | `kit_guardian_tho_20` | `kit_guardian_tho_20_hammer` (8) | búa đá nện, vòng chấn nâu dày, phiến đất trồi quanh vành, sao choáng. | `skillZone` nhánh slam, `params.fx` → id chiêu, phóng theo `radius` 192 |
+| 5 | Búa | `kit_guardian_kim_30_hammer` | Búa Neo | anchor_shield | (không có fx) | `kit_guardian_kim_30_hammer` (6, giữ cuối) | búa thép khổng lồ cắm ngược xuống đất làm cọc, nứt cyan. | `skillBarrier` theo id chiêu, chân (64,112), `durationMs` 3200 |
+| 6 | Búa | `kit_guardian_tho_30_hammer` | Tường Búa Đá | ice_wall | `rock` | `kit_guardian_tho_30_hammer` (6, giữ cuối) | khối đá vuông to bị búa nện, dấu búa mặt trên, sao choáng ngắn. | `skillBarrier`: `params.fx` `rock` → id chiêu, `durationMs` 5200 |
+| 7 | Búa | `kit_guardian_kim_40_hammer` | Búa Kim Bổ | slam | `kit_guardian_kim_40` | `kit_guardian_kim_40_hammer` (8) | búa thép bổ từ trên, 2 vòng chấn bạc + vàng, mảnh thép văng, sao choáng. | như #4, `radius` 232 |
+| 8 | Búa | `kit_guardian_tho_40_hammer` | Địa Chấn | slam | `kit_guardian_tho_40` | `kit_guardian_tho_40_hammer` (8) | đất vỡ mảng nghiêng, 3 vòng gợn, tảng đá trồi mép, 4 sao choáng. | như #4, `radius` 304 |
+| 9 | Búa | `kit_guardian_kim_50_hammer` | Búa Hộ Thần | shield 360° | `kit_guardian_kim_50` | `kit_guardian_kim_50_hammer` (6, lặp) | vòm lưới thép vàng-bạc, 4 đầu búa quay trên vành, hạt sáng bay lên. | như #1 |
+| 10 | Búa | `kit_guardian_tho_50_hammer` | Núi Đổ · sóng | shield_slam | `kit_guardian_tho_50` | `kit_guardian_tho_50_hammer` (8) | 3 đỉnh núi đá rơi, vỡ vòng đá + vòng chấn dày, sao choáng. | sóng (zoneOn): `params.fx` → id chiêu, `radius` 304 |
+| 10b | Búa | `kit_guardian_tho_50_hammer` | Núi Đổ · khiên | shield_slam | `kit_guardian_tho_50_shield` | `kit_guardian_tho_50_hammer_shield` (6, lặp) | vương miện 6 mỏm đá quanh thân (mỏm trước thấp). | khiên (shieldOn): `params.shieldFx` → clip này |
+| 11 | Gậy | `kit_mage_lua_10_scepter` | Cầu Lửa Khổng Lồ | power_shot | `fire_bolt` | `kit_mage_lua_10_scepter` (4, lặp) + `_hit` (7) | cầu lửa r20, vương miện lửa sau, vòng phép quay; nổ lửa lớn 2 vòng. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit`, phóng theo `aoeRadius` 192 |
+| 12 | Gậy | `kit_mage_bang_10_scepter` | Tia Băng Nặng | power_shot | `kit_mage_bang_10` | `kit_mage_bang_10_scepter` (4, lặp) + `_hit` (6) | tinh thể băng bát giác to, mảnh băng xoay quanh; băng vỡ mảnh nhọn. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit` |
+| 13 | Gậy | `kit_mage_set_10_scepter` | Tia Sét Lớn | power_shot | `light_orb_big` | `kit_mage_set_10_scepter` (4, lặp) + `_hit` (6) | cầu bão tím to, vương miện sét dài; nổ điện lớn tia ngoằn ngoèo. | như #12 |
+| 14 | Gậy | `kit_mage_lua_20_scepter` | Lửa Nảy Nặng | bounce_shot | `fire_bolt` | `kit_mage_lua_20_scepter` (4, lặp) + `_hit` (5) | cục dung nham vỏ đá nứt, vệt nảy zích-zắc dày; nổ dung nham. | đạn: `params.fx` → id chiêu; mỗi lần nảy phát `_hit` tại quái |
+| 15 | Gậy | `kit_mage_set_20_scepter` | Sét Chuỗi Nặng | bounce_shot | `light_orb_big` | `kit_mage_set_20_scepter` (4, lặp) + `_hit` (5) | cầu sét, 3 vòng xích điện lồng nhau; nổ có mắt xích văng. | như #14 (dải nảy `bounceTrail` giữ clip gốc `kit_mage_set_20`) |
+| 16 | Gậy | `kit_mage_bang_20_scepter` | Vòng Băng Rộng | slow_zone | `ice` | `kit_mage_bang_20_scepter` (8, giữ cuối) | vòng phép băng to xoay, 6 tinh thể lớn, bông tuyết giữa. | `skillZone`: `params.fx` → id chiêu, `radius` 192, `holdMs` 6500 |
+| 17 | Gậy | `kit_mage_lua_30_scepter` | Mưa Lửa Lớn | rain | `kit_mage_lua_30` | `kit_mage_lua_30_scepter` (8) | 2 thiên thạch TO rơi vào vòng phép, nổ 2 đĩa lửa lớn. | `skillStrike` mỗi đợt (2), `radius` 150 |
+| 18 | Gậy | `kit_mage_bang_30_scepter` | Tường Băng Dày | ice_wall | (không có fx; nhánh băng) | `kit_mage_bang_30_scepter` (6, giữ cuối) | khối băng nguyên tảng rộng, vân sương, ký tự phép mờ. | `skillBarrier` theo id chiêu, `durationMs` 5200 |
+| 19 | Gậy | `kit_mage_set_30_scepter` | Lưới Điện Rộng | slow_zone | `kit_mage_set_30` | `kit_mage_set_30_scepter` (8, giữ cuối) | vòng phép tím + 2 lục giác lưới điện, sét chạy giữa đỉnh. | `skillZone`, `radius` 240, `holdMs` 3600 |
+| 20 | Gậy | `kit_mage_lua_40_scepter` | Bão Lửa Lớn | rain | `kit_mage_lua_40` | `kit_mage_lua_40_scepter` (8) | cột lửa xoáy khổng lồ mọc trên vòng phép rồi bung vòng lửa. | `skillStrike` mỗi đợt (2), `radius` 150 |
+| 21 | Gậy | `kit_mage_bang_40_scepter` | Sóng Nước Lớn | slow_zone | `ice` | `kit_mage_bang_40_scepter` (7) | 2 vòng sóng to cuộn bọt, vòng phép dưới nước, giọt bắn. | `skillZone` nhánh sóng, `radius` 320 |
+| 22 | Gậy | `kit_mage_set_40_scepter` | Mưa Sét Lớn | rain | `light` | `kit_mage_set_40_scepter` (8) | 2 cầu sét to rơi thẳng có tia nối trời, nổ 2 vòng điện. | `skillStrike` mỗi đợt (2), `radius` 150 |
+| 23 | Gậy | `kit_mage_lua_50_scepter` | Núi Lửa Khổng Lồ | rain | `kit_mage_lua_50` | `kit_mage_lua_50_scepter` (8) | 1 thiên thạch khổng lồ rơi, hố + vòng dung nham tới r54, đá nóng văng. | `skillStrike` (1 đợt), `radius` 320 |
+| 24 | Gậy | `kit_mage_bang_50_scepter` | Bão Tuyết Lớn | rain | `kit_mage_bang_50` | `kit_mage_bang_50_scepter` (8) | 3 tảng băng to rơi, vỡ 3 nổ băng + bông tuyết xoáy. | `skillStrike` mỗi đợt (3), `radius` 150 |
+| 25 | Gậy | `kit_mage_set_50_scepter` | Thiên Lôi Khổng Lồ | rain | `light` | `kit_mage_set_50_scepter` (8) | cầu sét khổng lồ hạ xuống theo cột sét, nổ vòm điện tới r54. | `skillStrike` (1 đợt), `radius` 320 |
+
+25 chiêu = 10 Búa (11 clip, 74 khung) + 15 Gậy (20 clip, 126 khung).
+
 ## 6. DQ mở
 | DQ | Câu hỏi | Mặc định đề xuất | Ai chốt | Trạng thái |
 |---|---|---|---|---|
@@ -116,5 +194,7 @@ Màu theo bảng §2 (Sét tím-trắng, đúng DQ-VFX-03 TẠM). Dùng cùng g�
 | DQ-VFX-03 | Hệ Sét đổi sang tím-trắng (clip cũ dùng vàng) | Tím-trắng để tách khỏi hệ ánh sáng | Owner duyệt design | TẠM |
 
 ## Lịch sử
+- v1.03 · 2026-12-27 · +§5e 25 chiêu Búa + Gậy 2 tay theo vũ khí: 31 clip, 200 khung (atlas fx_skills) + bảng nối · (Designer) Heather, K-251227-169
+- v1.02 · 2026-12-27 · +§5d 30 chiêu Xạ thủ theo vũ khí (Súng/Nỏ/Pháo): 45 clip, 270 khung, atlas riêng fx_skills_ranger + bảng nối · (Designer) Dom, K-251227-170
 - v1.01 · 2026-12-27 · +§5b lô 2 đã vẽ: 16 chiêu, 22 clip, 131 khung + bảng chiêu → clip → nơi nối · (Designer) Heather, K-251227-154
 - v1.00 · 2026-12-27 · Tạo chuẩn hiệu ứng (màu 7 hệ, khung/thời lượng 9 loại clip) + lô 1: 19 chiêu, 23 clip, 142 khung; kế hoạch lô 2 · (Designer) Dom, K-251227-132

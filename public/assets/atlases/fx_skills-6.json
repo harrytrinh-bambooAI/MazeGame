@@ -1,0 +1,159 @@
+{
+ "frames": {
+  "vine_trap_2_v_bind_side/00": {
+   "frame": {
+    "x": 62,
+    "y": 156,
+    "w": 56,
+    "h": 39
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 36,
+    "y": 59,
+    "w": 56,
+    "h": 39
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "vine_trap_2_v_bind_side/01": {
+   "frame": {
+    "x": 2,
+    "y": 156,
+    "w": 56,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 36,
+    "y": 48,
+    "w": 56,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "vine_trap_2_v_bind_side/02": {
+   "frame": {
+    "x": 62,
+    "y": 79,
+    "w": 60,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 34,
+    "y": 30,
+    "w": 60,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "vine_trap_2_v_bind_side/03": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 56,
+    "h": 73
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 36,
+    "y": 25,
+    "w": 56,
+    "h": 73
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "vine_trap_2_v_bind_side/04": {
+   "frame": {
+    "x": 62,
+    "y": 2,
+    "w": 56,
+    "h": 73
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 36,
+    "y": 25,
+    "w": 56,
+    "h": 73
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "vine_trap_2_v_bind_side/05": {
+   "frame": {
+    "x": 2,
+    "y": 79,
+    "w": 56,
+    "h": 73
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 36,
+    "y": 25,
+    "w": 56,
+    "h": 73
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  }
+ },
+ "meta": {
+  "app": "tools/asset-pipeline",
+  "version": "1",
+  "image": "fx_skills-6.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 128,
+   "h": 208
+  },
+  "scale": "1"
+ }
+}

@@ -85,6 +85,26 @@
 .sort-panel, .quicksell { display: flex; flex-direction: column; gap: 10px; max-width: min(560px, 94vw); max-height: 92vh; padding: 12px 14px }
 .sort-panel .chip, .sort-panel .btn, .quicksell .btn, .quicksell input[type=checkbox] { min-height: 44px; min-width: 44px }
 .quicksell .item-list.short { max-height: min(180px, 34vh) }
+/* UR-09/UR-10 (UI-REVIEW-IP14PM): điện thoại ngang — bảng Sắp xếp / Bán nhanh vừa khung, nút Xong / Xác nhận luôn thấy (dính đáy). Không đổi luật. */
+@media (max-height: 500px) {
+  .sort-panel, .quicksell { min-width: 0; width: min(560px, 100%); max-height: 100%; padding: 8px 12px; gap: 6px; border-radius: 16px; overflow: hidden }
+  .sort-panel .sort-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+  .sort-panel .sort-opts .chip { justify-content: center }
+  .sort-panel .sort-foot { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px }
+  .sort-panel .sort-foot .chip, .sort-panel .sort-foot .btn { padding-left: 4px; padding-right: 4px; min-width: 0; justify-content: center; white-space: nowrap }
+  .quicksell > .row.wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 6px; align-items: center }
+  .quicksell .qs-title { grid-column: 1 / 3; grid-row: 1 }
+  .quicksell > .row.wrap > .btn.ghost { grid-column: 3; grid-row: 1; justify-self: end; padding: 0 }
+  .quicksell > .row.wrap > label.row { gap: 2px; flex-wrap: nowrap; min-width: 0 }
+  .quicksell .rarity { font-size: 12px; white-space: nowrap }
+  .quicksell .item-list.short { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto }
+  .quicksell .qs-confirm { flex: none; position: sticky; bottom: 0 }
+}
+.quicksell .qs-title { display: inline-flex; align-items: center; gap: 6px }
+/* UR-10: ô chọn nền tối, hiện dấu tích khi chọn (trước: ô trắng đặc). */
+.quicksell input[type=checkbox] { appearance: none; -webkit-appearance: none; display: grid; place-content: center; background: #151a38; border: 2px solid var(--line); border-radius: 8px }
+.quicksell input[type=checkbox]:checked { border-color: var(--cyan) }
+.quicksell input[type=checkbox]:checked::after { content: '✔'; color: var(--cyan); font-size: 22px; line-height: 1 }
 /* IN-35: dấu so Chiến lực nếu mặc thay. */
 .bag-item .pw { position: absolute; right: 1px; top: -1px; font: 800 13px/1 var(--font); font-style: normal; text-shadow: 0 0 3px #000 }
 .pw.up { color: var(--lime, #6f6) }

@@ -615,7 +615,7 @@ export class MazeScene extends Phaser.Scene {
     if (this.world.slowTiles.size !== this.slowDrawn) this.drawSlowZones();
     this.fx.syncProjectiles(this.world.projectiles, alpha);
     this.fx.syncTethers(this.world.enemies);
-    this.fx.syncHeroShots(this.world.heroShots, alpha, (seat) => (seat === this.mySeat ? this.app.character?.classId : this.party?.info.profiles[seat]?.cls) === 'ranger');
+    this.fx.syncHeroShots(this.world.heroShots, alpha, (seat) => this.world.heroes[seat]?.weapon);
     this.fx.update(now);
     this.feel.frame();
     this.levelView.sync();
@@ -746,10 +746,11 @@ export class MazeScene extends Phaser.Scene {
       case 'heroShotGone':
         // Chiêu có clip "trúng" riêng (<fx>_hit trong fx_skills, IN-41a): nổ vùng phóng theo bán kính nổ; không có → hiệu ứng cũ.
         if (fx.skillClip(`${ev.fx}_hit`, ev.x, ev.aoe > 0 ? ev.y : ev.y - 20, { radius: ev.aoe > 0 ? ev.aoe : undefined })) break;
-        // IN-58: vũ khí có clip trúng riêng (wand_bolt → wand_hit, scepter_orb → scepter_blast); Xạ thủ giữ cầu cũ nên tra theo clip thật đang bay.
-        if (fx.shots.get(ev.id)?.anims.currentAnim?.key.startsWith('fx_weapons.')) {
-          const wp = fx.shots.get(ev.id)!.anims.currentAnim!.key.includes('wand_bolt') ? 'wand_hit' : 'scepter_blast';
-          if (fx.skillClip(wp, ev.x, ev.y - 20, { radius: wp === 'scepter_blast' ? 48 : undefined })) break;
+        // IN-58/IN-60: vũ khí có clip trúng riêng, tra theo tên clip đang bay (không mặc định).
+        const flying = fx.shots.get(ev.id)?.anims.currentAnim?.key;
+        if (flying?.startsWith('fx_weapons.')) {
+          const wp = { wand_bolt: 'wand_hit', scepter_orb: 'scepter_blast', crossbow_bolt: 'crossbow_hit', cannon_shot: 'cannon_hit' }[flying.split('.')[1]!];
+          if (wp && fx.skillClip(wp, ev.x, ev.y - 20, { radius: wp === 'scepter_blast' ? 48 : wp === 'cannon_hit' ? 48 : undefined })) break;
         }
         fx.oneShot(ev.aoe > 0 ? 'fire_burst' : ev.fx.startsWith('light') || ev.fx.startsWith('fire') ? 'hit_magic' : 'hit_ranger', ev.x, ev.y, ev.aoe > 0 ? 1.2 : 0.8);
         break;
@@ -762,7 +763,7 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'zoneOn':
         // Lao Kim (lô 2): vệt lao dài đúng quãng lao, mũi theo hướng nhìn (clip nhìn sang phải, trái = lật như vệt kiếm).
-        if (ev.fx === 'dash' && this.lastCastId === 'kit_guardian_kim_20') {
+        if (ev.fx === 'dash' && (this.lastCastId === 'kit_guardian_kim_20' || this.lastCastId === 'kit_guardian_kim_20_hammer')) {
           const f = actor.facing;
           const len = 3.2 * TILE;
           if (fx.skillClip(this.lastCastId, ev.x - (f.x * len) / 2, ev.y - (f.y * len) / 2 - 16, { radius: (len / 128) * 54, rot: Math.atan2(f.y, f.x), flipY: f.x < 0 })) break;
@@ -790,7 +791,7 @@ export class MazeScene extends Phaser.Scene {
         break;
       // Biến thể kỹ năng (Docs/product/PROPOSAL-SACH.md): clip riêng trong fx_skills (<id>_v), thiếu art → hình vẽ tay.
       case 'barrierOn':
-        fx.skillBarrier(ev, this.lastCastId === 'kit_guardian_kim_30' || this.lastCastId === 'kit_mage_bang_30' ? this.lastCastId : undefined);
+        fx.skillBarrier(ev, ['kit_guardian_kim_30', 'kit_mage_bang_30', 'kit_guardian_kim_30_hammer', 'kit_guardian_tho_30_hammer', 'kit_mage_bang_30_scepter'].includes(this.lastCastId) ? this.lastCastId : undefined);
         sfx.door();
         break;
       case 'barrierBlock':
@@ -798,7 +799,7 @@ export class MazeScene extends Phaser.Scene {
         sfx.clang();
         break;
       case 'rootOn':
-        fx.rootOn(ev, this.lastCastId === 'kit_ranger_thucvat_30' ? this.lastCastId : undefined);
+        fx.rootOn(ev, this.lastCastId.startsWith('kit_ranger_thucvat_30') ? this.lastCastId : undefined, app.content.classKit.weaponSkills.find((s) => s.id === this.lastCastId)?.params['rootMs'] as number | undefined);
         break;
       case 'rootOff':
         fx.rootOff(ev);

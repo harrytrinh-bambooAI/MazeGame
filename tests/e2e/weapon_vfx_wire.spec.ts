@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { newGameByKeyboard } from './helpers';
 
-// Charlie K-251227-147 · IN-58: clip fx_weapons nối theo vũ khí. Đợi theo giờ mô phỏng (máy chạy ngầm chậm). Nghề Phù thuỷ / Xạ thủ giả lập bằng cách ép app.character.classId (kiểm lớp hình, sim không đổi).
+// Charlie K-251227-147/167 · IN-58/IN-60 (Nỏ, Pháo): clip fx_weapons nối theo vũ khí. Đợi theo giờ mô phỏng (máy chạy ngầm chậm). Nghề Phù thuỷ / Xạ thủ giả lập bằng cách ép app.character.classId (kiểm lớp hình, sim không đổi).
 test.use({ viewport: { width: 667, height: 375 } });
 
 async function run(page: Page, weapon: string, cls: string | null, shot: string) {
@@ -15,7 +15,7 @@ async function run(page: Page, weapon: string, cls: string | null, shot: string)
   // Cận chiến: giả một cú trúng để thấy clip trúng (sim không có quái ngay cạnh).
   await page.evaluate(`(() => { const w = window.__mca.maze().world; w.emit({ type: 'enemyHit', uid: 0, damage: 1, x: w.hero.pos.x + 40, y: w.hero.pos.y, killed: false, seat: w.hero.seat }); })()`);
   await untilSim(110);
-  await page.screenshot({ path: `Docs/qa/weapon-vfx/ingame-${shot}.png` });
+  await page.screenshot({ path: `Docs/qa/weapon-fx-wire/ingame-${shot}.png` });
   await untilSim(1800);
   return page.evaluate(() => [...(window as unknown as { __seen: Set<string> }).__seen]);
 }
@@ -30,7 +30,9 @@ test('vũ khí phát đúng clip fx_weapons, atlas tải đủ', async ({ page }
     ['hammer', 'guardian', 'bua', ['hammer_swing', 'hammer_slam', 'hammer_hit'], ['sword_slash']],
     ['wand', 'mage', 'gay1tay', ['wand_bolt'], ['scepter_orb']],
     ['scepter', 'mage', 'gay2tay', ['scepter_orb'], ['wand_bolt']],
-    ['scepter', 'ranger', 'phao-xa-thu', [], ['scepter_orb', 'scepter_blast']],
+    ['crossbow', 'ranger', 'no-xa-thu', ['crossbow_bolt', 'crossbow_hit'], ['scepter_orb', 'cannon_shot']],
+    ['beam_cannon', 'ranger', 'phao-xa-thu', ['cannon_shot', 'cannon_hit'], ['scepter_orb', 'scepter_blast', 'crossbow_bolt']],
+    ['bow', 'ranger', 'cung-xa-thu', [], ['crossbow_bolt', 'cannon_shot']],
   ];
   for (const [weapon, cls, shot, want, notWant] of cases) {
     const seen = await run(page, weapon, cls, shot);

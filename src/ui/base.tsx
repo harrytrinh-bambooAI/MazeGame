@@ -1,6 +1,7 @@
 // Căn cứ: Balo (nhân vật + trang bị + tự bán + lịch sử bán), Cửa hàng (8 ô + ghim + quầy), Xưởng (công thức + đổi huy hiệu).
 // Toàn bộ thao tác bằng bàn phím: ↑↓←→ chọn, Enter bấm, Esc quay lại. Logic nằm ở domain; UI chỉ gọi lệnh.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { createPortal } from 'preact/compat';
 import { VARIANT_ICON } from './craftVariantIcon';
 import type { App, BaseTab } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
@@ -226,6 +227,9 @@ function BagTab({ app, inMaze }: { app: App; inMaze: boolean }) {
   return usePhoneLand() ? <BagLand app={app} inMaze={inMaze} /> : <BagTabClassic app={app} inMaze={inMaze} />;
 }
 
+/** Bảng Sắp xếp / Bán nhanh phủ toàn màn (lớp #ui), không bị kẹt trong cột phải của Balo (UR-09/10). */
+const PANEL_HOST = (): HTMLElement => document.getElementById('ui') ?? document.body;
+
 const SORTS: { id: NonNullable<EquipmentFilter['sort']>; icon: string; name: string }[] = [
   { id: 'newest', icon: '🕒', name: 'Mới nhất' },
   { id: 'rarity', icon: 'gem', name: 'Độ hiếm' },
@@ -248,17 +252,18 @@ function SortMenu({ filter, setFilter, withName }: { filter: EquipmentFilter; se
       <button class="chip" data-nav data-testid="bag-sort" aria-label={`Sắp xếp: ${cur.name} ${dir === 'asc' ? 'tăng' : 'giảm'}`} title="Sắp xếp" onClick={() => setOpen(true)}>
         {icon(cur)} {dir === 'asc' ? '↑' : '↓'}{withName ? ` ${cur.name}` : ''}
       </button>
-      {open && (
+      {open &&
+        createPortal(
         <div class="overlay center dim" ref={ref} data-testid="sort-panel">
           <div class="panel sort-panel">
-            <div class="row wrap">
+            <div class="row wrap sort-opts">
               {SORTS.map((x) => (
                 <button key={x.id} class={`chip ${x.id === cur.id ? 'selected' : ''}`} data-nav data-testid={`sort-${x.id}`} aria-pressed={x.id === cur.id} onClick={() => setFilter({ ...filter, sort: x.id })}>
                   {icon(x)} {x.name}
                 </button>
               ))}
             </div>
-            <div class="row">
+            <div class="row sort-foot">
               {(['asc', 'desc'] as const).map((d) => (
                 <button key={d} class={`chip ${d === dir ? 'selected' : ''}`} data-nav data-testid={`sort-dir-${d}`} aria-pressed={d === dir} aria-label={d === 'asc' ? 'Tăng dần' : 'Giảm dần'} onClick={() => setFilter({ ...filter, dir: d })}>
                   {d === 'asc' ? '↑ Tăng' : '↓ Giảm'}
@@ -269,8 +274,9 @@ function SortMenu({ filter, setFilter, withName }: { filter: EquipmentFilter; se
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+        PANEL_HOST(),
+        )}
     </>
   );
 }
@@ -857,11 +863,11 @@ function QuickSellPanel({ app, onClose }: { app: App; onClose: () => void }) {
     onClose();
   };
   const toggleRarity = (r: RarityId) => (setSkip(new Set()), setRarities((o) => (o.includes(r) ? o.filter((x) => x !== r) : [...o, r])));
-  return (
+  return createPortal(
     <div class="overlay center dim" ref={ref} data-testid="quicksell-panel">
       <div class="panel quicksell">
         <div class="row wrap">
-          <b>💰</b>
+          <b class="qs-title"><Icon atlas="icons_ui" frame="tb_quicksell" size={24} /> Bán nhanh</b>
           {(['common', 'uncommon', 'rare'] as RarityId[]).map((r) => (
             <label key={r} class="row">
               <input type="checkbox" data-nav data-testid={`quicksell-${r}`} checked={rarities.includes(r)} onChange={() => toggleRarity(r)} />
@@ -873,7 +879,7 @@ function QuickSellPanel({ app, onClose }: { app: App; onClose: () => void }) {
           </button>
         </div>
         <div class="item-list short">
-          {preview.items.length === 0 && <p class="muted">Chọn màu để chọn đồ.</p>}
+          {preview.items.length === 0 && <p class="muted">Chọn độ hiếm muốn bán</p>}
           {preview.items.map((p) => {
             const it = view.items.get(p.itemId)!;
             const flip = () => setSkip((o) => { const n = new Set(o); if (n.has(p.itemId)) n.delete(p.itemId); else n.add(p.itemId); return n; });
@@ -886,7 +892,7 @@ function QuickSellPanel({ app, onClose }: { app: App; onClose: () => void }) {
           })}
         </div>
         <button
-          class="btn primary"
+          class="btn primary qs-confirm"
           data-nav
           data-testid="autosell-confirm"
           disabled={!picked.length}
@@ -895,7 +901,8 @@ function QuickSellPanel({ app, onClose }: { app: App; onClose: () => void }) {
           Xác nhận bán {picked.length} món · +{fmt(picked.reduce((a, i) => a + i.gold, 0))} 🪙
         </button>
       </div>
-    </div>
+    </div>,
+    PANEL_HOST(),
   );
 }
 

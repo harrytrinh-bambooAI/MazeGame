@@ -202,19 +202,22 @@ export class FxView {
   readonly shots = new Map<number, Phaser.GameObjects.Sprite>();
 
   /** Đạn của anh hùng: tìm clip fx trong fx_ranged / fx_magic / fx_skills (clip chiêu riêng, IN-41a). */
-  syncHeroShots(list: readonly HeroShot[], alpha: number, keepOldOrb: (seat: number) => boolean = () => false) {
+  syncHeroShots(list: readonly HeroShot[], alpha: number, weaponOf: (seat: number) => string | undefined = () => undefined) {
     const alive = new Set<number>();
     for (const p of list) {
       alive.add(p.id);
       let s = this.shots.get(p.id);
       if (!s) {
-        // IN-58: đổi hình theo vũ khí ở lớp hình (tên fx trong combat.json giữ nguyên vì golden băm tên). Gậy 1 tay = light_orb;
-        // quyền trượng = light_orb_big bán kính 14 (chiêu dùng light_orb_big bán kính 11 giữ nguyên). DQ-WV-04: Xạ thủ (pháo dùng loại scepter) giữ cầu cũ.
-        const fx = p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 && !keepOldOrb(p.ownerSeat) ? 'scepter_orb' : p.fx;
-        const atlas = ['fx_ranged', 'fx_magic', 'fx_skills', 'fx_weapons'].find((a) => this.scene.anims.exists(`${a}.${fx}.side`));
+        // IN-58/IN-60: đổi hình theo vũ khí ở lớp hình (tên fx trong combat.json giữ nguyên vì golden băm tên). Gậy 1 tay = light_orb;
+        // light_orb_big bán kính 14: Pháo = cannon_shot, Quyền trượng = scepter_orb (chiêu dùng light_orb_big bán kính 11 giữ nguyên); Nỏ = arrow → crossbow_bolt (đóng DQ-WV-04).
+        const wp = weaponOf(p.ownerSeat);
+        const fx = p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : p.fx;
+        const atlas = ['fx_ranged', 'fx_magic', 'fx_skills', 'fx_skills_ranger', 'fx_weapons'].find((a) => this.scene.anims.exists(`${a}.${fx}.side`));
         s = atlas
           ? this.scene.add.sprite(0, 0, this.clipTexture(`${atlas}.${fx}.side`)).play(`${atlas}.${fx}.side`).setScale(1 / RES)
           : this.scene.add.sprite(0, 0, 'ph_dot').setTint(0xffd23f).setScale(0.8 / RES);
+        // Giảm chuyển động: đạn Nỏ/Pháo đứng ở khung 00.
+        if (this.reduceMotion() && (fx === 'crossbow_bolt' || fx === 'cannon_shot')) (s.anims.stop(), s.setFrame(this.scene.anims.get(`${atlas}.${fx}.side`).frames[0]!.frame));
         this.shots.set(p.id, s);
       }
       // Khung đạn neo theo bóng dưới đất (y=112), viên đạn ở y≈64 → xoay theo hướng bay và bù neo để TÂM đạn trùng điểm va chạm.
@@ -255,7 +258,7 @@ export class FxView {
 
   /** Như skillClip nhưng trả sprite (null nếu chưa có clip). `holdMs` < 0: giữ khung cuối tới khi bên gọi tự xóa. */
   private skillSprite(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; depth?: number; pivot?: [number, number]; flipY?: boolean } = {}): Phaser.GameObjects.Sprite | null {
-    const key = ['fx_skills', 'fx_weapons'].map((a) => `${a}.${clip}.side`).find((k) => this.scene.anims.exists(k));
+    const key = ['fx_skills', 'fx_skills_ranger', 'fx_weapons'].map((a) => `${a}.${clip}.side`).find((k) => this.scene.anims.exists(k));
     if (!key) return null;
     const k = o.radius ? o.radius / 54 : 1;
     // Xoay quanh điểm neo atlas (64,112); `pivot` = điểm của khung sẽ đặt tại (x,y) (mặc định tâm 64,64); flipY lật khi nhìn sang trái (như shotPose).
@@ -270,6 +273,13 @@ export class FxView {
       .setFlipY(!!o.flipY)
       .setDepth(o.depth ?? (o.holdMs ? DEPTH.floorObjects + 2 : DEPTH.fx));
     s.play(key);
+    // Giảm chuyển động: hình trúng Nỏ/Pháo chỉ hiện khung 01 đứng yên ~150 ms.
+    if (this.reduceMotion() && (clip === 'crossbow_hit' || clip === 'cannon_hit')) {
+      s.anims.stop();
+      s.setFrame(this.scene.anims.get(key).frames[1]!.frame);
+      this.scene.time.delayedCall(150, () => s.destroy());
+      return s;
+    }
     s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
       if (!o.holdMs) return s.destroy();
       if (o.holdMs < 0 || !s.active) return;
@@ -382,9 +392,10 @@ export class FxView {
   private roots = new Map<number, Phaser.GameObjects.Sprite | Phaser.GameObjects.Graphics>();
 
   /** Dây Trói: hàm bẫy dây leo (vine_trap_2_v) giữ tới khi bắt được quái / hết hạn; chưa có art → vòng vẽ tay. */
-  rootOn(ev: { id: number; x: number; y: number; radius: number; ms: number }, clip = 'vine_trap_2_v') {
+  rootOn(ev: { id: number; x: number; y: number; radius: number; ms: number }, clip = 'vine_trap_2_v', rootMs?: number) {
     const sp = this.skillSprite(clip, ev.x, ev.y, { radius: ev.radius, holdMs: -1, depth: DEPTH.floorObjects + 2 });
     if (sp) {
+      if (rootMs) sp.setData('rootMs', rootMs);
       this.roots.set(ev.id, sp);
       return;
     }
@@ -402,7 +413,9 @@ export class FxView {
     const g = this.roots.get(ev.id);
     this.roots.delete(ev.id);
     // Bẫy dựng bằng clip riêng của Dây Trói (lô 2) → trúng thì quấn clip _wrap 3 s (rootMs) lên quái.
-    const wrap = g instanceof Phaser.GameObjects.Sprite && g.anims.currentAnim?.key.includes('kit_ranger_thucvat_30') ? { clip: 'kit_ranger_thucvat_30_wrap', ms: 3000 } : undefined;
+    // Chiêu theo vũ khí (Súng/Nỏ/Pháo): clip quấn = <id chiêu>_wrap, thời gian trói lấy từ rootMs của chiêu.
+    const rootClip = g instanceof Phaser.GameObjects.Sprite ? /kit_ranger_thucvat_30\w*/.exec(g.anims.currentAnim?.key ?? '')?.[0] : undefined;
+    const wrap = rootClip ? { clip: `${rootClip}_wrap`, ms: Number(g?.getData('rootMs') ?? 3000) } : undefined;
     if (g) this.scene.tweens.add({ targets: g, alpha: 0, duration: 200, onComplete: () => g.destroy() });
     if (!ev.hit) return;
     // Trúng: dây leo quất lên quấn quanh quái (clip một lần, vẽ trên actor).
@@ -417,7 +430,7 @@ export class FxView {
   /** Lửa Nảy: vệt lửa hình cung (fireball_1_v, dải kéo giãn) từ quái vừa trúng sang quái kế tiếp. */
   bounceTrail(ev: { fromX: number; fromY: number; toX: number; toY: number; fx?: string }) {
     // Sét Chuỗi (đạn light_orb_big) có dải nảy riêng; chiêu nảy khác (Lửa Nảy) giữ vệt lửa cũ.
-    const own = ev.fx === 'light_orb_big' ? 'fx_skills.kit_mage_set_20.side' : '';
+    const own = ev.fx === 'light_orb_big' || ev.fx === 'kit_mage_set_20_scepter' ? 'fx_skills.kit_mage_set_20.side' : '';
     const key = own && this.scene.anims.exists(own) ? own : 'fx_skills.fireball_1_v.side';
     if (this.scene.anims.exists(key)) {
       const len = Math.hypot(ev.toX - ev.fromX, ev.toY - ev.fromY);
