@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🐉 Bản 3D: tinh anh Khó/Rất khó giờ rơi đồ theo bảng ⭐ nhiệm vụ như bản 2D, không còn luôn tính Dễ (Charlie, B-K-251228-252)
 - 🟠 Bật bảng rơi đồ mới: sau khi hạ boss hiện dải chấm cam đếm tới lần chắc chắn ra đồ Huyền thoại (đủ chấm thì nhấp nhẹ, giảm chuyển động thì đứng yên), cũng hiện ở bảng chọn độ khó vào phòng boss; tinh anh tính theo mức ⭐ nhiệm vụ (Charlie, K-251228-251)
 - 🎁 Đồ rơi từ quái tinh anh và boss nhiều hơn, tốt hơn theo mức ⭐ (boss lần đầu luôn có món Tím trở lên); đánh boss nhiều lần mà chưa ra đồ cam thì tới lần thứ 5/4/3 (Dễ/Vừa/Khó) chắc chắn rơi 1 món Huyền thoại hợp nghề và đúng loại vũ khí đang cầm, mỗi bé đếm riêng. Đang tắt sau cờ `lootLive`, chưa hiện dải chấm (Justin, K-251228-250)
 - 📦 Vật nhặt trên map có hình riêng, không còn thùng "chữ thập" dễ nhầm là hồi máu: chìa cửa phụ, mảnh bảng chỉ đường, cuộn bản vẽ, đĩa bản ghi, bánh răng sửa chữa, bánh xe, bó ván, lá thư, kiện hàng, ngọc năng lượng; thùng vật tư mang dáng từng vùng (gỗ lá Rừng, pha lê Mỏ, thùng phuy Đầm, đồng Thành Cổ, vàng Lâu Đài) và cờ ga cho xe hộ tống (Heather, K-251227-192)
