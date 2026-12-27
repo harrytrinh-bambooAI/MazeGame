@@ -75,7 +75,8 @@ export function isUsableNow(content: Content, view: Pick<CharacterView, 'charact
 export function isRecommended(content: Content, view: Pick<CharacterView, 'character' | 'items'>, item: Readonly<ItemRecord>): boolean {
   if (item.state !== 'OWNED' || !isUsableNow(content, view, item) || equippedIds(view.character).has(item.id)) return false;
   if (item.slot === 'shield' && shieldLocked(content, view.character, view.items)) return false;
-  const current = equippedItems(view.character, view.items).get(item.slot);
+  // Nhẫn: còn ô Nhẫn 2 trống thì món nào cũng là gợi ý (đeo thêm).
+  const current = item.slot === 'ring' && !view.character.equipment.ring2 ? undefined : equippedItems(view.character, view.items).get(item.slot);
   return !current || improvesOver(content, view.character.classId, item, current);
 }
 

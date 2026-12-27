@@ -12,9 +12,9 @@ import { KEEP_REASON_TEXT, protection } from '@/domain/autosell/autosell';
 import type { CraftResult } from '@/domain/commands/craftCommands';
 import { recipesFor, recipeStatus, WORKSHOP_FLAG, type RecipeStatus } from '@/domain/craft/craft';
 import { BAG_GROUPS, bagCounts, isRecommended, querySales, queryEquipment, queryStacks, type EquipmentFilter } from '@/domain/inventory/query';
-import { equipPowerDelta } from '@/domain/autoequip/autoequip';
-import { SetBenefits } from './setBenefits';
-import { characterStats, equipmentBonuses, equippedItems, SET_TIER_LIVE, shieldLocked } from '@/domain/items/equipment';
+import { compareEquip, equipPowerDelta } from '@/domain/autoequip/autoequip';
+import { SetBenefits, SetChip, SetTierMark } from './setBenefits';
+import { characterStats, equipmentBonuses, equippedItems, SET_TIER_LIVE, setTierOfRarity, shieldLocked, wornSlotOf, type SetStatus } from '@/domain/items/equipment';
 import { unlockedSet, unlockLevel, unlockReady } from '@/domain/character/skills';
 import { bookFits, ownsVariant, packSkills, PAGE_KEY, runeKey, runeOf, tierOf, usesVariant, variantOfSkill } from '@/domain/character/skillBooks';
 import { EQUIP_SLOTS, isQuestItem, itemName, QUEST_ITEM_REASON, sellPrice, totalStats } from '@/domain/items/items';
@@ -181,6 +181,7 @@ function ItemLine({ app, item, onPick, selected, extra }: { app: App; item: Read
         {land && extra && <span class="meta-row">{extra}</span>}
       </span>
       {!land && extra}
+      {SET_TIER_LIVE && item.setId && <span class="il-setmark"><SetTierMark app={app} tier={setTierOfRarity(app.content, item.rarity)} testid="item-set-mark" /></span>}
     </button>
   );
 }
@@ -450,7 +451,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         setPieces={best > 0 ? `⭐ ${best}/6` : ''}
         setInfo={bonuses.sets}
         onWorn={(it) => (setGroup('equipment'), pick(it.id), setFilter({ ...filter, slot: undefined }))}
-        onEmpty={(slot) => (setGroup('equipment'), pick(null), setFilter({ ...filter, slot: filter.slot === slot ? undefined : slot }))}
+        onEmpty={(slot) => (setGroup('equipment'), pick(null), setFilter({ ...filter, slot: filter.slot === (slot === 'ring2' ? 'ring' : slot) ? undefined : slot === 'ring2' ? 'ring' : slot }))}
       />
       <section class="col bag-right">
         {!showSheet && <nav class="bag-groups-row" data-testid="bag-groups">
@@ -484,6 +485,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
                     <i class="lv" aria-hidden="true" data-testid="bag-item-lv">{it.level}</i>
                     {(() => { const d = powerDelta(app, view, it); return d && <i class={`pw ${d}`} data-testid="bag-item-power" data-delta={d} aria-hidden="true">{POWER_MARK[d]}</i>; })()}
                     {it.level > c.level && <i class="lk" aria-hidden="true"><Icon atlas="icons_ui" frame="lock" size={14} /></i>}
+                    {SET_TIER_LIVE && it.setId && <span class="il-setmark tile"><SetTierMark app={app} tier={setTierOfRarity(app.content, it.rarity)} testid="item-set-mark" /></span>}
                   </button>
                 );
               })}
@@ -640,7 +642,7 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
               />}
               <select data-nav value={filter.slot ?? ''} onChange={(e) => setFilter({ ...filter, slot: ((e.target as HTMLSelectElement).value || undefined) as SlotId | undefined })}>
                 <option value="">Mọi ô</option>
-                {app.content.slots.filter((s) => s.id !== 'pet').map((s) => (
+                {app.content.slots.filter((s) => s.id !== 'pet' && s.id !== 'ring2').map((s) => (
                   <option key={s.id} value={s.id}>{s.name}</option>
                 ))}
               </select>
@@ -689,12 +691,19 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
   );
 }
 
+/** Tooltip món: trạng thái bộ của món (đang mặc mấy món); chưa mặc món nào → bộ 0/12 với nấc của món này. */
+function tipSet(app: App, view: NonNullable<ReturnType<typeof useChar>>, item: { setId: string | null; rarity: string }): SetStatus {
+  const cur = equipmentBonuses(app.content, view.character, view.items, SET_TIER_LIVE).sets.find((x) => x.setId === item.setId);
+  return cur ?? { setId: item.setId!, name: app.content.sets.get(item.setId!)?.name ?? '', pieces: 0, active: [], multiplier: 1, tiers: {}, color: setTierOfRarity(app.content, item.rarity) };
+}
+
 function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
   const view = useChar(app)!;
   const c = view.character;
   const worn = equippedItems(c, view.items);
-  const current = worn.get(item.slot);
-  const isWorn = current?.id === item.id;
+  const wslot = wornSlotOf(c, item);
+  const current = worn.get(wslot ?? item.slot);
+  const isWorn = !!wslot;
   const t = app.content.itemTemplates.get(item.templateId);
   const keep = protection(app.content, c, view.items, item);
   useEffect(() => {
@@ -729,6 +738,11 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
           </p>
         </div>
       </div>
+      {SET_TIER_LIVE && item.setId && (
+        <div class="set-tip" data-testid="set-tip">
+          <SetBenefits app={app} sets={[tipSet(app, view, item)]} />
+        </div>
+      )}
       {item.level > c.level && (
         <p class="warn">
           Bạn đang cấp {c.level}. Món này được giữ trong balo để dùng sau.
@@ -738,7 +752,7 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
       {!isWorn && current && <p class="muted small more-text">So với {itemName(app.content, current)} đang mặc.</p>}
       <div class="row wrap actions">
         {isWorn ? (
-          <button class="btn" data-nav onClick={() => void app.cmd('item.unequip', { slot: item.slot })}>Tháo ra</button>
+          <button class="btn" data-nav onClick={() => void app.cmd('item.unequip', { slot: wslot ?? item.slot })}>Tháo ra</button>
         ) : (
           <button class="btn primary" data-nav data-testid="equip" onClick={() => void app.cmd('item.equip', { itemId: item.id })}>
             Mặc vào
@@ -956,6 +970,24 @@ interface ShopStateView {
   pins: OfferRecord[];
 }
 
+/** So sánh cửa hàng, dòng Bộ: nấc/mốc TRƯỚC → SAU khi mặc món này (mũi tên xanh tăng, đỏ giảm). */
+function ShopSetLine({ app, view, offer }: { app: App; view: NonNullable<ReturnType<typeof useChar>>; offer: OfferRecord }) {
+  const cmp = compareEquip(app.content, view.character, view.items, { ...offer, id: offer.offerId } as unknown as ItemRecord, CLASS_KIT_LIVE, SET_TIER_LIVE);
+  const { before, after } = cmp.setLine ?? {};
+  if (!cmp.setLine) return null;
+  const order = app.content.setTiers.tierOrder;
+  const score = (s: SetStatus | null | undefined) => (s ? s.active.reduce((a, k) => a + 1 + order.indexOf(s.tiers?.[k] ?? order[0]!), 0) : 0);
+  const d = score(after) - score(before);
+  return (
+    <p class="set-cmp" data-testid="shop-set-cmp" data-delta={d > 0 ? 'up' : d < 0 ? 'down' : 'same'} aria-label={`Bộ ${cmp.setLine.name}`}>
+      <span aria-hidden="true">⭐</span>
+      <SetChip app={app} s={before ?? null} />
+      <b class={`arr ${d > 0 ? 'up' : d < 0 ? 'down' : ''}`} aria-hidden="true">{d > 0 ? '▲' : d < 0 ? '▼' : '→'}</b>
+      <SetChip app={app} s={after ?? null} />
+    </p>
+  );
+}
+
 function ShopTab({ app }: { app: App }) {
   const view = useChar(app)!;
   const c = view.character;
@@ -1071,6 +1103,7 @@ function ShopTab({ app }: { app: App }) {
               </div>
             </div>
             <StatsBlock app={app} item={sel} compareTo={equippedItems(c, view.items).get(sel.slot)} />
+            {SET_TIER_LIVE && sel.setId && <ShopSetLine app={app} view={view} offer={sel} />}
             <p class="price-line more-text">
               Giá <b class="gold">{fmt(sel.price)}</b> vàng
             </p>

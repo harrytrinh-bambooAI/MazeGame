@@ -3,7 +3,7 @@ import type { SlotId } from '@/content';
 import { autosellVerdict, validatePolicy } from '../autosell/autosell';
 import { useKey } from '../inventory/keys';
 import { sellInto } from '../inventory/selling';
-import { canEquip, equipResult, equippedIds } from '../items/equipment';
+import { canEquip, equipResult, equippedIds, wornSlotOf } from '../items/equipment';
 import { isQuestItem, itemName, QUEST_ITEM_REASON, rarityTier, sellPrice } from '../items/items';
 import type { AutoSellPolicy, ItemRecord } from '../records';
 import { heldItemIds } from '../trade/trade';
@@ -40,8 +40,9 @@ export const equipItem: CommandHandler<EquipCommand, EquipResult> = (view, cmd, 
   const { equipment, unequipped } = equipResult(ctx.content, view.character, item!);
   cs.patchCharacter({ equipment });
   if (item!.isNew) cs.putItem({ ...item!, isNew: false });
-  cs.emit({ type: 'item.equipped', itemId: item!.id, slot: item!.slot, unequipped });
-  return cs.ok('EQUIP', { slot: item!.slot, itemId: item!.id, unequipped });
+  const at = wornSlotOf({ equipment }, item!) ?? item!.slot; // Nhẫn có thể vào ô Nhẫn 2
+  cs.emit({ type: 'item.equipped', itemId: item!.id, slot: at, unequipped });
+  return cs.ok('EQUIP', { slot: at, itemId: item!.id, unequipped });
 };
 
 export interface UnequipCommand extends BaseCommand {

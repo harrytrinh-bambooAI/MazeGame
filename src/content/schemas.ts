@@ -25,6 +25,8 @@ export const SlotId = z.enum([
   'shield',
   'ring',
   'necklace',
+  'ring2',
+  'cloak',
   'pet',
 ]);
 export type SlotId = z.infer<typeof SlotId>;
@@ -624,17 +626,15 @@ export const EquipmentSetSchema = z.object({
 });
 export type EquipmentSetDef = z.infer<typeof EquipmentSetSchema>;
 
-/** IN-45: màu bộ + bảng mốc 2..12 theo màu (cờ SET_TIER_LIVE). Mốc 10/12 để chỗ cho pha 2 (chưa đủ ô để đạt). */
+/** SET-TIER-COLOR v1.02: 4 nấc màu (thấp → cao, hệ số 1,1–1,4); mốc 2/4/6/8/10/12 = bySet[bộ][mốc] × hệ số nấc, mốc 2 cộng thêm thưởng nấc 2–5% (cờ SET_TIER_LIVE). */
+const StatPctMap = z.record(z.string(), z.number());
 export const SetTiersSchema = z.object({
-  setColor: z.record(z.string(), z.string()),
-  colors: z.record(
-    z.string(),
-    z.object({
-      name: z.string(),
-      scale: z.number().positive(),
-      tiers: z.array(z.object({ pieces: z.number().int().min(1), effects: z.array(SetEffectSchema).min(1) })).min(1),
-    }),
-  ),
+  tierOrder: z.array(z.string()),
+  tiers: z.record(z.string(), z.object({ name: z.string(), unit: z.number(), mult: z.number().positive(), icon: z.string(), color: z.string() })),
+  pieces2: z.object({ stat: z.record(z.string(), z.string()), pctByTier: StatPctMap }),
+  bySet: z.record(z.string(), z.record(z.string(), StatPctMap)),
+  extras12: z.record(z.string(), StatPctMap),
+  display: z.object({ alwaysShowMilestones: z.array(z.number().int()), unlockedSlotsToday: z.number().int() }),
 });
 export type SetTiersDef = z.infer<typeof SetTiersSchema>;
 

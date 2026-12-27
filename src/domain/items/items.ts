@@ -38,7 +38,9 @@ export const EQUIP_SLOTS: readonly SlotId[] = [
   'weapon',
   'shield',
   'ring',
+  'ring2',
   'necklace',
+  'cloak',
 ];
 
 export const statAt = (s: { base: number; perLevel: number }, level: number) => s.base + s.perLevel * (level - 1);

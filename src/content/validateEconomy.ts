@@ -89,6 +89,7 @@ export function validateEconomy(c: EconomyInput): string[] {
   const droppable = c.itemTemplateList.filter((t) => !t.craftOnly && !t.questOnly);
   for (let lv = 1; lv <= maxLevel; lv++) {
     for (const slot of equipSlots) {
+      if (slot === 'ring2') continue; // Nhẫn 2 dùng lại mẫu Nhẫn (SET-TIER-COLOR §1.4)
       const covers = droppable.filter((t) => t.slot === slot && t.minLevel <= lv && lv <= t.maxLevel);
       if (covers.length === 0) {
         for (const r of c.rarities) errors.push(`Không có mẫu ${slot} cấp ${lv} cho độ hiếm ${r.id}`);
@@ -112,8 +113,10 @@ export function validateEconomy(c: EconomyInput): string[] {
     }
     for (const slot of s.slots) {
       const def = c.slots.find((x) => x.id === slot);
-      if (!def || (!def.inSet && slot !== 'shield')) errors.push(`Bộ ${s.id}: ô ${slot} không thuộc bộ giáp (DECISIONS)`);
+      if (!def || (!def.inSet && slot !== 'shield' && slot !== 'weapon' && slot !== 'ring2')) errors.push(`Bộ ${s.id}: ô ${slot} không thuộc bộ giáp (DECISIONS)`);
       // Quà mốc / rương "món bộ" / boss bộ vùng tìm mẫu theo tên `set_<bộ>_<ô>`.
+      // SET-TIER-COLOR §1.4: Nhẫn 2 dùng lại mẫu Nhẫn; ô tay (vũ khí/khiên) chỉ cần mẫu khi bộ đã có (chưa bắt buộc).
+      if (slot === 'ring2' || slot === 'weapon' || slot === 'shield') continue;
       const t = c.itemTemplateList.find((x) => x.id === `set_${s.id}_${slot}`);
       if (!t || t.setId !== s.id || t.slot !== slot) errors.push(`Bộ ${s.id}: thiếu mẫu set_${s.id}_${slot}`);
     }
@@ -163,7 +166,7 @@ export function validateEconomy(c: EconomyInput): string[] {
   for (const s of c.sets.values()) {
     const reg = s.regionId ? c.regionById.get(s.regionId) : undefined;
     if (!reg || reg.index < 2) continue;
-    for (const slot of s.slots) if (!crafted.has(`set_${s.id}_${slot}`)) errors.push(`Bộ vùng ${s.id}: chưa có công thức cho ô ${slot}`);
+    for (const slot of s.slots.filter((x) => x !== 'ring2' && x !== 'weapon' && x !== 'shield')) if (!crafted.has(`set_${s.id}_${slot}`)) errors.push(`Bộ vùng ${s.id}: chưa có công thức cho ô ${slot}`);
     const weapons = [...c.recipes.values()].filter((r) => 'byClass' in r.output && Object.values(r.output.byClass).some((tid) => templates.get(tid)?.weaponType) && r.level === reg.levelRange?.[1]);
     if (weapons.length === 0) errors.push(`Vùng ${reg.id}: chưa có công thức vũ khí cấp ${reg.levelRange?.[1]}`);
   }

@@ -1,91 +1,153 @@
-// IN-45 pha 1: màu bộ + mốc 2..8 theo màu (cờ setTier). Cờ tắt = đường cũ y hệt.
+// SET-TIER-COLOR v1.00: nấc theo MÀU (màu thấp nhất trong k món tốt nhất), mốc 2 = 2/3/4/5%, luôn đủ 6 mốc. Cờ tắt = đường cũ y hệt.
 import { describe, expect, it } from 'vitest';
 import { getContent } from '@/content';
 import type { CharacterRecord, ItemRecord } from '../records';
 import { characterPower } from '../character/power';
-import { equipmentBonuses } from './equipment';
+import { equipmentBonuses, setBonusTable } from './equipment';
 import { craftItemSpec, getTemplate, makeItemRecord } from './items';
 
 const content = getContent();
 let seq = 0;
-const make = (templateId: string): ItemRecord =>
-  makeItemRecord(craftItemSpec(content, { template: getTemplate(content, templateId), level: 10, rarity: 'common', forClass: 'guardian', variant: 'defense' }), {
+const make = (templateId: string, rarity: string): ItemRecord =>
+  makeItemRecord(craftItemSpec(content, { template: getTemplate(content, templateId), level: 10, rarity: rarity as never, forClass: 'guardian', variant: 'defense' }), {
     id: `it${++seq}`,
     charId: 'c1',
     source: 'DROP',
     now: seq,
   });
-const SLOTS = ['helmet', 'armor', 'belt', 'pants', 'gloves', 'boots', 'necklace', 'ring'] as const;
-const kit = (setId: string) => {
-  const list = SLOTS.map((s) => make(`set_${setId}_${s}`));
-  const items = new Map(list.map((i) => [i.id, i]));
-  const wear = (n: number): Pick<CharacterRecord, 'equipment'> => ({ equipment: Object.fromEntries(list.slice(0, n).map((i) => [i.slot, i.id])) });
-  return { items, wear };
+const SLOTS = ['helmet', 'armor', 'belt', 'pants', 'gloves', 'boots', 'necklace', 'ring', 'ring2', 'cloak', 'weapon', 'shield'] as const;
+const MAXN = SLOTS.length;
+/** Mẫu của bộ cho từng ô: Nhẫn 2 dùng mẫu Nhẫn; ô tay = vũ khí 1 tay của bộ + khiên của bộ (12 món = 10 ô đồ + 1 tay + khiên). */
+const tpl = (setId: string, slot: string): string => {
+  if (slot === 'ring2') return `set_${setId}_ring`;
+  if (slot === 'shield') return `set_${setId}_shield`;
+  if (slot === 'weapon') return [...content.itemTemplates.values()].find((t) => t.setId === setId && t.slot === 'weapon' && content.weaponTypes.get(t.weaponType!)?.hands === 1)!.id;
+  return `set_${setId}_${slot}`;
 };
-const COLORS: [string, string, number][] = [
-  ['forest_moss', 'uncommon', 1.1],
-  ['swamp_mist', 'rare', 1.2],
-  ['citadel_gear', 'legendary', 1.3],
-];
+/** rarities[i] = độ hiếm món ô i (theo SLOTS); số món mặc = rarities.length. */
+const kit = (setId: string, rarities: string[]) => {
+  const list = rarities.map((r, i) => make(tpl(setId, SLOTS[i]!), r));
+  return { items: new Map(list.map((i) => [i.id, i])), equipment: Object.fromEntries(list.map((it, i) => [SLOTS[i], it.id])) as CharacterRecord['equipment'] };
+};
+const bonus = (setId: string, r: string[]) => {
+  const g = kit(setId, r);
+  return { ...equipmentBonuses(content, { equipment: g.equipment }, g.items, true), g };
+};
 
-describe('IN-45 · mốc bộ theo màu (cờ bật)', () => {
-  for (const [setId, color, scale] of COLORS) {
-    it(`${setId}: màu ${color}, hệ số ${scale}, mốc 2/4/6/8 đạt theo số ô`, () => {
-      const { items, wear } = kit(setId);
-      for (const [n, active] of [[1, []], [2, [2]], [3, [2]], [4, [2, 4]], [6, [2, 4, 6]], [7, [2, 4, 6]], [8, [2, 4, 6, 8]]] as [number, number[]][]) {
-        const s = equipmentBonuses(content, wear(n), items, true).sets[0]!;
-        expect(s.pieces).toBe(n);
-        expect(s.color).toBe(color);
-        expect(s.multiplier).toBe(scale);
-        expect(s.active).toEqual(active);
-        expect(s.next).toBe([2, 4, 6, 8].find((p) => p > n) ?? null);
-      }
-    });
-  }
-
-  it('bonus mốc 2 xanh = HP +8% × 1,1; mốc 8 cam có Giảm hồi chiêu 6% × 1,3', () => {
-    const g = kit('forest_moss');
-    const hp = equipmentBonuses(content, g.wear(2), g.items, true).mods.find((m) => m.source === 'set:forest_moss:2');
-    expect(hp).toMatchObject({ stat: 'hp', kind: 'pct' });
-    expect(hp!.value).toBeCloseTo(0.088, 6);
-    const o = kit('citadel_gear');
-    expect(equipmentBonuses(content, o.wear(8), o.items, true).extras.cdr).toBeCloseTo((0.04 + 0.06) * 1.3 + 0, 6);
+describe('SET-TIER-COLOR · nấc theo màu (§1.2)', () => {
+  it('ví dụ Mia 👑👑★★⬢⬢: mốc 2 = 👑 +5% Tấn công, mốc 4 = ★, mốc 6 = ⬢', () => {
+    const b = bonus('citadel_gear', ['mythic', 'mythic', 'legendary', 'legendary', 'rare', 'rare']);
+    const s = b.sets[0]!;
+    expect(s.tiers).toEqual({ 2: 'mythic', 4: 'legendary', 6: 'rare' });
+    expect(s.active).toEqual([2, 4, 6]);
+    expect(s.color).toBe('rare'); // mốc cao nhất đang bật
+    const m2 = b.mods.find((m) => m.source === 'set:citadel_gear:2')!;
+    expect(m2).toMatchObject({ stat: 'atk', kind: 'pct' });
+    expect(m2.value).toBeCloseTo(0.08 * 1.4 + 0.05, 9); // Tấn công 8% × 1,4 + thưởng nấc Huyền thoại 5%
+    expect(b.mods.find((m) => m.source === 'set:citadel_gear:4')!.value).toBeCloseTo(0.1 * 1.3, 9); // Phòng thủ 10% × 1,3 (Hoàng kim)
+    expect(b.mods.filter((m) => m.source === 'set:citadel_gear:6').map((m) => m.value.toFixed(3)).sort()).toEqual(['0.048', '0.144']); // atk 12%, speed 4% × 1,2 (Tím)
   });
 
-  it('bộ nghề (tím) giữ hiệu ứng đặc biệt mốc 6', () => {
-    const g = kit('dawn_guard');
-    const b = equipmentBonuses(content, g.wear(6), g.items, true);
-    expect(b.sets[0]!.color).toBe('rare');
-    expect(b.specials.map((s) => s.id)).toEqual(['periodic_shield']);
+  it('đổi 1 món Tím → Hoàng kim: mốc 6 lên ★', () => {
+    const s = bonus('citadel_gear', ['mythic', 'mythic', 'legendary', 'legendary', 'legendary', 'rare']).sets[0]!;
+    expect(s.tiers![6]).toBe('rare');
+    expect(bonus('citadel_gear', ['mythic', 'mythic', 'legendary', 'legendary', 'legendary', 'legendary']).sets[0]!.tiers![6]).toBe('legendary');
   });
 
-  it('mốc 10/12 có trong dữ liệu nhưng chưa đạt được (pha 2): bộ 8 ô không có mốc kế sau 8', () => {
-    for (const [setId] of COLORS) {
-      expect(content.setTiers.colors[content.setTiers.setColor[setId]!]!.tiers.map((t) => t.pieces)).toEqual([2, 4, 6, 8, 10, 12]);
-      const g = kit(setId);
-      expect(equipmentBonuses(content, g.wear(8), g.items, true).sets[0]!.next).toBeNull();
+  it('thứ tự mặc không đổi kết quả; 7 món: mốc 8 không bật; món Thường tính nấc Xanh', () => {
+    const s = bonus('citadel_gear', ['rare', 'mythic', 'common', 'legendary', 'mythic', 'rare', 'legendary']).sets[0]!;
+    expect(s.tiers).toEqual({ 2: 'mythic', 4: 'legendary', 6: 'rare' });
+    expect(s.active).toEqual([2, 4, 6]);
+    expect(bonus('citadel_gear', ['common', 'common']).sets[0]!.tiers).toEqual({ 2: 'uncommon' });
+  });
+
+  it('8 món Xanh: mọi mốc nấc Xanh, mốc 2 = +2%, mốc kế sau 8 là 10 (bộ có 12 ô)', () => {
+    const b = bonus('forest_moss', Array(8).fill('uncommon'));
+    const s = b.sets[0]!;
+    expect(s.active).toEqual([2, 4, 6, 8]);
+    expect(Object.values(s.tiers!).every((t) => t === 'uncommon')).toBe(true);
+    expect(b.mods.find((m) => m.source === 'set:forest_moss:2')!.value).toBeCloseTo(0.06 * 1.1 + 0.02, 9); // HP 6% × 1,1 + thưởng nấc Xanh 2%
+    expect(s.next).toBe(10);
+  });
+
+  it('mốc 8 theo từng bộ × hệ số nấc: Bánh Răng Huyền thoại = Tấn công +7,0%, Phòng thủ +4,2%', () => {
+    const b = bonus('citadel_gear', Array(8).fill('mythic'));
+    const at = (st: string) => b.mods.find((m) => m.source === 'set:citadel_gear:8' && m.stat === st)!.value;
+    expect(at('atk')).toBeCloseTo(0.07, 9);
+    expect(at('def')).toBeCloseTo(0.042, 9);
+  });
+
+  it('bộ nghề giữ hiệu ứng đặc biệt mốc 6, không phụ thuộc nấc', () => {
+    expect(bonus('dawn_guard', Array(6).fill('rare')).specials.map((s) => s.id)).toEqual(['periodic_shield']);
+  });
+});
+
+describe('SET-TIER-COLOR · bảng luôn đủ 6 mốc (§2)', () => {
+  it('setBonusTable: mọi bộ có 6 mốc 2/4/6/8/10/12; mốc nào quá số ô của bộ đánh needSlot', () => {
+    for (const set of content.sets.values()) {
+      if (!content.setTiers.pieces2.stat[set.id]) continue;
+      const t = setBonusTable(content, set, true);
+      expect(t.bonuses.map((b) => b.pieces)).toEqual([2, 4, 6, 8, 10, 12]);
+      expect(t.bonuses.filter((b) => b.needSlot).map((b) => b.pieces)).toEqual(set.slots.length >= 12 ? [] : [10, 12].filter((k) => k > set.slots.length));
     }
   });
 
-  it('Chiến lực 8 ô: bật cờ không thấp hơn tắt cờ', () => {
-    for (const [setId] of COLORS) {
-      const g = kit(setId);
-      const ch = { classId: 'guardian' as const, level: 10, equipment: g.wear(8).equipment };
+  it('mốc 12 phụ theo nấc: Xanh không có, Tím −4% chi phí chiêu, Huyền thoại −10% + hồi mana 1', () => {
+    const set = content.sets.get('starlight')!;
+    const eff = (tier: string) => setBonusTable(content, set, true, { 12: tier }).bonuses.find((b) => b.pieces === 12)!.effects as { stat: string; value: number }[];
+    expect(eff('uncommon').some((e) => e.stat === 'manaRegen')).toBe(false);
+    expect(eff('rare').filter((e) => e.stat === 'skillCost').map((e) => e.value)).toContain(-0.04);
+    expect(eff('mythic').find((e) => e.stat === 'manaRegen')!.value).toBe(1);
+  });
+
+  it('cờ tắt: bảng sets.json cũ (2/4/6), không nấc, hệ số theo độ hiếm trung bình', () => {
+    const g = kit('forest_moss', Array(8).fill('common'));
+    const s = equipmentBonuses(content, { equipment: g.equipment }, g.items).sets[0]!;
+    expect(s.active).toEqual([2, 4, 6]);
+    expect(s.color).toBeUndefined();
+    expect(s.tiers).toBeUndefined();
+    expect(s.multiplier).toBeCloseTo(1.0, 6);
+    expect(setBonusTable(content, content.sets.get('forest_moss')!, false).tiered).toBe(false);
+  });
+
+  it('Chiến lực 8 ô Xanh Hộ vệ cấp 10: bật cờ ≥ tắt cờ, mọi bộ', () => {
+    for (const set of content.sets.values()) {
+      const g = kit(set.id, Array(8).fill('uncommon'));
+      const ch = { classId: 'guardian' as const, level: 10, equipment: g.equipment };
       const on = characterPower(content, { ...ch, setTier: true }, g.items);
       const off = characterPower(content, ch, g.items);
-      expect(on).toBeGreaterThanOrEqual(off);
-      console.log(`[IN-45] ${setId} 8 ô Hộ vệ cấp 10: Chiến lực tắt ${off} → bật ${on}`);
+      expect(on, set.id).toBeGreaterThanOrEqual(off);
     }
   });
 });
 
-describe('IN-45 · cờ tắt = như cũ', () => {
-  it('cờ tắt: mốc 2/4/6 từ sets.json, không màu, hệ số theo độ hiếm trung bình', () => {
-    const g = kit('forest_moss');
-    const s = equipmentBonuses(content, g.wear(8), g.items).sets[0]!;
-    expect(s.active).toEqual([2, 4, 6]);
-    expect(s.color).toBeUndefined();
-    expect(s.next).toBeUndefined();
-    expect(s.multiplier).toBeCloseTo(1.0, 6); // common
+describe('SET-TIER-COLOR v1.02 · không chỉ số nào lùi so với luật cũ (cùng màu)', () => {
+  const TIERS = ['uncommon', 'rare', 'legendary', 'mythic'];
+  /** Cộng dồn mọi chỉ số bộ (mods nguồn set:* theo chỉ số/loại + extras). */
+  const totals = (b: ReturnType<typeof equipmentBonuses>) => {
+    const m: Record<string, number> = {};
+    for (const x of b.mods) if (x.source.startsWith('set:')) m[`${x.stat}|${x.kind}`] = (m[`${x.stat}|${x.kind}`] ?? 0) + x.value;
+    for (const [k, v] of Object.entries(b.extras)) m[`extra:${k}`] = v;
+    return m;
+  };
+  it('8 bộ × 4 nấc × mọi số món 2..12: mọi chỉ số bật cờ ≥ tắt cờ (hơn cũ đúng phần mốc mới + thưởng nấc)', () => {
+    let cells = 0;
+    for (const set of content.sets.values()) {
+      for (const tier of TIERS) {
+        for (let n = 2; n <= MAXN; n++) {
+          const g = kit(set.id, Array(n).fill(tier));
+          const on = totals(equipmentBonuses(content, { equipment: g.equipment }, g.items, true));
+          const off = totals(equipmentBonuses(content, { equipment: g.equipment }, g.items, false));
+          // luật cũ của sets.json chỉ có mốc 2/4/6: chỉ so chỉ số có ở bản cũ (sau mốc 6 bản mới còn hơn)
+          for (const [k, v] of Object.entries(off)) {
+            if (k.startsWith('extra:') && k !== 'extra:cdr' && k !== 'extra:rangedDamage' && k !== 'extra:skillCost') continue;
+            if (k === 'extra:skillCost') expect(on[k] ?? 0, `${set.id} ${tier} ${n} món ${k}`).toBeLessThanOrEqual(v + 1e-9); // âm = rẻ hơn = tốt hơn
+            else expect(on[k] ?? 0, `${set.id} ${tier} ${n} món ${k}`).toBeGreaterThanOrEqual(v - 1e-9);
+          }
+          cells++;
+        }
+      }
+    }
+    expect(cells).toBe(8 * 4 * 11);
   });
 });

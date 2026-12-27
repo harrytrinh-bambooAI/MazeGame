@@ -274,7 +274,7 @@ export function buildContent(raw: RawContent): Content {
   const itemTemplates = byId(itemTemplateList, 'items');
   const itemization = parse('itemization', ItemizationSchema, raw.itemization);
   const sets = byId(parse('sets', z.array(EquipmentSetSchema), raw.sets), 'sets');
-  const setTiers = parse('setTiers', SetTiersSchema, raw.setTiers ?? { setColor: {}, colors: {} });
+  const setTiers = parse('setTiers', SetTiersSchema, raw.setTiers ?? { tierOrder: [], tiers: {}, pieces2: { stat: {}, pctByTier: {} }, bySet: {}, extras12: {}, display: { alwaysShowMilestones: [], unlockedSlotsToday: 0 } });
   const materials = byId(parse('materials', z.array(MaterialSchema), raw.materials), 'materials');
   const consumables = byId(parse('consumables', z.array(ConsumableSchema), raw.consumables), 'consumables');
   const loot = parse('loot', LootSchema, raw.loot);

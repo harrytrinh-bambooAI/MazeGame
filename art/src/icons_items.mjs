@@ -11,6 +11,7 @@ import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, ngon, sta
 import { addCollectibleIcons } from './collectibles.mjs';
 import { addRegionSetIcons } from './set_regions.mjs';
 import { addClassSetIcons, addRegionSetRings, addCloakIcons } from './set_class.mjs';
+import { addSetWeaponIcons } from './set_weapons.mjs';
 
 const ATLAS = 'icons_items';
 const OUT = `icons/${ATLAS}`;
@@ -440,6 +441,8 @@ addClassSetIcons(put, icon, { cel });
 addRegionSetRings(put, icon, { cel });
 // ÁO CHOÀNG: `cloak` (chung) + set_<setId>_cloak cho 8 bộ — chờ ô/mẫu món của Dev để nối
 addCloakIcons(put, icon, { cel });
+// VŨ KHÍ + KHIÊN của 8 bộ — set_<setId>_<loại>, vẽ trong set_weapons.mjs (K-251227-211)
+addSetWeaponIcons(put, icon, { cel, symbol });
 
 cleanDir(OUT);
 for (const [n, svg] of Object.entries(files)) writeArt(`${OUT}/${n}.svg`, svg);

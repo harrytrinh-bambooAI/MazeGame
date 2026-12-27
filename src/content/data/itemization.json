@@ -11,6 +11,8 @@
     "boots": [{ "stat": "def", "base": 1, "perLevel": 0.3 }, { "stat": "hp", "base": 6, "perLevel": 1.5 }],
     "shield": [{ "stat": "def", "base": 3, "perLevel": 0.8 }, { "stat": "hp", "base": 6, "perLevel": 1.5 }],
     "ring": [{ "stat": "mana", "base": 4, "perLevel": 1.5 }, { "stat": "atk", "base": 0.5, "perLevel": 0.2 }],
+    "ring2": [{ "stat": "mana", "base": 4, "perLevel": 1.5 }, { "stat": "atk", "base": 0.5, "perLevel": 0.2 }],
+    "cloak": [{ "stat": "hp", "base": 8, "perLevel": 2.2 }, { "stat": "mana", "base": 4, "perLevel": 1.5 }],
     "necklace": [{ "stat": "hp", "base": 6, "perLevel": 1.8 }, { "stat": "mana", "base": 4, "perLevel": 1.5 }]
   },
   "weaponStats": {
@@ -42,6 +44,8 @@
     "weapon": ["atk", "cdr", "mana", "manaRegen", "speed"],
     "shield": ["def", "hp", "mana", "cdr"],
     "ring": ["mana", "atk", "manaRegen", "cdr", "hp"],
+    "ring2": ["mana", "atk", "manaRegen", "cdr", "hp"],
+    "cloak": ["hp", "mana", "def", "manaRegen", "cdr"],
     "necklace": ["hp", "mana", "manaRegen", "def", "atk"]
   },
   "classStats": {
@@ -59,7 +63,7 @@
   "price": {
     "base": 40,
     "perLevel": 14,
-    "slotFactor": { "helmet": 1, "armor": 1.15, "belt": 0.9, "pants": 1, "gloves": 0.95, "boots": 0.95, "weapon": 1.2, "shield": 1, "ring": 1.05, "necklace": 1.05 },
+    "slotFactor": { "helmet": 1, "armor": 1.15, "belt": 0.9, "pants": 1, "gloves": 0.95, "boots": 0.95, "weapon": 1.2, "shield": 1, "ring": 1.05, "ring2": 1.05, "cloak": 0.9, "necklace": 1.05 },
     "setMultiplier": 1.15,
     "sellRate": 0.2,
     "craftFeeRate": 0.25
