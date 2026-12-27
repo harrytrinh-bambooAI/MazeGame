@@ -228,6 +228,8 @@ export class App {
   private runStart = 0;
   /** Ván chơi chung (LAN) đang diễn ra; null = chơi một mình. MazeScene đọc để chọn chế độ host/client. */
   party: PartyContext | null = null;
+  /** Cẩm nang đi map: ảnh chụp số liệu thật của world, MazeScene dựng mỗi lần tạm dừng (UI chỉ đọc). */
+  mapGuide: import('@/domain/mapGuide').MapGuide | null = null;
   /** Gỡ nghe vòng đời trang (ẩn/đóng băng) của ván chơi chung. */
   private partyLife: (() => void) | null = null;
   /** Ván chung vừa xong, phòng còn: phiên giữ lại cho sảnh (bé về sảnh cùng bản đồ, vào ván kế). Hết `LOBBY_KEEP_MS` không ai nhận thì rời phòng. */

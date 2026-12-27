@@ -28,6 +28,7 @@ import { onTouchDetected, touchActive, windowAdvice } from '@/app/touch';
 import { hintText } from '@/domain/input/controlHint';
 import { useControlMode, useKeyboardNav, usePhoneLand, useStore } from './hooks';
 import { Journeys } from './journeys';
+import { MapGuideOverlay } from './mapGuide';
 import { mapBadge, playingRegion } from './mapBadge';
 import { PACK_REVEAL_VARIANT, revealSteps } from '@/domain/character/packReveal';
 
@@ -625,8 +626,10 @@ function Pause({ app }: { app: App }) {
   const inBoss = levelId.startsWith('boss:');
   const storyRun = /\|s=/.test(levelId); // HOTFIX 0.7.7: "Chơi tiếp" chỉ cho màn cốt truyện; mê cung tự do ghi "Tiếp tục"
   const curRegion = playingRegion(app.content, levelId);
+  const [guide, setGuide] = useState(false);
   return (
     <div class="overlay center dim" ref={ref}>
+      {guide && <MapGuideOverlay app={app} onClose={() => setGuide(false)} />}
       <div class="panel pause-panel">
         <CloseX onClose={resume} label={storyRun ? 'Chơi tiếp' : 'Tiếp tục'} />
         <div class="eyebrow">Tạm dừng · {app.character?.name}{curRegion ? <span data-testid="pause-map"> · {mapBadge(curRegion)}</span> : null}</div>
@@ -652,6 +655,7 @@ function Pause({ app }: { app: App }) {
         <InstallButton />
         </div>
         <div class="pause-extra">
+          <button class="btn ghost" data-nav data-testid="pause-guide" aria-label="Cẩm nang" onClick={() => setGuide(true)}>❓📖</button>
           <ReloadButton app={app} testId="reload-pause" />
           {levelId !== 'village' && (
             <button class={`btn ${rest ? 'primary pause-rest' : 'ghost'}`} data-nav data-testid={rest ? 'pause-rest-village' : 'pause-home'} aria-label="Về căn cứ" onClick={() => void app.restGoVillage()}>

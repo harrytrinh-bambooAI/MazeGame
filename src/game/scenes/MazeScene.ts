@@ -1,4 +1,5 @@
 // Scene chơi một màn: chạy mô phỏng bước cố định, đồng bộ hình ảnh, chuyển sự kiện sang App (thưởng, lưu).
+import { buildMapGuide } from '../mapGuide';
 import Phaser from 'phaser';
 import type { App, AppEvents } from '@/app/App';
 import type { NudgeData, NudgeSnap } from '@/app/voiceNudge';
@@ -336,6 +337,7 @@ export class MazeScene extends Phaser.Scene {
       app.bus.on('pause', () => {
         app.logs.log.event('ui.pause', { on: 1 }, this.world.time);
         this.paused = true;
+        app.mapGuide = buildMapGuide(this.world, content);
         this.feel?.release();
         this.input2.clear();
         clearCartLane();

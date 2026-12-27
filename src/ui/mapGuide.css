@@ -1,0 +1,31 @@
+/* Cẩm nang đi map: gọn, không cuộn dọc ở 667×375 và 932×430; tôn trọng --sa-*; giảm chuyển động không có hoạt họa riêng. */
+.mg-overlay { padding: var(--sa-top, 0px) var(--sa-right, 0px) var(--sa-bottom, 0px) var(--sa-left, 0px); z-index: 2500 }
+.mg-panel { width: min(640px, 96vw); max-height: calc(100dvh - var(--sa-top, 0px) - var(--sa-bottom, 0px) - 8px); padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; overflow: hidden }
+.mg-tabs { display: flex; gap: 8px; margin-right: 56px }
+.mg-tabs .btn { min-height: 44px; min-width: 96px; padding: 4px 14px }
+.mg-map h3 { margin: 0 0 4px; font-size: 22px }
+.mg-sub { opacity: .85; font-size: 15px; margin: 2px 0 }
+.mg-stats, .mg-nums { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 17px; margin: 6px 0 }
+.mg-stats b, .mg-nums b { font-size: 19px }
+.mg-goal { font-size: 16px; margin: 4px 0 }
+.mg-foes { display: flex; flex-direction: column; gap: 6px; min-height: 0 }
+.mg-thumbs { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; padding-bottom: 2px }
+.mg-thumb { position: relative; flex: 0 0 auto; min-width: 52px; min-height: 52px; padding: 2px; display: grid; place-items: center }
+.mg-thumb.sel { outline: 3px solid #ffd23f }
+.mg-thumb.elite { box-shadow: inset 0 0 0 2px #c58bff }
+.mg-thumb.boss { box-shadow: inset 0 0 0 2px #ff6b6b }
+.mg-n { position: absolute; right: 2px; bottom: 0; font-size: 12px; font-weight: 800 }
+.mg-detail { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: start }
+.mg-id { display: flex; align-items: center; gap: 8px; grid-column: 1 }
+.mg-name { font-size: 19px; font-weight: 800 }
+.mg-tags { display: flex; gap: 8px; font-size: 14px; flex-wrap: wrap }
+.mg-nums { grid-column: 2; margin: 0 }
+.mg-text { grid-column: 1 / -1; font-size: 14px; display: grid; gap: 2px }
+.mg-tip { color: #ffd23f }
+.mg-empty { padding: 20px; text-align: center; font-size: 18px }
+@media (max-height: 440px) {
+  .mg-panel { padding: 6px 12px; gap: 4px }
+  .mg-map h3 { font-size: 19px }
+  .mg-stats, .mg-nums { font-size: 15px; margin: 2px 0 }
+  .mg-text { font-size: 13px }
+}
