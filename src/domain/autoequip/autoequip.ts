@@ -12,10 +12,10 @@ type Char = Pick<CharacterRecord, 'id' | 'level' | 'classId' | 'equipment'> & Pa
  * Trong các món `newIds` (đúng thứ tự nhận), chọn các món nên tự mặc: mỗi vòng mặc món làm Chiến lực tăng NHIỀU NHẤT (IN-12);
  * ô trống thì mặc món có Chiến lực không giảm. `classKit` (cờ nghề mới) tính Chiến lực theo bảng mới. Mô phỏng trang bị sau từng món nên hai món cùng ô vẫn đúng. Công tắc tắt → rỗng.
  */
-export function pickAutoEquips(content: Content, character: Char, items: ItemLookup, newIds: readonly string[], enabled: boolean, classKit = false): string[] {
+export function pickAutoEquips(content: Content, character: Char, items: ItemLookup, newIds: readonly string[], enabled: boolean, classKit = false, setTier = false): string[] {
   if (!enabled) return [];
   let cur: Char = character;
-  const rawPower = (c: Char) => rawPowerOfStats(characterStats(content, { ...c, classKit }, items), classKit); // classKit: chỉ số nghề mới + Phòng thủ ×1 (Q3)
+  const rawPower = (c: Char) => rawPowerOfStats(characterStats(content, { ...c, classKit, setTier }, items), classKit); // classKit: chỉ số nghề mới + Phòng thủ ×1 (Q3)
   const out: string[] = [];
   const left = [...newIds];
   for (;;) {
@@ -63,19 +63,19 @@ const STAT_KEYS: readonly StatId[] = ['hp', 'mana', 'atk', 'def', 'speed'];
  * khi `item` KHÔNG nằm trong `items` thì bỏ qua kiểm sở hữu (chỉ xét nghề / cấp / khiên). Vẫn tính đủ cả khi canEquip=false (để hiện bảng, kèm lý do).
  * `classKit` như `pickAutoEquips`.
  */
-export function compareEquip(content: Content, character: Char, items: ItemLookup, item: Readonly<ItemRecord>, classKit = false): EquipCompare {
+export function compareEquip(content: Content, character: Char, items: ItemLookup, item: Readonly<ItemRecord>, classKit = false, setTier = false): EquipCompare {
   // Món chưa có trong `items` (cửa hàng): dùng bản tạm coi như đang sở hữu để equippedItems (chỉ nhận OWNED) tính được chỉ số.
   const owned = items.get(item.id) ?? { ...item, charId: character.id, state: 'OWNED' as const };
   const lookup: ItemLookup = { get: (id) => (id === item.id ? owned : items.get(id)) };
   const reason = character.equipment[item.slot] === item.id ? null : canEquip(content, character, lookup, owned);
   const after = { ...character, equipment: equipResult(content, character, item).equipment };
-  const sb = characterStats(content, { ...character, classKit }, lookup);
-  const sa = characterStats(content, { ...after, classKit }, lookup);
+  const sb = characterStats(content, { ...character, classKit, setTier }, lookup);
+  const sa = characterStats(content, { ...after, classKit, setTier }, lookup);
   const rawDelta = rawPowerOfStats(sa, classKit) - rawPowerOfStats(sb, classKit);
   const power = { before: powerOfStats(sb, classKit), after: powerOfStats(sa, classKit), rawDelta, delta: 0 };
   power.delta = power.after - power.before;
 
-  const setsOf = (c: Char) => new Map(equipmentBonuses(content, c, lookup).sets.map((x) => [x.setId, x]));
+  const setsOf = (c: Char) => new Map(equipmentBonuses(content, c, lookup, setTier).sets.map((x) => [x.setId, x]));
   const setB = setsOf(character);
   const setA = setsOf(after);
   const setsBroken: CompareSet[] = [];
@@ -113,9 +113,9 @@ export function compareEquip(content: Content, character: Char, items: ItemLooku
  * So TỔNG Chiến lực (chưa làm tròn, gồm đồ + nghề + cấp + hiệu ứng bộ) nếu mặc `item` thay món đang mặc ('up' tăng / 'same' bằng nhau sai số 1e-9 / 'down' giảm).
  * Món đã đang mặc → 'same'. Món không mặc được (sai nghề / cấp / khiên khoá / không tồn tại) → null (không hiện mũi tên). `classKit` như `pickAutoEquips`. Dùng `compareEquip`.
  */
-export function equipPowerDelta(content: Content, character: Char, items: ItemLookup, item: Readonly<ItemRecord>, classKit = false): 'up' | 'same' | 'down' | null {
+export function equipPowerDelta(content: Content, character: Char, items: ItemLookup, item: Readonly<ItemRecord>, classKit = false, setTier = false): 'up' | 'same' | 'down' | null {
   if (character.equipment[item.slot] === item.id) return 'same';
-  const c = compareEquip(content, character, items, item, classKit);
+  const c = compareEquip(content, character, items, item, classKit, setTier);
   if (!c.canEquip) return null;
   const d = c.power.rawDelta;
   return d > EPS ? 'up' : d < -EPS ? 'down' : 'same';

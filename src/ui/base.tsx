@@ -13,7 +13,7 @@ import { recipesFor, recipeStatus, WORKSHOP_FLAG, type RecipeStatus } from '@/do
 import { BAG_GROUPS, bagCounts, isRecommended, querySales, queryEquipment, queryStacks, type EquipmentFilter } from '@/domain/inventory/query';
 import { equipPowerDelta } from '@/domain/autoequip/autoequip';
 import { SetBenefits } from './setBenefits';
-import { characterStats, equipmentBonuses, equippedItems, shieldLocked } from '@/domain/items/equipment';
+import { characterStats, equipmentBonuses, equippedItems, SET_TIER_LIVE, shieldLocked } from '@/domain/items/equipment';
 import { unlockedSet, unlockLevel, unlockReady } from '@/domain/character/skills';
 import { bookFits, ownsVariant, packSkills, PAGE_KEY, runeKey, runeOf, tierOf, usesVariant, variantOfSkill } from '@/domain/character/skillBooks';
 import { EQUIP_SLOTS, isQuestItem, itemName, QUEST_ITEM_REASON, sellPrice, totalStats } from '@/domain/items/items';
@@ -208,7 +208,7 @@ function StatsBlock({ app, item, compareTo }: { app: App; item: { stats: readonl
 type PowerDelta = 'up' | 'same' | 'down';
 const POWER_MARK: Record<PowerDelta, string> = { up: '↑', same: '=', down: '↓' };
 function powerDelta(app: App, view: NonNullable<ReturnType<typeof useChar>>, it: Readonly<ItemRecord>): PowerDelta | undefined {
-  return equipPowerDelta(app.content, view.character, view.items, it, CLASS_KIT_LIVE) ?? undefined;
+  return equipPowerDelta(app.content, view.character, view.items, it, CLASS_KIT_LIVE, SET_TIER_LIVE) ?? undefined;
 }
 
 /** 🧥 Mặc đồ tốt nhất ngay trong Balo (EQ-AUTO-03). Công tắc Tự mặc đồ nằm ở Cài đặt (IN-12). */
@@ -286,8 +286,8 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
   const wide = useMedia860();
   const counts = bagCounts(view);
   const worn = equippedItems(c, view.items);
-  const stats = characterStats(app.content, { ...c, classKit: CLASS_KIT_LIVE }, view.items);
-  const bonuses = equipmentBonuses(app.content, c, view.items);
+  const stats = characterStats(app.content, { ...c, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, view.items);
+  const bonuses = equipmentBonuses(app.content, c, view.items, SET_TIER_LIVE);
   const page = useMemo(
     () =>
       group === 'equipment' || group === 'favorite'
@@ -423,8 +423,8 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
   const land = usePhoneLand();
   const counts = bagCounts(view);
   const worn = equippedItems(c, view.items);
-  const stats = characterStats(app.content, { ...c, classKit: CLASS_KIT_LIVE }, view.items);
-  const bonuses = equipmentBonuses(app.content, c, view.items);
+  const stats = characterStats(app.content, { ...c, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, view.items);
+  const bonuses = equipmentBonuses(app.content, c, view.items, SET_TIER_LIVE);
   const kit = CLASS_KIT_LIVE ? kitCombat(app.content, c.classId, c.level) : null;
   const page = useMemo(
     () =>

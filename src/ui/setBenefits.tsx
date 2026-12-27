@@ -1,6 +1,7 @@
 // IN-25: lợi ích từng mốc bộ (2/4/6…): icon thông số + số, mốc đã bật sáng, chưa bật mờ. Dữ liệu từ sets.json + SetStatus.
 import type { App } from '@/app/App';
-import type { SetStatus } from '@/domain/items/equipment';
+import type { RarityId } from '@/content';
+import { SET_TIER_LIVE, setBonusTable, type SetStatus } from '@/domain/items/equipment';
 import './setBenefits.css';
 
 const STAT_ICON: Record<string, string> = { hp: '❤️', mana: '💧', atk: '⚔️', def: '🛡️', speed: '👟' };
@@ -21,11 +22,16 @@ export function SetBenefits({ app, sets }: { app: App; sets: SetStatus[] }) {
       {list.map((s) => {
         const def = app.content.sets.get(s.setId);
         if (!def) return null;
-        const total = def.bonuses.reduce((m, b) => Math.max(m, b.pieces), 0);
+        const table = setBonusTable(app.content, def, SET_TIER_LIVE);
+        const total = table.bonuses.reduce((m, b) => Math.max(m, b.pieces), 0);
+        const rar = table.color ? app.content.rarityById.get(table.color as RarityId) : undefined;
         return (
-          <section key={s.setId} class="sb-set" data-testid={`set-benefit-${s.setId}`}>
-            <h4>⭐ {s.name} <b>{s.pieces}/{total}</b></h4>
-            {def.bonuses.map((b) => {
+          <section key={s.setId} class="sb-set" data-testid={`set-benefit-${s.setId}`} data-color={table.color ?? ''}>
+            <h4>⭐ {s.name} <b>{s.pieces}/{total}</b>
+              {rar && <i class="sb-chip" data-testid={`sb-color-${s.setId}`} style={{ '--sb-color': rar.color }}>{table.colorName}</i>}
+              {rar && <em class="sb-next" data-testid={`sb-next-${s.setId}`}>{s.next ? `mốc kế ${s.next}` : '✅ đủ mốc'}</em>}
+            </h4>
+            {table.bonuses.map((b) => {
               const on = s.active.includes(b.pieces);
               return (
                 <p key={b.pieces} class={`sb-row${on ? ' on' : ''}`} data-testid={`sb-${s.setId}-${b.pieces}`} data-on={on ? '1' : '0'}>

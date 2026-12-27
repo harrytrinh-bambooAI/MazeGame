@@ -30,6 +30,7 @@ import { COLORS, FONT, FONT_TITLE, LAYOUT_EVENT, RES, VIEW_H, ZOOM, layout } fro
 import { CLASS_COLORS, CLASS_GLYPH, portraitFrame, SEAT_COLORS } from '../view/partyMarks';
 import { doorNeedsKey, pickupChip, teamBag, type PickupChip } from '../party/teamBag';
 import type { MazeScene } from './MazeScene';
+import { SET_TIER_LIVE } from '@/domain/items/equipment';
 
 /** Màn đua cố định (không tính "Nhanh" — đó là mê cung thật, vẫn cần mục tiêu tìm cổng). */
 const isRaceTrack = (levelId: string) => {
@@ -1165,7 +1166,7 @@ export class HudScene extends Phaser.Scene {
     if (c && this.time.now - this.powerAt > 500) {
       this.powerAt = this.time.now;
       const view = this.app.service.view(c.id);
-      if (view) this.powerText.setText(`⚡ ${characterPower(this.app.content, { ...c, classKit: w.classKit }, view.items).toLocaleString('vi-VN')}`);
+      if (view) this.powerText.setText(`⚡ ${characterPower(this.app.content, { ...c, classKit: w.classKit, setTier: SET_TIER_LIVE }, view.items).toLocaleString('vi-VN')}`);
     }
     this.keyText.setText(`× ${teamBag(w).keys}`); // kho đội: chìa của cả đội (n=1 = chìa của bé)
     this.updateSkillSlots();

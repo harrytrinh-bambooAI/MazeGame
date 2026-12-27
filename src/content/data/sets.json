@@ -1,6 +1,6 @@
 [
   {
-    "id": "dawn_guard", "name": "Vệ Binh Bình Minh", "classAffinity": "guardian", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace", "shield"],
+    "id": "dawn_guard", "name": "Vệ Binh Bình Minh", "classAffinity": "guardian", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace", "ring", "shield"],
     "bonuses": [
       {"pieces": 2, "text": "Tăng HP", "effects": [{"stat": "hp", "kind": "pct", "value": 0.08}]},
       {"pieces": 4, "text": "Tăng hiệu quả phòng thủ", "effects": [{"stat": "def", "kind": "pct", "value": 0.12}]},
@@ -8,7 +8,7 @@
     ]
   },
   {
-    "id": "wind_traveler", "name": "Lữ Khách Gió", "classAffinity": "ranger", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace"],
+    "id": "wind_traveler", "name": "Lữ Khách Gió", "classAffinity": "ranger", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace", "ring"],
     "bonuses": [
       {"pieces": 2, "text": "Tăng cơ động trong giới hạn", "effects": [{"stat": "speed", "kind": "pct", "value": 0.04}]},
       {"pieces": 4, "text": "Tăng hiệu quả đánh xa", "effects": [{"stat": "rangedDamage", "kind": "pct", "value": 0.1}]},
@@ -16,7 +16,7 @@
     ]
   },
   {
-    "id": "starlight", "name": "Tinh Tú", "classAffinity": "mage", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace"],
+    "id": "starlight", "name": "Tinh Tú", "classAffinity": "mage", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace", "ring"],
     "bonuses": [
       {"pieces": 2, "text": "Tăng mana", "effects": [{"stat": "mana", "kind": "pct", "value": 0.12}]},
       {"pieces": 4, "text": "Giảm chi phí kỹ năng", "effects": [{"stat": "skillCost", "kind": "pct", "value": -0.1}]},
@@ -24,7 +24,7 @@
     ]
   },
   {
-    "id": "forest_moss", "name": "Hộ Giáp Rêu Sáng", "regionId": "forest", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace"],
+    "id": "forest_moss", "name": "Hộ Giáp Rêu Sáng", "regionId": "forest", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace", "ring"],
     "bonuses": [
       {"pieces": 2, "text": "Rễ bền: +6% HP", "effects": [{"stat": "hp", "kind": "pct", "value": 0.06}]},
       {"pieces": 4, "text": "Vỏ rêu: +8% phòng thủ", "effects": [{"stat": "def", "kind": "pct", "value": 0.08}]},
@@ -32,7 +32,7 @@
     ]
   },
   {
-    "id": "mine_crystal", "name": "Giáp Khoan Pha Lê", "regionId": "crystal_mine", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace"],
+    "id": "mine_crystal", "name": "Giáp Khoan Pha Lê", "regionId": "crystal_mine", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace", "ring"],
     "bonuses": [
       {"pieces": 2, "text": "Vỏ pha lê: +8% phòng thủ", "effects": [{"stat": "def", "kind": "pct", "value": 0.08}]},
       {"pieces": 4, "text": "Mũi khoan: +6% tấn công", "effects": [{"stat": "atk", "kind": "pct", "value": 0.06}]},
@@ -40,7 +40,7 @@
     ]
   },
   {
-    "id": "swamp_mist", "name": "Giáp Lọc Sương", "regionId": "mist_swamp", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace"],
+    "id": "swamp_mist", "name": "Giáp Lọc Sương", "regionId": "mist_swamp", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace", "ring"],
     "bonuses": [
       {"pieces": 2, "text": "Bộ lọc năng lượng: +10% mana", "effects": [{"stat": "mana", "kind": "pct", "value": 0.1}]},
       {"pieces": 4, "text": "Bước qua sương: +4% tốc độ", "effects": [{"stat": "speed", "kind": "pct", "value": 0.04}]},
@@ -48,7 +48,7 @@
     ]
   },
   {
-    "id": "citadel_gear", "name": "Giáp Bánh Răng", "regionId": "gear_citadel", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace"],
+    "id": "citadel_gear", "name": "Giáp Bánh Răng", "regionId": "gear_citadel", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace", "ring"],
     "bonuses": [
       {"pieces": 2, "text": "Truyền động: +8% tấn công", "effects": [{"stat": "atk", "kind": "pct", "value": 0.08}]},
       {"pieces": 4, "text": "Khung thép: +10% phòng thủ", "effects": [{"stat": "def", "kind": "pct", "value": 0.1}]},
@@ -56,7 +56,7 @@
     ]
   },
   {
-    "id": "castle_sunmoon", "name": "Giáp Nhật Nguyệt", "regionId": "sun_moon_castle", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace"],
+    "id": "castle_sunmoon", "name": "Giáp Nhật Nguyệt", "regionId": "sun_moon_castle", "slots": ["helmet", "armor", "belt", "pants", "gloves", "boots", "necklace", "ring"],
     "bonuses": [
       {"pieces": 2, "text": "Ngày và đêm: +8% HP, +8% mana", "effects": [{"stat": "hp", "kind": "pct", "value": 0.08}, {"stat": "mana", "kind": "pct", "value": 0.08}]},
       {"pieces": 4, "text": "Vành nhật thực: +8% tấn công, +8% phòng thủ", "effects": [{"stat": "atk", "kind": "pct", "value": 0.08}, {"stat": "def", "kind": "pct", "value": 0.08}]},

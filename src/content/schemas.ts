@@ -531,6 +531,20 @@ export const EquipmentSetSchema = z.object({
 });
 export type EquipmentSetDef = z.infer<typeof EquipmentSetSchema>;
 
+/** IN-45: màu bộ + bảng mốc 2..12 theo màu (cờ SET_TIER_LIVE). Mốc 10/12 để chỗ cho pha 2 (chưa đủ ô để đạt). */
+export const SetTiersSchema = z.object({
+  setColor: z.record(z.string(), z.string()),
+  colors: z.record(
+    z.string(),
+    z.object({
+      name: z.string(),
+      scale: z.number().positive(),
+      tiers: z.array(z.object({ pieces: z.number().int().min(1), effects: z.array(SetEffectSchema).min(1) })).min(1),
+    }),
+  ),
+});
+export type SetTiersDef = z.infer<typeof SetTiersSchema>;
+
 export const MaterialSchema = z.object({
   id: z.string(),
   name: z.string(),

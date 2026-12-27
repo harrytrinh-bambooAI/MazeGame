@@ -14,7 +14,7 @@ export const powerOfStats = (s: S, classKit = false): number => Math.round(rawPo
 /** Chiến lực của nhân vật với trang bị hiện tại (chỉ số cuối từ `characterStats`, gồm cả modifier thêm như thành tựu). */
 export function characterPower(
   content: Content,
-  character: Pick<CharacterRecord, 'classId' | 'level' | 'equipment'> & { flags?: CharacterRecord['flags']; cheatStats?: CharacterRecord['cheatStats']; classKit?: boolean },
+  character: Pick<CharacterRecord, 'classId' | 'level' | 'equipment'> & { flags?: CharacterRecord['flags']; cheatStats?: CharacterRecord['cheatStats']; classKit?: boolean; setTier?: boolean },
   items: { get(id: string): Readonly<ItemRecord> | undefined },
 ): number {
   return powerOfStats(characterStats(content, character, items), !!character.classKit);

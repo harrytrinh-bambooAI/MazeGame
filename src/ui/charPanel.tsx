@@ -6,7 +6,7 @@ import { charPanel } from '@/app/charPanelApi';
 import { kitIconFrame } from '@/app/skillPopupApi';
 import { CLASS_KIT_LIVE, kitLoadout, kitSkillsOf, kitVault, kitWeaponOf } from '@/domain/character/classKit';
 import { characterPower } from '@/domain/character/power';
-import { characterStats } from '@/domain/items/equipment';
+import { characterStats, SET_TIER_LIVE } from '@/domain/items/equipment';
 import { CloseX } from './closeX';
 import { useKeyboardNav, useStore } from './hooks';
 import { Icon } from './icons';
@@ -54,7 +54,7 @@ function Panel({ app }: { app: App }) {
   useKeyboardNav(close);
   if (!view) return null;
   const c = view.character;
-  const kc = { ...c, classKit: CLASS_KIT_LIVE };
+  const kc = { ...c, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE };
   const stats = characterStats(app.content, kc, view.items);
   const power = characterPower(app.content, kc, view.items);
   const qty = (k: string) => view.stacks.get(k)?.qty ?? 0;

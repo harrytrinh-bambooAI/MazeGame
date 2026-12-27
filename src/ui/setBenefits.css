@@ -8,3 +8,5 @@
 .sb-eff { margin-right: 6px }
 button.doll-set { background: #0b0a19cc; border: 2px solid var(--gold); border-radius: 12px; padding: 2px 8px; min-height: 28px; cursor: pointer; z-index: 2 }
 .doll-set-pop { position: absolute; z-index: 3; top: 34px; left: 50%; transform: translateX(-50%); width: min(60%, 230px); max-height: calc(100% - 42px); overflow-y: auto; background: #0b0a19f2; border: 2px solid var(--gold); border-radius: 12px; padding: 6px 8px }
+.sb-chip { font-style: normal; margin-left: 6px; padding: 0 6px; border: 1.5px solid var(--sb-color); border-radius: 8px; color: var(--sb-color); font-size: 11px }
+.sb-next { font-style: normal; margin-left: 6px; font-size: 11px; color: var(--text); opacity: .8 }

@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- 🎖️ Bộ trang bị theo màu: Rêu + Pha Lê = Xanh, 3 bộ nghề + Sương Mù = Tím, Bánh Răng + Nhật Nguyệt = Cam; mỗi màu một bảng thưởng mốc 2/4/6/8 (Cam mạnh nhất), Nhẫn nay thuộc bộ nên đủ 8 món; Balo hiện màu bộ và "mốc kế" (Sven, K-251227-156, IN-45 pha 1)
 - 💥 Chiêu theo vũ khí – Xạ thủ cầm Pháo tia sáng: bộ 10 chiêu riêng cho hai hệ (tia và đạn pháo nổ lan, lưới/dây năng lượng làm chậm và choáng, mưa và bão pháo); hình tạm dùng hình chiêu Cung, chờ vẽ riêng (Charlie, K-251227-152, IN-59)
 - 🎯 Chiêu theo vũ khí – Xạ thủ cầm Nỏ: bộ 10 chiêu riêng cho hai hệ (mũi tên nặng xa, bẫy và trói rộng lâu, nổ lớn); Nỏ và Pháo tia sáng giờ là loại vũ khí riêng trong trận (trước đây Nỏ dùng chung Cung, Pháo dùng chung Quyền trượng), chỉ số đánh thường giữ nguyên; hình tạm dùng của Cung/Quyền trượng (Charlie, K-251227-152, IN-59)
 - 🔫 Chiêu theo vũ khí – Xạ thủ cầm Súng: bộ 10 chiêu riêng cho hai hệ Thực vật và Gió (bắn nhiều viên nhỏ, tầm ngắn hơn, mưa đạn dày, trói ngắn hồi nhanh); Cung giữ bộ gốc; hình dùng tạm hình chiêu Cung, chờ vẽ riêng (Charlie, K-251227-152, IN-59)

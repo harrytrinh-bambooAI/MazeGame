@@ -11,7 +11,7 @@ import { petStage } from '@/domain/album';
 import { lockedSkillHint, skillsFor } from '@/domain/character/skills';
 import { CLASS_KIT_LIVE, kitCombat, kitSkillsFor, kitWeaponOf } from '@/domain/character/classKit';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
-import { characterGear, characterStats, equipmentBonuses } from '@/domain/items/equipment';
+import { characterGear, characterStats, equipmentBonuses, SET_TIER_LIVE } from '@/domain/items/equipment';
 import { setAura } from '../view/setAura';
 import { towerSegments } from '@/domain/story/progress';
 import type { HeroWeapon } from '@/sim/hero';
@@ -381,7 +381,7 @@ export class MazeScene extends Phaser.Scene {
     if (!party) {
       return new World(level, content, {
         seed: this.runId,
-        heroStats: characterStats(content, { ...char, classKit: CLASS_KIT_LIVE }, app.service.view(this.data_.charId)!.items),
+        heroStats: characterStats(content, { ...char, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, app.service.view(this.data_.charId)!.items),
         petId: char.petId,
         // Nghề + chiêu mốc mới (cờ classKit): chỉ chơi một mình; ván chơi chung chờ quyết định giao thức (host chọn cờ).
         classKit: CLASS_KIT_LIVE,
@@ -1432,7 +1432,7 @@ export class MazeScene extends Phaser.Scene {
     if (char) h.skills = this.heroSkills(char);
     this.feel?.applyTrial(h); // Pin kỹ năng đang dùng thử: giữ qua lần dựng lại bộ kỹ năng
     // Chỉ số phụ (cdr, mana kỹ năng, hồi mana, sát thương đạn) + hiệu ứng 6 món bộ nghề → sim.
-    if (char && view) h.applyGear(characterGear(this.app.content, char, view.items));
+    if (char && view) h.applyGear(characterGear(this.app.content, char, view.items, SET_TIER_LIVE));
     this.syncAura();
   }
 
@@ -1441,7 +1441,7 @@ export class MazeScene extends Phaser.Scene {
     const char = this.app.character;
     const view = char ? this.app.service.view(char.id) : undefined;
     if (!this.heroView || !char || !view) return;
-    this.heroView.setAura(setAura(equipmentBonuses(this.app.content, char, view.items).sets), () => !!this.app.store.get().settings.reduceMotion);
+    this.heroView.setAura(setAura(equipmentBonuses(this.app.content, char, view.items, SET_TIER_LIVE).sets), () => !!this.app.store.get().settings.reduceMotion);
   }
 
   /** Đổi trang bị → cập nhật chỉ số anh hùng (giữ tỉ lệ máu). */
@@ -1529,7 +1529,7 @@ export class MazeScene extends Phaser.Scene {
     const char = this.app.character;
     if (!char || !this.world) return;
     this.applyWeapon();
-    const s = characterStats(this.app.content, { ...char, classKit: this.classKitOn() }, this.app.service.view(char.id)!.items);
+    const s = characterStats(this.app.content, { ...char, classKit: this.classKitOn(), setTier: SET_TIER_LIVE }, this.app.service.view(char.id)!.items);
     const h = this.world.hero;
     const hpRatio = h.hp / h.maxHp;
     Object.assign(h, { maxHp: s.hp, maxMana: s.mana, atk: s.atk, def: s.def, speed: s.speed });
@@ -1540,7 +1540,7 @@ export class MazeScene extends Phaser.Scene {
   private onLevelUp() {
     const char = this.app.character;
     if (!char) return;
-    const s = characterStats(this.app.content, { ...char, classKit: this.classKitOn() }, this.app.service.view(char.id)!.items);
+    const s = characterStats(this.app.content, { ...char, classKit: this.classKitOn(), setTier: SET_TIER_LIVE }, this.app.service.view(char.id)!.items);
     const h = this.world.hero;
     Object.assign(h, { maxHp: s.hp, hp: s.hp, maxMana: s.mana, mana: s.mana, atk: s.atk, def: s.def, speed: s.speed });
     h.skills = this.heroSkills(char);

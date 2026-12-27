@@ -8,7 +8,7 @@ import { Rng } from '@/core/rng';
 import { petStage } from '@/domain/album';
 import { skillsFor } from '@/domain/character/skills';
 import { CLASS_KIT_LIVE, kitCombat, kitSkillsFor } from '@/domain/character/classKit';
-import { characterGear, characterStats } from '@/domain/items/equipment';
+import { characterGear, characterStats, SET_TIER_LIVE } from '@/domain/items/equipment';
 import type { HeroWeapon } from '@/sim/hero';
 import { Grid, TILE } from '@/sim/grid';
 import { resolveLevel } from '@/sim/resolveLevel';
@@ -94,9 +94,9 @@ export class Render3dRun {
     this.runId = data.resume?.runId ?? uuidFrom(new Rng(`${data.charId}:${data.levelId}:${Date.now()}`));
     this.world = new World(resolved.level, content, {
       seed: this.runId,
-      heroStats: characterStats(content, { ...char, classKit: CLASS_KIT_LIVE }, view.items),
+      heroStats: characterStats(content, { ...char, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, view.items),
       petId: char.petId,
-      heroGear: characterGear(content, char, view.items),
+      heroGear: characterGear(content, char, view.items, SET_TIER_LIVE),
       classKit: CLASS_KIT_LIVE,
       creepLive: true, // CREEP-X3 (IN-50)
       heroKit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level) : null,

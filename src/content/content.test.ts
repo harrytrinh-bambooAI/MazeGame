@@ -64,7 +64,8 @@ describe('trang bị, loot, cửa hàng, chế tạo', () => {
   });
 
   it('báo lỗi khi thiếu mẫu ở một dải cấp (Input 15.3)', () => {
-    const items = (structuredClone(RAW_CONTENT.items) as { id: string }[]).filter((t) => t.id !== 'swamp_ring');
+    // Nhẫn bộ (IN-45) cũng phủ cấp 21–30: bỏ mọi mẫu nhẫn phủ cấp 21 để chỉ còn thiếu mẫu rơi/bán ở đó.
+    const items = (structuredClone(RAW_CONTENT.items) as { slot: string; minLevel: number; maxLevel: number }[]).filter((t) => !(t.slot === 'ring' && t.minLevel <= 21 && 21 <= t.maxLevel));
     expect(() => buildContent({ ...RAW_CONTENT, items })).toThrow(/Không có mẫu ring cấp 21 cho độ hiếm common/);
   });
 

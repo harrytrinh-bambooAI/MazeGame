@@ -1,6 +1,6 @@
 // Mặc/tháo đồ theo 11 ô + quy tắc tay (DECISIONS), và modifier chỉ số từ trang bị + hiệu ứng bộ
 // cho finalStats (Input 4.2, 12.4). Mỗi nguồn ("item:<id>", "set:<id>:<mốc>") chỉ tính một lần.
-import type { ClassId, Content, SetEffect, SlotId, StatId } from '@/content';
+import type { ClassId, Content, EquipmentSetDef, SetEffect, SlotId, StatId } from '@/content';
 import { achievementMods } from '../character/collection';
 import { unlockedSet } from '../character/skills';
 import { kitClassDef } from '../character/classKit';
@@ -79,8 +79,31 @@ export interface SetStatus {
   pieces: number;
   /** Các mốc đã đạt (2/4/6). */
   active: number[];
-  /** Hệ số nội suy theo độ hiếm trung bình (×1,0–1,4). */
+  /** Hệ số nội suy theo độ hiếm trung bình (×1,0–1,4); cờ SET_TIER_LIVE: hệ số theo màu bộ. */
   multiplier: number;
+  /** Cờ SET_TIER_LIVE: màu bộ (độ hiếm cố định) và mốc kế tiếp (null = đã đủ). */
+  color?: string;
+  next?: number | null;
+}
+
+/** IN-45: app thật bật bảng mốc theo màu bộ ở một chỗ này. Bot, golden, balance.test không bật (mặc định tham số = false). */
+export const SET_TIER_LIVE = true;
+
+type SetBonusRow = { pieces: number; text: string; effects: SetEffect[] };
+
+/** Bảng mốc hiệu lực của bộ: cờ tắt / bộ chưa có màu → sets.json cũ; bật → bảng theo màu (mốc đủ ô đạt được) + hiệu ứng đặc biệt có sẵn của bộ nghề. */
+export function setBonusTable(content: Content, set: EquipmentSetDef, setTier: boolean): { bonuses: SetBonusRow[]; color: string | null; scale: number | null; colorName: string | null } {
+  const color = setTier ? content.setTiers.setColor[set.id] : undefined;
+  const def = color ? content.setTiers.colors[color] : undefined;
+  if (!color || !def) return { bonuses: set.bonuses, color: null, scale: null, colorName: null };
+  const bonuses: SetBonusRow[] = def.tiers
+    .filter((t) => t.pieces <= set.slots.length)
+    .map((t) => ({
+      pieces: t.pieces,
+      text: set.bonuses.find((b) => b.pieces === t.pieces && b.effects.some((e) => 'special' in e))?.text ?? `Mốc ${t.pieces}`,
+      effects: [...t.effects, ...set.bonuses.filter((b) => b.pieces === t.pieces).flatMap((b) => b.effects.filter((e) => 'special' in e))],
+    }));
+  return { bonuses, color, scale: def.scale, colorName: def.name };
 }
 
 export interface SpecialEffect {
@@ -100,7 +123,7 @@ export interface EquipmentBonuses {
 
 const MAIN_FLAT: readonly string[] = ['hp', 'mana', 'atk', 'def'];
 
-export function equipmentBonuses(content: Content, character: Pick<CharacterRecord, 'equipment'>, items: ItemLookup): EquipmentBonuses {
+export function equipmentBonuses(content: Content, character: Pick<CharacterRecord, 'equipment'>, items: ItemLookup, setTier = false): EquipmentBonuses {
   const out: EquipmentBonuses = { mods: [], extras: {}, sets: [], specials: [] };
   const worn = equippedItems(character, items);
   const addExtra = (k: string, v: number) => (out.extras[k] = (out.extras[k] ?? 0) + v);
@@ -121,10 +144,16 @@ export function equipmentBonuses(content: Content, character: Pick<CharacterReco
     const pieces = [...worn.entries()].filter(([slot, it]) => it.setId === set.id && set.slots.includes(slot)).map(([, it]) => it);
     if (pieces.length === 0) continue;
     const avgTier = pieces.reduce((a, it) => a + rarityTier(content, it.rarity), 0) / pieces.length;
-    const multiplier = lo + ((hi - lo) * avgTier) / Math.max(1, maxTier);
-    const active = set.bonuses.filter((b) => pieces.length >= b.pieces).map((b) => b.pieces);
-    out.sets.push({ setId: set.id, name: set.name, pieces: pieces.length, active, multiplier });
-    for (const b of set.bonuses) {
+    const table = setBonusTable(content, set, setTier);
+    const multiplier = table.scale ?? lo + ((hi - lo) * avgTier) / Math.max(1, maxTier);
+    const active = table.bonuses.filter((b) => pieces.length >= b.pieces).map((b) => b.pieces);
+    const status: SetStatus = { setId: set.id, name: set.name, pieces: pieces.length, active, multiplier };
+    if (table.color) {
+      status.color = table.color;
+      status.next = table.bonuses.find((b) => b.pieces > pieces.length)?.pieces ?? null;
+    }
+    out.sets.push(status);
+    for (const b of table.bonuses) {
       if (pieces.length < b.pieces) continue;
       const source = `set:${set.id}:${b.pieces}`;
       for (const e of b.effects) applySetEffect(out, e, multiplier, source, addExtra);
@@ -179,8 +208,8 @@ export function combatGear(b: Pick<EquipmentBonuses, 'extras' | 'specials'>): Co
 }
 
 /** Trang bị chiến đấu của nhân vật (đưa vào World qua `heroGear`). */
-export function characterGear(content: Content, character: Pick<CharacterRecord, 'equipment'>, items: ItemLookup): CombatGear {
-  return combatGear(equipmentBonuses(content, character, items));
+export function characterGear(content: Content, character: Pick<CharacterRecord, 'equipment'>, items: ItemLookup, setTier = false): CombatGear {
+  return combatGear(equipmentBonuses(content, character, items, setTier));
 }
 
 /** Nội tại của các gói kỹ năng đã mở (theo cấp) — cộng dồn, mỗi gói một nguồn. */
@@ -196,7 +225,7 @@ export function passiveMods(content: Content, character: Pick<CharacterRecord, '
 /** Chỉ số cuối của nhân vật gồm trang bị + bộ (+ modifier tạm thời truyền thêm). */
 export function characterStats(
   content: Content,
-  character: Pick<CharacterRecord, 'classId' | 'level' | 'equipment'> & { flags?: CharacterRecord['flags']; cheatStats?: CharacterRecord['cheatStats']; classKit?: boolean },
+  character: Pick<CharacterRecord, 'classId' | 'level' | 'equipment'> & { flags?: CharacterRecord['flags']; cheatStats?: CharacterRecord['cheatStats']; classKit?: boolean; setTier?: boolean },
   items: ItemLookup,
   extraMods: readonly StatModifier[] = [],
 ): Stats {
@@ -208,7 +237,7 @@ export function characterStats(
   const cheat: StatModifier[] = Object.entries(character.cheatStats ?? {}).map(([stat, value]) => ({ stat: stat as StatModifier['stat'], kind: 'flat', value: value ?? 0, source: 'cheat' }));
   // Cờ classKit bật: tốc chạy = tốc nền §1 (200/200/220), bỏ thưởng mốc cấp cũ của progression.json (không nhân chồng).
   const prog = classKit ? { ...content.progression, speedMilestones: [] } : content.progression;
-  return finalStats(cls, prog, character.level, [...equipmentBonuses(content, character, items).mods, ...passiveMods(content, character, classKit), ...achievementMods(content, { flags: character.flags ?? {} }), ...cheat, ...extraMods]);
+  return finalStats(cls, prog, character.level, [...equipmentBonuses(content, character, items, !!character.setTier).mods, ...passiveMods(content, character, classKit), ...achievementMods(content, { flags: character.flags ?? {} }), ...cheat, ...extraMods]);
 }
 
 /** Thuộc tính liên quan nghề (dùng so sánh "có cải thiện không"). */

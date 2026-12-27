@@ -1,0 +1,407 @@
+{
+ "setColor": {
+  "forest_moss": "uncommon",
+  "mine_crystal": "uncommon",
+  "dawn_guard": "rare",
+  "wind_traveler": "rare",
+  "starlight": "rare",
+  "swamp_mist": "rare",
+  "citadel_gear": "legendary",
+  "castle_sunmoon": "legendary"
+ },
+ "colors": {
+  "uncommon": {
+   "name": "Bộ Xanh",
+   "scale": 1.1,
+   "tiers": [
+    {
+     "pieces": 2,
+     "effects": [
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.08
+      }
+     ]
+    },
+    {
+     "pieces": 4,
+     "effects": [
+      {
+       "stat": "def",
+       "kind": "pct",
+       "value": 0.04
+      }
+     ]
+    },
+    {
+     "pieces": 6,
+     "effects": [
+      {
+       "stat": "atk",
+       "kind": "pct",
+       "value": 0.04
+      },
+      {
+       "stat": "mana",
+       "kind": "pct",
+       "value": 0.05
+      }
+     ]
+    },
+    {
+     "pieces": 8,
+     "effects": [
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.06
+      },
+      {
+       "stat": "def",
+       "kind": "pct",
+       "value": 0.02
+      }
+     ]
+    },
+    {
+     "pieces": 10,
+     "effects": [
+      {
+       "stat": "atk",
+       "kind": "pct",
+       "value": 0.03
+      },
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.04
+      }
+     ]
+    },
+    {
+     "pieces": 12,
+     "effects": [
+      {
+       "stat": "atk",
+       "kind": "pct",
+       "value": 0.02
+      },
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.02
+      },
+      {
+       "stat": "def",
+       "kind": "pct",
+       "value": 0.02
+      }
+     ]
+    }
+   ]
+  },
+  "rare": {
+   "name": "Bộ Tím",
+   "scale": 1.2,
+   "tiers": [
+    {
+     "pieces": 2,
+     "effects": [
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.08
+      },
+      {
+       "stat": "def",
+       "kind": "pct",
+       "value": 0.03
+      }
+     ]
+    },
+    {
+     "pieces": 4,
+     "effects": [
+      {
+       "stat": "atk",
+       "kind": "pct",
+       "value": 0.03
+      },
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.02
+      },
+      {
+       "stat": "def",
+       "kind": "pct",
+       "value": 0.03
+      }
+     ]
+    },
+    {
+     "pieces": 6,
+     "effects": [
+      {
+       "stat": "atk",
+       "kind": "pct",
+       "value": 0.04
+      },
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.02
+      },
+      {
+       "stat": "cdr",
+       "kind": "pct",
+       "value": 0.03
+      },
+      {
+       "stat": "def",
+       "kind": "pct",
+       "value": 0.02
+      }
+     ]
+    },
+    {
+     "pieces": 8,
+     "effects": [
+      {
+       "stat": "atk",
+       "kind": "pct",
+       "value": 0.03
+      },
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.02
+      },
+      {
+       "stat": "mana",
+       "kind": "pct",
+       "value": 0.05
+      },
+      {
+       "stat": "def",
+       "kind": "pct",
+       "value": 0.03
+      }
+     ]
+    },
+    {
+     "pieces": 10,
+     "effects": [
+      {
+       "stat": "atk",
+       "kind": "pct",
+       "value": 0.03
+      },
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.04
+      },
+      {
+       "stat": "speed",
+       "kind": "pct",
+       "value": 0.02
+      },
+      {
+       "stat": "cdr",
+       "kind": "pct",
+       "value": 0.04
+      },
+      {
+       "stat": "def",
+       "kind": "pct",
+       "value": 0.02
+      }
+     ]
+    },
+    {
+     "pieces": 12,
+     "effects": [
+      {
+       "stat": "atk",
+       "kind": "pct",
+       "value": 0.04
+      },
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.05
+      },
+      {
+       "stat": "speed",
+       "kind": "pct",
+       "value": 0.02
+      },
+      {
+       "stat": "skillCost",
+       "kind": "pct",
+       "value": -0.06
+      },
+      {
+       "stat": "def",
+       "kind": "pct",
+       "value": 0.03
+      }
+     ]
+    }
+   ]
+  },
+  "legendary": {
+   "name": "Bộ Cam",
+   "scale": 1.3,
+   "tiers": [
+    {
+     "pieces": 2,
+     "effects": [
+      {
+       "stat": "atk",
+       "kind": "pct",
+       "value": 0.03
+      },
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.03
+      },
+      {
+       "stat": "def",
+       "kind": "pct",
+       "value": 0.03
+      }
+     ]
+    },
+    {
+     "pieces": 4,
+     "effects": [
+      {
+       "stat": "atk",
+       "kind": "pct",
+       "value": 0.04
+      },
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.03
+      },
+      {
+       "stat": "cdr",
+       "kind": "pct",
+       "value": 0.04
+      },
+      {
+       "stat": "def",
+       "kind": "pct",
+       "value": 0.03
+      }
+     ]
+    },
+    {
+     "pieces": 6,
+     "effects": [
+      {
+       "stat": "atk",
+       "kind": "pct",
+       "value": 0.05
+      },
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.04
+      },
+      {
+       "stat": "def",
+       "kind": "pct",
+       "value": 0.03
+      }
+     ]
+    },
+    {
+     "pieces": 8,
+     "effects": [
+      {
+       "stat": "atk",
+       "kind": "pct",
+       "value": 0.04
+      },
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.06
+      },
+      {
+       "stat": "cdr",
+       "kind": "pct",
+       "value": 0.06
+      },
+      {
+       "stat": "def",
+       "kind": "pct",
+       "value": 0.04
+      }
+     ]
+    },
+    {
+     "pieces": 10,
+     "effects": [
+      {
+       "stat": "atk",
+       "kind": "pct",
+       "value": 0.05
+      },
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.05
+      },
+      {
+       "stat": "def",
+       "kind": "pct",
+       "value": 0.03
+      }
+     ]
+    },
+    {
+     "pieces": 12,
+     "effects": [
+      {
+       "stat": "atk",
+       "kind": "pct",
+       "value": 0.06
+      },
+      {
+       "stat": "hp",
+       "kind": "pct",
+       "value": 0.06
+      },
+      {
+       "stat": "mana",
+       "kind": "pct",
+       "value": 0.05
+      },
+      {
+       "stat": "skillCost",
+       "kind": "pct",
+       "value": -0.1
+      },
+      {
+       "stat": "manaRegen",
+       "kind": "flat",
+       "value": 1.0
+      },
+      {
+       "stat": "def",
+       "kind": "pct",
+       "value": 0.05
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

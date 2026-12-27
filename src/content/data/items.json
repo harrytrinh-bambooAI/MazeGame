@@ -1051,6 +1051,16 @@
   },
   {
     "weaponType": null,
+    "setId": "dawn_guard",
+    "craftOnly": false,
+    "id": "set_dawn_guard_ring",
+    "name": "Nhẫn Bình Minh",
+    "slot": "ring",
+    "minLevel": 5,
+    "maxLevel": 50
+  },
+  {
+    "weaponType": null,
     "setId": "wind_traveler",
     "craftOnly": false,
     "id": "set_wind_traveler_necklace",
@@ -1061,11 +1071,31 @@
   },
   {
     "weaponType": null,
+    "setId": "wind_traveler",
+    "craftOnly": false,
+    "id": "set_wind_traveler_ring",
+    "name": "Nhẫn Lữ Khách Gió",
+    "slot": "ring",
+    "minLevel": 5,
+    "maxLevel": 50
+  },
+  {
+    "weaponType": null,
     "setId": "starlight",
     "craftOnly": false,
     "id": "set_starlight_necklace",
     "name": "Dây Chuyền Tinh Tú",
     "slot": "necklace",
+    "minLevel": 5,
+    "maxLevel": 50
+  },
+  {
+    "weaponType": null,
+    "setId": "starlight",
+    "craftOnly": false,
+    "id": "set_starlight_ring",
+    "name": "Nhẫn Tinh Tú",
+    "slot": "ring",
     "minLevel": 5,
     "maxLevel": 50
   },
@@ -1148,6 +1178,17 @@
   },
   {
     "weaponType": null,
+    "setId": "forest_moss",
+    "craftOnly": false,
+    "id": "set_forest_moss_ring",
+    "name": "Nhẫn Rêu Sáng",
+    "slot": "ring",
+    "minLevel": 1,
+    "maxLevel": 10,
+    "icon": "ring"
+  },
+  {
+    "weaponType": null,
     "setId": "mine_crystal",
     "craftOnly": false,
     "id": "set_mine_crystal_helmet",
@@ -1222,6 +1263,17 @@
     "minLevel": 11,
     "maxLevel": 20,
     "icon": "set_mine_crystal_necklace"
+  },
+  {
+    "weaponType": null,
+    "setId": "mine_crystal",
+    "craftOnly": false,
+    "id": "set_mine_crystal_ring",
+    "name": "Nhẫn Pha Lê",
+    "slot": "ring",
+    "minLevel": 11,
+    "maxLevel": 20,
+    "icon": "ring"
   },
   {
     "weaponType": null,
@@ -1302,6 +1354,17 @@
   },
   {
     "weaponType": null,
+    "setId": "swamp_mist",
+    "craftOnly": false,
+    "id": "set_swamp_mist_ring",
+    "name": "Nhẫn Sương Mù",
+    "slot": "ring",
+    "minLevel": 21,
+    "maxLevel": 30,
+    "icon": "ring"
+  },
+  {
+    "weaponType": null,
     "setId": "citadel_gear",
     "craftOnly": false,
     "id": "set_citadel_gear_helmet",
@@ -1379,6 +1442,17 @@
   },
   {
     "weaponType": null,
+    "setId": "citadel_gear",
+    "craftOnly": false,
+    "id": "set_citadel_gear_ring",
+    "name": "Nhẫn Bánh Răng",
+    "slot": "ring",
+    "minLevel": 31,
+    "maxLevel": 40,
+    "icon": "ring"
+  },
+  {
+    "weaponType": null,
     "setId": "castle_sunmoon",
     "craftOnly": false,
     "id": "set_castle_sunmoon_helmet",
@@ -1453,6 +1527,17 @@
     "minLevel": 41,
     "maxLevel": 50,
     "icon": "set_castle_sunmoon_necklace"
+  },
+  {
+    "weaponType": null,
+    "setId": "castle_sunmoon",
+    "craftOnly": false,
+    "id": "set_castle_sunmoon_ring",
+    "name": "Nhẫn Nhật Nguyệt",
+    "slot": "ring",
+    "minLevel": 41,
+    "maxLevel": 50,
+    "icon": "ring"
   },
   {
     "weaponType": "sword",
