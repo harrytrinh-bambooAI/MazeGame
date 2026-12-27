@@ -7,8 +7,14 @@ import { z } from 'zod';
  * 2: thêm tin `host` (chuyển quyền chủ phòng), `decline`, trường ảnh `cp`; máy vào phòng phải gửi `v` đúng bản này.
  * 3: thêm `pause` (máy ẩn trang / bị đóng băng — chủ phòng ẩn thì cả đội chờ, relay giữ chỗ tối đa ân hạn) và `p` trong `members`.
  * 4: sảnh theo bản đồ (`pick/count/wait`, `to:'all'`, `lock.party`, vào phòng đang chơi ở dạng chờ, `joined.party`), mã 4|6 số, lỗi `wait`. Relay nhận cả 3 và 4 (máy v3 không vào được phòng đang chơi).
+ * 5: vào giữa ván (tin `seat`: host báo có chỗ mới) + cờ tính năng `f` trong `hello` (K-251227-222). Relay nhận 3, 4, 5; máy v4 vẫn chơi được (bỏ qua `seat`, không có `f`).
+ * 6: xã hội LAN 0.8.1 (K-251228-SOC-2): thẻ thông tin `iAsk/iCard`, lời mời vào tổ `inv/invAns`, cửa sổ đổi đồ `tPut/tTake/tGold/tLock/tCount`; cờ `soc` trong `hello.f`. Relay nhận 3–6; máy v5 vào phòng v6 vẫn chơi được (bỏ qua tin mới, không có cờ `soc` nên không đổi đồ).
  */
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 6;
+/** Cờ tính năng trong `hello.f`: máy này hiểu thẻ thông tin, lời mời và cửa sổ đổi đồ (v6). Máy không có cờ → các nút xã hội xám, không gửi tin mới. */
+export const SOC_FLAG = 'soc';
+/** Thẻ thông tin: tối đa 10 ô đồ (10 loại ô, Dom chốt nới 9 → 10). */
+export const INFO_CARD_MAX_EQ = 10;
 /** Số bản có tính năng v4 (relay so với `v` của máy để bật `to:'all'`, `lock.party`…). Chi tiết: Docs/platform/INTERNET-PLAY.md §3.2. */
 export const PROTOCOL_FEATURES = 4;
 export const MAX_MEMBERS = 3;
@@ -105,12 +111,27 @@ export const ItemWire = z.object({
   star: z.number().int().min(0).max(9).optional(),
 });
 export type ItemWire = z.infer<typeof ItemWire>;
-export const TradeSide = z.object({ items: z.array(ItemWire).max(3), gold: z.number().int().min(0).max(999_999) });
+export const TradeSide = z.object({ items: z.array(ItemWire).max(20), gold: z.number().int().min(0).max(999_999) });
 export type TradeSide = z.infer<typeof TradeSide>;
+
+/** v6: thẻ thông tin của một bạn (trả lời `iAsk`). KHÔNG có vàng, balo, cờ cốt truyện, pet, tên thật; `n` vắng = bạn ẩn tên. `pw` = ⚡ Chiến lực. */
+export const InfoCard = z
+  .object({
+    n: z.string().max(12).optional(),
+    cls: z.string().min(1).max(24),
+    g: z.enum(['m', 'f']),
+    lv: z.number().int().min(1).max(999),
+    pw: z.number().int().min(0).max(99_999_999),
+    st: z.record(z.string().max(16), z.number().finite()).refine((r) => Object.keys(r).length <= 24),
+    eq: z.array(ItemWire).max(INFO_CARD_MAX_EQ),
+  })
+  .strict();
+export type InfoCard = z.infer<typeof InfoCard>;
 
 // ----- Nội dung ván / phòng chờ (trường "d"), gửi giữa các thành viên qua relay.
 export const AppMsg = z.discriminatedUnion('k', [
-  z.object({ k: z.literal('hello'), hero: HeroProfile, sum: SeatSummary.optional() }),
+  /** `f` (v5): cờ tính năng của máy này (vd 'mid' = nhận chỗ giữa ván). Vắng = máy cũ (v4). */
+  z.object({ k: z.literal('hello'), hero: HeroProfile, sum: SeatSummary.optional(), f: z.array(z.string().min(1).max(8)).max(8).optional() }),
   z.object({ k: z.literal('ready'), on: z.boolean() }),
   z.object({ k: z.literal('start'), party: z.array(Seat).min(2).max(MAX_MEMBERS), g: StartInfo.optional(), /** v4: id vùng của ván (bé ngoài nhóm vẽ ⏳ + bản đồ của đội). */ r: z.string().min(1).max(24).optional() }),
   /** Bạn vừa nối lại giữa ván: xin host gửi lại toàn bộ trạng thái (Phase 1). */
@@ -142,6 +163,8 @@ export const AppMsg = z.discriminatedUnion('k', [
     d: z.record(z.string(), z.unknown()),
     ev: z.array(z.record(z.string(), z.unknown())).max(200).optional(),
   }),
+  /** v5: host → nhóm đang chơi: có chỗ mới giữa ván. `i` = chỗ trong ván (≥ 1), `ls` = chỗ trong phòng, `base` = chỉ số của bạn mới. Máy v4 bỏ qua. */
+  z.object({ k: z.literal('seat'), i: z.number().int().min(1).max(MAX_MEMBERS - 1), ls: Seat, base: SeatBase }),
   /** Host → mọi máy: báo ván kết thúc (về sảnh/làng). */
   z.object({ k: z.literal('end'), why: z.enum(['win', 'quit']) }),
   // ----- v4: sảnh theo bản đồ
@@ -173,6 +196,26 @@ export const AppMsg = z.discriminatedUnion('k', [
   z.object({ k: z.literal('tStop'), id: TradeId, why: z.enum(['no', 'fail', 'bagFull']) }),
   /** Máy thấy giao dịch dở (`prep`) sau khi nối lại: hỏi host và bên kia quyết định. */
   z.object({ k: z.literal('tAsk'), id: TradeId }),
+  // ----- v6: cửa sổ đổi đồ (SOC-2). Chỉ số, id mẫu, boolean — không có chuỗi tự do. Máy v5 bỏ qua.
+  /** Bỏ một món vào ô của mình. Bé → host không có `from`; host phát lại cho CẢ HAI bên kèm `from` (chỗ người sửa): máy chỉ áp tin do host phát, theo thứ tự host. */
+  z.object({ k: z.literal('tPut'), id: TradeId, from: Seat.optional(), item: ItemWire }),
+  /** Lấy món ra; `key` = id mẫu + dấu băm ngắn do máy tạo lúc `tPut`. */
+  z.object({ k: z.literal('tTake'), id: TradeId, from: Seat.optional(), key: z.string().min(1).max(64) }),
+  /** Đặt số vàng của mình. */
+  z.object({ k: z.literal('tGold'), id: TradeId, from: Seat.optional(), gold: z.number().int().min(0).max(999_999) }),
+  /** `on:true` = ✔ Xác nhận (khóa); `on:false` = ✖ Hủy / mở khóa. `rev` = số phiên cửa sổ bên khóa đã thấy (host chỉ nhận ✔ khi khớp; B-254). */
+  z.object({ k: z.literal('tLock'), id: TradeId, from: Seat.optional(), on: z.boolean(), rev: z.number().int().min(0).optional() }),
+  /** Host → hai bên: đếm ngược theo đồng hồ host (`ms` còn lại); các máy chỉ vẽ. */
+  z.object({ k: z.literal('tCount'), id: TradeId, ms: z.number().int().min(0).max(30_000) }),
+  // ----- v6: thẻ thông tin theo yêu cầu (pull) và lời mời vào tổ
+  /** Chạm bạn → hỏi thẻ thông tin của bạn đó (gửi riêng một chỗ). */
+  z.object({ k: z.literal('iAsk') }),
+  /** Trả lời `iAsk` (gửi riêng người hỏi). */
+  z.object({ k: z.literal('iCard'), c: InfoCard }),
+  /** Đội trưởng → bạn: mời vào tổ (cách vào ván của K-222). */
+  z.object({ k: z.literal('inv') }),
+  /** Bạn → đội trưởng: nhận (`ok:true`) hoặc từ chối. */
+  z.object({ k: z.literal('invAns'), ok: z.boolean() }),
 ]);
 export type AppMsg = z.infer<typeof AppMsg>;
 

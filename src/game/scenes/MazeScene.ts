@@ -62,6 +62,7 @@ import { PartyMarks } from '../view/partyMarks';
 import { RaceView } from '../view/RaceView';
 import { PILLAR_BELL, purifyBursts, purifyToast } from '../view/bossPurify';
 import { clearCartLane } from '@/app/raceStore';
+import { infoCard } from '@/app/infoCardApi';
 
 export interface MazeSceneData {
   app: App;
@@ -220,7 +221,7 @@ export class MazeScene extends Phaser.Scene {
     const genArgs = genArgsFor(app, this.data_.charId, this.data_.levelId);
     const resolved =
       (genArgs && takePrefetched(genArgs)) ??
-      (party ? resolveLevel(content, this.data_.levelId, party.info.start.lv, char, party.info.start.seats.length) : resolveLevel(content, this.data_.levelId, char.level, char));
+      (party ? resolveLevel(content, this.data_.levelId, party.info.start.lv, this.isVillage ? undefined : char, party.info.start.seats.length) : resolveLevel(content, this.data_.levelId, char.level, char));
     const level = resolved.level;
     app.setRunName(resolved.name);
     this.world = this.makeWorld(level, char);
@@ -258,6 +259,9 @@ export class MazeScene extends Phaser.Scene {
       return new HeroView(this, h.seat === this.mySeat || !prof ? atlasOf(char.classId, char.gender === 'male' ? 'm' : 'f') : atlasOf(prof.cls, prof.g), h);
     });
     this.heroView = this.heroViews[this.mySeat]!;
+    // Chạm bạn → thẻ thông tin (US-SOC-2): chạm nhanh (< 400 ms, không kéo) lên canvas hoặc vùng cần ảo. Kéo cần ảo không mở thẻ.
+    this.tapOff?.();
+    this.tapOff = party ? this.watchMateTaps() : null;
     this.syncAura();
     if (party)
       this.marks = new PartyMarks(this, this.world, party.info.profiles, this.mySeat, () => !!app.store.get().settings.reduceMotion, (seat) => {
@@ -589,6 +593,53 @@ export class MazeScene extends Phaser.Scene {
     const input = this.partyInput(this.input2.consume());
     if (input.interact) this.app.coach.signal('interact');
     link.push(input, !!input.revive);
+  }
+
+  private tapOff: (() => void) | null = null;
+
+  /** Nghe chạm nhanh lên canvas / vùng cần ảo (lớp DOM che nửa trái màn). Trả hàm hủy; scene tắt thì tự hủy. */
+  private watchMateTaps(): () => void {
+    let d: { id: number; x: number; y: number; t: number } | null = null;
+    const ok = (e: PointerEvent) => e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone'));
+    const down = (e: PointerEvent) => {
+      d = ok(e) ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
+    };
+    const up = (e: PointerEvent) => {
+      const q = d;
+      if (!q || e.pointerId !== q.id) return;
+      d = null;
+      if (Math.hypot(e.clientX - q.x, e.clientY - q.y) <= 12 && e.timeStamp - q.t <= 400) this.tapMate(e.clientX, e.clientY);
+    };
+    addEventListener('pointerdown', down, true);
+    addEventListener('pointerup', up, true);
+    const off = () => {
+      removeEventListener('pointerdown', down, true);
+      removeEventListener('pointerup', up, true);
+    };
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
+    return off;
+  }
+
+  /** Chạm (toạ độ trang) trúng hình một bạn (không phải mình, không rớt mạng; vùng ≥ 44 px) → mở thẻ thông tin của bạn đó. */
+  private tapMate(cx: number, cy: number) {
+    const party = this.party;
+    if (!party || this.finished) return;
+    const cam = this.cameras.main;
+    const r = this.game.canvas.getBoundingClientRect();
+    const k = cam.width / r.width / cam.zoom; // px trang → px thế giới
+    const wx = cam.worldView.x + (cx - r.left) * k;
+    const wy = cam.worldView.y + (cy - r.top) * k;
+    const pad = 22 * k;
+    for (const h of this.world.heroes) {
+      const v = this.heroViews[h.seat];
+      const lan = party.info.party[h.seat];
+      if (!v || lan === undefined || h.seat === this.mySeat || h.removed) continue;
+      const b = v.sprite.getBounds();
+      if (wx < b.left - pad || wx > b.right + pad || wy < b.top - pad || wy > b.bottom + pad) continue;
+      const prof = party.info.profiles[h.seat];
+      infoCard.open({ lan, cls: prof?.cls ?? 'guardian', g: prof?.g === 'f' ? 'f' : 'm' });
+      return;
+    }
   }
 
   /** Đồng bộ hình ảnh với World (chuẩn hoặc phản chiếu). `alpha` nội suy giữa hai bước sim (client: 1, vì vị trí đã nội suy sẵn). */
@@ -1054,10 +1105,12 @@ export class MazeScene extends Phaser.Scene {
         fx.burst(ev.x, ev.y, 0x2de2ff, 10);
         break;
       case 'npcTalk':
+        if (!mine) break; // làng chung: chỉ máy của bé đang đứng ở NPC mở hội thoại/cửa hàng
         sfx.key();
         void app.npcTalk(ev.npcId);
         break;
       case 'gateUse': {
+        if (!mine) break;
         const c = app.character;
         if (ev.regionId === 'forest' || c?.unlockedRegions.includes(ev.regionId)) app.openJourneys(ev.regionId);
         else {

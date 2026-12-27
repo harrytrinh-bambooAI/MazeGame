@@ -1,0 +1,24 @@
+/* Mời bạn ⏳ vào ván đang chạy (K-223): giữa-dưới màn (trống ở 667×375: cần ảo trái, cụm nút phải, thanh HUD trên), nút ≥ 44 px, không chặn phần còn lại của màn. */
+.party-invite { position: fixed; bottom: calc(54px + var(--sa-b, 0px)); left: 50%; transform: translateX(-50%); z-index: 31; display: flex; gap: 6px; pointer-events: none }
+.pinv-btn { pointer-events: auto; position: relative; min-width: 44px; min-height: 44px; padding: 4px 8px; border-radius: 12px; border: 2px solid #b8ff3c; background: rgba(20, 18, 43, 0.82); display: inline-flex; align-items: center; gap: 2px; cursor: pointer; color: #fff; font: 700 16px/1 system-ui, sans-serif }
+.pinv-btn i { font-style: normal; font-size: 16px }
+
+/* Lời mời đến (Màn 2 spec LAN-SOCIAL-UI): khung giữa màn, ✔/✖ ≥ 1,1 × --btn; chỉ icon + tên nhân vật. */
+.req-wrap { --btn: 56px; --pad: 10px; position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(8, 7, 24, 0.55); padding: max(8px, var(--sa-t, 0px)) max(8px, var(--sa-r, 0px)) max(8px, var(--sa-b, 0px)) max(8px, var(--sa-l, 0px)) }
+@media (min-width: 900px) and (min-height: 420px) { .req-wrap { --btn: 60px } }
+@media (min-width: 1100px) and (min-height: 700px) { .req-wrap { --btn: 72px } }
+.req { background: #222750; border: 2px solid #5ee0ff; border-radius: 16px; padding: var(--pad); display: flex; flex-direction: column; gap: 8px; align-items: center; color: #fff; font: 700 16px/1.1 system-ui, sans-serif }
+.req-row { display: flex; align-items: center; gap: 12px }
+.req-face { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px }
+.req-face small { font-size: 13px; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.req-ic { font-size: 28px }
+.req-time { width: 100%; height: 6px; border-radius: 3px; background: #14122b; overflow: hidden }
+.req-time b { display: block; height: 100%; background: #b8ff3c; transform-origin: left; animation: req-drain linear forwards }
+.req-btns { display: flex; gap: 14px }
+.req-btns button { min-width: calc(var(--btn) * 1.1); min-height: calc(var(--btn) * 1.1); border-radius: 14px; border: 0; color: #fff; font-size: 28px; cursor: pointer }
+.req-ok { background: #2f9e2f }
+.req-no { background: #c0392b }
+.pinv-btn.wait { opacity: 0.85 }
+.pinv-bar { position: absolute; left: 6px; right: 6px; bottom: 3px; height: 3px; border-radius: 2px; background: #b8ff3c; transform-origin: left; animation: req-drain linear forwards }
+@keyframes req-drain { from { transform: scaleX(1) } to { transform: scaleX(0) } }
+@media (prefers-reduced-motion: reduce) { .req-time b, .pinv-bar { animation: none } }

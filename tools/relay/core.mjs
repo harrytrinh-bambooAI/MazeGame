@@ -7,7 +7,10 @@ import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 export const PROTOCOL_VERSION = 3;
 /** Giao thức v4 (lock.party, to:'all', vào phòng khoá ở dạng chờ). Giai đoạn chuyển: relay nhận cả v=3 và v=4; tính năng v4 chỉ bật cho kết nối gửi v=4. */
 export const PROTOCOL_FEATURES = 4;
-const versionOk = (v) => v === PROTOCOL_VERSION || v === PROTOCOL_FEATURES;
+/** v5 (K-251227-222): thêm tin `seat` trong `d` (relay không đọc `d`), không đổi tính năng relay. Nhận 3, 4, 5.
+ * v6 (K-251228-SOC-2): thêm tin thẻ thông tin / mời / cửa sổ đổi đồ trong `d`, relay vẫn không đọc `d`. Nhận 3–6. */
+const PROTOCOL_MAX = 6;
+const versionOk = (v) => v === PROTOCOL_VERSION || (Number.isInteger(v) && v >= PROTOCOL_FEATURES && v <= PROTOCOL_MAX);
 export const MAX_MEMBERS = 3;
 /** Mã phòng LAN: 4 chữ số. Internet: 6 chữ số (PM-2). */
 export const CODE_LEN = 4;

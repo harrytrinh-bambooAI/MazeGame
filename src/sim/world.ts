@@ -167,7 +167,7 @@ export interface WorldOptions {
   /** Chơi một mình: chỉ số của anh hùng duy nhất. Có `party` thì bỏ qua (chỗ 0 lấy từ `party[0]`). */
   heroStats?: Stats;
   /**
-   * Đội 1–3 chỗ (thứ tự chỗ = thứ tự áp input mỗi tick). Số chỗ lúc dựng màn = `partyN`, KHÔNG đổi trong màn
+   * Đội 1–3 chỗ (thứ tự chỗ = thứ tự áp input mỗi tick). Số chỗ lúc dựng màn = `partyN`; chỉ `addSeat` (bạn vào giữa ván) làm tăng
    * (rớt/nối lại không đổi cân bằng). Vắng = một chỗ từ `heroStats`/`heroGear`/`petId`.
    */
   party?: readonly PartySeat[];
@@ -223,9 +223,9 @@ export class World {
   /** Các anh hùng theo thứ tự chỗ (1–3). */
   readonly heroes: Hero[];
   /** Số chỗ lúc bắt đầu màn — cố định suốt màn (dùng cho cân bằng theo số người ở Giai đoạn 3). */
-  readonly partyN: number;
+  partyN: number;
   /** Hàng `combat.partyScale[partyN]` — cố định cả màn (không đổi khi rớt/nối lại). n = 1: toàn số đơn vị. */
-  readonly scale: PartyScaleRow;
+  scale: PartyScaleRow;
   /** Anh hùng "của máy này"/chỗ đầu — chỉ để mã n = 1 và giao diện cũ chạy tiếp; luật chơi KHÔNG được dựa vào nó. */
   get hero(): Hero {
     return this.heroes[this.viewSeat]!;
@@ -332,7 +332,8 @@ export class World {
     });
     if (creepCfg) for (const h of this.heroes) h.gearShieldPct = Math.min(h.gearShieldPct, content.combat.liveRules.gearShieldMax);
     // BAL-08: sàn theo nhân vật (đòn mạnh nhất; máu/giáp của chỗ 0) cho quái thấp cấp hơn nhân vật.
-    this.creep = creepCfg ? { ...creepCfg, speed: this.partyN > 1 ? 1 : creepCfg.speed, ...(this.partyN > 1 ? { hp: creepCfg.hp * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1), minHits: creepCfg.minHits * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1) } : {}), heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def, heavyIds: content.combat.liveRules.heavyEnemies, heavyMul: content.combat.liveRules.heavyMul, eliteVsCreep: content.combat.liveRules.eliteVsCreep, teleMs: content.combat.liveRules.telegraphMs } : null;
+    this.creepBase = creepCfg;
+    this.creep = creepCfg ? this.buildCreep(creepCfg) : null;
     let uid = 1;
     const mechSpawns = new Map<MechanismModule, Spawn[]>();
     for (const s of level.spawns) {
@@ -477,6 +478,12 @@ export class World {
     ]);
     if (level.regionId === 'village' || this.mechs.some((m) => m.inst.lightAll)) this.vision.lightAll();
     this.updateVision();
+  }
+
+  /** BAL-08: hệ số quái cơ bản nhân theo số người hiện tại (`partyN`) + sàn theo nhân vật (đòn mạnh nhất; máu/giáp của chỗ 0). */
+  private buildCreep(cfg: CreepScale): CreepScale {
+    const content = this.content;
+    return { ...cfg, speed: this.partyN > 1 ? 1 : cfg.speed, ...(this.partyN > 1 ? { hp: cfg.hp * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1), minHits: cfg.minHits * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1) } : {}), heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def, heavyIds: content.combat.liveRules.heavyEnemies, heavyMul: content.combat.liveRules.heavyMul, eliteVsCreep: content.combat.liveRules.eliteVsCreep, teleMs: content.combat.liveRules.telegraphMs };
   }
 
   /** Chỗ xuất phát của chỗ i ≥ 1: lệch nhẹ khỏi điểm sinh, ô trống đầu tiên (xác định); không có thì đứng chồng lên chỗ 0. */
@@ -1336,7 +1343,9 @@ export class World {
   readonly classKit: boolean;
   /** Hệ số quái cơ bản CREEP-X3 (null = tắt). */
   private readonly castRefund: boolean;
-  readonly creep: CreepScale | null;
+  creep: CreepScale | null;
+  /** Cấu hình quái gốc (trước khi nhân theo số người): `addSeat` dựng lại `creep` từ đây. */
+  private readonly creepBase: CreepScale | null;
   private readonly respawnSlots: Spawn[] = [];
   private readonly respawnCount = new Map<string, number>();
   private respawnNextAt = 0;
@@ -2112,6 +2121,37 @@ export class World {
     this.emit({ type: 'seatLost', seat });
     this.computePool();
     this.refreshFlow(true);
+  }
+
+  /**
+   * Bạn vào giữa ván (PARTY-VILLAGE-MIDJOIN §3 2A): thêm một anh hùng ở dấu an toàn hiện tại của chỗ 0, bất tử ngắn như `rejoinSeat`.
+   * `partyN`, `scale`, `creep` tính lại cho phần VỀ SAU (quái sinh sau, nhịp hồi quái); quái đang sống giữ hệ số cũ (Q2). Trả chỗ mới.
+   * Không đụng người đang chơi: không đổi vị trí/máu/trạng thái của họ. Ném lỗi khi đã đủ `MAX_PARTY`.
+   */
+  addSeat(seat: PartySeat): number {
+    if (this.heroes.length >= MAX_PARTY) throw new Error(`World.addSeat: đã đủ ${MAX_PARTY} chỗ`);
+    if (!seat.stats) throw new Error('World.addSeat: thiếu stats');
+    const i = this.heroes.length;
+    const hh = new Hero(this.seatStart(this.heroes[0]!.checkpoint, i), seat.stats, this.content.combat);
+    hh.seat = i;
+    hh.applyGear(seat.gear);
+    if (seat.weapon) hh.weapon = seat.weapon;
+    if (seat.hasShield !== undefined) hh.hasShield = seat.hasShield;
+    if (seat.skills) hh.skills = seat.skills;
+    if (this.classKit && seat.kit) hh.applyKit(seat.kit);
+    if (this.creepBase) hh.gearShieldPct = Math.min(hh.gearShieldPct, this.content.combat.liveRules.gearShieldMax);
+    hh.iframesUntil = this.time + this.scale.reviveIframesMs;
+    this.heroes.push(hh);
+    const petDef = seat.petId ? this.content.petById.get(seat.petId) : undefined;
+    if (seat.petId && petDef) this.pets.push(new Pet(seat.petId, { x: hh.pos.x - TILE * 0.6, y: hh.pos.y }, petDef, i));
+    this.partyN = this.heroes.length;
+    this.scale = partyScaleRow(this.content.combat, this.partyN);
+    if (this.creepBase) this.creep = this.buildCreep(this.creepBase);
+    this.emit({ type: 'seatBack', seat: i });
+    for (const m of this.mechs) m.inst.onRespawn?.(this, hh);
+    this.computePool();
+    this.refreshFlow(true);
+    return i;
   }
 
   rejoinSeat(seat: number) {

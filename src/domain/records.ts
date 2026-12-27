@@ -35,13 +35,13 @@ export type TradeItemWire = z.infer<typeof TradeItemWire>;
 export const TradeRecord = z.object({
   state: z.enum(['prep', 'done', 'void']),
   /** Phần mình đưa: món (id bản lưu của mình, đang GIỮ) + vàng (đã chuyển sang escrowGold). */
-  give: z.object({ itemIds: z.array(z.string()).max(3), gold: z.number().int().min(0) }),
+  give: z.object({ itemIds: z.array(z.string()).max(20), gold: z.number().int().min(0) }),
   /** Phần mình nhận: món dạng dây (chưa thành bản ghi) + vàng. */
-  get: z.object({ items: z.array(TradeItemWire).max(3), gold: z.number().int().min(0) }),
+  get: z.object({ items: z.array(TradeItemWire).max(20), gold: z.number().int().min(0) }),
   /** Chỗ tạm của bạn kia (chuỗi do app đặt; để hỏi `tAsk` khi nối lại). */
   peer: z.string().max(40),
   at: z.number(),
-  /** Chỉ bên đưa vàng (commit TRƯỚC, BUG-041-08) mới tự hoàn khi quá 24 giờ; vắng (save cũ / bên sau) = giữ chờ gặp lại bạn, không hoàn mù. */
+  /** Chỉ bên commit TRƯỚC (BUG-041-08) mới tự hoàn khi quá 24 giờ; vắng (save cũ / bên sau) = giữ chờ gặp lại bạn, không hoàn mù. */
   canExpire: z.boolean().optional(),
   /** Id món mới đã nhận khi `done` (để gửi lại lệnh trả đúng kết quả). */
   got: z.array(z.string()).optional(),

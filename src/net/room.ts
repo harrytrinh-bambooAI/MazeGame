@@ -21,6 +21,8 @@ export interface Member {
   ping?: number;
   /** Tóm tắt nhân vật (chỉ host dùng để dựng chỗ trong sim). */
   sum?: SeatSummary;
+  /** Cờ tính năng bản 5 trở lên (tin `hello.f`); vắng = máy v4 cũ. */
+  f?: string[];
 }
 
 export interface RoomView {
@@ -165,7 +167,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
       if (!d) return v;
       switch (d.k) {
         case 'hello':
-          return upd(v, msg.from, (m) => ({ ...m, hero: d.hero, ...(d.sum ? { sum: d.sum } : {}) }));
+          return upd(v, msg.from, (m) => ({ ...m, hero: d.hero, ...(d.sum ? { sum: d.sum } : {}), ...(d.f ? { f: d.f } : {}) }));
         case 'ready':
           return upd(v, msg.from, (m) => ({ ...m, ready: d.on }));
         case 'pick':
@@ -187,6 +189,10 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
           if (msg.from !== v.host) return v;
           if (d.party.includes(v.me)) return { ...v, elig: {}, phase: 'started', party: d.party, startInfo: d.g ?? v.startInfo, count: null, waiting: false, playRegion: d.r ?? v.playRegion };
           return v.phase === 'lobby' ? { ...v, waiting: true, locked: true, party: d.party, count: null, playRegion: d.r ?? v.playRegion } : v;
+        case 'seat':
+          // v5: host thêm chỗ giữa ván — nhóm và danh sách chỗ dài thêm (idempotent: đã có thì bỏ qua).
+          if (msg.from !== v.host || v.phase !== 'started' || v.party.includes(d.ls) || v.party.length !== d.i) return v;
+          return { ...v, party: [...v.party, d.ls], startInfo: v.startInfo ? { ...v.startInfo, seats: [...v.startInfo.seats, d.base] } : v.startInfo };
         case 'end':
           // Ván kết thúc: bạn đang chờ về sảnh (sẵn sàng đặt lại).
           return v.waiting ? { ...v, waiting: false, locked: false, party: [], count: null, playRegion: null, members: v.members.map((m) => ({ ...m, ready: false })) } : v;

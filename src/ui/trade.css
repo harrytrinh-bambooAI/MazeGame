@@ -1,90 +1,19 @@
-/* Màn Đổi đồ (DES-BAG-01 §7). Token dùng lại: --bg --card --line --cyan --orange --lime --gold --muted. Không cuộn (trừ lưới món). */
+/* Đổi đồ (SOC-6, LAN-SOCIAL-UI Màn 2 + 3). Token dùng lại: --bg --card --line --cyan --orange --lime --gold --muted. Không cuộn (trừ lưới balo trong bộ chọn). */
 @keyframes tr-pop { from { transform: scale(.6); opacity: 0 } to { transform: none; opacity: 1 } }
 @keyframes tr-spin { 50% { transform: rotate(14deg) } }
-.tr-root { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; padding: max(8px, var(--sa-t)) max(10px, var(--sa-r)) max(8px, var(--sa-b)) max(10px, var(--sa-l)); background: radial-gradient(120% 120% at 50% 0%, #2a2f66 0%, var(--bg) 70%); color: var(--text); font-family: var(--font); overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation }
+.tr-root { --cell: 44px; --btn: 56px; --gap: 4px; --fs: 15px; position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; box-sizing: border-box; padding: max(8px, var(--sa-t)) max(8px, var(--sa-r)) max(8px, var(--sa-b)) max(8px, var(--sa-l)); background: radial-gradient(120% 120% at 50% 0%, #2a2f66 0%, var(--bg) 70%); color: var(--text); font: 700 var(--fs)/1.1 var(--font); overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation }
+@media (min-width: 900px) and (min-height: 420px) { .tr-root { --cell: 52px; --btn: 60px; --gap: 6px; --fs: 17px } }
+@media (min-width: 1100px) and (min-height: 700px) { .tr-root { --cell: 72px; --btn: 72px; --gap: 8px; --fs: 22px } }
 .tr-root .grow { flex: 1 }
-.tr-top { display: flex; align-items: center; gap: 8px; min-height: 48px; flex: none; background: #1c2045; border: 2px solid var(--line); border-radius: 14px; padding: 2px 8px }
-.tr-title { font-size: 16px }
-.tr-dots { display: inline-flex; gap: 6px; margin-left: 10px }
-.tr-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line) }
-.tr-dots i.on { background: var(--cyan) }
-.tr-gold { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-size: 16px }
-.tr-btn { min-width: 44px; min-height: 44px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--text); font: 800 18px/1 var(--font); cursor: pointer; display: inline-grid; place-items: center; padding: 0 }
-.tr-body { flex: 1; min-height: 0; display: flex }
-.tr-body > * { flex: 1; min-width: 0; min-height: 0 }
-.tr-coins { display: inline-flex }
 
-/* Khung 1 */
-.tr-pick { display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 6px 8px }
-.tr-friends { grid-row: 1 / 3; display: flex; flex-direction: column; gap: 6px; min-height: 0 }
-.tr-friend { flex: 1; max-height: 130px; min-height: 80px; min-width: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--card); border: 2px solid var(--line); border-radius: 14px; color: var(--text); cursor: pointer; padding: 0 }
-.tr-friend.small { min-height: 64px; flex-direction: row; gap: 4px }
-.tr-friend.sel { border: 3px solid var(--cyan) }
-.tr-friend small { color: var(--muted); font-weight: 800 }
-.tr-items { display: grid; grid-template-columns: repeat(auto-fill, 52px); grid-auto-rows: 52px; gap: 6px; align-content: start; overflow-y: auto; overscroll-behavior: contain; min-height: 0 }
-.tr-item { width: 52px; height: 52px; padding: 0; display: grid; place-items: center; background: var(--card); border: 3px solid var(--rc, var(--line)); border-radius: 10px; cursor: pointer }
-.tr-item.sel { outline: 3px solid var(--cyan); outline-offset: 2px }
-.tr-empty { grid-column: 1 / -1; margin: 0; font-size: 40px; opacity: .5; display: flex; gap: 6px; align-items: center }
-.tr-send { justify-self: end; min-width: 120px; min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--orange); border: 3px solid #ffd29a; border-radius: 14px; color: #1b0f00; font: 800 24px/1 var(--font); cursor: pointer; padding: 4px 14px }
-.tr-send:disabled { opacity: .35 }
-
-/* Khung 2 */
-.tr-price { display: grid; grid-template-columns: 150px minmax(0, 1fr) 120px; gap: 8px; align-items: stretch }
-.tr-left { display: flex; flex-direction: column; gap: 4px; justify-content: space-between; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 6px; align-items: center; min-height: 0 }
-.tr-card { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center }
-.tr-card-ico { display: grid; place-items: center; border: 3px solid var(--rc, var(--line)); border-radius: 12px; padding: 4px }
-.tr-card-name { font-size: 13px; display: flex; align-items: center; gap: 3px }
-.tr-card-stat { color: var(--muted); font-weight: 800 }
-.tr-shop { color: var(--muted); display: inline-flex; align-items: center; gap: 4px }
-.tr-tiers { display: flex; flex-direction: column; gap: 6px; min-height: 0 }
-.tr-tier { flex: 1; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px; background: var(--card); border: 2px solid var(--line); border-radius: 14px; color: var(--gold); font: 800 28px/1 var(--font); cursor: pointer }
-.tr-tier.sel { border: 3px solid var(--cyan) }
-.tr-shopmark { font-size: 14px; color: var(--muted) }
-.tr-price .tr-send { align-self: stretch; flex-direction: column; justify-self: stretch; min-width: 0 }
-
-/* Khung 3 */
-.tr-invite, .tr-confirm, .tr-wait, .tr-count { align-items: center; justify-content: center; display: flex; flex-direction: column; gap: 10px }
-.tr-offer, .tr-row { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border: 3px solid var(--cyan); border-radius: 16px; background: #1c2045 }
-.tr-row { border-color: transparent; background: none }
-.tr-arrow { font-size: 28px; color: var(--muted) }
-.tr-offer-item { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; border: 3px solid var(--rc, var(--line)); border-radius: 12px; padding: 4px }
-.tr-offer-item small { font-weight: 800; color: var(--muted) }
-.tr-up { color: var(--lime); font-style: normal }
-.tr-price-tag { display: inline-flex; flex-direction: column; align-items: center; color: var(--gold); font-size: 28px }
-.tr-mygold { margin: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--gold); font-size: 18px }
-.tr-ok { color: var(--lime) }
-.tr-no { color: var(--orange) }
+/* Màn 2 (lời mời) + chờ + kết quả */
+.tr-mid { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 12px }
+.tr-offer { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border: 3px solid var(--cyan); border-radius: 16px; background: #1c2045 }
+.tr-arrow { font-size: 28px }
 .tr-actions { display: flex; gap: 16px }
-.tr-yn { min-width: 150px; min-height: 64px; border-radius: 16px; border: 3px solid var(--line); background: var(--card); color: var(--text); font: 800 34px/1 var(--font); cursor: pointer; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px }
+.tr-yn { min-width: 150px; min-height: var(--btn); border-radius: 16px; border: 3px solid var(--line); background: var(--card); color: var(--text); font: 800 30px/1 var(--font); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px }
 .tr-yn.yes { background: var(--lime); border-color: #d7ffa0; color: #10230a }
-.tr-yn:disabled { opacity: .35 }
-.tr-yn.wide { min-width: 160px; min-height: 60px }
-.tr-yn.orange { border-color: var(--orange) }
-
-/* Khung 4: ⚠ + giữ nút */
-.tr-warn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; background: color-mix(in srgb, var(--gold) 15%, var(--bg)); border: 3px solid var(--gold); border-radius: 12px; font-size: 24px }
-.tr-warn b { color: var(--gold); font-size: 36px }
-.tr-who { position: relative; display: inline-flex }
-.tr-badge { position: absolute; right: -6px; top: -6px; width: 26px; height: 26px; border-radius: 50%; background: var(--lime); color: #10230a; display: grid; place-items: center; font: 800 16px/1 var(--font); font-style: normal }
-.tr-yn.hold { --hold: 0; overflow: visible; touch-action: none; -webkit-touch-callout: none }
-.tr-yn.hold::after { content: ''; position: absolute; inset: -7px; border-radius: 20px; padding: 4px; background: conic-gradient(var(--gold) calc(var(--hold) * 360deg), transparent 0); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none }
-.tr-holdhint { position: absolute; top: -22px; left: 0; right: 0; text-align: center; font-size: 12px; color: var(--gold); font-weight: 700 }
-
-/* Khung 5 */
-.tr-count { flex-direction: row; gap: 10px; flex-wrap: wrap }
-.tr-count > .tr-yn { flex-basis: 100% ; max-width: 160px }
-.tr-ring { position: relative; width: 150px; height: 150px; display: grid; place-items: center }
-.tr-ring svg { position: absolute; inset: 0 }
-.tr-secs { font-size: 44px; color: var(--text); position: relative }
-.tr-mini { position: absolute; bottom: 22px; display: inline-flex; gap: 2px }
-
-/* Chờ */
-.tr-wait { flex-direction: row; flex-wrap: wrap; gap: 14px }
 .tr-spin { font-size: 36px; animation: tr-spin 1.2s ease-in-out infinite }
-.tr-big { font-size: 28px; color: var(--gold) }
-.tr-wait > .tr-yn { flex-basis: 100%; max-width: 160px }
-
-/* Khung 6 */
 .tr-result { margin: auto; width: min(320px, 100%); min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #1c2045; border: 3px solid var(--gold); border-radius: 16px; color: var(--text); font: 800 18px/1.1 var(--font); cursor: pointer }
 .tr-result.ok { border-color: var(--lime) }
 .tr-result.no, .tr-result.net { border-color: var(--line) }
@@ -93,8 +22,62 @@
 .tr-result.fx .tr-result-ico { animation: tr-pop .3s ease-out }
 .tr-rm .tr-spin, .tr-rm .tr-result-ico { animation: none }
 
+/* Màn 3: 3 cột mình · giữa · bạn */
+.tw { position: relative; flex: 1; min-height: 0; display: flex; align-items: stretch; justify-content: center; gap: var(--gap) }
+.tw-half { flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--gap); padding: var(--gap); background: #1c2045; border: 2px solid var(--line); border-radius: 14px; align-self: center }
+.tw-half.my .tw-head .icon, .tw-half.my .tw-noface { outline: 3px solid var(--cyan); border-radius: 10px }
+.tw-half.your .tw-head .icon, .tw-half.your .tw-noface { outline: 3px solid var(--lime); border-radius: 10px }
+.tw-half.locked { background: #2a2c3a; border-color: #6b6f86 }
+.tw-half.locked .tw-grid, .tw-half.locked .tw-gold { filter: grayscale(1) }
+.tw-head { display: flex; align-items: center; gap: 6px; min-height: var(--cell) }
+.tw-head .icon { zoom: calc(var(--cell) / 44) }
+.tw-name { font-size: var(--fs); color: var(--muted) }
+.tw-noface { font-size: 28px }
+.tw-state { min-width: var(--cell); min-height: calc(var(--cell) * .7); display: inline-grid; place-items: center; border: 2px solid var(--line); border-radius: 12px; font-size: calc(var(--fs) + 2px) }
+.tw-grid { position: relative; display: grid; grid-template-columns: repeat(5, var(--cell)); grid-auto-rows: var(--cell); gap: var(--gap) }
+.tw-slot { position: relative; width: var(--cell); height: var(--cell); box-sizing: border-box; padding: 0; display: grid; place-items: center; background: transparent; border: 2px dashed var(--line); border-radius: 10px; color: var(--muted); font: 800 calc(var(--fs) + 4px)/1 var(--font); cursor: pointer }
+.tw-slot .icon { zoom: calc(var(--cell) / 44) }
+.tw-slot.item { background: var(--card); border: 3px solid var(--rc, var(--line)) }
+div.tw-slot { cursor: default }
+.tw-slot.off { filter: grayscale(1); opacity: .55; cursor: default }
+.tw-slot:disabled { cursor: default }
+.tw-lv { position: absolute; right: 2px; bottom: 0; font: 800 11px/1 var(--font); font-style: normal; color: var(--text); text-shadow: 0 1px 2px #000 }
+.tw-why { position: absolute; left: 1px; top: 1px; font-style: normal; font-size: 12px; line-height: 1; filter: none }
+.tw-slot.fresh { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 55%, transparent) }
+.tw-lock { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--cell) * 1.4); pointer-events: none; opacity: .85 }
+.tw-gold { box-sizing: border-box; min-height: var(--cell); display: flex; align-items: center; gap: 8px; padding: 0 10px; background: var(--card); border: 3px solid var(--gold); border-radius: 12px; color: var(--gold); font: 800 calc(var(--fs) + 3px)/1 var(--font); cursor: pointer }
+.tw-gold.dashed, .tw-gold:disabled { border-style: dashed; cursor: default }
+.tw-mid { flex: 1; min-width: calc(var(--btn) + 4px); max-width: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--gap) * 2) }
+.tw-btn { min-width: var(--btn); width: 100%; min-height: var(--btn); box-sizing: border-box; border-radius: 16px; border: 3px solid var(--line); background: var(--card); color: var(--text); font: 800 calc(var(--fs) + 10px)/1 var(--font); cursor: pointer; display: inline-grid; place-items: center; padding: 0 }
+.tw-btn.yes { min-height: calc(var(--btn) * 1.15); background: var(--lime); border-color: #d7ffa0; color: #10230a }
+.tw-btn.yes:disabled { background: #3a3f5c; border-color: var(--line); color: var(--muted); opacity: .6; cursor: default }
+.tw-btn.no { background: var(--orange); border-color: #ffb27a; color: #14122b }
+.tw-wait { display: inline-flex; align-items: center; gap: 4px; font-size: calc(var(--fs) + 10px) }
+.tw-wait .icon { zoom: calc(var(--cell) / 44) }
+.tw-ring { --p: 360deg; width: calc(var(--btn) * 1.5); height: calc(var(--btn) * 1.5); border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--gold) var(--p), var(--line) 0); position: relative }
+.tw-ring::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: #1c2045 }
+.tw-ring b { position: relative; font-size: calc(var(--fs) + 14px); color: var(--text) }
+.tw-toast { position: absolute; top: 0; left: 50%; transform: translateX(-50%); margin: 0; padding: 4px 14px; background: var(--card); border: 2px solid var(--gold); border-radius: 12px; font-size: calc(var(--fs) + 6px); pointer-events: none }
+
+/* Lớp phủ: bộ chọn đồ + bàn số */
+.tw-ov { position: absolute; inset: 0; z-index: 2; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--gap); padding: var(--gap); background: color-mix(in srgb, var(--bg) 94%, transparent); border-radius: 14px }
+.tw-filters { display: flex; flex-wrap: wrap; gap: var(--gap); flex: none }
+.tw-chip { flex: none; min-width: var(--cell); min-height: var(--cell); box-sizing: border-box; padding: 0; display: inline-grid; place-items: center; background: var(--card); border: 2px solid var(--line); border-radius: 10px; color: var(--text); font-size: calc(var(--fs) + 4px); cursor: pointer }
+.tw-chip .icon { zoom: calc(var(--cell) / 44) }
+.tw-chip.close { margin-left: auto }
+.tw-chip.sel { border: 3px solid var(--orange) }
+.tw-pgrid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, var(--cell)); grid-auto-rows: var(--cell); gap: var(--gap); align-content: start; overflow-y: auto; overscroll-behavior: contain }
+.tw-empty { grid-column: 1 / -1; margin: 0; font-size: 40px; opacity: .5 }
+.tw-ov.keypad { align-items: center; justify-content: center }
+.tw-pad { display: flex; flex-direction: column; align-items: stretch; gap: var(--gap) }
+.tw-val { display: flex; align-items: center; gap: 8px; min-height: var(--cell); padding: 0 12px; background: var(--card); border: 3px solid var(--gold); border-radius: 12px; color: var(--gold); font: 800 calc(var(--fs) + 8px)/1 var(--font) }
+.tw-val.warn { border-color: var(--orange); animation: tr-pop .25s ease-out }
+.tw-keys { display: grid; grid-template-columns: repeat(3, var(--btn)) var(--btn); grid-template-rows: repeat(4, calc(var(--btn) * .8)); gap: var(--gap) }
+.tw-key { box-sizing: border-box; min-width: var(--cell); min-height: var(--cell); background: var(--card); border: 2px solid var(--line); border-radius: 12px; color: var(--text); font: 800 calc(var(--fs) + 8px)/1 var(--font); cursor: pointer; display: grid; place-items: center; padding: 0 }
+.tw-key.ok { grid-column: 4; grid-row: 1 / 5; background: var(--lime); border-color: #d7ffa0; color: #10230a }
+@media (prefers-reduced-motion: reduce) { .tr-spin, .tr-result.fx .tr-result-ico, .tw-val.warn { animation: none } }
+.tr-rm .tw-val.warn { animation: none }
+
 /* Nút Đổi ở ô bạn trong sảnh */
 .lb-trade { margin-left: auto; width: 44px; height: 44px; min-width: 44px; padding: 0; border-radius: 12px; border: 2px solid var(--cyan); background: #1f4d66; display: inline-grid; place-items: center; cursor: pointer }
 .lb-trade:disabled { opacity: .35; border-color: var(--line); background: var(--card) }
-/* T-02: theo cả cài đặt hệ thống (không chỉ lớp .tr-rm) */
-@media (prefers-reduced-motion: reduce) { .tr-spin, .tr-result.fx .tr-result-ico { animation: none } }

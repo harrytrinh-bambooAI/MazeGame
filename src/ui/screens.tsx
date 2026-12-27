@@ -49,6 +49,9 @@ import { RestNudge } from './restNudge';
 import { QuestBoard } from './questBoard';
 import { CharPanel } from './charPanel';
 import { PartyPing } from './partyPing';
+import { InfoCardHost } from './infoCard';
+import { PartyInvite } from './partyInvite';
+import { TradeHost } from './trade';
 import { FireflyTotal } from './fireflyCard';
 import { InstallButton, IosInstallSheet } from './shell';
 import { enterAppMode, maybeShowIosHint } from './appShell';
@@ -78,6 +81,9 @@ export function Root({ app }: { app: App }) {
       <QuestBoard />
       <CharPanel app={app} />
       <PartyPing app={app} />
+      <InfoCardHost app={app} />
+      <PartyInvite app={app} />
+      <TradeHost app={app} />
       <BossPick app={app} />
       <ParentCorner app={app} />
       <TextScale app={app} />

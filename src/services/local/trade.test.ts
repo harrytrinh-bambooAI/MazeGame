@@ -1,6 +1,7 @@
 // T1 · INTERNET-PLAY §5.3 "Unit giao dịch": lệnh trade.prepare/commit/abort trên cả MemoryStorage và IdbStorage.
 // (Ở services vì cần bộ xử lý + sổ ledger; domain không được import services.)
-import { BAG_CAPACITY, itemToWire, tradePriceTiers } from '@/domain/trade/trade';
+import { buyPrice } from '@/domain/items/items';
+import { BAG_CAPACITY, itemToWire } from '@/domain/trade/trade';
 import { checkLedgerInvariants, content, factories, harness, type Harness } from './testkit';
 
 const TPL = 'forest_helmet';
@@ -13,7 +14,7 @@ async function pair(make: () => Promise<import('@/storage/types').StorageAdapter
   const g = await a.ok<{ itemIds: string[] }>('dev.grant', { items: [{ templateId: TPL, level: 1, rarity }] });
   await b.ok('dev.grant', { gold: 1000 });
   const item = a.view().items.get(g.itemIds[0]!)!;
-  const price = tradePriceTiers(content, item)[0]!;
+  const price = Math.max(5, Math.ceil((buyPrice(content, item) * 0.2 - 1e-9) / 5) * 5); // giá mẫu: 20% giá shop (số cũ của bậc 1)
   const wire = itemToWire(item);
   return { a, b, item, price, wire };
 }
@@ -110,16 +111,15 @@ describe.each(factories)('trade.* trên $name', ({ make }) => {
     for (const [code, w] of cases) expect(await bad(w), code).toMatchObject({ ok: false, error: { code } });
     expect(b.view().character.gold).toBe(1000);
     expect(b.view().character.trades ?? {}).toEqual({});
-    // giá ngoài ba bậc, hoặc không đủ vàng
-    expect(await prepB(b, id('p'), wire, price + 1)).toMatchObject({ ok: false, error: { code: 'BAD_PRICE' } });
+    // giá tự do (PD-478) nhưng không quá vàng khả dụng
+    expect(await prepB(b, id('p'), wire, 1001)).toMatchObject({ ok: false, error: { code: 'NO_GOLD' } });
     expect(await b.run('trade.prepare', { tradeId: id('q'), peer: 'A', give: { itemIds: [], gold: price }, get: { items: [wire], gold: 0 } }, 'sai-requestId')).toMatchObject({ ok: false, error: { code: 'BAD_REQUEST' } });
   });
 
-  it('đồ đang mặc / khoá / không phải của mình không đổi được; hai món một lần bị từ chối', async () => {
+  it('đồ đang mặc / khoá / không phải của mình không đổi được; 21 món một bên bị từ chối', async () => {
     const { a, item, price } = await pair(make);
     await a.ok('dev.grant', { items: [{ templateId: TPL, level: 1, rarity: 'rare' }] });
-    const [i1, i2] = [...a.view().items.keys()];
-    expect(await a.run('trade.prepare', { tradeId: id('m'), peer: 'B', give: { itemIds: [i1, i2], gold: 0 }, get: { items: [], gold: price } }, req(id('m'), 'prep'))).toMatchObject({ ok: false, error: { code: 'BAD_REQUEST' } });
+    expect(await a.run('trade.prepare', { tradeId: id('m'), peer: 'B', give: { itemIds: Array.from({ length: 21 }, (_, k) => `x${k}`), gold: 0 }, get: { items: [], gold: price } }, req(id('m'), 'prep'))).toMatchObject({ ok: false, error: { code: 'BAD_REQUEST' } });
     await a.ok('item.setFlags', { itemIds: [item.id], locked: true });
     expect(await prepA(a, id('n'), item.id, price)).toMatchObject({ ok: false, error: { code: 'LOCKED' } });
     await a.ok('item.setFlags', { itemIds: [item.id], locked: false });
@@ -195,20 +195,14 @@ describe.each(factories)('trade.* trên $name', ({ make }) => {
     expect((await prepB(b, id('f0'), wire, price)).ok).toBe(true);
   });
 
-  it('balo đầy lúc commit (sau prepare): commit từ chối BAG_FULL, không đổi gì; abort trả lại vàng', async () => {
+  it('chỗ đã giữ từ prepare: balo đầy thêm SAU prepare vẫn commit được (không kẹt BAG_FULL, không lệch hai bên)', async () => {
     const { b, price, wire } = await pair(make);
     expect((await prepB(b, id('f2'), wire, price)).ok).toBe(true);
     await b.ok('dev.grant', { items: Array.from({ length: BAG_CAPACITY }, () => ({ templateId: TPL, level: 1, rarity: 'common' })) });
-    const goldBefore = b.view().character.gold;
     const c = await b.run('trade.commit', { tradeId: id('f2') }, req(id('f2'), 'commit'));
-    expect(c.ok).toBe(false);
-    if (!c.ok) expect(c.error.code).toBe('BAG_FULL');
-    expect(b.view().character.gold).toBe(goldBefore);
-    expect(b.view().character.trades?.[id('f2')]?.state).toBe('prep');
-    expect([...b.view().items.values()].filter((i) => i.state === 'OWNED' && i.source === 'TRADE')).toHaveLength(0);
-    await b.ok('trade.abort', { tradeId: id('f2') }, req(id('f2'), 'abort'));
-    expect(b.view().character.gold).toBe(1000);
-    expect(b.view().character.escrowGold ?? 0).toBe(0);
+    expect(c.ok).toBe(true);
+    expect(b.view().character.trades?.[id('f2')]?.state).toBe('done');
+    expect([...b.view().items.values()].filter((i) => i.state === 'OWNED' && i.source === 'TRADE')).toHaveLength(1);
     await checkLedgerInvariants(b);
   });
 });

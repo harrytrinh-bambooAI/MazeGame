@@ -2,7 +2,8 @@
 // Thuần TypeScript (không Phaser/DOM): đồng hồ được truyền vào nên test chạy bằng relay giả + đồng hồ giả.
 import type { LanSession } from '@/net/session';
 import { hostPaused } from '@/net/room';
-import type { AppMsg, HeroProfile, SeatSummary, StartInfo } from '@/net/protocol';
+import type { AppMsg, HeroProfile, SeatBase, SeatSummary, StartInfo } from '@/net/protocol';
+import { seatFromBase } from './summary';
 import { EXTRAP_MAX_MS, extrapolate, INTERP_MIN_MS, JitterMeter } from './interp';
 import { SelfPredictor } from './predict';
 import { assembleInputs } from '@/sim/party';
@@ -188,6 +189,24 @@ export class HostLink implements LinkCommon {
     } else if (d.k === 'need') {
       this.sendFull(r.lobbySeat);
     }
+  }
+
+  /**
+   * Bạn `ls` vào giữa ván (v5): relay khoá lại với nhóm mới + báo `seat` cho nhóm + `start` riêng (qua `session.addToParty`), sim thêm anh hùng
+   * (`World.addSeat`), thêm điều khiển từ xa cho chỗ mới và gửi ảnh đầy đủ cho bạn đó. false = không đủ điều kiện (không thay đổi gì).
+   * `seat` do host dựng từ `hello.sum` của bạn (cùng đường `seatFromSummary` như lúc bắt đầu).
+   */
+  addMember(ls: number, seat: PartySeat, base: SeatBase, sum?: SeatSummary): boolean {
+    const w = this.world;
+    if (!w || this.closed || !this.session.addToParty(ls, base)) return false;
+    const i = w.addSeat(seat);
+    this.info.party.push(ls);
+    this.info.profiles.push(this.session.room.members.find((m) => m.seat === ls)?.hero ?? null);
+    this.info.start = { ...this.info.start, seats: [...this.info.start.seats, base] };
+    (this.sums as (SeatSummary | undefined)[])[i] = sum;
+    this.remotes.set(ls, { lobbySeat: ls, seat: i, mx: 0, my: 0, revive: false, at: 0, lastTick: -1, attack: false, interact: false, skill: null, help: null, away: false });
+    this.sendFull(ls);
+    return true;
   }
 
   /** Rớt/nối lại: gỡ chỗ (bóng đứng yên) / trả chỗ + gửi ảnh đầy đủ. */
@@ -483,6 +502,16 @@ export class ClientLink implements LinkCommon {
   private onMsg(from: number, d: AppMsg) {
     if (from !== this.session.room.host) return; // chỉ nghe host
     if (d.k === 'end') return this.finish(d.why);
+    if (d.k === 'seat') {
+      // v5: bạn vào giữa ván. Idempotent: chỉ nhận đúng chỗ kế tiếp (bạn mới tự dựng đủ chỗ từ `start`, nên `seat` tới trễ bị bỏ qua).
+      const w = this.world;
+      if (!w || d.i !== this.info.party.length || w.heroes.length !== d.i) return;
+      w.addSeat(seatFromBase(d.base));
+      this.info.party.push(d.ls);
+      this.info.profiles.push(this.session.room.members.find((m) => m.seat === d.ls)?.hero ?? null);
+      this.info.start = { ...this.info.start, seats: [...this.info.start.seats, d.base] };
+      return;
+    }
     if (d.k !== 'snap') return;
     const w = this.world;
     if (!w) return;

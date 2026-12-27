@@ -1,0 +1,32 @@
+/* Thẻ thông tin bạn (LAN-SOCIAL-UI Màn 1): giữa màn, game vẫn chạy; ô đồ --cell, nút --btn theo khổ; không cuộn dọc. */
+.ic-back {
+  --cell: 44px; --btn: 56px; --gap: 4px; --fs: 15px;
+  position: fixed; inset: 0; z-index: 55; display: flex; align-items: center; justify-content: center;
+  padding: max(8px, var(--sa-t, 0px)) max(8px, var(--sa-r, 0px)) max(8px, var(--sa-b, 0px)) max(8px, var(--sa-l, 0px));
+  font-size: var(--fs); pointer-events: none;
+}
+.ic-card { pointer-events: auto }
+@media (min-width: 900px) and (min-height: 420px) { .ic-back { --cell: 52px; --btn: 60px; --gap: 6px; --fs: 17px } }
+@media (min-width: 1100px) and (min-height: 700px) { .ic-back { --cell: 72px; --btn: 72px; --gap: 8px; --fs: 22px } }
+.ic-card {
+  display: flex; flex-direction: column; gap: var(--gap); max-height: 100%; box-sizing: border-box; padding: calc(var(--gap) * 2);
+  border-radius: 18px; background: #1c2045; border: 3px solid var(--line); color: var(--text); font-family: var(--font); font-weight: 800; overflow: hidden;
+}
+.ic-head { display: flex; align-items: center; gap: calc(var(--gap) * 2); min-height: 44px }
+.ic-portrait { flex: none; display: inline-flex; padding: 2px; border-radius: 10px; border: 3px solid var(--cyan); background: #14122b }
+.ic-who { display: flex; flex-direction: column; line-height: 1.15 }
+.ic-who small { color: var(--muted); font-size: .85em }
+.ic-power { margin-left: auto; color: var(--gold); font-size: 1.3em; white-space: nowrap }
+.ic-wait { font-size: 2em; line-height: 1; padding: 0 var(--gap) }
+.ic-mid { display: flex; gap: calc(var(--gap) * 2); align-items: center }
+.ic-equip { display: grid; grid-template-columns: repeat(5, var(--cell)); grid-auto-rows: var(--cell); gap: var(--gap) }
+.ic-cell { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 3px solid var(--rc, var(--line)); background: #14122b }
+.ic-cell.empty { border: 2px dashed var(--line); opacity: .5 }
+.ic-cell small { position: absolute; right: 3px; bottom: 1px; font-size: .7em; line-height: 1; color: #fff; text-shadow: 0 0 3px #000 }
+.ic-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; min-width: 70px }
+.ic-stats li { display: flex; align-items: center; justify-content: space-between; gap: 6px }
+.ic-stats small { color: var(--muted) }
+.ic-btns { display: flex; gap: var(--gap); justify-content: center }
+.ic-btn { position: relative; min-width: calc(var(--btn) * 1.5); min-height: var(--btn); border-radius: 14px; font-size: 1em; display: inline-flex; align-items: center; justify-content: center; gap: 6px }
+.ic-btn:disabled { opacity: .4; filter: grayscale(.7); cursor: not-allowed }
+.ic-why { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: #8f96d8; color: #14122b; font-style: normal; font-size: 13px; line-height: 22px; text-align: center }
