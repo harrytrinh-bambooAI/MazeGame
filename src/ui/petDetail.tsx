@@ -8,6 +8,24 @@ import { AtlasSprite, reducedMotion } from './atlasSprite';
 import { useStore } from './hooks';
 import './petDetail.css';
 
+/** Sân khấu bên phải: pet đang chọn cỡ lớn chạy clip di chuyển sẵn có; ngoại hình đang mặc thì thêm phụ kiện + quầng màu. Giảm chuyển động → AtlasSprite tự đứng ở khung đầu. */
+export function PetPreview({ pet, skin }: { pet: PetDef; skin?: { id: string; tint: string } }) {
+  const size = innerHeight >= 800 ? 220 : innerHeight >= 400 ? 110 : 52;
+  return (
+    <div class="pet-preview" data-testid="pet-preview" data-pet={pet.id} data-move={pet.flies ? 'fly' : 'walk'} data-skin={skin?.id ?? ''} style={{ '--class-color': skin?.tint ?? pet.color }}>
+      <div class="pet-preview-body">
+        <AtlasSprite group={`pet_${pet.id}`} names={['move_side', 'idle_side', 'idle_down']} size={size} fps={8} />
+        {skin && (
+          <span class="pet-preview-skin">
+            <AtlasSprite group="pet_skins" names={[`skin_${skin.id}`]} size={Math.round(size * 0.4)} />
+          </span>
+        )}
+      </div>
+      <span class="pet-preview-ground" aria-hidden="true" />
+    </div>
+  );
+}
+
 export function PetDetail({ app, pet, c }: { app: App; pet: PetDef; c: CharacterRecord }) {
   const calm = useStore(app.store, (s) => s.settings.reduceMotion) || reducedMotion();
   const points = c.petDeeds?.[pet.id] ?? 0;

@@ -23,7 +23,7 @@ import { offerUsableNow, savingProgress } from '@/domain/shop/shop';
 import type { ItemRecord, OfferRecord } from '@/domain/records';
 import { useCompact, useKeyboardNav, useMedia860, usePhoneLand, useStore } from './hooks';
 import { PaperDoll } from './paperDoll';
-import { PetDetail } from './petDetail';
+import { PetDetail, PetPreview } from './petDetail';
 import { Icon, itemIconFrame, RarityBadge, stackIconFrame } from './icons';
 import { bindSkillPopup } from './skillPopup';
 import { LOCK_COLOR, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
@@ -1327,6 +1327,7 @@ function PetTab({ app }: { app: App }) {
               ))}
             </div>
           )}
+          <PetPreview pet={shown} skin={c.petId === shown.id ? skins.find((s) => s.id === c.petSkin) : undefined} />
         </div>
       </div>
     </div>

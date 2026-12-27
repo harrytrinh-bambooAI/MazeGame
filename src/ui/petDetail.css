@@ -11,7 +11,7 @@
 }
 .pet-turn {
   width: 76px;
-  height: 76px;
+  height: 60px;
   perspective: 240px;
   display: grid;
   place-items: center;
@@ -50,5 +50,55 @@
 @media (prefers-reduced-motion: reduce) {
   .pet-turn[data-spin] .pet-turn-in {
     animation: none;
+  }
+}
+
+/* Sân khấu xem trước pet bên phải (lấp chỗ trống): cao theo chiều cao màn hình, không làm trang cuộn. */
+.pet-preview {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  height: clamp(64px, 26vh, 300px);
+  margin-top: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--class-color, #ffffff40);
+  background: radial-gradient(ellipse at 50% 85%, color-mix(in srgb, var(--class-color, #fff) 35%, transparent), transparent 70%), #ffffff08;
+  overflow: hidden;
+}
+.pet-preview-body {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 0 8px var(--class-color, #fff));
+  margin-bottom: 8px;
+}
+.pet-preview[data-move='fly'] .pet-preview-body {
+  margin-bottom: 14px;
+}
+.pet-preview-ground {
+  position: absolute;
+  bottom: 6px;
+  width: 50%;
+  height: 8px;
+  border-radius: 50%;
+  background: #00000066;
+}
+.pet-preview-skin {
+  position: absolute;
+  left: 50%;
+  top: -6%;
+  transform: translateX(-50%);
+}
+
+/* 667x375: hình xem trước thay hình xoay nhỏ trong khung chi tiết (hai hình trùng), để vừa không cuộn. */
+@media (max-height: 399px) {
+  .pet-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pet-turn {
+    display: none;
+  }
+  .pet-preview {
+    height: 60px;
+    margin-top: 2px;
   }
 }
