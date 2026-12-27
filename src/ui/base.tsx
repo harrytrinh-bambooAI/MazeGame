@@ -1,6 +1,7 @@
 // Căn cứ: Balo (nhân vật + trang bị + tự bán + lịch sử bán), Cửa hàng (8 ô + ghim + quầy), Xưởng (công thức + đổi huy hiệu).
 // Toàn bộ thao tác bằng bàn phím: ↑↓←→ chọn, Enter bấm, Esc quay lại. Logic nằm ở domain; UI chỉ gọi lệnh.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { createPortal } from 'preact/compat';
 import { VARIANT_ICON } from './craftVariantIcon';
 import type { App, BaseTab } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
@@ -213,6 +214,99 @@ function AutoEquipBar({ app }: { app: App }) {
   );
 }
 
+const sortDir = (f: EquipmentFilter): 'asc' | 'desc' => f.dir ?? (f.sort === 'name' ? 'asc' : 'desc');
+
+/** MỘT nút sắp xếp (🕒 ↓) → bảng chọn kiểu + chiều tăng/giảm. */
+function SortMenu({ filter, setFilter, withName }: { filter: EquipmentFilter; setFilter: (f: EquipmentFilter) => void; withName?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const cur = SORTS.find((x) => x.id === filter.sort) ?? SORTS[0]!;
+  const dir = sortDir(filter);
+  const icon = (x: (typeof SORTS)[number]) => (x.icon === 'gem' ? <Icon atlas="icons_ui" frame="gem" size={18} /> : x.icon);
+  const ref = useKeyboardNav(() => setOpen(false));
+  return (
+    <>
+      <button class="chip" data-nav data-testid="bag-sort" aria-label={`Sắp xếp: ${cur.name} ${dir === 'asc' ? 'tăng' : 'giảm'}`} title="Sắp xếp" onClick={() => setOpen(true)}>
+        {icon(cur)} {dir === 'asc' ? '↑' : '↓'}{withName ? ` ${cur.name}` : ''}
+      </button>
+      {open &&
+        createPortal(
+          <div class="overlay center dim" ref={ref} data-testid="sort-panel">
+            <div class="panel sort-panel">
+              <div class="row wrap sort-opts">
+                {SORTS.map((x) => (
+                  <button key={x.id} class={`chip ${x.id === cur.id ? 'selected' : ''}`} data-nav data-testid={`sort-${x.id}`} aria-pressed={x.id === cur.id} onClick={() => setFilter({ ...filter, sort: x.id })}>
+                    {icon(x)} {x.name}
+                  </button>
+                ))}
+              </div>
+              <div class="row sort-foot">
+                {(['asc', 'desc'] as const).map((d) => (
+                  <button key={d} class={`chip ${d === dir ? 'selected' : ''}`} data-nav data-testid={`sort-dir-${d}`} aria-pressed={d === dir} aria-label={d === 'asc' ? 'Tăng dần' : 'Giảm dần'} onClick={() => setFilter({ ...filter, dir: d })}>
+                    {d === 'asc' ? '↑ Tăng' : '↓ Giảm'}
+                  </button>
+                ))}
+                <button class="btn primary" data-nav data-testid="sort-close" onClick={() => setOpen(false)}>
+                  Xong
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.getElementById('ui') ?? document.body,
+        )}
+    </>
+  );
+}
+
+/** 💰 Bán nhanh: bảng xác nhận số món + vàng theo luật tab "Tự bán" (chưa chọn màu nào → mặc định Trắng + Xanh). Không bán đồ mặc/khóa/bộ/hiếm (luật bảo vệ có sẵn). */
+function QuickSell({ app }: { app: App }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button class="chip" data-nav data-testid="bag-quicksell" aria-label="Bán nhanh" title="Bán nhanh" onClick={() => setOpen(true)}>
+        <span class="gi">💰</span>
+      </button>
+      {open && <QuickSellConfirm app={app} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function QuickSellConfirm({ app, onClose }: { app: App; onClose: () => void }) {
+  const view = useChar(app)!;
+  const ref = useKeyboardNav(onClose);
+  const saved = view.character.autosell;
+  const isDefault = saved.rarities.length === 0;
+  const rarities: RarityId[] = isDefault ? ['common', 'uncommon'] : saved.rarities;
+  const preview = useMemo(() => previewAutosell(app.content, view, { enabled: true, rarities }), [view]);
+  // autosell.apply kiểm theo chính sách đã lưu → đặt tạm (bật + màu), bán, rồi trả lại chính sách của bé.
+  const sell = async () => {
+    await app.cmd('autosell.setPolicy', { policy: { enabled: true, rarities } });
+    await app.cmd('autosell.apply', { itemIds: preview.items.map((i) => i.itemId) });
+    await app.cmd('autosell.setPolicy', { policy: saved });
+    onClose();
+  };
+  return createPortal(
+    <div class="overlay center dim" ref={ref} data-testid="quicksell-panel">
+      <div class="panel quicksell">
+        <b class="qs-title">💰 Bán nhanh</b>
+        <div class="row wrap">
+          {rarities.map((r) => <RarityBadge key={r} content={app.content} rarity={r} />)}
+        </div>
+        <p data-testid="quicksell-summary">
+          Bán <b data-testid="quicksell-count">{preview.items.length}</b> món · +<b data-testid="quicksell-gold">{fmt(preview.totalGold)}</b> vàng
+        </p>
+        <small class="muted">{isDefault ? 'Chưa cài Tự bán: bán đồ Trắng + Xanh. ' : 'Theo cài đặt Tự bán. '}Không bán đồ đang mặc, đồ khóa, đồ bộ, đồ huyền thoại.</small>
+        <div class="row">
+          <button class="btn ghost" data-nav data-testid="quicksell-close" onClick={onClose}>Hủy</button>
+          <button class="btn primary qs-confirm" data-nav data-testid="autosell-confirm" disabled={!preview.items.length} onClick={() => void sell()}>
+            Xác nhận bán
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.getElementById('ui') ?? document.body,
+  );
+}
+
 function BagTab({ app, inMaze }: { app: App; inMaze: boolean }) {
   return usePhoneLand() ? <BagLand app={app} inMaze={inMaze} /> : <BagTabClassic app={app} inMaze={inMaze} />;
 }
@@ -253,7 +347,6 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
   }, [view, view.items.size, c.equipment]);
   const best = bonuses.sets.reduce((m, s) => Math.max(m, s.pieces), 0);
   const GROUP_ICON: Record<string, string> = { equipment: '⚔️', consumable: '🧪', book: '📖', material: '🪵', favorite: '⭐', sold: '🧾', autosell: '💰' };
-  const sort = SORTS.find((x) => x.id === filter.sort) ?? SORTS[0]!;
   const slotName = filter.slot ? app.content.slots.find((s) => s.id === filter.slot)?.name ?? '' : '';
   const showSheet = !!sel && !wide && (group === 'equipment' || group === 'favorite');
   const pick = (id: string | null) => setSelId(id);
@@ -332,12 +425,11 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
               )}
             </div>
             <div class="bag-tools">
-              <button class="chip" data-nav data-testid="bag-sort" aria-label={`Sắp xếp: ${sort.name}`} title={sort.name} onClick={() => setFilter({ ...filter, sort: SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length]!.id })}>
-                {sort.icon === 'gem' ? <Icon atlas="icons_ui" frame="gem" size={18} /> : sort.icon}
+              <SortMenu filter={filter} setFilter={setFilter} />
+              <button class={`chip ${filter.recommended ? 'selected' : ''}`} data-nav data-testid="bag-recommended" aria-pressed={!!filter.recommended} aria-label="Gợi ý" title="Gợi ý" onClick={() => setFilter({ ...filter, recommended: !filter.recommended || undefined })}>
+                💡
               </button>
-              <button class={`chip ${filter.recommended ? 'selected' : ''}`} data-nav aria-label="Gợi ý" title="Gợi ý" onClick={() => setFilter({ ...filter, recommended: !filter.recommended || undefined })}>
-                ▲
-              </button>
+              <QuickSell app={app} />
               <AutoEquipBar app={app} />
               {filter.slot && (
                 <button class="chip selected" data-nav data-testid="bag-slot-filter" aria-label={`Bỏ lọc ${slotName}`} onClick={() => setFilter({ ...filter, slot: undefined })}>
@@ -375,7 +467,6 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
   const c = view.character;
   const [group, setGroup] = useState<string>('equipment');
   const [filter, setFilter] = useState<EquipmentFilter>({ sort: 'newest' });
-  const sortNow = SORTS.find((x) => x.id === filter.sort) ?? SORTS[0]!;
   const [limit, setLimit] = useState(PAGE);
   const [selId, setSelId] = useState<string | null>(null);
   const compact = useCompact();
@@ -488,12 +579,11 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
                   <option key={s.id} value={s.id}>{s.name}</option>
                 ))}
               </select>
-              <button class="chip" data-nav data-testid="bag-sort" aria-label={`Sắp xếp: ${sortNow.name}`} title={sortNow.name} onClick={() => setFilter({ ...filter, sort: SORTS[(SORTS.indexOf(sortNow) + 1) % SORTS.length]!.id })}>
-                {sortNow.icon === 'gem' ? <Icon atlas="icons_ui" frame="gem" size={18} /> : sortNow.icon} {land ? '' : sortNow.name}
+              <SortMenu filter={filter} setFilter={setFilter} withName={!land} />
+              <button class={`chip ${filter.recommended ? 'selected' : ''}`} data-nav data-testid="bag-recommended" aria-pressed={!!filter.recommended} aria-label="Gợi ý" title="Gợi ý" onClick={() => setFilter({ ...filter, recommended: !filter.recommended || undefined })}>
+                💡{land ? '' : ' Gợi ý'}
               </button>
-              <button class={`chip ${filter.recommended ? 'selected' : ''}`} data-nav onClick={() => setFilter({ ...filter, recommended: !filter.recommended || undefined })}>
-                Gợi ý
-              </button>
+              <QuickSell app={app} />
             </div>
             <div class="item-list" data-testid="bag-list">
               {page.items.length === 0 && <p class="muted">{land ? 'Trống' : `Chưa có món nào ở đây.${compact && worn.size > 0 ? ' Đồ đang mặc nằm ở mục "Đang mặc".' : ''}`}</p>}
