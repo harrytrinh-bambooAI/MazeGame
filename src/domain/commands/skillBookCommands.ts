@@ -33,7 +33,7 @@ function ownedPackSkill(view: CharacterView, ctx: CommandContext, skillId: strin
 /** Chiêu mốc (cờ classKit) đã mở của nhân vật theo id — nâng bậc bằng trang sách như chiêu gói (±10%/bậc). */
 function ownedKitSkill(view: CharacterView, ctx: CommandContext, skillId: string) {
   const c = view.character;
-  const s = kitSkillsOf(ctx.content, c.classId).find((x) => x.id === skillId);
+  const s = [...kitSkillsOf(ctx.content, c.classId), ...ctx.content.classKit.weaponSkills.filter((x) => x.classId === c.classId)].find((x) => x.id === skillId);
   return s && kitUnlocked(s, c.level) ? s : null;
 }
 

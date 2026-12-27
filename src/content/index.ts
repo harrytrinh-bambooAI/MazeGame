@@ -15,6 +15,7 @@ import weaponTypesJson from './data/weaponTypes.json';
 import itemsJson from './data/items.json';
 import itemizationJson from './data/itemization.json';
 import setsJson from './data/sets.json';
+import setTiersJson from './data/setTiers.json';
 import materialsJson from './data/materials.json';
 import consumablesJson from './data/consumables.json';
 import lootJson from './data/loot.json';
@@ -44,6 +45,8 @@ import {
   ItemTemplateSchema,
   ItemizationSchema,
   EquipmentSetSchema,
+  SetTiersSchema,
+  type SetTiersDef,
   MaterialSchema,
   ConsumableSchema,
   LootSchema,
@@ -106,6 +109,8 @@ export interface RawContent {
   items: unknown;
   itemization: unknown;
   sets: unknown;
+  /** IN-45: màu bộ + bảng mốc theo màu (cờ SET_TIER_LIVE); vắng = bảng rỗng. */
+  setTiers?: unknown;
   materials: unknown;
   consumables: unknown;
   loot: unknown;
@@ -148,6 +153,8 @@ export interface Content {
   itemTemplateList: readonly ItemTemplate[];
   itemization: Itemization;
   sets: ReadonlyMap<string, EquipmentSetDef>;
+  /** IN-45: bảng mốc theo màu bộ; chỉ dùng khi cờ SET_TIER_LIVE bật. */
+  setTiers: SetTiersDef;
   materials: ReadonlyMap<string, MaterialDef>;
   materialsByRegion: ReadonlyMap<string, RegionMaterials>;
   consumables: ReadonlyMap<string, ConsumableDef>;
@@ -218,6 +225,12 @@ export function buildContent(raw: RawContent): Content {
       if (!kc || !kc.lines.some((l) => l.id === sk.line)) skillErrors.push(`classKit: chiêu ${sk.id} có dòng lạ ${sk.line}`);
       if (sk.from && !skills.has(sk.from)) skillErrors.push(`classKit: chiêu ${sk.id} giữ từ chiêu không có ${sk.from}`);
     }
+    for (const ws of classKit.weaponSkills) {
+      if (kitIds.has(ws.id) || skills.has(ws.id)) skillErrors.push(`classKit: id chiêu vũ khí trùng ${ws.id}`);
+      kitIds.add(ws.id);
+      const cp = classKit.skills.find((x) => x.id === ws.counterpart);
+      if (!cp || cp.classId !== ws.classId || cp.line !== ws.line || cp.level !== ws.level) skillErrors.push(`classKit: chiêu vũ khí ${ws.id} phải cùng nghề/dòng/mốc với chiêu gốc ${ws.counterpart}`);
+    }
     for (const kc of classKit.classes) if (!classesList.some((c) => c.id === kc.id)) skillErrors.push(`classKit: nghề lạ ${kc.id}`);
   }
   const weaponTypes = byId(weaponList, 'weaponTypes');
@@ -261,6 +274,7 @@ export function buildContent(raw: RawContent): Content {
   const itemTemplates = byId(itemTemplateList, 'items');
   const itemization = parse('itemization', ItemizationSchema, raw.itemization);
   const sets = byId(parse('sets', z.array(EquipmentSetSchema), raw.sets), 'sets');
+  const setTiers = parse('setTiers', SetTiersSchema, raw.setTiers ?? { setColor: {}, colors: {} });
   const materials = byId(parse('materials', z.array(MaterialSchema), raw.materials), 'materials');
   const consumables = byId(parse('consumables', z.array(ConsumableSchema), raw.consumables), 'consumables');
   const loot = parse('loot', LootSchema, raw.loot);
@@ -339,6 +353,7 @@ export function buildContent(raw: RawContent): Content {
     itemTemplateList,
     itemization,
     sets,
+    setTiers,
     materials,
     materialsByRegion,
     consumables,
@@ -373,6 +388,7 @@ export const RAW_CONTENT: RawContent = {
   items: itemsJson,
   itemization: itemizationJson,
   sets: setsJson,
+  setTiers: setTiersJson,
   materials: materialsJson,
   consumables: consumablesJson,
   loot: lootJson,

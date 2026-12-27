@@ -9,7 +9,7 @@ import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
 import { petStage } from '@/domain/album';
 import { lockedSkillHint, skillsFor } from '@/domain/character/skills';
-import { CLASS_KIT_LIVE, kitCombat, kitSkillsFor } from '@/domain/character/classKit';
+import { CLASS_KIT_LIVE, kitCombat, kitSkillsFor, kitWeaponOf } from '@/domain/character/classKit';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { characterGear, characterStats, equipmentBonuses } from '@/domain/items/equipment';
 import { setAura } from '../view/setAura';
@@ -1522,7 +1522,7 @@ export class MazeScene extends Phaser.Scene {
   /** Chiêu gắn phím: cờ classKit → 3 ô tự chọn từ kho chiêu; tắt → gói I/II/III như cũ. */
   private heroSkills(char: CharacterRecord) {
     const { content } = this.app;
-    return this.classKitOn() ? kitSkillsFor(content, char.classId, char.level, char.flags) : skillsFor(content, char.classId, char.level, char.flags);
+    return this.classKitOn() ? kitSkillsFor(content, char.classId, char.level, char.flags, kitWeaponOf(content, char, this.app.service.view(char.id)?.items ?? new Map())) : skillsFor(content, char.classId, char.level, char.flags);
   }
 
   private refreshStats() {

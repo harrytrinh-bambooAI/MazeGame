@@ -19,7 +19,7 @@ export const kitSlotFlag = (slot: KitSlot, skillId: string) => `kitslot:${slot}:
 const SLOT_PREFIX = (slot: KitSlot) => `kitslot:${slot}:`;
 
 /** Chiêu mốc (SkillDef + dòng, cấp mở, cờ chiêu mới). */
-export type KitSkill = SkillDef & { line: string; level: number; kitOnly: boolean; from?: string; note?: string };
+export type KitSkill = SkillDef & { line: string; level: number; kitOnly: boolean; from?: string; note?: string; weapon?: string; counterpart?: string };
 
 /** Phần chiến đấu của nghề (cấp L) mà sim dùng: chí mạng, hồi máu %/s, giảm hồi chiêu nghề, hồi mana, xuyên, hệ số đòn thường. */
 export interface KitCombat {
@@ -59,6 +59,18 @@ export function kitCombat(content: Content, classId: ClassId, level: number): Ki
   };
 }
 
+/**
+ * Bộ chiêu theo loại vũ khí (IN-59 phương án B): nghề có chiêu riêng cho loại vũ khí `weapon` (vd Hộ vệ cầm búa) thì dùng bộ đó,
+ * ngược lại dùng bộ gốc (35 chiêu mốc). Trả loại vũ khí của bộ riêng, hoặc undefined = bộ gốc.
+ */
+const kitSetOf = (content: Content, classId: ClassId, weapon?: string) => (weapon && content.classKit.weaponSkills.some((s) => s.classId === classId && s.weapon === weapon) ? weapon : undefined);
+
+/** Loại vũ khí đang cầm (id loại trong weaponTypes.json) của nhân vật, để chọn bộ chiêu. */
+export function kitWeaponOf(content: Content, char: { equipment: { weapon?: string | null } }, items: ReadonlyMap<string, { templateId: string }>): string | undefined {
+  const it = char.equipment.weapon ? items.get(char.equipment.weapon) : undefined;
+  return (it ? content.itemTemplates.get(it.templateId)?.weaponType : undefined) ?? undefined;
+}
+
 /** Cả 35 chiêu mốc của nghề, theo thứ tự dữ liệu. */
 export function kitSkillsOf(content: Content, classId: ClassId): KitSkill[] {
   return content.classKit.skills.filter((s) => s.classId === classId) as KitSkill[];
@@ -76,7 +88,17 @@ export const kitUnlocked = (s: Pick<KitSkillDef, 'level'>, level: number) => lev
  * Cờ tiến độ sách của chiêu mốc: chiêu mốc có `from` thừa hưởng bậc và Ấn của chiêu cũ tương ứng (khóa theo chiêu gốc, biến thể dùng khóa của gốc),
  * nên người chơi cũ không mất trang đã tiêu. Bậc = cao hơn của cờ riêng và cờ thừa hưởng; Ấn riêng (nếu có) thắng Ấn thừa hưởng. Không `from` → nguyên cờ.
  */
-export function kitProgressFlags(content: Content, skill: Pick<KitSkillDef, 'id'> & { from?: string }, flags: Flags): Flags {
+export function kitProgressFlags(content: Content, skill: Pick<KitSkillDef, 'id'> & { from?: string; counterpart?: string }, flags: Flags): Flags {
+  if (skill.counterpart) {
+    // Chiêu theo vũ khí thừa hưởng bậc + Ấn của chiêu gốc tương ứng (đổi vũ khí không mất tiến độ sách); cờ riêng (nếu có) cao hơn thì thắng.
+    const cp = content.classKit.skills.find((x) => x.id === skill.counterpart);
+    const inh = cp ? kitProgressFlags(content, cp, flags) : flags;
+    const o: Record<string, true> = { ...inh };
+    for (const t of [2, 3] as const) if (inh[tierFlag(skill.counterpart, t)]) o[tierFlag(skill.id, t)] = true;
+    const r = runeOf(inh, skill.counterpart);
+    if (r && !runeOf(flags, skill.id)) o[runeFlagPrefix(skill.id) + r] = true;
+    return o;
+  }
   if (!skill.from) return flags;
   const base = content.skills.get(skill.from)?.variantOf ?? skill.from;
   const out: Record<string, true> = { ...flags };
@@ -98,10 +120,11 @@ export interface KitVaultLine {
   name: string;
   skills: { skill: KitSkill; level: number; unlocked: boolean }[];
 }
-export function kitVault(content: Content, classId: ClassId, level: number, flags?: Flags): KitVaultLine[] {
+export function kitVault(content: Content, classId: ClassId, level: number, flags?: Flags, weapon?: string): KitVaultLine[] {
   const k = kitClassOf(content, classId);
   if (!k) return [];
-  const all = kitSkillsOf(content, classId);
+  const set = kitSetOf(content, classId, weapon);
+  const all = (set ? content.classKit.weaponSkills.filter((s) => s.classId === classId && s.weapon === set) : kitSkillsOf(content, classId)) as KitSkill[];
   return k.lines.map((l) => ({
     id: l.id,
     name: l.name,
@@ -113,14 +136,19 @@ export function kitVault(content: Content, classId: ClassId, level: number, flag
 }
 
 /** Các chiêu người chơi được mang ở cấp này: dưới cấp 10 chỉ chiêu nhập môn (nếu đủ cấp 3); từ cấp 10 là mọi chiêu mốc đã mở. */
-export function kitPool(content: Content, classId: ClassId, level: number): SkillDef[] {
+export function kitPool(content: Content, classId: ClassId, level: number, weapon?: string): SkillDef[] {
   if (level < KIT_FIRST_LEVEL) {
     const intro = kitIntro(content, classId);
     const need = unlockLevel(content, 'skill_k_intro') ?? 3;
     return intro && level >= need ? [intro] : [];
   }
-  return kitSkillsOf(content, classId).filter((s) => kitUnlocked(s, level));
+  const set = kitSetOf(content, classId, weapon);
+  const all = (set ? content.classKit.weaponSkills.filter((s) => s.classId === classId && s.weapon === set) : kitSkillsOf(content, classId)) as KitSkill[];
+  return all.filter((s) => kitUnlocked(s, level));
 }
+
+/** Id gốc (bộ chiêu gốc) của một chiêu: chiêu theo vũ khí → id chiêu gốc tương ứng. Ô chọn lưu theo id gốc để đổi vũ khí không mất lựa chọn. */
+const kitCanon = (s: SkillDef) => (s as KitSkill).counterpart ?? s.id;
 
 /** Gợi ý mặc định: chiêu mới nhất của từng dòng (theo thứ tự dòng), rồi các chiêu còn lại từ cao xuống thấp. */
 function defaultOrder(content: Content, classId: ClassId, pool: SkillDef[]): string[] {
@@ -133,34 +161,36 @@ function defaultOrder(content: Content, classId: ClassId, pool: SkillDef[]): str
 }
 
 /** Ba ô chiêu hiện tại (id), theo cờ `kitslot:*` hợp lệ (chiêu có trong kho, không lặp); ô chưa chọn tự điền gợi ý mặc định; hết chiêu thì null. */
-export function kitLoadoutIds(content: Content, classId: ClassId, level: number, flags?: Flags): (string | null)[] {
-  const pool = kitPool(content, classId, level);
-  const ids = new Set(pool.map((s) => s.id));
+export function kitLoadoutIds(content: Content, classId: ClassId, level: number, flags?: Flags, weapon?: string): (string | null)[] {
+  const pool = kitPool(content, classId, level, weapon);
+  const byCanon = new Map(pool.map((s) => [kitCanon(s), s.id]));
+  const ids = new Set(byCanon.keys());
   const out: (string | null)[] = [null, null, null];
   const used = new Set<string>();
   for (const slot of [1, 2, 3] as KitSlot[]) {
     const pre = SLOT_PREFIX(slot);
     const f = flags ? Object.keys(flags).find((x) => x.startsWith(pre) && ids.has(x.slice(pre.length)) && !used.has(x.slice(pre.length))) : undefined;
     if (f) {
-      out[slot - 1] = f.slice(pre.length);
+      out[slot - 1] = byCanon.get(f.slice(pre.length))!;
       used.add(f.slice(pre.length));
     }
   }
-  const fill = defaultOrder(content, classId, pool).filter((id) => !used.has(id));
+  const usedIds = new Set(out.filter((x): x is string => !!x));
+  const fill = defaultOrder(content, classId, pool).filter((id) => !usedIds.has(id));
   for (let i = 0; i < 3; i++) if (!out[i]) out[i] = fill.shift() ?? null;
   return out;
 }
 
 /** Ba ô chiêu (đã áp bậc sách) cho giao diện. */
-export function kitLoadout(content: Content, classId: ClassId, level: number, flags?: Flags): (SkillDef | null)[] {
-  const pool = new Map(kitPool(content, classId, level).map((s) => [s.id, s]));
-  return kitLoadoutIds(content, classId, level, flags).map((id) => (id ? kitResolve(content, pool.get(id)!, flags) : null));
+export function kitLoadout(content: Content, classId: ClassId, level: number, flags?: Flags, weapon?: string): (SkillDef | null)[] {
+  const pool = new Map(kitPool(content, classId, level, weapon).map((s) => [s.id, s]));
+  return kitLoadoutIds(content, classId, level, flags, weapon).map((id) => (id ? kitResolve(content, pool.get(id)!, flags) : null));
 }
 
 /** Chiêu gắn phím cho sim (ô 1/2/3 → K/L/Space; `key` của chiêu được đặt theo ô). Thay cho `skillsFor` khi cờ classKit bật. */
-export function kitSkillsFor(content: Content, classId: ClassId, level: number, flags?: Flags): Partial<Record<SkillKey, SkillDef>> {
+export function kitSkillsFor(content: Content, classId: ClassId, level: number, flags?: Flags, weapon?: string): Partial<Record<SkillKey, SkillDef>> {
   const out: Partial<Record<SkillKey, SkillDef>> = {};
-  kitLoadout(content, classId, level, flags).forEach((s, i) => {
+  kitLoadout(content, classId, level, flags, weapon).forEach((s, i) => {
     if (s) out[KIT_SLOT_KEYS[i]!] = { ...s, key: KIT_SLOT_KEYS[i]! };
   });
   return out;
@@ -170,14 +200,16 @@ export function kitSkillsFor(content: Content, classId: ClassId, level: number, 
  * Đặt chiêu `skillId` vào ô `slot`. Chiêu đang ở ô khác thì hai ô đổi chỗ. Trả 3 ô mới (id) hoặc null nếu chiêu chưa mở / không thuộc kho.
  * Trả luôn cả ba ô để lưu tường minh (cờ cũ của ba ô bị thay).
  */
-export function kitSlotsAfter(content: Content, classId: ClassId, level: number, flags: Flags | undefined, slot: KitSlot, skillId: string): (string | null)[] | null {
-  if (!kitPool(content, classId, level).some((s) => s.id === skillId)) return null;
-  const cur = kitLoadoutIds(content, classId, level, flags);
+export function kitSlotsAfter(content: Content, classId: ClassId, level: number, flags: Flags | undefined, slot: KitSlot, skillId: string, weapon?: string): (string | null)[] | null {
+  const pool = kitPool(content, classId, level, weapon);
+  if (!pool.some((s) => s.id === skillId)) return null;
+  const canon = new Map(pool.map((s) => [s.id, kitCanon(s)]));
+  const cur = kitLoadoutIds(content, classId, level, flags, weapon);
   const from = cur.indexOf(skillId);
   const next = [...cur];
   if (from >= 0) next[from] = cur[slot - 1] ?? null;
   next[slot - 1] = skillId;
-  return next;
+  return next.map((id) => (id ? canon.get(id) ?? id : null)); // lưu theo id gốc
 }
 
 /** Cờ cần thêm/bớt để lưu ba ô (ô null không có cờ). */

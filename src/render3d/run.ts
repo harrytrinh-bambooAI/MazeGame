@@ -110,7 +110,7 @@ export class Render3dRun {
     const h = this.world.hero;
     h.weapon = (type && map[type]) || fallback[char.classId] || 'sword';
     h.hasShield = !!char.equipment.shield && !!view.items.get(char.equipment.shield);
-    h.skills = CLASS_KIT_LIVE ? kitSkillsFor(content, char.classId, char.level, char.flags) : skillsFor(content, char.classId, char.level, char.flags);
+    h.skills = CLASS_KIT_LIVE ? kitSkillsFor(content, char.classId, char.level, char.flags, type ?? undefined) : skillsFor(content, char.classId, char.level, char.flags);
     if (data.resume?.state) {
       try {
         this.world.restore(data.resume.state as WorldSnapshot);

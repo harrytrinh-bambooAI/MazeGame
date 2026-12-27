@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { charPanel } from '@/app/charPanelApi';
 import { kitIconFrame } from '@/app/skillPopupApi';
-import { CLASS_KIT_LIVE, kitLoadout, kitSkillsOf, kitVault } from '@/domain/character/classKit';
+import { CLASS_KIT_LIVE, kitLoadout, kitSkillsOf, kitVault, kitWeaponOf } from '@/domain/character/classKit';
 import { characterPower } from '@/domain/character/power';
 import { characterStats } from '@/domain/items/equipment';
 import { CloseX } from './closeX';
@@ -19,8 +19,9 @@ const fmt = (n: number) => n.toLocaleString('vi-VN');
 function KitGuide({ app, c }: { app: App; c: NonNullable<ReturnType<App['service']['view']>>['character'] }) {
   const levels = [...new Set(kitSkillsOf(app.content, c.classId).map((s) => s.level))].sort((a, b) => a - b);
   const next = levels.find((l) => l > c.level);
-  const lines = kitVault(app.content, c.classId, c.level, c.flags).map((l) => l.name);
-  const slots = kitLoadout(app.content, c.classId, c.level, c.flags);
+  const weapon = kitWeaponOf(app.content, c, app.service.view(c.id)?.items ?? new Map());
+  const lines = kitVault(app.content, c.classId, c.level, c.flags, weapon).map((l) => l.name);
+  const slots = kitLoadout(app.content, c.classId, c.level, c.flags, weapon);
   return (
     <ul class="cp-guide" data-testid="char-panel-guide">
       <li data-testid="guide-next">🔓 {next ? <>Cấp <b>{next}</b> mở chiêu mới</> : 'Đã mở hết chiêu'} <small>({levels.join(' · ')})</small></li>

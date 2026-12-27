@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- ⚔️ Chiêu theo vũ khí (nền): đổi vũ khí là đổi bộ chiêu — ô chiêu đã chọn tự chuyển sang chiêu tương ứng của vũ khí mới, bậc sách và Ấn giữ nguyên; bảng chiêu và 3 nút hiện đúng bộ theo vũ khí đang cầm (Charlie, K-251227-152, IN-59)
 - ⚔️ Nối hiệu ứng vũ khí vào trận: Kiếm có vệt chém + dấu chém khi trúng, Búa có vệt vung + nện đất (cả khi đánh trượt) + hình trúng, Gậy 1 tay bắn tia kim, Gậy 2 tay bắn cầu phép to nổ nhỏ; Xạ thủ cầm pháo giữ cầu cũ (Charlie, K-251227-147, IN-58)
 - ⚔️ Hiệu ứng đánh thường theo vũ khí: vẽ 9 clip mới (43 khung) — Hộ vệ cầm Kiếm có vệt chém xanh nhanh gọn, cầm Búa có vệt vung nặng + nện đất sóng chấn, đá, bụi; Phù thuỷ cầm Gậy 1 tay bắn tia kim nhỏ nhanh, Gậy 2 tay bắn cầu phép to chậm nổ vùng nhỏ; mỗi loại có hình trúng riêng, giống cách Súng và Cung đã khác nhau; chờ Dev nối vào trận (Dom, K-251227-146, IN-58).
 - Chiêu riêng dùng hình mới thay hình mượn: Mưa Lửa, Núi Lửa, Bão Lửa, Lốc Xoáy, Bão Gió, Bão Tuyết, Khiên Sao (cả tia trả đòn), Giáp Đá, Hộ Thần, Núi Chắn, Nện Đất, Chém Kim, Động Đất, Tường Đá, Tia Băng (cả lúc trúng), Sét Chuỗi, Lưới Điện, Hạt Nổ (cả vụ nổ), Tên Chẻ Ba (Charlie, K-251227-145, IN-41a)
