@@ -4,7 +4,6 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Sửa nút nhỏ trên điện thoại: 5 tab con Bộ sưu tập và nút bộ đồ ở ô nhân vật nay cao đủ 44 px, dễ bấm cho trẻ (Mason, K-251227-231).
-
 - Chọn mức boss ⭐ Dễ / ⭐⭐ Vừa / ⭐⭐⭐ Khó: một mình chọn ở Hành trình; chơi đội thì đội trưởng chọn, bạn khác chỉ xem; khóa khi bắt đầu đếm 3-2-1 (Charlie, K-251227-221)
 - ⏱️ Đòn chí tử của boss có hồi chiêu (Dễ 12 giây, Vừa 10, Khó 8), đòn đến sớm chỉ là đòn mạnh; đi đội 3 người quái bớt trâu hơn nữa (Justin, K-251227-220 bước 4)
 - 👥 Đi đội 2 người ở Đầm lầy đỡ khó hơn hẳn (quái bớt trâu khi đi đội, bot thắng 2/3 ván); tài liệu cân bằng ghi số đo độ khó boss Dễ/Vừa/Khó (Justin, K-251227-220 bước 3)
@@ -13,6 +12,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 📊 Thêm số đo đội 2 và 3 người ở Rừng/Đầm trước và sau khi quái mạnh lên (chỉ tài liệu, chưa đổi độ khó) (Justin, K-251227-214 bước 5)
 - 💨 Quái mạnh đánh đau gấp đôi nhưng báo trước rõ hơn (700–1100 ms theo loại), boss đánh đau hơn (trần 60% máu mỗi đòn), cuối pha vô địch boss tung vòng đỏ chí tử rồi lộ lõi cho bé đánh đau ×1,5; quái đỡ gắt hơn với Xạ thủ/Pháp sư (Justin, K-251227-214 bước 4)
 - HUD trên điện thoại nhỏ: chữ EXP và số ⚡ chiến lực không còn nhỏ hơn 11 px (trước đây co còn khoảng 9 px).
+- Kiểm lại ca "bình máu hiện vòng hồi chiêu" khi máy nghẽn: chạy 38 lượt đều xanh, chưa tái hiện lỗi chập chờn (Tiara, K-229).
 
 ## [0.7.9] · 2026-12-27
 - Ô ⚡ chiến lực ở góc trái trên luôn có số: không còn trống khi tải chậm, chơi chung, đổi nhân vật hay HUD dựng lại; thiếu dữ liệu thì tính từ chỉ số nhân vật đang có (K-251227-205).
