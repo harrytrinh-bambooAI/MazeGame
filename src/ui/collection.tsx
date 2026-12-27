@@ -5,6 +5,7 @@ import type { App } from '@/app/App';
 import { bonusText, decos, keepsakes, petSkins, stamps, STAT_LABEL, type Collectible } from '@/domain/character/collection';
 import { albumTotals } from '@/domain/album';
 import { Album } from './album';
+import { CollectionGroups } from './collectionGroups';
 import { Icon } from './icons';
 import { usePhoneLand, useStore } from './hooks';
 
@@ -65,6 +66,7 @@ export function CollectionTab({ app }: { app: App }) {
       </button>
     </div>
   );
+  const GROUPS = [['🗺', 'Tem', st], ['🏅', 'Kỷ vật', ks], ['🐾', 'Pet', sk], ['🏡', 'Làng', dc]] as const;
   if (phone) {
     const TABS = [
       ['stamps', '🗺', 'Tem', st, 'stamps'],
@@ -99,6 +101,7 @@ export function CollectionTab({ app }: { app: App }) {
             <>
               <Grid list={cur[3]} testid={cur[4]} />
               {tab === 'keep' && cartRow}
+              <CollectionGroups groups={GROUPS} />
             </>
           )}
         </div>
@@ -107,6 +110,7 @@ export function CollectionTab({ app }: { app: App }) {
   }
   return (
     <div class="base-body single collection" data-testid="collection">
+      <div class="coll-main">
       <p class="muted">
         Bộ sưu tập · {owned}/{total.length} món. Mỗi món mở khoá cộng một chút thuộc tính (tính vào ⚡ Chiến lực).
       </p>
@@ -127,6 +131,8 @@ export function CollectionTab({ app }: { app: App }) {
       {dc.some((x) => x.owned) && <small class="muted">Đồ trang trí đã có tự đặt ở quảng trường làng.</small>}
       <h3>Sổ Quái · {al.owned}/{al.total} tem</h3>
       <Album app={app} desktop />
+      </div>
+      <CollectionGroups groups={GROUPS} />
     </div>
   );
 }

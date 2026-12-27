@@ -1,0 +1,17 @@
+/* Dải 4 nhóm Bộ sưu tập (K-251227-203): lấp chỗ trống dưới lưới (điện thoại) / cột phải (màn lớn). */
+.coll-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px }
+.coll-group { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 10px; background: #ffffff0d; min-width: 0; text-align: center }
+.coll-group-ico { font-size: 22px; line-height: 1 }
+.coll-group-row { display: flex; align-items: center; gap: 6px; width: 100%; justify-content: center }
+.coll-group-row .coll-prog { flex: 1 1 40px; max-width: 90px }
+.coll-group small { font-size: 0.72em; color: var(--gold); line-height: 1.15 }
+.coll-group-preview { display: flex; gap: 4px }
+.coll-group-preview .off { opacity: .45; filter: grayscale(1) }
+@media (max-height: 500px) { .coll-group-preview { display: none } .coll-group { min-height: 44px } }
+@media (min-width: 1200px) and (min-height: 700px) {
+  .collection:not(.collection-phone) { display: grid !important; grid-template-columns: minmax(0, 1fr) 280px; column-gap: 16px; align-items: start }
+  .collection:not(.collection-phone) > .coll-main { grid-column: 1 }
+  .collection:not(.collection-phone) > .coll-groups { grid-column: 2; grid-row: 1; grid-template-columns: 1fr; position: sticky; top: 0; margin-top: 10px }
+  .coll-group { padding: 10px }
+}
+@media not all and (min-width: 1200px) { .collection:not(.collection-phone) > .coll-groups { display: none } }

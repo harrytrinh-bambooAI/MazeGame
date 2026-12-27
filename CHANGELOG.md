@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Bộ sưu tập: thêm dải 4 nhóm (Tem, Kỷ vật, Pet, Làng) có icon, thanh tiến độ và thuộc tính đang cộng, lấp chỗ trống dưới lưới (điện thoại) và cột phải (màn lớn) (Tommy, K-251227-203)
+
 - Xưởng Rèn khi chưa mở: hiện đường đi bằng hình (bản đồ ➜ Gấu Rêu ➜ xưởng có khóa) và các món đồ sắp rèn được, thay cho khoảng trống (Tommy, K-251227-203)
 
 - Tab Đồng hành: khoảng trống bên phải giờ có hình pet đang chọn cỡ lớn chạy hoạt hình (bay/đi theo kiểu di chuyển), đổi pet thì đổi hình, mặc ngoại hình thì hiện phụ kiện + quầng màu; giảm chuyển động thì đứng yên (Tommy, K-251227-193)

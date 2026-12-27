@@ -46,5 +46,21 @@ for (const { w, h } of SIZES) {
       expect(b!.height).toBeGreaterThanOrEqual(43.5);
       await checks(page, '.lock-pane');
     });
+
+    test('Bộ sưu tập: dải 4 nhóm có icon + tiến độ, không cuộn trang', async ({ page }) => {
+      await open(page, 'collection');
+      await expect(page.getByTestId('coll-groups')).toBeVisible();
+      await expect(page.getByTestId('coll-group')).toHaveCount(4);
+      await expect(page.getByTestId('coll-groups').locator('[role=progressbar]')).toHaveCount(4);
+      await page.screenshot({ path: `Docs/qa/blank-fix/sau-collection-${w}x${h}.png` });
+      const g = await page.getByTestId('coll-groups').boundingBox();
+      expect(g!.x + g!.width).toBeLessThanOrEqual(w + 1);
+      expect(g!.y + g!.height).toBeLessThanOrEqual(h + 1);
+      const sc = await page.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight);
+      expect(sc).toBeLessThanOrEqual(1);
+      // vùng cuộn riêng của ô Tem (mặc định) không được tràn vì dải mới
+      const pane = await page.evaluate(() => { const p = document.querySelector('.collect-pane') as HTMLElement | null; return p ? p.scrollHeight - p.clientHeight : 0; });
+      expect(pane).toBeLessThanOrEqual(1);
+    });
   });
 }
