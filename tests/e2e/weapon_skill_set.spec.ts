@@ -1,0 +1,48 @@
+import { expect, test, type Page } from '@playwright/test';
+import { newGameByKeyboard } from './helpers';
+
+// Charlie K-251227-152 · IN-59 pha 1: Hộ vệ đổi Kiếm ↔ Búa thì bộ chiêu đổi (trong trận và ở Balo → Sách), ô chọn giữ nguyên (map sang chiêu tương ứng).
+test.use({ viewport: { width: 667, height: 375 } });
+const OUT = 'Docs/qa/weapon-skill';
+const app = <T = unknown>(page: Page, code: string) => page.evaluate(`(async () => { const app = window.__mca.app; ${code} })()`) as Promise<T>;
+const heroKeys = (page: Page) => page.evaluate(`(() => { const s = window.__mca.maze().world.hero.skills; return ['K','L','SPACE'].map((k) => s[k] ? s[k].id : null); })()`) as Promise<(string | null)[]>;
+const untilKeys = (page: Page, hammer: boolean) =>
+  page.waitForFunction(`(() => { const s = window.__mca.maze().world.hero.skills; const ids = ['K','L','SPACE'].map((k) => s[k] && s[k].id); return ids.every((i) => i && i.endsWith('_hammer') === ${hammer}); })()`, null, { timeout: 20_000 });
+
+test('đổi Kiếm ↔ Búa: bộ chiêu đổi, ô chọn giữ nguyên', async ({ page }) => {
+  const errs: string[] = [];
+  page.on('pageerror', (e) => errs.push(String(e)));
+  await newGameByKeyboard(page, 'Bo');
+  const ids = await app<{ sword: string; hammer: string; id: string }>(
+    page,
+    `app.updateSettings({ cheats: true }); await app.runCheat('level 50'); const id = app.store.get().charId;
+     const find = (t) => [...app.content.itemTemplates.values()].find((x) => x.weaponType === t && x.minLevel <= 1 && !x.craftOnly).id;
+     const r = await app.service.dispatch({ type: 'dev.grant', charId: id, requestId: crypto.randomUUID(), items: [{ templateId: find('sword'), level: 1, rarity: 'rare' }, { templateId: find('hammer'), level: 1, rarity: 'rare' }] });
+     return { id, sword: r.value.itemIds[0], hammer: r.value.itemIds[1] };`,
+  );
+  await app(page, `await app.cmd('item.equip', { itemId: '${ids.sword}' });`);
+  await untilKeys(page, false);
+  const swordKeys = await heroKeys(page);
+  await app(page, `await app.cmd('item.equip', { itemId: '${ids.hammer}' });`);
+  await untilKeys(page, true);
+  const hammerKeys = await heroKeys(page);
+  console.log('kiếm', swordKeys, 'búa', hammerKeys);
+  expect(hammerKeys.map((k) => k!.replace('_hammer', ''))).toEqual(swordKeys); // map đúng chiêu tương ứng, không mất lựa chọn
+
+  // Balo → Sách đang cầm búa: ô và kho hiện bộ búa.
+  await app(page, `await app.openBase('${ids.id}', 'bag');`);
+  await page.getByLabel('Sách kỹ năng').first().click();
+  await expect(page.getByTestId('kit-vault')).toBeVisible();
+  await page.waitForTimeout(6000);
+  for (const n of [1, 2, 3]) await expect(page.getByTestId(`kit-slot-${n}`)).toHaveAttribute('data-skill', /_hammer$/);
+  await expect(page.getByTestId('kit-skill-kit_guardian_tho_20_hammer')).toBeVisible();
+  await expect(page.getByTestId('kit-skill-kit_guardian_tho_20')).toHaveCount(0);
+  await page.screenshot({ path: `${OUT}/sach-bua.png` });
+
+  // Đổi lại kiếm khi Balo đang mở: kho + ô về bộ gốc.
+  await app(page, `await app.cmd('item.equip', { itemId: '${ids.sword}' });`);
+  for (const n of [1, 2, 3]) await expect(page.getByTestId(`kit-slot-${n}`)).toHaveAttribute('data-skill', /^kit_guardian_(kim|tho)_\d+$/);
+  await expect(page.getByTestId('kit-skill-kit_guardian_tho_20')).toBeVisible();
+  await page.screenshot({ path: `${OUT}/sach-kiem.png` });
+  expect(errs, errs.join('\n')).toEqual([]);
+});
