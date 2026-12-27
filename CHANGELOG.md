@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Khối góc trái trên của màn chơi gọn và cân đối hơn, giống nhau ở làng và trong mê cung: chân dung, nhãn cấp Lv gối mép vòng, ô ⚡ chiến lực riêng dưới cột trái, thẳng hàng với vàng và lá (K-251227-178).
 
 ## [0.7.6] · 2026-12-27
 

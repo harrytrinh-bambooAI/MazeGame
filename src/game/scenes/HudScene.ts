@@ -80,6 +80,9 @@ export class HudScene extends Phaser.Scene {
   private hpText!: Phaser.GameObjects.Text;
   private levelText!: Phaser.GameObjects.Text;
   private powerText!: Phaser.GameObjects.Text;
+  /** đọc bởi test hình học */ lvChip!: Phaser.GameObjects.Rectangle;
+  /** đọc bởi test hình học */ powerChip!: Phaser.GameObjects.Rectangle;
+  /** đọc bởi test hình học */ coinIcon!: Phaser.GameObjects.GameObject;
   private expText!: Phaser.GameObjects.Text;
   private modeText: Phaser.GameObjects.Text | null = null;
   private powerKey = '';
@@ -321,23 +324,24 @@ export class HudScene extends Phaser.Scene {
     const statusBits: Phaser.GameObjects.GameObject[] = [];
     const st = <O extends Phaser.GameObjects.GameObject>(o: O) => (statusBits.push(o), o);
     st(this.add.rectangle(20, 18, pw, 128, 0x14122b, 0.72).setOrigin(0).setStrokeStyle(2, COLORS.cyan, 0.6));
-    st(this.add.circle(66, 66, 34, 0x1c2045).setStrokeStyle(4, 0x2f6bff));
-    // IN-57: chân dung nghề trong vòng; cấp = nhãn "Lv N" nhỏ đè góc dưới; ⚡ chiến lực dưới vòng.
+    // 0.7.7: cột trái căn giữa x=66 (chân dung → nhãn Lv gối mép vòng → chip ⚡ riêng); cột phải căn lề x=118, hàng cuối (vàng · lá · chip ⚡) cùng trục y=122.
+    st(this.add.circle(66, 60, 32, 0x1c2045).setStrokeStyle(4, 0x2f6bff));
     const me = this.app.character;
     const psrc = me ? frameSource(this, 'icons_portraits', portraitFrame(me.classId, me.gender)) : null;
-    if (psrc) st(this.add.image(66, 64, psrc.key, psrc.frame).setDisplaySize(56, 56));
-    st(this.add.rectangle(66, 98, 54, 20, 0x14122b, 0.92).setStrokeStyle(2, 0x2f6bff));
-    this.levelText = st(this.text(66, 98, 14, '#FFFFFF', true).setOrigin(0.5));
-    this.powerText = st(this.text(66, 117, 14, '#FFD23F').setOrigin(0.5));
+    if (psrc) st(this.add.image(66, 58, psrc.key, psrc.frame).setDisplaySize(54, 54));
+    this.lvChip = st(this.add.rectangle(66, 92, 54, 18, 0x14122b, 0.95).setStrokeStyle(2, 0x2f6bff));
+    this.levelText = st(this.text(66, 92, 13, '#FFFFFF', true).setOrigin(0.5));
+    this.powerChip = st(this.add.rectangle(66, 122, 76, 20, 0x14122b, 0.95).setStrokeStyle(2, 0xffd23f, 0.8));
+    this.powerText = st(this.text(66, 122, 14, '#FFD23F').setOrigin(0.5));
     this.bars = st(this.add.graphics());
     this.hpText = st(this.text(118, 30, 15));
-    this.expText = st(this.text(118 + this.barW / 2, 96, 11, '#FFFFFF').setOrigin(0.5).setStroke('#14122B', 3));
+    this.expText = st(this.text(118 + this.barW / 2, 95, 12, '#FFFFFF').setOrigin(0.5).setStroke('#14122B', 3));
     const keyX = 118 + Math.round(this.barW < 186 ? this.barW - 40 : this.barW * 0.59 + (this.barW <= 186 ? 22 : 0)); // thanh bị thu (màn hẹp): chìa sát mép phải, chừa chỗ cho số vàng
-    st(this.icon(132, 124, 'coin', 24));
-    this.goldText = st(this.text(150, 112, 19, '#FFD23F'));
-    st(this.icon(keyX, 124, 'key_leaf', 24));
-    this.keyText = st(this.text(keyX + 18, 112, 19, '#9BFF3C'));
-    this.keyAt = { x: L - 20 + keyX, y: T - 18 + 124 };
+    this.coinIcon = st(this.icon(130, 122, 'coin', 24));
+    this.goldText = st(this.text(148, 122, 19, '#FFD23F').setOrigin(0, 0.5));
+    st(this.icon(keyX, 122, 'key_leaf', 24));
+    this.keyText = st(this.text(keyX + 18, 122, 19, '#9BFF3C').setOrigin(0, 0.5));
+    this.keyAt = { x: L - 20 + keyX, y: T - 18 + 122 };
     this.add.container(L - 20, T - 18, statusBits);
     if (this.maze.party) this.buildTeamStrip();
 
@@ -1155,7 +1159,7 @@ export class HudScene extends Phaser.Scene {
     }
     bar(74, 10, h.mana / h.maxMana, COLORS.cyan);
     const need = c ? expToNext(this.app.content.progression, c.level) : 0;
-    bar(90, 12, need ? (c?.exp ?? 0) / need : 1, COLORS.lime);
+    bar(88, 14, need ? (c?.exp ?? 0) / need : 1, COLORS.lime);
     this.expText.setText(need ? `⭐ EXP ${c?.exp ?? 0}/${need}` : '⭐ EXP đầy');
     if (c) {
       const key = `${c.level}|${JSON.stringify(c.equipment)}|${c.exp}`;
