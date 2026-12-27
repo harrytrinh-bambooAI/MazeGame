@@ -88,6 +88,6 @@ describe('SOC-2 · tin mới v6', () => {
   it('hello của LanSession báo cờ soc cùng cờ mid', () => {
     const net = new FakeNetwork();
     const s = new LanSession({ url: 'ws://x/lan', WebSocketCtor: net.WebSocketCtor, hero: { cls: 'guardian', g: 'm', lv: 1 } });
-    expect((s as unknown as { helloMsg(): { f?: string[] } }).helloMsg().f).toEqual(['mid', 'soc']);
+    expect((s as unknown as { helloMsg(): { f?: string[] } }).helloMsg().f).toEqual(['mid', 'vlg', 'soc']);
   });
 });
