@@ -33,7 +33,9 @@
 .jn-fit { font-weight: 800; font-size: 13px; color: var(--lime, #9bff3c); white-space: nowrap }
 .jn-fit.below { color: var(--orange) }
 .jn-tut { position: absolute; top: 6px; right: 8px; min-height: 44px; padding: 4px 12px; border-radius: 999px; border: 2px solid var(--cyan); background: #14122bdd; font-weight: 800; font-size: 14px; cursor: pointer; z-index: 2 }
-.jn-go { position: absolute; right: 12%; top: 50%; transform: translateY(-50%); width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; color: #0b0d22; background: radial-gradient(circle at 35% 30%, #7ff3ff, var(--cyan)); box-shadow: 0 0 0 6px color-mix(in srgb, var(--cyan) 30%, transparent), 0 0 22px var(--cyan) }
+.jn-gowrap { position: absolute; right: 8%; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 46% }
+.jn-mode { padding: 3px 10px; min-height: 22px; border-radius: 999px; background: #0b0d22e6; border: 2px solid var(--cyan); color: #fff; font-weight: 900; font-size: 13px; white-space: nowrap; box-sizing: border-box }
+.jn-go { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; color: #0b0d22; background: radial-gradient(circle at 35% 30%, #7ff3ff, var(--cyan)); box-shadow: 0 0 0 6px color-mix(in srgb, var(--cyan) 30%, transparent), 0 0 22px var(--cyan) }
 .jn-main.k-need_level .jn-go, .jn-main:disabled .jn-go { background: #6b6f8f; box-shadow: none; color: #d8dbf5 }
 .jn-mfoot { display: flex; flex-direction: column; gap: 2px; min-width: 0 }
 .jn-mfoot small { font-weight: 800; font-size: 13px; color: var(--cyan); letter-spacing: .02em }
@@ -95,7 +97,14 @@
 .jn-after span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
 .jn-mhead { min-height: 44px; align-items: center }
 /* IN-34: nút danh sách màn cốt truyện (góc phải trên); nút phụ (Làm quen / chỗ dở kế) hạ xuống dưới nó */
-.jn-tut.jn-after, .jn-tut[data-testid="journey-tutorial"] { top: 56px }
+.jn-tut[data-testid="journey-tutorial"] { top: 56px }
 .jn-row.now { border-color: var(--cyan) }
 .jn-row.now .jn-rr { color: var(--cyan) }
 .jn-row.todo { opacity: .7 }
+/* HOTFIX 0.7.6: màn thấp (667×375) — ▶ và nhãn chế độ nằm cùng một hàng, nhãn nhỏ gốc ở chân thẻ ẩn bớt (nhãn mới thay) */
+@media (max-height: 420px) {
+  .jn-gowrap { flex-direction: row; top: 62%; right: 8px; gap: 6px; max-width: 92% }
+  .jn-gowrap .jn-go { width: 48px; height: 48px; font-size: 24px; flex: none }
+  .jn-mode { font-size: 12px; padding: 2px 8px }
+  .jn-mfoot small { display: none }
+}
