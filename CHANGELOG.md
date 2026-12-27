@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- ⭐ Bộ đồ tính theo MÀU: bộ chỉ mạnh theo màu thấp nhất trong số món tốt nhất (Xanh ◆, Tím ⬢, Hoàng kim ★, Huyền thoại 👑; mốc 2 món +2/3/4/5%), bảng bộ luôn hiện đủ 6 mốc (chưa đạt thì khoá mờ), dấu màu + biểu tượng ở thẻ đồ, búp bê, thông tin món và so sánh cửa hàng. Thêm ô Áo choàng và Nhẫn thứ 2 (bộ đủ 12 món); vũ khí 2 tay của bộ tính 2 món đúng màu của nó; bản lưu cũ vẫn nạp được, không mất đồ (Sven, K-251227-189)
 - 🏡 Ở làng không còn hiện nhầm dấu "🌀 Mê cung tự do" còn sót từ ván trước trên khung Mục tiêu.
 - 📖 22 dạng 2 cho chiêu theo vũ khí (Búa 4, Gậy 2 tay 6, Súng 4, Nỏ 4, Pháo 4, mốc cấp 10 và 20): mở bằng sách biến thể như bộ chiêu gốc, đổi dạng ở làng ngay trong Balo → Sách (Charlie, K-251227-183)
 - 🦸 Tung chiêu có động tác riêng cho 5 vũ khí (trước đây mượn đòn đánh thường): Sữa cầm Búa dồn lực giơ búa cao rồi vung tròn quanh người; Kem cầm Gậy 2 tay giơ hai tay vẽ vòng phép trên đầu; Bơ cầm Súng / Nỏ / Pháo đứng tấn ngắm, nạp vòng sáng rồi giật lùi mạnh khi bắn. Đủ 4 hướng, cả nhân vật nam và nữ (Dom, K-251227-180)

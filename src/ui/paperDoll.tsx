@@ -1,5 +1,5 @@
-// Balo búp bê giấy (DES-BAG-01 §2): hình nhân vật tĩnh + 10 ô trang bị nối dây tới bộ phận. Chỉ dùng ở điện thoại ngang.
-// Toạ độ ô tính bằng công thức (không chép số cứng): gap = (khungCao − 16 − 5·S) / 4, y_i = 8 + i·(S + gap).
+// Balo búp bê giấy (DES-BAG-01 §2): hình nhân vật tĩnh + 12 ô trang bị (6 mỗi bên) nối dây tới bộ phận. Chỉ dùng ở điện thoại ngang.
+// Toạ độ ô tính bằng công thức (không chép số cứng): gap = (khungCao − 8 − 6·S) / 5, y_i = 8 + i·(S + gap).
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { CharacterRecord, ItemRecord } from '@/domain/records';
@@ -9,29 +9,29 @@ import { AtlasSprite } from './atlasSprite';
 import { useStore } from './hooks';
 import { Icon, itemIconFrame } from './icons';
 import { Sparkle } from './forgeGame';
-import { SetBenefits } from './setBenefits';
+import { SetBenefits, SetChip } from './setBenefits';
 import type { SetStatus } from '@/domain/items/equipment';
 import './paperDoll.css';
 
 /** Trái trên→dưới, phải trên→dưới; điểm neo (x, y) theo phân số hộp hình nhân vật. */
-export const DOLL_LEFT: SlotId[] = ['helmet', 'armor', 'shield', 'pants', 'boots'];
-export const DOLL_RIGHT: SlotId[] = ['necklace', 'gloves', 'weapon', 'ring', 'belt'];
+export const DOLL_LEFT: SlotId[] = ['helmet', 'armor', 'cloak', 'shield', 'pants', 'boots'];
+export const DOLL_RIGHT: SlotId[] = ['necklace', 'gloves', 'weapon', 'ring', 'ring2', 'belt'];
 const ANCHOR: Record<string, [number, number]> = {
   helmet: [0.5, 0.1], armor: [0.5, 0.4], shield: [0.22, 0.52], pants: [0.4, 0.76], boots: [0.38, 0.95],
-  necklace: [0.5, 0.27], gloves: [0.8, 0.5], weapon: [0.86, 0.42], ring: [0.8, 0.56], belt: [0.55, 0.6],
+  necklace: [0.5, 0.27], gloves: [0.8, 0.5], weapon: [0.86, 0.42], ring: [0.8, 0.56], ring2: [0.74, 0.64], belt: [0.55, 0.6], cloak: [0.28, 0.36],
 };
 
 export interface DollSlot { slot: SlotId; x: number; y: number; side: 'l' | 'r'; ax: number; ay: number }
 
 /** Thuần: vị trí 10 ô trong khung W×H (ô cỡ S). */
 export function dollLayout(W: number, H: number, S: number): { slots: DollSlot[]; box: number; boxX: number } {
-  const gap = (H - 16 - 5 * S) / 4;
+  const gap = (H - 8 - 6 * S) / 5; // 6 ô mỗi cột (12 ô); khung thấp quá thì ô chạm nhau (gap âm nhỏ) chứ không nhỏ hơn 44 px
   const box = Math.max(60, H - 40);
   const boxX = (W - box) / 2;
   const mk = (list: SlotId[], side: 'l' | 'r'): DollSlot[] =>
     list.map((slot, i) => {
       const [fx, fy] = ANCHOR[slot]!;
-      return { slot, side, x: side === 'l' ? 10 : W - 10 - S, y: 8 + i * (S + gap), ax: boxX + fx * box, ay: 12 + fy * box };
+      return { slot, side, x: side === 'l' ? 10 : W - 10 - S, y: 4 + i * (S + gap), ax: boxX + fx * box, ay: 12 + fy * box };
     });
   return { slots: [...mk(DOLL_LEFT, 'l'), ...mk(DOLL_RIGHT, 'r')], box, boxX };
 }
@@ -81,7 +81,7 @@ export function PaperDoll(p: PaperDollProps) {
   }, [bubble]);
   // BUG-041-01: ≥ 932 (khung rộng ≥ 280) ô 56 theo DES-BAG-01 §2.1; màn nhỏ giữ 48 co lại (tối thiểu 44) cho vừa chiều cao.
   const wide = dim.w >= 280;
-  const S = Math.max(44, Math.min(wide ? 56 : 48, Math.floor((dim.h - (wide ? 24 : 32)) / 5)));
+  const S = Math.max(44, Math.min(wide ? 56 : 48, Math.floor((dim.h - 8) / 6)));
   const { slots, box, boxX } = dollLayout(dim.w, dim.h, S);
   const cls = app.content.classes.get(c.classId);
   const color = cls?.color ?? '#2de2ff';
@@ -95,7 +95,9 @@ export function PaperDoll(p: PaperDollProps) {
           <AtlasSprite group={`${c.classId}_${g}`} names={['idle_down']} size={box} loop={false} testid="doll-hero" />
         </span>
         {p.setPieces && (
-          <button class="doll-set" data-nav data-testid="doll-set" aria-expanded={setOpen} aria-label="Lợi ích bộ trang bị" onClick={() => setSetOpen(!setOpen)}>{p.setPieces}</button>
+          <button class="doll-set" data-nav data-testid="doll-set" aria-expanded={setOpen} aria-label="Lợi ích bộ trang bị" onClick={() => setSetOpen(!setOpen)}>
+            {p.setInfo?.some((s) => s.tiers) ? p.setInfo.map((s) => <SetChip key={s.setId} app={app} s={s} dots />) : p.setPieces}
+          </button>
         )}
         {p.setPieces && setOpen && p.setInfo && <div class="doll-set-pop" data-testid="doll-set-pop"><SetBenefits app={app} sets={p.setInfo} /></div>}
         <svg class="doll-wires" width={dim.w} height={dim.h} aria-hidden="true">

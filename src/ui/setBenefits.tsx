@@ -1,43 +1,70 @@
-// IN-25: lợi ích từng mốc bộ (2/4/6…): icon thông số + số, mốc đã bật sáng, chưa bật mờ. Dữ liệu từ sets.json + SetStatus.
+// IN-25 + SET-TIER-COLOR: lợi ích từng mốc bộ (luôn đủ 6 mốc, mốc chưa đạt khoá mờ) + dấu combo (biểu tượng nấc + màu viền + n/12).
 import type { App } from '@/app/App';
-import type { RarityId } from '@/content';
 import { SET_TIER_LIVE, setBonusTable, type SetStatus } from '@/domain/items/equipment';
 import './setBenefits.css';
 
 const STAT_ICON: Record<string, string> = { hp: '❤️', mana: '💧', atk: '⚔️', def: '🛡️', speed: '👟' };
+const SET_TOTAL = 12;
 
 function effectLabel(app: App, e: Record<string, unknown>, mult: number, fallback: string): string {
   if ('special' in e) return `✨ ${fallback}`;
   const stat = String(e.stat);
   const v = Number(e.value) * mult;
-  const num = e.kind === 'pct' ? `+${Math.round(v * 100)}%` : `+${Math.round(v)}`;
+  const num = e.kind === 'pct' ? `${v < 0 ? '−' : '+'}${Math.round(Math.abs(v) * 1000) / 10}%` : `+${Math.round(v)}`;
   const name = (app.content.itemization.affixes as Record<string, { name: string } | undefined>)[stat]?.name ?? stat;
   return `${STAT_ICON[stat] ?? name} ${num}`;
 }
 
+/** Dấu nấc: biểu tượng khác hình cho từng nấc (không chỉ dựa vào màu) + màu viền; tên nấc chỉ ở title/aria. */
+export function SetTierMark({ app, tier, testid }: { app: App; tier: string | undefined; testid?: string }) {
+  const t = tier ? app.content.setTiers.tiers[tier] : undefined;
+  if (!t) return null;
+  return (
+    <i class="stm" data-testid={testid ?? 'set-tier-mark'} data-tier={tier} title={t.name} aria-label={t.name} role="img" style={{ '--tc': t.color }}>{t.icon}</i>
+  );
+}
+
+/** Chip bộ: [biểu tượng nấc cao nhất đang bật] n/12 (+ 6 chấm mốc nếu `dots`). */
+export function SetChip({ app, s, dots }: { app: App; s: SetStatus | null; dots?: boolean }) {
+  const mark = s?.color ? <SetTierMark app={app} tier={s.color} testid={`set-chip-mark-${s.setId}`} /> : <i class="stm none" aria-hidden="true">◇</i>;
+  return (
+    <span class="stc" data-testid={s ? `set-chip-${s.setId}` : 'set-chip-none'} data-tier={s?.color ?? ''} data-n={s?.pieces ?? 0}>
+      {mark}
+      <b>{s?.pieces ?? 0}/{SET_TOTAL}</b>
+      {dots && s && (
+        <span class="std" aria-hidden="true">
+          {app.content.setTiers.display.alwaysShowMilestones.map((k) => (
+            <u key={k} class={s.active.includes(k) ? 'on' : ''} style={s.tiers?.[k] ? { '--tc': app.content.setTiers.tiers[s.tiers[k]!]?.color } : undefined} />
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function SetBenefits({ app, sets }: { app: App; sets: SetStatus[] }) {
-  const list = sets.filter((s) => s.pieces > 0);
   return (
     <div class="set-benefits" data-testid="set-benefits">
-      {list.map((s) => {
+      {sets.map((s) => {
         const def = app.content.sets.get(s.setId);
         if (!def) return null;
-        const table = setBonusTable(app.content, def, SET_TIER_LIVE);
-        const total = table.bonuses.reduce((m, b) => Math.max(m, b.pieces), 0);
-        const rar = table.color ? app.content.rarityById.get(table.color as RarityId) : undefined;
+        const table = setBonusTable(app.content, def, SET_TIER_LIVE, s.tiers);
+        const tier = s.color ? app.content.setTiers.tiers[s.color] : undefined;
         return (
-          <section key={s.setId} class="sb-set" data-testid={`set-benefit-${s.setId}`} data-color={table.color ?? ''}>
-            <h4>⭐ {s.name} <b>{s.pieces}/{total}</b>
-              {rar && <i class="sb-chip" data-testid={`sb-color-${s.setId}`} style={{ '--sb-color': rar.color }}>{table.colorName}</i>}
-              {rar && <em class="sb-next" data-testid={`sb-next-${s.setId}`}>{s.next ? `mốc kế ${s.next}` : '✅ đủ mốc'}</em>}
+          <section key={s.setId} class="sb-set" data-testid={`set-benefit-${s.setId}`} data-color={s.color ?? ''}>
+            <h4>⭐ {s.name} {table.tiered ? <SetChip app={app} s={s} /> : <b>{s.pieces}/{table.bonuses.reduce((m, b) => Math.max(m, b.pieces), 0)}</b>}
+              {tier && <i class="sb-chip" data-testid={`sb-color-${s.setId}`} style={{ '--sb-color': tier.color }}>{tier.name}</i>}
+              {table.tiered && <em class="sb-next" data-testid={`sb-next-${s.setId}`}>{s.next ? `mốc kế ${s.next}` : '✅'}</em>}
             </h4>
             {table.bonuses.map((b) => {
               const on = s.active.includes(b.pieces);
               return (
-                <p key={b.pieces} class={`sb-row${on ? ' on' : ''}`} data-testid={`sb-${s.setId}-${b.pieces}`} data-on={on ? '1' : '0'}>
+                <p key={b.pieces} class={`sb-row${on ? ' on' : ''}`} data-testid={`sb-${s.setId}-${b.pieces}`} data-on={on ? '1' : '0'} data-tier={on ? (b.tier ?? '') : ''}>
                   <i aria-hidden="true">{on ? '✅' : '🔒'}</i>
                   <b>{b.pieces}</b>
+                  {on && <SetTierMark app={app} tier={b.tier} testid={`sb-mark-${s.setId}-${b.pieces}`} />}
                   <span>{b.effects.map((e, i) => <span key={i} class="sb-eff">{effectLabel(app, e as Record<string, unknown>, s.multiplier, b.text)}</span>)}</span>
+                  {b.needSlot && <small class="sb-need" data-testid={`sb-need-${s.setId}-${b.pieces}`}>cần ô mới</small>}
                 </p>
               );
             })}

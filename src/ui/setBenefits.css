@@ -6,7 +6,22 @@
 .sb-row i { font-style: normal }
 .sb-row > b { min-width: 14px; color: var(--cyan) }
 .sb-eff { margin-right: 6px }
-button.doll-set { background: #0b0a19cc; border: 2px solid var(--gold); border-radius: 12px; padding: 2px 8px; min-height: 28px; cursor: pointer; z-index: 2 }
-.doll-set-pop { position: absolute; z-index: 3; top: 34px; left: 50%; transform: translateX(-50%); width: min(60%, 230px); max-height: calc(100% - 42px); overflow-y: auto; background: #0b0a19f2; border: 2px solid var(--gold); border-radius: 12px; padding: 6px 8px }
+button.doll-set { background: #0b0a19cc; border: 2px solid var(--gold); border-radius: 12px; padding: 2px 8px; min-height: 44px; display: flex; gap: 8px; align-items: center; cursor: pointer; z-index: 2 }
+.doll-set-pop { position: absolute; z-index: 3; top: 52px; left: 50%; transform: translateX(-50%); width: min(60%, 230px); max-height: calc(100% - 60px); overflow-y: auto; background: #0b0a19f2; border: 2px solid var(--gold); border-radius: 12px; padding: 6px 8px }
 .sb-chip { font-style: normal; margin-left: 6px; padding: 0 6px; border: 1.5px solid var(--sb-color); border-radius: 8px; color: var(--sb-color); font-size: 11px }
 .sb-next { font-style: normal; margin-left: 6px; font-size: 11px; color: var(--text); opacity: .8 }
+.stm { font-style: normal; display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 3px; box-sizing: border-box; border: 2px solid var(--tc, #fff); border-radius: 7px; background: #0b0a19cc; color: var(--tc, #fff); font-size: 12px; line-height: 1 }
+.stm.none { opacity: .5 }
+.stc { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle }
+.stc > b { font-size: 13px; color: var(--text) }
+.std { display: inline-flex; gap: 2px }
+.std u { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--tc, #888); background: transparent; opacity: .5; text-decoration: none }
+.std u.on { background: var(--tc, #fff); opacity: 1 }
+.sb-need { font-size: 10px; opacity: .8; margin-left: auto; white-space: nowrap }
+.sb-row .stm { height: 16px; min-width: 16px; font-size: 10px }
+.il-setmark { position: absolute; left: 3px; bottom: 3px; pointer-events: none }
+.set-cmp { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: 13px }
+.set-cmp .arr.up { color: #4cf06a }
+.set-cmp .arr.down { color: #ff5a5a }
+.bag-item .il-setmark.tile { left: -4px; top: -4px; bottom: auto }
+.bag-item .il-setmark .stm { height: 16px; min-width: 16px; font-size: 10px; padding: 0 2px }

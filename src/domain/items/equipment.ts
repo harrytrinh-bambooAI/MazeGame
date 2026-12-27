@@ -25,6 +25,12 @@ export function equippedIds(character: Pick<CharacterRecord, 'equipment'>): Set<
   return new Set(Object.values(character.equipment).filter((x): x is string => !!x));
 }
 
+/** Ô đang giữ món này (Nhẫn có thể nằm ở `ring` hoặc `ring2`); null = chưa mặc. */
+export function wornSlotOf(character: Pick<CharacterRecord, 'equipment'>, item: Pick<ItemRecord, 'id'>): SlotId | null {
+  for (const [slot, id] of Object.entries(character.equipment) as [SlotId, string][]) if (id === item.id) return slot;
+  return null;
+}
+
 /** Ô khiên bị khóa khi đang cầm vũ khí 2 tay. */
 export function shieldLocked(content: Content, character: Pick<CharacterRecord, 'equipment'>, items: ItemLookup): boolean {
   const w = character.equipment.weapon;
@@ -58,12 +64,15 @@ export function equipResult(
   content: Content,
   character: Pick<CharacterRecord, 'equipment'>,
   item: Readonly<ItemRecord>,
+  /** Nhẫn: ô đích (mặc định: ô Nhẫn trống trước, hai ô đầy → thay Nhẫn 1). */
+  target?: SlotId,
 ): { equipment: CharacterRecord['equipment']; unequipped: string[] } {
   const equipment = { ...character.equipment };
   const unequipped: string[] = [];
-  const prev = equipment[item.slot];
+  const at = wornSlotOf(character, item) ?? (item.slot === 'ring' ? target ?? (equipment.ring && !equipment.ring2 ? 'ring2' : 'ring') : item.slot);
+  const prev = equipment[at];
   if (prev && prev !== item.id) unequipped.push(prev);
-  equipment[item.slot] = item.id;
+  equipment[at] = item.id;
   if (item.slot === 'weapon' && isTwoHanded(content, item.templateId) && equipment.shield) {
     unequipped.push(equipment.shield);
     delete equipment.shield;
@@ -79,31 +88,52 @@ export interface SetStatus {
   pieces: number;
   /** Các mốc đã đạt (2/4/6). */
   active: number[];
-  /** Hệ số nội suy theo độ hiếm trung bình (×1,0–1,4); cờ SET_TIER_LIVE: hệ số theo màu bộ. */
+  /** Hệ số nội suy theo độ hiếm trung bình (×1,0–1,4); cờ SET_TIER_LIVE: 1 (hệ số nấc đã nhân sẵn vào từng mốc). */
   multiplier: number;
-  /** Cờ SET_TIER_LIVE: màu bộ (độ hiếm cố định) và mốc kế tiếp (null = đã đủ). */
+  /** Cờ SET_TIER_LIVE: nấc của mốc cao nhất đang bật (chưa bật mốc nào: nấc món tốt nhất) và mốc kế tiếp (null = đã đủ ô hiện có). */
   color?: string;
   next?: number | null;
+  /** Cờ SET_TIER_LIVE: nấc từng mốc đang bật (mốc → nấc), SET-TIER-COLOR §1.2. */
+  tiers?: Record<number, string>;
 }
 
 /** IN-45: app thật bật bảng mốc theo màu bộ ở một chỗ này. Bot, golden, balance.test không bật (mặc định tham số = false). */
 export const SET_TIER_LIVE = true;
 
-type SetBonusRow = { pieces: number; text: string; effects: SetEffect[] };
+type SetBonusRow = { pieces: number; text: string; effects: SetEffect[]; /** Cờ SET_TIER_LIVE: nấc dùng để tính hiệu lực dòng này; mốc cần ô chưa có trong bộ. */ tier?: string; needSlot?: boolean };
 
-/** Bảng mốc hiệu lực của bộ: cờ tắt / bộ chưa có màu → sets.json cũ; bật → bảng theo màu (mốc đủ ô đạt được) + hiệu ứng đặc biệt có sẵn của bộ nghề. */
-export function setBonusTable(content: Content, set: EquipmentSetDef, setTier: boolean): { bonuses: SetBonusRow[]; color: string | null; scale: number | null; colorName: string | null } {
-  const color = setTier ? content.setTiers.setColor[set.id] : undefined;
-  const def = color ? content.setTiers.colors[color] : undefined;
-  if (!color || !def) return { bonuses: set.bonuses, color: null, scale: null, colorName: null };
-  const bonuses: SetBonusRow[] = def.tiers
-    .filter((t) => t.pieces <= set.slots.length)
-    .map((t) => ({
-      pieces: t.pieces,
-      text: set.bonuses.find((b) => b.pieces === t.pieces && b.effects.some((e) => 'special' in e))?.text ?? `Mốc ${t.pieces}`,
-      effects: [...t.effects, ...set.bonuses.filter((b) => b.pieces === t.pieces).flatMap((b) => b.effects.filter((e) => 'special' in e))],
-    }));
-  return { bonuses, color, scale: def.scale, colorName: def.name };
+/** SET-TIER-COLOR §1.1: độ hiếm món → nấc màu (Thường tính nấc thấp nhất). */
+export function setTierOfRarity(content: Content, rarity: string): string {
+  const order = content.setTiers.tierOrder;
+  return order.includes(rarity) ? rarity : order[0]!;
+}
+
+/**
+ * Bảng mốc hiệu lực của bộ: cờ tắt / chưa có bảng nấc → sets.json cũ; bật → LUÔN đủ 6 mốc (2/4/6/8/10/12),
+ * hiệu lực nhân hệ số nấc (`tierBy`: mốc → nấc; thiếu = nấc thấp nhất) + hiệu ứng đặc biệt có sẵn của bộ nghề.
+ */
+export function setBonusTable(content: Content, set: EquipmentSetDef, setTier: boolean, tierBy: Readonly<Record<number, string>> = {}): { bonuses: SetBonusRow[]; tiered: boolean } {
+  const st = content.setTiers;
+  if (!setTier || st.tierOrder.length === 0) return { bonuses: set.bonuses, tiered: false };
+  const low = st.tierOrder[0]!;
+  const bonuses: SetBonusRow[] = st.display.alwaysShowMilestones.map((k) => {
+    const tier = tierBy[k] ?? low;
+    const mult = st.tiers[tier]?.mult ?? 1;
+    const base: SetEffect[] =
+      k === 2
+        ? [{ stat: st.pieces2.stat[set.id] ?? 'hp', kind: 'pct', value: st.pieces2.pctByTier[tier] ?? 0 }]
+        : (st.shared[String(k)] ?? Object.entries(st.bySet[set.id]?.[String(k)] ?? {}).map(([stat, value]) => ({ stat, kind: 'pct' as const, value }))).map((e) => ({ ...e, value: e.value * mult }));
+    const extra: SetEffect[] = k === 12 ? Object.entries(st.extras12[tier] ?? {}).map(([stat, value]) => ({ stat, kind: 'pct' as const, value })) : [];
+    const special = set.bonuses.filter((b) => b.pieces === k).flatMap((b) => b.effects.filter((e) => 'special' in e));
+    return {
+      pieces: k,
+      text: set.bonuses.find((b) => b.pieces === k && b.effects.some((e) => 'special' in e))?.text ?? `Mốc ${k}`,
+      effects: [...base, ...extra, ...special],
+      tier,
+      ...(k > set.slots.length ? { needSlot: true } : {}),
+    };
+  });
+  return { bonuses, tiered: true };
 }
 
 export interface SpecialEffect {
@@ -142,15 +172,22 @@ export function equipmentBonuses(content: Content, character: Pick<CharacterReco
   const maxTier = content.rarities.length - 1;
   for (const set of content.sets.values()) {
     const pieces = [...worn.entries()].filter(([slot, it]) => it.setId === set.id && set.slots.includes(slot)).map(([, it]) => it);
+    // SET-TIER-COLOR §1.4: vũ khí 2 tay của bộ chiếm 2 ô tay → tính 2 món đúng màu của nó (chỉ khi cờ bật, bảng cũ giữ nguyên).
+    if (setTier) for (const it of [...pieces]) if (it.slot === 'weapon' && isTwoHanded(content, it.templateId)) pieces.push(it);
     if (pieces.length === 0) continue;
     const avgTier = pieces.reduce((a, it) => a + rarityTier(content, it.rarity), 0) / pieces.length;
-    const table = setBonusTable(content, set, setTier);
-    const multiplier = table.scale ?? lo + ((hi - lo) * avgTier) / Math.max(1, maxTier);
+    // SET-TIER-COLOR §1.2: nấc mốc k = màu của món thứ k khi sắp độ hiếm giảm dần (màu thấp nhất trong k món tốt nhất).
+    const ranked = pieces.map((it) => it.rarity).sort((a, b) => rarityTier(content, b) - rarityTier(content, a));
+    const tierBy: Record<number, string> = {};
+    if (setTier) for (const k of content.setTiers.display.alwaysShowMilestones) if (ranked.length >= k) tierBy[k] = setTierOfRarity(content, ranked[k - 1]!);
+    const table = setBonusTable(content, set, setTier, tierBy);
+    const multiplier = table.tiered ? 1 : lo + ((hi - lo) * avgTier) / Math.max(1, maxTier);
     const active = table.bonuses.filter((b) => pieces.length >= b.pieces).map((b) => b.pieces);
     const status: SetStatus = { setId: set.id, name: set.name, pieces: pieces.length, active, multiplier };
-    if (table.color) {
-      status.color = table.color;
-      status.next = table.bonuses.find((b) => b.pieces > pieces.length)?.pieces ?? null;
+    if (table.tiered) {
+      status.tiers = tierBy;
+      status.color = active.length ? tierBy[Math.max(...active)] : setTierOfRarity(content, ranked[0]!);
+      status.next = table.bonuses.find((b) => b.pieces > pieces.length && !b.needSlot)?.pieces ?? null;
     }
     out.sets.push(status);
     for (const b of table.bonuses) {

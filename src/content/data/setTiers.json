@@ -1,407 +1,222 @@
 {
- "setColor": {
-  "forest_moss": "uncommon",
-  "mine_crystal": "uncommon",
-  "dawn_guard": "rare",
-  "wind_traveler": "rare",
-  "starlight": "rare",
-  "swamp_mist": "rare",
-  "citadel_gear": "legendary",
-  "castle_sunmoon": "legendary"
- },
- "colors": {
+ "_note": "SET-TIER-COLOR v1.00 (đề xuất, Mia). Thay setTiers.json bản setColor/colors. Giá trị là tỉ lệ (0.05 = 5%). Nấc đạt = màu thấp nhất trong k món tốt nhất.",
+ "tierOrder": [
+  "uncommon",
+  "rare",
+  "legendary",
+  "mythic"
+ ],
+ "tiers": {
   "uncommon": {
-   "name": "Bộ Xanh",
-   "scale": 1.1,
-   "tiers": [
-    {
-     "pieces": 2,
-     "effects": [
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.08
-      }
-     ]
-    },
-    {
-     "pieces": 4,
-     "effects": [
-      {
-       "stat": "def",
-       "kind": "pct",
-       "value": 0.04
-      }
-     ]
-    },
-    {
-     "pieces": 6,
-     "effects": [
-      {
-       "stat": "atk",
-       "kind": "pct",
-       "value": 0.04
-      },
-      {
-       "stat": "mana",
-       "kind": "pct",
-       "value": 0.05
-      }
-     ]
-    },
-    {
-     "pieces": 8,
-     "effects": [
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.06
-      },
-      {
-       "stat": "def",
-       "kind": "pct",
-       "value": 0.02
-      }
-     ]
-    },
-    {
-     "pieces": 10,
-     "effects": [
-      {
-       "stat": "atk",
-       "kind": "pct",
-       "value": 0.03
-      },
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.04
-      }
-     ]
-    },
-    {
-     "pieces": 12,
-     "effects": [
-      {
-       "stat": "atk",
-       "kind": "pct",
-       "value": 0.02
-      },
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.02
-      },
-      {
-       "stat": "def",
-       "kind": "pct",
-       "value": 0.02
-      }
-     ]
-    }
-   ]
+   "name": "Xanh",
+   "unit": 2,
+   "mult": 1,
+   "icon": "◆",
+   "color": "#2DE2FF"
   },
   "rare": {
-   "name": "Bộ Tím",
-   "scale": 1.2,
-   "tiers": [
-    {
-     "pieces": 2,
-     "effects": [
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.08
-      },
-      {
-       "stat": "def",
-       "kind": "pct",
-       "value": 0.03
-      }
-     ]
-    },
-    {
-     "pieces": 4,
-     "effects": [
-      {
-       "stat": "atk",
-       "kind": "pct",
-       "value": 0.03
-      },
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.02
-      },
-      {
-       "stat": "def",
-       "kind": "pct",
-       "value": 0.03
-      }
-     ]
-    },
-    {
-     "pieces": 6,
-     "effects": [
-      {
-       "stat": "atk",
-       "kind": "pct",
-       "value": 0.04
-      },
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.02
-      },
-      {
-       "stat": "cdr",
-       "kind": "pct",
-       "value": 0.03
-      },
-      {
-       "stat": "def",
-       "kind": "pct",
-       "value": 0.02
-      }
-     ]
-    },
-    {
-     "pieces": 8,
-     "effects": [
-      {
-       "stat": "atk",
-       "kind": "pct",
-       "value": 0.03
-      },
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.02
-      },
-      {
-       "stat": "mana",
-       "kind": "pct",
-       "value": 0.05
-      },
-      {
-       "stat": "def",
-       "kind": "pct",
-       "value": 0.03
-      }
-     ]
-    },
-    {
-     "pieces": 10,
-     "effects": [
-      {
-       "stat": "atk",
-       "kind": "pct",
-       "value": 0.03
-      },
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.04
-      },
-      {
-       "stat": "speed",
-       "kind": "pct",
-       "value": 0.02
-      },
-      {
-       "stat": "cdr",
-       "kind": "pct",
-       "value": 0.04
-      },
-      {
-       "stat": "def",
-       "kind": "pct",
-       "value": 0.02
-      }
-     ]
-    },
-    {
-     "pieces": 12,
-     "effects": [
-      {
-       "stat": "atk",
-       "kind": "pct",
-       "value": 0.04
-      },
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.05
-      },
-      {
-       "stat": "speed",
-       "kind": "pct",
-       "value": 0.02
-      },
-      {
-       "stat": "skillCost",
-       "kind": "pct",
-       "value": -0.06
-      },
-      {
-       "stat": "def",
-       "kind": "pct",
-       "value": 0.03
-      }
-     ]
-    }
-   ]
+   "name": "Tím",
+   "unit": 3,
+   "mult": 1.5,
+   "icon": "⬢",
+   "color": "#B266FF"
   },
   "legendary": {
-   "name": "Bộ Cam",
-   "scale": 1.3,
-   "tiers": [
-    {
-     "pieces": 2,
-     "effects": [
-      {
-       "stat": "atk",
-       "kind": "pct",
-       "value": 0.03
-      },
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.03
-      },
-      {
-       "stat": "def",
-       "kind": "pct",
-       "value": 0.03
-      }
-     ]
-    },
-    {
-     "pieces": 4,
-     "effects": [
-      {
-       "stat": "atk",
-       "kind": "pct",
-       "value": 0.04
-      },
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.03
-      },
-      {
-       "stat": "cdr",
-       "kind": "pct",
-       "value": 0.04
-      },
-      {
-       "stat": "def",
-       "kind": "pct",
-       "value": 0.03
-      }
-     ]
-    },
-    {
-     "pieces": 6,
-     "effects": [
-      {
-       "stat": "atk",
-       "kind": "pct",
-       "value": 0.05
-      },
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.04
-      },
-      {
-       "stat": "def",
-       "kind": "pct",
-       "value": 0.03
-      }
-     ]
-    },
-    {
-     "pieces": 8,
-     "effects": [
-      {
-       "stat": "atk",
-       "kind": "pct",
-       "value": 0.04
-      },
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.06
-      },
-      {
-       "stat": "cdr",
-       "kind": "pct",
-       "value": 0.06
-      },
-      {
-       "stat": "def",
-       "kind": "pct",
-       "value": 0.04
-      }
-     ]
-    },
-    {
-     "pieces": 10,
-     "effects": [
-      {
-       "stat": "atk",
-       "kind": "pct",
-       "value": 0.05
-      },
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.05
-      },
-      {
-       "stat": "def",
-       "kind": "pct",
-       "value": 0.03
-      }
-     ]
-    },
-    {
-     "pieces": 12,
-     "effects": [
-      {
-       "stat": "atk",
-       "kind": "pct",
-       "value": 0.06
-      },
-      {
-       "stat": "hp",
-       "kind": "pct",
-       "value": 0.06
-      },
-      {
-       "stat": "mana",
-       "kind": "pct",
-       "value": 0.05
-      },
-      {
-       "stat": "skillCost",
-       "kind": "pct",
-       "value": -0.1
-      },
-      {
-       "stat": "manaRegen",
-       "kind": "flat",
-       "value": 1.0
-      },
-      {
-       "stat": "def",
-       "kind": "pct",
-       "value": 0.05
-      }
-     ]
-    }
-   ]
+   "name": "Hoàng kim",
+   "unit": 4,
+   "mult": 2,
+   "icon": "★",
+   "color": "#FF9F1A"
+  },
+  "mythic": {
+   "name": "Huyền thoại",
+   "unit": 5,
+   "mult": 2.5,
+   "icon": "👑",
+   "color": "#F2FBFF"
   }
+ },
+ "pieces2": {
+  "stat": {
+   "dawn_guard": "hp",
+   "wind_traveler": "speed",
+   "starlight": "mana",
+   "forest_moss": "hp",
+   "mine_crystal": "def",
+   "swamp_mist": "mana",
+   "citadel_gear": "atk",
+   "castle_sunmoon": "hp"
+  },
+  "pctByTier": {
+   "uncommon": 0.02,
+   "rare": 0.03,
+   "legendary": 0.04,
+   "mythic": 0.05
+  }
+ },
+ "shared": {
+  "4": [
+   {
+    "stat": "def",
+    "kind": "pct",
+    "value": 0.04
+   }
+  ],
+  "6": [
+   {
+    "stat": "atk",
+    "kind": "pct",
+    "value": 0.04
+   },
+   {
+    "stat": "mana",
+    "kind": "pct",
+    "value": 0.05
+   }
+  ]
+ },
+ "bySet": {
+  "dawn_guard": {
+   "8": {
+    "def": 0.05,
+    "hp": 0.03
+   },
+   "10": {
+    "hp": 0.04,
+    "def": 0.03
+   },
+   "12": {
+    "def": 0.03,
+    "hp": 0.03
+   }
+  },
+  "wind_traveler": {
+   "8": {
+    "speed": 0.03,
+    "rangedDamage": 0.05
+   },
+   "10": {
+    "atk": 0.04,
+    "speed": 0.03
+   },
+   "12": {
+    "rangedDamage": 0.03,
+    "speed": 0.02,
+    "atk": 0.01
+   }
+  },
+  "starlight": {
+   "8": {
+    "mana": 0.05,
+    "cdr": 0.03
+   },
+   "10": {
+    "atk": 0.04,
+    "skillCost": -0.03
+   },
+   "12": {
+    "mana": 0.03,
+    "cdr": 0.02,
+    "atk": 0.01
+   }
+  },
+  "forest_moss": {
+   "8": {
+    "hp": 0.06,
+    "def": 0.02
+   },
+   "10": {
+    "atk": 0.03,
+    "hp": 0.04
+   },
+   "12": {
+    "atk": 0.02,
+    "hp": 0.02,
+    "def": 0.02
+   }
+  },
+  "mine_crystal": {
+   "8": {
+    "def": 0.05,
+    "atk": 0.03
+   },
+   "10": {
+    "atk": 0.04,
+    "def": 0.03
+   },
+   "12": {
+    "atk": 0.02,
+    "def": 0.02,
+    "hp": 0.02
+   }
+  },
+  "swamp_mist": {
+   "8": {
+    "mana": 0.05,
+    "speed": 0.03
+   },
+   "10": {
+    "mana": 0.04,
+    "cdr": 0.03
+   },
+   "12": {
+    "speed": 0.02,
+    "mana": 0.02,
+    "skillCost": -0.02
+   }
+  },
+  "citadel_gear": {
+   "8": {
+    "atk": 0.05,
+    "def": 0.03
+   },
+   "10": {
+    "atk": 0.04,
+    "hp": 0.03
+   },
+   "12": {
+    "atk": 0.03,
+    "def": 0.02,
+    "hp": 0.01
+   }
+  },
+  "castle_sunmoon": {
+   "8": {
+    "hp": 0.05,
+    "mana": 0.03
+   },
+   "10": {
+    "hp": 0.04,
+    "mana": 0.03
+   },
+   "12": {
+    "hp": 0.02,
+    "mana": 0.02,
+    "atk": 0.02
+   }
+  }
+ },
+ "extras12": {
+  "rare": {
+   "skillCost": -0.04
+  },
+  "legendary": {
+   "skillCost": -0.06
+  },
+  "mythic": {
+   "skillCost": -0.1,
+   "manaRegen": 1
+  }
+ },
+ "display": {
+  "alwaysShowMilestones": [
+   2,
+   4,
+   6,
+   8,
+   10,
+   12
+  ],
+  "unlockedSlotsToday": 8
  }
 }
