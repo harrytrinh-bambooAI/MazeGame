@@ -11,7 +11,7 @@ import { inShape } from './shapes';
 import { mechanismForKind, type MechGoal, type MechanismInstance, type MechanismModule } from './mechanisms';
 import { Pet, type PetKind } from './pet';
 import { SIGNAL_RADIUS } from './maze/decorate';
-import { Enemy, getBehavior } from './enemy';
+import { Enemy, getBehavior, type CreepScale } from './enemy';
 import './enemyAttacks'; // đăng ký đòn riêng quái vùng 2–5
 import { FlowField } from './flowField';
 import { Grid, Tile, TILE, type Vec } from './grid';
@@ -188,6 +188,8 @@ export interface WorldOptions {
   classKit?: boolean;
   /** Chơi một mình + cờ classKit: phần chiến đấu nghề mới của anh hùng (domain `kitCombat`). Có `party` thì mỗi chỗ có `kit` riêng. */
   heroKit?: KitCombat | null;
+  /** CREEP-X3 (IN-50): quái cơ bản mạnh hơn theo `combat.creepLiveScale`. Mặc định TẮT → bot / golden / cân bằng không đổi một bit. */
+  creepLive?: boolean;
 }
 
 /** Quái tự hồi: ngưỡng còn sống (≤ 20 % số ban đầu), nhịp (ms), cách mọi bé (ô), trần mỗi lượt, tỉ lệ thưởng. Nhịp và trần tổng theo `partyScale` (foeRespawnRateMul/TotalMax). */
@@ -302,6 +304,7 @@ export class World {
     this.rng = new Rng(opts.seed);
     this.foeRespawn = !!opts.foeRespawn;
     this.classKit = !!opts.classKit;
+    const creepCfg = opts.creepLive ? content.combat.creepLiveScale : null;
     const heroSpawn = level.spawns.find((s) => s.kind === 'hero')!;
     const seats: readonly PartySeat[] = opts.party?.length
       ? opts.party.slice(0, MAX_PARTY)
@@ -321,6 +324,9 @@ export class World {
       if (this.classKit && seat.kit) hh.applyKit(seat.kit);
       return hh;
     });
+    if (creepCfg) for (const h of this.heroes) h.gearShieldPct = Math.min(h.gearShieldPct, content.combat.liveRules.gearShieldMax);
+    // BAL-08: sàn theo nhân vật (đòn mạnh nhất; máu/giáp của chỗ 0) cho quái thấp cấp hơn nhân vật.
+    this.creep = creepCfg ? { ...creepCfg, heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def } : null;
     let uid = 1;
     const mechSpawns = new Map<MechanismModule, Spawn[]>();
     for (const s of level.spawns) {
@@ -334,7 +340,7 @@ export class World {
             break;
           }
           const en = new Enemy(uid++, s.id, def, level.level, center(s), !!s.elite, s.questId, s.guardOf);
-          en.applyParty(this.scale);
+          en.applyParty(this.scale, this.creep);
           this.enemies.push(en);
           break;
         }
@@ -383,7 +389,7 @@ export class World {
         case 'boss': {
           const bossId = s.bossId ?? content.regionById.get(level.regionId)?.bossId;
           if (!bossId) throw new Error(`Màn ${level.id}: vùng ${level.regionId} không có boss`);
-          this.boss = createBoss(bossId, level.level, center(s), s.id, content.combat.bossScale?.[bossId], this.scale);
+          this.boss = createBoss(bossId, level.level, center(s), s.id, content.combat.bossScale?.[bossId], this.scale, this.creep ? { bossHp: content.combat.liveRules.bossHp, bossAtk: content.combat.liveRules.bossAtk, lethalMs: content.combat.liveRules.lethalMs, bossPhaseMs: content.combat.liveRules.bossPhaseMs } : null);
           if (s.data?.echo) this.boss.makeEcho(this, typeof s.data.echo === 'string' ? s.data.echo : undefined);
           if (s.data?.diff === 'hard' || s.data?.diff === 'very_hard') this.boss.makeHard(this, s.data.diff);
           break;
@@ -666,9 +672,9 @@ export class World {
   }
 
   /** Báo trước vùng đòn: vẽ cam (sự kiện) + ghi vào danh sách nguy hiểm tới hết durationMs + lingerMs. */
-  warn(shape: TelegraphShape, durationMs: number, lingerMs = 0, owner: unknown = null, uid = -1) {
+  warn(shape: TelegraphShape, durationMs: number, lingerMs = 0, owner: unknown = null, uid = -1, lethal = false) {
     this.dangers.push({ shape, until: this.time + durationMs + lingerMs, owner });
-    this.emit({ type: 'telegraph', uid, shape, durationMs });
+    this.emit({ type: 'telegraph', uid, shape, durationMs, ...(lethal ? { lethal: true } : {}) });
   }
 
   /** Hệ số tốc độ anh hùng do mây bào tử của quái (tự dọn vùng hết hạn). */
@@ -749,6 +755,7 @@ export class World {
         if (near > wake) continue;
       }
       getBehavior(e.def.behavior)(e, this, dt);
+      if (this.creep && e.elite) this.updateEliteLive(e);
     }
     for (let i = this.dangers.length - 1; i >= 0; i--) if (this.dangers[i]!.until <= this.time) this.dangers.splice(i, 1);
     if (this.boss) {
@@ -801,9 +808,12 @@ export class World {
     // Xe mỏ tốc hành: cơ chế lái thay (chỉ đổi làn) — màn khác không có `heroDrive`.
     if (this.heroDrive?.(h, input, dt)) return;
     h.mana = Math.min(h.maxMana, h.mana + (h.manaRegen * dt) / 1000);
-    if (h.hpRegenPct > 0 && h.hp < h.maxHp) {
+    // creepLive (MONSTER-MECHANICS §6): hồi nền giảm và CHỈ ngoài trận (không trúng đòn / không đánh trúng trong regenIdleMs).
+    const lr = this.creep ? this.content.combat.liveRules : null;
+    const regen = lr ? (now - h.lastCombatAt >= lr.regenIdleMs ? Math.max(h.hpRegenPct * lr.regenMul, lr.regenOtherPct) : 0) : h.hpRegenPct;
+    if (regen > 0 && h.hp < h.maxHp) {
       // Hồi máu %/s của nghề mới (chỉ khi cờ classKit): cộng dồn phần lẻ, trả máu nguyên.
-      h.hpRegenAcc += (h.maxHp * h.hpRegenPct * dt) / 1000;
+      h.hpRegenAcc += (h.maxHp * regen * dt) / 1000;
       const whole = Math.floor(h.hpRegenAcc);
       if (whole > 0) {
         h.hpRegenAcc -= whole;
@@ -1299,6 +1309,8 @@ export class World {
   readonly foeRespawn: boolean;
   /** Cờ nghề mới (WorldOptions.classKit). */
   readonly classKit: boolean;
+  /** Hệ số quái cơ bản CREEP-X3 (null = tắt). */
+  readonly creep: CreepScale | null;
   private readonly respawnSlots: Spawn[] = [];
   private readonly respawnCount = new Map<string, number>();
   private respawnNextAt = 0;
@@ -1365,7 +1377,7 @@ export class World {
       this.respawnTotal++;
       const uid = this.enemies.reduce((m, e) => Math.max(m, e.uid), this.uidFloor) + 1;
       const e = new Enemy(uid, `${s.id}:r${k}`, def, this.level.level, center(s));
-      e.applyParty(this.scale);
+      e.applyParty(this.scale, this.creep);
       this.enemies.push(e);
     }
     this.respawnNextAt = this.time + this.respawnEveryMs();
@@ -1384,7 +1396,7 @@ export class World {
         if (!def) continue;
         const uid = this.enemies.reduce((m, e) => Math.max(m, e.uid), 0) + 1;
         const e = new Enemy(uid, s.id, def, this.level.level, center(s), !!s.elite, s.questId, s.guardOf);
-        e.applyParty(this.scale);
+        e.applyParty(this.scale, this.creep);
         e.aggro = true; // kéo thẳng tới cổng (bé đang giữ cổng)
         this.enemies.push(e);
         at ??= s;
@@ -1442,7 +1454,7 @@ export class World {
       if (!spot) continue;
       const uid = this.enemies.reduce((m, e) => Math.max(m, e.uid), 0) + 1;
       const e = new Enemy(uid, `${s.id}:m${st.total}`, def, this.level.level, center(spot));
-      e.applyParty(this.scale);
+      e.applyParty(this.scale, this.creep);
       e.aggro = true;
       this.enemies.push(e);
       st.alive.push(uid);
@@ -1551,7 +1563,7 @@ export class World {
     const now = this.time;
     if (!e.targetable) return; // đang chui đất / bay: đòn trượt
     // Đang biến hình (tinh anh) = bất tử; giáp trước chặn đòn.
-    if (e.state === 'transform' || (!mods?.ignoreShield && e.shieldBlocks(from, now))) {
+    if (e.state === 'transform' || now < e.invulUntil || (!mods?.ignoreShield && e.shieldBlocks(from, now))) {
       this.emit({ type: 'blocked', uid: e.uid, x: e.pos.x, y: e.pos.y });
       return;
     }
@@ -1570,6 +1582,7 @@ export class World {
     e.aggro = true;
     const killed = e.hp <= 0;
     const seat = mods?.seat ?? 0;
+    this.heroes[seat]!.lastCombatAt = now;
     this.emit({ type: 'enemyHit', uid: e.uid, damage: dmg, x: e.pos.x, y: e.pos.y, killed, seat, ...(cm > 1 ? { crit: true } : {}) });
     if (dmg > 0 && mods?.healPct) this.skillHeal(mods.healPct, this.heroes[seat]);
     if (killed) {
@@ -1734,9 +1747,68 @@ export class World {
   }
 
   /** Mọi đòn gây sát thương cho anh hùng đều phải nói rõ TRÚNG AI (`target`); mặc định chỗ 0 chỉ để mã n = 1 và test cũ. */
+  /** Trúng đòn chí tử: hạ ngay (godMode: còn 1 máu). */
+  private lethalHit(h: Hero, now: number) {
+    const dmg = h.maxHp + h.gearShield + 1;
+    h.gearShield = 0;
+    h.hp = this.godMode ? 1 : 0;
+    h.lastCombatAt = now;
+    this.emit({ type: 'heroHurt', damage: dmg, x: h.pos.x, y: h.pos.y, seat: h.seat, lethal: true });
+    if (h.hp <= 0) this.downHero(h, now);
+  }
+
+  /**
+   * Tinh anh khi creepLive (MONSTER-MECHANICS §3): khiên tạm bất tử ở các ngưỡng máu (báo bằng enemyFx 'elite_shield') và Đòn Đỏ chí tử:
+   * vòng đỏ quanh quái, báo trước `eliteLethalMs`, hồi `eliteLethalCdMs`; ai còn trong vòng lúc nổ thì ngã.
+   */
+  private updateEliteLive(e: Enemy) {
+    const lr = this.content.combat.liveRules;
+    const now = this.time;
+    if (e.state === 'dead' || e.atk <= 1) return;
+    while (e.shieldsDone < lr.eliteShieldAt.length && e.hp <= e.maxHp * lr.eliteShieldAt[e.shieldsDone]!) {
+      e.shieldsDone++;
+      e.invulUntil = now + lr.eliteShieldMs;
+      this.emit({ type: 'enemyFx', uid: e.uid, fx: 'elite_shield', x: e.pos.x, y: e.pos.y, ms: lr.eliteShieldMs, radius: e.radius });
+    }
+    if (e.lethalAt > 0) {
+      if (now >= e.lethalAt) {
+        e.lethalAt = 0;
+        e.nextLethalAt = now + lr.eliteLethalCdMs;
+        for (const h of this.heroes) if (h.state !== 'down' && !h.removed && Math.hypot(h.pos.x - e.pos.x, h.pos.y - e.pos.y) <= lr.eliteLethalRadius + h.radius * 0.5) this.lethalHit(h, now);
+      }
+      return;
+    }
+    if (!e.aggro || e.hidden) return;
+    if (e.nextLethalAt === 0) e.nextLethalAt = now + lr.eliteLethalCdMs;
+    if (now < e.nextLethalAt) return;
+    let near = Infinity;
+    for (const h of this.heroes) if (h.state !== 'down' && !h.removed) near = Math.min(near, Math.hypot(h.pos.x - e.pos.x, h.pos.y - e.pos.y));
+    if (near > lr.eliteLethalRadius * 3) return;
+    e.lethalAt = now + lr.eliteLethalMs;
+    this.warn({ type: 'circle', from: { ...e.pos }, radius: lr.eliteLethalRadius }, lr.eliteLethalMs, 0, e, e.uid, true);
+  }
+
+  /** Hero ngã (hết máu): một mình → đặt lại màn sau respawnMs; đội → hạn tự dậy / cứu. */
+  private downHero(h: Hero, now: number) {
+    h.setState('down', now);
+    h.downAt = now;
+    h.knock.until = 0;
+    // Đội: hạn tự dậy; nối với `updateDowned` (cứu / hết giờ / cả đội ngã). Một mình: `updateHero` đặt lại màn sau respawnMs.
+    h.downedUntil = now + this.scale.downedMs;
+    h.reviveMs = 0;
+    h.reviveBy = -1;
+    if (this.partyN > 1) h.castSkill = null;
+    this.emit({ type: 'heroDown', seat: h.seat });
+  }
+
   damageHero(atk: number, from: Vec, knockback: number, target: Hero = this.hero) {
     const h = target;
     const now = this.time;
+    // Đòn CHÍ TỬ (creepLive, boss): máu tối đa + khiên + 1, bỏ qua giáp / khiên / bất tử / mọi trần. Chỉ né mới sống. godMode giữ 1 máu.
+    if (this.creep && this.bossTurn && this.boss?.lethalNow && !h.removed && h.state !== 'down') {
+      this.lethalHit(h, now);
+      return;
+    }
     if (h.invulnerable(now) || h.removed) return;
     // Trên mặt cầu tầng trên: quái/đạn/bẫy tầng dưới không với tới (Lâu Đài, mechanisms/layers.ts).
     if (this.heroSafeFromBelow(h)) return;
@@ -1784,6 +1856,7 @@ export class World {
     // Trần đòn boss (PD-402, BUG-T-02): bé tay trắng ở cấp vùng chịu ≥ 2 đòn; đồ chuẩn (13–19%/đòn) không chạm trần.
     if (this.bossTurn && this.content.regionById.get(this.level.regionId ?? '')?.bossHitCap) dmg = Math.min(dmg, Math.max(1, Math.floor(h.maxHp * BOSS_MAX_HIT_PCT)));
     h.hp = Math.max(this.godMode ? 1 : 0, h.hp - dmg);
+    h.lastCombatAt = now;
     this.emit({ type: 'heroHurt', damage: dmg, x: h.pos.x, y: h.pos.y, seat: h.seat });
     // Chịu đòn thật → bật khiên định kỳ (nếu đã hồi), giữ combat.gear.shieldMs.
     if (h.hp > 0 && h.gearShieldPct > 0 && now >= h.gearShieldReadyAt) {
@@ -1793,19 +1866,11 @@ export class World {
       this.emit({ type: 'gearShield', on: true, amount: h.gearShield, absorbed: 0, x: h.pos.x, y: h.pos.y, seat: h.seat });
     }
     if (h.hp <= 0) {
-      h.setState('down', now);
-      h.downAt = now;
-      h.knock.until = 0;
-      // Đội: hạn tự dậy; nối với `updateDowned` (cứu / hết giờ / cả đội ngã). Một mình: `updateHero` đặt lại màn sau respawnMs.
-      h.downedUntil = now + this.scale.downedMs;
-      h.reviveMs = 0;
-      h.reviveBy = -1;
-      if (this.partyN > 1) h.castSkill = null;
-      this.emit({ type: 'heroDown', seat: h.seat });
+      this.downHero(h, now);
       return;
     }
     const cfg = this.content.combat.hero;
-    h.iframesUntil = now + cfg.iframesMs;
+    h.iframesUntil = now + (this.creep ? (this.content.combat.liveRules.iframesMs ?? cfg.iframesMs) : cfg.iframesMs);
     if (mul < 1) {
       this.emit({ type: 'heroBlock', x: h.pos.x, y: h.pos.y, full: false, seat: h.seat });
       h.blockUntil = now + 250;
@@ -2509,7 +2574,7 @@ export class World {
     if (!def) throw new Error(`Quái lạ ${enemyId}`);
     const uid = this.enemies.reduce((m, e) => Math.max(m, e.uid), 0) + 1;
     const e = new Enemy(uid, `dev${uid}`, def, this.level.level, center({ tx, ty }));
-    e.applyParty(this.scale);
+    e.applyParty(this.scale, this.creep);
     this.enemies.push(e);
     return e;
   }

@@ -143,6 +143,8 @@
     }
   },
   "_note_partyScale": "Cân bằng theo số người (Docs/platform/MULTIPLAYER.md §A, Docs/balance/BALANCE.md 'Tổ đội'). n=1 là hàng đơn vị: không đổi gì so với chơi một mình.",
+  "creepLiveScale": { "hp": 5, "atk": 3, "speed": 1.4, "react": 1.4, "eliteHp": 2.6, "eliteAtk": 3, "minHits": 8, "minHitPct": 0.09 },
+  "liveRules": { "regenMul": 0.5, "regenOtherPct": 0.0025, "regenIdleMs": 5000, "iframesMs": 500, "gearShieldMax": 0.3, "bossHp": 2, "bossAtk": 1.6, "lethalMs": 1800, "bossPhaseMs": 1000, "potionCdMs": 30000, "eliteLethalMs": 1500, "eliteLethalCdMs": 10000, "eliteLethalRadius": 120, "eliteShieldMs": 2500, "eliteShieldAt": [0.66, 0.33] },
   "partyScale": {
     "1": {
       "enemyCountMul": 1,

@@ -8,6 +8,11 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 📜🌀 Chơi cùng nhau có 2 chế độ: 📜 Cốt truyện (cả đội đi màn chính tuyến thấp nhất mà ai cũng đang ở, vd 2/8; xong màn thì cả đội chưa qua màn đó được tính, người đi trước giữ nguyên) và 🌀 Tự do (đội trưởng chọn bản đồ như cũ); mọi bạn thấy chế độ + màn đang chọn (Mason, K-251227-201)
 - Nút Thoát ở màn ngoài chỉ hiện khi app đã cài trên máy (bấm là đóng app); mở bằng trình duyệt thường hoặc iPhone thì ẩn nút, không còn nút bấm vào chỉ hiện "Hẹn gặp lại" (K-251227-210).
 - Công cụ đổi ID đăng nhập trên máy chủ (`tools/relay/rename-id.mjs`): xem danh sách theo chữ cái, đổi ID giữ nguyên save, mặc định chạy thử, từ chối ID đã có hoặc khác chữ đầu (K-251227-216).
+- Đòn chí tử giờ báo bằng vòng ĐỎ to có ‼️ (trúng thì màn đỏ rung mạnh), quái tinh anh có quầng sáng khi đánh chưa mất máu, nút bình máu có vòng hồi chiêu 30 giây, Cẩm nang dặn 💨 phải né vòng đỏ (Charlie, K-251227-217)
+- 📊 Quái bớt dễ hơn nữa (đánh thường tối thiểu 8 đòn), bảng trước/sau trong tài liệu cân bằng (Justin, K-251227-214 bước 3)
+- ‼️ Boss mạnh hơn và có đòn chí tử (vòng đỏ báo trước ≥ 1,8 giây: đứng trong vòng là ngã, phải chạy ra); mỗi boss một đòn chí tử, bất tử lâu hơn khi đổi pha; tinh anh có Đòn Đỏ chí tử, khiên tạm bất tử ở 66% và 33% máu (Justin, K-251227-214 bước 2)
+- 💪 Quái nhiều máu hơn (đánh thường + 1 chiêu không hạ nổi quái cùng cấp), nhanh hơn, đau hơn, tinh anh trâu hơn; hồi máu Hộ vệ chậm lại và chỉ khi ra khỏi giao tranh, bình máu hồi chiêu 30 giây (hồi 25%), khiên bong bóng 20%/10 giây, bất tử sau trúng đòn còn 0,5 giây (Justin, K-251227-214 bước 1)
+- ⚔️ Quái khỏe hơn: Hộ vệ cấp cao vào vùng thấp không còn một chém chết quái (quái thấp cấp tối thiểu 4 đòn, đánh đau hơn), tinh anh trâu hơn quái thường, chơi chung cũng có quái mạnh như đi một mình (Justin, K-251227-190)
 
 ## [0.7.8] · 2026-12-27
 - Bảng mô tả chiêu khi rê hoặc giữ nút đầy đủ hơn: cấp, hệ, kiểu chiêu, sát thương tính thật theo Công của nhân vật, hiệu ứng kèm thời gian (choáng, làm chậm, khiên…), mana, hồi chiêu và một mẹo ngắn (K-251227-198).

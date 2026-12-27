@@ -33,9 +33,10 @@ function referenceGear(content: Content, cls: ClassId, rarity: RarityId, gearLev
 }
 
 /** Chỉ số người chơi tham chiếu; `rarity`/`gearLevel` đổi được để đo hồ sơ "đồ yếu". */
-export function referenceHeroStats(content: Content, cls: ClassId, level: number, rarity: RarityId = referenceRarity(level), gearLevel = level) {
+export function referenceHeroStats(content: Content, cls: ClassId, level: number, rarity: RarityId = referenceRarity(level), gearLevel = level, live = false) {
   const { items, equipment } = referenceGear(content, cls, rarity, gearLevel);
-  return characterStats(content, { classId: cls, level, equipment, flags: {} }, items);
+  // live: như khi chơi thật (cờ classKit + setTier bật, Balance 0.8).
+  return characterStats(content, { classId: cls, level, equipment, flags: {}, ...(live ? { classKit: true, setTier: true } : {}) }, items);
 }
 
 /**
