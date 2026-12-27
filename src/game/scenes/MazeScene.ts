@@ -763,7 +763,7 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'zoneOn':
         // Lao Kim (lô 2): vệt lao dài đúng quãng lao, mũi theo hướng nhìn (clip nhìn sang phải, trái = lật như vệt kiếm).
-        if (ev.fx === 'dash' && this.lastCastId === 'kit_guardian_kim_20') {
+        if (ev.fx === 'dash' && (this.lastCastId === 'kit_guardian_kim_20' || this.lastCastId === 'kit_guardian_kim_20_hammer')) {
           const f = actor.facing;
           const len = 3.2 * TILE;
           if (fx.skillClip(this.lastCastId, ev.x - (f.x * len) / 2, ev.y - (f.y * len) / 2 - 16, { radius: (len / 128) * 54, rot: Math.atan2(f.y, f.x), flipY: f.x < 0 })) break;
@@ -791,7 +791,7 @@ export class MazeScene extends Phaser.Scene {
         break;
       // Biến thể kỹ năng (Docs/product/PROPOSAL-SACH.md): clip riêng trong fx_skills (<id>_v), thiếu art → hình vẽ tay.
       case 'barrierOn':
-        fx.skillBarrier(ev, this.lastCastId === 'kit_guardian_kim_30' || this.lastCastId === 'kit_mage_bang_30' ? this.lastCastId : undefined);
+        fx.skillBarrier(ev, ['kit_guardian_kim_30', 'kit_mage_bang_30', 'kit_guardian_kim_30_hammer', 'kit_guardian_tho_30_hammer', 'kit_mage_bang_30_scepter'].includes(this.lastCastId) ? this.lastCastId : undefined);
         sfx.door();
         break;
       case 'barrierBlock':
@@ -799,7 +799,7 @@ export class MazeScene extends Phaser.Scene {
         sfx.clang();
         break;
       case 'rootOn':
-        fx.rootOn(ev, this.lastCastId === 'kit_ranger_thucvat_30' ? this.lastCastId : undefined);
+        fx.rootOn(ev, this.lastCastId.startsWith('kit_ranger_thucvat_30') ? this.lastCastId : undefined, app.content.classKit.weaponSkills.find((s) => s.id === this.lastCastId)?.params['rootMs'] as number | undefined);
         break;
       case 'rootOff':
         fx.rootOff(ev);

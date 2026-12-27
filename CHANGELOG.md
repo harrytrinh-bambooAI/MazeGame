@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- 🔨🏹 Đã nối hình riêng cho 55 chiêu theo vũ khí vào trận: Sữa cầm Búa, Kem cầm Gậy 2 tay, Bơ cầm Súng / Nỏ / Pháo tung chiêu là thấy hình mới (khiên, đòn nện, đạn, bẫy trói, tường, lao); trói bằng Súng / Nỏ / Pháo có dây quấn riêng trên quái đúng thời gian trói (Charlie, K-251227-176)
 - 🔨 25 chiêu của Sữa cầm Búa và Kem cầm Gậy 2 tay có hình riêng: Búa là tấm thép / mảng đất nặng, vòng chấn rộng và sao choáng; Gậy là cầu phép to bay chậm có vòng phép quay, nổ lớn. Đã vẽ xong (31 hình động), chờ nối vào trận (Heather, K-251227-169)
 - 🏹 30 chiêu của Bơ khi cầm Súng, Nỏ hay Pháo tia sáng có hình riêng: Súng bắn nhiều viên nhỏ nhanh, Nỏ là mũi nặng với bẫy/trói rộng có cọc cắm đất, Pháo là năng lượng cyan nổ lan và lưới sáng; màu lá/gió như chiêu gốc. Đã vẽ xong, chờ Dev nối vào trận (Dom, K-251227-170)
 - 🎨 Full HD: 20 loại quái và 5 boss có thân đổ khối sáng trên – tối dưới, 12 NPC làng có viền mực mịn kèm đổ khối và ánh viền như Bơ/Sữa/Kem; mắt và vạch neon giữ nguyên, kích thước và vùng trúng không đổi (tải thêm khoảng 4 MB ảnh) (Dom, K-251227-165, IN-53b lô 3)

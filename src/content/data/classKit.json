@@ -1005,7 +1005,7 @@
    "params": {
     "durationMs": 2100,
     "frontArcDeg": 360,
-    "fx": "kit_guardian_kim_10"
+    "fx": "kit_guardian_kim_10_hammer"
    },
    "desc": "Cầm búa không có khiên: dựng giáp kim quanh người, đỡ mọi hướng nhưng ngắn hơn, không bắn trả.",
    "descShort": "Giáp quanh người.",
@@ -1029,7 +1029,7 @@
    "params": {
     "durationMs": 3800,
     "frontArcDeg": 360,
-    "fx": "kit_guardian_tho_10"
+    "fx": "kit_guardian_tho_10_hammer"
    },
    "desc": "Cầm búa: giáp đá dày quanh người, đứng vững lâu hơn.",
    "descShort": "Giáp đá lâu.",
@@ -1079,7 +1079,7 @@
     "radius": 192,
     "stunMs": 1900,
     "damageMul": 3.1,
-    "fx": "kit_guardian_tho_20"
+    "fx": "kit_guardian_tho_20_hammer"
    },
    "desc": "Nện búa xuống đất: vùng rộng hơn, choáng lâu hơn.",
    "descShort": "Nện rộng, choáng lâu.",
@@ -1154,7 +1154,7 @@
     "radius": 232,
     "stunMs": 600,
     "damageMul": 5.9,
-    "fx": "kit_guardian_kim_40"
+    "fx": "kit_guardian_kim_40_hammer"
    },
    "desc": "Bổ búa kim: vùng lớn hơn, sát thương rất cao, choáng ngắn.",
    "descShort": "Bổ lớn, đau.",
@@ -1178,7 +1178,7 @@
     "radius": 304,
     "stunMs": 2600,
     "damageMul": 5.0,
-    "fx": "kit_guardian_tho_40"
+    "fx": "kit_guardian_tho_40_hammer"
    },
    "desc": "Búa dộng làm rung cả vùng rất rộng, choáng lâu.",
    "descShort": "Rung rộng, choáng.",
@@ -1203,7 +1203,7 @@
     "frontArcDeg": 360,
     "counterMul": 0,
     "healTeamPct": 0.15,
-    "fx": "kit_guardian_kim_50"
+    "fx": "kit_guardian_kim_50_hammer"
    },
    "desc": "Giáp ánh sáng quanh người, hồi máu cả đội nhiều hơn nhưng ngắn hơn.",
    "descShort": "Hồi đội, giáp ngắn.",
@@ -1231,8 +1231,8 @@
     "radius": 304,
     "stunMs": 800,
     "damageMul": 5.5,
-    "fx": "kit_guardian_tho_50",
-    "shieldFx": "kit_guardian_tho_50_shield"
+    "fx": "kit_guardian_tho_50_hammer",
+    "shieldFx": "kit_guardian_tho_50_hammer_shield"
    },
    "desc": "Dựng giáp rồi dộng búa quanh mình: vùng rất rộng, choáng, đau hơn.",
    "descShort": "Dộng rộng, choáng.",
@@ -1257,7 +1257,7 @@
     "projectileSpeed": 340,
     "rangeTiles": 8,
     "radius": 16,
-    "fx": "fire_bolt",
+    "fx": "kit_mage_lua_10_scepter",
     "aoeRadius": 192,
     "aoeMul": 0.9
    },
@@ -1285,7 +1285,7 @@
     "projectileSpeed": 340,
     "rangeTiles": 8,
     "radius": 15,
-    "fx": "kit_mage_bang_10",
+    "fx": "kit_mage_bang_10_scepter",
     "stunMs": 600
    },
    "desc": "Tia băng dày bay chậm, đóng băng quái lâu hơn.",
@@ -1311,7 +1311,7 @@
     "projectileSpeed": 380,
     "rangeTiles": 8,
     "radius": 15,
-    "fx": "light_orb_big",
+    "fx": "kit_mage_set_10_scepter",
     "stunMs": 700
    },
    "desc": "Tia sét lớn, choáng quái lâu hơn.",
@@ -1337,7 +1337,7 @@
     "projectileSpeed": 400,
     "rangeTiles": 8,
     "radius": 11,
-    "fx": "fire_bolt",
+    "fx": "kit_mage_lua_20_scepter",
     "bounces": 2,
     "bounceMul": 0.9,
     "bounceRangeTiles": 5
@@ -1366,7 +1366,7 @@
     "radius": 192,
     "durationMs": 6500,
     "slowMul": 0.35,
-    "fx": "ice",
+    "fx": "kit_mage_bang_20_scepter",
     "damageMul": 1.1
    },
    "desc": "Vòng băng rộng và lâu, làm chậm quái mạnh hơn.",
@@ -1393,7 +1393,7 @@
     "projectileSpeed": 440,
     "rangeTiles": 8,
     "radius": 11,
-    "fx": "light_orb_big",
+    "fx": "kit_mage_set_20_scepter",
     "bounces": 3,
     "bounceMul": 1.0,
     "bounceRangeTiles": 5
@@ -1422,7 +1422,7 @@
     "radius": 150,
     "damageMul": 2.5,
     "aheadTiles": 4,
-    "fx": "kit_mage_lua_30"
+    "fx": "kit_mage_lua_30_scepter"
    },
    "desc": "Mưa lửa ít đợt hơn nhưng vùng rộng và mỗi đợt đau hơn.",
    "descShort": "Mưa lửa rộng.",
@@ -1472,7 +1472,7 @@
     "radius": 240,
     "durationMs": 3600,
     "slowMul": 0.5,
-    "fx": "kit_mage_set_30",
+    "fx": "kit_mage_set_30_scepter",
     "damageMul": 1.6,
     "stunMs": 1400
    },
@@ -1500,7 +1500,7 @@
     "radius": 150,
     "damageMul": 4.0,
     "aheadTiles": 3.5,
-    "fx": "kit_mage_lua_40"
+    "fx": "kit_mage_lua_40_scepter"
    },
    "desc": "Bão lửa vùng rộng, ít đợt nhưng đau hơn.",
    "descShort": "Bão lửa rộng.",
@@ -1526,7 +1526,7 @@
     "radius": 320,
     "durationMs": 2600,
     "slowMul": 0.4,
-    "fx": "ice",
+    "fx": "kit_mage_bang_40_scepter",
     "damageMul": 4.7
    },
    "desc": "Sóng nước khổng lồ quét vùng rất rộng, kéo dài hơn.",
@@ -1553,7 +1553,7 @@
     "radius": 150,
     "damageMul": 4.0,
     "aheadTiles": 3.5,
-    "fx": "light",
+    "fx": "kit_mage_set_40_scepter",
     "stunMs": 400
    },
    "desc": "Mưa sét vùng rộng, ít đợt, choáng quái ngắn.",
@@ -1580,7 +1580,7 @@
     "radius": 320,
     "damageMul": 11.8,
     "aheadTiles": 3.5,
-    "fx": "kit_mage_lua_50"
+    "fx": "kit_mage_lua_50_scepter"
    },
    "desc": "Một vụ nổ núi lửa khổng lồ, vùng cực rộng.",
    "descShort": "Núi lửa cực lớn.",
@@ -1606,7 +1606,7 @@
     "radius": 150,
     "damageMul": 3.6,
     "aheadTiles": 3.5,
-    "fx": "kit_mage_bang_50",
+    "fx": "kit_mage_bang_50_scepter",
     "stunMs": 500
    },
    "desc": "Bão tuyết vùng rộng, ít đợt hơn, đóng băng ngắn.",
@@ -1633,7 +1633,7 @@
     "radius": 320,
     "damageMul": 10.9,
     "aheadTiles": 3.5,
-    "fx": "light",
+    "fx": "kit_mage_set_50_scepter",
     "stunMs": 800
    },
    "desc": "Sét đánh khổng lồ vùng cực rộng, choáng quái.",
@@ -1659,7 +1659,7 @@
     "projectileSpeed": 820,
     "rangeTiles": 7,
     "radius": 8,
-    "fx": "arrow_pierce",
+    "fx": "kit_ranger_thucvat_10_gun",
     "pierce": 99,
     "count": 2,
     "spreadDeg": 6
@@ -1688,7 +1688,7 @@
     "projectileSpeed": 820,
     "rangeTiles": 7,
     "radius": 8,
-    "fx": "arrow",
+    "fx": "kit_ranger_gio_10_gun",
     "pierce": 99,
     "count": 2,
     "spreadDeg": 5
@@ -1716,7 +1716,7 @@
     "radius": 136,
     "durationMs": 3500,
     "slowMul": 0.35,
-    "fx": "vine",
+    "fx": "kit_ranger_thucvat_20_gun",
     "damageMul": 1.5
    },
    "desc": "Lưới dây nhỏ làm chậm quái, hồi nhanh.",
@@ -1743,7 +1743,7 @@
     "projectileSpeed": 820,
     "rangeTiles": 7,
     "radius": 8,
-    "fx": "kit_ranger_gio_20",
+    "fx": "kit_ranger_gio_20_gun",
     "pierce": 99,
     "count": 5,
     "spreadDeg": 10
@@ -1772,7 +1772,7 @@
     "radius": 40,
     "durationMs": 5000,
     "rootMs": 2200,
-    "fx": "vine",
+    "fx": "kit_ranger_thucvat_30_gun",
     "damageMul": 0.9
    },
    "desc": "Trói quái ngắn hơn nhưng hồi rất nhanh.",
@@ -1799,7 +1799,7 @@
     "radius": 160,
     "durationMs": 2500,
     "slowMul": 0.35,
-    "fx": "kit_ranger_gio_30",
+    "fx": "kit_ranger_gio_30_gun",
     "damageMul": 1.5
    },
    "desc": "Lốc xoáy nhỏ làm chậm quái.",
@@ -1825,7 +1825,7 @@
     "projectileSpeed": 640,
     "rangeTiles": 7,
     "radius": 12,
-    "fx": "kit_ranger_thucvat_40",
+    "fx": "kit_ranger_thucvat_40_gun",
     "pierce": 0,
     "aoeRadius": 136,
     "aoeMul": 1.0
@@ -1854,7 +1854,7 @@
     "radius": 88,
     "damageMul": 2.2,
     "aheadTiles": 4,
-    "fx": "star"
+    "fx": "kit_ranger_gio_40_gun"
    },
    "desc": "Mưa đạn dày, nhiều đợt nhỏ.",
    "descShort": "Mưa đạn dày.",
@@ -1880,7 +1880,7 @@
     "radius": 168,
     "durationMs": 4200,
     "slowMul": 0.35,
-    "fx": "vine",
+    "fx": "kit_ranger_thucvat_50_gun",
     "damageMul": 3.0
    },
    "desc": "Bãi gai nhỏ làm chậm mạnh, hồi nhanh.",
@@ -1907,7 +1907,7 @@
     "radius": 160,
     "damageMul": 2.0,
     "aheadTiles": 4,
-    "fx": "kit_ranger_gio_50"
+    "fx": "kit_ranger_gio_50_gun"
    },
    "desc": "Xả liên tục sáu đợt đạn xuống vùng rộng.",
    "descShort": "Xả sáu đợt.",
@@ -1932,7 +1932,7 @@
     "projectileSpeed": 780,
     "rangeTiles": 10,
     "radius": 11,
-    "fx": "arrow_pierce",
+    "fx": "kit_ranger_thucvat_10_crossbow",
     "pierce": 99
    },
    "desc": "Cầm nỏ: mũi tên nặng xuyên lá, bắn xa và đau hơn.",
@@ -1959,7 +1959,7 @@
     "projectileSpeed": 780,
     "rangeTiles": 10,
     "radius": 11,
-    "fx": "arrow",
+    "fx": "kit_ranger_gio_10_crossbow",
     "pierce": 99
    },
    "desc": "Mũi tên nỏ bay xa, sát thương cao.",
@@ -1985,7 +1985,7 @@
     "radius": 192,
     "durationMs": 5500,
     "slowMul": 0.35,
-    "fx": "vine",
+    "fx": "kit_ranger_thucvat_20_crossbow",
     "damageMul": 2.3
    },
    "desc": "Bãi bẫy rộng, lâu, làm chậm mạnh.",
@@ -2012,7 +2012,7 @@
     "projectileSpeed": 780,
     "rangeTiles": 9,
     "radius": 11,
-    "fx": "kit_ranger_gio_20",
+    "fx": "kit_ranger_gio_20_crossbow",
     "pierce": 99,
     "count": 2,
     "spreadDeg": 8
@@ -2041,7 +2041,7 @@
     "radius": 56,
     "durationMs": 6500,
     "rootMs": 4000,
-    "fx": "vine",
+    "fx": "kit_ranger_thucvat_30_crossbow",
     "damageMul": 1.3
    },
    "desc": "Trói quái lâu hơn, vùng rộng hơn.",
@@ -2068,7 +2068,7 @@
     "radius": 232,
     "durationMs": 3500,
     "slowMul": 0.3,
-    "fx": "kit_ranger_gio_30",
+    "fx": "kit_ranger_gio_30_crossbow",
     "damageMul": 2.4
    },
    "desc": "Lốc xoáy lớn kéo dài, làm chậm mạnh.",
@@ -2094,7 +2094,7 @@
     "projectileSpeed": 560,
     "rangeTiles": 9,
     "radius": 12,
-    "fx": "kit_ranger_thucvat_40",
+    "fx": "kit_ranger_thucvat_40_crossbow",
     "pierce": 0,
     "aoeRadius": 192,
     "aoeMul": 1.0
@@ -2123,7 +2123,7 @@
     "radius": 130,
     "damageMul": 4.0,
     "aheadTiles": 4,
-    "fx": "star"
+    "fx": "kit_ranger_gio_40_crossbow"
    },
    "desc": "Mưa tên nỏ ít đợt, vùng rộng, mỗi đợt đau.",
    "descShort": "Mưa nỏ rộng.",
@@ -2149,7 +2149,7 @@
     "radius": 232,
     "durationMs": 6000,
     "slowMul": 0.3,
-    "fx": "vine",
+    "fx": "kit_ranger_thucvat_50_crossbow",
     "damageMul": 4.5
    },
    "desc": "Rừng gai rất rộng, làm chậm mạnh.",
@@ -2176,7 +2176,7 @@
     "radius": 224,
     "damageMul": 3.8,
     "aheadTiles": 4,
-    "fx": "kit_ranger_gio_50"
+    "fx": "kit_ranger_gio_50_crossbow"
    },
    "desc": "Bão tên nỏ ba đợt, vùng rất rộng.",
    "descShort": "Bão nỏ rộng.",
@@ -2201,7 +2201,7 @@
     "projectileSpeed": 620,
     "rangeTiles": 8,
     "radius": 13,
-    "fx": "arrow_pierce",
+    "fx": "kit_ranger_thucvat_10_beam_cannon",
     "pierce": 99,
     "aoeRadius": 96,
     "aoeMul": 0.5
@@ -2230,7 +2230,7 @@
     "projectileSpeed": 600,
     "rangeTiles": 8,
     "radius": 13,
-    "fx": "arrow",
+    "fx": "kit_ranger_gio_10_beam_cannon",
     "pierce": 99,
     "aoeRadius": 112,
     "aoeMul": 0.6
@@ -2258,7 +2258,7 @@
     "radius": 176,
     "durationMs": 5000,
     "slowMul": 0.4,
-    "fx": "vine",
+    "fx": "kit_ranger_thucvat_20_beam_cannon",
     "damageMul": 2.6,
     "stunMs": 500
    },
@@ -2286,7 +2286,7 @@
     "projectileSpeed": 600,
     "rangeTiles": 8,
     "radius": 13,
-    "fx": "kit_ranger_gio_20",
+    "fx": "kit_ranger_gio_20_beam_cannon",
     "pierce": 99,
     "count": 3,
     "spreadDeg": 12,
@@ -2317,7 +2317,7 @@
     "radius": 52,
     "durationMs": 6000,
     "rootMs": 3200,
-    "fx": "vine",
+    "fx": "kit_ranger_thucvat_30_beam_cannon",
     "damageMul": 2.0,
     "stunMs": 400
    },
@@ -2345,7 +2345,7 @@
     "radius": 208,
     "durationMs": 3200,
     "slowMul": 0.35,
-    "fx": "kit_ranger_gio_30",
+    "fx": "kit_ranger_gio_30_beam_cannon",
     "damageMul": 2.5
    },
    "desc": "Lốc năng lượng rộng làm chậm quái.",
@@ -2371,7 +2371,7 @@
     "projectileSpeed": 560,
     "rangeTiles": 9,
     "radius": 12,
-    "fx": "kit_ranger_thucvat_40",
+    "fx": "kit_ranger_thucvat_40_beam_cannon",
     "pierce": 0,
     "aoeRadius": 224,
     "aoeMul": 1.0
@@ -2400,7 +2400,7 @@
     "radius": 120,
     "damageMul": 3.5,
     "aheadTiles": 4,
-    "fx": "star",
+    "fx": "kit_ranger_gio_40_beam_cannon",
     "stunMs": 300
    },
    "desc": "Mưa pháo ba đợt, choáng nhẹ.",
@@ -2427,7 +2427,7 @@
     "radius": 224,
     "durationMs": 5000,
     "slowMul": 0.35,
-    "fx": "vine",
+    "fx": "kit_ranger_thucvat_50_beam_cannon",
     "damageMul": 4.4,
     "stunMs": 600
    },
@@ -2455,7 +2455,7 @@
     "radius": 224,
     "damageMul": 3.5,
     "aheadTiles": 4,
-    "fx": "kit_ranger_gio_50",
+    "fx": "kit_ranger_gio_50_beam_cannon",
     "stunMs": 400
    },
    "desc": "Bão pháo bốn đợt vùng rất rộng.",
