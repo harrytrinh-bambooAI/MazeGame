@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Bảng nhân vật tab Huy hiệu gọn lại trên điện thoại: tab con (Tem, Kỷ vật, Pet, Làng, Quái) đủ chữ 2 dòng, hàng ⭐ + thanh tiến độ + thưởng tách riêng, lưới thẻ giãn hết bề ngang, thẻ ngang thấp, cuộn trong khung (K-251227-195).
+
 ## [0.7.7] · 2026-12-27
 - Khối góc trái trên của màn chơi gọn và cân đối hơn, giống nhau ở làng và trong mê cung: chân dung, nhãn cấp Lv gối mép vòng, ô ⚡ chiến lực riêng dưới cột trái, thẳng hàng với vàng và lá (K-251227-178).
 
