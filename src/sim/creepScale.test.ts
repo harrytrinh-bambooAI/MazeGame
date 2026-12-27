@@ -51,8 +51,9 @@ describe('CREEP-X3 quái cơ bản', () => {
     const solo = new World(resolveLevel(content, 'gen:forest:s1', 5).level, content, { seed: 'x', heroStats: stats, creepLive: true });
     const party = new World(lv, content, { seed: 'x', party: [1, 2, 3].map(() => ({ stats, petId: null })), creepLive: true });
     const avg = (w: World) => w.enemies.filter((e) => !e.elite).reduce((a, e) => a + e.maxHp, 0) / w.enemies.filter((e) => !e.elite).length;
-    expect(avg(party) / avg(solo)).toBeGreaterThan(2.5);
-    expect(avg(party) / avg(solo)).toBeLessThan(3.5);
+    const k = 3 * content.combat.liveRules.partyCreepMul; // partyScale ×3 người, rồi liveRules.partyCreepMul (0.7.10)
+    expect(avg(party) / avg(solo)).toBeGreaterThan(k * 0.85);
+    expect(avg(party) / avg(solo)).toBeLessThan(k * 1.15);
   });
   it('cờ tắt: y như cũ', () => {
     for (const e of mk(false).enemies) {

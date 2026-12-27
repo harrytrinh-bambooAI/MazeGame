@@ -1,5 +1,5 @@
 # BALANCE-0.8 · Cân bằng quái (một mình + đội) · K-251227-190
-Phiên bản: v1.05 · 2026-12-27 · Justin (BE-1)
+Phiên bản: v1.06 · 2026-12-27 · Justin (BE-1)
 
 Nguồn đo: `src/sim/balanceMonsters.test.ts` (đo như khi chơi thật: cờ classKit + setTier + creepLive bật, đồ tham chiếu đúng cấp, bạo kích tắt để đo sạch). Nguồn số: `src/content/data/combat.json › creepLiveScale`. Golden không đổi (cờ live tắt ở golden/bot/cân bằng cũ).
 
@@ -124,6 +124,33 @@ Chưa làm / chưa đo: e2e boss né/không né ở 667 và 1920; bảng đòn �
 | Đầm | 3 | chưa đo xong (máy tải) | 0/3, 503, 900 (hết giờ) |
 Chú thích số "lần bị hạ": cộng cả ván, mỗi lần ngã tính 1 (bot đội ngã rồi được bot khác cứu). Rừng vẫn thắng cả hai bản nhưng khó hơn rõ (hạ 0→18, 10→66); Đầm đội gần như không qua được trong 15 phút.
 Nguyên nhân (điều tra, chưa đổi số): ở đội, quái đã được nhân `partyScale` (số quái ×2/×3, máu ×2/×3, công ×1,3/×1,5, hồi đòn ×1,1/×1,2) rồi nhân thêm `creepLiveScale` (máu ×5, công ×2,6, tốc ×1,4, hồi đòn ÷1,4) và đòn 💨 ×2; hai lớp nhân chồng, số quái cũng nhân theo người nên cả nhóm bị vây nhiều quái nhanh hơn. Bot đội không phối hợp (không đứng cụm, không dùng bình/khiên) nên bị hạ hàng loạt. Đề xuất (CHƯA áp, chờ Harry/Mia): với n ≥ 2 giữ `enemyCountMul` ×1,5/×2 thay vì ×2/×3 (số quái ít hơn nhưng mỗi quái vẫn nhân máu theo người) hoặc nhân `creepLiveScale.speed` chỉ cho n = 1; rồi đo lại Đầm n = 2, 3 (mục tiêu: thắng ≥ 2/3, hạ ≤ 150 lần/3 ván).
+## 8. Hotfix 0.7.10 (K-251227-220): đội, khiên 💨, độ khó boss Dễ/Vừa/Khó (`Docs/product/BOSS-DIFFICULTY.md`)
+**Số mới (sau cờ `creepLive`; Dễ một mình = số 0.7.9, golden 0 khác biệt):**
+| Số | Trước (0.7.9) | Sau (0.7.10) |
+|---|---|---|
+| Số quái / lính gác đội 2 / 3 người (`partyScale`) | ×2 / ×3 | ×1,5 / ×2 |
+| Tốc + tầm phát hiện quái | ×1,4 mọi lúc | ×1,4 chỉ một mình (đội ×1) |
+| Máu quái cơ bản + sàn `minHits` khi đội ≥ 2 (`liveRules.partyCreepMul`) | ×1 | ×0,5 (partyScale đã nhân máu theo người) |
+| Khiên cầm tay Hộ vệ đỡ đòn 💨 (`heavyShieldMul`) | ×0,5 như đòn thường | ×0,7 (qua cờ `heavyTurn` trong lượt quái 💨; đạn bay sau đó vẫn ×0,5) |
+| Boss Vừa / Khó (`combat.bossDifficulty`) | `makeHard` cũ: máu ×1/×1,1, công ×1,1/×1,2 | máu ×1,3/×1,7, công ×1,25/×1,5, báo trước đòn thường ×0,9/×0,8 (sàn 700), chí tử 1500/1200 ms, lộ lõi 2500/2000 ms, trần đòn 70%/80% (đội 50%/55%), đòn chí tử cuối pha theo số người 1–3: Vừa 1,2,2 (vòng đồng thời 1,2,2), Khó 2,2,3 (1,2,2); vòng đỏ đồng thời lệch 500 ms, vòng 0 quanh boss, vòng sau dưới chân bé |
+Tốc đi và nghỉ giữa đòn của Vừa/Khó giữ qua `restK` (0,75 / 0,6) và hệ số tốc cũ của `PatternBoss` (×1,1 / ×1,2), khớp bảng Mia.
+**Bot đội Dễ, cấp 23, 3 hạt giống (G/R/M), trần 15 phút** — 0.7.9 → 0.7.10 (thắng, lần bị hạ, giây):
+| Màn | Người | 0.7.9 | 0.7.10 |
+|---|---|---|---|
+| Rừng | 2 | 3/3, 18, 172 | 3/3, 1, 95 |
+| Rừng | 3 | 3/3, 66, 322 | 3/3, 17, 170 |
+| Đầm | 2 | 0/3, 355, 900 | **2/3**, 118, 791 |
+| Đầm | 3 | 0/3, 503, 900 | 0/3, 290, 900 (thử `partyCreepMul` 0,33: 1/3, 192, 841) |
+Mục tiêu "Đầm đội thắng ≥ 2/3": **đạt cho 2 người, chưa đạt cho 3 người**. Chẩn đoán: với quái gốc ×1 bot đội Đầm thắng 2/2, 0 lần bị hạ, 309 s; thắng/thua chủ yếu do máu quái ×5 (hạ `creepLiveScale.hp` còn 2,5 thì 2/2). Đề xuất cho 3 người (chưa áp, cần Harry/Mia chọn): `partyScale.3.enemyCountMul` 2 → 1,5, hoặc `partyCreepMul` riêng cho n = 3 (~0,3), hoặc chấp nhận 3 người Đầm khó hơn vì bot đội không phối hợp (không cứu, không né vòng đỏ).
+**Thời gian hạ boss (bot Hộ vệ + 2 nghề còn lại, n = 3 người, giây; Rừng / Mỏ / Đầm; 1 ván mỗi ô):**
+| Mức | Thắng, lần bị hạ, giây | Mục tiêu Mia |
+|---|---|---|
+| Dễ (không đổi) | 220 / 275 / 244; 3 / 0 / 0 hạ | 90–150 |
+| Vừa | 429 / 401 / 407; 23 / 0 / 17 hạ | 120–200 |
+| Khó | 387 / 419 / 479 (Đầm chưa thắng 8 phút); 15 / 32 / 29 hạ | 150–240 |
+| Vừa, 1 người (Hộ vệ) | 174 / 479 (Mỏ chưa thắng) / 292; 0 hạ | — |
+Nhận xét: khoảng mục tiêu §2 của Mia lấy theo "Dễ 90–150 s", nhưng Dễ thật (đã đúng số 0.7.9 và phải giữ bit-for-bit) đo ở 220–275 s với đội 3 người. Vì vậy Vừa/Khó (×1,5–1,9 và ×1,6–2,0 so với Dễ) vượt khoảng mục tiêu tuyệt đối nhưng đúng tỉ lệ "khó hơn Dễ". Đề xuất: đổi mục tiêu thành tương đối (Vừa ≈ 1,4–1,8 × Dễ, Khó ≈ 1,7–2,2 × Dễ) hoặc hạ `bossDifficulty.*.hp`; chưa đổi số vì "Vừa/Khó theo bảng". Hệ số cooldown đòn chí tử 12/10/8 s chưa làm (các đòn chí tử của boss dùng nhịp nghỉ riêng của từng boss qua `restK`).
+Chưa làm: UI chọn mức ⭐ Dễ/Vừa/Khó + đội trưởng chọn/khách xem (FE, `journeys.tsx`); render vòng đỏ dưới chân bé ở FE (dùng `telegraph.lethal` + hình `circle`).
 
 ## 6. Giới hạn còn lại
 - Bot đội 3 người ở Đầm cấp 23 thua 0/2 cả trước lẫn sau (bot không phối hợp, bị hạ hàng chục lần): không do đợt này, cần chơi thử thật. Số ván bot ít (2 hạt giống, 2 màn) vì máy tải; chưa đo bot Mỏ/Lâu đài, cấp 5/10/20/30 theo vùng.
@@ -136,6 +163,7 @@ Nguyên nhân (điều tra, chưa đổi số): ở đội, quái đã được 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.06 | 2026-12-27 | Mục 8: 0.7.10 đội, khiên 💨, độ khó boss Dễ/Vừa/Khó, bot đội, thời gian hạ boss | Justin (BE-1) |
 | v1.05 | 2026-12-27 | Mục 7b: bot đội 2/3 người trước/sau + nguyên nhân Đầm đội | Justin (BE-1) |
 | v1.04 | 2026-12-27 | Mục 7: hotfix 0.7.9 (chí tử, tinh anh, boss, hồi máu) trước/sau; mục 5b–5d nằm ở nhánh feat/balance-0.8 | Justin (BE-1) |
 | v1.00 | 2026-12-27 | Bản đầu: đo trước/sau, hệ số, giới hạn | Justin (BE-1) |

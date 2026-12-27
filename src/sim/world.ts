@@ -328,7 +328,7 @@ export class World {
     });
     if (creepCfg) for (const h of this.heroes) h.gearShieldPct = Math.min(h.gearShieldPct, content.combat.liveRules.gearShieldMax);
     // BAL-08: sàn theo nhân vật (đòn mạnh nhất; máu/giáp của chỗ 0) cho quái thấp cấp hơn nhân vật.
-    this.creep = creepCfg ? { ...creepCfg, speed: this.partyN > 1 ? 1 : creepCfg.speed, heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def, heavyIds: content.combat.liveRules.heavyEnemies, heavyMul: content.combat.liveRules.heavyMul, teleMs: content.combat.liveRules.telegraphMs } : null;
+    this.creep = creepCfg ? { ...creepCfg, speed: this.partyN > 1 ? 1 : creepCfg.speed, ...(this.partyN > 1 ? { hp: creepCfg.hp * content.combat.liveRules.partyCreepMul, minHits: creepCfg.minHits * content.combat.liveRules.partyCreepMul } : {}), heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def, heavyIds: content.combat.liveRules.heavyEnemies, heavyMul: content.combat.liveRules.heavyMul, teleMs: content.combat.liveRules.telegraphMs } : null;
     let uid = 1;
     const mechSpawns = new Map<MechanismModule, Spawn[]>();
     for (const s of level.spawns) {

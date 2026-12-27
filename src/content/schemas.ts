@@ -416,6 +416,8 @@ export const CombatSchema = z.object({
       heavyEnemies: z.array(z.string()).default([]),
       heavyMul: z.number().positive().default(1),
       /** Khiên cầm tay đỡ đòn 💨 (hệ số nhận sát thương; 0 = dùng shieldBlock.damageTaken). */
+      /** Đội ≥ 2 người: nhân thêm lên máu quái cơ bản và sàn minHits (partyScale đã nhân máu theo người; 1 = không giảm). */
+      partyCreepMul: z.number().positive().default(1),
       heavyShieldMul: z.number().min(0).max(1).default(0),
       telegraphMs: z.record(z.string(), z.number().int().positive()).default({}),
       eliteLethalMs: z.number().int().min(0).default(0),
