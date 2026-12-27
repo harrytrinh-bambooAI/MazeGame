@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2026-12-27
+Phiên bản: v1.01 · 2026-12-27
 # Soát độc lập commit bec62af: nghề + chiêu mốc sau cờ `classKit` (K-251227-112)
 Người soát: (Tech Lead) Ben · Commit soát: `bec62af` (Justin, K-251227-108) trên `feat/0.4.3` · Nguồn đối chiếu: `Docs/design/CLASS-SKILL-PROPOSAL.md` v1.02 (27/12), `src/content/data/classKit.json` tại bec62af.
 Phạm vi: chỉ báo lỗi, không sửa code. Thay đổi `src/ui/*`, `src/app/*`, `src/domain/autoequip/*` đang dở trong working tree (Will) KHÔNG thuộc commit này, không soát.
@@ -86,5 +86,54 @@ Phương án (B) nhỏ nhất (để đợt sau, sau playtest):
 | (không có note) Bộ chiêu cấp 40 dòng Thực vật | mất nổ vùng do ép xuyên | Xem R1: lỗi code, không phải đơn giản hoá có chủ ý. |
 Hai chiêu "lệch xa": PO (Mia) quyết chấp nhận (ghi PO-DECISIONS, tính lại bảng mục 4) hay giữ đúng đề xuất. Nếu giữ, mẫu đã có trong commit: `slow_zone` vừa thêm nhánh `damageMul` đánh một lần lúc đặt vùng (skills.ts:210–227, trước dòng 228), áp được cho `root_zone` / `ice_wall` mà không đổi đường cũ (vắng tham số = không đánh).
 
+## 5. Soát UI (K-251227-115)
+Người soát: (Tech Lead) Ben · Commit soát: `f93ad2a` (K-251227-110) + `d74b8a8` (K-251227-114), Will, trên `feat/0.4.3` · Nguồn: `Docs/design/CLASS-SKILL-PROPOSAL.md` v1.02 mục 3, `.claude/DECISIONS.md` CLASS-UI-B / CLASS-R2 (27/12 06:49–06:50), luật UI trong `CLAUDE.md`. Chỉ báo lỗi, không sửa code.
+
+### 5.0 Lệnh kiểm đã chạy (27/12 07:12–07:25)
+| Lệnh | Kết quả |
+|---|---|
+| Script Playwright tạm (cổng 5192, đã xoá): Bơ cấp 30 + 10 trang + 4 Ấn, Balo trong mê cung và ở làng, 667×375 và 932×430; Kem cấp 50 ở làng | 5/5 chạy đạt; số đo ở 5.2 |
+| `node tools/check-boundaries.mjs` | `boundaries: OK` |
+| `git show --stat f93ad2a d74b8a8 -- src/sim src/content` | 0 tệp (không đụng sim, dữ liệu, golden) |
+| `npx tsc --noEmit -p .` | 0 lỗi |
+
+### 5.1 Bảng tiêu chí
+| # | Tiêu chí | Kết quả | Bằng chứng |
+|---|---|---|---|
+| a1 | Chọn 3 ô: chạm chiêu rồi chạm ô → đổi đúng ô, ô khác giữ | ✅ | kitVault.tsx:42–46 → `kit.setSlot`; spec class_kit_ui:47–50 |
+| a2 | Balo trong mê cung: không đổi ô, không gắn/tháo Ấn | ✅ | `put` thoát khi `inMaze` (kitVault.tsx:43); đo: chạm ô 1 trong mê cung → ô giữ nguyên; chip Ấn = 0, hiện "Gắn/tháo Ấn ở làng" (:92–103) |
+| a3 | Nâng bậc trừ đúng trang (2 rồi 4), kể cả bậc thừa hưởng | ✅ | Lệnh đọc bậc qua `kitProgressFlags` giống UI (skillBookCommands.ts:47–49); đo 10 → 8 → 4 |
+| a4 | Ấn trả đúng về túi khi đổi / tháo | ✅ | Đổi Choáng → Hồi: stun 0 → 1, heal 1 → 0; tháo: heal về 1 (runeEquip gỡ cờ cả chiêu mốc và chiêu cũ) |
+| b1 | Không cuộn dọc cả trang ở 667×375, 932×430 | ✅ | `documentElement.scrollHeight − innerHeight = 0` mọi trạng thái đo |
+| b2 | Trẻ thấy và chạm được mọi chiêu / nút trong kho | ❌ | R-UI1, R-UI2 (khuất, không cuộn được) |
+| b3 | Nút ≥ 44 px | ✅ | 0 nút dưới 44 px trong `kit-vault` (ô 56, chiêu 46, nút bậc/Ấn 44) |
+| c | Số chí mạng chỉ khi có cờ `crit`; thiếu cờ thì như cũ | ✅ | CombatFeel.ts:92–93, MazeScene.ts:1140–1141: nhánh `else` là dòng cũ nguyên văn; sim chỉ thêm `crit: true` khi `cm > 1` |
+| d | Không đụng `src/sim`, dữ liệu, golden; boundaries sạch | ✅ | 5.0 |
+
+### 5.2 Lỗi, xếp theo mức nặng
+
+#### R-UI1 · Cao · Mở khung bậc/Ấn là kho chiêu bị cắt mất, không cuộn được, không đóng được
+- Tệp: `src/ui/kitVault.tsx:71–108` (khung `kit-book` chèn TRÊN các dòng kho :115) + `src/ui/paperDoll.css:33` (`.bag-right { overflow: hidden !important }`).
+- Số đo (Bơ, ở làng, chiêu Giáp Đá bậc 3, có 4 Ấn): cột `.bag-right` cao 305 px nhưng nội dung 474 px, `overflow-y: hidden`, `scrollTop` 0; lăn chuột không cuộn. Dòng Kim và Thổ hiện 0 % ở CẢ 667×375 và 932×430 (0/10 nút chiêu thấy được). Trong mê cung (khung 115 px): 667×375 khuất cả hai dòng, 932×430 khuất dòng Thổ.
+- Kịch bản sai: trẻ chạm Giáp Đá → khung bậc hiện → kho chiêu biến mất; muốn chọn chiêu khác hay bỏ chọn phải chạm lại chính chiêu đó (:136) nhưng nó đã khuất → kẹt, chỉ thoát bằng đổi tab. Ảnh `Docs/qa/class-kit-ui/an-667x375.png` đúng là trạng thái này.
+- Cùng gốc: có 4 Ấn thì chỉ 2 chip "Gắn Ấn" đầu hiện; "Gắn Ấn Tiết Kiệm / Rộng" và "Tháo Ấn" (:98–101, đứng cuối khung) nằm dưới mép cắt → không tháo được Ấn.
+
+#### R-UI2 · Cao · Kem (3 dòng) ở 667×375: dòng Sét khuất ngay khi chưa chạm gì
+- Tệp: `src/ui/kitVault.tsx:115–146` + `src/ui/paperDoll.css:33`.
+- Số đo (Kem cấp 50, ở làng, chưa chọn chiêu): đáy cột 367 px; dòng Lửa 258–304, Băng 310–364, **Sét 370–416** → khuất hoàn toàn. 932×430 vừa (đáy 422).
+- Kịch bản sai: bé chơi Kem trên điện thoại 667×375 không bao giờ thấy và chọn được chiêu dòng Sét. Spec chỉ chạy Bơ (2 dòng) nên không bắt được.
+
+#### R-UI3 · Trung bình · Spec che lỗi khuất: chỉ đo cuộn của cả trang, và tự cuộn hộ
+- Tệp: `tests/e2e/class_kit_ui.spec.ts:42`, `:64` (`scrollIntoViewIfNeeded` — Playwright cuộn được hộp `overflow: hidden` bằng mã, ngón tay trẻ thì không), `:51`, `:94` (chỉ so `documentElement.scrollHeight`, luôn 0 vì `body` đã `overflow: hidden`).
+- Hệ quả: cả hai lỗi trên qua test xanh. Cần thêm phép đo "mọi `kit-skill-*` và nút trong `kit-book` nằm trong khung nhìn của `.bag-right`", chạy cho cả 3 nghề.
+
+#### R-UI4 · Trung bình · Một Ấn cũ hiện và có hiệu lực trên HAI chiêu mốc (lỗi gốc ở 6a61c8d, lộ ra ở UI)
+- Tệp: `src/domain/character/classKit.ts:79–87` (`base = variantOf ?? from`) + `src/content/data/classKit.json:155/243` (`kit_guardian_kim_10` từ `star_shield_1`, `kit_guardian_kim_30` từ `star_shield_1_v` → cùng gốc). Cặp tương tự: kim_20/tho_20, lua_10/lua_20, bang_20/bang_30, thucvat_10/gio_20, thucvat_20/thucvat_30.
+- Kịch bản sai: bản lưu cũ có Ấn Choáng trên Khiên Sao (bậc 3) → bật kit, kho hiện "Ấn: Ấn Choáng" ở cả kim_10 và kim_30, sim áp cho cả hai (kitResolve) dù túi chỉ tiêu 1 Ấn. Tháo Ấn ở kim_10 trả Ấn về túi và gỡ cờ gốc → kim_30 mất Ấn theo mà trẻ không chạm vào. Không mất/nhân đôi vật phẩm, nhưng hiển thị sai. Ai quyết cách thừa hưởng cho cặp chung gốc: PO (Mia) theo CLASS-R2; tài liệu này không đề xuất thêm.
+
+#### Ghi chú (không tính lỗi, đã biết ở mục 3)
+- Chơi chung đi đường cũ (CLASS-PARTY-A) nhưng Balo vẫn hiện kho 3 ô, Chiến lực và 💥/⏱ theo bảng kit (base.tsx:238, 283–284, 633) → khác chiêu/chỉ số trong ván chung. Đã ghi ở "Hệ quả của (A)"; cách hiển thị do PO / Dev FE quyết.
+
 ## Lịch sử
+- v1.01 · 2026-12-27 · Thêm mục 5 "Soát UI (K-251227-115)": soát f93ad2a + d74b8a8, 4 lỗi (2 Cao: kho chiêu bị cắt khi mở khung bậc/Ấn và dòng Sét của Kem ở 667×375; 2 Trung bình), (c)(d) đạt · (Tech Lead) Ben, K-251227-115
 - v1.00 · 2026-12-27 · Tạo mới: soát bec62af theo 6 tiêu chí (a–f), 7 lỗi (1 Cao, 2 Trung bình, 4 Thấp), quyết (A) cho chơi chung, đánh giá 9 đơn giản hoá · (Tech Lead) Ben, K-251227-112
