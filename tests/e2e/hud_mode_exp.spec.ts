@@ -199,3 +199,38 @@ for (const v of [SIZES[0]!, SIZES[2]!]) {
     await page.screenshot({ path: `${OUT}/power-final-${v.w}x${v.h}.png`, clip: { x: 0, y: 0, width: Math.min(v.w, 520), height: Math.min(v.h, 230) } });
   });
 }
+
+// K-251227-185: chạm / bấm chân dung → mở Balo (màn nhân vật); cảm ứng ≥ 44 px, không chặn nút khác.
+for (const [v, touch] of [[SIZES[0]!, true], [SIZES[2]!, false]] as const) {
+  for (const kind of ['gen:forest:hud76', 'village'] as const) {
+    test(`Chân dung mở Balo · ${touch ? 'cảm ứng' : 'chuột'} · ${kind === 'village' ? 'làng' : 'mê cung'} @${v.w}x${v.h}`, async ({ browser }) => {
+      const ctx = await browser.newContext({ baseURL: `http://localhost:${process.env['PW_PORT'] ?? 5199}`, viewport: { width: v.w, height: v.h }, hasTouch: touch, isMobile: touch });
+      const page = await ctx.newPage();
+      await boot(page, v, kind, 'hud76');
+      const st = () => page.evaluate(() => window.__mca!.app.store.get().screen);
+      expect(await st()).toBe('playing');
+      if (touch) {
+        const el = page.getByTestId('touch-status');
+        const bb = (await el.boundingBox())!;
+        expect(bb.width).toBeGreaterThanOrEqual(44);
+        expect(bb.height).toBeGreaterThanOrEqual(44);
+        await el.tap();
+      } else {
+        // Bấm giữa vòng chân dung (toạ độ HUD 66,60 → CSS qua getBounds của powerChip/Lv).
+        const p = await page.evaluate(() => {
+          const h = window.__mca!.hud() as unknown as { lvChip: { getBounds(): { x: number; y: number; width: number; height: number } }; cameras: { main: { zoom: number } } };
+          const r = h.lvChip.getBounds();
+          const cv = document.querySelector('canvas')!.getBoundingClientRect();
+          const k = cv.width / (window.__mca!.hud() as unknown as { W: number }).W / (h.cameras.main.zoom || 1);
+          void k;
+          return { cx: r.x + r.width / 2, cy: r.y + r.height / 2, cvx: cv.x, cvy: cv.y, cw: cv.width, hudW: (window.__mca!.hud() as unknown as { W: number }).W };
+        });
+        const sc = p.cw / p.hudW;
+        await page.mouse.click(p.cvx + p.cx * sc, p.cvy + (p.cy - 30) * sc); // phần vòng chân dung, trên nhãn Lv
+      }
+      await page.waitForFunction(() => window.__mca!.app.store.get().screen === 'bag', null, { timeout: 5000 });
+      expect(await st()).toBe('bag');
+      await ctx.close();
+    });
+  }
+}

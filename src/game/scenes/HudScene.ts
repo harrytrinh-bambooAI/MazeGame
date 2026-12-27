@@ -327,13 +327,13 @@ export class HudScene extends Phaser.Scene {
     const st = <O extends Phaser.GameObjects.GameObject>(o: O) => (statusBits.push(o), o);
     st(this.add.rectangle(20, 18, pw, 128, 0x14122b, 0.72).setOrigin(0).setStrokeStyle(2, COLORS.cyan, 0.6));
     // 0.7.7: cột trái căn giữa x=66 (chân dung → nhãn Lv gối mép vòng → chip ⚡ riêng); cột phải căn lề x=118, hàng cuối (vàng · lá · chip ⚡) cùng trục y=122.
-    st(this.add.circle(66, 60, 32, 0x1c2045).setStrokeStyle(4, 0x2f6bff));
+    st(this.add.circle(66, 60, 32, 0x1c2045).setStrokeStyle(4, 0x2f6bff)).setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.app.openBag()); // chuột: bấm vòng chân dung → Balo (cảm ứng: vùng chạm DOM lo)
     const me = this.app.character;
     const psrc = me ? frameSource(this, 'icons_portraits', portraitFrame(me.classId, me.gender)) : null;
     if (psrc) st(this.add.image(66, 58, psrc.key, psrc.frame).setDisplaySize(54, 54));
-    this.lvChip = st(this.add.rectangle(66, 92, 54, 18, 0x14122b, 0.95).setStrokeStyle(2, 0x2f6bff));
+    this.lvChip = st(this.add.rectangle(66, 92, 54, 18, 0x14122b, 0.95).setStrokeStyle(2, 0x2f6bff)).setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.app.openBag());
     this.levelText = st(this.text(66, 92, 13, '#FFFFFF', true).setOrigin(0.5));
-    this.powerChip = st(this.add.rectangle(66, 122, 76, 20, 0x14122b, 0.95).setStrokeStyle(2, 0xffd23f, 0.8));
+    this.powerChip = st(this.add.rectangle(66, 122, 76, 20, 0x14122b, 0.95).setStrokeStyle(2, 0xffd23f, 0.8)).setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.app.openBag());
     this.powerText = st(this.text(66, 122, 14, '#FFD23F').setOrigin(0.5));
     this.bars = st(this.add.graphics());
     this.hpText = st(this.text(118, 30, 15));
@@ -722,6 +722,7 @@ export class HudScene extends Phaser.Scene {
         onMap: () => this.toggleMap(true),
         onMapClose: () => this.toggleMap(false),
         onObjective: () => this.openQuestBoard(),
+        onStatus: () => this.app.openBag(),
         onHelp: () => this.maze.useHelp(),
         onLantern: () => this.quickLantern(),
         skillInfo: (k) => this.popupInfo(k),
@@ -1108,6 +1109,7 @@ export class HudScene extends Phaser.Scene {
     const r = this.toCss(this.objPanel.x - this.objPanel.width - 8, 0);
     t.setTopBand({ x0: l.x, x1: r.x });
     const op = this.objPanel;
+    t.setHotspot('status', this.toCss(this.L + 8, this.T + 10, 76, 104)); // vòng chân dung + Lv + chip ⚡ (≥ 44 px)
     t.setHotspot('objective', this.toCss(op.x - op.width, op.y, op.width, op.height));
     const m = this.mini;
     t.setHotspot('map', m ? this.toCss(m.bg.x, m.bg.y, m.bg.width, m.bg.height) : null);
