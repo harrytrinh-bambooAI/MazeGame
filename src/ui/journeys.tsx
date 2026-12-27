@@ -6,7 +6,7 @@ import type { CharacterRecord } from '@/domain/records';
 import { bossQuestFor, missingPrereqs, storyDone } from '@/domain/story/story';
 import { regionLevelHint } from '@/domain/story/progress';
 import { bossRunId, veryHardLocked } from '@/domain/story/bossDifficulty';
-import { bossMissing, mainDoneCount, mainQuests, nextCard, pathRegions, regionState, sideRows, sideStats } from '@/domain/story/journeyView';
+import { bossMissing, mainDoneCount, mainQuests, nextCard, pathRegions, playingStage, regionState, sideRows, sideStats } from '@/domain/story/journeyView';
 import { CoopIcon, Icon } from './icons';
 import { CloseX } from './closeX';
 import { useKeyboardNav, useStore } from './hooks';
@@ -68,7 +68,10 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
 
   const mains = mainQuests(content, region.id);
   const done = mainDoneCount(content, character, region.id);
-  const card = nextCard(content, character, region.id, activeLevel !== null);
+  // HOTFIX 0.7.7: "Chơi tiếp" CHỈ cho cốt truyện chính (lượt dở là màn `|s=` → vào lại; không thì màn cốt truyện kế). Lượt mê cung tự do dở chỉ nằm trong bảng 🌀 Mê cung tự do.
+  const activeStory = content.storyById.get(/\|s=([A-Za-z0-9_-]+)/.exec(activeLevel ?? '')?.[1] ?? '');
+  const freeActive = activeLevel !== null && !activeStory;
+  const card = activeStory ? ({ kind: 'resume' } as const) : nextCard(content, character, region.id, false);
   const side = sideStats(content, character, region.id);
   const jstyle = { '--region': region.gateColor } as Record<string, string>;
   const pickRegion = (id: string) => {
@@ -86,6 +89,15 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
     void app.play(character.id, bossRunId(content, character.flags, region.id, d));
   };
 
+  const resumeTitle = (() => {
+    const id = activeLevel ?? '';
+    const m = /^(gen|boss):([a-z0-9_]+)/.exec(id);
+    const r = content.regionById.get(m?.[2] ?? '');
+    if (m?.[1] === 'boss') return `👑 ${r?.bossName ?? 'Boss'}`;
+    if (m?.[1] === 'gen') return `🌀 ${r?.name ?? 'Mê cung'}`;
+    return content.levels.get(id)?.name ?? 'Chỗ an toàn';
+  })();
+
   if (sub?.k === 'diff') {
     const boss = sub.target === 'boss';
     return (
@@ -96,6 +108,12 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
             <h2>{boss ? `👑 ${region.bossName}` : '🌀 Mê cung tự do'}</h2>
             <CloseX onClose={onBack} label="Đóng" testid="journeys-close" />
           </div>
+          {!boss && freeActive && (
+            <button class="jn-row available" data-nav data-testid="journey-free-resume" aria-label={`Vào lại lượt dở · ${resumeTitle}`} onClick={() => void app.resumeMaze(character.id)}>
+              <span class="jn-rt">↩ Vào lại lượt dở · {resumeTitle}</span>
+              <span class="jn-rr"><b>▶</b></span>
+            </button>
+          )}
           <div class="jn-diffs">
             {DIFFS.map((d) => {
               const locked = boss && d.id === 'very_hard' && vhLocked;
@@ -167,20 +185,29 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
     );
   }
 
-  const resumeTitle = (() => {
-    const id = activeLevel ?? '';
-    const m = /^(gen|boss):([a-z0-9_]+)/.exec(id);
-    const r = content.regionById.get(m?.[2] ?? '');
-    if (m?.[1] === 'boss') return `👑 ${r?.bossName ?? 'Boss'}`;
-    if (m?.[1] === 'gen') return `🌀 ${r?.name ?? 'Mê cung'}`;
-    return content.levels.get(id)?.name ?? 'Chỗ an toàn';
-  })();
-  // Timeline = lối vào CỐT TRUYỆN; thẻ lớn = đi mê cung (chơi tiếp chỗ dở, hoặc mê cung của vùng).
-  const resuming = card.kind === 'resume';
-  const label = resuming ? '⏯ CHƠI TIẾP CHỖ DỞ' : '🌀 ĐI MÊ CUNG';
-  const modeTag = resuming ? '⏯ Chơi tiếp' : '🌀 Đi mê cung';
-  const title = resuming ? resumeTitle : `🌀 ${region.name}`;
-  const mainClick = () => (resuming ? void app.resumeMaze(character.id) : playMaze(diff));
+  // Thẻ lớn = ⏯ Chơi tiếp CỐT TRUYỆN chính (luôn hiện); mê cung tự do chỉ mở sau khi bấm 🌀 Mê cung tự do.
+  const stageNo = (q: { id: string }) => `Màn ${mains.findIndex((m) => m.id === q.id) + 1}/${mains.length}`;
+  const stage = playingStage(content, activeLevel);
+  const nq = 'quest' in card ? card.quest : undefined;
+  const need = nq ? missingPrereqs(content, character, nq)[0]?.title : undefined;
+  const nextLv = nextRegion?.levelRange?.[0];
+  const label = card.kind === 'resume' || (card.kind === 'story' && !card.blocked) ? '⏯ CHƠI TIẾP CỐT TRUYỆN' : '📜 CỐT TRUYỆN';
+  const modeTag = card.kind === 'resume' || (card.kind === 'story' && !card.blocked) ? '⏯ Chơi tiếp' : card.kind === 'need_level' ? `🔒 Cần cấp ${nq?.minLevel ?? ''}` : card.kind === 'done' ? '✓ Xong cốt truyện' : '🔒 Chưa tới';
+  const title = card.kind === 'resume' ? `📜 ${stage?.no ? `Màn ${stage.no}/${stage.total} · ` : ''}${stage?.title ?? ''}`
+    : card.kind === 'story' && !card.blocked ? `📜 ${stageNo(nq!)} · ${nq!.title}`
+    : card.kind === 'story' ? `Xong "${need ?? '…'}" trước`
+    : card.kind === 'need_level' ? `📜 ${nq!.title}`
+    : `${region.name}${nextRegion ? ` · vùng kế${nextLv ? ` cần cấp ${nextLv}` : ''}` : ''}`;
+  const kind = card.kind === 'story' && !card.blocked ? 'story' : card.kind === 'resume' ? 'resume' : card.kind;
+  const mainClick = () => {
+    if (card.kind === 'resume') return void app.resumeMaze(character.id);
+    if (card.kind === 'story' && !card.blocked) return app.startStory(character.id, card.quest!.id);
+    if (card.kind === 'need_level') {
+      setNudge(true);
+      return app.toast('Chơi Mê cung tự do để lên cấp');
+    }
+    setSub({ k: 'main' });
+  };
   const nodeClick = (r: (typeof path)[number]) => {
     if (r.id !== region.id || !character.unlockedRegions.includes(r.id)) return pickRegion(r.id);
     const c = nextCard(content, character, r.id, false);
@@ -233,7 +260,7 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
         </div>
         <div class="jn-body">
           <div class="jn-mainwrap">
-          <button class={`jn-main k-${resuming ? 'resume' : 'maze'}`} style={{ backgroundImage: `linear-gradient(180deg,#0b0d22cc 0%,#0b0d2255 40%,#0b0d22ee 100%),${thumbUrl(region.id)}` }} data-nav data-autofocus data-testid="journey-next" data-kind={resuming ? 'resume' : 'maze'}
+          <button class={`jn-main k-${kind === 'resume' ? 'resume' : 'maze'}`} style={{ backgroundImage: `linear-gradient(180deg,#0b0d22cc 0%,#0b0d2255 40%,#0b0d22ee 100%),${thumbUrl(region.id)}` }} data-nav data-autofocus data-testid="journey-next" data-kind={kind}
             aria-label={`${label.replace(/^\S+\s/, '').toLowerCase()} · ${title}`} onClick={mainClick}>
             <span class="jn-mhead">
               <b>{region.name}</b>

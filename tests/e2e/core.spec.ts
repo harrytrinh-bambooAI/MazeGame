@@ -22,7 +22,7 @@ test('CORE-01 · tạo nhân vật, di chuyển, đánh, tạm dừng — chỉ 
 
   await page.keyboard.press('Escape');
   await expect(page.getByText('Nghỉ một chút nhé!')).toBeVisible();
-  await page.keyboard.press('Enter'); // nút Chơi tiếp đang focus
+  await page.keyboard.press('Enter'); // nút Tiếp tục (mê cung tự do) đang focus
   await expect(page.getByText('Nghỉ một chút nhé!')).toBeHidden();
   await page.screenshot({ path: 'test-results/core-gameplay.png' });
   expect(errors).toEqual([]);
@@ -140,7 +140,8 @@ test('E5 · lưu giữa màn: tải lại trang → tiếp tục, rương đã m
   await page.getByTestId('continue').filter({ hasText: 'Save' }).click();
   await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'village');
   await page.evaluate(() => window.__mca!.app.openJourneys());
-  await page.getByTestId('journey-next').click();
+  await page.getByTestId('journey-maze').click(); // HOTFIX 0.7.7: lượt tự do dở nằm trong bảng 🌀 Mê cung tự do
+  await page.getByTestId('journey-free-resume').click();
   await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:save-1');
   const r = await page.evaluate(() => ({ opened: window.__mca!.maze()!.world.chests[0]!.opened, gold: window.__mca!.app.character!.gold }));
   expect(r.opened).toBe(true);

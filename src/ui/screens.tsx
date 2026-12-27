@@ -621,17 +621,18 @@ function Pause({ app }: { app: App }) {
   // Chơi cùng mọi lúc (DES-BAG-01 §3.2): ẩn khi đã ở ván chơi chung / đua / chạy nhanh; mờ khi đánh boss (boss không lưu giữa trận).
   const canParty = !app.party && !isShortRun(levelId);
   const inBoss = levelId.startsWith('boss:');
+  const storyRun = /\|s=/.test(levelId); // HOTFIX 0.7.7: "Chơi tiếp" chỉ cho màn cốt truyện; mê cung tự do ghi "Tiếp tục"
   const curRegion = playingRegion(app.content, levelId);
   return (
     <div class="overlay center dim" ref={ref}>
       <div class="panel pause-panel">
-        <CloseX onClose={resume} label="Chơi tiếp" />
+        <CloseX onClose={resume} label={storyRun ? 'Chơi tiếp' : 'Tiếp tục'} />
         <div class="eyebrow">Tạm dừng · {app.character?.name}{curRegion ? <span data-testid="pause-map"> · {mapBadge(curRegion)}</span> : null}</div>
         <h2>Nghỉ một chút nhé!</h2>
         <p class="muted">Đồng hồ trong mê cung đã dừng. Vàng và đồ bạn nhận đều đã được lưu.</p>
         <div class={`pause-main${canParty ? ' two' : ''}`}>
         <button class="btn primary" data-nav data-testid="resume" onClick={resume}>
-          Chơi tiếp
+          {storyRun ? 'Chơi tiếp' : 'Tiếp tục'}
         </button>
         {canParty && (
           <button class="btn coop-btn" data-nav data-testid="pause-party" aria-label="Chơi cùng bạn" disabled={inBoss} onClick={() => void app.openPartyFromMaze()}>
