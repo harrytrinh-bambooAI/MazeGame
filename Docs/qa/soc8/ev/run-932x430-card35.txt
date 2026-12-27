@@ -1,0 +1,14 @@
+
+Running 2 tests using 1 worker
+
+[WebServer] 
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/socqa
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/reg050/node_modules/vite/dist/client
+[WebServer] 
+[WebServer] Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+[WebServer] 
+  ✓  1 [chromium] › tests/e2e/soc8_a.spec.ts:314:5 › 932x430 › AC-2-3: bạn bật 🙈 ẩn tên → thẻ chỉ icon nghề, gói iCard không có tên (35.2s)
+  ✓  2 [chromium] › tests/e2e/soc8_a.spec.ts:337:5 › 932x430 › AC-2-5/2-7: hai hình chồng → người gần nhất, một thẻ; chạm kéo / giữ lâu không mở (1.8m)
+
+  2 passed (2.4m)
+exit=0

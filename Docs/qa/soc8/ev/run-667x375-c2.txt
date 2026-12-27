@@ -1,0 +1,14 @@
+
+Running 2 tests using 1 worker
+
+[WebServer] 
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/socqa
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/reg050/node_modules/vite/dist/client
+[WebServer] 
+[WebServer] Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+[WebServer] 
+  ✓  1 [chromium] › tests/e2e/soc8_a.spec.ts:508:5 › 667x375 › AC-3-7: đội trưởng rớt mạng khi lời mời đang chờ → lời mời đóng, không addSeat dở dang (49.2s)
+  ✓  2 [chromium] › tests/e2e/soc8_a.spec.ts:703:5 › 667x375 › FC-2-10: thẻ không đè nút điều khiển (đo chồng lấn từng nút touch-*) (22.1s)
+
+  2 passed (1.2m)
+exit=0

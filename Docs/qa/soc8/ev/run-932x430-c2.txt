@@ -1,0 +1,101 @@
+
+Running 2 tests using 1 worker
+
+[WebServer] 
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/socqa
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/reg050/node_modules/vite/dist/client
+[WebServer] 
+[WebServer] Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+[WebServer] 
+[WebServer] 5:27:59 AM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'update')
+[WebServer]  > src/game/scenes/MazeScene.ts:651:8
+[WebServer]     649 |      this.world.heroes.forEach((h, i) => {
+[WebServer]     650 |        const v = this.heroViews[i]!;
+[WebServer]     651 |        v.update(h, alpha, now);
+[WebServer]         |          ^
+[WebServer]     652 |        // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).
+[WebServer]     653 |        if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
+[WebServer]  > MazeScene.syncViews src/game/scenes/MazeScene.ts:649:22
+[WebServer]  > MazeScene.update src/game/scenes/MazeScene.ts:568:9
+[WebServer]  > Systems.step ../reg050/node_modules/phaser/dist/phaser.js:201011:25
+[WebServer]  > SceneManager.update ../reg050/node_modules/phaser/dist/phaser.js:198248:20
+[WebServer]  > Game.step ../reg050/node_modules/phaser/dist/phaser.js:17204:19
+[WebServer]  > TimeStep.step ../reg050/node_modules/phaser/dist/phaser.js:18240:13
+[WebServer]  > step ../reg050/node_modules/phaser/dist/phaser.js:31352:18
+[WebServer] 
+[WebServer] 5:27:59 AM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'update')
+[WebServer]  > src/game/scenes/MazeScene.ts:651:8
+[WebServer]     649 |      this.world.heroes.forEach((h, i) => {
+[WebServer]     650 |        const v = this.heroViews[i]!;
+[WebServer]     651 |        v.update(h, alpha, now);
+[WebServer]         |          ^
+[WebServer]     652 |        // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).
+[WebServer]     653 |        if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
+[WebServer]  > MazeScene.syncViews src/game/scenes/MazeScene.ts:649:22
+[WebServer]  > MazeScene.update src/game/scenes/MazeScene.ts:568:9
+[WebServer]  > Systems.step ../reg050/node_modules/phaser/dist/phaser.js:201011:25
+[WebServer]  > SceneManager.update ../reg050/node_modules/phaser/dist/phaser.js:198248:20
+[WebServer]  > Game.step ../reg050/node_modules/phaser/dist/phaser.js:17204:19
+[WebServer]  > TimeStep.step ../reg050/node_modules/phaser/dist/phaser.js:18240:13
+[WebServer]  > step ../reg050/node_modules/phaser/dist/phaser.js:31352:18
+[WebServer] 
+  ✘  1 [chromium] › tests/e2e/soc8_a.spec.ts:388:5 › 932x430 › AC-3-1..3-5 + 1-5 + FC-1-8: mời ➕ → ✖ → hết 30 s → ✔ vào ván; không phải đội trưởng / đủ 3 (1.9m)
+  ✓  2 [chromium] › tests/e2e/soc8_a.spec.ts:703:5 › 932x430 › FC-2-10: thẻ không đè nút điều khiển (đo chồng lấn từng nút touch-*) (19.2s)
+
+
+  1) [chromium] › tests/e2e/soc8_a.spec.ts:388:5 › 932x430 › AC-3-1..3-5 + 1-5 + FC-1-8: mời ➕ → ✖ → hết 30 s → ✔ vào ván; không phải đội trưởng / đủ 3 
+
+    Error: mọi máy thấy 3 hình ≤ 1000 ms sau ✔
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1000
+    Received:    2217
+
+      456 |       const h3 = await Promise.all([A, B, C].map((x) => x.page.evaluate(() => (window as any).__h3 as number | null)));
+      457 |       log(`ac32/15 từ lúc C chạm ✔ tới khi mọi máy thấy 3 hình (sprite hiện): A ${h3[0]! - okAt} ms, B ${h3[1]! - okAt} ms, C ${h3[2]! - okAt} ms; partyN A=${await A.page.evaluate(() => (window.__mca!.app as any).party.info.party.length)}`);
+    > 458 |       for (const v of h3) expect.soft(v! - okAt, 'mọi máy thấy 3 hình ≤ 1000 ms sau ✔').toBeLessThanOrEqual(1000);
+          |                                                                                         ^
+      459 |       expect(await A.page.evaluate(() => (window.__mca!.app as any).party.info.party.length)).toBe(3);
+      460 |       expect(await levelId(C.page)).toBe(await levelId(A.page));
+      461 |       for (const x of [A, B, C]) await shot(x.page, `ac32-after-${x.name}`);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/socqa/tests/e2e/soc8_a.spec.ts:458:89
+
+    Error: mọi máy thấy 3 hình ≤ 1000 ms sau ✔
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1000
+    Received:    2348
+
+      456 |       const h3 = await Promise.all([A, B, C].map((x) => x.page.evaluate(() => (window as any).__h3 as number | null)));
+      457 |       log(`ac32/15 từ lúc C chạm ✔ tới khi mọi máy thấy 3 hình (sprite hiện): A ${h3[0]! - okAt} ms, B ${h3[1]! - okAt} ms, C ${h3[2]! - okAt} ms; partyN A=${await A.page.evaluate(() => (window.__mca!.app as any).party.info.party.length)}`);
+    > 458 |       for (const v of h3) expect.soft(v! - okAt, 'mọi máy thấy 3 hình ≤ 1000 ms sau ✔').toBeLessThanOrEqual(1000);
+          |                                                                                         ^
+      459 |       expect(await A.page.evaluate(() => (window.__mca!.app as any).party.info.party.length)).toBe(3);
+      460 |       expect(await levelId(C.page)).toBe(await levelId(A.page));
+      461 |       for (const x of [A, B, C]) await shot(x.page, `ac32-after-${x.name}`);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/socqa/tests/e2e/soc8_a.spec.ts:458:89
+
+    Error: mọi máy thấy 3 hình ≤ 1000 ms sau ✔
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1000
+    Received:    2823
+
+      456 |       const h3 = await Promise.all([A, B, C].map((x) => x.page.evaluate(() => (window as any).__h3 as number | null)));
+      457 |       log(`ac32/15 từ lúc C chạm ✔ tới khi mọi máy thấy 3 hình (sprite hiện): A ${h3[0]! - okAt} ms, B ${h3[1]! - okAt} ms, C ${h3[2]! - okAt} ms; partyN A=${await A.page.evaluate(() => (window.__mca!.app as any).party.info.party.length)}`);
+    > 458 |       for (const v of h3) expect.soft(v! - okAt, 'mọi máy thấy 3 hình ≤ 1000 ms sau ✔').toBeLessThanOrEqual(1000);
+          |                                                                                         ^
+      459 |       expect(await A.page.evaluate(() => (window.__mca!.app as any).party.info.party.length)).toBe(3);
+      460 |       expect(await levelId(C.page)).toBe(await levelId(A.page));
+      461 |       for (const x of [A, B, C]) await shot(x.page, `ac32-after-${x.name}`);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/socqa/tests/e2e/soc8_a.spec.ts:458:89
+
+    Error Context: test-results/e2e-soc8_a-932x430-AC-3-1--189cf--không-phải-đội-trưởng-đủ-3-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/e2e/soc8_a.spec.ts:388:5 › 932x430 › AC-3-1..3-5 + 1-5 + FC-1-8: mời ➕ → ✖ → hết 30 s → ✔ vào ván; không phải đội trưởng / đủ 3 
+  1 passed (2.3m)
+exit=1

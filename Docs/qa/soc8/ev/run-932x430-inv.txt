@@ -1,0 +1,95 @@
+
+Running 3 tests using 1 worker
+
+[WebServer] 
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/socqa
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/reg050/node_modules/vite/dist/client
+[WebServer] 
+[WebServer] Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+[WebServer] 
+[WebServer] 4:55:38 AM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'sprite')
+[WebServer]  > MazeScene.pickCameraTarget src/game/scenes/MazeScene.ts:735:56
+[WebServer]     733 |      if (seat === this.camSeat) return;
+[WebServer]     734 |      this.camSeat = seat;
+[WebServer]     735 |      this.cameras.main.startFollow(this.heroViews[seat]!.sprite, false, 0.14, 0.14, 0, 30);
+[WebServer]         |                                                          ^
+[WebServer]     736 |    }
+[WebServer]     737 |  
+[WebServer]  > MazeScene.syncViews src/game/scenes/MazeScene.ts:648:25
+[WebServer]  > MazeScene.update src/game/scenes/MazeScene.ts:568:9
+[WebServer]  > Systems.step ../reg050/node_modules/phaser/dist/phaser.js:201011:25
+[WebServer]  > SceneManager.update ../reg050/node_modules/phaser/dist/phaser.js:198248:20
+[WebServer]  > Game.step ../reg050/node_modules/phaser/dist/phaser.js:17204:19
+[WebServer]  > TimeStep.step ../reg050/node_modules/phaser/dist/phaser.js:18240:13
+[WebServer]  > step ../reg050/node_modules/phaser/dist/phaser.js:31352:18
+[WebServer] 
+[WebServer] 4:55:38 AM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'sprite')
+[WebServer]  > MazeScene.pickCameraTarget src/game/scenes/MazeScene.ts:735:56
+[WebServer]     733 |      if (seat === this.camSeat) return;
+[WebServer]     734 |      this.camSeat = seat;
+[WebServer]     735 |      this.cameras.main.startFollow(this.heroViews[seat]!.sprite, false, 0.14, 0.14, 0, 30);
+[WebServer]         |                                                          ^
+[WebServer]     736 |    }
+[WebServer]     737 |  
+[WebServer]  > MazeScene.syncViews src/game/scenes/MazeScene.ts:648:25
+[WebServer]  > MazeScene.update src/game/scenes/MazeScene.ts:568:9
+[WebServer]  > Systems.step ../reg050/node_modules/phaser/dist/phaser.js:201011:25
+[WebServer]  > SceneManager.update ../reg050/node_modules/phaser/dist/phaser.js:198248:20
+[WebServer]  > Game.step ../reg050/node_modules/phaser/dist/phaser.js:17204:19
+[WebServer]  > TimeStep.step ../reg050/node_modules/phaser/dist/phaser.js:18240:13
+[WebServer]  > step ../reg050/node_modules/phaser/dist/phaser.js:31352:18
+[WebServer] 
+  ✘  1 [chromium] › tests/e2e/soc8_a.spec.ts:388:5 › 932x430 › AC-3-1..3-5 + 1-5 + FC-1-8: mời ➕ → ✖ → hết 30 s → ✔ vào ván; không phải đội trưởng / đủ 3 (2.1m)
+  ✘  2 [chromium] › tests/e2e/soc8_a.spec.ts:488:5 › 932x430 › AC-3-6: máy cũ không cờ mid/soc ở trong phòng → ➕ xám 🔄, không gửi lời mời (1.1m)
+  ✓  3 [chromium] › tests/e2e/soc8_a.spec.ts:508:5 › 932x430 › AC-3-7: đội trưởng rớt mạng khi lời mời đang chờ → lời mời đóng, không addSeat dở dang (1.4m)
+
+
+  1) [chromium] › tests/e2e/soc8_a.spec.ts:388:5 › 932x430 › AC-3-1..3-5 + 1-5 + FC-1-8: mời ➕ → ✖ → hết 30 s → ✔ vào ván; không phải đội trưởng / đủ 3 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1000
+    Received:    2557
+
+      456 |       const h3 = await Promise.all([A, B, C].map((x) => x.page.evaluate(() => (window as any).__h3 as number | null)));
+      457 |       log(`ac32/15 từ lúc C chạm ✔ tới khi mọi máy thấy 3 hình (sprite hiện): A ${h3[0]! - okAt} ms, B ${h3[1]! - okAt} ms, C ${h3[2]! - okAt} ms; partyN A=${await A.page.evaluate(() => (window.__mca!.app as any).party.info.party.length)}`);
+    > 458 |       for (const v of h3) expect(v! - okAt).toBeLessThanOrEqual(1000);
+          |                                             ^
+      459 |       expect(await A.page.evaluate(() => (window.__mca!.app as any).party.info.party.length)).toBe(3);
+      460 |       expect(await levelId(C.page)).toBe(await levelId(A.page));
+      461 |       for (const x of [A, B, C]) await shot(x.page, `ac32-after-${x.name}`);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/socqa/tests/e2e/soc8_a.spec.ts:458:45
+
+    Error Context: test-results/e2e-soc8_a-932x430-AC-3-1--189cf--không-phải-đội-trưởng-đủ-3-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-soc8_a-932x430-AC-3-1--189cf--không-phải-đội-trưởng-đủ-3-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-soc8_a-932x430-AC-3-1--189cf--không-phải-đội-trưởng-đủ-3-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests/e2e/soc8_a.spec.ts:488:5 › 932x430 › AC-3-6: máy cũ không cờ mid/soc ở trong phòng → ➕ xám 🔄, không gửi lời mời 
+
+    Error: browserContext._wrapApiCall: file data stream has unexpected number of bytes
+
+      140 |     test.use({ viewport: { width: W, height: H }, hasTouch: W < 1000, isMobile: W < 1000 });
+      141 |
+    > 142 |     const closeAll = async (ps: P[]) => { for (const x of ps) await x.ctx.close(); };
+          |                                                               ^
+      143 |
+      144 |     test('AC-1-3 tự do', async ({ browser }) => {
+      145 |       test.setTimeout(240_000);
+        at closeAll (/Users/harry/.claude/jobs/51cfd598/tmp/socqa/tests/e2e/soc8_a.spec.ts:142:63)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/socqa/tests/e2e/soc8_a.spec.ts:504:7
+
+    Error: End of central directory record signature not found. Either not a zip file, or file is truncated.
+
+    Error Context: test-results/e2e-soc8_a-932x430-AC-3-6--3fc5b--➕-xám-🔄-không-gửi-lời-mời-chromium/error-context.md
+
+  2 failed
+    [chromium] › tests/e2e/soc8_a.spec.ts:388:5 › 932x430 › AC-3-1..3-5 + 1-5 + FC-1-8: mời ➕ → ✖ → hết 30 s → ✔ vào ván; không phải đội trưởng / đủ 3 
+    [chromium] › tests/e2e/soc8_a.spec.ts:488:5 › 932x430 › AC-3-6: máy cũ không cờ mid/soc ở trong phòng → ➕ xám 🔄, không gửi lời mời 
+  1 passed (4.9m)
+exit=1

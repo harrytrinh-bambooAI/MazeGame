@@ -1,0 +1,90 @@
+
+Running 7 tests using 1 worker
+
+[WebServer] 
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/socqa
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/reg050/node_modules/vite/dist/client
+[WebServer] 
+[WebServer] Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+[WebServer] 
+  ✓  1 [chromium] › tests/e2e/soc8_a.spec.ts:144:5 › 667x375 › AC-1-3 tự do (18.3s)
+  ✓  2 [chromium] › tests/e2e/soc8_a.spec.ts:155:5 › 667x375 › AC-1-1 nhiệm vụ cốt truyện (19.9s)
+  ✓  3 [chromium] › tests/e2e/soc8_a.spec.ts:166:5 › 667x375 › AC-1-2 boss (22.5s)
+  ✓  4 [chromium] › tests/e2e/soc8_a.spec.ts:209:5 › 667x375 › AC-2-1/2-2/2-4/2-6/2-7/FC-2-9: thẻ ở mê cung tự do (1.1m)
+[WebServer] 5:14:53 AM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'update')
+[WebServer]  > src/game/scenes/MazeScene.ts:651:8
+[WebServer]     649 |      this.world.heroes.forEach((h, i) => {
+[WebServer]     650 |        const v = this.heroViews[i]!;
+[WebServer]     651 |        v.update(h, alpha, now);
+[WebServer]         |          ^
+[WebServer]     652 |        // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).
+[WebServer]     653 |        if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
+[WebServer]  > MazeScene.syncViews src/game/scenes/MazeScene.ts:649:22
+[WebServer]  > MazeScene.update src/game/scenes/MazeScene.ts:568:9
+[WebServer]  > Systems.step ../reg050/node_modules/phaser/dist/phaser.js:201011:25
+[WebServer]  > SceneManager.update ../reg050/node_modules/phaser/dist/phaser.js:198248:20
+[WebServer]  > Game.step ../reg050/node_modules/phaser/dist/phaser.js:17204:19
+[WebServer]  > TimeStep.step ../reg050/node_modules/phaser/dist/phaser.js:18240:13
+[WebServer]  > step ../reg050/node_modules/phaser/dist/phaser.js:31352:18
+[WebServer] 
+[WebServer] 5:14:53 AM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'update')
+[WebServer]  > src/game/scenes/MazeScene.ts:651:8
+[WebServer]     649 |      this.world.heroes.forEach((h, i) => {
+[WebServer]     650 |        const v = this.heroViews[i]!;
+[WebServer]     651 |        v.update(h, alpha, now);
+[WebServer]         |          ^
+[WebServer]     652 |        // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).
+[WebServer]     653 |        if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
+[WebServer]  > MazeScene.syncViews src/game/scenes/MazeScene.ts:649:22
+[WebServer]  > MazeScene.update src/game/scenes/MazeScene.ts:568:9
+[WebServer]  > Systems.step ../reg050/node_modules/phaser/dist/phaser.js:201011:25
+[WebServer]  > SceneManager.update ../reg050/node_modules/phaser/dist/phaser.js:198248:20
+[WebServer]  > Game.step ../reg050/node_modules/phaser/dist/phaser.js:17204:19
+[WebServer]  > TimeStep.step ../reg050/node_modules/phaser/dist/phaser.js:18240:13
+[WebServer]  > step ../reg050/node_modules/phaser/dist/phaser.js:31352:18
+[WebServer] 
+  ✘  5 [chromium] › tests/e2e/soc8_a.spec.ts:388:5 › 667x375 › AC-3-1..3-5 + 1-5 + FC-1-8: mời ➕ → ✖ → hết 30 s → ✔ vào ván; không phải đội trưởng / đủ 3 (1.7m)
+  ✘  6 [chromium] › tests/e2e/soc8_a.spec.ts:508:5 › 667x375 › AC-3-7: đội trưởng rớt mạng khi lời mời đang chờ → lời mời đóng, không addSeat dở dang (1.0m)
+  ✓  7 [chromium] › tests/e2e/soc8_a.spec.ts:550:5 › 667x375 › AC-1-4: cả đội về làng → hai máy dựng cùng bản làng, thấy nhau ≤ 1000 ms (19.7s)
+
+
+  1) [chromium] › tests/e2e/soc8_a.spec.ts:388:5 › 667x375 › AC-3-1..3-5 + 1-5 + FC-1-8: mời ➕ → ✖ → hết 30 s → ✔ vào ván; không phải đội trưởng / đủ 3 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1000
+    Received:    2273
+
+      456 |       const h3 = await Promise.all([A, B, C].map((x) => x.page.evaluate(() => (window as any).__h3 as number | null)));
+      457 |       log(`ac32/15 từ lúc C chạm ✔ tới khi mọi máy thấy 3 hình (sprite hiện): A ${h3[0]! - okAt} ms, B ${h3[1]! - okAt} ms, C ${h3[2]! - okAt} ms; partyN A=${await A.page.evaluate(() => (window.__mca!.app as any).party.info.party.length)}`);
+    > 458 |       for (const v of h3) expect.soft(v! - okAt, 'mọi máy thấy 3 hình ≤ 1000 ms sau ✔').toBeLessThanOrEqual(1000);
+          |                                             ^
+      459 |       expect(await A.page.evaluate(() => (window.__mca!.app as any).party.info.party.length)).toBe(3);
+      460 |       expect(await levelId(C.page)).toBe(await levelId(A.page));
+      461 |       for (const x of [A, B, C]) await shot(x.page, `ac32-after-${x.name}`);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/socqa/tests/e2e/soc8_a.spec.ts:458:45
+
+    Error Context: test-results/e2e-soc8_a-667x375-AC-3-1--720fc--không-phải-đội-trưởng-đủ-3-chromium/error-context.md
+
+  2) [chromium] › tests/e2e/soc8_a.spec.ts:508:5 › 667x375 › AC-3-7: đội trưởng rớt mạng khi lời mời đang chờ → lời mời đóng, không addSeat dở dang 
+
+    Error: expect(received).not.toBeNull()
+
+    Received: null
+
+      526 |       log(`ac37 sau 3 s: heroes B=${await heroCount(B.page)}; C có maze=${await C.page.evaluate(() => !!window.__mca?.maze())}; C thấy req-invite=${await C.page.getByTestId('req-invite').count()}`);
+      527 |       await shot(C.page, 'ac37-C');
+    > 528 |       expect(closedAt).not.toBeNull();
+          |                            ^
+      529 |       expect(await heroCount(B.page)).toBe(hb0);
+      530 |       await closeAll([A, B, C]);
+      531 |       await relay.close();
+        at /Users/harry/.claude/jobs/51cfd598/tmp/socqa/tests/e2e/soc8_a.spec.ts:528:28
+
+    Error Context: test-results/e2e-soc8_a-667x375-AC-3-7--e3805--đóng-không-addSeat-dở-dang-chromium/error-context.md
+
+  2 failed
+    [chromium] › tests/e2e/soc8_a.spec.ts:388:5 › 667x375 › AC-3-1..3-5 + 1-5 + FC-1-8: mời ➕ → ✖ → hết 30 s → ✔ vào ván; không phải đội trưởng / đủ 3 
+    [chromium] › tests/e2e/soc8_a.spec.ts:508:5 › 667x375 › AC-3-7: đội trưởng rớt mạng khi lời mời đang chờ → lời mời đóng, không addSeat dở dang 
+  5 passed (5.2m)
+exit=1

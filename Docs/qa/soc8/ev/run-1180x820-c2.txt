@@ -1,0 +1,13 @@
+
+Running 1 test using 1 worker
+
+[WebServer] 
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/socqa
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/reg050/node_modules/vite/dist/client
+[WebServer] 
+[WebServer] Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+[WebServer] 
+  ✓  1 [chromium] › tests/e2e/soc8_a.spec.ts:703:5 › 1180x820 › FC-2-10: thẻ không đè nút điều khiển (đo chồng lấn từng nút touch-*) (15.0s)
+
+  1 passed (15.7s)
+exit=0

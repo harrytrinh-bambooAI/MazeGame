@@ -1,0 +1,13 @@
+
+Running 1 test using 1 worker
+
+[WebServer] 
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/socqa
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/reg050/node_modules/vite/dist/client
+[WebServer] 
+[WebServer] Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+[WebServer] 
+  ✓  1 [chromium] › tests/e2e/soc8_a.spec.ts:154:5 › 932x430 › AC-1-1 nhiệm vụ cốt truyện (22.0s)
+
+  1 passed (22.8s)
+exit=0

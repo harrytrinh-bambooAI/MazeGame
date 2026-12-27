@@ -1,0 +1,39 @@
+
+Running 1 test using 1 worker
+
+[WebServer] 
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/socqa
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/reg050/node_modules/vite/dist/client
+[WebServer] 
+[WebServer] Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+[WebServer] 
+  ✘  1 [chromium] › tests/e2e/soc8_a.spec.ts:209:5 › 932x430 › AC-2-1/2-2/2-4/2-6/2-7/FC-2-9: thẻ ở mê cung tự do (1.6m)
+
+
+  1) [chromium] › tests/e2e/soc8_a.spec.ts:209:5 › 932x430 › AC-2-1/2-2/2-4/2-6/2-7/FC-2-9: thẻ ở mê cung tự do 
+
+    Error: apiRequestContext._wrapApiCall: ENOENT: no such file or directory, copyfile '/Users/harry/.claude/jobs/51cfd598/tmp/socqa/test-results/.playwright-artifacts-0/traces/fdb2ed2cb2a2c341122c-0de5007570b7da6d9e84-recording1.network' -> '/Users/harry/.claude/jobs/51cfd598/tmp/socqa/test-results/.playwright-artifacts-0/traces/fdb2ed2cb2a2c341122c-0de5007570b7da6d9e84-recording1-pwnetcopy-1.network'
+
+      140 |     test.use({ viewport: { width: W, height: H }, hasTouch: W < 1000, isMobile: W < 1000 });
+      141 |
+    > 142 |     const closeAll = async (ps: P[]) => { for (const x of ps) await x.ctx.close(); };
+          |                                                                           ^
+      143 |
+      144 |     test('AC-1-3 tự do', async ({ browser }) => {
+      145 |       test.setTimeout(240_000);
+        at closeAll (/Users/harry/.claude/jobs/51cfd598/tmp/socqa/tests/e2e/soc8_a.spec.ts:142:75)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/socqa/tests/e2e/soc8_a.spec.ts:310:13
+
+    Error: browserContext._wrapApiCall: ENOENT: no such file or directory, open '/Users/harry/.claude/jobs/51cfd598/tmp/socqa/test-results/.playwright-artifacts-0/traces/fdb2ed2cb2a2c341122c-0de5007570b7da6d9e84.network'
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-soc8_a-932x430-AC-2-1--79ae5--FC-2-9-thẻ-ở-mê-cung-tự-do-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-soc8_a-932x430-AC-2-1--79ae5--FC-2-9-thẻ-ở-mê-cung-tự-do-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/soc8_a.spec.ts:209:5 › 932x430 › AC-2-1/2-2/2-4/2-6/2-7/FC-2-9: thẻ ở mê cung tự do 
+exit=1

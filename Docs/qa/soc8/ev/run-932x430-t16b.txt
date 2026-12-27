@@ -1,0 +1,110 @@
+
+Running 2 tests using 1 worker
+
+[WebServer] 
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/socqa
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/reg050/node_modules/vite/dist/client
+[WebServer] 
+[WebServer] Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+[WebServer] 
+  ✓  1 [chromium] › tests/e2e/soc8_a.spec.ts:582:5 › 932x430 › AC-1-6: B rớt mạng rồi nối lại → đúng chỗ cũ, A thấy 📡 rồi hết, không nhân đôi hình (21.8s)
+[WebServer] 5:08:48 AM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'update')
+[WebServer]  > src/game/scenes/MazeScene.ts:651:8
+[WebServer]     649 |      this.world.heroes.forEach((h, i) => {
+[WebServer]     650 |        const v = this.heroViews[i]!;
+[WebServer]     651 |        v.update(h, alpha, now);
+[WebServer]         |          ^
+[WebServer]     652 |        // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).
+[WebServer]     653 |        if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
+[WebServer]  > MazeScene.syncViews src/game/scenes/MazeScene.ts:649:22
+[WebServer]  > MazeScene.update src/game/scenes/MazeScene.ts:568:9
+[WebServer]  > Systems.step ../reg050/node_modules/phaser/dist/phaser.js:201011:25
+[WebServer]  > SceneManager.update ../reg050/node_modules/phaser/dist/phaser.js:198248:20
+[WebServer]  > Game.step ../reg050/node_modules/phaser/dist/phaser.js:17204:19
+[WebServer]  > TimeStep.step ../reg050/node_modules/phaser/dist/phaser.js:18240:13
+[WebServer]  > step ../reg050/node_modules/phaser/dist/phaser.js:31352:18
+[WebServer] 
+[WebServer] 5:08:48 AM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'update')
+[WebServer]  > src/game/scenes/MazeScene.ts:651:8
+[WebServer]     649 |      this.world.heroes.forEach((h, i) => {
+[WebServer]     650 |        const v = this.heroViews[i]!;
+[WebServer]     651 |        v.update(h, alpha, now);
+[WebServer]         |          ^
+[WebServer]     652 |        // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).
+[WebServer]     653 |        if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
+[WebServer]  > MazeScene.syncViews src/game/scenes/MazeScene.ts:649:22
+[WebServer]  > MazeScene.update src/game/scenes/MazeScene.ts:568:9
+[WebServer]  > Systems.step ../reg050/node_modules/phaser/dist/phaser.js:201011:25
+[WebServer]  > SceneManager.update ../reg050/node_modules/phaser/dist/phaser.js:198248:20
+[WebServer]  > Game.step ../reg050/node_modules/phaser/dist/phaser.js:17204:19
+[WebServer]  > TimeStep.step ../reg050/node_modules/phaser/dist/phaser.js:18240:13
+[WebServer]  > step ../reg050/node_modules/phaser/dist/phaser.js:31352:18
+[WebServer] 
+[WebServer] 5:09:48 AM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'update')
+[WebServer]  > src/game/scenes/MazeScene.ts:651:8
+[WebServer]     649 |      this.world.heroes.forEach((h, i) => {
+[WebServer]     650 |        const v = this.heroViews[i]!;
+[WebServer]     651 |        v.update(h, alpha, now);
+[WebServer]         |          ^
+[WebServer]     652 |        // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).
+[WebServer]     653 |        if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
+[WebServer]  > MazeScene.syncViews src/game/scenes/MazeScene.ts:649:22
+[WebServer]  > MazeScene.update src/game/scenes/MazeScene.ts:568:9
+[WebServer]  > Systems.step ../reg050/node_modules/phaser/dist/phaser.js:201011:25
+[WebServer]  > SceneManager.update ../reg050/node_modules/phaser/dist/phaser.js:198248:20
+[WebServer]  > Game.step ../reg050/node_modules/phaser/dist/phaser.js:17204:19
+[WebServer]  > TimeStep.step ../reg050/node_modules/phaser/dist/phaser.js:18240:13
+[WebServer]  > step ../reg050/node_modules/phaser/dist/phaser.js:31352:18
+[WebServer] 
+[WebServer] 5:09:49 AM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'update')
+[WebServer]  > src/game/scenes/MazeScene.ts:651:8
+[WebServer]     649 |      this.world.heroes.forEach((h, i) => {
+[WebServer]     650 |        const v = this.heroViews[i]!;
+[WebServer]     651 |        v.update(h, alpha, now);
+[WebServer]         |          ^
+[WebServer]     652 |        // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).
+[WebServer]     653 |        if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
+[WebServer]  > MazeScene.syncViews src/game/scenes/MazeScene.ts:649:22
+[WebServer]  > MazeScene.update src/game/scenes/MazeScene.ts:568:9
+[WebServer]  > Systems.step ../reg050/node_modules/phaser/dist/phaser.js:201011:25
+[WebServer]  > SceneManager.update ../reg050/node_modules/phaser/dist/phaser.js:198248:20
+[WebServer]  > Game.step ../reg050/node_modules/phaser/dist/phaser.js:17204:19
+[WebServer]  > TimeStep.step ../reg050/node_modules/phaser/dist/phaser.js:18240:13
+[WebServer]  > step ../reg050/node_modules/phaser/dist/phaser.js:31352:18
+[WebServer] 
+[WebServer] 5:10:42 AM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'update')
+[WebServer]  > src/game/scenes/MazeScene.ts:651:8
+[WebServer]     649 |      this.world.heroes.forEach((h, i) => {
+[WebServer]     650 |        const v = this.heroViews[i]!;
+[WebServer]     651 |        v.update(h, alpha, now);
+[WebServer]         |          ^
+[WebServer]     652 |        // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).
+[WebServer]     653 |        if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
+[WebServer]  > MazeScene.syncViews src/game/scenes/MazeScene.ts:649:22
+[WebServer]  > MazeScene.update src/game/scenes/MazeScene.ts:568:9
+[WebServer]  > Systems.step ../reg050/node_modules/phaser/dist/phaser.js:201011:25
+[WebServer]  > SceneManager.update ../reg050/node_modules/phaser/dist/phaser.js:198248:20
+[WebServer]  > Game.step ../reg050/node_modules/phaser/dist/phaser.js:17204:19
+[WebServer]  > TimeStep.step ../reg050/node_modules/phaser/dist/phaser.js:18240:13
+[WebServer]  > step ../reg050/node_modules/phaser/dist/phaser.js:31352:18
+[WebServer] 
+[WebServer] 5:10:43 AM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'update')
+[WebServer]  > src/game/scenes/MazeScene.ts:651:8
+[WebServer]     649 |      this.world.heroes.forEach((h, i) => {
+[WebServer]     650 |        const v = this.heroViews[i]!;
+[WebServer]     651 |        v.update(h, alpha, now);
+[WebServer]         |          ^
+[WebServer]     652 |        // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).
+[WebServer]     653 |        if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
+[WebServer]  > MazeScene.syncViews src/game/scenes/MazeScene.ts:649:22
+[WebServer]  > MazeScene.update src/game/scenes/MazeScene.ts:568:9
+[WebServer]  > Systems.step ../reg050/node_modules/phaser/dist/phaser.js:201011:25
+[WebServer]  > SceneManager.update ../reg050/node_modules/phaser/dist/phaser.js:198248:20
+[WebServer]  > Game.step ../reg050/node_modules/phaser/dist/phaser.js:17204:19
+[WebServer]  > TimeStep.step ../reg050/node_modules/phaser/dist/phaser.js:18240:13
+[WebServer]  > step ../reg050/node_modules/phaser/dist/phaser.js:31352:18
+[WebServer] 
+  ✓  2 [chromium] › tests/e2e/soc8_a.spec.ts:672:5 › 932x430 › AC-1-5 timing: C ✔ → mọi máy thấy 3 hình (3 lần đo, ghi mốc từng bước) (2.6m)
+
+  2 passed (3.0m)
+exit=0

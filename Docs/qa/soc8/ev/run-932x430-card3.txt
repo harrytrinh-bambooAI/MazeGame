@@ -1,0 +1,23 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/soc8_a.spec.ts:314:5 › 932x430 › AC-2-3: bạn bật 🙈 ẩn tên → thẻ chỉ icon nghề, gói iCard không có tên (10ms)
+
+
+  1) [chromium] › tests/e2e/soc8_a.spec.ts:314:5 › 932x430 › AC-2-3: bạn bật 🙈 ẩn tên → thẻ chỉ icon nghề, gói iCard không có tên 
+
+    Error: listen EADDRINUSE: address already in use 127.0.0.1:5346
+
+    Error Context: test-results/e2e-soc8_a-932x430-AC-2-3--d27f3-nghề-gói-iCard-không-có-tên-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-soc8_a-932x430-AC-2-3--d27f3-nghề-gói-iCard-không-có-tên-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-soc8_a-932x430-AC-2-3--d27f3-nghề-gói-iCard-không-có-tên-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/soc8_a.spec.ts:314:5 › 932x430 › AC-2-3: bạn bật 🙈 ẩn tên → thẻ chỉ icon nghề, gói iCard không có tên 
+exit=1

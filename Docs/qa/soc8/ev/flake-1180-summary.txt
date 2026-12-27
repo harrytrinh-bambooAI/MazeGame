@@ -1,0 +1,6 @@
+lần 1 · load 15.32 16.07 16.40 ·   1 passed (32.1s) 
+lần 2 · load 17.64 16.52 16.55 ·   1 passed (40.8s) 
+lần 3 · load 20.92 17.34 16.83 ·   1 passed (40.7s) 
+lần 4 · load 24.68 18.78 17.39 ·   1 passed (49.8s) 
+lần 5 · load 27.05 20.25 18.00 ·   1 passed (50.1s) 
+lần 6 · load 34.54 23.10 19.17 ·   1 passed (58.9s) 

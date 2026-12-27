@@ -1,0 +1,37 @@
+
+Running 4 tests using 1 worker
+
+[WebServer] 
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/socqa
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/reg050/node_modules/vite/dist/client
+[WebServer] 
+[WebServer] Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+[WebServer] 
+  ✘  1 [chromium] › tests/e2e/soc8_a.spec.ts:209:5 › 932x430 › AC-2-1/2-2/2-4/2-6/2-7/FC-2-9: thẻ ở mê cung tự do (1.6m)
+  ✓  2 [chromium] › tests/e2e/soc8_a.spec.ts:736:7 › 932x430 › AC-2-1 nơi khác: story (45.9s)
+  ✓  3 [chromium] › tests/e2e/soc8_a.spec.ts:736:7 › 932x430 › AC-2-1 nơi khác: boss (36.2s)
+  ✓  4 [chromium] › tests/e2e/soc8_a.spec.ts:736:7 › 932x430 › AC-2-1 nơi khác: village (32.1s)
+
+
+  1) [chromium] › tests/e2e/soc8_a.spec.ts:209:5 › 932x430 › AC-2-1/2-2/2-4/2-6/2-7/FC-2-9: thẻ ở mê cung tự do 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 3416.6666666666606
+    Received:   3183.3333333333267
+
+      268 |       const t1 = await A.page.evaluate(() => window.__mca!.maze()!.world.time);
+      269 |       log(`ac21 sim chạy khi thẻ mở: world.time ${t0}→${t1}`);
+    > 270 |       expect(t1).toBeGreaterThan(t0 + 300);
+          |                  ^
+      271 |       const rects = await A.page.evaluate(() => {
+      272 |         const c = document.querySelector('[data-testid=pcard]')!.getBoundingClientRect();
+      273 |         const btns = [...document.querySelectorAll('button, .tj-zone, [data-hud]')].filter((b) => !document.querySelector('[data-testid=pcard]')!.contains(b)).map((b) => { const r = b.getBoundingClientRect(); return { id: (b as HTMLElement).dataset['testid'] ?? (b as HTMLElement).className, hit: r.width > 0 && r.height > 0 && !(r.right < c.left || r.left > c.right || r.bottom < c.top || r.top > c.bottom) }; });
+        at /Users/harry/.claude/jobs/51cfd598/tmp/socqa/tests/e2e/soc8_a.spec.ts:270:18
+
+    Error Context: test-results/e2e-soc8_a-932x430-AC-2-1--79ae5--FC-2-9-thẻ-ở-mê-cung-tự-do-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/e2e/soc8_a.spec.ts:209:5 › 932x430 › AC-2-1/2-2/2-4/2-6/2-7/FC-2-9: thẻ ở mê cung tự do 
+  3 passed (3.6m)
+exit=1

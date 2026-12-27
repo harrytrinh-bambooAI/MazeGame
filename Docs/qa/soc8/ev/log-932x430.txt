@@ -1,0 +1,88 @@
+21:41:42 probe A thấy bạn: tính từ tin start tới lúc đo = 1773 ms (đo muộn, KHÔNG phải thời điểm hiện)
+21:41:42 probe B thấy bạn: tính từ tin start tới lúc đo = 1977 ms (đo muộn, KHÔNG phải thời điểm hiện)
+21:41:42 probe A: start→{"startAt":null,"now":10763.899999856949,"ok":true,"heroes":2} · B: start→{"startAt":5761.800000190735,"now":7331.700000047684,"ok":true,"heroes":2}
+21:43:05 ac13-free level=gen:forest:2c12d5aa|q=treasure.medium · A thấy B 337 ms sau start (maze dựng sau 337 ms) · B thấy A 348 ms sau start (maze dựng sau 348 ms)
+21:43:08 ac13-free lệch vị trí B host↔B máy B = 0.2 px; A host↔A máy B = 0.6 px (1 ô = 64); nghề B guardian/guardian, A guardian/guardian
+21:43:27 ac11-story level=gen:forest:360d762e|s=MQ01-01 · A thấy B 287 ms sau start (maze dựng sau 287 ms) · B thấy A 271 ms sau start (maze dựng sau 271 ms)
+21:43:30 ac11-story lệch vị trí B host↔B máy B = 0.3 px; A host↔A máy B = 0.2 px (1 ô = 64); nghề B guardian/guardian, A guardian/guardian
+21:43:52 ac12-boss level=boss:forest|s=MQ02-04 · A thấy B 60 ms sau start (maze dựng sau 60 ms) · B thấy A 44 ms sau start (maze dựng sau 44 ms)
+21:43:56 ac12-boss lệch vị trí B host↔B máy B = 0.2 px; A host↔A máy B = 0.0 px (1 ô = 64); nghề B guardian/guardian, A guardian/guardian
+21:44:00 ac12-boss boss={"heroes":2,"boss":"MossBear","hp":33480}
+21:45:49 ac21 vùng sprite B rộng 99 px trang
+21:45:53 ac21 dãy trạng thái thẻ: null>loading>full · iAsk gửi 1 · iCard nhận t=1798407950741 · thẻ đủ t=1798407950768 → 27 ms sau iCard
+21:46:03 ac22 truth lv=1 pw=139 eq=9 cls=ranger st(hp,mana,atk,def,spd)=247,101,30,21,228 · thẻ: 247,101,30,21,228
+21:46:05 ac22 ô đồ trên thẻ: ["1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell"]
+21:46:05 ac24 khóa gói iCard: cls,eq,g,lv,n,pw,st · khóa ItemWire: id,lines,lv,rarity
+21:46:07 ac21 sim chạy khi thẻ mở: world.time 6700.000000000033→7233.333333333376
+21:46:07 ac21 DOM nút/vùng chạm bị thẻ phủ: ["touch-joystick","touch-objective","touch-status"]
+21:46:17 fc29 3 iAsk liên tiếp → iCard nhận thêm 1
+21:46:32 ac26 thẻ mở: ô đồ trước 9, sau khi B đổi (B mặc 9) và chờ 2,5 s: 9
+21:46:47 ac26 chạm lại → ô đồ 9 (B mặc 9)
+21:48:20 ac21 vùng sprite B rộng 99 px trang
+21:48:24 ac21 dãy trạng thái thẻ: null>loading>full · iAsk gửi 1 · iCard nhận t=1798408102785 · thẻ đủ t=1798408102815 → 30 ms sau iCard
+21:48:30 ac22 truth lv=1 pw=139 eq=9 cls=ranger st(hp,mana,atk,def,spd)=248,100,30,21,229 · thẻ: 248,100,30,21,229
+21:48:32 ac22 ô đồ trên thẻ: ["1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell"]
+21:48:32 ac24 khóa gói iCard: cls,eq,g,lv,n,pw,st · khóa ItemWire: id,lines,lv,rarity
+21:48:34 ac21 sim chạy khi thẻ mở: world.time 7766.666666666719→8500.00000000005
+21:48:35 ac21 DOM nút/vùng chạm bị thẻ phủ: ["touch-joystick","touch-objective","touch-status"]
+21:48:44 fc29 3 iAsk liên tiếp → iCard nhận thêm 1
+21:48:56 ac26 thẻ mở: ô đồ trước 9, sau khi B đổi (B mặc 7) và chờ 2,5 s: 9
+21:49:04 ac26 chạm lại → ô đồ 7 (B mặc 7)
+21:50:41 ac23 khóa iCard: cls,eq,g,lv,pw,st · pcard-name="🙈" · văn bản thẻ chứa 'Sua'? false · data-state=few
+21:51:35 ac25 tâm B=(453,213) C=(470,213) cách 17 px trang
+21:51:54 ac25 chạm tâm C mở thẻ nào; chạm tâm B mở thẻ nào: C→Sua (số thẻ 1) | B→Sua (số thẻ 1)
+21:52:24 ac27 kéo 25 px: không mở · kéo 11 px: MỞ thẻ · giữ 350 ms: không mở · giữ 600 ms: không mở · chạm thường: MỞ thẻ
+21:54:40 ac3 seat C = 2; inviteBlock từ A = null; từ B (không phải đội trưởng) = 👑
+21:54:46 ac34 B (không đội trưởng) chạm A: ➕ disabled=true, nhãn="➕ Mời 🚫"; iAsk/inv gửi bởi B: 0 tin inv
+21:54:52 ac31 khung mời hiện ở C sau 126 ms từ lúc A chạm ➕; ➕ của A data-inv=wait; kích thước ➕ 74x44
+21:54:54 ac33 ✔ 66x66 ✖ 66x66
+21:54:58 ac33 ✖: khung đóng ở C, A data-inv=declined, heroes A=2 (không addSeat)
+21:55:31 ac33 30 s hết: A data-inv=expired, khung C đóng, heroes A=2; mời lại được (nút ➕ còn)
+21:55:40 ac32/15 từ lúc C chạm ✔ tới khi mọi máy thấy 3 hình (sprite hiện): A 2557 ms, B 2688 ms, C 3680 ms; partyN A=3
+21:56:51 ac36 máy cũ ⏳: inviteBlock=🔄; HUD ➕ số nút=0; member={"seat":2,"hero":{"cls":"mage","g":"f","n":"Kem","lv":1},"ready":false,"away":false,"sum":{"stats":{"hp":101,"mana":104,"atk":17,"def":6,"speed":200},"weapon":"wand","shield":true,"pet":null,"skills":{},"gear":{"rangedDamage":0,"skillCost":0,"cdr":0,"manaRegen":0,"specials":[]},"potionPct":0.35,"kit":{"critRate":0.05,"critMul":1.5,"hpRegenPct":0,"cdr":0.15,"manaRegen":3,"pierce":false,"basicMul":1}},"f":[],"ping":135}; frame inv đã gửi=0
+21:58:13 ac37 A rớt mạng → khung mời ở C đóng sau 15067 ms; heroes B 2→2; C có maze=false
+21:58:17 ac37 sau 3 s: heroes B=2; C có maze=false; C thấy req-invite=0
+22:00:43 ac14 làng A={"w":27,"h":19,"hash":4036256196,"npcs":21,"level":"village","heroes":2,"spawn":["13,11","13,11"]} · B={"w":27,"h":19,"hash":4036256196,"npcs":21,"level":"village","heroes":2,"spawn":["13,11","13,11"]}
+22:00:43 ac14 A thấy B 275 ms sau start; B thấy A 280 ms sau start
+22:01:17 ac16 B đóng ws; A thấy B removed sau 570 ms; số chữ 📡 trên HUD A=1
+22:03:10 ac16 A thấy B nối lại sau KHÔNG (30 s); B net=null; số 📡 A=1; heroes A=2, B=0; seat B trước 1, sau undefined
+22:03:12 ac16 hero trước=[{"seat":0,"removed":false},{"seat":1,"removed":false}] sau=[{"seat":0,"removed":false},{"seat":1,"removed":true}]
+22:04:19 ac17 cờ trong phòng (A thấy): [{"s":0},{"s":1,"f":["mid","vlg","soc"]},{"s":2,"f":[]}]
+22:04:24 ac17 C đi: 1785→1905 (A thấy C x=1906)
+22:04:28 ac17 thẻ máy cũ: data-state=full; nút ➕ 1 cái; iAsk gửi=1
+22:04:50 ac17 sau Về làng: A={"lvl":"village","heroes":1,"party":false,"screen":"playing"} B={"lvl":"village","heroes":1,"party":false,"screen":"playing"} C={"lvl":"village","heroes":1,"party":false,"screen":"playing"}
+22:04:50 ac17 lỗi console: []
+22:06:13 ac16 B đóng ws; A thấy B removed sau 319 ms; số chữ 📡 trên HUD A=1
+22:06:41 ac15 lần 1 (load 9.8): tap✔→invAns tới A 969 ms; →A gửi start 1343 ms; →C dựng maze 1777 ms; heroes=3 trên A/B/C 1346/1444/1797 ms; mọi sprite hiện A/B/C 1346/1444/1797 ms
+22:07:06 ac15 lần 2 (load 8.3): tap✔→invAns tới A 1013 ms; →A gửi start 1402 ms; →C dựng maze 1790 ms; heroes=3 trên A/B/C 1404/1504/1808 ms; mọi sprite hiện A/B/C 1404/1504/1808 ms
+22:07:32 ac15 lần 3 (load 8.8): tap✔→invAns tới A 932 ms; →A gửi start 1319 ms; →C dựng maze 1727 ms; heroes=3 trên A/B/C 1321/1419/1744 ms; mọi sprite hiện A/B/C 1321/1419/1744 ms
+22:08:01 ac16 B đóng ws; A thấy B removed sau 112 ms; số chữ 📡 trên HUD A=1
+22:08:06 ac16 màn B sau rớt=no-app; B bấm rejoin lúc +4624 ms
+22:08:07 ac16 A thấy B nối lại sau 5506 ms; B net=ok; số 📡 A=0; heroes A=2, B=2; seat B trước 1, sau 1
+22:08:08 ac16 hero trước=[{"seat":0,"removed":false},{"seat":1,"removed":false}] sau=[{"seat":0,"removed":false},{"seat":1,"removed":false}]
+22:08:50 ac15 lần 1 (load 12.5): tap✔→invAns tới A 497 ms; →A gửi start 1295 ms; →C dựng maze 2203 ms; heroes=3 trên A/B/C 1300/1576/2241 ms; mọi sprite hiện A/B/C 1300/1576/2241 ms
+22:08:50 ac15 lần 1 lỗi console: A=["Uncaught TypeError: Cannot read properties of undefined (reading 'update') @ TypeError: Cannot read properties of undefined (reading 'update') |     at http://localhost:5345/src/game/scenes/MazeScene.ts:650:6 |     at Array.forEach (<anonymous>) |     at MazeScene.syncViews (http://localhost:5345/src/game/scenes/MazeScene.ts:648:21)"] B=["Uncaught TypeError: Cannot read properties of undefined (reading 'update') @ TypeError: Cannot read properties of undefined (reading 'update') |     at http://localhost:5345/src/game/scenes/MazeScene.ts:650:6 |     at Array.forEach (<anonymous>) |     at MazeScene.syncViews (http://localhost:5345/src/game/scenes/MazeScene.ts:648:21)"] C=[]
+22:09:50 ac15 lần 2 (load 20.5): tap✔→invAns tới A 585 ms; →A gửi start 1539 ms; →C dựng maze 2362 ms; heroes=3 trên A/B/C 1543/1863/2407 ms; mọi sprite hiện A/B/C 1543/1863/2407 ms
+22:09:51 ac15 lần 2 lỗi console: A=["Uncaught TypeError: Cannot read properties of undefined (reading 'update') @ TypeError: Cannot read properties of undefined (reading 'update') |     at http://localhost:5345/src/game/scenes/MazeScene.ts:650:6 |     at Array.forEach (<anonymous>) |     at MazeScene.syncViews (http://localhost:5345/src/game/scenes/MazeScene.ts:648:21)"] B=["Uncaught TypeError: Cannot read properties of undefined (reading 'update') @ TypeError: Cannot read properties of undefined (reading 'update') |     at http://localhost:5345/src/game/scenes/MazeScene.ts:650:6 |     at Array.forEach (<anonymous>) |     at MazeScene.syncViews (http://localhost:5345/src/game/scenes/MazeScene.ts:648:21)"] C=[]
+22:10:44 ac15 lần 3 (load 19.3): tap✔→invAns tới A 662 ms; →A gửi start 1591 ms; →C dựng maze 2429 ms; heroes=3 trên A/B/C 1596/1851/2464 ms; mọi sprite hiện A/B/C 1596/1851/2464 ms
+22:10:44 ac15 lần 3 lỗi console: A=["Uncaught TypeError: Cannot read properties of undefined (reading 'update') @ TypeError: Cannot read properties of undefined (reading 'update') |     at http://localhost:5345/src/game/scenes/MazeScene.ts:650:6 |     at Array.forEach (<anonymous>) |     at MazeScene.syncViews (http://localhost:5345/src/game/scenes/MazeScene.ts:648:21)"] B=["Uncaught TypeError: Cannot read properties of undefined (reading 'update') @ TypeError: Cannot read properties of undefined (reading 'update') |     at http://localhost:5345/src/game/scenes/MazeScene.ts:650:6 |     at Array.forEach (<anonymous>) |     at MazeScene.syncViews (http://localhost:5345/src/game/scenes/MazeScene.ts:648:21)"] C=[]
+22:27:09 ac3 seat C = 2; inviteBlock từ A = null; từ B (không phải đội trưởng) = 👑
+22:27:14 ac34 B (không đội trưởng) chạm A: ➕ disabled=true, nhãn="➕ Mời 🚫"; iAsk/inv gửi bởi B: 0 tin inv
+22:27:19 ac31 khung mời hiện ở C sau 302 ms từ lúc A chạm ➕; ➕ của A data-inv=wait; kích thước ➕ 74x44
+22:27:20 ac33 ✔ 66x66 ✖ 66x66
+22:27:23 ac33 ✖: khung đóng ở C, A data-inv=declined, heroes A=2 (không addSeat)
+22:27:55 ac33 30 s hết: A data-inv=expired, khung C đóng, heroes A=2; mời lại được (nút ➕ còn)
+22:28:00 ac32/15 từ lúc C chạm ✔ tới khi mọi máy thấy 3 hình (sprite hiện): A 2217 ms, B 2348 ms, C 2823 ms; partyN A=3
+22:28:11 fc18 bạn thứ 4 vào phòng đủ 3: lobby-error="🚫👥|Phòng đầy", đã vào phòng (lobby-code)=0; room A members=3
+22:28:14 ac35 đủ 3: thẻ ➕ disabled=true nhãn="➕ Mời 🚫"; HUD ➕ số nút=0; inviteBlock(seat lạ)=🚫
+22:28:33 fc210 card 268,85 → 664,346; viewport 932x430; nút thẻ pcard-invite:102x55 pcard-trade:99x55 pcard-close:107x55; chồng lấn với touch-*: [{"id":"touch-controls","size":"932x430","overlap":"396x261"},{"id":"touch-joystick","size":"466x430","overlap":"198x261"},{"id":"touch-objective","size":"259x136","overlap":"8x67"}]
+22:36:15 ac21 vùng sprite B rộng 99 px trang
+22:36:26 ac21 dãy trạng thái thẻ: null>loading>full · iAsk gửi 1 · iCard nhận t=1798410983507 · thẻ đủ t=1798410983534 → 27 ms sau iCard
+22:36:36 ac22 truth lv=1 pw=137 eq=9 cls=ranger st(hp,mana,atk,def,spd)=243,95,30,20,228 · thẻ: 243,95,30,20,228
+22:36:38 ac22 ô đồ trên thẻ: ["1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell"]
+22:36:38 ac22 iCard.eq (nhận) == buildInfoCard.eq của B (bản lưu của B), từng món id/độ hiếm/cấp/dòng: true (9 món: forest_bow/mythic/L1, forest_helmet/mythic/L1, forest_armor/mythic/L1, forest_pants/mythic/L1, forest_gloves/mythic/L1, forest_boots/mythic/L1, forest_belt/mythic/L1, forest_ring/mythic/L1, forest_necklace/mythic/L1)
+22:36:38 ac24 khóa gói iCard: cls,eq,g,lv,n,pw,st · khóa ItemWire: id,lines,lv,rarity
+22:36:40 ac21 sim chạy khi thẻ mở: world.time 3116.6666666666606→3183.3333333333267
+22:37:26 ac21-story level=gen:forest:08840cdc|s=MQ01-01 dãy trạng thái >loading>full; thẻ đủ sau iCard 25 ms; ⚡=⚡ 135; ô đồ=9
+22:38:03 ac21-boss level=boss:forest|s=MQ02-04 dãy trạng thái >loading>full; thẻ đủ sau iCard 22 ms; ⚡=⚡ 425; ô đồ=9
+22:38:35 ac21-village level=village dãy trạng thái >loading>full; thẻ đủ sau iCard 17 ms; ⚡=⚡ 137; ô đồ=9

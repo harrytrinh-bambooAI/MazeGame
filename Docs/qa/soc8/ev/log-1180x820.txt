@@ -1,0 +1,29 @@
+22:16:34 ac13-free level=gen:forest:4d0df621|q=hunt_elite.medium,light_maze.medium · A thấy B 351 ms sau start (maze dựng sau 350 ms) · B thấy A 547 ms sau start (maze dựng sau 547 ms)
+22:16:37 ac13-free lệch vị trí B host↔B máy B = 0.6 px; A host↔A máy B = 0.5 px (1 ô = 64); nghề B ranger/ranger, A guardian/guardian
+22:16:52 ac11-story level=gen:forest:3e0c3231|s=MQ01-01 · A thấy B 373 ms sau start (maze dựng sau 373 ms) · B thấy A 387 ms sau start (maze dựng sau 387 ms)
+22:16:55 ac11-story lệch vị trí B host↔B máy B = 0.2 px; A host↔A máy B = 0.0 px (1 ô = 64); nghề B mage/mage, A guardian/guardian
+22:17:14 ac12-boss level=boss:forest|s=MQ02-04 · A thấy B 159 ms sau start (maze dựng sau 159 ms) · B thấy A 160 ms sau start (maze dựng sau 160 ms)
+22:17:16 ac12-boss lệch vị trí B host↔B máy B = 0.2 px; A host↔A máy B = 0.0 px (1 ô = 64); nghề B ranger/ranger, A guardian/guardian
+22:17:18 ac12-boss boss={"heroes":2,"boss":"MossBear","hp":33480}
+22:17:51 ac21 vùng sprite B rộng 118 px trang
+22:17:53 ac21 dãy trạng thái thẻ: null>loading>full · iAsk gửi 1 · iCard nhận t=1798409872795 · thẻ đủ t=1798409872824 → 29 ms sau iCard
+22:17:55 ac22 truth lv=1 pw=136 eq=9 cls=ranger st(hp,mana,atk,def,spd)=247,99,29,21,229 · thẻ: 247,99,29,21,229
+22:17:55 ac22 ô đồ trên thẻ: ["1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell","1|ic-cell"]
+22:17:55 ac24 khóa gói iCard: cls,eq,g,lv,n,pw,st · khóa ItemWire: id,lines,lv,rarity
+22:17:56 ac21 sim chạy khi thẻ mở: world.time 2833.33333333333→3199.999999999993
+22:17:56 ac21 DOM nút/vùng chạm bị thẻ phủ: ["touch-objective","touch-help"]
+22:18:03 fc29 3 iAsk liên tiếp → iCard nhận thêm 1
+22:18:11 ac26 thẻ mở: ô đồ trước 9, sau khi B đổi (B mặc 7) và chờ 2,5 s: 9
+22:18:16 ac26 chạm lại → ô đồ 7 (B mặc 7)
+22:19:04 ac3 seat C = 2; inviteBlock từ A = null; từ B (không phải đội trưởng) = 👑
+22:19:08 ac34 B (không đội trưởng) chạm A: ➕ disabled=true, nhãn="➕ Mời 🚫"; iAsk/inv gửi bởi B: 0 tin inv
+22:19:13 ac31 khung mời hiện ở C sau 66 ms từ lúc A chạm ➕; ➕ của A data-inv=wait; kích thước ➕ 74x44
+22:19:14 ac33 ✔ 79x79 ✖ 79x79
+22:19:18 ac33 ✖: khung đóng ở C, A data-inv=declined, heroes A=2 (không addSeat)
+22:19:50 ac33 30 s hết: A data-inv=expired, khung C đóng, heroes A=2; mời lại được (nút ➕ còn)
+22:19:55 ac32/15 từ lúc C chạm ✔ tới khi mọi máy thấy 3 hình (sprite hiện): A 1444 ms, B 1523 ms, C 2299 ms; partyN A=3
+22:25:56 ac37 A rớt mạng → khung mời ở C VẪN MỞ sau 10 s; heroes B 2→2; C có maze=false
+22:25:59 ac37 sau 3 s: heroes B=2; C có maze=false; C thấy req-invite=0
+22:26:15 ac14 làng A={"w":27,"h":19,"hash":4036256196,"npcs":21,"level":"village","heroes":2,"spawn":["13,11","13,11"]} · B={"w":27,"h":19,"hash":4036256196,"npcs":21,"level":"village","heroes":2,"spawn":["13,11","13,11"]}
+22:26:15 ac14 A thấy B 262 ms sau start; B thấy A 447 ms sau start
+22:30:03 fc210 card 325,244 → 855,576; viewport 1180x820; nút thẻ pcard-invite:112x72 pcard-trade:108x72 pcard-close:123x72; chồng lấn với touch-*: [{"id":"touch-controls","size":"1180x820","overlap":"531x332"},{"id":"touch-objective","size":"350x242","overlap":"44x93"},{"id":"touch-help","size":"96x96","overlap":"58x85"}]

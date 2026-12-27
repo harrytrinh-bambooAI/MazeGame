@@ -1,0 +1,43 @@
+
+Running 3 tests using 1 worker
+
+[WebServer] 
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/socqa
+[WebServer] - /Users/harry/.claude/jobs/51cfd598/tmp/reg050/node_modules/vite/dist/client
+[WebServer] 
+[WebServer] Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+[WebServer] 
+  ✓  1 [chromium] › tests/e2e/soc8_a.spec.ts:550:5 › 932x430 › AC-1-4: cả đội về làng → hai máy dựng cùng bản làng, thấy nhau ≤ 1000 ms (38.3s)
+  ✘  2 [chromium] › tests/e2e/soc8_a.spec.ts:582:5 › 932x430 › AC-1-6: B rớt mạng rồi nối lại → đúng chỗ cũ, A thấy 📡 rồi hết, không nhân đôi hình (2.4m)
+  ✓  3 [chromium] › tests/e2e/soc8_a.spec.ts:618:5 › 932x430 › AC-1-7: máy cũ (không cờ tính năng) trong đội → luật cũ, không treo, không lỗi console (1.5m)
+
+
+  1) [chromium] › tests/e2e/soc8_a.spec.ts:582:5 › 932x430 › AC-1-6: B rớt mạng rồi nối lại → đúng chỗ cũ, A thấy 📡 rồi hết, không nhân đôi hình 
+
+    Error: expect(received).not.toBeNull()
+
+    Received: null
+
+      610 |       await shot(B.page, 'ac16-B-back');
+      611 |       expect(removedAt).not.toBeNull();
+    > 612 |       expect(backAt).not.toBeNull();
+          |                          ^
+      613 |       expect(after).toHaveLength(2);
+      614 |       await closeAll([A, B]);
+      615 |       await relay.close();
+        at /Users/harry/.claude/jobs/51cfd598/tmp/socqa/tests/e2e/soc8_a.spec.ts:612:26
+
+    Error Context: test-results/e2e-soc8_a-932x430-AC-1-6--b28fd-rồi-hết-không-nhân-đôi-hình-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-soc8_a-932x430-AC-1-6--b28fd-rồi-hết-không-nhân-đôi-hình-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-soc8_a-932x430-AC-1-6--b28fd-rồi-hết-không-nhân-đôi-hình-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/soc8_a.spec.ts:582:5 › 932x430 › AC-1-6: B rớt mạng rồi nối lại → đúng chỗ cũ, A thấy 📡 rồi hết, không nhân đôi hình 
+  2 passed (4.9m)
+exit=1
