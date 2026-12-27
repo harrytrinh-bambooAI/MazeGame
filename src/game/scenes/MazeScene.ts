@@ -615,7 +615,7 @@ export class MazeScene extends Phaser.Scene {
     if (this.world.slowTiles.size !== this.slowDrawn) this.drawSlowZones();
     this.fx.syncProjectiles(this.world.projectiles, alpha);
     this.fx.syncTethers(this.world.enemies);
-    this.fx.syncHeroShots(this.world.heroShots, alpha);
+    this.fx.syncHeroShots(this.world.heroShots, alpha, (seat) => (seat === this.mySeat ? this.app.character?.classId : this.party?.info.profiles[seat]?.cls) === 'ranger');
     this.fx.update(now);
     this.feel.frame();
     this.levelView.sync();
@@ -723,15 +723,32 @@ export class MazeScene extends Phaser.Scene {
     const cue = eventSfx(ev.type, actor.ranged);
     if (cue) sfx.play(cue);
     switch (ev.type) {
-      case 'heroAttack':
+      case 'heroAttack': {
         if (mine) app.coach.signal('attack');
+        // IN-58: vệt kiếm / búa theo hướng nhìn (clip nhìn sang phải; trái = lật như shotPose); búa nện đất ở khung trúng, kể cả đánh trượt (DQ-WV-01).
+        const rot = Math.atan2(ev.facing.y, ev.facing.x);
+        const flipY = ev.facing.x < 0;
+        const hx = actor.pos.x;
+        const hy = actor.pos.y - 16;
+        if (actor.weapon === 'sword') fx.skillClip('sword_slash', hx, hy, { rot, flipY, pivot: [40, 66] });
+        else if (actor.weapon === 'hammer') {
+          fx.skillClip('hammer_swing', hx, hy, { rot, flipY, pivot: [52, 84] });
+          const c = app.content.combat.hammer;
+          this.time.delayedCall(c.windupMs, () => fx.skillClip('hammer_slam', hx + ev.facing.x * c.range * 0.5, actor.pos.y + ev.facing.y * c.range * 0.5, { pivot: [64, 100] }));
+        }
         break;
+      }
       case 'heroShot':
         if (mine) app.coach.signal('attack');
         break;
       case 'heroShotGone':
         // Chiêu có clip "trúng" riêng (<fx>_hit trong fx_skills, IN-41a): nổ vùng phóng theo bán kính nổ; không có → hiệu ứng cũ.
         if (fx.skillClip(`${ev.fx}_hit`, ev.x, ev.aoe > 0 ? ev.y : ev.y - 20, { radius: ev.aoe > 0 ? ev.aoe : undefined })) break;
+        // IN-58: vũ khí có clip trúng riêng (wand_bolt → wand_hit, scepter_orb → scepter_blast); Xạ thủ giữ cầu cũ nên tra theo clip thật đang bay.
+        if (fx.shots.get(ev.id)?.anims.currentAnim?.key.startsWith('fx_weapons.')) {
+          const wp = fx.shots.get(ev.id)!.anims.currentAnim!.key.includes('wand_bolt') ? 'wand_hit' : 'scepter_blast';
+          if (fx.skillClip(wp, ev.x, ev.y - 20, { radius: wp === 'scepter_blast' ? 48 : undefined })) break;
+        }
         fx.oneShot(ev.aoe > 0 ? 'fire_burst' : ev.fx.startsWith('light') || ev.fx.startsWith('fire') ? 'hit_magic' : 'hit_ranger', ev.x, ev.y, ev.aoe > 0 ? 1.2 : 0.8);
         break;
       case 'skillCast':
@@ -802,6 +819,8 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'enemyHit':
         // Số nảy, mảnh vỡ, lóe trắng, lùi hình, khựng, rung, chuỗi: CombatFeel (đợt 1A). Tiếng: eventSfx.
+        // IN-58 (DQ-WV-02): sự kiện không phân biệt đánh thường / chiêu → hình trúng kiếm / búa hiện theo vũ khí đang cầm của bé trúng, cả khi trúng chiêu.
+        if (actor.weapon === 'sword' || actor.weapon === 'hammer') fx.skillClip(`${actor.weapon}_hit`, ev.x, ev.y - 20);
         break;
       case 'blocked':
         fx.number(ev.x, ev.y, 'KENG!', '#FF7A1A');

@@ -198,18 +198,22 @@ export class FxView {
     this.scene.tweens.add({ targets: r, alpha: 0, duration: ms, onComplete: () => r.destroy() });
   }
 
-  private shots = new Map<number, Phaser.GameObjects.Sprite>();
+  /** Đạn anh hùng đang bay (id → hình); MazeScene đọc để biết clip thật đang vẽ (heroShotGone). */
+  readonly shots = new Map<number, Phaser.GameObjects.Sprite>();
 
   /** Đạn của anh hùng: tìm clip fx trong fx_ranged / fx_magic / fx_skills (clip chiêu riêng, IN-41a). */
-  syncHeroShots(list: readonly HeroShot[], alpha: number) {
+  syncHeroShots(list: readonly HeroShot[], alpha: number, keepOldOrb: (seat: number) => boolean = () => false) {
     const alive = new Set<number>();
     for (const p of list) {
       alive.add(p.id);
       let s = this.shots.get(p.id);
       if (!s) {
-        const atlas = ['fx_ranged', 'fx_magic', 'fx_skills'].find((a) => this.scene.anims.exists(`${a}.${p.fx}.side`));
+        // IN-58: đổi hình theo vũ khí ở lớp hình (tên fx trong combat.json giữ nguyên vì golden băm tên). Gậy 1 tay = light_orb;
+        // quyền trượng = light_orb_big bán kính 14 (chiêu dùng light_orb_big bán kính 11 giữ nguyên). DQ-WV-04: Xạ thủ (pháo dùng loại scepter) giữ cầu cũ.
+        const fx = p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 && !keepOldOrb(p.ownerSeat) ? 'scepter_orb' : p.fx;
+        const atlas = ['fx_ranged', 'fx_magic', 'fx_skills', 'fx_weapons'].find((a) => this.scene.anims.exists(`${a}.${fx}.side`));
         s = atlas
-          ? this.scene.add.sprite(0, 0, this.clipTexture(`${atlas}.${p.fx}.side`)).play(`${atlas}.${p.fx}.side`).setScale(1 / RES)
+          ? this.scene.add.sprite(0, 0, this.clipTexture(`${atlas}.${fx}.side`)).play(`${atlas}.${fx}.side`).setScale(1 / RES)
           : this.scene.add.sprite(0, 0, 'ph_dot').setTint(0xffd23f).setScale(0.8 / RES);
         this.shots.set(p.id, s);
       }
@@ -233,7 +237,7 @@ export class FxView {
 
   /** Hiệu ứng trúng/nổ một lần (hit_ranger, hit_magic, fire_burst). */
   oneShot(fx: string, x: number, y: number, scale = 1) {
-    const atlas = ['fx_ranged', 'fx_magic'].find((a) => this.scene.anims.exists(`${a}.${fx}.side`));
+    const atlas = ['fx_ranged', 'fx_magic', 'fx_weapons'].find((a) => this.scene.anims.exists(`${a}.${fx}.side`));
     if (!atlas) return this.burst(x, y, 0xffd23f, 10);
     const s = this.scene.add.sprite(x, y + 24, atlas).setScale(scale / RES).setDepth(DEPTH.fx);
     s.play(`${atlas}.${fx}.side`);
@@ -245,21 +249,25 @@ export class FxView {
    * nên dời xuống 48 px × tỉ lệ. `radius` (px thế giới) → phóng sao cho vòng vùng trong khung (54 px) khớp bán kính thật.
    * `holdMs` > 0: giữ khung cuối rồi mờ dần ở cuối (vùng làm chậm). Trả false nếu chưa có clip → bên gọi vẽ hình thay.
    */
-  skillClip(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number } = {}): boolean {
+  skillClip(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; pivot?: [number, number]; flipY?: boolean } = {}): boolean {
     return !!this.skillSprite(clip, x, y, o);
   }
 
   /** Như skillClip nhưng trả sprite (null nếu chưa có clip). `holdMs` < 0: giữ khung cuối tới khi bên gọi tự xóa. */
-  private skillSprite(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; depth?: number } = {}): Phaser.GameObjects.Sprite | null {
-    const key = `fx_skills.${clip}.side`;
-    if (!this.scene.anims.exists(key)) return null;
+  private skillSprite(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; depth?: number; pivot?: [number, number]; flipY?: boolean } = {}): Phaser.GameObjects.Sprite | null {
+    const key = ['fx_skills', 'fx_weapons'].map((a) => `${a}.${clip}.side`).find((k) => this.scene.anims.exists(k));
+    if (!key) return null;
     const k = o.radius ? o.radius / 54 : 1;
-    // Xoay quanh tâm khung (64,64): neo nằm dưới tâm 48k px trong hệ trục của sprite → bù vị trí theo góc.
+    // Xoay quanh điểm neo atlas (64,112); `pivot` = điểm của khung sẽ đặt tại (x,y) (mặc định tâm 64,64); flipY lật khi nhìn sang trái (như shotPose).
     const rot = o.rot ?? 0;
+    const sy = o.flipY ? -1 : 1;
+    const vx = ((o.pivot?.[0] ?? 64) - 64) * k;
+    const vy = ((o.pivot?.[1] ?? 64) - 112) * k * sy;
     const s = this.scene.add
-      .sprite(x - 48 * k * Math.sin(rot), y + 48 * k * Math.cos(rot), this.clipTexture(key))
+      .sprite(x - (vx * Math.cos(rot) - vy * Math.sin(rot)), y - (vx * Math.sin(rot) + vy * Math.cos(rot)), this.clipTexture(key))
       .setScale(k / RES)
       .setRotation(rot)
+      .setFlipY(!!o.flipY)
       .setDepth(o.depth ?? (o.holdMs ? DEPTH.floorObjects + 2 : DEPTH.fx));
     s.play(key);
     s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
