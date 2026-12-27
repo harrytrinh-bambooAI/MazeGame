@@ -183,3 +183,9 @@
 .vic-mate .party-ctl.kick { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 2px }
 .vic-mates.can-kick { padding-bottom: 50px }
 .vic-wait-txt { font-size: 15px }
+
+/* HOTFIX 0.7.8: chế độ đội 📜 Cốt truyện / 🌀 Tự do (nút ≥ 44 px, icon trước) + chip màn cốt truyện của đội. */
+.lb-modes { display: flex; gap: 6px; align-items: center; margin-right: 8px; }
+.lb-mode { min-width: 48px; min-height: 48px; font-size: 24px; padding: 0 8px; }
+.lb-mode.on { outline: 3px solid #fff; outline-offset: -1px; }
+.lb-story { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; font-family: var(--font-title); font-weight: 800; font-size: 20px; }

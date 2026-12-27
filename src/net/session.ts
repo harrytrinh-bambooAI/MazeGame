@@ -156,7 +156,9 @@ export class LanSession {
   hero: HeroProfile;
   summary?: SeatSummary;
   /** Bản đồ mình đang chọn (gửi `pick` khi vào phòng / có người vào / đổi). */
-  private myPick: { r: string; lv?: number } | null = null;
+  private myPick: { r: string; lv?: number; m?: 's' | 'f' } | null = null;
+  /** HOTFIX 0.7.8: tiến độ cốt truyện chính của mình (gửi lại khi có người vào / nối lại). */
+  private myStory: number | null = null;
   /** PARTY-NEXT-01: máy này đủ điều kiện vào bản đồ kế chưa (gửi lại khi có người vào / nối lại). */
   private myElig: { r: string; ok: boolean } | null = null;
   /** Host: dựng thông tin ván cho nhóm + vùng; có hàm này thì nhóm chỉ tính bạn đã gửi tóm tắt nhân vật. Trả null = chưa dựng được. */
@@ -231,6 +233,7 @@ export class LanSession {
         if (this.myReady) this.sendApp({ k: 'ready', on: true }, to);
         if (this.myPick) this.sendApp({ k: 'pick', ...this.myPick }, to);
         if (this.myElig) this.sendApp({ k: 'elig', ...this.myElig }, to);
+        if (this.myStory !== null) this.sendApp({ k: 'sp', n: this.myStory }, to);
         // Phòng đang chơi: bạn mới vào chờ ván kế, báo bản đồ của đội (⏳).
         if (m.t === 'join' && r.me === r.host && r.phase === 'started' && r.playRegion) this.sendApp({ k: 'wait', r: r.playRegion }, to);
         if (m.t === 'away' && r.phase === 'started' && r.me === r.host) this.sendApp({ k: 'start', party: r.party, ...(r.startInfo ? { g: r.startInfo } : {}) }, to);
@@ -281,7 +284,7 @@ export class LanSession {
     const r = this.room;
     if (!this.followLeader || r.phase !== 'lobby' || r.me < 0 || r.me === r.host || r.waiting || r.locked) return;
     const lead = r.picks[r.host];
-    if (!lead || (this.myPick?.r === lead.r && this.myPick?.lv === lead.lv)) return;
+    if (!lead || (this.myPick?.r === lead.r && this.myPick?.lv === lead.lv && this.myPick?.m === lead.m)) return;
     this.myPick = { ...lead };
     this.announcePick();
   }
@@ -314,16 +317,24 @@ export class LanSession {
     this.hostTick();
   }
   /** Chọn bản đồ (gửi cho cả phòng, kể cả bạn đang chờ). Đổi bản đồ thì bỏ sẵn sàng. */
-  setPick(r: string, lv?: number) {
+  setPick(r: string, lv?: number, m?: 's' | 'f') {
     // Khách không tự chọn bản đồ (đi theo đội trưởng); đang đếm 3-2-1 thì bản đồ khoá (AC-25-1, 25-6).
     if (this.room.phase === 'lobby' && this.room.me >= 0 && (this.room.count || (this.followLeader && this.room.me !== this.room.host))) return;
-    const changed = !!this.myPick && this.myPick.r !== r;
-    this.myPick = { r, ...(lv === undefined ? {} : { lv }) };
+    const changed = !!this.myPick && (this.myPick.r !== r || (this.myPick.m ?? 'f') !== (m ?? 'f'));
+    this.myPick = { r, ...(lv === undefined ? {} : { lv }), ...(m === undefined ? {} : { m }) };
     this.announcePick();
     if (changed && this.myReady) this.setReady(false);
   }
   get pick(): string | null {
     return this.myPick?.r ?? null;
+  }
+  /** HOTFIX 0.7.8: báo cả phòng tiến độ cốt truyện chính của mình (chỉ gửi khi đổi hoặc phòng chưa biết). */
+  announceStory(n: number) {
+    const cur = this.room.story[this.room.me];
+    if (this.myStory === n && cur === n) return;
+    this.myStory = n;
+    this.dispatch({ type: 'localStory', n });
+    this.sendApp({ k: 'sp', n }, 'all');
   }
   /** PARTY-NEXT-01: báo cả phòng máy mình đủ/không đủ điều kiện vào bản đồ `r` (sau màn thắng). Chỉ gửi khi đổi. */
   announceElig(r: string, ok: boolean) {

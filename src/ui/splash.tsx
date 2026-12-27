@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { SplashArt } from './splashArt';
-import { enterAppMode } from './appShell';
+import { enterAppMode, isIos, isStandalone } from './appShell';
 import { InstallButton } from './shell';
 import { APP_VERSION } from '@/app/version';
 
@@ -23,6 +23,8 @@ export function Splash({ app }: { app: App }) {
   const startBtn = useRef<HTMLButtonElement>(null);
   const backBtn = useRef<HTMLButtonElement>(null);
   const [bye, setBye] = useState(false);
+  // Chỉ app đã cài (không phải iOS) mới tự đóng được; tab web thường / iOS thì trình duyệt chặn → không hiện nút vô tác dụng.
+  const canQuit = useRef(isStandalone() && !isIos()).current;
   const [leaving, setLeaving] = useState(false);
   const reduced = useRef(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 
@@ -53,7 +55,7 @@ export function Splash({ app }: { app: App }) {
     }, reduced.current ? 0 : 380);
   };
   const exit = () => {
-    // Tab thường / PWA thường không cho tự đóng → hiện lời tạm biệt thân thiện, luôn có đường quay lại.
+    // Nếu cửa sổ vẫn còn sau khi đóng → hiện lời tạm biệt, luôn có đường quay lại.
     try {
       window.close();
     } catch {
@@ -100,9 +102,11 @@ export function Splash({ app }: { app: App }) {
         <button class="splash-start" ref={startBtn} data-testid="splash-start" onClick={start} tabIndex={bye ? -1 : 0}>
           Bắt đầu
         </button>
-        <button class="splash-exit" data-testid="splash-exit" onClick={exit} tabIndex={bye ? -1 : 0}>
-          Thoát
-        </button>
+        {canQuit && (
+          <button class="splash-exit" data-testid="splash-exit" onClick={exit} tabIndex={bye ? -1 : 0}>
+            Thoát
+          </button>
+        )}
         {!bye && <InstallButton variant="splash" />}
       </div>
       {bye && (

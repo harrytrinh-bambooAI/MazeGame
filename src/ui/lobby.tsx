@@ -10,6 +10,7 @@ import { createPartyContext } from '@/party/context';
 import { pingLevel, PING_BARS } from '@/party/pingLevel';
 import { baseOf, buildSummary } from '@/party/summary';
 import { regionOf, type Member, type RoomError } from '@/net/room';
+import { partyStoryQuest, stageOf, storyIndex } from '@/domain/story/partyStory';
 import { useKeyboardNav, useStore } from './hooks';
 import { speech } from '@/app/speech';
 import { NetChooser, ModeChip, SwitchButton, KIND_ICON } from './lobbyNet';
@@ -562,23 +563,38 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     if (new URLSearchParams(location.search).has('nocount')) s.setAutoCount(false);
   }, []);
   // Bản đồ của mình: gửi cho cả phòng. Đội trưởng (chủ phòng) chọn; khách tự theo bản đồ của đội trưởng (LanSession bỏ qua pick tự chọn của khách).
+  // HOTFIX 0.7.8: chế độ đội. 📜 Cốt truyện = màn chính tuyến thấp nhất mà mọi bé đang ở (không chọn màn sau đó); 🌀 Tự do = đội trưởng chọn bản đồ như cũ.
+  const [mode, setMode] = useState<'s' | 'f'>('f');
+  const roomNow = s.room;
+  const isLead = roomNow.me < 0 || roomNow.me === roomNow.host;
+  const wantStory = (isLead ? mode : (roomNow.picks[roomNow.host]?.m ?? 'f')) === 's';
+  const storyIdx = char ? storyIndex(app.content, char) : 0;
   useEffect(() => {
-    s.setPick(region);
-  }, [region]);
+    if (s.room.me >= 0) s.announceStory(storyIdx);
+  }, [s.room.me, storyIdx]);
+  const storyVals = roomNow.members.filter((m) => !m.away).map((m) => roomNow.story[m.seat]).filter((n): n is number => n !== undefined);
+  const storyQ = wantStory ? partyStoryQuest(app.content, storyVals.length ? storyVals : [storyIdx]) : null;
+  const storyStage = storyQ ? stageOf(app.content, storyQ) : null;
+  const pickRegion = storyQ ? storyQ.region : region;
+  useEffect(() => {
+    s.setPick(pickRegion, undefined, storyQ ? 's' : 'f');
+  }, [pickRegion, !!storyQ]);
   const leadRegion = s.room.picks[s.room.host]?.r;
   useEffect(() => {
     if (s.room.me >= 0 && s.room.me !== s.room.host && leadRegion) setRegion(leadRegion);
   }, [leadRegion, s.room.me, s.room.host]);
   // Host: dựng thông tin ván cho nhóm (màn + hạt giống + chỗ). Chưa có tóm tắt nhân vật thì không dựng (nhóm cũng chưa tính bạn đó).
-  const hostRef = useRef({ char, sum });
-  hostRef.current = { char, sum };
+  const hostRef = useRef({ char, sum, story: false });
+  hostRef.current = { char, sum, story: !!storyQ };
   useEffect(() => {
     s.setStarter((party, r): StartInfo | null => {
       const { char: c, sum: me } = hostRef.current;
       const members = s.room.members.filter((m) => party.includes(m.seat)).sort((a, b) => a.seat - b.seat);
       if (!c || !me || members.some((m) => !m.sum)) return null;
+      // Cốt truyện: màn = nhiệm vụ chính thấp nhất trong các bé SẼ vào ván (mỗi máy tự nhận thưởng nhiệm vụ khi xong).
+      const sq = hostRef.current.story ? partyStoryQuest(app.content, members.map((m) => s.room.story[m.seat]).filter((n): n is number => n !== undefined)) : null;
       return {
-        level: app.newMazeId(r),
+        level: sq ? app.storyLevelId(sq) : app.newMazeId(r),
         lv: Math.max(1, Math.min(999, c.level)),
         seed: Array.from({ length: 12 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''),
         seats: members.map((m) => baseOf(m.sum!)),
@@ -937,7 +953,16 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
         <div class="lb-bottom">
           {room.waiting ? null : room.me === room.host ? (
             <>
-              {regionOpts.length > 0 && (
+              <span class="lb-modes" role="radiogroup" aria-label="Chế độ chơi cùng nhau" data-testid="lobby-modes">
+                <button data-nav role="radio" aria-checked={mode === 's'} class={`lb-btn icon lb-mode${mode === 's' ? ' on' : ''}`} data-testid="lobby-mode-story" disabled={!!room.count} onClick={() => setMode('s')} aria-label="Cốt truyện" title="Cốt truyện">📜</button>
+                <button data-nav role="radio" aria-checked={mode === 'f'} class={`lb-btn icon lb-mode${mode === 'f' ? ' on' : ''}`} data-testid="lobby-mode-free" disabled={!!room.count} onClick={() => setMode('f')} aria-label="Tự do" title="Tự do">🌀</button>
+              </span>
+              {storyQ && storyStage && (
+                <span class="lb-story" data-testid="lobby-story-target" data-quest={storyQ.id} data-region={storyQ.region} data-no={storyStage.no} data-total={storyStage.total} role="img" aria-label={`Màn ${storyStage.no} trên ${storyStage.total}: ${storyQ.title}`}>
+                  <span class={`lb-fthumb`} style={{ borderColor: app.content.regionById.get(storyQ.region)?.gateColor, ...thumb(storyQ.region) }} /> 📜 {storyStage.no}/{storyStage.total}
+                </span>
+              )}
+              {!storyQ && regionOpts.length > 0 && (
                 <span class="lb-regions" role="radiogroup" aria-label="Chọn bản đồ cho cả đội" data-testid="lobby-regions">
                   {regionOpts.map((r) => (
                     <button data-nav key={r.id} role="radio" aria-checked={region === r.id} class={`lb-btn icon lb-rthumb${region === r.id ? ' on' : ''}`} data-testid={`lobby-region-${r.id}`} style={{ borderColor: r.gateColor, ...thumb(r.id) }} disabled={!!room.count} onClick={() => setRegion(r.id)} aria-label={r.name} title={r.name}>
@@ -952,8 +977,8 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
               </button>
             </>
           ) : (
-            <button data-nav class="lb-btn lb-follow" data-testid="lobby-follow" data-region={leadRegion ?? ''} aria-label={`Theo đội trưởng: ${lead?.name ?? 'chưa chọn bản đồ'}`} onClick={() => nudge('Đội trưởng chọn bản đồ')}>
-              <Icon atlas="icons_ui" frame="crown" size={20} /> ➜ <span class={`lb-fthumb${lead ? '' : ' empty'}`} style={{ borderColor: lead?.gateColor, ...(lead ? thumb(lead.id) : {}) }}>{lead ? '' : '🗺'}</span> <Icon atlas="icons_ui" frame="lock" size={20} />
+            <button data-nav class="lb-btn lb-follow" data-testid="lobby-follow" data-region={leadRegion ?? ''} data-mode={storyQ ? 's' : 'f'} data-stage={storyStage ? `${storyStage.no}/${storyStage.total}` : ''} aria-label={`Theo đội trưởng: ${storyQ ? `Cốt truyện ${storyStage?.no}/${storyStage?.total}` : (lead?.name ?? 'chưa chọn bản đồ')}`} onClick={() => nudge('Đội trưởng chọn bản đồ')}>
+              <Icon atlas="icons_ui" frame="crown" size={20} /> {storyQ ? '📜' : '🌀'} {storyStage && <b data-testid="lobby-follow-stage">{storyStage.no}/{storyStage.total}</b>} ➜ <span class={`lb-fthumb${lead ? '' : ' empty'}`} style={{ borderColor: lead?.gateColor, ...(lead ? thumb(lead.id) : {}) }}>{lead ? '' : '🗺'}</span> <Icon atlas="icons_ui" frame="lock" size={20} />
             </button>
           )}
         </div>

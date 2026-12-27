@@ -370,9 +370,48 @@ export const CombatSchema = z.object({
   bossScale: z
     .record(z.string(), z.object({ hp: z.number().positive().default(1), atk: z.number().positive().default(1), def: z.number().positive().default(1) }))
     .default({}),
-  /** CREEP-X3 (IN-50): quái cơ bản (không boss, không tinh anh) khi ván bật `WorldOptions.creepLive`. hp/atk nhân máu/công; speed nhân tốc chạy và tầm phát hiện; react chia quãng hồi đòn. Vắng = ×1. */
+  /**
+   * CREEP-X3 (IN-50) + BAL-08 (K-251227-190): quái khi ván bật `WorldOptions.creepLive` (chơi thật, một mình và chơi chung; sim/bot/golden không bật). Không đụng boss.
+   * Quái cơ bản: hp/atk nhân máu/công; speed nhân tốc chạy và tầm phát hiện; react chia quãng hồi đòn. Vắng = ×1.
+   * Tinh anh (thay hp/atk của quái cơ bản): eliteHp/eliteAtk nhân lên chỉ số tinh anh sẵn có (Enemy: ×2,2 máu, ×1,45 công). Vắng = ×1.
+   * Sàn theo nhân vật (chênh cấp): minHits = máu quái cơ bản ≥ minHits đòn đánh thường của người mạnh nhất (tinh anh: ×eliteHp) → quái thấp cấp không bị một chém;
+   * minHitPct = một đòn quái ≥ tỉ lệ này của máu tối đa nhân vật (quái thấp cấp không vô hại). 0 = tắt.
+   */
   creepLiveScale: z
-    .object({ hp: z.number().positive().default(1), atk: z.number().positive().default(1), speed: z.number().positive().default(1), react: z.number().positive().default(1) })
+    .object({
+      hp: z.number().positive().default(1),
+      atk: z.number().positive().default(1),
+      speed: z.number().positive().default(1),
+      react: z.number().positive().default(1),
+      eliteHp: z.number().positive().default(1),
+      eliteAtk: z.number().positive().default(1),
+      minHits: z.number().min(0).default(0),
+      minHitPct: z.number().min(0).max(1).default(0),
+    })
+    .prefault({}),
+  /**
+   * Luật người chơi + boss/tinh anh khi ván bật `WorldOptions.creepLive` (BAL-08 / MONSTER-MECHANICS, K-251227-214). Vắng = không đổi.
+   * regenMul: nhân hồi máu nền nghề (Hộ vệ 1%/s → 0,5%/s); regenOtherPct: hồi nền nghề không có (%/s); cả hai CHỈ khi `regenIdleMs` không trúng đòn/đánh trúng.
+   * iframesMs: bất tử sau trúng đòn; gearShieldMax: trần khiên bộ (% máu); bossHp/bossAtk: nhân boss; lethalMs: báo trước tối thiểu đòn chí tử (boss).
+   */
+  liveRules: z
+    .object({
+      regenMul: z.number().min(0).default(1),
+      regenOtherPct: z.number().min(0).default(0),
+      regenIdleMs: z.number().int().min(0).default(0),
+      iframesMs: z.number().int().min(0).optional(),
+      gearShieldMax: z.number().min(0).max(1).default(1),
+      bossHp: z.number().positive().default(1),
+      bossAtk: z.number().positive().default(1),
+      lethalMs: z.number().int().min(0).default(0),
+      bossPhaseMs: z.number().int().min(0).default(0),
+      potionCdMs: z.number().int().min(0).default(0),
+      eliteLethalMs: z.number().int().min(0).default(0),
+      eliteLethalCdMs: z.number().int().min(0).default(0),
+      eliteLethalRadius: z.number().positive().default(120),
+      eliteShieldMs: z.number().int().min(0).default(0),
+      eliteShieldAt: z.array(z.number().min(0).max(1)).default([]),
+    })
     .prefault({}),
   /** Cân bằng theo số người (khóa "1" "2" "3"). */
   partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),

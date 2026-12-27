@@ -385,14 +385,14 @@ export class MazeScene extends Phaser.Scene {
         petId: char.petId,
         // Nghề + chiêu mốc mới (cờ classKit); ván chơi chung bật cùng cờ ở nhánh party (kit từng chỗ đi theo SeatSummary.kit).
         classKit: CLASS_KIT_LIVE,
-        creepLive: true, // CREEP-X3 (IN-50): chơi thật một mình; chơi chung giữ ×1 (chưa đổi giao thức)
+        creepLive: true, // CREEP-X3 (IN-50) + BAL-08: chơi thật một mình; chơi chung bật cùng cờ ở nhánh party
         heroKit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level) : null,
       });
     }
     const start = party.info.start;
     const seats = start.seats.map((b, i) => (party.isHost && party.sums[i] ? seatFromSummary(party.sums[i]!) : seatFromBase(b)));
     // foeRespawn: ván chơi chung (PARTY-MAP-01, US-PARTY-24); chơi một mình / golden không truyền cờ → giữ nguyên.
-    const w = new World(level, content, { seed: start.seed, party: seats, foeRespawn: true, classKit: CLASS_KIT_LIVE });
+    const w = new World(level, content, { seed: start.seed, party: seats, foeRespawn: true, classKit: CLASS_KIT_LIVE, creepLive: true }); // BAL-08: chơi chung cũng quái live (máu theo số người đã chia sẵn trong partyScale)
     if (party.host) party.host.attach(w);
     else party.client!.attach(w);
     this.unsubs.push(
@@ -854,14 +854,18 @@ export class MazeScene extends Phaser.Scene {
       case 'telegraph':
         if (ev.uid >= 0) app.tutorial('telegraph');
         else if (!this.world.boss && this.world.level.spawns.some((sp) => sp.kind === 'hazard')) app.tutorial('hazard');
-        fx.telegraph(ev.shape, now, ev.durationMs);
+        fx.telegraph(ev.shape, now, ev.durationMs, !!ev.lethal);
         break;
       case 'projectileGone':
         fx.burst(ev.x, ev.y, 0x9bff3c, 5);
         break;
       case 'heroHurt':
         fx.number(ev.x, ev.y, `-${ev.damage}`, '#FF4D4D');
-        if (mine) this.shake(120, 0.004);
+        if (ev.lethal) {
+          fx.lethalHurt(ev.x, ev.y);
+          if (mine && !app.store.get().settings.reduceMotion) this.cameras.main.flash(250, 255, 40, 40);
+        }
+        if (mine) this.shake(ev.lethal ? 240 : 120, ev.lethal ? 0.01 : 0.004);
         (this.heroViews[seat ?? this.mySeat] ?? this.heroView).flash(now, 70);
         if (mine) {
           haptic(app.store.get().settings, [30, 30, 40]);
@@ -1390,10 +1394,22 @@ export class MazeScene extends Phaser.Scene {
     }
   }
 
+  /** Bình máu hồi chiêu chung (liveRules.potionCdMs): giờ trong game được uống lại. */
+  private potionReadyAt = 0;
+
+  /** Phần hồi chiêu bình máu còn lại 0..1 (cho vòng hồi chiêu trên nút). */
+  potionCdFrac(): number {
+    return Math.max(0, Math.min(1, (this.potionReadyAt - this.world.time) / Math.max(1, this.app.content.combat.liveRules.potionCdMs)));
+  }
+
   private async drinkPotionNow() {
     const h = this.world.hero;
     if (h.hp >= h.maxHp) {
       this.app.toast('Máu đang đầy.', 'info');
+      return;
+    }
+    if (this.world.time < this.potionReadyAt) {
+      this.app.toast(`Bình máu hồi chiêu ${Math.ceil((this.potionReadyAt - this.world.time) / 1000)} giây.`, 'info');
       return;
     }
     const r = await this.app.cmd<{ effect: { type: string; amount: number }; left: number }>('inventory.useConsumable', { consumableId: 'hp_potion' });
@@ -1405,6 +1421,7 @@ export class MazeScene extends Phaser.Scene {
       this.app.toast(`Bình hồi phục: còn ${r.left}.`, 'info');
       return;
     }
+    this.potionReadyAt = this.world.time + this.app.content.combat.liveRules.potionCdMs;
     const heal = Math.round(h.maxHp * r.effect.amount);
     h.hp = Math.min(h.maxHp, h.hp + heal);
     this.fx.number(h.pos.x, h.pos.y, `+${heal}`, '#3FE07F', true);

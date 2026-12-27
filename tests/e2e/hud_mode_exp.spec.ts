@@ -26,7 +26,7 @@ async function boot(page: Page, v: { w: number; h: number }, levelId: string, se
   await page.getByTestId('register-name').click();
   await page.keyboard.type('Kem');
   await page.getByTestId('start').click();
-  await page.waitForFunction(() => !!window.__mca);
+  await page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 30_000 }); // chờ màn khởi đầu xong, tránh nó nạp đè màn làng
   expect(await page.evaluate(([id, seed]) => window.__mca!.load(id, 'guardian', seed), [levelId, seed])).toBe(true);
   await page.waitForFunction(() => !!(window.__mca!.hud() as unknown as { powerText?: { text: string } } | null)?.powerText?.text);
   await page.waitForTimeout(700);
@@ -136,6 +136,101 @@ for (const v of SIZES) {
       expect(d.scroll[0]).toBeLessThanOrEqual(d.scroll[1]);
       await page.screenshot({ path: `${OUT}/after-${kind === 'village' ? 'village' : 'maze'}-${v.w}x${v.h}.png`, clip: { x: 0, y: 0, width: Math.min(v.w, 520), height: Math.min(v.h, 230) } });
       console.log(kind, v.w, JSON.stringify({ mode: d.mode?.text ?? "", power: d.power.text, exp: d.exp.text, level: d.level.text }));
+    });
+  }
+}
+
+// K-251227-185: chip ⚡ không bao giờ trống, kể cả sau khi HUD dựng lại (đổi cỡ), có/không cảm ứng.
+for (const v of SIZES) {
+  for (const touch of [false, true]) {
+    test(`⚡ chiến lực luôn có số sau dựng lại · ${touch ? 'cảm ứng' : 'chuột'} @${v.w}x${v.h}`, async ({ browser }) => {
+      const ctx = await browser.newContext({ baseURL: `http://localhost:${process.env['PW_PORT'] ?? 5199}`, viewport: { width: v.w, height: v.h }, hasTouch: touch, isMobile: touch });
+      const page = await ctx.newPage();
+      await boot(page, v, 'gen:forest:hud76', 'hud76');
+      const read = () => page.evaluate(() => (window.__mca!.hud() as unknown as { powerText: { text: string } }).powerText.text);
+      const first = await read();
+      expect(first).toMatch(/^⚡ \d/);
+      for (let i = 0; i < 2; i++) {
+        await page.setViewportSize({ width: v.w + 7 + i * 5, height: v.h + 3 });
+        await page.waitForTimeout(500);
+        expect(await read(), 'sau dựng lại HUD').toBe(first);
+      }
+      await ctx.close();
+    });
+  }
+}
+
+// K-251227-185: đổi đồ làm lực chiến đổi → số đếm, xanh khi tăng / đỏ khi giảm, xong về vàng, số khớp.
+for (const v of [SIZES[0]!, SIZES[2]!]) {
+  test(`⚡ số nhảy xanh/đỏ rồi về vàng @${v.w}x${v.h}`, async ({ page }) => {
+    await boot(page, v, 'gen:forest:hud76', 'hud76');
+    const app = <T,>(body: string) => page.evaluate(`(async () => { const app = window.__mca.app; ${body} })()`) as Promise<T>;
+    const info = () => page.evaluate(() => { const h = window.__mca!.hud() as unknown as { powerText: { text: string; style: { color: string } }; powerVal: number }; return { text: h.powerText.text, color: h.powerText.style.color.toUpperCase(), val: h.powerVal }; });
+    for (const k of ['a', 'b']) await app(`await app.service.dispatch({ type: 'reward.claim', charId: app.store.get().charId, requestId: 'p${k}', source: { kind: 'boss', key: 'run:p${k}', bossId: 'moss_bear', regionId: 'forest', level: 1 } });`);
+    await page.waitForTimeout(2500);
+    const base = await info();
+    // Tháo hết đồ → giảm.
+    await app("const id = app.store.get().charId; for (const s of Object.keys(app.service.view(id).character.equipment)) await app.service.dispatch({ type: 'item.unequip', charId: id, requestId: 'ps-' + s, slot: s });");
+    const down = await (await page.waitForFunction(() => {
+      const h = window.__mca!.hud() as unknown as { powerText: { text: string; style: { color: string } }; powerVal: number };
+      const color = h.powerText.style.color.toUpperCase();
+      return color !== '#FFD23F' ? { text: h.powerText.text, color, val: h.powerVal } : null; // chụp ngay lúc đang đếm
+    }, null, { timeout: 5000, polling: 'raf' })).jsonValue() as { text: string; color: string; val: number };
+    await page.waitForFunction(() => (window.__mca!.hud() as unknown as { powerText: { style: { color: string } } }).powerText.style.color.toUpperCase() === '#FFD23F', null, { timeout: 8000 });
+    const downEnd = await info();
+    // Mặc lại → tăng.
+    await app("const id = app.store.get().charId; const v = app.service.view(id); for (const i of v.items.values()) if (i.state === 'OWNED') await app.service.dispatch({ type: 'item.equip', charId: id, requestId: 'pe-' + i.id, itemId: i.id });");
+    const up = await (await page.waitForFunction(() => {
+      const h = window.__mca!.hud() as unknown as { powerText: { text: string; style: { color: string } }; powerVal: number };
+      const color = h.powerText.style.color.toUpperCase();
+      return color !== '#FFD23F' ? { text: h.powerText.text, color, val: h.powerVal } : null; // chụp ngay lúc đang đếm
+    }, null, { timeout: 5000, polling: 'raf' })).jsonValue() as { text: string; color: string; val: number };
+    await page.waitForFunction(() => (window.__mca!.hud() as unknown as { powerText: { style: { color: string } } }).powerText.style.color.toUpperCase() === '#FFD23F', null, { timeout: 8000 });
+    const upEnd = await info();
+    console.log(v.w, JSON.stringify({ base, down, downEnd, up, upEnd }));
+    expect(downEnd.val, 'đã giảm').toBeLessThan(base.val);
+    expect(down.color, 'giảm: đỏ').toBe('#FF5A5A');
+    expect(downEnd.color, 'về vàng').toBe('#FFD23F');
+    expect(downEnd.text).toBe(`⚡ ${downEnd.val.toLocaleString('vi-VN')}`);
+    expect(upEnd.val, 'đã tăng').toBeGreaterThan(downEnd.val);
+    expect(up.color, 'tăng: xanh').toBe('#3DDC84');
+    expect(upEnd.color).toBe('#FFD23F');
+    expect(upEnd.text).toBe(`⚡ ${upEnd.val.toLocaleString('vi-VN')}`);
+    await page.screenshot({ path: `${OUT}/power-final-${v.w}x${v.h}.png`, clip: { x: 0, y: 0, width: Math.min(v.w, 520), height: Math.min(v.h, 230) } });
+  });
+}
+
+// K-251227-185: chạm / bấm chân dung → mở Balo (màn nhân vật); cảm ứng ≥ 44 px, không chặn nút khác.
+for (const [v, touch] of [[SIZES[0]!, true], [SIZES[2]!, false]] as const) {
+  for (const kind of ['gen:forest:hud76', 'village'] as const) {
+    test(`Chân dung mở Balo · ${touch ? 'cảm ứng' : 'chuột'} · ${kind === 'village' ? 'làng' : 'mê cung'} @${v.w}x${v.h}`, async ({ browser }) => {
+      const ctx = await browser.newContext({ baseURL: `http://localhost:${process.env['PW_PORT'] ?? 5199}`, viewport: { width: v.w, height: v.h }, hasTouch: touch, isMobile: touch });
+      const page = await ctx.newPage();
+      await boot(page, v, kind, 'hud76');
+      const st = () => page.evaluate(() => window.__mca!.app.store.get().screen);
+      expect(await st()).toBe('playing');
+      if (touch) {
+        const el = page.getByTestId('touch-status');
+        const bb = (await el.boundingBox())!;
+        expect(bb.width).toBeGreaterThanOrEqual(44);
+        expect(bb.height).toBeGreaterThanOrEqual(44);
+        await el.tap();
+      } else {
+        // Bấm giữa vòng chân dung (toạ độ HUD 66,60 → CSS qua getBounds của powerChip/Lv).
+        const p = await page.evaluate(() => {
+          const h = window.__mca!.hud() as unknown as { lvChip: { getBounds(): { x: number; y: number; width: number; height: number } }; cameras: { main: { zoom: number } } };
+          const r = h.lvChip.getBounds();
+          const cv = document.querySelector('canvas')!.getBoundingClientRect();
+          const k = cv.width / (window.__mca!.hud() as unknown as { W: number }).W / (h.cameras.main.zoom || 1);
+          void k;
+          return { cx: r.x + r.width / 2, cy: r.y + r.height / 2, cvx: cv.x, cvy: cv.y, cw: cv.width, hudW: (window.__mca!.hud() as unknown as { W: number }).W };
+        });
+        const sc = p.cw / p.hudW;
+        await page.mouse.click(p.cvx + p.cx * sc, p.cvy + (p.cy - 30) * sc); // phần vòng chân dung, trên nhãn Lv
+      }
+      await page.waitForFunction(() => window.__mca!.app.store.get().screen === 'bag', null, { timeout: 5000 });
+      expect(await st()).toBe('bag');
+      await ctx.close();
     });
   }
 }

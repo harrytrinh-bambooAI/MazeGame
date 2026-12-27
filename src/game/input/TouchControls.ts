@@ -721,6 +721,16 @@ export class TouchControls {
     this.helpEl.classList.toggle('cooling', deg > 0);
   }
 
+  /** Vòng hồi chiêu bình máu (0..1 phần còn lại), cùng kiểu vòng nút Giúp. */
+  setPotionCd(cd: number) {
+    const deg = Math.round(Math.max(0, Math.min(1, cd)) * 360);
+    if (deg === this.potionDeg) return;
+    this.potionDeg = deg;
+    this.potionEl.style.setProperty('--cd', `${deg}deg`);
+    this.potionEl.classList.toggle('cooling', deg > 0);
+  }
+  private potionDeg = 0;
+
   /** Số bình máu còn (−1 = không rõ). Hết bình → nút mờ. */
   setPotionCount(n: number) {
     if (n === this.potionCount) return;

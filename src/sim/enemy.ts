@@ -2,9 +2,26 @@
 // + (nếu cần cơ chế mới) một hành vi đăng ký ở đây.
 import type { EnemyDef } from '@/content';
 import { enemyStats } from '@/domain/combat/enemyStats';
+import { mitigate } from '@/domain/character/stats';
 import { TILE, type Vec } from './grid';
 import type { Facing4, TelegraphShape } from './types';
 import type { World } from './world';
+
+/** Hệ số quái CREEP-X3 + BAL-08 (combat.creepLiveScale) kèm thông số nhân vật để tính sàn chênh cấp (World điền lúc dựng). */
+export interface CreepScale {
+  hp: number;
+  atk: number;
+  speed: number;
+  react: number;
+  eliteHp: number;
+  eliteAtk: number;
+  minHits: number;
+  minHitPct: number;
+  /** Một đòn đánh thường của người mạnh nhất (trước giáp quái). */
+  heroHit?: number;
+  heroHp?: number;
+  heroDef?: number;
+}
 
 export type EnemyState = 'idle' | 'chase' | 'telegraph' | 'attack' | 'recover' | 'hurt' | 'dead' | 'return' | 'transform';
 
@@ -58,6 +75,11 @@ export class Enemy {
   /** CREEP-X3: nhân tốc chạy và tầm phát hiện (1 = như cũ). */
   speedMul = 1;
   sightMul = 1;
+  /** creepLive tinh anh: khiên tạm (bất tử có báo hiệu) và Đòn Đỏ chí tử (vòng đỏ). */
+  invulUntil = 0;
+  shieldsDone = 0;
+  lethalAt = 0;
+  nextLethalAt = 0;
 
   constructor(
     readonly uid: number,
@@ -98,17 +120,23 @@ export class Enemy {
   }
 
   /** Áp bảng `partyScale` lúc dựng (HP, sát thương, nhịp đánh); nhân 1 = không đổi gì (n = 1). */
-  applyParty(row: { enemyHpMul: number; enemyDamageMul: number; enemyCooldownMul: number }, creep?: { hp: number; atk: number; speed: number; react: number } | null) {
+  applyParty(row: { enemyHpMul: number; enemyDamageMul: number; enemyCooldownMul: number }, creep?: CreepScale | null) {
+    // Cờ creepLive (BAL-08): hệ số + sàn theo nhân vật TRƯỚC bảng theo số người, để đội nhiều người vẫn chia đều thời gian hạ quái.
+    if (creep) {
+      const e = this.elite;
+      this.hp = this.maxHp = Math.round(this.maxHp * (e ? creep.eliteHp : creep.hp));
+      this.atk = Math.round(this.atk * (e ? creep.eliteAtk : creep.atk));
+      if (creep.heroHit && creep.minHits > 0) this.hp = this.maxHp = Math.max(this.maxHp, Math.round(creep.minHits * (e ? creep.eliteHp : 1) * mitigate(creep.heroHit, this.defense)));
+      if (creep.heroHp && creep.minHitPct > 0) this.atk = Math.max(this.atk, Math.ceil((creep.minHitPct * creep.heroHp * (50 + (creep.heroDef ?? 0))) / 50));
+      if (!e) {
+        this.speedMul = creep.speed;
+        this.sightMul = creep.speed;
+      }
+    }
     if (row.enemyHpMul !== 1) this.hp = this.maxHp = Math.round(this.maxHp * row.enemyHpMul);
     if (row.enemyDamageMul !== 1) this.atk = Math.round(this.atk * row.enemyDamageMul);
     this.cdScale = row.enemyCooldownMul;
-    if (creep && !this.elite) {
-      this.hp = this.maxHp = Math.round(this.maxHp * creep.hp);
-      this.atk = Math.round(this.atk * creep.atk);
-      this.speedMul = creep.speed;
-      this.sightMul = creep.speed;
-      this.cdScale /= creep.react;
-    }
+    if (creep && !this.elite) this.cdScale /= creep.react;
   }
 
   setState(s: EnemyState, now: number, durationMs = 0) {
