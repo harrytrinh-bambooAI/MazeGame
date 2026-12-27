@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.7.11] · 2026-12-27
 - Bình máu hồi chiêu 25 giây (trước 30 giây), tính theo giờ thật nên máy giật cũng không chờ quá 30 giây; vòng hồi chiêu trên nút khớp (K-251227-236).
 
 - 💥 Boss đánh đau thật: một chiêu mất 20% máu (Vừa 25%, Khó 30%), đòn nặng 💨 35–45%, đòn thường 6–10%; đòn thường của boss luôn mạnh hơn quái mạnh nhất cùng vùng, quái tinh anh đau hơn quái thường; khiên vẫn đỡ bớt, đòn ‼️ vẫn phải né (Charlie, K-251227-233)
