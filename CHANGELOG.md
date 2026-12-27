@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🧪 Kiểm chơi chung 2 máy qua relay thật cho Cẩm nang (số quái đội) và chế độ Cốt truyện (thêm cỡ 932×430; bé dưới cấp nhận vẫn vào được màn nhưng nhiệm vụ chỉ ghi cho bé đủ cấp) (Mason, K-251227-206)
 - ❓📖 Cẩm nang đi map: trong menu Tạm dừng bấm ❓📖 để xem Map (màn, cấp quái, số quái/tinh anh/boss, mục tiêu, ngày/đêm) và Quái (hình, vai, cấp, máu, công, thủ, tốc, ⚡, chiêu, chiến lược) với số THẬT trong ván, chơi chung hiện số đã nhân theo đội; mở thì ván dừng (Mason, K-251227-191)
 - 🐢🚶🐇 Cẩm nang: tốc quái hiện chữ Chậm / Vừa / Nhanh (kèm số nhỏ) thay vì số px/s; câu chiến lược ngắn gọn dễ hiểu hơn (Mia), mỗi boss có câu riêng (Mason, K-251227-191)
 - 🏡 Ở làng không còn hiện nhầm dấu "🌀 Mê cung tự do" còn sót từ ván trước trên khung Mục tiêu.

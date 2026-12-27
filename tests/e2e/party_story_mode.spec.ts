@@ -11,6 +11,7 @@ import { skipTutorials, waitForMaze } from './helpers';
 mkdirSync('test-results-partystory', { recursive: true });
 const SIZES = [
   { w: 667, h: 375, touch: true },
+  { w: 932, h: 430, touch: true },
   { w: 1920, h: 1080, touch: false },
 ] as const;
 const MAIN = ['MQ01-01', 'MQ01-02', 'MQ01-03', 'MQ01-04', 'MQ02-01', 'MQ02-02', 'MQ02-03'];
@@ -23,7 +24,7 @@ for (const { w, h, touch } of SIZES) {
     const hit = (l: Locator) => (touch ? l.tap() : l.click());
 
     /** 3 bé vào cùng phòng, dừng ở sảnh. `done` = số nhiệm vụ chính mỗi bé đã xong (1 → đang ở 2/8, 4 → 5/8, 6 → 7/8). */
-    async function lobby(browser: Browser, names: string[], done: number[]) {
+    async function lobby(browser: Browser, names: string[], done: number[], lvls: number[] = []) {
       const players = [] as { ctx: Awaited<ReturnType<Browser['newContext']>>; page: Page }[];
       for (const [i, name] of names.entries()) {
         const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch });
@@ -34,7 +35,7 @@ for (const { w, h, touch } of SIZES) {
         await page.keyboard.press('Enter');
         await waitForMaze(page);
         const xong = MAIN.slice(0, done[i]!).map((id) => `await app.runCheat('xong ${id}');`).join(' ');
-        await page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('movung'); await app.runCheat('level 12'); ${xong} })()`);
+        await page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('movung'); await app.runCheat('level ${lvls[i] ?? 12}'); ${xong} })()`);
         await page.goto('/?res=1&lobby');
         await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
         await expect(async () => {
@@ -138,6 +139,28 @@ for (const { w, h, touch } of SIZES) {
       for (const p of ps) expect(await level(p.page)).toMatch(/^gen:crystal_mine:/);
       for (const p of ps) expect(await level(p.page)).not.toContain('|s=');
       expect(await flags(A.page)).toEqual(MAIN.slice(0, 1).map((i) => `story:${i}`)); // tự do không cộng tiến độ
+      await closeAll(ps);
+      await relay.close();
+    });
+
+    // K-251227-206 · TẠM (chốt Jarvis 27/12): bé dưới cấp nhận (minLevel) của màn cốt truyện đội KHÔNG bị chặn — cho phép, giúp nhau.
+    test('bé dưới minLevel vẫn vào màn cốt truyện của đội (không chặn), nhưng nhiệm vụ chỉ ghi cho bé đủ cấp', async ({ browser }) => {
+      test.setTimeout(300_000);
+      const relay = await startRelayServer({ port: RELAY_PORT, host: '127.0.0.1', allowedOrigins: ['*'], lockMs: 20_000 });
+      const ps = await lobby(browser, ['Bo', 'Sua'], [1, 1], [12, 1]);
+      const [A, B] = ps as [(typeof ps)[0], (typeof ps)[0]];
+      const need = await A.page.evaluate(() => window.__mca!.app.content.storyById.get('MQ01-02')!.minLevel);
+      expect(await B.page.evaluate(() => window.__mca!.app.store.get().characters[0]!.level)).toBeLessThan(need);
+      await hit(A.page.getByTestId('lobby-mode-story'));
+      await expect(A.page.getByTestId('lobby-story-target')).toHaveAttribute('data-quest', 'MQ01-02', { timeout: 15_000 });
+      await hit(A.page.getByTestId('lobby-start'));
+      for (const p of ps) await p.page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 60_000 });
+      for (const p of ps) expect(await level(p.page)).toMatch(/\|s=MQ01-02$/);
+      await A.page.evaluate(`(() => { const w = window.__mca.maze().world; for (const q of w.quests.filter((x) => x.storyId === 'MQ01-02')) { q.progress = q.target; w.afterQuestChange(q, q.revealed, 0); } })()`);
+      // Ghi nhận thật: bé đủ cấp được ghi; bé dưới cấp nhận bị khoá bởi luật claim (rewardCommands: storyStatus need_level → LOCKED), tiến độ giữ ở màn này tới khi đủ cấp.
+      await expect.poll(() => flags(A.page), { timeout: 20_000 }).toContain('story:MQ01-02');
+      await B.page.waitForTimeout(3000);
+      expect(await flags(B.page)).not.toContain('story:MQ01-02');
       await closeAll(ps);
       await relay.close();
     });
