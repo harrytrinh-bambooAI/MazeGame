@@ -8,6 +8,8 @@ test('STORY · nhận MQ01-01 từ bảng nhiệm vụ → thoại → bot hoàn
   await newGameByKeyboard(page, 'Story');
   await page.evaluate(async () => {
     const app = window.__mca!.app;
+    // Chờ ván mở đầu (Lối Vào) được lưu dở (lưu bất đồng bộ) — nếu vào làng trước thì chưa có chỗ dở và thẻ chính là "story", không phải "resume".
+    for (let i = 0; i < 100 && !app.activeMaze(app.store.get().charId!); i++) await new Promise((r) => setTimeout(r, 100));
     await app.enterVillage(app.store.get().charId!);
   });
   await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'village');
