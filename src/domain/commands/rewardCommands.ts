@@ -23,7 +23,7 @@ import { fail, type BaseCommand, type CommandHandler } from './types';
 
 export type RewardSource =
   /** elite: quái tinh anh do nhiệm vụ "Săn thủ lĩnh" đặt (thưởng & loot bậc tinh anh). */
-  | { kind: 'enemy'; key: string; enemyId: string; level: number; elite?: boolean; /** Quái hồi (`:r<k>`, PARTY-MAP-01): chỉ nhận tỉ lệ này (0..1) của EXP/vàng. */ rewardPct?: number; /** Quái hồi: không rơi đồ/rương, không đếm Sổ Quái/nhiệm vụ. */ noLoot?: boolean }
+  | { kind: 'enemy'; key: string; enemyId: string; level: number; elite?: boolean; /** Mức ⭐ của tinh anh (bảng rơi mới `lootLive`; thiếu = Dễ). */ difficulty?: QuestDifficulty; /** Quái hồi (`:r<k>`, PARTY-MAP-01): chỉ nhận tỉ lệ này (0..1) của EXP/vàng. */ rewardPct?: number; /** Quái hồi: không rơi đồ/rương, không đếm Sổ Quái/nhiệm vụ. */ noLoot?: boolean }
   /** Hoàn thành nhiệm vụ phụ trong mê cung (Input 11.3): thưởng theo mẫu × độ khó; rương nhiệm vụ = bảng kho báu. */
   | { kind: 'quest'; key: string; templateId: string; difficulty: QuestDifficulty; regionId: string; level: number }
   /** tier 'treasure' = rương nhiệm vụ/kho báu lớn (bảng 13.2). */
@@ -77,6 +77,8 @@ export interface RewardResult {
   pendingRegion?: string;
   /** EXP-CAP-01: cấp bé cao hơn quái / cận trên vùng → EXP chỉ còn +1 (UI hiện toast "EXP +1 🔼👑"). */
   expCapped?: 'enemy' | 'region';
+  /** Bảo đảm Huyền thoại (boss, cờ `lootLive` bật): FE vẽ dải `need` chấm, sáng `count` chấm; `guaranteed` = lần này nhận món bảo đảm. */
+  pity?: { count: number; need: number; guaranteed: boolean };
 }
 
 /** EXP-CAP-01: mức EXP khi bé cấp cao hơn nguồn thưởng. */
@@ -117,6 +119,8 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
   const questEquip: ItemSpec[] = [];
   let pendingRegion: string | undefined;
   let expCapped: 'enemy' | 'region' | undefined;
+  /** Bảng rơi mới (cờ `lootLive`): ngữ cảnh truyền cho rollLoot. */
+  let liveCtx: { difficulty?: string; first?: boolean; pityCount?: number; weaponType?: string | null } | undefined;
   const heroLevel = view.character.level;
   const stacks: Record<string, number> = {};
   if (src.kind === 'enemy') {
@@ -138,6 +142,7 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
       gold = Math.round(gold * pct);
     }
     if (src.noLoot) lootKind = null;
+    liveCtx = { difficulty: src.difficulty };
     // EXP-CAP-01: bé cấp CAO HƠN cấp quái → hạ quái chỉ +1 EXP (xét theo từng bé; không đụng sim).
     if (heroLevel > level && exp > EXP_CAPPED) {
       exp = EXP_CAPPED;
@@ -200,6 +205,14 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
       stacks[matKey(mats.badge.id)] = b.badges;
       if (matRng.chance(b.coreChance)) stacks[matKey(mats.core.id)] = 1;
     }
+    // Bảng rơi mới: "lần đầu" = chưa có cờ boss trước lần nhận này; loại vũ khí đang cầm cho món bảo đảm.
+    const wItem = view.character.equipment.weapon ? view.items.get(view.character.equipment.weapon) : undefined;
+    liveCtx = {
+      difficulty: src.difficulty,
+      first: !view.character.flags[bossFlag(src.bossId)],
+      pityCount: view.character.bossPity ?? 0,
+      weaponType: (wItem && content.itemTemplates.get(wItem.templateId)?.weaponType) ?? null,
+    };
     cs.setFlags([bossFlag(src.bossId)]);
     // Lượt "chọn 1 trong 3" đang chờ (lưu cùng giao dịch) — đóng app trước khi chọn vẫn còn lượt.
     const offer = bossOfferKey(view.character.id, src.bossId);
@@ -274,9 +287,13 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
   }
 
   // Đồ rơi: tự nhặt ngay (ghi thẳng vào balo) — hiệu ứng bay về chỉ là hình (LOOT-01).
-  const loot = lootKind ? rollLoot(content, ctx.rng.fork('loot'), { kind: lootKind, level, classId: view.character.classId }) : { equipment: [], stacks: {} as Record<string, number> };
+  const loot = lootKind ? rollLoot(content, ctx.rng.fork('loot'), { kind: lootKind, level, classId: view.character.classId, live: liveCtx }) : { equipment: [], stacks: {} as Record<string, number> };
   // Boss: món bảo đảm có `regionSetChance` là món bộ vùng (B10), giữ độ hiếm đã quay.
-  if (src.kind === 'boss' && loot.equipment[0]) {
+  if (loot.pity) {
+    cs.patchCharacter({ bossPity: loot.pity.count });
+    cs.emit({ type: 'boss.pity', count: loot.pity.count, need: loot.pity.need, guaranteed: loot.pity.guaranteed });
+  }
+  if (src.kind === 'boss' && loot.equipment[0] && !loot.pity?.guaranteed) {
     const setRng = ctx.rng.fork('boss-set');
     if (setRng.chance(content.loot.boss.regionSetChance)) {
       const piece = rollRegionSetPiece(content, setRng, { regionId: src.regionId, level, rarity: loot.equipment[0].rarity, classId: view.character.classId });
@@ -331,5 +348,6 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     summary,
     pendingRegion,
     ...(expCapped ? { expCapped } : {}),
+    ...(loot.pity ? { pity: loot.pity } : {}),
   });
 };

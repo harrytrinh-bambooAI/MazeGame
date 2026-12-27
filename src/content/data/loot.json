@@ -7,6 +7,25 @@
     "chest": { "equipChance": 0.5, "rarityWeights": { "common": 60, "uncommon": 30, "rare": 9, "legendary": 0.9, "mythic": 0.1 }, "consumableChance": 0.5 },
     "treasure": { "equipChance": 1, "rarityWeights": { "common": 0, "uncommon": 35, "rare": 45, "legendary": 18, "mythic": 2 }, "consumableChance": 0.6 }
   },
+  "lootLive": false,
+  "live": {
+    "elite": {
+      "medium": { "min": 1, "bonusChance": 0.3, "w": { "common": 35, "uncommon": 40, "rare": 22, "legendary": 2.8, "mythic": 0.2 } },
+      "hard": { "min": 1, "bonusChance": 0.4, "w": { "common": 25, "uncommon": 40, "rare": 30, "legendary": 4.8, "mythic": 0.2 } },
+      "very_hard": { "min": 1, "bonusChance": 0.5, "w": { "common": 15, "uncommon": 40, "rare": 38, "legendary": 6.8, "mythic": 0.2 } }
+    },
+    "bossFirst": {
+      "medium": { "min": 2, "bonusChance": 0.5, "first": { "rare": 86, "legendary": 12, "mythic": 2 }, "w": { "uncommon": 45, "rare": 45, "legendary": 9.5, "mythic": 0.5 } },
+      "hard": { "min": 2, "bonusChance": 0.6, "first": { "rare": 78, "legendary": 20, "mythic": 2 }, "w": { "uncommon": 38, "rare": 48, "legendary": 13, "mythic": 1 } },
+      "very_hard": { "min": 2, "bonusChance": 0.75, "first": { "rare": 70, "legendary": 28, "mythic": 2 }, "w": { "uncommon": 30, "rare": 52, "legendary": 16.5, "mythic": 1.5 } }
+    },
+    "bossRepeat": {
+      "medium": { "min": 1, "bonusChance": 0.5, "w": { "uncommon": 45, "rare": 45, "legendary": 9.5, "mythic": 0.5 } },
+      "hard": { "min": 1, "bonusChance": 0.6, "w": { "uncommon": 38, "rare": 48, "legendary": 13, "mythic": 1 } },
+      "very_hard": { "min": 1, "bonusChance": 0.7, "w": { "uncommon": 30, "rare": 52, "legendary": 16.5, "mythic": 1.5 } }
+    },
+    "pity": { "medium": 5, "hard": 4, "very_hard": 3 }
+  },
   "classBias": 0.7,
   "consumableDrops": [
     { "id": "hp_potion", "weight": 50 },

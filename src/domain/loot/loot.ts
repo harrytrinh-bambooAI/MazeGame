@@ -6,7 +6,7 @@ import { useKey } from '../inventory/keys';
 import { pickTemplate, rollItemSpec, usableByClass, type ItemSpec } from '../items/items';
 
 /** Chọn độ hiếm theo bảng trọng số (thứ tự tier). */
-export function rollRarity(content: Content, rng: Rng, weights: RarityWeights): RarityId {
+export function rollRarity(content: Content, rng: Rng, weights: Partial<RarityWeights>): RarityId {
   const ids = content.rarities.map((r) => r.id);
   return ids[rng.weightedIndex(ids.map((id) => weights[id] ?? 0))]!;
 }
@@ -30,15 +30,52 @@ export interface LootRoll {
   equipment: ItemSpec[];
   /** key vật phẩm đếm → số lượng. */
   stacks: Record<string, number>;
+  /** Bảo đảm Huyền thoại (chỉ boss, cờ `lootLive` bật): bộ đếm SAU lần hạ này, ngưỡng N, có phải món bảo đảm không. */
+  pity?: { count: number; need: number; guaranteed: boolean };
 }
 
-export function rollLoot(content: Content, rng: Rng, input: { kind: LootSourceKind; level: number; classId: ClassId }): LootRoll {
+/** Ngữ cảnh bảng mới (cờ `lootLive`): mức ⭐ (id QuestDifficulty), boss lần đầu, bộ đếm bảo đảm hiện có, loại vũ khí đang cầm. */
+export interface LiveLootInput {
+  difficulty?: string;
+  first?: boolean;
+  pityCount?: number;
+  weaponType?: string | null;
+}
+
+const isTop = (r: RarityId) => r === 'legendary' || r === 'mythic';
+
+export function rollLoot(
+  content: Content,
+  rng: Rng,
+  input: { kind: LootSourceKind; level: number; classId: ClassId; live?: LiveLootInput },
+): LootRoll {
   const src = content.loot.sources[input.kind];
   const eqRng = rng.fork('equip');
   const useRng = rng.fork('consumable');
   const out: LootRoll = { equipment: [], stacks: {} };
 
-  const drops = input.kind === 'boss' ? 1 + (eqRng.chance(content.loot.boss.bonusEquipChance) ? 1 : 0) : eqRng.chance(src.equipChance) ? 1 : 0;
+  const live = content.loot.lootLive ? content.loot.live : undefined;
+  if (live && (input.kind === 'elite' || input.kind === 'boss')) {
+    const diff = input.live?.difficulty && live.pity[input.live.difficulty] ? input.live.difficulty : 'medium';
+    const tier = input.kind === 'elite' ? live.elite[diff]! : (input.live?.first ? live.bossFirst[diff]! : live.bossRepeat[diff]!);
+    const lrng = rng.fork('live-equip');
+    const n = tier.min + (lrng.chance(tier.bonusChance) ? 1 : 0);
+    for (let i = 0; i < n; i++) {
+      const w = i === 0 && tier.first ? tier.first : tier.w;
+      out.equipment.push(rollEquipment(content, lrng, { level: input.level, rarity: rollRarity(content, lrng, w), classId: input.classId, forceClass: input.kind === 'boss' && i === 0 }));
+    }
+    if (input.kind === 'boss') {
+      const need = live.pity[diff]!;
+      const count = (input.live?.pityCount ?? 0) + 1;
+      if (out.equipment.some((e) => isTop(e.rarity))) out.pity = { count: 0, need, guaranteed: false };
+      else if (count >= need) {
+        out.equipment[0] = rollPityPiece(content, rng.fork('live-pity'), input.level, input.classId, input.live?.weaponType ?? null);
+        out.pity = { count: 0, need, guaranteed: true };
+      } else out.pity = { count, need, guaranteed: false };
+    }
+  }
+
+  const drops = out.equipment.length > 0 ? 0 : input.kind === 'boss' ? 1 + (eqRng.chance(content.loot.boss.bonusEquipChance) ? 1 : 0) : eqRng.chance(src.equipChance) ? 1 : 0;
   for (let i = 0; i < drops; i++) {
     const rarity = rollRarity(content, eqRng, src.rarityWeights);
     // Boss: món bảo đảm luôn hợp nghề.
@@ -50,6 +87,14 @@ export function rollLoot(content: Content, rng: Rng, input: { kind: LootSourceKi
     out.stacks[useKey(pick.id)] = (out.stacks[useKey(pick.id)] ?? 0) + 1;
   }
   return out;
+}
+
+/** Món bảo đảm: Huyền thoại, hợp nghề, đúng loại vũ khí đang cầm (chưa cầm → vũ khí đầu tiên của nghề; không có mẫu → hợp nghề bất kỳ). */
+function rollPityPiece(content: Content, rng: Rng, level: number, classId: ClassId, held: string | null): ItemSpec {
+  const wt = held ?? content.classes.get(classId)?.weapons[0];
+  const t = (wt ? pickTemplate(content, rng, { level, classId, slot: 'weapon', weaponType: wt }) : null) ?? pickTemplate(content, rng, { level, classId });
+  if (!t) throw new Error(`Không có mẫu đồ cấp ${level}`);
+  return rollItemSpec(content, rng, { template: t, level, rarity: 'legendary', forClass: classId });
 }
 
 /** Món bộ vùng (B10): chọn đều một ô của bộ có `regionId` = vùng; null nếu vùng chưa có bộ hoặc không có mẫu hợp cấp. */

@@ -668,7 +668,32 @@ export type RarityWeights = z.infer<typeof rarityWeights>;
 export const LootSourceKind = z.enum(['enemy', 'elite', 'boss', 'chest', 'treasure']);
 export type LootSourceKind = z.infer<typeof LootSourceKind>;
 
+/** Bảng rơi mới (K-250, LOOT-BOSS-ELITE §5) — chỉ dùng khi `lootLive` bật. Khóa độ khó = id QuestDifficulty (medium=Dễ, hard=Vừa, very_hard=Khó). */
+const liveWeights = z.partialRecord(RarityId, z.number().min(0));
+const liveTier = z.object({
+  /** Số món chắc chắn. */
+  min: z.number().int().min(1),
+  /** Xác suất thêm 1 món nữa (tối đa min + 1). */
+  bonusChance: z.number().min(0).max(1),
+  /** Bảng độ hiếm của món số 1 khi boss lần đầu (chắc ≥ Tím). */
+  first: liveWeights.optional(),
+  /** Bảng độ hiếm các món còn lại. */
+  w: liveWeights,
+});
+const liveByDiff = z.record(z.string(), liveTier);
+export const LootLiveSchema = z.object({
+  elite: liveByDiff,
+  bossFirst: liveByDiff,
+  bossRepeat: liveByDiff,
+  /** N lần hạ boss chưa rơi Huyền thoại+ thì món 1 chắc là Huyền thoại. */
+  pity: z.record(z.string(), z.number().int().min(1)),
+});
+export type LootLive = z.infer<typeof LootLiveSchema>;
+
 export const LootSchema = z.object({
+  /** Cờ live: tắt (mặc định) = bảng cũ y nguyên. */
+  lootLive: z.boolean().default(false),
+  live: LootLiveSchema.optional(),
   sources: z.record(
     LootSourceKind,
     z.object({ equipChance: z.number().min(0).max(1), rarityWeights, consumableChance: z.number().min(0).max(1) }),
