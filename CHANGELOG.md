@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 📝 Ghi tiến độ 0.7.0 vào PROGRESS.
 
 ## [0.7.0] · 2026-12-27
 - ⚔️ **Tóm tắt:** 3 nghề khác chất (Sữa trâu hồi máu, Kem phép rộng, Bơ chí mạng ×3 + xuyên), 35 chiêu mở ở cấp 10–50 theo dòng hệ, chọn 3 chiêu tự do ở Balo → Sách, nâng bậc ⭐ + Ấn cho chiêu mới, số chí mạng nổi. Chơi chung tạm giữ bộ chiêu cũ.

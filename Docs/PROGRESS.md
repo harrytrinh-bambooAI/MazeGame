@@ -640,3 +640,11 @@ Thuần trang trí — không chỉ số, không chuỗi ngày, không bảng x�
 - Harry cho tự phát hành các bản sau (REL-AUTO-01). Luật: NO-EXTRA-01 (cấm tự thêm tính năng), TEST-SCOPE-01 (chỉ test phần bị ảnh hưởng).
 - Lỗi có từ trước (đỏ ở v0.5.1): lan_resilience US-PARTY-18 (K-90), internet_party "khách tự theo bản đồ", touch.spec đa chạm K/L/SPACE (K-103).
 - Chờ Harry: H-25 hệ chiêu (Docs/design/CLASS-SKILL-PROPOSAL.md + ≥3 dòng chiêu/mốc + bậc cấp 30), H-07 mockup Chơi cùng.
+
+## 2026-12-27 · 0.7.0 hệ nghề + chiêu mới (classKit) đã phát hành
+- Harry duyệt H-25 ("Bắt đầu làm", Q1–Q3 mặc định). b4cffb6, tag v0.7.0, Vercel live 0.7.0; relay không đổi (không deploy Fly).
+- Lõi: `src/content/data/classKit.json` (3 nghề §1 + 35 chiêu), `src/domain/character/classKit.ts` (kitVault/kitLoadout/kitResolve/kitCombat/kitProgressFlags), lệnh `kit.setSlot`; cờ `CLASS_KIT_LIVE` bật cho chơi một mình, bot/golden không bật → golden 0 khác biệt.
+- UI: Balo → Sách `src/ui/kitVault.tsx` (kho theo dòng, 3 ô, ⭐ bậc, Ấn, vừa khung 667×375/932×430 cả 3 nghề); icon `kit_*` (Dom).
+- Kiểm: 128 TC `Docs/qa/CLASS-KIT-TC.md`, kết quả `Docs/qa/class-kit-run/*-R1.md`; soát Ben `Docs/review/CLASS-KIT-REVIEW.md` v1.01.
+- Quyết định: CLASS-GO, CLASS-P1, CLASS-PARTY-A (chơi chung giữ bộ cũ), CLASS-R2/R2b, CLASS-DMG, CLASS-UI-B/FIT/TEXT, CLASS-SPD, CLASS-AC-10.
+- Còn mở: H-26 (hiệu ứng hình riêng cho chiêu mới — gió/đá thiếu art, 3 chiêu Sữa hiện búa sấm); chơi chung bật cờ (Ben PA-B ~½ ngày, không đụng relay); số Chiến lực KIT-PW-03 trong TC lệch 0,4%.
