@@ -124,3 +124,6 @@
 /* IN-08: chọn bản đồ chơi tiếp của đội trưởng */
 .vic-maps { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap }
 .vic-map { min-height: 44px; min-width: 44px }
+
+/* IN-34: dòng "Đã hoàn thành <màn> · 📜 x/y" ở màn thắng */
+.vic-stage { font-weight: 800; font-size: 15px; color: var(--lime, #9bff3c); line-height: 1.25 }

@@ -10,6 +10,8 @@ import { FireflyCard } from './fireflyCard';
 import { TeamCardView } from './teamCard';
 import { replayRegionOf } from './replayRegion';
 import { mapBadge, playingRegion } from './mapBadge';
+import { mainDoneCount, mainQuests } from '@/domain/story/journeyView';
+import { storyDone } from '@/domain/story/story';
 import { MateStrip, useVictoryParty } from './victoryParty';
 import { useAutoRead } from './readAloud';
 import { BOSS_EMOJI, canvasToBlob, memoryFileName, renderMemoryCard, shareOrSave } from './memoryCard';
@@ -57,6 +59,11 @@ export function Victory({ app }: { app: App }) {
   });
   const playedRegion = playingRegion(app.content, levelId);
   const pk = party.st.kind;
+  // IN-34: nói rõ đã hoàn thành màn cốt truyện nào + x/y của vùng; mê cung tự do (Chơi tiếp) không tính cốt truyện.
+  const stageQ = levelId ? app.content.storyById.get(/\|s=([A-Za-z0-9_-]+)/.exec(levelId ?? '')?.[1] ?? '') : undefined;
+  const progRegion = stageQ?.region ?? playedRegion?.id;
+  const prog = progRegion && app.character ? `${mainDoneCount(app.content, app.character, progRegion)}/${mainQuests(app.content, progRegion).length}` : '';
+  const stageNote = stageQ && app.character ? (storyDone(app.content, app.character, stageQ) ? `✓ Đã hoàn thành ${stageQ.title}` : `Chưa xong nhiệm vụ ${stageQ.title}`) : progRegion ? '🌀 Mê cung tự do · không tính cốt truyện' : '';
   const inParty = pk === 'wait' || pk === 'ready' || pk === 'blocked' || pk === 'guest';
   useAutoRead(app, pk === 'blocked' ? 'Có bạn chưa vào được màn này.' : '');
   const village = () => {
@@ -120,6 +127,7 @@ export function Victory({ app }: { app: App }) {
         <CloseX onClose={village} label="Về làng" />
         <div class="vic-left">
           <div class="eyebrow">Hoàn thành · {summary.levelName}{playedRegion ? <span data-testid="victory-map"> · {mapBadge(playedRegion)}</span> : null}</div>
+          {stageNote && <div class="vic-stage" data-testid="victory-progress">{stageNote} · 📜 {prog}</div>}
           <div class="stats vic-stats">
             <div><b>{fmtTime(summary.timeMs)}</b><small>⏱</small></div>
             <div><b class="exp">+{summary.exp}</b><small>EXP</small></div>

@@ -71,3 +71,12 @@ export function sideRows(content: Content, c: StoryActor, regionId: string) {
     return { quest: q, status, need: status === 'need_prereq' ? missingPrereqs(content, c, q)[0]?.title : undefined };
   });
 }
+
+/** IN-34: màn cốt truyện đang chơi (`…|s=<nhiệm vụ>`): tên nguyên văn + "Màn x/y" của vùng (chỉ nhiệm vụ chính); màn phụ chỉ có tên; mê cung tự do → null. */
+export function playingStage(content: Content, levelId: string | null | undefined): { title: string; no?: number; total?: number } | null {
+  const q = content.storyById.get(/\|s=([A-Za-z0-9_-]+)/.exec(levelId ?? '')?.[1] ?? '');
+  if (!q) return null;
+  if (q.kind !== 'main') return { title: q.title };
+  const mains = mainQuests(content, q.region);
+  return { title: q.title, no: mains.findIndex((m) => m.id === q.id) + 1, total: mains.length };
+}

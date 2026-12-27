@@ -20,7 +20,7 @@ const DIFFS = [
   { id: 'very_hard', tid: 'very_hard', skulls: '💀💀💀', mul: '🎁×1,5' },
 ] as const;
 
-type Sub = null | { k: 'diff'; target: 'maze' | 'boss' } | { k: 'side' };
+type Sub = null | { k: 'diff'; target: 'maze' | 'boss' } | { k: 'side' } | { k: 'main' };
 
 /** Thư viện cảnh (quà EP01, bible 12.2): xem lại thoại của các nhiệm vụ đã xong. */
 function SceneLibrary({ app, character }: { app: App; character: CharacterRecord }) {
@@ -106,6 +106,33 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
                   <b>{d.mul}</b>
                   {locked ? <span class="jn-lockic" data-testid="journey-boss-vh-locked" title="Rất khó mở sau khi thanh tẩy Rồng — trận này chơi bản Khó">🔒</span> : <span class="jn-go-sm" aria-hidden="true">▶</span>}
                 </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (sub?.k === 'main') {
+    const firstOpen = mains.findIndex((m) => !storyDone(content, character, m));
+    return (
+      <div class="overlay center" ref={ref}>
+        <div class="jn jn-sub" style={jstyle} data-testid="journey-main-panel">
+          <div class="jn-subbar">
+            <button class="btn" data-nav data-testid="journey-sub-back" aria-label="Quay lại" onClick={() => setSub(null)}>◀</button>
+            <h2>📜 {region.name} · {done}/{mains.length}</h2>
+            <CloseX onClose={onBack} label="Đóng" testid="journeys-close" />
+          </div>
+          <div class="jn-rows">
+            {mains.map((m, i) => {
+              const d = storyDone(content, character, m);
+              const st = d ? 'done' : i === firstOpen ? 'now' : 'todo';
+              return (
+                <div key={m.id} class={`jn-row ${st}`} data-testid={`journey-main-${m.id}`} data-state={st} aria-label={`Màn ${i + 1} trên ${mains.length} · ${m.title} · ${d ? 'đã qua' : i === firstOpen ? 'đang tới' : 'chưa tới'}`}>
+                  <span class="jn-rt">{i + 1}. {m.title}</span>
+                  <span class="jn-rr">{d ? '✓' : i === firstOpen ? '▶' : i === mains.length - 1 ? '👑' : '·'}</span>
+                </div>
               );
             })}
           </div>
@@ -236,6 +263,7 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
               <span class="sr-only" data-testid="journey-progress">{done}/{mains.length}</span>
             </span>
           </button>
+          <button class="jn-tut jn-list" data-nav data-testid="journey-main-list" aria-label={`Các màn cốt truyện · đã qua ${done} trên ${mains.length}`} onClick={() => setSub({ k: 'main' })}>📜 {done}/{mains.length}</button>
           {afterQ && (
             <button class="jn-tut jn-after" data-nav data-testid="journey-next-story" aria-label={`Cốt truyện tiếp theo · ${afterQ.title}`} title={afterQ.title} onClick={() => app.startStory(character.id, afterQ.id)}>📜 <span>{afterQ.title}</span></button>
           )}

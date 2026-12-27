@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- 📜 Thấy rõ đang ở màn nào: trong mê cung hiện tên màn cốt truyện + "Màn x/y" của vùng; Hành trình có nút 📜 x/y mở danh sách 8 màn (✓ đã qua, ▶ đang tới); màn thắng nói rõ "Đã hoàn thành <tên màn>" hoặc "Mê cung tự do · không tính cốt truyện" kèm 📜 x/y (Hank, IN-34).
 ## [0.7.2] · 2026-12-27
 
 - Chơi trên máy tính có đủ nút như điện thoại ngang: đánh, 3 chiêu, E, bình máu, Balo, Tạm dừng, Gợi ý hiện trên màn, bấm chuột được, ghi phím (J K L ␣ E H Esc Tab G); cắm tay cầm thì ghi nút theo loại: PS ✕○□△ L1 R1 L2 R2, Xbox A B X Y LB RB LT RT, chưa rõ ghi cả hai (IN-51)
