@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 📝 Viết yêu cầu 0.8.1 "LAN xã hội" (chưa code): thấy nhau mọi nơi, chạm bạn xem trang bị/⚡/chỉ số, mời vào tổ, giao dịch 2 bên (20 ô đồ + vàng, xác nhận khóa, đếm 10 s, rớt mạng thì hủy không mất đồ); không có chat (Celine, K-251228-249).
 - 📦 Vật nhặt trên map có hình riêng, không còn thùng "chữ thập" dễ nhầm là hồi máu: chìa cửa phụ, mảnh bảng chỉ đường, cuộn bản vẽ, đĩa bản ghi, bánh răng sửa chữa, bánh xe, bó ván, lá thư, kiện hàng, ngọc năng lượng; thùng vật tư mang dáng từng vùng (gỗ lá Rừng, pha lê Mỏ, thùng phuy Đầm, đồng Thành Cổ, vàng Lâu Đài) và cờ ga cho xe hộ tống (Heather, K-251227-192)
 - 🛡️ Mỗi bộ đồ có hình riêng: Vệ Binh Bình Minh (giáp vuông, tia nắng), Lữ Khách Gió (vây vuốt ngược, vệt gió), Tinh Tú (chóp nhọn, sao và trăng) đủ 8 món, cùng nhẫn riêng cho 5 bộ vùng và khiên Vệ Binh mới; vẽ sẵn áo choàng cho 8 bộ và áo choàng thường; nhìn ô Balo là biết món thuộc bộ nào (Dom, K-251227-188)
 - 🏡 Ở làng không còn hiện nhầm dấu "🌀 Mê cung tự do" còn sót từ ván trước trên khung Mục tiêu.
