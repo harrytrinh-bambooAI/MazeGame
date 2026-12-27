@@ -823,14 +823,18 @@ export class MazeScene extends Phaser.Scene {
       case 'telegraph':
         if (ev.uid >= 0) app.tutorial('telegraph');
         else if (!this.world.boss && this.world.level.spawns.some((sp) => sp.kind === 'hazard')) app.tutorial('hazard');
-        fx.telegraph(ev.shape, now, ev.durationMs);
+        fx.telegraph(ev.shape, now, ev.durationMs, !!ev.lethal);
         break;
       case 'projectileGone':
         fx.burst(ev.x, ev.y, 0x9bff3c, 5);
         break;
       case 'heroHurt':
         fx.number(ev.x, ev.y, `-${ev.damage}`, '#FF4D4D');
-        if (mine) this.shake(120, 0.004);
+        if (ev.lethal) {
+          fx.lethalHurt(ev.x, ev.y);
+          if (mine && !app.store.get().settings.reduceMotion) this.cameras.main.flash(250, 255, 40, 40);
+        }
+        if (mine) this.shake(ev.lethal ? 240 : 120, ev.lethal ? 0.01 : 0.004);
         (this.heroViews[seat ?? this.mySeat] ?? this.heroView).flash(now, 70);
         if (mine) {
           haptic(app.store.get().settings, [30, 30, 40]);
@@ -1361,6 +1365,11 @@ export class MazeScene extends Phaser.Scene {
 
   /** Bình máu hồi chiêu chung (liveRules.potionCdMs): giờ trong game được uống lại. */
   private potionReadyAt = 0;
+
+  /** Phần hồi chiêu bình máu còn lại 0..1 (cho vòng hồi chiêu trên nút). */
+  potionCdFrac(): number {
+    return Math.max(0, Math.min(1, (this.potionReadyAt - this.world.time) / Math.max(1, this.app.content.combat.liveRules.potionCdMs)));
+  }
 
   private async drinkPotionNow() {
     const h = this.world.hero;

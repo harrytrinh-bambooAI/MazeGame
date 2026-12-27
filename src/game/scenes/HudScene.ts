@@ -1287,6 +1287,7 @@ export class HudScene extends Phaser.Scene {
     this.touchUi?.setInteractReady(!!near, near ? (E_LABEL[near.kind] ?? 'Dùng') : 'Dùng');
     this.app.coach.signal('near', near ? 1 : 0);
     this.updateBigMap();
+    this.touchUi?.setPotionCd(this.maze.potionCdFrac());
     if (this.touchOn && this.time.now - this.potionAt > 400) {
       this.potionAt = this.time.now;
       const id = this.app.store.get().charId;
