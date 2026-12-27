@@ -852,8 +852,9 @@ export class MazeScene extends Phaser.Scene {
         fx.clearTelegraphsAt(ev.x, ev.y); // nổ mảnh lớn: CombatFeel
         // Chơi chung: EXP/rơi đồ chỉ cho các bé được ghi công (còn đứng gần + bé hạ); mỗi máy tự nhận phần của mình (khóa chống nhận trùng giữ nguyên).
         if (!this.credited(ev.credit)) break;
+        const eliteDiff = ev.elite ? this.world.level.quests?.find((q) => q.id === this.world.level.spawns.find((x) => x.id === ev.spawnId)?.questId)?.difficulty : undefined; // K-251: mức ⭐ tinh anh theo nhiệm vụ (không có = Dễ)
         void app
-          .claim({ kind: 'enemy', key: this.key(ev.spawnId), enemyId: ev.enemyId, level: ev.level, elite: ev.elite, ...(ev.rewardPct !== undefined ? { rewardPct: ev.rewardPct } : {}), ...(ev.noLoot ? { noLoot: true } : {}) })
+          .claim({ kind: 'enemy', key: this.key(ev.spawnId), enemyId: ev.enemyId, level: ev.level, elite: ev.elite, ...(eliteDiff ? { difficulty: eliteDiff } : {}), ...(ev.rewardPct !== undefined ? { rewardPct: ev.rewardPct } : {}), ...(ev.noLoot ? { noLoot: true } : {}) })
           .then((r) => {
             if (!r || r.duplicate) return;
             fx.number(ev.x, ev.y - 24, `+${r.exp} EXP`, '#9BFF3C');

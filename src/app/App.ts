@@ -83,6 +83,8 @@ export interface BossPickState {
   regionId: string;
   bossId: string;
   options: BossPickOption[];
+  /** K-251: bảo đảm Huyền thoại sau lần hạ này (cờ lootLive). */
+  pity?: { count: number; need: number; guaranteed: boolean };
   /** Đã chốt: giao diện tô xám các món còn lại một lúc rồi đóng. */
   chosen?: string;
 }
@@ -1043,7 +1045,7 @@ export class App {
   }
 
   /** Mở bảng chọn 1 trong 3 sau khi thanh tẩy boss (chơi tạm dừng tới khi chọn xong). */
-  openBossPick(src: { key: string; regionId: string; bossId: string }) {
+  openBossPick(src: { key: string; regionId: string; bossId: string; pity?: { count: number; need: number; guaranteed: boolean } }) {
     const st = this.store.get();
     if (st.bossPick) return;
     // Đã chọn rồi (vd. lượt mời lại vừa chốt trước khi hẹn giờ cũ chạy) → không mở lần nữa.
@@ -1054,7 +1056,7 @@ export class App {
   }
 
   /** Chờ hội thoại kết nhiệm vụ (nếu có) đóng rồi mới hiện bảng chọn — không chồng hai bảng. */
-  private openBossPickWhenFree(src: { key: string; regionId: string; bossId: string }, delay: number, tries = 0) {
+  private openBossPickWhenFree(src: { key: string; regionId: string; bossId: string; pity?: { count: number; need: number; guaranteed: boolean } }, delay: number, tries = 0) {
     setTimeout(() => {
       if ((this.store.get().dialogue || this.store.get().ending) && tries < 60) return this.openBossPickWhenFree(src, 700, tries + 1);
       this.openBossPick(src);
@@ -1392,7 +1394,7 @@ export class App {
     const c = this.character;
     if (bq && c && isBossOnly(bq) && storyStatus(this.content, c, bq) !== 'done' && missingPrereqs(this.content, c, bq).length === 0) await this.storyComplete(bq.id);
     // Lần thanh tẩy mới (không phải nhận trùng): mời bé chọn 1 trong 3 quà — sau hoạt ảnh thắng một nhịp.
-    if (r && !r.duplicate && charId && !this.grantedKeys().has(bossPickKey(charId, src.bossId))) this.openBossPickWhenFree({ key: src.key, regionId: src.regionId, bossId: src.bossId }, 1400);
+    if (r && !r.duplicate && charId && !this.grantedKeys().has(bossPickKey(charId, src.bossId))) this.openBossPickWhenFree({ key: src.key, regionId: src.regionId, bossId: src.bossId, ...(r.pity ? { pity: r.pity } : {}) }, 1400);
     return r;
   }
 

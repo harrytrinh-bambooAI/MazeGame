@@ -10,6 +10,7 @@ import { bossMissing, mainDoneCount, mainQuests, nextCard, pathRegions, playingS
 import { CoopIcon, Icon } from './icons';
 import { CloseX } from './closeX';
 import { useKeyboardNav, useStore } from './hooks';
+import { PityDots } from './pityDots';
 import './journeys.css';
 
 const thumbUrl = (id: string) => `url(${import.meta.env.BASE_URL}ui/regions/${id}.webp)`;
@@ -113,6 +114,9 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
               <span class="jn-rt">↩ Vào lại lượt dở · {resumeTitle}</span>
               <span class="jn-rr"><b>▶</b></span>
             </button>
+          )}
+          {boss && content.loot.lootLive && content.loot.live && (
+            <div class="jn-pity"><PityDots count={character.bossPity ?? 0} need={content.loot.live.pity[diff] ?? content.loot.live.pity.medium!} /></div>
           )}
           <div class="jn-diffs">
             {DIFFS.map((d) => {

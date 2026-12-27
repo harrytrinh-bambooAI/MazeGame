@@ -8,6 +8,7 @@ import { Icon, stackIconFrame } from './icons';
 import './wave1b.css';
 import { CloseX } from './closeX';
 import './uiShared.css';
+import { PityDots } from './pityDots';
 
 const NAME = { pages: 'Trang sách kỹ năng', shards: 'Mảnh nguyên liệu', potions: 'Bình máu và bình mana' } as const;
 
@@ -50,6 +51,7 @@ function BossPickBody({ app }: { app: App }) {
         <h2 class="bp-title"><span aria-hidden="true">🎁</span> 1 / 3
           {hint && <span class="bp-hint" data-testid="bp-hint" aria-hidden="true"> 👇</span>}
         </h2>
+        {st.pity && <div class="bp-pity"><PityDots count={st.pity.count} need={st.pity.need} pulse={st.pity.guaranteed} reduceMotion={rm} /></div>}
         <div class="bp-row">
           {st.options.map((o, i) => {
             const rar = app.content.rarityById.get(o.rarity)!;

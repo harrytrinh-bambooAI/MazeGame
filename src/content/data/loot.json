@@ -7,7 +7,7 @@
     "chest": { "equipChance": 0.5, "rarityWeights": { "common": 60, "uncommon": 30, "rare": 9, "legendary": 0.9, "mythic": 0.1 }, "consumableChance": 0.5 },
     "treasure": { "equipChance": 1, "rarityWeights": { "common": 0, "uncommon": 35, "rare": 45, "legendary": 18, "mythic": 2 }, "consumableChance": 0.6 }
   },
-  "lootLive": false,
+  "lootLive": true,
   "live": {
     "elite": {
       "medium": { "min": 1, "bonusChance": 0.3, "w": { "common": 35, "uncommon": 40, "rare": 22, "legendary": 2.8, "mythic": 0.2 } },

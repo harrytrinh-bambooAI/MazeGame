@@ -7,6 +7,7 @@ import { MemoryStorage } from '@/storage/memoryStorage';
 
 const base = getContent();
 const live: Content = { ...base, loot: { ...base.loot, lootLive: true } };
+const off: Content = { ...base, loot: { ...base.loot, lootLive: false } }; // K-251: app bật cờ trong loot.json
 const PITY = { medium: 5, hard: 4, very_hard: 3 };
 const top = (r: string) => r === 'legendary' || r === 'mythic';
 
@@ -66,7 +67,7 @@ describe('LOOT live · bộ đếm theo từng nhân vật (reward.claim)', () =
   });
 
   it('save cũ (không có bossPity) đọc được; cờ tắt không ghi bộ đếm và không trả pity', async () => {
-    const { svc, a } = await setup(base);
+    const { svc, a } = await setup(off);
     await svc.openCharacter(a);
     const rec = { ...svc.view(a)!.character };
     delete (rec as { bossPity?: number }).bossPity;

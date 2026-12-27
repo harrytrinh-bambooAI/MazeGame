@@ -1,10 +1,10 @@
-import { getContent, type LootSourceKind } from '@/content';
+import { getContent, type Content, type LootSourceKind } from '@/content';
 import { Rng } from '@/core/rng';
 import { usableByClass, getTemplate } from '../items/items';
 import { chiSquare, CHI2_CRIT_001 } from '../testing/stats';
 import { rollLoot, rollRarity } from './loot';
 
-const content = getContent();
+const content: Content = { ...getContent(), loot: { ...getContent().loot, lootLive: false } }; // K-251: bảng cũ (cờ lootLive tắt)
 const ids = content.rarities.map((r) => r.id);
 
 describe('LOOT · bảng 13.2', () => {
