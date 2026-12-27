@@ -1,14 +1,40 @@
-// Nhãn nút trong lời hướng dẫn theo CHẾ ĐỘ ĐIỀU KHIỂN đang dùng (IN-49): bàn phím → E/J/K…; cảm ứng → nút trên màn; tay cầm → ✕○□△ L1 R1 L2 R2 theo GAME_ACT.
+// Nhãn nút trong lời hướng dẫn theo CHẾ ĐỘ ĐIỀU KHIỂN đang dùng (IN-49): bàn phím → E/J/K…; cảm ứng → nút trên màn; tay cầm → theo loại (PS ✕○□△ L1 R1 L2 R2; Xbox A B X Y LB RB LT RT; chưa rõ ghi cả hai).
 // Một hàm duy nhất `hintText` đổi cả câu; lời gốc viết theo bàn phím. Thuần chuỗi, không DOM.
 import { GAME_ACT, type PadBtn } from './gamepadMap';
 
 export type ControlMode = 'keyboard' | 'touch' | 'pad';
 
-const PAD_SYM: Record<PadBtn, string> = { cross: '✕', circle: '○', square: '□', triangle: '△', l1: 'L1', r1: 'R1', l2: 'L2', r2: 'R2', share: 'Share', options: 'Options', touchpad: 'Chạm', up: '↑', down: '↓', left: '←', right: '→' };
+/** Loại tay cầm theo `gamepad.id`: PS (DualShock/DualSense/Sony), Xbox (Xbox/XInput/Microsoft), còn lại = chưa rõ → ghi cả hai. */
+export type PadKind = 'ps' | 'xbox' | 'unknown';
+export function padKindOf(id: string | null | undefined): PadKind {
+  const t = (id ?? '').toLowerCase();
+  if (/dualshock|dualsense|playstation|sony|054c|wireless controller/.test(t)) return 'ps';
+  if (/xbox|xinput|microsoft|045e/.test(t)) return 'xbox';
+  return 'unknown';
+}
+let curKind: PadKind = 'unknown';
+export const setPadKind = (k: PadKind) => void (curKind = k);
+export const getPadKind = () => curKind;
+
+const PS: Record<PadBtn, string> = { cross: '✕', circle: '○', square: '□', triangle: '△', l1: 'L1', r1: 'R1', l2: 'L2', r2: 'R2', share: 'Share', options: 'Options', touchpad: 'Chạm', up: '↑', down: '↓', left: '←', right: '→' };
+const XB: Record<PadBtn, string> = { cross: 'A', circle: 'B', square: 'X', triangle: 'Y', l1: 'LB', r1: 'RB', l2: 'LT', r2: 'RT', share: 'View', options: 'Menu', touchpad: 'Chạm', up: '↑', down: '↓', left: '←', right: '→' };
+/** Nhãn một nút tay cầm theo loại; chưa rõ → "✕/A", "R1/RB"… (mũi tên và Chạm giữ nguyên). */
+export function padSym(b: PadBtn, kind: PadKind = curKind): string {
+  if (kind === 'ps') return PS[b];
+  if (kind === 'xbox') return XB[b];
+  return PS[b] === XB[b] ? PS[b] : `${PS[b]}/${XB[b]}`;
+}
 /** Nút tay cầm chính của từng thao tác (nút đầu tiên trong GAME_ACT; Share trước Touchpad cho Balo). */
 function padOf(act: string): string {
   const b = (Object.keys(GAME_ACT) as PadBtn[]).find((k) => GAME_ACT[k] === act);
-  return b ? PAD_SYM[b] : '';
+  return b ? padSym(b) : '';
+}
+/** Nhãn nút trên màn cho từng thao tác theo chế độ: bàn phím → phím; tay cầm → nút theo loại; cảm ứng → rỗng. */
+export const ACT_KEY: Record<string, string> = { attack: 'J', K: 'K', L: 'L', SPACE: '␣', interact: 'E', potion: 'H', lantern: '', map: 'M', pause: 'Esc', bag: 'Tab', hint: 'G' };
+export function actLabel(act: string, mode: ControlMode): string {
+  if (mode === 'touch') return '';
+  if (mode === 'keyboard') return ACT_KEY[act] ?? '';
+  return padOf(act);
 }
 
 const NOT_LETTER = '(?<![\\p{L}\\p{N}])';

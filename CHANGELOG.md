@@ -4,6 +4,11 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+## [0.7.2] · 2026-12-27
+
+- Chơi trên máy tính có đủ nút như điện thoại ngang: đánh, 3 chiêu, E, bình máu, Balo, Tạm dừng, Gợi ý hiện trên màn, bấm chuột được, ghi phím (J K L ␣ E H Esc Tab G); cắm tay cầm thì ghi nút theo loại: PS ✕○□△ L1 R1 L2 R2, Xbox A B X Y LB RB LT RT, chưa rõ ghi cả hai (IN-51)
+- Chơi trên máy tính hết bị mờ: cửa sổ to (Full HD) nay vẽ đúng số điểm ảnh thật và dùng bộ hình nét @2x cho nhân vật, biểu tượng, chữ (IN-53)
+
 ## [0.7.1] · 2026-12-27
 - 🎮 **Cài đặt có mục Tay cầm:** công tắc bật chế độ tay cầm (ẩn nút cảm ứng), ô thử tay cầm PS báo "Đã nhận" và sáng từng nút/cần khi nhấn, kèm bảng nút → việc trong game (IN-47).
 - 🎮 **Tay cầm đủ nút + hướng dẫn đúng nút:** L2 = Bình máu, R2 = Bản đồ (cùng ✕ đánh, ○□△ chiêu, R1 tương tác, L1 đèn, Share balo, Options tạm dừng); menu có viền sáng ô đang chọn, đóng khung trả về ô cũ; mọi lời hướng dẫn/gợi ý đổi theo chế độ (bàn phím E, cảm ứng nút, tay cầm R1/✕…) (IN-48, IN-49).

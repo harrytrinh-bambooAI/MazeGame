@@ -2,6 +2,7 @@
 // Dùng cho Sổ Quái (tem) và các tranh nhỏ khác. Giảm chuyển động → đứng ở khung đầu.
 import { useEffect, useState } from 'preact/hooks';
 import type { AssetManifest } from '@/assets/types';
+import { ATLAS_RES } from '@/assets/atlasRes';
 
 export interface SFrame {
   url: string;
@@ -21,7 +22,7 @@ interface Json {
   meta: { size: { w: number; h: number } };
 }
 
-const scale = (window.devicePixelRatio ?? 1) >= 1.5 ? '2' : '1';
+const scale = ATLAS_RES; // cùng luật với atlas Phaser (IN-53)
 /** group → clip → các khung theo thứ tự. */
 const groups = new Map<string, Map<string, SFrame[]>>();
 const pending = new Map<string, Promise<void>>();

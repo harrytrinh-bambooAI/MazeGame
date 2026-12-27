@@ -30,6 +30,7 @@ describe('khung logic động (D2) + HUD gọn (D3) + trần điểm ảnh (D9)'
     expect(pickZoom(1, 844, 390, 3)).toBe(1);
     expect(pickZoom(2, 1280, 720, 2)).toBe(2);
     expect(pickZoom(2, 1920, 1080, 2)).toBe(2);
+    expect(pickZoom(2, 1920, 1080, 1)).toBe(1.5); // IN-53: Full HD dpr 1 vẽ đúng 1920×1080 điểm ảnh thật
     const z = pickZoom(2, 844, 390, 3);
     expect(z).toBeLessThan(2);
     expect(z).toBeGreaterThanOrEqual(1.5);

@@ -1,6 +1,7 @@
 // Cảnh mở đầu (splash): vẽ canvas 2D bằng chính atlas của game (anh hùng, quái, boss, hiệu ứng, ô nền).
 // Không có lời thoại/cốt truyện — chỉ hình ảnh + chuyển động. Tách khỏi Phaser để hiện ngay khi vừa mở trang.
 import type { AssetManifest } from '@/assets/types';
+import { ATLAS_RES } from '@/assets/atlasRes';
 
 interface FrameData {
   frame: { x: number; y: number; w: number; h: number };
@@ -29,7 +30,7 @@ const GROUND = 575;
 const pickRes = (): '1' | '2' => {
   const q = new URLSearchParams(location.search).get('res');
   if (q === '1' || q === '2') return q;
-  return (window.devicePixelRatio ?? 1) >= 1.5 ? '2' : '1';
+  return ATLAS_RES;
 };
 
 function mulberry32(seed: number) {

@@ -66,14 +66,45 @@ describe('IN-48: đủ nút cho mọi thao tác', () => {
   });
 });
 
-import { hintText } from './controlHint';
+import { actLabel, hintText, padKindOf, padSym, setPadKind } from './controlHint';
 describe('IN-49 hintText', () => {
   it('bàn phím giữ nguyên; tay cầm không còn chữ E/J, có R1/✕; cảm ứng bỏ "phím"', () => {
+    setPadKind('ps');
     const s = 'Nhấn E để mở rương. Kỹ năng K. Đi bằng W A S D hoặc phím mũi tên. Nhấn J để đánh, GIỮ nút E (hoặc phím E).';
     expect(hintText(s, 'keyboard')).toBe(s);
     const p = hintText(s, 'pad');
     expect(p).toBe('Nhấn R1 để mở rương. Kỹ năng ○. Đi bằng cần trái hoặc D-pad. Nhấn ✕ để đánh, GIỮ R1.');
     expect(hintText('Nhấn E · gạt cần, phím M', 'touch')).toBe('Chạm nút E · gạt cần, nút M');
     expect(hintText('Mở balo: Tab; Kỹ năng mới: phím K', 'pad')).toBe('Mở balo: Share; Kỹ năng mới: ○');
+  });
+});
+
+describe('IN-51 nhãn theo loại tay cầm', () => {
+  it('nhận loại từ gamepad.id', () => {
+    expect(padKindOf('Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)')).toBe('ps');
+    expect(padKindOf('DualSense Wireless Controller')).toBe('ps');
+    expect(padKindOf('Xbox 360 Controller (XInput STANDARD GAMEPAD)')).toBe('xbox');
+    expect(padKindOf('Microsoft Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)')).toBe('xbox');
+    expect(padKindOf('8BitDo Pro 2')).toBe('unknown');
+    expect(padKindOf(null)).toBe('unknown');
+  });
+  it('PS: ✕○□△ L1 R1 L2 R2 · Xbox: A B X Y LB RB LT RT · chưa rõ: ghi cả hai', () => {
+    expect((['cross', 'circle', 'square', 'triangle', 'l1', 'r1', 'l2', 'r2'] as const).map((b) => padSym(b, 'ps'))).toEqual(['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2']);
+    expect((['cross', 'circle', 'square', 'triangle', 'l1', 'r1', 'l2', 'r2'] as const).map((b) => padSym(b, 'xbox'))).toEqual(['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT']);
+    expect(padSym('r1', 'unknown')).toBe('R1/RB');
+    expect(padSym('cross', 'unknown')).toBe('✕/A');
+    expect(padSym('up', 'unknown')).toBe('↑');
+  });
+  it('lời hướng dẫn + nhãn nút trên màn đổi theo loại', () => {
+    setPadKind('xbox');
+    expect(hintText('Nhấn E để mở rương. Nhấn J để đánh. Bình máu H, bản đồ M.', 'pad')).toBe('Nhấn RB để mở rương. Nhấn A để đánh. Bình máu LT, bản đồ RT.');
+    expect(actLabel('attack', 'pad')).toBe('A');
+    expect(actLabel('interact', 'pad')).toBe('RB');
+    setPadKind('unknown');
+    expect(hintText('Nhấn E', 'pad')).toBe('Nhấn R1/RB');
+    expect(actLabel('attack', 'keyboard')).toBe('J');
+    expect(actLabel('interact', 'keyboard')).toBe('E');
+    expect(actLabel('attack', 'touch')).toBe('');
+    setPadKind('unknown');
   });
 });

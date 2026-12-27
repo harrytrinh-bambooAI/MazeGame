@@ -17,9 +17,8 @@ import { quickObjective, raceKindOf } from '@/domain/race';
 import { goalIcons, questChips, questSummary } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { questBoard } from '@/app/questBoardApi';
-import { touchActive, onTouchDetected, padActive } from '@/app/touch';
-import { hintText } from '@/domain/input/controlHint';
-import { PAD_LABEL } from '@/domain/input/gamepadMap';
+import { clusterActive, controlMode, onTouchDetected, padActive } from '@/app/touch';
+import { actLabel, hintText } from '@/domain/input/controlHint';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { frameSource } from '../assets/AssetLoader';
 import { TouchControls, type Rect, type SlotView } from '../input/TouchControls';
@@ -273,7 +272,7 @@ export class HudScene extends Phaser.Scene {
     this.measureCanvas();
     this.applyInsets();
     const { W, H, L, R, T, B, cx } = this;
-    const touchNow = touchActive(this.app.store.get().settings.touchControls);
+    const touchNow = clusterActive(this.app.store.get().settings.touchControls);
     this.builtLefty = touchNow && !!this.app.store.get().settings.touchLefty;
     if (touchNow) this.fitPanels();
     this.createTouch();
@@ -567,7 +566,7 @@ export class HudScene extends Phaser.Scene {
     const goal = this.add.graphics();
     const dot = this.add.circle(0, 0, Math.max(5, scale * 0.6), 0xffffff).setStrokeStyle(3, 0x14122b);
     const title = this.text(cx, y - 34, 20, '#2DE2FF', true).setOrigin(0.5).setText('BẢN ĐỒ');
-    const close = this.text(cx, Math.min(H - this.ins.b - 14, y + mh + 26), 15, '#C9C6E0').setOrigin(0.5).setText(this.touchOn ? 'Chạm để đóng · trò chơi đang dừng' : 'M / Esc / chạm để đóng · trò chơi đang dừng');
+    const close = this.text(cx, Math.min(H - this.ins.b - 14, y + mh + 26), 15, '#C9C6E0').setOrigin(0.5).setText(controlMode(this.app.store.get().settings.touchControls) === 'touch' ? 'Chạm để đóng · trò chơi đang dừng' : 'M / Esc / chạm để đóng · trò chơi đang dừng');
     const npcIcons = npcMapIcons(this.maze.world.npcs, this.maze.world.content.npcs).map((n) => this.text(x + (n.tx + 0.5) * scale, y + (n.ty + 0.5) * scale, Math.max(14, scale * 2.2)).setOrigin(0.5).setText(n.icon)); // IN-26
     const layer = this.add.container(0, 0, [dim, frame, tiles, ...npcIcons, goal, dot, title, close]).setDepth(1000);
     this.bigMap = { layer, img, dot, goal, scale };
@@ -629,7 +628,7 @@ export class HudScene extends Phaser.Scene {
     this.touchOn = false; // scene Hud được dùng lại khi vào màn mới: dựng lại ô kỹ năng → áp lại ẩn/hiện
     const refresh = () => {
       const st = this.app.store.get();
-      const enabled = touchActive(st.settings.touchControls);
+      const enabled = clusterActive(st.settings.touchControls);
       const playing = st.screen === 'playing' && !st.dialogue && !st.tutorial;
       if (!playing && this.bigMap) this.toggleMap(false);
       if (enabled && !!st.settings.touchLefty !== this.builtLefty && this.sys.isActive()) {
@@ -637,6 +636,7 @@ export class HudScene extends Phaser.Scene {
         return;
       }
       this.touchUi?.setOptions({ size: st.settings.touchSize ?? 'M', opacity: st.settings.touchOpacity ?? 0.85, lefty: !!st.settings.touchLefty, haptics: st.settings.haptics ?? true });
+      this.touchUi?.setHints(controlMode(st.settings.touchControls));
       this.touchUi?.setActive(enabled && playing);
       if (enabled !== this.touchOn) {
         this.touchOn = enabled;
@@ -645,7 +645,7 @@ export class HudScene extends Phaser.Scene {
       }
       // PAD-01: có tay cầm → nhãn ô kỹ năng đổi sang ✕ ○ □ △.
       const padOn = padActive();
-      const labels = padOn ? [PAD_LABEL.J, PAD_LABEL.K, PAD_LABEL.L, PAD_LABEL.SPACE] : ['J', 'K', 'L', '␣'];
+      const labels = padOn ? (['attack', 'K', 'L', 'SPACE'] as const).map((a) => actLabel(a, 'pad')) : ['J', 'K', 'L', '␣'];
       [this.skillJ, this.skillK, this.skillL, this.skillSp].forEach((c, i) => (c.list[1] as Phaser.GameObjects.Text).setText(labels[i]!));
     };
     refresh();
@@ -702,7 +702,7 @@ export class HudScene extends Phaser.Scene {
   /** Mép trên của nhóm nút cảm ứng phía dưới bản đồ nhỏ (HUD) — bản đồ không được chạm tới. */
   private miniFloor(side: 'left' | 'right'): number {
     const g = this.touchUi?.geometry();
-    if (!g || !touchActive(this.app.store.get().settings.touchControls)) return this.H - this.B - 20;
+    if (!g || !clusterActive(this.app.store.get().settings.touchControls)) return this.H - this.B - 20;
     const below = (side === 'left') !== g.lefty ? g.rest : g.cluster;
     return this.fromCss(below).y - 12;
   }
@@ -1191,7 +1191,7 @@ export class HudScene extends Phaser.Scene {
     const lab = near && near.kind in LABELLED ? `Nhấn E · ${LABELLED[near.kind]}${near.kind === 'node' ? `${near.spawn.data?.['order'] ?? ''} · ` : ''}${near.spawn.data?.['label'] ?? 'Tương tác'}` : '';
     let prompt = near ? (PROMPT[near.kind] ?? lab) : '';
     if (near?.kind === 'door' && doorNeedsKey(w)) prompt = `Cửa khóa — cần ${regionKeyName(w.level.regionId)}`;
-    prompt = hintText(prompt, padActive() ? 'pad' : this.touchOn ? 'touch' : 'keyboard'); // IN-49
+    prompt = hintText(prompt, controlMode(this.app.store.get().settings.touchControls)); // IN-49
     this.prompt.setVisible(!!prompt && !this.mapOpen).setText(prompt);
     this.placePrompt();
     this.touchUi?.setInteractReady(!!near, near ? (E_LABEL[near.kind] ?? 'Dùng') : 'Dùng');

@@ -1222,6 +1222,28 @@ kbd {
   z-index: 1;
   text-shadow: 0 0 6px color-mix(in srgb, var(--rim) 70%, transparent), 0 1px 2px #000;
 }
+/* Máy tính / tay cầm: cần ảo không dùng (đi bằng phím / cần trái); nhãn phím nhỏ ở góc trên mỗi nút. */
+.touch-controls:not([data-mode=touch]) .tj-zone,
+.touch-controls:not([data-mode=touch]) .tj-hint,
+.touch-controls:not([data-mode=touch]) .tj-base,
+.touch-controls:not([data-mode=touch]) .tj-thumb { display: none }
+.tb .tb-kb {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 1.4em;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: #0b0d1fd9;
+  border: 1px solid var(--rim);
+  font-family: var(--font-title);
+  font-size: max(10px, calc(var(--tb) * 0.2));
+  line-height: 1.25;
+  text-align: center;
+  z-index: 2;
+  pointer-events: none;
+}
 .tb .tb-label {
   font-size: max(11px, calc(var(--tb) * 0.19));
   line-height: 1.05;

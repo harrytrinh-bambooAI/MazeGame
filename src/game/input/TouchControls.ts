@@ -9,6 +9,7 @@ import { joystickVector } from './joystick';
 import { mapEnd, mapMove, newMapGesture } from './mapGesture';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { TOUCH_PATHS } from './actions';
+import { actLabel, type ControlMode } from '@/domain/input/controlHint';
 import type { InputMap } from './InputMap';
 import { HOLD_MS, hideSkillPopup, hideSkillPopupSoon, showSkillPopup, type PopupInfo } from '@/app/skillPopupApi';
 
@@ -76,6 +77,7 @@ export class TouchControls {
   private thumb: HTMLElement;
   private slots = new Map<SlotKey, { el: HTMLElement; label: HTMLElement; canvas: HTMLCanvasElement; icon: string; cd: number }>();
   private interactEl: HTMLElement;
+  private kb = new Map<string, HTMLElement>();
   private potionEl: HTMLElement;
   private potionBadge: HTMLElement;
   /** Nút Giúp: chỉ có khi chơi cùng bạn (ẩn khi chơi một mình). */
@@ -184,6 +186,14 @@ export class TouchControls {
     const hint = this.button('tb tb-util tb-top tb-hint', TOUCH_PATHS.hint, '?', 'Gợi ý', { atlas: 'icons_ui', frame: 'hint', size: 26 });
     this.hold(hint, () => this.cb.onHint(), () => {}, 8);
     this.top = [pause, bag, hint];
+    // Máy tính / tay cầm: mỗi nút ghi phím hoặc nút tay cầm tương ứng (góc trên); cảm ứng thì ẩn (setHints).
+    for (const [act, el] of [['interact', this.interactEl], ['potion', this.potionEl], ['lantern', this.lanternEl], ['pause', pause], ['bag', bag], ['hint', hint]] as const) {
+      const kb = document.createElement('span');
+      kb.className = 'tb-kb';
+      kb.hidden = true;
+      el.append(kb);
+      this.kb.set(act, kb);
+    }
 
     // Bản đồ lớn đang mở: cả màn là nút đóng (mọi nút khác ẩn).
     this.mapClose = this.button('th-map-close', 'touch-map-close');
@@ -621,6 +631,21 @@ export class TouchControls {
       this.input.touch.attackHeld = false;
     }
     this.placeHotspots();
+  }
+
+  /** Nhãn phím theo chế độ điều khiển: bàn phím → J K L ␣ E H Esc Tab G; tay cầm → nút theo loại; cảm ứng → như cũ, cần ảo hiện. */
+  setHints(mode: ControlMode) {
+    this.root.dataset['mode'] = mode;
+    for (const [key, act, glyph] of [['J', 'attack', 'J'], ['K', 'K', 'K'], ['L', 'L', 'L'], ['SPACE', 'SPACE', '␣']] as const) {
+      const k = this.slots.get(key)!.el.querySelector('.tb-key')!;
+      const t = mode === 'touch' ? glyph : actLabel(act, mode) || glyph;
+      if (k.textContent !== t) k.textContent = t;
+    }
+    for (const [act, el] of this.kb) {
+      const t = actLabel(act, mode);
+      el.hidden = !t;
+      if (el.textContent !== t) el.textContent = t;
+    }
   }
 
   /** Hiện/ẩn (ẩn khi có bảng che: tạm dừng, balo, hội thoại…) — ẩn thì nhả mọi ngón. */

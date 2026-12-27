@@ -68,7 +68,7 @@ for (const { w, h } of SIZES) {
   });
 }
 
-test('chế độ tay cầm ẩn nút cảm ứng, tắt công tắc thì hiện lại', async ({ page }) => {
+test('chế độ tay cầm: cụm nút vẫn hiện nhưng đổi nhãn sang nút tay cầm (IN-51), tắt công tắc thì về nhãn cảm ứng', async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 });
   await installPad(page);
   await newGameByKeyboard(page);
@@ -76,11 +76,12 @@ test('chế độ tay cầm ẩn nút cảm ứng, tắt công tắc thì hiện
   await page.evaluate(() => window.__mca!.app.updateSettings({ touchControls: 'on' }));
   await expect(page.getByTestId('touch-controls')).toBeVisible();
   await page.evaluate(() => ((window as any).__pad.connected = true));
-  await expect(page.getByTestId('touch-controls')).toBeHidden();
+  await expect(page.getByTestId('touch-controls')).toHaveAttribute('data-mode', 'pad');
+  await expect(page.getByTestId('touch-j').locator('.tb-key')).toHaveText('✕');
   await page.evaluate(() => window.__mca!.app.updateSettings({ padMode: false }));
-  await expect(page.getByTestId('touch-controls')).toBeVisible();
+  await expect(page.getByTestId('touch-controls')).toHaveAttribute('data-mode', 'touch');
   await page.evaluate(() => window.__mca!.app.updateSettings({ padMode: true }));
-  await expect(page.getByTestId('touch-controls')).toBeHidden();
+  await expect(page.getByTestId('touch-controls')).toHaveAttribute('data-mode', 'pad');
 });
 
 test('IN-48: nút tay cầm gọi đúng hành động + điều hướng Balo', async ({ page }) => {

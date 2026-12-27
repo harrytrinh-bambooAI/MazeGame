@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { BTN_INDEX, GAME_ACT, type GameAct, type PadBtn } from '@/domain/input/gamepadMap';
+import { padKindOf, padSym, type PadKind } from '@/domain/input/controlHint';
 import { Switch } from './switch';
 import { useStore } from './hooks';
 
@@ -10,14 +11,15 @@ const L3 = 10;
 const R3 = 11;
 const NAME = BTN_INDEX;
 const ACT: Record<GameAct, string> = { attack: 'Đánh', K: 'Chiêu K', L: 'Chiêu L', SPACE: 'Chiêu 3', interact: 'Tương tác', lantern: 'Đèn', potion: 'Bình máu', map: 'Bản đồ', pause: 'Tạm dừng', bag: 'Balo' };
-const SYM: Partial<Record<PadBtn, string>> = { cross: '✕', circle: '○', square: '□', triangle: '△', r1: 'R1', l1: 'L1', l2: 'L2', r2: 'R2', options: 'Options', share: 'Share', touchpad: 'Chạm' };
+const SHOWN: PadBtn[] = ['cross', 'circle', 'square', 'triangle', 'r1', 'l1', 'l2', 'r2', 'options', 'share'];
 
 interface Snap {
   name: string | null;
+  kind: PadKind;
   down: number[];
   axes: number[];
 }
-const NONE: Snap = { name: null, down: [], axes: [0, 0, 0, 0] };
+const NONE: Snap = { name: null, kind: 'unknown', down: [], axes: [0, 0, 0, 0] };
 
 function read(): Snap {
   const pads = (globalThis.navigator?.getGamepads?.() ?? []) as ArrayLike<Gamepad | null>;
@@ -26,7 +28,7 @@ function read(): Snap {
     if (!p?.connected) continue;
     const down: number[] = [];
     for (let k = 0; k < p.buttons.length; k++) if (p.buttons[k]!.pressed || p.buttons[k]!.value > 0.5) down.push(k);
-    return { name: p.id.replace(/\s*\(.*\)\s*$/, '') || p.id, down, axes: [p.axes[0] ?? 0, p.axes[1] ?? 0, p.axes[2] ?? 0, p.axes[3] ?? 0] };
+    return { kind: padKindOf(p.id), name: p.id.replace(/\s*\(.*\)\s*$/, '') || p.id, down, axes: [p.axes[0] ?? 0, p.axes[1] ?? 0, p.axes[2] ?? 0, p.axes[3] ?? 0] };
   }
   return NONE;
 }
@@ -57,7 +59,9 @@ export function PadTest({ app, phone }: { app: App; phone: boolean }) {
       <circle cx={cx + ax * 11} cy={cy + ay * 11} r="5" class="pad-dot" data-testid={`pad-stick-${id}`} data-x={ax.toFixed(2)} data-y={ay.toFixed(2)} />
     </g>
   );
-  const rows = (Object.keys(GAME_ACT) as PadBtn[]).filter((k) => SYM[k] && k !== 'touchpad');
+  const sym = (b: PadBtn) => padSym(b, snap.kind);
+  const tsz = (b: PadBtn) => (sym(b).length > 2 ? { fontSize: '7px' } : undefined); // "✕/A" nhỏ lại cho vừa nút tròn
+  const rows = (Object.keys(GAME_ACT) as PadBtn[]).filter((k) => SHOWN.includes(k));
   return (
     <div class={`pad-test${phone ? ' phone' : ''}`} data-testid="pad-test">
       <label class="row setting">
@@ -68,7 +72,7 @@ export function PadTest({ app, phone }: { app: App; phone: boolean }) {
         {snap.name ? `✅ Đã nhận: ${snap.name}${on ? '' : ' (chế độ tay cầm đang tắt)'}` : '🎮 Chưa thấy tay cầm — nhấn một nút trên tay cầm'}
       </div>
       <div class="pad-body">
-        <svg class="pad-svg" viewBox="0 0 260 130" role="img" aria-label="Hình tay cầm PS">
+        <svg class="pad-svg" viewBox="0 0 260 130" role="img" aria-label="Hình tay cầm">
           <rect x="52" y="4" width="34" height="12" rx="5" {...cls(NAME.l2, 'l2')} />
           <rect x="174" y="4" width="34" height="12" rx="5" {...cls(NAME.r2, 'r2')} />
           <rect x="46" y="20" width="44" height="12" rx="5" {...cls(NAME.l1, 'l1')} />
@@ -84,10 +88,10 @@ export function PadTest({ app, phone }: { app: App; phone: boolean }) {
           <circle cx="220" cy="92" r="8" {...cls(NAME.cross, 'cross')} />
           <circle cx="202" cy="74" r="8" {...cls(NAME.square, 'square')} />
           <circle cx="238" cy="74" r="8" {...cls(NAME.circle, 'circle')} />
-          <text x="220" y="59" class="pad-t">△</text>
-          <text x="220" y="95" class="pad-t">✕</text>
-          <text x="202" y="77" class="pad-t">□</text>
-          <text x="238" y="77" class="pad-t">○</text>
+          <text x="220" y="59" class="pad-t" style={tsz('triangle')}>{sym('triangle')}</text>
+          <text x="220" y="95" class="pad-t" style={tsz('cross')}>{sym('cross')}</text>
+          <text x="202" y="77" class="pad-t" style={tsz('square')}>{sym('square')}</text>
+          <text x="238" y="77" class="pad-t" style={tsz('circle')}>{sym('circle')}</text>
           {stick(96, 108, snap.axes[0]!, snap.axes[1]!, 'ls', lit(L3))}
           {stick(164, 108, snap.axes[2]!, snap.axes[3]!, 'rs', lit(R3))}
         </svg>
@@ -95,7 +99,7 @@ export function PadTest({ app, phone }: { app: App; phone: boolean }) {
           <tbody>
             {rows.map((k) => (
               <tr key={k} class={lit(NAME[k]) ? 'on' : ''}>
-                <th>{k === 'share' ? 'Share / Chạm' : SYM[k]}</th>
+                <th>{k === 'share' ? `${sym('share')} / ${sym('touchpad')}` : sym(k)}</th>
                 <td>{ACT[GAME_ACT[k]!]}</td>
               </tr>
             ))}
@@ -105,7 +109,7 @@ export function PadTest({ app, phone }: { app: App; phone: boolean }) {
             </tr>
             <tr>
               <th>Menu</th>
-              <td>✕ chọn · ○ đóng</td>
+              <td>{sym('cross')} chọn · {sym('circle')} đóng</td>
             </tr>
           </tbody>
         </table>

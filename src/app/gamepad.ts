@@ -1,5 +1,6 @@
 // Tay cầm PS (PAD-01): đọc navigator.getGamepads mỗi khung. Trong mê cung phát nút cho InputMap; khi có menu [data-nav]
 // đang hiện thì D-pad/cần trái = mũi tên, ✕ = bấm, ○ = Esc (dùng lại useKeyboardNav). Tay cầm đầu tiên là của máy này.
+import { padKindOf, setPadKind } from '@/domain/input/controlHint';
 import { navDir, pressedEdges, readPad, type PadBtn } from '@/domain/input/gamepadMap';
 import { setPadActive } from './touch';
 
@@ -72,6 +73,7 @@ export function pollGamepad(now = performance.now()) {
   if (isOn()) for (let i = 0; i < pads.length; i++) if (pads[i]?.connected) { p = pads[i]!; break; }
   const was = pad.connected;
   pad.connected = !!p;
+  if (p) setPadKind(padKindOf(p.id)); // nhãn nút theo loại tay cầm (PS / Xbox / chưa rõ)
   if (was !== pad.connected) {
     setPadActive(pad.connected);
     for (const f of changeListeners) f();
