@@ -3,6 +3,9 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.7.0] · 2026-12-27
+- ⚔️ **Tóm tắt:** 3 nghề khác chất (Sữa trâu hồi máu, Kem phép rộng, Bơ chí mạng ×3 + xuyên), 35 chiêu mở ở cấp 10–50 theo dòng hệ, chọn 3 chiêu tự do ở Balo → Sách, nâng bậc ⭐ + Ấn cho chiêu mới, số chí mạng nổi. Chơi chung tạm giữ bộ chiêu cũ.
 - Sửa kiểu dữ liệu trong test thừa hưởng bậc/Ấn để kiểm tra kiểu sạch (Jarvis).
 - 🔧 Kho chiêu nghề mới hiện đủ chữ (nhãn dòng "Băng-Nước", "Thực vật" và tên Ấn không còn bị cắt "…"), Kem ở màn nhỏ không còn tràn khung vì danh sách đồ cũ, và khi máy có tai thỏ hàng chiêu nằm trọn vùng an toàn (Will, K-251227-123).
 - 🧪 Chạy thử nâng bậc ⭐, Ấn, thừa hưởng từ chiêu cũ, Chiến lực và số chí mạng của nghề mới, cùng chạy lại tốc chạy cấp 50: cả 28 ca đạt, tốc chạy đã đúng 200/200/220; không có lỗi mới (Jennie, K-251227-122).
