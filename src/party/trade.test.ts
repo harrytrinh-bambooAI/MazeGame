@@ -5,7 +5,7 @@ import { Rng } from '@/core/rng';
 import { getTemplate, rollItemSpec } from '@/domain/items/items';
 import { itemToWire, tradePriceTiers } from '@/domain/trade/trade';
 import type { AppMsg, ItemWire, TradeSide } from '@/net/protocol';
-import { checkOffer, TRADE_ANSWER_MS, TRADE_COUNT_MS, TRADE_READY_MS, TradeEngine, type TradeEvent, type TradePort, type TradeVault } from './trade';
+import { checkOffer, itemKey, TRADE_ANSWER_MS, TRADE_COUNT_MS, TRADE_READY_MS, TradeEngine, type TradeEvent, type TradePort, type TradeVault } from './trade';
 
 const content = getContent();
 const spec = rollItemSpec(content, new Rng('t2'), { template: getTemplate(content, 'forest_helmet'), level: 5, rarity: 'rare', forClass: 'guardian' });
@@ -249,7 +249,7 @@ describe('TradeEngine · luồng hai pha (host = bé bán)', () => {
     expect(checkOffer(content, ITEM, { items: [], gold: -1 })).toBe(false);
     expect(checkOffer(content, ITEM, { items: [], gold: price + 1 })).toBe(true);
     expect(checkOffer(content, ITEM, { items: [], gold: 0 })).toBe(true); // một bên cho không
-    expect(checkOffer(content, { items: [], gold: 0 }, { items: [], gold: 0 })).toBe(false); // rỗng cả hai
+    expect(checkOffer(content, { items: [], gold: 0 }, { items: [], gold: 0 })).toBe(true); // rỗng cả hai = mở cửa sổ (SOC-3)
     expect(checkOffer(content, { items: [{ ...wire, id: 'la' }], gold: 0 }, GOLD)).toBe(false);
     expect(checkOffer(content, ITEM, GOLD)).toBe(true);
     expect(checkOffer(content, GOLD, ITEM)).toBe(true);
@@ -728,3 +728,329 @@ describe('TradeEngine · BUG-041-16 màn đếm bên mua không treo khi rớt',
     expect(r.v[1]!.state(id)).toBe('prep');
   });
 });
+
+// ───────────── SOC-3 · cửa sổ giao dịch (host điều phối, máy chỉ áp tin host phát)
+
+/** Balo giả nhiều món: ngữ nghĩa prepare/commit/abort như lệnh domain (giữ chỗ ẩn món + trừ vàng; commit chuyển; abort hoàn). */
+class Bag implements TradeVault {
+  held = new Set<string>();
+  trades = new Map<string, { state: 'prep' | 'done' | 'void'; peer: string; at: number; ids: string[]; gold: number; get: TradeSide; canExpire: boolean }>();
+  constructor(
+    public items: Set<string>,
+    public gold: number,
+  ) {}
+  findItem(w: ItemWire) {
+    const k = itemKey(w);
+    return this.items.has(k) && !this.held.has(k) ? k : null;
+  }
+  async prepare(a: Parameters<TradeVault['prepare']>[0]) {
+    if ([...this.trades.values()].some((t) => t.state === 'prep') || a.give.gold > this.gold || a.give.itemIds.some((i) => !this.items.has(i) || this.held.has(i))) return false;
+    this.gold -= a.give.gold;
+    a.give.itemIds.forEach((i) => this.held.add(i));
+    this.trades.set(a.id, { state: 'prep', peer: a.peer, at: 0, ids: a.give.itemIds, gold: a.give.gold, get: a.get, canExpire: a.canExpire === true });
+    return true;
+  }
+  async commit(id: string) {
+    const t = this.trades.get(id);
+    if (!t || t.state === 'void') return false;
+    if (t.state === 'prep') {
+      t.state = 'done';
+      t.ids.forEach((i) => (this.held.delete(i), this.items.delete(i)));
+      this.gold += t.get.gold;
+      t.get.items.forEach((w) => this.items.add(itemKey(w)));
+    }
+    return true;
+  }
+  async abort(id: string) {
+    const t = this.trades.get(id);
+    if (t?.state === 'prep') {
+      t.state = 'void';
+      this.gold += t.gold;
+      t.ids.forEach((i) => this.held.delete(i));
+    }
+  }
+  pending() {
+    return [...this.trades].filter(([, t]) => t.state === 'prep').map(([id, t]) => ({ id, peer: t.peer, at: t.at, canExpire: t.canExpire }));
+  }
+  state(id: string) {
+    return this.trades.get(id)?.state ?? 'none';
+  }
+}
+
+const mkWire = (seed: string, lv = 5): ItemWire => itemToWire({ ...rollItemSpec(content, new Rng(seed), { template: getTemplate(content, 'forest_helmet'), level: lv, rarity: 'rare', forClass: 'guardian' }), sparkle: false });
+const W = Array.from({ length: 22 }, (_, i) => mkWire(`w${i}`, 1 + (i % 9)));
+const wireKeys = (ws: ItemWire[]) => ws.map(itemKey);
+
+interface WRig {
+  net: Net;
+  bag: Bag[];
+  e: TradeEngine[];
+  ev: TradeEvent[][];
+  id: string;
+}
+const lastView = (r: WRig, i: number) => (r.ev[i]!.filter((x) => x.type === 'window').at(-1) as Extract<TradeEvent, { type: 'window' }> | undefined)?.view;
+const totals = (r: WRig) => ({ gold: r.bag.reduce((n, b) => n + b.gold, 0), items: r.bag.reduce((n, b) => n + b.items.size, 0), all: new Set(r.bag.flatMap((b) => [...b.items])).size });
+
+/** Hai bé 0 (mời) và 1; bé 0 có W[0..9] + 300 vàng, bé 1 có W[10..19] + 500 vàng; bé 2 chỉ để làm host khi cần. Mở cửa sổ đến hết bước ✔ của bên được mời. */
+async function openWindow(host = 0): Promise<WRig> {
+  const net = new Net();
+  net.host = host;
+  const bag = [new Bag(new Set(wireKeys(W.slice(0, 10))), 300), new Bag(new Set(wireKeys(W.slice(10, 20))), 500), new Bag(new Set(), 0)];
+  const ev: TradeEvent[][] = [[], [], []];
+  const e = bag.map((b, i) => {
+    const eng = new TradeEngine(net.port(i), b, content);
+    eng.on((x) => ev[i]!.push(x));
+    return eng;
+  });
+  const r: WRig = { net, bag, e, ev, id: '' };
+  expect(e[0]!.offer(1, emptySideT(), emptySideT())).toBe(true);
+  await flush();
+  r.id = (ev[1]!.find((x) => x.type === 'offer') as Extract<TradeEvent, { type: 'offer' }>).id;
+  e[1]!.answer(r.id, true);
+  await flush();
+  return r;
+}
+const emptySideT = (): TradeSide => ({ items: [], gold: 0 });
+const both = (r: WRig) => [lastView(r, 0), lastView(r, 1)];
+
+describe('TradeEngine · cửa sổ giao dịch (SOC-3)', () => {
+  it('mở cửa sổ rỗng cả hai bên, chưa giữ chỗ gì (AC-1)', async () => {
+    const r = await openWindow();
+    for (const i of [0, 1]) expect(lastView(r, i)).toEqual({ mine: emptySideT(), theirs: emptySideT(), myLocked: false, theirLocked: false, counting: false });
+    expect(r.bag.every((b) => b.trades.size === 0)).toBe(true);
+  });
+
+  it('thêm/bớt 20 món + vàng: bên kia thấy đúng; ô 21, món trùng, món không có trong balo bị từ chối (AC-6, 10, 11)', async () => {
+    const r = await openWindow();
+    for (const w of W.slice(0, 10)) expect(r.e[0]!.put(r.id, w)).toBe(true);
+    expect(r.e[0]!.put(r.id, W[0]!)).toBe(true); // lần gửi trùng khi mirror chưa kịp đổi: host bỏ im
+    await flush();
+    expect(lastView(r, 1)!.theirs.items).toHaveLength(10);
+    expect(r.e[0]!.put(r.id, W[0]!)).toBe(false); // mirror đã có → từ chối ngay
+    expect(r.e[0]!.put(r.id, W[15]!)).toBe(false); // không phải đồ của bé 0
+    expect(r.e[0]!.gold(r.id, 300, 300)).toBe(true);
+    expect(r.e[0]!.gold(r.id, 301, 300)).toBe(false);
+    expect(r.e[0]!.take(r.id, itemKey(W[3]!))).toBe(true);
+    await flush();
+    expect(lastView(r, 1)!.theirs).toEqual({ items: [...W.slice(0, 3), ...W.slice(4, 10)], gold: 300 });
+    expect(lastView(r, 0)!.mine).toEqual(lastView(r, 1)!.theirs);
+    // đủ 20 món ở một bên (kho giả mở rộng)
+    r.bag[0]!.items = new Set(wireKeys(W.slice(0, 22)));
+    for (const w of W.slice(10, 21)) r.e[0]!.put(r.id, w);
+    await flush();
+    expect(lastView(r, 0)!.mine.items).toHaveLength(20);
+    expect(r.e[0]!.put(r.id, W[21]!)).toBe(false);
+  });
+
+  it('đã khóa thì không sửa được; ✔ rỗng cả hai không khóa được; một bên khóa thì không đếm (AC-13, 14)', async () => {
+    const r = await openWindow();
+    expect(r.e[0]!.lock(r.id, true)).toBe(false);
+    r.e[0]!.put(r.id, W[0]!);
+    await flush();
+    expect(r.e[0]!.lock(r.id, true)).toBe(true);
+    await flush();
+    expect(both(r).map((v) => v?.counting)).toEqual([false, false]);
+    expect(lastView(r, 0)!.myLocked).toBe(true);
+    expect(lastView(r, 1)!.theirLocked).toBe(true);
+    expect(r.e[0]!.put(r.id, W[1]!)).toBe(false);
+    expect(r.e[0]!.gold(r.id, 5, 300)).toBe(false);
+    expect(r.e[0]!.take(r.id, itemKey(W[0]!))).toBe(false);
+    expect(r.e[1]!.put(r.id, W[10]!)).toBe(true); // bên chưa ✔ vẫn sửa được
+  });
+
+  it('bên kia đổi đồ/vàng → xóa ✔ của mình (AC-18, 19)', async () => {
+    const r = await openWindow();
+    r.e[0]!.put(r.id, W[0]!);
+    await flush();
+    r.e[0]!.lock(r.id, true);
+    await flush();
+    expect(lastView(r, 1)!.theirLocked).toBe(true);
+    r.e[1]!.gold(r.id, 50, 500);
+    await flush();
+    expect(both(r).map((v) => [v!.myLocked, v!.theirLocked])).toEqual([[false, false], [false, false]]);
+    r.e[0]!.lock(r.id, true);
+    await flush();
+    r.e[1]!.put(r.id, W[10]!);
+    await flush();
+    expect(lastView(r, 0)!.myLocked).toBe(false);
+  });
+
+  it('cả hai ✔ → tCount 10 s → prepare/commit; đồ + vàng chuyển đúng một lần, tổng bảo toàn (AC-15, 16, 26)', async () => {
+    const r = await openWindow();
+    const before = totals(r);
+    r.e[0]!.put(r.id, W[0]!);
+    r.e[0]!.put(r.id, W[1]!);
+    r.e[0]!.gold(r.id, 100, 300);
+    r.e[1]!.put(r.id, W[10]!);
+    r.e[1]!.gold(r.id, 40, 500);
+    await flush();
+    r.e[0]!.lock(r.id, true);
+    await flush();
+    r.e[1]!.lock(r.id, true);
+    await flush();
+    expect(r.ev[0]!.filter((x) => x.type === 'count')).toEqual([{ type: 'count', id: r.id, ms: TRADE_COUNT_MS }]);
+    expect(r.ev[1]!.filter((x) => x.type === 'count')).toHaveLength(1);
+    expect(both(r).map((v) => v!.counting)).toEqual([true, true]);
+    expect(r.bag.every((b) => b.trades.size === 0)).toBe(true); // chưa giữ chỗ trong lúc đếm
+    await r.net.advance(TRADE_COUNT_MS - 1);
+    expect(r.bag[0]!.trades.size).toBe(0);
+    await r.net.advance(1);
+    expect([r.bag[0]!.state(r.id), r.bag[1]!.state(r.id)]).toEqual(['done', 'done']);
+    expect(r.bag[0]!.gold).toBe(300 - 100 + 40);
+    expect(r.bag[1]!.gold).toBe(500 - 40 + 100);
+    expect(r.bag[0]!.items.has(itemKey(W[10]!))).toBe(true);
+    expect(r.bag[0]!.items.has(itemKey(W[0]!))).toBe(false);
+    expect(r.bag[1]!.items.has(itemKey(W[1]!))).toBe(true);
+    expect(totals(r)).toEqual(before);
+    expect(r.ev[0]!.at(-1)!.type).toBe('done');
+    expect(r.ev[1]!.at(-1)!.type).toBe('done');
+  });
+
+  it('hai bên ✔ cùng lúc: chỉ MỘT bộ đếm (AC-20); host là bé thứ ba vẫn chạy', async () => {
+    const r = await openWindow(2);
+    for (const i of [0, 1]) expect(r.e[i]!.gold(r.id, 10, 300)).toBe(true);
+    await flush();
+    expect(r.e[0]!.lock(r.id, true) && r.e[1]!.lock(r.id, true)).toBe(true);
+    await flush();
+    expect(r.net.log.filter((m) => m.k === 'tCount')).toHaveLength(2); // một lần cho mỗi bên
+    expect(r.net.timers.filter((t) => !t.dead && t.at === TRADE_COUNT_MS)).toHaveLength(1);
+    const before = totals(r);
+    await r.net.advance(TRADE_COUNT_MS);
+    expect([r.bag[0]!.state(r.id), r.bag[1]!.state(r.id)]).toEqual(['done', 'done']);
+    expect(totals(r)).toEqual(before);
+  });
+
+  it('✖ Hủy trong 10 s: dừng đếm, mở khóa CẢ HAI, chưa giữ chỗ; ✔ lại từ đầu thì xong (AC-17)', async () => {
+    const r = await openWindow();
+    r.e[0]!.put(r.id, W[0]!);
+    r.e[1]!.gold(r.id, 20, 500);
+    await flush();
+    r.e[0]!.lock(r.id, true);
+    r.e[1]!.lock(r.id, true);
+    await flush();
+    await r.net.advance(4000);
+    expect(r.e[1]!.lock(r.id, false)).toBe(true);
+    await flush();
+    expect(both(r).map((v) => [v!.myLocked, v!.theirLocked, v!.counting])).toEqual([[false, false, false], [false, false, false]]);
+    await r.net.advance(TRADE_COUNT_MS * 2);
+    expect(r.bag.every((b) => b.trades.size === 0)).toBe(true);
+    const before = totals(r);
+    r.e[0]!.lock(r.id, true);
+    r.e[1]!.lock(r.id, true);
+    await flush();
+    await r.net.advance(TRADE_COUNT_MS);
+    expect(r.bag[0]!.state(r.id)).toBe('done');
+    expect(totals(r)).toEqual(before);
+  });
+
+  it('rớt mạng giữa đếm → hủy cả giao dịch, đồ + vàng nguyên vẹn (AC-21)', async () => {
+    const r = await openWindow();
+    const snap = r.bag.map((b) => [b.gold, [...b.items].sort().join()]);
+    r.e[0]!.put(r.id, W[0]!);
+    r.e[1]!.gold(r.id, 20, 500);
+    await flush();
+    r.e[0]!.lock(r.id, true);
+    r.e[1]!.lock(r.id, true);
+    await flush();
+    await r.net.advance(5000);
+    r.net.online.delete(1);
+    r.net.roomChanged();
+    await flush();
+    await r.net.advance(TRADE_COUNT_MS * 2);
+    expect(kinds2(r, 0)).toContain('stopped');
+    expect(kinds2(r, 1)).toContain('stopped');
+    expect(r.bag.every((b) => b.trades.size === 0)).toBe(true);
+    expect(r.bag.map((b) => [b.gold, [...b.items].sort().join()])).toEqual(snap);
+    r.net.online.add(1);
+    r.net.roomChanged();
+    await flush();
+    expect(lastView(r, 0)!.counting).toBe(true); // bản nhìn cuối trước khi đóng; cửa sổ đã đóng nên không còn sửa được
+    expect(r.e[0]!.put(r.id, W[1]!)).toBe(false);
+  });
+
+  it('chủ phòng rớt giữa đếm → bé còn lại hủy, nguyên vẹn (AC-23)', async () => {
+    const r = await openWindow();
+    r.e[0]!.put(r.id, W[0]!);
+    r.e[1]!.gold(r.id, 20, 500);
+    await flush();
+    r.e[0]!.lock(r.id, true);
+    r.e[1]!.lock(r.id, true);
+    await flush();
+    r.net.online.delete(0);
+    r.net.roomChanged();
+    await flush();
+    await r.net.advance(TRADE_COUNT_MS * 2);
+    expect(kinds2(r, 1)).toContain('stopped');
+    expect(r.bag.every((b) => b.trades.size === 0)).toBe(true);
+    expect(r.bag[1]!.gold).toBe(500);
+    expect(r.bag[0]!.items.size).toBe(10);
+  });
+
+  it('máy v5 (không cờ soc) trong phòng: không mở được cửa sổ (canTrade sai) (AC-SOC-2 / canTrade)', async () => {
+    const net = new Net();
+    net.legacy = true;
+    const bag = [new Bag(new Set(), 0), new Bag(new Set(), 0)];
+    const ev: TradeEvent[][] = [[], []];
+    const e = bag.map((b, i) => {
+      const eng = new TradeEngine(net.port(i), b, content);
+      eng.on((x) => ev[i]!.push(x));
+      return eng;
+    });
+    expect(e[0]!.offer(1, emptySideT(), emptySideT())).toBe(true);
+    await flush();
+    expect(ev[0]!.map((x) => x.type)).toEqual(['stopped']);
+    expect(ev[1]!).toEqual([]);
+    expect(net.log.some((m) => m.k === 'tOffer' && m.to === 1)).toBe(false);
+  });
+
+  it('🚪 đóng cửa sổ chỉ khi chưa ai khóa; ItemWire sai → host dừng; vàng không đủ lúc giữ chỗ → hủy nguyên vẹn (AC-2, 12, 29)', async () => {
+    const r = await openWindow();
+    r.e[0]!.put(r.id, W[0]!);
+    await flush();
+    r.e[0]!.lock(r.id, true);
+    await flush();
+    r.e[1]!.answer(r.id, false); // đã có người khóa → host bỏ qua
+    await flush();
+    expect(kinds2(r, 1)).not.toContain('stopped');
+    r.e[0]!.lock(r.id, false);
+    await flush();
+    // món sai dạng gửi thẳng (bỏ qua kiểm của máy): host dừng cả giao dịch
+    (r.net.port(0) as TradePort).send({ k: 'tPut', id: r.id, item: { ...W[1]!, id: 'la' } }, 0);
+    await flush();
+    expect(kinds2(r, 0)).toContain('stopped');
+    expect(kinds2(r, 1)).toContain('stopped');
+    // cửa sổ mới: UI khai khống vàng khả dụng → prepare NO_GOLD → hủy
+    const r2 = await openWindow();
+    const before = totals(r2);
+    r2.e[0]!.gold(r2.id, 999, 999);
+    r2.e[1]!.gold(r2.id, 1, 500);
+    await flush();
+    r2.e[0]!.lock(r2.id, true);
+    r2.e[1]!.lock(r2.id, true);
+    await flush();
+    await r2.net.advance(TRADE_COUNT_MS + 40_000);
+    expect(r2.bag.some((b) => [...b.trades.values()].some((t) => t.state === 'done'))).toBe(false);
+    expect(kinds2(r2, 0)).toContain('stopped');
+    expect(totals(r2)).toEqual(before);
+    expect(r2.bag.every((b) => b.held.size === 0)).toBe(true);
+  });
+
+  it('bên được mời ✖ lời mời → đóng, không giữ chỗ gì (AC-2)', async () => {
+    const net = new Net();
+    const bag = [new Bag(new Set(), 0), new Bag(new Set(), 0)];
+    const ev: TradeEvent[][] = [[], []];
+    const e = bag.map((b, i) => {
+      const eng = new TradeEngine(net.port(i), b, content);
+      eng.on((x) => ev[i]!.push(x));
+      return eng;
+    });
+    e[0]!.offer(1, emptySideT(), emptySideT());
+    await flush();
+    const id = (ev[1]!.find((x) => x.type === 'offer') as Extract<TradeEvent, { type: 'offer' }>).id;
+    e[1]!.answer(id, false);
+    await flush();
+    expect(ev[0]!.map((x) => x.type)).toEqual(['asked', 'stopped']);
+    expect(ev[1]!.map((x) => x.type)).toEqual(['offer', 'stopped']);
+  });
+});
+const kinds2 = (r: WRig, i: number) => r.ev[i]!.map((x) => x.type);

@@ -197,14 +197,14 @@ export const AppMsg = z.discriminatedUnion('k', [
   /** Máy thấy giao dịch dở (`prep`) sau khi nối lại: hỏi host và bên kia quyết định. */
   z.object({ k: z.literal('tAsk'), id: TradeId }),
   // ----- v6: cửa sổ đổi đồ (SOC-2). Chỉ số, id mẫu, boolean — không có chuỗi tự do. Máy v5 bỏ qua.
-  /** Bỏ một món vào ô của mình. */
-  z.object({ k: z.literal('tPut'), id: TradeId, item: ItemWire }),
+  /** Bỏ một món vào ô của mình. Bé → host không có `from`; host phát lại cho CẢ HAI bên kèm `from` (chỗ người sửa): máy chỉ áp tin do host phát, theo thứ tự host. */
+  z.object({ k: z.literal('tPut'), id: TradeId, from: Seat.optional(), item: ItemWire }),
   /** Lấy món ra; `key` = id mẫu + dấu băm ngắn do máy tạo lúc `tPut`. */
-  z.object({ k: z.literal('tTake'), id: TradeId, key: z.string().min(1).max(64) }),
+  z.object({ k: z.literal('tTake'), id: TradeId, from: Seat.optional(), key: z.string().min(1).max(64) }),
   /** Đặt số vàng của mình. */
-  z.object({ k: z.literal('tGold'), id: TradeId, gold: z.number().int().min(0).max(999_999) }),
+  z.object({ k: z.literal('tGold'), id: TradeId, from: Seat.optional(), gold: z.number().int().min(0).max(999_999) }),
   /** `on:true` = ✔ Xác nhận (khóa); `on:false` = ✖ Hủy / mở khóa. */
-  z.object({ k: z.literal('tLock'), id: TradeId, on: z.boolean() }),
+  z.object({ k: z.literal('tLock'), id: TradeId, from: Seat.optional(), on: z.boolean() }),
   /** Host → hai bên: đếm ngược theo đồng hồ host (`ms` còn lại); các máy chỉ vẽ. */
   z.object({ k: z.literal('tCount'), id: TradeId, ms: z.number().int().min(0).max(30_000) }),
   // ----- v6: thẻ thông tin theo yêu cầu (pull) và lời mời vào tổ

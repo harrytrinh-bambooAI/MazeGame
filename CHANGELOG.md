@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🔁 (Nền cửa sổ đổi đồ, chưa có giao diện) Máy chủ phòng điều phối cửa sổ đổi đồ hai bên: mở rỗng, đặt/bớt tới 20 món + vàng, ✔ khóa, bên kia sửa thì ✔ bị xóa, cả hai ✔ thì đếm 10 giây rồi mới giữ chỗ và đổi; hủy trong 10 giây mở khóa cả hai; rớt mạng thì hủy, đồ và vàng nguyên vẹn; phòng có máy bản cũ không mở được (Justin, K-251228-SOC-3).
 - 🪪 (Nền thẻ thông tin, chưa có giao diện) Máy trả lời khi bạn chạm xem: gửi đồ đang mặc, ⚡ Chiến lực, cấp, nghề và chỉ số của mình — không vàng, balo, pet hay tên thật; máy nhận kiểm lại từng món, hỏi dồn thì bỏ bớt (Justin, K-251228-SOC-4).
 - 🌐 (Nền bạn bè trong phòng, chưa có giao diện) Giao thức phòng lên bản 6: thêm tin xem thẻ thông tin bạn, mời vào tổ và cửa sổ đổi đồ hai bên (không có chữ tự do, không chat); máy bản 5 vẫn vào phòng và chơi như cũ nhưng chưa đổi đồ được (Justin, K-251228-SOC-2).
 - 🔁 (Nền đổi đồ) Sửa sau soát: đổi 5 lấy 5 khi balo đầy giờ được, chỗ nhận đồ giữ từ lúc chuẩn bị nên bên chốt sau không bị kẹt "Balo đầy" làm lệch hai bên, và phòng lẫn máy bản cũ không đổi đồ được.
