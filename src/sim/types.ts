@@ -99,6 +99,10 @@ export type SimEvent =
   /** Ấn Hồi: hồi máu khi đòn kỹ năng trúng. */
   | { type: 'heroHeal'; amount: number; x: number; y: number; seat?: number }
   | { type: 'bossHeal'; amount: number; x: number; y: number }
+  /** 0.7.12 (live): 🛡 Gọi giáp của boss: 'warn' báo trước, 'on' bất tử `ms`, 'off' hết giáp. Đòn trúng khi giáp bật = 0 sát thương (`blocked`). */
+  | { type: 'bossArmor'; state: 'warn' | 'on' | 'off'; ms: number; x: number; y: number }
+  /** 0.7.12 (live): boss hồi máu khi yên ≥ 3 s (gộp mỗi giây); `amount` máu vừa hồi. */
+  | { type: 'bossRegen'; amount: number; x: number; y: number }
   | { type: 'heroBlock'; x: number; y: number; full: boolean; seat?: number }
   /** Khiên định kỳ (bộ Vệ Binh 6 món): bật (absorbed 0) / hút đòn (`amount` còn lại, on=false khi vỡ). */
   | { type: 'gearShield'; on: boolean; amount: number; absorbed: number; x: number; y: number; seat?: number }

@@ -108,6 +108,15 @@ export abstract class BossBase {
   lastHealAt = -1e9;
   /** Đội: bit i = bé chỗ i đã làm boss hồi máu một lần (mỗi bé 1 lần). */
   healedMask = 0;
+  /** 🛡 Gọi giáp (0.7.12, live): giờ bắt đầu báo trước, giờ giáp hết, giờ được gọi lại. */
+  private armorWarnAt = 0;
+  private armorUntil = 0;
+  private nextArmorAt = 0;
+  /** Hồi máu khi yên (0.7.12): giờ nhận sát thương gần nhất, phần lẻ chưa cộng, máu đã hồi chưa báo FE, giờ báo gần nhất. */
+  private lastDamagedAt = 0;
+  private regenAcc = 0;
+  private regenPend = 0;
+  private regenEmitAt = 0;
   /** Giờ (World) đòn chí tử được dùng lại; đòn đến sớm hơn chỉ là đòn mạnh (không chí tử). */
   lethalReadyAt = 0;
   private lethalArmed = false;
@@ -251,7 +260,52 @@ export abstract class BossBase {
 
   /** Bất tử khi ngủ / biến hình / đã hạ, hoặc khi module báo đang có giáp. */
   get invulnerable() {
-    return this.state === 'dormant' || this.state === 'phase_change' || this.state === 'defeated' || this.guarded();
+    return this.state === 'dormant' || this.state === 'phase_change' || this.state === 'defeated' || this.armorOn || this.guarded();
+  }
+
+  /** Giáp 🛡 đang bật (đặt lại mỗi lượt `updateLive`). */
+  armorOn = false;
+
+  /** 0.7.12 (live): gọi giáp + hồi máu khi yên. Chạy mỗi lượt khi boss còn sống và đã thức. */
+  private updateLive(w: World, dt: number) {
+    const d = this.live?.d;
+    if (!d || this.state === 'dormant' || this.state === 'defeated') return;
+    const now = w.time;
+    if (this.nextArmorAt === 0) {
+      this.nextArmorAt = now + d.armorCdMs;
+      this.lastDamagedAt = now;
+      this.regenEmitAt = now;
+    }
+    if (this.armorOn && now >= this.armorUntil) {
+      this.armorOn = false;
+      w.emit({ type: 'bossArmor', state: 'off', ms: 0, x: this.pos.x, y: this.pos.y });
+    }
+    if (d.armorMs > 0 && this.state !== 'phase_change') {
+      if (this.armorWarnAt > 0 && now >= this.armorWarnAt + d.armorWarnMs) {
+        this.armorWarnAt = 0;
+        this.armorOn = true;
+        this.armorUntil = now + d.armorMs;
+        this.nextArmorAt = now + d.armorMs + d.armorCdMs;
+        w.emit({ type: 'bossArmor', state: 'on', ms: d.armorMs, x: this.pos.x, y: this.pos.y });
+      } else if (this.armorWarnAt === 0 && !this.armorOn && now >= this.nextArmorAt) {
+        this.armorWarnAt = now;
+        w.emit({ type: 'bossArmor', state: 'warn', ms: d.armorWarnMs, x: this.pos.x, y: this.pos.y });
+      }
+    }
+    if (d.idleHealPct > 0 && this.state !== 'phase_change' && this.hp < this.maxHp && now - this.lastDamagedAt >= d.idleHealAfterMs) {
+      this.regenAcc += (this.maxHp * d.idleHealPct * dt) / 1000;
+      const whole = Math.min(Math.floor(this.regenAcc), this.maxHp - this.hp);
+      if (whole > 0) {
+        this.regenAcc -= whole;
+        this.hp += whole;
+        this.regenPend += whole;
+      }
+    }
+    if (this.regenPend > 0 && now - this.regenEmitAt >= 1000) {
+      w.emit({ type: 'bossRegen', amount: this.regenPend, x: this.pos.x, y: this.pos.y });
+      this.regenPend = 0;
+      this.regenEmitAt = now;
+    }
   }
 
   /** Lõi lộ → nhận thêm sát thương (module quyết định). */
@@ -342,6 +396,7 @@ export abstract class BossBase {
     }
     const dmg = Math.round(mitigate(atk, this.def) * (this.exposed || w.time < this.liveExposedUntil ? this.spec.exposedDamageMul : 1) * (this.trial?.damageMul(w, this) ?? 1));
     this.hp = Math.max(0, this.hp - dmg);
+    if (dmg > 0) this.lastDamagedAt = w.time;
     this.onHit(w);
     if (this.hp <= 0) {
       this.set('defeated', w.time);
@@ -364,6 +419,7 @@ export abstract class BossBase {
 
   update(w: World, dt: number) {
     const now = w.time;
+    this.updateLive(w, dt);
     switch (this.state) {
       case 'defeated':
         return;
@@ -449,6 +505,9 @@ export abstract class BossBase {
     this.hp = this.phaseHp();
     this.targetSeat = -1;
     this.extra?.cancel();
+    this.armorOn = false;
+    this.armorWarnAt = this.armorUntil = this.nextArmorAt = 0;
+    this.regenAcc = this.regenPend = 0;
     this.set('dormant', now);
     this.trial?.onReset();
     this.onReset();
@@ -524,6 +583,11 @@ export interface LiveD {
   comboEveryMs: number;
   atkSpeed: number;
   moveSpeed: number;
+  armorMs: number;
+  armorCdMs: number;
+  armorWarnMs: number;
+  idleHealPct: number;
+  idleHealAfterMs: number;
 }
 
 /** Trạng thái gây sát thương của đòn thường (cận chiến); mọi đòn khác là chiêu. */

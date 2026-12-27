@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Boss biết gọi giáp 🛡 (báo trước, rồi vài giây không bị thương) và tự hồi máu khi bạn ngừng đánh 3 giây; ở mức Khó càng nhanh (K-251227-234).
 
 ## [0.7.11] · 2026-12-27
 - Bình máu hồi chiêu 25 giây (trước 30 giây), tính theo giờ thật nên máy giật cũng không chờ quá 30 giây; vòng hồi chiêu trên nút khớp (K-251227-236).

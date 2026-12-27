@@ -457,6 +457,12 @@ export const CombatSchema = z.object({
         comboEveryMs: z.number().int().min(0).default(0),
         atkSpeed: z.number().positive().default(1),
         moveSpeed: z.number().positive().default(1),
+        /** K-251227-234 (0.7.12, creepLive): chiêu 🛡 Gọi giáp (báo trước `armorWarnMs`, bất tử `armorMs`, hồi `armorCdMs`; 0 = tắt) và hồi máu khi yên (`idleHealPct` máu tối đa mỗi giây sau `idleHealAfterMs` không nhận sát thương). */
+        armorMs: z.number().int().min(0).default(0),
+        armorCdMs: z.number().int().min(0).default(0),
+        armorWarnMs: z.number().int().min(0).default(0),
+        idleHealPct: z.number().min(0).max(1).default(0),
+        idleHealAfterMs: z.number().int().min(0).default(0),
       }),
     )
     .default({}),
