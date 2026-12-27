@@ -605,7 +605,10 @@ export class MazeScene extends Phaser.Scene {
     this.marks?.update(now);
     for (const e of this.world.enemies) {
       let v = this.enemyViews.get(e.uid);
-      if (!v) this.enemyViews.set(e.uid, (v = new EnemyView(this, e)));
+      if (!v) {
+        if (!e.alive) continue; // xác đã dọn view: không dựng lại mỗi khung (rò sprite + tween)
+        this.enemyViews.set(e.uid, (v = new EnemyView(this, e)));
+      }
       if (v.update(e, alpha, now, this.world.vision.isVisible(e.pos.x, e.pos.y), this.world.shellKinds(e)) && !e.alive) this.enemyViews.delete(e.uid);
     }
     if (this.localPet && this.petView) this.petView.update(this.localPet, alpha, now);
