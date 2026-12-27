@@ -1,5 +1,5 @@
 # BALANCE-0.8 · Cân bằng quái (một mình + đội) · K-251227-190
-Phiên bản: v1.01 · 2026-12-27 · Justin (BE-1)
+Phiên bản: v1.02 · 2026-12-27 · Justin (BE-1)
 
 Nguồn đo: `src/sim/balanceMonsters.test.ts` (đo như khi chơi thật: cờ classKit + setTier + creepLive bật, đồ tham chiếu đúng cấp, bạo kích tắt để đo sạch). Nguồn số: `src/content/data/combat.json › creepLiveScale`. Golden không đổi (cờ live tắt ở golden/bot/cân bằng cũ).
 
@@ -89,6 +89,16 @@ Ván bot đi hết màn (đồ tham chiếu, 2 hạt giống, tối đa 6 phút;
 | Lâu Đài 50 | 0/3 hết giờ, 8 | 0/3 hết giờ, 9 | 1/2, 12, 892 |
 Nhận xét: quái cùng cấp vùng không đổi nhiều trước/sau (sàn chỉ tác động quái thấp cấp). Hộ vệ bot qua Rừng/Mỏ/Đầm/Thành Cổ gần như không bị hạ (0–2 lần/3 ván): quái cùng cấp vẫn dễ với bot Hộ vệ; Lâu Đài thật sự khó (12 lần bị hạ/2 ván, 1/2 thắng). Chưa đổi số `combat.json`; đề xuất chờ đợt 2 (3 nghề) rồi mới xét tăng `atk` cho vùng 1–4 nếu Xạ thủ/Pháp sư cũng gần như không bị hạ.
 
+## 5c. Đợt 2 (v1.02) · bot 3 nghề solo theo mốc cấp (K-251227-204)
+3 hạt giống = Hộ vệ / Xạ thủ / Pháp sư, trần 15 phút, số SAU (cờ live hiện hành).
+| Màn (cấp) | Thắng | Lần bị hạ (cả 3 ván) | Giây TB |
+|---|---|---|---|
+| Rừng 5 | 3/3 | 1 | 102 |
+| Rừng 10 | 3/3 | 1 | 111 |
+| Mỏ 20 | 3/3 | 6 | 284 |
+| Đầm 30 | 2/3 | 29 | 581 |
+Nhận xét: Rừng gần như không bị hạ (bot sống), Đầm 30 bị hạ nhiều (chủ yếu nghề đánh xa/phép). Không đổi số. Đợt 3 (đội, điều tra Đầm đội 3) DỪNG theo lệnh Harry/Jarvis (K-204 đóng với phạm vi đo thực tế: đợt 1 + 2); Harry thực ra muốn tăng sức boss, chuyển sang K-213/K-214.
+
 ## 6. Giới hạn còn lại
 - Bot đội 3 người ở Đầm cấp 23 thua 0/2 cả trước lẫn sau (bot không phối hợp, bị hạ hàng chục lần): không do đợt này, cần chơi thử thật. Số ván bot ít (2 hạt giống, 2 màn) vì máy tải; chưa đo bot Mỏ/Lâu đài, cấp 5/10/20/30 theo vùng.
 - Bảng mới đo đòn đánh thường, bạo kích tắt; chiêu và bạo kích giảm số đòn thực tế ~20–40%.
@@ -100,5 +110,6 @@ Nhận xét: quái cùng cấp vùng không đổi nhiều trước/sau (sàn ch
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-27 | Đợt 2: bot 3 nghề × Rừng 5/10, Mỏ 20, Đầm 30 | Justin (BE-1) |
 | v1.01 | 2026-12-27 | Đợt 1: bot Hộ vệ solo mọi vùng, trần 15 phút | Justin (BE-1) |
 | v1.00 | 2026-12-27 | Bản đầu: đo trước/sau, hệ số, giới hạn | Justin (BE-1) |

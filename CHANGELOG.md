@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 📊 Thêm số đo bot 3 nghề ở Rừng, Mỏ, Đầm theo mốc cấp, chưa đổi độ khó (Justin, K-251227-204 đợt 2)
 - 📊 Đo độ khó quái bằng bot Hộ vệ ở cả 5 vùng (Rừng → Lâu Đài), chỉ thêm số đo, chưa đổi độ khó (Justin, K-251227-204 đợt 1)
 - ⚔️ Quái khỏe hơn: Hộ vệ cấp cao vào vùng thấp không còn một chém chết quái (quái thấp cấp tối thiểu 4 đòn, đánh đau hơn), tinh anh trâu hơn quái thường, chơi chung cũng có quái mạnh như đi một mình (Justin, K-251227-190)
 - 🏡 Ở làng không còn hiện nhầm dấu "🌀 Mê cung tự do" còn sót từ ván trước trên khung Mục tiêu.
