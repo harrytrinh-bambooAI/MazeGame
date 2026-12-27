@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+## [0.7.5] · 2026-12-27
+
 - Sửa bản đồ nhỏ ở làng: icon NPC (giỏ hàng, !, búa…) không còn bị lệch lên trên ra ngoài khung, nằm đúng chỗ NPC đứng (K-251227-171)
 
 ## [0.7.4] · 2026-12-27
