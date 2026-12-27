@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { regionOf } from '@/net/room';
+import { mainOrder, partyStoryQuest, storyIndex } from '@/domain/story/partyStory';
 import { createPartyContext } from '@/party/context';
 import { ELIG_WAIT_MS, buildNextStart, eligibleFor, nextState, type NextState } from '@/party/nextRound';
 import { useStore } from './hooks';
@@ -48,8 +49,21 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
     return s.subscribe(() => force((n) => n + 1));
   }, [s]);
   const room = s?.room;
-  const region = room && room.me >= 0 ? (regionOf(room, room.host) ?? regionFallback) : regionFallback;
   const c = app.character;
+  // HOTFIX 0.7.8: đội đang ở chế độ 📜 Cốt truyện → màn kế = nhiệm vụ chính thấp nhất trong đội (tính lại sau khi mỗi máy nhận xong nhiệm vụ).
+  const storyOn = !!room && room.me >= 0 && room.picks[room.host]?.m === 's';
+  const here = !!room && room.me >= 0 ? room.members.filter((m) => !m.away && m.hero) : [];
+  const storyQ = storyOn ? partyStoryQuest(app.content, here.map((m) => room!.story[m.seat]).filter((n): n is number => n !== undefined)) : null;
+  const playedIdx = mainOrder(app.content).findIndex((q) => q.id === /\|s=([A-Za-z0-9_-]+)/.exec(levelId ?? '')?.[1]);
+  const storyBehind = storyOn && playedIdx >= 0 && here.some((m) => (room!.story[m.seat] ?? -1) <= playedIdx);
+  const region = storyQ ? storyQ.region : room && room.me >= 0 ? (regionOf(room, room.host) ?? regionFallback) : regionFallback;
+  const myIdx = c ? storyIndex(app.content, c) : 0;
+  useEffect(() => {
+    if (s && s.room.me >= 0) s.announceStory(myIdx);
+  }, [s, myIdx, room?.me]);
+  useEffect(() => {
+    if (s && storyQ && s.room.me === s.room.host && s.room.phase === 'lobby' && s.room.picks[s.room.host]?.r !== storyQ.region) s.setPick(storyQ.region, undefined, 's');
+  }, [s, storyQ?.id, room?.phase]);
   // Báo cả phòng: máy mình đủ điều kiện vào bản đồ kế chưa.
   useEffect(() => {
     if (!s || !c || s.room.phase !== 'lobby' || s.room.me < 0) return;
@@ -72,6 +86,8 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
   }, [room?.homeCall]);
 
   let st: NextState = room ? nextState(room, region, due) : { kind: 'solo' };
+  // Chờ mọi máy nhận xong nhiệm vụ vừa thắng (tiến độ mới tới phòng) rồi mới tính màn kế; quá hạn thì thôi chờ.
+  if (storyBehind && !due && (st.kind === 'ready' || st.kind === 'blocked')) st = { kind: 'wait' };
   // IN-54: còn trong phòng thì LUÔN ở trong đội — khách không bao giờ có nút tự chơi lẻ; đội trưởng thiếu tin `elig` vẫn chơi tiếp cả đội.
   if (st.kind === 'solo' && room && room.me >= 0 && room.phase === 'lobby') {
     if (room.me !== room.host) st = { kind: 'guest', blocked: [] };
@@ -95,13 +111,13 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
   return {
     st,
     region,
-    regions,
+    regions: storyOn ? [] : regions,
     choose: (id: string) => {
       if (s && s.room.me === s.room.host && s.room.phase === 'lobby' && !party_moving(room)) s.setPick(id);
     },
     moving: !!room && room.phase === 'started',
     mates,
-    next: () => start(app.newMazeId(region)),
+    next: () => start(storyQ ? app.storyLevelId(storyQ) : app.newMazeId(region)),
     replay: () => !!levelId && start(levelId),
     homeAll: () => void s?.homeAll(),
     kick: (seat: number) => !!s && s.room.me === s.room.host && kickMember(s, seat),
