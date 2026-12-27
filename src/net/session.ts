@@ -1,7 +1,7 @@
 // Phiên LAN: ghép LanConnection + máy trạng thái phòng + phát hello/ready tự động. UI chỉ gọi hàm ở đây.
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
-import { Code, LAN_PATH, parseAppMsg, Seat, type AppMsg, type ClientMsg, type SeatSummary, type StartInfo } from './protocol';
+import { Code, LAN_PATH, parseAppMsg, Seat, MAX_MEMBERS, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
 import { canStart, hostGroup, initialRoom, planCount, reduceRoom, regionOf, type RoomEvent, type RoomView } from './room';
 import type { HeroProfile } from './protocol';
 
@@ -203,9 +203,9 @@ export class LanSession {
       const m = e.msg;
       if (m.t === 'm') {
         const d = parseAppMsg(m.d);
-        if (d && (d.k === 'in' || d.k === 'snap' || d.k === 'helpUse' || d.k === 'potion' || d.k === 'end' || d.k === 'need' || TRADE_KINDS.has(d.k))) {
+        if (d && (d.k === 'in' || d.k === 'snap' || d.k === 'helpUse' || d.k === 'potion' || d.k === 'end' || d.k === 'need' || d.k === 'seat' || TRADE_KINDS.has(d.k))) {
           for (const l of [...this.appListeners]) l(m.from, d);
-          if (d.k !== 'need' && d.k !== 'end') return;
+          if (d.k !== 'need' && d.k !== 'end' && d.k !== 'seat') return;
         }
       }
       this.dispatch({ type: 'server', msg: e.msg });
@@ -458,7 +458,7 @@ export class LanSession {
   }
 
   private helloMsg(): AppMsg {
-    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}) };
+    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid'] };
   }
 
   /** Gửi một tin ván (`to` vắng = mọi bạn). Trả false nếu đang không nối được. */
@@ -554,6 +554,21 @@ export class LanSession {
     this.sendApp(d, '*');
     if (r) for (const seat of outside) this.sendApp({ k: 'wait', r }, seat);
     this.dispatch({ type: 'server', msg: { t: 'm', from: this.room.me, d } });
+  }
+  /**
+   * Host, giữa ván (v5): đưa bạn `ls` (đang ⏳ ở phòng khoá) vào nhóm: khoá lại với nhóm dài thêm (relay tính lại người nhận `snap`), báo `seat` cho cả nhóm, gửi riêng `start` đủ chỗ cho bạn mới.
+   * false = không đủ điều kiện (không phải host / chưa ở ván / bạn đó không có trong phòng, đã trong nhóm, hoặc đủ 3 chỗ). Chỉ gọi khi bạn mới có cờ `mid` (máy v4 bỏ qua `seat`).
+   */
+  addToParty(ls: number, base: SeatBase): boolean {
+    const r = this.room;
+    if (r.me !== r.host || r.phase !== 'started' || !r.startInfo || r.party.includes(ls) || r.party.length >= MAX_MEMBERS || !r.members.some((m) => m.seat === ls)) return false;
+    const party = [...r.party, ls];
+    const seat: AppMsg = { k: 'seat', i: party.length - 1, ls, base };
+    this.conn.send({ t: 'lock', on: true, party, ...(r.playRegion ? { r: r.playRegion } : {}) });
+    this.sendApp(seat, '*');
+    this.dispatch({ type: 'server', msg: { t: 'm', from: r.me, d: seat } });
+    this.sendApp({ k: 'start', party, g: { ...r.startInfo, seats: [...r.startInfo.seats, base] }, ...(r.playRegion ? { r: r.playRegion } : {}) }, ls);
+    return true;
   }
   /** Host: ván xong → mở khoá phòng ở relay (bé chờ và nhóm cũ cùng về sảnh). */
   unlock() {

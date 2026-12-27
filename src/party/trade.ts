@@ -542,7 +542,8 @@ export function tradePortFromSession(
     me: () => s.room.me,
     host: () => s.room.host,
     roomCode: () => s.room.code ?? 'room',
-    canTrade: () => s.room.phase === 'lobby' && (extra.canTrade?.() ?? true),
+    // Giao dịch mới (bên được mời commit trước) chỉ an toàn khi MỌI bạn trong phòng là v5+ (có cờ `f`): phòng lẫn máy v4 thì chặn, tránh nhân đôi đồ/vàng.
+    canTrade: () => s.room.phase === 'lobby' && s.room.members.every((m) => m.seat === s.room.me || !!m.f?.length) && (extra.canTrade?.() ?? true),
     enabled: extra.enabled,
     present: (seat) => s.room.members.some((m) => m.seat === seat && !m.away),
     online: () => s.connState === 'open',
