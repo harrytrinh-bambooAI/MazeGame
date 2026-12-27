@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Xưởng Rèn khi chưa mở: hiện đường đi bằng hình (bản đồ ➜ Gấu Rêu ➜ xưởng có khóa) và các món đồ sắp rèn được, thay cho khoảng trống (Tommy, K-251227-203)
+
 - Tab Đồng hành: khoảng trống bên phải giờ có hình pet đang chọn cỡ lớn chạy hoạt hình (bay/đi theo kiểu di chuyển), đổi pet thì đổi hình, mặc ngoại hình thì hiện phụ kiện + quầng màu; giảm chuyển động thì đứng yên (Tommy, K-251227-193)
 - 🏡 Ở làng không còn hiện nhầm dấu "🌀 Mê cung tự do" còn sót từ ván trước trên khung Mục tiêu.
 - 📖 22 dạng 2 cho chiêu theo vũ khí (Búa 4, Gậy 2 tay 6, Súng 4, Nỏ 4, Pháo 4, mốc cấp 10 và 20): mở bằng sách biến thể như bộ chiêu gốc, đổi dạng ở làng ngay trong Balo → Sách (Charlie, K-251227-183)

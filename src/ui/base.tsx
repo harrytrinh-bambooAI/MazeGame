@@ -1115,9 +1115,21 @@ function CraftTab({ app }: { app: App }) {
     return (
       <div class="base-body single lock-pane" data-testid="craft-locked">
         <div class="lock-art" aria-hidden="true">
-          <span class="lock-furnace">🔥</span>
-          <span class="lock-pad"><Icon atlas="icons_ui" frame="lock" size={20} /></span>
+          <Icon atlas="icons_ui" frame="map" size={40} />
+          <span class="lock-arrow">➜</span>
           <AtlasSprite group="npc_bear" names={['idle_down']} size={72} />
+          <span class="lock-arrow">➜</span>
+          <span class="lock-furnace">
+            <Icon atlas="icons_ui" frame="forge" size={48} />
+            <span class="lock-pad"><Icon atlas="icons_ui" frame="lock" size={20} /></span>
+          </span>
+        </div>
+        <div class="lock-recipes" aria-hidden="true" data-testid="craft-locked-recipes">
+          {recipesFor(app.content, c).slice(0, 6).map((r) => (
+            <span class="lock-recipe" key={r.id}>
+              <Icon atlas="icons_items" frame={itemIconFrame(app.content, recipeStatus(app.content, c, () => 0, r).output)} size={36} />
+            </span>
+          ))}
         </div>
         <p class="lock-line">
           Cần thanh tẩy <b>Gấu Rêu</b> ở cuối Rừng Đom Đóm.

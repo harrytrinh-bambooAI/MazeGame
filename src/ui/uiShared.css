@@ -80,3 +80,13 @@ button.btn.primary:disabled { background: #2a2d55; border-color: var(--line); co
 @keyframes dlg-spin { to { transform: rotate(360deg) } }
 @media (prefers-reduced-motion: reduce) { .dlg-wait-ico { animation: none } }
 .rm .dlg-wait-ico { animation: none }
+
+/* Xưởng chưa mở: đường đi bằng icon (bản đồ ➜ Gấu Rêu ➜ xưởng) + các công thức sắp mở (mờ). K-251227-203 */
+.lock-art .lock-arrow { font-size: 0.6em; opacity: .7 }
+.lock-art .lock-furnace { position: relative; display: inline-flex; filter: grayscale(.8) brightness(.7) }
+.lock-art .lock-pad { position: absolute; right: -6px; bottom: -4px }
+.lock-recipes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap }
+.lock-recipe { opacity: .5; filter: grayscale(.7); display: inline-flex }
+@media (max-height: 500px) and (min-width: 600px) {
+  .lock-recipe .icon, .lock-recipes svg { max-width: 30px }
+}
