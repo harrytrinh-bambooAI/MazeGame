@@ -15,7 +15,7 @@ export const MIN_TELEGRAPH_MS = 900;
 /** Mỗi viên của loạt nhiều viên (quạt mảnh, đinh tán) gây ít hơn 1 đòn thường [cân bằng]. */
 export const SPLIT_MUL = 0.55;
 
-export const tele = (e: Enemy) => Math.max(MIN_TELEGRAPH_MS, e.def.attack.telegraphMs);
+export const tele = (e: Enemy) => Math.max(MIN_TELEGRAPH_MS, e.teleMs);
 
 /** Vùng cam gắn với quái (bot né được, mất khi quái bị hạ). */
 export function warnE(e: Enemy, w: World, shape: TelegraphShape, ms: number, lingerMs = 0) {

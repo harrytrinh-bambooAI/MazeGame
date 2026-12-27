@@ -4,6 +4,14 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Chọn mức boss ⭐ Dễ / ⭐⭐ Vừa / ⭐⭐⭐ Khó: một mình chọn ở Hành trình; chơi đội thì đội trưởng chọn, bạn khác chỉ xem; khóa khi bắt đầu đếm 3-2-1 (Charlie, K-251227-221)
+- ⏱️ Đòn chí tử của boss có hồi chiêu (Dễ 12 giây, Vừa 10, Khó 8), đòn đến sớm chỉ là đòn mạnh; đi đội 3 người quái bớt trâu hơn nữa (Justin, K-251227-220 bước 4)
+- 👥 Đi đội 2 người ở Đầm lầy đỡ khó hơn hẳn (quái bớt trâu khi đi đội, bot thắng 2/3 ván); tài liệu cân bằng ghi số đo độ khó boss Dễ/Vừa/Khó (Justin, K-251227-220 bước 3)
+- ⭐ Độ khó boss Dễ / Vừa / Khó: Vừa và Khó boss nhiều máu và đau hơn, báo trước ngắn hơn, cuối pha vô địch có nhiều vòng đỏ chí tử hơn (đội thì vòng đỏ rơi dưới chân từng bạn); mức Dễ giữ như hiện tại (Justin, K-251227-220 bước 2)
+- 👥 Chơi đội bớt bị vây: số quái chỉ ×1,5 (2 người) / ×2 (3 người), quái chỉ nhanh hơn khi đi một mình; khiên Hộ vệ đỡ đòn mạnh 💨 nhận 70% (Justin, K-251227-220 bước 1)
+- 📊 Thêm số đo đội 2 và 3 người ở Rừng/Đầm trước và sau khi quái mạnh lên (chỉ tài liệu, chưa đổi độ khó) (Justin, K-251227-214 bước 5)
+- 💨 Quái mạnh đánh đau gấp đôi nhưng báo trước rõ hơn (700–1100 ms theo loại), boss đánh đau hơn (trần 60% máu mỗi đòn), cuối pha vô địch boss tung vòng đỏ chí tử rồi lộ lõi cho bé đánh đau ×1,5; quái đỡ gắt hơn với Xạ thủ/Pháp sư (Justin, K-251227-214 bước 4)
+
 ## [0.7.9] · 2026-12-27
 - Ô ⚡ chiến lực ở góc trái trên luôn có số: không còn trống khi tải chậm, chơi chung, đổi nhân vật hay HUD dựng lại; thiếu dữ liệu thì tính từ chỉ số nhân vật đang có (K-251227-205).
 - Balo có nút 💰 Bán nhanh (làng và trong mê cung): bấm là hiện số món + vàng sẽ nhận theo cài đặt Tự bán (chưa cài thì bán đồ Trắng + Xanh), xác nhận mới bán, không bán đồ đang mặc/khóa; nút 🕒 sắp xếp thành MỘT nút chọn kiểu + chiều tăng/giảm, lọc Gợi ý đổi thành chip 💡 để khỏi lẫn với nút xếp (K-251227-186).

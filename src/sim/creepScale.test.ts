@@ -14,7 +14,7 @@ const K = content.combat.creepLiveScale;
 
 describe('CREEP-X3 quái cơ bản', () => {
   it('số chỉnh nằm trong combat.json', () => {
-    expect(K).toEqual({ hp: 5, atk: 3, speed: 1.4, react: 1.4, eliteHp: 2.6, eliteAtk: 3, minHits: 8, minHitPct: 0.09 });
+    expect(K).toEqual({ hp: 5, atk: 2.6, speed: 1.4, react: 1.4, eliteHp: 2.6, eliteAtk: 3, minHits: 8, minHitPct: 0.09 });
   });
   it('cờ bật: tốc + tầm phát hiện, hồi đòn theo creepLiveScale; máu/công ≥ hệ số (sàn chênh cấp chỉ nâng thêm)', () => {
     const off = mk(false).enemies.filter((e) => !e.elite);
@@ -51,8 +51,9 @@ describe('CREEP-X3 quái cơ bản', () => {
     const solo = new World(resolveLevel(content, 'gen:forest:s1', 5).level, content, { seed: 'x', heroStats: stats, creepLive: true });
     const party = new World(lv, content, { seed: 'x', party: [1, 2, 3].map(() => ({ stats, petId: null })), creepLive: true });
     const avg = (w: World) => w.enemies.filter((e) => !e.elite).reduce((a, e) => a + e.maxHp, 0) / w.enemies.filter((e) => !e.elite).length;
-    expect(avg(party) / avg(solo)).toBeGreaterThan(2.5);
-    expect(avg(party) / avg(solo)).toBeLessThan(3.5);
+    const k = 3 * content.combat.liveRules.partyCreepMul[1]!; // partyScale ×3 người, rồi liveRules.partyCreepMul (0.7.10)
+    expect(avg(party) / avg(solo)).toBeGreaterThan(k * 0.85);
+    expect(avg(party) / avg(solo)).toBeLessThan(k * 1.15);
   });
   it('cờ tắt: y như cũ', () => {
     for (const e of mk(false).enemies) {

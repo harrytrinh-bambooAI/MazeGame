@@ -406,6 +406,22 @@ export const CombatSchema = z.object({
       lethalMs: z.number().int().min(0).default(0),
       bossPhaseMs: z.number().int().min(0).default(0),
       potionCdMs: z.number().int().min(0).default(0),
+      /** Boss: trần một đòn (% máu tối đa) ở vùng có bossHitCap khi creepLive: một mình / đội ≥ 2 (0 = giữ cũ). */
+      bossHitPct: z.number().min(0).max(1).default(0),
+      bossHitPctParty: z.number().min(0).max(1).default(0),
+      /** Lộ lõi sau pha vô địch (ms, nhận ×exposedDamageMul) và vòng chí tử cuối pha (bán kính px). */
+      exposedMs: z.number().int().min(0).default(0),
+      bossPhaseLethalRadius: z.number().positive().default(220),
+      /** Quái thường 💨 (mạnh): công nhân heavyMul; báo trước ms theo id quái (cờ live). */
+      heavyEnemies: z.array(z.string()).default([]),
+      heavyMul: z.number().positive().default(1),
+      /** Khiên cầm tay đỡ đòn 💨 (hệ số nhận sát thương; 0 = dùng shieldBlock.damageTaken). */
+      /** Đội 2 / 3 người: nhân thêm lên máu quái cơ bản và sàn minHits (partyScale đã nhân máu theo người; thiếu = ×1). */
+      partyCreepMul: z.array(z.number().positive()).default([]),
+      /** Hồi chiêu đòn chí tử của boss (ms): đòn đến sớm hơn thì chỉ là đòn mạnh 💨 (không chí tử). */
+      lethalCdMs: z.number().int().min(0).default(0),
+      heavyShieldMul: z.number().min(0).max(1).default(0),
+      telegraphMs: z.record(z.string(), z.number().int().positive()).default({}),
       eliteLethalMs: z.number().int().min(0).default(0),
       eliteLethalCdMs: z.number().int().min(0).default(0),
       eliteLethalRadius: z.number().positive().default(120),
@@ -413,6 +429,26 @@ export const CombatSchema = z.object({
       eliteShieldAt: z.array(z.number().min(0).max(1)).default([]),
     })
     .prefault({}),
+  /**
+   * BOSS-DIFFICULTY (K-251227-220, creepLive): mức Vừa = `hard`, Khó = `very_hard` của bộ chọn Hành trình; Dễ (`medium`) = số liệu live hiện tại, không đổi.
+   * Thay (không nhân chồng) hệ số makeHard cũ. teleMul nhân báo trước boss không chí tử (sàn 700 ms); ults[n-1] = [số đòn chí tử cuối pha, số vòng đỏ đồng thời].
+   */
+  bossDifficulty: z
+    .record(
+      z.string(),
+      z.object({
+        hp: z.number().positive(),
+        atk: z.number().positive(),
+        teleMul: z.number().positive(),
+        lethalMs: z.number().int().positive(),
+        lethalCdMs: z.number().int().positive(),
+        exposedMs: z.number().int().min(0),
+        hitPct: z.number().min(0).max(1),
+        hitPctParty: z.number().min(0).max(1),
+        ults: z.array(z.tuple([z.number().int().positive(), z.number().int().positive()])),
+      }),
+    )
+    .default({}),
   /** Cân bằng theo số người (khóa "1" "2" "3"). */
   partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),
 });

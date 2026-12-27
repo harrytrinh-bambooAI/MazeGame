@@ -288,6 +288,8 @@ export class World {
   time = 0;
   /** Đang trong lượt cập nhật boss (đòn gây ra lúc này là đòn boss). */
   private bossTurn = false;
+  /** Đang chạy hành vi của quái 💨 (heavyEnemies): khiên cầm tay đỡ ×heavyShieldMul. */
+  private heavyTurn = false;
   tick = 0;
   private events: SimEvent[] = [];
   private nextProjectileId = 1;
@@ -326,7 +328,7 @@ export class World {
     });
     if (creepCfg) for (const h of this.heroes) h.gearShieldPct = Math.min(h.gearShieldPct, content.combat.liveRules.gearShieldMax);
     // BAL-08: sàn theo nhân vật (đòn mạnh nhất; máu/giáp của chỗ 0) cho quái thấp cấp hơn nhân vật.
-    this.creep = creepCfg ? { ...creepCfg, heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def } : null;
+    this.creep = creepCfg ? { ...creepCfg, speed: this.partyN > 1 ? 1 : creepCfg.speed, ...(this.partyN > 1 ? { hp: creepCfg.hp * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1), minHits: creepCfg.minHits * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1) } : {}), heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def, heavyIds: content.combat.liveRules.heavyEnemies, heavyMul: content.combat.liveRules.heavyMul, teleMs: content.combat.liveRules.telegraphMs } : null;
     let uid = 1;
     const mechSpawns = new Map<MechanismModule, Spawn[]>();
     for (const s of level.spawns) {
@@ -389,7 +391,7 @@ export class World {
         case 'boss': {
           const bossId = s.bossId ?? content.regionById.get(level.regionId)?.bossId;
           if (!bossId) throw new Error(`Màn ${level.id}: vùng ${level.regionId} không có boss`);
-          this.boss = createBoss(bossId, level.level, center(s), s.id, content.combat.bossScale?.[bossId], this.scale, this.creep ? { bossHp: content.combat.liveRules.bossHp, bossAtk: content.combat.liveRules.bossAtk, lethalMs: content.combat.liveRules.lethalMs, bossPhaseMs: content.combat.liveRules.bossPhaseMs } : null);
+          this.boss = createBoss(bossId, level.level, center(s), s.id, content.combat.bossScale?.[bossId], this.scale, this.creep ? { bossHp: content.combat.liveRules.bossHp, bossAtk: content.combat.liveRules.bossAtk, lethalMs: content.combat.liveRules.lethalMs, bossPhaseMs: content.combat.liveRules.bossPhaseMs, exposedMs: content.combat.liveRules.exposedMs, lethalRadius: content.combat.liveRules.bossPhaseLethalRadius, hitPct: content.combat.liveRules.bossHitPct, hitPctParty: content.combat.liveRules.bossHitPctParty, lethalCdMs: content.combat.liveRules.lethalCdMs } : null);
           if (s.data?.echo) this.boss.makeEcho(this, typeof s.data.echo === 'string' ? s.data.echo : undefined);
           if (s.data?.diff === 'hard' || s.data?.diff === 'very_hard') this.boss.makeHard(this, s.data.diff);
           break;
@@ -754,7 +756,9 @@ export class World {
         }
         if (near > wake) continue;
       }
+      this.heavyTurn = !!this.creep && this.content.combat.liveRules.heavyEnemies.includes(e.def.id);
       getBehavior(e.def.behavior)(e, this, dt);
+      this.heavyTurn = false;
       if (this.creep && e.elite) this.updateEliteLive(e);
     }
     for (let i = this.dangers.length - 1; i >= 0; i--) if (this.dangers[i]!.until <= this.time) this.dangers.splice(i, 1);
@@ -1747,6 +1751,11 @@ export class World {
   }
 
   /** Mọi đòn gây sát thương cho anh hùng đều phải nói rõ TRÚNG AI (`target`); mặc định chỗ 0 chỉ để mã n = 1 và test cũ. */
+  /** Đòn chí tử dạng vòng tròn (cuối pha vô địch của boss): ai còn trong bán kính thì ngã. */
+  lethalCircle(c: Vec, radius: number) {
+    for (const h of this.heroes) if (h.state !== 'down' && !h.removed && Math.hypot(h.pos.x - c.x, h.pos.y - c.y) <= radius + h.radius * 0.5) this.lethalHit(h, this.time);
+  }
+
   /** Trúng đòn chí tử: hạ ngay (godMode: còn 1 máu). */
   private lethalHit(h: Hero, now: number) {
     const dmg = h.maxHp + h.gearShield + 1;
@@ -1765,6 +1774,7 @@ export class World {
     const lr = this.content.combat.liveRules;
     const now = this.time;
     if (e.state === 'dead' || e.atk <= 1) return;
+    if (lr.eliteLethalMs <= 0) return; // luật tắt (bản 0.8 khi đo trước)
     while (e.shieldsDone < lr.eliteShieldAt.length && e.hp <= e.maxHp * lr.eliteShieldAt[e.shieldsDone]!) {
       e.shieldsDone++;
       e.invulUntil = now + lr.eliteShieldMs;
@@ -1834,7 +1844,7 @@ export class World {
     let mul = 1;
     // Cầm khiên + không đang đánh + đòn trực diện → tự đỡ (clip block thay hurt), nhận ít sát thương hơn.
     const sb = this.content.combat.shieldBlock;
-    if (h.hasShield && !h.attacking && h.facesToward(from, sb.frontArcDeg)) mul = sb.damageTaken;
+    if (h.hasShield && !h.attacking && h.facesToward(from, sb.frontArcDeg)) mul = this.heavyTurn && this.content.combat.liveRules.heavyShieldMul > 0 ? this.content.combat.liveRules.heavyShieldMul : sb.damageTaken;
     let dmg = Math.max(1, Math.round(mitigate(atk, h.def) * mul));
     // Bộ Vệ Binh 6 món — khiên định kỳ: hút sát thương trước khi trừ máu.
     if (h.gearShield > 0) {
@@ -1852,9 +1862,11 @@ export class World {
       }
     }
     // Bảo hiểm "không ai bị một phát" (đội ≥ 2): một đòn tối đa `maxHitPct` máu tối đa của người bị đánh. n = 1: 1 = tắt.
-    if (this.scale.maxHitPct < 1) dmg = Math.min(dmg, Math.max(1, Math.round(h.maxHp * this.scale.maxHitPct)));
+    const lrCap = this.creep && this.partyN > 1 ? (this.boss?.live?.hitPctParty ?? this.content.combat.liveRules.bossHitPctParty) : 0;
+    const maxHitPct = lrCap > 0 && this.bossTurn ? lrCap : this.scale.maxHitPct;
+    if (maxHitPct < 1) dmg = Math.min(dmg, Math.max(1, Math.round(h.maxHp * maxHitPct)));
     // Trần đòn boss (PD-402, BUG-T-02): bé tay trắng ở cấp vùng chịu ≥ 2 đòn; đồ chuẩn (13–19%/đòn) không chạm trần.
-    if (this.bossTurn && this.content.regionById.get(this.level.regionId ?? '')?.bossHitCap) dmg = Math.min(dmg, Math.max(1, Math.floor(h.maxHp * BOSS_MAX_HIT_PCT)));
+    if (this.bossTurn && this.content.regionById.get(this.level.regionId ?? '')?.bossHitCap) dmg = Math.min(dmg, Math.max(1, Math.floor(h.maxHp * ((this.creep && (this.boss?.live?.hitPct || this.content.combat.liveRules.bossHitPct)) || BOSS_MAX_HIT_PCT))));
     h.hp = Math.max(this.godMode ? 1 : 0, h.hp - dmg);
     h.lastCombatAt = now;
     this.emit({ type: 'heroHurt', damage: dmg, x: h.pos.x, y: h.pos.y, seat: h.seat });

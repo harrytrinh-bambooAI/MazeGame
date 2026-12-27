@@ -245,9 +245,9 @@ for (const v of SIZES) {
       expect(pb.x).toBeGreaterThanOrEqual(0);
       expect(pb.x + pb.width).toBeLessThanOrEqual(v.w + 1);
       expect(pb.y + pb.height).toBeLessThanOrEqual(v.h + 1);
-      // độ khó 💀 / 💀💀 / 💀💀💀 nằm ở màn con của Mê cung tự do, hệ số thưởng ở aria-label (DQ-UI-03 = Có)
+      // độ khó ⭐ / ⭐⭐ / ⭐⭐⭐ nằm ở màn con của Mê cung tự do, hệ số thưởng ở aria-label (DQ-UI-03 = Có)
       await page.getByTestId('journey-maze').tap();
-      const want: Record<string, [string, RegExp]> = { normal: ['💀', /thưởng ×1$/], hard: ['💀💀', /×1,25/], very_hard: ['💀💀💀', /×1,5/] };
+      const want: Record<string, [string, RegExp]> = { normal: ['⭐', /thưởng ×1$/], hard: ['⭐⭐', /×1,25/], very_hard: ['⭐⭐⭐', /×1,5/] };
       for (const [id, [sk, re]] of Object.entries(want)) {
         const chip = page.getByTestId(`journey-diff-${id}`);
         expect((await chip.locator('.sk').textContent())!.trim()).toBe(sk);

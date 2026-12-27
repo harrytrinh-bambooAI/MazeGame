@@ -189,3 +189,9 @@
 .lb-mode { min-width: 48px; min-height: 48px; font-size: 24px; padding: 0 8px; }
 .lb-mode.on { outline: 3px solid #fff; outline-offset: -1px; }
 .lb-story { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; font-family: var(--font-title); font-weight: 800; font-size: 20px; }
+/* 0.7.10: mức boss của đội (⭐ Dễ / ⭐⭐ Vừa / ⭐⭐⭐ Khó); khách chỉ xem */
+.lb-diffs { display: inline-flex; gap: 6px }
+.lb-diff { min-width: 44px; min-height: 44px; font-size: 16px; letter-spacing: -2px }
+.lb-diff.on { border-color: var(--cyan) }
+.lb-diff:disabled { opacity: 0.55 }
+.lb-diff.on:disabled { opacity: 1 }
