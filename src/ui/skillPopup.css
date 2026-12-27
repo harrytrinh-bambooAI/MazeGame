@@ -29,7 +29,7 @@
   border-radius: 16px;
   box-shadow: 0 0 14px color-mix(in srgb, var(--skp-c, #2de2ff) 40%, transparent), 0 6px 16px #000a;
   pointer-events: auto;
-  max-height: calc(100dvh - 16px);
+  max-height: calc(calc(100dvh / var(--ui-z, 1)) - 16px);
   overflow: hidden;
 }
 .skp-ico {

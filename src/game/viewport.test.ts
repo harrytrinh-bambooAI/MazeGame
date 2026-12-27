@@ -13,12 +13,12 @@ describe('khung logic động (D2) + HUD gọn (D3) + trần điểm ảnh (D9)'
     expect(logicalWidth(960, 432)).toBe(1600); // 20:9 lấp đầy
     expect(logicalWidth(904, 360)).toBe(1680); // màn ngoài Fold ~2,5:1 → viền mỏng
     expect(canvasCssHeight(904, 360)).toBe(360);
-    expect(logicalWidth(1024, 768)).toBe(1280);
+    expect(logicalWidth(1024, 768)).toBe(960); // iPad 4:3 lấp đầy (D6)
   });
 
-  it('HUD ×1 trên màn ≥ 500px; điện thoại ngang: chữ 15px logic ≥ ~11px CSS', () => {
-    expect(hudScaleFor(720)).toBe(1);
-    expect(hudScaleFor(576)).toBe(1);
+  it('HUD ×1,4 trên mọi màn (D11: iPad/web như điện thoại); điện thoại ngang: chữ 15px logic ≥ ~11px CSS', () => {
+    expect(hudScaleFor(720)).toBe(1.4);
+    expect(hudScaleFor(576)).toBe(1.4);
     for (const h of [375, 390, 430]) {
       const k = hudScaleFor(h);
       expect(k).toBeGreaterThanOrEqual(1.4);
@@ -40,11 +40,12 @@ describe('khung logic động (D2) + HUD gọn (D3) + trần điểm ảnh (D9)'
 });
 
 describe('cameraZoomFactor (đợt 1A)', () => {
-  it('điện thoại 1,3× / phòng boss 1,45×; máy tính giữ 1', () => {
+  it('điện thoại 1,3× / phòng boss 1,45×; iPad/web cùng hệ số (D11)', () => {
     const z = { phone: 1.3, boss: 1.45 };
     expect(isPhoneCanvas(375)).toBe(true);
     expect(cameraZoomFactor(375, false, z)).toBe(1.3);
     expect(cameraZoomFactor(430, true, z)).toBe(1.45);
-    expect(cameraZoomFactor(720, true, z)).toBe(1);
+    expect(cameraZoomFactor(720, true, z)).toBe(1.45);
+    expect(cameraZoomFactor(720, false, z)).toBe(1.3);
   });
 });

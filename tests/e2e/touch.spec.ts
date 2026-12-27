@@ -161,6 +161,9 @@ test('TOUCH · iPad ngang: tạo nhân vật, cần ảo, đánh, balo, NPC, mê
   await page.screenshot({ path: 'test-results-touch/ipad-7-station.png' });
   expect(e.w).toBeGreaterThanOrEqual(56);
   // Chọn hợp đồng bằng chạm → vào mê cung.
+  // D11: iPad dùng bố cục điện thoại — trạm NPC có tab Truyện/Hợp đồng.
+  const contractsTab = page.getByRole('tab', { name: /Hợp đồng/ });
+  if (await contractsTab.count()) await contractsTab.tap();
   const contract = page.locator('[data-testid^="station-contract-"]').first();
   await contract.tap();
   await waitForMaze(page);

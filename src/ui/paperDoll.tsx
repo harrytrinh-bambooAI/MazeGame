@@ -26,7 +26,7 @@ export interface DollSlot { slot: SlotId; x: number; y: number; side: 'l' | 'r';
 /** Thuần: vị trí 10 ô trong khung W×H (ô cỡ S). */
 export function dollLayout(W: number, H: number, S: number): { slots: DollSlot[]; box: number; boxX: number } {
   const gap = (H - 16 - 5 * S) / 4;
-  const box = Math.max(60, H - 40);
+  const box = Math.max(60, Math.min(H - 40, W)); // D11: khung cao-hẹp (iPad 4:3) — búp bê không rộng hơn khung
   const boxX = (W - box) / 2;
   const mk = (list: SlotId[], side: 'l' | 'r'): DollSlot[] =>
     list.map((slot, i) => {
