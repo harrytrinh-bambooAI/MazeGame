@@ -1,5 +1,7 @@
 // CREEP-X3 (IN-50): quái cơ bản mạnh gấp ba khi cờ creepLive bật; tắt thì y như cũ; boss và tinh anh không đổi.
 import { getContent } from '@/content';
+import { kitCombat } from '@/domain/character/classKit';
+import { mitigate } from '@/domain/character/stats';
 import { referenceHeroStats } from '@/domain/testing/heroes';
 import { bossArena } from './bossArenas';
 import { resolveLevel } from './resolveLevel';
@@ -12,21 +14,45 @@ const K = content.combat.creepLiveScale;
 
 describe('CREEP-X3 quái cơ bản', () => {
   it('số chỉnh nằm trong combat.json', () => {
-    expect(K).toEqual({ hp: 3, atk: 3, speed: 1.25, react: 1.25 });
+    expect(K).toEqual({ hp: 3, atk: 3, speed: 1.25, react: 1.25, eliteHp: 2.2, eliteAtk: 2.5, minHits: 4, minHitPct: 0.06 });
   });
-  it('cờ bật: máu/công ×3, tốc + tầm phát hiện ×1,25, hồi đòn chia 1,25', () => {
+  it('cờ bật: tốc + tầm phát hiện ×1,25, hồi đòn chia 1,25; máu/công ≥ ×3 (sàn chênh cấp chỉ nâng thêm)', () => {
     const off = mk(false).enemies.filter((e) => !e.elite);
     const on = mk(true).enemies.filter((e) => !e.elite);
     expect(on.length).toBe(off.length);
     expect(on.length).toBeGreaterThan(0);
     on.forEach((e, i) => {
-      expect(e.maxHp).toBe(Math.round(off[i]!.maxHp * K.hp));
+      expect(e.maxHp).toBeGreaterThanOrEqual(Math.round(off[i]!.maxHp * K.hp));
       expect(e.hp).toBe(e.maxHp);
-      expect(e.atk).toBe(Math.round(off[i]!.atk * K.atk));
+      expect(e.atk).toBeGreaterThanOrEqual(Math.round(off[i]!.atk * K.atk));
       expect(e.speedMul).toBe(K.speed);
       expect(e.sightMul).toBe(K.speed);
       expect(e.cdMul).toBeCloseTo(off[i]!.cdMul / K.react, 9);
     });
+  });
+  it('BAL-08: sàn chênh cấp — Hộ vệ cấp 23 vào Rừng (quái cấp 10) không giết quái bằng một đòn, tinh anh nhiều đòn hơn', () => {
+    const stats = referenceHeroStats(content, 'guardian', 23, undefined, undefined, true);
+    const lv = resolveLevel(content, 'gen:forest:s1', 23).level;
+    const w = new World(lv, content, { seed: 'x', heroStats: stats, heroKit: kitCombat(content, 'guardian', 23), classKit: true, creepLive: true });
+    const hit = Math.round(w.hero.atk * w.hero.basicMul);
+    const base = new World(lv, content, { seed: 'x', heroStats: stats, heroKit: kitCombat(content, 'guardian', 23), classKit: true }).enemies;
+    for (const [i, e] of w.enemies.entries()) {
+      const dmg = mitigate(hit, e.defense);
+      expect(e.maxHp, e.def.id).toBeGreaterThanOrEqual(Math.round(K.minHits * (e.elite ? K.eliteHp : 1) * dmg));
+      expect(Math.ceil(e.maxHp / dmg), e.def.id).toBeGreaterThanOrEqual(K.minHits);
+      expect(e.maxHp, e.def.id).toBeGreaterThan(base[i]!.maxHp);
+      // một đòn quái ≥ minHitPct máu nhân vật
+      expect(mitigate(e.atk, w.hero.def) / w.hero.maxHp, e.def.id).toBeGreaterThanOrEqual(K.minHitPct * 0.97);
+    }
+  });
+  it('BAL-08: chơi đội n người — máu quái nhân theo số người, nên thời gian hạ quái ~ như một mình', () => {
+    const stats = referenceHeroStats(content, 'guardian', 5, undefined, undefined, true);
+    const lv = resolveLevel(content, 'gen:forest:s1', 5, undefined, 3).level;
+    const solo = new World(resolveLevel(content, 'gen:forest:s1', 5).level, content, { seed: 'x', heroStats: stats, creepLive: true });
+    const party = new World(lv, content, { seed: 'x', party: [1, 2, 3].map(() => ({ stats, petId: null })), creepLive: true });
+    const avg = (w: World) => w.enemies.filter((e) => !e.elite).reduce((a, e) => a + e.maxHp, 0) / w.enemies.filter((e) => !e.elite).length;
+    expect(avg(party) / avg(solo)).toBeGreaterThan(2.5);
+    expect(avg(party) / avg(solo)).toBeLessThan(3.5);
   });
   it('cờ tắt: y như cũ', () => {
     for (const e of mk(false).enemies) {
@@ -35,11 +61,12 @@ describe('CREEP-X3 quái cơ bản', () => {
       expect(e.cdMul).toBe(1);
     }
   });
-  it('tinh anh và boss không đổi', () => {
+  it('tinh anh nhân eliteHp/eliteAtk (tốc không đổi); boss không đổi', () => {
     const off = mk(false).enemies.filter((e) => e.elite);
     const on = mk(true).enemies.filter((e) => e.elite);
     on.forEach((e, i) => {
-      expect(e.maxHp).toBe(off[i]!.maxHp);
+      expect(e.maxHp).toBeGreaterThanOrEqual(Math.round(off[i]!.maxHp * K.eliteHp));
+      expect(e.atk).toBeGreaterThanOrEqual(Math.round(off[i]!.atk * K.eliteAtk));
       expect(e.speedMul).toBe(1);
     });
     const arena = bossArena('forest', 10)!.level;

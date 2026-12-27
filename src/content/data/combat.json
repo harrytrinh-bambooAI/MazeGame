@@ -163,7 +163,7 @@
     }
   },
   "_note_partyScale": "Cân bằng theo số người (Docs/platform/MULTIPLAYER.md §A, Docs/balance/BALANCE.md 'Tổ đội'). n=1 là hàng đơn vị: không đổi gì so với chơi một mình.",
-  "creepLiveScale": { "hp": 3, "atk": 3, "speed": 1.25, "react": 1.25 },
+  "creepLiveScale": { "hp": 3, "atk": 3, "speed": 1.25, "react": 1.25, "eliteHp": 2.2, "eliteAtk": 2.5, "minHits": 4, "minHitPct": 0.06 },
   "partyScale": {
     "1": {
       "enemyCountMul": 1,
