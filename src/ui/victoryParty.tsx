@@ -5,7 +5,7 @@ import type { App } from '@/app/App';
 import { regionOf } from '@/net/room';
 import { mainOrder, partyStoryQuest, storyIndex } from '@/domain/story/partyStory';
 import { createPartyContext } from '@/party/context';
-import { ELIG_WAIT_MS, buildNextStart, eligibleFor, nextState, type NextState } from '@/party/nextRound';
+import { ELIG_WAIT_MS, buildNextStart, canShareVillage, eligibleFor, nextState, type NextState } from '@/party/nextRound';
 import { useStore } from './hooks';
 import { ConfirmBtn, kickMember } from './partyControls';
 import { Icon } from './icons';
@@ -22,6 +22,8 @@ export interface VictoryParty {
   replay: () => boolean;
   /** Đội trưởng: báo cả đội về làng (gọi trước khi tự về). */
   homeAll: () => void;
+  /** K-223: đội trưởng đưa cả đội vào LÀNG CHUNG (ván `village`) khi mọi bạn có cờ `vlg`. false = có máy cũ / chưa dựng được → dùng `homeAll`. */
+  villageAll: () => boolean;
   /** IN-08: bản đồ cả đội sẽ chơi tiếp + danh sách bản đồ đội trưởng đã mở; đội trưởng chọn (khách tự theo qua `pick`). */
   region: string;
   regions: { id: string; name: string; index: number; range: readonly [number, number] }[];
@@ -120,6 +122,7 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
     next: () => start(storyQ ? app.storyLevelId(storyQ) : app.newMazeId(region)),
     replay: () => !!levelId && start(levelId),
     homeAll: () => void s?.homeAll(),
+    villageAll: () => !!s && !!c && s.room.me === s.room.host && s.room.phase === 'lobby' && canShareVillage(s.room) && start('village'),
     kick: (seat: number) => !!s && s.room.me === s.room.host && kickMember(s, seat),
   };
 }

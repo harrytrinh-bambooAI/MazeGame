@@ -48,6 +48,7 @@ import { QuestBoard } from './questBoard';
 import { CharPanel } from './charPanel';
 import { PartyPing } from './partyPing';
 import { InfoCardHost } from './infoCard';
+import { PartyInvite } from './partyInvite';
 import { FireflyTotal } from './fireflyCard';
 import { InstallButton, IosInstallSheet } from './shell';
 import { enterAppMode, maybeShowIosHint } from './appShell';
@@ -78,6 +79,7 @@ export function Root({ app }: { app: App }) {
       <CharPanel app={app} />
       <PartyPing app={app} />
       <InfoCardHost app={app} />
+      <PartyInvite app={app} />
       <BossPick app={app} />
       <ParentCorner app={app} />
       <TextScale app={app} />

@@ -10,6 +10,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 🪪 (Nền thẻ thông tin, chưa có giao diện) Máy trả lời khi bạn chạm xem: gửi đồ đang mặc, ⚡ Chiến lực, cấp, nghề và chỉ số của mình — không vàng, balo, pet hay tên thật; máy nhận kiểm lại từng món, hỏi dồn thì bỏ bớt (Justin, K-251228-SOC-4).
 - 🌐 (Nền bạn bè trong phòng, chưa có giao diện) Giao thức phòng lên bản 6: thêm tin xem thẻ thông tin bạn, mời vào tổ và cửa sổ đổi đồ hai bên (không có chữ tự do, không chat); máy bản 5 vẫn vào phòng và chơi như cũ nhưng chưa đổi đồ được (Justin, K-251228-SOC-2).
 - 🔁 (Nền đổi đồ) Sửa sau soát: đổi 5 lấy 5 khi balo đầy giờ được, chỗ nhận đồ giữ từ lúc chuẩn bị nên bên chốt sau không bị kẹt "Balo đầy" làm lệch hai bên, và phòng lẫn máy bản cũ không đổi đồ được.
+- 🏘️ Làng chung: cả đội đi lại thấy nhau trong cùng một làng (NPC giữ chỗ, không lộ tiến độ bé khác); cửa hàng, nhiệm vụ, cổng chỉ mở trên máy bé đang đứng ở đó (Will, K-251227-223 bước 6)
+- 🏡 "Về làng" cả đội đưa mọi bạn vào cùng một ván làng khi tất cả dùng bản mới; có máy cũ thì mỗi bé về làng riêng như trước (Will, K-251227-223 bước 5)
+- ➕ Đội trưởng thấy bạn đang chờ (⏳) ở phòng đang chơi và bấm nút ➕ để đưa bạn vào ván; chỉ hiện khi bạn dùng bản mới, nút ≥ 44 px (Will, K-251227-223 bước 4)
 - 🤝 Bạn vào phòng đang chơi có thể được đội trưởng đưa vào ván: cả đội thấy đủ 3 bạn; máy bản cũ vẫn chơi như trước, và giao dịch tự đóng khi trong phòng còn máy bản cũ để không nhân đôi đồ (Justin, K-251227-222 bước 3)
 - 🧩 Ván chơi chung giờ có thể thêm một bạn vào giữa chừng: bạn mới đứng ở dấu an toàn của đội trưởng, quái sinh sau mạnh theo số người mới, người đang chơi không bị ảnh hưởng (Justin, K-251227-222 bước 2)
 - 🌐 Chuẩn bị cho "vào giữa ván": giao thức phòng lên bản 5 (máy báo thêm cờ tính năng, host báo chỗ mới cho cả đội); máy bản cũ vẫn chơi được, chưa có gì thay đổi khi chơi (Justin, K-251227-222 bước 1)

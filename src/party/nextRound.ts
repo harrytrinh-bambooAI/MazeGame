@@ -49,6 +49,12 @@ export function nextState(room: RoomView, regionId: string, due: boolean): NextS
   return { kind: 'ready' };
 }
 
+/** Làng chung (K-223): cả nhóm (cùng bản đồ như `buildNextStart`) có cờ `vlg`; có máy cũ thì "Về làng" giữ như cũ (mỗi bé về làng riêng). */
+export function canShareVillage(room: RoomView): boolean {
+  const g = room.members.filter((m) => !m.away && m.hero && regionOf(room, m.seat) === regionOf(room, room.host));
+  return g.length >= 2 && g.every((m) => !!m.sum && (m.seat === room.me || !!m.f?.includes('vlg'))) // máy mình đương nhiên có cờ (không tự nhận hello của mình);
+}
+
 /** Thông tin ván cho lệnh Bắt đầu của đội trưởng (`level` = màn mới hoặc đúng màn vừa chơi); null nếu thiếu tóm tắt nhân vật của ai đó. */
 export function buildNextStart(room: RoomView, level: string, lv: number, seed: string): StartInfo | null {
   const party = room.members.filter((m) => !m.away && m.hero && regionOf(room, m.seat) === regionOf(room, room.host)).sort((a, b) => a.seat - b.seat);
