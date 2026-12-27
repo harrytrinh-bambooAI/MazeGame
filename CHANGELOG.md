@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 📜 Thấy rõ đang ở màn nào: trong mê cung hiện tên màn cốt truyện + "Màn x/y" của vùng; Hành trình có nút 📜 x/y mở danh sách 8 màn (✓ đã qua, ▶ đang tới); màn thắng nói rõ "Đã hoàn thành <tên màn>" hoặc "Mê cung tự do · không tính cốt truyện" kèm 📜 x/y (Hank, IN-34).
 - 🔎 Có sẵn phép so một món với món đang mặc cùng ô (chênh từng chỉ số, Chiến lực, bộ bị phá/thêm, có mặc được không) để Cửa hàng và Balo hiện bảng so sánh; chưa có giao diện (Justin, IN-44).
 - 📝 Kiểm kê hiệu ứng 35 chiêu nghề để vẽ hiệu ứng riêng (chưa chiêu nào có hiệu ứng riêng) + thêm bài kiểm khẳng định lên cấp 10/20/30/40/50 mở chiêu mốc của mọi dòng nghề cùng lúc (Justin, IN-41).
 - 📝 "Chữ đầy đủ ở mục tiêu" bật sẵn cho mọi máy, kể cả máy đã lưu cài đặt cũ: mở game là thấy câu nhiệm vụ đầy đủ (vẫn tắt được trong Cài đặt) (Jarvis, IN-39).
