@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+## [0.7.4] · 2026-12-27
+
 - Chơi chung dùng hệ chiêu mới: người chơi cấp 10 trở lên trong đội có đủ chiêu theo ô, chí mạng và hiệu ứng như khi chơi một mình, đồng đội thấy chiêu của nhau (Justin, K-251227-151, IN-61)
 
 ## [0.7.3] · 2026-12-27
