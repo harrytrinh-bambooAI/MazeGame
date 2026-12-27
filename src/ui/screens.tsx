@@ -233,7 +233,7 @@ function HelpScreen({ app }: { app: App }) {
             <section>
               <h3>⚔️ Chiến đấu</h3>
               <p>
-                Vùng <b style={{ color: '#FF7A1A' }}>cam</b> trên đất là đòn sắp tới — bước ra khỏi vùng cam! Kỹ năng tốn mana 🔷.
+                Vùng <b style={{ color: '#FF7A1A' }}>cam</b> trên đất là đòn sắp tới — bước ra khỏi vùng cam! Vòng <b style={{ color: '#FF4D4D' }}>đỏ</b> ‼️ rất nguy hiểm: 💨 phải né ngay! Kỹ năng tốn mana 🔷.
               </p>
             </section>
             <section>
@@ -259,7 +259,7 @@ function HelpScreen({ app }: { app: App }) {
             <h3>Điều khiển</h3>
             <Help />
             <h3>Chiến đấu</h3>
-            <p class="muted">Vùng <b style={{ color: '#FF7A1A' }}>màu cam</b> trên đất là đòn sắp tới — chỉ cần bước ra khỏi vùng cam. Cầm khiên thì đòn trước mặt nhẹ hơn. Kỹ năng K tốn mana (thanh xanh) và cần hồi chiêu.</p>
+            <p class="muted">Vùng <b style={{ color: '#FF7A1A' }}>màu cam</b> trên đất là đòn sắp tới — chỉ cần bước ra khỏi vùng cam. Vòng <b style={{ color: '#FF4D4D' }}>đỏ</b> ‼️ là đòn chí tử — 💨 phải né, không né là bị hạ; quái có quầng sáng thì đánh chưa mất máu. Cầm khiên thì đòn trước mặt nhẹ hơn. Kỹ năng K tốn mana (thanh xanh) và cần hồi chiêu.</p>
           </section>
           <section>
             <h3>Khám phá</h3>

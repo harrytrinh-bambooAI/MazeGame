@@ -1038,7 +1038,7 @@ kbd {
 }
 .collect-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 8px;
 }
 .collect {
@@ -1094,7 +1094,14 @@ kbd {
 .coll-prog i {
   display: block;
   height: 100%;
-  background: var(--gold);
+  min-width: 6px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ffb703, var(--gold));
+  box-shadow: 0 0 6px var(--gold);
+}
+.coll-prog[aria-valuenow='0'] i {
+  min-width: 0;
+  box-shadow: none;
 }
 .account-title { color: var(--gold); font-weight: 800; }
 
@@ -1371,6 +1378,12 @@ kbd {
 }
 .tb-potion .tb-key {
   color: #ff8a98;
+}
+.tb-potion.cooling::after {
+  z-index: 2; /* vòng hồi chiêu 30 s nằm trên mặt nút để thấy rõ */
+}
+.tb-potion .tb-badge {
+  z-index: 3;
 }
 .tb-potion.dim {
   filter: grayscale(0.8) brightness(0.75);
@@ -2887,7 +2900,7 @@ body.touch-on .toasts {
     padding: 8px 12px;
   }
 
-  /* --- Bộ sưu tập: tab con + lưới ô nhỏ --- */
+  /* --- Bộ sưu tập (0.7.8): tab con 2 dòng đủ chữ, hàng tiến độ riêng, lưới giãn hết bề ngang, thẻ ngang thấp, cuộn trong khung --- */
   .collection-phone {
     display: flex;
     flex-direction: column;
@@ -2895,12 +2908,24 @@ body.touch-on .toasts {
     padding: 6px 10px;
     overflow: hidden;
   }
-  .coll-tabs {
-    align-items: center;
-  }
-  .coll-total {
+  .collection-phone .coll-tabs {
+    align-items: stretch;
     flex: none;
-    font-size: 0.85em;
+  }
+  .collection-phone .coll-tabs .chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 3px 2px;
+    line-height: 1.15;
+    font-size: 0.78em;
+    min-height: 38px;
+  }
+  .collection-phone .coll-tabs .ct-n {
+    font-weight: 800;
+    color: var(--gold);
   }
   .collect-pane {
     flex: 1 1 auto;
@@ -2909,33 +2934,60 @@ body.touch-on .toasts {
     overscroll-behavior: contain;
   }
   .collection-phone .collect-grid {
-    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 6px;
   }
   .collection-phone .collect {
-    padding: 4px;
-    gap: 0;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    column-gap: 6px;
+    align-items: center;
+    justify-items: start;
+    text-align: left;
+    padding: 4px 6px;
     border-radius: 10px;
   }
   .collection-phone .collect .icon {
+    grid-row: 1 / span 3;
     width: 36px;
     height: 36px;
   }
   .collection-phone .collect b {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+    min-height: 0;
+    text-align: left;
     font-size: 0.78em;
     line-height: 1.15;
   }
-  .collection-phone .collect-bonus {
+  .collection-phone .collect .collect-bonus {
+    font-size: 0.72em;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .collection-phone .collect small {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
     font-size: 0.72em;
     line-height: 1.15;
   }
   .collection-phone .coll-sum {
     margin: 0;
     flex: none;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    line-height: 1.2;
   }
-  .collection-phone .collect small {
-    font-size: 0.72em;
-    line-height: 1.15;
+  .collection-phone .coll-sum .coll-prog {
+    flex: 1 1 80px;
+    min-width: 80px;
+    height: 12px;
+  }
+  .collection-phone .coll-sum .coll-bonus {
+    flex: 2 1 auto;
+    min-width: 0;
   }
   .collection-phone .row {
     margin-top: 8px;

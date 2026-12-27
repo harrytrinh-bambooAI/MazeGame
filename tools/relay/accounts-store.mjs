@@ -131,10 +131,10 @@ export function redisEnv(env = process.env) {
 const storeError = () => Object.assign(new Error('store'), { code: 'store' });
 /** Mọi khoá có tiền tố `mcas_` (DB-01: dùng chung Redis sos-gm2-kv): mcas_acc:<id> · mcas_tok:<id> · mcas_n · mcas_b · mcas_gg · mcas_gf:<ip> · mcas_gl:<ip> · mcas_rm:<ipHash> · mcas_rh */
 
-/** Kho Upstash Redis qua REST (fetch). Lỗi mạng/HTTP → ném {code:'store'} (không kèm URL/token). */
-export function redisStore({ url, token, fetch: f = globalThis.fetch, prefix = 'mcas_' }) {
+/** Gói lệnh Upstash REST (/pipeline). Lỗi mạng/HTTP/lệnh → ném {code:'store'} (không kèm URL/token). Dùng chung cho redisStore và tools/relay/rename-id.mjs. */
+export function redisPipeline({ url, token, fetch: f = globalThis.fetch }) {
   const base = String(url).replace(/\/+$/, '');
-  const pipeline = async (cmds) => {
+  return async (cmds) => {
     let r;
     try {
       r = await f(`${base}/pipeline`, {
@@ -149,6 +149,11 @@ export function redisStore({ url, token, fetch: f = globalThis.fetch, prefix = '
     if (!Array.isArray(out) || out.some((x) => x?.error !== undefined)) throw storeError();
     return out.map((x) => x.result);
   };
+}
+
+/** Kho Upstash Redis qua REST (fetch). Lỗi mạng/HTTP → ném {code:'store'} (không kèm URL/token). */
+export function redisStore({ url, token, fetch, prefix = 'mcas_' }) {
+  const pipeline = redisPipeline({ url, token, fetch });
   const K = (s) => prefix + s;
   const A = (id) => K(`acc:${id}`);
   const T = (id) => K(`tok:${id}`); // token tách khoá riêng (danh sách băm): GET cấp token và PUT ghi save không đè nhau (R2)

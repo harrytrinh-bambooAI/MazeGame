@@ -177,6 +177,25 @@ describe('thưởng nhiệm vụ cốt truyện (Story/)', () => {
     expect(r.ok).toBe(false);
   });
 
+  it('dưới cấp tối thiểu: chơi một mình bị chặn LOCKED, đội Cốt truyện (party) vẫn được ghi nhiệm vụ', async () => {
+    const { svc, charId } = await setup();
+    // Bé cấp 1 đã có cờ MQ01-01 (vd. vào đội từ máy khác) nhưng chưa đủ cấp 2 của MQ01-02.
+    await svc.dispatch({ type: 'cheat.apply', charId, requestId: newRequestId(), ops: [{ op: 'flag', flag: 'story:MQ01-01' }] });
+    const q = getContent().storyById.get('MQ01-02')!;
+    expect(svc.view(charId)!.character.level).toBeLessThan(q.minLevel);
+    const solo = await svc.dispatch(claim(charId, story('MQ01-02')));
+    expect(!solo.ok && solo.error.code).toBe('LOCKED');
+    const team = await svc.dispatch<R>(claim(charId, { ...story('MQ01-02'), party: true }));
+    expect(team.ok && team.value.duplicate).toBe(false);
+    expect(svc.view(charId)!.character.flags['story:MQ01-02']).toBe(true);
+  });
+
+  it('đội Cốt truyện vẫn đòi tiền đề (không nhảy cóc)', async () => {
+    const { svc, charId } = await setup();
+    const r = await svc.dispatch(claim(charId, { ...story('MQ01-04'), party: true }));
+    expect(r.ok).toBe(false);
+  });
+
   it('quà mốc MQ01-04 (bible 7.1): Vũ khí Dẫn Lối "Mầm Sáng" + mũ + áo xanh cấp 5, nguồn QUEST; khóa sai bị từ chối', async () => {
     const { svc, charId } = await setup();
     await chainTo(svc, charId, 'MQ01-04');

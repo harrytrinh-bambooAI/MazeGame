@@ -80,3 +80,23 @@ button.btn.primary:disabled { background: #2a2d55; border-color: var(--line); co
 @keyframes dlg-spin { to { transform: rotate(360deg) } }
 @media (prefers-reduced-motion: reduce) { .dlg-wait-ico { animation: none } }
 .rm .dlg-wait-ico { animation: none }
+
+/* HOTFIX 0.7.8 — nút ✕ dùng chung: không viền, không nền, chữ ✕ có bóng + opacity .7 để chữ bên dưới vẫn thấy; căn đúng góc phải trên hộp;
+   vùng chạm 44 px trong suốt. Rõ hơn khi rê chuột / focus (kể cả bàn phím, tay cầm). */
+.btn.close-x, .btn.close-x:hover, .btn.close-x:active, .btn.close-x:focus, .btn.close-x:focus-visible, html[data-pad-nav] .btn.close-x:focus,
+.btn.pc-x, .btn.pc-x:hover, .rn-btn.rn-x, .coach-bubble .coach-skip, .tr-btn.icon.tr-x {
+  background: none; border: 0; box-shadow: none; outline: 0; border-radius: 0; filter: none;
+}
+.btn.close-x, .btn.close-x.dlg, .btn.close-x.inbar, .btn.pc-x { position: absolute; top: 0; right: 0; width: 44px; min-width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0 6px 0 0; box-sizing: border-box; display: flex; align-items: center; justify-content: flex-end; font-size: 24px; line-height: 1; z-index: 5 }
+.btn.close-x, .btn.pc-x, .rn-btn.rn-x, .coach-bubble .coach-skip, .tr-btn.icon.tr-x { color: #fff; opacity: .7; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 0 8px #000c; transition: opacity .12s }
+.btn.close-x:hover, .btn.close-x:focus-visible, .btn.close-x:focus, .btn.pc-x:hover, .btn.pc-x:focus-visible, .rn-btn.rn-x:hover, .rn-btn.rn-x:focus-visible, .coach-bubble .coach-skip:hover, .coach-bubble .coach-skip:focus-visible, .tr-btn.icon.tr-x:hover, .tr-btn.icon.tr-x:focus-visible {
+  opacity: 1; text-shadow: 0 0 2px #000, 0 0 10px var(--cyan);
+}
+html[data-pad-nav] .btn.close-x:focus { opacity: 1; text-shadow: 0 0 2px #000, 0 0 10px #ffd84a }
+.base-panel:has(.close-x.inbar), .panel:has(.close-x.inbar), .panel:has(.pc-x) { position: relative }
+/* chừa lề phải cho tiêu đề / thanh tab ở hộp có ✕ trong thanh đầu */
+.base-panel .base-head, .settings-bar, .station-bar, .help-bar, .jn-top, .panel:has(> .close-x.dlg) > h1:first-child, .panel:has(> .close-x.dlg) > h2:first-child, .panel:has(> .close-x.dlg) > h3:first-child { padding-right: 48px; box-sizing: border-box }
+.panel .btn.close-x.dlg, .panel .btn.close-x.inbar, .pc-panel .btn.pc-x { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0 6px 0 0; font-size: 24px }
+.panel.station .btn.close-x.inbar { align-items: flex-start }
+.pc-panel .btn.pc-x { position: absolute; top: 0; right: 0; margin: 0; display: flex; align-items: center; justify-content: flex-end }
+.jn-top { position: relative }

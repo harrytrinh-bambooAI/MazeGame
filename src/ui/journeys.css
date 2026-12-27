@@ -3,7 +3,7 @@
 .jn button { font: inherit; color: inherit }
 .jn-top { display: flex; align-items: center; gap: 8px; flex: none }
 .jn-top .btn { min-height: 44px; padding: 4px 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-weight: 800; position: relative }
-.jn-top .btn.close-x.inbar { min-width: 48px; width: 48px; padding: 0; justify-content: center }
+.jn-top .btn.close-x.inbar { justify-content: flex-end }
 .jn-me { display: flex; align-items: center; gap: 8px; min-width: 0 }
 .jn-me b, .jn-me small { display: block; line-height: 1.15; white-space: nowrap }
 .jn-me small { color: var(--gold, #ffd23f); font-weight: 800 }

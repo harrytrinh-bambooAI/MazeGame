@@ -278,6 +278,7 @@ export class HeroView extends BaseView {
 export class EnemyView extends BaseView {
   private hpBar: Phaser.GameObjects.Graphics;
   private lvText: Phaser.GameObjects.Text;
+  private nameText: Phaser.GameObjects.Text;
   private dying = false;
   private wasMoving = false;
 
@@ -289,6 +290,8 @@ export class EnemyView extends BaseView {
     this.hpBar = scene.add.graphics().setDepth(DEPTH.fx - 1);
     // IN-56: nhãn cấp quái nhỏ trên thanh máu (cấp từ sim: enemy.level).
     this.lvText = scene.add.text(0, 0, `Lv ${enemy.level}`, { fontFamily: 'sans-serif', fontSize: '11px', fontStyle: '800', color: '#FFFFFF', stroke: '#14122b', strokeThickness: 3 }).setOrigin(0.5, 1).setResolution(RES).setDepth(DEPTH.fx - 1);
+    // K-185: tên quái nằm trên nhãn Lv (tạo một lần, chỉ đổi vị trí mỗi khung).
+    this.nameText = scene.add.text(0, 0, enemy.def.name, { fontFamily: 'sans-serif', fontSize: '11px', fontStyle: '800', color: '#FFFFFF', stroke: '#14122b', strokeThickness: 3 }).setOrigin(0.5, 1).setResolution(RES).setDepth(DEPTH.fx - 1);
     if (!this.atlas && enemy.def.tint !== undefined) this.sprite.setTint(enemy.def.tint);
     // Long Vuốt Thép: có atlas riêng (PD-455) thì art tự có màu/vuốt/nhún; thiếu atlas → tô thép xanh lên atlas mượn + vuốt vẽ bằng đồ họa.
     this.look = enemyLook(enemy.def.id, !!this.atlas && this.atlas.replace(/-\d+$/, '') === `creep_${enemy.def.id}`);
@@ -352,6 +355,7 @@ export class EnemyView extends BaseView {
       this.claws?.setVisible(false);
       this.hpBar.destroy();
       this.lvText.setVisible(false);
+      this.nameText.setVisible(false);
       this.wardFx?.setVisible(false);
       this.shellBadge?.setVisible(false);
       this.shellSwap?.setVisible(false);
@@ -380,6 +384,7 @@ export class EnemyView extends BaseView {
     this.hpBar.clear();
     const barY = this.sprite.y - (this.atlas ? 86 : 56);
     this.lvText.setVisible(visible && (this.shown ?? 1) > 0.3).setPosition(this.sprite.x, barY - 3);
+    this.nameText.setVisible(this.lvText.visible).setPosition(this.sprite.x, barY - 17);
     if (e.hp < e.maxHp && visible) {
       const x = this.sprite.x - 20;
       const y = barY;
@@ -452,6 +457,7 @@ export class EnemyView extends BaseView {
   override destroy() {
     this.hpBar.destroy();
     this.lvText.destroy();
+    this.nameText.destroy();
     this.claws?.destroy();
     this.wardFx?.destroy();
     this.shellBadge?.destroy();

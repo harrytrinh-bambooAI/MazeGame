@@ -18,6 +18,7 @@
 }
 .skp-card {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: flex-start;
   box-sizing: border-box;
@@ -137,5 +138,48 @@
 @keyframes tb-hold {
   to {
     --hold: 360deg;
+  }
+}
+
+/* Chi tiết chiêu: sát thương, hiệu ứng, mẹo — hàng dưới, rộng hết thẻ; màn thấp thì 2 cột. */
+.skp-more {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid #ffffff26;
+}
+.skp-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.skp-lines li {
+  overflow-wrap: anywhere;
+}
+.skp-tip {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.25;
+  color: #ffe9a8;
+}
+.skp-chip.elem {
+  font-weight: 800;
+}
+@media (max-height: 420px) {
+  .skp-lines {
+    grid-template-columns: 1fr 1fr;
+    font-size: 12px;
+  }
+  .skp-card {
+    gap: 6px 10px;
+    padding: 8px;
   }
 }

@@ -1,0 +1,137 @@
+{"id":"balo-trong-man","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":1,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-bag","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-shop","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-craft","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-pet","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-collection","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"cai-dat","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"huong-dan","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":1,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"hanh-trinh","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":6,"gapT":8,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"tram-nhiem-vu","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":4,"inside":true,"hitArea":true,"opacity":1,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"tam-dung","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":1,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"the-huong-dan","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"buoc-hoc-choi","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":46,"xh":46,"gapR":268,"gapT":319,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"nhac-nghi","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":48,"xh":48,"gapR":30,"gapT":17,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"bang-nhiem-vu","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":1,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"chon-qua-boss","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"hoi-thoai-npc","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"canh-ket","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":6,"gapT":8,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"goc-phu-huynh","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"thong-bao-loi","w":667,"h":375,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":161,"gapT":78,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-trong-man","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":1,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-bag","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-shop","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-craft","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-pet","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-collection","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"cai-dat","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"huong-dan","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":1,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"hanh-trinh","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":6,"gapT":8,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"tram-nhiem-vu","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":4,"inside":true,"hitArea":true,"opacity":1,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"tam-dung","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":1,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"the-huong-dan","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"buoc-hoc-choi","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":46,"xh":46,"gapR":382,"gapT":374,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"nhac-nghi","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":48,"xh":48,"gapR":30,"gapT":17,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"bang-nhiem-vu","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":1,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"chon-qua-boss","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"hoi-thoai-npc","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"canh-ket","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":6,"gapT":8,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"goc-phu-huynh","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"thong-bao-loi","w":932,"h":430,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":32,"gapT":24,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-trong-man","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-bag","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-shop","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-craft","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-pet","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"balo-collection","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"cai-dat","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"skip":"huong-dan","w":1920,"h":1080}
+{"id":"hanh-trinh","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":6,"gapT":8,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"skip":"tram-nhiem-vu","w":1920,"h":1080}
+{"id":"tam-dung","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":1,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"the-huong-dan","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"buoc-hoc-choi","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":46,"xh":46,"gapR":907,"gapT":1024,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"nhac-nghi","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":48,"xh":48,"gapR":30,"gapT":17,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"bang-nhiem-vu","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":1,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"chon-qua-boss","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"hoi-thoai-npc","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"canh-ket","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":6,"gapT":8,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"goc-phu-huynh","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":8,"gapT":10,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"id":"thong-bao-loi","w":1920,"h":1080,"ok":true,"found":true,"hasBox":true,"xw":44,"xh":44,"gapR":32,"gapT":24,"inside":true,"hitArea":true,"opacity":0.7,"border":0,"bgAlpha":0,"hits":[],"hitsBox":0}
+{"close":"balo-trong-man","mode":"chạm","gone":true}
+{"close":"balo-trong-man","mode":"chuột","gone":true}
+{"close":"balo-trong-man","mode":"Esc","gone":true}
+{"close":"balo-trong-man","mode":"tay cầm ○","gone":true}
+{"close":"balo-bag","mode":"chạm","gone":true}
+{"close":"balo-bag","mode":"chuột","gone":true}
+{"close":"balo-bag","mode":"Esc","gone":true}
+{"close":"balo-bag","mode":"tay cầm ○","gone":true}
+{"close":"balo-shop","mode":"chạm","gone":true}
+{"close":"balo-shop","mode":"chuột","gone":true}
+{"close":"balo-shop","mode":"Esc","gone":true}
+{"close":"balo-shop","mode":"tay cầm ○","gone":true}
+{"close":"balo-craft","mode":"chạm","gone":true}
+{"close":"balo-craft","mode":"chuột","gone":true}
+{"close":"balo-craft","mode":"Esc","gone":true}
+{"close":"balo-craft","mode":"tay cầm ○","gone":true}
+{"close":"balo-pet","mode":"chạm","gone":true}
+{"close":"balo-pet","mode":"chuột","gone":true}
+{"close":"balo-pet","mode":"Esc","gone":true}
+{"close":"balo-pet","mode":"tay cầm ○","gone":true}
+{"close":"balo-collection","mode":"chạm","gone":true}
+{"close":"balo-collection","mode":"chuột","gone":true}
+{"close":"balo-collection","mode":"Esc","gone":true}
+{"close":"balo-collection","mode":"tay cầm ○","gone":true}
+{"close":"cai-dat","mode":"chạm","gone":true}
+{"close":"cai-dat","mode":"chuột","gone":true}
+{"close":"cai-dat","mode":"Esc","gone":true}
+{"close":"cai-dat","mode":"tay cầm ○","gone":true}
+{"close":"huong-dan","mode":"chạm","gone":true}
+{"close":"huong-dan","mode":"chuột","gone":true}
+{"close":"huong-dan","mode":"Esc","gone":true}
+{"close":"huong-dan","mode":"tay cầm ○","gone":true}
+{"close":"hanh-trinh","mode":"chạm","gone":true}
+{"close":"hanh-trinh","mode":"chuột","gone":true}
+{"close":"hanh-trinh","mode":"Esc","gone":true}
+{"close":"hanh-trinh","mode":"tay cầm ○","gone":true}
+{"close":"tram-nhiem-vu","mode":"chạm","gone":true}
+{"close":"tram-nhiem-vu","mode":"chuột","gone":true}
+{"close":"tram-nhiem-vu","mode":"Esc","gone":true}
+{"close":"tram-nhiem-vu","mode":"tay cầm ○","gone":true}
+{"close":"tam-dung","mode":"chạm","gone":true}
+{"close":"tam-dung","mode":"chuột","gone":true}
+{"close":"tam-dung","mode":"Esc","gone":true}
+{"close":"tam-dung","mode":"tay cầm ○","gone":true}
+{"close":"the-huong-dan","mode":"chạm","gone":true}
+{"close":"the-huong-dan","mode":"chuột","gone":true}
+{"close":"the-huong-dan","mode":"Esc","gone":true}
+{"close":"the-huong-dan","mode":"tay cầm ○","gone":true}
+{"close":"buoc-hoc-choi","mode":"chạm","gone":true}
+{"close":"buoc-hoc-choi","mode":"chuột","gone":true}
+{"close":"buoc-hoc-choi","mode":"Esc","gone":true}
+{"close":"buoc-hoc-choi","mode":"tay cầm ○","skip":"thẻ học chơi không modal: ○ là chiêu K"}
+{"close":"nhac-nghi","mode":"chạm","gone":true}
+{"close":"nhac-nghi","mode":"chuột","gone":true}
+{"close":"nhac-nghi","mode":"Esc","skip":"thẻ nhắc nghỉ nổi không modal, không nghe phím"}
+{"close":"nhac-nghi","mode":"tay cầm ○","skip":"thẻ nhắc nghỉ nổi không modal, không nghe phím"}
+{"close":"bang-nhiem-vu","mode":"chạm","gone":true}
+{"close":"bang-nhiem-vu","mode":"chuột","gone":true}
+{"close":"bang-nhiem-vu","mode":"Esc","gone":true}
+{"close":"bang-nhiem-vu","mode":"tay cầm ○","gone":true}
+{"close":"chon-qua-boss","mode":"chạm","gone":true}
+{"close":"chon-qua-boss","mode":"chuột","gone":true}
+{"close":"chon-qua-boss","mode":"Esc","gone":true}
+{"close":"chon-qua-boss","mode":"tay cầm ○","gone":true}
+{"close":"hoi-thoai-npc","mode":"chạm","gone":true}
+{"close":"hoi-thoai-npc","mode":"chuột","gone":true}
+{"close":"hoi-thoai-npc","mode":"Esc","gone":true}
+{"close":"hoi-thoai-npc","mode":"tay cầm ○","gone":true}
+{"close":"canh-ket","mode":"chạm","gone":true}
+{"close":"goc-phu-huynh","mode":"chạm","gone":true}
+{"close":"goc-phu-huynh","mode":"chuột","gone":true}
+{"close":"goc-phu-huynh","mode":"Esc","gone":true}
+{"close":"goc-phu-huynh","mode":"tay cầm ○","gone":true}
+{"close":"thong-bao-loi","mode":"chạm","gone":true}
+{"close":"thong-bao-loi","mode":"chuột","gone":true}
+{"close":"thong-bao-loi","mode":"Esc","skip":"thông báo DOM nổi, không nghe phím"}
+{"close":"thong-bao-loi","mode":"tay cầm ○","skip":"thông báo DOM nổi, không nghe phím"}

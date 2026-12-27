@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🔀 Gộp các sửa của 0.7.9 vào lô 0.8.x
 - 📦 Vật nhặt trên map có hình riêng, không còn thùng "chữ thập" dễ nhầm là hồi máu: chìa cửa phụ, mảnh bảng chỉ đường, cuộn bản vẽ, đĩa bản ghi, bánh răng sửa chữa, bánh xe, bó ván, lá thư, kiện hàng, ngọc năng lượng; thùng vật tư mang dáng từng vùng (gỗ lá Rừng, pha lê Mỏ, thùng phuy Đầm, đồng Thành Cổ, vàng Lâu Đài) và cờ ga cho xe hộ tống (Heather, K-251227-192)
 - 🛡️ Mỗi bộ đồ có hình riêng: Vệ Binh Bình Minh (giáp vuông, tia nắng), Lữ Khách Gió (vây vuốt ngược, vệt gió), Tinh Tú (chóp nhọn, sao và trăng) đủ 8 món, cùng nhẫn riêng cho 5 bộ vùng và khiên Vệ Binh mới; vẽ sẵn áo choàng cho 8 bộ và áo choàng thường; nhìn ô Balo là biết món thuộc bộ nào (Dom, K-251227-188)
 - 🏡 Ở làng không còn hiện nhầm dấu "🌀 Mê cung tự do" còn sót từ ván trước trên khung Mục tiêu.
@@ -42,6 +43,26 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 🐾 Màn thú cưng: chọn pet là hiện khung chi tiết bên cạnh, có hình pet tự xoay vòng, chỉ số, cách di chuyển và đã lớn lên mấy sao (IN-36).
 - 🛡️ Tự mặc đồ giờ chỉ so tổng Chiến lực (đồ + nghề + cấp + hiệu ứng bộ): món cam/tím/xanh lẻ hay vũ khí 2 tay mạnh hơn vẫn được mặc thay, không còn bị chặn vì vỡ bộ (Justin, K-251227-127).
 - 📝 Ghi tiến độ 0.7.0 vào PROGRESS.
+
+## [0.7.9] · 2026-12-27
+- Ô ⚡ chiến lực ở góc trái trên luôn có số: không còn trống khi tải chậm, chơi chung, đổi nhân vật hay HUD dựng lại; thiếu dữ liệu thì tính từ chỉ số nhân vật đang có (K-251227-205).
+- Balo có nút 💰 Bán nhanh (làng và trong mê cung): bấm là hiện số món + vàng sẽ nhận theo cài đặt Tự bán (chưa cài thì bán đồ Trắng + Xanh), xác nhận mới bán, không bán đồ đang mặc/khóa; nút 🕒 sắp xếp thành MỘT nút chọn kiểu + chiều tăng/giảm, lọc Gợi ý đổi thành chip 💡 để khỏi lẫn với nút xếp (K-251227-186).
+- Bảng nhân vật tab Huy hiệu gọn lại trên điện thoại: tab con (Tem, Kỷ vật, Pet, Làng, Quái) đủ chữ 2 dòng, hàng ⭐ + thanh tiến độ + thưởng tách riêng, lưới thẻ giãn hết bề ngang, thẻ ngang thấp, cuộn trong khung (K-251227-195).
+- 📜🌀 Chơi cùng nhau có 2 chế độ: 📜 Cốt truyện (cả đội đi màn chính tuyến thấp nhất mà ai cũng đang ở, vd 2/8; xong màn thì cả đội chưa qua màn đó được tính, người đi trước giữ nguyên) và 🌀 Tự do (đội trưởng chọn bản đồ như cũ); mọi bạn thấy chế độ + màn đang chọn (Mason, K-251227-201)
+- Nút Thoát ở màn ngoài chỉ hiện khi app đã cài trên máy (bấm là đóng app); mở bằng trình duyệt thường hoặc iPhone thì ẩn nút, không còn nút bấm vào chỉ hiện "Hẹn gặp lại" (K-251227-210).
+- Công cụ đổi ID đăng nhập trên máy chủ (`tools/relay/rename-id.mjs`): xem danh sách theo chữ cái, đổi ID giữ nguyên save, mặc định chạy thử, từ chối ID đã có hoặc khác chữ đầu (K-251227-216).
+- Đòn chí tử giờ báo bằng vòng ĐỎ to có ‼️ (trúng thì màn đỏ rung mạnh), quái tinh anh có quầng sáng khi đánh chưa mất máu, nút bình máu có vòng hồi chiêu 30 giây, Cẩm nang dặn 💨 phải né vòng đỏ (Charlie, K-251227-217)
+- 📊 Quái bớt dễ hơn nữa (đánh thường tối thiểu 8 đòn), bảng trước/sau trong tài liệu cân bằng (Justin, K-251227-214 bước 3)
+- ‼️ Boss mạnh hơn và có đòn chí tử (vòng đỏ báo trước ≥ 1,8 giây: đứng trong vòng là ngã, phải chạy ra); mỗi boss một đòn chí tử, bất tử lâu hơn khi đổi pha; tinh anh có Đòn Đỏ chí tử, khiên tạm bất tử ở 66% và 33% máu (Justin, K-251227-214 bước 2)
+- 💪 Quái nhiều máu hơn (đánh thường + 1 chiêu không hạ nổi quái cùng cấp), nhanh hơn, đau hơn, tinh anh trâu hơn; hồi máu Hộ vệ chậm lại và chỉ khi ra khỏi giao tranh, bình máu hồi chiêu 30 giây (hồi 25%), khiên bong bóng 20%/10 giây, bất tử sau trúng đòn còn 0,5 giây (Justin, K-251227-214 bước 1)
+- ⚔️ Quái khỏe hơn: Hộ vệ cấp cao vào vùng thấp không còn một chém chết quái (quái thấp cấp tối thiểu 4 đòn, đánh đau hơn), tinh anh trâu hơn quái thường, chơi chung cũng có quái mạnh như đi một mình (Justin, K-251227-190)
+- Nút đóng ✕ ở mọi hộp thoại gọn lại: chỉ còn dấu ✕ mờ nhẹ (không khung viền), đúng góc phải trên, không còn che chữ bên dưới; vẫn chạm được dễ dàng (hotfix 0.7.8)
+- 📜 Chơi cùng nhau chế độ Cốt truyện: bé thấp cấp hơn màn của đội vẫn được ghi nhiệm vụ khi đội thắng, đội sang màn kế thay vì lặp lại màn (chơi một mình vẫn cần đủ cấp) (Mason, K-251227-224)
+
+## [0.7.8] · 2026-12-27
+- Bảng mô tả chiêu khi rê hoặc giữ nút đầy đủ hơn: cấp, hệ, kiểu chiêu, sát thương tính thật theo Công của nhân vật, hiệu ứng kèm thời gian (choáng, làm chậm, khiên…), mana, hồi chiêu và một mẹo ngắn (K-251227-198).
+- Bấm hoặc chạm vào chân dung nhân vật (vòng, nhãn Lv, ô ⚡) ở góc trái trên sẽ mở Balo, xem đồ đang mặc và chỉ số, ở cả làng lẫn mê cung (K-251227-185).
+- Tên quái hiện ngay phía trên nhãn Lv và thanh máu khi đi trong mê cung; ô ⚡ chiến lực không còn trống sau khi màn hình dựng lại, số đếm nhảy (xanh khi tăng, đỏ khi giảm) khi đổi đồ hoặc lên cấp; làng không còn hiện nhầm "🌀 Mê cung tự do" (K-251227-185).
 
 ## [0.7.7] · 2026-12-27
 - Khối góc trái trên của màn chơi gọn và cân đối hơn, giống nhau ở làng và trong mê cung: chân dung, nhãn cấp Lv gối mép vòng, ô ⚡ chiến lực riêng dưới cột trái, thẳng hàng với vàng và lá (K-251227-178).

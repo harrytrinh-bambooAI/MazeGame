@@ -14,6 +14,9 @@ interface TelegraphFx {
   shape: TelegraphShape;
   start: number;
   duration: number;
+  /** Đòn chí tử: vòng ĐỎ to + ‼️ (không né = bị hạ). */
+  lethal?: boolean;
+  mark?: Phaser.GameObjects.Text;
 }
 
 export class FxView {
@@ -78,9 +81,30 @@ export class FxView {
     return this.budget.take(n);
   }
 
-  telegraph(shape: TelegraphShape, now: number, duration: number) {
+  telegraph(shape: TelegraphShape, now: number, duration: number, lethal = false) {
     const g = this.scene.add.graphics().setDepth(DEPTH.telegraphTop);
-    this.telegraphs.push({ g, shape, start: now, duration });
+    const mark = lethal
+      ? this.scene.add.text(shape.from.x, shape.from.y, '‼️', { fontFamily: FONT, fontSize: '44px', fontStyle: '800', stroke: '#14122B', strokeThickness: 6 }).setResolution(RES).setOrigin(0.5).setDepth(DEPTH.telegraphTop + 1)
+      : undefined;
+    this.telegraphs.push({ g, shape, start: now, duration, lethal, mark });
+  }
+
+  /** Hào quang khiên tinh anh (enemyFx `elite_shield`): quầng xanh-trắng quanh quái, đánh không mất máu. Giảm chuyển động: đứng yên. */
+  eliteShield(x: number, y: number, radius: number, ms: number) {
+    const g = this.scene.add.graphics().setDepth(DEPTH.fx).setPosition(x, y);
+    const r = radius * 1.6;
+    g.fillStyle(COLORS.cyan, 0.22).fillCircle(0, 0, r);
+    g.lineStyle(5, COLORS.white, 0.9).strokeCircle(0, 0, r);
+    g.lineStyle(3, COLORS.cyan, 0.9).strokeCircle(0, 0, r * 0.82);
+    if (!this.reduceMotion()) this.scene.tweens.add({ targets: g, alpha: 0.45, scale: 1.08, duration: 260, yoyo: true, repeat: -1 });
+    this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, ms - 250), duration: 250, onComplete: () => g.destroy() });
+  }
+
+  /** Trúng đòn chí tử (heroHurt.lethal): vòng đỏ nổ ra + ‼️ lớn tại chỗ. */
+  lethalHurt(x: number, y: number) {
+    this.slamRing(x, y, 90, COLORS.danger);
+    this.burst(x, y, COLORS.danger, 16);
+    this.number(x, y - 30, '‼️', '#FF4D4D', true, 2);
   }
 
   /** Xóa vùng báo trước khi quái bị hạ (không để vùng cam "ma"). */
@@ -696,6 +720,8 @@ export class FxView {
   enemyFx(ev: { fx: string; x: number; y: number; x2?: number; y2?: number; radius?: number; ms?: number; dir?: { x: number; y: number } }) {
     const r = ev.radius ?? 64;
     switch (ev.fx) {
+      case 'elite_shield':
+        return this.eliteShield(ev.x, ev.y, r, ev.ms ?? 2500);
       case 'spore_charge':
         return this.sporeCharge(ev.x, ev.y, ev.dir, ev.ms ?? SWAMP_FX.chargeMs);
       case 'spore_burst':
@@ -838,11 +864,36 @@ export class FxView {
       const k = (now - t.start) / Math.max(1, t.duration);
       if (k >= 1) {
         t.g.destroy();
+        t.mark?.destroy();
         this.telegraphs.splice(i, 1);
         continue;
       }
-      drawTelegraph(t.g, t.shape, k);
+      if (t.lethal) {
+        drawLethal(t.g, t.shape, k, this.reduceMotion());
+        t.mark?.setScale(this.reduceMotion() ? 1 : 1 + 0.15 * Math.sin(k * Math.PI * 10));
+      } else drawTelegraph(t.g, t.shape, k);
     }
+  }
+}
+
+/** Vùng ĐỎ chí tử: viền dày 7 px, lấp đầy đỏ đậm hơn vùng cam; thêm vòng ngoài. Giảm chuyển động: không nhấp nháy. */
+function drawLethal(g: Phaser.GameObjects.Graphics, s: TelegraphShape, k: number, reduce: boolean) {
+  g.clear();
+  const pulse = reduce ? 0.95 : 0.7 + 0.3 * Math.sin(k * Math.PI * 12);
+  g.lineStyle(7, COLORS.danger, pulse);
+  if (s.type === 'circle') {
+    g.fillStyle(COLORS.danger, 0.26).fillCircle(s.from.x, s.from.y, s.radius);
+    g.fillStyle(COLORS.danger, 0.5).fillCircle(s.from.x, s.from.y, s.radius * k);
+    g.strokeCircle(s.from.x, s.from.y, s.radius);
+    g.lineStyle(3, COLORS.white, 0.8).strokeCircle(s.from.x, s.from.y, s.radius + 8);
+    return;
+  }
+  // Dạng khác: vẽ như vùng cam rồi phủ đỏ đè lên.
+  drawTelegraph(g, s, k);
+  g.lineStyle(7, COLORS.danger, pulse);
+  if (s.type === 'ring') {
+    g.strokeCircle(s.from.x, s.from.y, s.radius);
+    g.strokeCircle(s.from.x, s.from.y, s.inner);
   }
 }
 

@@ -20,7 +20,7 @@ import { goalIcons, questChips, questSummary } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { questBoard } from '@/app/questBoardApi';
 import { charPanel } from '@/app/charPanelApi';
-import { characterPower } from '@/domain/character/power';
+import { characterPower, powerOfStats } from '@/domain/character/power';
 import { SET_TIER_LIVE } from '@/domain/items/equipment';
 import { clusterActive, controlMode, onTouchDetected, padActive } from '@/app/touch';
 import { actLabel, hintText } from '@/domain/input/controlHint';
@@ -87,6 +87,8 @@ export class HudScene extends Phaser.Scene {
   private expText!: Phaser.GameObjects.Text;
   private modeText: Phaser.GameObjects.Text | null = null;
   private powerKey = '';
+  private powerVal = -1;
+  private powerTween?: Phaser.Tweens.Tween;
   private modeBase = '';
   private modeBudget = 0;
   private goldText!: Phaser.GameObjects.Text;
@@ -332,9 +334,9 @@ export class HudScene extends Phaser.Scene {
     const me = this.app.character;
     const psrc = me ? frameSource(this, 'icons_portraits', portraitFrame(me.classId, me.gender)) : null;
     if (psrc) st(this.add.image(66, 58, psrc.key, psrc.frame).setDisplaySize(54, 54));
-    this.lvChip = st(this.add.rectangle(66, 92, 54, 18, 0x14122b, 0.95).setStrokeStyle(2, 0x2f6bff));
+    this.lvChip = st(this.add.rectangle(66, 92, 54, 18, 0x14122b, 0.95).setStrokeStyle(2, 0x2f6bff)).setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.app.openBag());
     this.levelText = st(this.text(66, 92, 13, '#FFFFFF', true).setOrigin(0.5));
-    this.powerChip = st(this.add.rectangle(66, 122, 76, 20, 0x14122b, 0.95).setStrokeStyle(2, 0xffd23f, 0.8));
+    this.powerChip = st(this.add.rectangle(66, 122, 76, 20, 0x14122b, 0.95).setStrokeStyle(2, 0xffd23f, 0.8)).setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.app.openBag());
     this.powerText = st(this.text(66, 122, 14, '#FFD23F').setOrigin(0.5));
     this.bars = st(this.add.graphics());
     this.hpText = st(this.text(118, 30, 15));
@@ -365,6 +367,9 @@ export class HudScene extends Phaser.Scene {
       ? `📜 ${stage.no ? `${stage.no}/${stage.total} · ` : ''}${stage.title}`
       : lid === 'village' ? '' : rk === 'quick' ? '⚡ Nhanh' : rk ? '🏁 Thử thách' : '🌀 Mê cung tự do';
     this.modeText = null; // HUD dựng lại (đổi cỡ / làng sau ván tự do) → bỏ tham chiếu dấu chế độ cũ
+    this.powerVal = -1;
+    this.powerTween = undefined;
+    this.powerKey = ''; // chữ chiến lực mới trống sau dựng lại → buộc đặt lại số (lỗi chip ⚡ trống)
     if (modeLabel) {
       this.modeBudget = this.objW - 20; // dưới tiêu đề khung Mục tiêu (giữa trên là nút cảm ứng Dừng/Balo/Gợi ý)
       this.modeBase = modeLabel;
@@ -1093,7 +1098,7 @@ export class HudScene extends Phaser.Scene {
     const sk = h.skills[key];
     if (!sk) return cls ? lockedPopupInfo(this.app.content, key, cls, key === 'K' ? 3 : key === 'L' ? 40 : 50) : null;
     const frame = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk, (f) => !!frameSource(this, 'icons_skills', f));
-    return skillPopupInfo(sk, { frame, manaLow: h.mana < h.skillCost(sk), cdLeftMs: (h.cooldownUntil[key] ?? 0) - w.time });
+    return skillPopupInfo(sk, { frame, manaLow: h.mana < h.skillCost(sk), cdLeftMs: (h.cooldownUntil[key] ?? 0) - w.time, atk: h.atk, content: this.app.content });
   }
 
   /** Icon kỹ năng (atlas icons_skills, tên khung = id kỹ năng) trong ô; thiếu khung → giữ chữ phím ở giữa như cũ. */
@@ -1200,11 +1205,35 @@ export class HudScene extends Phaser.Scene {
     const need = c ? expToNext(this.app.content.progression, c.level) : 0;
     bar(88, 14, need ? (c?.exp ?? 0) / need : 1, COLORS.lime);
     this.expText.setText(need ? `⭐ EXP ${c?.exp ?? 0}/${need}` : '⭐ EXP đầy');
-    if (c) {
-      const key = `${c.level}|${JSON.stringify(c.equipment)}|${c.exp}`;
-      if (this.powerKey !== key) {
-        this.powerKey = key;
-        this.powerText.setText(`⚡ ${characterPower(this.app.content, { ...c, classKit: w.classKit, setTier: SET_TIER_LIVE }, this.app.service.view(c.id)!.items).toLocaleString('vi-VN')}`);
+    // ⚡ chiến lực LUÔN có số: thiếu nhân vật / kho đồ (tải chậm, khách chơi chung, đổi nhân vật) hoặc tính lỗi → tính từ chỉ số anh hùng đang có.
+    const items = c ? this.app.service.view(c.id)?.items : undefined;
+    const key = c && items ? `c|${c.id}|${c.level}|${JSON.stringify(c.equipment)}|${c.exp}` : `h|${h.maxHp}|${h.maxMana}|${h.atk}|${h.def}|${h.speed}`;
+    if (this.powerKey !== key || !this.powerText.text) {
+      this.powerKey = key;
+      const fromHero = () => powerOfStats({ hp: h.maxHp, mana: h.maxMana, atk: h.atk, def: h.def, speed: h.speed }, w.classKit);
+      let to: number;
+      try {
+        to = c && items ? characterPower(this.app.content, { ...c, classKit: w.classKit, setTier: SET_TIER_LIVE }, items) : fromHero();
+      } catch {
+        to = fromHero();
+      }
+      if (!Number.isFinite(to)) to = 0;
+      const from = this.powerVal;
+      this.powerVal = to;
+      const show = (n: number) => this.powerText.active && this.powerText.setText(`⚡ ${Math.round(n).toLocaleString('vi-VN')}`);
+      this.powerTween?.remove();
+      this.powerTween = undefined;
+      if (from < 0 || from === to || this.app.store.get().settings.reduceMotion) {
+        show(to); // lần đầu / không đổi / giảm chuyển động: nhảy thẳng số mới
+        this.powerText.setColor('#FFD23F');
+      } else {
+        // Số đếm từ cũ → mới: xanh khi tăng, đỏ khi giảm, xong về vàng (chỉ đổi màu lúc đang đếm).
+        this.powerText.setColor(to > from ? '#3DDC84' : '#FF5A5A');
+        this.powerTween = this.tweens.addCounter({
+          from, to, duration: 700, ease: 'Sine.easeOut',
+          onUpdate: (t) => show(t.getValue() ?? to),
+          onComplete: () => { show(to); if (this.powerText.active) this.powerText.setColor('#FFD23F'); this.powerTween = undefined; },
+        });
       }
     }
     this.hpText.setText(h.gearShield > 0 ? `${Math.ceil(h.hp)} / ${h.maxHp} (+${Math.ceil(h.gearShield)})` : `${Math.ceil(h.hp)} / ${h.maxHp}`);
@@ -1301,6 +1330,7 @@ export class HudScene extends Phaser.Scene {
     this.touchUi?.setInteractReady(!!near, near ? (E_LABEL[near.kind] ?? 'Dùng') : 'Dùng');
     this.app.coach.signal('near', near ? 1 : 0);
     this.updateBigMap();
+    this.touchUi?.setPotionCd(this.maze.potionCdFrac());
     if (this.touchOn && this.time.now - this.potionAt > 400) {
       this.potionAt = this.time.now;
       const id = this.app.store.get().charId;

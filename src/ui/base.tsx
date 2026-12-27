@@ -26,7 +26,7 @@ import { PaperDoll } from './paperDoll';
 import { PetDetail } from './petDetail';
 import { Icon, itemIconFrame, RarityBadge, stackIconFrame } from './icons';
 import { bindSkillPopup } from './skillPopup';
-import { LOCK_COLOR, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
+import { LOCK_COLOR, popupAtk, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import { KitVault } from './kitVault';
 import { AtlasSprite } from './atlasSprite';
 import { CollectionTab } from './collection';
@@ -386,6 +386,9 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
             </div>
             <div class="bag-tools">
               <SortMenu filter={filter} setFilter={setFilter} />
+              <button class={`chip ${filter.recommended ? 'selected' : ''}`} data-nav data-testid="bag-recommended" aria-pressed={!!filter.recommended} aria-label="Gợi ý" title="Gợi ý" onClick={() => setFilter({ ...filter, recommended: !filter.recommended || undefined })}>
+                💡
+              </button>
               <QuickSell app={app} />
               <AutoEquipBar app={app} />
               {filter.slot && (
@@ -533,6 +536,9 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
                 ))}
               </select>
               <SortMenu filter={filter} setFilter={setFilter} withName={!land} />
+              <button class={`chip ${filter.recommended ? 'selected' : ''}`} data-nav data-testid="bag-recommended" aria-pressed={!!filter.recommended} aria-label="Gợi ý" title="Gợi ý" onClick={() => setFilter({ ...filter, recommended: !filter.recommended || undefined })}>
+                💡{land ? '' : ' Gợi ý'}
+              </button>
               <QuickSell app={app} />
             </div>
             <div class="item-list" data-testid="bag-list">
@@ -689,7 +695,7 @@ function SkillBooksPanel({ app, inMaze }: { app: App; inMaze: boolean }) {
         const rune = runeOf(c.flags, s.id);
         if (!open)
           return (
-            <SkillRow key={s.id} skillId={s.id} class="item-line static dim" info={() => ({ ...skillPopupInfo(s), color: LOCK_COLOR, lockLevel: unlockLevel(app.content, s.unlock) })}>
+            <SkillRow key={s.id} skillId={s.id} class="item-line static dim" info={() => ({ ...skillPopupInfo(s, { content: app.content }), color: LOCK_COLOR, lockLevel: unlockLevel(app.content, s.unlock) })}>
               <Icon atlas="icons_skills" frame={s.id} size={36} />
               <span class="grow">
                 <b>{s.name}</b>
@@ -699,7 +705,7 @@ function SkillBooksPanel({ app, inMaze }: { app: App; inMaze: boolean }) {
           );
         return (
           <div key={s.id} class="skill-book">
-            <SkillRow skillId={s.id} class="item-line static" info={() => skillPopupInfo(using && v ? v : s)}>
+            <SkillRow skillId={s.id} class="item-line static" info={() => skillPopupInfo(using && v ? v : s, { content: app.content, atk: popupAtk(app.content, c, view.items), tier })}>
               <Icon atlas="icons_skills" frame={using && v ? v.id : s.id} size={36} />
               <span class="grow">
                 <b>{using && v ? v.name : s.name}</b> · Bậc {tier}/3
