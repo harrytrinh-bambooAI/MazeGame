@@ -7,6 +7,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Balo có nút 💰 Bán nhanh (làng và trong mê cung): bấm là hiện số món + vàng sẽ nhận theo cài đặt Tự bán (chưa cài thì bán đồ Trắng + Xanh), xác nhận mới bán, không bán đồ đang mặc/khóa; nút 🕒 sắp xếp thành MỘT nút chọn kiểu + chiều tăng/giảm, lọc Gợi ý đổi thành chip 💡 để khỏi lẫn với nút xếp (K-251227-186).
 - 📜🌀 Chơi cùng nhau có 2 chế độ: 📜 Cốt truyện (cả đội đi màn chính tuyến thấp nhất mà ai cũng đang ở, vd 2/8; xong màn thì cả đội chưa qua màn đó được tính, người đi trước giữ nguyên) và 🌀 Tự do (đội trưởng chọn bản đồ như cũ); mọi bạn thấy chế độ + màn đang chọn (Mason, K-251227-201)
 - Nút Thoát ở màn ngoài chỉ hiện khi app đã cài trên máy (bấm là đóng app); mở bằng trình duyệt thường hoặc iPhone thì ẩn nút, không còn nút bấm vào chỉ hiện "Hẹn gặp lại" (K-251227-210).
+- Công cụ đổi ID đăng nhập trên máy chủ (`tools/relay/rename-id.mjs`): xem danh sách theo chữ cái, đổi ID giữ nguyên save, mặc định chạy thử, từ chối ID đã có hoặc khác chữ đầu (K-251227-216).
 
 ## [0.7.8] · 2026-12-27
 - Bảng mô tả chiêu khi rê hoặc giữ nút đầy đủ hơn: cấp, hệ, kiểu chiêu, sát thương tính thật theo Công của nhân vật, hiệu ứng kèm thời gian (choáng, làm chậm, khiên…), mana, hồi chiêu và một mẹo ngắn (K-251227-198).
