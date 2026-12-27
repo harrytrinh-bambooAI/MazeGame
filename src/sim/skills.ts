@@ -122,7 +122,7 @@ registerSkill('anchor_shield', {
  */
 registerSkill('ice_wall', {
   release(w, s, h) {
-    const bar = w.addBarrier({ ahead: num(s, 'aheadTiles', 2) * TILE, width: num(s, 'widthTiles', 3) * TILE, ms: num(s, 'durationMs', 4000), fx: 'ice', blocksMove: true, blocksHits: false }, h);
+    const bar = w.addBarrier({ ahead: num(s, 'aheadTiles', 2) * TILE, width: num(s, 'widthTiles', 3) * TILE, ms: num(s, 'durationMs', 4000), fx: s.params['fx'] === 'anchor' ? 'anchor' : 'ice', blocksMove: true, blocksHits: false }, h); // fx 'anchor' = hình khiên (Tường Đá chiêu mốc); vắng = băng như cũ
     // Tường Băng (chiêu mốc): đòn một lần lên quái đứng trên tường lúc dựng; vắng damageMul = không (Tường Đá, đường cũ).
     const dmg = Math.round(h.atk * num(s, 'damageMul', 0));
     if (dmg <= 0) return;

@@ -258,7 +258,8 @@
    "params": {
     "aheadTiles": 2,
     "widthTiles": 3,
-    "durationMs": 4000
+    "durationMs": 4000,
+    "fx": "anchor"
    },
    "desc": "Dựng tường đá chặn đường quái 4 giây.",
    "descShort": "Dựng tường.",
@@ -398,7 +399,7 @@
     "projectileSpeed": 440,
     "rangeTiles": 7,
     "radius": 11,
-    "fx": "fire_bolt",
+    "fx": "gun_bolt",
     "stunMs": 300
    },
    "desc": "Bắn tia băng vào mục tiêu, làm quái khựng lại.",
@@ -423,7 +424,7 @@
     "projectileSpeed": 480,
     "rangeTiles": 7,
     "radius": 11,
-    "fx": "fire_bolt",
+    "fx": "light_orb_big",
     "stunMs": 500
    },
    "desc": "Bắn tia sét, quái bị choáng nửa giây.",
@@ -500,7 +501,7 @@
     "projectileSpeed": 520,
     "rangeTiles": 8,
     "radius": 11,
-    "fx": "fire_bolt",
+    "fx": "light_orb_big",
     "bounces": 4,
     "bounceMul": 1.0,
     "bounceRangeTiles": 4
@@ -528,7 +529,7 @@
     "radius": 118,
     "damageMul": 1.6,
     "aheadTiles": 3.5,
-    "fx": "light"
+    "fx": "piston"
    },
    "desc": "Ba đợt lửa rơi xuống vùng trước mặt.",
    "descShort": "Mưa lửa."
@@ -574,7 +575,7 @@
     "radius": 192,
     "durationMs": 3000,
     "slowMul": 0.6,
-    "fx": "ice",
+    "fx": "slam",
     "damageMul": 1.2,
     "stunMs": 1000
    },
@@ -673,7 +674,7 @@
     "radius": 256,
     "damageMul": 9.1,
     "aheadTiles": 3.5,
-    "fx": "light"
+    "fx": "piston"
    },
    "desc": "Núi lửa phun, một đòn rất lớn.",
    "descShort": "Núi lửa."
@@ -697,7 +698,7 @@
     "radius": 118,
     "damageMul": 2.5,
     "aheadTiles": 3.5,
-    "fx": "light"
+    "fx": "star"
    },
    "desc": "Bốn đợt bão tuyết giáng xuống.",
    "descShort": "Bão tuyết.",
@@ -770,7 +771,7 @@
     "projectileSpeed": 720,
     "rangeTiles": 9,
     "radius": 10,
-    "fx": "arrow_pierce",
+    "fx": "arrow",
     "pierce": 99
    },
    "desc": "Mũi tên gió xuyên quái.",
@@ -872,7 +873,7 @@
     "radius": 192,
     "durationMs": 3000,
     "slowMul": 0.4,
-    "fx": "vine",
+    "fx": "telegraph",
     "damageMul": 1.8
    },
    "desc": "Lốc xoáy làm quái trong vùng đau và chậm.",
@@ -973,7 +974,7 @@
     "radius": 192,
     "damageMul": 2.8,
     "aheadTiles": 4,
-    "fx": "star"
+    "fx": "telegraph"
    },
    "desc": "Bão gió giáng bốn đợt xuống vùng lớn.",
    "descShort": "Bão gió."

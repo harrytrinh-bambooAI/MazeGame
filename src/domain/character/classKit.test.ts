@@ -1,5 +1,5 @@
 import { getContent } from '@/content';
-import { characterStats } from '../items/equipment';
+import { characterStats, passiveMods } from '../items/equipment';
 import { kitCombat, kitLoadoutIds, kitSkillsFor, kitSkillsOf, kitSlotFlag, kitSlotFlagDiff, kitSlotsAfter, kitVault } from './classKit';
 import { powerOfStats } from './power';
 import { skillsFor } from './skills';
@@ -55,6 +55,32 @@ describe('classKit: bảng nghề + 35 chiêu mốc', () => {
     const s = { hp: 100, mana: 50, atk: 10, def: 5, speed: 200 };
     expect(powerOfStats(s)).toBe(10 + 5 + 20 + 10 + 20);
     expect(powerOfStats(s, true)).toBe(10 + 5 + 20 + 5 + 20);
+  });
+});
+
+const speeds = (lv: number, kit: boolean) => Object.fromEntries(CLASSES.map((c) => [c, characterStats(content, mk(c, lv, kit), none).speed]));
+describe('classKit: không còn hệ số cũ nhân chồng lên số §1 (CLASS-SPD, BUG-KIT-ST-01)', () => {
+  it('tốc chạy cấp 50 = 200/200/220 khi cờ bật (không nhân mốc tốc độ cũ)', () => {
+    expect(speeds(50, true)).toEqual({ guardian: 200, mage: 200, ranger: 220 });
+  });
+  it('tốc chạy giữ đúng tốc nền ở mọi cấp (1/10/30/50) khi cờ bật', () => {
+    for (const lv of [1, 10, 30, 50]) expect(speeds(lv, true), `lv${lv}`).toEqual({ guardian: 200, mage: 200, ranger: 220 });
+  });
+  it('cờ tắt giữ tốc cũ có mốc: cấp 50 = 220/220/237 (Bơ nền 215)', () => {
+    const old = speeds(50, false);
+    expect([old.guardian, old.mage, old.ranger].map(Math.round)).toEqual([220, 220, 237]);
+  });
+  it('nội tại gói cũ (kể cả % tốc độ) bỏ hết khi cờ bật, vẫn có khi tắt', () => {
+    for (const c of CLASSES) {
+      expect(passiveMods(content, { classId: c, level: 50 }, true)).toEqual([]);
+      expect(passiveMods(content, { classId: c, level: 50 }, false).length, c).toBeGreaterThan(0);
+    }
+  });
+  it('Chiến lực cờ bật cấp 50 dùng tốc §1 (Sữa/Kem/Bơ)', () => {
+    const power = (c: (typeof CLASSES)[number]) => powerOfStats(characterStats(content, mk(c, 50, true), none), true);
+    expect(power('guardian')).toBe(Math.round(1130 / 10 + 104 / 10 + 2 * 139 + 128 + 200 / 10));
+    expect(power('mage')).toBe(Math.round(536 / 10 + 492 / 10 + 2 * 150 + 37 + 200 / 10));
+    expect(power('ranger')).toBe(Math.round(639 / 10 + 232 / 10 + 2 * 130 + 54 + 220 / 10));
   });
 });
 
@@ -118,5 +144,31 @@ describe('classKit: kho chiêu + 3 ô tự chọn', () => {
 
   it('đường cũ skillsFor không đổi (không biết chiêu mốc)', () => {
     expect(skillsFor(content, 'mage', 10, {}).K!.id).toBe('fire_spark');
+  });
+});
+
+describe('classKit: hiệu ứng hình của 20 chiêu kitOnly đúng nhóm hệ của dòng (CLASS-FX)', () => {
+  // Hiệu ứng ĐÃ CÓ SẴN (atlas fx_ranged/fx_magic/fx_skills hoặc vòng vẽ tay của FxView) theo hệ. Thiếu art đúng hệ (gió, đá, băng-mưa) → hình trung tính, không mượn hình hệ khác.
+  const OK: Record<string, string[]> = {
+    kim: ['anchor'],
+    tho: ['anchor'],
+    lua: ['fire_bolt', 'fire_burst', 'piston', 'sunbeam'],
+    bang: ['gun_bolt', 'ice', 'star'],
+    set: ['light_orb_big', 'light', 'slam', 'dash'],
+    gio: ['arrow', 'telegraph'],
+    thucvat: ['arrow_pierce', 'vine'],
+  };
+  const kitOnly = content.classKit.skills.filter((s) => s.kitOnly);
+  it('mọi chiêu kitOnly có fx đều nằm trong nhóm của dòng; không chiêu nào ngoài dòng Lửa dùng fire_bolt', () => {
+    for (const s of kitOnly) {
+      const fx = (s.params as Record<string, unknown>)['fx'];
+      if (fx === undefined) continue;
+      expect(OK[s.line], `${s.id} dòng ${s.line}`).toContain(fx);
+      if (s.line !== 'lua') expect(fx, s.id).not.toBe('fire_bolt');
+    }
+  });
+  it('Sét không dùng hình lửa/băng; Thổ (Tường Đá) không dùng hình băng', () => {
+    for (const s of kitOnly.filter((x) => x.line === 'set')) expect(['fire_bolt', 'ice', 'vine']).not.toContain((s.params as Record<string, unknown>)['fx']);
+    expect((kitOnly.find((x) => x.id === 'kit_guardian_tho_30')!.params as Record<string, unknown>)['fx']).toBe('anchor');
   });
 });

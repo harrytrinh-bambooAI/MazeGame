@@ -206,7 +206,9 @@ export function characterStats(
   const cls = classKit ? kitClassDef(content, base) : base;
   // Chỉ số cộng thêm từ chế độ kiểm thử (cheat) — phẳng.
   const cheat: StatModifier[] = Object.entries(character.cheatStats ?? {}).map(([stat, value]) => ({ stat: stat as StatModifier['stat'], kind: 'flat', value: value ?? 0, source: 'cheat' }));
-  return finalStats(cls, content.progression, character.level, [...equipmentBonuses(content, character, items).mods, ...passiveMods(content, character, classKit), ...achievementMods(content, { flags: character.flags ?? {} }), ...cheat, ...extraMods]);
+  // Cờ classKit bật: tốc chạy = tốc nền §1 (200/200/220), bỏ thưởng mốc cấp cũ của progression.json (không nhân chồng).
+  const prog = classKit ? { ...content.progression, speedMilestones: [] } : content.progression;
+  return finalStats(cls, prog, character.level, [...equipmentBonuses(content, character, items).mods, ...passiveMods(content, character, classKit), ...achievementMods(content, { flags: character.flags ?? {} }), ...cheat, ...extraMods]);
 }
 
 /** Thuộc tính liên quan nghề (dùng so sánh "có cải thiện không"). */
