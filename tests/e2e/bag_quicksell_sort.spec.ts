@@ -40,6 +40,14 @@ for (const where of ['maze', 'village'] as const) {
       expect(desc).not.toEqual(asc);
       expect(desc[0]).toBe(asc[asc.length - 1]);
 
+      // 💡 Gợi ý: có, >= 44 px, bật/tắt được
+      await big('bag-recommended');
+      await expect(page.getByTestId('bag-recommended')).toHaveAttribute('aria-pressed', 'false');
+      await page.getByTestId('bag-recommended').tap();
+      await expect(page.getByTestId('bag-recommended')).toHaveAttribute('aria-pressed', 'true');
+      await page.getByTestId('bag-recommended').tap();
+      await expect(page.getByTestId('bag-recommended')).toHaveAttribute('aria-pressed', 'false');
+
       // Bán nhanh
       await big('bag-quicksell');
       const goldNow = () => app<number>(page, 'return app.service.view(app.store.get().charId).character.gold;');

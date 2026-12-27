@@ -386,6 +386,9 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
             </div>
             <div class="bag-tools">
               <SortMenu filter={filter} setFilter={setFilter} />
+              <button class={`chip ${filter.recommended ? 'selected' : ''}`} data-nav data-testid="bag-recommended" aria-pressed={!!filter.recommended} aria-label="Gợi ý" title="Gợi ý" onClick={() => setFilter({ ...filter, recommended: !filter.recommended || undefined })}>
+                💡
+              </button>
               <QuickSell app={app} />
               <AutoEquipBar app={app} />
               {filter.slot && (
@@ -533,6 +536,9 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
                 ))}
               </select>
               <SortMenu filter={filter} setFilter={setFilter} withName={!land} />
+              <button class={`chip ${filter.recommended ? 'selected' : ''}`} data-nav data-testid="bag-recommended" aria-pressed={!!filter.recommended} aria-label="Gợi ý" title="Gợi ý" onClick={() => setFilter({ ...filter, recommended: !filter.recommended || undefined })}>
+                💡{land ? '' : ' Gợi ý'}
+              </button>
               <QuickSell app={app} />
             </div>
             <div class="item-list" data-testid="bag-list">
