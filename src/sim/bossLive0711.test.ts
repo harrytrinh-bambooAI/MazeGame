@@ -118,6 +118,9 @@ describe('K-233 (3) bé ngã → boss hồi % máu tối đa', () => {
     expect(b.hp).toBe(after1);
     priv(w).downHero(w.heroes[2]!, 11500);
     expect(b.hp).toBeGreaterThan(after1);
+    const after3 = b.hp;
+    priv(w).downHero(w.heroes[0]!, 30000); // bé chỗ 0 đã hồi boss một lần rồi
+    expect(b.hp).toBe(after3);
   });
   it('cờ tắt: boss không hồi', () => {
     const w = mk('forest', 10, 'medium', 1, false);

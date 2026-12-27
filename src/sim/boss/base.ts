@@ -106,6 +106,8 @@ export abstract class BossBase {
   private nextComboAt = 0;
   /** Lần boss hồi máu vì bé ngã gần nhất (đội: cách ≥ 10 s). */
   lastHealAt = -1e9;
+  /** Đội: bit i = bé chỗ i đã làm boss hồi máu một lần (mỗi bé 1 lần). */
+  healedMask = 0;
   /** Giờ (World) đòn chí tử được dùng lại; đòn đến sớm hơn chỉ là đòn mạnh (không chí tử). */
   lethalReadyAt = 0;
   private lethalArmed = false;

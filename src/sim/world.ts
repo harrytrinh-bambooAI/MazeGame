@@ -1820,10 +1820,11 @@ export class World {
     h.reviveBy = -1;
     if (this.partyN > 1) h.castSkill = null;
     this.emit({ type: 'heroDown', seat: h.seat });
-    // 0.7.11 (live): bé ngã → boss hồi % máu tối đa (đội: cách ≥ 10 s), không vượt máu tối đa.
+    // 0.7.11 (live): bé ngã → boss hồi % máu tối đa (đội: mỗi bé 1 lần, cách ≥ 10 s), không vượt máu tối đa.
     const b = this.creep ? this.boss : null;
-    if (b?.live && b.alive && b.live.d.healPct > 0 && b.state !== 'dormant' && now - b.lastHealAt >= (this.partyN > 1 ? 10000 : 0)) {
+    if (b?.live && b.alive && b.live.d.healPct > 0 && b.state !== 'dormant' && (this.partyN === 1 || ((b.healedMask >> h.seat) & 1) === 0) && now - b.lastHealAt >= (this.partyN > 1 ? 10000 : 0)) {
       b.lastHealAt = now;
+      b.healedMask |= 1 << h.seat;
       const amount = Math.min(b.maxHp - b.hp, Math.round(b.maxHp * b.live.d.healPct));
       if (amount > 0) {
         b.hp += amount;

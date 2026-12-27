@@ -1,5 +1,5 @@
 # BALANCE-0.8 · Cân bằng quái (một mình + đội) · K-251227-190
-Phiên bản: v1.07 · 2026-12-27 · Justin (BE-1)
+Phiên bản: v1.08 · 2026-12-27 · Justin (BE-1), mục 9 Charlie (FE-5)
 
 Nguồn đo: `src/sim/balanceMonsters.test.ts` (đo như khi chơi thật: cờ classKit + setTier + creepLive bật, đồ tham chiếu đúng cấp, bạo kích tắt để đo sạch). Nguồn số: `src/content/data/combat.json › creepLiveScale`. Golden không đổi (cờ live tắt ở golden/bot/cân bằng cũ).
 
@@ -155,6 +155,28 @@ Chưa làm: UI chọn mức ⭐ Dễ/Vừa/Khó + đội trưởng chọn/khách
 **Đo cuối (cấu hình chốt, Đầm 3 người cấp 23, 3 hạt giống):** 1/3 thắng, 192 lần bị hạ, 841 s: đạt mục tiêu ≥ 1/3.
 **Chốt Jarvis/Mia (K-220 bước 4):** (1) Đầm 3 người: `partyCreepMul` riêng n=3 = 0,33, không hạ `enemyCountMul`; mục tiêu bot Đầm 3 người ≥ 1/3 (bot không né vòng đỏ, người chơi né được). (2) Mục tiêu thời gian hạ boss đổi sang TƯƠNG ĐỐI so với Dễ: Vừa 1,4–1,8 × Dễ, Khó 1,7–2,2 × Dễ. Số đo hiện tại (Vừa/Dễ = 1,95 / 1,46 / 1,67 ở Rừng/Mỏ/Đầm; Khó/Dễ = 1,76 / 1,52 / ≥1,96) nằm trong hoặc sát khoảng; giữ nguyên `bossDifficulty.hp`. (3) Hồi chiêu đòn chí tử boss theo mức: Dễ 12 s, Vừa 10 s, Khó 8 s (`liveRules.lethalCdMs`, `bossDifficulty.*.lethalCdMs`): đòn chí tử bắt đầu báo trước khi chưa hết hồi chỉ là đòn mạnh thường (không chí tử), hồi tính từ lúc đòn bắt đầu + thời gian báo trước.
 
+## 9. Hotfix 0.7.11 (K-251227-233 + K-251227-237, Harry chơi 0.7.9: "boss đánh 43 máu khi bé 1100 máu, bé hồi nhanh, chưa combo, boss chậm; một phát mất 20% máu, buộc phải né")
+Mọi số sau cờ `creepLive` (golden n=1 0 khác biệt), nằm ở `combat.json › bossDifficulty.{medium,hard,very_hard}` (+ `liveRules.bossVsCreep` 1,5 / `eliteVsCreep` 1,2). Dễ = `medium`.
+| Số | Dễ | Vừa | Khó |
+|---|---|---|---|
+| Đòn thường / chiêu / đòn nặng 💨 trừ tối thiểu (% máu tối đa của bé; lấy max với số cũ đã sàn, khiên/giáp giảm sau đó; ‼️ vẫn hạ gục) | 6 / 20 / 35% | 8 / 25 / 40% | 10 / 30 / 45% |
+| Bé ngã → boss hồi % máu tối đa (đội: mỗi bé 1 lần, cách ≥ 10 s, không vượt max; sự kiện `bossHeal`) | 20% | 25% | 30% |
+| Combo 3 đòn (đòn 1–2 báo 400 ms, đòn 3 💨 báo 800 ms; nghỉ giữa đòn 1–2 chỉ 300 ms) mỗi | 10 s | 8 s | 6 s |
+| Tốc đánh (nghỉ giữa đòn ÷) / tốc chạy × (so với 0.7.9; thay hệ số `restK` và ×1,1/1,2 cũ khi live) | 1,3 / 1,15 | 1,45 / 1,25 | 1,6 / 1,35 |
+Phân loại đòn (TẠM, theo trạng thái gây sát thương trong `BossBase.hitKind`): đòn thường = dậm, lao, quét càng, vẫy đuôi; chiêu = mưa, tia, đại bác, hơi nước, chùm cầu, bổ nhào, thập tự…; đòn nặng 💨 = đòn 3 của combo hoặc đòn chí tử còn hồi chiêu. Trong phòng boss bé không tự hồi máu (chỉ bình máu).
+**Sàn công** (đòn boss Dễ ≥ 1,5× đòn quái mạnh nhất kể cả 💨 cùng vùng/cấp; tinh anh ≥ 1,2× quái thường cùng loại). Bảng sát thương MỘT đòn lên bé Hộ vệ đồ tham chiếu (sau giáp, 1 người, bạo kích tắt):
+| Vùng | Máu bé | Quái thường / mạnh nhất (💨) | Tinh anh trước → sau | Boss đòn công trước → sau | Boss Dễ trúng: thường / chiêu / nặng |
+|---|---|---|---|---|---|
+| forest (cấp 10) | 621 | 59/59 | 98 → 98 | 51 → 88 | 88 / 124 / 217 |
+| crystal_mine (cấp 20) | 1327 | 119/239 | 323 → 323 | 98 → 358 | 358 / 358 / 464 |
+| mist_swamp (cấp 30) | 2022 | 182/364 | 418 → 437 | 151 → 546 | 546 / 546 / 708 |
+| gear_citadel (cấp 40) | 2616 | 236/471 | 510 → 565 | 183 → 707 | 707 / 707 / 916 |
+| sun_moon_castle (cấp 50) | 3210 | 289/578 | 578 → 693 | 220 → 867 | 867 / 867 / 1124 |
+Cách đọc: trước, boss Dễ (51–220 máu) đánh NHẸ HƠN quái mạnh nhất (Rừng 51 vs 59; Mỏ 98 vs 239); sau, công boss ≥ 1,5× quái mạnh nhất, thêm sàn % máu (Rừng 88/124/217 trên 621 máu; cấp cao chiêu = 20% máu). Tinh anh chỉ tăng ở vùng quái thường đã chạm sàn `minHitPct` (Đầm 418→437, Xưởng 510→565, Lâu đài 578→693). Quái thường không đổi.
+**Bot đội 3, 3 nghề, trần 8 phút (Rừng / Mỏ / Đầm; thắng, lần bị hạ, giây):** 0.7.10 Dễ = 220 / 275 / 244 (3 / 0 / 0 hạ) → 0.7.11 Dễ = **356 / 323 / 345** (9 / 1 / 34 hạ), cả 3 vùng vẫn hạ được boss Dễ (×1,6 / ×1,2 / ×1,4 thời gian). Vừa: Rừng 433 s (31 hạ), Mỏ và Đầm chưa hạ trong 8 phút; Khó chưa hạ trong 8 phút (bot không né được báo 400 ms, nên số bot là cận dưới; người chơi né được). Tắt thử từng cơ chế (Rừng Dễ, bot): combo là phần nặng nhất (tắt combo: 240 s, 0 hạ), hồi boss khi bé ngã tiếp theo (tắt: 356 → hạ ít hơn), tốc đánh/chạy (tắt: 289 s).
+Quyết định TẠM (chờ Harry/Mia): (1) "đội: mỗi bé 1 lần" hiểu là mỗi bé chỉ làm boss hồi một lần cả trận (nếu hiểu là mỗi lần ngã thì Rừng Dễ bot không hạ trong 8 phút: 11 hạ, boss hồi liên tục); một mình thì hồi mỗi lần ngã nhưng boss đặt lại sau hồi sinh. (2) Tốc đánh áp vào nghỉ sau đòn, báo trước đòn thường giữ như cũ trừ combo. (3) Mục tiêu thời gian Vừa/Khó tương đối (1,4–1,8× / 1,7–2,2× Dễ) cần đo lại với bot trần dài hơn.
+Chưa làm: số hồi máu xanh nổi trên boss (FE chưa nghe sự kiện `bossHeal`, thẻ riêng), vòng báo combo trên màn hình, đo Vừa/Khó với trần > 8 phút.
+
 ## 6. Giới hạn còn lại
 - Bot đội 3 người ở Đầm cấp 23 thua 0/2 cả trước lẫn sau (bot không phối hợp, bị hạ hàng chục lần): không do đợt này, cần chơi thử thật. Số ván bot ít (2 hạt giống, 2 màn) vì máy tải; chưa đo bot Mỏ/Lâu đài, cấp 5/10/20/30 theo vùng.
 - Bảng mới đo đòn đánh thường, bạo kích tắt; chiêu và bạo kích giảm số đòn thực tế ~20–40%.
@@ -166,6 +188,7 @@ Chưa làm: UI chọn mức ⭐ Dễ/Vừa/Khó + đội trưởng chọn/khách
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.08 | 2026-12-27 | Mục 9: hotfix 0.7.11 boss theo % máu bé, sàn công boss/tinh anh, hồi boss khi bé ngã, combo, tốc, không tự hồi (bảng trước/sau mọi vùng, bot Dễ) | Charlie (FE-5) |
 | v1.07 | 2026-12-27 | Mục 8: chốt n=3 partyCreepMul 0,33, mục tiêu boss tương đối, hồi chiêu chí tử 12/10/8 s | Justin (BE-1) |
 | v1.06 | 2026-12-27 | Mục 8: 0.7.10 đội, khiên 💨, độ khó boss Dễ/Vừa/Khó, bot đội, thời gian hạ boss | Justin (BE-1) |
 | v1.05 | 2026-12-27 | Mục 7b: bot đội 2/3 người trước/sau + nguyên nhân Đầm đội | Justin (BE-1) |
