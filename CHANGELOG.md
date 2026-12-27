@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🧪 Bộ test case cho hệ nghề/chiêu mới: 128 ca (chỉ số 3 nghề, 35 chiêu, chọn 3 ô, nâng bậc + Ấn, Chiến lực, hồi quy, giao diện), có đánh dấu ca đã có test tự động (Anna, K-251227-111).
 - ⭐ Kho chiêu nghề mới: chiêu đã mở có ⭐ bậc, nút Nâng bậc bằng trang sách và gắn/tháo Ấn từ bậc 3; số chí mạng khi đánh to hơn, màu đỏ hồng; dòng chỉ số ẩn giá trị 0% (Will, K-251227-114).
 - 🛠️ Sửa lỗi hệ nghề/chiêu mới: Hạt Nổ của Bơ nổ vùng lại đúng chỗ; chiêu mốc giữ bậc sách và Ấn của chiêu cũ; Tường Băng và Dây Trói gây sát thương như đề xuất; Lao Kim trúng được boss; Hộ Thần hồi đội không bị khoá chung Ấn Hồi; nghỉ lưu máu theo chỉ số mới; đòn chí mạng có cờ để hiện số (Justin, K-251227-113).
 - 🎒 Balo → Sách có kho chiêu nghề mới: chiêu xếp theo dòng (có huy hiệu, khoá + cấp mở), chạm chiêu rồi chạm ô 1/2/3 để thay; hiện chí mạng và giảm hồi chiêu; Chiến lực và tự mặc đồ tính theo nghề mới (Will, K-251227-110).
