@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- ➕ Đội trưởng thấy bạn đang chờ (⏳) ở phòng đang chơi và bấm nút ➕ để đưa bạn vào ván; chỉ hiện khi bạn dùng bản mới, nút ≥ 44 px (Will, K-251227-223 bước 4)
 - 🤝 Bạn vào phòng đang chơi có thể được đội trưởng đưa vào ván: cả đội thấy đủ 3 bạn; máy bản cũ vẫn chơi như trước, và giao dịch tự đóng khi trong phòng còn máy bản cũ để không nhân đôi đồ (Justin, K-251227-222 bước 3)
 - 🧩 Ván chơi chung giờ có thể thêm một bạn vào giữa chừng: bạn mới đứng ở dấu an toàn của đội trưởng, quái sinh sau mạnh theo số người mới, người đang chơi không bị ảnh hưởng (Justin, K-251227-222 bước 2)
 - 🌐 Chuẩn bị cho "vào giữa ván": giao thức phòng lên bản 5 (máy báo thêm cờ tính năng, host báo chỗ mới cho cả đội); máy bản cũ vẫn chơi được, chưa có gì thay đổi khi chơi (Justin, K-251227-222 bước 1)
