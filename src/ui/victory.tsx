@@ -10,8 +10,8 @@ import { FireflyCard } from './fireflyCard';
 import { TeamCardView } from './teamCard';
 import { replayRegionOf } from './replayRegion';
 import { mapBadge, playingRegion } from './mapBadge';
-import { mainDoneCount, mainQuests } from '@/domain/story/journeyView';
-import { storyDone } from '@/domain/story/story';
+import { mainDoneCount, mainQuests, nextCard } from '@/domain/story/journeyView';
+import { storyDone, storyStatus } from '@/domain/story/story';
 import { MateStrip, useVictoryParty } from './victoryParty';
 import { useAutoRead } from './readAloud';
 import { BOSS_EMOJI, canvasToBlob, memoryFileName, renderMemoryCard, shareOrSave } from './memoryCard';
@@ -70,13 +70,23 @@ export function Victory({ app }: { app: App }) {
     if (inParty && pk !== 'guest') party.homeAll();
     goHome();
   };
+  // IN34-ROOT: vừa xong màn cốt truyện chính → "Chơi tiếp" vào màn cốt truyện kế (đã mở); boss / chưa đủ điều kiện → về Hành trình (có chỉ rõ cần gì). Mê cung tự do giữ như cũ.
+  const nextStory = stageQ?.kind === 'main' && app.character && storyDone(app.content, app.character, stageQ) ? nextCard(app.content, app.character, stageQ.region, false).quest : undefined;
+  const playNextStory = (q: NonNullable<typeof nextStory>) => {
+    if (!charId || !app.character) return;
+    const open = storyStatus(app.content, app.character, q) === 'available' && !q.stages.some((s) => s.type === 'boss');
+    app.restDismiss();
+    if (open) return app.startStory(charId, q.id);
+    if (!q.stages.some((s) => s.type === 'boss')) app.startStory(charId, q.id); // chỉ để báo "Cần cấp …" / "Hãy hoàn thành … trước"
+    app.openJourneys(q.region);
+  };
   const soloAgain = () => go('again', () => app.play(charId!, app.newMazeId(fallbackRegion)));
   const again = () => {
     if (pk === 'wait' || pk === 'blocked' || party.moving) {
       if (pk === 'blocked') app.toast('🔒', 'warn');
       return;
     }
-    if (pk !== 'ready') return soloAgain();
+    if (pk !== 'ready') return nextStory ? playNextStory(nextStory) : soloAgain();
     go('again', async () => {
       if (!party.next()) throw new Error('đội chưa sẵn sàng');
     });
