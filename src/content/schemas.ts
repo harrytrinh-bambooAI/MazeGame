@@ -406,13 +406,66 @@ export const CombatSchema = z.object({
       lethalMs: z.number().int().min(0).default(0),
       bossPhaseMs: z.number().int().min(0).default(0),
       potionCdMs: z.number().int().min(0).default(0),
+      /** Boss: trần một đòn (% máu tối đa) ở vùng có bossHitCap khi creepLive: một mình / đội ≥ 2 (0 = giữ cũ). */
+      bossHitPct: z.number().min(0).max(1).default(0),
+      bossHitPctParty: z.number().min(0).max(1).default(0),
+      /** Lộ lõi sau pha vô địch (ms, nhận ×exposedDamageMul) và vòng chí tử cuối pha (bán kính px). */
+      exposedMs: z.number().int().min(0).default(0),
+      bossPhaseLethalRadius: z.number().positive().default(220),
+      /** Quái thường 💨 (mạnh): công nhân heavyMul; báo trước ms theo id quái (cờ live). */
+      heavyEnemies: z.array(z.string()).default([]),
+      heavyMul: z.number().positive().default(1),
+      /** Khiên cầm tay đỡ đòn 💨 (hệ số nhận sát thương; 0 = dùng shieldBlock.damageTaken). */
+      /** Đội 2 / 3 người: nhân thêm lên máu quái cơ bản và sàn minHits (partyScale đã nhân máu theo người; thiếu = ×1). */
+      partyCreepMul: z.array(z.number().positive()).default([]),
+      /** Hồi chiêu đòn chí tử của boss (ms): đòn đến sớm hơn thì chỉ là đòn mạnh 💨 (không chí tử). */
+      lethalCdMs: z.number().int().min(0).default(0),
+      heavyShieldMul: z.number().min(0).max(1).default(0),
+      telegraphMs: z.record(z.string(), z.number().int().positive()).default({}),
       eliteLethalMs: z.number().int().min(0).default(0),
       eliteLethalCdMs: z.number().int().min(0).default(0),
       eliteLethalRadius: z.number().positive().default(120),
       eliteShieldMs: z.number().int().min(0).default(0),
       eliteShieldAt: z.array(z.number().min(0).max(1)).default([]),
+      /** 0.7.11 sàn công (live): đòn boss (Dễ) ≥ bossVsCreep × đòn quái mạnh nhất cùng vùng/cấp; đòn tinh anh ≥ eliteVsCreep × quái thường cùng loại. 0 = tắt. */
+      bossVsCreep: z.number().min(0).default(0),
+      eliteVsCreep: z.number().min(0).default(0),
     })
     .prefault({}),
+  /**
+   * BOSS-DIFFICULTY (K-251227-220, creepLive): mức Vừa = `hard`, Khó = `very_hard` của bộ chọn Hành trình; Dễ (`medium`) = số liệu live hiện tại, không đổi.
+   * Thay (không nhân chồng) hệ số makeHard cũ. teleMul nhân báo trước boss không chí tử (sàn 700 ms); ults[n-1] = [số đòn chí tử cuối pha, số vòng đỏ đồng thời].
+   */
+  bossDifficulty: z
+    .record(
+      z.string(),
+      z.object({
+        hp: z.number().positive(),
+        atk: z.number().positive(),
+        teleMul: z.number().positive(),
+        lethalMs: z.number().int().positive(),
+        lethalCdMs: z.number().int().positive(),
+        exposedMs: z.number().int().min(0),
+        hitPct: z.number().min(0).max(1),
+        hitPctParty: z.number().min(0).max(1),
+        ults: z.array(z.tuple([z.number().int().positive(), z.number().int().positive()])),
+        /** K-251227-233/237 (0.7.11, creepLive): sát thương tối thiểu theo % máu tối đa của bé (đòn thường / chiêu / đòn nặng 💨), boss hồi % máu tối đa khi bé ngã, combo 3 đòn mỗi `comboEveryMs`, tốc đánh (nghỉ giữa đòn ÷) và tốc chạy ×. Vắng = không đổi. */
+        hitBasicPct: z.number().min(0).max(1).default(0),
+        hitSkillPct: z.number().min(0).max(1).default(0),
+        hitHeavyPct: z.number().min(0).max(1).default(0),
+        healPct: z.number().min(0).max(1).default(0),
+        comboEveryMs: z.number().int().min(0).default(0),
+        atkSpeed: z.number().positive().default(1),
+        moveSpeed: z.number().positive().default(1),
+        /** K-251227-234 (0.7.12, creepLive): chiêu 🛡 Gọi giáp (báo trước `armorWarnMs`, bất tử `armorMs`, hồi `armorCdMs`; 0 = tắt) và hồi máu khi yên (`idleHealPct` máu tối đa mỗi giây sau `idleHealAfterMs` không nhận sát thương). */
+        armorMs: z.number().int().min(0).default(0),
+        armorCdMs: z.number().int().min(0).default(0),
+        armorWarnMs: z.number().int().min(0).default(0),
+        idleHealPct: z.number().min(0).max(1).default(0),
+        idleHealAfterMs: z.number().int().min(0).default(0),
+      }),
+    )
+    .default({}),
   /** Cân bằng theo số người (khóa "1" "2" "3"). */
   partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),
 });

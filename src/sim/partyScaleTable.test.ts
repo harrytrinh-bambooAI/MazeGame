@@ -19,8 +19,8 @@ describe('partyScale · bảng số PARTY-SCALE-02', () => {
   it('n = 2 / 3 đúng số chốt; n = 1 giữ nguyên; maxHitPct giữ 0.4', () => {
     const pick = (r: (typeof ps)['1']) => [r.enemyCountMul, r.guardCountMul, r.spawnerIntervalMul, r.spawnerAliveMax, r.spawnerTotalMax, r.enemyHpMul, r.enemyDamageMul, r.bossHpMul, r.bossDamageMul, r.foeRespawnRateMul, r.foeRespawnTotalMax];
     expect(pick(ps['1'])).toEqual([1, 1, 1, 2, 5, 1, 1, 1, 1, 1, 60]);
-    expect(pick(ps['2'])).toEqual([2, 2, 0.5, 4, 10, 2, 1.3, 3, 1.3, 2, 120]);
-    expect(pick(ps['3'])).toEqual([3, 3, 0.34, 6, 15, 3, 1.5, 4.5, 1.5, 3, 180]);
+    expect(pick(ps['2'])).toEqual([1.5, 1.5, 0.5, 4, 10, 2, 1.3, 3, 1.3, 2, 120]) // 0.7.10: số quái/lính gác ×1,5 (K-220);
+    expect(pick(ps['3'])).toEqual([2, 2, 0.34, 6, 15, 3, 1.5, 4.5, 1.5, 3, 180]) // 0.7.10: số quái/lính gác ×2 (K-220);
     expect([ps['2'].maxHitPct, ps['3'].maxHitPct]).toEqual([0.4, 0.4]);
   });
 
@@ -46,8 +46,8 @@ describe('partyScale · bảng số PARTY-SCALE-02', () => {
         return t / 8;
       };
       const [a, b, c] = [cnt(1), cnt(2), cnt(3)];
-      expect(b, r).toBeGreaterThanOrEqual(Math.min(ps['2'].enemyCapLevel!, a * 2 * 0.8));
-      expect(c, r).toBeGreaterThanOrEqual(Math.min(ps['3'].enemyCapLevel!, a * 3 * 0.8));
+      expect(b, r).toBeGreaterThanOrEqual(Math.min(ps['2'].enemyCapLevel!, a * 1.5 * 0.8));
+      expect(c, r).toBeGreaterThanOrEqual(Math.min(ps['3'].enemyCapLevel!, a * 2 * 0.8));
       expect(c, r).toBeGreaterThanOrEqual(b);
     }
   });

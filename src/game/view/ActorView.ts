@@ -471,10 +471,31 @@ export class BossView extends BaseView {
   private lastState = '';
   private readonly scale: number;
 
-  constructor(scene: Phaser.Scene, boss: BossBase) {
+  /** K-235 (0.7.13): vòng giáp vàng quanh boss (chỉ hình). Một Graphics duy nhất, vẽ lại khi đổi trạng thái; nhịp sáng chỉ chỉnh alpha. */
+  readonly ring: Phaser.GameObjects.Graphics;
+  armor: 'off' | 'warn' | 'on' = 'off';
+  private readonly ringR: number;
+
+  constructor(
+    scene: Phaser.Scene,
+    boss: BossBase,
+    private reduceMotion: () => boolean = () => false,
+  ) {
     super(scene, boss.spec.atlas, 'ph_enemy', boss.pos.x, boss.pos.y);
     this.scale = boss.spec.scale ?? 1.5;
     this.sprite.setScale(this.scale / RES);
+    this.ringR = boss.radius * 1.25;
+    this.ring = scene.add.graphics().setVisible(false);
+  }
+
+  /** Đổi trạng thái giáp: báo trước = vòng mảnh nhạt, bật = vòng vàng dày, tắt = ẩn. */
+  setArmor(state: 'off' | 'warn' | 'on') {
+    if (state === this.armor) return;
+    this.armor = state;
+    this.ring.clear();
+    if (state === 'off') return this.ring.setVisible(false);
+    this.ring.lineStyle(state === 'on' ? 6 : 2, state === 'on' ? 0xffd23f : 0xfff1a8, 1).strokeCircle(0, 0, this.ringR);
+    this.ring.setVisible(true);
   }
 
   private tint: number | null = null;
@@ -483,6 +504,11 @@ export class BossView extends BaseView {
     this.place(b.prev, b.pos, alpha, b.facing4 === 'side' && b.flipX, now);
     this.sprite.setScale(this.scale / RES);
     this.sprite.y += 8;
+    if (this.armor !== 'off' && !b.alive) this.setArmor('off');
+    if (this.armor !== 'off') {
+      this.ring.setPosition(this.sprite.x, this.sprite.y).setDepth(this.sprite.depth + 0.1);
+      this.ring.setAlpha(this.reduceMotion() ? 1 : 0.7 + 0.3 * Math.sin(now / 120));
+    }
     // Màu vẽ (thanh tẩy US-M4MINE-18: hạ xong → cyan). Chớp trắng (flash) xoá tint → tô lại khi hết chớp.
     const tint = bossViewTint(b.spec, b.alive, !!this.atlas);
     if (tint !== this.tint) {

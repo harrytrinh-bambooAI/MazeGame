@@ -44,6 +44,34 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 🛡️ Tự mặc đồ giờ chỉ so tổng Chiến lực (đồ + nghề + cấp + hiệu ứng bộ): món cam/tím/xanh lẻ hay vũ khí 2 tay mạnh hơn vẫn được mặc thay, không còn bị chặn vì vỡ bộ (Justin, K-251227-127).
 - 📝 Ghi tiến độ 0.7.0 vào PROGRESS.
 
+## [0.7.13] · 2026-12-28
+- Nhìn thấy giáp của boss: vòng vàng quanh boss khi bất tử (vòng mảnh khi sắp bật), chữ 🛡 khi đánh trúng giáp, và số xanh "+N" nổi lên khi boss hồi máu (K-251227-235).
+
+## [0.7.12] · 2026-12-28
+- Boss biết gọi giáp 🛡 (báo trước, rồi vài giây không bị thương) và tự hồi máu khi bạn ngừng đánh 3 giây; ở mức Khó càng nhanh (K-251227-234).
+- Sửa game giật dần khi bé đánh quái liên tục: xác quái đã gục không còn bị vẽ lại mỗi khung hình nữa (B-K-251227-240).
+
+## [0.7.11] · 2026-12-27
+- Bình máu hồi chiêu 25 giây (trước 30 giây), tính theo giờ thật nên máy giật cũng không chờ quá 30 giây; vòng hồi chiêu trên nút khớp (K-251227-236).
+
+- 💥 Boss đánh đau thật: một chiêu mất 20% máu (Vừa 25%, Khó 30%), đòn nặng 💨 35–45%, đòn thường 6–10%; đòn thường của boss luôn mạnh hơn quái mạnh nhất cùng vùng, quái tinh anh đau hơn quái thường; khiên vẫn đỡ bớt, đòn ‼️ vẫn phải né (Charlie, K-251227-233)
+- 🩹 Bé ngã thì boss hồi 20% máu (Vừa 25%, Khó 30%; chơi đội cách nhau ít nhất 10 giây) (Charlie, K-251227-233)
+- ⚔️ Boss ra combo 3 đòn liên tiếp (đòn 1–2 báo nhanh, đòn 3 mạnh báo lâu hơn; mỗi 10 giây, Vừa 8, Khó 6), đánh nhanh hơn và chạy nhanh hơn; trong phòng boss bé không tự hồi máu, chỉ hồi bằng bình máu (Charlie, K-251227-237)
+
+## [0.7.10] · 2026-12-27
+
+- Sửa nút nhỏ trên điện thoại: 5 tab con Bộ sưu tập và nút bộ đồ ở ô nhân vật nay cao đủ 44 px, dễ bấm cho trẻ (Mason, K-251227-231).
+- Chọn mức boss ⭐ Dễ / ⭐⭐ Vừa / ⭐⭐⭐ Khó: một mình chọn ở Hành trình; chơi đội thì đội trưởng chọn, bạn khác chỉ xem; khóa khi bắt đầu đếm 3-2-1 (Charlie, K-251227-221)
+- ⏱️ Đòn chí tử của boss có hồi chiêu (Dễ 12 giây, Vừa 10, Khó 8), đòn đến sớm chỉ là đòn mạnh; đi đội 3 người quái bớt trâu hơn nữa (Justin, K-251227-220 bước 4)
+- 👥 Đi đội 2 người ở Đầm lầy đỡ khó hơn hẳn (quái bớt trâu khi đi đội, bot thắng 2/3 ván); tài liệu cân bằng ghi số đo độ khó boss Dễ/Vừa/Khó (Justin, K-251227-220 bước 3)
+- ⭐ Độ khó boss Dễ / Vừa / Khó: Vừa và Khó boss nhiều máu và đau hơn, báo trước ngắn hơn, cuối pha vô địch có nhiều vòng đỏ chí tử hơn (đội thì vòng đỏ rơi dưới chân từng bạn); mức Dễ giữ như hiện tại (Justin, K-251227-220 bước 2)
+- 👥 Chơi đội bớt bị vây: số quái chỉ ×1,5 (2 người) / ×2 (3 người), quái chỉ nhanh hơn khi đi một mình; khiên Hộ vệ đỡ đòn mạnh 💨 nhận 70% (Justin, K-251227-220 bước 1)
+- 📊 Thêm số đo đội 2 và 3 người ở Rừng/Đầm trước và sau khi quái mạnh lên (chỉ tài liệu, chưa đổi độ khó) (Justin, K-251227-214 bước 5)
+- 💨 Quái mạnh đánh đau gấp đôi nhưng báo trước rõ hơn (700–1100 ms theo loại), boss đánh đau hơn (trần 60% máu mỗi đòn), cuối pha vô địch boss tung vòng đỏ chí tử rồi lộ lõi cho bé đánh đau ×1,5; quái đỡ gắt hơn với Xạ thủ/Pháp sư (Justin, K-251227-214 bước 4)
+- QA: ca điện thoại 667×375 đỏ ở Bộ sưu tập do 5 nút tab con cao 42 px (< 44 px), không phải lỗi font hay kỳ vọng cũ; có số đo cho Dev ở Docs/qa/B228-RESULT.md (K-251227-228).
+- HUD trên điện thoại nhỏ: chữ EXP và số ⚡ chiến lực không còn nhỏ hơn 11 px (trước đây co còn khoảng 9 px).
+- Kiểm lại ca "bình máu hiện vòng hồi chiêu" khi máy nghẽn: chạy 38 lượt đều xanh, chưa tái hiện lỗi chập chờn (Tiara, K-229).
+
 ## [0.7.9] · 2026-12-27
 - Ô ⚡ chiến lực ở góc trái trên luôn có số: không còn trống khi tải chậm, chơi chung, đổi nhân vật hay HUD dựng lại; thiếu dữ liệu thì tính từ chỉ số nhân vật đang có (K-251227-205).
 - Balo có nút 💰 Bán nhanh (làng và trong mê cung): bấm là hiện số món + vàng sẽ nhận theo cài đặt Tự bán (chưa cài thì bán đồ Trắng + Xanh), xác nhận mới bán, không bán đồ đang mặc/khóa; nút 🕒 sắp xếp thành MỘT nút chọn kiểu + chiều tăng/giảm, lọc Gợi ý đổi thành chip 💡 để khỏi lẫn với nút xếp (K-251227-186).

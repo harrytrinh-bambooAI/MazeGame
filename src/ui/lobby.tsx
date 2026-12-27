@@ -390,6 +390,24 @@ const readLast = (): RelayKind | null => {
  * Chơi cùng (DES-NET-01): luôn hiện màn chọn "Ở nhà" / "Qua Internet" (A) trước sảnh, cách không dùng được thì mờ kèm lý do.
  * Chỉ khi App đang giữ phiên sảnh sau ván chung thì vào thẳng sảnh đó. ⇄ ở sảnh quay về (A).
  */
+const BOSS_DIFFS = [
+  { id: 'medium', stars: '⭐', name: 'Dễ' },
+  { id: 'hard', stars: '⭐⭐', name: 'Vừa' },
+  { id: 'very_hard', stars: '⭐⭐⭐', name: 'Khó' },
+] as const;
+/** Mức boss của đội: đội trưởng bấm được; khách (disabled) chỉ thấy mức đang chọn. */
+function BossDiffChips({ value, disabled, onPick }: { value: 'medium' | 'hard' | 'very_hard'; disabled: boolean; onPick?: (d: 'medium' | 'hard' | 'very_hard') => void }) {
+  return (
+    <span class="lb-diffs" role="radiogroup" aria-label="Mức boss" data-testid="lobby-diffs" data-value={value}>
+      {BOSS_DIFFS.map((d) => (
+        <button data-nav role="radio" aria-checked={value === d.id} key={d.id} class={`lb-btn icon lb-diff${value === d.id ? ' on' : ''}`} data-testid={`lobby-diff-${d.id}`} disabled={disabled || !onPick} aria-label={d.name} title={d.name} onClick={() => onPick?.(d.id)}>
+          {d.stars}
+        </button>
+      ))}
+    </span>
+  );
+}
+
 export function Lobby(props: LobbyProps) {
   // `?norelay` (chỉ bản dev): giả lập bản build không có máy chủ Internet (e2e NET-7, trạng thái nobuild).
   const relayUrl = import.meta.env.DEV && new URLSearchParams(location.search).has('norelay') ? '' : import.meta.env.VITE_RELAY_URL;
@@ -576,16 +594,22 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   const storyQ = wantStory ? partyStoryQuest(app.content, storyVals.length ? storyVals : [storyIdx]) : null;
   const storyStage = storyQ ? stageOf(app.content, storyQ) : null;
   const pickRegion = storyQ ? storyQ.region : region;
+  // 0.7.10: mức boss (⭐ Dễ / ⭐⭐ Vừa / ⭐⭐⭐ Khó) chỉ khi màn của đội là boss. Đội trưởng chọn, khách xem mức đội trưởng đang chọn; khoá khi bắt đầu đếm 3-2-1.
+  const [bossDiff, setBossDiff] = useState<'medium' | 'hard' | 'very_hard'>('medium');
+  const bossStage = !!storyQ?.stages.some((st) => st.type === 'boss');
+  const leadD = roomNow.picks[roomNow.host]?.d;
+  const shownDiff = !bossStage ? 'medium' : isLead ? bossDiff : (leadD ?? 'medium');
+  const sentD = isLead && bossStage && bossDiff !== 'medium' ? bossDiff : undefined;
   useEffect(() => {
-    s.setPick(pickRegion, undefined, storyQ ? 's' : 'f');
-  }, [pickRegion, !!storyQ]);
+    s.setPick(pickRegion, undefined, storyQ ? 's' : 'f', sentD);
+  }, [pickRegion, !!storyQ, sentD]);
   const leadRegion = s.room.picks[s.room.host]?.r;
   useEffect(() => {
     if (s.room.me >= 0 && s.room.me !== s.room.host && leadRegion) setRegion(leadRegion);
   }, [leadRegion, s.room.me, s.room.host]);
   // Host: dựng thông tin ván cho nhóm (màn + hạt giống + chỗ). Chưa có tóm tắt nhân vật thì không dựng (nhóm cũng chưa tính bạn đó).
-  const hostRef = useRef({ char, sum, story: false });
-  hostRef.current = { char, sum, story: !!storyQ };
+  const hostRef = useRef({ char, sum, story: false, diff: 'medium' as 'medium' | 'hard' | 'very_hard' });
+  hostRef.current = { char, sum, story: !!storyQ, diff: bossStage ? bossDiff : 'medium' };
   useEffect(() => {
     s.setStarter((party, r): StartInfo | null => {
       const { char: c, sum: me } = hostRef.current;
@@ -594,7 +618,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
       // Cốt truyện: màn = nhiệm vụ chính thấp nhất trong các bé SẼ vào ván (mỗi máy tự nhận thưởng nhiệm vụ khi xong).
       const sq = hostRef.current.story ? partyStoryQuest(app.content, members.map((m) => s.room.story[m.seat]).filter((n): n is number => n !== undefined)) : null;
       return {
-        level: sq ? app.storyLevelId(sq) : app.newMazeId(r),
+        level: sq ? app.storyLevelId(sq, hostRef.current.diff) : app.newMazeId(r),
         lv: Math.max(1, Math.min(999, c.level)),
         seed: Array.from({ length: 12 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''),
         seats: members.map((m) => baseOf(m.sum!)),
@@ -957,6 +981,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
                 <button data-nav role="radio" aria-checked={mode === 's'} class={`lb-btn icon lb-mode${mode === 's' ? ' on' : ''}`} data-testid="lobby-mode-story" disabled={!!room.count} onClick={() => setMode('s')} aria-label="Cốt truyện" title="Cốt truyện">📜</button>
                 <button data-nav role="radio" aria-checked={mode === 'f'} class={`lb-btn icon lb-mode${mode === 'f' ? ' on' : ''}`} data-testid="lobby-mode-free" disabled={!!room.count} onClick={() => setMode('f')} aria-label="Tự do" title="Tự do">🌀</button>
               </span>
+              {bossStage && <BossDiffChips value={shownDiff} disabled={!!room.count} onPick={setBossDiff} />}
               {storyQ && storyStage && (
                 <span class="lb-story" data-testid="lobby-story-target" data-quest={storyQ.id} data-region={storyQ.region} data-no={storyStage.no} data-total={storyStage.total} role="img" aria-label={`Màn ${storyStage.no} trên ${storyStage.total}: ${storyQ.title}`}>
                   <span class={`lb-fthumb`} style={{ borderColor: app.content.regionById.get(storyQ.region)?.gateColor, ...thumb(storyQ.region) }} /> 📜 {storyStage.no}/{storyStage.total}
@@ -978,7 +1003,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
             </>
           ) : (
             <button data-nav class="lb-btn lb-follow" data-testid="lobby-follow" data-region={leadRegion ?? ''} data-mode={storyQ ? 's' : 'f'} data-stage={storyStage ? `${storyStage.no}/${storyStage.total}` : ''} aria-label={`Theo đội trưởng: ${storyQ ? `Cốt truyện ${storyStage?.no}/${storyStage?.total}` : (lead?.name ?? 'chưa chọn bản đồ')}`} onClick={() => nudge('Đội trưởng chọn bản đồ')}>
-              <Icon atlas="icons_ui" frame="crown" size={20} /> {storyQ ? '📜' : '🌀'} {storyStage && <b data-testid="lobby-follow-stage">{storyStage.no}/{storyStage.total}</b>} ➜ <span class={`lb-fthumb${lead ? '' : ' empty'}`} style={{ borderColor: lead?.gateColor, ...(lead ? thumb(lead.id) : {}) }}>{lead ? '' : '🗺'}</span> <Icon atlas="icons_ui" frame="lock" size={20} />
+              <Icon atlas="icons_ui" frame="crown" size={20} /> {storyQ ? '📜' : '🌀'} {storyStage && <b data-testid="lobby-follow-stage">{storyStage.no}/{storyStage.total}</b>} {bossStage && <BossDiffChips value={shownDiff} disabled />} ➜ <span class={`lb-fthumb${lead ? '' : ' empty'}`} style={{ borderColor: lead?.gateColor, ...(lead ? thumb(lead.id) : {}) }}>{lead ? '' : '🗺'}</span> <Icon atlas="icons_ui" frame="lock" size={20} />
             </button>
           )}
         </div>

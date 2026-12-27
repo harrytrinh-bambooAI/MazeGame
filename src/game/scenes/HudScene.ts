@@ -337,10 +337,11 @@ export class HudScene extends Phaser.Scene {
     this.lvChip = st(this.add.rectangle(66, 92, 54, 18, 0x14122b, 0.95).setStrokeStyle(2, 0x2f6bff)).setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.app.openBag());
     this.levelText = st(this.text(66, 92, 13, '#FFFFFF', true).setOrigin(0.5));
     this.powerChip = st(this.add.rectangle(66, 122, 76, 20, 0x14122b, 0.95).setStrokeStyle(2, 0xffd23f, 0.8)).setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.app.openBag());
-    this.powerText = st(this.text(66, 122, 14, '#FFD23F').setOrigin(0.5));
+    const floor11 = (n: number) => Math.max(n, (11.2 * this.H) / this.canvasRect.height); // D3: chữ ≥ 11 CSS px sau khi tính tỉ lệ canvas
+    this.powerText = st(this.text(66, 122, floor11(14), '#FFD23F').setOrigin(0.5));
     this.bars = st(this.add.graphics());
     this.hpText = st(this.text(118, 30, 15));
-    this.expText = st(this.text(118 + this.barW / 2, 95, 12, '#FFFFFF').setOrigin(0.5).setStroke('#14122B', 3));
+    this.expText = st(this.text(118 + this.barW / 2, 95, floor11(12), '#FFFFFF').setOrigin(0.5).setStroke('#14122B', 3));
     const keyX = 118 + Math.round(this.barW < 186 ? this.barW - 40 : this.barW * 0.59 + (this.barW <= 186 ? 22 : 0)); // thanh bị thu (màn hẹp): chìa sát mép phải, chừa chỗ cho số vàng
     this.coinIcon = st(this.icon(130, 122, 'coin', 24));
     this.goldText = st(this.text(148, 122, 19, '#FFD23F').setOrigin(0, 0.5));

@@ -108,7 +108,7 @@ for (const vp of [
     await ctx.close();
   });
 
-  test(`MM-217 · ${tag}: bình máu hiện vòng hồi chiêu 30 s`, async ({ browser }) => {
+  test(`MM-217 · ${tag}: bình máu hiện vòng hồi chiêu 25 s`, async ({ browser }) => {
     const { ctx, page } = await start(browser, vp);
     await page.evaluate(() => {
       const m = window.__mca!.maze() as any;
@@ -123,7 +123,7 @@ for (const vp of [
     await potion.tap();
     await expect(potion).toHaveClass(/cooling/, { timeout: 8000 });
     const cd = await potion.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--cd'));
-    expect(parseInt(cd)).toBeGreaterThan(300); // gần đầy vòng (30 s mới bắt đầu)
+    expect(parseInt(cd)).toBeGreaterThan(300); // gần đầy vòng (25 s mới bắt đầu)
     await page.screenshot({ path: `${OUT}/potion-cooldown-${tag}.png` });
     await ctx.close();
   });
