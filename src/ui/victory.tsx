@@ -69,7 +69,10 @@ export function Victory({ app }: { app: App }) {
   const inParty = pk === 'wait' || pk === 'ready' || pk === 'blocked' || pk === 'guest';
   useAutoRead(app, pk === 'blocked' ? 'Có bạn chưa vào được màn này.' : '');
   const village = () => {
-    if (inParty && pk !== 'guest') party.homeAll();
+    if (inParty && pk !== 'guest') {
+      if (party.villageAll()) return setNav('village'); // làng chung: phòng `started` → cả đội (kể cả đội trưởng) vào ván village
+      party.homeAll();
+    }
     goHome();
   };
   // IN34-ROOT: vừa xong màn cốt truyện chính → "Chơi tiếp" vào màn cốt truyện kế (đã mở); boss / chưa đủ điều kiện → về Hành trình (có chỉ rõ cần gì). Mê cung tự do giữ như cũ.
