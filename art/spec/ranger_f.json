@@ -163,6 +163,45 @@
         "1": "release"
       }
     },
+    "skill_gun": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 8,
+      "events": {
+        "4": "release"
+      }
+    },
+    "skill_crossbow": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 8,
+      "events": {
+        "4": "release"
+      }
+    },
+    "skill_cannon": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 8,
+      "events": {
+        "4": "release"
+      }
+    },
     "block": {
       "fps": 16,
       "loop": false,

@@ -499,3 +499,159 @@ export function addWeaponSkillIcons(icon) {
     s.add(s.glow(38, 28, 30, C.cyan, 0.5), ...storm(38, 28, 26, C.cyan), circle(38, 28, 11, 'none', { sw: 2.5, stroke: C.white, dash: '4 3' }), cannonMark());
   });
 }
+
+// ================================================================ BIẾN THỂ CHIÊU THEO VŨ KHÍ (dạng 2) · K-251227-182
+// Nguồn: Docs/product/WEAPON-SKILL-VARIANTS.md v1.00 mục 3 + bảng mục 2. Tên khung = id biến thể `<id chiêu vũ khí>_v1` (22 icon).
+// Cùng khuôn + dấu vũ khí với chiêu gốc, hình chính vẽ lại theo điểm khác (2 viên / quạt 3 / nổ thay xuyên / vùng nhỏ choáng lâu…).
+// Dấu "dạng 2" đồng nhất cho cả 22: huy hiệu tròn hồng-tím góc trên TRÁI (góc trên phải là chỗ nhãn phím K/L trên nút cảm ứng), số 2 trắng nét đậm (đọc được ở 44 px, không cần biết chữ).
+const V2 = '#FF4FD8', V2_D = '#A0208C';
+const v2Badge = () => g('translate(10.5 10.5)',
+  circle(0, 0, 9.5, V2, { sw: 3 }), path('M0 0 A9.5 9.5 0 0 0 9.5 0 A9.5 9.5 0 0 1 -6.7 6.7 Z', V2_D, { sw: 0, op: 0.6 }), circle(0, 0, 9.5, 'none', { sw: 3 }),
+  path('M-3.6 -2.6 Q-3.4 -6 0 -6 Q3.6 -6 3.6 -2.8 Q3.6 -0.6 -3.8 5.2 L4 5.2', 'none', { sw: 5.2, stroke: C.ink }),
+  path('M-3.6 -2.6 Q-3.4 -6 0 -6 Q3.6 -6 3.6 -2.8 Q3.6 -0.6 -3.8 5.2 L4 5.2', 'none', { sw: 2.6, stroke: C.white }));
+const foe = (x, y, r = 7) => [poly(ngon(x, y, r, 6), '#6B4FB0', { sw: 2.6 }), circle(x - r * 0.3, y - r * 0.1, r * 0.22, C.eye), circle(x + r * 0.3, y - r * 0.1, r * 0.22, C.eye)];
+const loopArrow = (cx, cy, r, col) => {
+  const out = [];
+  for (const a0 of [200, 20]) {
+    const p = (a) => [cx + Math.cos(rad(a)) * r, cy + Math.sin(rad(a)) * r];
+    const [x0, y0] = p(a0), [x1, y1] = p(a0 + 120);
+    out.push(...inkPath(`M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}`, col, 3));
+    const t = rad(a0 + 120 + 90), n = rad(a0 + 120);
+    out.push(poly([[x1 + Math.cos(t) * 6, y1 + Math.sin(t) * 6], [x1 + Math.cos(n) * 5, y1 + Math.sin(n) * 5], [x1 - Math.cos(n) * 5, y1 - Math.sin(n) * 5]], col, { sw: 2 }));
+  }
+  return out;
+};
+const fireball = (x, y, r) => [poly(star(x, y, r * 1.45, r * 0.95, 8, -70), C.gold, { sw: 2.5 }), circle(x, y, r, C.orange, { sw: 3 }), circle(x + 1, y - 1, r * 0.6, C.gold), circle(x + 1, y - 1, r * 0.28, GOLD_L)];
+
+export function addWeaponSkillVariantIcons(icon) {
+  const v = (id, draw) => icon(id, (s) => { draw(s); s.add(v2Badge()); });
+  // ---- Búa
+  // Giáp Búa Nhanh: giáp lục giác nhỏ hơn + mũi tên vòng "dùng lại nhanh".
+  v('kit_guardian_kim_10_hammer_v1', (s) => {
+    s.add(s.glow(30, 34, 28, C.cyan, 0.4), ...loopArrow(30, 34, 26, C.cyan));
+    s.add(poly(ngon(30, 34, 19, 6, -90), 'none', { sw: 9, stroke: C.ink }), poly(ngon(30, 34, 19, 6, -90), 'none', { sw: 4.5, stroke: C.steelHi }));
+    s.add(hammer(30, 28, 0, 'kim', 0.62, 14), poly(star(30, 28, 5, 2, 4), C.gold, { sw: 1.6 }));
+  });
+  // Giáp Đá Hồi: vòng đá nhỏ hơn + dấu cộng hồi máu xanh.
+  v('kit_guardian_tho_10_hammer_v1', (s) => {
+    s.add(s.glow(30, 34, 28, HEAL, 0.35));
+    for (let k = 0; k < 6; k++) { const a = rad(k * 60 - 90), x = 30 + Math.cos(a) * 19, y = 36 + Math.sin(a) * 19; s.add(poly(ngon(x, y, 7.5, 5, k * 60), k % 2 ? EARTH : EARTH_L, { sw: 2.8 })); }
+    s.add(hammer(30, 32, 0, 'tho', 0.62, 12));
+    s.add(poly([[52, 4], [58, 4], [58, 10], [64, 10], [64, 16], [58, 16], [58, 22], [52, 22], [52, 16], [46, 16], [46, 10], [52, 10]].map(([x, y]) => [x - 2, y + 1]), HEAL, { sw: 2.8 }), line(51, 8, 51, 20, C.white, 1.6, { op: 0.8 }));
+  });
+  // Búa Lao Xa: búa nhỏ hơn ở xa bên phải, vạch tốc độ dài hết khung, chớp va chạm nhỏ.
+  v('kit_guardian_kim_20_hammer_v1', (s) => {
+    s.add(s.glow(44, 36, 24, C.cyan, 0.4));
+    for (const [y, x0, x1] of [[26, 2, 30], [36, 0, 28], [46, 4, 32]]) s.add(...inkLine([[x0, y], [x1, y]], C.cyan, 3));
+    s.add(poly(star(58, 36, 7, 3, 8), C.gold, { sw: 2 }));
+    s.add(hammer(44, 36, -90, 'kim', 0.78, 16));
+  });
+  // Chấn Địa Hẹp: vòng chấn nhỏ, búa nện, nhiều sao choáng to.
+  v('kit_guardian_tho_20_hammer_v1', (s) => {
+    s.add(s.glow(30, 46, 26, EARTH_L, 0.4));
+    s.add(ellipse(30, 52, 17, 6, 'none', { sw: 6.5, stroke: C.ink }), ellipse(30, 52, 17, 6, 'none', { sw: 3, stroke: C.orange }), ellipse(30, 52, 11, 3.5, EARTH, { sw: 2.5 }));
+    s.add(hammer(30, 34, 180, 'tho', 0.85, 18));
+    for (const [x, y] of [[8, 34], [52, 34], [56, 50]]) s.add(poly(star(x, y, 6, 2.5, 4), C.gold, { sw: 1.8 }));
+  });
+  // ---- Gậy 2 tay
+  // Lửa Đôi: hai cầu lửa vừa song song.
+  v('kit_mage_lua_10_scepter_v1', (s) => {
+    s.add(s.glow(40, 28, 28, C.orange, 0.45), ...fireball(30, 22, 9), ...fireball(48, 36, 9), ...scepter('lua'));
+  });
+  // Băng Xuyên: giáo băng mảnh dài xuyên qua 2 quái.
+  v('kit_mage_bang_10_scepter_v1', (s) => {
+    s.add(s.glow(38, 28, 30, ICE, 0.4), ...foe(32, 34, 6.5), ...foe(46, 21, 6.5));
+    s.add(poly([[20, 42], [56, 8], [62, 4], [60, 11], [23, 45]], ICE_L, { sw: 3.2 }), line(24, 41, 56, 11, ICE_D, 1.6, { op: 0.8 }));
+    s.add(...scepter('bang'));
+  });
+  // Sét Lan: tia sét tới cầu điện + vòng nổ lan nét đứt rộng.
+  v('kit_mage_set_10_scepter_v1', (s) => {
+    s.add(s.glow(40, 28, 30, VOLT, 0.45));
+    s.add(circle(40, 26, 20, 'none', { sw: 6, stroke: C.ink }), circle(40, 26, 20, 'none', { sw: 3, stroke: VOLT_L, dash: '5 4' }));
+    s.add(...inkLine(bolt(20, 40, 36, 30, 3, 4, 3), C.gold, 4));
+    for (let k = 0; k < 4; k++) { const a = rad(k * 90 + 45); s.add(...inkLine(bolt(40 + Math.cos(a) * 9, 26 + Math.sin(a) * 9, 40 + Math.cos(a) * 19, 26 + Math.sin(a) * 19, 2, 2, k + 1), C.gold, 2)); }
+    s.add(circle(40, 26, 8.5, VOLT, { sw: 3 }), circle(41, 25, 4, C.white));
+    s.add(...scepter('set'));
+  });
+  // Lửa Lan Xa: 4 cú nảy, cầu lửa nhỏ dần.
+  v('kit_mage_lua_20_scepter_v1', (s) => {
+    s.add(s.glow(38, 30, 30, C.orange, 0.35), ...inkPath('M22 38 Q26 14 32 34 Q38 14 44 32 Q50 16 54 28 Q58 18 62 24', C.orange, 2.6));
+    for (const [x, y, r] of [[32, 34, 7], [44, 32, 6], [54, 28, 5], [62, 24, 3.8]]) s.add(circle(x, y, r, C.orange, { sw: 2.6 }), circle(x, y - 0.5, r * 0.5, C.gold));
+    s.add(...scepter('lua'));
+  });
+  // Băng Đóng: vùng băng nhỏ, khối băng đóng quái đứng yên.
+  v('kit_mage_bang_20_scepter_v1', (s) => {
+    s.add(s.glow(36, 42, 26, ICE, 0.45), ellipse(38, 50, 18, 7, 'none', { sw: 6.5, stroke: C.ink }), ellipse(38, 50, 18, 7, ICE_D, { sw: 0, op: 0.5 }), ellipse(38, 50, 18, 7, 'none', { sw: 3, stroke: ICE }));
+    s.add(...foe(38, 38, 7.5), poly([[26, 28], [50, 26], [52, 50], [28, 52]], ICE_L, { sw: 3, op: 0.55 }), poly([[26, 28], [50, 26], [52, 50], [28, 52]], 'none', { sw: 3 }), line(30, 32, 34, 30, C.white, 2.2));
+    s.add(...scepter('bang'));
+  });
+  // Sét Tập Trung: một tia sét rất dày vào một mục tiêu, nổ to.
+  v('kit_mage_set_20_scepter_v1', (s) => {
+    s.add(s.glow(42, 28, 30, VOLT, 0.45), ...inkLine(bolt(20, 40, 44, 24, 3, 4, 2), C.gold, 7), ...burst(46, 22, 16, VOLT_L), ...foe(46, 22, 7), ...scepter('set'));
+  });
+  // ---- Súng
+  // Đạn Lá Nổ: 2 viên chạm lá nổ tại chỗ (không xuyên).
+  v('kit_ranger_thucvat_10_gun_v1', (s) => {
+    s.add(s.glow(34, 30, 30, LEAF, 0.4), ...leafShape(), ...burst(30, 30, 11, LEAF_P), ...burst(42, 20, 9, LEAF_P), bullet(22, 38, DIR, LEAF_P), gunMark());
+  });
+  // Quạt Đạn Gió: 3 viên tỏa quạt rộng.
+  v('kit_ranger_gio_10_gun_v1', (s) => {
+    s.add(s.glow(36, 30, 30, WIND, 0.4), ...windSpirals([24], 22));
+    for (const d of [-40, -8, 24]) { const a = rad(d); s.add(bullet(14 + Math.cos(a) * 38, 34 + Math.sin(a) * 30, d)); }
+    s.add(gunMark());
+  });
+  // Lưới Dây Trói: bẫy nhỏ, quái bị dây quấn chặt.
+  v('kit_ranger_thucvat_20_gun_v1', (s) => {
+    s.add(s.glow(40, 34, 26, LEAF, 0.4), ...trap(40, 46, 15, 8, 5), ...foe(40, 30, 9));
+    for (const y of [26, 34]) s.add(...inkPath(`M29 ${y} Q40 ${y + 7} 51 ${y - 1}`, LEAF, 3));
+    s.add(gunMark());
+  });
+  // Tia Gió Dài: 1 viên to, vệt bay dài hết khung.
+  v('kit_ranger_gio_20_gun_v1', (s) => {
+    s.add(s.glow(40, 28, 28, WIND, 0.4), ...inkLine([[10, 34], [40, 26]], WIND, 3), ...inkLine([[14, 24], [36, 20]], WIND_D, 2.4));
+    s.add(g('translate(48 24) rotate(-15) scale(1.7)', bullet(0, 0, 0)), gunMark());
+  });
+  // ---- Nỏ
+  // Nỏ Lá Nổ: mũi nỏ cắm lá, nổ lớn ở giữa lá.
+  v('kit_ranger_thucvat_10_crossbow_v1', (s) => {
+    s.add(s.glow(34, 30, 30, LEAF, 0.4), ...leafShape(), ...heavyBolt(8, 44, 34, 33), ...burst(36, 30, 14, LEAF_P), crossbowMark());
+  });
+  // Nỏ Gió Nhanh: 2 mũi nỏ mảnh nối đuôi + vạch tốc độ.
+  v('kit_ranger_gio_10_crossbow_v1', (s) => {
+    s.add(s.glow(36, 28, 30, WIND, 0.4), ...heavyBolt(14, 22, 44, 22), ...heavyBolt(26, 36, 60, 36));
+    for (const [y, x] of [[12, 26], [30, 10], [44, 18]]) s.add(...inkLine([[x, y], [x + 12, y]], WIND_D, 2.4));
+    s.add(crossbowMark());
+  });
+  // Bẫy Nỏ Gai: bẫy nhỏ gọn, gai to dày, mũi nỏ cắm giữa.
+  v('kit_ranger_thucvat_20_crossbow_v1', (s) => {
+    s.add(s.glow(38, 38, 26, LEAF, 0.4), ...trap(38, 42, 17, 9, 10), ...heavyBolt(56, 6, 40, 36));
+    for (const x of [24, 38, 52]) s.add(poly([[x - 4, 46], [x, 30], [x + 4, 46]], LEAF_P, { sw: 2.2 }));
+    s.add(crossbowMark());
+  });
+  // Nỏ Chẻ Ba: ba mũi nỏ tỏa quạt.
+  v('kit_ranger_gio_20_crossbow_v1', (s) => {
+    s.add(s.glow(38, 28, 30, WIND, 0.45), ...heavyBolt(12, 30, 52, 6), ...heavyBolt(12, 30, 60, 30), ...heavyBolt(12, 30, 54, 54), circle(12, 30, 4, C.steelHi, { sw: 2.5 }), crossbowMark());
+  });
+  // ---- Pháo tia sáng
+  // Pháo Lá Nặng: quả pháo lớn chạm lá, nổ rất rộng.
+  v('kit_ranger_thucvat_10_beam_cannon_v1', (s) => {
+    s.add(s.glow(36, 28, 30, LEAF, 0.45), ...leafShape(), ...burst(36, 28, 22, LEAF_P), g('translate(26 36) scale(1.6)', shell(0, 0, DIR, LEAF)), cannonMark());
+  });
+  // Pháo Gió Nhanh: 2 phát tia ngắn nối nhau, nổ nhỏ, vạch tốc độ.
+  v('kit_ranger_gio_10_beam_cannon_v1', (s) => {
+    s.add(s.glow(40, 28, 30, WIND, 0.4), ...beam(20, 30, 34, 26, WIND, 5), ...beam(36, 34, 50, 30, WIND, 5), ...burst(54, 30, 7, WIND));
+    for (const [y, x] of [[16, 14], [44, 22]]) s.add(...inkLine([[x, y], [x + 14, y]], WIND_D, 2.4));
+    s.add(cannonMark());
+  });
+  // Lưới Choáng: lưới năng lượng nhỏ + sao choáng.
+  v('kit_ranger_thucvat_20_beam_cannon_v1', (s) => {
+    s.add(s.glow(38, 40, 24, LEAF, 0.45), ellipse(38, 42, 17, 9, LEAF_D, { sw: 4 }));
+    for (const x of [30, 38, 46]) s.add(polyline([[x, 35], [x, 49]], LEAF_P, 2.2));
+    for (const y of [38, 46]) s.add(polyline([[24, y], [52, y]], LEAF_P, 2.2));
+    s.add(ellipse(38, 42, 17, 9, 'none', { sw: 2, stroke: LEAF }), ...stunStars(38, 24, 10), cannonMark());
+  });
+  // Pháo Gió Nổ: một tia dày, nổ to ở đích.
+  v('kit_ranger_gio_20_beam_cannon_v1', (s) => {
+    s.add(s.glow(42, 28, 30, WIND, 0.45), ...beam(16, 36, 38, 28, WIND, 9), ...burst(44, 26, 18, WIND), cannonMark());
+  });
+}

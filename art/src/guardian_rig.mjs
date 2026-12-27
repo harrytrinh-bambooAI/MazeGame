@@ -42,6 +42,8 @@ export const CLIPS = {
   attack_hammer: { fps: 12, loop: false, facings: ['down', 'side', 'up'], frames: 8, events: { 4: 'hit' } },
   idle_hammer: { fps: 12, loop: true, facings: ['down', 'side', 'up'], frames: 4 },
   run_hammer: { fps: 12, loop: true, facings: ['down', 'side', 'up'], frames: 8, events: { 0: 'step', 4: 'step' } },
+  // Tung chiêu Búa (K-251227-180): dồn lực giơ búa cao qua đầu (piston xì hơi, quầng lửa nạp) → vung tròn quanh người.
+  skill_hammer: { fps: 12, loop: false, facings: ['down', 'side', 'up'], frames: 8, events: { 4: 'hit' } },
 };
 
 // ───────────────────────── Bộ phận (defs) ─────────────────────────
@@ -127,7 +129,7 @@ function sideBody(layers) {
         const hair = sec === undefined ? '' : `<use href="#gfA-sec" transform="translate(-15,-24) rotate(${sec})"/>`;
         return `<g transform="translate(${x},${y}) rotate(${r})"><use href="#gmA-torso"/><circle cx="12" cy="-31" r="${cr}" fill="url(#gmA-core)" opacity="${co}"/><use href="#gmA-corehex" transform="translate(12,-31)"/><g transform="translate(0,-44) rotate(${hr})">${hair}<use href="#gmA-head"/></g></g>`;
       }
-      return use(`gmA-${l[0]}`, l[1], l[2], l[3]);
+      return use(`gmA-${l[0]}`, l[1], l[2], l[3], l[4] !== undefined ? ` scale(${l[4]},1)` : '');
     })
     .join('');
 }
@@ -614,6 +616,95 @@ function sideHammerRun() {
   });
 }
 
+// ── Tung chiêu Búa (K-251227-180): khác attack_hammer (bổ thẳng xuống đất) — dồn lực giơ búa cao qua đầu,
+// rồi vung một vòng tròn ngang quanh người (vòng lốc cam/cyan), sóng chấn ở chỉ số 4–5, hồi thế.
+/** Vòng lốc ngang quanh thân: nửa sau (fxBack) / nửa trước (fxFront); k = độ đậm, from/to = phần cung đã quét (0..1). */
+function whirl(cx, cy, rx, ry, k, half) {
+  const d = half === 'back' ? `M${cx - rx} ${cy} A${rx} ${ry} 0 0 1 ${cx + rx} ${cy}` : `M${cx + rx} ${cy} A${rx} ${ry} 0 0 1 ${cx - rx} ${cy}`;
+  return `<g opacity="${f1(k)}"><path d="${d}" fill="none" stroke="#FF7A1A" stroke-width="13" opacity="0.45" filter="url(#gmA-blur)"/><path d="${d}" fill="none" stroke="#2DE2FF" stroke-width="6" stroke-linecap="round" opacity="0.8"/><path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="26 10"/></g>`;
+}
+/** Quầng nạp lửa piston quanh đầu búa (giơ cao). */
+const hamCharge = (x, y, k) =>
+  `<g><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(12 + k * 5)}" fill="url(#gmA-hcore)" opacity="${f1(0.6 + k * 0.15)}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(16 + k * 4)}" fill="none" stroke="#FF7A1A" stroke-width="2.5" stroke-dasharray="9 6" opacity="0.9"/>${[0, 1, 2, 3, 4, 5].map((i) => { const a = (i * 60 + k * 25) * RAD, r = 22 + k * 4; return `<path d="M${f1(x + Math.cos(a) * (r - 6))} ${f1(y + Math.sin(a) * (r - 6))} L${f1(x + Math.cos(a) * r)} ${f1(y + Math.sin(a) * r)}" stroke="#FFD23F" stroke-width="2.5" stroke-linecap="round"/>`; }).join('')}</g>`;
+
+function skillHammerFront(view) {
+  const down = view === 'down';
+  const wide = { l: { x: -17, lift: 0 }, r: { x: 17, lift: 0 } };
+  const W = (o, h) => withHammer(view, pose(view, o), h);
+  const mx = (x) => (down ? x : -x);
+  // Cờ lớp búa: xuống = behind (sau thân), lên = front (trước thân).
+  const hide = down ? { behind: true } : {};
+  const show = down ? {} : { front: true };
+  const headAt = (h, bob = 0) => hamPt([mx(h.hand[0]), h.hand[1] + bob], down ? h.ang : 180 - h.ang, h.sx ?? 1, 42);
+  const up1 = { hand: [8, -112], ang: -90, ...hide, ...(down ? {} : { front: true }) };
+  const up2 = { hand: [6, -116], ang: -92, ...hide, ...(down ? {} : { front: true }) };
+  const R = [0, -70, 70, 20];
+  const ring = (k, back = true, front = true) => ({ fxBack: back ? whirl(R[0], R[1], R[2], R[3], k, 'back') : '', fxFront: front ? whirl(R[0], R[1], R[2], R[3], k, 'front') : '' });
+  const left = { hand: [-4, -74], ang: 180 };
+  const toward = { hand: [6, -64], ang: 90, sx: 0.55, ...show };
+  const right = { hand: [26, -72], ang: 0 };
+  const away = { hand: [4, -84], ang: -90, sx: 0.5, ...hide };
+  const r4 = ring(1);
+  const r5 = ring(0.8);
+  const h1 = headAt(up1, 0), h2 = headAt(up2, -2);
+  return [
+    W({ bob: 4, legs: wide, core: [10, 0.95] }, { hand: [20, -58], ang: 60 }),
+    withSteam(W({ bob: 0, head: -3, legs: wide, core: [12, 1], fxFront: hamCharge(h1[0], h1[1], 0) }, up1), 2),
+    withSteam(W({ bob: -2, lift: -6, shadow: 0.85, head: -4, legs: wide, core: [13, 1], fxFront: hamCharge(h2[0], h2[1], 1) }, up2), 3),
+    W({ bob: 2, tilt: mx(-12), legs: wide, core: [12, 1], fxBack: whirl(R[0], R[1], R[2], R[3], 0.6, 'back') }, left),
+    W({ bob: 3, legs: wide, core: [13, 1], fxBack: r4.fxBack + shockRing(0, 4, 1.2), fxFront: r4.fxFront }, toward),
+    W({ bob: 3, tilt: mx(12), legs: wide, core: [12, 1], fxBack: r5.fxBack + shockRing(0, 4, 1.5, 0.5) + hdust(0, 4), fxFront: r5.fxFront + impactBurst(mx(62), -60, 0.7) }, right),
+    W({ bob: 2, legs: wide, core: [11, 0.95], fxBack: whirl(R[0], R[1], R[2], R[3], 0.3, 'back') }, away),
+    W({ bob: 1, core: [9, 0.9] }, { hand: [4, -74], ang: -55 }),
+  ];
+}
+
+/** skill_hammer ngang: thế khung 1 "attack · búa", tay giải IK theo búa (giơ cao → vung vòng: trước → về phía người xem → sau). */
+function sideHammerSkill() {
+  const H0 = SIDE.attack_hammer[0];
+  const L1 = 16.9, L2 = 17;
+  const at = (Hn, ang, sx = 1, behind = false, o = {}) => {
+    const layers = H0.layers.filter((l) => l[0] !== 'hammer').map((l) => [...l]);
+    const get = (n) => layers.find((l) => l[0] === n);
+    const Hf = hamPt(Hn, ang, sx, -HAMMER_GAP);
+    const solve = (k, T) => {
+      const ua = get(`uarm-${k}`);
+      const S = [ua[1], ua[2]];
+      const E = ik(S, T, L1, L2, 1);
+      ua[3] = f1(rotTo(E[0] - S[0], E[1] - S[1]));
+      get(`pad-${k}`)[3] = f1(ua[3] / 2);
+      const fr = f1(rotTo(T[0] - E[0], T[1] - E[1]));
+      Object.assign(get(`farm-${k}`), { 1: f1(E[0]), 2: f1(E[1]), 3: fr });
+      Object.assign(get(`fist-${k}`), { 1: f1(T[0]), 2: f1(T[1]), 3: fr });
+    };
+    solve('n', Hn);
+    solve('f', Hf);
+    const hm = ['hammer', f1(Hn[0]), f1(Hn[1]), f1(ang), ...(sx !== 1 ? [sx] : [])];
+    if (behind) layers.unshift(hm);
+    else layers.splice(layers.indexOf(get('fist-n')), 0, hm);
+    return { layers, ...o };
+  };
+  const R = [6, -72, 58, 15];
+  const wb = (k) => whirl(R[0], R[1], R[2], R[3], k, 'back');
+  const wf = (k) => whirl(R[0], R[1], R[2], R[3], k, 'front');
+  const head = (Hn, ang, lift = 0) => { const p = hamPt(Hn, ang, 1, 42); return [p[0], p[1] + lift]; };
+  const c1 = head([6, -112], -95), c2 = head([4, -116], -88, -5);
+  const f1s = at([6, -112], -95, 1, false, { fxFront: hamCharge(c1[0], c1[1], 0) });
+  f1s.fxFront += steam([6, -112], -95, 1, 2);
+  const f2s = at([4, -116], -88, 1, false, { lift: -5, shadow: 0.85, fxFront: hamCharge(c2[0], c2[1], 1) });
+  f2s.fxFront += steam([4, -116 - 5], -88, 1, 3);
+  return [
+    at([16, -58], 40),
+    f1s,
+    f2s,
+    at([24, -76], 0, 1, false, { fxBack: wb(0.6) }),
+    at([10, -72], 0, 0.35, false, { fxBack: wb(1) + shockRing(6, 4, 1.1), fxFront: wf(1) }),
+    at([-14, -76], 180, 1, true, { fxBack: wb(0.8) + shockRing(6, 4, 1.45, 0.5) + hdust(6, 4), fxFront: wf(0.8) + impactBurst(-52, -60, 0.6) }),
+    at([22, -74], 8, 1, false, { fxBack: wb(0.3) }),
+    { ...H0, layers: H0.layers.map((l) => [...l]) },
+  ];
+}
+
 // ───────────────────────── Xuất ─────────────────────────
 /** Ghép DEFS: thay dòng có id trùng (giữ thứ tự), thêm dòng mới ở cuối. */
 function mergeDefs(base, overrides = {}) {
@@ -668,6 +759,7 @@ function generate() {
     frames[`attack_hammer_${v}`] = F(attackHammerFront(v), v, false);
     frames[`idle_hammer_${v}`] = F(idleHammerFront(v), v, true);
     frames[`run_hammer_${v}`] = F(runHammerFront(v), v, true);
+    frames[`skill_hammer_${v}`] = F(skillHammerFront(v), v, false);
   }
   frames.idle_side = SIDE.idle.map(sideFrame);
   frames.run_side = SIDE.run.map(sideFrame);
@@ -677,6 +769,7 @@ function generate() {
   frames.attack_hammer_side = sideHammerAttack().map(sideFrame);
   frames.idle_hammer_side = sideHammerIdle().map(sideFrame);
   frames.run_hammer_side = sideHammerRun().map(sideFrame);
+  frames.skill_hammer_side = sideHammerSkill().map(sideFrame);
   frames.rescued_down = F(rescuedDown(), 'down', false);
   frames.levelup_down = F(levelupDown(), 'down', false);
 

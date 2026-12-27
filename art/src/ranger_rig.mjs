@@ -53,6 +53,10 @@ export const CLIPS = {
   idle_crossbow: { fps: 12, loop: true, facings: ['down', 'side', 'up'], frames: 4 },
   run_crossbow: { fps: 12, loop: true, facings: ['down', 'side', 'up'], frames: 8, events: { 0: 'step', 4: 'step' } },
   attack_crossbow: { fps: 16, loop: false, facings: ['down', 'side', 'up'], frames: 5, events: { 1: 'release' } },
+  // Động tác TUNG CHIÊU riêng (K-251227-180): đứng tấn rộng ngắm + nạp vòng sáng k1–3, nhả chỉ số 4, giật lùi mạnh 2 khung.
+  skill_gun: { fps: 12, loop: false, facings: ['down', 'side', 'up'], frames: 8, events: { 4: 'release' } },
+  skill_crossbow: { fps: 12, loop: false, facings: ['down', 'side', 'up'], frames: 8, events: { 4: 'release' } },
+  skill_cannon: { fps: 12, loop: false, facings: ['down', 'side', 'up'], frames: 8, events: { 4: 'release' } },
   block: { fps: 16, loop: false, facings: ['down', 'side', 'up'], frames: 4, events: { 2: 'block' } },
   hurt: { fps: 12, loop: false, facings: ['down', 'side', 'up'], frames: 2 },
   rescued: { fps: 12, loop: false, facings: ['down'], frames: 6 },
@@ -863,6 +867,81 @@ function sideAttackXbow() {
   ];
 }
 
+// ───────────────────────── Tung chiêu Súng / Nỏ / Pháo (K-251227-180) ─────────────────────────
+// Khác đánh thường: đứng tấn rộng, nâng vũ khí ngắm ngang tầm mắt, vòng nạp thu dần ở đầu nòng (k1–3),
+// nhả chỉ số 4 (chớp nòng to gấp đôi), giật lùi mạnh: thân bật lùi + nòng hất lên, rồi hồi thế.
+const SKILL_HEAVY = {
+  gun: { base: STAND_GUN, item: 'gun', tip: [27.5, -8], down: { H: [14, -78], O: [-29, -70] }, up: { H: [-20, -128], O: [29, -66] }, kick: 12, side: { hand: [22, -84], off: [12, -72] } },
+  xbow: { base: STAND_XBOW, item: 'xbow', fire: 'xbowE', tip: [31, -9.4], down: { H: [10, -76], O: [0, -70] }, up: { H: [-14, -118], O: [-4, -108] }, kick: 14, side: { hand: [12, -82], off: [26, -84] } },
+  cannon: { base: STAND_CANNON, item: 'cannon', tip: [38, -10], down: { H: [12, -76], O: [2, -68] }, up: { H: [-16, -120], O: [-6, -108] }, kick: 18, side: { hand: [10, -80], off: [24, -84] } },
+};
+const WIDE = { l: { x: -21, lift: 0 }, r: { x: 21, lift: 0 } };
+/** Chớp nhả chiêu theo vũ khí tại đầu nòng (x, y), hướng a. */
+function skillBlast(kind, x, y, a) {
+  const c = Math.cos(a * RAD), s = Math.sin(a * RAD);
+  const at = (k) => [x + c * k, y + s * k];
+  const [x1, y1] = at(14);
+  const [x2, y2] = at(30);
+  if (kind === 'gun') return muzzle(x1, y1, a, 2) + boltShot(x2, y2, a, 30) + diamond(x, y, 1, CYAN) + chevron(...at(42), a, 1.1);
+  if (kind === 'xbow') return glow(x, y, 16) + diamond(x, y, 1.3, OR) + chevron(...at(16), a, 1.2) + chevron(...at(28), a, 1) + chevron(...at(40), a, 0.8, 0.7);
+  return muzzle(x1, y1, a, 2.6) + glow(x2, y2, 20, 'r-cyan', 0.9) + smoke(x - s * 18, y + c * 18, 1.2, 0.6) + smoke(x + s * 18, y - c * 18, 1, 0.5) + diamond(x, y, 1.2, CYAN);
+}
+function skillHeavyFront(view, kind) {
+  const K = SKILL_HEAVY[kind];
+  const down = view === 'down';
+  const d = down ? 1 : -1;
+  const A = down ? 90 : -90;
+  const { H, O } = down ? K.down : K.up;
+  const P = (o) => {
+    const p = pose('down', K.base, o);
+    if (down) return p;
+    if (kind === 'gun') return { ...p, main: { ...p.main, front: true }, off: { hand: O, item: 'shield', s: 1.05, off: [2, 2] } };
+    return { ...p, main: { ...p.main, front: true }, off: { ...p.off, front: true } };
+  };
+  // dy > 0 = đẩy vũ khí về phía nòng; kick = độ hất nòng (độ) khi giật.
+  const k = (dy, kick = 0, o = {}) => ({ legs: WIDE, main: { hand: [H[0], H[1] + dy * d], ang: A - kick * d * (down ? 1 : -1) }, off: { hand: [O[0], O[1] + dy * d] }, ...o });
+  const tipAt = (dy, kick = 0) => wpt([H[0], H[1] + dy * d], A - kick * d * (down ? 1 : -1), K.tip[0], K.tip[1]);
+  const ring = (r, q) => { const T = tipAt(2); return chargeRing(T[0], T[1] + 6 * d, r, q); };
+  const T4 = tipAt(-10, K.kick);
+  const fireItem = K.fire ? { item: K.fire } : {};
+  const fr = [
+    P(k(0, 0, { bob: 2 })),
+    P(k(2, 0, { bob: 3, core: [14, 0.95], fxFront: ring(22, 0) })),
+    P(k(2, 0, { bob: 3, core: [16, 1], fxFront: ring(16, 0.5) })),
+    P(k(2, 0, { bob: 4, core: [18, 1], fxFront: ring(11, 1) })),
+    P({ ...k(-10, K.kick, { bob: -1, lift: down ? -6 : 5, core: [18, 1], fxFront: skillBlast(kind, T4[0], T4[1] + 4 * d, A) }), main: { ...k(-10, K.kick).main, ...fireItem } }),
+    P({ ...k(-9, K.kick * 0.7, { bob: -1, lift: down ? -5 : 4, fxFront: smoke(T4[0] - 10, T4[1], 1, 0.5) + chevron(T4[0], T4[1] + 14 * d, A, 1, 0.5) }), main: { ...k(-9, K.kick * 0.7).main, ...fireItem } }),
+    P(k(-4, K.kick * 0.3, { bob: 1, lift: down ? -2 : 1, fxFront: smoke(T4[0] - 12, T4[1] - 10 * d, 1.1, 0.3) })),
+    P({ bob: 1 }),
+  ];
+  return down ? fr : fr.map((p, i) => (i === 7 ? pose('up', K.base, { bob: 1 }) : p));
+}
+function sideSkillHeavy(kind) {
+  const K = SKILL_HEAVY[kind];
+  const f = SIDE.idle[0];
+  const S = K.side;
+  const KK = K.kick * 1.6; // hướng ngang thấy rõ độ hất nòng → mạnh hơn
+  const at = (dx, dy, ang, item = K.item) => {
+    const hand = [S.hand[0] + dx, S.hand[1] + dy];
+    const off = [S.off[0] + dx, S.off[1] + dy];
+    return kind === 'gun' ? toGunPose(f, hand, ang, off) : toHeavyPose(f, item, hand, ang, off);
+  };
+  const tip = (dx, dy, ang) => wpt([S.hand[0] + dx, S.hand[1] + dy], ang, K.tip[0], K.tip[1]);
+  const ring = (r, q) => { const T = tip(2, 2, 0); return chargeRing(T[0] + 6, T[1], r, q); };
+  const T4 = tip(-4, -4, -KK);
+  const fire = K.fire ?? K.item;
+  return [
+    at(0, 2, 0),
+    { ...at(2, 2, 0), fxFront: ring(22, 0) },
+    { ...at(2, 3, 0), fxFront: ring(16, 0.5) },
+    { ...at(2, 3, 0), fxFront: ring(11, 1) },
+    { ...at(-4, -4, -KK, fire), dx: -10, fxFront: skillBlast(kind, T4[0] + 4, T4[1], -KK) },
+    { ...at(-4, -3, -KK * 0.7, fire), dx: -10, fxFront: smoke(T4[0] - 4, T4[1] - 10, 1, 0.5) + chevron(T4[0] + 14, T4[1], -KK * 0.7, 1, 0.5) },
+    { ...at(-2, -1, -KK * 0.3), dx: -6, fxFront: smoke(T4[0] - 10, T4[1] - 18, 1.1, 0.3) },
+    { ...at(0, 4, kind === 'gun' ? 30 : HEAVY_SIDE[kind].ang), dx: -2 },
+  ];
+}
+
 const DEFAULT_VARIANT = {
   /** Thân / đầu hướng ngang. */
   sideTorso: () => '<use href="#rmA-torso"/>',
@@ -906,6 +985,9 @@ export function buildRanger(variant) {
     frames[`run_crossbow_${v}`] = F(runHeavy(v, STAND_XBOW, [26, -66], [12, -64], 76), v, true);
     frames[`attack_crossbow_${v}`] = F(attackXbowFront(v), v, false);
     frames[`hurt_${v}`] = F(hurtFront(v, STAND_BOW), v, false);
+    frames[`skill_gun_${v}`] = F(skillHeavyFront(v, 'gun'), v, false);
+    frames[`skill_crossbow_${v}`] = F(skillHeavyFront(v, 'xbow'), v, false);
+    frames[`skill_cannon_${v}`] = F(skillHeavyFront(v, 'cannon'), v, false);
   }
   frames.idle_side = S(SIDE.idle, true);
   frames.run_side = S(SIDE.run, true);
@@ -922,6 +1004,9 @@ export function buildRanger(variant) {
   frames.run_crossbow_side = S(sideRunHeavy('xbow', 4), true);
   frames.attack_crossbow_side = S(sideAttackXbow(), false);
   frames.hurt_side = S(SIDE.hurt, false);
+  frames.skill_gun_side = S(sideSkillHeavy('gun'), false);
+  frames.skill_crossbow_side = S(sideSkillHeavy('xbow'), false);
+  frames.skill_cannon_side = S(sideSkillHeavy('cannon'), false);
   frames.rescued_down = F(rescuedDown(), 'down', false);
   frames.levelup_down = F(levelupDown(), 'down', false);
 

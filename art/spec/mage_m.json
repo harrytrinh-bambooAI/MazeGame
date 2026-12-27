@@ -102,6 +102,19 @@
         "4": "release"
       }
     },
+    "skill_scepter": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 8,
+      "events": {
+        "4": "release"
+      }
+    },
     "hurt": {
       "fps": 12,
       "loop": false,

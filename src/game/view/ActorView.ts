@@ -97,13 +97,13 @@ abstract class BaseView {
 /** Bộ clip theo vũ khí: [đứng, chạy, đánh, kỹ năng]. */
 const HERO_CLIPS: Record<HeroWeapon, [string, string, string, string]> = {
   sword: ['idle', 'run', 'attack_sword', 'block'],
-  hammer: ['idle_hammer', 'run_hammer', 'attack_hammer', 'attack_hammer'],
+  hammer: ['idle_hammer', 'run_hammer', 'attack_hammer', 'skill_hammer'],
   bow: ['idle', 'run', 'attack_bow', 'skill_bow'],
-  gun: ['idle_gun', 'run_gun', 'attack_gun', 'attack_gun'],
+  gun: ['idle_gun', 'run_gun', 'attack_gun', 'skill_gun'],
   wand: ['idle', 'run', 'attack_wand', 'skill_cast'],
-  scepter: ['idle_scepter', 'run_scepter', 'attack_scepter', 'attack_scepter'],
-  crossbow: ['idle_crossbow', 'run_crossbow', 'attack_crossbow', 'attack_crossbow'],
-  beam_cannon: ['idle_cannon', 'run_cannon', 'attack_cannon', 'attack_cannon'],
+  scepter: ['idle_scepter', 'run_scepter', 'attack_scepter', 'skill_scepter'],
+  crossbow: ['idle_crossbow', 'run_crossbow', 'attack_crossbow', 'skill_crossbow'],
+  beam_cannon: ['idle_cannon', 'run_cannon', 'attack_cannon', 'skill_cannon'],
 };
 
 export class HeroView extends BaseView {

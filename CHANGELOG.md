@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🦸 Tung chiêu có động tác riêng cho 5 vũ khí (trước đây mượn đòn đánh thường): Sữa cầm Búa dồn lực giơ búa cao rồi vung tròn quanh người; Kem cầm Gậy 2 tay giơ hai tay vẽ vòng phép trên đầu; Bơ cầm Súng / Nỏ / Pháo đứng tấn ngắm, nạp vòng sáng rồi giật lùi mạnh khi bắn. Đủ 4 hướng, cả nhân vật nam và nữ (Dom, K-251227-180)
+- 🎨 Mọi chiêu đều có icon riêng: đã soát cả 130 chiêu (gồm 22 dạng 2 của chiêu theo vũ khí), không còn chiêu nào mượn hình. 22 dạng 2 của Búa, Gậy 2 tay, Súng, Nỏ, Pháo có icon mới kèm huy hiệu số 2 màu hồng ở góc để bé phân biệt với chiêu gốc (Heather, K-251227-182)
 
 - 🔨🏹 Đã nối hình riêng cho 55 chiêu theo vũ khí vào trận: Sữa cầm Búa, Kem cầm Gậy 2 tay, Bơ cầm Súng / Nỏ / Pháo tung chiêu là thấy hình mới (khiên, đòn nện, đạn, bẫy trói, tường, lao); trói bằng Súng / Nỏ / Pháo có dây quấn riêng trên quái đúng thời gian trói (Charlie, K-251227-176)
 - 🔨 25 chiêu của Sữa cầm Búa và Kem cầm Gậy 2 tay có hình riêng: Búa là tấm thép / mảng đất nặng, vòng chấn rộng và sao choáng; Gậy là cầu phép to bay chậm có vòng phép quay, nổ lớn. Đã vẽ xong (31 hình động), chờ nối vào trận (Heather, K-251227-169)

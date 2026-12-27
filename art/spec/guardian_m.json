@@ -114,6 +114,19 @@
         "0": "step",
         "4": "step"
       }
+    },
+    "skill_hammer": {
+      "fps": 12,
+      "loop": false,
+      "facings": [
+        "down",
+        "side",
+        "up"
+      ],
+      "frames": 8,
+      "events": {
+        "4": "hit"
+      }
     }
   }
 }

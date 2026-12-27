@@ -2,8 +2,8 @@
  "frames": {
   "run_cannon_up/00": {
    "frame": {
-    "x": 787,
-    "y": 1193,
+    "x": 1521,
+    "y": 1398,
     "w": 109,
     "h": 185
    },
@@ -26,8 +26,8 @@
   },
   "run_cannon_up/01": {
    "frame": {
-    "x": 670,
-    "y": 808,
+    "x": 1564,
+    "y": 1013,
     "w": 112,
     "h": 188
    },
@@ -50,8 +50,8 @@
   },
   "run_cannon_up/02": {
    "frame": {
-    "x": 124,
-    "y": 419,
+    "x": 690,
+    "y": 429,
     "w": 113,
     "h": 191
    },
@@ -74,8 +74,8 @@
   },
   "run_cannon_up/03": {
    "frame": {
-    "x": 573,
-    "y": 2,
+    "x": 566,
+    "y": 230,
     "w": 112,
     "h": 194
    },
@@ -98,8 +98,8 @@
   },
   "run_cannon_up/04": {
    "frame": {
-    "x": 900,
-    "y": 1193,
+    "x": 1634,
+    "y": 1398,
     "w": 109,
     "h": 185
    },
@@ -122,8 +122,8 @@
   },
   "run_cannon_up/05": {
    "frame": {
-    "x": 786,
-    "y": 808,
+    "x": 117,
+    "y": 1206,
     "w": 107,
     "h": 188
    },
@@ -146,8 +146,8 @@
   },
   "run_cannon_up/06": {
    "frame": {
-    "x": 580,
-    "y": 419,
+    "x": 1146,
+    "y": 429,
     "w": 105,
     "h": 191
    },
@@ -170,8 +170,8 @@
   },
   "run_cannon_up/07": {
    "frame": {
-    "x": 921,
-    "y": 2,
+    "x": 914,
+    "y": 230,
     "w": 107,
     "h": 194
    },
@@ -194,8 +194,8 @@
   },
   "run_crossbow_down/00": {
    "frame": {
-    "x": 537,
-    "y": 1384,
+    "x": 1048,
+    "y": 1589,
     "w": 116,
     "h": 184
    },
@@ -218,8 +218,8 @@
   },
   "run_crossbow_down/01": {
    "frame": {
-    "x": 313,
-    "y": 1001,
+    "x": 771,
+    "y": 1206,
     "w": 117,
     "h": 187
    },
@@ -242,8 +242,8 @@
   },
   "run_crossbow_down/02": {
    "frame": {
-    "x": 901,
-    "y": 419,
+    "x": 1467,
+    "y": 429,
     "w": 118,
     "h": 190
    },
@@ -266,8 +266,8 @@
   },
   "run_crossbow_down/03": {
    "frame": {
-    "x": 433,
-    "y": 221,
+    "x": 2,
+    "y": 429,
     "w": 117,
     "h": 193
    },
@@ -290,8 +290,8 @@
   },
   "run_crossbow_down/04": {
    "frame": {
-    "x": 657,
-    "y": 1384,
+    "x": 1168,
+    "y": 1589,
     "w": 116,
     "h": 184
    },
@@ -314,8 +314,8 @@
   },
   "run_crossbow_down/05": {
    "frame": {
-    "x": 434,
-    "y": 1001,
+    "x": 892,
+    "y": 1206,
     "w": 114,
     "h": 187
    },
@@ -338,8 +338,8 @@
   },
   "run_crossbow_down/06": {
    "frame": {
-    "x": 2,
-    "y": 614,
+    "x": 1589,
+    "y": 429,
     "w": 113,
     "h": 190
    },
@@ -362,8 +362,8 @@
   },
   "run_crossbow_down/07": {
    "frame": {
-    "x": 554,
-    "y": 221,
+    "x": 123,
+    "y": 429,
     "w": 114,
     "h": 193
    },
@@ -386,8 +386,8 @@
   },
   "run_crossbow_side/00": {
    "frame": {
-    "x": 340,
-    "y": 1573,
+    "x": 748,
+    "y": 1778,
     "w": 104,
     "h": 183
    },
@@ -410,8 +410,8 @@
   },
   "run_crossbow_side/01": {
    "frame": {
-    "x": 788,
-    "y": 1573,
+    "x": 1490,
+    "y": 1778,
     "w": 104,
     "h": 179
    },
@@ -434,8 +434,8 @@
   },
   "run_crossbow_side/02": {
    "frame": {
-    "x": 332,
-    "y": 1193,
+    "x": 952,
+    "y": 1398,
     "w": 105,
     "h": 186
    },
@@ -458,8 +458,8 @@
   },
   "run_crossbow_side/03": {
    "frame": {
-    "x": 112,
-    "y": 221,
+    "x": 1135,
+    "y": 230,
     "w": 104,
     "h": 194
    },
@@ -482,8 +482,8 @@
   },
   "run_crossbow_side/04": {
    "frame": {
-    "x": 448,
-    "y": 1573,
+    "x": 856,
+    "y": 1778,
     "w": 104,
     "h": 183
    },
@@ -506,8 +506,8 @@
   },
   "run_crossbow_side/05": {
    "frame": {
-    "x": 896,
-    "y": 1573,
+    "x": 1598,
+    "y": 1778,
     "w": 103,
     "h": 179
    },
@@ -530,8 +530,8 @@
   },
   "run_crossbow_side/06": {
    "frame": {
-    "x": 441,
-    "y": 1193,
+    "x": 1061,
+    "y": 1398,
     "w": 102,
     "h": 186
    },
@@ -554,8 +554,8 @@
   },
   "run_crossbow_side/07": {
    "frame": {
-    "x": 220,
-    "y": 221,
+    "x": 1243,
+    "y": 230,
     "w": 103,
     "h": 194
    },
@@ -578,8 +578,8 @@
   },
   "run_crossbow_up/00": {
    "frame": {
-    "x": 547,
-    "y": 1193,
+    "x": 1167,
+    "y": 1398,
     "w": 116,
     "h": 185
    },
@@ -602,8 +602,8 @@
   },
   "run_crossbow_up/01": {
    "frame": {
-    "x": 431,
-    "y": 808,
+    "x": 1208,
+    "y": 1013,
     "w": 117,
     "h": 188
    },
@@ -626,8 +626,8 @@
   },
   "run_crossbow_up/02": {
    "frame": {
-    "x": 2,
-    "y": 419,
+    "x": 568,
+    "y": 429,
     "w": 118,
     "h": 191
    },
@@ -650,8 +650,8 @@
   },
   "run_crossbow_up/03": {
    "frame": {
-    "x": 334,
-    "y": 2,
+    "x": 327,
+    "y": 230,
     "w": 117,
     "h": 194
    },
@@ -674,8 +674,8 @@
   },
   "run_crossbow_up/04": {
    "frame": {
-    "x": 667,
-    "y": 1193,
+    "x": 1287,
+    "y": 1398,
     "w": 116,
     "h": 185
    },
@@ -698,8 +698,8 @@
   },
   "run_crossbow_up/05": {
    "frame": {
-    "x": 552,
-    "y": 808,
+    "x": 1329,
+    "y": 1013,
     "w": 114,
     "h": 188
    },
@@ -722,8 +722,8 @@
   },
   "run_crossbow_up/06": {
    "frame": {
-    "x": 241,
-    "y": 419,
+    "x": 807,
+    "y": 429,
     "w": 113,
     "h": 191
    },
@@ -746,8 +746,8 @@
   },
   "run_crossbow_up/07": {
    "frame": {
-    "x": 455,
-    "y": 2,
+    "x": 448,
+    "y": 230,
     "w": 114,
     "h": 194
    },
@@ -770,8 +770,8 @@
   },
   "run_gun_down/00": {
    "frame": {
-    "x": 886,
-    "y": 1384,
+    "x": 1614,
+    "y": 1589,
     "w": 102,
     "h": 184
    },
@@ -794,8 +794,8 @@
   },
   "run_gun_down/01": {
    "frame": {
-    "x": 552,
-    "y": 1001,
+    "x": 1473,
+    "y": 1206,
     "w": 106,
     "h": 187
    },
@@ -818,8 +818,8 @@
   },
   "run_gun_down/02": {
    "frame": {
-    "x": 119,
-    "y": 614,
+    "x": 2,
+    "y": 626,
     "w": 108,
     "h": 190
    },
@@ -842,8 +842,8 @@
   },
   "run_gun_down/03": {
    "frame": {
-    "x": 672,
-    "y": 221,
+    "x": 241,
+    "y": 429,
     "w": 106,
     "h": 193
    },
@@ -867,7 +867,7 @@
   "run_gun_down/04": {
    "frame": {
     "x": 2,
-    "y": 1573,
+    "y": 1778,
     "w": 102,
     "h": 184
    },
@@ -890,8 +890,8 @@
   },
   "run_gun_down/05": {
    "frame": {
-    "x": 877,
-    "y": 1001,
+    "x": 217,
+    "y": 1398,
     "w": 101,
     "h": 187
    },
@@ -914,8 +914,8 @@
   },
   "run_gun_down/06": {
    "frame": {
-    "x": 338,
-    "y": 614,
+    "x": 221,
+    "y": 626,
     "w": 99,
     "h": 190
    },
@@ -938,8 +938,8 @@
   },
   "run_gun_down/07": {
    "frame": {
-    "x": 782,
-    "y": 221,
+    "x": 351,
+    "y": 429,
     "w": 101,
     "h": 193
    },
@@ -962,8 +962,8 @@
   },
   "run_gun_side/00": {
    "frame": {
-    "x": 108,
-    "y": 1573,
+    "x": 516,
+    "y": 1778,
     "w": 112,
     "h": 183
    },
@@ -986,8 +986,8 @@
   },
   "run_gun_side/01": {
    "frame": {
-    "x": 556,
-    "y": 1573,
+    "x": 1258,
+    "y": 1778,
     "w": 112,
     "h": 179
    },
@@ -1010,8 +1010,8 @@
   },
   "run_gun_side/02": {
    "frame": {
-    "x": 99,
-    "y": 1193,
+    "x": 719,
+    "y": 1398,
     "w": 113,
     "h": 186
    },
@@ -1034,8 +1034,8 @@
   },
   "run_gun_side/03": {
    "frame": {
-    "x": 689,
-    "y": 2,
+    "x": 682,
+    "y": 230,
     "w": 112,
     "h": 194
    },
@@ -1058,8 +1058,8 @@
   },
   "run_gun_side/04": {
    "frame": {
-    "x": 224,
-    "y": 1573,
+    "x": 632,
+    "y": 1778,
     "w": 112,
     "h": 183
    },
@@ -1082,8 +1082,8 @@
   },
   "run_gun_side/05": {
    "frame": {
-    "x": 672,
-    "y": 1573,
+    "x": 1374,
+    "y": 1778,
     "w": 112,
     "h": 179
    },
@@ -1106,8 +1106,8 @@
   },
   "run_gun_side/06": {
    "frame": {
-    "x": 216,
-    "y": 1193,
+    "x": 836,
+    "y": 1398,
     "w": 112,
     "h": 186
    },
@@ -1130,8 +1130,8 @@
   },
   "run_gun_side/07": {
    "frame": {
-    "x": 805,
-    "y": 2,
+    "x": 798,
+    "y": 230,
     "w": 112,
     "h": 194
    },
@@ -1154,8 +1154,8 @@
   },
   "run_gun_up/00": {
    "frame": {
-    "x": 219,
-    "y": 1384,
+    "x": 332,
+    "y": 1589,
     "w": 102,
     "h": 185
    },
@@ -1178,8 +1178,8 @@
   },
   "run_gun_up/01": {
    "frame": {
-    "x": 897,
-    "y": 808,
+    "x": 228,
+    "y": 1206,
     "w": 106,
     "h": 188
    },
@@ -1202,8 +1202,8 @@
   },
   "run_gun_up/02": {
    "frame": {
-    "x": 358,
-    "y": 419,
+    "x": 924,
+    "y": 429,
     "w": 108,
     "h": 191
    },
@@ -1226,8 +1226,8 @@
   },
   "run_gun_up/03": {
    "frame": {
-    "x": 2,
-    "y": 221,
+    "x": 1025,
+    "y": 230,
     "w": 106,
     "h": 194
    },
@@ -1250,8 +1250,8 @@
   },
   "run_gun_up/04": {
    "frame": {
-    "x": 325,
-    "y": 1384,
+    "x": 438,
+    "y": 1589,
     "w": 102,
     "h": 185
    },
@@ -1274,8 +1274,8 @@
   },
   "run_gun_up/05": {
    "frame": {
-    "x": 110,
-    "y": 1001,
+    "x": 446,
+    "y": 1206,
     "w": 102,
     "h": 188
    },
@@ -1298,8 +1298,8 @@
   },
   "run_gun_up/06": {
    "frame": {
-    "x": 796,
-    "y": 419,
+    "x": 1362,
+    "y": 429,
     "w": 101,
     "h": 191
    },
@@ -1322,8 +1322,8 @@
   },
   "run_gun_up/07": {
    "frame": {
-    "x": 327,
-    "y": 221,
+    "x": 1350,
+    "y": 230,
     "w": 102,
     "h": 194
    },
@@ -1346,8 +1346,8 @@
   },
   "skill_bow_down/00": {
    "frame": {
-    "x": 771,
-    "y": 1001,
+    "x": 111,
+    "y": 1398,
     "w": 102,
     "h": 187
    },
@@ -1370,8 +1370,8 @@
   },
   "skill_bow_down/01": {
    "frame": {
-    "x": 111,
-    "y": 1384,
+    "x": 224,
+    "y": 1589,
     "w": 104,
     "h": 185
    },
@@ -1394,8 +1394,8 @@
   },
   "skill_bow_down/02": {
    "frame": {
-    "x": 2,
-    "y": 1384,
+    "x": 115,
+    "y": 1589,
     "w": 105,
     "h": 185
    },
@@ -1418,8 +1418,8 @@
   },
   "skill_bow_down/03": {
    "frame": {
-    "x": 777,
-    "y": 1384,
+    "x": 1398,
+    "y": 1589,
     "w": 105,
     "h": 184
    },
@@ -1442,8 +1442,8 @@
   },
   "skill_bow_down/04": {
    "frame": {
-    "x": 689,
-    "y": 419,
+    "x": 1255,
+    "y": 429,
     "w": 103,
     "h": 191
    },
@@ -1466,8 +1466,8 @@
   },
   "skill_bow_down/05": {
    "frame": {
-    "x": 231,
-    "y": 614,
+    "x": 114,
+    "y": 626,
     "w": 103,
     "h": 190
    },
@@ -1490,8 +1490,8 @@
   },
   "skill_bow_down/06": {
    "frame": {
-    "x": 431,
-    "y": 1384,
+    "x": 544,
+    "y": 1589,
     "w": 102,
     "h": 185
    },
@@ -1514,8 +1514,8 @@
   },
   "skill_bow_down/07": {
    "frame": {
-    "x": 2,
-    "y": 1193,
+    "x": 527,
+    "y": 1398,
     "w": 93,
     "h": 187
    },
@@ -1538,8 +1538,8 @@
   },
   "skill_bow_side/00": {
    "frame": {
-    "x": 231,
-    "y": 808,
+    "x": 1561,
+    "y": 820,
     "w": 101,
     "h": 189
    },
@@ -1562,8 +1562,8 @@
   },
   "skill_bow_side/01": {
    "frame": {
-    "x": 879,
-    "y": 614,
+    "x": 534,
+    "y": 820,
     "w": 125,
     "h": 189
    },
@@ -1586,8 +1586,8 @@
   },
   "skill_bow_side/02": {
    "frame": {
-    "x": 2,
-    "y": 808,
+    "x": 791,
+    "y": 820,
     "w": 113,
     "h": 189
    },
@@ -1610,8 +1610,8 @@
   },
   "skill_bow_side/03": {
    "frame": {
-    "x": 119,
-    "y": 808,
+    "x": 908,
+    "y": 820,
     "w": 108,
     "h": 189
    },
@@ -1634,8 +1634,8 @@
   },
   "skill_bow_side/04": {
    "frame": {
-    "x": 441,
-    "y": 614,
+    "x": 324,
+    "y": 626,
     "w": 158,
     "h": 189
    },
@@ -1658,8 +1658,8 @@
   },
   "skill_bow_side/05": {
    "frame": {
-    "x": 603,
-    "y": 614,
+    "x": 1483,
+    "y": 626,
     "w": 134,
     "h": 189
    },
@@ -1682,8 +1682,8 @@
   },
   "skill_bow_side/06": {
    "frame": {
-    "x": 741,
-    "y": 614,
+    "x": 1621,
+    "y": 626,
     "w": 134,
     "h": 189
    },
@@ -1706,8 +1706,8 @@
   },
   "skill_bow_side/07": {
    "frame": {
-    "x": 336,
-    "y": 808,
+    "x": 802,
+    "y": 1013,
     "w": 91,
     "h": 189
    },
@@ -1730,8 +1730,8 @@
   },
   "skill_bow_up/00": {
    "frame": {
-    "x": 2,
-    "y": 1001,
+    "x": 338,
+    "y": 1206,
     "w": 104,
     "h": 188
    },
@@ -1754,7 +1754,7 @@
   },
   "skill_bow_up/01": {
    "frame": {
-    "x": 2,
+    "x": 692,
     "y": 2,
     "w": 107,
     "h": 215
@@ -1778,7 +1778,7 @@
   },
   "skill_bow_up/02": {
    "frame": {
-    "x": 222,
+    "x": 1540,
     "y": 2,
     "w": 108,
     "h": 200
@@ -1802,8 +1802,8 @@
   },
   "skill_bow_up/03": {
    "frame": {
-    "x": 887,
-    "y": 221,
+    "x": 456,
+    "y": 429,
     "w": 108,
     "h": 192
    },
@@ -1826,7 +1826,7 @@
   },
   "skill_bow_up/04": {
    "frame": {
-    "x": 113,
+    "x": 1124,
     "y": 2,
     "w": 105,
     "h": 209
@@ -1850,8 +1850,8 @@
   },
   "skill_bow_up/05": {
    "frame": {
-    "x": 470,
-    "y": 419,
+    "x": 1036,
+    "y": 429,
     "w": 106,
     "h": 191
    },
@@ -1874,8 +1874,8 @@
   },
   "skill_bow_up/06": {
    "frame": {
-    "x": 662,
-    "y": 1001,
+    "x": 1583,
+    "y": 1206,
     "w": 105,
     "h": 187
    },
@@ -1898,8 +1898,8 @@
   },
   "skill_bow_up/07": {
    "frame": {
-    "x": 216,
-    "y": 1001,
+    "x": 552,
+    "y": 1206,
     "w": 93,
     "h": 188
    },
@@ -1919,6 +1919,1734 @@
     "x": 0.5,
     "y": 0.875
    }
+  },
+  "skill_cannon_down/00": {
+   "frame": {
+    "x": 953,
+    "y": 1589,
+    "w": 91,
+    "h": 185
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 49,
+    "w": 91,
+    "h": 185
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_down/01": {
+   "frame": {
+    "x": 1507,
+    "y": 1589,
+    "w": 103,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 50,
+    "w": 103,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_down/02": {
+   "frame": {
+    "x": 316,
+    "y": 1778,
+    "w": 97,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 50,
+    "w": 97,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_down/03": {
+   "frame": {
+    "x": 1162,
+    "y": 1778,
+    "w": 92,
+    "h": 183
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 51,
+    "w": 92,
+    "h": 183
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_down/04": {
+   "frame": {
+    "x": 2,
+    "y": 230,
+    "w": 114,
+    "h": 195
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 39,
+    "w": 114,
+    "h": 195
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_down/05": {
+   "frame": {
+    "x": 1655,
+    "y": 230,
+    "w": 92,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 40,
+    "w": 92,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_down/06": {
+   "frame": {
+    "x": 897,
+    "y": 1013,
+    "w": 91,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 45,
+    "w": 91,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_down/07": {
+   "frame": {
+    "x": 1010,
+    "y": 1206,
+    "w": 113,
+    "h": 187
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 47,
+    "w": 113,
+    "h": 187
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_side/00": {
+   "frame": {
+    "x": 1347,
+    "y": 820,
+    "w": 103,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 45,
+    "w": 103,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_side/01": {
+   "frame": {
+    "x": 633,
+    "y": 626,
+    "w": 142,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 45,
+    "w": 142,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_side/02": {
+   "frame": {
+    "x": 1344,
+    "y": 626,
+    "w": 135,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 45,
+    "w": 135,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_side/03": {
+   "frame": {
+    "x": 137,
+    "y": 820,
+    "w": 130,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 45,
+    "w": 130,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_side/04": {
+   "frame": {
+    "x": 922,
+    "y": 626,
+    "w": 137,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 81,
+    "y": 45,
+    "w": 137,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_side/05": {
+   "frame": {
+    "x": 408,
+    "y": 1013,
+    "w": 95,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 81,
+    "y": 45,
+    "w": 95,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_side/06": {
+   "frame": {
+    "x": 106,
+    "y": 1013,
+    "w": 97,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 86,
+    "y": 45,
+    "w": 97,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_side/07": {
+   "frame": {
+    "x": 1454,
+    "y": 820,
+    "w": 103,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 45,
+    "w": 103,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_up/00": {
+   "frame": {
+    "x": 624,
+    "y": 1398,
+    "w": 91,
+    "h": 187
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 47,
+    "w": 91,
+    "h": 187
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_up/01": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 108,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 66,
+    "y": 10,
+    "w": 108,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_up/02": {
+   "frame": {
+    "x": 356,
+    "y": 2,
+    "w": 103,
+    "h": 218
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 71,
+    "y": 16,
+    "w": 103,
+    "h": 218
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_up/03": {
+   "frame": {
+    "x": 913,
+    "y": 2,
+    "w": 98,
+    "h": 213
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 76,
+    "y": 21,
+    "w": 98,
+    "h": 213
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_up/04": {
+   "frame": {
+    "x": 114,
+    "y": 2,
+    "w": 118,
+    "h": 223
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 56,
+    "y": 11,
+    "w": 118,
+    "h": 223
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_up/05": {
+   "frame": {
+    "x": 2,
+    "y": 1589,
+    "w": 109,
+    "h": 185
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 65,
+    "y": 49,
+    "w": 109,
+    "h": 185
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_up/06": {
+   "frame": {
+    "x": 1244,
+    "y": 1206,
+    "w": 112,
+    "h": 187
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 62,
+    "y": 47,
+    "w": 112,
+    "h": 187
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_cannon_up/07": {
+   "frame": {
+    "x": 1447,
+    "y": 1013,
+    "w": 113,
+    "h": 188
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 61,
+    "y": 46,
+    "w": 113,
+    "h": 188
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_down/00": {
+   "frame": {
+    "x": 756,
+    "y": 1589,
+    "w": 95,
+    "h": 185
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 49,
+    "w": 95,
+    "h": 185
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_down/01": {
+   "frame": {
+    "x": 108,
+    "y": 1778,
+    "w": 100,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 50,
+    "w": 100,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_down/02": {
+   "frame": {
+    "x": 417,
+    "y": 1778,
+    "w": 95,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 50,
+    "w": 95,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_down/03": {
+   "frame": {
+    "x": 964,
+    "y": 1778,
+    "w": 95,
+    "h": 183
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 51,
+    "w": 95,
+    "h": 183
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_down/04": {
+   "frame": {
+    "x": 225,
+    "y": 230,
+    "w": 98,
+    "h": 195
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 39,
+    "w": 98,
+    "h": 195
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_down/05": {
+   "frame": {
+    "x": 1456,
+    "y": 230,
+    "w": 97,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 40,
+    "w": 97,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_down/06": {
+   "frame": {
+    "x": 308,
+    "y": 1013,
+    "w": 96,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 45,
+    "w": 96,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_down/07": {
+   "frame": {
+    "x": 649,
+    "y": 1206,
+    "w": 118,
+    "h": 187
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 83,
+    "y": 47,
+    "w": 118,
+    "h": 187
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_side/00": {
+   "frame": {
+    "x": 207,
+    "y": 1013,
+    "w": 97,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 45,
+    "w": 97,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_side/01": {
+   "frame": {
+    "x": 1204,
+    "y": 626,
+    "w": 136,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 45,
+    "w": 136,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_side/02": {
+   "frame": {
+    "x": 271,
+    "y": 820,
+    "w": 129,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 45,
+    "w": 129,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_side/03": {
+   "frame": {
+    "x": 663,
+    "y": 820,
+    "w": 124,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 45,
+    "w": 124,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_side/04": {
+   "frame": {
+    "x": 404,
+    "y": 820,
+    "w": 126,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 81,
+    "y": 45,
+    "w": 126,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_side/05": {
+   "frame": {
+    "x": 606,
+    "y": 1013,
+    "w": 94,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 81,
+    "y": 45,
+    "w": 94,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_side/06": {
+   "frame": {
+    "x": 992,
+    "y": 1013,
+    "w": 90,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 86,
+    "y": 45,
+    "w": 90,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_side/07": {
+   "frame": {
+    "x": 507,
+    "y": 1013,
+    "w": 95,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 45,
+    "w": 95,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_up/00": {
+   "frame": {
+    "x": 322,
+    "y": 1398,
+    "w": 99,
+    "h": 187
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 75,
+    "y": 47,
+    "w": 99,
+    "h": 187
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_up/01": {
+   "frame": {
+    "x": 803,
+    "y": 2,
+    "w": 106,
+    "h": 214
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 68,
+    "y": 20,
+    "w": 106,
+    "h": 214
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_up/02": {
+   "frame": {
+    "x": 1233,
+    "y": 2,
+    "w": 100,
+    "h": 208
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 26,
+    "w": 100,
+    "h": 208
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_up/03": {
+   "frame": {
+    "x": 1437,
+    "y": 2,
+    "w": 99,
+    "h": 203
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 75,
+    "y": 31,
+    "w": 99,
+    "h": 203
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_up/04": {
+   "frame": {
+    "x": 1337,
+    "y": 2,
+    "w": 96,
+    "h": 206
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 78,
+    "y": 28,
+    "w": 96,
+    "h": 206
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_up/05": {
+   "frame": {
+    "x": 650,
+    "y": 1589,
+    "w": 102,
+    "h": 185
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 72,
+    "y": 49,
+    "w": 102,
+    "h": 185
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_up/06": {
+   "frame": {
+    "x": 2,
+    "y": 1398,
+    "w": 105,
+    "h": 187
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 69,
+    "y": 47,
+    "w": 105,
+    "h": 187
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_crossbow_up/07": {
+   "frame": {
+    "x": 1086,
+    "y": 1013,
+    "w": 118,
+    "h": 188
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 56,
+    "y": 46,
+    "w": 118,
+    "h": 188
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_down/00": {
+   "frame": {
+    "x": 855,
+    "y": 1589,
+    "w": 94,
+    "h": 185
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 80,
+    "y": 49,
+    "w": 94,
+    "h": 185
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_down/01": {
+   "frame": {
+    "x": 1288,
+    "y": 1589,
+    "w": 106,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 80,
+    "y": 50,
+    "w": 106,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_down/02": {
+   "frame": {
+    "x": 212,
+    "y": 1778,
+    "w": 100,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 80,
+    "y": 50,
+    "w": 100,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_down/03": {
+   "frame": {
+    "x": 1063,
+    "y": 1778,
+    "w": 95,
+    "h": 183
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 80,
+    "y": 51,
+    "w": 95,
+    "h": 183
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_down/04": {
+   "frame": {
+    "x": 120,
+    "y": 230,
+    "w": 101,
+    "h": 195
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 80,
+    "y": 39,
+    "w": 101,
+    "h": 195
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_down/05": {
+   "frame": {
+    "x": 1557,
+    "y": 230,
+    "w": 94,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 80,
+    "y": 40,
+    "w": 94,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_down/06": {
+   "frame": {
+    "x": 704,
+    "y": 1013,
+    "w": 94,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 80,
+    "y": 45,
+    "w": 94,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_down/07": {
+   "frame": {
+    "x": 1360,
+    "y": 1206,
+    "w": 109,
+    "h": 187
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 80,
+    "y": 47,
+    "w": 109,
+    "h": 187
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_side/00": {
+   "frame": {
+    "x": 1020,
+    "y": 820,
+    "w": 106,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 45,
+    "w": 106,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_side/01": {
+   "frame": {
+    "x": 486,
+    "y": 626,
+    "w": 143,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 45,
+    "w": 143,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_side/02": {
+   "frame": {
+    "x": 1063,
+    "y": 626,
+    "w": 137,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 45,
+    "w": 137,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_side/03": {
+   "frame": {
+    "x": 2,
+    "y": 820,
+    "w": 131,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 45,
+    "w": 131,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_side/04": {
+   "frame": {
+    "x": 779,
+    "y": 626,
+    "w": 139,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 81,
+    "y": 45,
+    "w": 139,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_side/05": {
+   "frame": {
+    "x": 1239,
+    "y": 820,
+    "w": 104,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 81,
+    "y": 45,
+    "w": 104,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_side/06": {
+   "frame": {
+    "x": 2,
+    "y": 1013,
+    "w": 100,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 86,
+    "y": 45,
+    "w": 100,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_side/07": {
+   "frame": {
+    "x": 1130,
+    "y": 820,
+    "w": 105,
+    "h": 189
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 91,
+    "y": 45,
+    "w": 105,
+    "h": 189
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_up/00": {
+   "frame": {
+    "x": 425,
+    "y": 1398,
+    "w": 98,
+    "h": 187
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 81,
+    "y": 47,
+    "w": 98,
+    "h": 187
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_up/01": {
+   "frame": {
+    "x": 236,
+    "y": 2,
+    "w": 116,
+    "h": 221
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 63,
+    "y": 13,
+    "w": 116,
+    "h": 221
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_up/02": {
+   "frame": {
+    "x": 578,
+    "y": 2,
+    "w": 110,
+    "h": 215
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 69,
+    "y": 19,
+    "w": 110,
+    "h": 215
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_up/03": {
+   "frame": {
+    "x": 1015,
+    "y": 2,
+    "w": 105,
+    "h": 210
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 24,
+    "w": 105,
+    "h": 210
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_up/04": {
+   "frame": {
+    "x": 463,
+    "y": 2,
+    "w": 111,
+    "h": 216
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 68,
+    "y": 18,
+    "w": 111,
+    "h": 216
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_up/05": {
+   "frame": {
+    "x": 1407,
+    "y": 1398,
+    "w": 110,
+    "h": 185
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 69,
+    "y": 49,
+    "w": 110,
+    "h": 185
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_up/06": {
+   "frame": {
+    "x": 1127,
+    "y": 1206,
+    "w": 113,
+    "h": 187
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 66,
+    "y": 47,
+    "w": 113,
+    "h": 187
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "skill_gun_up/07": {
+   "frame": {
+    "x": 2,
+    "y": 1206,
+    "w": 111,
+    "h": 188
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 68,
+    "y": 46,
+    "w": 111,
+    "h": 188
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
   }
  },
  "meta": {
@@ -1927,8 +3655,8 @@
   "image": "ranger_m-1@2x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1040,
-   "h": 1759
+   "w": 1760,
+   "h": 1964
   },
   "scale": "2"
  }

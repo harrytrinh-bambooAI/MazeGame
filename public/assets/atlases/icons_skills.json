@@ -2,8 +2,8 @@
  "frames": {
   "atk_beam_cannon": {
    "frame": {
-    "x": 844,
-    "y": 467,
+    "x": 1421,
+    "y": 336,
     "w": 60,
     "h": 52
    },
@@ -22,8 +22,8 @@
   },
   "atk_bow": {
    "frame": {
-    "x": 834,
-    "y": 403,
+    "x": 386,
+    "y": 336,
     "w": 59,
     "h": 60
    },
@@ -42,8 +42,8 @@
   },
   "atk_crossbow": {
    "frame": {
-    "x": 590,
-    "y": 467,
+    "x": 1167,
+    "y": 336,
     "w": 59,
     "h": 56
    },
@@ -62,8 +62,8 @@
   },
   "atk_gun": {
    "frame": {
-    "x": 908,
-    "y": 467,
+    "x": 1485,
+    "y": 336,
     "w": 58,
     "h": 52
    },
@@ -82,8 +82,8 @@
   },
   "atk_hammer": {
    "frame": {
-    "x": 648,
-    "y": 273,
+    "x": 1046,
+    "y": 206,
     "w": 61,
     "h": 61
    },
@@ -102,8 +102,8 @@
   },
   "atk_scepter": {
    "frame": {
-    "x": 324,
-    "y": 273,
+    "x": 722,
+    "y": 206,
     "w": 52,
     "h": 62
    },
@@ -122,8 +122,8 @@
   },
   "atk_sword": {
    "frame": {
-    "x": 393,
-    "y": 467,
+    "x": 970,
+    "y": 336,
     "w": 57,
     "h": 58
    },
@@ -142,8 +142,8 @@
   },
   "atk_wand": {
    "frame": {
-    "x": 897,
-    "y": 403,
+    "x": 449,
+    "y": 336,
     "w": 58,
     "h": 60
    },
@@ -162,8 +162,8 @@
   },
   "fire_spark": {
    "frame": {
-    "x": 713,
-    "y": 273,
+    "x": 1111,
+    "y": 206,
     "w": 61,
     "h": 61
    },
@@ -182,7 +182,7 @@
   },
   "fireball_1": {
    "frame": {
-    "x": 471,
+    "x": 270,
     "y": 138,
     "w": 62,
     "h": 64
@@ -202,8 +202,8 @@
   },
   "fireball_1_v": {
    "frame": {
-    "x": 744,
-    "y": 339,
+    "x": 880,
+    "y": 272,
     "w": 62,
     "h": 60
    },
@@ -222,8 +222,8 @@
   },
   "ice_ring_2": {
    "frame": {
-    "x": 68,
-    "y": 273,
+    "x": 466,
+    "y": 206,
     "w": 60,
     "h": 62
    },
@@ -242,8 +242,8 @@
   },
   "ice_ring_2_v": {
    "frame": {
-    "x": 959,
-    "y": 403,
+    "x": 511,
+    "y": 336,
     "w": 64,
     "h": 58
    },
@@ -262,8 +262,8 @@
   },
   "kit_guardian_kim_10": {
    "frame": {
-    "x": 940,
-    "y": 339,
+    "x": 1076,
+    "y": 272,
     "w": 60,
     "h": 60
    },
@@ -282,7 +282,7 @@
   },
   "kit_guardian_kim_10_hammer": {
    "frame": {
-    "x": 735,
+    "x": 666,
     "y": 138,
     "w": 60,
     "h": 64
@@ -300,10 +300,30 @@
     "h": 64
    }
   },
+  "kit_guardian_kim_10_hammer_v1": {
+   "frame": {
+    "x": 794,
+    "y": 138,
+    "w": 58,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
   "kit_guardian_kim_20": {
    "frame": {
-    "x": 454,
-    "y": 467,
+    "x": 1031,
+    "y": 336,
     "w": 64,
     "h": 56
    },
@@ -322,8 +342,8 @@
   },
   "kit_guardian_kim_20_hammer": {
    "frame": {
-    "x": 522,
-    "y": 467,
+    "x": 1099,
+    "y": 336,
     "w": 64,
     "h": 56
    },
@@ -340,10 +360,30 @@
     "h": 64
    }
   },
+  "kit_guardian_kim_20_hammer_v1": {
+   "frame": {
+    "x": 1370,
+    "y": 206,
+    "w": 64,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
   "kit_guardian_kim_30": {
    "frame": {
-    "x": 2,
-    "y": 403,
+    "x": 1140,
+    "y": 272,
     "w": 60,
     "h": 60
    },
@@ -362,8 +402,8 @@
   },
   "kit_guardian_kim_30_hammer": {
    "frame": {
-    "x": 972,
-    "y": 273,
+    "x": 1438,
+    "y": 206,
     "w": 64,
     "h": 60
    },
@@ -382,8 +422,8 @@
   },
   "kit_guardian_kim_40": {
    "frame": {
-    "x": 66,
-    "y": 403,
+    "x": 1204,
+    "y": 272,
     "w": 60,
     "h": 60
    },
@@ -402,8 +442,8 @@
   },
   "kit_guardian_kim_40_hammer": {
    "frame": {
-    "x": 267,
-    "y": 206,
+    "x": 1257,
+    "y": 138,
     "w": 64,
     "h": 62
    },
@@ -422,8 +462,8 @@
   },
   "kit_guardian_kim_50": {
    "frame": {
-    "x": 516,
-    "y": 273,
+    "x": 914,
+    "y": 206,
     "w": 62,
     "h": 61
    },
@@ -442,7 +482,7 @@
   },
   "kit_guardian_kim_50_hammer": {
    "frame": {
-    "x": 740,
+    "x": 136,
     "y": 206,
     "w": 62,
     "h": 62
@@ -462,8 +502,8 @@
   },
   "kit_guardian_tho_10": {
    "frame": {
-    "x": 130,
-    "y": 403,
+    "x": 1268,
+    "y": 272,
     "w": 60,
     "h": 60
    },
@@ -482,7 +522,7 @@
   },
   "kit_guardian_tho_10_hammer": {
    "frame": {
-    "x": 537,
+    "x": 336,
     "y": 138,
     "w": 62,
     "h": 64
@@ -500,10 +540,30 @@
     "h": 64
    }
   },
-  "kit_guardian_tho_20": {
+  "kit_guardian_tho_10_hammer_v1": {
    "frame": {
     "x": 2,
-    "y": 339,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_guardian_tho_20": {
+   "frame": {
+    "x": 1506,
+    "y": 206,
     "w": 64,
     "h": 60
    },
@@ -522,8 +582,8 @@
   },
   "kit_guardian_tho_20_hammer": {
    "frame": {
-    "x": 335,
-    "y": 206,
+    "x": 1325,
+    "y": 138,
     "w": 64,
     "h": 62
    },
@@ -540,9 +600,29 @@
     "h": 64
    }
   },
+  "kit_guardian_tho_20_hammer_v1": {
+   "frame": {
+    "x": 1158,
+    "y": 70,
+    "w": 63,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 63,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
   "kit_guardian_tho_30": {
    "frame": {
-    "x": 863,
+    "x": 856,
     "y": 138,
     "w": 64,
     "h": 63
@@ -562,7 +642,7 @@
   },
   "kit_guardian_tho_30_hammer": {
    "frame": {
-    "x": 2,
+    "x": 70,
     "y": 2,
     "w": 64,
     "h": 64
@@ -582,7 +662,7 @@
   },
   "kit_guardian_tho_40": {
    "frame": {
-    "x": 70,
+    "x": 138,
     "y": 2,
     "w": 64,
     "h": 64
@@ -602,7 +682,7 @@
   },
   "kit_guardian_tho_40_hammer": {
    "frame": {
-    "x": 138,
+    "x": 206,
     "y": 2,
     "w": 64,
     "h": 64
@@ -622,8 +702,8 @@
   },
   "kit_guardian_tho_50": {
    "frame": {
-    "x": 2,
-    "y": 467,
+    "x": 579,
+    "y": 336,
     "w": 64,
     "h": 58
    },
@@ -641,186 +721,6 @@
    }
   },
   "kit_guardian_tho_50_hammer": {
-   "frame": {
-    "x": 206,
-    "y": 2,
-    "w": 64,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_line_bang": {
-   "frame": {
-    "x": 194,
-    "y": 403,
-    "w": 60,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 2,
-    "y": 2,
-    "w": 60,
-    "h": 60
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_line_gio": {
-   "frame": {
-    "x": 258,
-    "y": 403,
-    "w": 60,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 2,
-    "y": 2,
-    "w": 60,
-    "h": 60
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_line_kim": {
-   "frame": {
-    "x": 322,
-    "y": 403,
-    "w": 60,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 2,
-    "y": 2,
-    "w": 60,
-    "h": 60
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_line_lua": {
-   "frame": {
-    "x": 386,
-    "y": 403,
-    "w": 60,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 2,
-    "y": 2,
-    "w": 60,
-    "h": 60
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_line_set": {
-   "frame": {
-    "x": 450,
-    "y": 403,
-    "w": 60,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 2,
-    "y": 2,
-    "w": 60,
-    "h": 60
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_line_tho": {
-   "frame": {
-    "x": 514,
-    "y": 403,
-    "w": 60,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 2,
-    "y": 2,
-    "w": 60,
-    "h": 60
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_line_thucvat": {
-   "frame": {
-    "x": 578,
-    "y": 403,
-    "w": 60,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 2,
-    "y": 2,
-    "w": 60,
-    "h": 60
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_mage_bang_10": {
-   "frame": {
-    "x": 603,
-    "y": 138,
-    "w": 62,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 2,
-    "y": 0,
-    "w": 62,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_mage_bang_10_scepter": {
    "frame": {
     "x": 274,
     "y": 2,
@@ -840,11 +740,151 @@
     "h": 64
    }
   },
-  "kit_mage_bang_20": {
+  "kit_line_bang": {
    "frame": {
-    "x": 799,
-    "y": 138,
+    "x": 1332,
+    "y": 272,
     "w": 60,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 2,
+    "w": 60,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_line_gio": {
+   "frame": {
+    "x": 1396,
+    "y": 272,
+    "w": 60,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 2,
+    "w": 60,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_line_kim": {
+   "frame": {
+    "x": 1460,
+    "y": 272,
+    "w": 60,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 2,
+    "w": 60,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_line_lua": {
+   "frame": {
+    "x": 1524,
+    "y": 272,
+    "w": 60,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 2,
+    "w": 60,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_line_set": {
+   "frame": {
+    "x": 2,
+    "y": 336,
+    "w": 60,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 2,
+    "w": 60,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_line_tho": {
+   "frame": {
+    "x": 66,
+    "y": 336,
+    "w": 60,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 2,
+    "w": 60,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_line_thucvat": {
+   "frame": {
+    "x": 130,
+    "y": 336,
+    "w": 60,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 2,
+    "w": 60,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_mage_bang_10": {
+   "frame": {
+    "x": 402,
+    "y": 138,
+    "w": 62,
     "h": 64
    },
    "rotated": false,
@@ -852,7 +892,7 @@
    "spriteSourceSize": {
     "x": 2,
     "y": 0,
-    "w": 60,
+    "w": 62,
     "h": 64
    },
    "sourceSize": {
@@ -860,47 +900,7 @@
     "h": 64
    }
   },
-  "kit_mage_bang_20_scepter": {
-   "frame": {
-    "x": 776,
-    "y": 467,
-    "w": 64,
-    "h": 55
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 9,
-    "w": 64,
-    "h": 55
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_mage_bang_30": {
-   "frame": {
-    "x": 137,
-    "y": 467,
-    "w": 60,
-    "h": 58
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 2,
-    "y": 6,
-    "w": 60,
-    "h": 58
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_mage_bang_30_scepter": {
+  "kit_mage_bang_10_scepter": {
    "frame": {
     "x": 342,
     "y": 2,
@@ -920,27 +920,7 @@
     "h": 64
    }
   },
-  "kit_mage_bang_40": {
-   "frame": {
-    "x": 380,
-    "y": 273,
-    "w": 64,
-    "h": 61
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 3,
-    "w": 64,
-    "h": 61
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_mage_bang_40_scepter": {
+  "kit_mage_bang_10_scepter_v1": {
    "frame": {
     "x": 410,
     "y": 2,
@@ -960,27 +940,87 @@
     "h": 64
    }
   },
-  "kit_mage_bang_50": {
+  "kit_mage_bang_20": {
    "frame": {
-    "x": 642,
-    "y": 403,
+    "x": 730,
+    "y": 138,
     "w": 60,
-    "h": 60
+    "h": 64
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 2,
-    "y": 2,
+    "y": 0,
     "w": 60,
-    "h": 60
+    "h": 64
    },
    "sourceSize": {
     "w": 64,
     "h": 64
    }
   },
-  "kit_mage_bang_50_scepter": {
+  "kit_mage_bang_20_scepter": {
+   "frame": {
+    "x": 1353,
+    "y": 336,
+    "w": 64,
+    "h": 55
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 9,
+    "w": 64,
+    "h": 55
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_mage_bang_20_scepter_v1": {
+   "frame": {
+    "x": 468,
+    "y": 138,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_mage_bang_30": {
+   "frame": {
+    "x": 714,
+    "y": 336,
+    "w": 60,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 6,
+    "w": 60,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_mage_bang_30_scepter": {
    "frame": {
     "x": 478,
     "y": 2,
@@ -1000,27 +1040,27 @@
     "h": 64
    }
   },
-  "kit_mage_lua_10": {
+  "kit_mage_bang_40": {
    "frame": {
-    "x": 70,
-    "y": 339,
+    "x": 778,
+    "y": 206,
     "w": 64,
-    "h": 60
+    "h": 61
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 0,
-    "y": 0,
+    "y": 3,
     "w": 64,
-    "h": 60
+    "h": 61
    },
    "sourceSize": {
     "w": 64,
     "h": 64
    }
   },
-  "kit_mage_lua_10_scepter": {
+  "kit_mage_bang_40_scepter": {
    "frame": {
     "x": 546,
     "y": 2,
@@ -1040,27 +1080,27 @@
     "h": 64
    }
   },
-  "kit_mage_lua_20": {
+  "kit_mage_bang_50": {
    "frame": {
-    "x": 201,
-    "y": 467,
+    "x": 194,
+    "y": 336,
     "w": 60,
-    "h": 58
+    "h": 60
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 2,
-    "y": 6,
+    "y": 2,
     "w": 60,
-    "h": 58
+    "h": 60
    },
    "sourceSize": {
     "w": 64,
     "h": 64
    }
   },
-  "kit_mage_lua_20_scepter": {
+  "kit_mage_bang_50_scepter": {
    "frame": {
     "x": 614,
     "y": 2,
@@ -1080,27 +1120,27 @@
     "h": 64
    }
   },
-  "kit_mage_lua_30": {
+  "kit_mage_lua_10": {
    "frame": {
-    "x": 132,
-    "y": 273,
-    "w": 60,
-    "h": 62
+    "x": 2,
+    "y": 272,
+    "w": 64,
+    "h": 60
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 2,
+    "x": 0,
     "y": 0,
-    "w": 60,
-    "h": 62
+    "w": 64,
+    "h": 60
    },
    "sourceSize": {
     "w": 64,
     "h": 64
    }
   },
-  "kit_mage_lua_30_scepter": {
+  "kit_mage_lua_10_scepter": {
    "frame": {
     "x": 682,
     "y": 2,
@@ -1120,27 +1160,7 @@
     "h": 64
    }
   },
-  "kit_mage_lua_40": {
-   "frame": {
-    "x": 806,
-    "y": 206,
-    "w": 62,
-    "h": 62
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 2,
-    "w": 62,
-    "h": 62
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_mage_lua_40_scepter": {
+  "kit_mage_lua_10_scepter_v1": {
    "frame": {
     "x": 750,
     "y": 2,
@@ -1160,27 +1180,27 @@
     "h": 64
    }
   },
-  "kit_mage_lua_50": {
+  "kit_mage_lua_20": {
    "frame": {
-    "x": 403,
-    "y": 206,
-    "w": 64,
-    "h": 62
+    "x": 778,
+    "y": 336,
+    "w": 60,
+    "h": 58
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 62
+    "x": 2,
+    "y": 6,
+    "w": 60,
+    "h": 58
    },
    "sourceSize": {
     "w": 64,
     "h": 64
    }
   },
-  "kit_mage_lua_50_scepter": {
+  "kit_mage_lua_20_scepter": {
    "frame": {
     "x": 818,
     "y": 2,
@@ -1200,27 +1220,7 @@
     "h": 64
    }
   },
-  "kit_mage_set_10": {
-   "frame": {
-    "x": 539,
-    "y": 206,
-    "w": 63,
-    "h": 62
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 0,
-    "w": 63,
-    "h": 62
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_mage_set_10_scepter": {
+  "kit_mage_lua_20_scepter_v1": {
    "frame": {
     "x": 886,
     "y": 2,
@@ -1240,19 +1240,19 @@
     "h": 64
    }
   },
-  "kit_mage_set_20": {
+  "kit_mage_lua_30": {
    "frame": {
-    "x": 471,
+    "x": 530,
     "y": 206,
-    "w": 64,
+    "w": 60,
     "h": 62
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 0,
+    "x": 2,
     "y": 0,
-    "w": 64,
+    "w": 60,
     "h": 62
    },
    "sourceSize": {
@@ -1260,7 +1260,7 @@
     "h": 64
    }
   },
-  "kit_mage_set_20_scepter": {
+  "kit_mage_lua_30_scepter": {
    "frame": {
     "x": 954,
     "y": 2,
@@ -1280,10 +1280,210 @@
     "h": 64
    }
   },
+  "kit_mage_lua_40": {
+   "frame": {
+    "x": 202,
+    "y": 206,
+    "w": 62,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 2,
+    "w": 62,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_mage_lua_40_scepter": {
+   "frame": {
+    "x": 1022,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_mage_lua_50": {
+   "frame": {
+    "x": 1393,
+    "y": 138,
+    "w": 64,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_mage_lua_50_scepter": {
+   "frame": {
+    "x": 1090,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_mage_set_10": {
+   "frame": {
+    "x": 1529,
+    "y": 138,
+    "w": 63,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 0,
+    "w": 63,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_mage_set_10_scepter": {
+   "frame": {
+    "x": 1158,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_mage_set_10_scepter_v1": {
+   "frame": {
+    "x": 1226,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_mage_set_20": {
+   "frame": {
+    "x": 1461,
+    "y": 138,
+    "w": 64,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_mage_set_20_scepter": {
+   "frame": {
+    "x": 1294,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_mage_set_20_scepter_v1": {
+   "frame": {
+    "x": 1362,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
   "kit_mage_set_30": {
    "frame": {
-    "x": 908,
-    "y": 273,
+    "x": 1306,
+    "y": 206,
     "w": 60,
     "h": 61
    },
@@ -1302,7 +1502,7 @@
   },
   "kit_mage_set_30_scepter": {
    "frame": {
-    "x": 931,
+    "x": 924,
     "y": 138,
     "w": 64,
     "h": 63
@@ -1322,8 +1522,8 @@
   },
   "kit_mage_set_40": {
    "frame": {
-    "x": 196,
-    "y": 273,
+    "x": 594,
+    "y": 206,
     "w": 60,
     "h": 62
    },
@@ -1341,6 +1541,86 @@
    }
   },
   "kit_mage_set_40_scepter": {
+   "frame": {
+    "x": 1430,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_mage_set_50": {
+   "frame": {
+    "x": 1498,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_mage_set_50_scepter": {
+   "frame": {
+    "x": 1566,
+    "y": 2,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_gio_10": {
+   "frame": {
+    "x": 478,
+    "y": 272,
+    "w": 63,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 2,
+    "w": 63,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_gio_10_beam_cannon": {
    "frame": {
     "x": 2,
     "y": 70,
@@ -1360,7 +1640,7 @@
     "h": 64
    }
   },
-  "kit_mage_set_50": {
+  "kit_ranger_gio_10_beam_cannon_v1": {
    "frame": {
     "x": 70,
     "y": 70,
@@ -1380,7 +1660,67 @@
     "h": 64
    }
   },
-  "kit_mage_set_50_scepter": {
+  "kit_ranger_gio_10_crossbow": {
+   "frame": {
+    "x": 545,
+    "y": 272,
+    "w": 63,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 0,
+    "w": 63,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_gio_10_crossbow_v1": {
+   "frame": {
+    "x": 70,
+    "y": 272,
+    "w": 64,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_gio_10_gun": {
+   "frame": {
+    "x": 1225,
+    "y": 70,
+    "w": 63,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 0,
+    "w": 63,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_gio_10_gun_v1": {
    "frame": {
     "x": 138,
     "y": 70,
@@ -1400,19 +1740,19 @@
     "h": 64
    }
   },
-  "kit_ranger_gio_10": {
+  "kit_ranger_gio_20": {
    "frame": {
-    "x": 342,
-    "y": 339,
-    "w": 63,
+    "x": 946,
+    "y": 272,
+    "w": 61,
     "h": 60
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 1,
+    "x": 3,
     "y": 2,
-    "w": 63,
+    "w": 61,
     "h": 60
    },
    "sourceSize": {
@@ -1420,7 +1760,7 @@
     "h": 64
    }
   },
-  "kit_ranger_gio_10_beam_cannon": {
+  "kit_ranger_gio_20_beam_cannon": {
    "frame": {
     "x": 206,
     "y": 70,
@@ -1440,67 +1780,7 @@
     "h": 64
    }
   },
-  "kit_ranger_gio_10_crossbow": {
-   "frame": {
-    "x": 409,
-    "y": 339,
-    "w": 63,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 0,
-    "w": 63,
-    "h": 60
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_gio_10_gun": {
-   "frame": {
-    "x": 818,
-    "y": 70,
-    "w": 63,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 0,
-    "w": 63,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_gio_20": {
-   "frame": {
-    "x": 810,
-    "y": 339,
-    "w": 61,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 3,
-    "y": 2,
-    "w": 61,
-    "h": 60
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_gio_20_beam_cannon": {
+  "kit_ranger_gio_20_beam_cannon_v1": {
    "frame": {
     "x": 274,
     "y": 70,
@@ -1522,8 +1802,8 @@
   },
   "kit_ranger_gio_20_crossbow": {
    "frame": {
-    "x": 476,
-    "y": 339,
+    "x": 612,
+    "y": 272,
     "w": 63,
     "h": 60
    },
@@ -1540,9 +1820,29 @@
     "h": 64
    }
   },
+  "kit_ranger_gio_20_crossbow_v1": {
+   "frame": {
+    "x": 138,
+    "y": 272,
+    "w": 64,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
   "kit_ranger_gio_20_gun": {
    "frame": {
-    "x": 885,
+    "x": 1292,
     "y": 70,
     "w": 63,
     "h": 64
@@ -1560,27 +1860,7 @@
     "h": 64
    }
   },
-  "kit_ranger_gio_30": {
-   "frame": {
-    "x": 582,
-    "y": 273,
-    "w": 62,
-    "h": 61
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 2,
-    "w": 62,
-    "h": 61
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_gio_30_beam_cannon": {
+  "kit_ranger_gio_20_gun_v1": {
    "frame": {
     "x": 342,
     "y": 70,
@@ -1600,67 +1880,27 @@
     "h": 64
    }
   },
-  "kit_ranger_gio_30_crossbow": {
+  "kit_ranger_gio_30": {
    "frame": {
-    "x": 952,
-    "y": 70,
-    "w": 63,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 0,
-    "w": 63,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_gio_30_gun": {
-   "frame": {
-    "x": 2,
-    "y": 138,
-    "w": 63,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 0,
-    "w": 63,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_gio_40": {
-   "frame": {
-    "x": 203,
+    "x": 980,
     "y": 206,
-    "w": 60,
-    "h": 63
+    "w": 62,
+    "h": 61
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 2,
-    "y": 1,
-    "w": 60,
-    "h": 63
+    "x": 1,
+    "y": 2,
+    "w": 62,
+    "h": 61
    },
    "sourceSize": {
     "w": 64,
     "h": 64
    }
   },
-  "kit_ranger_gio_40_beam_cannon": {
+  "kit_ranger_gio_30_beam_cannon": {
    "frame": {
     "x": 410,
     "y": 70,
@@ -1680,10 +1920,10 @@
     "h": 64
    }
   },
-  "kit_ranger_gio_40_crossbow": {
+  "kit_ranger_gio_30_crossbow": {
    "frame": {
-    "x": 69,
-    "y": 138,
+    "x": 1359,
+    "y": 70,
     "w": 63,
     "h": 64
    },
@@ -1700,10 +1940,10 @@
     "h": 64
    }
   },
-  "kit_ranger_gio_40_gun": {
+  "kit_ranger_gio_30_gun": {
    "frame": {
-    "x": 136,
-    "y": 138,
+    "x": 1426,
+    "y": 70,
     "w": 63,
     "h": 64
    },
@@ -1720,27 +1960,27 @@
     "h": 64
    }
   },
-  "kit_ranger_gio_50": {
+  "kit_ranger_gio_40": {
    "frame": {
-    "x": 872,
-    "y": 206,
-    "w": 62,
-    "h": 62
+    "x": 1193,
+    "y": 138,
+    "w": 60,
+    "h": 63
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 1,
+    "x": 2,
     "y": 1,
-    "w": 62,
-    "h": 62
+    "w": 60,
+    "h": 63
    },
    "sourceSize": {
     "w": 64,
     "h": 64
    }
   },
-  "kit_ranger_gio_50_beam_cannon": {
+  "kit_ranger_gio_40_beam_cannon": {
    "frame": {
     "x": 478,
     "y": 70,
@@ -1760,19 +2000,59 @@
     "h": 64
    }
   },
-  "kit_ranger_gio_50_crossbow": {
+  "kit_ranger_gio_40_crossbow": {
    "frame": {
-    "x": 606,
+    "x": 1493,
+    "y": 70,
+    "w": 63,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 0,
+    "w": 63,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_gio_40_gun": {
+   "frame": {
+    "x": 1560,
+    "y": 70,
+    "w": 63,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 0,
+    "w": 63,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_gio_50": {
+   "frame": {
+    "x": 268,
     "y": 206,
-    "w": 63,
+    "w": 62,
     "h": 62
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 1,
-    "y": 0,
-    "w": 63,
+    "y": 1,
+    "w": 62,
     "h": 62
    },
    "sourceSize": {
@@ -1780,47 +2060,7 @@
     "h": 64
    }
   },
-  "kit_ranger_gio_50_gun": {
-   "frame": {
-    "x": 203,
-    "y": 138,
-    "w": 63,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 0,
-    "w": 63,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_thucvat_10": {
-   "frame": {
-    "x": 875,
-    "y": 339,
-    "w": 61,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 2,
-    "w": 61,
-    "h": 60
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_thucvat_10_beam_cannon": {
+  "kit_ranger_gio_50_beam_cannon": {
    "frame": {
     "x": 546,
     "y": 70,
@@ -1840,12 +2080,12 @@
     "h": 64
    }
   },
-  "kit_ranger_thucvat_10_crossbow": {
+  "kit_ranger_gio_50_crossbow": {
    "frame": {
-    "x": 543,
-    "y": 339,
+    "x": 2,
+    "y": 206,
     "w": 63,
-    "h": 60
+    "h": 62
    },
    "rotated": false,
    "trimmed": true,
@@ -1853,16 +2093,16 @@
     "x": 1,
     "y": 0,
     "w": 63,
-    "h": 60
+    "h": 62
    },
    "sourceSize": {
     "w": 64,
     "h": 64
    }
   },
-  "kit_ranger_thucvat_10_gun": {
+  "kit_ranger_gio_50_gun": {
    "frame": {
-    "x": 270,
+    "x": 2,
     "y": 138,
     "w": 63,
     "h": 64
@@ -1880,99 +2120,19 @@
     "h": 64
    }
   },
-  "kit_ranger_thucvat_20": {
+  "kit_ranger_thucvat_10": {
    "frame": {
-    "x": 265,
-    "y": 467,
-    "w": 60,
-    "h": 58
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 2,
-    "y": 6,
-    "w": 60,
-    "h": 58
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_thucvat_20_beam_cannon": {
-   "frame": {
-    "x": 138,
-    "y": 339,
-    "w": 64,
+    "x": 1011,
+    "y": 272,
+    "w": 61,
     "h": 60
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 4,
-    "w": 64,
-    "h": 60
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_thucvat_20_crossbow": {
-   "frame": {
-    "x": 337,
-    "y": 138,
-    "w": 63,
-    "h": 64
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 1,
-    "y": 0,
-    "w": 63,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_thucvat_20_gun": {
-   "frame": {
-    "x": 70,
-    "y": 467,
-    "w": 63,
-    "h": 58
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 6,
-    "w": 63,
-    "h": 58
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_thucvat_30": {
-   "frame": {
-    "x": 706,
-    "y": 403,
-    "w": 60,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 2,
-    "y": 4,
-    "w": 60,
+    "y": 2,
+    "w": 61,
     "h": 60
    },
    "sourceSize": {
@@ -1980,7 +2140,7 @@
     "h": 64
    }
   },
-  "kit_ranger_thucvat_30_beam_cannon": {
+  "kit_ranger_thucvat_10_beam_cannon": {
    "frame": {
     "x": 614,
     "y": 70,
@@ -2000,67 +2160,7 @@
     "h": 64
    }
   },
-  "kit_ranger_thucvat_30_crossbow": {
-   "frame": {
-    "x": 610,
-    "y": 339,
-    "w": 63,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 2,
-    "w": 63,
-    "h": 60
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_thucvat_30_gun": {
-   "frame": {
-    "x": 2,
-    "y": 206,
-    "w": 63,
-    "h": 63
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 1,
-    "w": 63,
-    "h": 63
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_thucvat_40": {
-   "frame": {
-    "x": 938,
-    "y": 206,
-    "w": 62,
-    "h": 62
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 2,
-    "w": 62,
-    "h": 62
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_thucvat_40_beam_cannon": {
+  "kit_ranger_thucvat_10_beam_cannon_v1": {
    "frame": {
     "x": 682,
     "y": 70,
@@ -2080,12 +2180,12 @@
     "h": 64
    }
   },
-  "kit_ranger_thucvat_40_crossbow": {
+  "kit_ranger_thucvat_10_crossbow": {
    "frame": {
-    "x": 69,
-    "y": 206,
+    "x": 679,
+    "y": 272,
     "w": 63,
-    "h": 63
+    "h": 60
    },
    "rotated": false,
    "trimmed": true,
@@ -2093,26 +2193,6 @@
     "x": 1,
     "y": 0,
     "w": 63,
-    "h": 63
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_thucvat_40_gun": {
-   "frame": {
-    "x": 677,
-    "y": 339,
-    "w": 63,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 4,
-    "w": 63,
     "h": 60
    },
    "sourceSize": {
@@ -2120,10 +2200,10 @@
     "h": 64
    }
   },
-  "kit_ranger_thucvat_50": {
+  "kit_ranger_thucvat_10_crossbow_v1": {
    "frame": {
     "x": 206,
-    "y": 339,
+    "y": 272,
     "w": 64,
     "h": 60
    },
@@ -2131,7 +2211,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 0,
-    "y": 4,
+    "y": 0,
     "w": 64,
     "h": 60
    },
@@ -2140,169 +2220,9 @@
     "h": 64
    }
   },
-  "kit_ranger_thucvat_50_beam_cannon": {
+  "kit_ranger_thucvat_10_gun": {
    "frame": {
-    "x": 448,
-    "y": 273,
-    "w": 64,
-    "h": 61
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 3,
-    "w": 64,
-    "h": 61
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_thucvat_50_crossbow": {
-   "frame": {
-    "x": 673,
-    "y": 206,
-    "w": 63,
-    "h": 62
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 2,
-    "w": 63,
-    "h": 62
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "kit_ranger_thucvat_50_gun": {
-   "frame": {
-    "x": 970,
-    "y": 467,
-    "w": 63,
-    "h": 50
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 14,
-    "w": 63,
-    "h": 50
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "leaf_arrow_1": {
-   "frame": {
-    "x": 778,
-    "y": 273,
-    "w": 61,
-    "h": 61
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 3,
-    "y": 0,
-    "w": 61,
-    "h": 61
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "leaf_arrow_1_v": {
-   "frame": {
-    "x": 136,
-    "y": 206,
-    "w": 63,
-    "h": 63
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 1,
-    "y": 0,
-    "w": 63,
-    "h": 63
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "leaf_arrow_intro": {
-   "frame": {
-    "x": 2,
-    "y": 273,
-    "w": 62,
-    "h": 62
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 2,
-    "w": 62,
-    "h": 62
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "light_dome_3": {
-   "frame": {
-    "x": 329,
-    "y": 467,
-    "w": 60,
-    "h": 58
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 2,
-    "y": 6,
-    "w": 60,
-    "h": 58
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "light_storm_3": {
-   "frame": {
-    "x": 260,
-    "y": 273,
-    "w": 60,
-    "h": 62
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 2,
-    "y": 2,
-    "w": 60,
-    "h": 62
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "star_rain_3": {
-   "frame": {
-    "x": 404,
+    "x": 69,
     "y": 138,
     "w": 63,
     "h": 64
@@ -2320,87 +2240,7 @@
     "h": 64
    }
   },
-  "star_shield_1": {
-   "frame": {
-    "x": 843,
-    "y": 273,
-    "w": 61,
-    "h": 61
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 3,
-    "w": 61,
-    "h": 61
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "star_shield_1_v": {
-   "frame": {
-    "x": 274,
-    "y": 339,
-    "w": 64,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 4,
-    "w": 64,
-    "h": 60
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "star_shield_intro": {
-   "frame": {
-    "x": 653,
-    "y": 467,
-    "w": 59,
-    "h": 56
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 2,
-    "y": 6,
-    "w": 59,
-    "h": 56
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "thunder_step_2": {
-   "frame": {
-    "x": 669,
-    "y": 138,
-    "w": 62,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 2,
-    "y": 0,
-    "w": 62,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   }
-  },
-  "thunder_step_2_v": {
+  "kit_ranger_thucvat_10_gun_v1": {
    "frame": {
     "x": 750,
     "y": 70,
@@ -2420,10 +2260,610 @@
     "h": 64
    }
   },
+  "kit_ranger_thucvat_20": {
+   "frame": {
+    "x": 842,
+    "y": 336,
+    "w": 60,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 6,
+    "w": 60,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon": {
+   "frame": {
+    "x": 274,
+    "y": 272,
+    "w": 64,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 4,
+    "w": 64,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_v1": {
+   "frame": {
+    "x": 534,
+    "y": 138,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow": {
+   "frame": {
+    "x": 136,
+    "y": 138,
+    "w": 63,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 0,
+    "w": 63,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_v1": {
+   "frame": {
+    "x": 818,
+    "y": 70,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_20_gun": {
+   "frame": {
+    "x": 647,
+    "y": 336,
+    "w": 63,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 6,
+    "w": 63,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_20_gun_v1": {
+   "frame": {
+    "x": 886,
+    "y": 70,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_30": {
+   "frame": {
+    "x": 258,
+    "y": 336,
+    "w": 60,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 4,
+    "w": 60,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_30_beam_cannon": {
+   "frame": {
+    "x": 954,
+    "y": 70,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_30_crossbow": {
+   "frame": {
+    "x": 746,
+    "y": 272,
+    "w": 63,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 2,
+    "w": 63,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_30_gun": {
+   "frame": {
+    "x": 992,
+    "y": 138,
+    "w": 63,
+    "h": 63
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 1,
+    "w": 63,
+    "h": 63
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_40": {
+   "frame": {
+    "x": 334,
+    "y": 206,
+    "w": 62,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 2,
+    "w": 62,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_40_beam_cannon": {
+   "frame": {
+    "x": 1022,
+    "y": 70,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_40_crossbow": {
+   "frame": {
+    "x": 1059,
+    "y": 138,
+    "w": 63,
+    "h": 63
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 0,
+    "w": 63,
+    "h": 63
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_40_gun": {
+   "frame": {
+    "x": 813,
+    "y": 272,
+    "w": 63,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 4,
+    "w": 63,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_50": {
+   "frame": {
+    "x": 342,
+    "y": 272,
+    "w": 64,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 4,
+    "w": 64,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_50_beam_cannon": {
+   "frame": {
+    "x": 846,
+    "y": 206,
+    "w": 64,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 3,
+    "w": 64,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_50_crossbow": {
+   "frame": {
+    "x": 69,
+    "y": 206,
+    "w": 63,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 2,
+    "w": 63,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "kit_ranger_thucvat_50_gun": {
+   "frame": {
+    "x": 1547,
+    "y": 336,
+    "w": 63,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 14,
+    "w": 63,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "leaf_arrow_1": {
+   "frame": {
+    "x": 1176,
+    "y": 206,
+    "w": 61,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 0,
+    "w": 61,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "leaf_arrow_1_v": {
+   "frame": {
+    "x": 1126,
+    "y": 138,
+    "w": 63,
+    "h": 63
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 0,
+    "w": 63,
+    "h": 63
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "leaf_arrow_intro": {
+   "frame": {
+    "x": 400,
+    "y": 206,
+    "w": 62,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 2,
+    "w": 62,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "light_dome_3": {
+   "frame": {
+    "x": 906,
+    "y": 336,
+    "w": 60,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 6,
+    "w": 60,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "light_storm_3": {
+   "frame": {
+    "x": 658,
+    "y": 206,
+    "w": 60,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 2,
+    "w": 60,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "star_rain_3": {
+   "frame": {
+    "x": 203,
+    "y": 138,
+    "w": 63,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 0,
+    "w": 63,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "star_shield_1": {
+   "frame": {
+    "x": 1241,
+    "y": 206,
+    "w": 61,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 3,
+    "w": 61,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "star_shield_1_v": {
+   "frame": {
+    "x": 410,
+    "y": 272,
+    "w": 64,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 4,
+    "w": 64,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "star_shield_intro": {
+   "frame": {
+    "x": 1230,
+    "y": 336,
+    "w": 59,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 6,
+    "w": 59,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "thunder_step_2": {
+   "frame": {
+    "x": 600,
+    "y": 138,
+    "w": 62,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 0,
+    "w": 62,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  "thunder_step_2_v": {
+   "frame": {
+    "x": 1090,
+    "y": 70,
+    "w": 64,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 64
+   }
+  },
   "vine_trap_2": {
    "frame": {
-    "x": 770,
-    "y": 403,
+    "x": 322,
+    "y": 336,
     "w": 60,
     "h": 60
    },
@@ -2442,8 +2882,8 @@
   },
   "vine_trap_2_v": {
    "frame": {
-    "x": 716,
-    "y": 467,
+    "x": 1293,
+    "y": 336,
     "w": 56,
     "h": 56
    },
@@ -2467,8 +2907,8 @@
   "image": "icons_skills.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1040,
-   "h": 527
+   "w": 1632,
+   "h": 398
   },
   "scale": "1"
  }

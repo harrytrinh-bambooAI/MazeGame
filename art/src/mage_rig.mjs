@@ -40,6 +40,8 @@ export const CLIPS = {
   idle_scepter: { fps: 12, loop: true, facings: ['down', 'side', 'up'], frames: 4 },
   run_scepter: { fps: 12, loop: true, facings: ['down', 'side', 'up'], frames: 8, events: { 0: 'step', 4: 'step' } },
   attack_scepter: { fps: 12, loop: false, facings: ['down', 'side', 'up'], frames: 8, events: { 4: 'release' } },
+  // Tung chiêu Quyền trượng (K-251227-180): giơ trượng 2 tay qua đầu, đầu trượng vẽ vòng phép (k1–3), phóng chỉ số 4.
+  skill_scepter: { fps: 12, loop: false, facings: ['down', 'side', 'up'], frames: 8, events: { 4: 'release' } },
   // Chung.
   hurt: { fps: 12, loop: false, facings: ['down', 'side', 'up'], frames: 2 },
   rescued: { fps: 12, loop: false, facings: ['down'], frames: 6 },
@@ -352,6 +354,78 @@ function sideScepterAttack() {
   const [ox, oy] = scepterHead(sc);
   list[4].fxFront = rays(ox + 4, oy, 14, 26, 8, 22, '#FFF6C8', 2.5) + star4(ox + 2, oy, 1.1);
   return list;
+}
+
+// ── Tung chiêu Quyền trượng (K-251227-180): khác attack_scepter (nạp trước ngực rồi chúc trượng phóng) —
+// giơ trượng 2 tay qua đầu, đầu trượng vẽ dần một vòng phép (vàng + tím, lục giác + mảnh rune), phóng từ tâm vòng.
+/** Vòng phép: p = phần đã vẽ (0..1), full = hiện lục giác/rune; sx = co ngang (hướng ngang nhìn nghiêng). */
+function magicCircle(cx, cy, r, p, a = 0, op = 1, sx = 1) {
+  const C = 2 * Math.PI * r;
+  const dash = p >= 1 ? '' : ` stroke-dasharray="${f1(C * p)} ${f1(C)}"`;
+  const hex = (rr, a0) => `M${[0, 1, 2, 3, 4, 5].map((i) => { const t = (a0 + i * 60) * RAD; return `${f1(Math.cos(t) * rr)} ${f1(Math.sin(t) * rr)}`; }).join(' L')} Z`;
+  const runes = [0, 1, 2, 3, 4, 5].map((i) => { const t = (i * 60 + 30) * RAD; return shard(Math.cos(t) * r * 0.86, Math.sin(t) * r * 0.86, 0.9); }).join('');
+  const inner = p >= 1
+    ? `<path d="${hex(r * 0.7, -90)}" fill="none" stroke="#B266FF" stroke-width="2.5"/><path d="${hex(r * 0.7, -60)}" fill="none" stroke="${GOLD}" stroke-width="1.5" opacity="0.8"/><circle r="${f1(r * 0.38)}" fill="none" stroke="#FFF6C8" stroke-width="2"/>${runes}`
+    : '';
+  return `<g transform="translate(${f1(cx)},${f1(cy)}) scale(${sx},1) rotate(${f1(a)})" opacity="${f1(op)}"><circle r="${f1(r)}" fill="#B266FF" fill-opacity="${p >= 1 ? 0.14 : 0.06}"/><circle r="${f1(r)}" fill="none" stroke="#B266FF" stroke-width="9" opacity="0.35"${dash} transform="rotate(-90)"/><circle r="${f1(r)}" fill="none" stroke="${GOLD}" stroke-width="3"${dash} transform="rotate(-90)"/><circle r="${f1(r * 0.82)}" fill="none" stroke="#B266FF" stroke-width="1.8"${dash} transform="rotate(-90)"/>${inner}</g>`;
+}
+/** Đặt trượng sao cho đầu trượng (cách tâm L) chạm điểm Ht, trượng chĩa từ điểm gốc O. */
+function aimScepter(Ht, O, L) {
+  const dx = Ht[0] - O[0], dy = Ht[1] - O[1], d = Math.hypot(dx, dy) || 1;
+  return { pos: [Ht[0] - (dx / d) * L, Ht[1] - (dy / d) * L], ang: (Math.atan2(dy, dx) * 180) / Math.PI };
+}
+function skillScepterFront(view) {
+  const up = view === 'up';
+  // Vòng phép vẽ to (R 40) quanh đầu; đầu trượng chạy vòng trong (RT 28) để tay còn với tới.
+  const CC = [0, -132], R = 40, RT = 28;
+  const L = 29.5 * SC_K;
+  const at = (deg) => [CC[0] + Math.cos(deg * RAD) * RT, CC[1] + Math.sin(deg * RAD) * RT];
+  const O = [0, -76];
+  const tip = (deg, o, extra = {}) => scp(o, { ...aimScepter(at(deg), O, L), front: up, ...extra });
+  const mc = (p, op = 1, a = 0) => magicCircle(CC[0], CC[1], R, p, a, op);
+  const spark = (deg) => (h) => sparks3(h[0], h[1], 10, deg) + star4(h[0], h[1], 0.6);
+  return [
+    scp({ bob: 1 }, { pos: up ? [20, -72] : [2, -70], ang: up ? -16 : -10, glow: [11, 0.65] }),
+    tip(160, { bob: 0, tilt: -2, core: [17, 0.85], fxBack: mc(0.12) }, { glow: [15, 0.85], fx: spark(0) }),
+    tip(250, { bob: -1, head: -2, core: [19, 0.9], fxBack: mc(0.45) }, { glow: [18, 0.95], fx: spark(40) }),
+    tip(345, { bob: -2, tilt: 2, head: -3, core: [20, 1], fxBack: mc(0.8) }, { glow: [21, 1], fx: spark(80) }),
+    scp({ bob: 2, head: -3, core: [20, 1], fxBack: mc(1, 1, 0), fxFront: rays(CC[0], CC[1], R * 0.45, R * 0.95, 10, 0) + orb(CC[0], CC[1], 1.3) + star4(CC[0], CC[1], 1.2) }, { pos: up ? [-2, -112] : [0, -112], ang: 0, glow: [24, 1], front: up }),
+    scp({ bob: 2, core: [18, 0.95], fxBack: mc(1, 0.6, 30) }, { pos: up ? [-2, -110] : [0, -110], ang: 0, glow: [16, 0.8], front: up }),
+    scp({ bob: 1, fxBack: mc(1, 0.25, 60) }, { pos: up ? [16, -86] : [2, -80], ang: up ? -24 : -14, glow: [12, 0.65] }),
+    scp({ bob: 0 }, { pos: up ? [20, -70] : [-2, -62], ang: up ? -14 : -8, glow: [10, 0.6] }),
+  ];
+}
+/** skill_scepter ngang: thế khung 1 "attack · quyền trượng"; vòng phép đứng trước mặt (nhìn nghiêng co ngang), tay giải IK. */
+function sideScepterSkill() {
+  const H0 = SIDE.attack_scepter[0];
+  const CC = [40, -112], R = 36, SX = 0.5;
+  const at = (deg) => [CC[0] + Math.cos(deg * RAD) * R * SX, CC[1] + Math.sin(deg * RAD) * R];
+  const O = [4, -84];
+  const mc = (p, op = 1, a = 0) => magicCircle(CC[0], CC[1], R, p, a, op, SX);
+  const pose1 = (Ht, o = {}, glowR = 14) => {
+    const g = cloneF(H0);
+    g.layers = stripFx(g.layers);
+    const { pos, ang } = aimScepter(Ht, O, 29.5);
+    const sc = getL(g.layers, 'scepter');
+    sc[2] = f1(pos[0]); sc[3] = f1(pos[1]); sc[4] = f1(ang);
+    solveArm(g.layers, 'n', add(pos, rot([5.5, 0], ang)), 1);
+    solveArm(g.layers, 'f', add(pos, rot([-7.5, 0], ang)), 1);
+    const [hx, hy] = scepterHead(sc);
+    for (const l of g.layers) if (l[0] === 'glow' && l[1] === 'staff') { l[2] = f1(hx); l[3] = f1(hy); l[4] = glowR; l[5] = 1; }
+    return Object.assign(g, o, { head: [hx, hy] });
+  };
+  const fr = [
+    pose1([30, -86], {}, 11),
+    pose1(at(160), { fxBack: mc(0.12) }, 15),
+    pose1(at(250), { fxBack: mc(0.45) }, 18),
+    pose1(at(345), { fxBack: mc(0.8) }, 21),
+    pose1(CC, { fxBack: mc(1), fxFront: rays(CC[0] + 6, CC[1], 12, 28, 10, 0) + orb(CC[0] + 10, CC[1], 1.3) + star4(CC[0] + 4, CC[1], 1.2) }, 24),
+    pose1(CC, { fxBack: mc(1, 0.6, 30) }, 16),
+    pose1([34, -94], { fxBack: mc(1, 0.25, 60) }, 12),
+    sideScepterIdle()[0],
+  ];
+  for (const g of fr.slice(1, 4)) g.fxFront = sparks3(g.head[0], g.head[1], 10, 30) + star4(g.head[0], g.head[1], 0.6);
+  return fr;
 }
 
 // ───────────────────────── Hướng xuống / lên ─────────────────────────
@@ -767,6 +841,7 @@ function generate(atlas) {
     frames[`idle_scepter_${v}`] = F(idleScepterFront(v), v, true);
     frames[`run_scepter_${v}`] = F(runScepterFront(v), v, true);
     frames[`attack_scepter_${v}`] = F(attackScepterFront(v), v, false);
+    frames[`skill_scepter_${v}`] = F(skillScepterFront(v), v, false);
   }
   frames.idle_side = SIDE.idle.map(sideFrame);
   frames.run_side = SIDE.run.map(sideFrame);
@@ -777,6 +852,7 @@ function generate(atlas) {
   frames.idle_scepter_side = sideScepterIdle().map(sideFrame);
   frames.run_scepter_side = sideScepterRun().map(sideFrame);
   frames.attack_scepter_side = sideScepterAttack().map(sideFrame);
+  frames.skill_scepter_side = sideScepterSkill().map(sideFrame);
   frames.rescued_down = F(rescuedDown(), 'down', false);
   frames.levelup_down = F(levelupDown(), 'down', false);
 
