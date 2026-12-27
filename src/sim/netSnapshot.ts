@@ -787,6 +787,7 @@ export function promoteMirror(mirror: NetMirror, frame: NetFrame, seats: readonl
     if (s.weapon) h.weapon = s.weapon;
     if (s.hasShield !== undefined) h.hasShield = s.hasShield;
     if (s.skills) h.skills = s.skills;
+    if (w.classKit && s.kit) h.applyKit(s.kit);
   });
   mirror.apply(frame, null, 0, frame.t);
   w.time = frame.t;

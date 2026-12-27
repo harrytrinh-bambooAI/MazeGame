@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Chơi chung dùng hệ chiêu mới: người chơi cấp 10 trở lên trong đội có đủ chiêu theo ô, chí mạng và hiệu ứng như khi chơi một mình, đồng đội thấy chiêu của nhau (Justin, K-251227-151, IN-61)
+
 ## [0.7.3] · 2026-12-27
 
 - Ô chiêu còn trống trên màn chơi ghi đúng cấp mở chiêu kế tiếp của hệ chiêu mới (Cấp 10, Cấp 20…), không còn "Cấp 40/50" cũ; chơi chung vẫn giữ nhãn cũ (Hank, K-251227-143, IN-61)
