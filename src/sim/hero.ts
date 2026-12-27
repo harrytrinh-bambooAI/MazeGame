@@ -43,6 +43,8 @@ export class Hero {
   /** Khiên Sao đang bật tới thời điểm này. */
   starShieldUntil = 0;
   starShieldArcDeg = 170;
+  /** Id clip hình khiên đang bật (atlas fx_skills; rỗng = hình cũ). Chỉ lớp hình đọc, không ảnh hưởng mô phỏng. */
+  starShieldFx = '';
   /** Khiên Sao gói I: sau khi đỡ đòn, bắn trả với hệ số này (0 = không). */
   starCounterMul = 0;
   starCounterRange = 7;

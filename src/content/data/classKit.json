@@ -148,7 +148,8 @@
     "frontArcDeg": 170,
     "counterMul": 1.6,
     "counterRangeTiles": 7,
-    "counterFx": "arrow_pierce"
+    "counterFx": "kit_guardian_kim_10_counter",
+    "fx": "kit_guardian_kim_10"
    },
    "desc": "Dựng khiên sao đỡ đòn phía trước, rồi bắn trả tia sao.",
    "descShort": "Đỡ đòn, bắn trả.",
@@ -169,7 +170,8 @@
    "behavior": "shield",
    "params": {
     "durationMs": 3000,
-    "frontArcDeg": 360
+    "frontArcDeg": 360,
+    "fx": "kit_guardian_tho_10"
    },
    "desc": "Giáp đá bao quanh mình, chặn mọi đòn trong chốc lát.",
    "descShort": "Mặc giáp đá.",
@@ -214,7 +216,8 @@
    "params": {
     "radius": 160,
     "stunMs": 1500,
-    "damageMul": 2.4
+    "damageMul": 2.4,
+    "fx": "kit_guardian_tho_20"
    },
    "desc": "Nện đất tại chỗ, quái xung quanh bị choáng.",
    "descShort": "Nện, quái choáng.",
@@ -259,7 +262,7 @@
     "aheadTiles": 2,
     "widthTiles": 3,
     "durationMs": 4000,
-    "fx": "anchor"
+    "fx": "rock"
    },
    "desc": "Dựng tường đá chặn đường quái 4 giây.",
    "descShort": "Dựng tường.",
@@ -281,7 +284,8 @@
    "params": {
     "radius": 192,
     "stunMs": 0,
-    "damageMul": 4.5
+    "damageMul": 4.5,
+    "fx": "kit_guardian_kim_40"
    },
    "desc": "Chém một nhát lớn quanh mình.",
    "descShort": "Chém lớn."
@@ -302,7 +306,8 @@
    "params": {
     "radius": 256,
     "stunMs": 2000,
-    "damageMul": 3.9
+    "damageMul": 3.9,
+    "fx": "kit_guardian_tho_40"
    },
    "desc": "Đất rung mạnh, quái bị choáng 2 giây.",
    "descShort": "Đất rung."
@@ -324,7 +329,8 @@
     "durationMs": 4000,
     "frontArcDeg": 360,
     "counterMul": 0,
-    "healTeamPct": 0.1
+    "healTeamPct": 0.1,
+    "fx": "kit_guardian_kim_50"
    },
    "desc": "Vòm sáng che mọi đòn quanh mình và hồi máu cả đội.",
    "descShort": "Che cả đội.",
@@ -349,7 +355,9 @@
     "counterMul": 0,
     "radius": 256,
     "stunMs": 0,
-    "damageMul": 4.2
+    "damageMul": 4.2,
+    "fx": "kit_guardian_tho_50",
+    "shieldFx": "kit_guardian_tho_50_shield"
    },
    "desc": "Núi đá che chở rồi nện mạnh quanh mình.",
    "descShort": "Núi che chở.",
@@ -399,7 +407,7 @@
     "projectileSpeed": 440,
     "rangeTiles": 7,
     "radius": 11,
-    "fx": "gun_bolt",
+    "fx": "kit_mage_bang_10",
     "stunMs": 300
    },
    "desc": "Bắn tia băng vào mục tiêu, làm quái khựng lại.",
@@ -529,7 +537,7 @@
     "radius": 118,
     "damageMul": 1.6,
     "aheadTiles": 3.5,
-    "fx": "piston"
+    "fx": "kit_mage_lua_30"
    },
    "desc": "Ba đợt lửa rơi xuống vùng trước mặt.",
    "descShort": "Mưa lửa."
@@ -575,7 +583,7 @@
     "radius": 192,
     "durationMs": 3000,
     "slowMul": 0.6,
-    "fx": "slam",
+    "fx": "kit_mage_set_30",
     "damageMul": 1.2,
     "stunMs": 1000
    },
@@ -601,7 +609,7 @@
     "radius": 118,
     "damageMul": 2.8,
     "aheadTiles": 3.5,
-    "fx": "light"
+    "fx": "kit_mage_lua_40"
    },
    "desc": "Ba đợt bão lửa giáng xuống vùng lớn.",
    "descShort": "Bão lửa.",
@@ -674,7 +682,7 @@
     "radius": 256,
     "damageMul": 9.1,
     "aheadTiles": 3.5,
-    "fx": "piston"
+    "fx": "kit_mage_lua_50"
    },
    "desc": "Núi lửa phun, một đòn rất lớn.",
    "descShort": "Núi lửa."
@@ -698,7 +706,7 @@
     "radius": 118,
     "damageMul": 2.5,
     "aheadTiles": 3.5,
-    "fx": "star"
+    "fx": "kit_mage_bang_50"
    },
    "desc": "Bốn đợt bão tuyết giáng xuống.",
    "descShort": "Bão tuyết.",
@@ -821,7 +829,7 @@
     "projectileSpeed": 720,
     "rangeTiles": 8,
     "radius": 10,
-    "fx": "arrow_pierce",
+    "fx": "kit_ranger_gio_20",
     "pierce": 99,
     "count": 3,
     "spreadDeg": 15
@@ -873,7 +881,7 @@
     "radius": 192,
     "durationMs": 3000,
     "slowMul": 0.4,
-    "fx": "telegraph",
+    "fx": "kit_ranger_gio_30",
     "damageMul": 1.8
    },
    "desc": "Lốc xoáy làm quái trong vùng đau và chậm.",
@@ -898,7 +906,7 @@
     "projectileSpeed": 560,
     "rangeTiles": 8,
     "radius": 12,
-    "fx": "arrow_pierce",
+    "fx": "kit_ranger_thucvat_40",
     "pierce": 0,
     "aoeRadius": 160,
     "aoeMul": 1.0
@@ -974,7 +982,7 @@
     "radius": 192,
     "damageMul": 2.8,
     "aheadTiles": 4,
-    "fx": "telegraph"
+    "fx": "kit_ranger_gio_50"
    },
    "desc": "Bão gió giáng bốn đợt xuống vùng lớn.",
    "descShort": "Bão gió."

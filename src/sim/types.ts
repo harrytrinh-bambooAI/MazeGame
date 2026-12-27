@@ -86,14 +86,14 @@ export type SimEvent =
   | { type: 'skillFail'; key: string; reason: 'mana' | 'cooldown' | 'locked'; seat?: number }
   | { type: 'shieldOn'; untilMs: number; seat?: number }
   /** Biến thể kỹ năng (Docs/product/PROPOSAL-SACH.md): tường tạm Khiên Neo / Tường Băng (đoạn x1,y1 → x2,y2). */
-  | { type: 'barrierOn'; id: number; x1: number; y1: number; x2: number; y2: number; ms: number; fx: 'anchor' | 'ice'; seat?: number }
+  | { type: 'barrierOn'; id: number; x1: number; y1: number; x2: number; y2: number; ms: number; fx: 'anchor' | 'ice' | 'rock'; seat?: number }
   /** Tường kỹ năng chặn một đạn / một đòn. */
   | { type: 'barrierBlock'; x: number; y: number; fx: string }
   /** Bẫy trói Dây Trói: đặt / mất (hit = đã trói được quái). */
   | { type: 'rootOn'; id: number; x: number; y: number; radius: number; ms: number; seat?: number }
   | { type: 'rootOff'; id: number; x: number; y: number; hit: boolean }
   /** Lửa Nảy nảy sang quái kế tiếp. */
-  | { type: 'skillBounce'; fromX: number; fromY: number; toX: number; toY: number; seat?: number }
+  | { type: 'skillBounce'; fromX: number; fromY: number; toX: number; toY: number; fx?: string; seat?: number }
   /** Quái bị choáng/trói (Sấm Rền, Dây Trói, Ấn Choáng). */
   | { type: 'enemyStunned'; uid: number; x: number; y: number; ms: number }
   /** Ấn Hồi: hồi máu khi đòn kỹ năng trúng. */

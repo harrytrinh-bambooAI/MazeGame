@@ -200,16 +200,16 @@ export class FxView {
 
   private shots = new Map<number, Phaser.GameObjects.Sprite>();
 
-  /** Đạn của anh hùng: tìm clip fx trong fx_ranged / fx_magic. */
+  /** Đạn của anh hùng: tìm clip fx trong fx_ranged / fx_magic / fx_skills (clip chiêu riêng, IN-41a). */
   syncHeroShots(list: readonly HeroShot[], alpha: number) {
     const alive = new Set<number>();
     for (const p of list) {
       alive.add(p.id);
       let s = this.shots.get(p.id);
       if (!s) {
-        const atlas = ['fx_ranged', 'fx_magic'].find((a) => this.scene.anims.exists(`${a}.${p.fx}.side`));
+        const atlas = ['fx_ranged', 'fx_magic', 'fx_skills'].find((a) => this.scene.anims.exists(`${a}.${p.fx}.side`));
         s = atlas
-          ? this.scene.add.sprite(0, 0, atlas).play(`${atlas}.${p.fx}.side`).setScale(1 / RES)
+          ? this.scene.add.sprite(0, 0, this.clipTexture(`${atlas}.${p.fx}.side`)).play(`${atlas}.${p.fx}.side`).setScale(1 / RES)
           : this.scene.add.sprite(0, 0, 'ph_dot').setTint(0xffd23f).setScale(0.8 / RES);
         this.shots.set(p.id, s);
       }
@@ -292,6 +292,15 @@ export class FxView {
   /** Vùng kỹ năng (sự kiện zoneOn): clip theo fx (dash/vine/ice) + vòng màu mờ dần làm hình thay/viền vùng. */
   skillZone(ev: { x: number; y: number; radius: number; ms: number; fx: string }) {
     const CLIP: Record<string, string> = { dash: 'thunder_step_2', vine: 'vine_trap_2', ice: 'ice_ring_2' };
+    // Chiêu có clip riêng (IN-41a): fx = id clip. Vùng giữ (ms dài) giữ khung cuối; sóng nện (ms 400) phát một lần.
+    if (!CLIP[ev.fx] && ev.fx.startsWith('kit_') && this.skillClip(ev.fx, ev.x, ev.y, { radius: ev.radius, holdMs: ev.ms > 1000 ? ev.ms : 0 })) {
+      if (ev.ms > 1000) {
+        const g = this.scene.add.graphics().setDepth(DEPTH.floorObjects + 1);
+        g.fillStyle(0xffe28a, 0.1).fillCircle(ev.x, ev.y, ev.radius);
+        this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, ev.ms - 300), duration: 300, onComplete: () => g.destroy() });
+      }
+      return this.burst(ev.x, ev.y, 0xffd23f, 10);
+    }
     const clip = CLIP[ev.fx];
     const hasClip = !!clip && this.skillClip(clip, ev.x, ev.y, { radius: ev.fx === 'dash' ? 56 : ev.radius, holdMs: ev.fx === 'dash' ? 0 : ev.ms });
     const col = ev.fx === 'ice' ? 0x7fe9ff : ev.fx === 'vine' ? 0x9bff3c : ev.fx === 'dash' || ev.fx === 'slam' ? 0xffd23f : 0xffe28a;
@@ -324,16 +333,16 @@ export class FxView {
    * Khiên Neo (star_shield_1_v) / Tường Băng (ice_ring_2_v): rải các trụ (khung đứng, chân ở neo 112) dọc đoạn tường,
    * mỗi trụ sắp theo y như actor; vạch năng lượng mờ nối hai đầu ở độ cao thân. Chưa có art → dải màu như cũ.
    */
-  skillBarrier(ev: { x1: number; y1: number; x2: number; y2: number; ms: number; fx: 'anchor' | 'ice' }) {
-    const col = ev.fx === 'ice' ? 0x7fe9ff : 0xffd23f;
-    const key = `fx_skills.${ev.fx === 'ice' ? 'ice_ring_2_v' : 'star_shield_1_v'}.side`;
+  skillBarrier(ev: { x1: number; y1: number; x2: number; y2: number; ms: number; fx: 'anchor' | 'ice' | 'rock' }) {
+    const col = ev.fx === 'ice' ? 0x7fe9ff : ev.fx === 'rock' ? 0xd9a86c : 0xffd23f;
+    const key = `fx_skills.${ev.fx === 'ice' ? 'ice_ring_2_v' : ev.fx === 'rock' ? 'kit_guardian_tho_30' : 'star_shield_1_v'}.side`;
     const fade = (t: Phaser.GameObjects.GameObject) =>
       this.scene.tweens.add({ targets: t, alpha: 0, delay: Math.max(0, ev.ms - 300), duration: 300, onComplete: () => t.destroy() });
     if (this.scene.anims.exists(key)) {
       const len = Math.hypot(ev.x2 - ev.x1, ev.y2 - ev.y1);
-      const pitch = ev.fx === 'ice' ? 40 : 34; // bề rộng trụ trong khung ≈ 52 (băng) / 36 (khiên)
+      const pitch = ev.fx === 'ice' || ev.fx === 'rock' ? 40 : 34; // bề rộng trụ trong khung ≈ 52 (băng) / 36 (khiên)
       const n = Math.max(2, Math.round(len / pitch) + 1);
-      const k = Math.min(1.25, Math.max(0.8, (len / (n - 1) + 6) / (ev.fx === 'ice' ? 44 : 36)));
+      const k = Math.min(1.25, Math.max(0.8, (len / (n - 1) + 6) / (ev.fx === 'ice' || ev.fx === 'rock' ? 44 : 36)));
       for (let i = 0; i < n; i++) {
         const t = i / (n - 1);
         const x = ev.x1 + (ev.x2 - ev.x1) * t;
@@ -390,8 +399,10 @@ export class FxView {
   }
 
   /** Lửa Nảy: vệt lửa hình cung (fireball_1_v, dải kéo giãn) từ quái vừa trúng sang quái kế tiếp. */
-  bounceTrail(ev: { fromX: number; fromY: number; toX: number; toY: number }) {
-    const key = 'fx_skills.fireball_1_v.side';
+  bounceTrail(ev: { fromX: number; fromY: number; toX: number; toY: number; fx?: string }) {
+    // Sét Chuỗi (đạn light_orb_big) có dải nảy riêng; chiêu nảy khác (Lửa Nảy) giữ vệt lửa cũ.
+    const own = ev.fx === 'light_orb_big' ? 'fx_skills.kit_mage_set_20.side' : '';
+    const key = own && this.scene.anims.exists(own) ? own : 'fx_skills.fireball_1_v.side';
     if (this.scene.anims.exists(key)) {
       const len = Math.hypot(ev.toX - ev.fromX, ev.toY - ev.fromY);
       const ang = Math.atan2(ev.toY - ev.fromY, ev.toX - ev.fromX);
@@ -417,7 +428,7 @@ export class FxView {
   skillStrike(ev: { x: number; y: number; radius: number; fx: string }): number {
     const col = ({ star: 0xffd23f, rockfall: 0x8c97ad, geyser: 0x8a6a40, piston: 0xff7a1a, sunbeam: 0xffb627 } as Record<string, number>)[ev.fx] ?? 0xfff2a8;
     const CLIP: Record<string, string> = { star: 'star_rain_3', light: 'light_storm_3' };
-    const clip = CLIP[ev.fx];
+    const clip = CLIP[ev.fx] ?? (ev.fx.startsWith('kit_') ? ev.fx : undefined); // kit_*: clip riêng theo id chiêu (IN-41a)
     if (clip && this.skillClip(clip, ev.x, ev.y, { radius: ev.radius })) {
       this.burst(ev.x, ev.y, col, 10);
       return col;

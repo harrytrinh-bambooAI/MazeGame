@@ -24,8 +24,8 @@ function barrierFx(skill: SkillDef): string | undefined {
 }
 
 describe('hình tường dựng bởi ice_wall', () => {
-  it('Tường Đá (kit_guardian_tho_30): fx anchor (khiên), không phải băng', () => {
-    expect(barrierFx(content.classKit.skills.find((s) => s.id === 'kit_guardian_tho_30') as unknown as SkillDef)).toBe('anchor');
+  it('Tường Đá (kit_guardian_tho_30): fx rock (hình đá riêng, IN-41a), không phải băng', () => {
+    expect(barrierFx(content.classKit.skills.find((s) => s.id === 'kit_guardian_tho_30') as unknown as SkillDef)).toBe('rock');
   });
   it('Tường Băng cũ (ice_wall không tham số fx): vẫn ice', () => {
     const old = [...content.skills.values()].find((s) => s.behavior === 'ice_wall')!;

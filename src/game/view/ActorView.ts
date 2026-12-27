@@ -108,6 +108,7 @@ export class HeroView extends BaseView {
   private lastAttackAt = -1;
   private lastCastAt = -1;
   private shieldFx: Phaser.GameObjects.Sprite | null = null;
+  private shieldKey = '';
   /** US-M4X-27-2: VFX bộ chồng lớp (viền / vòng chân / hào quang), null = không bộ nào đạt 2 món. */
   private aura: SetAura | null = null;
   private auraGfx: Phaser.GameObjects.Graphics | null = null;
@@ -237,7 +238,19 @@ export class HeroView extends BaseView {
       this.shieldFx?.setVisible(false);
       return;
     }
+    // Chiêu có clip khiên riêng (fx_skills, IN-41a): dựng lại khi đổi chiêu; vắng clip → lục giác cũ.
+    const own = h.starShieldFx ? `fx_skills.${h.starShieldFx}.side` : '';
+    const ownOk = !!own && this.scene.anims.exists(own);
+    if (this.shieldFx && this.shieldKey !== (ownOk ? own : '')) {
+      this.shieldFx.destroy();
+      this.shieldFx = null;
+    }
+    if (ownOk && !this.shieldFx) {
+      this.shieldKey = own;
+      this.shieldFx = this.scene.add.sprite(0, 0, this.scene.anims.get(own).frames[0]!.textureKey).play(own).setScale(1 / RES);
+    }
     if (!this.shieldFx) {
+      this.shieldKey = '';
       const key = 'fx_magic.star_shield.side';
       this.shieldFx = this.scene.anims.exists(key)
         ? this.scene.add.sprite(0, 0, 'fx_magic').play(key)
@@ -245,8 +258,16 @@ export class HeroView extends BaseView {
       if (this.scene.anims.exists(key)) this.shieldFx.setScale(1 / RES);
     }
     const fx = this.shieldFx.setVisible(true);
-    fx.setPosition(this.sprite.x + h.facing.x * 26, this.sprite.y - 28 + h.facing.y * 18);
-    fx.setRotation(Math.atan2(h.facing.y, h.facing.x));
+    if (this.shieldKey) {
+      // Khung clip khiên: tâm quay ở (64,64), neo atlas (64,112) thấp hơn 48 → bù theo góc. Khiên trước mặt (tâm lệch +32) xoay theo hướng nhìn; khiên 360° đứng yên quanh bé.
+      const front = this.shieldKey === 'fx_skills.kit_guardian_kim_10.side'; // chỉ Khiên Sao là khiên trước mặt
+      const rot = front ? Math.atan2(h.facing.y, h.facing.x) : 0;
+      fx.setPosition(this.sprite.x - 48 * Math.sin(rot), this.sprite.y - 28 + 48 * Math.cos(rot));
+      fx.setRotation(rot);
+    } else {
+      fx.setPosition(this.sprite.x + h.facing.x * 26, this.sprite.y - 28 + h.facing.y * 18);
+      fx.setRotation(Math.atan2(h.facing.y, h.facing.x));
+    }
     fx.setDepth(this.sprite.depth + (h.facing.y > 0.3 ? 1 : -1));
     fx.setAlpha(h.starShieldUntil - now < 400 ? 0.4 + 0.4 * Math.sin(now / 40) : 0.9);
   }

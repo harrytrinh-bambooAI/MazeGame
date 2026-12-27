@@ -730,6 +730,8 @@ export class MazeScene extends Phaser.Scene {
         if (mine) app.coach.signal('attack');
         break;
       case 'heroShotGone':
+        // Chiêu có clip "trúng" riêng (<fx>_hit trong fx_skills, IN-41a): nổ vùng phóng theo bán kính nổ; không có → hiệu ứng cũ.
+        if (fx.skillClip(`${ev.fx}_hit`, ev.x, ev.aoe > 0 ? ev.y : ev.y - 20, { radius: ev.aoe > 0 ? ev.aoe : undefined })) break;
         fx.oneShot(ev.aoe > 0 ? 'fire_burst' : ev.fx.startsWith('light') || ev.fx.startsWith('fire') ? 'hit_magic' : 'hit_ranger', ev.x, ev.y, ev.aoe > 0 ? 1.2 : 0.8);
         break;
       case 'skillCast':

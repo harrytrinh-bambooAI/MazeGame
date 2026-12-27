@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Chiêu riêng dùng hình mới thay hình mượn: Mưa Lửa, Núi Lửa, Bão Lửa, Lốc Xoáy, Bão Gió, Bão Tuyết, Khiên Sao (cả tia trả đòn), Giáp Đá, Hộ Thần, Núi Chắn, Nện Đất, Chém Kim, Động Đất, Tường Đá, Tia Băng (cả lúc trúng), Sét Chuỗi, Lưới Điện, Hạt Nổ (cả vụ nổ), Tên Chẻ Ba (Charlie, K-251227-145, IN-41a)
 - ✨ Hiệu ứng chiêu riêng lô 1: vẽ mới 23 clip cho 19 chiêu (Mưa Lửa, Núi Lửa, Lốc Xoáy, Bão Gió, Khiên Sao, Giáp Đá, Nện Đất, Tường Đá, Chém Kim, Động Đất, Hộ Thần Ánh Sáng, Núi Chắn, Tia Băng, Sét Chuỗi, Lưới Điện, Bão Lửa, Bão Tuyết, Hạt Nổ, Tên Chẻ Ba) thay cho hiệu ứng mượn; chuẩn màu 7 hệ ở Docs/design/SKILL-VFX.md; chờ Dev nối vào trận (Dom, IN-41a).
 - 📖 Nâng bậc chiêu rõ hơn: hiện số trang sách có/cần (xanh đủ, đỏ thiếu), so chiêu bậc này với bậc kế (hồi chiêu, sát thương…), cách kiếm trang và bậc tối đa ⭐3;
 - 🗺️ Bấm khung nhiệm vụ: mở bản đồ màn đang chơi (tên màn, x/y, chấm bé + lối thoát) kèm các cửa 🚪 sang bản đồ đã mở — chọn cửa rồi bấm ▶ Đi để đổi màn nhanh; thắng màn cốt truyện thì ▶ Chơi tiếp vào thẳng màn cốt truyện kế (chưa đủ cấp hoặc tới boss thì về Hành trình) (Hank, IN-40).

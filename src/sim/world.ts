@@ -118,7 +118,7 @@ export interface Barrier {
   b: Vec;
   until: number;
   /** 'spike' = hàng gai Golem Thạch Anh Tím (sim/enemies/mine.ts, US-M4MINE-12): tường tạm của quái, không phát barrierOn. */
-  fx: 'anchor' | 'ice' | 'spike';
+  fx: 'anchor' | 'ice' | 'rock' | 'spike';
   /** Chỗ của người dựng. Khiên Neo che MỌI anh hùng trong đội (khiên đồng đội), không riêng chủ. */
   ownerSeat: number;
   /** Chặn quái đi qua (anh hùng vẫn đi xuyên). */
@@ -1006,7 +1006,7 @@ export class World {
     };
     this.heroShots.push(shot);
     this.emit({ type: 'heroShot', id: shot.id, fx: shot.fx, seat: p.ownerSeat });
-    this.emit({ type: 'skillBounce', fromX: at.x, fromY: at.y, toX: best.pos.x, toY: best.pos.y, seat: p.ownerSeat });
+    this.emit({ type: 'skillBounce', fromX: at.x, fromY: at.y, toX: best.pos.x, toY: best.pos.y, fx: p.fx, seat: p.ownerSeat });
   }
 
   private updateHeroShots(dt: number) {

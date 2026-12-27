@@ -151,7 +151,7 @@ describe('classKit: hiệu ứng hình của 20 chiêu kitOnly đúng nhóm hệ
   // Hiệu ứng ĐÃ CÓ SẴN (atlas fx_ranged/fx_magic/fx_skills hoặc vòng vẽ tay của FxView) theo hệ. Thiếu art đúng hệ (gió, đá, băng-mưa) → hình trung tính, không mượn hình hệ khác.
   const OK: Record<string, string[]> = {
     kim: ['anchor'],
-    tho: ['anchor'],
+    tho: ['anchor', 'rock'],
     lua: ['fire_bolt', 'fire_burst', 'piston', 'sunbeam'],
     bang: ['gun_bolt', 'ice', 'star'],
     set: ['light_orb_big', 'light', 'slam', 'dash'],
@@ -163,13 +163,14 @@ describe('classKit: hiệu ứng hình của 20 chiêu kitOnly đúng nhóm hệ
     for (const s of kitOnly) {
       const fx = (s.params as Record<string, unknown>)['fx'];
       if (fx === undefined) continue;
+      if (fx === s.id) continue; // clip riêng theo id chiêu (fx_skills, IN-41a)
       expect(OK[s.line], `${s.id} dòng ${s.line}`).toContain(fx);
       if (s.line !== 'lua') expect(fx, s.id).not.toBe('fire_bolt');
     }
   });
   it('Sét không dùng hình lửa/băng; Thổ (Tường Đá) không dùng hình băng', () => {
     for (const s of kitOnly.filter((x) => x.line === 'set')) expect(['fire_bolt', 'ice', 'vine']).not.toContain((s.params as Record<string, unknown>)['fx']);
-    expect((kitOnly.find((x) => x.id === 'kit_guardian_tho_30')!.params as Record<string, unknown>)['fx']).toBe('anchor');
+    expect((kitOnly.find((x) => x.id === 'kit_guardian_tho_30')!.params as Record<string, unknown>)['fx']).toBe('rock'); // hình đá riêng (IN-41a), không phải băng
   });
   it('mở mốc: lên cấp 10/20/30/40/50 thì chiêu mốc đó của MỌI dòng nghề mở cùng lúc (kho + túi chiêu)', () => {
     for (const classId of CLASSES) {

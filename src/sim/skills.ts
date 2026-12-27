@@ -40,6 +40,7 @@ registerSkill('shield', {
   release(w, s, h) {
     h.starShieldUntil = w.time + num(s, 'durationMs', 2000);
     h.starShieldArcDeg = num(s, 'frontArcDeg', 170);
+    h.starShieldFx = String(s.params['shieldFx'] ?? s.params['fx'] ?? '');
     h.starCounterMul = num(s, 'counterMul', 0);
     h.starCounterRange = num(s, 'counterRangeTiles', 7);
     h.starCounterFx = String(s.params['counterFx'] ?? 'arrow_pierce');
@@ -122,7 +123,7 @@ registerSkill('anchor_shield', {
  */
 registerSkill('ice_wall', {
   release(w, s, h) {
-    const bar = w.addBarrier({ ahead: num(s, 'aheadTiles', 2) * TILE, width: num(s, 'widthTiles', 3) * TILE, ms: num(s, 'durationMs', 4000), fx: s.params['fx'] === 'anchor' ? 'anchor' : 'ice', blocksMove: true, blocksHits: false }, h); // fx 'anchor' = hình khiên (Tường Đá chiêu mốc); vắng = băng như cũ
+    const bar = w.addBarrier({ ahead: num(s, 'aheadTiles', 2) * TILE, width: num(s, 'widthTiles', 3) * TILE, ms: num(s, 'durationMs', 4000), fx: s.params['fx'] === 'anchor' ? 'anchor' : s.params['fx'] === 'rock' ? 'rock' : 'ice', blocksMove: true, blocksHits: false }, h); // fx 'anchor' = hình khiên (Tường Đá chiêu mốc); vắng = băng như cũ
     // Tường Băng (chiêu mốc): đòn một lần lên quái đứng trên tường lúc dựng; vắng damageMul = không (Tường Đá, đường cũ).
     const dmg = Math.round(h.atk * num(s, 'damageMul', 0));
     if (dmg <= 0) return;
@@ -158,7 +159,7 @@ registerSkill('slam', {
       if (got > 0) w.skillHeal(healPct, h);
       w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
     }
-    w.emit({ type: 'zoneOn', x: h.pos.x, y: h.pos.y, radius: r, ms: 400, fx: 'slam' });
+    w.emit({ type: 'zoneOn', x: h.pos.x, y: h.pos.y, radius: r, ms: 400, fx: String(s.params['fx'] ?? 'slam') });
   },
 });
 
