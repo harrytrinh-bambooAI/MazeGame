@@ -3204,3 +3204,33 @@ body.touch-on .toasts {
     padding-left: calc(max(8px, var(--sa-l, 0px)) + 58px);
   }
 }
+
+/* --- Cài đặt → Tay cầm (IN-47) --- */
+.pad-test { display: flex; flex-direction: column; gap: 4px; }
+.pad-status { min-height: 44px; display: flex; align-items: center; padding: 4px 10px; border-radius: 10px; background: #14122b; border: 2px solid var(--line); font-weight: 700; }
+.pad-status[data-ok='1'] { border-color: #4cd37b; color: #8dffb4; }
+.pad-body { display: flex; gap: 12px; align-items: center; }
+.pad-svg { flex: 1 1 auto; min-width: 0; max-width: 300px; height: auto; max-height: 150px; }
+.pad-svg .pad-b { fill: #1d1a3d; stroke: #6c67b3; stroke-width: 2; }
+.pad-svg .pad-b.on { fill: #ffd84a; stroke: #fff; }
+.pad-svg .pad-dot { fill: #8ad0ff; }
+.pad-svg .pad-t { fill: #fff; font-size: 10px; text-anchor: middle; pointer-events: none; }
+.pad-map { border-collapse: collapse; font-size: 0.85em; flex: none; }
+.pad-map th { text-align: left; padding: 1px 8px 1px 0; white-space: nowrap; }
+.pad-map tr.on { color: #ffd84a; font-weight: 700; }
+@media (max-height: 460px) and (orientation: landscape) {
+  .settings-pane.pad { display: block; }
+  .pad-test.phone .pad-svg { max-height: 118px; }
+  .pad-test.phone .pad-status { min-height: 32px; padding: 2px 10px; }
+  .pad-test.phone .pad-map { font-size: 0.72em; }
+  .pad-test.phone .pad-map tbody { display: grid; grid-template-columns: auto auto; column-gap: 12px; }
+  .pad-test.phone .pad-map tr { display: contents; }
+  .pad-test.phone .pad-map th, .pad-test.phone .pad-map td { line-height: 1.2; }
+}
+
+/* Tay cầm điều hướng menu (IN-48): ô đang chọn luôn có viền sáng */
+html[data-pad-nav] [data-nav]:focus {
+  outline: 4px solid #ffd84a;
+  outline-offset: 2px;
+  box-shadow: 0 0 14px 2px #ffd84a99;
+}

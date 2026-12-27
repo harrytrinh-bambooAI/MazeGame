@@ -53,3 +53,27 @@ describe('hướng menu', () => {
     expect(navDir(-0.1, -0.8)).toBe('up');
   });
 });
+
+describe('IN-48: đủ nút cho mọi thao tác', () => {
+  it('L2=Bình máu, R2=Bản đồ, R1=Tương tác, L1=Đèn, Share=Balo, Options=Tạm dừng; không nút nào trùng chỉ số', () => {
+    expect(GAME_ACT.l2).toBe('potion');
+    expect(GAME_ACT.r2).toBe('map');
+    expect(GAME_ACT.r1).toBe('interact');
+    expect(GAME_ACT.l1).toBe('lantern');
+    expect(GAME_ACT.share).toBe('bag');
+    expect(GAME_ACT.options).toBe('pause');
+    expect(new Set(Object.values(BTN_INDEX)).size).toBe(Object.keys(BTN_INDEX).length);
+  });
+});
+
+import { hintText } from './controlHint';
+describe('IN-49 hintText', () => {
+  it('bàn phím giữ nguyên; tay cầm không còn chữ E/J, có R1/✕; cảm ứng bỏ "phím"', () => {
+    const s = 'Nhấn E để mở rương. Kỹ năng K. Đi bằng W A S D hoặc phím mũi tên. Nhấn J để đánh, GIỮ nút E (hoặc phím E).';
+    expect(hintText(s, 'keyboard')).toBe(s);
+    const p = hintText(s, 'pad');
+    expect(p).toBe('Nhấn R1 để mở rương. Kỹ năng ○. Đi bằng cần trái hoặc D-pad. Nhấn ✕ để đánh, GIỮ R1.');
+    expect(hintText('Nhấn E · gạt cần, phím M', 'touch')).toBe('Chạm nút E · gạt cần, nút M');
+    expect(hintText('Mở balo: Tab; Kỹ năng mới: phím K', 'pad')).toBe('Mở balo: Share; Kỹ năng mới: ○');
+  });
+});

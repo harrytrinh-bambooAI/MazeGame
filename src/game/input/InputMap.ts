@@ -19,6 +19,7 @@ export class InputMap {
   onBag: (() => void) | null = null;
   onPotion: (() => void) | null = null;
   onLantern: (() => void) | null = null;
+  onMap: (() => void) | null = null;
 
   /** Giữ phím đánh = đánh lặp (cài đặt). */
   holdToAttack = true;
@@ -34,6 +35,8 @@ export class InputMap {
       else if (a === 'pause') this.onPause?.();
       else if (a === 'bag') this.onBag?.();
       else if (a === 'lantern') this.onLantern?.();
+      else if (a === 'potion') this.onPotion?.();
+      else if (a === 'map') this.onMap?.();
     });
     scene.events.once('shutdown', offPad);
     scene.events.once('destroy', offPad);

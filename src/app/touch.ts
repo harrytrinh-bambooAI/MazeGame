@@ -28,6 +28,11 @@ export function padActive(): boolean {
   return padOn;
 }
 
+/** Chế độ điều khiển đang dùng (IN-49): tay cầm > cảm ứng > bàn phím. */
+export function controlMode(setting: TouchSetting | undefined): 'keyboard' | 'touch' | 'pad' {
+  return padOn ? 'pad' : touchActive(setting) ? 'touch' : 'keyboard';
+}
+
 export function touchActive(setting: TouchSetting | undefined): boolean {
   if (padOn) return false;
   if (setting === 'on') return true;

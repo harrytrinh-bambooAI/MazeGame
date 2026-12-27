@@ -49,7 +49,7 @@ async function main() {
     const st = app.store.get();
     return { screen: st.screen, charId: st.charId ?? null };
   });
-  startGamepad(); // tay cầm PS (PAD-01)
+  startGamepad(() => app.store.get().settings.padMode !== false); // tay cầm PS (PAD-01) + công tắc IN-47
   installViewport();
   installSafeArea(); // vùng an toàn: ?sa=t,r,b,l / window.__mcaSafeArea (thử nghiệm), nghe xoay 180°
   installAppShell(app);

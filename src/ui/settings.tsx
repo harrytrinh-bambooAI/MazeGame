@@ -8,6 +8,7 @@ import type { ComponentChildren } from 'preact';
 import { Icon } from './icons';
 import type { App } from '@/app/App';
 import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
+import { PadTest } from './padTest';
 import { CheatSettings } from './cheats';
 import { ConfigPanelButton } from './configPanel';
 import { ErrorLogPanel } from './errorPanel';
@@ -51,7 +52,7 @@ export function SettingsScreen({ app }: { app: App }) {
     return () => window.removeEventListener('keydown', onKey, { capture: true });
   }, [rebinding]);
   const phone = usePhoneLand();
-  const [tab, setTab] = useState<'sound' | 'touch' | 'display' | 'keys' | 'adv'>('sound');
+  const [tab, setTab] = useState<'sound' | 'touch' | 'pad' | 'display' | 'keys' | 'adv'>('sound');
   // Điện thoại ngang: nhãn có biểu tượng, bỏ chú thích dài.
   const L = (ic: string, t: string) => (phone ? `${ic} ${t}` : t);
   const slider = (label: string, value: number, set: (v: number) => void, min = 0, max = 1, step = 0.1, testid?: string) => (
@@ -173,6 +174,7 @@ export function SettingsScreen({ app }: { app: App }) {
     const TABS = [
       ['sound', <Icon atlas="icons_ui" frame="sound_on" size={22} />, 'Âm thanh'],
       ['touch', '📱', 'Cảm ứng'],
+      ['pad', '🎮', 'Tay cầm'],
       ['display', '👁', 'Hiển thị'],
       ['keys', '⌨️', 'Phím'],
       ['adv', '🛠', 'Phụ huynh'],
@@ -205,6 +207,7 @@ export function SettingsScreen({ app }: { app: App }) {
                 {holdRow}
               </>
             )}
+            {tab === 'pad' && <PadTest app={app} phone />}
             {tab === 'display' && (
               <>
                 {textRows}
@@ -239,6 +242,8 @@ export function SettingsScreen({ app }: { app: App }) {
           <section>
             <h3>Phím</h3>
             {keys}
+            <h3>🎮 Tay cầm</h3>
+            <PadTest app={app} phone={false} />
           </section>
         </div>
         <IdRow app={app} />

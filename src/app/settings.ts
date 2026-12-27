@@ -32,6 +32,8 @@ export interface Settings {
   cheats: boolean;
   /** Nút cảm ứng ảo trong mê cung: tự nhận diện / luôn bật / tắt. */
   touchControls: 'auto' | 'on' | 'off';
+  /** "🎮 Chế độ tay cầm" (IN-47): bật = dùng tay cầm khi cắm (ẩn nút cảm ứng); tắt = bỏ qua tay cầm, về cảm ứng/bàn phím. Mặc định BẬT; save cũ → bật. */
+  padMode: boolean;
   /** Cỡ nút cảm ứng (D4): Nhỏ/Vừa/Lớn — luôn ≥ 52px. */
   touchSize: 'S' | 'M' | 'L';
   /** Độ đậm lớp nút cảm ứng 0,35..1. */
@@ -73,6 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   readAloud: false,
   cheats: false,
   touchControls: 'auto',
+  padMode: true,
   touchSize: 'M',
   touchOpacity: 0.85,
   touchLefty: false,
@@ -94,6 +97,7 @@ export function parseSettings(raw: unknown): Settings {
   if (typeof m.internetPlay !== 'boolean') m.internetPlay = DEFAULT_SETTINGS.internetPlay;
   if (typeof m.tradeOn !== 'boolean') m.tradeOn = DEFAULT_SETTINGS.tradeOn;
   if (typeof m.autoEquip !== 'boolean') m.autoEquip = DEFAULT_SETTINGS.autoEquip;
+  if (typeof m.padMode !== 'boolean') m.padMode = DEFAULT_SETTINGS.padMode;
   if (typeof m.bgmOn !== 'boolean') m.bgmOn = true;
   if (typeof m.sfxOn !== 'boolean') m.sfxOn = true;
   if (typeof m.voiceNudge !== 'boolean') m.voiceNudge = DEFAULT_SETTINGS.voiceNudge;

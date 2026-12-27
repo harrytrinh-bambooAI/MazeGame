@@ -18,6 +18,7 @@ import { goalIcons, questChips, questSummary } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { questBoard } from '@/app/questBoardApi';
 import { touchActive, onTouchDetected, padActive } from '@/app/touch';
+import { hintText } from '@/domain/input/controlHint';
 import { PAD_LABEL } from '@/domain/input/gamepadMap';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { frameSource } from '../assets/AssetLoader';
@@ -669,6 +670,7 @@ export class HudScene extends Phaser.Scene {
   private createTouch() {
     const input = this.maze.input2;
     input.onLantern = () => this.quickLantern(); // L1 trên tay cầm (PAD-01)
+    input.onMap = () => this.toggleMap(); // R2 trên tay cầm (IN-48)
     const host = document.getElementById('touch') ?? document.body;
     const st = this.app.store.get().settings;
     this.touchUi = new TouchControls(
@@ -1189,7 +1191,7 @@ export class HudScene extends Phaser.Scene {
     const lab = near && near.kind in LABELLED ? `Nhấn E · ${LABELLED[near.kind]}${near.kind === 'node' ? `${near.spawn.data?.['order'] ?? ''} · ` : ''}${near.spawn.data?.['label'] ?? 'Tương tác'}` : '';
     let prompt = near ? (PROMPT[near.kind] ?? lab) : '';
     if (near?.kind === 'door' && doorNeedsKey(w)) prompt = `Cửa khóa — cần ${regionKeyName(w.level.regionId)}`;
-    if (this.touchOn) prompt = prompt.replace('Nhấn E', 'Chạm nút E');
+    prompt = hintText(prompt, padActive() ? 'pad' : this.touchOn ? 'touch' : 'keyboard'); // IN-49
     this.prompt.setVisible(!!prompt && !this.mapOpen).setText(prompt);
     this.placePrompt();
     this.touchUi?.setInteractReady(!!near, near ? (E_LABEL[near.kind] ?? 'Dùng') : 'Dùng');

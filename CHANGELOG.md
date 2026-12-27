@@ -4,6 +4,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+## [0.7.1] · 2026-12-27
+- 🎮 **Cài đặt có mục Tay cầm:** công tắc bật chế độ tay cầm (ẩn nút cảm ứng), ô thử tay cầm PS báo "Đã nhận" và sáng từng nút/cần khi nhấn, kèm bảng nút → việc trong game (IN-47).
+- 🎮 **Tay cầm đủ nút + hướng dẫn đúng nút:** L2 = Bình máu, R2 = Bản đồ (cùng ✕ đánh, ○□△ chiêu, R1 tương tác, L1 đèn, Share balo, Options tạm dừng); menu có viền sáng ô đang chọn, đóng khung trả về ô cũ; mọi lời hướng dẫn/gợi ý đổi theo chế độ (bàn phím E, cảm ứng nút, tay cầm R1/✕…) (IN-48, IN-49).
+
 ## [0.7.0] · 2026-12-27
 - ⚔️ **Tóm tắt:** 3 nghề khác chất (Sữa trâu hồi máu, Kem phép rộng, Bơ chí mạng ×3 + xuyên), 35 chiêu mở ở cấp 10–50 theo dòng hệ, chọn 3 chiêu tự do ở Balo → Sách, nâng bậc ⭐ + Ấn cho chiêu mới, số chí mạng nổi. Chơi chung tạm giữ bộ chiêu cũ.
 - Sửa kiểu dữ liệu trong test thừa hưởng bậc/Ấn để kiểm tra kiểu sạch (Jarvis).
