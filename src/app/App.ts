@@ -23,6 +23,7 @@ import { isShortRun } from '@/domain/race';
 import { dropGatesOnStart, gatesToConfirm, type RunKind } from '@/domain/regionGate';
 import { storyMarkFlag } from '@/domain/commands/storyCommands';
 import { bossQuestFor, isBossOnly, missingPrereqs, nextMain, storyFlag, storyStatus } from '@/domain/story/story';
+import { bossDiffFor } from '@/domain/story/bossDifficulty';
 import { canReplayEnding, endingWritesFlag, shouldPlayEnding, type EndingMode } from '@/domain/story/ending';
 import type { GameService } from '@/services/GameService';
 import { loadSettings, saveSettings, type Settings } from './settings';
@@ -1217,8 +1218,9 @@ export class App {
   }
 
   /** id màn của một nhiệm vụ cốt truyện (mê cung mới mỗi lần; trận boss dùng phòng boss). */
-  storyLevelId(q: StoryQuest): string {
-    return q.stages.some((s) => s.type === 'boss') ? `boss:${q.region}|s=${q.id}` : `gen:${q.region}:${newRequestId().slice(0, 8)}|s=${q.id}`;
+  storyLevelId(q: StoryQuest, diff = 'medium'): string {
+    const d = bossDiffFor(this.content, this.character?.flags ?? {}, q.region, diff); // Khó của Rồng còn khoá → chạy Vừa
+    return q.stages.some((s) => s.type === 'boss') ? `boss:${q.region}|s=${q.id}${d === 'medium' ? '' : `|d=${d}`}` : `gen:${q.region}:${newRequestId().slice(0, 8)}|s=${q.id}`;
   }
 
   /** Nhận nhiệm vụ cốt truyện: hội thoại mở đầu rồi vào màn. */

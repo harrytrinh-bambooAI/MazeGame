@@ -15,9 +15,9 @@ import './journeys.css';
 const thumbUrl = (id: string) => `url(${import.meta.env.BASE_URL}ui/regions/${id}.webp)`;
 const lvl = (r: { levelRange: readonly [number, number] | null | undefined }) => (r.levelRange ? `Cấp ${r.levelRange[0]}–${r.levelRange[1]}` : '');
 const DIFFS = [
-  { id: 'medium', tid: 'normal', skulls: '💀', mul: '×1' },
-  { id: 'hard', tid: 'hard', skulls: '💀💀', mul: '🎁×1,25' },
-  { id: 'very_hard', tid: 'very_hard', skulls: '💀💀💀', mul: '🎁×1,5' },
+  { id: 'medium', tid: 'normal', skulls: '⭐', name: 'Dễ', mul: '×1' },
+  { id: 'hard', tid: 'hard', skulls: '⭐⭐', name: 'Vừa', mul: '🎁×1,25' },
+  { id: 'very_hard', tid: 'very_hard', skulls: '⭐⭐⭐', name: 'Khó', mul: '🎁×1,5' },
 ] as const;
 
 type Sub = null | { k: 'diff'; target: 'maze' | 'boss' } | { k: 'side' } | { k: 'main' };
@@ -119,10 +119,11 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
               const locked = boss && d.id === 'very_hard' && vhLocked;
               return (
                 <button key={d.id} class={`jn-diff${diff === d.id ? ' selected' : ''}`} data-nav data-testid={`journey-diff-${d.tid}`} aria-pressed={diff === d.id} disabled={locked}
-                  aria-label={`${content.quests.difficulties.find((x) => x.id === d.id)?.name ?? d.id} · thưởng ${d.mul.replace('🎁', '')}`} onClick={() => (boss ? playBoss(d.id) : playMaze(d.id))}>
+                  aria-label={`${d.name} · thưởng ${d.mul.replace('🎁', '')}`} onClick={() => (boss ? playBoss(d.id) : playMaze(d.id))}>
                   <span class="sk" aria-hidden="true">{d.skulls}</span>
+                  <i class="jn-dn">{d.name}</i>
                   <b>{d.mul}</b>
-                  {locked ? <span class="jn-lockic" data-testid="journey-boss-vh-locked" title="Rất khó mở sau khi thanh tẩy Rồng — trận này chơi bản Khó">🔒</span> : <span class="jn-go-sm" aria-hidden="true">▶</span>}
+                  {locked ? <span class="jn-lockic" data-testid="journey-boss-vh-locked" title="Khó mở sau khi thanh tẩy Rồng — trận này chơi bản Vừa">🔒</span> : <span class="jn-go-sm" aria-hidden="true">▶</span>}
                 </button>
               );
             })}
