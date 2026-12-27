@@ -23,7 +23,7 @@ async function phone(browser: Browser, v: { w: number; h: number }) {
   await ctx.addInitScript((s) => {
     if (!localStorage.getItem('mca.settings.v1')) localStorage.setItem('mca.settings.v1', JSON.stringify(s));
     localStorage.setItem('mca.partyGuide.seen', '1');
-  }, { tutorialSeen: ALL_TUTORIALS, coachDone: ["*"], fullGoalText: false });
+  }, { tutorialSeen: ALL_TUTORIALS, coachDone: ["*"], fullGoalText: false, goalTextV2: true }); // IN-39: đã qua bước bật lại một lần → giữ tắt
   return { ctx, page: await ctx.newPage() };
 }
 
