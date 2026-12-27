@@ -28,7 +28,7 @@ async function boot(page: Page, v: { w: number; h: number }, levelId: string, se
   await page.getByTestId('start').click();
   await page.waitForFunction(() => !!window.__mca);
   expect(await page.evaluate(([id, seed]) => window.__mca!.load(id, 'guardian', seed), [levelId, seed])).toBe(true);
-  await page.waitForFunction(() => !!(window.__mca!.hud() as unknown as { powerText?: { text: string } }).powerText?.text);
+  await page.waitForFunction(() => !!(window.__mca!.hud() as unknown as { powerText?: { text: string } } | null)?.powerText?.text);
   await page.waitForTimeout(700);
 }
 

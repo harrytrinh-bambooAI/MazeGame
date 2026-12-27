@@ -364,6 +364,7 @@ export class HudScene extends Phaser.Scene {
     const modeLabel = stage
       ? `📜 ${stage.no ? `${stage.no}/${stage.total} · ` : ''}${stage.title}`
       : lid === 'village' ? '' : rk === 'quick' ? '⚡ Nhanh' : rk ? '🏁 Thử thách' : '🌀 Mê cung tự do';
+    this.modeText = null; // HUD dựng lại (đổi cỡ / làng sau ván tự do) → bỏ tham chiếu dấu chế độ cũ
     if (modeLabel) {
       this.modeBudget = this.objW - 20; // dưới tiêu đề khung Mục tiêu (giữa trên là nút cảm ứng Dừng/Balo/Gợi ý)
       this.modeBase = modeLabel;
