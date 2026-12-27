@@ -1,0 +1,46 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/mobile_shell.spec.ts:179:3 › MOBILE · se 667x375: mọi bảng DOM vừa màn, nút ≥ 44px, không cuộn ngang (1.2m)
+
+
+  1) [chromium] › tests/e2e/mobile_shell.spec.ts:179:3 › MOBILE · se 667x375: mọi bảng DOM vừa màn, nút ≥ 44px, không cuộn ngang 
+
+    Error: se · 13-collection
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   "nút thấp button#coll-tab-stamps.chip.selected \"🗺 Tem0/5\" 119x42",
+    +   "nút thấp button#coll-tab-keep.chip \"🏅 Kỷ vật0/6\" 119x42",
+    +   "nút thấp button#coll-tab-skins.chip \"🐾 Pet0/4\" 119x42",
+    +   "nút thấp button#coll-tab-decos.chip \"🏡 Làng0/3\" 119x42",
+    +   "nút thấp button#coll-tab-album.chip \"📖 Quái1/27\" 119x42",
+    + ]
+
+      171 |   await shot(page, phone, name);
+      172 |   if (process.env.SCROLL_TABLE) console.log(`SCREEN ${phone} ${name}`);
+    > 173 |   expect.soft(await audit(page, scope), `${phone} · ${name}`).toEqual([]);
+          |                                                               ^
+      174 | }
+      175 |
+      176 | const app = (page: Page, fn: string) => page.evaluate(fn);
+        at check (/Users/harry/.claude/jobs/51cfd598/tmp/b228/tests/e2e/mobile_shell.spec.ts:173:63)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/b228/tests/e2e/mobile_shell.spec.ts:262:7
+
+    Error Context: test-results/e2e-mobile_shell-MOBILE-·--24085-nút-≥-44px-không-cuộn-ngang-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-mobile_shell-MOBILE-·--24085-nút-≥-44px-không-cuộn-ngang-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-mobile_shell-MOBILE-·--24085-nút-≥-44px-không-cuộn-ngang-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/mobile_shell.spec.ts:179:3 › MOBILE · se 667x375: mọi bảng DOM vừa màn, nút ≥ 44px, không cuộn ngang 
