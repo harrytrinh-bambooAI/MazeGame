@@ -1,5 +1,5 @@
 # BALANCE-0.8 · Cân bằng quái (một mình + đội) · K-251227-190
-Phiên bản: v1.02 · 2026-12-27 · Justin (BE-1)
+Phiên bản: v1.03 · 2026-12-27 · Justin (BE-1)
 
 Nguồn đo: `src/sim/balanceMonsters.test.ts` (đo như khi chơi thật: cờ classKit + setTier + creepLive bật, đồ tham chiếu đúng cấp, bạo kích tắt để đo sạch). Nguồn số: `src/content/data/combat.json › creepLiveScale`. Golden không đổi (cờ live tắt ở golden/bot/cân bằng cũ).
 
@@ -99,6 +99,23 @@ Nhận xét: quái cùng cấp vùng không đổi nhiều trước/sau (sàn ch
 | Đầm 30 | 2/3 | 29 | 581 |
 Nhận xét: Rừng gần như không bị hạ (bot sống), Đầm 30 bị hạ nhiều (chủ yếu nghề đánh xa/phép). Không đổi số. Đợt 3 (đội, điều tra Đầm đội 3) DỪNG theo lệnh Harry/Jarvis (K-204 đóng với phạm vi đo thực tế: đợt 1 + 2); Harry thực ra muốn tăng sức boss, chuyển sang K-213/K-214.
 
+## 5d. Hồi máu người chơi (trước) · chuẩn bị K-214 (đọc code 2026-12-27, chưa đổi số)
+| Nguồn hồi / giảm sát thương | Số hiện tại | Nơi |
+|---|---|---|
+| Hồi máu nền (cờ classKit) | Hộ vệ **1% máu tối đa/giây**, mọi lúc (trong và ngoài trận, không cần hết đánh nhau); Pháp sư/Xạ thủ 0 | `classKit.json › classes[].hpRegenPct`; `world.ts` ~dòng 809 |
+| Bình hồi phục | +35% máu tối đa mỗi bình | `consumables.json › hp_potion` |
+| Khiên bong bóng (bình) | hấp thụ 30% máu tối đa, 15 s | `consumables.json › bubble_shield` |
+| Chiêu hồi máu (`healPct` trên chiêu/đạn/vùng, vd Ấn Hồi) | hồi % máu tối đa mỗi lần trúng, khóa 1 giây giữa hai lần | `world.ts skillHeal` |
+| Chiêu hỗ trợ đội (`healTeamPct`) | 4–15% máu tối đa tuỳ chiêu | `classKit.json` |
+| Khiên định kỳ bộ Vệ Binh 6 món | hút ≤ shieldPct (kẹp ≤ 50%) máu tối đa, 5 s, hồi lại theo cdr | `combat.json › gear.shieldMs`, `hero.gearShieldPct` |
+| Khiên cầm tay Hộ vệ | khi không đang đánh + đòn trực diện: sát thương ×0,5 | `combat.json › shieldBlock` |
+| Bất tử sau trúng đòn | 1000 ms (iframes) | `combat.json › hero.iframesMs` |
+| Giáp | `mitigate = atk × 50 / (50 + def)` (giáp đồ tham chiếu Lv23 ≈ 200 → mỗi đòn còn ~20%) | `stats.ts` |
+| Đội: hồi người ngã | 40% khi cứu, 50% khi tự dậy | `partyScale.reviveHpPct / riseHpPct` |
+Hệ quả đo được: Hộ vệ hồi ~1% máu/s nên 100 s đầy máu, không cần bình; cộng khiên ×0,5 và giáp nên đòn thường của quái gần như vô hại (bảng §4: chịu 12–17 đòn). Không có "đòn chí tử" nào bỏ qua giáp/khiên.
+
+Báo trước đòn boss (vòng cam): `base.ts warn(world, shape, ms)` phát hình báo (lane/ring/…); thời gian báo của chiêu nặng tối thiểu **1000 ms** (`Math.max(T, 1000)` ở Cua, Rồng; quái thường 600–1000 ms, `enemies.json`). Trần một đòn boss: `BOSS_MAX_HIT_PCT = 0,5` máu tối đa (vùng có `bossHitCap`: Đầm, Thành Cổ, Lâu Đài); đội ≥2: `partyScale.maxHitPct = 0,4`. Nghĩa là hiện **chưa có đòn nào chí tử**: mọi đòn boss đã bị chặn ≤ 50% máu và giáp/khiên giảm tiếp; để có "né hoặc chết" cần thêm cờ đòn chí tử bỏ qua `bossHitCap`, giáp, khiên (K-214, chờ MONSTER-MECHANICS.md của Mia).
+
 ## 6. Giới hạn còn lại
 - Bot đội 3 người ở Đầm cấp 23 thua 0/2 cả trước lẫn sau (bot không phối hợp, bị hạ hàng chục lần): không do đợt này, cần chơi thử thật. Số ván bot ít (2 hạt giống, 2 màn) vì máy tải; chưa đo bot Mỏ/Lâu đài, cấp 5/10/20/30 theo vùng.
 - Bảng mới đo đòn đánh thường, bạo kích tắt; chiêu và bạo kích giảm số đòn thực tế ~20–40%.
@@ -110,6 +127,7 @@ Nhận xét: Rừng gần như không bị hạ (bot sống), Đầm 30 bị h�
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2026-12-27 | Mục 5d: hồi máu người chơi và báo trước đòn boss (số hiện tại) | Justin (BE-1) |
 | v1.02 | 2026-12-27 | Đợt 2: bot 3 nghề × Rừng 5/10, Mỏ 20, Đầm 30 | Justin (BE-1) |
 | v1.01 | 2026-12-27 | Đợt 1: bot Hộ vệ solo mọi vùng, trần 15 phút | Justin (BE-1) |
 | v1.00 | 2026-12-27 | Bản đầu: đo trước/sau, hệ số, giới hạn | Justin (BE-1) |
