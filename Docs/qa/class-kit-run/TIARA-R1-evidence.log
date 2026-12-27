@@ -1,0 +1,44 @@
+# Bằng chứng thô TIARA-R1 (dòng TCRES từ tests/e2e/class_kit_run_ui_reg.spec.ts) · 2026-12-27
+TCRES KIT-UI-01 667x375 {"n":13,"bad":[],"scrollH":375,"innerH":375}
+TCRES KIT-UI-02 667x375 {"n":13,"bad":[],"scrollH":375,"innerH":375}
+TCRES KIT-UI-03 667x375 {"n":13,"bad":[],"scrollH":375,"innerH":375}
+TCRES KIT-UI-04 667x375 {"n":18,"bad":[".bag-right tràn 325>305","chữ cắt :Băng-Nước"],"scrollH":375,"innerH":375}
+TCRES KIT-UI-05 667x375 {"n":18,"bad":[".bag-right tràn 325>305","chữ cắt :Băng-Nước"],"scrollH":375,"innerH":375}
+TCRES KIT-UI-06 667x375 {"n":18,"bad":[".bag-right tràn 325>305","chữ cắt :Băng-Nước"],"scrollH":375,"innerH":375}
+TCRES KIT-UI-07 667x375 {"n":13,"bad":["chữ cắt :Thực vật"],"scrollH":375,"innerH":375}
+TCRES KIT-UI-08 667x375 {"n":13,"bad":["chữ cắt :Thực vật"],"scrollH":375,"innerH":375}
+TCRES KIT-UI-09 667x375 {"n":13,"bad":["chữ cắt :Thực vật"],"scrollH":375,"innerH":375}
+TCRES KIT-UI-11 667x375 {"stars":"⭐⭐⭐ 3/3","res":{"bac1":{"n":9,"bad":[],"scrollH":375,"innerH":375},"bac3":{"n":12,"bad":[],"scrollH":375,"innerH":375},"an":{"n":12,"bad":["chữ cắt kit-rune:Ấn: Ấn Choáng"],"scrollH":375,"innerH":375}}}
+TCRES KIT-UI-12 667x375 {"r":{"n":13,"bad":["chữ cắt :Thực vật"],"scrollH":375,"innerH":375},"crit":{"rects":[{"t":"💥 30%","r":[602,122,653,143],"inView":true},{"t":"⏱ −10%","r":[602,145,653,163],"inView":true}],"overlap":0}}
+TCRES KIT-UI-13 667x375 {"n":19,"outsideSafe":["kit-skill-kit_mage_set_10 335,312,379,356","kit-skill-kit_mage_set_20 383,312,427,356","kit-skill-kit_mage_set_30 431,312,475,356","kit-skill-kit_mage_set_40 479,312,523,356","kit-skill-kit_mage_set_50 527,312,571,356"],"anim":[],"animCount":0,"mq":true,"sa":"44px"}
+TCRES KIT-UI-15 667x375 {"nLocked":4,"sample":[{"id":"kit-skill-kit_guardian_kim_40","cls":"kit-skill locked","txt":"🔒40","w":44,"h":44,"op":"0.55","aria":"Chém Kim, mở ở cấp 40","dis":"true"},{"id":"kit-skill-kit_guardian_kim_50","cls":"kit-skill locked","txt":"🔒50","w":44,"h":44,"op":"0.55","aria":"Hộ Thần Ánh Sáng, mở ở cấp 50","dis":"true"}],"pressed":"false","hint":"Chạm một chiêu, rồi chạm ô cần thay.","bad":[]}
+TCRES KIT-UI-17 667x375 {"nm":"Cầu Lửa","pressed":"true","targets":3,"hint":"Chạm ô 1, 2 hoặc 3 để đặt Cầu Lửa.","inputs":0,"bad":[]}
+TCRES KIT-UI-18 667x375 {"found":[],"btns":["Ô 1: Núi Lửa","Ô 2: Bão Tuyết","Ô 3: Thiên Lôi","Nâng bậc · 2 trang","Cầu Lửa","Lửa Nảy","Mưa Lửa","Bão Lửa","Núi Lửa, đang ở ô 1"],"inputs":0,"text":"1\n2\n3\n💥 5%\n⏱ −15%\n\nchạm ô 1, 2 hoặc 3 để đặt cầu lửa.\n\n⭐ 1/3\nnâng bậc · 2 trang\n10 trang\nô ấn mở ở bậc 3\nlửa\n1"}
+TCRES KIT-UI-01 932x430 {"n":13,"bad":[],"scrollH":430,"innerH":430}
+TCRES KIT-UI-02 932x430 {"n":13,"bad":[],"scrollH":430,"innerH":430}
+TCRES KIT-UI-03 932x430 {"n":13,"bad":[],"scrollH":430,"innerH":430}
+TCRES KIT-UI-04 932x430 {"n":18,"bad":["chữ cắt :Băng-Nước"],"scrollH":430,"innerH":430}
+TCRES KIT-UI-05 932x430 {"n":18,"bad":["chữ cắt :Băng-Nước"],"scrollH":430,"innerH":430}
+TCRES KIT-UI-06 932x430 {"n":18,"bad":["chữ cắt :Băng-Nước"],"scrollH":430,"innerH":430}
+TCRES KIT-UI-07 932x430 {"n":13,"bad":["chữ cắt :Thực vật"],"scrollH":430,"innerH":430}
+TCRES KIT-UI-08 932x430 {"n":13,"bad":["chữ cắt :Thực vật"],"scrollH":430,"innerH":430}
+TCRES KIT-UI-09 932x430 {"n":13,"bad":["chữ cắt :Thực vật"],"scrollH":430,"innerH":430}
+TCRES KIT-UI-11 932x430 {"stars":"⭐⭐⭐ 3/3","res":{"bac1":{"n":9,"bad":[],"scrollH":430,"innerH":430},"bac3":{"n":12,"bad":[],"scrollH":430,"innerH":430},"an":{"n":12,"bad":["chữ cắt kit-rune:Ấn: Ấn Choáng"],"scrollH":430,"innerH":430}}}
+TCRES KIT-UI-12 932x430 {"r":{"n":13,"bad":["chữ cắt :Thực vật"],"scrollH":430,"innerH":430},"crit":{"rects":[{"t":"💥30%","r":[294,397,336,413],"inView":true},{"t":"💥 30%","r":[675,122,726,143],"inView":true},{"t":"⏱ −10%","r":[675,145,726,163],"inView":true}],"overlap":0}}
+TCRES KIT-UI-13 932x430 {"n":19,"outsideSafe":[],"anim":[],"animCount":0,"mq":true,"sa":"44px"}
+TCRES KIT-UI-15 932x430 {"nLocked":4,"sample":[{"id":"kit-skill-kit_guardian_kim_40","cls":"kit-skill locked","txt":"🔒40","w":44,"h":44,"op":"0.55","aria":"Chém Kim, mở ở cấp 40","dis":"true"},{"id":"kit-skill-kit_guardian_kim_50","cls":"kit-skill locked","txt":"🔒50","w":44,"h":44,"op":"0.55","aria":"Hộ Thần Ánh Sáng, mở ở cấp 50","dis":"true"}],"pressed":"false","hint":"Chạm một chiêu, rồi chạm ô cần thay.","bad":[]}
+TCRES KIT-UI-17 932x430 {"nm":"Cầu Lửa","pressed":"true","targets":3,"hint":"Chạm ô 1, 2 hoặc 3 để đặt Cầu Lửa.","inputs":0,"bad":[]}
+TCRES KIT-UI-18 932x430 {"found":[],"btns":["Ô 1: Núi Lửa","Ô 2: Bão Tuyết","Ô 3: Thiên Lôi","Nâng bậc · 2 trang","Cầu Lửa","Lửa Nảy","Mưa Lửa","Bão Lửa","Núi Lửa, đang ở ô 1"],"inputs":0,"text":"1\n2\n3\n💥 5%\n⏱ −15%\n\nchạm ô 1, 2 hoặc 3 để đặt cầu lửa.\n\n⭐ 1/3\nnâng bậc · 2 trang\n10 trang\nô ấn mở ở bậc 3\nlửa\n1"}
+TCRES KIT-UI-10 667x375 {"tid":"kit-skill-kit_mage_set_10","star":1,"vis":true,"info":{"rect":[253,147,533,266],"inView":true,"chips":["💧 14","⏱ 3.2 giây"],"btns":[{"t":"skill-popup-say","w":44,"h":44}],"say":[44,44],"pageScroll":false,"hasClose":false},"hiddenAfter":true}
+TCRES KIT-UI-14 667x375 {"total":35,"per":{"Sữa":{"n":10},"Kem":{"n":15},"Bơ":{"n":10}},"problems":[]}
+TCRES KIT-UI-16 667x375 {"got":{"Sữa":[{"id":"kit-line-kim","name":"Kim"},{"id":"kit-line-tho","name":"Thổ"}],"Kem":[{"id":"kit-line-lua","name":"Lửa"},{"id":"kit-line-bang","name":"Băng-Nước"},{"id":"kit-line-set","name":"Sét"}],"Bơ":[{"id":"kit-line-thucvat","name":"Thực vật"},{"id":"kit-line-gio","name":"Gió"}]},"bad":[]}
+TCRES KIT-UI-10 932x430 {"tid":"kit-skill-kit_mage_set_10","star":1,"vis":true,"info":{"rect":[302,147,642,266],"inView":true,"chips":["💧 14","⏱ 3.2 giây"],"btns":[{"t":"skill-popup-say","w":44,"h":44}],"say":[44,44],"pageScroll":false,"hasClose":false},"hiddenAfter":true}
+TCRES KIT-UI-14 932x430 {"total":35,"per":{"Sữa":{"n":10},"Kem":{"n":15},"Bơ":{"n":10}},"problems":[]}
+TCRES KIT-UI-16 932x430 {"got":{"Sữa":[{"id":"kit-line-kim","name":"Kim"},{"id":"kit-line-tho","name":"Thổ"}],"Kem":[{"id":"kit-line-lua","name":"Lửa"},{"id":"kit-line-bang","name":"Băng-Nước"},{"id":"kit-line-set","name":"Sét"}],"Bơ":[{"id":"kit-line-thucvat","name":"Thực vật"},{"id":"kit-line-gio","name":"Gió"}]},"bad":[]}
+TCRES KIT-REG-10 667x375 {"r":{"maxHp":1136,"hp":1136,"K":"kit_guardian_kim_10","L":"kit_guardian_tho_20","SPACE":"kit_guardian_kim_50"},"pick":["kit_guardian_kim_10","kit_guardian_tho_20","kit_guardian_kim_50"],"errors":[]}
+TCRES KIT-REG-11 667x375 {"flags0":["skilltier:star_shield_1:3","skillrune:star_shield_1:stun"],"slots":["kit_guardian_kim_50","kit_guardian_tho_50","kit_guardian_kim_40"],"tier":"3","rune":"Ấn: Ấn Choáng","r":{"maxHp":1136,"hp":1136,"K":"kit_guardian_kim_50","L":"kit_guardian_tho_50","SPACE":"kit_guardian_kim_40"},"flags1":["skilltier:star_shield_1:3","skillrune:star_shield_1:stun"],"errors":[]}
+TCRES KIT-REG-08 3 người [{"solo":{"maxHp":736,"hp":736,"K":"kit_guardian_kim_30","L":"kit_guardian_tho_30","SPACE":"kit_guardian_kim_20"},"party":{"n":3,"maxHp":[532,532,532],"K":"star_shield_intro","party":"ok"},"errs":[]},{"solo":{"maxHp":736,"hp":736,"K":"kit_guardian_kim_30","L":"kit_guardian_tho_30","SPACE":"kit_guardian_kim_20"},"party":{"n":3,"maxHp":[532,532,532],"K":"star_shield_intro","party":"ok"},"errs":[]},{"solo":{"maxHp":736,"hp":736,"K":"kit_guardian_kim_30","L":"kit_guardian_tho_30","SPACE":"kit_guardian_kim_20"},"party":{"n":3,"maxHp":[532,532,532],"K":"star_shield_intro","party":"ok"},"errs":[]}]
+TCRES KIT-REG-12 667x375 {"r":{"maxHp":1136,"K":"kit_guardian_kim_50","L":"kit_guardian_tho_50","SPACE":"kit_guardian_kim_40","st":{"hp":1136,"keys":0,"state":"idle","x":864,"y":736}},"errors":[]}
+TCRES KIT-REG-13 Sữa {"done":true,"before":{"exp":0,"stacks":3},"after":{"exp":0,"stacks":6,"flags":true},"errors":[],"cons":["Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 403 (Forbidden)"]}
+TCRES KIT-REG-13 Kem {"done":true,"before":{"exp":0,"stacks":3},"after":{"exp":0,"stacks":7,"flags":true},"errors":[],"cons":["Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 403 (Forbidden)"]}
+TCRES KIT-REG-13 Bơ {"done":true,"before":{"exp":0,"stacks":3},"after":{"exp":0,"stacks":7,"flags":true},"errors":[],"cons":["Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 403 (Forbidden)"]}

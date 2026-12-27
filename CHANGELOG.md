@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🧪 Chạy thử giao diện kho chiêu nghề mới và hồi quy (golden, cờ tắt, chơi chung): 23/31 ca đạt, 8 ca lỗi nhẹ-vừa do nhãn dòng "Băng-Nước"/"Thực vật" bị cắt chữ và Kem ở 667×375 tràn 20 px (Tiara, K-251227-118).
 - 🔧 Ấn cũ không còn hiện trùng ở hai chiêu mới cùng gốc: chỉ chiêu mới tạo thẳng từ chiêu gốc nhận Ấn, tháo/gắn ở chiêu này không đổi chiêu kia, Ấn về túi đúng 1 (Justin, K-251227-120).
 - 📱 Kho chiêu nghề mới vừa khung điện thoại (667×375, 932×430) cho cả 3 nghề, không cuộn: gọn ô chiêu, bỏ tiêu đề, khi chọn chiêu chỉ hiện dòng của chiêu đó; nút Gắn Ấn thành icon 44 px; spec đo từng nút (Will, K-251227-119).
 - 🧪 Chạy thử chỉ số 3 nghề và luật chọn 3 ô chiêu: 34/37 ca đạt, 1 lỗi nhẹ (tốc chạy cấp 50 cao hơn bảng thiết kế do hệ số mốc cũ), chờ chủ dự án chốt (Helen, K-251227-116).
