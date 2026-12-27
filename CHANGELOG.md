@@ -4,6 +4,12 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- 🖼️ Ảnh 6 vùng trong màn Hành trình chụp lại nét gấp 4 (1152×768, mỗi ảnh 21–34 KB): thẻ vùng to trên máy tính không còn mờ nhoè (Dom, K-251227-160, IN-53b lô 2)
+- 🎨 30 icon chiêu riêng cho Bơ cầm Súng, Nỏ và Pháo tia sáng: giữ hình chiêu gốc, góc dưới trái có dấu vũ khí (nòng súng / cánh nỏ / nòng pháo sáng). Đã vào bảng icon, chờ Dev ưu tiên hiện icon riêng (Heather, K-251227-162)
+- ⚔️ Bơ cầm Pháo và Nỏ giờ có dáng đứng, chạy, bắn riêng (không còn mượn dáng Cung và Quyền trượng) (Hank, K-251227-159)
+- 🎨 Full HD: Bơ, Sữa, Kem (nam và nữ, mọi động tác) và chân dung của 3 bạn có giáp đổ khối, ánh viền sáng và viền mực mịn hơn, nhìn rõ nét trên màn máy tính. Bơ có thêm động tác cầm Pháo (vác, bắn khựng giật lùi, khói nòng) và cầm Nỏ (giương ngang, bật dây, kéo dây nạp tên), chờ Dev nối vào trận. Bảng soát Full HD và kế hoạch các lô ở Docs/design/FULLHD-ART.md (Dom, K-251227-153, IN-53b/IN-60)
+- 🎨 Vẽ 25 icon riêng cho bộ chiêu theo vũ khí: 10 chiêu Hộ vệ cầm Búa (đầu búa khối nặng) và 15 chiêu Phù thuỷ cầm Gậy 2 tay (cầu phép to), cùng họ với icon chiêu gốc nhưng nhìn là biết vũ khí; chờ Dev cho chiêu dùng icon mới (Heather, K-251227-157, IN-59)
+- 🎨 Vẽ lại nút điều khiển cho màn Full HD (viền sáng, hình to, nét rõ: Dùng, Giúp bạn, Đèn, Dừng, Balo, Gợi ý, bình máu/mana), thêm 22 hiệu ứng riêng cho 16 chiêu và 15 icon riêng cho chiêu đang dùng lại icon cũ (Heather, K-251227-154)
 - ✨ 16 chiêu (Lao Kim, Khiên Neo, Cầu Lửa, Tia Sét, Lửa Nảy, Vòng Băng, Tường Băng, Sóng Nước, Mưa Sét, Thiên Lôi, Tên Xuyên Lá, Tên Gió, Bẫy Dây Leo, Dây Trói, Mưa Tên Gió, Rừng Gai) nay phát hiệu ứng riêng của mình trong trận, và Balo → Sách hiện icon riêng cho những chiêu đã vẽ icon (chiêu chưa có icon vẫn dùng hình cũ).
 - 🎖️ Bộ trang bị theo màu: Rêu + Pha Lê = Xanh, 3 bộ nghề + Sương Mù = Tím, Bánh Răng + Nhật Nguyệt = Cam; mỗi màu một bảng thưởng mốc 2/4/6/8 (Cam mạnh nhất), Nhẫn nay thuộc bộ nên đủ 8 món; Balo hiện màu bộ và "mốc kế" (Sven, K-251227-156, IN-45 pha 1)
 - 💥 Chiêu theo vũ khí – Xạ thủ cầm Pháo tia sáng: bộ 10 chiêu riêng cho hai hệ (tia và đạn pháo nổ lan, lưới/dây năng lượng làm chậm và choáng, mưa và bão pháo); hình tạm dùng hình chiêu Cung, chờ vẽ riêng (Charlie, K-251227-152, IN-59)

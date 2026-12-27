@@ -1,5 +1,5 @@
 # DES-UI-REVIEW-01 · Soát toàn bộ màn hình theo luật giao diện cho trẻ
-Phiên bản: v1.01 · 2026-12-26 · (Designer) Dom · thẻ K-251226-26, K-251226-34 · nguồn: Harry 26/12 "review lại một loạt tất cả màn hình" (DECISIONS UI-01); CLAUDE.md dự án (luật cứng giao diện); MEMORY "anh hùng ngầu, không dễ thương"
+Phiên bản: v1.02 · 2026-12-27 · (Designer) Dom · thẻ K-251226-26, K-251226-34, K-251227-164 · nguồn: Harry 26/12 "review lại một loạt tất cả màn hình" (DECISIONS UI-01); CLAUDE.md dự án (luật cứng giao diện); MEMORY "anh hùng ngầu, không dễ thương"
 
 Bản soát: nhánh `fix/0.4.1`, HEAD `fea1ae5` (= bản trên me-cung-anh-sang.vercel.app) **cộng phần Mason đang sửa dở ở góc phụ huynh** (giọng offline, `parentCorner.tsx` + `parentVoice.css` chưa commit, chụp 26/12 ~03:20). Chụp bằng Playwright headless, cảm ứng, `deviceScaleFactor 1`, vùng an toàn thử `__mcaSafeArea(0, 47, 21, 47)` (tai thỏ + thanh home iPhone ngang), dev :5295 + relay cục bộ :5296, font thật (Baloo 2 + Be Vietnam Pro). Ảnh: `Docs/design-art/ui-review-01/<số>-<màn>-<667x375|932x430>.png`. Máy đo kèm (script `/tmp/domk26/shoot.mjs`, không vào repo): nút < 44 px, nút ra ngoài vùng an toàn, phần tử cuộn dọc, chữ trong nút > 18 ký tự.
 
@@ -113,7 +113,7 @@ Máy đo tổng: 0 nút < 44 px ở mọi màn đã chụp (kết quả tốt); 
 #### 19 · Spec bàn giao R19-1 + R19-2 (v1.01, top 10 #7, thẻ K-251226-34)
 Mockup (DOM thật của game + CSS đề xuất tiêm vào, font thật, `deviceScaleFactor 2`, vùng an toàn như §đầu): `ui-review-01/mock-19-hanh-trinh-667x375.png`, `…-932x430.png`. Bảng 6 ảnh: `ui-review-01/regions-6-thumb.png`. Đo trong mockup: thẻ 270×84 (667) và 363×84 (932); khung `.journeys` 294 = 294 (không cuộn); không nút < 44 px; trang không cuộn dọc ở cả 2 cỡ.
 
-**Ảnh vùng** (`public/ui/regions/<regionId>.webp`, 288×192 = 3:2, hiển thị 96×64 CSS → nét ở dpr 3; mỗi ảnh 5–14 KB, ≤ 40 KB). Nguồn: chụp chính game (Playwright headless :5350, `?res=2`, 960×540, ẩn sương mù + HudScene + DOM), cắt 540×360 rồi thu nhỏ LANCZOS, WebP q90. Không vẽ mới, không lấy hình ngoài.
+**Ảnh vùng** (`public/ui/regions/<regionId>.webp`, **1152×768** = 3:2, WebP q70, mỗi ảnh khoảng 21–34 KB, tổng 175 KB; đổi từ 288×192 ≤ 40 KB theo FULLHD-ART v1.01 mục 7 vì thẻ chính màn Hành trình hiện 664 CSS px, ảnh cũ bị kéo giãn 2,30× ở 1920, ảnh mới 0,58×). Nguồn: chụp chính game (Playwright headless, viewport 1280×720, `deviceScaleFactor 2`, `?res=2`, ẩn sương mù + HudScene + DOM), cắt 1440×960 rồi thu nhỏ LANCZOS về 1152×768, `cwebp -q 70 -m 6 -sharp_yuv -af`. Tên tệp, tỉ lệ 3:2 và đường dẫn giữ nguyên. Không vẽ mới, không lấy hình ngoài.
 | regionId | Tên | Viền ảnh `--region` (= `gateColor` trong regions.json) | Cảnh |
 |---|---|---|---|
 | village | Làng Đom Đóm | #7FE0C2 | Đèn Trụ + NPC |
@@ -195,5 +195,6 @@ Chi tiết và thiết kế lại ở **DES-NET-01** (vấn đề N1–N6). Tóm
 - Giả định TẠM: nút DEBUG là bản dev, không tính lỗi; góc phụ huynh soát ở trạng thái Mason đang sửa (có thể đổi trước khi gộp). Độ tin cậy chung: trung bình-cao cho lỗi đo bằng máy và nhìn ảnh; mức Cao/Vừa là phán đoán thiết kế.
 
 ## Lịch sử
+- v1.02 · 2026-12-27 · §19 ảnh vùng: 288×192 ≤ 40 KB → 1152×768 WebP q70 (21–34 KB), cách chụp theo FULLHD-ART v1.01 mục 7 · (Designer) Dom · K-251227-164
 - v1.01 · 2026-12-26 · §19 thêm spec bàn giao R19-1/R19-2: 6 ảnh vùng `public/ui/regions/*.webp` (chụp từ game), huy hiệu loại màn, chữ 1 dòng, độ khó 💀 kiểu robot, accessible name, trạng thái; mockup 667/932 + bảng 6 ảnh · (Designer) Dom · K-251226-34
 - v1.00 · 2026-12-26 · Tạo mới: danh sách 30+ màn, ảnh 2 cỡ, lỗi theo 8 luật cho từng màn + 9 lỗi xuyên màn, top 10, 5 DQ · (Designer) Dom · K-251226-26

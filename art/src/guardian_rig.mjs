@@ -12,6 +12,9 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hdOutline, hdShadeDefs } from './hero_hd.mjs'; // lớp hoàn thiện Full HD (K-251227-153)
+/** Màu giáp/vải được đổ bóng mềm (neon, da, mực giữ phẳng) — K-251227-153. */
+const HD_G = ['#2F6BFF', '#1E4BC2', '#5B6478', '#8C97AD', '#232A45', '#454E66', '#3D7BFF', '#E0457B', '#A82D5C'];
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ART = resolve(HERE, '..');
@@ -52,7 +55,7 @@ export const BASE_DEFS = `
 <mask id="g-colmask" maskUnits="userSpaceOnUse" x="-60" y="-190" width="120" height="200"><rect x="-60" y="-190" width="120" height="200" fill="url(#g-fadeup)"/></mask>
 <filter id="gmA-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
 <filter id="g-shadowblur" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="1.2"/></filter>
-<filter id="g-outline" x="-25%" y="-25%" width="150%" height="150%"><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="5" intercept="-3"/></feComponentTransfer><feMorphology in="a" operator="dilate" radius="1.6" result="d"/><feFlood flood-color="${INK}"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+${hdOutline('g-outline', INK)}
 <filter id="g-rim" x="-25%" y="-25%" width="150%" height="150%"><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="5" intercept="-3"/></feComponentTransfer><feMorphology in="a" operator="dilate" radius="2.8" result="d"/><feFlood flood-color="#FF4D2E"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <g id="gmA-corehex" stroke="${INK}" stroke-linejoin="round"><path d="M0 -5 L4.5 -2.5 L4.5 2.5 L0 5 L-4.5 2.5 L-4.5 -2.5 Z" fill="#2DE2FF" stroke-width="2.5"/><path d="M0 -2.4 L2.1 -1.2 L2.1 1.2 L0 2.4 L-2.1 1.2 L-2.1 -1.2 Z" fill="#FFFFFF" stroke="none"/></g>
 <linearGradient id="gmA-blade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#2DE2FF"/></linearGradient>
@@ -111,7 +114,7 @@ function ik(S, T, L1, L2, bend) {
 function frameSvg({ body, fxBack = '', fxFront = '', shadow = 1, lift = 0, rim = false, opacity = 1, defs = DEFS }) {
   const sh = `<ellipse cx="0" cy="0" rx="${f1(28 * shadow)}" ry="${f1(5 * shadow)}" fill="#000" opacity="${f1(0.3 * Math.min(1, shadow + 0.2))}" filter="url(#g-shadowblur)"/>`;
   const filt = rim ? 'g-rim' : 'g-outline';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs>${defs}</defs><g transform="translate(${ANCHOR.x},${ANCHOR.y}) scale(${SCALE})">${sh}${fxBack}<g transform="translate(0,${lift})"${opacity !== 1 ? ` opacity="${opacity}"` : ''}><g filter="url(#${filt})">${body}</g></g>${fxFront}</g></svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs>${hdShadeDefs(defs, HD_G, 'hdg')}</defs><g transform="translate(${ANCHOR.x},${ANCHOR.y}) scale(${SCALE})">${sh}${fxBack}<g transform="translate(0,${lift})"${opacity !== 1 ? ` opacity="${opacity}"` : ''}><g filter="url(#${filt})">${body}</g></g>${fxFront}</g></svg>\n`;
 }
 
 // ───────────────────────── Hướng ngang (side) ─────────────────────────

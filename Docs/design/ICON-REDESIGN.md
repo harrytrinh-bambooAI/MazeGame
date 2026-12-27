@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2026-12-27
+Phiên bản: v1.01 · 2026-12-27
 
 # Thiết kế lại icon (IN-38): kiểm kê, chuẩn, lô 1, kế hoạch
 
@@ -274,5 +274,21 @@ Tổng: **170 ký hiệu khác nhau**, 757 lần dùng (dòng code, không tính
 | ↺ | 1 | FxView |
 | 🔼 | 1 | App |
 
+## Phụ lục · Full HD lô 1: nút HUD vẽ lại (Heather, K-251227-154)
+Lý do (Harry 27/12): máy tính Full HD, icon HUD chỉ cao 26–34 px, viền mực `#14122B` chìm trên nền nút tối nên hình mờ. Cách làm: cùng tên khung (code không đổi), nguồn `art/src/icons_ui_fullhd.mjs`; hình lấp ~90% ô, thêm VIỀN SÁNG `#DDE6F5` ngoài viền mực, bỏ quầng glow và chi tiết nhỏ hơn 3 đơn vị, nét mực 4–4.5. Dáng giáp/robot giữ nguyên.
+
+| Khung | Atlas | Dùng ở | Thay đổi |
+|---|---|---|---|
+| `interact` | `icons_ui` | nút E (touch 34 px) | găng chỉ ngón to hơn, 2 vòng chạm cyan thay sao nhỏ |
+| `help` | `icons_ui` | nút Giúp bạn (30 px) | hai nắm giáp to, chớp lime lớn |
+| `lantern` | `icons_ui` | nút đèn (30 px) + HUD (16 px) | khung thép + lõi lửa to, bỏ quầng |
+| `hud_pause` | `icons_ui` | nút Dừng (26 px) | 2 thanh dày có vạch cyan |
+| `bag` | `icons_ui` | nút Balo (26 px) + tab căn cứ | thân to, khoá lục giác cyan lớn |
+| `hint` | `icons_ui` | nút Gợi ý (26 px) | la bàn lục giác viền cyan, kim to |
+| `potion_hp`, `potion_mana` | `icons_core` | nút Máu (30 px) | bình to, mực lỏng 2 tông, bỏ bọt nhỏ |
+
+Sheet trước / sau: `Docs/qa/heather-lot1/before.png`, `after.png` (khung 128 / 44 / 30 px, nền tối). Dev không phải nối gì (cùng tên khung). Đề xuất (Dev/Ben quyết): atlas hiện chỉ có @1x và @2x; nếu màn Full HD vẫn mờ ở icon > 40 px, thêm @3x vào `SCALES` của `tools/asset-pipeline/build.mjs` (ngoài phạm vi Designer). Chưa làm: icon DOM lô 1 (Balo, Cửa hàng, Hành trình, Cài đặt) và nút đánh J / 3 nút chiêu, vì `Docs/design/FULLHD-ART.md` của Dom chưa có danh sách.
+
 ## Lịch sử
+- v1.01 · 2026-12-27 · +Phụ lục Full HD lô 1: 7 khung nút HUD vẽ lại (viền sáng, hình to) · (Designer) Heather, K-251227-154
 - v1.00 · 2026-12-27 · Tạo: kiểm kê 170 ký hiệu + 5 atlas, chuẩn icon, lô 1 18 icon (atlas icons_ui), kế hoạch lô 2–3 · (Designer) Dom · K-251227-129

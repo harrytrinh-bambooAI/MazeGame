@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2026-12-27
+Phiên bản: v1.01 · 2026-12-27
 
 # Hiệu ứng chiêu riêng (IN-41a): chuẩn hiệu ứng + lô 1
 
@@ -84,6 +84,30 @@ Gợi ý nối ít sửa nhất (đề xuất, Dev/Ben quyết): một chỗ tra
 
 Animation nhân vật theo dòng (`skill_guard_*`, `skill_cast_*`, `skill_bow_*`) nằm ở rig nhân vật, tách thẻ riêng sau lô 2.
 
+## 5b. Lô 2 đã vẽ: 16 chiêu, 22 clip mới, 131 khung (Heather, K-251227-154)
+Nguồn vẽ `art/src/skill_vfx_lot2.mjs` (gọi từ `skills_packs.mjs` bằng `addSkillVfxLot2(CLIPS, GEN)`); cùng atlas `fx_skills`, tên clip = id chiêu, hậu tố `_hit` (trúng) / `_wrap` (quấn trên quái). Sheet soát: `Docs/qa/heather-lot1/clips-a.png`, `clips-b.png`, `clips-c.png` (khung 128 px, vòng mờ = r 54). Clip cũ và lô 1 giữ nguyên. Phần chưa làm ở lô này: 3 chiêu nhập môn, clip "lúc tung" 7 dòng, 3 hiệu ứng trên quái (chậm / choáng / trói) và hình "Tên Chẻ Ba" mới có ở lô 1.
+
+| # | Chiêu | Id chiêu | Hệ | Clip mới (khung · loại) | Nơi nối (cho Dev) |
+|---|---|---|---|---|---|
+| 1 | Lao Kim | `kit_guardian_kim_20` | Kim | `kit_guardian_kim_20` (6 · sóng/vệt lao, mũi tiến sang phải) | chỗ phát hiệu ứng lúc lao (dash) của chiêu; neo tâm (64,64), lật theo hướng lao |
+| 2 | Khiên Neo | `kit_guardian_kim_30` | Kim | `kit_guardian_kim_30` (6 · trụ tường, giữ khung cuối) | `FxView.skillBarrier`: fx mới `steel`/theo id chiêu, chân (64,112), `durationMs` 4000 |
+| 3 | Cầu Lửa | `kit_mage_lua_10` | Lửa | `kit_mage_lua_10` (4 · đạn) + `kit_mage_lua_10_hit` (6 · trúng, nổ vùng r 54) | `params.fx` → id clip; `heroShotGone` nhánh `aoe > 0` dùng `<fx>_hit`, phóng theo `aoeRadius` |
+| 4 | Tia Sét | `kit_mage_set_10` | Sét | `kit_mage_set_10` (4 · đạn) + `kit_mage_set_10_hit` (5 · trúng) | `params.fx` → id clip; trúng chọn `<fx>_hit` |
+| 5 | Lửa Nảy | `kit_mage_lua_20` | Lửa | `kit_mage_lua_20` (4 · đạn) + `kit_mage_lua_20_hit` (5 · trúng, dùng cho mỗi lần nảy) | `params.fx` → id clip; mỗi nảy phát `_hit` tại quái |
+| 6 | Vòng Băng | `kit_mage_bang_20` | Băng | `kit_mage_bang_20` (8 · vùng giữ, giữ khung cuối) | `FxView.skillZone`, `holdMs = durationMs` (5000), phóng theo `radius` 160 |
+| 7 | Tường Băng | `kit_mage_bang_30` | Băng | `kit_mage_bang_30` (6 · trụ tường, giữ khung cuối) | `FxView.skillBarrier` fx `ice` (đã có nhánh băng), thay clip theo id chiêu |
+| 8 | Sóng Nước | `kit_mage_bang_40` | Băng | `kit_mage_bang_40` (7 · sóng lan) | `FxView.skillZone` nhánh sóng, phóng theo `radius` 256 |
+| 9 | Mưa Sét | `kit_mage_set_40` | Sét | `kit_mage_set_40` (7 · đòn rơi, 4 tia/đợt) | `FxView.skillStrike`: clip theo id chiêu, mỗi đợt `waves` phát một lần, phóng theo `radius` 118 |
+| 10 | Thiên Lôi | `kit_mage_set_50` | Sét | `kit_mage_set_50` (8 · đòn rơi, 1 cột sét to) | như #9, `radius` 256 |
+| 11 | Tên Xuyên Lá | `kit_ranger_thucvat_10` | Thực vật | `kit_ranger_thucvat_10` (4 · đạn) + `_hit` (5 · trúng) | `params.fx` → id clip; trúng `<fx>_hit` |
+| 12 | Tên Gió | `kit_ranger_gio_10` | Gió | `kit_ranger_gio_10` (4 · đạn) + `_hit` (5 · trúng) | như #11 |
+| 13 | Bẫy Dây Leo | `kit_ranger_thucvat_20` | Thực vật | `kit_ranger_thucvat_20` (8 · vùng giữ, giữ khung cuối) | `FxView.skillZone` (đổi `params.fx` `vine` → clip chiêu), `holdMs = durationMs` 4500 |
+| 14 | Dây Trói | `kit_ranger_thucvat_30` | Thực vật | `kit_ranger_thucvat_30` (8 · vùng thắt lại r ~44) + `kit_ranger_thucvat_30_wrap` (6 · lặp, quấn thân quái) | vùng như #13 (`radius` 44); `_wrap` gắn lên quái trong `rootMs` 3000, tâm (64,64) |
+| 15 | Mưa Tên Gió | `kit_ranger_gio_40` | Gió | `kit_ranger_gio_40` (7 · đòn rơi, 5 mũi tên/đợt) | như #9, `radius` 104 |
+| 16 | Rừng Gai | `kit_ranger_thucvat_50` | Thực vật | `kit_ranger_thucvat_50` (8 · vùng giữ, giữ khung cuối) | như #13, `radius` 192, `holdMs` 5000 |
+
+Màu theo bảng §2 (Sét tím-trắng, đúng DQ-VFX-03 TẠM). Dùng cùng gợi ý nối ít sửa nhất của §4 (một chỗ tra "clip theo id chiêu trước, rồi mới theo fx cũ").
+
 ## 6. DQ mở
 | DQ | Câu hỏi | Mặc định đề xuất | Ai chốt | Trạng thái |
 |---|---|---|---|---|
@@ -92,4 +116,5 @@ Animation nhân vật theo dòng (`skill_guard_*`, `skill_cast_*`, `skill_bow_*`
 | DQ-VFX-03 | Hệ Sét đổi sang tím-trắng (clip cũ dùng vàng) | Tím-trắng để tách khỏi hệ ánh sáng | Owner duyệt design | TẠM |
 
 ## Lịch sử
+- v1.01 · 2026-12-27 · +§5b lô 2 đã vẽ: 16 chiêu, 22 clip, 131 khung + bảng chiêu → clip → nơi nối · (Designer) Heather, K-251227-154
 - v1.00 · 2026-12-27 · Tạo chuẩn hiệu ứng (màu 7 hệ, khung/thời lượng 9 loại clip) + lô 1: 19 chiêu, 23 clip, 142 khung; kế hoạch lô 2 · (Designer) Dom, K-251227-132

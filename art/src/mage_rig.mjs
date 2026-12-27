@@ -15,6 +15,9 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hdOutline, hdShadeDefs } from './hero_hd.mjs'; // lớp hoàn thiện Full HD (K-251227-153)
+/** Màu giáp/vải được đổ bóng mềm (neon, da, mực giữ phẳng) — K-251227-153. */
+const HD_M = ['#4E2BB8', '#6A3DE8', '#2E1A7A', '#3A22A0', '#8566F2', '#B58AE8', '#5B6478', '#8C97AD', '#232A45', '#3A2160', '#2A1747'];
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ART = resolve(HERE, '..');
@@ -62,7 +65,7 @@ export const BASE_DEFS = `
 <mask id="mg-colmask" maskUnits="userSpaceOnUse" x="-60" y="-210" width="120" height="220"><rect x="-60" y="-210" width="120" height="220" fill="url(#mg-fadeup)"/></mask>
 <filter id="mg-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
 <filter id="mg-shadowblur" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="1.2"/></filter>
-<filter id="mg-outline" x="-25%" y="-25%" width="150%" height="150%"><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="5" intercept="-3"/></feComponentTransfer><feMorphology in="a" operator="dilate" radius="1.6" result="d"/><feFlood flood-color="${INK}"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+${hdOutline('mg-outline', INK)}
 <filter id="mg-rim" x="-25%" y="-25%" width="150%" height="150%"><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="5" intercept="-3"/></feComponentTransfer><feMorphology in="a" operator="dilate" radius="2.8" result="d"/><feFlood flood-color="#FF4D2E"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <g id="mg-capeF">${S6(0, 84, `<path d="M-48 -172 L48 -172 L76 -26 L44 -12 L22 -30 L0 -8 L-22 -30 L-44 -12 L-76 -26 Z" fill="#2E1A7A" ${SW}/><path d="M-70 -30 L-44 -16 L-22 -34 L0 -12 L22 -34 L44 -16 L70 -30" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linejoin="round"/><path d="M-56 -60 L-50 -50 L-56 -40 L-62 -50 Z" fill="${GOLD}" opacity="0.85"/>`)}</g>
 <g id="mg-torsoF">${S6(0, 84, `<g ${SW}><path d="M-48 -172 L48 -172 L32 -112 L24 -80 L-24 -80 L-32 -112 Z" fill="#6A3DE8"/><path d="M2 -172 L48 -172 L32 -112 L24 -80 L2 -80 Z" fill="#4E2BB8" stroke="none"/><path d="M-48 -172 L48 -172 L32 -112 L24 -80 L-24 -80 L-32 -112 Z" fill="none"/><path d="M-32 -164 L32 -164 L22 -124 L-22 -124 Z" fill="#8566F2" stroke-width="3"/><path d="M-14 -112 L-10 -86 M14 -112 L10 -86" stroke-width="2"/><path d="M-26 -96 L26 -96 L25 -82 L-25 -82 Z" fill="#232A45" stroke-width="3"/><path d="M0 -98 L7 -89 L0 -80 L-7 -89 Z" fill="${GOLD}" stroke-width="2.5"/></g><path d="M-30 -118 L-22 -86 M30 -118 L22 -86" stroke="${GOLD}" stroke-width="2.5"/>`)}</g>
@@ -158,7 +161,7 @@ function frameSvg({ segs, fxBack = '', fxFront = '', shadow = 1, lift = 0, rim =
     else out.push({ fx: !!s.fx, svg: s.svg });
   }
   const body = out.map((s) => (s.fx ? s.svg : `<g filter="url(#${filt})">${s.svg}</g>`)).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs>${DEFS}</defs><g transform="translate(${ANCHOR.x},${ANCHOR.y}) scale(${SCALE})">${sh}${fxBack}<g transform="translate(0,${f1(lift)})"${opacity !== 1 ? ` opacity="${opacity}"` : ''}>${body}</g>${fxFront}</g></svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs>${hdShadeDefs(DEFS, HD_M, 'hdm')}</defs><g transform="translate(${ANCHOR.x},${ANCHOR.y}) scale(${SCALE})">${sh}${fxBack}<g transform="translate(0,${f1(lift)})"${opacity !== 1 ? ` opacity="${opacity}"` : ''}>${body}</g>${fxFront}</g></svg>\n`;
 }
 
 // ───────────────────────── Hướng ngang (side) ─────────────────────────

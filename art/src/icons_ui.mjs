@@ -6,6 +6,7 @@
 // Chạy: node art/src/icons_ui.mjs   rồi   npm run assets
 import { C, Svg, circle, cleanDir, ellipse, g, line, ngon, path, poly, polyline, rect, star, writeArt } from './lib.mjs';
 import { addUiLot1 } from './icons_ui_lot1.mjs';
+import { addUiFullHd } from './icons_ui_fullhd.mjs';
 
 const ATLAS = 'icons_ui';
 const files = {};
@@ -295,6 +296,8 @@ icon('help', (s) => {
 
 // IN-38 lô 1: 18 icon thay emoji (Balo, so Chiến lực, NPC) — Docs/design/ICON-REDESIGN.md.
 addUiLot1(icon);
+// Full HD lô 1 (Heather K-154): vẽ lại 6 nút HUD cùng tên khung (viền sáng, hình to, ít chi tiết nhỏ).
+addUiFullHd(icon);
 
 cleanDir(`icons/${ATLAS}`);
 for (const [n, svg] of Object.entries(files)) writeArt(`icons/${ATLAS}/${n}.svg`, svg);

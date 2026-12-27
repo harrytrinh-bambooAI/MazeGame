@@ -17,6 +17,9 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hdOutline, hdShadeDefs } from './hero_hd.mjs'; // lớp hoàn thiện Full HD (K-251227-153)
+/** Màu giáp/vải được đổ bóng mềm (neon, da, mực giữ phẳng) — K-251227-153. */
+const HD_R = ['#2E8B57', '#1F6B42', '#1F5F38', '#1A4F30', '#3BA56A', '#232A45', '#5B6478', '#8C97AD', '#4A5266', '#6B4A3A', '#3A2A22'];
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ART = resolve(HERE, '..');
@@ -43,6 +46,13 @@ export const CLIPS = {
   idle_gun: { fps: 12, loop: true, facings: ['down', 'side', 'up'], frames: 4 },
   run_gun: { fps: 12, loop: true, facings: ['down', 'side', 'up'], frames: 8, events: { 0: 'step', 4: 'step' } },
   attack_gun: { fps: 18, loop: false, facings: ['down', 'side', 'up'], frames: 4, events: { 1: 'release' } },
+  // Pháo + Nỏ (Harry 27/12 "Bơ có thêm vũ khí Pháo và Nỏ", K-251227-153): clip MỚI, clip cũ giữ nguyên tên/khung.
+  idle_cannon: { fps: 12, loop: true, facings: ['down', 'side', 'up'], frames: 4 },
+  run_cannon: { fps: 12, loop: true, facings: ['down', 'side', 'up'], frames: 8, events: { 0: 'step', 4: 'step' } },
+  attack_cannon: { fps: 14, loop: false, facings: ['down', 'side', 'up'], frames: 6, events: { 2: 'release' } },
+  idle_crossbow: { fps: 12, loop: true, facings: ['down', 'side', 'up'], frames: 4 },
+  run_crossbow: { fps: 12, loop: true, facings: ['down', 'side', 'up'], frames: 8, events: { 0: 'step', 4: 'step' } },
+  attack_crossbow: { fps: 16, loop: false, facings: ['down', 'side', 'up'], frames: 5, events: { 1: 'release' } },
   block: { fps: 16, loop: false, facings: ['down', 'side', 'up'], frames: 4, events: { 2: 'block' } },
   hurt: { fps: 12, loop: false, facings: ['down', 'side', 'up'], frames: 2 },
   rescued: { fps: 12, loop: false, facings: ['down'], frames: 6 },
@@ -81,7 +91,7 @@ export const BASE_DEFS = `
 <mask id="r-colmask" maskUnits="userSpaceOnUse" x="-60" y="-200" width="120" height="210"><rect x="-60" y="-200" width="120" height="210" fill="url(#r-fadeup)"/></mask>
 <filter id="rmA-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
 <filter id="r-shadowblur" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="1.2"/></filter>
-<filter id="r-outline" x="-25%" y="-25%" width="150%" height="150%"><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="5" intercept="-3"/></feComponentTransfer><feMorphology in="a" operator="dilate" radius="1.6" result="d"/><feFlood flood-color="${INK}"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+${hdOutline('r-outline', INK)}
 <filter id="r-rim" x="-25%" y="-25%" width="150%" height="150%"><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="5" intercept="-3"/></feComponentTransfer><feMorphology in="a" operator="dilate" radius="2.8" result="d"/><feFlood flood-color="#FF4D2E"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <g id="rmA-corehex" stroke="${INK}" stroke-linejoin="round"><path d="M0 -5 L4.5 -2.5 L4.5 2.5 L0 5 L-4.5 2.5 L-4.5 -2.5 Z" fill="${OR}" stroke-width="2.5"/><path d="M0 -2.4 L2.1 -1.2 L2.1 1.2 L0 2.4 L-2.1 1.2 L-2.1 -1.2 Z" fill="#FFFFFF" stroke="none"/></g>
 <g id="rmA-thigh-n" stroke="${INK}" stroke-width="3" stroke-linejoin="round"><path d="M-7 -3 L7 -3 L6.5 25 L-6.5 25 Z" fill="#1F5F38"/><path d="M3 12 L4 21" stroke="${OR}" stroke-width="2" stroke-linecap="round"/></g>
@@ -106,6 +116,9 @@ export const BASE_DEFS = `
 <g id="rmA-arrow" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"><path d="M-26 -1.5 L0 -1.5 L0 1.5 L-26 1.5 Z" fill="#FFF3C4"/><path d="M0 -4.5 L9 0 L0 4.5 Z" fill="${OR}"/><path d="M-24 0 L-31 -5.5 L-20 -1.5 Z M-24 0 L-31 5.5 L-20 1.5 Z" fill="${GOLD}"/></g>
 <g id="r-arrowP"><path d="M-30 0 L10 0" stroke="${OR}" stroke-width="7" opacity="0.55" filter="url(#rmA-blur)"/><g stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"><path d="M-28 -2 L0 -2 L0 2 L-28 2 Z" fill="${GOLD}"/><path d="M0 -6 L13 0 L0 6 L2.5 0 Z" fill="${OR}"/><path d="M-22 0 C-26 -9 -33 -9 -36 -7 C-32 -4 -27 -2 -22 0 Z M-22 0 C-26 9 -33 9 -36 7 C-32 4 -27 2 -22 0 Z" fill="${LIME}"/></g><path d="M-26 -0.6 L-2 -0.6" stroke="#FFFFFF" stroke-width="1" opacity="0.9"/></g>
 <g id="rmA-gun"><g transform="translate(3,-8)" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"><path d="M-6 -6 L0 -12 L5 -12 L3 -6 Z" fill="${OR}"/><path d="M-11 -2 L-7 -7 L14 -6 L18 -2 L18 4 L14 6 L2 6 L0 13 L-7 13 L-5 6 L-11 5 Z" fill="#2E8B57"/><path d="M2 6 L14 6 L18 4 L18 1 L2 2 Z" fill="#1F6B42" stroke="none"/><path d="M4 -5 L4 5 M8 -5 L8 5" stroke="${OR}" stroke-width="2"/><path d="M17 -5 L23 -5 L25 0 L23 5 L17 5 Z" fill="#232A45"/><ellipse cx="24.5" cy="0" rx="2.5" ry="5.5" fill="${CYAN}"/></g></g>
+<g id="rmA-cannon"><g transform="translate(2,-10)" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"><path d="M-4 7 L4 7 L2 15 L-6 15 Z" fill="#232A45"/><path d="M-22 -8 L-15 -9.5 L-15 9.5 L-22 8 Z" fill="#232A45"/><path d="M-15 -7.5 L26 -7.5 L26 7.5 L-15 7.5 Z" fill="#2E8B57"/><path d="M-15 1.5 L26 1.5 L26 7.5 L-15 7.5 Z" fill="#1F6B42" stroke="none"/><path d="M-15 -7.5 L26 -7.5 L26 7.5 L-15 7.5 Z" fill="none"/><path d="M-6 -7.5 L-6 7.5 M15 -7.5 L15 7.5" stroke="${OR}" stroke-width="2.5"/><path d="M-1 -7.5 L3 -13 L10 -13 L10 -7.5 Z" fill="${OR}" stroke-width="2"/><path d="M26 -10.5 L34 -10.5 L36.5 -6.5 L36.5 6.5 L34 10.5 L26 10.5 Z" fill="#5B6478"/><ellipse cx="35.5" cy="0" rx="2.6" ry="6.5" fill="${CYAN}"/><path d="M-12 -4.5 L22 -4.5" stroke="#8FE3B0" stroke-width="1.6" stroke-linecap="round"/></g></g>
+<g id="rmA-xbow"><g transform="translate(2,-6)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M14 -24 Q24 -14 19 -2 M14 24 Q24 14 19 2" fill="none" stroke-width="7"/><path d="M14 -24 Q24 -14 19 -2 M14 24 Q24 14 19 2" fill="none" stroke="#2E8B57" stroke-width="3.6"/><path d="M14 -24 L3 0 L14 24" fill="none" stroke="${GOLD}" stroke-width="1.8"/><path d="M-2 3 L4 3 L2 10 L-4 10 Z" fill="#232A45" stroke-width="2.5"/><path d="M-20 6 L-17 -2 L-14 -3 L23 -3 L25.5 0 L23 3 L-14 3 L-16 6 Z" fill="#6B4A3A" stroke-width="2.5"/><path d="M-4 -3 L23 -3 L23 -0.8 L-4 -0.8 Z" fill="#232A45" stroke-width="1.5"/><path d="M3 -3.4 L25 -3.4" stroke="#FFF3C4" stroke-width="2.2"/><path d="M25 -6.4 L31 -3.4 L25 -0.4 Z" fill="${OR}" stroke-width="1.5"/></g></g>
+<g id="rmA-xbowE"><g transform="translate(2,-6)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M14 -24 Q24 -14 19 -2 M14 24 Q24 14 19 2" fill="none" stroke-width="7"/><path d="M14 -24 Q24 -14 19 -2 M14 24 Q24 14 19 2" fill="none" stroke="#2E8B57" stroke-width="3.6"/><path d="M14 -24 L17 0 L14 24" fill="none" stroke="${GOLD}" stroke-width="1.8"/><path d="M-2 3 L4 3 L2 10 L-4 10 Z" fill="#232A45" stroke-width="2.5"/><path d="M-20 6 L-17 -2 L-14 -3 L23 -3 L25.5 0 L23 3 L-14 3 L-16 6 Z" fill="#6B4A3A" stroke-width="2.5"/><path d="M-4 -3 L23 -3 L23 -0.8 L-4 -0.8 Z" fill="#232A45" stroke-width="1.5"/></g></g>
 <g id="rmA-shield" stroke="${INK}" stroke-width="3" stroke-linejoin="round"><path d="M1 -22 L12 -13 L12 13 L1 22 L-9 13 L-9 -13 Z" fill="#2E8B57"/><path d="M1 -22 L12 -13 L12 13 L1 22 Z" fill="#1F6B42" stroke-width="2"/><path d="M1 -22 L12 -13 L11 -9.5 L1 -17.5 L-8 -9.5 L-9 -13 Z" fill="#8C97AD" stroke-width="2"/><path d="M1 -14 L7.5 -8.5 L7.5 8.5 L1 14 L-5 8.5 L-5 -8.5 Z" fill="none" stroke="${OR}" stroke-width="2.5"/><path d="M1.5 -6.5 L5 0 L1.5 6.5 L-2 0 Z" fill="${OR}" stroke-width="2"/></g>
 
 ${half('rF-torso', 0, 110, F_TORSO)}
@@ -156,7 +169,7 @@ function frameSvg({ body, fxBack = '', fxFront = '', shadow = 1, lift = 0, rim =
   const sh = `<ellipse cx="0" cy="0" rx="${f1(28 * shadow)}" ry="${f1(5 * shadow)}" fill="#000" opacity="${f1(0.3 * Math.min(1, shadow + 0.2))}" filter="url(#r-shadowblur)"/>`;
   const filt = rim ? 'r-rim' : 'r-outline';
   const inner = `${fxBack}<g transform="translate(0,${lift})"${opacity !== 1 ? ` opacity="${opacity}"` : ''}><g filter="url(#${filt})">${body}</g></g>${fxFront}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs>${DEFS}</defs><g transform="translate(${ANCHOR.x},${ANCHOR.y}) scale(${SCALE})">${sh}${wrap ? `<g transform="${wrap}">${inner}</g>` : inner}</g></svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs>${hdShadeDefs(DEFS, HD_R, 'hdr')}</defs><g transform="translate(${ANCHOR.x},${ANCHOR.y}) scale(${SCALE})">${sh}${wrap ? `<g transform="${wrap}">${inner}</g>` : inner}</g></svg>\n`;
 }
 
 // ───────────────────────── Hiệu ứng dùng chung ─────────────────────────
@@ -415,7 +428,7 @@ function frontPose(p, view) {
     if (!it.item) return '';
     const a = it.ang ?? 0;
     // Súng chĩa sang trái: lật dọc để ống ngắm vẫn ở trên.
-    const flip = it.item === 'gun' && Math.cos(a * RAD) < -0.01 ? ' scale(1,-1)' : '';
+    const flip = HEAVY_FLIP.has(it.item) && Math.cos(a * RAD) < -0.01 ? ' scale(1,-1)' : '';
     const id = it.item === 'shield' ? (down ? 'rmA-shield' : 'rB-shield') : `rmA-${it.item}`;
     const off = it.off ?? [0, 0];
     return `<g transform="translate(${f1(A.T[0] + off[0])},${f1(A.T[1] + off[1])}) rotate(${f1(a)}) scale(${it.s ?? 1})${flip}"><use href="#${id}"/></g>`;
@@ -717,6 +730,139 @@ function mergeDefs(base, overrides = {}) {
   return out.join('\n');
 }
 
+// ───────────────────────── Pháo + Nỏ (K-251227-153 · Harry 27/12 "Bơ có thêm vũ khí Pháo và Nỏ") ─────────────────────────
+// Pháo: ống phóng nặng 2 tay — đứng/chạy vác chúc xuống trước, bắn = nạp lõi cyan → chớp nòng to + khựng giật lùi → hồi.
+// Nỏ: giương ngang 2 tay — bắn = bật dây (nỏ rỗng), giật nhẹ → kéo dây nạp tên → về thế. Đạn/hình trúng nằm ở fx_weapons (Heather).
+const HEAVY_FLIP = new Set(['gun', 'cannon', 'xbow', 'xbowE']);
+const STAND_CANNON = { main: { hand: [24, -62], item: 'cannon', ang: 62 }, off: { hand: [4, -60], item: null } };
+const STAND_XBOW = { main: { hand: [28, -62], item: 'xbow', ang: 76 }, off: { hand: [12, -60], item: null } };
+const smoke = (x, y, s = 1, op = 0.6) =>
+  `<g fill="#C9CCE6" stroke="${INK}" stroke-width="1.4" opacity="${op}"><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(6 * s)}"/><circle cx="${f1(x + 7 * s)}" cy="${f1(y - 4 * s)}" r="${f1(4.5 * s)}"/><circle cx="${f1(x - 6 * s)}" cy="${f1(y - 5 * s)}" r="${f1(4 * s)}"/></g>`;
+/** Điểm trong hệ vũ khí (lx, ly) → tọa độ khi tay ở h, xoay a độ. */
+const wpt = (h, a, lx, ly) => [h[0] + lx * Math.cos(a * RAD) - ly * Math.sin(a * RAD), h[1] + lx * Math.sin(a * RAD) + ly * Math.cos(a * RAD)];
+
+/** Chạy 2 tay: chân/nhún như run, vũ khí giữ trước người, tay phụ đỡ thân vũ khí. */
+function runHeavy(view, base, mainH, offH, ang) {
+  return runFront(view, base, false).map((p, i) => {
+    const sw = [0, -3, -5, -3, 0, 3, 5, 3][i];
+    const o = pose(view, base, { main: { hand: [mainH[0], mainH[1] + sw * 0.6], ang: ang + sw }, off: { hand: [offH[0], offH[1] + sw * 0.6] } });
+    return { ...p, main: o.main, off: o.off };
+  });
+}
+
+/** Bắn pháo hướng xuống (nòng về người xem) / lên (giơ ống qua vai, nòng chĩa lên). */
+function attackCannonFront(view) {
+  const down = view === 'down';
+  const A = down ? 90 : -90;
+  const H = down ? [12, -70] : [-16, -116];
+  const O = down ? [2, -62] : [-6, -104];
+  const P = (o) => {
+    const p = down ? pose('down', STAND_CANNON, o) : pose('down', STAND_CANNON, o);
+    return down ? p : { ...p, main: { ...p.main, front: true }, off: { ...p.off, front: true } };
+  };
+  const tip = (h) => wpt(h, A, 38, -10);
+  const d = down ? 1 : -1;
+  const k = (dy, o = {}) => ({ main: { hand: [H[0], H[1] + dy * d], ang: A }, off: { hand: [O[0], O[1] + dy * d] }, ...o });
+  const T0 = tip([H[0], H[1]]);
+  const T2 = tip([H[0], H[1] - 7 * d]);
+  const fr = [
+    P(k(0, { bob: 1 })),
+    P(k(1, { bob: 2, core: [16, 1], fxFront: glow(T0[0], T0[1] + 2 * d, 9, 'r-cyan', 0.85) })),
+    P(k(-7, { bob: -1, lift: down ? -3 : 3, core: [18, 1], fxFront: muzzle(T2[0], T2[1] + 6 * d, A, 1.7) + smoke(T2[0] - 10, T2[1] + 2 * d, 0.9, 0.55) })),
+    P(k(-5, { bob: 0, lift: down ? -2 : 2, fxFront: smoke(T2[0] - 12, T2[1] - 4 * d, 1.1, 0.5) + smoke(T2[0] + 10, T2[1] + 4 * d, 0.8, 0.4) })),
+    P(k(-2, { bob: 1, fxFront: smoke(T2[0] - 14, T2[1] - 12 * d, 1.2, 0.3) })),
+    P({ bob: 1 }),
+  ];
+  return down ? fr : fr.map((p, i) => (i === 5 ? pose('up', STAND_CANNON, { bob: 1 }) : p));
+}
+
+/** Bắn nỏ: giương ngang trước ngực, bật dây → giật nhẹ → kéo dây nạp tên → về thế. */
+function attackXbowFront(view) {
+  const down = view === 'down';
+  const A = down ? 90 : -90;
+  const H = down ? [10, -68] : [-14, -114];
+  const O = down ? [0, -62] : [-4, -104];
+  const d = down ? 1 : -1;
+  const P = (o) => {
+    const p = pose('down', STAND_XBOW, o);
+    return down ? p : { ...p, main: { ...p.main, front: true }, off: { ...p.off, front: true } };
+  };
+  const T = wpt(H, A, 31, -9.4);
+  const fr = [
+    P({ bob: 1, main: { hand: H, ang: A }, off: { hand: O } }),
+    P({ bob: 2, main: { hand: [H[0], H[1] - 3 * d], ang: A, item: 'xbowE' }, off: { hand: [O[0], O[1] - 3 * d] }, fxFront: diamond(T[0], T[1] + 2 * d, 0.7, OR) }),
+    P({ bob: 1, main: { hand: [H[0], H[1] - 2 * d], ang: A, item: 'xbowE' }, off: { hand: [O[0], O[1] - 2 * d] } }),
+    P({ bob: 1, main: { hand: [H[0] + 6, H[1] + 4 * d], ang: A - 24 * d, item: 'xbowE' }, off: { hand: [O[0] + 18, O[1] - 16 * d] } }),
+    P({ bob: 1, main: { hand: [H[0] + 2, H[1]], ang: A - 8 * d }, off: { hand: O } }),
+  ];
+  return down ? fr : fr.map((p, i) => (i === 4 ? pose('up', STAND_XBOW, { bob: 1 }) : p));
+}
+
+/** Tư thế ngang 2 tay từ một khung: bỏ cung/súng/khiên, tay xa cầm vũ khí, tay gần đỡ thân vũ khí (vẽ đè lên). */
+function toHeavyPose(f, item, hand, ang, offHand) {
+  const g = cloneFrame(f);
+  const keep = g.layers.filter((l) => !['bow', 'bowd', 'raw', 'arrow', 'gun', 'shield', 'cannon', 'xbow', 'xbowE'].includes(l[0]));
+  const order = ['sec', 'thigh-f', 'shin-f', 'foot-f', 'thigh-n', 'shin-n', 'foot-n', 'torso', 'uarm-f', 'pad-f', 'farm-f', 'fist-f', 'W', 'uarm-n', 'farm-n', 'fist-n', 'pad-n'];
+  const layers = order.map((n) => (n === 'W' ? [item, 0, 0, 0] : keep.find((l) => l[0] === n)));
+  solveSideArm(layers, 'f', hand, 1);
+  solveSideArm(layers, 'n', offHand, 1);
+  const fist = layers.find((l) => l[0] === 'fist-f');
+  Object.assign(layers.find((l) => l[0] === item), { 1: fist[1], 2: fist[2], 3: ang });
+  return { ...g, layers, fxFront: undefined };
+}
+const HEAVY_SIDE = { cannon: { hand: [12, -64], ang: 14, off: [26, -70] }, xbow: { hand: [14, -66], ang: 10, off: [26, -68] } };
+function sideIdleHeavy(item, angDown) {
+  const K = HEAVY_SIDE[item];
+  return SIDE.idle.map((f) => {
+    const b = f.layers.find((l) => l[0] === 'torso')[2] + 51;
+    return toHeavyPose(f, item, [K.hand[0], K.hand[1] + b], K.ang + angDown + b, [K.off[0], K.off[1] + b]);
+  });
+}
+function sideRunHeavy(item, angDown) {
+  const K = HEAVY_SIDE[item];
+  const sway = [0, -1, -2, -1, 0, 1, 2, 1];
+  return SIDE.run.map((f, i) => {
+    const t = f.layers.find((l) => l[0] === 'torso');
+    const a = t[3] * RAD;
+    const toW = ([x, y]) => [t[1] + x * Math.cos(a) - y * Math.sin(a), t[2] + x * Math.sin(a) + y * Math.cos(a)];
+    const h = toW([K.hand[0], K.hand[1] + 51 + sway[i]]);
+    const o = toW([K.off[0], K.off[1] + 51 + sway[i]]);
+    return { ...toHeavyPose(f, item, h, K.ang + angDown + t[3] + sway[i] * 2, o), fxBack: f.fxBack };
+  });
+}
+/** Pháo ngang: ngắm → nạp → bắn (khựng lùi dx −5, nòng hất lên) → khói → hồi → về thế. */
+function sideAttackCannon() {
+  const f = SIDE.idle[0];
+  const K = HEAVY_SIDE.cannon;
+  const at = (dy, ang, dx = 0) => {
+    const g = toHeavyPose(f, 'cannon', [K.hand[0] + dx * 0.4, K.hand[1] + dy], ang, [K.off[0] + dx * 0.4, K.off[1] + dy]);
+    return g;
+  };
+  const tip = (dy, ang) => wpt([K.hand[0], K.hand[1] + dy], ang, 38, -10);
+  const T = tip(-6, -2);
+  return [
+    { ...at(-6, 0) },
+    { ...at(-6, 0), fxFront: glow(tip(-6, 0)[0], tip(-6, 0)[1], 9, 'r-cyan', 0.85) },
+    { ...at(-9, -10, -5), dx: -5, fxFront: muzzle(T[0] + 6, T[1] - 2, -10, 1.7) + smoke(T[0] - 4, T[1] - 10, 0.9, 0.55) },
+    { ...at(-8, -6, -3), dx: -3, fxFront: smoke(T[0] - 8, T[1] - 16, 1.1, 0.45) },
+    { ...at(-6, -2, -1), dx: -1, fxFront: smoke(T[0] - 12, T[1] - 24, 1.2, 0.25) },
+    { ...at(0, K.ang) },
+  ];
+}
+/** Nỏ ngang: ngắm → bật dây → giật nhẹ → kéo dây nạp (tay gần lùi về báng) → về thế. */
+function sideAttackXbow() {
+  const f = SIDE.idle[0];
+  const K = HEAVY_SIDE.xbow;
+  const T = wpt([K.hand[0], K.hand[1] - 6], 0, 31, -9.4);
+  return [
+    toHeavyPose(f, 'xbow', [K.hand[0], K.hand[1] - 6], 0, [K.off[0], K.off[1] - 6]),
+    { ...toHeavyPose(f, 'xbowE', [K.hand[0] - 2, K.hand[1] - 7], -4, [K.off[0] - 2, K.off[1] - 7]), dx: -2, fxFront: diamond(T[0] + 4, T[1], 0.7, OR) },
+    { ...toHeavyPose(f, 'xbowE', [K.hand[0] - 1, K.hand[1] - 6], -2, [K.off[0] - 1, K.off[1] - 6]), dx: -1 },
+    toHeavyPose(f, 'xbowE', [K.hand[0] + 2, K.hand[1] - 2], 22, [K.off[0] - 12, K.off[1] - 4]),
+    toHeavyPose(f, 'xbow', [K.hand[0], K.hand[1]], K.ang + 4, [K.off[0], K.off[1]]),
+  ];
+}
+
 const DEFAULT_VARIANT = {
   /** Thân / đầu hướng ngang. */
   sideTorso: () => '<use href="#rmA-torso"/>',
@@ -753,6 +899,12 @@ export function buildRanger(variant) {
     frames[`run_gun_${v}`] = F(runFront(v, STAND_GUN, true), v, true);
     frames[`attack_gun_${v}`] = F(attackGunFront(v), v, false);
     frames[`block_${v}`] = F(blockFront(v), v, false);
+    frames[`idle_cannon_${v}`] = F(idleFront(v, STAND_CANNON), v, true);
+    frames[`run_cannon_${v}`] = F(runHeavy(v, STAND_CANNON, [22, -70], [6, -66], 66), v, true);
+    frames[`attack_cannon_${v}`] = F(attackCannonFront(v), v, false);
+    frames[`idle_crossbow_${v}`] = F(idleFront(v, STAND_XBOW), v, true);
+    frames[`run_crossbow_${v}`] = F(runHeavy(v, STAND_XBOW, [26, -66], [12, -64], 76), v, true);
+    frames[`attack_crossbow_${v}`] = F(attackXbowFront(v), v, false);
     frames[`hurt_${v}`] = F(hurtFront(v, STAND_BOW), v, false);
   }
   frames.idle_side = S(SIDE.idle, true);
@@ -763,6 +915,12 @@ export function buildRanger(variant) {
   frames.run_gun_side = S(sideRunGun(), true);
   frames.attack_gun_side = S(SIDE.attack_gun, false);
   frames.block_side = S(sideBlock(), false);
+  frames.idle_cannon_side = S(sideIdleHeavy('cannon', 4), true);
+  frames.run_cannon_side = S(sideRunHeavy('cannon', 2), true);
+  frames.attack_cannon_side = S(sideAttackCannon(), false);
+  frames.idle_crossbow_side = S(sideIdleHeavy('xbow', 0), true);
+  frames.run_crossbow_side = S(sideRunHeavy('xbow', 4), true);
+  frames.attack_crossbow_side = S(sideAttackXbow(), false);
   frames.hurt_side = S(SIDE.hurt, false);
   frames.rescued_down = F(rescuedDown(), 'down', false);
   frames.levelup_down = F(levelupDown(), 'down', false);

@@ -11,6 +11,9 @@
 import { C, Svg, bolt, circle, cleanDir, ellipse, g, line, nn, ngon, path, poly, polyline, rect, star, writeArt } from './lib.mjs';
 import { addClassKitIcons } from './class_kit_icons.mjs';
 import { addSkillVfxLot1 } from './skill_vfx_lot1.mjs';
+import { addClassKitIconsOwn } from './class_kit_icons_own.mjs';
+import { addWeaponSkillIcons } from './weapon_skill_icons.mjs';
+import { addSkillVfxLot2 } from './skill_vfx_lot2.mjs';
 
 const ICONS = 'icons_skills';
 const FX = 'fx_skills';
@@ -856,9 +859,16 @@ const GEN = {
 
 // Hệ chiêu theo dòng (IN-28, K-251227-109): 20 chiêu MỚI + 7 icon dòng, vẽ ở class_kit_icons.mjs.
 addClassKitIcons(icon);
+// 15 icon riêng cho chiêu đang dùng lại icon cũ (Heather K-154), tên khung = id chiêu.
+addClassKitIconsOwn(icon);
+// 25 icon riêng cho bộ chiêu theo vũ khí (IN-59 B, Heather K-251227-157): 10 Búa + 15 Gậy 2 tay, tên khung = id chiêu.
+addWeaponSkillIcons(icon);
 
 // Hiệu ứng chiêu riêng lô 1 (IN-41a, K-251227-132): 23 clip mới tên theo id chiêu kit_*, vẽ ở skill_vfx_lot1.mjs.
 addSkillVfxLot1(CLIPS, GEN);
+
+// Hiệu ứng chiêu riêng lô 2 (IN-41a, K-251227-154, Heather): 22 clip mới cho 16 chiêu mượn cùng hệ, vẽ ở skill_vfx_lot2.mjs.
+addSkillVfxLot2(CLIPS, GEN);
 
 // ----------------------------------------------------------------------- ghi file
 cleanDir(`icons/${ICONS}`);
