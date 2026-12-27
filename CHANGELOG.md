@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - 🔀 Gộp 0.7.14 vào nhánh 0.8 (Bán nhanh chọn theo loại, bảng so sánh đồ, giao diện vừa mọi cỡ màn, chip 💡 Gợi ý giữ nguyên)
 - 🔀 Gộp các sửa của 0.7.9–0.7.13 vào lô 0.8.x (boss % máu, giáp, hồi; bình 25 giây; bớt giật khi bắn chiêu liên tục)
+- 📖 Đổi dạng chiêu thật dễ: ở làng có nút 📖 to cạnh các nút chiêu, bấm một cái là mở ngay bảng chọn dạng chiêu (chỉ hiện khi bé đã học ít nhất 1 dạng 2); đang ở ngoài làng thì nút nằm trong màn Tạm dừng, mờ kèm nhắc "về làng để đổi" (Charlie, K-251228-242)
 - 📦 Vật nhặt trên map có hình riêng, không còn thùng "chữ thập" dễ nhầm là hồi máu: chìa cửa phụ, mảnh bảng chỉ đường, cuộn bản vẽ, đĩa bản ghi, bánh răng sửa chữa, bánh xe, bó ván, lá thư, kiện hàng, ngọc năng lượng; thùng vật tư mang dáng từng vùng (gỗ lá Rừng, pha lê Mỏ, thùng phuy Đầm, đồng Thành Cổ, vàng Lâu Đài) và cờ ga cho xe hộ tống (Heather, K-251227-192)
 - 🛡️ Mỗi bộ đồ có hình riêng: Vệ Binh Bình Minh (giáp vuông, tia nắng), Lữ Khách Gió (vây vuốt ngược, vệt gió), Tinh Tú (chóp nhọn, sao và trăng) đủ 8 món, cùng nhẫn riêng cho 5 bộ vùng và khiên Vệ Binh mới; vẽ sẵn áo choàng cho 8 bộ và áo choàng thường; nhìn ô Balo là biết món thuộc bộ nào (Dom, K-251227-188)
 - 🏡 Ở làng không còn hiện nhầm dấu "🌀 Mê cung tự do" còn sót từ ván trước trên khung Mục tiêu.

@@ -61,6 +61,7 @@
 .btn.bp-ok { min-width: 120px; min-height: 52px; font-size: 28px }
 
 .pause-extra { display: flex; gap: 10px; justify-content: center; align-items: center }
+.btn.pause-swap { min-width: 48px; min-height: 48px; padding: 0 10px; font-size: 22px }
 .btn.pause-lock { min-width: 48px; min-height: 48px; padding: 0 10px; font-size: 20px; opacity: .8 }
 .btn.pause-rest { min-height: 48px; font-size: 22px; animation: rn-yawn 2s ease-in-out infinite }
 

@@ -8,6 +8,8 @@ import { BaseScreen } from './base';
 import { CoopIcon, Icon, itemIconFrame } from './icons';
 import type { ItemRecord } from '@/domain/records';
 import { isShortRun } from '@/domain/race';
+import { charPanel } from '@/app/charPanelApi';
+import { kitFormIds, kitWeaponOf } from '@/domain/character/classKit';
 import { SettingsScreen } from './settings';
 import { AtlasSprite } from './atlasSprite';
 import './uiShared.css';
@@ -625,6 +627,17 @@ function Pause({ app }: { app: App }) {
   const inBoss = levelId.startsWith('boss:');
   const storyRun = /\|s=/.test(levelId); // HOTFIX 0.7.7: "Chơi tiếp" chỉ cho màn cốt truyện; mê cung tự do ghi "Tiếp tục"
   const curRegion = playingRegion(app.content, levelId);
+  const ch = app.character ? app.service.view(app.character.id) : undefined;
+  const hasForm = !!ch && kitFormIds(app.content, ch.character.classId, ch.character.level, ch.character.flags, kitWeaponOf(app.content, ch.character, ch.items)).length > 0;
+  const inVillage = levelId === 'village';
+  const swapForm = () => {
+    app.resume();
+    app.bus.emit('pause', undefined);
+    charPanel.open(() => {
+      app.bus.emit('resume', undefined);
+      app.emitCharacter();
+    }, true);
+  };
   return (
     <div class="overlay center dim" ref={ref}>
       <div class="panel pause-panel">
@@ -653,6 +666,14 @@ function Pause({ app }: { app: App }) {
         </div>
         <div class="pause-extra">
           <ReloadButton app={app} testId="reload-pause" />
+          {hasForm && (
+            <>
+              <button class="btn ghost pause-swap" data-nav data-testid="pause-swap" aria-label={inVillage ? 'Đổi dạng chiêu' : 'Về làng để đổi dạng chiêu'} disabled={!inVillage} onClick={swapForm}>
+                📖
+              </button>
+              {!inVillage && <small class="muted" data-testid="pause-swap-note">về làng để đổi</small>}
+            </>
+          )}
           {levelId !== 'village' && (
             <button class={`btn ${rest ? 'primary pause-rest' : 'ghost'}`} data-nav data-testid={rest ? 'pause-rest-village' : 'pause-home'} aria-label="Về căn cứ" onClick={() => void app.restGoVillage()}>
               {rest ? '😴 🏡' : '🏠'}

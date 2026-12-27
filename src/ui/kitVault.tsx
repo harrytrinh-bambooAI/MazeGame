@@ -43,8 +43,8 @@ const POWER_LABEL: Record<string, [string, string, number]> = {
 };
 
 /** `qty` = số món trong túi theo khoá (trang sách, Ấn). */
-export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord; inMaze: boolean; qty: (key: string) => number }) {
-  const [pick, setPick] = useState<string | null>(null);
+export function KitVault({ app, c, inMaze, qty, initialPick }: { app: App; c: CharacterRecord; inMaze: boolean; qty: (key: string) => number; initialPick?: string }) {
+  const [pick, setPick] = useState<string | null>(initialPick ?? null);
   const weapon = kitWeaponOf(app.content, c, app.service.view(c.id)?.items ?? new Map());
   // Chiêu đang dùng dạng biến thể (id `_v1`) vẫn nằm ở chỗ chiêu gốc: giao diện khoá theo id chiêu vũ khí gốc (`variantOf`).
   const vault = kitVault(app.content, c.classId, c.level, c.flags, weapon).map((l) => ({ ...l, skills: l.skills.map((x) => (x.skill.variantOf ? { ...x, skill: { ...x.skill, id: x.skill.variantOf } } : x)) }));
