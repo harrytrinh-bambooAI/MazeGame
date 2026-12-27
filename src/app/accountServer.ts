@@ -102,6 +102,18 @@ const BASE_KEY = 'mca.acc.base';
 /** Mốc lần đồng bộ trước: l = updatedAt máy này, s = updatedAt máy chủ, cùng một thời điểm (dùng bù lệch giờ, ACC-04 C-2). */
 type Base = { l: number; s: number };
 
+/** Tiến độ nhân vật trong save (cấp, EXP, số cờ nhiệm vụ) để so hai bản lệch nhau; save không có `character` → 0 (rơi về so updatedAt). */
+function progressOf(save: unknown): number[] {
+  const c = (save as { character?: { level?: unknown; exp?: unknown; flags?: unknown } } | null)?.character;
+  const n = (v: unknown) => (typeof v === 'number' ? v : 0);
+  return [n(c?.level), n(c?.exp), c?.flags && typeof c.flags === 'object' ? Object.keys(c.flags).length : 0];
+}
+/** >0: a cao hơn b; <0: thấp hơn; 0: bằng nhau (so lần lượt cấp → EXP → cờ). */
+function cmpProgress(a: number[], b: number[]): number {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i]! - b[i]!;
+  return 0;
+}
+
 export class SyncedAccountStore implements AccountStore {
   private dead = new Set<string>(); // ID máy chủ báo 404/401 trong phiên này: không thử lặp (tránh khoá IP cả nhà)
   constructor(private local: LocalAccountStore, private api: AccountApi, private bridge: SaveBridge, private kv: Kv = { get: () => null, set: () => {} }) {}
@@ -180,7 +192,9 @@ export class SyncedAccountStore implements AccountStore {
   /**
    * Đồng bộ hai chiều. So theo MỐC lần trước (không so giờ máy bé với giờ máy chủ):
    * chỉ máy chủ đổi → kéo về; chỉ máy này đổi → PUT với updatedAt = mốc máy chủ + phần đã chơi thêm (bù lệch giờ);
-   * cả hai đổi → bản có updatedAt (đã bù) lớn hơn thắng. Chưa có mốc → so thẳng như hợp đồng.
+   * cả hai đổi → bản có TIẾN ĐỘ cao hơn (cấp → EXP → cờ nhiệm vụ) thắng, không xét mới sửa hơn (máy đang mở game không đè bản cao hơn);
+   * tiến độ bằng nhau → bản có updatedAt (đã bù) lớn hơn thắng. Cùng nhân vật mà hai bên đổi khác nhau (đồ, vàng) → giữ nguyên bản tiến độ cao hơn.
+   * Chưa có mốc → so thẳng như hợp đồng.
    * `canApply` false (đang trong ván…) thì không ghi đè gì. Offline/lỗi → 'offline', không ném lỗi.
    */
   async sync(charId: string, canApply: () => boolean = () => true, pull = true): Promise<SyncResult> {
@@ -198,7 +212,8 @@ export class SyncedAccountStore implements AccountStore {
       const serverChanged = !b || r.updatedAt !== b.s;
       const skew = r.serverNow ? r.serverNow - Date.now() : 0; // lệch đồng hồ máy này so với máy chủ
       const localAt = b ? b.s + (snap.updatedAt - b.l) : snap.updatedAt + skew; // updatedAt máy này quy về đồng hồ máy chủ
-      const serverWins = r.save && serverChanged && (!localChanged || r.updatedAt > localAt);
+      const prog = r.save && localChanged && serverChanged ? cmpProgress(progressOf(r.save), progressOf(snap.save)) : 0;
+      const serverWins = r.save && serverChanged && (!localChanged || prog > 0 || (prog === 0 && r.updatedAt > localAt));
       if (serverWins) {
         if (!pull) return 'same';
         if (!canApply()) return 'skipped'; // người chơi vào ván trong lúc chờ mạng

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi đồng bộ: máy đang mở game không còn ghi đè bản cao cấp hơn trên máy chủ (cấp 20 bị đẩy lại về 11) — khi hai bản lệch nhau, bản có cấp/EXP/nhiệm vụ cao hơn được giữ (B-K-251227-241).
 
 ## [0.7.13] · 2026-12-28
 - Nhìn thấy giáp của boss: vòng vàng quanh boss khi bất tử (vòng mảnh khi sắp bật), chữ 🛡 khi đánh trúng giáp, và số xanh "+N" nổi lên khi boss hồi máu (K-251227-235).
