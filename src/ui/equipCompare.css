@@ -1,0 +1,6 @@
+.eq-cmp { display: flex; flex-direction: column; gap: 3px; margin: 6px 0; padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); font-size: 13px }
+.eq-cmp-row { display: flex; align-items: center; gap: 6px }
+.eq-cmp-row.wrap { flex-wrap: wrap; gap: 4px 10px }
+.eq-cmp-power { font-size: 15px }
+.eq-cmp em { font-style: normal }
+.eq-cmp-stat small { opacity: 0.8 }

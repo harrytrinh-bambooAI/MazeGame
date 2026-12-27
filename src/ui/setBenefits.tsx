@@ -4,7 +4,7 @@ import type { RarityId } from '@/content';
 import { SET_TIER_LIVE, setBonusTable, type SetStatus } from '@/domain/items/equipment';
 import './setBenefits.css';
 
-const STAT_ICON: Record<string, string> = { hp: '❤️', mana: '💧', atk: '⚔️', def: '🛡️', speed: '👟' };
+export const STAT_ICON: Record<string, string> = { hp: '❤️', mana: '💧', atk: '⚔️', def: '🛡️', speed: '👟' };
 
 function effectLabel(app: App, e: Record<string, unknown>, mult: number, fallback: string): string {
   if ('special' in e) return `✨ ${fallback}`;
