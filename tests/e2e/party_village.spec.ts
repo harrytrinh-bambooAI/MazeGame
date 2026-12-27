@@ -130,5 +130,45 @@ for (const { w, h } of SIZES) {
       for (const p of [A, B, C]) await p.ctx.close();
       await relay.close();
     });
+
+    test('T14 (SOC-9): làng chung → chạm bạn → 🔁 mở cửa sổ giao dịch trên cả hai máy', async ({ browser }) => {
+      test.setTimeout(240_000);
+      const relay = await startRelay();
+      const A = await lobbyOf(browser, 'Bo', true);
+      const B = await lobbyOf(browser, 'Sua', false);
+      await startTeam(A, [B]);
+      await A.page.evaluate(`(() => { const m = window.__mca.maze(); m.finished = true; m.partyEnded = true; m.hostLink?.end('win'); return window.__mca.app.completeLevel(); })()`);
+      for (const p of [A, B]) await expect(p.page.getByTestId('victory')).toBeVisible({ timeout: 30_000 });
+      await A.page.getByTestId('victory-village').tap();
+      for (const p of [A, B]) await expect.poll(() => levelId(p.page), { timeout: 40_000 }).toBe('village');
+      for (const p of [A, B]) await p.page.waitForFunction(() => !!window.__mca!.party() && window.__mca!.party()!.net !== 'closed', null, { timeout: 30_000 });
+      await A.page.waitForTimeout(1500);
+      const heroPoint = (page: Page, seat: number) =>
+        page.evaluate((sd) => {
+          const m = window.__mca!.maze() as any;
+          const b = m.heroViews[sd].sprite.getBounds();
+          const cam = m.cameras.main;
+          const r = (m.game.canvas as HTMLCanvasElement).getBoundingClientRect();
+          return { x: r.left + ((b.centerX - cam.worldView.x) * cam.zoom * r.width) / cam.width, y: r.top + ((b.centerY - cam.worldView.y) * cam.zoom * r.height) / cam.height };
+        }, seat);
+      await expect(async () => {
+        if (!(await A.page.getByTestId('pcard').count())) {
+          const p = await heroPoint(A.page, 1);
+          await A.page.touchscreen.tap(p.x, p.y);
+        }
+        await expect(A.page.getByTestId('pcard')).toBeVisible({ timeout: 1500 });
+      }).toPass({ timeout: 20_000 });
+      await expect(A.page.getByTestId('pcard-power')).toBeVisible({ timeout: 6_000 });
+      await expect(A.page.getByTestId('pcard-trade')).toBeEnabled(); // làng chung: không còn ⚔
+      await A.page.getByTestId('pcard-trade').tap();
+      await expect(A.page.getByTestId('pcard')).toHaveCount(0);
+      await expect(B.page.getByTestId('req-accept')).toBeVisible({ timeout: 15_000 });
+      await B.page.getByTestId('req-accept').tap();
+      for (const p of [A, B]) await expect(p.page.getByTestId('trade')).toHaveAttribute('data-step', 'window', { timeout: 15_000 });
+      await A.page.screenshot({ path: `test-results-partyvillage/t14-trade-A-${w}x${h}.png` });
+      await noScroll(A.page);
+      for (const p of [A, B]) await p.ctx.close();
+      await relay.close();
+    });
   });
 }

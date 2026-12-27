@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🔁 Ở làng chung, chạm bạn rồi bấm 🔁 Đổi thì mở cửa sổ đổi đồ cho cả hai bé (trong ván chiến đấu vẫn xám ⚔); đổi đồ ở sảnh như cũ (Hank, K-251228-SOC-9)
 - 🪪 Chạm vào bạn cùng chơi trong ván chung thì hiện thẻ thông tin: 10 ô đồ đang mặc, ⚡ Chiến lực, chỉ số (không vàng, balo, thú cưng); bạn dùng máy cũ thì hiện 📵; nút ➕ Mời và 🔁 Đổi xám chờ luồng mời và cửa sổ đổi đồ (Hank, K-251228-SOC-5)
 - 🔁 Cửa sổ đổi đồ mới: 3 cột mình · nút giữa · bạn, 20 ô mỗi bên + ô vàng bấm bàn số, chọn đồ từ Balo (món đang mặc/khóa xám), ✔ khóa, vòng đếm 10 giây, ✖ Hủy mở khóa, bên kia đổi thì ✔ bị bỏ; bỏ màn đổi đồ cũ chọn giá 3 bậc (Sven, K-251228-SOC-6).
 - 🔁 (Nền cửa sổ đổi đồ) Sửa lỗ hở: nếu bên kia vừa đổi đồ/vàng đúng lúc mình bấm ✔ thì ✔ đó bị từ chối (mình phải ✔ lại sau khi thấy thay đổi), không còn khóa nhầm phần đã bị sửa (Justin, K-251228-254).

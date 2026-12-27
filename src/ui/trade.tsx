@@ -10,6 +10,7 @@ import { createTradeVault } from '@/party/tradeVault';
 import { useKeyboardNav, useStore } from './hooks';
 import { Icon } from './icons';
 import { useAutoRead } from './readAloud';
+import { infoCard, infoCardActions } from '@/app/infoCardApi';
 import { Portrait, TradeWindow, type Hero, type WinUi } from './tradeWindow';
 import './trade.css';
 
@@ -47,7 +48,7 @@ export interface TradeApi {
 }
 
 /** Móc nối TradeEngine với sảnh. `active` = phòng ở pha sảnh (engine chỉ sống trong pha này). */
-export function useTrade(p: { app: App; s: LanSession; charId: string | undefined; active: boolean }): TradeApi {
+export function useTrade(p: { app: App; s: LanSession; charId: string | undefined; active: boolean; village?: () => boolean }): TradeApi {
   const { app, s } = p;
   const tradeOn = useStore(app.store, (st) => st.settings.tradeOn);
   const onRef = useRef(tradeOn);
@@ -65,7 +66,7 @@ export function useTrade(p: { app: App; s: LanSession; charId: string | undefine
   useEffect(() => {
     if (!p.active || !s.room.members.length) return;
     const vault = createTradeVault(app.service as never, app.content, () => charRef.current);
-    const port = tradePortFromSession(s, { enabled: () => onRef.current, canTrade: () => !s.room.count && !s.room.waiting });
+    const port = tradePortFromSession(s, { enabled: () => onRef.current, canTrade: () => !s.room.count && !s.room.waiting, village: p.village });
     const e = new TradeEngine(port, vault, app.content);
     eng.current = e;
     const off = e.on((ev) => onEvent(ev));
@@ -242,4 +243,31 @@ function TradeView({ app, s, charId, ui, go, cur, close, engine }: { app: App; s
       ) : null}
     </div>
   );
+}
+
+/** Đổi đồ ở làng chung (PD-480): engine sống theo phiên ván chung khi `inVillage`; nút 🔁 trên thẻ thông tin (SOC-5) cắm vào đây. Trong ván chiến đấu không cắm → nút giữ ⚔. */
+export function TradeHost({ app }: { app: App }) {
+  const party = app.party;
+  const screen = useStore(app.store, (st) => st.screen);
+  const inVillage = useStore(app.store, (st) => st.inVillage);
+  const charId = useStore(app.store, (st) => st.charId);
+  const on = screen === 'playing' && !!party && inVillage;
+  if (!on || !party) return null;
+  return <VillageTrade app={app} s={party.session} charId={charId ?? undefined} />;
+}
+
+function VillageTrade({ app, s, charId }: { app: App; s: LanSession; charId: string | undefined }) {
+  const trade = useTrade({ app, s, charId, active: true, village: () => true });
+  const openRef = useRef(trade.open);
+  openRef.current = trade.open;
+  useEffect(() => {
+    infoCardActions.trade = (lan) => {
+      infoCard.close();
+      openRef.current(lan);
+    };
+    return () => {
+      infoCardActions.trade = undefined;
+    };
+  }, []);
+  return trade.node;
 }

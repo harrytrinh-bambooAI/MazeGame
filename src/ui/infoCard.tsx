@@ -135,7 +135,7 @@ function InfoCardView({ app, t }: { app: App; t: InfoCardTarget }) {
   const party = app.party;
   // Lý do nút xám (chấm góc trên phải): ➕ chỉ đội trưởng mời được (👑) và bạn đã chung tổ rồi (🚫); 🔁 không đổi giữa ván (⚔).
   const inviteWhy = party && !party.isHost ? '👑' : party?.info.party.includes(t.lan) ? '🚫' : '';
-  const tradeWhy = '⚔';
+  const tradeWhy = app.store.get().inVillage ? '' : '⚔';
   const canInvite = !inviteWhy && !!infoCardActions.invite && st.k === 'full';
   const canTrade = !tradeWhy.length && !!infoCardActions.trade && st.k === 'full';
   const portrait = (

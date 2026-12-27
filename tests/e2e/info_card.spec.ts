@@ -122,7 +122,7 @@ for (const { w, h } of SIZES) {
       expect(stats[3]).toBe(Math.round(truth.def));
       expect(await card.innerText()).not.toMatch(/🪙|🎒|🐾|vàng/i);
       await fits(A);
-      for (const id of ['pcard-invite', 'pcard-trade']) await expect(A.getByTestId(id)).toBeDisabled(); // chưa có luồng mời / giao dịch trong ván (SOC-6, SOC-7)
+      for (const id of ['pcard-invite', 'pcard-trade']) await expect(A.getByTestId(id)).toBeDisabled(); // trong ván chiến đấu: mời chờ SOC-7, đổi bị ⚔
       await A.screenshot({ path: `${OUT}/full-${w}x${h}.png` });
       await A.getByTestId('pcard-close').click();
       await expect(card).toHaveCount(0);

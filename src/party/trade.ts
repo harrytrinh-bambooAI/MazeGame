@@ -697,7 +697,7 @@ export class TradeEngine {
 /** Cổng thật từ phiên chơi chung: tin đi qua `sendApp`/`onApp`, phòng đổi qua `subscribe`. `extra` = nối thêm điều kiện của UI (công tắc phụ huynh, đang đếm 3-2-1). */
 export function tradePortFromSession(
   s: Pick<LanSession, 'room' | 'sendApp' | 'onApp' | 'subscribe' | 'connState'>,
-  extra: { enabled: () => boolean; canTrade?: () => boolean; rand?: () => number } = { enabled: () => true },
+  extra: { enabled: () => boolean; canTrade?: () => boolean; village?: () => boolean; rand?: () => number } = { enabled: () => true },
 ): TradePort {
   let n = 0;
   const rand = extra.rand ?? Math.random;
@@ -706,7 +706,7 @@ export function tradePortFromSession(
     host: () => s.room.host,
     roomCode: () => s.room.code ?? 'room',
     // Giao dịch mới (bên được mời commit trước) chỉ an toàn khi MỌI bạn trong phòng là v6 (cờ `soc` trong `f`): phòng lẫn máy v4/v5 thì chặn, tránh nhân đôi đồ/vàng.
-    canTrade: () => s.room.phase === 'lobby' && s.room.members.every((m) => m.seat === s.room.me || !!m.f?.includes(SOC_FLAG)) && (extra.canTrade?.() ?? true),
+    canTrade: () => (s.room.phase === 'lobby' || (s.room.phase === 'started' && !!extra.village?.())) && s.room.members.every((m) => m.seat === s.room.me || !!m.f?.includes(SOC_FLAG)) && (extra.canTrade?.() ?? true),
     enabled: extra.enabled,
     present: (seat) => s.room.members.some((m) => m.seat === seat && !m.away),
     online: () => s.connState === 'open',
