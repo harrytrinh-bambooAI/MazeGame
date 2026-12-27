@@ -47,7 +47,7 @@ export function templateClasses(t: ItemTemplate, classes: ReadonlyMap<ClassId, C
   return t.weaponType ? all.filter((c) => classes.get(c)!.weapons.includes(t.weaponType!)) : all;
 }
 
-const sumWeights = (w: RarityWeights) => Object.values(w).reduce((a, b) => a + b, 0);
+const sumWeights = (w: Partial<RarityWeights>) => Object.values(w).reduce((a, b) => a + (b ?? 0), 0);
 
 export function validateEconomy(c: EconomyInput): string[] {
   const errors: string[] = [];
@@ -126,6 +126,15 @@ export function validateEconomy(c: EconomyInput): string[] {
   // ── Bảng tỉ lệ: mỗi hàng cộng 100%
   for (const [kind, src] of Object.entries(c.loot.sources)) {
     if (Math.abs(sumWeights(src.rarityWeights) - 100) > 1e-6) errors.push(`loot ${kind}: tỉ lệ độ hiếm không cộng 100%`);
+  }
+  const live = c.loot.live;
+  if (live) {
+    for (const [grp, byDiff] of Object.entries({ elite: live.elite, bossFirst: live.bossFirst, bossRepeat: live.bossRepeat })) {
+      for (const [d, t] of Object.entries(byDiff)) {
+        if (Math.abs(sumWeights(t.w) - 100) > 1e-6) errors.push(`loot live ${grp}.${d}: tỉ lệ độ hiếm không cộng 100%`);
+        if (t.first && Math.abs(sumWeights(t.first) - 100) > 1e-6) errors.push(`loot live ${grp}.${d}: bảng món 1 không cộng 100%`);
+      }
+    }
   }
   if (Math.abs(sumWeights(c.shop.rarityWeights) - 100) > 1e-6) errors.push('shop: tỉ lệ độ hiếm không cộng 100%');
   for (const d of c.loot.consumableDrops) if (!c.consumables.has(d.id)) errors.push(`loot: vật phẩm dùng ${d.id} lạ`);

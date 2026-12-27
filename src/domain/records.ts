@@ -86,6 +86,8 @@ export const CharacterRecord = z.object({
   trades: z.record(z.string(), TradeRecord).optional(),
   /** Vàng đang giữ cho giao dịch `prep` (đã trừ khỏi `gold`). Vắng = 0. */
   escrowGold: z.number().int().min(0).optional(),
+  /** Bộ đếm bảo đảm Huyền thoại (K-250): số lần hạ boss vùng liên tiếp chưa rơi Huyền thoại+. Vắng = 0 (save cũ). */
+  bossPity: z.number().int().min(0).optional(),
 });
 export type CharacterRecord = z.infer<typeof CharacterRecord>;
 

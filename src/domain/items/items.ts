@@ -172,6 +172,8 @@ export interface PickInput {
   /** true = chỉ lấy mẫu nghề `excludeClass` KHÔNG dùng được (hàng nghề khác ở cửa hàng). */
   excludeClass?: ClassId;
   slot?: SlotId;
+  /** Chỉ lấy vũ khí đúng loại này (bảo đảm Huyền thoại: đúng ô vũ khí đang cầm). */
+  weaponType?: string;
 }
 
 /** Chọn mẫu đồ rơi/bán: chọn ô đều nhau trước (tránh vũ khí lấn át vì có nhiều loại), rồi chọn mẫu trong ô. */
@@ -182,6 +184,7 @@ export function pickTemplate(content: Content, rng: Rng, q: PickInput): ItemTemp
     !t.quest &&
     t.minLevel <= q.level &&
     q.level <= t.maxLevel &&
+    (!q.weaponType || t.weaponType === q.weaponType) &&
     (q.classId === null || usableByClass(content, t, q.classId)) &&
     (!q.excludeClass || !usableByClass(content, t, q.excludeClass));
   const candidates = content.itemTemplateList.filter(ok);
