@@ -8,7 +8,6 @@ import { clampEnemyLevel } from '@/domain/combat/enemyStats';
 import { mitigate } from '@/domain/character/stats';
 import { kitCombat } from '@/domain/character/classKit';
 import { referenceHeroStats } from '@/domain/testing/heroes';
-import { bossArena } from './bossArenas';
 import { Bot } from './bot';
 import { Enemy } from './enemy';
 import { parseAsciiLevel } from './level';
