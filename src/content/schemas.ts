@@ -416,8 +416,10 @@ export const CombatSchema = z.object({
       heavyEnemies: z.array(z.string()).default([]),
       heavyMul: z.number().positive().default(1),
       /** Khiên cầm tay đỡ đòn 💨 (hệ số nhận sát thương; 0 = dùng shieldBlock.damageTaken). */
-      /** Đội ≥ 2 người: nhân thêm lên máu quái cơ bản và sàn minHits (partyScale đã nhân máu theo người; 1 = không giảm). */
-      partyCreepMul: z.number().positive().default(1),
+      /** Đội 2 / 3 người: nhân thêm lên máu quái cơ bản và sàn minHits (partyScale đã nhân máu theo người; thiếu = ×1). */
+      partyCreepMul: z.array(z.number().positive()).default([]),
+      /** Hồi chiêu đòn chí tử của boss (ms): đòn đến sớm hơn thì chỉ là đòn mạnh 💨 (không chí tử). */
+      lethalCdMs: z.number().int().min(0).default(0),
       heavyShieldMul: z.number().min(0).max(1).default(0),
       telegraphMs: z.record(z.string(), z.number().int().positive()).default({}),
       eliteLethalMs: z.number().int().min(0).default(0),
@@ -439,6 +441,7 @@ export const CombatSchema = z.object({
         atk: z.number().positive(),
         teleMul: z.number().positive(),
         lethalMs: z.number().int().positive(),
+        lethalCdMs: z.number().int().positive(),
         exposedMs: z.number().int().min(0),
         hitPct: z.number().min(0).max(1),
         hitPctParty: z.number().min(0).max(1),

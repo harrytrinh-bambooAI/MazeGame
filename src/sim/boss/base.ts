@@ -99,7 +99,10 @@ export abstract class BossBase {
   }
 
   /** Luật creepLive (liveRules): bật khi World dựng boss với cờ live. null = như cũ. */
-  live: { lethalMs: number; phaseMs: number; exposedMs: number; lethalRadius: number; teleMul: number; hitPct: number; hitPctParty: number } | null = null;
+  live: { lethalMs: number; phaseMs: number; exposedMs: number; lethalRadius: number; teleMul: number; hitPct: number; hitPctParty: number; lethalCdMs: number } | null = null;
+  /** Giờ (World) đòn chí tử được dùng lại; đòn đến sớm hơn chỉ là đòn mạnh (không chí tử). */
+  lethalReadyAt = 0;
+  private lethalArmed = false;
   /** Cuối pha vô địch: số đòn chí tử, số vòng đỏ đồng thời (Dễ 1/1; Vừa/Khó theo combat.bossDifficulty.ults). */
   ults = { count: 1, conc: 1 };
   private ultSched: { warnAt: number; hitAt: number; warned: boolean; fired: boolean; seat: number; c: Vec | null }[] = [];
@@ -108,7 +111,7 @@ export abstract class BossBase {
 
   /** Đòn chí tử (MONSTER-MECHANICS §1): mỗi boss 1 đòn; trạng thái gây sát thương của đòn đó. Chỉ khi cờ live. */
   get lethalNow() {
-    return !!this.live && !!LETHAL_STATES[this.spec.id]?.includes(this.state);
+    return !!this.live && this.lethalArmed && !!LETHAL_STATES[this.spec.id]?.includes(this.state);
   }
 
   /** Hình vọng ở đấu trường ký ức (SQ-CANH, bible 12.1/12.3): người canh đèn đã được cứu, đây chỉ là bài luyện tập. */
@@ -139,7 +142,7 @@ export abstract class BossBase {
       // creepLive (BOSS-DIFFICULTY): bảng mới THAY hệ số cũ (không nhân chồng). Tốc / nghỉ giữa đòn giữ qua restK + onDifficulty cũ (khớp ×1,1/1,2 và ×0,75/0,6).
       this.hp = this.maxHp = Math.round(this.maxHp * bd.hp);
       this.atk = Math.round(this.atk * bd.atk);
-      Object.assign(this.live, { lethalMs: bd.lethalMs, exposedMs: bd.exposedMs, teleMul: bd.teleMul, hitPct: bd.hitPct, hitPctParty: bd.hitPctParty });
+      Object.assign(this.live, { lethalMs: bd.lethalMs, lethalCdMs: bd.lethalCdMs, exposedMs: bd.exposedMs, teleMul: bd.teleMul, hitPct: bd.hitPct, hitPctParty: bd.hitPctParty });
       const u = bd.ults[Math.min(bd.ults.length, Math.max(1, w.partyN)) - 1];
       if (u) this.ults = { count: u[0], conc: Math.min(2, u[1]) };
     } else {
@@ -243,6 +246,11 @@ export abstract class BossBase {
 
   set(state: string, now: number, ms = 0) {
     this.state = state;
+    // Hồi chiêu đòn chí tử: chỉ đòn bắt đầu báo trước khi đã hết hồi mới "armed"; đòn đến sớm → đòn mạnh thường.
+    if (this.live && state.startsWith('telegraph_') && LETHAL_STATES[this.spec.id]?.includes(state)) {
+      this.lethalArmed = now >= this.lethalReadyAt;
+      if (this.lethalArmed) this.lethalReadyAt = now + Math.max(ms, this.live.lethalMs) + this.live.lethalCdMs;
+    }
     if (this.live && ms > 0 && this.lethalNow) ms = Math.max(ms, this.live.lethalMs); // báo trước đòn chí tử ≥ lethalMs
     else if (this.live && ms > 0 && this.live.teleMul < 1 && state.startsWith('telegraph_')) ms = this.teleScale(ms);
     this.stateSince = now;
@@ -475,7 +483,7 @@ export function registerBoss(def: BossDef, ctor: BossCtor) {
   REGISTRY.set(def.id, { def, ctor });
 }
 
-export function createBoss(id: string, level: number, pos: Vec, spawnId: string, scale?: { hp: number; atk: number; def: number }, party?: PartyBossRow, live?: { bossHp: number; bossAtk: number; lethalMs: number; bossPhaseMs: number; exposedMs: number; lethalRadius: number; hitPct: number; hitPctParty: number } | null): BossBase {
+export function createBoss(id: string, level: number, pos: Vec, spawnId: string, scale?: { hp: number; atk: number; def: number }, party?: PartyBossRow, live?: { bossHp: number; bossAtk: number; lethalMs: number; bossPhaseMs: number; exposedMs: number; lethalRadius: number; hitPct: number; hitPctParty: number; lethalCdMs: number } | null): BossBase {
   const b = REGISTRY.get(id);
   if (!b) throw new Error(`Boss chưa đăng ký: ${id}`);
   const boss = new b.ctor(level, pos, spawnId);
@@ -491,7 +499,7 @@ export function createBoss(id: string, level: number, pos: Vec, spawnId: string,
     const m = boss as { hp: number; maxHp: number; atk: number };
     m.hp = m.maxHp = Math.round(m.maxHp * live.bossHp);
     m.atk = Math.round(m.atk * live.bossAtk);
-    if (live.lethalMs > 0) boss.live = { lethalMs: live.lethalMs, phaseMs: live.bossPhaseMs, exposedMs: live.exposedMs, lethalRadius: live.lethalRadius, teleMul: 1, hitPct: live.hitPct, hitPctParty: live.hitPctParty };
+    if (live.lethalMs > 0) boss.live = { lethalMs: live.lethalMs, phaseMs: live.bossPhaseMs, exposedMs: live.exposedMs, lethalRadius: live.lethalRadius, teleMul: 1, hitPct: live.hitPct, hitPctParty: live.hitPctParty, lethalCdMs: live.lethalCdMs };
   }
   // Cân bằng theo số người: dày máu/đòn thêm và mẫu đòn phối hợp. Hàng n = 1 (nhân 1, 0 mẫu) không đổi gì.
   if (party) {
