@@ -1,5 +1,5 @@
 # BALANCE-0.8 · Cân bằng quái (một mình + đội) · K-251227-190
-Phiên bản: v1.00 · 2026-12-27 · Justin (BE-1)
+Phiên bản: v1.01 · 2026-12-27 · Justin (BE-1)
 
 Nguồn đo: `src/sim/balanceMonsters.test.ts` (đo như khi chơi thật: cờ classKit + setTier + creepLive bật, đồ tham chiếu đúng cấp, bạo kích tắt để đo sạch). Nguồn số: `src/content/data/combat.json › creepLiveScale`. Golden không đổi (cờ live tắt ở golden/bot/cân bằng cũ).
 
@@ -78,6 +78,17 @@ Ván bot đi hết màn (đồ tham chiếu, 2 hạt giống, tối đa 6 phút;
 | Đầm cấp 23 | 1 | 1/2, hạ 2, 337 s | 1/2, hạ 2, 337 s |
 | Đầm cấp 23 | 3 | 0/2, hạ 76, 360 s | 0/2, hạ 78, 360 s |
 
+## 5b. Đợt 1 (v1.01) · bot Hộ vệ solo, mọi vùng có quái (K-251227-204)
+Đồ tham chiếu đúng cấp cuối vùng, Hộ vệ, 3 hạt giống (Mỏ/Rừng) hoặc 2; lệnh: `BAL_MONSTERS=1 BAL_SPEC=<vùng>:<cấp>:1 BAL_CLS=guardian BAL_SEEDS=2 [BAL_MIN=15] [BAL_BEFORE=1] BAL_OUT=/tmp/x.json npx vitest run src/sim/balanceMonsters` (chạy 1 vùng/lần). Trần ván 15 phút (đợt trước 6 phút nên Đầm/Thành Cổ/Lâu Đài "thua 0" chỉ vì chưa kịp tới lối thoát).
+| Vùng (cấp) | Trước (thắng/ván, lần bị hạ, giây) 6 phút | Sau 6 phút | Sau, trần 15 phút |
+|---|---|---|---|
+| Rừng 10 | 3/3, 0, 110 | 3/3, 0, 110 | (không cần) |
+| Mỏ 20 | 3/3, 1, 250 | 3/3, 2, 257 | (không cần) |
+| Đầm 30 | 0/3 hết giờ, 2 | 0/3 hết giờ, 2 | 2/2, 1, 414 |
+| Thành Cổ 40 | 0/3 hết giờ, 1 | 0/3 hết giờ, 1 | 2/2, 0, 460 |
+| Lâu Đài 50 | 0/3 hết giờ, 8 | 0/3 hết giờ, 9 | 1/2, 12, 892 |
+Nhận xét: quái cùng cấp vùng không đổi nhiều trước/sau (sàn chỉ tác động quái thấp cấp). Hộ vệ bot qua Rừng/Mỏ/Đầm/Thành Cổ gần như không bị hạ (0–2 lần/3 ván): quái cùng cấp vẫn dễ với bot Hộ vệ; Lâu Đài thật sự khó (12 lần bị hạ/2 ván, 1/2 thắng). Chưa đổi số `combat.json`; đề xuất chờ đợt 2 (3 nghề) rồi mới xét tăng `atk` cho vùng 1–4 nếu Xạ thủ/Pháp sư cũng gần như không bị hạ.
+
 ## 6. Giới hạn còn lại
 - Bot đội 3 người ở Đầm cấp 23 thua 0/2 cả trước lẫn sau (bot không phối hợp, bị hạ hàng chục lần): không do đợt này, cần chơi thử thật. Số ván bot ít (2 hạt giống, 2 màn) vì máy tải; chưa đo bot Mỏ/Lâu đài, cấp 5/10/20/30 theo vùng.
 - Bảng mới đo đòn đánh thường, bạo kích tắt; chiêu và bạo kích giảm số đòn thực tế ~20–40%.
@@ -89,4 +100,5 @@ Ván bot đi hết màn (đồ tham chiếu, 2 hạt giống, tối đa 6 phút;
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-27 | Đợt 1: bot Hộ vệ solo mọi vùng, trần 15 phút | Justin (BE-1) |
 | v1.00 | 2026-12-27 | Bản đầu: đo trước/sau, hệ số, giới hạn | Justin (BE-1) |
