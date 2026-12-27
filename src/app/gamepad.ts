@@ -1,5 +1,6 @@
 // Tay cầm PS (PAD-01): đọc navigator.getGamepads mỗi khung. Trong mê cung phát nút cho InputMap; khi có menu [data-nav]
 // đang hiện thì D-pad/cần trái = mũi tên, ✕ = bấm, ○ = Esc (dùng lại useKeyboardNav). Tay cầm đầu tiên là của máy này.
+import { padKindOf, setPadKind } from '@/domain/input/controlHint';
 import { navDir, pressedEdges, readPad, type PadBtn } from '@/domain/input/gamepadMap';
 import { setPadActive } from './touch';
 
@@ -12,6 +13,7 @@ let prev: ReadonlySet<PadBtn> = new Set();
 let navHeldDir: string | null = null;
 let navNext = 0;
 let raf = 0;
+let isOn: () => boolean = () => true;
 let actuator: { playEffect?: (t: string, p: object) => Promise<unknown> } | null = null;
 
 /** Nghe nút vừa nhấn (chỉ khi KHÔNG có menu). */
@@ -47,6 +49,7 @@ function ensureFocus(): HTMLElement | null {
 }
 
 function menuPress(b: PadBtn) {
+  document.documentElement.dataset['padNav'] = '1'; // CSS vẽ viền sáng ô đang chọn (focus bằng JS không luôn hiện :focus-visible)
   if (b === 'cross') {
     const had = document.activeElement;
     const el = ensureFocus();
@@ -58,6 +61,7 @@ function menuPress(b: PadBtn) {
 }
 
 function menuMove(d: 'up' | 'down' | 'left' | 'right') {
+  document.documentElement.dataset['padNav'] = '1';
   const el = ensureFocus();
   if (el) key(el, { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }[d]);
 }
@@ -66,14 +70,16 @@ function menuMove(d: 'up' | 'down' | 'left' | 'right') {
 export function pollGamepad(now = performance.now()) {
   const pads = (globalThis.navigator?.getGamepads?.() ?? []) as ArrayLike<Gamepad | null>;
   let p: Gamepad | null = null;
-  for (let i = 0; i < pads.length; i++) if (pads[i]?.connected) { p = pads[i]!; break; }
+  if (isOn()) for (let i = 0; i < pads.length; i++) if (pads[i]?.connected) { p = pads[i]!; break; }
   const was = pad.connected;
   pad.connected = !!p;
+  if (p) setPadKind(padKindOf(p.id)); // nhãn nút theo loại tay cầm (PS / Xbox / chưa rõ)
   if (was !== pad.connected) {
     setPadActive(pad.connected);
     for (const f of changeListeners) f();
   }
   if (!p) {
+    delete document.documentElement.dataset['padNav'];
     pad.mx = pad.my = 0;
     pad.attackHeld = false;
     prev = new Set();
@@ -108,7 +114,9 @@ export function pollGamepad(now = performance.now()) {
 }
 
 /** Bật vòng đọc (một lần, gọi ở main). */
-export function startGamepad() {
+/** `on` = công tắc "Chế độ tay cầm" trong Cài đặt (tắt thì bỏ qua tay cầm). */
+export function startGamepad(on: () => boolean = () => true) {
+  isOn = on;
   if (raf || typeof window === 'undefined') return;
   const loop = () => {
     pollGamepad();

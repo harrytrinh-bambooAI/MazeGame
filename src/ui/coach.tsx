@@ -7,7 +7,8 @@ import type { CoachStep } from '@/app/coach';
 import { COACH_ORDER } from '@/app/coach';
 import { touchActive } from '@/app/touch';
 import { placeArrow, type R } from './coachLayout';
-import { useStore } from './hooks';
+import { useControlMode, useStore } from './hooks';
+import { hintText } from '@/domain/input/controlHint';
 import { ReadAloudToggle, useAutoRead } from './readAloud';
 import './tutorial.css';
 
@@ -81,12 +82,13 @@ function CoachBody({ app }: { app: App }) {
   const setting = useStore(app.store, (s) => s.settings.touchControls);
   const reduce = useStore(app.store, (s) => s.settings.reduceMotion);
   const touch = touchActive(setting);
+  const mode = useControlMode(setting);
   const step = st.step;
   const meta = step ? META[step] : null;
   // Chỉ chỉ vào nút khi lớp nút cảm ứng đang hiện; bước E chỉ chỉ khi có thứ để bấm.
   const wantTarget = !!meta && (touch || step === 'equip') && !st.finished && (step !== 'interact' || st.interactNear);
   const { target, others, vw, vh } = useTargets(meta?.sel ?? [], wantTarget);
-  const text = st.finished ? 'Giỏi quá!' : meta ? (touch ? meta.touch : meta.keys) : '';
+  const text = st.finished ? 'Giỏi quá!' : meta ? (touch ? meta.touch : hintText(meta.keys, mode)) : '';
   useAutoRead(app, text);
   const skip = useCallback(() => app.coach.skip(), [app]);
   const arrow = target ? placeArrow(target, others, vw, vh) : null;
@@ -120,7 +122,7 @@ function CoachBody({ app }: { app: App }) {
         <span class="coach-text" data-testid="coach-text">
           {!touch && meta && !st.finished && (
             <span class="coach-caps">
-              {meta.caps.map((k) => (
+              {(mode === 'pad' && step === 'move' ? ['◐', 'D-pad'] : meta.caps.map((k) => hintText(k, mode))).map((k) => (
                 <kbd key={k}>{k}</kbd>
               ))}
             </span>

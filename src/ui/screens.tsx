@@ -25,7 +25,8 @@ import { CoachOverlay, CoachTools } from './coach';
 import { SpeakButton, useAutoRead } from './readAloud';
 import { ART_IDS, TutorialArt } from './tutorialArt';
 import { onTouchDetected, touchActive, windowAdvice } from '@/app/touch';
-import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
+import { hintText } from '@/domain/input/controlHint';
+import { useControlMode, useKeyboardNav, usePhoneLand, useStore } from './hooks';
 import { Journeys } from './journeys';
 import { mapBadge, playingRegion } from './mapBadge';
 import { PACK_REVEAL_VARIANT, revealSteps } from '@/domain/character/packReveal';
@@ -681,11 +682,14 @@ function TutorialCardBody({ app, id }: { app: App; id: string }) {
   const [reading, setReading] = useState(false);
   const setting = useStore(app.store, (st) => st.settings.touchControls);
   const touch = touchActive(setting);
+  const mode = useControlMode(setting);
   const rm = useStore(app.store, (st) => st.settings.reduceMotion);
   const base = TUTORIALS[id]!;
   // Máy cảm ứng: đổi lời hướng dẫn phím thành thao tác chạm.
-  const t = touch && id === 'move' ? { ...base, body: 'Đặt ngón tay ở nửa trái màn hình rồi kéo để đi. Chạm nút J để đánh; nút E để mở rương, cửa và nói chuyện.', keys: undefined } : base;
-  const short = !touch && id === 'move' ? 'Bấm W A S D để đi, J để đánh.' : t.short;
+  const t0 = touch && id === 'move' ? { ...base, body: 'Đặt ngón tay ở nửa trái màn hình rồi kéo để đi. Chạm nút J để đánh; nút E để mở rương, cửa và nói chuyện.', keys: undefined } : base;
+  // IN-49: nhãn nút theo chế độ đang dùng (tay cầm → ✕○□△ R1…).
+  const t = mode === 'pad' ? { ...t0, title: hintText(t0.title, mode), short: hintText(t0.short, mode), body: hintText(t0.body, mode), keys: t0.keys?.map((k) => hintText(k, mode)) } : t0;
+  const short = !touch && id === 'move' ? hintText('Bấm W A S D để đi, J để đánh.', mode) : t.short;
   const spoken = `${t.title}. ${short}`;
   useAutoRead(app, spoken);
   const art = <TutorialArt id={id} touch={touch} />;

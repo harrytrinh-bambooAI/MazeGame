@@ -1,13 +1,14 @@
 // Thông số hiển thị. Thế giới tính bằng đơn vị 1× (ô 64px); atlas chọn theo RES (1 hoặc 2), sprite thu 1/RES;
 // canvas vẽ ở tỉ lệ ZOOM (= RES trên máy tính; điện thoại dpr 3 lấy đúng số điểm ảnh thật, xem viewport.ts).
 // Chiều cao logic luôn 720; chiều rộng logic co giãn theo tỉ lệ màn (D2, Docs/platform/MOBILE.md) — xem viewport.ts.
+import { ATLAS_RES } from '@/assets/atlasRes';
 import { VIEW_H, VIEW_W, pickZoom } from './viewport';
 export { VIEW_H, VIEW_W, VIEW_W_MAX, PIXEL_CAP, logicalWidth, pickZoom, hudScaleFor } from './viewport';
 
 function pickRes(): 1 | 2 {
   const q = new URLSearchParams(location.search).get('res');
   if (q === '1' || q === '2') return Number(q) as 1 | 2;
-  return (window.devicePixelRatio ?? 1) >= 1.5 ? 2 : 1;
+  return Number(ATLAS_RES) as 1 | 2; // IN-53: xét cả cửa sổ to dpr 1 (xem assets/atlasRes.ts)
 }
 export const RES: 1 | 2 = pickRes();
 

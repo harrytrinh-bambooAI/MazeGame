@@ -21,6 +21,7 @@ import { teamCard } from '@/party/teamCard';
 import { Icon } from './icons';
 import { PartyGuide, partyGuideSeen } from './partyGuide';
 import { useTrade } from './trade';
+import { ConfirmBtn, kickMember } from './partyControls';
 import './lobby.css';
 import './lobbyNet.css';
 
@@ -315,6 +316,9 @@ function MemberRow({ m, s, started, app, onTrade }: { m: Member | undefined; s: 
         {status}
       </span>
       <PingBars seat={m.seat} ms={m.seat === room.me && s.synced ? Math.round(s.rtt) : m.ping} away={m.away} />
+      {room.me === room.host && m.seat !== room.me && !started && (
+        <ConfirmBtn icon="👢" label="Mời bạn ra khỏi đội" testid={`kick-${m.seat}`} cls="kick" onYes={() => { if (!kickMember(s, m.seat)) app.toast('👢…', 'info'); }} />
+      )}
       {onTrade && m.seat !== room.me && !m.away && m.hero && (
         <button class="lb-trade" data-nav data-testid={`trade-open-${m.seat}`} aria-label={`Đổi đồ với ${m.hero.n ?? 'bạn'}`} disabled={!!room.count || room.waiting} onClick={() => onTrade(m.seat)}>
           <TradeIcon />
@@ -704,9 +708,13 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
   return (
     <div class="lobby" data-testid="lobby" data-phase={room.phase} ref={navRef}>
       <div class="lb-top">
-        <button data-nav class="lb-btn icon" data-testid="lobby-leave" onClick={leave} aria-label="Rời">
-          ⬅
-        </button>
+        {room.phase === 'lobby' && room.me >= 0 && room.me !== room.host ? (
+          <ConfirmBtn icon="🚪" label="Rời đội, chơi một mình" testid="lobby-leave" cls="lb-btn icon leave" onYes={leave} />
+        ) : (
+          <button data-nav class="lb-btn icon" data-testid="lobby-leave" onClick={leave} aria-label="Rời">
+            ⬅
+          </button>
+        )}
         {savedTick && <span class="lb-saved" data-testid="lobby-saved" role="img" aria-label="Đã lưu">💾✓</span>}
         <ConnBadge s={s} />
         <ModeChip kind={endpoint.kind} />

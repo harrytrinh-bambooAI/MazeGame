@@ -3,6 +3,7 @@
 import type { CharacterRecord } from '@/domain/records';
 import type { Content, SkillDef } from '@/content';
 import { skillsFor } from '@/domain/character/skills';
+import { CLASS_KIT_LIVE, kitCombat, kitSkillsFor, kitWeaponOf } from '@/domain/character/classKit';
 import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { ItemRecord } from '@/domain/records';
 import type { HeroWeapon } from '@/sim/hero';
@@ -28,9 +29,9 @@ export function potionPct(content: Content): number {
 }
 
 export function buildSummary(content: Content, char: CharacterRecord, items: ReadonlyMap<string, ItemRecord>): SeatSummary {
-  const stats = characterStats(content, char, items) as Stats;
+  const stats = characterStats(content, { ...char, classKit: CLASS_KIT_LIVE }, items) as Stats;
   const { weapon, shield } = weaponOf(content, char, items);
-  const skills = skillsFor(content, char.classId, char.level, char.flags);
+  const skills = CLASS_KIT_LIVE ? kitSkillsFor(content, char.classId, char.level, char.flags, kitWeaponOf(content, char, items)) : skillsFor(content, char.classId, char.level, char.flags);
   const gear = characterGear(content, char, items);
   const clean = Object.fromEntries(Object.entries(stats).map(([k, v]) => [k, Number.isFinite(v) ? v : 0]));
   const sum: SeatSummary = {
@@ -41,6 +42,7 @@ export function buildSummary(content: Content, char: CharacterRecord, items: Rea
     skills: {},
     gear: { rangedDamage: gear.rangedDamage, skillCost: gear.skillCost, cdr: gear.cdr, manaRegen: gear.manaRegen, specials: gear.specials.slice(0, 6).map((s) => ({ id: s.id, value: s.value, cooldownMs: s.cooldownMs })) },
     potionPct: potionPct(content),
+    kit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level) : null,
   };
   for (const k of ['K', 'L', 'SPACE'] as const) {
     const s = skills[k];
@@ -64,6 +66,7 @@ export function seatFromSummary(sum: SeatSummary): PartySeat {
     weapon: sum.weapon,
     hasShield: sum.shield,
     skills: sum.skills as Partial<Record<SkillDef['key'], SkillDef>>,
+    kit: sum.kit ?? null,
   };
 }
 

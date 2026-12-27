@@ -163,6 +163,23 @@ describe('phòng và chuyển tin', () => {
     again.send({ t: 'join', code });
     expect((await again.t('joined')).seat).toBe(2);
   });
+  it('kick (HOTFIX 0.7.3): chỉ chủ phòng mời được; bạn bị mời nhận closed why kick, cả phòng nhận leave, chỗ được trả lại', async () => {
+    const { code, members } = await makeRoom(3);
+    const [h, a, b] = members as [Client, Client, Client];
+    await h.t('join');
+    await h.t('join');
+    a.send({ t: 'kick', seat: 2 }); // khách không có quyền
+    await b.noMsg('closed');
+    h.send({ t: 'kick', seat: 0 }); // không tự đá mình
+    h.send({ t: 'kick', seat: 2 });
+    expect((await b.t('closed')).why).toBe('kick');
+    await b.waitClosed();
+    expect((await h.t('leave')).seat).toBe(2);
+    expect((await a.t('leave')).seat).toBe(2);
+    const again = await connect();
+    again.send({ t: 'join', code });
+    expect((await again.t('joined')).seat).toBe(2);
+  });
   it('host bye ở sảnh khi còn 2 bạn: chuyển host cho chỗ nhỏ nhất, phòng KHÔNG đóng', async () => {
     const { code, members } = await makeRoom(3);
     const [h, a, b] = members as [Client, Client, Client];
@@ -330,9 +347,13 @@ describe('đã bắt đầu, giữ chỗ, nối lại', () => {
     expect((await h2.t('joined')).host).toBe(0);
     await a.next((m) => m.t === 'away' && !m.on);
     h2.drop();
-    await a.t('hostLeft', 1500);
-    await b.t('closed', 1500);
-    expect(srv.rooms.has(code)).toBe(false);
+    // IN-57: còn bạn nối → chuyển quyền đội trưởng cho chỗ nhỏ nhất (không giải tán đội).
+    expect((await a.t('host', 1500)).seat).toBe(1);
+    expect(srv.rooms.has(code)).toBe(true);
+    a.drop();
+    b.drop();
+    await new Promise((r) => setTimeout(r, 800));
+    expect(srv.rooms.has(code)).toBe(false); // hết người nối quá ân hạn mới đóng
   });
   it('chuyển quyền chủ phòng: host rớt giữa ván quá hostGraceMs → chỗ nhỏ nhất còn nối làm host; host cũ vào lại làm thành viên', async () => {
     await srv.close();
@@ -369,13 +390,15 @@ describe('đã bắt đầu, giữ chỗ, nối lại', () => {
     late.send({ t: 'rejoin', code, seat: 1, token: joined[1]!.token });
     expect((await late.t('err')).c).toBe('nocode');
   });
-  it('ở sảnh (chưa bắt đầu) host rớt quá ân hạn vẫn đóng phòng, không chuyển quyền', async () => {
+  it('ở sảnh (chưa bắt đầu) đội trưởng rớt quá ân hạn: chuyển quyền cho bạn còn nối (IN-57); hết người nối thì đóng', async () => {
     await srv.close();
     srv = await startLanServer({ port: 0, host: '127.0.0.1', graceMs: 300, hostGraceMs: 100, listDebounceMs: 5 });
     const { code, members } = await makeRoom(2);
     members[0]!.drop();
-    await members[1]!.t('hostLeft', 1500);
-    expect(members[1]!.inbox.some((m) => m.t === 'host')).toBe(false);
+    expect((await members[1]!.t('host', 1500)).seat).toBe(1);
+    expect(srv.rooms.has(code)).toBe(true);
+    members[1]!.drop();
+    await new Promise((r) => setTimeout(r, 700));
     expect(srv.rooms.has(code)).toBe(false);
   });
   it('bản giao thức: relay nhận bản của client (v3 cũ hoặc v4); máy bản cũ (không gửi v) nhận "bad", bản khác nhận "ver", không vào được phòng', async () => {

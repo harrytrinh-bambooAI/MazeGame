@@ -636,8 +636,8 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
           {item.favorite ? 'Bỏ ưa thích' : '★ Ưa thích'}
         </button>
         {!isWorn && !item.locked && (
-          <button class={`btn ghost${quest ? ' muted' : ''}`} data-nav data-testid="sell" aria-disabled={quest} style={quest ? { opacity: 0.5 } : undefined} onClick={() => void sell()}>
-            {quest ? QUEST_ITEM_REASON : `Bán · ${fmt(sellPrice(app.content, item))} vàng`}
+          <button class={`btn ghost${quest ? ' muted' : ''}`} data-nav data-testid="sell" aria-label={quest ? undefined : `Bán ${fmt(sellPrice(app.content, item))} vàng`} aria-disabled={quest} style={quest ? { opacity: 0.5 } : undefined} onClick={() => void sell()}>
+            {quest ? QUEST_ITEM_REASON : `Bán · ${fmt(sellPrice(app.content, item))}`}
           </button>
         )}
       </div>

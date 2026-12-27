@@ -17,7 +17,7 @@ export function eligibleFor(content: Content, regionId: string, unlocked: readon
 }
 
 export type NextState =
-  /** Không có phòng dùng được (hoặc có máy cũ không báo) → Chơi tiếp chạy như cũ (một mình). */
+  /** Không có phòng dùng được (một mình trong phòng / không có phòng) → Chơi tiếp chạy như cũ (một mình). */
   | { kind: 'solo' }
   /** Khách: 👑⏳ chờ đội trưởng. */
   | { kind: 'guest'; blocked: number[] }
@@ -35,14 +35,17 @@ export type NextState =
 export function nextState(room: RoomView, regionId: string, due: boolean): NextState {
   if (room.phase !== 'lobby' || room.me < 0) return { kind: 'solo' };
   const mates = room.members.filter((m) => !m.away && m.hero);
+  const isHost = room.me === room.host;
+  // IN-54: khách còn trong phòng ≥ 2 người luôn là khách (chờ đội trưởng), không tự rẽ chơi lẻ dù bạn khác đang 📡 mất sóng.
+  if (!isHost && room.members.length >= 2) return { kind: 'guest', blocked: mates.filter((m) => room.elig[m.seat]?.r === regionId && room.elig[m.seat]!.ok === false).map((m) => m.seat) };
   if (mates.length < 2) return { kind: 'solo' };
   const rep = (seat: number) => room.elig[seat]?.r === regionId ? room.elig[seat]! : null;
   const blocked = mates.filter((m) => rep(m.seat)?.ok === false).map((m) => m.seat);
   const missing = mates.some((m) => !rep(m.seat));
-  const isHost = room.me === room.host;
   if (!isHost) return { kind: 'guest', blocked };
   if (blocked.length) return { kind: 'blocked', blocked };
-  if (missing) return due ? { kind: 'solo' } : { kind: 'wait' };
+  // Quá hạn mà vẫn thiếu tin `elig` = máy cũ (không gửi): đội trưởng vẫn dẫn cả đội đi (không bỏ phòng chơi lẻ).
+  if (missing) return due ? { kind: 'ready' } : { kind: 'wait' };
   return { kind: 'ready' };
 }
 

@@ -341,7 +341,7 @@ describe('LanSession (3 người, fake relay)', () => {
     expect(readSavedSeat(st, 5)).toBeNull();
   });
 
-  it('host rời (bye) → các bạn thấy "closed host" và chỗ lưu bị xóa; vào từ máy khác → closed other', async () => {
+  it('host rời (bye) khi còn bạn: quyền chuyển cho bạn đó, đội không giải tán (IN-57); chỉ còn một người rời thì phòng đóng và chỗ lưu bị xóa', async () => {
     const store = mem();
     const host = mk(hero('ranger'));
     const a = mk(hero('guardian'), store);
@@ -352,8 +352,11 @@ describe('LanSession (3 người, fake relay)', () => {
     expect(a.saved()).not.toBeNull();
     host.leave();
     await flush();
-    expect(a.room.phase).toBe('closed');
-    expect(a.room.closeReason).toBe('host');
+    expect(a.room.phase).toBe('lobby');
+    expect(a.room.host).toBe(a.room.me);
+    expect(a.saved()).not.toBeNull();
+    a.leave();
+    await flush();
     expect(a.saved()).toBeNull();
   });
 

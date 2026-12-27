@@ -56,6 +56,17 @@ const SkillWire = z.object({
   variantOf: z.string().max(40).optional(),
 });
 
+/** Phần chiến đấu nghề mới (KitCombat) trên dây; không có = bạn dùng bản cũ, host giữ đường cũ cho chỗ đó. */
+const KitWire = z.object({
+  critRate: z.number().finite().min(0).max(1),
+  critMul: z.number().finite().min(1).max(10),
+  hpRegenPct: z.number().finite().min(0).max(1),
+  cdr: z.number().finite().min(0).max(1),
+  manaRegen: z.number().finite().min(0).max(999),
+  pierce: z.boolean(),
+  basicMul: z.number().finite().min(0).max(10),
+});
+
 /**
  * Tóm tắt nhân vật của một bạn gửi cho host (đi cùng `hello`): đủ để host dựng chỗ của bạn đó trong sim — chỉ số, vũ khí, kỹ năng,
  * chỉ số phụ của đồ, pet và phần trăm máu bình hồi phục (cho nút Giúp). Không có túi đồ, vàng, tên thật, cờ cốt truyện.
@@ -71,6 +82,7 @@ export const SeatSummary = SeatBase.extend({
   }),
   /** Phần trăm máu tối đa của người nhận mà một bình hồi phục (host điền `healPct`). */
   potionPct: z.number().min(0).max(1),
+  kit: KitWire.nullable().optional(),
 });
 export type SeatSummary = z.infer<typeof SeatSummary>;
 
@@ -179,6 +191,8 @@ export const ClientMsg = z.discriminatedUnion('t', [
   /** `party` (v4): các chỗ trong ván khi khoá; vắng = mọi chỗ như bản cũ. */
   z.object({ t: z.literal('lock'), on: z.boolean(), party: z.array(Seat).max(MAX_MEMBERS).optional(), r: z.string().min(1).max(24).optional() }),
   z.object({ t: z.literal('bye') }),
+  /** HOTFIX 0.7.3: chỉ chủ phòng (đội trưởng) — mời một bạn ra khỏi đội; bạn đó nhận `closed` why 'kick'. Relay cũ trả `bad`. */
+  z.object({ t: z.literal('kick'), seat: Seat }),
   z.object({ t: z.literal('ping'), c: z.number() }),
 ]);
 export type ClientMsg = z.infer<typeof ClientMsg>;
