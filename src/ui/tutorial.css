@@ -86,8 +86,8 @@
   grid-template-columns: minmax(150px, 230px) minmax(0, 1fr);
   gap: 14px 18px;
   align-items: center;
-  max-width: min(640px, calc(100vw - 24px - var(--sa-l, 0px) - var(--sa-r, 0px)));
-  max-height: calc(100dvh - 20px - var(--sa-t, 0px) - var(--sa-b, 0px));
+  max-width: min(640px, calc(calc(100vw / var(--ui-z, 1)) - 24px - var(--sa-l, 0px) - var(--sa-r, 0px)));
+  max-height: calc(calc(100dvh / var(--ui-z, 1)) - 20px - var(--sa-t, 0px) - var(--sa-b, 0px));
   overflow: hidden;
   padding: 14px 16px;
 }
@@ -117,7 +117,7 @@
 .coach-tools-row { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 .coach-tools-row .coach-replay { min-height: 48px; }
 
-@media (max-height: 500px), (max-width: 760px) {
+@media all {
   .panel.tutorial.pic { grid-template-columns: minmax(130px, 200px) minmax(0, 1fr); gap: 8px 12px; padding: 10px 12px; }
   .panel.tutorial.pic h2 { font-size: 1.1em; }
   .panel.tutorial.pic .tut-short { font-size: 0.95em; }
@@ -131,7 +131,7 @@
 .coach * { pointer-events: none; }
 .coach-ring {
   position: absolute; border-radius: 50%; border: 4px solid #ffd23f; box-sizing: border-box;
-  box-shadow: 0 0 0 100vmax rgba(5, 8, 20, 0.32), 0 0 18px 4px #ffd23fcc inset, 0 0 22px 6px #ffd23f99;
+  box-shadow: 0 0 0 calc(100vmax / var(--ui-z, 1)) rgba(5, 8, 20, 0.32), 0 0 18px 4px #ffd23fcc inset, 0 0 22px 6px #ffd23f99;
   animation: coach-ring 1.2s ease-in-out infinite;
 }
 .coach-arrow { position: absolute; width: 40px; height: 40px; }
@@ -148,7 +148,7 @@
 
 .coach-bubble {
   position: absolute; bottom: calc(var(--sa-b, 0px) + 10px); left: 50%; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 16px);
+  display: flex; align-items: center; gap: 8px; max-width: calc(calc(100vw / var(--ui-z, 1)) - 16px);
   background: #0f1b2dee; border: 3px solid #ffd23f; border-radius: 18px; padding: 6px 8px; color: #fff; box-shadow: 0 4px 14px #0009;
 }
 body.touch-on .coach-bubble { left: var(--tc-free-l, 25%); right: var(--tc-free-r, 25%); transform: none; width: fit-content; margin: 0 auto; max-width: none; }
@@ -221,6 +221,6 @@ body.touch-on .coach-bubble { left: var(--tc-free-l, 25%); right: var(--tc-free-
 /* Tranh dạng hàng biểu tượng: thu nhỏ bằng zoom (giữ đúng chỗ trong bố cục, không như transform). */
 .help-pic-art .ta-row { zoom: 0.55; min-height: 138px; height: 138px; flex-wrap: nowrap; overflow: hidden; }
 .help-pic-title { font-size: 0.8em; line-height: 1.15; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-height: 500px) {
+@media all {
   .help-gallery { grid-auto-columns: 116px; gap: 6px; }
 }

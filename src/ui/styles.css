@@ -65,6 +65,7 @@ textarea {
   touch-action: manipulation;
   pointer-events: none;
   font-size: calc(18px * var(--scale));
+  zoom: var(--ui-z, 1); /* D11: iPad/web phóng giao diện theo cạnh ngắn (vh/vw bên trong đã chia --ui-z) */
 }
 #ui > * {
   pointer-events: auto;
@@ -732,8 +733,8 @@ kbd {
 
 /* Bảng cheat (chế độ kiểm thử) */
 .cheat-overlay { display: flex; align-items: flex-end; justify-content: center; padding: 16px; z-index: 60; pointer-events: auto; }
-.cheat-panel { width: min(900px, 100%); max-height: 70vh; display: flex; flex-direction: column; gap: 8px; }
-.cheat-log { flex: 1; min-height: 120px; max-height: 40vh; overflow-y: auto; font-family: ui-monospace, Menlo, monospace; font-size: 13px; background: rgba(0, 0, 0, 0.35); border-radius: 10px; padding: 8px; }
+.cheat-panel { width: min(900px, 100%); max-height: calc(70vh / var(--ui-z, 1)); display: flex; flex-direction: column; gap: 8px; }
+.cheat-log { flex: 1; min-height: 120px; max-height: calc(40vh / var(--ui-z, 1)); overflow-y: auto; font-family: ui-monospace, Menlo, monospace; font-size: 13px; background: rgba(0, 0, 0, 0.35); border-radius: 10px; padding: 8px; }
 .cheat-log .cmd { color: var(--cyan, #2de2ff); }
 .cheat-log .warn { color: #ff9a1f; }
 .cheat-input { width: 100%; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--line); background: rgba(0, 0, 0, 0.3); color: inherit; font: inherit; }
@@ -747,7 +748,7 @@ kbd {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: 52vh;
+  max-height: calc(52vh / var(--ui-z, 1));
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -868,7 +869,7 @@ kbd {
   }
 }
 .accounts-panel {
-  max-height: calc(100vh - 32px);
+  max-height: calc(calc(100vh / var(--ui-z, 1)) - 32px);
   display: flex;
   flex-direction: column;
 }
@@ -884,7 +885,7 @@ kbd {
 /* ---- Trạm nhiệm vụ vùng ---- */
 .station {
   border-top: 6px solid var(--class-color, var(--cyan));
-  max-height: calc(100vh - 32px);
+  max-height: calc(calc(100vh / var(--ui-z, 1)) - 32px);
   overflow-y: auto;
 }
 .station h3 {
@@ -1476,6 +1477,10 @@ kbd {
 body.touch-on .help {
   display: none;
 }
+/* D7: máy cảm ứng (iPad, kể cả iPadOS báo Mac) không hiện chú thích phím. */
+@media (pointer: coarse) {
+  .help { display: none; }
+}
 body.touch-on .toasts {
   top: 90px;
 }
@@ -1513,7 +1518,7 @@ body.touch-on .toasts {
 }
 
 /* Màn hình thấp (điện thoại ngang): thu gọn khung */
-@media (max-height: 520px) {
+@media all {
   .panel {
     padding: 12px 18px;
     gap: 8px;
@@ -1657,11 +1662,11 @@ body.touch-on .toasts {
 }
 .splash-title {
   position: relative;
-  margin: min(6vh, 48px) 0 0;
-  padding: 0 4vw;
+  margin: min(calc(6vh / var(--ui-z, 1)), 48px) 0 0;
+  padding: 0 calc(4vw / var(--ui-z, 1));
   font-family: var(--font-title);
   font-weight: 800;
-  font-size: min(11.5vw, 17vh);
+  font-size: min(calc(11.5vw / var(--ui-z, 1)), calc(17vh / var(--ui-z, 1)));
   line-height: 1.05;
   text-align: center;
   display: flex;
@@ -1712,7 +1717,7 @@ body.touch-on .toasts {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: max(2.5vh, var(--sa-b));
+  bottom: max(calc(2.5vh / var(--ui-z, 1)), var(--sa-b));
   display: flex;
   gap: 18px;
   justify-content: center;
@@ -1783,7 +1788,7 @@ body.touch-on .toasts {
 .splash-bye-title {
   font-family: var(--font-title);
   font-weight: 800;
-  font-size: min(12vw, 16vh);
+  font-size: min(calc(12vw / var(--ui-z, 1)), calc(16vh / var(--ui-z, 1)));
   color: #fff;
   text-shadow: 0 0 28px rgba(45, 226, 255, 0.8);
 }
@@ -1792,10 +1797,10 @@ body.touch-on .toasts {
     opacity: 0;
   }
 }
-@media (max-height: 460px) {
+@media all {
   .splash-title {
-    margin-top: 2vh;
-    font-size: min(9vw, 16vh);
+    margin-top: calc(2vh / var(--ui-z, 1));
+    font-size: min(calc(9vw / var(--ui-z, 1)), calc(16vh / var(--ui-z, 1)));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1839,7 +1844,7 @@ body.touch-on .toasts {
 .btn-grid {
   display: contents;
 }
-@media (max-height: 500px), (max-width: 760px) {
+@media all {
   .overlay {
     padding: max(6px, var(--sa-t)) max(10px, var(--sa-r)) max(6px, var(--sa-b)) max(10px, var(--sa-l));
   }
@@ -1999,13 +2004,13 @@ body.touch-on .toasts {
   body.touch-on .toasts {
     top: auto;
     bottom: max(12px, var(--sa-b));
-    max-width: min(46vw, 420px);
+    max-width: min(calc(46vw / var(--ui-z, 1)), 420px);
     flex-direction: column-reverse;
   }
   /* Đang chơi bằng nút cảm ứng: thông báo nằm gọn trong khe giữa vòng cần ảo và cụm nút (TouchControls đặt biến). */
   body.touch-on .toasts {
-    left: var(--tc-free-l, 25vw);
-    right: var(--tc-free-r, 25vw);
+    left: var(--tc-free-l, calc(25vw / var(--ui-z, 1)));
+    right: var(--tc-free-r, calc(25vw / var(--ui-z, 1)));
     transform: none;
     max-width: none;
   }
@@ -2180,7 +2185,7 @@ body.touch-on .toasts {
 .detail-title {
   display: contents;
 }
-@media (max-height: 500px) and (min-width: 600px) {
+@media (min-width: 600px) {
   .base-head {
     min-height: 48px;
     padding-top: 2px;
@@ -2483,7 +2488,7 @@ body.touch-on .toasts {
   font-weight: 800;
 }
 /* Căn cứ có 5 tab: màn hẹp thì ẩn tên nhân vật để hàng tab + vàng + nút Về vừa một dòng */
-@media (max-height: 500px) and (max-width: 860px), (max-width: 760px) {
+@media (max-width: 860px), (max-width: 760px) {
   .overlay.base:not(.in-maze) .base-title {
     display: none;
   }
@@ -2626,7 +2631,7 @@ body.touch-on .toasts {
     opacity: 0;
   }
 }
-@media (max-height: 500px) {
+@media all {
   .ios-sheet {
     width: min(720px, 100%);
     padding: 10px 14px;
@@ -2653,12 +2658,12 @@ body.touch-on .toasts {
 /* ================= Màn DOM không cuộn trên điện thoại ngang (cao ≤ 500px, rộng ≥ 600px) · 2026-11-13 =================
    Cài đặt (tab con), Trạm NPC (tab con), Hành trình (lưới 2 cột), Cẩm nang (4 ô), Người chơi, Bộ sưu tập (tab con).
    Khớp PHONE_LAND_MQ trong hooks.ts. Máy tính / tablet không đổi. */
-@media (max-height: 500px) and (min-width: 600px) {
+@media (min-width: 600px) {
   /* --- Cài đặt --- */
   .settings-phone {
     gap: 6px;
     padding: 8px 12px;
-    max-height: calc(100vh - 12px);
+    max-height: calc(calc(100vh / var(--ui-z, 1)) - 12px);
     overflow: hidden;
     box-sizing: border-box;
   }
@@ -2715,7 +2720,7 @@ body.touch-on .toasts {
     display: block;
     overflow-x: hidden;
     overflow-y: auto;
-    max-height: calc(100vh - 90px);
+    max-height: calc(calc(100vh / var(--ui-z, 1)) - 90px);
   }
   .settings-pane .setting {
     min-height: 44px;
@@ -2744,7 +2749,7 @@ body.touch-on .toasts {
 
   /* --- Trạm nhiệm vụ --- */
   .station-phone {
-    max-height: calc(100vh - 12px);
+    max-height: calc(calc(100vh / var(--ui-z, 1)) - 12px);
     overflow: hidden;
     gap: 6px;
     padding: 8px 12px;
@@ -2842,7 +2847,7 @@ body.touch-on .toasts {
   .accounts-phone {
     gap: 6px;
     padding: 8px 12px;
-    max-height: calc(100vh - 12px);
+    max-height: calc(calc(100vh / var(--ui-z, 1)) - 12px);
     overflow: hidden;
     box-sizing: border-box;
   }
@@ -3088,7 +3093,7 @@ body.touch-on .toasts {
 .splash-version {
   position: relative;
   margin-top: 0.4em;
-  font: 700 clamp(12px, 3.2vh, 16px) / 1 var(--font-title);
+  font: 700 clamp(12px, calc(3.2vh / var(--ui-z, 1)), 16px) / 1 var(--font-title);
   letter-spacing: 0.08em;
   color: rgba(255, 255, 255, 0.8);
   text-shadow: 0 1px 0 #0b0a19, 0 0 8px rgba(45, 226, 255, 0.6);
@@ -3165,8 +3170,8 @@ body.touch-on .toasts {
 }
 .pr-stage {
   position: relative;
-  width: min(168px, 44vh);
-  height: min(168px, 44vh);
+  width: min(168px, calc(44vh / var(--ui-z, 1)));
+  height: min(168px, calc(44vh / var(--ui-z, 1)));
 }
 .pr-hex {
   position: absolute;
@@ -3292,7 +3297,7 @@ body.touch-on .toasts {
 .pad-map { border-collapse: collapse; font-size: 0.85em; flex: none; }
 .pad-map th { text-align: left; padding: 1px 8px 1px 0; white-space: nowrap; }
 .pad-map tr.on { color: #ffd84a; font-weight: 700; }
-@media (max-height: 460px) and (orientation: landscape) {
+@media (orientation: landscape) {
   .settings-pane.pad { display: block; }
   .pad-test.phone .pad-svg { max-height: 118px; }
   .pad-test.phone .pad-status { min-height: 32px; padding: 2px 10px; }
@@ -3311,7 +3316,7 @@ html[data-pad-nav] [data-nav]:focus {
 
 /* HOTFIX 0.7.3 (UI-REVIEW-IP14PM UR-01/02/03): khung chi tiết đồ trên điện thoại ngang — đầu gọn, thang chữ đều, 4 nút cùng cỡ,
    bảng chỉ số đủ chỗ (trước: đầu 136 px, chỉ số bị cắt, nút "Bán" 3 dòng). Không đổi luật. */
-@media (max-height: 500px) and (min-width: 600px) {
+@media (min-width: 600px) {
   .detail-col.pane > .detail { gap: 4px; padding: 6px 10px 0; }
   .detail-col.pane .detail-head { gap: 8px; align-items: center; }
   .detail-col.pane .detail-head .spark-wrap { zoom: 0.75; flex: none; }
@@ -3326,7 +3331,7 @@ html[data-pad-nav] [data-nav]:focus {
 
 /* HOTFIX 0.7.3 (UR-13): màn thắng — thông báo (vd. tự mặc đồ) chỉ hiện 1 cái nhỏ ở mép dưới, không che nút "Chơi tiếp"/"Về làng". */
 #ui:has([data-testid='victory']) .toasts {
-  top: auto; bottom: max(8px, var(--sa-b, 0px)); left: 50%; right: auto; transform: translateX(-50%); max-width: 80vw;
+  top: auto; bottom: max(8px, var(--sa-b, 0px)); left: 50%; right: auto; transform: translateX(-50%); max-width: calc(80vw / var(--ui-z, 1));
 }
 #ui:has([data-testid='victory']) .toasts .toast { padding: 3px 10px; font-size: 13px; line-height: 1.2; }
 #ui:has([data-testid='victory']) .toasts .toast:not(:last-child) { display: none; }

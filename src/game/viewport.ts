@@ -3,13 +3,15 @@ export const VIEW_W = 1280;
 export const VIEW_H = 720;
 /** Trần 21:9 (Xperia/máy 21:9 lấp đầy); rộng hơn nữa (vd. màn ngoài Galaxy Z Fold ~2,5:1) → viền đen mỏng hai bên. */
 export const VIEW_W_MAX = 1680;
+/** D6 (K-251228-244): sàn 4:3 — iPad lấp đầy màn, không còn viền đen trên/dưới (trước đây sàn 1280 = 16:9). */
+export const VIEW_W_MIN = 960;
 /** Trần tổng điểm ảnh canvas (D9) — 1280×720 ở zoom 2 (máy tính dpr 2) vừa khít nên máy tính không đổi. */
 export const PIXEL_CAP = 3_700_000;
 
-/** Chiều rộng logic cho khung cssW×cssH: clamp(720 × tỉ lệ, 1280, 1680) — 16:9 → 1280, 20:9 → 1600, 21:9 → 1680. */
+/** Chiều rộng logic cho khung cssW×cssH: clamp(720 × tỉ lệ, 960, 1680) — 4:3 → 960, 16:9 → 1280, 20:9 → 1600, 21:9 → 1680. */
 export function logicalWidth(cssW: number, cssH: number): number {
   if (!(cssW > 0 && cssH > 0)) return VIEW_W;
-  return Math.round(Math.max(VIEW_W, Math.min(VIEW_W_MAX, (VIEW_H * cssW) / cssH)));
+  return Math.round(Math.max(VIEW_W_MIN, Math.min(VIEW_W_MAX, (VIEW_H * cssW) / cssH)));
 }
 
 /** Chiều cao canvas trên màn (CSS px) khi khung logic w×720 được FIT vào cssW×cssH. */
@@ -33,21 +35,21 @@ export function pickZoom(res: 1 | 2, innerW: number, innerH: number, dpr: number
   return Math.max(1, Math.round(z * 16) / 16);
 }
 
-/** HUD gọn (D3): canvas thấp < 500 CSS px → phóng HUD để chữ 15px logic ≥ ~11px CSS (×1,4..1,6). */
+/** HUD gọn (D3, D11): mọi màn dùng HUD của điện thoại ngang, phóng theo canvas — canvas thấp (< ~430 CSS px) ×1,4..1,6 để chữ 15px logic ≥ ~11px CSS,
+ *  canvas cao hơn (iPad, web) giữ ×1,4 nên khung HUD chiếm cùng tỉ lệ màn như điện thoại. */
 export function hudScaleFor(cssH: number): number {
-  if (cssH >= 500) return 1;
   const s = cssH / VIEW_H;
   return Math.max(1.4, Math.min(1.6, 11 / (15 * s)));
 }
 
-/** Điện thoại ngang: khung canvas thấp (< 500 CSS px) — cùng ngưỡng với HUD gọn. */
-export function isPhoneCanvas(cssH: number): boolean {
-  return cssH < 500;
+/** Mọi màn (điện thoại, iPad, web) dùng chung cách chơi/hiển thị của điện thoại ngang (D11): trước đây chỉ canvas thấp < 500 CSS px. */
+export function isPhoneCanvas(_cssH: number): boolean {
+  return true;
 }
 
 /**
  * Đợt 1A: hệ số phóng camera nhân thêm vào ZOOM (tỉ lệ vẽ). Điện thoại: `phone` (1,3×) mặc định, `boss` (1,45×) khi boss thức;
- * máy tính giữ 1 (khung 1280×720 đã đủ lớn). Kết quả = ZOOM × hệ số.
+ * D11: iPad/web dùng cùng hệ số như điện thoại. Kết quả = ZOOM × hệ số.
  */
 export function cameraZoomFactor(cssH: number, bossRoom: boolean, zoom: { phone: number; boss: number }): number {
   if (!isPhoneCanvas(cssH)) return 1;

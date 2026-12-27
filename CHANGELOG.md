@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - 💰 Bán nhanh: bấm loại Thường / Tốt / Tím / Huyền thoại (hiện số món đang có) để chọn cả loại, chạm từng món để bỏ chọn, rồi ✓ Xác nhận bán đúng những món đang chọn; đồ đang mặc, khoá, ★ ưa thích không bao giờ bị chọn (Brian, K-251228-247)
+- iPad và máy tính dùng chung giao diện như điện thoại xoay ngang: Balo có búp bê, cửa hàng thẻ to, HUD, camera và nút bấm phóng theo màn, iPad 4:3 lấp đầy màn, ẩn chú thích phím trên máy cảm ứng (K-251228-244)
 
 ## [0.7.13] · 2026-12-28
 - Nhìn thấy giáp của boss: vòng vàng quanh boss khi bất tử (vòng mảnh khi sắp bật), chữ 🛡 khi đánh trúng giáp, và số xanh "+N" nổi lên khi boss hồi máu (K-251227-235).

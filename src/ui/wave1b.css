@@ -97,7 +97,7 @@
 .rn-btn { min-width: 48px; min-height: 48px; border-radius: 14px; border: 2px solid var(--line); background: #1c2045; color: var(--text); font-size: 22px; cursor: pointer }
 .rn-btn.go { background: linear-gradient(180deg, #ff9a3c, var(--orange)); border-color: #ffb36b }
 
-@media (max-height: 500px) {
+@media all {
   .panel.victory { padding: 10px 16px; gap: 14px; max-width: calc(100% - 8px); box-sizing: border-box }
   .vic-ask { font-size: 32px }
   .ff-slot { width: 58px; height: 68px }

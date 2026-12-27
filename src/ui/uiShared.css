@@ -22,7 +22,7 @@ button.btn.primary:disabled { background: #2a2d55; border-color: var(--line); co
 .coach-bubble { flex-wrap: wrap; box-sizing: border-box }
 .coach-text { flex: 1 1 110px; min-width: 110px; overflow-wrap: normal; word-break: keep-all }
 .coach-tools { margin-left: auto }
-@media (max-height: 500px) {
+@media all {
   body:has(.coach) .toasts, body.touch-on:has(.coach) .toasts { bottom: calc(max(12px, var(--sa-b, 0px)) + 118px); top: auto }
 }
 
@@ -35,13 +35,13 @@ button.btn.primary:disabled { background: #2a2d55; border-color: var(--line); co
 .btn.close-x.inbar { position: static; flex: none }
 .settings { position: relative }
 .settings-tabs .chip.tab-ico { flex: 0 0 48px; min-width: 48px; width: 48px; min-height: 44px; padding: 0; font-size: 22px; line-height: 1 }
-@media (max-height: 500px) and (min-width: 600px) {
+@media (min-width: 600px) {
   .settings-bar .settings-tabs .chip.tab-ico { flex: 0 0 48px; padding: 0; font-size: 22px }
   .settings-bar .settings-tabs { flex: 1 }
 }
 
 /* BUG-041-14: bảng Thú cưng không cuộn dọc ở 667×375 — mô tả cách đi nằm ở title, thẻ chỉ còn tên + dấu */
-@media (max-height: 500px) and (min-width: 600px) {
+@media (min-width: 600px) {
   .pet-tab .class-blurb { display: none }
   .pet-tab { padding-top: 4px; padding-bottom: 4px }
 }
@@ -58,7 +58,7 @@ button.btn.primary:disabled { background: #2a2d55; border-color: var(--line); co
 .pet-row { display: flex; gap: 10px; justify-content: center }
 .pet-lock { opacity: .55 }
 .pet-tab .class-card .asprite { flex: none; align-self: center }
-@media (max-height: 500px) and (min-width: 600px) {
+@media (min-width: 600px) {
   .base-tabs .base-tab { min-width: 48px; padding: 4px 8px }
   .base-tabs .bt-lbl { display: none }
   .base-tabs .bt-ico { font-size: 1.5em }

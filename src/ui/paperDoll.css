@@ -52,12 +52,12 @@
 .bag-sheet > .detail { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 10px 8px }
 
 /* Bố cục cột: búp bê | (lưới hoặc tấm chi tiết) | [chi tiết cột riêng ≥ 860] */
-@media (max-height: 500px) and (min-width: 600px) {
+@media (min-width: 600px) {
   .overlay.base .base-body.bag-doll-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; min-height: 0 }
   .overlay.base .base-body.bag-doll-body > .col { overflow: hidden; border-right: 2px solid var(--line) }
   .overlay.base .base-body.bag-doll-body > .col:last-child { border-right: 0 }
 }
-@media (max-height: 500px) and (min-width: 860px) {
+@media (min-width: 860px) {
   .overlay.base .base-body.bag-doll-body { grid-template-columns: minmax(0, 1fr) 336px 190px }
 }
 
@@ -83,10 +83,10 @@
 @media (max-width: 760px) { .doll-stats li.kit-x { display: none } }
 
 /* IN-30 / IN-33: bảng chọn sắp xếp + Bán nhanh (hộp nhỏ, không cuộn trang). */
-.sort-panel, .quicksell { display: flex; flex-direction: column; gap: 10px; max-width: min(560px, 94vw); max-height: 92vh; padding: 12px 14px }
-.quicksell .item-list.short { max-height: min(180px, 34vh) }
+.sort-panel, .quicksell { display: flex; flex-direction: column; gap: 10px; max-width: min(560px, calc(94vw / var(--ui-z, 1))); max-height: calc(92vh / var(--ui-z, 1)); padding: 12px 14px }
+.quicksell .item-list.short { max-height: min(180px, calc(34vh / var(--ui-z, 1))) }
 /* UR-09/UR-10 (UI-REVIEW-IP14PM): điện thoại ngang — bảng Sắp xếp / Bán nhanh vừa khung, nút Xong / Xác nhận luôn thấy (dính đáy). Không đổi luật. */
-@media (max-height: 500px) {
+@media all {
   .sort-panel, .quicksell { min-width: 0; width: min(560px, 100%); max-height: 100%; padding: 8px 12px; gap: 6px; border-radius: 16px; overflow: hidden }
   .sort-panel .sort-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
   .sort-panel .sort-opts .chip { justify-content: center }
