@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.7.7] · 2026-12-27
 - Khối góc trái trên của màn chơi gọn và cân đối hơn, giống nhau ở làng và trong mê cung: chân dung, nhãn cấp Lv gối mép vòng, ô ⚡ chiến lực riêng dưới cột trái, thẳng hàng với vàng và lá (K-251227-178).
 
 - Hành trình: thẻ lớn luôn là ⏯ Chơi tiếp cốt truyện chính; mê cung tự do chỉ hiện khi bấm nút 🌀 Mê cung tự do (vào lại lượt dở ở đó); màn thắng ván tự do ghi "Mê cung nữa", Tạm dừng ván tự do ghi "Tiếp tục" (K-251227-179)
