@@ -38,12 +38,12 @@ Biến thể chờ Mia: không còn (22/22 đã có dữ liệu trong classKit.j
 | 19 | `kit_guardian_kim_10` | Khiên Sao | guardian | kit.skills | — | có | — |
 | 20 | `kit_guardian_tho_10` | Giáp Đá | guardian | kit.skills | — | có | — |
 | 21 | `kit_guardian_kim_20` | Lao Kim | guardian | kit.skills | — | có | — |
-| 22 | `kit_guardian_tho_20` | Nện Đất | guardian | kit.skills | — | có | — |
+| 22 | `kit_guardian_tho_20` | Dậm Đất | guardian | kit.skills | — | có | — |
 | 23 | `kit_guardian_kim_30` | Khiên Neo | guardian | kit.skills | — | có | — |
 | 24 | `kit_guardian_tho_30` | Tường Đá | guardian | kit.skills | — | có | — |
 | 25 | `kit_guardian_kim_40` | Chém Kim | guardian | kit.skills | — | có | — |
 | 26 | `kit_guardian_tho_40` | Động Đất | guardian | kit.skills | — | có | — |
-| 27 | `kit_guardian_kim_50` | Hộ Thần Ánh Sáng | guardian | kit.skills | — | có | — |
+| 27 | `kit_guardian_kim_50` | Hộ Thần Sáng | guardian | kit.skills | — | có | — |
 | 28 | `kit_guardian_tho_50` | Núi Chắn | guardian | kit.skills | — | có | — |
 | 29 | `kit_mage_lua_10` | Cầu Lửa | mage | kit.skills | — | có | — |
 | 30 | `kit_mage_bang_10` | Tia Băng | mage | kit.skills | — | có | — |
@@ -77,10 +77,10 @@ Biến thể chờ Mia: không còn (22/22 đã có dữ liệu trong classKit.j
 | 58 | `kit_guardian_kim_30_hammer` | Búa Neo | guardian | kit.weaponSkills | — | có | — |
 | 59 | `kit_guardian_tho_30_hammer` | Tường Búa Đá | guardian | kit.weaponSkills | — | có | — |
 | 60 | `kit_guardian_kim_40_hammer` | Búa Kim Bổ | guardian | kit.weaponSkills | — | có | — |
-| 61 | `kit_guardian_tho_40_hammer` | Địa Chấn | guardian | kit.weaponSkills | — | có | — |
+| 61 | `kit_guardian_tho_40_hammer` | Búa Địa Chấn | guardian | kit.weaponSkills | — | có | — |
 | 62 | `kit_guardian_kim_50_hammer` | Búa Hộ Thần | guardian | kit.weaponSkills | — | có | — |
 | 63 | `kit_guardian_tho_50_hammer` | Núi Đổ | guardian | kit.weaponSkills | — | có | — |
-| 64 | `kit_mage_lua_10_scepter` | Cầu Lửa Khổng Lồ | mage | kit.weaponSkills | — | có | — |
+| 64 | `kit_mage_lua_10_scepter` | Cầu Lửa Lớn | mage | kit.weaponSkills | — | có | — |
 | 65 | `kit_mage_bang_10_scepter` | Tia Băng Nặng | mage | kit.weaponSkills | — | có | — |
 | 66 | `kit_mage_set_10_scepter` | Tia Sét Lớn | mage | kit.weaponSkills | — | có | — |
 | 67 | `kit_mage_lua_20_scepter` | Lửa Nảy Nặng | mage | kit.weaponSkills | — | có | — |
@@ -92,9 +92,9 @@ Biến thể chờ Mia: không còn (22/22 đã có dữ liệu trong classKit.j
 | 73 | `kit_mage_lua_40_scepter` | Bão Lửa Lớn | mage | kit.weaponSkills | — | có | — |
 | 74 | `kit_mage_bang_40_scepter` | Sóng Nước Lớn | mage | kit.weaponSkills | — | có | — |
 | 75 | `kit_mage_set_40_scepter` | Mưa Sét Lớn | mage | kit.weaponSkills | — | có | — |
-| 76 | `kit_mage_lua_50_scepter` | Núi Lửa Khổng Lồ | mage | kit.weaponSkills | — | có | — |
+| 76 | `kit_mage_lua_50_scepter` | Núi Lửa Lớn | mage | kit.weaponSkills | — | có | — |
 | 77 | `kit_mage_bang_50_scepter` | Bão Tuyết Lớn | mage | kit.weaponSkills | — | có | — |
-| 78 | `kit_mage_set_50_scepter` | Thiên Lôi Khổng Lồ | mage | kit.weaponSkills | — | có | — |
+| 78 | `kit_mage_set_50_scepter` | Thiên Lôi Lớn | mage | kit.weaponSkills | — | có | — |
 | 79 | `kit_ranger_thucvat_10_gun` | Đạn Xuyên Lá | ranger | kit.weaponSkills | — | có | — |
 | 80 | `kit_ranger_gio_10_gun` | Đạn Gió | ranger | kit.weaponSkills | — | có | — |
 | 81 | `kit_ranger_thucvat_20_gun` | Lưới Dây Nhỏ | ranger | kit.weaponSkills | — | có | — |
@@ -119,7 +119,7 @@ Biến thể chờ Mia: không còn (22/22 đã có dữ liệu trong classKit.j
 | 100 | `kit_ranger_gio_10_beam_cannon` | Chùm Pháo | ranger | kit.weaponSkills | — | có | — |
 | 101 | `kit_ranger_thucvat_20_beam_cannon` | Lưới Năng Lượng | ranger | kit.weaponSkills | — | có | — |
 | 102 | `kit_ranger_gio_20_beam_cannon` | Pháo Chẻ Ba | ranger | kit.weaponSkills | — | có | — |
-| 103 | `kit_ranger_thucvat_30_beam_cannon` | Dây Trói Năng Lượng | ranger | kit.weaponSkills | — | có | — |
+| 103 | `kit_ranger_thucvat_30_beam_cannon` | Trói Năng Lượng | ranger | kit.weaponSkills | — | có | — |
 | 104 | `kit_ranger_gio_30_beam_cannon` | Lốc Pháo | ranger | kit.weaponSkills | — | có | — |
 | 105 | `kit_ranger_thucvat_40_beam_cannon` | Pháo Hạt Nổ | ranger | kit.weaponSkills | — | có | — |
 | 106 | `kit_ranger_gio_40_beam_cannon` | Mưa Pháo | ranger | kit.weaponSkills | — | có | — |
