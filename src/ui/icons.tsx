@@ -17,6 +17,9 @@ export function Icon({ atlas, frame, size = 40, title }: { atlas: string; frame:
   return <span class="icon" title={title} style={{ width: px, height: px, ...iconStyle(f, size) }} />;
 }
 
+/** Atlas icons_skills đã có khung này chưa (cho kitIconFrame: ưu tiên icon riêng của chiêu). */
+export const hasSkillIcon = (frame: string): boolean => frames.has(`icons_skills/${frame}`);
+
 export function itemIconFrame(content: Content, item: Pick<ItemRecord, 'templateId' | 'slot'>): string {
   const t = content.itemTemplates.get(item.templateId);
   return t?.icon ?? t?.weaponType ?? item.slot;

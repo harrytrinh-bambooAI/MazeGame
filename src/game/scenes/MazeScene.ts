@@ -708,6 +708,8 @@ export class MazeScene extends Phaser.Scene {
     return `run:${this.runId}:${spawnId}`;
   }
 
+  private lastCastId = '';
+
   private onSimEvent(ev: SimEvent) {
     const { app, fx, sfx } = this;
     this.party?.tally.note(ev); // Thẻ Đội (US-PARTY-19): chỉ đếm
@@ -756,8 +758,15 @@ export class MazeScene extends Phaser.Scene {
         sfx.levelUp();
         if (mine) haptic(app.store.get().settings, 18);
         fx.skillCast(ev.skillId, actor.pos.x, actor.pos.y, actor.facing);
+        this.lastCastId = ev.skillId; // sự kiện dash / tường / bẫy trói không mang id chiêu (golden băm) → lớp hình nhớ chiêu vừa tung
         break;
       case 'zoneOn':
+        // Lao Kim (lô 2): vệt lao dài đúng quãng lao, mũi theo hướng nhìn (clip nhìn sang phải, trái = lật như vệt kiếm).
+        if (ev.fx === 'dash' && this.lastCastId === 'kit_guardian_kim_20') {
+          const f = actor.facing;
+          const len = 3.2 * TILE;
+          if (fx.skillClip(this.lastCastId, ev.x - (f.x * len) / 2, ev.y - (f.y * len) / 2 - 16, { radius: (len / 128) * 54, rot: Math.atan2(f.y, f.x), flipY: f.x < 0 })) break;
+        }
         // Vùng kỹ năng: clip gói kỹ năng nếu có, không thì vòng màu mờ dần (dash/ice/vine/telegraph).
         fx.skillZone(ev);
         break;
@@ -781,7 +790,7 @@ export class MazeScene extends Phaser.Scene {
         break;
       // Biến thể kỹ năng (Docs/product/PROPOSAL-SACH.md): clip riêng trong fx_skills (<id>_v), thiếu art → hình vẽ tay.
       case 'barrierOn':
-        fx.skillBarrier(ev);
+        fx.skillBarrier(ev, this.lastCastId === 'kit_guardian_kim_30' || this.lastCastId === 'kit_mage_bang_30' ? this.lastCastId : undefined);
         sfx.door();
         break;
       case 'barrierBlock':
@@ -789,7 +798,7 @@ export class MazeScene extends Phaser.Scene {
         sfx.clang();
         break;
       case 'rootOn':
-        fx.rootOn(ev);
+        fx.rootOn(ev, this.lastCastId === 'kit_ranger_thucvat_30' ? this.lastCastId : undefined);
         break;
       case 'rootOff':
         fx.rootOff(ev);

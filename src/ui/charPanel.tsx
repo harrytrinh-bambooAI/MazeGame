@@ -9,7 +9,7 @@ import { characterPower } from '@/domain/character/power';
 import { characterStats, SET_TIER_LIVE } from '@/domain/items/equipment';
 import { CloseX } from './closeX';
 import { useKeyboardNav, useStore } from './hooks';
-import { Icon } from './icons';
+import { hasSkillIcon, Icon } from './icons';
 import { KitVault } from './kitVault';
 import './charPanel.css';
 
@@ -33,7 +33,7 @@ function KitGuide({ app, c }: { app: App; c: NonNullable<ReturnType<App['service
         return (
           <li key={i} class="cp-skill" data-testid={`guide-skill-${i + 1}`}>
             <i aria-hidden="true">{i + 1}</i>
-            <Icon atlas="icons_skills" frame={kitIconFrame(s as { id: string; kitOnly?: boolean; from?: string })} size={24} />
+            <Icon atlas="icons_skills" frame={kitIconFrame(s as { id: string; kitOnly?: boolean; from?: string }, hasSkillIcon)} size={24} />
             <b>{s.name.split(' ·')[0]}</b>
             {dmg ? <span title="Sát thương theo Tấn công">⚔ ATK ×{dmg}</span> : <span>🛡</span>}
             <span title="Hồi chiêu">⏱ {Math.round(s.cooldownMs / 100) / 10}s</span>

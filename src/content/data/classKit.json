@@ -381,7 +381,7 @@
     "projectileSpeed": 440,
     "rangeTiles": 8,
     "radius": 12,
-    "fx": "fire_bolt",
+    "fx": "kit_mage_lua_10",
     "aoeRadius": 128,
     "aoeMul": 0.7
    },
@@ -432,7 +432,7 @@
     "projectileSpeed": 480,
     "rangeTiles": 7,
     "radius": 11,
-    "fx": "light_orb_big",
+    "fx": "kit_mage_set_10",
     "stunMs": 500
    },
    "desc": "Bắn tia sét, quái bị choáng nửa giây.",
@@ -457,7 +457,7 @@
     "projectileSpeed": 480,
     "rangeTiles": 8,
     "radius": 11,
-    "fx": "fire_bolt",
+    "fx": "kit_mage_lua_20",
     "bounces": 3,
     "bounceMul": 0.7,
     "bounceRangeTiles": 4
@@ -484,7 +484,7 @@
     "radius": 160,
     "durationMs": 5000,
     "slowMul": 0.45,
-    "fx": "ice",
+    "fx": "kit_mage_bang_20",
     "damageMul": 0.8
    },
    "desc": "Đặt vòng băng quanh trước mặt, quái bị đau và chậm.",
@@ -633,7 +633,7 @@
     "radius": 256,
     "durationMs": 2000,
     "slowMul": 0.5,
-    "fx": "ice",
+    "fx": "kit_mage_bang_40",
     "damageMul": 3.6
    },
    "desc": "Sóng nước quét vùng lớn, quái bị chậm.",
@@ -658,7 +658,7 @@
     "radius": 118,
     "damageMul": 2.8,
     "aheadTiles": 3.5,
-    "fx": "light"
+    "fx": "kit_mage_set_40"
    },
    "desc": "Ba đợt sét giáng xuống vùng lớn.",
    "descShort": "Mưa sét."
@@ -731,7 +731,7 @@
     "radius": 256,
     "damageMul": 8.4,
     "aheadTiles": 3.5,
-    "fx": "light"
+    "fx": "kit_mage_set_50"
    },
    "desc": "Sét lớn giáng xuống một đòn mạnh.",
    "descShort": "Sét lớn."
@@ -754,7 +754,7 @@
     "projectileSpeed": 720,
     "rangeTiles": 9,
     "radius": 10,
-    "fx": "arrow_pierce",
+    "fx": "kit_ranger_thucvat_10",
     "pierce": 99
    },
    "desc": "Mũi tên xuyên mọi quái trên đường thẳng.",
@@ -779,7 +779,7 @@
     "projectileSpeed": 720,
     "rangeTiles": 9,
     "radius": 10,
-    "fx": "arrow",
+    "fx": "kit_ranger_gio_10",
     "pierce": 99
    },
    "desc": "Mũi tên gió xuyên quái.",
@@ -804,7 +804,7 @@
     "radius": 160,
     "durationMs": 4500,
     "slowMul": 0.4,
-    "fx": "vine",
+    "fx": "kit_ranger_thucvat_20",
     "damageMul": 1.8
    },
    "desc": "Ném bẫy dây leo, quái trong vùng bị đau và chậm.",
@@ -933,7 +933,7 @@
     "radius": 104,
     "damageMul": 2.8,
     "aheadTiles": 4,
-    "fx": "star"
+    "fx": "kit_ranger_gio_40"
    },
    "desc": "Bắn tên lên trời, mưa tên rơi ba đợt.",
    "descShort": "Mưa tên.",
@@ -957,7 +957,7 @@
     "radius": 192,
     "durationMs": 5000,
     "slowMul": 0.4,
-    "fx": "vine",
+    "fx": "kit_ranger_thucvat_50",
     "damageMul": 3.5
    },
    "desc": "Rừng gai mọc lên, quái bị đau và chậm.",

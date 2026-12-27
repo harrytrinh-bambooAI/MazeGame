@@ -20,6 +20,7 @@ import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { questBoard } from '@/app/questBoardApi';
 import { charPanel } from '@/app/charPanelApi';
 import { characterPower } from '@/domain/character/power';
+import { SET_TIER_LIVE } from '@/domain/items/equipment';
 import { touchActive, onTouchDetected, padActive } from '@/app/touch';
 import { PAD_LABEL } from '@/domain/input/gamepadMap';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
@@ -30,7 +31,6 @@ import { COLORS, FONT, FONT_TITLE, LAYOUT_EVENT, RES, VIEW_H, ZOOM, layout } fro
 import { CLASS_COLORS, CLASS_GLYPH, portraitFrame, SEAT_COLORS } from '../view/partyMarks';
 import { doorNeedsKey, pickupChip, teamBag, type PickupChip } from '../party/teamBag';
 import type { MazeScene } from './MazeScene';
-import { SET_TIER_LIVE } from '@/domain/items/equipment';
 
 /** Màn đua cố định (không tính "Nhanh" — đó là mê cung thật, vẫn cần mục tiêu tìm cổng). */
 const isRaceTrack = (levelId: string) => {
@@ -1001,7 +1001,7 @@ export class HudScene extends Phaser.Scene {
         tv?.setSlot(key, { label: ritual ? 'Nghi thức' : locked, icon: null, cd: 0, dim: false, locked: true });
         continue;
       }
-      const iconId = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk); // biến thể có icon riêng → dùng, thiếu → icon gốc
+      const iconId = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk, (f) => !!frameSource(this, 'icons_skills', f)); // biến thể có icon riêng → dùng, thiếu → icon gốc
       this.setSlotIcon(slot, iconId);
       const left = Math.max(0, (h.cooldownUntil[key] ?? 0) - now);
       slot.setAlpha(h.mana < h.skillCost(sk) ? 0.6 : 1);
@@ -1062,7 +1062,7 @@ export class HudScene extends Phaser.Scene {
     if (key === 'J') return attackPopupInfo(this.app.content, h.weapon, cls);
     const sk = h.skills[key];
     if (!sk) return cls ? lockedPopupInfo(this.app.content, key, cls, key === 'K' ? 3 : key === 'L' ? 40 : 50) : null;
-    const frame = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk);
+    const frame = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk, (f) => !!frameSource(this, 'icons_skills', f));
     return skillPopupInfo(sk, { frame, manaLow: h.mana < h.skillCost(sk), cdLeftMs: (h.cooldownUntil[key] ?? 0) - w.time });
   }
 

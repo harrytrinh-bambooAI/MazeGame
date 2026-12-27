@@ -341,16 +341,18 @@ export class FxView {
    * Khiên Neo (star_shield_1_v) / Tường Băng (ice_ring_2_v): rải các trụ (khung đứng, chân ở neo 112) dọc đoạn tường,
    * mỗi trụ sắp theo y như actor; vạch năng lượng mờ nối hai đầu ở độ cao thân. Chưa có art → dải màu như cũ.
    */
-  skillBarrier(ev: { x1: number; y1: number; x2: number; y2: number; ms: number; fx: 'anchor' | 'ice' | 'rock' }) {
+  skillBarrier(ev: { x1: number; y1: number; x2: number; y2: number; ms: number; fx: 'anchor' | 'ice' | 'rock' }, clip?: string) {
     const col = ev.fx === 'ice' ? 0x7fe9ff : ev.fx === 'rock' ? 0xd9a86c : 0xffd23f;
-    const key = `fx_skills.${ev.fx === 'ice' ? 'ice_ring_2_v' : ev.fx === 'rock' ? 'kit_guardian_tho_30' : 'star_shield_1_v'}.side`;
+    // clip: tường có hình riêng theo id chiêu (Khiên Neo, Tường Băng — lô 2); vắng → hình theo fx như cũ.
+    const key = `fx_skills.${clip ?? (ev.fx === 'ice' ? 'ice_ring_2_v' : ev.fx === 'rock' ? 'kit_guardian_tho_30' : 'star_shield_1_v')}.side`;
     const fade = (t: Phaser.GameObjects.GameObject) =>
       this.scene.tweens.add({ targets: t, alpha: 0, delay: Math.max(0, ev.ms - 300), duration: 300, onComplete: () => t.destroy() });
     if (this.scene.anims.exists(key)) {
       const len = Math.hypot(ev.x2 - ev.x1, ev.y2 - ev.y1);
-      const pitch = ev.fx === 'ice' || ev.fx === 'rock' ? 40 : 34; // bề rộng trụ trong khung ≈ 52 (băng) / 36 (khiên)
+      const wide = !!clip || ev.fx === 'ice' || ev.fx === 'rock';
+      const pitch = wide ? 40 : 34; // bề rộng trụ trong khung ≈ 52 (băng) / 36 (khiên)
       const n = Math.max(2, Math.round(len / pitch) + 1);
-      const k = Math.min(1.25, Math.max(0.8, (len / (n - 1) + 6) / (ev.fx === 'ice' || ev.fx === 'rock' ? 44 : 36)));
+      const k = Math.min(1.25, Math.max(0.8, (len / (n - 1) + 6) / (wide ? 44 : 36)));
       for (let i = 0; i < n; i++) {
         const t = i / (n - 1);
         const x = ev.x1 + (ev.x2 - ev.x1) * t;
@@ -380,8 +382,8 @@ export class FxView {
   private roots = new Map<number, Phaser.GameObjects.Sprite | Phaser.GameObjects.Graphics>();
 
   /** Dây Trói: hàm bẫy dây leo (vine_trap_2_v) giữ tới khi bắt được quái / hết hạn; chưa có art → vòng vẽ tay. */
-  rootOn(ev: { id: number; x: number; y: number; radius: number; ms: number }) {
-    const sp = this.skillSprite('vine_trap_2_v', ev.x, ev.y, { radius: ev.radius, holdMs: -1, depth: DEPTH.floorObjects + 2 });
+  rootOn(ev: { id: number; x: number; y: number; radius: number; ms: number }, clip = 'vine_trap_2_v') {
+    const sp = this.skillSprite(clip, ev.x, ev.y, { radius: ev.radius, holdMs: -1, depth: DEPTH.floorObjects + 2 });
     if (sp) {
       this.roots.set(ev.id, sp);
       return;
@@ -399,10 +401,16 @@ export class FxView {
   rootOff(ev: { id: number; x: number; y: number; hit: boolean }) {
     const g = this.roots.get(ev.id);
     this.roots.delete(ev.id);
+    // Bẫy dựng bằng clip riêng của Dây Trói (lô 2) → trúng thì quấn clip _wrap 3 s (rootMs) lên quái.
+    const wrap = g instanceof Phaser.GameObjects.Sprite && g.anims.currentAnim?.key.includes('kit_ranger_thucvat_30') ? { clip: 'kit_ranger_thucvat_30_wrap', ms: 3000 } : undefined;
     if (g) this.scene.tweens.add({ targets: g, alpha: 0, duration: 200, onComplete: () => g.destroy() });
     if (!ev.hit) return;
     // Trúng: dây leo quất lên quấn quanh quái (clip một lần, vẽ trên actor).
-    this.skillClip('vine_trap_2_v_bind', ev.x, ev.y - 20, { radius: 40 });
+    if (wrap) {
+      // Dây Trói (lô 2): clip quấn lặp trên quái suốt thời gian trói rồi gỡ.
+      const w = this.skillSprite(wrap.clip, ev.x, ev.y - 20, { radius: 40, holdMs: -1 });
+      if (w) this.scene.time.delayedCall(wrap.ms, () => w.active && this.scene.tweens.add({ targets: w, alpha: 0, duration: 200, onComplete: () => w.destroy() }));
+    } else this.skillClip('vine_trap_2_v_bind', ev.x, ev.y - 20, { radius: 40 });
     this.burst(ev.x, ev.y, 0x9bff3c, 14);
   }
 
@@ -423,7 +431,8 @@ export class FxView {
       // Cung luôn vồng lên trên màn hình dù bay sang trái.
       s.setScale(Math.max(24, len) / 128 / RES, (Math.cos(ang) < 0 ? -1 : 1) / RES);
       s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
-      this.oneShot('hit_magic', ev.fromX, ev.fromY, 0.7); // chớp nảy ở điểm vừa chạm
+      // Mỗi lần nảy: clip trúng riêng của chiêu (<fx>_hit, lô 2) nếu có; không thì chớp cũ.
+      if (!(ev.fx && this.skillClip(`${ev.fx}_hit`, ev.fromX, ev.fromY - 20))) this.oneShot('hit_magic', ev.fromX, ev.fromY, 0.7);
       return;
     }
     const g = this.scene.add.graphics().setDepth(DEPTH.fx);

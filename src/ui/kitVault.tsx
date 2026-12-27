@@ -7,7 +7,7 @@ import type { CharacterRecord } from '@/domain/records';
 import { kitIconFrame, LOCK_COLOR, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import { kitCombat, kitLoadout, kitLoadoutIds, kitProgressFlags, kitResolve, kitVault, kitWeaponOf, type KitSlot } from '@/domain/character/classKit';
 import { PAGE_KEY, runeFlagPrefix, runeKey, runeOf, tierFlag, tierOf } from '@/domain/character/skillBooks';
-import { Icon, stackIconFrame } from './icons';
+import { hasSkillIcon, Icon, stackIconFrame } from './icons';
 import { bindSkillPopup } from './skillPopup';
 import './kitVault.css';
 
@@ -74,11 +74,11 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
             data-skill={s?.id ?? ''}
             aria-label={`Ô ${i + 1}: ${s ? s.name.split(' ·')[0] : 'trống'}`}
             aria-disabled={inMaze || !pick}
-            info={() => (s ? skillPopupInfo(s) : null) as PopupInfo}
+            info={() => (s ? skillPopupInfo(s, { frame: kitIconFrame(s, hasSkillIcon) }) : null) as PopupInfo}
             onClick={() => put((i + 1) as KitSlot)}
           >
             <i class="kit-n" aria-hidden="true">{i + 1}</i>
-            {s ? <Icon atlas="icons_skills" frame={kitIconFrame(s as { id: string; kitOnly?: boolean; from?: string })} size={40} /> : <span class="kit-empty" aria-hidden="true">＋</span>}
+            {s ? <Icon atlas="icons_skills" frame={kitIconFrame(s as { id: string; kitOnly?: boolean; from?: string }, hasSkillIcon)} size={40} /> : <span class="kit-empty" aria-hidden="true">＋</span>}
           </PopBtn>
         ))}
       </div>
@@ -191,10 +191,10 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
                   aria-label={unlocked ? `${name}${slot ? `, đang ở ô ${slot}` : ''}` : `${name}, mở ở cấp ${level}`}
                   aria-pressed={pick === skill.id}
                   aria-disabled={!unlocked}
-                  info={() => (unlocked ? skillPopupInfo(skill) : { ...skillPopupInfo(skill), color: LOCK_COLOR, lockLevel: level })}
+                  info={() => ({ ...skillPopupInfo(skill, { frame: kitIconFrame(skill, hasSkillIcon) }), ...(unlocked ? {} : { color: LOCK_COLOR, lockLevel: level }) })}
                   onClick={() => unlocked && setPick(pick === skill.id ? null : skill.id)}
                 >
-                  <Icon atlas="icons_skills" frame={kitIconFrame(skill)} size={36} />
+                  <Icon atlas="icons_skills" frame={kitIconFrame(skill, hasSkillIcon)} size={36} />
                   {unlocked && tierOf(tierFlags(skill), skill.id) > 1 && <i class="kit-star" aria-hidden="true">⭐{tierOf(tierFlags(skill), skill.id)}</i>}
                   {unlocked ? slot > 0 && <i class="kit-on" aria-hidden="true">{slot}</i> : <i class="kit-lv" aria-hidden="true">🔒{level}</i>}
                 </PopBtn>
