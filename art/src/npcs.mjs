@@ -11,6 +11,7 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hdOutline } from './hero_hd.mjs';
 
 const ART = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const INK = '#14122B';
@@ -46,7 +47,8 @@ const rotAt = (a, x, y) => `rotate(${f1(a)} ${x} ${y})`;
 const DEFS =
   `<filter id="n-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>` +
   `<filter id="n-shadow" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>` +
-  `<filter id="n-outline" x="-25%" y="-25%" width="150%" height="150%"><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="5" intercept="-3"/></feComponentTransfer><feMorphology in="a" operator="dilate" radius="3.5" result="d"/><feFlood flood-color="${INK}"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  // Viền HD cùng id (IN-53b lô 3, K-251227-165): viền mực khử răng cưa + đổ khối + ánh viền như anh hùng; giữ bề dày 3,5.
+  hdOutline('n-outline', INK, { w: 3.5 });
 
 function frameSvg(body, shadowRx = 62) {
   const sh = `<ellipse cx="0" cy="2" rx="${shadowRx}" ry="10" fill="#000" opacity="0.3" filter="url(#n-shadow)"/>`;

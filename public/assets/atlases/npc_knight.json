@@ -2,17 +2,17 @@
  "frames": {
   "idle_down/00": {
    "frame": {
-    "x": 2,
+    "x": 180,
     "y": 2,
-    "w": 83,
+    "w": 85,
     "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 23,
+    "x": 22,
     "y": 2,
-    "w": 83,
+    "w": 85,
     "h": 116
    },
    "sourceSize": {
@@ -26,17 +26,17 @@
   },
   "idle_down/01": {
    "frame": {
-    "x": 89,
+    "x": 269,
     "y": 2,
-    "w": 83,
+    "w": 85,
     "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 23,
+    "x": 22,
     "y": 2,
-    "w": 83,
+    "w": 85,
     "h": 116
    },
    "sourceSize": {
@@ -50,17 +50,17 @@
   },
   "idle_down/02": {
    "frame": {
-    "x": 176,
-    "y": 2,
-    "w": 83,
+    "x": 2,
+    "y": 123,
+    "w": 85,
     "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 23,
+    "x": 22,
     "y": 2,
-    "w": 83,
+    "w": 85,
     "h": 116
    },
    "sourceSize": {
@@ -74,17 +74,17 @@
   },
   "idle_down/03": {
    "frame": {
-    "x": 263,
-    "y": 2,
-    "w": 83,
+    "x": 91,
+    "y": 123,
+    "w": 85,
     "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 23,
+    "x": 22,
     "y": 2,
-    "w": 83,
+    "w": 85,
     "h": 116
    },
    "sourceSize": {
@@ -99,17 +99,17 @@
   "talk_down/00": {
    "frame": {
     "x": 2,
-    "y": 122,
-    "w": 83,
-    "h": 116
+    "y": 2,
+    "w": 85,
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 23,
-    "y": 2,
-    "w": 83,
-    "h": 116
+    "x": 22,
+    "y": 1,
+    "w": 85,
+    "h": 117
    },
    "sourceSize": {
     "w": 128,
@@ -122,17 +122,17 @@
   },
   "talk_down/01": {
    "frame": {
-    "x": 89,
-    "y": 122,
-    "w": 83,
+    "x": 180,
+    "y": 123,
+    "w": 85,
     "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 23,
+    "x": 22,
     "y": 2,
-    "w": 83,
+    "w": 85,
     "h": 116
    },
    "sourceSize": {
@@ -146,18 +146,18 @@
   },
   "talk_down/02": {
    "frame": {
-    "x": 176,
-    "y": 122,
-    "w": 83,
-    "h": 116
+    "x": 91,
+    "y": 2,
+    "w": 85,
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 23,
-    "y": 2,
-    "w": 83,
-    "h": 116
+    "x": 22,
+    "y": 1,
+    "w": 85,
+    "h": 117
    },
    "sourceSize": {
     "w": 128,
@@ -170,17 +170,17 @@
   },
   "talk_down/03": {
    "frame": {
-    "x": 263,
-    "y": 122,
-    "w": 83,
+    "x": 269,
+    "y": 123,
+    "w": 85,
     "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 23,
+    "x": 22,
     "y": 2,
-    "w": 83,
+    "w": 85,
     "h": 116
    },
    "sourceSize": {
@@ -199,8 +199,8 @@
   "image": "npc_knight.png",
   "format": "RGBA8888",
   "size": {
-   "w": 352,
-   "h": 240
+   "w": 368,
+   "h": 241
   },
   "scale": "1"
  }

@@ -4,6 +4,8 @@
 // Thanh tẩy: mắt đỏ → cyan, vết nứt tím → mảnh sáng (không vỡ nát, không ngã gục). Phong cách: robot/mech, không dễ thương.
 // Chạy: node art/src/boss_regions.mjs
 import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, gOp, ngon, star, rng, mix, writeArt, cleanDir, nn } from './lib.mjs';
+/** Lớp HD (IN-53b lô 3, K-251227-165): dải sáng–tối trên thân; tắt = ảnh phẳng như cũ. */
+const HD = true;
 
 const GROUND = 112;
 
@@ -198,7 +200,7 @@ function dragon(s, f, p) {
 
 // ---------------------------------------------------------------- Khung
 function frame(draw, facing, clip, i, ph = 1) {
-  const s = new Svg(128);
+  const s = new Svg(128, { hd: HD });
   const p = pose(clip, i);
   p.ph = ph;
   p.spin = i * 0.5;

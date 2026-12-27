@@ -9412,6 +9412,54 @@
       "loop": false
     },
     {
+      "key": "fx_weapons.cannon_hit.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "cannon_hit_side/00",
+        "cannon_hit_side/01",
+        "cannon_hit_side/02",
+        "cannon_hit_side/03",
+        "cannon_hit_side/04",
+        "cannon_hit_side/05"
+      ],
+      "fps": 20,
+      "loop": false
+    },
+    {
+      "key": "fx_weapons.cannon_shot.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "cannon_shot_side/00",
+        "cannon_shot_side/01",
+        "cannon_shot_side/02",
+        "cannon_shot_side/03"
+      ],
+      "fps": 16,
+      "loop": true
+    },
+    {
+      "key": "fx_weapons.crossbow_bolt.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "crossbow_bolt_side/00",
+        "crossbow_bolt_side/01"
+      ],
+      "fps": 16,
+      "loop": true
+    },
+    {
+      "key": "fx_weapons.crossbow_hit.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "crossbow_hit_side/00",
+        "crossbow_hit_side/01",
+        "crossbow_hit_side/02",
+        "crossbow_hit_side/03"
+      ],
+      "fps": 24,
+      "loop": false
+    },
+    {
       "key": "fx_weapons.hammer_hit.side",
       "atlas": "fx_weapons",
       "frames": [

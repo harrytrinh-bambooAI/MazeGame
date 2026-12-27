@@ -7,6 +7,8 @@
 // phase_change = biến hình, stunned = choáng sau khi đâm cột/tường, defeat = thanh tẩy.
 // Chạy: node art/src/boss_moss_bear.mjs
 import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, gOp, ngon, star, bolt, rng, mix, writeArt, cleanDir, nn } from './lib.mjs';
+/** Lớp HD (IN-53b lô 3, K-251227-165): dải sáng–tối trên thân; tắt = ảnh phẳng như cũ. */
+const HD = true;
 
 const ATLAS = 'boss_moss_bear';
 const GROUND = 112;
@@ -491,7 +493,7 @@ function lungeT(facing, l) {
   return `translate(0 ${-l * 0.45})`;
 }
 function frame(form, facing, p, palette = BASE) {
-  const s = new Svg(128);
+  const s = new Svg(128, { hd: HD });
   const M = form === 'mech' ? MECH : TANK;
   const P = p.flash ? flashPal(palette) : palette;
   const l = facing === 'side' ? p.lunge : 0;
@@ -508,7 +510,7 @@ function frame(form, facing, p, palette = BASE) {
 
 // --- biến hình (chỉ down, 8 khung): rung → mai rêu nứt bung → đứng dậy → mở ngực → khóa pháo
 function phaseChangeFrame(i) {
-  const s = new Svg(128);
+  const s = new Svg(128, { hd: HD });
   const R = rng(41);
   s.add(ellipse(CX, GROUND, 44, 9, '#000', { op: 0.3 }));
   if (i <= 1) {
@@ -592,7 +594,7 @@ function roarFrame(kind, i) {
 
 // --- thanh tẩy (chỉ down, 8 khung)
 function defeatFrame(i) {
-  const s = new Svg(128);
+  const s = new Svg(128, { hd: HD });
   const R = rng(97);
   const pure = i >= 5;
   const P = pure ? PURE : BASE;

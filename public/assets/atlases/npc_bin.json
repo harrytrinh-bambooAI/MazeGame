@@ -2,9 +2,9 @@
  "frames": {
   "idle_down/00": {
    "frame": {
-    "x": 58,
+    "x": 59,
     "y": 2,
-    "w": 58,
+    "w": 59,
     "h": 79
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 38,
     "y": 39,
-    "w": 58,
+    "w": 59,
     "h": 79
    },
    "sourceSize": {
@@ -26,9 +26,9 @@
   },
   "idle_down/01": {
    "frame": {
-    "x": 120,
+    "x": 122,
     "y": 2,
-    "w": 57,
+    "w": 58,
     "h": 79
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 38,
     "y": 39,
-    "w": 57,
+    "w": 58,
     "h": 79
    },
    "sourceSize": {
@@ -50,9 +50,9 @@
   },
   "idle_down/02": {
    "frame": {
-    "x": 115,
+    "x": 119,
     "y": 86,
-    "w": 56,
+    "w": 57,
     "h": 78
    },
    "rotated": false,
@@ -60,7 +60,7 @@
    "spriteSourceSize": {
     "x": 38,
     "y": 40,
-    "w": 56,
+    "w": 57,
     "h": 78
    },
    "sourceSize": {
@@ -74,9 +74,9 @@
   },
   "idle_down/03": {
    "frame": {
-    "x": 181,
+    "x": 184,
     "y": 2,
-    "w": 57,
+    "w": 58,
     "h": 79
    },
    "rotated": false,
@@ -84,7 +84,7 @@
    "spriteSourceSize": {
     "x": 38,
     "y": 39,
-    "w": 57,
+    "w": 58,
     "h": 79
    },
    "sourceSize": {
@@ -100,7 +100,7 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 52,
+    "w": 53,
     "h": 80
    },
    "rotated": false,
@@ -108,7 +108,7 @@
    "spriteSourceSize": {
     "x": 38,
     "y": 38,
-    "w": 52,
+    "w": 53,
     "h": 80
    },
    "sourceSize": {
@@ -122,17 +122,17 @@
   },
   "talk_down/01": {
    "frame": {
-    "x": 62,
+    "x": 64,
     "y": 86,
-    "w": 49,
+    "w": 51,
     "h": 79
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 38,
+    "x": 37,
     "y": 39,
-    "w": 49,
+    "w": 51,
     "h": 79
    },
    "sourceSize": {
@@ -146,9 +146,9 @@
   },
   "talk_down/02": {
    "frame": {
-    "x": 175,
+    "x": 180,
     "y": 86,
-    "w": 53,
+    "w": 54,
     "h": 78
    },
    "rotated": false,
@@ -156,7 +156,7 @@
    "spriteSourceSize": {
     "x": 38,
     "y": 40,
-    "w": 53,
+    "w": 54,
     "h": 78
    },
    "sourceSize": {
@@ -172,15 +172,15 @@
    "frame": {
     "x": 2,
     "y": 86,
-    "w": 56,
+    "w": 58,
     "h": 79
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 39,
+    "x": 38,
     "y": 39,
-    "w": 56,
+    "w": 58,
     "h": 79
    },
    "sourceSize": {
@@ -199,7 +199,7 @@
   "image": "npc_bin.png",
   "format": "RGBA8888",
   "size": {
-   "w": 240,
+   "w": 256,
    "h": 167
   },
   "scale": "1"

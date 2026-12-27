@@ -73,6 +73,38 @@
         "side"
       ],
       "frames": 7
+    },
+    "crossbow_bolt": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 2
+    },
+    "crossbow_hit": {
+      "fps": 24,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "cannon_shot": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "cannon_hit": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
     }
   }
 }

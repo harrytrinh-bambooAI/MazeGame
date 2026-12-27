@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import nodePath from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hdShadeDefs } from './hero_hd.mjs';
 
 export const ART_ROOT = nodePath.resolve(nodePath.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -30,10 +31,14 @@ export const C = {
 const r2 = (n) => Math.round(n * 100) / 100;
 export const pts = (arr) => arr.map(([x, y]) => `${r2(x)},${r2(y)}`).join(' ');
 
-/** Bộ dựng 1 file SVG: tự đánh id duy nhất cho gradient trong file. */
+/** Bộ dựng 1 file SVG: tự đánh id duy nhất cho gradient trong file.
+ *  `hd` (mặc định tắt · IN-53b lô 3, K-251227-165): khi bật, màu phẳng của thân đổi thành dải sáng trên → gốc → tối dưới
+ *  (dùng lại hdShadeDefs của anh hùng). Giữ phẳng: mực, trắng, màu neon/mắt (bão hoà ≥ 0,6 và sáng ≥ 0,85). Không thêm filter,
+ *  không đổi hình → khung bao, tên khung, hitbox giữ nguyên. */
 export class Svg {
-  constructor(size) {
+  constructor(size, { hd = false } = {}) {
     this.size = size;
+    this.hd = hd;
     this.defs = [];
     this.body = [];
     this.n = 0;
@@ -65,8 +70,23 @@ export class Svg {
   }
   toString() {
     const s = this.size;
-    const defs = this.defs.length ? `<defs>${this.defs.join('')}</defs>` : '';
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" width="${s}" height="${s}">${defs}${this.body.join('')}</svg>\n`;
+    let body = this.body.join('');
+    const defList = [...this.defs];
+    if (this.hd) {
+      const cols = [...new Set([...body.matchAll(/fill="(#[0-9A-Fa-f]{6})"/g)].map((m) => m[1]))].filter((c) => {
+        const u = c.toUpperCase();
+        if (u === C.ink || u === C.white) return false;
+        const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
+        const hi = Math.max(...v), lo = Math.min(...v);
+        return !(hi >= 0.85 && (hi - lo) / hi >= 0.6);
+      });
+      const SEP = '\u0000';
+      const [grads, b2] = hdShadeDefs(SEP + body, cols, 'hd').split(SEP);
+      if (grads) defList.unshift(grads);
+      body = b2;
+    }
+    const defs = defList.length ? `<defs>${defList.join('')}</defs>` : '';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" width="${s}" height="${s}">${defs}${body}</svg>\n`;
   }
 }
 

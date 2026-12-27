@@ -2,9 +2,9 @@
  "frames": {
   "idle_down/00": {
    "frame": {
-    "x": 194,
+    "x": 197,
     "y": 111,
-    "w": 58,
+    "w": 59,
     "h": 103
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 34,
     "y": 15,
-    "w": 58,
+    "w": 59,
     "h": 103
    },
    "sourceSize": {
@@ -26,9 +26,9 @@
   },
   "idle_down/01": {
    "frame": {
-    "x": 66,
+    "x": 67,
     "y": 111,
-    "w": 60,
+    "w": 61,
     "h": 103
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 32,
     "y": 15,
-    "w": 60,
+    "w": 61,
     "h": 103
    },
    "sourceSize": {
@@ -50,9 +50,9 @@
   },
   "idle_down/02": {
    "frame": {
-    "x": 132,
+    "x": 134,
     "y": 2,
-    "w": 61,
+    "w": 62,
     "h": 104
    },
    "rotated": false,
@@ -60,7 +60,7 @@
    "spriteSourceSize": {
     "x": 31,
     "y": 14,
-    "w": 61,
+    "w": 62,
     "h": 104
    },
    "sourceSize": {
@@ -74,9 +74,9 @@
   },
   "idle_down/03": {
    "frame": {
-    "x": 130,
+    "x": 132,
     "y": 111,
-    "w": 60,
+    "w": 61,
     "h": 103
    },
    "rotated": false,
@@ -84,7 +84,7 @@
    "spriteSourceSize": {
     "x": 32,
     "y": 15,
-    "w": 60,
+    "w": 61,
     "h": 103
    },
    "sourceSize": {
@@ -100,7 +100,7 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 61,
+    "w": 62,
     "h": 105
    },
    "rotated": false,
@@ -108,7 +108,7 @@
    "spriteSourceSize": {
     "x": 31,
     "y": 13,
-    "w": 61,
+    "w": 62,
     "h": 105
    },
    "sourceSize": {
@@ -122,9 +122,9 @@
   },
   "talk_down/01": {
    "frame": {
-    "x": 197,
+    "x": 200,
     "y": 2,
-    "w": 61,
+    "w": 62,
     "h": 104
    },
    "rotated": false,
@@ -132,7 +132,7 @@
    "spriteSourceSize": {
     "x": 33,
     "y": 14,
-    "w": 61,
+    "w": 62,
     "h": 104
    },
    "sourceSize": {
@@ -146,9 +146,9 @@
   },
   "talk_down/02": {
    "frame": {
-    "x": 67,
+    "x": 68,
     "y": 2,
-    "w": 61,
+    "w": 62,
     "h": 105
    },
    "rotated": false,
@@ -156,7 +156,7 @@
    "spriteSourceSize": {
     "x": 31,
     "y": 13,
-    "w": 61,
+    "w": 62,
     "h": 105
    },
    "sourceSize": {
@@ -172,7 +172,7 @@
    "frame": {
     "x": 2,
     "y": 111,
-    "w": 60,
+    "w": 61,
     "h": 104
    },
    "rotated": false,
@@ -180,7 +180,7 @@
    "spriteSourceSize": {
     "x": 32,
     "y": 14,
-    "w": 60,
+    "w": 61,
     "h": 104
    },
    "sourceSize": {

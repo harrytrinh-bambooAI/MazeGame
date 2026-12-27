@@ -5,6 +5,8 @@
 // Khung 128×128, chân tại (64,112). Hướng side = nhìn phải.
 // Chạy: node art/src/creeps_forest.mjs
 import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, gOp, ngon, star, bolt, rng, mix, writeArt, cleanDir, nn } from './lib.mjs';
+/** Lớp HD (IN-53b lô 3, K-251227-165): dải sáng–tối trên thân; tắt = ảnh phẳng như cũ. */
+const HD = true;
 
 const GROUND = 112;
 const CX = 64;
@@ -520,7 +522,7 @@ function scaleT(creep, facing) {
 }
 
 function frame(creep, facing, clip, i) {
-  const s = new Svg(128);
+  const s = new Svg(128, { hd: HD });
   const p = poseFor(clip, i);
   // khiên Tê Tê chỉ mở sau đòn húc; quái khác không dùng open
   if (creep !== PANGOLIN) p.open = 0;
@@ -541,7 +543,7 @@ function frame(creep, facing, clip, i) {
 
 /** defeat (chỉ _down): tắt mắt → nứt sáng → vỡ mảnh giáp → mảnh hóa đom đóm/ánh sáng bay lên. */
 function defeatFrame(creep, i) {
-  const s = new Svg(128);
+  const s = new Svg(128, { hd: HD });
   const p = poseFor('idle', 0);
   p.eye = i === 0 ? 0.3 : 0;
   const R = rng(7 + creep.atlas.length);

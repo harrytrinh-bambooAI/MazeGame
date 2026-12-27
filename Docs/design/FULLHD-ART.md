@@ -1,4 +1,4 @@
-Phiên bản: v1.02 · 2026-12-27
+Phiên bản: v1.03 · 2026-12-27
 
 # Hình Full HD trên máy tính (IN-53b, IN-60)
 
@@ -41,7 +41,7 @@ Kết luận: trừ ảnh vùng và canvas thiếu hotfix, **không tài sản n
 | 7 | Ảnh vùng Hành trình (6 webp) | Kéo giãn 2,3× | Chụp lại từ game ở 1152×768 (4×), xem mục 7. Đã duyệt (Jarvis + Mia, FULLHD-REGION-4X). Thực tế 21–34 KB/ảnh (tổng 175 KB, trước 59 KB), tỉ lệ phóng thẻ chính 2,30 → 0,58 | **Lô 2 · Dom · xong** |
 | 8 | Đạn + hình trúng Pháo / Nỏ (`fx_weapons`) | Chưa có | Theo mẫu `fx_weapons.mjs`, bảng nối ở `WEAPON-VFX.md` | Lô 2 · Heather |
 | 9 | Hiệu ứng chiêu lô 2 (16 chiêu, `SKILL-VFX.md`) | Đang mượn hình khác hệ | Module `skill_vfx_lot2.mjs` | Lô 2 · Heather |
-| 10 | Quái, boss, NPC (`creep_*`, `boss_*`, `npc_*`) | Cùng kiểu phẳng như anh hùng cũ | Phương án ở mục 8 (đề xuất: cờ HD gradient trong `lib.mjs`, NPC thay `n-outline`). Chờ duyệt | Lô 3 · Dom |
+| 10 | Quái, boss, NPC (`creep_*`, `boss_*`, `npc_*`) | Cùng kiểu phẳng như anh hùng cũ | Xong (cách 1, mục 8): cờ HD gradient trong `lib.mjs` bật cho 20 quái + 5 boss, NPC thay `n-outline` bằng `hdOutline`. Dung lượng +21,6 % @2x, số trang giữ 47 | Lô 3 · Dom |
 | 11 | Pet (`pet_*`) | Phẳng | Như #10 | Lô 3 · Heather |
 | 12 | Nền / tường / đồ vật (`tiles_*`, `props_*`) | Đủ điểm ảnh; không ai phàn nàn | Soát lại sau lô 3 | Lô 3 · soát |
 
@@ -81,7 +81,7 @@ Nhịp: khung "trúng / nhả" của clip thân so với `windupMs` trong `comba
 - Đo trong game ở 1920×1080: thẻ chính 664 CSS px, ảnh 1152 → tỉ lệ phóng **0,58** (trước 2,30). Ảnh: `Docs/qa/fullhd-art/lot2/truoc-1920-hanh-trinh.png`, `sau-1920-hanh-trinh.png`, ghép trái trước / phải sau `truoc-sau-the-vung-1920.png`.
 - Lô 3 (#10 quái/boss/NPC) chưa làm: rig quái `creeps_*`, `boss_*` vẽ bằng `lib.mjs` **không dùng filter** (cố ý, để mọi bộ render giống nhau) nên không thay `hdOutline` cùng id được như anh hùng; chỉ `npcs.mjs` có filter `n-outline`. Phương án: mục 8.
 
-## 8. Phương án lô 3: quái, boss, NPC (#10) · chờ duyệt
+## 8. Phương án lô 3: quái, boss, NPC (#10) · đã duyệt cách 1, đã làm (8.1)
 
 Vướng: 20 quái + 5 boss vẽ bằng `lib.mjs`, thư viện này **cố ý không dùng `<filter>`** (đầu tệp `lib.mjs`), nên không có id filter để thay cùng id như anh hùng. 12 NPC (`npcs.mjs`) thì có filter `n-outline` nằm trong nhóm `scale(SCALE)` giống rig anh hùng, nên thay được y như lô 1.
 
@@ -109,7 +109,31 @@ Vướng: 20 quái + 5 boss vẽ bằng `lib.mjs`, thư viện này **cố ý kh
 
 **Cần duyệt:** chọn cách (mặc định cách 1). Làm sau khi Heather trả `atlas.lock`. Không đổi chỉ số, không đổi `src/`.
 
+### 8.1 Kết quả lô 3 (cách 1, Jarvis + Mia duyệt FULLHD-LOT3-C1 · K-251227-165)
+
+- Mã: `lib.mjs` `new Svg(size, { hd })` (mặc định tắt). Bật: `toString` tìm `fill="#RRGGBB"` trong thân, đổi qua `hdShadeDefs` (`hero_hd.mjs`) thành dải sáng → gốc → tối. Giữ phẳng: mực `#14122B`, trắng (khung chớp trắng khi trúng vẫn trắng), màu neon / mắt (bão hoà ≥ 0,6 và sáng ≥ 0,85). Không thêm filter, không đổi hình.
+- Bật cờ: `const HD = true` đầu 4 tệp rig (`creeps_forest`, `creeps_regions`, `boss_moss_bear`, `boss_regions`) cho khung thân, biến hình, thua; viên đạn bọ (`projectile`) để tắt. Muốn tắt cho một nhóm: đổi `HD = false` trong tệp đó rồi sinh lại.
+- NPC: `n-outline` → `hdOutline('n-outline', INK, { w: 3.5 })` cùng id, giữ bề dày viền cũ 3,5.
+- Sinh lại: 2.409 khung, 2.338 tệp SVG đổi (còn lại toàn neon / đạn nên không đổi). So một khung: chỉ thuộc tính `fill` đổi, toạ độ giống hệt → khung bao, tên khung, tên clip, hitbox giữ nguyên. Spec `art/spec/*` không đổi, `manifest.json` không đổi.
+- Build `npm run assets`: exit 0, 9,6 phút; không ghi đè tệp ngoài lô 3 (lần này `tiles_sun_moon_castle*`, `_preview/icons_ui`, `props_quest` không đổi).
+
+**Dung lượng PNG trước / sau** (đo `public/assets/atlases`, script `/tmp/dom165/size.py`; trước = sau commit a3b014a):
+
+| Nhóm | Atlas | Trang trước → sau | @1x (MB) | @2x (MB) | Tăng @2x |
+|---|---|---|---|---|---|
+| Quái | 20 | 20 → 20 | 4,33 → 5,33 | 10,27 → 12,49 | +21,7 % |
+| Boss | 5 | 15 → 15 | 3,35 → 4,02 | 8,06 → 9,66 | +19,9 % |
+| NPC | 12 | 12 → 12 | 0,45 → 0,52 | 0,90 → 1,23 | +37,0 % |
+| **Tổng** | **37** | **47 → 47** | **8,12 → 9,87** | **19,22 → 23,38** | **+21,6 %** |
+
+- Chốt chặn "tăng > 30 % thì chỉ bật boss": tổng +21,6 % < 30 % nên **giữ cờ bật cho cả quái, boss, NPC**. NPC riêng +37 % nhưng chỉ thêm 0,33 MB (viền HD có đổ khối + ánh viền).
+- Boss nặng nhất: `boss_moss_bear` 2.170 → 2.877 KB (+33 %), vẫn 3 trang.
+
+**Ảnh soát** (`Docs/qa/fullhd-art/lot3/`, cột trái trước, phải sau, mỗi ô 256 px = độ phân giải @2x dùng ở 1920): `quai-truoc-sau.png` (`creep_soi_thep`, `creep_nam_bao_tu`, `creep_long_vuot`, `creep_golem_khien`), `boss-truoc-sau.png` (`boss_moss_bear` 2 dạng, `boss_eclipse_dragon`, `boss_mech_knight`), `npc-truoc-sau.png` (`npc_bao`, `npc_thiet`, `npc_bin`). Thân có khối sáng trên – tối dưới, viền và mắt neon giữ nguyên, không bóng ma.
+
+
 ## Lịch sử
+- v1.03 · 2026-12-27 · Lô 3 #10 xong theo cách 1: thêm mục 8.1 (mã, bảng dung lượng trước/sau +21,6 % @2x, số trang 47 giữ nguyên, giữ cờ bật cả 37 atlas, ảnh soát lot3); sửa dòng #10 · (Designer) Dom · K-251227-165
 - v1.02 · 2026-12-27 · Thêm mục 8: phương án lô 3 (quái, boss, NPC) gồm 3 cách, bảng so sánh, đề xuất cách 1, ảnh thử Sói Thép; sửa dòng #10 và ghi chú mục 7 trỏ sang mục 8 · (Designer) Dom · K-251227-164
 - v1.01 · 2026-12-27 · Lô 2 #7 xong: 6 ảnh vùng chụp lại 1152×768 (21–34 KB, q70), tỉ lệ phóng 2,30 → 0,58; thêm mục 7 (cách chụp, nén, đo, ghi chú lô 3) · (Designer) Dom · K-251227-160
 - v1.00 · 2026-12-27 · Tạo: soát 1920 + 2560 (22 ảnh, đo tỉ lệ phóng), bảng 12 tài sản, 3 lô, bảng vũ khí → clip; lô 1 Dom xong (lớp HD 3 anh hùng, chân dung, Pháo / Nỏ); mục 5: atlas Bơ chia 2 trang, đã kiểm nạp được · (Designer) Dom · K-251227-153

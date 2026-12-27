@@ -37,6 +37,11 @@ export const WEAPON_CLIPS = {
   wand_hit: { fps: 24, loop: false, facings: ['side'], frames: 4 },
   scepter_orb: { fps: 12, loop: true, facings: ['side'], frames: 6 },
   scepter_blast: { fps: 20, loop: false, facings: ['side'], frames: 7 },
+  // K-251227-166 (Heather): Xạ thủ — Nỏ (tên nặng, xuyên) và Pháo tia sáng (đạn năng lượng cyan, nổ lan).
+  crossbow_bolt: { fps: 16, loop: true, facings: ['side'], frames: 2 },
+  crossbow_hit: { fps: 24, loop: false, facings: ['side'], frames: 4 },
+  cannon_shot: { fps: 16, loop: true, facings: ['side'], frames: 4 },
+  cannon_hit: { fps: 20, loop: false, facings: ['side'], frames: 6 },
 };
 
 const rad = (d) => (d * Math.PI) / 180;
@@ -317,6 +322,133 @@ function scepterBlast(f) {
   return s;
 }
 
+// ───────────────────────── XẠ THỦ · NỎ (crossbow) ─────────────────────────
+// Khác Cung (arrow: tên vàng mảnh, đuôi cam dài): tên nỏ NGẮN và DÀY, đầu thép rộng hình mũi giáo, thân gỗ, lông vuông cam,
+// đuôi là vạch tốc độ trắng thẳng (bay nhanh 560) thay vì dải lửa. Màu Xạ thủ: cam #FF7A1A + thép.
+const STEEL_D = C.steel, STEEL = C.steelL, STEEL_H = C.steelHi;
+/** Tên nỏ: mũi ở x = tip, thân dài len, dày k. */
+function heavyBolt(s, tip, len, k = 1) {
+  const head = 16 * k, hw = 8 * k, sw = 3.4 * k, back = tip - head - len;
+  // Thân gỗ dày + gờ sáng.
+  s.add(poly([[back, Y - sw], [tip - head + 2, Y - sw], [tip - head + 2, Y + sw], [back, Y + sw]], C.wood, { sw: 2.2 }));
+  s.add(line(back + 3, Y - sw * 0.4, tip - head - 1, Y - sw * 0.4, '#A07A5E', 1.4));
+  // Đai thép giữa thân.
+  s.add(poly([[back + len * 0.55, Y - sw - 1], [back + len * 0.55 + 4 * k, Y - sw - 1], [back + len * 0.55 + 4 * k, Y + sw + 1], [back + len * 0.55, Y + sw + 1]], STEEL, { sw: 1.6 }));
+  // Đầu thép rộng (mũi giáo vát, có ngạnh sau).
+  s.add(poly([[tip - head - 2, Y - hw], [tip - head * 0.35, Y - hw * 0.55], [tip, Y], [tip - head * 0.35, Y + hw * 0.55], [tip - head - 2, Y + hw], [tip - head + 4 * k, Y]], STEEL, { sw: 2.4 }));
+  s.add(poly([[tip - head + 4 * k, Y - 1.2], [tip - head * 0.35, Y - hw * 0.3], [tip - 2, Y], [tip - head * 0.35, Y + 0.6]], STEEL_H, { sw: 0 }));
+  // Lông đuôi vuông cam (2 tấm), khác lông tam giác vàng của tên Cung.
+  s.add(poly([[back + 2, Y - sw], [back + 12 * k, Y - sw], [back + 9 * k, Y - sw - 7 * k], [back - 3, Y - sw - 7 * k]], C.orange, { sw: 1.8 }));
+  s.add(poly([[back + 2, Y + sw], [back + 12 * k, Y + sw], [back + 9 * k, Y + sw + 7 * k], [back - 3, Y + sw + 7 * k]], C.orange, { sw: 1.8 }));
+}
+
+// crossbow_bolt — 2 · 16 lặp: tên nỏ ngắn dày, 3 vạch tốc độ trắng thẳng phía sau (rung độ dài), chớp nhỏ ở mũi.
+function crossbowBolt(f) {
+  const s = new Svg(S);
+  shadow(s, 12, 0.24);
+  s.add(s.glow(72, Y, 22, C.orange, 0.3, 10));
+  for (const [dy, x0, w, op] of [[0, f ? 12 : 18, 3, 0.7], [-8, f ? 26 : 22, 1.6, 0.5], [8, f ? 22 : 28, 1.6, 0.5]]) {
+    s.add(line(x0, Y + dy, 52, Y + dy, ICE, w, { op }));
+  }
+  heavyBolt(s, 98, 30, 1);
+  s.add(spark4(98, Y, f ? 5 : 3.5, C.white, { sw: 1 }));
+  return s;
+}
+
+// crossbow_hit — 4 · 24 (~167 ms): trúng nặng và XUYÊN — chớp trắng, vệt xuyên thẳng ra phía sau quái (phải),
+// mảnh thép hình thoi văng, vòng va cam nửa trước. Khung 01 đứng một mình được (bản giảm chuyển động).
+function crossbowHit(f) {
+  const s = new Svg(S);
+  const op = [1, 1, 0.65, 0.3][f];
+  s.add(s.glow(64, Y, [22, 34, 28, 20][f], C.orange, [0.7, 0.55, 0.3, 0.12][f]));
+  // Vệt xuyên: mũi giáo sáng phóng ra phía trước (x tăng dần theo khung), đuôi mảnh.
+  const tx = [80, 100, 112, 118][f];
+  s.add(poly([[56, Y - 2], [tx - 10, Y - 5], [tx, Y], [tx - 10, Y + 5], [56, Y + 2]], STEEL_H, { sw: 2, stroke: C.ink, op }));
+  s.add(line(58, Y, tx - 6, Y, C.white, 1.6, { op }));
+  // Vòng va nửa trước (cung 120°) — "cú đập" của tên nặng.
+  if (f >= 1) {
+    const r = [0, 16, 24, 30][f];
+    const pts = [];
+    for (let i = 0; i <= 10; i++) { const a = rad(-60 + 12 * i); pts.push([64 + r * Math.cos(a), Y + r * Math.sin(a)]); }
+    s.add(polyline(pts, C.orange, [0, 4, 3, 2][f], { op: [0, 0.95, 0.6, 0.3][f] }));
+  }
+  if (f <= 1) s.add(spark4(64, Y, f ? 13 : 9, C.white, { sw: 2, stroke: C.ink }));
+  // Mảnh thép văng ngược + chéo.
+  if (f >= 1) {
+    const d = [0, 18, 28, 36][f];
+    for (const a of [-150, -115, 150, 115, -35, 35]) s.add(rhombAt(64 + d * Math.cos(rad(a)), Y + d * Math.sin(rad(a)), 2.2, 4.6, a + 90, STEEL, { sw: 1.2, op: f === 3 ? 0.4 : 0.95 }));
+  }
+  return s;
+}
+
+// ───────────────────────── XẠ THỦ · PHÁO TIA SÁNG (beam_cannon) ─────────────────────────
+// Khác Súng (gun_bolt: viên trắng nhỏ, 2 khung): đạn pháo TO (~r 15), lõi trắng, vỏ cyan, vành mực, 2 vòng năng lượng
+// hình elip quay quanh, đuôi ion cyan dày. Khác cầu phép (scepter_orb: vàng–tím, ký tự thoi): chỉ cyan–trắng, không vàng/tím.
+// cannon_shot — 4 · 16 lặp (~250 ms): lõi đập nhịp, 2 vòng elip quay (bước 45°/khung, 2 vòng lệch 90° → lặp liền).
+function cannonShot(f) {
+  const s = new Svg(S);
+  shadow(s, 15, 0.24);
+  const X = 74, R = 14;
+  const pulse = [0, 1, 2, 1][f];
+  s.add(s.glow(X - 6, Y, 40 + pulse * 2, CYAN, 0.5, 26));
+  // Đuôi ion: 2 dải thuôn + vụn vuông nhỏ rơi lại.
+  s.add(poly([[X - R + 2, Y - 9], [X - R - 46 + pulse * 2, Y], [X - R + 2, Y + 9]], CYAN, { sw: 0, op: 0.45 }));
+  s.add(poly([[X - R + 2, Y - 4], [X - R - 30 + pulse * 2, Y], [X - R + 2, Y + 4]], ICE, { sw: 0, op: 0.8 }));
+  for (const [dx, dy, r, o] of [[-34, -8, 2.4, 0.7], [-44, 7, 2, 0.5], [-26, 10, 1.8, 0.6]]) {
+    const x = X + dx - f * 3;
+    s.add(poly([[x, Y + dy - r], [x + r, Y + dy], [x, Y + dy + r], [x - r, Y + dy]], ICE, { sw: 0, op: o }));
+  }
+  // Vòng năng lượng sau đạn (mờ), đạn, vòng trước (rõ).
+  const ring = (a, front) => {
+    const rx = R + 8, ry = (R + 8) * 0.38;
+    return gOp(front ? 0.95 : 0.4, g(`translate(${X},${Y}) rotate(${a.toFixed(1)})`, ellipse(0, 0, rx, ry, 'none', { sw: 2.4, stroke: front ? C.white : CYAN })));
+  };
+  s.add(ring(f * 45 + 90, false));
+  s.add(circle(X, Y, R + 2, CYAN, { sw: 3, stroke: C.ink }));
+  s.add(circle(X + 1, Y, R - 4 + pulse * 0.8, ICE, { sw: 0 }));
+  s.add(circle(X + 3, Y - 1, R - 9 + pulse * 0.6, C.white, { sw: 0 }));
+  s.add(ring(f * 45, true));
+  s.add(spark4(X + 5, Y - 3, 5 + pulse, C.white, { sw: 0 }));
+  return s;
+}
+
+// cannon_hit — 6 · 20 (~300 ms): nổ LAN năng lượng (vòng ≤ 54 px như chuẩn vùng) — chớp trắng, đĩa cyan, vòng sóng
+// kép lan ra, 8 tia vuông góc kiểu "nứt năng lượng", vụn vuông cyan, vòng đất. Không vàng/tím (khỏi lẫn scepter_blast).
+// Khung 01 đứng một mình được (bản giảm chuyển động).
+function cannonHit(f) {
+  const s = new Svg(S);
+  const r = [12, 28, 40, 48, 53, 54][f];
+  const op = [1, 1, 0.85, 0.6, 0.35, 0.15][f];
+  if (f >= 1) s.add(ellipse(64, 108, r, r * 0.26, 'none', { sw: 2.5, stroke: CYAN, op: op * 0.7 }));
+  s.add(s.glow(64, Y, r + 14, CYAN, [0.9, 0.75, 0.55, 0.35, 0.2, 0.08][f]));
+  if (f <= 2) s.add(circle(64, Y, [14, 22, 14][f], f === 0 ? C.white : ICE, { sw: 2.5, stroke: BLUE }));
+  if (f >= 1) {
+    s.add(circle(64, Y, r, 'none', { sw: f <= 2 ? 5 : 3.5, stroke: C.ink, op }));
+    s.add(circle(64, Y, r, 'none', { sw: f <= 2 ? 3 : 2, stroke: CYAN, op }));
+    if (f >= 2) s.add(circle(64, Y, r * 0.66, 'none', { sw: 1.6, stroke: ICE, op: op * 0.8 }));
+  }
+  if (f <= 1) s.add(spark4(64, Y, f ? 22 : 15, C.white, { sw: 2.5 }));
+  // Tia năng lượng gãy khúc (8 hướng), dài theo vòng.
+  if (f >= 1 && f <= 4) {
+    for (const a of [-90, -45, 0, 45, 90, 135, 180, 225]) {
+      const r0 = 10, r1 = r * 0.9;
+      const x0 = 64 + r0 * Math.cos(rad(a)), y0 = Y + r0 * Math.sin(rad(a));
+      const xm = 64 + (r0 + r1) * 0.5 * Math.cos(rad(a + 10)), ym = Y + (r0 + r1) * 0.5 * Math.sin(rad(a + 10));
+      const x1 = 64 + r1 * Math.cos(rad(a)), y1 = Y + r1 * Math.sin(rad(a));
+      s.add(polyline([[x0, y0], [xm, ym], [x1, y1]], C.white, 2, { op }));
+    }
+  }
+  // Vụn vuông cyan văng ra ngoài vòng.
+  if (f >= 2) {
+    const d = r + 4;
+    for (const a of [-112, -22, 68, 158, -67, 113]) {
+      const x = 64 + d * Math.cos(rad(a)), y = Y + d * Math.sin(rad(a));
+      s.add(g(`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(a + f * 30).toFixed(1)})`, poly([[-3, -3], [3, -3], [3, 3], [-3, 3]], ICE, { sw: 1.4, stroke: BLUE, op: f >= 4 ? op + 0.2 : 1 })));
+    }
+  }
+  return s;
+}
+
 export const WEAPON_GEN = {
   sword_slash: swordSlash,
   sword_hit: swordHit,
@@ -327,6 +459,10 @@ export const WEAPON_GEN = {
   wand_hit: wandHit,
   scepter_orb: scepterOrb,
   scepter_blast: scepterBlast,
+  crossbow_bolt: crossbowBolt,
+  crossbow_hit: crossbowHit,
+  cannon_shot: cannonShot,
+  cannon_hit: cannonHit,
 };
 
 // Ghi file khi chạy trực tiếp (import để soát sheet thì không ghi).

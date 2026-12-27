@@ -2,17 +2,17 @@
  "frames": {
   "idle_down/00": {
    "frame": {
-    "x": 2,
-    "y": 124,
-    "w": 69,
+    "x": 79,
+    "y": 2,
+    "w": 71,
     "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 30,
+    "x": 29,
     "y": 0,
-    "w": 69,
+    "w": 71,
     "h": 118
    },
    "sourceSize": {
@@ -26,17 +26,17 @@
   },
   "idle_down/01": {
    "frame": {
-    "x": 78,
+    "x": 154,
     "y": 2,
-    "w": 70,
+    "w": 71,
     "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 30,
+    "x": 29,
     "y": 0,
-    "w": 70,
+    "w": 71,
     "h": 118
    },
    "sourceSize": {
@@ -52,15 +52,15 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 72,
+    "w": 73,
     "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 30,
+    "x": 29,
     "y": 0,
-    "w": 72,
+    "w": 73,
     "h": 118
    },
    "sourceSize": {
@@ -74,17 +74,17 @@
   },
   "idle_down/03": {
    "frame": {
-    "x": 152,
+    "x": 229,
     "y": 2,
-    "w": 70,
+    "w": 71,
     "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 30,
+    "x": 29,
     "y": 0,
-    "w": 70,
+    "w": 71,
     "h": 118
    },
    "sourceSize": {
@@ -98,17 +98,17 @@
   },
   "talk_down/00": {
    "frame": {
-    "x": 75,
+    "x": 2,
     "y": 124,
-    "w": 69,
+    "w": 71,
     "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 30,
+    "x": 29,
     "y": 0,
-    "w": 69,
+    "w": 71,
     "h": 118
    },
    "sourceSize": {
@@ -122,17 +122,17 @@
   },
   "talk_down/01": {
    "frame": {
-    "x": 148,
+    "x": 77,
     "y": 124,
-    "w": 69,
+    "w": 71,
     "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 30,
+    "x": 29,
     "y": 0,
-    "w": 69,
+    "w": 71,
     "h": 118
    },
    "sourceSize": {
@@ -146,17 +146,17 @@
   },
   "talk_down/02": {
    "frame": {
-    "x": 221,
+    "x": 152,
     "y": 124,
-    "w": 69,
+    "w": 71,
     "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 30,
+    "x": 29,
     "y": 0,
-    "w": 69,
+    "w": 71,
     "h": 118
    },
    "sourceSize": {
@@ -170,17 +170,17 @@
   },
   "talk_down/03": {
    "frame": {
-    "x": 226,
-    "y": 2,
-    "w": 70,
+    "x": 227,
+    "y": 124,
+    "w": 71,
     "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 30,
+    "x": 29,
     "y": 0,
-    "w": 70,
+    "w": 71,
     "h": 118
    },
    "sourceSize": {

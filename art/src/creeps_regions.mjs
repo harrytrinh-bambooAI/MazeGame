@@ -4,6 +4,8 @@
 // Clip đúng như quái Rừng: idle 4 · move 6 · telegraph 3 · attack 4 · hurt 2 · defeat 6; hướng down/side/up (trái = lật). Khung 128, chân (64,112).
 // Chạy: node art/src/creeps_regions.mjs
 import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, gOp, ngon, star, bolt, rng, mix, writeArt, cleanDir, nn } from './lib.mjs';
+/** Lớp HD (IN-53b lô 3, K-251227-165): dải sáng–tối trên thân; tắt = ảnh phẳng như cũ. */
+const HD = true;
 
 const GROUND = 112;
 const CX = 64;
@@ -200,7 +202,7 @@ const WHITE_KEYS = ['main', 'mainD', 'mainHi', 'dark'];
 const flashPal = (P) => Object.fromEntries(Object.entries(P).map(([k, v]) => [k, WHITE_KEYS.includes(k) ? '#FFFFFF' : v]));
 
 function frame(P, role, facing, clip, i, n = 3) {
-  const s = new Svg(128);
+  const s = new Svg(128, { hd: HD });
   const p = clip === 'turn' ? poseFor('idle', 0) : poseFor(clip, i, n);
   if (clip === 'turn') {
     // Quay đầu sau cú vồ (sơ hở): thân hơi chúi, mắt mờ, xả hơi nóng hai bên — Bé đánh ngay.
@@ -235,7 +237,7 @@ function frame(P, role, facing, clip, i, n = 3) {
 }
 
 function transformFrame(P, role, i) {
-  const s = new Svg(128);
+  const s = new Svg(128, { hd: HD });
   const t = (i + 1) / 6;
   const p = poseFor('telegraph', 2);
   p.charge = t;
@@ -257,7 +259,7 @@ function transformFrame(P, role, i) {
 }
 
 function defeatFrame(P, role, i) {
-  const s = new Svg(128);
+  const s = new Svg(128, { hd: HD });
   const p = poseFor('idle', 0);
   p.eye = i === 0 ? 0.3 : 0;
   const R = rng(9 + role.length + P.main.length);

@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2026-12-27
+Phiên bản: v1.01 · 2026-12-27
 
 # Hiệu ứng đánh thường theo vũ khí (IN-58)
 
@@ -73,5 +73,35 @@ Hai chỗ tra atlas cần thêm `'fx_weapons'`: `FxView.syncHeroShots` và `FxVi
 | DQ-WV-03 | Gậy 1 tay "tia nhanh" chỉ khác bằng hình (clip 111 ms lặp); tốc độ bay giữ `projectileSpeed` 400 (gậy 2 tay 320), không đổi chỉ số | Giữ chỉ số; muốn nhanh rõ hơn thì PO giao thẻ cân bằng riêng | PO (Mia) | TẠM · tin cậy cao |
 | DQ-WV-04 | Pháo tia sáng (`beam_cannon`) của Xạ thủ đang ánh xạ vào `scepter` → sẽ bắn `scepter_orb` tím-vàng của phù thuỷ | Dev giữ ánh xạ cũ cho tới khi có art pháo riêng, hoặc ánh xạ fx riêng cho Xạ thủ (giữ `light_orb_big`) | Tech Lead (Ben) | MỞ |
 
+## 5. Xạ thủ: Nỏ và Pháo tia sáng (v1.01, K-251227-166)
+Nguồn: lời Harry 27/12 "đường đạn, hiệu ứng khác nhau theo vũ khí, như Súng và Cung" + "Bơ có thêm Pháo và Nỏ"; bảng chia việc `.claude/progress/Heather.md` v1.01 mục #8; code `feat/0.4.3` HEAD a3b014a (combat.json: `crossbow.fx = "arrow"`, `beam_cannon.fx = "light_orb_big"`; FxView giữ cầu cũ cho Xạ thủ, DQ-WV-04). (Designer) Heather.
+
+Hiện trạng: Nỏ bắn chung mũi tên vàng của Cung (`fx_ranged.arrow`), trúng chung `hit_ranger`; Pháo bắn cầu vàng cũ (`fx_magic.light_orb_big`), trúng `hit_magic`. Thân Bơ cầm Nỏ/Pháo do Dom làm (mục #9, FULLHD-ART.md).
+
+### 5.1 Clip mới: 4 clip, 16 khung (cùng atlas `fx_weapons`, cùng chuẩn khung 128, neo 64,112, chỉ `side`, nhìn sang phải)
+
+| # | Vũ khí | Vai trò | Clip | Khung · fps | Thời lượng | Lặp | Vẽ quanh | Hình (khác mẫu cũ ở đâu) |
+|---|---|---|---|---|---|---|---|---|
+| 10 | Nỏ | đạn | `fx_weapons.crossbow_bolt` | 2 · 16 | 125 ms | có | bay ở y 64, mũi x 98 | tên NGẮN, DÀY: đầu thép rộng hình mũi giáo, thân gỗ + đai thép, lông vuông cam; đuôi = 3 vạch tốc độ trắng thẳng (Cung: tên vàng mảnh, đuôi lửa cam dài) |
+| 11 | Nỏ | trúng (xuyên) | `fx_weapons.crossbow_hit` | 4 · 24 | 167 ms | không | (64,64) | chớp trắng, vệt xuyên thép phóng ra phía trước quái, cung va cam nửa trước, 6 mảnh thép hình thoi (Cung: chớp cam toả tròn) |
+| 12 | Pháo tia sáng | đạn | `fx_weapons.cannon_shot` | 4 · 16 | 250 ms | có | bay ở y 64, đạn r≈16 tại x 74 | đạn năng lượng to: lõi trắng, vỏ cyan, vành mực, 2 vòng elip quay quanh, đuôi ion cyan dày + vụn vuông (Súng: viên trắng nhỏ; cầu phép: vàng–tím) |
+| 13 | Pháo tia sáng | nổ lan | `fx_weapons.cannon_hit` | 6 · 20 | 300 ms | không | (64,64), vòng kép lan tới r 54 + vòng đất | chớp trắng, đĩa cyan, vòng sóng kép lan, 8 tia năng lượng gãy khúc, vụn vuông cyan. Chỉ cyan–trắng–xanh, không vàng/tím để khỏi lẫn `scepter_blast` |
+
+Màu: Nỏ = cam Xạ thủ `#FF7A1A` + thép `#5B6478 · #8C97AD · #DDE6F5` + gỗ `#6B4A3A`; Pháo = cyan `#2DE2FF` + `#DDFBFF` + xanh `#2F6BFF` + lõi trắng. Không filter, không máu, không khói đen.
+
+Giảm chuyển động (không cần clip riêng): đạn dừng ở khung `00` (không lặp); trúng chỉ hiện khung `01` đứng yên ~150 ms rồi tắt. Khung `01` của `crossbow_hit` và `cannon_hit` được vẽ để đứng một mình đọc được.
+
+### 5.2 Bảng nối cho Dev (theo mẫu Charlie 1f98d4b; Designer không sửa `src/`)
+
+| Loại vũ khí | `HeroWeapon` | Lớp | Clip | Nơi nối trong code | Ghi chú |
+|---|---|---|---|---|---|
+| `crossbow` | `crossbow` | đạn | `fx_weapons.crossbow_bolt` | `FxView.syncHeroShots`: ánh xạ ở lớp hình như IN-58 (`p.fx === 'arrow'` và chủ đạn đang cầm nỏ → `'crossbow_bolt'`), vì tên fx trong `combat.json` băm vào golden nên KHÔNG đổi `ranged.crossbow.fx`. Atlas `fx_weapons` đã có trong danh sách tra | cần biết vũ khí của `ownerSeat` (như `keepOldOrb` đang tra lớp) — Dev chọn cách truyền |
+| `crossbow` | `crossbow` | trúng | `fx_weapons.crossbow_hit` | `MazeScene` `heroShotGone`: nhánh IN-58 đang tra `fx.shots.get(ev.id)…key.startsWith('fx_weapons.')` → thêm `crossbow_bolt` → `crossbow_hit` (gọi `fx.skillClip('crossbow_hit', ev.x, ev.y - 20)`) | hiện nhánh này mặc định mọi clip khác `wand_bolt` thành `scepter_blast` → phải tra theo tên clip, không mặc định |
+| `beam_cannon` | `beam_cannon` | đạn | `fx_weapons.cannon_shot` | `FxView.syncHeroShots`: chỗ `keepOldOrb(p.ownerSeat)` đang trả `light_orb_big` cho Xạ thủ → đổi thành `'cannon_shot'` (đóng DQ-WV-04) | không đổi `projectileSpeed`/`radius` |
+| `beam_cannon` | `beam_cannon` | nổ lan | `fx_weapons.cannon_hit` | `heroShotGone` như trên: `cannon_shot` → `fx.skillClip('cannon_hit', ev.x, ev.y - 20, { radius: 48 })` | chỉ là hình, không thêm sát thương vùng |
+
+Kiểm sau khi nối (gợi ý cho Dev/Tester): mở rộng `tests/e2e/weapon_vfx_wire.spec.ts` theo cùng mẫu (Xạ thủ cầm nỏ → clip đạn `fx_weapons.crossbow_bolt.side`; cầm pháo → `fx_weapons.cannon_shot.side`).
+
 ## Lịch sử
+- v1.01 · 2026-12-27 · +Mục 5: 4 clip Xạ thủ (Nỏ `crossbow_bolt`/`crossbow_hit`, Pháo `cannon_shot`/`cannon_hit`, 16 khung) cùng atlas `fx_weapons`, bảng nối cho Dev, ghi chú giảm chuyển động; sheet `Docs/qa/heather-weapon-fx/sheet.png` · (Designer) Heather, K-251227-166
 - v1.00 · 2026-12-27 · Tạo: mẫu Súng/Cung 3 lớp, 9 clip mới (43 khung) atlas `fx_weapons` cho kiếm/búa/gậy 1 tay/gậy 2 tay, bảng nối cho Dev, 4 DQ · (Designer) Dom, K-251227-146
