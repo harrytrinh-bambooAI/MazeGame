@@ -858,6 +858,21 @@ describe('TradeEngine · cửa sổ giao dịch (SOC-3)', () => {
     expect(r.e[1]!.put(r.id, W[10]!)).toBe(true); // bên chưa ✔ vẫn sửa được
   });
 
+  it('B-254: B sửa cùng lúc A bấm ✔ → khóa A bị từ chối, A ✔ lại với rev mới thì nhận', async () => {
+    const r = await openWindow();
+    r.e[0]!.put(r.id, W[0]!);
+    await flush();
+    r.e[1]!.gold(r.id, 50, 500); // tới host trước ✔ của A
+    expect(r.e[0]!.lock(r.id, true)).toBe(true); // A chưa thấy vàng của B: gửi rev cũ
+    await flush();
+    expect(both(r).map((v) => [v!.myLocked, v!.theirLocked, v!.counting])).toEqual([[false, false, false], [false, false, false]]);
+    expect(lastView(r, 0)!.theirs.gold).toBe(50);
+    expect(r.e[0]!.lock(r.id, true)).toBe(true); // A đã thấy vàng → rev khớp
+    await flush();
+    expect(lastView(r, 0)!.myLocked).toBe(true);
+    expect(lastView(r, 1)!.theirLocked).toBe(true);
+  });
+
   it('bên kia đổi đồ/vàng → xóa ✔ của mình (AC-18, 19)', async () => {
     const r = await openWindow();
     r.e[0]!.put(r.id, W[0]!);

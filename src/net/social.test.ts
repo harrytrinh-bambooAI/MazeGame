@@ -61,6 +61,8 @@ describe('SOC-2 · tin mới v6', () => {
     expect(ok({ k: 'tGold', id: 'R-1', gold: 1.5 })).toBe(false);
     expect(ok({ k: 'tLock', id: 'R-1', on: true })).toBe(true);
     expect(ok({ k: 'tLock', id: 'R-1', on: false })).toBe(true);
+    expect(ok({ k: 'tLock', id: 'R-1', on: true, rev: 3 })).toBe(true);
+    expect(ok({ k: 'tLock', id: 'R-1', on: true, rev: -1 })).toBe(false);
     expect(ok({ k: 'tLock', id: 'R-1', on: 1 })).toBe(false);
     expect(ok({ k: 'tCount', id: 'R-1', ms: 10_000 })).toBe(true);
     expect(ok({ k: 'tCount', id: 'R-1', ms: -1 })).toBe(false);

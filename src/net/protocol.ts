@@ -203,8 +203,8 @@ export const AppMsg = z.discriminatedUnion('k', [
   z.object({ k: z.literal('tTake'), id: TradeId, from: Seat.optional(), key: z.string().min(1).max(64) }),
   /** Đặt số vàng của mình. */
   z.object({ k: z.literal('tGold'), id: TradeId, from: Seat.optional(), gold: z.number().int().min(0).max(999_999) }),
-  /** `on:true` = ✔ Xác nhận (khóa); `on:false` = ✖ Hủy / mở khóa. */
-  z.object({ k: z.literal('tLock'), id: TradeId, from: Seat.optional(), on: z.boolean() }),
+  /** `on:true` = ✔ Xác nhận (khóa); `on:false` = ✖ Hủy / mở khóa. `rev` = số phiên cửa sổ bên khóa đã thấy (host chỉ nhận ✔ khi khớp; B-254). */
+  z.object({ k: z.literal('tLock'), id: TradeId, from: Seat.optional(), on: z.boolean(), rev: z.number().int().min(0).optional() }),
   /** Host → hai bên: đếm ngược theo đồng hồ host (`ms` còn lại); các máy chỉ vẽ. */
   z.object({ k: z.literal('tCount'), id: TradeId, ms: z.number().int().min(0).max(30_000) }),
   // ----- v6: thẻ thông tin theo yêu cầu (pull) và lời mời vào tổ

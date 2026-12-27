@@ -110,6 +110,8 @@ interface Deal {
   stage: Stage;
   /** Chế độ cửa sổ (yêu cầu mở rỗng): máy trạng thái của host; bên 0 = a, bên 1 = b. */
   win?: TradeWindow;
+  /** Số phiên cửa sổ (B-254): +1 mỗi tPut/tTake/tGold đã áp; tLock ✔ chỉ nhận khi mang đúng số này. */
+  rev: number;
   ready: Map<number, boolean>;
   done: Set<number>;
   cancel: () => void;
@@ -127,6 +129,8 @@ interface Local {
   win?: TradeWindow;
   meIdx?: 0 | 1;
   wires?: Map<string, ItemWire>;
+  /** Bản sao `rev` của host, tăng theo tin host phát. */
+  rev: number;
 }
 
 export class TradeEngine {
@@ -235,7 +239,7 @@ export class TradeEngine {
   lock(id: string, on: boolean): boolean {
     const l = this.winLocal(id);
     if (!l || !(on ? windowConfirm(l.win!, l.meIdx!) : windowCancel(l.win!, l.meIdx!)).ok) return false;
-    this.toHost({ k: 'tLock', id, on });
+    this.toHost({ k: 'tLock', id, on, rev: l.rev });
     return true;
   }
   private winLocal(id: string): Local | undefined {
@@ -308,7 +312,7 @@ export class TradeEngine {
       !checkOffer(this.content, d.give, d.want);
     if (bad || b === undefined) return this.sendTo(a, { k: 'tStop', id: this.port.newId(), why: 'no' });
     const id = this.port.newId();
-    const deal: Deal = { id, a, b, give: d.give, want: d.want, stage: 'asked', ready: new Map(), done: new Set(), cancel: () => {} };
+    const deal: Deal = { id, a, b, give: d.give, want: d.want, stage: 'asked', rev: 0, ready: new Map(), done: new Set(), cancel: () => {} };
     if (isEmptySide(d.give) && isEmptySide(d.want)) deal.win = newWindow();
     this.deals.set(id, deal);
     this.arm(deal, TRADE_ANSWER_MS, () => this.stop(deal, 'no'));
@@ -359,6 +363,7 @@ export class TradeEngine {
     const w = deal?.win;
     if (!deal || !w || (deal.stage !== 'window' && deal.stage !== 'count') || (from !== deal.a && from !== deal.b)) return;
     const i = from === deal.a ? 0 : 1;
+    if (d.k === 'tLock' && d.on && d.rev !== deal.rev) return this.sendTo(from, { k: 'tLock', id: d.id, from, on: false, rev: deal.rev }); // bên kia vừa sửa: ✔ cũ bị từ chối, phát lại để UI bỏ ✔ (B-254)
     let r: WindowResult;
     if (d.k === 'tPut') {
       if (!checkItemWire(this.content, d.item).ok) return this.stop(deal, 'fail'); // ItemWire sai (AC-SOC-4-12)
@@ -368,6 +373,7 @@ export class TradeEngine {
     else r = d.on ? windowConfirm(w, i) : windowCancel(w, i);
     if (!r.ok || r.w === w) return;
     deal.win = r.w;
+    if (d.k !== 'tLock') deal.rev++;
     this.both(deal, { ...d, from });
     if (r.w.counting && !w.counting) {
       deal.stage = 'count';
@@ -489,7 +495,7 @@ export class TradeEngine {
       const p = this.pendingOffer;
       if (!p || d.to === undefined) return;
       this.pendingOffer = null;
-      this.locals.set(id, { id, peer: p.to, mine: p.give, theirs: p.want, role: 'offerer', stage: 'asked', stopped: false, ...this.winInit(p.give, p.want, 0) });
+      this.locals.set(id, { id, peer: p.to, mine: p.give, theirs: p.want, role: 'offerer', stage: 'asked', stopped: false, rev: 0, ...this.winInit(p.give, p.want, 0) });
       return this.emit({ type: 'asked', id, to: p.to });
     }
     // Host chỉ gửi tOffer khi nó không còn giao dịch nào của mình → mọi giao dịch chưa `prep` còn sót ở máy mình là cũ (mất tStop): dọn trước.
@@ -497,7 +503,7 @@ export class TradeEngine {
     if (d.from === undefined || this.busyLocal() || !checkOffer(this.content, d.give, d.want)) {
       return this.toHost({ k: 'tAns', id, ok: false });
     }
-    this.locals.set(id, { id, peer: d.from, mine: d.want, theirs: d.give, role: 'target', stage: 'asked', stopped: false, ...this.winInit(d.give, d.want, 1) });
+    this.locals.set(id, { id, peer: d.from, mine: d.want, theirs: d.give, role: 'target', stage: 'asked', stopped: false, rev: 0, ...this.winInit(d.give, d.want, 1) });
     this.emit({ type: 'offer', id, from: d.from, give: d.give, want: d.want });
   }
 
@@ -528,7 +534,8 @@ export class TradeEngine {
     } else if (d.k === 'tTake') r = windowTake(l.win, i, d.key);
     else if (d.k === 'tGold') r = windowGold(l.win, i, d.gold, TRADE_MAX_GOLD);
     else r = d.on ? windowConfirm(l.win, i) : windowCancel(l.win, i);
-    if (!r.ok || r.w === l.win) return;
+    if (r.ok && d.k !== 'tLock') l.rev++;
+    if (!r.ok || (r.w === l.win && !(d.k === 'tLock' && !d.on))) return; // ✖ luôn báo lại UI (kể cả khi host từ chối ✔)
     l.win = r.w;
     this.emit({ type: 'window', id: l.id, view: this.view(l) });
   }
