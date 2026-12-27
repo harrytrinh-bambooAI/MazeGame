@@ -3256,3 +3256,34 @@ html[data-pad-nav] [data-nav]:focus {
   outline-offset: 2px;
   box-shadow: 0 0 14px 2px #ffd84a99;
 }
+
+/* HOTFIX 0.7.3 (UI-REVIEW-IP14PM UR-01/02/03): khung chi tiết đồ trên điện thoại ngang — đầu gọn, thang chữ đều, 4 nút cùng cỡ,
+   bảng chỉ số đủ chỗ (trước: đầu 136 px, chỉ số bị cắt, nút "Bán" 3 dòng). Không đổi luật. */
+@media (max-height: 500px) and (min-width: 600px) {
+  .detail-col.pane > .detail { gap: 4px; padding: 6px 10px 0; }
+  .detail-col.pane .detail-head { gap: 8px; align-items: center; }
+  .detail-col.pane .detail-head .spark-wrap { zoom: 0.75; flex: none; }
+  .detail-col.pane .detail h3 { font-size: 16px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .detail-col.pane .detail .rarity { font-size: 12px; line-height: 16px; }
+  .detail-col.pane .detail .muted:not(.more-text) { font-size: 12px; line-height: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .detail-col.pane .detail .stats-list { font-size: 14px; gap: 2px 14px; }
+  .detail-col.pane .detail .stats-list li { min-height: 20px; line-height: 20px; }
+  .detail-col.pane .detail .actions { grid-auto-rows: 44px; gap: 6px; }
+  .detail-col.pane .detail .actions .btn { min-height: 44px; padding: 0 2px; font-size: 12px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+}
+
+/* HOTFIX 0.7.3 (UR-13): màn thắng — thông báo (vd. tự mặc đồ) chỉ hiện 1 cái nhỏ ở mép dưới, không che nút "Chơi tiếp"/"Về làng". */
+#ui:has([data-testid='victory']) .toasts {
+  top: auto; bottom: max(8px, var(--sa-b, 0px)); left: 50%; right: auto; transform: translateX(-50%); max-width: 80vw;
+}
+#ui:has([data-testid='victory']) .toasts .toast { padding: 3px 10px; font-size: 13px; line-height: 1.2; }
+#ui:has([data-testid='victory']) .toasts .toast:not(:last-child) { display: none; }
+
+/* HOTFIX 0.7.3 (UR-15): thẻ người chơi — vòng chọn bao cả thẻ (trước: vòng trong của nút tên cắt ngang dòng phụ). */
+.account-main:focus-visible, .account-main:focus { outline: none; box-shadow: none; }
+.account:focus-within { box-shadow: 0 0 0 3px var(--cyan); }
+html[data-pad-nav] .account-main:focus { outline: none; box-shadow: none; }
+html[data-pad-nav] .account:focus-within { box-shadow: 0 0 14px 2px #ffd84a99, 0 0 0 4px #ffd84a; }
+
+/* HOTFIX 0.7.3: nút 🔄 Tải lại (góc trái trên) không đè nút ◀ của panel con Hành trình (Nhiệm vụ phụ / chọn độ khó). */
+body:has(.jn-sub) .reload-chip { display: none; }
