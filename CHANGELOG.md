@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Boss biết gọi giáp 🛡 (báo trước, rồi vài giây không bị thương) và tự hồi máu khi bạn ngừng đánh 3 giây; ở mức Khó càng nhanh (K-251227-234).
+- Sửa game giật dần khi bé đánh quái liên tục: xác quái đã gục không còn bị vẽ lại mỗi khung hình nữa (B-K-251227-240).
 
 ## [0.7.11] · 2026-12-27
 - Bình máu hồi chiêu 25 giây (trước 30 giây), tính theo giờ thật nên máy giật cũng không chờ quá 30 giây; vòng hồi chiêu trên nút khớp (K-251227-236).
