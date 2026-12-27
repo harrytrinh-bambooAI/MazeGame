@@ -105,7 +105,7 @@ export const ItemWire = z.object({
   star: z.number().int().min(0).max(9).optional(),
 });
 export type ItemWire = z.infer<typeof ItemWire>;
-export const TradeSide = z.object({ items: z.array(ItemWire).max(3), gold: z.number().int().min(0).max(999_999) });
+export const TradeSide = z.object({ items: z.array(ItemWire).max(20), gold: z.number().int().min(0).max(999_999) });
 export type TradeSide = z.infer<typeof TradeSide>;
 
 // ----- Nội dung ván / phòng chờ (trường "d"), gửi giữa các thành viên qua relay.

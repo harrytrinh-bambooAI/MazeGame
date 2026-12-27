@@ -240,13 +240,28 @@ describe('TradeEngine · luồng hai pha (host = bé bán)', () => {
     expect(r.net.log.filter((m) => m.k === 'tOffer' && m.to === 1).length).toBe(1); // bé 1 không nhận thêm lời mời
   });
 
-  it('đề nghị sai luật PD-477 (hai món, giá ngoài bậc, mẫu lạ) bị chặn trước khi gửi', () => {
-    expect(checkOffer(content, { items: [wire, wire], gold: 0 }, GOLD)).toBe(false);
-    expect(checkOffer(content, ITEM, { items: [], gold: price + 1 })).toBe(false);
-    expect(checkOffer(content, ITEM, { items: [], gold: 0 })).toBe(false);
+  it('đề nghị sai luật PD-478 (21 món, vàng ngoài 0..999 999, rỗng, mẫu lạ) bị chặn; 20 món + vàng hai bên, giá tự do thì qua', () => {
+    expect(checkOffer(content, { items: Array(21).fill(wire), gold: 0 }, GOLD)).toBe(false);
+    expect(checkOffer(content, { items: Array(20).fill(wire), gold: 5 }, { items: Array(20).fill(wire), gold: 999_999 })).toBe(true);
+    expect(checkOffer(content, ITEM, { items: [], gold: 1_000_000 })).toBe(false);
+    expect(checkOffer(content, ITEM, { items: [], gold: -1 })).toBe(false);
+    expect(checkOffer(content, ITEM, { items: [], gold: price + 1 })).toBe(true);
+    expect(checkOffer(content, ITEM, { items: [], gold: 0 })).toBe(true); // một bên cho không
+    expect(checkOffer(content, { items: [], gold: 0 }, { items: [], gold: 0 })).toBe(false); // rỗng cả hai
     expect(checkOffer(content, { items: [{ ...wire, id: 'la' }], gold: 0 }, GOLD)).toBe(false);
     expect(checkOffer(content, ITEM, GOLD)).toBe(true);
     expect(checkOffer(content, GOLD, ITEM)).toBe(true);
+  });
+
+  it('PD-478: đếm ngược 10 s (không phải 5 s): sự kiện count ms = 10 000; 9 999 ms chưa tPrep, đủ 10 000 ms mới giữ chỗ', async () => {
+    expect(TRADE_COUNT_MS).toBe(10_000);
+    const r = rig();
+    const id = await toCount(r);
+    expect(r.ev[1]!.find((x) => x.type === 'count')).toMatchObject({ ms: 10_000 });
+    await r.net.advance(9_999);
+    expect(r.v[0]!.state(id)).toBe('none');
+    await r.net.advance(1);
+    expect(r.v[0]!.state(id)).not.toBe('none');
   });
 
   it('bạn không trả lời 30 s → tStop no', async () => {

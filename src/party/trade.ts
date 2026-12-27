@@ -1,15 +1,15 @@
 // Điều phối đổi đồ bằng vàng giữa các bé (PD-477, INTERNET-PLAY §4.2/§4.4). Thuần TypeScript, không DOM/Phaser: mạng, đồng hồ và kho đồ
 // đều truyền vào (test chạy bằng cổng giả). MỘT lớp chạy cả hai vai:
-//   • chủ phòng (host) = điều phối: tOffer → tAns → (đếm 5 s) → tPrep → tReady → tDo → tDone | tStop. Host CHỈ điều phối, không chạm bản lưu bé khác.
+//   • chủ phòng (host) = điều phối: tOffer → tAns → (đếm 10 s) → tPrep → tReady → tDo → tDone | tStop. Host CHỈ điều phối, không chạm bản lưu bé khác.
 //   • mỗi bé = người tham gia: dùng `TradeVault` (lệnh trade.prepare/commit/abort ở bản lưu của chính mình) khi nhận tPrep/tDo/tStop.
 // Rớt mạng (§4.4): bé nối lại thấy giao dịch `prep` → tAsk cho host và cho bạn; host/bạn trả tDo hoặc tStop theo quyết định đã biết.
 import type { Content } from '@/content';
-import { checkItemWire, tradePriceTiers, TRADE_MAX_ITEMS, TRADE_PREP_TTL_MS } from '@/domain/trade/trade';
+import { checkItemWire, TRADE_MAX_GOLD, TRADE_MAX_ITEMS, TRADE_PREP_TTL_MS } from '@/domain/trade/trade';
 import type { AppMsg, ItemWire, TradeSide } from '@/net/protocol';
 import type { LanSession } from '@/net/session';
 
 export const TRADE_ANSWER_MS = 30_000;
-export const TRADE_COUNT_MS = 5_000;
+export const TRADE_COUNT_MS = 10_000;
 export const TRADE_READY_MS = 10_000;
 export const TRADE_DONE_MS = 30_000;
 
@@ -66,19 +66,16 @@ export type TradeEvent =
 
 export const emptySide = (): TradeSide => ({ items: [], gold: 0 });
 
-/** Luật PD-477 cho một lời đề nghị: đúng một món trang bị hợp lệ ở một bên; bên kia chỉ vàng thuộc một trong ba bậc giá. */
 /** Giao dịch còn `prep`: hỏi lại host/bạn mỗi chừng này (ms) cho tới khi có quyết định. */
 export const TRADE_ASK_EVERY_MS = 5000;
 
+/** Luật PD-478 cho một lời đề nghị: mỗi bên ≤ 20 món (không lặp, ItemWire hợp lệ), vàng 0..999 999, ít nhất một bên có đồ hoặc vàng. Giá tự do. */
 export function checkOffer(content: Content, give: TradeSide, want: TradeSide): boolean {
-  const items = [...give.items, ...want.items];
-  if (items.length !== TRADE_MAX_ITEMS) return false;
-  const w = items[0]!;
-  const r = checkItemWire(content, w);
-  if (!r.ok) return false;
-  const gold = give.items.length ? want.gold : give.gold;
-  const other = give.items.length ? give.gold : want.gold;
-  return other === 0 && tradePriceTiers(content, r.spec).includes(gold);
+  for (const s of [give, want]) {
+    if (s.items.length > TRADE_MAX_ITEMS || !Number.isInteger(s.gold) || s.gold < 0 || s.gold > TRADE_MAX_GOLD) return false;
+    if (!s.items.every((w) => checkItemWire(content, w).ok)) return false;
+  }
+  return give.items.length + want.items.length + give.gold + want.gold > 0;
 }
 
 type Stage = 'asked' | 'confirm' | 'count' | 'prep' | 'do' | 'closed';
@@ -106,7 +103,7 @@ interface Local {
 
 export class TradeEngine {
   private deals = new Map<string, Deal>();
-  /** Quyết định đã biết. `do`: `first` = bên đưa vàng, commit TRƯỚC; bên kia chỉ được tDo sau khi `first` báo tDone (`firstDone`). */
+  /** Quyết định đã biết. `do`: `first` = bên được mời, commit TRƯỚC; bên kia chỉ được tDo sau khi `first` báo tDone (`firstDone`). */
   private decisions = new Map<string, { seats: [number, number]; d: 'do' | 'stop'; first?: number; firstDone?: boolean }>();
   private locals = new Map<string, Local>();
   /** Lời đề nghị mình vừa gửi, chưa có id (host chưa trả lời). */
@@ -288,9 +285,9 @@ export class TradeEngine {
     deal.ready.set(from, true);
     if (deal.ready.size < 2) return;
     deal.stage = 'do';
-    // BUG-041-08: hai pha thật. tDo tới bên đưa vàng TRƯỚC; bên kia chỉ nhận tDo khi bên đó đã commit xong (tDone). Nhờ vậy không bao giờ có
+    // BUG-041-08: hai pha thật. tDo tới bên được mời (commit TRƯỚC); bên kia chỉ nhận tDo khi bên đó đã commit xong (tDone). Nhờ vậy không bao giờ có
     // bên bán đã chốt mà bên mua còn treo vàng rồi hoàn khi hết hạn (nhân đôi).
-    const first = deal.give.items.length ? deal.b : deal.a;
+    const first = deal.b; // PD-478: bên được mời commit TRƯỚC (cố định, vì cả hai bên đều có thể đưa vàng + đồ)
     this.decisions.set(id, { seats: [deal.a, deal.b], d: 'do', first, firstDone: false });
     this.arm(deal, TRADE_DONE_MS, () => this.finish(deal));
     this.sendTo(first, { k: 'tDo', id });
@@ -417,7 +414,7 @@ export class TradeEngine {
     let res: boolean | 'bagFull' = false;
     if (ids.every((x): x is string => x !== null)) {
       try {
-        res = await this.vault.prepare({ id, peer: String(l.peer), give: { itemIds: ids, gold: l.mine.gold }, get: l.theirs, canExpire: l.mine.gold > 0 });
+        res = await this.vault.prepare({ id, peer: String(l.peer), give: { itemIds: ids, gold: l.mine.gold }, get: l.theirs, canExpire: l.role === 'target' });
       } catch {
         res = false;
       }
