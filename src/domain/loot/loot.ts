@@ -60,8 +60,9 @@ export function rollRegionSetPiece(
 ): ItemSpec | null {
   const set = [...content.sets.values()].find((s) => s.regionId === input.regionId);
   if (!set) return null;
-  const templates = set.slots
-    .map((slot) => content.itemTemplates.get(`set_${set.id}_${slot}`))
+  // Món tay của bộ (id `set_<bộ>_<loại vũ khí>`, ô weapon/shield) rơi cùng nguồn với món bộ cùng cấp (SET-TIER-COLOR §1.4).
+  const hands = content.itemTemplateList.filter((t) => t.setId === set.id && (t.slot === 'weapon' || t.slot === 'shield'));
+  const templates = [...set.slots.map((slot) => content.itemTemplates.get(`set_${set.id}_${slot}`)), ...hands]
     .filter((t): t is NonNullable<typeof t> => !!t && t.minLevel <= input.level && input.level <= t.maxLevel && usableByClass(content, t, input.classId));
   if (templates.length === 0) return null;
   return rollItemSpec(content, rng, { template: rng.pick(templates), level: input.level, rarity: input.rarity, forClass: input.classId });

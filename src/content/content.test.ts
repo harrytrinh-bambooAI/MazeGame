@@ -70,7 +70,7 @@ describe('trang bị, loot, cửa hàng, chế tạo', () => {
   });
 
   it('báo lỗi khi thiếu vũ khí cho một nghề ở một dải cấp', () => {
-    const items = (structuredClone(RAW_CONTENT.items) as { id: string }[]).filter((t) => !['citadel_wand', 'citadel_scepter'].includes(t.id));
+    const items = (structuredClone(RAW_CONTENT.items) as { id: string; weaponType: string | null; minLevel: number; maxLevel: number }[]).filter((t) => !(['wand', 'scepter'].includes(t.weaponType ?? '') && t.minLevel <= 31 && 31 <= t.maxLevel)); // gồm món tay của bộ phủ cấp 31
     expect(() => buildContent({ ...RAW_CONTENT, items })).toThrow(/vũ khí cấp 31 cho nghề mage/);
   });
 

@@ -15,11 +15,18 @@ const make = (templateId: string, rarity: string): ItemRecord =>
     source: 'DROP',
     now: seq,
   });
-const SLOTS = ['helmet', 'armor', 'belt', 'pants', 'gloves', 'boots', 'necklace', 'ring', 'ring2', 'cloak'] as const;
+const SLOTS = ['helmet', 'armor', 'belt', 'pants', 'gloves', 'boots', 'necklace', 'ring', 'ring2', 'cloak', 'weapon', 'shield'] as const;
 const MAXN = SLOTS.length;
+/** Mẫu của bộ cho từng ô: Nhẫn 2 dùng mẫu Nhẫn; ô tay = vũ khí 1 tay của bộ + khiên của bộ (12 món = 10 ô đồ + 1 tay + khiên). */
+const tpl = (setId: string, slot: string): string => {
+  if (slot === 'ring2') return `set_${setId}_ring`;
+  if (slot === 'shield') return `set_${setId}_shield`;
+  if (slot === 'weapon') return [...content.itemTemplates.values()].find((t) => t.setId === setId && t.slot === 'weapon' && content.weaponTypes.get(t.weaponType!)?.hands === 1)!.id;
+  return `set_${setId}_${slot}`;
+};
 /** rarities[i] = độ hiếm món ô i (theo SLOTS); số món mặc = rarities.length. */
 const kit = (setId: string, rarities: string[]) => {
-  const list = rarities.map((r, i) => make(`set_${setId}_${SLOTS[i] === 'ring2' ? 'ring' : SLOTS[i]}`, r));
+  const list = rarities.map((r, i) => make(tpl(setId, SLOTS[i]!), r));
   return { items: new Map(list.map((i) => [i.id, i])), equipment: Object.fromEntries(list.map((it, i) => [SLOTS[i], it.id])) as CharacterRecord['equipment'] };
 };
 const bonus = (setId: string, r: string[]) => {
@@ -123,7 +130,7 @@ describe('SET-TIER-COLOR v1.02 · không chỉ số nào lùi so với luật c�
     for (const [k, v] of Object.entries(b.extras)) m[`extra:${k}`] = v;
     return m;
   };
-  it('8 bộ × 4 nấc × mọi số món có đồ (2..10): mọi chỉ số bật cờ ≥ tắt cờ', () => {
+  it('8 bộ × 4 nấc × mọi số món 2..12: mọi chỉ số bật cờ ≥ tắt cờ (hơn cũ đúng phần mốc mới + thưởng nấc)', () => {
     let cells = 0;
     for (const set of content.sets.values()) {
       for (const tier of TIERS) {
@@ -141,6 +148,6 @@ describe('SET-TIER-COLOR v1.02 · không chỉ số nào lùi so với luật c�
         }
       }
     }
-    expect(cells).toBeGreaterThanOrEqual(8 * 4 * 5);
+    expect(cells).toBe(8 * 4 * 11);
   });
 });
