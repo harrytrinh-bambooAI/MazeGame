@@ -21,11 +21,11 @@ for (const { w, h } of SIZES) {
       await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'village');
       await page.waitForTimeout(800);
       const r = await page.evaluate(`(() => { const m = ${hud}.mini; const w = window.__mca.maze().world;
-        const icons = m.marks.filter((k) => k.o.type === 'Text').map((k) => ({ t: k.o.text, x: k.o.x - m.img.x, y: k.o.y - m.img.y, dx: k.dx, dy: k.dy }));
+        const icons = m.marks.filter((k) => k.o.type === 'Image' && String(k.o.frame.name).startsWith('npc_')).map((k) => ({ t: k.o.frame.name, x: k.o.x - m.img.x, y: k.o.y - m.img.y, dx: k.dx, dy: k.dy }));
         return { icons, W: m.img.displayWidth, H: m.img.displayHeight, scale: m.scale }; })()`) as { icons: { t: string; x: number; y: number; dx: number; dy: number }[]; W: number; H: number };
       expect(r.icons.length).toBeGreaterThanOrEqual(5);
       const glyphs = r.icons.map((i) => i.t);
-      for (const g of ['🛒', '🔨']) expect(glyphs).toContain(g);
+      for (const g of ['npc_shop', 'npc_smith']) expect(glyphs).toContain(g);
       for (const i of r.icons) {
         expect(Math.abs(i.x - i.dx)).toBeLessThan(1);
         expect(Math.abs(i.y - i.dy)).toBeLessThan(1); // đúng ô NPC, không lệch khi HUD dời bản đồ

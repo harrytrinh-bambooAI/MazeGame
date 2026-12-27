@@ -208,7 +208,9 @@ function StatsBlock({ app, item, compareTo }: { app: App; item: { stats: readonl
 
 /** IN-35: dấu so Chiến lực nếu mặc thay món đang mặc: ↑ xanh tăng, = ngang, ↓ đỏ giảm. Logic so sánh ở autoequip.equipPowerDelta. */
 type PowerDelta = 'up' | 'same' | 'down';
-const POWER_MARK: Record<PowerDelta, string> = { up: '↑', same: '=', down: '↓' };
+const POWER_MARK: Record<PowerDelta, string> = { up: 'cmp_up', same: 'cmp_same', down: 'cmp_down' };
+/** K-245 (IN-38): khung icons_ui thay emoji nhóm Balo. */
+const GROUP_FRAME: Record<string, string> = { equipment: 'bag_gear', consumable: 'bag_potion', book: 'bag_book', material: 'bag_material', favorite: 'bag_favorite', sold: 'bag_history' };
 function powerDelta(app: App, view: NonNullable<ReturnType<typeof useChar>>, it: Readonly<ItemRecord>): PowerDelta | undefined {
   return equipPowerDelta(app.content, view.character, view.items, it, CLASS_KIT_LIVE, SET_TIER_LIVE) ?? undefined;
 }
@@ -225,7 +227,7 @@ function AutoEquipBar({ app }: { app: App }) {
   return (
     <span class="auto-equip-bar" data-testid="auto-equip-bar">
       <button class="chip" data-nav data-testid="equip-best" aria-label="Mặc đồ tốt nhất" title="Mặc đồ tốt nhất" onClick={() => void app.equipBest()}>
-        <span class="gi">🧥</span><span aria-hidden="true">✨</span>
+        <Icon atlas="icons_ui" frame="tb_autoequip" size={30} />
       </button>
     </span>
   );
@@ -239,7 +241,7 @@ function BagTab({ app, inMaze }: { app: App; inMaze: boolean }) {
 const PANEL_HOST = (): HTMLElement => document.getElementById('ui') ?? document.body;
 
 const SORTS: { id: NonNullable<EquipmentFilter['sort']>; icon: string; name: string }[] = [
-  { id: 'newest', icon: '🕒', name: 'Mới nhất' },
+  { id: 'newest', icon: 'tb_sort', name: 'Mới nhất' },
   { id: 'rarity', icon: 'gem', name: 'Độ hiếm' },
   { id: 'level', icon: '🎚️', name: 'Cấp' },
   { id: 'name', icon: '🔤', name: 'Tên' },
@@ -253,12 +255,13 @@ function SortMenu({ filter, setFilter, withName }: { filter: EquipmentFilter; se
   const [open, setOpen] = useState(false);
   const cur = SORTS.find((x) => x.id === filter.sort) ?? SORTS[0]!;
   const dir = sortDir(filter);
-  const icon = (x: (typeof SORTS)[number]) => (x.icon === 'gem' ? <Icon atlas="icons_ui" frame="gem" size={18} /> : x.icon);
+  const icon = (x: (typeof SORTS)[number]) => (x.icon === 'gem' ? <Icon atlas="icons_ui" frame="gem" size={18} /> : x.icon === 'tb_sort' ? <Icon atlas="icons_ui" frame="tb_sort" size={22} /> : x.icon);
+  const dirIcon = (d: 'asc' | 'desc') => <Icon atlas="icons_ui" frame={d === 'asc' ? 'cmp_up' : 'cmp_down'} size={16} />;
   const ref = useKeyboardNav(() => setOpen(false));
   return (
     <>
       <button class="chip" data-nav data-testid="bag-sort" aria-label={`Sắp xếp: ${cur.name} ${dir === 'asc' ? 'tăng' : 'giảm'}`} title="Sắp xếp" onClick={() => setOpen(true)}>
-        {icon(cur)} {dir === 'asc' ? '↑' : '↓'}{withName ? ` ${cur.name}` : ''}
+        {icon(cur)} {dirIcon(dir)}{withName ? ` ${cur.name}` : ''}
       </button>
       {open &&
         createPortal(
@@ -274,7 +277,7 @@ function SortMenu({ filter, setFilter, withName }: { filter: EquipmentFilter; se
             <div class="row sort-foot">
               {(['asc', 'desc'] as const).map((d) => (
                 <button key={d} class={`chip ${d === dir ? 'selected' : ''}`} data-nav data-testid={`sort-dir-${d}`} aria-pressed={d === dir} aria-label={d === 'asc' ? 'Tăng dần' : 'Giảm dần'} onClick={() => setFilter({ ...filter, dir: d })}>
-                  {d === 'asc' ? '↑ Tăng' : '↓ Giảm'}
+                  {dirIcon(d)} {d === 'asc' ? 'Tăng' : 'Giảm'}
                 </button>
               ))}
               <button class="btn primary" data-nav data-testid="sort-close" onClick={() => setOpen(false)}>
@@ -317,7 +320,6 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
     return out;
   }, [view, view.items.size, c.equipment]);
   const best = bonuses.sets.reduce((m, s) => Math.max(m, s.pieces), 0);
-  const GROUP_ICON: Record<string, string> = { equipment: '⚔️', consumable: '🧪', book: '📖', material: '🪵', favorite: '⭐', sold: '🧾' };
     const slotName = filter.slot ? app.content.slots.find((s) => s.id === filter.slot)?.name ?? '' : '';
   const showSheet = !!sel && !wide && (group === 'equipment' || group === 'favorite');
   const pick = (id: string | null) => setSelId(id);
@@ -355,7 +357,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         {!showSheet && <nav class="bag-groups-row" data-testid="bag-groups">
           {BAG_GROUPS.filter((g) => g.id !== 'pet' && g.id !== 'quest').map((g) => (
             <button key={g.id} class={`chip ${group === g.id ? 'selected' : ''}`} data-nav aria-label={g.name} title={g.name} onClick={() => (setGroup(g.id), setSelId(null))}>
-              <span class="gi">{GROUP_ICON[g.id]}</span>
+              <span class="gi"><Icon atlas="icons_ui" frame={GROUP_FRAME[g.id] ?? 'bag_gear'} size={30} /></span>
               <small>{counts[g.id]}</small>
             </button>
           ))}
@@ -381,7 +383,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
                       <Icon atlas="icons_items" frame={itemIconFrame(app.content, it)} size={34} />
                     </Sparkle>
                     <i class="lv" aria-hidden="true" data-testid="bag-item-lv">{it.level}</i>
-                    {(() => { const d = powerDelta(app, view, it); return d && <i class={`pw ${d}`} data-testid="bag-item-power" data-delta={d} aria-hidden="true">{POWER_MARK[d]}</i>; })()}
+                    {(() => { const d = powerDelta(app, view, it); return d && <i class={`pw ${d}`} data-testid="bag-item-power" data-delta={d} aria-hidden="true"><Icon atlas="icons_ui" frame={POWER_MARK[d]} size={16} /></i>; })()}
                     {it.level > c.level && <i class="lk" aria-hidden="true"><Icon atlas="icons_ui" frame="lock" size={14} /></i>}
                   </button>
                 );
@@ -455,20 +457,19 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
   // Màn nhỏ: cột trái là thanh nhóm dọc (thêm "Đang mặc" = cột trang bị), nội dung một cột, chi tiết là tấm trượt.
   const showEquip = !compact || group === 'worn';
   // Điện thoại ngang: nhóm là lưới biểu tượng 2 cột (tên nằm ở aria-label + tiêu đề cột), để không phải cuộn thanh nhóm.
-  const GROUP_ICON: Record<string, string> = { worn: '🧍', equipment: '⚔️', consumable: '🧪', book: '📖', material: '🪵', favorite: '⭐', sold: '🧾' };
-  const GROUP_NAME: Record<string, string> = { worn: 'Đang mặc', ...Object.fromEntries(BAG_GROUPS.map((g) => [g.id, g.name])) };
+    const GROUP_NAME: Record<string, string> = { worn: 'Đang mặc', ...Object.fromEntries(BAG_GROUPS.map((g) => [g.id, g.name])) };
   const groupNav = (
     <nav class={`tabs small${compact ? ' rail' : ''}${land ? ' icons' : ''}`} data-testid="bag-groups">
       {compact && (
         <button class={`chip ${group === 'worn' ? 'selected' : ''}`} data-nav data-testid="bag-worn" aria-label="Đang mặc" title="Đang mặc" onClick={() => setGroup('worn')}>
-          {land ? <span class="gi">{GROUP_ICON.worn}</span> : 'Đang mặc'}
+          {land ? <span class="gi">🧍</span> : 'Đang mặc'}
         </button>
       )}
       {BAG_GROUPS.filter((g) => g.id !== 'pet' && g.id !== 'quest').map((g) => (
         <button key={g.id} class={`chip ${group === g.id ? 'selected' : ''}`} data-nav aria-label={g.name} title={g.name} onClick={() => (setGroup(g.id), setSelId(null))}>
           {land ? (
             <>
-              <span class="gi">{GROUP_ICON[g.id]}</span>
+              <span class="gi"><Icon atlas="icons_ui" frame={GROUP_FRAME[g.id] ?? 'bag_gear'} size={30} /></span>
               <small>{counts[g.id]}</small>
             </>
           ) : (
@@ -561,7 +562,7 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
                   extra={
                     <span class="tags">
                       {it.isNew && <em class="tag new">Mới</em>}
-                      {(() => { const d = powerDelta(app, view, it); return d && <em class={`tag pw ${d}`} data-testid="bag-item-power" data-delta={d}>{POWER_MARK[d]}</em>; })()}
+                      {(() => { const d = powerDelta(app, view, it); return d && <em class={`tag pw ${d}`} data-testid="bag-item-power" data-delta={d}><Icon atlas="icons_ui" frame={POWER_MARK[d]} size={16} /></em>; })()}
                       {it.level > c.level && <em class="tag">{land ? `🔒${it.level}` : `Cần cấp ${it.level}`}</em>}
                       {(it.locked || it.favorite) && <em class="tag">★</em>}
                     </span>
@@ -854,7 +855,7 @@ function QuickSell({ app }: { app: App }) {
   return (
     <>
       <button class="chip" data-nav data-testid="bag-quicksell" aria-label="Bán nhanh" title="Bán nhanh" onClick={() => setOpen(true)}>
-        <span class="gi">💰</span>
+        <Icon atlas="icons_ui" frame="tb_quicksell" size={30} />
       </button>
       {open && <QuickSellPanel app={app} onClose={() => setOpen(false)} />}
     </>

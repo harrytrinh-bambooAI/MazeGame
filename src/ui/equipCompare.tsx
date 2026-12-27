@@ -1,4 +1,5 @@
 import type { EquipCompare } from '@/domain/autoequip/autoequip';
+import { Icon } from './icons';
 import { STAT_ICON } from './setBenefits';
 import './equipCompare.css';
 
@@ -11,7 +12,10 @@ const WHY: Record<string, string> = {
   NOT_OWNED: 'Không mặc được',
 };
 const r2 = (n: number) => Math.round(n * 100) / 100;
-const sign = (n: number) => ((n = r2(n)), (n > 0 ? `▲ ${n}` : n < 0 ? `▼ ${-n}` : '='));
+const sign = (n: number) => {
+  n = r2(n);
+  return <><Icon atlas="icons_ui" frame={n > 0 ? 'cmp_up' : n < 0 ? 'cmp_down' : 'cmp_same'} size={16} />{n !== 0 && ` ${Math.abs(n)}`}</>;
+};
 const cls = (n: number) => (n > 0 ? 'up' : n < 0 ? 'down' : '');
 
 /** IN-44 (K-251228-246): bảng so với món đang mặc cùng ô. Chỉ trình bày kết quả `compareEquip`; icon trước, chữ ngắn. */
@@ -20,7 +24,7 @@ export function EquipCompareBox({ c, itemId, statName }: { c: EquipCompare; item
   return (
     <div class="eq-cmp" data-testid="equip-compare" data-item={itemId}>
       <div class="eq-cmp-row eq-cmp-power" data-testid="ec-power" data-delta={c.power.delta}>
-        <span aria-hidden="true">⚡</span>
+        <span aria-hidden="true"><Icon atlas="icons_ui" frame="stat_power" size={22} /></span>
         <b>{r2(c.power.before)} → {r2(c.power.after)}</b>
         <em class={cls(c.power.delta)}>{sign(c.power.delta)}</em>
       </div>

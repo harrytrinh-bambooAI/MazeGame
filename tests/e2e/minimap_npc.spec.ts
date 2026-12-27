@@ -25,10 +25,8 @@ for (const { w, h } of SIZES) {
       const world = hud.maze.world;
       const frame = hud.toCss(m.bg.x, m.bg.y, m.bg.width, m.bg.height);
       const dot = { x: m.dot.x, y: m.dot.y };
-      // Icon NPC của bản đồ nhỏ = Text emoji có cỡ chữ minimap (quét theo cảnh, không phụ thuộc cách lưu).
-      const emoji = new Set(['🛒', '🔨', '❗', '❓', '🎒', '🐾']);
-      const size = `${Math.max(10, m.scale * 2.4)}px`;
-      const texts = hud.children.list.filter((o: any) => o.type === 'Text' && emoji.has(o.text) && o.style.fontSize === size);
+      // Icon NPC của bản đồ nhỏ = Image khung npc_* trong mini.marks (K-251228-245).
+      const texts = m.marks.map((k: any) => k.o).filter((o: any) => o.type === 'Image' && String(o.frame.name).startsWith('npc_'));
       const npcs = texts.map((o: any) => {
         const css = hud.toCss(o.x, o.y);
         return { x: o.x, y: o.y, cx: css.x, cy: css.y };

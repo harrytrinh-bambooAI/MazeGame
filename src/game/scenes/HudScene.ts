@@ -643,7 +643,7 @@ export class HudScene extends Phaser.Scene {
     const dot = this.add.circle(0, 0, Math.max(5, scale * 0.6), 0xffffff).setStrokeStyle(3, 0x14122b);
     const title = this.text(cx, y - 34, 20, '#2DE2FF', true).setOrigin(0.5).setText('BẢN ĐỒ');
     const close = this.text(cx, Math.min(H - this.ins.b - 14, y + mh + 26), 15, '#C9C6E0').setOrigin(0.5).setText(controlMode(this.app.store.get().settings.touchControls) === 'touch' ? 'Chạm để đóng · trò chơi đang dừng' : 'M / Esc / chạm để đóng · trò chơi đang dừng');
-    const npcIcons = npcMapIcons(this.maze.world.npcs, this.maze.world.content.npcs).map((n) => this.text(x + (n.tx + 0.5) * scale, y + (n.ty + 0.5) * scale, Math.max(14, scale * 2.2)).setOrigin(0.5).setText(n.icon)); // IN-26
+    const npcIcons = npcMapIcons(this.maze.world.npcs, this.maze.world.content.npcs).map((n) => this.icon(x + (n.tx + 0.5) * scale, y + (n.ty + 0.5) * scale, n.frame, Math.max(18, scale * 2.2), 'icons_ui')); // IN-26 + K-245
     const layer = this.add.container(0, 0, [dim, frame, tiles, ...npcIcons, goal, dot, title, close]).setDepth(1000);
     this.bigMap = { layer, img, dot, goal, scale };
     this.maze.mapCloser = () => this.toggleMap(false);
@@ -822,7 +822,7 @@ export class HudScene extends Phaser.Scene {
     for (const n of npcMapIcons(w.npcs, w.content.npcs)) {
       const dx = (n.tx + 0.5) * scale;
       const dy = (n.ty + 0.5) * scale;
-      this.mini.marks.push({ o: this.text(x + dx, y + dy, Math.max(10, scale * 2.4)).setOrigin(0.5).setText(n.icon), dx, dy }); // IN-26
+      this.mini.marks.push({ o: this.icon(x + dx, y + dy, n.frame, Math.max(14, scale * 2.4), 'icons_ui'), dx, dy }); // IN-26 + K-245
     }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => tex.destroy());
   }
