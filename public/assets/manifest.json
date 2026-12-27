@@ -503,6 +503,18 @@
       }
     },
     {
+      "key": "fx_weapons",
+      "group": "fx_weapons",
+      "png": {
+        "1": "atlases/fx_weapons.png",
+        "2": "atlases/fx_weapons@2x.png"
+      },
+      "json": {
+        "1": "atlases/fx_weapons.json",
+        "2": "atlases/fx_weapons@2x.json"
+      }
+    },
+    {
       "key": "guardian_f",
       "group": "guardian_f",
       "png": {
@@ -9057,6 +9069,121 @@
       "loop": false
     },
     {
+      "key": "fx_weapons.hammer_hit.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "hammer_hit_side/00",
+        "hammer_hit_side/01",
+        "hammer_hit_side/02",
+        "hammer_hit_side/03"
+      ],
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "key": "fx_weapons.hammer_slam.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "hammer_slam_side/00",
+        "hammer_slam_side/01",
+        "hammer_slam_side/02",
+        "hammer_slam_side/03",
+        "hammer_slam_side/04",
+        "hammer_slam_side/05",
+        "hammer_slam_side/06"
+      ],
+      "fps": 18,
+      "loop": false
+    },
+    {
+      "key": "fx_weapons.hammer_swing.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "hammer_swing_side/00",
+        "hammer_swing_side/01",
+        "hammer_swing_side/02",
+        "hammer_swing_side/03",
+        "hammer_swing_side/04"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "fx_weapons.scepter_blast.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "scepter_blast_side/00",
+        "scepter_blast_side/01",
+        "scepter_blast_side/02",
+        "scepter_blast_side/03",
+        "scepter_blast_side/04",
+        "scepter_blast_side/05",
+        "scepter_blast_side/06"
+      ],
+      "fps": 20,
+      "loop": false
+    },
+    {
+      "key": "fx_weapons.scepter_orb.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "scepter_orb_side/00",
+        "scepter_orb_side/01",
+        "scepter_orb_side/02",
+        "scepter_orb_side/03",
+        "scepter_orb_side/04",
+        "scepter_orb_side/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "fx_weapons.sword_hit.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "sword_hit_side/00",
+        "sword_hit_side/01",
+        "sword_hit_side/02",
+        "sword_hit_side/03"
+      ],
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "key": "fx_weapons.sword_slash.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "sword_slash_side/00",
+        "sword_slash_side/01",
+        "sword_slash_side/02",
+        "sword_slash_side/03"
+      ],
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "key": "fx_weapons.wand_bolt.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "wand_bolt_side/00",
+        "wand_bolt_side/01"
+      ],
+      "fps": 18,
+      "loop": true
+    },
+    {
+      "key": "fx_weapons.wand_hit.side",
+      "atlas": "fx_weapons",
+      "frames": [
+        "wand_hit_side/00",
+        "wand_hit_side/01",
+        "wand_hit_side/02",
+        "wand_hit_side/03"
+      ],
+      "fps": 24,
+      "loop": false
+    },
+    {
       "key": "guardian_f.attack_hammer.down",
       "atlas": "guardian_f",
       "frames": [
@@ -12748,6 +12875,7 @@
       "fx_skills-0",
       "fx_skills-1",
       "fx_skills-2",
+      "fx_weapons",
       "guardian_f",
       "guardian_m",
       "icons_core",

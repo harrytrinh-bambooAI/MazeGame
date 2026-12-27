@@ -1,0 +1,78 @@
+{
+  "atlas": "fx_weapons",
+  "bundle": "core",
+  "clips": {
+    "sword_slash": {
+      "fps": 24,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "sword_hit": {
+      "fps": 24,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "hammer_swing": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "hammer_slam": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "hammer_hit": {
+      "fps": 24,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "wand_bolt": {
+      "fps": 18,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 2
+    },
+    "wand_hit": {
+      "fps": 24,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "scepter_orb": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "scepter_blast": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    }
+  }
+}
