@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
 - Sửa nút nhỏ trên điện thoại: 5 tab con Bộ sưu tập và nút bộ đồ ở ô nhân vật nay cao đủ 44 px, dễ bấm cho trẻ (Mason, K-251227-231).
 - Chọn mức boss ⭐ Dễ / ⭐⭐ Vừa / ⭐⭐⭐ Khó: một mình chọn ở Hành trình; chơi đội thì đội trưởng chọn, bạn khác chỉ xem; khóa khi bắt đầu đếm 3-2-1 (Charlie, K-251227-221)
 - ⏱️ Đòn chí tử của boss có hồi chiêu (Dễ 12 giây, Vừa 10, Khó 8), đòn đến sớm chỉ là đòn mạnh; đi đội 3 người quái bớt trâu hơn nữa (Justin, K-251227-220 bước 4)
