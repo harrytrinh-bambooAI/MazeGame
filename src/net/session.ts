@@ -1,7 +1,7 @@
 // Phiên LAN: ghép LanConnection + máy trạng thái phòng + phát hello/ready tự động. UI chỉ gọi hàm ở đây.
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
-import { Code, LAN_PATH, parseAppMsg, Seat, MAX_MEMBERS, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
+import { Code, LAN_PATH, SOC_FLAG, parseAppMsg, Seat, MAX_MEMBERS, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
 import { canStart, hostGroup, initialRoom, planCount, reduceRoom, regionOf, type RoomEvent, type RoomView } from './room';
 import type { HeroProfile } from './protocol';
 
@@ -138,10 +138,10 @@ export async function probeLanPing(fetchFn: (url: string) => Promise<{ status: n
 /** Thời gian tự nối lại ở sảnh (mặc định của LanConnection; giữa ván PartyContext nâng lên). */
 export const LOBBY_RECONNECT_MS = 20_000;
 
-/** Tin đổi đồ (PD-477): đi thẳng tới người nghe `onApp` (TradeEngine), không qua bộ giảm phòng. */
+/** Tin đổi đồ (PD-477) + thẻ thông tin / lời mời (v6): đi thẳng tới người nghe `onApp` (TradeEngine), không qua bộ giảm phòng. */
 /** Nhịp phát ping của mình cho cả phòng. */
 export const PING_SHARE_MS = 3000;
-const TRADE_KINDS = new Set<string>(['tOffer', 'tAns', 'tPrep', 'tReady', 'tDo', 'tDone', 'tStop', 'tAsk']);
+const TRADE_KINDS = new Set<string>(['tOffer', 'tAns', 'tPrep', 'tReady', 'tDo', 'tDone', 'tStop', 'tAsk', 'tPut', 'tTake', 'tGold', 'tLock', 'tCount', 'iAsk', 'iCard', 'inv', 'invAns']);
 
 export class LanSession {
   readonly kind: RelayKind;
@@ -458,7 +458,7 @@ export class LanSession {
   }
 
   private helloMsg(): AppMsg {
-    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid'] };
+    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid', SOC_FLAG] };
   }
 
   /** Gửi một tin ván (`to` vắng = mọi bạn). Trả false nếu đang không nối được. */

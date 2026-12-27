@@ -414,8 +414,8 @@ describe('sảnh theo bản đồ (v4)', () => {
     return ss;
   }
 
-  it('PROTOCOL_VERSION = 5; tin pick/count/wait hợp lệ, joined có party', () => {
-    expect(PROTOCOL_VERSION).toBe(5);
+  it('PROTOCOL_VERSION = 6; tin pick/count/wait hợp lệ, joined có party', () => {
+    expect(PROTOCOL_VERSION).toBe(6);
     expect(AppMsg.safeParse({ k: 'pick', r: 'forest' }).success).toBe(true);
     expect(AppMsg.safeParse({ k: 'count', r: 'forest', party: [0, 1], at: 5 }).success).toBe(true);
     expect(AppMsg.safeParse({ k: 'wait', r: 'mine' }).success).toBe(true);

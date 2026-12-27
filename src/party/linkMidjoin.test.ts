@@ -121,7 +121,7 @@ describe('vào giữa ván (v5) trên relay giả', () => {
     expect(r.host.state()).toBe('ok');
   });
 
-  it('T8: máy v4 (không cờ f): tin seat bị bỏ qua không ném lỗi; giao dịch bị chặn khi phòng lẫn v4 và v5', async () => {
+  it('T8: máy v4 (không cờ f): tin seat bị bỏ qua không ném lỗi; giao dịch bị chặn khi phòng lẫn v4/v5 và v6', async () => {
     // client v4 giả lập: parse `seat` bằng reducer cũ không biết → room không đổi (default)
     const r = await setup();
     const sess = r.sessions[1]!;
@@ -133,8 +133,11 @@ describe('vào giữa ván (v5) trên relay giả', () => {
     v = reduceRoom(v, { type: 'server', msg: { t: 'm', from: 2, d: { k: 'hello', hero: { cls: 'ranger', g: 'm', lv: 1 } } } }); // máy 2 = v4, không f
     const view = { room: { ...v, phase: 'lobby' as const }, sendApp: () => true, onApp: () => () => {}, subscribe: () => () => {}, connState: 'open' as const };
     expect(tradePortFromSession(view as never).canTrade()).toBe(false); // lẫn v4 → chặn
-    const ok = reduceRoom(view.room, { type: 'server', msg: { t: 'm', from: 2, d: { k: 'hello', hero: { cls: 'ranger', g: 'm', lv: 1 }, f: ['mid'] } } });
-    expect(tradePortFromSession({ ...view, room: { ...ok, phase: 'lobby' as const } } as never).canTrade()).toBe(true); // cả phòng v5 → cho phép
+    const v5 = reduceRoom(view.room, { type: 'server', msg: { t: 'm', from: 2, d: { k: 'hello', hero: { cls: 'ranger', g: 'm', lv: 1 }, f: ['mid'] } } });
+    expect(tradePortFromSession({ ...view, room: { ...v5, phase: 'lobby' as const } } as never).canTrade()).toBe(false); // máy v5 (có `mid`, chưa có `soc`) → vẫn chặn đổi đồ
+    const both = reduceRoom(v5, { type: 'server', msg: { t: 'm', from: 1, d: { k: 'hello', hero: { cls: 'guardian', g: 'm', lv: 1 }, f: ['mid', 'soc'] } } });
+    const ok = reduceRoom(both, { type: 'server', msg: { t: 'm', from: 2, d: { k: 'hello', hero: { cls: 'ranger', g: 'm', lv: 1 }, f: ['mid', 'soc'] } } });
+    expect(tradePortFromSession({ ...view, room: { ...ok, phase: 'lobby' as const } } as never).canTrade()).toBe(true); // cả phòng v6 (cờ soc) → cho phép
     // máy v4 nhận `seat`: reducer của phiên v5 không đổi nếu không đúng điều kiện (từ không phải host / sai chỗ)
     const started = { ...v, phase: 'started' as const, party: [0, 1] };
     const bad = reduceRoom(started, { type: 'server', msg: { t: 'm', from: 1, d: { k: 'seat', i: 2, ls: 2, base: baseOf(r.sums[2]!) } } });

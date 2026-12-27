@@ -5,7 +5,7 @@
 // Rớt mạng (§4.4): bé nối lại thấy giao dịch `prep` → tAsk cho host và cho bạn; host/bạn trả tDo hoặc tStop theo quyết định đã biết.
 import type { Content } from '@/content';
 import { checkItemWire, TRADE_MAX_GOLD, TRADE_MAX_ITEMS, TRADE_PREP_TTL_MS } from '@/domain/trade/trade';
-import type { AppMsg, ItemWire, TradeSide } from '@/net/protocol';
+import { SOC_FLAG, type AppMsg, type ItemWire, type TradeSide } from '@/net/protocol';
 import type { LanSession } from '@/net/session';
 
 export const TRADE_ANSWER_MS = 30_000;
@@ -539,8 +539,8 @@ export function tradePortFromSession(
     me: () => s.room.me,
     host: () => s.room.host,
     roomCode: () => s.room.code ?? 'room',
-    // Giao dịch mới (bên được mời commit trước) chỉ an toàn khi MỌI bạn trong phòng là v5+ (có cờ `f`): phòng lẫn máy v4 thì chặn, tránh nhân đôi đồ/vàng.
-    canTrade: () => s.room.phase === 'lobby' && s.room.members.every((m) => m.seat === s.room.me || !!m.f?.length) && (extra.canTrade?.() ?? true),
+    // Giao dịch mới (bên được mời commit trước) chỉ an toàn khi MỌI bạn trong phòng là v6 (cờ `soc` trong `f`): phòng lẫn máy v4/v5 thì chặn, tránh nhân đôi đồ/vàng.
+    canTrade: () => s.room.phase === 'lobby' && s.room.members.every((m) => m.seat === s.room.me || !!m.f?.includes(SOC_FLAG)) && (extra.canTrade?.() ?? true),
     enabled: extra.enabled,
     present: (seat) => s.room.members.some((m) => m.seat === seat && !m.away),
     online: () => s.connState === 'open',

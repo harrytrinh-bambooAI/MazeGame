@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🌐 (Nền bạn bè trong phòng, chưa có giao diện) Giao thức phòng lên bản 6: thêm tin xem thẻ thông tin bạn, mời vào tổ và cửa sổ đổi đồ hai bên (không có chữ tự do, không chat); máy bản 5 vẫn vào phòng và chơi như cũ nhưng chưa đổi đồ được (Justin, K-251228-SOC-2).
 - 🔁 (Nền đổi đồ) Sửa sau soát: đổi 5 lấy 5 khi balo đầy giờ được, chỗ nhận đồ giữ từ lúc chuẩn bị nên bên chốt sau không bị kẹt "Balo đầy" làm lệch hai bên, và phòng lẫn máy bản cũ không đổi đồ được.
 - 🤝 Bạn vào phòng đang chơi có thể được đội trưởng đưa vào ván: cả đội thấy đủ 3 bạn; máy bản cũ vẫn chơi như trước, và giao dịch tự đóng khi trong phòng còn máy bản cũ để không nhân đôi đồ (Justin, K-251227-222 bước 3)
 - 🧩 Ván chơi chung giờ có thể thêm một bạn vào giữa chừng: bạn mới đứng ở dấu an toàn của đội trưởng, quái sinh sau mạnh theo số người mới, người đang chơi không bị ảnh hưởng (Justin, K-251227-222 bước 2)

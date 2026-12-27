@@ -444,9 +444,38 @@ describe('Unit relay · giao thức v3/v4', () => {
     expect(await v5.t('joined')).toMatchObject({ locked: true, v: 5, party: [0] }); // v5 vào dạng chờ như v4
     v5.send({ t: 'm', to: 'all', d: { k: 'x' } });
     await nu.t('m'); // to:'all' bật cho v5 (người nhận v4 thấy)
-    const future = await connect('3.3.3.5', 6);
+    const future = await connect('3.3.3.5', 7);
     future.send({ t: 'join', code: created.code });
     expect((await future.t('err')).c).toBe('ver');
+  });
+  it('SOC-2: máy v5 và v6 cùng phòng — tin mới (iAsk/iCard/tPut) tới nguyên vẹn, relay không đọc `d`; 40 tin tPut/tTake trong 10 s không chạm giới hạn tốc độ', async () => {
+    const a = await connect('4.4.4.1', 6);
+    a.send({ t: 'create' });
+    const { code, v } = await a.t('created');
+    expect(v).toBe(6); // v6 được nhận
+    const b = await connect('4.4.4.2', 5);
+    b.send({ t: 'join', code });
+    await b.t('joined');
+    const item = { id: 'sword_1', rarity: 'rare', lv: 4, lines: [{ s: 'atk', v: 3 }] };
+    a.send({ t: 'm', to: 1, d: { k: 'iAsk' } });
+    expect((await b.t('m')).d).toEqual({ k: 'iAsk' });
+    b.send({ t: 'm', to: 0, d: { k: 'iCard', c: { cls: 'guardian', g: 'm', lv: 3, pw: 10, st: { hp: 1 }, eq: [item] } } });
+    expect((await a.t('m')).d.k).toBe('iCard');
+    for (let i = 0; i < 20; i++) {
+      a.send({ t: 'm', to: 1, d: { k: 'tPut', id: 'R-1', item } });
+      a.send({ t: 'm', to: 1, d: { k: 'tTake', id: 'R-1', key: `sword_1:${i}` } });
+    }
+    await new Promise((r) => setTimeout(r, 100));
+    let got = 0;
+    for (;;) {
+      try {
+        await b.next((m) => m.t === 'm', 200);
+        got++;
+      } catch {
+        break;
+      }
+    }
+    expect(got).toBe(40);
   });
   it('v3: host gửi lock không party → nhóm = mọi người đang có mặt (tin "*" vẫn tới đủ)', async () => {
     const host = await connect('2.2.2.2', 3);
