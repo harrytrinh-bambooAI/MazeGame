@@ -503,6 +503,10 @@ export class MazeScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number) {
+    // Giờ tường thật giữa 2 khung (delta của Phaser bị làm mượt/chặn trần khi máy giật nên không dùng).
+    const nowMs = performance.now();
+    const real = nowMs - this.lastNowMs;
+    this.lastNowMs = nowMs;
     this.perf.record(delta);
     if (this.wlog && !this.paused) this.logFrame(delta);
     const host = this.hostLink;
@@ -510,6 +514,7 @@ export class MazeScene extends Phaser.Scene {
     if (this.finished) return;
     // Chơi một mình: tạm dừng/bản đồ lớn dừng sim như xưa. Chơi chung: sim host KHÔNG dừng được cho cả đội (chỉ bé đó đứng yên).
     if (!this.party && (this.paused || this.mapPaused)) return;
+    this.playMs += real;
     const t0 = performance.now();
     let alpha: number;
     if (client) {
@@ -1365,10 +1370,15 @@ export class MazeScene extends Phaser.Scene {
 
   /** Bình máu hồi chiêu chung (liveRules.potionCdMs): giờ trong game được uống lại. */
   private potionReadyAt = 0;
+  /** Giờ thật đã trôi trong ván (không tính lúc tạm dừng/menu): máy giật thì world.time chậm hơn, hồi chiêu vẫn không quá potionCdMs giờ thật. */
+  private playMs = 0;
+  private lastNowMs = performance.now();
+  private potionReadyPlay = 0;
 
   /** Phần hồi chiêu bình máu còn lại 0..1 (cho vòng hồi chiêu trên nút). */
   potionCdFrac(): number {
-    return Math.max(0, Math.min(1, (this.potionReadyAt - this.world.time) / Math.max(1, this.app.content.combat.liveRules.potionCdMs)));
+    const left = Math.min(this.potionReadyAt - this.world.time, this.potionReadyPlay - this.playMs);
+    return Math.max(0, Math.min(1, left / Math.max(1, this.app.content.combat.liveRules.potionCdMs)));
   }
 
   private async drinkPotionNow() {
@@ -1377,8 +1387,8 @@ export class MazeScene extends Phaser.Scene {
       this.app.toast('Máu đang đầy.', 'info');
       return;
     }
-    if (this.world.time < this.potionReadyAt) {
-      this.app.toast(`Bình máu hồi chiêu ${Math.ceil((this.potionReadyAt - this.world.time) / 1000)} giây.`, 'info');
+    if (this.potionCdFrac() > 0) {
+      this.app.toast(`Bình máu hồi chiêu ${Math.ceil((this.potionCdFrac() * this.app.content.combat.liveRules.potionCdMs) / 1000)} giây.`, 'info');
       return;
     }
     const r = await this.app.cmd<{ effect: { type: string; amount: number }; left: number }>('inventory.useConsumable', { consumableId: 'hp_potion' });
@@ -1391,6 +1401,7 @@ export class MazeScene extends Phaser.Scene {
       return;
     }
     this.potionReadyAt = this.world.time + this.app.content.combat.liveRules.potionCdMs;
+    this.potionReadyPlay = this.playMs + this.app.content.combat.liveRules.potionCdMs;
     const heal = Math.round(h.maxHp * r.effect.amount);
     h.hp = Math.min(h.maxHp, h.hp + heal);
     this.fx.number(h.pos.x, h.pos.y, `+${heal}`, '#3FE07F', true);
