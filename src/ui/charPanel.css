@@ -1,0 +1,16 @@
+/* Bảng nhân vật (IN-32): gọn để không cuộn dọc ở 667×375 / 932×430; tôn trọng vùng an toàn. */
+.cp-panel { position: relative; width: min(640px, calc(100vw - var(--sa-l, 0px) - var(--sa-r, 0px) - 16px)); max-height: calc(100vh - var(--sa-t, 0px) - var(--sa-b, 0px) - 12px); padding: 8px 52px 8px 10px; overflow: hidden }
+.cp-body { display: flex; gap: 10px; align-items: flex-start }
+.cp-kit { flex: 1 1 auto; min-width: 0 }
+.cp-stats { list-style: none; margin: 0; padding: 0; flex: none; width: 104px; display: flex; flex-direction: column; gap: 4px; font-size: 15px }
+.cp-stats li { display: flex; align-items: center; gap: 6px; min-height: 24px }
+.cp-stats small { color: var(--muted, #8c97ad); font-size: 12px; width: 30px }
+.cp-power { font-size: 20px; color: var(--gold, #ffd23f) }
+/* IN-41b: hướng dẫn chiêu — dòng ngắn, icon trước; không cuộn. */
+.cp-guide { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 14px; line-height: 18px }
+.cp-guide small { color: var(--muted, #8c97ad); font-size: 11px }
+.cp-skill { display: flex; align-items: center; gap: 6px; background: #1c2045; border-radius: 10px; padding: 2px 6px; white-space: nowrap; font-size: 13px }
+.cp-skill i { font-style: normal; font-weight: 700; color: var(--muted, #8c97ad) }
+.cp-skill b { min-width: 0; overflow: hidden; text-overflow: ellipsis }
+.cp-help { min-width: 44px; min-height: 44px; font-size: 22px; padding: 0 }
+@media (max-height: 400px) { .cp-stats { gap: 2px } .cp-stats li { min-height: 20px } }

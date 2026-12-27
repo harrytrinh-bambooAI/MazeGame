@@ -44,6 +44,7 @@ import { EndingOverlay } from './ending';
 import { ParentCorner } from './parentCorner';
 import { RestNudge } from './restNudge';
 import { QuestBoard } from './questBoard';
+import { CharPanel } from './charPanel';
 import { PartyPing } from './partyPing';
 import { FireflyTotal } from './fireflyCard';
 import { InstallButton, IosInstallSheet } from './shell';
@@ -72,6 +73,7 @@ export function Root({ app }: { app: App }) {
       <RaceLayer app={app} />
       <RestNudge app={app} />
       <QuestBoard />
+      <CharPanel app={app} />
       <PartyPing app={app} />
       <BossPick app={app} />
       <ParentCorner app={app} />

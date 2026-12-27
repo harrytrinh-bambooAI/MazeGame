@@ -1,5 +1,6 @@
 // Cài đặt (E14): âm thanh, cỡ chữ, giảm chuyển động, đánh lặp, đổi phím, nhắc nghỉ. Thao tác bằng bàn phím.
 import { IdRow } from './accountId';
+import { AutosellSettings } from './autosellSettings';
 import { ReadAloudRow } from './readAloud';
 import { Switch } from './switch';
 import './uiShared.css';
@@ -92,6 +93,7 @@ export function SettingsScreen({ app }: { app: App }) {
     </>
   );
   const holdRow = toggle(L('⚔️', 'Giữ J để đánh liên tục'), s.holdToAttack, (v) => app.updateSettings({ holdToAttack: v }));
+  const autosellRow = <AutosellSettings app={app} />;
   const touchRows = (
     <>
       <label class="row setting">
@@ -203,6 +205,7 @@ export function SettingsScreen({ app }: { app: App }) {
                 {touchRows}
                 {hapticsRow}
                 {holdRow}
+                {autosellRow}
               </>
             )}
             {tab === 'display' && (
@@ -231,6 +234,7 @@ export function SettingsScreen({ app }: { app: App }) {
             <h3>Hiển thị & hỗ trợ</h3>
             {textRows}
             {holdRow}
+            {autosellRow}
             {touchRows}
             {hapticsRow}
             {fsRow}

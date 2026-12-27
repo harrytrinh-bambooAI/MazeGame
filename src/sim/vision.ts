@@ -17,6 +17,11 @@ export const DAY_NIGHT = {
 /** Tầm nhìn tối thiểu (ô) khi đứng trong sương (Docs/M4-REGIONS: sương ban đêm không co vùng sáng dưới 4 ô). */
 export const FOG_MIN_SIGHT = 4;
 
+/** [cân bằng] IN-46: ban đêm lớp tối chỉ chừa quanh bé ~2 ô (tầm nhìn sim vẫn 4,5 ô — chỉ phần vẽ thu hẹp); đèn lồng/pet soi xa hơn. */
+export const NIGHT_SIGHT_TILES = 2;
+/** Ban đêm: đèn lồng cộng ×1,5 ô (+2 → +3) và vùng sáng pet ×1,5 (chỉ nguồn sáng có sẵn). */
+export const NIGHT_LIGHT_BOOST = 1.5;
+
 export type Phase = 'day' | 'dusk' | 'night' | 'dawn';
 
 export interface ClockState {
@@ -65,7 +70,8 @@ export class Vision {
   /** Tăng mỗi lần dữ liệu đổi — lớp vẽ so sánh để biết khi nào vẽ lại. */
   version = 0;
   private lastKey = '';
-  private staticLight: Float32Array;
+  /** Ánh sáng cố định (đèn trụ, trạm…) — lớp vẽ đọc để không làm tối chúng ban đêm. */
+  readonly staticLight: Float32Array;
 
   constructor(
     private grid: Grid,
@@ -117,7 +123,7 @@ export class Vision {
     this.fullyLit = true;
     this.version++;
   }
-  private fullyLit = false;
+  fullyLit = false;
 
   /** Thêm nguồn sáng cố định (đèn trụ vừa thắp) rồi tính lại. */
   addSource(src: LightSource) {

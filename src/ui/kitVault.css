@@ -27,6 +27,12 @@
 .kit-book .chip { display: inline-grid; place-items: center; padding: 0 }
 .kit-stars small { font-size: 11px }
 .kit-star { position: absolute; left: 2px; bottom: 1px; font: 700 10px/1 inherit; font-style: normal; background: #14122b; border-radius: 6px; padding: 1px 3px }
+.kit-need { display: inline-flex; align-items: center; gap: 2px; font-size: 14px }
+.kit-need.ok b { color: #6dff9a }
+.kit-need.lack b { color: #ff6b6b }
+.kit-cmp, .kit-src { font-size: 11px; line-height: 14px; display: block; min-width: 0 }
+.kit-row .kit-cmp { flex: 1 1 auto }
+.kit-src .icon { vertical-align: -3px }
 /* Điện thoại ngang thấp (kể cả khi tai thỏ ăn --sa-t/--sa-b): nén khoảng cách để kho vẫn vừa vùng an toàn. */
 @media (max-height: 400px) {
   .kit-vault { gap: 2px }

@@ -2,6 +2,7 @@
 // Vẽ lại chỉ khi tầm nhìn đổi. Ô chưa khám phá gần như đen; ô đã khám phá mờ; ô đang thấy sáng dần về tâm.
 import Phaser from 'phaser';
 import { TILE } from '@/sim/grid';
+import { NIGHT_LIGHT_BOOST, NIGHT_SIGHT_TILES } from '@/sim/vision';
 import type { World } from '@/sim/world';
 import { DEPTH } from '../config';
 
@@ -43,9 +44,28 @@ export class FogView {
     const r = Math.round(lerp(10, 4, night));
     const g = Math.round(lerp(12, 6, night));
     const b = Math.round(lerp(20, 48, night));
+    // IN-46: ban đêm chỉ chừa sáng quanh bé (~2 ô, đèn lồng rộng hơn) và quanh pet; mọi thứ khác phủ tối như ô đã nhớ. Chỉ phần vẽ — sim giữ nguyên.
+    const gw = this.world.grid.w;
+    const src: { x: number; y: number; r: number }[] = [];
+    if (night > 0 && !v.fullyLit) {
+      for (const h of this.world.heroes) {
+        if (!this.world.isUp(h)) continue;
+        const lamp = this.world.lanternActive(h) ? h.visionBonus * NIGHT_LIGHT_BOOST : 0;
+        src.push({ x: h.pos.x / TILE, y: h.pos.y / TILE, r: NIGHT_SIGHT_TILES + lamp });
+      }
+      for (const p of this.world.pets) src.push({ x: p.pos.x / TILE, y: p.pos.y / TILE, r: p.def.light * NIGHT_LIGHT_BOOST });
+    }
     for (let i = 0; i < v.light.length; i++) {
+      let lit = v.light[i]!;
+      if (src.length) {
+        const cx = (i % gw) + 0.5;
+        const cy = Math.floor(i / gw) + 0.5;
+        let night1 = v.staticLight[i]!;
+        for (const s of src) night1 = Math.max(night1, Math.min(1, Math.max(0, (s.r + 0.5 - Math.hypot(cx - s.x, cy - s.y)) / 1.5)));
+        lit = lerp(lit, night1, night);
+      }
       let a: number;
-      if (v.visible[i]) a = Math.max((1 - v.light[i]!) * maxVisibleDark, night * 0.24); // đêm: cả vùng thấy cũng phủ xanh tối, ngày: sáng trong
+      if (v.visible[i]) a = Math.max((1 - lit) * lerp(maxVisibleDark, memoryDark, night), night * 0.24); // đêm: cả vùng thấy cũng phủ xanh tối, ngày: sáng trong
       else if (v.light[i]! > 0) a = Math.min(memoryDark, (1 - v.light[i]!) * maxVisibleDark); // đèn cố định
       else if (v.explored[i]) a = memoryDark;
       else a = 0.97;

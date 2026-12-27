@@ -5,6 +5,7 @@
 // Khung tối bo góc do nút (CSS .ui-ico-btn / HUD) vẽ, icon nền trong suốt — giống icon chiêu nằm trong skill_frame.
 // Chạy: node art/src/icons_ui.mjs   rồi   npm run assets
 import { C, Svg, circle, cleanDir, ellipse, g, line, ngon, path, poly, polyline, rect, star, writeArt } from './lib.mjs';
+import { addUiLot1 } from './icons_ui_lot1.mjs';
 
 const ATLAS = 'icons_ui';
 const files = {};
@@ -291,6 +292,9 @@ icon('help', (s) => {
   s.add(poly(star(32, 16, 11, 3.5, 4), C.lime, { sw: 2 }), circle(32, 16, 2, C.white));
   for (const [x1, y1, x2, y2] of [[20, 14, 14, 8], [44, 14, 50, 8], [32, 56, 32, 62]]) s.add(line(x1, y1, x2, y2, C.lime, 3));
 });
+
+// IN-38 lô 1: 18 icon thay emoji (Balo, so Chiến lực, NPC) — Docs/design/ICON-REDESIGN.md.
+addUiLot1(icon);
 
 cleanDir(`icons/${ATLAS}`);
 for (const [n, svg] of Object.entries(files)) writeArt(`icons/${ATLAS}/${n}.svg`, svg);

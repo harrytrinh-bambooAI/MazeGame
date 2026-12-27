@@ -62,7 +62,7 @@ export function keepDistance(e: Enemy, w: World, dt: number, canSee: boolean) {
   e.state = 'chase';
   if (canSee && d < keep - TILE * 0.5) {
     const away = dirTo(h.pos, e.pos);
-    w.grid.moveCircle(e.pos, e.radius, (away.x * e.def.speed * dt) / 1000, (away.y * e.def.speed * dt) / 1000);
+    w.grid.moveCircle(e.pos, e.radius, (away.x * e.def.speed * e.speedMul * dt) / 1000, (away.y * e.def.speed * e.speedMul * dt) / 1000);
     e.face(-away.x, -away.y);
   } else if (!canSee || d > keep + TILE * 0.5) moveToward(e, w, h.pos, e.def.chaseSpeed, dt, true);
   else e.face(h.pos.x - e.pos.x, h.pos.y - e.pos.y);

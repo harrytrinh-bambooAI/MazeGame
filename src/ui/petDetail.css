@@ -1,0 +1,54 @@
+/* IN-36: chi tiết pet + hình xoay vòng. Gọn cho 667x375; tôn trọng giảm chuyển động. */
+.pet-detail {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: center;
+  padding: 4px 6px;
+  border: 1px solid var(--class-color, #ffffff40);
+  border-radius: 10px;
+  background: #ffffff0d;
+}
+.pet-turn {
+  width: 76px;
+  height: 76px;
+  perspective: 240px;
+  display: grid;
+  place-items: center;
+}
+.pet-turn-in {
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 0 8px var(--class-color, #fff));
+}
+.pet-turn[data-spin='on'] .pet-turn-in {
+  animation: pet-turn 6s linear infinite;
+}
+@keyframes pet-turn {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+.pet-detail-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: center;
+  font-size: 0.85em;
+  line-height: 1.2;
+}
+.pet-detail-info .pet-stats-name {
+  flex: 1 0 100%;
+}
+.pet-detail-info .pet-up {
+  color: var(--gold, #ffd23f);
+}
+.pet-detail-move {
+  grid-column: 1 / -1;
+  font-size: 0.72em;
+  line-height: 1.2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pet-turn[data-spin] .pet-turn-in {
+    animation: none;
+  }
+}

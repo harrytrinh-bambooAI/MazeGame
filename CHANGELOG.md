@@ -3,10 +3,19 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+- 📖 Nâng bậc chiêu rõ hơn: hiện số trang sách có/cần (xanh đủ, đỏ thiếu), so chiêu bậc này với bậc kế (hồi chiêu, sát thương…), cách kiếm trang và bậc tối đa ⭐3;
+- 🗺️ Bấm khung nhiệm vụ: mở bản đồ màn đang chơi (tên màn, x/y, chấm bé + lối thoát) kèm các cửa 🚪 sang bản đồ đã mở — chọn cửa rồi bấm ▶ Đi để đổi màn nhanh; thắng màn cốt truyện thì ▶ Chơi tiếp vào thẳng màn cốt truyện kế (chưa đủ cấp hoặc tới boss thì về Hành trình) (Hank, IN-40).
+- 👾 Quái thường mạnh gấp ba khi chơi một mình: máu ×3, đánh đau ×3, chạy nhanh và nhận ra bé nhanh hơn ×1,25 (boss và quái tinh anh giữ nguyên; chơi chung giữ như cũ; số chỉnh ở `creepLiveScale` trong combat.json) (Justin, IN-50).
+- Soát giao diện trên iPhone 14 Pro Max nằm ngang (31 lỗi, ưu tiên khung chi tiết đồ trong Balo) và vẽ 18 icon mới kiểu giáp anh hùng thay emoji ở Balo, mũi tên so Chiến lực, icon NPC — chưa thay vào màn, Dev sẽ nối (Dom, IN-37, IN-38).
+- 🌙 Ban đêm tối hẳn: chỉ thấy quanh bé khoảng 2 ô; đèn lồng (+3 ô) và pet (vùng sáng ×1,5) soi xa hơn, ngày và đêm khác nhau rõ (Sven, IN-46).
+- Bản đồ nhỏ ở làng hiện đúng icon NPC (🛒 🔨 ❗ …); khung nhân vật có ⚡ Chiến lực, bấm vào mở bảng nhân vật: 3 ô chiêu đổi được tại chỗ, chỉ số, và hướng dẫn chiêu ngắn (mốc cấp mở chiêu, chọn 1 hệ, hồi chiêu/mana).
 - 📜 Thấy rõ đang ở màn nào: trong mê cung hiện tên màn cốt truyện + "Màn x/y" của vùng; Hành trình có nút 📜 x/y mở danh sách 8 màn (✓ đã qua, ▶ đang tới); màn thắng nói rõ "Đã hoàn thành <tên màn>" hoặc "Mê cung tự do · không tính cốt truyện" kèm 📜 x/y (Hank, IN-34).
 - 🔎 Có sẵn phép so một món với món đang mặc cùng ô (chênh từng chỉ số, Chiến lực, bộ bị phá/thêm, có mặc được không) để Cửa hàng và Balo hiện bảng so sánh; chưa có giao diện (Justin, IN-44).
+- 🎒 Balo gọn lại: chỉ 3 nút (Sắp xếp · 💰 Bán nhanh · Tự mặc đồ); Sắp xếp là một nút mở bảng chọn kiểu (mới nhất/loại/độ hiếm/cấp/tên) + chiều ↑↓; mỗi món có dấu ↑ xanh/＝/↓ đỏ so Chiến lực nếu mặc thay; Bán nhanh: tick màu → tự chọn món → bỏ chọn món muốn giữ → xác nhận; cài tự bán khi nhặt đồ chuyển sang ⚙️ Cài đặt (Brian, IN-30/33/35).
 - 📝 Kiểm kê hiệu ứng 35 chiêu nghề để vẽ hiệu ứng riêng (chưa chiêu nào có hiệu ứng riêng) + thêm bài kiểm khẳng định lên cấp 10/20/30/40/50 mở chiêu mốc của mọi dòng nghề cùng lúc (Justin, IN-41).
 - 📝 "Chữ đầy đủ ở mục tiêu" bật sẵn cho mọi máy, kể cả máy đã lưu cài đặt cũ: mở game là thấy câu nhiệm vụ đầy đủ (vẫn tắt được trong Cài đặt) (Jarvis, IN-39).
+- 🐾 Màn thú cưng: chọn pet là hiện khung chi tiết bên cạnh, có hình pet tự xoay vòng, chỉ số, cách di chuyển và đã lớn lên mấy sao (IN-36).
 - 🛡️ Tự mặc đồ giờ chỉ so tổng Chiến lực (đồ + nghề + cấp + hiệu ứng bộ): món cam/tím/xanh lẻ hay vũ khí 2 tay mạnh hơn vẫn được mặc thay, không còn bị chặn vì vỡ bộ (Justin, K-251227-127).
 - 📝 Ghi tiến độ 0.7.0 vào PROGRESS.
 

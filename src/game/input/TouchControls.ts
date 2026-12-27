@@ -37,7 +37,7 @@ export interface Rect {
 }
 
 type SlotKey = 'J' | 'K' | 'L' | 'SPACE';
-type Hotspot = 'map' | 'objective';
+type Hotspot = 'map' | 'objective' | 'status';
 const SIZE_K: Record<TouchOptions['size'], number> = { S: 0.86, M: 1, L: 1.18 };
 /** Cỡ nút tối thiểu (CSS px) — D4. */
 export const TB_MIN = 52;
@@ -50,6 +50,8 @@ interface Callbacks {
   onMap: () => void;
   onMapClose: () => void;
   onObjective: () => void;
+  /** IN-32: chạm khung nhân vật → bảng nhân vật. */
+  onStatus?: () => void;
   /** Nút Giúp (chỉ hiện khi chơi cùng bạn). */
   onHelp?: () => void;
   /** US-VIS-05: dùng nhanh đèn lồng (chỉ hiện khi balo có đèn). */
@@ -124,13 +126,14 @@ export class TouchControls {
     for (const [id, testid, label] of [
       ['map', TOUCH_PATHS.map, 'Bản đồ lớn'],
       ['objective', 'touch-objective', 'Mở/thu mục tiêu'],
+      ['status', 'touch-status', 'Bảng nhân vật'],
     ] as const) {
       const el = this.button('th-hot', testid);
       el.setAttribute('aria-label', label);
       el.hidden = true;
       this.hot.set(id, el);
       if (id === 'map') this.bindMapHot(el);
-      else this.hold(el, () => this.cb.onObjective(), () => {}, 0);
+      else this.hold(el, () => (id === 'status' ? this.cb.onStatus?.() : this.cb.onObjective()), () => {}, 0);
     }
 
     const slotDef: [SlotKey, string, string][] = [

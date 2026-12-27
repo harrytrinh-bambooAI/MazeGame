@@ -14,9 +14,12 @@ import { Tile } from '@/sim/grid';
 import { mapSpecials, paintMapPixels } from '../view/minimapPixels';
 import { npcMapIcons } from '../view/npcIcons';
 import { quickObjective, raceKindOf } from '@/domain/race';
+import { pathRegions, playingStage } from '@/domain/story/journeyView';
 import { goalIcons, questChips, questSummary } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { questBoard } from '@/app/questBoardApi';
+import { charPanel } from '@/app/charPanelApi';
+import { characterPower } from '@/domain/character/power';
 import { touchActive, onTouchDetected, padActive } from '@/app/touch';
 import { PAD_LABEL } from '@/domain/input/gamepadMap';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
@@ -74,6 +77,9 @@ export class HudScene extends Phaser.Scene {
   private maze!: MazeScene;
   private bars!: Phaser.GameObjects.Graphics;
   private hpText!: Phaser.GameObjects.Text;
+  /** IN-31: ⚡ Chiến lực ngay khung nhân vật (hàm `characterPower` sẵn có, cập nhật mỗi nửa giây). */
+  private powerText!: Phaser.GameObjects.Text;
+  private powerAt = -1e9;
   private levelText!: Phaser.GameObjects.Text;
   private goldText!: Phaser.GameObjects.Text;
   private keyText!: Phaser.GameObjects.Text;
@@ -116,6 +122,8 @@ export class HudScene extends Phaser.Scene {
     flash?: Phaser.GameObjects.Graphics;
     /** Số ô đang có màu (= ô đã khám phá). */
     drawn: number;
+    /** IN-29: icon NPC + icon bản đồ nằm trên ảnh — dời cùng ảnh khi HUD đổi chỗ bản đồ. */
+    marks: { o: Phaser.GameObjects.Text | Phaser.GameObjects.Image; dx: number; dy: number }[];
   };
   /** Bản đồ lớn (chạm bản đồ nhỏ / phím M) — mô phỏng dừng khi mở. */
   private bigMap: { layer: Phaser.GameObjects.Container; img: { x: number; y: number }; dot: Phaser.GameObjects.Arc; goal: Phaser.GameObjects.Graphics; scale: number } | null = null;
@@ -299,6 +307,7 @@ export class HudScene extends Phaser.Scene {
       this.game.events.off(LAYOUT_EVENT, onLayout);
       this.scale.off(Phaser.Scale.Events.RESIZE, onScale);
       if (this.bigMap) this.maze.setMapPause?.(false);
+      charPanel.close(); // bảng nhân vật mở mà HUD dựng lại / rời màn → đóng + tiếp tục ván
     });
 
     this.hurtVignette = this.add.rectangle(W / 2, H / 2, W, H, COLORS.danger, 0).setStrokeStyle(24, COLORS.danger, 0.0);
@@ -308,7 +317,8 @@ export class HudScene extends Phaser.Scene {
     const pw = this.panelW;
     const statusBits: Phaser.GameObjects.GameObject[] = [];
     const st = <O extends Phaser.GameObjects.GameObject>(o: O) => (statusBits.push(o), o);
-    st(this.add.rectangle(20, 18, pw, 128, 0x14122b, 0.72).setOrigin(0).setStrokeStyle(2, COLORS.cyan, 0.6));
+    // IN-32: chạm khung nhân vật → bảng nhân vật (cảm ứng: vùng chạm DOM lo, tránh bấm đôi).
+    st(this.add.rectangle(20, 18, pw, 128, 0x14122b, 0.72).setOrigin(0).setStrokeStyle(2, COLORS.cyan, 0.6)).setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.openCharPanel());
     st(this.add.circle(66, 66, 34, 0x1c2045).setStrokeStyle(4, 0x2f6bff));
     this.levelText = st(this.text(66, 66, 28, '#FFFFFF', true).setOrigin(0.5));
     st(
@@ -319,6 +329,7 @@ export class HudScene extends Phaser.Scene {
     );
     this.bars = st(this.add.graphics());
     this.hpText = st(this.text(118, 30, 15));
+    this.powerText = st(this.text(20 + pw - 8, 29, 16, '#FFD23F').setOrigin(1, 0));
     const keyX = 118 + Math.round(this.barW < 186 ? this.barW - 40 : this.barW * 0.59); // thanh bị thu (màn hẹp): chìa sát mép phải, chừa chỗ cho số vàng
     st(this.icon(132, 124, 'coin', 24));
     this.goldText = st(this.text(150, 112, 19, '#FFD23F'));
@@ -335,6 +346,14 @@ export class HudScene extends Phaser.Scene {
     this.icon(ox + 24, T + 24, 'quest_marker', 24);
     this.objHead = this.text(ox + 42, T + 10, 15, '#FF7A1A').setText('MỤC TIÊU  ·  G: gợi ý');
     this.objective = this.text(ox, T + 34, 15).setWordWrapWidth(this.objW - 20).setLineSpacing(4);
+    // IN-34: tên màn cốt truyện + "Màn x/y" của vùng (giữa trên; mê cung tự do không có).
+    const stage = playingStage(this.maze.world.content, this.maze.world.level.id);
+    if (stage) {
+      const gapL = this.L + this.panelW + 8;
+      const budget = Math.max(120, ox - 8 - gapL);
+      const lbl = this.text((gapL + ox - 8) / 2, T + 2, 15, '#FFD23F').setOrigin(0.5, 0).setData('testid', 'hud-stage').setText(`📜 ${stage.no ? `${stage.no}/${stage.total} · ` : ''}${stage.title}`);
+      while (lbl.width > budget && lbl.text.length > 8) lbl.setText(lbl.text.slice(0, -2) + '…');
+    }
     this.hintText = this.text(cx, H - B - 160, 17, '#FFD23F').setOrigin(0.5).setWordWrapWidth(Math.min(640, W * 0.5)).setAlign('center');
     this.hintGfx = this.add.graphics();
     const kb = this.input.keyboard!;
@@ -503,7 +522,40 @@ export class HudScene extends Phaser.Scene {
       g.steps.push({ text: kt(q.goal), done: q.step === 'Hoàn thành!', progress: q.progress, target: q.target });
       stories.set(q.storyId, g);
     }
-    questBoard.open({ stories: [...stories.values()], fallback: this.objFullText });
+    // IN-40: bảng kèm bản đồ màn này + cửa sang các bản đồ đã mở (đi như Hành trình: màn mới của vùng). Ván chung không đổi màn.
+    const m = this.mini;
+    const c = this.app.character;
+    const here = w.content.regionById.get(w.level.regionId);
+    const stage = playingStage(w.content, w.level.id);
+    const doors = this.maze.party || !c ? [] : pathRegions(w.content).filter((r) => c.unlockedRegions.includes(r.id) && r.id !== here?.id).map((r) => ({ id: r.id, label: `Màn ${r.index} · ${r.levelRange![0]}–${r.levelRange![1]}` }));
+    const map = m
+      ? {
+          title: stage ? `${stage.no ? `${stage.no}/${stage.total} · ` : ''}${stage.title}` : (here?.name ?? ''),
+          badge: here?.levelRange ? `Màn ${here.index} · Cấp ${here.levelRange[0]}–${here.levelRange[1]}` : '',
+          gw: w.grid.w,
+          gh: w.grid.h,
+          pixels: new Uint8ClampedArray(m.data.data),
+          hero: { x: w.hero.pos.x / 64, y: w.hero.pos.y / 64 },
+          exits: w.exits.map((e) => ({ x: e.tx + 0.5, y: e.ty + 0.5 })),
+          doors,
+          onGo: (id: string) => {
+            const charId = this.app.store.get().charId;
+            if (charId) void this.app.play(charId, this.app.newMazeId(id));
+          },
+        }
+      : undefined;
+    this.maze.setMapPause(true);
+    questBoard.open({ stories: [...stories.values()], fallback: this.objFullText, map, onClose: () => this.maze.setMapPause(false) });
+  }
+
+  /** IN-32: chạm khung nhân vật → bảng nhân vật; ván tạm dừng khi bảng mở, đóng thì tiếp tục + áp chiêu vừa đổi. */
+  openCharPanel() {
+    if (charPanel.isOpen() || this.bigMap || this.app.store.get().screen !== 'playing') return;
+    this.app.bus.emit('pause', undefined);
+    charPanel.open(() => {
+      this.app.bus.emit('resume', undefined);
+      this.app.emitCharacter();
+    });
   }
 
   /** Chạm khung mục tiêu: mở hết / thu 1 dòng. */
@@ -681,6 +733,7 @@ export class HudScene extends Phaser.Scene {
         onMap: () => this.toggleMap(true),
         onMapClose: () => this.toggleMap(false),
         onObjective: () => this.openQuestBoard(),
+        onStatus: () => this.openCharPanel(),
         onHelp: () => this.maze.useHelp(),
         onLantern: () => this.quickLantern(),
         skillInfo: (k) => this.popupInfo(k),
@@ -737,10 +790,10 @@ export class HudScene extends Phaser.Scene {
     tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
     const flash = w.level.regionId === 'gear_citadel' ? this.add.graphics() : undefined;
     const dot = this.add.circle(0, 0, Math.max(3, scale), this.maze.party ? (CLASS_COLORS[this.app.character?.classId ?? ''] ?? 0xffffff) : 0xffffff).setStrokeStyle(2, 0x14122b); // IN-06: chơi chung → chấm mình theo màu nghề
-    this.mini = { tex, key, img, bg, data: tex.context.createImageData(gw, gh), scale, version: -1, dot, flash, drawn: 0 };
+    this.mini = { tex, key, img, bg, data: tex.context.createImageData(gw, gh), scale, version: -1, dot, flash, drawn: 0, marks: [] };
     // US-MAZE-05: icon bản đồ ở góc (cả khung bản đồ nhỏ ≥ 44 px là nút mở).
-    this.icon(x + 4, y + 4, 'map', 16, 'icons_ui').setAlpha(0.9); // ICON-01 #16
-    for (const n of npcMapIcons(w.npcs, w.content.npcs)) this.text(x + (n.tx + 0.5) * scale, y + (n.ty + 0.5) * scale, Math.max(10, scale * 2.4)).setOrigin(0.5).setText(n.icon); // IN-26
+    this.mini.marks.push({ o: this.icon(x + 4, y + 4, 'map', 16, 'icons_ui').setAlpha(0.9), dx: 4, dy: 4 }); // ICON-01 #16
+    for (const n of npcMapIcons(w.npcs, w.content.npcs)) this.mini.marks.push({ o: this.text(x + (n.tx + 0.5) * scale, y + (n.ty + 0.5) * scale, Math.max(10, scale * 2.4)).setOrigin(0.5).setText(n.icon), dx: (n.tx + 0.5) * scale, dy: (n.ty + 0.5) * scale }); // IN-26 · IN-29: dời theo bản đồ
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => tex.destroy());
   }
 
@@ -1056,6 +1109,7 @@ export class HudScene extends Phaser.Scene {
     const r = this.toCss(this.objPanel.x - this.objPanel.width - 8, 0);
     t.setTopBand({ x0: l.x, x1: r.x });
     const op = this.objPanel;
+    t.setHotspot('status', this.toCss(this.L, this.T, this.panelW, 128));
     t.setHotspot('objective', this.toCss(op.x - op.width, op.y, op.width, op.height));
     const m = this.mini;
     t.setHotspot('map', m ? this.toCss(m.bg.x, m.bg.y, m.bg.width, m.bg.height) : null);
@@ -1108,6 +1162,11 @@ export class HudScene extends Phaser.Scene {
     bar(92, 6, need ? (c?.exp ?? 0) / need : 1, COLORS.lime);
     this.hpText.setText(h.gearShield > 0 ? `${Math.ceil(h.hp)} / ${h.maxHp} (+${Math.ceil(h.gearShield)})` : `${Math.ceil(h.hp)} / ${h.maxHp}`);
     this.goldText.setText((c?.gold ?? 0).toLocaleString('vi-VN'));
+    if (c && this.time.now - this.powerAt > 500) {
+      this.powerAt = this.time.now;
+      const view = this.app.service.view(c.id);
+      if (view) this.powerText.setText(`⚡ ${characterPower(this.app.content, { ...c, classKit: w.classKit }, view.items).toLocaleString('vi-VN')}`);
+    }
     this.keyText.setText(`× ${teamBag(w).keys}`); // kho đội: chìa của cả đội (n=1 = chìa của bé)
     this.updateSkillSlots();
     if (this.maze.party) this.updateParty();
@@ -1176,6 +1235,7 @@ export class HudScene extends Phaser.Scene {
       const my = this.miniLeft ? this.T + 128 + 24 + this.stripH : below + (w.hasDayNight ? 30 : 4);
       this.mini.bg.setY(my - 6);
       this.mini.img.setY(my);
+      for (const m of this.mini.marks) m.o.setY(my + m.dy); // IN-29: icon NPC khớp vị trí bản đồ to
     }
     this.placeTouchBits();
 

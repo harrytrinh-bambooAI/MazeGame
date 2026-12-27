@@ -81,3 +81,12 @@
 .bag-item .lv { position: absolute; left: 2px; bottom: 0; font: 800 11px/1 var(--font); font-style: normal; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000 }
 /* Cờ classKit: chí mạng / giảm hồi chiêu — màn hẹp (điện thoại ngang) đã có dòng riêng ở tab Sách, hàng chỉ số này không đủ chỗ. */
 @media (max-width: 760px) { .doll-stats li.kit-x { display: none } }
+/* IN-30 / IN-33: bảng chọn sắp xếp + Bán nhanh (hộp nhỏ, không cuộn trang). */
+.sort-panel, .quicksell { display: flex; flex-direction: column; gap: 10px; max-width: min(560px, 94vw); max-height: 92vh; padding: 12px 14px }
+.sort-panel .chip, .sort-panel .btn, .quicksell .btn, .quicksell input[type=checkbox] { min-height: 44px; min-width: 44px }
+.quicksell .item-list.short { max-height: min(180px, 34vh) }
+/* IN-35: dấu so Chiến lực nếu mặc thay. */
+.bag-item .pw { position: absolute; right: 1px; top: -1px; font: 800 13px/1 var(--font); font-style: normal; text-shadow: 0 0 3px #000 }
+.pw.up { color: var(--lime, #6f6) }
+.pw.same { color: var(--muted, #aaa) }
+.pw.down { color: #f55 }

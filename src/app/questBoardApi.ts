@@ -12,8 +12,27 @@ export interface QuestBoardStory {
   name: string;
   steps: QuestBoardStep[];
 }
+/** IN-40: bản đồ màn đang chơi + cửa sang các bản đồ (vùng) đã mở; chọn cửa rồi bấm Đi → `onGo`. */
+export interface QuestBoardMap {
+  /** Tên màn (cốt truyện hoặc tên vùng) + "Màn x/y" nếu có. */
+  title: string;
+  /** "Màn N · Cấp a–b" của vùng đang chơi. */
+  badge: string;
+  gw: number;
+  gh: number;
+  /** Ảnh chụp điểm ảnh RGBA của bản đồ nhỏ (ô đã khám phá). */
+  pixels: Uint8ClampedArray;
+  /** Vị trí bé + lối thoát (toạ độ ô). */
+  hero: { x: number; y: number };
+  exits: { x: number; y: number }[];
+  doors: { id: string; label: string }[];
+  onGo: (id: string) => void;
+}
 export interface QuestBoardData {
   stories: QuestBoardStory[];
+  map?: QuestBoardMap;
+  /** Gọi khi bảng đóng (HUD tiếp tục ván). */
+  onClose?: () => void;
   /** Không có nhiệm vụ cốt truyện ở màn này → hiện mục tiêu chính. */
   fallback: string;
 }
@@ -29,7 +48,9 @@ export const questBoard = {
   },
   close() {
     if (!data) return;
+    const f = data.onClose;
     data = null;
+    f?.();
     subs.forEach((f) => f());
   },
   subscribe(f: () => void) {

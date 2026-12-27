@@ -50,7 +50,10 @@ export interface EquipmentFilter {
   /** Bỏ món đang mặc. */
   excludeEquipped?: boolean;
   search?: string;
-  sort?: 'newest' | 'level' | 'rarity' | 'name';
+  /** 'slot' = theo thứ tự ô đồ (loại). */
+  sort?: 'newest' | 'level' | 'rarity' | 'name' | 'slot';
+  /** asc = tăng dần theo khóa, desc = giảm dần. Vắng = thứ tự mặc định cũ (mới/hiếm/cấp giảm dần, tên A→Z). */
+  dir?: 'asc' | 'desc';
 }
 
 export interface Page {
@@ -90,6 +93,7 @@ export function queryEquipment(
     if (n === undefined) nameCache.set(id, (n = normalizeVi(itemName(content, { templateId: id }))));
     return n;
   };
+  const slotIdx = (id: string) => content.slots.findIndex((s) => s.id === id);
   const matches: Readonly<ItemRecord>[] = [];
   for (const it of view.items.values()) {
     if (it.state !== 'OWNED') continue;
@@ -117,8 +121,12 @@ export function queryEquipment(
     level: (a, b) => b.level - a.level || b.acquiredAt - a.acquiredAt,
     rarity: (a, b) => rarityTier(content, b.rarity) - rarityTier(content, a.rarity) || b.level - a.level,
     name: (a, b) => nameOf(a.templateId).localeCompare(nameOf(b.templateId)) || b.level - a.level,
+    slot: (a, b) => slotIdx(a.slot) - slotIdx(b.slot) || b.level - a.level,
   };
-  matches.sort(cmp[sort]);
+  // Thứ tự mặc định cũ của từng kiểu: tên/ô là tăng dần, còn lại giảm dần; chọn chiều ngược lại thì đảo.
+  const natural = sort === 'name' || sort === 'slot' ? 'asc' : 'desc';
+  const flip = f.dir !== undefined && f.dir !== natural ? -1 : 1;
+  matches.sort((a, b) => flip * cmp[sort](a, b));
   return { total: matches.length, items: matches.slice(page.offset, page.offset + page.limit) };
 }
 

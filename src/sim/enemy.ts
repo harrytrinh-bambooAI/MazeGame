@@ -55,6 +55,9 @@ export class Enemy {
   hitMask = 0;
   /** Cân bằng theo số người: nhân quãng hồi chiêu đòn (1 = một mình). */
   cdScale = 1;
+  /** CREEP-X3: nhân tốc chạy và tầm phát hiện (1 = như cũ). */
+  speedMul = 1;
+  sightMul = 1;
 
   constructor(
     readonly uid: number,
@@ -95,10 +98,17 @@ export class Enemy {
   }
 
   /** Áp bảng `partyScale` lúc dựng (HP, sát thương, nhịp đánh); nhân 1 = không đổi gì (n = 1). */
-  applyParty(row: { enemyHpMul: number; enemyDamageMul: number; enemyCooldownMul: number }) {
+  applyParty(row: { enemyHpMul: number; enemyDamageMul: number; enemyCooldownMul: number }, creep?: { hp: number; atk: number; speed: number; react: number } | null) {
     if (row.enemyHpMul !== 1) this.hp = this.maxHp = Math.round(this.maxHp * row.enemyHpMul);
     if (row.enemyDamageMul !== 1) this.atk = Math.round(this.atk * row.enemyDamageMul);
     this.cdScale = row.enemyCooldownMul;
+    if (creep && !this.elite) {
+      this.hp = this.maxHp = Math.round(this.maxHp * creep.hp);
+      this.atk = Math.round(this.atk * creep.atk);
+      this.speedMul = creep.speed;
+      this.sightMul = creep.speed;
+      this.cdScale /= creep.react;
+    }
   }
 
   setState(s: EnemyState, now: number, durationMs = 0) {
@@ -170,7 +180,7 @@ export const dist = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 /** Phát hiện / bỏ đuổi người chơi: thấy BẤT KỲ bé còn đứng trong tầm nhìn thì đuổi; bỏ đuổi khi bé gần nhất đã xa. */
 function updateAggro(e: Enemy, w: World) {
   const pool = w.targetPool;
-  const sight = e.def.sightTiles * TILE;
+  const sight = e.def.sightTiles * e.sightMul * TILE;
   let nearest = Infinity;
   let seen = false;
   for (let i = 0; i < pool.length; i++) {
@@ -199,7 +209,7 @@ export function moveToward(e: Enemy, w: World, target: Vec, speed: number, dt: n
   const dy = goal.y - e.pos.y;
   const len = Math.hypot(dx, dy);
   if (len < 1) return;
-  const s = Math.min(len, (speed * w.slowAt(e.pos) * dt) / 1000);
+  const s = Math.min(len, (speed * e.speedMul * w.slowAt(e.pos) * dt) / 1000);
   e.face(dx, dy);
   w.grid.moveCircle(e.pos, e.radius, (dx / len) * s, (dy / len) * s);
 }
@@ -372,7 +382,7 @@ registerBehavior('shooter', (e, w, dt) => {
   if (canSee && d < keep - TILE * 0.5) {
     // Lùi giữ khoảng cách, vẫn nhìn về phía người chơi.
     const away = dirTo(h.pos, e.pos);
-    w.grid.moveCircle(e.pos, e.radius, (away.x * e.def.speed * dt) / 1000, (away.y * e.def.speed * dt) / 1000);
+    w.grid.moveCircle(e.pos, e.radius, (away.x * e.def.speed * e.speedMul * dt) / 1000, (away.y * e.def.speed * e.speedMul * dt) / 1000);
     e.face(-away.x, -away.y);
   } else if (!canSee || d > keep + TILE * 0.5) {
     moveToward(e, w, h.pos, e.def.chaseSpeed, dt, true);

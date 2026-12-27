@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
 import { kitIconFrame, LOCK_COLOR, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
-import { kitCombat, kitLoadout, kitLoadoutIds, kitProgressFlags, kitVault, type KitSlot } from '@/domain/character/classKit';
-import { PAGE_KEY, runeKey, runeOf, tierOf } from '@/domain/character/skillBooks';
+import { kitCombat, kitLoadout, kitLoadoutIds, kitProgressFlags, kitResolve, kitVault, type KitSlot } from '@/domain/character/classKit';
+import { PAGE_KEY, runeFlagPrefix, runeKey, runeOf, tierFlag, tierOf } from '@/domain/character/skillBooks';
 import { Icon, stackIconFrame } from './icons';
 import { bindSkillPopup } from './skillPopup';
 import './kitVault.css';
@@ -26,6 +26,21 @@ function PopBtn({ info, children, ...rest }: { info: () => PopupInfo; children: 
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 const fmtPages = (n: number) => n.toLocaleString('vi-VN');
+const num = (n: number) => Number(n.toFixed(2)).toLocaleString('vi-VN');
+/** Thông số hiệu lực tăng theo bậc (cùng khoá với POWER_KEYS trong skillBooks.ts): [icon, đơn vị, chia]. */
+const POWER_LABEL: Record<string, [string, string, number]> = {
+  damageMul: ['⚔', '×', 1],
+  aoeMul: ['💥', '×', 1],
+  counterMul: ['↩', '×', 1],
+  durationMs: ['⏳', 's', 1000],
+  stunMs: ['💫', 's', 1000],
+  rootMs: ['🕸', 's', 1000],
+  wallMs: ['🧱', 's', 1000],
+  radius: ['◎', '', 1],
+  aoeRadius: ['◎', '', 1],
+  pushRadius: ['◎', '', 1],
+  tiles: ['↔', '', 1],
+};
 
 /** `qty` = số món trong túi theo khoá (trang sách, Ấn). */
 export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord; inMaze: boolean; qty: (key: string) => number }) {
@@ -37,6 +52,7 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
   const picked = pick ? vault.flatMap((l) => l.skills).find((s) => s.skill.id === pick) : undefined;
   const cfg = app.content.progression.skillBooks;
   const pages = qty(PAGE_KEY);
+  const pageQ = Object.values(app.content.quests.reward.pages?.byDifficulty ?? { x: 1 }).filter((n) => n > 0);
   const runesOwned = cfg.runes.filter((r) => qty(runeKey(r.id)) > 0);
   const tierFlags = (s: Parameters<typeof kitProgressFlags>[1]) => kitProgressFlags(app.content, s, c.flags);
   const put = (slot: KitSlot) => {
@@ -83,13 +99,18 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
         return (
           <div class="kit-book" data-testid="kit-book" data-tier={tier}>
             <div class="kit-row">
-            <span class="kit-stars" data-testid="kit-book-tier" aria-label={`Bậc ${tier} trên 3`}>{'⭐'.repeat(tier)} <small>{tier}/3</small></span>
+            <span class="kit-stars" data-testid="kit-book-tier" aria-label={`Bậc ${tier} trên 3`}>{'⭐'.repeat(tier)} <small>{tier}/3{tier >= 3 ? ' · tối đa' : ''}</small></span>
             {tier < 3 && (
-              <button class="btn" data-nav data-testid="kit-upgrade" disabled={pages < cost} onClick={() => void app.cmd('skill.upgrade', { skillId: picked.skill.id })}>
-                Nâng bậc · {cost} trang
-              </button>
+              <>
+                <span class={`kit-need ${pages >= cost ? 'ok' : 'lack'}`} data-testid="kit-need" data-ok={pages >= cost ? '1' : '0'} aria-label={`Có ${pages} trang sách, cần ${cost}`}>
+                  <Icon atlas="icons_items" frame={stackIconFrame(app.content, PAGE_KEY)} size={22} />
+                  <b>{fmtPages(pages)}/{cost}</b>
+                </span>
+                <button class="btn" data-nav data-testid="kit-upgrade" disabled={pages < cost} onClick={() => void app.cmd('skill.upgrade', { skillId: picked.skill.id })}>
+                  Nâng ⭐{tier + 1}
+                </button>
+              </>
             )}
-            <small class="muted">{fmtPages(pages)} trang</small>
             {tier >= 3 && (
               <>
                 {rune && <Icon atlas="icons_items" frame={stackIconFrame(app.content, runeKey(rune))} size={20} />}
@@ -99,7 +120,31 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
             </div>
             <div class="kit-row">
             {tier < 3 ? (
-              <small class="muted">Ô Ấn mở ở bậc 3</small>
+              <>
+                {(() => {
+                  const at = (n: 1 | 2 | 3) => {
+                    const f: Record<string, true> = { ...flags };
+                    for (const k of Object.keys(f)) if (k.startsWith(`skilltier:${picked.skill.id}:`) || k.startsWith(runeFlagPrefix(picked.skill.id))) delete f[k];
+                    if (n >= 2) f[tierFlag(picked.skill.id, 2)] = true;
+                    if (n >= 3) f[tierFlag(picked.skill.id, 3)] = true;
+                    return kitResolve(app.content, picked.skill, f);
+                  };
+                  const a = at(tier);
+                  const b = at((tier + 1) as 2 | 3);
+                  const parts: string[] = [];
+                  if (b.cooldownMs !== a.cooldownMs) parts.push(`⏱ ${num(a.cooldownMs / 1000)}→${num(b.cooldownMs / 1000)}s`);
+                  for (const [k, [ic, unit, div]] of Object.entries(POWER_LABEL)) {
+                    const x = a.params[k];
+                    const y = b.params[k];
+                    if (typeof x === 'number' && typeof y === 'number' && x !== y) parts.push(`${ic} ${unit === '×' ? '×' : ''}${num(x / div)}→${num(y / div)}${unit === 's' ? 's' : ''}`);
+                  }
+                  return (
+                    <small class="kit-cmp" data-testid="kit-compare">
+                      ⭐{tier}→⭐{tier + 1}: {parts.slice(0, 3).join(' · ')}
+                    </small>
+                  );
+                })()}
+              </>
             ) : (
               <>
                 {!inMaze &&
@@ -117,6 +162,11 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
               </>
             )}
             </div>
+            {tier < 3 && (
+              <small class="muted kit-src" data-testid="kit-source">
+                <Icon atlas="icons_items" frame={stackIconFrame(app.content, PAGE_KEY)} size={16} /> Kiếm trang: nhiệm vụ màn (+{Math.min(...pageQ)}–{Math.max(...pageQ)}) · boss vùng chọn 📖 · tối đa ⭐3, Ô Ấn mở ở bậc 3
+              </small>
+            )}
           </div>
         );
       })()}
