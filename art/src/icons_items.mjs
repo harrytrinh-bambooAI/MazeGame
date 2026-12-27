@@ -10,6 +10,7 @@
 import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, ngon, star, writeArt, cleanDir, mix } from './lib.mjs';
 import { addCollectibleIcons } from './collectibles.mjs';
 import { addRegionSetIcons } from './set_regions.mjs';
+import { addClassSetIcons, addRegionSetRings, addCloakIcons } from './set_class.mjs';
 
 const ATLAS = 'icons_items';
 const OUT = `icons/${ATLAS}`;
@@ -434,6 +435,11 @@ addCollectibleIcons(put, icon);
 
 // =============================================================== BỘ VÙNG (sets.json `regionId`) — set_<setId>_<slot>, vẽ trong set_regions.mjs
 addRegionSetIcons(put, icon, { cel, symbol });
+// BỘ NGHỀ (sets.json `classAffinity`) + NHẪN mọi bộ vùng — set_<setId>_<slot>, vẽ trong set_class.mjs (K-251227-188)
+addClassSetIcons(put, icon, { cel });
+addRegionSetRings(put, icon, { cel });
+// ÁO CHOÀNG: `cloak` (chung) + set_<setId>_cloak cho 8 bộ — chờ ô/mẫu món của Dev để nối
+addCloakIcons(put, icon, { cel });
 
 cleanDir(OUT);
 for (const [n, svg] of Object.entries(files)) writeArt(`${OUT}/${n}.svg`, svg);

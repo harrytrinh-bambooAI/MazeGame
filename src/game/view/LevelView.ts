@@ -4,6 +4,7 @@ import { Tile, TILE } from '@/sim/grid';
 import type { Spawn } from '@/sim/level';
 import type { World } from '@/sim/world';
 import { frameSource } from '../assets/AssetLoader';
+import { pickupFrame } from './pickupLook';
 import { floorFrame } from './floorPattern';
 import { CART_BAR, cartBar } from './swampMechs';
 import { DEPTH, FONT, RES } from '../config';
@@ -229,8 +230,12 @@ export class LevelView {
       let img: Phaser.GameObjects.Image | null = null;
       if (o.kind === 'light') img = this.img(p.x, p.y - 8, w.questDone.has(o.id) ? 'light_pillar_on' : 'light_pillar_off', 0x9bff3c);
       else if (o.kind === 'cage') img = frameSource(this.scene, 'props_quest', 'cage_closed') ? this.img(p.x, p.y, 'cage_closed') : this.img(p.x, p.y, 'door_locked', 0xff7a1a).setTint(0xffb36b);
-      else if (o.kind === 'supply')
-        img = frameSource(this.scene, 'props_quest', 'supply_crate') ? this.img(p.x, p.y, 'supply_crate') : this.img(p.x, p.y, 'chest_closed', 0x9bff3c).setTint(0xb8ff7a).setScale(0.7 / RES);
+      else if (o.kind === 'supply') {
+        // K-251227-192: hình theo vật của bước (chìa, bản vẽ, lá thư…) / thùng vật tư theo vùng (pickupLook.ts).
+        const want = pickupFrame(w.quests.find((q) => q.id === o.questId)?.goal, w.level.regionId);
+        const frame = frameSource(this.scene, 'props_quest', want) ? want : 'supply_crate';
+        img = frameSource(this.scene, 'props_quest', frame) ? this.img(p.x, p.y, frame) : this.img(p.x, p.y, 'chest_closed', 0x9bff3c).setTint(0xb8ff7a).setScale(0.7 / RES);
+      }
       else if (o.kind === 'beacon') {
         // Điểm tương tác của bước cốt truyện: dấu hiệu xanh ngọc nhấp nháy (hình tạm tới khi có art riêng).
         // BUG-H-13: ô cơ cấu tắt bẫy (Thành Cổ) → "!" nhỏ đỏ lệch góc, không che màu trạng thái GearView.
@@ -257,7 +262,9 @@ export class LevelView {
     for (const sp of w.level.spawns.filter((x) => x.kind === 'stop')) {
       const p = c(sp);
       const src = frameSource(this.scene, 'icons_core', 'quest_marker');
-      const flag = src ? this.scene.add.image(p.x, p.y, src.key, src.frame).setScale(0.7 / RES).setTint(0x9bff3c).setAlpha(0.7) : this.img(p.x, p.y, 'key', 0x9bff3c);
+      const flag = frameSource(this.scene, 'props_quest', 'stop_flag')
+        ? this.img(p.x, p.y, 'stop_flag')
+        : src ? this.scene.add.image(p.x, p.y, src.key, src.frame).setScale(0.7 / RES).setTint(0x9bff3c).setAlpha(0.7) : this.img(p.x, p.y, 'key', 0x9bff3c);
       flag.setDepth(DEPTH.floorObjects);
       this.questImgs.set(sp.id, flag);
     }

@@ -857,7 +857,8 @@
     "name": "Mũ Trụ Bình Minh",
     "slot": "helmet",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_dawn_guard_helmet"
   },
   {
     "weaponType": null,
@@ -867,7 +868,8 @@
     "name": "Giáp Ngực Bình Minh",
     "slot": "armor",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_dawn_guard_armor"
   },
   {
     "weaponType": null,
@@ -877,7 +879,8 @@
     "name": "Đai Bình Minh",
     "slot": "belt",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_dawn_guard_belt"
   },
   {
     "weaponType": null,
@@ -887,7 +890,8 @@
     "name": "Giáp Đùi Bình Minh",
     "slot": "pants",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_dawn_guard_pants"
   },
   {
     "weaponType": null,
@@ -897,7 +901,8 @@
     "name": "Găng Bình Minh",
     "slot": "gloves",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_dawn_guard_gloves"
   },
   {
     "weaponType": null,
@@ -907,7 +912,8 @@
     "name": "Giày Bình Minh",
     "slot": "boots",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_dawn_guard_boots"
   },
   {
     "weaponType": null,
@@ -917,7 +923,8 @@
     "name": "Khiên Tháp Bình Minh",
     "slot": "shield",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_dawn_guard_shield"
   },
   {
     "weaponType": null,
@@ -927,7 +934,8 @@
     "name": "Mũ Lữ Khách Gió",
     "slot": "helmet",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_wind_traveler_helmet"
   },
   {
     "weaponType": null,
@@ -937,7 +945,8 @@
     "name": "Áo Khăn Gió",
     "slot": "armor",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_wind_traveler_armor"
   },
   {
     "weaponType": null,
@@ -947,7 +956,8 @@
     "name": "Đai Lữ Khách Gió",
     "slot": "belt",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_wind_traveler_belt"
   },
   {
     "weaponType": null,
@@ -957,7 +967,8 @@
     "name": "Quần Lữ Khách Gió",
     "slot": "pants",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_wind_traveler_pants"
   },
   {
     "weaponType": null,
@@ -967,7 +978,8 @@
     "name": "Găng Lữ Khách Gió",
     "slot": "gloves",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_wind_traveler_gloves"
   },
   {
     "weaponType": null,
@@ -977,7 +989,8 @@
     "name": "Giày Lữ Khách Gió",
     "slot": "boots",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_wind_traveler_boots"
   },
   {
     "weaponType": null,
@@ -987,7 +1000,8 @@
     "name": "Mũ Tinh Tú",
     "slot": "helmet",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_starlight_helmet"
   },
   {
     "weaponType": null,
@@ -997,7 +1011,8 @@
     "name": "Áo Choàng Chòm Sao",
     "slot": "armor",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_starlight_armor"
   },
   {
     "weaponType": null,
@@ -1007,7 +1022,8 @@
     "name": "Đai Tinh Tú",
     "slot": "belt",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_starlight_belt"
   },
   {
     "weaponType": null,
@@ -1017,7 +1033,8 @@
     "name": "Quần Tinh Tú",
     "slot": "pants",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_starlight_pants"
   },
   {
     "weaponType": null,
@@ -1027,7 +1044,8 @@
     "name": "Găng Tinh Tú",
     "slot": "gloves",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_starlight_gloves"
   },
   {
     "weaponType": null,
@@ -1037,7 +1055,8 @@
     "name": "Giày Tinh Tú",
     "slot": "boots",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_starlight_boots"
   },
   {
     "weaponType": null,
@@ -1047,7 +1066,8 @@
     "name": "Dây Chuyền Bình Minh",
     "slot": "necklace",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_dawn_guard_necklace"
   },
   {
     "weaponType": null,
@@ -1057,7 +1077,8 @@
     "name": "Nhẫn Bình Minh",
     "slot": "ring",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_dawn_guard_ring"
   },
   {
     "weaponType": null,
@@ -1067,7 +1088,8 @@
     "name": "Dây Chuyền Lữ Khách Gió",
     "slot": "necklace",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_wind_traveler_necklace"
   },
   {
     "weaponType": null,
@@ -1077,7 +1099,8 @@
     "name": "Nhẫn Lữ Khách Gió",
     "slot": "ring",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_wind_traveler_ring"
   },
   {
     "weaponType": null,
@@ -1087,7 +1110,8 @@
     "name": "Dây Chuyền Tinh Tú",
     "slot": "necklace",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_starlight_necklace"
   },
   {
     "weaponType": null,
@@ -1097,7 +1121,8 @@
     "name": "Nhẫn Tinh Tú",
     "slot": "ring",
     "minLevel": 5,
-    "maxLevel": 50
+    "maxLevel": 50,
+    "icon": "set_starlight_ring"
   },
   {
     "weaponType": null,
@@ -1185,7 +1210,7 @@
     "slot": "ring",
     "minLevel": 1,
     "maxLevel": 10,
-    "icon": "ring"
+    "icon": "set_forest_moss_ring"
   },
   {
     "weaponType": null,
@@ -1273,7 +1298,7 @@
     "slot": "ring",
     "minLevel": 11,
     "maxLevel": 20,
-    "icon": "ring"
+    "icon": "set_mine_crystal_ring"
   },
   {
     "weaponType": null,
@@ -1361,7 +1386,7 @@
     "slot": "ring",
     "minLevel": 21,
     "maxLevel": 30,
-    "icon": "ring"
+    "icon": "set_swamp_mist_ring"
   },
   {
     "weaponType": null,
@@ -1449,7 +1474,7 @@
     "slot": "ring",
     "minLevel": 31,
     "maxLevel": 40,
-    "icon": "ring"
+    "icon": "set_citadel_gear_ring"
   },
   {
     "weaponType": null,
@@ -1537,7 +1562,7 @@
     "slot": "ring",
     "minLevel": 41,
     "maxLevel": 50,
-    "icon": "ring"
+    "icon": "set_castle_sunmoon_ring"
   },
   {
     "weaponType": "sword",

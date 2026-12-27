@@ -2,10 +2,12 @@
 // Ô 64×64 nền trong suốt, đặt chồng lên ô nền (cùng quy ước vật tương tác của tiles_forest).
 //   cage_closed / cage_open — lồng năng lượng nhốt cư dân; song tím/đỏ = Bóng Tối khóa; mở = song tan thành đom đóm
 //   clue                  — mảnh bản đồ hologram cam trên bệ nhỏ
-//   supply_crate          — thùng vật tư kim loại, đèn lime
+//   supply_crate          — thùng vật tư kim loại, đèn lime, đai ốc (xe hộ tống + vật tư khi vùng chưa có thùng riêng)
+//   supply_crate_<vùng>, pickup_*, stop_flag — vật nhặt riêng từng loại: art/src/props_pickups.mjs (K-251227-192)
 //   treasure_chest_closed / _open — rương kho báu lớn, viền vàng #FFD23F (khác rương thép thường)
 // Chạy: node art/src/props_quest.mjs
 import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, ngon, star, bolt, writeArt, cleanDir } from './lib.mjs';
+import { addPickups } from './props_pickups.mjs';
 
 const ATLAS = 'props_quest';
 const OUT = `tiles/${ATLAS}`;
@@ -110,10 +112,10 @@ function cageFrame(s, closed) {
   // khung viền + đinh tán
   s.add(rect(10, 20, 44, 4, C.steelL, { sw: 2 }), rect(10, 52, 44, 4, '#3E4559', { sw: 2 }));
   for (const [x, y] of [[13, 27], [51, 27], [13, 49], [51, 49]]) s.add(circle(x, y, 1.3, C.steelHi));
-  // đèn lime + biểu tượng vật tư (chữ thập)
+  // đèn lime + biểu tượng vật tư (đai ốc lục giác — K-251227-192 bỏ chữ thập vì trẻ đọc thành "hồi máu")
   s.add(s.glow(32, 36, 14, C.lime, 0.55));
   s.add(rect(24, 29, 16, 15, C.armor, { sw: 2.2 }));
-  s.add(rect(30.2, 31, 3.6, 11, C.lime), rect(26, 34.7, 12, 3.6, C.lime));
+  s.add(poly(ngon(32, 36.5, 6.2, 6, 0), C.lime, { sw: 1.4 }), circle(32, 36.5, 2.4, C.armor));
   s.add(rect(18, 21, 8, 2, C.lime), rect(38, 21, 8, 2, C.lime));
   put('supply_crate', s);
 }
@@ -171,6 +173,8 @@ function treasure(open) {
 }
 put('treasure_chest_closed', treasure(false));
 put('treasure_chest_open', treasure(true));
+
+addPickups(put);
 
 cleanDir(OUT);
 for (const [name, svg] of Object.entries(files)) writeArt(`${OUT}/${name}.svg`, svg);
