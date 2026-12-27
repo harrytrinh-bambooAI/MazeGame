@@ -8,6 +8,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 👥 Chơi đội bớt bị vây: số quái chỉ ×1,5 (2 người) / ×2 (3 người), quái chỉ nhanh hơn khi đi một mình; khiên Hộ vệ đỡ đòn mạnh 💨 nhận 70% (Justin, K-251227-220 bước 1)
 - 📊 Thêm số đo đội 2 và 3 người ở Rừng/Đầm trước và sau khi quái mạnh lên (chỉ tài liệu, chưa đổi độ khó) (Justin, K-251227-214 bước 5)
 - 💨 Quái mạnh đánh đau gấp đôi nhưng báo trước rõ hơn (700–1100 ms theo loại), boss đánh đau hơn (trần 60% máu mỗi đòn), cuối pha vô địch boss tung vòng đỏ chí tử rồi lộ lõi cho bé đánh đau ×1,5; quái đỡ gắt hơn với Xạ thủ/Pháp sư (Justin, K-251227-214 bước 4)
+- Đòn chí tử giờ báo bằng vòng ĐỎ to có ‼️ (trúng thì màn đỏ rung mạnh), quái tinh anh có quầng sáng khi đánh chưa mất máu, nút bình máu có vòng hồi chiêu 30 giây, Cẩm nang dặn 💨 phải né vòng đỏ (Charlie, K-251227-217)
 - 📊 Quái bớt dễ hơn nữa (đánh thường tối thiểu 8 đòn), bảng trước/sau trong tài liệu cân bằng (Justin, K-251227-214 bước 3)
 - ‼️ Boss mạnh hơn và có đòn chí tử (vòng đỏ báo trước ≥ 1,8 giây: đứng trong vòng là ngã, phải chạy ra); mỗi boss một đòn chí tử, bất tử lâu hơn khi đổi pha; tinh anh có Đòn Đỏ chí tử, khiên tạm bất tử ở 66% và 33% máu (Justin, K-251227-214 bước 2)
 - 💪 Quái nhiều máu hơn (đánh thường + 1 chiêu không hạ nổi quái cùng cấp), nhanh hơn, đau hơn, tinh anh trâu hơn; hồi máu Hộ vệ chậm lại và chỉ khi ra khỏi giao tranh, bình máu hồi chiêu 30 giây (hồi 25%), khiên bong bóng 20%/10 giây, bất tử sau trúng đòn còn 0,5 giây (Justin, K-251227-214 bước 1)

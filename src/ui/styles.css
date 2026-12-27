@@ -1372,6 +1372,12 @@ kbd {
 .tb-potion .tb-key {
   color: #ff8a98;
 }
+.tb-potion.cooling::after {
+  z-index: 2; /* vòng hồi chiêu 30 s nằm trên mặt nút để thấy rõ */
+}
+.tb-potion .tb-badge {
+  z-index: 3;
+}
 .tb-potion.dim {
   filter: grayscale(0.8) brightness(0.75);
 }
