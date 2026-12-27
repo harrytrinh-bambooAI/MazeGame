@@ -143,8 +143,10 @@
     }
   },
   "_note_partyScale": "Cân bằng theo số người (Docs/platform/MULTIPLAYER.md §A, Docs/balance/BALANCE.md 'Tổ đội'). n=1 là hàng đơn vị: không đổi gì so với chơi một mình.",
-  "creepLiveScale": { "hp": 5, "atk": 3, "speed": 1.4, "react": 1.4, "eliteHp": 2.6, "eliteAtk": 3, "minHits": 8, "minHitPct": 0.09 },
-  "liveRules": { "regenMul": 0.5, "regenOtherPct": 0.0025, "regenIdleMs": 5000, "iframesMs": 500, "gearShieldMax": 0.3, "bossHp": 2, "bossAtk": 1.6, "lethalMs": 1800, "bossPhaseMs": 1000, "potionCdMs": 30000, "eliteLethalMs": 1500, "eliteLethalCdMs": 10000, "eliteLethalRadius": 120, "eliteShieldMs": 2500, "eliteShieldAt": [0.66, 0.33] },
+  "creepLiveScale": { "hp": 5, "atk": 2.6, "speed": 1.4, "react": 1.4, "eliteHp": 2.6, "eliteAtk": 3, "minHits": 8, "minHitPct": 0.09 },
+  "liveRules": { "regenMul": 0.5, "regenOtherPct": 0.0025, "regenIdleMs": 5000, "iframesMs": 500, "gearShieldMax": 0.3, "bossHp": 2, "bossAtk": 1.6, "lethalMs": 1800, "bossPhaseMs": 1000, "potionCdMs": 30000, "bossHitPct": 0.6, "bossHitPctParty": 0.45, "exposedMs": 3000, "bossPhaseLethalRadius": 220,
+    "heavyEnemies": ["golem_dam", "golem_thach_anh", "nam_lao", "linh_cot", "linh_chot_bua", "long_giap", "long_vuot"], "heavyMul": 2,
+    "telegraphMs": { "moss_wolf": 700, "leaf_beetle": 700, "leaf_pangolin": 700, "golem_dam": 1000, "tinh_the": 1000, "golem_khien": 700, "nam_dam": 700, "nam_bao_tu": 1000, "nam_lao": 1000, "linh_cot": 1100, "phao_banh_rang": 1000, "linh_khien": 700, "linh_chot_bua": 1000, "long_giap": 1000, "long_phun": 1000, "long_vuot": 1000, "long_khien": 700, "golem_thach_anh": 1000 }, "eliteLethalMs": 1500, "eliteLethalCdMs": 10000, "eliteLethalRadius": 120, "eliteShieldMs": 2500, "eliteShieldAt": [0.66, 0.33] },
   "partyScale": {
     "1": {
       "enemyCountMul": 1,

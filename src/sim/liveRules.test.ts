@@ -129,3 +129,60 @@ describe('đòn chí tử', () => {
     expect(e.hp).toBeLessThan(hp);
   });
 });
+
+describe('0.7.9 phần 2: bảng đòn, trần boss, lộ lõi, chí tử cuối pha', () => {
+  it('quái 💨 công ×heavyMul và báo trước theo bảng; cờ tắt giữ nguyên', () => {
+    const on = room(true);
+    const off = room(false);
+    for (const id of ['golem_dam', 'moss_wolf']) {
+      const def = content.enemies.get(id)!;
+      const mk = (w: World) => {
+        const e = new Enemy(1, id, def, 10, { x: 100, y: 100 });
+        e.applyParty(w.scale, w.creep);
+        return e;
+      };
+      const a = mk(on);
+      const b = mk(off);
+      expect(a.teleMs).toBe(LR.telegraphMs[id]);
+      expect(b.teleMs).toBe(def.attack.telegraphMs);
+      if (LR.heavyEnemies.includes(id)) expect(a.atk).toBeGreaterThanOrEqual(Math.round(b.atk * LR.heavyMul * content.combat.creepLiveScale.atk * 0.99));
+    }
+  });
+  it('trần đòn boss ở vùng bossHitCap theo liveRules.bossHitPct', () => {
+    const w = new World(bossArena('mist_swamp', 30)!.level, content, { seed: 'c', heroStats: referenceHeroStats(content, 'guardian', 30, undefined, undefined, true), classKit: true, creepLive: true });
+    const h = w.hero;
+    h.hasShield = false;
+    (w as unknown as { bossTurn: boolean }).bossTurn = true;
+    w.boss!.set('slam', w.time, 100);
+    w.damageHero(1e9, w.boss!.pos, 0, h);
+    expect(h.maxHp - h.hp).toBe(Math.floor(h.maxHp * LR.bossHitPct));
+  });
+  it('đổi pha: cuối pha vô địch có vòng chí tử (hạ ai đứng gần), rồi lộ lõi nhận ×exposedDamageMul', () => {
+    const w = new World(bossArena('forest', 10)!.level, content, { seed: 'd', heroStats: referenceHeroStats(content, 'guardian', 10, undefined, undefined, true), classKit: true, creepLive: true });
+    const b = w.boss!;
+    b.hp = b.maxHp;
+    w.hero.pos = { x: b.pos.x + 40, y: b.pos.y };
+    w.drainEvents();
+    b.set('phase_change', w.time, 3000);
+    let warned = false;
+    let down = false;
+    for (let t = 0; t < 3300 && !down; t += STEP_MS) {
+      w.step(NO_INPUT);
+      for (const e of w.drainEvents()) {
+        if (e.type === 'telegraph' && e.lethal) warned = true;
+        if (e.type === 'heroDown') down = true;
+      }
+    }
+    expect(warned).toBe(true);
+    expect(down).toBe(true);
+    expect(b.liveExposedUntil).toBeGreaterThan(w.time);
+    const before = b.hp;
+    b.state = 'idle';
+    b.takeHit(w, 100, 0);
+    const hit = before - b.hp;
+    b.liveExposedUntil = 0;
+    const before2 = b.hp;
+    b.takeHit(w, 100, 0);
+    expect(hit).toBeGreaterThan(before2 - b.hp);
+  });
+});

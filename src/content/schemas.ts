@@ -406,6 +406,16 @@ export const CombatSchema = z.object({
       lethalMs: z.number().int().min(0).default(0),
       bossPhaseMs: z.number().int().min(0).default(0),
       potionCdMs: z.number().int().min(0).default(0),
+      /** Boss: trần một đòn (% máu tối đa) ở vùng có bossHitCap khi creepLive: một mình / đội ≥ 2 (0 = giữ cũ). */
+      bossHitPct: z.number().min(0).max(1).default(0),
+      bossHitPctParty: z.number().min(0).max(1).default(0),
+      /** Lộ lõi sau pha vô địch (ms, nhận ×exposedDamageMul) và vòng chí tử cuối pha (bán kính px). */
+      exposedMs: z.number().int().min(0).default(0),
+      bossPhaseLethalRadius: z.number().positive().default(220),
+      /** Quái thường 💨 (mạnh): công nhân heavyMul; báo trước ms theo id quái (cờ live). */
+      heavyEnemies: z.array(z.string()).default([]),
+      heavyMul: z.number().positive().default(1),
+      telegraphMs: z.record(z.string(), z.number().int().positive()).default({}),
       eliteLethalMs: z.number().int().min(0).default(0),
       eliteLethalCdMs: z.number().int().min(0).default(0),
       eliteLethalRadius: z.number().positive().default(120),

@@ -99,7 +99,10 @@ export abstract class BossBase {
   }
 
   /** Luật creepLive (liveRules): bật khi World dựng boss với cờ live. null = như cũ. */
-  live: { lethalMs: number; phaseMs: number } | null = null;
+  live: { lethalMs: number; phaseMs: number; exposedMs: number; lethalRadius: number } | null = null;
+  /** Lộ lõi sau pha vô địch (giờ World) và cờ đã báo vòng chí tử cuối pha. */
+  liveExposedUntil = 0;
+  phaseLethalWarned = false;
 
   /** Đòn chí tử (MONSTER-MECHANICS §1): mỗi boss 1 đòn; trạng thái gây sát thương của đòn đó. Chỉ khi cờ live. */
   get lethalNow() {
@@ -270,7 +273,7 @@ export abstract class BossBase {
       w.emit({ type: 'bossFx', fx: 'shield_block', x: this.pos.x + this.facing.x * this.radius, y: this.pos.y + this.facing.y * this.radius });
       return 0; // nơi gọi phát 'blocked'
     }
-    const dmg = Math.round(mitigate(atk, this.def) * (this.exposed ? this.spec.exposedDamageMul : 1) * (this.trial?.damageMul(w, this) ?? 1));
+    const dmg = Math.round(mitigate(atk, this.def) * (this.exposed || w.time < this.liveExposedUntil ? this.spec.exposedDamageMul : 1) * (this.trial?.damageMul(w, this) ?? 1));
     this.hp = Math.max(0, this.hp - dmg);
     this.onHit(w);
     if (this.hp <= 0) {
@@ -307,12 +310,24 @@ export abstract class BossBase {
         }
         return;
       }
-      case 'phase_change':
+      case 'phase_change': {
+        // creepLive: cuối pha vô địch có đúng 1 đòn chí tử (vòng đỏ quanh boss), rồi lộ lõi nhận ×exposedDamageMul.
+        const lv = this.live;
+        if (lv && !this.phaseLethalWarned && now >= this.stateUntil - lv.lethalMs) {
+          this.phaseLethalWarned = true;
+          w.warn({ type: 'circle', from: { ...this.pos }, radius: lv.lethalRadius }, lv.lethalMs, 0, this, -1, true);
+        }
         if (now >= this.stateUntil) {
+          if (lv) {
+            w.lethalCircle(this.pos, lv.lethalRadius);
+            this.liveExposedUntil = now + lv.exposedMs;
+            this.phaseLethalWarned = false;
+          }
           this.onPhase(w, this.phase);
           this.set('recover', now, 900);
         }
         return;
+      }
     }
     if (w.targetPool.every((h) => h.state === 'down')) {
       if (this.state !== 'idle') this.set('idle', now);
@@ -417,7 +432,7 @@ export function registerBoss(def: BossDef, ctor: BossCtor) {
   REGISTRY.set(def.id, { def, ctor });
 }
 
-export function createBoss(id: string, level: number, pos: Vec, spawnId: string, scale?: { hp: number; atk: number; def: number }, party?: PartyBossRow, live?: { bossHp: number; bossAtk: number; lethalMs: number; bossPhaseMs: number } | null): BossBase {
+export function createBoss(id: string, level: number, pos: Vec, spawnId: string, scale?: { hp: number; atk: number; def: number }, party?: PartyBossRow, live?: { bossHp: number; bossAtk: number; lethalMs: number; bossPhaseMs: number; exposedMs: number; lethalRadius: number } | null): BossBase {
   const b = REGISTRY.get(id);
   if (!b) throw new Error(`Boss chưa đăng ký: ${id}`);
   const boss = new b.ctor(level, pos, spawnId);
@@ -433,7 +448,7 @@ export function createBoss(id: string, level: number, pos: Vec, spawnId: string,
     const m = boss as { hp: number; maxHp: number; atk: number };
     m.hp = m.maxHp = Math.round(m.maxHp * live.bossHp);
     m.atk = Math.round(m.atk * live.bossAtk);
-    boss.live = { lethalMs: live.lethalMs, phaseMs: live.bossPhaseMs };
+    if (live.lethalMs > 0) boss.live = { lethalMs: live.lethalMs, phaseMs: live.bossPhaseMs, exposedMs: live.exposedMs, lethalRadius: live.lethalRadius };
   }
   // Cân bằng theo số người: dày máu/đòn thêm và mẫu đòn phối hợp. Hàng n = 1 (nhân 1, 0 mẫu) không đổi gì.
   if (party) {

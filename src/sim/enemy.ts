@@ -17,6 +17,10 @@ export interface CreepScale {
   eliteAtk: number;
   minHits: number;
   minHitPct: number;
+  /** BAL 0.7.9: đòn 💨 (công ×heavyMul) và báo trước theo id quái (World điền từ liveRules). */
+  heavyIds?: readonly string[];
+  heavyMul?: number;
+  teleMs?: Readonly<Record<string, number>>;
   /** Một đòn đánh thường của người mạnh nhất (trước giáp quái). */
   heroHit?: number;
   heroHp?: number;
@@ -76,6 +80,8 @@ export class Enemy {
   speedMul = 1;
   sightMul = 1;
   /** creepLive tinh anh: khiên tạm (bất tử có báo hiệu) và Đòn Đỏ chí tử (vòng đỏ). */
+  /** Báo trước đòn (ms): def.attack.telegraphMs, creepLive ghi đè theo bảng MONSTER-MECHANICS. */
+  teleMs: number;
   invulUntil = 0;
   shieldsDone = 0;
   lethalAt = 0;
@@ -99,6 +105,7 @@ export class Enemy {
     this.hp = this.maxHp = Math.round(s.hp * (elite ? 2.2 : 1));
     this.atk = Math.round(s.atk * (elite ? 1.45 : 1));
     this.defense = s.def;
+    this.teleMs = def.attack.telegraphMs;
   }
 
   get radius() {
@@ -133,6 +140,8 @@ export class Enemy {
         this.sightMul = creep.speed;
       }
     }
+    if (creep?.heavyIds?.includes(this.def.id) && creep.heavyMul) this.atk = Math.round(this.atk * creep.heavyMul);
+    if (creep?.teleMs?.[this.def.id]) this.teleMs = creep.teleMs[this.def.id]!;
     if (row.enemyHpMul !== 1) this.hp = this.maxHp = Math.round(this.maxHp * row.enemyHpMul);
     if (row.enemyDamageMul !== 1) this.atk = Math.round(this.atk * row.enemyDamageMul);
     this.cdScale = row.enemyCooldownMul;
@@ -293,8 +302,8 @@ export function common(e: Enemy, w: World, dt: number): boolean {
 
 /** Bắt đầu báo trước: khóa hướng đòn lúc này → người chơi có thời gian né. */
 function beginTelegraph(e: Enemy, w: World, shape: TelegraphShape) {
-  e.setState('telegraph', w.time, e.def.attack.telegraphMs);
-  w.emit({ type: 'telegraph', uid: e.uid, shape, durationMs: e.def.attack.telegraphMs });
+  e.setState('telegraph', w.time, e.teleMs);
+  w.emit({ type: 'telegraph', uid: e.uid, shape, durationMs: e.teleMs });
 }
 
 export function dirTo(from: Vec, to: Vec): Vec {

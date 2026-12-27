@@ -28,8 +28,12 @@ const ROWS = Array.from({ length: H }, (_, y) => (y === 0 || y === H - 1 ? '#'.r
 
 type Ev = Record<string, any>;
 const BEFORE = process.env.BAL_BEFORE === '1';
-// Bản trước 0.8: chỉ ×3/×3/1,25/1,25, không hệ số tinh anh, không sàn chênh cấp, chơi chung chưa bật cờ quái live.
-if (BEFORE) Object.assign(content.combat.creepLiveScale, { eliteHp: 1, eliteAtk: 1, minHits: 0, minHitPct: 0 });
+if (BEFORE)
+  Object.assign(content.combat, {
+    // Bản 0.8 (nhánh feat/balance-0.8): ×3/×3/1,25/1,25, tinh anh 2,2/2,5, sàn 4 đòn / 6%, KHÔNG luật người chơi/boss/chí tử.
+    creepLiveScale: { hp: 3, atk: 3, speed: 1.25, react: 1.25, eliteHp: 2.2, eliteAtk: 2.5, minHits: 4, minHitPct: 0.06 },
+    liveRules: { regenMul: 1, regenOtherPct: 0, regenIdleMs: 0, gearShieldMax: 1, bossHp: 1, bossAtk: 1, bossPhaseMs: 0, lethalMs: 0, potionCdMs: 0, bossHitPct: 0, bossHitPctParty: 0, exposedMs: 0, bossPhaseLethalRadius: 220, heavyEnemies: [], heavyMul: 1, telegraphMs: {}, eliteLethalMs: 0, eliteLethalCdMs: 0, eliteLethalRadius: 120, eliteShieldMs: 0, eliteShieldAt: [] },
+  });
 const PARTY_LIVE = !BEFORE;
 
 /** Một trận tay đôi trong phòng trống: quái 1 con ở cạnh nhân vật. `passive`: nhân vật đứng im (đo số đòn quái hạ nhân vật). */
