@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🧪 Chạy thử 35 chiêu mốc của 3 nghề mới: cả 35 đạt (mở đúng cấp, ra chiêu, tốn mana, hồi chiêu, hiệu ứng khớp bảng), kèm chạy thật trong game 9 chiêu đại diện; không có lỗi mới (June, K-251227-117).
 - 🔍 Soát giao diện kho chiêu mới: phát hiện khi mở khung nâng bậc/Ấn thì danh sách chiêu bị che mất trên điện thoại, và dòng chiêu Sét của Kem không thấy ở màn nhỏ; chờ sửa (Ben, K-251227-115).
 - 🧪 Bộ test case cho hệ nghề/chiêu mới: 128 ca (chỉ số 3 nghề, 35 chiêu, chọn 3 ô, nâng bậc + Ấn, Chiến lực, hồi quy, giao diện), có đánh dấu ca đã có test tự động (Anna, K-251227-111).
 - ⭐ Kho chiêu nghề mới: chiêu đã mở có ⭐ bậc, nút Nâng bậc bằng trang sách và gắn/tháo Ấn từ bậc 3; số chí mạng khi đánh to hơn, màu đỏ hồng; dòng chỉ số ẩn giá trị 0% (Will, K-251227-114).
