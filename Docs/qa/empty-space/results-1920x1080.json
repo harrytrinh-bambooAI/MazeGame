@@ -1,0 +1,290 @@
+[
+ {
+  "name": "01-dang-ky",
+  "flag": true,
+  "roi": {
+   "x": 484.9375,
+   "y": 288.171875,
+   "w": 950.125,
+   "h": 503.640625,
+   "sel": "div.panel wide register-panel"
+  },
+  "box": {
+   "x": 996.9375,
+   "y": 288.171875,
+   "w": 440,
+   "h": 216
+  },
+  "emptyPct": 60,
+  "wPct": 46,
+  "hPct": 43
+ },
+ {
+  "name": "02-hud-mecung",
+  "flag": false
+ },
+ {
+  "name": "03-tam-dung",
+  "flag": true,
+  "roi": {
+   "x": 646,
+   "y": 223.609375,
+   "w": 628,
+   "h": 632.78125,
+   "sel": "div.panel pause-panel"
+  },
+  "box": {
+   "x": 1054,
+   "y": 591.609375,
+   "w": 224,
+   "h": 160
+  },
+  "emptyPct": 53,
+  "wPct": 36,
+  "hPct": 25
+ },
+ {
+  "name": "04-hanh-trinh",
+  "flag": false,
+  "roi": {
+   "x": 410,
+   "y": 8,
+   "w": 1100,
+   "h": 1064,
+   "sel": "div.jn"
+  },
+  "box": {
+   "x": 514,
+   "y": 8,
+   "w": 568,
+   "h": 48
+  },
+  "emptyPct": 2,
+  "wPct": 52,
+  "hPct": 5
+ },
+ {
+  "name": "05-tro-giup",
+  "flag": true,
+  "roi": {
+   "x": 476,
+   "y": 267.578125,
+   "w": 968,
+   "h": 544.828125,
+   "sel": "div.panel wide"
+  },
+  "box": {
+   "x": 900,
+   "y": 267.578125,
+   "w": 544,
+   "h": 192
+  },
+  "emptyPct": 61,
+  "wPct": 56,
+  "hPct": 35
+ },
+ {
+  "name": "06-cai-dat",
+  "flag": true,
+  "roi": {
+   "x": 476,
+   "y": 8,
+   "w": 968,
+   "h": 1072,
+   "sel": "div.panel wide settings"
+  },
+  "box": {
+   "x": 1084,
+   "y": 8,
+   "w": 200,
+   "h": 616
+  },
+  "emptyPct": 65,
+  "wPct": 21,
+  "hPct": 57
+ },
+ {
+  "name": "07-co-so-bag",
+  "flag": true,
+  "roi": {
+   "x": 338,
+   "y": 18,
+   "w": 1244,
+   "h": 1044,
+   "sel": "div.base-panel"
+  },
+  "box": {
+   "x": 626,
+   "y": 418,
+   "w": 960,
+   "h": 648
+  },
+  "emptyPct": 79,
+  "wPct": 77,
+  "hPct": 62
+ },
+ {
+  "name": "07-co-so-shop",
+  "flag": true,
+  "roi": {
+   "x": 338,
+   "y": 18,
+   "w": 1244,
+   "h": 1044,
+   "sel": "div.base-panel"
+  },
+  "box": {
+   "x": 1186,
+   "y": 162,
+   "w": 400,
+   "h": 904
+  },
+  "emptyPct": 41,
+  "wPct": 32,
+  "hPct": 87
+ },
+ {
+  "name": "07-co-so-craft",
+  "flag": true,
+  "roi": {
+   "x": 338,
+   "y": 18,
+   "w": 1244,
+   "h": 1044,
+   "sel": "div.base-panel"
+  },
+  "box": {
+   "x": 338,
+   "y": 90,
+   "w": 1244,
+   "h": 400
+  },
+  "emptyPct": 93,
+  "wPct": 100,
+  "hPct": 38
+ },
+ {
+  "name": "07-co-so-pet",
+  "flag": true,
+  "roi": {
+   "x": 338,
+   "y": 18,
+   "w": 1244,
+   "h": 1044,
+   "sel": "div.base-panel"
+  },
+  "box": {
+   "x": 338,
+   "y": 602,
+   "w": 1244,
+   "h": 464
+  },
+  "emptyPct": 66,
+  "wPct": 100,
+  "hPct": 44
+ },
+ {
+  "name": "07-co-so-collection",
+  "flag": true,
+  "roi": {
+   "x": 338,
+   "y": 18,
+   "w": 1244,
+   "h": 1044,
+   "sel": "div.base-panel"
+  },
+  "box": {
+   "x": 1162,
+   "y": 90,
+   "w": 424,
+   "h": 976
+  },
+  "emptyPct": 58,
+  "wPct": 34,
+  "hPct": 93
+ },
+ {
+  "name": "08-tram-npc",
+  "flag": false,
+  "roi": {
+   "x": 476,
+   "y": 0,
+   "w": 968,
+   "h": 1080,
+   "sel": "div.panel wide station"
+  },
+  "box": {
+   "x": 476,
+   "y": 0,
+   "w": 32,
+   "h": 1080
+  },
+  "emptyPct": 17,
+  "wPct": 3,
+  "hPct": 100
+ },
+ {
+  "name": "09-balo-trong-me-cung",
+  "flag": true,
+  "roi": {
+   "x": 338,
+   "y": 18,
+   "w": 1244,
+   "h": 1044,
+   "sel": "div.base-panel"
+  },
+  "box": {
+   "x": 626,
+   "y": 418,
+   "w": 960,
+   "h": 648
+  },
+  "emptyPct": 82,
+  "wPct": 77,
+  "hPct": 62
+ },
+ {
+  "name": "10-goc-phu-huynh",
+  "flag": false,
+  "roi": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "sel": "body"
+  },
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0
+  },
+  "emptyPct": 0,
+  "wPct": 0,
+  "hPct": 0
+ },
+ {
+  "name": "11-thang",
+  "flag": true,
+  "roi": {
+   "x": 615.15625,
+   "y": 394,
+   "w": 689.6875,
+   "h": 292,
+   "sel": "div.panel victory"
+  },
+  "box": {
+   "x": 615.15625,
+   "y": 618,
+   "w": 464,
+   "h": 72
+  },
+  "emptyPct": 50,
+  "wPct": 67,
+  "hPct": 25
+ },
+ {
+  "name": "12-lang-hud",
+  "flag": false
+ }
+]

@@ -1,0 +1,290 @@
+[
+ {
+  "name": "01-dang-ky",
+  "flag": true,
+  "roi": {
+   "x": 56,
+   "y": 66.625,
+   "w": 820,
+   "h": 296.734375,
+   "sel": "div.panel wide register-panel"
+  },
+  "box": {
+   "x": 424,
+   "y": 66.625,
+   "w": 456,
+   "h": 88
+  },
+  "emptyPct": 31,
+  "wPct": 56,
+  "hPct": 30
+ },
+ {
+  "name": "02-hud-mecung",
+  "flag": false
+ },
+ {
+  "name": "03-tam-dung",
+  "flag": true,
+  "roi": {
+   "x": 146,
+   "y": 47.625,
+   "w": 640,
+   "h": 334.734375,
+   "sel": "div.panel pause-panel"
+  },
+  "box": {
+   "x": 562,
+   "y": 215.625,
+   "w": 224,
+   "h": 168
+  },
+  "emptyPct": 48,
+  "wPct": 35,
+  "hPct": 50
+ },
+ {
+  "name": "04-hanh-trinh",
+  "flag": false,
+  "roi": {
+   "x": 10,
+   "y": 152.484375,
+   "w": 912,
+   "h": 271.515625,
+   "sel": "div.jn-body"
+  },
+  "box": {
+   "x": 10,
+   "y": 152.484375,
+   "w": 0,
+   "h": 0
+  },
+  "emptyPct": 0,
+  "wPct": 0,
+  "hPct": 0
+ },
+ {
+  "name": "05-tro-giup",
+  "flag": false,
+  "roi": {
+   "x": 56,
+   "y": 78.3125,
+   "w": 820,
+   "h": 273.375,
+   "sel": "div.panel wide help-phone"
+  },
+  "box": {
+   "x": 56,
+   "y": 342.3125,
+   "w": 820,
+   "h": 16
+  },
+  "emptyPct": 24,
+  "wPct": 100,
+  "hPct": 6
+ },
+ {
+  "name": "06-cai-dat",
+  "flag": false,
+  "roi": {
+   "x": 56,
+   "y": 48,
+   "w": 820,
+   "h": 334,
+   "sel": "div.panel wide settings settings-phone"
+  },
+  "box": {
+   "x": 624,
+   "y": 160,
+   "w": 176,
+   "h": 224
+  },
+  "emptyPct": 68,
+  "wPct": 21,
+  "hPct": 67
+ },
+ {
+  "name": "07-co-so-bag",
+  "flag": true,
+  "roi": {
+   "x": 10,
+   "y": 62,
+   "w": 912,
+   "h": 360,
+   "sel": "div.base-body bag-doll-body"
+  },
+  "box": {
+   "x": 394,
+   "y": 158,
+   "w": 336,
+   "h": 208
+  },
+  "emptyPct": 30,
+  "wPct": 37,
+  "hPct": 58
+ },
+ {
+  "name": "07-co-so-shop",
+  "flag": false,
+  "roi": {
+   "x": 10,
+   "y": 62,
+   "w": 912,
+   "h": 360,
+   "sel": "div.base-body"
+  },
+  "box": {
+   "x": 370,
+   "y": 310,
+   "w": 184,
+   "h": 112
+  },
+  "emptyPct": 11,
+  "wPct": 20,
+  "hPct": 31
+ },
+ {
+  "name": "07-co-so-craft",
+  "flag": true,
+  "roi": {
+   "x": 10,
+   "y": 62,
+   "w": 912,
+   "h": 360,
+   "sel": "div.base-body single lock-pane"
+  },
+  "box": {
+   "x": 10,
+   "y": 62,
+   "w": 256,
+   "h": 360
+  },
+  "emptyPct": 93,
+  "wPct": 28,
+  "hPct": 100
+ },
+ {
+  "name": "07-co-so-pet",
+  "flag": true,
+  "roi": {
+   "x": 10,
+   "y": 62,
+   "w": 912,
+   "h": 360,
+   "sel": "div.base-body single pet-tab"
+  },
+  "box": {
+   "x": 10,
+   "y": 270,
+   "w": 520,
+   "h": 152
+  },
+  "emptyPct": 37,
+  "wPct": 57,
+  "hPct": 42
+ },
+ {
+  "name": "07-co-so-collection",
+  "flag": true,
+  "roi": {
+   "x": 10,
+   "y": 62,
+   "w": 912,
+   "h": 360,
+   "sel": "div.base-body single collection collection-phone"
+  },
+  "box": {
+   "x": 10,
+   "y": 286,
+   "w": 912,
+   "h": 136
+  },
+  "emptyPct": 57,
+  "wPct": 100,
+  "hPct": 38
+ },
+ {
+  "name": "08-tram-npc",
+  "flag": true,
+  "roi": {
+   "x": 56,
+   "y": 93.71875,
+   "w": 820,
+   "h": 242.5625,
+   "sel": "div.panel wide station station-phone"
+  },
+  "box": {
+   "x": 416,
+   "y": 93.71875,
+   "w": 392,
+   "h": 64
+  },
+  "emptyPct": 22,
+  "wPct": 48,
+  "hPct": 26
+ },
+ {
+  "name": "09-balo-trong-me-cung",
+  "flag": true,
+  "roi": {
+   "x": 10,
+   "y": 62,
+   "w": 912,
+   "h": 360,
+   "sel": "div.base-body bag-doll-body"
+  },
+  "box": {
+   "x": 394,
+   "y": 158,
+   "w": 336,
+   "h": 208
+  },
+  "emptyPct": 30,
+  "wPct": 37,
+  "hPct": 58
+ },
+ {
+  "name": "10-goc-phu-huynh",
+  "flag": false,
+  "roi": {
+   "x": 0,
+   "y": 0,
+   "w": 932,
+   "h": 430,
+   "sel": "body"
+  },
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0
+  },
+  "emptyPct": 0,
+  "wPct": 0,
+  "hPct": 0
+ },
+ {
+  "name": "11-thang",
+  "flag": true,
+  "roi": {
+   "x": 152.203125,
+   "y": 81,
+   "w": 627.609375,
+   "h": 268,
+   "sel": "div.panel victory"
+  },
+  "box": {
+   "x": 152.203125,
+   "y": 281,
+   "w": 416,
+   "h": 72
+  },
+  "emptyPct": 48,
+  "wPct": 66,
+  "hPct": 27
+ },
+ {
+  "name": "12-lang-hud",
+  "flag": false
+ }
+]
