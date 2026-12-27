@@ -9,6 +9,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chơi chung: khách không còn nút tự chơi lẻ, chỉ đội trưởng bấm ▶ Đi tiếp / 🏠 Về làng, khách thấy ⏳ Chờ đội trưởng…; đội trưởng có 👢 mời bạn ra, thành viên có 🚪 rời đội (hỏi ✔/✖), khách thấy bản đồ đã chọn; đội trưởng đổi người thì nút hiện ngay cho người kế (Hank, K-251227-143, IN-54/57)
 - Bản đồ nhỏ luôn hiện chấm của mình có vòng đỏ (cả chơi một mình và chơi chung), đồng đội viền trắng (Hank, K-251227-143, IN-55)
 - Trong mê cung hiện cấp của màn (Lv N, góc khung Mục tiêu) và mỗi con quái có nhãn Lv N trên thanh máu; boss hiện Lv trên thanh máu boss (IN-56)
+- Sửa lỗi giao diện nặng trên iPhone 14 Pro Max ngang (Brian, K-251227-149): khung chi tiết đồ gọn, thấy đủ chỉ số, 4 nút đều; Sách chiêu hết chữ khoá tràn ô; số vàng không đè chìa, nhãn CẤP nằm dưới vòng; nút chiêu cảm ứng cách xa nhau hơn; thông báo ở màn thắng không che nút; thẻ hướng dẫn không chạy chữ vào nút ✖; thẻ người chơi có vòng chọn bao cả thẻ; nút 🔄 không đè nút ◀ trong Nhiệm vụ phụ / độ khó
 
 ## [0.7.2] · 2026-12-27
 

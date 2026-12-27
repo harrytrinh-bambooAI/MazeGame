@@ -1,13 +1,13 @@
 /* Kho chiêu nghề mới (Balo → Sách). Nút ≥ 44 px, không dựa vào màu, tôn trọng giảm chuyển động. */
 .kit-vault { display: flex; flex-direction: column; gap: 6px }
 .kit-head { display: flex; align-items: center; justify-content: space-between; gap: 8px }
-.kit-hint { margin: 0; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.kit-hint { margin: 0 0 4px; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .kit-slots { display: flex; gap: 8px; flex: none }
 .kit-slot, .kit-skill { position: relative; min-width: 44px; min-height: 44px; padding: 2px; border-radius: 12px; border: 2px solid var(--line, #2c3354); background: #1c2045; display: grid; place-items: center; cursor: pointer }
 .kit-slot { min-width: 48px; min-height: 48px; border-style: dashed }
 .kit-slot.target { border-color: var(--cyan, #2de2ff); border-style: solid }
 .kit-slot[aria-disabled='true'] { cursor: default }
-.kit-n { position: absolute; left: 3px; top: 1px; font: 700 11px/1 inherit; font-style: normal; color: var(--muted, #8c97ad) }
+.kit-n { position: absolute; left: 3px; top: 1px; font-weight: 700; font-size: 11px; line-height: 1; font-family: inherit; font-style: normal; color: var(--muted, #8c97ad) }
 .kit-empty { font-size: 22px; color: var(--muted, #8c97ad) }
 .kit-combat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; white-space: nowrap }
 .kit-line { display: flex; align-items: center; gap: 6px }
@@ -16,7 +16,7 @@
 .kit-skills { display: flex; flex-wrap: wrap; gap: 4px }
 .kit-skill.locked { opacity: 0.55; filter: grayscale(0.7); cursor: default }
 .kit-skill.selected { border-color: var(--cyan, #2de2ff); box-shadow: 0 0 0 2px var(--cyan, #2de2ff) }
-.kit-on, .kit-lv { position: absolute; right: 2px; bottom: 1px; font: 700 11px/1 inherit; font-style: normal; background: #14122b; border-radius: 6px; padding: 1px 3px }
+.kit-on, .kit-lv { position: absolute; right: 2px; bottom: 1px; font-weight: 700; font-size: 11px; line-height: 1; font-family: inherit; font-style: normal; background: #14122b; border-radius: 6px; padding: 1px 3px }
 @media (prefers-reduced-motion: no-preference) { .kit-skill, .kit-slot { transition: border-color 0.12s } }
 /* Bậc sách + Ấn của chiêu đang chọn (mẫu như dòng sách gói cũ). Nút ≥ 44 px. */
 .kit-book { display: flex; flex-direction: column; gap: 4px; padding: 4px 6px; border-radius: 10px; background: #1c2045 }
@@ -26,7 +26,7 @@
 .kit-book .btn, .kit-book .chip { min-height: 44px; min-width: 44px; padding: 0 8px; white-space: nowrap }
 .kit-book .chip { display: inline-grid; place-items: center; padding: 0 }
 .kit-stars small { font-size: 11px }
-.kit-star { position: absolute; left: 2px; bottom: 1px; font: 700 10px/1 inherit; font-style: normal; background: #14122b; border-radius: 6px; padding: 1px 3px }
+.kit-star { position: absolute; left: 2px; bottom: 1px; font-weight: 700; font-size: 10px; line-height: 1; font-family: inherit; font-style: normal; background: #14122b; border-radius: 6px; padding: 1px 3px }
 /* Điện thoại ngang thấp (kể cả khi tai thỏ ăn --sa-t/--sa-b): nén khoảng cách để kho vẫn vừa vùng an toàn. */
 @media (max-height: 400px) {
   .kit-vault { gap: 2px }

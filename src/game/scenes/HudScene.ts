@@ -314,13 +314,13 @@ export class HudScene extends Phaser.Scene {
     this.levelText = st(this.text(66, 66, 28, '#FFFFFF', true).setOrigin(0.5));
     st(
       this.add
-        .text(66, 98, 'CẤP', { fontFamily: FONT, fontSize: this.compact ? '13px' : '11px', fontStyle: '800', color: '#9EA3D6' })
+        .text(66, 111, 'CẤP', { fontFamily: FONT, fontSize: this.compact ? '13px' : '11px', fontStyle: '800', color: '#9EA3D6' })
         .setOrigin(0.5)
         .setResolution(RES * this.K),
     );
     this.bars = st(this.add.graphics());
     this.hpText = st(this.text(118, 30, 15));
-    const keyX = 118 + Math.round(this.barW < 186 ? this.barW - 40 : this.barW * 0.59); // thanh bị thu (màn hẹp): chìa sát mép phải, chừa chỗ cho số vàng
+    const keyX = 118 + Math.round(this.barW < 186 ? this.barW - 40 : this.barW * 0.59 + (this.barW <= 186 ? 22 : 0)); // thanh bị thu (màn hẹp): chìa sát mép phải, chừa chỗ cho số vàng
     st(this.icon(132, 124, 'coin', 24));
     this.goldText = st(this.text(150, 112, 19, '#FFD23F'));
     st(this.icon(keyX, 124, 'key_leaf', 24));
