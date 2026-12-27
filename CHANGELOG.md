@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - iPad và máy tính dùng chung giao diện như điện thoại xoay ngang: Balo có búp bê, cửa hàng thẻ to, HUD, camera và nút bấm phóng theo màn, iPad 4:3 lấp đầy màn, ẩn chú thích phím trên máy cảm ứng (K-251228-244)
+- Sửa kịch bản chạm thử trên điện thoại: nút chiêu K/L/␣ trong game vẫn bấm ra đòn bình thường, lỗi nằm ở kịch bản giả lập ngón tay (nhả cả hai ngón cùng lúc nên nút chiêu tưởng là giữ lâu) (Sven, K-251228-257)
 
 ## [0.7.13] · 2026-12-28
 - Nhìn thấy giáp của boss: vòng vàng quanh boss khi bất tử (vòng mảnh khi sắp bật), chữ 🛡 khi đánh trúng giáp, và số xanh "+N" nổi lên khi boss hồi máu (K-251227-235).

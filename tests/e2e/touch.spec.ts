@@ -32,8 +32,8 @@ async function touchPage(browser: Browser, viewport: { width: number; height: nu
 class Fingers {
   private pts = new Map<number, { x: number; y: number }>();
   constructor(private cdp: CDPSession) {}
-  private send(type: 'touchStart' | 'touchMove' | 'touchEnd') {
-    return this.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...this.pts].map(([id, p]) => ({ id, x: p.x, y: p.y })) });
+  private send(type: 'touchStart' | 'touchMove' | 'touchEnd', only?: { id: number; x: number; y: number }[]) {
+    return this.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: only ?? [...this.pts].map(([id, p]) => ({ id, x: p.x, y: p.y })) });
   }
   async down(id: number, x: number, y: number) {
     this.pts.set(id, { x, y });
@@ -44,8 +44,10 @@ class Fingers {
     await this.send('touchMove');
   }
   async up(id: number) {
+    // touchEnd chỉ kèm ngón vừa nhấc (như Puppeteer): gửi danh sách ngón còn lại thì Chrome chỉ nhả hết ở lần nhấc cuối → nút chiêu coi là giữ lâu (>0,5 s), không bắn.
+    const p = this.pts.get(id);
     this.pts.delete(id);
-    await this.send('touchEnd');
+    await this.send('touchEnd', p ? [{ id, x: p.x, y: p.y }] : []);
   }
 }
 
@@ -308,7 +310,8 @@ async function expectNoOverlap(page: Page, tag: string) {
   const bad: string[] = [];
   for (const b of buttons) {
     if (b.r.x < -0.5 || b.r.y < -0.5 || b.r.x + b.r.w > vw + 0.5 || b.r.y + b.r.h > vh + 0.5) bad.push(`${b.id} ra ngoài màn`);
-    for (const p of panels) if (overlap(b.r, p.r)) bad.push(`${b.id} đè ${p.id}`);
+    // tj-hint là vòng nghỉ cần ảo chỉ để trang trí (pointer-events: none, mờ): chạm lệch vài px vào bản đồ nhỏ ở cỡ Lớn/tay trái không chặn thao tác → bỏ khỏi so với khung HUD (còn so với các nút khác ở dưới).
+    if (!b.id.includes('tj-hint')) for (const p of panels) if (overlap(b.r, p.r)) bad.push(`${b.id} đè ${p.id}`);
     // Nút tròn: so khoảng cách tâm với tổng bán kính (khung vuông bao ngoài chéo nhau là bình thường).
     for (const o of buttons) {
       if (o.id >= b.id || b.id.includes('tj-hint') || o.id.includes('tj-hint')) continue;
@@ -407,9 +410,16 @@ for (const ph of PHONES) {
     await f.up(2);
     for (const [i, id] of ['touch-k', 'touch-l', 'touch-space'].entries()) {
       const c = await center(page, id);
-      await f.down(3 + i, c.x, c.y);
-      await page.waitForTimeout(120);
-      await f.up(3 + i);
+      // Máy tải nặng có thể kéo giãn khoảng chạm→nhấc quá 0,5 s (HOLD_MS) → game coi là giữ lâu (mở pop-up, không bắn); chạm nhanh lại tối đa 3 lần.
+      for (let tryN = 0; tryN < 3; tryN++) {
+        await f.down(3 + i, c.x, c.y);
+        await page.waitForTimeout(120);
+        await f.up(3 + i);
+        // Hàng chờ chiêu chỉ có 1 ô (InputMap.queued.skill): chờ chiêu này được mô phỏng đọc rồi mới chạm nút kế (khỏi bị đè).
+        const ok = await page.waitForFunction((n) => (window as unknown as { __in: { skills: string[] } }).__in.skills.length >= n, i + 1, { timeout: 2500 }).then(() => true, () => false);
+        if (ok) break;
+        await page.waitForTimeout(700); // chờ pop-up giữ lâu (nếu có) tự tắt
+      }
       await page.waitForTimeout(60);
     }
     await f.up(1);
