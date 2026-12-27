@@ -87,27 +87,27 @@ describe('KIT-TI', () => {
   });
   it('KIT-TI-03 Núi Lửa bậc 3 = x1,2 sát thương so với bậc 1', () => {
     const base = ks('kit_mage_lua_50');
-    const t1 = kitResolve(content, base as never, {});
-    const t3 = kitResolve(content, base as never, { 'skilltier:kit_mage_lua_50:2': true, 'skilltier:kit_mage_lua_50:3': true });
+    const t1 = kitResolve(content, base as Parameters<typeof kitResolve>[1], {});
+    const t3 = kitResolve(content, base as Parameters<typeof kitResolve>[1], { 'skilltier:kit_mage_lua_50:2': true, 'skilltier:kit_mage_lua_50:3': true });
     const d1 = t1.params['damageMul'] as number, d3 = t3.params['damageMul'] as number;
     log('KIT-TI-03', `damageMul bậc1=${d1} bậc3=${d3} tỉ lệ=${(d3 / d1).toFixed(4)}`);
     expect(d3 / d1).toBeCloseTo(1.2, 3);
   });
   it('KIT-TI-04 Bơ Bão Gió bậc 3: hồi chiêu 14400 ms', () => {
     const base = ks('kit_ranger_gio_50');
-    const t3 = kitResolve(content, base as never, { 'skilltier:kit_ranger_gio_50:2': true, 'skilltier:kit_ranger_gio_50:3': true });
+    const t3 = kitResolve(content, base as Parameters<typeof kitResolve>[1], { 'skilltier:kit_ranger_gio_50:2': true, 'skilltier:kit_ranger_gio_50:3': true });
     const rows = ['#############', '#...........#', '#.P...W.....#', '#...........#', '#############'];
     const stats = characterStats(content, { classId: 'ranger', level: 50, equipment: {}, flags: {}, classKit: true }, none);
     const w = new World(parseAsciiLevel('t', 'forest', 1, rows), content, { seed: 's', heroStats: stats, classKit: true, heroKit: kitCombat(content, 'ranger', 50) });
     w.step({ ...NO_INPUT });
-    const cd1 = w.hero.skillCooldown(kitResolve(content, base as never, {}));
+    const cd1 = w.hero.skillCooldown(kitResolve(content, base as Parameters<typeof kitResolve>[1], {}));
     const cd3 = w.hero.skillCooldown(t3);
     log('KIT-TI-04', `cooldown gốc=${base.cooldownMs} sau bậc3 (trước nghề)=${t3.cooldownMs} thực tế bậc1=${cd1} bậc3=${cd3}`);
     expect(cd3).toBe(14400);
   });
   it('KIT-TI-05 Hộ Thần (khiên) bậc 3: thời gian 4,8 s', () => {
     const base = ks('kit_guardian_kim_50');
-    const t3 = kitResolve(content, base as never, { 'skilltier:kit_guardian_kim_50:2': true, 'skilltier:kit_guardian_kim_50:3': true });
+    const t3 = kitResolve(content, base as Parameters<typeof kitResolve>[1], { 'skilltier:kit_guardian_kim_50:2': true, 'skilltier:kit_guardian_kim_50:3': true });
     log('KIT-TI-05', `durationMs gốc=${base.params['durationMs']} bậc3=${t3.params['durationMs']}`);
     expect(t3.params['durationMs']).toBe(4800);
   });
@@ -133,7 +133,7 @@ describe('KIT-TI', () => {
         const pagesBefore = stack('page:skill');
         const pf = kitProgressFlags(content, ks(kit), char().flags);
         const tier = tierOf(pf, kit);
-        const nm = kitResolve(content, ks(kit) as never, char().flags).name;
+        const nm = kitResolve(content, ks(kit) as Parameters<typeof kitResolve>[1], char().flags).name;
         out.push(`${old}->${kit}: ${how}, bậc=${tier}, "${nm}", trang=${pagesBefore}`);
         expect(tier, `${old}->${kit}`).toBe(3);
         expect(nm).toContain('Bậc 3');
@@ -145,9 +145,9 @@ describe('KIT-TI', () => {
   it('KIT-TI-08 Ấn chiêu cũ tính ở chiêu mốc (Sữa kim_10)', async () => {
     const { run, char, rune } = await setup('guardian', 50);
     await run({ type: 'dev.grant', flags: ['skilltier:star_shield_1:2', 'skilltier:star_shield_1:3', `skillrune:star_shield_1:${rune}`] });
-    const withRune = kitResolve(content, ks('kit_guardian_kim_10') as never, char().flags);
+    const withRune = kitResolve(content, ks('kit_guardian_kim_10') as Parameters<typeof kitResolve>[1], char().flags);
     const { [`skillrune:star_shield_1:${rune}`]: _x, ...noRune } = char().flags;
-    const without = kitResolve(content, ks('kit_guardian_kim_10') as never, noRune);
+    const without = kitResolve(content, ks('kit_guardian_kim_10') as Parameters<typeof kitResolve>[1], noRune);
     log('KIT-TI-08', `Ấn=${runeOf(kitProgressFlags(content, ks('kit_guardian_kim_10'), char().flags), 'kit_guardian_kim_10')} params có Ấn=${JSON.stringify(withRune.params)} / không=${JSON.stringify(without.params)}`);
     expect(JSON.stringify(withRune)).not.toBe(JSON.stringify(without));
     expect(runeOf(kitProgressFlags(content, ks('kit_guardian_kim_10'), char().flags), 'kit_guardian_kim_10')).toBe(rune);

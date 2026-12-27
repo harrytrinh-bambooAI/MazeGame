@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa kiểu dữ liệu trong test thừa hưởng bậc/Ấn để kiểm tra kiểu sạch (Jarvis).
 - 🔧 Kho chiêu nghề mới hiện đủ chữ (nhãn dòng "Băng-Nước", "Thực vật" và tên Ấn không còn bị cắt "…"), Kem ở màn nhỏ không còn tràn khung vì danh sách đồ cũ, và khi máy có tai thỏ hàng chiêu nằm trọn vùng an toàn (Will, K-251227-123).
 - 🧪 Chạy thử nâng bậc ⭐, Ấn, thừa hưởng từ chiêu cũ, Chiến lực và số chí mạng của nghề mới, cùng chạy lại tốc chạy cấp 50: cả 28 ca đạt, tốc chạy đã đúng 200/200/220; không có lỗi mới (Jennie, K-251227-122).
 - 🧪 Chạy thử giao diện kho chiêu nghề mới và hồi quy (golden, cờ tắt, chơi chung): 23/31 ca đạt, 8 ca lỗi nhẹ-vừa do nhãn dòng "Băng-Nước"/"Thực vật" bị cắt chữ và Kem ở 667×375 tràn 20 px (Tiara, K-251227-118).
