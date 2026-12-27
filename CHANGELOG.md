@@ -40,6 +40,11 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 🛡️ Tự mặc đồ giờ chỉ so tổng Chiến lực (đồ + nghề + cấp + hiệu ứng bộ): món cam/tím/xanh lẻ hay vũ khí 2 tay mạnh hơn vẫn được mặc thay, không còn bị chặn vì vỡ bộ (Justin, K-251227-127).
 - 📝 Ghi tiến độ 0.7.0 vào PROGRESS.
 
+## [0.7.7] · 2026-12-27
+- Khối góc trái trên của màn chơi gọn và cân đối hơn, giống nhau ở làng và trong mê cung: chân dung, nhãn cấp Lv gối mép vòng, ô ⚡ chiến lực riêng dưới cột trái, thẳng hàng với vàng và lá (K-251227-178).
+
+- Hành trình: thẻ lớn luôn là ⏯ Chơi tiếp cốt truyện chính; mê cung tự do chỉ hiện khi bấm nút 🌀 Mê cung tự do (vào lại lượt dở ở đó); màn thắng ván tự do ghi "Mê cung nữa", Tạm dừng ván tự do ghi "Tiếp tục" (K-251227-179)
+
 ## [0.7.6] · 2026-12-27
 
 - Hành trình: hết nhầm 📜 0/8 với chỗ dừng đom đóm — bấm mốc vùng ở hàng trên cùng (▶ 📜 0/8) là vào màn cốt truyện kế; thẻ lớn bên dưới chỉ còn đi mê cung (nhãn "🌀 Đi mê cung", hoặc "⏯ Chơi tiếp" khi có ván dở), không còn huy hiệu 📜 hay tên màn cốt truyện (Hank, K-251227-177)
