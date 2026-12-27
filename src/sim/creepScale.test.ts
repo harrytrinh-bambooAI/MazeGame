@@ -61,7 +61,7 @@ describe('CREEP-X3 quái cơ bản', () => {
       expect(e.cdMul).toBe(1);
     }
   });
-  it('tinh anh nhân eliteHp/eliteAtk (tốc không đổi); boss không đổi', () => {
+  it('tinh anh nhân eliteHp/eliteAtk (tốc không đổi); boss nhân liveRules.bossHp', () => {
     const off = mk(false).enemies.filter((e) => e.elite);
     const on = mk(true).enemies.filter((e) => e.elite);
     on.forEach((e, i) => {
@@ -72,6 +72,6 @@ describe('CREEP-X3 quái cơ bản', () => {
     const arena = bossArena('forest', 10)!.level;
     const b0 = new World(arena, content, { seed: 'b', heroStats }).boss!;
     const b1 = new World(arena, content, { seed: 'b', heroStats, creepLive: true }).boss!;
-    expect(b1.maxHp).toBe(b0.maxHp);
+    expect(b1.maxHp).toBe(Math.round(b0.maxHp * content.combat.liveRules.bossHp)); // 0.7.9: boss dày máu theo liveRules
   });
 });
