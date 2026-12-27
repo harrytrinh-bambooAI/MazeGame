@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Ô ⚡ chiến lực ở góc trái trên luôn có số: không còn trống khi tải chậm, chơi chung, đổi nhân vật hay HUD dựng lại; thiếu dữ liệu thì tính từ chỉ số nhân vật đang có (K-251227-205).
 - Balo có nút 💰 Bán nhanh (làng và trong mê cung): bấm là hiện số món + vàng sẽ nhận theo cài đặt Tự bán (chưa cài thì bán đồ Trắng + Xanh), xác nhận mới bán, không bán đồ đang mặc/khóa; nút 🕒 sắp xếp thành MỘT nút chọn kiểu + chiều tăng/giảm, lọc Gợi ý đổi thành chip 💡 để khỏi lẫn với nút xếp (K-251227-186).
+- Bảng nhân vật tab Huy hiệu gọn lại trên điện thoại: tab con (Tem, Kỷ vật, Pet, Làng, Quái) đủ chữ 2 dòng, hàng ⭐ + thanh tiến độ + thưởng tách riêng, lưới thẻ giãn hết bề ngang, thẻ ngang thấp, cuộn trong khung (K-251227-195).
 - 📜🌀 Chơi cùng nhau có 2 chế độ: 📜 Cốt truyện (cả đội đi màn chính tuyến thấp nhất mà ai cũng đang ở, vd 2/8; xong màn thì cả đội chưa qua màn đó được tính, người đi trước giữ nguyên) và 🌀 Tự do (đội trưởng chọn bản đồ như cũ); mọi bạn thấy chế độ + màn đang chọn (Mason, K-251227-201)
 - Nút Thoát ở màn ngoài chỉ hiện khi app đã cài trên máy (bấm là đóng app); mở bằng trình duyệt thường hoặc iPhone thì ẩn nút, không còn nút bấm vào chỉ hiện "Hẹn gặp lại" (K-251227-210).
 - Công cụ đổi ID đăng nhập trên máy chủ (`tools/relay/rename-id.mjs`): xem danh sách theo chữ cái, đổi ID giữ nguyên save, mặc định chạy thử, từ chối ID đã có hoặc khác chữ đầu (K-251227-216).
@@ -18,8 +19,6 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Bảng mô tả chiêu khi rê hoặc giữ nút đầy đủ hơn: cấp, hệ, kiểu chiêu, sát thương tính thật theo Công của nhân vật, hiệu ứng kèm thời gian (choáng, làm chậm, khiên…), mana, hồi chiêu và một mẹo ngắn (K-251227-198).
 - Bấm hoặc chạm vào chân dung nhân vật (vòng, nhãn Lv, ô ⚡) ở góc trái trên sẽ mở Balo, xem đồ đang mặc và chỉ số, ở cả làng lẫn mê cung (K-251227-185).
 - Tên quái hiện ngay phía trên nhãn Lv và thanh máu khi đi trong mê cung; ô ⚡ chiến lực không còn trống sau khi màn hình dựng lại, số đếm nhảy (xanh khi tăng, đỏ khi giảm) khi đổi đồ hoặc lên cấp; làng không còn hiện nhầm "🌀 Mê cung tự do" (K-251227-185).
-
-- Bảng nhân vật tab Huy hiệu gọn lại trên điện thoại: tab con (Tem, Kỷ vật, Pet, Làng, Quái) đủ chữ 2 dòng, hàng ⭐ + thanh tiến độ + thưởng tách riêng, lưới thẻ giãn hết bề ngang, thẻ ngang thấp, cuộn trong khung (K-251227-195).
 
 ## [0.7.7] · 2026-12-27
 - Khối góc trái trên của màn chơi gọn và cân đối hơn, giống nhau ở làng và trong mê cung: chân dung, nhãn cấp Lv gối mép vòng, ô ⚡ chiến lực riêng dưới cột trái, thẳng hàng với vàng và lá (K-251227-178).
