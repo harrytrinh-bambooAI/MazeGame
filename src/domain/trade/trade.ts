@@ -1,12 +1,15 @@
 // Đổi đồ bằng vàng giữa các bé (PD-477, TRD-01): luật thuần, dùng chung cho lệnh `trade.*` (domain) và điều phối ở host (party).
-//   Một giao dịch = ĐÚNG MỘT món trang bị ↔ vàng theo 3 bậc giá (20% / 60% / 100% giá mua ở shop, làm tròn LÊN bội 5, tối thiểu 5).
+//   Luật mới (PD-478, Harry 28/12): mỗi bên đặt tối đa 20 món + vàng tự do (0..999 999); hai bên cùng xác nhận. Bậc giá cũ (PD-477)
+//   chỉ còn cho UI cũ (src/ui/trade.tsx) tới khi SOC-6 làm lại; lệnh/engine không còn kiểm.
 //   Dạng dây (ItemWire) không tin: bên nhận kiểm lại với content (mẫu, độ hiếm, cấp, khoảng chỉ số quay).
 import type { Content, ItemTemplate } from '@/content';
 import { baseStatDefs, buyPrice, isQuestItem, rarityTier, roundTo, statAt } from '../items/items';
 import type { CharacterRecord, ItemRecord, StatLine, TradeItemWire } from '../records';
 
-/** Số món tối đa mỗi giao dịch (PD-477: đúng một món). */
-export const TRADE_MAX_ITEMS = 1;
+/** Số món tối đa MỖI BÊN trong một giao dịch (PD-478: 20 ô). */
+export const TRADE_MAX_ITEMS = 20;
+/** Vàng tối đa mỗi bên. */
+export const TRADE_MAX_GOLD = 999_999;
 /** Sức chứa balo tính theo món (không tính pet): bên NHẬN món phải còn chỗ, nếu không giao dịch bị từ chối `BAG_FULL` (TRD-02). TẠM, chờ PO chốt số. */
 export const BAG_CAPACITY = 200;
 /** Số món đang nằm trong balo (OWNED, không pet). */
@@ -36,14 +39,14 @@ export function heldItemIds(character: Pick<CharacterRecord, 'trades'>): Set<str
   return out;
 }
 
-/** Ba bậc giá (vàng) cho một món: 20% / 60% / 100% giá mua shop, làm tròn lên bội 5, tối thiểu 5, tăng dần (trùng thì gộp). */
+/** @deprecated chỉ UI cũ còn dùng (SOC-6 gỡ); luật PD-478 không còn bậc giá. Ba bậc giá (vàng) cho một món: 20% / 60% / 100% giá mua shop, làm tròn lên bội 5, tối thiểu 5, tăng dần (trùng thì gộp). */
 export function tradePriceTiers(content: Content, x: { slot: ItemRecord['slot']; level: number; rarity: ItemRecord['rarity']; setId: string | null }): number[] {
   const ref = buyPrice(content, x);
   const tiers = TRADE_TIER_RATES.map((r) => Math.max(5, Math.ceil((ref * r - EPS) / 5) * 5));
   return [...new Set(tiers)];
 }
 
-/** "Hiếm trở lên" (độ hiếm ≥ rare trong content) mà giá < bậc 100% → UI hiện ⚠ và bắt giữ nút (TRD-01 M-11). */
+/** @deprecated chỉ UI cũ (SOC-6 gỡ). "Hiếm trở lên" (độ hiếm ≥ rare trong content) mà giá < bậc 100% → UI hiện ⚠ và bắt giữ nút (TRD-01 M-11). */
 export function tradeNeedsWarn(content: Content, x: { slot: ItemRecord['slot']; level: number; rarity: ItemRecord['rarity']; setId: string | null }, gold: number): boolean {
   const rare = content.rarityById.get('rare');
   if (!rare || rarityTier(content, x.rarity) < rare.tier) return false;

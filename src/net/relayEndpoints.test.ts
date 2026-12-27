@@ -61,10 +61,11 @@ describe('protocol v4 (khai báo)', () => {
     expect(AppMsg.safeParse({ k: 'count', r: 'forest', party: [0], at: 1 }).success).toBe(false);
     expect(AppMsg.safeParse({ k: 'wait', r: 'mine' }).success).toBe(true);
   });
-  it('tin giao dịch: đúng dạng qua, quá 3 món / vàng âm bị từ chối', () => {
+  it('tin giao dịch: đúng dạng qua, quá 20 món / vàng âm bị từ chối', () => {
     const item = { id: 'sword_1', rarity: 'rare', lv: 4, lines: [{ s: 'atk', v: 3 }] };
     expect(AppMsg.safeParse({ k: 'tOffer', to: 1, give: { items: [item], gold: 0 }, want: { items: [], gold: 50 } }).success).toBe(true);
-    expect(AppMsg.safeParse({ k: 'tOffer', to: 1, give: { items: [item, item, item, item], gold: 0 }, want: { items: [], gold: 0 } }).success).toBe(false);
+    expect(AppMsg.safeParse({ k: 'tOffer', to: 1, give: { items: Array(21).fill(item), gold: 0 }, want: { items: [], gold: 0 } }).success).toBe(false);
+    expect(AppMsg.safeParse({ k: 'tOffer', to: 1, give: { items: Array(20).fill(item), gold: 0 }, want: { items: [], gold: 0 } }).success).toBe(true);
     expect(AppMsg.safeParse({ k: 'tOffer', to: 1, give: { items: [], gold: -1 }, want: { items: [], gold: 0 } }).success).toBe(false);
     for (const k of ['tAns', 'tReady']) expect(AppMsg.safeParse({ k, id: 'a-1-xyz', ok: true }).success).toBe(true);
     for (const k of ['tPrep', 'tDo', 'tDone', 'tAsk']) expect(AppMsg.safeParse({ k, id: 'a-1-xyz' }).success).toBe(true);

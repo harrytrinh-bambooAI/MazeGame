@@ -110,16 +110,15 @@ describe.each(factories)('trade.* trên $name', ({ make }) => {
     for (const [code, w] of cases) expect(await bad(w), code).toMatchObject({ ok: false, error: { code } });
     expect(b.view().character.gold).toBe(1000);
     expect(b.view().character.trades ?? {}).toEqual({});
-    // giá ngoài ba bậc, hoặc không đủ vàng
-    expect(await prepB(b, id('p'), wire, price + 1)).toMatchObject({ ok: false, error: { code: 'BAD_PRICE' } });
+    // giá tự do (PD-478) nhưng không quá vàng khả dụng
+    expect(await prepB(b, id('p'), wire, 1001)).toMatchObject({ ok: false, error: { code: 'NO_GOLD' } });
     expect(await b.run('trade.prepare', { tradeId: id('q'), peer: 'A', give: { itemIds: [], gold: price }, get: { items: [wire], gold: 0 } }, 'sai-requestId')).toMatchObject({ ok: false, error: { code: 'BAD_REQUEST' } });
   });
 
-  it('đồ đang mặc / khoá / không phải của mình không đổi được; hai món một lần bị từ chối', async () => {
+  it('đồ đang mặc / khoá / không phải của mình không đổi được; 21 món một bên bị từ chối', async () => {
     const { a, item, price } = await pair(make);
     await a.ok('dev.grant', { items: [{ templateId: TPL, level: 1, rarity: 'rare' }] });
-    const [i1, i2] = [...a.view().items.keys()];
-    expect(await a.run('trade.prepare', { tradeId: id('m'), peer: 'B', give: { itemIds: [i1, i2], gold: 0 }, get: { items: [], gold: price } }, req(id('m'), 'prep'))).toMatchObject({ ok: false, error: { code: 'BAD_REQUEST' } });
+    expect(await a.run('trade.prepare', { tradeId: id('m'), peer: 'B', give: { itemIds: Array.from({ length: 21 }, (_, k) => `x${k}`), gold: 0 }, get: { items: [], gold: price } }, req(id('m'), 'prep'))).toMatchObject({ ok: false, error: { code: 'BAD_REQUEST' } });
     await a.ok('item.setFlags', { itemIds: [item.id], locked: true });
     expect(await prepA(a, id('n'), item.id, price)).toMatchObject({ ok: false, error: { code: 'LOCKED' } });
     await a.ok('item.setFlags', { itemIds: [item.id], locked: false });

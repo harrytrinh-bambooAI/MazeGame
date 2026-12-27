@@ -3,7 +3,7 @@
 // đọc `trades[id].state` nên chạy lại sau khi tắt app giữa chừng cũng không đổi hai lần.
 import { makeItemRecord } from '../items/items';
 import type { ItemRecord, TradeItemWire, TradeRecord } from '../records';
-import { bagHasRoom, checkItemWire, tradePriceTiers, TRADE_KEEP_MAX, TRADE_KEEP_MS, TRADE_MAX_ITEMS, TRADE_PREP_TTL_MS, whyNotTradable } from '../trade/trade';
+import { bagHasRoom, checkItemWire, TRADE_KEEP_MAX, TRADE_KEEP_MS, TRADE_MAX_GOLD, TRADE_MAX_ITEMS, TRADE_PREP_TTL_MS, whyNotTradable } from '../trade/trade';
 import { ChangeSet } from './changeset';
 import { fail, type BaseCommand, type CommandHandler } from './types';
 
@@ -44,12 +44,12 @@ export const tradePrepare: CommandHandler<TradePrepareCommand, TradePrepareResul
   const give = cmd.give;
   const get = cmd.get;
   if (!give || !get || !Array.isArray(give.itemIds) || !Array.isArray(get.items)) return fail('BAD_REQUEST', 'Giao dịch không hợp lệ.');
-  const goldOk = (g: unknown) => Number.isInteger(g) && (g as number) >= 0 && (g as number) <= 999_999;
+  const goldOk = (g: unknown) => Number.isInteger(g) && (g as number) >= 0 && (g as number) <= TRADE_MAX_GOLD;
   if (!goldOk(give.gold) || !goldOk(get.gold)) return fail('BAD_REQUEST', 'Số vàng không hợp lệ.');
   const ids = [...new Set(give.itemIds)];
   if (ids.length !== give.itemIds.length) return fail('BAD_REQUEST', 'Món bị lặp.');
-  if (ids.length + get.items.length !== TRADE_MAX_ITEMS) return fail('BAD_REQUEST', 'Mỗi lần đổi đúng một món.');
-  if ((ids.length === 1 ? get.gold : give.gold) <= 0 || (ids.length === 1 ? give.gold : get.gold) !== 0) return fail('BAD_REQUEST', 'Một bên đưa món, bên kia đưa vàng.');
+  if (ids.length > TRADE_MAX_ITEMS || get.items.length > TRADE_MAX_ITEMS) return fail('BAD_REQUEST', 'Mỗi bên tối đa 20 món.');
+  if (ids.length + get.items.length + give.gold + get.gold <= 0) return fail('BAD_REQUEST', 'Giao dịch rỗng.');
 
   const cs = new ChangeSet(view, ctx);
   const trades = pruneTrades({ ...(view.character.trades ?? {}) }, ctx.now);
@@ -66,30 +66,24 @@ export const tradePrepare: CommandHandler<TradePrepareCommand, TradePrepareResul
   if (trades[cmd.tradeId]) return fail('TRADE_EXISTS', 'Giao dịch này đã có.');
   if (Object.values(trades).some((t) => t.state === 'prep')) return fail('TRADE_BUSY', 'Đang có một giao dịch khác.');
 
-  // Đồ mình đưa: phải của mình, đổi được; giá bên kia trả phải đúng một trong ba bậc.
-  let priced: { slot: ItemRecord['slot']; level: number; rarity: ItemRecord['rarity']; setId: string | null } | undefined;
+  // Đồ mình đưa: phải của mình, đổi được. Giá tự do (PD-478).
   for (const id of ids) {
     const it = view.items.get(id);
     const why = whyNotTradable(ctx.content, { ...view.character, trades }, it);
     if (why) return fail(why, MSG[why] ?? 'Món này không đổi được.');
-    priced = it!;
   }
   // Đồ mình nhận: kiểm dây (zero-trust).
   for (const w of get.items) {
     const r = checkItemWire(ctx.content, w);
     if (!r.ok) return fail(r.code, 'Món bạn đưa không hợp lệ.');
-    priced = r.spec;
   }
-  if (!priced) return fail('BAD_REQUEST', 'Giao dịch không hợp lệ.');
-  const price = ids.length === 1 ? get.gold : give.gold;
-  if (!tradePriceTiers(ctx.content, priced).includes(price)) return fail('BAD_PRICE', 'Giá không thuộc ba bậc.');
   if (give.gold > gold) return fail('NO_GOLD', 'Không đủ vàng.');
   // Bên NHẬN món: balo phải còn chỗ (TRD-02). Không đổi gì khi đầy.
   if (!bagHasRoom(view.items.values(), get.items.length)) return fail('BAG_FULL', MSG.BAG_FULL!);
 
   gold -= give.gold;
   escrow += give.gold;
-  trades[cmd.tradeId] = { state: 'prep', give: { itemIds: ids, gold: give.gold }, get: { items: get.items.map((w) => ({ ...w, lines: w.lines.map((l) => ({ ...l })) })), gold: get.gold }, peer: cmd.peer, at: ctx.now, ...(cmd.canExpire === true && give.gold > 0 ? { canExpire: true } : {}) };
+  trades[cmd.tradeId] = { state: 'prep', give: { itemIds: ids, gold: give.gold }, get: { items: get.items.map((w) => ({ ...w, lines: w.lines.map((l) => ({ ...l })) })), gold: get.gold }, peer: cmd.peer, at: ctx.now, ...(cmd.canExpire === true ? { canExpire: true } : {}) };
   cs.patchCharacter({ gold, escrowGold: escrow, trades });
   cs.emit({ type: 'trade.prepared', tradeId: cmd.tradeId });
   return cs.ok('TRADE_PREP', { state: 'prep', escrowGold: escrow });
