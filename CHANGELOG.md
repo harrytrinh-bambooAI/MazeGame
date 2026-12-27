@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- ⚔️ Quái khỏe hơn: Hộ vệ cấp cao vào vùng thấp không còn một chém chết quái (quái thấp cấp tối thiểu 4 đòn, đánh đau hơn), tinh anh trâu hơn quái thường, chơi chung cũng có quái mạnh như đi một mình (Justin, K-251227-190)
 
 ## [0.7.8] · 2026-12-27
 - Bảng mô tả chiêu khi rê hoặc giữ nút đầy đủ hơn: cấp, hệ, kiểu chiêu, sát thương tính thật theo Công của nhân vật, hiệu ứng kèm thời gian (choáng, làm chậm, khiên…), mana, hồi chiêu và một mẹo ngắn (K-251227-198).

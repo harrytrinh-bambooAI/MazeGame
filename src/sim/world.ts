@@ -11,7 +11,7 @@ import { inShape } from './shapes';
 import { mechanismForKind, type MechGoal, type MechanismInstance, type MechanismModule } from './mechanisms';
 import { Pet, type PetKind } from './pet';
 import { SIGNAL_RADIUS } from './maze/decorate';
-import { Enemy, getBehavior } from './enemy';
+import { Enemy, getBehavior, type CreepScale } from './enemy';
 import './enemyAttacks'; // đăng ký đòn riêng quái vùng 2–5
 import { FlowField } from './flowField';
 import { Grid, Tile, TILE, type Vec } from './grid';
@@ -304,7 +304,7 @@ export class World {
     this.rng = new Rng(opts.seed);
     this.foeRespawn = !!opts.foeRespawn;
     this.classKit = !!opts.classKit;
-    this.creep = opts.creepLive ? content.combat.creepLiveScale : null;
+    const creepCfg = opts.creepLive ? content.combat.creepLiveScale : null;
     const heroSpawn = level.spawns.find((s) => s.kind === 'hero')!;
     const seats: readonly PartySeat[] = opts.party?.length
       ? opts.party.slice(0, MAX_PARTY)
@@ -324,6 +324,8 @@ export class World {
       if (this.classKit && seat.kit) hh.applyKit(seat.kit);
       return hh;
     });
+    // BAL-08: sàn theo nhân vật (đòn mạnh nhất; máu/giáp của chỗ 0) cho quái thấp cấp hơn nhân vật.
+    this.creep = creepCfg ? { ...creepCfg, heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def } : null;
     let uid = 1;
     const mechSpawns = new Map<MechanismModule, Spawn[]>();
     for (const s of level.spawns) {
@@ -1303,7 +1305,7 @@ export class World {
   /** Cờ nghề mới (WorldOptions.classKit). */
   readonly classKit: boolean;
   /** Hệ số quái cơ bản CREEP-X3 (null = tắt). */
-  readonly creep: { hp: number; atk: number; speed: number; react: number } | null;
+  readonly creep: CreepScale | null;
   private readonly respawnSlots: Spawn[] = [];
   private readonly respawnCount = new Map<string, number>();
   private respawnNextAt = 0;
