@@ -534,13 +534,12 @@ export const EquipmentSetSchema = z.object({
 });
 export type EquipmentSetDef = z.infer<typeof EquipmentSetSchema>;
 
-/** SET-TIER-COLOR v1.00: 4 nấc màu (thấp → cao) + mốc 2 theo nấc + mốc 4/6 chung + mốc 8/10/12 theo bộ (cờ SET_TIER_LIVE). */
+/** SET-TIER-COLOR v1.02: 4 nấc màu (thấp → cao, hệ số 1,1–1,4); mốc 2/4/6/8/10/12 = bySet[bộ][mốc] × hệ số nấc, mốc 2 cộng thêm thưởng nấc 2–5% (cờ SET_TIER_LIVE). */
 const StatPctMap = z.record(z.string(), z.number());
 export const SetTiersSchema = z.object({
   tierOrder: z.array(z.string()),
   tiers: z.record(z.string(), z.object({ name: z.string(), unit: z.number(), mult: z.number().positive(), icon: z.string(), color: z.string() })),
   pieces2: z.object({ stat: z.record(z.string(), z.string()), pctByTier: StatPctMap }),
-  shared: z.record(z.string(), z.array(z.object({ stat: z.string(), kind: z.enum(['flat', 'pct']), value: z.number() }))),
   bySet: z.record(z.string(), z.record(z.string(), StatPctMap)),
   extras12: z.record(z.string(), StatPctMap),
   display: z.object({ alwaysShowMilestones: z.array(z.number().int()), unlockedSlotsToday: z.number().int() }),

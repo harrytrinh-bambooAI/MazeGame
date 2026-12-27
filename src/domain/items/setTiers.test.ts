@@ -15,11 +15,12 @@ const make = (templateId: string, rarity: string): ItemRecord =>
     source: 'DROP',
     now: seq,
   });
-const SLOTS = ['helmet', 'armor', 'belt', 'pants', 'gloves', 'boots', 'necklace', 'ring'] as const;
+const SLOTS = ['helmet', 'armor', 'belt', 'pants', 'gloves', 'boots', 'necklace', 'ring', 'ring2', 'cloak'] as const;
+const MAXN = SLOTS.length;
 /** rarities[i] = độ hiếm món ô i (theo SLOTS); số món mặc = rarities.length. */
 const kit = (setId: string, rarities: string[]) => {
-  const list = rarities.map((r, i) => make(`set_${setId}_${SLOTS[i]}`, r));
-  return { items: new Map(list.map((i) => [i.id, i])), equipment: Object.fromEntries(list.map((i) => [i.slot, i.id])) as CharacterRecord['equipment'] };
+  const list = rarities.map((r, i) => make(`set_${setId}_${SLOTS[i] === 'ring2' ? 'ring' : SLOTS[i]}`, r));
+  return { items: new Map(list.map((i) => [i.id, i])), equipment: Object.fromEntries(list.map((it, i) => [SLOTS[i], it.id])) as CharacterRecord['equipment'] };
 };
 const bonus = (setId: string, r: string[]) => {
   const g = kit(setId, r);
@@ -35,9 +36,9 @@ describe('SET-TIER-COLOR · nấc theo màu (§1.2)', () => {
     expect(s.color).toBe('rare'); // mốc cao nhất đang bật
     const m2 = b.mods.find((m) => m.source === 'set:citadel_gear:2')!;
     expect(m2).toMatchObject({ stat: 'atk', kind: 'pct' });
-    expect(m2.value).toBeCloseTo(0.05, 9);
-    expect(b.mods.find((m) => m.source === 'set:citadel_gear:4')!.value).toBeCloseTo(0.04 * 2, 9); // Phòng thủ +4% × 2,0
-    expect(b.mods.filter((m) => m.source === 'set:citadel_gear:6').map((m) => m.value.toFixed(3)).sort()).toEqual(['0.060', '0.075']); // atk 4%, mana 5% × 1,5
+    expect(m2.value).toBeCloseTo(0.08 * 1.4 + 0.05, 9); // Tấn công 8% × 1,4 + thưởng nấc Huyền thoại 5%
+    expect(b.mods.find((m) => m.source === 'set:citadel_gear:4')!.value).toBeCloseTo(0.1 * 1.3, 9); // Phòng thủ 10% × 1,3 (Hoàng kim)
+    expect(b.mods.filter((m) => m.source === 'set:citadel_gear:6').map((m) => m.value.toFixed(3)).sort()).toEqual(['0.048', '0.144']); // atk 12%, speed 4% × 1,2 (Tím)
   });
 
   it('đổi 1 món Tím → Hoàng kim: mốc 6 lên ★', () => {
@@ -58,15 +59,15 @@ describe('SET-TIER-COLOR · nấc theo màu (§1.2)', () => {
     const s = b.sets[0]!;
     expect(s.active).toEqual([2, 4, 6, 8]);
     expect(Object.values(s.tiers!).every((t) => t === 'uncommon')).toBe(true);
-    expect(b.mods.find((m) => m.source === 'set:forest_moss:2')!.value).toBeCloseTo(0.02, 9);
+    expect(b.mods.find((m) => m.source === 'set:forest_moss:2')!.value).toBeCloseTo(0.06 * 1.1 + 0.02, 9); // HP 6% × 1,1 + thưởng nấc Xanh 2%
     expect(s.next).toBe(10);
   });
 
-  it('mốc 8 theo từng bộ × hệ số nấc: Bánh Răng Huyền thoại = Tấn công +12,5%, Phòng thủ +7,5%', () => {
+  it('mốc 8 theo từng bộ × hệ số nấc: Bánh Răng Huyền thoại = Tấn công +7,0%, Phòng thủ +4,2%', () => {
     const b = bonus('citadel_gear', Array(8).fill('mythic'));
     const at = (st: string) => b.mods.find((m) => m.source === 'set:citadel_gear:8' && m.stat === st)!.value;
-    expect(at('atk')).toBeCloseTo(0.125, 9);
-    expect(at('def')).toBeCloseTo(0.075, 9);
+    expect(at('atk')).toBeCloseTo(0.07, 9);
+    expect(at('def')).toBeCloseTo(0.042, 9);
   });
 
   it('bộ nghề giữ hiệu ứng đặc biệt mốc 6, không phụ thuộc nấc', () => {
@@ -102,12 +103,44 @@ describe('SET-TIER-COLOR · bảng luôn đủ 6 mốc (§2)', () => {
     expect(setBonusTable(content, content.sets.get('forest_moss')!, false).tiered).toBe(false);
   });
 
-  it('Chiến lực 8 ô Xanh Hộ vệ cấp 10 (ghi lại để cân bằng; số Mia, không khẳng định hơn/kém)', () => {
-    const g = kit('citadel_gear', Array(8).fill('uncommon'));
-    const ch = { classId: 'guardian' as const, level: 10, equipment: g.equipment };
-    const on = characterPower(content, { ...ch, setTier: true }, g.items);
-    const off = characterPower(content, ch, g.items);
-    expect(on).toBeGreaterThan(0);
-    console.log(`[SET-TIER-COLOR] citadel_gear 8 ô Xanh: Chiến lực tắt ${off} → bật ${on}`);
+  it('Chiến lực 8 ô Xanh Hộ vệ cấp 10: bật cờ ≥ tắt cờ, mọi bộ', () => {
+    for (const set of content.sets.values()) {
+      const g = kit(set.id, Array(8).fill('uncommon'));
+      const ch = { classId: 'guardian' as const, level: 10, equipment: g.equipment };
+      const on = characterPower(content, { ...ch, setTier: true }, g.items);
+      const off = characterPower(content, ch, g.items);
+      expect(on, set.id).toBeGreaterThanOrEqual(off);
+    }
+  });
+});
+
+describe('SET-TIER-COLOR v1.02 · không chỉ số nào lùi so với luật cũ (cùng màu)', () => {
+  const TIERS = ['uncommon', 'rare', 'legendary', 'mythic'];
+  /** Cộng dồn mọi chỉ số bộ (mods nguồn set:* theo chỉ số/loại + extras). */
+  const totals = (b: ReturnType<typeof equipmentBonuses>) => {
+    const m: Record<string, number> = {};
+    for (const x of b.mods) if (x.source.startsWith('set:')) m[`${x.stat}|${x.kind}`] = (m[`${x.stat}|${x.kind}`] ?? 0) + x.value;
+    for (const [k, v] of Object.entries(b.extras)) m[`extra:${k}`] = v;
+    return m;
+  };
+  it('8 bộ × 4 nấc × mọi số món có đồ (2..10): mọi chỉ số bật cờ ≥ tắt cờ', () => {
+    let cells = 0;
+    for (const set of content.sets.values()) {
+      for (const tier of TIERS) {
+        for (let n = 2; n <= MAXN; n++) {
+          const g = kit(set.id, Array(n).fill(tier));
+          const on = totals(equipmentBonuses(content, { equipment: g.equipment }, g.items, true));
+          const off = totals(equipmentBonuses(content, { equipment: g.equipment }, g.items, false));
+          // luật cũ của sets.json chỉ có mốc 2/4/6: chỉ so chỉ số có ở bản cũ (sau mốc 6 bản mới còn hơn)
+          for (const [k, v] of Object.entries(off)) {
+            if (k.startsWith('extra:') && k !== 'extra:cdr' && k !== 'extra:rangedDamage' && k !== 'extra:skillCost') continue;
+            if (k === 'extra:skillCost') expect(on[k] ?? 0, `${set.id} ${tier} ${n} món ${k}`).toBeLessThanOrEqual(v + 1e-9); // âm = rẻ hơn = tốt hơn
+            else expect(on[k] ?? 0, `${set.id} ${tier} ${n} món ${k}`).toBeGreaterThanOrEqual(v - 1e-9);
+          }
+          cells++;
+        }
+      }
+    }
+    expect(cells).toBeGreaterThanOrEqual(8 * 4 * 5);
   });
 });

@@ -110,7 +110,7 @@ export function setTierOfRarity(content: Content, rarity: string): string {
 
 /**
  * Bảng mốc hiệu lực của bộ: cờ tắt / chưa có bảng nấc → sets.json cũ; bật → LUÔN đủ 6 mốc (2/4/6/8/10/12),
- * hiệu lực nhân hệ số nấc (`tierBy`: mốc → nấc; thiếu = nấc thấp nhất) + hiệu ứng đặc biệt có sẵn của bộ nghề.
+ * hiệu lực nhân hệ số nấc 1,1–1,4 (`tierBy`: mốc → nấc; thiếu = nấc thấp nhất) + hiệu ứng đặc biệt có sẵn của bộ nghề.
  */
 export function setBonusTable(content: Content, set: EquipmentSetDef, setTier: boolean, tierBy: Readonly<Record<number, string>> = {}): { bonuses: SetBonusRow[]; tiered: boolean } {
   const st = content.setTiers;
@@ -119,10 +119,16 @@ export function setBonusTable(content: Content, set: EquipmentSetDef, setTier: b
   const bonuses: SetBonusRow[] = st.display.alwaysShowMilestones.map((k) => {
     const tier = tierBy[k] ?? low;
     const mult = st.tiers[tier]?.mult ?? 1;
-    const base: SetEffect[] =
-      k === 2
-        ? [{ stat: st.pieces2.stat[set.id] ?? 'hp', kind: 'pct', value: st.pieces2.pctByTier[tier] ?? 0 }]
-        : (st.shared[String(k)] ?? Object.entries(st.bySet[set.id]?.[String(k)] ?? {}).map(([stat, value]) => ({ stat, kind: 'pct' as const, value }))).map((e) => ({ ...e, value: e.value * mult }));
+    // v1.02: mọi mốc = bySet[bộ][mốc] (mốc 2/4/6 = số của sets.json cũ) × hệ số nấc; mốc 2 cộng thêm thưởng nấc 2–5% vào chỉ số đặc trưng.
+    const base: SetEffect[] = Object.entries(st.bySet[set.id]?.[String(k)] ?? {}).map(([stat, value]) => ({ stat, kind: 'pct' as const, value: value * mult }));
+    if (k === 2) {
+      // Cùng chỉ số thì cộng vào một dòng (finalStats chỉ nhận mỗi nguồn|chỉ số một lần).
+      const stat = st.pieces2.stat[set.id] ?? 'hp';
+      const bonus = st.pieces2.pctByTier[tier] ?? 0;
+      const same = base.find((e) => 'stat' in e && e.stat === stat);
+      if (same && 'value' in same) same.value += bonus;
+      else base.push({ stat, kind: 'pct', value: bonus });
+    }
     const extra: SetEffect[] = k === 12 ? Object.entries(st.extras12[tier] ?? {}).map(([stat, value]) => ({ stat, kind: 'pct' as const, value })) : [];
     const special = set.bonuses.filter((b) => b.pieces === k).flatMap((b) => b.effects.filter((e) => 'special' in e));
     return {
