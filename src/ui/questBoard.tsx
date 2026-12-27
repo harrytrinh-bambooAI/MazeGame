@@ -7,9 +7,9 @@ import './questBoard.css';
 
 function Panel({ onClose }: { onClose: () => void }) {
   const d = questBoard.get()!;
-  useKeyboardNav(onClose);
+  const ref = useKeyboardNav(onClose);
   return (
-    <div class="overlay dim center" data-testid="quest-board" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div class="overlay dim center" ref={ref} data-testid="quest-board" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <div class="panel qb-panel" role="dialog" aria-label="Nhiệm vụ">
         <CloseX onClose={onClose} testid="quest-board-close" autofocus />
         <div class="qb-title">📜</div>
