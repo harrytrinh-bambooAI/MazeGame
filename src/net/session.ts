@@ -458,7 +458,7 @@ export class LanSession {
   }
 
   private helloMsg(): AppMsg {
-    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid', SOC_FLAG] };
+    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid', 'vlg', SOC_FLAG] };
   }
 
   /** Gửi một tin ván (`to` vắng = mọi bạn). Trả false nếu đang không nối được. */
