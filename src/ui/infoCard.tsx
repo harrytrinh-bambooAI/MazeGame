@@ -4,6 +4,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
+import { inviteBlock } from './partyInvite';
 import { infoCard, infoCardActions, type InfoCardTarget } from '@/app/infoCardApi';
 import { SOC_FLAG, type InfoCard, type ItemWire } from '@/net/protocol';
 import { acceptInfoCard, buildInfoCard, serveInfoCards } from '@/party/infoCard';
@@ -134,7 +135,7 @@ function InfoCardView({ app, t }: { app: App; t: InfoCardTarget }) {
   }, []);
   const party = app.party;
   // Lý do nút xám (chấm góc trên phải): ➕ chỉ đội trưởng mời được (👑) và bạn đã chung tổ rồi (🚫); 🔁 không đổi giữa ván (⚔).
-  const inviteWhy = party && !party.isHost ? '👑' : party?.info.party.includes(t.lan) ? '🚫' : '';
+  const inviteWhy = party?.info.party.includes(t.lan) ? '🚫' : (inviteBlock(app, t.lan) ?? '');
   const tradeWhy = app.store.get().inVillage ? '' : '⚔';
   const canInvite = !inviteWhy && !!infoCardActions.invite && st.k === 'full';
   const canTrade = !tradeWhy.length && !!infoCardActions.trade && st.k === 'full';

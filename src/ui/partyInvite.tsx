@@ -6,6 +6,7 @@ import type { LanSession } from '@/net/session';
 import { SOC_FLAG } from '@/net/protocol';
 import { INVITE_MS, Inviter, InviteInbox, MAX_TEAM, type InviteEnd } from '@/party/invite';
 import type { PartyContext } from '@/party/context';
+import { infoCard, infoCardActions } from '@/app/infoCardApi';
 import { useStore } from './hooks';
 import { Icon } from './icons';
 import './partyInvite.css';
@@ -66,6 +67,16 @@ export function PartyInvite({ app }: { app: App }) {
     });
     return () => (off(), offInv());
   }, [party]);
+  // Thẻ thông tin bạn (SOC-5): nút ➕ gọi lại đúng cổng `inviteToParty`.
+  useEffect(() => {
+    infoCardActions.invite = (seat) => {
+      infoCard.close();
+      inviteToParty(app, seat);
+    };
+    return () => {
+      infoCardActions.invite = undefined;
+    };
+  }, [app]);
   if (screen !== 'playing' || !party?.host) return null;
   const r = party.session.room;
   if (r.phase !== 'started') return null;

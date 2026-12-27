@@ -161,6 +161,8 @@ for (const { w, h } of SIZES) {
       }).toPass({ timeout: 20_000 });
       await expect(A.page.getByTestId('pcard-power')).toBeVisible({ timeout: 6_000 });
       await expect(A.page.getByTestId('pcard-trade')).toBeEnabled(); // làng chung: không còn ⚔
+      await expect(A.page.getByTestId('pcard-invite')).toBeDisabled(); // bạn đã chung tổ → 🚫 (cổng inviteBlock của SOC-7)
+      await expect(A.page.getByTestId('pcard-invite')).toContainText('🚫');
       await A.page.getByTestId('pcard-trade').tap();
       await expect(A.page.getByTestId('pcard')).toHaveCount(0);
       await expect(B.page.getByTestId('req-accept')).toBeVisible({ timeout: 15_000 });
