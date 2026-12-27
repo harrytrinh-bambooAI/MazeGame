@@ -15,6 +15,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 💪 Quái nhiều máu hơn (đánh thường + 1 chiêu không hạ nổi quái cùng cấp), nhanh hơn, đau hơn, tinh anh trâu hơn; hồi máu Hộ vệ chậm lại và chỉ khi ra khỏi giao tranh, bình máu hồi chiêu 30 giây (hồi 25%), khiên bong bóng 20%/10 giây, bất tử sau trúng đòn còn 0,5 giây (Justin, K-251227-214 bước 1)
 - ⚔️ Quái khỏe hơn: Hộ vệ cấp cao vào vùng thấp không còn một chém chết quái (quái thấp cấp tối thiểu 4 đòn, đánh đau hơn), tinh anh trâu hơn quái thường, chơi chung cũng có quái mạnh như đi một mình (Justin, K-251227-190)
 - Nút đóng ✕ ở mọi hộp thoại gọn lại: chỉ còn dấu ✕ mờ nhẹ (không khung viền), đúng góc phải trên, không còn che chữ bên dưới; vẫn chạm được dễ dàng (hotfix 0.7.8)
+- 📜 Chơi cùng nhau chế độ Cốt truyện: bé thấp cấp hơn màn của đội vẫn được ghi nhiệm vụ khi đội thắng, đội sang màn kế thay vì lặp lại màn (chơi một mình vẫn cần đủ cấp) (Mason, K-251227-224)
 
 ## [0.7.8] · 2026-12-27
 - Bảng mô tả chiêu khi rê hoặc giữ nút đầy đủ hơn: cấp, hệ, kiểu chiêu, sát thương tính thật theo Công của nhân vật, hiệu ứng kèm thời gian (choáng, làm chậm, khiên…), mana, hồi chiêu và một mẹo ngắn (K-251227-198).

@@ -31,7 +31,7 @@ export type RewardSource =
   /** difficulty: biến thể boss độ khó cao (`boss:<vùng>|d=…`) → EXP ×rewardMul, vàng ×goldMul như hợp đồng. */
   | { kind: 'boss'; key: string; bossId: string; regionId: string; level: number; difficulty?: QuestDifficulty }
   /** Hoàn thành nhiệm vụ cốt truyện (Story/): EXP/vàng/quà cố định theo content.story, chỉ một lần mỗi nhân vật. */
-  | { kind: 'story'; key: string; storyId: string; /** Lựa chọn của rương "chọn 1" (một trong grants.chest.options). */ pick?: string };
+  | { kind: 'story'; key: string; storyId: string; /** Lựa chọn của rương "chọn 1" (một trong grants.chest.options). */ pick?: string; /** Đội Cốt truyện: bé dưới cấp vẫn được ghi nhiệm vụ (giúp nhau mở quest). */ party?: boolean };
 
 export interface ClaimRewardCommand extends BaseCommand {
   type: 'reward.claim';
@@ -215,7 +215,7 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     if (!q) return fail('BAD_REQUEST', `Nhiệm vụ cốt truyện lạ: ${src.storyId}`);
     if (src.key !== storyFlag(q.id)) return fail('BAD_REQUEST', 'Khóa thưởng cốt truyện sai.');
     const st = storyStatus(content, view.character, q);
-    if (st === 'need_prereq' || st === 'need_level') return fail('LOCKED', 'Chưa đủ điều kiện nhận nhiệm vụ này.');
+    if (st === 'need_prereq' || (st === 'need_level' && !src.party)) return fail('LOCKED', 'Chưa đủ điều kiện nhận nhiệm vụ này.');
     level = q.minLevel;
     exp = q.exp;
     gold = q.gold;
