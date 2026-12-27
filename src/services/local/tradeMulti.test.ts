@@ -1,5 +1,5 @@
 // US-SOC-4 phần domain (PD-478): lệnh trade.* với 20 món + vàng hai bên, giá tự do; bảo toàn đồ/vàng; chạy lại không đổi hai lần.
-import { itemToWire } from '@/domain/trade/trade';
+import { BAG_CAPACITY, itemToWire } from '@/domain/trade/trade';
 import { content, factories, harness, type Harness } from './testkit';
 
 const TPL = 'forest_helmet';
@@ -80,6 +80,31 @@ describe.each(factories)('trade nhiều món trên $name', ({ make }) => {
     expect(await prep(a, id('7'), [], 10, bItems, 0)).toMatchObject({ ok: false, error: { code: 'BAG_FULL' } });
     expect(a.view().character.escrowGold ?? 0).toBe(0);
     expect(a.view().character.trades ?? {}).toEqual({});
+  });
+
+  it('đổi 5 lấy 5 khi balo đầy: prepare được (trừ món mình đưa đi), commit cả hai bên không BAG_FULL dù bên kia commit trước (SOC-1 soát Ben)', async () => {
+    const { a, b, aItems, bItems, prep } = await setup(5);
+    const fill = (h: Harness) => h.ok('dev.grant', { items: Array.from({ length: BAG_CAPACITY - 5 }, () => ({ templateId: TPL, level: 1, rarity: 'common' })) });
+    await fill(a);
+    await fill(b);
+    expect(owned(a)).toHaveLength(BAG_CAPACITY);
+    expect(owned(b)).toHaveLength(BAG_CAPACITY);
+    expect((await prep(a, id('a'), aItems, 0, bItems, 0)).ok).toBe(true);
+    expect((await prep(b, id('a'), bItems, 0, aItems, 0, true)).ok).toBe(true);
+    // a đầy thêm sau prepare; b commit trước, a commit sau vẫn phải được
+    await a.ok('dev.grant', { items: Array.from({ length: 30 }, () => ({ templateId: TPL, level: 1, rarity: 'common' })) });
+    expect((await b.run('trade.commit', { tradeId: id('a') }, req(id('a'), 'commit'))).ok).toBe(true);
+    expect((await a.run('trade.commit', { tradeId: id('a') }, req(id('a'), 'commit'))).ok).toBe(true);
+    expect(owned(b)).toHaveLength(BAG_CAPACITY);
+    expect(owned(a)).toHaveLength(BAG_CAPACITY + 30);
+  });
+
+  it('đổi 6 lấy 5 khi balo đầy: vẫn được; đổi 5 lấy 6 khi đầy → BAG_FULL', async () => {
+    const { a, aItems, bItems, prep } = await setup(6);
+    await a.ok('dev.grant', { items: Array.from({ length: BAG_CAPACITY - 6 }, () => ({ templateId: TPL, level: 1, rarity: 'common' })) });
+    expect(owned(a)).toHaveLength(BAG_CAPACITY);
+    expect(await prep(a, id('b'), aItems.slice(0, 5), 0, bItems.slice(0, 6), 0)).toMatchObject({ ok: false, error: { code: 'BAG_FULL' } });
+    expect((await prep(a, id('c'), aItems.slice(0, 6), 0, bItems.slice(0, 5), 0)).ok).toBe(true);
   });
 
   it('đồ mặc / khóa ⭐ / không của mình trong 20 món → từ chối cả giao dịch; 21 món → BAD_REQUEST (AC-4-7..9)', async () => {

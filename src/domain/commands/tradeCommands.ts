@@ -78,8 +78,8 @@ export const tradePrepare: CommandHandler<TradePrepareCommand, TradePrepareResul
     if (!r.ok) return fail(r.code, 'Món bạn đưa không hợp lệ.');
   }
   if (give.gold > gold) return fail('NO_GOLD', 'Không đủ vàng.');
-  // Bên NHẬN món: balo phải còn chỗ (TRD-02). Không đổi gì khi đầy.
-  if (!bagHasRoom(view.items.values(), get.items.length)) return fail('BAG_FULL', MSG.BAG_FULL!);
+  // Bên NHẬN món: balo phải còn chỗ (TRD-02), đã trừ số món mình đưa đi. Đây cũng là bước GIỮ CHỖ: đã qua prepare thì commit không bao giờ BAG_FULL. Không đổi gì khi đầy.
+  if (!bagHasRoom(view.items.values(), get.items.length, ids.length)) return fail('BAG_FULL', MSG.BAG_FULL!);
 
   gold -= give.gold;
   escrow += give.gold;
@@ -121,8 +121,7 @@ export const tradeCommit: CommandHandler<TradeCommitCommand, TradeCommitResult> 
     );
     got.push(r.spec.sparkle ? { ...rec, sparkle: true } : rec);
   }
-  // Kiểm lại sức chứa lúc chốt (TRD-02): đầy thì không đổi gì, giao dịch vẫn `prep` để huỷ trả lại an toàn.
-  if (!bagHasRoom(view.items.values(), got.length, t.give.itemIds.length)) return fail('BAG_FULL', MSG.BAG_FULL!);
+  // Không kiểm sức chứa lại ở đây: chỗ đã giữ từ prepare (bên commit trước đã xong thì bên sau không được kẹt BAG_FULL, mất đồng bộ hai bên).
   for (const id of t.give.itemIds) {
     const it = view.items.get(id);
     if (!it || it.state !== 'OWNED') return fail('NOT_OWNED', 'Món đang giữ không còn.');

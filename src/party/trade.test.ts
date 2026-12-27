@@ -21,6 +21,8 @@ const flush = async () => {
 class Net {
   host = 0;
   phase: 'lobby' | 'started' = 'lobby';
+  /** Trong phòng có máy v4 (không cờ `f`): cổng thật `tradePortFromSession` trả canTrade=false cho MỌI máy. */
+  legacy = false;
   on = true;
   online = new Set<number>([0, 1, 2]);
   wall = 1_000_000;
@@ -37,7 +39,7 @@ class Net {
     return {
       me: () => me,
       host: () => this.host,
-      canTrade: () => this.phase === 'lobby',
+      canTrade: () => this.phase === 'lobby' && !this.legacy,
       enabled: () => this.on,
       present: (s) => this.online.has(s),
       online: () => this.online.has(me),
@@ -305,6 +307,31 @@ describe('TradeEngine · luồng hai pha (host = bé bán)', () => {
     await r.net.advance(TRADE_READY_MS);
     expect(r.v[0]!.state(id)).toBe('void');
     expect(kinds(r, 0).at(-1)).toBe('stopped');
+  });
+
+  it('phòng lệch phiên bản (có máy v4): host và khách đều không đổi đồ được; đang đếm mà máy v4 vào → huỷ, không ai prepare (SOC-1 soát Ben)', async () => {
+    const r = rig();
+    r.net.legacy = true;
+    // host (bé 0) đề nghị bé 1
+    r.e[0]!.offer(1, ITEM, GOLD);
+    await flush();
+    expect(r.ev[1]!.some((x) => x.type === 'offer')).toBe(false);
+    expect(r.ev[0]!.at(-1)).toMatchObject({ type: 'stopped', why: 'no' });
+    // khách (bé 1) đề nghị bé 2 qua host
+    r.e[1]!.offer(2, { items: [], gold: 10 }, { items: [], gold: 20 });
+    await flush();
+    expect(r.ev[2]!.some((x) => x.type === 'offer')).toBe(false);
+    expect(r.v.every((x) => x.trades.size === 0)).toBe(true);
+    // đang đếm 10 s thì có máy v4 vào phòng
+    r.net.legacy = false;
+    r.v[0]!.hasItem = true;
+    const id = await toCount(r);
+    r.net.legacy = true;
+    r.net.roomChanged();
+    await flush();
+    await r.net.advance(TRADE_COUNT_MS);
+    expect(r.v.every((x) => x.trades.size === 0)).toBe(true);
+    expect(r.ev[1]!.at(-1)).toMatchObject({ type: 'stopped', id, why: 'no' });
   });
 
   it('công tắc phụ huynh tắt khi đang mở → huỷ, không ai mất gì', async () => {
