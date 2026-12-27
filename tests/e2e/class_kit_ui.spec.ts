@@ -51,5 +51,51 @@ for (const { w, h } of SIZES) {
       expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1)).toBe(true);
       await page.screenshot({ path: `${OUT}/sau-${w}x${h}.png` });
     });
+
+    test('Nâng bậc chiêu mốc: ⭐ tăng, trang trừ đúng; bậc 3 gắn Ấn → hiện đúng, tháo → trống', async ({ page }) => {
+      await newGameByKeyboard(page, 'Bo');
+      const id = await app<string>(page, "app.updateSettings({ cheats: true }); await app.runCheat('level 30'); await app.runCheat('trang 10'); await app.runCheat('an stun 1'); return app.store.get().charId;");
+      const qty = (key: string) => app<number>(page, `return app.service.view('${id}').stacks.get('${key}')?.qty ?? 0;`);
+      expect(await qty('page:skill')).toBe(10);
+      await app(page, `await app.openBase('${id}', 'bag');`);
+      await page.getByLabel('Sách kỹ năng').first().click();
+      await page.waitForTimeout(6000);
+      const sk = page.getByTestId('kit-skill-kit_guardian_tho_10');
+      await sk.scrollIntoViewIfNeeded();
+      await sk.click();
+      const stars = page.getByTestId('kit-book-tier');
+      await expect(page.getByTestId('kit-book')).toHaveAttribute('data-tier', '1');
+      await expect(stars).toContainText('⭐');
+      const starCount = async () => ((await stars.innerText()).match(/⭐/g) ?? []).length;
+      expect(await starCount()).toBe(1);
+      await expect(page.getByText('Ô Ấn mở ở bậc 3')).toBeVisible();
+      await page.screenshot({ path: `${OUT}/bac1-${w}x${h}.png` });
+      // Bậc 1→2 tốn 2 trang, 2→3 tốn 4 trang.
+      await page.getByTestId('kit-upgrade').click();
+      await expect(page.getByTestId('kit-book')).toHaveAttribute('data-tier', '2');
+      expect(await starCount()).toBe(2);
+      expect(await qty('page:skill')).toBe(8);
+      await expect(sk.locator('.kit-star')).toHaveText('⭐2');
+      await page.getByTestId('kit-upgrade').click();
+      await expect(page.getByTestId('kit-book')).toHaveAttribute('data-tier', '3');
+      expect(await starCount()).toBe(3);
+      expect(await qty('page:skill')).toBe(4);
+      await expect(page.getByTestId('kit-upgrade')).toHaveCount(0);
+      await expect(page.getByTestId('kit-rune')).toHaveText('Ấn: trống');
+      // Gắn Ấn Choáng → hiện đúng, túi trừ 1; tháo → trả lại.
+      await page.getByTestId('kit-rune-stun').click();
+      await expect(page.getByTestId('kit-rune')).toHaveText('Ấn: Ấn Choáng');
+      expect(await qty('rune:stun')).toBe(0);
+      expect(await app<boolean>(page, `return !!app.service.view('${id}').character.flags['rune:kit_guardian_tho_10:stun'] || Object.keys(app.service.view('${id}').character.flags).some((k) => k.includes('kit_guardian_tho_10') && k.includes('stun'));`)).toBe(true);
+      const small = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-testid="kit-book"] button, [data-testid^="kit-skill-"], [data-testid^="kit-slot-"]')].map((e) => e.getBoundingClientRect()).filter((r) => r.width < 44 || r.height < 44).length,
+      );
+      expect(small).toBe(0);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1)).toBe(true);
+      await page.screenshot({ path: `${OUT}/an-${w}x${h}.png` });
+      await page.getByTestId('kit-rune-off').click();
+      await expect(page.getByTestId('kit-rune')).toHaveText('Ấn: trống');
+      expect(await qty('rune:stun')).toBe(1);
+    });
   });
 }

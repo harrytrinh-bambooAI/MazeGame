@@ -1137,7 +1137,8 @@ export class MazeScene extends Phaser.Scene {
         this.events.emit('bossAwake');
         break;
       case 'bossHit':
-        fx.number(ev.x, ev.y - 40, ev.exposed ? `${ev.damage}!` : String(ev.damage), ev.exposed ? '#FFD23F' : '#FFFFFF', ev.exposed);
+        if (ev.crit) fx.number(ev.x, ev.y - 40, `${ev.damage}!`, '#FF4D6D', true, 1.5); // chí mạng: to hơn + đỏ hồng
+        else fx.number(ev.x, ev.y - 40, ev.exposed ? `${ev.damage}!` : String(ev.damage), ev.exposed ? '#FFD23F' : '#FFFFFF', ev.exposed);
         fx.burst(ev.x, ev.y - 20, ev.exposed ? 0xc08bff : 0x2de2ff, ev.exposed ? 14 : 8);
         this.bossView?.flash(now);
         sfx.hit();

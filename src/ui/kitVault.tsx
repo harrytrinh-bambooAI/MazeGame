@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
 import { kitIconFrame, LOCK_COLOR, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
-import { kitCombat, kitLoadout, kitLoadoutIds, kitVault, type KitSlot } from '@/domain/character/classKit';
-import { Icon } from './icons';
+import { kitCombat, kitLoadout, kitLoadoutIds, kitProgressFlags, kitVault, type KitSlot } from '@/domain/character/classKit';
+import { PAGE_KEY, runeKey, runeOf, tierOf } from '@/domain/character/skillBooks';
+import { Icon, stackIconFrame } from './icons';
 import { bindSkillPopup } from './skillPopup';
 import './kitVault.css';
 
@@ -24,14 +25,20 @@ function PopBtn({ info, children, ...rest }: { info: () => PopupInfo; children: 
 }
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
+const fmtPages = (n: number) => n.toLocaleString('vi-VN');
 
-export function KitVault({ app, c, inMaze }: { app: App; c: CharacterRecord; inMaze: boolean }) {
+/** `qty` = số món trong túi theo khoá (trang sách, Ấn). */
+export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord; inMaze: boolean; qty: (key: string) => number }) {
   const [pick, setPick] = useState<string | null>(null);
   const vault = kitVault(app.content, c.classId, c.level, c.flags);
   const ids = kitLoadoutIds(app.content, c.classId, c.level, c.flags);
   const slots = kitLoadout(app.content, c.classId, c.level, c.flags);
   const combat = kitCombat(app.content, c.classId, c.level);
   const picked = pick ? vault.flatMap((l) => l.skills).find((s) => s.skill.id === pick) : undefined;
+  const cfg = app.content.progression.skillBooks;
+  const pages = qty(PAGE_KEY);
+  const runesOwned = cfg.runes.filter((r) => qty(runeKey(r.id)) > 0);
+  const tierFlags = (s: Parameters<typeof kitProgressFlags>[1]) => kitProgressFlags(app.content, s, c.flags);
   const put = (slot: KitSlot) => {
     if (!pick || inMaze) return;
     void app.cmd('kit.setSlot', { slot, skillId: pick });
@@ -61,10 +68,48 @@ export function KitVault({ app, c, inMaze }: { app: App; c: CharacterRecord; inM
       <p class="muted small kit-hint" data-testid="kit-hint">
         {inMaze ? 'Đổi chiêu ở làng.' : picked ? `Chạm ô 1, 2 hoặc 3 để đặt ${picked.skill.name.split(' ·')[0]}.` : 'Chạm một chiêu, rồi chạm ô cần thay.'}
       </p>
-      {combat && (
+      {picked && picked.unlocked && (() => {
+        const flags = tierFlags(picked.skill);
+        const tier = tierOf(flags, picked.skill.id);
+        const cost = tier < 3 ? cfg.tierCost[tier - 1]! : 0;
+        const rune = runeOf(flags, picked.skill.id);
+        return (
+          <div class="kit-book" data-testid="kit-book" data-tier={tier}>
+            <b>{picked.skill.name.split(' ·')[0]}</b>
+            <span class="kit-stars" data-testid="kit-book-tier" aria-label={`Bậc ${tier} trên 3`}>{'⭐'.repeat(tier)} <small>{tier}/3</small></span>
+            {tier < 3 && (
+              <button class="btn" data-nav data-testid="kit-upgrade" disabled={pages < cost} onClick={() => void app.cmd('skill.upgrade', { skillId: picked.skill.id })}>
+                Nâng bậc · {cost} trang
+              </button>
+            )}
+            <small class="muted">{fmtPages(pages)} trang</small>
+            {tier < 3 ? (
+              <small class="muted">Ô Ấn mở ở bậc 3</small>
+            ) : (
+              <>
+                {rune && <Icon atlas="icons_items" frame={stackIconFrame(app.content, runeKey(rune))} size={20} />}
+                <small data-testid="kit-rune">Ấn: {rune ? cfg.runes.find((r) => r.id === rune)?.name : 'trống'}</small>
+                {!inMaze &&
+                  runesOwned.map((r) => (
+                    <button key={r.id} class="chip" data-nav data-testid={`kit-rune-${r.id}`} title={r.desc} onClick={() => void app.cmd('rune.equip', { skillId: picked.skill.id, runeId: r.id })}>
+                      <Icon atlas="icons_items" frame={stackIconFrame(app.content, runeKey(r.id))} size={18} /> Gắn {r.name}
+                    </button>
+                  ))}
+                {!inMaze && rune && (
+                  <button class="btn ghost" data-nav data-testid="kit-rune-off" onClick={() => void app.cmd('rune.equip', { skillId: picked.skill.id, runeId: null })}>
+                    Tháo Ấn
+                  </button>
+                )}
+                {inMaze && <small class="muted">Gắn/tháo Ấn ở làng</small>}
+              </>
+            )}
+          </div>
+        );
+      })()}
+      {combat && (combat.critRate > 0 || combat.cdr > 0) && (
         <ul class="kit-combat" data-testid="kit-combat" aria-label="Chiến đấu của nghề">
-          <li title="Chí mạng">💥 <b>{pct(combat.critRate)}</b></li>
-          <li title="Giảm hồi chiêu">⏱ <b>−{pct(combat.cdr)}</b></li>
+          {combat.critRate > 0 && <li title="Chí mạng">💥 <b>{pct(combat.critRate)}</b></li>}
+          {combat.cdr > 0 && <li title="Giảm hồi chiêu">⏱ <b>−{pct(combat.cdr)}</b></li>}
         </ul>
       )}
       {vault.map((line) => (
@@ -91,6 +136,7 @@ export function KitVault({ app, c, inMaze }: { app: App; c: CharacterRecord; inM
                   onClick={() => unlocked && setPick(pick === skill.id ? null : skill.id)}
                 >
                   <Icon atlas="icons_skills" frame={kitIconFrame(skill)} size={36} />
+                  {unlocked && tierOf(tierFlags(skill), skill.id) > 1 && <i class="kit-star" aria-hidden="true">⭐{tierOf(tierFlags(skill), skill.id)}</i>}
                   {unlocked ? slot > 0 && <i class="kit-on" aria-hidden="true">{slot}</i> : <i class="kit-lv" aria-hidden="true">🔒{level}</i>}
                 </PopBtn>
               );

@@ -89,7 +89,8 @@ export class CombatFeel {
     const j = this.j;
     switch (ev.type) {
       case 'enemyHit': {
-        fx.number(ev.x, ev.y, String(ev.damage), ev.killed ? '#FFD23F' : '#FFFFFF', ev.killed, ev.killed ? j.numbers.killScale : 1);
+        if (ev.crit) fx.number(ev.x, ev.y, `${ev.damage}!`, '#FF4D6D', true, Math.max(1.5, ev.killed ? j.numbers.killScale : 1)); // chí mạng: to hơn + đỏ hồng, có dấu "!" (không chỉ dựa màu)
+        else fx.number(ev.x, ev.y, String(ev.damage), ev.killed ? '#FFD23F' : '#FFFFFF', ev.killed, ev.killed ? j.numbers.killScale : 1);
         fx.debris(ev.x, ev.y, this.debrisColor(), j.particles.hit);
         const v = this.h.enemyView(ev.uid);
         v?.flash(now, j.flashMs);

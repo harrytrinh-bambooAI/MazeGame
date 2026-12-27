@@ -456,8 +456,8 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
           <li><span>Tấn công</span><b>{fmt(stats.atk)}</b></li>
           <li><span>Phòng thủ</span><b>{fmt(stats.def)}</b></li>
           <li><span>Tốc độ</span><b>{Math.round(stats.speed)}</b></li>
-          {kit && <li data-testid="kit-crit"><span>💥 Chí mạng</span><b>{Math.round(kit.critRate * 100)}%</b></li>}
-          {kit && <li data-testid="kit-cdr"><span>⏱ Giảm hồi chiêu</span><b>−{Math.round(kit.cdr * 100)}%</b></li>}
+          {kit && kit.critRate > 0 && <li data-testid="kit-crit"><span>💥 Chí mạng</span><b>{Math.round(kit.critRate * 100)}%</b></li>}
+          {kit && kit.cdr > 0 && <li data-testid="kit-cdr"><span>⏱ Giảm hồi chiêu</span><b>−{Math.round(kit.cdr * 100)}%</b></li>}
         </ul>
         {passivesFor(app, c).map((ps) => (
           <div key={ps.unlock} class={`set-status ${ps.on ? '' : 'muted'}`} data-testid={`passive-${ps.unlock}`}>
@@ -633,7 +633,7 @@ function SkillBooksPanel({ app, inMaze }: { app: App; inMaze: boolean }) {
   if (CLASS_KIT_LIVE)
     return (
       <div class="skill-books" data-testid="skill-books">
-        <KitVault app={app} c={c} inMaze={inMaze} />
+        <KitVault app={app} c={c} inMaze={inMaze} qty={qty} />
       </div>
     );
   return (
