@@ -35,6 +35,16 @@ if (BEFORE)
     creepLiveScale: { hp: 3, atk: 3, speed: 1.25, react: 1.25, eliteHp: 2.2, eliteAtk: 2.5, minHits: 4, minHitPct: 0.06 },
     liveRules: { regenMul: 1, regenOtherPct: 0, regenIdleMs: 0, gearShieldMax: 1, bossHp: 1, bossAtk: 1, bossPhaseMs: 0, lethalMs: 0, potionCdMs: 0, bossHitPct: 0, bossHitPctParty: 0, exposedMs: 0, bossPhaseLethalRadius: 220, heavyEnemies: [], heavyMul: 1, telegraphMs: {}, eliteLethalMs: 0, eliteLethalCdMs: 0, eliteLethalRadius: 120, eliteShieldMs: 0, eliteShieldAt: [] },
   });
+// Thử số tạm: BAL_OVR='{"partyScale":{"2":{"enemyDamageMul":1}},"liveRules":{"heavyMul":1}}' (gộp nông theo khóa con) — chỉ để đo, không ghi vào dữ liệu.
+if (process.env.BAL_OVR) {
+  const cb = content.combat as unknown as Record<string, Record<string, unknown>>;
+  for (const [k, v] of Object.entries(JSON.parse(process.env.BAL_OVR) as Record<string, Record<string, unknown>>))
+    for (const [k2, v2] of Object.entries(v)) {
+      const t = cb[k]![k2];
+      if (v2 && typeof v2 === 'object' && t && typeof t === 'object') Object.assign(t, v2);
+      else cb[k]![k2] = v2;
+    }
+}
 const PARTY_LIVE = !BEFORE;
 
 /** Một trận tay đôi trong phòng trống: quái 1 con ở cạnh nhân vật. `passive`: nhân vật đứng im (đo số đòn quái hạ nhân vật). */
@@ -141,17 +151,23 @@ export function partyTable(creepLive: boolean) {
   return rows;
 }
 
-function bossFight(region: string, cls: ClassId, level: number) {
-  const stats = referenceHeroStats(content, cls, level, undefined, undefined, true);
-  const w = new World(bossArena(region, level)!.level, content, { seed: `bal-${cls}`, heroStats: stats, heroKit: kitCombat(content, cls, level), classKit: true, creepLive: true });
-  w.hero.weapon = WEAPON[cls];
-  if (cls === 'guardian') w.hero.hasShield = true;
-  const bot = new Bot(w);
+/** Trận boss bằng bot: `d` mức độ khó (medium = Dễ), `n` người (ghép ba nghề theo thứ tự cls đầu tiên). Trả thắng, số lần bị hạ, giây. */
+function bossFight(region: string, cls: ClassId, level: number, d: 'medium' | 'hard' | 'very_hard' = 'medium', n = 1) {
+  const order: ClassId[] = [cls, ...CLS.filter((c) => c !== cls)].slice(0, n);
+  const seats = order.map((c) => ({ stats: referenceHeroStats(content, c, level, undefined, undefined, true), petId: null, kit: kitCombat(content, c, level) }));
+  const lv = resolveLevel(content, d === 'medium' ? `boss:${region}` : `boss:${region}|d=${d}`, level, undefined, n).level;
+  const w = new World(lv, content, { seed: `bal-${cls}`, classKit: true, creepLive: true, ...(n === 1 ? { heroStats: seats[0]!.stats, heroKit: seats[0]!.kit } : { party: seats }) });
+  w.heroes.forEach((h, i) => {
+    h.weapon = WEAPON[order[i]!];
+    if (order[i] === 'guardian') h.hasShield = true;
+  });
+  const bots = w.heroes.map((_, i) => new Bot(w, {}, i));
   let engaged = -1;
   let downs = 0;
   let done = false;
-  for (let i = 0; i < 60 * 60 * 6 && !done; i++) {
-    w.step(bot.input());
+  for (let i = 0; i < 60 * 60 * 8 && !done; i++) {
+    const ins = bots.map((b) => b.input());
+    w.step(n === 1 ? ins[0]! : ins);
     if (engaged < 0 && w.boss && w.boss.state !== 'dormant') engaged = w.time;
     for (const e of w.drainEvents()) {
       if (e.type === 'bossDefeated') done = true;
@@ -191,6 +207,13 @@ describe.runIf(ON)('đo quái 0.8', () => {
     const out: Record<string, unknown> = {};
     out.solo = soloTable(true);
     out.party = partyTable(PARTY_LIVE);
+    // BAL_BOSSD="medium:3,hard:3,very_hard:3,hard:1" (mức:số người) — đo thời gian hạ boss theo mức (BOSS-DIFFICULTY §5 #7).
+    if (process.env.BAL_BOSSD) {
+      out.bossD = process.env.BAL_BOSSD.split(',').flatMap((it) => {
+        const [d, n] = it.split(':') as ['medium' | 'hard' | 'very_hard', string];
+        return [['forest', 10], ['crystal_mine', 20], ['mist_swamp', 30]].map(([r, l]) => ({ d, n: Number(n), region: r, ...bossFight(r as string, 'guardian', l as number, d, Number(n)) }));
+      });
+    }
     if (process.env.BAL_BOSS === '1') {
       out.boss = [['forest', 10], ['crystal_mine', 20], ['mist_swamp', 30]].flatMap(([r, l]) => CLS.map((c) => ({ region: r, level: l, cls: c, ...bossFight(r as string, c, l as number) })));
     }

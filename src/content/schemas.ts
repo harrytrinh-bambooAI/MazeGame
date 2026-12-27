@@ -425,6 +425,25 @@ export const CombatSchema = z.object({
       eliteShieldAt: z.array(z.number().min(0).max(1)).default([]),
     })
     .prefault({}),
+  /**
+   * BOSS-DIFFICULTY (K-251227-220, creepLive): mức Vừa = `hard`, Khó = `very_hard` của bộ chọn Hành trình; Dễ (`medium`) = số liệu live hiện tại, không đổi.
+   * Thay (không nhân chồng) hệ số makeHard cũ. teleMul nhân báo trước boss không chí tử (sàn 700 ms); ults[n-1] = [số đòn chí tử cuối pha, số vòng đỏ đồng thời].
+   */
+  bossDifficulty: z
+    .record(
+      z.string(),
+      z.object({
+        hp: z.number().positive(),
+        atk: z.number().positive(),
+        teleMul: z.number().positive(),
+        lethalMs: z.number().int().positive(),
+        exposedMs: z.number().int().min(0),
+        hitPct: z.number().min(0).max(1),
+        hitPctParty: z.number().min(0).max(1),
+        ults: z.array(z.tuple([z.number().int().positive(), z.number().int().positive()])),
+      }),
+    )
+    .default({}),
   /** Cân bằng theo số người (khóa "1" "2" "3"). */
   partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),
 });

@@ -391,7 +391,7 @@ export class World {
         case 'boss': {
           const bossId = s.bossId ?? content.regionById.get(level.regionId)?.bossId;
           if (!bossId) throw new Error(`Màn ${level.id}: vùng ${level.regionId} không có boss`);
-          this.boss = createBoss(bossId, level.level, center(s), s.id, content.combat.bossScale?.[bossId], this.scale, this.creep ? { bossHp: content.combat.liveRules.bossHp, bossAtk: content.combat.liveRules.bossAtk, lethalMs: content.combat.liveRules.lethalMs, bossPhaseMs: content.combat.liveRules.bossPhaseMs, exposedMs: content.combat.liveRules.exposedMs, lethalRadius: content.combat.liveRules.bossPhaseLethalRadius } : null);
+          this.boss = createBoss(bossId, level.level, center(s), s.id, content.combat.bossScale?.[bossId], this.scale, this.creep ? { bossHp: content.combat.liveRules.bossHp, bossAtk: content.combat.liveRules.bossAtk, lethalMs: content.combat.liveRules.lethalMs, bossPhaseMs: content.combat.liveRules.bossPhaseMs, exposedMs: content.combat.liveRules.exposedMs, lethalRadius: content.combat.liveRules.bossPhaseLethalRadius, hitPct: content.combat.liveRules.bossHitPct, hitPctParty: content.combat.liveRules.bossHitPctParty } : null);
           if (s.data?.echo) this.boss.makeEcho(this, typeof s.data.echo === 'string' ? s.data.echo : undefined);
           if (s.data?.diff === 'hard' || s.data?.diff === 'very_hard') this.boss.makeHard(this, s.data.diff);
           break;
@@ -1862,11 +1862,11 @@ export class World {
       }
     }
     // Bảo hiểm "không ai bị một phát" (đội ≥ 2): một đòn tối đa `maxHitPct` máu tối đa của người bị đánh. n = 1: 1 = tắt.
-    const lrCap = this.creep && this.partyN > 1 ? this.content.combat.liveRules.bossHitPctParty : 0;
+    const lrCap = this.creep && this.partyN > 1 ? (this.boss?.live?.hitPctParty ?? this.content.combat.liveRules.bossHitPctParty) : 0;
     const maxHitPct = lrCap > 0 && this.bossTurn ? lrCap : this.scale.maxHitPct;
     if (maxHitPct < 1) dmg = Math.min(dmg, Math.max(1, Math.round(h.maxHp * maxHitPct)));
     // Trần đòn boss (PD-402, BUG-T-02): bé tay trắng ở cấp vùng chịu ≥ 2 đòn; đồ chuẩn (13–19%/đòn) không chạm trần.
-    if (this.bossTurn && this.content.regionById.get(this.level.regionId ?? '')?.bossHitCap) dmg = Math.min(dmg, Math.max(1, Math.floor(h.maxHp * ((this.creep && this.content.combat.liveRules.bossHitPct) || BOSS_MAX_HIT_PCT))));
+    if (this.bossTurn && this.content.regionById.get(this.level.regionId ?? '')?.bossHitCap) dmg = Math.min(dmg, Math.max(1, Math.floor(h.maxHp * ((this.creep && (this.boss?.live?.hitPct || this.content.combat.liveRules.bossHitPct)) || BOSS_MAX_HIT_PCT))));
     h.hp = Math.max(this.godMode ? 1 : 0, h.hp - dmg);
     h.lastCombatAt = now;
     this.emit({ type: 'heroHurt', damage: dmg, x: h.pos.x, y: h.pos.y, seat: h.seat });
