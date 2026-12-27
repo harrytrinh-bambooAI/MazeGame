@@ -504,7 +504,7 @@ export class TouchControls {
     const side = this.opts.lefty ? -1 : 1; // 1: cụm đánh bên phải
     const jx = side > 0 ? W - sa.r - J / 2 : sa.l + J / 2;
     const jy = H - sa.b - J / 2;
-    const r = J / 2 + tb / 2 + gap;
+    const r = J / 2 + tb / 2 + gap + 6; // +6: K/L/␣ cách nhau ≥ 6 px (trước 2–3 px)
     // Góc tính từ chiều sang phải, ngược chiều kim đồng hồ (180° = bên trái J); tay trái thì lật ngang.
     const at = (deg: number) => ({ x: jx + side * r * Math.cos((deg * Math.PI) / 180), y: jy - r * Math.sin((deg * Math.PI) / 180) });
     this.root.style.setProperty('--tb', `${tb}px`);
