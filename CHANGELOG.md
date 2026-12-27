@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Sửa lỗi giao diện nặng trên iPhone 14 Pro Max ngang (Brian, K-251227-149): khung chi tiết đồ gọn, thấy đủ chỉ số, 4 nút đều; Sách chiêu hết chữ khoá tràn ô; số vàng không đè chìa, nhãn CẤP nằm dưới vòng; nút chiêu cảm ứng cách xa nhau hơn; thông báo ở màn thắng không che nút; thẻ hướng dẫn không chạy chữ vào nút ✖; thẻ người chơi có vòng chọn bao cả thẻ; nút 🔄 không đè nút ◀ trong Nhiệm vụ phụ / độ khó
+
 ## [0.7.2] · 2026-12-27
 
 - Chơi trên máy tính có đủ nút như điện thoại ngang: đánh, 3 chiêu, E, bình máu, Balo, Tạm dừng, Gợi ý hiện trên màn, bấm chuột được, ghi phím (J K L ␣ E H Esc Tab G); cắm tay cầm thì ghi nút theo loại: PS ✕○□△ L1 R1 L2 R2, Xbox A B X Y LB RB LT RT, chưa rõ ghi cả hai (IN-51)
