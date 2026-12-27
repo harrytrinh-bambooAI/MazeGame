@@ -86,6 +86,8 @@ export class HudScene extends Phaser.Scene {
   private expText!: Phaser.GameObjects.Text;
   private modeText: Phaser.GameObjects.Text | null = null;
   private powerKey = '';
+  private powerVal = -1;
+  private powerTween?: Phaser.Tweens.Tween;
   private modeBase = '';
   private modeBudget = 0;
   private goldText!: Phaser.GameObjects.Text;
@@ -361,6 +363,10 @@ export class HudScene extends Phaser.Scene {
     const modeLabel = stage
       ? `📜 ${stage.no ? `${stage.no}/${stage.total} · ` : ''}${stage.title}`
       : lid === 'village' ? '' : rk === 'quick' ? '⚡ Nhanh' : rk ? '🏁 Thử thách' : '🌀 Mê cung tự do';
+    this.modeText = null; // HUD dựng lại (đổi cỡ / làng sau ván tự do) → bỏ tham chiếu dấu chế độ cũ
+    this.powerVal = -1;
+    this.powerTween = undefined;
+    this.powerKey = ''; // chữ chiến lực mới trống sau dựng lại → buộc đặt lại số (lỗi chip ⚡ trống)
     if (modeLabel) {
       this.modeBudget = this.objW - 20; // dưới tiêu đề khung Mục tiêu (giữa trên là nút cảm ứng Dừng/Balo/Gợi ý)
       this.modeBase = modeLabel;
@@ -1165,7 +1171,24 @@ export class HudScene extends Phaser.Scene {
       const key = `${c.level}|${JSON.stringify(c.equipment)}|${c.exp}`;
       if (this.powerKey !== key) {
         this.powerKey = key;
-        this.powerText.setText(`⚡ ${characterPower(this.app.content, { ...c, classKit: CLASS_KIT_LIVE }, this.app.service.view(c.id)!.items).toLocaleString('vi-VN')}`);
+        const to = characterPower(this.app.content, { ...c, classKit: CLASS_KIT_LIVE }, this.app.service.view(c.id)!.items);
+        const from = this.powerVal;
+        this.powerVal = to;
+        const show = (n: number) => this.powerText.setText(`⚡ ${Math.round(n).toLocaleString('vi-VN')}`);
+        this.powerTween?.remove();
+        this.powerTween = undefined;
+        if (from < 0 || from === to || this.app.store.get().settings.reduceMotion) {
+          show(to); // lần đầu / không đổi / giảm chuyển động: nhảy thẳng số mới
+          this.powerText.setColor('#FFD23F');
+        } else {
+          // Số đếm từ cũ → mới: xanh khi tăng, đỏ khi giảm, xong về vàng (chỉ đổi màu lúc đang đếm).
+          this.powerText.setColor(to > from ? '#3DDC84' : '#FF5A5A');
+          this.powerTween = this.tweens.addCounter({
+            from, to, duration: 700, ease: 'Sine.easeOut',
+            onUpdate: (t) => show(t.getValue() ?? to),
+            onComplete: () => { show(to); this.powerText.setColor('#FFD23F'); this.powerTween = undefined; },
+          });
+        }
       }
     }
     this.hpText.setText(h.gearShield > 0 ? `${Math.ceil(h.hp)} / ${h.maxHp} (+${Math.ceil(h.gearShield)})` : `${Math.ceil(h.hp)} / ${h.maxHp}`);

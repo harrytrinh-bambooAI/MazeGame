@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tên quái hiện ngay phía trên nhãn Lv và thanh máu khi đi trong mê cung; ô ⚡ chiến lực không còn trống sau khi màn hình dựng lại, số đếm nhảy (xanh khi tăng, đỏ khi giảm) khi đổi đồ hoặc lên cấp; làng không còn hiện nhầm "🌀 Mê cung tự do" (K-251227-185).
 
 ## [0.7.7] · 2026-12-27
 - Khối góc trái trên của màn chơi gọn và cân đối hơn, giống nhau ở làng và trong mê cung: chân dung, nhãn cấp Lv gối mép vòng, ô ⚡ chiến lực riêng dưới cột trái, thẳng hàng với vàng và lá (K-251227-178).
