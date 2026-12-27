@@ -40,6 +40,8 @@ export class Hero {
   castSkill: SkillDef | null = null;
   castAt = 0;
   castDone = false;
+  /** Cờ castRefund: mana đã trừ + hồi chiêu cũ của lần tung đang chờ thả; bị ngắt trước khi thả thì trả lại. */
+  castUndo: { key: SkillDef['key']; mana: number; cd: number } | null = null;
   /** Khiên Sao đang bật tới thời điểm này. */
   starShieldUntil = 0;
   starShieldArcDeg = 170;

@@ -191,6 +191,8 @@ export interface WorldOptions {
   heroKit?: KitCombat | null;
   /** CREEP-X3 (IN-50): quái cơ bản mạnh hơn theo `combat.creepLiveScale`. Mặc định TẮT → bot / golden / cân bằng không đổi một bit. */
   creepLive?: boolean;
+  /** B-K-251227-200-1: chiêu bị đòn ngắt trước khi thả thì hoàn mana + hồi chiêu. Mặc định TẮT → golden không đổi. */
+  castRefund?: boolean;
 }
 
 /** Quái tự hồi: ngưỡng còn sống (≤ 20 % số ban đầu), nhịp (ms), cách mọi bé (ô), trần mỗi lượt, tỉ lệ thưởng. Nhịp và trần tổng theo `partyScale` (foeRespawnRateMul/TotalMax). */
@@ -307,6 +309,7 @@ export class World {
     this.rng = new Rng(opts.seed);
     this.foeRespawn = !!opts.foeRespawn;
     this.classKit = !!opts.classKit;
+    this.castRefund = !!opts.castRefund;
     const creepCfg = opts.creepLive ? content.combat.creepLiveScale : null;
     const heroSpawn = level.spawns.find((s) => s.kind === 'hero')!;
     const seats: readonly PartySeat[] = opts.party?.length
@@ -876,6 +879,7 @@ export class World {
     }
     if (h.state === 'cast' && h.castSkill && !h.castDone && now - h.castAt >= h.castSkill.castMs) {
       h.castDone = true;
+      h.castUndo = null;
       getSkill(h.castSkill.behavior).release(this, h.castSkill, h);
       this.bonusSpell(h);
     }
@@ -924,9 +928,15 @@ export class World {
     const skill = h.skills[key];
     const now = this.time;
     if (!skill) return this.emit({ type: 'skillFail', key, reason: 'locked', seat: h.seat });
+    // Cờ classKit: chiêu mốc chỉ tung được khi đang cầm đúng vũ khí của bộ chiêu (bộ riêng: `weapon`; bộ gốc: vũ khí khởi đầu của nghề).
+    if (this.classKit && 'line' in skill) {
+      const own = (skill as { weapon?: string }).weapon ?? this.content.classes.get(skill.classId)?.starterWeapon;
+      if (own && own !== h.weapon) return this.emit({ type: 'skillFail', key, reason: 'locked', seat: h.seat });
+    }
     if (now < (h.cooldownUntil[key] ?? 0)) return this.emit({ type: 'skillFail', key, reason: 'cooldown', seat: h.seat });
     const cost = h.skillCost(skill);
     if (h.mana < cost) return this.emit({ type: 'skillFail', key, reason: 'mana', seat: h.seat });
+    if (this.castRefund) h.castUndo = { key, mana: cost, cd: h.cooldownUntil[key] ?? 0 };
     h.mana -= cost;
     h.cooldownUntil[key] = now + h.skillCooldown(skill);
     if (input.mx || input.my) h.setFacing(input.mx, input.my);
@@ -1325,6 +1335,7 @@ export class World {
   /** Cờ nghề mới (WorldOptions.classKit). */
   readonly classKit: boolean;
   /** Hệ số quái cơ bản CREEP-X3 (null = tắt). */
+  private readonly castRefund: boolean;
   readonly creep: CreepScale | null;
   private readonly respawnSlots: Spawn[] = [];
   private readonly respawnCount = new Map<string, number>();
@@ -1899,6 +1910,11 @@ export class World {
     h.hp = Math.max(this.godMode ? 1 : 0, h.hp - dmg);
     h.lastCombatAt = now;
     this.emit({ type: 'heroHurt', damage: dmg, x: h.pos.x, y: h.pos.y, seat: h.seat });
+    if (h.castUndo && h.state === 'cast' && !h.castDone) {
+      h.mana = Math.min(h.maxMana, h.mana + h.castUndo.mana);
+      h.cooldownUntil[h.castUndo.key] = h.castUndo.cd;
+    }
+    h.castUndo = null;
     // Chịu đòn thật → bật khiên định kỳ (nếu đã hồi), giữ combat.gear.shieldMs.
     if (h.hp > 0 && h.gearShieldPct > 0 && now >= h.gearShieldReadyAt) {
       h.gearShield = Math.max(1, Math.round(h.maxHp * h.gearShieldPct));

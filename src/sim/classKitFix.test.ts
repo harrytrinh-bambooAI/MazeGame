@@ -15,6 +15,7 @@ const kit = (cls: ClassId, id: string) => ({ ...kitSkillsOf(content, cls).find((
 function mk(cls: ClassId, level = 50) {
   const stats = characterStats(content, { classId: cls, level, equipment: {}, flags: {}, classKit: true }, new Map());
   const w = new World(parseAsciiLevel('t', 'forest', 1, ROWS), content, { seed: 'fix', heroStats: { ...stats, mana: 9999 }, classKit: true, heroKit: kitCombat(content, cls, level) });
+  w.hero.weapon = content.classes.get(cls)!.starterWeapon as typeof w.hero.weapon; // chiêu mốc chỉ tung với đúng vũ khí của bộ
   w.hero.mana = 9999;
   w.step(NO);
   w.drainEvents();
@@ -104,6 +105,7 @@ describe('R6 + R7: Lao Kim trúng boss; sự kiện trúng đòn có cờ chí m
     const a = bossArena('mist_swamp', 30)!;
     const stats = characterStats(content, { classId: 'guardian', level: 50, equipment: {}, flags: {}, classKit: true }, new Map());
     const w = new World(a.level, content, { seed: 'r6', heroStats: { ...stats, hp: 99999, mana: 9999 }, classKit: true, heroKit: kitCombat(content, 'guardian', 50) });
+    w.hero.weapon = content.classes.get('guardian')!.starterWeapon as typeof w.hero.weapon; // chiêu mốc chỉ tung với đúng vũ khí của bộ
     const b = w.boss!;
     b.set('idle', 0);
     w.hero.pos = { x: b.pos.x - 2 * 64, y: b.pos.y };

@@ -203,7 +203,7 @@
   {
    "id": "kit_guardian_tho_20",
    "classId": "guardian",
-   "name": "Nện Đất",
+   "name": "Dậm Đất",
    "line": "tho",
    "level": 20,
    "kitOnly": false,
@@ -219,7 +219,7 @@
     "damageMul": 2.4,
     "fx": "kit_guardian_tho_20"
    },
-   "desc": "Nện đất tại chỗ, quái xung quanh bị choáng.",
+   "desc": "Dậm đất tại chỗ, quái xung quanh bị choáng.",
    "descShort": "Nện, quái choáng.",
    "from": "thunder_step_2_v"
   },
@@ -315,7 +315,7 @@
   {
    "id": "kit_guardian_kim_50",
    "classId": "guardian",
-   "name": "Hộ Thần Ánh Sáng",
+   "name": "Hộ Thần Sáng",
    "line": "kim",
    "level": 50,
    "kitOnly": false,
@@ -359,7 +359,7 @@
     "fx": "kit_guardian_tho_50",
     "shieldFx": "kit_guardian_tho_50_shield"
    },
-   "desc": "Núi đá che chở rồi nện mạnh quanh mình.",
+   "desc": "Núi đá che chở rồi dậm mạnh quanh mình.",
    "descShort": "Núi che chở.",
    "note": "Đề xuất: -50% sát thương nhận 5 s; sim chưa có nên dùng khiên 360° 3 s + nện (hành vi ghép shield_slam)."
   },
@@ -1164,7 +1164,7 @@
   {
    "id": "kit_guardian_tho_40_hammer",
    "classId": "guardian",
-   "name": "Địa Chấn",
+   "name": "Búa Địa Chấn",
    "line": "tho",
    "level": 40,
    "kitOnly": true,
@@ -1242,7 +1242,7 @@
   {
    "id": "kit_mage_lua_10_scepter",
    "classId": "mage",
-   "name": "Cầu Lửa Khổng Lồ",
+   "name": "Cầu Lửa Lớn",
    "line": "lua",
    "level": 10,
    "kitOnly": false,
@@ -1564,7 +1564,7 @@
   {
    "id": "kit_mage_lua_50_scepter",
    "classId": "mage",
-   "name": "Núi Lửa Khổng Lồ",
+   "name": "Núi Lửa Lớn",
    "line": "lua",
    "level": 50,
    "kitOnly": true,
@@ -1617,7 +1617,7 @@
   {
    "id": "kit_mage_set_50_scepter",
    "classId": "mage",
-   "name": "Thiên Lôi Khổng Lồ",
+   "name": "Thiên Lôi Lớn",
    "line": "set",
    "level": 50,
    "kitOnly": true,
@@ -2302,7 +2302,7 @@
   {
    "id": "kit_ranger_thucvat_30_beam_cannon",
    "classId": "ranger",
-   "name": "Dây Trói Năng Lượng",
+   "name": "Trói Năng Lượng",
    "line": "thucvat",
    "level": 30,
    "kitOnly": false,

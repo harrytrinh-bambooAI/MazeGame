@@ -16,6 +16,7 @@ const NO = { ...NO_INPUT };
 function mk(seed: string, cls: ClassId, level: number, classKit: boolean) {
   const stats = characterStats(content, { classId: cls, level, equipment: {}, flags: {}, classKit }, new Map());
   const w = new World(parseAsciiLevel('t', 'forest', 1, ROWS), content, { seed, heroStats: { ...stats, mana: 9999 }, classKit, heroKit: kitCombat(content, cls, level) });
+  w.hero.weapon = content.classes.get(cls)!.starterWeapon as typeof w.hero.weapon; // chiêu mốc chỉ tung với đúng vũ khí của bộ
   w.hero.mana = 9999;
   w.step(NO);
   w.drainEvents();

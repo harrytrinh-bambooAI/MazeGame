@@ -55,11 +55,11 @@ Lô 1 = 4 chiêu chỉ có vòng màu (VT) + 15 chiêu mượn khác hệ / khá
 | 5 | Khiên Sao | `kit_guardian_kim_10` | Kim | lục giác `fx_magic.star_shield` | `kit_guardian_kim_10` | khiên trước mặt | `ActorView.updateShield`: key theo chiêu đang bật (hiện cứng `fx_magic.star_shield`) |
 | 6 | Khiên Sao · trả đòn | `kit_guardian_kim_10` | Kim | đạn `arrow_pierce` của Bơ | `kit_guardian_kim_10_counter` | đạn | `params.counterFx` → id clip này; tra đạn thêm atlas `fx_skills` (FxView đang tìm trong `['fx_ranged','fx_magic']`) |
 | 7 | Giáp Đá | `kit_guardian_tho_10` | Thổ | lục giác `star_shield` | `kit_guardian_tho_10` | khiên 360° | `ActorView.updateShield` (tách key theo chiêu; vị trí = tâm bé, không cộng hướng nhìn) |
-| 8 | Nện Đất | `kit_guardian_tho_20` | Thổ | búa sấm `thunder_step_2_v` | `kit_guardian_tho_20` | sóng | `FxView.skillZone` nhánh `slam`: chọn clip theo chiêu (params slam cần key riêng) |
+| 8 | Dậm Đất | `kit_guardian_tho_20` | Thổ | búa sấm `thunder_step_2_v` | `kit_guardian_tho_20` | sóng | `FxView.skillZone` nhánh `slam`: chọn clip theo chiêu (params slam cần key riêng) |
 | 9 | Tường Đá | `kit_guardian_tho_30` | Thổ | trụ khiên vàng `star_shield_1_v` | `kit_guardian_tho_30` | trụ tường | `FxView.skillBarrier`: thêm fx `rock` (`Barrier['fx']` ở sim/world.ts:121), pitch ~40 như băng |
 | 10 | Chém Kim | `kit_guardian_kim_40` | Kim | búa sấm + sóng vàng | `kit_guardian_kim_40` | sóng | như #8 |
 | 11 | Động Đất | `kit_guardian_tho_40` | Thổ | búa sấm (r 256) | `kit_guardian_tho_40` | sóng | như #8 |
-| 12 | Hộ Thần Ánh Sáng | `kit_guardian_kim_50` | Kim | lục giác `star_shield` + tia xanh | `kit_guardian_kim_50` | khiên 360° | như #7 |
+| 12 | Hộ Thần Sáng | `kit_guardian_kim_50` | Kim | lục giác `star_shield` + tia xanh | `kit_guardian_kim_50` | khiên 360° | như #7 |
 | 13 | Núi Chắn · khiên | `kit_guardian_tho_50` | Thổ | lục giác `star_shield` | `kit_guardian_tho_50_shield` | khiên 360° | như #7 (`shield_slam` phát shieldOn) |
 | 14 | Núi Chắn · sóng | `kit_guardian_tho_50` | Thổ | búa sấm `thunder_step_2_v` | `kit_guardian_tho_50` | sóng | như #8 (`shield_slam` phát zoneOn) |
 | 15 | Tia Băng | `kit_mage_bang_10` | Băng | đạn súng `gun_bolt` của Bơ | `kit_mage_bang_10` | đạn | `params.fx` → id clip; tra đạn thêm atlas `fx_skills` |
@@ -164,11 +164,11 @@ Nối cho Dev (ít sửa nhất, như §4): (1) chiêu đạn: đổi `params.fx
 | 5 | Búa | `kit_guardian_kim_30_hammer` | Búa Neo | anchor_shield | (không có fx) | `kit_guardian_kim_30_hammer` (6, giữ cuối) | búa thép khổng lồ cắm ngược xuống đất làm cọc, nứt cyan. | `skillBarrier` theo id chiêu, chân (64,112), `durationMs` 3200 |
 | 6 | Búa | `kit_guardian_tho_30_hammer` | Tường Búa Đá | ice_wall | `rock` | `kit_guardian_tho_30_hammer` (6, giữ cuối) | khối đá vuông to bị búa nện, dấu búa mặt trên, sao choáng ngắn. | `skillBarrier`: `params.fx` `rock` → id chiêu, `durationMs` 5200 |
 | 7 | Búa | `kit_guardian_kim_40_hammer` | Búa Kim Bổ | slam | `kit_guardian_kim_40` | `kit_guardian_kim_40_hammer` (8) | búa thép bổ từ trên, 2 vòng chấn bạc + vàng, mảnh thép văng, sao choáng. | như #4, `radius` 232 |
-| 8 | Búa | `kit_guardian_tho_40_hammer` | Địa Chấn | slam | `kit_guardian_tho_40` | `kit_guardian_tho_40_hammer` (8) | đất vỡ mảng nghiêng, 3 vòng gợn, tảng đá trồi mép, 4 sao choáng. | như #4, `radius` 304 |
+| 8 | Búa | `kit_guardian_tho_40_hammer` | Búa Địa Chấn | slam | `kit_guardian_tho_40` | `kit_guardian_tho_40_hammer` (8) | đất vỡ mảng nghiêng, 3 vòng gợn, tảng đá trồi mép, 4 sao choáng. | như #4, `radius` 304 |
 | 9 | Búa | `kit_guardian_kim_50_hammer` | Búa Hộ Thần | shield 360° | `kit_guardian_kim_50` | `kit_guardian_kim_50_hammer` (6, lặp) | vòm lưới thép vàng-bạc, 4 đầu búa quay trên vành, hạt sáng bay lên. | như #1 |
 | 10 | Búa | `kit_guardian_tho_50_hammer` | Núi Đổ · sóng | shield_slam | `kit_guardian_tho_50` | `kit_guardian_tho_50_hammer` (8) | 3 đỉnh núi đá rơi, vỡ vòng đá + vòng chấn dày, sao choáng. | sóng (zoneOn): `params.fx` → id chiêu, `radius` 304 |
 | 10b | Búa | `kit_guardian_tho_50_hammer` | Núi Đổ · khiên | shield_slam | `kit_guardian_tho_50_shield` | `kit_guardian_tho_50_hammer_shield` (6, lặp) | vương miện 6 mỏm đá quanh thân (mỏm trước thấp). | khiên (shieldOn): `params.shieldFx` → clip này |
-| 11 | Gậy | `kit_mage_lua_10_scepter` | Cầu Lửa Khổng Lồ | power_shot | `fire_bolt` | `kit_mage_lua_10_scepter` (4, lặp) + `_hit` (7) | cầu lửa r20, vương miện lửa sau, vòng phép quay; nổ lửa lớn 2 vòng. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit`, phóng theo `aoeRadius` 192 |
+| 11 | Gậy | `kit_mage_lua_10_scepter` | Cầu Lửa Lớn | power_shot | `fire_bolt` | `kit_mage_lua_10_scepter` (4, lặp) + `_hit` (7) | cầu lửa r20, vương miện lửa sau, vòng phép quay; nổ lửa lớn 2 vòng. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit`, phóng theo `aoeRadius` 192 |
 | 12 | Gậy | `kit_mage_bang_10_scepter` | Tia Băng Nặng | power_shot | `kit_mage_bang_10` | `kit_mage_bang_10_scepter` (4, lặp) + `_hit` (6) | tinh thể băng bát giác to, mảnh băng xoay quanh; băng vỡ mảnh nhọn. | đạn: `params.fx` → id chiêu; trúng `<fx>_hit` |
 | 13 | Gậy | `kit_mage_set_10_scepter` | Tia Sét Lớn | power_shot | `light_orb_big` | `kit_mage_set_10_scepter` (4, lặp) + `_hit` (6) | cầu bão tím to, vương miện sét dài; nổ điện lớn tia ngoằn ngoèo. | như #12 |
 | 14 | Gậy | `kit_mage_lua_20_scepter` | Lửa Nảy Nặng | bounce_shot | `fire_bolt` | `kit_mage_lua_20_scepter` (4, lặp) + `_hit` (5) | cục dung nham vỏ đá nứt, vệt nảy zích-zắc dày; nổ dung nham. | đạn: `params.fx` → id chiêu; mỗi lần nảy phát `_hit` tại quái |
@@ -180,9 +180,9 @@ Nối cho Dev (ít sửa nhất, như §4): (1) chiêu đạn: đổi `params.fx
 | 20 | Gậy | `kit_mage_lua_40_scepter` | Bão Lửa Lớn | rain | `kit_mage_lua_40` | `kit_mage_lua_40_scepter` (8) | cột lửa xoáy khổng lồ mọc trên vòng phép rồi bung vòng lửa. | `skillStrike` mỗi đợt (2), `radius` 150 |
 | 21 | Gậy | `kit_mage_bang_40_scepter` | Sóng Nước Lớn | slow_zone | `ice` | `kit_mage_bang_40_scepter` (7) | 2 vòng sóng to cuộn bọt, vòng phép dưới nước, giọt bắn. | `skillZone` nhánh sóng, `radius` 320 |
 | 22 | Gậy | `kit_mage_set_40_scepter` | Mưa Sét Lớn | rain | `light` | `kit_mage_set_40_scepter` (8) | 2 cầu sét to rơi thẳng có tia nối trời, nổ 2 vòng điện. | `skillStrike` mỗi đợt (2), `radius` 150 |
-| 23 | Gậy | `kit_mage_lua_50_scepter` | Núi Lửa Khổng Lồ | rain | `kit_mage_lua_50` | `kit_mage_lua_50_scepter` (8) | 1 thiên thạch khổng lồ rơi, hố + vòng dung nham tới r54, đá nóng văng. | `skillStrike` (1 đợt), `radius` 320 |
+| 23 | Gậy | `kit_mage_lua_50_scepter` | Núi Lửa Lớn | rain | `kit_mage_lua_50` | `kit_mage_lua_50_scepter` (8) | 1 thiên thạch khổng lồ rơi, hố + vòng dung nham tới r54, đá nóng văng. | `skillStrike` (1 đợt), `radius` 320 |
 | 24 | Gậy | `kit_mage_bang_50_scepter` | Bão Tuyết Lớn | rain | `kit_mage_bang_50` | `kit_mage_bang_50_scepter` (8) | 3 tảng băng to rơi, vỡ 3 nổ băng + bông tuyết xoáy. | `skillStrike` mỗi đợt (3), `radius` 150 |
-| 25 | Gậy | `kit_mage_set_50_scepter` | Thiên Lôi Khổng Lồ | rain | `light` | `kit_mage_set_50_scepter` (8) | cầu sét khổng lồ hạ xuống theo cột sét, nổ vòm điện tới r54. | `skillStrike` (1 đợt), `radius` 320 |
+| 25 | Gậy | `kit_mage_set_50_scepter` | Thiên Lôi Lớn | rain | `light` | `kit_mage_set_50_scepter` (8) | cầu sét khổng lồ hạ xuống theo cột sét, nổ vòm điện tới r54. | `skillStrike` (1 đợt), `radius` 320 |
 
 25 chiêu = 10 Búa (11 clip, 74 khung) + 15 Gậy (20 clip, 126 khung).
 

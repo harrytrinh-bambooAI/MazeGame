@@ -59,8 +59,8 @@ Việc Dev (Designer không sửa `src/`): `kitIconFrame` ưu tiên khung `icons
 | `kit_guardian_kim_10` | Khiên Sao | khiên lục giác thép, sao vàng giữa |
 | `kit_guardian_kim_20` | Lao Kim | mũi giáo thép lao phải + vạch tốc độ cyan |
 | `kit_guardian_kim_30` | Khiên Neo | mỏ neo trước tấm khiên |
-| `kit_guardian_kim_50` | Hộ Thần Ánh Sáng | vòm vàng toả 8 tia quanh khiên nhỏ |
-| `kit_guardian_tho_20` | Nện Đất | nắm đấm giáp đập đất, đá văng |
+| `kit_guardian_kim_50` | Hộ Thần Sáng | vòm vàng toả 8 tia quanh khiên nhỏ |
+| `kit_guardian_tho_20` | Dậm Đất | nắm đấm giáp đập đất, đá văng |
 | `kit_mage_lua_10` | Cầu Lửa | cầu lửa tròn, 3 lưỡi lửa kéo đuôi |
 | `kit_mage_lua_20` | Lửa Nảy | đường nảy zích-zắc 3 cầu lửa |
 | `kit_mage_lua_40` | Bão Lửa | lốc lửa phễu 4 tầng |
@@ -88,10 +88,10 @@ Việc Dev (Designer không sửa `src/`): `kitIconFrame` ưu tiên khung `icons
 | `kit_guardian_kim_30_hammer` | Búa Neo | búa cắm đầu xuống trước tấm chắn ngang rất rộng |
 | `kit_guardian_tho_30_hammer` | Tường Búa Đá | tường đá 2 hàng rộng hết khung, búa đập đỉnh tường |
 | `kit_guardian_kim_40_hammer` | Búa Kim Bổ | búa bổ chéo, vệt trăng khuyết vàng lớn |
-| `kit_guardian_tho_40_hammer` | Địa Chấn | khe nứt chữ Z, búa đập giữa, đá bật + sao choáng |
+| `kit_guardian_tho_40_hammer` | Búa Địa Chấn | khe nứt chữ Z, búa đập giữa, đá bật + sao choáng |
 | `kit_guardian_kim_50_hammer` | Búa Hộ Thần | vòm vàng toả tia, búa giữa, dấu cộng xanh hồi máu |
 | `kit_guardian_tho_50_hammer` | Núi Đổ | núi đá đỉnh tuyết, búa đá đập đỉnh, đá văng |
-| `kit_mage_lua_10_scepter` | Cầu Lửa Khổng Lồ | cầu lửa rất to giữa vòng nổ |
+| `kit_mage_lua_10_scepter` | Cầu Lửa Lớn | cầu lửa rất to giữa vòng nổ |
 | `kit_mage_bang_10_scepter` | Tia Băng Nặng | giáo băng dày phóng chéo, sao choáng |
 | `kit_mage_set_10_scepter` | Tia Sét Lớn | tia sét dày tới cầu điện lớn có vòng tia |
 | `kit_mage_lua_20_scepter` | Lửa Nảy Nặng | 1 cú nảy cung lớn, 2 cầu lửa to |
@@ -103,9 +103,9 @@ Việc Dev (Designer không sửa `src/`): `kitIconFrame` ưu tiên khung `icons
 | `kit_mage_lua_40_scepter` | Bão Lửa Lớn | lốc lửa phễu rất rộng 4 tầng |
 | `kit_mage_bang_40_scepter` | Sóng Nước Lớn | con sóng khổng lồ cuộn bọt hết khung |
 | `kit_mage_set_40_scepter` | Mưa Sét Lớn | mây giông rộng, 4 tia sét đặc |
-| `kit_mage_lua_50_scepter` | Núi Lửa Khổng Lồ | núi lửa rộng đáy, cột dung nham to |
+| `kit_mage_lua_50_scepter` | Núi Lửa Lớn | núi lửa rộng đáy, cột dung nham to |
 | `kit_mage_bang_50_scepter` | Bão Tuyết Lớn | bông tuyết 6 nhánh rất to giữa 2 cung gió |
-| `kit_mage_set_50_scepter` | Thiên Lôi Khổng Lồ | tia sét đặc khổng lồ, nổ sao lớn ở đất |
+| `kit_mage_set_50_scepter` | Thiên Lôi Lớn | tia sét đặc khổng lồ, nổ sao lớn ở đất |
 
 ## Phụ lục · 30 icon riêng cho bộ chiêu Xạ thủ theo vũ khí (Heather, K-251227-162, IN-59)
 Nguồn vẽ `art/src/weapon_skill_icons.mjs` (cùng module K-157), atlas `icons_skills`, tên khung = id chiêu (`classKit.json` khối `weaponSkills`: `<id gốc>_gun` / `_crossbow` / `_beam_cannon`). Sheet soát 96 / 44 px kèm icon gốc 44 px: `Docs/qa/heather-weapon-icons/sheet-ranger.png`.
@@ -128,7 +128,7 @@ Việc Dev: như phụ lục K-157 (`kitIconFrame` ưu tiên khung `icons_skills
 | `kit_ranger_gio_20_beam_cannon` | Pháo Chẻ Ba | 3 tia pháo xoè từ một điểm |
 | `kit_ranger_thucvat_30_gun` | Dây Trói Nhanh | thân giáp, 2 vòng dây, vạch tốc độ |
 | `kit_ranger_thucvat_30_crossbow` | Dây Trói Dài | thân giáp, 4 vòng dây dày |
-| `kit_ranger_thucvat_30_beam_cannon` | Dây Trói Năng Lượng | thân giáp, 3 vòng dây lõi sáng, sao choáng |
+| `kit_ranger_thucvat_30_beam_cannon` | Trói Năng Lượng | thân giáp, 3 vòng dây lõi sáng, sao choáng |
 | `kit_ranger_gio_30_gun` | Lốc Nhỏ | phễu lốc thu nhỏ |
 | `kit_ranger_gio_30_crossbow` | Lốc Xoáy Lớn | phễu lốc to chiếm khung, gió quét 2 bên |
 | `kit_ranger_gio_30_beam_cannon` | Lốc Pháo | phễu lốc vòng cyan, lõi tia sáng dọc |

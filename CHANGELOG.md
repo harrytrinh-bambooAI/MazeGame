@@ -12,6 +12,14 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 🗡️ 55 vũ khí và khiên của bộ có hình riêng theo kiểu từng bộ (tia nắng, vây gió, sao, rêu, pha lê, ống lọc, bánh răng, nhật nguyệt), không còn dùng hình vũ khí chung (Dom K-251227-211).
 - ⚔️ Bộ đồ có cả vũ khí và khiên của bộ (Kiếm/Búa, Súng/Cung/Nỏ/Pháo tia sáng, Gậy/Quyền trượng + Khiên; vũ khí 2 tay tính 2 món bộ), số hiệu ứng bộ mới không bao giờ thấp hơn trước khi cùng màu (mốc 2/4/6 giữ nguyên, thêm mốc 8/10/12 và thưởng màu) (Sven, K-251227-202)
 - ⭐ Bộ đồ tính theo MÀU: bộ chỉ mạnh theo màu thấp nhất trong số món tốt nhất (Xanh ◆, Tím ⬢, Hoàng kim ★, Huyền thoại 👑; mốc 2 món +2/3/4/5%), bảng bộ luôn hiện đủ 6 mốc (chưa đạt thì khoá mờ), dấu màu + biểu tượng ở thẻ đồ, búp bê, thông tin món và so sánh cửa hàng. Thêm ô Áo choàng và Nhẫn thứ 2 (bộ đủ 12 món); vũ khí 2 tay của bộ tính 2 món đúng màu của nó; bản lưu cũ vẫn nạp được, không mất đồ (Sven, K-251227-189)
+
+- ⚔️ Chiêu đang vung mà bị quái đánh trúng (chiêu bị ngắt, mất hiệu ứng) giờ được trả lại mana và hồi chiêu, bé thử tung lại ngay sau khi né (Charlie, B-K-251227-200-1)
+- Thêm bài kiểm tra hiệu ứng riêng của Búa K, Súng L, Nỏ Space ở phím, tay cầm, cảm ứng; tìm ra chiêu mất hiệu ứng vì quái đánh trúng lúc đang vung (Brian, B-K-251227-200-1).
+- ✏️ Đổi tên 7 chiêu cho hợp vũ khí và ngắn gọn: Nện Đất → Dậm Đất, Địa Chấn (Búa) → Búa Địa Chấn, Hộ Thần Ánh Sáng → Hộ Thần Sáng, Cầu/Núi Lửa/Thiên Lôi Khổng Lồ → … Lớn, Dây Trói Năng Lượng → Trói Năng Lượng (Brian, K-251227-215)
+- 🎒 Mặc vũ khí khác khi đang trong ván (mở Balo → Mặc vào): nhân vật cầm vũ khí mới và ô chiêu đổi theo ngay, có máy kiểm tự động Búa ↔ Kiếm (Charlie, K-251227-199, BUG-K184-01)
+- 🖼️ Kho chiêu: ô danh sách của chiêu đang dùng dạng 2 giờ hiện icon dạng 2 có huy hiệu số 2, giống ô chọn 1-2-3 (Charlie, K-251227-199)
+- 🔒 Cầm vũ khí nào chỉ tung được chiêu của vũ khí đó: lệnh tung chặn chiêu Búa khi đang cầm Kiếm (và ngược lại), cả bàn phím, cảm ứng và tay cầm (Charlie, K-251227-199)
+- 📋 Bảng chiêu theo vũ khí (Hộ vệ Kiếm/Búa, Pháp sư Gậy 1 tay/Gậy 2 tay, Xạ thủ Cung/Súng/Nỏ/Pháo): mỗi vũ khí đủ mọi hệ × 5 chiêu mở ở cấp 10/20/30/40/50, không thiếu chiêu nào; có máy kiểm tự động (Charlie, K-251227-199)
 - 🏡 Ở làng không còn hiện nhầm dấu "🌀 Mê cung tự do" còn sót từ ván trước trên khung Mục tiêu.
 - 📖 22 dạng 2 cho chiêu theo vũ khí (Búa 4, Gậy 2 tay 6, Súng 4, Nỏ 4, Pháo 4, mốc cấp 10 và 20): mở bằng sách biến thể như bộ chiêu gốc, đổi dạng ở làng ngay trong Balo → Sách (Charlie, K-251227-183)
 - 🦸 Tung chiêu có động tác riêng cho 5 vũ khí (trước đây mượn đòn đánh thường): Sữa cầm Búa dồn lực giơ búa cao rồi vung tròn quanh người; Kem cầm Gậy 2 tay giơ hai tay vẽ vòng phép trên đầu; Bơ cầm Súng / Nỏ / Pháo đứng tấn ngắm, nạp vòng sáng rồi giật lùi mạnh khi bắn. Đủ 4 hướng, cả nhân vật nam và nữ (Dom, K-251227-180)
