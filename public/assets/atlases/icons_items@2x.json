@@ -2,8 +2,8 @@
  "frames": {
   "armor": {
    "frame": {
-    "x": 2,
-    "y": 1011,
+    "x": 794,
+    "y": 1136,
     "w": 126,
     "h": 104
    },
@@ -22,8 +22,8 @@
   },
   "beam_cannon": {
    "frame": {
-    "x": 245,
-    "y": 1119,
+    "x": 721,
+    "y": 1245,
     "w": 124,
     "h": 83
    },
@@ -42,8 +42,8 @@
   },
   "belt": {
    "frame": {
-    "x": 373,
-    "y": 1119,
+    "x": 849,
+    "y": 1245,
     "w": 120,
     "h": 76
    },
@@ -62,8 +62,8 @@
   },
   "book_page": {
    "frame": {
-    "x": 688,
-    "y": 647,
+    "x": 440,
+    "y": 775,
     "w": 92,
     "h": 120
    },
@@ -82,7 +82,7 @@
   },
   "boots": {
    "frame": {
-    "x": 2,
+    "x": 379,
     "y": 134,
     "w": 114,
     "h": 127
@@ -102,7 +102,7 @@
   },
   "bow": {
    "frame": {
-    "x": 454,
+    "x": 831,
     "y": 134,
     "w": 121,
     "h": 126
@@ -122,8 +122,8 @@
   },
   "bubble_shield": {
    "frame": {
-    "x": 201,
-    "y": 522,
+    "x": 440,
+    "y": 650,
     "w": 120,
     "h": 120
    },
@@ -142,7 +142,7 @@
   },
   "cart_tag": {
    "frame": {
-    "x": 2,
+    "x": 1244,
     "y": 395,
     "w": 112,
     "h": 123
@@ -162,8 +162,8 @@
   },
   "compass": {
    "frame": {
-    "x": 320,
-    "y": 265,
+    "x": 262,
+    "y": 395,
     "w": 120,
     "h": 124
    },
@@ -182,8 +182,8 @@
   },
   "crossbow": {
    "frame": {
-    "x": 522,
-    "y": 1011,
+    "x": 1314,
+    "y": 1136,
     "w": 122,
     "h": 104
    },
@@ -202,7 +202,7 @@
   },
   "deco_lamp_nest": {
    "frame": {
-    "x": 354,
+    "x": 731,
     "y": 134,
     "w": 96,
     "h": 127
@@ -222,8 +222,8 @@
   },
   "deco_loi_ve": {
    "frame": {
-    "x": 456,
-    "y": 771,
+    "x": 2,
+    "y": 899,
     "w": 94,
     "h": 117
    },
@@ -242,8 +242,8 @@
   },
   "deco_mailbox": {
    "frame": {
-    "x": 648,
-    "y": 1011,
+    "x": 1440,
+    "y": 1136,
     "w": 102,
     "h": 104
    },
@@ -262,8 +262,8 @@
   },
   "firefly_compass": {
    "frame": {
-    "x": 554,
-    "y": 771,
+    "x": 472,
+    "y": 899,
     "w": 112,
     "h": 116
    },
@@ -282,8 +282,8 @@
   },
   "gloves": {
    "frame": {
-    "x": 754,
-    "y": 1011,
+    "x": 2,
+    "y": 1245,
     "w": 115,
     "h": 103
    },
@@ -302,8 +302,8 @@
   },
   "gun": {
    "frame": {
-    "x": 121,
-    "y": 1119,
+    "x": 597,
+    "y": 1245,
     "w": 120,
     "h": 88
    },
@@ -322,8 +322,8 @@
   },
   "hammer": {
    "frame": {
-    "x": 2,
-    "y": 522,
+    "x": 1348,
+    "y": 523,
     "w": 109,
     "h": 121
    },
@@ -342,8 +342,8 @@
   },
   "helmet": {
    "frame": {
-    "x": 1024,
-    "y": 771,
+    "x": 1184,
+    "y": 899,
     "w": 100,
     "h": 115
    },
@@ -362,8 +362,8 @@
   },
   "lantern": {
    "frame": {
-    "x": 121,
-    "y": 893,
+    "x": 398,
+    "y": 1020,
     "w": 124,
     "h": 112
    },
@@ -382,8 +382,8 @@
   },
   "mat_crystal_mine_badge": {
    "frame": {
-    "x": 529,
-    "y": 395,
+    "x": 576,
+    "y": 523,
     "w": 102,
     "h": 122
    },
@@ -402,8 +402,8 @@
   },
   "mat_crystal_mine_core": {
    "frame": {
-    "x": 325,
-    "y": 522,
+    "x": 564,
+    "y": 650,
     "w": 120,
     "h": 120
    },
@@ -422,7 +422,7 @@
   },
   "mat_crystal_mine_shard": {
    "frame": {
-    "x": 93,
+    "x": 1417,
     "y": 265,
     "w": 112,
     "h": 125
@@ -442,8 +442,8 @@
   },
   "mat_forest_badge": {
    "frame": {
-    "x": 635,
-    "y": 395,
+    "x": 682,
+    "y": 523,
     "w": 102,
     "h": 122
    },
@@ -462,8 +462,8 @@
   },
   "mat_forest_core": {
    "frame": {
-    "x": 449,
-    "y": 522,
+    "x": 688,
+    "y": 650,
     "w": 120,
     "h": 120
    },
@@ -482,8 +482,8 @@
   },
   "mat_forest_shard": {
    "frame": {
-    "x": 1031,
-    "y": 647,
+    "x": 909,
+    "y": 775,
     "w": 112,
     "h": 118
    },
@@ -502,8 +502,8 @@
   },
   "mat_gear_citadel_badge": {
    "frame": {
-    "x": 741,
-    "y": 395,
+    "x": 788,
+    "y": 523,
     "w": 102,
     "h": 122
    },
@@ -522,8 +522,8 @@
   },
   "mat_gear_citadel_core": {
    "frame": {
-    "x": 573,
-    "y": 522,
+    "x": 812,
+    "y": 650,
     "w": 120,
     "h": 120
    },
@@ -542,8 +542,8 @@
   },
   "mat_gear_citadel_shard": {
    "frame": {
-    "x": 2,
-    "y": 771,
+    "x": 1025,
+    "y": 775,
     "w": 112,
     "h": 118
    },
@@ -562,8 +562,8 @@
   },
   "mat_mist_swamp_badge": {
    "frame": {
-    "x": 847,
-    "y": 395,
+    "x": 894,
+    "y": 523,
     "w": 102,
     "h": 122
    },
@@ -582,8 +582,8 @@
   },
   "mat_mist_swamp_core": {
    "frame": {
-    "x": 697,
-    "y": 522,
+    "x": 936,
+    "y": 650,
     "w": 120,
     "h": 120
    },
@@ -602,8 +602,8 @@
   },
   "mat_mist_swamp_shard": {
    "frame": {
-    "x": 908,
-    "y": 647,
+    "x": 786,
+    "y": 775,
     "w": 119,
     "h": 118
    },
@@ -622,8 +622,8 @@
   },
   "mat_sun_moon_castle_badge": {
    "frame": {
-    "x": 953,
-    "y": 395,
+    "x": 1000,
+    "y": 523,
     "w": 102,
     "h": 122
    },
@@ -642,8 +642,8 @@
   },
   "mat_sun_moon_castle_core": {
    "frame": {
-    "x": 821,
-    "y": 522,
+    "x": 1060,
+    "y": 650,
     "w": 120,
     "h": 120
    },
@@ -662,8 +662,8 @@
   },
   "mat_sun_moon_castle_shard": {
    "frame": {
-    "x": 118,
-    "y": 771,
+    "x": 1141,
+    "y": 775,
     "w": 112,
     "h": 118
    },
@@ -682,7 +682,7 @@
   },
   "necklace": {
    "frame": {
-    "x": 579,
+    "x": 1067,
     "y": 134,
     "w": 100,
     "h": 126
@@ -702,8 +702,8 @@
   },
   "outfit_festival": {
    "frame": {
-    "x": 837,
-    "y": 893,
+    "x": 1114,
+    "y": 1020,
     "w": 126,
     "h": 111
    },
@@ -722,8 +722,8 @@
   },
   "pants": {
    "frame": {
-    "x": 1128,
-    "y": 771,
+    "x": 1288,
+    "y": 899,
     "w": 88,
     "h": 115
    },
@@ -742,8 +742,8 @@
   },
   "potion_hp": {
    "frame": {
-    "x": 472,
-    "y": 647,
+    "x": 224,
+    "y": 775,
     "w": 104,
     "h": 120
    },
@@ -762,8 +762,8 @@
   },
   "potion_mana": {
    "frame": {
-    "x": 580,
-    "y": 647,
+    "x": 332,
+    "y": 775,
     "w": 104,
     "h": 120
    },
@@ -782,8 +782,8 @@
   },
   "recipe_scroll": {
    "frame": {
-    "x": 249,
-    "y": 893,
+    "x": 526,
+    "y": 1020,
     "w": 120,
     "h": 112
    },
@@ -802,8 +802,8 @@
   },
   "ring": {
    "frame": {
-    "x": 115,
-    "y": 522,
+    "x": 228,
+    "y": 650,
     "w": 82,
     "h": 121
    },
@@ -822,8 +822,8 @@
   },
   "rune_heal": {
    "frame": {
-    "x": 945,
-    "y": 522,
+    "x": 1184,
+    "y": 650,
     "w": 120,
     "h": 120
    },
@@ -842,8 +842,8 @@
   },
   "rune_stun": {
    "frame": {
-    "x": 1069,
-    "y": 522,
+    "x": 1308,
+    "y": 650,
     "w": 120,
     "h": 120
    },
@@ -862,8 +862,8 @@
   },
   "rune_thrift": {
    "frame": {
-    "x": 2,
-    "y": 647,
+    "x": 1432,
+    "y": 650,
     "w": 120,
     "h": 120
    },
@@ -882,8 +882,8 @@
   },
   "rune_wide": {
    "frame": {
-    "x": 126,
-    "y": 647,
+    "x": 1556,
+    "y": 650,
     "w": 120,
     "h": 120
    },
@@ -902,7 +902,7 @@
   },
   "scepter": {
    "frame": {
-    "x": 2,
+    "x": 282,
     "y": 265,
     "w": 87,
     "h": 126
@@ -922,8 +922,8 @@
   },
   "set_castle_sunmoon_armor": {
    "frame": {
-    "x": 132,
-    "y": 1011,
+    "x": 924,
+    "y": 1136,
     "w": 126,
     "h": 104
    },
@@ -940,10 +940,30 @@
     "h": 128
    }
   },
+  "set_castle_sunmoon_beam_cannon": {
+   "frame": {
+    "x": 134,
+    "y": 1136,
+    "w": 128,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_castle_sunmoon_belt": {
    "frame": {
-    "x": 869,
-    "y": 1119,
+    "x": 1345,
+    "y": 1245,
     "w": 120,
     "h": 56
    },
@@ -962,8 +982,8 @@
   },
   "set_castle_sunmoon_boots": {
    "frame": {
-    "x": 1073,
-    "y": 2,
+    "x": 258,
+    "y": 134,
     "w": 117,
     "h": 127
    },
@@ -980,10 +1000,50 @@
     "h": 128
    }
   },
+  "set_castle_sunmoon_bow": {
+   "frame": {
+    "x": 130,
+    "y": 2,
+    "w": 121,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 6,
+    "y": 0,
+    "w": 121,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_castle_sunmoon_crossbow": {
+   "frame": {
+    "x": 1106,
+    "y": 523,
+    "w": 122,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 0,
+    "w": 122,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_castle_sunmoon_gloves": {
    "frame": {
-    "x": 873,
-    "y": 1011,
+    "x": 121,
+    "y": 1245,
     "w": 115,
     "h": 103
    },
@@ -1000,10 +1060,50 @@
     "h": 128
    }
   },
+  "set_castle_sunmoon_gun": {
+   "frame": {
+    "x": 1499,
+    "y": 899,
+    "w": 128,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_castle_sunmoon_hammer": {
+   "frame": {
+    "x": 1461,
+    "y": 523,
+    "w": 109,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 109,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_castle_sunmoon_helmet": {
    "frame": {
-    "x": 234,
-    "y": 771,
+    "x": 1370,
+    "y": 775,
     "w": 107,
     "h": 118
    },
@@ -1022,7 +1122,7 @@
   },
   "set_castle_sunmoon_necklace": {
    "frame": {
-    "x": 683,
+    "x": 1171,
     "y": 134,
     "w": 100,
     "h": 126
@@ -1042,7 +1142,7 @@
   },
   "set_castle_sunmoon_pants": {
    "frame": {
-    "x": 118,
+    "x": 1360,
     "y": 395,
     "w": 108,
     "h": 123
@@ -1060,10 +1160,90 @@
     "h": 128
    }
   },
+  "set_castle_sunmoon_scepter": {
+   "frame": {
+    "x": 2,
+    "y": 265,
+    "w": 91,
+    "h": 126
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 27,
+    "y": 0,
+    "w": 91,
+    "h": 126
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_castle_sunmoon_shield": {
+   "frame": {
+    "x": 758,
+    "y": 395,
+    "w": 96,
+    "h": 124
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 4,
+    "w": 96,
+    "h": 124
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_castle_sunmoon_sword": {
+   "frame": {
+    "x": 643,
+    "y": 265,
+    "w": 125,
+    "h": 125
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 0,
+    "w": 125,
+    "h": 125
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_castle_sunmoon_wand": {
+   "frame": {
+    "x": 2,
+    "y": 523,
+    "w": 84,
+    "h": 123
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 0,
+    "w": 84,
+    "h": 123
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_citadel_gear_armor": {
    "frame": {
-    "x": 262,
-    "y": 1011,
+    "x": 1054,
+    "y": 1136,
     "w": 126,
     "h": 104
    },
@@ -1080,10 +1260,30 @@
     "h": 128
    }
   },
+  "set_citadel_gear_beam_cannon": {
+   "frame": {
+    "x": 266,
+    "y": 1136,
+    "w": 128,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_citadel_gear_belt": {
    "frame": {
-    "x": 745,
-    "y": 1119,
+    "x": 1221,
+    "y": 1245,
     "w": 120,
     "h": 64
    },
@@ -1102,7 +1302,7 @@
   },
   "set_citadel_gear_boots": {
    "frame": {
-    "x": 120,
+    "x": 497,
     "y": 134,
     "w": 114,
     "h": 127
@@ -1120,10 +1320,50 @@
     "h": 128
    }
   },
+  "set_citadel_gear_bow": {
+   "frame": {
+    "x": 255,
+    "y": 2,
+    "w": 121,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 6,
+    "y": 0,
+    "w": 121,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_citadel_gear_crossbow": {
+   "frame": {
+    "x": 818,
+    "y": 899,
+    "w": 122,
+    "h": 115
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 0,
+    "w": 122,
+    "h": 115
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_citadel_gear_gloves": {
    "frame": {
-    "x": 992,
-    "y": 1011,
+    "x": 240,
+    "y": 1245,
     "w": 115,
     "h": 103
    },
@@ -1140,10 +1380,50 @@
     "h": 128
    }
   },
+  "set_citadel_gear_gun": {
+   "frame": {
+    "x": 1374,
+    "y": 1020,
+    "w": 128,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 4,
+    "w": 128,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_citadel_gear_hammer": {
+   "frame": {
+    "x": 1592,
+    "y": 775,
+    "w": 98,
+    "h": 117
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 11,
+    "y": 4,
+    "w": 98,
+    "h": 117
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_citadel_gear_helmet": {
    "frame": {
-    "x": 345,
-    "y": 771,
+    "x": 1481,
+    "y": 775,
     "w": 107,
     "h": 118
    },
@@ -1162,7 +1442,7 @@
   },
   "set_citadel_gear_necklace": {
    "frame": {
-    "x": 787,
+    "x": 1275,
     "y": 134,
     "w": 100,
     "h": 126
@@ -1182,7 +1462,7 @@
   },
   "set_citadel_gear_pants": {
    "frame": {
-    "x": 230,
+    "x": 1472,
     "y": 395,
     "w": 108,
     "h": 123
@@ -1200,10 +1480,90 @@
     "h": 128
    }
   },
+  "set_citadel_gear_scepter": {
+   "frame": {
+    "x": 373,
+    "y": 265,
+    "w": 86,
+    "h": 126
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 27,
+    "y": 0,
+    "w": 86,
+    "h": 126
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_citadel_gear_shield": {
+   "frame": {
+    "x": 134,
+    "y": 395,
+    "w": 124,
+    "h": 124
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 2,
+    "w": 124,
+    "h": 124
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_citadel_gear_sword": {
+   "frame": {
+    "x": 772,
+    "y": 265,
+    "w": 125,
+    "h": 125
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 0,
+    "w": 125,
+    "h": 125
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_citadel_gear_wand": {
+   "frame": {
+    "x": 347,
+    "y": 523,
+    "w": 75,
+    "h": 123
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 0,
+    "w": 75,
+    "h": 123
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_dawn_guard": {
    "frame": {
-    "x": 444,
-    "y": 265,
+    "x": 386,
+    "y": 395,
     "w": 120,
     "h": 124
    },
@@ -1220,10 +1580,50 @@
     "h": 128
    }
   },
+  "set_dawn_guard_hammer": {
+   "frame": {
+    "x": 1574,
+    "y": 523,
+    "w": 109,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 109,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_dawn_guard_sword": {
+   "frame": {
+    "x": 901,
+    "y": 265,
+    "w": 125,
+    "h": 125
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 0,
+    "w": 125,
+    "h": 125
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_forest_moss_armor": {
    "frame": {
-    "x": 1097,
-    "y": 893,
+    "x": 1506,
+    "y": 1020,
     "w": 126,
     "h": 106
    },
@@ -1240,10 +1640,30 @@
     "h": 128
    }
   },
+  "set_forest_moss_beam_cannon": {
+   "frame": {
+    "x": 1546,
+    "y": 1136,
+    "w": 128,
+    "h": 103
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 1,
+    "w": 128,
+    "h": 103
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_forest_moss_belt": {
    "frame": {
-    "x": 993,
-    "y": 1119,
+    "x": 1469,
+    "y": 1245,
     "w": 120,
     "h": 56
    },
@@ -1262,7 +1682,7 @@
   },
   "set_forest_moss_boots": {
    "frame": {
-    "x": 726,
+    "x": 1479,
     "y": 2,
     "w": 114,
     "h": 128
@@ -1280,10 +1700,50 @@
     "h": 128
    }
   },
+  "set_forest_moss_bow": {
+   "frame": {
+    "x": 380,
+    "y": 2,
+    "w": 121,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 6,
+    "y": 0,
+    "w": 121,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_forest_moss_crossbow": {
+   "frame": {
+    "x": 100,
+    "y": 899,
+    "w": 122,
+    "h": 116
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 0,
+    "w": 122,
+    "h": 116
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_forest_moss_gloves": {
    "frame": {
-    "x": 1111,
-    "y": 1011,
+    "x": 359,
+    "y": 1245,
     "w": 115,
     "h": 103
    },
@@ -1300,10 +1760,50 @@
     "h": 128
    }
   },
+  "set_forest_moss_gun": {
+   "frame": {
+    "x": 2,
+    "y": 1136,
+    "w": 128,
+    "h": 105
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 7,
+    "w": 128,
+    "h": 105
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_forest_moss_hammer": {
+   "frame": {
+    "x": 2,
+    "y": 650,
+    "w": 109,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 109,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_forest_moss_helmet": {
    "frame": {
-    "x": 784,
-    "y": 771,
+    "x": 944,
+    "y": 899,
     "w": 117,
     "h": 115
    },
@@ -1322,7 +1822,7 @@
   },
   "set_forest_moss_necklace": {
    "frame": {
-    "x": 891,
+    "x": 1379,
     "y": 134,
     "w": 100,
     "h": 126
@@ -1342,7 +1842,7 @@
   },
   "set_forest_moss_pants": {
    "frame": {
-    "x": 342,
+    "x": 1584,
     "y": 395,
     "w": 108,
     "h": 123
@@ -1360,10 +1860,90 @@
     "h": 128
    }
   },
+  "set_forest_moss_scepter": {
+   "frame": {
+    "x": 463,
+    "y": 265,
+    "w": 86,
+    "h": 126
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 27,
+    "y": 0,
+    "w": 86,
+    "h": 126
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_forest_moss_shield": {
+   "frame": {
+    "x": 352,
+    "y": 899,
+    "w": 116,
+    "h": 116
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 6,
+    "y": 8,
+    "w": 116,
+    "h": 116
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_forest_moss_sword": {
+   "frame": {
+    "x": 1030,
+    "y": 265,
+    "w": 125,
+    "h": 125
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 0,
+    "w": 125,
+    "h": 125
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_forest_moss_wand": {
+   "frame": {
+    "x": 263,
+    "y": 523,
+    "w": 80,
+    "h": 123
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 12,
+    "y": 0,
+    "w": 80,
+    "h": 123
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_mine_crystal_armor": {
    "frame": {
-    "x": 967,
-    "y": 893,
+    "x": 1244,
+    "y": 1020,
     "w": 126,
     "h": 111
    },
@@ -1380,10 +1960,30 @@
     "h": 128
    }
   },
+  "set_mine_crystal_beam_cannon": {
+   "frame": {
+    "x": 398,
+    "y": 1136,
+    "w": 128,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_mine_crystal_belt": {
    "frame": {
-    "x": 621,
-    "y": 1119,
+    "x": 1097,
+    "y": 1245,
     "w": 120,
     "h": 67
    },
@@ -1402,7 +2002,7 @@
   },
   "set_mine_crystal_boots": {
    "frame": {
-    "x": 607,
+    "x": 1360,
     "y": 2,
     "w": 115,
     "h": 128
@@ -1420,10 +2020,50 @@
     "h": 128
    }
   },
+  "set_mine_crystal_bow": {
+   "frame": {
+    "x": 505,
+    "y": 2,
+    "w": 121,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 6,
+    "y": 0,
+    "w": 121,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_mine_crystal_crossbow": {
+   "frame": {
+    "x": 536,
+    "y": 775,
+    "w": 122,
+    "h": 118
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 0,
+    "w": 122,
+    "h": 118
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_mine_crystal_gloves": {
    "frame": {
-    "x": 2,
-    "y": 893,
+    "x": 1380,
+    "y": 899,
     "w": 115,
     "h": 114
    },
@@ -1440,9 +2080,49 @@
     "h": 128
    }
   },
+  "set_mine_crystal_gun": {
+   "frame": {
+    "x": 2,
+    "y": 1020,
+    "w": 128,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_mine_crystal_hammer": {
+   "frame": {
+    "x": 1257,
+    "y": 775,
+    "w": 109,
+    "h": 118
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 3,
+    "w": 109,
+    "h": 118
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_mine_crystal_helmet": {
    "frame": {
-    "x": 209,
+    "x": 1533,
     "y": 265,
     "w": 107,
     "h": 125
@@ -1462,7 +2142,7 @@
   },
   "set_mine_crystal_necklace": {
    "frame": {
-    "x": 995,
+    "x": 1483,
     "y": 134,
     "w": 100,
     "h": 126
@@ -1482,8 +2162,8 @@
   },
   "set_mine_crystal_pants": {
    "frame": {
-    "x": 1078,
-    "y": 265,
+    "x": 1120,
+    "y": 395,
     "w": 120,
     "h": 123
    },
@@ -1500,10 +2180,90 @@
     "h": 128
    }
   },
+  "set_mine_crystal_scepter": {
+   "frame": {
+    "x": 553,
+    "y": 265,
+    "w": 86,
+    "h": 126
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 27,
+    "y": 0,
+    "w": 86,
+    "h": 126
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_mine_crystal_shield": {
+   "frame": {
+    "x": 2,
+    "y": 395,
+    "w": 128,
+    "h": 124
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 124
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_mine_crystal_sword": {
+   "frame": {
+    "x": 1159,
+    "y": 265,
+    "w": 125,
+    "h": 125
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 0,
+    "w": 125,
+    "h": 125
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_mine_crystal_wand": {
+   "frame": {
+    "x": 426,
+    "y": 523,
+    "w": 71,
+    "h": 123
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 18,
+    "y": 0,
+    "w": 71,
+    "h": 123
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_star": {
    "frame": {
-    "x": 568,
-    "y": 265,
+    "x": 510,
+    "y": 395,
     "w": 120,
     "h": 124
    },
@@ -1520,10 +2280,70 @@
     "h": 128
    }
   },
+  "set_starlight_scepter": {
+   "frame": {
+    "x": 97,
+    "y": 265,
+    "w": 89,
+    "h": 126
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 27,
+    "y": 0,
+    "w": 89,
+    "h": 126
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_starlight_shield": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 124,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 2,
+    "y": 0,
+    "w": 124,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_starlight_wand": {
+   "frame": {
+    "x": 177,
+    "y": 523,
+    "w": 82,
+    "h": 123
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 13,
+    "y": 0,
+    "w": 82,
+    "h": 123
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_swamp_mist_armor": {
    "frame": {
-    "x": 392,
-    "y": 1011,
+    "x": 1184,
+    "y": 1136,
     "w": 126,
     "h": 104
    },
@@ -1540,10 +2360,30 @@
     "h": 128
    }
   },
+  "set_swamp_mist_beam_cannon": {
+   "frame": {
+    "x": 530,
+    "y": 1136,
+    "w": 128,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_swamp_mist_belt": {
    "frame": {
-    "x": 497,
-    "y": 1119,
+    "x": 973,
+    "y": 1245,
     "w": 120,
     "h": 75
    },
@@ -1562,8 +2402,8 @@
   },
   "set_swamp_mist_boots": {
    "frame": {
-    "x": 942,
-    "y": 2,
+    "x": 2,
+    "y": 134,
     "w": 127,
     "h": 127
    },
@@ -1580,10 +2420,50 @@
     "h": 128
    }
   },
+  "set_swamp_mist_bow": {
+   "frame": {
+    "x": 630,
+    "y": 2,
+    "w": 121,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 6,
+    "y": 0,
+    "w": 121,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_swamp_mist_crossbow": {
+   "frame": {
+    "x": 314,
+    "y": 650,
+    "w": 122,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 0,
+    "w": 122,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_swamp_mist_gloves": {
    "frame": {
-    "x": 2,
-    "y": 1119,
+    "x": 478,
+    "y": 1245,
     "w": 115,
     "h": 103
    },
@@ -1600,10 +2480,50 @@
     "h": 128
    }
   },
+  "set_swamp_mist_gun": {
+   "frame": {
+    "x": 134,
+    "y": 1020,
+    "w": 128,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_swamp_mist_hammer": {
+   "frame": {
+    "x": 115,
+    "y": 650,
+    "w": 109,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 109,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_swamp_mist_helmet": {
    "frame": {
-    "x": 1059,
-    "y": 395,
+    "x": 1232,
+    "y": 523,
     "w": 112,
     "h": 121
    },
@@ -1622,7 +2542,7 @@
   },
   "set_swamp_mist_necklace": {
    "frame": {
-    "x": 1099,
+    "x": 1587,
     "y": 134,
     "w": 100,
     "h": 126
@@ -1642,8 +2562,8 @@
   },
   "set_swamp_mist_pants": {
    "frame": {
-    "x": 816,
-    "y": 265,
+    "x": 858,
+    "y": 395,
     "w": 127,
     "h": 123
    },
@@ -1660,10 +2580,90 @@
     "h": 128
    }
   },
+  "set_swamp_mist_scepter": {
+   "frame": {
+    "x": 190,
+    "y": 265,
+    "w": 88,
+    "h": 126
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 27,
+    "y": 0,
+    "w": 88,
+    "h": 126
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_swamp_mist_shield": {
+   "frame": {
+    "x": 588,
+    "y": 899,
+    "w": 112,
+    "h": 116
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 8,
+    "y": 6,
+    "w": 112,
+    "h": 116
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_swamp_mist_sword": {
+   "frame": {
+    "x": 1288,
+    "y": 265,
+    "w": 125,
+    "h": 125
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 3,
+    "y": 0,
+    "w": 125,
+    "h": 125
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_swamp_mist_wand": {
+   "frame": {
+    "x": 90,
+    "y": 523,
+    "w": 83,
+    "h": 123
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 12,
+    "y": 0,
+    "w": 83,
+    "h": 123
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "set_wind_traveler": {
    "frame": {
-    "x": 692,
-    "y": 265,
+    "x": 634,
+    "y": 395,
     "w": 120,
     "h": 124
    },
@@ -1680,10 +2680,110 @@
     "h": 128
    }
   },
+  "set_wind_traveler_beam_cannon": {
+   "frame": {
+    "x": 662,
+    "y": 1136,
+    "w": 128,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_wind_traveler_bow": {
+   "frame": {
+    "x": 133,
+    "y": 134,
+    "w": 121,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 6,
+    "y": 0,
+    "w": 121,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_wind_traveler_crossbow": {
+   "frame": {
+    "x": 226,
+    "y": 899,
+    "w": 122,
+    "h": 116
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 4,
+    "y": 0,
+    "w": 122,
+    "h": 116
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_wind_traveler_gun": {
+   "frame": {
+    "x": 266,
+    "y": 1020,
+    "w": 128,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "set_wind_traveler_shield": {
+   "frame": {
+    "x": 956,
+    "y": 134,
+    "w": 107,
+    "h": 126
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 1,
+    "y": 2,
+    "w": 107,
+    "h": 126
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
   "shield": {
    "frame": {
-    "x": 362,
-    "y": 647,
+    "x": 114,
+    "y": 775,
     "w": 106,
     "h": 120
    },
@@ -1702,8 +2802,8 @@
   },
   "skill_book": {
    "frame": {
-    "x": 250,
-    "y": 647,
+    "x": 2,
+    "y": 775,
     "w": 108,
     "h": 120
    },
@@ -1722,8 +2822,8 @@
   },
   "skin_gear": {
    "frame": {
-    "x": 373,
-    "y": 893,
+    "x": 650,
+    "y": 1020,
     "w": 112,
     "h": 112
    },
@@ -1742,8 +2842,8 @@
   },
   "skin_leaf": {
    "frame": {
-    "x": 489,
-    "y": 893,
+    "x": 766,
+    "y": 1020,
     "w": 112,
     "h": 112
    },
@@ -1762,8 +2862,8 @@
   },
   "skin_mist": {
    "frame": {
-    "x": 605,
-    "y": 893,
+    "x": 882,
+    "y": 1020,
     "w": 112,
     "h": 112
    },
@@ -1782,8 +2882,8 @@
   },
   "skin_sunmoon": {
    "frame": {
-    "x": 721,
-    "y": 893,
+    "x": 998,
+    "y": 1020,
     "w": 112,
     "h": 112
    },
@@ -1802,8 +2902,8 @@
   },
   "souvenir_map": {
    "frame": {
-    "x": 784,
-    "y": 647,
+    "x": 662,
+    "y": 775,
     "w": 120,
     "h": 118
    },
@@ -1822,7 +2922,7 @@
   },
   "stabilizer_charm": {
    "frame": {
-    "x": 844,
+    "x": 1597,
     "y": 2,
     "w": 94,
     "h": 128
@@ -1842,8 +2942,8 @@
   },
   "stamp_book": {
    "frame": {
-    "x": 670,
-    "y": 771,
+    "x": 704,
+    "y": 899,
     "w": 110,
     "h": 116
    },
@@ -1862,7 +2962,7 @@
   },
   "stamp_crystal": {
    "frame": {
-    "x": 2,
+    "x": 755,
     "y": 2,
     "w": 117,
     "h": 128
@@ -1882,7 +2982,7 @@
   },
   "stamp_forest": {
    "frame": {
-    "x": 123,
+    "x": 876,
     "y": 2,
     "w": 117,
     "h": 128
@@ -1902,7 +3002,7 @@
   },
   "stamp_gear": {
    "frame": {
-    "x": 244,
+    "x": 997,
     "y": 2,
     "w": 117,
     "h": 128
@@ -1922,7 +3022,7 @@
   },
   "stamp_mist": {
    "frame": {
-    "x": 365,
+    "x": 1118,
     "y": 2,
     "w": 117,
     "h": 128
@@ -1942,7 +3042,7 @@
   },
   "stamp_sunmoon": {
    "frame": {
-    "x": 486,
+    "x": 1239,
     "y": 2,
     "w": 117,
     "h": 128
@@ -1962,8 +3062,8 @@
   },
   "sword": {
    "frame": {
-    "x": 905,
-    "y": 771,
+    "x": 1065,
+    "y": 899,
     "w": 115,
     "h": 115
    },
@@ -1982,7 +3082,7 @@
   },
   "title_badge": {
    "frame": {
-    "x": 238,
+    "x": 615,
     "y": 134,
     "w": 112,
     "h": 127
@@ -2002,8 +3102,8 @@
   },
   "wand": {
    "frame": {
-    "x": 454,
-    "y": 395,
+    "x": 501,
+    "y": 523,
     "w": 71,
     "h": 123
    },
@@ -2022,8 +3122,8 @@
   },
   "wind_boots": {
    "frame": {
-    "x": 947,
-    "y": 265,
+    "x": 989,
+    "y": 395,
     "w": 127,
     "h": 123
    },
@@ -2047,8 +3147,8 @@
   "image": "icons_items@2x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1232,
-   "h": 1224
+   "w": 1696,
+   "h": 1350
   },
   "scale": "2"
  }

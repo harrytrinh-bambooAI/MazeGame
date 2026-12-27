@@ -1859,7 +1859,7 @@
     "slot": "weapon",
     "minLevel": 5,
     "maxLevel": 50,
-    "icon": "sword"
+    "icon": "set_dawn_guard_sword"
   },
   {
     "weaponType": "hammer",
@@ -1870,7 +1870,7 @@
     "slot": "weapon",
     "minLevel": 5,
     "maxLevel": 50,
-    "icon": "hammer"
+    "icon": "set_dawn_guard_hammer"
   },
   {
     "weaponType": "gun",
@@ -1881,7 +1881,7 @@
     "slot": "weapon",
     "minLevel": 5,
     "maxLevel": 50,
-    "icon": "gun"
+    "icon": "set_wind_traveler_gun"
   },
   {
     "weaponType": "bow",
@@ -1892,7 +1892,7 @@
     "slot": "weapon",
     "minLevel": 5,
     "maxLevel": 50,
-    "icon": "bow"
+    "icon": "set_wind_traveler_bow"
   },
   {
     "weaponType": "crossbow",
@@ -1903,7 +1903,7 @@
     "slot": "weapon",
     "minLevel": 5,
     "maxLevel": 50,
-    "icon": "crossbow"
+    "icon": "set_wind_traveler_crossbow"
   },
   {
     "weaponType": "beam_cannon",
@@ -1914,7 +1914,7 @@
     "slot": "weapon",
     "minLevel": 5,
     "maxLevel": 50,
-    "icon": "beam_cannon"
+    "icon": "set_wind_traveler_beam_cannon"
   },
   {
     "weaponType": null,
@@ -1925,7 +1925,7 @@
     "slot": "shield",
     "minLevel": 5,
     "maxLevel": 50,
-    "icon": "shield"
+    "icon": "set_wind_traveler_shield"
   },
   {
     "weaponType": "wand",
@@ -1936,7 +1936,7 @@
     "slot": "weapon",
     "minLevel": 5,
     "maxLevel": 50,
-    "icon": "wand"
+    "icon": "set_starlight_wand"
   },
   {
     "weaponType": "scepter",
@@ -1947,7 +1947,7 @@
     "slot": "weapon",
     "minLevel": 5,
     "maxLevel": 50,
-    "icon": "scepter"
+    "icon": "set_starlight_scepter"
   },
   {
     "weaponType": null,
@@ -1958,7 +1958,7 @@
     "slot": "shield",
     "minLevel": 5,
     "maxLevel": 50,
-    "icon": "shield"
+    "icon": "set_starlight_shield"
   },
   {
     "weaponType": "sword",
@@ -1969,7 +1969,7 @@
     "slot": "weapon",
     "minLevel": 1,
     "maxLevel": 10,
-    "icon": "sword"
+    "icon": "set_forest_moss_sword"
   },
   {
     "weaponType": "hammer",
@@ -1980,7 +1980,7 @@
     "slot": "weapon",
     "minLevel": 1,
     "maxLevel": 10,
-    "icon": "hammer"
+    "icon": "set_forest_moss_hammer"
   },
   {
     "weaponType": "gun",
@@ -1991,7 +1991,7 @@
     "slot": "weapon",
     "minLevel": 1,
     "maxLevel": 10,
-    "icon": "gun"
+    "icon": "set_forest_moss_gun"
   },
   {
     "weaponType": "bow",
@@ -2002,7 +2002,7 @@
     "slot": "weapon",
     "minLevel": 1,
     "maxLevel": 10,
-    "icon": "bow"
+    "icon": "set_forest_moss_bow"
   },
   {
     "weaponType": "crossbow",
@@ -2013,7 +2013,7 @@
     "slot": "weapon",
     "minLevel": 1,
     "maxLevel": 10,
-    "icon": "crossbow"
+    "icon": "set_forest_moss_crossbow"
   },
   {
     "weaponType": "beam_cannon",
@@ -2024,7 +2024,7 @@
     "slot": "weapon",
     "minLevel": 1,
     "maxLevel": 10,
-    "icon": "beam_cannon"
+    "icon": "set_forest_moss_beam_cannon"
   },
   {
     "weaponType": "wand",
@@ -2035,7 +2035,7 @@
     "slot": "weapon",
     "minLevel": 1,
     "maxLevel": 10,
-    "icon": "wand"
+    "icon": "set_forest_moss_wand"
   },
   {
     "weaponType": "scepter",
@@ -2046,7 +2046,7 @@
     "slot": "weapon",
     "minLevel": 1,
     "maxLevel": 10,
-    "icon": "scepter"
+    "icon": "set_forest_moss_scepter"
   },
   {
     "weaponType": null,
@@ -2057,7 +2057,7 @@
     "slot": "shield",
     "minLevel": 1,
     "maxLevel": 10,
-    "icon": "shield"
+    "icon": "set_forest_moss_shield"
   },
   {
     "weaponType": "sword",
@@ -2068,7 +2068,7 @@
     "slot": "weapon",
     "minLevel": 11,
     "maxLevel": 20,
-    "icon": "sword"
+    "icon": "set_mine_crystal_sword"
   },
   {
     "weaponType": "hammer",
@@ -2079,7 +2079,7 @@
     "slot": "weapon",
     "minLevel": 11,
     "maxLevel": 20,
-    "icon": "hammer"
+    "icon": "set_mine_crystal_hammer"
   },
   {
     "weaponType": "gun",
@@ -2090,7 +2090,7 @@
     "slot": "weapon",
     "minLevel": 11,
     "maxLevel": 20,
-    "icon": "gun"
+    "icon": "set_mine_crystal_gun"
   },
   {
     "weaponType": "bow",
@@ -2101,7 +2101,7 @@
     "slot": "weapon",
     "minLevel": 11,
     "maxLevel": 20,
-    "icon": "bow"
+    "icon": "set_mine_crystal_bow"
   },
   {
     "weaponType": "crossbow",
@@ -2112,7 +2112,7 @@
     "slot": "weapon",
     "minLevel": 11,
     "maxLevel": 20,
-    "icon": "crossbow"
+    "icon": "set_mine_crystal_crossbow"
   },
   {
     "weaponType": "beam_cannon",
@@ -2123,7 +2123,7 @@
     "slot": "weapon",
     "minLevel": 11,
     "maxLevel": 20,
-    "icon": "beam_cannon"
+    "icon": "set_mine_crystal_beam_cannon"
   },
   {
     "weaponType": "wand",
@@ -2134,7 +2134,7 @@
     "slot": "weapon",
     "minLevel": 11,
     "maxLevel": 20,
-    "icon": "wand"
+    "icon": "set_mine_crystal_wand"
   },
   {
     "weaponType": "scepter",
@@ -2145,7 +2145,7 @@
     "slot": "weapon",
     "minLevel": 11,
     "maxLevel": 20,
-    "icon": "scepter"
+    "icon": "set_mine_crystal_scepter"
   },
   {
     "weaponType": null,
@@ -2156,7 +2156,7 @@
     "slot": "shield",
     "minLevel": 11,
     "maxLevel": 20,
-    "icon": "shield"
+    "icon": "set_mine_crystal_shield"
   },
   {
     "weaponType": "sword",
@@ -2167,7 +2167,7 @@
     "slot": "weapon",
     "minLevel": 21,
     "maxLevel": 30,
-    "icon": "sword"
+    "icon": "set_swamp_mist_sword"
   },
   {
     "weaponType": "hammer",
@@ -2178,7 +2178,7 @@
     "slot": "weapon",
     "minLevel": 21,
     "maxLevel": 30,
-    "icon": "hammer"
+    "icon": "set_swamp_mist_hammer"
   },
   {
     "weaponType": "gun",
@@ -2189,7 +2189,7 @@
     "slot": "weapon",
     "minLevel": 21,
     "maxLevel": 30,
-    "icon": "gun"
+    "icon": "set_swamp_mist_gun"
   },
   {
     "weaponType": "bow",
@@ -2200,7 +2200,7 @@
     "slot": "weapon",
     "minLevel": 21,
     "maxLevel": 30,
-    "icon": "bow"
+    "icon": "set_swamp_mist_bow"
   },
   {
     "weaponType": "crossbow",
@@ -2211,7 +2211,7 @@
     "slot": "weapon",
     "minLevel": 21,
     "maxLevel": 30,
-    "icon": "crossbow"
+    "icon": "set_swamp_mist_crossbow"
   },
   {
     "weaponType": "beam_cannon",
@@ -2222,7 +2222,7 @@
     "slot": "weapon",
     "minLevel": 21,
     "maxLevel": 30,
-    "icon": "beam_cannon"
+    "icon": "set_swamp_mist_beam_cannon"
   },
   {
     "weaponType": "wand",
@@ -2233,7 +2233,7 @@
     "slot": "weapon",
     "minLevel": 21,
     "maxLevel": 30,
-    "icon": "wand"
+    "icon": "set_swamp_mist_wand"
   },
   {
     "weaponType": "scepter",
@@ -2244,7 +2244,7 @@
     "slot": "weapon",
     "minLevel": 21,
     "maxLevel": 30,
-    "icon": "scepter"
+    "icon": "set_swamp_mist_scepter"
   },
   {
     "weaponType": null,
@@ -2255,7 +2255,7 @@
     "slot": "shield",
     "minLevel": 21,
     "maxLevel": 30,
-    "icon": "shield"
+    "icon": "set_swamp_mist_shield"
   },
   {
     "weaponType": "sword",
@@ -2266,7 +2266,7 @@
     "slot": "weapon",
     "minLevel": 31,
     "maxLevel": 40,
-    "icon": "sword"
+    "icon": "set_citadel_gear_sword"
   },
   {
     "weaponType": "hammer",
@@ -2277,7 +2277,7 @@
     "slot": "weapon",
     "minLevel": 31,
     "maxLevel": 40,
-    "icon": "hammer"
+    "icon": "set_citadel_gear_hammer"
   },
   {
     "weaponType": "gun",
@@ -2288,7 +2288,7 @@
     "slot": "weapon",
     "minLevel": 31,
     "maxLevel": 40,
-    "icon": "gun"
+    "icon": "set_citadel_gear_gun"
   },
   {
     "weaponType": "bow",
@@ -2299,7 +2299,7 @@
     "slot": "weapon",
     "minLevel": 31,
     "maxLevel": 40,
-    "icon": "bow"
+    "icon": "set_citadel_gear_bow"
   },
   {
     "weaponType": "crossbow",
@@ -2310,7 +2310,7 @@
     "slot": "weapon",
     "minLevel": 31,
     "maxLevel": 40,
-    "icon": "crossbow"
+    "icon": "set_citadel_gear_crossbow"
   },
   {
     "weaponType": "beam_cannon",
@@ -2321,7 +2321,7 @@
     "slot": "weapon",
     "minLevel": 31,
     "maxLevel": 40,
-    "icon": "beam_cannon"
+    "icon": "set_citadel_gear_beam_cannon"
   },
   {
     "weaponType": "wand",
@@ -2332,7 +2332,7 @@
     "slot": "weapon",
     "minLevel": 31,
     "maxLevel": 40,
-    "icon": "wand"
+    "icon": "set_citadel_gear_wand"
   },
   {
     "weaponType": "scepter",
@@ -2343,7 +2343,7 @@
     "slot": "weapon",
     "minLevel": 31,
     "maxLevel": 40,
-    "icon": "scepter"
+    "icon": "set_citadel_gear_scepter"
   },
   {
     "weaponType": null,
@@ -2354,7 +2354,7 @@
     "slot": "shield",
     "minLevel": 31,
     "maxLevel": 40,
-    "icon": "shield"
+    "icon": "set_citadel_gear_shield"
   },
   {
     "weaponType": "sword",
@@ -2365,7 +2365,7 @@
     "slot": "weapon",
     "minLevel": 41,
     "maxLevel": 50,
-    "icon": "sword"
+    "icon": "set_castle_sunmoon_sword"
   },
   {
     "weaponType": "hammer",
@@ -2376,7 +2376,7 @@
     "slot": "weapon",
     "minLevel": 41,
     "maxLevel": 50,
-    "icon": "hammer"
+    "icon": "set_castle_sunmoon_hammer"
   },
   {
     "weaponType": "gun",
@@ -2387,7 +2387,7 @@
     "slot": "weapon",
     "minLevel": 41,
     "maxLevel": 50,
-    "icon": "gun"
+    "icon": "set_castle_sunmoon_gun"
   },
   {
     "weaponType": "bow",
@@ -2398,7 +2398,7 @@
     "slot": "weapon",
     "minLevel": 41,
     "maxLevel": 50,
-    "icon": "bow"
+    "icon": "set_castle_sunmoon_bow"
   },
   {
     "weaponType": "crossbow",
@@ -2409,7 +2409,7 @@
     "slot": "weapon",
     "minLevel": 41,
     "maxLevel": 50,
-    "icon": "crossbow"
+    "icon": "set_castle_sunmoon_crossbow"
   },
   {
     "weaponType": "beam_cannon",
@@ -2420,7 +2420,7 @@
     "slot": "weapon",
     "minLevel": 41,
     "maxLevel": 50,
-    "icon": "beam_cannon"
+    "icon": "set_castle_sunmoon_beam_cannon"
   },
   {
     "weaponType": "wand",
@@ -2431,7 +2431,7 @@
     "slot": "weapon",
     "minLevel": 41,
     "maxLevel": 50,
-    "icon": "wand"
+    "icon": "set_castle_sunmoon_wand"
   },
   {
     "weaponType": "scepter",
@@ -2442,7 +2442,7 @@
     "slot": "weapon",
     "minLevel": 41,
     "maxLevel": 50,
-    "icon": "scepter"
+    "icon": "set_castle_sunmoon_scepter"
   },
   {
     "weaponType": null,
@@ -2453,6 +2453,6 @@
     "slot": "shield",
     "minLevel": 41,
     "maxLevel": 50,
-    "icon": "shield"
+    "icon": "set_castle_sunmoon_shield"
   }
 ]
