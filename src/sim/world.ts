@@ -288,6 +288,8 @@ export class World {
   time = 0;
   /** Đang trong lượt cập nhật boss (đòn gây ra lúc này là đòn boss). */
   private bossTurn = false;
+  /** Đang chạy hành vi của quái 💨 (heavyEnemies): khiên cầm tay đỡ ×heavyShieldMul. */
+  private heavyTurn = false;
   tick = 0;
   private events: SimEvent[] = [];
   private nextProjectileId = 1;
@@ -326,7 +328,7 @@ export class World {
     });
     if (creepCfg) for (const h of this.heroes) h.gearShieldPct = Math.min(h.gearShieldPct, content.combat.liveRules.gearShieldMax);
     // BAL-08: sàn theo nhân vật (đòn mạnh nhất; máu/giáp của chỗ 0) cho quái thấp cấp hơn nhân vật.
-    this.creep = creepCfg ? { ...creepCfg, heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def, heavyIds: content.combat.liveRules.heavyEnemies, heavyMul: content.combat.liveRules.heavyMul, teleMs: content.combat.liveRules.telegraphMs } : null;
+    this.creep = creepCfg ? { ...creepCfg, speed: this.partyN > 1 ? 1 : creepCfg.speed, heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def, heavyIds: content.combat.liveRules.heavyEnemies, heavyMul: content.combat.liveRules.heavyMul, teleMs: content.combat.liveRules.telegraphMs } : null;
     let uid = 1;
     const mechSpawns = new Map<MechanismModule, Spawn[]>();
     for (const s of level.spawns) {
@@ -754,7 +756,9 @@ export class World {
         }
         if (near > wake) continue;
       }
+      this.heavyTurn = !!this.creep && this.content.combat.liveRules.heavyEnemies.includes(e.def.id);
       getBehavior(e.def.behavior)(e, this, dt);
+      this.heavyTurn = false;
       if (this.creep && e.elite) this.updateEliteLive(e);
     }
     for (let i = this.dangers.length - 1; i >= 0; i--) if (this.dangers[i]!.until <= this.time) this.dangers.splice(i, 1);
@@ -1840,7 +1844,7 @@ export class World {
     let mul = 1;
     // Cầm khiên + không đang đánh + đòn trực diện → tự đỡ (clip block thay hurt), nhận ít sát thương hơn.
     const sb = this.content.combat.shieldBlock;
-    if (h.hasShield && !h.attacking && h.facesToward(from, sb.frontArcDeg)) mul = sb.damageTaken;
+    if (h.hasShield && !h.attacking && h.facesToward(from, sb.frontArcDeg)) mul = this.heavyTurn && this.content.combat.liveRules.heavyShieldMul > 0 ? this.content.combat.liveRules.heavyShieldMul : sb.damageTaken;
     let dmg = Math.max(1, Math.round(mitigate(atk, h.def) * mul));
     // Bộ Vệ Binh 6 món — khiên định kỳ: hút sát thương trước khi trừ máu.
     if (h.gearShield > 0) {

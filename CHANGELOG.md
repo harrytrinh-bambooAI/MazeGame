@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 👥 Chơi đội bớt bị vây: số quái chỉ ×1,5 (2 người) / ×2 (3 người), quái chỉ nhanh hơn khi đi một mình; khiên Hộ vệ đỡ đòn mạnh 💨 nhận 70% (Justin, K-251227-220 bước 1)
 - 📊 Thêm số đo đội 2 và 3 người ở Rừng/Đầm trước và sau khi quái mạnh lên (chỉ tài liệu, chưa đổi độ khó) (Justin, K-251227-214 bước 5)
 - 💨 Quái mạnh đánh đau gấp đôi nhưng báo trước rõ hơn (700–1100 ms theo loại), boss đánh đau hơn (trần 60% máu mỗi đòn), cuối pha vô địch boss tung vòng đỏ chí tử rồi lộ lõi cho bé đánh đau ×1,5; quái đỡ gắt hơn với Xạ thủ/Pháp sư (Justin, K-251227-214 bước 4)
 - 📊 Quái bớt dễ hơn nữa (đánh thường tối thiểu 8 đòn), bảng trước/sau trong tài liệu cân bằng (Justin, K-251227-214 bước 3)

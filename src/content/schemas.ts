@@ -415,6 +415,8 @@ export const CombatSchema = z.object({
       /** Quái thường 💨 (mạnh): công nhân heavyMul; báo trước ms theo id quái (cờ live). */
       heavyEnemies: z.array(z.string()).default([]),
       heavyMul: z.number().positive().default(1),
+      /** Khiên cầm tay đỡ đòn 💨 (hệ số nhận sát thương; 0 = dùng shieldBlock.damageTaken). */
+      heavyShieldMul: z.number().min(0).max(1).default(0),
       telegraphMs: z.record(z.string(), z.number().int().positive()).default({}),
       eliteLethalMs: z.number().int().min(0).default(0),
       eliteLethalCdMs: z.number().int().min(0).default(0),
