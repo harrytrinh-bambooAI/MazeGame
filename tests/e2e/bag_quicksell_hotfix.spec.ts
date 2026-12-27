@@ -66,6 +66,8 @@ for (const where of ['maze', 'village'] as const) {
       const o0 = await ownedIds();
       await page.getByTestId('bag-quicksell').tap();
       await expect(page.getByTestId('quicksell-panel')).toBeVisible();
+      await page.getByTestId('qs-cat-common').tap();
+      await page.getByTestId('qs-cat-uncommon').tap();
       const n = Number(await page.getByTestId('quicksell-count').textContent());
       const gold = Number((await page.getByTestId('quicksell-gold').textContent())!.replace(/\D/g, ''));
       expect(n).toBeGreaterThan(0);

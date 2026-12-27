@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 💰 Bán nhanh: bấm loại Thường / Tốt / Tím / Huyền thoại (hiện số món đang có) để chọn cả loại, chạm từng món để bỏ chọn, rồi ✓ Xác nhận bán đúng những món đang chọn; đồ đang mặc, khoá, ★ ưa thích không bao giờ bị chọn (Brian, K-251228-247)
 
 ## [0.7.13] · 2026-12-28
 - Nhìn thấy giáp của boss: vòng vàng quanh boss khi bất tử (vòng mảnh khi sắp bật), chữ 🛡 khi đánh trúng giáp, và số xanh "+N" nổi lên khi boss hồi máu (K-251227-235).

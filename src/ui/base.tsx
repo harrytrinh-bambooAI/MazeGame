@@ -17,6 +17,7 @@ import { characterStats, equipmentBonuses, equippedItems, shieldLocked } from '@
 import { unlockedSet, unlockLevel, unlockReady } from '@/domain/character/skills';
 import { bookFits, ownsVariant, packSkills, PAGE_KEY, runeKey, runeOf, tierOf, usesVariant, variantOfSkill } from '@/domain/character/skillBooks';
 import { EQUIP_SLOTS, isQuestItem, itemName, QUEST_ITEM_REASON, sellPrice, totalStats } from '@/domain/items/items';
+import { heldItemIds } from '@/domain/trade/trade';
 import { shouldAutoRead, speech } from '@/app/speech';
 import { offerUsableNow, savingProgress } from '@/domain/shop/shop';
 import type { ItemRecord, OfferRecord } from '@/domain/records';
@@ -257,7 +258,7 @@ function SortMenu({ filter, setFilter, withName }: { filter: EquipmentFilter; se
   );
 }
 
-/** 💰 Bán nhanh: bảng xác nhận số món + vàng theo luật tab "Tự bán" (chưa chọn màu nào → mặc định Trắng + Xanh). Không bán đồ mặc/khóa/bộ/hiếm (luật bảo vệ có sẵn). */
+/** 💰 Bán nhanh (K-251228-247): chọn theo loại (Thường/Tốt/Tím/Huyền thoại), bỏ chọn từng món, bán đúng danh sách chọn bằng lệnh item.sell. Không bao giờ có đồ mặc/khoá/ưa thích. */
 function QuickSell({ app }: { app: App }) {
   const [open, setOpen] = useState(false);
   return (
@@ -270,35 +271,93 @@ function QuickSell({ app }: { app: App }) {
   );
 }
 
+/** 4 loại Bán nhanh theo độ hiếm thật của game (5 bậc): Thường · Tốt · Tím = Hiếm · Huyền thoại gồm cả Thần thoại. */
+const QS_CATS: { id: string; name: string; rarities: RarityId[] }[] = [
+  { id: 'common', name: 'Thường', rarities: ['common'] },
+  { id: 'uncommon', name: 'Tốt', rarities: ['uncommon'] },
+  { id: 'rare', name: 'Tím', rarities: ['rare'] },
+  { id: 'legendary', name: 'Huyền thoại', rarities: ['legendary', 'mythic'] },
+];
+
 function QuickSellConfirm({ app, onClose }: { app: App; onClose: () => void }) {
   const view = useChar(app)!;
   const ref = useKeyboardNav(onClose);
-  const saved = view.character.autosell;
-  const isDefault = saved.rarities.length === 0;
-  const rarities: RarityId[] = isDefault ? ['common', 'uncommon'] : saved.rarities;
-  const preview = useMemo(() => previewAutosell(app.content, view, { enabled: true, rarities }), [view]);
-  // autosell.apply kiểm theo chính sách đã lưu → đặt tạm (bật + màu), bán, rồi trả lại chính sách của bé.
+  const [cats, setCats] = useState<string[]>([]);
+  const [off, setOff] = useState<string[]>([]); // món đã bỏ chọn
+  // Chỉ món bán được: không đang mặc, không khoá, không ★ ưa thích, không giữ cho đổi đồ, không bạn đồng hành, không vật nhiệm vụ.
+  const eligible = useMemo(() => {
+    const worn = new Set<string>(Object.values(view.character.equipment).filter(Boolean) as string[]);
+    const held = heldItemIds(view.character);
+    return [...view.items.values()].filter(
+      (it) => it.state === 'OWNED' && !worn.has(it.id) && !held.has(it.id) && !it.locked && !it.favorite && it.slot !== 'pet' && !isQuestItem(app.content, it),
+    );
+  }, [view]);
+  const catOf = (it: Readonly<ItemRecord>) => QS_CATS.find((c) => c.rarities.includes(it.rarity))?.id;
+  const count = (id: string) => eligible.filter((it) => catOf(it) === id).length;
+  const shown = eligible.filter((it) => cats.includes(catOf(it) ?? '')).sort((x, y) => sellPrice(app.content, y) - sellPrice(app.content, x));
+  const chosen = shown.filter((it) => !off.includes(it.id));
+  const total = chosen.reduce((n, it) => n + sellPrice(app.content, it), 0);
+  const toggleCat = (id: string) => {
+    const ids = eligible.filter((it) => catOf(it) === id).map((it) => it.id);
+    setOff(off.filter((x) => !ids.includes(x))); // bấm loại = chọn lại tất cả món loại đó
+    setCats(cats.includes(id) ? cats.filter((c) => c !== id) : [...cats, id]);
+  };
+  const toggleItem = (id: string) => setOff(off.includes(id) ? off.filter((x) => x !== id) : [...off, id]);
   const sell = async () => {
-    await app.cmd('autosell.setPolicy', { policy: { enabled: true, rarities } });
-    await app.cmd('autosell.apply', { itemIds: preview.items.map((i) => i.itemId) });
-    await app.cmd('autosell.setPolicy', { policy: saved });
+    await app.cmd('item.sell', { itemIds: chosen.map((i) => i.id), confirm: true });
     onClose();
   };
   return createPortal(
     <div class="overlay center dim" ref={ref} data-testid="quicksell-panel">
       <div class="panel quicksell">
-        <b class="qs-title">💰 Bán nhanh</b>
-        <div class="row wrap">
-          {rarities.map((r) => <RarityBadge key={r} content={app.content} rarity={r} />)}
+        <div class="qs-head">
+          <b class="qs-title">💰 Bán nhanh</b>
+          <p data-testid="quicksell-summary">
+            <b data-testid="quicksell-count">{chosen.length}</b> món · +<b data-testid="quicksell-gold">{fmt(total)}</b> vàng
+          </p>
         </div>
-        <p data-testid="quicksell-summary">
-          Bán <b data-testid="quicksell-count">{preview.items.length}</b> món · +<b data-testid="quicksell-gold">{fmt(preview.totalGold)}</b> vàng
-        </p>
-        <small class="muted">{isDefault ? 'Chưa cài Tự bán: bán đồ Trắng + Xanh. ' : 'Theo cài đặt Tự bán. '}Không bán đồ đang mặc, đồ khóa, đồ bộ, đồ huyền thoại.</small>
+        <div class="qs-cats">
+          {QS_CATS.map((c) => {
+            const r = app.content.rarityById.get(c.rarities[0])!;
+            const n = count(c.id);
+            return (
+              <button
+                key={c.id}
+                class={`chip qs-cat${cats.includes(c.id) ? ' on' : ''}`}
+                style={{ '--rc': r.color } as never}
+                data-nav
+                data-testid={`qs-cat-${c.id}`}
+                aria-pressed={cats.includes(c.id)}
+                disabled={n === 0}
+                onClick={() => toggleCat(c.id)}
+              >
+                {c.name} <b data-testid={`qs-cat-n-${c.id}`}>{n}</b>
+              </button>
+            );
+          })}
+        </div>
+        <div class="qs-grid item-list short" data-testid="qs-grid">
+          {shown.length === 0 && <small class="muted">Bấm loại đồ để chọn món bán.</small>}
+          {shown.map((it) => (
+            <button
+              key={it.id}
+              class={`bag-item${off.includes(it.id) ? ' dim' : ' selected'}`}
+              style={{ '--rc': app.content.rarityById.get(it.rarity)!.color } as never}
+              data-nav
+              data-testid="qs-item"
+              aria-label={itemName(app.content, it)}
+              aria-pressed={!off.includes(it.id)}
+              onClick={() => toggleItem(it.id)}
+            >
+              <Icon atlas="icons_items" frame={itemIconFrame(app.content, it)} size={34} />
+              <i class="lv" aria-hidden="true">{it.level}</i>
+            </button>
+          ))}
+        </div>
         <div class="row">
           <button class="btn ghost" data-nav data-testid="quicksell-close" onClick={onClose}>Hủy</button>
-          <button class="btn primary qs-confirm" data-nav data-testid="autosell-confirm" disabled={!preview.items.length} onClick={() => void sell()}>
-            Xác nhận bán
+          <button class="btn primary qs-confirm" data-nav data-testid="autosell-confirm" disabled={!chosen.length} onClick={() => void sell()}>
+            ✓ Xác nhận
           </button>
         </div>
       </div>
