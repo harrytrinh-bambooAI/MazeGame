@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Màn chơi trong mê cung nay có dấu chế độ (📜 Cốt truyện x/y hoặc 🌀 Mê cung tự do) trong khung Mục tiêu, nhãn "Quái Lv N" dễ đọc hơn, góc trái trên hiện chân dung nghề, cấp "Lv N", ⚡ chiến lực và thanh EXP có số "⭐ EXP x/y" (Brian, K-251227-174)
+
 ## [0.7.5] · 2026-12-27
 
 - Sửa bản đồ nhỏ ở làng: icon NPC (giỏ hàng, !, búa…) không còn bị lệch lên trên ra ngoài khung, nằm đúng chỗ NPC đứng (K-251227-171)
