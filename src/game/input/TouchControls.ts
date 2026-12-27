@@ -57,6 +57,8 @@ interface Callbacks {
   onHelp?: () => void;
   /** US-VIS-05: dùng nhanh đèn lồng (chỉ hiện khi balo có đèn). */
   onLantern?: () => void;
+  /** 📖 đổi dạng chiêu (chỉ ở làng, khi đã học dạng 2): mở thẳng bảng chọn dạng. */
+  onSkillSwap?: () => void;
   /** Nội dung pop-up chiêu khi giữ nút K/L/Space (DES-SKILL-01); null = không hiện. */
   skillInfo?: (key: SlotKey) => PopupInfo | null;
 }
@@ -86,6 +88,8 @@ export class TouchControls {
   private helpEl: HTMLElement;
   private lanternEl: HTMLElement;
   private lanternBadge: HTMLElement;
+  private swapEl: HTMLElement;
+  private swapOn = false;
   private lanternCount = 0;
   private party = false;
   private top: HTMLElement[] = [];
@@ -182,6 +186,9 @@ export class TouchControls {
     this.lanternBadge.className = 'tb-badge';
     this.lanternEl.append(this.lanternBadge);
     this.hold(this.lanternEl, () => this.cb.onLantern?.(), () => {}, 14);
+    this.swapEl = this.button('tb tb-util tb-swap', 'touch-skillswap', '📖', 'Đổi');
+    this.swapEl.hidden = true;
+    this.hold(this.swapEl, () => this.cb.onSkillSwap?.(), () => {}, 14);
     const pause = this.button('tb tb-util tb-top tb-pause', TOUCH_PATHS.pause, 'II', 'Dừng', { atlas: 'icons_ui', frame: 'hud_pause', size: 26 });
     this.hold(pause, () => this.cb.onPause(), () => {}, 8);
     const bag = this.button('tb tb-util tb-top tb-bag', TOUCH_PATHS.bag, '▣', 'Balo', { atlas: 'icons_ui', frame: 'bag', size: 26 });
@@ -536,6 +543,9 @@ export class TouchControls {
     // Đèn lồng: cùng hàng bình máu, phía ngoài (xa cung kỹ năng, chưa tới nửa màn của cần ảo). ≥ 52 px.
     const lr = this.box(this.lanternEl, ex - side * (P / 2 + gap + P / 2), potionY, P);
     if (this.lanternCount > 0) rs.push(lr);
+    // 📖 đổi dạng chiêu (chỉ làng): ngay trên đèn lồng, cùng cột, ngoài cung K/L/Space.
+    const sr = this.box(this.swapEl, ex - side * (P / 2 + gap + P / 2), potionY - P - gap, P);
+    if (this.swapOn) rs.push(sr);
     this.geo.cluster = union(rs);
 
     // Hàng trên: Dừng · Balo · Gợi ý — trong khe trống giữa hai khung HUD (HUD báo), mặc định giữa màn.
@@ -739,6 +749,14 @@ export class TouchControls {
     this.lanternEl.hidden = c === 0;
     this.lanternBadge.textContent = c > 99 ? '99+' : String(c);
     if (show) this.layout();
+  }
+
+  /** 📖 chỉ hiện ở làng khi bé đã học ít nhất 1 dạng 2. */
+  setSkillSwap(on: boolean) {
+    if (on === this.swapOn) return;
+    this.swapOn = on;
+    this.swapEl.hidden = !on;
+    this.layout();
   }
 
   /** Đèn đang sáng → nút 🏮 mờ (chạm không tốn thêm đèn). */

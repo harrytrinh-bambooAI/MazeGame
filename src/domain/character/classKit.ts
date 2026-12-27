@@ -3,7 +3,7 @@
 // Bảng nằm ở src/content/data/classKit.json — không đụng classes.json / skills.json / progression.json.
 // Chọn chiêu lưu bằng cờ nhân vật (không đổi lược đồ bản ghi): `kitslot:<1|2|3>:<id chiêu>`; bậc sách dùng `skilltier:<id chiêu mốc>:<2|3>` như cũ.
 import type { ClassDef, ClassId, Content, KitClassDef, KitSkillDef, SkillDef } from '@/content';
-import { applySkillProgress, formFlag, runeFlagPrefix, runeOf, tierFlag, variantFlag } from './skillBooks';
+import { applySkillProgress, formFlag, ownsVariant, runeFlagPrefix, runeOf, tierFlag, variantFlag, variantOfSkill } from './skillBooks';
 import { unlockLevel, type SkillKey } from './skills';
 
 type Flags = Readonly<Record<string, true>>;
@@ -121,6 +121,13 @@ export interface KitVaultLine {
   name: string;
   skills: { skill: KitSkill; level: number; unlocked: boolean }[];
 }
+/** Id các chiêu đã mở mà bé đã học dạng 2 (nút 📖 chỉ hiện khi có ít nhất 1). */
+export function kitFormIds(content: Content, classId: ClassId, level: number, flags: Flags, weapon?: string): string[] {
+  const set = kitSetOf(content, classId, weapon);
+  const all = (set ? content.classKit.weaponSkills.filter((s) => s.classId === classId && s.weapon === set && !s.variantOf) : kitSkillsOf(content, classId)) as KitSkill[];
+  return all.filter((s) => kitUnlocked(s, level) && variantOfSkill(content, s.id) && ownsVariant(flags, s.counterpart ?? s.id)).map((s) => s.id);
+}
+
 export function kitVault(content: Content, classId: ClassId, level: number, flags?: Flags, weapon?: string): KitVaultLine[] {
   const k = kitClassOf(content, classId);
   if (!k) return [];

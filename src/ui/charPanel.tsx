@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { charPanel } from '@/app/charPanelApi';
 import { kitIconFrame } from '@/app/skillPopupApi';
-import { CLASS_KIT_LIVE, kitLoadout, kitSkillsOf, kitVault, kitWeaponOf } from '@/domain/character/classKit';
+import { CLASS_KIT_LIVE, kitFormIds, kitLoadout, kitSkillsOf, kitVault, kitWeaponOf } from '@/domain/character/classKit';
 import { characterPower } from '@/domain/character/power';
 import { characterStats, SET_TIER_LIVE } from '@/domain/items/equipment';
 import { CloseX } from './closeX';
@@ -64,7 +64,7 @@ function Panel({ app }: { app: App }) {
         <CloseX onClose={close} testid="char-panel-close" autofocus />
         <div class="cp-body">
           <div class="cp-kit">
-            {guide ? <KitGuide app={app} c={c} /> : <KitVault app={app} c={c} inMaze={false} qty={qty} />}
+            {guide ? <KitGuide app={app} c={c} /> : <KitVault app={app} c={c} inMaze={false} qty={qty} initialPick={charPanel.form() ? kitFormIds(app.content, c.classId, c.level, c.flags, kitWeaponOf(app.content, c, view.items))[0] : undefined} />}
           </div>
           <ul class="cp-stats" data-testid="char-panel-stats" aria-label="Chỉ số">
             <li class="cp-power" data-testid="char-panel-power" title="Chiến lực">⚡ <b>{fmt(power)}</b></li>

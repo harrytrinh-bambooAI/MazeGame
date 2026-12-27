@@ -1405,6 +1405,16 @@ kbd {
 .tb-lantern .tb-key {
   font-size: calc(var(--tb) * 0.42);
 }
+.tb-swap {
+  --rim: #6fd6ff;
+  --core: #10304a;
+}
+.tb-swap[hidden] {
+  display: none;
+}
+.tb-swap .tb-key {
+  font-size: calc(var(--tb) * 0.42);
+}
 .tb-badge {
   position: absolute;
   top: 4%;

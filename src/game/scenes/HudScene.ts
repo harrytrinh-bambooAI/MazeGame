@@ -4,7 +4,7 @@
 // HUD vẽ trong "không gian HUD" W×H = (rộng logic / K) × (720 / K), camera zoom ZOOM×K → chữ to lên mà không đổi code vẽ.
 // Vùng an toàn (tai thỏ/Dynamic Island/lỗ camera/thanh home, `safeArea()`): đổi sang đơn vị HUD rồi dời mép các khung
 // (L/R/T = mép trái/phải/trên, B = phần đáy bị che). Máy tính (vùng an toàn 0) giữ y nguyên 20/20/18/0.
-import { kitNextLevel } from '@/domain/character/classKit';
+import { kitFormIds, kitNextLevel, kitWeaponOf } from '@/domain/character/classKit';
 import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
@@ -567,13 +567,13 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** IN-32: chạm khung nhân vật → bảng nhân vật; ván tạm dừng khi bảng mở, đóng thì tiếp tục + áp chiêu vừa đổi. */
-  openCharPanel() {
+  openCharPanel(form = false) {
     if (charPanel.isOpen() || this.bigMap || this.app.store.get().screen !== 'playing') return;
     this.app.bus.emit('pause', undefined);
     charPanel.open(() => {
       this.app.bus.emit('resume', undefined);
       this.app.emitCharacter();
-    });
+    }, form);
   }
 
   /** Chạm khung mục tiêu: mở hết / thu 1 dòng. */
@@ -756,6 +756,7 @@ export class HudScene extends Phaser.Scene {
         onStatus: () => this.openCharPanel(),
         onHelp: () => this.maze.useHelp(),
         onLantern: () => this.quickLantern(),
+        onSkillSwap: () => this.openCharPanel(true),
         skillInfo: (k) => this.popupInfo(k),
       },
       host,
@@ -1307,6 +1308,8 @@ export class HudScene extends Phaser.Scene {
       const stacks = id ? this.app.service.view(id)?.stacks : undefined;
       this.touchUi?.setPotionCount(id ? (stacks?.get('use:hp_potion')?.qty ?? 0) : -1);
       this.touchUi?.setLanternLit(w.lanternActive(h));
+      const ch = id ? this.app.service.view(id) : undefined;
+      this.touchUi?.setSkillSwap(!!ch && this.maze.isVillage && kitFormIds(this.app.content, ch.character.classId, ch.character.level, ch.character.flags, kitWeaponOf(this.app.content, ch.character, ch.items)).length > 0);
       this.touchUi?.setLanternCount(this.app.canUseInMaze('lantern') ? (stacks?.get('use:lantern')?.qty ?? 0) : 0);
     }
 
