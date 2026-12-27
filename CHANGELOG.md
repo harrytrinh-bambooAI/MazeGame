@@ -11,6 +11,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 👥 Chơi đội bớt bị vây: số quái chỉ ×1,5 (2 người) / ×2 (3 người), quái chỉ nhanh hơn khi đi một mình; khiên Hộ vệ đỡ đòn mạnh 💨 nhận 70% (Justin, K-251227-220 bước 1)
 - 📊 Thêm số đo đội 2 và 3 người ở Rừng/Đầm trước và sau khi quái mạnh lên (chỉ tài liệu, chưa đổi độ khó) (Justin, K-251227-214 bước 5)
 - 💨 Quái mạnh đánh đau gấp đôi nhưng báo trước rõ hơn (700–1100 ms theo loại), boss đánh đau hơn (trần 60% máu mỗi đòn), cuối pha vô địch boss tung vòng đỏ chí tử rồi lộ lõi cho bé đánh đau ×1,5; quái đỡ gắt hơn với Xạ thủ/Pháp sư (Justin, K-251227-214 bước 4)
+- HUD trên điện thoại nhỏ: chữ EXP và số ⚡ chiến lực không còn nhỏ hơn 11 px (trước đây co còn khoảng 9 px).
 
 ## [0.7.9] · 2026-12-27
 - Ô ⚡ chiến lực ở góc trái trên luôn có số: không còn trống khi tải chậm, chơi chung, đổi nhân vật hay HUD dựng lại; thiếu dữ liệu thì tính từ chỉ số nhân vật đang có (K-251227-205).
