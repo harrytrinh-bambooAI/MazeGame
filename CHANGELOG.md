@@ -39,6 +39,26 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 🛡️ Tự mặc đồ giờ chỉ so tổng Chiến lực (đồ + nghề + cấp + hiệu ứng bộ): món cam/tím/xanh lẻ hay vũ khí 2 tay mạnh hơn vẫn được mặc thay, không còn bị chặn vì vỡ bộ (Justin, K-251227-127).
 - 📝 Ghi tiến độ 0.7.0 vào PROGRESS.
 
+## [0.7.3] · 2026-12-27
+
+- Ô chiêu còn trống trên màn chơi ghi đúng cấp mở chiêu kế tiếp của hệ chiêu mới (Cấp 10, Cấp 20…), không còn "Cấp 40/50" cũ; chơi chung vẫn giữ nhãn cũ (Hank, K-251227-143, IN-61)
+- Chơi chung: đội không còn tách ra chơi lẻ sau vài màn (chỉ đội trưởng bấm Chơi tiếp, cả đội cùng vào), đội trưởng có thể mời bạn ra khỏi đội, đội trưởng rớt thì quyền chuyển cho bạn kế tiếp, đội không giải tán (IN-54/57)
+- Chơi chung: khách không còn nút tự chơi lẻ, chỉ đội trưởng bấm ▶ Đi tiếp / 🏠 Về làng, khách thấy ⏳ Chờ đội trưởng…; đội trưởng có 👢 mời bạn ra, thành viên có 🚪 rời đội (hỏi ✔/✖), khách thấy bản đồ đã chọn; đội trưởng đổi người thì nút hiện ngay cho người kế (Hank, K-251227-143, IN-54/57)
+- Bản đồ nhỏ luôn hiện chấm của mình có vòng đỏ (cả chơi một mình và chơi chung), đồng đội viền trắng (Hank, K-251227-143, IN-55)
+- Trong mê cung hiện cấp của màn (Lv N, góc khung Mục tiêu) và mỗi con quái có nhãn Lv N trên thanh máu; boss hiện Lv trên thanh máu boss (IN-56)
+- Sửa lỗi giao diện nặng trên iPhone 14 Pro Max ngang (Brian, K-251227-149): khung chi tiết đồ gọn, thấy đủ chỉ số, 4 nút đều; Sách chiêu hết chữ khoá tràn ô; số vàng không đè chìa, nhãn CẤP nằm dưới vòng; nút chiêu cảm ứng cách xa nhau hơn; thông báo ở màn thắng không che nút; thẻ hướng dẫn không chạy chữ vào nút ✖; thẻ người chơi có vòng chọn bao cả thẻ; nút 🔄 không đè nút ◀ trong Nhiệm vụ phụ / độ khó
+- 📜 Thấy rõ đang ở màn nào: trong mê cung hiện tên màn cốt truyện + "Màn x/y" của vùng; Hành trình có nút 📜 x/y mở danh sách 8 màn (✓ đã qua, ▶ đang tới); màn thắng nói rõ "Đã hoàn thành <tên màn>" hoặc "Mê cung tự do · không tính cốt truyện" kèm 📜 x/y (Hank, IN-34).
+- 🔧 "Chơi tiếp" sau khi xong một màn cốt truyện chính nay vào đúng màn cốt truyện kế (không còn mở mê cung tự do); mê cung hiện tên màn + "Màn x/y", màn thắng ghi "Đã hoàn thành <màn> · x/y" (IN-34)
+
+## [0.7.2] · 2026-12-27
+
+- Chơi trên máy tính có đủ nút như điện thoại ngang: đánh, 3 chiêu, E, bình máu, Balo, Tạm dừng, Gợi ý hiện trên màn, bấm chuột được, ghi phím (J K L ␣ E H Esc Tab G); cắm tay cầm thì ghi nút theo loại: PS ✕○□△ L1 R1 L2 R2, Xbox A B X Y LB RB LT RT, chưa rõ ghi cả hai (IN-51)
+- Chơi trên máy tính hết bị mờ: cửa sổ to (Full HD) nay vẽ đúng số điểm ảnh thật và dùng bộ hình nét @2x cho nhân vật, biểu tượng, chữ (IN-53)
+
+## [0.7.1] · 2026-12-27
+- 🎮 **Cài đặt có mục Tay cầm:** công tắc bật chế độ tay cầm (ẩn nút cảm ứng), ô thử tay cầm PS báo "Đã nhận" và sáng từng nút/cần khi nhấn, kèm bảng nút → việc trong game (IN-47).
+- 🎮 **Tay cầm đủ nút + hướng dẫn đúng nút:** L2 = Bình máu, R2 = Bản đồ (cùng ✕ đánh, ○□△ chiêu, R1 tương tác, L1 đèn, Share balo, Options tạm dừng); menu có viền sáng ô đang chọn, đóng khung trả về ô cũ; mọi lời hướng dẫn/gợi ý đổi theo chế độ (bàn phím E, cảm ứng nút, tay cầm R1/✕…) (IN-48, IN-49).
+
 ## [0.7.0] · 2026-12-27
 - ⚔️ **Tóm tắt:** 3 nghề khác chất (Sữa trâu hồi máu, Kem phép rộng, Bơ chí mạng ×3 + xuyên), 35 chiêu mở ở cấp 10–50 theo dòng hệ, chọn 3 chiêu tự do ở Balo → Sách, nâng bậc ⭐ + Ấn cho chiêu mới, số chí mạng nổi. Chơi chung tạm giữ bộ chiêu cũ.
 - Sửa kiểu dữ liệu trong test thừa hưởng bậc/Ấn để kiểm tra kiểu sạch (Jarvis).

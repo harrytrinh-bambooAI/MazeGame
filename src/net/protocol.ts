@@ -179,6 +179,8 @@ export const ClientMsg = z.discriminatedUnion('t', [
   /** `party` (v4): các chỗ trong ván khi khoá; vắng = mọi chỗ như bản cũ. */
   z.object({ t: z.literal('lock'), on: z.boolean(), party: z.array(Seat).max(MAX_MEMBERS).optional(), r: z.string().min(1).max(24).optional() }),
   z.object({ t: z.literal('bye') }),
+  /** HOTFIX 0.7.3: chỉ chủ phòng (đội trưởng) — mời một bạn ra khỏi đội; bạn đó nhận `closed` why 'kick'. Relay cũ trả `bad`. */
+  z.object({ t: z.literal('kick'), seat: Seat }),
   z.object({ t: z.literal('ping'), c: z.number() }),
 ]);
 export type ClientMsg = z.infer<typeof ClientMsg>;

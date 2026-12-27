@@ -210,8 +210,9 @@ export function createRelayCore(options = {}) {
     if (!m) return;
     clearTimeout(m.timer);
     room.members.delete(seat);
-    if (seat === room.hostSeat && !transfer) {
-      // Hết ân hạn ở sảnh: host đi là hết phòng; các bạn còn lại được báo rồi phòng đóng.
+    // IN-57: đội trưởng hết ân hạn mà còn bạn đang nối → chuyển quyền (như bấm rời), đội không giải tán; hết người mới đóng phòng.
+    if (seat === room.hostSeat && !transfer && ![...room.members.values()].some((x) => x.ws)) {
+      // Không còn ai nối: host đi là hết phòng; các bạn còn lại được báo rồi phòng đóng.
       broadcast(room, { t: 'hostLeft' });
       closeRoom(room, 'host');
       return;
@@ -518,6 +519,20 @@ export function createRelayCore(options = {}) {
         if (m) m.ws = null;
         dropMember(room, seat, true);
         ws.close(1000, 'bye');
+        return;
+      }
+      case 'kick': {
+        // Chỉ chủ phòng; không tự đá mình. Bạn bị mời ra nhận `closed` why 'kick' rồi bị ngắt; cả phòng nhận `leave`.
+        const t = isSeat(msg.seat) ? room.members.get(msg.seat) : undefined;
+        if (seat !== room.hostSeat || !t || t.seat === seat) return;
+        const tws = t.ws;
+        if (tws) {
+          tws.ctx.room = null;
+          t.ws = null;
+          send(tws, { t: 'closed', why: 'kick' });
+        }
+        dropMember(room, t.seat, true);
+        tws?.close(1000, 'kick');
         return;
       }
       default:

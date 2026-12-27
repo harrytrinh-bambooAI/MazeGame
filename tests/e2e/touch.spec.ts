@@ -261,15 +261,19 @@ test('TOUCH · màn dọc hiện nhắc xoay ngang; cài đặt Tắt/Bật nút
   await ctx.close();
 });
 
-test('TOUCH · máy tính (chuột): nút cảm ứng ẩn ở chế độ Tự động, bật được trong cài đặt', async ({ page }) => {
+test('TOUCH · máy tính (chuột): cụm nút hiện ở chế độ Tự động (nhãn phím, IN-51), Tắt trong cài đặt thì ẩn', async ({ page }) => {
   await page.addInitScript((ids) => localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids })), ALL_TUTORIALS);
   await page.goto('/?res=1');
   await page.getByTestId('register-name').fill('Chuot');
   await page.keyboard.press('Enter');
   await waitForMaze(page);
+  await expect(page.getByTestId('touch-controls')).toBeVisible();
+  await expect(page.getByTestId('touch-controls')).toHaveAttribute('data-mode', 'keyboard');
+  await page.evaluate(() => window.__mca!.app.updateSettings({ touchControls: 'off' }));
   await expect(page.getByTestId('touch-controls')).toBeHidden();
   await page.evaluate(() => window.__mca!.app.updateSettings({ touchControls: 'on' }));
   await expect(page.getByTestId('touch-controls')).toBeVisible();
+  await expect(page.getByTestId('touch-controls')).toHaveAttribute('data-mode', 'touch');
 });
 
 /** Mọi nút đang hiện trong khung giao diện phải đủ lớn để chạm (≥ 44px chiều cao). */

@@ -4,7 +4,7 @@
 import { MAX_MEMBERS, parseAppMsg, type HeroProfile, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo } from './protocol';
 
 export type RoomPhase = 'idle' | 'connecting' | 'browsing' | 'lobby' | 'started' | 'closed';
-export type CloseReason = 'host' | 'other' | 'error' | 'left' | 'server';
+export type CloseReason = 'host' | 'other' | 'error' | 'left' | 'server' | 'kicked';
 export type RoomError = 'full' | 'nocode' | 'started' | 'busy' | 'bad' | 'rate' | 'tries' | 'connect' | 'grace' | 'ver' | 'wait' | 'pin';
 
 /** Đếm 3-2-1 trước khi vào ván (ms). */
@@ -146,7 +146,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
       // Chuyển quyền chủ phòng giữa ván (relay chọn bạn còn nối có chỗ nhỏ nhất).
       return v.phase === 'closed' ? v : { ...v, host: msg.seat, count: null };
     case 'closed':
-      return v.phase === 'closed' ? v : { ...v, phase: 'closed', closeReason: msg.why === 'host' ? 'host' : msg.why === 'other' ? 'other' : 'server' };
+      return v.phase === 'closed' ? v : { ...v, phase: 'closed', closeReason: msg.why === 'host' ? 'host' : msg.why === 'other' ? 'other' : msg.why === 'kick' ? 'kicked' : 'server' };
     case 'err': {
       // `wait` (v4, khoá đoán mã): sảnh hiện ⏳ + số giây còn lại (`s`).
       return { ...v, phase: v.phase === 'lobby' || v.phase === 'started' ? v.phase : v.phase === 'connecting' ? 'browsing' : v.phase, error: msg.c, errorSecs: msg.c === 'wait' ? (msg.s ?? null) : null };

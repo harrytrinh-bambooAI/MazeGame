@@ -16,3 +16,12 @@ describe('settings internetPlay (REL-04)', () => {
     expect(parseSettings([1]).internetPlay).toBe(true);
   });
 });
+
+describe('padMode (IN-47)', () => {
+  it('mặc định bật; save cũ / sai kiểu → bật; tắt giữ nguyên', () => {
+    expect(DEFAULT_SETTINGS.padMode).toBe(true);
+    expect(parseSettings({ musicVolume: 0.2 }).padMode).toBe(true);
+    expect(parseSettings({ padMode: 'x' }).padMode).toBe(true);
+    expect(parseSettings({ padMode: false }).padMode).toBe(false);
+  });
+});

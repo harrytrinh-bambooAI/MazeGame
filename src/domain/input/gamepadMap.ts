@@ -1,8 +1,8 @@
 // Ánh xạ tay cầm PS (Gamepad API "standard mapping") → thao tác game (PAD-01). Thuần dữ liệu, không DOM: test chạy ngoài trình duyệt.
 
-export type PadBtn = 'cross' | 'circle' | 'square' | 'triangle' | 'l1' | 'r1' | 'share' | 'options' | 'touchpad' | 'up' | 'down' | 'left' | 'right';
+export type PadBtn = 'cross' | 'circle' | 'square' | 'triangle' | 'l1' | 'r1' | 'l2' | 'r2' | 'share' | 'options' | 'touchpad' | 'up' | 'down' | 'left' | 'right';
 
-/** Chỉ số nút theo standard mapping (PS4/PS5: ✕=0 ○=1 □=2 △=3, Share/Create=8, Options=9, Touchpad=17). */
+/** Chỉ số nút theo standard mapping (PS4/PS5: ✕=0 ○=1 □=2 △=3, L2=6 R2=7, Share/Create=8, Options=9, Touchpad=17). */
 export const BTN_INDEX: Record<PadBtn, number> = {
   cross: 0,
   circle: 1,
@@ -10,6 +10,8 @@ export const BTN_INDEX: Record<PadBtn, number> = {
   triangle: 3,
   l1: 4,
   r1: 5,
+  l2: 6,
+  r2: 7,
   share: 8,
   options: 9,
   up: 12,
@@ -20,7 +22,7 @@ export const BTN_INDEX: Record<PadBtn, number> = {
 };
 
 /** Trong mê cung: nút → việc. `attack` giữ được (đánh lặp), còn lại bấm một lần. */
-export type GameAct = 'attack' | 'K' | 'L' | 'SPACE' | 'interact' | 'lantern' | 'pause' | 'bag';
+export type GameAct = 'attack' | 'K' | 'L' | 'SPACE' | 'interact' | 'lantern' | 'potion' | 'map' | 'pause' | 'bag';
 export const GAME_ACT: Partial<Record<PadBtn, GameAct>> = {
   cross: 'attack',
   circle: 'K',
@@ -28,6 +30,8 @@ export const GAME_ACT: Partial<Record<PadBtn, GameAct>> = {
   triangle: 'SPACE',
   r1: 'interact',
   l1: 'lantern',
+  l2: 'potion',
+  r2: 'map',
   options: 'pause',
   share: 'bag',
   touchpad: 'bag',

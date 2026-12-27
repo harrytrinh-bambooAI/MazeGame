@@ -4,6 +4,7 @@
 // HUD vẽ trong "không gian HUD" W×H = (rộng logic / K) × (720 / K), camera zoom ZOOM×K → chữ to lên mà không đổi code vẽ.
 // Vùng an toàn (tai thỏ/Dynamic Island/lỗ camera/thanh home, `safeArea()`): đổi sang đơn vị HUD rồi dời mép các khung
 // (L/R/T = mép trái/phải/trên, B = phần đáy bị che). Máy tính (vùng an toàn 0) giữ y nguyên 20/20/18/0.
+import { kitNextLevel } from '@/domain/character/classKit';
 import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
@@ -21,8 +22,8 @@ import { questBoard } from '@/app/questBoardApi';
 import { charPanel } from '@/app/charPanelApi';
 import { characterPower } from '@/domain/character/power';
 import { SET_TIER_LIVE } from '@/domain/items/equipment';
-import { touchActive, onTouchDetected, padActive } from '@/app/touch';
-import { PAD_LABEL } from '@/domain/input/gamepadMap';
+import { clusterActive, controlMode, onTouchDetected, padActive } from '@/app/touch';
+import { actLabel, hintText } from '@/domain/input/controlHint';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { frameSource } from '../assets/AssetLoader';
 import { TouchControls, type Rect, type SlotView } from '../input/TouchControls';
@@ -281,7 +282,7 @@ export class HudScene extends Phaser.Scene {
     this.measureCanvas();
     this.applyInsets();
     const { W, H, L, R, T, B, cx } = this;
-    const touchNow = touchActive(this.app.store.get().settings.touchControls);
+    const touchNow = clusterActive(this.app.store.get().settings.touchControls);
     this.builtLefty = touchNow && !!this.app.store.get().settings.touchLefty;
     if (touchNow) this.fitPanels();
     this.createTouch();
@@ -324,14 +325,14 @@ export class HudScene extends Phaser.Scene {
     this.levelText = st(this.text(66, 66, 28, '#FFFFFF', true).setOrigin(0.5));
     st(
       this.add
-        .text(66, 98, 'CẤP', { fontFamily: FONT, fontSize: this.compact ? '13px' : '11px', fontStyle: '800', color: '#9EA3D6' })
+        .text(66, 111, 'CẤP', { fontFamily: FONT, fontSize: this.compact ? '13px' : '11px', fontStyle: '800', color: '#9EA3D6' })
         .setOrigin(0.5)
         .setResolution(RES * this.K),
     );
     this.bars = st(this.add.graphics());
     this.hpText = st(this.text(118, 30, 15));
     this.powerText = st(this.text(20 + pw - 8, 29, 16, '#FFD23F').setOrigin(1, 0));
-    const keyX = 118 + Math.round(this.barW < 186 ? this.barW - 40 : this.barW * 0.59); // thanh bị thu (màn hẹp): chìa sát mép phải, chừa chỗ cho số vàng
+    const keyX = 118 + Math.round(this.barW < 186 ? this.barW - 40 : this.barW * 0.59 + (this.barW <= 186 ? 22 : 0)); // thanh bị thu (màn hẹp): chìa sát mép phải, chừa chỗ cho số vàng
     st(this.icon(132, 124, 'coin', 24));
     this.goldText = st(this.text(150, 112, 19, '#FFD23F'));
     st(this.icon(keyX, 124, 'key_leaf', 24));
@@ -346,6 +347,8 @@ export class HudScene extends Phaser.Scene {
     this.objPanel.setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.openQuestBoard()); // cảm ứng: vùng chạm DOM lo (tránh bấm đôi)
     this.icon(ox + 24, T + 24, 'quest_marker', 24);
     this.objHead = this.text(ox + 42, T + 10, 15, '#FF7A1A').setText('MỤC TIÊU  ·  G: gợi ý');
+    // IN-56: cấp của màn đang chơi (LevelDef.level — chính cấp sim dùng sinh quái); làng không có cấp.
+    if (this.maze.world.level.id !== 'village') this.text(W - R - 10, T + 10, 15, '#FFD23F', true).setOrigin(1, 0).setText(`Lv ${this.maze.world.level.level}`);
     this.objective = this.text(ox, T + 34, 15).setWordWrapWidth(this.objW - 20).setLineSpacing(4);
     // IN-34: tên màn cốt truyện + "Màn x/y" của vùng (giữa trên; mê cung tự do không có).
     const stage = playingStage(this.maze.world.content, this.maze.world.level.id);
@@ -619,7 +622,7 @@ export class HudScene extends Phaser.Scene {
     const goal = this.add.graphics();
     const dot = this.add.circle(0, 0, Math.max(5, scale * 0.6), 0xffffff).setStrokeStyle(3, 0x14122b);
     const title = this.text(cx, y - 34, 20, '#2DE2FF', true).setOrigin(0.5).setText('BẢN ĐỒ');
-    const close = this.text(cx, Math.min(H - this.ins.b - 14, y + mh + 26), 15, '#C9C6E0').setOrigin(0.5).setText(this.touchOn ? 'Chạm để đóng · trò chơi đang dừng' : 'M / Esc / chạm để đóng · trò chơi đang dừng');
+    const close = this.text(cx, Math.min(H - this.ins.b - 14, y + mh + 26), 15, '#C9C6E0').setOrigin(0.5).setText(controlMode(this.app.store.get().settings.touchControls) === 'touch' ? 'Chạm để đóng · trò chơi đang dừng' : 'M / Esc / chạm để đóng · trò chơi đang dừng');
     const npcIcons = npcMapIcons(this.maze.world.npcs, this.maze.world.content.npcs).map((n) => this.text(x + (n.tx + 0.5) * scale, y + (n.ty + 0.5) * scale, Math.max(14, scale * 2.2)).setOrigin(0.5).setText(n.icon)); // IN-26
     const layer = this.add.container(0, 0, [dim, frame, tiles, ...npcIcons, goal, dot, title, close]).setDepth(1000);
     this.bigMap = { layer, img, dot, goal, scale };
@@ -681,7 +684,7 @@ export class HudScene extends Phaser.Scene {
     this.touchOn = false; // scene Hud được dùng lại khi vào màn mới: dựng lại ô kỹ năng → áp lại ẩn/hiện
     const refresh = () => {
       const st = this.app.store.get();
-      const enabled = touchActive(st.settings.touchControls);
+      const enabled = clusterActive(st.settings.touchControls);
       const playing = st.screen === 'playing' && !st.dialogue && !st.tutorial;
       if (!playing && this.bigMap) this.toggleMap(false);
       if (enabled && !!st.settings.touchLefty !== this.builtLefty && this.sys.isActive()) {
@@ -689,6 +692,7 @@ export class HudScene extends Phaser.Scene {
         return;
       }
       this.touchUi?.setOptions({ size: st.settings.touchSize ?? 'M', opacity: st.settings.touchOpacity ?? 0.85, lefty: !!st.settings.touchLefty, haptics: st.settings.haptics ?? true });
+      this.touchUi?.setHints(controlMode(st.settings.touchControls));
       this.touchUi?.setActive(enabled && playing);
       if (enabled !== this.touchOn) {
         this.touchOn = enabled;
@@ -697,7 +701,7 @@ export class HudScene extends Phaser.Scene {
       }
       // PAD-01: có tay cầm → nhãn ô kỹ năng đổi sang ✕ ○ □ △.
       const padOn = padActive();
-      const labels = padOn ? [PAD_LABEL.J, PAD_LABEL.K, PAD_LABEL.L, PAD_LABEL.SPACE] : ['J', 'K', 'L', '␣'];
+      const labels = padOn ? (['attack', 'K', 'L', 'SPACE'] as const).map((a) => actLabel(a, 'pad')) : ['J', 'K', 'L', '␣'];
       [this.skillJ, this.skillK, this.skillL, this.skillSp].forEach((c, i) => (c.list[1] as Phaser.GameObjects.Text).setText(labels[i]!));
     };
     refresh();
@@ -722,6 +726,7 @@ export class HudScene extends Phaser.Scene {
   private createTouch() {
     const input = this.maze.input2;
     input.onLantern = () => this.quickLantern(); // L1 trên tay cầm (PAD-01)
+    input.onMap = () => this.toggleMap(); // R2 trên tay cầm (IN-48)
     const host = document.getElementById('touch') ?? document.body;
     const st = this.app.store.get().settings;
     this.touchUi = new TouchControls(
@@ -754,7 +759,7 @@ export class HudScene extends Phaser.Scene {
   /** Mép trên của nhóm nút cảm ứng phía dưới bản đồ nhỏ (HUD) — bản đồ không được chạm tới. */
   private miniFloor(side: 'left' | 'right'): number {
     const g = this.touchUi?.geometry();
-    if (!g || !touchActive(this.app.store.get().settings.touchControls)) return this.H - this.B - 20;
+    if (!g || !clusterActive(this.app.store.get().settings.touchControls)) return this.H - this.B - 20;
     const below = (side === 'left') !== g.lefty ? g.rest : g.cluster;
     return this.fromCss(below).y - 12;
   }
@@ -790,7 +795,7 @@ export class HudScene extends Phaser.Scene {
     const img = this.add.image(x, y, key).setOrigin(0).setDisplaySize(gw * scale, gh * scale);
     tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
     const flash = w.level.regionId === 'gear_citadel' ? this.add.graphics() : undefined;
-    const dot = this.add.circle(0, 0, Math.max(3, scale), this.maze.party ? (CLASS_COLORS[this.app.character?.classId ?? ''] ?? 0xffffff) : 0xffffff).setStrokeStyle(2, 0x14122b); // IN-06: chơi chung → chấm mình theo màu nghề
+    const dot = this.add.circle(0, 0, Math.max(5, scale * 1.2), this.maze.party ? (CLASS_COLORS[this.app.character?.classId ?? ''] ?? 0xffffff) : 0xffffff).setStrokeStyle(3, 0xff2d2d).setDepth(5); // IN-06: chơi chung → chấm mình theo màu nghề; IN-55: vòng ĐỎ quanh chấm của mình (đồng đội viền trắng)
     this.mini = { tex, key, img, bg, data: tex.context.createImageData(gw, gh), scale, version: -1, dot, flash, drawn: 0, marks: [] };
     // US-MAZE-05: icon bản đồ ở góc (cả khung bản đồ nhỏ ≥ 44 px là nút mở).
     this.mini.marks.push({ o: this.icon(x + 4, y + 4, 'map', 16, 'icons_ui').setAlpha(0.9), dx: 4, dy: 4 }); // ICON-01 #16
@@ -890,7 +895,7 @@ export class HudScene extends Phaser.Scene {
     g.fillStyle(0x3a1d5c).fillRoundedRect(x, y, w, 14, 5);
     g.fillStyle(b.exposed ? 0xffd23f : 0xc08bff).fillRoundedRect(x, y, w * (b.hp / b.maxHp), 14, 5);
     for (const th of b.spec.phases) g.lineStyle(2, 0xffffff, 0.8).lineBetween(x + w * th, y - 3, x + w * th, y + 17); // mốc giai đoạn
-    const label = b.state === 'phase_change' ? 'BIẾN HÌNH!' : b.exposed ? 'LÕI LỘ — ĐÁNH NGAY!' : `${b.displayName} · Giai đoạn ${b.phase}`;
+    const label = b.state === 'phase_change' ? 'BIẾN HÌNH!' : b.exposed ? 'LÕI LỘ — ĐÁNH NGAY!' : `${b.displayName} · Lv ${b.level} · Giai đoạn ${b.phase}`;
     bar.name.setText(label).setColor(b.exposed ? '#FFD23F' : '#FFFFFF');
   }
 
@@ -988,6 +993,12 @@ export class HudScene extends Phaser.Scene {
       [this.skillL, 'L', 'Cấp 40'],
       [this.skillSp, 'SPACE', 'Cấp 50'],
     ];
+    // IN-61: hệ chiêu mới (classKit) → ô trống ghi cấp mở chiêu kế tiếp theo classKit; hệ cũ (chơi chung) giữ nhãn cũ.
+    const ch = this.app.character;
+    if (this.maze.world.classKit && ch) {
+      const next = kitNextLevel(this.app.content, ch.classId, ch.level);
+      for (const s of slots) s[2] = next ? `Cấp ${next}` : '—';
+    }
     for (const [slot, key, locked] of slots) {
       const sk = h.skills[key];
       const label = slot.list[2] as Phaser.GameObjects.Text;
@@ -1250,7 +1261,7 @@ export class HudScene extends Phaser.Scene {
     const lab = near && near.kind in LABELLED ? `Nhấn E · ${LABELLED[near.kind]}${near.kind === 'node' ? `${near.spawn.data?.['order'] ?? ''} · ` : ''}${near.spawn.data?.['label'] ?? 'Tương tác'}` : '';
     let prompt = near ? (PROMPT[near.kind] ?? lab) : '';
     if (near?.kind === 'door' && doorNeedsKey(w)) prompt = `Cửa khóa — cần ${regionKeyName(w.level.regionId)}`;
-    if (this.touchOn) prompt = prompt.replace('Nhấn E', 'Chạm nút E');
+    prompt = hintText(prompt, controlMode(this.app.store.get().settings.touchControls)); // IN-49
     this.prompt.setVisible(!!prompt && !this.mapOpen).setText(prompt);
     this.placePrompt();
     this.touchUi?.setInteractReady(!!near, near ? (E_LABEL[near.kind] ?? 'Dùng') : 'Dùng');

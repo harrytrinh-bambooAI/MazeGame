@@ -28,6 +28,17 @@ export function padActive(): boolean {
   return padOn;
 }
 
+/** Chế độ điều khiển đang dùng (IN-49): tay cầm > cảm ứng > bàn phím. */
+export function controlMode(setting: TouchSetting | undefined): 'keyboard' | 'touch' | 'pad' {
+  return padOn ? 'pad' : touchActive(setting) ? 'touch' : 'keyboard';
+}
+
+/** Cụm nút hành động trên màn (đánh, 3 chiêu, E, bình máu, đèn, Balo, Dừng, bản đồ): hiện ở MỌI máy, kể cả máy tính (chuột bấm được,
+ *  nhãn theo bàn phím / tay cầm) — trừ khi người chơi chọn "Tắt" ở Cài đặt › Nút cảm ứng (IN-51). `touchActive` vẫn chỉ nói máy cảm ứng. */
+export function clusterActive(setting: TouchSetting | undefined): boolean {
+  return setting !== 'off';
+}
+
 export function touchActive(setting: TouchSetting | undefined): boolean {
   if (padOn) return false;
   if (setting === 'on') return true;

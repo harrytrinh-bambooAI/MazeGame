@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test';
 /** Tạo nhân vật Hộ vệ chỉ bằng bàn phím (CORE-01) và vào màn đầu. */
 export const ALL_TUTORIALS = [
   'move', 'telegraph', 'loot', 'skillK', 'night', 'shop', 'autosell', 'workshop', 'pet',
-  'hazard', 'bridge', 'lightchain', 'conveyor', 'fogLamp', 'rotor', 'sequence', 'spawner', 'anchor', 'pistonLever', 'rotroom', 'minecart', 'skillPages', 'variantBook', 'runeSlot', 'layers', 'station', 'collection',
+  'hazard', 'bridge', 'lightchain', 'conveyor', 'fogLamp', 'rotor', 'sequence', 'spawner', 'anchor', 'pistonLever', 'rotroom', 'minecart', 'skillPages', 'variantBook', 'runeSlot', 'layers', 'station', 'collection', 'partyHelp', 'partyRevive',
 ];
 
 /** Đánh dấu đã xem mọi hướng dẫn (test tập trung vào chức năng khác). */

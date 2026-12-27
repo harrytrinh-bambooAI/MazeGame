@@ -1,5 +1,17 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Store } from '@/app/store';
+import { controlMode, onTouchDetected, type TouchSetting } from '@/app/touch';
+
+/** Chế độ điều khiển đang dùng (bàn phím / cảm ứng / tay cầm); cắm hay rút tay cầm thì đổi ngay (IN-49). */
+export function useControlMode(setting: TouchSetting | undefined) {
+  const [mode, setMode] = useState(() => controlMode(setting));
+  useEffect(() => {
+    const f = () => setMode(controlMode(setting));
+    f();
+    return onTouchDetected(f);
+  }, [setting]);
+  return mode;
+}
 
 export function useStore<T extends object, R>(store: Store<T>, select: (s: T) => R): R {
   const [value, setValue] = useState(() => select(store.get()));
@@ -16,6 +28,13 @@ export function useStore<T extends object, R>(store: Store<T>, select: (s: T) =>
 export function useKeyboardNav(onBack?: () => void, opts: { tab?: boolean } = {}) {
   const tab = opts.tab ?? true;
   const ref = useRef<HTMLDivElement>(null);
+  // Đóng khung → trả focus về chỗ đang đứng trước khi mở (tay cầm/bàn phím quay lại đúng ô cũ). Khai báo TRƯỚC effect focus đầu.
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    return () => {
+      if (prev && prev !== document.body && prev.isConnected) prev.focus();
+    };
+  }, []);
   useEffect(() => {
     const root = ref.current;
     if (!root) return;

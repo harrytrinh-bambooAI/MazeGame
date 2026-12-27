@@ -150,6 +150,12 @@ export function kitPool(content: Content, classId: ClassId, level: number, weapo
 /** Id gốc (bộ chiêu gốc) của một chiêu: chiêu theo vũ khí → id chiêu gốc tương ứng. Ô chọn lưu theo id gốc để đổi vũ khí không mất lựa chọn. */
 const kitCanon = (s: SkillDef) => (s as KitSkill).counterpart ?? s.id;
 
+/** IN-61: cấp mở chiêu kế tiếp (nhãn ô chiêu trống trên HUD): chiêu nhập môn (cấp 3) rồi các mốc 10/20/…; hết mốc → null. */
+export function kitNextLevel(content: Content, classId: ClassId, level: number): number | null {
+  const marks = [unlockLevel(content, 'skill_k_intro') ?? 3, ...kitSkillsOf(content, classId).map((s) => s.level)].filter((l) => l > level);
+  return marks.length ? Math.min(...marks) : null;
+}
+
 /** Gợi ý mặc định: chiêu mới nhất của từng dòng (theo thứ tự dòng), rồi các chiêu còn lại từ cao xuống thấp. */
 function defaultOrder(content: Content, classId: ClassId, pool: SkillDef[]): string[] {
   const k = kitClassOf(content, classId);

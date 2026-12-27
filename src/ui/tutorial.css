@@ -97,6 +97,8 @@
 .panel.tutorial.pic h2 { margin: 0; font-size: 1.25em; line-height: 1.2; }
 .panel.tutorial.pic .tut-short { margin: 0; font-size: 1.05em; line-height: 1.35; }
 .panel.tutorial.pic .row { gap: 6px; margin: 0; }
+/* HOTFIX 0.7.3 (UR-14): chữ không chạy vào nút ✖ (48 px, góc trên phải) */
+.panel.tutorial.pic h2, .panel.tutorial.pic .tut-short { padding-right: 52px; }
 .tut-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 .tut-actions .tut-ok { flex: 1 1 130px; min-height: 56px; font-size: 1.1em; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .tut-tick { font-size: 1.6em; line-height: 1; }

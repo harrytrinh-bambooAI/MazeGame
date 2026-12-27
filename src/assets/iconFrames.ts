@@ -1,5 +1,6 @@
 // Khung icon (atlas icons_*) cho giao diện DOM: nạp một lần từ manifest, dùng chung cho <Icon> (ui) và nút cảm ứng (game).
 import type { AssetManifest } from '@/assets/types';
+import { ATLAS_RES } from '@/assets/atlasRes';
 
 export interface IconFrame {
   url: string;
@@ -11,7 +12,7 @@ export interface IconFrame {
   sheetH: number;
 }
 
-const scale = (window.devicePixelRatio ?? 1) >= 1.5 ? '2' : '1';
+const scale = ATLAS_RES; // cùng luật với atlas Phaser (IN-53)
 export const iconFrames = new Map<string, IconFrame>();
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();

@@ -166,11 +166,20 @@ export class FakeNetwork {
     m.timer = setTimeout(() => this.drop(r, old), Math.max(0, this.graceMs - this.hostGraceMs));
   }
 
-  private drop(r: FRoom, seat: number) {
+  private drop(r: FRoom, seat: number, transfer = false) {
     const m = r.members.get(seat);
     if (!m) return;
     if (m.timer) clearTimeout(m.timer);
     r.members.delete(seat);
+    if (seat === r.host && transfer && [...r.members.values()].some((x) => x.sock)) {
+      // Host bấm rời (bye): như relay thật — chuyển quyền cho bạn còn nối (chỗ nhỏ nhất), đội không giải tán.
+      this.bcast(r, { t: 'leave', seat });
+      if (r.party) r.party.delete(seat);
+      r.declined = new Set([seat]);
+      this.pickHost(r);
+      this.pushList();
+      return;
+    }
     if (seat === r.host) {
       this.bcast(r, { t: 'hostLeft' });
       this.bcast(r, { t: 'closed', why: 'host' });
@@ -237,11 +246,24 @@ export class FakeNetwork {
         r.party = r.locked ? new Set(Array.isArray(msg.party) ? msg.party.filter((x) => r.members.has(x)) : [...r.members.keys()]) : null;
         this.pushList();
       }
-      else if (msg.t === 'bye') {
+      else if (msg.t === 'kick' && s.seat === r.host) {
+        const k = (msg as { seat?: number }).seat;
+        const t = k !== undefined && k !== s.seat ? r.members.get(k) : undefined;
+        if (t) {
+          const ks = t.sock;
+          t.sock = null;
+          if (ks) {
+            ks.room = null;
+            ks.deliver({ t: 'closed', why: 'kick' });
+          }
+          this.drop(r, t.seat);
+          if (ks) queueMicrotask(() => queueMicrotask(() => ks.close()));
+        }
+      } else if (msg.t === 'bye') {
         s.room = null;
         const m = r.members.get(s.seat);
         if (m) m.sock = null;
-        this.drop(r, s.seat);
+        this.drop(r, s.seat, true);
       }
       return;
     }
