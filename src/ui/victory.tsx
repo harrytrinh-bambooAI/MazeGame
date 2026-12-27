@@ -82,6 +82,8 @@ export function Victory({ app }: { app: App }) {
     if (!q.stages.some((s) => s.type === 'boss')) app.startStory(charId, q.id); // chỉ để báo "Cần cấp …" / "Hãy hoàn thành … trước"
     app.openJourneys(q.region);
   };
+  // HOTFIX 0.7.7: một mình mà không có màn cốt truyện kế → nút dẫn tới mê cung tự do thì ghi "Mê cung nữa", không ghi Chơi tiếp / Đi tiếp.
+  const freeNext = !inParty && !nextStory;
   const soloAgain = () => go('again', () => app.play(charId!, app.newMazeId(fallbackRegion)));
   const again = () => {
     if (pk === 'guest') return; // IN-54: chỉ đội trưởng bấm Chơi tiếp; khách chờ, không tự rẽ chơi lẻ
@@ -181,11 +183,11 @@ export function Victory({ app }: { app: App }) {
               data-autofocus
               data-testid="new-maze"
               data-next={pk}
-              aria-label="Đi tiếp"
+              aria-label={freeNext ? 'Mê cung nữa' : 'Đi tiếp'}
               aria-disabled={nav || pk === 'blocked' || pk === 'wait' ? 'true' : undefined}
               onClick={again}
             >
-              <span class="vic-ico">▶</span> {pk === 'blocked' ? '🔒' : 'Đi tiếp'}
+              <span class="vic-ico">{freeNext ? '🌀' : '▶'}</span> {pk === 'blocked' ? '🔒' : freeNext ? 'Mê cung nữa' : 'Đi tiếp'}
             </button>
           )}
           {nav && <DlgWait text={nav === 'village' ? '🏡' : '▶'} />}

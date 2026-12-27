@@ -119,7 +119,8 @@ for (const { w, h } of SIZES) {
       await expect(page.getByTestId('journey-next')).toBeVisible({ timeout: 10_000 });
       await page.screenshot({ path: `${OUT}/after-hanhtrinh-${w}x${h}.png` });
       // Tiếp tục đúng mê cung đang dở.
-      await page.getByTestId('journey-next').tap();
+      await page.getByTestId('journey-maze').tap(); // HOTFIX 0.7.7: lượt tự do dở nằm trong bảng 🌀 Mê cung tự do
+      await page.getByTestId('journey-free-resume').tap();
       await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:r041-1');
     });
 

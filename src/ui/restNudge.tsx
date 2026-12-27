@@ -26,7 +26,7 @@ export function RestNudge({ app }: { app: App }) {
       {safe && (
         <>
           <button class="rn-btn go" data-testid="rest-village" aria-label="Về làng" onClick={() => void app.restGoVillage()}>🏡</button>
-          <button class="rn-btn" data-testid="rest-dismiss" aria-label="Chơi tiếp" onClick={() => app.restDismiss()}>▶</button>
+          <button class="rn-btn" data-testid="rest-dismiss" aria-label="Tiếp tục" onClick={() => app.restDismiss()}>▶</button>
         </>
       )}
     </div>
