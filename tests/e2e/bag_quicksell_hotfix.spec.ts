@@ -66,8 +66,11 @@ for (const where of ['maze', 'village'] as const) {
       const o0 = await ownedIds();
       await page.getByTestId('bag-quicksell').tap();
       await expect(page.getByTestId('quicksell-panel')).toBeVisible();
-      const n = Number(await page.getByTestId('quicksell-count').textContent());
-      const gold = Number((await page.getByTestId('quicksell-gold').textContent())!.replace(/\D/g, ''));
+      // IN-33 (0.8.x): mặc định chưa tick màu nào → tick Trắng + Xanh rồi đọc số món/vàng từ danh sách + nút xác nhận
+      await page.getByTestId('quicksell-common').check();
+      await page.getByTestId('quicksell-uncommon').check();
+      const n = await page.getByTestId('autosell-pick').count();
+      const gold = Number(((await page.getByTestId('autosell-confirm').textContent())!.split('+')[1] ?? '').replace(/\D/g, ''));
       expect(n).toBeGreaterThan(0);
       expect(gold).toBeGreaterThan(0);
       await noScroll();
