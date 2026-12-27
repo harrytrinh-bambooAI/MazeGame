@@ -32,14 +32,15 @@ const awake = (d: D, live_ = true) => {
   live(b, w); // mốc đầu: hồi chiêu giáp tính từ lúc thức
   return { w, b };
 };
-const LEVELS = [['medium', 2000, 20000, 0.0025], ['hard', 2500, 17000, 0.02], ['very_hard', 3000, 14000, 0.03]] as const;
+const LEVELS = [['medium', 1000, 35000, 0.0025], ['hard', 2500, 17000, 0.02], ['very_hard', 3000, 14000, 0.03]] as const;
 
 describe('K-234 (1) 🛡 Gọi giáp', () => {
   for (const [d, ms, cd] of LEVELS)
-    it(`${d}: số liệu ${ms} ms / hồi ${cd} ms, báo trước 600 ms`, () => {
+    it(`${d}: số liệu ${ms} ms / hồi ${cd} ms, báo trước ${BD[d]!.armorWarnMs} ms`, () => {
       expect(BD[d]!.armorMs).toBe(ms);
       expect(BD[d]!.armorCdMs).toBe(cd);
-      expect(BD[d]!.armorWarnMs).toBe(600);
+      const warn = BD[d]!.armorWarnMs;
+      expect(warn).toBe(d === 'medium' ? 800 : 600);
       const { w, b } = awake(d);
       const t0 = w.time;
       let ev = run(w, cd - 2 * STEP_MS);
@@ -48,13 +49,13 @@ describe('K-234 (1) 🛡 Gọi giáp', () => {
       ev = run(w, 3 * STEP_MS);
       expect(ev.find((e) => e.type === 'bossArmor')?.state).toBe('warn');
       expect(b.armorOn).toBe(false);
-      expect(b.invulnerable).toBe(false); // báo trước 600 ms: còn nhận sát thương
-      ev = run(w, 600 + 2 * STEP_MS);
+      expect(b.invulnerable).toBe(false); // đang báo trước: còn nhận sát thương
+      ev = run(w, warn + 2 * STEP_MS);
       expect(ev.find((e) => e.type === 'bossArmor')?.state).toBe('on');
       expect(b.armorOn).toBe(true);
       expect(b.invulnerable).toBe(true);
       const onAt = w.time;
-      expect(onAt - t0).toBeGreaterThanOrEqual(cd + 600);
+      expect(onAt - t0).toBeGreaterThanOrEqual(cd + warn);
       ev = run(w, ms - 4 * STEP_MS);
       expect(b.armorOn).toBe(true);
       ev = run(w, 8 * STEP_MS);
@@ -68,7 +69,7 @@ describe('K-234 (1) 🛡 Gọi giáp', () => {
     });
   it('trúng đòn khi giáp bật = 0 sát thương, hết giáp nhận lại', () => {
     const { w, b } = awake('medium');
-    run(w, BD.medium!.armorCdMs + 600 + 2 * STEP_MS);
+    run(w, BD.medium!.armorCdMs + BD.medium!.armorWarnMs + 2 * STEP_MS);
     expect(b.armorOn).toBe(true);
     const hp = b.hp;
     expect(b.takeHit(w, 99999)).toBe(0);
@@ -133,13 +134,13 @@ describe('K-234 (2) hồi máu khi yên', () => {
   });
   it('đòn bị giáp chặn (0 sát thương) không tính là trúng', () => {
     const { w, b } = awake('medium');
-    run(w, BD.medium!.armorCdMs + 600 + 2 * STEP_MS);
+    run(w, BD.medium!.armorCdMs + BD.medium!.armorWarnMs + 2 * STEP_MS);
     expect(b.armorOn).toBe(true);
     b.hp = Math.round(b.maxHp * 0.5);
-    run(w, 500);
+    run(w, 200);
     const hp = b.hp;
     expect(b.takeHit(w, 10)).toBe(0); // giáp chặn
-    run(w, 1000);
+    run(w, 400);
     expect(b.armorOn).toBe(true);
     expect(b.hp).toBeGreaterThan(hp);
   });
