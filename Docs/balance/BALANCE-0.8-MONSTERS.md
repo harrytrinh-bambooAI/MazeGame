@@ -1,5 +1,5 @@
 # BALANCE-0.8 · Cân bằng quái (một mình + đội) · K-251227-190
-Phiên bản: v1.00 · 2026-12-27 · Justin (BE-1)
+Phiên bản: v1.04 · 2026-12-27 · Justin (BE-1)
 
 Nguồn đo: `src/sim/balanceMonsters.test.ts` (đo như khi chơi thật: cờ classKit + setTier + creepLive bật, đồ tham chiếu đúng cấp, bạo kích tắt để đo sạch). Nguồn số: `src/content/data/combat.json › creepLiveScale`. Golden không đổi (cờ live tắt ở golden/bot/cân bằng cũ).
 
@@ -78,6 +78,43 @@ Ván bot đi hết màn (đồ tham chiếu, 2 hạt giống, tối đa 6 phút;
 | Đầm cấp 23 | 1 | 1/2, hạ 2, 337 s | 1/2, hạ 2, 337 s |
 | Đầm cấp 23 | 3 | 0/2, hạ 76, 360 s | 0/2, hạ 78, 360 s |
 
+## 7. Hotfix 0.7.9 (K-251227-214, Harry: "boss mạnh hơn, quái không chém một phát, bắt buộc phải né") · trước = bảng §4
+Theo `Docs/product/MONSTER-MECHANICS.md` v1.00 (Mia). Mọi thứ nằm sau cờ `creepLive` (golden/bot cũ 0 khác biệt: golden + partyScale + balance + boss test 147/147 xanh). Số ở `combat.json › creepLiveScale` và `liveRules`.
+| Số | 0.8 (trước) | 0.7.9 (sau) |
+|---|---|---|
+| Quái cơ bản máu / công | ×3 / ×3 | ×5 / ×3 |
+| Tốc / hồi đòn | 1,25 / 1,25 | 1,4 / 1,4 |
+| Sàn: đòn hạ quái / một đòn quái ≥ % máu | 4 đòn / 6% | 8 đòn / 9% |
+| Tinh anh máu / công thêm | 2,2 / 2,5 | 2,6 / 3 |
+| Hồi máu nền Hộ vệ | 1%/s mọi lúc | 0,5%/s chỉ khi 5 s không trúng/đánh trúng; Xạ thủ/Pháp sư 0,25%/s ngoài trận |
+| Bất tử sau trúng | 1000 ms | 500 ms |
+| Bình hồi phục / khiên bong bóng | 35%, không hồi chiêu / 30% 15 s | 25% hồi chiêu 30 s (MazeScene) / 20% 10 s |
+| Khiên bộ Vệ Binh | ≤ 50% | ≤ 30% |
+| Boss máu / công | ×1 / ×1 | ×2 / ×1,6; đổi pha bất tử +1 s |
+| Đòn chí tử boss | không | mỗi boss 1 đòn (Pháo Rêu, Kẹp Cua, Sóng Bùn, Lốc Bánh Răng, Hơi Thở Rồng), báo trước ≥ 1800 ms, hạ ngay (máu tối đa + khiên + 1), bỏ qua giáp/khiên/bất tử/trần |
+| Tinh anh | không | Đòn Đỏ vòng đỏ bán kính 120 px báo 1500 ms, hồi 10 s, chí tử; khiên tạm bất tử 2,5 s ở 66%/33% máu |
+| Công thức sàn | `max(máu×hp, minHits × mitigate(đòn_người_mạnh, giáp))`; công ≥ `minHitPct × máuNgười × (50+giáp)/50` | giữ |
+Một mình (đòn đánh thường, đồ tham chiếu, bạo kích tắt), trước → sau:
+| Nghề | Cấp | Vùng (quái Lv) | Đòn hạ thường | Đòn hạ tinh anh | Quái hạ người (thường / tinh anh) | Giây hạ thường |
+|---|---|---|---|---|---|---|
+| Hộ vệ | 5 | Rừng (5) | 5.5 → 8.5 | 9 → 11 | 8.5 → 8.5 / 7.1 → 3.3 | 5.3 → 4.3 |
+| Hộ vệ | 23 | Rừng (10) | 5 → 9 | 9 → 11 | 16.7 → 11.1 / 16.7 → 4.3 | 5 → 12 |
+| Hộ vệ | 23 | Đầm (23) | 6 → 10 | 9.5 → 12.5 | 11.9 → 11.1 / 9.8 → 3.5 | 9.1 → 14.6 |
+| Hộ vệ | 30 | Rừng (10) | 5 → 9 | 9 → 11 | 16.7 → 11.1 / 16.7 → 4.3 | 5 → 12 |
+| Hộ vệ | 30 | Đầm (30) | 6 → 10 | 10.5 → 12.5 | 14.7 → 11.1 / 12.2 → 3.8 | 9.1 → 9.1 |
+| Xạ thủ | 5 | Rừng (5) | 5 → 9 | 9 → 13.5 | 4.1 → 4.1 / 3.4 → 2.5 | 2.1 → 4.1 |
+| Xạ thủ | 23 | Rừng (10) | 5 → 9 | 9 → 15 | 16.6 → 11.1 / 16.6 → 4.3 | 2.1 → 4.1 |
+| Xạ thủ | 23 | Đầm (23) | 5 → 7 | 10 → 13.5 | 5.3 → 5.3 / 4.4 → 3.2 | 2.1 → 3.9 |
+| Xạ thủ | 30 | Rừng (10) | 5 → 9 | 9 → 15 | 16.7 → 11.1 / 16.7 → 4.3 | 2.1 → 4.1 |
+| Xạ thủ | 30 | Đầm (30) | 6 → 7.5 | 11 → 14 | 6.3 → 6.3 / 5.3 → 2.8 | 2.5 → 3.9 |
+| Pháp sư | 5 | Rừng (5) | 5.5 → 9 | 9 → 13.5 | 3.8 → 3.8 / 3.2 → 2.6 | 2.5 → 4.3 |
+| Pháp sư | 23 | Rừng (10) | 5 → 9 | 9 → 15 | 16.5 → 11.1 / 14.8 → 4.3 | 2.2 → 4.1 |
+| Pháp sư | 23 | Đầm (23) | 5 → 6.5 | 11 → 13.5 | 4.3 → 4.3 / 3.6 → 3 | 2.5 → 4 |
+| Pháp sư | 30 | Rừng (10) | 5 → 9 | 9 → 15 | 16.7 → 11.1 / 16.7 → 4.3 | 2.2 → 4.1 |
+| Pháp sư | 30 | Đầm (30) | 5 → 7 | 12 → 13.5 | 5.1 → 5.1 / 4.3 → 3.1 | 2.5 → 4.6 |
+Boss (bot, chỉ số live, 1 ván/nghề): trước 59–198 s, sau **92–327 s** (Rừng 166/197/233, Mỏ 327/92/184, Đầm 230/152/233 s cho Hộ vệ/Xạ thủ/Pháp sư); bot vẫn 0 lần bị hạ vì bot tự né mọi vòng báo (kể cả vòng đỏ), khớp ý "né được thì sống". Đạt tiêu chí §7 Mia: (1) thường ≥ 8 đòn, đòn thường + 1 chiêu (≤ 4,5× công ở cấp ≤ 40) không hạ được; tinh anh 11–15 đòn. (2) quái hạ Hộ vệ ~7–11 đòn, Xạ thủ/Pháp sư ~3–5,5 (sát cận dưới). Giây hạ thường 4–12 s.
+Chưa làm / chưa đo: e2e boss né/không né ở 667 và 1920; bảng đòn 💨/🛡 từng quái (hệ số ×2, báo trước 700/1000 trong `enemies.json`), trần đòn boss theo loại, `exposed` ×1,5 sau pha vô địch và đòn chí tử cuối pha, Cẩm nang 🛡/💨/‼️ (FE), render vòng đỏ (`telegraph.lethal`) và hào quang khiên tinh anh (`enemyFx elite_shield`) ở FE; bot đội 2/3 người.
+
 ## 6. Giới hạn còn lại
 - Bot đội 3 người ở Đầm cấp 23 thua 0/2 cả trước lẫn sau (bot không phối hợp, bị hạ hàng chục lần): không do đợt này, cần chơi thử thật. Số ván bot ít (2 hạt giống, 2 màn) vì máy tải; chưa đo bot Mỏ/Lâu đài, cấp 5/10/20/30 theo vùng.
 - Bảng mới đo đòn đánh thường, bạo kích tắt; chiêu và bạo kích giảm số đòn thực tế ~20–40%.
@@ -89,4 +126,5 @@ Ván bot đi hết màn (đồ tham chiếu, 2 hạt giống, tối đa 6 phút;
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2026-12-27 | Mục 7: hotfix 0.7.9 (chí tử, tinh anh, boss, hồi máu) trước/sau; mục 5b–5d nằm ở nhánh feat/balance-0.8 | Justin (BE-1) |
 | v1.00 | 2026-12-27 | Bản đầu: đo trước/sau, hệ số, giới hạn | Justin (BE-1) |
