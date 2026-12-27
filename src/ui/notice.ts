@@ -17,7 +17,7 @@ export function showNotice(id: string, text: string, actionLabel: string, onActi
     const close = document.createElement('button');
     close.textContent = '✕';
     close.setAttribute('aria-label', 'Đóng');
-    close.style.cssText = 'min-height:44px;min-width:44px;padding:6px 10px;border-radius:10px;border:1px solid #fff6;background:transparent;color:#fff;font:inherit;cursor:pointer';
+    close.style.cssText = 'min-height:44px;min-width:44px;padding:6px 10px;border:0;background:transparent;color:#fff;opacity:.7;text-shadow:0 0 2px #000,0 1px 3px #000,0 0 8px #000c;font:inherit;cursor:pointer';
     close.onclick = () => box.remove();
     box.append(span, go, close);
     document.body.appendChild(box);

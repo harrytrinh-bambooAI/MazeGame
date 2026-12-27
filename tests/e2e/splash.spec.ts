@@ -21,7 +21,9 @@ test('SPLASH · hiện, Bắt đầu đi tiếp (chuột), không còn splash', 
 
 test('SPLASH · Enter bắt đầu; Thoát hiện lời tạm biệt, Quay lại về splash', async ({ page }) => {
   await page.addInitScript(() => {
-    window.close = () => {}; // tab thường không đóng được
+    window.close = () => {}; // cửa sổ vẫn còn sau khi đóng
+    const mm = window.matchMedia.bind(window);
+    window.matchMedia = (q: string) => (q.includes('display-mode: standalone') ? ({ ...mm('all'), matches: true, media: q } as MediaQueryList) : mm(q));
   });
   await page.goto(URL);
   await expect(page.getByTestId('splash')).toBeVisible();

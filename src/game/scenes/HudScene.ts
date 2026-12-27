@@ -11,7 +11,7 @@ import { pendingRitual } from '@/domain/character/skills';
 import { attackPopupInfo, kitIconFrame, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
-import { characterPower } from '@/domain/character/power';
+import { characterPower, powerOfStats } from '@/domain/character/power';
 import { CLASS_KIT_LIVE } from '@/domain/character/classKit';
 import { Tile } from '@/sim/grid';
 import { mapSpecials, paintMapPixels } from '../view/minimapPixels';
@@ -1169,28 +1169,35 @@ export class HudScene extends Phaser.Scene {
     const need = c ? expToNext(this.app.content.progression, c.level) : 0;
     bar(88, 14, need ? (c?.exp ?? 0) / need : 1, COLORS.lime);
     this.expText.setText(need ? `⭐ EXP ${c?.exp ?? 0}/${need}` : '⭐ EXP đầy');
-    if (c) {
-      const key = `${c.level}|${JSON.stringify(c.equipment)}|${c.exp}`;
-      if (this.powerKey !== key) {
-        this.powerKey = key;
-        const to = characterPower(this.app.content, { ...c, classKit: CLASS_KIT_LIVE }, this.app.service.view(c.id)!.items);
-        const from = this.powerVal;
-        this.powerVal = to;
-        const show = (n: number) => this.powerText.setText(`⚡ ${Math.round(n).toLocaleString('vi-VN')}`);
-        this.powerTween?.remove();
-        this.powerTween = undefined;
-        if (from < 0 || from === to || this.app.store.get().settings.reduceMotion) {
-          show(to); // lần đầu / không đổi / giảm chuyển động: nhảy thẳng số mới
-          this.powerText.setColor('#FFD23F');
-        } else {
-          // Số đếm từ cũ → mới: xanh khi tăng, đỏ khi giảm, xong về vàng (chỉ đổi màu lúc đang đếm).
-          this.powerText.setColor(to > from ? '#3DDC84' : '#FF5A5A');
-          this.powerTween = this.tweens.addCounter({
-            from, to, duration: 700, ease: 'Sine.easeOut',
-            onUpdate: (t) => show(t.getValue() ?? to),
-            onComplete: () => { show(to); this.powerText.setColor('#FFD23F'); this.powerTween = undefined; },
-          });
-        }
+    // ⚡ chiến lực LUÔN có số: thiếu nhân vật / kho đồ (tải chậm, khách chơi chung, đổi nhân vật) hoặc tính lỗi → tính từ chỉ số anh hùng đang có.
+    const items = c ? this.app.service.view(c.id)?.items : undefined;
+    const key = c && items ? `c|${c.id}|${c.level}|${JSON.stringify(c.equipment)}|${c.exp}` : `h|${h.maxHp}|${h.maxMana}|${h.atk}|${h.def}|${h.speed}`;
+    if (this.powerKey !== key || !this.powerText.text) {
+      this.powerKey = key;
+      const fromHero = () => powerOfStats({ hp: h.maxHp, mana: h.maxMana, atk: h.atk, def: h.def, speed: h.speed }, CLASS_KIT_LIVE);
+      let to: number;
+      try {
+        to = c && items ? characterPower(this.app.content, { ...c, classKit: CLASS_KIT_LIVE }, items) : fromHero();
+      } catch {
+        to = fromHero();
+      }
+      if (!Number.isFinite(to)) to = 0;
+      const from = this.powerVal;
+      this.powerVal = to;
+      const show = (n: number) => this.powerText.active && this.powerText.setText(`⚡ ${Math.round(n).toLocaleString('vi-VN')}`);
+      this.powerTween?.remove();
+      this.powerTween = undefined;
+      if (from < 0 || from === to || this.app.store.get().settings.reduceMotion) {
+        show(to); // lần đầu / không đổi / giảm chuyển động: nhảy thẳng số mới
+        this.powerText.setColor('#FFD23F');
+      } else {
+        // Số đếm từ cũ → mới: xanh khi tăng, đỏ khi giảm, xong về vàng (chỉ đổi màu lúc đang đếm).
+        this.powerText.setColor(to > from ? '#3DDC84' : '#FF5A5A');
+        this.powerTween = this.tweens.addCounter({
+          from, to, duration: 700, ease: 'Sine.easeOut',
+          onUpdate: (t) => show(t.getValue() ?? to),
+          onComplete: () => { show(to); if (this.powerText.active) this.powerText.setColor('#FFD23F'); this.powerTween = undefined; },
+        });
       }
     }
     this.hpText.setText(h.gearShield > 0 ? `${Math.ceil(h.hp)} / ${h.maxHp} (+${Math.ceil(h.gearShield)})` : `${Math.ceil(h.hp)} / ${h.maxHp}`);

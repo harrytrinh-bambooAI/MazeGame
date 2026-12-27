@@ -51,6 +51,8 @@ export interface EquipmentFilter {
   excludeEquipped?: boolean;
   search?: string;
   sort?: 'newest' | 'level' | 'rarity' | 'name';
+  /** asc = tăng dần theo khóa, desc = giảm dần. Vắng = thứ tự mặc định cũ (mới/hiếm/cấp giảm dần, tên A→Z). */
+  dir?: 'asc' | 'desc';
 }
 
 export interface Page {
@@ -118,7 +120,9 @@ export function queryEquipment(
     rarity: (a, b) => rarityTier(content, b.rarity) - rarityTier(content, a.rarity) || b.level - a.level,
     name: (a, b) => nameOf(a.templateId).localeCompare(nameOf(b.templateId)) || b.level - a.level,
   };
-  matches.sort(cmp[sort]);
+  const natural = sort === 'name' ? 'asc' : 'desc';
+  const flip = f.dir !== undefined && f.dir !== natural ? -1 : 1;
+  matches.sort((a, b) => flip * cmp[sort](a, b));
   return { total: matches.length, items: matches.slice(page.offset, page.offset + page.limit) };
 }
 

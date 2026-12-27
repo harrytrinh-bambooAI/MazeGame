@@ -239,7 +239,7 @@ function TradeView({ app, s, charId, ui, go, close, engine }: ViewProps) {
         <span class="tr-gold" data-testid="trade-gold" aria-label={`${fmt(gold)} vàng`}>
           <Icon atlas="icons_core" frame="coin" size={22} /> <b>{fmt(gold)}</b>
         </span>
-        <button class="tr-btn icon" data-nav data-testid="trade-close" aria-label="Đóng" onClick={close}>✕</button>
+        <button class="tr-btn icon tr-x" data-nav data-testid="trade-close" aria-label="Đóng" onClick={close}>✕</button>
       </header>
       <div class="tr-body">{body}</div>
     </div>
