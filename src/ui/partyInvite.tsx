@@ -1,12 +1,54 @@
-// K-223 (MIDJOIN): đội trưởng đang chơi thấy bạn ⏳ (vào phòng sau khi đội đã bắt đầu) → nút ➕ ở mỗi bạn; bấm = đưa bạn vào đúng ván đang chạy.
-// Chỉ hiện khi bạn đó có cờ `mid` (máy v4 cũ bỏ qua tin `seat`) và đội còn chỗ. Không chữ, nút ≥ 44 px. Thẻ thông tin bạn (SOC-5) ngoài phạm vi.
+// Mời vào tổ (US-SOC-3). Đội trưởng: nút ➕ mỗi bạn ⏳ đang chờ ở phòng đang chơi → `inviteToParty` gửi `inv`; bạn thấy khung ✔/✖ (`InviteCard`, ở sảnh) → ✔ thì host `addMember`.
+// Chỉ icon + tên nhân vật, không chat chữ. Nút ≥ 44 px. `inviteToParty` / `inviteBlock` là CỔNG DUY NHẤT để mời (thẻ thông tin SOC-5 gọi lại đúng hai hàm này).
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
+import type { LanSession } from '@/net/session';
+import { SOC_FLAG } from '@/net/protocol';
+import { INVITE_MS, Inviter, InviteInbox, MAX_TEAM, type InviteEnd } from '@/party/invite';
+import type { PartyContext } from '@/party/context';
 import { useStore } from './hooks';
 import { Icon } from './icons';
 import './partyInvite.css';
 
-const MAX_TEAM = 3;
+const inviters = new WeakMap<PartyContext, Inviter>();
+const END_ICON: Record<InviteEnd, string> = { declined: '✖', expired: '⌛', lost: '📡' };
+
+function inviterOf(app: App, party: PartyContext): Inviter {
+  let v = inviters.get(party);
+  if (!v) {
+    v = new Inviter(
+      party.session,
+      (seat) => {
+        const m = party.session.room.members.find((x) => x.seat === seat);
+        if (!m?.sum || !party.host) return false;
+        void (async () => {
+          const mod = await import('@/party/summary');
+          if (!party.host?.addMember(seat, mod.seatFromSummary(m.sum!), mod.baseOf(m.sum!), m.sum)) app.toast('😕', 'warn');
+        })();
+        return true;
+      },
+      (_seat, why) => app.toast(END_ICON[why], 'warn'),
+    );
+    inviters.set(party, v);
+  }
+  return v;
+}
+
+/** Vì sao KHÔNG mời được bạn `seat` (icon huy hiệu xám) hoặc null = mời được: 👑 không phải đội trưởng, 🚫 tổ đủ, 🔄 máy cũ (thiếu cờ `mid`/`soc`), ⏳ đang chờ trả lời. */
+export function inviteBlock(app: App, seat: number): '👑' | '🚫' | '🔄' | '⏳' | null {
+  const party = app.party;
+  if (!party?.host) return '👑';
+  if (party.info.party.length >= MAX_TEAM) return '🚫';
+  const m = party.session.room.members.find((x) => x.seat === seat);
+  if (!m?.f?.includes('mid') || !m.f.includes(SOC_FLAG)) return '🔄';
+  return inviterOf(app, party).waiting(seat) ? '⏳' : null;
+}
+
+/** Mời bạn `seat` vào tổ (gửi `inv`); true = đã gửi. Một lời mời mở mỗi bạn một lúc. */
+export function inviteToParty(app: App, seat: number): boolean {
+  if (inviteBlock(app, seat) !== null || !app.party) return false;
+  return inviterOf(app, app.party).invite(seat);
+}
 
 export function PartyInvite({ app }: { app: App }) {
   const screen = useStore(app.store, (s) => s.screen);
@@ -14,28 +56,67 @@ export function PartyInvite({ app }: { app: App }) {
   const [, force] = useState(0);
   useEffect(() => {
     if (!party) return;
-    return party.session.subscribe(() => force((n) => n + 1));
+    const inv = inviterOf(app, party);
+    const offInv = inv.subscribe(() => force((n) => n + 1));
+    const off = party.session.subscribe(() => {
+      const r = party.session.room;
+      if (r.phase === 'closed') inv.dispose();
+      else for (const seat of inv.pending()) if (r.members.find((m) => m.seat === seat)?.away !== false) inv.drop(seat); // rớt mạng / rời phòng → đóng (AC-SOC-3-7)
+      force((n) => n + 1);
+    });
+    return () => (off(), offInv());
   }, [party]);
-  const host = party?.host;
-  if (screen !== 'playing' || !party || !host) return null;
+  if (screen !== 'playing' || !party?.host) return null;
   const r = party.session.room;
-  if (r.phase !== 'started' || party.info.party.length >= MAX_TEAM) return null;
-  const waiting = r.members.filter((m) => !m.away && m.hero && m.sum && m.f?.includes('mid') && !party.info.party.includes(m.seat));
-  if (!waiting.length) return null;
-  const invite = async (seat: number) => {
-    const m = party.session.room.members.find((x) => x.seat === seat);
-    if (!m?.sum) return;
-    const { baseOf, seatFromSummary } = await import('@/party/summary');
-    if (!host.addMember(seat, seatFromSummary(m.sum), baseOf(m.sum), m.sum)) app.toast('😕', 'warn');
-  };
+  if (r.phase !== 'started') return null;
+  const inv = inviterOf(app, party);
+  const waiting = r.members.filter((m) => !m.away && m.hero && m.sum && !party.info.party.includes(m.seat) && ['⏳', null].includes(inviteBlock(app, m.seat)));
+  if (!waiting.length || party.info.party.length >= MAX_TEAM) return null;
   return (
     <div class="party-invite" data-testid="party-invite" role="group" aria-label="Bạn đang chờ vào đội">
-      {waiting.map((m) => (
-        <button key={m.seat} class="pinv-btn" data-nav data-testid={`party-invite-${m.seat}`} aria-label={`Mời ${m.hero!.n ?? 'bạn'} vào ván`} title="Mời vào ván" onClick={() => void invite(m.seat)}>
-          <Icon atlas="icons_portraits" frame={`${m.hero!.cls}_${m.hero!.g === 'f' ? 'female' : 'male'}`} size={32} />
-          <i aria-hidden="true">➕</i>
-        </button>
-      ))}
+      {waiting.map((m) => {
+        const wait = inv.waiting(m.seat);
+        const name = m.hero!.n ?? 'bạn';
+        return (
+          <button key={m.seat} class={`pinv-btn${wait ? ' wait' : ''}`} data-nav data-testid={`party-invite-${m.seat}`} data-inv={wait ? 'wait' : (inv.lastEnd(m.seat) ?? 'idle')} aria-disabled={wait ? 'true' : undefined} aria-label={wait ? `Đang chờ ${name} trả lời` : `Mời ${name} vào ván`} title="Mời vào ván" onClick={() => void inviteToParty(app, m.seat)}>
+            <Icon atlas="icons_portraits" frame={`${m.hero!.cls}_${m.hero!.g === 'f' ? 'female' : 'male'}`} size={32} />
+            <i aria-hidden="true">{wait ? '⏳' : '➕'}</i>
+            {wait && <b class="pinv-bar" style={{ animationDuration: `${INVITE_MS}ms` }} />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Phía bạn được mời (ở sảnh): khung lớn "👑➕" với ✔ / ✖; 30 s hết thì tự đóng. */
+export function InviteCard({ s }: { s: LanSession }) {
+  const [inbox] = useState(() => new InviteInbox(s, () => s.room.host));
+  const [, force] = useState(0);
+  useEffect(() => {
+    const a = inbox.subscribe(() => force((n) => n + 1));
+    const b = s.subscribe(() => (inbox.sync(), force((n) => n + 1)));
+    return () => (a(), b(), inbox.dispose());
+  }, []);
+  if (inbox.from === null) return null;
+  const room = s.room;
+  const hostM = room.members.find((m) => m.seat === inbox.from);
+  const meM = room.members.find((m) => m.seat === room.me);
+  const face = (h: typeof hostM) => (h?.hero ? <Icon atlas="icons_portraits" frame={`${h.hero.cls}_${h.hero.g === 'f' ? 'female' : 'male'}`} size={48} /> : <span aria-hidden="true">🙂</span>);
+  return (
+    <div class="req-wrap">
+      <div class="req" data-testid="req-invite" role="alertdialog" aria-label="Đội trưởng mời vào tổ">
+        <div class="req-row">
+          <span class="req-face" data-testid="req-from">{face(hostM)}<small>{hostM?.hero?.n ?? ''}</small></span>
+          <span class="req-ic" aria-hidden="true">👑➕</span>
+          <span class="req-face">{face(meM)}<small>{meM?.hero?.n ?? ''}</small></span>
+        </div>
+        <div class="req-time" aria-hidden="true"><b style={{ animationDuration: `${INVITE_MS}ms` }} /></div>
+        <div class="req-btns">
+          <button class="req-ok" data-nav data-testid="req-accept" aria-label="Đồng ý" onClick={() => inbox.answer(true)}>✔</button>
+          <button class="req-no" data-nav data-testid="req-decline" aria-label="Không" onClick={() => inbox.answer(false)}>✖</button>
+        </div>
+      </div>
     </div>
   );
 }

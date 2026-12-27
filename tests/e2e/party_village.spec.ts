@@ -120,6 +120,7 @@ for (const { w, h } of SIZES) {
       await A.page.screenshot({ path: `test-results-partyvillage/t13-invite-${w}x${h}.png` });
       await noScroll(A.page);
       await invite.tap();
+      await C.page.getByTestId('req-accept').tap({ timeout: 10_000 }); // SOC-7: bạn được mời phải ✔ rồi mới vào ván
       for (const p of [A, B, C]) await expect.poll(() => heroCount(p.page), { timeout: 40_000 }).toBe(3);
       await expect.poll(() => levelId(C.page), { timeout: 30_000 }).toBe(la);
       await A.page.waitForTimeout(4000);
