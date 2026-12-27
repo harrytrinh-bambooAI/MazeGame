@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🎒 Mặc vũ khí khác khi đang trong ván (mở Balo → Mặc vào): nhân vật cầm vũ khí mới và ô chiêu đổi theo ngay, có máy kiểm tự động Búa ↔ Kiếm (Charlie, K-251227-199, BUG-K184-01)
 - 🖼️ Kho chiêu: ô danh sách của chiêu đang dùng dạng 2 giờ hiện icon dạng 2 có huy hiệu số 2, giống ô chọn 1-2-3 (Charlie, K-251227-199)
 - 🔒 Cầm vũ khí nào chỉ tung được chiêu của vũ khí đó: lệnh tung chặn chiêu Búa khi đang cầm Kiếm (và ngược lại), cả bàn phím, cảm ứng và tay cầm (Charlie, K-251227-199)
 - 📋 Bảng chiêu theo vũ khí (Hộ vệ Kiếm/Búa, Pháp sư Gậy 1 tay/Gậy 2 tay, Xạ thủ Cung/Súng/Nỏ/Pháo): mỗi vũ khí đủ mọi hệ × 5 chiêu mở ở cấp 10/20/30/40/50, không thiếu chiêu nào; có máy kiểm tự động (Charlie, K-251227-199)
