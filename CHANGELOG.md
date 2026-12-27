@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.7.13] · 2026-12-28
 - Nhìn thấy giáp của boss: vòng vàng quanh boss khi bất tử (vòng mảnh khi sắp bật), chữ 🛡 khi đánh trúng giáp, và số xanh "+N" nổi lên khi boss hồi máu (K-251227-235).
 
 ## [0.7.12] · 2026-12-28
