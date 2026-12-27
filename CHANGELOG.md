@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Hành trình: nút ▶ to giờ có nhãn chế độ ngay cạnh — "📜 Cốt truyện · Màn 1/8" hoặc "⏯ Chơi tiếp" (chỗ dở) — để bé biết đang chơi cốt truyện hay tiếp ván dở; Mê cung tự do vẫn là 🌀 riêng (Hank, K-251227-175)
+
 ## [0.7.5] · 2026-12-27
 
 - Sửa bản đồ nhỏ ở làng: icon NPC (giỏ hàng, !, búa…) không còn bị lệch lên trên ra ngoài khung, nằm đúng chỗ NPC đứng (K-251227-171)

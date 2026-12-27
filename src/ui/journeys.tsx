@@ -182,6 +182,7 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
     need_level: `📜 CẦN CẤP ${q?.minLevel ?? ''}`,
     done: '✓ ĐÃ XONG VÙNG',
   }[card.kind];
+  const modeTag = { resume: '⏯ Chơi tiếp', story: `📜 Cốt truyện · Màn ${Math.min(done + 1, mains.length)}/${mains.length}`, need_level: `📜 Cần cấp ${q?.minLevel ?? ''}`, done: '✓ Xong vùng' }[card.kind];
   const title = card.kind === 'resume' ? resumeTitle : card.kind === 'done' ? (nextRegion ? `Đi tiếp: ${nextRegion.name}` : '💡 Đèn Trụ cuối') : q?.title ?? '';
   const nextOpen = !!nextRegion && character.unlockedRegions.includes(nextRegion.id);
   const mainClick = () => {
@@ -245,7 +246,10 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
               <b>{region.name}</b>
               {hint && <span class={`jn-fit${hint.below ? ' below' : ''}`} data-testid="journey-level-hint">{hint.below ? '⚠ hơi khó' : '✓ vừa sức'}</span>}
             </span>
-            <span class="jn-go" aria-hidden="true">{card.kind === 'need_level' || mainDisabled ? '⏸' : '▶'}</span>
+            <span class="jn-gowrap" aria-hidden="true">
+              <span class="jn-go">{card.kind === 'need_level' || mainDisabled ? '⏸' : '▶'}</span>
+              <span class="jn-mode" data-testid="journey-mode">{modeTag}</span>
+            </span>
             <span class="jn-mfoot">
               <small>{label}</small>
               <strong>{title}</strong>
