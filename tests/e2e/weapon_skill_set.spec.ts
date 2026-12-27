@@ -150,3 +150,144 @@ test('55 chiêu theo vũ khí: mỗi vũ khí tung ≥ 2 chiêu thấy clip riê
   }
   expect(errs, errs.join('\n')).toEqual([]);
 });
+
+// Charlie K-251227-183: 22 biến thể chiêu theo vũ khí (WEAPON-SKILL-VARIANTS). Với mỗi vũ khí có sách: học + đổi dạng ở làng (Balo → Sách), đặt vào ô 1 (K), rồi tung biến thể trong mê cung
+// bằng CẢM ỨNG (667×375), BÀN PHÍM và TAY CẦM (1920×1080).
+const VAR_OUT = 'Docs/qa/weapon-skill-variants';
+type Case = { cls: 'guardian' | 'mage' | 'ranger'; weapon: string; base: string; book: string | null; slot: number };
+// book = null: dạng đã học từ vũ khí khác cùng dòng/mốc (cờ khóa theo chiêu gốc) → chỉ đổi dạng.
+const CASES: Case[] = [
+  { cls: 'guardian', weapon: 'hammer', base: 'kit_guardian_kim_10_hammer', book: 'book:variant_1', slot: 1 },
+  { cls: 'mage', weapon: 'scepter', base: 'kit_mage_lua_10_scepter', book: 'book:variant_1', slot: 1 },
+  { cls: 'ranger', weapon: 'gun', base: 'kit_ranger_gio_10_gun', book: 'book:variant_1', slot: 1 },
+  { cls: 'ranger', weapon: 'crossbow', base: 'kit_ranger_gio_10_crossbow', book: null, slot: 1 },
+  { cls: 'ranger', weapon: 'beam_cannon', base: 'kit_ranger_gio_10_beam_cannon', book: null, slot: 1 },
+];
+
+/** Làng: tạo nghề, cấp 50, cầm từng vũ khí, mở dạng biến thể bằng sách + đổi dạng + đặt ô 1 qua giao diện Balo → Sách. */
+async function prepareVariants(page: Page, tag: string) {
+  const ids: Record<string, string> = {};
+  for (const cls of ['guardian', 'mage', 'ranger'] as const) {
+    const cs = CASES.filter((c) => c.cls === cls);
+    const r = await app<{ id: string; items: Record<string, string> }>(
+      page,
+      `app.updateSettings({ cheats: true, touchControls: 'on' });
+       const c = await app.createCharacter({ name: ({ guardian: 'Ba', mage: 'Kem', ranger: 'Sua' })['${cls}'], classId: '${cls}', gender: 'male' });
+       await app.openBase(c.id, 'bag'); await app.runCheat('level 50');
+       const find = (t) => [...app.content.itemTemplates.values()].find((x) => x.weaponType === t && !x.craftOnly);
+       const ws = ${JSON.stringify(cs.map((c) => c.weapon))}.map(find);
+       const g = await app.service.dispatch({ type: 'dev.grant', charId: c.id, requestId: crypto.randomUUID(), items: ws.map((t) => ({ templateId: t.id, level: Math.max(1, t.minLevel), rarity: 'rare' })), stacks: { 'book:variant_1': 3, 'book:variant_2': 3 } });
+       return { id: c.id, items: Object.fromEntries(ws.map((t, i) => [t.weaponType, g.value.itemIds[i]])) };`,
+    );
+    ids[cls] = r.id;
+    for (const k of cs) {
+      const okEq = await app<{ ok: boolean; code?: string }>(page, `let r; for (let i = 0; i < 6; i++) { r = await app.service.dispatch({ type: 'item.equip', charId: '${r.id}', requestId: crypto.randomUUID(), itemId: '${r.items[k.weapon]}' }); if (r.ok) break; await new Promise((x) => setTimeout(x, 800)); } return { ok: r.ok, code: r.error && r.error.code };`);
+      expect(okEq, `mặc ${k.weapon}`).toMatchObject({ ok: true });
+      await page.getByLabel('Sách kỹ năng').first().click();
+      await expect(page.getByTestId('kit-vault')).toBeVisible();
+      await page.waitForTimeout(4000); // như các ca trên: đợi Balo cập nhật theo vũ khí vừa mặc
+      await expect(page.getByTestId(`kit-skill-${k.base}`)).toBeVisible({ timeout: 20_000 });
+      await page.getByTestId(`kit-skill-${k.base}`).click();
+      await page.mouse.move(1, 1); // bỏ rê chuột: pop-up mô tả chiêu che nút đổi dạng
+      await page.waitForTimeout(400);
+      if (k.book) {
+        await page.getByTestId('kit-learn-book').click(); // học bằng sách: dùng luôn dạng mới
+        await expect(page.getByTestId('kit-form-variant')).toHaveClass(/selected/);
+        await page.mouse.move(1, 1);
+        await page.getByTestId('kit-form-base').click(); // đổi dạng ở làng
+        await expect(page.getByTestId('kit-form-base')).toHaveClass(/selected/);
+      } else {
+        await expect(page.getByTestId('kit-form-base')).toBeVisible(); // cờ dạng dùng chung theo chiêu gốc
+      }
+      await page.getByTestId('kit-form-variant').click();
+      await expect(page.getByTestId('kit-form-variant')).toHaveClass(/selected/);
+      await page.screenshot({ path: `${VAR_OUT}/${tag}-doi-dang-${k.weapon}.png` });
+      await page.mouse.move(1, 1);
+      await page.waitForTimeout(400);
+      await page.getByTestId(`kit-slot-${k.slot}`).click();
+      await expect(page.getByTestId(`kit-slot-${k.slot}`)).toHaveAttribute('data-skill', `${k.base}_v1`);
+    }
+  }
+  return ids;
+}
+
+/** Vào mê cung bằng nhân vật `charId`, cầm vũ khí `weapon`; trả id chiêu ở ô K (phải là dạng biến thể). */
+async function enterAs(page: Page, charId: string, cls: string, weapon: string, first: boolean) {
+  if (first) {
+    await page.evaluate(`(async () => { await window.__mca.app.play('${charId}', 'gen:forest:wsv-${cls}'); })()`);
+    await page.waitForFunction(`window.__mca.maze() && window.__mca.maze().world.level.id === 'gen:forest:wsv-${cls}'`, null, { timeout: 30_000 });
+  }
+  // Ván vừa dựng có thể còn nhận vũ khí cũ: mặc lại tới khi ô K đúng dạng biến thể của vũ khí này.
+  for (let i = 0; i < 4; i++) {
+    await page.evaluate(`(async () => { const a = window.__mca.app; const v = a.service.view('${charId}'); const it = [...v.items.values()].find((i) => a.content.itemTemplates.get(i.templateId).weaponType === '${weapon}'); await a.cmd('item.equip', { itemId: it.id }); })()`);
+    await page.waitForTimeout(1500);
+    if (await page.evaluate(`(() => { const k = window.__mca.maze().world.hero.skills.K; return !!k && k.id.endsWith('${weapon}_v1'); })()`)) break;
+  }
+  return page.evaluate(`window.__mca.maze().world.hero.skills.K.id`) as Promise<string>;
+}
+async function castCheck(page: Page, expectId: string, press: () => Promise<void>) {
+  await page.evaluate(`(() => { const m = window.__mca.maze(); const h = m.world.hero; h.maxMana = 999; h.mana = 999; h.hp = h.maxHp; h.state === 'cast' && h.setState('idle', m.world.time); h.cooldownUntil.K = 0; m.lastCastId = ''; })()`);
+  await press();
+  await page.waitForFunction(`window.__mca.maze().lastCastId !== ''`, null, { timeout: 20_000 });
+  expect(await page.evaluate(`window.__mca.maze().lastCastId`)).toBe(expectId);
+}
+const stages = async (page: Page, ids: Record<string, string>, tag: string, press: (c: Case) => Promise<void>) => {
+  const played = new Set<string>();
+  for (const c of CASES) {
+    const kid = await enterAs(page, ids[c.cls]!, c.cls, c.weapon, !played.has(c.cls));
+    played.add(c.cls);
+    expect(kid).toBe(`${c.base}_v1`);
+    await castCheck(page, kid, () => press(c));
+    await page.screenshot({ path: `${VAR_OUT}/${tag}-tung-${c.weapon}.png` });
+  }
+};
+
+test.describe('biến thể theo vũ khí: cảm ứng 667×375', () => {
+  test.use({ viewport: { width: 667, height: 375 }, hasTouch: true });
+  test.setTimeout(240_000);
+  test('Búa, Gậy 2 tay, Súng, Nỏ, Pháo: học sách → đổi dạng ở làng → chạm nút chiêu tung biến thể', async ({ page }) => {
+    const errs: string[] = [];
+    page.on('pageerror', (e) => errs.push(String(e)));
+    await newGameByKeyboard(page, 'Bo');
+    const ids = await prepareVariants(page, 'mobile');
+    await stages(page, ids, 'mobile', async () => {
+      await expect(page.getByTestId('touch-k')).toBeVisible();
+      const box = (await page.getByTestId('touch-k').boundingBox())!;
+      expect(Math.min(box.width, box.height), 'nút chiêu ≥ 44 px').toBeGreaterThanOrEqual(44);
+      await page.getByTestId('touch-k').tap();
+    });
+    expect(await page.evaluate(`document.documentElement.scrollHeight <= window.innerHeight + 1`), 'không cuộn dọc').toBe(true);
+    expect(errs, errs.join('\n')).toEqual([]);
+  });
+});
+
+test.describe('biến thể theo vũ khí: bàn phím + tay cầm 1920×1080', () => {
+  test.use({ viewport: { width: 1920, height: 1080 } });
+  test.setTimeout(240_000);
+  test('Búa, Gậy 2 tay, Súng, Nỏ, Pháo: phím K và nút ○ tay cầm tung đúng dạng biến thể', async ({ page }) => {
+    const errs: string[] = [];
+    page.on('pageerror', (e) => errs.push(String(e)));
+    await page.addInitScript(() => {
+      const pad = { id: 'Wireless Controller (STANDARD GAMEPAD)', index: 0, connected: false, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 18 }, () => ({ pressed: false, value: 0 })) };
+      (window as unknown as { __pad: typeof pad }).__pad = pad;
+      navigator.getGamepads = () => [pad.connected ? (pad as unknown as Gamepad) : null, null, null, null];
+    });
+    await newGameByKeyboard(page, 'Bo');
+    const ids = await prepareVariants(page, 'web');
+    const setPad = (on: boolean) => page.evaluate((c) => ((window as unknown as { __pad: { connected: boolean } }).__pad.connected = c), on);
+    const circle = async (hold = 120) => {
+      const set = (v: boolean) => page.evaluate((p) => { const b = (window as unknown as { __pad: { buttons: { pressed: boolean; value: number }[] } }).__pad.buttons[1]!; b.pressed = p; b.value = p ? 1 : 0; }, v);
+      await set(true);
+      await page.waitForTimeout(hold);
+      await set(false);
+    };
+    await stages(page, ids, 'web-ban-phim', async () => {
+      await page.keyboard.press('k');
+    });
+    await setPad(true);
+    await stages(page, ids, 'web-tay-cam', async () => {
+      await circle();
+    });
+    expect(errs, errs.join('\n')).toEqual([]);
+  });
+});

@@ -9,7 +9,7 @@ const base = (id: string) => content.classKit.skills.find((s) => s.id === id)!;
 
 describe('chiêu theo vũ khí: dữ liệu', () => {
   it.each([['guardian', 'hammer', 10], ['mage', 'scepter', 15], ['ranger', 'gun', 10], ['ranger', 'crossbow', 10], ['ranger', 'beam_cannon', 10]] as const)('%s cầm %s có %i chiêu (hệ × 5 mốc), mỗi chiêu cùng nghề/dòng/mốc/hành vi với chiêu gốc nhưng khác chỉ số', (cls, weapon, n) => {
-    const h = ws.filter((s) => s.classId === cls && s.weapon === weapon);
+    const h = ws.filter((s) => s.classId === cls && s.weapon === weapon && !s.variantOf);
     expect(h).toHaveLength(n);
     expect(new Set(h.map((s) => `${s.line}${s.level}`)).size).toBe(n);
     for (const s of h) {

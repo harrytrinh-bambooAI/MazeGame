@@ -434,7 +434,8 @@ export const KitSkillSchema = SkillSchema.omit({ variantOf: true }).extend({
   note: z.string().optional(),
 });
 /** Chiêu theo loại vũ khí (IN-59 phương án B): `weapon` = loại vũ khí (hammer…), `counterpart` = id chiêu gốc (trong `skills`) mà nó thay khi cầm vũ khí đó. */
-export const KitWeaponSkillSchema = KitSkillSchema.extend({ weapon: z.string(), counterpart: z.string() });
+/** `variantOf` (tuỳ chọn) = id chiêu vũ khí gốc mà đây là dạng biến thể (WEAPON-SKILL-VARIANTS); cờ dạng khóa theo `counterpart`. */
+export const KitWeaponSkillSchema = KitSkillSchema.extend({ weapon: z.string(), counterpart: z.string(), variantOf: z.string().optional() });
 export const ClassKitSchema = z.object({
   _note: z.string().optional(),
   classes: z.array(KitClassSchema),

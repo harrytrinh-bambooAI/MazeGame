@@ -3,7 +3,7 @@
 // Bảng nằm ở src/content/data/classKit.json — không đụng classes.json / skills.json / progression.json.
 // Chọn chiêu lưu bằng cờ nhân vật (không đổi lược đồ bản ghi): `kitslot:<1|2|3>:<id chiêu>`; bậc sách dùng `skilltier:<id chiêu mốc>:<2|3>` như cũ.
 import type { ClassDef, ClassId, Content, KitClassDef, KitSkillDef, SkillDef } from '@/content';
-import { applySkillProgress, runeFlagPrefix, runeOf, tierFlag } from './skillBooks';
+import { applySkillProgress, formFlag, runeFlagPrefix, runeOf, tierFlag, variantFlag } from './skillBooks';
 import { unlockLevel, type SkillKey } from './skills';
 
 type Flags = Readonly<Record<string, true>>;
@@ -95,6 +95,7 @@ export function kitProgressFlags(content: Content, skill: Pick<KitSkillDef, 'id'
     const inh = cp ? kitProgressFlags(content, cp, flags) : flags;
     const o: Record<string, true> = { ...inh };
     for (const t of [2, 3] as const) if (inh[tierFlag(skill.counterpart, t)]) o[tierFlag(skill.id, t)] = true;
+    for (const f of [variantFlag, formFlag]) if (flags[f(skill.counterpart)]) o[f(skill.id)] = true; // dạng biến thể khóa theo chiêu gốc tương ứng
     const r = runeOf(inh, skill.counterpart);
     if (r && !runeOf(flags, skill.id)) o[runeFlagPrefix(skill.id) + r] = true;
     return o;
@@ -124,7 +125,7 @@ export function kitVault(content: Content, classId: ClassId, level: number, flag
   const k = kitClassOf(content, classId);
   if (!k) return [];
   const set = kitSetOf(content, classId, weapon);
-  const all = (set ? content.classKit.weaponSkills.filter((s) => s.classId === classId && s.weapon === set) : kitSkillsOf(content, classId)) as KitSkill[];
+  const all = (set ? content.classKit.weaponSkills.filter((s) => s.classId === classId && s.weapon === set && !s.variantOf) : kitSkillsOf(content, classId)) as KitSkill[];
   return k.lines.map((l) => ({
     id: l.id,
     name: l.name,
@@ -143,7 +144,7 @@ export function kitPool(content: Content, classId: ClassId, level: number, weapo
     return intro && level >= need ? [intro] : [];
   }
   const set = kitSetOf(content, classId, weapon);
-  const all = (set ? content.classKit.weaponSkills.filter((s) => s.classId === classId && s.weapon === set) : kitSkillsOf(content, classId)) as KitSkill[];
+  const all = (set ? content.classKit.weaponSkills.filter((s) => s.classId === classId && s.weapon === set && !s.variantOf) : kitSkillsOf(content, classId)) as KitSkill[];
   return all.filter((s) => kitUnlocked(s, level));
 }
 

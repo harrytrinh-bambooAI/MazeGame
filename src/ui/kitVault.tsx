@@ -6,7 +6,7 @@ import type { App } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
 import { kitIconFrame, LOCK_COLOR, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import { kitCombat, kitLoadout, kitLoadoutIds, kitProgressFlags, kitResolve, kitVault, kitWeaponOf, type KitSlot } from '@/domain/character/classKit';
-import { PAGE_KEY, runeFlagPrefix, runeKey, runeOf, tierFlag, tierOf } from '@/domain/character/skillBooks';
+import { bookFits, ownsVariant, PAGE_KEY, runeFlagPrefix, runeKey, runeOf, tierFlag, tierOf, usesVariant, variantOfSkill } from '@/domain/character/skillBooks';
 import { hasSkillIcon, Icon, stackIconFrame } from './icons';
 import { bindSkillPopup } from './skillPopup';
 import './kitVault.css';
@@ -46,7 +46,8 @@ const POWER_LABEL: Record<string, [string, string, number]> = {
 export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord; inMaze: boolean; qty: (key: string) => number }) {
   const [pick, setPick] = useState<string | null>(null);
   const weapon = kitWeaponOf(app.content, c, app.service.view(c.id)?.items ?? new Map());
-  const vault = kitVault(app.content, c.classId, c.level, c.flags, weapon);
+  // Chiêu đang dùng dạng biến thể (id `_v1`) vẫn nằm ở chỗ chiêu gốc: giao diện khoá theo id chiêu vũ khí gốc (`variantOf`).
+  const vault = kitVault(app.content, c.classId, c.level, c.flags, weapon).map((l) => ({ ...l, skills: l.skills.map((x) => (x.skill.variantOf ? { ...x, skill: { ...x.skill, id: x.skill.variantOf } } : x)) }));
   const ids = kitLoadoutIds(app.content, c.classId, c.level, c.flags, weapon);
   const slots = kitLoadout(app.content, c.classId, c.level, c.flags, weapon);
   const combat = kitCombat(app.content, c.classId, c.level);
@@ -163,6 +164,46 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
               </>
             )}
             </div>
+            {(() => {
+              const v = variantOfSkill(app.content, picked.skill.id);
+              if (!v) return null;
+              const key = (picked.skill as { counterpart?: string }).counterpart ?? picked.skill.id;
+              const own = ownsVariant(c.flags, key);
+              const use = usesVariant(c.flags, key);
+              const baseName = app.content.classKit.weaponSkills.find((x) => x.id === picked.skill.id)?.name ?? picked.skill.name;
+              return (
+                <div class="kit-row" data-testid="kit-form">
+                  {own ? (
+                    <>
+                      <button class={`chip ${!use ? 'selected' : ''}`} data-nav data-testid="kit-form-base" disabled={inMaze} onClick={() => void app.cmd('skill.setForm', { skillId: picked.skill.id, variant: false })}>
+                        {baseName}
+                      </button>
+                      <button class={`chip ${use ? 'selected' : ''}`} data-nav data-testid="kit-form-variant" disabled={inMaze} onClick={() => void app.cmd('skill.setForm', { skillId: picked.skill.id, variant: true })}>
+                        {v.name}
+                      </button>
+                      {inMaze && <small class="muted">Đổi dạng ở làng</small>}
+                    </>
+                  ) : (
+                    <>
+                      <small class="muted grow">
+                        Biến thể <b>{v.name}</b>: {v.descShort ?? v.desc}
+                      </small>
+                      {['book:variant_1', 'book:variant_2', 'book:variant']
+                        .filter((b) => qty(b) > 0 && bookFits(b, v.unlock))
+                        .slice(0, 1)
+                        .map((b) => (
+                          <button key={b} class="btn primary" data-nav data-testid="kit-learn-book" onClick={() => void app.cmd('skill.learnVariant', { skillId: picked.skill.id, using: b })}>
+                            Học bằng sách
+                          </button>
+                        ))}
+                      <button class="btn ghost" data-nav data-testid="kit-learn-pages" disabled={pages < cfg.pagesPerBook} onClick={() => void app.cmd('skill.learnVariant', { skillId: picked.skill.id, using: 'pages' })}>
+                        Đổi {cfg.pagesPerBook} trang
+                      </button>
+                    </>
+                  )}
+                </div>
+              );
+            })()}
             {tier < 3 && (
               <small class="muted kit-src" data-testid="kit-source">
                 <Icon atlas="icons_items" frame={stackIconFrame(app.content, PAGE_KEY)} size={16} /> Kiếm trang: nhiệm vụ màn (+{Math.min(...pageQ)}–{Math.max(...pageQ)}) · boss vùng chọn 📖 · tối đa ⭐3, Ô Ấn mở ở bậc 3

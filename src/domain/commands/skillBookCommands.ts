@@ -33,7 +33,7 @@ function ownedPackSkill(view: CharacterView, ctx: CommandContext, skillId: strin
 /** Chiêu mốc (cờ classKit) đã mở của nhân vật theo id — nâng bậc bằng trang sách như chiêu gói (±10%/bậc). */
 function ownedKitSkill(view: CharacterView, ctx: CommandContext, skillId: string) {
   const c = view.character;
-  const s = [...kitSkillsOf(ctx.content, c.classId), ...ctx.content.classKit.weaponSkills.filter((x) => x.classId === c.classId)].find((x) => x.id === skillId);
+  const s = [...kitSkillsOf(ctx.content, c.classId), ...ctx.content.classKit.weaponSkills.filter((x) => x.classId === c.classId && !x.variantOf)].find((x) => x.id === skillId);
   return s && kitUnlocked(s, c.level) ? s : null;
 }
 
@@ -64,21 +64,22 @@ export interface SkillLearnVariantCommand extends BaseCommand {
 }
 
 export const skillLearnVariant: CommandHandler<SkillLearnVariantCommand, { variantId: string }> = (view, cmd, ctx) => {
-  const s = ownedPackSkill(view, ctx, cmd.skillId);
+  const s = ownedPackSkill(view, ctx, cmd.skillId) ?? ownedKitSkill(view, ctx, cmd.skillId);
   if (!s) return fail('LOCKED', 'Kỹ năng này chưa mở.');
   const v = variantOfSkill(ctx.content, s.id);
   if (!v) return fail('BAD_REQUEST', 'Kỹ năng này không có dạng biến thể.');
-  if (ownsVariant(view.character.flags, s.id)) return fail('ALREADY', 'Đã học dạng biến thể này.');
+  const key = (s as { counterpart?: string }).counterpart ?? s.id; // chiêu theo vũ khí: cờ dạng khóa theo chiêu gốc tương ứng
+  if (ownsVariant(view.character.flags, key)) return fail('ALREADY', 'Đã học dạng biến thể này.');
   const cs = new ChangeSet(view, ctx);
   if (cmd.using === 'pages') {
     const n = ctx.content.progression.skillBooks.pagesPerBook;
     if (!cs.takeStack(PAGE_KEY, n)) return fail('NOT_ENOUGH', `Cần ${n} trang sách kỹ năng.`);
   } else {
-    if (!bookFits(cmd.using, s.unlock)) return fail('BAD_REQUEST', 'Sách này không dùng cho gói kỹ năng đó.');
+    if (!bookFits(cmd.using, (s as { counterpart?: string }).counterpart ? v.unlock : s.unlock)) return fail('BAD_REQUEST', 'Sách này không dùng cho gói kỹ năng đó.');
     if (!cs.takeStack(cmd.using, 1)) return fail('NOT_ENOUGH', 'Không có sách này.');
   }
   // Học xong dùng luôn dạng mới (đổi lại được ở làng).
-  cs.setFlags([variantFlag(s.id), formFlag(s.id)]);
+  cs.setFlags([variantFlag(key), formFlag(key)]);
   cs.emit({ type: 'skill.variantLearned', skillId: s.id, variantId: v.id });
   return cs.ok('SKILL_VARIANT', { variantId: v.id });
 };
@@ -90,13 +91,14 @@ export interface SkillSetFormCommand extends BaseCommand {
 }
 
 export const skillSetForm: CommandHandler<SkillSetFormCommand, { variant: boolean }> = (view, cmd, ctx) => {
-  const s = ownedPackSkill(view, ctx, cmd.skillId);
+  const s = ownedPackSkill(view, ctx, cmd.skillId) ?? ownedKitSkill(view, ctx, cmd.skillId);
   if (!s) return fail('LOCKED', 'Kỹ năng này chưa mở.');
-  if (cmd.variant && !ownsVariant(view.character.flags, s.id)) return fail('LOCKED', 'Chưa học dạng biến thể.');
+  const key = (s as { counterpart?: string }).counterpart ?? s.id;
+  if (cmd.variant && !ownsVariant(view.character.flags, key)) return fail('LOCKED', 'Chưa học dạng biến thể.');
   const cs = new ChangeSet(view, ctx);
-  if (cmd.variant === usesVariant(view.character.flags, s.id)) return cs.ok('SKILL_FORM', { variant: cmd.variant });
-  if (cmd.variant) cs.setFlags([formFlag(s.id)]);
-  else cs.setFlags([], [formFlag(s.id)]);
+  if (cmd.variant === usesVariant(view.character.flags, key)) return cs.ok('SKILL_FORM', { variant: cmd.variant });
+  if (cmd.variant) cs.setFlags([formFlag(key)]);
+  else cs.setFlags([], [formFlag(key)]);
   return cs.ok('SKILL_FORM', { variant: cmd.variant });
 };
 

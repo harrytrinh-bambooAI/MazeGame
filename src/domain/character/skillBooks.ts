@@ -25,6 +25,7 @@ export function packSkills(content: Content, classId: ClassId): SkillDef[] {
 
 export function variantOfSkill(content: Content, baseId: string): SkillDef | undefined {
   for (const s of content.skills.values()) if (s.variantOf === baseId) return s;
+  for (const s of content.classKit.weaponSkills) if (s.variantOf === baseId) return s as SkillDef; // chiêu theo vũ khí
   return undefined;
 }
 
