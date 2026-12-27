@@ -1257,7 +1257,7 @@ export class App {
       );
       return null;
     }
-    const r = await this.claim({ kind: 'story', key: storyFlag(id), storyId: id, ...(pick ? { pick } : {}) });
+    const r = await this.claim({ kind: 'story', key: storyFlag(id), storyId: id, ...(pick ? { pick } : {}), ...(this.party ? { party: true } : {}) });
     if (!r || r.duplicate) return r;
     this.toast(`Hoàn thành "${q.title}"! +${r.exp.toLocaleString('vi-VN')} EXP · +${r.baseGold.toLocaleString('vi-VN')} vàng`, 'reward');
     this.telemetry.count('questsDone');
