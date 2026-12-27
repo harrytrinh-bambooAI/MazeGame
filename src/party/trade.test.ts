@@ -2,15 +2,15 @@
 // prepare/commit/abort của lệnh domain (đã kiểm thật ở src/services/local/trade.test.ts).
 import { getContent } from '@/content';
 import { Rng } from '@/core/rng';
-import { getTemplate, rollItemSpec } from '@/domain/items/items';
-import { itemToWire, tradePriceTiers } from '@/domain/trade/trade';
+import { buyPrice, getTemplate, rollItemSpec } from '@/domain/items/items';
+import { itemToWire } from '@/domain/trade/trade';
 import type { AppMsg, ItemWire, TradeSide } from '@/net/protocol';
 import { checkOffer, itemKey, TRADE_ANSWER_MS, TRADE_COUNT_MS, TRADE_READY_MS, TradeEngine, type TradeEvent, type TradePort, type TradeVault } from './trade';
 
 const content = getContent();
 const spec = rollItemSpec(content, new Rng('t2'), { template: getTemplate(content, 'forest_helmet'), level: 5, rarity: 'rare', forClass: 'guardian' });
 const wire: ItemWire = itemToWire({ ...spec, sparkle: false });
-const price = tradePriceTiers(content, spec)[0]!;
+const price = Math.max(5, Math.ceil((buyPrice(content, spec) * 0.2 - 1e-9) / 5) * 5); // giá mẫu: 20% giá shop (số cũ của bậc 1)
 const ITEM: TradeSide = { items: [wire], gold: 0 };
 const GOLD: TradeSide = { items: [], gold: price };
 
