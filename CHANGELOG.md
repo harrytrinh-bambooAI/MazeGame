@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🛡️ Tự mặc đồ giờ chỉ so tổng Chiến lực (đồ + nghề + cấp + hiệu ứng bộ): món cam/tím/xanh lẻ hay vũ khí 2 tay mạnh hơn vẫn được mặc thay, không còn bị chặn vì vỡ bộ (Justin, K-251227-127).
 - 📝 Ghi tiến độ 0.7.0 vào PROGRESS.
 
 ## [0.7.0] · 2026-12-27

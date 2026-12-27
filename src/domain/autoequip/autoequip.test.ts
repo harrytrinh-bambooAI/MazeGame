@@ -1,7 +1,7 @@
 import { getContent, type RarityId } from '@/content';
 import { craftItemSpec, getTemplate, makeItemRecord } from '../items/items';
 import type { CharacterRecord, ItemRecord } from '../records';
-import { pickAutoEquips } from './autoequip';
+import { equipPowerDelta, pickAutoEquips } from './autoequip';
 
 const content = getContent();
 let n = 0;
@@ -58,19 +58,54 @@ describe('tự mặc đồ (EQ-AUTO-01)', () => {
     const c = item('forest_helmet', 5, [['def', 6]]);
     expect(pick(hero(), [a, b, c], [a.id, b.id, c.id])).toEqual([b.id]); // món tăng nhiều nhất trước, hai món còn lại kém hơn
   });
-  it('vũ khí 2 tay không mặc khi đang cầm khiên (sẽ mất khiên)', () => {
+  it('vũ khí 2 tay đẩy khiên nhưng tổng tăng → mặc', () => {
     const shield = item('forest_shield', 5, [['def', 7]]);
     const hammer = item('forest_hammer', 5, [['atk', 30]]);
+    expect(pick(hero({ shield: shield.id }), [shield, hammer], [hammer.id])).toEqual([hammer.id]);
+  });
+  it('vũ khí 2 tay đẩy khiên mà tổng giảm → không mặc', () => {
+    const shield = item('forest_shield', 5, [['def', 70]]);
+    const hammer = item('forest_hammer', 5, [['atk', 1]]);
     expect(pick(hero({ shield: shield.id }), [shield, hammer], [hammer.id])).toEqual([]);
   });
-  it('khiên khi đang cầm vũ khí 2 tay → không mặc', () => {
+  it('khiên khi đang cầm vũ khí 2 tay → không mặc (khiên khoá)', () => {
     const hammer = item('forest_hammer', 5, [['atk', 30]]);
     const shield = item('forest_shield', 5, [['def', 7]]);
     expect(pick(hero({ weapon: hammer.id }), [hammer, shield], [shield.id])).toEqual([]);
   });
-  it('thay món bộ bằng món không cùng bộ → không mặc', () => {
+  it('IN-35: món lẻ khác bộ có tổng cao hơn → mặc thay món bộ đang mặc', () => {
     const setPiece = item('forest_helmet', 5, [['def', 10]], { setId: 'forest_set' as never });
-    const nw = item('forest_helmet', 5, [['def', 20]]);
+    const nw = item('forest_helmet', 5, [['def', 20]], {}, 'legendary' as RarityId);
+    expect(pick(hero({ helmet: setPiece.id }), [setPiece, nw], [nw.id])).toEqual([nw.id]);
+  });
+  it('IN-35: món lẻ làm tổng giảm → không mặc', () => {
+    const setPiece = item('forest_helmet', 5, [['def', 20]], { setId: 'forest_set' as never });
+    const nw = item('forest_helmet', 5, [['def', 10]]);
     expect(pick(hero({ helmet: setPiece.id }), [setPiece, nw], [nw.id])).toEqual([]);
+  });
+});
+
+describe('equipPowerDelta (IN-35)', () => {
+  const cur = item('forest_helmet', 5, [['def', 10], ['hp', 20]]);
+  const d = (c: ReturnType<typeof hero>, all: ItemRecord[], it: ItemRecord, kit = false) => equipPowerDelta(content, c, new Map(all.map((x) => [x.id, x])), it, kit);
+  it('up / same / down', () => {
+    const up = item('forest_helmet', 5, [['def', 30]]);
+    const same = item('forest_helmet', 5, [['def', 10], ['hp', 20]]);
+    const down = item('forest_helmet', 5, [['def', 1]]);
+    const all = [cur, up, same, down];
+    expect(d(hero({ helmet: cur.id }), all, up)).toBe('up');
+    expect(d(hero({ helmet: cur.id }), all, same)).toBe('same');
+    expect(d(hero({ helmet: cur.id }), all, down)).toBe('down');
+  });
+  it('món đang mặc → same; không mặc được (thiếu cấp) → null', () => {
+    const hi = item('forest_helmet', 11, [['def', 99]]);
+    expect(d(hero({ helmet: cur.id }), [cur, hi], cur)).toBe('same');
+    expect(d(hero({ helmet: cur.id }), [cur, hi], hi)).toBeNull();
+  });
+  it('có và không cờ classKit: def tính ×2 / ×1 nên ngưỡng khác nhau', () => {
+    const swap = item('forest_helmet', 5, [['def', 5], ['hp', 80]]); // so cur: def −5, hp +60
+    const all = [cur, swap];
+    expect(d(hero({ helmet: cur.id }), all, swap, false)).toBe('down'); // −10 + 6... def×2: −10, hp/10: +6 → giảm
+    expect(d(hero({ helmet: cur.id }), all, swap, true)).toBe('up'); // def×1: −5, hp +6 → tăng
   });
 });
