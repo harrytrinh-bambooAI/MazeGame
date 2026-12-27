@@ -75,6 +75,11 @@ export class Enemy {
   /** CREEP-X3: nhân tốc chạy và tầm phát hiện (1 = như cũ). */
   speedMul = 1;
   sightMul = 1;
+  /** creepLive tinh anh: khiên tạm (bất tử có báo hiệu) và Đòn Đỏ chí tử (vòng đỏ). */
+  invulUntil = 0;
+  shieldsDone = 0;
+  lethalAt = 0;
+  nextLethalAt = 0;
 
   constructor(
     readonly uid: number,

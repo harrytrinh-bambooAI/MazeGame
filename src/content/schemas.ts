@@ -404,6 +404,7 @@ export const CombatSchema = z.object({
       bossHp: z.number().positive().default(1),
       bossAtk: z.number().positive().default(1),
       lethalMs: z.number().int().min(0).default(0),
+      bossPhaseMs: z.number().int().min(0).default(0),
       potionCdMs: z.number().int().min(0).default(0),
       eliteLethalMs: z.number().int().min(0).default(0),
       eliteLethalCdMs: z.number().int().min(0).default(0),

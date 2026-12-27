@@ -41,7 +41,7 @@ export type SimEvent =
   | { type: 'blocked'; uid: number; x: number; y: number }
   /** `seat` = bé hạ gục; `credit` = các chỗ được ghi công/nhận EXP (còn sống, trong 14 ô, luôn gồm bé hạ gục) — mỗi máy chỉ nhận phần của mình. */
   | { type: 'enemyDefeated'; uid: number; enemyId: string; spawnId: string; level: number; x: number; y: number; elite: boolean; seat?: number; credit?: number[]; /** Quái hồi (`:r<k>`): chỉ nhận tỉ lệ này của EXP/vàng, không rơi đồ, không tính nhiệm vụ. */ rewardPct?: number; noLoot?: boolean }
-  | { type: 'telegraph'; uid: number; shape: TelegraphShape; durationMs: number }
+  | { type: 'telegraph'; uid: number; shape: TelegraphShape; durationMs: number; lethal?: boolean }
   | { type: 'enemyAttack'; uid: number }
   /**
    * Hiệu ứng đòn riêng của quái vùng 2–5 (enemyAttacks.ts): sóng xung kích, bào tử rơi, mây bào tử, tia, chui đất/trồi lên,
@@ -50,7 +50,7 @@ export type SimEvent =
   | { type: 'enemyFx'; uid: number; fx: string; x: number; y: number; x2?: number; y2?: number; radius?: number; ms?: number; dir?: Vec }
   | { type: 'projectileFired'; id: number }
   | { type: 'projectileGone'; id: number; x: number; y: number; hitHero: boolean }
-  | { type: 'heroHurt'; damage: number; x: number; y: number; seat?: number }
+  | { type: 'heroHurt'; damage: number; x: number; y: number; seat?: number; lethal?: boolean }
   | { type: 'heroDown'; seat?: number }
   | { type: 'heroRespawn'; seat?: number }
   | { type: 'chestOpened'; spawnId: string; x: number; y: number; treasure: boolean; seat?: number }

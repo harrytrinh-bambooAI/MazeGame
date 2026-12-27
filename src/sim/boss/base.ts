@@ -98,6 +98,14 @@ export abstract class BossBase {
     return this.spec.id;
   }
 
+  /** Luật creepLive (liveRules): bật khi World dựng boss với cờ live. null = như cũ. */
+  live: { lethalMs: number; phaseMs: number } | null = null;
+
+  /** Đòn chí tử (MONSTER-MECHANICS §1): mỗi boss 1 đòn; trạng thái gây sát thương của đòn đó. Chỉ khi cờ live. */
+  get lethalNow() {
+    return !!this.live && !!LETHAL_STATES[this.spec.id]?.includes(this.state);
+  }
+
   /** Hình vọng ở đấu trường ký ức (SQ-CANH, bible 12.1/12.3): người canh đèn đã được cứu, đây chỉ là bài luyện tập. */
   echo = false;
 
@@ -220,6 +228,7 @@ export abstract class BossBase {
 
   set(state: string, now: number, ms = 0) {
     this.state = state;
+    if (this.live && ms > 0 && this.lethalNow) ms = Math.max(ms, this.live.lethalMs); // báo trước đòn chí tử ≥ lethalMs
     this.stateSince = now;
     this.stateUntil = now + ms;
   }
@@ -275,7 +284,7 @@ export abstract class BossBase {
         this.phase++;
         w.clearDangers(this);
         this.extra?.cancel();
-        this.set('phase_change', w.time, this.spec.phaseChangeMs);
+        this.set('phase_change', w.time, this.spec.phaseChangeMs + (this.live?.phaseMs ?? 0));
         w.emit({ type: 'bossPhase', phase: this.phase });
         if (this.phase === 2) this.spawnAdds(w);
       }
@@ -316,7 +325,8 @@ export abstract class BossBase {
 
   /** Báo trước 1 vùng (cam) gắn với boss này — bot/AI né được; vùng tự hết sau durationMs + lingerMs. */
   warn(w: World, shape: TelegraphShape, durationMs: number, lingerMs = 0) {
-    w.warn(shape, durationMs, lingerMs, this);
+    const lethal = this.lethalNow;
+    w.warn(shape, lethal && this.live ? Math.max(durationMs, this.live.lethalMs) : durationMs, lingerMs, this, -1, lethal);
   }
 
   /** Người chơi được giải cứu: boss về chỗ, giữ mốc pha. */
@@ -392,13 +402,22 @@ export abstract class BossBase {
 
 type PartyBossRow = { bossHpMul: number; bossDamageMul: number; bossRestMul: number; bossAdds: number; bossExtraPatterns: number };
 type BossCtor = new (level: number, pos: Vec, spawnId: string) => BossBase;
+/** Trạng thái gây sát thương của đòn chí tử mỗi boss (vòng ĐỎ, không né = chết). */
+const LETHAL_STATES: Record<string, readonly string[]> = {
+  moss_bear: ['telegraph_cannon'],
+  crystal_crab: ['telegraph_clamp'],
+  giant_mushroom: ['telegraph_wave'],
+  mech_knight: ['telegraph_spin'],
+  eclipse_dragon: ['telegraph_breath', 'open'],
+};
+
 const REGISTRY = new Map<string, { def: BossDef; ctor: BossCtor }>();
 
 export function registerBoss(def: BossDef, ctor: BossCtor) {
   REGISTRY.set(def.id, { def, ctor });
 }
 
-export function createBoss(id: string, level: number, pos: Vec, spawnId: string, scale?: { hp: number; atk: number; def: number }, party?: PartyBossRow): BossBase {
+export function createBoss(id: string, level: number, pos: Vec, spawnId: string, scale?: { hp: number; atk: number; def: number }, party?: PartyBossRow, live?: { bossHp: number; bossAtk: number; lethalMs: number; bossPhaseMs: number } | null): BossBase {
   const b = REGISTRY.get(id);
   if (!b) throw new Error(`Boss chưa đăng ký: ${id}`);
   const boss = new b.ctor(level, pos, spawnId);
@@ -408,6 +427,13 @@ export function createBoss(id: string, level: number, pos: Vec, spawnId: string,
     m.hp = m.maxHp = Math.round(m.maxHp * scale.hp);
     m.atk = Math.round(m.atk * scale.atk);
     m.def = Math.round(m.def * scale.def);
+  }
+  // creepLive: boss dày máu / đau hơn + đòn chí tử + bất tử đổi pha dài hơn (liveRules).
+  if (live) {
+    const m = boss as { hp: number; maxHp: number; atk: number };
+    m.hp = m.maxHp = Math.round(m.maxHp * live.bossHp);
+    m.atk = Math.round(m.atk * live.bossAtk);
+    boss.live = { lethalMs: live.lethalMs, phaseMs: live.bossPhaseMs };
   }
   // Cân bằng theo số người: dày máu/đòn thêm và mẫu đòn phối hợp. Hàng n = 1 (nhân 1, 0 mẫu) không đổi gì.
   if (party) {
