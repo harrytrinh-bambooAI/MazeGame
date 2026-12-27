@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🧩 Bớt chỗ trống vòng 2: ô trống kệ ghim, hàng ID ở Cài đặt, tên người chơi rộng hết khung, ba bạn ở Đăng ký dãn đều, cột Trang bị Balo có nền (Charlie, K-251227-227)
 - 🧩 Bớt chỗ trống: Balo và Cửa hàng hiện hình nhân vật / Cô Bông khi chưa chọn món, Tạm dừng và Màn thắng có nhân vật đang đi cùng, Đăng ký có 3 bạn chạy cạnh tiêu đề, Trạm NPC dãn đều hai nút, Cài đặt xếp phím thành 2 cột (Charlie, K-251227-207)
 - 📦 Vật nhặt trên map có hình riêng, không còn thùng "chữ thập" dễ nhầm là hồi máu: chìa cửa phụ, mảnh bảng chỉ đường, cuộn bản vẽ, đĩa bản ghi, bánh răng sửa chữa, bánh xe, bó ván, lá thư, kiện hàng, ngọc năng lượng; thùng vật tư mang dáng từng vùng (gỗ lá Rừng, pha lê Mỏ, thùng phuy Đầm, đồng Thành Cổ, vàng Lâu Đài) và cờ ga cho xe hộ tống (Heather, K-251227-192)
 - 🛡️ Mỗi bộ đồ có hình riêng: Vệ Binh Bình Minh (giáp vuông, tia nắng), Lữ Khách Gió (vây vuốt ngược, vệt gió), Tinh Tú (chóp nhọn, sao và trăng) đủ 8 món, cùng nhẫn riêng cho 5 bộ vùng và khiên Vệ Binh mới; vẽ sẵn áo choàng cho 8 bộ và áo choàng thường; nhìn ô Balo là biết món thuộc bộ nào (Dom, K-251227-188)

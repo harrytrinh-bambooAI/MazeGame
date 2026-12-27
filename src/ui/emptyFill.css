@@ -25,3 +25,12 @@
   .settings:not(.settings-phone) .keys-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
   .settings:not(.settings-phone) .keys-grid > .btn { grid-column: 1 / -1; justify-self: start; }
 }
+
+/* Vòng 2 (K-251227-227) */
+.pin-empty { margin: 0; padding: 14px; text-align: center; border: 2px dashed var(--line); border-radius: 14px; background: #ffffff08; }
+.settings-pane > .ai-row { grid-column: 1 / -1; justify-content: center; padding: 6px 12px; border: 2px solid var(--line); border-radius: 16px; background: #ffffff08; }
+.register-panel .register input.name { max-width: none; }
+@media (min-width: 1200px) {
+  .overlay.base .base-body:not(.bag-doll-body) > .col.equip-col { background: #ffffff08; border-radius: 16px; }
+}
+.reg-trio { flex: 1 1 auto; justify-content: center; gap: 18px; }
