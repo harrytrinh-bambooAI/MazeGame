@@ -483,7 +483,8 @@ export class TouchControls {
   /** Lề nút = vùng an toàn (tai thỏ / thanh home / lỗ camera, nguồn chung `safeArea()`) + khoảng thở tối thiểu. */
   private margins() {
     const v = safeArea();
-    return { t: Math.max(8, v.t + 4), r: Math.max(14, v.r + 6), b: Math.max(12, v.b + 4), l: Math.max(14, v.l + 6) };
+    const m = Math.max(1, Math.min(window.innerWidth, window.innerHeight) / 430); // D11: lề phóng theo cạnh ngắn (điện thoại 430 → ×1)
+    return { t: Math.max(8 * m, v.t + 4), r: Math.max(14 * m, v.r + 6), b: Math.max(12 * m, v.b + 4), l: Math.max(14 * m, v.l + 6) };
   }
 
   private box(el: HTMLElement, cx: number, cy: number, size: number): Rect {
@@ -501,7 +502,7 @@ export class TouchControls {
     const sa = (this.sa = this.margins());
     const k = SIZE_K[this.opts.size] ?? 1;
     // Theo chiều cao màn; cửa sổ hẹp (iPad Split View/Stage Manager) thì theo chiều ngang để hai cụm không chạm nhau.
-    const tb = Math.max(TB_MIN, Math.min(96, Math.min(H, W / 1.5) * 0.15 * k));
+    const tb = Math.max(TB_MIN, Math.min(H, W / (4 / 3)) * 0.15 * k); // D11: không còn trần 96px — iPad/web phóng theo cạnh ngắn như điện thoại
     const J = tb * 1.5;
     const gap = Math.max(6, tb * 0.12);
     const side = this.opts.lefty ? -1 : 1; // 1: cụm đánh bên phải

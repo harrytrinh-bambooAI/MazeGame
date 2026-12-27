@@ -96,7 +96,7 @@
   .lb-digits.six.big i { font-size: 32px; min-width: 44px; }
   .lb-card { min-height: 76px; }
 }
-@media (min-height: 401px) and (max-height: 500px) {
+@media (min-height: 401px) {
   .lb-card { min-height: 88px; }
 }
 
@@ -104,11 +104,11 @@
 
 /* Hướng dẫn chơi cùng */
 .pg-back { position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: #000a; padding: max(8px, var(--sa-t)) max(10px, var(--sa-r)) max(8px, var(--sa-b)) max(10px, var(--sa-l)); }
-.pg-card { position: relative; background: var(--card); border: 2px solid var(--cyan); border-radius: 18px; padding: 12px 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: min(520px, 94vw); box-sizing: border-box; }
+.pg-card { position: relative; background: var(--card); border: 2px solid var(--cyan); border-radius: 18px; padding: 12px 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: min(520px, calc(94vw / var(--ui-z, 1))); box-sizing: border-box; }
 .pg-art { display: flex; align-items: center; justify-content: center; gap: 10px; }
-.pg-ic { font-size: clamp(34px, 11vh, 56px); line-height: 1.1; }
-.pg-ic.num { font: 800 clamp(26px, 8vh, 40px) var(--font-title); color: var(--gold); background: #0007; border: 2px solid var(--line); border-radius: 10px; padding: 0 8px; letter-spacing: 0.1em; }
-.pg-text { font: 700 clamp(16px, 4.6vh, 22px)/1.25 var(--font); text-align: center; }
+.pg-ic { font-size: clamp(34px, calc(11vh / var(--ui-z, 1)), 56px); line-height: 1.1; }
+.pg-ic.num { font: 800 clamp(26px, calc(8vh / var(--ui-z, 1)), 40px) var(--font-title); color: var(--gold); background: #0007; border: 2px solid var(--line); border-radius: 10px; padding: 0 8px; letter-spacing: 0.1em; }
+.pg-text { font: 700 clamp(16px, calc(4.6vh / var(--ui-z, 1)), 22px)/1.25 var(--font); text-align: center; }
 .pg-dots { display: flex; gap: 6px; }
 .pg-dots i { width: 10px; height: 10px; border-radius: 50%; background: #ffffff40; }
 .pg-dots i.on { background: var(--cyan); }
@@ -128,7 +128,7 @@
 .lb-waiting { display: inline-flex; align-items: center; gap: 8px; font-size: 30px; }
 .lb-wait { border-color: var(--cyan); font-size: 26px; }
 .lb-wait b { font-family: var(--font-title); color: var(--gold); min-width: 2ch; display: inline-block; text-align: center; }
-.lb-count { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; pointer-events: none; font: 900 clamp(90px, 40vh, 180px) var(--font-title); color: var(--gold); text-shadow: 0 0 24px #000, 0 4px 0 #000; background: #0005; }
+.lb-count { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; pointer-events: none; font: 900 clamp(90px, calc(40vh / var(--ui-z, 1)), 180px) var(--font-title); color: var(--gold); text-shadow: 0 0 24px #000, 0 4px 0 #000; background: #0005; }
 .lb-saved { font: 800 15px var(--font); padding: 6px 10px; border-radius: 12px; background: #0006; color: var(--lime); white-space: nowrap; }
 
 /* B1-UI (DES-PARTY-MAP-01): 👑 trên chân dung, vòng trạng thái, thẻ phòng đang chơi */

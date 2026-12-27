@@ -1,5 +1,5 @@
 /* Bảng nhiệm vụ chính (IN-22): gọn để không cuộn dọc ở 667×375 / 932×430. */
-.qb-panel { position: relative; max-width: min(560px, 92vw); max-height: calc(100vh - 24px); padding: 10px 56px 10px 14px; overflow: hidden }
+.qb-panel { position: relative; max-width: min(560px, calc(92vw / var(--ui-z, 1))); max-height: calc(calc(100vh / var(--ui-z, 1)) - 24px); padding: 10px 56px 10px 14px; overflow: hidden }
 .qb-title { font-size: 22px; line-height: 1.1; margin-bottom: 4px }
 .qb-story { margin-bottom: 6px }
 .qb-head { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; font-size: 16px; font-weight: 700 }

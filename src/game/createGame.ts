@@ -14,7 +14,8 @@ function measure(parent: HTMLElement | null): boolean {
   const ch = r && r.height > 0 ? r.height : window.innerHeight;
   const w = logicalWidth(cw, ch);
   const cssH = canvasCssHeight(cw, ch, w);
-  const hudK = hudScaleFor(cssH);
+  // D6/D11: khung 4:3 (logic 960) hẹp hơn điện thoại → giảm hệ số HUD để bề rộng HUD luôn ≥ ~880 đơn vị (như 16:9 ×1,4): hai khung + hàng nút giữa vẫn vừa.
+  const hudK = Math.min(hudScaleFor(cssH), w / 880);
   const changed = w !== layout.w || Math.abs(hudK - layout.hudK) > 0.01;
   layout.w = w;
   layout.cssH = cssH;

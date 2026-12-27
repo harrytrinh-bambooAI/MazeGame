@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🔀 Gộp 0.7.14 vào nhánh 0.8 (Bán nhanh chọn theo loại, bảng so sánh đồ, giao diện vừa mọi cỡ màn, chip 💡 Gợi ý giữ nguyên)
 - 🔀 Gộp các sửa của 0.7.9–0.7.13 vào lô 0.8.x (boss % máu, giáp, hồi; bình 25 giây; bớt giật khi bắn chiêu liên tục)
 - 📦 Vật nhặt trên map có hình riêng, không còn thùng "chữ thập" dễ nhầm là hồi máu: chìa cửa phụ, mảnh bảng chỉ đường, cuộn bản vẽ, đĩa bản ghi, bánh răng sửa chữa, bánh xe, bó ván, lá thư, kiện hàng, ngọc năng lượng; thùng vật tư mang dáng từng vùng (gỗ lá Rừng, pha lê Mỏ, thùng phuy Đầm, đồng Thành Cổ, vàng Lâu Đài) và cờ ga cho xe hộ tống (Heather, K-251227-192)
 - 🛡️ Mỗi bộ đồ có hình riêng: Vệ Binh Bình Minh (giáp vuông, tia nắng), Lữ Khách Gió (vây vuốt ngược, vệt gió), Tinh Tú (chóp nhọn, sao và trăng) đủ 8 món, cùng nhẫn riêng cho 5 bộ vùng và khiên Vệ Binh mới; vẽ sẵn áo choàng cho 8 bộ và áo choàng thường; nhìn ô Balo là biết món thuộc bộ nào (Dom, K-251227-188)
@@ -43,6 +44,12 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 🐾 Màn thú cưng: chọn pet là hiện khung chi tiết bên cạnh, có hình pet tự xoay vòng, chỉ số, cách di chuyển và đã lớn lên mấy sao (IN-36).
 - 🛡️ Tự mặc đồ giờ chỉ so tổng Chiến lực (đồ + nghề + cấp + hiệu ứng bộ): món cam/tím/xanh lẻ hay vũ khí 2 tay mạnh hơn vẫn được mặc thay, không còn bị chặn vì vỡ bộ (Justin, K-251227-127).
 - 📝 Ghi tiến độ 0.7.0 vào PROGRESS.
+
+## [0.7.14] · 2026-12-28
+- 💰 Bán nhanh: bấm loại Thường / Tốt / Tím / Huyền thoại (hiện số món đang có) để chọn cả loại, chạm từng món để bỏ chọn, rồi ✓ Xác nhận bán đúng những món đang chọn; đồ đang mặc, khoá, ★ ưa thích không bao giờ bị chọn (Brian, K-251228-247)
+- iPad và máy tính dùng chung giao diện như điện thoại xoay ngang: Balo có búp bê, cửa hàng thẻ to, HUD, camera và nút bấm phóng theo màn, iPad 4:3 lấp đầy màn, ẩn chú thích phím trên máy cảm ứng (K-251228-244)
+- Đồng bộ tài khoản: khi máy chủ báo lạc token mà bản trên máy chủ vừa cao hơn thì kéo về thay vì đè; so tiến độ theo số nhiệm vụ đã xong thay vì số cờ (Sven, Ben soát B-241)
+- Sửa lỗi đồng bộ: máy đang mở game không còn ghi đè bản cao cấp hơn trên máy chủ (cấp 20 bị đẩy lại về 11) — khi hai bản lệch nhau, bản có cấp/EXP/nhiệm vụ cao hơn được giữ (B-K-251227-241).
 
 ## [0.7.13] · 2026-12-28
 - Nhìn thấy giáp của boss: vòng vàng quanh boss khi bất tử (vòng mảnh khi sắp bật), chữ 🛡 khi đánh trúng giáp, và số xanh "+N" nổi lên khi boss hồi máu (K-251227-235).

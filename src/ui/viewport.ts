@@ -2,6 +2,14 @@
 export function installViewport() {
   const root = document.documentElement;
   const vv = window.visualViewport;
+  // D11: iPad/web dùng bố cục điện thoại ngang phóng theo cạnh ngắn: Z = cạnh ngắn / 430 (khung logic ≥ 860 rộng như điện thoại lớn); điện thoại Z = 1.
+  const zoom = () => {
+    const a = Math.max(window.innerWidth, window.innerHeight);
+    const b = Math.min(window.innerWidth, window.innerHeight);
+    root.style.setProperty('--ui-z', String(Math.round(Math.max(1, Math.min(b / 430, a / 860)) * 100) / 100));
+  };
+  zoom();
+  window.addEventListener('resize', zoom);
   const sync = () => {
     if (!vv) return;
     // Bàn phím ảo = viewport nhìn thấy thấp hơn cửa sổ đáng kể → co khung giao diện theo phần nhìn thấy.
