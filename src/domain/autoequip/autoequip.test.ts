@@ -1,7 +1,8 @@
 import { getContent, type RarityId } from '@/content';
 import { craftItemSpec, getTemplate, makeItemRecord } from '../items/items';
 import type { CharacterRecord, ItemRecord } from '../records';
-import { equipPowerDelta, pickAutoEquips } from './autoequip';
+import { compareEquip, equipPowerDelta, pickAutoEquips } from './autoequip';
+import { characterPower } from '../character/power';
 
 const content = getContent();
 let n = 0;
@@ -107,5 +108,83 @@ describe('equipPowerDelta (IN-35)', () => {
     const all = [cur, swap];
     expect(d(hero({ helmet: cur.id }), all, swap, false)).toBe('down'); // −10 + 6... def×2: −10, hp/10: +6 → giảm
     expect(d(hero({ helmet: cur.id }), all, swap, true)).toBe('up'); // def×1: −5, hp +6 → tăng
+  });
+});
+
+describe('compareEquip (IN-44)', () => {
+  const lk = (all: ItemRecord[]) => new Map(all.map((x) => [x.id, x]));
+  const cur = item('forest_helmet', 5, [['def', 10], ['hp', 20]]);
+  const cmp = (c: ReturnType<typeof hero>, all: ItemRecord[], it: ItemRecord, kit = false) => compareEquip(content, c, lk(all), it, kit);
+  const st = (r: ReturnType<typeof compareEquip>, k: string) => r.stats.find((s) => s.key === k)!;
+
+  it('tăng / giảm từng chỉ số, ô cùng loại', () => {
+    const nw = item('forest_helmet', 5, [['def', 30], ['hp', 5]]);
+    const r = cmp(hero({ helmet: cur.id }), [cur, nw], nw);
+    expect(r.slot).toBe('helmet');
+    expect(r.currentId).toBe(cur.id);
+    expect(st(r, 'def').delta).toBe(20);
+    expect(st(r, 'hp').delta).toBe(-15);
+    expect(st(r, 'atk').delta).toBe(0);
+    expect(r.canEquip).toBe(true);
+    expect(r.reason).toBeUndefined();
+  });
+  it('Chiến lực khớp characterPower (trước / sau) và dấu equipPowerDelta', () => {
+    const nw = item('forest_helmet', 5, [['def', 30]]);
+    const all = [cur, nw];
+    const r = cmp(hero({ helmet: cur.id }), all, nw);
+    expect(r.power.before).toBe(characterPower(content, hero({ helmet: cur.id }), lk(all)));
+    expect(r.power.after).toBe(characterPower(content, hero({ helmet: nw.id }), lk(all)));
+    expect(r.power.delta).toBe(r.power.after - r.power.before);
+    expect(equipPowerDelta(content, hero({ helmet: cur.id }), lk(all), nw)).toBe(r.power.rawDelta > 0 ? 'up' : 'down');
+  });
+  it('ô trống: currentId null', () => {
+    const nw = item('forest_helmet', 5, [['def', 7]]);
+    const r = cmp(hero(), [nw], nw);
+    expect(r.currentId).toBeNull();
+    expect(st(r, 'def').delta).toBe(7);
+  });
+  it('món cửa hàng chưa sở hữu (không có trong items) vẫn so được', () => {
+    const shop = item('forest_helmet', 5, [['def', 30]], { state: 'IN_SHOP' as never, charId: 'shop' });
+    const r = cmp(hero({ helmet: cur.id }), [cur], shop);
+    expect(r.canEquip).toBe(true);
+    expect(st(r, 'def').delta).toBe(20);
+    expect(r.power.delta).toBeGreaterThan(0);
+  });
+  it('sai cấp / sai nghề → canEquip=false kèm lý do, vẫn có bảng', () => {
+    const hi = item('forest_helmet', 11, [['def', 99]]);
+    const r = cmp(hero({ helmet: cur.id }), [cur, hi], hi);
+    expect(r.canEquip).toBe(false);
+    expect(r.reason).toBe('LEVEL_TOO_LOW');
+    expect(st(r, 'def').delta).toBeGreaterThan(0);
+    const bow = item('forest_bow', 5, [['atk', 9]]);
+    const r2 = cmp(hero(), [bow], bow);
+    expect(r2.canEquip).toBe(false);
+    expect(r2.reason).toBe('WRONG_CLASS');
+  });
+  it('2 tay đẩy khiên: chỉ số khiên mất tính vào bảng', () => {
+    const sh = item('forest_shield', 5, [['def', 40]]);
+    const hm = item('forest_hammer', 5, [['atk', 10]]);
+    const r = cmp(hero({ shield: sh.id }), [sh, hm], hm);
+    expect(st(r, 'def').delta).toBe(-40);
+    expect(st(r, 'atk').delta).toBe(10);
+    expect(r.currentId).toBeNull();
+  });
+  it('phá bộ 2→1 mất mốc 2; thêm bộ 1→2 được mốc 2', () => {
+    const a = item('forest_helmet', 5, [['def', 1]], { setId: 'wind_traveler' as never });
+    const b = item('forest_armor', 5, [['def', 1]], { setId: 'wind_traveler' as never });
+    const plain = item('forest_armor', 5, [['def', 1]]);
+    const all = [a, b, plain];
+    const broken = cmp(hero({ helmet: a.id, armor: b.id }), all, plain);
+    expect(broken.setsBroken).toEqual([{ setId: 'wind_traveler', name: expect.any(String), piecesBefore: 2, piecesAfter: 1, lostTier: 2 }]);
+    expect(broken.setsGained).toEqual([]);
+    const gained = cmp(hero({ helmet: a.id, armor: plain.id }), all, b);
+    expect(gained.setsGained).toEqual([{ setId: 'wind_traveler', name: expect.any(String), piecesBefore: 1, piecesAfter: 2, gainedTier: 2 }]);
+    expect(gained.setsBroken).toEqual([]);
+  });
+  it('cờ classKit đổi hệ số Phòng thủ trong Chiến lực', () => {
+    const swap = item('forest_helmet', 5, [['def', 5], ['hp', 80]]);
+    const all = [cur, swap];
+    expect(cmp(hero({ helmet: cur.id }), all, swap, false).power.rawDelta).toBeLessThan(0);
+    expect(cmp(hero({ helmet: cur.id }), all, swap, true).power.rawDelta).toBeGreaterThan(0);
   });
 });

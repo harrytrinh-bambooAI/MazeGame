@@ -1,8 +1,8 @@
 // Tự mặc đồ (EQ-AUTO-01, IN-12): món hợp nghề + cấp làm Chiến lực tăng (nhiều nhất trước; ô trống = mặc luôn) thì tự mặc; món cũ về balo. Hàm thuần — công tắc nằm ở Cài đặt thiết bị, App gọi lệnh item.equip.
-import type { Content } from '@/content';
+import type { Content, StatId } from '@/content';
 import type { CharacterRecord, ItemRecord } from '../records';
-import { canEquip, characterStats, equipResult } from '../items/equipment';
-import { rawPowerOfStats } from '../character/power';
+import { canEquip, characterStats, equipmentBonuses, equipResult, type EquipError } from '../items/equipment';
+import { powerOfStats, rawPowerOfStats } from '../character/power';
 
 type ItemLookup = { get(id: string): Readonly<ItemRecord> | undefined };
 const EPS = 1e-9;
@@ -39,14 +39,84 @@ export function pickAutoEquips(content: Content, character: Char, items: ItemLoo
   }
 }
 
+export interface CompareStat { key: StatId; before: number; after: number; delta: number }
+export interface CompareSet { setId: string; name: string; piecesBefore: number; piecesAfter: number; /** Mốc (2/4/6) cao nhất mất đi (setsBroken) hoặc có thêm (setsGained); không có nếu số món đổi mà mốc giữ nguyên. */ lostTier?: number; gainedTier?: number }
+export interface EquipCompare {
+  slot: ItemRecord['slot'];
+  /** Món đang mặc cùng ô (null = ô trống). */
+  currentId: string | null;
+  /** Chỉ số cuối của nhân vật (đồ + bộ + nghề + cấp) trước / sau khi mặc thay; gồm cả món bị đẩy ra (2 tay đẩy khiên). */
+  stats: CompareStat[];
+  /** before/after làm tròn như characterPower; rawDelta chưa làm tròn (cho dấu ↑ = ↓, sai số 1e-9). */
+  power: { before: number; after: number; delta: number; rawDelta: number };
+  setsBroken: CompareSet[];
+  setsGained: CompareSet[];
+  canEquip: boolean;
+  /** Lý do không mặc được (sai nghề / cấp / khiên khoá / không phải đồ mặc được). */
+  reason?: EquipError;
+}
+
+const STAT_KEYS: readonly StatId[] = ['hp', 'mana', 'atk', 'def', 'speed'];
+
+/**
+ * IN-44 (ITEM-COMPARE): so `item` với món đang mặc cùng ô. Món chưa sở hữu (cửa hàng) cũng so được: `item` không cần có trong `items`;
+ * khi `item` KHÔNG nằm trong `items` thì bỏ qua kiểm sở hữu (chỉ xét nghề / cấp / khiên). Vẫn tính đủ cả khi canEquip=false (để hiện bảng, kèm lý do).
+ * `classKit` như `pickAutoEquips`.
+ */
+export function compareEquip(content: Content, character: Char, items: ItemLookup, item: Readonly<ItemRecord>, classKit = false): EquipCompare {
+  // Món chưa có trong `items` (cửa hàng): dùng bản tạm coi như đang sở hữu để equippedItems (chỉ nhận OWNED) tính được chỉ số.
+  const owned = items.get(item.id) ?? { ...item, charId: character.id, state: 'OWNED' as const };
+  const lookup: ItemLookup = { get: (id) => (id === item.id ? owned : items.get(id)) };
+  const reason = character.equipment[item.slot] === item.id ? null : canEquip(content, character, lookup, owned);
+  const after = { ...character, equipment: equipResult(content, character, item).equipment };
+  const sb = characterStats(content, { ...character, classKit }, lookup);
+  const sa = characterStats(content, { ...after, classKit }, lookup);
+  const rawDelta = rawPowerOfStats(sa, classKit) - rawPowerOfStats(sb, classKit);
+  const power = { before: powerOfStats(sb, classKit), after: powerOfStats(sa, classKit), rawDelta, delta: 0 };
+  power.delta = power.after - power.before;
+
+  const setsOf = (c: Char) => new Map(equipmentBonuses(content, c, lookup).sets.map((x) => [x.setId, x]));
+  const setB = setsOf(character);
+  const setA = setsOf(after);
+  const setsBroken: CompareSet[] = [];
+  const setsGained: CompareSet[] = [];
+  for (const id of new Set([...setB.keys(), ...setA.keys()])) {
+    const b = setB.get(id);
+    const a = setA.get(id);
+    const piecesBefore = b?.pieces ?? 0;
+    const piecesAfter = a?.pieces ?? 0;
+    if (piecesBefore === piecesAfter) continue;
+    const entry: CompareSet = { setId: id, name: (a ?? b)!.name, piecesBefore, piecesAfter };
+    if (piecesAfter < piecesBefore) {
+      const lost = (b?.active ?? []).filter((t) => !(a?.active ?? []).includes(t));
+      if (lost.length) entry.lostTier = Math.max(...lost);
+      setsBroken.push(entry);
+    } else {
+      const got = (a?.active ?? []).filter((t) => !(b?.active ?? []).includes(t));
+      if (got.length) entry.gainedTier = Math.max(...got);
+      setsGained.push(entry);
+    }
+  }
+  return {
+    slot: item.slot,
+    currentId: character.equipment[item.slot] ?? null,
+    stats: STAT_KEYS.map((key) => ({ key, before: sb[key], after: sa[key], delta: sa[key] - sb[key] })),
+    power,
+    setsBroken,
+    setsGained,
+    canEquip: reason === null,
+    ...(reason ? { reason } : {}),
+  };
+}
+
 /**
  * So TỔNG Chiến lực (chưa làm tròn, gồm đồ + nghề + cấp + hiệu ứng bộ) nếu mặc `item` thay món đang mặc ('up' tăng / 'same' bằng nhau sai số 1e-9 / 'down' giảm).
- * Món đã đang mặc → 'same'. Món không mặc được (sai nghề / cấp / khiên khoá / không tồn tại) → null (không hiện mũi tên). `classKit` như `pickAutoEquips`.
+ * Món đã đang mặc → 'same'. Món không mặc được (sai nghề / cấp / khiên khoá / không tồn tại) → null (không hiện mũi tên). `classKit` như `pickAutoEquips`. Dùng `compareEquip`.
  */
 export function equipPowerDelta(content: Content, character: Char, items: ItemLookup, item: Readonly<ItemRecord>, classKit = false): 'up' | 'same' | 'down' | null {
   if (character.equipment[item.slot] === item.id) return 'same';
-  if (canEquip(content, character, items, item)) return null;
-  const raw = (c: Char) => rawPowerOfStats(characterStats(content, { ...c, classKit }, items), classKit);
-  const d = raw({ ...character, equipment: equipResult(content, character, item).equipment }) - raw(character);
+  const c = compareEquip(content, character, items, item, classKit);
+  if (!c.canEquip) return null;
+  const d = c.power.rawDelta;
   return d > EPS ? 'up' : d < -EPS ? 'down' : 'same';
 }

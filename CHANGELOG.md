@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🔎 Có sẵn phép so một món với món đang mặc cùng ô (chênh từng chỉ số, Chiến lực, bộ bị phá/thêm, có mặc được không) để Cửa hàng và Balo hiện bảng so sánh; chưa có giao diện (Justin, IN-44).
 - 📝 Kiểm kê hiệu ứng 35 chiêu nghề để vẽ hiệu ứng riêng (chưa chiêu nào có hiệu ứng riêng) + thêm bài kiểm khẳng định lên cấp 10/20/30/40/50 mở chiêu mốc của mọi dòng nghề cùng lúc (Justin, IN-41).
 - 📝 "Chữ đầy đủ ở mục tiêu" bật sẵn cho mọi máy, kể cả máy đã lưu cài đặt cũ: mở game là thấy câu nhiệm vụ đầy đủ (vẫn tắt được trong Cài đặt) (Jarvis, IN-39).
 - 🛡️ Tự mặc đồ giờ chỉ so tổng Chiến lực (đồ + nghề + cấp + hiệu ứng bộ): món cam/tím/xanh lẻ hay vũ khí 2 tay mạnh hơn vẫn được mặc thay, không còn bị chặn vì vỡ bộ (Justin, K-251227-127).
