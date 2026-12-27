@@ -67,7 +67,7 @@ export function chestPick(
   if (kind === 'set' || kind === 'missing') {
     if (kind === 'missing') {
       const eq = view.character.equipment as Partial<Record<string, string>>;
-      slot = (EQUIP_SLOTS.find((s) => s !== 'shield' && !eq[s]) ?? 'armor') as SlotId;
+      slot = (EQUIP_SLOTS.find((s) => s !== 'shield' && s !== 'ring2' && !eq[s]) ?? 'armor') as SlotId;
     } else slot = arg as SlotId;
     const set = kind === 'set' ? [...content.sets.values()].find((s) => s.classAffinity === classId) : undefined;
     const t = set ? content.itemTemplates.get(`set_${set.id}_${slot}`) : undefined;

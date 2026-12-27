@@ -4,7 +4,7 @@ describe('content', () => {
   it('dữ liệu mặc định hợp lệ', () => {
     const c = getContent();
     expect(c.classes.size).toBe(3);
-    expect(c.slots).toHaveLength(11);
+    expect(c.slots).toHaveLength(13); // + Nhẫn 2, Áo choàng (SET-TIER-COLOR §1.4)
     expect(c.rarities.map((r) => r.id)).toEqual(['common', 'uncommon', 'rare', 'legendary', 'mythic']);
     expect(c.regions.filter((r) => r.levelRange)).toHaveLength(5);
   });

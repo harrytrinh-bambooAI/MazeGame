@@ -9,5 +9,7 @@
   { "id": "shield", "name": "Khiên", "inSet": false },
   { "id": "ring", "name": "Nhẫn", "inSet": true },
   { "id": "necklace", "name": "Dây chuyền", "inSet": true },
+  { "id": "ring2", "name": "Nhẫn 2", "inSet": false },
+  { "id": "cloak", "name": "Áo choàng", "inSet": true },
   { "id": "pet", "name": "Pet", "inSet": false }
 ]

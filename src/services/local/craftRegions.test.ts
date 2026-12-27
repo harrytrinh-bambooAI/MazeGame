@@ -21,7 +21,7 @@ describe('xưởng vùng 2–5', () => {
       const ch = { flags: Object.fromEntries([['workshop_unlocked', true], ...granted.map((f) => [f, true])]) as Record<string, true> };
       const open = [...content.recipes.values()].filter((r) => recipeUnlocked(ch, r));
       const outs = open.flatMap((r) => ('templateId' in r.output ? [r.output.templateId] : Object.values(r.output.byClass)));
-      for (const slot of content.sets.get(setId)!.slots) expect(outs, `${flag} ${slot}`).toContain(`set_${setId}_${slot}`);
+      for (const slot of content.sets.get(setId)!.slots.filter((x) => !['ring2', 'weapon', 'shield'].includes(x))) expect(outs, `${flag} ${slot}`).toContain(`set_${setId}_${slot}`);
       expect(open.some((r) => r.id.endsWith('_weapon'))).toBe(true);
     }
     for (const q of content.story.quests)

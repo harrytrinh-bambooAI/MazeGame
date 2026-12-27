@@ -1706,5 +1706,148 @@
     "slot": "weapon",
     "minLevel": 1,
     "maxLevel": 50
+  },
+  {
+    "weaponType": null,
+    "setId": null,
+    "craftOnly": false,
+    "id": "forest_cloak",
+    "name": "Áo choàng Lõi Rêu",
+    "slot": "cloak",
+    "minLevel": 1,
+    "maxLevel": 10,
+    "icon": "belt"
+  },
+  {
+    "weaponType": null,
+    "setId": null,
+    "craftOnly": false,
+    "id": "mine_cloak",
+    "name": "Áo choàng Lõi Pha Lê",
+    "slot": "cloak",
+    "minLevel": 11,
+    "maxLevel": 20,
+    "icon": "belt"
+  },
+  {
+    "weaponType": null,
+    "setId": null,
+    "craftOnly": false,
+    "id": "swamp_cloak",
+    "name": "Áo choàng Lõi Sương Mù",
+    "slot": "cloak",
+    "minLevel": 21,
+    "maxLevel": 30,
+    "icon": "belt"
+  },
+  {
+    "weaponType": null,
+    "setId": null,
+    "craftOnly": false,
+    "id": "citadel_cloak",
+    "name": "Áo choàng Lõi Bánh Răng",
+    "slot": "cloak",
+    "minLevel": 31,
+    "maxLevel": 40,
+    "icon": "belt"
+  },
+  {
+    "weaponType": null,
+    "setId": null,
+    "craftOnly": false,
+    "id": "castle_cloak",
+    "name": "Áo choàng Lõi Nhật Nguyệt",
+    "slot": "cloak",
+    "minLevel": 41,
+    "maxLevel": 50,
+    "icon": "belt"
+  },
+  {
+    "weaponType": null,
+    "setId": "dawn_guard",
+    "craftOnly": false,
+    "id": "set_dawn_guard_cloak",
+    "name": "Áo choàng Bình Minh",
+    "slot": "cloak",
+    "minLevel": 5,
+    "maxLevel": 50,
+    "icon": "belt"
+  },
+  {
+    "weaponType": null,
+    "setId": "wind_traveler",
+    "craftOnly": false,
+    "id": "set_wind_traveler_cloak",
+    "name": "Áo choàng Lữ Khách Gió",
+    "slot": "cloak",
+    "minLevel": 5,
+    "maxLevel": 50,
+    "icon": "belt"
+  },
+  {
+    "weaponType": null,
+    "setId": "starlight",
+    "craftOnly": false,
+    "id": "set_starlight_cloak",
+    "name": "Áo choàng Tinh Tú",
+    "slot": "cloak",
+    "minLevel": 5,
+    "maxLevel": 50,
+    "icon": "belt"
+  },
+  {
+    "weaponType": null,
+    "setId": "forest_moss",
+    "craftOnly": false,
+    "id": "set_forest_moss_cloak",
+    "name": "Áo choàng Rêu Sáng",
+    "slot": "cloak",
+    "minLevel": 1,
+    "maxLevel": 10,
+    "icon": "belt"
+  },
+  {
+    "weaponType": null,
+    "setId": "mine_crystal",
+    "craftOnly": false,
+    "id": "set_mine_crystal_cloak",
+    "name": "Áo choàng Pha Lê",
+    "slot": "cloak",
+    "minLevel": 11,
+    "maxLevel": 20,
+    "icon": "belt"
+  },
+  {
+    "weaponType": null,
+    "setId": "swamp_mist",
+    "craftOnly": false,
+    "id": "set_swamp_mist_cloak",
+    "name": "Áo choàng Sương Mù",
+    "slot": "cloak",
+    "minLevel": 21,
+    "maxLevel": 30,
+    "icon": "belt"
+  },
+  {
+    "weaponType": null,
+    "setId": "citadel_gear",
+    "craftOnly": false,
+    "id": "set_citadel_gear_cloak",
+    "name": "Áo choàng Bánh Răng",
+    "slot": "cloak",
+    "minLevel": 31,
+    "maxLevel": 40,
+    "icon": "belt"
+  },
+  {
+    "weaponType": null,
+    "setId": "castle_sunmoon",
+    "craftOnly": false,
+    "id": "set_castle_sunmoon_cloak",
+    "name": "Áo choàng Nhật Nguyệt",
+    "slot": "cloak",
+    "minLevel": 41,
+    "maxLevel": 50,
+    "icon": "belt"
   }
 ]
