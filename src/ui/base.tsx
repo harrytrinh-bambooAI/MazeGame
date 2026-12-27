@@ -8,7 +8,7 @@ import type { CharacterRecord } from '@/domain/records';
 import type { ItemStatId, RarityId, SlotId } from '@/content';
 import { powerOfStats } from '@/domain/character/power';
 import { CLASS_KIT_LIVE, kitCombat } from '@/domain/character/classKit';
-import { KEEP_REASON_TEXT, previewAutosell, protection } from '@/domain/autosell/autosell';
+import { KEEP_REASON_TEXT, protection } from '@/domain/autosell/autosell';
 import type { CraftResult } from '@/domain/commands/craftCommands';
 import { recipesFor, recipeStatus, WORKSHOP_FLAG, type RecipeStatus } from '@/domain/craft/craft';
 import { BAG_GROUPS, bagCounts, isRecommended, querySales, queryEquipment, queryStacks, type EquipmentFilter } from '@/domain/inventory/query';

@@ -21,8 +21,8 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
     const big = async (id: string) => { const b = (await page.getByTestId(id).boundingBox())!; expect(b.width).toBeGreaterThanOrEqual(43.5); expect(b.height).toBeGreaterThanOrEqual(43.5); };
     const lvs = async () => (await page.getByTestId('bag-item-lv').allTextContents()).map(Number);
 
-    // IN-35: đúng 3 nút + dấu so Chiến lực
-    await expect(page.locator('.bag-tools button')).toHaveCount(3);
+    // IN-35: Sắp xếp + 💡 Gợi ý + Bán nhanh + Mặc tốt nhất = 4 nút (chip 💡 KEEP-SUGGEST-FILTER thêm từ 0.8) + dấu so Chiến lực
+    await expect(page.locator('.bag-tools button')).toHaveCount(4);
     await expect(page.getByTestId('equip-best')).toHaveCount(1);
     await expect(page.getByTestId('bag-item-power').first()).toBeVisible();
     const marks = () => page.getByTestId('bag-item-power').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-delta')}${e.textContent}`));
@@ -64,29 +64,29 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
     const o0 = await owned();
     await page.getByTestId('bag-quicksell').tap();
     await expect(page.getByTestId('quicksell-panel')).toBeVisible();
-    await expect(page.getByTestId('autosell-pick')).toHaveCount(0);
-    await page.getByTestId('quicksell-common').check();
-    const rows = page.getByTestId('autosell-pick');
+    // K-251228-247: bấm loại (nút) thay ô tích; món = ô qs-item, chạm để bỏ chọn
+    await expect(page.getByTestId('qs-item')).toHaveCount(0);
+    await page.getByTestId('qs-cat-common').tap();
+    const rows = page.getByTestId('qs-item');
     const n = await rows.count();
     expect(n).toBeGreaterThan(1);
-    await page.getByTestId('quicksell-uncommon').check();
+    if (await page.getByTestId('qs-cat-uncommon').isEnabled()) await page.getByTestId('qs-cat-uncommon').tap(); // nút tắt khi không còn món Tốt bán được
     const n2 = await rows.count();
     expect(n2).toBeGreaterThanOrEqual(n); // xanh có thể đã được mặc (luật bảo vệ)
     await noScroll();
     await big('autosell-confirm');
     await page.screenshot({ path: `${SHOT}/quicksell-${vp.width}.png` });
-    await rows.first().locator('input[type=checkbox]').uncheck(); // giữ lại món đầu
-    const golds = (await rows.locator('small').allTextContents()).filter((t) => /^\+\d+$/.test(t.trim())).map((t) => Number(t.replace(/\D/g, '')));
-    expect(golds.length).toBe(n2);
-    const expected = golds.slice(1).reduce((a, b) => a + b, 0);
+    await rows.first().tap(); // giữ lại món đầu
+    await expect(page.getByTestId('quicksell-count')).toHaveText(String(n2 - 1));
+    const gold = Number((await page.getByTestId('quicksell-gold').textContent())!.replace(/\D/g, ''));
     await page.getByTestId('autosell-confirm').tap();
     await expect(page.getByTestId('quicksell-panel')).toHaveCount(0);
-    await expect.poll(goldNow).toBe(g0 + expected);
+    await expect.poll(goldNow).toBe(g0 + gold);
     expect(await owned()).toBe(o0 - (n2 - 1));
     await page.getByTestId('bag-quicksell').tap();
-    await page.getByTestId('quicksell-common').check();
-    await page.getByTestId('quicksell-uncommon').check();
-    await expect(page.getByTestId('autosell-pick')).toHaveCount(1);
+    await page.getByTestId('qs-cat-common').tap();
+    if (await page.getByTestId('qs-cat-uncommon').isEnabled()) await page.getByTestId('qs-cat-uncommon').tap(); // nút tắt khi không còn món Tốt bán được
+    await expect(page.getByTestId('qs-item')).toHaveCount(1);
     await noScroll();
   });
 }
