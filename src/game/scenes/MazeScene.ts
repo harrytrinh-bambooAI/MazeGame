@@ -385,6 +385,7 @@ export class MazeScene extends Phaser.Scene {
         petId: char.petId,
         // Nghề + chiêu mốc mới (cờ classKit); ván chơi chung bật cùng cờ ở nhánh party (kit từng chỗ đi theo SeatSummary.kit).
         classKit: CLASS_KIT_LIVE,
+        creepLive: true, // CREEP-X3 (IN-50)
         heroKit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level) : null,
       });
     }

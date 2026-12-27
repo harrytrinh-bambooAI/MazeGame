@@ -98,6 +98,7 @@ export class Render3dRun {
       petId: char.petId,
       heroGear: characterGear(content, char, view.items),
       classKit: CLASS_KIT_LIVE,
+      creepLive: true, // CREEP-X3 (IN-50)
       heroKit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level) : null,
     });
     // Vũ khí/khiên/kỹ năng như MazeScene.applyWeapon.

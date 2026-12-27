@@ -370,6 +370,10 @@ export const CombatSchema = z.object({
   bossScale: z
     .record(z.string(), z.object({ hp: z.number().positive().default(1), atk: z.number().positive().default(1), def: z.number().positive().default(1) }))
     .default({}),
+  /** CREEP-X3 (IN-50): quái cơ bản (không boss, không tinh anh) khi ván bật `WorldOptions.creepLive`. hp/atk nhân máu/công; speed nhân tốc chạy và tầm phát hiện; react chia quãng hồi đòn. Vắng = ×1. */
+  creepLiveScale: z
+    .object({ hp: z.number().positive().default(1), atk: z.number().positive().default(1), speed: z.number().positive().default(1), react: z.number().positive().default(1) })
+    .prefault({}),
   /** Cân bằng theo số người (khóa "1" "2" "3"). */
   partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),
 });

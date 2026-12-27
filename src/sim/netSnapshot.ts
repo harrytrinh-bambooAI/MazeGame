@@ -628,7 +628,7 @@ export class NetMirror {
         const def = typeof c[1] === 'string' ? w.content.enemies.get(c[1]) : undefined;
         if (!def || typeof c[0] !== 'string') continue;
         e = new Enemy(uid, c[0], def, num(c[2], w.level.level), { x: num(ra['x']), y: num(ra['y']) }, num(c[3]) === 1);
-        e.applyParty(w.scale); // như host: máu tối đa (thanh máu) và hồi chiêu theo số người
+        e.applyParty(w.scale, w.creep); // như host: máu tối đa (thanh máu) và hồi chiêu theo số người
         w.enemies.push(e);
         have.set(uid, e);
       }

@@ -188,6 +188,8 @@ export interface WorldOptions {
   classKit?: boolean;
   /** Chơi một mình + cờ classKit: phần chiến đấu nghề mới của anh hùng (domain `kitCombat`). Có `party` thì mỗi chỗ có `kit` riêng. */
   heroKit?: KitCombat | null;
+  /** CREEP-X3 (IN-50): quái cơ bản mạnh hơn theo `combat.creepLiveScale`. Mặc định TẮT → bot / golden / cân bằng không đổi một bit. */
+  creepLive?: boolean;
 }
 
 /** Quái tự hồi: ngưỡng còn sống (≤ 20 % số ban đầu), nhịp (ms), cách mọi bé (ô), trần mỗi lượt, tỉ lệ thưởng. Nhịp và trần tổng theo `partyScale` (foeRespawnRateMul/TotalMax). */
@@ -302,6 +304,7 @@ export class World {
     this.rng = new Rng(opts.seed);
     this.foeRespawn = !!opts.foeRespawn;
     this.classKit = !!opts.classKit;
+    this.creep = opts.creepLive ? content.combat.creepLiveScale : null;
     const heroSpawn = level.spawns.find((s) => s.kind === 'hero')!;
     const seats: readonly PartySeat[] = opts.party?.length
       ? opts.party.slice(0, MAX_PARTY)
@@ -334,7 +337,7 @@ export class World {
             break;
           }
           const en = new Enemy(uid++, s.id, def, level.level, center(s), !!s.elite, s.questId, s.guardOf);
-          en.applyParty(this.scale);
+          en.applyParty(this.scale, this.creep);
           this.enemies.push(en);
           break;
         }
@@ -1299,6 +1302,8 @@ export class World {
   readonly foeRespawn: boolean;
   /** Cờ nghề mới (WorldOptions.classKit). */
   readonly classKit: boolean;
+  /** Hệ số quái cơ bản CREEP-X3 (null = tắt). */
+  readonly creep: { hp: number; atk: number; speed: number; react: number } | null;
   private readonly respawnSlots: Spawn[] = [];
   private readonly respawnCount = new Map<string, number>();
   private respawnNextAt = 0;
@@ -1365,7 +1370,7 @@ export class World {
       this.respawnTotal++;
       const uid = this.enemies.reduce((m, e) => Math.max(m, e.uid), this.uidFloor) + 1;
       const e = new Enemy(uid, `${s.id}:r${k}`, def, this.level.level, center(s));
-      e.applyParty(this.scale);
+      e.applyParty(this.scale, this.creep);
       this.enemies.push(e);
     }
     this.respawnNextAt = this.time + this.respawnEveryMs();
@@ -1384,7 +1389,7 @@ export class World {
         if (!def) continue;
         const uid = this.enemies.reduce((m, e) => Math.max(m, e.uid), 0) + 1;
         const e = new Enemy(uid, s.id, def, this.level.level, center(s), !!s.elite, s.questId, s.guardOf);
-        e.applyParty(this.scale);
+        e.applyParty(this.scale, this.creep);
         e.aggro = true; // kéo thẳng tới cổng (bé đang giữ cổng)
         this.enemies.push(e);
         at ??= s;
@@ -1442,7 +1447,7 @@ export class World {
       if (!spot) continue;
       const uid = this.enemies.reduce((m, e) => Math.max(m, e.uid), 0) + 1;
       const e = new Enemy(uid, `${s.id}:m${st.total}`, def, this.level.level, center(spot));
-      e.applyParty(this.scale);
+      e.applyParty(this.scale, this.creep);
       e.aggro = true;
       this.enemies.push(e);
       st.alive.push(uid);
@@ -2509,7 +2514,7 @@ export class World {
     if (!def) throw new Error(`Quái lạ ${enemyId}`);
     const uid = this.enemies.reduce((m, e) => Math.max(m, e.uid), 0) + 1;
     const e = new Enemy(uid, `dev${uid}`, def, this.level.level, center({ tx, ty }));
-    e.applyParty(this.scale);
+    e.applyParty(this.scale, this.creep);
     this.enemies.push(e);
     return e;
   }
