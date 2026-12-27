@@ -129,6 +129,190 @@
         "side"
       ],
       "frames": 5
+    },
+    "kit_mage_lua_30": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "kit_mage_lua_50": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_ranger_gio_30": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_ranger_gio_50": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "kit_guardian_kim_10": {
+      "fps": 14,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_guardian_kim_10_counter": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_guardian_tho_10": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_guardian_tho_20": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "kit_guardian_tho_30": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_guardian_kim_40": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_guardian_tho_40": {
+      "fps": 16,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_guardian_kim_50": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_guardian_tho_50": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "kit_guardian_tho_50_shield": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_mage_bang_10": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_mage_bang_10_hit": {
+      "fps": 24,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "kit_mage_set_20": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "kit_mage_set_30": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_mage_lua_40": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "kit_mage_bang_50": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "kit_ranger_thucvat_40": {
+      "fps": 14,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_ranger_thucvat_40_hit": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_ranger_gio_20": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
     }
   }
 }

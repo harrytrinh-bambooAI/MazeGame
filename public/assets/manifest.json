@@ -491,6 +491,18 @@
       }
     },
     {
+      "key": "fx_skills-2",
+      "group": "fx_skills",
+      "png": {
+        "1": "atlases/fx_skills-2.png",
+        "2": "atlases/fx_skills-2@2x.png"
+      },
+      "json": {
+        "1": "atlases/fx_skills-2.json",
+        "2": "atlases/fx_skills-2@2x.json"
+      }
+    },
+    {
       "key": "guardian_f",
       "group": "guardian_f",
       "png": {
@@ -8543,8 +8555,334 @@
       "loop": false
     },
     {
-      "key": "fx_skills.leaf_arrow_1.side",
+      "key": "fx_skills.kit_guardian_kim_10.side",
       "atlas": "fx_skills-0",
+      "frames": [
+        "kit_guardian_kim_10_side/00",
+        "kit_guardian_kim_10_side/01",
+        "kit_guardian_kim_10_side/02",
+        "kit_guardian_kim_10_side/03",
+        "kit_guardian_kim_10_side/04",
+        "kit_guardian_kim_10_side/05"
+      ],
+      "fps": 14,
+      "loop": true
+    },
+    {
+      "key": "fx_skills.kit_guardian_kim_10_counter.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_guardian_kim_10_counter_side/00",
+        "kit_guardian_kim_10_counter_side/01",
+        "kit_guardian_kim_10_counter_side/02",
+        "kit_guardian_kim_10_counter_side/03"
+      ],
+      "fps": 16,
+      "loop": true
+    },
+    {
+      "key": "fx_skills.kit_guardian_kim_40.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_guardian_kim_40_side/00",
+        "kit_guardian_kim_40_side/01",
+        "kit_guardian_kim_40_side/02",
+        "kit_guardian_kim_40_side/03",
+        "kit_guardian_kim_40_side/04",
+        "kit_guardian_kim_40_side/05"
+      ],
+      "fps": 20,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_guardian_kim_50.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_guardian_kim_50_side/00",
+        "kit_guardian_kim_50_side/01",
+        "kit_guardian_kim_50_side/02",
+        "kit_guardian_kim_50_side/03",
+        "kit_guardian_kim_50_side/04",
+        "kit_guardian_kim_50_side/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "fx_skills.kit_guardian_tho_10.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_guardian_tho_10_side/00",
+        "kit_guardian_tho_10_side/01",
+        "kit_guardian_tho_10_side/02",
+        "kit_guardian_tho_10_side/03",
+        "kit_guardian_tho_10_side/04",
+        "kit_guardian_tho_10_side/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "fx_skills.kit_guardian_tho_20.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_guardian_tho_20_side/00",
+        "kit_guardian_tho_20_side/01",
+        "kit_guardian_tho_20_side/02",
+        "kit_guardian_tho_20_side/03",
+        "kit_guardian_tho_20_side/04",
+        "kit_guardian_tho_20_side/05",
+        "kit_guardian_tho_20_side/06"
+      ],
+      "fps": 20,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_guardian_tho_30.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_guardian_tho_30_side/00",
+        "kit_guardian_tho_30_side/01",
+        "kit_guardian_tho_30_side/02",
+        "kit_guardian_tho_30_side/03",
+        "kit_guardian_tho_30_side/04",
+        "kit_guardian_tho_30_side/05"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_guardian_tho_40.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_guardian_tho_40_side/00",
+        "kit_guardian_tho_40_side/01",
+        "kit_guardian_tho_40_side/02",
+        "kit_guardian_tho_40_side/03",
+        "kit_guardian_tho_40_side/04",
+        "kit_guardian_tho_40_side/05",
+        "kit_guardian_tho_40_side/06",
+        "kit_guardian_tho_40_side/07"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_guardian_tho_50.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_guardian_tho_50_side/00",
+        "kit_guardian_tho_50_side/01",
+        "kit_guardian_tho_50_side/02",
+        "kit_guardian_tho_50_side/03",
+        "kit_guardian_tho_50_side/04",
+        "kit_guardian_tho_50_side/05",
+        "kit_guardian_tho_50_side/06"
+      ],
+      "fps": 18,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_guardian_tho_50_shield.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_guardian_tho_50_shield_side/00",
+        "kit_guardian_tho_50_shield_side/01",
+        "kit_guardian_tho_50_shield_side/02",
+        "kit_guardian_tho_50_shield_side/03",
+        "kit_guardian_tho_50_shield_side/04",
+        "kit_guardian_tho_50_shield_side/05"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "fx_skills.kit_mage_bang_10.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_mage_bang_10_side/00",
+        "kit_mage_bang_10_side/01",
+        "kit_mage_bang_10_side/02",
+        "kit_mage_bang_10_side/03"
+      ],
+      "fps": 16,
+      "loop": true
+    },
+    {
+      "key": "fx_skills.kit_mage_bang_10_hit.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_mage_bang_10_hit_side/00",
+        "kit_mage_bang_10_hit_side/01",
+        "kit_mage_bang_10_hit_side/02",
+        "kit_mage_bang_10_hit_side/03",
+        "kit_mage_bang_10_hit_side/04"
+      ],
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_mage_bang_50.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_mage_bang_50_side/00",
+        "kit_mage_bang_50_side/01",
+        "kit_mage_bang_50_side/02",
+        "kit_mage_bang_50_side/03",
+        "kit_mage_bang_50_side/04",
+        "kit_mage_bang_50_side/05",
+        "kit_mage_bang_50_side/06"
+      ],
+      "fps": 18,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_mage_lua_30.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_mage_lua_30_side/00",
+        "kit_mage_lua_30_side/01",
+        "kit_mage_lua_30_side/02",
+        "kit_mage_lua_30_side/03",
+        "kit_mage_lua_30_side/04",
+        "kit_mage_lua_30_side/05",
+        "kit_mage_lua_30_side/06"
+      ],
+      "fps": 18,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_mage_lua_40.side",
+      "atlas": "fx_skills-1",
+      "frames": [
+        "kit_mage_lua_40_side/00",
+        "kit_mage_lua_40_side/01",
+        "kit_mage_lua_40_side/02",
+        "kit_mage_lua_40_side/03",
+        "kit_mage_lua_40_side/04",
+        "kit_mage_lua_40_side/05",
+        "kit_mage_lua_40_side/06"
+      ],
+      "fps": 18,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_mage_lua_50.side",
+      "atlas": "fx_skills-1",
+      "frames": [
+        "kit_mage_lua_50_side/00",
+        "kit_mage_lua_50_side/01",
+        "kit_mage_lua_50_side/02",
+        "kit_mage_lua_50_side/03",
+        "kit_mage_lua_50_side/04",
+        "kit_mage_lua_50_side/05",
+        "kit_mage_lua_50_side/06",
+        "kit_mage_lua_50_side/07"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_mage_set_20.side",
+      "atlas": "fx_skills-1",
+      "frames": [
+        "kit_mage_set_20_side/00",
+        "kit_mage_set_20_side/01",
+        "kit_mage_set_20_side/02",
+        "kit_mage_set_20_side/03",
+        "kit_mage_set_20_side/04"
+      ],
+      "fps": 20,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_mage_set_30.side",
+      "atlas": "fx_skills-1",
+      "frames": [
+        "kit_mage_set_30_side/00",
+        "kit_mage_set_30_side/01",
+        "kit_mage_set_30_side/02",
+        "kit_mage_set_30_side/03",
+        "kit_mage_set_30_side/04",
+        "kit_mage_set_30_side/05",
+        "kit_mage_set_30_side/06",
+        "kit_mage_set_30_side/07"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_ranger_gio_20.side",
+      "atlas": "fx_skills-1",
+      "frames": [
+        "kit_ranger_gio_20_side/00",
+        "kit_ranger_gio_20_side/01",
+        "kit_ranger_gio_20_side/02",
+        "kit_ranger_gio_20_side/03"
+      ],
+      "fps": 16,
+      "loop": true
+    },
+    {
+      "key": "fx_skills.kit_ranger_gio_30.side",
+      "atlas": "fx_skills-1",
+      "frames": [
+        "kit_ranger_gio_30_side/00",
+        "kit_ranger_gio_30_side/01",
+        "kit_ranger_gio_30_side/02",
+        "kit_ranger_gio_30_side/03",
+        "kit_ranger_gio_30_side/04",
+        "kit_ranger_gio_30_side/05",
+        "kit_ranger_gio_30_side/06",
+        "kit_ranger_gio_30_side/07"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_ranger_gio_50.side",
+      "atlas": "fx_skills-1",
+      "frames": [
+        "kit_ranger_gio_50_side/00",
+        "kit_ranger_gio_50_side/01",
+        "kit_ranger_gio_50_side/02",
+        "kit_ranger_gio_50_side/03",
+        "kit_ranger_gio_50_side/04",
+        "kit_ranger_gio_50_side/05",
+        "kit_ranger_gio_50_side/06"
+      ],
+      "fps": 18,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_ranger_thucvat_40.side",
+      "atlas": "fx_skills-1",
+      "frames": [
+        "kit_ranger_thucvat_40_side/00",
+        "kit_ranger_thucvat_40_side/01",
+        "kit_ranger_thucvat_40_side/02",
+        "kit_ranger_thucvat_40_side/03"
+      ],
+      "fps": 14,
+      "loop": true
+    },
+    {
+      "key": "fx_skills.kit_ranger_thucvat_40_hit.side",
+      "atlas": "fx_skills-1",
+      "frames": [
+        "kit_ranger_thucvat_40_hit_side/00",
+        "kit_ranger_thucvat_40_hit_side/01",
+        "kit_ranger_thucvat_40_hit_side/02",
+        "kit_ranger_thucvat_40_hit_side/03",
+        "kit_ranger_thucvat_40_hit_side/04",
+        "kit_ranger_thucvat_40_hit_side/05"
+      ],
+      "fps": 20,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.leaf_arrow_1.side",
+      "atlas": "fx_skills-1",
       "frames": [
         "leaf_arrow_1_side/00",
         "leaf_arrow_1_side/01",
@@ -8558,7 +8896,7 @@
     },
     {
       "key": "fx_skills.leaf_arrow_1_v.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "leaf_arrow_1_v_side/00",
         "leaf_arrow_1_v_side/01",
@@ -8572,7 +8910,7 @@
     },
     {
       "key": "fx_skills.light_dome_3.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "light_dome_3_side/00",
         "light_dome_3_side/01",
@@ -8588,7 +8926,7 @@
     },
     {
       "key": "fx_skills.light_storm_3.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "light_storm_3_side/00",
         "light_storm_3_side/01",
@@ -8603,7 +8941,7 @@
     },
     {
       "key": "fx_skills.star_rain_3.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "star_rain_3_side/00",
         "star_rain_3_side/01",
@@ -8618,7 +8956,7 @@
     },
     {
       "key": "fx_skills.star_shield_1.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-2",
       "frames": [
         "star_shield_1_side/00",
         "star_shield_1_side/01",
@@ -8632,7 +8970,7 @@
     },
     {
       "key": "fx_skills.star_shield_1_v.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-2",
       "frames": [
         "star_shield_1_v_side/00",
         "star_shield_1_v_side/01",
@@ -8646,7 +8984,7 @@
     },
     {
       "key": "fx_skills.thunder_step_2.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-2",
       "frames": [
         "thunder_step_2_side/00",
         "thunder_step_2_side/01",
@@ -8661,7 +8999,7 @@
     },
     {
       "key": "fx_skills.thunder_step_2_v.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-2",
       "frames": [
         "thunder_step_2_v_side/00",
         "thunder_step_2_v_side/01",
@@ -8676,7 +9014,7 @@
     },
     {
       "key": "fx_skills.vine_trap_2.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-2",
       "frames": [
         "vine_trap_2_side/00",
         "vine_trap_2_side/01",
@@ -8692,7 +9030,7 @@
     },
     {
       "key": "fx_skills.vine_trap_2_v.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "vine_trap_2_v_side/00",
         "vine_trap_2_v_side/01",
@@ -8706,7 +9044,7 @@
     },
     {
       "key": "fx_skills.vine_trap_2_v_bind.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "vine_trap_2_v_bind_side/00",
         "vine_trap_2_v_bind_side/01",
@@ -12409,6 +12747,7 @@
       "fx_ranged",
       "fx_skills-0",
       "fx_skills-1",
+      "fx_skills-2",
       "guardian_f",
       "guardian_m",
       "icons_core",

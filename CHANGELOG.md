@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- ✨ Hiệu ứng chiêu riêng lô 1: vẽ mới 23 clip cho 19 chiêu (Mưa Lửa, Núi Lửa, Lốc Xoáy, Bão Gió, Khiên Sao, Giáp Đá, Nện Đất, Tường Đá, Chém Kim, Động Đất, Hộ Thần Ánh Sáng, Núi Chắn, Tia Băng, Sét Chuỗi, Lưới Điện, Bão Lửa, Bão Tuyết, Hạt Nổ, Tên Chẻ Ba) thay cho hiệu ứng mượn; chuẩn màu 7 hệ ở Docs/design/SKILL-VFX.md; chờ Dev nối vào trận (Dom, IN-41a).
 - 📖 Nâng bậc chiêu rõ hơn: hiện số trang sách có/cần (xanh đủ, đỏ thiếu), so chiêu bậc này với bậc kế (hồi chiêu, sát thương…), cách kiếm trang và bậc tối đa ⭐3;
 - 🗺️ Bấm khung nhiệm vụ: mở bản đồ màn đang chơi (tên màn, x/y, chấm bé + lối thoát) kèm các cửa 🚪 sang bản đồ đã mở — chọn cửa rồi bấm ▶ Đi để đổi màn nhanh; thắng màn cốt truyện thì ▶ Chơi tiếp vào thẳng màn cốt truyện kế (chưa đủ cấp hoặc tới boss thì về Hành trình) (Hank, IN-40).
 - 👾 Quái thường mạnh gấp ba khi chơi một mình: máu ×3, đánh đau ×3, chạy nhanh và nhận ra bé nhanh hơn ×1,25 (boss và quái tinh anh giữ nguyên; chơi chung giữ như cũ; số chỉnh ở `creepLiveScale` trong combat.json) (Justin, IN-50).
