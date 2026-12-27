@@ -39,6 +39,14 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 🛡️ Tự mặc đồ giờ chỉ so tổng Chiến lực (đồ + nghề + cấp + hiệu ứng bộ): món cam/tím/xanh lẻ hay vũ khí 2 tay mạnh hơn vẫn được mặc thay, không còn bị chặn vì vỡ bộ (Justin, K-251227-127).
 - 📝 Ghi tiến độ 0.7.0 vào PROGRESS.
 
+## [0.7.5] · 2026-12-27
+
+- Sửa bản đồ nhỏ ở làng: icon NPC (giỏ hàng, !, búa…) không còn bị lệch lên trên ra ngoài khung, nằm đúng chỗ NPC đứng (K-251227-171)
+
+## [0.7.4] · 2026-12-27
+
+- Chơi chung dùng hệ chiêu mới: người chơi cấp 10 trở lên trong đội có đủ chiêu theo ô, chí mạng và hiệu ứng như khi chơi một mình, đồng đội thấy chiêu của nhau (Justin, K-251227-151, IN-61)
+
 ## [0.7.3] · 2026-12-27
 
 - Ô chiêu còn trống trên màn chơi ghi đúng cấp mở chiêu kế tiếp của hệ chiêu mới (Cấp 10, Cấp 20…), không còn "Cấp 40/50" cũ; chơi chung vẫn giữ nhãn cũ (Hank, K-251227-143, IN-61)

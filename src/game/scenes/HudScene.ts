@@ -124,8 +124,8 @@ export class HudScene extends Phaser.Scene {
     flash?: Phaser.GameObjects.Graphics;
     /** Số ô đang có màu (= ô đã khám phá). */
     drawn: number;
-    /** IN-29: icon NPC + icon bản đồ nằm trên ảnh — dời cùng ảnh khi HUD đổi chỗ bản đồ. */
-    marks: { o: Phaser.GameObjects.Text | Phaser.GameObjects.Image; dx: number; dy: number }[];
+    /** Icon NPC + icon góc: toạ độ ô, đặt theo img (cùng phép chiếu với chấm mình; img.y đổi sau khi bố cục HUD). */
+    marks: { o: { setPosition(x: number, y: number): unknown }; dx: number; dy: number }[];
   };
   /** Bản đồ lớn (chạm bản đồ nhỏ / phím M) — mô phỏng dừng khi mở. */
   private bigMap: { layer: Phaser.GameObjects.Container; img: { x: number; y: number }; dot: Phaser.GameObjects.Arc; goal: Phaser.GameObjects.Graphics; scale: number } | null = null;
@@ -799,7 +799,11 @@ export class HudScene extends Phaser.Scene {
     this.mini = { tex, key, img, bg, data: tex.context.createImageData(gw, gh), scale, version: -1, dot, flash, drawn: 0, marks: [] };
     // US-MAZE-05: icon bản đồ ở góc (cả khung bản đồ nhỏ ≥ 44 px là nút mở).
     this.mini.marks.push({ o: this.icon(x + 4, y + 4, 'map', 16, 'icons_ui').setAlpha(0.9), dx: 4, dy: 4 }); // ICON-01 #16
-    for (const n of npcMapIcons(w.npcs, w.content.npcs)) this.mini.marks.push({ o: this.text(x + (n.tx + 0.5) * scale, y + (n.ty + 0.5) * scale, Math.max(10, scale * 2.4)).setOrigin(0.5).setText(n.icon), dx: (n.tx + 0.5) * scale, dy: (n.ty + 0.5) * scale }); // IN-26 · IN-29: dời theo bản đồ
+    for (const n of npcMapIcons(w.npcs, w.content.npcs)) {
+      const dx = (n.tx + 0.5) * scale;
+      const dy = (n.ty + 0.5) * scale;
+      this.mini.marks.push({ o: this.text(x + dx, y + dy, Math.max(10, scale * 2.4)).setOrigin(0.5).setText(n.icon), dx, dy }); // IN-26
+    }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => tex.destroy());
   }
 
@@ -823,6 +827,7 @@ export class HudScene extends Phaser.Scene {
     if (!m || !w) return;
     const h = w.hero;
     m.dot.setPosition(m.img.x + (h.pos.x / 64) * m.scale, m.img.y + (h.pos.y / 64) * m.scale);
+    for (const k of m.marks) k.o.setPosition(m.img.x + k.dx, m.img.y + k.dy);
     if (m.flash) this.drawWallFlash(m.flash, m.img, m.scale);
     if (this.maze.party) {
       // Bạn đồng đội trên bản đồ nhỏ: chấm theo màu chỗ (hợp tầm nhìn của cả đội).
@@ -1247,7 +1252,6 @@ export class HudScene extends Phaser.Scene {
       const my = this.miniLeft ? this.T + 128 + 24 + this.stripH : below + (w.hasDayNight ? 30 : 4);
       this.mini.bg.setY(my - 6);
       this.mini.img.setY(my);
-      for (const m of this.mini.marks) m.o.setY(my + m.dy); // IN-29: icon NPC khớp vị trí bản đồ to
     }
     this.placeTouchBits();
 

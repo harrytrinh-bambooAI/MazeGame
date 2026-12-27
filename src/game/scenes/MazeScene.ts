@@ -383,7 +383,7 @@ export class MazeScene extends Phaser.Scene {
         seed: this.runId,
         heroStats: characterStats(content, { ...char, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, app.service.view(this.data_.charId)!.items),
         petId: char.petId,
-        // Nghề + chiêu mốc mới (cờ classKit): chỉ chơi một mình; ván chơi chung chờ quyết định giao thức (host chọn cờ).
+        // Nghề + chiêu mốc mới (cờ classKit); ván chơi chung bật cùng cờ ở nhánh party (kit từng chỗ đi theo SeatSummary.kit).
         classKit: CLASS_KIT_LIVE,
         creepLive: true, // CREEP-X3 (IN-50): chơi thật một mình; chơi chung giữ ×1 (chưa đổi giao thức)
         heroKit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level) : null,
@@ -392,7 +392,7 @@ export class MazeScene extends Phaser.Scene {
     const start = party.info.start;
     const seats = start.seats.map((b, i) => (party.isHost && party.sums[i] ? seatFromSummary(party.sums[i]!) : seatFromBase(b)));
     // foeRespawn: ván chơi chung (PARTY-MAP-01, US-PARTY-24); chơi một mình / golden không truyền cờ → giữ nguyên.
-    const w = new World(level, content, { seed: start.seed, party: seats, foeRespawn: true });
+    const w = new World(level, content, { seed: start.seed, party: seats, foeRespawn: true, classKit: CLASS_KIT_LIVE });
     if (party.host) party.host.attach(w);
     else party.client!.attach(w);
     this.unsubs.push(
@@ -1523,7 +1523,7 @@ export class MazeScene extends Phaser.Scene {
     }
   }
 
-  /** Cờ nghề mới đang bật trong World này (chỉ chơi một mình; ván chơi chung giữ đường cũ). */
+  /** Cờ nghề mới đang bật trong World này (một mình và chơi chung đều bật theo CLASS_KIT_LIVE). */
   private classKitOn(): boolean {
     return this.world.classKit;
   }
