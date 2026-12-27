@@ -28,6 +28,7 @@ const ROWS = Array.from({ length: H }, (_, y) => (y === 0 || y === H - 1 ? '#'.r
 
 type Ev = Record<string, any>;
 const BEFORE = process.env.BAL_BEFORE === '1';
+// Bản trước 0.8: chỉ ×3/×3/1,25/1,25, không hệ số tinh anh, không sàn chênh cấp, chơi chung chưa bật cờ quái live.
 if (BEFORE)
   Object.assign(content.combat, {
     // Bản 0.8 (nhánh feat/balance-0.8): ×3/×3/1,25/1,25, tinh anh 2,2/2,5, sàn 4 đòn / 6%, KHÔNG luật người chơi/boss/chí tử.
@@ -160,7 +161,7 @@ function bossFight(region: string, cls: ClassId, level: number) {
   return { done, downs, secs: Math.round((w.time - Math.max(0, engaged)) / 1000) };
 }
 
-/** Ván bot đi hết màn một mình (hoặc đội n bot cùng đi): thắng = tới lối thoát trước khi bị hạ / hết 6 phút. */
+/** Ván bot đi hết màn một mình (hoặc đội n bot cùng đi): thắng = tới lối thoát trước khi bị hạ / hết 15 phút (BAL_MIN). */
 export function botRun(region: string, cls: ClassId, level: number, seed: string, n = 1) {
   const order: ClassId[] = [cls, ...CLS.filter((c) => c !== cls)];
   const seats = order.slice(0, n).map((c) => ({ stats: referenceHeroStats(content, c, level, undefined, undefined, true), petId: null, kit: kitCombat(content, c, level) }));
@@ -174,7 +175,7 @@ export function botRun(region: string, cls: ClassId, level: number, seed: string
   let won = false;
   let downs = 0;
   let t = 0;
-  for (; t < 60 * 60 * 6 && !won; t++) {
+  for (; t < 60 * 60 * Number(process.env.BAL_MIN ?? 15) && !won; t++) {
     const ins = bots.map((b) => b.input());
     w.step(n === 1 ? ins[0]! : ins);
     for (const e of w.drainEvents()) {
@@ -192,6 +193,16 @@ describe.runIf(ON)('đo quái 0.8', () => {
     out.party = partyTable(PARTY_LIVE);
     if (process.env.BAL_BOSS === '1') {
       out.boss = [['forest', 10], ['crystal_mine', 20], ['mist_swamp', 30]].flatMap(([r, l]) => CLS.map((c) => ({ region: r, level: l, cls: c, ...bossFight(r as string, c, l as number) })));
+    }
+    // Đợt mở rộng bot: BAL_SPEC="vùng:cấp:n,..." BAL_CLS=guardian,ranger,mage BAL_SEEDS=2 (mỗi hạt giống một nghề xoay vòng trong BAL_CLS)
+    if (process.env.BAL_SPEC) {
+      const cls = (process.env.BAL_CLS ?? 'guardian').split(',') as ClassId[];
+      const seeds = Number(process.env.BAL_SEEDS ?? 2);
+      out.botSpec = process.env.BAL_SPEC.split(',').map((it) => {
+        const [r, l, n] = it.split(':') as [string, string, string];
+        const runs = Array.from({ length: seeds }, (_, k) => ({ cls: cls[k % cls.length]!, ...botRun(r, cls[k % cls.length]!, Number(l), `bal${k}`, Number(n)) }));
+        return { region: r, level: Number(l), n: Number(n), cls: cls.join('/'), wins: runs.filter((x) => x.won).length, runs: runs.length, downs: runs.reduce((a, x) => a + x.downs, 0), secs: Math.round(mean(runs.map((x) => x.secs))) };
+      });
     }
     if (process.env.BAL_BOT === '1') {
       const cases: [string, number][] = [['forest', 23], ['mist_swamp', 23]];

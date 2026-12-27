@@ -1,5 +1,5 @@
 # BALANCE-0.8 · Cân bằng quái (một mình + đội) · K-251227-190
-Phiên bản: v1.04 · 2026-12-27 · Justin (BE-1)
+Phiên bản: v1.05 · 2026-12-27 · Justin (BE-1)
 
 Nguồn đo: `src/sim/balanceMonsters.test.ts` (đo như khi chơi thật: cờ classKit + setTier + creepLive bật, đồ tham chiếu đúng cấp, bạo kích tắt để đo sạch). Nguồn số: `src/content/data/combat.json › creepLiveScale`. Golden không đổi (cờ live tắt ở golden/bot/cân bằng cũ).
 
@@ -115,6 +115,16 @@ Một mình (đòn đánh thường, đồ tham chiếu, bạo kích tắt), tr�
 Boss (bot, chỉ số live, 1 ván/nghề): trước 59–198 s, sau **92–327 s** (Rừng 166/197/233, Mỏ 327/92/184, Đầm 230/152/233 s cho Hộ vệ/Xạ thủ/Pháp sư); bot vẫn 0 lần bị hạ vì bot tự né mọi vòng báo (kể cả vòng đỏ), khớp ý "né được thì sống". Đạt tiêu chí §7 Mia: (1) thường ≥ 8 đòn, đòn thường + 1 chiêu (≤ 4,5× công ở cấp ≤ 40) không hạ được; tinh anh 11–15 đòn. (2) quái hạ Hộ vệ ~7–11 đòn, Xạ thủ/Pháp sư ~3–5,5 (sát cận dưới). Giây hạ thường 4–12 s.
 Chưa làm / chưa đo: e2e boss né/không né ở 667 và 1920; bảng đòn 💨/🛡 từng quái (hệ số ×2, báo trước 700/1000 trong `enemies.json`), trần đòn boss theo loại, `exposed` ×1,5 sau pha vô địch và đòn chí tử cuối pha, Cẩm nang 🛡/💨/‼️ (FE), render vòng đỏ (`telegraph.lethal`) và hào quang khiên tinh anh (`enemyFx elite_shield`) ở FE; bot đội 2/3 người.
 
+### 7b. Bot đội 2/3 người, cấp 23, 3 hạt giống (Hộ vệ / Xạ thủ / Pháp sư xoay), trần 15 phút · trước = số 0.8 (BAL_BEFORE=1), sau = 0.7.9
+| Màn | Người | Trước 0.8: thắng, lần bị hạ, giây | Sau 0.7.9: thắng, lần bị hạ, giây |
+|---|---|---|---|
+| Rừng | 2 | 3/3, 0, 114 | 3/3, 18, 172 |
+| Rừng | 3 | 3/3, 10, 163 | 3/3, 66, 322 |
+| Đầm | 2 | 1/3, 125, 847 | 0/3, 355, 900 (hết giờ) |
+| Đầm | 3 | chưa đo xong (máy tải) | 0/3, 503, 900 (hết giờ) |
+Chú thích số "lần bị hạ": cộng cả ván, mỗi lần ngã tính 1 (bot đội ngã rồi được bot khác cứu). Rừng vẫn thắng cả hai bản nhưng khó hơn rõ (hạ 0→18, 10→66); Đầm đội gần như không qua được trong 15 phút.
+Nguyên nhân (điều tra, chưa đổi số): ở đội, quái đã được nhân `partyScale` (số quái ×2/×3, máu ×2/×3, công ×1,3/×1,5, hồi đòn ×1,1/×1,2) rồi nhân thêm `creepLiveScale` (máu ×5, công ×2,6, tốc ×1,4, hồi đòn ÷1,4) và đòn 💨 ×2; hai lớp nhân chồng, số quái cũng nhân theo người nên cả nhóm bị vây nhiều quái nhanh hơn. Bot đội không phối hợp (không đứng cụm, không dùng bình/khiên) nên bị hạ hàng loạt. Đề xuất (CHƯA áp, chờ Harry/Mia): với n ≥ 2 giữ `enemyCountMul` ×1,5/×2 thay vì ×2/×3 (số quái ít hơn nhưng mỗi quái vẫn nhân máu theo người) hoặc nhân `creepLiveScale.speed` chỉ cho n = 1; rồi đo lại Đầm n = 2, 3 (mục tiêu: thắng ≥ 2/3, hạ ≤ 150 lần/3 ván).
+
 ## 6. Giới hạn còn lại
 - Bot đội 3 người ở Đầm cấp 23 thua 0/2 cả trước lẫn sau (bot không phối hợp, bị hạ hàng chục lần): không do đợt này, cần chơi thử thật. Số ván bot ít (2 hạt giống, 2 màn) vì máy tải; chưa đo bot Mỏ/Lâu đài, cấp 5/10/20/30 theo vùng.
 - Bảng mới đo đòn đánh thường, bạo kích tắt; chiêu và bạo kích giảm số đòn thực tế ~20–40%.
@@ -126,5 +136,6 @@ Chưa làm / chưa đo: e2e boss né/không né ở 667 và 1920; bảng đòn �
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-27 | Mục 7b: bot đội 2/3 người trước/sau + nguyên nhân Đầm đội | Justin (BE-1) |
 | v1.04 | 2026-12-27 | Mục 7: hotfix 0.7.9 (chí tử, tinh anh, boss, hồi máu) trước/sau; mục 5b–5d nằm ở nhánh feat/balance-0.8 | Justin (BE-1) |
 | v1.00 | 2026-12-27 | Bản đầu: đo trước/sau, hệ số, giới hạn | Justin (BE-1) |
