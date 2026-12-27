@@ -46,7 +46,7 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
   };
   return (
     <div class="kit-vault" data-testid="kit-vault">
-      <h3>Chiêu · 3 ô</h3>
+      <div class="kit-head">
       <div class="kit-slots" role="group" aria-label="Ba ô chiêu">
         {slots.map((s, i) => (
           <PopBtn
@@ -65,6 +65,13 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
           </PopBtn>
         ))}
       </div>
+        {combat && (combat.critRate > 0 || combat.cdr > 0) && (
+          <ul class="kit-combat" data-testid="kit-combat" aria-label="Chiến đấu của nghề">
+            {combat.critRate > 0 && <li title="Chí mạng">💥 <b>{pct(combat.critRate)}</b></li>}
+            {combat.cdr > 0 && <li title="Giảm hồi chiêu">⏱ <b>−{pct(combat.cdr)}</b></li>}
+          </ul>
+        )}
+      </div>
       <p class="muted small kit-hint" data-testid="kit-hint">
         {inMaze ? 'Đổi chiêu ở làng.' : picked ? `Chạm ô 1, 2 hoặc 3 để đặt ${picked.skill.name.split(' ·')[0]}.` : 'Chạm một chiêu, rồi chạm ô cần thay.'}
       </p>
@@ -75,7 +82,7 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
         const rune = runeOf(flags, picked.skill.id);
         return (
           <div class="kit-book" data-testid="kit-book" data-tier={tier}>
-            <b>{picked.skill.name.split(' ·')[0]}</b>
+            <div class="kit-row">
             <span class="kit-stars" data-testid="kit-book-tier" aria-label={`Bậc ${tier} trên 3`}>{'⭐'.repeat(tier)} <small>{tier}/3</small></span>
             {tier < 3 && (
               <button class="btn" data-nav data-testid="kit-upgrade" disabled={pages < cost} onClick={() => void app.cmd('skill.upgrade', { skillId: picked.skill.id })}>
@@ -83,16 +90,18 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
               </button>
             )}
             <small class="muted">{fmtPages(pages)} trang</small>
+            </div>
+            <div class="kit-row">
             {tier < 3 ? (
               <small class="muted">Ô Ấn mở ở bậc 3</small>
             ) : (
               <>
                 {rune && <Icon atlas="icons_items" frame={stackIconFrame(app.content, runeKey(rune))} size={20} />}
-                <small data-testid="kit-rune">Ấn: {rune ? cfg.runes.find((r) => r.id === rune)?.name : 'trống'}</small>
+                <small class="kit-rune" data-testid="kit-rune">Ấn: {rune ? cfg.runes.find((r) => r.id === rune)?.name : 'trống'}</small>
                 {!inMaze &&
                   runesOwned.map((r) => (
-                    <button key={r.id} class="chip" data-nav data-testid={`kit-rune-${r.id}`} title={r.desc} onClick={() => void app.cmd('rune.equip', { skillId: picked.skill.id, runeId: r.id })}>
-                      <Icon atlas="icons_items" frame={stackIconFrame(app.content, runeKey(r.id))} size={18} /> Gắn {r.name}
+                    <button key={r.id} class="chip" data-nav data-testid={`kit-rune-${r.id}`} title={r.desc} aria-label={`Gắn ${r.name}`} onClick={() => void app.cmd('rune.equip', { skillId: picked.skill.id, runeId: r.id })}>
+                      <Icon atlas="icons_items" frame={stackIconFrame(app.content, runeKey(r.id))} size={26} />
                     </button>
                   ))}
                 {!inMaze && rune && (
@@ -103,16 +112,11 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
                 {inMaze && <small class="muted">Gắn/tháo Ấn ở làng</small>}
               </>
             )}
+            </div>
           </div>
         );
       })()}
-      {combat && (combat.critRate > 0 || combat.cdr > 0) && (
-        <ul class="kit-combat" data-testid="kit-combat" aria-label="Chiến đấu của nghề">
-          {combat.critRate > 0 && <li title="Chí mạng">💥 <b>{pct(combat.critRate)}</b></li>}
-          {combat.cdr > 0 && <li title="Giảm hồi chiêu">⏱ <b>−{pct(combat.cdr)}</b></li>}
-        </ul>
-      )}
-      {vault.map((line) => (
+      {vault.filter((l) => !picked || l.skills.some((x) => x.skill.id === pick)).map((line) => (
         <div key={line.id} class="kit-line" data-testid={`kit-line-${line.id}`}>
           <span class="kit-badge" title={line.name}>
             <Icon atlas="icons_skills" frame={`kit_line_${line.id}`} size={30} />

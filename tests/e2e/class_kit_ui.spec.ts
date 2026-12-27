@@ -11,9 +11,79 @@ const OUT = 'Docs/qa/class-kit-ui';
 
 const app = <T = unknown>(page: Page, code: string) => page.evaluate(`(async () => { const app = window.__mca.app; ${code} })()`) as Promise<T>;
 
+
+/** Đo từng nút: hộp bao nằm trọn trong khung cắt của mọi cha (overflow ≠ visible) và trong khung nhìn, ≥ 44 px, tâm nút chạm trúng chính nó. KHÔNG cuộn hộ. */
+const MEASURE = `(() => {
+  const sel = '[data-testid^="kit-skill-"], [data-testid^="kit-slot-"], [data-testid="kit-book"] button, [data-testid="kit-upgrade"], [data-testid^="kit-rune-"]';
+  const bad = [];
+  const els = [...document.querySelectorAll(sel)].filter((e) => e.tagName === 'BUTTON');
+  for (const el of els) {
+    const r = el.getBoundingClientRect();
+    const name = el.getAttribute('data-testid');
+    let L = 0, T = 0, R = innerWidth, B = innerHeight;
+    for (let p = el.parentElement; p; p = p.parentElement) {
+      const o = getComputedStyle(p);
+      if (o.overflowX !== 'visible' || o.overflowY !== 'visible') {
+        const q = p.getBoundingClientRect();
+        L = Math.max(L, q.left); T = Math.max(T, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom);
+      }
+    }
+    if (r.left < L - 0.5 || r.top < T - 0.5 || r.right > R + 0.5 || r.bottom > B + 0.5) bad.push(name + ' ngoài khung cắt ' + [r.left, r.top, r.right, r.bottom].map(Math.round) + ' / ' + [L, T, R, B].map(Math.round));
+    else {
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (!top || !(el === top || el.contains(top))) bad.push(name + ' bị che bởi ' + (top ? top.tagName + '.' + top.className : 'null'));
+    }
+    if (r.width < 43.5 || r.height < 43.5) bad.push(name + ' nhỏ ' + Math.round(r.width) + 'x' + Math.round(r.height));
+  }
+  const right = document.querySelector('.bag-right');
+  if (right && right.scrollHeight > right.clientHeight + 1) bad.push('.bag-right tràn ' + right.scrollHeight + '>' + right.clientHeight);
+  if (document.documentElement.scrollHeight > innerHeight + 1) bad.push('trang cuộn');
+  return { n: els.length, bad };
+})()`;
+const fit = async (page: Page, label: string) => {
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(700);
+  const r = await page.evaluate(MEASURE) as { n: number; bad: string[] };
+  expect(r.n, `${label}: có nút để đo`).toBeGreaterThan(5);
+  expect(r.bad, label).toEqual([]);
+};
+
 for (const { w, h } of SIZES) {
   test.describe(`Kho chiêu nghề mới ${w}x${h}`, () => {
     test.use({ viewport: { width: w, height: h } });
+
+    for (const [cls, tag] of [['guardian', 'Sữa'], ['ranger', 'Bơ'], ['mage', 'Kem']] as const) {
+      test(`Vừa khung · ${tag}: mọi nút trong khung cắt, chạm trúng, ≥ 44, không cuộn (chưa chọn / bậc 1 / bậc 3 + 4 Ấn / đã gắn)`, async ({ page }) => {
+        await newGameByKeyboard(page, 'Bo');
+        const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: '${cls}', gender: 'male' }); return c.id;`);
+        await app(page, `await app.openBase('${id}', 'bag'); await app.runCheat('level 50'); await app.runCheat('trang 10'); for (const r of ['stun','heal','thrift','wide']) await app.runCheat('an ' + r + ' 1');`);
+        await page.getByLabel('Sách kỹ năng').first().click();
+        await expect(page.getByTestId('kit-vault')).toBeVisible();
+        await page.waitForTimeout(6000);
+        await fit(page, `${tag} ${w}x${h} chưa chọn`);
+        await page.screenshot({ path: `${OUT}/fit-${tag}-chua-${w}x${h}.png` });
+        // Chiêu mở ở dòng CUỐI (xa nhất).
+        const last = page.locator('.kit-line').last().locator('.kit-skill:not(.locked)').first();
+        await last.click();
+        await expect(last).toHaveAttribute('aria-pressed', 'true');
+        await fit(page, `${tag} ${w}x${h} bậc 1`);
+        await page.screenshot({ path: `${OUT}/fit-${tag}-bac1-${w}x${h}.png` });
+        await page.getByTestId('kit-upgrade').click();
+        await page.getByTestId('kit-upgrade').click();
+        await expect(page.getByTestId('kit-book')).toHaveAttribute('data-tier', '3');
+        await fit(page, `${tag} ${w}x${h} bậc 3 + 4 Ấn`);
+        await page.screenshot({ path: `${OUT}/fit-${tag}-bac3-${w}x${h}.png` });
+        await page.getByTestId('kit-rune-stun').click();
+        await expect(page.getByTestId('kit-rune')).toHaveText('Ấn: Ấn Choáng');
+        await fit(page, `${tag} ${w}x${h} đã gắn Ấn (Tháo)`);
+        await page.screenshot({ path: `${OUT}/fit-${tag}-gan-${w}x${h}.png` });
+        // Bỏ chọn: chạm lại chiêu đang chọn.
+        await last.click();
+        await expect(last).toHaveAttribute('aria-pressed', 'false');
+        await expect(page.getByTestId('kit-book')).toHaveCount(0);
+        await fit(page, `${tag} ${w}x${h} sau bỏ chọn`);
+      });
+    }
 
     test('Balo → Sách: kho theo dòng, chạm chiêu rồi ô 2 → ô 2 đổi, ô 1/3 giữ, không cuộn, nút ≥ 44', async ({ page }) => {
       await newGameByKeyboard(page, 'Bo');
@@ -39,7 +109,6 @@ for (const { w, h } of SIZES) {
       await page.screenshot({ path: `${OUT}/kho-${w}x${h}.png` });
 
       const set10 = page.getByTestId('kit-skill-kit_guardian_tho_10');
-      await set10.scrollIntoViewIfNeeded();
       await set10.click();
       await expect(set10).toHaveAttribute('aria-pressed', 'true');
       await page.screenshot({ path: `${OUT}/chon-${w}x${h}.png` });
@@ -61,7 +130,6 @@ for (const { w, h } of SIZES) {
       await page.getByLabel('Sách kỹ năng').first().click();
       await page.waitForTimeout(6000);
       const sk = page.getByTestId('kit-skill-kit_guardian_tho_10');
-      await sk.scrollIntoViewIfNeeded();
       await sk.click();
       const stars = page.getByTestId('kit-book-tier');
       await expect(page.getByTestId('kit-book')).toHaveAttribute('data-tier', '1');
