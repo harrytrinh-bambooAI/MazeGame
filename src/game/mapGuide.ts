@@ -59,7 +59,7 @@ export function buildMapGuide(w: World, content: Content): MapGuide {
       count: 1,
       alive: b.alive ? 1 : 0,
       moves: BOSS_MOVES,
-      tip: bossTip(phases, b.spec.exposedDamageMul),
+      tip: bossTip(b.id, phases),
       tipGenerated: true,
       phases,
     });

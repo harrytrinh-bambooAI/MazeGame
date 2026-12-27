@@ -1,7 +1,7 @@
 // Cẩm nang đi map (K-251227-191): lớp phủ hai tab (🗺️ Map · 👾 Quái) mở từ menu Tạm dừng; số lấy từ ảnh chụp world (app.mapGuide).
 import { useState } from 'preact/hooks';
 import type { App } from '@/app/App';
-import type { GuideFoe, MapGuide } from '@/domain/mapGuide';
+import { speedBand, type GuideFoe, type MapGuide } from '@/domain/mapGuide';
 import { AtlasSprite } from './atlasSprite';
 import { CloseX } from './closeX';
 import { useKeyboardNav } from './hooks';
@@ -11,6 +11,7 @@ import './mapGuide.css';
 const ROLE_ICON: Record<string, string> = { melee: '⚔️', ranged: '🏹', shield: '🛡️', support: '💚', elite: '👑', boss: '💀' };
 const ROLE_TEXT: Record<string, string> = { melee: 'Cận chiến', ranged: 'Bắn xa', shield: 'Giáp', support: 'Hỗ trợ', elite: 'Tinh anh', boss: 'Boss' };
 const PHASE_ICON: Record<string, string> = { day: '☀️', dawn: '🌅', dusk: '🌇', night: '🌙' };
+const SPEED_TXT = { slow: '🐢 Chậm', mid: '🚶 Vừa', fast: '🐇 Nhanh' } as const;
 const IDLE = ['idle_down'];
 const fmt = (n: number) => n.toLocaleString('vi-VN');
 const secs = (ms: number) => `${Math.round(ms / 1000)}s`;
@@ -69,7 +70,7 @@ function FoeTab({ g }: { g: MapGuide }) {
           <span data-testid="guide-hp">❤️ <b>{fmt(f.hp)}</b></span>
           <span data-testid="guide-atk">⚔️ <b>{fmt(f.atk)}</b></span>
           <span data-testid="guide-def">🛡️ <b>{fmt(f.def)}</b></span>
-          {f.kind !== 'boss' && <span data-testid="guide-spd">👟 <b>{f.speed}</b></span>}
+          {f.kind !== 'boss' && <span data-testid="guide-spd" data-band={speedBand(f.speed)}><b>{SPEED_TXT[speedBand(f.speed)]}</b> <small>{f.speed}</small></span>}
           <span data-testid="guide-power">⚡ <b>{fmt(f.power)}</b></span>
         </div>
         <div class="mg-text">

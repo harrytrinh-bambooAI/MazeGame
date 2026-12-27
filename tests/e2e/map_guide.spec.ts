@@ -84,7 +84,12 @@ for (const { w, h, touch } of SIZES) {
         expect(await num('guide-hp'), `máu ${k}`).toBe(real.hp);
         expect(await num('guide-atk'), `công ${k}`).toBe(real.atk);
         expect(await num('guide-def'), `thủ ${k}`).toBe(real.def);
+        const spd = await ev<number>(page, `const [id] = ${JSON.stringify(k)}.split('*'); const e = w.enemies.find((x) => x.def.id === id && x.elite === ${JSON.stringify(k)}.endsWith('*')); return e.def.chaseSpeed * e.speedMul;`);
+        const band = spd / 200 < 0.4 ? 'slow' : spd / 200 < 0.55 ? 'mid' : 'fast';
+        await expect(page.getByTestId('guide-spd'), `tốc ${k}`).toHaveAttribute('data-band', band);
+        await expect(page.getByTestId('guide-spd')).toContainText(band === 'slow' ? 'Chậm' : band === 'mid' ? 'Vừa' : 'Nhanh');
         await expect(page.getByTestId('guide-tip')).not.toBeEmpty();
+        expect(await page.getByTestId('guide-tip').innerText(), `tip ${k} theo MAP-GUIDE-TEXT`).not.toMatch(/→|áp sát|tỏa/);
         expect(await noScroll(page), `quái ${k} không cuộn dọc`).toEqual([]);
         await page.screenshot({ path: `Docs/qa/map-guide/foe-${w}x${h}-${k.replace('*', '-elite')}.png` });
       }
@@ -139,5 +144,6 @@ test('boss: tab Quái có boss, máu/công khớp world.boss', async ({ page }) 
   await page.getByTestId(`guide-foe-boss:${real.id}`).click();
   expect(Number((await page.getByTestId('guide-hp').innerText()).replace(/\D/g, ''))).toBe(real.hp);
   expect(Number((await page.getByTestId('guide-atk').innerText()).replace(/\D/g, ''))).toBe(real.atk);
+  await expect(page.getByTestId('guide-tip')).toContainText('Né vòng cam. Nửa máu, có thể có quân phụ.');
   await page.screenshot({ path: 'Docs/qa/map-guide/boss-1280x720.png' });
 });

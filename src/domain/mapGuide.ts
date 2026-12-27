@@ -54,32 +54,32 @@ export interface MapGuide {
 }
 
 const MOVES: Record<string, { move: GuideMove; tip: string }> = {
-  dasher: { move: { name: 'Lao cắn', line: 'Khựng lại báo trước rồi lao thẳng tới.' }, tip: 'Né sang bên lúc nó khựng, rồi đánh.' },
-  shooter: { move: { name: 'Bắn pháo', line: 'Đứng xa bắn đạn tới chỗ bé.' }, tip: 'Bắn xa → áp sát, né đạn bằng cách đi chéo.' },
-  rammer: { move: { name: 'Húc giáp', line: 'Giáp phía trước chặn đòn, rồi húc tới.' }, tip: 'Đánh từ bên hông hoặc sau lưng, đừng đánh mặt giáp.' },
-  slam: { move: { name: 'Đấm đất', line: 'Đập xuống tạo vòng cam quanh nó.' }, tip: 'Thấy vòng cam thì chạy ra ngoài, rồi áp sát.' },
-  fan: { move: { name: 'Phóng mảnh', line: 'Bắn nhiều mảnh tỏa hình quạt.' }, tip: 'Đứng gần để mảnh không tỏa ra, hoặc lách giữa hai mảnh.' },
-  quartz: { move: { name: 'Thạch anh tím', line: 'Đòn dày hơn, biến hình khi còn nửa máu.' }, tip: 'Đánh nhanh trước khi nó biến hình, giữ bình máu.' },
-  shield_ram: { move: { name: 'Khiên húc', line: 'Che khiên phía trước rồi húc tới.' }, tip: 'Vòng ra sau lưng khi nó mở khiên.' },
-  lob: { move: { name: 'Ném bào tử', line: 'Ném mây bào tử xuống đất, làm chậm bé.' }, tip: 'Đừng đứng trong mây; áp sát để nó ném hụt.' },
-  burrow: { move: { name: 'Chui đất', line: 'Chui xuống, trồi lên ở vòng cam.' }, tip: 'Rời khỏi vòng cam trước khi nó trồi lên.' },
-  saw: { move: { name: 'Cưa xoay', line: 'Cận chiến, báo trước rồi quét lưỡi cưa.' }, tip: 'Lùi ra khỏi tầm quét rồi đánh lúc nó nghỉ.' },
-  hammer: { move: { name: 'Búa chốt', line: 'Cận chiến, vung búa sau một nhịp báo.' }, tip: 'Né khi búa giơ lên, đánh khi nó hạ búa xong.' },
-  rivet: { move: { name: 'Bắn đinh', line: 'Bắn loạt đinh tán từ xa.' }, tip: 'Bắn xa → áp sát, đi chéo để né loạt đinh.' },
-  gear_shield: { move: { name: 'Khiên bánh răng', line: 'Giáp trước chặn đòn.' }, tip: 'Đánh từ bên hông hoặc sau lưng.' },
-  dive: { move: { name: 'Bổ nhào', line: 'Bay lên rồi đáp xuống chỗ đã báo.' }, tip: 'Rời khỏi vòng cam chỗ nó sẽ đáp.' },
-  moon_orb: { move: { name: 'Cầu trăng', line: 'Bắn cầu sáng từ xa.' }, tip: 'Bắn xa → áp sát, né cầu sáng.' },
-  claw_pounce: { move: { name: 'Vồ vuốt', line: 'Nhảy vồ tới bằng vuốt thép.' }, tip: 'Né sang bên lúc nó chồm, rồi đánh.' },
+  dasher: { move: { name: 'Lao cắn', line: 'Khựng lại báo trước rồi lao thẳng tới.' }, tip: 'Nó khựng lại là sắp lao. Né sang bên!' },
+  shooter: { move: { name: 'Bắn pháo', line: 'Đứng xa bắn đạn tới chỗ bé.' }, tip: 'Đi chéo né đạn, rồi chạy lại đánh.' },
+  rammer: { move: { name: 'Húc giáp', line: 'Giáp phía trước chặn đòn, rồi húc tới.' }, tip: 'Vòng ra sau lưng nó rồi đánh.' },
+  slam: { move: { name: 'Đấm đất', line: 'Đập xuống tạo vòng cam quanh nó.' }, tip: 'Thấy vòng cam thì chạy ra, rồi đánh.' },
+  fan: { move: { name: 'Phóng mảnh', line: 'Bắn nhiều mảnh tỏa hình quạt.' }, tip: 'Đứng sát nó, hoặc lách giữa hai mảnh.' },
+  quartz: { move: { name: 'Đòn thạch anh', line: 'Đòn dày hơn, biến hình khi còn nửa máu.' }, tip: 'Đánh nhanh, nó đổi dạng khi còn nửa máu.' },
+  shield_ram: { move: { name: 'Khiên húc', line: 'Che khiên phía trước rồi húc tới.' }, tip: 'Nó mở khiên là vòng ra sau lưng.' },
+  lob: { move: { name: 'Ném bào tử', line: 'Ném mây bào tử xuống đất, làm chậm bé.' }, tip: 'Tránh mây bào tử, chạy lại gần đánh.' },
+  burrow: { move: { name: 'Chui đất', line: 'Chui xuống, trồi lên ở vòng cam.' }, tip: 'Chạy khỏi vòng cam trước khi nó trồi lên.' },
+  saw: { move: { name: 'Cưa xoay', line: 'Cận chiến, báo trước rồi quét lưỡi cưa.' }, tip: 'Lùi khỏi lưỡi cưa, đánh lúc nó nghỉ.' },
+  hammer: { move: { name: 'Búa chốt', line: 'Cận chiến, vung búa sau một nhịp báo.' }, tip: 'Né khi búa giơ lên, đánh lúc búa hạ.' },
+  rivet: { move: { name: 'Bắn đinh', line: 'Bắn loạt đinh tán từ xa.' }, tip: 'Đi chéo né đinh, rồi chạy lại đánh.' },
+  gear_shield: { move: { name: 'Khiên bánh răng', line: 'Giáp trước chặn đòn.' }, tip: 'Vòng ra sau lưng hoặc bên hông mà đánh.' },
+  dive: { move: { name: 'Bổ nhào', line: 'Bay lên rồi đáp xuống chỗ đã báo.' }, tip: 'Chạy khỏi vòng cam chỗ nó sẽ đáp.' },
+  moon_orb: { move: { name: 'Cầu trăng', line: 'Bắn cầu sáng từ xa.' }, tip: 'Né cầu sáng, rồi chạy lại đánh.' },
+  claw_pounce: { move: { name: 'Vồ vuốt', line: 'Nhảy vồ tới bằng vuốt thép.' }, tip: 'Nó chồm lên là né sang bên.' },
 };
 const SUPPORT: Record<string, { move: GuideMove; tip: string }> = {
-  ward: { move: { name: 'Khiên pha lê', line: 'Phủ khiên chặn 1 đòn cho đồng đội.' }, tip: 'Hạ trụ trước để khiên vỡ.' },
-  heal: { move: { name: 'Vòng hồi máu', line: 'Hồi máu cho quái quanh nó.' }, tip: 'Hạ nó trước, nó không đánh được bé.' },
-  repair: { move: { name: 'Tia sửa chữa', line: 'Nối tia sửa 1 đồng đội.' }, tip: 'Hạ nó trước để quái kia hết được sửa.' },
+  ward: { move: { name: 'Khiên pha lê', line: 'Phủ khiên chặn 1 đòn cho đồng đội.' }, tip: 'Đập trụ trước, quái khác hết khiên.' },
+  heal: { move: { name: 'Vòng hồi máu', line: 'Hồi máu cho quái quanh nó.' }, tip: 'Đánh nó trước kẻo quái khác hồi máu.' },
+  repair: { move: { name: 'Tia sửa chữa', line: 'Nối tia sửa 1 đồng đội.' }, tip: 'Đánh nó trước để quái khác hết được sửa.' },
 };
 const ROLE_TIP: Record<string, string> = {
   melee: 'Cận chiến: né đòn báo trước rồi đánh.',
-  ranged: 'Bắn xa → áp sát, né đạn.',
-  shield: 'Có giáp trước: đánh từ bên hông hoặc sau lưng.',
+  ranged: 'Né đạn, rồi chạy lại gần đánh.',
+  shield: 'Có khiên trước: vòng ra sau lưng đánh.',
   support: 'Không gây sát thương: hạ nó trước.',
   elite: 'Tinh anh: trâu và đau hơn, giữ bình máu.',
 };
@@ -92,5 +92,23 @@ export function foeMoves(behavior: string, supportKind: string | undefined, role
 }
 
 export const BOSS_MOVES: GuideMove[] = [{ name: 'Đòn vùng cam', line: 'Mọi đòn mạnh đều báo vòng cam trước.' }];
-export const bossTip = (phases: number, exposedMul: number): string =>
-  `${phases} pha: máu giảm thì đòn đổi. Né vòng cam${exposedMul > 1 ? ', đánh mạnh khi lõi lộ' : ''}.`;
+/** Câu riêng từng boss (MAP-GUIDE-TEXT v1.00, Mia; Gấu Rêu đã đối chiếu code: quân phụ ở pha 2 chỉ khi độ khó Rất khó hoặc chơi chung). */
+const BOSS_TIPS: Record<string, string> = {
+  moss_bear: 'Né vòng cam. Nửa máu, có thể có quân phụ.',
+  crystal_crab: 'Giẫm công tắc cho xe mỏ húc cua.',
+  giant_mushroom: 'Sóng bùn tới: chạy vào khe trắng!',
+  mech_knight: 'Hiệp sĩ quỳ xuống là đánh ngay!',
+  eclipse_dragon: 'Đánh gương cho xoay, rồng rơi thì đánh lõi.',
+};
+export const bossTip = (id: string, phases: number): string => BOSS_TIPS[id] ?? `${phases} pha: né vòng cam khi đòn đổi.`;
+
+/**
+ * Tốc quái (px/s) so với tốc nhân vật mặc định ~200 (classes.json baseSpeed 200–215):
+ * Chậm < 40% (< 80) · Vừa 40–55% (80–109) · Nhanh ≥ 55% (≥ 110). Quái cơ bản 50–110, creepLive ×1,25 lên tới ~137.
+ */
+export const HERO_BASE_SPEED = 200;
+export type SpeedBand = 'slow' | 'mid' | 'fast';
+export const speedBand = (speed: number): SpeedBand => {
+  const r = speed / HERO_BASE_SPEED;
+  return r < 0.4 ? 'slow' : r < 0.55 ? 'mid' : 'fast';
+};

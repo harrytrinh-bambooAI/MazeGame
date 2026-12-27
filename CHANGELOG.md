@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - ❓📖 Cẩm nang đi map: trong menu Tạm dừng bấm ❓📖 để xem Map (màn, cấp quái, số quái/tinh anh/boss, mục tiêu, ngày/đêm) và Quái (hình, vai, cấp, máu, công, thủ, tốc, ⚡, chiêu, chiến lược) với số THẬT trong ván, chơi chung hiện số đã nhân theo đội; mở thì ván dừng (Mason, K-251227-191)
+- 🐢🚶🐇 Cẩm nang: tốc quái hiện chữ Chậm / Vừa / Nhanh (kèm số nhỏ) thay vì số px/s; câu chiến lược ngắn gọn dễ hiểu hơn (Mia), mỗi boss có câu riêng (Mason, K-251227-191)
 - 🏡 Ở làng không còn hiện nhầm dấu "🌀 Mê cung tự do" còn sót từ ván trước trên khung Mục tiêu.
 - 📖 22 dạng 2 cho chiêu theo vũ khí (Búa 4, Gậy 2 tay 6, Súng 4, Nỏ 4, Pháo 4, mốc cấp 10 và 20): mở bằng sách biến thể như bộ chiêu gốc, đổi dạng ở làng ngay trong Balo → Sách (Charlie, K-251227-183)
 - 🦸 Tung chiêu có động tác riêng cho 5 vũ khí (trước đây mượn đòn đánh thường): Sữa cầm Búa dồn lực giơ búa cao rồi vung tròn quanh người; Kem cầm Gậy 2 tay giơ hai tay vẽ vòng phép trên đầu; Bơ cầm Súng / Nỏ / Pháo đứng tấn ngắm, nạp vòng sáng rồi giật lùi mạnh khi bắn. Đủ 4 hướng, cả nhân vật nam và nữ (Dom, K-251227-180)
