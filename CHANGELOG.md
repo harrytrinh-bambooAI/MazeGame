@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Công cụ đổi ID đăng nhập trên máy chủ (`tools/relay/rename-id.mjs`): xem danh sách theo chữ cái, đổi ID giữ nguyên save, mặc định chạy thử, từ chối ID đã có hoặc khác chữ đầu (K-251227-216).
 
 ## [0.7.8] · 2026-12-27
 - Bảng mô tả chiêu khi rê hoặc giữ nút đầy đủ hơn: cấp, hệ, kiểu chiêu, sát thương tính thật theo Công của nhân vật, hiệu ứng kèm thời gian (choáng, làm chậm, khiên…), mana, hồi chiêu và một mẹo ngắn (K-251227-198).

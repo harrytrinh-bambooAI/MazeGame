@@ -13,5 +13,6 @@ export interface AccountStore {
 export function memoryStore(o?: { now?: () => number }): AccountStore;
 export function fileStore(dir: string, o?: { now?: () => number }): AccountStore;
 export function redisEnv(env?: Record<string, string | undefined>): { url: string; token: string } | null;
+export function redisPipeline(o: { url: string; token: string; fetch?: typeof fetch }): (cmds: (string | number)[][]) => Promise<unknown[]>;
 export function redisStore(o: { url: string; token: string; fetch?: typeof fetch; prefix?: string }): AccountStore;
 export function bytesOf(rec: unknown): number;
