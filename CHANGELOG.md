@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- 🏹 Bơ cầm Nỏ nay bắn tên thép ngắn dày và trúng thì xuyên qua; cầm Pháo tia sáng nay bắn đạn năng lượng cyan to và trúng thì nổ lan (chỉ là hình, sát thương giữ nguyên); bật giảm chuyển động thì đạn đứng yên, hình trúng chỉ hiện một khung ngắn (Charlie, K-251227-167, IN-60)
 - 🎨 Full HD: 20 loại quái và 5 boss có thân đổ khối sáng trên – tối dưới, 12 NPC làng có viền mực mịn kèm đổ khối và ánh viền như Bơ/Sữa/Kem; mắt và vạch neon giữ nguyên, kích thước và vùng trúng không đổi (tải thêm khoảng 4 MB ảnh) (Dom, K-251227-165, IN-53b lô 3)
 - 🏹 Đạn và hình trúng riêng cho Bơ cầm Nỏ (tên thép ngắn dày, trúng thì xuyên qua) và Pháo tia sáng (đạn năng lượng cyan to, trúng thì nổ lan): đã vẽ xong, chờ Dev nối vào trận (Heather, K-251227-166)
 - 🖼️ Ảnh 6 vùng trong màn Hành trình chụp lại nét gấp 4 (1152×768, mỗi ảnh 21–34 KB): thẻ vùng to trên máy tính không còn mờ nhoè (Dom, K-251227-160, IN-53b lô 2)

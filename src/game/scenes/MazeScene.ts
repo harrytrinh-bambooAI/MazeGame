@@ -615,7 +615,7 @@ export class MazeScene extends Phaser.Scene {
     if (this.world.slowTiles.size !== this.slowDrawn) this.drawSlowZones();
     this.fx.syncProjectiles(this.world.projectiles, alpha);
     this.fx.syncTethers(this.world.enemies);
-    this.fx.syncHeroShots(this.world.heroShots, alpha, (seat) => (seat === this.mySeat ? this.app.character?.classId : this.party?.info.profiles[seat]?.cls) === 'ranger');
+    this.fx.syncHeroShots(this.world.heroShots, alpha, (seat) => this.world.heroes[seat]?.weapon);
     this.fx.update(now);
     this.feel.frame();
     this.levelView.sync();
@@ -746,10 +746,11 @@ export class MazeScene extends Phaser.Scene {
       case 'heroShotGone':
         // Chiêu có clip "trúng" riêng (<fx>_hit trong fx_skills, IN-41a): nổ vùng phóng theo bán kính nổ; không có → hiệu ứng cũ.
         if (fx.skillClip(`${ev.fx}_hit`, ev.x, ev.aoe > 0 ? ev.y : ev.y - 20, { radius: ev.aoe > 0 ? ev.aoe : undefined })) break;
-        // IN-58: vũ khí có clip trúng riêng (wand_bolt → wand_hit, scepter_orb → scepter_blast); Xạ thủ giữ cầu cũ nên tra theo clip thật đang bay.
-        if (fx.shots.get(ev.id)?.anims.currentAnim?.key.startsWith('fx_weapons.')) {
-          const wp = fx.shots.get(ev.id)!.anims.currentAnim!.key.includes('wand_bolt') ? 'wand_hit' : 'scepter_blast';
-          if (fx.skillClip(wp, ev.x, ev.y - 20, { radius: wp === 'scepter_blast' ? 48 : undefined })) break;
+        // IN-58/IN-60: vũ khí có clip trúng riêng, tra theo tên clip đang bay (không mặc định).
+        const flying = fx.shots.get(ev.id)?.anims.currentAnim?.key;
+        if (flying?.startsWith('fx_weapons.')) {
+          const wp = { wand_bolt: 'wand_hit', scepter_orb: 'scepter_blast', crossbow_bolt: 'crossbow_hit', cannon_shot: 'cannon_hit' }[flying.split('.')[1]!];
+          if (wp && fx.skillClip(wp, ev.x, ev.y - 20, { radius: wp === 'scepter_blast' ? 48 : wp === 'cannon_hit' ? 48 : undefined })) break;
         }
         fx.oneShot(ev.aoe > 0 ? 'fire_burst' : ev.fx.startsWith('light') || ev.fx.startsWith('fire') ? 'hit_magic' : 'hit_ranger', ev.x, ev.y, ev.aoe > 0 ? 1.2 : 0.8);
         break;
