@@ -275,7 +275,7 @@ export class MazeScene extends Phaser.Scene {
     this.questProps = new QuestPropsView(this, this.world);
     this.slowDrawn = 0;
     this.stunTipShown = false;
-    if (this.world.boss) this.bossView = new BossView(this, this.world.boss);
+    if (this.world.boss) this.bossView = new BossView(this, this.world.boss, () => !!app.store.get().settings.reduceMotion);
     const petSkin = char.petSkin ? content.pets.skins.find((x) => x.id === char.petSkin) : undefined;
     this.localPet = this.world.pets.find((p) => p.ownerSeat === this.mySeat) ?? null;
     this.petView = this.localPet ? new PetView(this, this.localPet, petSkin, petStage(content, char, char.petId)) : null;
@@ -810,7 +810,8 @@ export class MazeScene extends Phaser.Scene {
         // Số nảy, mảnh vỡ, lóe trắng, lùi hình, khựng, rung, chuỗi: CombatFeel (đợt 1A). Tiếng: eventSfx.
         break;
       case 'blocked':
-        fx.number(ev.x, ev.y, 'KENG!', '#FF7A1A');
+        if (this.world.boss?.armorOn && ev.uid === -1) fx.number(ev.x, ev.y - 40, '🛡', '#FFD23F', true);
+        else fx.number(ev.x, ev.y, 'KENG!', '#FF7A1A');
         fx.burst(ev.x, ev.y, 0xffffff, 6);
         sfx.clang();
         break;
@@ -1155,6 +1156,13 @@ export class MazeScene extends Phaser.Scene {
         fx.burst(ev.x, ev.y - 20, ev.exposed ? 0xc08bff : 0x2de2ff, ev.exposed ? 14 : 8);
         this.bossView?.flash(now);
         sfx.hit();
+        break;
+      case 'bossArmor':
+        this.bossView?.setArmor(ev.state);
+        break;
+      case 'bossRegen':
+      case 'bossHeal':
+        fx.number(ev.x, ev.y - 50, `+${ev.amount}`, '#5CFF8A', true);
         break;
       case 'bossPhase':
         app.toast(
