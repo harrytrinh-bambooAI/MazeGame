@@ -99,7 +99,13 @@ export abstract class BossBase {
   }
 
   /** Luật creepLive (liveRules): bật khi World dựng boss với cờ live. null = như cũ. */
-  live: { lethalMs: number; phaseMs: number; exposedMs: number; lethalRadius: number; teleMul: number; hitPct: number; hitPctParty: number; lethalCdMs: number } | null = null;
+  live: { lethalMs: number; phaseMs: number; exposedMs: number; lethalRadius: number; teleMul: number; hitPct: number; hitPctParty: number; lethalCdMs: number; d: LiveD } | null = null;
+  /** Combo 3 đòn (0.7.11): bước hiện tại (0 = không trong combo), giờ bước gần nhất, giờ được phép mở combo kế. */
+  comboStep = 0;
+  private comboAt = 0;
+  private nextComboAt = 0;
+  /** Lần boss hồi máu vì bé ngã gần nhất (đội: cách ≥ 10 s). */
+  lastHealAt = -1e9;
   /** Giờ (World) đòn chí tử được dùng lại; đòn đến sớm hơn chỉ là đòn mạnh (không chí tử). */
   lethalReadyAt = 0;
   private lethalArmed = false;
@@ -127,6 +133,7 @@ export abstract class BossBase {
 
   /** Hệ số rút quãng nghỉ / sơ hở theo độ khó (M4: "rút ngắn quãng nghỉ, không rút ngắn báo trước"). */
   get restK() {
+    if (this.live) return 1; // live: nhịp đã tính ở `atkSpeed` (set 'recover'), không nhân chồng
     return this.difficulty === 'very_hard' ? 0.6 : this.difficulty === 'hard' ? 0.75 : 1;
   }
 
@@ -142,7 +149,7 @@ export abstract class BossBase {
       // creepLive (BOSS-DIFFICULTY): bảng mới THAY hệ số cũ (không nhân chồng). Tốc / nghỉ giữa đòn giữ qua restK + onDifficulty cũ (khớp ×1,1/1,2 và ×0,75/0,6).
       this.hp = this.maxHp = Math.round(this.maxHp * bd.hp);
       this.atk = Math.round(this.atk * bd.atk);
-      Object.assign(this.live, { lethalMs: bd.lethalMs, lethalCdMs: bd.lethalCdMs, exposedMs: bd.exposedMs, teleMul: bd.teleMul, hitPct: bd.hitPct, hitPctParty: bd.hitPctParty });
+      Object.assign(this.live, { lethalMs: bd.lethalMs, lethalCdMs: bd.lethalCdMs, exposedMs: bd.exposedMs, teleMul: bd.teleMul, hitPct: bd.hitPct, hitPctParty: bd.hitPctParty, d: bd });
       const u = bd.ults[Math.min(bd.ults.length, Math.max(1, w.partyN)) - 1];
       if (u) this.ults = { count: u[0], conc: Math.min(2, u[1]) };
     } else {
@@ -151,6 +158,17 @@ export abstract class BossBase {
       this.atk = Math.round(this.atk * k.atk);
     }
     this.onDifficulty(w, d);
+  }
+
+  /** Tốc chạy ×(live, theo mức); 1 khi không live. */
+  get moveMul() {
+    return this.live?.d.moveSpeed ?? 1;
+  }
+
+  /** Loại đòn đang gây sát thương (live): 'heavy' = đòn 3 của combo hoặc đòn chí tử khi còn hồi 💨; 'basic' = đòn thường; còn lại = chiêu. */
+  hitKind(): 'basic' | 'skill' | 'heavy' {
+    if (this.comboStep >= 3 || LETHAL_STATES[this.spec.id]?.includes(this.state)) return 'heavy';
+    return BASIC_STATES.includes(this.state) ? 'basic' : 'skill';
   }
 
   /** Đội ≥ 2 (`partyScale`): nhân quãng nghỉ giữa đòn (PatternBoss tự nhân vào `restMs`; Gấu Rêu qua `restMul`). */
@@ -251,8 +269,34 @@ export abstract class BossBase {
       this.lethalArmed = now >= this.lethalReadyAt;
       if (this.lethalArmed) this.lethalReadyAt = now + Math.max(ms, this.live.lethalMs) + this.live.lethalCdMs;
     }
-    if (this.live && ms > 0 && this.lethalNow) ms = Math.max(ms, this.live.lethalMs); // báo trước đòn chí tử ≥ lethalMs
-    else if (this.live && ms > 0 && this.live.teleMul < 1 && state.startsWith('telegraph_')) ms = this.teleScale(ms);
+    // Combo 3 đòn (0.7.11, live): mỗi comboEveryMs; đòn 1–2 báo 400 ms, đòn 3 (💨) báo 800 ms; đòn chí tử không vào combo.
+    const d = this.live?.d;
+    let combo = false;
+    if (d && d.comboEveryMs > 0 && ms > 0 && state.startsWith('telegraph_')) {
+      if (this.nextComboAt === 0) this.nextComboAt = now + d.comboEveryMs;
+      if (this.lethalNow) this.comboStep = 0;
+      else {
+        if (this.comboStep > 0 && now - this.comboAt > 5000) this.comboStep = 0;
+        if (this.comboStep > 0) this.comboStep++;
+        else if (now >= this.nextComboAt) this.comboStep = 1;
+        if (this.comboStep > 0) {
+          this.comboAt = now;
+          ms = this.comboStep >= 3 ? 800 : 400;
+          combo = true;
+        }
+      }
+    }
+    if (d && state === 'recover' && ms > 0) {
+      if (this.comboStep >= 3) {
+        this.comboStep = 0;
+        this.nextComboAt = now + d.comboEveryMs;
+      } else if (this.comboStep > 0) ms = Math.min(ms, 300);
+      ms = Math.round(ms / d.atkSpeed);
+    }
+    if (!combo) {
+      if (this.live && ms > 0 && this.lethalNow) ms = Math.max(ms, this.live.lethalMs); // báo trước đòn chí tử ≥ lethalMs
+      else if (this.live && ms > 0 && this.live.teleMul < 1 && state.startsWith('telegraph_')) ms = this.teleScale(ms);
+    }
     this.stateSince = now;
     this.stateUntil = now + ms;
   }
@@ -469,6 +513,20 @@ export abstract class BossBase {
 type PartyBossRow = { bossHpMul: number; bossDamageMul: number; bossRestMul: number; bossAdds: number; bossExtraPatterns: number };
 type BossCtor = new (level: number, pos: Vec, spawnId: string) => BossBase;
 /** Trạng thái gây sát thương của đòn chí tử mỗi boss (vòng ĐỎ, không né = chết). */
+/** Số liệu 0.7.11 trong `combat.bossDifficulty[mức]` (sát thương theo % máu bé, hồi máu boss, combo, tốc). */
+export interface LiveD {
+  hitBasicPct: number;
+  hitSkillPct: number;
+  hitHeavyPct: number;
+  healPct: number;
+  comboEveryMs: number;
+  atkSpeed: number;
+  moveSpeed: number;
+}
+
+/** Trạng thái gây sát thương của đòn thường (cận chiến); mọi đòn khác là chiêu. */
+const BASIC_STATES: readonly string[] = ['telegraph_slam', 'charge', 'lunge', 'sweep', 'telegraph_sweep', 'telegraph_tail'];
+
 const LETHAL_STATES: Record<string, readonly string[]> = {
   moss_bear: ['telegraph_cannon'],
   crystal_crab: ['telegraph_clamp'],
@@ -483,7 +541,7 @@ export function registerBoss(def: BossDef, ctor: BossCtor) {
   REGISTRY.set(def.id, { def, ctor });
 }
 
-export function createBoss(id: string, level: number, pos: Vec, spawnId: string, scale?: { hp: number; atk: number; def: number }, party?: PartyBossRow, live?: { bossHp: number; bossAtk: number; lethalMs: number; bossPhaseMs: number; exposedMs: number; lethalRadius: number; hitPct: number; hitPctParty: number; lethalCdMs: number } | null): BossBase {
+export function createBoss(id: string, level: number, pos: Vec, spawnId: string, scale?: { hp: number; atk: number; def: number }, party?: PartyBossRow, live?: { bossHp: number; bossAtk: number; lethalMs: number; bossPhaseMs: number; exposedMs: number; lethalRadius: number; hitPct: number; hitPctParty: number; lethalCdMs: number; d: LiveD } | null): BossBase {
   const b = REGISTRY.get(id);
   if (!b) throw new Error(`Boss chưa đăng ký: ${id}`);
   const boss = new b.ctor(level, pos, spawnId);
@@ -499,7 +557,7 @@ export function createBoss(id: string, level: number, pos: Vec, spawnId: string,
     const m = boss as { hp: number; maxHp: number; atk: number };
     m.hp = m.maxHp = Math.round(m.maxHp * live.bossHp);
     m.atk = Math.round(m.atk * live.bossAtk);
-    if (live.lethalMs > 0) boss.live = { lethalMs: live.lethalMs, phaseMs: live.bossPhaseMs, exposedMs: live.exposedMs, lethalRadius: live.lethalRadius, teleMul: 1, hitPct: live.hitPct, hitPctParty: live.hitPctParty, lethalCdMs: live.lethalCdMs };
+    if (live.lethalMs > 0) boss.live = { lethalMs: live.lethalMs, phaseMs: live.bossPhaseMs, exposedMs: live.exposedMs, lethalRadius: live.lethalRadius, teleMul: 1, hitPct: live.hitPct, hitPctParty: live.hitPctParty, lethalCdMs: live.lethalCdMs, d: live.d };
   }
   // Cân bằng theo số người: dày máu/đòn thêm và mẫu đòn phối hợp. Hàng n = 1 (nhân 1, 0 mẫu) không đổi gì.
   if (party) {

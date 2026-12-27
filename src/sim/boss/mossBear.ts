@@ -188,7 +188,7 @@ export class MossBear extends BossBase {
         // Đi chậm về phía người chơi.
         this.state = 'walk';
         this.face(toHero.x, toHero.y);
-        const s = (B.walkSpeed * dt) / 1000;
+        const s = (B.walkSpeed * this.moveMul * dt) / 1000;
         if (dist > this.radius * 2) w.grid.moveCircle(this.pos, this.radius, (toHero.x / dist) * s, (toHero.y / dist) * s);
       }
     }

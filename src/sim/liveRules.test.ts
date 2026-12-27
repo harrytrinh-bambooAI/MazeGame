@@ -81,7 +81,7 @@ describe('đòn chí tử', () => {
     off.boss!.set('telegraph_cannon', 0, 800);
     expect(off.boss!.lethalNow).toBe(false);
     expect(on.boss!.maxHp).toBe(Math.round(off.boss!.maxHp * LR.bossHp));
-    expect(on.boss!.atk).toBe(Math.round(off.boss!.atk * LR.bossAtk));
+    expect(on.boss!.atk).toBeGreaterThanOrEqual(Math.round(off.boss!.atk * LR.bossAtk)); // 0.7.11: sàn 1,5× quái mạnh nhất có thể nâng thêm
   });
   it('tinh anh: Đòn Đỏ báo vòng đỏ rồi hạ ai đứng trong vòng; ai ra khỏi vòng thì sống', () => {
     for (const dodge of [false, true]) {

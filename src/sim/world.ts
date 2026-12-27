@@ -11,6 +11,7 @@ import { inShape } from './shapes';
 import { mechanismForKind, type MechGoal, type MechanismInstance, type MechanismModule } from './mechanisms';
 import { Pet, type PetKind } from './pet';
 import { SIGNAL_RADIUS } from './maze/decorate';
+import { enemyStats } from '@/domain/combat/enemyStats';
 import { Enemy, getBehavior, type CreepScale } from './enemy';
 import './enemyAttacks'; // đăng ký đòn riêng quái vùng 2–5
 import { FlowField } from './flowField';
@@ -328,7 +329,7 @@ export class World {
     });
     if (creepCfg) for (const h of this.heroes) h.gearShieldPct = Math.min(h.gearShieldPct, content.combat.liveRules.gearShieldMax);
     // BAL-08: sàn theo nhân vật (đòn mạnh nhất; máu/giáp của chỗ 0) cho quái thấp cấp hơn nhân vật.
-    this.creep = creepCfg ? { ...creepCfg, speed: this.partyN > 1 ? 1 : creepCfg.speed, ...(this.partyN > 1 ? { hp: creepCfg.hp * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1), minHits: creepCfg.minHits * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1) } : {}), heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def, heavyIds: content.combat.liveRules.heavyEnemies, heavyMul: content.combat.liveRules.heavyMul, teleMs: content.combat.liveRules.telegraphMs } : null;
+    this.creep = creepCfg ? { ...creepCfg, speed: this.partyN > 1 ? 1 : creepCfg.speed, ...(this.partyN > 1 ? { hp: creepCfg.hp * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1), minHits: creepCfg.minHits * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1) } : {}), heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def, heavyIds: content.combat.liveRules.heavyEnemies, heavyMul: content.combat.liveRules.heavyMul, eliteVsCreep: content.combat.liveRules.eliteVsCreep, teleMs: content.combat.liveRules.telegraphMs } : null;
     let uid = 1;
     const mechSpawns = new Map<MechanismModule, Spawn[]>();
     for (const s of level.spawns) {
@@ -391,7 +392,17 @@ export class World {
         case 'boss': {
           const bossId = s.bossId ?? content.regionById.get(level.regionId)?.bossId;
           if (!bossId) throw new Error(`Màn ${level.id}: vùng ${level.regionId} không có boss`);
-          this.boss = createBoss(bossId, level.level, center(s), s.id, content.combat.bossScale?.[bossId], this.scale, this.creep ? { bossHp: content.combat.liveRules.bossHp, bossAtk: content.combat.liveRules.bossAtk, lethalMs: content.combat.liveRules.lethalMs, bossPhaseMs: content.combat.liveRules.bossPhaseMs, exposedMs: content.combat.liveRules.exposedMs, lethalRadius: content.combat.liveRules.bossPhaseLethalRadius, hitPct: content.combat.liveRules.bossHitPct, hitPctParty: content.combat.liveRules.bossHitPctParty, lethalCdMs: content.combat.liveRules.lethalCdMs } : null);
+          this.boss = createBoss(bossId, level.level, center(s), s.id, content.combat.bossScale?.[bossId], this.scale, this.creep ? { bossHp: content.combat.liveRules.bossHp, bossAtk: content.combat.liveRules.bossAtk, lethalMs: content.combat.liveRules.lethalMs, bossPhaseMs: content.combat.liveRules.bossPhaseMs, exposedMs: content.combat.liveRules.exposedMs, lethalRadius: content.combat.liveRules.bossPhaseLethalRadius, hitPct: content.combat.liveRules.bossHitPct, hitPctParty: content.combat.liveRules.bossHitPctParty, lethalCdMs: content.combat.liveRules.lethalCdMs, d: content.combat.bossDifficulty.medium ?? { hitBasicPct: 0, hitSkillPct: 0, hitHeavyPct: 0, healPct: 0, comboEveryMs: 0, atkSpeed: 1, moveSpeed: 1 } } : null);
+          // 0.7.11 (live): đòn thường boss (Dễ) ≥ 1,5× đòn quái mạnh nhất (kể cả 💨) cùng vùng/cấp; Vừa/Khó nhân thêm ở makeHard.
+          if (this.creep) {
+            const cr = this.creep;
+            const strongest = Math.max(0, ...[...content.enemies.values()].filter((e) => e.regionId === level.regionId && !e.support).map((e) => {
+              let a = Math.max(Math.round(enemyStats(e, level.level).atk * cr.atk), cr.heroHp && cr.minHitPct > 0 ? Math.ceil((cr.minHitPct * cr.heroHp * (50 + (cr.heroDef ?? 0))) / 50) : 0);
+              if (cr.heavyIds?.includes(e.id) && cr.heavyMul) a = Math.round(a * cr.heavyMul);
+              return Math.round(a * this.scale.enemyDamageMul);
+            }));
+            this.boss.atk = Math.max(this.boss.atk, Math.round(strongest * content.combat.liveRules.bossVsCreep));
+          }
           if (s.data?.echo) this.boss.makeEcho(this, typeof s.data.echo === 'string' ? s.data.echo : undefined);
           if (s.data?.diff === 'hard' || s.data?.diff === 'very_hard') this.boss.makeHard(this, s.data.diff);
           break;
@@ -814,7 +825,7 @@ export class World {
     h.mana = Math.min(h.maxMana, h.mana + (h.manaRegen * dt) / 1000);
     // creepLive (MONSTER-MECHANICS §6): hồi nền giảm và CHỈ ngoài trận (không trúng đòn / không đánh trúng trong regenIdleMs).
     const lr = this.creep ? this.content.combat.liveRules : null;
-    const regen = lr ? (now - h.lastCombatAt >= lr.regenIdleMs ? Math.max(h.hpRegenPct * lr.regenMul, lr.regenOtherPct) : 0) : h.hpRegenPct;
+    const regen = lr ? (this.boss?.live ? 0 : now - h.lastCombatAt >= lr.regenIdleMs ? Math.max(h.hpRegenPct * lr.regenMul, lr.regenOtherPct) : 0) : h.hpRegenPct;
     if (regen > 0 && h.hp < h.maxHp) {
       // Hồi máu %/s của nghề mới (chỉ khi cờ classKit): cộng dồn phần lẻ, trả máu nguyên.
       h.hpRegenAcc += (h.maxHp * regen * dt) / 1000;
@@ -1809,6 +1820,16 @@ export class World {
     h.reviveBy = -1;
     if (this.partyN > 1) h.castSkill = null;
     this.emit({ type: 'heroDown', seat: h.seat });
+    // 0.7.11 (live): bé ngã → boss hồi % máu tối đa (đội: cách ≥ 10 s), không vượt máu tối đa.
+    const b = this.creep ? this.boss : null;
+    if (b?.live && b.alive && b.live.d.healPct > 0 && b.state !== 'dormant' && now - b.lastHealAt >= (this.partyN > 1 ? 10000 : 0)) {
+      b.lastHealAt = now;
+      const amount = Math.min(b.maxHp - b.hp, Math.round(b.maxHp * b.live.d.healPct));
+      if (amount > 0) {
+        b.hp += amount;
+        this.emit({ type: 'bossHeal', amount, x: b.pos.x, y: b.pos.y });
+      }
+    }
   }
 
   damageHero(atk: number, from: Vec, knockback: number, target: Hero = this.hero) {
@@ -1845,7 +1866,14 @@ export class World {
     // Cầm khiên + không đang đánh + đòn trực diện → tự đỡ (clip block thay hurt), nhận ít sát thương hơn.
     const sb = this.content.combat.shieldBlock;
     if (h.hasShield && !h.attacking && h.facesToward(from, sb.frontArcDeg)) mul = this.heavyTurn && this.content.combat.liveRules.heavyShieldMul > 0 ? this.content.combat.liveRules.heavyShieldMul : sb.damageTaken;
-    let dmg = Math.max(1, Math.round(mitigate(atk, h.def) * mul));
+    // 0.7.11 (live): đòn boss trừ tối thiểu % máu tối đa của bé theo loại đòn (thường / chiêu / nặng 💨); khiên/giáp vẫn giảm sau đó.
+    let floorDmg = 0;
+    const bl = this.creep && this.bossTurn ? this.boss?.live : null;
+    if (bl) {
+      const k = this.boss!.hitKind();
+      floorDmg = Math.round(h.maxHp * (k === 'heavy' ? bl.d.hitHeavyPct : k === 'skill' ? bl.d.hitSkillPct : bl.d.hitBasicPct));
+    }
+    let dmg = Math.max(1, Math.round(Math.max(mitigate(atk, h.def), floorDmg) * mul));
     // Bộ Vệ Binh 6 món — khiên định kỳ: hút sát thương trước khi trừ máu.
     if (h.gearShield > 0) {
       if (now >= h.gearShieldUntil) h.gearShield = 0;
