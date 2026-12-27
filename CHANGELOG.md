@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- ⏱️ Đòn chí tử của boss có hồi chiêu (Dễ 12 giây, Vừa 10, Khó 8), đòn đến sớm chỉ là đòn mạnh; đi đội 3 người quái bớt trâu hơn nữa (Justin, K-251227-220 bước 4)
 - 👥 Đi đội 2 người ở Đầm lầy đỡ khó hơn hẳn (quái bớt trâu khi đi đội, bot thắng 2/3 ván); tài liệu cân bằng ghi số đo độ khó boss Dễ/Vừa/Khó (Justin, K-251227-220 bước 3)
 - ⭐ Độ khó boss Dễ / Vừa / Khó: Vừa và Khó boss nhiều máu và đau hơn, báo trước ngắn hơn, cuối pha vô địch có nhiều vòng đỏ chí tử hơn (đội thì vòng đỏ rơi dưới chân từng bạn); mức Dễ giữ như hiện tại (Justin, K-251227-220 bước 2)
 - 👥 Chơi đội bớt bị vây: số quái chỉ ×1,5 (2 người) / ×2 (3 người), quái chỉ nhanh hơn khi đi một mình; khiên Hộ vệ đỡ đòn mạnh 💨 nhận 70% (Justin, K-251227-220 bước 1)

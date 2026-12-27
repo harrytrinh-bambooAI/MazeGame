@@ -62,6 +62,7 @@ describe('đòn chí tử', () => {
     expect(b.lethalNow).toBe(true);
     b.set('slam', w.time, 800);
     expect(b.lethalNow).toBe(false);
+    b.lethalReadyAt = 0;
     b.set('telegraph_cannon', w.time, 800);
     const h = w.hero;
     h.gearShield = 500;
@@ -184,5 +185,19 @@ describe('0.7.9 phần 2: bảng đòn, trần boss, lộ lõi, chí tử cuối
     const before2 = b.hp;
     b.takeHit(w, 100, 0);
     expect(hit).toBeGreaterThan(before2 - b.hp);
+  });
+});
+
+describe('hồi chiêu đòn chí tử (K-220)', () => {
+  it('đòn chí tử thứ hai trong thời gian hồi chỉ là đòn mạnh (không chí tử); hết hồi thì chí tử lại', () => {
+    const w = new World(bossArena('forest', 10)!.level, content, { seed: 'cd', heroStats: referenceHeroStats(content, 'guardian', 10, undefined, undefined, true), classKit: true, creepLive: true });
+    const b = w.boss!;
+    b.set('telegraph_cannon', 1000, 800);
+    expect(b.lethalNow).toBe(true);
+    expect(b.lethalReadyAt).toBe(1000 + Math.max(800, LR.lethalMs) + LR.lethalCdMs);
+    b.set('telegraph_cannon', 1000 + 3000, 800);
+    expect(b.lethalNow).toBe(false);
+    b.set('telegraph_cannon', b.lethalReadyAt + 1, 800);
+    expect(b.lethalNow).toBe(true);
   });
 });
