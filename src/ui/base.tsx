@@ -122,7 +122,7 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
 }
 
 /** Cột chi tiết bên phải; màn nhỏ: tấm trượt phủ lên danh sách khi đã chọn món, có nút quay lại (D6). */
-function DetailCol({ compact, open, onClose, empty, children }: { compact: boolean; open: boolean; onClose: () => void; empty: string; children: preact.ComponentChildren }) {
+function DetailCol({ compact, open, onClose, empty, art, children }: { compact: boolean; open: boolean; onClose: () => void; empty: string; art?: preact.ComponentChildren; children: preact.ComponentChildren }) {
   const land = usePhoneLand();
   useEffect(() => {
     if (!compact || !open || land) return;
@@ -155,7 +155,8 @@ function DetailCol({ compact, open, onClose, empty, children }: { compact: boole
       </section>
     );
   }
-  return <section class="col detail-col">{open ? children : <p class="muted">{empty}</p>}</section>;
+  // K-207: cột chi tiết trống ở màn rộng → thẻ có hình sẵn có thay vì để trống.
+  return <section class="col detail-col">{open ? children : art ? <div class="empty-art" data-testid="detail-empty-art">{art}<p class="muted">{empty}</p></div> : <p class="muted">{empty}</p>}</section>;
 }
 
 // ---------------------------------------------------------------- Balo
@@ -355,7 +356,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         {page && !showSheet && (
           <>
             <div class="bag-grid" data-testid="bag-list">
-              {page.items.length === 0 && <p><Icon atlas="icons_items" frame="armor" size={28} /> Trống</p>}
+              {page.items.length === 0 && <p class="bag-empty" data-testid="bag-empty"><Icon atlas="icons_items" frame={filter.slot ?? 'armor'} size={56} /> Trống</p>}
               {page.items.map((it) => {
                 const r = app.content.rarityById.get(it.rarity)!;
                 const dim = !!filter.slot && it.slot !== filter.slot;
@@ -536,7 +537,7 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
               <QuickSell app={app} />
             </div>
             <div class="item-list" data-testid="bag-list">
-              {page.items.length === 0 && <p class="muted">{land ? 'Trống' : `Chưa có món nào ở đây.${compact && worn.size > 0 ? ' Đồ đang mặc nằm ở mục "Đang mặc".' : ''}`}</p>}
+              {page.items.length === 0 && <p class="muted bag-empty">{!land && <Icon atlas="icons_items" frame="armor" size={72} />}{land ? 'Trống' : `Chưa có món nào ở đây.${compact && worn.size > 0 ? ' Đồ đang mặc nằm ở mục "Đang mặc".' : ''}`}</p>}
               {page.items.map((it) => (
                 <ItemLine
                   key={it.id}
@@ -567,7 +568,7 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
         {group === 'sold' && <SalesList app={app} />}
       </section>}
 
-      <DetailCol compact={compact} open={!!sel} onClose={() => setSelId(null)} empty="Chọn một món để xem chi tiết và so sánh.">
+      <DetailCol compact={compact} open={!!sel} onClose={() => setSelId(null)} empty="Chọn một món để xem chi tiết và so sánh." art={<AtlasSprite group={`${c.classId}_${c.gender === 'female' ? 'f' : 'm'}`} names={['idle_down']} size={160} />}>
         {sel && <ItemDetail app={app} item={sel} />}
       </DetailCol>
     </div>
@@ -1017,7 +1018,7 @@ function ShopTab({ app }: { app: App }) {
         </div>
         </>}
       </section>
-      <DetailCol compact={compact} open={!!sel} onClose={() => setSelId(null)} empty="Chọn một món để xem chi tiết. Đóng rồi mở lại cửa hàng sẽ có hàng mới.">
+      <DetailCol compact={compact} open={!!sel} onClose={() => setSelId(null)} empty="Chọn một món để xem chi tiết. Đóng rồi mở lại cửa hàng sẽ có hàng mới." art={<AtlasSprite group="npc_bao" names={['idle_down']} size={160} />}>
         {sel && (
           <div class="detail">
             <div class="detail-head">

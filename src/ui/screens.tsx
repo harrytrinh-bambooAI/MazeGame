@@ -11,6 +11,7 @@ import { isShortRun } from '@/domain/race';
 import { SettingsScreen } from './settings';
 import { AtlasSprite } from './atlasSprite';
 import './uiShared.css';
+import './emptyFill.css';
 import { CloseX } from './closeX';
 import { ReloadButton } from './reloadButton';
 import { UpdateChip } from './updateChip';
@@ -521,8 +522,17 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
   return (
     <div class="overlay center" ref={ref}>
       <div class="panel wide register-panel">
-        <div class="eyebrow">Người chơi mới</div>
-        <h2>Bạn là ai trong Đội Thám Hiểm?</h2>
+        <div class="reg-head">
+          <div class="reg-title">
+            <div class="eyebrow">Người chơi mới</div>
+            <h2>Bạn là ai trong Đội Thám Hiểm?</h2>
+          </div>
+          <div class="reg-trio" aria-hidden="true" data-testid="register-trio">
+            {[...app.content.classes.values()].map((c) => (
+              <AtlasSprite key={c.id} group={`${c.id}_${HERO_PRESET[c.id]?.gender === 'female' ? 'f' : 'm'}`} names={['run_down']} size={52} />
+            ))}
+          </div>
+        </div>
         <label class="register">
           <span>Tên người chơi</span>
           <input
@@ -651,6 +661,8 @@ function Pause({ app }: { app: App }) {
         </button>
         <InstallButton />
         </div>
+        <div class="pause-lower">
+        <div class="pause-lower-main">
         <div class="pause-extra">
           <ReloadButton app={app} testId="reload-pause" />
           {levelId !== 'village' && (
@@ -663,6 +675,14 @@ function Pause({ app }: { app: App }) {
           </button>
         </div>
         <CoachTools app={app} />
+        </div>
+        {app.character && (
+          <div class="pause-mates" aria-hidden="true" data-testid="pause-mates">
+            <AtlasSprite group={`${app.character.classId}_${app.character.gender === 'female' ? 'f' : 'm'}`} names={['idle_down']} size={84} />
+            {app.character.petId && <AtlasSprite group={`pet_${app.character.petId}`} names={['idle_down']} size={56} />}
+          </div>
+        )}
+        </div>
         <Help />
         <small class="muted app-version" data-testid="pause-version">Phiên bản {APP_VERSION}</small>
       </div>

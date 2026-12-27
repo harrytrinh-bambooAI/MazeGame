@@ -1,0 +1,27 @@
+/* K-251227-207: lấp chỗ trống (rà khoảng trống mục 4–10) bằng hình/thẻ sẵn có; không thêm chức năng. */
+/* Balo / Cửa hàng: danh sách rỗng và cột chi tiết chưa chọn món = thẻ có hình. */
+.bag-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 12px; border: 2px dashed var(--line); border-radius: 16px; background: #ffffff08; grid-column: 1 / -1; }
+.item-list > .bag-empty { min-height: 54vh; }
+.bag-grid > .bag-empty { min-height: clamp(120px, 40vh, 200px); }
+.empty-art { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 320px; height: 100%; padding: 16px; text-align: center; border: 2px dashed var(--line); border-radius: 20px; background: #ffffff08; }
+.empty-art p { margin: 0; max-width: 32ch; }
+/* Tạm dừng: nhân vật + pet đang đi cùng ở bên phải hai hàng dưới. */
+.pause-lower { display: flex; align-items: center; gap: 12px; }
+.pause-lower .pause-extra { justify-content: flex-start; }
+.pause-lower-main { flex: 0 0 auto; }
+.pause-mates { flex: 1 1 auto; justify-content: center; align-self: stretch; display: flex; align-items: flex-end; gap: 4px; padding: 6px 12px; border: 2px solid var(--line); border-radius: 16px; background: #ffffff08; }
+/* Đăng ký: ba nhân vật chạy cạnh tiêu đề. */
+.reg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.reg-title { min-width: 0; }
+.reg-trio { flex: none; display: flex; align-items: flex-end; gap: 2px; padding: 4px 10px; border: 2px solid var(--line); border-radius: 16px; background: #ffffff08; }
+/* Màn thắng: nhân vật ăn mừng khi chưa có thẻ Đom Đóm. */
+.vic-cheer { display: flex; align-items: flex-end; justify-content: center; gap: 8px; padding: 6px 12px; border: 2px solid var(--line); border-radius: 16px; background: #ffffff08; }
+/* Trạm NPC (điện thoại ngang): hai nút tab dãn đều hết thanh trên. */
+.station-phone .station-bar .station-tabs { justify-content: stretch; }
+.station-phone .station-bar .station-tabs .chip { flex: 1 1 0; justify-content: center; }
+/* Cài đặt (màn rộng): hàng phím gọn lại, không kéo nhãn xa nút. */
+.keys-grid { display: contents; }
+@media (min-width: 1200px) {
+  .settings:not(.settings-phone) .keys-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+  .settings:not(.settings-phone) .keys-grid > .btn { grid-column: 1 / -1; justify-self: start; }
+}

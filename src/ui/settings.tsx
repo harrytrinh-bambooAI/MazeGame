@@ -143,7 +143,7 @@ export function SettingsScreen({ app }: { app: App }) {
     </label>
   );
   const keys = (
-    <>
+    <div class="keys-grid">
       {ACTIONS.map((a) => (
         <div key={a.id} class="row setting">
           <span class="grow">{a.name}</span>
@@ -155,7 +155,7 @@ export function SettingsScreen({ app }: { app: App }) {
       <button class="btn ghost" data-nav onClick={() => app.updateSettings({ bindings: {} })}>
         Về phím mặc định
       </button>
-    </>
+    </div>
   );
   const adv = (
     <>

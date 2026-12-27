@@ -4,6 +4,7 @@ import type { App, RunSummary } from '@/app/App';
 import { titleOf } from '@/domain/character/collection';
 import { useKeyboardNav, useStore } from './hooks';
 import { Icon } from './icons';
+import { AtlasSprite } from './atlasSprite';
 import { CloseX, DlgWait } from './closeX';
 import './uiShared.css';
 import { FireflyCard } from './fireflyCard';
@@ -152,6 +153,12 @@ export function Victory({ app }: { app: App }) {
             <div><b>{summary.chests}</b><small>🧰</small></div>
           </div>
           {ff && <FireflyCard app={app} result={ff} />}
+          {!ff && app.character && (
+            <div class="vic-cheer" aria-hidden="true" data-testid="vic-cheer">
+              <AtlasSprite group={`${app.character.classId}_${app.character.gender === 'female' ? 'f' : 'm'}`} names={['levelup_down']} size={72} />
+              {app.character.petId && <AtlasSprite group={`pet_${app.character.petId}`} names={['idle_down']} size={56} />}
+            </div>
+          )}
         </div>
         <div class="vic-right">
           {(pk === 'wait' || pk === 'ready' || pk === 'blocked') && party.regions.length > 1 && (
