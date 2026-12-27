@@ -1,6 +1,7 @@
 // T1 · INTERNET-PLAY §5.3 "Unit giao dịch": lệnh trade.prepare/commit/abort trên cả MemoryStorage và IdbStorage.
 // (Ở services vì cần bộ xử lý + sổ ledger; domain không được import services.)
-import { BAG_CAPACITY, itemToWire, tradePriceTiers } from '@/domain/trade/trade';
+import { buyPrice } from '@/domain/items/items';
+import { BAG_CAPACITY, itemToWire } from '@/domain/trade/trade';
 import { checkLedgerInvariants, content, factories, harness, type Harness } from './testkit';
 
 const TPL = 'forest_helmet';
@@ -13,7 +14,7 @@ async function pair(make: () => Promise<import('@/storage/types').StorageAdapter
   const g = await a.ok<{ itemIds: string[] }>('dev.grant', { items: [{ templateId: TPL, level: 1, rarity }] });
   await b.ok('dev.grant', { gold: 1000 });
   const item = a.view().items.get(g.itemIds[0]!)!;
-  const price = tradePriceTiers(content, item)[0]!;
+  const price = Math.max(5, Math.ceil((buyPrice(content, item) * 0.2 - 1e-9) / 5) * 5); // giá mẫu: 20% giá shop (số cũ của bậc 1)
   const wire = itemToWire(item);
   return { a, b, item, price, wire };
 }
