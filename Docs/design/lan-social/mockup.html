@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!-- Phiên bản: v1.00 · 2026-12-28 · (Designer) Dom K-251228-SOC-D · mockup tĩnh 3 màn LAN xã hội; mở mockup.html?s=card|req|trade&st=<trạng thái> -->
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LAN xã hội · mockup</title>
+<style>
+/* Token dùng lại nguyên văn từ src/ui/styles.css + trade.css (không token mới, trừ --cell / --btn là kích thước theo khổ). */
+:root{--bg:#14122b;--card:#222750;--line:#2f3566;--muted:#c9c6e0;--text:#f4f1e8;--cyan:#2de2ff;--lime:#9bff3c;--gold:#ffd23f;--orange:#ff7a1a;--danger:#ff5a6e;
+--font:'Be Vietnam Pro','Segoe UI',system-ui,sans-serif;--sa-t:env(safe-area-inset-top,0px);--sa-r:env(safe-area-inset-right,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px);
+--r-common:#C9D1DE;--r-uncommon:#2DE2FF;--r-rare:#B266FF;--r-legendary:#FF9F1A;--r-mythic:#F2FBFF;
+--cell:44px;--gap:4px;--btn:56px;--fs:15px}
+@media (min-width:900px) and (min-height:420px){:root{--cell:52px;--gap:6px;--btn:60px;--fs:17px}}
+@media (min-width:1100px) and (min-height:700px){:root{--cell:72px;--gap:8px;--btn:72px;--fs:22px}}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:800 var(--fs)/1.1 var(--font);user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+/* Nền game giả: cần ảo trái dưới, nút hành động phải dưới (để thấy thẻ không che) */
+.game{position:fixed;inset:0;background:radial-gradient(60% 80% at 50% 40%,#2c3a2a,#121a14);}
+.game:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 31px,#ffffff08 31px 32px),repeating-linear-gradient(90deg,#0000 0 31px,#ffffff08 31px 32px)}
+.joy{position:absolute;left:calc(18px + var(--sa-l));bottom:calc(18px + var(--sa-b));width:110px;height:110px;border-radius:50%;border:3px solid #ffffff33;background:#ffffff10}
+.acts{position:absolute;right:calc(18px + var(--sa-r));bottom:calc(18px + var(--sa-b));display:grid;grid-template-columns:repeat(2,58px);gap:10px}
+.acts i{width:58px;height:58px;border-radius:50%;border:3px solid #ffffff33;background:#ffffff10}
+.hero{position:absolute;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:26px}
+.hero.me{left:38%;top:44%}.hero.you{left:56%;top:40%;outline:3px dashed var(--cyan);outline-offset:6px}
+.dim{position:fixed;inset:0;background:#0007}
+/* Bảng chung */
+.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#1c2045;border:3px solid var(--line);border-radius:16px;box-shadow:0 8px 30px #0009}
+.btn{min-width:var(--btn);min-height:var(--btn);border-radius:14px;border:3px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;position:relative}
+.btn.yes{background:var(--lime);border-color:#d7ffa0;color:#10230a}
+.btn.no{background:var(--danger);border-color:#ffb0ba;color:#2a0008}
+.btn.off{opacity:.38;filter:grayscale(1)}
+.btn .why{position:absolute;right:-6px;top:-8px;font-size:18px;background:#1c2045;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;border:2px solid var(--line);filter:none;opacity:1}
+.ico{font-size:1.4em;line-height:1}
+.port{width:calc(var(--cell)*1.1);height:calc(var(--cell)*1.1);border-radius:12px;background:#2a2f66;border:3px solid var(--cyan);display:grid;place-items:center;font-size:calc(var(--cell)*.7);flex:none}
+.cell{width:var(--cell);height:var(--cell);border-radius:10px;border:3px solid var(--rc,var(--line));background:var(--card);display:grid;place-items:center;font-size:calc(var(--cell)*.55);position:relative;padding:0}
+.cell.empty{border-style:dashed;opacity:.45;font-size:calc(var(--cell)*.4);color:var(--muted)}
+.cell .lv{position:absolute;right:2px;bottom:0;font-size:calc(var(--cell)*.22);color:var(--text);text-shadow:0 1px 2px #000}
+.cell.no{filter:grayscale(1);opacity:.55;border-color:#555a7a}.cell .bad{position:absolute;left:-4px;top:-6px;width:calc(var(--cell)*.5);height:calc(var(--cell)*.5);border-radius:50%;background:#14122b;border:2px solid var(--orange);display:grid;place-items:center;font-size:calc(var(--cell)*.3);filter:none}
+.cell.new{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
+.r0{--rc:var(--r-common)}.r1{--rc:var(--r-uncommon)}.r2{--rc:var(--r-rare)}.r3{--rc:var(--r-legendary)}.r4{--rc:var(--r-mythic)}
+.grid{display:grid;grid-template-columns:repeat(5,var(--cell));gap:var(--gap)}
+.muted{color:var(--muted)}.gold{color:var(--gold)}
+.ring{width:calc(var(--btn)*1.7);height:calc(var(--btn)*1.7);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--btn)*.8);color:var(--gold);
+ background:conic-gradient(var(--gold) var(--p,70%),#ffffff1a 0);position:relative}
+.ring:before{content:"";position:absolute;inset:8px;border-radius:50%;background:#1c2045}.ring b{position:relative}
+.bar{height:8px;border-radius:4px;background:#ffffff22;overflow:hidden}.bar i{display:block;height:100%;width:var(--p,60%);background:var(--cyan)}
+/* ===== Màn 1: thẻ thông tin ===== */
+.card{display:flex;flex-direction:column;gap:8px;padding:10px 12px;width:max-content;max-width:calc(100vw - 20px)}
+.card-top{display:flex;align-items:center;gap:10px}
+.card-top .nm{font-size:1.1em}.card-top .pw{color:var(--gold);font-size:1.25em}
+.card-mid{display:flex;gap:12px;align-items:flex-start}
+.stats{list-style:none;margin:0;padding:0;display:grid;gap:2px;min-width:calc(var(--cell)*2)}
+.stats li{display:flex;justify-content:space-between;gap:10px;font-size:.92em}.stats small{color:var(--muted)}
+.card-btns{display:flex;gap:10px;justify-content:center}
+.center-big{display:grid;place-items:center;gap:10px;padding:18px 28px;min-width:280px}
+.center-big .big{font-size:calc(var(--btn)*.9)}
+/* ===== Màn 2: yêu cầu đến ===== */
+.req{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 20px;border-color:var(--cyan)}
+.req-row{display:flex;align-items:center;gap:14px;font-size:1.6em}
+.req .btns{display:flex;gap:18px}.req .btns .btn{min-width:calc(var(--btn)*2.2);min-height:calc(var(--btn)*1.1);font-size:1.6em}
+.toast{position:fixed;left:50%;top:calc(14px + var(--sa-t));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 16px;background:#1c2045;border:3px solid var(--line);border-radius:14px;font-size:1.4em}
+/* ===== Màn 3: cửa sổ giao dịch ===== */
+.tr{position:fixed;inset:0;display:flex;gap:calc(var(--gap)*2);justify-content:center;align-items:center;
+ padding:max(8px,var(--sa-t)) max(10px,var(--sa-r)) max(8px,var(--sa-b)) max(10px,var(--sa-l));background:radial-gradient(120% 120% at 50% 0%,#2a2f66 0%,var(--bg) 70%)}
+.half{display:flex;flex-direction:column;gap:var(--gap);padding:calc(var(--gap)*1.5);background:#1c2045;border:3px solid var(--line);border-radius:16px}
+.half.locked{background:#2a2c3a;border-color:#8f96d8}
+.half.locked .grid,.half.locked .goldcell{filter:grayscale(.85) brightness(.75)}
+.hh{display:flex;align-items:center;gap:8px;min-height:calc(var(--cell)*1.1)}
+.hh .port{width:calc(var(--cell)*1);height:calc(var(--cell)*1);font-size:calc(var(--cell)*.6)}
+.state{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:12px;border:2px solid var(--line);font-size:1em}
+.state.lock{background:#8f96d8;color:#14122b;border-color:#c9c6e0;font-size:1.15em}
+.lockbig{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cell)*1.6);pointer-events:none;text-shadow:0 2px 10px #000}
+.gridwrap{position:relative}
+.goldcell{min-height:var(--btn);border-radius:14px;border:3px solid var(--gold);background:var(--card);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--gold);font-size:1.3em;width:100%;justify-content:flex-start}
+.goldcell.ro{border-style:dashed}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--gap)*2);min-width:calc(var(--btn)*1.9)}
+.mid .btn{min-width:calc(var(--btn)*1.75);font-size:1.15em}
+.mid .btn.big{min-height:calc(var(--btn)*1.15)}
+.swap{font-size:calc(var(--btn)*.6);color:var(--muted)}
+.wait{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:1.8em}
+.over{position:fixed;inset:0;background:#000a;display:grid;place-items:center}
+.ovp{background:#1c2045;border:3px solid var(--cyan);border-radius:16px;padding:calc(var(--gap)*2);display:flex;flex-direction:column;gap:calc(var(--gap)*1.5);max-height:calc(100vh - 16px)}
+.chips{display:flex;gap:var(--gap);flex-wrap:nowrap}
+.chip{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:1.15em;padding:0 6px}
+.chip.on{border:3px solid var(--cyan)}
+.pick{width:calc(100vw - 20px)}.bag{display:grid;grid-template-columns:repeat(auto-fill,var(--cell));gap:var(--gap);overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:2px}
+.pk-head{display:flex;align-items:center;gap:8px}
+.keys{display:grid;grid-template-columns:repeat(3,calc(var(--btn)*1.25)) calc(var(--btn)*1.5);gap:var(--gap)}
+.keys .btn{font-size:1.5em;min-height:var(--btn)}
+.keys .ok{grid-column:4;grid-row:1/5}
+.disp{display:flex;align-items:center;gap:10px;min-height:var(--btn);padding:0 14px;border-radius:12px;border:3px solid var(--gold);color:var(--gold);font-size:1.6em}
+.disp.shake{border-color:var(--orange);box-shadow:0 0 0 3px #ff7a1a55}
+.res{display:grid;place-items:center;gap:10px;padding:18px 30px}
+.res .big{font-size:calc(var(--btn)*1.2)}
+</style></head><body>
+<div id="app"></div>
+<script>
+const q=new URLSearchParams(location.search), S=q.get('s')||'trade', ST=q.get('st')||'edit';
+const IT=[['⚔',3,12],['🛡',2,10],['⛑',1,8],['👕',2,9],['👖',0,5],['🧤',1,7],['👢',3,11],['🎗',0,4],['💍',4,14],['📿',2,9]];
+const cell=(i,extra='',tid='')=>i?`<button class="cell r${i[1]} ${extra}" ${tid} aria-label="món ${i[0]} cấp ${i[2]}">${i[0]}<span class="lv">${i[2]}</span></button>`:`<div class="cell empty" aria-hidden="true">＋</div>`;
+const B=(cls,ico,txt,tid,aria,why='')=>`<button class="btn ${cls}" data-testid="${tid}" aria-label="${aria}"><span class="ico">${ico}</span>${txt?`<span>${txt}</span>`:''}${why?`<span class="why">${why}</span>`:''}</button>`;
+const game=(dim=true)=>`<div class="game"><div class="hero me">🧙</div><div class="hero you">🛡️</div><div class="joy"></div><div class="acts"><i></i><i></i><i></i><i></i></div></div>${dim?'<div class="dim"></div>':''}`;
+let h='';
+if(S==='card'){
+  h=game();
+  if(ST==='loading') h+=`<div class="panel center-big" data-testid="pcard-loading" role="dialog" aria-label="Đang xem bạn"><div class="port">🛡️</div><div class="ring" style="--p:35%"><b>⏳</b></div>${B('','✖','Đóng','pcard-close','Đóng')}</div>`;
+  else if(ST==='error') h+=`<div class="panel center-big" data-testid="pcard-error" role="dialog" aria-label="Không xem được"><div class="big">❓</div>${B('','✖','Đóng','pcard-close','Đóng')}</div>`;
+  else{
+    const few=ST==='few', eq=few?[IT[0],null,null,IT[3],null,null,IT[6],null,null,null]:IT;
+    const inv=ST==='disabled'?B('off','➕','Mời','pcard-invite','Mời vào tổ (chỉ đội trưởng)','👑'):ST==='wait'?B('off','⏳','Chờ','pcard-invite','Đang chờ bạn trả lời'):B('','➕','Mời','pcard-invite','Mời vào tổ');
+    const trd=ST==='disabled'?B('off','🔁','Đổi','pcard-trade','Đổi đồ (đang đánh)','⚔'):B('','🔁','Đổi','pcard-trade','Đổi đồ');
+    h+=`<div class="panel card" data-testid="pcard" role="dialog" aria-label="Thẻ bạn">
+     <div class="card-top"><div class="port">🛡️</div><div>${few?'<span class="nm" aria-label="tên ẩn">🙈</span>':'<span class="nm">Kem</span>'}<div class="muted">Cấp 14</div></div><div class="pw" data-testid="pcard-power">⚡ 1 284</div></div>
+     <div class="card-mid"><div class="grid" data-testid="pcard-equip" aria-label="Đồ đang mặc">${eq.map(i=>cell(i)).join('')}</div>
+      <ul class="stats" data-testid="pcard-stats" aria-label="Chỉ số"><li>❤<b>420</b></li><li>💧<b>180</b></li><li><small>ATK</small><b>96</b></li><li><small>DEF</small><b>71</b></li><li><small>SPD</small><b>110</b></li></ul></div>
+     <div class="card-btns">${inv}${trd}${B('','✖','Đóng','pcard-close','Đóng')}</div>
+     ${ST==='wait'?'<div class="bar" style="--p:72%" aria-label="Còn 22 giây"><i></i></div>':''}</div>`;
+  }
+}
+if(S==='req'){
+  h=game(false);
+  if(ST==='invite'||ST==='trade'){
+    const ico=ST==='invite'?'👑 ➕':'🔁';
+    h+=`<div class="dim"></div><div class="panel req" data-testid="req-${ST}" role="alertdialog" aria-label="${ST==='invite'?'Đội trưởng mời vào tổ':'Bạn muốn đổi đồ'}">
+     <div class="req-row"><div class="port">🧙</div><span>${ico}</span><div class="port" style="border-color:var(--lime)">🛡️</div></div>
+     <div class="bar" style="width:100%;--p:60%" aria-label="Còn 18 giây"><i></i></div>
+     <div class="btns">${B('yes','✔','','req-accept','Đồng ý')}${B('no','✖','','req-decline','Không')}</div></div>`;
+  } else if(ST==='declined') h+=`<div class="toast" data-testid="req-closed" role="status" aria-label="Bạn không nhận"><div class="port" style="opacity:.6">🛡️</div><span>✖</span></div>`;
+  else h+=`<div class="toast" data-testid="req-lost" role="status" aria-label="Bạn rớt mạng"><div class="port" style="opacity:.6">🛡️</div><span>📡 ✖</span></div>`;
+}
+if(S==='trade'){
+  const mineItems={empty:[],edit:[IT[0],IT[8],IT[4]],picker:[IT[0],IT[8],IT[4]],gold:[IT[0],IT[8],IT[4]],melock:[IT[0],IT[8],IT[4]],youlock:[IT[0],IT[8],IT[4]],reset:[IT[0],IT[8],IT[4]],count:[IT[0],IT[8],IT[4]],cancel:[IT[0],IT[8],IT[4]],success:[],net:[IT[0],IT[8],IT[4]],bag:[IT[0],IT[8],IT[4]]}[ST]||[];
+  const yourItems=(ST==='empty'||ST==='success')?[]:ST==='reset'?[IT[1],IT[6],IT[9]]:[IT[1],IT[6]];
+  const myGold=ST==='empty'||ST==='success'?0:120, yourGold=ST==='empty'||ST==='success'?0:ST==='reset'?50:0;
+  const meL=['melock','count'].includes(ST), youL=['youlock','count'].includes(ST);
+  const half=(me,items,g,L)=>{const cells=[];for(let k=0;k<20;k++){const it=items[k];const isNew=!me&&ST==='reset'&&k===2;cells.push(it?cell(it,isNew?'new':'',`data-testid="${me?'trade-my-slot':'trade-your-slot'}-${k}"`):(me&&!L?`<button class="cell empty" data-testid="trade-my-slot-${k}" aria-label="ô trống, thêm đồ">＋</button>`:`<div class="cell empty" aria-hidden="true"></div>`))}
+   return `<section class="half ${L?'locked':''}" data-testid="trade-${me?'mine':'yours'}" aria-label="${me?'Đồ của mình':'Đồ của bạn'}">
+    <div class="hh"><div class="port" style="border-color:${me?'var(--cyan)':'var(--lime)'}">${me?'🧙':'🛡️'}</div>${me?'':'<span class="muted">Kem</span>'}
+    <span class="state ${L?'lock':''}" data-testid="trade-${me?'my':'your'}-state" aria-label="${L?'đã khóa':'đang chỉnh'}">${L?'🔒 ✔':'✏️'}</span></div>
+    <div class="gridwrap"><div class="grid">${cells.join('')}</div>${L?'<div class="lockbig">🔒</div>':''}</div>
+    <button class="goldcell ${me&&!L?'':'ro'}" data-testid="trade-${me?'my':'your'}-gold" aria-label="${me?'Vàng của mình':'Vàng của bạn'} ${g}" ${me&&!L?'':'aria-disabled="true"'}><span class="ico">🪙</span><span>${g.toLocaleString('vi')}</span>${me&&!L?'<span class="muted" style="margin-left:auto">⌨</span>':''}</button></section>`};
+  let mid='';
+  if(ST==='count') mid=`<div class="ring" style="--p:70%" data-testid="trade-count" role="timer" aria-label="còn 7 giây"><b>7</b></div>${B('no big','✖','Hủy','trade-cancel','Hủy')}`;
+  else if(meL) mid=`<div class="wait" aria-label="chờ bạn">⏳ <span>🛡️</span></div>${B('no','✖','Hủy','trade-unlock','Mở khóa, sửa lại')}`;
+  else mid=`<div class="swap">⇄</div>${B(ST==='empty'?'yes big off':'yes big','✔','Xác nhận','trade-confirm','Xác nhận')}${B('','🚪','','trade-close','Đóng cửa sổ')}`;
+  h=`<main class="tr" data-testid="trade-window" aria-label="Đổi đồ">${half(true,mineItems,myGold,meL)}<div class="mid">${mid}</div>${half(false,yourItems,yourGold,youL)}</main>`;
+  if(ST==='cancel') h+=`<div class="toast" role="status" data-testid="trade-cancelled" aria-label="Bạn đã hủy, xác nhận lại"><span>🛡️</span><span>✖</span><span>🔓</span></div>`;
+  if(ST==='reset') h+=`<div class="toast" role="status" data-testid="trade-reset" aria-label="Bạn vừa đổi đồ, xác nhận lại"><span>🛡️</span><span>✏️</span><span>🔓</span></div>`;
+  if(ST==='picker'){const bag=[];const why=['','','👕','','⭐','','📜','','','🐾','','','🔁'];for(let k=0;k<45;k++){const it=IT[k%10];const w=why[k%13];bag.push(`<button class="cell r${it[1]} ${w?'no':''}" data-testid="pick-item-${k}" aria-label="món ${it[0]}${w?' không đặt được':''}" ${w?'aria-disabled="true"':''}>${it[0]}<span class="lv">${it[2]}</span>${w?`<span class="bad">${w}</span>`:''}</button>`)}
+    h+=`<div class="over"><div class="ovp pick" data-testid="trade-picker" role="dialog" aria-label="Chọn đồ từ balo"><div class="pk-head"><div class="chips">${['🎒','⚔','🛡','⛑','👕','👖','🧤','👢','🎗','💍','📿'].map((c,i)=>`<button class="chip ${i==0?'on':''}" data-testid="pick-filter-${i}" aria-label="lọc ${c}">${c}</button>`).join('')}</div><span style="flex:1"></span>${B('','✖','','pick-close','Đóng')}</div><div class="bag">${bag.join('')}</div></div></div>`}
+  if(ST==='gold') h+=`<div class="over"><div class="ovp" data-testid="trade-keypad" role="dialog" aria-label="Nhập vàng"><div style="display:flex;gap:10px;align-items:center"><div class="disp shake" data-testid="keypad-value">🪙 <span>2 450</span></div><span class="muted">⚠ 🎒🪙 2 450</span></div>
+   <div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>B('',n,'','key-'+n,String(n))).join('')}${B('','✖','','key-clear','Xóa hết')}${B('','0','','key-0','0')}${B('','⌫','','key-back','Xóa một số')}<button class="btn yes ok" data-testid="key-ok" aria-label="Xong"><span class="ico">✔</span></button></div></div></div>`;
+  if(ST==='success') h+=`<div class="over"><div class="ovp res" data-testid="trade-done" role="status" aria-label="Đổi xong"><div class="big">✅</div><div style="font-size:1.6em">🎒 ＋2 · 🪙 −120</div>${B('yes','✔','','trade-done-ok','Xong')}</div></div>`;
+  if(ST==='net'||ST==='bag') h+=`<div class="over"><div class="ovp res" style="border-color:var(--danger)" data-testid="trade-fail" role="alert" aria-label="${ST==='net'?'Bạn rớt mạng, không đổi gì':'Balo đầy, không đổi gì'}"><div class="big">${ST==='net'?'📡 ✖':'🎒 ✖'}</div><div class="muted" style="font-size:1.3em">🎒 = 🎒</div>${B('','✔','','trade-fail-ok','Đóng')}</div></div>`;
+}
+document.getElementById('app').innerHTML=h;
+</script></body></html>
