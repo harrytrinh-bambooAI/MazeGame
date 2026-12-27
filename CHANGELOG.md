@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.7.14] · 2026-12-28
 - 💰 Bán nhanh: bấm loại Thường / Tốt / Tím / Huyền thoại (hiện số món đang có) để chọn cả loại, chạm từng món để bỏ chọn, rồi ✓ Xác nhận bán đúng những món đang chọn; đồ đang mặc, khoá, ★ ưa thích không bao giờ bị chọn (Brian, K-251228-247)
 - iPad và máy tính dùng chung giao diện như điện thoại xoay ngang: Balo có búp bê, cửa hàng thẻ to, HUD, camera và nút bấm phóng theo màn, iPad 4:3 lấp đầy màn, ẩn chú thích phím trên máy cảm ứng (K-251228-244)
 - Đồng bộ tài khoản: khi máy chủ báo lạc token mà bản trên máy chủ vừa cao hơn thì kéo về thay vì đè; so tiến độ theo số nhiệm vụ đã xong thay vì số cờ (Sven, Ben soát B-241)
