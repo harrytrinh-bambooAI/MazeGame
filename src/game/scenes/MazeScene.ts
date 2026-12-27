@@ -220,7 +220,7 @@ export class MazeScene extends Phaser.Scene {
     const genArgs = genArgsFor(app, this.data_.charId, this.data_.levelId);
     const resolved =
       (genArgs && takePrefetched(genArgs)) ??
-      (party ? resolveLevel(content, this.data_.levelId, party.info.start.lv, char, party.info.start.seats.length) : resolveLevel(content, this.data_.levelId, char.level, char));
+      (party ? resolveLevel(content, this.data_.levelId, party.info.start.lv, this.isVillage ? undefined : char, party.info.start.seats.length) : resolveLevel(content, this.data_.levelId, char.level, char));
     const level = resolved.level;
     app.setRunName(resolved.name);
     this.world = this.makeWorld(level, char);
@@ -1052,10 +1052,12 @@ export class MazeScene extends Phaser.Scene {
         fx.burst(ev.x, ev.y, 0x2de2ff, 10);
         break;
       case 'npcTalk':
+        if (!mine) break; // làng chung: chỉ máy của bé đang đứng ở NPC mở hội thoại/cửa hàng
         sfx.key();
         void app.npcTalk(ev.npcId);
         break;
       case 'gateUse': {
+        if (!mine) break;
         const c = app.character;
         if (ev.regionId === 'forest' || c?.unlockedRegions.includes(ev.regionId)) app.openJourneys(ev.regionId);
         else {

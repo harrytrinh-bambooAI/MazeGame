@@ -616,7 +616,7 @@ export class App {
     const d = globalThis.document;
     if (d && typeof window !== 'undefined') this.partyLife = watchPageLifecycle(ctx.session, d, window, () => d.hidden);
     await this.service.openCharacter(charId);
-    this.store.set({ inVillage: false });
+    this.store.set({ inVillage: ctx.info.start.level === 'village' }); // làng chung: menu/balo đóng lại về làng
     // US-M4X-02: ván chung không đụng lượt dở một mình → chỉ bỏ cờ chờ khi không có lượt dở.
     this.runGates = [];
     if (dropGatesOnStart('party', { resume: false, savedRun: !!this.activeMaze(charId) })) await this.leaveRegion(charId, false);
