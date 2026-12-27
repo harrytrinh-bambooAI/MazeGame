@@ -32,7 +32,7 @@ const awake = (d: D, live_ = true) => {
   live(b, w); // mốc đầu: hồi chiêu giáp tính từ lúc thức
   return { w, b };
 };
-const LEVELS = [['medium', 2000, 20000, 0.01], ['hard', 2500, 17000, 0.02], ['very_hard', 3000, 14000, 0.03]] as const;
+const LEVELS = [['medium', 2000, 20000, 0.0025], ['hard', 2500, 17000, 0.02], ['very_hard', 3000, 14000, 0.03]] as const;
 
 describe('K-234 (1) 🛡 Gọi giáp', () => {
   for (const [d, ms, cd] of LEVELS)
@@ -94,12 +94,13 @@ describe('K-234 (1) 🛡 Gọi giáp', () => {
 
 describe('K-234 (2) hồi máu khi yên', () => {
   for (const [d, , , pct] of LEVELS)
-    it(`${d}: ${pct * 100}%/s sau 3 s không nhận sát thương`, () => {
+    it(`${d}: ${pct * 100}%/s sau ${BD[d]!.idleHealAfterMs} ms không nhận sát thương`, () => {
+      const after = BD[d]!.idleHealAfterMs;
       const { w, b } = awake(d);
       b.hp = Math.round(b.maxHp * 0.5);
       const hp0 = b.hp;
-      let ev = run(w, 2900);
-      expect(b.hp).toBe(hp0); // chưa đủ 3 s yên
+      let ev = run(w, after - 100);
+      expect(b.hp).toBe(hp0); // chưa đủ thời gian yên
       ev = run(w, 1100); // qua mốc 3 s, đúng ~1 s hồi
       expect(b.hp).toBeGreaterThan(hp0);
       expect(b.hp - hp0).toBeGreaterThanOrEqual(Math.round(b.maxHp * pct * 0.9));
