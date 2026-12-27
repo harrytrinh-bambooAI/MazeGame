@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.7.12] · 2026-12-28
 - Boss biết gọi giáp 🛡 (báo trước, rồi vài giây không bị thương) và tự hồi máu khi bạn ngừng đánh 3 giây; ở mức Khó càng nhanh (K-251227-234).
 - Sửa game giật dần khi bé đánh quái liên tục: xác quái đã gục không còn bị vẽ lại mỗi khung hình nữa (B-K-251227-240).
 
