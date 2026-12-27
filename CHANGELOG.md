@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 🧪 Chạy bù kiểm chiêu theo vũ khí: 29/35 ca đạt, khoá chiêu và đổi vũ khí trong ván qua Balo chạy đúng; còn hiệu ứng riêng của khiên Búa, Súng L, Nỏ đôi khi không hiện (Anna, K-251227-200, Docs/qa/K200-RESULT.md)
 - ✏️ Đổi tên 7 chiêu cho hợp vũ khí và ngắn gọn: Nện Đất → Dậm Đất, Địa Chấn (Búa) → Búa Địa Chấn, Hộ Thần Ánh Sáng → Hộ Thần Sáng, Cầu/Núi Lửa/Thiên Lôi Khổng Lồ → … Lớn, Dây Trói Năng Lượng → Trói Năng Lượng (Brian, K-251227-215)
 - 🎒 Mặc vũ khí khác khi đang trong ván (mở Balo → Mặc vào): nhân vật cầm vũ khí mới và ô chiêu đổi theo ngay, có máy kiểm tự động Búa ↔ Kiếm (Charlie, K-251227-199, BUG-K184-01)
 - 🖼️ Kho chiêu: ô danh sách của chiêu đang dùng dạng 2 giờ hiện icon dạng 2 có huy hiệu số 2, giống ô chọn 1-2-3 (Charlie, K-251227-199)

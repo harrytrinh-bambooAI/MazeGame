@@ -1,0 +1,2 @@
+service.dispatch: vào ván: hồ sơ=crossbow hero=crossbow | crossbow→hero crossbow 667ms hồ sơ=crossbow | beam_cannon→hero crossbow 15424ms hồ sơ=beam_cannon | gun→hero crossbow 15467ms hồ sơ=gun | crossbow→hero crossbow 546ms hồ sơ=crossbow
+app.cmd: vào ván: hồ sơ=crossbow hero=crossbow | crossbow→hero crossbow 416ms hồ sơ=crossbow | beam_cannon→hero beam_cannon 435ms hồ sơ=beam_cannon | gun→hero gun 419ms hồ sơ=gun | crossbow→hero crossbow 373ms hồ sơ=crossbow
