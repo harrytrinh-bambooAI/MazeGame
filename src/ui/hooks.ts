@@ -35,13 +35,18 @@ export function useKeyboardNav(onBack?: () => void, opts: { tab?: boolean } = {}
       if (prev && prev !== document.body && prev.isConnected) prev.focus();
     };
   }, []);
+  // Focus đầu CHỈ khi mở (K-226): onBack đổi (khung dưới mất/được Esc khi khung trên mở) mà focus lại nhảy về khung dưới thì Esc/○ của khung trên chết.
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const first = root.querySelector<HTMLElement>('[data-autofocus]') ?? [...root.querySelectorAll<HTMLElement>('[data-nav]:not([disabled])')].find((e) => e.getClientRects().length > 0);
+    first?.focus();
+  }, []);
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
     // Bỏ phần tử không hiện (vd nằm trong <details> đang đóng): focus() vào đó không có tác dụng → kẹt phím.
     const items = () => [...root.querySelectorAll<HTMLElement>('[data-nav]:not([disabled])')].filter((e) => e.getClientRects().length > 0);
-    const first = root.querySelector<HTMLElement>('[data-autofocus]') ?? items()[0];
-    first?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && onBack) {
         e.preventDefault();
