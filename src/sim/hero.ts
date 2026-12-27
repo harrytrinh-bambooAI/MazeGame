@@ -117,6 +117,8 @@ export class Hero {
   /** Hồi chiêu nút Giúp; lần Ấn Hồi / phản công Khiên Sao gần nhất (mỗi anh hùng một đồng hồ riêng). */
   helpCdUntil = 0;
   lastSkillHealAt = -1e9;
+  /** Lần cuối trúng đòn / đánh trúng (luật hồi máu ngoài trận khi creepLive). */
+  lastCombatAt = -1e9;
   lastCounterAt = -1e9;
   lastSafeId = '';
 

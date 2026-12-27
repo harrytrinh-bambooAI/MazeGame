@@ -1359,10 +1359,17 @@ export class MazeScene extends Phaser.Scene {
     }
   }
 
+  /** Bình máu hồi chiêu chung (liveRules.potionCdMs): giờ trong game được uống lại. */
+  private potionReadyAt = 0;
+
   private async drinkPotionNow() {
     const h = this.world.hero;
     if (h.hp >= h.maxHp) {
       this.app.toast('Máu đang đầy.', 'info');
+      return;
+    }
+    if (this.world.time < this.potionReadyAt) {
+      this.app.toast(`Bình máu hồi chiêu ${Math.ceil((this.potionReadyAt - this.world.time) / 1000)} giây.`, 'info');
       return;
     }
     const r = await this.app.cmd<{ effect: { type: string; amount: number }; left: number }>('inventory.useConsumable', { consumableId: 'hp_potion' });
@@ -1374,6 +1381,7 @@ export class MazeScene extends Phaser.Scene {
       this.app.toast(`Bình hồi phục: còn ${r.left}.`, 'info');
       return;
     }
+    this.potionReadyAt = this.world.time + this.app.content.combat.liveRules.potionCdMs;
     const heal = Math.round(h.maxHp * r.effect.amount);
     h.hp = Math.min(h.maxHp, h.hp + heal);
     this.fx.number(h.pos.x, h.pos.y, `+${heal}`, '#3FE07F', true);

@@ -324,6 +324,7 @@ export class World {
       if (this.classKit && seat.kit) hh.applyKit(seat.kit);
       return hh;
     });
+    if (creepCfg) for (const h of this.heroes) h.gearShieldPct = Math.min(h.gearShieldPct, content.combat.liveRules.gearShieldMax);
     // BAL-08: sàn theo nhân vật (đòn mạnh nhất; máu/giáp của chỗ 0) cho quái thấp cấp hơn nhân vật.
     this.creep = creepCfg ? { ...creepCfg, heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def } : null;
     let uid = 1;
@@ -806,9 +807,12 @@ export class World {
     // Xe mỏ tốc hành: cơ chế lái thay (chỉ đổi làn) — màn khác không có `heroDrive`.
     if (this.heroDrive?.(h, input, dt)) return;
     h.mana = Math.min(h.maxMana, h.mana + (h.manaRegen * dt) / 1000);
-    if (h.hpRegenPct > 0 && h.hp < h.maxHp) {
+    // creepLive (MONSTER-MECHANICS §6): hồi nền giảm và CHỈ ngoài trận (không trúng đòn / không đánh trúng trong regenIdleMs).
+    const lr = this.creep ? this.content.combat.liveRules : null;
+    const regen = lr ? (now - h.lastCombatAt >= lr.regenIdleMs ? Math.max(h.hpRegenPct * lr.regenMul, lr.regenOtherPct) : 0) : h.hpRegenPct;
+    if (regen > 0 && h.hp < h.maxHp) {
       // Hồi máu %/s của nghề mới (chỉ khi cờ classKit): cộng dồn phần lẻ, trả máu nguyên.
-      h.hpRegenAcc += (h.maxHp * h.hpRegenPct * dt) / 1000;
+      h.hpRegenAcc += (h.maxHp * regen * dt) / 1000;
       const whole = Math.floor(h.hpRegenAcc);
       if (whole > 0) {
         h.hpRegenAcc -= whole;
@@ -1577,6 +1581,7 @@ export class World {
     e.aggro = true;
     const killed = e.hp <= 0;
     const seat = mods?.seat ?? 0;
+    this.heroes[seat]!.lastCombatAt = now;
     this.emit({ type: 'enemyHit', uid: e.uid, damage: dmg, x: e.pos.x, y: e.pos.y, killed, seat, ...(cm > 1 ? { crit: true } : {}) });
     if (dmg > 0 && mods?.healPct) this.skillHeal(mods.healPct, this.heroes[seat]);
     if (killed) {
@@ -1791,6 +1796,7 @@ export class World {
     // Trần đòn boss (PD-402, BUG-T-02): bé tay trắng ở cấp vùng chịu ≥ 2 đòn; đồ chuẩn (13–19%/đòn) không chạm trần.
     if (this.bossTurn && this.content.regionById.get(this.level.regionId ?? '')?.bossHitCap) dmg = Math.min(dmg, Math.max(1, Math.floor(h.maxHp * BOSS_MAX_HIT_PCT)));
     h.hp = Math.max(this.godMode ? 1 : 0, h.hp - dmg);
+    h.lastCombatAt = now;
     this.emit({ type: 'heroHurt', damage: dmg, x: h.pos.x, y: h.pos.y, seat: h.seat });
     // Chịu đòn thật → bật khiên định kỳ (nếu đã hồi), giữ combat.gear.shieldMs.
     if (h.hp > 0 && h.gearShieldPct > 0 && now >= h.gearShieldReadyAt) {
@@ -1812,7 +1818,7 @@ export class World {
       return;
     }
     const cfg = this.content.combat.hero;
-    h.iframesUntil = now + cfg.iframesMs;
+    h.iframesUntil = now + (this.creep ? (this.content.combat.liveRules.iframesMs ?? cfg.iframesMs) : cfg.iframesMs);
     if (mul < 1) {
       this.emit({ type: 'heroBlock', x: h.pos.x, y: h.pos.y, full: false, seat: h.seat });
       h.blockUntil = now + 250;

@@ -389,6 +389,29 @@ export const CombatSchema = z.object({
       minHitPct: z.number().min(0).max(1).default(0),
     })
     .prefault({}),
+  /**
+   * Luật người chơi + boss/tinh anh khi ván bật `WorldOptions.creepLive` (BAL-08 / MONSTER-MECHANICS, K-251227-214). Vắng = không đổi.
+   * regenMul: nhân hồi máu nền nghề (Hộ vệ 1%/s → 0,5%/s); regenOtherPct: hồi nền nghề không có (%/s); cả hai CHỈ khi `regenIdleMs` không trúng đòn/đánh trúng.
+   * iframesMs: bất tử sau trúng đòn; gearShieldMax: trần khiên bộ (% máu); bossHp/bossAtk: nhân boss; lethalMs: báo trước tối thiểu đòn chí tử (boss).
+   */
+  liveRules: z
+    .object({
+      regenMul: z.number().min(0).default(1),
+      regenOtherPct: z.number().min(0).default(0),
+      regenIdleMs: z.number().int().min(0).default(0),
+      iframesMs: z.number().int().min(0).optional(),
+      gearShieldMax: z.number().min(0).max(1).default(1),
+      bossHp: z.number().positive().default(1),
+      bossAtk: z.number().positive().default(1),
+      lethalMs: z.number().int().min(0).default(0),
+      potionCdMs: z.number().int().min(0).default(0),
+      eliteLethalMs: z.number().int().min(0).default(0),
+      eliteLethalCdMs: z.number().int().min(0).default(0),
+      eliteLethalRadius: z.number().positive().default(120),
+      eliteShieldMs: z.number().int().min(0).default(0),
+      eliteShieldAt: z.array(z.number().min(0).max(1)).default([]),
+    })
+    .prefault({}),
   /** Cân bằng theo số người (khóa "1" "2" "3"). */
   partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),
 });

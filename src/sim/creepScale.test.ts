@@ -14,9 +14,9 @@ const K = content.combat.creepLiveScale;
 
 describe('CREEP-X3 quái cơ bản', () => {
   it('số chỉnh nằm trong combat.json', () => {
-    expect(K).toEqual({ hp: 3, atk: 3, speed: 1.25, react: 1.25, eliteHp: 2.2, eliteAtk: 2.5, minHits: 4, minHitPct: 0.06 });
+    expect(K).toEqual({ hp: 5, atk: 3.5, speed: 1.4, react: 1.4, eliteHp: 2.6, eliteAtk: 3, minHits: 8, minHitPct: 0.09 });
   });
-  it('cờ bật: tốc + tầm phát hiện ×1,25, hồi đòn chia 1,25; máu/công ≥ ×3 (sàn chênh cấp chỉ nâng thêm)', () => {
+  it('cờ bật: tốc + tầm phát hiện, hồi đòn theo creepLiveScale; máu/công ≥ hệ số (sàn chênh cấp chỉ nâng thêm)', () => {
     const off = mk(false).enemies.filter((e) => !e.elite);
     const on = mk(true).enemies.filter((e) => !e.elite);
     expect(on.length).toBe(off.length);
