@@ -171,4 +171,19 @@ describe('classKit: hiệu ứng hình của 20 chiêu kitOnly đúng nhóm hệ
     for (const s of kitOnly.filter((x) => x.line === 'set')) expect(['fire_bolt', 'ice', 'vine']).not.toContain((s.params as Record<string, unknown>)['fx']);
     expect((kitOnly.find((x) => x.id === 'kit_guardian_tho_30')!.params as Record<string, unknown>)['fx']).toBe('anchor');
   });
+  it('mở mốc: lên cấp 10/20/30/40/50 thì chiêu mốc đó của MỌI dòng nghề mở cùng lúc (kho + túi chiêu)', () => {
+    for (const classId of CLASSES) {
+      const lines = kitVault(content, classId, 50, {}).map((l) => l.id);
+      for (const L of [10, 20, 30, 40, 50]) {
+        const before = kitVault(content, classId, L - 1, {});
+        const at = kitVault(content, classId, L, {});
+        for (const line of at) {
+          expect(line.skills.find((s) => s.level === L)!.unlocked).toBe(true); // mỗi dòng đều có chiêu mốc L và đã mở
+          expect(before.find((b) => b.id === line.id)!.skills.find((s) => s.level === L)!.unlocked).toBe(false); // trước cấp L thì chưa mở
+        }
+        const pool = new Set(kitSkillsOf(content, classId).filter((s) => s.level <= L && lines.includes(s.line)).map((s) => s.id));
+        expect(new Set(kitVault(content, classId, L, {}).flatMap((l) => l.skills.filter((s) => s.unlocked).map((s) => s.skill.id)))).toEqual(pool);
+      }
+    }
+  });
 });
