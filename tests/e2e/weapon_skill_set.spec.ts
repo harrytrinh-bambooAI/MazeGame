@@ -81,15 +81,15 @@ test('Phù thuỷ: gậy 1 tay = bộ gốc, quyền trượng = bộ riêng (Ba
 
 test('Xạ thủ: cung = bộ gốc, súng = bộ riêng (Balo → Sách), ô chọn giữ nguyên', async ({ page }) => {
   await newGameByKeyboard(page, 'Bo');
-  const ids = await app<{ bow: string; gun: string; xb: string }>(
+  const ids = await app<{ bow: string; gun: string; xb: string; bc: string }>(
     page,
     `app.updateSettings({ cheats: true });
      const c = await app.createCharacter({ name: 'Bơ', classId: 'ranger', gender: 'male' });
      await app.openBase(c.id, 'bag'); await app.runCheat('level 50');
      const find = (t) => [...app.content.itemTemplates.values()].find((x) => x.weaponType === t && !x.craftOnly);
-     const w = find('bow'), s = find('gun'), x = find('crossbow');
-     const r = await app.service.dispatch({ type: 'dev.grant', charId: c.id, requestId: crypto.randomUUID(), items: [w, s, x].map((t) => ({ templateId: t.id, level: Math.max(1, t.minLevel), rarity: 'rare' })) });
-     return { bow: r.value.itemIds[0], gun: r.value.itemIds[1], xb: r.value.itemIds[2] };`,
+     const w = find('bow'), s = find('gun'), x = find('crossbow'), y = find('beam_cannon');
+     const r = await app.service.dispatch({ type: 'dev.grant', charId: c.id, requestId: crypto.randomUUID(), items: [w, s, x, y].map((t) => ({ templateId: t.id, level: Math.max(1, t.minLevel), rarity: 'rare' })) });
+     return { bow: r.value.itemIds[0], gun: r.value.itemIds[1], xb: r.value.itemIds[2], bc: r.value.itemIds[3] };`,
   );
   await app(page, `await app.cmd('item.equip', { itemId: '${ids.bow}' });`);
   await page.getByLabel('Sách kỹ năng').first().click();
@@ -105,4 +105,7 @@ test('Xạ thủ: cung = bộ gốc, súng = bộ riêng (Balo → Sách), ô ch
   await app(page, `await app.cmd('item.equip', { itemId: '${ids.xb}' });`);
   for (const [i, g] of gocs.entries()) await expect(page.getByTestId(`kit-slot-${i + 1}`)).toHaveAttribute('data-skill', `${g}_crossbow`);
   await page.screenshot({ path: `${OUT}/sach-no.png` });
+  await app(page, `await app.cmd('item.equip', { itemId: '${ids.bc}' });`);
+  for (const [i, g] of gocs.entries()) await expect(page.getByTestId(`kit-slot-${i + 1}`)).toHaveAttribute('data-skill', `${g}_beam_cannon`);
+  await page.screenshot({ path: `${OUT}/sach-phao.png` });
 });

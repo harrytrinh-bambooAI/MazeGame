@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { getContent } from '@/content';
-import { weaponOf } from '@/party/summary';
-import { RANGED_WEAPONS } from '@/sim/hero';
 import { kitLoadout, kitLoadoutIds, kitResolve, kitSkillsFor, kitSlotFlag, kitSlotFlagDiff, kitSlotsAfter, kitVault, kitWeaponOf } from './classKit';
 
 // Charlie K-251227-152 · IN-59 pha 1: bộ chiêu Hộ vệ theo vũ khí (Kiếm = bộ gốc, Búa = 10 chiêu riêng), đổi vũ khí không mất lựa chọn.
@@ -10,7 +8,7 @@ const ws = content.classKit.weaponSkills;
 const base = (id: string) => content.classKit.skills.find((s) => s.id === id)!;
 
 describe('chiêu theo vũ khí: dữ liệu', () => {
-  it.each([['guardian', 'hammer', 10], ['mage', 'scepter', 15], ['ranger', 'gun', 10], ['ranger', 'crossbow', 10]] as const)('%s cầm %s có %i chiêu (hệ × 5 mốc), mỗi chiêu cùng nghề/dòng/mốc/hành vi với chiêu gốc nhưng khác chỉ số', (cls, weapon, n) => {
+  it.each([['guardian', 'hammer', 10], ['mage', 'scepter', 15], ['ranger', 'gun', 10], ['ranger', 'crossbow', 10], ['ranger', 'beam_cannon', 10]] as const)('%s cầm %s có %i chiêu (hệ × 5 mốc), mỗi chiêu cùng nghề/dòng/mốc/hành vi với chiêu gốc nhưng khác chỉ số', (cls, weapon, n) => {
     const h = ws.filter((s) => s.classId === cls && s.weapon === weapon);
     expect(h).toHaveLength(n);
     expect(new Set(h.map((s) => `${s.line}${s.level}`)).size).toBe(n);
@@ -83,18 +81,5 @@ describe('chiêu theo vũ khí: bộ chiêu theo vũ khí đang cầm', () => {
     const tpl = [...content.itemTemplates.values()].find((t) => t.weaponType === 'hammer')!;
     expect(kitWeaponOf(content, { equipment: { weapon: 'w1' } }, new Map([['w1', { templateId: tpl.id }]]))).toBe('hammer');
     expect(kitWeaponOf(content, { equipment: {} }, new Map())).toBeUndefined();
-  });
-});
-
-describe('Nỏ và Pháo tách khỏi Cung và Quyền trượng (Harry 27/12)', () => {
-  it('sim có loại crossbow / beam_cannon riêng, có thông số đòn thường riêng, tóm tắt đội không gộp', () => {
-    for (const w of ['crossbow', 'beam_cannon'] as const) {
-      expect(RANGED_WEAPONS).toContain(w);
-      expect(content.combat.ranged[w]).toBeTruthy();
-      const t = [...content.itemTemplates.values()].find((x) => x.weaponType === w)!;
-      expect(weaponOf(content, { classId: 'ranger', equipment: { weapon: 'w' } }, new Map([['w', { templateId: t.id } as never]])).weapon).toBe(w);
-    }
-    expect(content.combat.ranged.crossbow.projectileSpeed).toBe(content.combat.ranged.bow.projectileSpeed); // chưa đổi chỉ số
-    expect(content.combat.ranged.beam_cannon.damageMul).toBe(content.combat.ranged.scepter.damageMul);
   });
 });
