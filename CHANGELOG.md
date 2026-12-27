@@ -3,7 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
-- Balo có nút 💰 Bán nhanh (làng và trong mê cung): bấm là hiện số món + vàng sẽ nhận theo cài đặt Tự bán (chưa cài thì bán đồ Trắng + Xanh), xác nhận mới bán, không bán đồ đang mặc/khóa; hai nút 🕒 và ▲ gộp thành MỘT nút Sắp xếp chọn kiểu + chiều tăng/giảm (K-251227-186).
+- Balo có nút 💰 Bán nhanh (làng và trong mê cung): bấm là hiện số món + vàng sẽ nhận theo cài đặt Tự bán (chưa cài thì bán đồ Trắng + Xanh), xác nhận mới bán, không bán đồ đang mặc/khóa; nút 🕒 sắp xếp thành MỘT nút chọn kiểu + chiều tăng/giảm, lọc Gợi ý đổi thành chip 💡 để khỏi lẫn với nút xếp (K-251227-186).
 
 ## [0.7.7] · 2026-12-27
 - Khối góc trái trên của màn chơi gọn và cân đối hơn, giống nhau ở làng và trong mê cung: chân dung, nhãn cấp Lv gối mép vòng, ô ⚡ chiến lực riêng dưới cột trái, thẳng hàng với vàng và lá (K-251227-178).

@@ -43,19 +43,32 @@ for (const where of ['maze', 'village'] as const) {
       expect(desc).not.toEqual(asc);
       expect(desc[0]).toBe(asc[asc.length - 1]);
 
+      // chip 💡 Gợi ý: bật/tắt lọc, ≥ 44 px
+      await big('bag-recommended');
+      const all = (await order()).length;
+      await page.getByTestId('bag-recommended').tap();
+      await expect(page.getByTestId('bag-recommended')).toHaveAttribute('aria-pressed', 'true');
+      expect((await order()).length).toBeLessThan(all);
+      await page.getByTestId('bag-recommended').tap();
+      await expect(page.getByTestId('bag-recommended')).toHaveAttribute('aria-pressed', 'false');
+      expect((await order()).length).toBe(all);
+      await page.screenshot({ path: `${SHOT}/${where}-${vp.width}-bag2.png` });
+
       // Bán nhanh
       await big('bag-quicksell');
       const goldNow = () => app<number>(page, 'return app.service.view(app.store.get().charId).character.gold;');
       const ownedIds = () => app<string[]>(page, 'return [...app.service.view(app.store.get().charId).items.values()].filter((i) => i.state === "OWNED").map((i) => i.id);');
       const worn = await app<string[]>(page, 'return Object.values(app.service.view(app.store.get().charId).character.equipment);');
       expect(worn.length).toBeGreaterThan(0);
+      // khoá 1 món màu thấp: phải còn sau khi bán
+      const lockedId = await app<string>(page, `const v = app.service.view(app.store.get().charId); const w = new Set(Object.values(v.character.equipment)); const it = [...v.items.values()].find((i) => i.state === 'OWNED' && !w.has(i.id) && i.rarity === 'common'); await app.cmd('item.setFlags', { itemIds: [it.id], locked: true }); return it.id;`);
       const g0 = await goldNow();
       const o0 = await ownedIds();
       await page.getByTestId('bag-quicksell').tap();
       await expect(page.getByTestId('quicksell-panel')).toBeVisible();
       const n = Number(await page.getByTestId('quicksell-count').textContent());
       const gold = Number((await page.getByTestId('quicksell-gold').textContent())!.replace(/\D/g, ''));
-      expect(n).toBeGreaterThan(1);
+      expect(n).toBeGreaterThan(0);
       expect(gold).toBeGreaterThan(0);
       await noScroll();
       await big('autosell-confirm');
@@ -66,6 +79,7 @@ for (const where of ['maze', 'village'] as const) {
       const o1 = await ownedIds();
       expect(o1.length).toBe(o0.length - n);
       for (const w of worn) expect(o1).toContain(w); // đồ đang mặc còn
+      expect(o1).toContain(lockedId); // đồ khoá còn
       // chính sách Tự bán của bé không bị đổi
       expect(await app(page, 'return app.service.view(app.store.get().charId).character.autosell.enabled;')).toBe(false);
     });
