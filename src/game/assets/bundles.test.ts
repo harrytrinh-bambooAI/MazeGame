@@ -28,8 +28,10 @@ describe('US-M4X-36 · tải tài nguyên theo vùng (lazy load)', () => {
 
   it('TC-M4X-36-1 · atlas dùng chung mọi vùng (đồ vật nhiệm vụ, hiệu ứng, anh hùng) ở core, không ở bundle vùng', () => {
     for (const shared of ['props_quest', 'fx_enemies', 'guardian_m', 'icons_items']) {
-      expect(manifest.bundles.core, shared).toContain(shared);
-      for (const id of REGIONS) expect(manifest.bundles[id], `${shared} ∉ ${id}`).not.toContain(shared);
+      // Atlas anh hùng tách trang (K-251227-180): guardian_m-0, guardian_m-1 → khớp theo tên gốc hoặc hậu tố -N.
+      const isShared = (k: string) => k === shared || k.startsWith(`${shared}-`);
+      expect(manifest.bundles.core!.some(isShared), shared).toBe(true);
+      for (const id of REGIONS) expect(manifest.bundles[id]!.some(isShared), `${shared} ∉ ${id}`).toBe(false);
     }
     // Mỗi atlas thuộc đúng 1 bundle.
     const all = Object.values(manifest.bundles).flat();
