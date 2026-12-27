@@ -81,7 +81,7 @@ export function kitProgressFlags(content: Content, skill: Pick<KitSkillDef, 'id'
   const base = content.skills.get(skill.from)?.variantOf ?? skill.from;
   const out: Record<string, true> = { ...flags };
   for (const t of [2, 3] as const) if (flags[tierFlag(base, t)]) out[tierFlag(skill.id, t)] = true;
-  const rune = runeOf(flags, base);
+  const rune = content.skills.get(skill.from)?.variantOf ? null : runeOf(flags, base); // Ấn chỉ sang chiêu mốc có from = gốc, không sang chiêu mốc từ biến thể (CLASS-R2b)
   if (rune && !runeOf(flags, skill.id)) out[runeFlagPrefix(skill.id) + rune] = true;
   return out;
 }

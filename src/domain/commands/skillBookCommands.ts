@@ -146,7 +146,7 @@ export const runeEquip: CommandHandler<RuneEquipCommand, { runeId: string | null
   const own = runeOf(view.character.flags, s.id);
   const sFrom = (s as { from?: string }).from;
   const from = sFrom ? (ctx.content.skills.get(sFrom)?.variantOf ?? sFrom) : null;
-  const old = from ? runeOf(view.character.flags, from) : null;
+  const old = from && !ctx.content.skills.get(sFrom!)?.variantOf ? runeOf(view.character.flags, from) : null; // chiêu mốc từ biến thể không thừa hưởng Ấn (CLASS-R2b)
   const gone = [own ? runeFlagPrefix(s.id) + own : null, old && !own ? runeFlagPrefix(from!) + old : null].filter((x): x is string => !!x);
   if (cur) cs.addStack(runeKey(cur), 1);
   cs.setFlags(cmd.runeId ? [runeFlagPrefix(s.id) + cmd.runeId] : [], gone);

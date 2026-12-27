@@ -1,7 +1,8 @@
 // Sửa lỗi soát bec62af: R2 chiêu mốc thừa hưởng bậc sách + Ấn của chiêu cũ (`from`), R4 nghỉ lưu máu theo chỉ số kit.
 import { getContent } from '@/content';
 import { newRequestId } from '@/core/ids';
-import { kitSkillsFor } from '@/domain/character/classKit';
+import { kitProgressFlags, kitSkillsFor } from '@/domain/character/classKit';
+import { runeOf } from '@/domain/character/skillBooks';
 import { characterStats } from '@/domain/items/equipment';
 import { LocalGameService } from '@/services/local/LocalGameService';
 import { MemoryStorage } from '@/storage/memoryStorage';
@@ -52,6 +53,33 @@ describe('R2: chiêu mốc thừa hưởng tiến độ chiêu cũ', () => {
     expect((await run({ type: 'rune.equip', skillId: 'kit_mage_lua_10', runeId: null })).ok).toBe(true);
     expect(Object.keys(char().flags).filter((f) => f.startsWith('skillrune:'))).toEqual([]);
     expect(runes()).toBe(before + 1);
+  });
+});
+
+describe('CLASS-R2b: cặp chiêu mốc chung gốc (X / X_v) có Ấn cũ', () => {
+  const A = 'kit_guardian_kim_10'; // from star_shield_1
+  const B = 'kit_guardian_kim_30'; // from star_shield_1_v (biến thể)
+  it('Ấn chỉ hiện trên chiêu from=gốc; bậc vẫn cả hai; tháo ở A không đổi B; túi đúng +1', async () => {
+    const { run, char, rune, svc, id } = await setup('guardian');
+    const runes = () => svc.view(id)!.stacks.get(`rune:${rune}`)?.qty ?? 0;
+    await run({ type: 'dev.grant', flags: ['skilltier:star_shield_1:2', 'skilltier:star_shield_1:3', `skillrune:star_shield_1:${rune}`] });
+    const sk = (i: string) => content.classKit.skills.find((x) => x.id === i)!;
+    const eff = (i: string) => kitProgressFlags(content, sk(i), char().flags);
+    expect(runeOf(eff(A), A)).toBe(rune);
+    expect(runeOf(eff(B), B)).toBeNull();
+    expect(eff(B)[`skilltier:${B}:3`]).toBe(true);
+    const before = runes();
+    expect((await run({ type: 'rune.equip', skillId: B, runeId: null })).ok).toBe(true); // tháo ở B: không có gì để trả
+    expect(runes()).toBe(before);
+    expect(runeOf(eff(A), A)).toBe(rune);
+    expect((await run({ type: 'rune.equip', skillId: A, runeId: null })).ok).toBe(true);
+    expect(runes()).toBe(before + 1);
+    expect(runeOf(eff(A), A)).toBeNull();
+    expect(runeOf(eff(B), B)).toBeNull();
+    expect((await run({ type: 'rune.equip', skillId: B, runeId: rune })).ok).toBe(true); // gắn ở B không đụng A
+    expect(runeOf(eff(A), A)).toBeNull();
+    expect(runeOf(eff(B), B)).toBe(rune);
+    expect(runes()).toBe(before);
   });
 });
 
