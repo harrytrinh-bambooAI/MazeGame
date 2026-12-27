@@ -1,0 +1,7 @@
+.pity-dots { display: inline-flex; gap: 6px; align-items: center; justify-content: center; }
+.pity-dot { width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; border: 2px solid #ff8a1f; background: transparent; }
+.pity-dot.on { background: #ff8a1f; }
+.pity-dots.pulse { animation: pity-pulse 1.1s ease-in-out infinite; }
+@keyframes pity-pulse { 50% { transform: scale(1.12); opacity: 0.75; } }
+.jn-pity { display: flex; justify-content: center; padding: 2px 0; }
+.bp-pity { display: flex; justify-content: center; margin: 2px 0 4px; }

@@ -6,6 +6,7 @@ import { rollLoot } from './loot';
 
 const base = getContent();
 const live: Content = { ...base, loot: { ...base.loot, lootLive: true } };
+const off: Content = { ...base, loot: { ...base.loot, lootLive: false } }; // K-251: app bật cờ trong loot.json → bản tắt dựng riêng
 const DIFFS = ['medium', 'hard', 'very_hard'] as const;
 const PITY = { medium: 5, hard: 4, very_hard: 3 };
 const tim = (r: string) => r === 'rare' || r === 'legendary' || r === 'mythic';
@@ -120,11 +121,11 @@ describe('LOOT live · cờ tắt = y như cũ', () => {
   it('lootLive=false: kết quả giống hệt khi không truyền live', () => {
     for (const kind of ['elite', 'boss'] as const)
       for (let i = 0; i < 200; i++) {
-        const a = rollLoot(base, new Rng(`o${i}`), { kind, level: 12, classId: 'mage' });
-        const b = rollLoot(base, new Rng(`o${i}`), { kind, level: 12, classId: 'mage', live: { difficulty: 'very_hard', first: true, pityCount: 9 } });
+        const a = rollLoot(off, new Rng(`o${i}`), { kind, level: 12, classId: 'mage' });
+        const b = rollLoot(off, new Rng(`o${i}`), { kind, level: 12, classId: 'mage', live: { difficulty: 'very_hard', first: true, pityCount: 9 } });
         expect(b).toEqual(a);
         expect(a.pity).toBeUndefined();
       }
-    expect(base.loot.lootLive).toBe(false);
+    expect(base.loot.lootLive).toBe(true); // K-251: app bật cờ
   });
 });
