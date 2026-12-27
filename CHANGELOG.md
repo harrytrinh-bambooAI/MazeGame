@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tab Đồng hành: màn ngang rộng xếp 4 thẻ pet thành cột dọc cho hình xem trước cao hơn; màn lớn dãn thẻ pet và hình xem trước đầy khung (Tommy, K-251227-203)
+
 - Bộ sưu tập: thêm dải 4 nhóm (Tem, Kỷ vật, Pet, Làng) có icon, thanh tiến độ và thuộc tính đang cộng, lấp chỗ trống dưới lưới (điện thoại) và cột phải (màn lớn) (Tommy, K-251227-203)
 
 - Xưởng Rèn khi chưa mở: hiện đường đi bằng hình (bản đồ ➜ Gấu Rêu ➜ xưởng có khóa) và các món đồ sắp rèn được, thay cho khoảng trống (Tommy, K-251227-203)

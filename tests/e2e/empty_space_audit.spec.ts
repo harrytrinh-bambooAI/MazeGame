@@ -4,7 +4,7 @@ import { newGameByKeyboard } from './helpers';
 
 // Đợt rà khoảng trống (K-251227-193): chụp mọi màn/tab ở 3 cỡ, đo ô trống lớn nhất, vẽ khung đỏ. KHÔNG sửa giao diện.
 // Kết quả: Docs/qa/empty-space/results-<w>x<h>.json + ảnh <màn>-<w>x<h>.png (khoanh đỏ nếu vượt ngưỡng).
-const OUT = 'Docs/qa/empty-space';
+const OUT = process.env['AUDIT_OUT'] ?? 'Docs/qa/empty-space';
 mkdirSync(OUT, { recursive: true });
 test.use({ actionTimeout: 20_000, hasTouch: true, isMobile: true });
 test.setTimeout(600_000);

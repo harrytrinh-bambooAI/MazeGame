@@ -62,5 +62,17 @@ for (const { w, h } of SIZES) {
       const pane = await page.evaluate(() => { const p = document.querySelector('.collect-pane') as HTMLElement | null; return p ? p.scrollHeight - p.clientHeight : 0; });
       expect(pane).toBeLessThanOrEqual(1);
     });
+
+    test('Đồng hành: lấp chỗ trống (932 thẻ dọc, 1920 dãn đầy), không cuộn, nút ≥44', async ({ page }) => {
+      await open(page, 'pet');
+      await expect(page.getByTestId('pet-preview')).toBeVisible();
+      await page.screenshot({ path: `Docs/qa/blank-fix/sau-pet-${w}x${h}.png` });
+      const cards = await page.locator('.pet-split .class-card').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }));
+      expect(cards).toHaveLength(4);
+      for (const c of cards) expect(c.h).toBeGreaterThanOrEqual(43.5);
+      if (w === 932) expect(new Set(cards.map((c) => Math.round(c.x))).size).toBe(1); // một cột dọc
+      if (w === 1920) expect(cards[3]!.y + cards[3]!.h).toBeGreaterThan(h * 0.55); // thẻ dãn xuống thấp
+      await checks(page, '.pet-tab');
+    });
   });
 }

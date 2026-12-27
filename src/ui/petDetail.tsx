@@ -10,7 +10,7 @@ import './petDetail.css';
 
 /** Sân khấu bên phải: pet đang chọn cỡ lớn chạy clip di chuyển sẵn có; ngoại hình đang mặc thì thêm phụ kiện + quầng màu. Giảm chuyển động → AtlasSprite tự đứng ở khung đầu. */
 export function PetPreview({ pet, skin }: { pet: PetDef; skin?: { id: string; tint: string } }) {
-  const size = innerHeight >= 800 ? 220 : innerHeight >= 400 ? 110 : 52;
+  const size = innerHeight >= 800 ? 320 : innerHeight >= 400 ? 110 : 52;
   return (
     <div class="pet-preview" data-testid="pet-preview" data-pet={pet.id} data-move={pet.flies ? 'fly' : 'walk'} data-skin={skin?.id ?? ''} style={{ '--class-color': skin?.tint ?? pet.color }}>
       <div class="pet-preview-body">

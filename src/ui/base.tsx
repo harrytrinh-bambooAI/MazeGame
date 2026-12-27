@@ -1304,7 +1304,7 @@ function PetTab({ app }: { app: App }) {
                 void app.cmd('pet.choose', { petId: p.id });
               }}
             >
-              <AtlasSprite group={`pet_${p.id}`} names={['idle_down']} size={48} testid={`pet-sprite-${p.id}`} />
+              <AtlasSprite group={`pet_${p.id}`} names={['idle_down']} size={innerHeight >= 800 ? 112 : 48} testid={`pet-sprite-${p.id}`} />
               <span class="class-name">{p.name}</span>
               <PetPips app={app} petId={p.id} points={c.petDeeds?.[p.id] ?? 0} />
               {c.petId === p.id && (

@@ -1,5 +1,5 @@
 # Rà khoảng trống giao diện (chưa sửa)
-Phiên bản: v1.00 · 2026-12-27 · Tommy (Dev FE) · thẻ K-251227-193
+Phiên bản: v1.01 · 2026-12-27 · Tommy (Dev FE) · thẻ K-251227-193
 
 Nguồn: `tests/e2e/empty_space_audit.spec.ts` (cổng 5261), ảnh khoanh đỏ + số đo ở `Docs/qa/empty-space/` (`<màn>-<w>x<h>.png`, `results-<w>x<h>.json`). Cách đo: ô 8 px, tìm hình chữ nhật trống lớn nhất trong khung panel; vượt ngưỡng nếu rộng ≥ 25% panel (cao ≥ 60 px) hoặc ≥ 200×150 px. Ô có chữ, icon, nút, khung viền/nền (thẻ) tính là "có nội dung".
 
@@ -20,4 +20,13 @@ Giới hạn (nói thẳng): (1) ảnh 1920×1080 của Trạm NPC (08) và Ph�
 
 Tổng ước: ~18 giờ cho cả 10 mục; làm 1–2 (5 giờ) trước vì trẻ chưa biết đọc cần hình thay chữ ở màn khóa/sưu tập.
 
-Lịch sử: v1.00 · 2026-12-27 · tạo mới · Tommy
+## Đo lại sau K-251227-203 (v1.01)
+Ô trống lớn nhất (rộng×cao px), trước → sau; ảnh sau ở `Docs/qa/empty-space-sau/`, ảnh so sánh ở `Docs/qa/blank-fix/`.
+| Màn | 667×375 | 932×430 | 1920×1080 |
+|---|---|---|---|
+| Xưởng chưa mở | 647×72 → 120×305 | 256×360 → 256×360 | 1244×400 → 1244×376 |
+| Bộ sưu tập | 647×88 → 376×24 | 912×136 → 912×56 | 424×976 → 712×440 |
+| Đồng hành | 368×104 → 368×104 | 520×152 → 368×112 | 1244×464 → 1244×248 |
+Nhận xét thẳng: Bộ sưu tập và Đồng hành giảm rõ. Xưởng chưa mở chỉ hết dải trống dọc; nội dung nằm giữa nên hai bên trái/phải vẫn trống (ô trống đo được giờ là dải bên), chưa coi là xong hẳn nếu Harry muốn lấp cả hai bên.
+
+Lịch sử: v1.01 · 2026-12-27 · thêm bảng đo lại sau K-251227-203 · Tommy ‖ v1.00 · 2026-12-27 · tạo mới · Tommy
