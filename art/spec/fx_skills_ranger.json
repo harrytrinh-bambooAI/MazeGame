@@ -1,0 +1,366 @@
+{
+  "atlas": "fx_skills_ranger",
+  "bundle": "core",
+  "clips": {
+    "kit_ranger_thucvat_10_gun": {
+      "fps": 18,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_ranger_thucvat_10_gun_hit": {
+      "fps": 22,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "kit_ranger_gio_10_gun": {
+      "fps": 18,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_ranger_gio_10_gun_hit": {
+      "fps": 22,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "kit_ranger_thucvat_20_gun": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_ranger_gio_20_gun": {
+      "fps": 18,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_ranger_gio_20_gun_hit": {
+      "fps": 22,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "kit_ranger_thucvat_30_gun": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_ranger_thucvat_30_gun_wrap": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_ranger_gio_30_gun": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_ranger_thucvat_40_gun": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_ranger_thucvat_40_gun_hit": {
+      "fps": 22,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_ranger_gio_40_gun": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "kit_ranger_thucvat_50_gun": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_ranger_gio_50_gun": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "kit_ranger_thucvat_10_crossbow": {
+      "fps": 14,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_ranger_thucvat_10_crossbow_hit": {
+      "fps": 22,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "kit_ranger_gio_10_crossbow": {
+      "fps": 14,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_ranger_gio_10_crossbow_hit": {
+      "fps": 22,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "kit_ranger_thucvat_20_crossbow": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_ranger_gio_20_crossbow": {
+      "fps": 14,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_ranger_gio_20_crossbow_hit": {
+      "fps": 22,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 5
+    },
+    "kit_ranger_thucvat_30_crossbow": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_ranger_thucvat_30_crossbow_wrap": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_ranger_gio_30_crossbow": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_ranger_thucvat_40_crossbow": {
+      "fps": 14,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_ranger_thucvat_40_crossbow_hit": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_ranger_gio_40_crossbow": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "kit_ranger_thucvat_50_crossbow": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_ranger_gio_50_crossbow": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "kit_ranger_thucvat_10_beam_cannon": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_ranger_thucvat_10_beam_cannon_hit": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_ranger_gio_10_beam_cannon": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_ranger_gio_10_beam_cannon_hit": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_ranger_thucvat_20_beam_cannon": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_ranger_gio_20_beam_cannon": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_ranger_gio_20_beam_cannon_hit": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_ranger_thucvat_30_beam_cannon": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_ranger_thucvat_30_beam_cannon_wrap": {
+      "fps": 12,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_ranger_gio_30_beam_cannon": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_ranger_thucvat_40_beam_cannon": {
+      "fps": 16,
+      "loop": true,
+      "facings": [
+        "side"
+      ],
+      "frames": 4
+    },
+    "kit_ranger_thucvat_40_beam_cannon_hit": {
+      "fps": 20,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 6
+    },
+    "kit_ranger_gio_40_beam_cannon": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    },
+    "kit_ranger_thucvat_50_beam_cannon": {
+      "fps": 14,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 8
+    },
+    "kit_ranger_gio_50_beam_cannon": {
+      "fps": 18,
+      "loop": false,
+      "facings": [
+        "side"
+      ],
+      "frames": 7
+    }
+  }
+}

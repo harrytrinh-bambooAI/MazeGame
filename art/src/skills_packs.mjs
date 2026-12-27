@@ -14,6 +14,7 @@ import { addSkillVfxLot1 } from './skill_vfx_lot1.mjs';
 import { addClassKitIconsOwn } from './class_kit_icons_own.mjs';
 import { addWeaponSkillIcons } from './weapon_skill_icons.mjs';
 import { addSkillVfxLot2 } from './skill_vfx_lot2.mjs';
+import { addSkillVfxHammerScepter } from './skill_vfx_hammer_scepter.mjs';
 
 const ICONS = 'icons_skills';
 const FX = 'fx_skills';
@@ -869,6 +870,9 @@ addSkillVfxLot1(CLIPS, GEN);
 
 // Hiệu ứng chiêu riêng lô 2 (IN-41a, K-251227-154, Heather): 22 clip mới cho 16 chiêu mượn cùng hệ, vẽ ở skill_vfx_lot2.mjs.
 addSkillVfxLot2(CLIPS, GEN);
+
+// Hiệu ứng chiêu theo vũ khí Búa + Gậy 2 tay (K-251227-169, Heather): 31 clip cho 25 chiêu <id>_hammer / <id>_scepter, vẽ ở skill_vfx_hammer_scepter.mjs.
+addSkillVfxHammerScepter(CLIPS, GEN);
 
 // ----------------------------------------------------------------------- ghi file
 cleanDir(`icons/${ICONS}`);
