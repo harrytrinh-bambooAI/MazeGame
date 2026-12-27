@@ -336,9 +336,9 @@ describe('B-K-251227-241: bản tiến độ thấp không đè bản cao hơn',
     for (const [loc, srv, want] of [
       [sv(15, 300), sv(15, 100), 'pushed'],
       [sv(15, 100), sv(15, 300), 'pulled'],
-      [sv(15, 100, ['q1']), sv(15, 100, ['q1', 'q2']), 'pulled'],
-      [sv(15, 100, ['q1', 'q2']), sv(15, 100, ['q1']), 'pushed'],
-      [sv(15, 100, ['q1']), sv(15, 100, ['q1']), 'pushed'], // bằng tiến độ: local mới hơn (900 > 500)
+      [sv(15, 100, ['story:q1']), sv(15, 100, ['story:q1', 'story:q2']), 'pulled'],
+      [sv(15, 100, ['story:q1', 'story:q2']), sv(15, 100, ['story:q1']), 'pushed'],
+      [sv(15, 100, ['story:q1']), sv(15, 100, ['story:q1']), 'pushed'], // bằng tiến độ: local mới hơn (900 > 500)
     ] as const) {
       const api = fake();
       const { b } = setup({ c1: loc });
@@ -349,6 +349,40 @@ describe('B-K-251227-241: bản tiến độ thấp không đè bản cao hơn',
       api.accounts.set('K4821', { name: 'Kem', save: srv, updatedAt: 500 });
       expect(await s.sync('c1'), JSON.stringify([loc, srv])).toBe(want);
     }
+  });
+  it('Ben Thấp-1: PUT bị 404, GET lại thấy máy khác vừa đẩy bản cao hơn → kéo về, không PUT đè', async () => {
+    const api = fake();
+    const { imported, b } = setup({ c1: sv(11) });
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, b, mem());
+    await s.ensure('c1', 'Kem');
+    clock.at = 900;
+    api.accounts.set('K4821', { name: 'Kem', save: sv(5), updatedAt: 500 });
+    const realPut = api.put.bind(api);
+    let puts = 0;
+    api.put = async (...a: Parameters<typeof realPut>) => {
+      puts++;
+      if (puts === 1) {
+        api.accounts.set('K4821', { name: 'Kem', save: sv(20), updatedAt: 600 }); // máy khác đẩy trong lúc chờ
+        throw new ApiError(404, 'not_found');
+      }
+      return realPut(...a);
+    };
+    expect(await s.sync('c1')).toBe('pulled');
+    expect(puts).toBe(1);
+    expect(imported).toEqual([JSON.stringify(sv(20))]);
+    expect(api.accounts.get('K4821')!.save).toEqual(sv(20));
+  });
+  it('Ben Thấp-2: bản đã xong nhiệm vụ (xoá cờ tạm, ít cờ hơn) vẫn hơn bản đang dở nhiều cờ', async () => {
+    const api = fake();
+    const done = sv(50, 0, ['story:q1']); // xong: 2 cờ tạm bị xoá, thêm 1 cờ xong
+    const { imported, b } = setup({ c1: done });
+    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, b, mem());
+    await s.ensure('c1', 'Kem');
+    clock.at = 900;
+    api.accounts.set('K4821', { name: 'Kem', save: sv(50, 0, ['qlast:a', 'tmp1', 'tmp2']), updatedAt: 500 });
+    expect(await s.sync('c1')).toBe('pushed');
+    expect(imported).toEqual([]);
+    expect(api.accounts.get('K4821')!.save).toEqual(done);
   });
   it('nhiều nhân vật lệch khác chiều: mỗi nhân vật so riêng (Kem kéo về, Bơ đẩy lên)', async () => {
     const api = fake();

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đồng bộ tài khoản: khi máy chủ báo lạc token mà bản trên máy chủ vừa cao hơn thì kéo về thay vì đè; so tiến độ theo số nhiệm vụ đã xong thay vì số cờ (Sven, Ben soát B-241)
 - Sửa lỗi đồng bộ: máy đang mở game không còn ghi đè bản cao cấp hơn trên máy chủ (cấp 20 bị đẩy lại về 11) — khi hai bản lệch nhau, bản có cấp/EXP/nhiệm vụ cao hơn được giữ (B-K-251227-241).
 
 ## [0.7.13] · 2026-12-28
