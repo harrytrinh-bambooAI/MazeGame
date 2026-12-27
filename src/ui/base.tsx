@@ -628,6 +628,7 @@ function ItemDetail({ app, item }: { app: App; item: Readonly<ItemRecord> }) {
           <SetBenefits app={app} sets={[tipSet(app, view, item)]} />
         </div>
       )}
+      {SET_TIER_LIVE && item.setId && !isWorn && <SetCompareLine app={app} view={view} item={item as ItemRecord} />}
       {item.level > c.level && (
         <p class="warn">
           Bạn đang cấp {c.level}. Món này được giữ trong balo để dùng sau.
@@ -928,16 +929,16 @@ interface ShopStateView {
   pins: OfferRecord[];
 }
 
-/** So sánh cửa hàng, dòng Bộ: nấc/mốc TRƯỚC → SAU khi mặc món này (mũi tên xanh tăng, đỏ giảm). */
-function ShopSetLine({ app, view, offer }: { app: App; view: NonNullable<ReturnType<typeof useChar>>; offer: OfferRecord }) {
-  const cmp = compareEquip(app.content, view.character, view.items, { ...offer, id: offer.offerId } as unknown as ItemRecord, CLASS_KIT_LIVE, SET_TIER_LIVE);
+/** So sánh (Balo + cửa hàng), dòng Bộ: nấc/mốc TRƯỚC → SAU khi mặc món này (mũi tên xanh tăng, đỏ giảm). */
+function SetCompareLine({ app, view, item }: { app: App; view: NonNullable<ReturnType<typeof useChar>>; item: ItemRecord }) {
+  const cmp = compareEquip(app.content, view.character, view.items, item, CLASS_KIT_LIVE, SET_TIER_LIVE);
   const { before, after } = cmp.setLine ?? {};
   if (!cmp.setLine) return null;
   const order = app.content.setTiers.tierOrder;
   const score = (s: SetStatus | null | undefined) => (s ? s.active.reduce((a, k) => a + 1 + order.indexOf(s.tiers?.[k] ?? order[0]!), 0) : 0);
   const d = score(after) - score(before);
   return (
-    <p class="set-cmp" data-testid="shop-set-cmp" data-delta={d > 0 ? 'up' : d < 0 ? 'down' : 'same'} aria-label={`Bộ ${cmp.setLine.name}`}>
+    <p class="set-cmp" data-testid="set-cmp" data-delta={d > 0 ? 'up' : d < 0 ? 'down' : 'same'} aria-label={`Bộ ${cmp.setLine.name}`}>
       <span aria-hidden="true">⭐</span>
       <SetChip app={app} s={before ?? null} />
       <b class={`arr ${d > 0 ? 'up' : d < 0 ? 'down' : ''}`} aria-hidden="true">{d > 0 ? '▲' : d < 0 ? '▼' : '→'}</b>
@@ -1061,7 +1062,7 @@ function ShopTab({ app }: { app: App }) {
               </div>
             </div>
             <StatsBlock app={app} item={sel} compareTo={equippedItems(c, view.items).get(sel.slot)} />
-            {SET_TIER_LIVE && sel.setId && <ShopSetLine app={app} view={view} offer={sel} />}
+            {SET_TIER_LIVE && sel.setId && <SetCompareLine app={app} view={view} item={{ ...sel, id: sel.offerId } as unknown as ItemRecord} />}
             <p class="price-line more-text">
               Giá <b class="gold">{fmt(sel.price)}</b> vàng
             </p>

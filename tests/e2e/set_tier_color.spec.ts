@@ -117,7 +117,7 @@ for (const { w, h, touch } of SIZES) {
       const line = page.locator('[data-testid="shop-offers"] .item-line', { has: page.getByTestId('item-set-mark') }).first();
       await expect(line.getByTestId('item-set-mark')).toBeVisible();
       await line.click();
-      const cmp = page.getByTestId('shop-set-cmp');
+      const cmp = page.getByTestId('set-cmp');
       await expect(cmp).toBeVisible();
       expect(await cmp.locator('.stc').count()).toBe(2);
       await expect(cmp).toHaveAttribute('data-delta', /up|down|same/);

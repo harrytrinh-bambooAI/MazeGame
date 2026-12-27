@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+- Chi tiết món bộ trong Balo hiện dòng so sánh bộ trước → sau khi mặc, dùng chung với cửa hàng (K-251227-134)
 - ⚔️ Bộ đồ có cả vũ khí và khiên của bộ (Kiếm/Búa, Súng/Cung/Nỏ/Pháo tia sáng, Gậy/Quyền trượng + Khiên; vũ khí 2 tay tính 2 món bộ), số hiệu ứng bộ mới không bao giờ thấp hơn trước khi cùng màu (mốc 2/4/6 giữ nguyên, thêm mốc 8/10/12 và thưởng màu) (Sven, K-251227-202)
 - ⭐ Bộ đồ tính theo MÀU: bộ chỉ mạnh theo màu thấp nhất trong số món tốt nhất (Xanh ◆, Tím ⬢, Hoàng kim ★, Huyền thoại 👑; mốc 2 món +2/3/4/5%), bảng bộ luôn hiện đủ 6 mốc (chưa đạt thì khoá mờ), dấu màu + biểu tượng ở thẻ đồ, búp bê, thông tin món và so sánh cửa hàng. Thêm ô Áo choàng và Nhẫn thứ 2 (bộ đủ 12 món); vũ khí 2 tay của bộ tính 2 món đúng màu của nó; bản lưu cũ vẫn nạp được, không mất đồ (Sven, K-251227-189)
 - 🏡 Ở làng không còn hiện nhầm dấu "🌀 Mê cung tự do" còn sót từ ván trước trên khung Mục tiêu.
