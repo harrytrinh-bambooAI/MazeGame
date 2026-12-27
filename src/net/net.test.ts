@@ -414,14 +414,29 @@ describe('sảnh theo bản đồ (v4)', () => {
     return ss;
   }
 
-  it('PROTOCOL_VERSION = 4; tin pick/count/wait hợp lệ, joined có party', () => {
-    expect(PROTOCOL_VERSION).toBe(4);
+  it('PROTOCOL_VERSION = 5; tin pick/count/wait hợp lệ, joined có party', () => {
+    expect(PROTOCOL_VERSION).toBe(5);
     expect(AppMsg.safeParse({ k: 'pick', r: 'forest' }).success).toBe(true);
     expect(AppMsg.safeParse({ k: 'count', r: 'forest', party: [0, 1], at: 5 }).success).toBe(true);
     expect(AppMsg.safeParse({ k: 'wait', r: 'mine' }).success).toBe(true);
     expect(AppMsg.safeParse({ k: 'start', party: [0, 1], r: 'forest' }).success).toBe(true);
     expect(ServerMsg.safeParse({ t: 'joined', v: 4, code: '123456', seat: 2, token: 't', host: 0, members: [{ seat: 0, away: false }], locked: true, party: [0, 1], max: 3 }).success).toBe(true);
     expect(ServerMsg.safeParse({ t: 'err', c: 'wait', s: 42 }).success).toBe(true);
+  });
+  it('v5: hello có/không cờ f; tin seat hợp lệ; máy v4 (parse cũ) không có f vẫn đọc được hello', () => {
+    const h = { cls: 'guardian', g: 'm', lv: 3 };
+    expect(AppMsg.safeParse({ k: 'hello', hero: h }).success).toBe(true);
+    expect(AppMsg.safeParse({ k: 'hello', hero: h, f: ['mid'] }).success).toBe(true);
+    expect(AppMsg.safeParse({ k: 'hello', hero: h, f: ['x'.repeat(9)] }).success).toBe(false);
+    expect(AppMsg.safeParse({ k: 'hello', hero: h, f: Array(9).fill('a') }).success).toBe(false);
+    const base = { stats: { hp: 10 }, weapon: 'sword', shield: false, pet: null };
+    expect(AppMsg.safeParse({ k: 'seat', i: 2, ls: 2, base }).success).toBe(true);
+    expect(AppMsg.safeParse({ k: 'seat', i: 0, ls: 2, base }).success).toBe(false); // chỗ 0 là host
+    expect(AppMsg.safeParse({ k: 'seat', i: 3, ls: 2, base }).success).toBe(false);
+    expect(AppMsg.safeParse({ k: 'seat', i: 2, ls: 2 }).success).toBe(false);
+    // máy v4 không biết 'seat' → parseAppMsg trả null (bỏ qua, không ném lỗi)
+    expect(parseAppMsg({ k: 'seat', i: 2, ls: 2, base })).not.toBeNull();
+    expect(parseAppMsg({ k: 'zzz' })).toBeNull();
   });
   it('luật nhóm đội trưởng: cùng bản đồ với host + đang nối + ≥ 2, KHÔNG cần sẵn sàng; chưa chọn thì theo host; 📡 không chặn', () => {
     let v = reduceRoom(initialRoom(), { type: 'server', msg: { t: 'created', v: 4, code: '1234', seat: 0, token: 't', max: 3 } });

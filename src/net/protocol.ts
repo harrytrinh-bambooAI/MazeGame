@@ -7,8 +7,9 @@ import { z } from 'zod';
  * 2: thêm tin `host` (chuyển quyền chủ phòng), `decline`, trường ảnh `cp`; máy vào phòng phải gửi `v` đúng bản này.
  * 3: thêm `pause` (máy ẩn trang / bị đóng băng — chủ phòng ẩn thì cả đội chờ, relay giữ chỗ tối đa ân hạn) và `p` trong `members`.
  * 4: sảnh theo bản đồ (`pick/count/wait`, `to:'all'`, `lock.party`, vào phòng đang chơi ở dạng chờ, `joined.party`), mã 4|6 số, lỗi `wait`. Relay nhận cả 3 và 4 (máy v3 không vào được phòng đang chơi).
+ * 5: vào giữa ván (tin `seat`: host báo có chỗ mới) + cờ tính năng `f` trong `hello` (K-251227-222). Relay nhận 3, 4, 5; máy v4 vẫn chơi được (bỏ qua `seat`, không có `f`).
  */
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 /** Số bản có tính năng v4 (relay so với `v` của máy để bật `to:'all'`, `lock.party`…). Chi tiết: Docs/platform/INTERNET-PLAY.md §3.2. */
 export const PROTOCOL_FEATURES = 4;
 export const MAX_MEMBERS = 3;
@@ -110,7 +111,8 @@ export type TradeSide = z.infer<typeof TradeSide>;
 
 // ----- Nội dung ván / phòng chờ (trường "d"), gửi giữa các thành viên qua relay.
 export const AppMsg = z.discriminatedUnion('k', [
-  z.object({ k: z.literal('hello'), hero: HeroProfile, sum: SeatSummary.optional() }),
+  /** `f` (v5): cờ tính năng của máy này (vd 'mid' = nhận chỗ giữa ván). Vắng = máy cũ (v4). */
+  z.object({ k: z.literal('hello'), hero: HeroProfile, sum: SeatSummary.optional(), f: z.array(z.string().min(1).max(8)).max(8).optional() }),
   z.object({ k: z.literal('ready'), on: z.boolean() }),
   z.object({ k: z.literal('start'), party: z.array(Seat).min(2).max(MAX_MEMBERS), g: StartInfo.optional(), /** v4: id vùng của ván (bé ngoài nhóm vẽ ⏳ + bản đồ của đội). */ r: z.string().min(1).max(24).optional() }),
   /** Bạn vừa nối lại giữa ván: xin host gửi lại toàn bộ trạng thái (Phase 1). */
@@ -142,6 +144,8 @@ export const AppMsg = z.discriminatedUnion('k', [
     d: z.record(z.string(), z.unknown()),
     ev: z.array(z.record(z.string(), z.unknown())).max(200).optional(),
   }),
+  /** v5: host → nhóm đang chơi: có chỗ mới giữa ván. `i` = chỗ trong ván (≥ 1), `ls` = chỗ trong phòng, `base` = chỉ số của bạn mới. Máy v4 bỏ qua. */
+  z.object({ k: z.literal('seat'), i: z.number().int().min(1).max(MAX_MEMBERS - 1), ls: Seat, base: SeatBase }),
   /** Host → mọi máy: báo ván kết thúc (về sảnh/làng). */
   z.object({ k: z.literal('end'), why: z.enum(['win', 'quit']) }),
   // ----- v4: sảnh theo bản đồ

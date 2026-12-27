@@ -439,7 +439,12 @@ describe('Unit relay · giao thức v3/v4', () => {
     expect(j).toMatchObject({ locked: true, v: 4, party: [0] });
     host.send({ t: 'm', to: 'all', d: { k: 'x' } });
     await nu.noMsg('m');
-    const future = await connect('3.3.3.5', 5);
+    const v5 = await connect('3.3.3.6', 5);
+    v5.send({ t: 'join', code: created.code });
+    expect(await v5.t('joined')).toMatchObject({ locked: true, v: 5, party: [0] }); // v5 vào dạng chờ như v4
+    v5.send({ t: 'm', to: 'all', d: { k: 'x' } });
+    await nu.t('m'); // to:'all' bật cho v5 (người nhận v4 thấy)
+    const future = await connect('3.3.3.5', 6);
     future.send({ t: 'join', code: created.code });
     expect((await future.t('err')).c).toBe('ver');
   });

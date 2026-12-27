@@ -402,13 +402,13 @@ describe('đã bắt đầu, giữ chỗ, nối lại', () => {
     expect(srv.rooms.has(code)).toBe(false);
   });
   it('bản giao thức: relay nhận bản của client (v3 cũ hoặc v4); máy bản cũ (không gửi v) nhận "bad", bản khác nhận "ver", không vào được phòng', async () => {
-    expect([PROTOCOL_VERSION, PROTOCOL_FEATURES]).toContain(CLIENT_VERSION);
+    expect([PROTOCOL_VERSION, PROTOCOL_FEATURES, 5]).toContain(CLIENT_VERSION); // relay nhận 3, 4, 5
     expect(PROTOCOL_VERSION).toBeGreaterThanOrEqual(2);
     const old = await connect();
     old.send({ t: 'create' }, true);
     expect((await old.t('err')).c).toBe('bad');
     const other = await connect();
-    other.send({ t: 'create', v: PROTOCOL_VERSION + 2 });
+    other.send({ t: 'create', v: PROTOCOL_VERSION + 3 }); // 6 = tương lai
     expect((await other.t('err')).c).toBe('ver');
     const { code } = await makeRoom(1);
     old.send({ t: 'join', code }, true);
