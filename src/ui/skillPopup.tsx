@@ -49,6 +49,10 @@ function Card({ i }: { i: PopupInfo }) {
         <p class="skp-desc" data-testid="skill-popup-desc">{i.desc}</p>
         <div class="skp-chips">
           {i.variant && <span class="skp-chip" aria-label="Sách">📖</span>}
+          {i.elem && <span class="skp-chip elem" style={{ color: i.elem.color }} data-testid="skill-popup-elem">● {i.elem.name}</span>}
+          {i.kind && <span class="skp-chip" data-testid="skill-popup-kind">{i.kind}</span>}
+          {i.lvl != null && !locked && <span class="skp-chip" data-testid="skill-popup-lvl">Cấp {i.lvl}</span>}
+          {i.tier != null && <span class="skp-chip" data-testid="skill-popup-tier">Bậc {i.tier}/3</span>}
           {locked ? (
             <span class="skp-chip lock" data-testid="skill-popup-lock">🔒 Cấp {i.lockLevel}</span>
           ) : (
@@ -59,6 +63,18 @@ function Card({ i }: { i: PopupInfo }) {
           )}
         </div>
       </div>
+      {((i.lines && i.lines.length > 0) || i.tip) && (
+        <div class="skp-more">
+          {i.lines && i.lines.length > 0 && (
+            <ul class="skp-lines" data-testid="skill-popup-lines">
+              {i.lines.map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ul>
+          )}
+          {i.tip && <p class="skp-tip" data-testid="skill-popup-tip">💡 {i.tip}</p>}
+        </div>
+      )}
     </div>
   );
 }

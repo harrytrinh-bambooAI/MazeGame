@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
-import { kitIconFrame, LOCK_COLOR, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
+import { kitIconFrame, LOCK_COLOR, popupAtk, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import { kitCombat, kitLoadout, kitLoadoutIds, kitProgressFlags, kitVault, type KitSlot } from '@/domain/character/classKit';
 import { PAGE_KEY, runeKey, runeOf, tierOf } from '@/domain/character/skillBooks';
 import { Icon, stackIconFrame } from './icons';
@@ -36,6 +36,8 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
   const combat = kitCombat(app.content, c.classId, c.level);
   const picked = pick ? vault.flatMap((l) => l.skills).find((s) => s.skill.id === pick) : undefined;
   const cfg = app.content.progression.skillBooks;
+  const atk = popupAtk(app.content, c, app.service.view(c.id)!.items);
+  const pop = (sk: Parameters<typeof skillPopupInfo>[0]) => skillPopupInfo(sk, { atk, content: app.content, tier: tierOf(c.flags, sk.id) });
   const pages = qty(PAGE_KEY);
   const runesOwned = cfg.runes.filter((r) => qty(runeKey(r.id)) > 0);
   const tierFlags = (s: Parameters<typeof kitProgressFlags>[1]) => kitProgressFlags(app.content, s, c.flags);
@@ -57,7 +59,7 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
             data-skill={s?.id ?? ''}
             aria-label={`Ô ${i + 1}: ${s ? s.name.split(' ·')[0] : 'trống'}`}
             aria-disabled={inMaze || !pick}
-            info={() => (s ? skillPopupInfo(s) : null) as PopupInfo}
+            info={() => (s ? pop(s) : null) as PopupInfo}
             onClick={() => put((i + 1) as KitSlot)}
           >
             <i class="kit-n" aria-hidden="true">{i + 1}</i>
@@ -140,7 +142,7 @@ export function KitVault({ app, c, inMaze, qty }: { app: App; c: CharacterRecord
                   aria-label={unlocked ? `${name}${slot ? `, đang ở ô ${slot}` : ''}` : `${name}, mở ở cấp ${level}`}
                   aria-pressed={pick === skill.id}
                   aria-disabled={!unlocked}
-                  info={() => (unlocked ? skillPopupInfo(skill) : { ...skillPopupInfo(skill), color: LOCK_COLOR, lockLevel: level })}
+                  info={() => (unlocked ? pop(skill) : { ...pop(skill), color: LOCK_COLOR, lockLevel: level })}
                   onClick={() => unlocked && setPick(pick === skill.id ? null : skill.id)}
                 >
                   <Icon atlas="icons_skills" frame={kitIconFrame(skill)} size={36} />
