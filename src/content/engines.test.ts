@@ -8,10 +8,10 @@ const raw = () => structuredClone(RAW_CONTENT.engines) as { lanes: Record<string
 
 describe('engines.json', () => {
   it('B-317 · tên tham số khớp LaneParams của sim: khoá cũ (jumpMul, stackCap…) bị từ chối', () => {
-    const r = raw() as { lanes: { tiers: { params: Record<string, number> }[] }[] };
+    const r = raw() as unknown as { lanes: { tiers: { params: Record<string, number> }[] }[] };
     r.lanes[1]!.tiers[0]!.params.jumpMul = 1;
     expect(EnginesSchema.safeParse(r).success).toBe(false);
-    for (const l of lanes) for (const t of l.tiers) for (const k of Object.keys(t.params)) expect(['jumps', 'growMul', 'decay', 'range', 'threshold', 'cap', 'radius', 'burstMul']).toContain(k);
+    for (const l of lanes) for (const t of l.tiers) for (const k of Object.keys(t.params)) expect(['jumps', 'growMul', 'decay', 'range', 'threshold', 'cap', 'radius', 'burstMul', 'onBlock']).toContain(k);
   });
   it('AC-091-6-1 · đúng 3 Lối, mỗi nghề cũ đúng 1, classId có trong classes, không trùng id', () => {
     expect(lanes.map((l) => l.id)).toEqual(['khien_day_len', 'set_nhay', 'dau_chong']);

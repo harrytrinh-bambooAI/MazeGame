@@ -18,6 +18,7 @@ const Params = z
     cap: z.number(),
     radius: z.number(),
     burstMul: z.number(),
+    onBlock: z.number(),
   })
   .partial()
   .strict();

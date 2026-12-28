@@ -67,7 +67,8 @@
             "cap": 2,
             "threshold": 2,
             "radius": 1.5,
-            "burstMul": 0.6
+            "burstMul": 0.6,
+            "onBlock": 1
           }
         },
         {
@@ -79,7 +80,8 @@
             "cap": 3,
             "threshold": 3,
             "radius": 1.8,
-            "burstMul": 0.9
+            "burstMul": 0.9,
+            "onBlock": 1
           }
         },
         {
@@ -91,7 +93,8 @@
             "cap": 4,
             "threshold": 4,
             "radius": 2.0,
-            "burstMul": 1.2
+            "burstMul": 1.2,
+            "onBlock": 1
           }
         },
         {
@@ -103,7 +106,8 @@
             "cap": 5,
             "threshold": 5,
             "radius": 2.4,
-            "burstMul": 1.6
+            "burstMul": 1.6,
+            "onBlock": 1
           }
         },
         {
@@ -115,7 +119,8 @@
             "cap": 6,
             "threshold": 6,
             "radius": 3.0,
-            "burstMul": 2.4
+            "burstMul": 2.4,
+            "onBlock": 1
           },
           "skill": {
             "id": "tal_khien_day_len_t4",

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Khiên Dày Lên đánh dấu onBlock trong dữ liệu để cỗ máy phân biệt với Dấu Chồng (Charlie, B-K-251229-317)
 - Nối Lối vào ván một mình: chọn Lối + tầng + ⭐ đổ vào cỗ máy, đếm đòn cỗ máy ghi ⭐ khi rời ván; đổi tên tham số dữ liệu Lối cho khớp sim; cờ TALENT_LIVE tắt thì như cũ (Charlie, B-K-251229-317)
 - Chiêu lớn Trấn Phái (tầng 4) vào kho chọn 3 ô chiêu cùng chiêu kho, không thêm nút; tẩy điểm thì chiêu rời ô; cờ TALENT_LIVE tắt thì danh sách chiêu y như 0.9.0 (Charlie, B-K-251229-314).
 - Lệnh mua tầng, chọn Lối, tẩy điểm miễn phí ở Làng và ghi ⭐ sau ván; điểm và ⭐ lưu bằng cờ nên save cũ mở được và app cũ giữ nguyên cờ, vẫn sau cờ TALENT_LIVE tắt (Charlie, B-K-251229-314).
