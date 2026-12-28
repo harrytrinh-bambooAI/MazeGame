@@ -52,6 +52,8 @@ export class LevelView {
     private tileGroup = 'tiles_forest',
     /** Giảm chuyển động: dấu "!" / manh mối đứng yên (đọc lúc dựng màn). */
     private reduceMotion: () => boolean = () => false,
+    /** US-090: nhóm tile Gốc của vùng; khung bộ map thiếu thì lấy khung Gốc cùng tên. */
+    private baseGroup = tileGroup,
   ) {
     this.decor = { tileset: tileGroup, floor: Array.from({ length: world.grid.h }, () => ' '.repeat(world.grid.w)), items: [] };
     this.buildTilemap();
@@ -63,8 +65,12 @@ export class LevelView {
     if (amp > 0) this.scene.tweens.add({ targets: img, y: y - amp, duration, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
   }
 
+  private fs(frame: string) {
+    return frameSource(this.scene, this.tileGroup, frame) ?? (this.baseGroup !== this.tileGroup ? frameSource(this.scene, this.baseGroup, frame) : null);
+  }
+
   private img(x: number, y: number, frame: string, fallbackColor = 0x888888): Phaser.GameObjects.Image {
-    const src = frameSource(this.scene, this.tileGroup, frame) ?? frameSource(this.scene, 'props_quest', frame);
+    const src = this.fs(frame) ?? frameSource(this.scene, 'props_quest', frame);
     if (src) return this.scene.add.image(x, y, src.key, src.frame).setScale(1 / RES);
     return this.scene.add.image(x, y, 'ph_dot').setTint(fallbackColor).setScale(2 / RES);
   }
@@ -76,7 +82,7 @@ export class LevelView {
     if (!s.textures.exists(key)) {
       const canvas = s.textures.createCanvas(key, TILESET_FRAMES.length * T, T)!;
       TILESET_FRAMES.forEach((name, i) => {
-        const src = frameSource(s, this.tileGroup, name);
+        const src = this.fs(name);
         if (src) canvas.drawFrame(src.key, src.frame, i * T, 0);
         else {
           const ctx = canvas.context;
@@ -136,7 +142,7 @@ export class LevelView {
       const p = c(n);
       if (n.kind === 'tower') {
         for (let i = 0; i < 9; i++) {
-          const src = frameSource(this.scene, this.tileGroup, `tower_${i}`);
+          const src = this.fs(`tower_${i}`);
           if (src) this.scene.add.image(p.x + ((i % 3) - 1) * TILE, p.y + (Math.floor(i / 3) - 1) * TILE, src.key, src.frame).setScale(1 / RES).setDepth(DEPTH.walls + 1);
         }
         this.tower = this.scene.add.graphics().setDepth(DEPTH.actors + p.y + 40);
@@ -156,14 +162,14 @@ export class LevelView {
       // Tên + nhãn đọc từ npcs.json (đổi tên trong file cấu hình, không sửa code).
       const def = this.world.content.npcs.get(n.npcId ?? '');
       const npcLabel = def ? `${npcIcon(def)} ${def.label ? `${def.name} · ${def.label}` : def.name}`.trim() : '';
-      if (n.npcId === 'pedestal' && frameSource(this.scene, this.tileGroup, 'pedestal')) {
+      if (n.npcId === 'pedestal' && this.fs('pedestal')) {
         this.img(p.x, p.y, 'pedestal').setDepth(DEPTH.actors + p.y);
         this.label(p.x, p.y - 50, npcLabel, '#C08BFF');
         continue;
       }
       // Trạm nhiệm vụ vùng: cột trạm tô màu cổng vùng cạnh NPC (khung `outpost` nếu có).
       const region = def?.region ? this.world.content.regionById.get(def.region) : undefined;
-      if (def?.service === 'region' && region && frameSource(this.scene, this.tileGroup, 'outpost')) {
+      if (def?.service === 'region' && region && this.fs('outpost')) {
         this.img(p.x + 34, p.y - 6, 'outpost', Phaser.Display.Color.HexStringToColor(region.gateColor).color)
           .setTint(Phaser.Display.Color.HexStringToColor(region.gateColor).color)
           .setDepth(DEPTH.actors + p.y - 1);
@@ -194,7 +200,7 @@ export class LevelView {
     for (const d of w.level.spawns.filter((x) => x.kind === 'deco')) {
       const p = c(d);
       const frame = String(d.data?.['deco'] ?? '');
-      if (frameSource(this.scene, this.tileGroup, frame)) this.img(p.x, p.y, frame).setDepth(DEPTH.actors + p.y);
+      if (this.fs(frame)) this.img(p.x, p.y, frame).setDepth(DEPTH.actors + p.y);
     }
     for (const s of w.level.spawns.filter((x) => x.kind === 'pillar')) {
       const p = c(s);
@@ -329,7 +335,7 @@ export class LevelView {
 
   setFrame(img: Phaser.GameObjects.Image | undefined, frame: string) {
     if (!img) return;
-    const src = frameSource(this.scene, this.tileGroup, frame) ?? frameSource(this.scene, 'props_quest', frame);
+    const src = this.fs(frame) ?? frameSource(this.scene, 'props_quest', frame);
     if (src && img.frame.name !== frame) img.setTexture(src.key, src.frame);
   }
 

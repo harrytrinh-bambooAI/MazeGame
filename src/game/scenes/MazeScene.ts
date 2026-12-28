@@ -31,6 +31,8 @@ import type { SimEvent } from '@/sim/types';
 import { STEP_MS, World, center, type WorldSnapshot } from '@/sim/world';
 import { WorldLogger } from '@/sim/worldLogger';
 import { createAnimations, queueBundle, queueHeroAtlases } from '../assets/AssetLoader';
+import { activeSkin, markSkinFailed } from '@/domain/mapSkin';
+import { tileGroupFor } from '../view/tileGroupFor';
 import { pickMazeMusic } from '../audio/musicSelect';
 import { createMechViews, type MechView } from '../view/mech';
 import { UPPER_HERO } from '../view/mech/layers';
@@ -217,7 +219,9 @@ export class MazeScene extends Phaser.Scene {
       for (const r of Object.entries(raceRecords(this.data_.levelId)).filter(([id, r]) => id !== me.id && r.ghost).sort((a, b) => a[1].ms - b[1].ms).slice(0, MAX_GHOSTS - 1))
         want.push(`${r[1].cls ?? 'guardian'}_${r[1].g ?? 'm'}`);
     queueHeroAtlases(this, want);
-    queueBundle(this, levelRegion(this.app.content, this.data_.levelId));
+    const region = levelRegion(this.app.content, this.data_.levelId);
+    const skin = tileGroupFor(this.app.content, region, me?.flags ?? {}); // US-090: chỉ nạp atlas bộ map đang dùng của vùng này
+    queueBundle(this, region, skin === `tiles_${region}` ? undefined : skin);
   }
 
   create() {
@@ -250,7 +254,13 @@ export class MazeScene extends Phaser.Scene {
     if (gate) this.showExitGuide(gate);
     this.logName = { name: resolved.name, region: level.regionId };
     if (!this.clientLink) this.startLog(resolved.name, level.regionId);
-    this.levelView = new LevelView(this, this.world, `tiles_${level.regionId}`, () => !!app.store.get().settings.reduceMotion);
+    const baseGroup = `tiles_${level.regionId}`;
+    let tileGroup = tileGroupFor(content, level.regionId, char.flags);
+    if (tileGroup !== baseGroup && !frameSource(this, tileGroup, 'floor_0')) {
+      markSkinFailed(level.regionId, activeSkin(content, level.regionId, char.flags)!.id); // atlas bộ lỗi tải → Gốc, thẻ ở Căn cứ có ⚠
+      tileGroup = baseGroup;
+    }
+    this.levelView = new LevelView(this, this.world, tileGroup, () => !!app.store.get().settings.reduceMotion, baseGroup);
     this.levelView.setCartName(char.cartName);
     this.mechViews = createMechViews(this, this.world);
     this.mineView = level.regionId === 'crystal_mine' ? new MineView(this, this.world, () => !!app.store.get().settings.reduceMotion) : null;

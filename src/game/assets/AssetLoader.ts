@@ -85,25 +85,31 @@ function dropTextures(scene: Phaser.Scene, m: AssetManifest, keys: readonly stri
   for (const c of m.clips) if (gone.has(c.atlas)) scene.anims.remove(c.key);
 }
 
-/** Xếp hàng tải các atlas của một bundle (gọi trong preload hoặc trước load.start()). Rời vùng cũ → trả texture vùng cũ (iOS hết bộ nhớ). */
-export function queueBundle(scene: Phaser.Scene, bundle: string): boolean {
+/** Xếp hàng tải các atlas của một bundle (gọi trong preload hoặc trước load.start()). Rời vùng cũ → trả texture vùng cũ (iOS hết bộ nhớ).
+ * US-090: `skinAtlas` = atlas tile của bộ map đang dùng (bundle riêng `neon_<vùng>`); nạp thêm cạnh bundle vùng (vẫn giữ Gốc để thiếu khung thì lấy khung Gốc), chỉ bộ này, bộ khác bị trả. */
+export function queueBundle(scene: Phaser.Scene, bundle: string, skinAtlas?: string): boolean {
   const m = getManifest(scene);
-  if (!m || loadedBundles.has(bundle)) return false;
+  if (!m) return false;
+  const skinBundle = skinAtlas ? Object.keys(m.bundles).find((b) => b !== 'core' && m.bundles[b]!.includes(skinAtlas)) : undefined;
+  const todo = [bundle, ...(skinBundle ? [skinBundle] : [])].filter((b) => !loadedBundles.has(b));
+  if (!todo.length) return false;
   if (bundle !== 'core') {
     for (const old of [...loadedBundles]) {
-      if (old === 'core' || old === bundle) continue;
+      if (old === 'core' || old === bundle || old === skinBundle) continue;
       dropTextures(scene, m, m.bundles[old] ?? []);
       loadedBundles.delete(old);
     }
   }
   const scale = String(RES) as '1' | '2';
-  for (const key of m.bundles[bundle] ?? []) {
-    const a = m.atlases.find((x) => x.key === key);
-    if (!a || scene.textures.exists(key)) continue;
-    if (bundle === 'core' && isHeroGroup(a.group ?? a.key)) continue;
-    scene.load.atlas(key, assetUrl(scene, a.png[scale]), assetUrl(scene, a.json[scale]));
+  for (const b of todo) {
+    for (const key of m.bundles[b] ?? []) {
+      const a = m.atlases.find((x) => x.key === key);
+      if (!a || scene.textures.exists(key)) continue;
+      if (b === 'core' && isHeroGroup(a.group ?? a.key)) continue;
+      scene.load.atlas(key, assetUrl(scene, a.png[scale]), assetUrl(scene, a.json[scale]));
+    }
+    loadedBundles.add(b);
   }
-  loadedBundles.add(bundle);
   return true;
 }
 

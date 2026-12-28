@@ -26,6 +26,8 @@ import type { ItemRecord, OfferRecord } from '@/domain/records';
 import { useCompact, useKeyboardNav, useMedia860, usePhoneLand, useStore } from './hooks';
 import { PaperDoll } from './paperDoll';
 import { PetDetail } from './petDetail';
+import { MapSkinTab } from './mapSkinTab';
+import { MAP_SKIN_LIVE } from '@/domain/mapSkin';
 import { Icon, itemIconFrame, RarityBadge, stackIconFrame } from './icons';
 import { bindSkillPopup } from './skillPopup';
 import { LOCK_COLOR, popupAtk, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
@@ -77,6 +79,7 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
         { id: 'shop', ico: 'shop', label: 'Cửa hàng' },
         { id: 'craft', ico: 'forge', label: 'Xưởng', locked: !workshop },
         { id: 'pet', ico: 'pet', label: 'Đồng hành', locked: !petOpen },
+        ...(MAP_SKIN_LIVE ? [{ id: 'mapskin' as const, ico: '🎨', label: 'Trang trí map' }] : []),
         { id: 'collection', ico: 'collection', label: compact ? 'Sưu tập' : 'Bộ sưu tập' },
       ];
   return (
@@ -100,7 +103,7 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
                 title={t.label}
                 onClick={() => app.store.set({ baseTab: t.id })}
               >
-                <span class="bt-ico" aria-hidden="true"><Icon atlas="icons_ui" frame={t.ico} size={26} /></span>
+                <span class="bt-ico" aria-hidden="true">{t.id === 'mapskin' ? t.ico : <Icon atlas="icons_ui" frame={t.ico} size={26} />}</span>
                 {t.locked && <span class="bt-lock" aria-hidden="true"><Icon atlas="icons_ui" frame="lock" size={16} /></span>}
                 <span class="bt-lbl">{t.label}</span>
               </button>
@@ -117,6 +120,7 @@ export function BaseScreen({ app, inMaze }: { app: App; inMaze: boolean }) {
         {tab === 'shop' && <ShopTab app={app} />}
         {tab === 'craft' && <CraftTab app={app} />}
         {tab === 'pet' && <PetTab app={app} />}
+        {tab === 'mapskin' && MAP_SKIN_LIVE && <MapSkinTab app={app} />}
         {tab === 'collection' && <CollectionTab app={app} />}
       </div>
     </div>

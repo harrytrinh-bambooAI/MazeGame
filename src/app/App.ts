@@ -50,7 +50,7 @@ import type { TeamCardData } from '@/party/teamCard';
 import { watchPageLifecycle } from '@/party/lifecycle';
 
 export type Screen = 'loading' | 'title' | 'playing' | 'paused' | 'victory' | 'base' | 'bag' | 'settings' | 'journeys' | 'help' | 'station';
-export type BaseTab = 'bag' | 'shop' | 'craft' | 'pet' | 'collection';
+export type BaseTab = 'bag' | 'shop' | 'craft' | 'pet' | 'mapskin' | 'collection';
 
 export interface Toast {
   id: number;
