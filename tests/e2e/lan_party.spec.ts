@@ -32,7 +32,8 @@ const PARTY_CARDS = ['partyHelp', 'partyRevive'];
 async function newPlayer(browser: Browser, name: string, size: { width: number; height: number }, touch: boolean, showCards = false): Promise<Player> {
   const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch });
   const page = await ctx.newPage();
-  const seen = showCards ? ALL_TUTORIALS : [...ALL_TUTORIALS, ...PARTY_CARDS];
+  // ALL_TUTORIALS đã gồm 2 thẻ chơi chung (K-161) → máy cần xem thẻ phải LOẠI chúng ra, không thì thẻ không bao giờ hiện.
+  const seen = showCards ? ALL_TUTORIALS.filter((id) => !PARTY_CARDS.includes(id)) : ALL_TUTORIALS;
   await page.addInitScript((ids) => {
     localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] }));
     localStorage.setItem('mca.partyGuide.seen', '1'); // hướng dẫn chơi cùng có e2e riêng (party_guide.spec.ts)
@@ -118,10 +119,10 @@ test('LAN 3 người: bắt đầu, đi, đánh, ngã + đỡ dậy, Giúp, rớ
     await expect(B.page.getByTestId('tutorial-card')).toHaveCount(0);
   });
 
-  await test.step('HUD đội: nút Giúp (điện thoại, ≥ 56 px, không chồng nút), ô bạn đồng đội; máy tính không có nút', async () => {
+  await test.step('HUD đội: nút Giúp (điện thoại, ≥ 56 px, không chồng nút), ô bạn đồng đội; máy tính cũng có nút (IN-51)', async () => {
     await auditTouch(A, 'A 667x375');
     await auditTouch(B, 'B 932x430');
-    await expect(C.page.getByTestId('touch-help')).toBeHidden(); // máy tính: lớp nút cảm ứng ẩn, dùng phím F
+    await expect(C.page.getByTestId('touch-help')).toBeVisible(); // IN-51: cụm nút hành động hiện ở MỌI máy (cả máy tính, chuột bấm được); phím F vẫn dùng
     for (const p of all) await shot(p, '3-start');
   });
 
@@ -130,7 +131,11 @@ test('LAN 3 người: bắt đầu, đi, đánh, ngã + đỡ dậy, Giúp, rớ
     await setInput(A, { mx: 1 });
     await setInput(B, { my: 1 });
     await C.page.keyboard.down('a');
-    await A.page.waitForTimeout(1500);
+    // Máy tải nặng thì giờ game chạy chậm (delta bị chặn trần) → chờ tới khi cả 3 đã đi đủ xa, không đợi cố định 1,5 s.
+    await A.page.waitForFunction((b) => {
+      const h = window.__mca!.party()!.heroes;
+      return h[0]!.x - b[0]!.x > 40 && h[1]!.y - b[1]!.y > 40 && h[2]!.x - b[2]!.x < -40;
+    }, before, { timeout: 20_000 });
     await setInput(A, null);
     await setInput(B, null);
     await C.page.keyboard.up('a');
@@ -154,8 +159,9 @@ test('LAN 3 người: bắt đầu, đi, đánh, ngã + đỡ dậy, Giúp, rớ
         if (window.__mca!.party()?.heroes[2]?.state === 'attack') (window as unknown as { __atk: number }).__atk++;
       });
     });
-    await C.page.keyboard.press('j');
+    await C.page.keyboard.down('j'); // giữ J tới khi host thấy đánh (bấm nhả tức thì có thể rơi giữa hai nhịp gửi input)
     await expect.poll(() => A.page.evaluate(() => (window as unknown as { __atk: number }).__atk), { timeout: 5000 }).toBeGreaterThan(0);
+    await C.page.keyboard.up('j');
     await C.page.waitForTimeout(400);
     await shot(C, '5-attack');
   });

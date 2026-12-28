@@ -25,7 +25,7 @@ for (const { w, h } of SIZES) {
   test.describe(`${w}x${h}`, () => {
     test.use({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
 
-    async function lobbyOf(browser: Browser, name: string, strong: boolean): Promise<P> {
+    async function lobbyOf(browser: Browser, name: string, strong: boolean, grant = ''): Promise<P> {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
       const page = await ctx.newPage();
       await skipTutorials(page);
@@ -34,6 +34,7 @@ for (const { w, h } of SIZES) {
       await page.keyboard.press('Enter');
       await waitForMaze(page);
       if (strong) await page.evaluate(`(async () => { const app = window.__mca.app; app.updateSettings({ cheats: true }); await app.runCheat('movung'); await app.runCheat('level 12'); })()`);
+      if (grant) await page.evaluate(`window.__mca.app.cmd('dev.grant', ${grant})`);
       await page.goto('/?res=1&lobby');
       await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
       await expect(async () => {
@@ -135,7 +136,7 @@ for (const { w, h } of SIZES) {
     test('T14 (SOC-9): làng chung → chạm bạn → 🔁 mở cửa sổ giao dịch trên cả hai máy', async ({ browser }) => {
       test.setTimeout(240_000);
       const relay = await startRelay();
-      const A = await lobbyOf(browser, 'Bo', true);
+      const A = await lobbyOf(browser, 'Bo', true, "{ items: [{ templateId: 'forest_helmet', level: 1, rarity: 'rare' }, { templateId: 'forest_helmet', level: 1, rarity: 'common' }] }");
       const B = await lobbyOf(browser, 'Sua', false);
       await startTeam(A, [B]);
       await A.page.evaluate(`(() => { const m = window.__mca.maze(); m.finished = true; m.partyEnded = true; m.hostLink?.end('win'); return window.__mca.app.completeLevel(); })()`);
@@ -168,6 +169,14 @@ for (const { w, h } of SIZES) {
       await expect(B.page.getByTestId('req-accept')).toBeVisible({ timeout: 15_000 });
       await B.page.getByTestId('req-accept').tap();
       for (const p of [A, B]) await expect(p.page.getByTestId('trade')).toHaveAttribute('data-step', 'window', { timeout: 15_000 });
+      // B-269: ở làng chung bộ chọn đồ phải liệt kê đồ trong túi (không rỗng) và chọn được món thật đặt vào cửa sổ.
+      await A.page.getByTestId('trade-my-slot-0').tap();
+      await expect(A.page.getByTestId('trade-picker')).toBeVisible();
+      await expect(A.page.getByTestId('pick-item-0')).toBeVisible(); // đồ đang mặc (tự mặc món tốt nhất) vẫn hiện trong danh sách, xám, không chọn được
+      await A.page.locator('[data-testid^="pick-item-"]:not([aria-disabled="true"])').first().tap({ timeout: 5000 }); // món không mặc trong túi (mũ thường) chọn được
+      await expect(A.page.getByTestId('trade-picker')).toHaveCount(0);
+      await expect(A.page.getByTestId('trade-my-slot-0')).toHaveAttribute('aria-label', /^Bỏ /);
+      await expect(B.page.getByTestId('trade-your-slot-0')).toHaveAttribute('aria-label', /cấp/, { timeout: 15_000 });
       await A.page.screenshot({ path: `test-results-partyvillage/t14-trade-A-${w}x${h}.png` });
       await noScroll(A.page);
       for (const p of [A, B]) await p.ctx.close();

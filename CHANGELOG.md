@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa 2 ca kiểm chơi chung bị đỏ oan (không đổi game): thẻ hướng dẫn Giúp/Đỡ dậy cho máy chưa xem, nút Giúp hiện cả trên máy tính, chờ theo điều kiện khi máy tải nặng; thêm ca kiểm chọn món thật trong túi ở làng chung (Hank, B-K-251228-269).
 - Điện thoại ngang thấp (812×375, 640×360, 800×360, 904×360): 12 ô trang bị trong Balo không còn đè nhau (xếp 2 cột mỗi bên), Cài đặt 812×375 hết cuộn dọc; bài kiểm Cửa hàng dùng món bộ nhiều dòng cố định thay vì món ngẫu nhiên (Sven, B-K-251228-266).
 - Cửa hàng: khung chi tiết món trên điện thoại ngang (667×375, 844×390) không còn cuộn dọc, bảng so đồ gọn một dòng ⚡ + "Mặc được" (Sven, B-K-251228-263).
 - Sửa 17 lỗi UI iPhone ngang đợt 2: bảng chỉ số đồ thẳng cột + icon so sánh, dòng tổng búp bê không bị cắt, Tạm dừng hàng nút đều, Cài đặt hết nhãn trùng, màn thắng tiêu đề gọn, đồng xu thưởng thành icon vàng, thẻ vùng Hành trình không lấy lượt dở vùng khác, Cẩm nang tên thẻ 2 dòng, Sưu tập ẩn thanh trống (Sven, K-251228-245).
