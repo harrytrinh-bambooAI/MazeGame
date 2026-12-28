@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nút bình trên màn chơi chọn được loại bình: rê chuột lên nút (máy tính) hoặc giữ nút (cảm ứng) để chọn Bình hồi phục hay Bình năng lượng; nút hiện hình và số lượng loại đang chọn, bấm là dùng đúng loại đó, nhớ theo từng nhân vật, hồi chiêu bình giữ nguyên (Hank, K-251228-276).
 
 ## [0.8.1] · 2026-12-28
 - Ca kiểm chơi chung 3 người hết lúc đỏ lúc xanh (không đổi game, chỉ sửa kiểm thử, Justin B-K-251228-271): chờ bé ngã tự dậy trước khi hạ quái (bé ngã không được ghi công là đúng luật), khoá đòn quái từ đầu, thử lại phím Giúp theo bình chưa bị trừ thay vì máu (máu tự hồi), thử lại phím đánh khi máy tải nặng nuốt phím.

@@ -46,6 +46,7 @@ import { QuestPropsView } from '../view/QuestProps';
 import { GearView } from '../view/GearView';
 import { CastleView } from '../view/CastleView';
 import { haptic } from '@/app/haptics';
+import { getPotionPick } from '@/app/potionPick';
 import { FogView } from '../view/FogView';
 import { FxView } from '../view/FxView';
 import { CombatFeel } from '../view/CombatFeel';
@@ -1444,7 +1445,7 @@ export class MazeScene extends Phaser.Scene {
     return icon;
   }
 
-  /** Số bình máu còn trong túi của mình. */
+  /** Số bình máu còn trong túi của mình (nút Giúp luôn dùng bình máu). */
   potionCount(): number {
     const id = this.app.store.get().charId;
     return id ? (this.app.service.view(id)?.stacks.get('use:hp_potion')?.qty ?? 0) : 0;
@@ -1487,25 +1488,37 @@ export class MazeScene extends Phaser.Scene {
 
   private async drinkPotionNow() {
     const h = this.world.hero;
-    if (h.hp >= h.maxHp) {
-      this.app.toast('Máu đang đầy.', 'info');
+    const kind = getPotionPick(this.app.store.get().charId); // K-276: loại bé chọn trên nút bình
+    const mana = kind === 'mana_potion';
+    if (mana ? h.mana >= h.maxMana : h.hp >= h.maxHp) {
+      this.app.toast(mana ? 'Năng lượng đang đầy.' : 'Máu đang đầy.', 'info');
       return;
     }
     if (this.potionCdFrac() > 0) {
       this.app.toast(`Bình máu hồi chiêu ${Math.ceil((this.potionCdFrac() * this.app.content.combat.liveRules.potionCdMs) / 1000)} giây.`, 'info');
       return;
     }
-    const r = await this.app.cmd<{ effect: { type: string; amount: number }; left: number }>('inventory.useConsumable', { consumableId: 'hp_potion' });
+    const r = await this.app.cmd<{ effect: { type: string; amount: number }; left: number }>('inventory.useConsumable', { consumableId: kind });
     if (!r) return;
     if (this.clientLink) {
       // Client chơi chung: máu là của host — báo host hồi (máy này đã trừ bình); số hồi/tim bay tới bằng sự kiện heroHeal.
-      this.clientLink.potion();
+      this.clientLink.potion(mana);
       this.sfx.heal();
-      this.app.toast(`Bình hồi phục: còn ${r.left}.`, 'info');
+      this.app.toast(`${mana ? 'Bình năng lượng' : 'Bình hồi phục'}: còn ${r.left}.`, 'info');
       return;
     }
     this.potionReadyAt = this.world.time + this.app.content.combat.liveRules.potionCdMs;
     this.potionReadyPlay = this.playMs + this.app.content.combat.liveRules.potionCdMs;
+    if (mana) {
+      const gain = Math.round(h.maxMana * r.effect.amount);
+      h.mana = Math.min(h.maxMana, h.mana + gain);
+      this.fx.number(h.pos.x, h.pos.y, `+${gain}`, '#4FC3FF', true);
+      this.fx.burst(h.pos.x, h.pos.y, 0x4fc3ff, 12);
+      this.sfx.heal();
+      this.app.logs.log.event('potion', { mana: gain, mp: h.mana, left: r.left }, this.world.time);
+      this.app.toast(`Bình năng lượng: còn ${r.left}.`, 'info');
+      return;
+    }
     const heal = Math.round(h.maxHp * r.effect.amount);
     h.hp = Math.min(h.maxHp, h.hp + heal);
     this.fx.number(h.pos.x, h.pos.y, `+${heal}`, '#3FE07F', true);

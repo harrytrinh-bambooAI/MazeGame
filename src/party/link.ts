@@ -185,7 +185,7 @@ export class HostLink implements LinkCommon {
     } else if (d.k === 'helpUse') {
       r.help = d.t === undefined ? {} : { target: d.t };
     } else if (d.k === 'potion') {
-      this.drink(r.seat);
+      this.drink(r.seat, d.m === 1);
     } else if (d.k === 'need') {
       this.sendFull(r.lobbySeat);
     }
@@ -239,10 +239,16 @@ export class HostLink implements LinkCommon {
   }
 
   /** Chỗ `seat` vừa uống bình của mình (máy đó đã trừ bình): hồi `potionPct` máu tối đa nếu còn đứng. Bình là đồ của người chơi, sim không có túi nên host áp thẳng. */
-  drink(seat: number) {
+  drink(seat: number, mana = false) {
     const w = this.world;
     const h = w?.heroes[seat];
     if (!w || !h || h.state === 'down' || h.removed) return;
+    if (mana) {
+      // K-276: bình năng lượng — hồi % mana tối đa theo consumables.json.
+      const pct = (w.content.consumables.get('mana_potion')?.effect as { amount?: number } | undefined)?.amount ?? 0.4;
+      h.mana = Math.min(h.maxMana, h.mana + Math.round(h.maxMana * pct));
+      return;
+    }
     const heal = Math.min(h.maxHp - h.hp, Math.max(1, Math.round(h.maxHp * (this.sums[seat]?.potionPct ?? 0.35))));
     if (heal <= 0) return;
     h.hp += heal;
@@ -742,8 +748,8 @@ export class ClientLink implements LinkCommon {
   }
 
   /** Đã uống bình của mình: báo host hồi máu (client đã tự trừ bình). */
-  potion() {
-    this.session.sendApp({ k: 'potion' }, this.info.party[this.hostSeatIndex()] ?? 0);
+  potion(mana = false) {
+    this.session.sendApp(mana ? { k: 'potion', m: 1 } : { k: 'potion' }, this.info.party[this.hostSeatIndex()] ?? 0);
   }
 
   /** Nút Giúp: host kiểm; kết quả tới bằng sự kiện helpOk/helpNo. */

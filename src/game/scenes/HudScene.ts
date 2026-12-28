@@ -25,6 +25,7 @@ import { SET_TIER_LIVE } from '@/domain/items/equipment';
 import { clusterActive, controlMode, onTouchDetected, padActive } from '@/app/touch';
 import { actLabel, hintText } from '@/domain/input/controlHint';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
+import { getPotionPick, setPotionPick } from '@/app/potionPick';
 import { frameSource } from '../assets/AssetLoader';
 import { TouchControls, type Rect, type SlotView } from '../input/TouchControls';
 import { HUD_SHORTCUTS } from '../input/actions';
@@ -755,6 +756,11 @@ export class HudScene extends Phaser.Scene {
         onPause: () => input.onPause?.(),
         onBag: () => input.onBag?.(),
         onPotion: () => input.onPotion?.(),
+        onPotionPick: (k) => {
+          const cid = this.app.store.get().charId;
+          if (cid) setPotionPick(cid, k);
+          this.potionAt = 0;
+        },
         onHint: () => this.cycleHint(),
         onMap: () => this.toggleMap(true),
         onMapClose: () => this.toggleMap(false),
@@ -1337,7 +1343,7 @@ export class HudScene extends Phaser.Scene {
       this.potionAt = this.time.now;
       const id = this.app.store.get().charId;
       const stacks = id ? this.app.service.view(id)?.stacks : undefined;
-      this.touchUi?.setPotionCount(id ? (stacks?.get('use:hp_potion')?.qty ?? 0) : -1);
+      this.touchUi?.setPotions(getPotionPick(id), id ? (stacks?.get('use:hp_potion')?.qty ?? 0) : -1, id ? (stacks?.get('use:mana_potion')?.qty ?? 0) : -1);
       this.touchUi?.setLanternLit(w.lanternActive(h));
       const ch = id ? this.app.service.view(id) : undefined;
       this.touchUi?.setSkillSwap(!!ch && this.maze.isVillage && kitFormIds(this.app.content, ch.character.classId, ch.character.level, ch.character.flags, kitWeaponOf(this.app.content, ch.character, ch.items)).length > 0);

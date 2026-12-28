@@ -11,6 +11,7 @@ import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { TOUCH_PATHS } from './actions';
 import { actLabel, type ControlMode } from '@/domain/input/controlHint';
 import type { InputMap } from './InputMap';
+import type { PotionKind } from '@/app/potionPick';
 import { HOLD_MS, hideSkillPopup, hideSkillPopupSoon, showSkillPopup, type PopupInfo } from '@/app/skillPopupApi';
 
 export interface SlotView {
@@ -47,6 +48,8 @@ interface Callbacks {
   onPause: () => void;
   onBag: () => void;
   onPotion: () => void;
+  /** K-276: bé chọn loại bình cho nút bình (rê chuột / giữ nút mở bảng chọn). */
+  onPotionPick?: (kind: PotionKind) => void;
   onHint: () => void;
   onMap: () => void;
   onMapClose: () => void;
@@ -84,6 +87,12 @@ export class TouchControls {
   private kb = new Map<string, HTMLElement>();
   private potionEl: HTMLElement;
   private potionBadge: HTMLElement;
+  private potionPick: HTMLElement;
+  private potionPickBtns = new Map<PotionKind, { el: HTMLElement; badge: HTMLElement }>();
+  private potionHeld = false;
+  private potionCloseT = 0;
+  private potionHoldT = 0;
+  private onOutside: (e: PointerEvent) => void = () => {};
   /** Nút Giúp: chỉ có khi chơi cùng bạn (ẩn khi chơi một mình). */
   private helpEl: HTMLElement;
   private lanternEl: HTMLElement;
@@ -174,7 +183,8 @@ export class TouchControls {
     this.potionBadge.hidden = true;
     this.potionEl.append(this.potionBadge);
     // HOTFIX-0421: uống bình chỉ khi NHẤC ngón ngay trên nút (không uống lúc chạm xuống) + nghỉ 0,6 s giữa hai lần.
-    this.tap(this.potionEl, () => this.cb.onPotion(), 14, 600);
+    this.tap(this.potionEl, () => (this.potionHeld ? (this.potionHeld = false) : this.cb.onPotion()), 14, 600);
+    this.potionPick = this.buildPotionPick();
     this.helpEl = this.button('tb tb-util tb-help', TOUCH_PATHS.help, '🤝', undefined, { atlas: 'icons_ui', frame: 'help', size: 30 });
     this.helpEl.hidden = true;
     this.hold(this.helpEl, () => this.cb.onHelp?.(), () => {}, 14);
@@ -732,6 +742,102 @@ export class TouchControls {
     this.helpEl.classList.toggle('cooling', deg > 0);
   }
 
+  /** K-276: bảng chọn loại bình (2 nút ≥ 52 px, icon + số). Mở: rê chuột lên nút bình / giữ nút bình; đóng: chọn xong, chạm ra ngoài, hoặc chuột rời. */
+  private buildPotionPick() {
+    const box = this.add('div', 'tb-potion-pick');
+    box.dataset['testid'] = 'touch-potion-pick';
+    box.hidden = true;
+    for (const [kind, frame, label] of [['hp_potion', 'potion_hp', 'Bình hồi phục'], ['mana_potion', 'potion_mana', 'Bình năng lượng']] as const) {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.tabIndex = -1;
+      el.className = 'tb-pp';
+      el.dataset['testid'] = `touch-potion-pick-${kind === 'hp_potion' ? 'hp' : 'mana'}`;
+      el.setAttribute('aria-label', label);
+      el.append(domIcon('icons_core', frame, 30));
+      const badge = document.createElement('b');
+      badge.className = 'tb-badge';
+      el.append(badge);
+      el.addEventListener('click', () => {
+        this.cb.onPotionPick?.(kind);
+        this.closePotionPick();
+      });
+      box.append(el);
+      this.potionPickBtns.set(kind, { el, badge });
+    }
+    // Máy tính: rê chuột lên nút bình (hoặc lên bảng) thì mở; rời thì đóng sau một nhịp.
+    const enter = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(this.potionCloseT);
+      this.openPotionPick();
+    };
+    const leave = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(this.potionCloseT);
+      this.potionCloseT = window.setTimeout(() => this.closePotionPick(), 350);
+    };
+    for (const el of [this.potionEl, box]) {
+      el.addEventListener('pointerenter', enter);
+      el.addEventListener('pointerleave', leave);
+    }
+    // Cảm ứng: giữ nút bình ≥ HOLD_MS thì mở (nhấc ngón không uống); chạm ra ngoài thì đóng.
+    this.potionEl.addEventListener('pointerdown', (e) => {
+      this.potionHeld = false;
+      if (e.pointerType === 'mouse') return;
+      clearTimeout(this.potionHoldT);
+      this.potionHoldT = window.setTimeout(() => {
+        this.potionHeld = true;
+        this.openPotionPick();
+      }, HOLD_MS);
+    });
+    const stopHold = () => clearTimeout(this.potionHoldT);
+    this.potionEl.addEventListener('pointerup', stopHold);
+    this.potionEl.addEventListener('pointercancel', stopHold);
+    this.onOutside = (e) => {
+      const t = e.target as Node | null;
+      if (!box.hidden && t && !box.contains(t) && !this.potionEl.contains(t)) this.closePotionPick();
+    };
+    window.addEventListener('pointerdown', this.onOutside);
+    return box;
+  }
+
+  private openPotionPick() {
+    if (!this.potionPick.hidden) return;
+    const r = this.potionEl.getBoundingClientRect();
+    const rr = this.root.getBoundingClientRect();
+    const side = this.opts.lefty ? -1 : 1;
+    const w = this.potionPickBtns.size * TB_MIN + 8;
+    // Bảng nằm ngang, ngay bên trong (phía cần ảo) nút bình, cùng hàng, kẹp trong màn.
+    let x = side > 0 ? r.left - rr.left - w - 6 : r.right - rr.left + 6;
+    x = Math.max(this.sa.l, Math.min(rr.width - this.sa.r - w, x));
+    this.potionPick.style.left = `${Math.round(x)}px`;
+    this.potionPick.style.top = `${Math.round(r.top - rr.top + (r.height - TB_MIN) / 2 - 4)}px`;
+    this.potionPick.hidden = false;
+  }
+
+  private closePotionPick() {
+    this.potionPick.hidden = true;
+  }
+
+  /** K-276: loại bình đang chọn (icon nút) + số lượng từng loại (−1 = không rõ). Nút mờ khi loại đang chọn hết, bảng chọn vẫn bấm được. */
+  setPotions(kind: PotionKind, hp: number, mana: number) {
+    const n = kind === 'hp_potion' ? hp : mana;
+    const key = this.potionEl.querySelector('.tb-key');
+    if (key && key.getAttribute('data-kind') !== kind) {
+      key.setAttribute('data-kind', kind);
+      key.replaceChildren(domIcon('icons_core', kind === 'hp_potion' ? 'potion_hp' : 'potion_mana', 30));
+      this.potionEl.setAttribute('aria-label', kind === 'hp_potion' ? 'Máu' : 'Năng lượng');
+      this.potionEl.dataset['potionKind'] = kind;
+    }
+    this.potionPickBtns.forEach((b, k) => {
+      const c = k === 'hp_potion' ? hp : mana;
+      b.badge.textContent = c < 0 ? '' : c > 99 ? '99+' : String(c);
+      b.el.classList.toggle('on', k === kind);
+      b.el.classList.toggle('dim', c === 0);
+    });
+    this.setPotionCount(n);
+  }
+
   /** Vòng hồi chiêu bình máu (0..1 phần còn lại), cùng kiểu vòng nút Giúp. */
   setPotionCd(cd: number) {
     const deg = Math.round(Math.max(0, Math.min(1, cd)) * 360);
@@ -778,6 +884,7 @@ export class TouchControls {
   destroy() {
     this.setActive(false);
     window.removeEventListener('resize', this.onResize);
+    window.removeEventListener('pointerdown', this.onOutside);
     window.visualViewport?.removeEventListener('resize', this.onResize);
     this.offSafeArea();
     document.documentElement.style.removeProperty('--tc-free-l');
