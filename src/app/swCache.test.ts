@@ -1,4 +1,5 @@
 // UPD-R2/R3: logic cache của tools/sw.template.js, chạy với CacheStorage giả (e2e offline không ổn định nên kiểm ở đây).
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
@@ -57,6 +58,8 @@ function boot(version: string, store: Map<string, FakeCache>, fetchImpl: (r: Req
   return { run };
 }
 
+const HASH = createHash('sha1').update('atlas').digest('hex').slice(0, 8);
+
 describe('sw.template cache', () => {
   it('R3: kích hoạt bản mới giữ atlas/giọng đã tải, xoá phần còn lại của cache cũ', async () => {
     const store = new Map<string, FakeCache>();
@@ -83,7 +86,7 @@ describe('sw.template cache', () => {
     await old.put('http://x/audio/voice/v.mp3', { ok: true }); // giọng: tên đã băm → giữ
     store.set('mca-old', old);
     let fetched = 0;
-    const sw = boot('new', store, async () => (fetched++, { ok: true, clone() { return this; } } as never), { 'assets/atlases/icons_items.png': 'bbbbbbbb', 'assets/atlases/fx_skills.png': '22222222' });
+    const sw = boot('new', store, async () => (fetched++, { ok: true, clone() { return this; }, arrayBuffer: async () => new TextEncoder().encode('atlas').buffer } as never), { 'assets/atlases/icons_items.png': HASH, 'assets/atlases/fx_skills.png': '22222222' });
     await sw.run('install', {});
     await sw.run('activate', {});
     const urls = [...store.get('mca-new-r4')!.m.keys()];
@@ -93,9 +96,17 @@ describe('sw.template cache', () => {
     // trang xin atlas không mã băm → không được trả bản cũ, phải ra mạng và lưu dưới URL có mã
     await sw.run('fetch', { request: { url: 'http://x/assets/atlases/icons_items.png', method: 'GET', mode: 'cors' } });
     expect(fetched).toBe(1);
-    expect([...store.get('mca-new-r4')!.m.keys()]).toContain('http://x/assets/atlases/icons_items.png?h=bbbbbbbb');
+    expect([...store.get('mca-new-r4')!.m.keys()]).toContain(`http://x/assets/atlases/icons_items.png?h=${HASH}`);
     await sw.run('fetch', { request: { url: 'http://x/assets/atlases/icons_items.png', method: 'GET', mode: 'cors' } });
     expect(fetched).toBe(1); // lần 2: trúng cache
+  });
+
+  it('B-293: tải về lệch mã băm thì trả cho trang nhưng không lưu cache', async () => {
+    const store = new Map<string, FakeCache>();
+    const sw = boot('cur', store, async () => ({ ok: true, clone() { return this; }, arrayBuffer: async () => new TextEncoder().encode('khac').buffer } as never), { 'assets/atlases/icons_items.png': HASH });
+    const res = (await sw.run('fetch', { request: { url: 'http://x/assets/atlases/icons_items.png', method: 'GET', mode: 'cors' } })) as { ok: boolean };
+    expect(res.ok).toBe(true);
+    expect([...(store.get('mca-cur-r4')?.m.keys() ?? [])].filter((u) => u.includes('icons_items'))).toEqual([]);
   });
 
   it('R2: trượt cache của mình thì lấy từ cache mca-* khác, không ra mạng', async () => {

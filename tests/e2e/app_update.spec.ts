@@ -216,3 +216,69 @@ test('UPD-02 · bản chờ: sảnh chơi cùng không có 🔄; Cài đặt t�
   await ctx.close();
   stop();
 });
+
+// B-293 (Ben soát): tự áp dụng bản mới KHÔNG được chạy khi đang chơi chung (sảnh, app.party, lobbySess) và KHÔNG được ẩn 🔄 ở nơi không tự tải lại.
+type AppHook = { __mca: { app: { party?: unknown; lobbySess?: unknown; store: { set(p: object): void }; openJourneys(): void } } };
+async function titleWithSw(browser: import('@playwright/test').Browser, extra: { reducedMotion?: 'reduce' } = {}) {
+  await serve('a');
+  const ctx = await browser.newContext({ baseURL: ORIGIN, viewport: { width: 667, height: 375 }, hasTouch: true, ...extra });
+  await ctx.addInitScript((ids) => {
+    localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] }));
+    localStorage.setItem('mca.partyGuide.seen', '1');
+  }, ALL_TUTORIALS);
+  const page = await ctx.newPage();
+  await page.goto('/?res=1&dev');
+  await page.getByTestId('register-name').fill('Bao');
+  await page.getByTestId('start').tap();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 30_000 }).toBe(true);
+  await expect(page.locator('canvas').first()).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(2000);
+  await page.goto('/?res=1&dev'); // màn tiêu đề, đã có SW điều khiển
+  await expect(page.getByTestId('open-lobby')).toBeVisible({ timeout: 30_000 });
+  return { ctx, page };
+}
+const releaseB = async (page: Page) => {
+  await serve('b');
+  await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()));
+};
+
+test('UPD-03 · sảnh chơi chung đang mở: không có 🔄, không tự tải lại', async ({ browser }) => {
+  test.setTimeout(150_000);
+  const { ctx, page } = await titleWithSw(browser);
+  await page.getByTestId('open-lobby').tap();
+  await expect(page.getByTestId('net-pick-internet')).toBeVisible({ timeout: 20_000 });
+  await releaseB(page);
+  await page.waitForTimeout(8000);
+  expect(await buildOf(page)).toBe('A');
+  await expect(page.getByTestId('update-chip')).toHaveCount(0);
+  await ctx.close();
+  stop();
+});
+
+for (const flag of ['party', 'lobbySess'] as const) {
+  test(`UPD-03 · đang giữ ${flag} (chơi chung): sang màn base/tiêu đề không tự tải lại`, async ({ browser }) => {
+    test.setTimeout(150_000);
+    const { ctx, page } = await titleWithSw(browser);
+    await page.evaluate((f) => { const sess = new Proxy({ room: { members: [] }, onApp: () => () => undefined, sendApp: () => false }, { get: (t, k) => (k in t ? (t as Record<string | symbol, unknown>)[k] : () => () => undefined) }); (window as unknown as AppHook).__mca.app[f] = f === 'party' ? { session: sess } : sess; (window as unknown as AppHook).__mca.app.store.set({ screen: 'base' }); }, flag);
+    await releaseB(page);
+    await page.waitForTimeout(8000);
+    expect(await buildOf(page), `${flag} còn giữ → không tải lại`).toBe('A');
+    await ctx.close();
+    stop();
+  });
+}
+
+test('UPD-03 · Hành trình (không tự tải lại): 🔄 ≥ 44 px và không đập khi giảm chuyển động', async ({ browser }) => {
+  test.setTimeout(150_000);
+  const { ctx, page } = await titleWithSw(browser, { reducedMotion: 'reduce' });
+  await page.evaluate(() => (window as unknown as AppHook).__mca.app.openJourneys());
+  await releaseB(page);
+  await expect(page.getByTestId('update-chip')).toBeVisible({ timeout: 30_000 });
+  const b = (await page.getByTestId('update-chip').boundingBox())!;
+  expect(b.width).toBeGreaterThanOrEqual(44);
+  expect(b.height).toBeGreaterThanOrEqual(44);
+  expect(await page.getByTestId('update-chip').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+  expect(await buildOf(page)).toBe('A');
+  await ctx.close();
+  stop();
+});

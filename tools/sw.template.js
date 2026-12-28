@@ -11,6 +11,17 @@ const SHELL = __SHELL__;
 const HASHES = __HASHES__;
 // -r4: đổi tên cache để máy còn tệp cũ không mã băm (atlas, manifest, config, icon…) bỏ chúng khi kích hoạt bản này.
 const CACHE = `mca-${VERSION}-r4`;
+// Chỉ lưu khi nội dung đúng mã băm trong khoá (?h=): bản tải về lệch mã (máy chủ/CDN trả tệp cũ) vẫn trả cho trang nhưng không vào cache.
+const putIfHashOk = async (cache, key, res) => {
+  const want = new URL(key).searchParams.get('h');
+  if (want) {
+    const buf = await res.clone().arrayBuffer();
+    const sum = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1', buf)), (b) => b.toString(16).padStart(2, '0')).join('');
+    if (sum.slice(0, 8) !== want) return false;
+  }
+  await cache.put(key, res.clone());
+  return true;
+};
 const SCOPE_PATH = new URL(self.registration.scope).pathname;
 // URL dùng làm khoá cache cho tệp có mã băm; tệp khác → null.
 const keyOf = (u) => {
@@ -74,7 +85,8 @@ const networkFirst = async (req) => {
   const cache = await caches.open(CACHE);
   try {
     const res = await fetch(req);
-    if (res.ok) await cache.put(keyOf(req) ?? req, res.clone());
+    const k = keyOf(req);
+    if (res.ok) await (k ? putIfHashOk(cache, k, res) : cache.put(req, res.clone()));
     return res;
   } catch (err) {
     // Tệp có mã băm: chỉ nhận đúng bản (URL kèm mã), không mượn bản cũ của cache khác.
@@ -93,7 +105,7 @@ const cacheFirst = async (req) => {
     const hit = (await cache.match(key)) ?? (await caches.match(key));
     if (hit) return hit;
     const res = await fetch(req);
-    if (res.ok) await cache.put(key, res.clone());
+    if (res.ok) await putIfHashOk(cache, key, res);
     return res;
   }
   const hit = (await cache.match(req, { ignoreSearch: true, ignoreVary: true })) ?? (await anyCache(req));
@@ -132,8 +144,7 @@ self.addEventListener('message', (e) => {
         try {
           if (!(await cache.match(key, { ignoreVary: true }))) {
             const res = await fetch(u);
-            if (res.ok) await cache.put(key, res);
-            else failed++;
+            if (!res.ok || !(await putIfHashOk(cache, key, res))) failed++;
           }
         } catch {
           failed++;

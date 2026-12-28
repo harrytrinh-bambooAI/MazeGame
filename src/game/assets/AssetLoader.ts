@@ -56,13 +56,19 @@ function verifyAtlases(scene: Phaser.Scene) {
     retried.add(a.key);
     console.warn(`[asset-manifest] ${a.key}: ${scene.textures.get(a.key).getFrameNames().length} frame ≠ ${a.frames[scale]} theo sổ ${reg.version} → xoá cache và tải lại`);
   }
-  dropTextures(scene, m, bad.map((a) => a.key));
   void (async () => {
+    const base = new URL('.', location.href).pathname; // đường dẫn cache so theo gốc phát hành, không theo gốc máy chủ
     const paths = new Set(bad.flatMap((a) => [a.png[scale]!.path, a.json[scale]!.path]));
-    for (const k of await caches.keys()) {
-      const c = await caches.open(k);
-      for (const r of await c.keys()) if (paths.has(new URL(r.url).pathname.replace(/^\//, ''))) await c.delete(r);
+    try {
+      if ('caches' in self)
+        for (const k of await caches.keys()) {
+          const c = await caches.open(k);
+          for (const r of await c.keys()) if (paths.has(new URL(r.url).pathname.slice(base.length))) await c.delete(r);
+        }
+    } catch {
+      /* xoá cache lỗi: vẫn tải lại bằng đường dẫn có retry */
     }
+    dropTextures(scene, m, bad.map((a) => a.key)); // bỏ texture sau khi cache đã xoá xong (lỗi cũng đi tiếp)
     for (const a of bad) scene.load.atlas(a.key, assetUrl(scene, m.atlases.find((x) => x.key === a.key)!.png[scale], true), assetUrl(scene, m.atlases.find((x) => x.key === a.key)!.json[scale], true));
     scene.load.once('complete', () => createAnimations(scene));
     scene.load.start();

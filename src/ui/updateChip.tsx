@@ -13,10 +13,10 @@ export function UpdateChip({ app }: { app: App }) {
   const screen = useStore(app.store, (s) => s.screen);
   const splash = useStore(app.store, (s) => s.splash);
   const rm = useStore(app.store, (s) => s.settings.reduceMotion);
-  const inParty = useStore(partyOpenStore, (s) => s.open);
+  const inParty = useStore(partyOpenStore, (s) => s.open) || !!app.party || !!app['lobbySess']; // cùng điều kiện với ReloadButton / UpdateRow
   // B-293: có bản chờ mà đang ở màn tiêu đề / căn cứ (không giữa ván, không chơi chung) → tự áp dụng sau khi lưu, khỏi bấm 🔄.
   useEffect(() => {
-    if (status !== 'available' || splash || inParty || (screen !== 'title' && screen !== 'base')) return;
+    if (status !== 'available' || splash || inParty || !navigator.onLine || (screen !== 'title' && screen !== 'base')) return;
     void reloadNow(async () => {
       app.bus.emit('saveNow', undefined);
       await app.flushPlaytime();
