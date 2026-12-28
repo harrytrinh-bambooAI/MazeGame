@@ -1,0 +1,25 @@
+/* Thẻ Thử Luyện trong Nhật ký nhiệm vụ (US-091-10, SPEC-091 mục 5). */
+/* Nhật ký nhiệm vụ: thẻ Thử Luyện (mới, theo khung danh sách nhiệm vụ có sẵn) */
+.tq { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px }
+.qj-list { display: flex; flex-direction: column; gap: 6px; min-height: 0 }
+.qj-item { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 8px 4px 4px; border-radius: 14px; border: 2px solid var(--line); background: #1c2045 }
+.qj-item.on { border-color: var(--cyan) }
+.qj-item.done { opacity: 0.6 }
+.qj-ic { position: relative; width: 44px; height: 44px; flex: none; border-radius: 12px; background: #14122b; display: grid; place-items: center; font-size: 24px; border: 2px solid var(--el) }
+.qj-ic img { position: absolute; right: -8px; bottom: -8px; width: 26px; height: 26px; background: #14122b; border-radius: 8px }
+.qj-item .tx { min-width: 0; flex: 1; display: flex; flex-direction: column }
+.qj-item .tx b { font-size: 14px; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.qj-item .tx small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.qj-tag { font-weight: 800; font-size: 13px; white-space: nowrap }
+.qj-card { border-radius: 14px; border: 2px solid var(--el); background: #1c2045; padding: 8px; display: flex; flex-direction: column; gap: 6px; min-height: 0 }
+.qj-card .hd { display: flex; align-items: center; gap: 8px }
+.qj-card .hd .qj-ic { width: 52px; height: 52px; font-size: 28px }
+.qj-card h3 { margin: 0; font: 800 17px/1.1 var(--font-title) }
+.qj-card .steps { display: flex; flex-direction: column; gap: 3px; font-size: 13px }
+.qj-card .steps div { display: flex; gap: 6px; align-items: center; min-height: 22px }
+.qj-card .rw { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 10px; background: #14122b; font-weight: 800; font-size: 14px }
+.qj-card .rw img { width: 32px; height: 32px }
+.qj-card .ft { display: flex; gap: 8px; margin-top: auto }
+.tp-unlock { position: fixed; left: 50%; bottom: calc(14px + var(--sa-b)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 16px; background: #1c2045; border: 3px solid var(--el); box-shadow: 0 0 20px color-mix(in srgb, var(--el) 60%, transparent); font-weight: 800; white-space: nowrap }
+.tp-unlock img { width: 44px; height: 44px }
+

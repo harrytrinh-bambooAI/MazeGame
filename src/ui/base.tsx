@@ -8,6 +8,8 @@ import type { CharacterRecord } from '@/domain/records';
 import type { ItemStatId, RarityId, SlotId } from '@/content';
 import { powerOfStats } from '@/domain/character/power';
 import { CLASS_KIT_LIVE, kitCombat } from '@/domain/character/classKit';
+import { talentLive } from '@/domain/character/talents';
+import { BookWithTalent } from './talentTab';
 import { KEEP_REASON_TEXT, protection } from '@/domain/autosell/autosell';
 import type { CraftResult } from '@/domain/commands/craftCommands';
 import { recipesFor, recipeStatus, WORKSHOP_FLAG, type RecipeStatus } from '@/domain/craft/craft';
@@ -820,7 +822,13 @@ function SkillBooksPanel({ app, inMaze }: { app: App; inMaze: boolean }) {
   if (CLASS_KIT_LIVE)
     return (
       <div class="skill-books" data-testid="skill-books">
-        <KitVault app={app} c={c} inMaze={inMaze} qty={qty} />
+        {talentLive(app.content) ? (
+          <BookWithTalent app={app} c={c} inMaze={inMaze}>
+            <KitVault app={app} c={c} inMaze={inMaze} qty={qty} />
+          </BookWithTalent>
+        ) : (
+          <KitVault app={app} c={c} inMaze={inMaze} qty={qty} />
+        )}
       </div>
     );
   return (

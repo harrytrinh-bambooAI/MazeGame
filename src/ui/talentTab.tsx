@@ -1,0 +1,215 @@
+// Tab "Trấn Phái ⭐" trong Balo → Sách (US-091-12, SPEC-091 v1.00 mục 5): hàng tab, ô điểm 8 kim cương, thẻ Lối, cây ngang T0–T4,
+// dòng chi tiết, hộp tẩy điểm, thông báo từ chối. Luật ở domain/character/talents (B-314/317); lệnh talent.buy / talent.respec.
+import type { ComponentChildren } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import type { App } from '@/app/App';
+import { talentBuyCheck } from '@/domain/character/talents';
+import type { CharacterRecord } from '@/domain/records';
+import { talentModel, type LoiView, type TierView } from './talentModel';
+import './talentTab.css';
+
+export const loiIcon = (key: string, k: string) => `icons/talent/${key}_${k}.svg`;
+export const elClass = (el: string) => `el-${el}`;
+
+export function Stars({ n }: { n: number }) {
+  return (
+    <span class="tp-stars" role="img" aria-label={`Thuần thục ${n} trên 5 sao`}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <i key={i} class={i < n ? 'on' : ''}>★</i>
+      ))}
+    </span>
+  );
+}
+
+type RejectReason = 'prev' | 'points' | 'locked' | 'place';
+const REJECT: Record<RejectReason, string> = { prev: '⬅ Mở tầng trước đã', points: '◆ Hết điểm', locked: '🔒', place: '🏘 Mở ở Làng' };
+
+function Points({ v }: { v: LoiView }) {
+  const done = v.free === 0;
+  return (
+    <div class="tp-pts" role="img" aria-label={`Điểm Trấn Phái: đã dùng ${v.spent} trên 8${done ? ', đã trọn Lối' : `, còn ${v.free} điểm mở được`}`} data-testid="talent-points">
+      <span class="tp-pips">
+        {Array.from({ length: v.spent }, (_, i) => <i key={`s${i}`} class="tp-pip spent" />)}
+        {Array.from({ length: v.free }, (_, i) => <i key={`f${i}`} class="tp-pip free" />)}
+        {v.later > 0 && <span class="sep" />}
+        {Array.from({ length: v.later }, (_, i) => <i key={`l${i}`} class="tp-pip later" />)}
+      </span>
+      {done ? <span class="tp-done">✔</span> : <span class="tp-num" aria-hidden="true">◆{v.free}</span>}
+    </div>
+  );
+}
+
+function Badge({ t }: { t: TierView }) {
+  if (t.state === 'owned') return <span class="bd ok">✔</span>;
+  if (t.state === 'lock') return <span class="bd">🔒{t.lockLevel}</span>;
+  if (t.state === 'quest') return <span class="bd q">📜</span>;
+  if (t.state === 'prev') return <span class="bd">⬅</span>;
+  return null;
+}
+
+const nodeLabel = (t: TierView) =>
+  `${t.name} · tầng ${t.idx} · ${t.state === 'owned' ? 'đã mở' : t.state === 'lock' ? `cần cấp ${t.lockLevel}` : t.state === 'quest' ? `cần ${t.trial}` : t.state === 'prev' ? 'cần tầng trước' : 'mở được'}`;
+
+function detailText(v: LoiView, t: TierView): string {
+  if (t.state === 'owned') return t.idx === 0 ? '🗡 Gắn vào đòn thường' : t.bigSkill ? '✨ Chiêu lớn · 📖 gắn ô K L ␣' : '⚙ Cỗ máy mạnh thêm';
+  if (t.state === 'can') return t.idx === 4 && v.stars >= 4 ? '⭐4 → mở sớm ở cấp 35' : t.bigSkill ? '✨ Chiêu lớn' : '⚙ Cỗ máy mạnh thêm';
+  if (t.state === 'lock') return t.idx === 4 ? '⭐4 → mở sớm ở cấp 35' : `📜 Rồi làm ${t.trial}`;
+  if (t.state === 'quest') return '📒 Xem ở Nhật ký nhiệm vụ';
+  return '⬅ Mở tầng trước đã';
+}
+
+/** Ở Làng (Căn cứ ngoài ván, hoặc Balo mở trong ván Làng) mới mua tầng / tẩy điểm (DQ-8). */
+const inVillageNow = (app: App, inMaze: boolean) => !inMaze || app.store.get().inVillage;
+
+function ResetDialog({ v, onOk, onCancel }: { v: LoiView; onOk: () => void; onCancel: () => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      onCancel();
+    };
+    window.addEventListener('keydown', k, true);
+    return () => window.removeEventListener('keydown', k, true);
+  }, [onCancel]);
+  return (
+    <div class={`tp-veil ${elClass(v.el)}`} onPointerDown={(e) => e.target === e.currentTarget && onCancel()}>
+      <div class="tp-dlg" role="dialog" aria-label="Tẩy điểm Trấn Phái" data-testid="talent-reset-confirm">
+        <div class="row">
+          <span class="big" aria-hidden="true">↺</span>
+          <img src={loiIcon(v.key, 'loi')} alt="" />
+          <span class="tp-pips" aria-hidden="true">
+            {Array.from({ length: Math.min(3, v.spent) }, (_, i) => <i key={i} class="tp-pip spent" />)}
+            <span class="arrow">→</span>
+            {Array.from({ length: Math.min(3, v.spent) }, (_, i) => <i key={i} class="tp-pip free" />)}
+          </span>
+        </div>
+        <h3>Tẩy điểm?</h3>
+        <div class="keep">
+          <span>🪙 Miễn phí</span>
+          <span>⭐ Giữ nguyên</span>
+          <span>🎒 Giữ đồ</span>
+        </div>
+        <div class="btns">
+          <button class="tp-btn buy" data-nav data-testid="talent-reset-ok" aria-label="Tẩy điểm" onClick={onOk}>↺ Tẩy</button>
+          <button class="tp-btn" data-nav data-testid="talent-reset-cancel" aria-label="Thôi" onClick={onCancel}>✖ Thôi</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TalentBody({ app, c, v, inMaze }: { app: App; c: CharacterRecord; v: LoiView; inMaze: boolean }) {
+  const [picked, setPicked] = useState<number | null>(null);
+  const [toast, setToast] = useState<{ n: number; text: string; icon: string } | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  const village = inVillageNow(app, inMaze);
+  const sel = picked ?? (v.tiers.find((t) => t.state !== 'owned')?.idx ?? 4);
+  const t = v.tiers[sel]!;
+  useEffect(() => {
+    if (!toast) return;
+    const h = setTimeout(() => setToast(null), 2000);
+    return () => clearTimeout(h);
+  }, [toast]);
+  const say = (text: string, idx: number) => setToast({ n: Date.now(), text, icon: loiIcon(v.key, `t${idx}`) });
+  const buy = () => {
+    if (!village) return say(REJECT.place, t.idx);
+    if (t.state === 'prev') return say(REJECT.prev, t.idx);
+    if (t.noPoints) return say(REJECT.points, t.idx);
+    const r = talentBuyCheck(app.content, c.classId, t.nodeId, c.level, c.flags);
+    if (!r.ok) return say(REJECT.locked, t.idx);
+    void app.cmd('talent.buy', { nodeId: t.nodeId });
+  };
+  const wire = Math.max(0, v.tiers.filter((x) => x.state === 'owned').length - 1) / 4;
+  const dim = t.state === 'prev' || !village;
+  return (
+    <>
+      <div class="tp-loi" data-testid="talent-loi">
+        <div class="tp-loi-ic">
+          <img src={loiIcon(v.key, 'loi')} alt="" />
+          <Stars n={v.stars} />
+        </div>
+        <div class="tp-loi-tx">
+          <b>{v.name}</b>
+          <small>{v.desc}</small>
+        </div>
+      </div>
+      <div class="tp-tree" data-testid="talent-tree">
+        <div class="tp-wire">
+          <i style={{ width: `${wire * 100}%` }} />
+        </div>
+        {v.tiers.map((x) => (
+          <div class="tp-cell" key={x.idx}>
+            <button type="button" class={`tp-node ${x.state}${x.idx === sel ? ' sel' : ''}`} data-nav data-testid={`talent-node-t${x.idx}`} aria-label={nodeLabel(x)} aria-pressed={x.idx === sel} onClick={() => setPicked(x.idx)}>
+              <img src={loiIcon(v.key, `t${x.idx}`)} alt="" />
+              <Badge t={x} />
+              {x.bigSkill && <span class="big">✨</span>}
+            </button>
+            <span class={`tp-cost${x.price ? '' : ' zero'}`} aria-hidden="true">
+              {Array.from({ length: x.price || 1 }, (_, i) => <i key={i} />)}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div class="tp-detail" data-testid="talent-detail">
+        <img src={loiIcon(v.key, `t${sel}`)} alt="" />
+        <div class="tx">
+          <b>{t.name}</b>
+          <small>{detailText(v, t)}</small>
+        </div>
+        {t.state === 'owned' && <span class="tp-state ok">✔</span>}
+        {t.state === 'lock' && <span class="tp-state">🔒 Cấp {t.lockLevel}</span>}
+        {t.state === 'quest' && <span class="tp-state q">📜 {t.trial}</span>}
+        {(t.state === 'can' || t.state === 'prev') && (
+          <button type="button" class={`tp-btn buy${dim ? ' dim' : ''}`} data-nav data-testid="talent-buy" aria-label={t.state === 'prev' ? `Mở ${t.name}: cần tầng trước` : `Mở ${t.name}, tốn ${t.price} điểm`} onClick={buy}>
+            ◆{t.price} Mở
+          </button>
+        )}
+        {village && (
+          <button type="button" class="tp-btn reset" data-nav data-testid="talent-reset" aria-disabled={v.spent === 0} aria-label="Tẩy điểm, miễn phí" onClick={() => v.spent > 0 && setConfirm(true)}>
+            ↺ Tẩy
+          </button>
+        )}
+      </div>
+      {toast && (
+        <div class="tp-toast" role="status" data-testid="talent-reject" key={toast.n} onPointerDown={() => setToast(null)}>
+          <span aria-hidden="true">✖</span>
+          <img src={toast.icon} alt="" />
+          {toast.text}
+        </div>
+      )}
+      {confirm && (
+        <ResetDialog
+          v={v}
+          onCancel={() => setConfirm(false)}
+          onOk={() => {
+            setConfirm(false);
+            void app.cmd('talent.respec', { levelId: 'village' });
+            setPicked(null);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+/** Hàng tab Sách [📖 Kho chiêu] [icon Lối ⭐] + nội dung. Cờ TALENT_LIVE tắt: gọi chỗ này không bao giờ xảy ra (Sách y như 0.9.0). */
+export function BookWithTalent({ app, c, inMaze, children }: { app: App; c: CharacterRecord; inMaze: boolean; children: ComponentChildren }) {
+  const [sub, setSub] = useState<'kit' | 'talent'>('kit');
+  const v = talentModel(app.content, c);
+  if (!v) return <>{children}</>; // dữ liệu Lối hỏng / nghề không có Lối → ẩn tab (DQ-7)
+  const on = sub === 'talent';
+  return (
+    <div class={`tp-book ${elClass(v.el)}`}>
+      <div class="tp-head">
+        <div class="tp-sub" role="tablist" aria-label="Sách">
+          <button type="button" role="tab" aria-selected={!on} aria-label="Kho chiêu" data-nav data-testid="book-sub-kit" onClick={() => setSub('kit')}>📖</button>
+          <button type="button" role="tab" aria-selected={on} aria-label="Trấn Phái ⭐" data-nav data-testid="book-sub-talent" onClick={() => setSub('talent')}>
+            <img src={loiIcon(v.key, 'loi')} alt="" />⭐
+          </button>
+        </div>
+        {on && <Points v={v} />}
+      </div>
+      {on ? <TalentBody app={app} c={c} v={v} inMaze={inMaze} /> : children}
+    </div>
+  );
+}

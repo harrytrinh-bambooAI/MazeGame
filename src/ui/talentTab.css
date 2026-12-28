@@ -1,0 +1,96 @@
+/* Tab Trấn Phái (US-091-12, SPEC-091 v1.00): chép từ mockup.html, token theo styles.css. Nút ≥ 44 px, không cuộn dọc. */
+.el-kim { --el: #2de2ff; --el-main: #dde6f5; --el-dark: #5b6478 }
+.el-set { --el: #b266ff; --el-main: #d9b8ff; --el-dark: #6a2bd9 }
+.el-tv  { --el: #9bff3c; --el-main: #e6ffb0; --el-dark: #2f8f4e }
+:root { --tp-node: 48px; --tp-gap: 6px }
+@media (min-width: 900px) { :root { --tp-node: 56px; --tp-gap: 8px } }
+.tp-book { display: flex; flex-direction: column; gap: var(--tp-gap); min-height: 0 }
+/* ---------- Tab Trấn Phái (mới) ---------- */
+.tp-head { display: flex; align-items: center; gap: 6px; flex: none; height: 48px }
+.tp-sub { display: flex; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; flex: none }
+.tp-sub button { min-width: 52px; height: 44px; border: 0; background: #1c2045; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 2px; padding: 0 8px }
+.tp-sub button[aria-selected=true] { background: #233a5c; color: var(--cyan); box-shadow: inset 0 0 0 2px var(--cyan) }
+.tp-sub img { width: 26px; height: 26px }
+.tp-pts { margin-left: auto; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 10px; border-radius: 999px; background: #1c2045; border: 2px solid var(--line) }
+.tp-pip { width: 13px; height: 13px; transform: rotate(45deg); border-radius: 2px; flex: none }
+.tp-pip.spent { background: var(--el); box-shadow: 0 0 6px var(--el) }
+.tp-pip.free { border: 2px solid var(--el-main); background: transparent }
+.tp-pip.later { background: #2b2f52; border: 2px solid #3a3f6a; position: relative }
+.tp-pips { display: flex; gap: 5px; align-items: center }
+.tp-pips .sep { width: 2px; height: 16px; background: #3a3f6a; margin: 0 2px }
+.tp-num { font: 800 16px/1 var(--font-title); color: var(--el-main); min-width: 28px; text-align: right }
+.tp-done { font-weight: 800; color: #6dff9a; font-size: 15px }
+
+.tp-loi { display: flex; align-items: center; gap: 8px; flex: none; min-height: 50px; padding: 3px 8px 3px 3px; border-radius: 14px; background: linear-gradient(90deg, color-mix(in srgb, var(--el) 22%, #1c2045), #1c2045 70%); border: 2px solid color-mix(in srgb, var(--el) 55%, var(--line)) }
+.tp-loi-ic { position: relative; width: 46px; height: 46px; flex: none }
+.tp-loi-ic img { width: 46px; height: 46px; display: block }
+.tp-stars { position: absolute; left: -2px; right: -2px; bottom: -5px; display: flex; justify-content: center; gap: 0; font-size: 10px; line-height: 1; background: #14122bdd; border-radius: 6px; padding: 1px 1px }
+.tp-stars i { font-style: normal; color: #4a4f7a }
+.tp-stars i.on { color: var(--gold); text-shadow: 0 0 4px #ffd23f99 }
+.tp-loi-tx { min-width: 0; display: flex; flex-direction: column }
+.tp-loi-tx b { font: 800 16px/1.1 var(--font-title) }
+.tp-loi-tx small { font-size: 12px; line-height: 15px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+
+.tp-tree { flex: none; position: relative; display: grid; grid-template-columns: repeat(5, var(--tp-node)); justify-content: space-between; padding: 2px 4px 0 }
+.tp-wire { position: absolute; left: calc(4px + var(--tp-node) / 2); right: calc(4px + var(--tp-node) / 2); top: calc(2px + var(--tp-node) / 2); height: 4px; background: #3a3f6a; border-radius: 2px }
+.tp-wire i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--el); box-shadow: 0 0 6px var(--el); border-radius: 2px }
+.tp-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px }
+.tp-node { position: relative; width: var(--tp-node); height: var(--tp-node); border-radius: 14px; border: 3px solid var(--line); background: #1c2045; display: grid; place-items: center; padding: 0; cursor: pointer }
+.tp-node img { width: calc(var(--tp-node) - 12px); height: calc(var(--tp-node) - 12px) }
+.tp-node.owned { border-color: var(--el); background: color-mix(in srgb, var(--el) 22%, #1c2045); box-shadow: 0 0 10px color-mix(in srgb, var(--el) 60%, transparent) }
+.tp-node.can { border-color: var(--el-main); border-style: dashed; background: #1c2045 }
+.tp-node.lock img, .tp-node.quest img, .tp-node.prev img { filter: grayscale(0.85) brightness(0.6) }
+.tp-node.sel { outline: 3px solid var(--cyan); outline-offset: 2px }
+.tp-node .bd { position: absolute; right: -6px; top: -7px; min-width: 22px; height: 22px; border-radius: 11px; padding: 0 4px; display: grid; place-items: center; font: 800 11px/1 var(--font); background: #14122b; border: 2px solid var(--line); white-space: nowrap }
+.tp-node .bd.ok { color: #14122b; background: #6dff9a; border-color: #14122b }
+.tp-node .bd.q { border-color: var(--eyebrow) }
+.tp-node .big { position: absolute; left: -5px; bottom: -6px; font-size: 13px; line-height: 1; background: #14122b; border-radius: 8px; padding: 1px 2px }
+.tp-cost { display: flex; gap: 3px; height: 9px; align-items: center }
+.tp-cost i { width: 7px; height: 7px; transform: rotate(45deg); background: var(--el-main); border-radius: 1px; opacity: 0.85 }
+.tp-cost.zero i { background: transparent; border: 1.5px solid #5d6390 }
+
+.tp-detail { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 2px 4px 2px 6px; border-radius: 14px; background: #1c2045; border: 2px solid var(--line) }
+.tp-detail img { width: 32px; height: 32px; flex: none }
+.tp-detail .tx { min-width: 0; flex: 1; display: flex; flex-direction: column }
+.tp-detail .tx b { font-size: 14px; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.tp-detail .tx small { font-size: 12px; line-height: 15px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.tp-btn { min-width: 44px; min-height: 44px; border-radius: 12px; border: 2px solid var(--line); background: #1c2045; font-weight: 800; padding: 0 10px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex: none; cursor: pointer }
+.tp-btn.buy { background: linear-gradient(180deg, #ff9a3c, var(--orange)); border-color: #ffb36b; color: #14122b }
+.tp-btn.dim { opacity: 0.5 }
+.tp-btn.reset { border-color: var(--eyebrow); color: var(--eyebrow) }
+.tp-btn[aria-disabled=true] { opacity: 0.45; cursor: default }
+.tp-state { font-weight: 800; font-size: 14px; white-space: nowrap; padding: 0 4px; flex: none }
+.tp-state.ok { color: #6dff9a }
+.tp-state.q { color: var(--eyebrow) }
+
+/* Hộp xác nhận + thông báo */
+.tp-veil { position: fixed; z-index: 60; inset: 0; background: #0b0a1acc; display: grid; place-items: center; padding: calc(8px + var(--sa-t)) calc(8px + var(--sa-r)) calc(8px + var(--sa-b)) calc(8px + var(--sa-l)) }
+.tp-dlg { width: min(360px, 100%); border-radius: 18px; background: var(--card); border: 2px solid var(--eyebrow); padding: 12px; display: flex; flex-direction: column; gap: 10px; align-items: center; box-shadow: 0 8px 30px #000a }
+.tp-dlg .row { display: flex; align-items: center; gap: 10px }
+.tp-dlg .big { font-size: 34px }
+.tp-dlg img { width: 48px; height: 48px }
+.tp-dlg h3 { margin: 0; font: 800 20px/1.1 var(--font-title) }
+.tp-dlg .keep { display: flex; gap: 12px; font-size: 13px; color: var(--muted) }
+.tp-dlg .keep span { display: inline-flex; gap: 4px; align-items: center }
+.tp-dlg .btns { display: flex; gap: 12px }
+.tp-dlg .btns .tp-btn { min-width: 110px; justify-content: center; min-height: 48px; font-size: 16px }
+.tp-toast { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: calc(14px + var(--sa-b)); display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 14px; background: #3a1420; border: 2px solid #ff6b6b; font-weight: 800; box-shadow: 0 6px 20px #000a; white-space: nowrap }
+.tp-toast img { width: 28px; height: 28px }
+
+.tp-dlg .arrow { font-size: 22px; margin: 0 4px }
+@media (prefers-reduced-motion: reduce) { .tp-node, .tp-btn { transition: none } }
+
+/* Khổ thấp (667×375 và Balo đã có hàng nhóm + hàng tab): nén khoảng cách để cây + dòng chi tiết vừa khung, không cuộn dọc. */
+.tp-head { min-width: 0 }
+.tp-pts { min-width: 0; flex: 1 1 auto; justify-content: flex-end; overflow: hidden; gap: 4px; padding: 0 8px }
+.tp-pips { gap: 3px }
+.tp-detail .tx small { white-space: normal; line-height: 13px; max-height: 26px }
+.tp-detail .tx b { white-space: nowrap }
+.tp-btn { padding: 0 8px }
+@media (max-height: 400px) {
+  .tp-book { gap: 3px }
+  .tp-head { height: 44px }
+  .tp-loi { min-height: 44px }
+  .tp-loi-ic, .tp-loi-ic img { width: 40px; height: 40px }
+  .tp-detail { min-height: 46px }
+}
