@@ -47,6 +47,8 @@ import { EndingOverlay } from './ending';
 import { ParentCorner } from './parentCorner';
 import { RestNudge } from './restNudge';
 import { QuestBoard } from './questBoard';
+import { TierUnlocked } from './tierUnlocked';
+import './talentTab.css';
 import { CharPanel } from './charPanel';
 import { PartyPing } from './partyPing';
 import { InfoCardHost } from './infoCard';
@@ -79,6 +81,7 @@ export function Root({ app }: { app: App }) {
       <RaceLayer app={app} />
       <RestNudge app={app} />
       <QuestBoard />
+      <TierUnlocked app={app} />
       <CharPanel app={app} />
       <PartyPing app={app} />
       <InfoCardHost app={app} />

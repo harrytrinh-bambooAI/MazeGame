@@ -8,6 +8,7 @@ import { kitFormIds, kitNextLevel, kitWeaponOf } from '@/domain/character/classK
 import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
+import { talentLaneOf, talentQuestsFor, talentTreeOf } from '@/domain/character/talents';
 import { attackPopupInfo, kitIconFrame, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
@@ -588,7 +589,38 @@ export class HudScene extends Phaser.Scene {
         }
       : undefined;
     this.maze.setMapPause(true);
-    questBoard.open({ stories: [...stories.values()], fallback: this.objFullText, map, onClose: () => this.maze.setMapPause(false) });
+    questBoard.open({ stories: [...stories.values()], trials: this.trialRows(), fallback: this.objFullText, map, onClose: () => this.maze.setMapPause(false) });
+  }
+
+  /** Thử Luyện của bé (cờ TALENT_LIVE tắt / chưa đủ cấp → rỗng): đọc `talentQuestsFor`, dòng + thẻ ở Nhật ký (US-091-10). */
+  private trialRows() {
+    const c = this.app.character;
+    if (!c) return [];
+    const content = this.app.content;
+    const tree = talentTreeOf(content, c.classId);
+    const lane = content.engines.lanes.find((l) => l.id === talentLaneOf(content, c.classId, c.flags));
+    const el = lane ? ({ kim: 'kim', set: 'set', thucvat: 'tv' } as const)[lane.element as 'kim' | 'set' | 'thucvat'] : undefined;
+    const ICON = ['', '👹', '🧩', '👤', '👑'];
+    return talentQuestsFor(content, c.classId, c.level, c.flags).flatMap(({ quest, status }) => {
+      const node = tree?.branches.flatMap((b) => b.nodes).find((n) => n.gate.story === quest.id);
+      if (!node || !lane || !el) return [];
+      return [
+        {
+          id: `trial-${c.classId}-${quest.minLevel}`,
+          name: quest.title.split(' · ')[0]!,
+          classLabel: content.classes.get(c.classId)?.name ?? '',
+          icon: ICON[node.tier] ?? '📜',
+          steps: quest.steps,
+          done: status === 'done',
+          available: status === 'available',
+          laneId: lane.id,
+          tier: node.tier,
+          tierName: lane.tiers[node.tier]!.name,
+          el,
+          onGo: () => void this.app.startStory(c.id, quest.id),
+        },
+      ];
+    });
   }
 
   /** IN-32: chạm khung nhân vật → bảng nhân vật; ván tạm dừng khi bảng mở, đóng thì tiếp tục + áp chiêu vừa đổi. */

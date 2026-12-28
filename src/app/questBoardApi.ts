@@ -28,8 +28,28 @@ export interface QuestBoardMap {
   doors: { id: string; label: string }[];
   onGo: (id: string) => void;
 }
+/** Thử Luyện (US-091-10): một dòng trong Nhật ký + thẻ chi tiết; dữ liệu từ `talentQuestsFor` (B-314). */
+export interface QuestBoardTrial {
+  /** `trial-<classId>-<cấp>` (data-testid). */
+  id: string;
+  name: string;
+  classLabel: string;
+  /** Emoji loại Thử (👹 🧩 👤 👑) — icon nhiệm vụ gần nghĩa nhất, DQ-5. */
+  icon: string;
+  steps: string[];
+  done: boolean;
+  /** Bấm "▶ Đi" được (đủ cấp, đủ tiền đề). */
+  available: boolean;
+  /** Tầng sẽ mở: icon `public/icons/talent/<laneId>_t<tier>.svg`, tên tầng, màu hệ. */
+  laneId: string;
+  tier: number;
+  tierName: string;
+  el: 'kim' | 'set' | 'tv';
+  onGo: () => void;
+}
 export interface QuestBoardData {
   stories: QuestBoardStory[];
+  trials?: QuestBoardTrial[];
   map?: QuestBoardMap;
   /** Gọi khi bảng đóng (HUD tiếp tục ván). */
   onClose?: () => void;

@@ -1,9 +1,11 @@
 // Bảng nhiệm vụ chính theo cốt truyện (IN-22): tên nhiệm vụ + tiến độ (vd 2/5) + từng bước cần làm. Có [X], nút ≥ 44 px.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { questBoard, type QuestBoardMap } from '@/app/questBoardApi';
+import { questBoard, type QuestBoardMap, type QuestBoardTrial } from '@/app/questBoardApi';
 import { CloseX } from './closeX';
 import { useKeyboardNav } from './hooks';
 import './questBoard.css';
+import './talentTab.css';
+import './talentQuest.css';
 
 /** IN-40: bản đồ màn hiện tại (vẽ lại từ điểm ảnh bản đồ nhỏ) + chấm bé + lối thoát; cửa sang bản đồ khác = nút chọn rồi bấm Đi. */
 function MapPane({ m }: { m: QuestBoardMap }) {
@@ -52,8 +54,45 @@ function MapPane({ m }: { m: QuestBoardMap }) {
   );
 }
 
+const trialIcon = (t: QuestBoardTrial, k = `t${t.tier}`) => `icons/talent/${t.laneId}_${k}.svg`;
+
+/** Thẻ Thử Luyện (SPEC-091 mục 5): tên, "👤 Một mình · nghề", bước, dòng thưởng "🔓 [icon tầng] tên", nút ▶ Đi / ✔ Xong. */
+function TrialCard({ t }: { t: QuestBoardTrial }) {
+  return (
+    <div class={`qj-card el-${t.el}`} data-testid="trial-card">
+      <div class="hd">
+        <span class="qj-ic" aria-hidden="true">{t.icon}<img src={trialIcon(t)} alt="" /></span>
+        <div>
+          <h3>{t.name}</h3>
+          <small class="qj-sub">👤 Một mình · {t.classLabel}</small>
+        </div>
+      </div>
+      <div class="steps">
+        {t.steps.map((x, i) => (
+          <div key={i}>{t.done ? '✔' : '▶'} {x}</div>
+        ))}
+      </div>
+      <div class="rw">
+        <span aria-hidden="true">🔓</span>
+        <img src={trialIcon(t)} alt="" />
+        <span>{t.tierName}</span>
+      </div>
+      <div class="ft">
+        {t.done ? (
+          <span class="tp-state ok" data-testid="trial-done">✔ Xong</span>
+        ) : (
+          <button class="tp-btn buy" data-nav data-testid="trial-go" aria-label={`Đi làm ${t.name}`} disabled={!t.available} onClick={() => { questBoard.close(); t.onGo(); }}>▶ Đi</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Panel({ onClose }: { onClose: () => void }) {
   const d = questBoard.get()!;
+  const trials = d.trials ?? [];
+  const [sel, setSel] = useState<string | null>(null);
+  const picked = trials.find((t) => t.id === sel);
   const ref = useKeyboardNav(onClose);
   return (
     <div class="overlay dim center" ref={ref} data-testid="quest-board" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -80,8 +119,15 @@ function Panel({ onClose }: { onClose: () => void }) {
             </div>
           );
         })}
+        {trials.map((t) => (
+          <button key={t.id} type="button" class={`qj-item el-${t.el}${sel === t.id ? ' on' : ''}${t.done ? ' done' : ''}`} data-nav data-testid={t.id} aria-pressed={sel === t.id} onClick={() => setSel(sel === t.id ? null : t.id)}>
+            <span class="qj-ic" aria-hidden="true">{t.icon}<img src={trialIcon(t)} alt="" /></span>
+            <span class="tx"><b>{t.name}</b><small>⭐ Trấn Phái · 🔓 {t.tierName}</small></span>
+            <span class="qj-tag" style={{ color: t.done ? '#6dff9a' : 'var(--eyebrow, #ffc857)' }}>{t.done ? '✔' : '▶'}</span>
+          </button>
+        ))}
         </div>
-        {d.map && <MapPane m={d.map} />}
+        {picked ? <TrialCard t={picked} /> : d.map && <MapPane m={d.map} />}
         </div>
       </div>
     </div>
