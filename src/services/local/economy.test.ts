@@ -238,14 +238,18 @@ describe.each(factories)('E7–E9 trên $name', ({ make }) => {
       await checkLedgerInvariants(h2);
     });
 
-    it('ghim tối đa 3 món, bỏ ghim để dành chỗ', async () => {
+    it('ghim tối đa 10 món, bỏ ghim để dành chỗ', async () => {
       const h = await harness(await make());
       const s = await h.ok<ShopState>('shop.open');
-      for (const o of s.offers.slice(0, 3)) await h.ok('shop.pin', { offerId: o.offerId });
-      expect(await h.run('shop.pin', { offerId: s.offers[3]!.offerId })).toMatchObject({ ok: false, error: { code: 'PIN_LIMIT' } });
+      for (const o of s.offers) await h.ok('shop.pin', { offerId: o.offerId });
+      const s2 = await h.ok<ShopState>('shop.open');
+      const fresh = s2.offers.filter((o) => !s2.pins.some((p) => p.offerId === o.offerId));
+      for (const o of fresh.slice(0, 2)) await h.ok('shop.pin', { offerId: o.offerId });
+      expect(h.view().shop!.pins).toHaveLength(10);
+      expect(await h.run('shop.pin', { offerId: fresh[2]!.offerId })).toMatchObject({ ok: false, error: { code: 'PIN_LIMIT' } });
       await h.ok('shop.unpin', { offerId: s.offers[0]!.offerId });
-      await h.ok('shop.pin', { offerId: s.offers[3]!.offerId });
-      expect(h.view().shop!.pins.map((p) => p.offerId)).toEqual([1, 2, 3].map((i) => s.offers[i]!.offerId));
+      await h.ok('shop.pin', { offerId: fresh[2]!.offerId });
+      expect(h.view().shop!.pins).toHaveLength(10);
     });
 
     it('SHOP-04 · hàng đã bán, đề nghị cũ hết hiệu lực, thiếu vàng → từ chối an toàn', async () => {

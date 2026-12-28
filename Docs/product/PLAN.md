@@ -115,7 +115,7 @@ Kích thước logic **1280×720**, ô **64 px**, scale FIT (máy tính + tablet
 | `quest_instance` | questId | templateId, độ khó, seed, mục tiêu, tiến độ, thưởng đã nhận |
 | `maze_instance` | mazeId | regionId, **seed + contentVersion** (sinh lại bố cục), *delta* trạng thái (cửa/công tắc/tường/rương đã mở, ô đã khám phá dạng bitset), đồng hồ ngày đêm, vị trí checkpoint |
 | `loot_event` | eventId | nguồn (quái/rương/boss + id trong maze), kết quả, granted=true → **mở lại game không cấp lại** |
-| `shop_visit` / `shop_offer` / `pinned_offer` | visitId / offerId | 8 ô mỗi lượt ghé, giá chốt, trạng thái; tối đa 3 ghim giữ nguyên giá/thuộc tính |
+| `shop_visit` / `shop_offer` / `pinned_offer` | visitId / offerId | 8 ô mỗi lượt ghé, giá chốt, trạng thái; tối đa 10 ghim giữ nguyên giá/thuộc tính |
 | `autosell_policy` | charId | bật/tắt, độ hiếm cho phép |
 | `ledger` | txId | loại (LOOT/BUY/SELL/AUTOSELL/BUYBACK/CRAFT/EXCHANGE), **requestId (unique)**, vàng trước/sau, vật phẩm vào/ra, liên kết hoàn tác |
 
@@ -185,7 +185,7 @@ Mỗi Epic: **Đầu ra → Kiểm thử bắt buộc → Điều kiện xong (D
 - Test: SELL-01…05, BAG-01 (100.000 món vẫn mượt), **property test**: chuỗi lệnh ngẫu nhiên 10.000 bước → tổng vàng & món khớp ledger, không món nào nhân đôi/biến mất.
 
 **E8 · Cửa hàng & ghim (M)**
-- Lượt ghé = 8 ô mới (tỉ lệ 55/30/12/2,8/0,2), ≥ 4 món dùng được ngay, cấp ≤ min(cấp, trần vùng, 50)+3; quầy cố định; ghim 3 món; giá = nền × hệ số hiếm × hệ số bộ; bán lại 20%.
+- Lượt ghé = 8 ô mới (tỉ lệ 55/30/12/2,8/0,2), ≥ 4 món dùng được ngay, cấp ≤ min(cấp, trần vùng, 50)+3; quầy cố định; ghim 10 món; giá = nền × hệ số hiếm × hệ số bộ; bán lại 20%.
 - Test: SHOP-01…06 (SHOP-05: kiểm định chi-bình-phương trên 1.000.000 ô).
 
 **E9 · Chế tạo + nhiệm vụ "Ánh Lửa Trong Xưởng" + Boss 1 Gấu Rêu (L)**

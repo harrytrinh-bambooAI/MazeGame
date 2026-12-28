@@ -178,7 +178,7 @@ export const OfferRecord = z.object({
 });
 export type OfferRecord = z.infer<typeof OfferRecord>;
 
-/** Cửa hàng của nhân vật: lượt ghé hiện tại + kệ ghim (tối đa 3, không hết hạn). */
+/** Cửa hàng của nhân vật: lượt ghé hiện tại + kệ ghim (tối đa 10, không hết hạn). */
 export const ShopRecord = z.object({
   charId: z.string(),
   visitId: z.string().nullable(),
