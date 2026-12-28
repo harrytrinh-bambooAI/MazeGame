@@ -1,0 +1,59 @@
+{
+ "rows": [
+  {
+   "skin": "robot",
+   "r": "forest",
+   "w": 667,
+   "h": 375,
+   "tileset": "tiles_robot_forest",
+   "night": "night",
+   "noScroll": true
+  },
+  {
+   "skin": "crystal",
+   "r": "crystal_mine",
+   "w": 667,
+   "h": 375,
+   "tileset": "tiles_crystal_crystal_mine",
+   "night": "night",
+   "noScroll": true
+  },
+  {
+   "skin": "treebase",
+   "r": "village",
+   "w": 667,
+   "h": 375,
+   "tileset": "tiles_treebase_village",
+   "night": "n/a",
+   "noScroll": true
+  },
+  {
+   "skin": "robot",
+   "r": "forest",
+   "w": 932,
+   "h": 430,
+   "tileset": "tiles_robot_forest",
+   "night": "night",
+   "noScroll": true
+  },
+  {
+   "skin": "crystal",
+   "r": "crystal_mine",
+   "w": 932,
+   "h": 430,
+   "tileset": "tiles_crystal_crystal_mine",
+   "night": "night",
+   "noScroll": true
+  },
+  {
+   "skin": "treebase",
+   "r": "village",
+   "w": 932,
+   "h": 430,
+   "tileset": "tiles_treebase_village",
+   "night": "n/a",
+   "noScroll": true
+  }
+ ],
+ "errors": []
+}

@@ -1,0 +1,11 @@
+{
+ "r": {
+  "tileset": "tiles_neon_forest",
+  "neonHas7": false,
+  "neonHas3": false,
+  "neonHas0": true,
+  "gocHas7": true,
+  "gocHas3": true
+ },
+ "errors": []
+}

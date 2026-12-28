@@ -7,6 +7,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Tài liệu: PO chốt số thưởng chuỗi Lời Nhắn (EXP/vàng mỗi bước, danh hiệu Người Đưa Thư ở L5) và cờ bật bộ map khi phát hành, ghi PD-485..488; US-090 lên v1.01, chưa đổi game.
 
 ## [0.9.0] · 2026-12-29
+- Kiểm thử 0.9.0 vòng 2 (chỉ thêm báo cáo và bằng chứng trong Docs/qa, game không đổi): 102/103 ca đạt, 12-8 chờ phát hành, cổng bật mặc định đạt (Helen, B-K-251229-306).
 - Kiểm thử chuỗi Lời Nhắn: các ca "cờ tắt" dùng dữ liệu tắt riêng vì bản 0.9.0 bật chuỗi (chỉ sửa test, game không đổi)
 - Ba bộ map riêng có hình và chọn được ở tab 🎨 Căn cứ sau khi hạ boss: 🤖 Robot cho Rừng (xác robot thép giữa rêu, ngày và đêm), 💎 Pha Lê cho Mỏ (cụm cột pha lê tím/cyan), 🏕️ Nhà Cây cho Làng (bục thép lan can, ván gỗ); cửa / chìa / bẫy giữ nguyên hình cũ (Heather, B-K-251229-305).
 - Sửa: chơi ở bộ map Neon thì chìa / cửa / rương / cổng ra không còn hiện hình cũ, luôn lấy hình mới nhất của bản đồ gốc (Heather, BUG-090-R1-01).

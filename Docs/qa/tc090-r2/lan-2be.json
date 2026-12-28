@@ -1,0 +1,42 @@
+{
+ "spec": [
+  {
+   "n": "A",
+   "skin": true
+  },
+  {
+   "n": "B",
+   "skin": false
+  }
+ ],
+ "rows": [
+  {
+   "name": "Bo",
+   "tileset": "tiles_neon_forest",
+   "level": "gen:forest:86e5d599|q=thief.medium",
+   "region": "forest",
+   "sig": "{\"id\":\"gen:forest:86e5d599|q=thief.medium\",\"q\":[\"q1s1\",\"q1s2\",\"q1s3\"],\"keys\":73}",
+   "ver": ""
+  },
+  {
+   "name": "Sua",
+   "tileset": "tiles_forest",
+   "level": "gen:forest:86e5d599|q=thief.medium",
+   "region": "forest",
+   "sig": "{\"id\":\"gen:forest:86e5d599|q=thief.medium\",\"q\":[\"q1s1\",\"q1s2\",\"q1s3\"],\"keys\":73}",
+   "ver": ""
+  }
+ ],
+ "frameN": [
+  138,
+  130
+ ],
+ "hits": [
+  [],
+  []
+ ],
+ "errors": [
+  [],
+  []
+ ]
+}

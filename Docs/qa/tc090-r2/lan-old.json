@@ -1,0 +1,36 @@
+{
+ "ia": {
+  "tileset": "tiles_neon_forest",
+  "level": "gen:forest:8e306d94|q=find_key.medium",
+  "region": "forest",
+  "sig": "{\"id\":\"gen:forest:8e306d94|q=find_key.medium\",\"q\":[\"q1s1\",\"q1s2\"],\"keys\":73}",
+  "ver": ""
+ },
+ "io": {
+  "tileset": "tiles_forest",
+  "level": "gen:forest:8e306d94|q=find_key.medium",
+  "region": "forest",
+  "sig": "{\"id\":\"gen:forest:8e306d94|q=find_key.medium\",\"q\":[\"q1s1\",\"q1s2\"],\"keys\":73}",
+  "ver": ""
+ },
+ "qa": {
+  "t": "find_key",
+  "d": "medium"
+ },
+ "qo": {
+  "t": "find_key",
+  "d": "medium"
+ },
+ "alive": true,
+ "oldVictory": true,
+ "hostVictory": true,
+ "hostChainFlags": [
+  "qchain:L1:1"
+ ],
+ "errA": [],
+ "errO": [],
+ "hits": [
+  [],
+  []
+ ]
+}
