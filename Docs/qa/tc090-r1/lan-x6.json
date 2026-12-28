@@ -1,0 +1,18 @@
+{
+ "res": {
+  "Bo": {
+   "inVillage": true,
+   "level": "village",
+   "ts": "tiles_neon_village"
+  },
+  "Sua": {
+   "inVillage": true,
+   "level": "village",
+   "ts": "tiles_village"
+  }
+ },
+ "errors": [
+  [],
+  []
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "spec": [
+  {
+   "n": "A",
+   "skin": true
+  },
+  {
+   "n": "B",
+   "skin": false
+  }
+ ],
+ "rows": [
+  {
+   "name": "Bo",
+   "tileset": "tiles_neon_forest",
+   "level": "gen:forest:3e539b93|q=treasure.medium",
+   "region": "forest",
+   "sig": "{\"id\":\"gen:forest:3e539b93|q=treasure.medium\",\"q\":[\"q1\"],\"keys\":73}",
+   "ver": ""
+  },
+  {
+   "name": "Sua",
+   "tileset": "tiles_forest",
+   "level": "gen:forest:3e539b93|q=treasure.medium",
+   "region": "forest",
+   "sig": "{\"id\":\"gen:forest:3e539b93|q=treasure.medium\",\"q\":[\"q1\"],\"keys\":73}",
+   "ver": ""
+  }
+ ],
+ "frameN": [
+  173,
+  159
+ ],
+ "hits": [
+  [],
+  []
+ ],
+ "errors": [
+  [],
+  []
+ ]
+}
