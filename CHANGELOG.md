@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: thêm US-090 (user story Dev-Ready cho 0.9.0: 4 bộ map tuỳ chọn và chuỗi nhiệm vụ Lời Nhắn), chưa đổi game.
+- Tài liệu: PO chốt số thưởng chuỗi Lời Nhắn (EXP/vàng mỗi bước, danh hiệu Người Đưa Thư ở L5) và cờ bật bộ map khi phát hành, ghi PD-485..488; US-090 lên v1.01, chưa đổi game.
 
 ## [0.9.0] · 2026-12-29
 - Kiểm thử chuỗi Lời Nhắn: các ca "cờ tắt" dùng dữ liệu tắt riêng vì bản 0.9.0 bật chuỗi (chỉ sửa test, game không đổi)
