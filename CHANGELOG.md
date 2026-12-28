@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- US-091 bản 1.01: thu gọn đợt 0.9.1 còn 3 Lối (Khiên Dày Lên, Sét Nhảy, Dấu Chồng), động cơ LAN + TÍCH; CHUỖI và Lối thứ hai dời sang 0.9.2; chỉ tài liệu, game chưa đổi (Mia, B-K-251229-309).
 - Viết tài liệu US-091 cho đợt 0.9.1 (Lối Chơi Bùng Nổ, cây Trấn Phái, nhiệm vụ Thử Luyện): chỉ tài liệu, game chưa đổi (Celine, B-K-251229-308).
 
 ## [0.9.0] · 2026-12-29
