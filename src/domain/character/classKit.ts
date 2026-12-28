@@ -5,6 +5,7 @@
 import type { ClassDef, ClassId, Content, KitClassDef, KitSkillDef, SkillDef } from '@/content';
 import { applySkillProgress, formFlag, ownsVariant, runeFlagPrefix, runeOf, tierFlag, variantFlag, variantOfSkill } from './skillBooks';
 import { unlockLevel, type SkillKey } from './skills';
+import { talentOwned, talentLive, talentTreeOf } from './talents';
 
 type Flags = Readonly<Record<string, true>>;
 
@@ -144,7 +145,28 @@ export function kitVault(content: Content, classId: ClassId, level: number, flag
 }
 
 /** Các chiêu người chơi được mang ở cấp này: dưới cấp 10 chỉ chiêu nhập môn (nếu đủ cấp 3); từ cấp 10 là mọi chiêu mốc đã mở. */
-export function kitPool(content: Content, classId: ClassId, level: number, weapon?: string): SkillDef[] {
+export function kitPool(content: Content, classId: ClassId, level: number, weapon?: string, flags?: Flags): SkillDef[] {
+  return [...kitBasePool(content, classId, level, weapon), ...talentSkillsOf(content, classId, flags)];
+}
+
+/** Chiêu lớn Trấn Phái đã mua (US-091-11): vào kho như chiêu mở thêm, không thuộc 35 chiêu kho, không chịu biến thể / sách bậc. Cờ TALENT_LIVE tắt hoặc không cờ → rỗng. */
+export function talentSkillsOf(content: Content, classId: ClassId, flags?: Flags): SkillDef[] {
+  if (!flags || !talentLive(content)) return [];
+  const tree = talentTreeOf(content, classId);
+  if (!tree) return [];
+  const owned = talentOwned(content, classId, flags);
+  const out: SkillDef[] = [];
+  for (const b of tree.branches) {
+    const lane = content.engines.lanes.find((l) => l.id === b.laneId);
+    for (const n of b.nodes) {
+      const sk = owned.has(n.id) ? lane?.tiers[n.tier]?.skill : undefined;
+      if (sk) out.push(sk);
+    }
+  }
+  return out;
+}
+
+function kitBasePool(content: Content, classId: ClassId, level: number, weapon?: string): SkillDef[] {
   if (level < KIT_FIRST_LEVEL) {
     const intro = kitIntro(content, classId);
     const need = unlockLevel(content, 'skill_k_intro') ?? 3;
@@ -176,7 +198,7 @@ function defaultOrder(content: Content, classId: ClassId, pool: SkillDef[]): str
 
 /** Ba ô chiêu hiện tại (id), theo cờ `kitslot:*` hợp lệ (chiêu có trong kho, không lặp); ô chưa chọn tự điền gợi ý mặc định; hết chiêu thì null. */
 export function kitLoadoutIds(content: Content, classId: ClassId, level: number, flags?: Flags, weapon?: string): (string | null)[] {
-  const pool = kitPool(content, classId, level, weapon);
+  const pool = kitPool(content, classId, level, weapon, flags);
   const byCanon = new Map(pool.map((s) => [kitCanon(s), s.id]));
   const ids = new Set(byCanon.keys());
   const out: (string | null)[] = [null, null, null];
@@ -190,14 +212,15 @@ export function kitLoadoutIds(content: Content, classId: ClassId, level: number,
     }
   }
   const usedIds = new Set(out.filter((x): x is string => !!x));
-  const fill = defaultOrder(content, classId, pool).filter((id) => !usedIds.has(id));
+  const extra = talentSkillsOf(content, classId, flags).map((s) => s.id); // chiêu Trấn Phái xếp sau gợi ý mặc định của kho
+  const fill = [...defaultOrder(content, classId, pool.filter((s) => !extra.includes(s.id))), ...extra].filter((id) => !usedIds.has(id));
   for (let i = 0; i < 3; i++) if (!out[i]) out[i] = fill.shift() ?? null;
   return out;
 }
 
 /** Ba ô chiêu (đã áp bậc sách) cho giao diện. */
 export function kitLoadout(content: Content, classId: ClassId, level: number, flags?: Flags, weapon?: string): (SkillDef | null)[] {
-  const pool = new Map(kitPool(content, classId, level, weapon).map((s) => [s.id, s]));
+  const pool = new Map(kitPool(content, classId, level, weapon, flags).map((s) => [s.id, s]));
   return kitLoadoutIds(content, classId, level, flags, weapon).map((id) => (id ? kitResolve(content, pool.get(id)!, flags) : null));
 }
 
@@ -215,7 +238,7 @@ export function kitSkillsFor(content: Content, classId: ClassId, level: number, 
  * Trả luôn cả ba ô để lưu tường minh (cờ cũ của ba ô bị thay).
  */
 export function kitSlotsAfter(content: Content, classId: ClassId, level: number, flags: Flags | undefined, slot: KitSlot, skillId: string, weapon?: string): (string | null)[] | null {
-  const pool = kitPool(content, classId, level, weapon);
+  const pool = kitPool(content, classId, level, weapon, flags);
   if (!pool.some((s) => s.id === skillId)) return null;
   const canon = new Map(pool.map((s) => [s.id, kitCanon(s)]));
   const cur = kitLoadoutIds(content, classId, level, flags, weapon);
