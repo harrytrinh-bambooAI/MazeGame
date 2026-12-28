@@ -1,0 +1,77 @@
+// US-091-7 · AC-091-7-1, 7-2, FC-091-7-10 (phần dữ liệu); US-091-10 · AC-091-10-1, 10-2, 10-8, FC-091-10-9.
+import { getContent } from '@/content';
+
+const content = getContent();
+const trees = content.talents.trees;
+
+describe('talents.json', () => {
+  it('AC-091-7-1 · đúng 3 cây kind class, budget 8, mỗi cây 1 hướng = 1 Lối trong engines', () => {
+    expect(trees.map((t) => t.classId).sort()).toEqual(['guardian', 'mage', 'ranger']);
+    for (const t of trees) {
+      expect(t.kind).toBe('class');
+      expect(t.branches).toHaveLength(1);
+      expect(content.engines.lanes.some((l) => l.id === t.branches[0]!.laneId && l.classId === t.classId)).toBe(true);
+    }
+    expect(content.talents.budget).toBe(8);
+  });
+
+  it('TALENT_LIVE tắt mặc định (PD-500)', () => {
+    expect(content.talents.live).toBe(false);
+  });
+
+  it('AC-091-7-2 · giá T0 0, T1-T3 1, T4 3; tổng Lối 6 ≤ 8', () => {
+    for (const t of trees) {
+      const nodes = t.branches[0]!.nodes;
+      expect(nodes.map((n) => n.cost)).toEqual([0, 1, 1, 1, 3]);
+      expect(nodes.reduce((a, n) => a + n.cost, 0)).toBe(6);
+      expect(6).toBeLessThanOrEqual(content.talents.budget);
+    }
+  });
+
+  it('FC-091-7-10 · không nút nào có giá tiền / xác suất', () => {
+    const s = JSON.stringify(content.talents);
+    for (const k of ['price', 'chance', 'prob', 'roll']) expect(s).not.toContain(`"${k}"`);
+  });
+});
+
+describe('talentQuests.json (Thử Luyện)', () => {
+  const qs = content.talentQuests;
+  const gates = trees.flatMap((t) => t.branches.flatMap((b) => b.nodes.map((n) => ({ classId: t.classId, node: n }))));
+
+  it('AC-091-10-1 · đúng 12: 3 nghề × 4 mốc, kind side, gắn gate.story đúng tầng', () => {
+    expect(qs).toHaveLength(12);
+    for (const c of ['guardian', 'mage', 'ranger']) for (const lv of [10, 20, 30, 40]) {
+      const q = qs.find((x) => x.id === `TL-${c}-${lv}`)!;
+      expect(q).toBeDefined();
+      expect(q.kind).toBe('side');
+      expect(q.minLevel).toBe(lv);
+      const node = gates.find((g) => g.classId === c && g.node.gate.story === q.id)!;
+      expect(node.node.gate.level).toBe(lv);
+      expect(node.node.tier).toBe(lv / 10);
+    }
+    for (const q of qs) expect(content.storyById.get(q.id)).toBe(q);
+    expect(content.story.quests.some((q) => q.id.startsWith('TL-'))).toBe(false);
+  });
+
+  it('AC-091-10-2 · chỉ dùng loại bước có sẵn; Gan = tinh anh, Trí = xoay + đánh, Đội = một người, Lòng = phòng boss nhỏ', () => {
+    const existing = new Set(content.story.quests.flatMap((q) => q.stages.map((s) => s.type)));
+    for (const q of qs) for (const s of q.stages) expect(existing.has(s.type)).toBe(true);
+    const types = (lv: number) => qs.filter((q) => q.minLevel === lv).map((q) => q.stages.map((s) => s.type));
+    for (const t of types(10)) expect(t).toEqual(['elite']);
+    for (const t of types(20)) expect(t).toEqual(['rotate', 'defeat']);
+    for (const t of types(30)) expect(t).toEqual(['defeat']); // dạng một người: không escort / rescue cần đồng đội (G10)
+    for (const t of types(40)) expect(t).toEqual(['defeat', 'elite']);
+  });
+
+  it('AC-091-10-8 · không có thoại tự viết (dialogues rỗng cho 12 nhiệm vụ)', () => {
+    for (const q of qs) expect(content.story.dialogues[q.id]).toBeUndefined();
+  });
+
+  it('FC-091-10-9 · không giờ giới hạn, không thưởng / phạt', () => {
+    for (const q of qs) {
+      expect(q.exp).toBe(0);
+      expect(q.gold).toBe(0);
+      expect(JSON.stringify(q)).not.toMatch(/timer|timeLimit|penalty|streak|rank/i);
+    }
+  });
+});

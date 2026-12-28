@@ -1,0 +1,390 @@
+{
+  "_note": "Lối Chơi 0.9.1 (US-091-6, PD-498): 3 Lối, mỗi nghề cũ 1. params / mastery là [tạm] (Ben / QC đo bằng bot). spread = LAN (jumps, jumpRange, jumpMul); stack = TÍCH (stackCap, stackPerHit, burstAt, burstRadius, burstMul). Chiêu lớn T4 dùng hành vi sim có sẵn, hồi 30 s, mana cao hơn chiêu kho của nghề. perStar chỉ tăng quy mô, không tăng sát thương đơn.",
+  "elementStyles": {
+    "kim": {
+      "colors": [
+        "#b8c4d6"
+      ],
+      "icons": [
+        "🛡",
+        "🛡➕",
+        "🛡💥",
+        "🛡✨",
+        "🛡⏱"
+      ],
+      "fxPrefix": "kit_guardian_kim_"
+    },
+    "set": {
+      "colors": [
+        "#ffd84a"
+      ],
+      "icons": [
+        "⚡",
+        "⚡↗",
+        "⚡⚡",
+        "⚡🕸",
+        "⚡🌩",
+        "⚡📏"
+      ],
+      "fxPrefix": "kit_mage_set_"
+    },
+    "thucvat": {
+      "colors": [
+        "#5cc46a"
+      ],
+      "icons": [
+        "🌿",
+        "🌿🎯",
+        "🌿➕",
+        "🌿💥",
+        "🌿🏹",
+        "🌿⏱"
+      ],
+      "fxPrefix": "kit_ranger_thucvat_"
+    }
+  },
+  "lanes": [
+    {
+      "id": "khien_day_len",
+      "classId": "guardian",
+      "name": "Khiên Dày Lên",
+      "desc": "Mỗi đòn chặn thêm một lớp khiên",
+      "element": "kim",
+      "engine": "stack",
+      "style": {
+        "icon": "🛡➕",
+        "color": "#b8c4d6",
+        "fx": "kit_guardian_kim_10",
+        "sfx": "kit_guardian_kim_10"
+      },
+      "tiers": [
+        {
+          "id": "khien_day_len.t0",
+          "tier": 0,
+          "name": "Khiên Nhỏ",
+          "icon": "🛡",
+          "params": {
+            "stackCap": 2,
+            "stackPerHit": 1,
+            "burstAt": 2,
+            "burstRadius": 1.5,
+            "burstMul": 0.6
+          }
+        },
+        {
+          "id": "khien_day_len.t1",
+          "tier": 1,
+          "name": "Khiên Vững",
+          "icon": "🛡",
+          "params": {
+            "stackCap": 3,
+            "stackPerHit": 1,
+            "burstAt": 3,
+            "burstRadius": 1.8,
+            "burstMul": 0.9
+          }
+        },
+        {
+          "id": "khien_day_len.t2",
+          "tier": 2,
+          "name": "Khiên Chồng",
+          "icon": "🛡➕",
+          "params": {
+            "stackCap": 4,
+            "stackPerHit": 1,
+            "burstAt": 4,
+            "burstRadius": 2.0,
+            "burstMul": 1.2
+          }
+        },
+        {
+          "id": "khien_day_len.t3",
+          "tier": 3,
+          "name": "Khiên Nổ",
+          "icon": "🛡💥",
+          "params": {
+            "stackCap": 5,
+            "stackPerHit": 1,
+            "burstAt": 5,
+            "burstRadius": 2.4,
+            "burstMul": 1.6
+          }
+        },
+        {
+          "id": "khien_day_len.t4",
+          "tier": 4,
+          "name": "Khiên Bùng",
+          "icon": "🛡✨",
+          "params": {
+            "stackCap": 6,
+            "stackPerHit": 2,
+            "burstAt": 6,
+            "burstRadius": 3.0,
+            "burstMul": 2.4
+          },
+          "skill": {
+            "id": "tal_khien_day_len_t4",
+            "classId": "guardian",
+            "name": "Khiên Bùng",
+            "key": "K",
+            "unlock": "talent_t4",
+            "manaCost": 34,
+            "cooldownMs": 30000,
+            "castMs": 250,
+            "behavior": "shield",
+            "params": {
+              "durationMs": 5000,
+              "frontArcDeg": 360,
+              "counterMul": 0,
+              "healTeamPct": 0.1,
+              "fx": "kit_guardian_kim_50"
+            },
+            "desc": "Khiên sáng bùng ra, đỡ đòn và che chở cả đội.",
+            "descShort": "Khiên bùng sáng."
+          }
+        }
+      ],
+      "mastery": {
+        "perStar": {
+          "stackCap": 1,
+          "burstRadius": 0.1
+        },
+        "earlyT4Stars": 4,
+        "capPerRun": 1,
+        "starAt": [
+          150,
+          400,
+          900,
+          1800,
+          3200
+        ]
+      }
+    },
+    {
+      "id": "set_nhay",
+      "classId": "mage",
+      "name": "Sét Nhảy",
+      "desc": "Sét nhảy sang quái kề, mạnh thêm",
+      "element": "set",
+      "engine": "spread",
+      "style": {
+        "icon": "⚡↗",
+        "color": "#ffd84a",
+        "fx": "kit_mage_set_20",
+        "sfx": "kit_mage_set_20"
+      },
+      "tiers": [
+        {
+          "id": "set_nhay.t0",
+          "tier": 0,
+          "name": "Sét Nhỏ",
+          "icon": "⚡",
+          "params": {
+            "jumps": 1,
+            "jumpRange": 2.0,
+            "jumpMul": 1.0
+          }
+        },
+        {
+          "id": "set_nhay.t1",
+          "tier": 1,
+          "name": "Sét Nhảy",
+          "icon": "⚡↗",
+          "params": {
+            "jumps": 2,
+            "jumpRange": 2.5,
+            "jumpMul": 1.1
+          }
+        },
+        {
+          "id": "set_nhay.t2",
+          "tier": 2,
+          "name": "Sét Lan",
+          "icon": "⚡⚡",
+          "params": {
+            "jumps": 3,
+            "jumpRange": 3.0,
+            "jumpMul": 1.2
+          }
+        },
+        {
+          "id": "set_nhay.t3",
+          "tier": 3,
+          "name": "Lưới Sét",
+          "icon": "⚡🕸",
+          "params": {
+            "jumps": 5,
+            "jumpRange": 3.5,
+            "jumpMul": 1.3
+          }
+        },
+        {
+          "id": "set_nhay.t4",
+          "tier": 4,
+          "name": "Sét Phủ",
+          "icon": "⚡🌩",
+          "params": {
+            "jumps": 8,
+            "jumpRange": 4.0,
+            "jumpMul": 1.5
+          },
+          "skill": {
+            "id": "tal_set_nhay_t4",
+            "classId": "mage",
+            "name": "Sét Phủ",
+            "key": "K",
+            "unlock": "talent_t4",
+            "manaCost": 48,
+            "cooldownMs": 30000,
+            "castMs": 250,
+            "behavior": "rain",
+            "params": {
+              "waves": 4,
+              "intervalMs": 380,
+              "radius": 118,
+              "damageMul": 2.8,
+              "aheadTiles": 3.5,
+              "fx": "kit_mage_set_40"
+            },
+            "desc": "Mưa sét phủ khắp nơi, quét sạch quái.",
+            "descShort": "Mưa sét quét sạch."
+          }
+        }
+      ],
+      "mastery": {
+        "perStar": {
+          "jumps": 1,
+          "jumpRange": 0.2
+        },
+        "earlyT4Stars": 4,
+        "capPerRun": 1,
+        "starAt": [
+          150,
+          400,
+          900,
+          1800,
+          3200
+        ]
+      }
+    },
+    {
+      "id": "dau_chong",
+      "classId": "ranger",
+      "name": "Dấu Chồng",
+      "desc": "Mỗi phát bắn thêm dấu, đủ dấu thì nổ",
+      "element": "thucvat",
+      "engine": "stack",
+      "style": {
+        "icon": "🌿🎯",
+        "color": "#5cc46a",
+        "fx": "kit_ranger_thucvat_10",
+        "sfx": "kit_ranger_thucvat_10"
+      },
+      "tiers": [
+        {
+          "id": "dau_chong.t0",
+          "tier": 0,
+          "name": "Dấu Nhỏ",
+          "icon": "🌿",
+          "params": {
+            "stackCap": 2,
+            "stackPerHit": 1,
+            "burstAt": 2,
+            "burstRadius": 1.5,
+            "burstMul": 0.6
+          }
+        },
+        {
+          "id": "dau_chong.t1",
+          "tier": 1,
+          "name": "Dấu Săn",
+          "icon": "🌿🎯",
+          "params": {
+            "stackCap": 3,
+            "stackPerHit": 1,
+            "burstAt": 3,
+            "burstRadius": 1.8,
+            "burstMul": 0.9
+          }
+        },
+        {
+          "id": "dau_chong.t2",
+          "tier": 2,
+          "name": "Dấu Dày",
+          "icon": "🌿➕",
+          "params": {
+            "stackCap": 4,
+            "stackPerHit": 1,
+            "burstAt": 4,
+            "burstRadius": 2.0,
+            "burstMul": 1.2
+          }
+        },
+        {
+          "id": "dau_chong.t3",
+          "tier": 3,
+          "name": "Dấu Nổ",
+          "icon": "🌿💥",
+          "params": {
+            "stackCap": 5,
+            "stackPerHit": 1,
+            "burstAt": 5,
+            "burstRadius": 2.4,
+            "burstMul": 1.6
+          }
+        },
+        {
+          "id": "dau_chong.t4",
+          "tier": 4,
+          "name": "Phát Bắn Hạ Gục",
+          "icon": "🌿🏹",
+          "params": {
+            "stackCap": 6,
+            "stackPerHit": 2,
+            "burstAt": 6,
+            "burstRadius": 3.0,
+            "burstMul": 2.4
+          },
+          "skill": {
+            "id": "tal_dau_chong_t4",
+            "classId": "ranger",
+            "name": "Phát Bắn Hạ Gục",
+            "key": "K",
+            "unlock": "talent_t4",
+            "manaCost": 46,
+            "cooldownMs": 30000,
+            "castMs": 250,
+            "behavior": "power_shot",
+            "params": {
+              "damageMul": 5.5,
+              "projectileSpeed": 560,
+              "rangeTiles": 8,
+              "radius": 12,
+              "fx": "kit_ranger_thucvat_40",
+              "pierce": 0,
+              "aoeRadius": 160,
+              "aoeMul": 1.0
+            },
+            "desc": "Một phát bắn xanh hạ gục, nổ lan tỏa.",
+            "descShort": "Phát bắn hạ gục."
+          }
+        }
+      ],
+      "mastery": {
+        "perStar": {
+          "stackCap": 1,
+          "burstRadius": 0.1
+        },
+        "earlyT4Stars": 4,
+        "capPerRun": 1,
+        "starAt": [
+          150,
+          400,
+          900,
+          1800,
+          3200
+        ]
+      }
+    }
+  ]
+}

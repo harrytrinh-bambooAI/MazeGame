@@ -28,6 +28,9 @@ import petsJson from './data/pets.json';
 import mapSkinsJson from './data/mapSkins.json';
 import albumJson from './data/album.json';
 import questChainsJson from './data/questChains.json';
+import enginesJson from './data/engines.json';
+import talentsJson from './data/talents.json';
+import talentQuestsJson from './data/talentQuests.json';
 import juiceJson from './data/juice.json';
 import { validateEconomy } from './validateEconomy';
 import { buildWithOverrides, fetchFileOverrides, NAMES_FILE_URL, OVERRIDES_FILE_URL, readLocalOverrides, type OverrideResult } from './overrides';
@@ -57,6 +60,7 @@ import {
   QuestsSchema,
   QuestChainsSchema,
   type QuestChainsConfig,
+  StoryQuestSchema,
   StorySchema,
   NpcSchema,
   PetsSchema,
@@ -96,6 +100,8 @@ import {
 } from './schemas';
 
 export * from './schemas';
+export * from './talentSchemas';
+import { EnginesSchema, TalentsSchema, type EnginesConfig, type TalentsConfig } from './talentSchemas';
 export { templateClasses } from './validateEconomy';
 
 export interface RawContent {
@@ -131,6 +137,10 @@ export interface RawContent {
   juice?: unknown;
   /** US-090-8: chuỗi Lời Nhắn (cờ `live`); vắng = dữ liệu gốc. */
   questChains?: unknown;
+  /** US-091-6/7/10: Lối Chơi, cây Trấn Phái, nhiệm vụ Thử Luyện; vắng = dữ liệu gốc. */
+  engines?: unknown;
+  talents?: unknown;
+  talentQuests?: unknown;
 }
 
 /** Bộ nguyên liệu của một vùng (Input 16.4). */
@@ -173,6 +183,11 @@ export interface Content {
   quests: QuestsConfig;
   /** Chuỗi Lời Nhắn L1–L5 (US-090-8); `live` tắt = không chuỗi nào chạy. */
   questChains: QuestChainsConfig;
+  /** Lối Chơi (US-091-6) và cây Trấn Phái (US-091-7); `talents.live` = cờ TALENT_LIVE (tắt = như 0.9.0). */
+  engines: EnginesConfig;
+  talents: TalentsConfig;
+  /** 12 nhiệm vụ Thử Luyện (US-091-10); có trong `storyById` nhưng KHÔNG trong `story.quests`. */
+  talentQuests: readonly StoryQuest[];
   story: StoryConfig;
   storyById: ReadonlyMap<string, StoryQuest>;
   /** NPC theo mã làng/sprite (tên đổi được trong npcs.json hoặc file tên gọi). */
@@ -314,6 +329,20 @@ export function buildContent(raw: RawContent): Content {
   for (const sk of mapSkins) for (const r of Object.keys(sk.regions)) if (!regionById.has(r)) errors.push(`mapSkins ${sk.id}: vùng ${r} không tồn tại`);
   const album = parse('album', AlbumSchema, raw.album ?? albumJson);
   const questChains = parse('questChains', QuestChainsSchema, raw.questChains ?? questChainsJson);
+  const engines = parse('engines', EnginesSchema, raw.engines ?? enginesJson);
+  const talents = parse('talents', TalentsSchema, raw.talents ?? talentsJson);
+  const talentQuests = parse('talentQuests', z.object({ quests: z.array(StoryQuestSchema) }), raw.talentQuests ?? talentQuestsJson).quests;
+  for (const q of talentQuests) {
+    if (storyById.has(q.id)) errors.push(`talentQuests ${q.id}: trùng id nhiệm vụ cốt truyện`);
+    storyById.set(q.id, q);
+    if (!regionById.has(q.region)) errors.push(`talentQuests ${q.id}: vùng ${q.region} không tồn tại`);
+  }
+  const laneIds = new Set(engines.lanes.map((l) => l.id));
+  for (const t of talents.trees)
+    for (const b of t.branches) {
+      if (!laneIds.has(b.laneId)) errors.push(`talents ${t.classId}/${b.id}: Lối ${b.laneId} không có trong engines`);
+      for (const n of b.nodes) if (n.gate.story && !storyById.has(n.gate.story)) errors.push(`talents ${n.id}: nhiệm vụ ${n.gate.story} không tồn tại`);
+    }
   const juice = parse('juice', JuiceSchema, raw.juice ?? juiceJson);
   for (const n of npcs.values()) {
     if (n.region && !regionById.has(n.region)) errors.push(`NPC ${n.id}: vùng ${n.region} không tồn tại`);
@@ -386,6 +415,9 @@ export function buildContent(raw: RawContent): Content {
     mapSkins,
     album,
     questChains,
+    engines,
+    talents,
+    talentQuests,
     juice,
     speakerRename,
   };
@@ -421,6 +453,9 @@ export const RAW_CONTENT: RawContent = {
   album: albumJson,
   juice: juiceJson,
   questChains: questChainsJson,
+  engines: enginesJson,
+  talents: talentsJson,
+  talentQuests: talentQuestsJson,
 };
 
 let cached: Content | undefined;

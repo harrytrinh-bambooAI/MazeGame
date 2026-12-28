@@ -1,0 +1,356 @@
+{
+  "_note": "12 nhiệm vụ Thử Luyện (US-091-10): 3 nghề x 4 mốc (cấp 10 Thử Gan, 20 Thử Trí, 30 Thử Đội, 40 Thử Lòng). StoryQuest kind side, chỉ dùng loại bước có sẵn; Thử Đội ở 0.9.1 là dạng một người (G10). Không thưởng, không thoại (T.B.D theo kịch bản). Mở tầng qua cờ story:<id> (talents.json gate.story).",
+  "quests": [
+    {
+      "id": "TL-guardian-10",
+      "kind": "side",
+      "chapter": 1,
+      "episode": "0.0",
+      "region": "forest",
+      "title": "Thử Gan · Hộ vệ",
+      "giver": "lam",
+      "minLevel": 10,
+      "prereq": [],
+      "exp": 0,
+      "gold": 0,
+      "steps": [
+        "Hạ tinh anh"
+      ],
+      "stages": [
+        {
+          "type": "elite",
+          "label": "Hạ tinh anh",
+          "target": 1
+        }
+      ],
+      "grants": {}
+    },
+    {
+      "id": "TL-guardian-20",
+      "kind": "side",
+      "chapter": 2,
+      "episode": "0.0",
+      "region": "crystal_mine",
+      "title": "Thử Trí · Hộ vệ",
+      "giver": "lam",
+      "minLevel": 20,
+      "prereq": [],
+      "exp": 0,
+      "gold": 0,
+      "steps": [
+        "Xoay đúng hướng",
+        "Đánh quái canh giữ"
+      ],
+      "stages": [
+        {
+          "type": "rotate",
+          "label": "Xoay đúng hướng",
+          "target": 2,
+          "states": 4
+        },
+        {
+          "type": "defeat",
+          "label": "Đánh quái canh giữ",
+          "target": 4,
+          "after": [
+            0
+          ]
+        }
+      ],
+      "grants": {}
+    },
+    {
+      "id": "TL-guardian-30",
+      "kind": "side",
+      "chapter": 3,
+      "episode": "0.0",
+      "region": "mist_swamp",
+      "title": "Thử Đội · Hộ vệ",
+      "giver": "lam",
+      "minLevel": 30,
+      "prereq": [],
+      "exp": 0,
+      "gold": 0,
+      "steps": [
+        "Giữ cổng một mình"
+      ],
+      "stages": [
+        {
+          "type": "defeat",
+          "label": "Giữ cổng một mình",
+          "target": 6,
+          "waves": 2,
+          "lanes": 2
+        }
+      ],
+      "grants": {}
+    },
+    {
+      "id": "TL-guardian-40",
+      "kind": "side",
+      "chapter": 4,
+      "episode": "0.0",
+      "region": "gear_citadel",
+      "title": "Thử Lòng · Hộ vệ",
+      "giver": "lam",
+      "minLevel": 40,
+      "prereq": [],
+      "exp": 0,
+      "gold": 0,
+      "steps": [
+        "Mở đường vào phòng",
+        "Hạ chủ phòng nhỏ"
+      ],
+      "stages": [
+        {
+          "type": "defeat",
+          "label": "Mở đường vào phòng",
+          "target": 4
+        },
+        {
+          "type": "elite",
+          "label": "Hạ chủ phòng nhỏ",
+          "target": 1,
+          "after": [
+            0
+          ]
+        }
+      ],
+      "grants": {}
+    },
+    {
+      "id": "TL-mage-10",
+      "kind": "side",
+      "chapter": 1,
+      "episode": "0.0",
+      "region": "forest",
+      "title": "Thử Gan · Pháp sư",
+      "giver": "lam",
+      "minLevel": 10,
+      "prereq": [],
+      "exp": 0,
+      "gold": 0,
+      "steps": [
+        "Hạ tinh anh"
+      ],
+      "stages": [
+        {
+          "type": "elite",
+          "label": "Hạ tinh anh",
+          "target": 1
+        }
+      ],
+      "grants": {}
+    },
+    {
+      "id": "TL-mage-20",
+      "kind": "side",
+      "chapter": 2,
+      "episode": "0.0",
+      "region": "crystal_mine",
+      "title": "Thử Trí · Pháp sư",
+      "giver": "lam",
+      "minLevel": 20,
+      "prereq": [],
+      "exp": 0,
+      "gold": 0,
+      "steps": [
+        "Xoay đúng hướng",
+        "Đánh quái canh giữ"
+      ],
+      "stages": [
+        {
+          "type": "rotate",
+          "label": "Xoay đúng hướng",
+          "target": 2,
+          "states": 4
+        },
+        {
+          "type": "defeat",
+          "label": "Đánh quái canh giữ",
+          "target": 4,
+          "after": [
+            0
+          ]
+        }
+      ],
+      "grants": {}
+    },
+    {
+      "id": "TL-mage-30",
+      "kind": "side",
+      "chapter": 3,
+      "episode": "0.0",
+      "region": "mist_swamp",
+      "title": "Thử Đội · Pháp sư",
+      "giver": "lam",
+      "minLevel": 30,
+      "prereq": [],
+      "exp": 0,
+      "gold": 0,
+      "steps": [
+        "Giữ cổng một mình"
+      ],
+      "stages": [
+        {
+          "type": "defeat",
+          "label": "Giữ cổng một mình",
+          "target": 6,
+          "waves": 2,
+          "lanes": 2
+        }
+      ],
+      "grants": {}
+    },
+    {
+      "id": "TL-mage-40",
+      "kind": "side",
+      "chapter": 4,
+      "episode": "0.0",
+      "region": "gear_citadel",
+      "title": "Thử Lòng · Pháp sư",
+      "giver": "lam",
+      "minLevel": 40,
+      "prereq": [],
+      "exp": 0,
+      "gold": 0,
+      "steps": [
+        "Mở đường vào phòng",
+        "Hạ chủ phòng nhỏ"
+      ],
+      "stages": [
+        {
+          "type": "defeat",
+          "label": "Mở đường vào phòng",
+          "target": 4
+        },
+        {
+          "type": "elite",
+          "label": "Hạ chủ phòng nhỏ",
+          "target": 1,
+          "after": [
+            0
+          ]
+        }
+      ],
+      "grants": {}
+    },
+    {
+      "id": "TL-ranger-10",
+      "kind": "side",
+      "chapter": 1,
+      "episode": "0.0",
+      "region": "forest",
+      "title": "Thử Gan · Xạ thủ",
+      "giver": "lam",
+      "minLevel": 10,
+      "prereq": [],
+      "exp": 0,
+      "gold": 0,
+      "steps": [
+        "Hạ tinh anh"
+      ],
+      "stages": [
+        {
+          "type": "elite",
+          "label": "Hạ tinh anh",
+          "target": 1
+        }
+      ],
+      "grants": {}
+    },
+    {
+      "id": "TL-ranger-20",
+      "kind": "side",
+      "chapter": 2,
+      "episode": "0.0",
+      "region": "crystal_mine",
+      "title": "Thử Trí · Xạ thủ",
+      "giver": "lam",
+      "minLevel": 20,
+      "prereq": [],
+      "exp": 0,
+      "gold": 0,
+      "steps": [
+        "Xoay đúng hướng",
+        "Đánh quái canh giữ"
+      ],
+      "stages": [
+        {
+          "type": "rotate",
+          "label": "Xoay đúng hướng",
+          "target": 2,
+          "states": 4
+        },
+        {
+          "type": "defeat",
+          "label": "Đánh quái canh giữ",
+          "target": 4,
+          "after": [
+            0
+          ]
+        }
+      ],
+      "grants": {}
+    },
+    {
+      "id": "TL-ranger-30",
+      "kind": "side",
+      "chapter": 3,
+      "episode": "0.0",
+      "region": "mist_swamp",
+      "title": "Thử Đội · Xạ thủ",
+      "giver": "lam",
+      "minLevel": 30,
+      "prereq": [],
+      "exp": 0,
+      "gold": 0,
+      "steps": [
+        "Giữ cổng một mình"
+      ],
+      "stages": [
+        {
+          "type": "defeat",
+          "label": "Giữ cổng một mình",
+          "target": 6,
+          "waves": 2,
+          "lanes": 2
+        }
+      ],
+      "grants": {}
+    },
+    {
+      "id": "TL-ranger-40",
+      "kind": "side",
+      "chapter": 4,
+      "episode": "0.0",
+      "region": "gear_citadel",
+      "title": "Thử Lòng · Xạ thủ",
+      "giver": "lam",
+      "minLevel": 40,
+      "prereq": [],
+      "exp": 0,
+      "gold": 0,
+      "steps": [
+        "Mở đường vào phòng",
+        "Hạ chủ phòng nhỏ"
+      ],
+      "stages": [
+        {
+          "type": "defeat",
+          "label": "Mở đường vào phòng",
+          "target": 4
+        },
+        {
+          "type": "elite",
+          "label": "Hạ chủ phòng nhỏ",
+          "target": 1,
+          "after": [
+            0
+          ]
+        }
+      ],
+      "grants": {}
+    }
+  ]
+}

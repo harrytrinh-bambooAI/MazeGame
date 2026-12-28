@@ -1,0 +1,232 @@
+{
+  "_note": "Cây Trấn Phái 0.9.1 (US-091-7): live = cờ TALENT_LIVE (tắt khi phát hành, T4 chờ Giáp Cỗ Máy, PD-500). budget 8; mỗi Lối T0 0 / T1-T3 1 / T4 3 = 6 (còn 2 điểm chưa có chỗ tiêu, PD-501). T0 là Lối mặc định, miễn phí, không cần mua. gate.story = nhiệm vụ Thử Luyện trong talentQuests.json.",
+  "live": false,
+  "budget": 8,
+  "trees": [
+    {
+      "classId": "guardian",
+      "kind": "class",
+      "branches": [
+        {
+          "id": "khien_day_len",
+          "laneId": "khien_day_len",
+          "nodes": [
+            {
+              "id": "khien_day_len.t0",
+              "tier": 0,
+              "kind": "major",
+              "cost": 0,
+              "requires": [],
+              "gate": {
+                "level": 1
+              }
+            },
+            {
+              "id": "khien_day_len.t1",
+              "tier": 1,
+              "kind": "major",
+              "cost": 1,
+              "requires": [
+                "khien_day_len.t0"
+              ],
+              "gate": {
+                "level": 10,
+                "story": "TL-guardian-10"
+              }
+            },
+            {
+              "id": "khien_day_len.t2",
+              "tier": 2,
+              "kind": "major",
+              "cost": 1,
+              "requires": [
+                "khien_day_len.t1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-guardian-20"
+              }
+            },
+            {
+              "id": "khien_day_len.t3",
+              "tier": 3,
+              "kind": "major",
+              "cost": 1,
+              "requires": [
+                "khien_day_len.t2"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-guardian-30"
+              }
+            },
+            {
+              "id": "khien_day_len.t4",
+              "tier": 4,
+              "kind": "major",
+              "cost": 3,
+              "requires": [
+                "khien_day_len.t3"
+              ],
+              "gate": {
+                "level": 40,
+                "story": "TL-guardian-40",
+                "earlyLevel": 35
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "classId": "mage",
+      "kind": "class",
+      "branches": [
+        {
+          "id": "set_nhay",
+          "laneId": "set_nhay",
+          "nodes": [
+            {
+              "id": "set_nhay.t0",
+              "tier": 0,
+              "kind": "major",
+              "cost": 0,
+              "requires": [],
+              "gate": {
+                "level": 1
+              }
+            },
+            {
+              "id": "set_nhay.t1",
+              "tier": 1,
+              "kind": "major",
+              "cost": 1,
+              "requires": [
+                "set_nhay.t0"
+              ],
+              "gate": {
+                "level": 10,
+                "story": "TL-mage-10"
+              }
+            },
+            {
+              "id": "set_nhay.t2",
+              "tier": 2,
+              "kind": "major",
+              "cost": 1,
+              "requires": [
+                "set_nhay.t1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-mage-20"
+              }
+            },
+            {
+              "id": "set_nhay.t3",
+              "tier": 3,
+              "kind": "major",
+              "cost": 1,
+              "requires": [
+                "set_nhay.t2"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-mage-30"
+              }
+            },
+            {
+              "id": "set_nhay.t4",
+              "tier": 4,
+              "kind": "major",
+              "cost": 3,
+              "requires": [
+                "set_nhay.t3"
+              ],
+              "gate": {
+                "level": 40,
+                "story": "TL-mage-40",
+                "earlyLevel": 35
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "classId": "ranger",
+      "kind": "class",
+      "branches": [
+        {
+          "id": "dau_chong",
+          "laneId": "dau_chong",
+          "nodes": [
+            {
+              "id": "dau_chong.t0",
+              "tier": 0,
+              "kind": "major",
+              "cost": 0,
+              "requires": [],
+              "gate": {
+                "level": 1
+              }
+            },
+            {
+              "id": "dau_chong.t1",
+              "tier": 1,
+              "kind": "major",
+              "cost": 1,
+              "requires": [
+                "dau_chong.t0"
+              ],
+              "gate": {
+                "level": 10,
+                "story": "TL-ranger-10"
+              }
+            },
+            {
+              "id": "dau_chong.t2",
+              "tier": 2,
+              "kind": "major",
+              "cost": 1,
+              "requires": [
+                "dau_chong.t1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-ranger-20"
+              }
+            },
+            {
+              "id": "dau_chong.t3",
+              "tier": 3,
+              "kind": "major",
+              "cost": 1,
+              "requires": [
+                "dau_chong.t2"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-ranger-30"
+              }
+            },
+            {
+              "id": "dau_chong.t4",
+              "tier": 4,
+              "kind": "major",
+              "cost": 3,
+              "requires": [
+                "dau_chong.t3"
+              ],
+              "gate": {
+                "level": 40,
+                "story": "TL-ranger-40",
+                "earlyLevel": 35
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
