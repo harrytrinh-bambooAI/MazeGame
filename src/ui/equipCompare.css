@@ -4,3 +4,12 @@
 .eq-cmp-power { font-size: 15px }
 .eq-cmp em { font-style: normal }
 .eq-cmp-stat small { opacity: 0.8 }
+
+/* B-K-251228-263: điện thoại ngang (cao ≤ 500) — khung chi tiết món không cuộn dọc: ⚡ và "Mặc được" chung một dòng; từng chỉ số đã có mũi tên tăng/giảm ngay ở bảng chỉ số bên trên nên ẩn hàng chỉ số trong bảng so. */
+@media (min-width: 600px) and (max-height: 500px) {
+  .eq-cmp { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; margin: 2px 0; padding: 4px 8px; font-size: 12px }
+  .eq-cmp > * { grid-column: 1 / -1 }
+  .eq-cmp > .eq-cmp-power { grid-column: 1; grid-row: 1; font-size: 13px }
+  .eq-cmp > [data-testid='ec-can'] { grid-column: 2; grid-row: 1 }
+  .eq-cmp > .eq-cmp-row.wrap { display: none }
+}
