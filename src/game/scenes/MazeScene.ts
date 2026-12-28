@@ -652,7 +652,6 @@ export class MazeScene extends Phaser.Scene {
   private syncViews(alpha: number, t0: number) {
     const now = this.world.time;
     // Camera: bám mình; mình ngã trong đội thì bám một bạn còn đứng (để còn xem trận và biết chỗ cứu mình).
-    if (this.party) this.pickCameraTarget();
     this.world.heroes.forEach((h, i) => {
       // Bạn vào giữa ván (World.addSeat): dựng hình khi chưa có (BUG-SOC8-02).
       const v = (this.heroViews[i] ??= this.mkHeroView!(h));
@@ -661,6 +660,7 @@ export class MazeScene extends Phaser.Scene {
       if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
       v.sprite.setVisible(!h.removed || h.seat === this.mySeat);
     });
+    if (this.party) this.pickCameraTarget(); // sau khi dựng hình: bạn mới vào giữa ván có thể là mục tiêu camera
     this.marks?.update(now);
     for (const e of this.world.enemies) {
       let v = this.enemyViews.get(e.uid);

@@ -38,9 +38,9 @@ export class PartyMarks {
   readonly pingLevels: string[] = [];
 
   constructor(
-    scene: Phaser.Scene,
+    private scene: Phaser.Scene,
     private world: World,
-    profiles: readonly (MarkProfile | null)[],
+    private profiles: readonly (MarkProfile | null)[],
     private mySeat: number,
     private reduceMotion: () => boolean,
     /** Emote đang hiện của một chỗ (đồng hồ giao diện, không phải giờ sim). */
@@ -49,8 +49,15 @@ export class PartyMarks {
     private pingAt: (seat: number) => number | undefined = () => undefined,
   ) {
     this.g = scene.add.graphics().setDepth(DEPTH.fx - 2);
-    this.world.heroes.forEach((_h, i) => {
-      const p = profiles[i];
+    this.growTo();
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy());
+  }
+
+  /** Dựng thẻ/💤/emote cho mọi chỗ của World chưa có (bạn vào giữa ván: `World.addSeat` thêm chỗ sau khi lớp hình đã dựng). */
+  private growTo() {
+    const scene = this.scene;
+    for (let i = this.tags.length; i < this.world.heroes.length; i++) {
+      const p = this.profiles[i];
       const label = `${p?.n ?? CLASS_GLYPH[p?.cls ?? ''] ?? ''}`.slice(0, 12);
       this.tags.push(
         scene.add
@@ -70,8 +77,7 @@ export class PartyMarks {
       );
       this.shown.push(null);
       this.seen.push([]);
-    });
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy());
+    }
   }
 
   private destroy() {
@@ -80,6 +86,7 @@ export class PartyMarks {
   }
 
   update(now: number) {
+    this.growTo();
     const g = this.g.clear();
     const calm = this.reduceMotion();
     for (const h of this.world.heroes) this.one(g, h, now, calm);
