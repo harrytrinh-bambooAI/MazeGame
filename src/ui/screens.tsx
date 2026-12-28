@@ -877,7 +877,7 @@ function Toasts({ app }: { app: App }) {
   return (
     <div class="toasts" aria-live="polite">
       {toasts.map((t) => (
-        <div key={t.id} class={`toast ${t.tone}${t.item ? ' with-item' : ''}`} data-testid={t.item ? 'toast-autoequip' : undefined}>
+        <div key={t.id} class={`toast ${t.tone}${t.item ? ' with-item' : ''}`} data-testid={t.item || t.worn ? 'toast-autoequip' : undefined}>
           {t.text}
           {t.item && <Icon atlas="icons_items" frame={itemIconFrame(app.content, t.item as Pick<ItemRecord, 'templateId' | 'slot'>)} size={28} />}
         </div>

@@ -56,6 +56,8 @@ export interface Toast {
   id: number;
   text: string;
   tone: 'info' | 'reward' | 'warn' | 'level';
+  /** Số món đã gom trong toast Tự mặc đồ (B-287). */
+  worn?: number;
   /** Món hiện icon cạnh chữ (toast Tự mặc đồ). */
   item?: { templateId: string; slot: string };
 }
@@ -1545,8 +1547,11 @@ export class App {
 
   toast(text: string, tone: Toast['tone'] = 'info', item?: Toast['item']) {
     this.logs.log.event('ui.toast', { text, tone });
-    const t: Toast = { id: toastSeq++, text, tone, ...(item ? { item } : {}) };
-    this.store.set((s) => ({ toasts: [...s.toasts.slice(-3), t] }));
+    // B-287: toast Tự mặc đồ ("🧥 món") đến liên tiếp → gộp thành 1 toast "🧥 Đã mặc N món" (không chồng 3–5 cái); tối đa 3 toast cùng lúc.
+    const prev = item ? this.store.get().toasts.find((x) => x.item !== undefined || x.worn !== undefined) : undefined;
+    const worn = prev && text.startsWith('🧥 ') ? (prev.worn ?? 1) + 1 : 0;
+    const t: Toast = worn ? { id: toastSeq++, text: `🧥 Đã mặc ${worn} món`, tone, worn } : { id: toastSeq++, text, tone, ...(item ? { item } : {}) };
+    this.store.set((s) => ({ toasts: [...s.toasts.filter((x) => x.id !== prev?.id).slice(-2), t] }));
     setTimeout(() => this.store.set((s) => ({ toasts: s.toasts.filter((x) => x.id !== t.id) })), 3200);
   }
 }
