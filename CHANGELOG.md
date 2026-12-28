@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Thanh bộ đồ trên đầu khung nhân vật trong Balo gọn lại: mỗi bộ một chip (dấu bậc + x/12), bỏ dãy chấm mốc nên không còn tràn mép, không đè ô đồ; trên điện thoại 2 bộ xếp dọc lọt vào khoảng trống giữa hàng ô đầu; chạm vẫn mở chi tiết (Mason, B-K-251228-283).
 - Bán nhanh trong Balo: món được chọn giữ đúng viền màu độ hiếm (tím, cam) thay vì viền xanh lam chung, chỉ thêm dấu ✔; nút loại Tím / Huyền thoại khi bật vẫn giữ màu độ hiếm (Mason, B-K-251228-279).
 
 ## [0.8.1] · 2026-12-28
