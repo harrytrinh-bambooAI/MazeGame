@@ -2,7 +2,8 @@
 // Thuần TypeScript (không Phaser/DOM): đồng hồ được truyền vào nên test chạy bằng relay giả + đồng hồ giả.
 import type { LanSession } from '@/net/session';
 import { hostPaused } from '@/net/room';
-import type { AppMsg, HeroProfile, SeatBase, SeatSummary, StartInfo } from '@/net/protocol';
+import { ENG_FLAG, type AppMsg, type HeroProfile, type SeatBase, type SeatSummary, type StartInfo } from '@/net/protocol';
+import { foldEngEvents } from './eng';
 import { seatFromBase } from './summary';
 import { EXTRAP_MAX_MS, extrapolate, INTERP_MIN_MS, JitterMeter } from './interp';
 import { SelfPredictor } from './predict';
@@ -200,6 +201,7 @@ export class HostLink implements LinkCommon {
     const w = this.world;
     if (!w || this.closed || !this.session.addToParty(ls, base)) return false;
     const i = w.addSeat(seat);
+    this.engJoin(w, i, ls, sum);
     this.info.party.push(ls);
     this.info.profiles.push(this.session.room.members.find((m) => m.seat === ls)?.hero ?? null);
     this.info.start = { ...this.info.start, seats: [...this.info.start.seats, base] };
@@ -207,6 +209,17 @@ export class HostLink implements LinkCommon {
     this.remotes.set(ls, { lobbySeat: ls, seat: i, mx: 0, my: 0, revive: false, at: 0, lastTick: -1, attack: false, interact: false, skill: null, help: null, away: false });
     this.sendFull(ls);
     return true;
+  }
+
+  /** Cỗ máy (US-091-15): máy cũ vào giữa ván → tắt cho cả ván (mọi lane null, không bật lại); máy có cờ + loadout → lane của chỗ mới. */
+  private engOff = false;
+  private engJoin(w: World, i: number, ls: number, sum?: SeatSummary) {
+    const en = w.engines;
+    if (!en) return;
+    const has = !!this.session.room.members.find((m) => m.seat === ls)?.f?.includes(ENG_FLAG);
+    if (!has) this.engOff = true;
+    if (this.engOff) en.lanes.fill(null);
+    else en.lanes[i] = sum?.eng ? { kind: sum.eng.kind, params: sum.eng.params } : null;
   }
 
   /** Rớt/nối lại: gỡ chỗ (bóng đứng yên) / trả chỗ + gửi ảnh đầy đủ. */
@@ -308,7 +321,7 @@ export class HostLink implements LinkCommon {
       this.lastFullAt = now;
       this.stats.fulls++;
     }
-    const ev = w.takeNetEvents().map((e) => (e['type'] === 'exitReached' && !this.exitOk() ? { type: 'hint', text: 'waitExit' } : e));
+    const ev = foldEngEvents(w.takeNetEvents(), (s) => w.engines?.lanes[s]?.kind ?? '').map((e) => (e['type'] === 'exitReached' && !this.exitOk() ? { type: 'hint', text: 'waitExit' } : e));
     this.send({ k: 'snap', n: this.seq++, ...(full ? { full: true } : {}), d: d as unknown as Record<string, unknown>, ...(ev.length ? { ev } : {}) }, '*');
   }
 

@@ -9,8 +9,11 @@ import { z } from 'zod';
  * 4: sảnh theo bản đồ (`pick/count/wait`, `to:'all'`, `lock.party`, vào phòng đang chơi ở dạng chờ, `joined.party`), mã 4|6 số, lỗi `wait`. Relay nhận cả 3 và 4 (máy v3 không vào được phòng đang chơi).
  * 5: vào giữa ván (tin `seat`: host báo có chỗ mới) + cờ tính năng `f` trong `hello` (K-251227-222). Relay nhận 3, 4, 5; máy v4 vẫn chơi được (bỏ qua `seat`, không có `f`).
  * 6: xã hội LAN 0.8.1 (K-251228-SOC-2): thẻ thông tin `iAsk/iCard`, lời mời vào tổ `inv/invAns`, cửa sổ đổi đồ `tPut/tTake/tGold/tLock/tCount`; cờ `soc` trong `hello.f`. Relay nhận 3–6; máy v5 vào phòng v6 vẫn chơi được (bỏ qua tin mới, không có cờ `soc` nên không đổi đồ).
+ * (0.9.1, B-K-251229-319) Cỗ máy chơi chung: KHÔNG đổi `PROTOCOL_VERSION` (relay + máy 0.9.0 vẫn vào được); chỉ THÊM cờ `eng` trong `hello.f`, trường `eng` (loadout) trong `hello.sum` và sự kiện `eng` trong `ev` của `snap` (không có loại tin mới).
  */
 export const PROTOCOL_VERSION = 6;
+/** Cờ `hello.f` (0.9.1): máy này hiểu cỗ máy chơi chung và đang bật TALENT_LIVE. Một máy trong phòng thiếu cờ → host tắt cỗ máy cho cả ván. */
+export const ENG_FLAG = 'eng';
 /** Cờ tính năng trong `hello.f`: máy này hiểu thẻ thông tin, lời mời và cửa sổ đổi đồ (v6). Máy không có cờ → các nút xã hội xám, không gửi tin mới. */
 export const SOC_FLAG = 'soc';
 /** Thẻ thông tin: tối đa 10 ô đồ (10 loại ô, Dom chốt nới 9 → 10). */
@@ -73,6 +76,16 @@ const KitWire = z.object({
   basicMul: z.number().finite().min(0).max(10),
 });
 
+/** Loadout cỗ máy của một ghế (0.9.1): Lối `id`, tầng cao nhất đã mua `t`, ⭐ `s`, và số đã tính (`kind` + `params`) host đưa thẳng vào `WorldOptions.engines.lanes[ghế]`. */
+export const EngLoadout = z.object({
+  id: z.string().min(1).max(40),
+  t: z.number().int().min(0).max(4),
+  s: z.number().int().min(0).max(99),
+  kind: z.string().min(1).max(16),
+  params: z.record(z.string().max(24), z.number().finite()).refine((r) => Object.keys(r).length <= 16),
+});
+export type EngLoadout = z.infer<typeof EngLoadout>;
+
 /**
  * Tóm tắt nhân vật của một bạn gửi cho host (đi cùng `hello`): đủ để host dựng chỗ của bạn đó trong sim — chỉ số, vũ khí, kỹ năng,
  * chỉ số phụ của đồ, pet và phần trăm máu bình hồi phục (cho nút Giúp). Không có túi đồ, vàng, tên thật, cờ cốt truyện.
@@ -89,6 +102,8 @@ export const SeatSummary = SeatBase.extend({
   /** Phần trăm máu tối đa của người nhận mà một bình hồi phục (host điền `healPct`). */
   potionPct: z.number().min(0).max(1),
   kit: KitWire.nullable().optional(),
+  /** 0.9.1: loadout cỗ máy. Vắng = TALENT_LIVE tắt / máy cũ (không có cờ `eng`); null = bật nhưng bé không có Lối. */
+  eng: EngLoadout.nullable().optional(),
 });
 export type SeatSummary = z.infer<typeof SeatSummary>;
 

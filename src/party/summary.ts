@@ -8,7 +8,11 @@ import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { ItemRecord } from '@/domain/records';
 import type { HeroWeapon } from '@/sim/hero';
 import type { PartySeat } from '@/sim/world';
-import { SeatBase, SeatSummary } from '@/net/protocol';
+import { ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
+import type { RoomView } from '@/net/room';
+import { talentLive } from '@/domain/character/talents';
+import { engineLoadoutOf } from '@/sim/engines/lanes';
+import type { EnginesOptions } from '@/sim/engines/types';
 import type { Stats } from '@/domain/character/stats';
 
 const WEAPON_OF: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon' };
@@ -44,6 +48,10 @@ export function buildSummary(content: Content, char: CharacterRecord, items: Rea
     potionPct: potionPct(content),
     kit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level) : null,
   };
+  if (talentLive(content)) {
+    const l = engineLoadoutOf(content, char.classId, char.flags);
+    sum.eng = l && { ...l, params: l.params as Record<string, number> }; // loadout cỗ máy (G14): cờ tắt → không có khoá `eng`, hello y như 0.9.0
+  }
   for (const k of ['K', 'L', 'SPACE'] as const) {
     const s = skills[k];
     if (s) sum.skills[k] = { id: s.id, classId: s.classId, name: s.name.slice(0, 60), key: s.key, unlock: s.unlock, manaCost: s.manaCost, cooldownMs: s.cooldownMs, castMs: s.castMs, behavior: s.behavior, params: s.params, desc: s.desc.slice(0, 240), ...(s.variantOf ? { variantOf: s.variantOf } : {}) };
@@ -73,4 +81,15 @@ export function seatFromSummary(sum: SeatSummary): PartySeat {
 /** Chỗ trong sim từ phần cơ bản (client: World phản chiếu, không chạy luật nên không cần kỹ năng). */
 export function seatFromBase(b: SeatBase): PartySeat {
   return { stats: b.stats as Stats, petId: b.pet, weapon: b.weapon, hasShield: b.shield };
+}
+
+/**
+ * Cỗ máy cho ván chơi chung (B-K-251229-319, host): lane theo loadout từng ghế. Null (tắt cho cả ván) khi TALENT_LIVE tắt hoặc BẤT KỲ máy nào trong nhóm
+ * thiếu cờ `eng` (máy cũ). Máy này (host) có cờ khi chính tóm tắt của nó mang `eng`; máy khác theo `hello.f`.
+ */
+export function enginesForParty(content: Content, sums: readonly (SeatSummary | undefined)[], party: readonly number[], room: Pick<RoomView, 'me' | 'members'>): EnginesOptions | null {
+  if (!talentLive(content)) return null;
+  const has = party.map((ls, i) => (ls === room.me ? sums[i]?.eng !== undefined : !!room.members.find((m) => m.seat === ls)?.f?.includes(ENG_FLAG)));
+  if (!has.length || !has.every(Boolean)) return null;
+  return { lanes: sums.map((s) => (s?.eng ? { kind: s.eng.kind, params: s.eng.params } : null)) };
 }
