@@ -1238,7 +1238,7 @@ kbd {
 .touch-controls:not([data-mode=touch]) .tj-thumb { display: none }
 .tb .tb-kb {
   position: absolute;
-  top: 5%;
+  top: 4%;
   left: 50%;
   transform: translateX(-50%);
   min-width: 1.4em;
@@ -1247,11 +1247,30 @@ kbd {
   background: #0b0d1fd9;
   border: 1px solid var(--rim);
   font-family: var(--font-title);
-  font-size: max(10px, calc(var(--tb) * 0.2));
+  font-size: max(10px, calc(var(--tb) * 0.15));
   line-height: 1.25;
   text-align: center;
   z-index: 2;
   pointer-events: none;
+}
+/* B-280: nhãn nút tay cầm/phím là huy hiệu nhỏ ở góc; nút có số đếm (bình máu, đèn) dồn nhãn sang góc trái để số đếm (góc phải) không bị đè. */
+.tb-potion .tb-kb,
+.tb-lantern .tb-kb {
+  left: 4%;
+  padding: 0 2px;
+  transform: none;
+}
+.tb-potion .tb-badge,
+.tb-lantern .tb-badge {
+  right: 4%;
+}
+/* Chừa chỗ phía trên cho huy hiệu nhãn; icon phóng theo cỡ nút (--ico-k đặt ở TouchControls.layout) để không bị teo trên màn lớn. */
+.touch-controls:not([data-mode=touch]) .tb-util,
+.touch-controls:not([data-mode=touch]) .tb-e {
+  padding-top: calc(var(--tb) * 0.16);
+}
+.tb .tb-key > .icon {
+  zoom: var(--ico-k, 1);
 }
 .tb .tb-label {
   font-size: max(11px, calc(var(--tb) * 0.19));
@@ -2021,8 +2040,9 @@ body.touch-on .toasts {
   }
   /* Đang chơi bằng nút cảm ứng: thông báo nằm gọn trong khe giữa vòng cần ảo và cụm nút (TouchControls đặt biến). */
   body.touch-on .toasts {
-    left: var(--tc-free-l, calc(25vw / var(--ui-z, 1)));
-    right: var(--tc-free-r, calc(25vw / var(--ui-z, 1)));
+    /* B-280: biến do TouchControls đặt tính bằng px màn hình, còn #ui bị phóng --ui-z lần → chia lại, nếu không khe bị hẹp (web 1920: thông báo thành cột một chữ một dòng). */
+    left: calc(var(--tc-free-l, 25vw) / var(--ui-z, 1));
+    right: calc(var(--tc-free-r, 25vw) / var(--ui-z, 1));
     transform: none;
     max-width: none;
   }
@@ -2870,6 +2890,7 @@ body.touch-on .toasts {
   }
   .accounts-phone > h1 {
     font-size: 1.5em;
+    padding-left: 44px; /* B-280: chừa chỗ cho nút ↻ (reload-chip, cố định góc trái trên) — không che chữ "M" */
   }
   .accounts-phone .accounts {
     display: grid;
