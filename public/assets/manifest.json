@@ -1091,6 +1091,78 @@
       }
     },
     {
+      "key": "tiles_neon_crystal_mine",
+      "group": "tiles_neon_crystal_mine",
+      "png": {
+        "1": "atlases/tiles_neon_crystal_mine.png",
+        "2": "atlases/tiles_neon_crystal_mine@2x.png"
+      },
+      "json": {
+        "1": "atlases/tiles_neon_crystal_mine.json",
+        "2": "atlases/tiles_neon_crystal_mine@2x.json"
+      }
+    },
+    {
+      "key": "tiles_neon_forest",
+      "group": "tiles_neon_forest",
+      "png": {
+        "1": "atlases/tiles_neon_forest.png",
+        "2": "atlases/tiles_neon_forest@2x.png"
+      },
+      "json": {
+        "1": "atlases/tiles_neon_forest.json",
+        "2": "atlases/tiles_neon_forest@2x.json"
+      }
+    },
+    {
+      "key": "tiles_neon_gear_citadel",
+      "group": "tiles_neon_gear_citadel",
+      "png": {
+        "1": "atlases/tiles_neon_gear_citadel.png",
+        "2": "atlases/tiles_neon_gear_citadel@2x.png"
+      },
+      "json": {
+        "1": "atlases/tiles_neon_gear_citadel.json",
+        "2": "atlases/tiles_neon_gear_citadel@2x.json"
+      }
+    },
+    {
+      "key": "tiles_neon_mist_swamp",
+      "group": "tiles_neon_mist_swamp",
+      "png": {
+        "1": "atlases/tiles_neon_mist_swamp.png",
+        "2": "atlases/tiles_neon_mist_swamp@2x.png"
+      },
+      "json": {
+        "1": "atlases/tiles_neon_mist_swamp.json",
+        "2": "atlases/tiles_neon_mist_swamp@2x.json"
+      }
+    },
+    {
+      "key": "tiles_neon_sun_moon_castle",
+      "group": "tiles_neon_sun_moon_castle",
+      "png": {
+        "1": "atlases/tiles_neon_sun_moon_castle.png",
+        "2": "atlases/tiles_neon_sun_moon_castle@2x.png"
+      },
+      "json": {
+        "1": "atlases/tiles_neon_sun_moon_castle.json",
+        "2": "atlases/tiles_neon_sun_moon_castle@2x.json"
+      }
+    },
+    {
+      "key": "tiles_neon_village",
+      "group": "tiles_neon_village",
+      "png": {
+        "1": "atlases/tiles_neon_village.png",
+        "2": "atlases/tiles_neon_village@2x.png"
+      },
+      "json": {
+        "1": "atlases/tiles_neon_village.json",
+        "2": "atlases/tiles_neon_village@2x.json"
+      }
+    },
+    {
       "key": "tiles_sun_moon_castle",
       "group": "tiles_sun_moon_castle",
       "png": {
@@ -15678,6 +15750,24 @@
       "creep_nam_den",
       "creep_nam_lao",
       "tiles_mist_swamp"
+    ],
+    "neon_crystal_mine": [
+      "tiles_neon_crystal_mine"
+    ],
+    "neon_forest": [
+      "tiles_neon_forest"
+    ],
+    "neon_gear_citadel": [
+      "tiles_neon_gear_citadel"
+    ],
+    "neon_mist_swamp": [
+      "tiles_neon_mist_swamp"
+    ],
+    "neon_sun_moon_castle": [
+      "tiles_neon_sun_moon_castle"
+    ],
+    "neon_village": [
+      "tiles_neon_village"
     ],
     "sun_moon_castle": [
       "boss_eclipse_dragon-0",

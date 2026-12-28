@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bộ map tuỳ chọn đầu tiên "Mê Cung Neon" cho cả 5 vùng và Làng: tường sáng viền neon màu từng vùng, sàn lưới tối, cửa / chìa / bẫy giữ nguyên hình cũ; mới có hình, chưa chọn được trong game (Heather, B-K-251229-297).
 
 ## [0.8.3] · 2026-12-28
 - Balo: bảng Bán nhanh và Sắp xếp giờ nằm trên thanh bộ đồ (trước đó thanh vẽ đè che chip và lưới); chip loại ghi tên trên, số dưới nên "Huyền thoại" không tràn; màu độ hiếm đổi cho khỏi trùng viền đang chọn: Tốt xanh lơ → xanh lá, Thần thoại trắng → hồng (Mason, B-K-251228-286).
