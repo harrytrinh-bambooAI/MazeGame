@@ -142,6 +142,7 @@ function pickQuestsV084(c: Content, regionId: string, rng: Rng, difficulty: Ques
   return src.slice(0, count).map((t) => ({ templateId: t.id, difficulty }));
 }
 const LIVE: Content = { ...content, questChains: { ...content.questChains, live: true } };
+const OFF: Content = { ...content, questChains: { ...content.questChains, live: false } };
 const REGIONS6 = ['village', 'forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'];
 
 describe('pickQuests · US-090-9', () => {
@@ -177,7 +178,7 @@ describe('pickQuests · US-090-9', () => {
   it('cờ tắt: chain hợp lệ cũng bị bỏ qua (giống 0.8.3)', () => {
     const a = new Rng('off');
     const b = new Rng('off');
-    expect(pickQuests(content, 'forest', a, 'medium', 2, [], { id: 'L1', step: 2 })).toEqual(pickQuestsV084(content, 'forest', b, 'medium', 2));
+    expect(pickQuests(OFF, 'forest', a, 'medium', 2, [], { id: 'L1', step: 2 })).toEqual(pickQuestsV084(OFF, 'forest', b, 'medium', 2));
     expect(a.next()).toBe(b.next());
   });
 
