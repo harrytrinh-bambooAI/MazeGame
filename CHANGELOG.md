@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kế hoạch kỹ thuật v1.01: soát bản kế hoạch của PO (ước công sức cho từng ý, kể cả 8 ý kết hợp 3 dòng game), cây trấn phái theo luật mới 8 điểm tiêu tự chọn (Ben, K-251228-274).
 - Kế hoạch kỹ thuật cho đợt gameplay mới (chưa đổi game): bản đồ đổi hình, nhiệm vụ nối chuỗi và nhiệm vụ cùng đội, 2 nghề + hệ mới, chọn nhân vật và đổi nghề, cây trấn phái 8 điểm (Ben, K-251228-274, Docs/tech/GAMEPLAY-NEXT-TECH.md).
 
 ## [0.8.1] · 2026-12-28

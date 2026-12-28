@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2026-12-28
+Phiên bản: v1.01 · 2026-12-28
 
 # Gameplay kế tiếp (0.9.x → 1.0) · phương án kỹ thuật
 
@@ -9,7 +9,7 @@ Yêu cầu (Harry 28/12, nguyên văn): "suggest updating game play giúp trẻ 
 Nguồn (đọc 28/12/2026, commit 53a6c5a6): `src/content/schemas.ts`, `src/content/data/{classes,classKit,quests,story,regions,progression}.json`, `src/domain/character/{character,classKit,skills,skillBooks,power}.ts`, `src/domain/records.ts`, `src/storage/{saveBundle,characterBundle}.ts`, `src/sim/{world,hero,quests}.ts`, `src/sim/maze/{generate,params}.ts`, `src/sim/golden/scenarios.ts`, `src/net/protocol.ts`, `src/domain/story/partyStory.ts`, `src/game/scenes/MazeScene.ts`, `src/game/view/{LevelView,ActorView}.ts`, `src/ui/screens.tsx`, `Design/03-ban-do/*`, `Design/StyleExplore/*`, `Design/_kit/{DECISIONS,STYLE}.md`, `Docs/design/CLASS-SKILL-PROPOSAL.md` (mẫu "cờ tắt mặc định" §5), `Docs/platform/PARTY-MAP-PLAN.md`.
 
 Tóm tắt:
-- **Tổng ≈ 46–60 agent-ngày** (5 mục + cân bằng 1.0, chưa tính vẽ mới cho 2 nghề và bộ map). Mục nặng nhất: (c) 2 nghề + hệ mới ≈ 16–20.
+- **Lõi (a)–(e) + 1.0 ≈ 48–63 agent-ngày** (v1.01: cây trấn phái tăng 9–12 → 11–15 theo TRAN-PHAI-01 và chiêu lớn mẫu của PO cần ghép hành vi). Ý kết hợp 3 dòng game G1–G8 + ý PO thêm ≈ 33–45 (mục 7.3), làm sau lõi. Chưa tính vẽ. Mục nặng nhất: (c) 2 nghề + hệ ≈ 16–20; G8 Giữ Đèn ≈ 9–12.
 - **Không mục nào cần tạo lại golden.** Mọi luật mới trong `src/sim` đi sau cờ `WorldOptions` mặc định tắt (mẫu `classKit`, `foeRespawn`, `castRefund`); golden dựng World bằng `baseStats`/`referenceHeroStats` của 3 nghề cũ (`scenarios.ts:132`) nên chỉ cần **không sửa số của 3 nghề cũ** trong `classes.json`/`classKit.json`.
 - Dữ liệu người chơi mới lưu bằng **cờ trong `flags`** (mẫu `kitslot:`, `skilltier:`, `variant:`) để app bản cũ và đồng bộ đám mây không làm rơi dữ liệu; riêng nghề mới phải chặn app cũ (xem §2.3 R1).
 - Chơi chung với máy bản cũ: thêm **giao thức v7 + cờ trong `hello.f`**; máy thiếu cờ vẫn vào phòng được nhưng tính năng mới tắt cho cả ván (host quyết định).
@@ -123,27 +123,31 @@ Hai phần, nên tách thẻ:
 
 ### 2.5 (e) Cây trấn phái (3–4 chiêu lớn + nút nhỏ, 8 điểm, khoá nhiệm vụ + cấp 10/20/30/40)
 
-**Mô hình dữ liệu** (`content/data/talents.json`, zod trong `schemas.ts`):
+**Mô hình dữ liệu** (`content/data/talents.json`, zod trong `schemas.ts`) — **sửa ở v1.01 theo TRAN-PHAI-01** (Harry 28/12: 8 điểm là tổng điểm bé TIÊU; cây ≈ 16 nút, nhiều hướng; mỗi hướng trọn 2/3/4/5 điểm tính cả nút nhỏ; nút lớn giá 1 hoặc 3):
 ```
-TalentTree { id, classId, element?, nodes: TalentNode[], points: 8 }
-TalentNode { id, kind: 'major' | 'minor', name, icon, maxRank: 1..3, cost: 1..2,
-             requires?: nodeId[],                       // đường nối trong cây
-             gate: { level: 10|20|30|40, story?: questId }, // dùng lại mẫu progression.skillUnlocks
-             effect: { stats?: {atk?,def?,hp?,mana?,speed?,crit?,cdr?…}   // nút nhỏ
-                     | skill?: skillId                   // chiêu lớn: một SkillDef trong classKit.json
-                     | mod?: { skill: skillId, params: {...} } } }
+TalentTree   { id, kind: 'class' | 'element', classId?, element?, budget: 8, branches: TalentBranch[] }
+TalentBranch { id, element,                        // mỗi hướng bám đúng MỘT hệ (ART-SYNC-01)
+               gate: { level: 10|20|30|40, story?: questId },   // mẫu progression.skillUnlocks
+               style: { icon, color, fx, sfx },    // bảng phong cách Designer duyệt (ART-SYNC-01)
+               nodes: TalentNode[] }               // 1 nút lớn + 1–3 nút nhỏ
+TalentNode   { id, kind: 'major' | 'minor', name, icon,
+               cost: number,                       // GIÁ RIÊNG TỪNG NÚT: major ∈ {1,3}, minor = 1
+               requires?: nodeId[],                // nút nhỏ cần nút lớn của hướng
+               effect: { stats?: {...} | skill?: skillId | mod?: { skill, params } } }
 ```
-- 3–4 nút `major` (mỗi mốc 10/20/30/40 một chiêu lớn) + 6–8 nút `minor`; tổng chi phí cả cây > 8 để bé **phải chọn**.
-- "Mỗi hệ" (*giả định*): cây theo nghề, có 1–2 nhánh theo hệ (`element`) khi (c) có hệ; trước đó cây chỉ theo nghề.
+- Bất biến (test content, chạy máy): tổng `cost` mỗi hướng ∈ {2,3,4,5}; tổng cả cây > `budget` (≈ 18 > 8 → bé phải chọn); major có `cost` 1|3, minor 1; mỗi nút nhỏ `requires` nút lớn cùng hướng; `node.icon/fx` thuộc họ hình của `branch.element` (ART-SYNC-01, có bảng `elementStyles` trong content để test so).
+- Bỏ `maxRank`: mỗi nút mua một lần (giá đã nằm ở `cost`), đơn giản cho trẻ.
 
-**Điểm và khoá**
-- Điểm có = số mốc đã qua × 2 (cấp 10/20/30/40 → tối đa 8) — *giả định*, PO chốt (Q5).
-- Mở nút khi: đủ cấp `gate.level` **và** xong nhiệm vụ `gate.story` → gọi thẳng `unlockReady` hiện có. HUD nhắc bằng `pendingRitual` hiện có.
-- Nhiệm vụ trấn phái: thêm `StoryQuest` `kind: 'side'` theo nghề (4 nhiệm vụ/nghề, chạy bằng các loại bước có sẵn) → content, không code sim mới.
-
-**Lưu**: cờ `tal:<classId>:<nodeId>:<rank>` (theo nghề để đổi nghề không mất). Tẩy điểm = xoá cờ của nghề đó. Không đổi `SAVE_VERSION`; app cũ giữ nguyên cờ khi đồng bộ (chỉ không áp hiệu lực).
+**Điểm và khoá** (sửa v1.01)
+- Ngân sách cố định **8 điểm tiêu** (`budget`), **không** phát điểm theo cấp (bỏ giả định v1.00 "2 điểm mỗi mốc"). Cái giới hạn ở cấp thấp là **hướng còn khoá**, không phải số điểm: cấp 10 chỉ mở hướng mốc 10 (trọn 2 điểm) → bé tiêu được tối đa 2. Bản PO v0.01 §5.2 còn ghi "2 điểm mỗi mốc" → xem 7.1 #1.
+- Mở hướng khi: đủ cấp `gate.level` **và** xong nhiệm vụ `gate.story` → gọi thẳng `unlockReady` hiện có. HUD nhắc bằng `pendingRitual` hiện có.
+- Hợp lệ khi mua nút: hướng đã mở, `requires` đã có, tổng `cost` đã tiêu + giá ≤ 8. Hàm thuần `talentSpend(tree, owned, level, flags)` → test bảng.
+- Nhiệm vụ trấn phái: `StoryQuest` `kind: 'side'` theo nghề (4 mẫu Gan/Trí/Đội/Lòng của PO, đổi bối cảnh) → dữ liệu, không code sim mới.
+- Cây nghề + cây hệ (Q1 của PO): nếu làm cả hai thì **chung một ngân sách 8** hay mỗi cây 8? Đề xuất kỹ thuật: chung 8 (tránh phình chỉ số gấp đôi).
+**Lưu**: cờ `tal:<classId|element>:<nodeId>` (theo nghề để đổi nghề không mất). Tẩy điểm = xoá cờ của nghề đó. Không đổi `SAVE_VERSION`; app cũ giữ nguyên cờ khi đồng bộ (chỉ không áp hiệu lực).
 
 **Áp hiệu lực**
+- v1.01: phần lớn chiêu lớn mẫu của PO **ghép 2 hành vi** (vd `slow_zone` + `shield`) hoặc cần luật nhỏ mới (lao tới bạn ngã, khiên cho bạn, chia sát thương) → cần (1) chiêu ghép `also: [behavior]` trong sim, (2) 2–3 tham số mới (`dashTo: ally`, `teamShieldPct`, `reviveOnArrive`). Chỉ chạy khi chiêu trấn phái có mặt → golden không đổi; nhưng host bản cũ không hiểu → bắt buộc cờ `tal` trong `hello.f` (host cũ: gỡ chiêu lớn khỏi chỗ đó, nút nhỏ chỉ số vẫn đúng).
 - Nút nhỏ: cộng trong `characterStats` (đã nhận `flags`) → **⚡ Chiến lực tự đúng** (`power.ts`) và tự đi vào `SeatBase.stats` (máy của bé tự tính) → chơi chung đúng **kể cả host bản cũ**.
 - Chiêu lớn: đưa vào kho chiêu `kitPool`/`kitVault` như một chiêu mở thêm, gắn vào ô K/L/SPACE bằng cờ `kitslot:` hiện có. Chiêu là `SkillDef` thường → đi qua `SkillWire` (`behavior` là chuỗi). Nếu chiêu lớn dùng **behavior mới** thì host bản cũ không chạy được → host gỡ chiêu đó khỏi chỗ của bé khi bé thiếu cờ `tal` trong `hello.f` (hoặc chỉ dùng behavior có sẵn — khuyên cho đợt đầu).
 - Sim: không đổi nếu chỉ dùng chỉ số + behavior có sẵn + `params`. Behavior mới (nếu có) đi sau cờ như (c).
@@ -152,7 +156,7 @@ TalentNode { id, kind: 'major' | 'minor', name, icon, maxRank: 1..3, cost: 1..2,
 
 | Đụng | `content/data/talents.json` + `story.json` (nhiệm vụ trấn phái) + `classKit.json` (chiêu lớn), `schemas.ts`, `domain/character/{talents.ts mới, stats.ts, classKit.ts (kitPool), power.ts (test)}`, `ui/` bảng cây, `HudScene` nhắc, `net/protocol.ts` (cờ `tal` chỉ khi có behavior mới) |
 |---|---|
-| Ước lượng | **L: 9–12** cho 3 nghề cũ (mô hình + domain + test 2–3, UI cây 2–3, nhiệm vụ 12 cái 2–3, chiêu lớn 12 cái + cân bằng 3) ; +2–3 mỗi nghề mới (tính trong c) |
+| Ước lượng | **L: 11–15** cho 3 nghề cũ (v1.01; mô hình + domain + test 2–3, UI cây 16 nút + nút Gợi ý 3, 12 nhiệm vụ 2–3, chiêu ghép + 3 tham số sim 2–3, 15 chiêu lớn + cân bằng 2–3) ; +2–3 mỗi nghề mới (tính trong c); cây hệ riêng (Q1 b) +6–8 |
 | Golden | **Không** (golden dựng chỉ số bằng `baseStats`/`referenceHeroStats`, không qua cờ người chơi; sim không đổi khi chỉ dùng behavior có sẵn) |
 | Rủi ro | Phình chỉ số (8 điểm cộng dồn với classKit + bộ đồ + Ấn) → cần trần trong `characterStats` và đo bot; trẻ khó hiểu cây → giới hạn 3–4 lựa chọn mỗi mốc |
 | Phụ thuộc | Q5; PO viết 12 nhiệm vụ (dùng loại bước có sẵn) |
@@ -172,7 +176,7 @@ TalentNode { id, kind: 'major' | 'minor', name, icon, maxRank: 1..3, cost: 1..2,
 | Đợt | Nội dung | Cờ | Giao thức | Golden | Agent-ngày |
 |---|---|---|---|---|---|
 | 0.9.0 | (a) skin map (1 skin thử) · (b1) nhiệm vụ nối chuỗi | `MAP_SKIN_LIVE` (app) | không đổi | không | 6–8 |
-| 0.9.1 | (e) cây trấn phái 3 nghề cũ (chỉ behavior có sẵn) + 12 nhiệm vụ trấn phái | `TALENT_LIVE` (app) | không đổi | không | 9–12 |
+| 0.9.1 | (e) cây trấn phái 3 nghề cũ (16 nút, ngân sách 8, chiêu ghép) + 12 nhiệm vụ trấn phái + G4 nút Gợi ý | `TALENT_LIVE` (app) | v7 + `tal` | không | 11–15 |
 | 0.9.2 | (b2) nhiệm vụ co-op | `WorldOptions.coopQuests` | v7 + `coop` | không | 5–7 |
 | 0.9.3 | (d1) chọn nhân vật + (d2) đổi nghề | `HERO_PICK_LIVE` (app) | `HeroProfile.lk` tùy chọn | không | 7–9 |
 | 0.9.4–0.9.5 | (c) 2 nghề + hệ (dữ liệu → sim sau cờ → vẽ → cân bằng) + cây trấn phái nghề mới | `WorldOptions.elements`, `cls2` | v7 + `cls2` | không | 16–20 |
@@ -189,9 +193,10 @@ Vì sao thứ tự này: đợt đầu chỉ đụng lớp vẽ/domain (rủi ro
 | (b2) Nhiệm vụ co-op | M | 5–7 | Không (cờ `coopQuests`) | Kẹt khi rớt mạng; trễ mạng khi bấm cùng lúc |
 | (c) 2 nghề + hệ mới | XL | 16–20 (+vẽ 4 atlas, VFX) | Không (cờ `elements`, không sửa số nghề cũ) | Cân bằng 5 nghề × hệ; vẽ là đường găng; máy/app cũ |
 | (d) Chọn nhân vật + nghề tự do | M | 7–9 (+vẽ đầu/bảng màu) | Không | Giả định "một bé một nghề" rải khắp repo |
-| (e) Cây trấn phái | L | 9–12 | Không | Phình chỉ số; trẻ khó hiểu cây |
+| (e) Cây trấn phái (v1.01) | L | 11–15 | Không | Phình chỉ số; trẻ khó hiểu cây 16 nút; chiêu ghép cần cờ `tal` |
 | Cân bằng + phát hành 1.0 | S | 3–4 | Không | e2e chập chờn khi máy tải |
-| **Tổng** | | **≈ 46–60** | **0 mục** | |
+| **Tổng lõi** | | **≈ 48–63** | **0 mục** | |
+| Ý PO thêm + G1–G8 (mục 7.3) | | ≈ 33–45 | 0 mục (điều kiện: Phòng Thử Chiêu không đặt trong level `village`) | |
 
 3 rủi ro lớn nhất: (1) cân bằng 5 nghề × hệ × cây 8 điểm × đội 1–3 — cần bot đo trước khi bật; (2) vẽ (4 atlas nghề mới + đầu nhân vật + bộ skin) là đường găng, code xong trước vẽ sẽ phải chờ; (3) tương thích bản cũ: app cũ dưới SW nhiều ngày — enum đóng (`ClassId`, `SeatBase.weapon`) và `InfoCard.strict()` làm máy cũ từ chối tin/save nếu thêm trường mà không có cờ.
 
@@ -203,11 +208,66 @@ Vì sao thứ tự này: đợt đầu chỉ đụng lớp vẽ/domain (rủi ro
 | Q2 | "Hệ" là nguyên tố (Lửa/Băng/…) hay hệ phái/nhánh nghề? | Nguyên tố, 4 hệ, khắc chế vòng tròn, sau cờ |
 | Q3 | Chọn nhân vật đổi đến mức nào: màu/mặt hay cả dáng người? | D1-a: đầu/bảng màu trên thân nghề |
 | Q4 | Đổi nghề: miễn phí? cần nhiệm vụ? | Miễn phí ở làng, giữ điểm cây theo nghề |
-| Q5 | 8 điểm có theo mốc (2 điểm mỗi mốc 10/20/30/40)? Tẩy điểm có giá? | 2 điểm/mốc; tẩy miễn phí ở làng |
+| Q5 | ĐÃ CHỐT TRAN-PHAI-01 (v1.01): 8 điểm là tổng tiêu, giá riêng từng nút. Còn hỏi: cây nghề + cây hệ chung 8 hay mỗi cây 8? Tẩy điểm có giá? | Chung 8; tẩy miễn phí ở làng |
 
 ## 7. Soát kỹ thuật bản PO (Mia)
 
-Chưa có bản nháp `Docs/product/GAMEPLAY-NEXT-PLAN.md` trên `origin/plan/gameplay-next-po` lúc viết (28/12, kiểm bằng `git ls-remote`). Mục này sẽ được ghi ở v1.01 khi Jarvis gửi bản v0.01: mỗi ý tưởng một dòng *khả thi / công sức / rủi ro / đụng golden?*. Không sửa tài liệu của Mia.
+Bản soát: `Docs/product/GAMEPLAY-NEXT-PLAN.md` **v0.01 · 2026-12-28**, đọc từ worktree `plan-po` (chưa commit). Không sửa tài liệu của Mia. Luật Harry 28/12 đã áp: TRAN-PHAI-01, ART-SYNC-01, GAME-BLEND-01 (`.claude/DECISIONS.md`). Cỡ: S ≤ 3 · M 4–7 · L 8–12 · XL > 12 agent-ngày, chưa tính vẽ.
+
+### 7.1 Trả lời 6 câu PO nhờ (§9 của Mia)
+
+| # | Câu | Trả lời kỹ thuật | Cỡ · agent-ngày | Golden |
+|---|---|---|---|---|
+| 1 | Schema có "hướng", nút lớn giá 3, tổng tiêu ≤ 8; Đồng Lòng (chia sát thương) làm bằng hành vi có sẵn được không | Được: mô hình §2.5 đã sửa (`branches`, `cost` riêng từng nút, `budget: 8`, bất biến 2/3/4/5 kiểm bằng test). **Khác PO**: theo TRAN-PHAI-01 không phát "2 điểm mỗi mốc"; ngân sách 8 cố định, cấp thấp bị giới hạn bằng hướng còn khoá (đề nghị Mia sửa §5.2 dòng "Điểm có"). Đồng Lòng **chia thật** sát thương = luật sim mới (chuyển sát thương sang Hộ vệ) → không có sẵn; rẻ hơn: `teamShieldPct` (bạn trong vùng giảm sát thương, Hộ vệ không gánh) — 1 tham số mới | trong (e); chia thật +2 | Không (chỉ chạy khi chiêu có mặt) |
+| 2 | PA-B (classKit trong ván chung) trước 0.9.4? trước 0.9.2? | Mã ở 53a6c5a6 **đã gửi kit qua `SeatSummary.kit`** và chiêu kit qua `kitSkillsFor` (`party/summary.ts:34,45`), World ván chung bật `classKit` (`MazeScene.ts:402`). Ghi CLASS-PARTY-A (27/12) đã cũ so với mã → chỉ cần Jarvis/PO ghi lại quyết định + bot đo đội. Không chặn 0.9.2 (vai hành động) | S · 1 (đo + ghi) | Không |
+| 3 | Phản Ứng Hệ: khoá RNG thế nào; có bảng khắc chế vòng không | **Không cần RNG**: mỗi quái nhớ `lastElement` + tick trúng; trúng hệ khác trong 180 tick (3 s) → phản ứng tất định, hiệu ứng dùng lại `slowMul`/`stunMs`/`pushForce`/`healTeamPct`. Cờ `elements` tắt → không đọc trường, không ghi trạng thái. Bảng khắc chế vòng 5 hệ (G2) = dữ liệu `combat.elements.cycle` + hệ số, cùng cờ | F1 M · 4–5 trên nền `elements` | Không (cờ) |
+| 4 | Một hệ dùng chung nhiều nghề (Gió ở Xạ thủ và Kiếm Sĩ Lướt) | Được: `classKit.json` đã có `line` (chuỗi) theo từng chiêu; thêm `element` vào `SkillDef` + bảng `lineElement` (line → hệ). Chiêu vẫn theo `classId`, hệ là nhãn chung | S · 1 | Không |
+| 5 | Mục 6: Đá Ghép, Thẻ Map, vòng Hệ, Giữ Đèn | Xem bảng 7.3 | — | — |
+| 6 | Trần chỉ số nút nhỏ; Phòng Thử Chiêu; Cùng Gia Đình | Trần: `combat.talentCaps` theo chỉ số, kẹp **riêng phần cộng từ cây** trong `characterStats` (không đụng số cũ) — trong (e). Phòng Thử Chiêu: S · 2–3 — đã có `game/skillTrial.ts` (thử phím chưa mở); phòng bù nhìn phải là **level riêng** (`training`), **không** thêm vào level `village` vì golden có kịch bản `village-script`. Cùng Gia Đình: S–M · 2–3 — hệ số nhận sát thương theo chỗ `PartySeat.dmgTakenMul` sau cờ, máy bé tự khai trong `SeatSummary` (trường tùy chọn) | xem cột trái | Không (điều kiện level riêng) |
+
+### 7.2 Từng ý tưởng của PO (§1.1, §3, §4)
+
+| Ý (PO) | Khả thi | Cỡ · agent-ngày | Golden | Ghi chú kỹ thuật / rủi ro |
+|---|---|---|---|---|
+| #1 Nhiệm vụ đội chia vai | Có | M · 5–7 (= b2) | Không | Vai theo hành động: đúng, không phụ thuộc nghề. Bảng 5 nhiệm vụ dùng bước có sẵn + `together`/`handoff`/`role`. "Tường Đổi Chỗ" cần `anchor` giữ khi người neo rớt mạng → luật hạ dạng một người |
+| #2 Map tuỳ chọn (4 bộ) | Có | S–M · 3–4 + vẽ | Không | Mở bằng cờ `boss:<id>` có sẵn: đúng. Chọn theo vùng ở `ui/base.tsx`: đúng chỗ |
+| #3 Phản Ứng Hệ | Có, sau `elements` | M · 4–5 | Không | Tất định (7.1 #3). Rủi ro: hiệu ứng chồng → giới hạn 1 phản ứng/quái/2 s |
+| #4 Phòng Thử Chiêu | Có | S · 2–3 | Không nếu level riêng | Bù nhìn = quái không đánh, máu hồi đầy |
+| #5 Huy hiệu vai | Có | S · 1–2 | Không | Đếm hành động theo chỗ ở host (giả định: cần thêm bộ đếm theo chỗ nếu sim chưa có) |
+| #6 Cùng Gia Đình | Có | S–M · 2–3 | Không (cờ) | Cần PO chốt ai bật (đội trưởng) — không đọc tuổi (không dữ liệu cá nhân) |
+| #7 Phòng Đố Vui | Có | S · 2 | Không | Dữ liệu: bước `rotate`/`sequence`/`light` có sẵn, mẫu mới id mới |
+| #8 Boss chia vai mọi vùng | Có | L · 8–10 | Không nếu sau cờ ván chung | Mỗi boss một mẫu `partyPatterns`; bot đo từng boss |
+| #9 Căn Nhà Đom Đóm | Có | M · 5–6 | Không | Lưu cờ/bản ghi trang trí; vẽ nhiều |
+| #10 Pet đi nhặt | Có | M · 4 | Không (cờ) | Pet là thực thể sim → sau cờ; loại trừ vật nhiệm vụ |
+| #11 Truyện tranh theo chặng | Có | S code · 1 + vẽ L | Không | Chỉ UI + cờ mốc |
+| N1 Người Thắp Sáng | Có | trong (c) | Không | `healTeamPct` **đã có** trong sim (`skills.ts:51`) → không cần behavior `heal` mới cho chữa đội; chỉ "soi bẫy" là luật mới |
+| N2 Kiếm Sĩ Lướt | Có | trong (c) | Không | Đòn thường 3 nhát = đổi `basicAttack` → cần behavior đòn thường mới (nhỏ) |
+| H1 Ánh Sáng (1 hệ mới) | Có | trong (c) | Không | Chỉ 1 hệ mới rẻ hơn 4 hệ của v1.00 → (c) có thể về 14–18 nếu Harry chọn |
+| §4 Chọn bé + đổi nghề | Có | M · 7–9 (= d) | Không | "Tủ đồ nghề" (mặc lại bộ cũ khi đổi nghề) là phần mới so với v1.00: +1 (cờ `wardrobe:<classId>:<slot>:<itemId>` hoặc bản ghi) |
+
+### 7.3 Mục 6 của PO: G1–G8 (GAME-BLEND-01 — chưa có ước tính ở v0.01)
+
+| # | Ý | Khả thi | Cỡ · agent-ngày | Golden | Cách làm / rủi ro |
+|---|---|---|---|---|---|
+| G1 | Nghề = Môn Phái (Sư Phụ NPC, huy hiệu) | Có | S · 2–3 + vẽ NPC | Không | `npcs.json` thêm 5 NPC (giá trị `service` mới `school`), huy hiệu = icon; nhiệm vụ nhập môn = dữ liệu. Thêm NPC vào làng **đổi level `village`** nếu NPC đứng trong sim → đặt NPC ở lớp vẽ làng như NPC hiện có (kiểm golden `village-script`) |
+| G2 | Vòng Hệ tương sinh khắc bằng màu | Có, sau `elements` | S · 2–3 (trên c) | Không (cờ) | `combat.elements.cycle` + `enemies.element?`; viền màu quái ở lớp vẽ. Hệ phụ (Gió/Sét/Ánh Sáng) ngoài vòng = hệ số 1 |
+| G3 | Chuỗi NPC + mở trấn phái bằng nhiệm vụ | Có | 0 thêm | Không | = (b1) + nhiệm vụ của (e) |
+| G4 | Cây nhiều hướng + nút Gợi ý | Có | S · 1 (trên e) | Không | Gợi ý = `presets[]` theo vai trong `talents.json`, áp bằng cùng hàm `talentSpend` |
+| G5 | Đá Ghép Chiêu | Có, **nên gộp với Ấn** | M · 5–7 | Không | Ấn hiện tại đã là "gắn vào chiêu, cộng/nhân `params`" (`skillBooks.ts` `applySkillProgress`, cờ `skillrune:`). Đá = mở rộng Ấn: ô đá mọi bậc, nhiều loại. Đá Đôi = `count` (chỉ `power_shot`), Đá Nảy = `bounces` (chỉ `bounce_shot`), Đá Rộng = `radius`/`aoeRadius` → cần bảng "đá hợp hành vi nào". **Đá Lửa (cháy theo thời gian) = trạng thái mới trong sim** → để sau, sau cờ. Ưu điểm: `SkillWire.params` đã đi qua mạng → host bản cũ vẫn áp đúng các đá chỉ đổi tham số. Rủi ro: 2 hệ thống trùng (Ấn + Đá) → PO chọn gộp |
+| G6 | Thẻ Map biến tấu | Có | M · 4–6 | Không (cờ) | Thẻ = hệ số lúc chạy trong `WorldOptions.mapCards` (máu/cỡ quái, tầm nhìn), **không** đổi bộ sinh mê cung (máy khách sinh mê cung từ seed → lệch). "Nhiều Đom Đóm" = hệ số thưởng ở lớp app, không thêm vật sim. Ván chung: host gửi thẻ trong `start.g` (trường tùy chọn) + cờ `card` trong `hello.f` |
+| G7 | Vai đội rõ + chiêu cuối theo cấp | Có | S · 2 | Không | Icon vai ở sảnh/HUD; chiêu cuối = chiêu lớn của (e). Không ép đội hình |
+| G8 | Chế độ Giữ Đèn (không PvP) | Có nhưng lớn | L · 9–12 | Không (level mới + cờ) | Mới: thực thể Đèn có máu, quái **nhắm Đèn** (AI mới), đợt quái theo nhịp, điều kiện thua, snapshot máu Đèn, cờ `lamp` trong `hello.f`. Dùng lại `spawner`/`elite`. Đề xuất **sau 1.0** (đợt 1.1), không đưa vào 1.0 |
+| — | ART-SYNC-01 (skin/icon/hiệu ứng/hệ/thuộc tính đồng bộ) | Có | S · 1–2 | Không | Kiểm bằng máy: bảng `elementStyles` (màu, họ icon, họ fx) trong content + test: mọi chiêu/nút/đá có `element` thì `fx`/`icon` thuộc họ của hệ đó. Bắt được lỗi kiểu H-26 (icon đá, hiệu ứng búa sấm) trước khi phát hành |
+
+Tổng mục 7.3 + ý PO thêm (#4–#11 trừ #1–#3, F1, tủ đồ, ART-SYNC): **≈ 33–45 agent-ngày** (G1 2–3, G2 2–3, G4 1, G5 5–7, G6 4–6, G7 2, G8 9–12, F1 4–5, #4 2–3, #5 1–2, #6 2–3, #7 2; tủ đồ 1; ART-SYNC 1–2; chưa gồm #8–#11). Golden: 0 mục, với điều kiện Phòng Thử Chiêu và NPC Sư Phụ không thêm vật vào level `village` của sim.
+
+### 7.4 Lộ trình của PO (§7): góp ý
+
+- Đồng ý thứ tự 0.9.0 → 1.0. Sửa: 0.9.1 cần **giao thức v7 + cờ `tal`** (chiêu lớn ghép hành vi), không phải "không đổi giao thức"; ước 11–15 thay 9–12.
+- G8 Giữ Đèn chuyển **sau 1.0** (L, AI mới); G5 Đá Ghép làm ở 0.9.5–1.0 chỉ với đá đổi tham số (gộp Ấn), Đá Lửa sau 1.0.
+- 52 nhiệm vụ Thử Luyện (Q1 b): dữ liệu 4 mẫu → ≈ 5–6 agent-ngày nội dung + thoại; khuyên Q1 (a) như PO.
+- Lệnh kiểm mỗi thẻ giữ như §3: `npx vitest run src/sim/golden`, `git diff --stat src/sim/golden` = 0, `node tools/check-boundaries.mjs`.
 
 ## Lịch sử
+- v1.01 · 2026-12-28 · Mục 7 soát bản PO v0.01 (Mia, K-251228-273): khả thi/cỡ/agent-ngày/golden cho 11 ý, nghề, hệ, F1, G1–G8 và 6 câu §9; sửa mô hình cây trấn phái theo TRAN-PHAI-01 (ngân sách 8 cố định, giá riêng từng nút, hướng, bảng phong cách ART-SYNC-01); (e) 9–12 → 11–15; bảng tổng thêm dòng G1–G8 · (Tech Lead) Ben
 - v1.00 · 2026-12-28 · Tạo mới: hiện trạng, phương án (a)–(e), ràng buộc, chia đợt 0.9.0 → 1.0, bảng ước lượng, 5 câu chốt; mục Soát bản PO chờ bản v0.01 · (Tech Lead) Ben, K-251228-274
