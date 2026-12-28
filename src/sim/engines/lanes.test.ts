@@ -1,5 +1,5 @@
 // B-K-251229-317 · nối dữ liệu Lối (engines.json, cờ tal:* / mastery:*) vào WorldOptions.engines.lanes[chỗ]; đếm enemyHit eng:true → ⭐.
-import { buildContent, getContent, RAW_CONTENT } from '@/content';
+import { buildContent, RAW_CONTENT } from '@/content';
 import { masteryAfterRun, masteryFlag } from '@/domain/character/mastery';
 import { talentFlag } from '@/domain/character/talents';
 import { withStars } from './index';
@@ -7,12 +7,12 @@ import { engineOptionsFor } from './lanes';
 import { addEnemy, engineDamages, idle, mkWorld, strike } from './testkit';
 
 const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true } });
+const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 const lane = (id: string) => live.engines.lanes.find((l) => l.id === id)!;
 const flags = (...f: string[]) => Object.fromEntries(f.map((x) => [x, true as const]));
 
 describe('nối Lối vào sim (B-317)', () => {
   it('cờ TALENT_LIVE tắt → engines = null (World.engines = null)', () => {
-    const off = getContent();
     expect(engineOptionsFor(off, [{ classId: 'guardian', flags: {} }])).toBeNull();
     expect(mkWorld(engineOptionsFor(off, [{ classId: 'guardian', flags: {} }]) ?? undefined).engines).toBeNull();
   });

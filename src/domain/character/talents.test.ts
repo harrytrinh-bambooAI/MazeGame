@@ -1,11 +1,11 @@
 // US-091-7 (AC-7-4, 7-6, 7-7, 7-8, 7-9, 7-11, FC-7-10), US-091-8 (AC-8-1 phần cờ, 8-2 phần luật, 8-5), US-091-9 (AC-9-2..9-8), US-091-10 (AC-10-3, 10-4, 10-5, 10-7).
-import { buildContent, getContent, RAW_CONTENT, type Content } from '@/content';
+import { buildContent, RAW_CONTENT, type Content } from '@/content';
 import { engineParamsAt, masteryAfterRun, masteryFlag, masteryFlagsToAdd, masteryStars } from './mastery';
 import { storyFlag } from '../story/story';
 import { talentBuyCheck, talentFlag, talentLaneOf, talentOwned, talentPendingRitual, talentQuestsFor, talentRespecFlags, talentRespecPlace, talentSpend, talentTreeOf, talentUnlockReady } from './talents';
 
 const on = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true } });
-const off = getContent();
+const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 type F = Record<string, true>;
 const L = 'khien_day_len';
 const done = (...lv: number[]): F => Object.fromEntries(lv.map((x) => [storyFlag(`TL-guardian-${x}`), true as const]));

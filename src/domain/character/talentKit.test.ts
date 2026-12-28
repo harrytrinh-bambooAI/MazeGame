@@ -1,12 +1,12 @@
 // US-091-11 · AC-091-11-1, 11-3, 11-6, 11-7, FC-091-11-8 (TC-091-11-1, 3, 6, 7, 8). AC-11-2 (HUD 3 nút) và AC-11-4 (tung chiêu trong ván) kiểm ở e2e / sim, không ở domain.
-import { buildContent, getContent, RAW_CONTENT, type ClassId } from '@/content';
+import { buildContent, RAW_CONTENT, type ClassId } from '@/content';
 import { kitLoadoutIds, kitPool, kitSkillsOf, kitSlotFlagDiff, kitSlotsAfter, talentSkillsOf } from './classKit';
 import { variantOfSkill } from './skillBooks';
 import { storyFlag } from '../story/story';
 import { talentFlag, talentRespecFlags } from './talents';
 
 const on = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true } });
-const off = getContent();
+const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 type F = Record<string, true>;
 const LANE: Record<ClassId, string> = { guardian: 'khien_day_len', mage: 'set_nhay', ranger: 'dau_chong' };
 const flagsOf = (c: ClassId, tiers: number[]): F => ({

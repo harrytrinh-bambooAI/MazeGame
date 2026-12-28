@@ -15,8 +15,8 @@ describe('talents.json', () => {
     expect(content.talents.budget).toBe(8);
   });
 
-  it('TALENT_LIVE tắt mặc định (PD-500)', () => {
-    expect(content.talents.live).toBe(false);
+  it('cờ live là boolean (giá trị do bản phát hành quyết, không ép ở test)', () => {
+    expect(typeof content.talents.live).toBe('boolean');
   });
 
   it('AC-091-7-2 · giá T0 0, T1-T3 1, T4 3; tổng Lối 6 ≤ 8', () => {

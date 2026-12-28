@@ -1,5 +1,5 @@
 // US-091-8 · AC-091-8-1, 8-2, 8-3, 8-6, 8-7, 8-8, FC-091-8-10 + US-091-9 (ghi ⭐ sau ván) + US-091-11 AC-5 (tẩy → chiêu lớn rời ô): lệnh talent.* và lưu cờ.
-import { buildContent, getContent, RAW_CONTENT, type ClassId } from '@/content';
+import { buildContent, RAW_CONTENT, type ClassId } from '@/content';
 import { newRequestId } from '@/core/ids';
 import { kitLoadoutIds } from '@/domain/character/classKit';
 import { masteryFlag } from '@/domain/character/mastery';
@@ -9,7 +9,7 @@ import { MemoryStorage } from '@/storage/memoryStorage';
 import { LocalGameService } from './LocalGameService';
 
 const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true } });
-const off = getContent();
+const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 const L = 'khien_day_len';
 const allQuests = [10, 20, 30, 40].map((x) => storyFlag(`TL-guardian-${x}`));
 

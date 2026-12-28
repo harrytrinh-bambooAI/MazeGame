@@ -1,6 +1,6 @@
 // B-K-251229-319 · US-091-15: sự kiện `eng` gộp trong `snap` (AC-091-15-2), loadout (AC-1), sát thương không partyScale (AC-7).
 import { readdirSync, readFileSync } from 'node:fs';
-import { buildContent, getContent, RAW_CONTENT } from '@/content';
+import { buildContent, RAW_CONTENT } from '@/content';
 import { masteryFlag } from '@/domain/character/mastery';
 import { talentFlag } from '@/domain/character/talents';
 import { engineLoadoutOf, engineOptionsFor } from '@/sim/engines/lanes';
@@ -9,6 +9,7 @@ import { TILE } from '@/sim/grid';
 import { AppMsg, EngLoadout } from '@/net/protocol';
 import { foldEngEvents } from './eng';
 
+const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true } });
 const flags = (...f: string[]) => Object.fromEntries(f.map((x) => [x, true as const]));
 const hit = (seat: number, x: number, y: number) => ({ type: 'enemyHit', uid: 1, damage: 5, x, y, killed: false, seat, eng: true });
@@ -20,7 +21,7 @@ describe('US-091-15 · loadout từ nhân vật (AC-1)', () => {
     const l = engineLoadoutOf(live, 'mage', f)!;
     expect(l).toMatchObject({ id: 'set_nhay', t: 2, s: 2, kind: 'spread' });
     expect(EngLoadout.safeParse(l).success).toBe(true);
-    expect(engineLoadoutOf(getContent(), 'mage', f)).toBeNull();
+    expect(engineLoadoutOf(off, 'mage', f)).toBeNull();
     expect(engineOptionsFor(live, [{ classId: 'mage', flags: f }])!.lanes![0]).toEqual({ kind: l.kind, params: l.params });
   });
 });

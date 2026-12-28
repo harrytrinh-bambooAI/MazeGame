@@ -1,21 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { getContent } from '@/content';
+import { buildContent, RAW_CONTENT } from '@/content';
 import { talentModel } from './talentModel';
 
-const content = getContent();
-const live = <T>(f: () => T): T => {
-  content.talents.live = true;
-  try {
-    return f();
-  } finally {
-    content.talents.live = false;
-  }
-};
+const content = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true } });
+const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
+const live = <T>(f: () => T): T => f();
 
 describe('talentModel (US-091-12)', () => {
   it('cờ tắt → không có tab (null)', () => {
-    expect(talentModel(content, { classId: 'guardian', level: 50, flags: {} })).toBeNull();
+    expect(talentModel(off, { classId: 'guardian', level: 50, flags: {} })).toBeNull();
   });
   it('AC-091-12-1/8: mỗi nghề đúng 1 Lối, 5 tầng, ô điểm 8 = đặc + rỗng + xám (PD-501), câu mô tả 6–10 chữ', () => {
     live(() => {
