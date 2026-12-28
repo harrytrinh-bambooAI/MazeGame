@@ -22,7 +22,7 @@ class FakeCache {
   }
 }
 
-function boot(version: string, store: Map<string, FakeCache>, fetchImpl: (r: Req) => Promise<{ ok: boolean }>) {
+function boot(version: string, store: Map<string, FakeCache>, fetchImpl: (r: Req) => Promise<{ ok: boolean }>, hashes: Record<string, string> = {}) {
   const open = async (n: string) => {
     if (!store.has(n)) store.set(n, new FakeCache());
     return store.get(n)!;
@@ -47,7 +47,7 @@ function boot(version: string, store: Map<string, FakeCache>, fetchImpl: (r: Req
     clients: { claim: async () => undefined },
     skipWaiting: () => undefined,
   };
-  const src = readFileSync('tools/sw.template.js', 'utf8').replace("'__VERSION__'", JSON.stringify(version)).replace('__SHELL__', '["http://x/index.html"]');
+  const src = readFileSync('tools/sw.template.js', 'utf8').replace("'__VERSION__'", JSON.stringify(version)).replace('__SHELL__', '["http://x/index.html"]').replace('__HASHES__', JSON.stringify(hashes));
   new Function('self', 'caches', 'fetch', 'URL', src)(self, cachesApi, fetchImpl, URL);
   const run = async (t: string, ev: Record<string, unknown>) => {
     let p: Promise<unknown> = Promise.resolve();
@@ -61,18 +61,40 @@ describe('sw.template cache', () => {
   it('R3: kích hoạt bản mới giữ atlas/giọng đã tải, xoá phần còn lại của cache cũ', async () => {
     const store = new Map<string, FakeCache>();
     const old = new FakeCache();
-    await old.put('http://x/assets/atlases/a.png', { ok: true });
+    await old.put('http://x/assets/atlases/a.png?h=aaaaaaaa', { ok: true });
     await old.put('http://x/audio/voice/v.mp3', { ok: true });
     await old.put('http://x/assets/index-old.js', { ok: true });
     store.set('mca-old', old);
-    const sw = boot('new', store, async () => ({ ok: true }));
+    const sw = boot('new', store, async () => ({ ok: true }), { 'assets/atlases/a.png': 'aaaaaaaa' });
     await sw.run('install', {});
     await sw.run('activate', {});
-    expect([...store.keys()]).toEqual(['mca-new-r2']);
-    const urls = [...store.get('mca-new-r2')!.m.keys()];
-    expect(urls).toContain('http://x/assets/atlases/a.png');
+    expect([...store.keys()]).toEqual(['mca-new-r3']);
+    const urls = [...store.get('mca-new-r3')!.m.keys()];
+    expect(urls).toContain('http://x/assets/atlases/a.png?h=aaaaaaaa');
     expect(urls).toContain('http://x/audio/voice/v.mp3');
     expect(urls).not.toContain('http://x/assets/index-old.js');
+  });
+
+  it('B-281: atlas cũ không mã băm (bản ≤0.8.1) hoặc mã đã đổi bị bỏ khi kích hoạt; atlas đổi nội dung tải lại từ mạng', async () => {
+    const store = new Map<string, FakeCache>();
+    const old = new FakeCache();
+    await old.put('http://x/assets/atlases/icons_items.png', { ok: true }); // bản cũ không mã băm
+    await old.put('http://x/assets/atlases/fx_skills.png?h=11111111', { ok: true }); // mã cũ
+    await old.put('http://x/audio/voice/v.mp3', { ok: true }); // giọng: tên đã băm → giữ
+    store.set('mca-old', old);
+    let fetched = 0;
+    const sw = boot('new', store, async () => (fetched++, { ok: true, clone() { return this; } } as never), { 'assets/atlases/icons_items.png': 'bbbbbbbb', 'assets/atlases/fx_skills.png': '22222222' });
+    await sw.run('install', {});
+    await sw.run('activate', {});
+    const urls = [...store.get('mca-new-r3')!.m.keys()];
+    expect(urls).toEqual(expect.arrayContaining(['http://x/audio/voice/v.mp3']));
+    expect(urls.filter((u) => u.includes('atlases'))).toEqual([]);
+    // trang xin atlas không mã băm → không được trả bản cũ, phải ra mạng và lưu dưới URL có mã
+    await sw.run('fetch', { request: { url: 'http://x/assets/atlases/icons_items.png', method: 'GET', mode: 'cors' } });
+    expect(fetched).toBe(1);
+    expect([...store.get('mca-new-r3')!.m.keys()]).toContain('http://x/assets/atlases/icons_items.png?h=bbbbbbbb');
+    await sw.run('fetch', { request: { url: 'http://x/assets/atlases/icons_items.png', method: 'GET', mode: 'cors' } });
+    expect(fetched).toBe(1); // lần 2: trúng cache
   });
 
   it('R2: trượt cache của mình thì lấy từ cache mca-* khác, không ra mạng', async () => {
@@ -99,12 +121,12 @@ describe('sw.template cache', () => {
     expect(fetched).toBe(0);
   });
 
-  it('ACCV-R1: tên cache đổi (-r2) để SW cũ bị xoá khi kích hoạt', async () => {
+  it('ACCV-R1: tên cache đổi (-r3) để SW cũ bị xoá khi kích hoạt', async () => {
     const store = new Map<string, FakeCache>();
     store.set('mca-cur', new FakeCache());
     const sw = boot('cur', store, async () => ({ ok: true }));
     await sw.run('install', {});
     await sw.run('activate', {});
-    expect([...store.keys()]).toEqual(['mca-cur-r2']);
+    expect([...store.keys()]).toEqual(['mca-cur-r3']);
   });
 });

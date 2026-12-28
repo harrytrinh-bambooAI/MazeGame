@@ -31,9 +31,16 @@ function offlinePlugin(): Plugin {
       const shell = ['./', ...files];
       const hash = createHash('sha1');
       for (const f of files) hash.update(f).update(readFileSync(join(outDir, f)));
+      // Atlas không băm trong tên (giọng đọc đã có mã băm trong tên .mp3): sw lưu theo URL kèm ?h=<mã băm nội dung> nên đổi nội dung là máy phải tải lại (B-K-251228-281).
+      const hashes: Record<string, string> = {};
+      for (const f of walk(outDir).map((x) => relative(outDir, x).split('\\').join('/')).sort()) {
+        if (f.startsWith('assets/atlases/')) hashes[f] = createHash('sha1').update(readFileSync(join(outDir, f))).digest('hex').slice(0, 8);
+      }
+      hash.update(JSON.stringify(hashes));
       const sw = readFileSync(fileURLToPath(new URL('./tools/sw.template.js', import.meta.url)), 'utf8')
         .replace("'__VERSION__'", () => JSON.stringify(hash.digest('hex').slice(0, 12)))
-        .replace('__SHELL__', () => JSON.stringify(shell));
+        .replace('__SHELL__', () => JSON.stringify(shell))
+        .replace('__HASHES__', () => JSON.stringify(hashes));
       writeFileSync(join(outDir, 'sw.js'), sw);
     },
   };

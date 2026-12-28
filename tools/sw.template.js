@@ -7,8 +7,19 @@
 // - Còn lại: bản đã lưu trước, chưa có thì tải mạng rồi lưu.
 const VERSION = '__VERSION__';
 const SHELL = __SHELL__;
-// -r2: đổi tên cache để máy chạy SW cũ (từng cache nhầm /api/) xoá cache cũ khi kích hoạt bản này (ACCV-R1).
-const CACHE = `mca-${VERSION}-r2`;
+// Mã băm nội dung của atlas (đường dẫn tương đối → 8 ký tự). Atlas không băm trong tên nên lưu cache theo URL kèm ?h=<mã> (B-K-251228-281).
+const HASHES = __HASHES__;
+// -r3: đổi tên cache để máy còn atlas cũ không mã băm (bản ≤0.8.1 dùng mãi atlas cũ) bỏ chúng khi kích hoạt bản này.
+const CACHE = `mca-${VERSION}-r3`;
+const SCOPE_PATH = new URL(self.registration.scope).pathname;
+// URL dùng làm khoá cache cho tệp có mã băm; tệp khác → null.
+const keyOf = (u) => {
+  const url = new URL(typeof u === 'string' ? u : u.url, self.registration.scope);
+  const h = HASHES[url.pathname.slice(SCOPE_PATH.length)];
+  if (!h) return null;
+  url.search = `?h=${h}`;
+  return url.href;
+};
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
@@ -16,12 +27,13 @@ self.addEventListener('install', (e) => {
 });
 
 // Phần tải dần (atlas hình, giọng đọc): chép từ cache cũ sang cache mới trước khi xoá, để cập nhật lúc mạng yếu không làm mất hình đã tải (UPD-R3).
-const KEEP = /\/(assets\/atlases|audio\/voice)\//;
+// Atlas: chỉ giữ mục có đúng URL kèm mã băm hiện tại (nội dung chưa đổi); không mã băm hoặc mã cũ thì bỏ. Giọng đọc (.mp3 đã băm trong tên): giữ nguyên.
+const VOICE = /\/audio\/voice\/[^/]+\.mp3$/;
 const carryOver = async (old) => {
   const dst = await caches.open(CACHE);
   const src = await caches.open(old);
   for (const req of await src.keys()) {
-    if (!KEEP.test(req.url) || (await dst.match(req))) continue;
+    if ((keyOf(req.url) !== req.url && !VOICE.test(req.url)) || (await dst.match(req))) continue;
     const res = await src.match(req);
     if (res) await dst.put(req, res);
   }
@@ -62,6 +74,15 @@ const networkFirst = async (req) => {
 
 const cacheFirst = async (req) => {
   const cache = await caches.open(CACHE);
+  const key = keyOf(req);
+  if (key) {
+    // Khớp đủ URL kèm mã băm (không ignoreSearch): bản atlas cũ không bao giờ khớp.
+    const hit = (await cache.match(key)) ?? (await caches.match(key));
+    if (hit) return hit;
+    const res = await fetch(req);
+    if (res.ok) await cache.put(key, res.clone());
+    return res;
+  }
   const hit = (await cache.match(req, { ignoreSearch: true, ignoreVary: true })) ?? (await anyCache(req));
   if (hit) return hit;
   const res = await fetch(req);
@@ -94,10 +115,11 @@ self.addEventListener('message', (e) => {
       let done = 0;
       let failed = 0;
       for (const u of msg.urls) {
+        const key = keyOf(u) ?? u;
         try {
-          if (!(await cache.match(u, { ignoreVary: true }))) {
+          if (!(await cache.match(key, { ignoreVary: true }))) {
             const res = await fetch(u);
-            if (res.ok) await cache.put(u, res);
+            if (res.ok) await cache.put(key, res);
             else failed++;
           }
         } catch {
