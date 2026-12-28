@@ -9,7 +9,7 @@ import { AtlasSprite } from './atlasSprite';
 import { useStore } from './hooks';
 import { Icon, itemIconFrame } from './icons';
 import { Sparkle } from './forgeGame';
-import { SetBenefits, SetChip } from './setBenefits';
+import { SetChip } from './setBenefits';
 import type { SetStatus } from '@/domain/items/equipment';
 import './paperDoll.css';
 
@@ -25,19 +25,13 @@ export interface DollSlot { slot: SlotId; x: number; y: number; side: 'l' | 'r';
 
 /** Thuần: vị trí 10 ô trong khung W×H (ô cỡ S). */
 export function dollLayout(W: number, H: number, S: number): { slots: DollSlot[]; box: number; boxX: number } {
-  const gap = (H - 8 - 6 * S) / 5; // 6 ô mỗi cột (12 ô); khung thấp quá thì ô chạm nhau (gap âm nhỏ) chứ không nhỏ hơn 44 px
+  const gap = (H - 2 - 6 * S) / 5; // 6 ô mỗi cột, chia đều (B-292: luôn 2 cột trái/phải, bỏ bố cục rải 2×3)
   const box = Math.max(60, Math.min(H - 40, W)); // D11: khung cao-hẹp (iPad 4:3) — búp bê không rộng hơn khung
   const boxX = (W - box) / 2;
-  // B-266: khung thấp (< 6 ô + khe 2 px, vd 812×375, 640×360): mỗi bên xếp 2 cột × 3 hàng thay vì 1 cột × 6 để ô không chồng nhau.
-  const m = Math.min(10, Math.floor((W - 4 * S - 10) / 2)); // lề: 10, hẹp hơn thì co (tối thiểu 2)
-  const two = gap < 2 && m >= 2;
-  const gap3 = (H - 8 - 3 * S) / 2;
   const mk = (list: SlotId[], side: 'l' | 'r'): DollSlot[] =>
     list.map((slot, i) => {
       const [fx, fy] = ANCHOR[slot]!;
-      const col = two ? Math.floor(i / 3) : 0;
-      const dx = col * (S + 4);
-      return { slot, side, x: two ? (side === 'l' ? m + dx : W - m - S - dx) : side === 'l' ? 10 : W - 10 - S, y: two ? 4 + (i % 3) * (S + gap3) : 4 + i * (S + gap), ax: boxX + fx * box, ay: 12 + fy * box };
+      return { slot, side, x: side === 'l' ? 10 : W - 10 - S, y: 1 + i * (S + gap), ax: boxX + fx * box, ay: 12 + fy * box };
     });
   return { slots: [...mk(DOLL_LEFT, 'l'), ...mk(DOLL_RIGHT, 'r')], box, boxX };
 }
@@ -58,6 +52,9 @@ export interface PaperDollProps {
   setPieces: string;
   /** IN-25: trạng thái các bộ đang mặc (lợi ích từng mốc). */
   setInfo?: SetStatus[];
+  /** B-292: chi tiết bộ hiện ở khung chi tiết bên phải (do Balo giữ), chip chỉ bật/tắt. */
+  setOpen: boolean;
+  onSetToggle: () => void;
   onWorn: (it: Readonly<ItemRecord>) => void;
   onEmpty: (slot: SlotId) => void;
 }
@@ -68,7 +65,6 @@ export function PaperDoll(p: PaperDollProps) {
   const { app, c } = p;
   const frameRef = useRef<HTMLDivElement>(null);
   const [dim, setDim] = useState({ w: 300, h: 290 });
-  const [setOpen, setSetOpen] = useState(false);
   const [bubble, setBubble] = useState(false);
   const rm = useStore(app.store, (st) => st.settings.reduceMotion);
   useLayoutEffect(() => {
@@ -101,11 +97,10 @@ export function PaperDoll(p: PaperDollProps) {
           <AtlasSprite group={`${c.classId}_${g}`} names={['idle_down']} size={box} loop={false} testid="doll-hero" />
         </span>
         {p.setPieces && (
-          <button class="doll-set" data-nav data-testid="doll-set" aria-expanded={setOpen} aria-label="Lợi ích bộ trang bị" onClick={() => setSetOpen(!setOpen)}>
+          <button class="doll-set" data-nav data-testid="doll-set" aria-expanded={p.setOpen} aria-label="Lợi ích bộ trang bị" onClick={p.onSetToggle}>
             {p.setInfo?.some((s) => s.tiers) ? p.setInfo.map((s) => <SetChip key={s.setId} app={app} s={s} />) : p.setPieces}
           </button>
         )}
-        {p.setPieces && setOpen && p.setInfo && <div class="doll-set-pop" data-testid="doll-set-pop"><SetBenefits app={app} sets={p.setInfo} /></div>}
         <svg class="doll-wires" width={dim.w} height={dim.h} aria-hidden="true">
           {slots.map((s) => {
             const has = !!p.worn.get(s.slot);

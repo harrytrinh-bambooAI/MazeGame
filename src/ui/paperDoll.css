@@ -11,7 +11,7 @@
 .doll-wires circle { fill: var(--muted); opacity: .55 }
 .doll-wires g.on polyline { stroke: var(--cyan) }
 .doll-wires g.on circle { fill: var(--cyan); opacity: 1 }
-.doll-set { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--gold); font-weight: 800 }
+.doll-set { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--gold); font-weight: 800; flex-direction: column } /* B-292: giữa-đáy khung, giữa 2 cột ô, xếp dọc mọi khổ */
 .doll-slot { position: absolute; padding: 0; display: grid; place-items: center; background: #1a1d3d; border: 2px solid var(--line); border-radius: 10px; color: var(--text); cursor: pointer }
 .doll-slot.has { background: var(--card); border: 3px solid var(--rc, var(--cyan)) }
 .doll-ghost { opacity: .35; display: grid }

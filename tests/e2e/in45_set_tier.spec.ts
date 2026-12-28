@@ -24,13 +24,13 @@ for (const { w, h } of SIZES) {
       const star = page.getByTestId('doll-set');
       await expect(star).toBeVisible();
       await star.tap();
-      const pop = page.getByTestId('doll-set-pop');
+      const pop = page.getByTestId('set-detail');
       await expect(pop).toBeVisible();
       await expect(page.getByTestId('sb-forest_moss-2')).toHaveAttribute('data-on', '1');
       await expect(page.getByTestId('sb-forest_moss-4')).toHaveAttribute('data-on', '0');
       await expect(page.getByTestId('sb-forest_moss-6')).toHaveAttribute('data-on', '0');
       await expect(page.getByTestId('sb-forest_moss-8')).toHaveAttribute('data-on', '0');
-      await expect(page.getByTestId('sb-color-forest_moss')).toHaveText('Bộ Xanh');
+      await expect(page.getByTestId('sb-color-forest_moss')).toHaveText('Xanh');
       await expect(page.getByTestId('sb-next-forest_moss')).toHaveText('mốc kế 4');
       expect(await page.getByTestId('sb-forest_moss-2').innerText()).toMatch(/\d/);
       expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1)).toBe(false);
