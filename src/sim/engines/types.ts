@@ -18,6 +18,8 @@ export interface LaneParams {
   cap?: number;
   radius?: number;
   burstMul?: number;
+  /** TÍCH kiểu Khiên Dày Lên: > 0 = lớp chồng lên BÉ mỗi lần bé chặn đòn (không chồng lên quái); nổ quanh bé, sát thương = công của bé × burstMul. */
+  onBlock?: number;
 }
 
 /** Cộng thêm theo ⭐ (`mastery.perStar`): chỉ cộng vào khoá ĐÃ có trong tham số; không đổi sát thương đòn đơn. */
@@ -51,8 +53,8 @@ export interface Activation {
 export interface EngineHooks {
   onHit?(en: EngineCtx, w: World, e: Enemy, seat: number, dmg: number, killed: boolean, lane: EngineLane): void;
   onKill?(en: EngineCtx, w: World, e: Enemy): void;
-  onCast?(en: EngineCtx, w: World, h: Hero, key: string, lane: EngineLane): void;
-  onTick?(en: EngineCtx, w: World): void;
+  /** Bé chặn một đòn (heroBlock, đầy hoặc một phần). */
+  onBlock?(en: EngineCtx, w: World, h: Hero, lane: EngineLane): void;
   /** Chạy MỘT kích hoạt đã tới lượt (qua trần hàng đợi). */
   run?(en: EngineCtx, w: World, act: Activation, lane: EngineLane | null): void;
 }
@@ -63,5 +65,7 @@ export interface EngineCtx {
   query(w: World, x: number, y: number, rangePx: number): Enemy[];
   damage(w: World, e: Enemy, dmg: number, seat: number, from: { x: number; y: number }): void;
   stacks: Map<number, number[]>;
+  /** Lớp khiên theo chỗ (Khiên Dày Lên, chồng lên bé). */
+  layers: number[];
   stats: { processed: number; dropped: number; cells: number; bursts: number };
 }

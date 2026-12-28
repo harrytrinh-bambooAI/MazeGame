@@ -96,3 +96,90 @@ describe('động cơ TÍCH', () => {
     perSec.forEach((n) => expect(n).toBeLessThanOrEqual(64));
   });
 });
+
+// US-091-4 · Khiên Dày Lên (Hộ vệ): mỗi đòn CHẶN thêm một lớp khiên lên bé; đủ threshold thì nổ vùng quanh bé. Lối bật bằng tham số `onBlock`.
+describe('động cơ TÍCH: Khiên Dày Lên (chồng lớp khi chặn)', () => {
+  const K: LaneParams = { threshold: 4, radius: 3, burstMul: 2, onBlock: 1 };
+  const block = (w: ReturnType<typeof mk>, seat = 0) => {
+    const h = w.heroes[seat]!;
+    h.starShieldUntil = 1e12;
+    h.starShieldArcDeg = 360;
+    w.damageHero(100, { x: h.pos.x + 50, y: h.pos.y }, 0, h);
+  };
+  const layersOf = (w: ReturnType<typeof mk>) => w.engines!.layers;
+  it('AC-4-1: mỗi đòn chặn +1 lớp đúng bé; cap đặt thì không vượt; đòn trúng quái không cộng lớp', () => {
+    const w = mk({ ...K, threshold: 99 });
+    const e = addEnemy(w, 1, 300, 300);
+    for (let i = 1; i <= 5; i++) {
+      block(w);
+      expect(layersOf(w)[0]).toBe(i);
+    }
+    strike(w, e);
+    expect(layersOf(w)[0]).toBe(5);
+    expect(stacksOf(w, 1)).toBeUndefined();
+    const w2 = mk({ ...K, threshold: 99, cap: 3 });
+    for (let i = 0; i < 6; i++) block(w2);
+    expect(layersOf(w2)[0]).toBe(3);
+  });
+  it('AC-4-2: đủ threshold → nổ đúng 1 lần qua hàng đợi quanh bé, xoá lớp, trong bán kính bị / ngoài không', () => {
+    const w = mk(K);
+    const h = w.heroes[0]!;
+    const near = addEnemy(w, 1, h.pos.x + 64 * 2, h.pos.y);
+    const far = addEnemy(w, 2, h.pos.x + 64 * 5, h.pos.y);
+    for (let i = 0; i < 3; i++) block(w);
+    expect(w.engines!.queues[0] ?? []).toHaveLength(0);
+    const before = [near.hp, far.hp];
+    w.drainEvents();
+    block(w);
+    expect(layersOf(w)[0]).toBe(0);
+    expect(w.engines!.queues[0]).toHaveLength(1);
+    idle(w);
+    expect(w.engines!.stats.bursts).toBe(1);
+    expect(engineDamages(w).map((x) => x.uid)).toEqual([1]);
+    expect(near.hp).toBeLessThan(before[0]!);
+    expect(far.hp).toBe(before[1]);
+    idle(w, 5);
+    expect(w.engines!.stats.bursts).toBe(1);
+  });
+  it('AC-4-3: lớp riêng từng bé; bé A nổ không đụng lớp bé B', () => {
+    const w = mk(K, 2);
+    for (let i = 0; i < 3; i++) {
+      block(w, 0);
+      block(w, 1);
+    }
+    block(w, 0);
+    idle(w, 3);
+    expect(layersOf(w)).toEqual([0, 3]);
+    expect(w.engines!.stats.bursts).toBe(1);
+  });
+  it('AC-4-4: không tạo trạng thái trên quái; quái chết xong vẫn 0 trạng thái', () => {
+    const w = mk(K);
+    const es = Array.from({ length: 10 }, (_, i) => addEnemy(w, i + 1, 200 + i * 60, 300, 50));
+    es.forEach((e) => strike(w, e, 0, 1));
+    expect(w.engines!.stacks.size).toBe(0);
+    es.forEach((e) => strike(w, e, 0, 5000));
+    idle(w, 60);
+    expect(w.engines!.stacks.size).toBe(0);
+  });
+  it('AC-4-5: ⭐ tăng cap theo perStar; threshold giữ nguyên', () => {
+    const p = withStars({ ...K, cap: 5 }, { cap: 1 }, 3);
+    expect([p.cap, p.threshold, p.onBlock]).toEqual([8, 4, 1]);
+  });
+  it('FC-4-6: 3 bé chặn dồn dập: 0 gọi rng, ≤ 8 / tick / bé, ≤ 64 / giây / bé', () => {
+    const w = mk({ ...K, threshold: 1, radius: 9 }, 3);
+    Array.from({ length: 40 }, (_, i) => addEnemy(w, i + 1, 200 + (i % 8) * 30, 200 + Math.floor(i / 8) * 30));
+    const spy = vi.spyOn(w.rng, 'next');
+    const perSec = [0, 0, 0];
+    for (let t = 1; t <= 60; t++) {
+      for (let s = 0; s < 3; s++) block(w, s);
+      spy.mockClear();
+      idle(w);
+      expect(spy).not.toHaveBeenCalled();
+      for (let s = 0; s < 3; s++) {
+        expect(w.engines!.tickProcessed[s]!).toBeLessThanOrEqual(8);
+        perSec[s]! += w.engines!.tickProcessed[s]!;
+      }
+    }
+    perSec.forEach((n) => expect(n).toBeLessThanOrEqual(64));
+  });
+});

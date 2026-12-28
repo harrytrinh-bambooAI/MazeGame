@@ -960,7 +960,6 @@ export class World {
     h.cooldownUntil[key] = now + h.skillCooldown(skill);
     if (input.mx || input.my) h.setFacing(input.mx, input.my);
     h.castSkill = skill;
-    if (this.engines) this.engines.onCast(this, h, key);
     h.castAt = now;
     h.castDone = false;
     h.setState('cast', now);
@@ -1625,7 +1624,7 @@ export class World {
     }
     const variance = mods?.engine ? 1 : 0.9 + this.rng.next() * 0.2;
     const cm = mods?.noCrit || mods?.engine ? 1 : this.critMulFor(mods?.seat ?? 0);
-    const dmg = mitigate(Math.round(atk * variance * cm), e.defense);
+    const dmg = mods?.engine ? Math.round(atk) : mitigate(Math.round(atk * variance * cm), e.defense); // đòn cỗ máy: số đã trừ giáp ở đòn gốc
     e.hp = Math.max(0, e.hp - dmg);
     e.aggro = true;
     const killed = e.hp <= 0;
@@ -1888,6 +1887,7 @@ export class World {
     // Khiên Sao: chặn hết đòn phía trước.
     if (now < h.starShieldUntil && h.facesToward(from, h.starShieldArcDeg)) {
       this.emit({ type: 'heroBlock', x: h.pos.x, y: h.pos.y, full: true, seat: h.seat });
+      if (this.engines) this.engines.onBlock(this, h);
       if (h.starCounterMul > 0 && now - h.lastCounterAt > 400) {
         // Phản công tia sao về phía nơi đòn tới.
         h.lastCounterAt = now;
@@ -1921,6 +1921,7 @@ export class World {
         if (dmg <= 0) {
           h.iframesUntil = now + this.content.combat.hero.iframesMs;
           this.emit({ type: 'heroBlock', x: h.pos.x, y: h.pos.y, full: true, seat: h.seat });
+          if (this.engines) this.engines.onBlock(this, h);
           return;
         }
       }
@@ -1954,6 +1955,7 @@ export class World {
     h.iframesUntil = now + (this.creep ? (this.content.combat.liveRules.iframesMs ?? cfg.iframesMs) : cfg.iframesMs);
     if (mul < 1) {
       this.emit({ type: 'heroBlock', x: h.pos.x, y: h.pos.y, full: false, seat: h.seat });
+      if (this.engines) this.engines.onBlock(this, h);
       h.blockUntil = now + 250;
       h.setState('block', now);
       return;

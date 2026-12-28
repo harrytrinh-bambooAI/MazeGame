@@ -31,6 +31,8 @@ export class Engines implements EngineCtx {
   readonly queues: Activation[][] = [];
   /** Trạng thái theo quái chỉ khi dùng: lớp TÍCH theo chỗ. Xoá khi quái chết. */
   readonly stacks = new Map<number, number[]>();
+  /** Lớp khiên theo chỗ (chồng lên bé khi chặn đòn, `LaneParams.onBlock`). */
+  readonly layers: number[] = [];
   /** Số đã xử trong tick vừa rồi theo chỗ; tổng, số bỏ vì `depth`, số ô lưới đã quét. */
   readonly tickProcessed: number[] = [];
   readonly stats = { processed: 0, dropped: 0, cells: 0, bursts: 0 };
@@ -58,12 +60,11 @@ export class Engines implements EngineCtx {
     return true;
   }
 
-  /** Quái còn sống, bắt được, trong `rangePx` quanh (x,y); thứ tự (khoảng cách, uid) tăng dần. Tìm bằng lưới ô, không quét mọi quái. */
+  /** Quái còn sống, bắt được (lọc lúc quét), trong `rangePx` quanh (x,y); thứ tự (khoảng cách, uid) tăng dần. Tìm bằng lưới ô, không quét mọi quái. */
   query(w: World, x: number, y: number, rangePx: number): Enemy[] {
     if (this.bucketTick !== w.tick) {
       this.bucket.clear();
       for (const e of w.enemies) {
-        if (!e.alive || !e.targetable) continue;
         const k = this.key(Math.floor(e.pos.x / ENGINE_CAP.cell), Math.floor(e.pos.y / ENGINE_CAP.cell));
         const arr = this.bucket.get(k);
         if (arr) arr.push(e);
@@ -79,6 +80,7 @@ export class Engines implements EngineCtx {
         const arr = this.bucket.get(this.key(cx, cy));
         if (!arr) continue;
         for (const e of arr) {
+          if (!e.alive || !e.targetable) continue; // lưới dựng một lần mỗi nhịp: lọc lúc quét để quái vừa hạ không bị chọn
           const d = Math.hypot(e.pos.x - x, e.pos.y - y);
           if (d <= rangePx) out.push({ e, d });
         }
@@ -92,7 +94,7 @@ export class Engines implements EngineCtx {
     return (cx + 32768) * 65536 + (cy + 32768);
   }
 
-  /** Sát thương cỗ máy: không rút `rng`, không chí mạng, không kích móc `onHit` (tránh đệ quy). */
+  /** Sát thương cỗ máy: số đã trừ giáp một lần ở đòn gốc, không trừ giáp lần nữa; không rút `rng`, không chí mạng, không kích móc `onHit` (tránh đệ quy). */
   damage(w: World, e: Enemy, dmg: number, seat: number, from: { x: number; y: number }) {
     w.hitEnemy(e, Math.max(1, Math.round(dmg)), from, 0, 0, { seat, engine: true });
   }
@@ -102,18 +104,17 @@ export class Engines implements EngineCtx {
     if (lane) registry.get(lane.kind)?.onHit?.(this, w, e, seat, dmg, killed, lane);
   }
 
+  onBlock(w: World, h: Hero) {
+    const lane = this.laneOf(h.seat);
+    if (lane) registry.get(lane.kind)?.onBlock?.(this, w, h, lane);
+  }
+
   onKill(w: World, e: Enemy) {
     for (const h of registry.values()) h.onKill?.(this, w, e);
   }
 
-  onCast(w: World, h: Hero, key: string) {
-    const lane = this.laneOf(h.seat);
-    if (lane) registry.get(lane.kind)?.onCast?.(this, w, h, key, lane);
-  }
-
-  /** Cuối bước tick: onTick từng động cơ, rồi xử hàng đợi (≤ 8 / tick / bé, ≤ 64 / giây / bé; dư dời sang tick sau). */
+  /** Cuối bước tick: xử hàng đợi (≤ 8 / tick / bé, ≤ 64 / giây / bé; dư dời sang tick sau). */
   tick(w: World) {
-    for (const h of registry.values()) h.onTick?.(this, w);
     const sec = Math.floor(w.tick / TICKS_PER_SECOND);
     if (sec !== this.secId) {
       this.secId = sec;
