@@ -5,6 +5,7 @@ import { CLASS_KIT_LIVE } from '../character/classKit';
 import { unlockReady } from '../character/skills';
 import { characterStats, SET_TIER_LIVE } from '../items/equipment';
 import { getTemplate, makeItemRecord, rollItemSpec } from '../items/items';
+import { skinFlag, skinUnlocked, SKIN_FLAG } from '../mapSkin';
 import { ChangeSet } from './changeset';
 import { fail, type BaseCommand, type CommandHandler } from './types';
 
@@ -137,6 +138,30 @@ export const choosePet: CommandHandler<ChoosePetCommand, { petId: string; first:
   cs.patchCharacter({ petId: cmd.petId });
   if (first) cs.emit({ type: 'pet.first', petId: cmd.petId });
   return cs.ok('PET_CHOOSE', { petId: cmd.petId, first });
+};
+
+export interface MapSkinCommand extends BaseCommand {
+  type: 'mapskin.choose';
+  regionId: string;
+  /** null = chọn lại Gốc (xoá cờ bộ của vùng). */
+  skinId: string | null;
+}
+
+/** US-090-7/4: chọn bộ map của một vùng (chỉ đổi hình). Cờ `mapskin:<vùng>:<bộ>` trên nhân vật, mỗi vùng tối đa một cờ; bộ khoá bị từ chối. */
+export const chooseMapSkin: CommandHandler<MapSkinCommand, { regionId: string; skinId: string | null }> = (view, cmd, ctx) => {
+  if (!ctx.content.regionById.has(cmd.regionId)) return fail('BAD_REQUEST', 'Vùng lạ.');
+  const old = Object.keys(view.character.flags).filter((f) => f.startsWith(`${SKIN_FLAG}${cmd.regionId}:`));
+  const cs = new ChangeSet(view, ctx);
+  if (cmd.skinId === null) {
+    cs.setFlags([], old);
+    return cs.ok('MAPSKIN_CHOOSE', { regionId: cmd.regionId, skinId: null });
+  }
+  const skin = ctx.content.mapSkins.find((s) => s.id === cmd.skinId && s.regions[cmd.regionId]);
+  if (!skin) return fail('BAD_REQUEST', 'Bộ map lạ.');
+  if (!skinUnlocked(skin, view.character.flags)) return fail('LOCKED', `Chưa mở bộ "${skin.name}".`);
+  if (skin.soon) return fail('BAD_REQUEST', `Bộ "${skin.name}" chưa có hình.`);
+  cs.setFlags([skinFlag(cmd.regionId, skin.id)], old);
+  return cs.ok('MAPSKIN_CHOOSE', { regionId: cmd.regionId, skinId: skin.id });
 };
 
 export interface PetSkinCommand extends BaseCommand {

@@ -944,6 +944,17 @@ export const PetDefSchema = z.object({
 });
 export type PetDef = z.infer<typeof PetDefSchema>;
 
+/** US-090: bộ map (chỉ đổi hình). `soon` = chưa có atlas: ẩn thẻ, vẽ Gốc. */
+export const MapSkinSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  icon: z.string().min(1),
+  soon: z.literal(true).optional(),
+  regions: z.record(z.string(), z.object({ tileset: z.string().min(1) })).refine((r) => Object.keys(r).length >= 1, 'regions: cần ≥ 1 vùng'),
+  unlock: z.object({ flag: z.string().regex(/^boss:[a-z_]+$/, 'unlock.flag chỉ dạng boss:<id>') }).optional(),
+});
+export type MapSkinDef = z.infer<typeof MapSkinSchema>;
+
 export const PetsSchema = z.object({
   minLevel: z.number().int().min(1),
   pets: z.array(PetDefSchema).min(1),

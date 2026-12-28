@@ -1,5 +1,5 @@
 // Bảng lệnh → handler. Tính năng mới đăng ký handler ở đây (hoặc gọi registerCommand từ module của nó).
-import { choosePet, devGrant, playtime, rest, setCartName, setPetSkin, starterKit } from './characterCommands';
+import { choosePet, chooseMapSkin, devGrant, playtime, rest, setCartName, setPetSkin, starterKit } from './characterCommands';
 import { craftMake, craftSparkle, exchangeBadges, workshopUnlock } from './craftCommands';
 import {
   applyAutosell,
@@ -40,6 +40,7 @@ registerCommand('character.fireflies', addFireflies);
 registerCommand('boss.pick', claimBossPick);
 registerCommand('pet.choose', choosePet);
 registerCommand('pet.skin', setPetSkin);
+registerCommand('mapskin.choose', chooseMapSkin);
 registerCommand('cart.name', setCartName);
 registerCommand('craft.sparkle', craftSparkle);
 registerCommand('dev.grant', devGrant);

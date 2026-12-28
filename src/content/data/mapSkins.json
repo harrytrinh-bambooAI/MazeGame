@@ -1,0 +1,39 @@
+[
+  {
+    "id": "neon",
+    "name": "Neon",
+    "icon": "⚡",
+    "regions": {
+      "village": { "tileset": "tiles_neon_village" },
+      "forest": { "tileset": "tiles_neon_forest" },
+      "crystal_mine": { "tileset": "tiles_neon_crystal_mine" },
+      "mist_swamp": { "tileset": "tiles_neon_mist_swamp" },
+      "gear_citadel": { "tileset": "tiles_neon_gear_citadel" },
+      "sun_moon_castle": { "tileset": "tiles_neon_sun_moon_castle" }
+    }
+  },
+  {
+    "id": "robot",
+    "name": "Robot",
+    "icon": "🤖",
+    "soon": true,
+    "regions": { "forest": { "tileset": "tiles_robot_forest" } },
+    "unlock": { "flag": "boss:moss_bear" }
+  },
+  {
+    "id": "crystal",
+    "name": "Pha Lê",
+    "icon": "💎",
+    "soon": true,
+    "regions": { "crystal_mine": { "tileset": "tiles_crystal_crystal_mine" } },
+    "unlock": { "flag": "boss:crystal_crab" }
+  },
+  {
+    "id": "treebase",
+    "name": "Nhà Cây",
+    "icon": "🏕️",
+    "soon": true,
+    "regions": { "village": { "tileset": "tiles_treebase_village" } },
+    "unlock": { "flag": "boss:moss_bear" }
+  }
+]

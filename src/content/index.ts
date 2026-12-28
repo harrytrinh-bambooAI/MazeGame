@@ -25,6 +25,7 @@ import questsJson from './data/quests.json';
 import storyJson from './data/story.json';
 import npcsJson from './data/npcs.json';
 import petsJson from './data/pets.json';
+import mapSkinsJson from './data/mapSkins.json';
 import albumJson from './data/album.json';
 import juiceJson from './data/juice.json';
 import { validateEconomy } from './validateEconomy';
@@ -56,6 +57,8 @@ import {
   StorySchema,
   NpcSchema,
   PetsSchema,
+  MapSkinSchema,
+  type MapSkinDef,
   AlbumSchema,
   JuiceSchema,
   type ClassKitDef,
@@ -120,6 +123,7 @@ export interface RawContent {
   story: unknown;
   npcs: unknown;
   pets: unknown;
+  mapSkins?: unknown;
   album?: unknown;
   juice?: unknown;
 }
@@ -167,6 +171,8 @@ export interface Content {
   /** NPC theo mã làng/sprite (tên đổi được trong npcs.json hoặc file tên gọi). */
   npcs: ReadonlyMap<string, NpcDef>;
   pets: PetsConfig;
+  /** US-090: bộ map theo thứ tự khai báo (Neon, rồi bộ riêng vùng). */
+  mapSkins: readonly MapSkinDef[];
   petById: ReadonlyMap<string, PetsConfig['pets'][number]>;
   /** Đợt 3A: ngưỡng Sổ Quái, chặng pet, nhịp rèn. */
   album: AlbumConfig;
@@ -296,6 +302,9 @@ export function buildContent(raw: RawContent): Content {
   const pets = parse('pets', PetsSchema, raw.pets);
   const petById = byId(pets.pets, 'pets');
   byId(pets.skins, 'pets.skins');
+  const mapSkins = parse('mapSkins', z.array(MapSkinSchema), raw.mapSkins ?? mapSkinsJson);
+  byId(mapSkins, 'mapSkins');
+  for (const sk of mapSkins) for (const r of Object.keys(sk.regions)) if (!regionById.has(r)) errors.push(`mapSkins ${sk.id}: vùng ${r} không tồn tại`);
   const album = parse('album', AlbumSchema, raw.album ?? albumJson);
   const juice = parse('juice', JuiceSchema, raw.juice ?? juiceJson);
   for (const n of npcs.values()) {
@@ -366,6 +375,7 @@ export function buildContent(raw: RawContent): Content {
     npcs,
     pets,
     petById,
+    mapSkins,
     album,
     juice,
     speakerRename,
@@ -398,6 +408,7 @@ export const RAW_CONTENT: RawContent = {
   story: storyJson,
   npcs: npcsJson,
   pets: petsJson,
+  mapSkins: mapSkinsJson,
   album: albumJson,
   juice: juiceJson,
 };
