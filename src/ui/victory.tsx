@@ -150,7 +150,7 @@ export function Victory({ app }: { app: App }) {
           <div class="stats vic-stats">
             <div><b>{fmtTime(summary.timeMs)}</b><small>⏱</small></div>
             <div><b class="exp">+{summary.exp}</b><small>EXP</small></div>
-            <div><b class="gold">+{summary.gold}</b><small><Icon atlas="icons_ui" frame="cur_gold" size={16} /></small></div>
+            <div><b class="gold">+{summary.gold}</b><small><Icon atlas="icons_ui" frame="cur_goldbag" size={16} /></small></div>
             <div><b>{summary.defeated}</b><small>⚔️</small></div>
             <div><b>{summary.chests}</b><small>🧰</small></div>
           </div>

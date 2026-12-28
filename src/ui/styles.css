@@ -3412,6 +3412,11 @@ html[data-pad-nav] [data-nav]:focus {
   .detail-col.pane .detail .actions .btn { min-height: 44px; padding: 0 2px; font-size: 12px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: clip; }
 }
 
+/* B-288 D06: Cửa hàng luôn 2 cột để tên món hiện đủ 2 dòng (trước: 3 cột hẹp cắt "Áo choàng Lữ Khác…"). */
+@media (min-width: 600px) {
+  .list-col .item-list.shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* HOTFIX 0.7.3 (UR-13): màn thắng — thông báo (vd. tự mặc đồ) chỉ hiện 1 cái nhỏ ở mép dưới, không che nút "Chơi tiếp"/"Về làng". */
 #ui:has([data-testid='victory']) .toasts {
   top: auto; bottom: max(8px, var(--sa-b, 0px)); left: 50%; right: auto; transform: translateX(-50%); max-width: calc(80vw / var(--ui-z, 1));
@@ -3431,6 +3436,7 @@ body:has(.jn-sub) .reload-chip { display: none; }
 /* K-245 UR-04: số tabular, dấu so là icon cmp_up/cmp_down (không còn ký tự ▲▼ theo font); không dùng lưới 3 cột cố định vì làm nhãn xuống dòng, khung chi tiết cuộn dọc ở 667. */
 .detail .stats-list li b, .detail .stats-list li em { font-variant-numeric: tabular-nums }
 .detail .stats-list li em { display: inline-flex; align-items: center; gap: 2px; line-height: 1; height: 1em; align-self: center }
+.detail .stats-list em { font-size: max(12px, 0.85em) } /* B-288 D14: số so sánh ≥ 12 px */
 .stats-list li em .icon { flex: none } /* icon so sánh không bị .stats-list li span { flex: 1 } kéo dãn */
 
 /* K-245 UR-17: hàng icon Tạm dừng (🔄 📖 🏠 🔒) cùng 52×52; "Học chơi" và "Đọc to" cùng cao 52 px. */
