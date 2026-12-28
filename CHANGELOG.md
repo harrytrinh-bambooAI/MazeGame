@@ -48,6 +48,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Kế hoạch kỹ thuật v1.02: 2 nghề mới đổi thành Sát Thủ (tàng hình) và Người Gọi Thú (gọi thú đánh cùng), thêm hệ Ám và Động vật (Ben, K-251228-274).
 - Kế hoạch kỹ thuật v1.01: soát bản kế hoạch của PO (ước công sức cho từng ý, kể cả 8 ý kết hợp 3 dòng game), cây trấn phái theo luật mới 8 điểm tiêu tự chọn (Ben, K-251228-274).
 - Kế hoạch kỹ thuật cho đợt gameplay mới (chưa đổi game): bản đồ đổi hình, nhiệm vụ nối chuỗi và nhiệm vụ cùng đội, 2 nghề + hệ mới, chọn nhân vật và đổi nghề, cây trấn phái 8 điểm (Ben, K-251228-274, Docs/tech/GAMEPLAY-NEXT-TECH.md).
+- Đề xuất "bộ trang trí map": dùng lại 13 mẫu map thiết kế ban đầu chưa dùng làm giao diện map cho bé tự chọn, gợi ý làm trước 4 bộ Neon / Robot / Pha Lê / Căn Cứ Cây (chỉ tài liệu + ảnh ghép, chưa đổi game; Heather K-251228-275).
 
 ## [0.8.1] · 2026-12-28
 - Ca kiểm chơi chung 3 người hết lúc đỏ lúc xanh (không đổi game, chỉ sửa kiểm thử, Justin B-K-251228-271): chờ bé ngã tự dậy trước khi hạ quái (bé ngã không được ghi công là đúng luật), khoá đòn quái từ đầu, thử lại phím Giúp theo bình chưa bị trừ thay vì máu (máu tự hồi), thử lại phím đánh khi máy tải nặng nuốt phím.
