@@ -1,5 +1,5 @@
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import { cpSync, copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -14,6 +14,9 @@ const ORIGIN = `http://localhost:${PORT}`;
 const ROOT = process.cwd();
 const ATLAS = 'assets/atlases/icons_core.png'; // bản B thay bằng nội dung của icons_ui.png
 const ATLAS_B_SRC = 'assets/atlases/icons_ui.png';
+// B-293: mọi tệp tĩnh không băm trong tên (ui/, icons/, config/…) cũng phải đi theo mã băm, không chỉ atlas.
+const FILE2 = 'ui/regions/' + readdirSync(join(ROOT, 'public/ui/regions')).sort()[0]!;
+const FILE2_B_SRC = 'ui/regions/' + readdirSync(join(ROOT, 'public/ui/regions')).sort()[1]!;
 let tmp = '';
 let server: ChildProcess | null = null;
 const dirOf = (v: 'a' | 'legacy' | 'b') => join(tmp, v);
@@ -106,6 +109,11 @@ test.beforeAll(async () => {
   expect(swSrc).toContain(`"${ATLAS}":"`);
   swSrc = swSrc.replace(new RegExp(`"${ATLAS}":"[0-9a-f]{8}"`), `"${ATLAS}":"${newHash}"`).replace(/const VERSION = "[^"]*"/, 'const VERSION = "bbbbbbbbbbbb"');
   writeFileSync(swB, swSrc);
+  copyFileSync(join(dirOf('b'), FILE2_B_SRC), join(dirOf('b'), FILE2));
+  const h2 = createHash('sha1').update(readFileSync(join(dirOf('b'), FILE2))).digest('hex').slice(0, 8);
+  expect(swSrc).toContain(`"${FILE2}":"`);
+  writeFileSync(swB, swSrc.replace(new RegExp(`"${FILE2}":"[0-9a-f]{8}"`), `"${FILE2}":"${h2}"`));
+  expect(sha(join(dirOf('a'), FILE2)), 'A và B khác nội dung tệp ui').not.toBe(sha(join(dirOf('b'), FILE2)));
   expect(sha(join(dirOf('a'), ATLAS)), 'A và B phải khác nội dung atlas').not.toBe(sha(join(dirOf('b'), ATLAS)));
 });
 test.afterAll(() => {
@@ -114,7 +122,7 @@ test.afterAll(() => {
 });
 
 for (const from of ['a', 'legacy'] as const) {
-  test(`B-281 · ${from === 'a' ? 'bản A' : 'SW cũ 0.8.1'} → bản B đổi atlas: sau 🔄 trang dùng atlas mới, save còn`, async ({ browser }) => {
+  test(`B-281 · ${from === 'a' ? 'bản A' : 'SW cũ 0.8.1'} → bản B đổi atlas: tự cập nhật, trang dùng atlas + tệp mới, save còn`, async ({ browser }) => {
     test.setTimeout(180_000);
     await serve(from);
     const ctx = await browser.newContext({ baseURL: ORIGIN, viewport: { width: 667, height: 375 }, hasTouch: true });
@@ -141,20 +149,24 @@ for (const from of ['a', 'legacy'] as const) {
 
     await serve('b');
     await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()));
-    await expect(page.getByTestId('update-chip')).toBeVisible({ timeout: 30_000 });
-    await page.getByTestId('update-chip').tap({ force: true });
-    await expect.poll(() => buildOf(page), { timeout: 30_000 }).toBe('B');
+    // B-293: đang ở màn tiêu đề → tự lên bản B, không bấm 🔄.
+    await expect.poll(() => buildOf(page), { timeout: 40_000 }).toBe('B');
 
     const b = await atlasSeen(page);
     expect(b.sha, 'sau cập nhật trang nhận atlas mới').toBe(sha(join(dirOf('b'), ATLAS)));
     expect(b.sha).not.toBe(a.sha);
+    const f2 = await page.evaluate(async (u) => {
+      const d = await crypto.subtle.digest('SHA-256', await (await fetch(u)).arrayBuffer());
+      return Array.from(new Uint8Array(d), (x) => x.toString(16).padStart(2, '0')).join('');
+    }, FILE2);
+    expect(f2, 'tệp ui không băm tên cũng nhận bản mới').toBe(sha(join(dirOf('b'), FILE2)));
     expect(b.solid, 'atlas mới có hình').toBeGreaterThan(1000);
     expect(await lsSave(page), 'save giữ nguyên').toEqual(before);
     await expect(page.getByText('Bao').first()).toBeVisible();
     // atlas cũ không còn trong bất kỳ cache nào
     const stale = await page.evaluate(async (u) => {
       const out: string[] = [];
-      for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) if (r.url.includes(u) && !r.url.includes('?h=')) out.push(`${k} ${r.url}`);
+      for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) if ((r.url.includes(u) || r.url.includes('ui/regions/')) && !r.url.includes('?h=')) out.push(`${k} ${r.url}`);
       return out;
     }, ATLAS);
     expect(stale).toEqual([]);

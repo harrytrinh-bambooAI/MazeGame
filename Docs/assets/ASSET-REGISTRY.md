@@ -1,0 +1,204 @@
+# Sổ tài nguyên theo phiên bản (tự sinh bằng `npm run assets:registry`, không sửa tay)
+Phiên bản: v1.00 · 2026-12-28
+
+## 0.8.3 (feat/0.4.3)
+
+Bản app 0.8.3 · mã sổ 3e9d2f3f5567 · 92 atlas · 408 tệp tĩnh ngoài build/ (đường dẫn → mã băm: dist/assets/asset-manifest.json)
+
+| Bộ (atlas) | Nhóm | Frame @1x/@2x | Đường dẫn @1x | Mã băm png @1x |
+|---|---|---|---|---|
+| boss_crystal_crab-0 | boss_crystal_crab | 86/86 | assets/atlases/boss_crystal_crab-0.png | 2dccc5aa |
+| boss_crystal_crab-1 | boss_crystal_crab | 48/48 | assets/atlases/boss_crystal_crab-1.png | d46f12bf |
+| boss_eclipse_dragon-0 | boss_eclipse_dragon | 62/62 | assets/atlases/boss_eclipse_dragon-0.png | bc8f6193 |
+| boss_eclipse_dragon-1 | boss_eclipse_dragon | 63/63 | assets/atlases/boss_eclipse_dragon-1.png | 7bd2376e |
+| boss_eclipse_dragon-2 | boss_eclipse_dragon | 63/63 | assets/atlases/boss_eclipse_dragon-2.png | 1c4b0b88 |
+| boss_eclipse_dragon-3 | boss_eclipse_dragon | 42/42 | assets/atlases/boss_eclipse_dragon-3.png | 1c3d94b8 |
+| boss_giant_mushroom-0 | boss_giant_mushroom | 80/80 | assets/atlases/boss_giant_mushroom-0.png | de904958 |
+| boss_giant_mushroom-1 | boss_giant_mushroom | 84/84 | assets/atlases/boss_giant_mushroom-1.png | 1c0fb8da |
+| boss_giant_mushroom-2 | boss_giant_mushroom | 30/30 | assets/atlases/boss_giant_mushroom-2.png | d8245b51 |
+| boss_mech_knight-0 | boss_mech_knight | 86/86 | assets/atlases/boss_mech_knight-0.png | dc4c8022 |
+| boss_mech_knight-1 | boss_mech_knight | 84/84 | assets/atlases/boss_mech_knight-1.png | 20518a3c |
+| boss_mech_knight-2 | boss_mech_knight | 24/24 | assets/atlases/boss_mech_knight-2.png | c9319126 |
+| boss_moss_bear-0 | boss_moss_bear | 72/72 | assets/atlases/boss_moss_bear-0.png | 2a571809 |
+| boss_moss_bear-1 | boss_moss_bear | 76/76 | assets/atlases/boss_moss_bear-1.png | 692b6574 |
+| boss_moss_bear-2 | boss_moss_bear | 38/38 | assets/atlases/boss_moss_bear-2.png | 8d6c22a2 |
+| creep_bo_phao | creep_bo_phao | 67/67 | assets/atlases/creep_bo_phao.png | 5d606b4a |
+| creep_golem_dam | creep_golem_dam | 69/69 | assets/atlases/creep_golem_dam.png | ca2416e5 |
+| creep_golem_khien | creep_golem_khien | 69/69 | assets/atlases/creep_golem_khien.png | 11948a91 |
+| creep_linh_cot | creep_linh_cot | 69/69 | assets/atlases/creep_linh_cot.png | 5fb2f171 |
+| creep_linh_khien | creep_linh_khien | 69/69 | assets/atlases/creep_linh_khien.png | de2bf2a4 |
+| creep_long_giap | creep_long_giap | 69/69 | assets/atlases/creep_long_giap.png | c86aef8d |
+| creep_long_khien | creep_long_khien | 69/69 | assets/atlases/creep_long_khien.png | 89582b5b |
+| creep_long_phun | creep_long_phun | 69/69 | assets/atlases/creep_long_phun.png | 11d9864b |
+| creep_long_vuot | creep_long_vuot | 78/78 | assets/atlases/creep_long_vuot.png | 67c3bc7f |
+| creep_nam_bao_tu | creep_nam_bao_tu | 69/69 | assets/atlases/creep_nam_bao_tu.png | 85a896e2 |
+| creep_nam_dam | creep_nam_dam | 69/69 | assets/atlases/creep_nam_dam.png | e64f22b8 |
+| creep_nam_den | creep_nam_den | 69/69 | assets/atlases/creep_nam_den.png | 6db2e739 |
+| creep_nam_lao | creep_nam_lao | 69/69 | assets/atlases/creep_nam_lao.png | 07959c83 |
+| creep_phao_banh_rang | creep_phao_banh_rang | 69/69 | assets/atlases/creep_phao_banh_rang.png | 5cbfa230 |
+| creep_soi_thep | creep_soi_thep | 63/63 | assets/atlases/creep_soi_thep.png | 94b75c1e |
+| creep_te_te | creep_te_te | 63/63 | assets/atlases/creep_te_te.png | 76072ec1 |
+| creep_tho_van_oc | creep_tho_van_oc | 69/69 | assets/atlases/creep_tho_van_oc.png | b266db13 |
+| creep_tinh_the | creep_tinh_the | 69/69 | assets/atlases/creep_tinh_the.png | dd76e44e |
+| creep_tru_cong_huong | creep_tru_cong_huong | 69/69 | assets/atlases/creep_tru_cong_huong.png | d793c54a |
+| creep_xa_long | creep_xa_long | 69/69 | assets/atlases/creep_xa_long.png | 053a8f68 |
+| fx_enemies | fx_enemies | 73/73 | assets/atlases/fx_enemies.png | f13a10c1 |
+| fx_magic | fx_magic | 29/29 | assets/atlases/fx_magic.png | 2015f80f |
+| fx_ranged | fx_ranged | 12/12 | assets/atlases/fx_ranged.png | 223f565a |
+| fx_skills-0 | fx_skills | 110/110 | assets/atlases/fx_skills-0.png | cc121d0d |
+| fx_skills-1 | fx_skills | 110/110 | assets/atlases/fx_skills-1.png | 26bcfe8a |
+| fx_skills-2 | fx_skills | 90/90 | assets/atlases/fx_skills-2.png | 6afb14b8 |
+| fx_skills-3 | fx_skills | 88/88 | assets/atlases/fx_skills-3.png | a2bc1df3 |
+| fx_skills-4 | fx_skills | 92/92 | assets/atlases/fx_skills-4.png | ef6bc21e |
+| fx_skills-5 | fx_skills | 82/82 | assets/atlases/fx_skills-5.png | c1611e55 |
+| fx_skills-6 | fx_skills | 6/6 | assets/atlases/fx_skills-6.png | 4c843a38 |
+| fx_skills_ranger-0 | fx_skills_ranger | 94/94 | assets/atlases/fx_skills_ranger-0.png | 1338b8f4 |
+| fx_skills_ranger-1 | fx_skills_ranger | 80/80 | assets/atlases/fx_skills_ranger-1.png | 99b32fa7 |
+| fx_skills_ranger-2 | fx_skills_ranger | 96/96 | assets/atlases/fx_skills_ranger-2.png | 9006d03a |
+| fx_weapons | fx_weapons | 59/59 | assets/atlases/fx_weapons.png | 9bee3b91 |
+| guardian_f-0 | guardian_f | 154/154 | assets/atlases/guardian_f-0.png | b69b5208 |
+| guardian_f-1 | guardian_f | 16/16 | assets/atlases/guardian_f-1.png | 0550481d |
+| guardian_m-0 | guardian_m | 146/146 | assets/atlases/guardian_m-0.png | 7af61691 |
+| guardian_m-1 | guardian_m | 24/24 | assets/atlases/guardian_m-1.png | deff0d8d |
+| icons_core | icons_core | 17/17 | assets/atlases/icons_core.png | cada43ec |
+| icons_items | icons_items | 196/196 | assets/atlases/icons_items.png | 15de4c3b |
+| icons_portraits | icons_portraits | 6/6 | assets/atlases/icons_portraits.png | fe89e2a0 |
+| icons_skills | icons_skills | 145/145 | assets/atlases/icons_skills.png | a0043ca0 |
+| icons_ui | icons_ui | 46/46 | assets/atlases/icons_ui.png | 2a9b8bea |
+| mage_f-0 | mage_f | 162/162 | assets/atlases/mage_f-0.png | 2d92e86b |
+| mage_f-1 | mage_f | 32/32 | assets/atlases/mage_f-1.png | e59dfb99 |
+| mage_m-0 | mage_m | 154/154 | assets/atlases/mage_m-0.png | 275ba834 |
+| mage_m-1 | mage_m | 40/40 | assets/atlases/mage_m-1.png | 24e07fe4 |
+| npc_bao | npc_bao | 8/8 | assets/atlases/npc_bao.png | bba62617 |
+| npc_bear | npc_bear | 8/8 | assets/atlases/npc_bear.png | f758c5a9 |
+| npc_bin | npc_bin | 8/8 | assets/atlases/npc_bin.png | e1bd5a2e |
+| npc_da | npc_da | 8/8 | assets/atlases/npc_da.png | ab87b88f |
+| npc_guardian | npc_guardian | 8/8 | assets/atlases/npc_guardian.png | 67e3ed6a |
+| npc_hai | npc_hai | 8/8 | assets/atlases/npc_hai.png | 54d19fb6 |
+| npc_knight | npc_knight | 8/8 | assets/atlases/npc_knight.png | 0965321f |
+| npc_lan | npc_lan | 8/8 | assets/atlases/npc_lan.png | 48b2c872 |
+| npc_mien | npc_mien | 8/8 | assets/atlases/npc_mien.png | fd5be2e4 |
+| npc_ocvit | npc_ocvit | 8/8 | assets/atlases/npc_ocvit.png | 3380003e |
+| npc_say | npc_say | 8/8 | assets/atlases/npc_say.png | 1fd5947f |
+| npc_thiet | npc_thiet | 8/8 | assets/atlases/npc_thiet.png | 0dca5b20 |
+| pet_drone | pet_drone | 72/72 | assets/atlases/pet_drone.png | ffe7dbe0 |
+| pet_fox | pet_fox | 72/72 | assets/atlases/pet_fox.png | f7072052 |
+| pet_skins | pet_skins | 4/4 | assets/atlases/pet_skins.png | 66be2b72 |
+| pet_titach | pet_titach | 72/72 | assets/atlases/pet_titach.png | a4d7f5c7 |
+| pet_turtle | pet_turtle | 72/72 | assets/atlases/pet_turtle.png | 9adad830 |
+| props_echo | props_echo | 29/29 | assets/atlases/props_echo.png | aed7e55a |
+| props_quest | props_quest | 22/22 | assets/atlases/props_quest.png | c6f703c9 |
+| ranger_f-0 | ranger_f | 183/183 | assets/atlases/ranger_f-0.png | 12b5f1a7 |
+| ranger_f-1 | ranger_f | 152/152 | assets/atlases/ranger_f-1.png | 7166e718 |
+| ranger_m-0 | ranger_m | 183/183 | assets/atlases/ranger_m-0.png | 3e1d91da |
+| ranger_m-1 | ranger_m | 152/152 | assets/atlases/ranger_m-1.png | 875661fb |
+| scenes_ending | scenes_ending | 6/6 | assets/atlases/scenes_ending.png | 49002386 |
+| tiles_crystal_mine | tiles_crystal_mine | 66/66 | assets/atlases/tiles_crystal_mine.png | b9ba1224 |
+| tiles_forest | tiles_forest | 46/46 | assets/atlases/tiles_forest.png | 5fc04093 |
+| tiles_gear_citadel | tiles_gear_citadel | 64/64 | assets/atlases/tiles_gear_citadel.png | c0e1cbe7 |
+| tiles_mist_swamp | tiles_mist_swamp | 57/57 | assets/atlases/tiles_mist_swamp.png | 2f30276e |
+| tiles_sun_moon_castle | tiles_sun_moon_castle | 67/67 | assets/atlases/tiles_sun_moon_castle.png | e74db36a |
+| tiles_village | tiles_village | 47/47 | assets/atlases/tiles_village.png | 33c2fd17 |
+
+## 0.8.3 + fix/b293-auto-update
+
+Bản app 0.8.3 · mã sổ 3e9d2f3f5567 · 92 atlas · 408 tệp tĩnh ngoài build/ (đường dẫn → mã băm: dist/assets/asset-manifest.json)
+
+| Bộ (atlas) | Nhóm | Frame @1x/@2x | Đường dẫn @1x | Mã băm png @1x |
+|---|---|---|---|---|
+| boss_crystal_crab-0 | boss_crystal_crab | 86/86 | assets/atlases/boss_crystal_crab-0.png | 2dccc5aa |
+| boss_crystal_crab-1 | boss_crystal_crab | 48/48 | assets/atlases/boss_crystal_crab-1.png | d46f12bf |
+| boss_eclipse_dragon-0 | boss_eclipse_dragon | 62/62 | assets/atlases/boss_eclipse_dragon-0.png | bc8f6193 |
+| boss_eclipse_dragon-1 | boss_eclipse_dragon | 63/63 | assets/atlases/boss_eclipse_dragon-1.png | 7bd2376e |
+| boss_eclipse_dragon-2 | boss_eclipse_dragon | 63/63 | assets/atlases/boss_eclipse_dragon-2.png | 1c4b0b88 |
+| boss_eclipse_dragon-3 | boss_eclipse_dragon | 42/42 | assets/atlases/boss_eclipse_dragon-3.png | 1c3d94b8 |
+| boss_giant_mushroom-0 | boss_giant_mushroom | 80/80 | assets/atlases/boss_giant_mushroom-0.png | de904958 |
+| boss_giant_mushroom-1 | boss_giant_mushroom | 84/84 | assets/atlases/boss_giant_mushroom-1.png | 1c0fb8da |
+| boss_giant_mushroom-2 | boss_giant_mushroom | 30/30 | assets/atlases/boss_giant_mushroom-2.png | d8245b51 |
+| boss_mech_knight-0 | boss_mech_knight | 86/86 | assets/atlases/boss_mech_knight-0.png | dc4c8022 |
+| boss_mech_knight-1 | boss_mech_knight | 84/84 | assets/atlases/boss_mech_knight-1.png | 20518a3c |
+| boss_mech_knight-2 | boss_mech_knight | 24/24 | assets/atlases/boss_mech_knight-2.png | c9319126 |
+| boss_moss_bear-0 | boss_moss_bear | 72/72 | assets/atlases/boss_moss_bear-0.png | 2a571809 |
+| boss_moss_bear-1 | boss_moss_bear | 76/76 | assets/atlases/boss_moss_bear-1.png | 692b6574 |
+| boss_moss_bear-2 | boss_moss_bear | 38/38 | assets/atlases/boss_moss_bear-2.png | 8d6c22a2 |
+| creep_bo_phao | creep_bo_phao | 67/67 | assets/atlases/creep_bo_phao.png | 5d606b4a |
+| creep_golem_dam | creep_golem_dam | 69/69 | assets/atlases/creep_golem_dam.png | ca2416e5 |
+| creep_golem_khien | creep_golem_khien | 69/69 | assets/atlases/creep_golem_khien.png | 11948a91 |
+| creep_linh_cot | creep_linh_cot | 69/69 | assets/atlases/creep_linh_cot.png | 5fb2f171 |
+| creep_linh_khien | creep_linh_khien | 69/69 | assets/atlases/creep_linh_khien.png | de2bf2a4 |
+| creep_long_giap | creep_long_giap | 69/69 | assets/atlases/creep_long_giap.png | c86aef8d |
+| creep_long_khien | creep_long_khien | 69/69 | assets/atlases/creep_long_khien.png | 89582b5b |
+| creep_long_phun | creep_long_phun | 69/69 | assets/atlases/creep_long_phun.png | 11d9864b |
+| creep_long_vuot | creep_long_vuot | 78/78 | assets/atlases/creep_long_vuot.png | 67c3bc7f |
+| creep_nam_bao_tu | creep_nam_bao_tu | 69/69 | assets/atlases/creep_nam_bao_tu.png | 85a896e2 |
+| creep_nam_dam | creep_nam_dam | 69/69 | assets/atlases/creep_nam_dam.png | e64f22b8 |
+| creep_nam_den | creep_nam_den | 69/69 | assets/atlases/creep_nam_den.png | 6db2e739 |
+| creep_nam_lao | creep_nam_lao | 69/69 | assets/atlases/creep_nam_lao.png | 07959c83 |
+| creep_phao_banh_rang | creep_phao_banh_rang | 69/69 | assets/atlases/creep_phao_banh_rang.png | 5cbfa230 |
+| creep_soi_thep | creep_soi_thep | 63/63 | assets/atlases/creep_soi_thep.png | 94b75c1e |
+| creep_te_te | creep_te_te | 63/63 | assets/atlases/creep_te_te.png | 76072ec1 |
+| creep_tho_van_oc | creep_tho_van_oc | 69/69 | assets/atlases/creep_tho_van_oc.png | b266db13 |
+| creep_tinh_the | creep_tinh_the | 69/69 | assets/atlases/creep_tinh_the.png | dd76e44e |
+| creep_tru_cong_huong | creep_tru_cong_huong | 69/69 | assets/atlases/creep_tru_cong_huong.png | d793c54a |
+| creep_xa_long | creep_xa_long | 69/69 | assets/atlases/creep_xa_long.png | 053a8f68 |
+| fx_enemies | fx_enemies | 73/73 | assets/atlases/fx_enemies.png | f13a10c1 |
+| fx_magic | fx_magic | 29/29 | assets/atlases/fx_magic.png | 2015f80f |
+| fx_ranged | fx_ranged | 12/12 | assets/atlases/fx_ranged.png | 223f565a |
+| fx_skills-0 | fx_skills | 110/110 | assets/atlases/fx_skills-0.png | cc121d0d |
+| fx_skills-1 | fx_skills | 110/110 | assets/atlases/fx_skills-1.png | 26bcfe8a |
+| fx_skills-2 | fx_skills | 90/90 | assets/atlases/fx_skills-2.png | 6afb14b8 |
+| fx_skills-3 | fx_skills | 88/88 | assets/atlases/fx_skills-3.png | a2bc1df3 |
+| fx_skills-4 | fx_skills | 92/92 | assets/atlases/fx_skills-4.png | ef6bc21e |
+| fx_skills-5 | fx_skills | 82/82 | assets/atlases/fx_skills-5.png | c1611e55 |
+| fx_skills-6 | fx_skills | 6/6 | assets/atlases/fx_skills-6.png | 4c843a38 |
+| fx_skills_ranger-0 | fx_skills_ranger | 94/94 | assets/atlases/fx_skills_ranger-0.png | 1338b8f4 |
+| fx_skills_ranger-1 | fx_skills_ranger | 80/80 | assets/atlases/fx_skills_ranger-1.png | 99b32fa7 |
+| fx_skills_ranger-2 | fx_skills_ranger | 96/96 | assets/atlases/fx_skills_ranger-2.png | 9006d03a |
+| fx_weapons | fx_weapons | 59/59 | assets/atlases/fx_weapons.png | 9bee3b91 |
+| guardian_f-0 | guardian_f | 154/154 | assets/atlases/guardian_f-0.png | b69b5208 |
+| guardian_f-1 | guardian_f | 16/16 | assets/atlases/guardian_f-1.png | 0550481d |
+| guardian_m-0 | guardian_m | 146/146 | assets/atlases/guardian_m-0.png | 7af61691 |
+| guardian_m-1 | guardian_m | 24/24 | assets/atlases/guardian_m-1.png | deff0d8d |
+| icons_core | icons_core | 17/17 | assets/atlases/icons_core.png | cada43ec |
+| icons_items | icons_items | 196/196 | assets/atlases/icons_items.png | 15de4c3b |
+| icons_portraits | icons_portraits | 6/6 | assets/atlases/icons_portraits.png | fe89e2a0 |
+| icons_skills | icons_skills | 145/145 | assets/atlases/icons_skills.png | a0043ca0 |
+| icons_ui | icons_ui | 46/46 | assets/atlases/icons_ui.png | 2a9b8bea |
+| mage_f-0 | mage_f | 162/162 | assets/atlases/mage_f-0.png | 2d92e86b |
+| mage_f-1 | mage_f | 32/32 | assets/atlases/mage_f-1.png | e59dfb99 |
+| mage_m-0 | mage_m | 154/154 | assets/atlases/mage_m-0.png | 275ba834 |
+| mage_m-1 | mage_m | 40/40 | assets/atlases/mage_m-1.png | 24e07fe4 |
+| npc_bao | npc_bao | 8/8 | assets/atlases/npc_bao.png | bba62617 |
+| npc_bear | npc_bear | 8/8 | assets/atlases/npc_bear.png | f758c5a9 |
+| npc_bin | npc_bin | 8/8 | assets/atlases/npc_bin.png | e1bd5a2e |
+| npc_da | npc_da | 8/8 | assets/atlases/npc_da.png | ab87b88f |
+| npc_guardian | npc_guardian | 8/8 | assets/atlases/npc_guardian.png | 67e3ed6a |
+| npc_hai | npc_hai | 8/8 | assets/atlases/npc_hai.png | 54d19fb6 |
+| npc_knight | npc_knight | 8/8 | assets/atlases/npc_knight.png | 0965321f |
+| npc_lan | npc_lan | 8/8 | assets/atlases/npc_lan.png | 48b2c872 |
+| npc_mien | npc_mien | 8/8 | assets/atlases/npc_mien.png | fd5be2e4 |
+| npc_ocvit | npc_ocvit | 8/8 | assets/atlases/npc_ocvit.png | 3380003e |
+| npc_say | npc_say | 8/8 | assets/atlases/npc_say.png | 1fd5947f |
+| npc_thiet | npc_thiet | 8/8 | assets/atlases/npc_thiet.png | 0dca5b20 |
+| pet_drone | pet_drone | 72/72 | assets/atlases/pet_drone.png | ffe7dbe0 |
+| pet_fox | pet_fox | 72/72 | assets/atlases/pet_fox.png | f7072052 |
+| pet_skins | pet_skins | 4/4 | assets/atlases/pet_skins.png | 66be2b72 |
+| pet_titach | pet_titach | 72/72 | assets/atlases/pet_titach.png | a4d7f5c7 |
+| pet_turtle | pet_turtle | 72/72 | assets/atlases/pet_turtle.png | 9adad830 |
+| props_echo | props_echo | 29/29 | assets/atlases/props_echo.png | aed7e55a |
+| props_quest | props_quest | 22/22 | assets/atlases/props_quest.png | c6f703c9 |
+| ranger_f-0 | ranger_f | 183/183 | assets/atlases/ranger_f-0.png | 12b5f1a7 |
+| ranger_f-1 | ranger_f | 152/152 | assets/atlases/ranger_f-1.png | 7166e718 |
+| ranger_m-0 | ranger_m | 183/183 | assets/atlases/ranger_m-0.png | 3e1d91da |
+| ranger_m-1 | ranger_m | 152/152 | assets/atlases/ranger_m-1.png | 875661fb |
+| scenes_ending | scenes_ending | 6/6 | assets/atlases/scenes_ending.png | 49002386 |
+| tiles_crystal_mine | tiles_crystal_mine | 66/66 | assets/atlases/tiles_crystal_mine.png | b9ba1224 |
+| tiles_forest | tiles_forest | 46/46 | assets/atlases/tiles_forest.png | 5fc04093 |
+| tiles_gear_citadel | tiles_gear_citadel | 64/64 | assets/atlases/tiles_gear_citadel.png | c0e1cbe7 |
+| tiles_mist_swamp | tiles_mist_swamp | 57/57 | assets/atlases/tiles_mist_swamp.png | 2f30276e |
+| tiles_sun_moon_castle | tiles_sun_moon_castle | 67/67 | assets/atlases/tiles_sun_moon_castle.png | e74db36a |
+| tiles_village | tiles_village | 47/47 | assets/atlases/tiles_village.png | 33c2fd17 |
+
+## Lịch sử
+- v1.00 · 2026-12-28 · thêm mục 0.8.3 + fix/b293-auto-update · assets:registry
+- v1.00 · 2026-12-28 · thêm mục 0.8.3 (feat/0.4.3) · assets:registry

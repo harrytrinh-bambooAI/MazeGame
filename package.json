@@ -19,6 +19,7 @@
     "release:minor": "node tools/bump-version.mjs minor && node tools/release-check.mjs",
     "check": "npm run typecheck && npm run boundaries && npm run test",
     "assets": "node tools/asset-pipeline/build.mjs",
+    "assets:registry": "node tools/asset-registry.mjs",
     "config:export": "node tools/export-config.mjs",
     "config:names": "node tools/export-names.mjs",
     "e2e:offline": "playwright test -c playwright.offline.config.ts",

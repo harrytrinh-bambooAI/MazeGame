@@ -11,8 +11,68 @@ export function getManifest(scene: Phaser.Scene): AssetManifest | undefined {
   return scene.cache.json.get(MANIFEST_KEY) as AssetManifest | undefined;
 }
 
-export function preloadManifest(scene: Phaser.Scene) {
+const REGISTRY_KEY = 'asset-registry';
+interface RegistrySet {
+  key: string;
+  png: Record<string, { path: string; hash: string }>;
+  json: Record<string, { path: string; hash: string }>;
+  frames: Record<string, number>;
+}
+interface Registry {
+  version: string;
+  sets: RegistrySet[];
+  files: Record<string, string>;
+}
+const getRegistry = (scene: Phaser.Scene) => scene.cache.json.get(REGISTRY_KEY) as Registry | undefined;
+/** B-293: đường dẫn tài nguyên theo sổ của bản này (assets/asset-manifest.json): kèm mã băm nội dung `?h=`; không có sổ (bản dev) thì đường dẫn thuần. */
+const assetUrl = (scene: Phaser.Scene, rel: string, retry = false) => {
+  const h = getRegistry(scene)?.files[`assets/${rel}`];
+  return `assets/${rel}${h ? `?h=${h}` : ''}${retry ? `${h ? '&' : '?'}retry=1` : ''}`;
+};
+
+/** Tải manifest clip + sổ tài nguyên (bản build; network-first nhờ sw). `onReady` gọi khi cả hai xong (sổ lỗi/không có thì vẫn chạy, không kiểm). */
+export function preloadManifest(scene: Phaser.Scene, onReady: () => void) {
+  const need = import.meta.env.PROD ? 2 : 1;
+  let n = 0;
+  const done = () => ++n === need && onReady();
   scene.load.json(MANIFEST_KEY, 'assets/manifest.json');
+  scene.load.once(`filecomplete-json-${MANIFEST_KEY}`, done);
+  if (!import.meta.env.PROD) return;
+  scene.load.json(REGISTRY_KEY, 'assets/asset-manifest.json');
+  scene.load.once(`filecomplete-json-${REGISTRY_KEY}`, done);
+  scene.load.on('loaderror', (f: Phaser.Loader.File) => f.key === REGISTRY_KEY && done());
+}
+
+/** B-293: đếm frame từng bộ atlas đã nạp; lệch sổ → xoá bộ đó khỏi cache trình duyệt, ghi 1 dòng cảnh báo, tải lại đúng bộ (1 lần). */
+const retried = new Set<string>();
+function verifyAtlases(scene: Phaser.Scene) {
+  const reg = getRegistry(scene);
+  const m = getManifest(scene);
+  if (!reg || !m) return;
+  const scale = String(RES) as '1' | '2';
+  const bad = reg.sets.filter((a) => scene.textures.exists(a.key) && scene.textures.get(a.key).getFrameNames().length !== a.frames[scale] && !retried.has(a.key));
+  if (!bad.length) return;
+  for (const a of bad) {
+    retried.add(a.key);
+    console.warn(`[asset-manifest] ${a.key}: ${scene.textures.get(a.key).getFrameNames().length} frame ≠ ${a.frames[scale]} theo sổ ${reg.version} → xoá cache và tải lại`);
+  }
+  void (async () => {
+    const base = new URL('.', location.href).pathname; // đường dẫn cache so theo gốc phát hành, không theo gốc máy chủ
+    const paths = new Set(bad.flatMap((a) => [a.png[scale]!.path, a.json[scale]!.path]));
+    try {
+      if ('caches' in self)
+        for (const k of await caches.keys()) {
+          const c = await caches.open(k);
+          for (const r of await c.keys()) if (paths.has(new URL(r.url).pathname.slice(base.length))) await c.delete(r);
+        }
+    } catch {
+      /* xoá cache lỗi: vẫn tải lại bằng đường dẫn có retry */
+    }
+    dropTextures(scene, m, bad.map((a) => a.key)); // bỏ texture sau khi cache đã xoá xong (lỗi cũng đi tiếp)
+    for (const a of bad) scene.load.atlas(a.key, assetUrl(scene, m.atlases.find((x) => x.key === a.key)!.png[scale], true), assetUrl(scene, m.atlases.find((x) => x.key === a.key)!.json[scale], true));
+    scene.load.once('complete', () => createAnimations(scene));
+    scene.load.start();
+  })();
 }
 
 /** B-278: atlas anh hùng 3 nghề × 2 giới (+ hiệu ứng riêng Cung thủ) nặng ~160 MB @2x nên KHÔNG nạp cùng core; MazeScene nạp đúng nghề đang chơi. */
@@ -41,7 +101,7 @@ export function queueBundle(scene: Phaser.Scene, bundle: string): boolean {
     const a = m.atlases.find((x) => x.key === key);
     if (!a || scene.textures.exists(key)) continue;
     if (bundle === 'core' && isHeroGroup(a.group ?? a.key)) continue;
-    scene.load.atlas(key, `assets/${a.png[scale]}`, `assets/${a.json[scale]}`);
+    scene.load.atlas(key, assetUrl(scene, a.png[scale]), assetUrl(scene, a.json[scale]));
   }
   loadedBundles.add(bundle);
   return true;
@@ -59,7 +119,7 @@ export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 
     const g = a?.group ?? a?.key ?? '';
     if (!a || !isHeroGroup(g)) continue;
     if (!need(g)) drop.push(key);
-    else if (!scene.textures.exists(key)) scene.load.atlas(key, `assets/${a.png[scale]}`, `assets/${a.json[scale]}`);
+    else if (!scene.textures.exists(key)) scene.load.atlas(key, assetUrl(scene, a.png[scale]), assetUrl(scene, a.json[scale]));
   }
   dropTextures(scene, m, drop);
 }
@@ -68,6 +128,7 @@ export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 
 export function createAnimations(scene: Phaser.Scene) {
   const m = getManifest(scene);
   if (!m) return;
+  verifyAtlases(scene);
   for (const clip of m.clips) {
     if (scene.anims.exists(clip.key) || !scene.textures.exists(clip.atlas)) continue;
     scene.anims.create({

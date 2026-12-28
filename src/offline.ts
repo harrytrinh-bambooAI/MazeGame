@@ -5,7 +5,7 @@ import { RES } from '@/game/config';
 import { setUpdate, shouldCheckOnVisible, updateActions } from '@/app/swUpdate';
 
 const READY_KEY = 'mca.offline.ready';
-const UPDATE_CHECK_MS = 10 * 60_000;
+const UPDATE_CHECK_MS = 15_000; // B-293: quay lại foreground là hỏi (chỉ chặn nhấp nháy ẩn/hiện liên tục)
 
 /** `onReady` chỉ gọi lần đầu một phiên bản tải xong toàn bộ (để báo "chơi được không cần mạng"). Bản mới → `swUpdate` (nút 🔄). */
 export function registerOffline(onReady?: () => void): void {

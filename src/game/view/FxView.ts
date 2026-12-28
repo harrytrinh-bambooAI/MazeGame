@@ -237,9 +237,9 @@ export class FxView {
         const wp = weaponOf(p.ownerSeat);
         const fx = p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : p.fx;
         const atlas = ['fx_ranged', 'fx_magic', 'fx_skills', 'fx_skills_ranger', 'fx_weapons'].find((a) => this.scene.anims.exists(`${a}.${fx}.side`));
-        s = atlas
-          ? this.scene.add.sprite(0, 0, this.clipTexture(`${atlas}.${fx}.side`)).play(`${atlas}.${fx}.side`).setScale(1 / RES)
-          : this.scene.add.sprite(0, 0, 'ph_dot').setTint(0xffd23f).setScale(0.8 / RES);
+        // B-293: thiếu atlas (chưa tải xong / đã nhả khi đổi vùng) thì KHÔNG vẽ hình thay, khung sau thử lại tới khi có clip đúng.
+        if (!atlas) continue;
+        s = this.scene.add.sprite(0, 0, this.clipTexture(`${atlas}.${fx}.side`)).play(`${atlas}.${fx}.side`).setScale(1 / RES);
         // Giảm chuyển động: đạn Nỏ/Pháo đứng ở khung 00.
         if (this.reduceMotion() && (fx === 'crossbow_bolt' || fx === 'cannon_shot')) (s.anims.stop(), s.setFrame(this.scene.anims.get(`${atlas}.${fx}.side`).frames[0]!.frame));
         this.shots.set(p.id, s);
@@ -247,11 +247,8 @@ export class FxView {
       // Khung đạn neo theo bóng dưới đất (y=112), viên đạn ở y≈64 → xoay theo hướng bay và bù neo để TÂM đạn trùng điểm va chạm.
       const cx = p.prev.x + (p.pos.x - p.prev.x) * alpha;
       const cy = p.prev.y + (p.pos.y - p.prev.y) * alpha;
-      if (s.texture.key === 'ph_dot') s.setPosition(cx, cy);
-      else {
-        const q = shotPose(p.vel.x, p.vel.y, cx, cy);
-        s.setRotation(q.rot).setFlipY(q.flipY).setPosition(q.x, q.y);
-      }
+      const q = shotPose(p.vel.x, p.vel.y, cx, cy);
+      s.setRotation(q.rot).setFlipY(q.flipY).setPosition(q.x, q.y);
       s.setDepth(DEPTH.actors + p.pos.y + 1);
     }
     for (const [id, s] of this.shots) {
@@ -455,7 +452,8 @@ export class FxView {
   bounceTrail(ev: { fromX: number; fromY: number; toX: number; toY: number; fx?: string }) {
     // Sét Chuỗi (đạn light_orb_big) có dải nảy riêng; chiêu nảy khác (Lửa Nảy) giữ vệt lửa cũ.
     const own = ev.fx === 'light_orb_big' || ev.fx === 'kit_mage_set_20_scepter' ? 'fx_skills.kit_mage_set_20.side' : '';
-    const key = own && this.scene.anims.exists(own) ? own : 'fx_skills.fireball_1_v.side';
+    // B-293: chiêu có clip riêng mà clip chưa có thì không vẽ, không mượn vệt lửa của chiêu khác.
+    const key = own ? own : 'fx_skills.fireball_1_v.side';
     if (this.scene.anims.exists(key)) {
       const len = Math.hypot(ev.toX - ev.fromX, ev.toY - ev.fromY);
       const ang = Math.atan2(ev.toY - ev.fromY, ev.toX - ev.fromX);
