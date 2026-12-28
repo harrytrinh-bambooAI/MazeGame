@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.8.3] · 2026-12-28
 - Balo: bảng Bán nhanh và Sắp xếp giờ nằm trên thanh bộ đồ (trước đó thanh vẽ đè che chip và lưới); chip loại ghi tên trên, số dưới nên "Huyền thoại" không tràn; màu độ hiếm đổi cho khỏi trùng viền đang chọn: Tốt xanh lơ → xanh lá, Thần thoại trắng → hồng (Mason, B-K-251228-286).
 - Thông báo tự mặc đồ gom thành một dòng "🧥 Đã mặc N món" (không chồng 3–5 cái), tối đa 3 thông báo cùng lúc, và không hiện đè Balo / Căn cứ / Tạm dừng (cảnh báo vẫn hiện); nút ↻ không còn đè tên nhân vật ở màn Căn cứ trên màn hình rộng và iPad (Hank B-K-251228-287).
 - Ô vàng ở màn Thắng và Trạm nhiệm vụ hiện lại icon túi vàng (trước là vòng trống); tên món ở Cửa hàng hiện đủ 2 dòng (cửa hàng luôn 2 cột); chi tiết pet không bẻ từng chữ ở khung hẹp; chữ so sánh chỉ số và bộ đồ trong chi tiết món tăng từ 10–11 lên 12 px (Will, B-K-251228-288).
