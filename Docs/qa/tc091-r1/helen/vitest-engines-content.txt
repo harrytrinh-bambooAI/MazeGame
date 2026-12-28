@@ -1,0 +1,81 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/h324
+
+ ✓ src/sim/engines/lanes.test.ts > nối Lối vào sim (B-317) > cờ TALENT_LIVE tắt → engines = null (World.engines = null) 3ms
+ ✓ src/sim/engines/lanes.test.ts > nối Lối vào sim (B-317) > bật, chưa mua gì: chỗ 0 = T0 của Lối nghề, ⭐ 0 giữ nguyên tham số 0ms
+ ✓ src/sim/engines/lanes.test.ts > nối Lối vào sim (B-317) > tầng cao nhất đã mua + ⭐ cộng qua withStars 0ms
+ ✓ src/sim/engines/lanes.test.ts > nối Lối vào sim (B-317) > hai bé khác nghề: mỗi chỗ một Lối 0ms
+ ✓ src/sim/engines/lanes.test.ts > nối Lối vào sim (B-317) > World nhận Lối: LAN của Sét Nhảy phát enemyHit eng:true; ⭐ đổi đếm → sao có trần capPerRun 2ms
+ ✓ src/content/talents.test.ts > talents.json > AC-091-7-1 · đúng 3 cây kind class, budget 8, mỗi cây 1 hướng = 1 Lối trong engines 1ms
+ ✓ src/content/talents.test.ts > talents.json > cờ live là boolean (giá trị do bản phát hành quyết, không ép ở test) 0ms
+ ✓ src/content/talents.test.ts > talents.json > AC-091-7-2 · giá T0 0, T1-T3 1, T4 3; tổng Lối 6 ≤ 8 0ms
+ ✓ src/content/talents.test.ts > talents.json > FC-091-7-10 · không nút nào có giá tiền / xác suất 0ms
+ ✓ src/content/talents.test.ts > talentQuests.json (Thử Luyện) > AC-091-10-1 · đúng 12: 3 nghề × 4 mốc, kind side, gắn gate.story đúng tầng 1ms
+ ✓ src/content/talents.test.ts > talentQuests.json (Thử Luyện) > AC-091-10-2 · chỉ dùng loại bước có sẵn; Gan = tinh anh, Trí = xoay + đánh, Đội = một người, Lòng = phòng boss nhỏ 0ms
+ ✓ src/content/talents.test.ts > talentQuests.json (Thử Luyện) > AC-091-10-8 · không có thoại tự viết (dialogues rỗng cho 12 nhiệm vụ) 0ms
+ ✓ src/content/talents.test.ts > talentQuests.json (Thử Luyện) > FC-091-10-9 · không giờ giới hạn, không thưởng / phạt 0ms
+ ✓ src/sim/engines/bitparity.test.ts > bật khung chưa Lối = giống từng bit > seed a: 1 và 3 bé, băm tại 600/1800/3600 bằng nhau 3288ms
+ ✓ src/sim/engines/bitparity.test.ts > bật khung chưa Lối = giống từng bit > seed b: 1 và 3 bé, băm tại 600/1800/3600 bằng nhau 3709ms
+ ✓ src/sim/engines/bitparity.test.ts > bật khung chưa Lối = giống từng bit > seed c: 1 và 3 bé, băm tại 600/1800/3600 bằng nhau 3789ms
+ ✓ src/sim/engines/target.test.ts > chọn mục tiêu tất định > hoà khoảng cách: uid nhỏ thắng; không phụ thuộc thứ tự mảng quái 4ms
+ ✓ src/sim/engines/target.test.ts > chọn mục tiêu tất định > gần hơn thắng dù uid lớn 0ms
+ ✓ src/sim/engines/target.test.ts > chọn mục tiêu tất định > không quét mọi quái: 200 quái, tầm nhỏ chỉ quét vài ô 1ms
+ ✓ src/sim/engines/target.test.ts > chọn mục tiêu tất định > AC-2-6: cùng seed, cùng đầu vào → băm nhật ký giống 5/5 seed 57ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed a 13ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed b 4ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed c 4ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed d 3ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed e 3ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed f 3ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed g 3ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed h 2ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed i 2ms
+ ✓ src/sim/engines/rng.test.ts > cỗ máy không rút rng > seed j 2ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH > AC-4-1: mỗi đòn +1 lớp đúng bé; cap rỗng không chặn (trước threshold), cap đặt thì không vượt 3ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH > AC-4-2: đủ threshold → nổ đúng 1 lần qua hàng đợi, xoá lớp, trong bán kính bị / ngoài không 2ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH > AC-4-3: lớp riêng từng bé; bé A nổ không đụng lớp bé B 1ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH > AC-4-4: quái chết → xoá trạng thái; 30 quái hạ hết = 0 trạng thái, không tăng thêm sau 600 tick 3ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH > AC-4-5: ⭐ tăng cap / bán kính theo perStar; sát thương đòn đơn không đổi 1ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH > FC-4-6: 40 quái dày, 3 bé: 0 gọi rng, ≤ 8 / tick / bé, ≤ 64 / giây / bé 7ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH: Khiên Dày Lên (chồng lớp khi chặn) > AC-4-1: mỗi đòn chặn +1 lớp đúng bé; cap đặt thì không vượt; đòn trúng quái không cộng lớp 1ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH: Khiên Dày Lên (chồng lớp khi chặn) > AC-4-2: đủ threshold → nổ đúng 1 lần qua hàng đợi quanh bé, xoá lớp, trong bán kính bị / ngoài không 1ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH: Khiên Dày Lên (chồng lớp khi chặn) > AC-4-3: lớp riêng từng bé; bé A nổ không đụng lớp bé B 0ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH: Khiên Dày Lên (chồng lớp khi chặn) > AC-4-4: không tạo trạng thái trên quái; quái chết xong vẫn 0 trạng thái 0ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH: Khiên Dày Lên (chồng lớp khi chặn) > AC-4-5: ⭐ tăng cap theo perStar; threshold giữ nguyên 0ms
+ ✓ src/sim/engines/stack.test.ts > động cơ TÍCH: Khiên Dày Lên (chồng lớp khi chặn) > FC-4-6: 3 bé chặn dồn dập: 0 gọi rng, ≤ 8 / tick / bé, ≤ 64 / giây / bé 6ms
+ ✓ src/content/engines.test.ts > engines.json > B-317 · tên tham số khớp LaneParams của sim: khoá cũ (jumpMul, stackCap…) bị từ chối 2ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-1 · đúng 3 Lối, mỗi nghề cũ đúng 1, classId có trong classes, không trùng id 1ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-2 · mỗi Lối đúng 5 tầng T0..T4 có params; T0 không có skill 0ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-3 · 1 spread (Sét Nhảy), 2 stack, 0 chain 0ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-4 · element + style khớp bảng, color / fx / icon thuộc họ hình của hệ (ART-SYNC-01) 0ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-5 · name, desc 6–10 chữ đúng bảng, icon; không số / công thức 0ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-6 · earlyT4Stars = 4; perStar chỉ tăng quy mô, không khoá sát thương đơn 0ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-7 · dữ liệu sai báo lỗi zod rõ tên trường 13ms
+ ✓ src/content/engines.test.ts > engines.json > FC-091-6-9 · không khoá giá / xác suất / hộp quà; style chỉ là mã, không chữ cho bé 0ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN > AC-3-1: nhảy tới quái gần nhất chưa trúng theo (khoảng cách, uid), tối đa jumps 5ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN > AC-3-2: sát thương nhảy k = nhảy k−1 × growMul × (1 − decay) 1ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN > AC-3-3: chỉ 1 quái → không nhảy; không nhảy lại quái đã trúng 1ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN > AC-3-4: T0 (không có jumps) → không lan 0ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN > AC-3-5: mỗi nhảy là một mục hàng đợi, ≤ 8 / tick, không đệ quy 1ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN > FC-3-6: T0..T4 × ⭐ 0..5: hữu hạn, tổng nhảy ≤ jumps, 0 gọi rng 11ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN: lõi (B-318) > T1: quái bị hạ giữa nhịp không còn bị chọn dù lưới đã dựng trong nhịp đó 0ms
+ ✓ src/sim/engines/spread.test.ts > động cơ LAN: lõi (B-318) > T2: lần nhảy chỉ trừ giáp một lần (giáp quái đầu), không trừ thêm giáp quái kế 0ms
+ ✓ src/sim/engines/flag.test.ts > cờ WorldOptions.engines > không truyền: engines === null suốt 3600 tick, 3 bé 14ms
+ ✓ src/sim/engines/flag.test.ts > cờ WorldOptions.engines > có truyền: engines là Engines, hàng đợi rỗng 1ms
+ ✓ src/sim/engines/depth.test.ts > depth chéo > depth tăng 1 mỗi lần chéo; > 4 bị bỏ; dừng sau 5 kích hoạt, không ngoại lệ trong 10 000 tick 22ms
+ ✓ src/sim/engines/depth.test.ts > depth chéo > cùng động cơ nối tiếp (LAN) không tăng depth 1ms
+ ✓ src/sim/engines/queue.test.ts > hàng đợi kích hoạt > trần là 8 / tick / bé và 64 / giây 2ms
+ ✓ src/sim/engines/queue.test.ts > hàng đợi kích hoạt > AC-2-1: 20 kích hoạt → tick 1 xử 8 (còn 12), tick 2 xử 8 (còn 4), tick 3 xử 4 (còn 0) 5ms
+ ✓ src/sim/engines/queue.test.ts > hàng đợi kích hoạt > AC-2-2: 2 bé × 20 → mỗi bé 8, tổng 8 × số bé, dư còn nguyên 2ms
+ ✓ src/sim/engines/queue.test.ts > hàng đợi kích hoạt > AC-2-2: 3 bé × 20 → mỗi bé 8, tổng 8 × số bé, dư còn nguyên 1ms
+ ✓ src/sim/engines/queue.test.ts > hàng đợi kích hoạt > AC-2-3: sinh 20 / tick trong 2 giây → mỗi giây ≤ 64, phần dư nằm trong hàng đợi 2ms
+ ↓ src/sim/engines/bench.test.ts > bench cỗ máy > 3 bé × LAN/TÍCH × 200 quái × 3600 tick: trung bình ≤ 2 ms / tick
+
+ Test Files  11 passed | 1 skipped (12)
+      Tests  68 passed | 1 skipped (69)
+   Start at  06:26:02
+   Duration  13.85s (tests 86%, import 11%, transform 3%)
+
+    Isolate  12 workers spawned · ~80ms startup each (spawn + environment, per file)
+             at least ~885ms faster with isolate: false — reuses workers across files instead of one per file
+

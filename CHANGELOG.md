@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm thử 0.9.1 lượt 1 (Helen): 45 ca Lõi động cơ, Thử Luyện dữ liệu, cây Trấn Phái: 44 đạt, 1 chờ công cụ đo; chưa có lỗi game [B-K-251229-324]
 - Kiểm tra tự động Trấn Phái không còn phụ thuộc cờ bật trong dữ liệu: ca "cờ tắt" dùng bản nội dung riêng live:false, ca "cờ bật" dùng bản live:true [B-K-251229-323]
 - Bật Trấn Phái và Lối Chơi Bùng Nổ cho bản 0.9.1 (trước đó tắt sẵn để kiểm).
 - Sửa kiểu trong kiểm tra tự động hạt cỗ máy (không đổi hành vi) [B-K-251229-322]
