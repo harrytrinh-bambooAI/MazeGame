@@ -233,12 +233,12 @@ export class SplashArt {
       const m = (await (await fetch('assets/manifest.json')).json()) as AssetManifest & { clips: Clip[] };
       for (const c of m.clips) this.clips.set(c.key, c);
       const need = new Set([
-        'guardian_m', 'ranger_f', 'mage_m-0', 'creep_nam_dam', 'creep_soi_thep', 'boss_mech_knight-0',
+        'guardian_m', 'ranger_f', 'mage_m', 'creep_nam_dam', 'creep_soi_thep', 'boss_mech_knight',
         'fx_magic', 'fx_ranged', 'tiles_gear_citadel',
       ]);
       await Promise.all(
         m.atlases
-          .filter((a) => need.has(a.key))
+          .filter((a) => need.has(a.group ?? a.key))
           .map(async (a) => {
             try {
               const json = (await (await fetch(`assets/${a.json[this.res]}`)).json()) as { frames: Record<string, FrameData> };
