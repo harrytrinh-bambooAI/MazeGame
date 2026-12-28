@@ -7,6 +7,7 @@ import { foldEngEvents } from './eng';
 import { seatFromBase } from './summary';
 import { EXTRAP_MAX_MS, extrapolate, INTERP_MIN_MS, JitterMeter } from './interp';
 import { SelfPredictor } from './predict';
+import { laneOfLoadout } from '@/sim/engines/lanes';
 import { assembleInputs } from '@/sim/party';
 import { emptyFrame, mergeExplored, mergeSnap, NetMirror, promoteMirror, type NetBase, type NetFrame } from '@/sim/netSnapshot';
 import { NO_INPUT, type HeroInput, type SimEvent } from '@/sim/types';
@@ -219,7 +220,7 @@ export class HostLink implements LinkCommon {
     const has = !!this.session.room.members.find((m) => m.seat === ls)?.f?.includes(ENG_FLAG);
     if (!has) this.engOff = true;
     if (this.engOff) en.lanes.fill(null);
-    else en.lanes[i] = sum?.eng ? { kind: sum.eng.kind, params: sum.eng.params } : null;
+    else en.lanes[i] = sum?.eng ? laneOfLoadout(w.content, sum.eng) : null;
   }
 
   /** Rớt/nối lại: gỡ chỗ (bóng đứng yên) / trả chỗ + gửi ảnh đầy đủ. */

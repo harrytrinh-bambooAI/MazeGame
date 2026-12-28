@@ -9,6 +9,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Đồng hồ cỗ máy cạnh chân dung trong ván (tắt mặc định): Khiên / Dấu hiện chấm lớp, Sét hiện số lần nhảy, kèm ⭐ Thuần Thục; không che nút chiêu (Mason, B-K-251229-315).
 - Cỗ máy trong ván (tắt mặc định): hiệu ứng không quá 60 hạt mỗi khung (dư thì gộp thành một vòng to), số sát thương của một quái trong 0,25 giây gộp thành một số "×N", bạn chơi chung cũng thấy cỗ máy của nhau (Mason, B-K-251229-315).
 - Trấn Phái (tắt mặc định): Balo → Sách có thêm tab ⭐ Trấn Phái với cây 5 tầng bằng hình, 8 ô điểm, mở tầng, tẩy điểm ở Làng, thông báo ngắn khi chưa mở được (Mason, B-K-251229-315).
+- Chơi chung có cỗ máy: máy chủ phòng tự tính Lối từ (Lối, tầng, ⭐) của từng bạn bằng dữ liệu của chính mình, không tin số máy khách gửi (sửa máy gửi tầm đánh quá lớn làm treo ván), Lối lạ thì ghế đó không có cỗ máy (Hank, B-K-251229-321)
 - Chơi chung có cỗ máy: bé ở máy khách vẫn được tính ⭐ Lối từ đòn cỗ máy của mình (trước đó chỉ máy chủ phòng được tính) (Ben, B-K-251229-320)
 - Thử nghiệm chơi chung 2 máy: máy có cờ eng thì host có cỗ máy cho từng ghế, máy cũ trong phòng thì tắt cả ván mà vẫn chơi được (Hank, B-K-251229-319)
 - Chơi chung: loadout cỗ máy (Lối, tầng, ⭐) đi cùng thẻ ghế dưới cờ `eng`, host tính cỗ máy cho mọi ghế và gửi 1 sự kiện gộp mỗi bé trong tin ảnh; có máy cũ trong phòng thì tắt cỗ máy cả ván; cờ TALENT_LIVE tắt thì như cũ (Hank, B-K-251229-319)
