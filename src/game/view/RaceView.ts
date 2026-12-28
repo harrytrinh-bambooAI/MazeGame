@@ -23,7 +23,7 @@ interface GhostSprite {
 }
 
 /** Tối đa bóng ma cùng lúc: của mình + 2 anh em nhanh nhất. */
-const MAX_GHOSTS = 3;
+export const MAX_GHOSTS = 3;
 
 export class RaceView {
   private readonly rec: GhostRecorder | null;

@@ -60,9 +60,9 @@ import { exitGuide, exitGuideText, resumeGateRegion } from '../view/exitGuide';
 import { frameSource } from '../assets/AssetLoader';
 import { shouldAutoRead, speech } from '@/app/speech';
 import { PartyMarks } from '../view/partyMarks';
-import { RaceView } from '../view/RaceView';
+import { MAX_GHOSTS, RaceView } from '../view/RaceView';
 import { PILLAR_BELL, purifyBursts, purifyToast } from '../view/bossPurify';
-import { clearCartLane } from '@/app/raceStore';
+import { clearCartLane, raceRecords } from '@/app/raceStore';
 import { infoCard } from '@/app/infoCardApi';
 
 export interface MazeSceneData {
@@ -211,7 +211,12 @@ export class MazeScene extends Phaser.Scene {
   preload() {
     // B-278: chỉ nạp anh hùng của nghề đang chơi (chơi chung: đủ 6 vì bạn có thể vào giữa ván); vùng cũ được trả lại trong queueBundle.
     const me = this.app.service.view(this.data_.charId)?.character;
-    queueHeroAtlases(this, this.party || !me ? 'all' : [`${me.classId}_${me.gender === 'male' ? 'm' : 'f'}`]);
+    const want = this.party || !me ? 'all' : [`${me.classId}_${me.gender === 'male' ? 'm' : 'f'}`];
+    // B-289: đua 🏁 có bóng ma của nhân vật khác nghề/giới cùng máy → nạp thêm atlas của chúng (RaceView chọn tối đa MAX_GHOSTS - 1 người nhanh nhất).
+    if (want !== 'all' && me)
+      for (const r of Object.entries(raceRecords(this.data_.levelId)).filter(([id, r]) => id !== me.id && r.ghost).sort((a, b) => a[1].ms - b[1].ms).slice(0, MAX_GHOSTS - 1))
+        want.push(`${r[1].cls ?? 'guardian'}_${r[1].g ?? 'm'}`);
+    queueHeroAtlases(this, want);
     queueBundle(this, levelRegion(this.app.content, this.data_.levelId));
   }
 
@@ -257,7 +262,7 @@ export class MazeScene extends Phaser.Scene {
     const hasAtlas = (k: string) => this.textures.exists(k) || this.textures.exists(`${k}-0`);
     const atlasOf = (cls: string, g: string) => {
       const k = `${cls}_${g}`;
-      return hasAtlas(k) ? k : 'guardian_m';
+      return hasAtlas(k) ? k : `${char.classId}_${char.gender === 'male' ? 'm' : 'f'}`; // lùi về atlas của nhân vật đang chơi (chắc chắn đã nạp)
     };
     this.mkHeroView = (h) => {
       const prof = party?.info.profiles[h.seat];

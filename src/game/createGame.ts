@@ -70,6 +70,7 @@ export function createGame(app: App, parent: string): Promise<Phaser.Game> {
     window.removeEventListener('resize', onResize);
     window.removeEventListener('orientationchange', onResize);
     window.visualViewport?.removeEventListener('resize', onResize);
+    timers.forEach(clearTimeout);
   });
   return new Promise((resolve) => game.events.once('booted', () => resolve(game)));
 }

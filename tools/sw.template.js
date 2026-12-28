@@ -27,8 +27,8 @@ self.addEventListener('install', (e) => {
 });
 
 // Phần tải dần (atlas hình, giọng đọc): chép từ cache cũ sang cache mới trước khi xoá, để cập nhật lúc mạng yếu không làm mất hình đã tải (UPD-R3).
-// Atlas: chỉ giữ mục có đúng URL kèm mã băm hiện tại (nội dung chưa đổi); không mã băm hoặc mã cũ thì bỏ. Giọng đọc (.mp3 đã băm trong tên): giữ nguyên.
-const VOICE = /\/audio\/voice\/[^/]+\.mp3$/;
+// Atlas: chỉ giữ mục có đúng URL kèm mã băm hiện tại (nội dung chưa đổi); không mã băm hoặc mã cũ thì bỏ. Giọng đọc (.mp3 + manifest.json trong audio/voice): giữ nguyên.
+const VOICE = /\/audio\/voice\//;
 const carryOver = async (old) => {
   const dst = await caches.open(CACHE);
   const src = await caches.open(old);
