@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bật Trấn Phái và Lối Chơi Bùng Nổ cho bản 0.9.1 (trước đó tắt sẵn để kiểm).
 - Sửa kiểu trong kiểm tra tự động hạt cỗ máy (không đổi hành vi) [B-K-251229-322]
 - HUD nhắc 📜 tên Thử Luyện khi bé đủ cấp mà chưa xong (Trấn Phái); thêm kiểm tra hạt cỗ máy ≤ 60, giảm chuyển động cho vòng nổ, kết quả ván không đổi khi bật / tắt trần hạt [B-K-251229-322]
 - Kiểm tra tự động cho tab Trấn Phái: cờ tắt thì không hiện, mỗi nghề một Lối 5 tầng, 8 ô điểm, mở sớm tầng cuối khi đủ ⭐, không có giá tiền / xếp hạng / ô nhập chữ (Mason, B-K-251229-315).
