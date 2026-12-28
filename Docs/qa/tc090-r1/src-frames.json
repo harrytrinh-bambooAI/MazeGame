@@ -1,0 +1,39 @@
+{
+ "null": {
+  "safe_pad": {
+   "tiles_forest": 3
+  },
+  "spike_0": {
+   "tiles_forest": 2
+  },
+  "chest_closed": {
+   "tiles_forest": 3
+  },
+  "key": {
+   "tiles_forest": 2
+  },
+  "door_locked": {
+   "tiles_forest": 2
+  },
+  "exit_open": {
+   "tiles_forest": 1
+  }
+ },
+ "neon": {
+  "safe_pad": {
+   "tiles_neon_forest": 3
+  },
+  "chest_closed": {
+   "tiles_neon_forest": 3
+  },
+  "exit_open": {
+   "tiles_neon_forest": 1
+  },
+  "key": {
+   "tiles_neon_forest": 2
+  },
+  "door_locked": {
+   "tiles_neon_forest": 2
+  }
+ }
+}

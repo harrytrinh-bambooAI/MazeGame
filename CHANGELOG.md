@@ -10,6 +10,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Kiểm thử chuỗi Lời Nhắn: các ca "cờ tắt" dùng dữ liệu tắt riêng vì bản 0.9.0 bật chuỗi (chỉ sửa test, game không đổi)
 - Ba bộ map riêng có hình và chọn được ở tab 🎨 Căn cứ sau khi hạ boss: 🤖 Robot cho Rừng (xác robot thép giữa rêu, ngày và đêm), 💎 Pha Lê cho Mỏ (cụm cột pha lê tím/cyan), 🏕️ Nhà Cây cho Làng (bục thép lan can, ván gỗ); cửa / chìa / bẫy giữ nguyên hình cũ (Heather, B-K-251229-305).
 - Sửa: chơi ở bộ map Neon thì chìa / cửa / rương / cổng ra không còn hiện hình cũ, luôn lấy hình mới nhất của bản đồ gốc (Heather, BUG-090-R1-01).
+- Chạy thử 103 ca kiểm 0.9.0 lần 1: 90 đạt, 4 lỗi (chìa trong map Neon còn hình cũ…), 9 chờ hình 3 bộ map còn lại; báo cáo ở Docs/qa/TC-090-RUN-R1.md (Helen, B-K-251229-304).
 - Bật chuỗi Lời Nhắn cho mọi người chơi (cờ questChains.live = true) để kiểm đúng cấu hình phát hành 0.9.0
 - Bộ map tuỳ chọn đầu tiên "Mê Cung Neon" cho cả 5 vùng và Làng: tường sáng viền neon màu từng vùng, sàn lưới tối, cửa / chìa / bẫy giữ nguyên hình cũ; mới có hình, chưa chọn được trong game (Heather, B-K-251229-297).
 - Bộ map: dữ liệu 4 bộ (Neon mở sẵn; Robot, Pha Lê, Nhà Cây chờ hình) và lệnh chọn bộ cho từng vùng, lưu theo từng bé, bộ chưa mở thì không chọn được (Will, B-K-251229-300).
