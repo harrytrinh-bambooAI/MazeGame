@@ -30,7 +30,7 @@ import { genArgsFor, takePrefetched } from '../mazeGen/asyncLevel';
 import type { SimEvent } from '@/sim/types';
 import { STEP_MS, World, center, type WorldSnapshot } from '@/sim/world';
 import { WorldLogger } from '@/sim/worldLogger';
-import { createAnimations, queueBundle } from '../assets/AssetLoader';
+import { createAnimations, queueBundle, queueHeroAtlases } from '../assets/AssetLoader';
 import { pickMazeMusic } from '../audio/musicSelect';
 import { createMechViews, type MechView } from '../view/mech';
 import { UPPER_HERO } from '../view/mech/layers';
@@ -208,6 +208,9 @@ export class MazeScene extends Phaser.Scene {
   }
 
   preload() {
+    // B-278: chỉ nạp anh hùng của nghề đang chơi (chơi chung: đủ 6 vì bạn có thể vào giữa ván); vùng cũ được trả lại trong queueBundle.
+    const me = this.app.service.view(this.data_.charId)?.character;
+    queueHeroAtlases(this, this.party || !me ? 'all' : [`${me.classId}_${me.gender === 'male' ? 'm' : 'f'}`]);
     queueBundle(this, levelRegion(this.app.content, this.data_.levelId));
   }
 

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- iPhone không còn sập vì hết bộ nhớ (Sven, B-K-251228-278): chỉ nạp hình anh hùng của nghề đang chơi, rời vùng thì trả hình vùng cũ, tải 6 tệp một lúc thay vì 32; hình trong làng 416 → 261 MB, đi 5 vùng liền không còn phình tới 709 MB; xoay ngang đo lại khung chơi để không kẹt khung nhỏ.
 
 ## [0.8.1] · 2026-12-28
 - Ca kiểm chơi chung 3 người hết lúc đỏ lúc xanh (không đổi game, chỉ sửa kiểm thử, Justin B-K-251228-271): chờ bé ngã tự dậy trước khi hạ quái (bé ngã không được ghi công là đúng luật), khoá đòn quái từ đầu, thử lại phím Giúp theo bình chưa bị trừ thay vì máu (máu tự hồi), thử lại phím đánh khi máy tải nặng nuốt phím.
