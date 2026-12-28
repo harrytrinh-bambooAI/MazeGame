@@ -14,9 +14,9 @@ export async function skipTutorials(page: Page) {
   }, ALL_TUTORIALS);
 }
 
-export async function newGameByKeyboard(page: Page, name = 'Bao', opts: { tutorials?: boolean } = {}) {
+export async function newGameByKeyboard(page: Page, name = 'Bao', opts: { tutorials?: boolean; query?: string } = {}) {
   if (!opts.tutorials) await skipTutorials(page);
-  await page.goto('/?res=1');
+  await page.goto(`/?res=1${opts.query ?? ''}`);
   await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
   // Đăng ký chỉ cần tên: ô tên tự focus, nghề mặc định Hộ vệ → gõ tên, Enter.
   await expect(page.getByTestId('register-name')).toBeFocused();

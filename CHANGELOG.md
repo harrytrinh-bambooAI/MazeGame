@@ -7,6 +7,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Ô Mục tiêu trên HUD vẽ hình chìa mới (cùng hình ô chìa × N) thay biểu tượng 🔑 cũ; sửa kiểm thử "chạm chân dung" cho đúng hành vi hiện tại (mở bảng nhân vật), không phải lỗi của người chơi (Hank, B-K-251229-294).
 - Cửa hàng: kệ ghim giờ chứa tối đa 10 món (trước là 3); kệ cuộn trong khung riêng nên không kéo dài cả trang (B-K-251228-291)
 - Balo: ô trang bị về đúng 2 cột (6 ô trái, búp bê giữa, 6 ô phải) ở mọi khổ, bỏ kiểu rải ô; chip bộ đồ nằm giữa đáy khung, không đè ô nào; chạm chip thì chi tiết bộ hiện trong khung chi tiết bên phải thay vì nổi đè búp bê, chạm một món thì khung phải về chi tiết món (Mason, B-K-251228-292).
+- Balo: ô trang bị về đúng 2 cột (6 ô trái, búp bê giữa, 6 ô phải) ở mọi khổ, bỏ kiểu rải ô; chip bộ đồ nằm giữa đáy khung, không đè ô nào; chạm chip thì chi tiết bộ hiện trong khung chi tiết bên phải thay vì nổi đè búp bê, chạm một món thì khung phải về chi tiết món (Mason, B-K-251228-292). Khổ 812×375 có vùng an toàn dưới: 6 ô mỗi cột không còn chồng nhau (thu lề và dòng chỉ số, ô vẫn ≥ 44 px).
 
 ## [0.8.3] · 2026-12-28
 - Balo: bảng Bán nhanh và Sắp xếp giờ nằm trên thanh bộ đồ (trước đó thanh vẽ đè che chip và lưới); chip loại ghi tên trên, số dưới nên "Huyền thoại" không tràn; màu độ hiếm đổi cho khỏi trùng viền đang chọn: Tốt xanh lơ → xanh lá, Thần thoại trắng → hồng (Mason, B-K-251228-286).
