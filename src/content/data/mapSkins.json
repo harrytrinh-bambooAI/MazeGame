@@ -16,7 +16,6 @@
     "id": "robot",
     "name": "Robot",
     "icon": "🤖",
-    "soon": true,
     "regions": { "forest": { "tileset": "tiles_robot_forest" } },
     "unlock": { "flag": "boss:moss_bear" }
   },
@@ -24,7 +23,6 @@
     "id": "crystal",
     "name": "Pha Lê",
     "icon": "💎",
-    "soon": true,
     "regions": { "crystal_mine": { "tileset": "tiles_crystal_crystal_mine" } },
     "unlock": { "flag": "boss:crystal_crab" }
   },
@@ -32,7 +30,6 @@
     "id": "treebase",
     "name": "Nhà Cây",
     "icon": "🏕️",
-    "soon": true,
     "regions": { "village": { "tileset": "tiles_treebase_village" } },
     "unlock": { "flag": "boss:moss_bear" }
   }
