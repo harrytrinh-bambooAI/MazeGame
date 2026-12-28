@@ -70,8 +70,10 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
   const mains = mainQuests(content, region.id);
   const done = mainDoneCount(content, character, region.id);
   // HOTFIX 0.7.7: "Chơi tiếp" CHỈ cho cốt truyện chính (lượt dở là màn `|s=` → vào lại; không thì màn cốt truyện kế). Lượt mê cung tự do dở chỉ nằm trong bảng 🌀 Mê cung tự do.
-  const activeStory = content.storyById.get(/\|s=([A-Za-z0-9_-]+)/.exec(activeLevel ?? '')?.[1] ?? '');
-  const freeActive = activeLevel !== null && !activeStory;
+  const activeStoryAny = content.storyById.get(/\|s=([A-Za-z0-9_-]+)/.exec(activeLevel ?? '')?.[1] ?? '');
+  // K-245 UR-19: lượt cốt truyện dở ở vùng KHÁC không chen vào thẻ lớn của vùng đang xem (trước: thẻ ghi vùng này nhưng "chơi tiếp" vùng kia).
+  const activeStory = activeStoryAny && activeStoryAny.region === region.id ? activeStoryAny : undefined;
+  const freeActive = activeLevel !== null && !activeStoryAny;
   const card = activeStory ? ({ kind: 'resume' } as const) : nextCard(content, character, region.id, false);
   const side = sideStats(content, character, region.id);
   const jstyle = { '--region': region.gateColor } as Record<string, string>;

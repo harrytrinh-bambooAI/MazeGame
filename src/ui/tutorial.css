@@ -220,7 +220,8 @@ body.touch-on .coach-bubble { left: var(--tc-free-l, 25%); right: var(--tc-free-
 .help-pic-art .ta-svg { border-radius: 8px; }
 /* Tranh dạng hàng biểu tượng: thu nhỏ bằng zoom (giữ đúng chỗ trong bố cục, không như transform). */
 .help-pic-art .ta-row { zoom: 0.55; min-height: 138px; height: 138px; flex-wrap: nowrap; overflow: hidden; }
-.help-pic-title { font-size: 0.8em; line-height: 1.15; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.help-pic-title { font-size: 0.8em; line-height: 1.15; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.3em; } /* K-245 UR-24: tên tối đa 2 dòng, không cắt 1 dòng bằng … */
+.help-gallery { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 28px; } /* bóng mờ mép phải: báo còn thẻ để cuộn */
 @media all {
   .help-gallery { grid-auto-columns: 116px; gap: 6px; }
 }

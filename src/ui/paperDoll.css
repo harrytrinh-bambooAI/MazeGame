@@ -23,9 +23,9 @@
 .doll-slot.chosen { outline: 3px solid var(--cyan); outline-offset: 3px; animation: doll-pulse 1.2s ease-in-out infinite }
 .doll-slot.locked:active { animation: doll-shake .25s }
 .doll-bubble { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #0b0a19ee; border: 2px solid var(--gold); border-radius: 14px; padding: 6px 12px; font-size: 26px; pointer-events: none }
-.doll-stats { list-style: none; margin: 0; padding: 0 4px; height: 22px; display: flex; gap: 10px; align-items: center; justify-content: space-between }
+.doll-stats { list-style: none; margin: 0; padding: 0 4px; height: 22px; min-width: 0; overflow: hidden; display: flex; gap: 10px; align-items: center; justify-content: space-between }
 .doll-stats li { display: flex; align-items: baseline; gap: 3px; font-size: 13px }
-.doll-stats li small { font-size: 9px; color: var(--muted) }
+.doll-stats li small { font-size: 10px; color: var(--muted) }
 .doll-stats li .icon { align-self: center }
 .rm .doll-slot.chosen, .rm .doll-slot.locked:active { animation: none }
 
@@ -39,9 +39,9 @@
 .bag-grid { display: grid; grid-template-columns: repeat(6, 44px); grid-auto-rows: 44px; gap: 6px; align-content: start; justify-content: start; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain }
 .bag-item { position: relative; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; background: var(--card); border: 3px solid var(--rc, var(--line)); border-radius: 10px; cursor: pointer }
 .bag-item.dim { opacity: .25 }
-.bag-item.selected { outline: 3px solid var(--cyan); outline-offset: 2px }
-.bag-item .up { position: absolute; right: 1px; top: -1px; font-size: 11px; color: var(--lime) }
-.bag-item .lk { position: absolute; right: 0; bottom: -1px; font-size: 11px }
+.bag-item.selected { outline: 3px solid var(--cyan); outline-offset: -3px } /* K-245 UR-06: khung chọn nằm trong ô, không lệch ra góc */
+.bag-item .up { position: absolute; right: 3px; top: 3px; font-size: 11px; color: var(--lime) }
+.bag-item .lk { position: absolute; right: 2px; bottom: 2px; font-size: 11px }
 .bag-grid > p { grid-column: 1 / -1; margin: 0; color: var(--muted); display: flex; align-items: center; gap: 6px }
 .bag-grid > .btn { grid-column: 1 / -1 }
 .bag-tools { display: flex; gap: 6px; flex: none; align-items: center }
@@ -80,7 +80,8 @@
 .doll-lv { position: absolute; left: 2px; bottom: 0; font: 800 11px/1 var(--font); font-style: normal; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000 }
 .bag-item .lv { position: absolute; left: 2px; bottom: 0; font: 800 11px/1 var(--font); font-style: normal; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000 }
 /* Cờ classKit: chí mạng / giảm hồi chiêu — màn hẹp (điện thoại ngang) đã có dòng riêng ở tab Sách, hàng chỉ số này không đủ chỗ. */
-@media (max-width: 760px) { .doll-stats li.kit-x { display: none } }
+/* K-245 UR-05: điện thoại ngang (thấp ≤ 500 px) cũng ẩn chí mạng / giảm hồi chiêu ở dòng tổng để ⚡ ❤ 💎 ATK DEF SPD không bị cắt mép */
+@media (max-width: 760px), (max-height: 500px) { .doll-stats li.kit-x { display: none } }
 /* IN-30 / IN-33: bảng chọn sắp xếp + Bán nhanh (hộp nhỏ, không cuộn trang). */
 .sort-panel, .quicksell { display: flex; flex-direction: column; gap: 10px; max-width: min(560px, calc(94vw / var(--ui-z, 1))); max-height: calc(92vh / var(--ui-z, 1)); padding: 12px 14px }
 .quicksell .item-list.short { max-height: min(180px, calc(34vh / var(--ui-z, 1))) }
@@ -101,7 +102,7 @@
 .quicksell input[type=checkbox]:checked { border-color: var(--cyan) }
 .quicksell input[type=checkbox]:checked::after { content: '✔'; color: var(--cyan); font-size: 22px; line-height: 1 }
 /* IN-35: dấu so Chiến lực nếu mặc thay. */
-.bag-item .pw { position: absolute; right: 1px; top: -1px; font: 800 13px/1 var(--font); font-style: normal; text-shadow: 0 0 3px #000 }
+.bag-item .pw { position: absolute; right: 3px; top: 3px; /* K-245 UR-06: mũi tên nằm trong ô */ font: 800 13px/1 var(--font); font-style: normal; text-shadow: 0 0 3px #000 }
 .pw.up { color: var(--lime, #6f6) }
 .pw.same { color: var(--muted, #aaa) }
 .pw.down { color: #f55 }
@@ -111,3 +112,5 @@
 .quicksell .qs-cat { min-height: 44px; justify-content: center; border: 2px solid var(--rc); white-space: nowrap; padding-left: 4px; padding-right: 4px }
 .quicksell .qs-cat.on { background: var(--rc); color: #10131c }
 .quicksell .qs-grid { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; overflow-y: auto }
+/* K-245 UR-05: điện thoại ngang — dòng tổng gọn hơn để số 4 chữ số (HP 1.020) và SPD không bị cắt */
+@media (max-height: 500px) { .doll-stats { gap: 2px; padding: 0 2px } .doll-stats li { font-size: 11px; gap: 1px } .doll-stats li small { font-size: 9px } .doll-stats li .icon { transform: scale(.85) } }

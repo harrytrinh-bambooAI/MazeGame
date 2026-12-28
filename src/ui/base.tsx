@@ -177,7 +177,7 @@ function ItemLine({ app, item, onPick, selected, extra }: { app: App; item: Read
       <span class="grow">
         <b style={{ color: r.color }}>{itemName(app.content, item)}</b>
         <small>
-          <Icon atlas="icons_core" frame={`rarity_${item.rarity}`} size={12} /> {land ? `Cấp ${item.level}${item.setId ? ' ◆' : ''}` : `${r.name} · Cấp ${item.level}${item.setId ? ' · Đồ bộ' : ''}`}
+          <Icon atlas="icons_core" frame={`rarity_${item.rarity}`} size={12} /> {land ? `Cấp ${item.level}` : `${r.name} · Cấp ${item.level}${item.setId ? ' · Đồ bộ' : ''}`}
         </small>
         {land && extra && <span class="meta-row">{extra}</span>}
       </span>
@@ -200,7 +200,7 @@ function StatsBlock({ app, item, compareTo }: { app: App; item: { stats: readonl
           <li key={k}>
             <span>{statName(app, k)}</span>
             <b>+{fmt(Math.round(v * 100) / 100)}</b>
-            {other && d !== 0 && <em class={d > 0 ? 'up' : 'down'}>{d > 0 ? `▲ ${fmt(Math.round(d * 100) / 100)}` : `▼ ${fmt(Math.round(-d * 100) / 100)}`}</em>}
+            {other && d !== 0 ? <em class={d > 0 ? 'up' : 'down'}><Icon atlas="icons_ui" frame={d > 0 ? 'cmp_up' : 'cmp_down'} size={12} />{fmt(Math.round(Math.abs(d) * 100) / 100)}</em> : <em />}
           </li>
         );
       })}
@@ -1209,7 +1209,7 @@ function CraftTab({ app }: { app: App }) {
           Cần thanh tẩy <b>Gấu Rêu</b> ở cuối Rừng Đom Đóm.
         </p>
         <button class="btn" data-nav data-testid="craft-go-journey" aria-label="Mở Hành trình" onClick={() => app.openJourneys('forest')}>
-          ➜ 🗺️ Đi
+          🗺️ Đi
         </button>
       </div>
     );
@@ -1393,7 +1393,7 @@ function PetTab({ app }: { app: App }) {
           <PetDetail app={app} pet={shown} c={c} />
           <h3>Ngoại hình pet</h3>
           {skins.length === 0 ? (
-            <small class="muted">Làm nhiệm vụ của bạn đồng hành (◆ PET) để mở ngoại hình: {P.skins.map((s) => s.name).join(', ')}.</small>
+            <small class="muted">Làm nhiệm vụ của bạn đồng hành (nhiệm vụ Pet) để mở ngoại hình: {P.skins.map((s) => s.name).join(', ')}.</small>
           ) : (
             <div class="row wrap">
               <button class={`chip ${!c.petSkin ? 'selected' : ''}`} data-nav onClick={() => void app.cmd('pet.skin', { skinId: null })}>

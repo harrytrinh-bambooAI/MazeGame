@@ -28,10 +28,16 @@ export function dollLayout(W: number, H: number, S: number): { slots: DollSlot[]
   const gap = (H - 8 - 6 * S) / 5; // 6 ô mỗi cột (12 ô); khung thấp quá thì ô chạm nhau (gap âm nhỏ) chứ không nhỏ hơn 44 px
   const box = Math.max(60, Math.min(H - 40, W)); // D11: khung cao-hẹp (iPad 4:3) — búp bê không rộng hơn khung
   const boxX = (W - box) / 2;
+  // B-266: khung thấp (< 6 ô + khe 2 px, vd 812×375, 640×360): mỗi bên xếp 2 cột × 3 hàng thay vì 1 cột × 6 để ô không chồng nhau.
+  const m = Math.min(10, Math.floor((W - 4 * S - 10) / 2)); // lề: 10, hẹp hơn thì co (tối thiểu 2)
+  const two = gap < 2 && m >= 2;
+  const gap3 = (H - 8 - 3 * S) / 2;
   const mk = (list: SlotId[], side: 'l' | 'r'): DollSlot[] =>
     list.map((slot, i) => {
       const [fx, fy] = ANCHOR[slot]!;
-      return { slot, side, x: side === 'l' ? 10 : W - 10 - S, y: 4 + i * (S + gap), ax: boxX + fx * box, ay: 12 + fy * box };
+      const col = two ? Math.floor(i / 3) : 0;
+      const dx = col * (S + 4);
+      return { slot, side, x: two ? (side === 'l' ? m + dx : W - m - S - dx) : side === 'l' ? 10 : W - 10 - S, y: two ? 4 + (i % 3) * (S + gap3) : 4 + i * (S + gap), ax: boxX + fx * box, ay: 12 + fy * box };
     });
   return { slots: [...mk(DOLL_LEFT, 'l'), ...mk(DOLL_RIGHT, 'r')], box, boxX };
 }

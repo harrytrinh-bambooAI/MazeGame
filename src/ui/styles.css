@@ -1906,6 +1906,7 @@ body.touch-on .toasts {
   }
   .register > span {
     font-size: 0.85em;
+    margin-bottom: 6px; /* K-245 UR-27: nhãn không chạm viền ô nhập */
   }
   .register input.name {
     font-size: 1.05em;
@@ -2672,8 +2673,8 @@ body.touch-on .toasts {
 @media (min-width: 600px) {
   /* --- Cài đặt --- */
   .settings-phone {
-    gap: 6px;
-    padding: 8px 12px;
+    gap: 5px;
+    padding: 6px 12px; /* B-266: 812×375 có vùng an toàn dưới 21px: tab đầu cao 351 → 345, vừa 375 − 6 − 21 */
     max-height: calc(calc(100vh / var(--ui-z, 1)) - 12px);
     overflow: hidden;
     box-sizing: border-box;
@@ -3355,3 +3356,12 @@ html[data-pad-nav] .account:focus-within { box-shadow: 0 0 14px 2px #ffd84a99, 0
 
 /* HOTFIX 0.7.3: nút 🔄 Tải lại (góc trái trên) không đè nút ◀ của panel con Hành trình (Nhiệm vụ phụ / chọn độ khó). */
 body:has(.jn-sub) .reload-chip { display: none; }
+
+/* K-245 UR-04: số tabular, dấu so là icon cmp_up/cmp_down (không còn ký tự ▲▼ theo font); không dùng lưới 3 cột cố định vì làm nhãn xuống dòng, khung chi tiết cuộn dọc ở 667. */
+.detail .stats-list li b, .detail .stats-list li em { font-variant-numeric: tabular-nums }
+.detail .stats-list li em { display: inline-flex; align-items: center; gap: 2px; line-height: 1; height: 1em; align-self: center }
+.stats-list li em .icon { flex: none } /* icon so sánh không bị .stats-list li span { flex: 1 } kéo dãn */
+
+/* K-245 UR-17: hàng icon Tạm dừng (🔄 📖 🏠 🔒) cùng 52×52; "Học chơi" và "Đọc to" cùng cao 52 px. */
+.pause-panel .pause-extra > .btn { width: 52px; min-width: 52px; height: 52px; min-height: 52px; padding: 0; display: inline-grid; place-items: center; flex: none }
+.pause-panel .coach-tools-row .btn, .pause-panel .coach-tools-row .speak-toggle { min-height: 52px; height: 52px; box-sizing: border-box }

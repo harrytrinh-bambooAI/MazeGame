@@ -261,8 +261,27 @@ for (const ph of PHONES) {
       await page.evaluate(() => window.__mca!.app.store.set({ tutorial: null }));
       await check(page, ph.id, name);
     }
+    // B-266: món cố định cho bước này (không còn hàng ngẫu nhiên): mở lại quầy đến khi có món thuộc bộ, chọn món thuộc bộ nhiều dòng chỉ số nhất
+    // (khung chi tiết dài nhất: chỉ số + dòng bộ + dòng so). Đúng cách set_tier_color.spec dùng (shop.open có sẵn, không thêm tính năng).
+    const pick = await page.evaluate(async () => {
+      const a = window.__mca!.app;
+      const id = a.store.get().charId!;
+      for (let i = 0; i < 120; i++) {
+        await a.service.dispatch({ type: 'shop.open', charId: id, requestId: `m14-${i}` } as never);
+        const offers = a.service.view(id)?.shop?.offers ?? [];
+        if (!offers.length) continue;
+        const lines = offers.map((o, k) => ({ k, n: o.setId ? o.stats.length + o.affixes.length : -1 }));
+        const best = lines.reduce((m, x) => (x.n > m.n ? x : m));
+        if (best.n >= 3) return best.k;
+      }
+      return -1;
+    });
+    expect(pick, 'quầy ra món thuộc bộ ≥ 3 dòng chỉ số').toBeGreaterThanOrEqual(0);
     await page.evaluate(() => window.__mca!.app.store.set({ baseTab: 'shop' }));
-    await page.getByTestId('shop-offers').locator('.item-line').first().tap();
+    await page.getByTestId('shop-offers').locator('.item-line').nth(pick).tap();
+    await expect(page.getByTestId('item-set-mark').first()).toBeVisible();
+    // Chạm món ở cuối làm cột trái cuộn; kiểm khung chi tiết (cột phải) nên đưa cột trái về đầu để bộ kiểm chồng lấn không tính phần trôi khuất.
+    await page.evaluate(() => document.querySelectorAll('.list-col').forEach((e) => (e.scrollTop = 0)));
     await check(page, ph.id, '14-shop-detail');
     // Trạm NPC
     await page.evaluate(async () => {
