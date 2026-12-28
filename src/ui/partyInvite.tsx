@@ -81,17 +81,18 @@ export function PartyInvite({ app }: { app: App }) {
   const r = party.session.room;
   if (r.phase !== 'started') return null;
   const inv = inviterOf(app, party);
-  const waiting = r.members.filter((m) => !m.away && m.hero && m.sum && !party.info.party.includes(m.seat) && ['⏳', null].includes(inviteBlock(app, m.seat)));
+  const waiting = r.members.filter((m) => !m.away && m.hero && m.sum && !party.info.party.includes(m.seat) && ['⏳', '🔄', null].includes(inviteBlock(app, m.seat)));
   if (!waiting.length || party.info.party.length >= MAX_TEAM) return null;
   return (
     <div class="party-invite" data-testid="party-invite" role="group" aria-label="Bạn đang chờ vào đội">
       {waiting.map((m) => {
         const wait = inv.waiting(m.seat);
+        const old = inviteBlock(app, m.seat) === '🔄'; // máy cũ (không có cờ soc): xám 🔄 thay vì ẩn
         const name = m.hero!.n ?? 'bạn';
         return (
-          <button key={m.seat} class={`pinv-btn${wait ? ' wait' : ''}`} data-nav data-testid={`party-invite-${m.seat}`} data-inv={wait ? 'wait' : (inv.lastEnd(m.seat) ?? 'idle')} aria-disabled={wait ? 'true' : undefined} aria-label={wait ? `Đang chờ ${name} trả lời` : `Mời ${name} vào ván`} title="Mời vào ván" onClick={() => void inviteToParty(app, m.seat)}>
+          <button key={m.seat} class={`pinv-btn${wait ? ' wait' : ''}${old ? ' old' : ''}`} data-nav data-testid={`party-invite-${m.seat}`} data-inv={wait ? 'wait' : (inv.lastEnd(m.seat) ?? 'idle')} aria-disabled={wait || old ? 'true' : undefined} aria-label={wait ? `Đang chờ ${name} trả lời` : old ? `${name} chưa hỗ trợ mời` : `Mời ${name} vào ván`} title="Mời vào ván" onClick={() => void inviteToParty(app, m.seat)}>
             <Icon atlas="icons_portraits" frame={`${m.hero!.cls}_${m.hero!.g === 'f' ? 'female' : 'male'}`} size={32} />
-            <i aria-hidden="true">{wait ? '⏳' : '➕'}</i>
+            <i aria-hidden="true">{wait ? '⏳' : old ? '🔄' : '➕'}</i>
             {wait && <b class="pinv-bar" style={{ animationDuration: `${INVITE_MS}ms` }} />}
           </button>
         );

@@ -141,7 +141,7 @@ export const LOBBY_RECONNECT_MS = 20_000;
 /** Tin đổi đồ (PD-477) + thẻ thông tin / lời mời (v6): đi thẳng tới người nghe `onApp` (TradeEngine), không qua bộ giảm phòng. */
 /** Nhịp phát ping của mình cho cả phòng. */
 export const PING_SHARE_MS = 3000;
-const TRADE_KINDS = new Set<string>(['tOffer', 'tAns', 'tPrep', 'tReady', 'tDo', 'tDone', 'tStop', 'tAsk', 'tPut', 'tTake', 'tGold', 'tLock', 'tCount', 'iAsk', 'iCard', 'inv', 'invAns']);
+const TRADE_KINDS = new Set<string>(['tOffer', 'tAns', 'tPrep', 'tReady', 'tDo', 'tDone', 'tStop', 'tAsk', 'tPut', 'tTake', 'tGold', 'tLock', 'tCount', 'tBusy', 'iAsk', 'iCard', 'inv', 'invAns']);
 
 export class LanSession {
   readonly kind: RelayKind;

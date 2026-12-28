@@ -207,6 +207,8 @@ export const AppMsg = z.discriminatedUnion('k', [
   z.object({ k: z.literal('tLock'), id: TradeId, from: Seat.optional(), on: z.boolean(), rev: z.number().int().min(0).optional() }),
   /** Host → hai bên: đếm ngược theo đồng hồ host (`ms` còn lại); các máy chỉ vẽ. */
   z.object({ k: z.literal('tCount'), id: TradeId, ms: z.number().int().min(0).max(30_000) }),
+  /** Host → mọi máy: công tắc phụ huynh của host (`off`) + các chỗ đang có giao dịch mở (`seats`) → nút 🔁 xám 🔒 / ⏳ trước khi bấm. */
+  z.object({ k: z.literal('tBusy'), off: z.boolean(), seats: z.array(Seat).max(MAX_MEMBERS) }),
   // ----- v6: thẻ thông tin theo yêu cầu (pull) và lời mời vào tổ
   /** Chạm bạn → hỏi thẻ thông tin của bạn đó (gửi riêng một chỗ). */
   z.object({ k: z.literal('iAsk') }),

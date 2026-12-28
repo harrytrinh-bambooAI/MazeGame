@@ -135,7 +135,8 @@ function InfoCardView({ app, t }: { app: App; t: InfoCardTarget }) {
   }, []);
   const party = app.party;
   // Lý do nút xám (chấm góc trên phải): ➕ chỉ đội trưởng mời được (👑) và bạn đã chung tổ rồi (🚫); 🔁 không đổi giữa ván (⚔).
-  const inviteWhy = party?.info.party.includes(t.lan) ? '🚫' : (inviteBlock(app, t.lan) ?? '');
+  const blk = inviteBlock(app, t.lan);
+  const inviteWhy = blk === '👑' ? blk : party?.info.party.includes(t.lan) ? '🚫' : (blk ?? ''); // 👑 trước: bé không đội trưởng thấy đúng lý do (BUG-SOC8-05)
   const tradeWhy = app.store.get().inVillage ? '' : '⚔';
   const canInvite = !inviteWhy && !!infoCardActions.invite && st.k === 'full';
   const canTrade = !tradeWhy.length && !!infoCardActions.trade && st.k === 'full';

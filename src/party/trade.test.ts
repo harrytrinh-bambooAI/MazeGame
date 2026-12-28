@@ -44,6 +44,11 @@ class Net {
       present: (s) => this.online.has(s),
       online: () => this.online.has(me),
       send: (d, to) => {
+        if (to === 'all') {
+          // tin phát cho cả phòng (tBusy): không vào log giao dịch
+          if (this.online.has(me)) for (const [seat, fs] of this.apps) if (seat !== me && this.online.has(seat)) void Promise.resolve().then(() => fs.forEach((f) => f(me, d)));
+          return;
+        }
         this.log.push({ from: me, to, k: d.k });
         if (this.intercept?.(me, to, d.k)) return;
         if (!this.online.has(me) || !this.online.has(to)) return;

@@ -280,7 +280,7 @@ function RegionThumb({ app, r, seat, small, cls = 'lb-map' }: { app: App; r: str
   );
 }
 
-function MemberRow({ m, s, started, app, onTrade }: { m: Member | undefined; s: LanSession; started: boolean; app: App; onTrade?: (seat: number) => void }) {
+function MemberRow({ m, s, started, app, onTrade, tradeWhy }: { m: Member | undefined; s: LanSession; started: boolean; app: App; onTrade?: (seat: number) => void; tradeWhy?: (seat: number) => '🔒' | '⏳' | null }) {
   if (!m)
     return (
       <div class="lb-member empty">
@@ -322,8 +322,9 @@ function MemberRow({ m, s, started, app, onTrade }: { m: Member | undefined; s: 
         <ConfirmBtn icon="👢" label="Mời bạn ra khỏi đội" testid={`kick-${m.seat}`} cls="kick" onYes={() => { if (!kickMember(s, m.seat)) app.toast('👢…', 'info'); }} />
       )}
       {onTrade && m.seat !== room.me && !m.away && m.hero && (
-        <button class="lb-trade" data-nav data-testid={`trade-open-${m.seat}`} aria-label={`Đổi đồ với ${m.hero.n ?? 'bạn'}`} disabled={!!room.count || room.waiting} onClick={() => onTrade(m.seat)}>
+        <button class="lb-trade" data-nav data-testid={`trade-open-${m.seat}`} aria-label={`Đổi đồ với ${m.hero.n ?? 'bạn'}`} disabled={!!room.count || room.waiting || !!tradeWhy?.(m.seat)} onClick={() => onTrade(m.seat)}>
           <TradeIcon />
+          {tradeWhy?.(m.seat) && <i class="lb-trade-why" aria-hidden="true">{tradeWhy(m.seat)}</i>}
         </button>
       )}
     </div>
@@ -525,7 +526,6 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage });
   }
   const s = sref.current;
-  const tradeOn = useStore(app.store, (st) => st.settings.tradeOn);
   const len = codeLen(endpoint.kind);
 
   // Không nối được máy chủ (PD-474): sau 3 lần hỏng LanConnection dừng (state 'idle' sau khi đã thử) → báo rõ, không quay mãi.
@@ -963,7 +963,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
           </div>
           <div class="lb-members" data-testid="members">
             {[0, 1, 2].map((i) => (
-              <MemberRow app={app} key={i} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} onTrade={tradeOn && !started && room.members.length > 1 ? trade.open : undefined} />
+              <MemberRow app={app} key={i} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} onTrade={!started && room.members.length > 1 ? trade.open : undefined} tradeWhy={trade.block} />
             ))}
           </div>
         </div>

@@ -80,4 +80,6 @@ div.tw-slot { cursor: default }
 
 /* Nút Đổi ở ô bạn trong sảnh */
 .lb-trade { margin-left: auto; width: 44px; height: 44px; min-width: 44px; padding: 0; border-radius: 12px; border: 2px solid var(--cyan); background: #1f4d66; display: inline-grid; place-items: center; cursor: pointer }
+.lb-trade { position: relative }
+.lb-trade-why { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: #8f96d8; color: #14122b; font-style: normal; font-size: 12px; line-height: 20px; text-align: center }
 .lb-trade:disabled { opacity: .35; border-color: var(--line); background: var(--card) }
