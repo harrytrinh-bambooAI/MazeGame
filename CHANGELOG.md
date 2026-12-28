@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: gom các nhánh tài liệu 0.9 về một bản, sửa số quyết định bị trùng (ghi chú kế hoạch đổi từ PD-485..496 sang PD-504..515) và cập nhật kế hoạch 0.9.1 / 0.9.2 cho khớp; game không đổi.
 - Tài liệu: thêm US-090 (user story Dev-Ready cho 0.9.0: 4 bộ map tuỳ chọn và chuỗi nhiệm vụ Lời Nhắn), chưa đổi game.
 - Tài liệu: PO chốt số thưởng chuỗi Lời Nhắn (EXP/vàng mỗi bước, danh hiệu Người Đưa Thư ở L5) và cờ bật bộ map khi phát hành, ghi PD-485..488; US-090 lên v1.01, chưa đổi game.
 - US-091 bản 1.01: thu gọn đợt 0.9.1 còn 3 Lối (Khiên Dày Lên, Sét Nhảy, Dấu Chồng), động cơ LAN + TÍCH; CHUỖI và Lối thứ hai dời sang 0.9.2; chỉ tài liệu, game chưa đổi (Mia, B-K-251229-309).
