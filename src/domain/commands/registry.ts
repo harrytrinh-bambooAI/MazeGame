@@ -17,6 +17,7 @@ import { addFireflies, claimBossPick } from './wave1bCommands';
 import { storyEnding, storyMark } from './storyCommands';
 import { cheatApply } from './cheatCommands';
 import { kitSetSlot } from './kitCommands';
+import { talentBuy, talentMastery, talentPick, talentRespec } from './talentCommands';
 import { runeCraft, runeEquip, skillLearnVariant, skillSetForm, skillUpgrade } from './skillBookCommands';
 import { buyConsumable, buyOffer, openShop, pinOffer, unpinOffer } from './shopCommands';
 import { tradeAbort, tradeCommit, tradePrepare } from './tradeCommands';
@@ -76,6 +77,11 @@ registerCommand('skill.upgrade', skillUpgrade);
 registerCommand('skill.learnVariant', skillLearnVariant);
 registerCommand('skill.setForm', skillSetForm);
 registerCommand('kit.setSlot', kitSetSlot); // chọn 3 chiêu tự do (cờ classKit)
+// Trấn Phái (US-091-7/8/9, cờ TALENT_LIVE)
+registerCommand('talent.buy', talentBuy);
+registerCommand('talent.pick', talentPick);
+registerCommand('talent.respec', talentRespec);
+registerCommand('talent.mastery', talentMastery);
 registerCommand('rune.craft', runeCraft);
 registerCommand('rune.equip', runeEquip);
 // Chế độ kiểm thử (cheat) — bật trong Cài đặt bằng mã

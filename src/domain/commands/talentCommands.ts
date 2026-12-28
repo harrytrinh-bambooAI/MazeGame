@@ -1,0 +1,80 @@
+// Lệnh Trấn Phái (US-091-7, 8, 9): mua tầng, chọn Lối, tẩy ở Làng, ghi ⭐ sau ván. Lưu bằng cờ `tal:*` / `mastery:*` (không đổi SAVE_VERSION).
+// Mọi lệnh chỉ chạy khi cờ TALENT_LIVE (content.talents.live) bật; tắt thì cờ giữ nguyên trong save, không áp hiệu lực.
+import { masteryAfterRun, masteryFlagsToAdd, masteryStars } from '../character/mastery';
+import { talentBuyCheck, talentFlag, talentLaneOf, talentLive, talentRespecFlags, talentRespecPlace, talentTreeOf } from '../character/talents';
+import { ChangeSet } from './changeset';
+import { fail, type BaseCommand, type CommandHandler } from './types';
+
+export interface TalentBuyCommand extends BaseCommand {
+  type: 'talent.buy';
+  nodeId: string;
+}
+export interface TalentPickCommand extends BaseCommand {
+  type: 'talent.pick';
+  laneId: string;
+}
+export interface TalentRespecCommand extends BaseCommand {
+  type: 'talent.respec';
+  /** Id nơi bé đang đứng ("village", "gen:…", "boss:…"); chỉ "village" được tẩy. */
+  levelId: string;
+}
+export interface TalentMasteryCommand extends BaseCommand {
+  type: 'talent.mastery';
+  /** Số kích hoạt cỗ máy đã xử lý trong ván theo Lối (sim trả về). */
+  counts: Record<string, number>;
+}
+
+const REASON: Record<string, [string, string]> = {
+  live: ['LOCKED', 'Trấn Phái chưa mở.'],
+  unknown: ['BAD_REQUEST', 'Không có nút này.'],
+  owned: ['ALREADY', 'Đã có tầng này.'],
+  prev: ['LOCKED', 'Cần tầng trước cùng Lối.'],
+  level: ['LOCKED', 'Chưa đủ cấp.'],
+  quest: ['LOCKED', 'Chưa xong nhiệm vụ Thử Luyện.'],
+  points: ['LOCKED', 'Hết điểm.'],
+};
+
+export const talentBuy: CommandHandler<TalentBuyCommand, { nodeId: string }> = (view, cmd, ctx) => {
+  const c = view.character;
+  const r = talentBuyCheck(ctx.content, c.classId, cmd.nodeId, c.level, c.flags);
+  if (!r.ok) return fail(...(REASON[r.reason] as [string, string]));
+  const cs = new ChangeSet(view, ctx);
+  cs.setFlags([talentFlag(c.classId, cmd.nodeId)]);
+  return cs.ok('TALENT_BUY', { nodeId: cmd.nodeId });
+};
+
+export const talentPick: CommandHandler<TalentPickCommand, { laneId: string }> = (view, cmd, ctx) => {
+  const c = view.character;
+  if (!talentLive(ctx.content)) return fail(...(REASON.live as [string, string]));
+  const branch = talentTreeOf(ctx.content, c.classId)?.branches.find((b) => b.laneId === cmd.laneId);
+  const t0 = branch?.nodes.find((n) => n.tier === 0);
+  if (!branch || !t0) return fail('BAD_REQUEST', 'Nghề này không có Lối đó.');
+  const cs = new ChangeSet(view, ctx);
+  // Đổi Lối (xoá T0 cũ) dời 0.9.2: ở 0.9.1 mỗi nghề 1 Lối, chỉ ghi cờ T0 của Lối đó.
+  cs.setFlags([talentFlag(c.classId, t0.id)]);
+  return cs.ok('TALENT_PICK', { laneId: cmd.laneId });
+};
+
+export const talentRespec: CommandHandler<TalentRespecCommand, { removed: string[] }> = (view, cmd, ctx) => {
+  const c = view.character;
+  if (!talentLive(ctx.content)) return fail(...(REASON.live as [string, string]));
+  if (!talentRespecPlace(cmd.levelId)) return fail('LOCKED', 'Chỉ tẩy điểm ở Làng.');
+  const removed = talentRespecFlags(ctx.content, c.classId, c.flags);
+  // Chiêu lớn đang gắn ô thì rời ô (ô quay về chiêu kho theo luật kitSlotsAfter / mặc định).
+  const slots = Object.keys(c.flags).filter((f) => /^kitslot:[123]:tal_/.test(f));
+  const cs = new ChangeSet(view, ctx);
+  cs.setFlags([], [...removed, ...slots]);
+  return cs.ok('TALENT_RESPEC', { removed });
+};
+
+export const talentMastery: CommandHandler<TalentMasteryCommand, { stars: number }> = (view, cmd, ctx) => {
+  const c = view.character;
+  if (!talentLive(ctx.content)) return fail(...(REASON.live as [string, string]));
+  const laneId = talentLaneOf(ctx.content, c.classId, c.flags);
+  if (!laneId) return fail('BAD_REQUEST', 'Nghề này chưa có Lối.');
+  const cur = masteryStars(c.flags, c.classId, laneId);
+  const next = masteryAfterRun(ctx.content, laneId, Math.max(0, Math.floor(cmd.counts[laneId] ?? 0)), cur); // chỉ Lối của nghề này tăng
+  const cs = new ChangeSet(view, ctx);
+  cs.setFlags(masteryFlagsToAdd(c.flags, c.classId, laneId, next));
+  return cs.ok('TALENT_MASTERY', { stars: next });
+};

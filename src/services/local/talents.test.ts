@@ -1,0 +1,144 @@
+// US-091-8 · AC-091-8-1, 8-2, 8-3, 8-6, 8-7, 8-8, FC-091-8-10 + US-091-9 (ghi ⭐ sau ván) + US-091-11 AC-5 (tẩy → chiêu lớn rời ô): lệnh talent.* và lưu cờ.
+import { buildContent, getContent, RAW_CONTENT, type ClassId } from '@/content';
+import { newRequestId } from '@/core/ids';
+import { kitLoadoutIds } from '@/domain/character/classKit';
+import { masteryFlag } from '@/domain/character/mastery';
+import { storyFlag } from '@/domain/story/story';
+import { readBundle } from '@/storage/saveBundle';
+import { MemoryStorage } from '@/storage/memoryStorage';
+import { LocalGameService } from './LocalGameService';
+
+const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true } });
+const off = getContent();
+const L = 'khien_day_len';
+const allQuests = [10, 20, 30, 40].map((x) => storyFlag(`TL-guardian-${x}`));
+
+async function setup(content = live, classId: ClassId = 'guardian', storage = new MemoryStorage()) {
+  const svc = new LocalGameService(storage, content, { allowDev: true });
+  await svc.init();
+  const c = await svc.createCharacter({ name: 'Bé', classId, gender: 'female' });
+  await svc.openCharacter(c.id);
+  const run = <R = unknown>(cmd: { type: string } & Record<string, unknown>) => svc.dispatch<R>({ charId: c.id, requestId: newRequestId(), ...cmd });
+  const grant = (args: Record<string, unknown>) => run({ type: 'dev.grant', ...args });
+  const char = () => svc.view(c.id)!.character;
+  return { svc, storage, run, grant, char, id: c.id };
+}
+
+describe('lệnh talent.*', () => {
+  it('AC-091-8-1 · mua T1 ghi đúng cờ, tải lại còn, nghề khác không đổi', async () => {
+    const t = await setup();
+    await t.grant({ exp: 50_000_000, flags: [allQuests[0]!] });
+    expect((await t.run({ type: 'talent.buy', nodeId: `${L}.t1` })).ok).toBe(true);
+    expect(t.char().flags[`tal:guardian:${L}.t1`]).toBe(true);
+    expect(Object.keys(t.char().flags).filter((f) => f.startsWith('tal:') && !f.startsWith('tal:guardian:'))).toEqual([]);
+    const svc2 = new LocalGameService(t.storage, live, { allowDev: true });
+    await svc2.init();
+    expect((await svc2.openCharacter(t.id)).character.flags[`tal:guardian:${L}.t1`]).toBe(true);
+  });
+
+  it('mua bị từ chối đúng lý do và không đổi cờ', async () => {
+    const t = await setup();
+    const r = await t.run({ type: 'talent.buy', nodeId: `${L}.t2` });
+    expect(r.ok).toBe(false);
+    expect(Object.keys(t.char().flags).some((f) => f.startsWith('tal:'))).toBe(false);
+    await t.grant({ exp: 50_000_000, flags: allQuests });
+    expect((await t.run({ type: 'talent.buy', nodeId: `${L}.t1` })).ok).toBe(true);
+    const dup = await t.run({ type: 'talent.buy', nodeId: `${L}.t1` });
+    expect(!dup.ok && dup.error.code).toBe('ALREADY');
+  });
+
+  it('AC-091-8-2 / 8-3 · tẩy ở Làng miễn phí, giữ T0 + ⭐ + vàng; ngoài Làng bị từ chối', async () => {
+    const t = await setup();
+    await t.grant({ exp: 50_000_000, flags: [...allQuests, masteryFlag('guardian', L, 2)] });
+    await t.run({ type: 'talent.pick', laneId: L });
+    for (const n of [1, 2, 3, 4]) expect((await t.run({ type: 'talent.buy', nodeId: `${L}.t${n}` })).ok).toBe(true);
+    const gold = t.char().gold;
+    for (const where of ['gen:forest:7|s=1', 'boss:forest', 'crystal_mine']) expect((await t.run({ type: 'talent.respec', levelId: where })).ok).toBe(false);
+    expect(t.char().flags[`tal:guardian:${L}.t4`]).toBe(true);
+    expect((await t.run({ type: 'talent.respec', levelId: 'village' })).ok).toBe(true);
+    const f = t.char().flags;
+    expect(Object.keys(f).filter((k) => k.startsWith('tal:'))).toEqual([`tal:guardian:${L}.t0`]);
+    expect(f[masteryFlag('guardian', L, 2)]).toBe(true);
+    expect(t.char().gold).toBe(gold);
+  });
+
+  it('AC-091-8-8 · cờ tắt: lệnh từ chối, cờ có sẵn giữ nguyên trong save', async () => {
+    const t = await setup(off);
+    await t.grant({ exp: 50_000_000, flags: [allQuests[0]!, `tal:guardian:${L}.t1`, masteryFlag('guardian', L, 3)] });
+    for (const cmd of [{ type: 'talent.buy', nodeId: `${L}.t2` }, { type: 'talent.respec', levelId: 'village' }, { type: 'talent.mastery', counts: { [L]: 1e6 } }])
+      expect((await t.run(cmd)).ok).toBe(false);
+    expect(t.char().flags[`tal:guardian:${L}.t1`]).toBe(true);
+    expect(t.char().flags[masteryFlag('guardian', L, 3)]).toBe(true);
+  });
+
+  it('AC-091-9 · talent.mastery chỉ tăng ⭐ Lối của nghề mình, có trần mỗi ván, không giảm', async () => {
+    const t = await setup();
+    const r1 = await t.run<{ stars: number }>({ type: 'talent.mastery', counts: { [L]: 1e6, set_nhay: 1e6 } });
+    expect(r1.ok && r1.value.stars).toBe(1);
+    expect(Object.keys(t.char().flags).filter((f) => f.startsWith('mastery:'))).toEqual([masteryFlag('guardian', L, 1)]);
+    const r2 = await t.run<{ stars: number }>({ type: 'talent.mastery', counts: { [L]: 0 } });
+    expect(r2.ok && r2.value.stars).toBe(1);
+  });
+
+  it('AC-091-11-5 · tẩy: chiêu lớn gắn ô rời ô, ô không rỗng', async () => {
+    const t = await setup();
+    await t.grant({ exp: 50_000_000, flags: [...allQuests, `kitslot:1:tal_${L}_t4`] });
+    for (const n of [1, 2, 3, 4]) await t.run({ type: 'talent.buy', nodeId: `${L}.t${n}` });
+    await t.run({ type: 'talent.respec', levelId: 'village' });
+    expect(Object.keys(t.char().flags).some((f) => f.startsWith('kitslot:1:tal_'))).toBe(false);
+    expect(kitLoadoutIds(live, 'guardian', t.char().level, t.char().flags).every((x) => x !== null)).toBe(true);
+  });
+
+  it('FC-091-8-10 · cờ chỉ true, không dữ liệu cá nhân, tên cờ theo khuôn', async () => {
+    const t = await setup();
+    await t.grant({ exp: 50_000_000, flags: allQuests });
+    await t.run({ type: 'talent.buy', nodeId: `${L}.t1` });
+    await t.run({ type: 'talent.mastery', counts: { [L]: 1e6 } });
+    for (const [k, v] of Object.entries(t.char().flags)) if (/^(tal|mastery):/.test(k)) {
+      expect(v).toBe(true);
+      expect(k).toMatch(/^(tal:[a-z]+:[a-z_]+\.t[0-4]|mastery:[a-z]+:[a-z_]+:[1-5])$/);
+    }
+  });
+});
+
+describe('save cũ ⇄ mới (migration, round-trip)', () => {
+  it('AC-091-8-6 · save 0.9.0 (không cờ tal / mastery) mở với TALENT_LIVE bật: cây trống, 8 điểm, mọi tầng khoá tới khi xong Thử Luyện, ⭐ 0, đồ giữ nguyên', async () => {
+    const old = await setup(off); // 0.9.0 = không có cờ mới
+    await old.grant({ exp: 50_000_000 });
+    const before = old.char();
+    expect(before.level).toBeGreaterThanOrEqual(40);
+    const text = await old.svc.exportSave();
+    const storage = new MemoryStorage();
+    const svc = new LocalGameService(storage, live, { allowDev: true });
+    await svc.init();
+    await svc.importSave(text);
+    const v = await svc.openCharacter(old.id);
+    expect({ gold: v.character.gold, level: v.character.level, flags: v.character.flags }).toEqual({ gold: before.gold, level: before.level, flags: before.flags });
+    const { talentSpend, talentTreeOf, talentOwned } = await import('@/domain/character/talents');
+    const s = talentSpend(live, talentTreeOf(live, 'guardian')!, talentOwned(live, 'guardian', v.character.flags), v.character.level, v.character.flags);
+    expect([s.spent, s.left]).toEqual([0, 8]);
+    expect(s.nodes.filter((n) => n.tier > 0).every((n) => n.state === 'quest' || n.state === 'prev')).toBe(true);
+    expect(s.nodes.find((n) => n.id === `${L}.t1`)!.state).toBe('quest'); // cấp 40+ vẫn không tự mở
+  });
+
+  it('AC-091-8-7 · save 0.9.1 có cờ tal / mastery: đi qua định dạng save (không đổi từ v0.9.0) vẫn đủ cờ', async () => {
+    const t = await setup();
+    await t.grant({ exp: 50_000_000, flags: allQuests });
+    await t.run({ type: 'talent.buy', nodeId: `${L}.t1` });
+    await t.run({ type: 'talent.mastery', counts: { [L]: 1e6 } });
+    const want = Object.keys(t.char().flags).filter((f) => /^(tal|mastery):/.test(f)).sort();
+    expect(want.length).toBe(2);
+    // v2 → (app 0.9.0 cùng schema records / saveBundle, tệp không đổi từ v0.9.0) → v2
+    const text = await t.svc.exportSave();
+    const data = readBundle(JSON.parse(text));
+    expect(data.characters[0]!.flags[`tal:guardian:${L}.t1`]).toBe(true);
+    const s2 = new LocalGameService(new MemoryStorage(), off, { allowDev: true }); // app "cũ": không biết cờ
+    await s2.init();
+    await s2.importSave(text);
+    const text2 = await s2.exportSave();
+    const s3 = new LocalGameService(new MemoryStorage(), live, { allowDev: true });
+    await s3.init();
+    await s3.importSave(text2);
+    expect(Object.keys((await s3.openCharacter(t.id)).character.flags).filter((f) => /^(tal|mastery):/.test(f)).sort()).toEqual(want);
+  });
+});
