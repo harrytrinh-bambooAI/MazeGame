@@ -519,6 +519,7 @@ export class TouchControls {
     // Góc tính từ chiều sang phải, ngược chiều kim đồng hồ (180° = bên trái J); tay trái thì lật ngang.
     const at = (deg: number) => ({ x: jx + side * r * Math.cos((deg * Math.PI) / 180), y: jy - r * Math.sin((deg * Math.PI) / 180) });
     this.root.style.setProperty('--tb', `${tb}px`);
+    this.root.style.setProperty('--ico-k', String(Math.max(1, Math.round((tb / 56) * 100) / 100))); // icon trong nút phóng theo cỡ nút (56 px = nút điện thoại ngang)
     this.root.style.setProperty('--tb-alpha', String(Math.max(0.35, Math.min(1, this.opts.opacity))));
     this.root.classList.toggle('lefty', this.opts.lefty);
 
@@ -569,8 +570,10 @@ export class TouchControls {
     const rx = side > 0 ? sa.l + 12 + ring / 2 : W - sa.r - 12 - ring / 2;
     this.geo.rest = this.box(this.rest, rx, H - sa.b - 6 - ring / 2, ring);
     // Khe trống đáy màn giữa vòng cần ảo và cụm nút → CSS đặt thông báo nhanh (toast) vào đây, không đè nút.
-    const left = side > 0 ? this.geo.rest : this.geo.cluster;
-    const right = side > 0 ? this.geo.cluster : this.geo.rest;
+    // Bàn phím/tay cầm: cần ảo ẩn → khe thông báo trải từ mép màn tới cụm nút (trước: vẫn chừa chỗ vòng cần ảo → thông báo thành cột hẹp từng chữ một dòng).
+    const joy = this.root.dataset['mode'] === 'touch' ? this.geo.rest : { x: side > 0 ? 0 : W - sa.r - 8, y: 0, w: side > 0 ? sa.l - 8 : sa.r + 8, h: 0 };
+    const left = side > 0 ? joy : this.geo.cluster;
+    const right = side > 0 ? this.geo.cluster : joy;
     const de = document.documentElement.style;
     de.setProperty('--tc-free-l', `${Math.round(left.x + left.w + 8)}px`);
     de.setProperty('--tc-free-r', `${Math.round(W - right.x + 8)}px`);
@@ -649,7 +652,9 @@ export class TouchControls {
 
   /** Nhãn phím theo chế độ điều khiển: bàn phím → J K L ␣ E H Esc Tab G; tay cầm → nút theo loại; cảm ứng → như cũ, cần ảo hiện. */
   setHints(mode: ControlMode) {
+    const changed = this.root.dataset['mode'] !== mode;
     this.root.dataset['mode'] = mode;
+    if (changed) this.layout(); // khe thông báo phụ thuộc cần ảo có hiện hay không
     for (const [key, act, glyph] of [['J', 'attack', 'J'], ['K', 'K', 'K'], ['L', 'L', 'L'], ['SPACE', 'SPACE', '␣']] as const) {
       const k = this.slots.get(key)!.el.querySelector('.tb-key')!;
       const t = mode === 'touch' ? glyph : actLabel(act, mode) || glyph;

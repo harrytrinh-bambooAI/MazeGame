@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi web trên PC có tay cầm: icon nút Dừng/Balo/Gợi ý/Đèn/Máu/Dùng lớn đúng cỡ nút, nhãn phím là huy hiệu nhỏ ở góc không đè số đếm; thông báo nổi (nhặt đồ, EXP, đội cứu hộ…) nằm ngang đủ rộng thay vì cột dọc từng chữ; nút ↻ không che chữ "M" tiêu đề danh sách nhân vật (Hank, B-K-251228-280).
 
 ## [0.8.1] · 2026-12-28
 - Ca kiểm chơi chung 3 người hết lúc đỏ lúc xanh (không đổi game, chỉ sửa kiểm thử, Justin B-K-251228-271): chờ bé ngã tự dậy trước khi hạ quái (bé ngã không được ghi công là đúng luật), khoá đòn quái từ đầu, thử lại phím Giúp theo bình chưa bị trừ thay vì máu (máu tự hồi), thử lại phím đánh khi máy tải nặng nuốt phím.
