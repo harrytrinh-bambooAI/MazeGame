@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Chìa khóa vẽ lại cho ra hình chìa: thân thép + 2 răng rõ, đầu là chiếc lá ở Rừng (ô chìa × N trên HUD, chìa trên sàn, chip nhặt chìa của đội); Mỏ/Đầm/Thành/Lâu Đài dùng cùng kiểu chìa, đầu pha lê màu vùng (Heather, B-K-251228-290).
+- Ô Mục tiêu trên HUD vẽ hình chìa mới (cùng hình ô chìa × N) thay biểu tượng 🔑 cũ; sửa kiểm thử "chạm chân dung" cho đúng hành vi hiện tại (mở bảng nhân vật), không phải lỗi của người chơi (Hank, B-K-251229-294).
 
 ## [0.8.3] · 2026-12-28
 - Balo: bảng Bán nhanh và Sắp xếp giờ nằm trên thanh bộ đồ (trước đó thanh vẽ đè che chip và lưới); chip loại ghi tên trên, số dưới nên "Huyền thoại" không tràn; màu độ hiếm đổi cho khỏi trùng viền đang chọn: Tốt xanh lơ → xanh lá, Thần thoại trắng → hồng (Mason, B-K-251228-286).

@@ -97,6 +97,8 @@ export class HudScene extends Phaser.Scene {
   /** Vị trí ô chìa (toạ độ HUD) — chip nhặt của đội bay về đây (PD-475). */
   private keyAt = { x: 0, y: 0 };
   private objective!: Phaser.GameObjects.Text;
+  /** Hình chìa (atlas, cùng frame ô "× N") thay emoji 🔑 trong dòng mục tiêu chính (ART-SYNC-01). */
+  private objKey!: Phaser.GameObjects.Image;
   /** Câu mục tiêu đầy đủ (đọc to / aria-label / test), kể cả khi HUD chỉ hiện icon. */
   objFullText = '';
   private ariaGoal = '';
@@ -361,6 +363,7 @@ export class HudScene extends Phaser.Scene {
     // IN-56: cấp của màn đang chơi (LevelDef.level — chính cấp sim dùng sinh quái); làng không có cấp.
     if (this.maze.world.level.id !== 'village') this.text(W - R - 10, T + 10, 15, '#FFD23F', true).setOrigin(1, 0).setText(`Quái Lv ${this.maze.world.level.level}`);
     this.objective = this.text(ox, T + 34, 15).setWordWrapWidth(this.objW - 20).setLineSpacing(4);
+    this.objKey = this.icon(ox, T + 34, 'key_leaf', 24).setOrigin(0, 0.5).setVisible(false);
     // IN-34: tên màn cốt truyện + "Màn x/y" của vùng (dòng dưới tiêu đề khung Mục tiêu; IN-57: thêm 🌀 tự do / 🏁 thử thách).
     const stage = playingStage(this.maze.world.content, this.maze.world.level.id);
     const lid = this.maze.world.level.id;
@@ -581,6 +584,17 @@ export class HudScene extends Phaser.Scene {
       this.app.bus.emit('resume', undefined);
       this.app.emitCharacter();
     }, form);
+  }
+
+  /** Đặt hình chìa vào chỗ khoảng trống em ở dòng đầu của khung Mục tiêu (đo bề rộng "▸ " bằng canvas của Text). */
+  private placeObjKey(on: boolean) {
+    this.objKey.setVisible(on);
+    if (!on) return;
+    const t = this.objective;
+    t.style.syncFont(t.canvas, t.context);
+    const fs = parseFloat(String(t.style.fontSize));
+    const em = t.context.measureText('\u2003').width;
+    this.objKey.setDisplaySize(fs, fs).setPosition(t.x + t.style.strokeThickness / 2 + t.context.measureText('▸ ').width + em / 2 - fs / 2, t.y + fs * 0.68);
   }
 
   /** Chạm khung mục tiêu: mở hết / thu 1 dòng. */
@@ -1258,7 +1272,9 @@ export class HudScene extends Phaser.Scene {
     this.objFullText = mainFull;
     const doorsLeft = w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door).length;
     const mainIcons = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : goalIcons({ village: w.level.id === 'village', boss: !!w.boss?.alive, locked: doorsLeft, keys: teamBag(w).keys }));
-    const lines = [`▸ ${full ? mainFull : mainIcons}`];
+    // Mục tiêu dạng icon: 🔑 thay bằng khoảng trống em + hình chìa từ atlas đặt đúng chỗ (chữ không nhúng được ảnh).
+    const keyAtIcon = !full && mainIcons.includes('🔑');
+    const lines = [`▸ ${full ? mainFull : keyAtIcon ? mainIcons.replace('🔑', '\u2003') : mainIcons}`];
     const chips = w.quests.map((q) => ({ done: q.step === 'Hoàn thành!', progress: q.progress, target: q.target }));
     if (!full && chips.length) lines.push(questChips(chips));
     if (this.modeText && !w.level.id.includes('|s=')) {
@@ -1291,6 +1307,7 @@ export class HudScene extends Phaser.Scene {
     const sum = questSummary(chips);
     this.objective.setFontSize(full ? 15 : 24).setLineSpacing(full ? 4 : 6);
     this.objective.setText(open || more === 0 ? lines.join('\n') : full ? `${lines[0]}  · +${more}` : `${lines[0]}  ${sum}`);
+    this.placeObjKey(keyAtIcon && this.objective.visible);
     const arrow = open ? '▲' : '▼';
     this.objHead.setText(full ? (this.touchOn ? (more > 0 ? `MỤC TIÊU   ${open ? '▲ thu gọn' : '▼ xem hết'}` : 'MỤC TIÊU') : 'MỤC TIÊU  ·  G: gợi ý') : this.touchOn ? (more > 0 ? arrow : '') : '💡 G');
     if (this.ariaGoal !== mainFull) {

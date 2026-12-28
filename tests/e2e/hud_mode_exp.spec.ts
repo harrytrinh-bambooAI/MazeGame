@@ -200,10 +200,10 @@ for (const v of [SIZES[0]!, SIZES[2]!]) {
   });
 }
 
-// K-251227-185: chạm / bấm chân dung → mở Balo (màn nhân vật); cảm ứng ≥ 44 px, không chặn nút khác.
+// K-251227-185 → IN-32 (0.8.0): chạm / bấm chân dung → bảng nhân vật (overlay char-panel, ván tạm dừng); chỉ nhãn Lv / chip ⚡ (chuột) mở Balo. Cảm ứng ≥ 44 px, không chặn nút khác. (B-K-251229-294: spec cũ đòi screen='bag'.)
 for (const [v, touch] of [[SIZES[0]!, true], [SIZES[2]!, false]] as const) {
   for (const kind of ['gen:forest:hud76', 'village'] as const) {
-    test(`Chân dung mở Balo · ${touch ? 'cảm ứng' : 'chuột'} · ${kind === 'village' ? 'làng' : 'mê cung'} @${v.w}x${v.h}`, async ({ browser }) => {
+    test(`Chân dung mở bảng nhân vật · ${touch ? 'cảm ứng' : 'chuột'} · ${kind === 'village' ? 'làng' : 'mê cung'} @${v.w}x${v.h}`, async ({ browser }) => {
       const ctx = await browser.newContext({ baseURL: `http://localhost:${process.env['PW_PORT'] ?? 5199}`, viewport: { width: v.w, height: v.h }, hasTouch: touch, isMobile: touch });
       const page = await ctx.newPage();
       await boot(page, v, kind, 'hud76');
@@ -228,8 +228,8 @@ for (const [v, touch] of [[SIZES[0]!, true], [SIZES[2]!, false]] as const) {
         const sc = p.cw / p.hudW;
         await page.mouse.click(p.cvx + p.cx * sc, p.cvy + (p.cy - 30) * sc); // phần vòng chân dung, trên nhãn Lv
       }
-      await page.waitForFunction(() => window.__mca!.app.store.get().screen === 'bag', null, { timeout: 5000 });
-      expect(await st()).toBe('bag');
+      await expect(page.getByTestId('char-panel')).toBeVisible({ timeout: 5000 });
+      expect(await st(), 'bảng nhân vật là overlay, không đổi màn').toBe('playing');
       await ctx.close();
     });
   }
