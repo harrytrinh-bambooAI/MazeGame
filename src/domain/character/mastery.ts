@@ -36,7 +36,7 @@ export function engineParamsAt(content: Content, laneId: string, tier: number, s
   const lane = content.engines.lanes.find((l) => l.id === laneId);
   const base = lane?.tiers[tier]?.params;
   if (!lane || !base) return {};
-  const out = { ...base };
-  for (const [k, per] of Object.entries(lane.mastery.perStar)) if (k in out) out[k] = out[k]! + per * Math.max(0, Math.min(MASTERY_MAX, stars));
+  const out: Record<string, number> = { ...base };
+  for (const [k, per] of Object.entries(lane.mastery.perStar as Record<string, number>)) if (k in out) out[k] = out[k]! + per * Math.max(0, Math.min(MASTERY_MAX, stars));
   return out;
 }

@@ -1,5 +1,5 @@
 // Schema Lối Chơi / cây Trấn Phái (US-091-6, 091-7, 091-10). Tách khỏi schemas.ts để không đụng tệp chung.
-// Mọi số trong `params` / `mastery` là [tạm] (Ben / QC đo bằng bot); kiểu `params` là bản tạm thống nhất với lõi động cơ (B-313).
+// Mọi số trong `params` / `mastery` là [tạm] (Ben / QC đo bằng bot); kiểu `params` = `LaneParams` của sim (B-313).
 import { z } from 'zod';
 import { ClassId, SkillSchema } from './schemas';
 
@@ -7,7 +7,20 @@ import { ClassId, SkillSchema } from './schemas';
 export const EngineKind = z.enum(['spread', 'stack', 'chain', 'clone', 'bless', 'refund', 'charge']);
 export type EngineKind = z.infer<typeof EngineKind>;
 
-const Params = z.record(z.string(), z.number());
+/** Tham số Lối = `LaneParams` của sim (src/sim/engines/types.ts, Will B-313): range / radius tính bằng ô. Khoá lạ bị từ chối. */
+const Params = z
+  .object({
+    jumps: z.number(),
+    growMul: z.number(),
+    decay: z.number(),
+    range: z.number(),
+    threshold: z.number(),
+    cap: z.number(),
+    radius: z.number(),
+    burstMul: z.number(),
+  })
+  .partial()
+  .strict();
 
 /** Chiêu lớn của tầng: SkillDef thường (vào kitPool như chiêu mở thêm); `key` đặt theo ô khi mang. */
 export const TalentSkillSchema = SkillSchema.omit({ variantOf: true });

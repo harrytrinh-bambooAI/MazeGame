@@ -9,6 +9,8 @@ import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
 import { petStage } from '@/domain/album';
 import { lockedSkillHint, skillsFor } from '@/domain/character/skills';
+import { talentLaneOf } from '@/domain/character/talents';
+import { engineOptionsFor } from '@/sim/engines/lanes';
 import { CLASS_KIT_LIVE, kitCombat, kitSkillsFor, kitWeaponOf } from '@/domain/character/classKit';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { characterGear, characterStats, equipmentBonuses, SET_TIER_LIVE } from '@/domain/items/equipment';
@@ -149,6 +151,8 @@ export class MazeScene extends Phaser.Scene {
   /** HUD gắn khi bản đồ lớn mở: Esc gọi để đóng. */
   mapCloser: (() => void) | null = null;
   private finished = false;
+  /** B-317: số đòn cỗ máy (enemyHit eng:true) của chính bé này trong ván → ⭐ qua lệnh talent.mastery khi rời ván. */
+  private engHits = 0;
   private runId = '';
   private unsubs: (() => void)[] = [];
   /** Nhật ký phiên (null khi tắt) — chỉ đọc world, không ảnh hưởng mô phỏng. */
@@ -194,6 +198,7 @@ export class MazeScene extends Phaser.Scene {
     this.paused = false;
     this.mapPaused = false;
     this.finished = false;
+    this.engHits = 0;
     this.exitArrow = null; // cảnh dùng lại giữa các lượt → bỏ mũi tên đã huỷ của lượt trước
     this.enemyViews.clear();
     this.feel = null as unknown as CombatFeel; // dựng lại trong create (không mang Pin kỹ năng của lượt trước)
@@ -384,6 +389,9 @@ export class MazeScene extends Phaser.Scene {
     );
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.endLog('leave');
+      const ch = app.character;
+      const laneId = this.engHits > 0 && ch ? talentLaneOf(app.content, ch.classId, ch.flags) : undefined;
+      if (laneId) void app.cmd('talent.mastery', { counts: { [laneId]: this.engHits } });
       for (const u of this.unsubs) u();
       this.unsubs = [];
     });
@@ -404,8 +412,10 @@ export class MazeScene extends Phaser.Scene {
     const content = app.content;
     const party = this.party;
     if (!party) {
+      const engines = engineOptionsFor(content, [{ classId: char.classId, flags: char.flags }]);
       return new World(level, content, {
         seed: this.runId,
+        ...(engines ? { engines } : {}),
         heroStats: characterStats(content, { ...char, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, app.service.view(this.data_.charId)!.items),
         petId: char.petId,
         // Nghề + chiêu mốc mới (cờ classKit); ván chơi chung bật cùng cờ ở nhánh party (kit từng chỗ đi theo SeatSummary.kit).
@@ -914,6 +924,7 @@ export class MazeScene extends Phaser.Scene {
         sfx.step();
         break;
       case 'enemyHit':
+        if (ev.eng && ev.seat === this.mySeat) this.engHits++;
         // Số nảy, mảnh vỡ, lóe trắng, lùi hình, khựng, rung, chuỗi: CombatFeel (đợt 1A). Tiếng: eventSfx.
         // IN-58 (DQ-WV-02): sự kiện không phân biệt đánh thường / chiêu → hình trúng kiếm / búa hiện theo vũ khí đang cầm của bé trúng, cả khi trúng chiêu.
         if (actor.weapon === 'sword' || actor.weapon === 'hammer') fx.skillClip(`${actor.weapon}_hit`, ev.x, ev.y - 20);

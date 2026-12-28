@@ -151,11 +151,11 @@ describe('Độ Thuần Thục ⭐', () => {
   it('AC-091-9-7 · perStar tăng quy mô đúng dữ liệu; hệ số sát thương không đổi', () => {
     for (const l of on.engines.lanes) {
       for (let tier = 0; tier < 5; tier++) {
-        const base = l.tiers[tier]!.params;
+        const base: Record<string, number> = l.tiers[tier]!.params;
         for (let s = 0; s <= 5; s++) {
           const p = engineParamsAt(on, l.id, tier, s);
-          for (const k of Object.keys(base)) expect(p[k]).toBeCloseTo(base[k]! + (l.mastery.perStar[k] ?? 0) * s, 9);
-          expect(p.jumpMul ?? base.jumpMul).toBe(base.jumpMul);
+          for (const k of Object.keys(base)) expect(p[k]).toBeCloseTo(base[k]! + ((l.mastery.perStar as Record<string, number>)[k] ?? 0) * s, 9);
+          expect(p.growMul ?? base.growMul).toBe(base.growMul);
           expect(p.burstMul ?? base.burstMul).toBe(base.burstMul);
         }
       }
