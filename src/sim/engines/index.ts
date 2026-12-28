@@ -2,7 +2,6 @@
 // Cờ tắt: `World.engines === null`, mọi móc ở world.ts là `if (this.engines)` → không vào nhánh, không cấp bộ nhớ.
 import { TILE } from '../grid';
 import type { Enemy } from '../enemy';
-import type { Hero } from '../hero';
 import type { World } from '../world';
 import type { Activation, EngineCtx, EngineHooks, EngineLane, EnginesOptions, LaneParams, PerStar } from './types';
 
@@ -104,11 +103,6 @@ export class Engines implements EngineCtx {
 
   onKill(w: World, e: Enemy) {
     for (const h of registry.values()) h.onKill?.(this, w, e);
-  }
-
-  onCast(w: World, h: Hero, key: string) {
-    const lane = this.laneOf(h.seat);
-    if (lane) registry.get(lane.kind)?.onCast?.(this, w, h, key, lane);
   }
 
   /** Cuối bước tick: onTick từng động cơ, rồi xử hàng đợi (≤ 8 / tick / bé, ≤ 64 / giây / bé; dư dời sang tick sau). */

@@ -1,7 +1,6 @@
 // Khung cỗ máy 0.9.1 (US-091-1..4): kiểu dùng chung. Sim chỉ nhận SỐ ĐÃ TÍNH (luật cây / ⭐ nằm ở domain, US-091-7/9).
 // Kiểu tạm theo thẻ B-314 (Charlie, dữ liệu Lối): `EngineLane` = { kind, params } cho từng chỗ; khi có engines.json chỉ cần đổ số vào đây.
 import type { Enemy } from '../enemy';
-import type { Hero } from '../hero';
 import type { World } from '../world';
 
 /** Tham số một tầng của Lối (đơn vị `range`/`radius`: ô lưới). Thiếu = không có tính chất đó. */
@@ -51,7 +50,6 @@ export interface Activation {
 export interface EngineHooks {
   onHit?(en: EngineCtx, w: World, e: Enemy, seat: number, dmg: number, killed: boolean, lane: EngineLane): void;
   onKill?(en: EngineCtx, w: World, e: Enemy): void;
-  onCast?(en: EngineCtx, w: World, h: Hero, key: string, lane: EngineLane): void;
   onTick?(en: EngineCtx, w: World): void;
   /** Chạy MỘT kích hoạt đã tới lượt (qua trần hàng đợi). */
   run?(en: EngineCtx, w: World, act: Activation, lane: EngineLane | null): void;

@@ -960,7 +960,6 @@ export class World {
     h.cooldownUntil[key] = now + h.skillCooldown(skill);
     if (input.mx || input.my) h.setFacing(input.mx, input.my);
     h.castSkill = skill;
-    if (this.engines) this.engines.onCast(this, h, key);
     h.castAt = now;
     h.castDone = false;
     h.setState('cast', now);
