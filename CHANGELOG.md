@@ -43,6 +43,11 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nhãn tên chiêu trên nút cảm ứng không còn bị cắt "Đâm Đ.." hay tràn: tên dài xuống 2 dòng, icon thu nhỏ chút cho vừa (Sven, B-K-251228-278).
 - iPhone không còn sập vì hết bộ nhớ (Sven, B-K-251228-278): chỉ nạp hình anh hùng của nghề đang chơi, rời vùng thì trả hình vùng cũ, tải 6 tệp một lúc thay vì 32; hình trong làng 416 → 261 MB, đi 5 vùng liền không còn phình tới 709 MB; xoay ngang đo lại khung chơi để không kẹt khung nhỏ.
 - Kế hoạch gameplay 0.9 → 1.0 (Mia v0.04): map tuỳ chọn, nhiệm vụ nối nhau, tổ đội 6 bé, 3 nghề mới, chọn nghề tự do, chiêu Trấn Phái, Lối Chơi Bùng Nổ — chỉ tài liệu, chưa đổi game
+- Kế hoạch kỹ thuật v1.04: soát "Lối Chơi Bùng Nổ" của PO (7 cỗ máy, 30 Lối, 9 vũ khí, 38 chiêu), ước công sức và lộ trình chung 0.9.0 → 1.0 (Ben, K-251228-274).
+- Kế hoạch kỹ thuật v1.03: thêm nghề Dược Sĩ (độc, tăng sức cho đội), bộ đồ + vũ khí cho 4 hệ mới, tổ đội tối đa 6 bé kèm ước sức chịu của máy chủ (Ben, K-251228-274).
+- Kế hoạch kỹ thuật v1.02: 2 nghề mới đổi thành Sát Thủ (tàng hình) và Người Gọi Thú (gọi thú đánh cùng), thêm hệ Ám và Động vật (Ben, K-251228-274).
+- Kế hoạch kỹ thuật v1.01: soát bản kế hoạch của PO (ước công sức cho từng ý, kể cả 8 ý kết hợp 3 dòng game), cây trấn phái theo luật mới 8 điểm tiêu tự chọn (Ben, K-251228-274).
+- Kế hoạch kỹ thuật cho đợt gameplay mới (chưa đổi game): bản đồ đổi hình, nhiệm vụ nối chuỗi và nhiệm vụ cùng đội, 2 nghề + hệ mới, chọn nhân vật và đổi nghề, cây trấn phái 8 điểm (Ben, K-251228-274, Docs/tech/GAMEPLAY-NEXT-TECH.md).
 
 ## [0.8.1] · 2026-12-28
 - Ca kiểm chơi chung 3 người hết lúc đỏ lúc xanh (không đổi game, chỉ sửa kiểm thử, Justin B-K-251228-271): chờ bé ngã tự dậy trước khi hạ quái (bé ngã không được ghi công là đúng luật), khoá đòn quái từ đầu, thử lại phím Giúp theo bình chưa bị trừ thay vì máu (máu tự hồi), thử lại phím đánh khi máy tải nặng nuốt phím.
