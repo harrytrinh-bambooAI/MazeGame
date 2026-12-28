@@ -834,6 +834,26 @@ export const QuestsSchema = z.object({
 });
 export type QuestsConfig = z.infer<typeof QuestsSchema>;
 
+/** Chuỗi nhiệm vụ Lời Nhắn L1–L5 (US-090-8/10, PD-485/486). `live` = cờ MAP_SKIN_LIVE (tắt = như 0.8.3). */
+export const QUEST_STEP_TYPES = ['light', 'visit', 'rotate', 'sequence', 'spawner', 'anchor', 'escort', 'elite', 'defeat', 'pickup'] as const;
+export const QuestChainsSchema = z.object({
+  live: z.boolean().default(false),
+  chains: z.array(
+    z.object({
+      id: z.string().min(1),
+      /** Vùng đích: chơi ván và tính thưởng ở đây (bước ở làng cũng chơi ở vùng này). */
+      region: z.string().min(1),
+      /** Nhiệm vụ cốt truyện phải xong để mở; vắng = vùng đích đã mở. */
+      unlock: z.object({ story: z.string().min(1) }).optional(),
+      steps: z
+        .array(z.object({ template: z.enum(QUEST_STEP_TYPES), variant: z.string().min(1), region: z.string().min(1) }))
+        .length(3),
+      reward: z.object({ level: z.number().int().min(1), flag: z.string().min(1).optional() }),
+    }),
+  ),
+});
+export type QuestChainsConfig = z.infer<typeof QuestChainsSchema>;
+
 
 
 export const StoryGrantsSchema = z.object({

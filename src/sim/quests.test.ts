@@ -1,4 +1,4 @@
-import { getContent, type QuestDifficulty } from '@/content';
+import { getContent, type Content, type QuestDifficulty } from '@/content';
 import { Rng } from '@/core/rng';
 import { baseStats } from '@/domain/character/stats';
 import { Bot } from './bot';
@@ -130,5 +130,73 @@ describe('nhiệm vụ phụ', () => {
     w.hero.pos = { x: c0.tx * 64 + 32, y: c0.ty * 64 + 32 };
     for (let i = 0; i < 3; i++) w.step({ mx: 0, my: 0, attack: false, interact: false });
     expect(w.quests[0]!.progress).toBe(p);
+  });
+});
+
+// US-090-9 · pickQuests giữ từng bit khi không có chuỗi (AC-090-9-1, FC-090-9-4, TC-090-X-9); có chuỗi hợp lệ (AC-090-9-2).
+/** Bản chuẩn v0.8.4 chép nguyên văn (mốc so bit). KHÔNG sửa. */
+function pickQuestsV084(c: Content, regionId: string, rng: Rng, difficulty: QuestDifficulty, count: number, avoid: readonly string[] = []) {
+  const pool = c.quests.templates.filter((t) => t.regions.includes(regionId));
+  const fresh = pool.filter((t) => !avoid.includes(t.id));
+  const src = rng.shuffle([...(fresh.length >= count ? fresh : pool)]);
+  return src.slice(0, count).map((t) => ({ templateId: t.id, difficulty }));
+}
+const LIVE: Content = { ...content, questChains: { ...content.questChains, live: true } };
+const REGIONS6 = ['village', 'forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle'];
+
+describe('pickQuests · US-090-9', () => {
+  it('AC-090-9-1 / TC-090-9-1 · không chain: 200 seed × 6 vùng × 3 độ khó × 1/2/3 nhiệm vụ giống bản 0.8.4 (danh sách + RNG sau gọi), cờ bật và tắt', () => {
+    let n = 0;
+    for (const c of [content, LIVE]) for (let s = 0; s < 200; s++) for (const region of REGIONS6) for (const d of DIFFS) for (const count of [1, 2, 3]) {
+      const avoid = s % 3 === 0 ? ['rescue', 'supplies'] : [];
+      const a = new Rng(`pq-${s}-${region}-${d}-${count}`);
+      const b = new Rng(`pq-${s}-${region}-${d}-${count}`);
+      const got = pickQuests(c, region, a, d, count, avoid);
+      const want = pickQuestsV084(content, region, b, d, count, avoid);
+      expect(got).toEqual(want);
+      expect(a.next()).toBe(b.next());
+      n++;
+    }
+    expect(n).toBe(2 * 200 * 6 * 3 * 3);
+  });
+
+  it('FC-090-9-4 / TC-090-9-4 · chain không hợp lệ rơi về đường cũ, không ném lỗi', () => {
+    const bad = [undefined, { id: 'L9', step: 1 }, { id: 'L1', step: 4 }, { id: 'L1', step: 0 }, { id: 'L1', step: 1.5 }, { id: 'L1', step: Number.NaN }];
+    for (const chain of bad) for (const region of ['forest', 'crystal_mine']) {
+      const a = new Rng('bad');
+      const b = new Rng('bad');
+      expect(pickQuests(LIVE, region, a, 'medium', 2, [], chain as never)).toEqual(pickQuestsV084(content, region, b, 'medium', 2));
+      expect(a.next()).toBe(b.next());
+    }
+    // null (từ JSON) cũng rơi về đường cũ
+    const a = new Rng('null');
+    const b = new Rng('null');
+    expect(pickQuests(LIVE, 'forest', a, 'medium', 2, [], null as never)).toEqual(pickQuestsV084(content, 'forest', b, 'medium', 2));
+  });
+
+  it('cờ tắt: chain hợp lệ cũng bị bỏ qua (giống 0.8.3)', () => {
+    const a = new Rng('off');
+    const b = new Rng('off');
+    expect(pickQuests(content, 'forest', a, 'medium', 2, [], { id: 'L1', step: 2 })).toEqual(pickQuestsV084(content, 'forest', b, 'medium', 2));
+    expect(a.next()).toBe(b.next());
+  });
+
+  it('AC-090-9-2 / TC-090-9-2 · chain hợp lệ: đúng 1 QuestSpec của bước kế, tổng số không đổi, không trùng mẫu', () => {
+    for (const ch of LIVE.questChains.chains) for (let step = 1; step <= 3; step++) {
+      const st = ch.steps[step - 1]!;
+      const region = LIVE.regionById.get(st.region)!.levelRange ? st.region : ch.region;
+      for (const count of [1, 2, 3]) for (let s = 0; s < 20; s++) {
+        const out = pickQuests(LIVE, region, new Rng(`c-${ch.id}-${step}-${count}-${s}`), 'hard', count, [], { id: ch.id, step });
+        expect(out).toHaveLength(count);
+        expect(out[0]).toEqual({ templateId: st.variant, difficulty: 'medium' });
+        expect(new Set(out.map((q) => q.templateId)).size).toBe(count);
+      }
+    }
+  });
+
+  it('chain nhưng vùng chơi khác vùng của bước: đường cũ', () => {
+    const a = new Rng('x');
+    const b = new Rng('x');
+    expect(pickQuests(LIVE, 'mist_swamp', a, 'medium', 2, [], { id: 'L2', step: 2 })).toEqual(pickQuestsV084(content, 'mist_swamp', b, 'medium', 2));
   });
 });

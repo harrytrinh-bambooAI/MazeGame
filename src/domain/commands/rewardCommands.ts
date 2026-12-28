@@ -2,12 +2,13 @@
 // một lần, tải lại game hay gửi lại lệnh không nhận trùng (LOOT-02). Số thưởng do domain tính, không tin client.
 // Quy trình (Input 13.3): tạo sự kiện → ghi vàng/EXP/vật phẩm → phân loại → kiểm bảo vệ → tự bán món đủ điều kiện
 // → ghi giao dịch + tóm tắt "Đã nhặt N món · Giữ X · Tự bán Y · +Z vàng" (14.6).
-import type { LootSourceKind, QuestDifficulty, RarityId, SlotId } from '@/content';
+import type { Content, LootSourceKind, QuestDifficulty, RarityId, SlotId } from '@/content';
 import { killPatch, petPointsFor } from '../album';
 import { autosellVerdict } from '../autosell/autosell';
 import { clampEnemyLevel, enemyExp, enemyRegion } from '../combat/enemyStats';
 import { bossFlag } from '../craft/craft';
 import { regionGateFlag } from './mazeCommands';
+import { chainById, chainFlag, chainOpen } from '../quest/chain';
 import { bossOfferKey, bossPickKey } from '../loot/bossPick';
 import { matKey } from '../inventory/keys';
 import { storyFlag, storyStatus } from '../story/story';
@@ -26,6 +27,8 @@ export type RewardSource =
   | { kind: 'enemy'; key: string; enemyId: string; level: number; elite?: boolean; /** Mức ⭐ của tinh anh (bảng rơi mới `lootLive`; thiếu = Dễ). */ difficulty?: QuestDifficulty; /** Quái hồi (`:r<k>`, PARTY-MAP-01): chỉ nhận tỉ lệ này (0..1) của EXP/vàng. */ rewardPct?: number; /** Quái hồi: không rơi đồ/rương, không đếm Sổ Quái/nhiệm vụ. */ noLoot?: boolean }
   /** Hoàn thành nhiệm vụ phụ trong mê cung (Input 11.3): thưởng theo mẫu × độ khó; rương nhiệm vụ = bảng kho báu. */
   | { kind: 'quest'; key: string; templateId: string; difficulty: QuestDifficulty; regionId: string; level: number }
+  /** Bước chuỗi Lời Nhắn (US-090-10): thưởng = 1 hợp đồng Trung bình của vùng đích, đúng một lần; `key` = cờ `qchain:<chuỗi>:<bước>`. */
+  | { kind: 'chain'; key: string; chainId: string; step: number }
   /** tier 'treasure' = rương nhiệm vụ/kho báu lớn (bảng 13.2). */
   | { kind: 'chest'; key: string; regionId: string; level: number; tier?: 'normal' | 'treasure' }
   /** difficulty: biến thể boss độ khó cao (`boss:<vùng>|d=…`) → EXP ×rewardMul, vàng ×goldMul như hợp đồng. */
@@ -83,6 +86,21 @@ export interface RewardResult {
 
 /** EXP-CAP-01: mức EXP khi bé cấp cao hơn nguồn thưởng. */
 export const EXP_CAPPED = 1;
+
+/** Thưởng một hợp đồng (vàng + EXP) theo cấp, độ khó và vùng — công thức duy nhất cho nhiệm vụ phụ và bước chuỗi Lời Nhắn. */
+function contractReward(content: Content, diff: { goldMul: number; rewardMul: number }, region: { levelRange: readonly [number, number] }, level: number, heroLevel: number) {
+  const r = content.quests.reward;
+  const floor10 = (v: number) => Math.floor(v / 10) * 10;
+  const gold = Math.round(r.goldShare * floor10((r.gold.a + r.gold.b * level + r.gold.c * level * level) * diff.goldMul));
+  let exp = level >= content.progression.maxLevel ? 0 : Math.round(r.expShare * floor10(r.expRate * expToNext(content.progression, level) * diff.rewardMul));
+  // EXP-CAP-01: bé cấp cao hơn cận trên của vùng → EXP qua nhiệm vụ của màn chỉ +1.
+  let expCapped: 'region' | undefined;
+  if (heroLevel > region.levelRange[1] && exp > EXP_CAPPED) {
+    exp = EXP_CAPPED;
+    expCapped = 'region';
+  }
+  return { gold, exp, expCapped };
+}
 
 const EMPTY_SUMMARY: RewardSummary = { picked: 0, kept: 0, autoSold: 0, gold: 0, text: '' };
 
@@ -172,20 +190,31 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     if (!t || !diff || !region?.levelRange) return fail('BAD_REQUEST', `Nhiệm vụ lạ: ${src.templateId}`);
     level = clampEnemyLevel(region, src.level);
     const r = content.quests.reward;
-    const floor10 = (v: number) => Math.floor(v / 10) * 10;
-    gold = Math.round(r.goldShare * floor10((r.gold.a + r.gold.b * level + r.gold.c * level * level) * diff.goldMul));
-    exp = level >= content.progression.maxLevel ? 0 : Math.round(r.expShare * floor10(r.expRate * expToNext(content.progression, level) * diff.rewardMul));
+    const cr = contractReward(content, diff, { levelRange: region.levelRange }, level, heroLevel);
+    gold = cr.gold;
+    exp = cr.exp;
+    expCapped = cr.expCapped;
     lootKind = 'treasure';
-    // EXP-CAP-01: bé cấp cao hơn cận trên của vùng → EXP qua nhiệm vụ của màn chỉ +1.
-    if (heroLevel > region.levelRange[1] && exp > EXP_CAPPED) {
-      exp = EXP_CAPPED;
-      expCapped = 'region';
-    }
     // Mẫu có thưởng "sách" (RQ02/03/06/09/14): trang sách kỹ năng theo độ khó.
     const pg = r.pages && r.pages.templates.includes(t.id) ? (r.pages.byDifficulty[diff.id] ?? 0) : 0;
     if (pg > 0) stacks['page:skill'] = (stacks['page:skill'] ?? 0) + pg;
     // Nhớ loại vừa hoàn thành để lần sau không lặp ngay (Input 11.1).
     cs.setFlags([`qlast:${t.id}`], Object.keys(cs.character.flags).filter((f) => f.startsWith('qlast:')));
+  } else if (src.kind === 'chain') {
+    const chain = chainById(content, src.chainId);
+    const region = chain && content.regionById.get(chain.region);
+    if (!chain || !region?.levelRange || !Number.isInteger(src.step) || src.step < 1 || src.step > chain.steps.length) return fail('BAD_REQUEST', `Chuỗi lạ: ${src.chainId}:${src.step}`);
+    if (src.key !== chainFlag(chain.id, src.step)) return fail('BAD_REQUEST', 'Khóa thưởng chuỗi sai.');
+    // Chuỗi đóng (hoặc cờ tắt) / bước trước chưa xong → không ghi, không thưởng.
+    if (!chainOpen(content, cs.character, chain) || (src.step > 1 && !cs.character.flags[chainFlag(chain.id, src.step - 1)])) return fail('LOCKED', 'Chuỗi Lời Nhắn chưa mở bước này.');
+    level = clampEnemyLevel(region, chain.reward.level);
+    const cr = contractReward(content, content.quests.difficulties.find((d) => d.id === 'medium')!, { levelRange: region.levelRange }, level, heroLevel);
+    gold = cr.gold;
+    exp = cr.exp;
+    expCapped = cr.expCapped;
+    lootKind = null; // chỉ vàng + EXP, không rơi đồ
+    const last = src.step === chain.steps.length;
+    cs.setFlags([chainFlag(chain.id, src.step), ...(last && chain.reward.flag ? [chain.reward.flag] : [])]);
   } else if (src.kind === 'boss') {
     const region = content.regionById.get(src.regionId);
     if (!region?.levelRange || region.bossId !== src.bossId) return fail('BAD_REQUEST', `Boss lạ: ${src.bossId}`);

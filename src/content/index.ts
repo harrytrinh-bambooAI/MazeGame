@@ -26,6 +26,7 @@ import storyJson from './data/story.json';
 import npcsJson from './data/npcs.json';
 import petsJson from './data/pets.json';
 import albumJson from './data/album.json';
+import questChainsJson from './data/questChains.json';
 import juiceJson from './data/juice.json';
 import { validateEconomy } from './validateEconomy';
 import { buildWithOverrides, fetchFileOverrides, NAMES_FILE_URL, OVERRIDES_FILE_URL, readLocalOverrides, type OverrideResult } from './overrides';
@@ -53,6 +54,8 @@ import {
   ShopSchema,
   RecipeSchema,
   QuestsSchema,
+  QuestChainsSchema,
+  type QuestChainsConfig,
   StorySchema,
   NpcSchema,
   PetsSchema,
@@ -122,6 +125,8 @@ export interface RawContent {
   pets: unknown;
   album?: unknown;
   juice?: unknown;
+  /** US-090-8: chuỗi Lời Nhắn (cờ `live`); vắng = dữ liệu gốc. */
+  questChains?: unknown;
 }
 
 /** Bộ nguyên liệu của một vùng (Input 16.4). */
@@ -162,6 +167,8 @@ export interface Content {
   shop: ShopConfig;
   recipes: ReadonlyMap<string, RecipeDef>;
   quests: QuestsConfig;
+  /** Chuỗi Lời Nhắn L1–L5 (US-090-8); `live` tắt = không chuỗi nào chạy. */
+  questChains: QuestChainsConfig;
   story: StoryConfig;
   storyById: ReadonlyMap<string, StoryQuest>;
   /** NPC theo mã làng/sprite (tên đổi được trong npcs.json hoặc file tên gọi). */
@@ -297,6 +304,7 @@ export function buildContent(raw: RawContent): Content {
   const petById = byId(pets.pets, 'pets');
   byId(pets.skins, 'pets.skins');
   const album = parse('album', AlbumSchema, raw.album ?? albumJson);
+  const questChains = parse('questChains', QuestChainsSchema, raw.questChains ?? questChainsJson);
   const juice = parse('juice', JuiceSchema, raw.juice ?? juiceJson);
   for (const n of npcs.values()) {
     if (n.region && !regionById.has(n.region)) errors.push(`NPC ${n.id}: vùng ${n.region} không tồn tại`);
@@ -367,6 +375,7 @@ export function buildContent(raw: RawContent): Content {
     pets,
     petById,
     album,
+    questChains,
     juice,
     speakerRename,
   };
@@ -400,6 +409,7 @@ export const RAW_CONTENT: RawContent = {
   pets: petsJson,
   album: albumJson,
   juice: juiceJson,
+  questChains: questChainsJson,
 };
 
 let cached: Content | undefined;

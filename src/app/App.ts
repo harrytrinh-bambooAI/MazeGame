@@ -18,6 +18,7 @@ import { pickAutoEquips } from '@/domain/autoequip/autoequip';
 import { itemName } from '@/domain/items/items';
 import { setDrops, SET_WARN_MS, type SetDrop } from '@/domain/items/setWarning';
 import { PACK_REVEAL_HOLD_MS, PACK_REVEAL_MS, packRevealFor, type PackReveal } from '@/domain/character/packReveal';
+import { activeChain, chainById, chainFlag, type ChainRef } from '@/domain/quest/chain';
 import { encodeQuests, pickQuests } from '@/domain/quest/specs';
 import { isShortRun } from '@/domain/race';
 import { dropGatesOnStart, gatesToConfirm, type RunKind } from '@/domain/regionGate';
@@ -230,6 +231,9 @@ export class App {
   private run: RunSummary | null = null;
   /** US-M4X-02: cổng vùng chờ do boss của chính lượt đang chơi (ván chung / màn ngắn chỉ mở những cổng này). */
   private runGates: string[] = [];
+  /** US-090-9/10: ván (id màn) có bước chuỗi Lời Nhắn do newMazeId chọn → bước; `chainDone` = bước đã làm xong trong ván, ghi cờ + thưởng khi thắng. */
+  private chainRuns = new Map<string, ChainRef>();
+  private chainDone = new Set<string>();
   private runStart = 0;
   /** Ván chơi chung (LAN) đang diễn ra; null = chơi một mình. MazeScene đọc để chọn chế độ host/client. */
   party: PartyContext | null = null;
@@ -1424,12 +1428,25 @@ export class App {
       .filter((f) => f.startsWith('qlast:'))
       .map((f) => f.slice(6));
     const count = 1 + (Number.parseInt(seed.slice(0, 2), 16) % 2);
-    const specs = pickQuests(this.content, regionId, new Rng(seed), difficulty, count, avoid);
-    return `gen:${regionId}:${seed}${encodeQuests(specs)}`;
+    const chain = this.character && !this.party ? activeChain(this.content, this.character, regionId) : null;
+    const specs = pickQuests(this.content, regionId, new Rng(seed), difficulty, count, avoid, chain ?? undefined);
+    const id = `gen:${regionId}:${seed}${encodeQuests(specs)}`;
+    if (chain && specs[0]?.templateId === chainById(this.content, chain.id)?.steps[chain.step - 1]?.variant) {
+      if (this.chainRuns.size > 20) this.chainRuns.clear();
+      this.chainRuns.set(id, chain);
+    }
+    return id;
   }
 
   /** Hoàn thành nhiệm vụ phụ: thưởng theo mẫu × độ khó (rương nhiệm vụ). */
   async questComplete(src: { key: string; templateId: string; difficulty: string; regionId: string; level: number; name: string }) {
+    // Bước chuỗi Lời Nhắn: thưởng trả một lần khi thắng ván (completeLevel), không trả thưởng hợp đồng thường.
+    const levelId = this.store.get().levelId ?? '';
+    const ref = this.chainRuns.get(levelId);
+    if (ref && chainById(this.content, ref.id)?.steps[ref.step - 1]?.variant === src.templateId) {
+      this.chainDone.add(levelId);
+      return null;
+    }
     const r = await this.claim({ kind: 'quest', key: src.key, templateId: src.templateId, difficulty: src.difficulty as QuestDifficulty, regionId: src.regionId, level: src.level });
     if (r && !r.duplicate) this.toast(`Hoàn thành "${src.name}"! +${r.exp} EXP · +${r.gold} vàng`, 'reward');
     return r;
@@ -1466,6 +1483,13 @@ export class App {
       this.emitCharacter();
     }
     this.run.fireflies = { goals, earned, total };
+    const chainRef = this.chainRuns.get(levelId);
+    if (chainRef && this.chainDone.has(levelId)) {
+      const r = await this.claim({ kind: 'chain', key: chainFlag(chainRef.id, chainRef.step), chainId: chainRef.id, step: chainRef.step });
+      if (r && !r.duplicate) this.toast(`Lời Nhắn ${chainRef.id} · bước ${chainRef.step}/3! +${r.exp} EXP · +${r.gold} vàng`, 'reward');
+      this.chainRuns.delete(levelId);
+      this.chainDone.delete(levelId);
+    }
     if (levelId.startsWith('boss:')) {
       const region = this.content.regionById.get(levelId.slice(5).split('|')[0]!);
       if (region?.bossId && this.character?.flags[`boss:${region.bossId}`]) {

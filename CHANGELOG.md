@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chuỗi nhiệm vụ "Lời Nhắn" L1–L5 xuyên 5 vùng (3 bước mỗi chuỗi, mỗi bước thưởng như 1 hợp đồng Trung bình, L5 tặng danh hiệu Người Đưa Thư không cộng chỉ số); đang tắt sau cờ, nhiệm vụ ngẫu nhiên giữ y như cũ khi không có chuỗi (Charlie, B-K-251229-301).
 
 ## [0.8.4] · 2026-12-29
 - Chìa khóa vẽ lại cho ra hình chìa: thân thép + 2 răng rõ, đầu là chiếc lá ở Rừng (ô chìa × N trên HUD, chìa trên sàn, chip nhặt chìa của đội); Mỏ/Đầm/Thành/Lâu Đài dùng cùng kiểu chìa, đầu pha lê màu vùng (Heather, B-K-251228-290).
