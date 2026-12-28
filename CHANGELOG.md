@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Soát icon ↔ hiệu ứng chiêu trên điện thoại (chỉ tài liệu, không đổi game, Dom B-K-251228-272): 112/112 chiêu ở 0.8.0 và 0.8.1 phát cùng hiệu ứng; 6 chỗ icon một kiểu hiệu ứng một kiểu (Búa Lao Xa hiện tia sét cũ, Sét Chuỗi đạn vàng, Lưới Dây Trói dùng bẫy của Cung, dạng 2 chung hình dạng 1, Giáp Búa Kim, ô Balo đè nhân vật) kèm ảnh trước/sau ở Docs/qa/b272.
 
 ## [0.8.1] · 2026-12-28
 - Ca kiểm chơi chung 3 người hết lúc đỏ lúc xanh (không đổi game, chỉ sửa kiểm thử, Justin B-K-251228-271): chờ bé ngã tự dậy trước khi hạ quái (bé ngã không được ghi công là đúng luật), khoá đòn quái từ đầu, thử lại phím Giúp theo bình chưa bị trừ thay vì máu (máu tự hồi), thử lại phím đánh khi máy tải nặng nuốt phím.
