@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nhãn tên chiêu trên nút cảm ứng không còn bị cắt "Đâm Đ.." hay tràn: tên dài xuống 2 dòng, icon thu nhỏ chút cho vừa (Sven, B-K-251228-278).
 - iPhone không còn sập vì hết bộ nhớ (Sven, B-K-251228-278): chỉ nạp hình anh hùng của nghề đang chơi, rời vùng thì trả hình vùng cũ, tải 6 tệp một lúc thay vì 32; hình trong làng 416 → 261 MB, đi 5 vùng liền không còn phình tới 709 MB; xoay ngang đo lại khung chơi để không kẹt khung nhỏ.
 
 ## [0.8.1] · 2026-12-28

@@ -1267,9 +1267,9 @@ kbd {
 }
 .tb-skill.has-icon .tb-icon {
   position: absolute;
-  inset: 13% 14% 27% 14%;
-  width: 72%;
-  height: 60%;
+  inset: 10% 20% 36% 20%;
+  width: 60%;
+  height: 54%;
   object-fit: contain;
   filter: drop-shadow(0 0 4px #000);
 }
@@ -1281,7 +1281,16 @@ kbd {
 }
 .tb-skill.has-icon .tb-label {
   position: absolute;
-  bottom: 9%;
+  bottom: 11%;
+  /* B-278: tên dài ("Hộ Thần Sáng") xuống 2 dòng thay vì cắt "…"; hẹp hơn một chút để không chạm mép tròn. */
+  max-width: 76%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1;
+  font-size: max(9px, calc(var(--tb) * 0.15));
+  letter-spacing: 0;
+  text-overflow: clip;
+  max-height: 2em;
 }
 .tb.dim {
   filter: saturate(0.4) brightness(0.8);
