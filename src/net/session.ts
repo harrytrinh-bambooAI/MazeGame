@@ -1,7 +1,7 @@
 // Phiên LAN: ghép LanConnection + máy trạng thái phòng + phát hello/ready tự động. UI chỉ gọi hàm ở đây.
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
-import { Code, LAN_PATH, SOC_FLAG, parseAppMsg, Seat, MAX_MEMBERS, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
+import { Code, ENG_FLAG, LAN_PATH, SOC_FLAG, parseAppMsg, Seat, MAX_MEMBERS, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
 import { canStart, hostGroup, initialRoom, planCount, reduceRoom, regionOf, type RoomEvent, type RoomView } from './room';
 import type { HeroProfile } from './protocol';
 
@@ -458,7 +458,7 @@ export class LanSession {
   }
 
   private helloMsg(): AppMsg {
-    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid', 'vlg', SOC_FLAG] };
+    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid', 'vlg', SOC_FLAG, ...(this.summary?.eng !== undefined ? [ENG_FLAG] : [])] };
   }
 
   /** Gửi một tin ván (`to` vắng = mọi bạn). Trả false nếu đang không nối được. */

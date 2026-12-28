@@ -4,6 +4,9 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Trấn Phái (tắt mặc định): Balo → Sách có thêm tab ⭐ Trấn Phái với cây 5 tầng bằng hình, 8 ô điểm, mở tầng, tẩy điểm ở Làng, thông báo ngắn khi chưa mở được (Mason, B-K-251229-315).
+- Chơi chung có cỗ máy: bé ở máy khách vẫn được tính ⭐ Lối từ đòn cỗ máy của mình (trước đó chỉ máy chủ phòng được tính) (Ben, B-K-251229-320)
+- Thử nghiệm chơi chung 2 máy: máy có cờ eng thì host có cỗ máy cho từng ghế, máy cũ trong phòng thì tắt cả ván mà vẫn chơi được (Hank, B-K-251229-319)
+- Chơi chung: loadout cỗ máy (Lối, tầng, ⭐) đi cùng thẻ ghế dưới cờ `eng`, host tính cỗ máy cho mọi ghế và gửi 1 sự kiện gộp mỗi bé trong tin ảnh; có máy cũ trong phòng thì tắt cỗ máy cả ván; cờ TALENT_LIVE tắt thì như cũ (Hank, B-K-251229-319)
 - Khiên Dày Lên đánh dấu onBlock trong dữ liệu để cỗ máy phân biệt với Dấu Chồng (Charlie, B-K-251229-317)
 - Nối Lối vào ván một mình: chọn Lối + tầng + ⭐ đổ vào cỗ máy, đếm đòn cỗ máy ghi ⭐ khi rời ván; đổi tên tham số dữ liệu Lối cho khớp sim; cờ TALENT_LIVE tắt thì như cũ (Charlie, B-K-251229-317)
 - Chiêu lớn Trấn Phái (tầng 4) vào kho chọn 3 ô chiêu cùng chiêu kho, không thêm nút; tẩy điểm thì chiêu rời ô; cờ TALENT_LIVE tắt thì danh sách chiêu y như 0.9.0 (Charlie, B-K-251229-314).

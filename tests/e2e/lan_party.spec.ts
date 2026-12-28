@@ -29,8 +29,17 @@ const shot = (p: Player, name: string) => p.page.screenshot({ path: `test-result
 const lobbyUrl = () => `/?res=1&lobby&lan=127.0.0.1:${relay.port}`;
 const PARTY_CARDS = ['partyHelp', 'partyRevive'];
 
-async function newPlayer(browser: Browser, name: string, size: { width: number; height: number }, touch: boolean, showCards = false): Promise<Player> {
+/** US-091-15: bật TALENT_LIVE chỉ ở máy này (dữ liệu bundle không có hook) bằng cách đổi module JSON mà Vite phục vụ (dạng `export const live = false`); máy không bật = "máy cũ" không có cờ `eng`. */
+async function liveTalents(ctx: BrowserContext) {
+  await ctx.route(/\/content\/data\/talents\.json/, async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, body: (await res.text()).replace(/export const live = false/, 'export const live = true') });
+  });
+}
+
+async function newPlayer(browser: Browser, name: string, size: { width: number; height: number }, touch: boolean, showCards = false, live = false): Promise<Player> {
   const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch });
+  if (live) await liveTalents(ctx);
   const page = await ctx.newPage();
   // ALL_TUTORIALS đã gồm 2 thẻ chơi chung (K-161) → máy cần xem thẻ phải LOẠI chúng ra, không thì thẻ không bao giờ hiện.
   const seen = showCards ? ALL_TUTORIALS.filter((id) => !PARTY_CARDS.includes(id)) : ALL_TUTORIALS;
@@ -324,4 +333,53 @@ test('LAN 3 người: bắt đầu, đi, đánh, ngã + đỡ dậy, Giúp, rớ
   });
 
   for (const p of all) await p.ctx.close();
+});
+
+/** Phòng 2 bé: A tạo, B vào, A bắt đầu; trả cả hai ở trong ván. */
+async function twoInMaze(browser: Browser, liveA: boolean, liveB: boolean) {
+  const A = await newPlayer(browser, 'Bơ', { width: 667, height: 375 }, true, false, liveA);
+  const B = await newPlayer(browser, 'Sữa', { width: 932, height: 430 }, true, false, liveB);
+  await tap(A, 'lobby-create');
+  await tap(A, 'create-ok');
+  const code = (await A.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
+  await B.page.getByTestId(`room-card-${code}`).click();
+  await expect(A.page.getByTestId('lobby-start')).toBeEnabled({ timeout: 15_000 });
+  await tap(A, 'lobby-start');
+  for (const p of [A, B]) await waitForMaze(p.page);
+  for (const p of [A, B]) await p.page.waitForFunction(() => window.__mca!.party()?.net === 'ok' && window.__mca!.party()!.time > 300, null, { timeout: 30_000 });
+  await A.page.evaluate(() => window.__mca!.partyCalm());
+  return { A, B };
+}
+
+test('US-091-15 · AC-1/6: 2 máy có cờ `eng` → host có cỗ máy cho cả 2 ghế, khách là World phản chiếu, rớt/nối lại giữ nguyên', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const { A, B } = await twoInMaze(browser, true, true);
+  const hv = (await view(A))!;
+  expect(hv.role).toBe('host');
+  expect(hv.eng, 'host có cỗ máy').not.toBeNull();
+  expect(hv.eng!.length).toBe(2);
+  expect(hv.eng!.every((k) => typeof k === 'string')).toBe(true); // mỗi ghế có Lối (T0 mặc định)
+  expect((await view(B))!.eng, 'khách không chạy lại sim').toBeNull();
+  await B.page.evaluate(() => window.__mca!.partyDrop(1500)); // rớt mạng rồi nối lại giữa ván
+  await B.page.waitForFunction(() => window.__mca!.party()?.net === 'ok', null, { timeout: 30_000 });
+  await A.page.waitForTimeout(1500);
+  expect((await view(A))!.eng).toEqual(hv.eng); // loadout ghế khớp sau nối lại
+  expect((await view(B))!.heroes.length).toBe(2);
+  await A.ctx.close();
+  await B.ctx.close();
+});
+
+test('US-091-15 · AC-4: một máy cũ (không cờ `eng`) → cỗ máy tắt cho cả ván, vẫn chơi được, không treo', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const { A, B } = await twoInMaze(browser, true, false);
+  const t0 = (await view(A))!.time;
+  await A.page.waitForFunction((t) => window.__mca!.party()!.time > t + 1500, t0, { timeout: 30_000 });
+  const hv = (await view(A))!;
+  expect(hv.eng, 'tắt cho cả ván').toBeNull();
+  expect(hv.net).toBe('ok');
+  expect((await view(B))!.heroes.length).toBe(2);
+  await setInput(A, { mx: 1 });
+  await B.page.waitForFunction((x) => window.__mca!.party()!.heroes[0]!.x - x > 40, hv.heroes[0]!.x, { timeout: 20_000 }); // khách vẫn thấy host đi: ván thường chạy
+  await A.ctx.close();
+  await B.ctx.close();
 });
