@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Ca kiểm chơi chung 3 người hết lúc đỏ lúc xanh (không đổi game, chỉ sửa kiểm thử, Justin B-K-251228-271): chờ bé ngã tự dậy trước khi hạ quái (bé ngã không được ghi công là đúng luật), khoá đòn quái từ đầu, thử lại phím Giúp theo bình chưa bị trừ thay vì máu (máu tự hồi), thử lại phím đánh khi máy tải nặng nuốt phím.
 - Bạn vào giữa ván (bấm ✔) không còn làm ván báo lỗi: thẻ tên/vòng chân và hình của bạn mới được dựng ngay khi có chỗ mới, camera chỉ bám sau khi hình đã có (Hank, B-K-251228-270).
 - Sửa 2 ca kiểm chơi chung bị đỏ oan (không đổi game): thẻ hướng dẫn Giúp/Đỡ dậy cho máy chưa xem, nút Giúp hiện cả trên máy tính, chờ theo điều kiện khi máy tải nặng; thêm ca kiểm chọn món thật trong túi ở làng chung (Hank, B-K-251228-269).
 - Điện thoại ngang thấp (812×375, 640×360, 800×360, 904×360): 12 ô trang bị trong Balo không còn đè nhau (xếp 2 cột mỗi bên), Cài đặt 812×375 hết cuộn dọc; bài kiểm Cửa hàng dùng món bộ nhiều dòng cố định thay vì món ngẫu nhiên (Sven, B-K-251228-266).

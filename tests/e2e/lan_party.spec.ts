@@ -105,6 +105,8 @@ test('LAN 3 người: bắt đầu, đi, đánh, ngã + đỡ dậy, Giúp, rớ
     expect(views.map((v) => v!.role)).toEqual(['host', 'client', 'client']);
     expect(views.map((v) => v!.seat)).toEqual([0, 1, 2]);
     for (const v of views) expect(v!.heroes.length).toBe(3);
+    // Quái rừng thật đánh bé đi lạc → bé ngã (không còn trong danh sách ghi công) làm ca "nhận phần" và ca Giúp lúc được lúc không: khoá đòn quái ngay từ đầu.
+    await A.page.evaluate(() => window.__mca!.partyCalm());
   });
 
   await test.step('thẻ hướng dẫn bằng hình của đội (Sữa chưa xem): Giúp rồi Đỡ bạn dậy', async () => {
@@ -159,9 +161,14 @@ test('LAN 3 người: bắt đầu, đi, đánh, ngã + đỡ dậy, Giúp, rớ
         if (window.__mca!.party()?.heroes[2]?.state === 'attack') (window as unknown as { __atk: number }).__atk++;
       });
     });
-    await C.page.keyboard.down('j'); // giữ J tới khi host thấy đánh (bấm nhả tức thì có thể rơi giữa hai nhịp gửi input)
-    await expect.poll(() => A.page.evaluate(() => (window as unknown as { __atk: number }).__atk), { timeout: 5000 }).toBeGreaterThan(0);
-    await C.page.keyboard.up('j');
+    // Giữ J tới khi host thấy đánh (bấm nhả tức thì có thể rơi giữa hai nhịp gửi input); máy tải nặng nuốt keydown thì nhả rồi giữ lại.
+    const atk = () => A.page.evaluate(() => (window as unknown as { __atk: number }).__atk);
+    for (let k = 0; k < 4 && (await atk()) === 0; k++) {
+      await C.page.keyboard.down('j');
+      await expect.poll(atk, { timeout: 3000 }).toBeGreaterThan(0).catch(() => undefined);
+      await C.page.keyboard.up('j');
+    }
+    expect(await atk()).toBeGreaterThan(0);
     await C.page.waitForTimeout(400);
     await shot(C, '5-attack');
   });
@@ -172,6 +179,9 @@ test('LAN 3 người: bắt đầu, đi, đánh, ngã + đỡ dậy, Giúp, rớ
       return { exp: st.exp, gold: st.gold };
     });
     const before = await Promise.all(all.map(mine));
+    // Bé ngã không nằm trong danh sách ghi công (đúng luật) → chờ bé nào đang ngã tự dậy (12 s giờ game) rồi mới hạ quái, không thì ca này lúc được lúc không.
+    await A.page.waitForFunction(() => window.__mca!.party()!.heroes.every((h) => h.state !== 'down' && !h.removed), null, { timeout: 60_000 });
+    await A.page.evaluate(() => window.__mca!.partyCalm()); // quái mới hồi từ lúc vào ván cũng ngừng đánh
     expect(await A.page.evaluate(() => window.__mca!.partyKill())).toBe(1);
     for (let i = 0; i < 3; i++) {
       await expect.poll(async () => (await mine(all[i]!)).exp + (await mine(all[i]!)).gold, { timeout: 10_000, message: `${all[i]!.name} nhận phần của mình` }).toBeGreaterThan(before[i]!.exp + before[i]!.gold);
@@ -232,7 +242,8 @@ test('LAN 3 người: bắt đầu, đi, đánh, ngã + đỡ dậy, Giúp, rớ
     await A.page.waitForTimeout(300);
     const hp0 = (await view(A))!.heroes[1]!.hp;
     // Máy tải nặng có thể nuốt một lần bấm: thử lại (host chặn bằng hồi chiêu nên không bao giờ trừ hai bình).
-    for (let k = 0; k < 4 && (await view(A))!.heroes[1]!.hp <= hp0; k++) {
+    // Điều kiện thử lại là bình CHƯA bị trừ, không phải máu chưa tăng: máu Sữa tự hồi dần nên có thể vượt hp0 mà chưa hề có lần Giúp nào.
+    for (let k = 0; k < 4 && (await potions(C)) === c0; k++) {
       await C.page.keyboard.down('f');
       await C.page.waitForTimeout(120);
       await C.page.keyboard.up('f');
