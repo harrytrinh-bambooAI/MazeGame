@@ -1,0 +1,17 @@
+{
+ "sw": {
+  "scope": "http://localhost:5444/",
+  "caches": [
+   "mca-8778d09a65ed-r4"
+  ]
+ },
+ "ready": "1:203:./build/index-H6sFpYIK.js",
+ "cached": [
+  "tiles_neon_forest.png?h=9b4c8a1f",
+  "tiles_neon_forest.json?h=8128717c"
+ ],
+ "online": "tiles_neon_forest",
+ "offline": "tiles_neon_forest",
+ "nocache": "tiles_forest",
+ "errors": []
+}

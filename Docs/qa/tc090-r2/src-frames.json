@@ -1,0 +1,285 @@
+{
+ "neon/forest/neon": {
+  "fs": {
+   "key": "tiles_forest",
+   "door_locked": "tiles_forest",
+   "door_open": "tiles_forest",
+   "chest_closed": "tiles_forest",
+   "chest_open": "tiles_forest",
+   "exit_closed": "tiles_forest",
+   "exit_open": "tiles_forest",
+   "safe_pad": "tiles_forest",
+   "spike_0": "tiles_forest",
+   "switch_off": "tiles_forest",
+   "switch_on": "tiles_forest",
+   "light_pillar_off": "tiles_forest",
+   "floor_0": "tiles_neon_forest",
+   "wall_top_5": "tiles_neon_forest"
+  },
+  "seen": {
+   "safe_pad": {
+    "tiles_forest": 3
+   },
+   "exit_open": {
+    "tiles_forest": 1
+   },
+   "chest_closed": {
+    "tiles_forest": 3
+   },
+   "key": {
+    "tiles_forest": 2
+   },
+   "door_locked": {
+    "tiles_forest": 2
+   }
+  }
+ },
+ "neon/forest/goc": {
+  "fs": {
+   "key": "tiles_forest",
+   "door_locked": "tiles_forest",
+   "door_open": "tiles_forest",
+   "chest_closed": "tiles_forest",
+   "chest_open": "tiles_forest",
+   "exit_closed": "tiles_forest",
+   "exit_open": "tiles_forest",
+   "safe_pad": "tiles_forest",
+   "spike_0": "tiles_forest",
+   "switch_off": "tiles_forest",
+   "switch_on": "tiles_forest",
+   "light_pillar_off": "tiles_forest",
+   "floor_0": "tiles_forest",
+   "wall_top_5": "tiles_forest"
+  },
+  "seen": {
+   "safe_pad": {
+    "tiles_forest": 3
+   },
+   "spike_0": {
+    "tiles_forest": 2
+   },
+   "chest_closed": {
+    "tiles_forest": 3
+   },
+   "exit_open": {
+    "tiles_forest": 1
+   },
+   "key": {
+    "tiles_forest": 2
+   },
+   "door_locked": {
+    "tiles_forest": 2
+   }
+  }
+ },
+ "robot/forest/robot": {
+  "fs": {
+   "key": "tiles_forest",
+   "door_locked": "tiles_forest",
+   "door_open": "tiles_forest",
+   "chest_closed": "tiles_forest",
+   "chest_open": "tiles_forest",
+   "exit_closed": "tiles_forest",
+   "exit_open": "tiles_forest",
+   "safe_pad": "tiles_forest",
+   "spike_0": "tiles_forest",
+   "switch_off": "tiles_forest",
+   "switch_on": "tiles_forest",
+   "light_pillar_off": "tiles_forest",
+   "floor_0": "tiles_robot_forest",
+   "wall_top_5": "tiles_robot_forest"
+  },
+  "seen": {
+   "safe_pad": {
+    "tiles_forest": 3
+   },
+   "spike_0": {
+    "tiles_forest": 1
+   },
+   "exit_open": {
+    "tiles_forest": 1
+   },
+   "chest_closed": {
+    "tiles_forest": 3
+   },
+   "key": {
+    "tiles_forest": 2
+   },
+   "door_locked": {
+    "tiles_forest": 2
+   }
+  }
+ },
+ "robot/forest/goc": {
+  "fs": {
+   "key": "tiles_forest",
+   "door_locked": "tiles_forest",
+   "door_open": "tiles_forest",
+   "chest_closed": "tiles_forest",
+   "chest_open": "tiles_forest",
+   "exit_closed": "tiles_forest",
+   "exit_open": "tiles_forest",
+   "safe_pad": "tiles_forest",
+   "spike_0": "tiles_forest",
+   "switch_off": "tiles_forest",
+   "switch_on": "tiles_forest",
+   "light_pillar_off": "tiles_forest",
+   "floor_0": "tiles_forest",
+   "wall_top_5": "tiles_forest"
+  },
+  "seen": {
+   "safe_pad": {
+    "tiles_forest": 3
+   },
+   "spike_0": {
+    "tiles_forest": 1
+   },
+   "exit_open": {
+    "tiles_forest": 1
+   },
+   "chest_closed": {
+    "tiles_forest": 3
+   },
+   "key": {
+    "tiles_forest": 2
+   },
+   "door_locked": {
+    "tiles_forest": 2
+   }
+  }
+ },
+ "crystal/crystal_mine/crystal": {
+  "fs": {
+   "key": "tiles_crystal_mine",
+   "door_locked": "tiles_crystal_mine",
+   "door_open": "tiles_crystal_mine",
+   "chest_closed": "tiles_crystal_mine",
+   "chest_open": "tiles_crystal_mine",
+   "exit_closed": "tiles_crystal_mine",
+   "exit_open": "tiles_crystal_mine",
+   "safe_pad": "tiles_crystal_mine",
+   "spike_0": "tiles_crystal_mine",
+   "switch_off": "tiles_crystal_mine",
+   "switch_on": "tiles_crystal_mine",
+   "light_pillar_off": "tiles_crystal_mine",
+   "floor_0": "tiles_crystal_crystal_mine",
+   "wall_top_5": "tiles_crystal_crystal_mine"
+  },
+  "seen": {
+   "safe_pad": {
+    "tiles_crystal_mine": 4
+   },
+   "spike_0": {
+    "tiles_crystal_mine": 3
+   },
+   "chest_closed": {
+    "tiles_crystal_mine": 4
+   },
+   "key": {
+    "tiles_crystal_mine": 2
+   },
+   "door_locked": {
+    "tiles_crystal_mine": 2
+   },
+   "exit_open": {
+    "tiles_crystal_mine": 1
+   }
+  }
+ },
+ "crystal/crystal_mine/goc": {
+  "fs": {
+   "key": "tiles_crystal_mine",
+   "door_locked": "tiles_crystal_mine",
+   "door_open": "tiles_crystal_mine",
+   "chest_closed": "tiles_crystal_mine",
+   "chest_open": "tiles_crystal_mine",
+   "exit_closed": "tiles_crystal_mine",
+   "exit_open": "tiles_crystal_mine",
+   "safe_pad": "tiles_crystal_mine",
+   "spike_0": "tiles_crystal_mine",
+   "switch_off": "tiles_crystal_mine",
+   "switch_on": "tiles_crystal_mine",
+   "light_pillar_off": "tiles_crystal_mine",
+   "floor_0": "tiles_crystal_mine",
+   "wall_top_5": "tiles_crystal_mine"
+  },
+  "seen": {
+   "safe_pad": {
+    "tiles_crystal_mine": 4
+   },
+   "spike_0": {
+    "tiles_crystal_mine": 3
+   },
+   "exit_open": {
+    "tiles_crystal_mine": 1
+   },
+   "chest_closed": {
+    "tiles_crystal_mine": 4
+   },
+   "key": {
+    "tiles_crystal_mine": 2
+   },
+   "door_locked": {
+    "tiles_crystal_mine": 2
+   }
+  }
+ },
+ "treebase/village/treebase": {
+  "fs": {
+   "key": null,
+   "door_locked": null,
+   "door_open": null,
+   "chest_closed": null,
+   "chest_open": null,
+   "exit_closed": "tiles_village",
+   "exit_open": "tiles_village",
+   "safe_pad": "tiles_village",
+   "spike_0": null,
+   "switch_off": null,
+   "switch_on": null,
+   "light_pillar_off": null,
+   "floor_0": "tiles_treebase_village",
+   "wall_top_5": "tiles_treebase_village"
+  },
+  "seen": {
+   "safe_pad": {
+    "tiles_village": 1
+   },
+   "exit_open": {
+    "tiles_village": 1
+   },
+   "exit_closed": {
+    "tiles_village": 4
+   }
+  }
+ },
+ "treebase/village/goc": {
+  "fs": {
+   "key": null,
+   "door_locked": null,
+   "door_open": null,
+   "chest_closed": null,
+   "chest_open": null,
+   "exit_closed": "tiles_village",
+   "exit_open": "tiles_village",
+   "safe_pad": "tiles_village",
+   "spike_0": null,
+   "switch_off": null,
+   "switch_on": null,
+   "light_pillar_off": null,
+   "floor_0": "tiles_village",
+   "wall_top_5": "tiles_village"
+  },
+  "seen": {
+   "safe_pad": {
+    "tiles_village": 1
+   },
+   "exit_open": {
+    "tiles_village": 1
+   },
+   "exit_closed": {
+    "tiles_village": 4
+   }
+  }
+ }
+}

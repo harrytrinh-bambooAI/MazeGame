@@ -1,0 +1,113 @@
+{
+ "rows": [
+  {
+   "r": "village",
+   "w": 667,
+   "h": 375,
+   "tileset": "tiles_neon_village",
+   "phaseDay": "day",
+   "phaseNight": "day",
+   "noScroll": true
+  },
+  {
+   "r": "village",
+   "w": 932,
+   "h": 430,
+   "tileset": "tiles_neon_village",
+   "phaseDay": "day",
+   "phaseNight": "day",
+   "noScroll": true
+  },
+  {
+   "r": "forest",
+   "w": 667,
+   "h": 375,
+   "tileset": "tiles_neon_forest",
+   "phaseDay": "day",
+   "phaseNight": "night",
+   "noScroll": true
+  },
+  {
+   "r": "forest",
+   "w": 932,
+   "h": 430,
+   "tileset": "tiles_neon_forest",
+   "phaseDay": "day",
+   "phaseNight": "night",
+   "noScroll": true
+  },
+  {
+   "r": "crystal_mine",
+   "w": 667,
+   "h": 375,
+   "tileset": "tiles_neon_crystal_mine",
+   "phaseDay": "day",
+   "phaseNight": "night",
+   "noScroll": true
+  },
+  {
+   "r": "crystal_mine",
+   "w": 932,
+   "h": 430,
+   "tileset": "tiles_neon_crystal_mine",
+   "phaseDay": "day",
+   "phaseNight": "night",
+   "noScroll": true
+  },
+  {
+   "r": "mist_swamp",
+   "w": 667,
+   "h": 375,
+   "tileset": "tiles_neon_mist_swamp",
+   "phaseDay": "day",
+   "phaseNight": "night",
+   "noScroll": true
+  },
+  {
+   "r": "mist_swamp",
+   "w": 932,
+   "h": 430,
+   "tileset": "tiles_neon_mist_swamp",
+   "phaseDay": "day",
+   "phaseNight": "night",
+   "noScroll": true
+  },
+  {
+   "r": "gear_citadel",
+   "w": 667,
+   "h": 375,
+   "tileset": "tiles_neon_gear_citadel",
+   "phaseDay": "day",
+   "phaseNight": "night",
+   "noScroll": true
+  },
+  {
+   "r": "gear_citadel",
+   "w": 932,
+   "h": 430,
+   "tileset": "tiles_neon_gear_citadel",
+   "phaseDay": "day",
+   "phaseNight": "night",
+   "noScroll": true
+  },
+  {
+   "r": "sun_moon_castle",
+   "w": 667,
+   "h": 375,
+   "tileset": "tiles_neon_sun_moon_castle",
+   "phaseDay": "day",
+   "phaseNight": "night",
+   "noScroll": true
+  },
+  {
+   "r": "sun_moon_castle",
+   "w": 932,
+   "h": 430,
+   "tileset": "tiles_neon_sun_moon_castle",
+   "phaseDay": "day",
+   "phaseNight": "night",
+   "noScroll": true
+  }
+ ],
+ "errors": []
+}

@@ -1,0 +1,57 @@
+{
+ "spec": [
+  {
+   "n": "A",
+   "skin": false
+  },
+  {
+   "n": "B",
+   "skin": true
+  },
+  {
+   "n": "C",
+   "skin": true
+  }
+ ],
+ "rows": [
+  {
+   "name": "Bo",
+   "tileset": "tiles_forest",
+   "level": "gen:forest:2fde62e4|q=supplies.medium,treasure.medium",
+   "region": "forest",
+   "sig": "{\"id\":\"gen:forest:2fde62e4|q=supplies.medium,treasure.medium\",\"q\":[\"q1\",\"q2\"],\"keys\":73}",
+   "ver": ""
+  },
+  {
+   "name": "Sua",
+   "tileset": "tiles_neon_forest",
+   "level": "gen:forest:2fde62e4|q=supplies.medium,treasure.medium",
+   "region": "forest",
+   "sig": "{\"id\":\"gen:forest:2fde62e4|q=supplies.medium,treasure.medium\",\"q\":[\"q1\",\"q2\"],\"keys\":73}",
+   "ver": ""
+  },
+  {
+   "name": "Kem",
+   "tileset": "tiles_neon_forest",
+   "level": "gen:forest:2fde62e4|q=supplies.medium,treasure.medium",
+   "region": "forest",
+   "sig": "{\"id\":\"gen:forest:2fde62e4|q=supplies.medium,treasure.medium\",\"q\":[\"q1\",\"q2\"],\"keys\":73}",
+   "ver": ""
+  }
+ ],
+ "frameN": [
+  287,
+  235,
+  226
+ ],
+ "hits": [
+  [],
+  [],
+  []
+ ],
+ "errors": [
+  [],
+  [],
+  []
+ ]
+}

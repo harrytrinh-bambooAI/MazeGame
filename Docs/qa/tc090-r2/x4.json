@@ -1,0 +1,15 @@
+{
+ "before": {
+  "robot": "Bộ map Robot, vùng Rừng Đom Đóm, chưa mở",
+  "treebase": "Bộ map Nhà Cây, vùng Làng Đom Đóm, chưa mở",
+  "crystal": "Bộ map Pha Lê, vùng Mỏ Pha Lê, chưa mở"
+ },
+ "after_moss_bear_flags": [
+  "boss:moss_bear"
+ ],
+ "after_moss_bear": {
+  "robot": "Bộ map Robot, vùng Rừng Đom Đóm, chọn",
+  "treebase": "Bộ map Nhà Cây, vùng Làng Đom Đóm, chọn",
+  "crystal": "Bộ map Pha Lê, vùng Mỏ Pha Lê, chưa mở"
+ }
+}

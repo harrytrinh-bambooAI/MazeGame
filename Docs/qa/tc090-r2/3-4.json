@@ -1,0 +1,47 @@
+{
+ "village": [
+  "mapskin-card-orig|Bộ map Gốc, vùng Làng Đom Đóm, đang chọn",
+  "mapskin-card-neon|Bộ map Neon, vùng Làng Đom Đóm, chọn",
+  "mapskin-card-treebase|Bộ map Nhà Cây, vùng Làng Đom Đóm, chọn"
+ ],
+ "village#ghost": [
+  "0"
+ ],
+ "forest": [
+  "mapskin-card-orig|Bộ map Gốc, vùng Rừng Đom Đóm, đang chọn",
+  "mapskin-card-neon|Bộ map Neon, vùng Rừng Đom Đóm, chọn",
+  "mapskin-card-robot|Bộ map Robot, vùng Rừng Đom Đóm, chọn"
+ ],
+ "forest#ghost": [
+  "0"
+ ],
+ "crystal_mine": [
+  "mapskin-card-orig|Bộ map Gốc, vùng Mỏ Pha Lê, đang chọn",
+  "mapskin-card-neon|Bộ map Neon, vùng Mỏ Pha Lê, chọn",
+  "mapskin-card-crystal|Bộ map Pha Lê, vùng Mỏ Pha Lê, chọn"
+ ],
+ "crystal_mine#ghost": [
+  "0"
+ ],
+ "mist_swamp": [
+  "mapskin-card-orig|Bộ map Gốc, vùng Đầm Lầy Sương, đang chọn",
+  "mapskin-card-neon|Bộ map Neon, vùng Đầm Lầy Sương, chọn"
+ ],
+ "mist_swamp#ghost": [
+  "0"
+ ],
+ "gear_citadel": [
+  "mapskin-card-orig|Bộ map Gốc, vùng Thành Cổ Bánh Răng, đang chọn",
+  "mapskin-card-neon|Bộ map Neon, vùng Thành Cổ Bánh Răng, chọn"
+ ],
+ "gear_citadel#ghost": [
+  "0"
+ ],
+ "sun_moon_castle": [
+  "mapskin-card-orig|Bộ map Gốc, vùng Lâu Đài Nhật Nguyệt, đang chọn",
+  "mapskin-card-neon|Bộ map Neon, vùng Lâu Đài Nhật Nguyệt, chọn"
+ ],
+ "sun_moon_castle#ghost": [
+  "0"
+ ]
+}
