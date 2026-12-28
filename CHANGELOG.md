@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bộ test case cho đợt 0.9.1 (Lối Chơi Bùng Nổ: cây Trấn Phái 3 nghề, cỗ máy Sét Nhảy / Khiên Dày Lên / Dấu Chồng, tẩy điểm ở Làng, chơi chung): 129 ca, mới viết, chưa chạy, game không đổi (Anna, B-K-251229-310).
 
 ## [0.9.0] · 2026-12-29
 - Kiểm thử chuỗi Lời Nhắn: các ca "cờ tắt" dùng dữ liệu tắt riêng vì bản 0.9.0 bật chuỗi (chỉ sửa test, game không đổi)
