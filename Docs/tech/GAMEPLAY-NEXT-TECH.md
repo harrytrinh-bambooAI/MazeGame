@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2026-12-28
+Phiên bản: v1.02 · 2026-12-28
 
 # Gameplay kế tiếp (0.9.x → 1.0) · phương án kỹ thuật
 
@@ -9,7 +9,7 @@ Yêu cầu (Harry 28/12, nguyên văn): "suggest updating game play giúp trẻ 
 Nguồn (đọc 28/12/2026, commit 53a6c5a6): `src/content/schemas.ts`, `src/content/data/{classes,classKit,quests,story,regions,progression}.json`, `src/domain/character/{character,classKit,skills,skillBooks,power}.ts`, `src/domain/records.ts`, `src/storage/{saveBundle,characterBundle}.ts`, `src/sim/{world,hero,quests}.ts`, `src/sim/maze/{generate,params}.ts`, `src/sim/golden/scenarios.ts`, `src/net/protocol.ts`, `src/domain/story/partyStory.ts`, `src/game/scenes/MazeScene.ts`, `src/game/view/{LevelView,ActorView}.ts`, `src/ui/screens.tsx`, `Design/03-ban-do/*`, `Design/StyleExplore/*`, `Design/_kit/{DECISIONS,STYLE}.md`, `Docs/design/CLASS-SKILL-PROPOSAL.md` (mẫu "cờ tắt mặc định" §5), `Docs/platform/PARTY-MAP-PLAN.md`.
 
 Tóm tắt:
-- **Lõi (a)–(e) + 1.0 ≈ 48–63 agent-ngày** (v1.01: cây trấn phái tăng 9–12 → 11–15 theo TRAN-PHAI-01 và chiêu lớn mẫu của PO cần ghép hành vi). Ý kết hợp 3 dòng game G1–G8 + ý PO thêm ≈ 33–45 (mục 7.3), làm sau lõi. Chưa tính vẽ. Mục nặng nhất: (c) 2 nghề + hệ ≈ 16–20; G8 Giữ Đèn ≈ 9–12.
+- **Lõi (a)–(e) + 1.0 ≈ 54–71 agent-ngày** (v1.02: (c) tăng 16–20 → 22–28 vì Harry chốt NEW-CLASS-01 Sát Thủ + Người Gọi Thú, cần tàng hình/aggro và thực thể thú triệu hồi trong sim; v1.01: cây trấn phái 9–12 → 11–15). Ý kết hợp 3 dòng game G1–G8 + ý PO thêm ≈ 33–45 (mục 7.3), làm sau lõi. Chưa tính vẽ. Mục nặng nhất: (c) ≈ 22–28; G8 Giữ Đèn ≈ 9–12.
 - **Không mục nào cần tạo lại golden.** Mọi luật mới trong `src/sim` đi sau cờ `WorldOptions` mặc định tắt (mẫu `classKit`, `foeRespawn`, `castRefund`); golden dựng World bằng `baseStats`/`referenceHeroStats` của 3 nghề cũ (`scenarios.ts:132`) nên chỉ cần **không sửa số của 3 nghề cũ** trong `classes.json`/`classKit.json`.
 - Dữ liệu người chơi mới lưu bằng **cờ trong `flags`** (mẫu `kitslot:`, `skilltier:`, `variant:`) để app bản cũ và đồng bộ đám mây không làm rơi dữ liệu; riêng nghề mới phải chặn app cũ (xem §2.3 R1).
 - Chơi chung với máy bản cũ: thêm **giao thức v7 + cờ trong `hello.f`**; máy thiếu cờ vẫn vào phòng được nhưng tính năng mới tắt cho cả ván (host quyết định).
@@ -93,6 +93,33 @@ Ký hiệu ước lượng: S ≤ 3, M 4–7, L 8–12, XL > 12 agent-ngày (1 a
 | Golden | **Không**, nếu: (1) không đổi số 3 nghề cũ; (2) hệ sau cờ `elements` tắt; (3) behavior mới chỉ được gọi khi chiêu nghề mới có mặt. Kiểm: `npx vitest run src/sim/golden` sau từng bước |
 | Rủi ro | Cân bằng 5 nghề × hệ × đội (lớn nhất); vẽ là đường găng; nới enum chạm nhiều `Record<ClassId, …>` (tsc bắt hết — tốt) |
 | Phụ thuộc | Q2 (hệ là gì), PO chốt vai 2 nghề, Designer; nên sau (e) để cây trấn phái của nghề mới làm một lần |
+
+**v1.02 · NEW-CLASS-01 (Harry 28/12): 2 nghề mới là Sát Thủ (hệ Ám) và Người Gọi Thú (hệ Động vật/Sinh vật)**, thay cặp Người Thắp Sáng + Kiếm Sĩ Lướt. Phần chung ở trên (ClassId, `saveVersion 3`, cờ `cls2`, tái dùng 8 loại vũ khí, không sửa số 3 nghề cũ) giữ nguyên. Phần riêng:
+
+**Sát Thủ: tàng hình, lướt sau lưng, đòn hiểm**
+- Hero thêm `stealthUntil` (mặc định 0). Chiêu `stealth` (behavior mới) đặt `stealthUntil = time + durationMs`; đánh hoặc trúng đòn thì hết sớm.
+- Aggro: trong `World.pickTarget` (`world.ts:554`), bé đang tàng hình bị **bỏ khỏi pool** khi còn bé khác; nếu mọi bé đều tàng hình (kể cả n=1) quái trả về trạng thái **lang thang/đứng canh**, không đuổi. Nhánh mới đặt **trước** `if (pool.length === 1)` nhưng chỉ chạy khi có `stealthUntil > time` → bé nghề cũ/golden không bao giờ vào nhánh.
+- Lướt sau lưng: tham số mới `behind: 1` cho `dash` có sẵn: điểm đến = vị trí mục tiêu + 1 ô ngược hướng quái đang nhìn (hướng = vector quái → mục tiêu của nó), kiểm tường bằng `grid.clearPath`; không có chỗ thì lướt thường.
+- Đòn hiểm: `backstabMul` — trúng quái từ cung sau (góc > 120° so với hướng quái) hoặc khi đang tàng hình thì ×hệ số, **không dùng RNG** (chí mạng classKit vẫn dùng `rng` như cũ, không đổi).
+- Chơi chung: bạn vẫn thấy Sát Thủ (mờ 50 %), chỉ quái bỏ qua; snapshot thêm cờ `st` cho bé (trường tùy chọn, sau `cls2`). Boss: tàng hình chỉ giảm ưu tiên, không mất mục tiêu (tránh boss đứng im) — tham số trong `combat.json`.
+- Trẻ em: không "giết lén" về lời thoại/hình — đòn hiểm hiện sao vàng, quái bị đánh văng như mọi nghề.
+
+**Người Gọi Thú: thú triệu hồi đánh cùng**
+- Thực thể mới `Summon` trong sim (khung giống `Pet` ở `sim/pet.ts`, đã có di chuyển theo bé, tầm nhìn, bản ghi snapshot `petRec`): `{ kind, ownerSeat, hp?, until, atkMul, ai: 'melee'|'ranged'|'guard' }`, dữ liệu ở `summons.json` (3–4 loài, mỗi hướng trấn phái đổi loài/biến thể).
+- AI tất định: chọn quái gần nhất trong tầm (thứ tự uid khi hòa), đi bằng `w.flow`/`clearPath` như pet, đánh bằng đường sát thương có sẵn (đạn/đòn cận chiến của bé, ghi công cho `ownerSeat`). Không gọi `Math.random`; nếu cần ngẫu nhiên thì dùng `world.rng` **chỉ khi có thú** → golden không đổi dòng RNG.
+- Va chạm và bị đánh: đợt đầu thú **không làm mục tiêu cho quái** và đi xuyên bé/quái (chỉ chặn tường) → không phải đổi `pickTarget` (đang trả về `Hero`). Thú biến mất khi hết `until` hoặc chủ ngã. Thú "đỡ đòn" (quái nhắm thú) để sau: cần đổi kiểu mục tiêu của quái sang `Hero | Summon` → L riêng.
+- Giới hạn: ≤ 2 thú/bé, ≤ 4 thú/ván (tham số `combat.summonCap`, chia theo `partyScale`); chiêu gọi khi đầy thì thay con cũ nhất. Đo hiệu năng `BENCH=1 BENCH_N=3`.
+- Đồng bộ: host chạy AI; máy khác chỉ vẽ theo snapshot (danh sách `summons` mới, mã hoá như `pets`). Máy cũ không hiểu `summons` → chỉ cho Gọi Thú vào phòng mà mọi máy có `cls2` (như mục chung). Pet đồng hành vẫn giữ (pet không đánh) → phân biệt rõ hình pet và thú triệu hồi (Designer).
+
+**Hệ Ám và hệ Động vật/Sinh vật trong vòng khắc chế** (sau cờ `elements`, dữ liệu `combat.elements`):
+- Vòng 5 của PO (Lửa → Thổ → Kim → Nước → Thực vật → Lửa) giữ nguyên. Đề xuất mặc định: **Ám** và **Động vật** là một cặp ngoài vòng: Ám khắc Ánh Sáng/ngược lại (quái hệ Sáng/Tối của Lâu Đài Nhật Nguyệt), Động vật mạnh với Thực vật và yếu với Lửa. Toàn bộ là bảng số trong content → PO/Harry đổi không cần code.
+- Quái chưa gắn hệ → hệ số 1. Cờ tắt → không đọc bảng, không đổi sát thương.
+
+| Đụng (thêm so với phần chung) | `sim/hero.ts` (`stealthUntil`), `sim/world.ts` (`pickTarget`, danh sách `summons`, bước AI), `sim/summon.ts` (mới), `sim/skills.ts` (`stealth`, `summon`, `dash.behind`, `backstabMul`), `sim/enemy.ts` (lang thang khi mất mục tiêu), `sim/netSnapshot.ts` (`summons`, `st`), `content/data/summons.json` (mới), `combat.json` (`summonCap`, `elements` thêm Ám/Động vật), lớp vẽ thú + mờ tàng hình, bot biết tàng hình và gọi thú |
+|---|---|
+| Ước lượng (v1.02) | **XL: 22–28 agent-ngày**: phần chung (dữ liệu, cân bằng, lưu, mạng, UI) 10–12; Sát Thủ tàng hình + aggro + lướt sau lưng + đòn hiểm M 4–5; thú triệu hồi (thực thể, AI, giới hạn, snapshot) L 6–8; bot + test cân bằng 5 nghề 2–3. Vẽ thêm: 4 atlas nghề + 3–4 loài thú + VFX Ám (ngoài con số) |
+| Golden | **Không**, với 3 điều kiện kiểm bằng test: (1) nhánh tàng hình chỉ chạy khi `stealthUntil > time` (golden luôn 0); (2) mảng `summons` rỗng thì bước AI thú không chạy và không gọi `rng`; (3) không đổi thứ tự cập nhật thực thể hiện có (thú cập nhật **sau** pet). Lệnh: `npx vitest run src/sim/golden` + `git diff --stat src/sim/golden` = 0 |
+| Rủi ro (v1.02) | Cao: thú triệu hồi là thực thể mới (hiệu năng 3 bé × 2 thú, đồng bộ, cân bằng sát thương thú cộng dồn với pet + Phản Ứng Hệ); tàng hình làm quái "đứng im" khó hiểu với trẻ → cần dấu "?" trên quái; nhánh `pickTarget` là đường nóng của mọi ván → test bảng n = 1/2/3. Phụ thuộc: vẽ thú + Designer bảng phong cách Ám/Động vật (ART-SYNC-01) |
 
 ### 2.4 (d) Chọn nhân vật + nghề tự do
 
@@ -179,7 +206,8 @@ TalentNode   { id, kind: 'major' | 'minor', name, icon,
 | 0.9.1 | (e) cây trấn phái 3 nghề cũ (16 nút, ngân sách 8, chiêu ghép) + 12 nhiệm vụ trấn phái + G4 nút Gợi ý | `TALENT_LIVE` (app) | v7 + `tal` | không | 11–15 |
 | 0.9.2 | (b2) nhiệm vụ co-op | `WorldOptions.coopQuests` | v7 + `coop` | không | 5–7 |
 | 0.9.3 | (d1) chọn nhân vật + (d2) đổi nghề | `HERO_PICK_LIVE` (app) | `HeroProfile.lk` tùy chọn | không | 7–9 |
-| 0.9.4–0.9.5 | (c) 2 nghề + hệ (dữ liệu → sim sau cờ → vẽ → cân bằng) + cây trấn phái nghề mới | `WorldOptions.elements`, `cls2` | v7 + `cls2` | không | 16–20 |
+| 0.9.4 | (c1) Sát Thủ + hệ Ám + phần chung 2 nghề (ClassId, `saveVersion 3`, `cls2`) + cây trấn phái Sát Thủ | `WorldOptions.elements`, `cls2` | v7 + `cls2` | không | 12–15 |
+| 0.9.5–0.9.6 | (c2) Người Gọi Thú + thú triệu hồi + hệ Động vật + cây trấn phái Gọi Thú | `cls2` | v7 (`summons` trong snapshot) | không | 10–13 |
 | 1.0 | Cân bằng tổng 5 nghề × hệ × đội, bật mặc định các cờ app, dọn cờ đã ổn, e2e đủ bộ | — | — | không | 3–4 |
 
 Vì sao thứ tự này: đợt đầu chỉ đụng lớp vẽ/domain (rủi ro thấp, ra sản phẩm nhanh); cây trấn phái trước đổi nghề để lưu theo nghề từ đầu; co-op mới đụng sim nhưng nhỏ và có cờ; 2 nghề + hệ nặng nhất, phụ thuộc vẽ, để sau khi khung (cây, chọn nhân vật) ổn để làm một lần.
@@ -191,11 +219,11 @@ Vì sao thứ tự này: đợt đầu chỉ đụng lớp vẽ/domain (rủi ro
 | (a) Map tuỳ chọn (skin) | S–M | 3–4 (+1–2 vẽ/skin) | Không | Tải atlas; độ tương phản với trẻ |
 | (b1) Nhiệm vụ nối chuỗi | S–M | 3–4 | Không | Lệch dòng RNG `pickQuests` nếu sửa nhánh cũ |
 | (b2) Nhiệm vụ co-op | M | 5–7 | Không (cờ `coopQuests`) | Kẹt khi rớt mạng; trễ mạng khi bấm cùng lúc |
-| (c) 2 nghề + hệ mới | XL | 16–20 (+vẽ 4 atlas, VFX) | Không (cờ `elements`, không sửa số nghề cũ) | Cân bằng 5 nghề × hệ; vẽ là đường găng; máy/app cũ |
+| (c) Sát Thủ + Người Gọi Thú + hệ Ám/Động vật (v1.02) | XL | 22–28 (+vẽ 4 atlas, 3–4 loài thú, VFX) | Không (cờ `elements`; tàng hình/thú chỉ chạy khi có) | Thú triệu hồi: thực thể mới (hiệu năng, đồng bộ, cân bằng); `pickTarget` đường nóng; vẽ là đường găng |
 | (d) Chọn nhân vật + nghề tự do | M | 7–9 (+vẽ đầu/bảng màu) | Không | Giả định "một bé một nghề" rải khắp repo |
 | (e) Cây trấn phái (v1.01) | L | 11–15 | Không | Phình chỉ số; trẻ khó hiểu cây 16 nút; chiêu ghép cần cờ `tal` |
 | Cân bằng + phát hành 1.0 | S | 3–4 | Không | e2e chập chờn khi máy tải |
-| **Tổng lõi** | | **≈ 48–63** | **0 mục** | |
+| **Tổng lõi** | | **≈ 54–71** | **0 mục** | |
 | Ý PO thêm + G1–G8 (mục 7.3) | | ≈ 33–45 | 0 mục (điều kiện: Phòng Thử Chiêu không đặt trong level `village`) | |
 
 3 rủi ro lớn nhất: (1) cân bằng 5 nghề × hệ × cây 8 điểm × đội 1–3 — cần bot đo trước khi bật; (2) vẽ (4 atlas nghề mới + đầu nhân vật + bộ skin) là đường găng, code xong trước vẽ sẽ phải chờ; (3) tương thích bản cũ: app cũ dưới SW nhiều ngày — enum đóng (`ClassId`, `SeatBase.weapon`) và `InfoCard.strict()` làm máy cũ từ chối tin/save nếu thêm trường mà không có cờ.
@@ -240,9 +268,9 @@ Bản soát: `Docs/product/GAMEPLAY-NEXT-PLAN.md` **v0.01 · 2026-12-28**, đọ
 | #9 Căn Nhà Đom Đóm | Có | M · 5–6 | Không | Lưu cờ/bản ghi trang trí; vẽ nhiều |
 | #10 Pet đi nhặt | Có | M · 4 | Không (cờ) | Pet là thực thể sim → sau cờ; loại trừ vật nhiệm vụ |
 | #11 Truyện tranh theo chặng | Có | S code · 1 + vẽ L | Không | Chỉ UI + cờ mốc |
-| N1 Người Thắp Sáng | Có | trong (c) | Không | `healTeamPct` **đã có** trong sim (`skills.ts:51`) → không cần behavior `heal` mới cho chữa đội; chỉ "soi bẫy" là luật mới |
-| N2 Kiếm Sĩ Lướt | Có | trong (c) | Không | Đòn thường 3 nhát = đổi `basicAttack` → cần behavior đòn thường mới (nhỏ) |
-| H1 Ánh Sáng (1 hệ mới) | Có | trong (c) | Không | Chỉ 1 hệ mới rẻ hơn 4 hệ của v1.00 → (c) có thể về 14–18 nếu Harry chọn |
+| N1 Người Thắp Sáng | **Thay bằng Sát Thủ (v1.02, NEW-CLASS-01)** | — | — | Xem §2.3 v1.02 |
+| N2 Kiếm Sĩ Lướt | **Thay bằng Người Gọi Thú (v1.02, NEW-CLASS-01)** | — | — | Xem §2.3 v1.02; trước đây PO xếp Gọi Thú rủi ro C vì thực thể mới — đúng, nay là phần nặng nhất của (c) |
+| H1 Ánh Sáng | Không còn là hệ của nghề mới (v1.02) | — | — | Hệ mới là Ám + Động vật/Sinh vật; Ánh Sáng chỉ còn là hệ quái (cặp với Ám) |
 | §4 Chọn bé + đổi nghề | Có | M · 7–9 (= d) | Không | "Tủ đồ nghề" (mặc lại bộ cũ khi đổi nghề) là phần mới so với v1.00: +1 (cờ `wardrobe:<classId>:<slot>:<itemId>` hoặc bản ghi) |
 
 ### 7.3 Mục 6 của PO: G1–G8 (GAME-BLEND-01 — chưa có ước tính ở v0.01)
@@ -269,5 +297,6 @@ Tổng mục 7.3 + ý PO thêm (#4–#11 trừ #1–#3, F1, tủ đồ, ART-SYNC
 - Lệnh kiểm mỗi thẻ giữ như §3: `npx vitest run src/sim/golden`, `git diff --stat src/sim/golden` = 0, `node tools/check-boundaries.mjs`.
 
 ## Lịch sử
+- v1.02 · 2026-12-28 · NEW-CLASS-01: (c) đổi sang Sát Thủ (tàng hình, aggro, lướt sau lưng, đòn hiểm) + Người Gọi Thú (thực thể thú triệu hồi, AI tất định, giới hạn, snapshot, cờ `cls2`) + hệ Ám/Động vật sau cờ `elements`; (c) 16–20 → 22–28, lõi 48–63 → 54–71; tách đợt 0.9.4 / 0.9.5–0.9.6 · (Tech Lead) Ben
 - v1.01 · 2026-12-28 · Mục 7 soát bản PO v0.01 (Mia, K-251228-273): khả thi/cỡ/agent-ngày/golden cho 11 ý, nghề, hệ, F1, G1–G8 và 6 câu §9; sửa mô hình cây trấn phái theo TRAN-PHAI-01 (ngân sách 8 cố định, giá riêng từng nút, hướng, bảng phong cách ART-SYNC-01); (e) 9–12 → 11–15; bảng tổng thêm dòng G1–G8 · (Tech Lead) Ben
 - v1.00 · 2026-12-28 · Tạo mới: hiện trạng, phương án (a)–(e), ràng buộc, chia đợt 0.9.0 → 1.0, bảng ước lượng, 5 câu chốt; mục Soát bản PO chờ bản v0.01 · (Tech Lead) Ben, K-251228-274
