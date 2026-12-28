@@ -151,7 +151,8 @@ export const AppMsg = z.discriminatedUnion('k', [
   /** Client → host: nút Giúp. `t` = chỗ trong ván của bạn được chọn (vắng = bạn thiếu máu nhất trong tầm). Host kiểm rồi trả lời bằng sự kiện helpOk/helpNo trong `snap`. */
   z.object({ k: z.literal('helpUse'), t: z.number().int().min(0).max(MAX_MEMBERS - 1).optional() }),
   /** Client → host: đã uống bình máu của mình (máy gửi đã trừ bình) → host hồi `potionPct` máu tối đa cho chỗ gửi (sim không có túi đồ). */
-  z.object({ k: z.literal('potion') }),
+  /** `m: 1` = bình năng lượng (hồi mana thay vì máu); máy host cũ bỏ qua `m`. */
+  z.object({ k: z.literal('potion'), m: z.literal(1).optional() }),
   /**
    * Host → mọi máy, 20 Hz: ảnh trạng thái (`d` = NetSnap, cấu trúc kiểm lúc áp dụng) + sự kiện sim kể từ ảnh trước (`ev`).
    * `n` = số thứ tự tăng dần của tin phát sóng (máy nhận thấy thiếu số → xin `need`); −1 = ảnh đầy đủ gửi riêng một máy; `full` = ảnh đầy đủ (nối lại / định kỳ) chứ không phải delta.
