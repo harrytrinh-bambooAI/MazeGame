@@ -97,3 +97,29 @@ describe('động cơ LAN', () => {
     }
   });
 });
+
+describe('động cơ LAN: lõi (B-318)', () => {
+  it('T1: quái bị hạ giữa nhịp không còn bị chọn dù lưới đã dựng trong nhịp đó', () => {
+    const w = mk(TIER.T1!);
+    addEnemy(w, 1, 300, 300);
+    const b = addEnemy(w, 2, 340, 300, 10);
+    expect(w.engines!.query(w, 300, 300, 200).map((e) => e.uid)).toEqual([1, 2]); // dựng lưới
+    strike(w, b); // hạ b ngay trong nhịp
+    expect(b.alive).toBe(false);
+    expect(w.engines!.query(w, 300, 300, 200).map((e) => e.uid)).toEqual([1]);
+  });
+  it('T2: lần nhảy chỉ trừ giáp một lần (giáp quái đầu), không trừ thêm giáp quái kế', () => {
+    const w = mk({ jumps: 1, growMul: 1.25, decay: 0.1, range: 6 });
+    const a = addEnemy(w, 1, 300, 300);
+    const b = addEnemy(w, 2, 340, 300);
+    a.defense = 50;
+    b.defense = 50;
+    w.drainEvents();
+    w.hitEnemy(a, 1000, { x: 290, y: 300 }, 0, 0, { seat: 0, noCrit: true });
+    const first = w.drainEvents().find((e) => e.type === 'enemyHit' && !e.eng) as { damage: number };
+    idle(w);
+    const jump = engineDamages(w)[0]!;
+    expect(jump.uid).toBe(2);
+    expect(jump.damage).toBe(Math.round(first.damage * 1.25 * 0.9));
+  });
+});
