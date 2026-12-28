@@ -67,7 +67,7 @@ for (const { w, h, touch } of SIZES) {
       await expect(star.getByTestId(`set-chip-mark-${SET}`)).toHaveText(ICON.rare);
       if (hasDoll) expect((await star.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
       if (hasDoll) await star.click();
-      const pop = hasDoll ? page.getByTestId('doll-set-pop') : star;
+      const pop = hasDoll ? page.getByTestId('set-detail') : star;
       await expect(pop).toBeVisible();
       // Bảng bộ: luôn 6 mốc; nấc từng mốc theo ví dụ Mia; 8/10/12 khoá; 10/12 cần ô mới.
       for (const k of [2, 4, 6, 8, 10, 12]) await expect(pop.getByTestId(`sb-${SET}-${k}`)).toBeVisible();

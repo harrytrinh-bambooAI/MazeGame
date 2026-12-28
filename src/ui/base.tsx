@@ -410,6 +410,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
   const [filter, setFilter] = useState<EquipmentFilter>({ sort: 'newest' });
   const [limit, setLimit] = useState(PAGE);
   const [selId, setSelId] = useState<string | null>(null);
+  const [setOpen, setSetOpen] = useState(false);
   const wide = useMedia860();
   const counts = bagCounts(view);
   const worn = equippedItems(c, view.items);
@@ -431,8 +432,10 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
   }, [view, view.items.size, c.equipment]);
   const best = bonuses.sets.reduce((m, s) => Math.max(m, s.pieces), 0);
     const slotName = filter.slot ? app.content.slots.find((s) => s.id === filter.slot)?.name ?? '' : '';
-  const showSheet = !!sel && !wide && (group === 'equipment' || group === 'favorite');
-  const pick = (id: string | null) => setSelId(id);
+  const showSet = setOpen && !sel && best > 0;
+  const showSheet = !wide && ((!!sel && (group === 'equipment' || group === 'favorite')) || showSet);
+  const pick = (id: string | null) => (setSelId(id), setSetOpen(false));
+  const closeSheet = () => (setSelId(null), setSetOpen(false));
   useEffect(() => {
     if (!showSheet) return;
     // Esc đóng tấm chi tiết trước (không đóng cả balo).
@@ -440,7 +443,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
       if (e.key !== 'Escape') return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      setSelId(null);
+      closeSheet();
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
@@ -460,6 +463,8 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         kit={CLASS_KIT_LIVE ? kitCombat(app.content, c.classId, c.level) : null}
         setPieces={best > 0 ? `⭐ ${best}/6` : ''}
         setInfo={bonuses.sets}
+        setOpen={showSet}
+        onSetToggle={() => (setSetOpen(!showSet), setSelId(null))}
         onWorn={(it) => (setGroup('equipment'), pick(it.id), setFilter({ ...filter, slot: undefined }))}
         onEmpty={(slot) => (setGroup('equipment'), pick(null), setFilter({ ...filter, slot: filter.slot === (slot === 'ring2' ? 'ring' : slot) ? undefined : slot === 'ring2' ? 'ring' : slot }))}
       />
@@ -524,18 +529,18 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         {group === 'book' && <SkillBooksPanel app={app} inMaze={inMaze} />}
         {(group === 'consumable' || group === 'material' || (group === 'book' && !CLASS_KIT_LIVE)) && <StackList app={app} group={group} inMaze={inMaze} />}
         {group === 'sold' && <SalesList app={app} />}
-        {showSheet && sel && (
+        {showSheet && (sel || showSet) && (
           <section class="col detail-col pane bag-sheet" data-testid="detail-pane">
-            <button class="btn ghost sheet-back" data-nav data-testid="detail-back" aria-label="Quay lại" onClick={() => setSelId(null)}>
+            <button class="btn ghost sheet-back" data-nav data-testid="detail-back" aria-label="Quay lại" onClick={closeSheet}>
               ◀
             </button>
-            <ItemDetail app={app} item={sel} />
+            {sel ? <ItemDetail app={app} item={sel} /> : <div class="detail set-detail" data-testid="set-detail"><SetBenefits app={app} sets={bonuses.sets} /></div>}
           </section>
         )}
       </section>
       {wide && (
-        <DetailCol compact open={!!sel} onClose={() => setSelId(null)} empty="">
-          {sel && <ItemDetail app={app} item={sel} />}
+        <DetailCol compact open={!!sel || showSet} onClose={closeSheet} empty="">
+          {sel ? <ItemDetail app={app} item={sel} /> : showSet && <div class="detail set-detail" data-testid="set-detail"><SetBenefits app={app} sets={bonuses.sets} /></div>}
         </DetailCol>
       )}
     </div>

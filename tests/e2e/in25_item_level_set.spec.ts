@@ -25,7 +25,7 @@ for (const { w, h } of SIZES) {
       const star = page.getByTestId('doll-set');
       await expect(star).toBeVisible();
       await star.tap();
-      const pop = page.getByTestId('doll-set-pop');
+      const pop = page.getByTestId('set-detail');
       await expect(pop).toBeVisible();
       await expect(page.getByTestId('sb-dawn_guard-2')).toHaveAttribute('data-on', '1');
       await expect(page.getByTestId('sb-dawn_guard-4')).toHaveAttribute('data-on', '0');

@@ -37,7 +37,7 @@ for (const { w, h, touch } of SIZES) {
       }
       expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1)).toBe(true);
       await page.getByTestId('doll-set').click();
-      await expect(page.getByTestId('doll-set-pop')).toBeVisible();
+      await expect(page.getByTestId('set-detail')).toBeVisible();
       await page.screenshot({ path: `Docs/qa/b283/${TAG}-pop-${w}x${h}.png` });
     });
   });
