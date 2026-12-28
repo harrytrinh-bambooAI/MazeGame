@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- HUD nhắc 📜 tên Thử Luyện khi bé đủ cấp mà chưa xong (Trấn Phái); thêm kiểm tra hạt cỗ máy ≤ 60, giảm chuyển động cho vòng nổ, kết quả ván không đổi khi bật / tắt trần hạt [B-K-251229-322]
 - Kiểm tra tự động cho tab Trấn Phái: cờ tắt thì không hiện, mỗi nghề một Lối 5 tầng, 8 ô điểm, mở sớm tầng cuối khi đủ ⭐, không có giá tiền / xếp hạng / ô nhập chữ (Mason, B-K-251229-315).
 - Thử Luyện (tắt mặc định): Nhật ký nhiệm vụ hiện Thử Gan / Trí / Đội / Lòng khi bé đủ cấp, có thẻ "Một mình" và nút ▶ Đi; làm xong thì báo mở tầng Trấn Phái (Mason, B-K-251229-315).
 - Đồng hồ cỗ máy cạnh chân dung trong ván (tắt mặc định): Khiên / Dấu hiện chấm lớp, Sét hiện số lần nhảy, kèm ⭐ Thuần Thục; không che nút chiêu (Mason, B-K-251229-315).

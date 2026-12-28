@@ -8,7 +8,7 @@ import { kitFormIds, kitNextLevel, kitWeaponOf } from '@/domain/character/classK
 import { GEAR_LIGHTS } from '../view/gearLights';
 import Phaser from 'phaser';
 import { pendingRitual } from '@/domain/character/skills';
-import { talentLaneOf, talentQuestsFor, talentTreeOf } from '@/domain/character/talents';
+import { talentLaneOf, talentPendingRitual, talentQuestsFor, talentTreeOf } from '@/domain/character/talents';
 import { attackPopupInfo, kitIconFrame, HOVER_MS, hideSkillPopup, hideSkillPopupGrace, lockedPopupInfo, showSkillPopup, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
 import type { App } from '@/app/App';
 import { expToNext } from '@/domain/character/progression';
@@ -1389,6 +1389,9 @@ export class HudScene extends Phaser.Scene {
     const lines = [`▸ ${full ? mainFull : keyAtIcon ? mainIcons.replace('🔑', '\u2003') : mainIcons}`];
     const chips = w.quests.map((q) => ({ done: q.step === 'Hoàn thành!', progress: q.progress, target: q.target }));
     if (!full && chips.length) lines.push(questChips(chips));
+    // US-091-10 AC-4: đủ cấp mà chưa xong Thử Luyện của Trấn Phái → nhắc tên (cờ TALENT_LIVE tắt → không có).
+    const trial = this.app.character ? talentPendingRitual(this.app.content, this.app.character.classId, this.app.character.level, this.app.character.flags) : null;
+    if (trial) lines.push(`📜 ${trial}`);
     if (this.modeText && !w.level.id.includes('|s=')) {
       const done = chips.filter((q) => q.done).length;
       const next = chips.length ? `${this.modeBase} · ✓${done}/${chips.length}` : this.modeBase;
@@ -1418,7 +1421,7 @@ export class HudScene extends Phaser.Scene {
     const more = lines.length - 1;
     const sum = questSummary(chips);
     this.objective.setFontSize(full ? 15 : 24).setLineSpacing(full ? 4 : 6);
-    this.objective.setText(open || more === 0 ? lines.join('\n') : full ? `${lines[0]}  · +${more}` : `${lines[0]}  ${sum}`);
+    this.objective.setText(open || more === 0 ? lines.join('\n') : full ? `${lines[0]}  · +${more}` : `${lines[0]}  ${sum}${trial ? ' 📜' : ''}`);
     this.placeObjKey(keyAtIcon && this.objective.visible);
     const arrow = open ? '▲' : '▼';
     this.objHead.setText(full ? (this.touchOn ? (more > 0 ? `MỤC TIÊU   ${open ? '▲ thu gọn' : '▼ xem hết'}` : 'MỤC TIÊU') : 'MỤC TIÊU  ·  G: gợi ý') : this.touchOn ? (more > 0 ? arrow : '') : '💡 G');
