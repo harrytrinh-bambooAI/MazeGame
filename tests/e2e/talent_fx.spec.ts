@@ -73,7 +73,7 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
         const errs: string[] = [];
         page.on('pageerror', (e) => errs.push(String(e)));
         await play(page, cls, 12);
-        expect(await page.evaluate(() => window.__mca!.maze().world.engines !== null)).toBe(true);
+        expect(await page.evaluate(() => window.__mca!.maze()!.world.engines !== null)).toBe(true);
         await page.waitForTimeout(1500);
         expect(errs).toEqual([]);
       });
