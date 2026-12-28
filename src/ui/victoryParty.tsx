@@ -119,7 +119,7 @@ export function useVictoryParty(app: App, regionFallback: string, levelId: strin
     },
     moving: !!room && room.phase === 'started',
     mates,
-    next: () => start(storyQ ? app.storyLevelId(storyQ) : app.newMazeId(region)),
+    next: () => start(storyQ ? app.storyLevelId(storyQ) : app.newMazeId(region, undefined, app.character ?? null)),
     replay: () => !!levelId && start(levelId),
     homeAll: () => void s?.homeAll(),
     villageAll: () => !!s && !!c && s.room.me === s.room.host && s.room.phase === 'lobby' && canShareVillage(s.room) && start('village'),

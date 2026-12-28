@@ -1,0 +1,57 @@
+{
+  "_note": "Chuỗi nhiệm vụ Lời Nhắn L1–L5 (US-090-8/10). live = cờ MAP_SKIN_LIVE (tắt = game y như 0.8.3). region = vùng đích: nơi chơi ván và tính thưởng; step.region = vùng của bước theo bảng 'Nối' (bước ở làng thì chơi ván ở vùng đích). template = loại bước; variant = id mẫu trong quests.json có loại bước đó. reward.level = cấp tính thưởng (1 hợp đồng Trung bình, PD-485); reward.flag = cờ cosmetic nhận ở bước 3 (PD-486). unlock.story = nhiệm vụ cốt truyện phải xong; vắng = vùng đích đã mở. Không có thoại (T.B.D theo kịch bản).",
+  "live": false,
+  "chains": [
+    {
+      "id": "L1",
+      "region": "forest",
+      "unlock": { "story": "MQ01-01" },
+      "steps": [
+        { "template": "pickup", "variant": "find_key", "region": "village" },
+        { "template": "visit", "variant": "trap_corridor", "region": "forest" },
+        { "template": "pickup", "variant": "find_key", "region": "village" }
+      ],
+      "reward": { "level": 5 }
+    },
+    {
+      "id": "L2",
+      "region": "crystal_mine",
+      "steps": [
+        { "template": "visit", "variant": "trap_corridor", "region": "forest" },
+        { "template": "escort", "variant": "escort", "region": "crystal_mine" },
+        { "template": "visit", "variant": "trap_corridor", "region": "forest" }
+      ],
+      "reward": { "level": 15 }
+    },
+    {
+      "id": "L3",
+      "region": "mist_swamp",
+      "steps": [
+        { "template": "pickup", "variant": "find_key", "region": "crystal_mine" },
+        { "template": "pickup", "variant": "find_key", "region": "mist_swamp" },
+        { "template": "pickup", "variant": "find_key", "region": "crystal_mine" }
+      ],
+      "reward": { "level": 25 }
+    },
+    {
+      "id": "L4",
+      "region": "gear_citadel",
+      "steps": [
+        { "template": "visit", "variant": "trap_corridor", "region": "mist_swamp" },
+        { "template": "anchor", "variant": "stabilize", "region": "gear_citadel" },
+        { "template": "visit", "variant": "trap_corridor", "region": "mist_swamp" }
+      ],
+      "reward": { "level": 35 }
+    },
+    {
+      "id": "L5",
+      "region": "sun_moon_castle",
+      "steps": [
+        { "template": "visit", "variant": "trap_corridor", "region": "gear_citadel" },
+        { "template": "visit", "variant": "trap_corridor", "region": "sun_moon_castle" },
+        { "template": "visit", "variant": "trap_corridor", "region": "village" }
+      ],
+      "reward": { "level": 45, "flag": "title:nguoi_chuyen_thu" }
+    }
+  ]
+}

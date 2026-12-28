@@ -6,6 +6,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Bộ map tuỳ chọn đầu tiên "Mê Cung Neon" cho cả 5 vùng và Làng: tường sáng viền neon màu từng vùng, sàn lưới tối, cửa / chìa / bẫy giữ nguyên hình cũ; mới có hình, chưa chọn được trong game (Heather, B-K-251229-297).
 - Bộ map: dữ liệu 4 bộ (Neon mở sẵn; Robot, Pha Lê, Nhà Cây chờ hình) và lệnh chọn bộ cho từng vùng, lưu theo từng bé, bộ chưa mở thì không chọn được (Will, B-K-251229-300).
 - Căn cứ có tab 🎨 "Trang trí map": chọn Gốc hay Neon cho từng vùng, bấm là đổi ngay, vào map thấy bộ mới (ngày và đêm); mỗi bé một lựa chọn, atlas Neon lỗi thì tự về hình Gốc (Will, B-K-251229-300).
+- Chuỗi nhiệm vụ "Lời Nhắn" L1–L5 xuyên 5 vùng (3 bước mỗi chuỗi, mỗi bước thưởng như 1 hợp đồng Trung bình, L5 tặng danh hiệu Người Đưa Thư không cộng chỉ số); đang tắt sau cờ, nhiệm vụ ngẫu nhiên giữ y như cũ khi không có chuỗi (Charlie, B-K-251229-301).
+- Trạm nhiệm vụ có ô "Lời Nhắn" (✉️) để vào ván có bước chuỗi; chơi chung LAN: bé nào có chuỗi mở thì nhận thưởng chuỗi của mình một lần, bé chưa mở vẫn nhận thưởng hợp đồng thường; tải lại giữa ván không mất thưởng chuỗi (Hank, B-K-251229-302).
 
 ## [0.8.4] · 2026-12-29
 - Chìa khóa vẽ lại cho ra hình chìa: thân thép + 2 răng rõ, đầu là chiếc lá ở Rừng (ô chìa × N trên HUD, chìa trên sàn, chip nhặt chìa của đội); Mỏ/Đầm/Thành/Lâu Đài dùng cùng kiểu chìa, đầu pha lê màu vùng (Heather, B-K-251228-290).
