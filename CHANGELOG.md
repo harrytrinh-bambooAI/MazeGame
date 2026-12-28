@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.9.0] · 2026-12-29
 - Kiểm thử chuỗi Lời Nhắn: các ca "cờ tắt" dùng dữ liệu tắt riêng vì bản 0.9.0 bật chuỗi (chỉ sửa test, game không đổi)
 - Ba bộ map riêng có hình và chọn được ở tab 🎨 Căn cứ sau khi hạ boss: 🤖 Robot cho Rừng (xác robot thép giữa rêu, ngày và đêm), 💎 Pha Lê cho Mỏ (cụm cột pha lê tím/cyan), 🏕️ Nhà Cây cho Làng (bục thép lan can, ván gỗ); cửa / chìa / bẫy giữ nguyên hình cũ (Heather, B-K-251229-305).
 - Sửa: chơi ở bộ map Neon thì chìa / cửa / rương / cổng ra không còn hiện hình cũ, luôn lấy hình mới nhất của bản đồ gốc (Heather, BUG-090-R1-01).
