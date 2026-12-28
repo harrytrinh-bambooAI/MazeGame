@@ -11,6 +11,8 @@ import { petStage } from '@/domain/album';
 import { lockedSkillHint, skillsFor } from '@/domain/character/skills';
 import { talentLaneOf } from '@/domain/character/talents';
 import { engineOptionsFor } from '@/sim/engines/lanes';
+import type { ClassId } from '@/content';
+import { EngineFxView, engineStyleOf } from '../view/engineFxView';
 import { CLASS_KIT_LIVE, kitCombat, kitSkillsFor, kitWeaponOf } from '@/domain/character/classKit';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { characterGear, characterStats, equipmentBonuses, SET_TIER_LIVE } from '@/domain/items/equipment';
@@ -153,6 +155,8 @@ export class MazeScene extends Phaser.Scene {
   private finished = false;
   /** B-317: số đòn cỗ máy (enemyHit eng:true) của chính bé này trong ván → ⭐ qua lệnh talent.mastery khi rời ván. */
   private engHits = 0;
+  /** US-091-13/15: vẽ cỗ máy (trần 60 hạt, số gộp ×N). */
+  engineFx!: EngineFxView;
   private runId = '';
   private unsubs: (() => void)[] = [];
   /** Nhật ký phiên (null khi tắt) — chỉ đọc world, không ảnh hưởng mô phỏng. */
@@ -298,6 +302,7 @@ export class MazeScene extends Phaser.Scene {
     for (const e of this.world.enemies) this.enemyViews.set(e.uid, new EnemyView(this, e));
     const shooter = this.world.enemies.find((e) => e.def.attack.projectileSpeed)?.def.atlas ?? null;
     this.fx = new FxView(this, shooter, () => !!app.store.get().settings.reduceMotion);
+    this.engineFx = new EngineFxView(this, this.fx, () => !!app.store.get().settings.reduceMotion);
     this.fog = new FogView(this, this.world);
     this.bossView = null;
     this.bossProps = null;
@@ -549,6 +554,7 @@ export class MazeScene extends Phaser.Scene {
     const host = this.hostLink;
     const client = this.clientLink;
     if (this.finished) return;
+    this.engineFx.update(this.world.time);
     // Chơi một mình: tạm dừng/bản đồ lớn dừng sim như xưa. Chơi chung: sim host KHÔNG dừng được cho cả đội (chỉ bé đó đứng yên).
     if (!this.party && (this.paused || this.mapPaused)) return;
     this.playMs += real;
@@ -815,7 +821,17 @@ export class MazeScene extends Phaser.Scene {
     const seat = 'seat' in ev && typeof ev.seat === 'number' ? ev.seat : undefined;
     const mine = seat === undefined || seat === this.mySeat;
     const actor = this.world.heroes[seat ?? this.mySeat] ?? this.world.hero;
-    this.feel.onEvent(ev, mine, actor);
+    // Cỗ máy (US-091-13/15): đòn của mình gộp số ×N + hạt có trần; sự kiện `eng` của bạn vẽ lại từ n/p. Không qua CombatFeel (không rung / khựng).
+    if (ev.type === 'enemyHit' && ev.eng) {
+      const ch = app.character;
+      const st = mine && ch ? engineStyleOf(app.content, ch.classId, ch.flags) : null;
+      if (st) this.engineFx.hit(ev, st, now);
+    } else if (ev.type === 'eng') {
+      const prof = this.party?.info.profiles[ev.s];
+      const ch = app.character;
+      const st = ev.s === this.mySeat && ch ? engineStyleOf(app.content, ch.classId, ch.flags) : prof ? engineStyleOf(app.content, prof.cls as ClassId) : null;
+      if (st) this.engineFx.remote(ev, st);
+    } else this.feel.onEvent(ev, mine, actor);
     // Tiếng đánh / trúng / nhặt / cảnh báo theo sự kiện (US-AUD-03, hàm thuần `eventSfx`).
     // Vật nhiệm vụ chung đội (PD-475): mọi máy báo HUD vẽ chip "ai nhặt" (HUD tự lọc n=1 / sự kiện không phải nhặt).
     if (ev.type === 'keyTaken' || ev.type === 'questProgress') this.events.emit('teamPickupEv', ev);
