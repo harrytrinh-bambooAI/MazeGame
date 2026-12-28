@@ -209,6 +209,23 @@ test.describe('Bộ riêng của vùng (B-305)', () => {
     expect(await skinFlags(page)).toEqual(['mapskin:forest:robot']);
   });
 
+  test('BUG-090-R1-01 / AC-090-6-2: ở bộ Neon và Robot, khung tín hiệu (chìa, cửa, rương, cổng, bẫy…) lấy từ atlas Gốc; khung nền từ atlas bộ', async ({ page }) => {
+    const id = await boot(page, { skins: BOSSES });
+    const SIGNAL = ['key', 'door_locked', 'door_open', 'chest_closed', 'chest_open', 'exit_closed', 'exit_open', 'safe_pad', 'spike_0', 'switch_off', 'light_pillar_off'];
+    for (const skin of ['neon', 'robot']) {
+      await choose(page, id, 'forest', skin);
+      await enter(page, id, `gen:forest:b305sig-${skin}`);
+      expect(await tileset(page)).toBe(`tiles_${skin}_forest`);
+      const src = await page.evaluate((fr) => {
+        const lv = window.__mca!.maze()!.levelView as unknown as { fs(f: string): { key: string } | null };
+        return Object.fromEntries(fr.map((f) => [f, lv.fs(f)?.key ?? null]));
+      }, [...SIGNAL, 'floor_0', 'wall_top_5']);
+      for (const f of SIGNAL) expect(src[f], `${skin} ${f}`).toBe('tiles_forest');
+      expect(src['floor_0']).toBe(`tiles_${skin}_forest`);
+      expect(src['wall_top_5']).toBe(`tiles_${skin}_forest`);
+    }
+  });
+
   test('TC-090-3-7: thẻ 🔒 khi chưa hạ boss — bấm không đổi, aria-label "chưa mở", không ghi cờ', async ({ page }) => {
     const id = await boot(page);
     await openSkins(page, id);

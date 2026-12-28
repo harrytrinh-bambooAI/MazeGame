@@ -1,13 +1,11 @@
 // Bộ trang trí map "Mê Cung Neon" (K13, MAP-SKIN-OPTIONS v1.00 · B-K-251229-297) → art/tiles/tiles_neon_<vùng>/*.svg
 // + art/spec/tiles_neon_<vùng>.json (bundle riêng neon_<vùng>, CHƯA nối vào game — dev nối sau cờ MAP_SKIN_LIVE).
 // Chỉ vẽ lại khung "nền cảnh" (R1): floor_0..3, floor_path, wall_top_0..15, wall_face_0..2, deco_0..5.
-// Mọi khung khác (cửa, chìa, rương, cổng, bẫy, công tắc, ô an toàn, máy móc vùng…) CHÉP NGUYÊN từ tiles_<vùng> (R2),
-// nên tên khung + kích thước 64×64 trùng 100% bộ gốc → code chỉ cần đổi tên atlas. Kiểm: node tools/check-neon-frames.mjs
+// Khung tín hiệu (cửa, chìa, rương, cổng, bẫy, công tắc, ô an toàn, máy móc vùng…) KHÔNG có trong atlas bộ (BUG-090-R1-01,
+// AC-090-6-2, B-305): LevelView thiếu khung thì lấy khung Gốc cùng tên → tín hiệu luôn là hình mới nhất. Kiểm: node tools/check-neon-frames.mjs
 // Phong cách: sàn lưới tối, khối tường xám chàm sáng hơn (tương phản ≥ 3:1 với sàn, R3), viền neon màu nhấn riêng từng vùng,
 // ống dẫn cyan nối các khối tường; viền mực #14122B; không mặt cười, không hồng phấn (R4); không hiệu ứng động (R5).
 // Chạy: node art/src/neon.mjs   (rồi npm run assets)
-import { copyFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { Svg, C, poly, path, line, circle, rect, ngon, writeArt, cleanDir, ART_ROOT } from './lib.mjs';
 
 const T = 64;
@@ -44,7 +42,6 @@ if (process.argv[1] && process.argv[1].endsWith('neon.mjs')) {
 function build(region, N) {
   const ATLAS = `tiles_neon_${region}`;
   const OUT = `tiles/${ATLAS}`;
-  const SRC = join(ART_ROOT, 'tiles', `tiles_${region}`);
   const files = {};
   const put = (name, svg) => (files[name] = String(svg));
   for (let v = 0; v < 4; v++) put(`floor_${v}`, floor(region, N, v));
@@ -55,14 +52,8 @@ function build(region, N) {
 
   cleanDir(OUT);
   for (const [name, svg] of Object.entries(files)) writeArt(`${OUT}/${name}.svg`, svg);
-  let copied = 0;
-  for (const f of readdirSync(SRC)) {
-    if (!f.endsWith('.svg') || files[f.slice(0, -4)]) continue;
-    copyFileSync(join(SRC, f), join(ART_ROOT, OUT, f));
-    copied++;
-  }
   writeArt(`spec/${ATLAS}.json`, JSON.stringify({ atlas: ATLAS, bundle: `neon_${region}` }, null, 2) + '\n');
-  console.log(`${ATLAS}: ${Object.keys(files).length} khung vẽ mới + ${copied} khung chép nguyên`);
+  console.log(`${ATLAS}: ${Object.keys(files).length} khung nền (khung tín hiệu lấy từ bộ Gốc khi vẽ)`);
 }
 
 // ---------------------------------------------------------------- Sàn

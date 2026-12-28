@@ -3,13 +3,11 @@
 //   💎 Pha Lê  (K5 "Hang Pha Lê Sáng", Mỏ)   → art/tiles/tiles_crystal_crystal_mine
 //   🏕️ Nhà Cây (K1 "Căn Cứ Cây", Làng)        → art/tiles/tiles_treebase_village
 // R1: chỉ vẽ lại khung nền SKIN_FRAMES (floor_0..3, floor_path, wall_top_0..15, wall_face_0..2, deco_0..5).
-// R2: mọi khung khác (cửa, chìa, rương, cổng, bẫy, công tắc, ô an toàn, vật nhặt, tháp làng…) CHÉP NGUYÊN từ tiles_<vùng>
-//     → cùng tên khung, cùng cỡ 64×64; code chỉ đổi tên atlas (mapSkins.json). Kiểm: node tools/check-neon-frames.mjs
+// R2: khung tín hiệu (cửa, chìa, rương, cổng, bẫy, công tắc, ô an toàn, vật nhặt, tháp làng…) KHÔNG có trong atlas bộ
+//     (BUG-090-R1-01, AC-090-6-2): LevelView lấy khung Gốc cùng tên → luôn là hình mới nhất. Kiểm: node tools/check-neon-frames.mjs
 // R3: sàn tối, mặt trên tường sáng hơn rõ (≥ 3:1, cả ngày lẫn đêm vì lớp đêm tối đều cả hai). R4: viền mực #14122B,
 //     máy móc / thép, không hồng phấn, không mặt cười (đầu robot chỉ có khe kính mờ). R5: không hiệu ứng động.
 // Chạy: node art/src/region_skins.mjs   (rồi npm run assets)
-import { copyFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { Svg, C, poly, path, line, circle, rect, ellipse, ngon, writeArt, cleanDir, ART_ROOT } from './lib.mjs';
 import { SKIN_FRAMES } from './neon.mjs';
 
@@ -19,7 +17,6 @@ const R = 7; // bề dày gờ ở cạnh hở của tường
 function build(skin, region, D) {
   const ATLAS = `tiles_${skin}_${region}`;
   const OUT = `tiles/${ATLAS}`;
-  const SRC = join(ART_ROOT, 'tiles', `tiles_${region}`);
   const files = {};
   const put = (name, svg) => (files[name] = String(svg));
   for (let v = 0; v < 4; v++) put(`floor_${v}`, D.floor(v));
@@ -32,14 +29,8 @@ function build(skin, region, D) {
 
   cleanDir(OUT);
   for (const [name, svg] of Object.entries(files)) writeArt(`${OUT}/${name}.svg`, svg);
-  let copied = 0;
-  for (const f of readdirSync(SRC)) {
-    if (!f.endsWith('.svg') || files[f.slice(0, -4)]) continue;
-    copyFileSync(join(SRC, f), join(ART_ROOT, OUT, f));
-    copied++;
-  }
   writeArt(`spec/${ATLAS}.json`, JSON.stringify({ atlas: ATLAS, bundle: `${skin}_${region}` }, null, 2) + '\n');
-  console.log(`${ATLAS}: ${Object.keys(files).length} khung vẽ mới + ${copied} khung chép nguyên`);
+  console.log(`${ATLAS}: ${Object.keys(files).length} khung nền (khung tín hiệu lấy từ bộ Gốc khi vẽ)`);
 }
 
 // ---------------------------------------------------------------- Dùng chung
