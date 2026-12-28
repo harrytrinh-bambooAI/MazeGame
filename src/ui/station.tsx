@@ -104,7 +104,7 @@ export function StationScreen({ app }: { app: App }) {
                       {q.title}
                     </b>
                     <small>
-                      {status === 'need_level' ? `Cần cấp ${q.minLevel}` : status === 'need_prereq' ? 'Xong nhiệm vụ trước' : <>{`+${q.exp.toLocaleString('vi-VN')} EXP · +${q.gold.toLocaleString('vi-VN')} `}<Icon atlas="icons_ui" frame="cur_gold" size={14} /></>}
+                      {status === 'need_level' ? `Cần cấp ${q.minLevel}` : status === 'need_prereq' ? 'Xong nhiệm vụ trước' : <>{`+${q.exp.toLocaleString('vi-VN')} EXP · +${q.gold.toLocaleString('vi-VN')} `}<Icon atlas="icons_ui" frame="cur_goldbag" size={14} /></>}
                     </small>
                   </span>
                   <span class="go">{status === 'available' ? '▶' : '🔒'}</span>

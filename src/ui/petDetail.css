@@ -1,7 +1,7 @@
 /* IN-36: chi tiết pet + hình xoay vòng. Gọn cho 667x375; tôn trọng giảm chuyển động. */
 .pet-detail {
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap; /* B-288 D07: cột hẹp thì khung thông số xuống dưới hình, không bẻ từng chữ */
   gap: 4px 8px;
   align-items: center;
   padding: 4px 6px;
@@ -10,6 +10,7 @@
   background: #ffffff0d;
 }
 .pet-turn {
+  flex: none;
   width: 76px;
   height: 76px;
   perspective: 240px;
@@ -29,12 +30,17 @@
   }
 }
 .pet-detail-info {
+  flex: 1 1 140px;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 2px 8px;
   align-items: center;
   font-size: 0.85em;
   line-height: 1.2;
+}
+.pet-detail-info > span {
+  white-space: nowrap;
 }
 .pet-detail-info .pet-stats-name {
   flex: 1 0 100%;
@@ -43,7 +49,7 @@
   color: var(--gold, #ffd23f);
 }
 .pet-detail-move {
-  grid-column: 1 / -1;
+  flex: 1 0 100%;
   font-size: 0.72em;
   line-height: 1.2;
 }

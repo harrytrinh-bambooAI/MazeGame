@@ -1045,7 +1045,7 @@ function ShopTab({ app }: { app: App }) {
             {refresh}
           </div>
         )}
-        <div class="item-list" data-testid="shop-offers">
+        <div class="item-list shop-grid" data-testid="shop-offers">
           {shop.offers.map((o) => (
             <ItemLine
               key={o.offerId}
@@ -1066,7 +1066,7 @@ function ShopTab({ app }: { app: App }) {
         </>}
         {(!land || sub === 'pins') && <>
         {!land && <h3>Kệ ghim ({shop.pins.length}/{app.content.shop.maxPins}) — giữ nguyên giá, không hết hạn</h3>}
-        <div class="item-list">
+        <div class="item-list shop-grid">
           {shop.pins.length === 0 && <p class="muted small">{land ? '📌 Chưa ghim món nào' : 'Ghim món muốn tích góp để không mất khi quầy đổi hàng.'}</p>}
           {shop.pins.map((o) => {
             const sp = savingProgress(c.gold, o.price);

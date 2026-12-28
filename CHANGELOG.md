@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Ô vàng ở màn Thắng và Trạm nhiệm vụ hiện lại icon túi vàng (trước là vòng trống); tên món ở Cửa hàng hiện đủ 2 dòng (cửa hàng luôn 2 cột); chi tiết pet không bẻ từng chữ ở khung hẹp; chữ so sánh chỉ số và bộ đồ trong chi tiết món tăng từ 10–11 lên 12 px (Will, B-K-251228-288).
 - Máy đã chơi bản cũ không còn kẹt hình cũ: Balo hết mất icon hàng loạt, chiêu hết hiện sai hiệu ứng (Sét Chuỗi hiện mũi tên lá). Hình atlas và giọng đọc giờ được lưu theo mã băm nội dung nên đổi hình là máy tự tải lại; hình cũ tự bị dọn khi bấm 🔄, save giữ nguyên (Brian, B-K-251228-281).
 - Màn mở đầu hiện lại đủ 3 anh hùng Hộ vệ, Xạ thủ, Pháp sư (trước đó chỉ còn Pháp sư vì ảnh nhân vật đã chia trang mà màn mở đầu nạp theo tên cũ; Will B-K-251228-282).
 - Thanh bộ đồ trên đầu khung nhân vật trong Balo gọn lại: mỗi bộ một chip (dấu bậc + x/12), bỏ dãy chấm mốc nên không còn tràn mép, không đè ô đồ; trên điện thoại 2 bộ xếp dọc lọt vào khoảng trống giữa hàng ô đầu; chạm vẫn mở chi tiết (Mason, B-K-251228-283).
