@@ -1,0 +1,137 @@
+// Khung cỗ máy (US-091-2): hàng đợi kích hoạt có trần, chọn mục tiêu tất định (khoảng cách, uid), KHÔNG rút `rng`.
+// Cờ tắt: `World.engines === null`, mọi móc ở world.ts là `if (this.engines)` → không vào nhánh, không cấp bộ nhớ.
+import { TILE } from '../grid';
+import type { Enemy } from '../enemy';
+import type { Hero } from '../hero';
+import type { World } from '../world';
+import type { Activation, EngineCtx, EngineHooks, EngineLane, EnginesOptions, LaneParams, PerStar } from './types';
+
+export type { Activation, EngineHooks, EngineLane, EnginesOptions, LaneParams, PerStar } from './types';
+
+/** Trần (PD-497 / Ben §8.1): ≤ 8 kích hoạt / tick / bé, ≤ 64 / giây / bé, chéo tối đa 4 tầng. */
+export const ENGINE_CAP = { perTick: 8, perSecond: 64, maxDepth: 4, cell: 4 * TILE } as const;
+const TICKS_PER_SECOND = 60;
+
+const registry = new Map<string, EngineHooks>();
+export function registerEngine(kind: string, hooks: EngineHooks) {
+  registry.set(kind, hooks);
+}
+
+/** Cộng ⭐ vào tham số đã tính (chỉ khoá đã có; `cap` rỗng giữ rỗng). */
+export function withStars(params: LaneParams, perStar: PerStar | undefined, stars: number): LaneParams {
+  const out: LaneParams = { ...params };
+  if (!perStar) return out;
+  for (const k of Object.keys(perStar) as (keyof LaneParams)[]) if (out[k] !== undefined) out[k] = out[k]! + (perStar[k] ?? 0) * stars;
+  return out;
+}
+
+export class Engines implements EngineCtx {
+  lanes: (EngineLane | null)[];
+  /** Hàng đợi theo chỗ (FIFO). */
+  readonly queues: Activation[][] = [];
+  /** Trạng thái theo quái chỉ khi dùng: lớp TÍCH theo chỗ. Xoá khi quái chết. */
+  readonly stacks = new Map<number, number[]>();
+  /** Số đã xử trong tick vừa rồi theo chỗ; tổng, số bỏ vì `depth`, số ô lưới đã quét. */
+  readonly tickProcessed: number[] = [];
+  readonly stats = { processed: 0, dropped: 0, cells: 0, bursts: 0 };
+  private secUsed: number[] = [];
+  private secId = -1;
+  private bucket = new Map<number, Enemy[]>();
+  private bucketTick = -1;
+
+  constructor(opts: EnginesOptions) {
+    this.lanes = opts.lanes ? [...opts.lanes] : [];
+  }
+
+  private laneOf(seat: number): EngineLane | null {
+    return this.lanes[seat] ?? null;
+  }
+
+  /** Xếp hàng; `from` = kích hoạt sinh ra nó (khác động cơ → depth + 1). Trả false nếu bị bỏ vì quá `maxDepth`. */
+  enqueue(act: Activation, from?: Activation): boolean {
+    if (from) act.depth = from.depth + (from.kind === act.kind ? 0 : 1);
+    if (act.depth > ENGINE_CAP.maxDepth) {
+      this.stats.dropped++;
+      return false;
+    }
+    (this.queues[act.seat] ??= []).push(act);
+    return true;
+  }
+
+  /** Quái còn sống, bắt được, trong `rangePx` quanh (x,y); thứ tự (khoảng cách, uid) tăng dần. Tìm bằng lưới ô, không quét mọi quái. */
+  query(w: World, x: number, y: number, rangePx: number): Enemy[] {
+    if (this.bucketTick !== w.tick) {
+      this.bucket.clear();
+      for (const e of w.enemies) {
+        if (!e.alive || !e.targetable) continue;
+        const k = this.key(Math.floor(e.pos.x / ENGINE_CAP.cell), Math.floor(e.pos.y / ENGINE_CAP.cell));
+        const arr = this.bucket.get(k);
+        if (arr) arr.push(e);
+        else this.bucket.set(k, [e]);
+      }
+      this.bucketTick = w.tick;
+    }
+    const c = ENGINE_CAP.cell;
+    const out: { e: Enemy; d: number }[] = [];
+    for (let cx = Math.floor((x - rangePx) / c); cx <= Math.floor((x + rangePx) / c); cx++) {
+      for (let cy = Math.floor((y - rangePx) / c); cy <= Math.floor((y + rangePx) / c); cy++) {
+        this.stats.cells++;
+        const arr = this.bucket.get(this.key(cx, cy));
+        if (!arr) continue;
+        for (const e of arr) {
+          const d = Math.hypot(e.pos.x - x, e.pos.y - y);
+          if (d <= rangePx) out.push({ e, d });
+        }
+      }
+    }
+    out.sort((a, b) => a.d - b.d || a.e.uid - b.e.uid);
+    return out.map((o) => o.e);
+  }
+
+  private key(cx: number, cy: number) {
+    return (cx + 32768) * 65536 + (cy + 32768);
+  }
+
+  /** Sát thương cỗ máy: không rút `rng`, không chí mạng, không kích móc `onHit` (tránh đệ quy). */
+  damage(w: World, e: Enemy, dmg: number, seat: number, from: { x: number; y: number }) {
+    w.hitEnemy(e, Math.max(1, Math.round(dmg)), from, 0, 0, { seat, engine: true });
+  }
+
+  onHit(w: World, e: Enemy, seat: number, dmg: number, killed: boolean) {
+    const lane = this.laneOf(seat);
+    if (lane) registry.get(lane.kind)?.onHit?.(this, w, e, seat, dmg, killed, lane);
+  }
+
+  onKill(w: World, e: Enemy) {
+    for (const h of registry.values()) h.onKill?.(this, w, e);
+  }
+
+  onCast(w: World, h: Hero, key: string) {
+    const lane = this.laneOf(h.seat);
+    if (lane) registry.get(lane.kind)?.onCast?.(this, w, h, key, lane);
+  }
+
+  /** Cuối bước tick: onTick từng động cơ, rồi xử hàng đợi (≤ 8 / tick / bé, ≤ 64 / giây / bé; dư dời sang tick sau). */
+  tick(w: World) {
+    for (const h of registry.values()) h.onTick?.(this, w);
+    const sec = Math.floor(w.tick / TICKS_PER_SECOND);
+    if (sec !== this.secId) {
+      this.secId = sec;
+      this.secUsed = [];
+    }
+    for (let seat = 0; seat < this.queues.length; seat++) {
+      const q = this.queues[seat];
+      let n = 0;
+      let used = this.secUsed[seat] ?? 0;
+      while (q && q.length && n < ENGINE_CAP.perTick && used < ENGINE_CAP.perSecond) {
+        const act = q.shift()!;
+        registry.get(act.kind)?.run?.(this, w, act, this.laneOf(seat));
+        n++;
+        used++;
+      }
+      this.secUsed[seat] = used;
+      this.tickProcessed[seat] = n;
+      this.stats.processed += n;
+    }
+  }
+}

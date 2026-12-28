@@ -37,7 +37,7 @@ export type TelegraphShape =
 export type SimEvent =
   | { type: 'heroAttack'; facing: Vec; seat?: number }
   | { type: 'heroStep'; seat?: number }
-  | { type: 'enemyHit'; uid: number; damage: number; x: number; y: number; killed: boolean; seat?: number; crit?: boolean }
+  | { type: 'enemyHit'; uid: number; damage: number; x: number; y: number; killed: boolean; seat?: number; crit?: boolean; /** đòn của cỗ máy (US-091) */ eng?: true }
   | { type: 'blocked'; uid: number; x: number; y: number }
   /** `seat` = bé hạ gục; `credit` = các chỗ được ghi công/nhận EXP (còn sống, trong 14 ô, luôn gồm bé hạ gục) — mỗi máy chỉ nhận phần của mình. */
   | { type: 'enemyDefeated'; uid: number; enemyId: string; spawnId: string; level: number; x: number; y: number; elite: boolean; seat?: number; credit?: number[]; /** Quái hồi (`:r<k>`): chỉ nhận tỉ lệ này của EXP/vàng, không rơi đồ, không tính nhiệm vụ. */ rewardPct?: number; noLoot?: boolean }

@@ -21,6 +21,10 @@ import { isComplete, newQuestState, questLogic, type QuestEventHook, type QuestS
 import { Hero } from './hero';
 import type { LevelDef, Spawn } from './level';
 import { CREDIT_RADIUS, MAX_PARTY, NO_LOS_PENALTY, REVIVE_RANGE, partyScaleRow, type PartyScaleRow } from './party';
+import { Engines } from './engines';
+import './engines/spread';
+import './engines/stack';
+import type { EnginesOptions } from './engines/types';
 import { NO_INPUT, type HeroInput, type SimEvent, type TelegraphShape } from './types';
 import { compactEvents, NetEncoder, type NetBase, type NetSnap } from './netSnapshot';
 import { clockAt, DAY_NIGHT, FOG_MIN_SIGHT, NIGHT_LIGHT_BOOST, Vision, type ClockState, type DayNightConfig } from './vision';
@@ -110,6 +114,8 @@ export interface HitMods {
   ignoreShield?: boolean;
   /** Đòn không chí mạng (pet): không roll RNG chí mạng. */
   noCrit?: boolean;
+  /** Đòn của cỗ máy (US-091-2): không rút `rng` (không dao động ±10 %, không chí mạng), không kích móc cỗ máy (tránh đệ quy). */
+  engine?: boolean;
 }
 
 /** Tường kỹ năng tạm (Khiên Neo, Tường Băng): đoạn thẳng a→b. Không đổi ô lưới → không bao giờ nhốt người chơi. */
@@ -193,6 +199,8 @@ export interface WorldOptions {
   creepLive?: boolean;
   /** B-K-251227-200-1: chiêu bị đòn ngắt trước khi thả thì hoàn mana + hồi chiêu. Mặc định TẮT → golden không đổi. */
   castRefund?: boolean;
+  /** Cỗ máy 0.9.1 (US-091-1): khung hàng đợi + động cơ LAN/TÍCH. Mặc định `undefined` → `world.engines = null`, mọi móc là nhánh chết → golden không đổi một bit. */
+  engines?: EnginesOptions;
 }
 
 /** Quái tự hồi: ngưỡng còn sống (≤ 20 % số ban đầu), nhịp (ms), cách mọi bé (ô), trần mỗi lượt, tỉ lệ thưởng. Nhịp và trần tổng theo `partyScale` (foeRespawnRateMul/TotalMax). */
@@ -238,6 +246,8 @@ export class World {
    */
   readonly targetPool: Hero[] = [];
   readonly enemies: Enemy[] = [];
+  /** Cỗ máy (cờ `WorldOptions.engines`); `null` khi tắt. */
+  readonly engines: Engines | null;
   readonly projectiles: Projectile[] = [];
   readonly heroShots: HeroShot[] = [];
   readonly chests: Chest[] = [];
@@ -310,6 +320,7 @@ export class World {
     this.foeRespawn = !!opts.foeRespawn;
     this.classKit = !!opts.classKit;
     this.castRefund = !!opts.castRefund;
+    this.engines = opts.engines ? new Engines(opts.engines) : null;
     const creepCfg = opts.creepLive ? content.combat.creepLiveScale : null;
     const heroSpawn = level.spawns.find((s) => s.kind === 'hero')!;
     const seats: readonly PartySeat[] = opts.party?.length
@@ -809,6 +820,7 @@ export class World {
     this.updateWaves();
     this.updateFoeRespawn();
     this.updateStrikes();
+    if (this.engines) this.engines.tick(this);
     this.updateVision();
   }
 
@@ -948,6 +960,7 @@ export class World {
     h.cooldownUntil[key] = now + h.skillCooldown(skill);
     if (input.mx || input.my) h.setFacing(input.mx, input.my);
     h.castSkill = skill;
+    if (this.engines) this.engines.onCast(this, h, key);
     h.castAt = now;
     h.castDone = false;
     h.setState('cast', now);
@@ -1610,19 +1623,21 @@ export class World {
       this.emit({ type: 'enemyFx', uid: e.uid, fx: 'ward_break', x: e.pos.x, y: e.pos.y });
       return;
     }
-    const variance = 0.9 + this.rng.next() * 0.2;
-    const cm = mods?.noCrit ? 1 : this.critMulFor(mods?.seat ?? 0);
+    const variance = mods?.engine ? 1 : 0.9 + this.rng.next() * 0.2;
+    const cm = mods?.noCrit || mods?.engine ? 1 : this.critMulFor(mods?.seat ?? 0);
     const dmg = mitigate(Math.round(atk * variance * cm), e.defense);
     e.hp = Math.max(0, e.hp - dmg);
     e.aggro = true;
     const killed = e.hp <= 0;
     const seat = mods?.seat ?? 0;
     this.heroes[seat]!.lastCombatAt = now;
-    this.emit({ type: 'enemyHit', uid: e.uid, damage: dmg, x: e.pos.x, y: e.pos.y, killed, seat, ...(cm > 1 ? { crit: true } : {}) });
+    this.emit({ type: 'enemyHit', uid: e.uid, damage: dmg, x: e.pos.x, y: e.pos.y, killed, seat, ...(cm > 1 ? { crit: true } : {}), ...(mods?.engine ? { eng: true } : {}) });
+    if (this.engines && !mods?.engine) this.engines.onHit(this, e, seat, dmg, killed);
     if (dmg > 0 && mods?.healPct) this.skillHeal(mods.healPct, this.heroes[seat]);
     if (killed) {
       e.setState('dead', now);
       e.linkUid = -1;
+      if (this.engines) this.engines.onKill(this, e);
       this.clearDangers(e); // không để vùng cam "ma" của quái đã hạ (bot cũng thôi né)
       // Trụ Cộng Hưởng bị hạ → mọi khiên pha lê nó phủ vỡ theo.
       for (const o of this.enemies) {
