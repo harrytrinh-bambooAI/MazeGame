@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bản thiết kế 0.9.1 (chưa vào game): tab Trấn Phái ⭐ trong Balo → Sách với cây 5 tầng, ô điểm không làm bé thấy "còn 2 điểm" vô dụng, tẩy điểm miễn phí ở Làng, đồng hồ cỗ máy cạnh chân dung, thẻ nhiệm vụ Thử Luyện và 18 icon cho 3 Lối Khiên Dày Lên, Sét Nhảy, Dấu Chồng (Dom, B-K-251229-311).
 
 ## [0.9.0] · 2026-12-29
 - Kiểm thử chuỗi Lời Nhắn: các ca "cờ tắt" dùng dữ liệu tắt riêng vì bản 0.9.0 bật chuỗi (chỉ sửa test, game không đổi)
