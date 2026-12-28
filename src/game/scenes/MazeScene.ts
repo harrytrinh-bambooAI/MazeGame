@@ -930,6 +930,10 @@ export class MazeScene extends Phaser.Scene {
         // IN-58 (DQ-WV-02): sự kiện không phân biệt đánh thường / chiêu → hình trúng kiếm / búa hiện theo vũ khí đang cầm của bé trúng, cả khi trúng chiêu.
         if (actor.weapon === 'sword' || actor.weapon === 'hammer') fx.skillClip(`${actor.weapon}_hit`, ev.x, ev.y - 20);
         break;
+      case 'eng':
+        // B-K-251229-320: máy khách nhận đòn cỗ máy đã gộp (host bỏ enemyHit eng khỏi snap) → vẫn đếm ⭐ của chính bé.
+        if (ev.s === this.mySeat) this.engHits += ev.n;
+        break;
       case 'blocked':
         if (this.world.boss?.armorOn && ev.uid === -1) fx.number(ev.x, ev.y - 40, '🛡', '#FFD23F', true);
         else fx.number(ev.x, ev.y, 'KENG!', '#FF7A1A');

@@ -141,6 +141,25 @@ describe('US-091-15 · host tính cho mọi ghế, khách phản chiếu', () =>
     }
   });
 
+  it('B-320: tổng `n` khách nhận cho ghế của mình = số đòn cỗ máy host ghi cho ghế đó (⭐ khách không mất khi gộp)', async () => {
+    const r = await rig([true, true, true]);
+    const drain = vi.spyOn(r.hostWorld, 'drainEvents');
+    crowd(r.hostWorld);
+    for (let t = 0; t < 200; t++) {
+      if (t % 20 === 5) for (let s = 0; s < 3; s++) r.hostWorld.hitEnemy(r.hostWorld.enemies[(t + s) % 12]!, 100, { x: 600, y: 400 }, 0, 0, { seat: s });
+      await r.tick();
+    }
+    for (let t = 0; t < 120; t++) await r.tick(); // xả hết ảnh còn đệm ở khách
+    const hostHits = [0, 0, 0];
+    for (const res of drain.mock.results) for (const e of res.value as SimEvent[]) if (e.type === 'enemyHit' && e.eng) hostHits[e.seat ?? 0]!++;
+    for (const [ci, seat] of [[0, 1], [1, 2]] as const) {
+      let n = 0;
+      for (const e of r.events[ci]!) if (e.type === 'eng' && e.s === seat) n += e.n;
+      expect(hostHits[seat]).toBeGreaterThan(0);
+      expect(n).toBe(hostHits[seat]);
+    }
+  });
+
   it('AC-4: một máy thiếu cờ `eng` (v6) → cỗ máy tắt cho cả ván, không treo, không có sự kiện `eng`', async () => {
     const r = await rig([true, true, false]);
     expect(r.engines).toBeNull();
