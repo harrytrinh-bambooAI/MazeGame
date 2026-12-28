@@ -10,6 +10,7 @@ import { LocalGameService } from './LocalGameService';
 
 const base = getContent();
 const live: Content = { ...base, questChains: { ...base.questChains, live: true } };
+const offContent: Content = { ...base, questChains: { ...base.questChains, live: false } };
 
 async function setup(content: Content, flags: string[] = []) {
   const svc = new LocalGameService(new MemoryStorage(), content, { allowDev: true });
@@ -69,7 +70,7 @@ describe('lệnh thưởng chuỗi', () => {
   it('chuỗi đóng hoặc cờ tắt: từ chối, không ghi cờ', async () => {
     const closed = await setup(live);
     expect((await closed.svc.dispatch(claim(closed.charId, { kind: 'chain', key: chainFlag('L1', 1), chainId: 'L1', step: 1 }))).ok).toBe(false);
-    const off = await setup(base, ['story:MQ01-01']);
+    const off = await setup(offContent, ['story:MQ01-01']);
     expect((await off.svc.dispatch(claim(off.charId, { kind: 'chain', key: chainFlag('L1', 1), chainId: 'L1', step: 1 }))).ok).toBe(false);
     expect(off.svc.view(off.charId)!.character.flags[chainFlag('L1', 1)]).toBeUndefined();
   });

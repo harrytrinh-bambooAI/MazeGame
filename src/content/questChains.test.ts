@@ -55,7 +55,7 @@ describe('questChains.json', () => {
     expect(text).not.toMatch(/"(say|text|line|dialog|dialogue|speech)"/);
   });
 
-  it('cờ chuỗi tắt mặc định (nằm sau cờ MAP_SKIN_LIVE)', () => {
-    expect(content.questChains.live).toBe(false);
+  it('cờ chuỗi bật ở bản phát hành 0.9.0 (PD-488, DECISIONS B301-DONE)', () => {
+    expect(content.questChains.live).toBe(true);
   });
 });

@@ -4,6 +4,7 @@ import { activeChain, chainFlag, chainOpen, nextStep, stepPlayRegion } from './c
 
 const base = getContent();
 const live: Content = { ...base, questChains: { ...base.questChains, live: true } };
+const off: Content = { ...base, questChains: { ...base.questChains, live: false } };
 const actor = (o: { flags?: Record<string, true>; unlockedRegions?: string[] } = {}) => ({ level: 1, flags: o.flags ?? {}, unlockedRegions: o.unlockedRegions ?? ['village', 'forest'] });
 const chain = (id: string) => live.questChains.chains.find((c) => c.id === id)!;
 
@@ -32,8 +33,8 @@ describe('mở chuỗi', () => {
   });
   it('FC-090-8-7 · cờ tắt: không chuỗi nào mở / được chọn', () => {
     const all = actor({ flags: { 'story:MQ01-01': true }, unlockedRegions: base.regions.map((r) => r.id) });
-    for (const c of base.questChains.chains) expect(chainOpen(base, all, c)).toBe(false);
-    expect(activeChain(base, all, 'forest')).toBeNull();
+    for (const c of off.questChains.chains) expect(chainOpen(off, all, c)).toBe(false);
+    expect(activeChain(off, all, 'forest')).toBeNull();
   });
   it('AC-090-8-2 · bước kế chỉ mở khi bước trước xong; AC-090-8-6 · save cũ không lỗi', () => {
     const f = (...s: number[]) => actor({ flags: Object.fromEntries([['story:MQ01-01', true], ...s.map((n) => [chainFlag('L1', n), true])]) });
