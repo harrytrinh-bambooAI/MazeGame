@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2026-12-28
+Phiên bản: v1.04 · 2026-12-28
 
 # Gameplay kế tiếp (0.9.x → 1.0) · phương án kỹ thuật
 
@@ -9,7 +9,7 @@ Yêu cầu (Harry 28/12, nguyên văn): "suggest updating game play giúp trẻ 
 Nguồn (đọc 28/12/2026, commit 53a6c5a6): `src/content/schemas.ts`, `src/content/data/{classes,classKit,quests,story,regions,progression}.json`, `src/domain/character/{character,classKit,skills,skillBooks,power}.ts`, `src/domain/records.ts`, `src/storage/{saveBundle,characterBundle}.ts`, `src/sim/{world,hero,quests}.ts`, `src/sim/maze/{generate,params}.ts`, `src/sim/golden/scenarios.ts`, `src/net/protocol.ts`, `src/domain/story/partyStory.ts`, `src/game/scenes/MazeScene.ts`, `src/game/view/{LevelView,ActorView}.ts`, `src/ui/screens.tsx`, `Design/03-ban-do/*`, `Design/StyleExplore/*`, `Design/_kit/{DECISIONS,STYLE}.md`, `Docs/design/CLASS-SKILL-PROPOSAL.md` (mẫu "cờ tắt mặc định" §5), `Docs/platform/PARTY-MAP-PLAN.md`.
 
 Tóm tắt:
-- **Lõi ≈ 84–111 agent-ngày** (v1.03: + Dược Sĩ 12–15 [NEW-CLASS-02], + bộ đồ/vũ khí theo hệ 5–7 [ELEM-GEAR-01], + tổ đội 6 bé 13–18 [PARTY-6-01]; v1.02: (c) Sát Thủ + Gọi Thú 22–28; v1.01: cây trấn phái 11–15). Ý G1–G8 + ý PO thêm ≈ 33–45 (mục 7.3), làm sau lõi. Chưa tính vẽ. Mục nặng nhất: (c) 22–28; tổ đội 6 bé 13–18.
+- **Tổng ≈ 133–175 agent-ngày** (v1.04: lõi 84–111 + Lối Chơi Bùng Nổ / 7 động cơ / 30 Lối / 9 vũ khí / 38 chiêu ≈ 49–64, mục 8). Lộ trình chung với PO ở **mục 8.4** (thay §4). Lịch sử số: v1.03 lõi 84–111 (Dược Sĩ, bộ đồ hệ, tổ đội 6); v1.02 (c) 22–28; v1.01 cây trấn phái 11–15. G1–G8 + ý PO thêm ≈ 33–45 tính riêng. Chưa tính vẽ.
 - **Không mục nào cần tạo lại golden.** Mọi luật mới trong `src/sim` đi sau cờ `WorldOptions` mặc định tắt (mẫu `classKit`, `foeRespawn`, `castRefund`); golden dựng World bằng `baseStats`/`referenceHeroStats` của 3 nghề cũ (`scenarios.ts:132`) nên chỉ cần **không sửa số của 3 nghề cũ** trong `classes.json`/`classKit.json`.
 - Dữ liệu người chơi mới lưu bằng **cờ trong `flags`** (mẫu `kitslot:`, `skilltier:`, `variant:`) để app bản cũ và đồng bộ đám mây không làm rơi dữ liệu; riêng nghề mới phải chặn app cũ (xem §2.3 R1).
 - Chơi chung với máy bản cũ: thêm **giao thức v7 + cờ trong `hello.f`**; máy thiếu cờ vẫn vào phòng được nhưng tính năng mới tắt cho cả ván (host quyết định).
@@ -256,6 +256,7 @@ TalentNode   { id, kind: 'major' | 'minor', name, icon,
 | Save cũ / app cũ | Dữ liệu mới trong `flags`; nghề mới ghi `saveVersion 3` theo nhân vật | test `storage/*` round-trip: v2 → app mới → v2 đọc lại không mất cờ |
 
 ## 4. Chia đợt đề xuất (0.9.x → 1.0)
+> v1.04: bảng này đã được thay bằng **lộ trình chung 8.4** (thống nhất với PO v0.04). Giữ bảng dưới để đối chiếu.
 
 | Đợt | Nội dung | Cờ | Giao thức | Golden | Agent-ngày |
 |---|---|---|---|---|---|
@@ -286,6 +287,8 @@ Vì sao thứ tự này: đợt đầu chỉ đụng lớp vẽ/domain (rủi ro
 | (e) Cây trấn phái (v1.01) | L | 11–15 | Không | Phình chỉ số; trẻ khó hiểu cây 16 nút; chiêu ghép cần cờ `tal` |
 | Cân bằng + phát hành 1.0 | S | 3–4 | Không | e2e chập chờn khi máy tải |
 | **Tổng lõi** | | **≈ 84–111** | **0 mục** | |
+| Mục 0 + 0B của PO (v1.04: 7 động cơ, 30 Lối, 9 vũ khí, 38 chiêu) | XL | ≈ 49–64 | Không (`WorldOptions.engines` tắt, không rút `rng`) | Hiệu năng 6 bé × nổ dây chuyền; cân bằng 30 Lối |
+| **Tổng (v1.04)** | | **≈ 133–175** | **0 mục** | |
 | Ý PO thêm + G1–G8 (mục 7.3) | | ≈ 33–45 | 0 mục (điều kiện: Phòng Thử Chiêu không đặt trong level `village`) | |
 
 3 rủi ro lớn nhất: (1) cân bằng 5 nghề × hệ × cây 8 điểm × đội 1–3 — cần bot đo trước khi bật; (2) vẽ (4 atlas nghề mới + đầu nhân vật + bộ skin) là đường găng, code xong trước vẽ sẽ phải chờ; (3) tương thích bản cũ: app cũ dưới SW nhiều ngày — enum đóng (`ClassId`, `SeatBase.weapon`) và `InfoCard.strict()` làm máy cũ từ chối tin/save nếu thêm trường mà không có cờ.
@@ -358,7 +361,77 @@ Tổng mục 7.3 + ý PO thêm (#4–#11 trừ #1–#3, F1, tủ đồ, ART-SYNC
 - 52 nhiệm vụ Thử Luyện (Q1 b): dữ liệu 4 mẫu → ≈ 5–6 agent-ngày nội dung + thoại; khuyên Q1 (a) như PO.
 - Lệnh kiểm mỗi thẻ giữ như §3: `npx vitest run src/sim/golden`, `git diff --stat src/sim/golden` = 0, `node tools/check-boundaries.mjs`.
 
+## 8. Soát v0.04 của PO (Mục 0 Lối Chơi Bùng Nổ, Mục 0B vũ khí + chiêu, lộ trình)
+
+Bản soát: `Docs/product/GAMEPLAY-NEXT-PLAN.md` **v0.04 · 2026-12-28** (Mia, chưa commit, đọc từ worktree `plan-po`). Không sửa bên Mia. Mã đối chiếu: 53a6c5a6.
+
+### 8.1 Trả lời từng ⚑
+
+| ⚑ (PO) | Trả lời | Ghi chú kỹ thuật |
+|---|---|---|
+| Trần hiệu ứng ≤ 60 hạt, gộp "×N", hạ chi tiết theo máy | **Đồng ý** | Hoàn toàn ở lớp vẽ (`src/game/view`); sim không biết trần hạt. Gộp số sát thương theo quái mỗi 250 ms. Giảm chuyển động: bỏ nhấp nháy, giữ cỡ |
+| Tất định: chọn mục tiêu theo id quái + RNG World | **Đồng ý theo id, nhưng đề xuất KHÔNG dùng RNG** kể cả khi cờ bật | Chọn theo (khoảng cách, `uid`) — đủ "bất ngờ" với bé mà không đụng dòng `rng` (chí mạng classKit đang dùng `rng`; thêm lần rút sẽ làm lệch mọi ván so với bản không có cỗ máy → khó đo cân bằng). Không `Math.random`/`Date.now` (check-boundaries) |
+| Chống vòng lặp: ≤ 8 kích hoạt/tick, ≤ 64/s/bé | **Đồng ý, đổi "cắt" thành "hàng đợi"** | Mỗi kích hoạt **xếp hàng**, không gọi đệ quy → không thể lặp vô hạn trong một tick. Mỗi tick xử ≤ 8/bé (≤ 48/tick cả đội 6); phần dư **dời sang tick sau, không mất** → bé vẫn thấy "không giới hạn", chỉ lan chậm hơn vài khung. Ghép chéo hai cỗ máy (combo 0.6): mỗi kích hoạt mang `depth`, ≤ 4 tầng chéo |
+| Mạng: 1 gói sự kiện gộp (tâm, số lần, hạt giống) | **Đồng ý gộp, bỏ "hạt giống"** | Sự kiện sim đã đi kèm tin `snap` (`ev`, `party/link.ts:305`) → không thêm tin. Mỗi bé mỗi tick tối đa 1 sự kiện `eng` {loại, ≤ 8 toạ độ, tổng số}. Máy khách là World phản chiếu, **không chạy lại** sim → không cần hạt giống. Máy cũ: cờ `eng` trong `hello.f` (máy cũ trong phòng → tắt cỗ máy cả ván, như PO) |
+| Hiệu năng: 60 s × 6 bé × T4, ≥ 30 fps máy thấp | **Đồng ý, thêm ngân sách sim** | Ngân sách host: bước cỗ máy ≤ 2 ms/tick ở 6 bé. Tìm quái gần bằng lưới ô (bucket) thay vì quét mọi quái. Đo: `BENCH=1 BENCH_N=6` + kịch bản bench mới "T4 × 6" (ngoài golden), và khung hình máy thật thấp nhất |
+| Cờ `engineLive` (app) + `eng` | **Đồng ý, thêm cờ sim** | Cần `WorldOptions.engines` (mặc định tắt) — cờ app không đủ vì sim phải biết; golden không truyền → không có cỗ máy |
+| 0B.1: 9 vũ khí loại RIÊNG | **Khả thi, đắt hơn tái dùng** | Nới `HeroWeapon` (`sim/hero.ts:10`), `SeatBase.weapon` (`net/protocol.ts:44`), `weaponTypes.json`, `RANGED_WEAPONS`; đánh thường mới cho 3 kiểu thật sự mới (3 nhát liên hoàn, ném vòng cung nổ, "3 đòn gọi 1 thú"); 6 kiểu còn lại ghép từ đường cũ (kiếm/búa/súng/quyền trượng + `count`/`bounces`/`rootMs`). Clip nằm trong atlas nghề mới (mỗi nghề 3 vũ khí × 2 giới). Sau `cls2` |
+| 0B.3: "dòng ngoại" học chéo, tối đa 1 ô | **Khả thi** | `classKit.json` thêm `crossLines` (dòng chiêu theo hệ, không theo nghề, `level` 30/50, `unlock.story`); luật "≤ 1 chiêu ngoại trong 3 ô" kiểm ở `kitSlotsAfter` |
+
+### 8.2 Kiến trúc 7 động cơ dạng dữ liệu
+
+```
+content/data/engines.json   Lối { id, classId, element, engine: 'spread'|'stack'|'chain'|'clone'|'bless'|'refund'|'charge',
+                                  tiers: [T0..T4] { skill?, params: { jumps, growMul, decay, cap, threshold, burstMul, … } },
+                                  mastery: { perStar: { jumps?, cap?, … }, earlyT4Stars: 4 } }
+src/sim/engines/            registerEngine(kind, { onHit?, onKill?, onCast?, onTick? })  — mẫu registerSkill/registerQuestLogic
+```
+- **Móc vào sim** ở 4 chỗ đã có: `hitEnemy` (`world.ts:1597`), đoạn hạ quái (`enemyDefeated`, `world.ts:1635`), lúc tung chiêu, cuối bước tick. Mỗi móc là `if (this.engines) …` — cờ tắt thì `engines = null`, không vào nhánh, không cấp bộ nhớ.
+- **Trạng thái**: theo quái chỉ khi dùng (`e.eng?: { stacks[seat], poison… }`); theo bé (`charge`, `bless`); hàng đợi kích hoạt `{ seat, kind, target uid, depth, power }`.
+- **7 động cơ = 7 hàm nhỏ trên cùng hàng đợi**: LAN (nhảy tới quái gần chưa trúng, ×growMul, giảm `decay`), TÍCH (cộng lớp, đủ `threshold` → nổ vùng), CHUỖI (kích chiêu khác của chính bé/bạn — xếp hàng, không gọi thẳng), NHÂN BẢN (đẻ thực thể con: dùng `Summon` của v1.02, trần riêng), PHƯỚC (buff chồng — dùng `Hero.buff` của v1.03, trần ×2 ở 3 bạn / ×2,5 ở 6), HỒI TIẾP (hạ quái → giảm `cooldownUntil`/hồi mana, trần mỗi giây), DỒN (tích từ đòn nhận/gây, xả khi tung chiêu).
+- **Giáp Cỗ Máy**: mọi sát thương từ cỗ máy gắn `mods.engine = true`; quái boss/tinh anh có xô 60 tick: tổng ≤ X% máu tối đa, dư → bộ đếm vỡ giáp → choáng ngắn + sự kiện nổ. Tất định.
+- **Độ Thuần Thục ⭐**: sim chỉ **đếm** kích hoạt theo bé (trả về trong kết quả ván); domain cộng có trần mỗi ván, lưu cờ `mastery:<classId>:<lối>:<sao>` (cờ là `true`, mức nằm trong khoá → sống qua app cũ). Phòng Thử Chiêu không ghi.
+- **6 bé × nổ dây chuyền**: trần 8/tick/bé + 48/tick cả ván + trần thực thể NHÂN BẢN (≤ 4/bé, ≤ 16/ván, chung trần với thú v1.02) + lưới ô tìm quái. Băng thông: `eng` ≤ ~100 B/bé/tick lúc đỉnh → 6 bé ≈ 12 KB/s thêm vào snap — chấp nhận được; đo lại cùng RELAY-LOAD 6 người.
+- **Golden: không** — golden không truyền `engines` → mọi móc là nhánh chết; không rút `rng`; vũ khí mới chỉ thêm giá trị enum. Lệnh: `npx vitest run src/sim/golden` + `git diff --stat src/sim/golden` = 0.
+
+### 8.3 Ước lượng Mục 0 + 0B
+
+| Phần | Cỡ | Agent-ngày | Golden | Ghi chú |
+|---|---|---|---|---|
+| Khung cỗ máy (hàng đợi, trần, móc, `WorldOptions.engines`, sự kiện gộp, cờ `eng`) | M | 5–6 | Không | Làm trước mọi động cơ |
+| 7 động cơ: LAN 1,5 · TÍCH 1,5 · CHUỖI 2 · NHÂN BẢN 3 · PHƯỚC 1,5 · HỒI TIẾP 1 · DỒN 1,5 | L | 12 | Không | NHÂN BẢN cần `Summon` (v1.02), PHƯỚC cần `Hero.buff` (v1.03) |
+| Giáp Cỗ Máy | S | 2 | Không | |
+| Độ Thuần Thục ⭐ (đếm sim + domain + UI sao) | S | 2–3 | Không | |
+| Vẽ gộp hạt / "×N" / đồng hồ cỗ máy | S–M | 3–4 | Không | lớp game |
+| Bench + bot đo Lối × cấp × số bé | S–M | 3–4 | Không | bench ngoài golden |
+| **Cộng 7 động cơ** | **XL** | **27–31** | | |
+| 30 Lối (dữ liệu T0–T4, tham số, bot cân bằng) | L | 12–17 | Không | Thay phần "chiêu lớn" của (e) → trừ ~3 trùng |
+| 9 vũ khí riêng (enum, giao thức, 3 đánh thường mới, ghép 6 kiểu, mẫu đồ, nối clip) | L | 9–12 | Không | + vẽ 9 bộ clip × 2 giới (Designer) |
+| 38 chiêu (30 kho + 8 học chéo, dạng a/b/c theo vũ khí ≈ 90 dòng, `crossLines`) | L | 10–13 | Không | trùng ~6 với "dữ liệu kit" trong (c) |
+| **Cộng Mục 0 + 0B (đã trừ trùng ≈ 9)** | **XL** | **≈ 49–64** | **0 mục** | |
+
+Tổng mới: **lõi 84–111 + Mục 0/0B 49–64 ≈ 133–175 agent-ngày** (chưa vẽ; G1–G8 và ý thêm 33–45 vẫn tính riêng).
+
+### 8.4 Lộ trình chung (thay bảng §4 và bảng §7 của Mia)
+
+| Đợt | Nội dung | Cờ / giao thức | Agent-ngày | Khác Mia ở đâu · vì sao |
+|---|---|---|---|---|
+| 0.9.0 | Skin map (Neon + 3 bộ) · chuỗi Lời Nhắn L1–L5 | `MAP_SKIN_LIVE` · không đổi | 6–8 | Giống |
+| 0.9.1 | Khung cỗ máy + cây trấn phái (ngân sách 8, tầng T0–T4, ⭐) + động cơ **LAN, TÍCH** + **1 Lối mỗi nghề cũ** (3 Lối) + nhiệm vụ Thử Luyện | `TALENT_LIVE`, `WorldOptions.engines` · v7 + `tal`, `eng` | 20–25 | Mia: LAN/TÍCH/CHUỖI + 2 Lối/nghề trong 9–12 ngày → **không vừa**. CHUỖI dời sang 0.9.2 vì cần chặn vòng lặp chéo kiểm kỹ; 1 Lối/nghề để có showcase sớm |
+| 0.9.2 | Nhiệm vụ đội (Rừng, Mỏ) + huy hiệu · **CHUỖI, PHƯỚC** (+ `Hero.buff`) + Lối thứ 2 mỗi nghề cũ · tổ 6 bé **pha 1** (làng/sảnh/HUD/mời; relay sức chứa theo phòng + input chỉ tới host) | `coopQuests`, `p6` · v7 + `coop`, `p6` · **deploy relay** | 18–23 | Đồng ý tách 6 bé 2 pha như Mia; nhắc: pha 1 đã cần deploy relay + đổi cách gửi input (tải ∝ n²) |
+| 0.9.3 | Chọn bé + đổi nghề, Bệ Đổi Nghề, Tủ đồ nghề, Phòng Thử Chiêu (level riêng, không đụng `village`) · **HỒI TIẾP, DỒN** | `HERO_PICK_LIVE` | 12–15 | Mia đặt HỒI TIẾP/DỒN/NHÂN BẢN ở 0.9.3; NHÂN BẢN dời sang 0.9.6 vì cần thực thể thú |
+| 0.9.4 | **Sát Thủ** + hệ Ám + 3 vũ khí riêng + 10 chiêu + bộ đồ Ám + 3 Lối · vòng khắc chế (`elements`) | `cls2`, `elements` | 20–25 | Giống thứ tự Mia; thêm số |
+| 0.9.5 | **Dược Sĩ** + Y/Độc dược + 3 vũ khí + 10 chiêu + 2 bộ đồ + 3 Lối · Phản Ứng Hệ (nếu duyệt) | `cls2`, `elements` | 20–25 | **Theo Mia** (đổi so với v1.03 của tôi): `Hero.buff` đã có từ 0.9.2 nên Dược Sĩ rẻ hơn Gọi Thú |
+| 0.9.6 | **Người Gọi Thú** + Sinh Vật + 3 vũ khí + 10 chiêu + bộ đồ + 3 Lối · `Summon` + động cơ **NHÂN BẢN** · 8 chiêu học chéo | `cls2` | 22–28 | NHÂN BẢN đi cùng thực thể thú (dùng chung) |
+| 0.9.7 | Ván 4–6 bé (`partyScale` 4–6, nhiệm vụ đội 4–6 vai) · Giáp Cỗ Máy · bench 6 bé × T4 | `p6` | 14–18 | Mia để ở 1.0; tách ra để 1.0 chỉ còn cân bằng — 1.0 của Mia quá nặng |
+| 0.9.8 | Điền đủ 30 Lối + combo đội 6 bé | — | 8–12 | Mia gộp vào 1.0 |
+| 1.0.0 | Cân bằng 6 nghề × 11 hệ × 1–6 bé, bật mặc định cờ app, e2e đủ bộ | — | 4–6 | Chỉ cân bằng + phát hành |
+| Sau 1.0 | G8 Giữ Đèn (L 9–12), Đá Lửa (trạng thái cháy), cây hệ riêng (Q1 b), Cơ Thủ, Boss chia vai mọi vùng | — | — | Mia để G8 ở 1.0: dời vì AI mới (quái nhắm Đèn) |
+
+Cộng các đợt ≈ 144–185 agent-ngày (gồm một phần G1/G4/G7 đi kèm). Mọi đợt: 0 mục đụng golden; lệnh kiểm mỗi thẻ như §3.
+
 ## Lịch sử
+- v1.04 · 2026-12-28 · Mục 8 soát PO v0.04: trả lời 8 ⚑ (không rút RNG, hàng đợi thay cắt, bỏ hạt giống, thêm `WorldOptions.engines`), kiến trúc 7 động cơ dạng dữ liệu, ước Mục 0 + 0B ≈ 49–64, lộ trình chung 0.9.0 → 1.0 (khác PO: CHUỖI → 0.9.2, NHÂN BẢN → 0.9.6, ván 4–6 + 30 Lối tách khỏi 1.0, G8 sau 1.0); tổng 133–175 · (Tech Lead) Ben
 - v1.03 · 2026-12-28 · NEW-CLASS-02 Dược Sĩ (độc bám quái, buff đội, ném bình; chưa có trạng thái độc/buff trong sim); ELEM-GEAR-01 bộ đồ + vũ khí 4 hệ (dùng lại 8 loại vũ khí); PARTY-6-01 tổ đội 6 bé (§2.6: relay theo phòng, tải ∝ n², ước Fly ≈150 người nếu giữ cách gửi cũ / ≈600 nếu input chỉ tới host); lõi 54–71 → 84–111; lộ trình 0.9.4 tổ đội 6, 0.9.5–0.9.7 ba nghề · (Tech Lead) Ben
 - v1.02 · 2026-12-28 · NEW-CLASS-01: (c) đổi sang Sát Thủ (tàng hình, aggro, lướt sau lưng, đòn hiểm) + Người Gọi Thú (thực thể thú triệu hồi, AI tất định, giới hạn, snapshot, cờ `cls2`) + hệ Ám/Động vật sau cờ `elements`; (c) 16–20 → 22–28, lõi 48–63 → 54–71; tách đợt 0.9.4 / 0.9.5–0.9.6 · (Tech Lead) Ben
 - v1.01 · 2026-12-28 · Mục 7 soát bản PO v0.01 (Mia, K-251228-273): khả thi/cỡ/agent-ngày/golden cho 11 ý, nghề, hệ, F1, G1–G8 và 6 câu §9; sửa mô hình cây trấn phái theo TRAN-PHAI-01 (ngân sách 8 cố định, giá riêng từng nút, hướng, bảng phong cách ART-SYNC-01); (e) 9–12 → 11–15; bảng tổng thêm dòng G1–G8 · (Tech Lead) Ben

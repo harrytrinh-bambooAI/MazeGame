@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kế hoạch kỹ thuật v1.04: soát "Lối Chơi Bùng Nổ" của PO (7 cỗ máy, 30 Lối, 9 vũ khí, 38 chiêu), ước công sức và lộ trình chung 0.9.0 → 1.0 (Ben, K-251228-274).
 - Kế hoạch kỹ thuật v1.03: thêm nghề Dược Sĩ (độc, tăng sức cho đội), bộ đồ + vũ khí cho 4 hệ mới, tổ đội tối đa 6 bé kèm ước sức chịu của máy chủ (Ben, K-251228-274).
 - Kế hoạch kỹ thuật v1.02: 2 nghề mới đổi thành Sát Thủ (tàng hình) và Người Gọi Thú (gọi thú đánh cùng), thêm hệ Ám và Động vật (Ben, K-251228-274).
 - Kế hoạch kỹ thuật v1.01: soát bản kế hoạch của PO (ước công sức cho từng ý, kể cả 8 ý kết hợp 3 dòng game), cây trấn phái theo luật mới 8 điểm tiêu tự chọn (Ben, K-251228-274).
