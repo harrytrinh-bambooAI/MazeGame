@@ -300,6 +300,11 @@ export class TradeEngine {
   private hostOffer(a: number, d: Extract<TradeMsg, { k: 'tOffer' }>) {
     if (!this.isHost()) return;
     const b = d.to;
+    // Mời chéo cùng lúc (cửa sổ rỗng): giữ lời đến host trước, lời kia coi như ✔ của bên được mời → đúng một cửa sổ.
+    if (b !== undefined && isEmptySide(d.give) && isEmptySide(d.want)) {
+      const cross = [...this.deals.values()].find((x) => x.stage === 'asked' && x.win && x.a === b && x.b === a);
+      if (cross) return this.hostAns(a, cross.id, true);
+    }
     const bad =
       b === undefined ||
       b === a ||
@@ -498,6 +503,7 @@ export class TradeEngine {
       this.locals.set(id, { id, peer: p.to, mine: p.give, theirs: p.want, role: 'offerer', stage: 'asked', stopped: false, rev: 0, ...this.winInit(p.give, p.want, 0) });
       return this.emit({ type: 'asked', id, to: p.to });
     }
+    if (this.pendingOffer?.to === d.from) this.pendingOffer = null; // mời chéo: lời của mình được host coi là ✔ lời của bạn
     // Host chỉ gửi tOffer khi nó không còn giao dịch nào của mình → mọi giao dịch chưa `prep` còn sót ở máy mình là cũ (mất tStop): dọn trước.
     for (const l of this.locals.values()) if (l.stage !== 'closed' && l.stage !== 'prep') this.close1(l, 'fail');
     if (d.from === undefined || this.busyLocal() || !checkOffer(this.content, d.give, d.want)) {
