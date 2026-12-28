@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Tài liệu: thêm US-090 (user story Dev-Ready cho 0.9.0: 4 bộ map tuỳ chọn và chuỗi nhiệm vụ Lời Nhắn), chưa đổi game.
+- Tài liệu: PO chốt số thưởng chuỗi Lời Nhắn (EXP/vàng mỗi bước, danh hiệu Người Đưa Thư ở L5) và cờ bật bộ map khi phát hành, ghi PD-485..488; US-090 lên v1.01, chưa đổi game.
 
 ## [0.8.3] · 2026-12-28
 - Balo: bảng Bán nhanh và Sắp xếp giờ nằm trên thanh bộ đồ (trước đó thanh vẽ đè che chip và lưới); chip loại ghi tên trên, số dưới nên "Huyền thoại" không tràn; màu độ hiếm đổi cho khỏi trùng viền đang chọn: Tốt xanh lơ → xanh lá, Thần thoại trắng → hồng (Mason, B-K-251228-286).
