@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Chuỗi nhiệm vụ "Lời Nhắn" L1–L5 xuyên 5 vùng (3 bước mỗi chuỗi, mỗi bước thưởng như 1 hợp đồng Trung bình, L5 tặng danh hiệu Người Đưa Thư không cộng chỉ số); đang tắt sau cờ, nhiệm vụ ngẫu nhiên giữ y như cũ khi không có chuỗi (Charlie, B-K-251229-301).
+- Trạm nhiệm vụ có ô "Lời Nhắn" (✉️) để vào ván có bước chuỗi; chơi chung LAN: bé nào có chuỗi mở thì nhận thưởng chuỗi của mình một lần, bé chưa mở vẫn nhận thưởng hợp đồng thường; tải lại giữa ván không mất thưởng chuỗi (Hank, B-K-251229-302).
 
 ## [0.8.4] · 2026-12-29
 - Chìa khóa vẽ lại cho ra hình chìa: thân thép + 2 răng rõ, đầu là chiếc lá ở Rừng (ô chìa × N trên HUD, chìa trên sàn, chip nhặt chìa của đội); Mỏ/Đầm/Thành/Lâu Đài dùng cùng kiểu chìa, đầu pha lê màu vùng (Heather, B-K-251228-290).

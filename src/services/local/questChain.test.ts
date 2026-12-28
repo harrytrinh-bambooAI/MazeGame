@@ -43,6 +43,14 @@ describe('lệnh thưởng chuỗi', () => {
     }
   });
 
+  it('Ben b301 #3 · cờ của chính bước đã có (nhưng khoá thưởng chưa ghi) → từ chối, không thưởng', async () => {
+    const { svc, charId } = await setup(live, ['story:MQ01-01', chainFlag('L1', 1)]);
+    const gold = svc.view(charId)!.character.gold;
+    const r = await svc.dispatch<R>(claim(charId, { kind: 'chain', key: chainFlag('L1', 1), chainId: 'L1', step: 1 }));
+    expect(r.ok && !r.value.duplicate ? 'paid' : 'no').toBe('no');
+    expect(svc.view(charId)!.character.gold).toBe(gold);
+  });
+
   it('AC-090-10-6 · cờ qchain ghi tuần tự, làm lại không ghi trùng / không thưởng thêm; bước nhảy cóc bị từ chối', async () => {
     const { svc, charId } = await setup(live, ['story:MQ01-01']);
     const c1 = (step: number) => svc.dispatch<R>(claim(charId, { kind: 'chain', key: chainFlag('L1', step), chainId: 'L1', step }));

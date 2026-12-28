@@ -3,6 +3,7 @@
 import './uiShared.css';
 import { useCallback, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
+import { activeChain } from '@/domain/quest/chain';
 import { stationContracts, stationStory } from '@/domain/story/station';
 import { AtlasSprite } from './atlasSprite';
 import { Icon } from './icons';
@@ -28,7 +29,7 @@ export function StationScreen({ app }: { app: App }) {
   const back = useCallback(() => app.closeStation(), [app]);
   const ref = useKeyboardNav(back);
   const phone = usePhoneLand();
-  const [tabSel, setTab] = useState<'story' | 'contracts' | null>(null);
+  const [tabSel, setTab] = useState<'story' | 'contracts' | 'chain' | null>(null);
   const c = app.character;
   const npc = npcId ? app.content.npcs.get(npcId) : undefined;
   if (!c || !npc) return null;
@@ -47,6 +48,28 @@ export function StationScreen({ app }: { app: App }) {
   const sayLines = sayQuest ? app.content.story.dialogues[sayQuest.id]?.intro : undefined;
   const say = sayLines?.find((l) => l.who === npc.storyId)?.text ?? sayLines?.[0]?.text ?? '';
   const hasContracts = !!region?.levelRange && contracts.length > 0;
+  // US-090-10: chuỗi Lời Nhắn đang mở có bước chơi ở vùng của trạm (cờ tắt / chưa mở = không có). Chưa có thoại trong kịch bản → T.B.D, không hiện lời.
+  const chain = npc.region ? activeChain(app.content, c, npc.region) : null;
+  const chainBtn = chain && (
+    <button
+      class="card-btn"
+      data-nav
+      data-testid="station-chain"
+      data-chain={chain.id}
+      data-step={chain.step}
+      onClick={() => {
+        app.store.set({ station: null });
+        void app.play(c.id, app.newMazeId(npc.region!));
+      }}
+    >
+      <span aria-hidden="true">✉️</span>
+      <span class="grow">
+        <b>Lời Nhắn {chain.id}</b>
+        <small>{chain.step}/3</small>
+      </span>
+      <span class="go">▶</span>
+    </button>
+  );
   const tab = tabSel ?? (open.length > 0 || !hasContracts ? 'story' : 'contracts');
   if (phone) {
     const diffs = (
@@ -72,6 +95,11 @@ export function StationScreen({ app }: { app: App }) {
               <button role="tab" aria-selected={tab === 'story'} class={`chip ${tab === 'story' ? 'selected' : ''}`} data-nav onClick={() => setTab('story')}>
                 📜 Truyện {done}/{story.length}
               </button>
+              {chainBtn && (
+                <button role="tab" aria-selected={tab === 'chain'} class={`chip ${tab === 'chain' ? 'selected' : ''}`} data-nav data-testid="station-chain-tab" onClick={() => setTab('chain')}>
+                  ✉️ Lời Nhắn
+                </button>
+              )}
               {hasContracts && (
                 <button role="tab" aria-selected={tab === 'contracts'} class={`chip ${tab === 'contracts' ? 'selected' : ''}`} data-nav onClick={() => setTab('contracts')}>
                   📋 Hợp đồng
@@ -83,7 +111,9 @@ export function StationScreen({ app }: { app: App }) {
             </button>
           </div>
           {say && tab === 'story' && <NpcSay npcId={npc.id} name={npc.name} text={say} size={56} />}
-          {tab === 'story' ? (
+          {tab === 'chain' && chainBtn ? (
+            <div class="station-pane">{chainBtn}</div>
+          ) : tab === 'story' ? (
             <div class="station-pane">
               {open.length === 0 && <small class="muted">🎉 Đã xong mọi nhiệm vụ của {npc.name}.</small>}
               {open.slice(0, 4).map(({ quest: q, status }) => (
@@ -150,6 +180,12 @@ export function StationScreen({ app }: { app: App }) {
           {npc.name} <small class="muted">· {npc.role}</small>
         </h2>
         {say && <NpcSay npcId={npc.id} name={npc.name} text={say} size={96} />}
+        {chainBtn && (
+          <>
+            <h3>Lời Nhắn</h3>
+            <div class="list">{chainBtn}</div>
+          </>
+        )}
         <h3>
           Nhiệm vụ cốt truyện · đã xong {done}/{story.length}
         </h3>

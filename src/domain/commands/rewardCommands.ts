@@ -206,6 +206,7 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     if (!chain || !region?.levelRange || !Number.isInteger(src.step) || src.step < 1 || src.step > chain.steps.length) return fail('BAD_REQUEST', `Chuỗi lạ: ${src.chainId}:${src.step}`);
     if (src.key !== chainFlag(chain.id, src.step)) return fail('BAD_REQUEST', 'Khóa thưởng chuỗi sai.');
     // Chuỗi đóng (hoặc cờ tắt) / bước trước chưa xong → không ghi, không thưởng.
+    if (cs.character.flags[src.key]) return fail('LOCKED', 'Bước Lời Nhắn này đã xong.');
     if (!chainOpen(content, cs.character, chain) || (src.step > 1 && !cs.character.flags[chainFlag(chain.id, src.step - 1)])) return fail('LOCKED', 'Chuỗi Lời Nhắn chưa mở bước này.');
     level = clampEnemyLevel(region, chain.reward.level);
     const cr = contractReward(content, content.quests.difficulties.find((d) => d.id === 'medium')!, { levelRange: region.levelRange }, level, heroLevel);

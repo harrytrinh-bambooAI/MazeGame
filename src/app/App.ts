@@ -19,7 +19,7 @@ import { itemName } from '@/domain/items/items';
 import { setDrops, SET_WARN_MS, type SetDrop } from '@/domain/items/setWarning';
 import { PACK_REVEAL_HOLD_MS, PACK_REVEAL_MS, packRevealFor, type PackReveal } from '@/domain/character/packReveal';
 import { activeChain, chainById, chainFlag, type ChainRef } from '@/domain/quest/chain';
-import { encodeQuests, pickQuests } from '@/domain/quest/specs';
+import { decodeQuests, encodeQuests, pickQuests } from '@/domain/quest/specs';
 import { isShortRun } from '@/domain/race';
 import { dropGatesOnStart, gatesToConfirm, type RunKind } from '@/domain/regionGate';
 import { storyMarkFlag } from '@/domain/commands/storyCommands';
@@ -577,7 +577,10 @@ export class App {
   async saveMaze(levelId: string, runId: string, state: unknown) {
     const charId = this.store.get().charId;
     if (!charId || isShortRun(levelId)) return; // màn ngắn Đợt 2 không lưu lượt dở
-    await this.service.dispatch({ type: 'maze.save', charId, requestId: newRequestId(), mazeKey: ACTIVE_MAZE, levelId, seed: levelId, runId, state });
+    // Bước chuỗi của ván (và đã làm xong chưa) đi theo lượt dở: tải lại rồi chơi tiếp vẫn nhận thưởng chuỗi.
+    const chain = this.chainRuns.get(levelId);
+    const saved = chain && state && typeof state === 'object' ? { ...state, chain: { ...chain, done: this.chainDone.has(levelId) } } : state;
+    await this.service.dispatch({ type: 'maze.save', charId, requestId: newRequestId(), mazeKey: ACTIVE_MAZE, levelId, seed: levelId, runId, state: saved });
   }
 
   async endMaze() {
@@ -598,6 +601,13 @@ export class App {
     await this.pullFor(charId);
     await this.service.openCharacter(charId);
     this.store.set({ inVillage: false });
+    if (resume) {
+      const sc = (resume.state as { chain?: { id?: unknown; step?: unknown; done?: unknown } } | null)?.chain;
+      if (sc && typeof sc.id === 'string' && typeof sc.step === 'number') {
+        this.chainRuns.set(levelId, { id: sc.id, step: sc.step });
+        if (sc.done === true) this.chainDone.add(levelId);
+      }
+    }
     const savedRun = !!this.activeMaze(charId);
     // Bắt đầu màn mới thì bỏ lượt dở cũ (người chơi đã chọn hành trình khác). Vào làng thì giữ lượt dở.
     if (!resume && levelId !== 'village' && !isShortRun(levelId) && savedRun) {
@@ -624,6 +634,14 @@ export class App {
     const d = globalThis.document;
     if (d && typeof window !== 'undefined') this.partyLife = watchPageLifecycle(ctx.session, d, window, () => d.hidden);
     await this.service.openCharacter(charId);
+    {
+      // Chuỗi Lời Nhắn trong ván chung: mỗi máy tự xét chuỗi của chính bé (host đưa bước chuỗi của host vào id màn).
+      const lv = ctx.info.start.level;
+      const region = /^gen:([a-z_]+):/.exec(lv)?.[1];
+      this.chainDone.delete(lv);
+      const me = this.service.view(charId)?.character; // store.charId chưa gán ở bước này
+      this.trackChain(lv, region && me ? activeChain(this.content, me, region) : null);
+    }
     this.store.set({ inVillage: ctx.info.start.level === 'village' }); // làng chung: menu/balo đóng lại về làng
     // US-M4X-02: ván chung không đụng lượt dở một mình → chỉ bỏ cờ chờ khi không có lượt dở.
     this.runGates = [];
@@ -1420,7 +1438,7 @@ export class App {
 
   /** Mê cung ngẫu nhiên mới của vùng (seed mới mỗi lần) kèm 1–2 nhiệm vụ phụ theo độ khó đã chọn. */
   /** Mê cung mới của vùng; `templateId` = hợp đồng người chơi chọn ở trạm vùng (không thì bốc ngẫu nhiên 1–2). */
-  newMazeId(regionId = 'forest', templateId?: string) {
+  newMazeId(regionId = 'forest', templateId?: string, partyChar?: CharacterRecord | null) {
     const seed = newRequestId().slice(0, 8);
     const difficulty = this.store.get().questDifficulty;
     if (templateId) return `gen:${regionId}:${seed}${encodeQuests([{ templateId, difficulty }])}`;
@@ -1428,14 +1446,22 @@ export class App {
       .filter((f) => f.startsWith('qlast:'))
       .map((f) => f.slice(6));
     const count = 1 + (Number.parseInt(seed.slice(0, 2), 16) % 2);
-    const chain = this.character && !this.party ? activeChain(this.content, this.character, regionId) : null;
+    const actor = partyChar ?? this.character; // sảnh chơi chung: nhân vật của host (App chưa mở nhân vật)
+    const chain = actor ? activeChain(this.content, actor, regionId) : null;
     const specs = pickQuests(this.content, regionId, new Rng(seed), difficulty, count, avoid, chain ?? undefined);
     const id = `gen:${regionId}:${seed}${encodeQuests(specs)}`;
-    if (chain && specs[0]?.templateId === chainById(this.content, chain.id)?.steps[chain.step - 1]?.variant) {
-      if (this.chainRuns.size > 20) this.chainRuns.clear();
-      this.chainRuns.set(id, chain);
-    }
+    // Ván chung (sảnh LAN đang dựng id): bước chuỗi vào ván nhưng thưởng do từng máy tự suy ở playParty, không ghi theo máy host.
+    if (partyChar === undefined && !this.party) this.trackChain(id, chain);
     return id;
+  }
+
+  /** Nhớ bước chuỗi của ván (id màn) nếu nhiệm vụ đầu đúng là bước đó (Trung bình). */
+  private trackChain(levelId: string, chain: ChainRef | null) {
+    const first = decodeQuests(/\|q=([^|]*)/.exec(levelId)?.[1])[0];
+    const st = chain && chainById(this.content, chain.id)?.steps[chain.step - 1];
+    if (!chain || !st || first?.templateId !== st.variant || first.difficulty !== 'medium') return this.chainRuns.delete(levelId);
+    if (this.chainRuns.size > 20) this.chainRuns.clear();
+    this.chainRuns.set(levelId, chain);
   }
 
   /** Hoàn thành nhiệm vụ phụ: thưởng theo mẫu × độ khó (rương nhiệm vụ). */
