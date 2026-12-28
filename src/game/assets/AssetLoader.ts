@@ -15,18 +15,53 @@ export function preloadManifest(scene: Phaser.Scene) {
   scene.load.json(MANIFEST_KEY, 'assets/manifest.json');
 }
 
-/** Xếp hàng tải các atlas của một bundle (gọi trong preload hoặc trước load.start()). */
+/** B-278: atlas anh hùng 3 nghề × 2 giới (+ hiệu ứng riêng Cung thủ) nặng ~160 MB @2x nên KHÔNG nạp cùng core; MazeScene nạp đúng nghề đang chơi. */
+const isHeroGroup = (g: string) => /^(guardian|mage|ranger)_[mf]$/.test(g) || g === 'fx_skills_ranger';
+
+/** Trả texture + xoá clip dùng nó (AnimationFrame giữ Frame cũ; nạp lại thì createAnimations dựng clip mới). */
+function dropTextures(scene: Phaser.Scene, m: AssetManifest, keys: readonly string[]) {
+  const gone = new Set(keys.filter((k) => scene.textures.exists(k)));
+  for (const k of gone) scene.textures.remove(k);
+  for (const c of m.clips) if (gone.has(c.atlas)) scene.anims.remove(c.key);
+}
+
+/** Xếp hàng tải các atlas của một bundle (gọi trong preload hoặc trước load.start()). Rời vùng cũ → trả texture vùng cũ (iOS hết bộ nhớ). */
 export function queueBundle(scene: Phaser.Scene, bundle: string): boolean {
   const m = getManifest(scene);
   if (!m || loadedBundles.has(bundle)) return false;
+  if (bundle !== 'core') {
+    for (const old of [...loadedBundles]) {
+      if (old === 'core' || old === bundle) continue;
+      dropTextures(scene, m, m.bundles[old] ?? []);
+      loadedBundles.delete(old);
+    }
+  }
   const scale = String(RES) as '1' | '2';
   for (const key of m.bundles[bundle] ?? []) {
     const a = m.atlases.find((x) => x.key === key);
     if (!a || scene.textures.exists(key)) continue;
+    if (bundle === 'core' && isHeroGroup(a.group ?? a.key)) continue;
     scene.load.atlas(key, `assets/${a.png[scale]}`, `assets/${a.json[scale]}`);
   }
   loadedBundles.add(bundle);
   return true;
+}
+
+/** Nạp atlas anh hùng theo nghề_giới cần dùng (vd "ranger_f"); `all` (chơi chung: bạn vào giữa ván) = đủ 6. Nghề không cần mà đang nạp → trả lại. */
+export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 'all') {
+  const m = getManifest(scene);
+  if (!m) return;
+  const scale = String(RES) as '1' | '2';
+  const need = (g: string) => want === 'all' || want.includes(g) || (g === 'fx_skills_ranger' && want.some((w) => w.startsWith('ranger_')));
+  const drop: string[] = [];
+  for (const key of m.bundles['core'] ?? []) {
+    const a = m.atlases.find((x) => x.key === key);
+    const g = a?.group ?? a?.key ?? '';
+    if (!a || !isHeroGroup(g)) continue;
+    if (!need(g)) drop.push(key);
+    else if (!scene.textures.exists(key)) scene.load.atlas(key, `assets/${a.png[scale]}`, `assets/${a.json[scale]}`);
+  }
+  dropTextures(scene, m, drop);
 }
 
 /** Tạo animation cho mọi clip có atlas đã nạp. Gọi lại an toàn. */

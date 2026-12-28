@@ -38,6 +38,8 @@ export function createGame(app: App, parent: string): Promise<Phaser.Game> {
     render: { antialias: true, roundPixels: false, powerPreference: 'high-performance' },
     fps: { target: 60, smoothStep: true },
     disableContextMenu: true,
+    // B-278: mặc định 32 tệp cùng lúc → Safari iPhone giải mã dồn hàng chục atlas 2048² một lúc (đỉnh bộ nhớ, bị huỷ yêu cầu); 6 tệp thôi.
+    loader: { maxParallelDownloads: 6 },
     scene: [BootScene, MazeScene, HudScene],
     callbacks: { preBoot: (g) => g.registry.set('app', app) },
   });
@@ -48,16 +50,18 @@ export function createGame(app: App, parent: string): Promise<Phaser.Game> {
   if (new URLSearchParams(location.search).get('perf') === '1') void import('./perf/perfOverlay').then((m) => m.installPerfOverlay(app, game));
 
   // Xoay máy / đổi cỡ cửa sổ: đổi chiều rộng logic (canvas) rồi báo HUD dựng lại. Gộp nhiều sự kiện liên tiếp.
-  let timer = 0;
+  // B-278: iOS Safari báo cỡ cửa sổ CŨ (dọc) ngay sau khi xoay và có khi không gửi thêm sự kiện → khung chơi kẹt ~46% màn. Đo lại thêm 2 lần muộn.
+  let timers: number[] = [];
+  const apply = () => {
+    const prevW = layout.w;
+    const changed = measure(host);
+    if (layout.w !== prevW) game.scale.setGameSize(Math.round(layout.w * ZOOM), Math.round(VIEW_H * ZOOM));
+    else game.scale.refresh();
+    if (changed) game.events.emit(LAYOUT_EVENT);
+  };
   const onResize = () => {
-    clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      const prevW = layout.w;
-      const changed = measure(host);
-      if (layout.w !== prevW) game.scale.setGameSize(Math.round(layout.w * ZOOM), Math.round(VIEW_H * ZOOM));
-      else game.scale.refresh();
-      if (changed) game.events.emit(LAYOUT_EVENT);
-    }, 60);
+    timers.forEach(clearTimeout);
+    timers = [60, 350, 1000].map((ms) => window.setTimeout(apply, ms));
   };
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
