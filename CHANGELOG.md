@@ -7,6 +7,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Lệnh mua tầng, chọn Lối, tẩy điểm miễn phí ở Làng và ghi ⭐ sau ván; điểm và ⭐ lưu bằng cờ nên save cũ mở được và app cũ giữ nguyên cờ, vẫn sau cờ TALENT_LIVE tắt (Charlie, B-K-251229-314).
 - Luật cây Trấn Phái (giá, cổng cấp và Thử Luyện, tẩy ở Làng) và Độ Thuần Thục ⭐ chỉ tăng không giảm, vẫn sau cờ TALENT_LIVE tắt nên game chưa đổi (Charlie, B-K-251229-314).
 - Dữ liệu 3 Lối (Khiên Dày Lên, Sét Nhảy, Dấu Chồng) với 5 tầng, cây Trấn Phái ngân sách 8 và 12 nhiệm vụ Thử Luyện, cờ TALENT_LIVE tắt nên game chưa đổi (Charlie, B-K-251229-314).
+- 0.9.1 lõi: thêm hai động cơ cỗ máy LAN (đòn trúng nhảy sang quái gần, mỗi nhảy mạnh hơn) và TÍCH (chồng lớp lên quái, đủ lớp thì nổ vùng); vẫn tắt mặc định, chưa có Lối nào để chơi.
+- 0.9.1 lõi: thêm cờ `engines` cho mô phỏng (tắt mặc định) cùng khung hàng đợi kích hoạt cỗ máy (≤ 8 mỗi nhịp mỗi bé, chéo tối đa 4 tầng, không rút ngẫu nhiên); cờ tắt thì game y như cũ, chưa có gì hiện ra cho bé.
 - Tài liệu: gom các nhánh tài liệu 0.9 về một bản, sửa số quyết định bị trùng (ghi chú kế hoạch đổi từ PD-485..496 sang PD-504..515) và cập nhật kế hoạch 0.9.1 / 0.9.2 cho khớp; game không đổi.
 - Tài liệu: thêm US-090 (user story Dev-Ready cho 0.9.0: 4 bộ map tuỳ chọn và chuỗi nhiệm vụ Lời Nhắn), chưa đổi game.
 - Tài liệu: PO chốt số thưởng chuỗi Lời Nhắn (EXP/vàng mỗi bước, danh hiệu Người Đưa Thư ở L5) và cờ bật bộ map khi phát hành, ghi PD-485..488; US-090 lên v1.01, chưa đổi game.

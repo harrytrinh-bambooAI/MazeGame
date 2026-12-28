@@ -1,0 +1,67 @@
+// Khung cỗ máy 0.9.1 (US-091-1..4): kiểu dùng chung. Sim chỉ nhận SỐ ĐÃ TÍNH (luật cây / ⭐ nằm ở domain, US-091-7/9).
+// Kiểu tạm theo thẻ B-314 (Charlie, dữ liệu Lối): `EngineLane` = { kind, params } cho từng chỗ; khi có engines.json chỉ cần đổ số vào đây.
+import type { Enemy } from '../enemy';
+import type { Hero } from '../hero';
+import type { World } from '../world';
+
+/** Tham số một tầng của Lối (đơn vị `range`/`radius`: ô lưới). Thiếu = không có tính chất đó. */
+export interface LaneParams {
+  /** LAN: số lần nhảy tối đa (thiếu/0 = không lan). */
+  jumps?: number;
+  /** LAN: hệ số sát thương mỗi nhảy; nhảy k = nhảy k−1 × growMul × (1 − decay). */
+  growMul?: number;
+  decay?: number;
+  /** LAN: tầm tìm quái kế (ô). */
+  range?: number;
+  /** TÍCH: số lớp để nổ; trần lớp (thiếu = không trần); bán kính nổ (ô); sát thương nổ = đòn kích × burstMul. */
+  threshold?: number;
+  cap?: number;
+  radius?: number;
+  burstMul?: number;
+}
+
+/** Cộng thêm theo ⭐ (`mastery.perStar`): chỉ cộng vào khoá ĐÃ có trong tham số; không đổi sát thương đòn đơn. */
+export type PerStar = Partial<Record<keyof LaneParams, number>>;
+
+export interface EngineLane {
+  kind: string;
+  params: LaneParams;
+}
+
+export interface EnginesOptions {
+  /** Lối theo chỗ (chỉ số = chỗ); `null`/vắng = bé không có Lối. Khung bật mà mảng rỗng = không đổi một bit. */
+  lanes?: (EngineLane | null)[];
+}
+
+/** Một kích hoạt xếp hàng. `depth` tăng mỗi lần chéo sang động cơ khác; > ENGINE_CAP.maxDepth thì bỏ. */
+export interface Activation {
+  seat: number;
+  kind: string;
+  /** Quái mục tiêu / quái gốc; `x`,`y` = điểm xuất phát (quái gốc có thể đã chết). */
+  uid: number;
+  x: number;
+  y: number;
+  depth: number;
+  power: number;
+  /** LAN: quái đã trúng trong chuỗi + số nhảy còn lại. */
+  hit?: number[];
+  left?: number;
+}
+
+export interface EngineHooks {
+  onHit?(en: EngineCtx, w: World, e: Enemy, seat: number, dmg: number, killed: boolean, lane: EngineLane): void;
+  onKill?(en: EngineCtx, w: World, e: Enemy): void;
+  onCast?(en: EngineCtx, w: World, h: Hero, key: string, lane: EngineLane): void;
+  onTick?(en: EngineCtx, w: World): void;
+  /** Chạy MỘT kích hoạt đã tới lượt (qua trần hàng đợi). */
+  run?(en: EngineCtx, w: World, act: Activation, lane: EngineLane | null): void;
+}
+
+/** Phần Engines mà hook được dùng. */
+export interface EngineCtx {
+  enqueue(act: Activation, from?: Activation): boolean;
+  query(w: World, x: number, y: number, rangePx: number): Enemy[];
+  damage(w: World, e: Enemy, dmg: number, seat: number, from: { x: number; y: number }): void;
+  stacks: Map<number, number[]>;
+  stats: { processed: number; dropped: number; cells: number; bursts: number };
+}
