@@ -90,7 +90,7 @@ export function CollectionTab({ app }: { app: App }) {
         </div>
         <div class="coll-sum" data-testid="coll-sum">
           <span class="coll-star">⭐ {owned}/{total.length}</span>
-          <Progress list={total} />
+          {owned > 0 && <Progress list={total} />}
           <span class="coll-bonus">⚡ {bonusTotal(total)}</span>
         </div>
         <div class="collect-pane">

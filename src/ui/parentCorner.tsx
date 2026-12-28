@@ -32,7 +32,7 @@ export function Gate({ onPass, onClose }: { onPass: () => void; onClose: () => v
       <div class="pc-q">
         <div class="pc-lock" aria-hidden="true">🔒</div>
         <div class="pc-qtext" data-testid="parent-question" data-answer={q.answer}>{q.text} = ?</div>
-        <div key={wrong} class={`pc-ans${wrong ? ' shake' : ''}`} data-testid="parent-answer" aria-live="polite">{txt || '·'}</div>
+        <div key={wrong} class={`pc-ans${wrong ? ' shake' : ''}`} data-testid="parent-answer" aria-live="polite">{txt}</div>
       </div>
       <div class="pc-pad">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (

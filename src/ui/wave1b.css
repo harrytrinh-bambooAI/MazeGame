@@ -128,3 +128,12 @@
 
 /* IN-34: dòng "Đã hoàn thành <màn> · 📜 x/y" ở màn thắng */
 .vic-stage { font-weight: 800; font-size: 15px; color: var(--lime, #9bff3c); line-height: 1.25 }
+/* K-245 UR-20: tiêu đề màn thắng 2 tầng (HOÀN THÀNH 13 px / tên màn 18 px + chip Màn·Cấp), "📜 n/m" không rơi dòng riêng, bỏ cụm "🏡 ?" lạ. */
+.vic-eyebrow { display: flex; flex-direction: column; gap: 2px; text-transform: none; letter-spacing: 0 }
+.vic-eyebrow small { font-size: 13px; text-transform: uppercase; letter-spacing: .08em }
+.vic-eyebrow .vic-where { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 18px; line-height: 1.2 }
+.vic-eyebrow .vic-badge { min-height: 0; padding: 1px 8px; font-size: 12px; white-space: nowrap }
+.vic-stage { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center }
+.vic-stage .vic-prog { white-space: nowrap }
+/* K-245 UR-20: bỏ cụm "🏡 ?" nên cột phải chừa chỗ cho nút ✖ (không chồng lên "Về làng"). */
+.victory .vic-right { padding-top: 52px }

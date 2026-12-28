@@ -660,7 +660,7 @@ function Pause({ app }: { app: App }) {
           <Icon atlas="icons_ui" frame="settings" size={24} /> Cài đặt
         </button>
         <button class="btn ghost" data-nav data-testid="switch-player" onClick={() => void app.switchPlayer()}>
-          Đổi người chơi (đã lưu tiến độ)
+          Đổi người chơi
         </button>
         <InstallButton />
         </div>

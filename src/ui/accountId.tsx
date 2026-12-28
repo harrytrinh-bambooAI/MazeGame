@@ -176,9 +176,9 @@ export function IdRow({ app }: { app: App }) {
   if (!charId || !id) return null;
   return (
     <div class="ai-row" data-testid="settings-id">
-      <span aria-label="ID của bạn">🆔</span>
+      <span>🆔 Mã của bé</span>
       <b data-testid="settings-id-value">{id}</b>
-      <button class="btn ghost" data-nav data-testid="settings-id-speak" aria-label="Đọc ID" onClick={() => speech.speak(speakId(id))}>🔊</button>
+      <button class="btn ghost" data-nav data-testid="settings-id-speak" aria-label="Đọc mã" onClick={() => speech.speak(speakId(id))}>🔊 Đọc mã</button>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { useCallback, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { stationContracts, stationStory } from '@/domain/story/station';
 import { AtlasSprite } from './atlasSprite';
+import { Icon } from './icons';
 import { useKeyboardNav, usePhoneLand, useStore } from './hooks';
 
 /** Khung hội thoại: hình NPC bên trái, lời thoại bên phải. */
@@ -103,7 +104,7 @@ export function StationScreen({ app }: { app: App }) {
                       {q.title}
                     </b>
                     <small>
-                      {status === 'need_level' ? `Cần cấp ${q.minLevel}` : status === 'need_prereq' ? 'Xong nhiệm vụ trước' : `+${q.exp.toLocaleString('vi-VN')} EXP · +${q.gold.toLocaleString('vi-VN')} 🪙`}
+                      {status === 'need_level' ? `Cần cấp ${q.minLevel}` : status === 'need_prereq' ? 'Xong nhiệm vụ trước' : <>{`+${q.exp.toLocaleString('vi-VN')} EXP · +${q.gold.toLocaleString('vi-VN')} `}<Icon atlas="icons_ui" frame="cur_gold" size={14} /></>}
                     </small>
                   </span>
                   <span class="go">{status === 'available' ? '▶' : '🔒'}</span>

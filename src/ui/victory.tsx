@@ -142,12 +142,12 @@ export function Victory({ app }: { app: App }) {
       <div class="panel victory" data-testid="victory" data-busy={nav ?? undefined}>
         {pk !== 'guest' && <CloseX onClose={village} label="Về làng" />}
         <div class="vic-left">
-          <div class="eyebrow">Hoàn thành · {summary.levelName}{playedRegion ? <span data-testid="victory-map"> · {mapBadge(playedRegion)}</span> : null}</div>
-          {stageNote && <div class="vic-stage" data-testid="victory-progress">{stageNote} · 📜 {prog}</div>}
+          <div class="eyebrow vic-eyebrow"><small>Hoàn thành</small><span class="vic-where">{summary.levelName}{playedRegion ? <span class="chip vic-badge" data-testid="victory-map">{mapBadge(playedRegion)}</span> : null}</span></div>
+          {stageNote && <div class="vic-stage" data-testid="victory-progress"><span>{stageNote}</span> <span class="vic-prog">📜 {prog}</span></div>}
           <div class="stats vic-stats">
             <div><b>{fmtTime(summary.timeMs)}</b><small>⏱</small></div>
             <div><b class="exp">+{summary.exp}</b><small>EXP</small></div>
-            <div><b class="gold">+{summary.gold}</b><small>🪙</small></div>
+            <div><b class="gold">+{summary.gold}</b><small><Icon atlas="icons_ui" frame="cur_gold" size={16} /></small></div>
             <div><b>{summary.defeated}</b><small>⚔️</small></div>
             <div><b>{summary.chests}</b><small>🧰</small></div>
           </div>
@@ -166,7 +166,7 @@ export function Victory({ app }: { app: App }) {
           {pk === 'guest' && playedRegionNext && (
             <div class="vic-maps" data-testid="vic-maps-guest"><span class="chip vic-map selected" data-testid="vic-map-picked" aria-label={`${playedRegionNext.name} · Màn ${playedRegionNext.index}`}>{playedRegionNext.index} <small>Cấp {playedRegionNext.levelRange![0]}–{playedRegionNext.levelRange![1]}</small></span></div>
           )}
-          {inParty ? <MateStrip mates={party.mates} onKick={pk === 'guest' ? undefined : (seat) => { if (!party.kick(seat)) app.toast('👢…', 'info'); }} /> : <div class={`vic-ask${rest ? ' tired' : ''}`} aria-hidden="true">{rest ? '😴 ' : ''}🏡 ?</div>}
+          {inParty ? <MateStrip mates={party.mates} onKick={pk === 'guest' ? undefined : (seat) => { if (!party.kick(seat)) app.toast('👢…', 'info'); }} /> : null}
           {pk !== 'guest' && (
             <button class={`btn vic-big ${rest ? 'primary' : 'ghost'}`} data-nav data-testid="victory-village" aria-label="Về làng" aria-disabled={nav ? 'true' : undefined} onClick={village}>
               <span class="vic-ico">🏡</span> Về làng

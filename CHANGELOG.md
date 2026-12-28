@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa 17 lỗi UI iPhone ngang đợt 2: bảng chỉ số đồ thẳng cột + icon so sánh, dòng tổng búp bê không bị cắt, Tạm dừng hàng nút đều, Cài đặt hết nhãn trùng, màn thắng tiêu đề gọn, đồng xu thưởng thành icon vàng, thẻ vùng Hành trình không lấy lượt dở vùng khác, Cẩm nang tên thẻ 2 dòng, Sưu tập ẩn thanh trống (Sven, K-251228-245).
 - 🔀 Gộp 0.7.14 vào nhánh 0.8 (Bán nhanh chọn theo loại, bảng so sánh đồ, giao diện vừa mọi cỡ màn, chip 💡 Gợi ý giữ nguyên)
 
 - Sửa 2 bài kiểm Balo cho khớp bản hiện tại: thanh công cụ có 4 nút (thêm chip 💡 Gợi ý đã chốt K-225) và Bán nhanh tick màu rồi xác nhận; game không đổi (Sven, K-251228-255)
