@@ -1,6 +1,6 @@
 {
   "_note": "Chuỗi nhiệm vụ Lời Nhắn L1–L5 (US-090-8/10). live = cờ MAP_SKIN_LIVE (tắt = game y như 0.8.3). region = vùng đích: nơi chơi ván và tính thưởng; step.region = vùng của bước theo bảng 'Nối' (bước ở làng thì chơi ván ở vùng đích). template = loại bước; variant = id mẫu trong quests.json có loại bước đó. reward.level = cấp tính thưởng (1 hợp đồng Trung bình, PD-485); reward.flag = cờ cosmetic nhận ở bước 3 (PD-486). unlock.story = nhiệm vụ cốt truyện phải xong; vắng = vùng đích đã mở. Không có thoại (T.B.D theo kịch bản).",
-  "live": false,
+  "live": true,
   "chains": [
     {
       "id": "L1",

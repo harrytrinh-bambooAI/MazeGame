@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bật chuỗi Lời Nhắn cho mọi người chơi (cờ questChains.live = true) để kiểm đúng cấu hình phát hành 0.9.0
 - Bộ map tuỳ chọn đầu tiên "Mê Cung Neon" cho cả 5 vùng và Làng: tường sáng viền neon màu từng vùng, sàn lưới tối, cửa / chìa / bẫy giữ nguyên hình cũ; mới có hình, chưa chọn được trong game (Heather, B-K-251229-297).
 - Bộ map: dữ liệu 4 bộ (Neon mở sẵn; Robot, Pha Lê, Nhà Cây chờ hình) và lệnh chọn bộ cho từng vùng, lưu theo từng bé, bộ chưa mở thì không chọn được (Will, B-K-251229-300).
 - Căn cứ có tab 🎨 "Trang trí map": chọn Gốc hay Neon cho từng vùng, bấm là đổi ngay, vào map thấy bộ mới (ngày và đêm); mỗi bé một lựa chọn, atlas Neon lỗi thì tự về hình Gốc (Will, B-K-251229-300).
