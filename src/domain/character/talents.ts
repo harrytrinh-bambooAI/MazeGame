@@ -1,0 +1,111 @@
+// Cây Trấn Phái (US-091-7, 091-8, 091-10): ngân sách 8, giá, cổng cấp / nhiệm vụ Thử Luyện. Hàm thuần; luật cây ở domain, sim chỉ nhận số đã tính.
+// Cờ `tal:<classId>:<nodeId>` = true (theo nghề, đổi nghề không mất). T0 (Lối đã chọn) miễn phí; mỗi nghề 1 Lối ở 0.9.1 nên T0 mặc định là Lối duy nhất.
+import type { ClassId, Content, StoryQuest, TalentNode, TalentTree } from '@/content';
+import { storyDone, storyStatus, type StoryStatus } from '../story/story';
+import { masteryStars } from './mastery';
+
+type Flags = Readonly<Record<string, true>>;
+
+export const talentFlag = (classId: ClassId, nodeId: string) => `tal:${classId}:${nodeId}`;
+/** TALENT_LIVE (G3): tắt = game y như 0.9.0. */
+export const talentLive = (content: Content) => content.talents.live;
+
+export const talentTreeOf = (content: Content, classId: ClassId): TalentTree | undefined => content.talents.trees.find((t) => t.classId === classId);
+const nodesOf = (tree: TalentTree) => tree.branches.flatMap((b) => b.nodes.map((n) => ({ node: n, laneId: b.laneId })));
+
+/** Lối đã chọn: nút T0 có cờ; chưa có thì Lối mặc định (Lối đầu / duy nhất của cây). Không ghi cờ. */
+export function talentLaneOf(content: Content, classId: ClassId, flags: Flags): string | undefined {
+  const tree = talentTreeOf(content, classId);
+  if (!tree) return undefined;
+  const chosen = tree.branches.find((b) => b.nodes.some((n) => n.tier === 0 && flags[talentFlag(classId, n.id)]));
+  return (chosen ?? tree.branches[0])?.laneId;
+}
+
+/** Nút đã có: cờ `tal:*` hợp lệ của cây + T0 của Lối đã chọn (mặc định). */
+export function talentOwned(content: Content, classId: ClassId, flags: Flags): Set<string> {
+  const tree = talentTreeOf(content, classId);
+  const out = new Set<string>();
+  if (!tree) return out;
+  const lane = talentLaneOf(content, classId, flags);
+  for (const { node, laneId } of nodesOf(tree)) if (flags[talentFlag(classId, node.id)] || (node.tier === 0 && laneId === lane)) out.add(node.id);
+  return out;
+}
+
+/** open = mua được; level = 🔒 chưa đủ cấp; quest = 📜 chưa xong nhiệm vụ; prev = thiếu tầng trước cùng Lối; points = hết điểm. */
+export type TalentState = 'owned' | 'open' | 'level' | 'quest' | 'prev' | 'points';
+
+const nodeState = (content: Content, classId: ClassId, n: TalentNode, laneId: string, owned: ReadonlySet<string>, level: number, flags: Flags, left: number): TalentState => {
+  if (owned.has(n.id)) return 'owned';
+  if (!n.requires.every((r) => owned.has(r))) return 'prev';
+  const lane = content.engines.lanes.find((l) => l.id === laneId);
+  const early = n.gate.earlyLevel !== undefined && !!lane && masteryStars(flags, classId, laneId) >= lane.mastery.earlyT4Stars;
+  if (level < (early ? n.gate.earlyLevel! : n.gate.level)) return 'level';
+  const q = n.gate.story ? content.storyById.get(n.gate.story) : undefined;
+  if (q && !storyDone(content, { level, flags }, q)) return 'quest';
+  return n.cost > left ? 'points' : 'open';
+};
+
+/** Điểm đã tiêu / còn lại và trạng thái từng nút. `owned` thường là `talentOwned(...)`. */
+export function talentSpend(content: Content, tree: TalentTree, owned: ReadonlySet<string>, level: number, flags: Flags) {
+  const all = nodesOf(tree);
+  const spent = all.filter(({ node }) => owned.has(node.id)).reduce((a, { node }) => a + node.cost, 0);
+  const left = content.talents.budget - spent;
+  return { spent, left, nodes: all.map(({ node, laneId }) => ({ id: node.id, tier: node.tier, cost: node.cost, state: nodeState(content, tree.classId, node, laneId, owned, level, flags, left) })) };
+}
+
+export type TalentBuy = { ok: true; node: TalentNode } | { ok: false; reason: 'live' | 'unknown' | TalentState };
+
+/** Kiểm mua một nút (mỗi nút một lần). Cờ TALENT_LIVE tắt → từ chối. */
+export function talentBuyCheck(content: Content, classId: ClassId, nodeId: string, level: number, flags: Flags): TalentBuy {
+  if (!talentLive(content)) return { ok: false, reason: 'live' };
+  const tree = talentTreeOf(content, classId);
+  const node = tree && nodesOf(tree).find((x) => x.node.id === nodeId)?.node;
+  if (!tree || !node) return { ok: false, reason: 'unknown' };
+  const st = talentSpend(content, tree, talentOwned(content, classId, flags), level, flags).nodes.find((x) => x.id === nodeId)!.state;
+  return st === 'open' ? { ok: true, node } : { ok: false, reason: st };
+}
+
+/** Cờ phải xoá khi tẩy: mọi nút giá ≥ 1 của nghề. Cờ T0 và `mastery:*` không bao giờ bị xoá. */
+export function talentRespecFlags(content: Content, classId: ClassId, flags: Flags): string[] {
+  const tree = talentTreeOf(content, classId);
+  if (!tree) return [];
+  return nodesOf(tree).filter(({ node }) => node.cost >= 1 && flags[talentFlag(classId, node.id)]).map(({ node }) => talentFlag(classId, node.id));
+}
+
+/** Tẩy chỉ ở Làng (vùng `village`); `levelId` là id nơi đang đứng ("village", "gen:forest:…|…", "boss:…"). */
+export const talentRespecPlace = (levelId: string) => levelId.split('|')[0] === 'village';
+
+/** Mở tầng đủ cấp + nhiệm vụ (kể cả đã mua), không xét điểm — nhắc HUD / `unlockReady` của Trấn Phái. */
+export function talentUnlockReady(content: Content, classId: ClassId, nodeId: string, level: number, flags: Flags): boolean {
+  const tree = talentTreeOf(content, classId);
+  if (!tree) return false;
+  const st = talentSpend(content, tree, talentOwned(content, classId, flags), level, flags).nodes.find((x) => x.id === nodeId)?.state;
+  return st === 'owned' || st === 'open' || st === 'points';
+}
+
+/** Đủ cấp nhưng chưa xong Thử Luyện → tên nhiệm vụ (HUD `pendingRitual`); cờ tắt hoặc không có → null. */
+export function talentPendingRitual(content: Content, classId: ClassId, level: number, flags: Flags): string | null {
+  if (!talentLive(content)) return null;
+  const tree = talentTreeOf(content, classId);
+  if (!tree) return null;
+  const owned = talentOwned(content, classId, flags);
+  for (const { node } of nodesOf(tree)) {
+    if (owned.has(node.id) || !node.gate.story) continue;
+    const q = content.storyById.get(node.gate.story);
+    if (q && level >= node.gate.level && !storyDone(content, { level, flags }, q)) return q.title;
+  }
+  return null;
+}
+
+/** Thử Luyện của nghề hiện cho bé (đã đủ cấp mốc); cờ TALENT_LIVE tắt → rỗng. */
+export function talentQuestsFor(content: Content, classId: ClassId, level: number, flags: Flags): { quest: StoryQuest; status: StoryStatus }[] {
+  if (!talentLive(content)) return [];
+  const tree = talentTreeOf(content, classId);
+  if (!tree) return [];
+  const out: { quest: StoryQuest; status: StoryStatus }[] = [];
+  for (const { node } of nodesOf(tree)) {
+    const q = node.gate.story ? content.storyById.get(node.gate.story) : undefined;
+    if (q && level >= q.minLevel) out.push({ quest: q, status: storyStatus(content, { level, flags }, q) });
+  }
+  return out;
+}
