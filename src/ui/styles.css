@@ -3360,11 +3360,12 @@ body.touch-on .toasts {
 }
 
 /* K-105: nút 🔄 Tải lại nổi ở góc trái trên → hàng đầu Căn cứ chừa chỗ, tab Balo không bị chồng. */
-@media (max-width: 1000px) {
-  .overlay.base:not(.in-maze) .base-head {
-    padding-left: calc(max(8px, var(--sa-l, 0px)) + 58px);
-  }
+.overlay.base:not(.in-maze) .base-head {
+  padding-left: calc(max(8px, var(--sa-l, 0px)) + 58px); /* B-287: mọi khổ (trước chỉ ≤1000 → ↻ đè tên ở 1440/1920/iPad) */
 }
+
+/* B-287: đang mở Căn cứ/Balo hay Tạm dừng thì toast thường (tự mặc đồ, lên cấp…) không hiện đè bảng; cảnh báo vẫn hiện. */
+#ui:not(:has([data-testid='victory'])):has(.overlay.base, .overlay.dim) .toasts .toast:not(.warn) { display: none; }
 
 /* --- Cài đặt → Tay cầm (IN-47) --- */
 .pad-test { display: flex; flex-direction: column; gap: 4px; }
