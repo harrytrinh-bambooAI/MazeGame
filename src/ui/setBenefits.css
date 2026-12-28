@@ -26,3 +26,5 @@ button.doll-set { background: #0b0a19cc; border: 2px solid var(--gold); border-r
 .bag-item .il-setmark.tile { left: -4px; top: -4px; bottom: auto }
 .bag-item .il-setmark .stm { height: 16px; min-width: 16px; font-size: 10px; padding: 0 2px }
 @media (max-width: 700px) { button.doll-set { flex-direction: column; justify-content: center; gap: 2px; padding: 2px 3px } button.doll-set .stm { height: 16px; min-width: 16px; font-size: 10px } button.doll-set .stc { gap: 2px } button.doll-set .stc > b { font-size: 11px } } /* B-283: 2 bộ vẫn nằm lọt khoảng trống giữa hàng ô đầu */
+/* B-286 D01: bảng Sắp xếp / Bán nhanh nằm trên thanh bộ đồ (z-index 2) và bảng bộ (3) của Balo */
+.overlay:has(> .sort-panel, > .quicksell) { z-index: 10 }
