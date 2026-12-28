@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.8.4] · 2026-12-29
 - Chìa khóa vẽ lại cho ra hình chìa: thân thép + 2 răng rõ, đầu là chiếc lá ở Rừng (ô chìa × N trên HUD, chìa trên sàn, chip nhặt chìa của đội); Mỏ/Đầm/Thành/Lâu Đài dùng cùng kiểu chìa, đầu pha lê màu vùng (Heather, B-K-251228-290).
 - Ô Mục tiêu trên HUD vẽ hình chìa mới (cùng hình ô chìa × N) thay biểu tượng 🔑 cũ; sửa kiểm thử "chạm chân dung" cho đúng hành vi hiện tại (mở bảng nhân vật), không phải lỗi của người chơi (Hank, B-K-251229-294).
 - Cửa hàng: kệ ghim giờ chứa tối đa 10 món (trước là 3); kệ cuộn trong khung riêng nên không kéo dài cả trang (B-K-251228-291)
