@@ -116,3 +116,5 @@
 .quicksell .qs-grid { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; overflow-y: auto }
 /* K-245 UR-05: điện thoại ngang — dòng tổng gọn hơn để số 4 chữ số (HP 1.020) và SPD không bị cắt */
 @media (max-height: 500px) { .doll-stats { gap: 2px; padding: 0 2px } .doll-stats li { font-size: 11px; gap: 1px } .doll-stats li small { font-size: 9px } .doll-stats li .icon { transform: scale(.85) } }
+/* B-292: khổ thấp có vùng an toàn dưới (812×375, sa-b 21): lấy lại chỗ ở lề + dòng chỉ số để 6 ô × 44 px mỗi cột không chồng nhau */
+@media (max-height: 500px) { .doll-col { padding: 2px 6px !important; gap: 2px } .doll-stats { height: 16px } }

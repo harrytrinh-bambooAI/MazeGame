@@ -5,18 +5,18 @@ import { newGameByKeyboard } from './helpers';
 test.setTimeout(150_000);
 test.use({ actionTimeout: 15_000 });
 const app = <T,>(page: Page, body: string) => page.evaluate(`(async () => { const app = window.__mca.app; ${body} })()`) as Promise<T>;
-const SIZES = [{ w: 667, h: 375, touch: true }, { w: 844, h: 390, touch: true }, { w: 932, h: 430, touch: true }, { w: 1440, h: 900, touch: false }, { w: 1920, h: 1080, touch: false }];
+const SIZES = [{ w: 667, h: 375, touch: true }, { w: 812, h: 375, touch: true, sa: '0,50,21,50' }, { w: 844, h: 390, touch: true, sa: '0,47,21,47' }, { w: 844, h: 390, touch: true }, { w: 932, h: 430, touch: true }, { w: 1440, h: 900, touch: false }, { w: 1920, h: 1080, touch: false }];
 const TAG = process.env['B292_TAG'] ?? 'after';
 const SLOTS = ['helmet', 'armor', 'cloak', 'shield', 'pants', 'boots', 'necklace', 'gloves', 'weapon', 'ring', 'ring2', 'belt'];
 type R = { x: number; y: number; width: number; height: number };
 const hit = (a: R, b: R) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 const inside = (a: R, b: R) => a.x >= b.x - 1 && a.y >= b.y - 1 && a.x + a.width <= b.x + b.width + 1 && a.y + a.height <= b.y + b.height + 1;
 
-for (const { w, h, touch } of SIZES) {
-  test.describe(`Chip bộ + chi tiết bộ ${w}x${h}`, () => {
+for (const { w, h, touch, sa } of SIZES) {
+  test.describe(`Chip bộ + chi tiết bộ ${w}x${h}${sa ? ` sa ${sa}` : ''}`, () => {
     test.use({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch });
     test('3 bộ: chip không đè ô, chi tiết bộ trong khung phải', async ({ page }) => {
-      await newGameByKeyboard(page, 'Bo');
+      await newGameByKeyboard(page, 'Bo', { query: sa ? `&sa=${sa}` : '' });
       await app(page, 'app.updateSettings({ autoEquip: false });');
       const id = 'app.store.get().charId';
       await app(page, `const id = ${id}; for (const s of Object.keys(app.service.view(id).character.equipment)) await app.service.dispatch({ type: 'item.unequip', charId: id, requestId: 'u-' + s, slot: s });`);
@@ -28,7 +28,7 @@ for (const { w, h, touch } of SIZES) {
         const v = app.service.view(id);
         for (const [k, s] of plan) { const it = [...v.items.values()].find((x) => x.slot === s && x.setId === k && x.state === 'OWNED'); if (it) await app.service.dispatch({ type: 'item.equip', charId: id, requestId: 'e-' + s, itemId: it.id }); }`);
       await app(page, `await app.openBase(${id}, 'bag');`);
-      await page.screenshot({ path: `Docs/qa/b292/${TAG}-chip-${w}x${h}.png` });
+      await page.screenshot({ path: `Docs/qa/b292/${TAG}-chip-${w}x${h}${sa ? '-sa' : ''}.png` });
       if ((await page.getByTestId('bag-doll').count()) === 0) return; // khổ lớn: Balo cổ điển, không có búp bê
       const rects = async () => {
         const out: Record<string, R> = {};
@@ -50,7 +50,7 @@ for (const { w, h, touch } of SIZES) {
       }
       await page.getByTestId('doll-set').click();
       await page.waitForTimeout(300);
-      await page.screenshot({ path: `Docs/qa/b292/${TAG}-set-${w}x${h}.png` });
+      await page.screenshot({ path: `Docs/qa/b292/${TAG}-set-${w}x${h}${sa ? '-sa' : ''}.png` });
       const det = page.getByTestId('set-detail');
       await expect(det).toBeVisible();
       const pane = (await page.getByTestId('detail-pane').boundingBox())!;
