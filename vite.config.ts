@@ -4,6 +4,7 @@ import { isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { buildAssetManifest } from './tools/assetManifest.mjs';
 
 /** Sinh dist/sw.js (E17 chơi offline): danh sách phần lõi cần lưu sẵn + phiên bản theo nội dung. Atlas tải sau (xem src/offline.ts). */
 function offlinePlugin(): Plugin {
@@ -17,6 +18,9 @@ function offlinePlugin(): Plugin {
     closeBundle() {
       if (!existsSync(outDir)) return; // build lỗi trước khi ghi dist: đừng che lỗi gốc
       const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
+      // B-293: sổ tài nguyên của bản này (bộ atlas + số frame + mã băm; mọi tệp tĩnh ngoài build/ → mã băm). App và sw.js tải theo sổ này.
+      const assetManifest = buildAssetManifest({ paths: walk(outDir).map((x) => relative(outDir, x).split('\\').join('/')), read: (p) => readFileSync(join(outDir, p)), appVersion: pkg.version });
+      writeFileSync(join(outDir, 'assets/asset-manifest.json'), JSON.stringify(assetManifest));
       const files = walk(outDir)
         .map((f) => relative(outDir, f).split('\\').join('/'))
         .filter((f) => f !== 'sw.js' && !f.startsWith('assets/atlases/') && !f.endsWith('.html') && !f.endsWith('.map') && !/(^|\/)testHooks-[^/]*\.js$/.test(f)) // chunk hook test chỉ tải ở bản dev/?dev — không lưu sẵn cho máy người chơi
@@ -31,11 +35,8 @@ function offlinePlugin(): Plugin {
       const shell = ['./', ...files];
       const hash = createHash('sha1');
       for (const f of files) hash.update(f).update(readFileSync(join(outDir, f)));
-      // Atlas không băm trong tên (giọng đọc đã có mã băm trong tên .mp3): sw lưu theo URL kèm ?h=<mã băm nội dung> nên đổi nội dung là máy phải tải lại (B-K-251228-281).
-      const hashes: Record<string, string> = {};
-      for (const f of walk(outDir).map((x) => relative(outDir, x).split('\\').join('/')).sort()) {
-        if (f.startsWith('assets/atlases/')) hashes[f] = createHash('sha1').update(readFileSync(join(outDir, f))).digest('hex').slice(0, 8);
-      }
+      // Tệp tĩnh không băm trong tên (giọng đọc đã có mã băm trong tên .mp3): sw lưu theo URL kèm ?h=<mã băm nội dung> nên đổi nội dung là máy phải tải lại (B-K-251228-281).
+      const hashes: Record<string, string> = assetManifest.files;
       hash.update(JSON.stringify(hashes));
       const sw = readFileSync(fileURLToPath(new URL('./tools/sw.template.js', import.meta.url)), 'utf8')
         .replace("'__VERSION__'", () => JSON.stringify(hash.digest('hex').slice(0, 12)))

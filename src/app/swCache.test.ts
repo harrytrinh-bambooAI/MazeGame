@@ -68,8 +68,8 @@ describe('sw.template cache', () => {
     const sw = boot('new', store, async () => ({ ok: true }), { 'assets/atlases/a.png': 'aaaaaaaa' });
     await sw.run('install', {});
     await sw.run('activate', {});
-    expect([...store.keys()]).toEqual(['mca-new-r3']);
-    const urls = [...store.get('mca-new-r3')!.m.keys()];
+    expect([...store.keys()]).toEqual(['mca-new-r4']);
+    const urls = [...store.get('mca-new-r4')!.m.keys()];
     expect(urls).toContain('http://x/assets/atlases/a.png?h=aaaaaaaa');
     expect(urls).toContain('http://x/audio/voice/v.mp3');
     expect(urls).not.toContain('http://x/assets/index-old.js');
@@ -86,13 +86,14 @@ describe('sw.template cache', () => {
     const sw = boot('new', store, async () => (fetched++, { ok: true, clone() { return this; } } as never), { 'assets/atlases/icons_items.png': 'bbbbbbbb', 'assets/atlases/fx_skills.png': '22222222' });
     await sw.run('install', {});
     await sw.run('activate', {});
-    const urls = [...store.get('mca-new-r3')!.m.keys()];
+    const urls = [...store.get('mca-new-r4')!.m.keys()];
     expect(urls).toEqual(expect.arrayContaining(['http://x/audio/voice/v.mp3']));
     expect(urls.filter((u) => u.includes('atlases'))).toEqual([]);
+    fetched = 0; // đếm từ đây: lần tải của bước cài shell không tính
     // trang xin atlas không mã băm → không được trả bản cũ, phải ra mạng và lưu dưới URL có mã
     await sw.run('fetch', { request: { url: 'http://x/assets/atlases/icons_items.png', method: 'GET', mode: 'cors' } });
     expect(fetched).toBe(1);
-    expect([...store.get('mca-new-r3')!.m.keys()]).toContain('http://x/assets/atlases/icons_items.png?h=bbbbbbbb');
+    expect([...store.get('mca-new-r4')!.m.keys()]).toContain('http://x/assets/atlases/icons_items.png?h=bbbbbbbb');
     await sw.run('fetch', { request: { url: 'http://x/assets/atlases/icons_items.png', method: 'GET', mode: 'cors' } });
     expect(fetched).toBe(1); // lần 2: trúng cache
   });
@@ -121,12 +122,12 @@ describe('sw.template cache', () => {
     expect(fetched).toBe(0);
   });
 
-  it('ACCV-R1: tên cache đổi (-r3) để SW cũ bị xoá khi kích hoạt', async () => {
+  it('ACCV-R1: tên cache đổi (-r4) để SW cũ bị xoá khi kích hoạt', async () => {
     const store = new Map<string, FakeCache>();
     store.set('mca-cur', new FakeCache());
     const sw = boot('cur', store, async () => ({ ok: true }));
     await sw.run('install', {});
     await sw.run('activate', {});
-    expect([...store.keys()]).toEqual(['mca-cur-r3']);
+    expect([...store.keys()]).toEqual(['mca-cur-r4']);
   });
 });

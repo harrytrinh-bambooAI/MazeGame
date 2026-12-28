@@ -12,8 +12,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
-    preloadManifest(this);
-    this.load.once('filecomplete-json-asset-manifest', () => {
+    preloadManifest(this, () => {
       if (getManifest(this)) queueBundle(this, 'core');
     });
     const bar = this.add.rectangle((layout.w / 2) * ZOOM, (VIEW_H / 2) * ZOOM, 0, 10, COLORS.cyan).setScale(ZOOM);

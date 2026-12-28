@@ -1,7 +1,8 @@
 // Cập nhật bản mới (UPD-01): nút 🔄 nổi ở màn chính / Hành trình khi có bản đang chờ + dòng "Kiểm tra cập nhật" trong Cài đặt.
 import type { App } from '@/app/App';
 import { APP_VERSION } from '@/app/version';
-import { UPDATE_CHIP_SCREENS, canApplyUpdateNow, canShowUpdateChip, partyOpenStore, updateActions, updateStore } from '@/app/swUpdate';
+import { useEffect } from 'preact/hooks';
+import { UPDATE_CHIP_SCREENS, canApplyUpdateNow, canShowUpdateChip, partyOpenStore, reloadNow, updateActions, updateStore } from '@/app/swUpdate';
 import { useStore } from './hooks';
 import { Icon } from './icons';
 import { ReloadButton } from './reloadButton';
@@ -13,6 +14,14 @@ export function UpdateChip({ app }: { app: App }) {
   const splash = useStore(app.store, (s) => s.splash);
   const rm = useStore(app.store, (s) => s.settings.reduceMotion);
   const inParty = useStore(partyOpenStore, (s) => s.open);
+  // B-293: có bản chờ mà đang ở màn tiêu đề / căn cứ (không giữa ván, không chơi chung) → tự áp dụng sau khi lưu, khỏi bấm 🔄.
+  useEffect(() => {
+    if (status !== 'available' || splash || inParty || (screen !== 'title' && screen !== 'base')) return;
+    void reloadNow(async () => {
+      app.bus.emit('saveNow', undefined);
+      await app.flushPlaytime();
+    }, 'available');
+  }, [status, screen, splash, inParty]);
   // UPD-03: chưa có bản mới vẫn có nút 🔄 Tải lại (không đập) ở màn chính / Hành trình / căn cứ.
   if (status !== 'available' && !splash && !inParty && UPDATE_CHIP_SCREENS.includes(screen)) return <ReloadButton app={app} class="reload-chip" />;
   if (!canShowUpdateChip(status, screen, !!splash, inParty)) return null;

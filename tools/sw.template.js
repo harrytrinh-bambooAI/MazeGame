@@ -7,10 +7,10 @@
 // - Còn lại: bản đã lưu trước, chưa có thì tải mạng rồi lưu.
 const VERSION = '__VERSION__';
 const SHELL = __SHELL__;
-// Mã băm nội dung của atlas (đường dẫn tương đối → 8 ký tự). Atlas không băm trong tên nên lưu cache theo URL kèm ?h=<mã> (B-K-251228-281).
+// Mã băm nội dung của mọi tệp tĩnh không băm trong tên (atlas, manifest, config, icon, ui…; đường dẫn tương đối → 8 ký tự) → lưu cache theo URL kèm ?h=<mã> (B-K-251228-281, B-K-251228-293).
 const HASHES = __HASHES__;
-// -r3: đổi tên cache để máy còn atlas cũ không mã băm (bản ≤0.8.1 dùng mãi atlas cũ) bỏ chúng khi kích hoạt bản này.
-const CACHE = `mca-${VERSION}-r3`;
+// -r4: đổi tên cache để máy còn tệp cũ không mã băm (atlas, manifest, config, icon…) bỏ chúng khi kích hoạt bản này.
+const CACHE = `mca-${VERSION}-r4`;
 const SCOPE_PATH = new URL(self.registration.scope).pathname;
 // URL dùng làm khoá cache cho tệp có mã băm; tệp khác → null.
 const keyOf = (u) => {
@@ -22,7 +22,18 @@ const keyOf = (u) => {
 };
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
+  // Tệp có mã băm lưu dưới URL kèm ?h=<mã> (khớp đúng cách cacheFirst tra cứu).
+  e.waitUntil(
+    caches.open(CACHE).then((c) =>
+      Promise.all(
+        SHELL.map(async (u) => {
+          const res = await fetch(u, { cache: 'reload' });
+          if (!res.ok) throw new Error(`${u} ${res.status}`);
+          await c.put(keyOf(u) ?? new URL(u, self.registration.scope).href, res);
+        }),
+      ),
+    ),
+  );
   // Không skipWaiting ở đây: bản mới chờ tới khi trang gửi { type: 'SKIP_WAITING' } (nút 🔄, UPD-01).
 });
 
@@ -63,10 +74,12 @@ const networkFirst = async (req) => {
   const cache = await caches.open(CACHE);
   try {
     const res = await fetch(req);
-    if (res.ok) await cache.put(req, res.clone());
+    if (res.ok) await cache.put(keyOf(req) ?? req, res.clone());
     return res;
   } catch (err) {
-    const hit = (await cache.match(req, { ignoreSearch: true, ignoreVary: true })) ?? (await anyCache(req)) ?? (req.mode === 'navigate' ? await cache.match('./') : undefined);
+    // Tệp có mã băm: chỉ nhận đúng bản (URL kèm mã), không mượn bản cũ của cache khác.
+    const key = keyOf(req);
+    const hit = key ? await cache.match(key) : ((await cache.match(req, { ignoreSearch: true, ignoreVary: true })) ?? (await anyCache(req)) ?? (req.mode === 'navigate' ? await cache.match('./') : undefined));
     if (hit) return hit;
     throw err;
   }
@@ -97,7 +110,7 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return; // API tài khoản: đi thẳng mạng, không cache, không chặn (ACCV-R1)
   const rel = url.pathname.slice(new URL(self.registration.scope).pathname.length);
-  if (req.mode === 'navigate' || rel === '' || rel === 'index.html' || rel.startsWith('config/') || rel === 'assets/manifest.json' || rel === 'audio/voice/manifest.json') {
+  if (req.mode === 'navigate' || rel === '' || rel === 'index.html' || rel.startsWith('config/') || rel === 'assets/manifest.json' || rel === 'assets/asset-manifest.json' || rel === 'audio/voice/manifest.json') {
     e.respondWith(networkFirst(req));
   } else {
     e.respondWith(cacheFirst(req));
