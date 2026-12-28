@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bộ map tuỳ chọn đầu tiên "Mê Cung Neon" cho cả 5 vùng và Làng: tường sáng viền neon màu từng vùng, sàn lưới tối, cửa / chìa / bẫy giữ nguyên hình cũ; mới có hình, chưa chọn được trong game (Heather, B-K-251229-297).
 
 ## [0.8.4] · 2026-12-29
 - Chìa khóa vẽ lại cho ra hình chìa: thân thép + 2 răng rõ, đầu là chiếc lá ở Rừng (ô chìa × N trên HUD, chìa trên sàn, chip nhặt chìa của đội); Mỏ/Đầm/Thành/Lâu Đài dùng cùng kiểu chìa, đầu pha lê màu vùng (Heather, B-K-251228-290).
