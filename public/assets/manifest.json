@@ -1043,6 +1043,18 @@
       }
     },
     {
+      "key": "tiles_crystal_crystal_mine",
+      "group": "tiles_crystal_crystal_mine",
+      "png": {
+        "1": "atlases/tiles_crystal_crystal_mine.png",
+        "2": "atlases/tiles_crystal_crystal_mine@2x.png"
+      },
+      "json": {
+        "1": "atlases/tiles_crystal_crystal_mine.json",
+        "2": "atlases/tiles_crystal_crystal_mine@2x.json"
+      }
+    },
+    {
       "key": "tiles_crystal_mine",
       "group": "tiles_crystal_mine",
       "png": {
@@ -1163,6 +1175,18 @@
       }
     },
     {
+      "key": "tiles_robot_forest",
+      "group": "tiles_robot_forest",
+      "png": {
+        "1": "atlases/tiles_robot_forest.png",
+        "2": "atlases/tiles_robot_forest@2x.png"
+      },
+      "json": {
+        "1": "atlases/tiles_robot_forest.json",
+        "2": "atlases/tiles_robot_forest@2x.json"
+      }
+    },
+    {
       "key": "tiles_sun_moon_castle",
       "group": "tiles_sun_moon_castle",
       "png": {
@@ -1172,6 +1196,18 @@
       "json": {
         "1": "atlases/tiles_sun_moon_castle.json",
         "2": "atlases/tiles_sun_moon_castle@2x.json"
+      }
+    },
+    {
+      "key": "tiles_treebase_village",
+      "group": "tiles_treebase_village",
+      "png": {
+        "1": "atlases/tiles_treebase_village.png",
+        "2": "atlases/tiles_treebase_village@2x.png"
+      },
+      "json": {
+        "1": "atlases/tiles_treebase_village.json",
+        "2": "atlases/tiles_treebase_village@2x.json"
       }
     },
     {
@@ -15710,6 +15746,9 @@
       "ranger_m-1",
       "tiles_village"
     ],
+    "crystal_crystal_mine": [
+      "tiles_crystal_crystal_mine"
+    ],
     "crystal_mine": [
       "boss_crystal_crab-0",
       "boss_crystal_crab-1",
@@ -15769,6 +15808,9 @@
     "neon_village": [
       "tiles_neon_village"
     ],
+    "robot_forest": [
+      "tiles_robot_forest"
+    ],
     "sun_moon_castle": [
       "boss_eclipse_dragon-0",
       "boss_eclipse_dragon-1",
@@ -15780,6 +15822,9 @@
       "creep_long_vuot",
       "creep_xa_long",
       "tiles_sun_moon_castle"
+    ],
+    "treebase_village": [
+      "tiles_treebase_village"
     ]
   }
 }

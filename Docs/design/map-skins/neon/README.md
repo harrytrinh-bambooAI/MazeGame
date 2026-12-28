@@ -1,11 +1,11 @@
 # Bộ map Mê Cung Neon: hình tile cho 5 vùng + Làng
-Phiên bản: v1.00 · 2026-12-29 · (Designer) Heather · thẻ B-K-251229-297 · nguồn đề xuất: `Docs/design/MAP-SKIN-OPTIONS.md` v1.00 mục K13 (nhánh `plan/gameplay-next-mapskin`, 962b81dd)
+Phiên bản: v1.01 · 2026-12-29 · (Designer) Heather · thẻ B-K-251229-297 · nguồn đề xuất: `Docs/design/MAP-SKIN-OPTIONS.md` v1.00 mục K13 (nhánh `plan/gameplay-next-mapskin`, 962b81dd)
 
 ## 1. Tóm tắt
 - 6 atlas mới `tiles_neon_<vùng>` (1x + @2x) trong `public/assets/atlases/`, nguồn SVG ở `art/tiles/tiles_neon_<vùng>/`, sinh bằng `node art/src/neon.mjs` rồi `npm run assets`.
-- **Chỉ đổi hình, không đổi luật:** cùng ô 64×64, cùng tên khung, cùng số khung với bộ gốc `tiles_<vùng>`. Code chỉ cần đổi tên atlas `tiles_<vùng>` → `tiles_neon_<vùng>`.
+- **Chỉ đổi hình, không đổi luật:** cùng ô 64×64, cùng tên khung nền với bộ gốc `tiles_<vùng>`; khung tín hiệu lấy từ bộ gốc (v1.01).
 - **Chưa nối vào game.** Mỗi atlas ở bundle riêng `neon_<vùng>`, không bundle nào trong game gọi tới. Dev nối sau cờ `MAP_SKIN_LIVE` (ngoài phạm vi thẻ này).
-- Kiểm bằng máy: `node tools/check-neon-frames.mjs`, kết quả 0 thiếu, 0 thừa, 0 lệch cỡ; tương phản tường/sàn ≥ 3:1 ở cả 6 vùng.
+- Kiểm bằng máy: `node tools/check-neon-frames.mjs`, kết quả 0 thiếu khung nền, 0 khung tín hiệu, 0 lệch cỡ; tương phản tường/sàn ≥ 3:1 ở cả 6 vùng.
 
 ## 2. Vẽ lại gì, giữ gì
 | Nhóm khung | Bộ Neon | Lý do |
@@ -14,7 +14,7 @@ Phiên bản: v1.00 · 2026-12-29 · (Designer) Heather · thẻ B-K-251229-297 
 | `wall_top_0..15` (bitmask N=1 E=2 S=4 W=8) | Vẽ mới: khối tường xám chàm `#8C97D8`, cạnh hở có gờ + vạch neon màu vùng, lõi trắng; ống dẫn cyan mờ nối khối kề | R1; tường sáng hơn sàn rõ, để bé thấy đường cả ngày lẫn đêm |
 | `wall_face_0..2` | Vẽ mới: mặt tường 16 px, vạch / đèn neon màu vùng, bóng đổ | R1 |
 | `deco_0..5` | Vẽ mới: cột đèn, bảng điều khiển, thùng thép, đèn hiệu sàn, bó cáp, đế biểu tượng vùng (nhỏ, xám chàm, không giống vật nhặt) | R1 |
-| Mọi khung còn lại (cửa, chìa, rương, cổng ra, bẫy, công tắc, ô an toàn, cột sáng, máy móc riêng vùng, tháp làng…) | **Chép nguyên** SVG từ `art/tiles/tiles_<vùng>/` | R2: bé đã quen hình tín hiệu; đổi theo skin là mất dấu hiệu đọc trước |
+| Mọi khung còn lại (cửa, chìa, rương, cổng ra, bẫy, công tắc, ô an toàn, cột sáng, máy móc riêng vùng, tháp làng…) | **Không có trong atlas Neon** (từ v1.01); game lấy khung Gốc cùng tên | R2 + AC-090-6-2: tín hiệu luôn là hình mới nhất (bản chép cũ từng giữ chìa trước 0.8.4, BUG-090-R1-01) |
 
 Ghi chú riêng:
 - **Lâu Đài:** `floor_0` vẫn là dấu kim cương đếm nhịp 3 ô (PD-405, AC-M4CASTLE-01-1), vẽ bằng neon vàng; `floor_2` trơn, như bộ gốc.
@@ -49,7 +49,7 @@ Ghi chú riêng:
 | tiles_neon_sun_moon_castle | 67 | 67 | 0 | 0 |
 | tiles_neon_sun_moon_castle@2x | 67 | 67 | 0 | 0 |
 
-Mỗi atlas: 30 khung vẽ mới (5 sàn + 16 mặt trên tường + 3 mặt tường + 6 trang trí), còn lại chép nguyên. Danh sách 30 khung = `SKIN_FRAMES` trong `art/src/neon.mjs`.
+Mỗi atlas: đúng 30 khung vẽ mới (5 sàn + 16 mặt trên tường + 3 mặt tường + 6 trang trí), không có khung tín hiệu (từ v1.01). Danh sách 30 khung = `SKIN_FRAMES` trong `art/src/neon.mjs`.
 
 ## 5. Ảnh mẫu
 Ghép từ atlas @2x: mê cung hành lang 1 ô, tường ghép bitmask như `LevelView`, sàn theo `floorPattern`, trang trí thưa ~9 % ô (game 7 %), vật tín hiệu, Hộ vệ + Sói Thép. **Đêm là bản xấp xỉ:** lớp tối 78 % + vùng sáng quanh anh hùng / cột đèn / ô an toàn / cổng ra, không phải đúng cách game vẽ đêm.
@@ -72,4 +72,5 @@ Ghép từ atlas @2x: mê cung hành lang 1 ô, tường ghép bitmask như `Lev
 - Độ tin cậy chung: cao cho tên khung / cỡ / tương phản (máy kiểm); trung bình cho cảm nhận ngầu trên máy thật (chưa chạy trong game).
 
 ## Lịch sử
+- v1.01 · 2026-12-29 · Bỏ khung tín hiệu khỏi 6 atlas Neon (BUG-090-R1-01); kiểm bằng `node tools/check-neon-frames.mjs` (0 khung tín hiệu) · (Designer) Heather, B-K-251229-305
 - v1.00 · 2026-12-29 · Tạo mới: 6 atlas Neon, script kiểm khung + tương phản, 16 ảnh mẫu · (Designer) Heather, B-K-251229-297

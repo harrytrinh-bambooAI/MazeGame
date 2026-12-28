@@ -5,7 +5,7 @@ import { newGameByKeyboard, waitForMaze } from './helpers';
 test.setTimeout(180_000);
 
 // B-K-251229-300 · US-090-1..4, 7 (bộ map, cờ MAP_SKIN_LIVE). TC-090-1-4, 2-3, 2-4, 2-6, 2-7, 3-1..3-12 (phần có hình), 7-2.
-// Ảnh: Docs/qa/b300/. Chưa có hình cho Robot / Pha Lê / Nhà Cây (`soon`) nên thẻ bị ẩn: AC-090-3-4 (3 thẻ) và 3-7 (thẻ 🔒) chờ art.
+// Ảnh: Docs/qa/b300/. Ba bộ riêng (Robot / Pha Lê / Nhà Cây) có hình từ B-305: ca AC-090-3-4, 3-7, 4-4 ở cuối tệp.
 const OUT = 'Docs/qa/b300';
 mkdirSync(OUT, { recursive: true });
 const SIZES = [{ w: 667, h: 375 }, { w: 932, h: 430 }];
@@ -176,6 +176,132 @@ for (const { w, h } of SIZES) {
         await page.waitForTimeout(600);
         expect(await page.evaluate(() => window.__mca!.maze()!.world.clock.phase)).toBe('night');
         await page.screenshot({ path: `${OUT}/neon-${tag}-game-night-${w}x${h}.png` });
+        expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+      }
+      expect(errors.filter((e) => !/GL Driver|GPU stall|favicon/.test(e))).toEqual([]);
+    });
+  });
+}
+
+// B-K-251229-305 · ba bộ riêng có hình (Robot Rừng, Pha Lê Mỏ, Nhà Cây Làng): AC-090-3-4, 3-7, 4-4 (TC-090-3-4, 3-7, 4-4).
+// Ảnh trong game: Docs/design/map-skins/<bộ>/.
+const OWN: Record<string, string[]> = {
+  forest: ['orig', 'neon', 'robot'], crystal_mine: ['orig', 'neon', 'crystal'], village: ['orig', 'neon', 'treebase'],
+  mist_swamp: ['orig', 'neon'], gear_citadel: ['orig', 'neon'], sun_moon_castle: ['orig', 'neon'],
+};
+const BOSSES = ['boss:moss_bear', 'boss:crystal_crab'];
+const cardIds = (page: Page) => page.getByRole('radiogroup', { name: /^Bộ map vùng / }).getByRole('radio').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')!.replace('mapskin-card-', '')));
+const skinFlags = (page: Page) => page.evaluate(() => { const a = window.__mca!.app; return Object.keys(a.service.view(a.store.get().charId!)!.character.flags).filter((f) => f.startsWith('mapskin:')); });
+
+test.describe('Bộ riêng của vùng (B-305)', () => {
+  test('TC-090-3-4: đủ thẻ theo vùng — Rừng Gốc/Neon/Robot, Mỏ Gốc/Neon/Pha Lê, Làng Gốc/Neon/Nhà Cây, 3 vùng còn lại Gốc/Neon', async ({ page }) => {
+    const id = await boot(page, { skins: BOSSES });
+    await openSkins(page, id);
+    for (const r of REGIONS) {
+      await page.getByTestId(`mapskin-region-${r}`).click();
+      expect(await cardIds(page), r).toEqual(OWN[r]);
+    }
+    await page.getByTestId('mapskin-region-forest').click();
+    await expect(page.getByTestId('mapskin-card-robot')).toHaveAttribute('aria-label', 'Bộ map Robot, vùng Rừng Đom Đóm, chọn');
+    // Đã mở (đủ boss) → chọn được và ghi đúng 1 cờ.
+    await page.getByTestId('mapskin-card-robot').click();
+    await expect(page.getByTestId('mapskin-card-robot')).toHaveAttribute('aria-checked', 'true');
+    expect(await skinFlags(page)).toEqual(['mapskin:forest:robot']);
+  });
+
+  test('BUG-090-R1-01 / AC-090-6-2: ở bộ Neon và Robot, khung tín hiệu (chìa, cửa, rương, cổng, bẫy…) lấy từ atlas Gốc; khung nền từ atlas bộ', async ({ page }) => {
+    const id = await boot(page, { skins: BOSSES });
+    const SIGNAL = ['key', 'door_locked', 'door_open', 'chest_closed', 'chest_open', 'exit_closed', 'exit_open', 'safe_pad', 'spike_0', 'switch_off', 'light_pillar_off'];
+    for (const skin of ['neon', 'robot']) {
+      await choose(page, id, 'forest', skin);
+      await enter(page, id, `gen:forest:b305sig-${skin}`);
+      expect(await tileset(page)).toBe(`tiles_${skin}_forest`);
+      const src = await page.evaluate((fr) => {
+        const lv = window.__mca!.maze()!.levelView as unknown as { fs(f: string): { key: string } | null };
+        return Object.fromEntries(fr.map((f) => [f, lv.fs(f)?.key ?? null]));
+      }, [...SIGNAL, 'floor_0', 'wall_top_5']);
+      for (const f of SIGNAL) expect(src[f], `${skin} ${f}`).toBe('tiles_forest');
+      expect(src['floor_0']).toBe(`tiles_${skin}_forest`);
+      expect(src['wall_top_5']).toBe(`tiles_${skin}_forest`);
+    }
+  });
+
+  test('TC-090-3-7: thẻ 🔒 khi chưa hạ boss — bấm không đổi, aria-label "chưa mở", không ghi cờ', async ({ page }) => {
+    const id = await boot(page);
+    await openSkins(page, id);
+    for (const [r, k] of [['forest', 'robot'], ['crystal_mine', 'crystal'], ['village', 'treebase']] as const) {
+      await page.getByTestId(`mapskin-region-${r}`).click();
+      const card = page.getByTestId(`mapskin-card-${k}`);
+      await expect(card).toHaveAttribute('aria-label', /chưa mở$/);
+      await expect(card).toHaveClass(/locked/);
+      await expect(card.locator('.ms-ico')).toHaveText('🔒');
+      await card.click();
+      await expect(card).toHaveAttribute('aria-checked', 'false');
+      await expect(page.getByTestId('mapskin-card-orig')).toHaveAttribute('aria-checked', 'true');
+    }
+    expect(await skinFlags(page)).toEqual([]);
+  });
+
+  test('TC-090-4-4: hạ boss Rừng thật (bot) → về Căn cứ, Robot + Nhà Cây mở ngay không tải lại; Pha Lê vẫn 🔒', async ({ page }) => {
+    test.setTimeout(480_000);
+    await newGameByKeyboard(page, 'Kem');
+    const id = await page.evaluate(async () => {
+      const { app } = window.__mca!;
+      const charId = app.store.get().charId!;
+      await app.service.dispatch({ type: 'dev.grant', charId, requestId: crypto.randomUUID(), exp: 40_000 });
+      return charId;
+    });
+    await openSkins(page, id);
+    // Sau boss đầu, lớp hướng dẫn (tutorial-veil) phủ màn và chặn chuột → bấm tab vùng bằng sự kiện click trực tiếp (không thuộc AC này).
+    const label = (r: string, k: string) => page.getByTestId(`mapskin-region-${r}`).dispatchEvent('click').then(() => page.getByTestId(`mapskin-card-${k}`).getAttribute('aria-label'));
+    expect(await label('forest', 'robot')).toMatch(/chưa mở$/);
+    expect(await label('village', 'treebase')).toMatch(/chưa mở$/);
+    await page.evaluate((c) => window.__mca!.app.play(c, 'boss:forest'), id);
+    await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'boss:forest', null, { timeout: 90_000 });
+    await page.evaluate(() => { window.__mca!.autoplay(true); window.__mca!.speed(3); });
+    await expect(page.getByText('Hoàn thành')).toBeVisible({ timeout: 400_000 });
+    expect(await page.evaluate(() => window.__mca!.app.character!.flags['boss:moss_bear'])).toBe(true);
+    // Màn "Hoàn thành" có thể hiện lại sau khi đã mở Căn cứ (kết boss xong muộn) → mở lại tới khi tab 🎨 đứng yên (không tải lại trang).
+    for (let i = 0; i < 5; i++) {
+      await openSkins(page, id);
+      await page.waitForTimeout(2000);
+      if (await page.getByTestId('mapskin').isVisible()) break;
+    }
+    expect(await label('forest', 'robot')).toMatch(/, chọn$/);
+    expect(await label('village', 'treebase')).toMatch(/, chọn$/);
+    expect(await label('crystal_mine', 'crystal')).toMatch(/chưa mở$/);
+  });
+});
+
+for (const { w, h } of SIZES) {
+  test.describe(`Ảnh bộ riêng trong game ${w}x${h} (B-305)`, () => {
+    test.use({ viewport: { width: w, height: h } });
+    test('Robot (Rừng ngày + đêm), Pha Lê (Mỏ), Nhà Cây (Làng): vẽ đúng atlas, không lỗi console, không cuộn dọc', async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+      const id = await boot(page, { skins: BOSSES });
+      for (const [skin, region, level] of [['robot', 'forest', 'gen:forest:b305shot'], ['crystal', 'crystal_mine', 'gen:crystal_mine:b305shot'], ['treebase', 'village', 'village']] as const) {
+        const dir = `Docs/design/map-skins/${skin}`;
+        mkdirSync(dir, { recursive: true });
+        await choose(page, id, region, skin);
+        if (level === 'village') {
+          await page.evaluate(() => ((window as unknown as { __old: unknown }).__old = window.__mca!.maze()?.world ?? null));
+          await page.evaluate((c) => window.__mca!.app.enterVillage(c), id);
+          await page.waitForFunction(() => { const m = window.__mca!.maze(); return !!m && m.world !== (window as unknown as { __old: unknown }).__old && m.world.level.regionId === 'village' && !!m.levelView; }, null, { timeout: 90_000 });
+          await waitForMaze(page);
+        } else await enter(page, id, level);
+        expect(await tileset(page)).toBe(`tiles_${skin}_${region}`);
+        expect(await page.evaluate((k) => window.__mca!.maze()!.textures.exists(`tileset:${k}:1`), `tiles_${skin}_${region}`)).toBe(true);
+        await page.evaluate(() => window.__mca!.god(true));
+        await page.waitForTimeout(600);
+        await page.screenshot({ path: `${dir}/${skin}-${region}-${w}-day.png` });
+        if (region === 'forest') {
+          await page.evaluate(() => { window.__mca!.maze()!.world.time = 5 * 60_000 + 120_000; });
+          await page.waitForTimeout(600);
+          expect(await page.evaluate(() => window.__mca!.maze()!.world.clock.phase)).toBe('night');
+          await page.screenshot({ path: `${dir}/${skin}-${region}-${w}-night.png` });
+        }
         expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
       }
       expect(errors.filter((e) => !/GL Driver|GPU stall|favicon/.test(e))).toEqual([]);
