@@ -172,6 +172,15 @@ export class HudScene extends Phaser.Scene {
   private team?: { g: Phaser.GameObjects.Graphics; glyph: Phaser.GameObjects.Text[]; flag: Phaser.GameObjects.Text[]; seats: number[] };
   private netText?: Phaser.GameObjects.Image;
   private lanternImg?: Phaser.GameObjects.Image;
+  // Đồng hồ cỗ máy (US-091-13): viên thuốc gắn mép dưới khung chân dung; không chạm được.
+  private statusC?: Phaser.GameObjects.Container;
+  private gaugeG?: Phaser.GameObjects.Graphics;
+  private gaugeT?: Phaser.GameObjects.Text;
+  private gaugeS?: Phaser.GameObjects.Text;
+  private gaugeImg?: Phaser.GameObjects.Image;
+  private gaugeSig = '';
+  private gaugeBox: { x: number; y: number; w: number; h: number } | null = null;
+  private gaugeLabel = '';
   private partyDots: Phaser.GameObjects.Arc[] = [];
   private partyPics: Phaser.GameObjects.Image[] = [];
   private teamPics: (Phaser.GameObjects.Image | null)[] = [];
@@ -351,7 +360,13 @@ export class HudScene extends Phaser.Scene {
     st(this.icon(keyX, 122, 'key_leaf', 24));
     this.keyText = st(this.text(keyX + 18, 122, 19, '#9BFF3C').setOrigin(0, 0.5));
     this.keyAt = { x: L - 20 + keyX, y: T - 18 + 122 };
-    this.add.container(L - 20, T - 18, statusBits);
+    this.gaugeG = st(this.add.graphics());
+    this.gaugeT = st(this.text(0, 0, 15, '#FFFFFF', true).setVisible(false));
+    this.gaugeS = st(this.text(0, 0, 12, '#FFD23F').setVisible(false));
+    this.gaugeSig = '';
+    this.gaugeBox = null;
+    this.gaugeImg = undefined;
+    this.statusC = this.add.container(L - 20, T - 18, statusBits);
     if (this.maze.party) this.buildTeamStrip();
 
     // Mục tiêu (phải trên). Màn nhỏ: thu 1 dòng, chạm để mở hết.
@@ -683,6 +698,8 @@ export class HudScene extends Phaser.Scene {
       { id: 'status', r: this.toCss(this.L, this.T, this.panelW, 128) },
       { id: 'objective', r: this.toCss(this.objPanel.x - this.objPanel.width, this.objPanel.y, this.objPanel.width, this.objPanel.height) },
     ];
+    const gi = this.gaugeInfo();
+    if (gi) out.push({ id: 'engine-gauge', r: gi.rect });
     if (this.mini) out.push({ id: 'minimap', r: this.toCss(this.mini.bg.x, this.mini.bg.y, this.mini.bg.width, this.mini.bg.height) });
     if (this.lanternText.text) out.push({ id: 'lantern', r: this.toCss(this.lanternText.x, this.lanternText.y, this.lanternText.width, this.lanternText.height) });
     if (this.clockText.text) out.push({ id: 'clock', r: this.toCss(this.clockText.x - 28, this.clockText.y, this.clockText.width + 28, this.clockText.height) });
@@ -1200,9 +1217,72 @@ export class HudScene extends Phaser.Scene {
     p.setPosition((x0 + x1) / 2, bottom - 10 - p.height / 2);
   }
 
+  /** Đồng hồ cỗ máy (SPEC-091 mục 5): chấm lớp (TÍCH) hoặc ↗×N (LAN) + ⭐; ẩn khi cờ tắt / không Lối / cỗ máy tắt cả ván. */
+  private updateGauge() {
+    const m = this.maze.gauge();
+    const sig = m ? `${m.laneId}|${m.layers}|${m.max}|${m.jumps}|${m.stars}` : '';
+    if (sig === this.gaugeSig || !this.gaugeG || !this.gaugeT || !this.gaugeS) return;
+    this.gaugeSig = sig;
+    const g = this.gaugeG.clear();
+    if (!m) {
+      this.gaugeT.setVisible(false);
+      this.gaugeS.setVisible(false);
+      this.gaugeImg?.setVisible(false);
+      this.gaugeBox = null;
+      this.gaugeLabel = '';
+      return;
+    }
+    const color = { kim: 0x2de2ff, set: 0xb266ff, tv: 0x9bff3c }[m.el];
+    const key = `tp_${m.laneId}`;
+    if (!this.textures.exists(key)) {
+      this.load.svg(key, `${import.meta.env.BASE_URL}icons/talent/${m.laneId}_loi.svg`, { width: 48, height: 48 });
+      this.load.once('complete', () => (this.gaugeSig = ''));
+      this.load.start();
+    } else if (!this.gaugeImg) {
+      this.gaugeImg = this.add.image(0, 0, key).setDisplaySize(24, 24);
+      this.statusC?.add(this.gaugeImg);
+    }
+    const x = 24;
+    const y = 18 + 128 - 14;
+    const h = 28;
+    let cx = x + 26;
+    if (m.kind === 'chain') {
+      this.gaugeT.setText(`↗×${m.jumps > 99 ? '99+' : m.jumps}`).setPosition(cx, y + h / 2).setOrigin(0, 0.5).setVisible(true);
+      cx += this.gaugeT.width + 8;
+    } else {
+      this.gaugeT.setVisible(false);
+      this.gaugeBox = null;
+    }
+    const dots = m.kind === 'stack' ? m.max : 0;
+    const dotsX = cx;
+    cx += dots * 13;
+    const starsText = '★'.repeat(m.stars) + '☆'.repeat(5 - m.stars);
+    this.gaugeS.setText(starsText).setPosition(cx + 2, y + h / 2).setOrigin(0, 0.5).setVisible(true);
+    const w = cx + 2 + this.gaugeS.width + 8 - x;
+    g.fillStyle(0x14122b, 0.93).fillRoundedRect(x, y, w, h, 14);
+    g.lineStyle(2, color, 1).strokeRoundedRect(x, y, w, h, 14);
+    for (let i = 0; i < dots; i++) {
+      const dx = dotsX + i * 13 + 6;
+      const dy = y + h / 2;
+      const on = i < m.layers;
+      g.fillStyle(on ? color : 0x2b2f52, 1).fillPoints([new Phaser.Geom.Point(dx, dy - 5), new Phaser.Geom.Point(dx + 5, dy), new Phaser.Geom.Point(dx, dy + 5), new Phaser.Geom.Point(dx - 5, dy)], true);
+      g.lineStyle(1.5, on ? 0xffffff : 0x4a4f7a, 1).strokePoints([new Phaser.Geom.Point(dx, dy - 5), new Phaser.Geom.Point(dx + 5, dy), new Phaser.Geom.Point(dx, dy + 5), new Phaser.Geom.Point(dx - 5, dy)], true);
+    }
+    this.gaugeImg?.setPosition(x + 14, y + h / 2).setVisible(true);
+    this.gaugeBox = { x, y, w, h };
+    this.gaugeLabel = m.label;
+  }
+
+  /** QA / e2e: nhãn đọc + khung CSS của đồng hồ cỗ máy (null = đang ẩn). */
+  gaugeInfo(): { label: string; rect: Rect } | null {
+    const b = this.gaugeBox;
+    return b ? { label: this.gaugeLabel, rect: this.toCss(this.L - 20 + b.x, this.T - 18 + b.y, b.w, b.h) } : null;
+  }
+
   override update() {
     const w = this.maze.world;
     if (!w) return;
+    this.updateGauge();
     const h = w.hero;
     const c = this.app.character;
     const level = c?.level ?? 1;

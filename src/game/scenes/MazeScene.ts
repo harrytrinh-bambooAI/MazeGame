@@ -13,6 +13,7 @@ import { talentLaneOf } from '@/domain/character/talents';
 import { engineOptionsFor } from '@/sim/engines/lanes';
 import type { ClassId } from '@/content';
 import { EngineFxView, engineStyleOf } from '../view/engineFxView';
+import { gaugeModel, type GaugeModel } from '../view/engineGauge';
 import { CLASS_KIT_LIVE, kitCombat, kitSkillsFor, kitWeaponOf } from '@/domain/character/classKit';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
 import { characterGear, characterStats, equipmentBonuses, SET_TIER_LIVE } from '@/domain/items/equipment';
@@ -157,6 +158,15 @@ export class MazeScene extends Phaser.Scene {
   private engHits = 0;
   /** US-091-13/15: vẽ cỗ máy (trần 60 hạt, số gộp ×N). */
   engineFx!: EngineFxView;
+  /** Đồng hồ cỗ máy: quái bé đánh trúng gần nhất; số nhảy của chuỗi LAN mới nhất; đã thấy sự kiện `eng` (máy khách). */
+  private gaugeHit = { uid: -1, pending: 0, shown: 0, engSeen: false };
+  /** Mô hình đồng hồ cỗ máy của bé này (HUD vẽ); cờ tắt / không Lối / cỗ máy tắt → null. */
+  gauge(): GaugeModel | null {
+    const ch = this.app.character;
+    if (!ch) return null;
+    const g = this.gaugeHit;
+    return gaugeModel(this.app.content, { classId: ch.classId, flags: ch.flags, seat: this.mySeat, stacks: this.world.engines?.stacks ?? null, lastHitUid: g.uid, jumps: g.shown, engineOn: !!this.world.engines || g.engSeen });
+  }
   private runId = '';
   private unsubs: (() => void)[] = [];
   /** Nhật ký phiên (null khi tắt) — chỉ đọc world, không ảnh hưởng mô phỏng. */
@@ -203,6 +213,7 @@ export class MazeScene extends Phaser.Scene {
     this.mapPaused = false;
     this.finished = false;
     this.engHits = 0;
+    this.gaugeHit = { uid: -1, pending: 0, shown: 0, engSeen: false };
     this.exitArrow = null; // cảnh dùng lại giữa các lượt → bỏ mũi tên đã huỷ của lượt trước
     this.enemyViews.clear();
     this.feel = null as unknown as CombatFeel; // dựng lại trong create (không mang Pin kỹ năng của lượt trước)
@@ -942,6 +953,13 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'enemyHit':
         if (ev.eng && ev.seat === this.mySeat) this.engHits++;
+        if (ev.seat === undefined || ev.seat === this.mySeat) {
+          if (ev.eng) this.gaugeHit.shown = ++this.gaugeHit.pending;
+          else {
+            this.gaugeHit.uid = ev.uid;
+            this.gaugeHit.pending = 0;
+          }
+        }
         // Số nảy, mảnh vỡ, lóe trắng, lùi hình, khựng, rung, chuỗi: CombatFeel (đợt 1A). Tiếng: eventSfx.
         // IN-58 (DQ-WV-02): sự kiện không phân biệt đánh thường / chiêu → hình trúng kiếm / búa hiện theo vũ khí đang cầm của bé trúng, cả khi trúng chiêu.
         if (actor.weapon === 'sword' || actor.weapon === 'hammer') fx.skillClip(`${actor.weapon}_hit`, ev.x, ev.y - 20);
@@ -949,6 +967,8 @@ export class MazeScene extends Phaser.Scene {
       case 'eng':
         // B-K-251229-320: máy khách nhận đòn cỗ máy đã gộp (host bỏ enemyHit eng khỏi snap) → vẫn đếm ⭐ của chính bé.
         if (ev.s === this.mySeat) this.engHits += ev.n;
+        this.gaugeHit.engSeen = true;
+        if (ev.s === this.mySeat) this.gaugeHit.shown = ev.n;
         break;
       case 'blocked':
         if (this.world.boss?.armorOn && ev.uid === -1) fx.number(ev.x, ev.y - 40, '🛡', '#FFD23F', true);

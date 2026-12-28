@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đồng hồ cỗ máy cạnh chân dung trong ván (tắt mặc định): Khiên / Dấu hiện chấm lớp, Sét hiện số lần nhảy, kèm ⭐ Thuần Thục; không che nút chiêu (Mason, B-K-251229-315).
 - Cỗ máy trong ván (tắt mặc định): hiệu ứng không quá 60 hạt mỗi khung (dư thì gộp thành một vòng to), số sát thương của một quái trong 0,25 giây gộp thành một số "×N", bạn chơi chung cũng thấy cỗ máy của nhau (Mason, B-K-251229-315).
 - Trấn Phái (tắt mặc định): Balo → Sách có thêm tab ⭐ Trấn Phái với cây 5 tầng bằng hình, 8 ô điểm, mở tầng, tẩy điểm ở Làng, thông báo ngắn khi chưa mở được (Mason, B-K-251229-315).
 - Chơi chung có cỗ máy: bé ở máy khách vẫn được tính ⭐ Lối từ đòn cỗ máy của mình (trước đó chỉ máy chủ phòng được tính) (Ben, B-K-251229-320)
