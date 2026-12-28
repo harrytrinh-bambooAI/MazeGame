@@ -6,7 +6,7 @@
   "usableLevelSpan": 4,
   "futureChance": 0.5,
   "maxOtherClass": 2,
-  "maxPins": 3,
+  "maxPins": 10,
   "rarityWeights": { "common": 55, "uncommon": 30, "rare": 12, "legendary": 2.8, "mythic": 0.2 },
   "counter": [
     { "consumableId": "hp_potion", "price": 30 },
