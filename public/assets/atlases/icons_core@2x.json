@@ -85,15 +85,15 @@
     "x": 350,
     "y": 2,
     "w": 120,
-    "h": 122
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 4,
+    "x": 0,
     "y": 0,
     "w": 120,
-    "h": 122
+    "h": 121
    },
    "sourceSize": {
     "w": 128,

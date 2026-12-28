@@ -3,6 +3,7 @@
 // Phong cách STYLE.md: viền đậm #14122B, cel 3 tông, neon; siêu anh hùng/robot — không dễ thương.
 // Chạy: node art/src/regions.mjs
 import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, ngon, star, rng, writeArt, cleanDir } from './lib.mjs';
+import { gemKey } from './key_shapes.mjs';
 
 const T = 64;
 
@@ -235,20 +236,11 @@ function door(P, open, shadow) {
 }
 
 function key(P, shadow) {
+  // Cùng thân/răng với chìa lá Rừng (B-K-251228-290, ART-SYNC-01); đầu pha lê màu vùng.
   const s = new Svg(T);
   shadow(s, 32, 56, 14, 3.5);
-  s.add(s.glow(32, 30, 26, P.accent, 0.5));
-  s.add(
-    g(
-      'rotate(-30 32 30)',
-      circle(32, 48, 6, C.steelL, { sw: 3 }),
-      circle(32, 48, 2.5, C.ink),
-      rect(29.5, 34, 5, 10, C.steel, { sw: 2.5 }),
-      poly([[32, 8], [42, 22], [32, 34], [22, 22]], P.accent, { sw: 3 }),
-      poly([[32, 8], [42, 22], [32, 34]], P.accent2, { sw: 0, op: 0.6 }),
-      line(27, 16, 29, 12, C.white, 1.5),
-    ),
-  );
+  s.add(s.glow(30, 30, 26, P.accent, 0.5));
+  s.add(gemKey(P.accent, P.accent2, 32, 30));
   return s;
 }
 

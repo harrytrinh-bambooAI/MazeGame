@@ -8,6 +8,7 @@
 //  - Mọi vật còn lại (cửa, chìa, rương, cổng, bẫy, công tắc, trụ, trang trí): nền trong suốt, đặt chồng lên nền.
 //  - wall_top_<mask>: mask = hàng xóm cũng là tường, N=1, E=2, S=4, W=8. Cạnh KHÔNG nối có viền khung thép.
 import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, ngon, bolt, rng, writeArt, cleanDir } from './lib.mjs';
+import { leafKey } from './key_shapes.mjs';
 
 const ATLAS = 'tiles_forest';
 const OUT = `tiles/${ATLAS}`;
@@ -237,21 +238,11 @@ put('door_locked', door(false));
 put('door_open', door(true));
 
 {
-  // key: thẻ chìa hình lá
+  // key: chìa hình lá — cùng hình icon HUD key_leaf (B-K-251228-290, ART-SYNC-01)
   const s = new Svg(T);
   shadow(s, 32, 56, 14, 3.5);
-  s.add(s.glow(32, 30, 28, C.lime, 0.5));
-  s.add(
-    g(
-      'rotate(-30 32 30)',
-      circle(32, 48, 6, C.steelL, { sw: 3 }),
-      circle(32, 48, 2.5, C.ink),
-      rect(29.5, 36, 5, 8, C.steel, { sw: 2.5 }),
-      rect(34, 40, 4, 2.5, C.steel, { sw: 1.5 }),
-      leafShape(32, 22, 20, 30, C.lime, '#5FCB1E', 3),
-      line(26, 14, 28, 10, C.white, 1.5),
-    ),
-  );
+  s.add(s.glow(30, 30, 28, C.lime, 0.5));
+  s.add(leafKey(32, 30));
   s.add(path('M50 10 L51.5 13.5 L55 15 L51.5 16.5 L50 20 L48.5 16.5 L45 15 L48.5 13.5Z', C.white, { sw: 0 }));
   s.add(circle(14, 44, 1.5, C.white));
   put('key', s);

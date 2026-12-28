@@ -2,6 +2,7 @@
 // Màu độ hiếm theo Design/06-vat-pham/3-do-hiem/rarity-frames.dc.html; khung kỹ năng kiểu B "Lõi Lục Giác" (DECISIONS).
 // Chạy: node art/src/icons_core.mjs
 import { potionHd } from './icons_ui_fullhd.mjs';
+import { leafKey } from './key_shapes.mjs';
 import { Svg, C, poly, path, line, polyline, circle, ellipse, rect, g, ngon, star, writeArt, cleanDir } from './lib.mjs';
 
 const ATLAS = 'icons_core';
@@ -63,26 +64,10 @@ const RARITY = {
   put('exp', s);
 }
 {
-  // key_leaf: chìa hình lá (Input 18.2)
+  // key_leaf: chìa hình lá (Input 18.2) — B-K-251228-290 vẽ lại: thân thép + 2 răng rõ, đầu lá giáp (key_shapes.mjs)
   const s = new Svg(S);
-  s.add(s.glow(32, 28, 30, C.lime, 0.45));
-  const leaf = 'M32 4 Q52 16 32 44 Q12 16 32 4Z';
-  s.add(
-    g(
-      'rotate(-25 32 32)',
-      circle(32, 54, 7, C.steelL, { sw: 3.5 }),
-      circle(32, 54, 2.8, C.ink),
-      rect(29, 40, 6, 9, C.steel, { sw: 3 }),
-      rect(35, 44, 5, 3, C.steel, { sw: 2 }),
-      path(leaf, C.lime, { sw: 3.5 }),
-      path('M32 4 Q52 16 32 44Z', '#5FCB1E', { sw: 0 }),
-      path(leaf, 'none', { sw: 3.5 }),
-      line(32, 8, 32, 40, C.ink, 2),
-      line(32, 20, 39, 15, C.ink, 1.5),
-      line(32, 28, 25, 22, C.ink, 1.5),
-      line(25, 12, 27, 9, C.white, 2),
-    ),
-  );
+  s.add(s.glow(30, 30, 30, C.lime, 0.45));
+  s.add(leafKey());
   put('key_leaf', s);
 }
 function potion(liquid, dark, hi) {
