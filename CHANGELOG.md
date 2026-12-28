@@ -3,20 +3,14 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.8.1] · 2026-12-28
 - Ca kiểm chơi chung 3 người hết lúc đỏ lúc xanh (không đổi game, chỉ sửa kiểm thử, Justin B-K-251228-271): chờ bé ngã tự dậy trước khi hạ quái (bé ngã không được ghi công là đúng luật), khoá đòn quái từ đầu, thử lại phím Giúp theo bình chưa bị trừ thay vì máu (máu tự hồi), thử lại phím đánh khi máy tải nặng nuốt phím.
 - Bạn vào giữa ván (bấm ✔) không còn làm ván báo lỗi: thẻ tên/vòng chân và hình của bạn mới được dựng ngay khi có chỗ mới, camera chỉ bám sau khi hình đã có (Hank, B-K-251228-270).
 - Sửa 2 ca kiểm chơi chung bị đỏ oan (không đổi game): thẻ hướng dẫn Giúp/Đỡ dậy cho máy chưa xem, nút Giúp hiện cả trên máy tính, chờ theo điều kiện khi máy tải nặng; thêm ca kiểm chọn món thật trong túi ở làng chung (Hank, B-K-251228-269).
 - Điện thoại ngang thấp (812×375, 640×360, 800×360, 904×360): 12 ô trang bị trong Balo không còn đè nhau (xếp 2 cột mỗi bên), Cài đặt 812×375 hết cuộn dọc; bài kiểm Cửa hàng dùng món bộ nhiều dòng cố định thay vì món ngẫu nhiên (Sven, B-K-251228-266).
 - Cửa hàng: khung chi tiết món trên điện thoại ngang (667×375, 844×390) không còn cuộn dọc, bảng so đồ gọn một dòng ⚡ + "Mặc được" (Sven, B-K-251228-263).
 - Sửa 17 lỗi UI iPhone ngang đợt 2: bảng chỉ số đồ thẳng cột + icon so sánh, dòng tổng búp bê không bị cắt, Tạm dừng hàng nút đều, Cài đặt hết nhãn trùng, màn thắng tiêu đề gọn, đồng xu thưởng thành icon vàng, thẻ vùng Hành trình không lấy lượt dở vùng khác, Cẩm nang tên thẻ 2 dòng, Sưu tập ẩn thanh trống (Sven, K-251228-245).
-- 🔀 Gộp 0.7.14 vào nhánh 0.8 (Bán nhanh chọn theo loại, bảng so sánh đồ, giao diện vừa mọi cỡ màn, chip 💡 Gợi ý giữ nguyên)
-
-- Sửa 2 bài kiểm Balo cho khớp bản hiện tại: thanh công cụ có 4 nút (thêm chip 💡 Gợi ý đã chốt K-225) và Bán nhanh tick màu rồi xác nhận; game không đổi (Sven, K-251228-255)
-- Nối 18 icon lô 1 vào màn: nhóm/thanh công cụ Balo, dấu so ⚡ Chiến lực (Balo + bảng so đồ), icon NPC trên bản đồ nhỏ/lớn — hết emoji, hết chữ "RECEIPT" (Sven, K-251228-245).
-- ⚖️ So đồ ngay khi chọn món ở Cửa hàng và Balo: hiện ⚡ Chiến lực trước → sau, chỉ số nào tăng (xanh ▲) hay giảm (đỏ ▼), bộ đồ bị phá 💔 hay thêm ✨, và ✅ mặc được hay 🚫 lý do (Hank, K-251228-246)
-- 🔀 Gộp các sửa của 0.7.9–0.7.13 vào lô 0.8.x (boss % máu, giáp, hồi; bình 25 giây; bớt giật khi bắn chiêu liên tục)
-- 📖 Đổi dạng chiêu thật dễ: ở làng có nút 📖 to cạnh các nút chiêu, bấm một cái là mở ngay bảng chọn dạng chiêu (chỉ hiện khi bé đã học ít nhất 1 dạng 2); đang ở ngoài làng thì nút nằm trong màn Tạm dừng, mờ kèm nhắc "về làng để đổi" (Charlie, K-251228-242)
-- Lâu Đài Nhật Nguyệt: sàn lại chỉ có kim cương vàng mỗi 3 ô (bản art Full HD lỡ vẽ lại kim cương lên ô trơn); sửa ở nguồn vẽ để lần dựng sau không mất (Heather, B-K-251227-208-1).
 - 📜 Đặc tả đồ rơi từ quái tinh anh và boss vùng: nhiều món hơn theo mức ⭐ Dễ/Vừa/Khó, boss lần đầu chắc có đồ Tím trở lên, cứ vài lần hạ boss không thấy đồ cam thì chắc chắn rơi 1 món Huyền thoại hợp nghề (chỉ tài liệu, chưa đổi game) (Mia, K-251228-248)
 - 🐉 Bản 3D: tinh anh Khó/Rất khó giờ rơi đồ theo bảng ⭐ nhiệm vụ như bản 2D, không còn luôn tính Dễ (Charlie, B-K-251228-252)
 - 🟠 Bật bảng rơi đồ mới: sau khi hạ boss hiện dải chấm cam đếm tới lần chắc chắn ra đồ Huyền thoại (đủ chấm thì nhấp nhẹ, giảm chuyển động thì đứng yên), cũng hiện ở bảng chọn độ khó vào phòng boss; tinh anh tính theo mức ⭐ nhiệm vụ (Charlie, K-251228-251)
@@ -41,8 +35,17 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 🤝 Bạn vào phòng đang chơi có thể được đội trưởng đưa vào ván: cả đội thấy đủ 3 bạn; máy bản cũ vẫn chơi như trước, và giao dịch tự đóng khi trong phòng còn máy bản cũ để không nhân đôi đồ (Justin, K-251227-222 bước 3)
 - 🧩 Ván chơi chung giờ có thể thêm một bạn vào giữa chừng: bạn mới đứng ở dấu an toàn của đội trưởng, quái sinh sau mạnh theo số người mới, người đang chơi không bị ảnh hưởng (Justin, K-251227-222 bước 2)
 - 🌐 Chuẩn bị cho "vào giữa ván": giao thức phòng lên bản 5 (máy báo thêm cờ tính năng, host báo chỗ mới cho cả đội); máy bản cũ vẫn chơi được, chưa có gì thay đổi khi chơi (Justin, K-251227-222 bước 1)
-- 🔀 Gộp các sửa của 0.7.9–0.7.13 vào lô 0.8.x (boss % máu, giáp, hồi; bình 25 giây; bớt giật khi bắn chiêu liên tục)
 - 🔁 (Nền đổi đồ, chưa có giao diện) Luật giao dịch mới của Harry: mỗi bên đặt tối đa 20 món cùng vàng tự do (bỏ 3 bậc giá), đếm ngược 10 giây thay 5 giây, kiểm vàng khả dụng, thêm máy trạng thái chỉnh/khóa/hủy (Justin, K-251228-SOC-1)
+
+## [0.8.0] · 2026-12-28
+- 🔀 Gộp 0.7.14 vào nhánh 0.8 (Bán nhanh chọn theo loại, bảng so sánh đồ, giao diện vừa mọi cỡ màn, chip 💡 Gợi ý giữ nguyên)
+
+- Sửa 2 bài kiểm Balo cho khớp bản hiện tại: thanh công cụ có 4 nút (thêm chip 💡 Gợi ý đã chốt K-225) và Bán nhanh tick màu rồi xác nhận; game không đổi (Sven, K-251228-255)
+- Nối 18 icon lô 1 vào màn: nhóm/thanh công cụ Balo, dấu so ⚡ Chiến lực (Balo + bảng so đồ), icon NPC trên bản đồ nhỏ/lớn — hết emoji, hết chữ "RECEIPT" (Sven, K-251228-245).
+- ⚖️ So đồ ngay khi chọn món ở Cửa hàng và Balo: hiện ⚡ Chiến lực trước → sau, chỉ số nào tăng (xanh ▲) hay giảm (đỏ ▼), bộ đồ bị phá 💔 hay thêm ✨, và ✅ mặc được hay 🚫 lý do (Hank, K-251228-246)
+- 🔀 Gộp các sửa của 0.7.9–0.7.13 vào lô 0.8.x (boss % máu, giáp, hồi; bình 25 giây; bớt giật khi bắn chiêu liên tục)
+- 📖 Đổi dạng chiêu thật dễ: ở làng có nút 📖 to cạnh các nút chiêu, bấm một cái là mở ngay bảng chọn dạng chiêu (chỉ hiện khi bé đã học ít nhất 1 dạng 2); đang ở ngoài làng thì nút nằm trong màn Tạm dừng, mờ kèm nhắc "về làng để đổi" (Charlie, K-251228-242)
+- Lâu Đài Nhật Nguyệt: sàn lại chỉ có kim cương vàng mỗi 3 ô (bản art Full HD lỡ vẽ lại kim cương lên ô trơn); sửa ở nguồn vẽ để lần dựng sau không mất (Heather, B-K-251227-208-1).
 - 📦 Vật nhặt trên map có hình riêng, không còn thùng "chữ thập" dễ nhầm là hồi máu: chìa cửa phụ, mảnh bảng chỉ đường, cuộn bản vẽ, đĩa bản ghi, bánh răng sửa chữa, bánh xe, bó ván, lá thư, kiện hàng, ngọc năng lượng; thùng vật tư mang dáng từng vùng (gỗ lá Rừng, pha lê Mỏ, thùng phuy Đầm, đồng Thành Cổ, vàng Lâu Đài) và cờ ga cho xe hộ tống (Heather, K-251227-192)
 - 🛡️ Mỗi bộ đồ có hình riêng: Vệ Binh Bình Minh (giáp vuông, tia nắng), Lữ Khách Gió (vây vuốt ngược, vệt gió), Tinh Tú (chóp nhọn, sao và trăng) đủ 8 món, cùng nhẫn riêng cho 5 bộ vùng và khiên Vệ Binh mới; vẽ sẵn áo choàng cho 8 bộ và áo choàng thường; nhìn ô Balo là biết món thuộc bộ nào (Dom, K-251227-188)
 - 🗡️ 55 vũ khí và khiên của bộ có hình riêng theo kiểu từng bộ (tia nắng, vây gió, sao, rêu, pha lê, ống lọc, bánh răng, nhật nguyệt), không còn dùng hình vũ khí chung (Dom K-251227-211).
