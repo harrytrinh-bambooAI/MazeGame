@@ -5,6 +5,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Tài liệu: thêm US-090 (user story Dev-Ready cho 0.9.0: 4 bộ map tuỳ chọn và chuỗi nhiệm vụ Lời Nhắn), chưa đổi game.
 - Tài liệu: PO chốt số thưởng chuỗi Lời Nhắn (EXP/vàng mỗi bước, danh hiệu Người Đưa Thư ở L5) và cờ bật bộ map khi phát hành, ghi PD-485..488; US-090 lên v1.01, chưa đổi game.
+- US-091 bản 1.01: thu gọn đợt 0.9.1 còn 3 Lối (Khiên Dày Lên, Sét Nhảy, Dấu Chồng), động cơ LAN + TÍCH; CHUỖI và Lối thứ hai dời sang 0.9.2; chỉ tài liệu, game chưa đổi (Mia, B-K-251229-309).
+- Viết tài liệu US-091 cho đợt 0.9.1 (Lối Chơi Bùng Nổ, cây Trấn Phái, nhiệm vụ Thử Luyện): chỉ tài liệu, game chưa đổi (Celine, B-K-251229-308).
 
 ## [0.9.0] · 2026-12-29
 - Kiểm thử 0.9.0 vòng 2 (chỉ thêm báo cáo và bằng chứng trong Docs/qa, game không đổi): 102/103 ca đạt, 12-8 chờ phát hành, cổng bật mặc định đạt (Helen, B-K-251229-306).
