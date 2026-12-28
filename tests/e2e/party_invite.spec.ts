@@ -123,7 +123,7 @@ for (const { w, h } of SIZES) {
       await relay.close();
     });
 
-    test('T2: máy v5 (không cờ soc) không nhận được lời mời, A không có nút mời', async ({ browser }) => {
+    test('T2: máy v5 (không cờ soc) không nhận được lời mời, A thấy nút mời xám 🔄 (không ẩn)', async ({ browser }) => {
       test.setTimeout(240_000);
       const relay = await startRelay();
       const A = await lobbyOf(browser, 'Bo', true);
@@ -132,7 +132,9 @@ for (const { w, h } of SIZES) {
       const code = await startTeam(A, [B]);
       await joinCode(C.page, code);
       await A.page.waitForTimeout(5000); // đủ lâu để hello của C tới A và ➕ (nếu có) hiện
-      await expect(inv(A.page)).toHaveCount(0);
+      await expect(inv(A.page)).toHaveCount(1);
+      await expect(inv(A.page)).toHaveAttribute('aria-disabled', 'true');
+      await expect(inv(A.page)).toContainText('🔄');
       await expect(C.page.getByTestId('req-invite')).toHaveCount(0);
       expect(await heroCount(A.page)).toBe(2);
       for (const p of [A, B, C]) await p.ctx.close();

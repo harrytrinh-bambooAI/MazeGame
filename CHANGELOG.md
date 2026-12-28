@@ -18,6 +18,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 🎨 Vẽ mẫu màn LAN xã hội (chưa code): thẻ xem bạn (đồ mặc, ⚡, chỉ số, nút Mời/Đổi), khung lời mời ✔/✖, cửa sổ đổi đồ 2 bên 20 ô + bàn số vàng, ổ khóa khi xác nhận, vòng đếm 10 s và nút Hủy to; đủ khổ điện thoại và iPad (Dom, K-251228-SOC-D).
 - 📝 Viết yêu cầu 0.8.1 "LAN xã hội" (chưa code): thấy nhau mọi nơi, chạm bạn xem trang bị/⚡/chỉ số, mời vào tổ, giao dịch 2 bên (20 ô đồ + vàng, xác nhận khóa, đếm 10 s, rớt mạng thì hủy không mất đồ); không có chat (Celine, K-251228-249).
 - 🔁 Hai bé bấm 🔁 mời nhau cùng lúc thì chỉ mở đúng một cửa sổ đổi đồ cho cả hai (trước đó nhiều lần không mở được cửa sổ nào) (Justin, B-K-251228-262)
+- 🛠️ Sửa lỗi nghiệm thu LAN: bạn thứ 3 vào ván không còn báo lỗi, chạm chọn đúng bạn gần nhất (chạm ≤ 10 px, ≤ 300 ms), ➕ trên thẻ hiện 👑 cho bé không phải đội trưởng, máy cũ hiện ➕ xám 🔄, nút 🔁 xám 🔒 khi phụ huynh tắt và xám ⏳ khi bên kia đang đổi (Hank, B-K-251228-261)
 - ➕ Thẻ thông tin bạn: nút Mời dùng đúng cổng mời tổ (👑 chỉ đội trưởng, 🚫 đã chung tổ/tổ đủ, 🔄 máy cũ, ⏳ đang chờ) và bấm là gửi lời mời (Hank, K-251228-SOC-9)
 - 🔁 Ở làng chung, chạm bạn rồi bấm 🔁 Đổi thì mở cửa sổ đổi đồ cho cả hai bé (trong ván chiến đấu vẫn xám ⚔); đổi đồ ở sảnh như cũ (Hank, K-251228-SOC-9)
 - 🪪 Chạm vào bạn cùng chơi trong ván chung thì hiện thẻ thông tin: 10 ô đồ đang mặc, ⚡ Chiến lực, chỉ số (không vàng, balo, thú cưng); bạn dùng máy cũ thì hiện 📵; nút ➕ Mời và 🔁 Đổi xám chờ luồng mời và cửa sổ đổi đồ (Hank, K-251228-SOC-5)

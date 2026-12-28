@@ -14,8 +14,8 @@ export const TRADE_COUNT_MS = 10_000;
 export const TRADE_READY_MS = 10_000;
 export const TRADE_DONE_MS = 30_000;
 
-const TRADE_KINDS = ['tOffer', 'tAns', 'tPrep', 'tReady', 'tDo', 'tDone', 'tStop', 'tAsk', 'tPut', 'tTake', 'tGold', 'tLock', 'tCount'];
-type TradeMsg = Extract<AppMsg, { k: 'tOffer' | 'tAns' | 'tPrep' | 'tReady' | 'tDo' | 'tDone' | 'tStop' | 'tAsk' | 'tPut' | 'tTake' | 'tGold' | 'tLock' | 'tCount' }>;
+const TRADE_KINDS = ['tOffer', 'tAns', 'tPrep', 'tReady', 'tDo', 'tDone', 'tStop', 'tAsk', 'tPut', 'tTake', 'tGold', 'tLock', 'tCount', 'tBusy'];
+type TradeMsg = Extract<AppMsg, { k: 'tOffer' | 'tAns' | 'tPrep' | 'tReady' | 'tDo' | 'tDone' | 'tStop' | 'tAsk' | 'tPut' | 'tTake' | 'tGold' | 'tLock' | 'tCount' | 'tBusy' }>;
 type EditMsg = Extract<TradeMsg, { k: 'tPut' | 'tTake' | 'tGold' | 'tLock' }>;
 const isTradeMsg = (d: AppMsg): d is TradeMsg => TRADE_KINDS.includes(d.k);
 
@@ -40,7 +40,7 @@ export interface TradePort {
   present(seat: number): boolean;
   /** Máy mình còn nối với phòng (không có = luôn nối). Rớt thì giao dịch chưa `prep` bị huỷ ngay (BUG-041-16). */
   online?(): boolean;
-  send(d: AppMsg, to: number): void;
+  send(d: AppMsg, to: number | 'all'): void;
   newId(): string;
   /** Giờ tường (ms, Date.now) — để tính hạn 24 giờ của giao dịch dở. */
   wallNow(): number;
@@ -176,6 +176,37 @@ export class TradeEngine {
     this.deals.clear();
   }
 
+  /** Host báo cả phòng: công tắc của host + các chỗ đang giao dịch (chỉ gửi khi đổi, hoặc ≥ 3 s/lần để bạn mới vào biết). */
+  announce(force = false) {
+    if (this.closed || !this.isHost()) return;
+    const seats = [...new Set([...this.deals.values()].filter((x) => x.stage !== 'closed').flatMap((x) => [x.a, x.b]))].sort();
+    const off = !this.port.enabled();
+    const key = `${off}|${seats.join(',')}`;
+    const now = this.port.wallNow();
+    if (!force && key === this.noteKey && now - this.noteAt < 3000) return;
+    this.noteKey = key;
+    this.noteAt = now;
+    this.port.send({ k: 'tBusy', off, seats }, 'all');
+  }
+
+  /** Lý do nút 🔁 tới `seat` xám: 🔒 công tắc phụ huynh tắt (mình hoặc host), ⏳ bên kia đang có giao dịch mở; null = bấm được. */
+  blockOf(seat: number): '🔒' | '⏳' | null {
+    if (!this.port.enabled()) return '🔒';
+    if (this.isHost()) return this.busySeat(seat) ? '⏳' : null;
+    if (this.note?.off) return '🔒';
+    return this.note?.seats.includes(seat) ? '⏳' : null;
+  }
+
+  /** UI nghe khi host báo đổi (nút 🔁 xám/sáng lại). */
+  onNote(fn: () => void): () => void {
+    this.noteFns.add(fn);
+    return () => this.noteFns.delete(fn);
+  }
+  private noteFns = new Set<() => void>();
+  private note: { off: boolean; seats: number[] } | null = null;
+  private noteKey = '';
+  private noteAt = -Infinity;
+
   private isHost() {
     return this.port.me() === this.port.host();
   }
@@ -283,6 +314,10 @@ export class TradeEngine {
       case 'tLock':
         if (up) return this.isHost() ? this.hostEdit(from, d) : undefined;
         return from === this.port.host() ? this.gotEdit(d) : undefined;
+      case 'tBusy':
+        if (up || from !== this.port.host() || this.isHost()) return;
+        this.note = { off: d.off, seats: d.seats };
+        return void this.noteFns.forEach((f) => f());
       case 'tCount':
         return from === this.port.host() && !up ? this.gotCount(d.id, d.ms) : undefined;
       case 'tAsk':
@@ -320,6 +355,7 @@ export class TradeEngine {
     const deal: Deal = { id, a, b, give: d.give, want: d.want, stage: 'asked', rev: 0, ready: new Map(), done: new Set(), cancel: () => {} };
     if (isEmptySide(d.give) && isEmptySide(d.want)) deal.win = newWindow();
     this.deals.set(id, deal);
+    this.announce();
     this.arm(deal, TRADE_ANSWER_MS, () => this.stop(deal, 'no'));
     this.sendTo(b, { k: 'tOffer', id, from: a, to: b, give: d.give, want: d.want });
     this.sendTo(a, { k: 'tOffer', id, from: a, to: b, give: d.give, want: d.want });
@@ -429,7 +465,8 @@ export class TradeEngine {
   private finish(deal: Deal) {
     deal.cancel();
     deal.stage = 'closed';
-    this.deals.delete(deal.id); // quyết định vẫn nhớ ở `decisions` để trả lời tAsk
+    this.deals.delete(deal.id);
+    this.announce(); // quyết định vẫn nhớ ở `decisions` để trả lời tAsk
   }
 
   /** Dừng (chỉ khi chưa chốt `do`): nhớ quyết định, báo cả hai, giải phóng hai bé. */
@@ -456,6 +493,8 @@ export class TradeEngine {
       this.deals.clear();
     }
     this.wasHost = host;
+    if (host) this.announce();
+    else if (this.lastHost !== this.port.host()) this.note = null;
     // BUG-041-08: sang PHÒNG MỚI (mã khác) thì sổ quyết định của phòng cũ không còn hiệu lực (không ai còn phát tDo cho id cũ).
     const code = this.port.roomCode?.();
     if (code !== this.lastCode) {

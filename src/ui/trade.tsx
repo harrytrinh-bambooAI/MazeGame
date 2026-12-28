@@ -44,6 +44,8 @@ export interface TradeApi {
   open(seat: number): void;
   /** Đang có màn đổi (ẩn các nút khác ở sảnh nếu cần). */
   active: boolean;
+  /** Lý do nút 🔁 tới `seat` xám (🔒 công tắc tắt, ⏳ bên kia đang giao dịch) hoặc null. */
+  block(seat: number): '🔒' | '⏳' | null;
   node: preact.VNode | null;
 }
 
@@ -62,6 +64,8 @@ export function useTrade(p: { app: App; s: LanSession; charId: string | undefine
     setUi(u);
   };
   const eng = useRef<TradeEngine | null>(null);
+  const [, bump] = useState(0);
+  useEffect(() => eng.current?.announce(true), [tradeOn]); // host: công tắc đổi → báo cả phòng (nút 🔁 xám 🔒)
 
   useEffect(() => {
     if (!p.active || !s.room.members.length) return;
@@ -70,8 +74,10 @@ export function useTrade(p: { app: App; s: LanSession; charId: string | undefine
     const e = new TradeEngine(port, vault, app.content);
     eng.current = e;
     const off = e.on((ev) => onEvent(ev));
+    const offNote = e.onNote(() => bump((n) => n + 1));
     return () => {
       off();
+      offNote();
       e.close();
       eng.current = null;
       go({ k: 'idle' });
@@ -156,6 +162,7 @@ export function useTrade(p: { app: App; s: LanSession; charId: string | undefine
       if (!e || uiRef.current.k !== 'idle') return;
       go(e.offer(seat, emptySide(), emptySide()) ? { k: 'sending', friend: seat } : { k: 'result', r: 'busy', friend: seat });
     },
+    block: (seat) => eng.current?.blockOf(seat) ?? (tradeOn ? null : '🔒'),
     active: ui.k !== 'idle',
     node: ui.k === 'idle' ? null : <TradeView app={app} s={s} charId={charRef.current} ui={ui} go={go} cur={() => uiRef.current} close={close} engine={eng.current} />,
   };

@@ -103,6 +103,7 @@ export class MazeScene extends Phaser.Scene {
   private exitArrow: Phaser.GameObjects.Image | Phaser.GameObjects.Triangle | null = null;
   /** Chơi chung (LAN): mọi anh hùng theo chỗ; chơi một mình = [heroView]. */
   private heroViews: HeroView[] = [];
+  private mkHeroView: ((h: World['heroes'][number]) => HeroView) | null = null;
   /** Ván chơi chung đang chạy (null = một mình). */
   party: PartyContext | null = null;
   private marks: PartyMarks | null = null;
@@ -254,12 +255,13 @@ export class MazeScene extends Phaser.Scene {
       const k = `${cls}_${g}`;
       return hasAtlas(k) ? k : 'guardian_m';
     };
-    this.heroViews = this.world.heroes.map((h) => {
+    this.mkHeroView = (h) => {
       const prof = party?.info.profiles[h.seat];
       return new HeroView(this, h.seat === this.mySeat || !prof ? atlasOf(char.classId, char.gender === 'male' ? 'm' : 'f') : atlasOf(prof.cls, prof.g), h);
-    });
+    };
+    this.heroViews = this.world.heroes.map(this.mkHeroView);
     this.heroView = this.heroViews[this.mySeat]!;
-    // Chạm bạn → thẻ thông tin (US-SOC-2): chạm nhanh (< 400 ms, không kéo) lên canvas hoặc vùng cần ảo. Kéo cần ảo không mở thẻ.
+    // Chạm bạn → thẻ thông tin (US-SOC-2): chạm nhanh (≤ 300 ms, ≤ 10 px) lên canvas hoặc vùng cần ảo. Kéo cần ảo không mở thẻ.
     this.tapOff?.();
     this.tapOff = party ? this.watchMateTaps() : null;
     this.syncAura();
@@ -608,7 +610,7 @@ export class MazeScene extends Phaser.Scene {
       const q = d;
       if (!q || e.pointerId !== q.id) return;
       d = null;
-      if (Math.hypot(e.clientX - q.x, e.clientY - q.y) <= 12 && e.timeStamp - q.t <= 400) this.tapMate(e.clientX, e.clientY);
+      if (Math.hypot(e.clientX - q.x, e.clientY - q.y) <= 10 && e.timeStamp - q.t <= 300) this.tapMate(e.clientX, e.clientY);
     };
     addEventListener('pointerdown', down, true);
     addEventListener('pointerup', up, true);
@@ -630,16 +632,20 @@ export class MazeScene extends Phaser.Scene {
     const wx = cam.worldView.x + (cx - r.left) * k;
     const wy = cam.worldView.y + (cy - r.top) * k;
     const pad = 22 * k;
+    // Nhiều bạn chồng nhau: chọn người có tâm GẦN điểm chạm nhất (BUG-SOC8-03).
+    let best: { h: World['heroes'][number]; lan: number; d: number } | null = null;
     for (const h of this.world.heroes) {
       const v = this.heroViews[h.seat];
       const lan = party.info.party[h.seat];
       if (!v || lan === undefined || h.seat === this.mySeat || h.removed) continue;
       const b = v.sprite.getBounds();
       if (wx < b.left - pad || wx > b.right + pad || wy < b.top - pad || wy > b.bottom + pad) continue;
-      const prof = party.info.profiles[h.seat];
-      infoCard.open({ lan, cls: prof?.cls ?? 'guardian', g: prof?.g === 'f' ? 'f' : 'm' });
-      return;
+      const d = Math.hypot(wx - b.centerX, wy - b.centerY);
+      if (!best || d < best.d) best = { h, lan, d };
     }
+    if (!best) return;
+    const prof = party.info.profiles[best.h.seat];
+    infoCard.open({ lan: best.lan, cls: prof?.cls ?? 'guardian', g: prof?.g === 'f' ? 'f' : 'm' });
   }
 
   /** Đồng bộ hình ảnh với World (chuẩn hoặc phản chiếu). `alpha` nội suy giữa hai bước sim (client: 1, vì vị trí đã nội suy sẵn). */
@@ -648,7 +654,8 @@ export class MazeScene extends Phaser.Scene {
     // Camera: bám mình; mình ngã trong đội thì bám một bạn còn đứng (để còn xem trận và biết chỗ cứu mình).
     if (this.party) this.pickCameraTarget();
     this.world.heroes.forEach((h, i) => {
-      const v = this.heroViews[i]!;
+      // Bạn vào giữa ván (World.addSeat): dựng hình khi chưa có (BUG-SOC8-02).
+      const v = (this.heroViews[i] ??= this.mkHeroView!(h));
       v.update(h, alpha, now);
       // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).
       if (this.world.heroLayer(h) > 0) v.sprite.setDepth(v.sprite.depth + UPPER_HERO);
