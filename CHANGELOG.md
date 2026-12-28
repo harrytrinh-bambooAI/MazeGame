@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Báo cáo soát mất icon trên trang thật (Tiara, B-277): hồ sơ mới đủ icon, nghi máy có service worker bản cũ giữ atlas thiếu khung (Docs/qa/b277).
 ## [0.8.1] · 2026-12-28
 - Ca kiểm chơi chung 3 người hết lúc đỏ lúc xanh (không đổi game, chỉ sửa kiểm thử, Justin B-K-251228-271): chờ bé ngã tự dậy trước khi hạ quái (bé ngã không được ghi công là đúng luật), khoá đòn quái từ đầu, thử lại phím Giúp theo bình chưa bị trừ thay vì máu (máu tự hồi), thử lại phím đánh khi máy tải nặng nuốt phím.
 - Bạn vào giữa ván (bấm ✔) không còn làm ván báo lỗi: thẻ tên/vòng chân và hình của bạn mới được dựng ngay khi có chỗ mới, camera chỉ bám sau khi hình đã có (Hank, B-K-251228-270).

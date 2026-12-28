@@ -1,0 +1,24 @@
+{
+ "tag": "live-chromium-ipad",
+ "size": {
+  "w": 1180,
+  "h": 820,
+  "dpr": 2,
+  "touch": true
+ },
+ "results": [
+  {
+   "screen": "FATAL",
+   "error": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('register-name') to be visible\u001b[22m\n",
+   "miss": -1
+  }
+ ],
+ "net": {
+  "bad": [],
+  "failed": []
+ },
+ "cons": [
+  "warning: [.WebGL-0x13c00441400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x13c00441400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+ ]
+}

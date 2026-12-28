@@ -1,0 +1,39 @@
+{
+ "tag": "upgrade-v0.7.7-chromium-ph932",
+ "phases": [
+  {
+   "name": "A-ban-cu-v0.7.7",
+   "icons": 53,
+   "ph": 0,
+   "bagCells": 40,
+   "bagBlank": 0,
+   "tabsNoIcon": 7,
+   "tbLetter": [],
+   "blankFrames": [],
+   "served": {
+    "icons_core": 17,
+    "icons_items": 102,
+    "icons_portraits": 6,
+    "icons_skills": 53,
+    "icons_ui": 28
+   },
+   "sw": "http://localhost:5392/sw.js"
+  },
+  {
+   "name": "cache-ban-cu",
+   "cacheKeys": {
+    "mca-6fb6df159f6d-r2": 540
+   }
+  },
+  {
+   "name": "FATAL",
+   "error": "Error: page.goto: Target page, context or browser has been closed"
+  }
+ ],
+ "bad": [],
+ "cons": [
+  "warning: [.WebGL-0x10c00436c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x10c00436c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+  "error: Failed to load resource: net::ERR_FAILED"
+ ]
+}

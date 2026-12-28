@@ -1,0 +1,200 @@
+{
+ "tag": "live-chromium-web2",
+ "size": {
+  "w": 1440,
+  "h": 900,
+  "dpr": 2,
+  "touch": false
+ },
+ "results": [
+  {
+   "screen": "01-dang-ky",
+   "state": "fresh",
+   "miss": 0,
+   "icons": 1,
+   "ph": [],
+   "nobg": 0,
+   "zero": 0,
+   "decodeFail": [],
+   "imgBroken": 0,
+   "emojiFallback": [],
+   "tbLetter": [],
+   "bagCells": 0,
+   "bagBlank": 0,
+   "tabsNoIcon": [],
+   "dpr": 2,
+   "inner": "1440x900",
+   "canvas": "1440x900@0,0",
+   "nCons": 4
+  },
+  {
+   "screen": "02-trong-tran",
+   "state": "fresh",
+   "miss": 0,
+   "icons": 5,
+   "ph": [],
+   "nobg": 0,
+   "zero": 0,
+   "decodeFail": [],
+   "imgBroken": 0,
+   "emojiFallback": [],
+   "tbLetter": [],
+   "bagCells": 0,
+   "bagBlank": 0,
+   "tabsNoIcon": [],
+   "dpr": 2,
+   "inner": "1440x900",
+   "canvas": "1440x900@0,0",
+   "nCons": 4
+  },
+  {
+   "screen": "03-sau-cap-do",
+   "state": "fresh",
+   "miss": 0,
+   "icons": 6,
+   "ph": [],
+   "nobg": 0,
+   "zero": 0,
+   "decodeFail": [],
+   "imgBroken": 0,
+   "emojiFallback": [],
+   "tbLetter": [],
+   "bagCells": 0,
+   "bagBlank": 0,
+   "tabsNoIcon": [],
+   "dpr": 2,
+   "inner": "1440x900",
+   "canvas": "1440x900@0,0",
+   "nCons": 6
+  },
+  {
+   "screen": "04-tam-dung",
+   "state": "fresh",
+   "miss": 0,
+   "icons": 4,
+   "ph": [],
+   "nobg": 0,
+   "zero": 0,
+   "decodeFail": [],
+   "imgBroken": 0,
+   "emojiFallback": [
+    "✖",
+    "🏠",
+    "❓ Học chơi",
+    "🔊Đọc to"
+   ],
+   "tbLetter": [],
+   "bagCells": 0,
+   "bagBlank": 0,
+   "tabsNoIcon": [],
+   "dpr": 2,
+   "inner": "1440x900",
+   "canvas": "1440x900@0,0",
+   "nCons": 7
+  },
+  {
+   "screen": "05-balo-trong-tran",
+   "state": "fresh",
+   "miss": 1,
+   "icons": 105,
+   "ph": [],
+   "nobg": 0,
+   "zero": 0,
+   "decodeFail": [],
+   "imgBroken": 0,
+   "emojiFallback": [
+    "✖",
+    "⚡345",
+    "💥5%",
+    "💡"
+   ],
+   "tbLetter": [],
+   "bagCells": 41,
+   "bagBlank": 1,
+   "tabsNoIcon": [],
+   "dpr": 2,
+   "inner": "1440x900",
+   "canvas": "1440x900@0,0",
+   "nCons": 7
+  },
+  {
+   "screen": "05-balo-tab1",
+   "state": "fresh",
+   "miss": 1,
+   "icons": 105,
+   "ph": [],
+   "nobg": 0,
+   "zero": 0,
+   "decodeFail": [],
+   "imgBroken": 0,
+   "emojiFallback": [
+    "✖",
+    "⚡345",
+    "💥5%",
+    "💡"
+   ],
+   "tbLetter": [],
+   "bagCells": 41,
+   "bagBlank": 1,
+   "tabsNoIcon": [],
+   "dpr": 2,
+   "inner": "1440x900",
+   "canvas": "1440x900@0,0",
+   "nCons": 7
+  },
+  {
+   "screen": "05-balo-tab2",
+   "state": "fresh",
+   "error": "Error: locator.click: Target page, context or browser has been closed",
+   "miss": -1
+  },
+  {
+   "screen": "05-balo-tab3",
+   "state": "fresh",
+   "error": "Error: locator.click: Target page, context or browser has been closed",
+   "miss": -1
+  },
+  {
+   "screen": "05-balo-tab4",
+   "state": "fresh",
+   "error": "Error: locator.click: Target page, context or browser has been closed",
+   "miss": -1
+  },
+  {
+   "screen": "05-balo-tab5",
+   "state": "fresh",
+   "error": "Error: locator.click: Target page, context or browser has been closed",
+   "miss": -1
+  },
+  {
+   "screen": "05-balo-tab6",
+   "state": "fresh",
+   "error": "Error: locator.click: Target page, context or browser has been closed",
+   "miss": -1
+  },
+  {
+   "screen": "05-balo-banhanh",
+   "state": "fresh",
+   "error": "Error: locator.click: Target page, context or browser has been closed",
+   "miss": -1
+  },
+  {
+   "screen": "FATAL",
+   "error": "Error: keyboard.press: Target page, context or browser has been closed",
+   "miss": -1
+  }
+ ],
+ "net": {
+  "bad": [],
+  "failed": [
+   "net::ERR_FAILED /audio/voice/b5709eaa6cce88e682b3.mp3",
+   "net::ERR_FAILED /audio/voice/b5709eaa6cce88e682b3.mp3",
+   "net::ERR_FAILED /audio/voice/b5709eaa6cce88e682b3.mp3"
+  ]
+ },
+ "cons": [
+  "warning: [.WebGL-0x11c00447400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x11c00447400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+  "error: Failed to load resource: net::ERR_FAILED"
+ ]
+}
