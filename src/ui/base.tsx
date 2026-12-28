@@ -377,7 +377,7 @@ function QuickSellConfirm({ app, onClose }: { app: App; onClose: () => void }) {
           {shown.map((it) => (
             <button
               key={it.id}
-              class={`bag-item${off.includes(it.id) ? ' dim' : ' selected'}`}
+              class={`bag-item qs-item${off.includes(it.id) ? ' dim' : ' picked'}`}
               style={{ '--rc': app.content.rarityById.get(it.rarity)!.color } as never}
               data-nav
               data-testid="qs-item"

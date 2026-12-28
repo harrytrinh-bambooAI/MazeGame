@@ -5,6 +5,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Máy đã chơi bản cũ không còn kẹt hình cũ: Balo hết mất icon hàng loạt, chiêu hết hiện sai hiệu ứng (Sét Chuỗi hiện mũi tên lá). Hình atlas và giọng đọc giờ được lưu theo mã băm nội dung nên đổi hình là máy tự tải lại; hình cũ tự bị dọn khi bấm 🔄, save giữ nguyên (Brian, B-K-251228-281).
 - Màn mở đầu hiện lại đủ 3 anh hùng Hộ vệ, Xạ thủ, Pháp sư (trước đó chỉ còn Pháp sư vì ảnh nhân vật đã chia trang mà màn mở đầu nạp theo tên cũ; Will B-K-251228-282).
+- Thanh bộ đồ trên đầu khung nhân vật trong Balo gọn lại: mỗi bộ một chip (dấu bậc + x/12), bỏ dãy chấm mốc nên không còn tràn mép, không đè ô đồ; trên điện thoại 2 bộ xếp dọc lọt vào khoảng trống giữa hàng ô đầu; chạm vẫn mở chi tiết (Mason, B-K-251228-283).
+- Bán nhanh trong Balo: món được chọn giữ đúng viền màu độ hiếm (tím, cam) thay vì viền xanh lam chung, chỉ thêm dấu ✔; nút loại Tím / Huyền thoại khi bật vẫn giữ màu độ hiếm (Mason, B-K-251228-279).
 
 ## [0.8.1] · 2026-12-28
 - Ca kiểm chơi chung 3 người hết lúc đỏ lúc xanh (không đổi game, chỉ sửa kiểm thử, Justin B-K-251228-271): chờ bé ngã tự dậy trước khi hạ quái (bé ngã không được ghi công là đúng luật), khoá đòn quái từ đầu, thử lại phím Giúp theo bình chưa bị trừ thay vì máu (máu tự hồi), thử lại phím đánh khi máy tải nặng nuốt phím.

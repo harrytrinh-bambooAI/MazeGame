@@ -102,7 +102,7 @@ export function PaperDoll(p: PaperDollProps) {
         </span>
         {p.setPieces && (
           <button class="doll-set" data-nav data-testid="doll-set" aria-expanded={setOpen} aria-label="Lợi ích bộ trang bị" onClick={() => setSetOpen(!setOpen)}>
-            {p.setInfo?.some((s) => s.tiers) ? p.setInfo.map((s) => <SetChip key={s.setId} app={app} s={s} dots />) : p.setPieces}
+            {p.setInfo?.some((s) => s.tiers) ? p.setInfo.map((s) => <SetChip key={s.setId} app={app} s={s} />) : p.setPieces}
           </button>
         )}
         {p.setPieces && setOpen && p.setInfo && <div class="doll-set-pop" data-testid="doll-set-pop"><SetBenefits app={app} sets={p.setInfo} /></div>}

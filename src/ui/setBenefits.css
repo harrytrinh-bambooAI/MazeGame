@@ -6,13 +6,13 @@
 .sb-row i { font-style: normal }
 .sb-row > b { min-width: 14px; color: var(--cyan) }
 .sb-eff { margin-right: 6px }
-button.doll-set { background: #0b0a19cc; border: 2px solid var(--gold); border-radius: 12px; padding: 2px 8px; min-height: 44px; display: flex; gap: 8px; align-items: center; cursor: pointer; z-index: 2 }
+button.doll-set { background: #0b0a19cc; border: 2px solid var(--gold); border-radius: 12px; padding: 2px 4px; min-height: 44px; display: flex; gap: 4px; align-items: center; cursor: pointer; z-index: 2 }
 .doll-set-pop { position: absolute; z-index: 3; top: 52px; left: 50%; transform: translateX(-50%); width: min(60%, 230px); max-height: calc(100% - 60px); overflow-y: auto; background: #0b0a19f2; border: 2px solid var(--gold); border-radius: 12px; padding: 6px 8px }
 .sb-chip { font-style: normal; margin-left: 6px; padding: 0 6px; border: 1.5px solid var(--sb-color); border-radius: 8px; color: var(--sb-color); font-size: 11px }
 .sb-next { font-style: normal; margin-left: 6px; font-size: 11px; color: var(--text); opacity: .8 }
 .stm { font-style: normal; display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 3px; box-sizing: border-box; border: 2px solid var(--tc, #fff); border-radius: 7px; background: #0b0a19cc; color: var(--tc, #fff); font-size: 12px; line-height: 1 }
 .stm.none { opacity: .5 }
-.stc { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle }
+.stc { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle }
 .stc > b { font-size: 13px; color: var(--text) }
 .std { display: inline-flex; gap: 2px }
 .std u { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--tc, #888); background: transparent; opacity: .5; text-decoration: none }
@@ -25,3 +25,4 @@ button.doll-set { background: #0b0a19cc; border: 2px solid var(--gold); border-r
 .set-cmp .arr.down { color: #ff5a5a }
 .bag-item .il-setmark.tile { left: -4px; top: -4px; bottom: auto }
 .bag-item .il-setmark .stm { height: 16px; min-width: 16px; font-size: 10px; padding: 0 2px }
+@media (max-width: 700px) { button.doll-set { flex-direction: column; justify-content: center; gap: 2px; padding: 2px 3px } button.doll-set .stm { height: 16px; min-width: 16px; font-size: 10px } button.doll-set .stc { gap: 2px } button.doll-set .stc > b { font-size: 11px } } /* B-283: 2 bộ vẫn nằm lọt khoảng trống giữa hàng ô đầu */
