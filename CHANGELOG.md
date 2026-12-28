@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Thử nghiệm chơi chung 2 máy: máy có cờ eng thì host có cỗ máy cho từng ghế, máy cũ trong phòng thì tắt cả ván mà vẫn chơi được (Hank, B-K-251229-319)
 - Chơi chung: loadout cỗ máy (Lối, tầng, ⭐) đi cùng thẻ ghế dưới cờ `eng`, host tính cỗ máy cho mọi ghế và gửi 1 sự kiện gộp mỗi bé trong tin ảnh; có máy cũ trong phòng thì tắt cỗ máy cả ván; cờ TALENT_LIVE tắt thì như cũ (Hank, B-K-251229-319)
 - Khiên Dày Lên đánh dấu onBlock trong dữ liệu để cỗ máy phân biệt với Dấu Chồng (Charlie, B-K-251229-317)
 - Nối Lối vào ván một mình: chọn Lối + tầng + ⭐ đổ vào cỗ máy, đếm đòn cỗ máy ghi ⭐ khi rời ván; đổi tên tham số dữ liệu Lối cho khớp sim; cờ TALENT_LIVE tắt thì như cũ (Charlie, B-K-251229-317)

@@ -55,6 +55,8 @@ export interface TestHooks {
     pingLevels: string[];
     /** Thẻ Đội của ván tới lúc này. */
     team: unknown;
+    /** US-091-15: loại động cơ theo ghế ở host (null = ghế không có Lối); null cả mảng = cỗ máy tắt / máy khách (World phản chiếu không chạy cỗ máy). */
+    eng: (string | null)[] | null;
   } | null;
   /** Chỉ host: dịch chuyển anh hùng chỗ `seat` tới ô (tx,ty) (test). */
   partyMove(seat: number, tx: number, ty: number): void;
@@ -228,6 +230,7 @@ export function installTestHooks(app: App, game: Phaser.Game) {
         emoteSeen: m.partyEmoteSeen.map((x) => x.map((y) => [y[0], y[1]] as [string, number])),
         pingLevels: [...m.partyPingLevels],
         team: p.teamCard(),
+        eng: w.engines ? w.engines.lanes.map((l) => l?.kind ?? null) : null,
       };
     },
     partyMove: (seat, tx, ty) => {
