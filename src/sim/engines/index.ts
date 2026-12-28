@@ -2,6 +2,7 @@
 // Cờ tắt: `World.engines === null`, mọi móc ở world.ts là `if (this.engines)` → không vào nhánh, không cấp bộ nhớ.
 import { TILE } from '../grid';
 import type { Enemy } from '../enemy';
+import type { Hero } from '../hero';
 import type { World } from '../world';
 import type { Activation, EngineCtx, EngineHooks, EngineLane, EnginesOptions, LaneParams, PerStar } from './types';
 
@@ -30,6 +31,8 @@ export class Engines implements EngineCtx {
   readonly queues: Activation[][] = [];
   /** Trạng thái theo quái chỉ khi dùng: lớp TÍCH theo chỗ. Xoá khi quái chết. */
   readonly stacks = new Map<number, number[]>();
+  /** Lớp khiên theo chỗ (chồng lên bé khi chặn đòn, `LaneParams.onBlock`). */
+  readonly layers: number[] = [];
   /** Số đã xử trong tick vừa rồi theo chỗ; tổng, số bỏ vì `depth`, số ô lưới đã quét. */
   readonly tickProcessed: number[] = [];
   readonly stats = { processed: 0, dropped: 0, cells: 0, bursts: 0 };
@@ -101,13 +104,17 @@ export class Engines implements EngineCtx {
     if (lane) registry.get(lane.kind)?.onHit?.(this, w, e, seat, dmg, killed, lane);
   }
 
+  onBlock(w: World, h: Hero) {
+    const lane = this.laneOf(h.seat);
+    if (lane) registry.get(lane.kind)?.onBlock?.(this, w, h, lane);
+  }
+
   onKill(w: World, e: Enemy) {
     for (const h of registry.values()) h.onKill?.(this, w, e);
   }
 
-  /** Cuối bước tick: onTick từng động cơ, rồi xử hàng đợi (≤ 8 / tick / bé, ≤ 64 / giây / bé; dư dời sang tick sau). */
+  /** Cuối bước tick: xử hàng đợi (≤ 8 / tick / bé, ≤ 64 / giây / bé; dư dời sang tick sau). */
   tick(w: World) {
-    for (const h of registry.values()) h.onTick?.(this, w);
     const sec = Math.floor(w.tick / TICKS_PER_SECOND);
     if (sec !== this.secId) {
       this.secId = sec;

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- 0.9.1 lõi: Khiên Dày Lên của Hộ vệ có chỗ nối (mỗi đòn chặn thêm một lớp khiên, đủ lớp thì nổ quanh bé) và gỡ móc "mỗi nhịp" chưa động cơ nào dùng; vẫn tắt mặc định, game không đổi (Will, B-K-251229-318).
 - 0.9.1 lõi: sửa hai lỗi cỗ máy LAN (quái vừa bị hạ không còn bị nhảy vào xác; nhảy chỉ trừ giáp một lần); game không đổi (Will, B-K-251229-318).
 - 0.9.1 lõi: gỡ móc cỗ máy "lúc tung chiêu" chưa động cơ nào dùng (B-K-251229-316); game không đổi.
 - 0.9.1 lõi: thêm hai động cơ cỗ máy LAN (đòn trúng nhảy sang quái gần, mỗi nhảy mạnh hơn) và TÍCH (chồng lớp lên quái, đủ lớp thì nổ vùng); vẫn tắt mặc định, chưa có Lối nào để chơi.

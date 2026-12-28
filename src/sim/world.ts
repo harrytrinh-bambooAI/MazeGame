@@ -1887,6 +1887,7 @@ export class World {
     // Khiên Sao: chặn hết đòn phía trước.
     if (now < h.starShieldUntil && h.facesToward(from, h.starShieldArcDeg)) {
       this.emit({ type: 'heroBlock', x: h.pos.x, y: h.pos.y, full: true, seat: h.seat });
+      if (this.engines) this.engines.onBlock(this, h);
       if (h.starCounterMul > 0 && now - h.lastCounterAt > 400) {
         // Phản công tia sao về phía nơi đòn tới.
         h.lastCounterAt = now;
@@ -1920,6 +1921,7 @@ export class World {
         if (dmg <= 0) {
           h.iframesUntil = now + this.content.combat.hero.iframesMs;
           this.emit({ type: 'heroBlock', x: h.pos.x, y: h.pos.y, full: true, seat: h.seat });
+          if (this.engines) this.engines.onBlock(this, h);
           return;
         }
       }
@@ -1953,6 +1955,7 @@ export class World {
     h.iframesUntil = now + (this.creep ? (this.content.combat.liveRules.iframesMs ?? cfg.iframesMs) : cfg.iframesMs);
     if (mul < 1) {
       this.emit({ type: 'heroBlock', x: h.pos.x, y: h.pos.y, full: false, seat: h.seat });
+      if (this.engines) this.engines.onBlock(this, h);
       h.blockUntil = now + 250;
       h.setState('block', now);
       return;
