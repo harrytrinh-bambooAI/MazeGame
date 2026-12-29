@@ -1,0 +1,25 @@
+ 5:56  up 27 days,  7:17, 1 user, load averages: 46.95 39.39 38.33
+
+Running 16 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/zz_h427_probe.spec.ts:41:1 › 1-9 bước 3-4: cả 3 tên trùng (10.4s)
+  ✓   2 [chromium] › tests/e2e/zz_h427_probe.spec.ts:53:25 › 1-10 bước 3: 🎲 khi đã có Sữa A667 (12.8s)
+  ✓   3 [chromium] › tests/e2e/zz_h427_probe.spec.ts:53:25 › 1-10 bước 3: 🎲 khi đã có Sữa B932 (17.8s)
+  ✓   4 [chromium] › tests/e2e/zz_h427_probe.spec.ts:68:1 › 1-11 + X-1: 🎲 có trong DOM, luồng ID (4.5s)
+  ✓   5 [chromium] › tests/e2e/zz_h427_probe.spec.ts:74:1 › X-1 luồng ID: đăng ký (13.0s)
+  ✓   6 [chromium] › tests/e2e/zz_h427_probe.spec.ts:106:24 › X-2 nhiều hồ sơ A667 (10.9s)
+  ✓   7 [chromium] › tests/e2e/zz_h427_probe.spec.ts:106:24 › X-2 nhiều hồ sơ B932 (13.5s)
+  ✓   8 [chromium] › tests/e2e/zz_h427_probe.spec.ts:106:24 › X-2 nhiều hồ sơ C812 (11.4s)
+  ✓   9 [chromium] › tests/e2e/zz_h427_probe.spec.ts:123:24 › 1-13 + R-12: tab Căn cứ A667 (24.1s)
+  ✓  10 [chromium] › tests/e2e/zz_h427_probe.spec.ts:123:24 › 1-13 + R-12: tab Căn cứ B932 (26.1s)
+  ✓  11 [chromium] › tests/e2e/zz_h427_probe.spec.ts:123:24 › 1-13 + R-12: tab Căn cứ C812 (25.8s)
+  ✓  12 [chromium] › tests/e2e/zz_h427_probe.spec.ts:178:1 › 2-5 + X-3 + X-4 + X-5: cảm ứng (20.3s)
+  ✓  13 [chromium] › tests/e2e/zz_h427_probe.spec.ts:214:1 › 2-8 tay cầm (7.8s)
+  ✓  14 [chromium] › tests/e2e/zz_h427_probe.spec.ts:252:5 › quest 667x375 › 4-12 + X-9 + 4-7 + 4-13 + 4-14 (1.5m)
+  ✓  15 [chromium] › tests/e2e/zz_h427_probe.spec.ts:252:5 › quest 932x430 › 4-12 + X-9 + 4-7 + 4-13 + 4-14 (20.7s)
+  ✓  16 [chromium] › tests/e2e/zz_h427_probe.spec.ts:252:5 › quest 812x375 › 4-12 + X-9 + 4-7 + 4-13 + 4-14 (19.6s)
+
+  Slow test file: [chromium] › tests/e2e/zz_h427_probe.spec.ts (5.4m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  16 passed (5.6m)
+ 6:02  up 27 days,  7:22, 1 user, load averages: 37.60 45.45 42.46

@@ -1,0 +1,34 @@
+ 5:48  up 27 days,  7:09, 1 user, load averages: 31.52 32.34 37.33
+
+Running 27 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/dr08_touch_keys.spec.ts:38:3 › DR-08 cảm ứng 667×375 (9.8s)
+  ✓   2 [chromium] › tests/e2e/dr08_touch_keys.spec.ts:38:3 › DR-08 cảm ứng 932×430 (8.8s)
+  ✓   3 [chromium] › tests/e2e/dr08_touch_keys.spec.ts:38:3 › DR-08 cảm ứng 812×375 (8.8s)
+  ✓   4 [chromium] › tests/e2e/dr08_touch_keys.spec.ts:100:1 › PC 1920×1080: chữ phím J/K/L/␣ giữ như cũ (AC-E1-2-7), ảnh (6.1s)
+  ✓   5 [chromium] › tests/e2e/dr20_potion_row.spec.ts:39:3 › DR-20 Máu 667×375 (7.0s)
+  ✓   6 [chromium] › tests/e2e/dr20_potion_row.spec.ts:39:3 › DR-20 Máu 932×430 (7.2s)
+  ✓   7 [chromium] › tests/e2e/dr20_potion_row.spec.ts:39:3 › DR-20 Máu 812×375 (7.6s)
+  ✓   8 [chromium] › tests/e2e/dr20_potion_row.spec.ts:59:1 › DR-20 đèn lồng: cạnh Máu, cùng hàng, không giao (667×375) (8.5s)
+  ✓   9 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:52:5 › 667x375 › AC-1/2/3/4 · chọn người: thẻ nổi bật có ▶ Chơi lớn, Người chơi mới là nút phụ (6.8s)
+  ✓  10 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:79:5 › 667x375 › AC-3 · nhiều hồ sơ: đúng 1 thẻ nổi bật = lastPlayedAt lớn nhất; thẻ khác continue ≥ 44 (11.4s)
+  ✓  11 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:107:5 › 667x375 › AC-5/6/7/8/10/12 · đăng ký: tên điền sẵn, đổi nghề, 🎲, Bắt đầu 0 phím (19.7s)
+  ✓  12 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:170:5 › 667x375 › AC-9 · tên điền sẵn trùng hồ sơ có sẵn: lấy tên trống kế (DQ-6); gõ trùng thì xám + báo như cũ (7.4s)
+  ✓  13 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:52:5 › 932x430 › AC-1/2/3/4 · chọn người: thẻ nổi bật có ▶ Chơi lớn, Người chơi mới là nút phụ (7.9s)
+  ✓  14 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:79:5 › 932x430 › AC-3 · nhiều hồ sơ: đúng 1 thẻ nổi bật = lastPlayedAt lớn nhất; thẻ khác continue ≥ 44 (9.9s)
+  ✓  15 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:107:5 › 932x430 › AC-5/6/7/8/10/12 · đăng ký: tên điền sẵn, đổi nghề, 🎲, Bắt đầu 0 phím (19.5s)
+  ✓  16 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:170:5 › 932x430 › AC-9 · tên điền sẵn trùng hồ sơ có sẵn: lấy tên trống kế (DQ-6); gõ trùng thì xám + báo như cũ (7.5s)
+  ✓  17 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:52:5 › 812x375-sa21 › AC-1/2/3/4 · chọn người: thẻ nổi bật có ▶ Chơi lớn, Người chơi mới là nút phụ (8.4s)
+  ✓  18 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:79:5 › 812x375-sa21 › AC-3 · nhiều hồ sơ: đúng 1 thẻ nổi bật = lastPlayedAt lớn nhất; thẻ khác continue ≥ 44 (9.6s)
+  ✓  19 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:107:5 › 812x375-sa21 › AC-5/6/7/8/10/12 · đăng ký: tên điền sẵn, đổi nghề, 🎲, Bắt đầu 0 phím (17.8s)
+  ✓  20 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:170:5 › 812x375-sa21 › AC-9 · tên điền sẵn trùng hồ sơ có sẵn: lấy tên trống kế (DQ-6); gõ trùng thì xám + báo như cũ (7.4s)
+  ✓  21 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:186:1 › AC-13 · tab Căn cứ: tab đang chọn khác tab đang có focus bàn phím (9.0s)
+  ✓  22 [chromium] › tests/e2e/quest_board_093.spec.ts:84:5 › US-093-2 667x375 › bản thật: 3 cột, nút ≥ 44, thẻ 4 ô, thưởng khớp dữ liệu, đổi màn (26.2s)
+  ✓  23 [chromium] › tests/e2e/quest_board_093.spec.ts:126:5 › US-093-2 667x375 › dữ liệu giả: 12 nhiệm vụ cuộn trong cột, không thưởng thì ẩn, tên dài 2 dòng, thẻ Thử Luyện giữ bản đồ, giảm chuyển động (13.4s)
+  ✓  24 [chromium] › tests/e2e/quest_board_093.spec.ts:84:5 › US-093-2 932x430 › bản thật: 3 cột, nút ≥ 44, thẻ 4 ô, thưởng khớp dữ liệu, đổi màn (30.0s)
+  ✓  25 [chromium] › tests/e2e/quest_board_093.spec.ts:126:5 › US-093-2 932x430 › dữ liệu giả: 12 nhiệm vụ cuộn trong cột, không thưởng thì ẩn, tên dài 2 dòng, thẻ Thử Luyện giữ bản đồ, giảm chuyển động (16.3s)
+  ✓  26 [chromium] › tests/e2e/quest_board_093.spec.ts:84:5 › US-093-2 812x375 sa 0,50,21,50 › bản thật: 3 cột, nút ≥ 44, thẻ 4 ô, thưởng khớp dữ liệu, đổi màn (34.2s)
+  ✓  27 [chromium] › tests/e2e/quest_board_093.spec.ts:126:5 › US-093-2 812x375 sa 0,50,21,50 › dữ liệu giả: 12 nhiệm vụ cuộn trong cột, không thưởng thì ẩn, tên dài 2 dòng, thẻ Thử Luyện giữ bản đồ, giảm chuyển động (19.0s)
+
+  27 passed (5.9m)
+ 5:54  up 27 days,  7:15, 1 user, load averages: 40.53 36.09 37.23
