@@ -126,25 +126,6 @@ describe('SyncedAccountStore', () => {
     expect(await s.push('c1')).toBe(false);
     expect(gets).toBe(1);
   });
-  it('PUT 404 (token bị thu hồi): GET lấy token mới rồi PUT lại đúng một lần', async () => {
-    const api = fake();
-    const used: (string | undefined)[] = [];
-    let n = 0;
-    const g = api.get.bind(api);
-    api.get = async (id: string) => ({ ...(await g(id)), token: `t${++n}` });
-    const p = api.put.bind(api);
-    api.put = async (id, save, at, tok) => {
-      used.push(tok);
-      if (tok === 't1') throw new ApiError(404, 'not_found');
-      return p(id, save, at);
-    };
-    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge(), mem());
-    await s.ensure('c1', 'Kem');
-    expect(await s.sync('c1')).toBe('same'); // GET đầu: lưu t1
-    clock.at = 150;
-    expect(await s.sync('c1')).toBe('pushed');
-    expect(used).toEqual(['t1', 't3']); // t1 → 404 → GET (t3) → PUT lại một lần
-  });
   it('429 thì nghỉ, không gọi máy chủ dồn; 503 full lúc đăng ký = như mất mạng (không ID giả)', async () => {
     const api = fake();
     const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, bridge(), mem());
@@ -332,12 +313,11 @@ describe('B-K-251227-241: bản tiến độ thấp không đè bản cao hơn',
     expect(await s.sync('c1')).toBe('pushed');
     expect(api.accounts.get('K4821')!.save).toEqual(sv(12));
   });
-  it('cấp bằng nhau: so EXP rồi cờ nhiệm vụ; bằng hết thì theo updatedAt như cũ', async () => {
+  it('cấp bằng nhau: so EXP; bằng cả cấp lẫn EXP thì bản lưu sau (updatedAt)', async () => {
     for (const [loc, srv, want] of [
       [sv(15, 300), sv(15, 100), 'pushed'],
       [sv(15, 100), sv(15, 300), 'pulled'],
-      [sv(15, 100, ['story:q1']), sv(15, 100, ['story:q1', 'story:q2']), 'pulled'],
-      [sv(15, 100, ['story:q1', 'story:q2']), sv(15, 100, ['story:q1']), 'pushed'],
+      [sv(15, 100, ['story:q1']), sv(15, 100, ['story:q1', 'story:q2']), 'pushed'], // cờ nhiệm vụ không còn là bậc so sánh: bằng cấp + EXP → bản lưu sau
       [sv(15, 100, ['story:q1']), sv(15, 100, ['story:q1']), 'pushed'], // bằng tiến độ: local mới hơn (900 > 500)
     ] as const) {
       const api = fake();
@@ -349,28 +329,6 @@ describe('B-K-251227-241: bản tiến độ thấp không đè bản cao hơn',
       api.accounts.set('K4821', { name: 'Kem', save: srv, updatedAt: 500 });
       expect(await s.sync('c1'), JSON.stringify([loc, srv])).toBe(want);
     }
-  });
-  it('Ben Thấp-1: PUT bị 404, GET lại thấy máy khác vừa đẩy bản cao hơn → kéo về, không PUT đè', async () => {
-    const api = fake();
-    const { imported, b } = setup({ c1: sv(11) });
-    const s = new SyncedAccountStore(new LocalAccountStore(mem()), api, b, mem());
-    await s.ensure('c1', 'Kem');
-    clock.at = 900;
-    api.accounts.set('K4821', { name: 'Kem', save: sv(5), updatedAt: 500 });
-    const realPut = api.put.bind(api);
-    let puts = 0;
-    api.put = async (...a: Parameters<typeof realPut>) => {
-      puts++;
-      if (puts === 1) {
-        api.accounts.set('K4821', { name: 'Kem', save: sv(20), updatedAt: 600 }); // máy khác đẩy trong lúc chờ
-        throw new ApiError(404, 'not_found');
-      }
-      return realPut(...a);
-    };
-    expect(await s.sync('c1')).toBe('pulled');
-    expect(puts).toBe(1);
-    expect(imported).toEqual([JSON.stringify(sv(20))]);
-    expect(api.accounts.get('K4821')!.save).toEqual(sv(20));
   });
   it('Ben Thấp-2: bản đã xong nhiệm vụ (xoá cờ tạm, ít cờ hơn) vẫn hơn bản đang dở nhiều cờ', async () => {
     const api = fake();
@@ -419,5 +377,124 @@ describe('ACC-08: trang LAN dùng tài khoản Vercel', () => {
     expect(resolveAccountBase({ relay: 'wss://mca-relay.fly.dev/lan' }, { protocol: 'http:', hostname: '192.168.1.113', origin: 'http://192.168.1.113:4174' })).toBe(CLOUD_ACCOUNT_BASE);
     expect(resolveAccountBase({ relay: 'ws://127.0.0.1:4174/lan' }, { protocol: 'http:', hostname: '127.0.0.1', origin: 'http://127.0.0.1:4174' })).toBe('http://127.0.0.1:4174');
     expect(resolveAccountBase({}, { protocol: 'https:', hostname: 'me-cung-anh-sang.vercel.app', origin: 'https://me-cung-anh-sang.vercel.app' })).toBe('https://me-cung-anh-sang.vercel.app');
+  });
+});
+
+describe('K-251229-383 · một phiên mỗi ID', () => {
+  const sv = (level: number, exp = 0) => ({ character: { level, exp, gold: 0, flags: {} } });
+  /** Máy chủ giả đúng hợp đồng: MỘT token mỗi ID; đăng nhập (login) thay token; token cũ → 409 session_replaced. */
+  function server() {
+    const o = {
+      cur: 't0',
+      n: 0,
+      save: sv(11) as object,
+      updatedAt: 500,
+      writes: [] as string[],
+      async create(name: string, save?: object, at?: number) {
+        o.save = save ?? o.save;
+        o.updatedAt = at ?? o.updatedAt;
+        return { id: 'S4821', name, updatedAt: o.updatedAt, token: o.cur };
+      },
+      async get(_id: string, x?: { token?: string; login?: boolean }) {
+        if (x?.token && x.token !== o.cur) throw new ApiError(409, 'session_replaced');
+        if (x?.login && x.token !== o.cur) o.cur = `t${++o.n}`;
+        return { id: 'S4821', name: 'Sữa', save: o.save, updatedAt: o.updatedAt, ...(x?.login || x?.token ? { token: o.cur } : {}) };
+      },
+      async put(_id: string, save: object, at: number, tok?: string) {
+        if (tok !== o.cur) throw new ApiError(409, 'session_replaced');
+        if (at > o.updatedAt) return o.writes.push(JSON.stringify(save)), Object.assign(o, { save, updatedAt: at }), { saved: true, updatedAt: at };
+        return { saved: false, save: o.save, updatedAt: o.updatedAt, name: 'Sữa' };
+      },
+    };
+    return o;
+  }
+  /** Một máy: save cục bộ + kho nhỏ riêng (token/mốc riêng từng máy). */
+  function device(api: AccountApi, local: { save: object }, kicked: string[] = []) {
+    const imported: object[] = [];
+    const b = {
+      exportSave: async () => ({ save: local.save, updatedAt: clock.at }),
+      importSave: async (x: object) => (imported.push(x), (local.save = x), 'new-char'),
+    };
+    const loc = new LocalAccountStore(mem());
+    const s = new SyncedAccountStore(loc, api, b, mem(), (c) => kicked.push(c));
+    return { s, imported, loc };
+  }
+  beforeEach(() => void (clock.at = 100));
+
+  it('2 máy cùng ID: máy 2 đăng nhập → máy 1 bị đá (kicked), không ghi được nữa, phải nhập lại ID', async () => {
+    const api = server();
+    const kicked: string[] = [];
+    const m1 = device(api, { save: sv(11) }, kicked);
+    await m1.s.ensure('c1', 'Sữa'); // máy 1 giữ phiên t0
+    expect(await m1.s.sync('c1')).toBe('same');
+    const l2 = { save: sv(11) };
+    const m2 = device(api, l2);
+    await m2.loc.adopt('c1', 'S4821'); // máy 2 có sẵn bản cục bộ cùng ID, chưa có token
+    expect(await m2.s.login('S4821')).toEqual({ ok: true, charId: 'c1' }); // đăng nhập thật: thay token
+    expect(api.cur).not.toBe('t0');
+    clock.at = 300;
+    expect(await m1.s.sync('c1')).toBe('kicked');
+    expect(kicked).toEqual(['c1']);
+    expect(await m1.s.needsLogin('c1')).toBe(true);
+    const before = api.writes.length;
+    clock.at = 400;
+    expect(await m1.s.push('c1')).toBe(false);
+    expect(await m1.s.sync('c1')).toBe('kicked'); // không gọi lại máy chủ
+    expect(api.writes.length).toBe(before); // máy 1 không ghi đè được
+    expect(await m1.s.login('S4821')).toEqual({ ok: true, charId: 'c1' }); // nhập lại ID → vào lại (và đá máy 2)
+    expect(await m1.s.needsLogin('c1')).toBe(false);
+    expect(await m2.s.sync('c1')).toBe('kicked');
+  });
+
+  it('PUT bị 409: không ghi đè dù máy chủ có bản cũ hơn', async () => {
+    const api = server();
+    const kicked: string[] = [];
+    const m1 = device(api, { save: sv(12) }, kicked);
+    await m1.s.ensure('c1', 'Sữa');
+    api.cur = 'khác'; // máy khác đã đăng nhập
+    clock.at = 900;
+    expect(await m1.s.push('c1')).toBe(false);
+    expect(api.writes).toEqual([]);
+    expect(kicked).toEqual(['c1']);
+  });
+
+  it('gộp 2 bản lệch lúc đăng nhập: cấp cao hơn → EXP cao hơn → bản lưu sau', async () => {
+    for (const [loc, srv, srvAt, want] of [
+      [sv(10, 999), sv(12, 0), 500, 'pulled'], // máy chủ cấp cao hơn dù EXP thấp
+      [sv(12, 0), sv(10, 999), 500, 'pushed'], // máy này cấp cao hơn
+      [sv(12, 50), sv(12, 400), 500, 'pulled'], // bằng cấp: EXP cao hơn
+      [sv(12, 400), sv(12, 50), 500, 'pushed'],
+      [sv(12, 50), sv(12, 50), 500, 'pushed'], // bằng cả hai: bản lưu sau (máy này 900 > 500)
+      [sv(12, 50), sv(12, 50), 2000, 'pulled'], // bằng cả hai: máy chủ lưu sau
+    ] as const) {
+      const api = server();
+      api.save = srv;
+      api.updatedAt = srvAt;
+      const l = { save: loc as object };
+      const m = device(api, l);
+      clock.at = 100;
+      await m.s.ensure('c1', 'Sữa');
+      api.save = srv;
+      api.updatedAt = srvAt;
+      clock.at = 900;
+      expect(await m.s.login('S4821'), JSON.stringify([loc, srv, srvAt])).toEqual({ ok: true, charId: 'c1' });
+      const winner = want === 'pulled' ? srv : loc;
+      expect(api.save, JSON.stringify([loc, srv, srvAt])).toEqual(winner);
+      expect(l.save).toEqual(winner);
+    }
+  });
+
+  it('1 máy bình thường: sync/push dùng token cũ, không đổi token, không bị đá', async () => {
+    const api = server();
+    const kicked: string[] = [];
+    const m = device(api, { save: sv(11) }, kicked);
+    await m.s.ensure('c1', 'Sữa');
+    for (let i = 0; i < 3; i++) {
+      clock.at += 100;
+      expect(['same', 'pushed']).toContain(await m.s.sync('c1'));
+    }
+    expect(api.cur).toBe('t0');
+    expect(kicked).toEqual([]);
+    expect(await m.s.needsLogin('c1')).toBe(false);
   });
 });

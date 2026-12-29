@@ -168,22 +168,30 @@ describe('Origin và CORS', () => {
 });
 
 describe('ACC-04 · token thiết bị (A-1)', () => {
-  it('POST và GET đúng ID đều trả token 128 bit; GET cấp token mới, token cũ vẫn dùng được', async () => {
+  it('POST và GET ?login=1 trả token 128 bit; đăng nhập mới thu hồi token cũ (một phiên mỗi ID)', async () => {
     const { body } = await reg('Kem', { save: { v: 1 }, updatedAt: 10 });
     expect(body.token).toMatch(/^[0-9a-f]{32}$/);
-    const g = await (await call(`/${body.id}`)).json();
+    const g = await (await call(`/${body.id}?login=1`)).json();
     expect(g.token).toMatch(/^[0-9a-f]{32}$/);
     expect(g.token).not.toBe(body.token);
     expect((await put(body.id, g.token, { save: { v: 2 }, updatedAt: 20 })).status).toBe(200);
-    expect((await put(body.id, body.token, { save: { v: 3 }, updatedAt: 30 })).status).toBe(200);
+    const old = await put(body.id, body.token, { save: { v: 3 }, updatedAt: 30 });
+    expect(old.status).toBe(409);
+    expect(await old.json()).toEqual({ error: 'session_replaced' });
+    expect((await (await call(`/${body.id}`)).json()).save).toEqual({ v: 2 });
   });
   it('PUT thiếu / sai token / token của ID khác → 404 trung tính, không ghi', async () => {
     const a = (await reg('Kem', { save: { v: 'a' }, updatedAt: 10 })).body;
     const b = (await reg('Sua', { save: { v: 'b' }, updatedAt: 10 })).body;
-    for (const tok of [undefined, 'x', '0'.repeat(32), b.token]) {
+    for (const tok of [undefined, 'x']) {
       const r = await put(a.id, tok, { save: { v: 'hack' }, updatedAt: 9e12 });
       expect(r.status).toBe(404);
       expect(await r.json()).toEqual({ error: 'not_found' });
+    }
+    for (const tok of ['0'.repeat(32), b.token]) {
+      const r = await put(a.id, tok, { save: { v: 'hack' }, updatedAt: 9e12 });
+      expect(r.status).toBe(409);
+      expect(await r.json()).toEqual({ error: 'session_replaced' });
     }
     expect((await (await call(`/${a.id}`)).json()).save).toEqual({ v: 'a' });
   });
@@ -194,19 +202,19 @@ describe('ACC-04 · token thiết bị (A-1)', () => {
     for (let i = 0; i < 10; i++) await call('/Z0000', 'GET', undefined, { ip: '8.8.8.8' });
     expect((await call(`/${a.id}`, 'GET', undefined, { ip: '8.8.8.8' })).status).toBe(429);
   });
-  it('tối đa 5 token mỗi ID: token cũ nhất bị thu hồi', async () => {
+  it('token cũ của nhiều lần đăng nhập đều bị thu hồi: chỉ token cuối còn dùng, tệp giữ đúng 1 băm', async () => {
     const a = (await reg('Kem', { save: {}, updatedAt: 1 })).body;
     const toks = [a.token];
-    for (let i = 0; i < 5; i++) toks.push((await (await call(`/${a.id}`)).json()).token);
-    expect((await put(a.id, toks[0], { save: {}, updatedAt: 2 })).status).toBe(404);
-    expect((await put(a.id, toks[1], { save: {}, updatedAt: 2 })).status).toBe(200);
+    for (let i = 0; i < 5; i++) toks.push((await (await call(`/${a.id}?login=1`)).json()).token);
+    for (const t of toks.slice(0, -1)) expect((await put(a.id, t, { save: {}, updatedAt: 2 })).status).toBe(409);
+    expect((await put(a.id, toks[5], { save: {}, updatedAt: 2 })).status).toBe(200);
     const raw = JSON.parse(readFileSync(join(dir, `${a.id}.json`), 'utf8'));
-    expect(raw.tokens).toHaveLength(5);
+    expect(raw.tokens).toHaveLength(1);
   });
   it('tệp cũ chưa có token: GET vẫn vào được và nhận token', async () => {
     const { writeFileSync } = await import('node:fs');
     writeFileSync(join(dir, 'K0001.json'), JSON.stringify({ id: 'K0001', name: 'Cu', save: { z: 1 }, updatedAt: 5 }));
-    const g = await (await call('/K0001')).json();
+    const g = await (await call('/K0001?login=1')).json();
     expect(g.save).toEqual({ z: 1 });
     expect((await put('K0001', g.token, { save: { z: 2 }, updatedAt: 6 })).status).toBe(200);
   });

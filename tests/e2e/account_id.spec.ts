@@ -165,8 +165,8 @@ test('ACC-ID · máy chủ: đăng ký ở máy A, nhập ID ở máy B (trình 
   }
 });
 
-// K-64: hai máy cùng ID — A thêm vàng, B mở lại app thấy vàng mới (kéo từ máy chủ, không cần nhập lại ID).
-test('ACC-ID · đồng bộ: A thêm vàng, B (đã có nhân vật) mở lại app thấy vàng mới', async ({ browser }) => {
+// K-251229-383: một phiên mỗi ID — B nhập ID thì A bị đá về màn đăng nhập, A không ghi đè được nữa, nhập lại ID thì vào lại.
+test('ACC-ID · một phiên mỗi ID: B đăng nhập cùng ID → A bị đá về màn nhập ID, không ghi đè được', async ({ browser }) => {
   test.skip(!(process.env['VITE_RELAY_URL'] ?? '').includes(':5432'), 'cần VITE_RELAY_URL=ws://localhost:5432/lan');
   const { spawn } = await import('node:child_process');
   const { mkdtempSync } = await import('node:fs');
@@ -184,6 +184,7 @@ test('ACC-ID · đồng bộ: A thêm vàng, B (đã có nhân vật) mở lại
       await skipTutorials(page);
       return { ctx, page };
     };
+    const serverGold = async (id: string) => JSON.stringify((await (await fetch(`http://localhost:5432/api/accounts/${id}`)).json()).save).match(/"gold":(\d+)/)?.[1];
     const A = await mk();
     await A.page.goto(URL);
     await A.page.getByTestId('register-name').fill('Kem');
@@ -192,29 +193,31 @@ test('ACC-ID · đồng bộ: A thêm vàng, B (đã có nhân vật) mở lại
     const id = (await A.page.getByTestId('user-id').innerText()).trim();
     await A.page.getByTestId('id-continue').click();
     await waitForMaze(A.page);
-    const B = await mk(); // máy B nhập ID lần đầu → có nhân vật trên máy
+    await A.page.reload();
+    await A.page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title');
+
+    const B = await mk(); // máy B nhập cùng ID → thay phiên của A
     await B.page.goto(URL);
     await B.page.getByTestId('login-by-id').click();
     await keys(B.page, id);
     await B.page.waitForFunction(() => window.__mca?.app.character?.name === 'Kem');
-    const before = await gold(B.page);
+    const goldB = await gold(B.page);
+
+    // A thêm vàng rồi đồng bộ: bị đá (toast 🔒 📱), máy chủ KHÔNG nhận vàng của A.
     await A.page.evaluate(async () => {
       const app = window.__mca!.app;
-      await app.service.dispatch({ type: 'dev.grant', charId: app.store.get().charId!, requestId: crypto.randomUUID(), gold: 77 });
+      await app.service.dispatch({ type: 'dev.grant', charId: app.store.get().characters[0]!.id, requestId: crypto.randomUUID(), gold: 5000 });
+      await app.syncAccounts();
     });
-    await A.page.reload(); // A mở lại → đẩy save mới lên
-    await A.page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title');
-    await expect.poll(async () => JSON.stringify(await (await fetch(`http://localhost:5432/api/accounts/${id}`)).json()).includes(`"gold":${before + 77}`)).toBe(true);
-    await B.page.reload(); // B mở lại → GET theo ID, máy chủ mới hơn → ghi đè
-    await B.page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title');
-    await expect.poll(async () => {
-      const app = await B.page.evaluate(async () => {
-        const a = window.__mca!.app;
-        const c = a.store.get().characters[0];
-        return c ? JSON.parse(await a.service.exportCharacter(c.id)).character.gold : -1;
-      });
-      return app;
-    }).toBe(before + 77);
+    await expect.poll(() => A.page.evaluate(() => window.__mca!.app.store.get().toasts.some((t) => t.text.includes('🔒')))).toBe(true);
+    expect(await serverGold(id)).toBe(String(goldB));
+    // Chọn nhân vật ở A → bắt nhập lại ID (màn đăng nhập), không vào thẳng.
+    await A.page.getByTestId('continue').first().click();
+    await expect(A.page.getByTestId('id-login')).toBeVisible();
+    await bigEnough(A.page, ['id-key-A', 'id-cancel']);
+    // Nhập lại ID → vào lại, A thay phiên của B.
+    await keys(A.page, id);
+    await A.page.waitForFunction(() => window.__mca?.app.character?.name === 'Kem');
     await A.ctx.close();
     await B.ctx.close();
   } finally {

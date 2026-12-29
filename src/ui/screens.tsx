@@ -159,7 +159,10 @@ function CharacterList({ app, characters, onNew, onLobby }: { app: App; characte
   const pick = (c: CharacterRecord) => {
     if (!idFlowOn()) return enter(c);
     enterAppMode();
-    void app.accounts.ensure(c.id, c.name).then(() => app.accounts.wasShown(c.id)).then((seen) => (seen ? enter(c) : setReveal(c)));
+    void (app.accounts.needsLogin?.(c.id) ?? Promise.resolve(false)).then((kicked) => {
+      if (kicked) return setById(true); // bị máy khác đăng nhập thay: nhập lại ID
+      void app.accounts.ensure(c.id, c.name).then(() => app.accounts.wasShown(c.id)).then((seen) => (seen ? enter(c) : setReveal(c)));
+    });
   };
   return <CharacterPicker app={app} characters={characters} onNew={onNew} onLobby={onLobby} onPick={pick} onId={idFlowOn() ? () => setById(true) : undefined} />;
 }

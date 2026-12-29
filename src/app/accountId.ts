@@ -43,6 +43,8 @@ export interface AccountStore {
   /** Đăng nhập bằng ID: đúng → id nhân vật; sai → báo trung tính, sai nhiều bị chặn tạm. */
   login(id: string): Promise<LoginResult>;
   clear(charId: string): Promise<void>;
+  /** Phiên nhân vật này đã bị máy khác thay: chọn thẳng không được, phải nhập lại ID (chỉ bản máy chủ có). */
+  needsLogin?(charId: string): Promise<boolean>;
 }
 
 interface Data {

@@ -6,7 +6,8 @@ import { fileStore, memoryStore, bytesOf } from './accounts-store.mjs';
 
 const ID_RE = /^[A-Z]\d{4}$/;
 export const MAX_SAVE_BYTES = 512 * 1024;
-const MAX_TOKENS = 5;
+/** Một phiên mỗi ID: đăng nhập (GET ?login=1) thay token cũ bằng token mới; token cũ bị đá (409 session_replaced). */
+const MAX_TOKENS = 1;
 /** Khoá IP trong kho là BĂM (sha256, cắt 24 hex) của ipKey, không bao giờ lưu IP thô; khoá có TTL nên tự hết. */
 /** Muối mặc định cố định trong mã (đặt ACCOUNTS_IP_SALT để đổi); chống dò ngược IPv4 từ khoá băm. */
 export const DEFAULT_IP_SALT = 'mca-ip-v1';
@@ -192,21 +193,28 @@ export function createAccountApi(o) {
         await noteFail(ip);
         return err(req, res, 404, 'not_found'), true;
       }
+      const hasBearer = !!m; // có gửi token nhưng không khớp token hiện tại = phiên đã bị đăng nhập nơi khác thay
+      const loginFlag = (() => { try { return new URL(req.url ?? '/', 'http://x').searchParams.get('login') === '1'; } catch { return false; } })();
       if (req.method === 'GET') {
         if (authed) {
-          // GET có Bearer còn hợp lệ: không cấp token mới (không đẩy token cũ ra khỏi danh sách), trả lại đúng token đang dùng.
+          // GET có Bearer còn hợp lệ: không cấp token mới, trả lại đúng token đang dùng.
           send(req, res, 200, { id: cur.id, name: cur.name, save: cur.save, updatedAt: cur.updatedAt, token: m[1], serverNow: now() });
           return true;
         }
-        // "Chỉ cần ID là vào": GET đúng ID (không/hết token) cấp token mới cho thiết bị này (giữ tối đa MAX_TOKENS token gần nhất).
-        // addToken chỉ đụng khoá token (nguyên tử), không ghi lại bản ghi save → không đè PUT song song (R2).
-        const token = randomBytes(16).toString('hex');
-        await store.addToken(id, sha(token), MAX_TOKENS);
-        send(req, res, 200, { id: cur.id, name: cur.name, save: cur.save, updatedAt: cur.updatedAt, token, serverNow: now() });
+        if (hasBearer) return err(req, res, 409, 'session_replaced'), true;
+        // Đăng nhập (GET ?login=1, không token hợp lệ): cấp token mới và THU HỒI token cũ (MAX_TOKENS = 1) → máy đang dùng ID bị đá.
+        // GET không login và không token: chỉ đọc (không cấp token, không ghi được) — máy bản cũ không đá được ai.
+        let token;
+        if (loginFlag) {
+          token = randomBytes(16).toString('hex');
+          // addToken chỉ đụng khoá token (nguyên tử), không ghi lại bản ghi save → không đè PUT song song (R2).
+          await store.addToken(id, sha(token), MAX_TOKENS);
+        }
+        send(req, res, 200, { id: cur.id, name: cur.name, save: cur.save, updatedAt: cur.updatedAt, ...(token ? { token } : {}), serverNow: now() });
         return true;
       }
-      // PUT với ID có thật nhưng token sai/cũ: 404, KHÔNG tính là "đoán sai" (R4; token 128-bit không dò được).
-      if (!authed) return err(req, res, 404, 'not_found'), true;
+      // PUT với ID có thật: không token → 404; token sai/cũ (đã bị đá) → 409 session_replaced; cả hai KHÔNG tính là "đoán sai" (R4) và không ghi.
+      if (!authed) return hasBearer ? (err(req, res, 409, 'session_replaced'), true) : (err(req, res, 404, 'not_found'), true);
       let body;
       try { body = JSON.parse(await readBody(req, res)); } catch (e) {
         return err(req, res, e?.code === 'too_large' ? 413 : 400, e?.code === 'too_large' ? 'too_large' : 'bad_request'), true;

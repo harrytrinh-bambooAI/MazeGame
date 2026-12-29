@@ -53,7 +53,8 @@ export class ApiError extends Error {
 }
 export interface AccountApi {
   create(name: string, save?: object, updatedAt?: number): Promise<{ id: string; name: string; updatedAt: number; token?: string; serverNow?: number }>;
-  get(id: string): Promise<{ id: string; name: string; save: object | null; updatedAt: number; token?: string; serverNow?: number }>;
+  /** `login`: đăng nhập thật (máy chủ cấp token mới, THU HỒI token cũ). Có `token` mà đã bị thay → ApiError 409 session_replaced. */
+  get(id: string, o?: { token?: string; login?: boolean }): Promise<{ id: string; name: string; save: object | null; updatedAt: number; token?: string; serverNow?: number }>;
   put(id: string, save: object, updatedAt: number, token?: string): Promise<{ saved: boolean; save?: object; updatedAt: number; name?: string; serverNow?: number }>;
 }
 
@@ -70,8 +71,8 @@ export class HttpAccountApi implements AccountApi {
   create(name: string, save?: object, updatedAt?: number) {
     return this.call<{ id: string; name: string; updatedAt: number; token?: string }>('POST', '/api/accounts', { name, ...(save ? { save, updatedAt } : {}) });
   }
-  get(id: string) {
-    return this.call<{ id: string; name: string; save: object | null; updatedAt: number; token?: string }>('GET', `/api/accounts/${encodeURIComponent(id)}`);
+  get(id: string, o?: { token?: string; login?: boolean }) {
+    return this.call<{ id: string; name: string; save: object | null; updatedAt: number; token?: string }>('GET', `/api/accounts/${encodeURIComponent(id)}${o?.login ? '?login=1' : ''}`, undefined, o?.token);
   }
   put(id: string, save: object, updatedAt: number, token?: string) {
     return this.call<{ saved: boolean; save?: object; updatedAt: number; name?: string }>('PUT', `/api/accounts/${encodeURIComponent(id)}`, { save, updatedAt }, token);
@@ -88,7 +89,7 @@ export interface SaveBridge {
 }
 
 /** Kết quả một lần đồng bộ: kéo về / đẩy lên / bằng nhau / bỏ qua (đang trong ván) / offline. */
-export type SyncResult = 'pulled' | 'pushed' | 'same' | 'skipped' | 'offline';
+export type SyncResult = 'pulled' | 'pushed' | 'same' | 'skipped' | 'offline' | 'kicked';
 
 export const LOCK_REMOTE_MS = 5 * 60_000;
 
@@ -99,16 +100,18 @@ export interface Kv {
 }
 const TOKEN_KEY = 'mca.acc.token';
 const BASE_KEY = 'mca.acc.base';
+/** ID đã bị đăng nhập nơi khác thay phiên (còn lưu qua lần mở app sau): phải nhập lại ID mới đồng bộ được. */
+const KICKED_KEY = 'mca.acc.kicked';
 /** Mốc lần đồng bộ trước: l = updatedAt máy này, s = updatedAt máy chủ, cùng một thời điểm (dùng bù lệch giờ, ACC-04 C-2). */
 type Base = { l: number; s: number };
 
-/** Tiến độ nhân vật trong save (cấp, EXP, số cờ nhiệm vụ đã xong `story:*`; cờ này không bị xoá nên chỉ tăng) để so hai bản lệch nhau; save không có `character` → 0 (rơi về so updatedAt). */
+/** Độ mạnh của một bản save: [cấp, EXP]; save không có `character` → 0 (rơi về so updatedAt). */
 function progressOf(save: unknown): number[] {
-  const c = (save as { character?: { level?: unknown; exp?: unknown; flags?: unknown } } | null)?.character;
+  const c = (save as { character?: { level?: unknown; exp?: unknown } } | null)?.character;
   const n = (v: unknown) => (typeof v === 'number' ? v : 0);
-  return [n(c?.level), n(c?.exp), c?.flags && typeof c.flags === 'object' ? Object.keys(c.flags).filter((f) => f.startsWith('story:')).length : 0];
+  return [n(c?.level), n(c?.exp)];
 }
-/** >0: a cao hơn b; <0: thấp hơn; 0: bằng nhau (so lần lượt cấp → EXP → cờ). */
+/** >0: a mạnh hơn b; <0: yếu hơn; 0: bằng nhau (so lần lượt cấp → EXP). */
 function cmpProgress(a: number[], b: number[]): number {
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i]! - b[i]!;
   return 0;
@@ -116,7 +119,14 @@ function cmpProgress(a: number[], b: number[]): number {
 
 export class SyncedAccountStore implements AccountStore {
   private dead = new Set<string>(); // ID máy chủ báo 404/401 trong phiên này: không thử lặp (tránh khoá IP cả nhà)
-  constructor(private local: LocalAccountStore, private api: AccountApi, private bridge: SaveBridge, private kv: Kv = { get: () => null, set: () => {} }) {}
+  /** `onKicked`: gọi khi máy chủ báo phiên của nhân vật này đã bị đăng nhập nơi khác thay (App đưa về màn đăng nhập). */
+  constructor(private local: LocalAccountStore, private api: AccountApi, private bridge: SaveBridge, private kv: Kv = { get: () => null, set: () => {} }, private onKicked: (charId: string) => void = () => {}) {}
+
+  /** Nhân vật này đã bị đá và chưa nhập lại ID: App bắt nhập ID thay vì vào thẳng. */
+  async needsLogin(charId: string): Promise<boolean> {
+    const id = await this.local.idOf(charId);
+    return !!id && !!this.readMap<boolean>(KICKED_KEY)[id];
+  }
 
   private readMap<T>(key: string): Record<string, T> {
     try {
@@ -133,9 +143,16 @@ export class SyncedAccountStore implements AccountStore {
   private token(id: string): string | undefined {
     return this.readMap<string>(TOKEN_KEY)[id];
   }
-  /** Mỗi GET máy chủ cấp token mới (giữ tối đa 5/ID): chỉ giữ token đầu tiên, token mới chỉ thay khi PUT bị 404 (`force`). */
-  private saveToken(id: string, t?: string, force = false) {
-    if (t && (force || !this.token(id))) this.writeMap(TOKEN_KEY, id, t);
+  /** Máy chủ giữ MỘT token mỗi ID: đăng nhập (`login`) cấp token mới thay token cũ; GET thường trả lại đúng token đang dùng. */
+  private saveToken(id: string, t?: string) {
+    if (t) this.writeMap(TOKEN_KEY, id, t);
+  }
+  private setKicked(id: string, on: boolean) {
+    const m = this.readMap<boolean>(KICKED_KEY);
+    if (!!m[id] === on) return;
+    if (on) m[id] = true;
+    else delete m[id];
+    this.kv.set(KICKED_KEY, JSON.stringify(m));
   }
   private coolUntil = 0; // 429: nghỉ 60 giây, không dồn yêu cầu
   private hot() {
@@ -197,7 +214,7 @@ export class SyncedAccountStore implements AccountStore {
    * Chưa có mốc → so thẳng như hợp đồng.
    * `canApply` false (đang trong ván…) thì không ghi đè gì. Offline/lỗi → 'offline', không ném lỗi.
    */
-  async sync(charId: string, canApply: () => boolean = () => true, pull = true): Promise<SyncResult> {
+  async sync(charId: string, canApply: () => boolean = () => true, pull = true, login = false): Promise<SyncResult> {
     if (!canApply()) return 'skipped';
     if (this.hot()) return 'offline';
     let id: string | null = null;
@@ -205,7 +222,11 @@ export class SyncedAccountStore implements AccountStore {
       id = await this.local.idOf(charId);
       const snap = id ? await this.bridge.exportSave(charId) : null;
       if (!id || !snap || this.dead.has(id)) return 'offline';
-      const r = await this.api.get(id);
+      if (!login && this.readMap<boolean>(KICKED_KEY)[id]) return 'kicked'; // đã bị đá: không đụng máy chủ cho tới khi nhập lại ID
+      const had = this.token(id);
+      const takeOver = login || !had; // chưa có token (đăng nhập lúc offline…) thì nhận phiên như một lần đăng nhập; đã bị đá thì đã dừng ở trên
+      const r = await this.api.get(id, { token: had || undefined, login: takeOver });
+      if (takeOver) this.setKicked(id, false);
       this.saveToken(id, r.token);
       const b = this.base(charId);
       const localChanged = !b || snap.updatedAt !== b.l;
@@ -228,16 +249,7 @@ export class SyncedAccountStore implements AccountStore {
       if (wins(r)) return pullFrom(r);
       if (localChanged || !r.save) {
         const sendAt = Math.max(localAt, r.updatedAt + 1);
-        let w;
-        try {
-          w = await this.api.put(id, snap.save, sendAt, this.token(id));
-        } catch (e) {
-          if (!(e instanceof ApiError) || e.status !== 404) throw e;
-          const again = await this.api.get(id); // token bị thu hồi (hoặc mất): lấy token mới rồi PUT lại ĐÚNG MỘT lần
-          this.saveToken(id, again.token, true);
-          if (wins(again)) return pullFrom(again); // máy khác vừa đẩy bản cao hơn trong lúc chờ: kéo về, không PUT
-          w = await this.api.put(id, snap.save, Math.max(localAt, again.updatedAt + 1), this.token(id));
-        }
+        const w = await this.api.put(id, snap.save, sendAt, this.token(id));
         if (w.saved) {
           this.setBase(charId, snap.updatedAt, w.updatedAt ?? sendAt);
           return 'pushed';
@@ -247,6 +259,12 @@ export class SyncedAccountStore implements AccountStore {
       this.setBase(charId, snap.updatedAt, r.updatedAt);
       return 'same';
     } catch (e) {
+      if (e instanceof ApiError && e.status === 409 && e.code === 'session_replaced' && id) {
+        this.writeMap(TOKEN_KEY, id, '');
+        this.setKicked(id, true);
+        this.onKicked(charId);
+        return 'kicked';
+      }
       this.fail(id, e);
       return 'offline';
     }
@@ -258,12 +276,12 @@ export class SyncedAccountStore implements AccountStore {
     const here = await this.local.charOf(id);
     if (here) {
       let late = false; // hết 3 giây thì sync chạy nền không được nhập đè nhân vật bé đã mở (C-3); lần syncAccounts sau xử lý
-      await Promise.race([this.sync(here, () => !late), new Promise((ok) => setTimeout(ok, 3000))]);
+      await Promise.race([this.sync(here, () => !late, true, true), new Promise((ok) => setTimeout(ok, 3000))]);
       late = true;
       return this.local.login(id);
     }
     try {
-      const r = await this.api.get(id);
+      const r = await this.api.get(id, { login: true });
       const charId = r.save ? await this.bridge.importSave(r.save) : null;
       if (charId) {
         await this.local.adopt(charId, id, true);

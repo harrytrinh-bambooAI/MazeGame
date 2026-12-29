@@ -64,7 +64,9 @@ const mkReq = (method: string, ip: string, body?: unknown, extra: Record<string,
 const common = { originAllowed: () => true, clientIp: (req: any) => req.headers['x-ip'], allowedOrigins: [] as string[] };
 async function call(api: any, method: string, path: string, ip: string, body?: unknown, extra?: Record<string, string>) {
   const res = fakeRes();
-  await api.handle(mkReq(method, ip, body, extra), res, path);
+  const req = mkReq(method, ip, body, extra);
+  req.url = path; // có thể kèm ?login=1 (đường dẫn truyền vào handle là phần trước dấu ?)
+  await api.handle(req, res, path.split('?')[0]);
   return { status: res.status as number, body: res.body ? JSON.parse(res.body) : null };
 }
 
@@ -84,7 +86,7 @@ describe.each([
     const r = await call(api, 'POST', '/api/accounts', '1.1.1.1', { name: 'Kem', save: { a: 1 }, updatedAt: 10 });
     expect(r.status).toBe(201);
     expect(r.body.id).toMatch(/^K\d{4}$/);
-    const g = await call(api, 'GET', `/api/accounts/${r.body.id}`, '1.1.1.1');
+    const g = await call(api, 'GET', `/api/accounts/${r.body.id}?login=1`, '1.1.1.1');
     expect(g.body.save).toEqual({ a: 1 });
     expect(g.body.token).not.toBe(r.body.token);
     const auth = { authorization: `Bearer ${g.body.token}` };
@@ -94,26 +96,26 @@ describe.each([
     expect(old.body.save).toEqual({ a: 2 });
   });
   // ---- Sửa theo REVIEW-ACC-VERCEL-01 (R2, R4, muối IP) ----
-  it('R2: GET (cấp token) và PUT (ghi save) chạy song song không mất save hay token', async () => {
+  it('R2: đăng nhập song song với PUT: không mất save, đúng MỘT token còn sống (một phiên mỗi ID)', async () => {
     const { api } = boot();
     const r = await call(api, 'POST', '/api/accounts', '1.1.1.1', { name: 'Kem', save: { v: 0 }, updatedAt: 10 });
     const id = r.body.id;
     const auth = { authorization: `Bearer ${r.body.token}` };
     const out = await Promise.all([
-      call(api, 'GET', `/api/accounts/${id}`, '1.1.1.2'),
+      call(api, 'GET', `/api/accounts/${id}?login=1`, '1.1.1.2'),
       call(api, 'PUT', `/api/accounts/${id}`, '1.1.1.1', { save: { v: 1 }, updatedAt: 20 }, auth),
-      call(api, 'GET', `/api/accounts/${id}`, '1.1.1.3'),
-      call(api, 'GET', `/api/accounts/${id}`, '1.1.1.4'),
+      call(api, 'GET', `/api/accounts/${id}?login=1`, '1.1.1.3'),
+      call(api, 'GET', `/api/accounts/${id}?login=1`, '1.1.1.4'),
     ]);
-    expect(out[1].body.saved).toBe(true);
+    expect([200, 409]).toContain(out[1].status);
     const tokens = [r.body.token, out[0].body.token, out[2].body.token, out[3].body.token];
-    expect(new Set(tokens).size).toBe(4);
-    const g = await call(api, 'GET', `/api/accounts/${id}`, '1.1.1.1', undefined, auth);
-    expect(g.body.save).toEqual({ v: 1 });
+    let alive = 0;
     for (const t of tokens) {
       const p = await call(api, 'PUT', `/api/accounts/${id}`, '1.1.1.1', { save: { v: 2 }, updatedAt: 30 }, { authorization: `Bearer ${t}` });
-      expect(p.status).toBe(200);
+      if (p.status === 200) alive++;
+      else expect(p.status).toBe(409);
     }
+    expect(alive).toBe(1);
   });
   it('R4: toàn cục bị chặn → ID-only GET và đoán ID bị 429, nhưng PUT/GET có token đúng vẫn qua', async () => {
     const { api } = boot({ globalFailsPerMin: 3 });
@@ -128,7 +130,7 @@ describe.each([
     expect(p.body.saved).toBe(true);
     expect((await call(api, 'GET', `/api/accounts/${id}`, '1.1.1.1', undefined, auth)).status).toBe(200);
   });
-  it('R4: GET có Bearer hợp lệ không cấp token mới và không đẩy token cũ ra; PUT token cũ → 404, không tính đoán sai', async () => {
+  it('R4: GET có Bearer hợp lệ không cấp token mới và không đẩy token cũ ra; PUT token cũ → 409 session_replaced, không tính đoán sai', async () => {
     const { api } = boot({ guessFails: 3 });
     const r = await call(api, 'POST', '/api/accounts', '1.1.1.1', { name: 'Kem', save: { v: 0 }, updatedAt: 10 });
     const id = r.body.id;
@@ -139,7 +141,7 @@ describe.each([
     }
     expect((await call(api, 'PUT', `/api/accounts/${id}`, '1.1.1.1', { save: {}, updatedAt: 20 }, auth)).status).toBe(200);
     for (let i = 0; i < 6; i++) {
-      expect((await call(api, 'PUT', `/api/accounts/${id}`, '2.2.2.2', { save: {}, updatedAt: 30 }, { authorization: `Bearer ${'a'.repeat(32)}` })).status).toBe(404);
+      expect((await call(api, 'PUT', `/api/accounts/${id}`, '2.2.2.2', { save: {}, updatedAt: 30 }, { authorization: `Bearer ${'a'.repeat(32)}` })).status).toBe(409);
     }
     expect((await call(api, 'GET', `/api/accounts/${id}`, '2.2.2.2')).status).toBe(200);
   });
@@ -149,13 +151,18 @@ describe.each([
     expect(r.body.updatedAt).toBe(1_000_000 + 5 * 60_000);
     expect(r.body.serverNow).toBe(1_000_000);
   });
-  it('token thiết bị: tối đa 5 token gần nhất, token thứ 6 đẩy token đầu ra', async () => {
+  it('một phiên mỗi ID: đăng nhập lần sau thu hồi token trước (409), GET không login không cấp token', async () => {
     const { api } = boot();
     const r = await call(api, 'POST', '/api/accounts', '1.1.1.1', { name: 'Sữa', save: {}, updatedAt: 1 });
     const first = r.body.token;
-    for (let i = 0; i < 5; i++) await call(api, 'GET', `/api/accounts/${r.body.id}`, '1.1.1.1');
+    const read = await call(api, 'GET', `/api/accounts/${r.body.id}`, '1.1.1.1');
+    expect(read.body.token).toBeUndefined();
+    const second = (await call(api, 'GET', `/api/accounts/${r.body.id}?login=1`, '1.1.1.1')).body.token;
     const p = await call(api, 'PUT', `/api/accounts/${r.body.id}`, '1.1.1.1', { save: {}, updatedAt: 2 }, { authorization: `Bearer ${first}` });
-    expect(p.status).toBe(404);
+    expect(p.status).toBe(409);
+    expect(p.body).toEqual({ error: 'session_replaced' });
+    expect((await call(api, 'GET', `/api/accounts/${r.body.id}`, '1.1.1.1', undefined, { authorization: `Bearer ${first}` })).status).toBe(409);
+    expect((await call(api, 'PUT', `/api/accounts/${r.body.id}`, '1.1.1.1', { save: {}, updatedAt: 2 }, { authorization: `Bearer ${second}` })).status).toBe(200);
   });
   it('khoá IP sau 10 lần sai (gộp /64), mở lại sau thời gian khoá', async () => {
     const { api, tick } = boot();

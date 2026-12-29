@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Sửa bài kiểm HUD (UR-11): nhãn cấp đã đổi từ "CẤP" thành "Lv N" từ bản 0.7.6 nên bài kiểm tìm nhãn cũ báo đỏ giả; game không lỗi (K-251229-388)
 - Icon chìa ở ô nhân vật (× N), dòng mục tiêu và chip nhặt chìa của đội nay đúng hình chìa trên map của vùng đang chơi (Rừng / Mỏ / Đầm / Thành Cổ / Lâu Đài), trước đó luôn là chìa lá của Rừng (K-251229-385)
+- Một nhân vật chỉ chơi được trên MỘT máy: máy thứ hai nhập cùng ID thì máy cũ bị đá về màn chọn, hiện 🔒📱 và phải nhập lại ID, không ghi đè được nữa; hai bản lệch nhau (như Sữa) tự giữ bản mạnh hơn khi đăng nhập lại: cấp cao hơn, bằng cấp thì EXP cao hơn, bằng nữa thì bản lưu sau (K-251229-383, cần deploy Vercel)
 - Số sát thương nổi ở chế độ 3D xếp so le, không che nhau nữa (đo trước: chồng 100%); kiểm hiệu ứng tầng 4 theo hệ đọc ngay lúc đánh (K-251229-378)
 - Đổi đồ: rà mọi đường huỷ (bé rớt mạng ở mọi lúc, công tắc phụ huynh, rời làng, chủ phòng đổi, hết giờ): vàng + đồ cả phòng đúng, không nhân vàng; ca e2e "rớt mạng" ngắt máy ngay khi bé thấy đếm thay vì chờ 3 giây (máy chậm làm đôi kia xong trước) [K-251229-379]
 - Lối Khiên Dày Lên và Dấu Chồng: tầng đầu (cấp 1) nay nổ thật khi chặn đòn / bắn trúng (trước đó không bao giờ nổ nên không tăng ⭐); ⭐1 của 6 Lối nay đến sau khoảng 8–12 phút ở tầng đầu (Sét Nhảy, Giáo Xuyên Nảy, Hạ Một Nổ Nhiều, Khiên đến sớm hơn); chỉ chỉnh số liệu [K-251229-377, PD-545]

@@ -209,7 +209,13 @@ export class App {
         return (await this.service.importCharacter(JSON.stringify(save))).id;
       },
       refresh: () => this.refreshCharacters(),
-    }, { get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) });
+    }, { get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) }, (charId) => this.onKicked(charId));
+  }
+  /** Máy khác vừa đăng nhập cùng ID (một phiên mỗi ID): báo bằng icon; đang ở menu làng của nhân vật đó thì về màn chọn người chơi, nhập lại ID mới vào được. */
+  private onKicked(charId: string) {
+    this.toast('🔒 📱', 'warn');
+    const st = this.store.get();
+    if (st.screen === 'base' && st.charId === charId) void this.quitToTitle();
   }
   /** PIN 4 số: viết sẵn, CHƯA nối vào luồng (bước sau, phụ huynh bật tuỳ chọn — ACC-03). */
   readonly pins: PinVault = new LocalPinVault({ get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) });
@@ -495,6 +501,7 @@ export class App {
     await this.refreshCharacters();
     this.store.set({ screen: 'title' });
     void this.syncAccounts(); // mở app: GET theo ID
+    setInterval(() => void this.syncAccounts(), 60_000); // máy đứng yên ở sảnh/menu vẫn biết mình bị đá (canApplySync chặn khi đang trong ván)
   }
 
   /** Chỉ ghi đè nhân vật từ máy chủ ở sảnh / Làng, không giữa ván. */
