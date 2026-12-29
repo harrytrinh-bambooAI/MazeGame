@@ -69,7 +69,7 @@ for (const sz of SIZES) {
     await fireEquip(page);
     await page.screenshot({ path: `${OUT}/${PHASE}-tamdung-${sz.n}.png` });
     tb = await toastBoxes(page);
-    const pp = await rectsOf(page, '[data-testid="resume"], [data-testid="pause-party"], [data-testid="pause-bag"], .overlay.pause .panel, .overlay .panel');
+    const pp = await rectsOf(page, '[data-testid="resume"], [data-testid="pause-party"], .overlay.pause .panel, .overlay .panel');
     for (const t of tb) for (const p of pp) expect(hit(t, p), `toast "${t.tx}" đè bảng Tạm dừng`).toBe(false);
     await ctx.close();
   });

@@ -46,7 +46,7 @@ for (const { w, h } of SIZES) {
       // 1) Icon đúng cỡ: ảnh icon trong nút chiếm ≥ 55% bề rộng đã đặt (không teo).
       const metrics = await page.evaluate(() => {
         const out: Record<string, unknown> = {};
-        for (const id of ['touch-pause', 'touch-bag', 'touch-hint', 'touch-lantern', 'touch-potion', 'touch-interact']) {
+        for (const id of ['touch-pause', 'touch-bag', 'touch-hint', 'touch-lantern', 'touch-potion', 'touch-e']) {
           const el = document.querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
           if (!el) { out[id] = null; continue; }
           const r = el.getBoundingClientRect();

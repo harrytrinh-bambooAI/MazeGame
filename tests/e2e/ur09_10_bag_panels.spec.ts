@@ -68,10 +68,12 @@ for (const size of SIZES) {
     const panel = '[data-testid=quicksell-panel] .quicksell';
     await expect(page.locator(panel)).toBeVisible();
     await expect(page.locator(panel)).toContainText('Bán nhanh');
-    for (const r of ['common', 'uncommon', 'rare']) await page.getByTestId(`quicksell-${r}`).check({ force: true });
+    // Bán nhanh theo loại (chip qs-cat-<loại>, bật/tắt): loại 0 món bị khoá và có loại đã bật sẵn → chỉ bật các chip chưa bật, không bấm chip khoá (bấm là chờ vô hạn).
+    for (const c of await page.locator('button[data-testid^="qs-cat-"]:not([disabled])').all()) if ((await c.getAttribute('aria-pressed')) !== 'true') await c.click();
+    await expect(page.getByTestId('autosell-confirm')).toBeEnabled();
     await page.waitForTimeout(200);
     await page.screenshot({ path: `${OUT}/${size.id}-ur10-quicksell.png` });
-    await fits(page, panel, ['autosell-confirm', 'quicksell-close', 'quicksell-common'], size);
+    await fits(page, panel, ['autosell-confirm', 'quicksell-close', 'qs-cat-common'], size);
     await page.getByTestId('autosell-confirm').click();
     await expect(page.getByTestId('quicksell-panel')).toHaveCount(0);
   });

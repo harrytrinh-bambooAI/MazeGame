@@ -156,7 +156,8 @@ for (const size of SIZES) {
     await page.evaluate(`window.__mca.app.runCheat('movung')`);
     await page.evaluate(`(() => { const a = window.__mca.app; const q = [...a.content.storyById.values()].find((x) => x.region === 'forest' && x.kind === 'main'); void a.play(a.store.get().charId, a.storyLevelId(q)); })()`);
     await waitForMaze(page);
-    await page.waitForTimeout(1500);
+    // Điều kiện thật: lượt cốt truyện dở đã được ghi nhận (màn `|s=<story>`), không đoán bằng thời gian — tải cao thì app.play còn đang dựng màn.
+    await expect.poll(() => page.evaluate(() => { const a = window.__mca!.app; return a.activeMaze(a.store.get().charId!)?.levelId ?? ''; }), { timeout: 30_000, message: 'lượt cốt truyện đã dở' }).toContain('|s=');
     await page.evaluate(() => window.__mca!.app.openJourneys('crystal_mine'));
     await expect(page.getByTestId('journey-next')).toBeVisible();
     await shot(page, size, 'ur19-other-region');
