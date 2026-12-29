@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Viết yêu cầu cho 6 góp ý của chủ dự án 29/12 (chỉ tài liệu, game không đổi): nhật ký nhiệm vụ đọc dễ hơn, thử luyện Trấn Phái có boss tinh anh và thưởng 2 điểm, cây Trấn Phái nhiều ngã rẽ, thấy rõ sức mạnh khi mở chiêu, gọn dãy icon dưới khung nhân vật, vật tăng sức trên bản đồ, quái rơi đồ nhiều hơn và hiện trước phần thưởng.
 - Cập nhật yêu cầu đợt 0.9.2 (chỉ tài liệu, game không đổi): mốc sao đầu 8–12 phút tính ở bé mới, chiêu lớn là nút SPACE, hiệu ứng riêng cho phép nối chuỗi dời sang đợt 0.9.3, khi đổi một cờ thì chạy đủ mọi bài test đọc cờ đó; kèm quyết định cho 5 góp ý của bộ test (Mia, K-251229-381).
 - Chốt 2 quyết định cho đợt 0.9.2 (chỉ tài liệu, game không đổi): tổ 6 bé thì chủ phòng luôn vào ván, 2 chỗ còn lại xoay vòng theo hàng chờ để bé nào cũng được chơi (bé chờ vẫn chỉ thấy icon ⏳); Khiên Dày Lên bậc 1 hạ ngưỡng kích hoạt xuống 1 lần mỗi phút (Mia, K-251229-359).
 - Cập nhật yêu cầu đợt 0.9.2 (chỉ tài liệu, game không đổi): nhiệm vụ Hội Đom Đóm và huy hiệu vai dời sang đợt 0.9.3, các Lối thứ hai ra cùng đợt 0.9.2, tổ 6 bé vào map thì tối đa 3 bé vào ván, bé còn lại chờ ở làng; chữ mô tả Sét Nhảy sửa thành "yếu dần" cho khớp game (Mia, K-251229-347).
