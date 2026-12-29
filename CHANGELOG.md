@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Tổ 6 bé (cờ `party6`, làng chung): 6 bé vào làng không còn đứng chồng lên nhau, bé thứ 4–6 đứng ở ô trống kề bên; 1–3 bé hoặc cờ tắt y như cũ [K-251229-367]
+- Tổ 6 bé (cờ `party6`, vẫn TẮT): bắt đầu ván đi hai đường riêng, vào Làng chung thì cả 6 bé cùng vào và cùng thấy làng, vào ván chiến đấu thì vẫn tối đa 3 bé, các bé còn lại chờ ⏳ và không mất gì; cờ tắt hoặc có máy cũ trong phòng thì chơi y như cũ [K-251229-366]
 - Tổ 6 bé (cờ `party6`, vẫn TẮT): làng chung giờ dựng được đủ 6 bé, ván chiến đấu vẫn tối đa 3, cờ tắt chơi y như cũ; relay giả để test hiểu bản 7; ảnh làng 6 bé thật đo 1677 byte (≤ 2 KB) [K-251229-356]
 - Thêm bài kiểm tự động chơi chung: bé đổi Lối ở Làng rồi vào ván thì cỗ máy của bé đó chạy đúng Lối mới, và có một máy cũ vào ván thì cỗ máy tắt cả ván (không đổi game) [K-251229-364]
 - Đổi đồ trong tổ 6 bé (cờ `party6`, mặc định TẮT nên chưa thấy gì): ba đôi bé đổi đồ cùng lúc không lẫn nhau, mỗi bé chỉ đổi với một bạn một lúc, một bé rớt mạng thì chỉ đôi đó huỷ (đồ + vàng nguyên); nhiều bạn đứng chồng thì chạm ra hàng icon 'danh sách bạn' để chọn đúng bạn [K-251229-362]

@@ -1,18 +1,18 @@
 // 0.9.2b (K-251229-360) · Hàng chờ xoay vòng chọn bé vào ván khi tổ 6 bé (PD-541, AC-092-11-11). Máy trạng thái phòng thuần, không I/O.
 import { describe, expect, it } from 'vitest';
-import { ROOM_MAX_P6, type ServerMsg } from './protocol';
-import { hostGroup, initialRoom, reduceRoom, type RoomEvent, type RoomView } from './room';
+import { ROOM_MAX_P6, VILLAGE_REGION, type ServerMsg } from './protocol';
+import { hostGroup, initialRoom, partyCap, reduceRoom, type RoomEvent, type RoomView } from './room';
 
 const HERO = { cls: 'guardian', g: 'm' as const, lv: 5 };
 const srv = (v: RoomView, msg: ServerMsg) => reduceRoom(v, { type: 'server', msg });
 const app = (v: RoomView, from: number, d: Record<string, unknown>) => srv(v, { t: 'm', from, d } as ServerMsg);
 
 /** Phòng `n` bé, chủ phòng chỗ 0 (máy của chủ phòng), vào lần lượt chỗ 1..n-1; mọi bé có hồ sơ, cùng bản đồ. */
-function room(n: number): RoomView {
+function room(n: number, r = 'forest'): RoomView {
   let v = srv(initialRoom(), { t: 'created', v: 7, code: '4827', seat: 0, token: 't', max: ROOM_MAX_P6 } as ServerMsg);
   for (let s = 1; s < n; s++) v = srv(v, { t: 'join', seat: s });
   for (let s = 0; s < n; s++) v = app(v, s, { k: 'hello', hero: HERO });
-  return reduceRoom(v, { type: 'localPick', r: 'forest' } as RoomEvent);
+  return reduceRoom(v, { type: 'localPick', r } as RoomEvent);
 }
 /** Một ván: host chọn nhóm, phát `start`, rồi cả phòng về sảnh. Trả nhóm vào ván. */
 function play(v: RoomView): { v: RoomView; party: number[] } {
@@ -100,5 +100,26 @@ describe('AC-092-11-11 (d) vào / rời / đổi chủ phòng / tổ ≤ 3', () 
     const r = play(v);
     expect(r.party).toEqual([0, 1, 2]);
     expect(r.v.queue).toEqual([3, 4, 5, 1, 2]);
+  });
+});
+
+describe('K-251229-366 · hai đường bắt đầu: làng chung ≤ 6, ván chiến đấu ≤ 3', () => {
+  it('partyCap: chỉ làng + phòng 6 mới > 3; vùng khác / phòng 3 / vùng chưa biết = 3', () => {
+    expect(partyCap(VILLAGE_REGION, ROOM_MAX_P6)).toBe(6);
+    expect(partyCap(VILLAGE_REGION, 3)).toBe(3);
+    expect(partyCap('forest', ROOM_MAX_P6)).toBe(3);
+    expect(partyCap(null, ROOM_MAX_P6)).toBe(3);
+  });
+  it('hostGroup ở làng: cả 6 bé vào, không xoay hàng; cờ tắt (phòng max 3) vẫn ≤ 3', () => {
+    const v = room(6, VILLAGE_REGION);
+    expect(hostGroup(v)).toEqual([0, 1, 2, 3, 4, 5]);
+    const w = app(v, 0, { k: 'start', party: [0, 1, 2, 3, 4, 5], r: VILLAGE_REGION });
+    expect(w.queue).toEqual([1, 2, 3, 4, 5]);
+    expect(hostGroup({ ...room(3, VILLAGE_REGION), max: 3 })).toEqual([0, 1, 2]);
+  });
+  it('cùng phòng 6 bé: làng → 6 bé, đổi sang Rừng → vẫn đúng 3 bé theo hàng PD-541', () => {
+    const v = room(6, VILLAGE_REGION);
+    expect(hostGroup(v)).toHaveLength(6);
+    expect(hostGroup(reduceRoom(v, { type: 'localPick', r: 'forest' } as RoomEvent))).toEqual([0, 1, 2]);
   });
 });

@@ -1,7 +1,7 @@
 // Máy trạng thái phòng chờ phía client: thuần dữ liệu, không I/O. Mỗi bạn tự phát hello/ready/pick cho cả phòng;
 // mọi máy dựng cùng danh sách từ cùng chuỗi tin. Chế độ đội trưởng (PARTY-MAP-01): khách tự theo `pick` của chủ phòng, không cần ✅;
 // đội trưởng bấm 🚀 → host phát `count` 3-2-1 cho các bạn đang nối cùng bản đồ rồi `start`; bạn ngoài nhóm (hoặc vào muộn) ở dạng chờ ⏳.
-import { MAX_MEMBERS, parseAppMsg, type HeroProfile, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo } from './protocol';
+import { MAX_MEMBERS, VILLAGE_REGION, parseAppMsg, type HeroProfile, type RoomCard, type SeatSummary, type ServerMsg, type StartInfo } from './protocol';
 
 export type RoomPhase = 'idle' | 'connecting' | 'browsing' | 'lobby' | 'started' | 'closed';
 export type CloseReason = 'host' | 'other' | 'error' | 'left' | 'server' | 'kicked';
@@ -9,6 +9,9 @@ export type RoomError = 'full' | 'nocode' | 'started' | 'busy' | 'bad' | 'rate' 
 
 /** Đếm 3-2-1 trước khi vào ván (ms). */
 export const COUNT_MS = 3000;
+
+/** Số bé tối đa của MỘT ván ở vùng `r`: làng chung trong phòng 6 bé (`max` > 3) = `max`; mọi vùng khác = `MAX_MEMBERS` (PD-538). */
+export const partyCap = (r: string | null | undefined, max: number): number => (r === VILLAGE_REGION && max > MAX_MEMBERS ? max : MAX_MEMBERS);
 
 export interface Member {
   seat: number;
@@ -31,7 +34,7 @@ export interface RoomView {
   me: number;
   host: number;
   members: Member[];
-  /** Sức chứa phòng do relay báo (`created.max` / `joined.max`): 3, hoặc 6 khi phòng 6 bé mà mọi máy v7. Ván chiến đấu luôn ≤ `MAX_MEMBERS`. */
+  /** Sức chứa phòng do relay báo (`created.max` / `joined.max`): 3, hoặc 6 khi phòng 6 bé mà mọi máy v7. Ván chiến đấu luôn ≤ `MAX_MEMBERS`; riêng làng chung ≤ `max` (`partyCap`). */
   max: number;
   /** Phòng đang mở (khi xem sảnh). */
   rooms: RoomCard[];
@@ -194,7 +197,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
           // Chỉ nghe lệnh Bắt đầu từ host. Ngoài nhóm → ở lại sảnh dạng chờ.
           if (msg.from !== v.host) return v;
           // PD-541: phòng > 3 bé, ván mới bắt đầu → các bé thường vừa được chọn xuống cuối hàng (theo thứ tự hàng).
-          if (v.phase === 'lobby' && !v.locked && v.members.length > MAX_MEMBERS) v = { ...v, queue: [...v.queue.filter((s) => !d.party.includes(s)), ...v.queue.filter((s) => d.party.includes(s))] };
+          if (v.phase === 'lobby' && !v.locked && v.members.length > MAX_MEMBERS && partyCap(d.r, v.max) === MAX_MEMBERS) v = { ...v, queue: [...v.queue.filter((s) => !d.party.includes(s)), ...v.queue.filter((s) => d.party.includes(s))] };
           if (d.party.includes(v.me)) return { ...v, elig: {}, phase: 'started', party: d.party, startInfo: d.g ?? v.startInfo, count: null, waiting: false, playRegion: d.r ?? v.playRegion };
           return v.phase === 'lobby' ? { ...v, waiting: true, locked: true, party: d.party, count: null, playRegion: d.r ?? v.playRegion } : v;
         case 'seat':
@@ -244,9 +247,10 @@ export function hostGroup(v: RoomView, needSum = false): number[] | null {
   if (g.length < 2 || !g.some((m) => m.seat === v.host)) return null;
   // Đường A (PD-538) + xoay vòng (PD-541): ván tối đa 3 bé. Đội trưởng luôn vào, rồi bé đầu hàng chờ (hàng khởi đầu = chỗ nhỏ trước); bé thừa ở ⏳ (`begin` báo `wait`).
   const seats = g.map((m) => m.seat).sort((a, b) => a - b);
-  if (seats.length <= MAX_MEMBERS) return seats;
+  const cap = partyCap(r, v.max);
+  if (seats.length <= cap) return seats;
   const rest = seats.filter((s) => s !== v.host);
-  return [v.host, ...v.queue.filter((s) => rest.includes(s)), ...rest.filter((s) => !v.queue.includes(s))].slice(0, MAX_MEMBERS).sort((a, b) => a - b);
+  return [v.host, ...v.queue.filter((s) => rest.includes(s)), ...rest.filter((s) => !v.queue.includes(s))].slice(0, cap).sort((a, b) => a - b);
 }
 
 export type CountPlan = { act: 'none' } | { act: 'cancel' } | { act: 'count'; r: string; party: number[]; at: number };

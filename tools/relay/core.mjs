@@ -18,6 +18,8 @@ const versionOk = (v) => v === PROTOCOL_VERSION || (Number.isInteger(v) && v >= 
 export const MAX_MEMBERS = 3;
 /** Phòng 6 bé (chỉ khi chủ phòng v7 xin `max: 6` và mọi máy trong phòng là v7). */
 export const ROOM_MAX_P6 = 6;
+/** Id vùng làng chung (= VILLAGE_ID của sim). Chỉ ván ở vùng này nhận tới ROOM_MAX_P6 bé (PD-538); vùng khác ≤ MAX_MEMBERS. */
+export const VILLAGE_REGION = 'village';
 /** Mã phòng LAN: 4 chữ số. Internet: 6 chữ số (PM-2). */
 export const CODE_LEN = 4;
 export const CODE_LEN_INTERNET = 6;
@@ -525,15 +527,18 @@ export function createRelayCore(options = {}) {
             const uniq = [...new Set(given)];
             const rest = uniq.filter((s) => s !== seat);
             const ordered = [...room.queue.filter((s) => rest.includes(s)), ...rest.filter((s) => !room.queue.includes(s))];
-            const chosen = uniq.length <= MAX_MEMBERS ? uniq : [...(uniq.includes(seat) ? [seat] : []), ...ordered].slice(0, MAX_MEMBERS);
+            // Riêng làng chung của phòng 6 bé (mọi máy v7): tới 6 bé, snap `*` tới cả 6 (K-251229-366).
+            const region = typeof msg.r === 'string' && /^[\w-]{1,24}$/.test(msg.r) ? msg.r : null;
+            const cap = region === VILLAGE_REGION && capOf(room) === ROOM_MAX_P6 ? ROOM_MAX_P6 : MAX_MEMBERS;
+            const chosen = uniq.length <= cap ? uniq : [...(uniq.includes(seat) ? [seat] : []), ...ordered].slice(0, cap);
             room.party = new Set(chosen);
-            // Ván mới (không phải khoá lại giữa ván) ở phòng > 3 bé: các bé thường vừa vào ván xuống cuối hàng.
-            if (!wasLocked && room.members.size > MAX_MEMBERS) {
+            // Ván mới (không phải khoá lại giữa ván) ở phòng > 3 bé: các bé thường vừa vào ván xuống cuối hàng (làng chung không xoay).
+            if (!wasLocked && room.members.size > MAX_MEMBERS && cap === MAX_MEMBERS) {
               const moved = ordered.filter((s) => chosen.includes(s));
               room.queue = [...room.queue.filter((s) => !moved.includes(s)), ...moved];
             }
             // Tùy chọn (PARTY-MAP-01): bản đồ của ván, hiện trên thẻ phòng LAN. Sai dạng → bỏ qua, không lỗi.
-            room.region = typeof msg.r === 'string' && /^[\w-]{1,24}$/.test(msg.r) ? msg.r : null;
+            room.region = region;
           } else {
             room.party = null;
             room.region = null;

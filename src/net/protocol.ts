@@ -9,7 +9,7 @@ import { z } from 'zod';
  * 4: sảnh theo bản đồ (`pick/count/wait`, `to:'all'`, `lock.party`, vào phòng đang chơi ở dạng chờ, `joined.party`), mã 4|6 số, lỗi `wait`. Relay nhận cả 3 và 4 (máy v3 không vào được phòng đang chơi).
  * 5: vào giữa ván (tin `seat`: host báo có chỗ mới) + cờ tính năng `f` trong `hello` (K-251227-222). Relay nhận 3, 4, 5; máy v4 vẫn chơi được (bỏ qua `seat`, không có `f`).
  * 6: xã hội LAN 0.8.1 (K-251228-SOC-2): thẻ thông tin `iAsk/iCard`, lời mời vào tổ `inv/invAns`, cửa sổ đổi đồ `tPut/tTake/tGold/tLock/tCount`; cờ `soc` trong `hello.f`. Relay nhận 3–6; máy v5 vào phòng v6 vẫn chơi được (bỏ qua tin mới, không có cờ `soc` nên không đổi đồ).
- * (0.9.2b, K-251229-353) Tổ 6 bé (PD-538/540): bản 7 CHỈ do máy bật cờ `party6` gửi (máy 0.9.2 cờ tắt vẫn gửi 6, y như 0.9.1). v7 = "máy này hiểu ghế 3–5": `create.max` 6, `Seat` 0..5, cờ `p6` trong `hello.f`. Relay nhận 3–7; phòng có một máy < v7 khoá ở 3 (máy cũ không bao giờ thấy ghế ≥ 3). Ván chiến đấu vẫn ≤ 3 (`MAX_MEMBERS`, `lock.party`).
+ * (0.9.2b, K-251229-353) Tổ 6 bé (PD-538/540): bản 7 CHỈ do máy bật cờ `party6` gửi (máy 0.9.2 cờ tắt vẫn gửi 6, y như 0.9.1). v7 = "máy này hiểu ghế 3–5": `create.max` 6, `Seat` 0..5, cờ `p6` trong `hello.f`. Relay nhận 3–7; phòng có một máy < v7 khoá ở 3 (máy cũ không bao giờ thấy ghế ≥ 3). Ván chiến đấu vẫn ≤ 3 (`MAX_MEMBERS`, `lock.party`); RIÊNG làng chung (`lock.r`/`start.r` = `VILLAGE_REGION`) nhận tới 6 bé trong `start.party`/`StartInfo.seats`/`lock.party`/`joined.party` và snap `*` tới cả 6 (K-251229-366).
  * (0.9.1, B-K-251229-319) Cỗ máy chơi chung: KHÔNG đổi `PROTOCOL_VERSION` (relay + máy 0.9.0 vẫn vào được); chỉ THÊM cờ `eng` trong `hello.f`, trường `eng` (loadout) trong `hello.sum` và sự kiện `eng` trong `ev` của `snap` (không có loại tin mới).
  */
 export const PROTOCOL_VERSION = 6;
@@ -19,6 +19,8 @@ export const PROTOCOL_VERSION_P6 = 7;
 export const P6_FLAG = 'p6';
 /** Số chỗ tối đa của một phòng 6 bé (chỉ khi mọi máy v7 + chủ phòng xin `create.max: 6`). Phòng thường = `MAX_MEMBERS`. */
 export const ROOM_MAX_P6 = 6;
+/** Id vùng của làng chung (= `VILLAGE_ID` của sim; net không import sim). CHỈ ván ở vùng này nhận tới `ROOM_MAX_P6` bé (PD-538); mọi vùng khác ≤ `MAX_MEMBERS`. */
+export const VILLAGE_REGION = 'village';
 /** Cờ `hello.f` (0.9.1): máy này hiểu cỗ máy chơi chung và đang bật TALENT_LIVE. Một máy trong phòng thiếu cờ → host tắt cỗ máy cho cả ván. */
 export const ENG_FLAG = 'eng';
 /** Cờ tính năng trong `hello.f`: máy này hiểu thẻ thông tin, lời mời và cửa sổ đổi đồ (v6). Máy không có cờ → các nút xã hội xám, không gửi tin mới. */
@@ -121,7 +123,7 @@ export const StartInfo = z.object({
   level: z.string().min(1).max(240),
   lv: z.number().int().min(1).max(999),
   seed: z.string().min(1).max(64),
-  seats: z.array(SeatBase).min(2).max(MAX_MEMBERS),
+  seats: z.array(SeatBase).min(2).max(ROOM_MAX_P6),
 });
 export type StartInfo = z.infer<typeof StartInfo>;
 
@@ -157,7 +159,7 @@ export const AppMsg = z.discriminatedUnion('k', [
   /** `f` (v5): cờ tính năng của máy này (vd 'mid' = nhận chỗ giữa ván). Vắng = máy cũ (v4). */
   z.object({ k: z.literal('hello'), hero: HeroProfile, sum: SeatSummary.optional(), f: z.array(z.string().min(1).max(8)).max(8).optional() }),
   z.object({ k: z.literal('ready'), on: z.boolean() }),
-  z.object({ k: z.literal('start'), party: z.array(Seat).min(2).max(MAX_MEMBERS), g: StartInfo.optional(), /** v4: id vùng của ván (bé ngoài nhóm vẽ ⏳ + bản đồ của đội). */ r: z.string().min(1).max(24).optional() }),
+  z.object({ k: z.literal('start'), party: z.array(Seat).min(2).max(ROOM_MAX_P6), g: StartInfo.optional(), /** v4: id vùng của ván (bé ngoài nhóm vẽ ⏳ + bản đồ của đội). */ r: z.string().min(1).max(24).optional() }),
   /** Bạn vừa nối lại giữa ván: xin host gửi lại toàn bộ trạng thái (Phase 1). */
   z.object({ k: z.literal('need') }),
   /** Mọi máy → tất cả: ping (RTT tới relay, ms) của máy gửi, ~3 s/lần. Máy cũ bỏ qua; máy không gửi → hiện "?" (NET-PING-01). */
@@ -189,7 +191,7 @@ export const AppMsg = z.discriminatedUnion('k', [
     ev: z.array(z.record(z.string(), z.unknown())).max(200).optional(),
   }),
   /** v5: host → nhóm đang chơi: có chỗ mới giữa ván. `i` = chỗ trong ván (≥ 1), `ls` = chỗ trong phòng, `base` = chỉ số của bạn mới. Máy v4 bỏ qua. */
-  z.object({ k: z.literal('seat'), i: z.number().int().min(1).max(MAX_MEMBERS - 1), ls: Seat, base: SeatBase }),
+  z.object({ k: z.literal('seat'), i: z.number().int().min(1).max(ROOM_MAX_P6 - 1), ls: Seat, base: SeatBase }),
   /** Host → mọi máy: báo ván kết thúc (về sảnh/làng). */
   z.object({ k: z.literal('end'), why: z.enum(['win', 'quit']) }),
   // ----- v4: sảnh theo bản đồ
@@ -201,7 +203,7 @@ export const AppMsg = z.discriminatedUnion('k', [
   z.object({
     k: z.literal('count'),
     r: z.string().min(1).max(24).optional(),
-    party: z.array(Seat).min(2).max(MAX_MEMBERS).optional(),
+    party: z.array(Seat).min(2).max(ROOM_MAX_P6).optional(),
     at: z.number().int().min(0).optional(),
     cancel: z.literal(true).optional(),
   }),
@@ -263,7 +265,7 @@ export const ClientMsg = z.discriminatedUnion('t', [
   /** `to`: chỗ · `'*'` (khi khoá = chỉ nhóm chơi) · `'all'` (v4: mọi người trong phòng, kể cả bé đang chờ). */
   z.object({ t: z.literal('m'), to: z.union([Seat, z.literal('*'), z.literal('all')]).optional(), d: AppMsg }),
   /** `party` (v4): các chỗ trong ván khi khoá; vắng = mọi chỗ như bản cũ. */
-  z.object({ t: z.literal('lock'), on: z.boolean(), party: z.array(Seat).max(MAX_MEMBERS).optional(), r: z.string().min(1).max(24).optional() }),
+  z.object({ t: z.literal('lock'), on: z.boolean(), party: z.array(Seat).max(ROOM_MAX_P6).optional(), r: z.string().min(1).max(24).optional() }),
   z.object({ t: z.literal('bye') }),
   /** HOTFIX 0.7.3: chỉ chủ phòng (đội trưởng) — mời một bạn ra khỏi đội; bạn đó nhận `closed` why 'kick'. Relay cũ trả `bad`. */
   z.object({ t: z.literal('kick'), seat: Seat }),
@@ -303,7 +305,7 @@ export const ServerMsg = z.discriminatedUnion('t', [
     members: z.array(MemberInfo).max(ROOM_MAX_P6),
     locked: z.boolean(),
     /** v4: khi phòng đang chơi, các chỗ trong ván; chỗ không có ở đây = đang chờ ván kế. Vắng = máy chủ cũ (mọi chỗ trong ván). */
-    party: z.array(Seat).max(MAX_MEMBERS).optional(),
+    party: z.array(Seat).max(ROOM_MAX_P6).optional(),
     max: z.number(),
   }),
   z.object({ t: z.literal('join'), seat: Seat }),

@@ -432,7 +432,7 @@ describe('sảnh theo bản đồ (v4)', () => {
     const base = { stats: { hp: 10 }, weapon: 'sword', shield: false, pet: null };
     expect(AppMsg.safeParse({ k: 'seat', i: 2, ls: 2, base }).success).toBe(true);
     expect(AppMsg.safeParse({ k: 'seat', i: 0, ls: 2, base }).success).toBe(false); // chỗ 0 là host
-    expect(AppMsg.safeParse({ k: 'seat', i: 3, ls: 2, base }).success).toBe(false);
+    expect(AppMsg.safeParse({ k: 'seat', i: 6, ls: 2, base }).success).toBe(false);
     expect(AppMsg.safeParse({ k: 'seat', i: 2, ls: 2 }).success).toBe(false);
     // máy v4 không biết 'seat' → parseAppMsg trả null (bỏ qua, không ném lỗi)
     expect(parseAppMsg({ k: 'seat', i: 2, ls: 2, base })).not.toBeNull();

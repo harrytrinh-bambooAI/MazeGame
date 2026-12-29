@@ -1,8 +1,8 @@
 // Phiên LAN: ghép LanConnection + máy trạng thái phòng + phát hello/ready tự động. UI chỉ gọi hàm ở đây.
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
-import { Code, ENG_FLAG, LAN_PATH, P6_FLAG, PROTOCOL_VERSION_P6, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, MAX_MEMBERS, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
-import { canStart, hostGroup, initialRoom, planCount, reduceRoom, regionOf, type RoomEvent, type RoomView } from './room';
+import { Code, ENG_FLAG, LAN_PATH, P6_FLAG, PROTOCOL_VERSION_P6, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
+import { canStart, hostGroup, initialRoom, partyCap, planCount, reduceRoom, regionOf, type RoomEvent, type RoomView } from './room';
 import type { HeroProfile } from './protocol';
 
 /** Nơi nhớ chỗ ngồi để "↩ Về đội" (localStorage; rỗng/lỗi thì bỏ qua). */
@@ -566,7 +566,7 @@ export class LanSession {
    */
   addToParty(ls: number, base: SeatBase): boolean {
     const r = this.room;
-    if (r.me !== r.host || r.phase !== 'started' || !r.startInfo || r.party.includes(ls) || r.party.length >= MAX_MEMBERS || !r.members.some((m) => m.seat === ls)) return false;
+    if (r.me !== r.host || r.phase !== 'started' || !r.startInfo || r.party.includes(ls) || r.party.length >= partyCap(r.playRegion, r.max) || !r.members.some((m) => m.seat === ls)) return false;
     const party = [...r.party, ls];
     const seat: AppMsg = { k: 'seat', i: party.length - 1, ls, base };
     this.conn.send({ t: 'lock', on: true, party, ...(r.playRegion ? { r: r.playRegion } : {}) });

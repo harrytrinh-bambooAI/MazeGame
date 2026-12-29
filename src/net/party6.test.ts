@@ -47,15 +47,22 @@ describe('Giao thức v7 (FC-092-11-10: chỉ THÊM có điều kiện)', () => 
     expect(RoomCard.safeParse({ code: '4827', host: null, n: 6, max: 6, full: true }).success).toBe(true);
     expect(ServerMsg.safeParse({ t: 'created', v: 7, code: '4827', seat: 0, token: 'x', max: 6 }).success).toBe(true);
   });
-  it('ván chiến đấu vẫn ≤ 3: start.party / count.party / lock.party / StartInfo.seats / seat.i / helpUse.t', () => {
+  it('dạng dây tới 6 chỗ CHỈ cho làng chung (K-251229-366): start/count/lock.party, StartInfo.seats, seat.i; 7 chỗ bị từ chối; helpUse.t vẫn ≤ 2', () => {
     const seatBase = { stats: {}, weapon: 'sword', shield: false, pet: null };
+    const six = [0, 1, 2, 3, 4, 5];
     expect(AppMsg.safeParse({ k: 'start', party: [0, 1, 2] }).success).toBe(true);
-    expect(AppMsg.safeParse({ k: 'start', party: [0, 1, 2, 3] }).success).toBe(false);
+    expect(AppMsg.safeParse({ k: 'start', party: six }).success).toBe(true);
+    expect(AppMsg.safeParse({ k: 'start', party: [...six, 6] }).success).toBe(false);
     expect(AppMsg.safeParse({ k: 'start', party: [0, 4, 5] }).success).toBe(true); // ghế phòng 3–5 được vào ván (đội trưởng chỗ 4…)
-    expect(AppMsg.safeParse({ k: 'count', party: [0, 1, 2, 3], at: 1 }).success).toBe(false);
-    expect(ClientMsg.safeParse({ t: 'lock', on: true, party: [0, 1, 2, 3] }).success).toBe(false);
-    expect(StartInfo.safeParse({ level: 'l', lv: 1, seed: 's', seats: [seatBase, seatBase, seatBase, seatBase] }).success).toBe(false);
-    expect(AppMsg.safeParse({ k: 'seat', i: 3, ls: 4, base: seatBase }).success).toBe(false);
+    expect(AppMsg.safeParse({ k: 'count', party: six, at: 1 }).success).toBe(true);
+    expect(AppMsg.safeParse({ k: 'count', party: [...six, 6], at: 1 }).success).toBe(false);
+    expect(ClientMsg.safeParse({ t: 'lock', on: true, party: six }).success).toBe(true);
+    expect(ClientMsg.safeParse({ t: 'lock', on: true, party: [...six, 6] }).success).toBe(false);
+    expect(StartInfo.safeParse({ level: 'l', lv: 1, seed: 's', seats: six.map(() => seatBase) }).success).toBe(true);
+    expect(StartInfo.safeParse({ level: 'l', lv: 1, seed: 's', seats: [...six, 6].map(() => seatBase) }).success).toBe(false);
+    expect(AppMsg.safeParse({ k: 'seat', i: 5, ls: 5, base: seatBase }).success).toBe(true);
+    expect(AppMsg.safeParse({ k: 'seat', i: 6, ls: 5, base: seatBase }).success).toBe(false);
+    expect(ServerMsg.safeParse({ t: 'joined', v: 7, code: '4827', seat: 5, token: 'x', host: 0, members: six.map((s) => ({ seat: s, away: false })), locked: true, party: six, max: 6 }).success).toBe(true);
     expect(AppMsg.safeParse({ k: 'helpUse', t: 3 }).success).toBe(false);
   });
 });

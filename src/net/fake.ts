@@ -1,7 +1,7 @@
 // Relay giả trong bộ nhớ + WebSocket giả để test client không cần mạng. Cùng ngữ nghĩa với tools/lan-server.mjs
 // (tạo/vào/nối lại/ân hạn/host rời), chuyển tin qua microtask → xác định, dùng được với fake timers.
 import type { WebSocketLike } from './connection';
-import { MAX_MEMBERS, PROTOCOL_VERSION, PROTOCOL_VERSION_P6, ROOM_MAX_P6 } from './protocol';
+import { MAX_MEMBERS, PROTOCOL_VERSION, PROTOCOL_VERSION_P6, ROOM_MAX_P6, VILLAGE_REGION } from './protocol';
 
 interface FMember {
   seat: number;
@@ -221,7 +221,7 @@ export class FakeNetwork {
 
   onClient(s: FakeSocket, text: string, sent = false) {
     if (s.readyState !== 1 && !sent) return;
-    const msg = JSON.parse(text) as { t: string; v?: number; max?: number; code?: string; seat?: number; token?: string; to?: number | '*' | 'all'; d?: unknown; c?: number; on?: boolean; party?: number[] };
+    const msg = JSON.parse(text) as { t: string; v?: number; max?: number; code?: string; seat?: number; token?: string; to?: number | '*' | 'all'; d?: unknown; c?: number; on?: boolean; party?: number[]; r?: string };
     if (msg.t === 'ping') return s.deliver({ t: 'pong', c: msg.c, s: this.serverTime });
     const r = s.room;
     if (r) {
@@ -259,7 +259,9 @@ export class FakeNetwork {
         r.locked = !!msg.on;
         // Ván tối đa 3 bé (PD-538, như relay thật): chủ phòng trước, rồi theo thứ tự đã gửi; bạn thừa chờ ⏳.
         const given = r.locked ? [...new Set(Array.isArray(msg.party) ? msg.party.filter((x) => r.members.has(x)) : [...r.members.keys()])] : [];
-        r.party = r.locked ? new Set(given.length <= MAX_MEMBERS ? given : [...(given.includes(s.seat) ? [s.seat] : []), ...given.filter((x) => x !== s.seat)].slice(0, MAX_MEMBERS)) : null;
+        // Riêng làng chung của phòng 6 bé (mọi máy v7): tới 6 bé, snap `*` tới cả 6 (K-251229-366).
+        const cap = msg.r === VILLAGE_REGION && this.cap(r) === ROOM_MAX_P6 ? ROOM_MAX_P6 : MAX_MEMBERS;
+        r.party = r.locked ? new Set(given.length <= cap ? given : [...(given.includes(s.seat) ? [s.seat] : []), ...given.filter((x) => x !== s.seat)].slice(0, cap)) : null;
         this.pushList();
       }
       else if (msg.t === 'kick' && s.seat === r.host) {

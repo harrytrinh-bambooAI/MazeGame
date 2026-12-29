@@ -6,7 +6,7 @@ import { skillsFor } from '@/domain/character/skills';
 import { referenceHeroGear, referenceHeroStats } from '@/domain/testing/heroes';
 import { FakeNetwork } from '@/net/fake';
 import { LanSession } from '@/net/session';
-import { MAX_MEMBERS, P6_FLAG, ROOM_MAX_P6, SeatSummary, type AppMsg } from '@/net/protocol';
+import { MAX_MEMBERS, P6_FLAG, ROOM_MAX_P6, SeatSummary, VILLAGE_REGION, type AppMsg } from '@/net/protocol';
 import { resolveLevel } from '@/sim/resolveLevel';
 import { World } from '@/sim/world';
 import { ClientLink, partyInfoFromSession } from './link';
@@ -143,5 +143,27 @@ describe('FakeNetwork: máy cũ không thấy ghế ≥ 3 (AC-092-11-4)', () => 
     const all = await team(true, [false, true, true]);
     expect(all[3]!.room.error).toBe('full');
     expect(all[1]!.room.members.map((m) => m.seat)).toEqual([0, 1, 2]);
+  });
+});
+
+describe('K-251229-366 · làng chung 6 bé (FakeNetwork giống relay thật)', () => {
+  it('chọn làng: cả 6 vào, lock.party = 6, mọi máy ở `started`, không bé nào ⏳', async () => {
+    const all = await team(true, [true, true, true, true, true]);
+    all[0]!.setPick(VILLAGE_REGION);
+    await flush();
+    const seats = all.map((_, i) => baseOf(summaryOf(CLASSES[i]!)));
+    expect(all[0]!.start({ level: VILLAGE_REGION, lv: LV, seed: 'v6', seats })).toBe(true);
+    await flush();
+    expect([...net.rooms.values()][0]!.party).toEqual(new Set([0, 1, 2, 3, 4, 5]));
+    expect(all.map((s) => s.room.phase)).toEqual(Array(6).fill('started'));
+    expect(all.some((s) => s.room.waiting)).toBe(false);
+  });
+  it('cờ tắt: làng vẫn 3 bé như 0.9.1 (phòng max 3)', async () => {
+    const all = await team(false, [false, false]);
+    all[0]!.setPick(VILLAGE_REGION);
+    await flush();
+    expect(all[0]!.start({ level: VILLAGE_REGION, lv: LV, seed: 'v3', seats: all.map((_, i) => baseOf(summaryOf(CLASSES[i]!))) })).toBe(true);
+    await flush();
+    expect([...net.rooms.values()][0]!.party).toEqual(new Set([0, 1, 2]));
   });
 });
