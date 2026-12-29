@@ -38,7 +38,7 @@ export function talentOwned(content: Content, classId: ClassId, flags: Flags): S
 /** open = mua được; level = 🔒 chưa đủ cấp; quest = 📜 chưa xong nhiệm vụ; prev = thiếu tầng trước cùng Lối; points = hết điểm. */
 export type TalentState = 'owned' | 'open' | 'level' | 'quest' | 'prev' | 'points';
 
-const nodeState = (content: Content, classId: ClassId, n: TalentNode, laneId: string, owned: ReadonlySet<string>, level: number, flags: Flags, left: number): TalentState => {
+const nodeState = (content: Content, classId: ClassId, n: TalentNode, laneId: string | undefined, owned: ReadonlySet<string>, level: number, flags: Flags, left: number): TalentState => {
   if (owned.has(n.id)) return 'owned';
   // T0 = "Lối đang chọn" (đổi bằng lệnh talent.pick ở Làng), không mua được bằng talent.buy (US-092-5).
   if (n.tier === 0) return 'prev';
@@ -47,7 +47,7 @@ const nodeState = (content: Content, classId: ClassId, n: TalentNode, laneId: st
   const t0 = new Set(talentTreeOf(content, classId)?.branches.find((b) => b.laneId === laneId)?.nodes.filter((x) => x.tier === 0).map((x) => x.id));
   if (!n.requires.every((r) => owned.has(r) || t0.has(r))) return 'prev';
   const lane = content.engines.lanes.find((l) => l.id === laneId);
-  const early = n.gate.earlyLevel !== undefined && !!lane && masteryStars(flags, classId, laneId) >= lane.mastery.earlyT4Stars;
+  const early = n.gate.earlyLevel !== undefined && !!lane && masteryStars(flags, classId, lane.id) >= lane.mastery.earlyT4Stars;
   if (level < (early ? n.gate.earlyLevel! : n.gate.level)) return 'level';
   const q = n.gate.story ? content.storyById.get(n.gate.story) : undefined;
   if (q && !storyDone(content, { level, flags }, q)) return 'quest';

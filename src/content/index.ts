@@ -340,8 +340,11 @@ export function buildContent(raw: RawContent): Content {
   const laneIds = new Set(engines.lanes.map((l) => l.id));
   for (const t of talents.trees)
     for (const b of t.branches) {
-      if (!laneIds.has(b.laneId)) errors.push(`talents ${t.classId}/${b.id}: Lối ${b.laneId} không có trong engines`);
-      for (const n of b.nodes) if (n.gate.story && !storyById.has(n.gate.story)) errors.push(`talents ${n.id}: nhiệm vụ ${n.gate.story} không tồn tại`);
+      if (b.laneId && !laneIds.has(b.laneId)) errors.push(`talents ${t.classId}/${b.id}: Lối ${b.laneId} không có trong engines`);
+      for (const n of b.nodes) {
+        if (n.gate.story && !storyById.has(n.gate.story)) errors.push(`talents ${n.id}: nhiệm vụ ${n.gate.story} không tồn tại`);
+        if (n.skillId && !skillList.some((s) => s.behavior === n.skillId)) errors.push(`talents ${n.id}: skillId ${n.skillId} không phải hành vi có trong skills.json`);
+      }
     }
   const juice = parse('juice', JuiceSchema, raw.juice ?? juiceJson);
   for (const n of npcs.values()) {

@@ -9,9 +9,10 @@ describe('talents.json', () => {
     expect(trees.map((t) => t.classId).sort()).toEqual(['guardian', 'mage', 'ranger']);
     for (const t of trees) {
       expect(t.kind).toBe('class');
-      expect(t.branches).toHaveLength(2);
-      for (const b of t.branches) expect(content.engines.lanes.some((l) => l.id === b.laneId && l.classId === t.classId)).toBe(true);
-      expect(t.branches.map((b) => b.laneId)).toEqual(content.engines.lanes.filter((l) => l.classId === t.classId).map((l) => l.id));
+      const lanes = t.branches.filter((b) => b.laneId); // 0.9.3: thêm 2 hướng phụ không có Lối (E1-6)
+      expect(lanes).toHaveLength(2);
+      for (const b of lanes) expect(content.engines.lanes.some((l) => l.id === b.laneId && l.classId === t.classId)).toBe(true);
+      expect(lanes.map((b) => b.laneId)).toEqual(content.engines.lanes.filter((l) => l.classId === t.classId).map((l) => l.id));
     }
     expect(content.talents.budget).toBe(8);
   });
@@ -22,7 +23,7 @@ describe('talents.json', () => {
 
   it('AC-091-7-2 · giá T0 0, T1-T3 1, T4 3; tổng Lối 6 ≤ 8', () => {
     for (const t of trees) {
-      const nodes = t.branches[0]!.nodes;
+      const nodes = t.branches[0]!.nodes.filter((n) => n.kind === 'major'); // 0.9.3: nút nhỏ rẽ T2 tính riêng (E1-6)
       expect(nodes.map((n) => n.cost)).toEqual([0, 1, 1, 1, 3]);
       expect(nodes.reduce((a, n) => a + n.cost, 0)).toBe(6);
       expect(6).toBeLessThanOrEqual(content.talents.budget);

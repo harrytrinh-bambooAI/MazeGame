@@ -61,7 +61,7 @@ export function talentModel(content: Content, c: { classId: ClassId; level: numb
   if (!talentLive(content)) return null;
   const tree = talentTreeOf(content, c.classId);
   const chosenId = talentLaneOf(content, c.classId, c.flags);
-  const laneId = tree?.branches.some((b) => b.laneId === viewLane) ? viewLane! : chosenId;
+  const laneId = viewLane && tree?.branches.some((b) => b.laneId === viewLane) ? viewLane! : chosenId;
   const lane = content.engines.lanes.find((l) => l.id === laneId);
   const branch = tree?.branches.find((b) => b.laneId === laneId);
   if (!tree || !lane || !branch) return null;
@@ -73,7 +73,7 @@ export function talentModel(content: Content, c: { classId: ClassId; level: numb
   const sp = talentSpend(content, tree, owned, c.level, c.flags);
   const stars = masteryStars(c.flags, c.classId, lane.id);
   const early = stars >= lane.mastery.earlyT4Stars;
-  const tiers: TierView[] = branch.nodes.map((n) => {
+  const tiers: TierView[] = branch.nodes.filter((n) => n.kind === 'major').map((n) => {
     const st = sp.nodes.find((x) => x.id === n.id)!.state;
     const q = n.gate.story ? content.storyById.get(n.gate.story) : undefined;
     const state: TierState = st === 'owned' ? 'owned' : st === 'level' ? 'lock' : st === 'quest' ? 'quest' : st === 'prev' ? 'prev' : 'can';
@@ -91,7 +91,7 @@ export function talentModel(content: Content, c: { classId: ClassId; level: numb
   });
   // Điểm còn mở được = ngân sách còn lại, nhưng không quá tổng giá các nút chưa có của cả cây (hết chỗ tiêu → ô xám PD-501).
   const left = content.talents.budget - sp.spent;
-  const unowned = tree.branches.flatMap((b) => b.nodes).filter((n) => !owned.has(n.id)).reduce((a, n) => a + n.cost, 0);
+  const unowned = tree.branches.filter((b) => b.laneId).flatMap((b) => b.nodes).filter((n) => n.kind === 'major' && !owned.has(n.id)).reduce((a, n) => a + n.cost, 0);
   const free = Math.max(0, Math.min(left, unowned));
   return { laneId: lane.id, chosen: lane.id === chosenId, lanes, key: lane.id, name: lane.name, desc: lane.desc, el: elOf(lane.element), eng: lane.engine === 'spread' ? 'LAN' : 'TICH', stars, tiers, spent: sp.spent, free, later: left - free };
 }

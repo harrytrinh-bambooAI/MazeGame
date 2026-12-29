@@ -10,6 +10,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Tab Pet trên điện thoại ngang thấp (667×375, vùng an toàn dưới lớn) không còn cuộn: hình pet và thông số xếp cùng một hàng (Brian, BUG-R4-01)
 - Nhật ký nhiệm vụ chia 3 cột (cửa bên trái, bản đồ giữa, nhiệm vụ bên phải) và mỗi nhiệm vụ hiện đủ nơi ở, người giao, thưởng bằng icon (Charlie, K-251230-413)
 - Dọn nền kiểm tự động (không đổi game): 6 ca kiểm hay đỏ giả được chỉnh cho đúng điều kiện chờ và đúng chuẩn mới, thêm script rà mã kiểm mồ côi (Tiara, K-251230-405)
+- Chuẩn bị cây Trấn Phái mới: mỗi nghề thêm dữ liệu 20 nút (4 hướng, nút lớn và nhỏ, hai nút chọn một); chưa hiện ra và chưa đổi cách chơi (Will, K-251230-415)
 
 ## [0.9.2] · 2026-12-30
 - Bố mẹ lưu ý: sau khi cập nhật, đóng hẳn app (vuốt tắt) rồi mở lại để nhận bản mới; từ bản này mỗi ID chỉ đăng nhập được trên một máy cùng lúc, máy cũ sẽ được báo và tự lấy bản lưu mới nhất khi đăng nhập lại
