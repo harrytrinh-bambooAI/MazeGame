@@ -21,6 +21,7 @@ const LANES = [
   { id: 'khien_day_len', cls: 'guardian' as ClassId },
   { id: 'set_nhay', cls: 'mage' as ClassId },
   { id: 'dau_chong', cls: 'ranger' as ClassId },
+  { id: 'giao_xuyen_nay', cls: 'guardian' as ClassId },
 ];
 /** Cấp → tầng + ⭐ (T1 cấp 10, T2 cấp 20, T3 cấp 30, T4 cấp 40; cấp 35 mở sớm T4 khi ⭐ ≥ 4). */
 const ROWS = [

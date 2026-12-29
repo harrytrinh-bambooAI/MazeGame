@@ -5,12 +5,13 @@ const content = getContent();
 const trees = content.talents.trees;
 
 describe('talents.json', () => {
-  it('AC-091-7-1 · đúng 3 cây kind class, budget 8, mỗi cây 1 hướng = 1 Lối trong engines', () => {
+  it('AC-091-7-1 / AC-092-3-1 · đúng 3 cây kind class, budget 8, mỗi cây 2 hướng = 2 Lối của nghề trong engines (Lối cũ trước)', () => {
     expect(trees.map((t) => t.classId).sort()).toEqual(['guardian', 'mage', 'ranger']);
     for (const t of trees) {
       expect(t.kind).toBe('class');
-      expect(t.branches).toHaveLength(1);
-      expect(content.engines.lanes.some((l) => l.id === t.branches[0]!.laneId && l.classId === t.classId)).toBe(true);
+      expect(t.branches).toHaveLength(2);
+      for (const b of t.branches) expect(content.engines.lanes.some((l) => l.id === b.laneId && l.classId === t.classId)).toBe(true);
+      expect(t.branches.map((b) => b.laneId)).toEqual(content.engines.lanes.filter((l) => l.classId === t.classId).map((l) => l.id));
     }
     expect(content.talents.budget).toBe(8);
   });

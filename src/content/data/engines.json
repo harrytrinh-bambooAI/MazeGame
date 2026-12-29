@@ -1,5 +1,5 @@
 {
-  "_note": "Lối Chơi 0.9.1 (US-091-6, PD-498): 3 Lối, mỗi nghề cũ 1. params / mastery là [tạm] (Ben / QC đo bằng bot). spread = LAN (jumps, growMul, decay, range); stack = TÍCH (threshold, cap, radius, burstMul); range, radius tính bằng ô; khớp LaneParams của sim. Chiêu lớn T4 dùng hành vi sim có sẵn, hồi 30 s, mana cao hơn chiêu kho của nghề. perStar chỉ tăng quy mô, không tăng sát thương đơn.",
+  "_note": "Lối Chơi 0.9.2a (US-092-3, PD-518): 6 Lối, mỗi nghề 2. laneHints = điểm Gợi Ý Lối PD-526 (👥 💥 🛡: 2 / 1 / 0), thứ tự Lối trong nghề: Lối cũ trước (hòa → Lối cũ). starAt: starAt[0] riêng từng Lối theo PD-523 (⭐1 ≈ 10 phút ở T2 cấp 20; đo bot: Khiên 1,67 / Sét 140,7 / Dấu 46 / Giáo 195,7 kích hoạt mỗi phút; Phép Kích Phép và Hạ Một Nổ Nhiều CHƯA đo được (CHUỖI chưa có sự kiện đếm / bé bench chỉ có 1 chiêu) nên 1200 / 400 là [tạm] chờ Ben K-251229-345); capPerRun = 1 nên chỉ starAt[0] có tác dụng, các ngưỡng sau tăng theo cùng tỉ lệ 150:400:900:1800:3200 chỉ để mảng tăng dần (không tác dụng). chain (CHUỖI): onCast > 0 = tung chiêu kích chiêu kế; onKill > 0 = hạ quái kích chiêu nhắm quái kề trong range ô. Phép Kích Phép chỉ có cờ onCast nên 5 tầng cùng tham số (khác nhau ở tên / icon / chiêu T4). params / mastery là [tạm] (Ben / QC đo bằng bot). spread = LAN (jumps, growMul, decay, range); stack = TÍCH (threshold, cap, radius, burstMul); range, radius tính bằng ô; khớp LaneParams của sim. Chiêu lớn T4 dùng hành vi sim có sẵn, hồi 30 s, mana cao hơn chiêu kho của nghề. perStar chỉ tăng quy mô, không tăng sát thương đơn.",
   "elementStyles": {
     "kim": {
       "colors": [
@@ -10,7 +10,12 @@
         "🛡➕",
         "🛡💥",
         "🛡✨",
-        "🛡⏱"
+        "🛡⏱",
+        "⚔️",
+        "⚔️↗",
+        "⚔️➕",
+        "⚔️💥",
+        "⚔️✨"
       ],
       "fxPrefix": "kit_guardian_kim_"
     },
@@ -38,9 +43,23 @@
         "🌿➕",
         "🌿💥",
         "🌿🏹",
-        "🌿⏱"
+        "🌿⏱",
+        "🌿🔗"
       ],
       "fxPrefix": "kit_ranger_thucvat_"
+    },
+    "lua": {
+      "colors": [
+        "#ff7a1a"
+      ],
+      "icons": [
+        "🔥",
+        "🔥🔗",
+        "🔥➕",
+        "🔥💥",
+        "🔥✨"
+      ],
+      "fxPrefix": "kit_mage_lua_"
     }
   },
   "lanes": [
@@ -66,7 +85,7 @@
           "params": {
             "cap": 1,
             "threshold": 2,
-            "radius": 1.5,
+            "radius": 1.0,
             "burstMul": 0.6,
             "onBlock": 1
           }
@@ -77,10 +96,10 @@
           "name": "Khiên Vững",
           "icon": "🛡",
           "params": {
-            "cap": 3,
-            "threshold": 3,
-            "radius": 1.8,
-            "burstMul": 0.9,
+            "cap": 4,
+            "threshold": 4,
+            "radius": 1.0,
+            "burstMul": 0.6,
             "onBlock": 1
           }
         },
@@ -152,12 +171,17 @@
         "earlyT4Stars": 4,
         "capPerRun": 1,
         "starAt": [
-          150,
-          400,
-          900,
-          1800,
-          3200
+          17,
+          45,
+          102,
+          204,
+          363
         ]
+      },
+      "laneHints": {
+        "👥": 1,
+        "💥": 0,
+        "🛡": 2
       }
     },
     {
@@ -259,12 +283,17 @@
         "earlyT4Stars": 4,
         "capPerRun": 1,
         "starAt": [
-          150,
-          400,
-          900,
-          1800,
-          3200
+          1400,
+          3700,
+          8400,
+          16800,
+          29900
         ]
+      },
+      "laneHints": {
+        "👥": 2,
+        "💥": 1,
+        "🛡": 0
       }
     },
     {
@@ -373,12 +402,334 @@
         "earlyT4Stars": 4,
         "capPerRun": 1,
         "starAt": [
-          150,
-          400,
-          900,
-          1800,
-          3200
+          460,
+          1230,
+          2760,
+          5520,
+          9810
         ]
+      },
+      "laneHints": {
+        "👥": 0,
+        "💥": 2,
+        "🛡": 1
+      }
+    },
+    {
+      "id": "giao_xuyen_nay",
+      "classId": "guardian",
+      "name": "Giáo Xuyên Nảy",
+      "desc": "Giáo xuyên rồi nảy, mỗi nảy mạnh hơn",
+      "element": "kim",
+      "engine": "spread",
+      "style": {
+        "icon": "⚔️↗",
+        "color": "#2de2ff",
+        "fx": "kit_guardian_kim_20",
+        "sfx": "kit_guardian_kim_20"
+      },
+      "tiers": [
+        {
+          "id": "giao_xuyen_nay.t0",
+          "tier": 0,
+          "name": "Giáo Nhỏ",
+          "icon": "⚔️",
+          "params": {
+            "jumps": 1,
+            "range": 1.2,
+            "growMul": 0.02
+          }
+        },
+        {
+          "id": "giao_xuyen_nay.t1",
+          "tier": 1,
+          "name": "Giáo Nảy",
+          "icon": "⚔️↗",
+          "params": {
+            "jumps": 1,
+            "range": 1.3,
+            "growMul": 0.05
+          }
+        },
+        {
+          "id": "giao_xuyen_nay.t2",
+          "tier": 2,
+          "name": "Giáo Dài",
+          "icon": "⚔️➕",
+          "params": {
+            "jumps": 2,
+            "range": 1.3,
+            "growMul": 0.1
+          }
+        },
+        {
+          "id": "giao_xuyen_nay.t3",
+          "tier": 3,
+          "name": "Giáo Lan",
+          "icon": "⚔️💥",
+          "params": {
+            "jumps": 3,
+            "range": 2.5,
+            "growMul": 1.1
+          }
+        },
+        {
+          "id": "giao_xuyen_nay.t4",
+          "tier": 4,
+          "name": "Giáo Rền",
+          "icon": "⚔️✨",
+          "params": {
+            "jumps": 5,
+            "range": 3.5,
+            "growMul": 1.3
+          },
+          "skill": {
+            "id": "tal_giao_xuyen_nay_t4",
+            "classId": "guardian",
+            "name": "Giáo Rền",
+            "key": "K",
+            "unlock": "talent_t4",
+            "manaCost": 36,
+            "cooldownMs": 30000,
+            "castMs": 250,
+            "behavior": "slam",
+            "params": {
+              "radius": 210,
+              "stunMs": 0,
+              "damageMul": 4.8,
+              "fx": "kit_guardian_kim_40"
+            },
+            "desc": "Giáo đâm xuống, sóng sáng nảy lan quanh bé.",
+            "descShort": "Giáo đâm sóng nảy."
+          }
+        }
+      ],
+      "mastery": {
+        "perStar": {
+          "jumps": 1,
+          "range": 0.2
+        },
+        "earlyT4Stars": 4,
+        "capPerRun": 1,
+        "starAt": [
+          1960,
+          5230,
+          11760,
+          23520,
+          41800
+        ]
+      },
+      "laneHints": {
+        "👥": 1,
+        "💥": 2,
+        "🛡": 0
+      }
+    },
+    {
+      "id": "phep_kich_phep",
+      "classId": "mage",
+      "name": "Phép Kích Phép",
+      "desc": "Phép này làm phép kia tự bắn",
+      "element": "lua",
+      "engine": "chain",
+      "style": {
+        "icon": "🔥🔗",
+        "color": "#ff7a1a",
+        "fx": "kit_mage_lua_20",
+        "sfx": "kit_mage_lua_20"
+      },
+      "tiers": [
+        {
+          "id": "phep_kich_phep.t0",
+          "tier": 0,
+          "name": "Phép Nhỏ",
+          "icon": "🔥",
+          "params": {
+            "onCast": 1
+          }
+        },
+        {
+          "id": "phep_kich_phep.t1",
+          "tier": 1,
+          "name": "Phép Nối",
+          "icon": "🔥🔗",
+          "params": {
+            "onCast": 1
+          }
+        },
+        {
+          "id": "phep_kich_phep.t2",
+          "tier": 2,
+          "name": "Phép Chuỗi",
+          "icon": "🔥➕",
+          "params": {
+            "onCast": 1
+          }
+        },
+        {
+          "id": "phep_kich_phep.t3",
+          "tier": 3,
+          "name": "Phép Dồn",
+          "icon": "🔥💥",
+          "params": {
+            "onCast": 1
+          }
+        },
+        {
+          "id": "phep_kich_phep.t4",
+          "tier": 4,
+          "name": "Phép Vòng",
+          "icon": "🔥✨",
+          "params": {
+            "onCast": 1
+          },
+          "skill": {
+            "id": "tal_phep_kich_phep_t4",
+            "classId": "mage",
+            "name": "Phép Vòng",
+            "key": "K",
+            "unlock": "talent_t4",
+            "manaCost": 46,
+            "cooldownMs": 30000,
+            "castMs": 250,
+            "behavior": "rain",
+            "params": {
+              "waves": 4,
+              "intervalMs": 380,
+              "radius": 118,
+              "damageMul": 2.6,
+              "aheadTiles": 3.5,
+              "fx": "kit_mage_lua_40"
+            },
+            "desc": "Mưa lửa rơi liên tiếp, phép này nối phép kia.",
+            "descShort": "Mưa lửa nối nhau."
+          }
+        }
+      ],
+      "mastery": {
+        "perStar": {},
+        "earlyT4Stars": 4,
+        "capPerRun": 1,
+        "starAt": [
+          1200,
+          3200,
+          7200,
+          14400,
+          25600
+        ]
+      },
+      "laneHints": {
+        "👥": 1,
+        "💥": 2,
+        "🛡": 0
+      }
+    },
+    {
+      "id": "ha_mot_no_nhieu",
+      "classId": "ranger",
+      "name": "Hạ Một Nổ Nhiều",
+      "desc": "Hạ một quái, đạn tự bắn quái kề",
+      "element": "thucvat",
+      "engine": "chain",
+      "style": {
+        "icon": "🌿🔗",
+        "color": "#9bff3c",
+        "fx": "kit_ranger_thucvat_20",
+        "sfx": "kit_ranger_thucvat_20"
+      },
+      "tiers": [
+        {
+          "id": "ha_mot_no_nhieu.t0",
+          "tier": 0,
+          "name": "Hạ Nhỏ",
+          "icon": "🌿",
+          "params": {
+            "onKill": 1,
+            "range": 2.0
+          }
+        },
+        {
+          "id": "ha_mot_no_nhieu.t1",
+          "tier": 1,
+          "name": "Hạ Nối",
+          "icon": "🌿🔗",
+          "params": {
+            "onKill": 1,
+            "range": 2.5
+          }
+        },
+        {
+          "id": "ha_mot_no_nhieu.t2",
+          "tier": 2,
+          "name": "Hạ Dày",
+          "icon": "🌿➕",
+          "params": {
+            "onKill": 1,
+            "range": 3.0
+          }
+        },
+        {
+          "id": "ha_mot_no_nhieu.t3",
+          "tier": 3,
+          "name": "Hạ Nổ",
+          "icon": "🌿💥",
+          "params": {
+            "onKill": 1,
+            "range": 3.5
+          }
+        },
+        {
+          "id": "ha_mot_no_nhieu.t4",
+          "tier": 4,
+          "name": "Hạ Rền",
+          "icon": "🌿🏹",
+          "params": {
+            "onKill": 1,
+            "range": 4.0
+          },
+          "skill": {
+            "id": "tal_ha_mot_no_nhieu_t4",
+            "classId": "ranger",
+            "name": "Hạ Rền",
+            "key": "K",
+            "unlock": "talent_t4",
+            "manaCost": 44,
+            "cooldownMs": 30000,
+            "castMs": 250,
+            "behavior": "power_shot",
+            "params": {
+              "damageMul": 5.0,
+              "projectileSpeed": 560,
+              "rangeTiles": 8,
+              "radius": 12,
+              "fx": "kit_ranger_thucvat_40",
+              "pierce": 0,
+              "aoeRadius": 192,
+              "aoeMul": 1.0
+            },
+            "desc": "Một phát bắn xanh nổ lan, đạn nối sang quái kề.",
+            "descShort": "Phát bắn nổ lan."
+          }
+        }
+      ],
+      "mastery": {
+        "perStar": {
+          "range": 0.2
+        },
+        "earlyT4Stars": 4,
+        "capPerRun": 1,
+        "starAt": [
+          400,
+          1070,
+          2400,
+          4800,
+          8530
+        ]
+      },
+      "laneHints": {
+        "👥": 2,
+        "💥": 1,
+        "🛡": 0
       }
     }
   ]

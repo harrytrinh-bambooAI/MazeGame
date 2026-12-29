@@ -110,7 +110,8 @@ export function talentQuestsFor(content: Content, classId: ClassId, level: numbe
   const out: { quest: StoryQuest; status: StoryStatus }[] = [];
   for (const { node } of nodesOf(tree)) {
     const q = node.gate.story ? content.storyById.get(node.gate.story) : undefined;
-    if (q && level >= q.minLevel) out.push({ quest: q, status: storyStatus(content, { level, flags }, q) });
+    // Hai Lối cùng nghề dùng chung nhiệm vụ Thử Luyện của nghề (US-092-3): mỗi nhiệm vụ chỉ một lần.
+    if (q && level >= q.minLevel && !out.some((x) => x.quest.id === q.id)) out.push({ quest: q, status: storyStatus(content, { level, flags }, q) });
   }
   return out;
 }

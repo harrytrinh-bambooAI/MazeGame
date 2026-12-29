@@ -6,6 +6,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Hai quái đứng sát nhau không còn bị nhãn tên và cấp chồng lên thành chữ dính: chỉ nhãn của quái gần bạn hơn được hiện [B-K-251229-350]
 - Đòn cỗ máy giờ vẽ đúng họ hình của hệ (Kim / Sét / Thực Vật, to dần theo tầng) và số gộp có icon của hệ đứng trước; số đòn và sức mạnh không đổi [K-251229-349]
 - Hiệu ứng cỗ máy giờ to và sáng dần theo tầng (tầng 1 nhỏ và mờ nhất, tầng 5 to và rực nhất), không chỉ nhiều hạt hơn; số đòn và sức mạnh không đổi [K-251229-346]
+- Lên ⭐ ở Lối giờ vừa sức: mỗi Lối có mức kích hoạt riêng để lên ⭐1 (Khiên Dày Lên chỉ cần ~17, Sét Nhảy 1400, Dấu Chồng 460; đo bằng bot khoảng 10 phút mỗi Lối), thay vì ai cũng 150 như trước [K-251229-344]
+- Khiên Dày Lên cấp 10 không còn mạnh hơn bé không Lối (chỉ số đo từ 107 xuống còn 99): Khiên Vững cần 4 lớp mới nổ, vòng nổ nhỏ hơn [K-251229-344]
+- Mỗi nghề có thêm Lối thứ hai trong cây Trấn Phái: Hộ vệ Giáo Xuyên Nảy, Pháp sư Phép Kích Phép, Xạ thủ Hạ Một Nổ Nhiều (dữ liệu 5 tầng, tầng 4 vẫn khoá; Phép Kích Phép và Hạ Một Nổ Nhiều chờ động cơ CHUỖI của Ben mới chạy) [K-251229-344]
+- Mỗi Lối có điểm gợi ý 👥 💥 🛡 trong dữ liệu để màn Gợi Ý Lối đọc sau (chưa có màn); bảng đo cỗ máy Lối lên bản v1.03 có 6 Lối và bảng trước/sau [K-251229-344]
 - Vòng Khiên Bùng của Hộ vệ giờ có màu xanh lơ của hệ Kim trong ván thật (trước đó vẫn vàng) [B-K-251229-340]
 - Câu mô tả Sét Nhảy sửa cho đúng: "Sét nhảy sang quái gần, yếu dần" (số không đổi) [B-K-251229-340]
 - Bộ test case cho đợt 0.9.1 (Lối Chơi Bùng Nổ: cây Trấn Phái 3 nghề, cỗ máy Sét Nhảy / Khiên Dày Lên / Dấu Chồng, tẩy điểm ở Làng, chơi chung): 129 ca, mới viết, chưa chạy, game không đổi (Anna, B-K-251229-310).

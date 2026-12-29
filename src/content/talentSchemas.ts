@@ -19,6 +19,9 @@ const Params = z
     radius: z.number(),
     burstMul: z.number(),
     onBlock: z.number(),
+    /** CHUỖI (US-092-2): > 0 = tung chiêu / hạ quái kích chiêu khác của chính bé. */
+    onCast: z.number(),
+    onKill: z.number(),
   })
   .partial()
   .strict();
@@ -45,6 +48,8 @@ export const EngineLaneSchema = z.object({
   element: z.string().min(1),
   engine: EngineKind,
   style: z.object({ icon: z.string().min(1), color: z.string().min(1), fx: z.string().min(1), sfx: z.string().min(1) }),
+  /** Điểm Gợi Ý Lối (PD-526): điểm 2 / 1 / 0 cho mỗi biểu tượng câu trả lời (👥 💥 🛡). Dữ liệu, không mã cứng. */
+  laneHints: z.record(z.string(), z.number().int().min(0).max(2)).optional(),
   tiers: z.array(EngineTierSchema).length(5),
   mastery: z.object({
     perStar: Params,

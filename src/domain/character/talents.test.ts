@@ -57,8 +57,10 @@ describe('talentBuyCheck / talentSpend', () => {
     const f = { ...own(1, 2, 3, 4), ...done(10, 20, 30, 40) };
     const s = talentSpend(on, talentTreeOf(on, 'guardian')!, talentOwned(on, 'guardian', f), 40, f);
     expect([s.spent, s.left]).toEqual([6, 2]);
-    expect(s.nodes.filter((n) => n.state === 'open')).toEqual([]);
-    for (const n of s.nodes) expect(buy(on, n.id, 40, f).ok).toBe(false);
+    // 0.9.2a: cây có 2 Lối; luật "một Lối trọn" là US-092-4 (Charlie), chưa ở đây → chỉ kiểm các nút của Lối đang mua.
+    const mine = s.nodes.filter((n) => n.id.startsWith(`${L}.`));
+    expect(mine.filter((n) => n.state === 'open')).toEqual([]);
+    for (const n of mine) expect(buy(on, n.id, 40, f).ok).toBe(false);
   });
 
   it('AC-091-7-9 · nút nhỏ (dữ liệu thử): cần T1 cùng Lối, giá 1', () => {
