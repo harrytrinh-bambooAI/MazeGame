@@ -283,8 +283,8 @@ function RegionThumb({ app, r, seat, small, cls = 'lb-map' }: { app: App; r: str
 function MemberRow({ m, s, started, app, onTrade, tradeWhy }: { m: Member | undefined; s: LanSession; started: boolean; app: App; onTrade?: (seat: number) => void; tradeWhy?: (seat: number) => '🔒' | '⏳' | null }) {
   if (!m)
     return (
-      <div class="lb-member empty">
-        <span class="lb-empty-slot">⬜</span>
+      <div class="lb-member empty" data-testid="member-empty">
+        <span class="lb-empty-slot">{started || s.room.max <= 3 ? '⬜' : '➕'}</span>
       </div>
     );
   const room = s.room;
@@ -523,7 +523,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     } catch {
       storage = undefined;
     }
-    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage });
+    sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6 });
   }
   const s = sref.current;
   const len = codeLen(endpoint.kind);
@@ -934,7 +934,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
       )}
 
       {inRoom && (
-        <div class="lb-room">
+        <div class={`lb-room${!started && room.max > 3 ? ' p6' : ''}`}>
           <div class="lb-room-left">
             {!started && (
               <>
@@ -961,8 +961,8 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
               </div>
             )}
           </div>
-          <div class="lb-members" data-testid="members">
-            {[0, 1, 2].map((i) => (
+          <div class={`lb-members${!started && room.max > 3 ? ' p6' : ''}`} data-testid="members">
+            {Array.from({ length: started ? 3 : room.max }, (_, i) => i).map((i) => (
               <MemberRow app={app} key={i} m={partyMembers.find((m) => m.seat === (started ? (room.party[i] ?? -1) : [...room.members].sort((a, b) => a.seat - b.seat)[i]?.seat))} s={s} started={started} onTrade={!started && room.members.length > 1 ? trade.open : undefined} tradeWhy={trade.block} />
             ))}
           </div>

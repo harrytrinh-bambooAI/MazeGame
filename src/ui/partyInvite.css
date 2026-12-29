@@ -1,5 +1,8 @@
 /* Mời bạn ⏳ vào ván đang chạy (K-223): giữa-dưới màn (trống ở 667×375: cần ảo trái, cụm nút phải, thanh HUD trên), nút ≥ 44 px, không chặn phần còn lại của màn. */
 .party-invite { position: fixed; bottom: calc(54px + var(--sa-b, 0px)); left: 50%; transform: translateX(-50%); z-index: 31; display: flex; gap: 6px; pointer-events: none }
+/* Tổ 6 bé: tới 4 bạn chờ → dịch sang trái để hàng nút không đè nút Dùng / thuốc của HUD cảm ứng. */
+.party-invite.many { left: 42% }
+.party-invite.many .pinv-btn { padding: 4px 4px }
 .pinv-btn { pointer-events: auto; position: relative; min-width: 44px; min-height: 44px; padding: 4px 8px; border-radius: 12px; border: 2px solid #b8ff3c; background: rgba(20, 18, 43, 0.82); display: inline-flex; align-items: center; gap: 2px; cursor: pointer; color: #fff; font: 700 16px/1 system-ui, sans-serif }
 .pinv-btn i { font-style: normal; font-size: 16px }
 

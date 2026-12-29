@@ -84,7 +84,7 @@ export function PartyInvite({ app }: { app: App }) {
   const waiting = r.members.filter((m) => !m.away && m.hero && m.sum && !party.info.party.includes(m.seat) && ['⏳', '🔄', null].includes(inviteBlock(app, m.seat)));
   if (!waiting.length || party.info.party.length >= MAX_TEAM) return null;
   return (
-    <div class="party-invite" data-testid="party-invite" role="group" aria-label="Bạn đang chờ vào đội">
+    <div class={`party-invite${waiting.length > 3 ? ' many' : ''}`} data-testid="party-invite" role="group" aria-label="Bạn đang chờ vào đội">
       {waiting.map((m) => {
         const wait = inv.waiting(m.seat);
         const old = inviteBlock(app, m.seat) === '🔄'; // máy cũ (không có cờ soc): xám 🔄 thay vì ẩn
