@@ -28,6 +28,8 @@ import { actLabel, hintText } from '@/domain/input/controlHint';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { getPotionPick, setPotionPick } from '@/app/potionPick';
 import { frameSource } from '../assets/AssetLoader';
+import { BUFFS, BUFF_IDS, type BuffId } from '@/sim/buffs';
+import { BUFF_LABEL, buffTexKey, ensureBuffTextures } from '../view/buffIcons';
 import { TouchControls, type Rect, type SlotView } from '../input/TouchControls';
 import { HUD_SHORTCUTS } from '../input/actions';
 import { COLORS, FONT, FONT_TITLE, LAYOUT_EVENT, RES, VIEW_H, ZOOM, layout } from '../config';
@@ -119,6 +121,10 @@ export class HudScene extends Phaser.Scene {
   private touchUi: TouchControls | null = null;
   private touchOn = false;
   private clockY = 112;
+  /** Hàng icon vật bổ trợ (K-397): vòng rút dần (Graphics) + hình + lớp DOM trong suốt giữ aria-label / đo kích thước. */
+  private buffGfx!: Phaser.GameObjects.Graphics;
+  private buffImgs = new Map<BuffId, Phaser.GameObjects.Image>();
+  private buffDom: HTMLElement | null = null;
   /** Gợi ý tìm đường: 0 tắt · 1 nhắc mục tiêu · 2 đánh dấu bản đồ · 3 mũi tên chỉ hướng (Input 18.3). Giữ qua các màn. */
   private hintLevel = 1;
   /** Khung mục tiêu mở hết (null = mặc định theo cỡ màn: màn nhỏ thu 1 dòng). Giữ qua các màn. */
@@ -341,7 +347,14 @@ export class HudScene extends Phaser.Scene {
     const offSa = onSafeAreaChange(onInsets);
     this.game.events.on(LAYOUT_EVENT, onLayout);
     this.scale.on(Phaser.Scale.Events.RESIZE, onScale);
+    this.buffDom?.remove();
+    this.buffDom = null;
+    this.buffImgs = new Map();
+    this.buffGfx = this.add.graphics().setDepth(4);
+    ensureBuffTextures(this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.buffDom?.remove();
+      this.buffDom = null;
       offSa();
       this.game.events.off(LAYOUT_EVENT, onLayout);
       this.scale.off(Phaser.Scale.Events.RESIZE, onScale);
@@ -1155,6 +1168,57 @@ export class HudScene extends Phaser.Scene {
     this.clockText.setText(label);
   }
 
+  /**
+   * Vật bổ trợ đang chạy của bé máy này (K-397, AC-093-7-6): tối đa 3 icon ≥ 46 px CSS, hàng nằm cột phải dưới đồng hồ
+   * (máy tính: dưới bản đồ nhỏ), căn mép phải theo vùng an toàn. Nhiều hơn 3 → giữ 3 cái hết hạn muộn nhất. Vòng rút dần, KHÔNG số đếm ngược.
+   */
+  private updateBuffRow(w: MazeScene['world']) {
+    const me = w.heroes[this.maze.mySeat] ?? w.hero;
+    const on = BUFF_IDS.filter((id) => BUFFS[id].durationMs > 0 && (me.buffUntil[id] ?? 0) - w.time > 0);
+    const shown = on.sort((a, b) => (me.buffUntil[b] ?? 0) - (me.buffUntil[a] ?? 0)).slice(0, 3).sort((a, b) => BUFF_IDS.indexOf(a) - BUFF_IDS.indexOf(b));
+    const g = this.buffGfx.clear();
+    for (const [id, img] of this.buffImgs) if (!shown.includes(id)) img.setVisible(false);
+    if (!shown.length) {
+      this.buffDom?.replaceChildren();
+      return;
+    }
+    const kx = this.W / this.canvasRect.width;
+    const size = 46 * kx;
+    const gap = 6 * kx;
+    const top = this.mini && !this.miniLeft ? this.mini.bg.y + this.mini.bg.height + 6 * kx : this.clockY + 18 * kx;
+    const cy = top + size / 2;
+    const x0 = this.W - this.R - shown.length * size - (shown.length - 1) * gap;
+    if (!this.buffDom) {
+      this.buffDom = document.createElement('div');
+      this.buffDom.dataset['testid'] = 'buff-hud';
+      this.buffDom.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:5';
+      document.body.append(this.buffDom);
+    }
+    const dom = this.buffDom;
+    shown.forEach((id, i) => {
+      const cx = x0 + i * (size + gap) + size / 2;
+      const k = Math.min(1, ((me.buffUntil[id] ?? 0) - w.time) / BUFFS[id].durationMs);
+      g.fillStyle(0x14122b, 0.8).fillCircle(cx, cy, size / 2);
+      g.lineStyle(4 * kx, k < 0.25 ? 0xff7a1a : 0x9bff3c, 1).beginPath().arc(cx, cy, size / 2 - 2.5 * kx, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k, false).strokePath();
+      let img = this.buffImgs.get(id);
+      if (!img) this.buffImgs.set(id, (img = this.add.image(0, 0, buffTexKey(id)).setDepth(5)));
+      img.setPosition(cx, cy).setDisplaySize(size * 0.66, size * 0.66).setVisible(true);
+      let el = dom.children[i] as HTMLElement | undefined;
+      if (!el) {
+        el = document.createElement('div');
+        el.dataset['testid'] = 'buff-icon';
+        el.setAttribute('role', 'img');
+        el.style.position = 'fixed';
+        dom.append(el);
+      }
+      const r = this.toCss(cx - size / 2, cy - size / 2, size, size);
+      el.dataset['kind'] = id;
+      el.setAttribute('aria-label', BUFF_LABEL[id]);
+      el.style.cssText = `position:fixed;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
+    });
+    while (dom.children.length > shown.length) dom.lastElementChild?.remove();
+  }
+
   /** US-VIS-05: 🏮 + giây còn lại khi đèn lồng sáng; ngay sau chữ đồng hồ (màn không có đồng hồ: đứng chỗ đồng hồ). */
   private updateLantern() {
     const w = this.maze.world;
@@ -1560,6 +1624,7 @@ export class HudScene extends Phaser.Scene {
     this.updateMinimap();
     this.updateClock();
     this.updateLantern();
+    this.updateBuffRow(w);
     this.updateBossBar();
 
     const near = h.state !== 'down' ? w.nearbyInteractable() : null;

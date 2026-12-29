@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Vật bổ trợ: hàng icon ở cột phải dưới đồng hồ (tối đa 3, mỗi cái to ≥ 44 px, vòng thời gian rút dần, không số đếm ngược), vật rơi trên map có hình riêng 8 loại thay emoji, bỏ vòng nhỏ trên đầu bé (Hank, K-251229-397)
 - ⭐ Hạ quái có 15% rơi vật bổ trợ thay cho Pin kỹ năng: ⭐ Vô địch 30 giây, ⚔️ đánh nhanh, 👟 chạy nhanh, ❤️ hồi máu, 💥 đánh mạnh, 🔄 hồi chiêu ngay, 🛡️ khiên, 🏮 đèn lồng; nhặt là có, trên đầu hiện icon kèm vòng thời gian; ván boss không rơi Vô địch / Hồi chiêu ngay; chơi tổ đội ai nhặt người đó được (Ben, K-251229-393)
 - Vẽ lại 24 icon chiêu Gậy 2 tay / Súng / Nỏ / Pháo trước đây gần như giống nhau: mỗi hệ một họ hình riêng (lửa, băng, sét, lá, gió), mỗi vũ khí một cách bay (vòng quỹ đạo, chuỗi đạn, chùm 3 mũi nỏ, tia pháo), dạng 2 đổi bố cục; hình vũ khí chỉ còn dấu nhỏ ở góc (K-251229-395)
 - Vào map nhẹ bộ nhớ hơn trên iPad (giữ nguyên độ nét): chỉ nạp hình chiêu của nghề đang chơi, pet đang theo, boss khi màn có boss; Rừng 315→205 MB, Mỏ 311→216, Lâu Đài 356→229, Làng 256→185; sửa chữ hướng dẫn phím cho Safari cũ (K-251229-396)
