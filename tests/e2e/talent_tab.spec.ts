@@ -17,12 +17,6 @@ const QLV = [0, 10, 20, 30, 40];
 
 /** Dựng nhân vật `cls` cấp `level`, bật cờ `content.talents.live`, đặt cờ (⭐, Thử Luyện xong, tầng đã mua), mở Căn cứ (ngoài ván = ở Làng) hoặc Balo trong ván. */
 async function open(page: Page, cls: string, level: number, patch: { stars?: number; quests?: number[]; bought?: number[] } = {}, where: 'base' | 'maze' = 'base', query = '') {
-  // TẠM (K-351): icon Lối thứ 2 (`<lane>_loi.svg`, `_t0..t4`) chưa có trong public/icons/talent (việc Designer, ART-SYNC); thiếu thì HudScene.load.svg ném lỗi → thông báo 'game trục trặc' chặn nút. Trả hình rỗng cho tệp 404.
-  await page.route('**/icons/talent/*.svg', async (route) => {
-    const r = await route.fetch();
-    if (r.status() === 404 || !(r.headers()['content-type'] ?? '').includes('svg')) await route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><circle cx="24" cy="24" r="16" fill="#888"/></svg>' });
-    else await route.fulfill({ response: r });
-  });
   await newGameByKeyboard(page, 'Bo', query ? { query } : undefined);
   const lane = LANE[cls]!;
   const flags = [
