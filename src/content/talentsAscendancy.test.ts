@@ -200,6 +200,14 @@ describe('E1-6 · schema (zod) từ chối dữ liệu lỗi và nhận tệp 0.
     find(r2, 'cuu_ho.a').excludes = ['cuu_ho.a'];
     expect(msg(r2)).toContain('tự loại');
   });
+  it('R2 · hai nút nhỏ cùng Lối không loại trừ nhau → nạp lỗi nêu Lối và hai nút', () => {
+    const r = raw();
+    find(r, 'khien_day_len.m2a').excludes = [];
+    find(r, 'khien_day_len.m2b').excludes = [];
+    expect(msg(r)).toContain('loại trừ nhau');
+    expect(msg(r)).toContain('khien_day_len.m2a');
+    expect(msg(r)).toContain('khien_day_len.m2b');
+  });
   it('AC-E1-6-8 · nút nhỏ có cost ≠ 1 → lỗi nêu nút', () => {
     const r = raw();
     find(r, 'khien_day_len.m2a').cost = 3;

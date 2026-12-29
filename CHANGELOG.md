@@ -10,6 +10,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Trấn Phái: 12 nút nhỏ của Lối đã có hiệu lực và mua được (cộng một chỉ số của Lối, có trần; chưa mua thì y như cũ); Lớp Dày đổi thành Nổ Sớm (khiên nổ sớm hơn 1 lớp); chơi chung gửi kèm nút nhỏ, máy chủ phòng tự tính lại (Justin K-251230-429, E2-2a).
 - Trấn Phái: đồng hồ cỗ máy cạnh chân dung đọc số lớp / số nhảy tối đa cùng nguồn với ván chơi nên đúng cả khi đã mua Nổ Sớm hoặc Nhảy Thêm (Justin K-251230-436, soát R1).
 - Trấn Phái: nút nhỏ Lối Phép "Nối Nhanh" đổi thành "Hạ Nối" ⛓💀 (hạ quái cũng kích chiêu nối; chưa mua thì chơi y như cũ) (Justin K-251230-436, PD-575/578).
+- Trấn Phái: nạp dữ liệu báo lỗi nếu một Lối có hai nút nhỏ không loại trừ nhau (mỗi Lối chỉ áp một nút nhỏ) (Justin K-251230-436, soát R2).
 - Điện thoại ngang (≤ 700 px, hoặc ≤ 820 px có tai thỏ): nút Máu và đèn lồng dời lên hàng phía trên cụm nút kỹ năng, không còn nằm giữa vùng chơi (Hank K-251230-418, DR-20).
 
 - Hạ boss nhận thêm 50% kinh nghiệm và 1 mảnh nguyên liệu (chỉ khi bảng rơi mới bật) (Hank, K-251230-421)- Điện thoại ngang (≤ 700 px, hoặc ≤ 820 px có tai thỏ): nút Máu và đèn lồng dời lên hàng phía trên cụm nút kỹ năng, không còn nằm giữa vùng chơi (Hank K-251230-418, DR-20).

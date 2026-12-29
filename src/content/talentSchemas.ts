@@ -162,6 +162,16 @@ export const TalentsSchema = z
           if (!b.laneId && (n.tier === 0 || n.tier === 4 || n.gate.earlyLevel !== undefined)) bad(at('tier'), 'nhánh không có laneId nhưng nút có gate của Lối (T0 / T4 / earlyLevel)');
         }),
       );
+      // Mỗi Lối chỉ áp 1 nút nhỏ (R2): hai nút nhỏ cùng nhánh có laneId phải loại trừ nhau, nếu không thì nút thứ hai mua được mà vô tác dụng.
+      t.branches.forEach((b, bi) => {
+        if (!b.laneId) return;
+        const minors = b.nodes.filter((n) => n.kind === 'minor');
+        minors.forEach((a, i) =>
+          minors.slice(i + 1).forEach((c) => {
+            if (!(a.excludes ?? []).includes(c.id)) ctx.addIssue({ code: 'custom', path: ['trees', ti, 'branches', bi, 'nodes'], message: `Lối ${b.laneId}: hai nút nhỏ ${a.id} và ${c.id} phải loại trừ nhau (mỗi Lối chỉ áp 1 nút nhỏ)` });
+          }),
+        );
+      });
     });
   });
 export type TalentsConfig = z.infer<typeof TalentsSchema>;

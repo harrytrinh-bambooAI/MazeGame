@@ -121,7 +121,10 @@ describe('talentBuyCheck / talentSpend', () => {
     const raw = structuredClone(RAW_CONTENT.talents) as { live: boolean; trees: { classId: string; branches: { nodes: Record<string, unknown>[] }[] }[] };
     raw.live = true;
     const g = raw.trees.find((t) => t.classId === 'guardian')!.branches[0]!;
-    g.nodes.push({ id: `${L}.m1`, tier: 1, kind: 'minor', cost: 1, requires: [`${L}.t1`], gate: { level: 10 } });
+    // R2: mỗi Lối chỉ 1 nút nhỏ → nút thử loại trừ đối xứng với hai nút nhỏ có sẵn.
+    const others = g.nodes.filter((n) => n['kind'] === 'minor');
+    for (const o of others) o['excludes'] = [...((o['excludes'] as string[] | undefined) ?? []), `${L}.m1`];
+    g.nodes.push({ id: `${L}.m1`, tier: 1, kind: 'minor', cost: 1, requires: [`${L}.t1`], gate: { level: 10 }, excludes: others.map((o) => o['id']) });
     const c = buildContent({ ...RAW_CONTENT, talents: raw });
     expect(buy(c, `${L}.m1`, 10, done(10))).toEqual({ ok: false, reason: 'prev' });
     expect(buy(c, `${L}.m1`, 10, { ...own(1), ...done(10) })).toEqual({ ok: true, node: expect.objectContaining({ id: `${L}.m1`, cost: 1 }) });
