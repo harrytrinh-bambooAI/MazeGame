@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Điện thoại ngang (≤ 700 px, hoặc ≤ 820 px có tai thỏ): nút Máu và đèn lồng dời lên hàng phía trên cụm nút kỹ năng, không còn nằm giữa vùng chơi (Hank K-251230-418, DR-20).
 - Nút kỹ năng trên điện thoại không còn in chữ J/K/L/␣; nút chưa mở hiện 🔒 và số cấp to, viền đứt (Hank K-251230-418, DR-08). Máy tính giữ chữ phím như cũ.
 - Quái rơi nhiều hơn: quái thường có đồ 30% (trước 20%), bình 15% (trước 6%), thỉnh thoảng rơi trang sách kỹ năng (quái 2%, tinh anh 25%, tối đa 2 trang mỗi màn, boss lần đầu chắc có 1), vàng quái nhiều gấp rưỡi (Hank K-251230-414).
 - Tab Pet trên điện thoại ngang thấp (667×375, vùng an toàn dưới lớn) không còn cuộn: hình pet và thông số xếp cùng một hàng (Brian, BUG-R4-01)

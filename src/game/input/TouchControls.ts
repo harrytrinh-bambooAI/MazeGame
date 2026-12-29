@@ -547,13 +547,19 @@ export class TouchControls {
     // Bình máu: ngay trên E (trong tầm ngón cái, không đè cung K/L/Space).
     const P = Math.max(TB_MIN, tb * 0.9);
     const potionY = jy + (J - E) / 2 - tb * 0.08 - E / 2 - gap - P / 2;
-    rs.push(this.box(this.potionEl, ex, potionY, P));
+    // DR-20 (DQ-5): khổ hẹp (≤ 700 px, hoặc ≤ 820 px khi có vùng an toàn bên) → Máu + đèn thành hàng trên cụm nút, mép ngoài thẳng nút ␣, Máu ngoài cùng; không nằm giữa vùng chơi.
+    const narrow = side > 0 && (W <= 700 || (W <= 820 && sa.l + sa.r > 0)); // tay trái: cụm ở góc trái dưới bản đồ nhỏ + khung HUD → giữ chỗ cũ (spec chỉ định mép phải)
+    const rowY = S.y - tb / 2 - 10 - P / 2;
+    const rowEdge = S.x + (side * tb) / 2;
+    const px = narrow ? rowEdge - (side * P) / 2 : ex;
+    const py = narrow ? rowY : potionY;
+    rs.push(this.box(this.potionEl, px, py, P));
     // Nút Giúp (chỉ đội): cột ngay trên bình máu, cùng x — ngoài cung K/L/Space, ngoài cần ảo, dưới hàng Dừng/Balo/Gợi ý. ≥ 56 px.
     const HB = Math.max(56, tb);
     const hr = this.box(this.helpEl, ex, potionY - P / 2 - gap - HB / 2, HB);
     if (this.party) rs.push(hr);
     // Đèn lồng: cùng hàng bình máu, phía ngoài (xa cung kỹ năng, chưa tới nửa màn của cần ảo). ≥ 52 px.
-    const lr = this.box(this.lanternEl, ex - side * (P / 2 + gap + P / 2), potionY, P);
+    const lr = this.box(this.lanternEl, narrow ? px - side * (P + 8) : ex - side * (P / 2 + gap + P / 2), py, P);
     if (this.lanternCount > 0) rs.push(lr);
     // 📖 đổi dạng chiêu (chỉ làng): ngay trên đèn lồng, cùng cột, ngoài cung K/L/Space.
     const sr = this.box(this.swapEl, ex - side * (P / 2 + gap + P / 2), potionY - P - gap, P);
