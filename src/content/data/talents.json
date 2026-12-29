@@ -77,7 +77,7 @@
             },
             {
               "id": "khien_day_len.m2a",
-              "name": "Lớp Dày",
+              "name": "Nổ Sớm",
               "tier": 2,
               "kind": "minor",
               "cost": 1,
@@ -92,8 +92,8 @@
                 "khien_day_len.m2b"
               ],
               "effect": {
-                "param": "cap",
-                "delta": 1,
+                "param": "threshold",
+                "delta": -1,
                 "cap": 1
               }
             },

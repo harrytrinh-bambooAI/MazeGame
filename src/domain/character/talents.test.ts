@@ -117,14 +117,14 @@ describe('talentBuyCheck / talentSpend', () => {
     expect(buy(on, `${L}.t0`, 40, {})).toEqual({ ok: false, reason: 'owned' });
   });
 
-  it('AC-091-7-9 · nút nhỏ (dữ liệu thử): giá 1; chưa có hiệu lực nên khoá (lock) tới E2-2', () => {
+  it('AC-091-7-9 · nút nhỏ của Lối (dữ liệu thử): giá 1; cần tầng trước; đã có hiệu lực (E2-2a) nên mua được', () => {
     const raw = structuredClone(RAW_CONTENT.talents) as { live: boolean; trees: { classId: string; branches: { nodes: Record<string, unknown>[] }[] }[] };
     raw.live = true;
     const g = raw.trees.find((t) => t.classId === 'guardian')!.branches[0]!;
     g.nodes.push({ id: `${L}.m1`, tier: 1, kind: 'minor', cost: 1, requires: [`${L}.t1`], gate: { level: 10 } });
     const c = buildContent({ ...RAW_CONTENT, talents: raw });
-    expect(buy(c, `${L}.m1`, 10, done(10))).toEqual({ ok: false, reason: 'lock' });
-    expect(buy(c, `${L}.m1`, 10, { ...own(1), ...done(10) })).toEqual({ ok: false, reason: 'lock' });
+    expect(buy(c, `${L}.m1`, 10, done(10))).toEqual({ ok: false, reason: 'prev' });
+    expect(buy(c, `${L}.m1`, 10, { ...own(1), ...done(10) })).toEqual({ ok: true, node: expect.objectContaining({ id: `${L}.m1`, cost: 1 }) });
     expect(talentSpend(c, talentTreeOf(c, 'guardian')!, new Set([`${L}.t0`, `${L}.t1`, `${L}.m1`]), 10, done(10)).spent).toBe(2);
   });
 

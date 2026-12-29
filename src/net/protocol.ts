@@ -92,6 +92,8 @@ export const EngLoadout = z.object({
   id: z.string().min(1).max(40),
   t: z.number().int().min(0).max(4),
   s: z.number().int().min(0).max(99),
+  /** 0.9.3 (E2-2a): id nút nhỏ đã mua của Lối (tối đa 1); vắng = không có. Host kiểm lại bằng dữ liệu của MÌNH, không tin `params`. */
+  m: z.string().min(1).max(60).optional(),
   kind: z.string().min(1).max(16),
   params: z.record(z.string().max(24), z.number().finite()).refine((r) => Object.keys(r).length <= 16),
 });
