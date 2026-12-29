@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Vòng Khiên Bùng của Hộ vệ giờ có màu xanh lơ của hệ Kim trong ván thật (trước đó vẫn vàng) [B-K-251229-340]
+- Câu mô tả Sét Nhảy sửa cho đúng: "Sét nhảy sang quái gần, yếu dần" (số không đổi) [B-K-251229-340]
 - Bộ test case cho đợt 0.9.1 (Lối Chơi Bùng Nổ: cây Trấn Phái 3 nghề, cỗ máy Sét Nhảy / Khiên Dày Lên / Dấu Chồng, tẩy điểm ở Làng, chơi chung): 129 ca, mới viết, chưa chạy, game không đổi (Anna, B-K-251229-310).
 
 ## [0.9.1] · 2026-12-29

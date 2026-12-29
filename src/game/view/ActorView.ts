@@ -252,6 +252,8 @@ export class HeroView extends BaseView {
     if (ownOk && !this.shieldFx) {
       this.shieldKey = own;
       this.shieldFx = this.scene.add.sprite(0, 0, this.scene.anims.get(own).frames[0]!.textureKey).play(own).setScale(1 / RES);
+      const ownTint = this.shieldTint(h.starShieldFx);
+      if (ownTint !== null) this.shieldFx.setTintFill(ownTint);
     }
     if (!this.shieldFx) {
       this.shieldKey = '';

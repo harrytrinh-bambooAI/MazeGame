@@ -164,7 +164,7 @@
       "id": "set_nhay",
       "classId": "mage",
       "name": "Sét Nhảy",
-      "desc": "Sét nhảy sang quái kề, mạnh thêm",
+      "desc": "Sét nhảy sang quái gần, yếu dần",
       "element": "set",
       "engine": "spread",
       "style": {

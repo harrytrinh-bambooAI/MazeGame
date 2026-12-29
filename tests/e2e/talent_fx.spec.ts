@@ -79,6 +79,23 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
       });
     }
 
+    test('BUG-H-091-R3-01 · vòng Khiên Bùng (clip riêng kit_guardian_kim_50) lấy màu hệ Kim cyan #2de2ff', async ({ page }) => {
+      await play(page, 'guardian', 12);
+      const read = () => page.evaluate(`(async () => {
+        const m = window.__mca.maze(); const h = m.world.hero;
+        h.starShieldFx = 'kit_guardian_kim_50'; h.starShieldUntil = performance.now() + 60000; h.mana = h.maxMana;
+        await new Promise((r) => setTimeout(r, 400));
+        const s = m.heroView.shieldFx;
+        return { key: m.heroView.shieldKey, on: !!s && s.visible, fill: !!s && s.tintFill, tint: s && s.isTinted ? s.tintTopLeft : null };
+      })()`) as Promise<{ key: string; on: boolean; fill: boolean; tint: number | null }>;
+      const on = await read();
+      expect(on.key).toBe('fx_skills.kit_guardian_kim_50.side');
+      expect(on.on).toBe(true);
+      expect(on.fill).toBe(true);
+      expect(on.tint).toBe(0x2de2ff);
+      await page.screenshot({ path: `${process.env['M340_OUT'] ?? '/tmp'}/khien-bung-${vp.width}x${vp.height}.png` });
+    });
+
     test('AC-091-10-4 · đủ cấp chưa xong Thử Gan: HUD nhắc 📜; xong thì hết; cờ tắt thì không nhắc', async ({ page }) => {
       await play(page, 'guardian', 10);
       const hud = () => page.evaluate(() => {

@@ -49,7 +49,7 @@ describe('engines.json', () => {
   it('AC-091-6-5 · name, desc 6–10 chữ đúng bảng, icon; không số / công thức', () => {
     const desc: Record<string, string> = {
       khien_day_len: 'Mỗi đòn chặn thêm một lớp khiên',
-      set_nhay: 'Sét nhảy sang quái kề, mạnh thêm',
+      set_nhay: 'Sét nhảy sang quái gần, yếu dần',
       dau_chong: 'Mỗi phát bắn thêm dấu, đủ dấu thì nổ',
     };
     for (const l of lanes) {
