@@ -1,0 +1,12 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/j371
+
+ ✓ Docs/qa/tc092-r1/june/r1_092_june_mastery.probe.test.ts > US-092-16 · quy tắc ⭐ mọi Lối > 16-3: ván qua starAt[0] chỉ +1 (capPerRun = 1), dưới starAt[0] +0, tổng ≤ 5, số kích hoạt vượt mọi ngưỡng vẫn +1 18ms
+ ✓ Docs/qa/tc092-r1/june/r1_092_june_mastery.probe.test.ts > US-092-16 · quy tắc ⭐ mọi Lối > 16-4: không bao giờ giảm ⭐ đã có (count nhỏ, count 0, đổi ngưỡng); đọc ⭐ = mức lớn nhất trong cờ 2ms
+ ✓ Docs/qa/tc092-r1/june/r1_092_june_mastery.probe.test.ts > US-092-16 · quy tắc ⭐ mọi Lối > 16-5: số ván tối thiểu để ⭐4 = 4 ở mọi Lối (ván nào cũng vượt mọi ngưỡng) 0ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  15:45:05
+   Duration  1.50s (import 71%, transform 25%, tests 3%, worker 1%)
+

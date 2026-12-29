@@ -1,0 +1,3 @@
+ Test Files  1 passed | 1 skipped (2)
+      Tests  35 passed | 3 skipped (38)
+(diff --stat v0.9.1..HEAD -- src/sim/golden: rỗng; baseline.json 32 khóa)

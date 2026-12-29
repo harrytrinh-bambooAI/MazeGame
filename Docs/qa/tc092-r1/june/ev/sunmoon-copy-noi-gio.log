@@ -1,0 +1,7 @@
+ ✓ Docs/qa/tc092-r1/june/r1_092_june_sunmoon.copy.test.ts > Lâu Đài · đĩa Nhật/Nguyệt > 150 mê cung hợp lệ, mỗi cửa có đĩa (≥ 2) ở hai phía 2996ms
+ ✓ Docs/qa/tc092-r1/june/r1_092_june_sunmoon.copy.test.ts > Lâu Đài · đĩa Nhật/Nguyệt > đổi pha đóng cửa đúng loại, không đóng đè người chơi 119ms
+ ✓ Docs/qa/tc092-r1/june/r1_092_june_sunmoon.copy.test.ts > Lâu Đài · đĩa Nhật/Nguyệt > bot hết được mê cung Lâu Đài (biết đổi pha khi bị chắn) 1081503ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  16:33:24
+   Duration  1086.57s (tests 100%)

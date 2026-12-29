@@ -1,0 +1,48 @@
+
+Running 5 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/r1_092_june_scan.spec.ts:28:3 › TC-092 R1 · June · quét máy › 7-10: không đổi hành vi src/sim/quests; cờ coopQuests / loại bước mới không tồn tại ở 0.9.2 (220ms)
+  ✓  2 [chromium] › tests/e2e/r1_092_june_scan.spec.ts:33:3 › TC-092 R1 · June · quét máy › 8-7 · 9-7 · 10-6 · 18-7: Hội Đom Đóm / Xe Mỏ / Huy hiệu vai / Thử Đội co-op chưa có (dời 0.9.3) → quét ra rỗng; dữ liệu nhiệm vụ + kết trận + Thử Đội không đổi so v0.9.1 (633ms)
+SCAN added=1359 risk=1 unknown=0
+SCAN-HIT import { CREDIT_RADIUS, MAX_PARTY, MAX_VILLAGE_PARTY, NO_LOS_PENALTY, REVIVE_RANGE, partyScaleRow, type PartyScaleRow } from './party';
+  ✓  3 [chromium] › tests/e2e/r1_092_june_scan.spec.ts:44:3 › TC-092 R1 · June · quét máy › 19-6 · X-13: dòng thêm (không tính chú thích) so v0.9.1 không có chat / ô nhập chữ / loot box / giá tiền / streak / xếp hạng / đếm ngược / phạt (109ms)
+SCAN commits=29 thiếu CHANGELOG=1
+SCAN-MISS 8dde9afd Gợi Ý Lối: kiểm cờ Lối bằng poll (hết flaky ở 667) (K-251229-352)
+  ✘  4 [chromium] › tests/e2e/r1_092_june_scan.spec.ts:56:3 › TC-092 R1 · June · quét máy › 19-8: mỗi commit (không tính merge) từ v0.9.1 có thêm dòng vào CHANGELOG.md (1.7s)
+  ✓  5 [chromium] › tests/e2e/r1_092_june_scan.spec.ts:67:3 › TC-092 R1 · June · quét máy › 16-7: không có phép trừ ⭐ / hạn / streak ở mastery.ts, talentCommands.ts, engines.json (34ms)
+
+
+  1) [chromium] › tests/e2e/r1_092_june_scan.spec.ts:56:3 › TC-092 R1 · June · quét máy › 19-8: mỗi commit (không tính merge) từ v0.9.1 có thêm dòng vào CHANGELOG.md 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "8dde9afd Gợi Ý Lối: kiểm cờ Lối bằng poll (hết flaky ở 667) (K-251229-352)",
+    + ]
+
+      63 |     console.log(`SCAN commits=${rows.length} thiếu CHANGELOG=${miss.length}`);
+      64 |     for (const m of miss) console.log('SCAN-MISS', m);
+    > 65 |     expect(miss).toEqual([]);
+         |                  ^
+      66 |   });
+      67 |   test('16-7: không có phép trừ ⭐ / hạn / streak ở mastery.ts, talentCommands.ts, engines.json', () => {
+      68 |     const mastery = readFileSync('src/domain/character/mastery.ts', 'utf8').split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
+        at /Users/harry/.claude/jobs/51cfd598/tmp/j371/tests/e2e/r1_092_june_scan.spec.ts:65:18
+
+    Error Context: test-results/e2e-r1_092_june_scan-TC-09-03ca9--thêm-dòng-vào-CHANGELOG-md-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-r1_092_june_scan-TC-09-03ca9--thêm-dòng-vào-CHANGELOG-md-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-r1_092_june_scan-TC-09-03ca9--thêm-dòng-vào-CHANGELOG-md-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/r1_092_june_scan.spec.ts:56:3 › TC-092 R1 · June · quét máy › 19-8: mỗi commit (không tính merge) từ v0.9.1 có thêm dòng vào CHANGELOG.md 
+  4 passed (7.4s)
