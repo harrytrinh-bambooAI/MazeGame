@@ -1,0 +1,65 @@
+start 23:50:30 load=20.07 24.05 23.05
+
+Running 4 tests using 1 worker
+
+kit_mage_lua_10 []
+  ✘  1 [chromium] › tests/e2e/skill_vfx_lot2.spec.ts:20:1 › chiêu lô 2 phát clip mới (5.8s)
+[{"sid":"kit_guardian_kim_10","got":"-680.4px -203.4px","want":"-680.4px -203.4px"},{"sid":"kit_guardian_kim_20","got":"-179.438px -261px","want":"-179.4375px -261px"},{"sid":"kit_guardian_kim_30","got":"-1.2px -242.4px","want":"-1.2px -242.39999999999998px"},{"sid":"kit_guardian_tho_20","got":"-223.312px -189.562px","want":"-223.3125px -189.5625px"}]
+  ✓  2 [chromium] › tests/e2e/skill_vfx_lot2.spec.ts:43:1 › Balo → Sách: icon riêng của chiêu (8.6s)
+kit_mage_lua_30 []
+  ✘  3 [chromium] › tests/e2e/skill_vfx_wire.spec.ts:19:1 › chiêu đã nối phát clip fx_skills mới, atlas tải đủ (4.6s)
+kiem ["fx_weapons.sword_slash.side","fx_weapons.sword_hit.side"]
+bua ["fx_weapons.hammer_swing.side","fx_weapons.hammer_hit.side","fx_weapons.hammer_slam.side"]
+gay1tay ["fx_weapons.wand_bolt.side","fx_weapons.wand_hit.side"]
+gay2tay ["fx_weapons.scepter_orb.side","fx_weapons.scepter_blast.side"]
+no-xa-thu ["fx_weapons.crossbow_bolt.side","fx_weapons.crossbow_hit.side"]
+phao-xa-thu ["fx_weapons.cannon_shot.side","fx_weapons.cannon_hit.side"]
+cung-xa-thu []
+  ✓  4 [chromium] › tests/e2e/weapon_vfx_wire.spec.ts:23:1 › vũ khí phát đúng clip fx_weapons, atlas tải đủ (15.9s)
+
+
+  1) [chromium] › tests/e2e/skill_vfx_lot2.spec.ts:20:1 › chiêu lô 2 phát clip mới ─────────────────
+
+    Error: kit_mage_lua_10
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "fx_skills.kit_mage_lua_10.side"
+    Received array: []
+
+      36 |     const seen = await castAndCollect(page, id, shot);
+      37 |     console.log(id, JSON.stringify(seen));
+    > 38 |     expect(seen, id).toContain(`fx_skills.${id}.side`);
+         |                      ^
+      39 |   }
+      40 |   expect(errs, errs.join('\n')).toEqual([]);
+      41 | });
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/skill_vfx_lot2.spec.ts:38:22
+
+    Error Context: ../h399pw-vfxwire/e2e-skill_vfx_lot2-chiêu-lô-2-phát-clip-mới-chromium/error-context.md
+
+  2) [chromium] › tests/e2e/skill_vfx_wire.spec.ts:19:1 › chiêu đã nối phát clip fx_skills mới, atlas tải đủ 
+
+    Error: kit_mage_lua_30
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "fx_skills.kit_mage_lua_30.side"
+    Received array: []
+
+      36 |     const seen = await castAndCollect(page, id, shot);
+      37 |     console.log(id, JSON.stringify(seen));
+    > 38 |     expect(seen, id).toContain(clip);
+         |                      ^
+      39 |   }
+      40 |   expect(errs.filter((e) => /fx_skills|atlas/i.test(e)), errs.join('\n')).toEqual([]);
+      41 | });
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/skill_vfx_wire.spec.ts:38:22
+
+    Error Context: ../h399pw-vfxwire/e2e-skill_vfx_wire-chiêu-đ-1c2f9--fx-skills-mới-atlas-tải-đủ-chromium/error-context.md
+
+  2 failed
+    [chromium] › tests/e2e/skill_vfx_lot2.spec.ts:20:1 › chiêu lô 2 phát clip mới ──────────────────
+    [chromium] › tests/e2e/skill_vfx_wire.spec.ts:19:1 › chiêu đã nối phát clip fx_skills mới, atlas tải đủ 
+  2 passed (37.1s)
+end 23:51:07 load=15.76 22.61 22.57

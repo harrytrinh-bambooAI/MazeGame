@@ -1,0 +1,13 @@
+start 22:48:20 load=16.71 17.67 17.79
+
+Running 1 test using 1 worker
+
+forest · map=tiles_forest#key#ffffff · HUD=["tiles_forest#key#ffffff","tiles_forest#key#ffffff"]
+crystal_mine · map=tiles_crystal_mine#key#ffffff · HUD=["tiles_crystal_mine#key#ffffff","tiles_crystal_mine#key#ffffff"]
+mist_swamp · map=tiles_mist_swamp#key#ffffff · HUD=["tiles_mist_swamp#key#ffffff","tiles_mist_swamp#key#ffffff"]
+gear_citadel · map=tiles_gear_citadel#key#ffffff · HUD=["tiles_gear_citadel#key#ffffff","tiles_gear_citadel#key#ffffff"]
+sun_moon_castle · map=tiles_sun_moon_castle#key#ffffff · HUD=["tiles_sun_moon_castle#key#ffffff","tiles_sun_moon_castle#key#ffffff"]
+  ✓  1 [chromium] › tests/e2e/hud_key_icon.spec.ts:10:1 › HUD: icon chìa trùng icon vật chìa trên map ở mọi vùng (15.1s)
+
+  1 passed (16.6s)
+end 22:48:37 load=16.20 17.48 17.72

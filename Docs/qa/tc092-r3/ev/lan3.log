@@ -1,0 +1,9 @@
+start 22:36:37 load=22.38 12.85 13.38
+
+Running 1 test using 1 worker
+
+resyncs [{"snaps":233,"bytes":62457,"maxBytes":2457,"fulls":9,"inputsIn":274,"staleDropped":0,"oversize":0},{"snaps":231,"bytes":0,"resyncs":1,"applyErrors":0,"sentInputs":136},{"snaps":232,"bytes":0,"resyncs":1,"applyErrors":0,"sentInputs":139}]
+  ✓  1 [chromium] › tests/e2e/lan_party.spec.ts:90:1 › LAN 3 người: bắt đầu, đi, đánh, ngã + đỡ dậy, Giúp, rớt/nối lại, ra cổng (3.5m)
+
+  1 passed (3.6m)
+end 22:40:11 load=40.81 25.73 18.66

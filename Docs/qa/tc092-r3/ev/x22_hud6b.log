@@ -1,0 +1,10 @@
+start 22:03:49 load=8.09 12.97 16.61
+
+Running 3 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/party_hud6.spec.ts:110:5 › HUD 6 @667x375 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) (32.3s)
+  ✓  2 [chromium] › tests/e2e/party_hud6.spec.ts:110:5 › HUD 6 @932x430 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) (36.7s)
+  ✓  3 [chromium] › tests/e2e/party_hud6.spec.ts:110:5 › HUD 6 @812x375 sa21 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) (35.6s)
+
+  3 passed (1.8m)
+end 22:05:36 load=14.98 13.81 16.51

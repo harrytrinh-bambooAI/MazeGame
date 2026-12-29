@@ -1,0 +1,25 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/h399
+
+stdout | probe399/buff.probe.test.ts > R3-10 > đếm rơi 3 màn × 3 hạt giống
+R3ROW MQ01-01 seed=a ticks=6415 exit=true kills=12 drops=1 taken=1 rate=0.083 kinds={"invincible":1}
+R3ROW MQ01-01 seed=b ticks=4681 exit=true kills=12 drops=2 taken=1 rate=0.167 kinds={"atkSpeed":1,"speed":1}
+R3ROW MQ01-01 seed=c ticks=5407 exit=true kills=8 drops=3 taken=2 rate=0.375 kinds={"speed":1,"regen":1,"damage":1}
+R3ROW MQ01-02 seed=a ticks=5195 exit=true kills=9 drops=1 taken=0 rate=0.111 kinds={"invincible":1}
+R3ROW MQ01-02 seed=b ticks=4723 exit=true kills=9 drops=1 taken=1 rate=0.111 kinds={"atkSpeed":1}
+R3ROW MQ01-02 seed=c ticks=6335 exit=true kills=9 drops=3 taken=2 rate=0.333 kinds={"speed":1,"regen":1,"damage":1}
+R3ROW MQ01-03 seed=a ticks=5253 exit=true kills=9 drops=1 taken=1 rate=0.111 kinds={"invincible":1}
+R3ROW MQ01-03 seed=b ticks=4851 exit=true kills=9 drops=1 taken=0 rate=0.111 kinds={"atkSpeed":1}
+R3ROW MQ01-03 seed=c ticks=6971 exit=true kills=9 drops=3 taken=3 rate=0.333 kinds={"speed":1,"regen":1,"damage":1}
+
+ ✓ probe399/buff.probe.test.ts > R3-10 > đếm rơi 3 màn × 3 hạt giống 6630ms
+stdout | probe399/buff.probe.test.ts > R3-10 > ván boss: pool không có invincible/cdReset; 400 lần hạ quái ở màn boss
+R3BOSS boss?=true drops=66 kinds=speed,regen,damage,shield,lantern,atkSpeed
+
+ ✓ probe399/buff.probe.test.ts > R3-10 > ván boss: pool không có invincible/cdReset; 400 lần hạ quái ở màn boss 4ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  22:17:34
+   Duration  7.91s (tests 85%, transform 11%, import 3%)
+

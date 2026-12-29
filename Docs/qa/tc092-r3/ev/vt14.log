@@ -1,0 +1,17 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/h399
+
+ ✓ src/sim/sunmoon.test.ts > Lâu Đài · đĩa Nhật/Nguyệt > 150 mê cung hợp lệ, mỗi cửa có đĩa (≥ 2) ở hai phía 966ms
+ ✓ src/sim/sunmoon.test.ts > Lâu Đài · đĩa Nhật/Nguyệt > đổi pha đóng cửa đúng loại, không đóng đè người chơi 20ms
+ ✓ src/sim/sunmoon.test.ts > Lâu Đài · đĩa Nhật/Nguyệt > bot hết được mê cung Lâu Đài (biết đổi pha khi bị chắn) 127486ms
+ ✓ src/sim/layers.test.ts > đường nhiều lớp Lâu Đài Nhật Nguyệt > nhiều mê cung Lâu Đài có cầu tầng trên; màn hợp lệ; cầu vắt qua tường, hai đầu là cầu thang trên sàn 130ms
+ ✓ src/sim/layers.test.ts > đường nhiều lớp Lâu Đài Nhật Nguyệt > lên cầu bằng cầu thang → tầng 1, đi qua tường, xuống ở cầu thang bên kia → tầng 0 8ms
+ ✓ src/sim/layers.test.ts > đường nhiều lớp Lâu Đài Nhật Nguyệt > tầng 1 không bước ra mép cầu; tầng 0 chui dưới cầu được 4ms
+ ✓ src/sim/layers.test.ts > đường nhiều lớp Lâu Đài Nhật Nguyệt > trên mặt cầu không bị đòn tầng dưới; lưu/nạp đặt lại tầng 0 3ms
+ ✓ src/sim/layers.test.ts > đường nhiều lớp Lâu Đài Nhật Nguyệt > bot đi hết mê cung Lâu Đài có cầu (mở rương, tới lối thoát) 88766ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  22:12:36
+   Duration  219.30s (tests 99%)
+

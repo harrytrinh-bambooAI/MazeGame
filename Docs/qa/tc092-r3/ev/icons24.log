@@ -1,0 +1,16 @@
+start 23:37:31 load=23.82 23.82 23.55
+
+Running 3 tests using 1 worker
+
+R3ATLAS 667x375 {"@1":{"n":24,"empty":[],"missing":[]},"@2x":{"n":24,"empty":[],"missing":[]}}
+R3VAULT 667x375 {"mage":{"icons":21,"ph":0,"urls":1,"broken":[],"imgBroken":0},"ranger":{"icons":15,"ph":0,"urls":1,"broken":[],"imgBroken":0},"guardian":{"icons":15,"ph":0,"urls":1,"broken":[],"imgBroken":0}} resp>=400: []
+  ✓  1 [chromium] › tests/e2e/zz_r3_icons.spec.ts:11:3 › R3-13 · 24 icon chiêu mới 667x375 (30.6s)
+R3ATLAS 932x430 {"@1":{"n":24,"empty":[],"missing":[]},"@2x":{"n":24,"empty":[],"missing":[]}}
+R3VAULT 932x430 {"mage":{"icons":21,"ph":0,"urls":1,"broken":[],"imgBroken":0},"ranger":{"icons":15,"ph":0,"urls":1,"broken":[],"imgBroken":0},"guardian":{"icons":15,"ph":0,"urls":1,"broken":[],"imgBroken":0}} resp>=400: []
+  ✓  2 [chromium] › tests/e2e/zz_r3_icons.spec.ts:11:3 › R3-13 · 24 icon chiêu mới 932x430 (31.7s)
+R3ATLAS 812x375 {"@1":{"n":24,"empty":[],"missing":[]},"@2x":{"n":24,"empty":[],"missing":[]}}
+R3VAULT 812x375 {"mage":{"icons":21,"ph":0,"urls":1,"broken":[],"imgBroken":0},"ranger":{"icons":15,"ph":0,"urls":1,"broken":[],"imgBroken":0},"guardian":{"icons":15,"ph":0,"urls":1,"broken":[],"imgBroken":0}} resp>=400: []
+  ✓  3 [chromium] › tests/e2e/zz_r3_icons.spec.ts:11:3 › R3-13 · 24 icon chiêu mới 812x375 (25.3s)
+
+  3 passed (1.5m)
+end 23:39:03 load=22.14 23.34 23.40

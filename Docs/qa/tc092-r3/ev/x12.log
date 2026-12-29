@@ -1,0 +1,52 @@
+start 22:46:13 load=9.07 18.25 18.03
+
+Running 2 tests using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/lan_party.spec.ts:405:1 › US-092-5 · AC-092-5-5: bé đổi Lối ở Làng rồi vào ván chung → host dựng cỗ máy ghế đó theo Lối mới (eng đúng kind), ghế kia giữ Lối cũ (7.2s)
+  ✓  2 [chromium] › tests/e2e/lan_party.spec.ts:420:1 › US-092-5 · AC-092-5-5: đổi Lối nhưng có một máy cũ vào ván → cỗ máy tắt cả ván (luật 0.9.1) (12.5s)
+
+
+  1) [chromium] › tests/e2e/lan_party.spec.ts:405:1 › US-092-5 · AC-092-5-5: bé đổi Lối ở Làng rồi vào ván chung → host dựng cỗ máy ghế đó theo Lối mới (eng đúng kind), ghế kia giữ Lối cũ 
+
+    Error: route.fetch: read ECONNRESET
+    Call log:
+      - → GET http://localhost:5291/src/content/data/talents.json?import
+        - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+        - origin: http://localhost:5291
+        - referer: http://localhost:5291/src/content/index.ts
+
+
+      34 | async function liveTalents(ctx: BrowserContext, live: boolean) {
+      35 |   await ctx.route(/\/content\/data\/talents\.json/, async (route) => {
+    > 36 |     const res = await route.fetch();
+         |                             ^
+      37 |     await route.fulfill({ response: res, body: (await res.text()).replace(/export const live = (true|false)/, `export const live = ${live}`) });
+      38 |   });
+      39 | }
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/lan_party.spec.ts:36:29
+
+    Error: page.waitForFunction: Test ended.
+
+       at e2e/helpers.ts:29
+
+      27 |
+      28 | export async function waitForMaze(page: Page) {
+    > 29 |   await page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 30_000 });
+         |              ^
+      30 | }
+      31 |
+      32 | export const state = (page: Page) =>
+        at waitForMaze (/Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/helpers.ts:29:14)
+        at twoInMaze (/Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/lan_party.spec.ts:350:33)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h399/tests/e2e/lan_party.spec.ts:407:20
+
+    Error Context: ../h399pw-x12/e2e-lan_party-US-092-5-·-A-fc8fa-úng-kind-ghế-kia-giữ-Lối-cũ-chromium/error-context.md
+
+    Error Context: ../h399pw-x12/e2e-lan_party-US-092-5-·-A-fc8fa-úng-kind-ghế-kia-giữ-Lối-cũ-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/e2e/lan_party.spec.ts:405:1 › US-092-5 · AC-092-5-5: bé đổi Lối ở Làng rồi vào ván chung → host dựng cỗ máy ghế đó theo Lối mới (eng đúng kind), ghế kia giữ Lối cũ 
+  1 passed (21.4s)
+end 22:46:35 load=11.75 18.24 18.03

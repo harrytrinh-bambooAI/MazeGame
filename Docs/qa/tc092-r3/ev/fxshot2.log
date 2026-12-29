@@ -1,0 +1,11 @@
+start 23:53:07 load=25.56 24.37 23.28
+
+Running 2 tests using 1 worker
+
+R3FX bua-lao-xa-dang2 ["fx_skills.kit_guardian_kim_20_hammer_v1.side"]
+  ✓  1 [chromium] › tests/e2e/zz_r3_fxshot.spec.ts:10:3 › R3 fx · bua-lao-xa-dang2 (10.0s)
+R3FX set-chuoi-gay2tay-dang2 ["fx_skills.kit_mage_set_20.side","fx_skills.kit_mage_set_20_scepter_v1_hit.side"]
+  ✓  2 [chromium] › tests/e2e/zz_r3_fxshot.spec.ts:10:3 › R3 fx · set-chuoi-gay2tay-dang2 (8.6s)
+
+  2 passed (21.5s)
+end 23:53:29 load=27.00 24.78 23.46

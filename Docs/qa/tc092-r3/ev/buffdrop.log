@@ -1,0 +1,10 @@
+start 23:01:45 load=9.94 15.77 17.39
+
+Running 3 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/buffDrop.spec.ts:17:3 › vật bổ trợ 667×375: nhặt 4 → HUD 3 icon ≥ 44 px có aria-label, hết giờ → tắt (2.9s)
+  ✓  2 [chromium] › tests/e2e/buffDrop.spec.ts:17:3 › vật bổ trợ 932×430: nhặt 4 → HUD 3 icon ≥ 44 px có aria-label, hết giờ → tắt (2.6s)
+  ✓  3 [chromium] › tests/e2e/buffDrop.spec.ts:17:3 › vật bổ trợ 812×375 sa 0,50,21,50: nhặt 4 → HUD 3 icon ≥ 44 px có aria-label, hết giờ → tắt (2.7s)
+
+  3 passed (9.7s)
+end 23:01:55 load=9.40 15.46 17.26

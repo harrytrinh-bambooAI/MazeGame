@@ -1,0 +1,8 @@
+start 22:33:15 load=3.69 8.20 12.50
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/party_lobby6.spec.ts:138:5 › 932x430 › L2: ván 2 bé, 4 bé vào sau chờ ⏳ → mời 1 bé ✔ vào ván (3), 3 bé còn lại vẫn ⏳, hết nút mời (tổ đầy) (2.2m)
+
+  1 passed (2.2m)
+end 22:35:27 load=14.85 10.21 12.61
