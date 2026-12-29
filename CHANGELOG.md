@@ -6,6 +6,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Bộ test case cho đợt 0.9.1 (Lối Chơi Bùng Nổ: cây Trấn Phái 3 nghề, cỗ máy Sét Nhảy / Khiên Dày Lên / Dấu Chồng, tẩy điểm ở Làng, chơi chung): 129 ca, mới viết, chưa chạy, game không đổi (Anna, B-K-251229-310).
 
 ## [0.9.1] · 2026-12-29
+- Kiểm thử 0.9.1 vòng 3 (chỉ thêm báo cáo và bằng chứng trong Docs/qa, game không đổi): 129 ca, 0 ca hỏng ở nhóm ưu tiên cao nhất, tab Lối không còn cuộn dọc ở mọi vùng an toàn 0/20/21/34 px; còn 1 lỗi nhỏ: vòng khiên Khiên Bùng vẫn màu vàng (Helen, B-K-251229-336).
 - Tab Trấn Phái (Lối + hộp Tẩy) không còn cuộn dọc khi vùng an toàn dưới ≥ 21 px (iPhone ngang, tai thỏ); ô tầng 4 còn khoá chỉ hiện 🔒, không ghi "Cấp 35"; vòng khiên của chiêu Khiên Bùng lấy màu hệ (cyan) thay vì vàng cố định [B-K-251229-334]
 - Kiểm thử lượt 2 của bản 0.9.1 (129 ca): còn 2 ca chưa đạt vì tab Trấn Phái vẫn cuộn dọc 7 px ở điện thoại ngang có vạch Home (21 px), tầng 4 khoá đúng nhưng ghi nhầm "Cấp 35"; báo cáo Docs/qa/TC-091-RUN-R2.md [B-K-251229-333]
 - Tab Trấn Phái: khi tầng 4 còn khoá, hết hiện dòng "⭐4 → mở sớm ở cấp 35" ở ô tầng 4 [B-K-251229-331]

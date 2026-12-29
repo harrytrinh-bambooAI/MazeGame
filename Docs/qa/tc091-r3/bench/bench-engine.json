@@ -1,0 +1,1016 @@
+{
+ "seeds": [
+  "b1",
+  "b2",
+  "b3",
+  "b4",
+  "b5"
+ ],
+ "ticks": 3600,
+ "foes": 5,
+ "rows": [
+  {
+   "lane": "khien_day_len",
+   "cls": "guardian",
+   "level": 1,
+   "tier": 0,
+   "stars": 0,
+   "dpsOff": 34.25666666666667,
+   "dpsOn": 34.25666666666667,
+   "index": 100,
+   "idxMin": 100,
+   "idxMax": 100,
+   "engShare": 0,
+   "engHits": 0,
+   "blocks": 8.2,
+   "kills": 63.8,
+   "hitsPerKill": 2.009430712656519
+  },
+  {
+   "lane": "khien_day_len",
+   "cls": "guardian",
+   "level": 10,
+   "tier": 1,
+   "stars": 0,
+   "dpsOff": 102.36333333333333,
+   "dpsOn": 109.34666666666666,
+   "index": 106.82210426910679,
+   "idxMin": 91.20057512580877,
+   "idxMax": 119.0802176584167,
+   "engShare": 0.0275764306146642,
+   "engHits": 3.8,
+   "blocks": 7,
+   "kills": 47.4,
+   "hitsPerKill": 3.079423615405057
+  },
+  {
+   "lane": "khien_day_len",
+   "cls": "guardian",
+   "level": 20,
+   "tier": 2,
+   "stars": 0,
+   "dpsOff": 168.61333333333332,
+   "dpsOn": 184.17,
+   "index": 109.22623754546892,
+   "idxMin": 98.57679210687155,
+   "idxMax": 133.93243828497182,
+   "engShare": 0.046232096171486034,
+   "engHits": 4.2,
+   "blocks": 6,
+   "kills": 45.2,
+   "hitsPerKill": 3.062840594572541
+  },
+  {
+   "lane": "khien_day_len",
+   "cls": "guardian",
+   "level": 30,
+   "tier": 3,
+   "stars": 0,
+   "dpsOff": 325.7266666666667,
+   "dpsOn": 414,
+   "index": 127.10043185492947,
+   "idxMin": 105.69410027943269,
+   "idxMax": 160.10310227377335,
+   "engShare": 0.19698588414416238,
+   "engHits": 13,
+   "blocks": 7.2,
+   "kills": 56.4,
+   "hitsPerKill": 3.0158204240094393
+  },
+  {
+   "lane": "khien_day_len",
+   "cls": "guardian",
+   "level": 35,
+   "tier": 4,
+   "stars": 4,
+   "dpsOff": 359.88,
+   "dpsOn": 440.97333333333336,
+   "index": 122.53343707161648,
+   "idxMin": 104.20693342106344,
+   "idxMax": 138.47438752783964,
+   "engShare": 0.19880598089298712,
+   "engHits": 11.4,
+   "blocks": 6.4,
+   "kills": 51,
+   "hitsPerKill": 3.058180403839788
+  },
+  {
+   "lane": "khien_day_len",
+   "cls": "guardian",
+   "level": 35,
+   "tier": 3,
+   "stars": 0,
+   "dpsOff": 359.88,
+   "dpsOn": 441.6333333333333,
+   "index": 122.71683153643806,
+   "idxMin": 104.20693342106344,
+   "idxMax": 139.50443077270418,
+   "engShare": 0.18670289162360204,
+   "engHits": 10.8,
+   "blocks": 6,
+   "kills": 52,
+   "hitsPerKill": 3.058180403839788
+  },
+  {
+   "lane": "khien_day_len",
+   "cls": "guardian",
+   "level": 40,
+   "tier": 4,
+   "stars": 0,
+   "dpsOff": 407.90999999999997,
+   "dpsOn": 455.16,
+   "index": 111.58343752298303,
+   "idxMin": 106.10508140108534,
+   "idxMax": 118.58870313260834,
+   "engShare": 0.16899414633791718,
+   "engHits": 8.6,
+   "blocks": 5,
+   "kills": 51.2,
+   "hitsPerKill": 3.078146258503401
+  },
+  {
+   "lane": "set_nhay",
+   "cls": "mage",
+   "level": 1,
+   "tier": 0,
+   "stars": 0,
+   "dpsOff": 28.126666666666665,
+   "dpsOn": 27.46666666666666,
+   "index": 97.6534723868215,
+   "idxMin": 94.06231628453851,
+   "idxMax": 100.7113218731476,
+   "engShare": 0.03581775475775577,
+   "engHits": 59,
+   "blocks": 0,
+   "kills": 43.2,
+   "hitsPerKill": 2.039327782917052
+  },
+  {
+   "lane": "set_nhay",
+   "cls": "mage",
+   "level": 10,
+   "tier": 1,
+   "stars": 0,
+   "dpsOff": 79.79666666666665,
+   "dpsOn": 79.05666666666667,
+   "index": 99.07264296754252,
+   "idxMin": 94.43165166422443,
+   "idxMax": 102.1351575456053,
+   "engShare": 0.011161246843593266,
+   "engHits": 53.2,
+   "blocks": 0,
+   "kills": 32.8,
+   "hitsPerKill": 2.8290663992869876
+  },
+  {
+   "lane": "set_nhay",
+   "cls": "mage",
+   "level": 20,
+   "tier": 2,
+   "stars": 0,
+   "dpsOff": 137.85333333333332,
+   "dpsOn": 134.3,
+   "index": 97.42238127478481,
+   "idxMin": 85.50232189375919,
+   "idxMax": 108.07553733383028,
+   "engShare": 0.05353134460606944,
+   "engHits": 70.8,
+   "blocks": 0,
+   "kills": 30.4,
+   "hitsPerKill": 3.1701888341543514
+  },
+  {
+   "lane": "set_nhay",
+   "cls": "mage",
+   "level": 30,
+   "tier": 3,
+   "stars": 0,
+   "dpsOff": 194.5366666666667,
+   "dpsOn": 1454.53,
+   "index": 747.6893816075803,
+   "idxMin": 659.8698288159771,
+   "idxMax": 808.5184217402665,
+   "engShare": 0.8620386930410445,
+   "engHits": 302,
+   "blocks": 0,
+   "kills": 218.4,
+   "hitsPerKill": 3.111330049261084
+  },
+  {
+   "lane": "set_nhay",
+   "cls": "mage",
+   "level": 35,
+   "tier": 4,
+   "stars": 4,
+   "dpsOff": 224.75333333333333,
+   "dpsOn": 1896.5366666666669,
+   "index": 843.8302731883845,
+   "idxMin": 808.6058145436091,
+   "idxMax": 917.8269157453296,
+   "engShare": 0.8830795280060902,
+   "engHits": 347.2,
+   "blocks": 0,
+   "kills": 244,
+   "hitsPerKill": 3.17816091954023
+  },
+  {
+   "lane": "set_nhay",
+   "cls": "mage",
+   "level": 35,
+   "tier": 3,
+   "stars": 0,
+   "dpsOff": 224.75333333333333,
+   "dpsOn": 1669.4166666666667,
+   "index": 742.7772669296711,
+   "idxMin": 704.0691989469725,
+   "idxMax": 807.9202154764506,
+   "engShare": 0.8649294284938904,
+   "engHits": 311.2,
+   "blocks": 0,
+   "kills": 216.4,
+   "hitsPerKill": 3.17816091954023
+  },
+  {
+   "lane": "set_nhay",
+   "cls": "mage",
+   "level": 40,
+   "tier": 4,
+   "stars": 0,
+   "dpsOff": 247.13333333333335,
+   "dpsOn": 1783.3200000000002,
+   "index": 721.6023738872404,
+   "idxMin": 676.8519767912562,
+   "idxMax": 776.9402530617768,
+   "engShare": 0.8583607732561163,
+   "engHits": 313.2,
+   "blocks": 0,
+   "kills": 207.2,
+   "hitsPerKill": 3.096774193548387
+  },
+  {
+   "lane": "dau_chong",
+   "cls": "ranger",
+   "level": 1,
+   "tier": 0,
+   "stars": 0,
+   "dpsOff": 38.85,
+   "dpsOn": 38.85,
+   "index": 100,
+   "idxMin": 100,
+   "idxMax": 100,
+   "engShare": 0,
+   "engHits": 0,
+   "blocks": 0,
+   "kills": 46.2,
+   "hitsPerKill": 2.0133096716947647
+  },
+  {
+   "lane": "dau_chong",
+   "cls": "ranger",
+   "level": 10,
+   "tier": 1,
+   "stars": 0,
+   "dpsOff": 113.27333333333334,
+   "dpsOn": 108,
+   "index": 95.34459419692777,
+   "idxMin": 92.24610822831727,
+   "idxMax": 102.95633717404486,
+   "engShare": 0.05855335706391264,
+   "engHits": 109.6,
+   "blocks": 0,
+   "kills": 42.8,
+   "hitsPerKill": 2.033099290780142
+  },
+  {
+   "lane": "dau_chong",
+   "cls": "ranger",
+   "level": 20,
+   "tier": 2,
+   "stars": 0,
+   "dpsOff": 171.33666666666664,
+   "dpsOn": 185.48666666666668,
+   "index": 108.25859419077453,
+   "idxMin": 99.64012990432721,
+   "idxMax": 118.99294216791321,
+   "engShare": 0.06363703501790965,
+   "engHits": 121,
+   "blocks": 0,
+   "kills": 43.4,
+   "hitsPerKill": 2.037335999928112
+  },
+  {
+   "lane": "dau_chong",
+   "cls": "ranger",
+   "level": 30,
+   "tier": 3,
+   "stars": 0,
+   "dpsOff": 231.27333333333337,
+   "dpsOn": 432.81000000000006,
+   "index": 187.1421982646796,
+   "idxMin": 165.8417187924939,
+   "idxMax": 203.6300527876202,
+   "engShare": 0.46623596078700935,
+   "engHits": 150.4,
+   "blocks": 0,
+   "kills": 73.2,
+   "hitsPerKill": 2.033523035230352
+  },
+  {
+   "lane": "dau_chong",
+   "cls": "ranger",
+   "level": 35,
+   "tier": 4,
+   "stars": 4,
+   "dpsOff": 273.78000000000003,
+   "dpsOn": 545.3000000000001,
+   "index": 199.17451968734022,
+   "idxMin": 183.04764228634176,
+   "idxMax": 218.27067669172934,
+   "engShare": 0.5256115213531857,
+   "engHits": 193.2,
+   "blocks": 0,
+   "kills": 84.2,
+   "hitsPerKill": 2.054255319148936
+  },
+  {
+   "lane": "dau_chong",
+   "cls": "ranger",
+   "level": 35,
+   "tier": 3,
+   "stars": 0,
+   "dpsOff": 273.78000000000003,
+   "dpsOn": 520.5233333333334,
+   "index": 190.12467431270852,
+   "idxMin": 174.59092491586398,
+   "idxMax": 202.6471297636276,
+   "engShare": 0.4770535978634304,
+   "engHits": 166,
+   "blocks": 0,
+   "kills": 79,
+   "hitsPerKill": 2.054255319148936
+  },
+  {
+   "lane": "dau_chong",
+   "cls": "ranger",
+   "level": 40,
+   "tier": 4,
+   "stars": 0,
+   "dpsOff": 284.9,
+   "dpsOn": 527.1833333333334,
+   "index": 185.0415350415351,
+   "idxMin": 172.73932497376126,
+   "idxMax": 200.2863230789719,
+   "engShare": 0.46915492742555065,
+   "engHits": 156.2,
+   "blocks": 0,
+   "kills": 68.8,
+   "hitsPerKill": 2.4232365250192074
+  }
+ ],
+ "tiers": [
+  {
+   "lane": "khien_day_len",
+   "level": 1,
+   "tier": 0,
+   "index": 100,
+   "engShare": 0,
+   "engHits": 0
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 1,
+   "tier": 1,
+   "index": 125.04621971392429,
+   "engShare": 0.05370146861488821,
+   "engHits": 9.2
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 1,
+   "tier": 2,
+   "index": 127.47883623625569,
+   "engShare": 0.07167377265014242,
+   "engHits": 9.4
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 1,
+   "tier": 3,
+   "index": 155.6290746326749,
+   "engShare": 0.22321537268113695,
+   "engHits": 21
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 10,
+   "tier": 0,
+   "index": 100,
+   "engShare": 0,
+   "engHits": 0
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 10,
+   "tier": 1,
+   "index": 106.82210426910679,
+   "engShare": 0.0275764306146642,
+   "engHits": 3.8
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 10,
+   "tier": 2,
+   "index": 117.73095835097205,
+   "engShare": 0.042998506441009623,
+   "engHits": 4.8
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 10,
+   "tier": 3,
+   "index": 121.63209482562117,
+   "engShare": 0.15067210237266224,
+   "engHits": 10.6
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 20,
+   "tier": 0,
+   "index": 100,
+   "engShare": 0,
+   "engHits": 0
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 20,
+   "tier": 1,
+   "index": 101.20393800411198,
+   "engShare": 0.0213652348116324,
+   "engHits": 2.4
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 20,
+   "tier": 2,
+   "index": 109.22623754546892,
+   "engShare": 0.046232096171486034,
+   "engHits": 4.2
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 20,
+   "tier": 3,
+   "index": 123.80396963466711,
+   "engShare": 0.12066265646565326,
+   "engHits": 7.4
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 30,
+   "tier": 0,
+   "index": 100,
+   "engShare": 0,
+   "engHits": 0
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 30,
+   "tier": 1,
+   "index": 106.06848277697046,
+   "engShare": 0.03951889791112274,
+   "engHits": 4.4
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 30,
+   "tier": 2,
+   "index": 110.26934648682942,
+   "engShare": 0.047320843130190963,
+   "engHits": 4.2
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 30,
+   "tier": 3,
+   "index": 127.10043185492947,
+   "engShare": 0.19698588414416238,
+   "engHits": 13
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 35,
+   "tier": 0,
+   "index": 100,
+   "engShare": 0,
+   "engHits": 0
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 35,
+   "tier": 1,
+   "index": 102.4823089177874,
+   "engShare": 0.04536047046983187,
+   "engHits": 4.6
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 35,
+   "tier": 2,
+   "index": 108.86128709569856,
+   "engShare": 0.06483113429627459,
+   "engHits": 5.4
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 35,
+   "tier": 3,
+   "index": 122.71683153643806,
+   "engShare": 0.18670289162360204,
+   "engHits": 10.8
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 40,
+   "tier": 0,
+   "index": 100,
+   "engShare": 0,
+   "engHits": 0
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 40,
+   "tier": 1,
+   "index": 115.52384921510463,
+   "engShare": 0.05178076583362452,
+   "engHits": 6
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 40,
+   "tier": 2,
+   "index": 126.20267542676898,
+   "engShare": 0.11574556138514844,
+   "engHits": 11
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 40,
+   "tier": 3,
+   "index": 111.58343752298303,
+   "engShare": 0.16899414633791718,
+   "engHits": 8.6
+  },
+  {
+   "lane": "set_nhay",
+   "level": 1,
+   "tier": 0,
+   "index": 97.6534723868215,
+   "engShare": 0.03581775475775577,
+   "engHits": 59
+  },
+  {
+   "lane": "set_nhay",
+   "level": 1,
+   "tier": 1,
+   "index": 98.03270917278977,
+   "engShare": 0.040243391936393653,
+   "engHits": 66.6
+  },
+  {
+   "lane": "set_nhay",
+   "level": 1,
+   "tier": 2,
+   "index": 100.6162597771984,
+   "engShare": 0.11017504744726161,
+   "engHits": 119.8
+  },
+  {
+   "lane": "set_nhay",
+   "level": 1,
+   "tier": 3,
+   "index": 764.9087461483765,
+   "engShare": 0.8702340307578552,
+   "engHits": 321.8
+  },
+  {
+   "lane": "set_nhay",
+   "level": 10,
+   "tier": 0,
+   "index": 98.70921926563352,
+   "engShare": 0.010711631505297216,
+   "engHits": 50.6
+  },
+  {
+   "lane": "set_nhay",
+   "level": 10,
+   "tier": 1,
+   "index": 99.07264296754252,
+   "engShare": 0.011161246843593266,
+   "engHits": 53.2
+  },
+  {
+   "lane": "set_nhay",
+   "level": 10,
+   "tier": 2,
+   "index": 107.66113872759932,
+   "engShare": 0.0694667470466779,
+   "engHits": 95
+  },
+  {
+   "lane": "set_nhay",
+   "level": 10,
+   "tier": 3,
+   "index": 764.6727098040855,
+   "engShare": 0.8634693457309431,
+   "engHits": 314
+  },
+  {
+   "lane": "set_nhay",
+   "level": 20,
+   "tier": 0,
+   "index": 90.16829480607409,
+   "engShare": 0.010002993392553786,
+   "engHits": 37.2
+  },
+  {
+   "lane": "set_nhay",
+   "level": 20,
+   "tier": 1,
+   "index": 89.23251765161041,
+   "engShare": 0.010923183832840123,
+   "engHits": 40.2
+  },
+  {
+   "lane": "set_nhay",
+   "level": 20,
+   "tier": 2,
+   "index": 97.42238127478481,
+   "engShare": 0.05353134460606944,
+   "engHits": 70.8
+  },
+  {
+   "lane": "set_nhay",
+   "level": 20,
+   "tier": 3,
+   "index": 685.3612535061418,
+   "engShare": 0.8567182607191104,
+   "engHits": 290.2
+  },
+  {
+   "lane": "set_nhay",
+   "level": 30,
+   "tier": 0,
+   "index": 105.6287589314782,
+   "engShare": 0.011434245527812675,
+   "engHits": 52.2
+  },
+  {
+   "lane": "set_nhay",
+   "level": 30,
+   "tier": 1,
+   "index": 106.74080293346584,
+   "engShare": 0.012337399026928809,
+   "engHits": 56.4
+  },
+  {
+   "lane": "set_nhay",
+   "level": 30,
+   "tier": 2,
+   "index": 105.19525025273725,
+   "engShare": 0.05988661464254108,
+   "engHits": 84.4
+  },
+  {
+   "lane": "set_nhay",
+   "level": 30,
+   "tier": 3,
+   "index": 747.6893816075803,
+   "engShare": 0.8620386930410445,
+   "engHits": 302
+  },
+  {
+   "lane": "set_nhay",
+   "level": 35,
+   "tier": 0,
+   "index": 95.91107287989797,
+   "engShare": 0.009335704936930117,
+   "engHits": 40.2
+  },
+  {
+   "lane": "set_nhay",
+   "level": 35,
+   "tier": 1,
+   "index": 93.38237475157952,
+   "engShare": 0.0104748060211948,
+   "engHits": 43.6
+  },
+  {
+   "lane": "set_nhay",
+   "level": 35,
+   "tier": 2,
+   "index": 101.06042179574646,
+   "engShare": 0.06643491407640173,
+   "engHits": 94.6
+  },
+  {
+   "lane": "set_nhay",
+   "level": 35,
+   "tier": 3,
+   "index": 742.7772669296711,
+   "engShare": 0.8649294284938904,
+   "engHits": 311.2
+  },
+  {
+   "lane": "set_nhay",
+   "level": 40,
+   "tier": 0,
+   "index": 91.08578365254925,
+   "engShare": 0.010995385660200164,
+   "engHits": 49.4
+  },
+  {
+   "lane": "set_nhay",
+   "level": 40,
+   "tier": 1,
+   "index": 84.59940652818992,
+   "engShare": 0.012018503181175751,
+   "engHits": 50.2
+  },
+  {
+   "lane": "set_nhay",
+   "level": 40,
+   "tier": 2,
+   "index": 92.26058807661181,
+   "engShare": 0.06566798891081066,
+   "engHits": 82.8
+  },
+  {
+   "lane": "set_nhay",
+   "level": 40,
+   "tier": 3,
+   "index": 721.6023738872404,
+   "engShare": 0.8583607732561163,
+   "engHits": 313.2
+  },
+  {
+   "lane": "dau_chong",
+   "level": 1,
+   "tier": 0,
+   "index": 100,
+   "engShare": 0,
+   "engHits": 0
+  },
+  {
+   "lane": "dau_chong",
+   "level": 1,
+   "tier": 1,
+   "index": 98.51565851565852,
+   "engShare": 0.050305609585712785,
+   "engHits": 115.4
+  },
+  {
+   "lane": "dau_chong",
+   "level": 1,
+   "tier": 2,
+   "index": 99.21063921063921,
+   "engShare": 0.05818883730118355,
+   "engHits": 134.4
+  },
+  {
+   "lane": "dau_chong",
+   "level": 1,
+   "tier": 3,
+   "index": 166.4435864435864,
+   "engShare": 0.43159385321502003,
+   "engHits": 131.6
+  },
+  {
+   "lane": "dau_chong",
+   "level": 10,
+   "tier": 0,
+   "index": 100,
+   "engShare": 0,
+   "engHits": 0
+  },
+  {
+   "lane": "dau_chong",
+   "level": 10,
+   "tier": 1,
+   "index": 95.34459419692777,
+   "engShare": 0.05855335706391264,
+   "engHits": 109.6
+  },
+  {
+   "lane": "dau_chong",
+   "level": 10,
+   "tier": 2,
+   "index": 99.35848390324288,
+   "engShare": 0.05775863769403011,
+   "engHits": 111.6
+  },
+  {
+   "lane": "dau_chong",
+   "level": 10,
+   "tier": 3,
+   "index": 174.26578776999588,
+   "engShare": 0.4747812396254335,
+   "engHits": 161.8
+  },
+  {
+   "lane": "dau_chong",
+   "level": 20,
+   "tier": 0,
+   "index": 100,
+   "engShare": 0,
+   "engHits": 0
+  },
+  {
+   "lane": "dau_chong",
+   "level": 20,
+   "tier": 1,
+   "index": 97.50977607439545,
+   "engShare": 0.05262102589330893,
+   "engHits": 90
+  },
+  {
+   "lane": "dau_chong",
+   "level": 20,
+   "tier": 2,
+   "index": 108.25859419077453,
+   "engShare": 0.06363703501790965,
+   "engHits": 121
+  },
+  {
+   "lane": "dau_chong",
+   "level": 20,
+   "tier": 3,
+   "index": 200.77041302698393,
+   "engShare": 0.4993333102535905,
+   "engHits": 173
+  },
+  {
+   "lane": "dau_chong",
+   "level": 30,
+   "tier": 0,
+   "index": 100,
+   "engShare": 0,
+   "engHits": 0
+  },
+  {
+   "lane": "dau_chong",
+   "level": 30,
+   "tier": 1,
+   "index": 114.04687094635494,
+   "engShare": 0.05094759693612962,
+   "engHits": 100.2
+  },
+  {
+   "lane": "dau_chong",
+   "level": 30,
+   "tier": 2,
+   "index": 114.66374564007953,
+   "engShare": 0.06491624840599504,
+   "engHits": 128.6
+  },
+  {
+   "lane": "dau_chong",
+   "level": 30,
+   "tier": 3,
+   "index": 187.1421982646796,
+   "engShare": 0.46623596078700935,
+   "engHits": 150.4
+  },
+  {
+   "lane": "dau_chong",
+   "level": 35,
+   "tier": 0,
+   "index": 100.87418121606153,
+   "engShare": 0.0018282225032101018,
+   "engHits": 3.8
+  },
+  {
+   "lane": "dau_chong",
+   "level": 35,
+   "tier": 1,
+   "index": 96.69929627194581,
+   "engShare": 0.05752860688949625,
+   "engHits": 102.6
+  },
+  {
+   "lane": "dau_chong",
+   "level": 35,
+   "tier": 2,
+   "index": 96.88557722745757,
+   "engShare": 0.06223487407997661,
+   "engHits": 110.6
+  },
+  {
+   "lane": "dau_chong",
+   "level": 35,
+   "tier": 3,
+   "index": 190.12467431270852,
+   "engShare": 0.4770535978634304,
+   "engHits": 166
+  },
+  {
+   "lane": "dau_chong",
+   "level": 40,
+   "tier": 0,
+   "index": 107.85655785655786,
+   "engShare": 0.01399529881941462,
+   "engHits": 28.2
+  },
+  {
+   "lane": "dau_chong",
+   "level": 40,
+   "tier": 1,
+   "index": 106.4876564876565,
+   "engShare": 0.056771462561084826,
+   "engHits": 108.8
+  },
+  {
+   "lane": "dau_chong",
+   "level": 40,
+   "tier": 2,
+   "index": 107.47981747981747,
+   "engShare": 0.06609240026879606,
+   "engHits": 127.4
+  },
+  {
+   "lane": "dau_chong",
+   "level": 40,
+   "tier": 3,
+   "index": 185.0415350415351,
+   "engShare": 0.46915492742555065,
+   "engHits": 156.2
+  }
+ ],
+ "single": [
+  {
+   "lane": "khien_day_len",
+   "level": 40,
+   "tier": 4,
+   "stars": 0,
+   "directPerHit": 162.99999999999997,
+   "dps": 214.28333333333336,
+   "engShare": 0.6323544527763237,
+   "engHits": 15,
+   "blocks": 30
+  },
+  {
+   "lane": "khien_day_len",
+   "level": 40,
+   "tier": 4,
+   "stars": 5,
+   "directPerHit": 162.99999999999997,
+   "dps": 214.28333333333336,
+   "engShare": 0.6323544527763237,
+   "engHits": 15,
+   "blocks": 30
+  },
+  {
+   "lane": "set_nhay",
+   "level": 40,
+   "tier": 4,
+   "stars": 0,
+   "directPerHit": 153.9,
+   "dps": 76.95,
+   "engShare": 0,
+   "engHits": 0,
+   "blocks": 0
+  },
+  {
+   "lane": "set_nhay",
+   "level": 40,
+   "tier": 4,
+   "stars": 5,
+   "directPerHit": 153.9,
+   "dps": 76.95,
+   "engShare": 0,
+   "engHits": 0,
+   "blocks": 0
+  },
+  {
+   "lane": "dau_chong",
+   "level": 40,
+   "tier": 4,
+   "stars": 0,
+   "directPerHit": 190.62,
+   "dps": 143.09333333333333,
+   "engShare": 0.3339310963772239,
+   "engHits": 30,
+   "blocks": 0
+  },
+  {
+   "lane": "dau_chong",
+   "level": 40,
+   "tier": 4,
+   "stars": 5,
+   "directPerHit": 190.62,
+   "dps": 143.09333333333333,
+   "engShare": 0.3339310963772239,
+   "engHits": 30,
+   "blocks": 0
+  }
+ ]
+}
