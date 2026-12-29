@@ -58,4 +58,50 @@ describe('E1-5 · reward.claim (vàng, trần sách / màn, khoá shop, enemies.
     console.log(`AC-5: tối đa ${worst} trang / màn, tổng ${total} (4 quái × 1000 màn, xác suất 1)`);
     expect(worst).toBe(2);
   }, 120_000);
+
+  it('AC-E1-5-13 EXP boss ×1,5 (cờ bật) / giống 0.9.2 (cờ tắt); AC-E1-5-15 mảnh +1, huy hiệu không đổi', async () => {
+    const bosses = base.regions.filter((r) => r.levelRange && r.bossId);
+    const diffs = ['medium', 'hard', 'very_hard'];
+    const one = async (content: Content, key: string, r: (typeof bosses)[number], lv: number, difficulty: string) => {
+      const { svc, id } = await setup(content);
+      const res = await svc.dispatch<{ exp: number; stacks: { key: string; qty: number }[] }>({ type: 'reward.claim', charId: id, requestId: newRequestId(), source: { kind: 'boss', key, bossId: r.bossId, regionId: r.id, level: lv, difficulty } });
+      if (!res.ok) throw new Error(res.error.message);
+      return res.value;
+    };
+    const mult = base.loot.live!.bossExpMultiplier;
+    expect(mult).toBe(1.5);
+    let n = 0;
+    for (const r of bosses.slice(0, 3)) for (const d of diffs) for (const lv of [r.levelRange![0], r.levelRange![1]]) {
+      const a = await one(off, `boss:${r.id}:${d}:${lv}`, r, lv, d), b = await one(on, `boss:${r.id}:${d}:${lv}`, r, lv, d);
+      console.log(`AC-13 ${r.id} ${d} L${lv}: EXP cũ ${a.exp} · mới ${b.exp}`);
+      expect(b.exp).toBe(Math.round(a.exp * mult));
+      n++;
+    }
+    expect(n).toBeGreaterThan(6);
+    // AC-15: 1 000 lần, cờ tắt / bật cùng khoá rng nên mảnh chênh đúng +1, huy hiệu giữ nguyên.
+    const r0 = bosses[0]!;
+    const mats = base.materialsByRegion.get(r0.id)!;
+    const qty = (s: { key: string; qty: number }[], k: string) => s.find((x) => x.key === k)?.qty ?? 0;
+    const sOff = await setup(off), sOn = await setup(on);
+    const bt = base.loot.boss, extra = bt.shardsPerRegion * Math.max(0, r0.index - 1);
+    const [lo, hi] = [bt.shards[0] + extra, bt.shards[1] + extra];
+    let inOff = 0, inOn = 0, badgeOk = 0, sumOff = 0, sumOn = 0;
+    for (let i = 0; i < 1000; i++) {
+      const src = { kind: 'boss', key: `boss:${r0.id}:${i}`, bossId: r0.bossId, regionId: r0.id, level: r0.levelRange![0], difficulty: 'medium' };
+      const x = await sOff.svc.dispatch<{ stacks: { key: string; qty: number }[] }>({ type: 'reward.claim', charId: sOff.id, requestId: newRequestId(), source: src });
+      const y = await sOn.svc.dispatch<{ stacks: { key: string; qty: number }[] }>({ type: 'reward.claim', charId: sOn.id, requestId: newRequestId(), source: src });
+      if (!x.ok || !y.ok) throw new Error('claim lỗi');
+      const sk = `mat:${mats.shard.id}`, bk = `mat:${mats.badge.id}`;
+      const so = qty(x.value.stacks, sk), sn = qty(y.value.stacks, sk);
+      sumOff += so; sumOn += sn;
+      if (so >= lo && so <= hi) inOff++;
+      if (sn >= lo + 1 && sn <= hi + 1) inOn++;
+      if (qty(x.value.stacks, bk) === bt.badges && qty(y.value.stacks, bk) === bt.badges) badgeOk++;
+    }
+    console.log(`AC-15 ${r0.id}: mảnh cũ TB ${sumOff / 1000} ∈[${lo},${hi}] · mới TB ${sumOn / 1000} ∈[${lo + 1},${hi + 1}] · huy hiệu ${badgeOk}/1000`);
+    expect(inOff).toBe(1000);
+    expect(inOn).toBe(1000);
+    expect(badgeOk).toBe(1000);
+    expect(Math.abs(sumOn - sumOff - 1000)).toBeLessThan(150); // chênh TB ≈ +1 (hạt rng khác nhau giữa hai dịch vụ)
+  }, 180_000);
 });

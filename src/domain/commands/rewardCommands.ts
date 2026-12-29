@@ -233,6 +233,7 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     const b = content.loot.boss;
     const bd = content.quests.difficulties.find((d) => d.id === (src.difficulty ?? 'medium'));
     exp = Math.round((b.exp.base + b.exp.perLevel * (level - 1)) * (bd?.rewardMul ?? 1));
+    if (liveLoot) exp = Math.round(exp * liveLoot.bossExpMultiplier); // AC-E1-5-13: nhân trên EXP bản 0.9.2
     gold = Math.round((b.gold.base + b.gold.perLevel * (level - 1)) * (bd?.goldMul ?? 1) * (liveLoot?.goldMultiplier ?? 1));
     lootKind = 'boss';
     // Nguyên liệu bảo đảm: ≥ 2 mảnh + huy hiệu; lõi hiếm 20% độc lập với lượt rơi trang bị (Input 16.5).
@@ -241,7 +242,7 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
       const matRng = ctx.rng.fork('boss-mats');
       // Vùng sau rơi nhiều mảnh hơn (công thức vùng sau cần nhiều mảnh hơn — Docs/balance/BALANCE.md).
       const extra = b.shardsPerRegion * Math.max(0, region.index - 1);
-      stacks[matKey(mats.shard.id)] = matRng.int(b.shards[0], b.shards[1]) + extra;
+      stacks[matKey(mats.shard.id)] = matRng.int(b.shards[0], b.shards[1]) + extra + (liveLoot?.bossShardBonus ?? 0);
       stacks[matKey(mats.badge.id)] = b.badges;
       if (matRng.chance(b.coreChance)) stacks[matKey(mats.core.id)] = 1;
     }

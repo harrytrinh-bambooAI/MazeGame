@@ -62,6 +62,9 @@ describe('E1-5 · loot.json + zod', () => {
     expect(bad((r) => delete r.live.page)).toContain('live.page');
     expect(bad((r) => delete r.live.enemy)).toContain('live.enemy');
     expect(bad((r) => delete r.live.goldMultiplier)).toContain('live.goldMultiplier');
+    expect(bad((r) => delete r.live.bossExpMultiplier)).toContain('live.bossExpMultiplier'); // AC-E1-5-13
+    expect(bad((r) => (r.live.bossExpMultiplier = 0))).toContain('live.bossExpMultiplier');
+    expect(bad((r) => delete r.live.bossShardBonus)).toContain('live.bossShardBonus'); // AC-E1-5-15
     expect(bad((r) => (r.live.enemy.equipChance = 1.2))).toContain('live.enemy.equipChance');
     expect(bad((r) => (r.live.page.elite = 1.01))).toContain('live.page.elite');
     expect(bad((r) => (r.live.page.enemy = -0.1))).toContain('live.page.enemy');

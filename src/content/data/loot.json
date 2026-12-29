@@ -27,7 +27,9 @@
     "pity": { "medium": 5, "hard": 4, "very_hard": 3 },
     "enemy": { "equipChance": 0.3, "consumableChance": 0.15 },
     "page": { "enemy": 0.02, "elite": 0.25, "bossFirst": 1, "bossRepeat": 0, "maxPerRun": 2 },
-    "goldMultiplier": 1.5
+    "goldMultiplier": 1.5,
+    "bossExpMultiplier": 1.5,
+    "bossShardBonus": 1
   },
   "classBias": 0.7,
   "consumableDrops": [

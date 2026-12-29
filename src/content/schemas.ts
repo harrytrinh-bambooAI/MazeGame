@@ -694,6 +694,10 @@ export const LootLiveSchema = z.object({
   page: z.object({ enemy: prob, elite: prob, bossFirst: z.number().int().min(0), bossRepeat: prob, maxPerRun: z.number().int().min(0) }),
   /** Hệ số vàng quái / tinh anh / boss (không sửa `enemies.json`). */
   goldMultiplier: z.number().positive(),
+  /** AC-E1-5-13: hệ số EXP boss (chỉ khi cờ bật). */
+  bossExpMultiplier: z.number().positive(),
+  /** AC-E1-5-15: số mảnh `shards` cộng thêm mỗi lần hạ boss (chỉ khi cờ bật). */
+  bossShardBonus: z.number().int().min(0),
 });
 export type LootLive = z.infer<typeof LootLiveSchema>;
 
