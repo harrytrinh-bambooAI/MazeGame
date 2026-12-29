@@ -21,6 +21,7 @@ import { isComplete, newQuestState, questLogic, type QuestEventHook, type QuestS
 import { Hero } from './hero';
 import type { LevelDef, Spawn } from './level';
 import { VILLAGE_ID } from './village';
+import { BUFF_DROP_CHANCE, BUFF_IDS, BUFF_PICKUP_PAD, BUFFS, buffPool, type BuffDrop, type BuffId } from './buffs';
 import { CREDIT_RADIUS, MAX_PARTY, MAX_VILLAGE_PARTY, NO_LOS_PENALTY, REVIVE_RANGE, partyScaleRow, type PartyScaleRow } from './party';
 import { Engines } from './engines';
 import './engines/spread';
@@ -208,6 +209,11 @@ export interface WorldOptions {
    * Mặc định TẮT → dựng/addSeat y như 0.9.1 (golden không đổi một bit).
    */
   party6?: boolean;
+  /**
+   * K-393 vật bổ trợ (PD-559): hạ quái → 15 % rơi vật bổ trợ (bảng `buffs.ts`), thay Pin kỹ năng. RNG riêng `${seed}:buff`.
+   * Mặc định TẮT → không gọi RNG, không thêm vật (golden không đổi một bit). Ván nhiều người: host quyết định, khách nhận qua ảnh (`bd`, `bf`).
+   */
+  buffDrops?: boolean;
 }
 
 /** Quái tự hồi: ngưỡng còn sống (≤ 20 % số ban đầu), nhịp (ms), cách mọi bé (ô), trần mỗi lượt, tỉ lệ thưởng. Nhịp và trần tổng theo `partyScale` (foeRespawnRateMul/TotalMax). */
@@ -261,6 +267,12 @@ export class World {
   readonly heroShots: HeroShot[] = [];
   readonly chests: Chest[] = [];
   readonly keysOnGround: Spawn[] = [];
+  /** K-393: vật bổ trợ đang nằm trên map (rỗng khi cờ `buffDrops` tắt). */
+  readonly buffDrops: BuffDrop[] = [];
+  /** RNG + loại kế tiếp + id kế tiếp của vật bổ trợ (null = cờ tắt). */
+  private readonly buffRng: Rng | null;
+  private buffNext = 0;
+  private buffSeq = 0;
   readonly doors: Spawn[] = [];
   readonly traps: Trap[] = [];
   readonly safes: Spawn[] = [];
@@ -330,6 +342,8 @@ export class World {
     this.maxSeats = opts.party6 && level.regionId === VILLAGE_ID ? MAX_VILLAGE_PARTY : MAX_PARTY;
     this.classKit = !!opts.classKit;
     this.castRefund = !!opts.castRefund;
+    this.buffRng = opts.buffDrops && level.regionId !== VILLAGE_ID ? new Rng(`${opts.seed}:buff`) : null;
+    if (this.buffRng) this.buffNext = this.buffRng.int(0, BUFF_IDS.length - 1);
     this.engines = opts.engines ? new Engines(opts.engines) : null;
     const creepCfg = opts.creepLive ? content.combat.creepLiveScale : null;
     const heroSpawn = level.spawns.find((s) => s.kind === 'hero')!;
@@ -349,6 +363,7 @@ export class World {
       if (seat.hasShield !== undefined) hh.hasShield = seat.hasShield;
       if (seat.skills) hh.skills = seat.skills;
       if (this.classKit && seat.kit) hh.applyKit(seat.kit);
+      hh.buffLive = !!opts.buffDrops;
       return hh;
     });
     if (creepCfg) for (const h of this.heroes) h.gearShieldPct = Math.min(h.gearShieldPct, content.combat.liveRules.gearShieldMax);
@@ -850,7 +865,11 @@ export class World {
   /** Thông số đòn đánh thường theo vũ khí (cận chiến hoặc tầm xa). */
   private swing(h: Hero) {
     const c = this.content.combat;
-    return h.weapon === 'sword' || h.weapon === 'hammer' ? c[h.weapon] : c.ranged[h.weapon];
+    const sw = h.weapon === 'sword' || h.weapon === 'hammer' ? c[h.weapon] : c.ranged[h.weapon];
+    if (!h.buffOn('atkSpeed', this.time)) return sw;
+    // K-393 Tăng tốc đánh: vung + thu đòn nhanh hơn.
+    const k = 1 + BUFFS.atkSpeed.amount;
+    return { ...sw, windupMs: sw.windupMs / k, recoverMs: sw.recoverMs / k };
   }
 
   private updateHero(h: Hero, input: HeroInput, dt: number) {
@@ -875,6 +894,15 @@ export class World {
       const whole = Math.floor(h.hpRegenAcc);
       if (whole > 0) {
         h.hpRegenAcc -= whole;
+        h.hp = Math.min(h.maxHp, h.hp + whole);
+      }
+    }
+    // K-393 Tăng hồi máu (cộng riêng, không đụng hồi máu nghề).
+    if (h.buffOn('regen', now) && h.hp < h.maxHp) {
+      h.buffRegenAcc += (h.maxHp * BUFFS.regen.amount * dt) / 1000;
+      const whole = Math.floor(h.buffRegenAcc);
+      if (whole > 0) {
+        h.buffRegenAcc -= whole;
         h.hp = Math.min(h.maxHp, h.hp + whole);
       }
     }
@@ -938,7 +966,7 @@ export class World {
     } else if (h.state !== 'hurt') {
       const slow = this.speedMulAt(Grid.tileOf(h.pos.x), Grid.tileOf(h.pos.y)) * (this.boss?.alive ? this.boss.heroSpeedMul(this, h.pos) : 1) * (this.heroSlowZones.length ? this.heroZoneMul(h.pos) : 1);
       const factor = (h.state === 'attack' ? sw.moveFactor : h.state === 'cast' ? 0.3 : h.state === 'block' ? 0.5 : 1) * slow;
-      const step = (h.speed * factor * dt) / 1000;
+      const step = (h.speed * factor * (h.buffOn('speed', now) ? 1 + BUFFS.speed.amount : 1) * dt) / 1000;
       const locked = h.state === 'attack' || h.state === 'cast' || h.state === 'block';
       if (len > 0.1) {
         if (!locked) h.setFacing(mx, my);
@@ -961,6 +989,7 @@ export class World {
 
     this.pickUpKeys(h);
     this.pickUpSupplies(h);
+    if (this.buffDrops.length) this.pickUpBuffs(h);
     this.checkSafe(h);
     if (input.interact) this.interact(h);
   }
@@ -1644,6 +1673,7 @@ export class World {
       this.emit({ type: 'enemyFx', uid: e.uid, fx: 'ward_break', x: e.pos.x, y: e.pos.y });
       return;
     }
+    if (!mods?.engine && this.heroes[mods?.seat ?? 0]?.buffOn('damage', now)) atk *= 1 + BUFFS.damage.amount; // K-393 Tăng sát thương
     const variance = mods?.engine ? 1 : 0.9 + this.rng.next() * 0.2;
     const cm = mods?.noCrit || mods?.engine ? 1 : this.critMulFor(mods?.seat ?? 0);
     const dmg = mods?.engine ? Math.round(atk) : mitigate(Math.round(atk * variance * cm), e.defense); // đòn cỗ máy: số đã trừ giáp ở đòn gốc
@@ -1682,6 +1712,7 @@ export class World {
       });
       const spawn = this.level.spawns.find((x) => x.id === e.spawnId);
       if (spawn) this.questHook('enemyDefeated', spawn, seat);
+      if (this.buffRng) this.maybeDropBuff(e);
       return;
     }
     // max: đòn sau không cắt ngắn choáng/trói đang có.
@@ -1898,6 +1929,7 @@ export class World {
       return;
     }
     if (h.invulnerable(now) || h.removed) return;
+    if (h.buffOn('invincible', now)) return; // K-393 Vô địch
     // Trên mặt cầu tầng trên: quái/đạn/bẫy tầng dưới không với tới (Lâu Đài, mechanisms/layers.ts).
     if (this.heroSafeFromBelow(h)) return;
     // Khiên Neo: đòn mà đường bay cắt qua khiên cắm thì bị chặn (khiên của bất kỳ bé nào che cả đội).
@@ -2173,6 +2205,7 @@ export class World {
     const i = this.heroes.length;
     const hh = new Hero(this.seatStart(this.heroes[0]!.checkpoint, i), seat.stats, this.content.combat);
     hh.seat = i;
+    hh.buffLive = this.heroes[0]!.buffLive;
     hh.applyGear(seat.gear);
     if (seat.weapon) hh.weapon = seat.weapon;
     if (seat.hasShield !== undefined) hh.hasShield = seat.hasShield;
@@ -2276,6 +2309,40 @@ export class World {
         this.emit({ type: 'keyTaken', spawnId: k.id, seat: h.seat });
       }
     }
+  }
+
+  /** K-393: nhặt vật bổ trợ trong tầm — vật biến mất cho cả đội, hiệu ứng chỉ cho bé nhặt. */
+  private pickUpBuffs(h: Hero) {
+    for (let i = this.buffDrops.length - 1; i >= 0; i--) {
+      const d = this.buffDrops[i]!;
+      if (Math.hypot(d.x - h.pos.x, d.y - h.pos.y) > h.radius + BUFF_PICKUP_PAD) continue;
+      this.buffDrops.splice(i, 1);
+      this.applyBuff(h, d.kind);
+      this.emit({ type: 'buffTaken', id: d.id, kind: d.kind, x: d.x, y: d.y, seat: h.seat });
+    }
+  }
+
+  /** K-393: áp vật bổ trợ cho `h`. Có thời lượng: nhặt lại = làm mới hạn từ bây giờ (không chồng). */
+  applyBuff(h: Hero, kind: BuffId) {
+    const b = BUFFS[kind];
+    const now = this.time;
+    if (kind === 'cdReset') h.cooldownUntil = {};
+    else if (kind === 'shield') {
+      h.gearShield = Math.max(h.gearShield, Math.max(1, Math.round(h.maxHp * b.amount)));
+      h.gearShieldUntil = Math.max(h.gearShieldUntil, now + b.durationMs);
+    } else if (kind === 'lantern') this.useLantern(h, b.amount, b.durationMs);
+    if (b.durationMs > 0) h.buffUntil[kind] = now + b.durationMs;
+  }
+
+  /** K-393: quái vừa bị hạ (không phải quái hồi) → 15 % rơi vật bổ trợ tại chỗ, loại lần lượt theo bảng. */
+  private maybeDropBuff(e: Enemy) {
+    const rng = this.buffRng;
+    if (!rng || isRespawnId(e.spawnId) || !rng.chance(BUFF_DROP_CHANCE)) return;
+    const pool = buffPool(!!this.boss);
+    const kind = pool[this.buffNext++ % pool.length]!;
+    const d: BuffDrop = { id: ++this.buffSeq, kind, x: Math.round(e.pos.x), y: Math.round(e.pos.y) };
+    this.buffDrops.push(d);
+    this.emit({ type: 'buffDrop', id: d.id, kind, x: d.x, y: d.y });
   }
 
   private pickUpSupplies(h: Hero) {

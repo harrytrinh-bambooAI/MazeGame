@@ -72,6 +72,9 @@ import { PILLAR_BELL, purifyBursts, purifyToast } from '../view/bossPurify';
 import { clearCartLane, raceRecords } from '@/app/raceStore';
 import { friendPick, infoCard, type InfoCardTarget } from '@/app/infoCardApi';
 
+/** K-393 (PD-559): vật bổ trợ rơi khi hạ quái, thay Pin kỹ năng — chơi thật một mình + tổ đội (host quyết định, khách nhận qua ảnh). */
+const BUFF_DROPS_LIVE = true;
+
 export interface MazeSceneData {
   app: App;
   charId: string;
@@ -370,7 +373,7 @@ export class MazeScene extends Phaser.Scene {
       content.combat.hero.radius,
     );
     this.feel.setupTrial({
-      allowed: trialAllowed({ village: this.isVillage, party: !!party, level: char.level }, content.juice.skillTrial) && !this.data_.resume,
+      allowed: !BUFF_DROPS_LIVE && trialAllowed({ village: this.isVillage, party: !!party, level: char.level }, content.juice.skillTrial) && !this.data_.resume,
       pick: trialSkillFor(content, char.classId, char.level, char.flags),
       seed: this.runId,
       force: new URLSearchParams(location.search).has('trial'),
@@ -443,6 +446,7 @@ export class MazeScene extends Phaser.Scene {
         classKit: CLASS_KIT_LIVE,
         castRefund: true, // B-K-251227-200-1: chiêu bị đòn ngắt thì hoàn mana + hồi chiêu
         creepLive: true, // CREEP-X3 (IN-50) + BAL-08: chơi thật một mình; chơi chung bật cùng cờ ở nhánh party
+        buffDrops: BUFF_DROPS_LIVE, // K-393: hạ quái rơi vật bổ trợ (thay Pin kỹ năng)
         heroKit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level) : null,
       });
     }
@@ -450,7 +454,7 @@ export class MazeScene extends Phaser.Scene {
     const seats = start.seats.map((b, i) => (party.isHost && party.sums[i] ? seatFromSummary(party.sums[i]!) : seatFromBase(b)));
     // foeRespawn: ván chơi chung (PARTY-MAP-01, US-PARTY-24); chơi một mình / golden không truyền cờ → giữ nguyên.
     const engines = party.isHost ? enginesForParty(content, party.sums, party.info.party, party.session.room) : null; // US-091-15: host tính cỗ máy cho mọi ghế; máy cũ trong phòng / TALENT_LIVE tắt → null
-    const w = new World(level, content, { seed: start.seed, party: seats, ...(engines ? { engines } : {}), foeRespawn: true, classKit: CLASS_KIT_LIVE, creepLive: true, castRefund: true, ...(party.session.party6 ? { party6: true } : {}) }); // BAL-08: chơi chung cũng quái live (máu theo số người đã chia sẵn trong partyScale)
+    const w = new World(level, content, { seed: start.seed, party: seats, ...(engines ? { engines } : {}), foeRespawn: true, classKit: CLASS_KIT_LIVE, creepLive: true, castRefund: true, buffDrops: BUFF_DROPS_LIVE, ...(party.session.party6 ? { party6: true } : {}) }); // BAL-08: chơi chung cũng quái live (máu theo số người đã chia sẵn trong partyScale)
     if (party.host) party.host.attach(w);
     else party.client!.attach(w);
     this.unsubs.push(

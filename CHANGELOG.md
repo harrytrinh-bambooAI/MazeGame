@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- ⭐ Hạ quái có 15% rơi vật bổ trợ thay cho Pin kỹ năng: ⭐ Vô địch 30 giây, ⚔️ đánh nhanh, 👟 chạy nhanh, ❤️ hồi máu, 💥 đánh mạnh, 🔄 hồi chiêu ngay, 🛡️ khiên, 🏮 đèn lồng; nhặt là có, trên đầu hiện icon kèm vòng thời gian; ván boss không rơi Vô địch / Hồi chiêu ngay; chơi tổ đội ai nhặt người đó được (Ben, K-251229-393)
 - Nút ✖ ở ô người chơi nay là "Gỡ khỏi máy này": chỉ xóa bản trên máy này, bản trên máy chủ còn nguyên, nhập ID là lấy lại; máy bị đá nhập lại ID thì nhận bản máy chủ, không đẩy bản cũ đè lên (K-251229-389)
 - Sửa bài kiểm HUD (UR-11): nhãn cấp đã đổi từ "CẤP" thành "Lv N" từ bản 0.7.6 nên bài kiểm tìm nhãn cũ báo đỏ giả; game không lỗi (K-251229-388)
 - Icon chìa ở ô nhân vật (× N), dòng mục tiêu và chip nhặt chìa của đội nay đúng hình chìa trên map của vùng đang chơi (Rừng / Mỏ / Đầm / Thành Cổ / Lâu Đài), trước đó luôn là chìa lá của Rừng (K-251229-385)

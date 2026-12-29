@@ -72,6 +72,9 @@ export type SimEvent =
   | { type: 'cageGuarded'; spawnId: string; guards: number }
   | { type: 'lightLit'; spawnId: string; x: number; y: number; seat?: number }
   | { type: 'supplyTaken'; spawnId: string; seat?: number }
+  /** K-393 vật bổ trợ rơi / được nhặt (`kind` = BuffId). */
+  | { type: 'buffDrop'; id: number; kind: string; x: number; y: number }
+  | { type: 'buffTaken'; id: number; kind: string; x: number; y: number; seat?: number }
   | { type: 'petTeleport'; x: number; y: number }
   | { type: 'npcTalk'; npcId: string; seat?: number }
   | { type: 'gateUse'; regionId: string; seat?: number }

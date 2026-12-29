@@ -12,6 +12,7 @@ import type { Sfx } from '../audio/Sfx';
 import { DEPTH, ZOOM, layout } from '../config';
 import { cameraZoomFactor, isPhoneCanvas } from '../viewport';
 import { pickTrialTile, TrialTimer, type TrialPick } from '../skillTrial';
+import { BUFF_IDS, BUFFS, type BuffId } from '@/sim/buffs';
 import type { BossView, EnemyView, HeroView } from './ActorView';
 import type { FxView } from './FxView';
 import { ComboTracker, comboPitch, HitStop, particleCapFor, PerfectDodge, shakeFor, TimeFx } from './juice';
@@ -65,6 +66,10 @@ export class CombatFeel {
   private trialGfx: Phaser.GameObjects.Graphics | null = null;
   private trialIcon: Phaser.GameObjects.GameObject | null = null;
   private trialHud: Phaser.GameObjects.Graphics | null = null;
+  /** K-393 vật bổ trợ: hình trên map theo id vật; HUD (vòng thời gian + icon) trên đầu bé của máy này. */
+  private buffViews = new Map<number, Phaser.GameObjects.Text>();
+  private buffHud: Phaser.GameObjects.Graphics | null = null;
+  private buffHudIcons = new Map<BuffId, Phaser.GameObjects.Text>();
 
   constructor(
     private h: FeelHost,
@@ -194,6 +199,63 @@ export class CombatFeel {
     this.h.fx().comboRing(hv.sprite.x, hv.sprite.y, this.combo.shown(now) ? this.combo.count(now) : 0, this.combo.left(now));
     this.updateZoom(w);
     this.updateTrial(w, me, hv);
+    this.updateBuffs(w, hv);
+  }
+
+  // ───────────── Vật bổ trợ (K-393) ─────────────
+
+  /** Đang hiện những loại nào trên HUD (test). */
+  get buffHudKinds(): BuffId[] {
+    return [...this.buffHudIcons.entries()].filter(([, t]) => t.visible).map(([k]) => k);
+  }
+
+  private updateBuffs(w: World, hv: HeroView) {
+    const sc = this.h.scene;
+    // Vật trên map: thêm cái mới, bỏ cái đã nhặt (nguồn = w.buffDrops của host / ảnh mạng).
+    const live = new Set<number>();
+    for (const d of w.buffDrops) {
+      live.add(d.id);
+      if (this.buffViews.has(d.id)) continue;
+      const t = sc.add.text(d.x, d.y, BUFFS[d.kind].icon, { fontSize: '28px' }).setOrigin(0.5).setDepth(DEPTH.floorObjects + 5);
+      if (!this.h.reduceMotion()) sc.tweens.add({ targets: t, y: d.y - 6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      this.buffViews.set(d.id, t);
+    }
+    for (const [id, t] of this.buffViews) {
+      if (live.has(id)) continue;
+      t.destroy();
+      this.buffViews.delete(id);
+    }
+    // HUD: mỗi loại đang chạy một icon + vòng rút dần theo thời gian còn lại (không số đếm ngược).
+    const me = w.heroes[this.h.mySeat()] ?? w.hero;
+    const now = w.time;
+    const g = (this.buffHud ??= sc.add.graphics().setDepth(DEPTH.fx + 2)).clear();
+    let n = 0;
+    for (const id of BUFF_IDS) {
+      const b = BUFFS[id];
+      const icon = this.buffHudIcons.get(id);
+      const left = b.durationMs > 0 ? (me.buffUntil[id] ?? 0) - now : 0;
+      if (left <= 0) {
+        icon?.setVisible(false);
+        continue;
+      }
+      const x = hv.sprite.x - 36 + n * 26;
+      const y = hv.sprite.y - 128;
+      n++;
+      const k = Math.min(1, left / b.durationMs);
+      g.fillStyle(0x14122b, 0.75).fillCircle(x, y, 12);
+      g.lineStyle(3, k < 0.25 ? 0xff7a1a : 0x9bff3c, 1).beginPath().arc(x, y, 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k, false).strokePath();
+      const t = icon ?? sc.add.text(0, 0, b.icon, { fontSize: '14px' }).setOrigin(0.5).setDepth(DEPTH.fx + 3);
+      if (!icon) this.buffHudIcons.set(id, t);
+      t.setPosition(x, y).setVisible(true);
+    }
+  }
+
+  /** Hook test: đặt một vật bổ trợ cạnh bé của máy này (chỉ máy chạy sim). */
+  debugBuffHere(kind: BuffId): boolean {
+    const w = this.h.world();
+    const me = w.heroes[this.h.mySeat()] ?? w.hero;
+    w.buffDrops.push({ id: 900000 + w.buffDrops.length + w.tick, kind, x: Math.round(me.pos.x), y: Math.round(me.pos.y) });
+    return true;
   }
 
   /** Tạm dừng/thoát: trả nhịp hoạt ảnh về bình thường (globalTimeScale dùng chung cả game). */

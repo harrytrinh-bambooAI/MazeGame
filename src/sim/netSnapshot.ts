@@ -7,6 +7,7 @@
 // • Dữ liệu riêng của boss và cơ chế vùng (mỗi module một kiểu) đi qua `reflect`/`assign`: duyệt các trường dữ liệu của chính đối tượng
 //   (số, chuỗi, mảng/đối tượng JSON, Set) — module mới không cần viết mã mạng.
 // Số liệu được lượng tử: vị trí px nguyên, hướng 1/100, thời gian ms 2 chữ số.
+import { BUFF_IDS } from './buffs';
 import { Enemy, type EnemyState } from './enemy';
 import type { Vec } from './grid';
 import type { Hero, HeroState } from './hero';
@@ -55,6 +56,8 @@ export interface NetSnap {
   sl?: number[];
   /** Bản đồ đã khám phá (base64 bitset) — chỉ ảnh đầy đủ. */
   ex?: string;
+  /** K-393 vật bổ trợ trên map [id, x, y, chỉ số BUFF_IDS] (chỉ khi cờ `buffDrops`). */
+  bd?: number[][];
 }
 
 const HERO_STATES: HeroState[] = ['idle', 'run', 'attack', 'cast', 'hurt', 'block', 'down'];
@@ -213,6 +216,8 @@ function heroRec(h: Hero): Rec {
     rv: h.removed,
     hc: q2(h.helpCdUntil),
     cp: [qi(h.checkpoint.x), qi(h.checkpoint.y)],
+    // K-393: hạn vật bổ trợ theo thứ tự BUFF_IDS — chỉ khi cờ `buffDrops` (cờ tắt: bản ghi y như cũ).
+    ...(h.buffLive ? { bf: BUFF_IDS.map((id) => q2(h.buffUntil[id] ?? 0)) } : {}),
   };
 }
 
@@ -394,6 +399,7 @@ export class NetEncoder {
     list('us', [...w.usedSafes]);
     list('qd', [...w.questDone]);
     list('sl', [...w.slowTiles]);
+    if (w.heroes[0]?.buffLive) list('bd', w.buffDrops.map((d) => [d.id, d.x, d.y, BUFF_IDS.indexOf(d.kind)]));
     if (w.traps.length) {
       const tr = w.traps.map((t) => TRAP_PHASE.indexOf(t.phase));
       const s = tr.join();
@@ -459,12 +465,14 @@ export interface NetFrame {
   q: Record<string, Rec>;
   tr: number[];
   ct: number[] | null;
+  /** K-393 vật bổ trợ [id, x, y, chỉ số BUFF_IDS]. */
+  bd: number[][];
   ex?: string;
   /** Ảnh này là ảnh đầy đủ. */
   full: boolean;
 }
 
-export const emptyFrame = (): NetFrame => ({ tick: 0, t: 0, h: {}, e: {}, pt: {}, b: null, br: {}, m: {}, pr: [], hs: [], g: new Map(), ch: [], hd: [], kg: [], us: [], qd: [], sl: [], q: {}, tr: [], ct: null, full: false });
+export const emptyFrame = (): NetFrame => ({ tick: 0, t: 0, h: {}, e: {}, pt: {}, b: null, br: {}, m: {}, pr: [], hs: [], g: new Map(), ch: [], hd: [], kg: [], us: [], qd: [], sl: [], q: {}, tr: [], ct: null, bd: [], full: false });
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -509,6 +517,7 @@ export function mergeSnap(prev: NetFrame, snap: Record<string, unknown>): NetFra
   for (const k of ['ch', 'hd', 'sl', 'tr'] as const) if (k in snap) f[k] = arr<number>(snap[k], []);
   for (const k of ['kg', 'us', 'qd'] as const) if (k in snap) f[k] = arr<string>(snap[k], []);
   if (Array.isArray(snap['ct'])) f.ct = (snap['ct'] as unknown[]).map((x) => num(x));
+  if ('bd' in snap) f.bd = arr<unknown>(snap['bd'], []).filter((d): d is number[] => Array.isArray(d) && d.length === 4).map((d) => d.map((x) => num(x)));
   return f;
 }
 
@@ -614,6 +623,15 @@ export class NetMirror {
       hero.reviveBy = num(ra['rb'], -1);
       hero.removed = ra['rv'] === true;
       hero.helpCdUntil = num(ra['hc']);
+      if (Array.isArray(ra['bf'])) {
+        const bf = ra['bf'] as unknown[];
+        hero.buffLive = true;
+        hero.buffUntil = {};
+        BUFF_IDS.forEach((id, i) => {
+          const u = num(bf[i]);
+          if (u > 0) hero.buffUntil[id] = u;
+        });
+      }
       const cp = ra['cp'];
       if (Array.isArray(cp) && cp.length === 2) hero.checkpoint = { x: num(cp[0], hero.checkpoint.x), y: num(cp[1], hero.checkpoint.y) };
     }
@@ -687,6 +705,14 @@ export class NetMirror {
     });
     const keep = new Set(a.kg);
     for (let i = w.keysOnGround.length - 1; i >= 0; i--) if (!keep.has(w.keysOnGround[i]!.id)) w.keysOnGround.splice(i, 1);
+    // K-393 vật bổ trợ: thay nguyên danh sách theo host.
+    if (a.bd.length || w.buffDrops.length) {
+      w.buffDrops.length = 0;
+      for (const d of a.bd) {
+        const kind = BUFF_IDS[d[3]!];
+        if (kind) w.buffDrops.push({ id: d[0]!, kind, x: d[1]!, y: d[2]! });
+      }
+    }
     for (const id of a.us) w.usedSafes.add(id);
     for (const id of a.qd) w.questDone.add(id);
     for (const qs of w.quests) {

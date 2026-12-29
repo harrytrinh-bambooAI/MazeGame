@@ -49,6 +49,7 @@ export function eventSfx(type: string, ranged: boolean): SfxCue | null {
     case 'chestOpened':
       return 'chest';
     case 'supplyTaken':
+    case 'buffTaken':
       return 'coin';
     case 'telegraph':
       return 'telegraph';

@@ -1,0 +1,57 @@
+// Vật bổ trợ rơi trên map (K-251229-393, PD-559): thay Pin kỹ năng khi cờ `WorldOptions.buffDrops` bật.
+// Hạ một quái (không phải quái hồi, không ở làng) → 15 % rơi một vật tại chỗ quái ngã. Loại vật đi lần lượt theo bảng (không quay thưởng,
+// bé nhìn icon là biết loại). Ván boss bỏ Vô địch + Hồi chiêu ngay (PD-559 Q4). RNG riêng `${seed}:buff` → cờ tắt không đụng `world.rng`.
+
+/** Loại vật. Thứ tự này = thứ tự mã hóa trên mạng (`bf`, `bd`) — chỉ thêm vào cuối. */
+export const BUFF_IDS = ['invincible', 'atkSpeed', 'speed', 'regen', 'damage', 'cdReset', 'shield', 'lantern'] as const;
+export type BuffId = (typeof BUFF_IDS)[number];
+
+export interface BuffDef {
+  id: BuffId;
+  /** Icon tạm (emoji) trên map + HUD khi chưa có hình. */
+  icon: string;
+  /** 0 = tức thì (không hiện ở HUD). */
+  durationMs: number;
+  /** Độ mạnh, ý nghĩa theo loại (xem `BUFFS`). */
+  amount: number;
+  /** Không rơi ở ván boss. */
+  noBoss?: true;
+}
+
+/** Bảng vật bổ trợ — số [tạm], QC đo. Nhặt lại khi đang chạy = làm mới thời gian (không chồng). */
+export const BUFFS: Readonly<Record<BuffId, BuffDef>> = {
+  /** Vô địch: không nhận sát thương (đòn chí tử của boss vẫn xuyên — vật này không rơi ở ván boss). */
+  invincible: { id: 'invincible', icon: '⭐', durationMs: 30000, amount: 1, noBoss: true },
+  /** Tăng tốc đánh: thời gian vung + thu đòn thường chia (1 + amount). [tạm] */
+  atkSpeed: { id: 'atkSpeed', icon: '⚔️', durationMs: 20000, amount: 0.3 },
+  /** Tăng tốc chạy: tốc độ chạy × (1 + amount). [tạm] */
+  speed: { id: 'speed', icon: '👟', durationMs: 20000, amount: 0.25 },
+  /** Tăng hồi máu: hồi `amount` × máu tối đa mỗi giây. [tạm] */
+  regen: { id: 'regen', icon: '❤️', durationMs: 15000, amount: 0.03 },
+  /** Tăng sát thương: mọi đòn lên quái/boss × (1 + amount). [tạm] */
+  damage: { id: 'damage', icon: '💥', durationMs: 20000, amount: 0.3 },
+  /** Hồi chiêu ngay: xoá hồi chiêu K / L / Space đang chạy (tức thì). */
+  cdReset: { id: 'cdReset', icon: '🔄', durationMs: 0, amount: 1, noBoss: true },
+  /** Khiên: hấp thụ `amount` × máu tối đa (dùng lại khiên bộ đồ, như `bubble_shield`). [tạm] */
+  shield: { id: 'shield', icon: '🛡️', durationMs: 15000, amount: 0.3 },
+  /** Đèn lồng: +`amount` ô tầm nhìn (dùng lại `useLantern`, như `lantern`). [tạm] */
+  lantern: { id: 'lantern', icon: '🏮', durationMs: 60000, amount: 2 },
+};
+
+/** Tỉ lệ rơi mỗi lần hạ quái (Harry 29/12). */
+export const BUFF_DROP_CHANCE = 0.15;
+/** Bán kính nhặt thêm vào bán kính anh hùng (px), như vật nhiệm vụ. */
+export const BUFF_PICKUP_PAD = 22;
+
+/** Vật đang nằm trên map. */
+export interface BuffDrop {
+  id: number;
+  kind: BuffId;
+  x: number;
+  y: number;
+}
+
+/** Loại có thể rơi ở màn này (ván boss bỏ `noBoss`). */
+export function buffPool(bossLevel: boolean): BuffId[] {
+  return BUFF_IDS.filter((id) => !(bossLevel && BUFFS[id].noBoss));
+}

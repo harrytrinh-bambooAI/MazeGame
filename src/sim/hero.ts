@@ -5,6 +5,7 @@ import { NO_GEAR, type CombatGear } from '@/domain/items/equipment';
 import type { KitCombat } from '@/domain/character/classKit';
 import type { Vec } from './grid';
 import type { Facing4 } from './types';
+import type { BuffId } from './buffs';
 
 export type HeroState = 'idle' | 'run' | 'attack' | 'cast' | 'hurt' | 'block' | 'down';
 export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'crossbow' | 'gun' | 'wand' | 'scepter' | 'beam_cannon';
@@ -104,6 +105,10 @@ export class Hero {
   /** US-VIS-05 Đèn lồng: cộng thêm số ô tầm nhìn tới hạn `visionBonusUntil` (ms thời gian sim). Không dùng món → 0, sim không đổi. */
   visionBonus = 0;
   visionBonusUntil = 0;
+  /** K-393 vật bổ trợ (cờ `buffDrops`): hạn (ms sim) từng loại đang chạy; `buffLive` = cờ bật (ảnh mạng gửi `bf`). Cờ tắt → rỗng, sim không đổi. */
+  buffUntil: Partial<Record<BuffId, number>> = {};
+  buffLive = false;
+  buffRegenAcc = 0;
   downAt = 0;
   /** Quãng đường chạy tích lũy — phát âm bước chân. */
   stride = 0;
@@ -225,6 +230,11 @@ export class Hero {
     const dy = from.y - this.pos.y;
     const len = Math.hypot(dx, dy) || 1;
     return (dx * this.facing.x + dy * this.facing.y) / len >= Math.cos(((arcDeg / 2) * Math.PI) / 180);
+  }
+
+  /** Vật bổ trợ `id` còn hiệu lực lúc `now`. */
+  buffOn(id: BuffId, now: number): boolean {
+    return now < (this.buffUntil[id] ?? 0);
   }
 
   invulnerable(now: number) {

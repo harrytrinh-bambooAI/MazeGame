@@ -2,6 +2,7 @@
 // Phần chung: ngủ → thức khi thấy người chơi, nhận đòn, chuyển pha theo ngưỡng HP (bất tử lúc biến hình),
 // người chơi bị hạ → boss về chỗ nhưng GIỮ mốc pha đã đạt (không bắt đánh lại từ đầu).
 import { mitigate } from '@/domain/character/stats';
+import { BUFFS } from '../buffs';
 import { Grid, TILE, type Vec } from '../grid';
 import type { Hero } from '../hero';
 import type { Facing4, TelegraphShape } from '../types';
@@ -394,6 +395,7 @@ export abstract class BossBase {
       w.emit({ type: 'bossFx', fx: 'shield_block', x: this.pos.x + this.facing.x * this.radius, y: this.pos.y + this.facing.y * this.radius });
       return 0; // nơi gọi phát 'blocked'
     }
+    if (w.heroes[seat]?.buffOn('damage', w.time)) atk *= 1 + BUFFS.damage.amount; // K-393 Tăng sát thương
     const dmg = Math.round(mitigate(atk, this.def) * (this.exposed || w.time < this.liveExposedUntil ? this.spec.exposedDamageMul : 1) * (this.trial?.damageMul(w, this) ?? 1));
     this.hp = Math.max(0, this.hp - dmg);
     if (dmg > 0) this.lastDamagedAt = w.time;
