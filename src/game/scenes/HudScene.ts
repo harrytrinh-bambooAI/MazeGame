@@ -32,6 +32,8 @@ import { TouchControls, type Rect, type SlotView } from '../input/TouchControls'
 import { HUD_SHORTCUTS } from '../input/actions';
 import { COLORS, FONT, FONT_TITLE, LAYOUT_EVENT, RES, VIEW_H, ZOOM, layout } from '../config';
 import { CLASS_COLORS, CLASS_GLYPH, portraitFrame, SEAT_COLORS } from '../view/partyMarks';
+import { hud6Grid } from '../view/hud6Grid';
+import { infoCard } from '@/app/infoCardApi';
 import { doorNeedsKey, pickupChip, teamBag, type PickupChip } from '../party/teamBag';
 import type { MazeScene } from './MazeScene';
 
@@ -171,6 +173,9 @@ export class HudScene extends Phaser.Scene {
   private miniLeft = false;
   /** Chơi chung: thanh bạn đồng đội dưới khung trạng thái + biểu tượng mất sóng. */
   private team?: { g: Phaser.GameObjects.Graphics; glyph: Phaser.GameObjects.Text[]; flag: Phaser.GameObjects.Text[]; seats: number[] };
+  /** HUD 6 bé (US-092-12): chỉ khi cờ `party6` bật VÀ phòng > 3 bé; 6 ô chân dung 2×3 thay thanh bạn. Cờ tắt = không có gì ở đây (HUD y như 0.9.1). */
+  private hud6 = false;
+  private t6?: { g: Phaser.GameObjects.Graphics; pic: (Phaser.GameObjects.Image | null)[]; glyph: Phaser.GameObjects.Text[]; flag: Phaser.GameObjects.Text[]; at?: { x: number; y: number }; tiles: { id: string; lan: number; cls: string; sex: 'm' | 'f'; r: Rect }[] };
   private netText?: Phaser.GameObjects.Image;
   private lanternImg?: Phaser.GameObjects.Image;
   // Đồng hồ cỗ máy (US-091-13): viên thuốc gắn mép dưới khung chân dung; không chạm được.
@@ -297,6 +302,9 @@ export class HudScene extends Phaser.Scene {
     this.partyPics = [];
     this.teamPics = [];
     this.stripH = this.maze.party ? 34 : 0;
+    const sess = this.maze.party?.session;
+    this.hud6 = !!sess && sess.party6 && sess.room.members.length > 3;
+    this.t6 = undefined;
     this.bossBar = undefined;
     this.bigMap = null;
     this.mini = undefined;
@@ -454,14 +462,98 @@ export class HudScene extends Phaser.Scene {
   /** Thanh bạn đồng đội (dưới khung trạng thái): mỗi bạn một ô — biểu tượng nghề (viền màu chỗ) + thanh máu + 💤/📡. */
   private buildTeamStrip() {
     const w = this.maze.world;
-    const seats = w.heroes.filter((h) => h !== w.hero).map((h) => h.seat);
+    const seats = this.hud6 ? [] : w.heroes.filter((h) => h !== w.hero).map((h) => h.seat);
     this.team = { g: this.add.graphics(), glyph: [], flag: [], seats };
+    if (this.hud6) this.buildTeam6();
     for (const _ of seats) {
       this.team.glyph.push(this.add.text(0, 0, '', { fontSize: '17px' }).setOrigin(0.5).setResolution(RES * this.K));
       this.teamPics.push(null);
       this.team.flag.push(this.add.text(0, 0, '', { fontSize: '17px' }).setOrigin(0.5).setResolution(RES * this.K));
     }
     this.netText = this.icon(this.cx, this.H * 0.3, 'net', 44, 'icons_ui').setVisible(false).setDepth(50); // ICON-01 #18
+  }
+
+  /** HUD 6 bé: 6 ô cố định (ô trống không vẽ); chạm nhanh vào chân dung bạn → thẻ bạn (AC-092-12-5), cùng kiểu chạm của MazeScene. */
+  private buildTeam6() {
+    const t = (this.t6 = { g: this.add.graphics(), pic: [], glyph: [], flag: [], tiles: [] } as NonNullable<HudScene['t6']>);
+    for (let i = 0; i < 6; i++) {
+      t.pic.push(null);
+      t.glyph.push(this.add.text(0, 0, '', { fontSize: '12px' }).setOrigin(0.5).setResolution(RES * this.K));
+      t.flag.push(this.add.text(0, 0, '', { fontSize: '22px' }).setOrigin(0.5).setResolution(RES * this.K));
+    }
+    let d: { id: number; x: number; y: number; t: number } | null = null;
+    const ok = (e: PointerEvent) => e.target === this.game.canvas || (e.target instanceof Element && e.target.classList.contains('tj-zone'));
+    const down = (e: PointerEvent) => void (d = ok(e) ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp } : null);
+    const up = (e: PointerEvent) => {
+      const q = d;
+      if (!q || e.pointerId !== q.id) return;
+      d = null;
+      if (Math.hypot(e.clientX - q.x, e.clientY - q.y) > 10 || e.timeStamp - q.t > 300) return;
+      const k = t.tiles.find((k) => k.id !== 'team6-me' && ((r) => e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h)(this.toCss(k.r.x, k.r.y, k.r.w, k.r.h)));
+      if (k) infoCard.open({ lan: k.lan, cls: k.cls, g: k.sex });
+    };
+    addEventListener('pointerdown', down, true);
+    addEventListener('pointerup', up, true);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      removeEventListener('pointerdown', down, true);
+      removeEventListener('pointerup', up, true);
+    });
+  }
+
+  /** Vẽ HUD 6 bé mỗi khung: ô đầu = mình, rồi các bạn theo chỗ phòng; bạn chưa vào ván (xếp hàng chờ) chỉ có ⏳ có sẵn (PD-541), không số, không đếm ngược. */
+  private drawTeam6() {
+    const t = this.t6!;
+    const w = this.maze.world;
+    const party = this.maze.party!;
+    const room = party.session.room;
+    const u = this.W / this.canvasRect.width;
+    if (!t.at) {
+      // Gốc lưới: bên phải bản đồ nhỏ và vùng cần ảo (màn hẹp); màn rộng: dưới khung trạng thái.
+      const m = this.mini?.bg;
+      const hint = this.touchOn ? this.touchUi?.buttonRects().find((b) => b.id === 'tj-hint') : undefined;
+      const hr = hint ? this.fromCss(hint.r) : null;
+      t.at = { x: this.miniLeft && m ? Math.max(m.x + m.width, hr ? hr.x + hr.w : 0) + 6 * u : this.L, y: this.T + 128 + 18 + this.stripH }; // cùng hàng với bản đồ nhỏ (bản đồ nhỏ dời xuống theo stripH khi vẽ)
+    }
+    const cells = hud6Grid(u, t.at.x, t.at.y);
+    const lans = [room.me, ...room.members.map((m) => m.seat).filter((s) => s !== room.me).sort((a, b) => a - b)].slice(0, 6);
+    const calm = !!this.app.store.get().settings.reduceMotion;
+    const g = t.g.clear();
+    t.tiles = [];
+    for (let i = 0; i < 6; i++) {
+      const lan = lans[i];
+      t.glyph[i]!.setText('');
+      t.flag[i]!.setText('');
+      t.pic[i]?.setVisible(false);
+      if (lan === undefined) continue;
+      const c = cells[i]!;
+      const wi = party.info.party.indexOf(lan);
+      const o = wi >= 0 ? w.heroes[wi] : undefined;
+      const prof = (o ? party.info.profiles[wi] : room.members.find((m) => m.seat === lan)?.hero) ?? null;
+      const wait = !o;
+      const gone = !!o?.removed;
+      const down = o?.state === 'down';
+      t.tiles.push({ id: i === 0 ? 'team6-me' : wait ? `team6-wait-${lan}` : `team6-${lan}`, lan, cls: prof?.cls ?? 'guardian', sex: prof?.g === 'f' ? 'f' : 'm', r: c });
+      const col = down ? 0xff9a3d : (CLASS_COLORS[prof?.cls ?? ''] ?? 0x9aa0c4);
+      const pulse = down && !calm ? 0.55 + 0.45 * Math.abs(Math.sin(this.time.now / 250)) : 1;
+      g.fillStyle(0x14122b, 0.72).fillRoundedRect(c.x, c.y, c.w, c.h, 8 * u);
+      g.lineStyle((down ? 3 : 2) * u, col, (wait || gone ? 0.35 : 0.9) * pulse).strokeRoundedRect(c.x, c.y, c.w, c.h, 8 * u);
+      const src = prof ? frameSource(this, 'icons_portraits', portraitFrame(prof.cls, prof.g)) : null;
+      const dim = wait ? 0.35 : gone ? 0.4 : 1;
+      if (src) {
+        const pic = (t.pic[i] ??= this.add.image(0, 0, src.key, src.frame));
+        pic.setVisible(true).setDisplaySize(c.w - 12 * u, c.w - 12 * u).setPosition(c.x + c.w / 2, c.y + c.w / 2 - 3 * u).setAlpha(dim);
+      }
+      t.glyph[i]!.setText(CLASS_GLYPH[prof?.cls ?? ''] ?? '').setPosition(c.x + c.w - 8 * u, c.y + 8 * u).setFontSize(12 * u).setAlpha(dim);
+      t.flag[i]!.setText(wait ? '⏳' : gone ? '📡' : down ? '💤' : '').setPosition(c.x + c.w / 2, c.y + c.h / 2 - 3 * u).setFontSize(22 * u);
+      if (!o) continue;
+      const frac = Math.max(0, Math.min(1, o.hp / (o.maxHp || 1)));
+      const bx = c.x + 4 * u;
+      const by = c.y + c.h - 8 * u;
+      const bw = c.w - 8 * u;
+      g.fillStyle(0x000000, 0.55).fillRoundedRect(bx, by, bw, 5 * u, 2 * u);
+      if (!down) g.fillStyle(frac > 0.5 ? 0x3fe07f : frac > 0.25 ? COLORS.gold : COLORS.danger).fillRoundedRect(bx, by, Math.max(2 * u, bw * frac), 5 * u, 2 * u);
+      if (!down && o.skills.SPACE && (o.cooldownUntil.SPACE ?? 0) <= w.time) g.fillStyle(COLORS.gold, 1).fillCircle(c.x + 8 * u, c.y + 8 * u, 4 * u).lineStyle(1.5 * u, 0xffffff, 1).strokeCircle(c.x + 8 * u, c.y + 8 * u, 4 * u);
+    }
   }
 
   /** Hiệu ứng nhặt cả đội (AC-PARTY-21-3): chip "icon nghề của bé nhặt + icon vật" bay về ô HUD; giảm chuyển động thì đứng yên. Không chữ. */
@@ -487,6 +579,9 @@ export class HudScene extends Phaser.Scene {
     const w = this.maze.world;
     const t = this.team;
     const me = w.hero;
+    const sess = this.maze.party!.session;
+    if (this.hud6 !== (sess.party6 && sess.room.members.length > 3)) return void this.scene.restart({ app: this.app, maze: this.maze }); // phòng qua / xuống mốc 3 bé → dựng lại HUD
+    if (this.t6) this.drawTeam6();
     if (t) {
       const g = t.g.clear();
       const n = t.seats.length;
@@ -732,6 +827,7 @@ export class HudScene extends Phaser.Scene {
     ];
     const gi = this.gaugeInfo();
     if (gi) out.push({ id: 'engine-gauge', r: gi.rect });
+    for (const k of this.t6?.tiles ?? []) out.push({ id: k.id, r: this.toCss(k.r.x, k.r.y, k.r.w, k.r.h) });
     if (this.mini) out.push({ id: 'minimap', r: this.toCss(this.mini.bg.x, this.mini.bg.y, this.mini.bg.width, this.mini.bg.height) });
     if (this.lanternText.text) out.push({ id: 'lantern', r: this.toCss(this.lanternText.x, this.lanternText.y, this.lanternText.width, this.lanternText.height) });
     if (this.clockText.text) out.push({ id: 'clock', r: this.toCss(this.clockText.x - 28, this.clockText.y, this.clockText.width + 28, this.clockText.height) });

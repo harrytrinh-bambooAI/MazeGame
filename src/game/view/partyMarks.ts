@@ -7,6 +7,7 @@ import type { World } from '@/sim/world';
 import { EMOTES, EMOTE_SHOW_MS, type ShownEmote } from '@/party/emote';
 import { pingLevel, PING_BARS, PING_COLORS } from '@/party/pingLevel';
 import { DEPTH, RES } from '../config';
+import { spreadTags } from './tagSpread';
 
 /** Màu theo chỗ (khác nhau rõ, không chỉ dựa vào màu: còn chấm số 1–3 và tên). */
 export const SEAT_COLORS = [0x2de2ff, 0xff7ab8, 0xb8ff3c] as const;
@@ -15,6 +16,8 @@ export const SEAT_CSS = ['#2DE2FF', '#FF7AB8', '#B8FF3C'] as const;
 export const CLASS_COLORS: Record<string, number> = { guardian: 0x2f6bff, ranger: 0x2e8b57, mage: 0x6a3de8 };
 /** Khung chân dung nghề trong atlas `icons_portraits` (IN-05). */
 export const portraitFrame = (cls: string, g: string) => `${cls}_${g === 'f' ? 'female' : 'male'}`;
+/** Một hàng thẻ tên (px thế giới): chữ cao ~24 + chấm số chỗ bên dưới. */
+const TAG_ROW = 34;
 export const CLASS_GLYPH: Record<string, string> = { guardian: '🛡', ranger: '🏹', mage: '🔮' };
 
 /** Phần hồ sơ anh hùng mà thẻ tên cần (cùng hình với `HeroProfile` của lớp net, khai báo lại để lớp game không import net). */
@@ -89,10 +92,12 @@ export class PartyMarks {
     this.growTo();
     const g = this.g.clear();
     const calm = this.reduceMotion();
-    for (const h of this.world.heroes) this.one(g, h, now, calm);
+    // Luật 14: tên các bé đứng sát nhau không chồng chữ → thẻ nâng lên từng hàng (1 hàng = thẻ + chấm số chỗ).
+    const lift = spreadTags(this.world.heroes.map((h) => ({ x: h.pos.x + 10, w: this.tags[h.seat]!.width + 21, y: h.pos.y - (h.state === 'down' ? 56 : 100) })), TAG_ROW);
+    this.world.heroes.forEach((h, k) => this.one(g, h, now, calm, lift[k]!));
   }
 
-  private one(g: Phaser.GameObjects.Graphics, h: Hero, now: number, calm: boolean) {
+  private one(g: Phaser.GameObjects.Graphics, h: Hero, now: number, calm: boolean, lift: number) {
     const i = h.seat;
     const col = SEAT_COLORS[i % 3]!;
     const x = h.pos.x;
@@ -104,7 +109,7 @@ export class PartyMarks {
     // Vòng dưới chân.
     g.lineStyle(me ? 4 : 3, col, ghost ? 0.25 : me ? 0.95 : 0.75).strokeEllipse(x, y + 22, 54, 22);
     // Thẻ tên + chấm số chỗ (1–3 chấm) trên thanh máu; mình có thêm ▼.
-    const ty = y - (h.state === 'down' ? 56 : 100);
+    const ty = y - (h.state === 'down' ? 56 : 100) - lift;
     tag.setPosition(x, ty).setAlpha(ghost ? 0.4 : 1);
     for (let k = 0; k <= i; k++) g.fillStyle(col, ghost ? 0.4 : 1).fillCircle(x - i * 5 + k * 10, ty + 8, 3);
     // Cột sóng ping bên phải thẻ tên (xanh/vàng/đỏ, không số; chưa biết = 3 cột xám mờ).
