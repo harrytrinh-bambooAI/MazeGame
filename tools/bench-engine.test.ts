@@ -3,12 +3,13 @@
 import { writeFileSync } from 'node:fs';
 import { describe, it } from 'vitest';
 import { getContent, type ClassId } from '@/content';
+import { kitSkillsFor } from '@/domain/character/classKit';
 import { skillsFor } from '@/domain/character/skills';
 import { referenceHeroGear, referenceHeroStats } from '@/domain/testing/heroes';
 import { Enemy } from '@/sim/enemy';
 import { parseAsciiLevel } from '@/sim/level';
 import { laneOfLoadout } from '@/sim/engines/lanes';
-import type { EngineLane } from '@/sim/engines';
+import { Engines, type EngineLane } from '@/sim/engines';
 import { NO_INPUT } from '@/sim/types';
 import { World } from '@/sim/world';
 
@@ -47,7 +48,8 @@ function run(cls: ClassId, level: number, lane: EngineLane | null, seed: string,
   const stats = referenceHeroStats(content, cls, level);
   const w = new World(parseAsciiLevel('t', 'forest', level, MAP), content, { seed, heroStats: stats, heroGear: referenceHeroGear(content, cls, level), ...(lane ? { engines: { lanes: [lane] } } : {}) });
   const h = w.heroes[0]!;
-  h.skills = skillsFor(content, cls, level);
+  // Lối CHUỖI (K-251229-354): chiêu theo bộ nghề như khi chơi thật (CLASS_KIT_LIVE: Pháp sư cấp 10 có 2 chiêu, cấp 20+ có 3); Lối khác giữ skillsFor (số y bản cũ).
+  h.skills = cast ? kitSkillsFor(content, cls, level, undefined, WEAPON[cls]) : skillsFor(content, cls, level);
   h.weapon = WEAPON[cls];
   if (cls === 'guardian') h.hasShield = true;
   w.godMode = true; // bé không ngã: ván đủ 60 s ở mọi cấp
@@ -61,7 +63,15 @@ function run(cls: ClassId, level: number, lane: EngineLane | null, seed: string,
     w.enemies.push(e);
   };
   for (let i = 0; i < foes; i++) spawn(i);
-  let total = 0, direct = 0, directN = 0, eng = 0, blocks = 0, kills = 0, engHits = 0;
+  let total = 0, direct = 0, directN = 0, eng = 0, blocks = 0, kills = 0, engHits = 0, chainCasts = 0;
+  // Chiêu kích qua chuỗi = sự kiện skillCast phát ra TRONG bước cỗ máy (chain.run); chiêu bé tự bấm phát trong tryCast.
+  const ev = w as unknown as { events: { type: string }[] };
+  const orig = Engines.prototype.tick;
+  if (cast) Engines.prototype.tick = function (this: Engines, world) {
+    const n = ev.events.length;
+    orig.call(this, world);
+    for (let i = n; i < ev.events.length; i++) if (ev.events[i]!.type === 'skillCast') chainCasts++;
+  };
   for (let t = 0; t < TICKS; t++) {
     let near: Enemy | null = null;
     for (const e of w.enemies) if (e.alive && (!near || Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) < Math.hypot(near.pos.x - h.pos.x, near.pos.y - h.pos.y))) near = e;
@@ -80,13 +90,14 @@ function run(cls: ClassId, level: number, lane: EngineLane | null, seed: string,
     for (let i = w.enemies.length - 1; i >= 0; i--) if (!w.enemies[i]!.alive) w.enemies.splice(i, 1);
     while (w.enemies.length < foes) spawn(uid);
   }
-  return { dps: total / (TICKS / 60), directPerHit: directN ? direct / directN : 0, engShare: total ? eng / total : 0, blocks, kills, engHits, hitsPerKill: kills ? directN / kills : 0 };
+  Engines.prototype.tick = orig;
+  return { dps: total / (TICKS / 60), directPerHit: directN ? direct / directN : 0, engShare: total ? eng / total : 0, blocks, kills, engHits, hitsPerKill: kills ? directN / kills : 0, chainCasts };
 }
 
 const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 function measure(cls: ClassId, level: number, lane: EngineLane | null, foes: number, tank = false, cast = false) {
   const rs = SEEDS.map((s) => run(cls, level, lane, s, foes, tank, cast));
-  return { per: rs.map((r) => r.dps), hitsPerKill: avg(rs.map((r) => r.hitsPerKill)), engHits: avg(rs.map((r) => r.engHits)), dps: avg(rs.map((r) => r.dps)), directPerHit: avg(rs.map((r) => r.directPerHit)), engShare: avg(rs.map((r) => r.engShare)), blocks: avg(rs.map((r) => r.blocks)), kills: avg(rs.map((r) => r.kills)) };
+  return { per: rs.map((r) => r.dps), hitsPerKill: avg(rs.map((r) => r.hitsPerKill)), engHits: avg(rs.map((r) => r.engHits)), dps: avg(rs.map((r) => r.dps)), directPerHit: avg(rs.map((r) => r.directPerHit)), engShare: avg(rs.map((r) => r.engShare)), blocks: avg(rs.map((r) => r.blocks)), kills: avg(rs.map((r) => r.kills)), chainCasts: avg(rs.map((r) => r.chainCasts)) };
 }
 
 describe.runIf(process.env.BENCH_ENGINE === '1')('bench-engine', () => {
@@ -98,7 +109,7 @@ describe.runIf(process.env.BENCH_ENGINE === '1')('bench-engine', () => {
         const off = measure(L.cls, r.level, null, FOES, false, L.cast);
         const on = measure(L.cls, r.level, lane, FOES, false, L.cast);
         const idx = on.per.map((d, i) => (d / off.per[i]!) * 100); // cùng seed bật / tắt
-        rows.push({ lane: L.id, cls: L.cls, level: r.level, tier: r.t, stars: r.s, dpsOff: off.dps, dpsOn: on.dps, index: (on.dps / off.dps) * 100, idxMin: Math.min(...idx), idxMax: Math.max(...idx), engShare: on.engShare, engHits: on.engHits, blocks: on.blocks, kills: on.kills, hitsPerKill: off.hitsPerKill });
+        rows.push({ lane: L.id, cls: L.cls, level: r.level, tier: r.t, stars: r.s, dpsOff: off.dps, dpsOn: on.dps, index: (on.dps / off.dps) * 100, idxMin: Math.min(...idx), idxMax: Math.max(...idx), engShare: on.engShare, engHits: on.engHits, blocks: on.blocks, kills: on.kills, hitsPerKill: off.hitsPerKill, chainCasts: on.chainCasts });
       }
     // Tầng theo cấp (O-5 TC-091 R2, B-K-251229-335): cùng cấp, đo T0..T3 (⭐0) để kiểm mỗi tầng không yếu hơn tầng trước. T4 khoá (t4Live=false) nên không đo.
     const tiers: unknown[] = [];
@@ -107,7 +118,7 @@ describe.runIf(process.env.BENCH_ENGINE === '1')('bench-engine', () => {
         const off = measure(L.cls, level, null, FOES, false, L.cast);
         for (const t of [0, 1, 2, 3]) {
           const on = measure(L.cls, level, laneAt(L.id, t, 0), FOES, false, L.cast);
-          tiers.push({ lane: L.id, level, tier: t, index: (on.dps / off.dps) * 100, engShare: on.engShare, engHits: on.engHits });
+          tiers.push({ lane: L.id, level, tier: t, index: (on.dps / off.dps) * 100, engShare: on.engShare, engHits: on.engHits, chainCasts: on.chainCasts });
         }
       }
     const single: unknown[] = [];

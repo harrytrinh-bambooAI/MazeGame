@@ -14,10 +14,12 @@ export interface LaneParams {
   decay?: number;
   /** LAN: tầm tìm quái kế (ô). */
   range?: number;
+  /** CHUỖI (K-251229-354): `threshold` = số lần bé tự tung chiêu cho một lần kích (`onCast`); vắng = 1. */
   /** TÍCH: số lớp để nổ; trần lớp (thiếu = không trần); bán kính nổ (ô); sát thương nổ = đòn kích × burstMul. */
   threshold?: number;
   cap?: number;
   radius?: number;
+  /** CHUỖI (K-251229-354): `burstMul` = hệ số sát thương (`damageMul`) của chiêu kích qua chuỗi; vắng = 1. */
   burstMul?: number;
   /** TÍCH kiểu Khiên Dày Lên: > 0 = lớp chồng lên BÉ mỗi lần bé chặn đòn (không chồng lên quái); nổ quanh bé, sát thương = công của bé × burstMul. */
   onBlock?: number;

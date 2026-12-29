@@ -135,6 +135,34 @@ describe('CHUỖI · cổng hồi chiêu / mana (AC-092-2-3)', () => {
   });
 });
 
+describe('CHUỖI · tham số theo tầng (K-251229-354)', () => {
+  it('threshold 2: lần tung chiêu thứ nhất không kích, lần thứ hai kích, đếm lại từ đầu', () => {
+    const { w, h } = setup({ kind: 'chain', params: { onCast: 1, threshold: 2 } }, [sk('K'), sk('L')]);
+    const q = () => w.engines!.queues[0]?.length ?? 0;
+    w.engines!.onCast(w, h, h.skills.K!);
+    expect(q()).toBe(0);
+    w.engines!.onCast(w, h, h.skills.K!);
+    expect(q()).toBe(1);
+    idle(w);
+    w.engines!.queues[0]!.length = 0;
+    w.engines!.onCast(w, h, h.skills.K!);
+    expect(q()).toBe(0);
+  });
+
+  it('burstMul nhân damageMul của chiêu kích qua chuỗi; chiêu bé tự tung giữ nguyên', () => {
+    const shot = [...content.skills.values()].find((s) => s.behavior === 'power_shot' && typeof s.params['damageMul'] === 'number')!;
+    const dmgOf = (burstMul?: number) => {
+      const { w, h } = setup({ kind: 'chain', params: { onCast: 1, ...(burstMul !== undefined ? { burstMul } : {}) } }, [sk('K'), { ...shot, key: 'L', cooldownMs: 0, manaCost: 0 }]);
+      w.engines!.onCast(w, h, h.skills.K!);
+      idle(w);
+      return w.heroShots[0]!.damage; // đạn đầu tiên = chiêu L kích qua chuỗi
+    };
+    const full = dmgOf();
+    expect(dmgOf(1)).toBe(full);
+    expect(dmgOf(0.5)).toBeCloseTo(full / 2, -0.5);
+  });
+});
+
 describe('CHUỖI · hạ quái bắn quái kề (AC-092-2-4)', () => {
   it('hạ quái, còn quái kề → thả chiêu nhắm quái gần nhất (khoảng cách, uid)', () => {
     const { w, h } = setup(KILL, [sk('K', 3000)]);

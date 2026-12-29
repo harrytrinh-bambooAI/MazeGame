@@ -1,5 +1,5 @@
 {
-  "_note": "Lối Chơi 0.9.2a (US-092-3, PD-518): 6 Lối, mỗi nghề 2. laneHints = điểm Gợi Ý Lối PD-526 (👥 💥 🛡: 2 / 1 / 0), thứ tự Lối trong nghề: Lối cũ trước (hòa → Lối cũ). starAt: starAt[0] riêng từng Lối theo PD-523 (⭐1 ≈ 10 phút ở T2 cấp 20; đo bot: Khiên 1,67 / Sét 140,7 / Dấu 46 / Giáo 195,7 kích hoạt mỗi phút; Phép Kích Phép và Hạ Một Nổ Nhiều CHƯA đo được (CHUỖI chưa có sự kiện đếm / bé bench chỉ có 1 chiêu) nên 1200 / 400 là [tạm] chờ Ben K-251229-345); capPerRun = 1 nên chỉ starAt[0] có tác dụng, các ngưỡng sau tăng theo cùng tỉ lệ 150:400:900:1800:3200 chỉ để mảng tăng dần (không tác dụng). chain (CHUỖI): onCast > 0 = tung chiêu kích chiêu kế; onKill > 0 = hạ quái kích chiêu nhắm quái kề trong range ô. Phép Kích Phép chỉ có cờ onCast nên 5 tầng cùng tham số (khác nhau ở tên / icon / chiêu T4). params / mastery là [tạm] (Ben / QC đo bằng bot). spread = LAN (jumps, growMul, decay, range); stack = TÍCH (threshold, cap, radius, burstMul); range, radius tính bằng ô; khớp LaneParams của sim. Chiêu lớn T4 dùng hành vi sim có sẵn, hồi 30 s, mana cao hơn chiêu kho của nghề. perStar chỉ tăng quy mô, không tăng sát thương đơn.",
+  "_note": "Lối Chơi 0.9.2a (US-092-3, PD-518): 6 Lối, mỗi nghề 2. laneHints = điểm Gợi Ý Lối PD-526 (👥 💥 🛡: 2 / 1 / 0), thứ tự Lối trong nghề: Lối cũ trước (hòa → Lối cũ). starAt: starAt[0] riêng từng Lối theo PD-523 (⭐1 ≈ 10 phút ở T2 cấp 20; đo bot: Khiên 1,67 / Sét 140,7 / Dấu 46 / Giáo 195,7 kích hoạt mỗi phút; Phép Kích Phép và Hạ Một Nổ Nhiều CHƯA đo được (CHUỖI chưa có sự kiện đếm / bé bench chỉ có 1 chiêu) nên 1200 / 400 là [tạm] chờ Ben K-251229-345); capPerRun = 1 nên chỉ starAt[0] có tác dụng, các ngưỡng sau tăng theo cùng tỉ lệ 150:400:900:1800:3200 chỉ để mảng tăng dần (không tác dụng). chain (CHUỖI): onCast > 0 = tung chiêu kích chiêu kế; onKill > 0 = hạ quái kích chiêu nhắm quái kề trong range ô. CHUỖI theo tầng (K-251229-354): burstMul = hệ số sát thương chiêu kích qua chuỗi; threshold = số lần bé tự tung chiêu cho một lần kích (vắng = 1). params / mastery là [tạm] (Ben / QC đo bằng bot). spread = LAN (jumps, growMul, decay, range); stack = TÍCH (threshold, cap, radius, burstMul); range, radius tính bằng ô; khớp LaneParams của sim. Chiêu lớn T4 dùng hành vi sim có sẵn, hồi 30 s, mana cao hơn chiêu kho của nghề. perStar chỉ tăng quy mô, không tăng sát thương đơn.",
   "elementStyles": {
     "kim": {
       "colors": [
@@ -545,7 +545,9 @@
           "name": "Phép Nhỏ",
           "icon": "🔥",
           "params": {
-            "onCast": 1
+            "onCast": 1,
+            "threshold": 3,
+            "burstMul": 0.1
           }
         },
         {
@@ -554,7 +556,9 @@
           "name": "Phép Nối",
           "icon": "🔥🔗",
           "params": {
-            "onCast": 1
+            "onCast": 1,
+            "threshold": 2,
+            "burstMul": 0.15
           }
         },
         {
@@ -563,7 +567,9 @@
           "name": "Phép Chuỗi",
           "icon": "🔥➕",
           "params": {
-            "onCast": 1
+            "onCast": 1,
+            "threshold": 2,
+            "burstMul": 0.3
           }
         },
         {
@@ -572,7 +578,8 @@
           "name": "Phép Dồn",
           "icon": "🔥💥",
           "params": {
-            "onCast": 1
+            "onCast": 1,
+            "burstMul": 2
           }
         },
         {
@@ -581,7 +588,8 @@
           "name": "Phép Vòng",
           "icon": "🔥✨",
           "params": {
-            "onCast": 1
+            "onCast": 1,
+            "burstMul": 2
           },
           "skill": {
             "id": "tal_phep_kich_phep_t4",
@@ -645,7 +653,8 @@
           "icon": "🌿",
           "params": {
             "onKill": 1,
-            "range": 2.0
+            "range": 2.0,
+            "burstMul": 0.25
           }
         },
         {
@@ -655,7 +664,8 @@
           "icon": "🌿🔗",
           "params": {
             "onKill": 1,
-            "range": 2.5
+            "range": 2.5,
+            "burstMul": 0.5
           }
         },
         {
@@ -665,7 +675,8 @@
           "icon": "🌿➕",
           "params": {
             "onKill": 1,
-            "range": 3.0
+            "range": 3.0,
+            "burstMul": 1
           }
         },
         {
@@ -675,7 +686,8 @@
           "icon": "🌿💥",
           "params": {
             "onKill": 1,
-            "range": 3.5
+            "range": 3.5,
+            "burstMul": 4
           }
         },
         {
@@ -685,7 +697,8 @@
           "icon": "🌿🏹",
           "params": {
             "onKill": 1,
-            "range": 4.0
+            "range": 4.0,
+            "burstMul": 4
           },
           "skill": {
             "id": "tal_ha_mot_no_nhieu_t4",

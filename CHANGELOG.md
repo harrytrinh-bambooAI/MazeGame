@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Hai Lối CHUỖI giờ mạnh dần theo tầng: Phép Kích Phép tầng thấp chỉ kích phép phụ sau 2–3 lần tung chiêu và phép phụ yếu, tầng 3 kích mỗi lần và mạnh gấp đôi; Hạ Một Nổ Nhiều mạnh dần từ 0,25× đến 4× [K-251229-354]
 - Hai quái đứng sát nhau không còn bị nhãn tên và cấp chồng lên thành chữ dính: chỉ nhãn của quái gần bạn hơn được hiện [B-K-251229-350]
 - Đòn cỗ máy giờ vẽ đúng họ hình của hệ (Kim / Sét / Thực Vật, to dần theo tầng) và số gộp có icon của hệ đứng trước; số đòn và sức mạnh không đổi [K-251229-349]
 - Hiệu ứng cỗ máy giờ to và sáng dần theo tầng (tầng 1 nhỏ và mờ nhất, tầng 5 to và rực nhất), không chỉ nhiều hạt hơn; số đòn và sức mạnh không đổi [K-251229-346]
