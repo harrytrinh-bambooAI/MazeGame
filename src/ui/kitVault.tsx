@@ -95,7 +95,7 @@ export function KitVault({ app, c, inMaze, qty, initialPick }: { app: App; c: Ch
       <p class="muted small kit-hint" data-testid="kit-hint">
         {inMaze ? 'Đổi chiêu ở làng.' : picked ? `Chạm ô 1, 2 hoặc 3 để đặt ${picked.skill.name.split(' ·')[0]}.` : 'Chạm một chiêu, rồi chạm ô cần thay.'}
       </p>
-      {picked && picked.unlocked && (() => {
+      {picked && picked.unlocked && picked.skill.line !== 'talent' && (() => {
         const flags = tierFlags(picked.skill);
         const tier = tierOf(flags, picked.skill.id);
         const cost = tier < 3 ? cfg.tierCost[tier - 1]! : 0;

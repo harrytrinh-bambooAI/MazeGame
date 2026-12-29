@@ -134,7 +134,7 @@ export function kitVault(content: Content, classId: ClassId, level: number, flag
   if (!k) return [];
   const set = kitSetOf(content, classId, weapon);
   const all = (set ? content.classKit.weaponSkills.filter((s) => s.classId === classId && s.weapon === set && !s.variantOf) : kitSkillsOf(content, classId)) as KitSkill[];
-  return k.lines.map((l) => ({
+  const lines: KitVaultLine[] = k.lines.map((l) => ({
     id: l.id,
     name: l.name,
     skills: all
@@ -142,6 +142,10 @@ export function kitVault(content: Content, classId: ClassId, level: number, flag
       .sort((a, b) => a.level - b.level)
       .map((s) => ({ skill: kitResolve(content, s, flags), level: s.level, unlocked: kitUnlocked(s, level) })),
   }));
+  // Chiêu lớn Trấn Phái đã mua (US-091-11): thêm một dòng để bé chọn gắn ô K/L/Space qua giao diện (BUG-T091-1).
+  const tal = talentSkillsOf(content, classId, flags);
+  if (tal.length) lines.push({ id: 'talent', name: 'Trấn Phái', skills: tal.map((s) => ({ skill: { ...s, line: 'talent', level: 0, kitOnly: false } as KitSkill, level: 0, unlocked: true })) });
+  return lines;
 }
 
 /** Các chiêu người chơi được mang ở cấp này: dưới cấp 10 chỉ chiêu nhập môn (nếu đủ cấp 3); từ cấp 10 là mọi chiêu mốc đã mở. */

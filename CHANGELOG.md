@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chiêu lớn Trấn Phái (tầng 4) nay hiện trong Balo → Sách → Kho chiêu để bé gắn vào ô K / L / Space bằng tay (trước đó chỉ gắn được bằng lệnh) [B-K-251229-330]
 - Kiểm tra tự động: ca cờ Trấn Phái tắt (tab Trấn Phái ẩn; kho chiêu nghề vừa khung) tự tắt cờ thay vì tin vào dữ liệu đang bật [B-K-251229-327]
 - Cân lại sức mạnh 3 Lối theo đường cong đã định (đầu yếu, cấp 35–40 bùng nổ): Sét Nhảy bớt mạnh ở cấp thấp, Dấu Chồng nay nổ được với quái thường, Khiên Dày Lên nổ đều hơn ở tầng 3; bảng đo còn 3/21 ô lệch (Khiên, có lý do) [B-K-251229-329]
 - Thêm công cụ đo cỗ máy Lối `node tools/bench-engine.mjs` (chỉ đo, không đổi số): chỉ số mỗi Lối theo cấp so với bé không Lối, ghi bảng ra Docs/qa/tc091-r1 [B-K-251229-328]

@@ -1,6 +1,6 @@
 // US-091-11 · AC-091-11-1, 11-3, 11-6, 11-7, FC-091-11-8 (TC-091-11-1, 3, 6, 7, 8). AC-11-2 (HUD 3 nút) và AC-11-4 (tung chiêu trong ván) kiểm ở e2e / sim, không ở domain.
 import { buildContent, RAW_CONTENT, type ClassId } from '@/content';
-import { kitLoadoutIds, kitPool, kitSkillsOf, kitSlotFlagDiff, kitSlotsAfter, talentSkillsOf } from './classKit';
+import { kitLoadoutIds, kitPool, kitSkillsOf, kitSlotFlagDiff, kitSlotsAfter, kitVault, talentSkillsOf } from './classKit';
 import { variantOfSkill } from './skillBooks';
 import { storyFlag } from '../story/story';
 import { talentFlag, talentRespecFlags } from './talents';
@@ -31,6 +31,19 @@ describe('chiêu lớn Trấn Phái vào 3 ô', () => {
       for (const x of add) f2[x] = true;
       expect(kitLoadoutIds(on, c, 40, f2)[1]).toBe(id);
       expect(kitLoadoutIds(on, c, 40, f2)).not.toEqual(before);
+    }
+  });
+
+  it('BUG-T091-1 · AC-091-11-1: kho chiêu hiện cho giao diện (kitVault) có chiêu lớn đã mở; chưa mua / cờ tắt / không cờ thì không', () => {
+    for (const c of classes) {
+      const id = `tal_${LANE[c]}_t4`;
+      const ids = (content: typeof on, f?: F) => kitVault(content, c, 40, f).flatMap((l) => l.skills.filter((s) => s.unlocked).map((s) => s.skill.id));
+      expect(ids(on, flagsOf(c, [1, 2, 3, 4]))).toContain(id);
+      expect(ids(on, flagsOf(c, [1, 2, 3]))).not.toContain(id);
+      expect(ids(off, flagsOf(c, [1, 2, 3, 4]))).not.toContain(id);
+      expect(ids(on, {})).not.toContain(id);
+      expect(ids(on, undefined)).not.toContain(id);
+      expect(ids(on, flagsOf(c, [1, 2, 3, 4]))).toHaveLength(kitPool(on, c, 40, undefined, flagsOf(c, [1, 2, 3, 4])).length);
     }
   });
 
