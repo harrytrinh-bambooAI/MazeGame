@@ -266,7 +266,7 @@ test('ACC-ID · ✖ gỡ khỏi máy này (máy chủ còn) + máy bị đá nh�
     await A.page.getByTestId('delete-confirm-name').fill('kem');
     await A.page.getByTestId('delete-confirm').click();
     await expect(A.page.getByTestId('continue')).toHaveCount(0);
-    expect(await A.page.evaluate(() => window.__mca!.app.store.get().characters.length)).toBe(0);
+    await expect.poll(() => A.page.evaluate(() => window.__mca!.app.store.get().characters.length)).toBe(0); // xoá xong về 0 sau < 1,5 s (BUG-R3-01)
     expect(await serverGold(id)).toBe('777'); // máy chủ còn nguyên
     await A.page.getByTestId('login-by-id').click();
     await keys(A.page, id);
