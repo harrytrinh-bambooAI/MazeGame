@@ -1,5 +1,5 @@
 # Trấn Phái kiểu Ascendancy: cây riêng cho từng nghề, từng bé (TRAN-PHAI-ASCENDANCY)
-Phiên bản: v1.02 · 2026-12-30 · (PO) Mia (PO-1) · thẻ K-251229-390 + K-251230-426 · nhánh docs/us-093
+Phiên bản: v1.03 · 2026-12-30 · (PO) Mia (PO-1) · thẻ K-251229-390 + K-251230-426 + K-251230-437 · nhánh docs/us-093
 Nguồn: lời Harry 29/12 "làm theo giống Ascendancy của PoE, cho từng class và nhân vật"; `src/content/data/talents.json`, `engines.json`, `src/domain/character/talents.ts` trên `origin/release/0.9.2` (đọc 29/12); GAMEPLAY-NEXT-PLAN §5.2–5.3 (TRAN-PHAI-01); US-093-HARRY-1229 mục 3–4 (4a, 4b); PD-504, PD-516, PD-551..554, PD-559.
 Loại: yêu cầu sản phẩm (PO), thay phần "cây" của US-093-4b. Chỉ tài liệu, game không đổi.
 Xếp bản: **0.9.3** (Jarvis dời từ 0.9.4 lên, 29/12). Cỡ: **L** (≈ 12 agent-ngày, Ben xác nhận, mục 8).
@@ -91,7 +91,7 @@ flowchart LR
   set_nhay2 --> set_nhayb(["· Sét Xa (1)"])
   set_nhaya -. chọn 1 .- set_nhayb
   TAM --> phep_kich_phep0["● Phép Nhỏ (0)"] --> phep_kich_phep1["● Phép Nối (1)"] --> phep_kich_phep2["● Phép Chuỗi (1)"] --> phep_kich_phep3["● Phép Dồn (1)"] --> phep_kich_phep4["● Phép Vòng (3) T4 khoá"]
-  phep_kich_phep2 --> phep_kich_phepa(["· Nối Mạnh (1)"])
+  phep_kich_phep2 --> phep_kich_phepa(["· Hạ Nối (1)"])
   phep_kich_phep2 --> phep_kich_phepb(["· Nối Mạnh (1)"])
   phep_kich_phepa -. chọn 1 .- phep_kich_phepb
   TAM --> tuong_bangA["● Tường Băng (1)"]
@@ -109,8 +109,8 @@ flowchart LR
 | `set_nhay.m2a` Nhảy Thêm | Lối LAN | · nhỏ · 1 | `set_nhay.t2` · cấp 20 · `excludes set_nhay.m2b` | nhảy thêm 1 lần (jumps +1) | tham số Lối |
 | `set_nhay.m2b` Sét Xa | Lối LAN | · nhỏ · 1 | `set_nhay.t2` · cấp 20 · `excludes set_nhay.m2a` | nhảy xa thêm nửa ô (range +0,5) | tham số Lối |
 | `phep_kich_phep.t0..t4` | Lối CHUỖI | ● lớn · 0/1/1/1/3 | chuỗi như hiện tại · 1/10/20/30/40 | **không đổi** (id, giá, cổng, cỗ máy, ⭐) | engines.json |
-| `phep_kich_phep.m2a` Nối Mạnh | Lối CHUỖI | · nhỏ · 1 | `phep_kich_phep.t2` · cấp 20 · `excludes phep_kich_phep.m2b` | nổ chuỗi mạnh hơn (burstMul +, số do E2-4, mọi tầng; PD-575) | tham số Lối |
-| `phep_kich_phep.m2b` Nối Mạnh | Lối CHUỖI | · nhỏ · 1 | `phep_kich_phep.t2` · cấp 20 · `excludes phep_kich_phep.m2a` | chiêu kích mạnh thêm ~10 % (burstMul) | tham số Lối |
+| `phep_kich_phep.m2a` Hạ Nối ⛓💀 | Lối CHUỖI | · nhỏ · 1 | `phep_kich_phep.t2` · cấp 20 · `excludes phep_kich_phep.m2b` | hạ quái cũng kích chiêu: `onKill` +1, kích thêm khi hạ quái có quái khác ở gần, mọi tầng (PD-575 v2, PD-578); khác Nối Mạnh: kích NHIỀU lần hơn, không phải mạnh hơn | tham số Lối |
+| `phep_kich_phep.m2b` Nối Mạnh ⛓💥 | Lối CHUỖI | · nhỏ · 1 | `phep_kich_phep.t2` · cấp 20 · `excludes phep_kich_phep.m2a` | chiêu kích mạnh thêm ~10 % (burstMul) | tham số Lối |
 | `tuong_bang.a` Tường Băng | Tường Băng | ● lớn · 1 | Tâm · cấp 10 + TL-mage-10 · `excludes mua_phep.a` | dựng tường băng chặn / làm chậm quái 4 s; một mình: tường che bé | `ice_wall` (⚑ Ben) |
 | `tuong_bang.b1` Tường Dài | Tường Băng | · nhỏ · 1 | `tuong_bang.a` · cấp 20 | tường dài thêm 1 ô | tham số |
 | `tuong_bang.b2` Tường Lâu | Tường Băng | · nhỏ · 1 | `tuong_bang.a` · cấp 20 | tường lâu thêm 2 s (`dur` +2000 ms; PD-571) | tham số chiêu phụ |
@@ -232,6 +232,7 @@ Phong cách (ART-SYNC-01): bay_day → 🌿🔗 Thực vật lục, dây leo · 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.03 | 2026-12-30 | Nút `phep_kich_phep.m2a` đổi từ "Nối Mạnh" (trùng m2b) thành "Hạ Nối" ⛓💀 = `onKill` +1, hạ quái cũng kích chiêu (PD-575 sửa, PD-578; theo đề xuất Ben REVIEW-E2-2a, Jarvis chốt K433-DONE); sửa sơ đồ + bảng | (PO) Mia (PO-1) |
 | v1.02 | 2026-12-30 | Chốt 6 điểm PO của Ben (EST-093 §8.5): thêm 2 khoá chiêu phụ `dur` / `slow` (PD-571); đổi tên 4 nút cho đúng nghĩa: Đỡ Nhanh → Lao Nhanh, Mưa Lâu → Mưa Nhanh, Lớp Dày → Nổ Sớm, Nối Nhanh → Nối Mạnh (PD-572..575); sửa chữ mô tả 8 nút; AC-TP-9 theo khoá của Lối / chiêu phụ; `earnLive` bật cùng 4a (PD-576); `fx` Núi Trấn tạm `ice` (PD-577); thẻ K-251230-426 | (PO) Mia (PO-1) |
 | v1.01 | 2026-12-29 | Theo Jarvis (Harry chê "không thấy nút to / nhỏ, không rẽ nhánh"): **2 Lối LIVE thêm nút nhỏ + ngã rẽ T2** (2 nút nhỏ chọn 1), cây 20 nút / 4 hướng, Lối trọn 7 ≤ 8, không hoàn điểm; sơ đồ mermaid ● to · nhỏ cho từng nghề; mục "Cho Ben" (B1 sim chiêu lớn phụ, B2 save theo bé); AC-TP-1..5, 8 sửa; PD-559 + PD-560 sửa | (PO) Mia (PO-1), K-251229-390 |
 | v1.00 | 2026-12-29 | Bản đầu (đã thay bằng v1.01): cây 16 nút / 4 hướng cho 3 nghề (2 Lối giữ nguyên + 2 tuyệt kỹ phụ khoá nhau), điểm 2/mốc, theo từng bé, tab giao diện, dữ liệu + cỡ L, tác động golden, AC-TP-1..14; PD-560 | (PO) Mia (PO-1), K-251229-390 |
