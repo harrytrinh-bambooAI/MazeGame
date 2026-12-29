@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<!-- Mockup 0.9.1 Trấn Phái / Lối (Dom DES-1, B-K-251229-311) · Phiên bản: v1.00 · 2026-12-29
+     Mở: mockup.html?s=<tab|confirm|reject|hud|quest|icons>&st=<trạng thái>&sa=1 (giả vùng an toàn tai thỏ).
+     Token màu / chữ chép từ src/ui/styles.css :root (v0.9.0); class mới có tiền tố tp- (Trấn Phái). Chỉ là bản vẽ, Dev gắn vào base.tsx / HudScene. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup 0.9.1 Trấn Phái</title>
+<style>
+:root {
+  --bg: #14122b; --card: #222750; --line: #2f3566; --text: #f4f1e8; --muted: #c9c6e0; --eyebrow: #ffc857;
+  --cyan: #2de2ff; --orange: #ff7a1a; --lime: #9bff3c; --gold: #ffd23f;
+  --font: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif; --font-title: 'Baloo 2', 'Trebuchet MS', sans-serif;
+  --sa-t: 0px; --sa-r: 0px; --sa-b: 0px; --sa-l: 0px;
+  /* Mới (đề xuất): cỡ ô tầng + màu hệ của Lối đang xem (đặt theo Lối) */
+  --tp-node: 48px; --tp-gap: 6px;
+  --el: #2de2ff; --el-main: #dde6f5; --el-dark: #5b6478;
+}
+.sa { --sa-t: 0px; --sa-r: 59px; --sa-b: 21px; --sa-l: 59px; }
+@media (min-width: 900px) { :root { --tp-node: 56px; --tp-gap: 8px } }
+.el-kim { --el: #2de2ff; --el-main: #dde6f5; --el-dark: #5b6478 }
+.el-set { --el: #b266ff; --el-main: #d9b8ff; --el-dark: #6a2bd9 }
+.el-tv  { --el: #9bff3c; --el-main: #e6ffb0; --el-dark: #2f8f4e }
+* { box-sizing: border-box }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); overflow: hidden }
+button { font: inherit; color: inherit }
+.screen { position: fixed; inset: 0; padding: calc(6px + var(--sa-t)) calc(8px + var(--sa-r)) calc(6px + var(--sa-b)) calc(8px + var(--sa-l)); display: flex; flex-direction: column; gap: 6px }
+/* Khung Balo (giữ nguyên của 0.9.0, vẽ giản lược) */
+.topbar { display: flex; align-items: center; gap: 8px; height: 48px; flex: none }
+.topbar .tab { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--line); background: #1c2045; display: grid; place-items: center; font-size: 22px }
+.topbar .tab.on { border-color: var(--cyan); box-shadow: 0 0 0 2px #2de2ff55 }
+.topbar .grow { flex: 1 }
+.topbar .x { width: 46px; height: 46px; border-radius: 12px; border: 2px solid var(--line); background: #1c2045; font-size: 22px }
+.body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: 8px; border: 2px solid var(--line); border-radius: 16px; padding: 6px; background: #181a3a }
+.doll { border-radius: 12px; border: 2px dashed #2f3566; display: grid; place-items: center; color: #5d6390; font-size: 12px; text-align: center; background: repeating-linear-gradient(45deg, #1a1c3f 0 8px, #191b3b 8px 16px) }
+.col { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--tp-gap) }
+.groups { display: flex; gap: 6px; flex: none }
+.groups .g { min-width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: #1c2045; display: grid; place-items: center; font-size: 19px; padding: 0 4px }
+.groups .g.on { border-color: var(--cyan); box-shadow: 0 0 0 2px #2de2ff55 }
+
+/* ---------- Tab Trấn Phái (mới) ---------- */
+.tp-head { display: flex; align-items: center; gap: 6px; flex: none; height: 48px }
+.tp-sub { display: flex; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; flex: none }
+.tp-sub button { min-width: 52px; height: 44px; border: 0; background: #1c2045; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 2px; padding: 0 8px }
+.tp-sub button[aria-selected=true] { background: #233a5c; color: var(--cyan); box-shadow: inset 0 0 0 2px var(--cyan) }
+.tp-sub img { width: 26px; height: 26px }
+.tp-pts { margin-left: auto; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 10px; border-radius: 999px; background: #1c2045; border: 2px solid var(--line) }
+.tp-pip { width: 13px; height: 13px; transform: rotate(45deg); border-radius: 2px; flex: none }
+.tp-pip.spent { background: var(--el); box-shadow: 0 0 6px var(--el) }
+.tp-pip.free { border: 2px solid var(--el-main); background: transparent }
+.tp-pip.later { background: #2b2f52; border: 2px solid #3a3f6a; position: relative }
+.tp-pips { display: flex; gap: 5px; align-items: center }
+.tp-pips .sep { width: 2px; height: 16px; background: #3a3f6a; margin: 0 2px }
+.tp-num { font: 800 16px/1 var(--font-title); color: var(--el-main); min-width: 28px; text-align: right }
+.tp-done { font-weight: 800; color: #6dff9a; font-size: 15px }
+
+.tp-loi { display: flex; align-items: center; gap: 8px; flex: none; min-height: 50px; padding: 3px 8px 3px 3px; border-radius: 14px; background: linear-gradient(90deg, color-mix(in srgb, var(--el) 22%, #1c2045), #1c2045 70%); border: 2px solid color-mix(in srgb, var(--el) 55%, var(--line)) }
+.tp-loi-ic { position: relative; width: 46px; height: 46px; flex: none }
+.tp-loi-ic img { width: 46px; height: 46px; display: block }
+.tp-stars { position: absolute; left: -2px; right: -2px; bottom: -5px; display: flex; justify-content: center; gap: 0; font-size: 10px; line-height: 1; background: #14122bdd; border-radius: 6px; padding: 1px 1px }
+.tp-stars i { font-style: normal; color: #4a4f7a }
+.tp-stars i.on { color: var(--gold); text-shadow: 0 0 4px #ffd23f99 }
+.tp-loi-tx { min-width: 0; display: flex; flex-direction: column }
+.tp-loi-tx b { font: 800 16px/1.1 var(--font-title) }
+.tp-loi-tx small { font-size: 12px; line-height: 15px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+
+.tp-tree { flex: none; position: relative; display: grid; grid-template-columns: repeat(5, var(--tp-node)); justify-content: space-between; padding: 2px 4px 0 }
+.tp-wire { position: absolute; left: calc(4px + var(--tp-node) / 2); right: calc(4px + var(--tp-node) / 2); top: calc(2px + var(--tp-node) / 2); height: 4px; background: #3a3f6a; border-radius: 2px }
+.tp-wire i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--el); box-shadow: 0 0 6px var(--el); border-radius: 2px }
+.tp-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px }
+.tp-node { position: relative; width: var(--tp-node); height: var(--tp-node); border-radius: 14px; border: 3px solid var(--line); background: #1c2045; display: grid; place-items: center; padding: 0; cursor: pointer }
+.tp-node img { width: calc(var(--tp-node) - 12px); height: calc(var(--tp-node) - 12px) }
+.tp-node.owned { border-color: var(--el); background: color-mix(in srgb, var(--el) 22%, #1c2045); box-shadow: 0 0 10px color-mix(in srgb, var(--el) 60%, transparent) }
+.tp-node.can { border-color: var(--el-main); border-style: dashed; background: #1c2045 }
+.tp-node.lock img, .tp-node.quest img, .tp-node.prev img { filter: grayscale(0.85) brightness(0.6) }
+.tp-node.sel { outline: 3px solid var(--cyan); outline-offset: 2px }
+.tp-node .bd { position: absolute; right: -6px; top: -7px; min-width: 22px; height: 22px; border-radius: 11px; padding: 0 4px; display: grid; place-items: center; font: 800 11px/1 var(--font); background: #14122b; border: 2px solid var(--line); white-space: nowrap }
+.tp-node .bd.ok { color: #14122b; background: #6dff9a; border-color: #14122b }
+.tp-node .bd.q { border-color: var(--eyebrow) }
+.tp-node .big { position: absolute; left: -5px; bottom: -6px; font-size: 13px; line-height: 1; background: #14122b; border-radius: 8px; padding: 1px 2px }
+.tp-cost { display: flex; gap: 3px; height: 9px; align-items: center }
+.tp-cost i { width: 7px; height: 7px; transform: rotate(45deg); background: var(--el-main); border-radius: 1px; opacity: 0.85 }
+.tp-cost.zero i { background: transparent; border: 1.5px solid #5d6390 }
+
+.tp-detail { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 2px 4px 2px 6px; border-radius: 14px; background: #1c2045; border: 2px solid var(--line) }
+.tp-detail img { width: 32px; height: 32px; flex: none }
+.tp-detail .tx { min-width: 0; flex: 1; display: flex; flex-direction: column }
+.tp-detail .tx b { font-size: 14px; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.tp-detail .tx small { font-size: 12px; line-height: 15px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.tp-btn { min-width: 44px; min-height: 44px; border-radius: 12px; border: 2px solid var(--line); background: #1c2045; font-weight: 800; padding: 0 10px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex: none; cursor: pointer }
+.tp-btn.buy { background: linear-gradient(180deg, #ff9a3c, var(--orange)); border-color: #ffb36b; color: #14122b }
+.tp-btn.dim { opacity: 0.5 }
+.tp-btn.reset { border-color: var(--eyebrow); color: var(--eyebrow) }
+.tp-btn[aria-disabled=true] { opacity: 0.45; cursor: default }
+.tp-state { font-weight: 800; font-size: 14px; white-space: nowrap; padding: 0 4px; flex: none }
+.tp-state.ok { color: #6dff9a }
+.tp-state.q { color: var(--eyebrow) }
+
+/* Hộp xác nhận + thông báo */
+.veil { position: fixed; inset: 0; background: #0b0a1acc; display: grid; place-items: center; padding: calc(8px + var(--sa-t)) calc(8px + var(--sa-r)) calc(8px + var(--sa-b)) calc(8px + var(--sa-l)) }
+.tp-dlg { width: min(360px, 100%); border-radius: 18px; background: var(--card); border: 2px solid var(--eyebrow); padding: 12px; display: flex; flex-direction: column; gap: 10px; align-items: center; box-shadow: 0 8px 30px #000a }
+.tp-dlg .row { display: flex; align-items: center; gap: 10px }
+.tp-dlg .big { font-size: 34px }
+.tp-dlg img { width: 48px; height: 48px }
+.tp-dlg h3 { margin: 0; font: 800 20px/1.1 var(--font-title) }
+.tp-dlg .keep { display: flex; gap: 12px; font-size: 13px; color: var(--muted) }
+.tp-dlg .keep span { display: inline-flex; gap: 4px; align-items: center }
+.tp-dlg .btns { display: flex; gap: 12px }
+.tp-dlg .btns .tp-btn { min-width: 110px; justify-content: center; min-height: 48px; font-size: 16px }
+.tp-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + var(--sa-b)); display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 14px; background: #3a1420; border: 2px solid #ff6b6b; font-weight: 800; box-shadow: 0 6px 20px #000a; white-space: nowrap }
+.tp-toast img { width: 28px; height: 28px }
+
+/* HUD giản lược + đồng hồ cỗ máy (mới) */
+.hud { position: fixed; inset: 0; background: radial-gradient(circle at 55% 55%, #1f3a2a, #0f1a16 70%) }
+.hud .grid { position: absolute; inset: 0; background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px); background-size: 32px 32px }
+.hud-card { position: absolute; left: calc(8px + var(--sa-l)); top: calc(6px + var(--sa-t)); width: clamp(210px, 33vw, 290px); height: clamp(84px, 24vh, 104px); border: 2px solid #2f8fa8; border-radius: 6px; background: #14122bcc }
+.hud-card .lv { position: absolute; left: 8px; top: 10px; width: 58px; height: 58px; border-radius: 50%; border: 5px solid #2f6bff; display: grid; place-items: center; font: 800 22px/1 var(--font-title) }
+.hud-card .bars { position: absolute; left: 76px; right: 10px; top: 12px; display: flex; flex-direction: column; gap: 5px; font-size: 11px }
+.hud-card .bars i { display: block; height: 9px; border-radius: 5px; background: #38e07b }
+.hud-card .bars i + i { background: #2de2ff; height: 6px }
+.hud-btns { position: absolute; left: calc(8px + var(--sa-l) + clamp(210px, 33vw, 290px) + 8px); top: calc(6px + var(--sa-t)); display: flex; gap: 8px }
+.hud-btns span { width: 52px; height: 52px; border-radius: 14px; border: 3px solid #c9c6e0; background: #1b2150; display: grid; place-items: center; font-size: 20px }
+.hud-goal { position: absolute; right: calc(8px + var(--sa-r)); top: calc(6px + var(--sa-t)); width: clamp(170px, 27vw, 250px); min-height: 56px; border: 2px solid #c8641a; border-radius: 4px; background: #14122bcc; padding: 6px 8px; font-size: 13px; font-weight: 700 }
+.hud-goal .eb { color: var(--eyebrow); font-size: 11px; letter-spacing: .5px }
+.hud-goal .gl { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 15px }
+.hud-goal img { width: 24px; height: 24px }
+.hud-stick { position: absolute; left: calc(24px + var(--sa-l)); bottom: calc(16px + var(--sa-b)); width: 110px; height: 110px; border-radius: 50%; border: 3px solid #2f8fa8aa; background: #0f1a2a88 }
+.hud-skills { position: absolute; right: calc(10px + var(--sa-r)); bottom: calc(8px + var(--sa-b)); width: 190px; height: 150px }
+.hud-skills span { position: absolute; border-radius: 50%; border: 3px solid #6a6f9a; background: #1b2150cc; display: grid; place-items: center; font-weight: 800; font-size: 13px }
+.hud-hero { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 44px; height: 56px; border-radius: 10px; background: linear-gradient(#5aa0ff, #2f4fb8); border: 3px solid #14122b }
+.hud-mob { position: absolute; width: 30px; height: 30px; border-radius: 8px; background: #6b2a8a; border: 3px solid #14122b }
+.hud-mob b { position: absolute; top: -18px; left: -6px; display: flex; gap: 1px }
+.hud-mob b i { width: 7px; height: 7px; transform: rotate(45deg); background: var(--el); border: 1px solid #14122b }
+.tp-gauge { position: absolute; left: calc(8px + var(--sa-l) + 4px); top: calc(6px + var(--sa-t) + clamp(84px, 24vh, 104px) - 14px); height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 2px; border-radius: 14px; background: #14122bee; border: 2px solid var(--el); box-shadow: 0 0 8px color-mix(in srgb, var(--el) 50%, transparent); pointer-events: none }
+.tp-gauge img { width: 24px; height: 24px }
+.tp-gauge .lyr { display: flex; gap: 3px }
+.tp-gauge .lyr i { width: 9px; height: 9px; transform: rotate(45deg); border-radius: 1px; background: #2b2f52; border: 1.5px solid #4a4f7a }
+.tp-gauge .lyr i.on { background: var(--el); border-color: var(--el-main) }
+.tp-gauge .jmp { font: 800 15px/1 var(--font-title); color: var(--el-main) }
+.tp-gauge .st { font-size: 10px; color: var(--gold); letter-spacing: -1px }
+.tp-gauge .st i { font-style: normal; color: #4a4f7a }
+.tp-gauge .st i.on { color: var(--gold) }
+
+/* Nhật ký nhiệm vụ: thẻ Thử Luyện (mới, theo khung danh sách nhiệm vụ có sẵn) */
+.qj { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px }
+.qj-list { display: flex; flex-direction: column; gap: 6px; min-height: 0 }
+.qj-item { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 8px 4px 4px; border-radius: 14px; border: 2px solid var(--line); background: #1c2045 }
+.qj-item.on { border-color: var(--cyan) }
+.qj-item.done { opacity: 0.6 }
+.qj-ic { position: relative; width: 44px; height: 44px; flex: none; border-radius: 12px; background: #14122b; display: grid; place-items: center; font-size: 24px; border: 2px solid var(--el) }
+.qj-ic img { position: absolute; right: -8px; bottom: -8px; width: 26px; height: 26px; background: #14122b; border-radius: 8px }
+.qj-item .tx { min-width: 0; flex: 1; display: flex; flex-direction: column }
+.qj-item .tx b { font-size: 14px; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.qj-item .tx small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.qj-tag { font-weight: 800; font-size: 13px; white-space: nowrap }
+.qj-card { border-radius: 14px; border: 2px solid var(--el); background: #1c2045; padding: 8px; display: flex; flex-direction: column; gap: 6px; min-height: 0 }
+.qj-card .hd { display: flex; align-items: center; gap: 8px }
+.qj-card .hd .qj-ic { width: 52px; height: 52px; font-size: 28px }
+.qj-card h3 { margin: 0; font: 800 17px/1.1 var(--font-title) }
+.qj-card .steps { display: flex; flex-direction: column; gap: 3px; font-size: 13px }
+.qj-card .steps div { display: flex; gap: 6px; align-items: center; min-height: 22px }
+.qj-card .rw { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 10px; background: #14122b; font-weight: 800; font-size: 14px }
+.qj-card .rw img { width: 32px; height: 32px }
+.qj-card .ft { display: flex; gap: 8px; margin-top: auto }
+.unlock { position: fixed; left: 50%; bottom: calc(14px + var(--sa-b)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 16px; background: #1c2045; border: 3px solid var(--el); box-shadow: 0 0 20px color-mix(in srgb, var(--el) 60%, transparent); font-weight: 800; white-space: nowrap }
+.unlock img { width: 44px; height: 44px }
+
+/* Bảng icon */
+.sheet { padding: 10px calc(10px + var(--sa-r)) 10px calc(10px + var(--sa-l)); display: grid; grid-template-columns: 120px repeat(6, 1fr); gap: 4px 8px; align-items: center; font-size: 11px; overflow: hidden; height: 100% }
+.sheet .h { font-weight: 800; color: var(--eyebrow); text-align: center }
+.sheet .c { display: flex; flex-direction: column; align-items: center; gap: 2px }
+.sheet .c .pair { display: flex; align-items: center; gap: 4px }
+.sheet img.l { width: 56px; height: 56px; background: #1c2045; border-radius: 12px; border: 2px solid var(--line) }
+.sheet img.s { width: 32px; height: 32px }
+.sheet .rh { font-weight: 800; font-size: 12px; line-height: 15px }
+@media (prefers-reduced-motion: no-preference) { .tp-node, .tp-btn { transition: border-color .12s, background .12s } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const S = q.get('s') || 'tab', ST = q.get('st') || 'mid';
+if (q.get('sa') === '1') document.documentElement.classList.add('sa');
+const ic = (lo, k) => `icons/${lo}_${k}.svg`;
+// Dữ liệu 3 Lối: tên Lối + câu mô tả = kế hoạch §0.4; tên tầng = tên tạm US-091 §2.1 (PD-503).
+const LOI = {
+  guardian: { id: 'khien_day_len', name: 'Khiên Dày Lên', el: 'el-kim', desc: 'Mỗi đòn chặn thêm một lớp khiên', eng: 'TICH', tiers: ['Khiên Nhỏ', 'Khiên Vững', 'Khiên Chồng', 'Khiên Nổ', 'Khiên Bùng'] },
+  mage: { id: 'set_nhay', name: 'Sét Nhảy', el: 'el-set', desc: 'Sét nhảy sang quái kề, mạnh thêm', eng: 'LAN', tiers: ['Sét Nhỏ', 'Sét Nhảy', 'Sét Lan', 'Lưới Sét', 'Sét Phủ'] },
+  ranger: { id: 'dau_chong', name: 'Dấu Chồng', el: 'el-tv', desc: 'Mỗi phát bắn thêm dấu, đủ dấu thì nổ', eng: 'TICH', tiers: ['Dấu Nhỏ', 'Dấu Săn', 'Dấu Dày', 'Dấu Nổ', 'Phát Bắn Hạ Gục'] },
+};
+const COST = [0, 1, 1, 1, 3], LV = [1, 10, 20, 30, 40], TRIAL = [null, 'Thử Gan', 'Thử Trí', 'Thử Đội', 'Thử Lòng'];
+// Trạng thái tầng: owned | can | lock (🔒 cấp) | quest (📜 nhiệm vụ) | prev (thiếu tầng trước)
+const STATES = {
+  lv1:     { cls: 'guardian', star: 0, nodes: ['owned', 'lock', 'lock', 'lock', 'lock'], sel: 1, village: false },
+  mid:     { cls: 'guardian', star: 2, nodes: ['owned', 'owned', 'can', 'lock', 'lock'], sel: 2, village: false },
+  quest:   { cls: 'mage', star: 3, nodes: ['owned', 'owned', 'quest', 'lock', 'lock'], sel: 2, village: false },
+  t4early: { cls: 'mage', star: 4, nodes: ['owned', 'owned', 'owned', 'owned', 'can'], sel: 4, village: false, lv: 36 },
+  full:    { cls: 'ranger', star: 5, nodes: ['owned', 'owned', 'owned', 'owned', 'owned'], sel: 4, village: false },
+  village: { cls: 'guardian', star: 2, nodes: ['owned', 'owned', 'owned', 'can', 'lock'], sel: 3, village: true },
+  prev:    { cls: 'ranger', star: 1, nodes: ['owned', 'can', 'prev', 'lock', 'lock'], sel: 2, village: false },
+};
+const pipsHtml = (st) => {
+  const spent = st.nodes.reduce((a, n, i) => a + (n === 'owned' ? COST[i] : 0), 0);
+  const lojTotal = COST.reduce((a, b) => a + b, 0); // 6
+  const free = Math.min(8 - spent, lojTotal - spent);
+  const later = 8 - spent - free; // = 2 ở 0.9.1: chưa có chỗ tiêu → ô khoá xám, KHÔNG số
+  let h = '<span class="tp-pips">';
+  for (let i = 0; i < spent; i++) h += '<i class="tp-pip spent"></i>';
+  for (let i = 0; i < free; i++) h += '<i class="tp-pip free"></i>';
+  if (later) h += '<span class="sep"></span>';
+  for (let i = 0; i < later; i++) h += '<i class="tp-pip later"></i>';
+  h += '</span>';
+  h += free ? `<span class="tp-num" aria-hidden="true">◆${free}</span>` : '<span class="tp-done">✔</span>';
+  return `<div class="tp-pts" role="img" aria-label="Điểm Trấn Phái: đã dùng ${spent} trên 8${free ? `, còn ${free} điểm mở được` : ', đã trọn Lối'}" data-testid="talent-points">${h}</div>`;
+};
+const starsHtml = (n) => Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}">★</i>`).join('');
+function tab(stKey, extra = '') {
+  const st = STATES[stKey];
+  const L = LOI[st.cls];
+  const owned = st.nodes.filter((n) => n === 'owned').length;
+  const wirePct = Math.max(0, owned - 1) / 4 * 100;
+  const badge = (n, i) => n === 'owned' ? '<span class="bd ok">✔</span>' : n === 'lock' ? `<span class="bd">🔒${i === 4 && st.star >= 4 ? 35 : LV[i]}</span>` : n === 'quest' ? '<span class="bd q">📜</span>' : n === 'prev' ? '<span class="bd">⬅</span>' : '';
+  const cells = st.nodes.map((n, i) => `
+    <div class="tp-cell">
+      <button class="tp-node ${n}${i === st.sel ? ' sel' : ''}" data-testid="talent-node-t${i}" aria-label="${L.tiers[i]} · tầng ${i}${n === 'owned' ? ' · đã mở' : n === 'lock' ? ` · cần cấp ${LV[i]}` : n === 'quest' ? ` · cần ${TRIAL[i]}` : n === 'prev' ? ' · cần tầng trước' : ' · mở được'}" aria-pressed="${i === st.sel}">
+        <img src="${ic(L.id, 't' + i)}" alt="">${badge(n, i)}${i === 4 ? '<span class="big">✨</span>' : ''}
+      </button>
+      <span class="tp-cost${COST[i] ? '' : ' zero'}">${COST[i] ? '<i></i>'.repeat(COST[i]) : '<i></i>'}</span>
+    </div>`).join('');
+  const i = st.sel, n = st.nodes[i];
+  let right = '', sub = '';
+  if (n === 'owned') { right = '<span class="tp-state ok">✔</span>'; sub = i === 0 ? '🗡 Gắn vào đòn thường' : i === 4 ? '✨ Chiêu lớn · 📖 gắn ô K L ␣' : '⚙ Cỗ máy mạnh thêm'; }
+  if (n === 'can') { right = `<button class="tp-btn buy" data-testid="talent-buy" aria-label="Mở ${L.tiers[i]}, tốn ${COST[i]} điểm">◆${COST[i]} Mở</button>`; sub = i === 4 && st.star >= 4 ? '⭐4 → mở sớm ở cấp 35' : i === 4 ? '✨ Chiêu lớn' : '⚙ Cỗ máy mạnh thêm'; }
+  if (n === 'lock') { right = `<span class="tp-state">🔒 Cấp ${LV[i]}</span>`; sub = i === 4 ? '⭐4 → mở sớm ở cấp 35' : `📜 Rồi làm ${TRIAL[i]}`; }
+  if (n === 'quest') { right = `<span class="tp-state q">📜 ${TRIAL[i]}</span>`; sub = '📒 Xem ở Nhật ký nhiệm vụ'; }
+  if (n === 'prev') { right = `<button class="tp-btn buy dim" data-testid="talent-buy" aria-label="Mở ${L.tiers[i]}: cần tầng trước">◆${COST[i]} Mở</button>`; sub = '⬅ Mở tầng trước đã'; }
+  const reset = st.village
+    ? '<button class="tp-btn reset" data-testid="talent-reset" aria-label="Tẩy điểm, miễn phí">↺ Tẩy</button>'
+    : '<button class="tp-btn" aria-disabled="true" data-testid="talent-reset" aria-label="Tẩy điểm: chỉ ở Làng">↺🏘</button>';
+  return `
+  <div class="screen ${L.el}">
+    <div class="topbar"><span class="tab on">🎒</span><span class="tab">🏪</span><span class="tab">⚒</span><span class="tab">🐾</span><span class="tab">🏅</span><span class="grow"></span><button class="x" aria-label="Đóng">✖</button></div>
+    <div class="body">
+      <div class="doll">Nhân vật + ô đồ<br>(giữ nguyên 0.9.0)</div>
+      <div class="col">
+        <div class="groups" role="tablist"><span class="g">⚔️</span><span class="g">🧪</span><span class="g on">📖</span><span class="g">🪵</span><span class="g">⭐</span><span class="g">📃</span></div>
+        <div class="tp-head">
+          <div class="tp-sub" role="tablist" aria-label="Sách">
+            <button role="tab" aria-selected="false" aria-label="Kho chiêu" data-testid="book-sub-kit">📖</button>
+            <button role="tab" aria-selected="true" aria-label="Trấn Phái ⭐" data-testid="book-sub-talent"><img src="${ic(L.id, 'loi')}" alt="">⭐</button>
+          </div>
+          ${pipsHtml(st)}
+        </div>
+        <div class="tp-loi" data-testid="talent-loi">
+          <div class="tp-loi-ic"><img src="${ic(L.id, 'loi')}" alt=""><span class="tp-stars" role="img" aria-label="Thuần thục ${st.star} trên 5 sao">${starsHtml(st.star)}</span></div>
+          <div class="tp-loi-tx"><b>${L.name}</b><small>${L.desc}</small></div>
+        </div>
+        <div class="tp-tree" data-testid="talent-tree"><div class="tp-wire"><i style="width:${wirePct}%"></i></div>${cells}</div>
+        <div class="tp-detail" data-testid="talent-detail">
+          <img src="${ic(L.id, 't' + i)}" alt="">
+          <div class="tx"><b>${L.tiers[i]}</b><small>${sub}</small></div>
+          ${right}${reset}
+        </div>
+      </div>
+    </div>
+  </div>${extra}`;
+}
+function hud(kind) {
+  const L = kind === 'lan' ? LOI.mage : LOI.guardian;
+  const gauge = kind === 'lan'
+    ? `<div class="tp-gauge" data-testid="engine-gauge" role="img" aria-label="Cỗ máy Sét Nhảy: nhảy 3 lần, 3 sao"><img src="${ic(L.id, 'loi')}" alt=""><span class="jmp">↗×3</span><span class="st">${starsHtml(3)}</span></div>`
+    : `<div class="tp-gauge" data-testid="engine-gauge" role="img" aria-label="Cỗ máy Khiên Dày Lên: 3 trên 5 lớp, 2 sao"><img src="${ic(L.id, 'loi')}" alt=""><span class="lyr"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="st">${starsHtml(2)}</span></div>`;
+  return `<div class="hud ${L.el}"><div class="grid"></div>
+    <div class="hud-card"><div class="lv">${kind === 'lan' ? 24 : 22}</div><div class="bars"><span>126 / 126</span><i></i><i></i></div></div>
+    ${gauge}
+    <div class="hud-btns"><span>⏸</span><span>🎒</span><span>🧭</span></div>
+    <div class="hud-goal"><div class="eb">❗ MỤC TIÊU</div><div class="gl">👹 0/1</div></div>
+    <div class="hud-hero"></div>
+    ${kind === 'lan' ? '' : ''}
+    <div class="hud-mob" style="left:62%;top:44%"></div><div class="hud-mob" style="left:70%;top:58%"></div>
+    <div class="hud-stick"></div>
+    <div class="hud-skills"><span style="right:0;bottom:0;width:84px;height:84px;border-color:#ff9a3d">⚔</span><span style="right:96px;bottom:4px;width:52px;height:52px">K</span><span style="right:80px;bottom:64px;width:52px;height:52px">L</span><span style="right:22px;bottom:96px;width:52px;height:52px">␣</span></div>
+  </div>`;
+}
+function quest(stKey) {
+  const L = LOI.guardian;
+  const done = stKey === 'done';
+  return `<div class="screen ${L.el}">
+    <div class="topbar"><span class="tab on">📒</span><span class="grow" style="font:800 18px var(--font-title)">Nhật ký nhiệm vụ</span><button class="x" aria-label="Đóng">✖</button></div>
+    <div class="qj">
+      <div class="qj-list" data-testid="quest-list">
+        <div class="qj-item on" data-testid="trial-guardian-10"><span class="qj-ic">👹<img src="${ic(L.id, 't1')}" alt=""></span><span class="tx"><b>Thử Gan</b><small>⭐ Trấn Phái · 🔓 tầng 1</small></span><span class="qj-tag" style="color:${done ? '#6dff9a' : 'var(--eyebrow)'}">${done ? '✔' : '▶'}</span></div>
+        <div class="qj-item"><span class="qj-ic" style="border-color:var(--line)">🔑</span><span class="tx"><b>Lời Nhắn L2</b><small>(nhiệm vụ có sẵn, giữ nguyên)</small></span></div>
+        <div class="qj-item done"><span class="qj-ic" style="border-color:var(--line)">🌲</span><span class="tx"><b>Rừng · MQ</b><small>(có sẵn)</small></span><span class="qj-tag">✔</span></div>
+      </div>
+      <div class="qj-card" data-testid="trial-card">
+        <div class="hd"><span class="qj-ic">👹<img src="${ic(L.id, 't1')}" alt=""></span><div><h3>Thử Gan</h3><small style="color:var(--muted)">👤 Một mình · Hộ vệ</small></div></div>
+        <div class="steps">
+          <div>${done ? '✔' : '▶'} 👹 Hạ 1 quái tinh anh</div>
+          <div style="color:var(--muted)">💬 Lời thoại: T.B.D (kịch bản)</div>
+        </div>
+        <div class="rw"><span>🔓</span><img src="${ic(L.id, 't1')}" alt=""><span>Khiên Vững</span></div>
+        <div class="ft">${done ? '<span class="tp-state ok" data-testid="trial-done">✔ Xong</span>' : '<button class="tp-btn buy" data-testid="trial-go" aria-label="Đi làm Thử Gan">▶ Đi</button>'}</div>
+      </div>
+    </div>
+  </div>${done ? `<div class="unlock el-kim" data-testid="tier-unlocked" role="status"><span style="font-size:26px">🔓</span><img src="${ic(L.id, 't1')}" alt=""><span>Khiên Vững</span><span style="font-size:22px">→ 🎒📖</span></div>` : ''}`;
+}
+function sheet() {
+  const rows = Object.values(LOI).map((L) => `<div class="rh ${L.el}">${L.name}<br><small style="color:var(--muted);font-weight:400">${L.el === 'el-kim' ? 'Kim · TÍCH' : L.el === 'el-set' ? 'Sét · LAN' : 'Thực vật · TÍCH'}</small></div>` +
+    ['loi', 't0', 't1', 't2', 't3', 't4'].map((k, j) => `<div class="c"><div class="pair"><img class="l" src="${ic(L.id, k)}" alt=""><img class="s" src="${ic(L.id, k)}" alt=""></div><span>${k === 'loi' ? 'icon Lối' : L.tiers[j - 1]}</span></div>`).join('')).join('');
+  return `<div class="sheet"><div></div>${['Lối', 'T0', 'T1', 'T2', 'T3', 'T4 · chiêu lớn'].map((h) => `<div class="h">${h}</div>`).join('')}${rows}</div>`;
+}
+const app = document.getElementById('app');
+if (S === 'tab') app.innerHTML = tab(ST);
+if (S === 'confirm') app.innerHTML = tab('village', `<div class="veil"><div class="tp-dlg el-kim" role="dialog" aria-label="Tẩy điểm Trấn Phái" data-testid="talent-reset-confirm">
+  <div class="row"><span class="big">↺</span><img src="${ic('khien_day_len', 'loi')}" alt=""><span class="tp-pips"><i class="tp-pip spent"></i><i class="tp-pip spent"></i><i class="tp-pip spent"></i><span style="font-size:22px;margin:0 4px">→</span><i class="tp-pip free"></i><i class="tp-pip free"></i><i class="tp-pip free"></i></span></div>
+  <h3>Tẩy điểm?</h3>
+  <div class="keep"><span>🪙 Miễn phí</span><span>⭐ Giữ nguyên</span><span>🎒 Giữ đồ</span></div>
+  <div class="btns"><button class="tp-btn buy" data-testid="talent-reset-ok" aria-label="Tẩy điểm">↺ Tẩy</button><button class="tp-btn" data-testid="talent-reset-cancel" aria-label="Thôi">✖ Thôi</button></div>
+</div></div>`);
+if (S === 'reject') app.innerHTML = tab('prev', `<div class="tp-toast" role="status" data-testid="talent-reject"><span style="font-size:22px">✖</span><img src="icons/dau_chong_t1.svg" alt="">⬅ Mở tầng trước đã</div>`);
+if (S === 'hud') app.innerHTML = hud(ST);
+if (S === 'quest') app.innerHTML = quest(ST);
+if (S === 'icons') app.innerHTML = sheet();
+</script>
+</body>
+</html>
