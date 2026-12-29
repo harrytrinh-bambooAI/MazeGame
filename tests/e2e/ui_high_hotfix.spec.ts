@@ -109,7 +109,7 @@ for (const size of SIZES) {
         const gb = h.goldText.getBounds();
         let key: any = null; let cap: any = null; let ring: any = null;
         for (const o of h.children.list as any[]) if (o.type === 'Container') for (const c of o.list) {
-          if (c.type === 'Image' && c.frame?.name?.startsWith('key_leaf')) key = c.getBounds();
+          if (c.type === 'Image' && (c.name === 'hud-key' || c.frame?.name?.startsWith('key_leaf'))) key = c.getBounds();
           if (c.type === 'Text' && c.text === 'CẤP') cap = c.getBounds();
           if (c.type === 'Arc' && c.radius === 34) ring = c.getBounds();
         }

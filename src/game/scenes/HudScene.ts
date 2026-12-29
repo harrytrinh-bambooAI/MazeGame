@@ -34,7 +34,8 @@ import { COLORS, FONT, FONT_TITLE, LAYOUT_EVENT, RES, VIEW_H, ZOOM, layout } fro
 import { CLASS_COLORS, CLASS_GLYPH, portraitFrame, SEAT_COLORS } from '../view/partyMarks';
 import { hud6Grid } from '../view/hud6Grid';
 import { infoCard } from '@/app/infoCardApi';
-import { doorNeedsKey, pickupChip, teamBag, type PickupChip } from '../party/teamBag';
+import { doorNeedsKey, KEY_ICON, pickupChip, teamBag, type PickupChip } from '../party/teamBag';
+import { KEY_SPRITE } from '../view/LevelView';
 import type { MazeScene } from './MazeScene';
 
 /** Màn đua cố định (không tính "Nhanh" — đó là mê cung thật, vẫn cần mục tiêu tìm cổng). */
@@ -221,6 +222,13 @@ export class HudScene extends Phaser.Scene {
     return img.setDisplaySize(size, size);
   }
 
+  /** Icon chìa ở HUD = đúng hình chìa trên sàn của vùng đang chơi (frame `key` của tiles_<vùng>, không nhuộm màu, như LevelView); vùng không có thì icon chìa lá cũ. */
+  private keyIcon(x: number, y: number, size: number) {
+    const atlas = `tiles_${this.maze.world.level.regionId}`;
+    if (!frameSource(this, atlas, KEY_SPRITE.frame)) return this.icon(x, y, 'key_leaf', size);
+    return this.icon(x, y, KEY_SPRITE.frame, size, atlas).setName('hud-key');
+  }
+
   /** HUD → CSS px (vùng chạm, test chồng lấn). */
   private toCss(x: number, y: number, w = 0, h = 0): Rect {
     const c = this.canvasRect;
@@ -366,7 +374,7 @@ export class HudScene extends Phaser.Scene {
     const keyX = 118 + Math.round(this.barW < 186 ? this.barW - 40 : this.barW * 0.59 + (this.barW <= 186 ? 22 : 0)); // thanh bị thu (màn hẹp): chìa sát mép phải, chừa chỗ cho số vàng
     this.coinIcon = st(this.icon(130, 122, 'coin', 24));
     this.goldText = st(this.text(148, 122, 19, '#FFD23F').setOrigin(0, 0.5));
-    st(this.icon(keyX, 122, 'key_leaf', 24));
+    st(this.keyIcon(keyX, 122, 24));
     this.keyText = st(this.text(keyX + 18, 122, 19, '#9BFF3C').setOrigin(0, 0.5));
     this.keyAt = { x: L - 20 + keyX, y: T - 18 + 122 };
     this.gaugeG = st(this.add.graphics());
@@ -387,7 +395,7 @@ export class HudScene extends Phaser.Scene {
     // IN-56: cấp của màn đang chơi (LevelDef.level — chính cấp sim dùng sinh quái); làng không có cấp.
     if (this.maze.world.level.id !== 'village') this.text(W - R - 10, T + 10, 15, '#FFD23F', true).setOrigin(1, 0).setText(`Quái Lv ${this.maze.world.level.level}`);
     this.objective = this.text(ox, T + 34, 15).setWordWrapWidth(this.objW - 20).setLineSpacing(4);
-    this.objKey = this.icon(ox, T + 34, 'key_leaf', 24).setOrigin(0, 0.5).setVisible(false);
+    this.objKey = this.keyIcon(ox, T + 34, 24).setOrigin(0, 0.5).setVisible(false);
     // IN-34: tên màn cốt truyện + "Màn x/y" của vùng (dòng dưới tiêu đề khung Mục tiêu; IN-57: thêm 🌀 tự do / 🏁 thử thách).
     const stage = playingStage(this.maze.world.content, this.maze.world.level.id);
     const lid = this.maze.world.level.id;
@@ -563,8 +571,7 @@ export class HudScene extends Phaser.Scene {
     const col = SEAT_COLORS[chip.seat % 3]!;
     const bg = this.add.circle(0, 0, 20, 0x14122b, 0.9).setStrokeStyle(3, col);
     const glyph = this.add.text(-9, 0, CLASS_GLYPH[chip.cls ?? ''] ?? '🙂', { fontSize: '18px' }).setOrigin(0.5).setResolution(RES * this.K);
-    const src = frameSource(this, 'icons_core', chip.icon);
-    const ico = (src ? this.add.image(11, 0, src.key, src.frame) : this.add.image(11, 0, 'ph_dot')).setDisplaySize(20, 20);
+    const ico = chip.icon === KEY_ICON ? this.keyIcon(11, 0, 20) : this.icon(11, 0, chip.icon, 20);
     const c = this.add.container(x, y + 44, [bg, glyph, ico]).setDepth(60);
     c.setData('teamChip', true);
     if (this.app.store.get().settings.reduceMotion) {
