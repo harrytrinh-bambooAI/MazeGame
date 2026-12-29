@@ -1416,7 +1416,7 @@ export class HudScene extends Phaser.Scene {
     p.setPosition((x0 + x1) / 2, bottom - 10 - p.height / 2);
   }
 
-  /** Đồng hồ cỗ máy (SPEC-091 mục 5): chấm lớp (TÍCH) hoặc ↗×N (LAN) + ⭐; ẩn khi cờ tắt / không Lối / cỗ máy tắt cả ván. */
+  /** Đồng hồ cỗ máy (SPEC-091 mục 5; K-394 bỏ ⭐): icon Lối + chấm lớp (TÍCH) hoặc ↗×N (LAN); ẩn khi cờ tắt / không Lối / cỗ máy tắt cả ván. */
   private updateGauge() {
     const m = this.maze.gauge();
     const sig = m ? `${m.laneId}|${m.layers}|${m.max}|${m.jumps}|${m.stars}` : '';
@@ -1438,13 +1438,13 @@ export class HudScene extends Phaser.Scene {
       this.load.once('complete', () => (this.gaugeSig = ''));
       this.load.start();
     } else if (!this.gaugeImg) {
-      this.gaugeImg = this.add.image(0, 0, key).setDisplaySize(24, 24);
+      this.gaugeImg = this.add.image(0, 0, key).setDisplaySize(18, 18);
       this.statusC?.add(this.gaugeImg);
     }
     const x = 24;
-    const y = 18 + 128 - 14;
-    const h = 28;
-    let cx = x + 26;
+    const y = 18 + 128 + 1; // K-394: nằm hẳn dưới khung nhân vật (trước đè mép khung + hàng vàng/chìa)
+    const h = 18; // vừa khe giữa khung (T+128) và bản đồ nhỏ (bg từ T+146)
+    let cx = x + 22;
     if (m.kind === 'chain') {
       this.gaugeT.setText(`↗×${m.jumps > 99 ? '99+' : m.jumps}`).setPosition(cx, y + h / 2).setOrigin(0, 0.5).setVisible(true);
       cx += this.gaugeT.width + 8;
@@ -1455,9 +1455,8 @@ export class HudScene extends Phaser.Scene {
     const dots = m.kind === 'stack' ? m.max : 0;
     const dotsX = cx;
     cx += dots * 13;
-    const starsText = '★'.repeat(m.stars) + '☆'.repeat(5 - m.stars);
-    this.gaugeS.setText(starsText).setPosition(cx + 2, y + h / 2).setOrigin(0, 0.5).setVisible(true);
-    const w = cx + 2 + this.gaugeS.width + 8 - x;
+    this.gaugeS.setVisible(false); // K-394: bỏ dãy ★ (độ thuần thục cố định cả ván, đã có ở Sách → Trấn Phái; nhãn đọc vẫn nói số sao)
+    const w = cx + 4 - x;
     g.fillStyle(0x14122b, 0.93).fillRoundedRect(x, y, w, h, 14);
     g.lineStyle(2, color, 1).strokeRoundedRect(x, y, w, h, 14);
     for (let i = 0; i < dots; i++) {
@@ -1467,7 +1466,7 @@ export class HudScene extends Phaser.Scene {
       g.fillStyle(on ? color : 0x2b2f52, 1).fillPoints([new Phaser.Geom.Point(dx, dy - 5), new Phaser.Geom.Point(dx + 5, dy), new Phaser.Geom.Point(dx, dy + 5), new Phaser.Geom.Point(dx - 5, dy)], true);
       g.lineStyle(1.5, on ? 0xffffff : 0x4a4f7a, 1).strokePoints([new Phaser.Geom.Point(dx, dy - 5), new Phaser.Geom.Point(dx + 5, dy), new Phaser.Geom.Point(dx, dy + 5), new Phaser.Geom.Point(dx - 5, dy)], true);
     }
-    this.gaugeImg?.setPosition(x + 14, y + h / 2).setVisible(true);
+    this.gaugeImg?.setPosition(x + 12, y + h / 2).setVisible(true);
     this.gaugeBox = { x, y, w, h };
     this.gaugeLabel = m.label;
   }
