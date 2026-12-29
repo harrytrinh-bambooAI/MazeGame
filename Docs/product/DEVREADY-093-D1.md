@@ -1,22 +1,22 @@
-Phiên bản: v1.00 · 2026-12-30
+Phiên bản: v1.01 · 2026-12-30
 
 # DEVREADY-093-D1 · Đợt 1 của 0.9.3 "Vào game dễ": 6 slot thành Dev-Ready (story · AC · ma trận data × UI · ca biên)
 
-Thẻ K-251230-411 · (BA) Celine (BA-1). Chỉ tài liệu: không đổi `src/`, test, golden, quyết định PO.
+Thẻ K-251230-411 (v1.00) · K-251230-419 (v1.01: rà độ phủ so với US gốc, thêm bảng truy vết mục 9) · (BA) Celine (BA-1). Chỉ tài liệu: không đổi `src/`, test, golden, quyết định PO.
 Nguồn (đọc 30/12/2026, nhánh `origin/docs/us-093`): `Docs/product/EST-093.md` v1.00 (Ben; bảng đợt 1, mục 3, 5) · `Docs/product/PLAN-093.md` v1.00 (Mia) · `Docs/product/PO-DECISIONS.md` v1.47 (PD-551..567; PD-561 = DR-02, PD-562 = DR-08, PD-559/560 = Trấn Phái) · `Docs/product/US-093-HARRY-1229.md` v1.00 (US-093-2, -6, -8) · `Docs/design/UX-REVIEW-093.md` v1.00 (UX-01/02/04/07/17/18) · `Docs/product/TRAN-PHAI-ASCENDANCY.md` v1.01 (AC-TP-1, 2, 3, 4 phần dữ liệu, 9, 11). Mã và dữ liệu đối chiếu bằng grep chỉ đọc trên cùng nhánh: `src/ui/screens.tsx`, `src/game/input/TouchControls.ts`, `src/game/scenes/HudScene.ts`, `src/ui/questBoard.tsx`, `src/domain/loot/loot.ts`, `src/content/data/{loot,story,engines,talents}.json`.
-Chưa có spec Designer (E0-6) ở nhánh này: chỗ cần số đo / icon / bố cục của Dom ghi **[chờ spec Dom]** kèm giá trị mặc định của BA để Dev không bị chặn.
+Spec Designer đã có từ K-251230-412 (`Docs/design/SPEC-093-D1.md` v1.00, Dom, commit 32066e2d): DQ-1…DQ-7 do Jarvis + PO chốt (`.claude/DECISIONS.md` dòng K412-DONE); v1.01 đã áp DQ-1, 3, 4, 5, 6, 7 vào AC (đánh dấu "v1.01") và giữ DQ-2 (chữ đầy đủ bật mặc định). Chỗ nào còn **[chờ spec Dom]** là số đo chưa kiểm trên bản Dev.
 
 ## 0. Đọc nhanh
 
 | Slot | Việc (EST) | Dev | Tệp chạm (từ EST) | AC | Sẵn sàng nhận | Chờ gì |
 |---|---|---|---|---|---|---|
-| E1-1 | DR-01 + DR-02 + DR-18 | FE | `src/ui/screens.tsx`, CSS tab Căn cứ | 13 | Nhận ngay (🎲 chờ O4) | Q1–Q3 mặc định đã có |
-| E1-2 | DR-08 | FE | `src/game/input/TouchControls.ts` | 9 | Nhận ngay | Q4 (ký tự ␣) mặc định đã có |
-| E1-3 | US-093-6 + DR-03 + DR-20 | FE | `src/game/scenes/HudScene.ts` (+ `TouchControls.ts` cho DR-20, xem R1) | 16 | Nhận phần US-093-6 + DR-20; DR-03 chờ spec Dom | Q5, Q6, Q7 |
-| E1-4 | US-093-2 | FE | `src/ui/questBoard.tsx` + `.css` | 11 | Nhận ngay | Q8, Q9 mặc định đã có |
-| E1-5 | US-093-8 phần số rơi | BE | `src/content/data/loot.json`, `src/domain/loot/loot.ts`, `schemas.ts` | 12 | Nhận AC 1–8, 10–12; AC-E1-5-9 chờ Q10 | Q10, Q11 |
-| E1-6 | Ascendancy A: dữ liệu + schema | BE | `src/content/data/talents.json`, `src/content/talentSchemas.ts` | 12 | Nhận ngay (tên 30 nút "tạm") | Q12, Q13 |
-| | **Cộng** | | | **73** | | |
+| E1-1 | DR-01 + DR-02 + DR-18 | FE | `src/ui/screens.tsx`, CSS tab Căn cứ | 13 | Nhận ngay (Mason); chưa có commit | Q1–Q3 đã chốt (DQ-1, DQ-6) |
+| E1-2 | DR-08 | FE | `src/game/input/TouchControls.ts` | 9 | Nhận ngay (Hank K-418); chưa có commit | Q4 đã chốt (DQ-4) |
+| E1-3 | US-093-6 + DR-03 + DR-20 | FE | `src/game/scenes/HudScene.ts` (+ `TouchControls.ts` cho DR-20, xem R1) | 17 | Nhận ngay (Sven); chưa có commit | Q6, Q7 (Q5 đã có spec Dom) |
+| E1-4 | US-093-2 | FE | `src/ui/questBoard.tsx` + `.css` | 14 | **Đã làm** `6e156f47` (AC 1–11); AC-12…14 mới là test bổ sung | Q8, Q9 mặc định đã dùng |
+| E1-5 | US-093-8 phần số rơi | BE | `src/content/data/loot.json`, `src/domain/loot/loot.ts`, `rewardCommands.ts`, `schemas.ts` | 16 | **Đã làm** `dad0b0bd` (11/12 AC); AC-9 chờ Q10; AC-13…16 mới (EXP boss, shards) | Q10, Q11, Q14, Q15 |
+| E1-6 | Ascendancy A: dữ liệu + schema | BE | `src/content/data/talents.json`, `src/content/talentSchemas.ts` | 13 | Nhận ngay (tên 30 nút "tạm"); chưa có commit | Q12, Q13 |
+| | **Cộng** | | | | **82** (73 + 9 mới ở v1.01) | | |
 
 **Người quyết các câu mở:** PO = Mia (PO-1) · Designer = Dom (DES-1) · Tech = Ben (TL-1). Mọi mặc định ghi "TẠM, PO ký Default-in-force"; không câu nào chặn slot khác.
 
@@ -69,9 +69,9 @@ Ba khổ: **667×375**, **932×430**, **812×375 sa21** (`sa: { t: 0, r: 47, b: 
 | AC-E1-1-6 | ô tên chưa bị bé sửa (`touched` sai, giá trị = tên điền sẵn) | chọn nghề ranger rồi mage | ô tên lần lượt "Bơ", "Kem" (theo `HERO_PRESET`); `start` vẫn sáng |
 | AC-E1-1-7 | bé đã gõ tên "Mít" | đổi nghề | ô tên vẫn "Mít" |
 | AC-E1-1-8 | hồ sơ mới, đo 0 phím gõ (không có sự kiện `keydown` / `input` nào do người dùng) | chạm `start` | tạo được hồ sơ và vào game (`app.play` được gọi); số ký tự bé gõ = 0 (đo của PD-561) |
-| AC-E1-1-9 | đã có hồ sơ tên "Sữa" | mở đăng ký, nghề guardian | ô tên "Sữa"; `start` `disabled`; `register-msg` hiện đúng chuỗi mà `app.nameProblem('Sữa')` trả; **không đổi** `src/domain/character/character.ts` (luật kiểm tên giữ nguyên, `git diff --stat` rỗng ở tệp đó) |
-| AC-E1-1-10 | có danh sách tên 🎲 (O4: tên ngắn có sẵn trong nội dung, Dom liệt kê, Mia kiểm) | chạm `[data-testid=name-dice]` 20 lần | nút cao và rộng ≥ 44 px, có `aria-label`; mỗi lần tên ∈ danh sách; mỗi tên qua `app.nameProblem` hợp lệ khi chưa có hồ sơ trùng; **không** có tên nào ngoài danh sách |
-| AC-E1-1-11 | **không** có danh sách tên 🎲 dùng được | mở đăng ký | `querySelector('[data-testid=name-dice]') === null` (PD-561: bỏ 🎲, chỉ điền sẵn) |
+| AC-E1-1-9 (v1.01, DQ-6) | đã có hồ sơ tên "Sữa" | mở đăng ký, nghề guardian | ô tên **không** để "Sữa": điền **tên đầu tiên còn trống** theo thứ tự [`HERO_PRESET[classId].name`, rồi danh sách 🎲 của DQ-1], "còn trống" = `app.nameProblem(tên) === null`; `start` **không** `disabled`; nếu cả 3 tên Sữa / Bơ / Kem đều trùng thì giữ tên của nghề, `start` `disabled` và `register-msg` hiện đúng chuỗi `app.nameProblem` trả; **không đổi** `src/domain/character/character.ts` (`git diff --stat` rỗng) |
+| AC-E1-1-10 (v1.01, DQ-1) | danh sách 🎲 = **{Sữa, Bơ, Kem}** (DQ-1: không thêm tên mới) | chạm `[data-testid=name-dice]` 20 lần | nút cao và rộng ≥ 44 px, có `aria-label`; mỗi lần tên ∈ {Sữa, Bơ, Kem}; **không** có tên nào ngoài danh sách; tên đang bị `nameProblem` chặn không được điền (bỏ qua, lấy tên kế) |
+| AC-E1-1-11 (v1.01) | **không** có danh sách tên 🎲 dùng được | mở đăng ký | `querySelector('[data-testid=name-dice]') === null` (PD-561). **Không áp dụng** khi DQ-1 giữ nguyên (có 3 tên); chỉ chạy nếu PO rút danh sách |
 | AC-E1-1-12 | đăng ký ở 3 khổ | mở đăng ký | `start` nằm trọn trong viewport không cần cuộn, cao và rộng ≥ 44 px; không cuộn dọc cả màn |
 | AC-E1-1-13 (DR-18) | màn Căn cứ có tab "đang chọn" và một tab khác nhận focus bàn phím (`Tab`) | để focus ở tab không được chọn | hai tab khác kiểu: tab đang chọn có `aria-selected="true"` (hoặc lớp tương đương hiện có) và **không** có `outline-style: dashed`; tab đang có focus bàn phím có `outline-style: dashed` (viền đứt mảnh) và nền **không** giống nền tab đang chọn; đúng **1** tab có kiểu "đang chọn" tại mọi thời điểm. Chỉ đổi CSS, thứ tự `data-nav` và luật Tab không đổi |
 
@@ -104,7 +104,7 @@ Mục 0.2. Slot chỉ chạm UI / CSS: 0 chạm sim.
 ### 2.2 AC
 | Mã | Given | When | Then (kiểm bằng máy) |
 |---|---|---|---|
-| AC-E1-2-1 | `dataset.mode = 'touch'`; 3 khổ đo; có chiêu mở và chiêu chưa mở | quét DOM `TouchControls.root` | không có phần tử hiển thị (không `hidden`, `display ≠ none`) nào có `textContent.trim()` ∈ {`J`, `K`, `L`, `␣`, `SPACE`}; đếm = **0** |
+| AC-E1-2-1 (DQ-4 đã chốt: ẩn cả `␣`) | `dataset.mode = 'touch'`; 3 khổ đo; có chiêu mở và chiêu chưa mở | quét DOM `TouchControls.root` | không có phần tử hiển thị (không `hidden`, `display ≠ none`) nào có `textContent.trim()` ∈ {`J`, `K`, `L`, `␣`, `SPACE`}; đếm = **0** |
 | AC-E1-2-2 | `touch`; một nút `locked` (chiêu mở ở cấp N) | đọc nút | nút chứa ký tự `🔒` và số `N` (N = cấp mở của chiêu, cùng nguồn số với nhãn "Cấp N" hiện tại); phần tử số có `font-size ≥ 16 px` [tạm, chờ spec Dom]; số hiển thị lớn hơn mọi chữ khác trong nút |
 | AC-E1-2-3 | như AC-E1-2-2 | đọc style nút khoá | `border-style` (hoặc `outline-style`) tính ra là `dashed`; nút đã mở **không** `dashed` |
 | AC-E1-2-4 | như AC-E1-2-2 | đo mọi nút của `TouchControls` | mọi nút cao và rộng ≥ 44 px; `getBoundingClientRect` của hai nút bất kỳ **không giao nhau**; nút khoá không che nút khác; không cuộn dọc |
@@ -151,16 +151,17 @@ Mục 0.2. `TouchControls` thuộc lớp game, 0 chạm sim.
 | AC-E1-3-4 | có cỗ máy (Lối X) | đọc hotspot đồng hồ cỗ máy | có id vùng `machine-gauge`; `aria-label` chứa tên Lối và số sao (nhãn đọc hiện có); vùng chạm ≥ 44 × 44 CSS px (vùng chạm có thể lớn hơn hình vẽ 18 px) |
 | AC-E1-3-5 | có cỗ máy | chạm `machine-gauge` | hiện hộp **1 câu** ≤ 60 ký tự: `<tên Lối> · <mô tả>`; chạm ngoài hộp thì đóng; dữ liệu lấy từ `engines.json` (`name`, `desc` của Lối; đã kiểm 6 Lối: dài nhất 15 + 3 + 36 = 54 ≤ 60 ✓); test quét 6 Lối đều ≤ 60 |
 | AC-E1-3-6 | có cỗ máy | đo chiều cao dải dưới khung nhân vật | `T + 128` (đáy khung) đến đáy dải ≤ giá trị bản 0.9.2 (so toạ độ); 3 khổ không cuộn dọc |
-| AC-E1-3-7 | ván "tìm chìa mở cổng" một mình (ví dụ trạng thái 0/3 chìa) | đọc vùng `objective` và `aria-label` | vùng hiển thị icon 🗝 + `có/cần` rồi 🚪, **không** có dòng chữ dài (không còn chuỗi "Tìm chìa khóa hình lá mở cổng", "còn 3 cửa", "có 0 chìa"); `aria-label` vẫn chứa câu đầy đủ (đọc to) |
-| AC-E1-3-8 | như AC-E1-3-7; 667×375 | đo hotspot `objective` | diện tích hotspot **nhỏ hơn** bản 0.9.2 (UX-04: bản cũ che ≈ 28 % bề ngang); ngưỡng cụ thể ≤ 20 % bề ngang 667 [tạm, chờ spec Dom]; mọi khổ: hotspot ≥ 44 px cạnh nhỏ |
+| AC-E1-3-7 (v1.01, DQ-2) | ván "tìm chìa mở cổng" một mình (0/3 chìa); 3 khổ | đọc vùng `objective` và `aria-label` | **luôn**: hàng icon 🗝 `có/cần` rồi 🚪 (và 🌀 chế độ, 👾 cấp quái, vòng ngày / đêm theo AC-E1-3-11, 12) gộp trong **một hàng**; `aria-label` vẫn chứa câu đầy đủ. Chữ đầy đủ **bật mặc định** (IN-39, Harry 27/12): hàng 2 là câu ≤ 2 dòng; tắt "chữ đầy đủ" ⇒ chỉ còn hàng icon, không có dòng chữ dài (không còn "Tìm chìa khóa hình lá mở cổng", "còn 3 cửa", "có 0 chìa") |
+| AC-E1-3-8 (v1.01, DQ-7) | như AC-E1-3-7; 667×375 | đo khung mục tiêu (gồm vòng ngày / đêm) so bản 0.9.2 | chữ đầy đủ **bật**: diện tích ≤ **70 %** bản 0.9.2 (mock 224×81 so 224×118); **tắt**: ≤ **45 %** (mock cao 46 px); bề ngang ≤ bề ngang 0.9.2 (224 px ở 667); không che góc phải trên của vùng chơi; hotspot có cạnh nhỏ ≥ 44 px ở mọi khổ |
 | AC-E1-3-9 | khi nhặt được chìa | `onKey` / cập nhật mục tiêu | số `có/cần` tăng đúng 1; icon 🗝 nháy 1 lần (giảm chuyển động: không nháy, chỉ đổi khung sáng) |
 | AC-E1-3-10 | chạm khung mục tiêu | chạm | `objectiveOpen` = true, hiện chữ đầy đủ; chạm lại thì thu gọn; hotspot ≥ 44 px |
 | AC-E1-3-11 | pha ngày / hoàng hôn / đêm / bình minh | đọc vùng `clock` | hiện icon mặt trời hoặc trăng + vòng đếm; **không** còn chuỗi "Ngày ·", "Đêm ·", "Sắp tối ·", "Trời tối dần …" in trên HUD; `aria-label` chứa thời gian còn lại dạng `mm:ss`; icon cho hoàng hôn / bình minh theo spec Dom **[chờ spec Dom]** (mặc định: hoàng hôn = mặt trời + vòng đếm, bình minh = trăng + vòng đếm) |
-| AC-E1-3-12 | ván có quái | đọc HUD | không còn chuỗi "Quái Lv" in trên HUD; thay bằng icon sọ + số hoặc bỏ (Dom chọn) **[chờ spec Dom]** |
+| AC-E1-3-12 (v1.01, DQ-3) | ván có quái | đọc HUD | không còn chuỗi "Quái Lv" in trên HUD; có chip **👾 + số cấp** (chữ vàng; dùng frame icon quái có sẵn trong `icons_ui` nếu có, không vẽ mới); Làng: không chip |
 | AC-E1-3-13 | mục tiêu loại khác (đua, diệt, boss) | đọc vùng `objective` | loại **có** icon trong bảng Dom hiện icon; loại **chưa có** hiện chữ cũ (không rỗng, không lỗi) |
-| AC-E1-3-14 | 667×375 cảm ứng (DR-20) | đo nút Máu + nút chọn bình | bbox của chúng nằm ở **cột phải phía trên cụm nút kỹ năng** và **không giao** hình chữ nhật trung tâm [25 %…75 % bề ngang] × [25 %…75 % bề cao]; mỗi nút ≥ 44 px; bbox hai nút bất kỳ trong `TouchControls` không giao nhau |
-| AC-E1-3-15 | 932×430 và 812×375 sa21 | đo nút Máu + bình | không tệ hơn 0.9.2: ≥ 44 px, không giao nút khác; tôn trọng `--sa-*` |
+| AC-E1-3-14 (v1.01, DQ-5) | khổ áp DR-20: rộng ≤ 700 px (667×375) **hoặc** rộng ≤ 820 px khi vùng an toàn trái / phải > 0 (812×375 sa21: vùng chơi còn 724 px) | đo nút Máu + nút chọn bình | bbox của chúng nằm ở **cột phải phía trên cụm nút kỹ năng** và **không giao** hình chữ nhật trung tâm [25 %…75 % bề ngang] × [25 %…75 % bề cao]; mỗi nút ≥ 44 px; bbox hai nút bất kỳ trong `TouchControls` không giao nhau; tôn trọng `--sa-*` |
+| AC-E1-3-15 (v1.01, DQ-5) | 932×430 (ngoài khổ áp DR-20) | đo nút Máu + bình | vị trí **giữ như 0.9.2**; ≥ 44 px, không giao nút khác; tôn trọng `--sa-*` |
 | AC-E1-3-16 | giảm chuyển động bật | chơi 10 giây | HUD không có chuyển động mới ngoài bản 0.9.2; golden mục 0.2 |
+| AC-E1-3-17 (mới v1.01, US-093-6 ý 3) | mọi icon còn lại của HUD bên trái (đồng hồ cỗ máy, chip cấp quái, vòng ngày / đêm, thẻ đội) | quét vùng HUD (R2) và chạm | mỗi vùng có `aria-label` không rỗng (đọc to được) và vùng chạm ≥ 44 px; chạm hiện hộp giải thích ngắn 1 câu ≤ 60 ký tự, chạm ngoài thì đóng; không thêm icon mới ngoài phần tử HUD đã có |
 
 ### 3.3 Ca biên và không làm
 - **Không làm "vòng đo quanh icon Lối"** (đề xuất mặc định của Mia trong US-093-6): không nằm trong AC-093-6-1…5, Q5 (độ tin 55 %) còn chờ ảnh của Harry; làm sẽ là thêm hình mới. Q6.
@@ -206,6 +207,9 @@ Mục 0.2. HUD là lớp game; không thêm RNG; không chạm `src/sim`.
 | AC-E1-4-9 | chọn thẻ Thử Luyện | chạm `trial-card` | canvas `quest-map` **không** bị thay; thẻ hiện trong cột PHẢI; `trial-go` ≥ 44 px |
 | AC-E1-4-10 | `prefers-reduced-motion` | mở bảng | không có chuyển động trượt khi mở |
 | AC-E1-4-11 | tên quest dài (24 / 71 quest > 24 ký tự, dài nhất 31) | đo thẻ ở 667×375 | tên **tối đa 2 dòng** (wrap), không tràn thẻ, không cắt giữa chữ; thẻ không làm panel cuộn dọc (cuộn trong cột); Q8 (mặc định wrap) |
+| AC-E1-4-12 (mới v1.01, US-093-2 "huy hiệu cấp") | có bản đồ + ≥ 1 cửa | đọc nút `quest-door-<id>` | mỗi nút có đủ 3 thứ: icon vùng (`aria-hidden`) đứng trước, tên vùng (lấy `regions.json` `name`), huy hiệu cấp dạng `a–b` lấy từ `levelRange` của vùng (không viết tay); số khớp dữ liệu, sai lệch 0; `aria-label` có cả hai |
+| AC-E1-4-13 (mới v1.01, US-093-2 "◇ / ✓ và n/m") | nhiệm vụ nhiều bước, một số bước xong | đọc `quest-steps` và `quest-count` | bước xong có `✓`, bước chưa xong có `◇`; `quest-count` = `<số bước xong>/<tổng bước>` đúng; giữ như bản 0.9.2 (chống hồi quy) |
+| AC-E1-4-14 (mới v1.01, ma trận 4.1 hàng 2–3) | (a) có bản đồ, 0 cửa; (b) `d.map` rỗng | mở bảng | (a) cột TRÁI không chiếm chiều rộng (`display: none` hoặc rộng 0), không có khung rỗng, GIỮA + PHẢI vẫn đúng AC-E1-4-1 (map ≥ 40 %); (b) cột TRÁI và GIỮA vắng khỏi DOM, `quest-list` chiếm bảng; cả hai: không lỗi console, không cuộn dọc cả bảng |
 
 ### 4.3 Ca biên và không làm
 - Ô 🧑 dùng `giver` đã có: không cần dữ liệu mới (khác rủi ro EST "có thể thiếu"). 71 / 71 đạt.
@@ -249,6 +253,10 @@ Mục 0.2. Thuần UI.
 | AC-E1-5-10 | cờ bật | gọi `rollLoot` thêm rút trang sách | trang sách rút bằng nhánh RNG **mới** (`fork('page')` hoặc tên tương đương), không chèn vào nhánh `equip` / `consumable` / `live-*` ⇒ với `pageChance = 0` kết quả đồ / bình / pity **giống từng bit** AC-E1-5-1 |
 | AC-E1-5-11 | sách từ quái | kiểm khoá | dùng **cùng** luật `page:skill` hiện có (cố định theo bảng, không bán, không trả tiền); không thêm cơ chế quay, không hộp quà, không xác suất hiện cho người chơi |
 | AC-E1-5-12 | mọi slot | chạy lệnh | `git diff --stat -- src/sim src/sim/golden` rỗng; `npx vitest run src/sim/golden` đạt; `node tools/check-boundaries.mjs` sạch; `enemies.json` không đổi (Q11) |
+| AC-E1-5-13 (mới v1.01, US-093-8 "EXP boss × 1,5") | cờ `lootLive` **bật**; boss thật mỗi độ khó (`easy`/`medium`/`hard`/`very_hard`) và vài cấp trong `levelRange` | `claimReward` nguồn `boss` | `exp` nhận được = `round(exp bản 0.9.2 × 1,5)` với **đúng** hệ số trong `loot.json` (khoá mới, ví dụ `live.bossExpMultiplier`, zod bắt buộc: thiếu hoặc ≤ 0 ⇒ tải **thất bại có lỗi rõ**); cờ **tắt** ⇒ `exp` giống từng bit 0.9.2; EXP quái thường, tinh anh (`elite.expMultiplier`), kho báu **không đổi**; **không sửa** `enemies.json`; không chạm `src/sim` |
+| AC-E1-5-14 (mới v1.01, US-093-8 "vàng boss × 1,5", ma trận 5.1) | cờ bật, mã đã có (`dad0b0bd`: `goldMultiplier` nhân vào quái / tinh anh / boss) | `claimReward` nguồn `boss` và nguồn `enemy` tinh anh, 1 000 lần | `gold` boss = `round(vàng 0.9.2 × 1,5)`; tinh anh = vàng 0.9.2 (đã gồm `elite.goldMultiplier` 2,5) × 1,5; cờ tắt ⇒ giống 0.9.2; **chỉ thêm test** (mã có sẵn), không đổi hành vi |
+| AC-E1-5-15 (mới v1.01, US-093-8 "mảnh `shards` + 1") | cờ bật, boss có `materialsByRegion` | `claimReward` nguồn `boss` 1 000 lần | số mảnh nguyên liệu (khoá `matKey(shard)`) = số 0.9.2 (`shards [min,max]` + `shardsPerRegion × (index − 1)`) **+ 1**; huy hiệu (`badges`) và lõi (`coreChance`) **không đổi**; cờ tắt ⇒ giống từng bit 0.9.2; khoá cộng thêm nằm ở `loot.json` (zod), không viết cứng trong mã (Q15) |
+| AC-E1-5-16 (mới v1.01, US-093-8 "mỗi quái cấp ≥ vùng") | cờ bật; mặc định Q14: **không** có điều kiện cấp | 10 000 quái thường cấp = `levelRange[0]` và 10 000 cấp = `levelRange[1]` của một vùng | tỉ lệ có trang sách ở **cả hai** cấp ∈ [0,015; 0,025] và ≤ N trang / màn (AC-E1-5-5); nếu PO chốt có điều kiện cấp (Q14) thì thêm khoá `page.minLevel` ở `loot.json` và sửa AC này, **không** tự thêm |
 
 ### 5.3 Ca biên và không làm
 - Hệ số vàng × 1,5: đặt ở `loot.json` / domain, **không sửa `enemies.json`** (có thể được sim đọc ⇒ nguy cơ đổi golden). Dev-confirm Ben (Q11).
@@ -293,6 +301,7 @@ Giá: Lối trọn = 6 + 1 = **7 ≤ 8**; tuyệt kỹ phụ trọn ∈ {3, 5}; 
 | AC-E1-6-10 (TP-11) | 30 nút mới | kiểm tên (nơi lưu tên: Q13) | mọi tên ≤ 2 từ, 100 % tiếng Việt, không chứa `T.B.D` hoặc `[tạm]`; không chứa từ trong danh sách cấm của PoE do QC lập (nếu có); 30 nút cũ **miễn** (giữ tên hiện có) |
 | AC-E1-6-11 | nút phụ | kiểm `tier` | nút phụ có `tier` = mốc (1 hoặc 3), **không** dùng 0 và 4 (nodeState coi T0 là "Lối đang chọn", T4 khoá tới 0.9.7); nút nhỏ rẽ T2: `tier 2`, `gate` như T2 (cấp 20), `requires [<lane>.t2]` |
 | AC-E1-6-12 (golden) | dữ liệu mới | chạy | `npx vitest run src/sim/golden` đạt toàn bộ; `git diff --stat -- src/sim/golden` rỗng; thêm ca "bật cờ, mua 0 nút mới ⇒ trùng bit" **chỉ là điều kiện cho E2-2**, slot này chỉ cần golden đạt; `node tools/check-boundaries.mjs` sạch; `t4Live` vẫn `false` |
+| AC-E1-6-13 (mới v1.01, Ascendancy L5) | 30 nút mới | kiểm `gate` | mỗi nút có `gate.level` và `gate.story` **giống nút cũ cùng `tier` của nghề đó** (`tier 1` ⇒ cấp 10 + `TL-<classId>-10`; `tier 2` ⇒ 20 + `-20`; `tier 3` ⇒ 30 + `-30`); không nút nào có điều kiện mở mới ngoài `gate` và `requires`; nút nhỏ có `gate` của nút lớn cha |
 
 ### 6.3 Ca biên và không làm
 - **Save 0.9.2:** E1-6 chỉ đổi dữ liệu, giữ id / giá / cổng 30 nút cũ ⇒ save cũ vẫn hợp lệ. Migration `earned = max(earned, spent)` và theo bé thuộc **E2-1**, không làm ở đây.
@@ -323,6 +332,8 @@ Mục 0.2, cột EST "dữ liệu": chạy `npx vitest run src/sim/golden` (AC-E
 | Q11 | E1-5 | Số mới của quái thường nằm ở đâu để tắt cờ = số cũ; hệ số vàng ở đâu (không sửa `enemies.json`) | **Tech (Ben)** | khối `live.enemy` đọc khi `lootLive`; hệ số vàng ở `loot.json` | Ben chọn cách khác ⇒ chỉ đổi AC-E1-5-1 / -3 |
 | Q12 | E1-6 | Cứu Hộ bỏ "đỡ dậy" thì nút nhỏ `cuu_ho.b1` "Đỡ Nhanh" đổi thành gì? Núi Trấn chọn `slow_zone` hay `shield`? Tên 30 nút "tạm" duyệt khi nào? | **PO (Mia)** (Ben xác nhận hành vi) | `b1` giữ nếu `reviveMs` cộng được từ `characterStats`, nếu không đổi thành "hồi chiêu −10 %"; Núi Trấn = `slow_zone` | PO đổi ⇒ sửa dữ liệu, AC-E1-6-6 / -7 giữ nguyên |
 | Q13 | E1-6 | Tên nút (≤ 2 từ) lưu ở đâu: trường `name` mới trong `talents.json` hay i18n (nút cũ chưa có `name`)? | **Tech (Ben)** | trường `name` tuỳ chọn trong `talents.json` cho 30 nút mới | đặt ở i18n ⇒ AC-E1-6-10 đổi nơi quét |
+| Q14 | E1-5 | US-093-8 ghi sách quái "0,02 mỗi quái **cấp ≥ vùng**": "cấp ≥ vùng" là gì (cấp tối thiểu của vùng?) và có cần điều kiện không? Mã đang rơi cho mọi quái, trần 2 trang / màn đã chặn lạm dụng | **PO (Mia)** | không điều kiện cấp (AC-E1-5-16), trần N = 2 / màn | PO chốt điều kiện ⇒ thêm khoá + sửa AC-E1-5-16 |
+| Q15 | E1-5 | "Mảnh `shards` + 1" của boss: +1 mảnh cộng vào mỗi lần hạ boss (mọi `kind: boss`); "boss phụ" chưa có nguồn riêng trong `claimReward`; hệ số EXP boss ×1,5 đặt ở `loot.json` | **Tech (Ben)** xác nhận, **PO (Mia)** nếu đổi nghĩa | +1 mảnh mọi lần hạ boss, hệ số EXP + mảnh ở `loot.json` khối `live` | Ben chọn chỗ khác ⇒ chỉ đổi AC-E1-5-13 / -15 |
 
 ## 8. Điều kiện nhận việc (DoR) và độ phủ
 
@@ -335,16 +346,100 @@ Mục 0.2, cột EST "dữ liệu": chạy `npx vitest run src/sim/golden` (AC-E
 | Tệp chạm (từ EST) | ✓ | ✓ | ✓ (+R1) | ✓ | ✓ | ✓ |
 | Phụ thuộc | E0-6 | E0-6 | E0-6 · Q5 | E0-6 | — | E0-5 |
 | Điều kiện golden | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Câu mở có người quyết | Q1–Q3 | Q4 | Q5–Q7 | Q8, Q9 | Q10, Q11 | Q12, Q13 |
+| Câu mở có người quyết | Q1–Q3 (đã chốt) | Q4 (đã chốt) | Q6, Q7 | Q8, Q9 | Q10, Q11, Q14, Q15 | Q12, Q13 |
 
-**Độ phủ đầu vào → AC:** DR-01 → AC-E1-1-1…4 · DR-02 (PD-561) → AC-E1-1-5…12 · DR-18 → AC-E1-1-13 · DR-08 (PD-562) → AC-E1-2-1…9 · US-093-6 (AC-093-6-1…5) → AC-E1-3-1…6 · DR-03 → AC-E1-3-7…13 · DR-20 → AC-E1-3-14…15 · US-093-2 (AC-093-2-1…7) → AC-E1-4-1…10 (+ -11 từ R4) · US-093-8 (AC-093-8-1…4, 8) → AC-E1-5-1…12 · Ascendancy AC-TP-1, 2, 3, 4 (dữ liệu), 9, 11 → AC-E1-6-1…11 (+ -12 golden). **Số AC: 13 + 9 + 16 + 11 + 12 + 12 = 73.**
+**Độ phủ đầu vào → AC:** DR-01 → AC-E1-1-1…4 · DR-02 (PD-561) → AC-E1-1-5…12 · DR-18 → AC-E1-1-13 · DR-08 (PD-562) → AC-E1-2-1…9 · US-093-6 (AC-093-6-1…5) → AC-E1-3-1…6 (+ -17) · DR-03 → AC-E1-3-7…13 · DR-20 → AC-E1-3-14…15 · US-093-2 (AC-093-2-1…7) → AC-E1-4-1…10 (+ -11 từ R4, -12…14 từ rà v1.01) · US-093-8 (AC-093-8-1…4, 8) → AC-E1-5-1…12 (+ -13…16 từ rà v1.01) · Ascendancy AC-TP-1, 2, 3, 4 (dữ liệu), 9, 11 → AC-E1-6-1…11 (+ -12 golden, -13 cổng L5). **Số AC: 13 + 9 + 17 + 14 + 16 + 13 = 82** (73 ở v1.00 + 9 mới ở v1.01). Truy vết từng dòng US → AC → trạng thái: mục 9.
 Không có AC của AC-093-5 / -7 / -4a (đợt 2), AC-TP-5…8, 10, 12…14 (E2-1…4, E3).
 
+## 9. Bảng truy vết: dòng US → AC → trạng thái (K-251230-419)
+
+Rà ngày 30/12/2026 so với US-093 v1.01, PLAN-093 (DR), TRAN-PHAI-ASCENDANCY v1.01, SPEC-093-D1 v1.00, `.claude/DECISIONS.md` (K412 / K413 / K414-DONE). Trạng thái theo các commit đã có trên `origin/release/0.9.3`: Charlie `6e156f47` (E1-4), Hank `dad0b0bd` (E1-5), Brian `f3d4f8f8` (tab **Pet** BUG-R4-01: **không thuộc** AC nào của D1, không tính). "Đã làm" = mã có trên nhánh; cột ghi chú nói rõ chỗ **thiếu test**. E1-1, E1-2, E1-3, E1-6 chưa có commit nào.
+
+| # | Dòng US / ma trận | AC | Trạng thái | Ghi chú |
+|---|---|---|---|---|
+| T01 | US-093-2 · AC-093-2-1 bố cục 3 cột, map ≥ 40 % | E1-4-1 | **Đã làm** | `6e156f47`, e2e quest_board_093 |
+| T02 | US-093-2 · AC-093-2-2 không cuộn, cuộn trong cột | E1-4-2 | **Đã làm** | `6e156f47` |
+| T03 | US-093-2 · AC-093-2-3 nút ≥ 44 px | E1-4-3 | **Đã làm** | `6e156f47` |
+| T04 | US-093-2 · AC-093-2-4 4 phần tử, ≥ 3 icon | E1-4-4 | **Đã làm** | `6e156f47` |
+| T05 | US-093-2 · AC-093-2-5 thưởng khớp dữ liệu, ẩn khi không có | E1-4-5, -6, -7 | **Đã làm** | `6e156f47` + `questBoard093.test.ts` |
+| T06 | US-093-2 · AC-093-2-6 đổi cửa như cũ | E1-4-8 | **Đã làm** | `6e156f47` |
+| T07 | US-093-2 · AC-093-2-7 reduced-motion + golden | E1-4-10, mục 0.2 | **Đã làm** | golden 35/35 (K413-DONE) |
+| T08 | US-093-2 · ý "⭐ tên ≤ 24 ký tự" | E1-4-11 | **Đã làm** | wrap 2 dòng (`-webkit-line-clamp: 2`); Q8 còn mở |
+| T09 | US-093-2 · ý "📍 icon vùng + **số màn**" | Q9 | **Hoãn / ngoài D1** | dữ liệu quest chỉ có vùng; không bịa số màn |
+| T10 | US-093-2 · ý nút cửa "icon vùng + tên + **huy hiệu cấp**" | **E1-4-12 (mới)** | **Đã làm** | mã có (`Màn x · a–b`, `6e156f47`); **thiếu test** ⇒ AC mới |
+| T11 | US-093-2 · ý bước "◇ / ✓ và tiến độ n/m" | **E1-4-13 (mới)** | **Đã làm** | giữ từ 0.9.2; **thiếu test** ⇒ AC mới |
+| T12 | US-093-2 · ý "chữ chỉ hiện khi bật chữ đầy đủ" | ca biên 4.3 | **Hoãn / ngoài D1** | không đổi (giữ chữ bước như cũ); Ben xác nhận |
+| T13 | US-093-2 · ý thẻ Thử Luyện không thay bản đồ | E1-4-9 | **Đã làm** | `6e156f47` |
+| T14 | US-093-2 · ma trận: 0 cửa / không bản đồ | **E1-4-14 (mới)** | **Đã làm** | CSS `.qb-doors:empty` có; **thiếu test** ⇒ AC mới |
+| T15 | US-093-6 · AC-093-6-1 ẩn thẻ đội khi chơi một mình, N thẻ khi tổ | E1-3-1, -2 | **Chưa làm** | Sven; chưa commit |
+| T16 | US-093-6 · AC-093-6-2 không ★, có `machine-gauge` | E1-3-3, -4 | **Chưa làm** | ★ đã bỏ ở 0.9.2 (K-394); thiếu id vùng (R2) |
+| T17 | US-093-6 · AC-093-6-3 chạm hiện hộp 1 câu ≤ 60 ký tự | E1-3-5 | **Chưa làm** |  |
+| T18 | US-093-6 · AC-093-6-4 dải không thêm chiều cao | E1-3-6 | **Chưa làm** |  |
+| T19 | US-093-6 · AC-093-6-5 golden | E1-3-16, mục 0.2 | **Chưa làm** |  |
+| T20 | US-093-6 · ý "mọi icon còn lại có aria-label, chạm hiện giải thích" | **E1-3-17 (mới)** | **Chưa làm** | trước v1.01 không có AC |
+| T21 | US-093-6 · ý "vòng đo quanh icon Lối" | Q6 | **Hoãn / ngoài D1** | không làm (ngoài AC-093-6-1…5) |
+| T22 | PLAN DR-03 · mục tiêu bằng icon (khung gọn, DQ-2, DQ-7) | E1-3-7, -8, -9, -10, -13 | **Chưa làm** | v1.01 đã áp DQ-2, DQ-7 |
+| T23 | PLAN DR-03 · ngày / đêm thành mặt trời / trăng | E1-3-11 | **Chưa làm** |  |
+| T24 | PLAN DR-03 · "Quái Lv" thành 👾 + số (DQ-3) | E1-3-12 | **Chưa làm** |  |
+| T25 | PLAN DR-20 · dời Máu + bình (DQ-5) | E1-3-14, -15 | **Chưa làm** | sau E1-2 gộp (R1, Q7) |
+| T26 | PLAN DR-01 · ▶ Chơi to, "Người chơi mới" nút phụ | E1-1-1…4 | **Chưa làm** | Mason; chưa commit |
+| T27 | PLAN DR-02 · tên điền sẵn, Bắt đầu sáng (PD-561; DQ-6) | E1-1-5…9, -12 | **Chưa làm** | v1.01: AC-9 theo DQ-6 |
+| T28 | PLAN DR-02 · 🎲 từ tên có sẵn (DQ-1) | E1-1-10, -11 | **Chưa làm** | danh sách Sữa / Bơ / Kem |
+| T29 | PLAN DR-18 · tab Căn cứ focus khác tab chọn | E1-1-13 | **Chưa làm** | thuần CSS (Brian `f3d4f8f8` là tab **Pet**, không phải DR-18) |
+| T30 | PLAN DR-08 · cảm ứng ẩn J/K/L/␣, khoá 🔒 + cấp, viền đứt, PC giữ (PD-562; DQ-4) | E1-2-1…9 | **Chưa làm** | Hank (K-418); chưa commit |
+| T31 | US-093-8 · AC-093-8-1 số đủ + zod + golden | E1-5-1, -2, -3 | **Đã làm** | `dad0b0bd`; golden 35/35 |
+| T32 | US-093-8 · AC-093-8-2 10 000 quái: đồ / bình / sách | E1-5-4 | **Đã làm** | `dad0b0bd` (đo 0,30 / 0,15 / ≈ 0,019) |
+| T33 | US-093-8 · AC-093-8-3 tinh anh 1,1–1,3, boss 1,8–2,2 món | E1-5-9 | **Hoãn / ngoài D1** | chờ Q10 (K414: AC-9 hoãn); pity ở E1-5-7 **đã làm** |
+| T34 | US-093-8 · AC-093-8-4 vàng/giờ ≤ 1,6×, giá shop không đổi | E1-5-8 | **Đã làm** | `dad0b0bd` |
+| T35 | US-093-8 · AC-093-8-5 `reward-row` khớp bảng loot | — | **Hoãn / ngoài D1** | thuộc E2-8 (đợt 2), ngoài D1 |
+| T36 | US-093-8 · AC-093-8-6 `reward-row` không cuộn, ≥ 11 px | — | **Hoãn / ngoài D1** | thuộc E2-8 |
+| T37 | US-093-8 · AC-093-8-7 không cơ chế quay | E1-5-11 (+ E2-8) | **Đã làm** | phần luật rơi **đã làm**; phần khung chọn ở E2-8 |
+| T38 | US-093-8 · AC-093-8-8 sách dùng `page:skill`, trần | E1-5-5, -11 | **Đã làm** | `dad0b0bd` (trần 2 / màn) |
+| T39 | US-093-8 · bảng: quái thường đồ 0,30, bình 0,15 | E1-5-3, -4 | **Đã làm** | `dad0b0bd` |
+| T40 | US-093-8 · bảng: sách quái 0,02 "cấp ≥ vùng", trần N | E1-5-4, -5, **-16 (mới)** | **Đã làm** | mã rơi mọi cấp; điều kiện cấp = Q14; thiếu test cấp |
+| T41 | US-093-8 · bảng: vàng quái × 1,5 | E1-5-3, -8 | **Đã làm** | `dad0b0bd` |
+| T42 | US-093-8 · bảng: tinh anh 1,2 món | E1-5-9 | **Hoãn / ngoài D1** | Q10 |
+| T43 | US-093-8 · bảng: tinh anh sách 0,25 | E1-5-3, -4 | **Đã làm** | `dad0b0bd` (`page.elite`) |
+| T44 | US-093-8 · bảng: boss ≈ 2 món | E1-5-9 | **Hoãn / ngoài D1** | Q10 |
+| T45 | US-093-8 · bảng: boss vàng × 1,5 (và tinh anh) | **E1-5-14 (mới)** | **Đã làm** | mã có (`goldMultiplier` nhân cả boss); **thiếu test** ⇒ AC mới |
+| T46 | US-093-8 · bảng: boss **EXP × 1,5** | **E1-5-13 (mới)** | **Chưa làm** | mã **chưa** nhân EXP boss (chỉ vàng); lỗi độ phủ v1.00 (Hank phát hiện) |
+| T47 | US-093-8 · bảng: boss mảnh `shards` + 1 | **E1-5-15 (mới)** | **Chưa làm** | mã chưa có; Q15 |
+| T48 | US-093-8 · bảng: boss lần đầu + 1 trang sách | E1-5-6 | **Đã làm** | `dad0b0bd` (`page.bossFirst = 1`) |
+| T49 | Ascendancy L1 / AC-TP-1 · 20 nút, 4 nhánh, 60 nút, 30 nút cũ giữ | E1-6-1, -2 | **Chưa làm** | BE chưa nhận |
+| T50 | Ascendancy L2–L4 / AC-TP-2 · giá, tổng 24 > 8, Lối trọn 7 | E1-6-3 | **Chưa làm** |  |
+| T51 | Ascendancy AC-TP-3 · đồ thị, ngã rẽ, nút nhỏ ≥ 2 | E1-6-4 | **Chưa làm** |  |
+| T52 | Ascendancy L6 / AC-TP-4 (dữ liệu) · 3 cặp `excludes` đối xứng | E1-6-5 | **Chưa làm** | phần "mua B bị từ chối" thuộc E2-2 |
+| T53 | Ascendancy L9 / AC-TP-9 · `skillId` có sẵn, nút nhỏ có `cap` | E1-6-6, -7 | **Chưa làm** | Q12 |
+| T54 | Ascendancy L11 / AC-TP-11 · tên ≤ 2 từ, tiếng Việt | E1-6-10 | **Chưa làm** | Q13 |
+| T55 | Ascendancy L5 · cổng cấp + Thử Luyện của nút mới | E1-6-11, **-13 (mới)** | **Chưa làm** | trước v1.01 chỉ kiểm nút rẽ T2; nhánh phụ chưa có AC |
+| T56 | Ascendancy §8 · schema (`excludes`, `laneId`, `effect`, `skillId`, `icon`, tương thích ngược) | E1-6-8, -9 | **Chưa làm** |  |
+| T57 | Ascendancy · golden dữ liệu | E1-6-12 | **Chưa làm** |  |
+| T58 | Ascendancy L7, L10, AC-TP-5…8, 10, 12…14 | — | **Hoãn / ngoài D1** | E2-1…E2-4 / E3, ngoài D1 |
+
+**Phủ: 58 / 58 dòng US (100 %) đều có AC hoặc lý do hoãn có nguồn.** Đã làm 23 · chưa làm 26 · hoãn / ngoài D1 9. Dòng thiếu AC (hoặc có mã nhưng thiếu test) ở v1.00: **9**, đánh dấu "(mới)" ở cột AC ⇒ **9 AC mới**.
+
+### 9.1 AC mới ở v1.01 (kèm slot và ước lượng)
+
+| AC | Slot | Dev | Việc | Ước |
+|---|---|---|---|---|
+| AC-E1-5-13 | E1-5 | BE | EXP boss × 1,5: khoá `loot.json` `live` + zod + nhân trong nhánh `boss` của `rewardCommands.ts` + test cờ bật / tắt | **S** (0,25 ngày) |
+| AC-E1-5-14 | E1-5 | BE | Test vàng boss / tinh anh × 1,5 (mã đã có) | **S** (0,1) |
+| AC-E1-5-15 | E1-5 | BE | Mảnh `shards` + 1 (khoá ở `loot.json`) + test | **S** (0,15) |
+| AC-E1-5-16 | E1-5 | BE | Test sách quái không phụ thuộc cấp (Q14) | **S** (0,1) |
+| AC-E1-3-17 | E1-3 | FE | `aria-label` + hộp giải thích cho icon HUD còn lại (cùng agent HUD) | **S** (0,25) |
+| AC-E1-4-12 / -13 / -14 | E1-4 | FE | Chỉ test (e2e / unit) cho mã đã có; không đổi hành vi | **S** (0,25 gộp) |
+| AC-E1-6-13 | E1-6 | BE | Kiểm `gate` của 30 nút mới trong test dữ liệu | **S** (0,1) |
+
+**Việc dev phát sinh: ≈ 1,2 agent-ngày** (toàn S). Thực sự **đổi mã** chỉ 3 việc: AC-E1-5-13, AC-E1-5-15 (Hank, cùng tệp đã sửa) và AC-E1-3-17 (Sven, cùng slot HUD); còn lại là test. **Ngoài phạm vi, không thêm:** hiển thị `reward-row` (E2-8), vòng đo quanh icon Lối (Q6), "số màn" (Q9).
+
 ## Tư duy phía sau
-Nguồn: 7 tài liệu 30/12 trên `origin/docs/us-093` + grep có mục tiêu mã và dữ liệu cùng nhánh (đã đo bằng script: 71 quest có `giver`, 24 tiêu đề > 24 ký tự, 6 Lối đều ≤ 60 ký tự, hp + mana = 80,8 % trọng số tiêu hao). Chọn: AC theo mẫu Given / When / Then có số đo; đặt mã `AC-E1-<slot>-n` để QC gắn TC; gom 5 phát hiện lệch giữa tài liệu và mã vào mục 0.3 thay vì đoán cách sửa (R1 tệp chung, R2 HUD là canvas, R3 ★ đã bỏ, R4 tiêu đề dài, R5 baseline rơi). Giả định: sa21 = `{t 0, r 47, b 21, l 47}` theo e2e có sẵn; "thẻ gần nhất" = `lastPlayedAt` lớn nhất (G1, Q2); chưa có spec Dom nên các số ghi [tạm]. Độ tin cậy: cao cho E1-4, E1-5 (AC 1–8), E1-6; trung bình cho E1-1, E1-2; thấp cho phần DR-03 của E1-3 (chờ Dom) và US-093-6 (Q5 55 %).
+v1.01: rà từng dòng US (AC, ý trong lời văn, hàng ma trận) với AC D1 và với mã `origin/release/0.9.3` (diff `dad0b0bd`, `6e156f47`); lỗ hổng lớn nhất là hàng boss của bảng US-093-8 (EXP × 1,5, mảnh + 1, vàng boss) và vài ý trong lời văn US-093-2 / 6. Độ tin cậy 85 %: "Đã làm" dựa trên đọc diff + tên test, chưa chạy lại test.
+
+v1.00: Nguồn: 7 tài liệu 30/12 trên `origin/docs/us-093` + grep có mục tiêu mã và dữ liệu cùng nhánh (đã đo bằng script: 71 quest có `giver`, 24 tiêu đề > 24 ký tự, 6 Lối đều ≤ 60 ký tự, hp + mana = 80,8 % trọng số tiêu hao). Chọn: AC theo mẫu Given / When / Then có số đo; đặt mã `AC-E1-<slot>-n` để QC gắn TC; gom 5 phát hiện lệch giữa tài liệu và mã vào mục 0.3 thay vì đoán cách sửa (R1 tệp chung, R2 HUD là canvas, R3 ★ đã bỏ, R4 tiêu đề dài, R5 baseline rơi). Giả định: sa21 = `{t 0, r 47, b 21, l 47}` theo e2e có sẵn; "thẻ gần nhất" = `lastPlayedAt` lớn nhất (G1, Q2); chưa có spec Dom nên các số ghi [tạm]. Độ tin cậy: cao cho E1-4, E1-5 (AC 1–8), E1-6; trung bình cho E1-1, E1-2; thấp cho phần DR-03 của E1-3 (chờ Dom) và US-093-6 (Q5 55 %).
 
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-30 | Rà độ phủ so với US gốc (K-251230-419): +bảng truy vết mục 9 (58 dòng US, 100 %); +9 AC (E1-3-17, E1-4-12…14, E1-5-13…16, E1-6-13; tổng 82) gồm EXP boss × 1,5 và mảnh + 1; áp DQ-1, 3, 4, 5, 6, 7 vào AC-E1-1-9…11, E1-3-7, -8, -12, -14, -15; +Q14, Q15; trạng thái theo `6e156f47`, `dad0b0bd` | (BA) Celine (BA-1) |
 | v1.00 | 2026-12-30 | Bản đầu: 6 slot đợt 1 (E1-1…E1-6) thành Dev-Ready, 73 AC, ma trận data × UI, ca biên, 5 rủi ro chéo (R1–R5), 13 câu mở có người quyết; thẻ K-251230-411 | (BA) Celine (BA-1) |
