@@ -9,6 +9,10 @@ type Flags = Readonly<Record<string, true>>;
 export const talentFlag = (classId: ClassId, nodeId: string) => `tal:${classId}:${nodeId}`;
 /** TALENT_LIVE (G3): tắt = game y như 0.9.0. */
 export const talentLive = (content: Content) => content.talents.live;
+/** Khoá T4 riêng (PD-516): tắt = T4 không mua / không mở sớm, không chiêu lớn, Lối dùng tối đa T3 (kể cả save cũ có cờ T4). */
+export const talentT4Live = (content: Content) => content.talents.t4Live;
+/** Tầng cao nhất được dùng. */
+export const talentMaxTier = (content: Content) => (content.talents.t4Live ? 4 : 3);
 
 export const talentTreeOf = (content: Content, classId: ClassId): TalentTree | undefined => content.talents.trees.find((t) => t.classId === classId);
 const nodesOf = (tree: TalentTree) => tree.branches.flatMap((b) => b.nodes.map((n) => ({ node: n, laneId: b.laneId })));
@@ -36,6 +40,7 @@ export type TalentState = 'owned' | 'open' | 'level' | 'quest' | 'prev' | 'point
 
 const nodeState = (content: Content, classId: ClassId, n: TalentNode, laneId: string, owned: ReadonlySet<string>, level: number, flags: Flags, left: number): TalentState => {
   if (owned.has(n.id)) return 'owned';
+  if (n.tier > talentMaxTier(content)) return 'level';
   if (!n.requires.every((r) => owned.has(r))) return 'prev';
   const lane = content.engines.lanes.find((l) => l.id === laneId);
   const early = n.gate.earlyLevel !== undefined && !!lane && masteryStars(flags, classId, laneId) >= lane.mastery.earlyT4Stars;

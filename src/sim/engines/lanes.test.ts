@@ -3,10 +3,11 @@ import { buildContent, RAW_CONTENT } from '@/content';
 import { masteryAfterRun, masteryFlag } from '@/domain/character/mastery';
 import { talentFlag } from '@/domain/character/talents';
 import { withStars } from './index';
-import { engineOptionsFor } from './lanes';
+import { engineLoadoutOf, engineOptionsFor, laneOfLoadout } from './lanes';
 import { addEnemy, engineDamages, idle, mkWorld, strike } from './testkit';
 
-const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true } });
+const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
+const t4off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: false } });
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 const lane = (id: string) => live.engines.lanes.find((l) => l.id === id)!;
 const flags = (...f: string[]) => Object.fromEntries(f.map((x) => [x, true as const]));
@@ -52,5 +53,21 @@ describe('nối Lối vào sim (B-317)', () => {
     const l = lane('set_nhay');
     expect(masteryAfterRun(live, 'set_nhay', 1e6, 0)).toBe(Math.min(5, l.mastery.capPerRun));
     expect(masteryAfterRun(live, 'set_nhay', 0, 2)).toBe(2);
+  });
+});
+
+describe('t4Live=false: Lối dùng tối đa T3 (B-K-251229-332)', () => {
+  const l = lane('set_nhay');
+  const t4flags = flags(...[1, 2, 3, 4].map((t) => talentFlag('mage', `set_nhay.t${t}`)));
+  it('engineLoadoutOf / engineOptionsFor: save cũ có cờ T4 vẫn chỉ chạy tham số T3', () => {
+    expect(engineLoadoutOf(live, 'mage', t4flags)!.t).toBe(4);
+    const e = engineLoadoutOf(t4off, 'mage', t4flags)!;
+    expect([e.t, e.params]).toEqual([3, l.tiers[3]!.params]);
+    expect(engineOptionsFor(t4off, [{ classId: 'mage', flags: t4flags }])!.lanes![0]!.params).toEqual(l.tiers[3]!.params);
+  });
+  it('host laneOfLoadout kẹp tầng ≤ 3 khi khách gửi t=4; t4Live bật thì giữ T4', () => {
+    expect(laneOfLoadout(live, { id: 'set_nhay', t: 4, s: 0 })!.params).toEqual(l.tiers[4]!.params);
+    expect(laneOfLoadout(t4off, { id: 'set_nhay', t: 4, s: 0 })!.params).toEqual(l.tiers[3]!.params);
+    expect(laneOfLoadout(t4off, { id: 'set_nhay', t: 2, s: 0 })!.params).toEqual(l.tiers[2]!.params);
   });
 });

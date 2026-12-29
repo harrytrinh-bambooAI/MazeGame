@@ -5,7 +5,7 @@ import { engineLoadoutOf } from '@/sim/engines/lanes';
 import { SeatSummary } from '@/net/protocol';
 import { enginesForParty } from './summary';
 
-const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true } });
+const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
 const good = engineLoadoutOf(live, 'ranger', {})!;
 const sum = (eng: SeatSummary['eng']) => ({ eng }) as SeatSummary;
 const room = { me: 0, members: [] as never[] };

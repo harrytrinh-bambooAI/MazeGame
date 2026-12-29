@@ -4,7 +4,8 @@ import { engineParamsAt, masteryAfterRun, masteryFlag, masteryFlagsToAdd, master
 import { storyFlag } from '../story/story';
 import { talentBuyCheck, talentFlag, talentLaneOf, talentOwned, talentPendingRitual, talentQuestsFor, talentRespecFlags, talentRespecPlace, talentSpend, talentTreeOf, talentUnlockReady } from './talents';
 
-const on = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true } });
+const on = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
+const t4off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: false } });
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 type F = Record<string, true>;
 const L = 'khien_day_len';
@@ -167,5 +168,33 @@ describe('Độ Thuần Thục ⭐', () => {
     const src = readFileSync(new URL('./mastery.ts', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
     expect(src).not.toMatch(/(stars?|current|best)\s*(-=|--)|Math\.min\(\s*current/);
     for (const c of [0, 1, 50, 1e6]) for (const cur of [0, 2, 5]) expect(masteryAfterRun(on, L, c, cur)).toBeGreaterThanOrEqual(cur);
+  });
+});
+
+describe('khoá T4 riêng t4Live=false (B-K-251229-332, sửa PD-500)', () => {
+  it('dữ liệu thật: TALENT_LIVE bật, t4Live tắt', () => {
+    const t = RAW_CONTENT.talents as { live: boolean; t4Live: boolean };
+    expect([t.live, t.t4Live]).toEqual([true, false]);
+  });
+
+  it('không mua được T4 dù đủ cấp, đủ Thử Lòng, đủ T1-T3, đủ điểm; T1-T3 vẫn mua được', () => {
+    const f: F = { ...own(1, 2, 3), ...done(10, 20, 30, 40) };
+    expect(buy(t4off, `${L}.t4`, 40, f)).toEqual({ ok: false, reason: 'level' });
+    expect(buy(on, `${L}.t4`, 40, f).ok).toBe(true);
+    expect(buy(t4off, `${L}.t1`, 40, done(10)).ok).toBe(true);
+    expect(buy(t4off, `${L}.t3`, 40, { ...own(1, 2), ...done(10, 20, 30) }).ok).toBe(true);
+  });
+
+  it('không mở sớm T4 ở cấp 35 dù ⭐ ≥ 4', () => {
+    const f: F = { ...own(1, 2, 3), ...done(10, 20, 30, 40), [masteryFlag('guardian', L, 4)]: true };
+    expect(buy(on, `${L}.t4`, 35, f).ok).toBe(true);
+    expect(buy(t4off, `${L}.t4`, 35, f)).toEqual({ ok: false, reason: 'level' });
+  });
+
+  it('talentSpend: nút T4 ở trạng thái khoá (level), T4 đã có từ save cũ vẫn là owned', () => {
+    const f: F = { ...own(1, 2, 3), ...done(10, 20, 30, 40) };
+    const st = (c: Content, fl: F) => talentSpend(c, talentTreeOf(c, 'guardian')!, talentOwned(c, 'guardian', fl), 40, fl).nodes.find((n) => n.id === `${L}.t4`)!.state;
+    expect(st(t4off, f)).toBe('level');
+    expect(st(t4off, { ...f, ...own(4) })).toBe('owned');
   });
 });

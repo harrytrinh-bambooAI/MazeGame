@@ -15,7 +15,7 @@ import { World } from '@/sim/world';
 import { ClientLink, HostLink, partyInfoFromSession } from './link';
 import { baseOf, enginesForParty, seatFromBase, seatFromSummary } from './summary';
 
-const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true } });
+const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 const flush = async () => {
   for (let i = 0; i < 25; i++) await Promise.resolve();

@@ -10,7 +10,7 @@ import { AppMsg, EngLoadout } from '@/net/protocol';
 import { foldEngEvents } from './eng';
 
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
-const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true } });
+const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
 const flags = (...f: string[]) => Object.fromEntries(f.map((x) => [x, true as const]));
 const hit = (seat: number, x: number, y: number) => ({ type: 'enemyHit', uid: 1, damage: 5, x, y, killed: false, seat, eng: true });
 const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length;

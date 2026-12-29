@@ -5,7 +5,7 @@
 import type { ClassDef, ClassId, Content, KitClassDef, KitSkillDef, SkillDef } from '@/content';
 import { applySkillProgress, formFlag, ownsVariant, runeFlagPrefix, runeOf, tierFlag, variantFlag, variantOfSkill } from './skillBooks';
 import { unlockLevel, type SkillKey } from './skills';
-import { talentOwned, talentLive, talentTreeOf } from './talents';
+import { talentOwned, talentLive, talentMaxTier, talentTreeOf } from './talents';
 
 type Flags = Readonly<Record<string, true>>;
 
@@ -163,7 +163,7 @@ export function talentSkillsOf(content: Content, classId: ClassId, flags?: Flags
   for (const b of tree.branches) {
     const lane = content.engines.lanes.find((l) => l.id === b.laneId);
     for (const n of b.nodes) {
-      const sk = owned.has(n.id) ? lane?.tiers[n.tier]?.skill : undefined;
+      const sk = owned.has(n.id) && n.tier <= talentMaxTier(content) ? lane?.tiers[n.tier]?.skill : undefined;
       if (sk) out.push(sk);
     }
   }

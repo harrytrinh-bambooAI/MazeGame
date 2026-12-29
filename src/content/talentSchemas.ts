@@ -108,6 +108,8 @@ export const TalentsSchema = z.object({
   _note: z.string().optional(),
   /** Cờ TALENT_LIVE (G3): tắt = game y như 0.9.0. */
   live: z.boolean().default(false),
+  /** Khoá T4 riêng (PD-516, sửa PD-500): false = T4 không mua / không mở sớm, chiêu lớn T4 không vào kho, Lối dùng tối đa T3. Mở lại khi có Giáp Cỗ Máy (0.9.7). */
+  t4Live: z.boolean().default(false),
   budget: z.number().int().min(1),
   trees: z.array(TalentTreeSchema),
 });

@@ -23,7 +23,7 @@ async function open(page: Page, cls: string, level: number, patch: { stars?: num
     ...(patch.bought ?? []).map((i) => `tal:${cls}:${lane}.t${i}`),
     ...(patch.stars ? [`mastery:${cls}:${lane}:${patch.stars}`] : []),
   ];
-  const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: '${cls}', gender: 'male' }); app.content.talents.live = true; return c.id;`);
+  const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: '${cls}', gender: 'male' }); app.content.talents.live = true; app.content.talents.t4Live = true; return c.id;`);
   if (where === 'base') await app(page, `await app.openBase('${id}', 'bag');`);
   else {
     await app(page, `await app.play('${id}', 'gen:forest:b315-e2e');`);

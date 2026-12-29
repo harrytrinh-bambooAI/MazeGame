@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildContent, RAW_CONTENT } from '@/content';
 import { gaugeModel, jumpsText } from './engineGauge';
 
-const content = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true } });
+const content = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 const base = { seat: 0, lastHitUid: 7, jumps: 3, engineOn: true };
 describe('engineGauge (US-091-13)', () => {

@@ -5,7 +5,8 @@ import { variantOfSkill } from './skillBooks';
 import { storyFlag } from '../story/story';
 import { talentFlag, talentRespecFlags } from './talents';
 
-const on = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true } });
+const on = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
+const t4off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: false } });
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 type F = Record<string, true>;
 const LANE: Record<ClassId, string> = { guardian: 'khien_day_len', mage: 'set_nhay', ranger: 'dau_chong' };
@@ -97,6 +98,20 @@ describe('chiêu lớn Trấn Phái vào 3 ô', () => {
       expect(String(t4.skill!.params.fx).startsWith(st.fxPrefix)).toBe(true);
       expect(st.icons).toContain(t4.icon);
       expect(t4.skill!.classId).toBe(l.classId);
+    }
+  });
+});
+
+describe('t4Live=false: chiêu lớn T4 không vào kho (B-K-251229-332)', () => {
+  it('save cũ đã có cờ T4: không có trong kitPool / kitVault / talentSkillsOf, không gắn được', () => {
+    for (const c of classes) {
+      const f = flagsOf(c, [1, 2, 3, 4]);
+      const id = `tal_${LANE[c]}_t4`;
+      expect(talentSkillsOf(t4off, c, f)).toEqual([]);
+      expect(kitPool(t4off, c, 40, undefined, f).map((s) => s.id)).not.toContain(id);
+      expect(kitVault(t4off, c, 40, f).flatMap((l) => l.skills.map((s) => s.skill.id))).not.toContain(id);
+      expect(kitVault(t4off, c, 40, f).some((l) => l.id === 'talent')).toBe(false);
+      expect(kitSlotsAfter(t4off, c, 40, f, 1, id)).toBeNull();
     }
   });
 });

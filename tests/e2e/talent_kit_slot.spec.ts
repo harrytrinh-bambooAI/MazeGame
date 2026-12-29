@@ -15,7 +15,7 @@ for (const sz of SIZES) {
     test(`gắn chiêu lớn T4 vào ô 2 qua Balo (Hộ vệ cấp 40)`, async ({ page }) => {
       await newGameByKeyboard(page, 'Bo');
       const flags = [0, 10, 20, 30, 40].slice(1).map((l) => `story:TL-guardian-${l}`).concat([1, 2, 3, 4].map((t) => `tal:guardian:${LANE.guardian}.t${t}`));
-      const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: 'guardian', gender: 'male' }); app.content.talents.live = true; return c.id;`);
+      const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: 'guardian', gender: 'male' }); app.content.talents.live = true; app.content.talents.t4Live = true; return c.id;`);
       await app(page, `await app.openBase('${id}', 'bag'); await app.runCheat('level 40'); for (const f of ${JSON.stringify(flags)}) await app.runCheat('flag ' + f);`);
       await page.getByLabel('Sách kỹ năng').first().click();
       await page.getByTestId('book-sub-kit').click().catch(() => {});

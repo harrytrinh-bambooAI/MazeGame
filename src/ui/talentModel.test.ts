@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildContent, RAW_CONTENT } from '@/content';
 import { talentModel } from './talentModel';
 
-const content = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true } });
+const content = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 const live = <T>(f: () => T): T => f();
 
