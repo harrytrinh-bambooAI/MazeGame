@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm thử lượt 2 của bản 0.9.1 (129 ca): còn 2 ca chưa đạt vì tab Trấn Phái vẫn cuộn dọc 7 px ở điện thoại ngang có vạch Home (21 px), tầng 4 khoá đúng nhưng ghi nhầm "Cấp 35"; báo cáo Docs/qa/TC-091-RUN-R2.md [B-K-251229-333]
 - Tab Trấn Phái: khi tầng 4 còn khoá, hết hiện dòng "⭐4 → mở sớm ở cấp 35" ở ô tầng 4 [B-K-251229-331]
 - Trấn Phái mở cho bé ở bản 0.9.1 nhưng tầng 4 (chiêu cuối) còn khoá 🔒 cho tới khi có Giáp Cỗ Máy: chưa mua được, chưa mở sớm ở cấp 35, chiêu lớn tầng 4 chưa vào Kho chiêu, cỗ máy chỉ chạy tới tầng 3 (cả chơi chung) [B-K-251229-332]
 - Balo → Sách khi bật Trấn Phái: thanh tab Kho chiêu / Trấn Phái nằm cùng hàng với 3 ô chiêu ở điện thoại ngang thấp, Kho chiêu không còn tràn khung 667×375 (nút chiêu hết nằm ngoài khung, hết cuộn dọc); kiểm tra tự động chạy cả hai cờ [B-K-251229-331]
