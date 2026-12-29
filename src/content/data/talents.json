@@ -540,7 +540,8 @@
             },
             {
               "id": "phep_kich_phep.m2a",
-              "name": "Nối Nhanh",
+              "name": "Hạ Nối",
+              "icon": "⛓💀",
               "tier": 2,
               "kind": "minor",
               "cost": 1,
@@ -555,8 +556,8 @@
                 "phep_kich_phep.m2b"
               ],
               "effect": {
-                "param": "threshold",
-                "delta": -1,
+                "param": "onKill",
+                "delta": 1,
                 "cap": 1
               }
             },
