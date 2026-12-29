@@ -1,0 +1,8 @@
+  ✓  1 [chromium] › tests/e2e/ur09_10_bag_panels.spec.ts:53:3 › UR-09 bảng Sắp xếp vừa khung, Xong bấm được · 932 (12.7s)
+  ✘  2 [chromium] › tests/e2e/ur09_10_bag_panels.spec.ts:65:3 › UR-10 bảng Bán nhanh vừa khung, Xác nhận bấm được · 932 (1.5m)
+  ✓  3 [chromium] › tests/e2e/ur09_10_bag_panels.spec.ts:53:3 › UR-09 bảng Sắp xếp vừa khung, Xong bấm được · 667 (17.7s)
+  ✘  4 [chromium] › tests/e2e/ur09_10_bag_panels.spec.ts:65:3 › UR-10 bảng Bán nhanh vừa khung, Xác nhận bấm được · 667 (1.5m)
+  2 failed
+  2 passed (3.7m)
+
+[exited with code 0]

@@ -1,0 +1,11 @@
+
+Running 5 tests using 1 worker
+
+resyncs [{"snaps":414,"bytes":42243,"maxBytes":1514,"fulls":6,"inputsIn":450,"staleDropped":0,"oversize":0},{"snaps":412,"bytes":0,"resyncs":1,"applyErrors":0,"sentInputs":225},{"snaps":413,"bytes":0,"resyncs":1,"applyErrors":0,"sentInputs":226}]
+  ✓  1 [chromium] › tests/e2e/lan_party.spec.ts:90:1 › LAN 3 người: bắt đầu, đi, đánh, ngã + đỡ dậy, Giúp, rớt/nối lại, ra cổng (2.0m)
+  ✓  2 [chromium] › tests/e2e/lan_party.spec.ts:356:1 › US-091-15 · AC-1/6: 2 máy có cờ `eng` → host có cỗ máy cho cả 2 ghế, khách là World phản chiếu, rớt/nối lại giữ nguyên (24.9s)
+  ✓  3 [chromium] › tests/e2e/lan_party.spec.ts:374:1 › US-091-15 · AC-4: một máy cũ (không cờ `eng`) → cỗ máy tắt cho cả ván, vẫn chơi được, không treo (22.0s)
+  ✓  4 [chromium] › tests/e2e/lan_party.spec.ts:405:1 › US-092-5 · AC-092-5-5: bé đổi Lối ở Làng rồi vào ván chung → host dựng cỗ máy ghế đó theo Lối mới (eng đúng kind), ghế kia giữ Lối cũ (19.8s)
+  ✓  5 [chromium] › tests/e2e/lan_party.spec.ts:420:1 › US-092-5 · AC-092-5-5: đổi Lối nhưng có một máy cũ vào ván → cỗ máy tắt cả ván (luật 0.9.1) (22.4s)
+
+  5 passed (3.6m)
