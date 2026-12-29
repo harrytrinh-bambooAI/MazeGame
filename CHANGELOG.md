@@ -3,6 +3,11 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.9.2] · 2026-12-30
+- Bố mẹ lưu ý: sau khi cập nhật, đóng hẳn app (vuốt tắt) rồi mở lại để nhận bản mới; từ bản này mỗi ID chỉ đăng nhập được trên một máy cùng lúc, máy cũ sẽ được báo và tự lấy bản lưu mới nhất khi đăng nhập lại
+- Cỗ máy Lối to và sáng dần theo tầng T0 → T4, nhìn là biết Lối đang mạnh tới đâu (BUG-J2, PD-524, K-251229-346)
+- Màn Gợi Ý Lối: 2 câu hỏi bằng icon 👥 💥 🛡 gợi ý Lối hợp với cách bé chơi; hòa thì giữ Lối cũ (US-092-6, PD-526, K-251229-352)
 - Sửa 2 bài kiểm tự động (không đổi game): bài hiệu ứng chiêu giờ tạo đúng nghề của chiêu và đợi bé dựng xong, bài đăng nhập ID đợi xoá nhân vật xong rồi mới đếm (Helen, K-251230-406, BUG-R3-01/04)
 - Màn tạo người chơi: hình anh hùng trong 3 thẻ nghề to rõ hơn, nút ↻ không còn che chữ "Người chơi mới" trên điện thoại nhỏ; tab Pet: hình pet to hơn (Dom K-251230-403)
 - Khung chi tiết đồ trên điện thoại ngang: bảng chỉ số luôn thấy đủ (thẻ bộ và khung so sánh nằm dưới chỉ số, cuộn riêng), nhãn dài như "Giảm hồi chiêu" không vỡ 3 dòng (Hank, K-251230-402, BUG-R3-02)
