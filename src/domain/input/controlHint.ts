@@ -37,7 +37,8 @@ export function actLabel(act: string, mode: ControlMode): string {
   return padOf(act);
 }
 
-const NOT_LETTER = '(?<![\\p{L}\\p{N}])';
+/** Không dùng lookbehind (Safari cũ không chạy): bắt ký tự đứng trước ở nhóm 1 rồi trả lại bằng $1. */
+const NOT_LETTER = '(^|[^\\p{L}\\p{N}])';
 const NOT_LETTER_AFTER = '(?![\\p{L}\\p{N}])';
 const key = (k: string) => new RegExp(`${NOT_LETTER}${k}${NOT_LETTER_AFTER}`, 'gu');
 
@@ -57,12 +58,12 @@ export function hintText(text: string, mode: ControlMode): string {
     .replace(/W A S D/g, 'cần trái hoặc D-pad')
     .replace(/phím (?=[EJKLMF](?![\p{L}\p{N}]))/gu, '')
     .replace(/nút (?=E(?![\p{L}\p{N}]))/gu, '')
-    .replace(key('Tab'), padOf('bag'))
-    .replace(key('E'), padOf('interact'))
-    .replace(key('J'), padOf('attack'))
-    .replace(key('K'), padOf('K'))
-    .replace(key('L'), padOf('L'))
+    .replace(key('Tab'), '$1' + padOf('bag'))
+    .replace(key('E'), '$1' + padOf('interact'))
+    .replace(key('J'), '$1' + padOf('attack'))
+    .replace(key('K'), '$1' + padOf('K'))
+    .replace(key('L'), '$1' + padOf('L'))
     .replace(/␣/g, padOf('SPACE'))
-    .replace(key('M'), padOf('map'))
-    .replace(key('H'), padOf('potion'));
+    .replace(key('M'), '$1' + padOf('map'))
+    .replace(key('H'), '$1' + padOf('potion'));
 }

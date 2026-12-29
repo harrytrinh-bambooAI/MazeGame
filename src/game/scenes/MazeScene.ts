@@ -241,10 +241,10 @@ export class MazeScene extends Phaser.Scene {
     if (want !== 'all' && me)
       for (const r of Object.entries(raceRecords(this.data_.levelId)).filter(([id, r]) => id !== me.id && r.ghost).sort((a, b) => a[1].ms - b[1].ms).slice(0, MAX_GHOSTS - 1))
         want.push(`${r[1].cls ?? 'guardian'}_${r[1].g ?? 'm'}`);
-    queueHeroAtlases(this, want);
+    queueHeroAtlases(this, want, me?.petId);
     const region = levelRegion(this.app.content, this.data_.levelId);
     const skin = tileGroupFor(this.app.content, region, me?.flags ?? {}); // US-090: chỉ nạp atlas bộ map đang dùng của vùng này
-    queueBundle(this, region, skin === `tiles_${region}` ? undefined : skin);
+    queueBundle(this, region, skin === `tiles_${region}` ? undefined : skin, !/^(gen|quick|race):/.test(this.data_.levelId)); // K-396: mê cung sinh / nhanh / đua không có boss → khỏi nạp atlas boss
   }
 
   create() {

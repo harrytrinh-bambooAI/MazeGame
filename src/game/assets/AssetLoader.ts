@@ -75,8 +75,9 @@ function verifyAtlases(scene: Phaser.Scene) {
   })();
 }
 
-/** B-278: atlas anh hùng 3 nghề × 2 giới (+ hiệu ứng riêng Cung thủ) nặng ~160 MB @2x nên KHÔNG nạp cùng core; MazeScene nạp đúng nghề đang chơi. */
-const isHeroGroup = (g: string) => /^(guardian|mage|ranger)_[mf]$/.test(g) || g === 'fx_skills_ranger';
+/** B-278: atlas anh hùng 3 nghề × 2 giới (+ hiệu ứng riêng Cung thủ) nặng ~160 MB @2x nên KHÔNG nạp cùng core; MazeScene nạp đúng nghề đang chơi.
+ * K-396: các trang `fx_skills` (~90 MB @2x) và 4 atlas pet (~7 MB mỗi con) cũng thế: chỉ nạp phần của nghề / pet đang dùng (xem queueHeroAtlases). */
+const isHeroGroup = (g: string) => /^(guardian|mage|ranger)_[mf]$/.test(g) || g === 'fx_skills_ranger' || g === 'fx_skills' || (g.startsWith('pet_') && g !== 'pet_skins');
 
 /** Trả texture + xoá clip dùng nó (AnimationFrame giữ Frame cũ; nạp lại thì createAnimations dựng clip mới). */
 function dropTextures(scene: Phaser.Scene, m: AssetManifest, keys: readonly string[]) {
@@ -86,13 +87,12 @@ function dropTextures(scene: Phaser.Scene, m: AssetManifest, keys: readonly stri
 }
 
 /** Xếp hàng tải các atlas của một bundle (gọi trong preload hoặc trước load.start()). Rời vùng cũ → trả texture vùng cũ (iOS hết bộ nhớ).
- * US-090: `skinAtlas` = atlas tile của bộ map đang dùng (bundle riêng `neon_<vùng>`); nạp thêm cạnh bundle vùng (vẫn giữ Gốc để thiếu khung thì lấy khung Gốc), chỉ bộ này, bộ khác bị trả. */
-export function queueBundle(scene: Phaser.Scene, bundle: string, skinAtlas?: string): boolean {
+ * US-090: `skinAtlas` = atlas tile của bộ map đang dùng (bundle riêng `neon_<vùng>`); nạp thêm cạnh bundle vùng (vẫn giữ Gốc để thiếu khung thì lấy khung Gốc), chỉ bộ này, bộ khác bị trả.
+ * K-396: `withBoss` = false (mê cung sinh tự động / chạy nhanh / đua: không có boss) → không nạp atlas `boss_*` của vùng (~40–55 MB @2x), đang nạp thì trả. */
+export function queueBundle(scene: Phaser.Scene, bundle: string, skinAtlas?: string, withBoss = true): boolean {
   const m = getManifest(scene);
   if (!m) return false;
   const skinBundle = skinAtlas ? Object.keys(m.bundles).find((b) => b !== 'core' && m.bundles[b]!.includes(skinAtlas)) : undefined;
-  const todo = [bundle, ...(skinBundle ? [skinBundle] : [])].filter((b) => !loadedBundles.has(b));
-  if (!todo.length) return false;
   if (bundle !== 'core') {
     for (const old of [...loadedBundles]) {
       if (old === 'core' || old === bundle || old === skinBundle) continue;
@@ -101,30 +101,47 @@ export function queueBundle(scene: Phaser.Scene, bundle: string, skinAtlas?: str
     }
   }
   const scale = String(RES) as '1' | '2';
-  for (const b of todo) {
+  let queued = false;
+  for (const b of [bundle, ...(skinBundle ? [skinBundle] : [])]) {
     for (const key of m.bundles[b] ?? []) {
       const a = m.atlases.find((x) => x.key === key);
-      if (!a || scene.textures.exists(key)) continue;
+      if (!a) continue;
       if (b === 'core' && isHeroGroup(a.group ?? a.key)) continue;
+      if (!withBoss && (a.group ?? a.key).startsWith('boss_')) {
+        dropTextures(scene, m, [key]);
+        continue;
+      }
+      if (scene.textures.exists(key)) continue;
       scene.load.atlas(key, assetUrl(scene, a.png[scale]), assetUrl(scene, a.json[scale]));
+      queued = true;
     }
     loadedBundles.add(b);
   }
-  return true;
+  return queued;
 }
 
-/** Nạp atlas anh hùng theo nghề_giới cần dùng (vd "ranger_f"); `all` (chơi chung: bạn vào giữa ván) = đủ 6. Nghề không cần mà đang nạp → trả lại. */
-export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 'all') {
+/** Nạp atlas anh hùng theo nghề_giới cần dùng (vd "ranger_f"); `all` (chơi chung: bạn vào giữa ván) = đủ 6 + mọi pet. Nghề / pet không cần mà đang nạp → trả lại. `petId` = pet đang theo (rỗng = không pet). */
+export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 'all', petId?: string | null) {
   const m = getManifest(scene);
   if (!m) return;
   const scale = String(RES) as '1' | '2';
-  const need = (g: string) => want === 'all' || want.includes(g) || (g === 'fx_skills_ranger' && want.some((w) => w.startsWith('ranger_')));
+  const need = (g: string) => want === 'all' || want.includes(g) || (g === 'fx_skills_ranger' && want.some((w) => w.startsWith('ranger_'))) || g === `pet_${petId}`;
+  // Trang fx_skills: có chiêu chung (không `kit_<nghề>_`) → luôn nạp; chỉ có chiêu riêng → nạp khi một nghề trong đó đang chơi.
+  const pageNeeded = (key: string) => {
+    if (want === 'all') return true;
+    for (const c of m.clips) {
+      if (c.atlas !== key) continue;
+      const cls = /\.kit_(guardian|mage|ranger)_/.exec(c.key)?.[1];
+      if (!cls || want.some((w) => w.startsWith(`${cls}_`))) return true;
+    }
+    return false;
+  };
   const drop: string[] = [];
   for (const key of m.bundles['core'] ?? []) {
     const a = m.atlases.find((x) => x.key === key);
     const g = a?.group ?? a?.key ?? '';
     if (!a || !isHeroGroup(g)) continue;
-    if (!need(g)) drop.push(key);
+    if (g === 'fx_skills' ? !pageNeeded(key) : !need(g)) drop.push(key);
     else if (!scene.textures.exists(key)) scene.load.atlas(key, assetUrl(scene, a.png[scale]), assetUrl(scene, a.json[scale]));
   }
   dropTextures(scene, m, drop);
