@@ -3,7 +3,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
-import { talentBuyCheck } from '@/domain/character/talents';
+import { talentBuyCheck, talentT4Live } from '@/domain/character/talents';
 import type { CharacterRecord } from '@/domain/records';
 import { talentModel, type LoiView, type TierView } from './talentModel';
 import './talentTab.css';
@@ -50,10 +50,10 @@ function Badge({ t }: { t: TierView }) {
 const nodeLabel = (t: TierView) =>
   `${t.name} · tầng ${t.idx} · ${t.state === 'owned' ? 'đã mở' : t.state === 'lock' ? `cần cấp ${t.lockLevel}` : t.state === 'quest' ? `cần ${t.trial}` : t.state === 'prev' ? 'cần tầng trước' : 'mở được'}`;
 
-function detailText(v: LoiView, t: TierView): string {
+function detailText(v: LoiView, t: TierView, t4Live: boolean): string {
   if (t.state === 'owned') return t.idx === 0 ? '🗡 Gắn vào đòn thường' : t.bigSkill ? '✨ Chiêu lớn · 📖 gắn ô K L ␣' : '⚙ Cỗ máy mạnh thêm';
-  if (t.state === 'can') return t.idx === 4 && v.stars >= 4 ? '⭐4 → mở sớm ở cấp 35' : t.bigSkill ? '✨ Chiêu lớn' : '⚙ Cỗ máy mạnh thêm';
-  if (t.state === 'lock') return t.idx === 4 ? '⭐4 → mở sớm ở cấp 35' : `📜 Rồi làm ${t.trial}`;
+  if (t.state === 'can') return t.idx === 4 && t4Live && v.stars >= 4 ? '⭐4 → mở sớm ở cấp 35' : t.bigSkill ? '✨ Chiêu lớn' : '⚙ Cỗ máy mạnh thêm';
+  if (t.state === 'lock') return t.idx === 4 ? (t4Live ? '⭐4 → mở sớm ở cấp 35' : '') : `📜 Rồi làm ${t.trial}`;
   if (t.state === 'quest') return '📒 Xem ở Nhật ký nhiệm vụ';
   return '⬅ Mở tầng trước đã';
 }
@@ -154,7 +154,7 @@ function TalentBody({ app, c, v, inMaze }: { app: App; c: CharacterRecord; v: Lo
         <img src={loiIcon(v.key, `t${sel}`)} alt="" />
         <div class="tx">
           <b>{t.name}</b>
-          <small>{detailText(v, t)}</small>
+          <small>{detailText(v, t, talentT4Live(app.content))}</small>
         </div>
         {t.state === 'owned' && <span class="tp-state ok">✔</span>}
         {t.state === 'lock' && <span class="tp-state">🔒 Cấp {t.lockLevel}</span>}
