@@ -31,6 +31,8 @@ export interface RoomView {
   me: number;
   host: number;
   members: Member[];
+  /** Sức chứa phòng do relay báo (`created.max` / `joined.max`): 3, hoặc 6 khi phòng 6 bé mà mọi máy v7. Ván chiến đấu luôn ≤ `MAX_MEMBERS`. */
+  max: number;
   /** Phòng đang mở (khi xem sảnh). */
   rooms: RoomCard[];
   party: number[];
@@ -73,7 +75,7 @@ export type RoomEvent =
   | { type: 'localStory'; n: number }
   | { type: 'localElig'; r: string; ok: boolean };
 
-export const initialRoom = (): RoomView => ({ phase: 'idle', code: null, me: -1, host: -1, members: [], rooms: [], party: [], startInfo: null, locked: false, closeReason: null, error: null, emote: null, picks: {}, count: null, waiting: false, playRegion: null, errorSecs: null, elig: {}, story: {}, homeCall: 0 });
+export const initialRoom = (): RoomView => ({ phase: 'idle', code: null, me: -1, host: -1, members: [], max: MAX_MEMBERS, rooms: [], party: [], startInfo: null, locked: false, closeReason: null, error: null, emote: null, picks: {}, count: null, waiting: false, playRegion: null, errorSecs: null, elig: {}, story: {}, homeCall: 0 });
 
 const sorted = (m: Member[]) => m.sort((a, b) => a.seat - b.seat);
 const upd = (v: RoomView, seat: number, f: (m: Member) => Member): RoomView => ({ ...v, members: v.members.map((m) => (m.seat === seat ? f(m) : m)) });
@@ -122,7 +124,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
     case 'rooms':
       return { ...v, rooms: msg.rooms };
     case 'created':
-      return { ...initialRoom(), phase: 'lobby', code: msg.code, me: msg.seat, host: msg.seat, members: [{ seat: msg.seat, hero: null, ready: false, away: false }] };
+      return { ...initialRoom(), phase: 'lobby', code: msg.code, me: msg.seat, host: msg.seat, max: msg.max, members: [{ seat: msg.seat, hero: null, ready: false, away: false }] };
     case 'joined': {
       const known = new Map(v.members.map((m) => [m.seat, m]));
       // Nối lại (rejoin): giữ hồ sơ/ready đã biết; vào mới: bắt đầu trống.
@@ -130,10 +132,10 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
       // Phòng đang chơi: chỗ trong `party` = nối lại giữa ván; ngoài `party` (vào muộn) = ở sảnh dạng chờ. Máy chủ cũ không gửi `party` = mọi chỗ trong ván.
       const waiting = msg.locked && !!msg.party && !msg.party.includes(msg.seat);
       const picks = Object.fromEntries(Object.entries(v.picks).filter(([k]) => members.some((m) => m.seat === Number(k))));
-      return { ...v, phase: msg.locked && !waiting ? 'started' : 'lobby', code: msg.code, me: msg.seat, host: msg.host, members, locked: msg.locked, waiting, party: waiting && msg.party ? msg.party : v.party, picks, count: null, error: null, errorSecs: null, closeReason: null };
+      return { ...v, phase: msg.locked && !waiting ? 'started' : 'lobby', code: msg.code, me: msg.seat, host: msg.host, members, max: msg.max, locked: msg.locked, waiting, party: waiting && msg.party ? msg.party : v.party, picks, count: null, error: null, errorSecs: null, closeReason: null };
     }
     case 'join':
-      if (v.members.some((m) => m.seat === msg.seat) || v.members.length >= MAX_MEMBERS) return v;
+      if (v.members.some((m) => m.seat === msg.seat) || v.members.length >= v.max) return v;
       return { ...v, members: sorted([...v.members, { seat: msg.seat, hero: null, ready: false, away: false }]) };
     case 'leave': {
       const members = v.members.filter((m) => m.seat !== msg.seat);
@@ -234,7 +236,9 @@ export function hostGroup(v: RoomView, needSum = false): number[] | null {
     ? v.members.filter((m) => c.party.includes(m.seat) && ok(m))
     : v.members.filter((m) => regionOf(v, m.seat) === r && ok(m));
   if (g.length < 2 || !g.some((m) => m.seat === v.host)) return null;
-  return g.map((m) => m.seat).sort((a, b) => a - b);
+  // Đường A (PD-538): ván tối đa 3 bé. Đội trưởng luôn vào, rồi chỗ nhỏ trước (cách `lock.party` chọn); bé thừa ở ⏳ (`begin` báo `wait`).
+  const seats = g.map((m) => m.seat).sort((a, b) => a - b);
+  return seats.length <= MAX_MEMBERS ? seats : [v.host, ...seats.filter((s) => s !== v.host)].slice(0, MAX_MEMBERS).sort((a, b) => a - b);
 }
 
 export type CountPlan = { act: 'none' } | { act: 'cancel' } | { act: 'count'; r: string; party: number[]; at: number };

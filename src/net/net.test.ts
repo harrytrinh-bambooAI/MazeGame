@@ -26,7 +26,7 @@ describe('protocol', () => {
     expect(ClientMsg.safeParse({ t: 'join', code: '482719', pin: '' }).success).toBe(true);
     expect(parseServerMsg(JSON.stringify({ t: 'rooms', rooms: [{ code: '482719', host: null, n: 1, max: 3, full: false, lk: true }] }))).not.toBeNull();
     expect(parseServerMsg(JSON.stringify({ t: 'err', c: 'pin' }))).not.toBeNull();
-    expect(ClientMsg.safeParse({ t: 'rejoin', code: '4827', seat: 3, token: 'x' }).success).toBe(false);
+    expect(ClientMsg.safeParse({ t: 'rejoin', code: '4827', seat: 6, token: 'x' }).success).toBe(false); // 0.9.2b: chỗ 0..5 (v7)
     expect(ClientMsg.safeParse({ t: 'm', to: '*', d: { k: 'ready', on: true } }).success).toBe(true);
     expect(ClientMsg.safeParse({ t: 'm', d: { k: 'chat', text: 'hi' } }).success).toBe(false); // không có chat tự do
     expect(AppMsg.safeParse({ k: 'hello', hero: { cls: 'guardian', g: 'f', n: 'x'.repeat(13), lv: 1 } }).success).toBe(false);

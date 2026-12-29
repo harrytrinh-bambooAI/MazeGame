@@ -9,9 +9,16 @@ import { z } from 'zod';
  * 4: sảnh theo bản đồ (`pick/count/wait`, `to:'all'`, `lock.party`, vào phòng đang chơi ở dạng chờ, `joined.party`), mã 4|6 số, lỗi `wait`. Relay nhận cả 3 và 4 (máy v3 không vào được phòng đang chơi).
  * 5: vào giữa ván (tin `seat`: host báo có chỗ mới) + cờ tính năng `f` trong `hello` (K-251227-222). Relay nhận 3, 4, 5; máy v4 vẫn chơi được (bỏ qua `seat`, không có `f`).
  * 6: xã hội LAN 0.8.1 (K-251228-SOC-2): thẻ thông tin `iAsk/iCard`, lời mời vào tổ `inv/invAns`, cửa sổ đổi đồ `tPut/tTake/tGold/tLock/tCount`; cờ `soc` trong `hello.f`. Relay nhận 3–6; máy v5 vào phòng v6 vẫn chơi được (bỏ qua tin mới, không có cờ `soc` nên không đổi đồ).
+ * (0.9.2b, K-251229-353) Tổ 6 bé (PD-538/540): bản 7 CHỈ do máy bật cờ `party6` gửi (máy 0.9.2 cờ tắt vẫn gửi 6, y như 0.9.1). v7 = "máy này hiểu ghế 3–5": `create.max` 6, `Seat` 0..5, cờ `p6` trong `hello.f`. Relay nhận 3–7; phòng có một máy < v7 khoá ở 3 (máy cũ không bao giờ thấy ghế ≥ 3). Ván chiến đấu vẫn ≤ 3 (`MAX_MEMBERS`, `lock.party`).
  * (0.9.1, B-K-251229-319) Cỗ máy chơi chung: KHÔNG đổi `PROTOCOL_VERSION` (relay + máy 0.9.0 vẫn vào được); chỉ THÊM cờ `eng` trong `hello.f`, trường `eng` (loadout) trong `hello.sum` và sự kiện `eng` trong `ev` của `snap` (không có loại tin mới).
  */
 export const PROTOCOL_VERSION = 6;
+/** 0.9.2b: bản giao thức của máy bật `party6` (tổ 6 bé). Máy cờ tắt vẫn gửi `PROTOCOL_VERSION`. */
+export const PROTOCOL_VERSION_P6 = 7;
+/** Cờ `hello.f` (0.9.2b): máy này hiểu ghế 3–5 / phòng 6 bé (đi kèm v7). */
+export const P6_FLAG = 'p6';
+/** Số chỗ tối đa của một phòng 6 bé (chỉ khi mọi máy v7 + chủ phòng xin `create.max: 6`). Phòng thường = `MAX_MEMBERS`. */
+export const ROOM_MAX_P6 = 6;
 /** Cờ `hello.f` (0.9.1): máy này hiểu cỗ máy chơi chung và đang bật TALENT_LIVE. Một máy trong phòng thiếu cờ → host tắt cỗ máy cho cả ván. */
 export const ENG_FLAG = 'eng';
 /** Cờ tính năng trong `hello.f`: máy này hiểu thẻ thông tin, lời mời và cửa sổ đổi đồ (v6). Máy không có cờ → các nút xã hội xám, không gửi tin mới. */
@@ -20,6 +27,7 @@ export const SOC_FLAG = 'soc';
 export const INFO_CARD_MAX_EQ = 10;
 /** Số bản có tính năng v4 (relay so với `v` của máy để bật `to:'all'`, `lock.party`…). Chi tiết: Docs/platform/INTERNET-PLAY.md §3.2. */
 export const PROTOCOL_FEATURES = 4;
+/** Số bé tối đa trong MỘT VÁN chiến đấu và trong phòng thường (không đổi ở 0.9.2b: partyScale khoá "1".."3"). Phòng 6 bé: `ROOM_MAX_P6`. */
 export const MAX_MEMBERS = 3;
 /** Độ dài mã phòng theo đường nối: LAN 4 số, Internet 6 số (bàn phím lấy theo `kind`, không đoán theo mã). */
 export const CODE_LEN = 4;
@@ -30,7 +38,8 @@ export const LAN_PATH = '/lan';
 export const EMOTES = ['👋', '👍', '❤️', '😄', '😮', '🆘', '🎉', '⏳'] as const;
 
 export const Code = z.string().regex(/^(?:[0-9]{4}|[0-9]{6})$/);
-export const Seat = z.number().int().min(0).max(MAX_MEMBERS - 1);
+/** Chỗ trong PHÒNG: 0..5 (v7). Phòng thường chỉ dùng 0..2; relay không bao giờ gửi ghế ≥ 3 cho máy chưa có `p6`. */
+export const Seat = z.number().int().min(0).max(ROOM_MAX_P6 - 1);
 
 /** Hồ sơ hiển thị của một bạn: biểu tượng nghề + giới + tên (vắng = ẩn tên) + cấp. */
 export const HeroProfile = z.object({
@@ -224,7 +233,7 @@ export const AppMsg = z.discriminatedUnion('k', [
   /** Host → hai bên: đếm ngược theo đồng hồ host (`ms` còn lại); các máy chỉ vẽ. */
   z.object({ k: z.literal('tCount'), id: TradeId, ms: z.number().int().min(0).max(30_000) }),
   /** Host → mọi máy: công tắc phụ huynh của host (`off`) + các chỗ đang có giao dịch mở (`seats`) → nút 🔁 xám 🔒 / ⏳ trước khi bấm. */
-  z.object({ k: z.literal('tBusy'), off: z.boolean(), seats: z.array(Seat).max(MAX_MEMBERS) }),
+  z.object({ k: z.literal('tBusy'), off: z.boolean(), seats: z.array(Seat).max(ROOM_MAX_P6) }),
   // ----- v6: thẻ thông tin theo yêu cầu (pull) và lời mời vào tổ
   /** Chạm bạn → hỏi thẻ thông tin của bạn đó (gửi riêng một chỗ). */
   z.object({ k: z.literal('iAsk') }),
@@ -239,9 +248,11 @@ export type AppMsg = z.infer<typeof AppMsg>;
 
 // ----- Client → relay
 export const ClientMsg = z.discriminatedUnion('t', [
-  z.object({ t: z.literal('list') }),
+  /** `v` (0.9.2b, tùy chọn): máy v7 báo để relay gửi số bé thật (> 3); vắng = relay cắt `n` ≤ 3 cho máy cũ. */
+  z.object({ t: z.literal('list'), v: z.number().int().optional() }),
   /** ROOM-LOCK-01 (không đổi `v`): `pin` = mật khẩu 4 số của phòng Khoá (vắng = phòng Mở). Relay cũ bỏ qua trường lạ. */
-  z.object({ t: z.literal('create'), v: z.number().int().optional(), pin: z.string().regex(/^[0-9]{4}$/).optional() }),
+  /** `max` (0.9.2b, chỉ máy v7): chủ phòng xin phòng 6 bé; vắng = 3. Relay cũ bỏ qua trường lạ. */
+  z.object({ t: z.literal('create'), v: z.number().int().optional(), pin: z.string().regex(/^[0-9]{4}$/).optional(), max: z.literal(ROOM_MAX_P6).optional() }),
   /** `pin`: máy mới luôn gửi (rỗng = chưa có); vắng = máy cũ (vào phòng Khoá bị `bad`). */
   z.object({ t: z.literal('join'), code: Code, v: z.number().int().optional(), pin: z.string().max(4).optional() }),
   z.object({ t: z.literal('rejoin'), code: Code, seat: Seat, token: z.string().min(1).max(64), v: z.number().int().optional() }),
@@ -269,7 +280,7 @@ export type ErrCode = z.infer<typeof ErrCode>;
 export const RoomCard = z.object({
   code: Code,
   host: HeroProfile.nullable(),
-  n: z.number().int().min(0).max(MAX_MEMBERS),
+  n: z.number().int().min(0).max(ROOM_MAX_P6),
   max: z.number().int(),
   full: z.boolean(),
   /** Tùy chọn (không đổi PROTOCOL_VERSION): bản đồ của ván đang chơi và cờ "đang chơi". Vắng = phòng ở sảnh / chủ phòng cũ. */
@@ -289,7 +300,7 @@ export const ServerMsg = z.discriminatedUnion('t', [
     seat: Seat,
     token: z.string(),
     host: Seat,
-    members: z.array(MemberInfo).max(MAX_MEMBERS),
+    members: z.array(MemberInfo).max(ROOM_MAX_P6),
     locked: z.boolean(),
     /** v4: khi phòng đang chơi, các chỗ trong ván; chỗ không có ở đây = đang chờ ván kế. Vắng = máy chủ cũ (mọi chỗ trong ván). */
     party: z.array(Seat).max(MAX_MEMBERS).optional(),

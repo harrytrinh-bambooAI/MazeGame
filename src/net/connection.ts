@@ -47,6 +47,8 @@ export interface ConnOptions {
   connectTimeoutMs?: number;
   /** Số lần nối hỏng liên tiếp (lần nối đầu, hoặc đang xem sảnh) trước khi bỏ cuộc và báo `failed: connect`. Mặc định 3 (PD-474). */
   maxConnectTries?: number;
+  /** Bản giao thức gửi kèm create/join/rejoin/list. Mặc định `PROTOCOL_VERSION` (6); máy bật `party6` truyền `PROTOCOL_VERSION_P6` (7). */
+  protocolVersion?: number;
 }
 
 /** Relay Internet (wss://) có thể đang ngủ → lần nối đầu cần dư giờ hơn LAN (INTERNET-PLAY §3). */
@@ -56,8 +58,8 @@ export const CONNECT_TIMEOUT_INTERNET_MS = 8000;
 const OPEN = 1;
 
 /** Vào/tạo/nối lại phòng luôn kèm bản giao thức (relay từ chối bản khác → máy cũ biết phải cập nhật). */
-function withVersion(msg: ClientMsg): ClientMsg {
-  return msg.t === 'create' || msg.t === 'join' || msg.t === 'rejoin' ? { ...msg, v: PROTOCOL_VERSION } : msg;
+function withVersion(msg: ClientMsg, v: number): ClientMsg {
+  return msg.t === 'create' || msg.t === 'join' || msg.t === 'rejoin' || (msg.t === 'list' && v > PROTOCOL_VERSION) ? { ...msg, v } : msg;
 }
 
 export class LanConnection {
@@ -80,10 +82,12 @@ export class LanConnection {
   /** Số lần tự bỏ kết nối "chết im" (đo/test). */
   deadDrops = 0;
   private readonly now: () => number;
-  private readonly o: Required<Omit<ConnOptions, 'WebSocketCtor' | 'url' | 'now'>>;
+  private readonly o: Required<Omit<ConnOptions, 'WebSocketCtor' | 'url' | 'now' | 'protocolVersion'>>;
+  private readonly ver: number;
 
   constructor(private readonly opts: ConnOptions) {
     this.now = opts.now ?? (() => performance.now());
+    this.ver = opts.protocolVersion ?? PROTOCOL_VERSION;
     const pingMs = opts.pingMs ?? 2000;
     this.o = {
       pingMs,
@@ -132,7 +136,7 @@ export class LanConnection {
 
   send(msg: ClientMsg): boolean {
     if (this.ws?.readyState !== OPEN) return false;
-    this.ws.send(JSON.stringify(withVersion(msg)));
+    this.ws.send(JSON.stringify(withVersion(msg, this.ver)));
     return true;
   }
 
@@ -230,7 +234,7 @@ export class LanConnection {
       this.attempt = 0;
       this.lastRx = this.lastBeat = this.now();
       const c = this.creds;
-      ws.send(JSON.stringify(withVersion(c ? { t: 'rejoin', code: c.code, seat: c.seat, token: c.token } : this.first!)));
+      ws.send(JSON.stringify(withVersion(c ? { t: 'rejoin', code: c.code, seat: c.seat, token: c.token } : this.first!, this.ver)));
       this.setState('open');
       this.pingTimer ??= setInterval(() => this.ping(), this.o.pingMs);
       this.ping();
@@ -245,7 +249,7 @@ export class LanConnection {
         this.emit({ type: 'clock', rtt: this.clock.rtt, offset: this.clock.offset });
         return;
       }
-      if ((msg.t === 'created' || msg.t === 'joined') && msg.v !== PROTOCOL_VERSION) {
+      if ((msg.t === 'created' || msg.t === 'joined') && msg.v !== this.ver) {
         // Máy chủ LAN khác bản giao thức: rời phòng ngay (không chiếm chỗ), báo "cần cập nhật".
         this.stop();
         this.emit({ type: 'msg', msg: { t: 'err', c: 'ver' } });

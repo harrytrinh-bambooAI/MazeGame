@@ -1,6 +1,7 @@
 export const PROTOCOL_VERSION: number;
 export const PROTOCOL_FEATURES: number;
 export const MAX_MEMBERS: number;
+export const ROOM_MAX_P6: number;
 export const CODE_LEN: number;
 export const CODE_LEN_INTERNET: number;
 export function isGuessable(code: string): boolean;

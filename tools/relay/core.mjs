@@ -8,10 +8,16 @@ export const PROTOCOL_VERSION = 3;
 /** Giao thức v4 (lock.party, to:'all', vào phòng khoá ở dạng chờ). Giai đoạn chuyển: relay nhận cả v=3 và v=4; tính năng v4 chỉ bật cho kết nối gửi v=4. */
 export const PROTOCOL_FEATURES = 4;
 /** v5 (K-251227-222): thêm tin `seat` trong `d` (relay không đọc `d`), không đổi tính năng relay. Nhận 3, 4, 5.
- * v6 (K-251228-SOC-2): thêm tin thẻ thông tin / mời / cửa sổ đổi đồ trong `d`, relay vẫn không đọc `d`. Nhận 3–6. */
-const PROTOCOL_MAX = 6;
+ * v6 (K-251228-SOC-2): thêm tin thẻ thông tin / mời / cửa sổ đổi đồ trong `d`, relay vẫn không đọc `d`. Nhận 3–6.
+ * v7 (0.9.2b, K-251229-353): máy hiểu ghế 3–5 (tổ 6 bé, cờ app `party6`). Nhận 3–7. Máy v7 xin phòng 6 bằng `create.max: 6`;
+ * phòng có một máy < v7 (kể cả v3–v6 hay máy 0.9.1) luôn khoá ở 3 chỗ, máy cũ không bao giờ thấy ghế ≥ 3. */
+const PROTOCOL_MAX = 7;
+/** Bản giao thức tối thiểu hiểu ghế 3–5. */
+const PROTOCOL_P6 = 7;
 const versionOk = (v) => v === PROTOCOL_VERSION || (Number.isInteger(v) && v >= PROTOCOL_FEATURES && v <= PROTOCOL_MAX);
 export const MAX_MEMBERS = 3;
+/** Phòng 6 bé (chỉ khi chủ phòng v7 xin `max: 6` và mọi máy trong phòng là v7). */
+export const ROOM_MAX_P6 = 6;
 /** Mã phòng LAN: 4 chữ số. Internet: 6 chữ số (PM-2). */
 export const CODE_LEN = 4;
 export const CODE_LEN_INTERNET = 6;
@@ -120,7 +126,9 @@ export class Bucket {
   }
 }
 
-const isSeat = (v) => Number.isInteger(v) && v >= 0 && v < MAX_MEMBERS;
+const isSeat = (v) => Number.isInteger(v) && v >= 0 && v < ROOM_MAX_P6;
+/** Sức chứa hiện tại: 6 chỉ khi phòng xin 6 và MỌI máy (kể cả máy đang mất sóng, còn giữ chỗ) là v7; ngược lại 3. */
+const capOf = (room) => (room.max === ROOM_MAX_P6 && [...room.members.values()].every((m) => m.v >= PROTOCOL_P6) ? ROOM_MAX_P6 : MAX_MEMBERS);
 
 /** Origin có được nhận không. `internet`: chỉ trong danh sách (hoặc '*'), không có Origin = từ chối. `lan`: nhận hết (xem ghi chú ở lan-server). */
 export function originAllowed(mode, origin, allowed) {
@@ -176,7 +184,7 @@ export function createRelayCore(options = {}) {
     members: members(room),
     locked: room.locked,
     ...(ver >= 4 && room.locked && room.party ? { party: [...room.party] } : {}),
-    max: MAX_MEMBERS,
+    max: capOf(room),
   });
   /** Trạng thái đoán mật khẩu của một địa chỉ ở một phòng (chỉ RAM). */
   const pinEntry = (room, ip) => {
@@ -350,6 +358,8 @@ export function createRelayCore(options = {}) {
         locked: false,
         party: null,
         region: null,
+        /** Sức chứa phòng xin lúc tạo: 6 chỉ cho chủ phòng v7 gửi `max: 6`. */
+        max: c.v >= PROTOCOL_P6 && msg.max === ROOM_MAX_P6 ? ROOM_MAX_P6 : MAX_MEMBERS,
         closed: false,
         declined: null,
         createdAt: now(),
@@ -357,11 +367,11 @@ export function createRelayCore(options = {}) {
         bucket: new Bucket(o.rateBurst, o.rateRefill, now),
       };
       const token = randomBytes(8).toString('hex');
-      room.members.set(0, { seat: 0, token, ws: null, timer: null });
+      room.members.set(0, { seat: 0, token, ws: null, timer: null, v: c.v });
       rooms.set(code, room);
       attach(ws, room, 0);
       scheduleList();
-      send(ws, { t: 'created', v: msg.v, code, seat: 0, token, max: MAX_MEMBERS });
+      send(ws, { t: 'created', v: msg.v, code, seat: 0, token, max: room.max });
       return;
     }
     // join / rejoin: ở internet, bị khoá theo địa chỉ thì từ chối NGAY, không tra mã (không lộ phòng có hay không; mã đúng cũng từ chối).
@@ -391,6 +401,7 @@ export function createRelayCore(options = {}) {
         send(old, { t: 'closed', why: 'other' });
         old.close(1000, 'other');
       }
+      m.v = c.v;
       attach(ws, room, seat);
       send(ws, joinedMsg(room, seat, m.token, c.v));
       broadcast(room, { t: 'away', seat, on: false }, seat);
@@ -419,11 +430,14 @@ export function createRelayCore(options = {}) {
     }
     // Phòng đang chơi (khoá): v4 vào ở dạng CHỜ (`joined.locked = true`, không thuộc `party`); v3 như cũ → `started`.
     if (room.locked && c.v < PROTOCOL_FEATURES) return send(ws, { t: 'err', c: 'started' });
+    // Sức chứa SAU khi bạn này vào: máy < v7 vào thì phòng khoá ở 3, và chỉ vào được khi chưa ai ngồi ghế ≥ 3 (máy cũ không parse được ghế 3–5).
+    const cap = c.v >= PROTOCOL_P6 ? capOf(room) : MAX_MEMBERS;
+    if (c.v < PROTOCOL_P6 && [...room.members.keys()].some((s) => s >= MAX_MEMBERS)) return send(ws, { t: 'err', c: 'full' });
     let seat = 0;
-    while (seat < MAX_MEMBERS && room.members.has(seat)) seat++;
-    if (seat >= MAX_MEMBERS) return send(ws, { t: 'err', c: 'full' });
+    while (seat < cap && room.members.has(seat)) seat++;
+    if (seat >= cap) return send(ws, { t: 'err', c: 'full' });
     const token = randomBytes(8).toString('hex');
-    room.members.set(seat, { seat, token, ws: null, timer: null });
+    room.members.set(seat, { seat, token, ws: null, timer: null, v: c.v });
     attach(ws, room, seat);
     send(ws, joinedMsg(room, seat, token, c.v));
     broadcast(room, { t: 'join', seat }, seat);
@@ -500,7 +514,9 @@ export function createRelayCore(options = {}) {
           if (on) {
             // Nhóm chơi: `party` (chỗ hợp lệ, đang có trong phòng); không gửi thì mặc định = mọi người đang có mặt lúc khoá.
             const given = ws.ctx.v >= PROTOCOL_FEATURES && Array.isArray(msg.party) ? msg.party.filter((s) => isSeat(s) && room.members.has(s)) : [...room.members.keys()];
-            room.party = new Set(given);
+            // Ván chiến đấu tối đa 3 bé (PD-538, đường A): chủ phòng luôn trong ván, rồi theo thứ tự đã gửi / chỗ nhỏ trước; bạn thừa ở lại chờ ⏳.
+            const uniq = [...new Set(given)];
+            room.party = new Set(uniq.length <= MAX_MEMBERS ? uniq : [...(uniq.includes(seat) ? [seat] : []), ...uniq.filter((s) => s !== seat)].slice(0, MAX_MEMBERS));
             // Tùy chọn (PARTY-MAP-01): bản đồ của ván, hiện trên thẻ phòng LAN. Sai dạng → bỏ qua, không lỗi.
             room.region = typeof msg.r === 'string' && /^[\w-]{1,24}$/.test(msg.r) ? msg.r : null;
           } else {
@@ -549,16 +565,17 @@ export function createRelayCore(options = {}) {
    * Danh sách phòng đang ở sảnh (chưa bắt đầu). Đầy phòng vẫn hiện (mờ); phòng đã khóa/bắt đầu thì biến mất.
    * ROOM-LOCK-01: Internet cũng có danh sách (tối đa `listMax` thẻ, phòng còn chỗ lên trước); thẻ phòng Khoá có `lk:true`, không bao giờ kèm mật khẩu.
    */
-  function roomList() {
+  function roomList(wide = true) {
     // Phòng khoá vẫn hiện nếu chủ phòng (v4+) báo bản đồ (`lock.r`): thẻ có `r` + `p:true` để sảnh thấy ai đang ở bản đồ nào.
     const all = [...rooms.values()]
       .filter((r) => !r.closed && (!r.locked || r.region))
       .map((r) => ({
         code: r.code,
         host: r.hostHero,
-        n: r.members.size,
-        max: MAX_MEMBERS,
-        full: r.members.size >= MAX_MEMBERS,
+        // Máy < v7 (không báo `v` ở `list`) không parse được n > 3: cắt n, max = 3, đầy khi ≥ 3 bé hoặc đã có ghế ≥ 3.
+        n: wide ? r.members.size : Math.min(r.members.size, MAX_MEMBERS),
+        max: wide ? capOf(r) : MAX_MEMBERS,
+        full: wide ? r.members.size >= capOf(r) : r.members.size >= MAX_MEMBERS || [...r.members.keys()].some((s) => s >= MAX_MEMBERS),
         ...(r.pin ? { lk: true } : {}),
         ...(r.region ? { r: r.region, p: !!r.locked } : {}),
       }))
@@ -567,12 +584,14 @@ export function createRelayCore(options = {}) {
   }
   let lastList = '';
   let listTimer = null;
+  const listText = (wide) => JSON.stringify({ t: 'rooms', rooms: roomList(wide) });
   function pushList(force = false, only = null) {
-    const text = JSON.stringify({ t: 'rooms', rooms: roomList() });
-    if (only) return only.readyState === 1 && only.send(text);
-    if (!force && text === lastList) return;
-    lastList = text;
-    for (const ws of browsers) if (ws.readyState === 1 && !ws.ctx.room) ws.send(text);
+    if (only) return only.readyState === 1 && only.send(listText(only.ctx.v >= PROTOCOL_P6));
+    const narrow = listText(false);
+    const wide = listText(true);
+    if (!force && narrow + wide === lastList) return;
+    lastList = narrow + wide;
+    for (const ws of browsers) if (ws.readyState === 1 && !ws.ctx.room) ws.send(ws.ctx.v >= PROTOCOL_P6 ? wide : narrow);
   }
   function scheduleList() {
     if (listTimer) return;
@@ -621,6 +640,7 @@ export function createRelayCore(options = {}) {
       if (room) return handleRoom(ws, msg, room);
       if (!ws.ctx.bucket.take()) return; // chưa vào phòng: giới hạn nhẹ để không bị dội tin
       if (msg.t === 'list') {
+        ws.ctx.v = Number.isInteger(msg.v) ? msg.v : 0;
         ws.ctx.browse = true;
         browsers.add(ws);
         return pushList(false, ws);

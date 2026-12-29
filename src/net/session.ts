@@ -1,7 +1,7 @@
 // Phiên LAN: ghép LanConnection + máy trạng thái phòng + phát hello/ready tự động. UI chỉ gọi hàm ở đây.
 import { LanConnection, type ConnState, type WebSocketCtor } from './connection';
 import { z } from 'zod';
-import { Code, ENG_FLAG, LAN_PATH, SOC_FLAG, parseAppMsg, Seat, MAX_MEMBERS, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
+import { Code, ENG_FLAG, LAN_PATH, P6_FLAG, PROTOCOL_VERSION_P6, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, MAX_MEMBERS, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './protocol';
 import { canStart, hostGroup, initialRoom, planCount, reduceRoom, regionOf, type RoomEvent, type RoomView } from './room';
 import type { HeroProfile } from './protocol';
 
@@ -17,7 +17,7 @@ const SavedSeat = z.object({
   seat: Seat,
   token: z.string().min(1).max(64),
   at: z.number(),
-  roster: z.array(z.object({ seat: Seat, cls: z.string().max(24), g: z.enum(['m', 'f']) })).max(3),
+  roster: z.array(z.object({ seat: Seat, cls: z.string().max(24), g: z.enum(['m', 'f']) })).max(ROOM_MAX_P6),
 });
 export type SavedSeat = z.infer<typeof SavedSeat>;
 
@@ -53,6 +53,8 @@ export interface SessionOptions {
   now?: () => number;
   pingMs?: number;
   graceMs?: number;
+  /** Cờ `party6` (0.9.2b, mặc định TẮT): bật thì gửi giao thức v7, báo cờ `p6` trong `hello.f` và `create` xin phòng 6 bé. Tắt = y như 0.9.1 (v6, phòng 3). */
+  party6?: boolean;
 }
 
 /** URL relay cùng nguồn với trang (hoặc ?lan=host:port để thử). */
@@ -145,6 +147,8 @@ const TRADE_KINDS = new Set<string>(['tOffer', 'tAns', 'tPrep', 'tReady', 'tDo',
 
 export class LanSession {
   readonly kind: RelayKind;
+  /** Cờ `party6` của phiên này (cố định lúc tạo). */
+  readonly party6: boolean;
   room: RoomView = initialRoom();
   readonly conn: LanConnection;
   private listeners = new Set<() => void>();
@@ -182,6 +186,7 @@ export class LanSession {
 
   constructor(opts: SessionOptions) {
     this.kind = opts.kind ?? 'lan';
+    this.party6 = opts.party6 === true;
     this.nowFn = opts.now ?? (() => Date.now());
     this.hero = opts.hero;
     this.summary = opts.summary;
@@ -189,7 +194,7 @@ export class LanSession {
     this.wallNow = opts.wallNow ?? (() => Date.now());
     if (opts.now) this.monoNow = opts.now;
     this.reserveMs = opts.reserveMs ?? 150_000;
-    this.conn = new LanConnection({ url: opts.url, WebSocketCtor: opts.WebSocketCtor, now: opts.now, pingMs: opts.pingMs, graceMs: opts.graceMs });
+    this.conn = new LanConnection({ url: opts.url, WebSocketCtor: opts.WebSocketCtor, now: opts.now, pingMs: opts.pingMs, graceMs: opts.graceMs, ...(this.party6 ? { protocolVersion: PROTOCOL_VERSION_P6 } : {}) });
     this.conn.on((e) => {
       if (e.type === 'state') {
         if (e.state === 'open' && this.room.phase === 'connecting' && this.browsing) this.dispatch({ type: 'browsing' });
@@ -458,7 +463,7 @@ export class LanSession {
   }
 
   private helloMsg(): AppMsg {
-    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid', 'vlg', SOC_FLAG, ...(this.summary?.eng !== undefined ? [ENG_FLAG] : [])] };
+    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid', 'vlg', SOC_FLAG, ...(this.summary?.eng !== undefined ? [ENG_FLAG] : []), ...(this.party6 ? [P6_FLAG] : [])] };
   }
 
   /** Gửi một tin ván (`to` vắng = mọi bạn). Trả false nếu đang không nối được. */
@@ -488,9 +493,9 @@ export class LanSession {
     this.dispatch({ type: 'connecting' });
     this.conn.start(msg);
   }
-  /** `pin` (4 số) = phòng Khoá; vắng = phòng Mở (ROOM-LOCK-01). */
+  /** `pin` (4 số) = phòng Khoá; vắng = phòng Mở (ROOM-LOCK-01). Cờ `party6` bật → xin phòng 6 bé (relay chỉ cho khi mọi máy v7). */
   create(pin?: string) {
-    this.enter({ t: 'create', ...(pin ? { pin } : {}) });
+    this.enter({ t: 'create', ...(pin ? { pin } : {}), ...(this.party6 ? { max: ROOM_MAX_P6 } : {}) });
   }
   /** `pin`: mật khẩu phòng Khoá (rỗng = chưa có; máy mới luôn gửi trường này để relay phân biệt với máy cũ). */
   join(code: string, pin = '') {
