@@ -41,6 +41,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Tài liệu: PO chốt số thưởng chuỗi Lời Nhắn (EXP/vàng mỗi bước, danh hiệu Người Đưa Thư ở L5) và cờ bật bộ map khi phát hành, ghi PD-485..488; US-090 lên v1.01, chưa đổi game.
 - US-091 bản 1.01: thu gọn đợt 0.9.1 còn 3 Lối (Khiên Dày Lên, Sét Nhảy, Dấu Chồng), động cơ LAN + TÍCH; CHUỖI và Lối thứ hai dời sang 0.9.2; chỉ tài liệu, game chưa đổi (Mia, B-K-251229-309).
 - Viết tài liệu US-091 cho đợt 0.9.1 (Lối Chơi Bùng Nổ, cây Trấn Phái, nhiệm vụ Thử Luyện): chỉ tài liệu, game chưa đổi (Celine, B-K-251229-308).
+- Lên tầng Lối không còn yếu đi: Sét Nhảy T1 tầm 1,3 ô (T0 1,2 ô), Khiên Dày Lên T2 nổ sau 3 lớp như T1, Dấu Chồng T0/T2 nổ 0,05 (T2 vùng 2,1 ô); bảng đo tầng theo cấp v1.02 (Ben, B-K-251229-335).
 
 ## [0.9.0] · 2026-12-29
 - Kiểm thử 0.9.0 vòng 2 (chỉ thêm báo cáo và bằng chứng trong Docs/qa, game không đổi): 102/103 ca đạt, 12-8 chờ phát hành, cổng bật mặc định đạt (Helen, B-K-251229-306).

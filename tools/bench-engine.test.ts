@@ -94,6 +94,16 @@ describe.runIf(process.env.BENCH_ENGINE === '1')('bench-engine', () => {
         const idx = on.per.map((d, i) => (d / off.per[i]!) * 100); // cùng seed bật / tắt
         rows.push({ lane: L.id, cls: L.cls, level: r.level, tier: r.t, stars: r.s, dpsOff: off.dps, dpsOn: on.dps, index: (on.dps / off.dps) * 100, idxMin: Math.min(...idx), idxMax: Math.max(...idx), engShare: on.engShare, engHits: on.engHits, blocks: on.blocks, kills: on.kills, hitsPerKill: off.hitsPerKill });
       }
+    // Tầng theo cấp (O-5 TC-091 R2, B-K-251229-335): cùng cấp, đo T0..T3 (⭐0) để kiểm mỗi tầng không yếu hơn tầng trước. T4 khoá (t4Live=false) nên không đo.
+    const tiers: unknown[] = [];
+    for (const L of LANES)
+      for (const level of [1, 10, 20, 30, 35, 40]) {
+        const off = measure(L.cls, level, null, FOES);
+        for (const t of [0, 1, 2, 3]) {
+          const on = measure(L.cls, level, laneOfLoadout(content, { id: L.id, t, s: 0 })!, FOES);
+          tiers.push({ lane: L.id, level, tier: t, index: (on.dps / off.dps) * 100, engShare: on.engShare, engHits: on.engHits });
+        }
+      }
     const single: unknown[] = [];
     for (const L of LANES)
       for (const s of [0, 5]) {
@@ -101,6 +111,6 @@ describe.runIf(process.env.BENCH_ENGINE === '1')('bench-engine', () => {
         const m = measure(L.cls, 40, lane, 1, true);
         single.push({ lane: L.id, level: 40, tier: 4, stars: s, directPerHit: m.directPerHit, dps: m.dps, engShare: m.engShare, engHits: m.engHits, blocks: m.blocks });
       }
-    writeFileSync(process.env.BENCH_ENGINE_OUT!, JSON.stringify({ seeds: SEEDS, ticks: TICKS, foes: FOES, rows, single }, null, 1));
+    writeFileSync(process.env.BENCH_ENGINE_OUT!, JSON.stringify({ seeds: SEEDS, ticks: TICKS, foes: FOES, rows, tiers, single }, null, 1));
   }, 3_000_000);
 });
