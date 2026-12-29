@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Hai Lối CHUỖI giờ mạnh dần theo tầng: Phép Kích Phép tầng thấp chỉ kích phép phụ sau 2–3 lần tung chiêu và phép phụ yếu, tầng 3 kích mỗi lần và mạnh gấp đôi; Hạ Một Nổ Nhiều mạnh dần từ 0,25× đến 4× [K-251229-354]
 - Nền cho tổ 6 bé (cờ `party6`, mặc định TẮT nên chưa thấy gì): relay nhận thêm giao thức bản 7 và phòng 6 chỗ, máy 0.9.1 vẫn chơi được (phòng có máy cũ tự khoá ở 3), ván chiến đấu vẫn tối đa 3 bé, bé thừa chờ ⏳ ở làng; ảnh làng 6 bé đo ≤ 2 KB [K-251229-353]
+- Cây Trấn Phái giờ có 2 Lối mỗi nghề: bấm hai ô Lối để xem, mua tầng Lối kia bằng chung 8 điểm (một Lối trọn tốn 6), và ở Làng bấm ⇄ để đổi Lối miễn phí, không mất tầng đã mua hay ⭐ [K-251229-351]
 - Hai quái đứng sát nhau không còn bị nhãn tên và cấp chồng lên thành chữ dính: chỉ nhãn của quái gần bạn hơn được hiện [B-K-251229-350]
 - Đòn cỗ máy giờ vẽ đúng họ hình của hệ (Kim / Sét / Thực Vật, to dần theo tầng) và số gộp có icon của hệ đứng trước; số đòn và sức mạnh không đổi [K-251229-349]
 - Hiệu ứng cỗ máy giờ to và sáng dần theo tầng (tầng 1 nhỏ và mờ nhất, tầng 5 to và rực nhất), không chỉ nhiều hạt hơn; số đòn và sức mạnh không đổi [K-251229-346]

@@ -12,6 +12,8 @@ export interface TalentBuyCommand extends BaseCommand {
 export interface TalentPickCommand extends BaseCommand {
   type: 'talent.pick';
   laneId: string;
+  /** Id nơi bé đang đứng; đổi sang Lối khác chỉ ở "village" (cùng luật với tẩy điểm, US-092-5). */
+  levelId: string;
 }
 export interface TalentRespecCommand extends BaseCommand {
   type: 'talent.respec';
@@ -49,9 +51,12 @@ export const talentPick: CommandHandler<TalentPickCommand, { laneId: string }> =
   const branch = talentTreeOf(ctx.content, c.classId)?.branches.find((b) => b.laneId === cmd.laneId);
   const t0 = branch?.nodes.find((n) => n.tier === 0);
   if (!branch || !t0) return fail('BAD_REQUEST', 'Nghề này không có Lối đó.');
+  const cur = talentLaneOf(ctx.content, c.classId, c.flags);
+  if (cur !== cmd.laneId && !talentRespecPlace(cmd.levelId)) return fail('LOCKED', 'Chỉ đổi Lối ở Làng.');
+  // Đổi Lối = xoá T0 của Lối khác, ghi T0 mới; cờ tầng đã mua và ⭐ của mọi Lối giữ nguyên (đi cùng đường cờ với tẩy).
+  const others = (talentTreeOf(ctx.content, c.classId)?.branches ?? []).filter((b) => b.laneId !== cmd.laneId).flatMap((b) => b.nodes.filter((n) => n.tier === 0).map((n) => talentFlag(c.classId, n.id))).filter((f) => c.flags[f]);
   const cs = new ChangeSet(view, ctx);
-  // Đổi Lối (xoá T0 cũ) dời 0.9.2: ở 0.9.1 mỗi nghề 1 Lối, chỉ ghi cờ T0 của Lối đó.
-  cs.setFlags([talentFlag(c.classId, t0.id)]);
+  cs.setFlags([talentFlag(c.classId, t0.id)], others);
   return cs.ok('TALENT_PICK', { laneId: cmd.laneId });
 };
 

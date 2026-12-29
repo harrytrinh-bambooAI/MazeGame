@@ -1,5 +1,5 @@
 // Cây Trấn Phái (US-091-7, 091-8, 091-10): ngân sách 8, giá, cổng cấp / nhiệm vụ Thử Luyện. Hàm thuần; luật cây ở domain, sim chỉ nhận số đã tính.
-// Cờ `tal:<classId>:<nodeId>` = true (theo nghề, đổi nghề không mất). T0 (Lối đã chọn) miễn phí; mỗi nghề 1 Lối ở 0.9.1 nên T0 mặc định là Lối duy nhất.
+// Cờ `tal:<classId>:<nodeId>` = true (theo nghề, đổi nghề không mất). T0 (Lối đang chọn) miễn phí; mỗi nghề 2 Lối (US-092-4), ngân sách 8 dùng chung: một Lối trọn tốn 6, Lối kia chỉ còn 2.
 import type { ClassId, Content, StoryQuest, TalentNode, TalentTree } from '@/content';
 import { storyDone, storyStatus, type StoryStatus } from '../story/story';
 import { masteryStars } from './mastery';
@@ -40,8 +40,12 @@ export type TalentState = 'owned' | 'open' | 'level' | 'quest' | 'prev' | 'point
 
 const nodeState = (content: Content, classId: ClassId, n: TalentNode, laneId: string, owned: ReadonlySet<string>, level: number, flags: Flags, left: number): TalentState => {
   if (owned.has(n.id)) return 'owned';
+  // T0 = "Lối đang chọn" (đổi bằng lệnh talent.pick ở Làng), không mua được bằng talent.buy (US-092-5).
+  if (n.tier === 0) return 'prev';
   if (n.tier > talentMaxTier(content)) return 'level';
-  if (!n.requires.every((r) => owned.has(r))) return 'prev';
+  // Yêu cầu T0 bỏ qua (miễn phí, ngầm có ở mọi Lối): mua T1 Lối kia không bắt buộc đổi sang Lối đó trước (AC-092-4-5). Tầng khác vẫn cần tầng trước cùng Lối.
+  const t0 = new Set(talentTreeOf(content, classId)?.branches.find((b) => b.laneId === laneId)?.nodes.filter((x) => x.tier === 0).map((x) => x.id));
+  if (!n.requires.every((r) => owned.has(r) || t0.has(r))) return 'prev';
   const lane = content.engines.lanes.find((l) => l.id === laneId);
   const early = n.gate.earlyLevel !== undefined && !!lane && masteryStars(flags, classId, laneId) >= lane.mastery.earlyT4Stars;
   if (level < (early ? n.gate.earlyLevel! : n.gate.level)) return 'level';

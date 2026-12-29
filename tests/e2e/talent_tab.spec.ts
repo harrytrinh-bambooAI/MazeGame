@@ -8,6 +8,7 @@ const SIZES = [
   { w: 932, h: 430 },
 ];
 const OUT = '/Users/harry/.claude/jobs/51cfd598/tmp/m315shots';
+const OUT_C = '/Users/harry/.claude/jobs/51cfd598/tmp/c351shots'; // K-251229-351 (US-092-4, 092-5)
 
 const app = <T = unknown>(page: Page, code: string) => page.evaluate(`(async () => { const app = window.__mca.app; ${code} })()`) as Promise<T>;
 
@@ -16,6 +17,12 @@ const QLV = [0, 10, 20, 30, 40];
 
 /** Dựng nhân vật `cls` cấp `level`, bật cờ `content.talents.live`, đặt cờ (⭐, Thử Luyện xong, tầng đã mua), mở Căn cứ (ngoài ván = ở Làng) hoặc Balo trong ván. */
 async function open(page: Page, cls: string, level: number, patch: { stars?: number; quests?: number[]; bought?: number[] } = {}, where: 'base' | 'maze' = 'base', query = '') {
+  // TẠM (K-351): icon Lối thứ 2 (`<lane>_loi.svg`, `_t0..t4`) chưa có trong public/icons/talent (việc Designer, ART-SYNC); thiếu thì HudScene.load.svg ném lỗi → thông báo 'game trục trặc' chặn nút. Trả hình rỗng cho tệp 404.
+  await page.route('**/icons/talent/*.svg', async (route) => {
+    const r = await route.fetch();
+    if (r.status() === 404 || !(r.headers()['content-type'] ?? '').includes('svg')) await route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><circle cx="24" cy="24" r="16" fill="#888"/></svg>' });
+    else await route.fulfill({ response: r });
+  });
   await newGameByKeyboard(page, 'Bo', query ? { query } : undefined);
   const lane = LANE[cls]!;
   const flags = [
@@ -63,6 +70,7 @@ const fit = async (page: Page, label: string) => {
   await page.waitForTimeout(300);
   const r = (await page.evaluate(MEASURE)) as { n: number; bad: string[] };
   expect(r.n, `${label}: có nút để đo`).toBeGreaterThan(5);
+  if (r.bad.length) await page.screenshot({ path: `${OUT_C}/fail-${label.replace(/\W+/g, '_')}.png` });
   expect(r.bad, label).toEqual([]);
 };
 
@@ -75,13 +83,13 @@ for (const { w, h } of SIZES) {
         await open(page, cls, 1, { stars: cls === 'ranger' ? 5 : 0 });
         await expect(page.getByTestId('talent-loi')).toHaveCount(1);
         await expect(page.locator('[data-testid^="talent-node-t"]')).toHaveCount(5);
-        await expect(page.getByTestId('talent-points')).toHaveAttribute('aria-label', 'Điểm Trấn Phái: đã dùng 0 trên 8, còn 6 điểm mở được');
+        await expect(page.getByTestId('talent-points')).toHaveAttribute('aria-label', 'Điểm Trấn Phái: đã dùng 0 trên 8, còn 8 điểm mở được');
         const words = (await page.locator('.tp-loi-tx small').innerText()).trim().split(/\s+/).length;
         expect(words).toBeGreaterThanOrEqual(6);
         expect(words).toBeLessThanOrEqual(10);
         await expect(page.locator('.tp-loi .tp-stars')).toHaveAttribute('aria-label', `Thuần thục ${cls === 'ranger' ? 5 : 0} trên 5 sao`);
         const actions = await page.locator('[data-testid="talent-buy"], [data-testid="talent-reset"]').count();
-        expect(actions).toBeLessThanOrEqual(2);
+        expect(actions).toBeLessThanOrEqual(2); // nút mua + Tẩy (Đổi Lối ở hàng chi tiết là nút thứ 3, đo riêng ở TC-092-5)
         await fit(page, `${tag} ${w}x${h}`);
         await page.screenshot({ path: `${OUT}/m315-01-${tag}-${w}x${h}.png` });
       });
@@ -134,7 +142,7 @@ for (const { w, h } of SIZES) {
       await page.getByTestId('talent-node-t1').click();
       await page.getByTestId('talent-buy').click();
       await expect(page.getByTestId('talent-node-t1')).toHaveAttribute('aria-label', /đã mở/);
-      await expect(page.getByTestId('talent-points')).toHaveAttribute('aria-label', /đã dùng 1 trên 8, còn 5/);
+      await expect(page.getByTestId('talent-points')).toHaveAttribute('aria-label', /đã dùng 1 trên 8, còn 7/);
     });
 
     test('TC-091-12-6 · từ chối: thiếu tầng trước, và hết điểm; trạng thái không đổi', async ({ page }) => {
@@ -152,7 +160,7 @@ for (const { w, h } of SIZES) {
       await expect(page.getByTestId('talent-node-t4')).toHaveAttribute('aria-label', /mở được/);
     });
 
-    test('TC-091-12-7 · Tẩy: ở Làng 1 bước xác nhận, ngoài Làng không có nút; không có Đổi Lối', async ({ page }) => {
+    test('TC-091-12-7 · Tẩy: ở Làng 1 bước xác nhận, ngoài Làng không có nút; Đổi Lối nằm cạnh', async ({ page }) => {
       await open(page, 'guardian', 22, { stars: 2, quests: [1, 2], bought: [1, 2] });
       await expect(page.getByTestId('talent-reset')).toBeVisible();
       await page.getByTestId('talent-reset').click();
@@ -173,10 +181,10 @@ for (const { w, h } of SIZES) {
       await page.getByTestId('talent-reset').click();
       await page.getByTestId('talent-reset-ok').click();
       await expect(page.getByTestId('talent-reset-confirm')).toHaveCount(0);
-      await expect(page.getByTestId('talent-points')).toHaveAttribute('aria-label', /đã dùng 0 trên 8, còn 6/);
+      await expect(page.getByTestId('talent-points')).toHaveAttribute('aria-label', /đã dùng 0 trên 8, còn 8/);
       await expect(page.getByTestId('talent-node-t0')).toHaveAttribute('aria-label', /đã mở/);
       await expect(page.locator('.tp-stars i.on')).toHaveCount(2); // ⭐ giữ nguyên
-      await expect(page.getByText('Đổi Lối')).toHaveCount(0);
+      await expect(page.getByTestId('talent-swap')).toBeVisible(); // 0.9.2: Đổi Lối nằm cạnh Tẩy (AC-092-5-2)
     });
 
     test('TC-091-12-7b · ngoài Làng (trong ván): không nút Tẩy; mua bị từ chối "Mở ở Làng"', async ({ page }) => {
@@ -188,6 +196,81 @@ for (const { w, h } of SIZES) {
       await expect(page.getByTestId('talent-reject')).toContainText('Mở ở Làng');
       await expect(page.getByTestId('talent-points')).toHaveAttribute('aria-label', /đã dùng 0 trên 8/);
       await fit(page, `trong ván ${w}x${h}`);
+    });
+
+    test('TC-092-4 · 2 Lối: chip Lối, xem Lối kia, mua T1 Lối kia không cần đổi Lối, điểm 8 dùng chung', async ({ page }) => {
+      await open(page, 'guardian', 22, { quests: [1, 2], bought: [1] });
+      await expect(page.locator('[data-testid^="talent-lane-"]')).toHaveCount(2);
+      await expect(page.getByTestId('talent-lane-khien_day_len')).toHaveAttribute('data-chosen', 'true');
+      await expect(page.getByTestId('talent-lane-giao_xuyen_nay')).toHaveAttribute('data-chosen', 'false');
+      await fit(page, `2 Lối ${w}x${h}`);
+      await page.screenshot({ path: `${OUT_C}/c351-01-2loi-lane-chinh-${w}x${h}.png` });
+      await page.getByTestId('talent-lane-giao_xuyen_nay').click();
+      await expect(page.getByTestId('talent-lane-giao_xuyen_nay')).toHaveAttribute('aria-selected', 'true');
+      await expect(page.getByTestId('talent-node-t0')).toHaveAttribute('aria-label', /Đổi Lối/);
+      await expect(page.getByTestId('talent-node-t1')).toHaveAttribute('aria-label', /mở được/);
+      await page.getByTestId('talent-node-t1').click();
+      await page.getByTestId('talent-buy').click();
+      await expect(page.getByTestId('talent-node-t1')).toHaveAttribute('aria-label', /đã mở/);
+      await expect(page.getByTestId('talent-points')).toHaveAttribute('aria-label', /đã dùng 2 trên 8, còn 6/);
+      await page.getByTestId('talent-node-t2').click();
+      await page.getByTestId('talent-buy').click(); // T2 cần Thử Luyện cấp 20 (đã xong, quests [1,2]) và T1 cùng Lối: mua được
+      await expect(page.getByTestId('talent-points')).toHaveAttribute('aria-label', /đã dùng 3 trên 8/);
+      await fit(page, `Lối kia ${w}x${h}`);
+      await page.screenshot({ path: `${OUT_C}/c351-02-2loi-xem-loi-kia-${w}x${h}.png` });
+      await page.getByTestId('talent-lane-khien_day_len').click(); // Lối cũ vẫn đúng, T1 giữ
+      await expect(page.getByTestId('talent-node-t1')).toHaveAttribute('aria-label', /đã mở/);
+    });
+
+    test('TC-092-5 · Đổi Lối ở Làng: 1 bước xác nhận, không phạt; tầng + ⭐ giữ; ngoài Làng không có', async ({ page }) => {
+      await open(page, 'guardian', 22, { stars: 2, quests: [1, 2], bought: [1, 2] });
+      await expect(page.getByTestId('talent-reset')).toBeVisible();
+      await expect(page.getByTestId('talent-swap')).toHaveAttribute('aria-disabled', 'true'); // đang xem Lối đang chọn
+      await page.getByTestId('talent-swap').click({ force: true });
+      await expect(page.getByTestId('talent-swap-confirm')).toHaveCount(0);
+      await page.getByTestId('talent-lane-giao_xuyen_nay').click();
+      await expect(page.getByTestId('talent-swap')).toHaveAttribute('aria-disabled', 'false');
+      await fit(page, `nút Đổi Lối ${w}x${h}`);
+      await page.getByTestId('talent-swap').click();
+      await expect(page.getByTestId('talent-swap-confirm')).toBeVisible();
+      await page.screenshot({ path: `${OUT_C}/c351-03-doi-loi-xac-nhan-${w}x${h}.png` });
+      const dlg = await page.evaluate(() => {
+        const out: string[] = [];
+        for (const b of document.querySelectorAll('[data-testid^="talent-swap-"]')) {
+          if (b.tagName !== 'BUTTON') continue;
+          const r = b.getBoundingClientRect();
+          if (r.width < 43.5 || r.height < 43.5 || r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) out.push(b.getAttribute('data-testid') + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+        }
+        return out;
+      });
+      expect(dlg, `hộp đổi Lối ${w}x${h}`).toEqual([]);
+      await page.getByTestId('talent-swap-cancel').click();
+      await expect(page.getByTestId('talent-lane-khien_day_len')).toHaveAttribute('data-chosen', 'true');
+      await page.getByTestId('talent-swap').click();
+      await page.getByTestId('talent-swap-ok').click();
+      await expect(page.getByTestId('talent-swap-confirm')).toHaveCount(0);
+      await expect(page.getByTestId('talent-lane-giao_xuyen_nay')).toHaveAttribute('data-chosen', 'true');
+      await expect(page.getByTestId('talent-lane-khien_day_len')).toHaveAttribute('data-chosen', 'false');
+      await expect(page.getByTestId('talent-node-t0')).toHaveAttribute('aria-label', /đã mở/);
+      await expect(page.getByTestId('talent-points')).toHaveAttribute('aria-label', /đã dùng 2 trên 8/); // điểm Lối cũ không hoàn, không mất
+      await page.getByTestId('talent-lane-khien_day_len').click();
+      await expect(page.getByTestId('talent-node-t2')).toHaveAttribute('aria-label', /đã mở/); // tầng Lối cũ giữ
+      await expect(page.locator('.tp-stars i.on')).toHaveCount(2); // ⭐ Lối cũ giữ
+      await page.screenshot({ path: `${OUT_C}/c351-04-sau-doi-loi-${w}x${h}.png` });
+      await fit(page, `sau đổi Lối ${w}x${h}`);
+      // đổi lại không giới hạn, không phạt vàng / đồ
+      await page.getByTestId('talent-swap').click();
+      await page.getByTestId('talent-swap-ok').click();
+      await expect(page.getByTestId('talent-lane-khien_day_len')).toHaveAttribute('data-chosen', 'true');
+    });
+
+    test('TC-092-5 · trong ván (ngoài Làng): không Tẩy, không Đổi Lối; chip Lối vẫn xem được', async ({ page }) => {
+      await open(page, 'guardian', 22, { quests: [1, 2] }, 'maze');
+      await expect(page.getByTestId('talent-swap')).toHaveCount(0);
+      await expect(page.getByTestId('talent-reset')).toHaveCount(0);
+      await page.getByTestId('talent-lane-giao_xuyen_nay').click();
+      await expect(page.getByTestId('talent-swap')).toHaveCount(0);
+      await fit(page, `trong ván 2 Lối ${w}x${h}`);
     });
 
     test('TC-091-12-10 · không giá tiền / may rủi / streak / xếp hạng / ô nhập chữ', async ({ page }) => {
@@ -203,7 +286,7 @@ for (const { w, h } of SIZES) {
       await page.screenshot({ path: `${OUT}/m315-04-tab-t4-som-${w}x${h}.png` });
       await fit(page, `T4 sớm ${w}x${h}`);
       await page.getByTestId('talent-buy').click();
-      await expect(page.getByTestId('talent-points')).toHaveAttribute('aria-label', /đã dùng 6 trên 8, đã trọn Lối/);
+      await expect(page.getByTestId('talent-points')).toHaveAttribute('aria-label', /đã dùng 6 trên 8, còn 2 điểm mở được/);
       await page.screenshot({ path: `${OUT}/m315-05-tab-tron-loi-${w}x${h}.png` });
       await fit(page, `trọn Lối ${w}x${h}`);
     });
@@ -241,6 +324,24 @@ for (const { w, h } of [...SIZES, { w: 812, h: 375 }]) {
         expect(dlg.over, `hộp Tẩy ${w}x${h} sa-b ${b}: .bag-right cuộn dọc`).toBeLessThanOrEqual(1);
         expect(dlg.small).toBe(0);
         expect(dlg.page).toBeLessThanOrEqual(1);
+      });
+      test('K-351 · 2 Lối: xem Lối kia + hộp Đổi Lối (AC-092-5-6) không cuộn dọc, nút ≥ 44', async ({ page }) => {
+        await open(page, 'guardian', 22, { stars: 2, quests: [1, 2], bought: [1, 2] }, 'base', `&sa=0,59,${b},59`);
+        await page.getByTestId('talent-lane-giao_xuyen_nay').click();
+        await page.getByTestId('talent-node-t1').click();
+        await fit(page, `2 Lối ${w}x${h} sa-b ${b}`);
+        await page.getByTestId('talent-swap').click();
+        await expect(page.getByTestId('talent-swap-confirm')).toBeVisible();
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(300);
+        const dlg = await page.evaluate(() => {
+          const right = document.querySelector('.bag-right') as HTMLElement;
+          return { over: right.scrollHeight - right.clientHeight, small: [...document.querySelectorAll('[data-testid^="talent-swap-"]')].filter((e) => e.tagName === 'BUTTON').map((e) => e.getBoundingClientRect()).filter((r) => r.width < 43.5 || r.height < 43.5 || r.bottom > innerHeight - 0.5).length, page: document.documentElement.scrollHeight - innerHeight };
+        });
+        expect(dlg.over, `hộp Đổi Lối ${w}x${h} sa-b ${b}: .bag-right cuộn dọc`).toBeLessThanOrEqual(1);
+        expect(dlg.small).toBe(0);
+        expect(dlg.page).toBeLessThanOrEqual(1);
+        if (b === 21) await page.screenshot({ path: `${OUT_C}/c351-05-doi-loi-sa21-${w}x${h}.png` });
       });
     });
   }

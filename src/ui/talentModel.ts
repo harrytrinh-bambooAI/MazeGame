@@ -21,8 +21,20 @@ export interface TierView {
   /** Tầng có chiêu lớn (✨). */
   bigSkill: boolean;
 }
+/** Chip chọn Lối (xem Lối nào) ở hàng đầu tab; `chosen` = Lối đang chọn (đang chạy cỗ máy). */
+export interface LaneChip {
+  laneId: string;
+  key: string;
+  name: string;
+  el: TalentEl;
+  chosen: boolean;
+}
 export interface LoiView {
   laneId: string;
+  /** Lối đang xem là Lối đang chọn (T0 có cờ / mặc định). */
+  chosen: boolean;
+  /** Mọi Lối của nghề (2 Lối ở 0.9.2, US-092-4), Lối đang chọn có `chosen`. */
+  lanes: LaneChip[];
   /** Khóa icon: `public/icons/talent/<laneId>_<loi|t0..t4>.svg`. */
   key: string;
   name: string;
@@ -44,14 +56,19 @@ const trialName = (title: string) => title.split(' · ')[0]!;
 
 type Flags = Readonly<Record<string, true>>;
 
-/** Cờ TALENT_LIVE tắt / nghề không có cây / Lối hỏng → null (ẩn tab, DQ-7). */
-export function talentModel(content: Content, c: { classId: ClassId; level: number; flags: Flags }): LoiView | null {
+/** Cờ TALENT_LIVE tắt / nghề không có cây / Lối hỏng → null (ẩn tab, DQ-7). `viewLane` = Lối đang xem (mặc định Lối đang chọn). */
+export function talentModel(content: Content, c: { classId: ClassId; level: number; flags: Flags }, viewLane?: string | null): LoiView | null {
   if (!talentLive(content)) return null;
   const tree = talentTreeOf(content, c.classId);
-  const laneId = talentLaneOf(content, c.classId, c.flags);
+  const chosenId = talentLaneOf(content, c.classId, c.flags);
+  const laneId = tree?.branches.some((b) => b.laneId === viewLane) ? viewLane! : chosenId;
   const lane = content.engines.lanes.find((l) => l.id === laneId);
   const branch = tree?.branches.find((b) => b.laneId === laneId);
   if (!tree || !lane || !branch) return null;
+  const lanes: LaneChip[] = tree.branches.flatMap((b) => {
+    const l = content.engines.lanes.find((x) => x.id === b.laneId);
+    return l ? [{ laneId: l.id, key: l.id, name: l.name, el: elOf(l.element), chosen: l.id === chosenId }] : [];
+  });
   const owned = talentOwned(content, c.classId, c.flags);
   const sp = talentSpend(content, tree, owned, c.level, c.flags);
   const stars = masteryStars(c.flags, c.classId, lane.id);
@@ -72,7 +89,9 @@ export function talentModel(content: Content, c: { classId: ClassId; level: numb
       bigSkill: !!lane.tiers[n.tier]!.skill,
     };
   });
-  const total = branch.nodes.reduce((a, n) => a + n.cost, 0);
-  const free = Math.max(0, Math.min(content.talents.budget - sp.spent, total - sp.spent));
-  return { laneId: lane.id, key: lane.id, name: lane.name, desc: lane.desc, el: elOf(lane.element), eng: lane.engine === 'spread' ? 'LAN' : 'TICH', stars, tiers, spent: sp.spent, free, later: content.talents.budget - sp.spent - free };
+  // Điểm còn mở được = ngân sách còn lại, nhưng không quá tổng giá các nút chưa có của cả cây (hết chỗ tiêu → ô xám PD-501).
+  const left = content.talents.budget - sp.spent;
+  const unowned = tree.branches.flatMap((b) => b.nodes).filter((n) => !owned.has(n.id)).reduce((a, n) => a + n.cost, 0);
+  const free = Math.max(0, Math.min(left, unowned));
+  return { laneId: lane.id, chosen: lane.id === chosenId, lanes, key: lane.id, name: lane.name, desc: lane.desc, el: elOf(lane.element), eng: lane.engine === 'spread' ? 'LAN' : 'TICH', stars, tiers, spent: sp.spent, free, later: left - free };
 }

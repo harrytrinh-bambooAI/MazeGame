@@ -9,8 +9,10 @@ const t4off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents 
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 type F = Record<string, true>;
 const L = 'khien_day_len';
+const B = 'giao_xuyen_nay';
 const done = (...lv: number[]): F => Object.fromEntries(lv.map((x) => [storyFlag(`TL-guardian-${x}`), true as const]));
 const own = (...t: number[]): F => Object.fromEntries(t.map((x) => [talentFlag('guardian', `${L}.t${x}`), true as const]));
+const ownB = (...t: number[]): F => Object.fromEntries(t.map((x) => [talentFlag('guardian', `${B}.t${x}`), true as const]));
 const buy = (c: Content, id: string, level: number, flags: F) => talentBuyCheck(c, 'guardian', id, level, flags);
 
 describe('talentBuyCheck / talentSpend', () => {
@@ -53,14 +55,66 @@ describe('talentBuyCheck / talentSpend', () => {
     expect(talentSpend(on, talentTreeOf(on, 'guardian')!, talentOwned(on, 'guardian', f), 10, f).left).toBe(7);
   });
 
-  it('AC-091-7-11 · đã mua T1-T4: còn 2 điểm, không còn nút nào mua được', () => {
+  it('AC-091-7-11 · đã mua T1-T4 của một Lối: còn 2 điểm; Lối kia chỉ mua được T1, T2 (luật một Lối trọn, US-092-4)', () => {
     const f = { ...own(1, 2, 3, 4), ...done(10, 20, 30, 40) };
     const s = talentSpend(on, talentTreeOf(on, 'guardian')!, talentOwned(on, 'guardian', f), 40, f);
     expect([s.spent, s.left]).toEqual([6, 2]);
-    // 0.9.2a: cây có 2 Lối; luật "một Lối trọn" là US-092-4 (Charlie), chưa ở đây → chỉ kiểm các nút của Lối đang mua.
-    const mine = s.nodes.filter((n) => n.id.startsWith(`${L}.`));
-    expect(mine.filter((n) => n.state === 'open')).toEqual([]);
-    for (const n of mine) expect(buy(on, n.id, 40, f).ok).toBe(false);
+    expect(s.nodes.filter((n) => n.id.startsWith(`${L}.`) && n.state === 'open')).toEqual([]);
+    const other = s.nodes.filter((n) => n.id.startsWith(`${B}.`));
+    expect(other.filter((n) => n.state === 'open').map((n) => n.id)).toEqual([`${B}.t1`]);
+    expect(other.find((n) => n.id === `${B}.t3`)?.state).toBe('prev');
+  });
+
+  it('AC-092-4-1 · Lối A trọn (6) rồi Lối B: T1 + T2 được (8), T3 từ chối (9 > 8)', () => {
+    const f: F = { ...own(1, 2, 3, 4), ...done(10, 20, 30, 40) };
+    const g = { ...f, ...ownB(1, 2) };
+    expect(buy(on, `${B}.t1`, 40, f).ok).toBe(true);
+    expect(buy(on, `${B}.t2`, 40, { ...f, ...ownB(1) }).ok).toBe(true);
+    expect(talentSpend(on, talentTreeOf(on, 'guardian')!, talentOwned(on, 'guardian', g), 40, g).left).toBe(0);
+    expect(buy(on, `${B}.t3`, 40, g)).toEqual({ ok: false, reason: 'points' });
+  });
+
+  it('AC-092-4-2 · T1-T3 của cả hai Lối (6) rồi T4 của A hoặc B: từ chối (6 + 3 > 8)', () => {
+    const f: F = { ...own(1, 2, 3), ...ownB(1, 2, 3), ...done(10, 20, 30, 40) };
+    expect(buy(on, `${L}.t4`, 40, f)).toEqual({ ok: false, reason: 'points' });
+    expect(buy(on, `${B}.t4`, 40, f)).toEqual({ ok: false, reason: 'points' });
+  });
+
+  it('AC-092-4-3 · t4Live tắt: T1-T3 cả hai Lối tiêu 6, còn 2, T4 khoá ở cả hai Lối', () => {
+    const f: F = { ...own(1, 2, 3), ...ownB(1, 2, 3), ...done(10, 20, 30, 40) };
+    const s = talentSpend(t4off, talentTreeOf(t4off, 'guardian')!, talentOwned(t4off, 'guardian', f), 40, f);
+    expect([s.spent, s.left]).toEqual([6, 2]);
+    for (const id of [`${L}.t4`, `${B}.t4`]) {
+      expect(s.nodes.find((n) => n.id === id)?.state).toBe('level');
+      expect(buy(t4off, id, 40, f)).toEqual({ ok: false, reason: 'level' });
+    }
+  });
+
+  it('AC-092-4-4 · luật cổng Lối B giống Lối A (cấp 🔒 trước, rồi Thử Luyện 📜)', () => {
+    for (const lane of [L, B]) {
+      expect(buy(on, `${lane}.t1`, 9, done(10))).toEqual({ ok: false, reason: 'level' });
+      expect(buy(on, `${lane}.t1`, 10, {})).toEqual({ ok: false, reason: 'quest' });
+      expect(buy(on, `${lane}.t1`, 10, done(10)).ok).toBe(true);
+    }
+  });
+
+  it('AC-092-4-5 · mua T1 Lối B khi chưa mua gì ở Lối A: được; T2 Lối B khi chưa T1 Lối B: từ chối (prev)', () => {
+    expect(buy(on, `${B}.t1`, 10, done(10)).ok).toBe(true);
+    expect(buy(on, `${B}.t2`, 20, done(10, 20))).toEqual({ ok: false, reason: 'prev' });
+    expect(buy(on, `${B}.t2`, 20, { ...done(10, 20), ...ownB(1) }).ok).toBe(true);
+  });
+
+  it('AC-092-4-6 · save 0.9.1 (cờ một Lối): Lối cũ vẫn đang chọn, Lối 2 chưa mua, điểm giữ', () => {
+    const f: F = { ...own(1, 2), ...done(10, 20) };
+    expect(talentLaneOf(on, 'guardian', f)).toBe(L);
+    const s = talentSpend(on, talentTreeOf(on, 'guardian')!, talentOwned(on, 'guardian', f), 20, f);
+    expect([s.spent, s.left]).toEqual([2, 6]);
+    expect(s.nodes.filter((n) => n.id.startsWith(`${B}.`) && n.state === 'owned')).toEqual([]);
+  });
+
+  it('T0 không mua bằng talent.buy: Lối đang chọn đổi bằng talent.pick (US-092-5)', () => {
+    expect(buy(on, `${B}.t0`, 40, {})).toEqual({ ok: false, reason: 'prev' });
+    expect(buy(on, `${L}.t0`, 40, {})).toEqual({ ok: false, reason: 'owned' });
   });
 
   it('AC-091-7-9 · nút nhỏ (dữ liệu thử): cần T1 cùng Lối, giá 1', () => {

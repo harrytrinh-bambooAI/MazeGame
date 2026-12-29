@@ -97,3 +97,14 @@
   /* Tab Lối: bỏ lề dưới 16 px của .skill-books (chỉ để cách các sách, tab Lối chỉ có một khối) để vừa vùng an toàn dưới ≥ 21 px (iPhone ngang 21, tai thỏ 34). */
   .skill-books:has(.tp-book) { margin-bottom: 0 }
 }
+
+/* Chip chọn Lối (US-092-4): 2 nút ≥ 44 px trong hàng đầu; ✔ = Lối đang chọn. */
+.tp-lanes { display: flex; gap: 4px; flex: none }
+.tp-lane { position: relative; width: 48px; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: #1c2045; display: grid; place-items: center; padding: 0; cursor: pointer }
+.tp-lane img { width: 32px; height: 32px }
+.tp-lane[aria-selected=true] { border-color: var(--el); background: color-mix(in srgb, var(--el) 22%, #1c2045); box-shadow: 0 0 8px color-mix(in srgb, var(--el) 55%, transparent) }
+.tp-lane .bd { position: absolute; right: -4px; top: -6px; min-width: 18px; height: 18px; border-radius: 9px; display: grid; place-items: center; font: 800 11px/1 var(--font); color: #14122b; background: #6dff9a; border: 2px solid #14122b }
+.tp-btn.swap { border-color: var(--cyan); color: var(--cyan) }
+.tp-detail .tp-btn { padding: 0 6px }
+.tp-detail { gap: 6px }
+.tp-detail .tp-btn { gap: 3px }

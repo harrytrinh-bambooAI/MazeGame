@@ -6,6 +6,7 @@ import { masteryFlag } from '@/domain/character/mastery';
 import { storyFlag } from '@/domain/story/story';
 import { readBundle } from '@/storage/saveBundle';
 import { MemoryStorage } from '@/storage/memoryStorage';
+import { talentLaneOf, talentOwned, talentTreeOf } from '@/domain/character/talents';
 import { LocalGameService } from './LocalGameService';
 
 const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
@@ -50,7 +51,7 @@ describe('lệnh talent.*', () => {
   it('AC-091-8-2 / 8-3 · tẩy ở Làng miễn phí, giữ T0 + ⭐ + vàng; ngoài Làng bị từ chối', async () => {
     const t = await setup();
     await t.grant({ exp: 50_000_000, flags: [...allQuests, masteryFlag('guardian', L, 2)] });
-    await t.run({ type: 'talent.pick', laneId: L });
+    await t.run({ type: 'talent.pick', laneId: L, levelId: 'village' });
     for (const n of [1, 2, 3, 4]) expect((await t.run({ type: 'talent.buy', nodeId: `${L}.t${n}` })).ok).toBe(true);
     const gold = t.char().gold;
     for (const where of ['gen:forest:7|s=1', 'boss:forest', 'crystal_mine']) expect((await t.run({ type: 'talent.respec', levelId: where })).ok).toBe(false);
@@ -60,6 +61,65 @@ describe('lệnh talent.*', () => {
     expect(Object.keys(f).filter((k) => k.startsWith('tal:'))).toEqual([`tal:guardian:${L}.t0`]);
     expect(f[masteryFlag('guardian', L, 2)]).toBe(true);
     expect(t.char().gold).toBe(gold);
+  });
+
+  it('AC-092-5-3 / 5-4 · sau đổi Lối chỉ cỗ máy của Lối đang chọn chạy, theo tầng đã mua của Lối đó', async () => {
+    const B = 'giao_xuyen_nay';
+    const t = await setup();
+    await t.grant({ exp: 50_000_000, flags: allQuests });
+    for (const n of [1, 2, 3]) await t.run({ type: 'talent.buy', nodeId: `${L}.t${n}` });
+    await t.run({ type: 'talent.buy', nodeId: `${B}.t1` });
+    // cỗ máy (engineLoadoutOf, src/sim) lấy đúng hai số này: Lối đang chọn + tầng cao nhất đã có của Lối đó
+    const ld = () => {
+      const id = talentLaneOf(live, 'guardian', t.char().flags)!;
+      const owned = talentOwned(live, 'guardian', t.char().flags);
+      return { id, t: Math.max(0, ...talentTreeOf(live, 'guardian')!.branches.find((b) => b.laneId === id)!.nodes.filter((n) => owned.has(n.id)).map((n) => n.tier)) };
+    };
+    expect([ld().id, ld().t]).toEqual([L, 3]);
+    await t.run({ type: 'talent.pick', laneId: B, levelId: 'village' });
+    expect([ld().id, ld().t]).toEqual([B, 1]);
+    // tẩy điểm hoàn điểm cả hai Lối, T0 Lối đang chọn giữ
+    await t.run({ type: 'talent.respec', levelId: 'village' });
+    expect(Object.keys(t.char().flags).filter((k) => k.startsWith('tal:'))).toEqual([`tal:guardian:${B}.t0`]);
+  });
+
+  it('AC-092-5-1 / 5-3 · đổi Lối ở Làng: xoá T0 cũ, ghi T0 mới, tầng đã mua + ⭐ cả hai Lối giữ, miễn phí; ngoài Làng từ chối', async () => {
+    const B = 'giao_xuyen_nay';
+    const t = await setup();
+    await t.grant({ exp: 50_000_000, flags: [...allQuests, masteryFlag('guardian', L, 2), masteryFlag('guardian', B, 1)] });
+    await t.run({ type: 'talent.pick', laneId: L, levelId: 'village' });
+    for (const n of [1, 2]) await t.run({ type: 'talent.buy', nodeId: `${L}.t${n}` });
+    await t.run({ type: 'talent.buy', nodeId: `${B}.t1` });
+    const gold = t.char().gold;
+    const t0 = (lane: string) => t.char().flags[`tal:guardian:${lane}.t0`];
+    expect(t0(L)).toBe(true);
+    for (const where of ['gen:forest:7|s=1', 'boss:forest', 'crystal_mine']) expect((await t.run({ type: 'talent.pick', laneId: B, levelId: where })).ok).toBe(false);
+    expect(t0(B)).toBeUndefined();
+    expect((await t.run({ type: 'talent.pick', laneId: B, levelId: 'village' })).ok).toBe(true);
+    expect([t0(L), t0(B)]).toEqual([undefined, true]);
+    const f = t.char().flags;
+    for (const k of [`${L}.t1`, `${L}.t2`, `${B}.t1`]) expect(f[`tal:guardian:${k}`]).toBe(true);
+    expect([f[masteryFlag('guardian', L, 2)], f[masteryFlag('guardian', B, 1)]]).toEqual([true, true]);
+    expect(t.char().gold).toBe(gold);
+    // đổi lại + đổi nhiều lần không giới hạn, không phạt
+    expect((await t.run({ type: 'talent.pick', laneId: L, levelId: 'village' })).ok).toBe(true);
+    expect([t0(L), t0(B)]).toEqual([true, undefined]);
+    // đi qua định dạng save (đường cờ giống tẩy điểm): cờ T0 đã xoá không sống lại
+    const text = await t.svc.exportSave();
+    const s2 = new LocalGameService(new MemoryStorage(), live, { allowDev: true });
+    await s2.init();
+    await s2.importSave(text);
+    const v = await s2.openCharacter(t.id);
+    expect([v.character.flags[`tal:guardian:${L}.t0`], v.character.flags[`tal:guardian:${B}.t0`]]).toEqual([true, undefined]);
+  });
+
+  it('AC-092-5-1 · đổi Lối khi cờ tắt: từ chối; chọn đúng Lối đang chọn ngoài Làng: không đổi gì (không lỗi)', async () => {
+    const B = 'giao_xuyen_nay';
+    const o = await setup(off);
+    expect((await o.run({ type: 'talent.pick', laneId: B, levelId: 'village' })).ok).toBe(false);
+    const t = await setup();
+    expect((await t.run({ type: 'talent.pick', laneId: L, levelId: 'boss:forest' })).ok).toBe(true);
+    expect((await t.run({ type: 'talent.pick', laneId: 'khong_co', levelId: 'village' })).ok).toBe(false);
   });
 
   it('AC-091-8-8 · cờ tắt: lệnh từ chối, cờ có sẵn giữ nguyên trong save', async () => {
