@@ -722,6 +722,19 @@ export class MazeScene extends Phaser.Scene {
       }
       if (v.update(e, alpha, now, this.world.vision.isVisible(e.pos.x, e.pos.y), this.world.shellKinds(e)) && !e.alive) this.enemyViews.delete(e.uid);
     }
+    // B-K-251229-350: 2 quái đứng sát → nhãn tên/Lv chồng thành chữ dính; chỉ giữ nhãn của quái gần anh hùng hơn.
+    const hp = this.world.hero.pos;
+    const lab = [...this.enemyViews.values()].filter((v) => v.nameText.visible);
+    for (let i = 0; i < lab.length; i++)
+      for (let j = i + 1; j < lab.length; j++) {
+        const a = lab[i], b = lab[j];
+        if (!a.nameText.visible || !b.nameText.visible) continue;
+        const hit = [a.nameText, a.lvText].some((p) => [b.nameText, b.lvText].some((q) => Phaser.Geom.Intersects.RectangleToRectangle(p.getBounds(), q.getBounds())));
+        if (!hit) continue;
+        const far = Math.hypot(a.enemy.pos.x - hp.x, a.enemy.pos.y - hp.y) > Math.hypot(b.enemy.pos.x - hp.x, b.enemy.pos.y - hp.y) ? a : b;
+        far.nameText.setVisible(false);
+        far.lvText.setVisible(false);
+      }
     if (this.localPet && this.petView) this.petView.update(this.localPet, alpha, now);
     for (const [seat, v] of this.otherPetViews) {
       const p = this.world.pets.find((x) => x.ownerSeat === seat);

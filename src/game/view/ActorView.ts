@@ -285,8 +285,8 @@ export class HeroView extends BaseView {
 
 export class EnemyView extends BaseView {
   private hpBar: Phaser.GameObjects.Graphics;
-  private lvText: Phaser.GameObjects.Text;
-  private nameText: Phaser.GameObjects.Text;
+  readonly lvText: Phaser.GameObjects.Text;
+  readonly nameText: Phaser.GameObjects.Text;
   private dying = false;
   private wasMoving = false;
 
