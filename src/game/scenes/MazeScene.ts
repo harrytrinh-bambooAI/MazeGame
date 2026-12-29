@@ -450,7 +450,7 @@ export class MazeScene extends Phaser.Scene {
     const seats = start.seats.map((b, i) => (party.isHost && party.sums[i] ? seatFromSummary(party.sums[i]!) : seatFromBase(b)));
     // foeRespawn: ván chơi chung (PARTY-MAP-01, US-PARTY-24); chơi một mình / golden không truyền cờ → giữ nguyên.
     const engines = party.isHost ? enginesForParty(content, party.sums, party.info.party, party.session.room) : null; // US-091-15: host tính cỗ máy cho mọi ghế; máy cũ trong phòng / TALENT_LIVE tắt → null
-    const w = new World(level, content, { seed: start.seed, party: seats, ...(engines ? { engines } : {}), foeRespawn: true, classKit: CLASS_KIT_LIVE, creepLive: true, castRefund: true }); // BAL-08: chơi chung cũng quái live (máu theo số người đã chia sẵn trong partyScale)
+    const w = new World(level, content, { seed: start.seed, party: seats, ...(engines ? { engines } : {}), foeRespawn: true, classKit: CLASS_KIT_LIVE, creepLive: true, castRefund: true, ...(party.session.party6 ? { party6: true } : {}) }); // BAL-08: chơi chung cũng quái live (máu theo số người đã chia sẵn trong partyScale)
     if (party.host) party.host.attach(w);
     else party.client!.attach(w);
     this.unsubs.push(

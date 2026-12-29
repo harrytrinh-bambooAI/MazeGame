@@ -53,7 +53,7 @@ import { CharPanel } from './charPanel';
 import { PartyPing } from './partyPing';
 import { InfoCardHost } from './infoCard';
 import { FriendListHost } from './friendList';
-import { PartyInvite } from './partyInvite';
+import { PartyInvite, WaitVillage } from './partyInvite';
 import { TradeHost } from './trade';
 import { FireflyTotal } from './fireflyCard';
 import { InstallButton, IosInstallSheet } from './shell';
@@ -88,6 +88,7 @@ export function Root({ app }: { app: App }) {
       <InfoCardHost app={app} />
       <FriendListHost app={app} />
       <PartyInvite app={app} />
+      <WaitVillage app={app} />
       <TradeHost app={app} />
       <BossPick app={app} />
       <ParentCorner app={app} />

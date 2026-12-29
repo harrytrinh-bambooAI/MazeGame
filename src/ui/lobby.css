@@ -203,3 +203,9 @@
 .lb-diff.on { border-color: var(--cyan) }
 .lb-diff:disabled { opacity: 0.55 }
 .lb-diff.on:disabled { opacity: 1 }
+
+/* B-369 (K-251229-368): sảnh Internet 667×375, 3 bé + nút đổi đồ tràn ngang ~49 px (mã 6 số 44 px/ô + hàng bé có 👢 + 🔁) → gọn khoảng cách, nút vẫn ≥ 44 px. */
+@media (max-width: 700px) {
+  .lb-room { gap: 4px; }
+  .lb-members:not(.p6) .lb-member { gap: 2px; padding: 4px 4px; }
+}

@@ -6,7 +6,7 @@ import type { ComponentChildren } from 'preact';
 import type { App } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
 import { defaultLanUrl, LAN_ENABLED, LanSession, LAST_KIND_KEY, netChoices, probeLanPing, type Endpoint, type RelayKind, type SavedSeat } from '@/net/session';
-import { CODE_LEN, CODE_LEN_INTERNET, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
+import { CODE_LEN, CODE_LEN_INTERNET, VILLAGE_REGION, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
 import { pingLevel, PING_BARS } from '@/party/pingLevel';
 import { baseOf, buildSummary } from '@/party/summary';
@@ -619,7 +619,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
       // Cốt truyện: màn = nhiệm vụ chính thấp nhất trong các bé SẼ vào ván (mỗi máy tự nhận thưởng nhiệm vụ khi xong).
       const sq = hostRef.current.story ? partyStoryQuest(app.content, members.map((m) => s.room.story[m.seat]).filter((n): n is number => n !== undefined)) : null;
       return {
-        level: sq ? app.storyLevelId(sq, hostRef.current.diff) : app.newMazeId(r, undefined, c),
+        level: r === VILLAGE_REGION ? 'village' : sq ? app.storyLevelId(sq, hostRef.current.diff) : app.newMazeId(r, undefined, c), // 🏡 làng chung (tổ 6, AC-092-11-5): màn 'village'
         lv: Math.max(1, Math.min(999, c.level)),
         seed: Array.from({ length: 12 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''),
         seats: members.map((m) => baseOf(m.sum!)),
@@ -642,6 +642,14 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     launched.current = true;
     handedOff.current = true;
     void app.playParty(ctx, char.id);
+  });
+  // Tổ 6 (cờ `party6`, AC-092-11-6): bé chờ ⏳ về làng riêng trên máy mình, vẫn giữ phòng (tới lượt thì App đưa vào ván).
+  const parked = useRef(false);
+  useEffect(() => {
+    if (parked.current || !app.party6 || !char || s.room.phase !== 'lobby' || !s.room.waiting || s.room.max <= 3) return;
+    parked.current = true;
+    handedOff.current = true;
+    void app.waitInVillage(s, char.id);
   });
   // Lỗi hiện biểu tượng ~2,5 giây rồi tự tắt.
   const err = s.room.error;
@@ -706,6 +714,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     if (!s.go()) setToast('bad');
   };
   const regionOpts = regions.length > 1 ? regions : [];
+  const p6 = app.party6 && room.max > 3; // tổ 6: đội trưởng chọn 🏡 làng chung
   const lead = regions.find((r) => r.id === leadRegion) ?? app.content.regions.find((r) => r.id === leadRegion);
   const thumb = (id: string) => ({ backgroundImage: `url(${import.meta.env.BASE_URL}ui/regions/${id}.webp)` });
   const saved = room.phase === 'browsing' ? s.saved() : null;
@@ -989,13 +998,19 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
                   <span class={`lb-fthumb`} style={{ borderColor: app.content.regionById.get(storyQ.region)?.gateColor, ...thumb(storyQ.region) }} /> 📜 {storyStage.no}/{storyStage.total}
                 </span>
               )}
-              {!storyQ && regionOpts.length > 0 && (
+              {!storyQ && (regionOpts.length > 0 || p6) && (
                 <span class="lb-regions" role="radiogroup" aria-label="Chọn bản đồ cho cả đội" data-testid="lobby-regions">
                   {regionOpts.map((r) => (
                     <button data-nav key={r.id} role="radio" aria-checked={region === r.id} class={`lb-btn icon lb-rthumb${region === r.id ? ' on' : ''}`} data-testid={`lobby-region-${r.id}`} style={{ borderColor: r.gateColor, ...thumb(r.id) }} disabled={!!room.count} onClick={() => setRegion(r.id)} aria-label={r.name} title={r.name}>
                       {region === r.id && <i class="lb-tick">{room.count ? '🔒' : '✓'}</i>}
                     </button>
                   ))}
+                  {p6 && (
+                    <button data-nav role="radio" aria-checked={region === VILLAGE_REGION} class={`lb-btn icon lb-rthumb lb-rvillage${region === VILLAGE_REGION ? ' on' : ''}`} data-testid="lobby-region-village" disabled={!!room.count} onClick={() => setRegion(VILLAGE_REGION)} aria-label="Làng" title="Làng">
+                      🏡
+                      {region === VILLAGE_REGION && <i class="lb-tick">{room.count ? '🔒' : '✓'}</i>}
+                    </button>
+                  )}
                 </span>
               )}
               <button data-nav class="lb-btn big primary lb-go" data-testid="lobby-start" data-alone={s.canStart ? '0' : '1'} data-autofocus aria-disabled={!s.canStart} aria-label={s.canStart ? 'Bắt đầu cho cả đội' : 'Bắt đầu: cần thêm bạn'} onClick={startParty}>
@@ -1005,7 +1020,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
             </>
           ) : (
             <button data-nav class="lb-btn lb-follow" data-testid="lobby-follow" data-region={leadRegion ?? ''} data-mode={storyQ ? 's' : 'f'} data-stage={storyStage ? `${storyStage.no}/${storyStage.total}` : ''} aria-label={`Theo đội trưởng: ${storyQ ? `Cốt truyện ${storyStage?.no}/${storyStage?.total}` : (lead?.name ?? 'chưa chọn bản đồ')}`} onClick={() => nudge('Đội trưởng chọn bản đồ')}>
-              <Icon atlas="icons_ui" frame="crown" size={20} /> {storyQ ? '📜' : '🌀'} {storyStage && <b data-testid="lobby-follow-stage">{storyStage.no}/{storyStage.total}</b>} {bossStage && <BossDiffChips value={shownDiff} disabled />} ➜ <span class={`lb-fthumb${lead ? '' : ' empty'}`} style={{ borderColor: lead?.gateColor, ...(lead ? thumb(lead.id) : {}) }}>{lead ? '' : '🗺'}</span> <Icon atlas="icons_ui" frame="lock" size={20} />
+              <Icon atlas="icons_ui" frame="crown" size={20} /> {storyQ ? '📜' : '🌀'} {storyStage && <b data-testid="lobby-follow-stage">{storyStage.no}/{storyStage.total}</b>} {bossStage && <BossDiffChips value={shownDiff} disabled />} ➜ <span class={`lb-fthumb${lead ? '' : ' empty'}`} style={{ borderColor: lead?.gateColor, ...(lead ? thumb(lead.id) : {}) }}>{lead ? '' : leadRegion === VILLAGE_REGION ? '🏡' : '🗺'}</span> <Icon atlas="icons_ui" frame="lock" size={20} />
             </button>
           )}
         </div>

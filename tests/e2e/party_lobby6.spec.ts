@@ -1,4 +1,5 @@
 // K-251229-358 (0.9.2b · US-092-11/13, FE Brian): sảnh tổ 6 bé + mời, cờ app `party6` (`?party6`, mặc định TẮT).
+// K-251229-368: + V1 (AC-092-11-5 làng chung 6 bé, 🏡), bé chờ ⏳ về LÀNG RIÊNG (AC-092-11-6, L1/L2), C1 (B-369: sảnh Internet 3 bé + nút đổi đồ không tràn ngang).
 // Relay cục bộ trong tiến trình (KHÔNG relay Fly): VITE_RELAY_URL=ws://127.0.0.1:5498/lan RELAY_PORT=5498 PW_PORT=5499 npx playwright test --project=chromium --workers=1 tests/e2e/party_lobby6
 // Ảnh: test-results-partylobby6/ (copy sang tmp/br358shots). Kiểm: nút ≥ 44 px, không cuộn dọc ở 667×375, 932×430, 812×375 (sa 21).
 const RELAY_URL = process.env['VITE_RELAY_URL'] ?? '';
@@ -18,6 +19,7 @@ const SIZES = [
 ] as const;
 type P = { ctx: BrowserContext; page: Page };
 const startRelay = () => startRelayServer({ port: RELAY_PORT, host: '127.0.0.1', allowedOrigins: ['*'], lockMs: 60_000 });
+const levelOf = (page: Page) => page.evaluate(() => window.__mca!.maze()?.world.level.id as string | undefined);
 const heroCount = (page: Page) => page.evaluate(() => window.__mca!.maze()?.world.heroes.length ?? 0);
 
 for (const { w, h, sa } of SIZES) {
@@ -40,11 +42,12 @@ for (const { w, h, sa } of SIZES) {
       }).toPass({ timeout: 60_000 });
       return { ctx, page };
     }
-    const joinCode = async (p: Page, code: string) => {
+    /** `waitRoom` = false cho bé vào phòng đang chơi (⏳): sảnh đóng ngay để về làng riêng nên không chờ `lobby-code`. */
+    const joinCode = async (p: Page, code: string, waitRoom = true) => {
       await p.getByTestId('lobby-enter-code').tap();
       for (const d of code) await p.getByTestId(`key-${d}`).tap();
       await p.getByTestId('key-ok').tap();
-      await expect(p.getByTestId('lobby-code')).toBeVisible();
+      if (waitRoom) await expect(p.getByTestId('lobby-code')).toBeVisible();
     };
     const createRoom = async (A: P): Promise<string> => {
       await A.page.getByTestId('lobby-create').tap();
@@ -115,10 +118,17 @@ for (const { w, h, sa } of SIZES) {
       await A.page.getByTestId('lobby-start').tap();
       for (const p of [A, rest[0]!, rest[1]!]) await p.page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 60_000 });
       await expect.poll(() => heroCount(A.page), { timeout: 40_000 }).toBe(3);
+      // AC-092-11-6: bé chờ ⏳ không vào ván mà về LÀNG RIÊNG trên máy mình (World cục bộ 1 bé), còn thấy icon ⏳, vẫn giữ phòng
       for (const p of [rest[2]!, rest[3]!, rest[4]!]) {
-        await expect(p.page.getByTestId('lobby-waiting')).toBeVisible({ timeout: 30_000 });
-        expect(await p.page.evaluate(() => !!window.__mca?.maze())).toBe(false);
-        await audit(p.page, 'bé chờ ⏳ (sau 🚀)');
+        await expect(p.page.getByTestId('wait-village')).toBeVisible({ timeout: 40_000 });
+        await expect.poll(() => levelOf(p.page), { timeout: 20_000 }).toBe('village');
+        expect(await heroCount(p.page), 'làng riêng: chỉ mình bé').toBe(1);
+        expect(await p.page.evaluate(() => window.__mca!.app.party)).toBeNull();
+        expect(await p.page.evaluate(() => (window.__mca!.app as unknown as { waitSession: { room: { phase: string; waiting: boolean } } | null }).waitSession?.room.phase)).toBe('lobby');
+        const b = (await p.page.getByTestId('wait-village').boundingBox())!;
+        expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(43.5);
+        expect(b.x + b.width).toBeLessThanOrEqual(w + 0.5);
+        expect(b.y + b.height).toBeLessThanOrEqual(h + 0.5);
       }
       await rest[2]!.page.screenshot({ path: `${SHOTS}/wait3-${w}x${h}${sa ? '-sa21' : ''}.png` });
       expect(await heroCount(A.page)).toBe(3);
@@ -137,10 +147,9 @@ for (const { w, h, sa } of SIZES) {
       await A.page.getByTestId('lobby-start').tap();
       for (const p of [A, B]) await p.page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 60_000 });
       for (const p of [A, B]) await p.page.waitForFunction(() => !!window.__mca!.party() && window.__mca!.party()!.net !== 'closed', null, { timeout: 30_000 });
-      for (const p of [C, D, E, F]) await joinCode(p.page, code); // phòng đã khoá → ⏳
-      for (const p of [C, D, E, F]) await expect(p.page.getByTestId('lobby-waiting')).toBeVisible({ timeout: 20_000 });
+      for (const p of [C, D, E, F]) await joinCode(p.page, code, false); // phòng đã khoá → ⏳ → về làng riêng
+      for (const p of [C, D, E, F]) await expect(p.page.getByTestId('wait-village')).toBeVisible({ timeout: 40_000 }); // về làng riêng, vẫn ⏳
       await expect(inv(A.page)).toHaveCount(4, { timeout: 30_000 });
-      await audit(C.page, 'bé chờ ⏳');
       await C.page.screenshot({ path: `${SHOTS}/waiting-${w}x${h}${sa ? '-sa21' : ''}.png` });
       const b0 = (await inv(A.page).first().boundingBox())!;
       expect(Math.min(b0.width, b0.height)).toBeGreaterThanOrEqual(44);
@@ -160,8 +169,93 @@ for (const { w, h, sa } of SIZES) {
       await C.page.getByTestId('req-accept').tap({ timeout: 10_000 });
       for (const p of [A, B, C]) await expect.poll(() => heroCount(p.page), { timeout: 40_000 }).toBe(3);
       await expect(inv(A.page)).toHaveCount(0, { timeout: 10_000 });
-      for (const p of [D, E, F]) await expect(p.page.getByTestId('lobby-waiting')).toBeVisible();
+      for (const p of [D, E, F]) {
+        await expect(p.page.getByTestId('wait-village')).toBeVisible();
+        expect(await levelOf(p.page)).toBe('village');
+      }
       await closeAll(ps, relay);
+    });
+
+    test('V1: tổ 6 chọn 🏡 làng (chỉ icon) → cả 6 bé vào làng chung, thấy nhau, chạm bạn mở thẻ, không chat', async ({ browser }) => {
+      test.setTimeout(480_000);
+      const relay = await startRelay();
+      const ps: P[] = [];
+      for (const n of ['Bo', 'Sua', 'Kem', 'Mit', 'Dau', 'Cam']) ps.push(await lobbyOf(browser, n, true));
+      const [A, ...rest] = ps as [P, P, P, P, P, P];
+      const code = await createRoom(A);
+      for (const p of rest) await joinCode(p.page, code);
+      for (const p of ps) await expect(p.page.locator('[data-testid^="member-"][data-away]')).toHaveCount(6, { timeout: 20_000 });
+      const v = A.page.getByTestId('lobby-region-village');
+      await expect(v).toBeVisible();
+      expect((await v.textContent())!.replace(/[\s✓🔒]/g, '')).toBe('🏡'); // chỉ icon
+      const vb = (await v.boundingBox())!;
+      expect(Math.min(vb.width, vb.height)).toBeGreaterThanOrEqual(43.5);
+      await v.tap();
+      await expect(v).toHaveAttribute('aria-checked', 'true');
+      for (const p of rest) await expect(p.page.getByTestId('lobby-follow')).toHaveAttribute('data-region', 'village', { timeout: 15_000 });
+      await audit(A.page, 'host đã chọn 🏡');
+      await A.page.screenshot({ path: `${SHOTS}/village-pick-${w}x${h}${sa ? '-sa21' : ''}.png` });
+      await expect(A.page.getByTestId('lobby-start')).toHaveAttribute('data-alone', '0', { timeout: 10_000 });
+      await A.page.getByTestId('lobby-start').tap();
+      for (const p of ps) await p.page.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 60_000 });
+      for (const p of ps) {
+        await expect.poll(() => levelOf(p.page), { timeout: 40_000 }).toBe('village');
+        await expect.poll(() => heroCount(p.page), { timeout: 40_000 }).toBe(6);
+        await expect(p.page.getByTestId('wait-village')).toHaveCount(0);
+      }
+      // 6 bé thấy nhau: đủ 6 hình trong làng, không ai chồng đúng một chỗ
+      await A.page.waitForTimeout(1500);
+      const spots = await A.page.evaluate(() => window.__mca!.party()!.heroes.map((h) => `${h.x},${h.y}`));
+      expect(new Set(spots).size).toBe(6);
+      expect(await A.page.evaluate(() => window.__mca!.party()!.level)).toBe('village');
+      // không chat chữ
+      expect(await A.page.locator('textarea, input[type="text"], [data-testid*="chat"]').count()).toBe(0);
+      await A.page.screenshot({ path: `${SHOTS}/village6-${w}x${h}${sa ? '-sa21' : ''}.png` });
+      // chạm một bạn → thẻ bạn (tổ 6: nhiều bạn đứng gần thì hiện danh sách icon, chọn một bạn)
+      // bạn gần giữa khung nhất (ở cỡ có vùng an toàn, bạn xa mép có thể nằm ngoài tầm chạm)
+      const tapMate = async () => {
+        const pt = await A.page.evaluate(() => {
+          const m = window.__mca!.maze() as any;
+          const cam = m.cameras.main;
+          const r = (m.game.canvas as HTMLCanvasElement).getBoundingClientRect();
+          const pts = [1, 2, 3, 4, 5].map((s) => {
+            const b = m.heroViews[s].sprite.getBounds();
+            return { x: r.left + ((b.centerX - cam.worldView.x) * cam.zoom * r.width) / cam.width, y: r.top + ((b.centerY - cam.worldView.y) * cam.zoom * r.height) / cam.height };
+          });
+          const cx = innerWidth / 2, cy = innerHeight / 2;
+          return pts.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))[0]!;
+        });
+        await A.page.touchscreen.tap(pt.x, pt.y);
+      };
+      await expect(async () => {
+        if (!(await A.page.getByTestId('pcard').count())) {
+          if (await A.page.getByTestId('friend-list').count()) await A.page.locator('[data-testid^="friend-pick-"]').first().tap();
+          else await tapMate();
+        }
+        await expect(A.page.getByTestId('pcard')).toBeVisible({ timeout: 1500 });
+      }).toPass({ timeout: 30_000 });
+      await A.page.screenshot({ path: `${SHOTS}/village6-card-${w}x${h}${sa ? '-sa21' : ''}.png` });
+      await closeAll(ps, relay);
+    });
+
+    test('C1: sảnh Internet 3 bé (cờ tắt và bật), nút đổi đồ — không tràn ngang, nút ≥ 44 px', async ({ browser }) => {
+      test.setTimeout(420_000);
+      for (const p6 of [false, true]) {
+        const relay = await startRelay();
+        const ps: P[] = [];
+        for (const n of ['Bo', 'Sua', 'Kem']) ps.push(await lobbyOf(browser, n, p6));
+        const [A, B, C] = ps as [P, P, P];
+        const code = await createRoom(A);
+        await joinCode(B.page, code);
+        await joinCode(C.page, code);
+        for (const p of ps) {
+          await expect(p.page.locator('[data-testid^="member-"][data-away]')).toHaveCount(3, { timeout: 15_000 });
+          await expect(p.page.locator('[data-testid^="trade-open-"]').first()).toBeVisible({ timeout: 15_000 });
+          await audit(p.page, `3 bé ${p6 ? 'cờ bật' : 'cờ tắt'}`);
+        }
+        await B.page.screenshot({ path: `${SHOTS}/trade3-${p6 ? 'on' : 'off'}-${w}x${h}${sa ? '-sa21' : ''}.png` });
+        await closeAll(ps, relay);
+      }
     });
 
     test('L3: cờ tắt (mặc định): sảnh 3 ô y như 0.9.1, không có ➕, không lớp p6', async ({ browser }) => {
@@ -181,8 +275,9 @@ for (const { w, h, sa } of SIZES) {
         expect(await slotCount(p.page)).toBe(3);
         await expect(p.page.locator('.lb-members.p6')).toHaveCount(0);
         expect(await p.page.evaluate(() => (window.__mca!.app as unknown as { party6: boolean }).party6)).toBe(false);
-        
-        await audit(p.page, 'cờ tắt 3/3', false); // tràn ngang Internet 667 (nút đổi đồ) là có sẵn ở 0.9.2/0.9.1, ngoài phạm vi
+        await audit(p.page, 'cờ tắt 3/3'); // B-369: trước đây tràn ngang ~49 px ở 667 (nút đổi đồ)
+        expect(await p.page.getByTestId('lobby-region-village').count()).toBe(0); // cờ tắt: không có 🏡
+        expect(await p.page.getByTestId('wait-village').count()).toBe(0);
       }
       await A.page.screenshot({ path: `${SHOTS}/off-${w}x${h}${sa ? '-sa21' : ''}.png` });
       await closeAll(ps, relay);

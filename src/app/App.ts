@@ -111,6 +111,8 @@ export interface AppState {
   journeyRegion: string | null;
   /** Mở thẳng sảnh Chơi cùng khi vào màn Hành trình (đặt bởi openPartyFromMaze, Journeys đọc rồi xoá). */
   partyAutoOpen: boolean;
+  /** Tổ 6 (K-251229-368): bé chờ ⏳ đang ở làng riêng trên máy mình, vẫn giữ phòng (`waitInVillage`). */
+  partyWait: boolean;
   settings: Settings;
   /** Màn hình trước khi mở Cài đặt (để quay lại). */
   settingsReturn: Screen;
@@ -269,6 +271,7 @@ export class App {
       questDifficulty: 'medium',
       journeyRegion: null,
       partyAutoOpen: false,
+      partyWait: false,
       settings: loadSettings(),
       settingsReturn: 'title',
       inVillage: false,
@@ -675,6 +678,53 @@ export class App {
       this.store.set({ partyAutoOpen: true }); // mở Hành trình → sảnh tự mở lại
       this.lobbyKeepTimer = setTimeout(() => this.dropLobbySession(), LOBBY_KEEP_MS);
     }
+  }
+
+  /** Phiên phòng của bé đang chờ ⏳ ở làng riêng (cờ `party6`, AC-092-11-6); `partyWait` = true khi có. */
+  get waitSession(): LanSession | null {
+    return this.waitSess;
+  }
+  private waitSess: LanSession | null = null;
+  private waitOff: (() => void) | null = null;
+
+  /**
+   * Tổ 6 (K-251229-368, AC-092-11-6): bé chờ ⏳ không vào ván mà về LÀNG RIÊNG trên máy mình (World cục bộ như chơi một mình), vẫn giữ phiên phòng.
+   * Tới lượt (host gửi `start` / `seat` có bé) thì vào ván như cũ; phòng đóng hoặc bé rời làng thì bỏ phiên.
+   */
+  async waitInVillage(s: LanSession, charId: string) {
+    this.endWait(false);
+    this.waitSess = s;
+    this.store.set({ partyWait: true });
+    await this.play(charId, 'village');
+    const check = () => {
+      if (this.waitSess !== s) return;
+      const r = s.room;
+      if (r.phase === 'started' && r.startInfo) {
+        void import('@/party/context').then(({ createPartyContext }) => {
+          if (this.waitSess !== s) return;
+          const ctx = createPartyContext(s);
+          if (!ctx) return;
+          this.endWait(false);
+          void this.playParty(ctx, charId);
+        });
+      } else if (r.phase !== 'lobby') this.endWait(true);
+    };
+    const offRoom = s.subscribe(check);
+    const offStore = this.store.subscribe((st) => {
+      if (st.screen === 'title' || st.levelId !== 'village') this.endWait(true); // tạm dừng / balo / trạm giữa làng vẫn giữ phòng
+    });
+    this.waitOff = () => (offRoom(), offStore());
+  }
+
+  /** Thôi chờ: bỏ lắng nghe; `leave` = rời phòng luôn (bé ra khỏi làng / phòng đóng). */
+  private endWait(leave: boolean) {
+    const s = this.waitSess;
+    this.waitOff?.();
+    this.waitOff = null;
+    this.waitSess = null;
+    if (!s) return;
+    this.store.set({ partyWait: false });
+    if (leave) s.leave();
   }
 
   /** Sảnh nhận phiên đang giữ (một lần; sai loại đường nối thì bỏ). */

@@ -171,7 +171,7 @@ export class PartyContext {
     this.info = { ...this.info, isHost: false };
     const c = new ClientLink(this.session, this.info, this.clock);
     this.link = this.wire(c);
-    if (w) c.attach(w, new World(w.level, w.content, { seed: this.info.start.seed, party: this.info.start.seats.map(seatFromBase), classKit: w.classKit }));
+    if (w) c.attach(w, new World(w.level, w.content, { seed: this.info.start.seed, party: this.info.start.seats.map(seatFromBase), classKit: w.classKit, ...(this.session.party6 ? { party6: true } : {}) }));
     for (const f of [...this.roleFns]) f('client', true);
   }
 

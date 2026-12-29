@@ -101,6 +101,20 @@ export function PartyInvite({ app }: { app: App }) {
   );
 }
 
+/** Tổ 6 (AC-092-11-6): bé chờ ⏳ đang ở làng riêng trên máy mình — chỉ icon ⏳ (không số, không chữ) + nhận lời mời ✔ / ✖ như ở sảnh. */
+export function WaitVillage({ app }: { app: App }) {
+  const wait = useStore(app.store, (s) => s.partyWait);
+  const screen = useStore(app.store, (s) => s.screen);
+  const s = app.waitSession;
+  if (!wait || !s || screen !== 'playing') return null;
+  return (
+    <>
+      <span class="wait-chip" data-testid="wait-village" role="img" aria-label="Chờ tới lượt">⏳</span>
+      <InviteCard s={s} />
+    </>
+  );
+}
+
 /** Phía bạn được mời (ở sảnh): khung lớn "👑➕" với ✔ / ✖; 30 s hết thì tự đóng. */
 export function InviteCard({ s }: { s: LanSession }) {
   const [inbox] = useState(() => new InviteInbox(s, () => s.room.host));

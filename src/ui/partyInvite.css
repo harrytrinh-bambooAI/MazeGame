@@ -25,3 +25,5 @@
 .pinv-bar { position: absolute; left: 6px; right: 6px; bottom: 3px; height: 3px; border-radius: 2px; background: #b8ff3c; transform-origin: left; animation: req-drain linear forwards }
 @keyframes req-drain { from { transform: scaleX(1) } to { transform: scaleX(0) } }
 @media (prefers-reduced-motion: reduce) { .req-time b, .pinv-bar { animation: none } }
+/* Bé chờ ⏳ ở làng riêng (tổ 6): chỉ icon, giữa-dưới, trong vùng an toàn; không nhận chạm. */
+.wait-chip { position: fixed; z-index: 55; left: 50%; bottom: max(8px, var(--sa-b, 0px)); transform: translateX(-50%); width: 44px; height: 44px; border-radius: 50%; background: #10243a; border: 2px solid #ffd84a; display: grid; place-items: center; font-size: 24px; line-height: 1; pointer-events: none }
