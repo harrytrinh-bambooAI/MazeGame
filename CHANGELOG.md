@@ -3,11 +3,18 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bộ test case đợt 0.9.2 bản 1.03: sửa 12 ca theo 5 yêu cầu sửa của vòng 1 và bản yêu cầu 1.04 (ca xoay vòng 3 bé nhận tập không thứ tự, ca băng thông chỉ kiểm byte, ca kiểm cờ chạy đủ mọi spec, tên tệp kiểm thử thật, ca `lan_lobby` chạy khi máy tải dưới 8); số ca vẫn 132, không đổi kết quả đã chạy
+- Kết quả chạy lượt 1 bộ test case 0.9.2 phần Tiara (44 ca): 31 đạt, 11 đạt có ghi chú, 2 lỗi; mở 3 lỗi mới (số sát thương nổi chồng nhau, câu mô tả Lối bị cắt chữ, sảnh 6 bé nút chồng nhau); game không đổi, chỉ thêm tài liệu, ảnh và bài kiểm tự động
+- Kiểm thử 0.9.2 vòng 1, phần của June (45 ca + 5 ca cổng phát hành): 31 đạt, 11 đạt có ghi chú, 2 chưa đạt (mốc lên ⭐ của Lối Phép Kích Phép lệch ~10 lần so mục tiêu; 1 commit thiếu dòng CHANGELOG), 1 chờ cắt bản; thêm báo cáo, 4 lỗi và các bài kiểm tự động mới cho đổi đồ trong tổ 6 bé, game không đổi (June, K-251229-371)
+- Bộ test case đợt 0.9.2 bản 1.02: thêm ca kiểm luật xoay vòng chọn 3 bé khi tổ 6 bé, sửa ngưỡng Khiên Dày Lên (≥ 1,0 lần/phút), thêm 7 ca chéo (chọn Lối 2, hiệu ứng Lửa, bench, thời gian lên ⭐1, số sát thương nổi, chạy đủ e2e theo cờ); còn 132 ca, chưa chạy, game không đổi (Anna, K-251229-365).
+- Bộ test case đợt 0.9.2 bản 1.01: bỏ 34 ca của phần dời sang 0.9.3 (nhiệm vụ đội Hội Đom Đóm, huy hiệu vai, Thử Đội co-op), sửa 5 ca theo quyết định mới, chốt cách chạy ca 6 bé; còn 124 ca, chưa chạy, game không đổi (Anna, K-251229-348).
+- Bộ test case cho đợt 0.9.2 (chuỗi phép nối nhau, 3 Lối thứ hai, đổi Lối, gợi ý Lối, nhiệm vụ đội Hội Đom Đóm, huy hiệu vai, tổ 6 bé ở làng, 4 việc còn nợ từ 0.9.1; tách đợt 0.9.2a Lối và 0.9.2b Đội): 160 ca, mới viết, chưa chạy, game không đổi (Anna, K-251229-343).
+- Chốt 10 quyết định còn thiếu cho đợt 0.9.2 và điền số vào bản yêu cầu (gợi ý Lối bằng 3 biểu tượng, huy hiệu vai, thưởng nhiệm vụ đội, giây hạ bước khi rớt mạng, chia nhóm tổ 6 bé, số đích 4 khoản nợ): chỉ tài liệu, game không đổi (Mia, K-251229-342).
+- Viết yêu cầu đợt 0.9.2 (19 mục: chuỗi phép nối nhau, 3 Lối thứ hai, đổi Lối, gợi ý Lối, nhiệm vụ đội Hội Đom Đóm, huy hiệu vai, tổ 6 bé ở làng, 4 việc còn nợ từ 0.9.1): chỉ thêm tài liệu, game không đổi (Celine, K-251229-338).
+- Chốt phạm vi đợt 0.9.2 (chỉ tài liệu, game không đổi): tách 0.9.2a (Lối thứ hai cho 3 nghề, đổi Lối, gợi ý Lối) và 0.9.2b (tổ 6 bé ở làng, nhiệm vụ Hội Đom Đóm, huy hiệu vai), đặt mục tiêu đo cho 4 khoản nợ của 0.9.1, và sửa lại quyết định cũ: tính năng Lối đã bật từ 0.9.1, chỉ chiêu cuối tầng 4 còn khoá (Mia, B-K-251229-337)
 
 ## [0.9.2] · 2026-12-30
 - Bố mẹ lưu ý: sau khi cập nhật, đóng hẳn app (vuốt tắt) rồi mở lại để nhận bản mới; từ bản này mỗi ID chỉ đăng nhập được trên một máy cùng lúc, máy cũ sẽ được báo và tự lấy bản lưu mới nhất khi đăng nhập lại
-- Cỗ máy Lối to và sáng dần theo tầng T0 → T4, nhìn là biết Lối đang mạnh tới đâu (BUG-J2, PD-524, K-251229-346)
-- Màn Gợi Ý Lối: 2 câu hỏi bằng icon 👥 💥 🛡 gợi ý Lối hợp với cách bé chơi; hòa thì giữ Lối cũ (US-092-6, PD-526, K-251229-352)
 - Sửa 2 bài kiểm tự động (không đổi game): bài hiệu ứng chiêu giờ tạo đúng nghề của chiêu và đợi bé dựng xong, bài đăng nhập ID đợi xoá nhân vật xong rồi mới đếm (Helen, K-251230-406, BUG-R3-01/04)
 - Màn tạo người chơi: hình anh hùng trong 3 thẻ nghề to rõ hơn, nút ↻ không còn che chữ "Người chơi mới" trên điện thoại nhỏ; tab Pet: hình pet to hơn (Dom K-251230-403)
 - Khung chi tiết đồ trên điện thoại ngang: bảng chỉ số luôn thấy đủ (thẻ bộ và khung so sánh nằm dưới chỉ số, cuộn riêng), nhãn dài như "Giảm hồi chiêu" không vỡ 3 dòng (Hank, K-251230-402, BUG-R3-02)

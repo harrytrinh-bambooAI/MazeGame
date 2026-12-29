@@ -1,0 +1,24 @@
+START 19:59:53 load averages: 20.27 18.76 13.93
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/h380
+
+stdout | Docs/qa/tc092-r2/r2_092_helen_x7.probe.test.ts > X-4 > Sét Nhảy (LAN) + Khiên Dày Lên (TÍCH) + Phép Kích Phép (CHUỖI), 3 bé, 60 s, seed ×5
+X4 [{"seed":"s1","equal":true,"logLen":20296,"rngCalls":10800,"rngCallsOff":10800,"rngStateSame":false,"maxDepth":4,"perTickMax":8,"perSecMax":64},{"seed":"s2","equal":true,"logLen":20296,"rngCalls":10800,"rngCallsOff":10800,"rngStateSame":false,"maxDepth":4,"perTickMax":8,"perSecMax":64},{"seed":"s3","equal":true,"logLen":20296,"rngCalls":10800,"rngCallsOff":10800,"rngStateSame":false,"maxDepth":4,"perTickMax":8,"perSecMax":64},{"seed":"s4","equal":true,"logLen":20296,"rngCalls":10800,"rngCallsOff":10800,"rngStateSame":false,"maxDepth":4,"perTickMax":8,"perSecMax":64},{"seed":"s5","equal":true,"logLen":20296,"rngCalls":10800,"rngCallsOff":10800,"rngStateSame":false,"maxDepth":4,"perTickMax":8,"perSecMax":64}]
+
+ ✓ Docs/qa/tc092-r2/r2_092_helen_x7.probe.test.ts > X-4 > Sét Nhảy (LAN) + Khiên Dày Lên (TÍCH) + Phép Kích Phép (CHUỖI), 3 bé, 60 s, seed ×5 2856ms
+stdout | Docs/qa/tc092-r2/r2_092_helen_x7.probe.test.ts > X-7 > 6 Lối: cùng seed băm bằng nhau 5/5, 0 gọi rng thêm; ms / tick (3 bé, 200 quái, 60 s)
+X7 {"lane":"khien_day_len","hashEq":"5/5","rngSame":"5/5","events":18000,"quái bất tử (như bench.test)":{"avgMs":0.004,"p95Ms":0.001},"quái chết + thế (hp 400)":{"avgMs":0.002,"p95Ms":0.001}}
+X7 {"lane":"set_nhay","hashEq":"5/5","rngSame":"5/5","events":56640,"quái bất tử (như bench.test)":{"avgMs":0.051,"p95Ms":0.232},"quái chết + thế (hp 400)":{"avgMs":0.09,"p95Ms":0.309}}
+X7 {"lane":"dau_chong","hashEq":"5/5","rngSame":"5/5","events":407088,"quái bất tử (như bench.test)":{"avgMs":0.073,"p95Ms":0.091},"quái chết + thế (hp 400)":{"avgMs":0.082,"p95Ms":0.096}}
+X7 {"lane":"giao_xuyen_nay","hashEq":"5/5","rngSame":"5/5","events":56640,"quái bất tử (như bench.test)":{"avgMs":0.047,"p95Ms":0.161},"quái chết + thế (hp 400)":{"avgMs":0.052,"p95Ms":0.188}}
+X7 {"lane":"phep_kich_phep","hashEq":"5/5","rngSame":"5/5","events":27000,"quái bất tử (như bench.test)":{"avgMs":0.002,"p95Ms":0.006},"quái chết + thế (hp 400)":{"avgMs":0.001,"p95Ms":0.005}}
+X7 {"lane":"ha_mot_no_nhieu","hashEq":"5/5","rngSame":"5/5","events":25438,"quái bất tử (như bench.test)":{"avgMs":0,"p95Ms":0.001},"quái chết + thế (hp 400)":{"avgMs":0.024,"p95Ms":0.04}}
+
+ ✓ Docs/qa/tc092-r2/r2_092_helen_x7.probe.test.ts > X-7 > 6 Lối: cùng seed băm bằng nhau 5/5, 0 gọi rng thêm; ms / tick (3 bé, 200 quái, 60 s) 69020ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  19:59:54
+   Duration  72.95s (tests 99%, import 1%)
+
+EXIT 0 END 20:01:07 load averages: 24.33 20.47 14.99

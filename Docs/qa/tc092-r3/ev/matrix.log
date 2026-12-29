@@ -1,0 +1,53 @@
+start 23:06:14 load=18.78 14.38 16.05
+
+Running 23 tests using 1 worker
+
+MATRIX iphone 812x375: canvas lấp đầy, chữ HUD nhỏ nhất 11.0px, nút J 84px
+  ✓   1 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · iphone 12/13 mini 812x375 (vùng an toàn 0,50,21,50): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (21.0s)
+MATRIX iphone 844x390: canvas lấp đầy, chữ HUD nhỏ nhất 11.2px, nút J 88px
+  ✓   2 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · iphone 12/13/14 844x390 (vùng an toàn 0,47,21,47): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (17.9s)
+MATRIX iphone 852x393: canvas lấp đầy, chữ HUD nhỏ nhất 11.2px, nút J 88px
+  ✓   3 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · iphone 14 Pro/15/16 852x393 (vùng an toàn 0,59,21,59): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (14.8s)
+MATRIX iphone 874x402: canvas lấp đầy, chữ HUD nhỏ nhất 11.2px, nút J 90px
+  ✓   4 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · iphone 16 Pro 874x402 (vùng an toàn 0,62,21,62): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (15.7s)
+MATRIX iphone 926x428: canvas lấp đầy, chữ HUD nhỏ nhất 11.2px, nút J 96px
+  ✓   5 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · iphone 12-13 Pro Max/14 Plus 926x428 (vùng an toàn 0,47,21,47): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (13.0s)
+MATRIX iphone 932x430: canvas lấp đầy, chữ HUD nhỏ nhất 11.2px, nút J 97px
+  ✓   6 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · iphone 14 Pro Max/15 Plus/16 Plus 932x430 (vùng an toàn 0,59,21,59): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (13.6s)
+MATRIX iphone 956x440: canvas lấp đầy, chữ HUD nhỏ nhất 11.2px, nút J 99px
+  ✓   7 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · iphone 16 Pro Max 956x440 (vùng an toàn 0,62,21,62): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (13.7s)
+MATRIX ipad 1024x768: canvas lấp đầy, chữ HUD nhỏ nhất 14.0px, nút J 173px
+  ✓   8 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · ipad iPad 9 1024x768 (vùng an toàn 0,0,0,0): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (13.4s)
+MATRIX ipad 1133x744: canvas lấp đầy, chữ HUD nhỏ nhất 15.4px, nút J 167px
+  ✓   9 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · ipad iPad mini 6 1133x744 (vùng an toàn 0,0,20,0): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (13.3s)
+MATRIX ipad 1180x820: canvas lấp đầy, chữ HUD nhỏ nhất 16.1px, nút J 185px
+  ✓  10 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · ipad iPad Air / iPad 10 1180x820 (vùng an toàn 0,0,20,0): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (12.3s)
+MATRIX ipad 1194x834: canvas lấp đầy, chữ HUD nhỏ nhất 16.3px, nút J 188px
+  ✓  11 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · ipad iPad Pro 11 1194x834 (vùng an toàn 0,0,20,0): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (13.0s)
+MATRIX ipad 1366x1024: canvas lấp đầy, chữ HUD nhỏ nhất 18.6px, nút J 230px
+  ✓  12 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · ipad iPad Pro 12.9 1366x1024 (vùng an toàn 0,0,20,0): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (19.1s)
+MATRIX ipad 1376x1032: canvas lấp đầy, chữ HUD nhỏ nhất 18.8px, nút J 232px
+  ✓  13 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · ipad iPad Pro 13 M4 1376x1032 (vùng an toàn 0,0,20,0): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (13.4s)
+MATRIX android 640x360: canvas lấp đầy, chữ HUD nhỏ nhất 10.9px, nút J 81px
+  ✓  14 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · android máy rẻ 640x360 (vùng an toàn 0,48,0,28): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (15.0s)
+MATRIX android 732x412: canvas lấp đầy, chữ HUD nhỏ nhất 11.2px, nút J 93px
+  ✓  15 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · android Galaxy S 732x412 (vùng an toàn 0,48,0,28): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (17.8s)
+MATRIX android 800x360: canvas lấp đầy, chữ HUD nhỏ nhất 11.0px, nút J 81px
+  ✓  16 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · android Galaxy S 2.22 800x360 (vùng an toàn 0,48,0,28): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (28.7s)
+MATRIX android 892x412: canvas lấp đầy, chữ HUD nhỏ nhất 11.2px, nút J 93px
+  ✓  17 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · android Pixel 8 Pro 892x412 (vùng an toàn 0,48,0,28): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (32.3s)
+MATRIX android 915x412: canvas lấp đầy, chữ HUD nhỏ nhất 11.2px, nút J 93px
+  ✓  18 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · android Pixel 7 915x412 (vùng an toàn 0,48,0,28): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (40.4s)
+MATRIX android 960x432: canvas lấp đầy, chữ HUD nhỏ nhất 11.2px, nút J 97px
+  ✓  19 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · android 21:9 960x432 (vùng an toàn 0,48,0,28): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (34.0s)
+MATRIX android 904x360: canvas viền trái/phải 32px, chữ HUD nhỏ nhất 11.0px, nút J 81px
+  ✓  20 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · android Z Fold màn ngoài 904x360 (vùng an toàn 0,48,0,28): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (38.0s)
+MATRIX android 1104x882: canvas viền trên/dưới 27px, chữ HUD nhỏ nhất 15.1px, nút J 186px
+  ✓  21 [chromium] › tests/e2e/mobile_shell.spec.ts:619:3 › MATRIX · android Z Fold mở 1104x882 (vùng an toàn 0,0,0,0): lấp đầy, HUD + nút ngoài vùng an toàn, bảng DOM không bị cắt (25.2s)
+  ✓  22 [chromium] › tests/e2e/mobile_shell.spec.ts:724:1 › MATRIX · xoay 180° (tai thỏ đổi bên) + Android vào/ra toàn màn hình: HUD và nút dời theo (13.8s)
+  ✓  23 [chromium] › tests/e2e/mobile_shell.spec.ts:764:1 › MATRIX · iPad: dọc → nhắc xoay; Split View cửa sổ dọc trên máy ngang → chơi được (678) hoặc nhắc mở rộng cửa sổ (507), không bảo xoay máy (12.3s)
+
+  Slow test file: [chromium] › tests/e2e/mobile_shell.spec.ts (7.5m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  23 passed (7.6m)
+end 23:13:48 load=38.30 25.75 20.34

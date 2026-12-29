@@ -1,0 +1,9 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/trade6.spec.ts:242:5 › 667x375: làng, hai bạn chồng nhau → danh sách bạn (party6) (3.7m)
+  ✓  2 [chromium] › tests/e2e/trade6.spec.ts:242:5 › 932x430: làng, hai bạn chồng nhau → danh sách bạn (party6) (2.9m)
+
+  Slow test file: [chromium] › tests/e2e/trade6.spec.ts (6.6m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  2 passed (6.7m)

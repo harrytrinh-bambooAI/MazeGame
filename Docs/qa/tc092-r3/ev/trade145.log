@@ -1,0 +1,9 @@
+start 22:40:11 load=40.81 25.73 18.66
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/r1_092_june_trade.spec.ts:82:5 › AC-092-14-5 · 🔁 trong ván chiến đấu xám ⚔, ở làng sáng (3 máy, phiên party6) › 667x375 (1.2m)
+  ✓  2 [chromium] › tests/e2e/r1_092_june_trade.spec.ts:82:5 › AC-092-14-5 · 🔁 trong ván chiến đấu xám ⚔, ở làng sáng (3 máy, phiên party6) › 932x430 (1.3m)
+
+  2 passed (2.6m)
+end 22:42:46 load=30.37 27.15 20.42

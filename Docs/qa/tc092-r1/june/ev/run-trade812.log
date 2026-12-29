@@ -1,0 +1,76 @@
+
+Running 4 tests using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/trade6.spec.ts:130:5 › 812x375-sa21 › 6 máy, 3 đôi (3→0, 4→1, 5→2) đổi song song: đồ + vàng đổi đúng một lần, không nhân đôi / mất (7.0m)
+  ✓  2 [chromium] › tests/e2e/trade6.spec.ts:164:5 › 812x375-sa21 › huỷ trong đếm 10 s (2 máy, phòng 6): mở khóa cả hai, đồ + vàng nguyên (2.5m)
+  ✘  3 [chromium] › tests/e2e/trade6.spec.ts:191:5 › 812x375-sa21 › rớt mạng giữa đếm (4 máy, 2 đôi): đôi bị rớt huỷ nguyên vẹn, đôi kia vẫn xong; không nhân đôi / mất (4.0m)
+  ✓  4 [chromium] › tests/e2e/trade6.spec.ts:222:5 › 812x375-sa21 › cờ party6 tắt: phiên không phải party6, 🔁 và cửa sổ đổi đồ chạy như 0.9.1 (2.7m)
+
+
+  1) [chromium] › tests/e2e/trade6.spec.ts:130:5 › 812x375-sa21 › 6 máy, 3 đôi (3→0, 4→1, 5→2) đổi song song: đồ + vàng đổi đúng một lần, không nhân đôi / mất 
+
+    Test timeout of 420000ms exceeded.
+
+    Error: locator.tap: Test ended.
+    Call log:
+      - waiting for locator('[data-testid^="trade-my-slot-"][aria-label="Thêm đồ"]').first()
+
+
+      111 | }
+      112 | async function putItem(p: Page, filter: number) {
+    > 113 |   await p.locator('[data-testid^="trade-my-slot-"][aria-label="Thêm đồ"]').first().tap();
+          |                                                                                    ^
+      114 |   await expect(p.getByTestId('trade-picker')).toBeVisible();
+      115 |   await p.getByTestId(`pick-filter-${filter}`).tap();
+      116 |   await p.locator('[data-testid^="pick-item-"]:not([aria-disabled="true"])').first().tap();
+        at putItem (/Users/harry/.claude/jobs/51cfd598/tmp/j371/tests/e2e/trade6.spec.ts:113:84)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/j371/tests/e2e/trade6.spec.ts:142:15
+
+    Error Context: ../j371out/trade812/e2e-trade6-812x375-sa21-6--4a84d--một-lần-không-nhân-đôi-mất-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../j371out/trade812/e2e-trade6-812x375-sa21-6--4a84d--một-lần-không-nhân-đôi-mất-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../j371out/trade812/e2e-trade6-812x375-sa21-6--4a84d--một-lần-không-nhân-đôi-mất-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests/e2e/trade6.spec.ts:191:5 › 812x375-sa21 › rớt mạng giữa đếm (4 máy, 2 đôi): đôi bị rớt huỷ nguyên vẹn, đôi kia vẫn xong; không nhân đôi / mất 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('lobby')
+    Expected: visible
+    Timeout: 30000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('lobby') with timeout 30000ms
+      - waiting for getByTestId('lobby')
+
+
+      45 |   await ev(page, `await app.cmd('dev.grant', { gold: ${gold}, items: [{ templateId: '${tpl}', level: 1, rarity: 'rare' }, { templateId: '${tpl}', level: 1, rarity: 'common' }] });`);
+      46 |   await page.goto('/?res=1&lobby');
+    > 47 |   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
+         |                                           ^
+      48 |   if (p6)
+      49 |     await page.evaluate(`(async () => {
+      50 |       const app = window.__mca.app;
+        at player (/Users/harry/.claude/jobs/51cfd598/tmp/j371/tests/e2e/trade6.spec.ts:47:43)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/j371/tests/e2e/trade6.spec.ts:194:43
+
+    Error Context: ../j371out/trade812/e2e-trade6-812x375-sa21-rớ-a9b3a-vẫn-xong-không-nhân-đôi-mất-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../j371out/trade812/e2e-trade6-812x375-sa21-rớ-a9b3a-vẫn-xong-không-nhân-đôi-mất-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../j371out/trade812/e2e-trade6-812x375-sa21-rớ-a9b3a-vẫn-xong-không-nhân-đôi-mất-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › tests/e2e/trade6.spec.ts:130:5 › 812x375-sa21 › 6 máy, 3 đôi (3→0, 4→1, 5→2) đổi song song: đồ + vàng đổi đúng một lần, không nhân đôi / mất 
+    [chromium] › tests/e2e/trade6.spec.ts:191:5 › 812x375-sa21 › rớt mạng giữa đếm (4 máy, 2 đôi): đôi bị rớt huỷ nguyên vẹn, đôi kia vẫn xong; không nhân đôi / mất 
+  2 passed (18.4m)

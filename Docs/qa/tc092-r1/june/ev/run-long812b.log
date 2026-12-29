@@ -1,0 +1,9 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/r1_092_june_trade6long.spec.ts:131:5 › 812x375-sa21 › 6 máy, 3 đôi (3→0, 4→1, 5→2) đổi song song: đồ + vàng đổi đúng một lần, không nhân đôi / mất (8.9m)
+
+  Slow test file: [chromium] › tests/e2e/r1_092_june_trade6long.spec.ts (8.9m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (9.1m)
+rc=0

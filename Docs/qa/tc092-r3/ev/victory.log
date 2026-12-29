@@ -1,0 +1,15 @@
+start 22:47:09 load=10.05 17.08 17.62
+
+Running 8 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/victory_next_story.spec.ts:38:3 › K-386 · Chơi tiếp sau màn cốt truyện › chính xong → màn chính kế cùng vùng (5.5s)
+  ✓  2 [chromium] › tests/e2e/victory_next_story.spec.ts:45:3 › K-386 · Chơi tiếp sau màn cốt truyện › chính chưa xong nhiệm vụ → vào lại đúng màn cốt truyện (không sang Mê cung tự do) (4.8s)
+  ✓  3 [chromium] › tests/e2e/victory_next_story.spec.ts:52:3 › K-386 · Chơi tiếp sau màn cốt truyện › màn phụ xong → màn chính kế (6.8s)
+  ✓  4 [chromium] › tests/e2e/victory_next_story.spec.ts:59:3 › K-386 · Chơi tiếp sau màn cốt truyện › chính xong, màn kế là boss → Hành trình (không vào Mê cung tự do) (5.7s)
+  ✓  5 [chromium] › tests/e2e/victory_next_story.spec.ts:67:5 › K-386 · Chơi tiếp sau màn cốt truyện › thắng boss vùng (story) → màn chính đầu vùng kế (8.2s)
+  ✓  6 [chromium] › tests/e2e/victory_next_story.spec.ts:67:5 › K-386 · Chơi tiếp sau màn cốt truyện › thắng boss vùng (journey) → màn chính đầu vùng kế (9.7s)
+  ✓  7 [chromium] › tests/e2e/victory_next_story.spec.ts:76:3 › K-386 · Chơi tiếp sau màn cốt truyện › hết cốt truyện → Hành trình (thẻ Xong cốt truyện), không phải Mê cung tự do (8.1s)
+  ✓  8 [chromium] › tests/e2e/victory_next_story.spec.ts:88:1 › K-386 · máy bị đá (máy B nhập cùng ID) → Chơi tiếp về màn chọn người chơi, không vào ván (20.2s)
+
+  8 passed (1.2m)
+end 22:48:20 load=16.71 17.67 17.79

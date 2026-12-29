@@ -1,0 +1,159 @@
+
+Running 62 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/in18_20.spec.ts:33:5 › 667x375 › IN-18 pet: chỉ pet đang chọn có dấu đi cùng + thông số bên phải (3.8s)
+  ✓   2 [chromium] › tests/e2e/in18_20.spec.ts:48:5 › 667x375 › IN-19 cửa hàng: 🔄 đổi hàng, giữ ghim, không đổi số ghim (3.2s)
+  ✓   3 [chromium] › tests/e2e/in18_20.spec.ts:57:5 › 667x375 › IN-20 NPC trạm: hình NPC + lời thoại nguyên văn (2.5s)
+  ✓   4 [chromium] › tests/e2e/in18_20.spec.ts:33:5 › 932x430 › IN-18 pet: chỉ pet đang chọn có dấu đi cùng + thông số bên phải (3.9s)
+  ✓   5 [chromium] › tests/e2e/in18_20.spec.ts:48:5 › 932x430 › IN-19 cửa hàng: 🔄 đổi hàng, giữ ghim, không đổi số ghim (3.4s)
+  ✓   6 [chromium] › tests/e2e/in18_20.spec.ts:57:5 › 932x430 › IN-20 NPC trạm: hình NPC + lời thoại nguyên văn (2.9s)
+  ✓   7 [chromium] › tests/e2e/in18_20.spec.ts:71:5 › IN-26 667x375 › icon chức năng NPC ở làng, bản đồ nhỏ và bản đồ lớn (5.1s)
+  ✓   8 [chromium] › tests/e2e/in18_20.spec.ts:71:5 › IN-26 932x430 › icon chức năng NPC ở làng, bản đồ nhỏ và bản đồ lớn (4.8s)
+  ✓   9 [chromium] › tests/e2e/in18_20.spec.ts:87:5 › IN-15 667x375 › rà chữ các màn chính (7.0s)
+  ✓  10 [chromium] › tests/e2e/in18_20.spec.ts:87:5 › IN-15 932x430 › rà chữ các màn chính (8.5s)
+  ✓  11 [chromium] › tests/e2e/smallfixes.spec.ts:42:5 › 667x375 › tab Pet: nhãn "Đang đi cùng" không đè tên Tí Tách (3.8s)
+  ✓  12 [chromium] › tests/e2e/smallfixes.spec.ts:60:5 › 667x375 › lượt chọn boss còn treo: đóng app trước khi chọn → vào làng được mời lại, chọn xong không mời nữa (14.6s)
+  ✓  13 [chromium] › tests/e2e/smallfixes.spec.ts:85:5 › 667x375 › rương nhiệm vụ "chọn 1": nút icon trước, ≥ 44 px, không cuộn (3.3s)
+  ✘  14 [chromium] › tests/e2e/smallfixes.spec.ts:99:5 › 667x375 › Bé học chơi: có đồ chưa mặc → bước mặc đồ trong balo, chỉ vào món rồi nút Mặc vào (10.1s)
+  ✓  15 [chromium] › tests/e2e/smallfixes.spec.ts:42:5 › 932x430 › tab Pet: nhãn "Đang đi cùng" không đè tên Tí Tách (8.6s)
+  ✓  16 [chromium] › tests/e2e/smallfixes.spec.ts:60:5 › 932x430 › lượt chọn boss còn treo: đóng app trước khi chọn → vào làng được mời lại, chọn xong không mời nữa (17.7s)
+  ✓  17 [chromium] › tests/e2e/smallfixes.spec.ts:85:5 › 932x430 › rương nhiệm vụ "chọn 1": nút icon trước, ≥ 44 px, không cuộn (6.7s)
+  ✓  18 [chromium] › tests/e2e/smallfixes.spec.ts:99:5 › 932x430 › Bé học chơi: có đồ chưa mặc → bước mặc đồ trong balo, chỉ vào món rồi nút Mặc vào (10.4s)
+  ✓  19 [chromium] › tests/e2e/ui_review_top10.spec.ts:41:5 › UI top10 · 667x375 › #8 đăng ký: thẻ nghề có hình, không đoạn hướng dẫn, nút ≥ 44, không cuộn; nút Bắt đầu vô hiệu kiểu chung (2.5s)
+  ✘  20 [chromium] › tests/e2e/ui_review_top10.spec.ts:62:5 › UI top10 · 667x375 › #3 #9 cài đặt: tab chỉ icon có tên truy cập, công tắc role=switch ≥ 44, nút đóng ✖ 48 (10.1s)
+  ✓  21 [chromium] › tests/e2e/ui_review_top10.spec.ts:97:5 › UI top10 · 667x375 › #5 coach: bong bóng ≥ 200 px, chữ không bị ép, không đè thông báo (6.4s)
+  ✓  22 [chromium] › tests/e2e/ui_review_top10.spec.ts:120:5 › UI top10 · 667x375 › BUG-041-06/07 balo: Giảm chuyển động tắt xung ô chọn; chỉ một ô đang chọn (4.4s)
+  ✓  23 [chromium] › tests/e2e/ui_review_top10.spec.ts:133:5 › UI top10 · 667x375 › #5 hàng đợi thẻ hướng dẫn: mỗi lần một thẻ, thẻ sau mở khi đóng thẻ trước (5.8s)
+  ✓  24 [chromium] › tests/e2e/ui_review_top10.spec.ts:149:5 › UI top10 · 667x375 › #6 căn cứ: tab có icon (667 chỉ icon), Xưởng khoá có hình + ➜ 🗺️, Đồng hành khoá/mở có hình pet; không cuộn (9.8s)
+  ✓  25 [chromium] › tests/e2e/ui_review_top10.spec.ts:196:5 › UI top10 · 667x375 › #7 Hành trình (IN-27): đường vùng + thẻ chính + 3 thẻ phụ, độ khó ở màn con; nút ≥ 44, không cuộn, tôn trọng --sa-* (7.4s)
+  ✓  26 [chromium] › tests/e2e/ui_review_top10.spec.ts:265:5 › UI top10 · 667x375 › #10 giảm chuyển động trade/teamCard; Thẻ Đội dùng CoopIcon, không 👥 (2ms)
+  ✓  27 [chromium] › tests/e2e/ui_review_top10.spec.ts:41:5 › UI top10 · 932x430 › #8 đăng ký: thẻ nghề có hình, không đoạn hướng dẫn, nút ≥ 44, không cuộn; nút Bắt đầu vô hiệu kiểu chung (2.0s)
+  ✘  28 [chromium] › tests/e2e/ui_review_top10.spec.ts:62:5 › UI top10 · 932x430 › #3 #9 cài đặt: tab chỉ icon có tên truy cập, công tắc role=switch ≥ 44, nút đóng ✖ 48 (8.5s)
+  ✓  29 [chromium] › tests/e2e/ui_review_top10.spec.ts:97:5 › UI top10 · 932x430 › #5 coach: bong bóng ≥ 200 px, chữ không bị ép, không đè thông báo (4.7s)
+  ✓  30 [chromium] › tests/e2e/ui_review_top10.spec.ts:120:5 › UI top10 · 932x430 › BUG-041-06/07 balo: Giảm chuyển động tắt xung ô chọn; chỉ một ô đang chọn (4.6s)
+  ✓  31 [chromium] › tests/e2e/ui_review_top10.spec.ts:133:5 › UI top10 · 932x430 › #5 hàng đợi thẻ hướng dẫn: mỗi lần một thẻ, thẻ sau mở khi đóng thẻ trước (7.6s)
+  ✓  32 [chromium] › tests/e2e/ui_review_top10.spec.ts:149:5 › UI top10 · 932x430 › #6 căn cứ: tab có icon (667 chỉ icon), Xưởng khoá có hình + ➜ 🗺️, Đồng hành khoá/mở có hình pet; không cuộn (17.7s)
+  ✓  33 [chromium] › tests/e2e/ui_review_top10.spec.ts:196:5 › UI top10 · 932x430 › #7 Hành trình (IN-27): đường vùng + thẻ chính + 3 thẻ phụ, độ khó ở màn con; nút ≥ 44, không cuộn, tôn trọng --sa-* (13.1s)
+  ✓  34 [chromium] › tests/e2e/ui_review_top10.spec.ts:265:5 › UI top10 · 932x430 › #10 giảm chuyển động trade/teamCard; Thẻ Đội dùng CoopIcon, không 👥 (3ms)
+  ✓  35 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:78:3 › UR-04..07 chi tiết đồ + búp bê · 932 (13.3s)
+  ✓  36 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:116:3 › UR-16 cửa hàng · 932 (16.7s)
+  ✓  37 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:128:3 › UR-17 tạm dừng · 932 (11.3s)
+  ✓  38 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:141:3 › UR-18 cài đặt · 932 (14.2s)
+  ✓  39 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:151:3 › UR-19 hành trình · 932 (14.9s)
+  ✓  40 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:167:3 › UR-20 thắng · 932 (17.5s)
+  ✓  41 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:181:3 › UR-21 pet · 932 (17.0s)
+  ✓  42 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:190:3 › UR-23 trạm NPC · 932 (19.0s)
+  ✓  43 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:199:3 › UR-24 cẩm nang tranh · 932 (11.7s)
+  ✓  44 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:209:3 › UR-25 sưu tập · 932 (11.8s)
+  ✓  45 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:217:3 › UR-26 nhãn NPC làng · 932 (13.3s)
+  ✓  46 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:223:3 › UR-27 đăng ký · 932 (2.5s)
+  ✓  47 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:230:3 › UR-28 góc phụ huynh · 932 (14.2s)
+  ✓  48 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:236:3 › UR-29 xưởng khoá · 932 (11.8s)
+  ✓  49 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:78:3 › UR-04..07 chi tiết đồ + búp bê · 667 (12.8s)
+  ✓  50 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:116:3 › UR-16 cửa hàng · 667 (15.5s)
+  ✓  51 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:128:3 › UR-17 tạm dừng · 667 (12.9s)
+  ✓  52 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:141:3 › UR-18 cài đặt · 667 (14.1s)
+  ✓  53 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:151:3 › UR-19 hành trình · 667 (17.7s)
+  ✓  54 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:167:3 › UR-20 thắng · 667 (13.3s)
+  ✓  55 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:181:3 › UR-21 pet · 667 (11.8s)
+  ✓  56 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:190:3 › UR-23 trạm NPC · 667 (9.1s)
+  ✓  57 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:199:3 › UR-24 cẩm nang tranh · 667 (10.9s)
+  ✓  58 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:209:3 › UR-25 sưu tập · 667 (11.4s)
+  ✓  59 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:217:3 › UR-26 nhãn NPC làng · 667 (11.9s)
+  ✓  60 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:223:3 › UR-27 đăng ký · 667 (2.6s)
+  ✓  61 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:230:3 › UR-28 góc phụ huynh · 667 (13.3s)
+  ✓  62 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:236:3 › UR-29 xưởng khoá · 667 (12.1s)
+
+
+  1) [chromium] › tests/e2e/smallfixes.spec.ts:99:5 › 667x375 › Bé học chơi: có đồ chưa mặc → bước mặc đồ trong balo, chỉ vào món rồi nút Mặc vào 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByTestId('coach')
+    Expected: "equip"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('coach') with timeout 5000ms
+      - waiting for getByTestId('coach')
+
+
+      106 |       await expect(page.getByTestId('coach')).toHaveAttribute('data-step', 'bag', { timeout: 5000 });
+      107 |       await app(page, 'app.openBag();');
+    > 108 |       await expect(page.getByTestId('coach')).toHaveAttribute('data-step', 'equip', { timeout: 5000 });
+          |                                               ^
+      109 |       await expect(page.getByTestId('coach-ring')).toBeVisible();
+      110 |       await page.screenshot({ path: `test-results-smallfixes/coach-equip-1-${w}x${h}.png` });
+      111 |       await page.locator('[data-testid=bag-list] .item-line, [data-testid=bag-list] [data-testid=bag-item]').first().click();
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h406/tests/e2e/smallfixes.spec.ts:108:47
+
+    Error Context: ../h406out/t4/e2e-smallfixes-667x375-Bé--f3816-chỉ-vào-món-rồi-nút-Mặc-vào-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../h406out/t4/e2e-smallfixes-667x375-Bé--f3816-chỉ-vào-món-rồi-nút-Mặc-vào-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../h406out/t4/e2e-smallfixes-667x375-Bé--f3816-chỉ-vào-món-rồi-nút-Mặc-vào-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests/e2e/ui_review_top10.spec.ts:62:5 › UI top10 · 667x375 › #3 #9 cài đặt: tab chỉ icon có tên truy cập, công tắc role=switch ≥ 44, nút đóng ✖ 48 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 48
+    Received:    44
+
+      87 |       expect(await page.locator('.settings-pane input[type=checkbox]').count()).toBe(0);
+      88 |       const x = (await page.getByTestId('settings-close').boundingBox())!;
+    > 89 |       expect(x.width).toBeGreaterThanOrEqual(48);
+         |                       ^
+      90 |       expect(x.height).toBeGreaterThanOrEqual(48);
+      91 |       await page.screenshot({ path: `${OUT}/after-08-cai-dat-${v.w}x${v.h}.png` });
+      92 |       await page.getByTestId('settings-close').tap();
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h406/tests/e2e/ui_review_top10.spec.ts:89:23
+
+    Error Context: ../h406out/t4/e2e-ui_review_top10-UI-top-d5449-e-switch-≥-44-nút-đóng-✖-48-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../h406out/t4/e2e-ui_review_top10-UI-top-d5449-e-switch-≥-44-nút-đóng-✖-48-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../h406out/t4/e2e-ui_review_top10-UI-top-d5449-e-switch-≥-44-nút-đóng-✖-48-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › tests/e2e/ui_review_top10.spec.ts:62:5 › UI top10 · 932x430 › #3 #9 cài đặt: tab chỉ icon có tên truy cập, công tắc role=switch ≥ 44, nút đóng ✖ 48 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 48
+    Received:    44
+
+      87 |       expect(await page.locator('.settings-pane input[type=checkbox]').count()).toBe(0);
+      88 |       const x = (await page.getByTestId('settings-close').boundingBox())!;
+    > 89 |       expect(x.width).toBeGreaterThanOrEqual(48);
+         |                       ^
+      90 |       expect(x.height).toBeGreaterThanOrEqual(48);
+      91 |       await page.screenshot({ path: `${OUT}/after-08-cai-dat-${v.w}x${v.h}.png` });
+      92 |       await page.getByTestId('settings-close').tap();
+        at /Users/harry/.claude/jobs/51cfd598/tmp/h406/tests/e2e/ui_review_top10.spec.ts:89:23
+
+    Error Context: ../h406out/t4/e2e-ui_review_top10-UI-top-eec82-e-switch-≥-44-nút-đóng-✖-48-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../h406out/t4/e2e-ui_review_top10-UI-top-eec82-e-switch-≥-44-nút-đóng-✖-48-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../h406out/t4/e2e-ui_review_top10-UI-top-eec82-e-switch-≥-44-nút-đóng-✖-48-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Slow test file: [chromium] › tests/e2e/ur_k245_iphone.spec.ts (6.0m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  3 failed
+    [chromium] › tests/e2e/smallfixes.spec.ts:99:5 › 667x375 › Bé học chơi: có đồ chưa mặc → bước mặc đồ trong balo, chỉ vào món rồi nút Mặc vào 
+    [chromium] › tests/e2e/ui_review_top10.spec.ts:62:5 › UI top10 · 667x375 › #3 #9 cài đặt: tab chỉ icon có tên truy cập, công tắc role=switch ≥ 44, nút đóng ✖ 48 
+    [chromium] › tests/e2e/ui_review_top10.spec.ts:62:5 › UI top10 · 932x430 › #3 #9 cài đặt: tab chỉ icon có tên truy cập, công tắc role=switch ≥ 44, nút đóng ✖ 48 
+  59 passed (9.8m)

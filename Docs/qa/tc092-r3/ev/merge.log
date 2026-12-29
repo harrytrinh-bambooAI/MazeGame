@@ -1,0 +1,11 @@
+start 23:01:09 load=11.62 16.68 17.76
+
+Running 1 test using 1 worker
+
+R3-5 B lên cấp 10
+R3-5 A sau nhập lại ID: cấp 10 (B = 10 )
+R3-5 A lên cấp 12
+  ✓  1 [chromium] › tests/e2e/zz_r3_merge.spec.ts:22:1 › R3-5 · A cấp 12 / B cấp 10 lệch sẵn: máy bị đá nhập lại ID luôn nhận bản máy chủ (không đè) (21.6s)
+
+  1 passed (23.0s)
+end 23:01:32 load=11.65 16.29 17.59

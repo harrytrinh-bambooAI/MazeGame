@@ -1,0 +1,7 @@
+load 19.38 15.86 15.14
+  ✓  1 [chromium] › tests/e2e/party_hud6.spec.ts:110:5 › HUD 6 @812x375 sa21 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1
+load 22.30 17.59 15.86
+  ✘  1 [chromium] › tests/e2e/party_hud6.spec.ts:110:5 › HUD 6 @812x375 sa21 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1
+load 17.20 17.58 16.10
+  ✓  1 [chromium] › tests/e2e/party_hud6.spec.ts:110:5 › HUD 6 @812x375 sa21 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1
+finished

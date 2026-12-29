@@ -1,0 +1,7 @@
+R4 · ghi tay kết quả lệnh (chạy trên worktree h406 = release/0.9.2 5f8fcfdd + a52ad808, PW_PORT=5291, --workers=1)
+[mục 5] skill_vfx_lot2 + skill_vfx_wire: 7 passed (1,5 p) · lot2 3 ca nghề (Hộ vệ / Pháp sư / Xạ thủ) + icon Sách; wire 3 ca nghề.
+        Nguyên nhân thật của BUG-R3-04: (a) chiêu Pháp sư / Xạ thủ phải tung bằng nhân vật đúng nghề (atlas fx_skills theo nghề);
+        (b) ngay sau khi vào ván, hero.skills + maxMana bị dựng lại 1 lần (K gán tay bị xoá, mana về 30) nên spec phải đợi world.time >= 1500 (đo: K=false, maxMana=30 ở t=133 ms).
+[mục 5] account_id.spec.ts: không đặt VITE_RELAY_URL → 4 passed + 3 skipped; VITE_RELAY_URL=ws://localhost:5432/lan -g "ACC-ID ·" → ca relay 4/5/6(✖ gỡ)/7 xanh (3 ca đầu đỏ như ghi nhớ: chỉ chạy KHÔNG relay).
+[mục 3] ui_high_hotfix.spec.ts ×3 lượt: 16 passed (1,8 / 1,7 / 1,7 p), gồm UR-01 @932 + @667.
+[mục 3] npx tsc --noEmit: sạch · node tools/check-boundaries.mjs: "boundaries: OK" · vitest src/sim/golden: 35 passed | 3 skipped (R2: 35 xanh), git diff --stat 4b030c4b 5f8fcfdd -- src/sim/golden = rỗng.

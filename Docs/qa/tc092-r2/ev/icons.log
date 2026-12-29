@@ -1,0 +1,13 @@
+START 20:37:47 load averages: 26.61 26.66 24.04
+
+Running 3 tests using 1 worker
+
+ICONS 667x375 {"resp404":[],"imgs":{"dau_chong":{"n":10,"vo":[]},"ha_mot_no_nhieu":{"n":10,"vo":[]},"ha_mot_no_nhieu_sau_chon_tang":{"n":10,"vo":[]},"direct":{"dau_chong_loi":64,"dau_chong_t0":64,"dau_chong_t1":64,"dau_chong_t2":64,"dau_chong_t3":64,"dau_chong_t4":64,"ha_mot_no_nhieu_loi":64,"ha_mot_no_nhieu_t0":64,"ha_mot_no_nhieu_t1":64,"ha_mot_no_nhieu_t2":64,"ha_mot_no_nhieu_t3":64,"ha_mot_no_nhieu_t4":64}}}
+  ✓  1 [chromium] › tests/e2e/r2_092_helen_icons.spec.ts:39:3 › R2 ca 13 · icon Lối Xạ thủ không vỡ 667x375 (37.9s)
+ICONS 932x430 {"resp404":[],"imgs":{"dau_chong":{"n":10,"vo":[]},"ha_mot_no_nhieu":{"n":10,"vo":[]},"ha_mot_no_nhieu_sau_chon_tang":{"n":10,"vo":[]},"direct":{"dau_chong_loi":64,"dau_chong_t0":64,"dau_chong_t1":64,"dau_chong_t2":64,"dau_chong_t3":64,"dau_chong_t4":64,"ha_mot_no_nhieu_loi":64,"ha_mot_no_nhieu_t0":64,"ha_mot_no_nhieu_t1":64,"ha_mot_no_nhieu_t2":64,"ha_mot_no_nhieu_t3":64,"ha_mot_no_nhieu_t4":64}}}
+  ✓  2 [chromium] › tests/e2e/r2_092_helen_icons.spec.ts:39:3 › R2 ca 13 · icon Lối Xạ thủ không vỡ 932x430 (33.2s)
+ICONS 812x375 {"resp404":[],"imgs":{"dau_chong":{"n":10,"vo":[]},"ha_mot_no_nhieu":{"n":10,"vo":[]},"ha_mot_no_nhieu_sau_chon_tang":{"n":10,"vo":[]},"direct":{"dau_chong_loi":64,"dau_chong_t0":64,"dau_chong_t1":64,"dau_chong_t2":64,"dau_chong_t3":64,"dau_chong_t4":64,"ha_mot_no_nhieu_loi":64,"ha_mot_no_nhieu_t0":64,"ha_mot_no_nhieu_t1":64,"ha_mot_no_nhieu_t2":64,"ha_mot_no_nhieu_t3":64,"ha_mot_no_nhieu_t4":64}}}
+  ✓  3 [chromium] › tests/e2e/r2_092_helen_icons.spec.ts:39:3 › R2 ca 13 · icon Lối Xạ thủ không vỡ 812x375 (34.3s)
+
+  3 passed (1.8m)
+EXIT 0 END 20:39:39 load averages: 33.03 29.52 25.52

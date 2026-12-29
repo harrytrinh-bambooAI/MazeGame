@@ -1,0 +1,19 @@
+
+Running 1 test using 1 worker
+
+J14-6 A máy 0: ["trade-open-1:xám🔒","trade-open-2:xám🔒","trade-open-3:xám🔒","trade-open-4:xám🔒","trade-open-5:xám🔒"]
+J14-6 A máy 1: ["trade-open-0:xám🔒","trade-open-2:xám🔒","trade-open-3:xám🔒","trade-open-4:xám🔒","trade-open-5:xám🔒"]
+J14-6 A máy 2: ["trade-open-0:xám🔒","trade-open-1:xám🔒","trade-open-3:xám🔒","trade-open-4:xám🔒","trade-open-5:xám🔒"]
+J14-6 A máy 3: ["trade-open-0:xám🔒","trade-open-1:xám🔒","trade-open-2:xám🔒","trade-open-4:xám🔒","trade-open-5:xám🔒"]
+J14-6 A máy 4: ["trade-open-0:xám🔒","trade-open-1:xám🔒","trade-open-2:xám🔒","trade-open-3:xám🔒","trade-open-5:xám🔒"]
+J14-6 A máy 5: ["trade-open-0:xám🔒","trade-open-1:xám🔒","trade-open-2:xám🔒","trade-open-3:xám🔒","trade-open-4:xám🔒"]
+J14-6 B máy 1: ["trade-open-0:xám🔒","trade-open-2:xám🔒","trade-open-3:xám🔒","trade-open-4:xám🔒","trade-open-5:xám🔒"]
+J14-6 B máy 2: ["trade-open-0:xám🔒","trade-open-1:xám🔒","trade-open-3:xám🔒","trade-open-4:xám🔒","trade-open-5:xám🔒"]
+J14-6 B máy 3: ["trade-open-0:xám🔒","trade-open-1:xám🔒","trade-open-2:xám🔒","trade-open-4:xám🔒","trade-open-5:xám🔒"]
+J14-6 B máy 4: ["trade-open-0:xám🔒","trade-open-1:xám🔒","trade-open-2:xám🔒","trade-open-3:xám🔒","trade-open-5:xám🔒"]
+J14-6 B máy 5: ["trade-open-0:xám🔒","trade-open-1:xám🔒","trade-open-2:xám🔒","trade-open-3:xám🔒","trade-open-4:xám🔒"]
+  ✓  1 [chromium] › tests/e2e/r1_092_june_trade.spec.ts:136:3 › AC-092-14-6 · công tắc phụ huynh tradeOn tắt → 🔁 xám 🔒 với cả 6 bé (6 máy, sảnh party6) › 667x375 (6.3m)
+
+  Slow test file: [chromium] › tests/e2e/r1_092_june_trade.spec.ts (6.3m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (6.6m)
