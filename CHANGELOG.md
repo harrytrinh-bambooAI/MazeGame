@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bộ test case đợt 0.9.2 bản 1.02: thêm ca kiểm luật xoay vòng chọn 3 bé khi tổ 6 bé, sửa ngưỡng Khiên Dày Lên (≥ 1,0 lần/phút), thêm 7 ca chéo (chọn Lối 2, hiệu ứng Lửa, bench, thời gian lên ⭐1, số sát thương nổi, chạy đủ e2e theo cờ); còn 132 ca, chưa chạy, game không đổi (Anna, K-251229-365).
 - Bộ test case đợt 0.9.2 bản 1.01: bỏ 34 ca của phần dời sang 0.9.3 (nhiệm vụ đội Hội Đom Đóm, huy hiệu vai, Thử Đội co-op), sửa 5 ca theo quyết định mới, chốt cách chạy ca 6 bé; còn 124 ca, chưa chạy, game không đổi (Anna, K-251229-348).
 - Bộ test case cho đợt 0.9.2 (chuỗi phép nối nhau, 3 Lối thứ hai, đổi Lối, gợi ý Lối, nhiệm vụ đội Hội Đom Đóm, huy hiệu vai, tổ 6 bé ở làng, 4 việc còn nợ từ 0.9.1; tách đợt 0.9.2a Lối và 0.9.2b Đội): 160 ca, mới viết, chưa chạy, game không đổi (Anna, K-251229-343).
 - Chốt 10 quyết định còn thiếu cho đợt 0.9.2 và điền số vào bản yêu cầu (gợi ý Lối bằng 3 biểu tượng, huy hiệu vai, thưởng nhiệm vụ đội, giây hạ bước khi rớt mạng, chia nhóm tổ 6 bé, số đích 4 khoản nợ): chỉ tài liệu, game không đổi (Mia, K-251229-342).
