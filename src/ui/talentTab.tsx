@@ -5,6 +5,8 @@ import { useEffect, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import { talentBuyCheck, talentT4Live } from '@/domain/character/talents';
 import type { CharacterRecord } from '@/domain/records';
+import { hintSetOf } from './laneHintModel';
+import { LaneHint } from './laneHint';
 import { talentModel, type LaneChip, type LoiView, type TierView } from './talentModel';
 import './talentTab.css';
 
@@ -115,6 +117,7 @@ function TalentBody({ app, c, v, inMaze, onSwapped }: { app: App; c: CharacterRe
   const [picked, setPicked] = useState<number | null>(null);
   const [toast, setToast] = useState<{ n: number; text: string; icon: string } | null>(null);
   const [confirm, setConfirm] = useState<'reset' | 'swap' | null>(null);
+  const [hint, setHint] = useState(false);
   const village = inVillageNow(app, inMaze);
   const t4Live = talentT4Live(app.content);
   const sel = picked ?? (v.tiers.find((t) => t.state !== 'owned')?.idx ?? 4);
@@ -147,6 +150,9 @@ function TalentBody({ app, c, v, inMaze, onSwapped }: { app: App; c: CharacterRe
           <b>{v.name}</b>
           <small>{v.desc}</small>
         </div>
+        {village && hintSetOf(app.content, c.classId) && (
+          <button type="button" class="tp-btn lh-open" data-nav data-testid="lane-hint-open" aria-label="Gợi ý Lối" onClick={() => setHint(true)}>💡</button>
+        )}
       </div>
       <div class="tp-tree" data-testid="talent-tree">
         <div class="tp-wire">
@@ -197,6 +203,7 @@ function TalentBody({ app, c, v, inMaze, onSwapped }: { app: App; c: CharacterRe
           {toast.text}
         </div>
       )}
+      {hint && <LaneHint app={app} c={c} onClose={() => setHint(false)} onPicked={onSwapped} />}
       {confirm && (
         <ResetDialog
           v={v}
