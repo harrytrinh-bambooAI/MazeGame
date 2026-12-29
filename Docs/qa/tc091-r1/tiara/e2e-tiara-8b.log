@@ -1,0 +1,21 @@
+
+Running 4 tests using 1 worker
+
+TRƯỚC ["mastery:guardian:khien_day_len:2","tal:guardian:khien_day_len.t1","tal:guardian:khien_day_len.t2","tal:guardian:khien_day_len.t3"] 500 undefined
+SAU TẨY ["mastery:guardian:khien_day_len:2"] 500 undefined
+LỆNH TRỰC TIẾP gen:forest:tiara-a null
+LỆNH TRỰC TIẾP gen:crystal_mine:tiara-b|0 null
+LỆNH TRỰC TIẾP boss:forest_a null
+  ✓  1 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:29:5 › 667x375 › TC-091-8-2/8-3 · tẩy: Làng có nút + tẩy miễn phí giữ T0/⭐/vàng; ván Rừng và ván Mỏ không nút, lệnh trực tiếp bị từ chối (22.2s)
+VÀO ĐƯỢC VÁN LÀNG true
+  ✓  2 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:81:5 › 667x375 › TC-091-8-3c · ván Làng (village): có nút Tẩy (chốt Jarvis B311: Căn cứ hoặc ván Làng) (15.6s)
+TRƯỚC ["mastery:guardian:khien_day_len:2","tal:guardian:khien_day_len.t1","tal:guardian:khien_day_len.t2","tal:guardian:khien_day_len.t3"] 500 undefined
+SAU TẨY ["mastery:guardian:khien_day_len:2"] 500 undefined
+LỆNH TRỰC TIẾP gen:forest:tiara-a null
+LỆNH TRỰC TIẾP gen:crystal_mine:tiara-b|0 null
+LỆNH TRỰC TIẾP boss:forest_a null
+  ✓  3 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:29:5 › 932x430 › TC-091-8-2/8-3 · tẩy: Làng có nút + tẩy miễn phí giữ T0/⭐/vàng; ván Rừng và ván Mỏ không nút, lệnh trực tiếp bị từ chối (22.8s)
+VÀO ĐƯỢC VÁN LÀNG true
+  ✓  4 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:81:5 › 932x430 › TC-091-8-3c · ván Làng (village): có nút Tẩy (chốt Jarvis B311: Căn cứ hoặc ván Làng) (15.3s)
+
+  4 passed (1.3m)

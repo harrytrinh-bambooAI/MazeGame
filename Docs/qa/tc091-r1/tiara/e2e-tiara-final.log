@@ -1,0 +1,86 @@
+
+Running 18 tests using 1 worker
+
+TRƯỚC ["mastery:guardian:khien_day_len:2","tal:guardian:khien_day_len.t1","tal:guardian:khien_day_len.t2","tal:guardian:khien_day_len.t3"] 500 undefined
+SAU TẨY ["mastery:guardian:khien_day_len:2"] 500 undefined
+LỆNH TRỰC TIẾP gen:forest:tiara-a null
+LỆNH TRỰC TIẾP gen:crystal_mine:tiara-b|0 null
+LỆNH TRỰC TIẾP boss:forest_a null
+  ✓   1 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:29:5 › 667x375 › TC-091-8-2/8-3 · tẩy: Làng có nút + tẩy miễn phí giữ T0/⭐/vàng; ván Rừng và ván Mỏ không nút, lệnh trực tiếp bị từ chối (30.0s)
+  ✓   2 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:71:5 › 667x375 › TC-091-8-3b · ván vùng Mỏ: không nút Tẩy (17.9s)
+VÀO ĐƯỢC VÁN LÀNG true
+  ✓   3 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:81:5 › 667x375 › TC-091-8-3c · ván Làng (village): có nút Tẩy (chốt Jarvis B311: Căn cứ hoặc ván Làng) (16.3s)
+CỜ TẮT giữ cờ: ["mastery:guardian:khien_day_len:2","tal:guardian:khien_day_len.t1"]
+  ✓   4 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:90:5 › 667x375 › TC-091-8-8 · cờ tắt: không UI Lối, không cỗ máy; lưu giữ cờ; bật lại hiệu lực trở lại (17.3s)
+TRƯỚC ["mastery:guardian:khien_day_len:2","tal:guardian:khien_day_len.t1","tal:guardian:khien_day_len.t2","tal:guardian:khien_day_len.t3"] 500 undefined
+SAU TẨY ["mastery:guardian:khien_day_len:2"] 500 undefined
+LỆNH TRỰC TIẾP gen:forest:tiara-a null
+LỆNH TRỰC TIẾP gen:crystal_mine:tiara-b|0 null
+LỆNH TRỰC TIẾP boss:forest_a null
+  ✓   5 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:29:5 › 932x430 › TC-091-8-2/8-3 · tẩy: Làng có nút + tẩy miễn phí giữ T0/⭐/vàng; ván Rừng và ván Mỏ không nút, lệnh trực tiếp bị từ chối (32.1s)
+  ✓   6 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:71:5 › 932x430 › TC-091-8-3b · ván vùng Mỏ: không nút Tẩy (19.0s)
+VÀO ĐƯỢC VÁN LÀNG true
+  ✓   7 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:81:5 › 932x430 › TC-091-8-3c · ván Làng (village): có nút Tẩy (chốt Jarvis B311: Căn cứ hoặc ván Làng) (19.1s)
+CỜ TẮT giữ cờ: ["mastery:guardian:khien_day_len:2","tal:guardian:khien_day_len.t1"]
+  ✓   8 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:90:5 › 932x430 › TC-091-8-8 · cờ tắt: không UI Lối, không cỗ máy; lưu giữ cờ; bật lại hiệu lực trở lại (18.6s)
+Ô TRƯỚC [null,null,null]
+DANH SÁCH CHỌN (UI) 10 chiêu; có chiêu lớn tal_ = 0
+LỆNH ô 1: ["tal_khien_day_len_t4","kit_guardian_tho_40","kit_guardian_kim_30"] {"slots":["tal_khien_day_len_t4","kit_guardian_tho_40","kit_guardian_kim_30"]}
+LỆNH ô 2: ["kit_guardian_tho_40","tal_khien_day_len_t4","kit_guardian_kim_30"] {"slots":["kit_guardian_tho_40","tal_khien_day_len_t4","kit_guardian_kim_30"]}
+LỆNH ô 3: ["kit_guardian_tho_40","kit_guardian_kim_30","tal_khien_day_len_t4"] {"slots":["kit_guardian_tho_40","kit_guardian_kim_30","tal_khien_day_len_t4"]}
+SAU TẨY ô = ["kit_guardian_tho_40","kit_guardian_kim_30",null]
+KỸ NĂNG TRONG VÁN {"K":"kit_guardian_tho_40","L":"kit_guardian_kim_30","SPACE":"kit_guardian_kim_40"}
+  ✘   9 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:127:3 › US-091-11 · 667x375 › TC-091-11-1/11-5 · chiêu lớn có trong kho chọn, chọn thay chiêu kho ở K/L/Space; tẩy → ô không rỗng (30.2s)
+NÚT guardian ["tj-hint:111x111","touch-j:84x84","touch-k:56x56","touch-l:56x56","touch-space:56x56","touch-e:61x61","touch-potion:52x52","touch-pause:56x56","touch-bag:56x56","touch-hint:56x56"]
+SKILLS guardian {"K":{"id":"tal_khien_day_len_t4","manaCost":34,"cooldownMs":30000},"L":{"id":"kit_guardian_tho_40","manaCost":28,"cooldownMs":14000},"SPACE":{"id":"kit_guardian_kim_30","manaCost":20,"cooldownMs":8000}}
+HERO guardian trước {"mana":89,"hp":936,"keys":["hasShield","starShieldUntil","starShieldArcDeg","starShieldFx","starCounterHealPct","gearShieldPct","gearShieldCdMs","gearShield","gearShieldUntil","gearShieldReadyAt","attackBufferedAt","lastSkillHealAt"]}
+SAU K guardian {"mana":56.999999999999886,"maxMana":89,"skillState":{"K":{"id":"tal_khien_day_len_t4","cd":null},"L":{"id":"kit_guardian_tho_40","cd":null},"SPACE":{"id":"kit_guardian_kim_30","cd":null}},"shield":{"hasShield":true,"starShieldUntil":5583.333333333333,"starShieldArcDeg":360,"starShieldFx":"kit_guardian_kim_50","gearShieldPct":0,"gearShieldCdMs":0,"gearShield":0,"gearShieldUntil":0,"gearShieldReadyAt":0,"attackBufferedAt":null}}
+  ✓  10 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:165:5 › US-091-11 · 667x375 › TC-091-11-2/11-3/11-4 · guardian: 3 nút chiêu + 1 nút đánh (không nút thứ 4), chiêu lớn tung được một mình, hồi/mana (18.3s)
+NÚT mage ["tj-hint:111x111","touch-j:84x84","touch-k:56x56","touch-l:56x56","touch-space:56x56","touch-e:61x61","touch-potion:52x52","touch-pause:56x56","touch-bag:56x56","touch-hint:56x56"]
+SKILLS mage {"K":{"id":"tal_set_nhay_t4","manaCost":48,"cooldownMs":30000},"L":{"id":"kit_mage_bang_40","manaCost":34,"cooldownMs":14000},"SPACE":{"id":"kit_mage_set_40","manaCost":36,"cooldownMs":14000}}
+HERO mage trước {"mana":416,"hp":452,"keys":["hasShield","starShieldUntil","starShieldArcDeg","starShieldFx","starCounterHealPct","gearShieldPct","gearShieldCdMs","gearShield","gearShieldUntil","gearShieldReadyAt","attackBufferedAt","lastSkillHealAt"]}
+SAU K mage {"mana":370.95000000000067,"maxMana":416,"skillState":{"K":{"id":"tal_set_nhay_t4","cd":null},"L":{"id":"kit_mage_bang_40","cd":null},"SPACE":{"id":"kit_mage_set_40","cd":null}},"shield":{"hasShield":true,"starShieldUntil":0,"starShieldArcDeg":170,"starShieldFx":"","gearShieldPct":0,"gearShieldCdMs":0,"gearShield":0,"gearShieldUntil":0,"gearShieldReadyAt":0,"attackBufferedAt":null}}
+  ✓  11 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:165:5 › US-091-11 · 667x375 › TC-091-11-2/11-3/11-4 · mage: 3 nút chiêu + 1 nút đánh (không nút thứ 4), chiêu lớn tung được một mình, hồi/mana (19.5s)
+NÚT ranger ["tj-hint:111x111","touch-j:84x84","touch-k:56x56","touch-l:56x56","touch-space:56x56","touch-e:61x61","touch-potion:52x52","touch-pause:56x56","touch-bag:56x56","touch-hint:56x56"]
+SKILLS ranger {"K":{"id":"tal_dau_chong_t4","manaCost":46,"cooldownMs":30000},"L":{"id":"kit_ranger_gio_40","manaCost":34,"cooldownMs":14000},"SPACE":{"id":"kit_ranger_thucvat_30","manaCost":18,"cooldownMs":7000}}
+HERO ranger trước {"mana":197,"hp":529,"keys":["hasShield","starShieldUntil","starShieldArcDeg","starShieldFx","starCounterHealPct","gearShieldPct","gearShieldCdMs","gearShield","gearShieldUntil","gearShieldReadyAt","attackBufferedAt","lastSkillHealAt"]}
+SAU K ranger {"mana":153.41666666666612,"maxMana":197,"skillState":{"K":{"id":"tal_dau_chong_t4","cd":null},"L":{"id":"kit_ranger_gio_40","cd":null},"SPACE":{"id":"kit_ranger_thucvat_30","cd":null}},"shield":{"hasShield":false,"starShieldUntil":0,"starShieldArcDeg":170,"starShieldFx":"","gearShieldPct":0,"gearShieldCdMs":0,"gearShield":0,"gearShieldUntil":0,"gearShieldReadyAt":0,"attackBufferedAt":null}}
+  ✓  12 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:165:5 › US-091-11 · 667x375 › TC-091-11-2/11-3/11-4 · ranger: 3 nút chiêu + 1 nút đánh (không nút thứ 4), chiêu lớn tung được một mình, hồi/mana (18.7s)
+NÚT 667x375 bật tj-hint,touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-pause,touch-bag,touch-hint | tắt tj-hint,touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-pause,touch-bag,touch-hint
+RECT 667x375 bật [["touch-j",569,279,84,84],["touch-k",500,293,56,56],["touch-l",524,234,56,56],["touch-space",583,210,56,56]] tắt [["touch-j",569,279,84,84],["touch-k",500,293,56,56],["touch-l",524,234,56,56],["touch-space",583,210,56,56]]
+  ✓  13 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:191:5 › 11-2 / 12-9 · 667x375 › TC-091-11-2 · HUD: số nút và id giống cờ tắt (không nút thứ 4), không giao nhau (21.6s)
+NÚT 932x430 bật tj-hint,touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-pause,touch-bag,touch-hint | tắt tj-hint,touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-pause,touch-bag,touch-hint
+RECT 932x430 bật [["touch-j",821,321,97,97],["touch-k",743,337,65,65],["touch-l",771,271,65,65],["touch-space",837,243,65,65]] tắt [["touch-j",821,321,97,97],["touch-k",743,337,65,65],["touch-l",771,271,65,65],["touch-space",837,243,65,65]]
+  ✓  14 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:191:5 › 11-2 / 12-9 · 932x430 › TC-091-11-2 · HUD: số nút và id giống cờ tắt (không nút thứ 4), không giao nhau (23.3s)
+  ✓  15 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:216:5 › TC-091-12-9 / 11-8 · ảnh 3 thứ cạnh nhau 667x375 › ảnh guardian: (1) tab Lối + icon/mô tả, (2) icon+mô tả chiêu lớn T4, (3) hiệu ứng cỗ máy + chiêu lớn trong ván (28.8s)
+  ✓  16 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:216:5 › TC-091-12-9 / 11-8 · ảnh 3 thứ cạnh nhau 667x375 › ảnh mage: (1) tab Lối + icon/mô tả, (2) icon+mô tả chiêu lớn T4, (3) hiệu ứng cỗ máy + chiêu lớn trong ván (24.6s)
+  ✓  17 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:216:5 › TC-091-12-9 / 11-8 · ảnh 3 thứ cạnh nhau 667x375 › ảnh ranger: (1) tab Lối + icon/mô tả, (2) icon+mô tả chiêu lớn T4, (3) hiệu ứng cỗ máy + chiêu lớn trong ván (25.6s)
+CỜ ["tal:guardian:khien_day_len.t0=true","mastery:guardian:khien_day_len:1=true"]
+REQUEST MỚI []
+  ✓  18 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:241:3 › TC-091-8-10 · mạng › chọn Lối / mua / tẩy / ⭐ không gửi request mới ra ngoài (ngoài đồng bộ hiện có) (16.7s)
+
+
+  1) [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:127:3 › US-091-11 · 667x375 › TC-091-11-1/11-5 · chiêu lớn có trong kho chọn, chọn thay chiêu kho ở K/L/Space; tẩy → ô không rỗng 
+
+    Error: TC-091-11-1: chiêu lớn phải có trong danh sách chọn ô (UI Kho chiêu)
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      144 |       expect(s[n - 1]).toBe(T4.guardian);
+      145 |     }
+    > 146 |     expect.soft(inUi, 'TC-091-11-1: chiêu lớn phải có trong danh sách chọn ô (UI Kho chiêu)').toBeGreaterThan(0);
+          |                                                                                               ^
+      147 |     // 11-5 tẩy khi chiêu lớn đang ở ô (qua UI ở Làng)
+      148 |     await page.getByTestId('book-sub-talent').click();
+      149 |     await page.getByTestId('talent-reset').click();
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t325/Docs/qa/tc091-r1/tiara/tiara.spec.ts:146:95
+
+    Error Context: test-results/tiara-US-091-11-·-667x375--0dce0--L-Space-tẩy-→-ô-không-rỗng-chromium/error-context.md
+
+  1 failed
+    [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:127:3 › US-091-11 · 667x375 › TC-091-11-1/11-5 · chiêu lớn có trong kho chọn, chọn thay chiêu kho ở K/L/Space; tẩy → ô không rỗng 
+  17 passed (6.7m)
+EXIT 1

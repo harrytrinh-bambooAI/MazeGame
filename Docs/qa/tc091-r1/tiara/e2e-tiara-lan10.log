@@ -1,0 +1,11 @@
+
+Running 1 test using 1 worker
+
+PARTY trước {"role":"host","seat":0,"net":"ok","level":"gen:forest:8c92d174|q=energy_gem.medium","time":917,"heroes":[{"seat":0,"hp":736,"maxHp":736,"state":"idle","removed":false,"x":1504,"y":544,"reviveMs":0,"k level gen:forest:8c92d174|q=energy_gem.medium
+SAU startStory trong phòng: "660 ms\n✖\nTHỬ ĐỘI · HỘ VỆ\nThử Đội · Hộ vệ\n🔊\n\nGiữ cổng một mình\n\n1/1\nLên đường\nDEBUG ▸"
+A level sau gen:mist_swamp:cfd3634c|s=TL-guardian-30 party A null
+B level gen:forest:8c92d174|q=energy_gem.medium party B {"role":"host","seat":1,"net":"ok","level":"gen:forest:8c92d174|q=energy_gem.medium","time":3967,"heroes":[{"seat":0,"hp":736,"maxHp":736,"state":"idle","remove
+A quests [{"tpl":"st_defeat","goal":"Giữ cổng một mình","target":6}]
+  ✓  1 [chromium] › Docs/qa/tc091-r1/tiara/lan10.spec.ts:77:1 › TC-091-10-6 · Thử Đội trong phòng chung 2 người: nhận một mình, đồng đội đứng yên, không treo (50.9s)
+
+  1 passed (54.8s)

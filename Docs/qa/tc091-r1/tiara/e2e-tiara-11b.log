@@ -1,0 +1,35 @@
+
+Running 1 test using 1 worker
+
+Ô TRƯỚC [null,null,null]
+DANH SÁCH CHỌN (UI) 10 chiêu; có chiêu lớn tal_ = 0
+LỆNH ô 1: ["tal_khien_day_len_t4","kit_guardian_tho_40","kit_guardian_kim_30"] {"slots":["tal_khien_day_len_t4","kit_guardian_tho_40","kit_guardian_kim_30"]}
+LỆNH ô 2: ["kit_guardian_tho_40","tal_khien_day_len_t4","kit_guardian_kim_30"] {"slots":["kit_guardian_tho_40","tal_khien_day_len_t4","kit_guardian_kim_30"]}
+LỆNH ô 3: ["kit_guardian_tho_40","kit_guardian_kim_30","tal_khien_day_len_t4"] {"slots":["kit_guardian_tho_40","kit_guardian_kim_30","tal_khien_day_len_t4"]}
+SAU TẨY ô = ["kit_guardian_tho_40","kit_guardian_kim_30",null]
+KỸ NĂNG TRONG VÁN {"K":"kit_guardian_tho_40","L":"kit_guardian_kim_30","SPACE":"kit_guardian_kim_40"}
+  ✘  1 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:127:3 › US-091-11 · 667x375 › TC-091-11-1/11-5 · chiêu lớn có trong kho chọn, chọn thay chiêu kho ở K/L/Space; tẩy → ô không rỗng (23.7s)
+
+
+  1) [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:127:3 › US-091-11 · 667x375 › TC-091-11-1/11-5 · chiêu lớn có trong kho chọn, chọn thay chiêu kho ở K/L/Space; tẩy → ô không rỗng 
+
+    Error: TC-091-11-1: chiêu lớn phải có trong danh sách chọn ô (UI Kho chiêu)
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      144 |       expect(s[n - 1]).toBe(T4.guardian);
+      145 |     }
+    > 146 |     expect.soft(inUi, 'TC-091-11-1: chiêu lớn phải có trong danh sách chọn ô (UI Kho chiêu)').toBeGreaterThan(0);
+          |                                                                                               ^
+      147 |     // 11-5 tẩy khi chiêu lớn đang ở ô (qua UI ở Làng)
+      148 |     await page.getByTestId('book-sub-talent').click();
+      149 |     await page.getByTestId('talent-reset').click();
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t325/Docs/qa/tc091-r1/tiara/tiara.spec.ts:146:95
+
+    Error Context: test-results/tiara-US-091-11-·-667x375--0dce0--L-Space-tẩy-→-ô-không-rỗng-chromium/error-context.md
+
+  1 failed
+    [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:127:3 › US-091-11 · 667x375 › TC-091-11-1/11-5 · chiêu lớn có trong kho chọn, chọn thay chiêu kho ở K/L/Space; tẩy → ô không rỗng 

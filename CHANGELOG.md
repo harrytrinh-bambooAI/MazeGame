@@ -17,6 +17,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Cân lại sức mạnh 3 Lối theo đường cong đã định (đầu yếu, cấp 35–40 bùng nổ): Sét Nhảy bớt mạnh ở cấp thấp, Dấu Chồng nay nổ được với quái thường, Khiên Dày Lên nổ đều hơn ở tầng 3; bảng đo còn 3/21 ô lệch (Khiên, có lý do) [B-K-251229-329]
 - Thêm công cụ đo cỗ máy Lối `node tools/bench-engine.mjs` (chỉ đo, không đổi số): chỉ số mỗi Lối theo cấp so với bé không Lối, ghi bảng ra Docs/qa/tc091-r1 [B-K-251229-328]
 - Kiểm thử 0.9.1 lượt 1 (Helen): 45 ca Lõi động cơ, Thử Luyện dữ liệu, cây Trấn Phái: 44 đạt, 1 chờ công cụ đo; chưa có lỗi game [B-K-251229-324]
+- Lượt kiểm thử R1 cho Trấn Phái 0.9.1 (Tiara): chạy 44 ca cho điểm / mua / tẩy ở Làng, ⭐ Thuần Thục, Thử Luyện, chiêu lớn, tab Trấn Phái; ghi 2 lỗi cần sửa (chiêu lớn chưa chọn được ở Kho chiêu, ⭐ đếm theo từng đòn nổ) [B-K-251229-325]
 - Kiểm tra tự động Trấn Phái không còn phụ thuộc cờ bật trong dữ liệu: ca "cờ tắt" dùng bản nội dung riêng live:false, ca "cờ bật" dùng bản live:true [B-K-251229-323]
 - Bật Trấn Phái và Lối Chơi Bùng Nổ cho bản 0.9.1 (trước đó tắt sẵn để kiểm).
 - Sửa kiểu trong kiểm tra tự động hạt cỗ máy (không đổi hành vi) [B-K-251229-322]

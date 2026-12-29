@@ -1,0 +1,97 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/t325
+
+ ✓ src/app/accountServer.test.ts > accountApiBase > wss→https, bỏ /lan; vắng/sai → null 1ms
+ ✓ src/app/accountServer.test.ts > resolveAccountBase (ACC-06) > VITE_ACCOUNT_BASE thắng mọi thứ (bỏ dấu / cuối) 0ms
+ ✓ src/app/accountServer.test.ts > resolveAccountBase (ACC-06) > https + host công khai → cùng domain 0ms
+ ✓ src/app/accountServer.test.ts > resolveAccountBase (ACC-06) > dev (localhost, IPv6, .local, http) → suy từ relay như cũ; IP LAN → Vercel (ACC-08) 1ms
+ ✓ src/app/accountServer.test.ts > HttpAccountApi (giả fetch) > gọi đúng đường dẫn/phương thức/thân; lỗi thành ApiError theo mã 77ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > save cũ: gửi kèm save + updatedAt để nhận ID máy chủ, giữ ID; không gọi lại khi đã có 1ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > C-1 mất mạng: KHÔNG tạo ID giả (null); có mạng lại thì tự đăng ký; sync lúc chưa có ID không gọi máy chủ 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > C-1 máy chủ báo 404 cho ID này thì không thử lặp trong phiên 1ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > PUT 404 (token bị thu hồi): GET lấy token mới rồi PUT lại đúng một lần 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > 429 thì nghỉ, không gọi máy chủ dồn; 503 full lúc đăng ký = như mất mạng (không ID giả) 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > token thiết bị: lưu từ POST/GET, gửi kèm PUT, không in ra 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > C-2 lệch giờ: máy chậm 1 giờ chơi thêm vẫn thắng (không bị kéo bản cũ về), PUT dùng giờ máy chủ 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > C-2 chỉ máy chủ đổi → kéo về 0ms
+ ✓ src/domain/character/talentKit.test.ts > chiêu lớn Trấn Phái vào 3 ô > AC-091-11-1 · có trong kho cùng chiêu kho; chọn thì thay chiêu ở ô, đổi chỗ như chiêu thường 4ms
+ ✓ src/domain/character/talentKit.test.ts > chiêu lớn Trấn Phái vào 3 ô > chưa mua T4 thì chiêu lớn chưa vào kho; chọn bị từ chối 0ms
+ ✓ src/domain/character/talentKit.test.ts > chiêu lớn Trấn Phái vào 3 ô > AC-091-11-3 · behavior có sẵn, hồi 25–45 s, mana cao hơn chiêu kho của nghề 1ms
+ ✓ src/domain/character/talentKit.test.ts > chiêu lớn Trấn Phái vào 3 ô > AC-091-11-6 · không nằm trong 35 chiêu kho, không biến thể / bậc; mua rồi tẩy thì kho y như cũ 1ms
+ ✓ src/domain/character/talentKit.test.ts > chiêu lớn Trấn Phái vào 3 ô > AC-091-11-7 · cờ tắt: danh sách y như 0.9.0 dù save có cờ tal 1ms
+ ✓ src/domain/character/talentKit.test.ts > chiêu lớn Trấn Phái vào 3 ô > FC-091-11-8 · chiêu lớn: fx / icon / mô tả cùng hệ với Lối (bảng elementStyles) 0ms
+ ✓ src/game/view/engineGauge.test.ts > engineGauge (US-091-13) > cờ TALENT_LIVE tắt → không có đồng hồ 1ms
+ ✓ src/game/view/engineGauge.test.ts > engineGauge (US-091-13) > TÍCH: số lớp trên quái vừa đánh; LAN: số nhảy; ⭐ từ cờ; cỗ máy tắt → ẩn 1ms
+ ✓ src/ui/talentModel.test.ts > talentModel (US-091-12) > cờ tắt → không có tab (null) 1ms
+ ✓ src/ui/talentModel.test.ts > talentModel (US-091-12) > AC-091-12-1/8: mỗi nghề đúng 1 Lối, 5 tầng, ô điểm 8 = đặc + rỗng + xám (PD-501), câu mô tả 6–10 chữ 2ms
+ ✓ src/ui/talentModel.test.ts > talentModel (US-091-12) > AC-091-12-4 / 10-5: cấp 9 → 🔒, cấp 10 chưa làm Thử → 📜; xong Thử → mua được 0ms
+ ✓ src/ui/talentModel.test.ts > talentModel (US-091-12) > US-091-7: ⭐ đủ ngưỡng → T4 mở sớm (cấp 35) 0ms
+ ✓ src/ui/talentModel.test.ts > talentModel (US-091-12) > FC-091-12-10: mã tab / Thử Luyện không có giá tiền, may rủi, streak, xếp hạng, ô nhập chữ 1ms
+ ✓ src/content/talents.test.ts > talents.json > AC-091-7-1 · đúng 3 cây kind class, budget 8, mỗi cây 1 hướng = 1 Lối trong engines 24ms
+ ✓ src/content/talents.test.ts > talents.json > cờ live là boolean (giá trị do bản phát hành quyết, không ép ở test) 0ms
+ ✓ src/content/talents.test.ts > talents.json > AC-091-7-2 · giá T0 0, T1-T3 1, T4 3; tổng Lối 6 ≤ 8 0ms
+ ✓ src/content/talents.test.ts > talents.json > FC-091-7-10 · không nút nào có giá tiền / xác suất 0ms
+ ✓ src/content/talents.test.ts > talentQuests.json (Thử Luyện) > AC-091-10-1 · đúng 12: 3 nghề × 4 mốc, kind side, gắn gate.story đúng tầng 1ms
+ ✓ src/content/talents.test.ts > talentQuests.json (Thử Luyện) > AC-091-10-2 · chỉ dùng loại bước có sẵn; Gan = tinh anh, Trí = xoay + đánh, Đội = một người, Lòng = phòng boss nhỏ 12ms
+ ✓ src/content/talents.test.ts > talentQuests.json (Thử Luyện) > AC-091-10-8 · không có thoại tự viết (dialogues rỗng cho 12 nhiệm vụ) 0ms
+ ✓ src/content/talents.test.ts > talentQuests.json (Thử Luyện) > FC-091-10-9 · không giờ giới hạn, không thưởng / phạt 1ms
+ ✓ src/content/engines.test.ts > engines.json > B-317 · tên tham số khớp LaneParams của sim: khoá cũ (jumpMul, stackCap…) bị từ chối 4ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-1 · đúng 3 Lối, mỗi nghề cũ đúng 1, classId có trong classes, không trùng id 1ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-2 · mỗi Lối đúng 5 tầng T0..T4 có params; T0 không có skill 1ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-3 · 1 spread (Sét Nhảy), 2 stack, 0 chain 0ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-4 · element + style khớp bảng, color / fx / icon thuộc họ hình của hệ (ART-SYNC-01) 1ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-5 · name, desc 6–10 chữ đúng bảng, icon; không số / công thức 0ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-6 · earlyT4Stars = 4; perStar chỉ tăng quy mô, không khoá sát thương đơn 0ms
+ ✓ src/content/engines.test.ts > engines.json > AC-091-6-7 · dữ liệu sai báo lỗi zod rõ tên trường 181ms
+ ✓ src/content/engines.test.ts > engines.json > FC-091-6-9 · không khoá giá / xác suất / hộp quà; style chỉ là mã, không chữ cho bé 2ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > cờ TALENT_LIVE tắt → từ chối mua 2ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-091-7-4 · mỗi tầng cần tầng trước cùng Lối 2ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-091-7-6 · cấp 9 hoặc chưa xong Thử Gan: từ chối, 🔒 (level) trước 📜 (quest) 1ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-091-7-7 · T4 mở sớm cấp 35 khi ⭐ = 4 + xong Thử Lòng 0ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-091-7-8 · mua cùng một nút hai lần bị từ chối, điểm không trừ thêm 0ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-091-7-11 · đã mua T1-T4: còn 2 điểm, không còn nút nào mua được 0ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > AC-091-7-9 · nút nhỏ (dữ liệu thử): cần T1 cùng Lối, giá 1 26ms
+ ✓ src/domain/character/talents.test.ts > talentBuyCheck / talentSpend > FC-091-7-10 · mọi tổ hợp mua hợp lệ của mỗi nghề tiêu ≤ 8 1ms
+ ✓ src/domain/character/talents.test.ts > Lối đã chọn, tẩy, Thử Luyện > AC-091-8-5 · chưa có cờ T0: Lối mặc định = Lối duy nhất, không ghi cờ 0ms
+ ✓ src/domain/character/talents.test.ts > Lối đã chọn, tẩy, Thử Luyện > AC-091-8-2 (luật) · tẩy xoá cờ nút giá ≥ 1, giữ T0 và mastery 0ms
+ ✓ src/domain/character/talents.test.ts > Lối đã chọn, tẩy, Thử Luyện > AC-091-10-3 · Hộ vệ cấp 10 thấy Thử Gan, chưa thấy Thử Trí; cờ tắt không thấy nhiệm vụ nào 0ms
+ ✓ src/domain/character/talents.test.ts > Lối đã chọn, tẩy, Thử Luyện > AC-091-10-4 / 10-5 · xong Thử Gan thì mở T1 + HUD nhắc; cấp 10 chưa làm là 📜, cấp 9 là 🔒 0ms
+ ✓ src/domain/character/talents.test.ts > Lối đã chọn, tẩy, Thử Luyện > AC-091-10-7 · nhiệm vụ đã xong: tầng đã mở giữ nguyên, không mở lại 0ms
+ ✓ src/domain/character/talents.test.ts > Độ Thuần Thục ⭐ > AC-091-9-2 · mỗi Lối có ⭐ riêng 0ms
+ ✓ src/domain/character/talents.test.ts > Độ Thuần Thục ⭐ > AC-091-9-3 · đếm khổng lồ: tăng ≤ masteryCapPerRun, tổng ≤ 5 0ms
+ ✓ src/domain/character/talents.test.ts > Độ Thuần Thục ⭐ > AC-091-9-5 / 9-6 · đọc = mức lớn nhất; 2 → 3 ghi cờ mức 3, cờ thấp giữ 0ms
+ ✓ src/domain/character/talents.test.ts > Độ Thuần Thục ⭐ > AC-091-9-7 · perStar tăng quy mô đúng dữ liệu; hệ số sát thương không đổi 61ms
+ ✓ src/domain/character/talents.test.ts > Độ Thuần Thục ⭐ > FC-091-9-8 · mastery không có phép giảm sao 6ms
+ ✓ src/services/local/talents.test.ts > lệnh talent.* > AC-091-8-1 · mua T1 ghi đúng cờ, tải lại còn, nghề khác không đổi 11ms
+ ✓ src/services/local/talents.test.ts > lệnh talent.* > mua bị từ chối đúng lý do và không đổi cờ 1ms
+ ✓ src/services/local/talents.test.ts > lệnh talent.* > AC-091-8-2 / 8-3 · tẩy ở Làng miễn phí, giữ T0 + ⭐ + vàng; ngoài Làng bị từ chối 2ms
+ ✓ src/services/local/talents.test.ts > lệnh talent.* > AC-091-8-8 · cờ tắt: lệnh từ chối, cờ có sẵn giữ nguyên trong save 1ms
+ ✓ src/services/local/talents.test.ts > lệnh talent.* > AC-091-9 · talent.mastery chỉ tăng ⭐ Lối của nghề mình, có trần mỗi ván, không giảm 0ms
+ ✓ src/services/local/talents.test.ts > lệnh talent.* > AC-091-11-5 · tẩy: chiêu lớn gắn ô rời ô, ô không rỗng 1ms
+ ✓ src/services/local/talents.test.ts > lệnh talent.* > FC-091-8-10 · cờ chỉ true, không dữ liệu cá nhân, tên cờ theo khuôn 1ms
+ ✓ src/services/local/talents.test.ts > save cũ ⇄ mới (migration, round-trip) > AC-091-8-6 · save 0.9.0 (không cờ tal / mastery) mở với TALENT_LIVE bật: cây trống, 8 điểm, mọi tầng khoá tới khi xong Thử Luyện, ⭐ 0, đồ giữ nguyên 2ms
+ ✓ src/services/local/talents.test.ts > save cũ ⇄ mới (migration, round-trip) > AC-091-8-7 · save 0.9.1 có cờ tal / mastery: đi qua định dạng save (không đổi từ v0.9.0) vẫn đủ cờ 2ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > C-3 login: hết 3 giây thì sync chạy nền không nhập đè 3604ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > đăng nhập máy khác: tải save theo ID, nhập thành nhân vật, ID gắn vào; ID gõ thường vẫn nhận 1ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > ID sai báo trung tính + đếm sai; máy chủ khoá 429 thì báo ⏳ 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > push: gửi save mới hơn; máy chủ mới hơn thì không ghi đè 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > sync: máy chủ mới hơn → ghi đè bản máy này (importSave + refresh) 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > sync: cục bộ mới hơn → PUT; bằng nhau → không làm gì 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > sync: không ghi đè giữa ván (kể cả khi vào ván trong lúc chờ mạng) 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > sync: offline / 404 / bị khoá 429 không ném lỗi 0ms
+ ✓ src/app/accountServer.test.ts > SyncedAccountStore > login nhân vật đã có trên máy: kéo bản mới hơn của ID đó về trước khi vào 0ms
+ ✓ src/app/accountServer.test.ts > B-K-251227-241: bản tiến độ thấp không đè bản cao hơn > máy A cấp 11 đang mở, máy chủ cấp 20 (updatedAt cũ hơn) → kéo cấp 20, không đẩy bản 11 0ms
+ ✓ src/app/accountServer.test.ts > B-K-251227-241: bản tiến độ thấp không đè bản cao hơn > push() (không kéo) cũng không ghi đè bản máy chủ cao hơn 0ms
+ ✓ src/app/accountServer.test.ts > B-K-251227-241: bản tiến độ thấp không đè bản cao hơn > ca bình thường: máy chơi tiến lên (cấp 12 > máy chủ 11) dù máy chủ có đổi → vẫn đẩy lên 0ms
+ ✓ src/app/accountServer.test.ts > B-K-251227-241: bản tiến độ thấp không đè bản cao hơn > cấp bằng nhau: so EXP rồi cờ nhiệm vụ; bằng hết thì theo updatedAt như cũ 0ms
+ ✓ src/app/accountServer.test.ts > B-K-251227-241: bản tiến độ thấp không đè bản cao hơn > Ben Thấp-1: PUT bị 404, GET lại thấy máy khác vừa đẩy bản cao hơn → kéo về, không PUT đè 0ms
+ ✓ src/app/accountServer.test.ts > B-K-251227-241: bản tiến độ thấp không đè bản cao hơn > Ben Thấp-2: bản đã xong nhiệm vụ (xoá cờ tạm, ít cờ hơn) vẫn hơn bản đang dở nhiều cờ 0ms
+ ✓ src/app/accountServer.test.ts > B-K-251227-241: bản tiến độ thấp không đè bản cao hơn > nhiều nhân vật lệch khác chiều: mỗi nhân vật so riêng (Kem kéo về, Bơ đẩy lên) 0ms
+ ✓ src/app/accountServer.test.ts > B-K-251227-241: bản tiến độ thấp không đè bản cao hơn > cùng nhân vật hai bên đổi khác nhau: giữ bản tiến độ cao hơn, bản kia (vàng/đồ mới nhặt) bị bỏ — hành vi có chủ đích 0ms
+ ✓ src/app/accountServer.test.ts > ACC-08: trang LAN dùng tài khoản Vercel > IP nội bộ → máy chủ Vercel; localhost/dev vẫn theo relay; Vercel cùng domain 0ms
+
+ Test Files  8 passed (8)
+      Tests  88 passed (88)
+   Start at  07:01:19
+   Duration  4.31s (import 39%, tests 38%, transform 22%, worker 1%)
+

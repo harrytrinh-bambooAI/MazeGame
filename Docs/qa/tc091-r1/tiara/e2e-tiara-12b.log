@@ -1,0 +1,54 @@
+
+Running 2 tests using 1 worker
+
+NÚT 667x375 bật tj-hint,touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-pause,touch-bag,touch-hint | tắt tj-hint,touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-pause,touch-bag,touch-hint
+RECT 667x375 bật [["touch-j",569,279,84,84],["touch-k",500,293,56,56],["touch-l",524,234,56,56],["touch-space",583,210,56,56]] tắt [["touch-j",569,279,84,84],["touch-k",500,293,56,56],["touch-l",524,234,56,56],["touch-space",583,210,56,56]]
+  ✘  1 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:192:5 › 11-2 / 12-9 · 667x375 › TC-091-11-2 · HUD: số nút và id giống cờ tắt (không nút thứ 4), không giao nhau (21.7s)
+NÚT 932x430 bật tj-hint,touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-pause,touch-bag,touch-hint | tắt tj-hint,touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-pause,touch-bag,touch-hint
+RECT 932x430 bật [["touch-j",821,321,97,97],["touch-k",743,337,65,65],["touch-l",771,271,65,65],["touch-space",837,243,65,65]] tắt [["touch-j",821,321,97,97],["touch-k",743,337,65,65],["touch-l",771,271,65,65],["touch-space",837,243,65,65]]
+  ✘  2 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:192:5 › 11-2 / 12-9 · 932x430 › TC-091-11-2 · HUD: số nút và id giống cờ tắt (không nút thứ 4), không giao nhau (23.2s)
+
+
+  1) [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:192:5 › 11-2 / 12-9 · 667x375 › TC-091-11-2 · HUD: số nút và id giống cờ tắt (không nút thứ 4), không giao nhau 
+
+    Error: touch-j x touch-l
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      206 |       const rj = (l: { id: string; r: R }[]) => JSON.stringify(l.filter((x) => /touch-(j|k|l|space)$/.test(x.id)).map((x) => [x.id, Math.round(x.r.x), Math.round(x.r.y), Math.round(x.r.w), Math.round(x.r.h)]));
+      207 |       console.log(`RECT ${tag} bật`, rj(on), 'tắt', rj(off));
+    > 208 |       for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) if (!/hint/.test(on[i]!.id + on[j]!.id)) expect(ov(on[i]!.r, on[j]!.r), `${on[i]!.id} x ${on[j]!.id}`).toBe(false);
+          |                                                                                                                                                                                          ^
+      209 |       for (const b of on) if (/touch-(k|l|space|j)$/.test(b.id)) expect(Math.min(b.r.w, b.r.h)).toBeGreaterThanOrEqual(44);
+      210 |     });
+      211 |   });
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t325/Docs/qa/tc091-r1/tiara/tiara.spec.ts:208:186
+
+    Error Context: test-results/tiara-11-2-12-9-·-667x375--89235-g-nút-thứ-4-không-giao-nhau-chromium/error-context.md
+
+  2) [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:192:5 › 11-2 / 12-9 · 932x430 › TC-091-11-2 · HUD: số nút và id giống cờ tắt (không nút thứ 4), không giao nhau 
+
+    Error: touch-j x touch-l
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      206 |       const rj = (l: { id: string; r: R }[]) => JSON.stringify(l.filter((x) => /touch-(j|k|l|space)$/.test(x.id)).map((x) => [x.id, Math.round(x.r.x), Math.round(x.r.y), Math.round(x.r.w), Math.round(x.r.h)]));
+      207 |       console.log(`RECT ${tag} bật`, rj(on), 'tắt', rj(off));
+    > 208 |       for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) if (!/hint/.test(on[i]!.id + on[j]!.id)) expect(ov(on[i]!.r, on[j]!.r), `${on[i]!.id} x ${on[j]!.id}`).toBe(false);
+          |                                                                                                                                                                                          ^
+      209 |       for (const b of on) if (/touch-(k|l|space|j)$/.test(b.id)) expect(Math.min(b.r.w, b.r.h)).toBeGreaterThanOrEqual(44);
+      210 |     });
+      211 |   });
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t325/Docs/qa/tc091-r1/tiara/tiara.spec.ts:208:186
+
+    Error Context: test-results/tiara-11-2-12-9-·-932x430--e7f10-g-nút-thứ-4-không-giao-nhau-chromium/error-context.md
+
+  2 failed
+    [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:192:5 › 11-2 / 12-9 · 667x375 › TC-091-11-2 · HUD: số nút và id giống cờ tắt (không nút thứ 4), không giao nhau 
+    [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:192:5 › 11-2 / 12-9 · 932x430 › TC-091-11-2 · HUD: số nút và id giống cờ tắt (không nút thứ 4), không giao nhau 

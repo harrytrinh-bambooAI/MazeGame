@@ -1,0 +1,36 @@
+
+Running 1 test using 1 worker
+
+CỜ ["tal:guardian:khien_day_len.t0=true","mastery:guardian:khien_day_len:1=true"]
+REQUEST MỚI ["POST http://localhost:5465/__mca_log","POST http://localhost:5465/__mca_log","POST http://localhost:5465/__mca_log","POST http://localhost:5465/__mca_log"]
+  ✘  1 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:241:3 › TC-091-8-10 · mạng › chọn Lối / mua / tẩy / ⭐ không gửi request mới ra ngoài (ngoài đồng bộ hiện có) (16.7s)
+
+
+  1) [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:241:3 › TC-091-8-10 · mạng › chọn Lối / mua / tẩy / ⭐ không gửi request mới ra ngoài (ngoài đồng bộ hiện có) 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   "POST http://localhost:5465/__mca_log",
+    +   "POST http://localhost:5465/__mca_log",
+    +   "POST http://localhost:5465/__mca_log",
+    +   "POST http://localhost:5465/__mca_log",
+    + ]
+
+      250 |     console.log('REQUEST MỚI', JSON.stringify(reqs));
+      251 |     expect(vals.every((x) => x.endsWith('=true'))).toBe(true);
+    > 252 |     expect(reqs).toEqual([]);
+          |                  ^
+      253 |   });
+      254 | });
+      255 |
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t325/Docs/qa/tc091-r1/tiara/tiara.spec.ts:252:18
+
+    Error Context: test-results/tiara-TC-091-8-10-·-mạng-c-8645b-goài-ngoài-đồng-bộ-hiện-có--chromium/error-context.md
+
+  1 failed
+    [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:241:3 › TC-091-8-10 · mạng › chọn Lối / mua / tẩy / ⭐ không gửi request mới ra ngoài (ngoài đồng bộ hiện có) 
