@@ -15,6 +15,7 @@ test.afterAll(async () => {
 });
 
 interface Player {
+  lane?: Awaited<ReturnType<typeof pickOtherLane>>; // AC-092-5-5: kết quả đổi Lối
   ctx: BrowserContext;
   page: Page;
   name: string;
@@ -37,7 +38,7 @@ async function liveTalents(ctx: BrowserContext, live: boolean) {
   });
 }
 
-async function newPlayer(browser: Browser, name: string, size: { width: number; height: number }, touch: boolean, showCards = false, live?: boolean): Promise<Player> {
+async function newPlayer(browser: Browser, name: string, size: { width: number; height: number }, touch: boolean, showCards = false, live?: boolean, otherLane = false): Promise<Player> {
   const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch });
   if (live !== undefined) await liveTalents(ctx, live);
   const page = await ctx.newPage();
@@ -51,10 +52,11 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   await page.getByTestId('register-name').fill(name);
   await page.keyboard.press('Enter');
   await waitForMaze(page);
+  const lane = otherLane ? await pickOtherLane(page) : undefined; // còn ở Làng (store.charId có) → đổi Lối trước khi sang sảnh
   await page.goto(lobbyUrl());
   await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
   await page.getByTestId('net-pick-lan').click(); // DES-NET-01: màn chọn cách chơi (A) luôn hiện trước sảnh
-  return { ctx, page, name, size, touch };
+  return { ctx, page, name, size, touch, lane };
 }
 
 const tap = (p: Player, id: string) => (p.touch ? p.page.getByTestId(id).tap() : p.page.getByTestId(id).click());
@@ -336,9 +338,9 @@ test('LAN 3 người: bắt đầu, đi, đánh, ngã + đỡ dậy, Giúp, rớ
 });
 
 /** Phòng 2 bé: A tạo, B vào, A bắt đầu; trả cả hai ở trong ván. */
-async function twoInMaze(browser: Browser, liveA: boolean, liveB: boolean) {
-  const A = await newPlayer(browser, 'Bơ', { width: 667, height: 375 }, true, false, liveA);
-  const B = await newPlayer(browser, 'Sữa', { width: 932, height: 430 }, true, false, liveB);
+async function twoInMaze(browser: Browser, liveA: boolean, liveB: boolean, laneA = false, laneB = false) {
+  const A = await newPlayer(browser, 'Bơ', { width: 667, height: 375 }, true, false, liveA, laneA);
+  const B = await newPlayer(browser, 'Sữa', { width: 932, height: 430 }, true, false, liveB, laneB);
   await tap(A, 'lobby-create');
   await tap(A, 'create-ok');
   const code = (await A.page.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
@@ -380,6 +382,47 @@ test('US-091-15 · AC-4: một máy cũ (không cờ `eng`) → cỗ máy tắt 
   expect((await view(B))!.heroes.length).toBe(2);
   await setInput(A, { mx: 1 });
   await B.page.waitForFunction((x) => window.__mca!.party()!.heroes[0]!.x - x > 40, hv.heroes[0]!.x, { timeout: 20_000 }); // khách vẫn thấy host đi: ván thường chạy
+  await A.ctx.close();
+  await B.ctx.close();
+});
+
+/** US-092-5: bé đổi sang Lối thứ 2 của nghề ở Làng (lệnh `talent.pick`, levelId 'village'). Trả kind cỗ máy [Lối cũ, Lối mới] + T0 còn trong save. */
+async function pickOtherLane(page: Page) {
+  return page.evaluate(async () => {
+    const app = window.__mca!.app as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const ch = () => app.service.view(app.store.get().charId).character;
+    const branches: { laneId: string }[] = app.content.talents.trees.find((t: { classId: string }) => t.classId === ch().classId).branches;
+    const kind = (id: string) => app.content.engines.lanes.find((l: { id: string }) => l.id === id).engine as string;
+    const t0 = () => Object.keys(ch().flags).filter((f) => f.startsWith(`tal:${ch().classId}:`) && f.endsWith('.t0'));
+    const old = branches[0]!.laneId; // mặc định: Lối đầu
+    const next = branches[1]!.laneId;
+    const before = t0();
+    await app.cmd('talent.pick', { laneId: next, levelId: 'village' });
+    return { kinds: [kind(old), kind(next)], before, after: t0(), next };
+  });
+}
+
+test('US-092-5 · AC-092-5-5: bé đổi Lối ở Làng rồi vào ván chung → host dựng cỗ máy ghế đó theo Lối mới (eng đúng kind), ghế kia giữ Lối cũ', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const { A, B } = await twoInMaze(browser, true, true, false, true); // B (khách, ghế 1) đổi Lối ở Làng trước khi sang sảnh
+  const r = B.lane!;
+  expect(r.before.length, 'trước đổi: T0 Lối đầu (mặc định)').toBeLessThanOrEqual(1);
+  expect(r.after, 'T0 chỉ còn của Lối mới').toEqual([expect.stringContaining(`${r.next}.t0`)]);
+  const [oldKind, newKind] = r.kinds;
+  expect(oldKind, 'hai Lối khác cỗ máy, nếu không ca không phân biệt được').not.toBe(newKind);
+  const hv = (await view(A))!;
+  expect(hv.eng, 'host có cỗ máy').not.toBeNull();
+  expect(hv.eng, 'ghế 0 Lối cũ, ghế 1 Lối mới').toEqual([oldKind, newKind]);
+  await A.ctx.close();
+  await B.ctx.close();
+});
+
+test('US-092-5 · AC-092-5-5: đổi Lối nhưng có một máy cũ vào ván → cỗ máy tắt cả ván (luật 0.9.1)', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const { A, B } = await twoInMaze(browser, true, false, true, false); // máy A (có cờ) đổi Lối, máy B là máy cũ
+  const t0 = (await view(A))!.time;
+  await A.page.waitForFunction((t) => window.__mca!.party()!.time > t + 1500, t0, { timeout: 30_000 });
+  expect((await view(A))!.eng, 'tắt cho cả ván').toBeNull();
   await A.ctx.close();
   await B.ctx.close();
 });
