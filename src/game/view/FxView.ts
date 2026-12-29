@@ -137,8 +137,23 @@ export class FxView {
     }
     t.setData('seq', ++this.numberSeq);
     t.setActive(true).setVisible(true).setText(text).setColor(color).setFontSize(Math.round((big ? 26 : 20) * scale));
-    const x0 = x + (Math.random() - 0.5) * 16;
-    const y0 = y - 40;
+    // BUG-092-T-01: xếp so le, ngang trước rồi lên hàng, để không che số đang bay (cỡ cuối, chừa đường nảy 34 px và lệch ngang ±20).
+    const w = t.width, h = t.height;
+    const others = this.numbers.filter((n) => n !== t && n.active);
+    let x0 = x + (Math.random() - 0.5) * 16;
+    let y0 = y - 40;
+    const bx = x0, by = y0;
+    slot: for (let r = 0; r < 5; r++) {
+      for (const c of [0, 1, -1, 2, -2, 3, -3]) {
+        const cx = bx + c * (0.6 * w + 20), cy = by - r * (0.6 * h + 34);
+        const clear = others.every((o) => {
+          const dx = Math.abs(cx - (o.getData('ax') as number)), dy = Math.abs(cy - (o.getData('ay') as number));
+          return dx >= (w + o.width) / 2 - 0.4 * Math.min(w, o.width) + 20 || dy >= (h + o.height) / 2 + 34 - 0.4 * Math.min(h, o.height);
+        });
+        if (clear) { x0 = cx; y0 = cy; break slot; }
+      }
+    }
+    t.setData('ax', x0).setData('ay', y0);
     t.setPosition(x0, y0).setAlpha(1).setScale(0.6);
     this.scene.tweens.add({ targets: t, scale: 1, duration: 90, ease: 'Back.out' });
     // Nảy: vọt lên rồi rơi xuống nảy nhẹ, sau đó mờ dần.
