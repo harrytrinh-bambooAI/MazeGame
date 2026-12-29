@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildContent, RAW_CONTENT } from '@/content';
+import { talentFlag } from '@/domain/character/talents';
 import { gaugeModel, jumpsText } from './engineGauge';
 
 const content = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
@@ -24,5 +25,23 @@ describe('engineGauge (US-091-13)', () => {
       expect(gaugeModel(content, { ...base, classId: 'mage', flags: {}, stacks: null, engineOn: false })).toBeNull();
       expect(jumpsText(120)).toBe('↗×99+');
     }
+  });
+  // R1 (REVIEW-E2-2a): số max lấy cùng nguồn với sim, có nút nhỏ.
+  const tFlags = (cls: string, lane: string, t: number, minor?: string) => {
+    const f: Record<string, true> = {};
+    for (let i = 0; i <= t; i++) f[talentFlag(cls as never, `${lane}.t${i}`)] = true;
+    if (minor) f[talentFlag(cls as never, minor)] = true;
+    return f;
+  };
+  it('R1: Khiên T2 + Nổ Sớm → max thấp hơn 1 so với không mua (khớp sim)', () => {
+    const m0 = gaugeModel(content, { ...base, classId: 'guardian', flags: tFlags('guardian', 'khien_day_len', 2), stacks: null })!;
+    const m1 = gaugeModel(content, { ...base, classId: 'guardian', flags: tFlags('guardian', 'khien_day_len', 2, 'khien_day_len.m2a'), stacks: null })!;
+    expect(m0.max).toBe(3);
+    expect(m1.max).toBe(2);
+  });
+  it('R1: Nhảy Thêm (jumps +1) → max LAN cao hơn 1 so với không mua (khớp sim)', () => {
+    const m0 = gaugeModel(content, { ...base, classId: 'mage', flags: tFlags('mage', 'set_nhay', 2), stacks: null })!;
+    const m1 = gaugeModel(content, { ...base, classId: 'mage', flags: tFlags('mage', 'set_nhay', 2, 'set_nhay.m2a'), stacks: null })!;
+    expect(m1.max).toBe(m0.max + 1);
   });
 });
