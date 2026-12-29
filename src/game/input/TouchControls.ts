@@ -161,7 +161,7 @@ export class TouchControls {
     for (const [key, cls, glyph] of slotDef) {
       const el = this.button(`tb tb-skill ${cls}`, testids[key]);
       const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 64;
+      canvas.width = canvas.height = 128; // K-251229-392: 64 → 128 (nút ~88 CSS px × DPR; 64 bị phóng 1,4–3× nên mờ)
       canvas.className = 'tb-icon';
       canvas.hidden = true;
       const k = document.createElement('span');
@@ -710,8 +710,8 @@ export class TouchControls {
       s.el.classList.toggle('has-icon', !!v.icon);
       if (v.icon) {
         const g = s.canvas.getContext('2d')!;
-        g.clearRect(0, 0, 64, 64);
-        g.drawImage(v.icon.src, v.icon.x, v.icon.y, v.icon.w, v.icon.h, 0, 0, 64, 64);
+        g.clearRect(0, 0, 128, 128);
+        g.drawImage(v.icon.src, v.icon.x, v.icon.y, v.icon.w, v.icon.h, 0, 0, 128, 128);
       }
     }
   }
