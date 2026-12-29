@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bộ test case 0.9.3 đợt 1 bản 1.00 (82 yêu cầu → 118 ca: 82 ca theo từng yêu cầu, 14 ca chéo, 16 ca hồi quy, 6 ca cổng phát hành; chia 3 lô cho người kiểm thử): vào game một chạm, nút kỹ năng cảm ứng, HUD gọn, nhật ký nhiệm vụ 3 cột, số rơi mới, dữ liệu Trấn Phái; chưa chạy, game không đổi, chỉ thêm tài liệu
 - Bộ test case đợt 0.9.2 bản 1.03: sửa 12 ca theo 5 yêu cầu sửa của vòng 1 và bản yêu cầu 1.04 (ca xoay vòng 3 bé nhận tập không thứ tự, ca băng thông chỉ kiểm byte, ca kiểm cờ chạy đủ mọi spec, tên tệp kiểm thử thật, ca `lan_lobby` chạy khi máy tải dưới 8); số ca vẫn 132, không đổi kết quả đã chạy
 - Kết quả chạy lượt 1 bộ test case 0.9.2 phần Tiara (44 ca): 31 đạt, 11 đạt có ghi chú, 2 lỗi; mở 3 lỗi mới (số sát thương nổi chồng nhau, câu mô tả Lối bị cắt chữ, sảnh 6 bé nút chồng nhau); game không đổi, chỉ thêm tài liệu, ảnh và bài kiểm tự động
 - Kiểm thử 0.9.2 vòng 1, phần của June (45 ca + 5 ca cổng phát hành): 31 đạt, 11 đạt có ghi chú, 2 chưa đạt (mốc lên ⭐ của Lối Phép Kích Phép lệch ~10 lần so mục tiêu; 1 commit thiếu dòng CHANGELOG), 1 chờ cắt bản; thêm báo cáo, 4 lỗi và các bài kiểm tự động mới cho đổi đồ trong tổ 6 bé, game không đổi (June, K-251229-371)
