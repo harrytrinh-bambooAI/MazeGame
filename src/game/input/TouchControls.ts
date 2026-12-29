@@ -660,14 +660,14 @@ export class TouchControls {
     this.placeHotspots();
   }
 
-  /** Nhãn phím theo chế độ điều khiển: bàn phím → J K L ␣ E H Esc Tab G; tay cầm → nút theo loại; cảm ứng → như cũ, cần ảo hiện. */
+  /** Nhãn phím theo chế độ điều khiển: bàn phím → J K L ␣ E H Esc Tab G; tay cầm → nút theo loại; cảm ứng → không chữ phím (PD-562), cần ảo hiện. */
   setHints(mode: ControlMode) {
     const changed = this.root.dataset['mode'] !== mode;
     this.root.dataset['mode'] = mode;
     if (changed) this.layout(); // khe thông báo phụ thuộc cần ảo có hiện hay không
     for (const [key, act, glyph] of [['J', 'attack', 'J'], ['K', 'K', 'K'], ['L', 'L', 'L'], ['SPACE', 'SPACE', '␣']] as const) {
       const k = this.slots.get(key)!.el.querySelector('.tb-key')!;
-      const t = mode === 'touch' ? glyph : actLabel(act, mode) || glyph;
+      const t = mode === 'touch' ? '' : actLabel(act, mode) || glyph; // PD-562: cảm ứng không in J/K/L/␣
       if (k.textContent !== t) k.textContent = t;
     }
     for (const [act, el] of this.kb) {
@@ -694,9 +694,20 @@ export class TouchControls {
 
   setSlot(key: SlotKey, v: SlotView) {
     const s = this.slots.get(key)!;
-    if (s.label.textContent !== v.label) s.label.textContent = v.label;
+    if (this.root.dataset['mode'] !== 'touch' && s.label.textContent !== v.label) s.label.textContent = v.label;
     s.el.classList.toggle('dim', v.dim);
     s.el.classList.toggle('locked', v.locked);
+    if (this.root.dataset['mode'] === 'touch') {
+      // PD-562: nút khoá = 🔒 + số cấp mở (nghi thức = 📜), không chữ phím.
+      const lv = /(\d+)/.exec(v.label)?.[1];
+      const shown = v.locked ? (v.label === 'Nghi thức' ? '📜' : lv ?? v.label) : v.label;
+      if (s.label.textContent !== shown) s.label.textContent = shown;
+      const kt = s.el.querySelector('.tb-key')!;
+      const want = v.locked ? '🔒' : '';
+      if (kt.textContent !== want) kt.textContent = want;
+    }
+    const aria = v.locked ? (v.label === 'Nghi thức' ? 'Khoá · làm nghi thức' : /(\d+)/.test(v.label) ? `Khoá · mở ở cấp ${/(\d+)/.exec(v.label)![1]}` : 'Khoá') : (s.el.dataset['testid'] ?? '');
+    if (s.el.getAttribute('aria-label') !== aria) s.el.setAttribute('aria-label', aria);
     const cd = Math.round(v.cd * 360);
     if (cd !== s.cd) {
       s.cd = cd;
