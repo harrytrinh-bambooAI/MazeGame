@@ -680,6 +680,7 @@ const liveTier = z.object({
   /** Bảng độ hiếm các món còn lại. */
   w: liveWeights,
 });
+const prob = z.number().min(0).max(1);
 const liveByDiff = z.record(z.string(), liveTier);
 export const LootLiveSchema = z.object({
   elite: liveByDiff,
@@ -687,6 +688,12 @@ export const LootLiveSchema = z.object({
   bossRepeat: liveByDiff,
   /** N lần hạ boss chưa rơi Huyền thoại+ thì món 1 chắc là Huyền thoại. */
   pity: z.record(z.string(), z.number().int().min(1)),
+  /** US-093-8 (0.9.3): quái thường có đồ / vật tiêu hao nhiều hơn (chỉ khi cờ bật; cờ tắt = `sources.enemy`). Thiếu khoá = tải lỗi. */
+  enemy: z.object({ equipChance: prob, consumableChance: prob }),
+  /** Trang sách kỹ năng từ quái (cùng luật `page:skill`): xác suất mỗi quái / tinh anh, số trang boss lần đầu, boss lần lặp, trần mỗi màn. */
+  page: z.object({ enemy: prob, elite: prob, bossFirst: z.number().int().min(0), bossRepeat: prob, maxPerRun: z.number().int().min(0) }),
+  /** Hệ số vàng quái / tinh anh / boss (không sửa `enemies.json`). */
+  goldMultiplier: z.number().positive(),
 });
 export type LootLive = z.infer<typeof LootLiveSchema>;
 

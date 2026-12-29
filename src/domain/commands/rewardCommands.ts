@@ -20,6 +20,7 @@ import { rollEquipment, rollLoot, rollRegionSetPiece } from '../loot/loot';
 import { ChangeSet } from './changeset';
 import { applyExp } from './characterCommands';
 import { expToNext } from '../character/progression';
+import { PAGE_KEY } from '../character/skillBooks';
 import { fail, type BaseCommand, type CommandHandler } from './types';
 
 export type RewardSource =
@@ -138,16 +139,18 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
   let pendingRegion: string | undefined;
   let expCapped: 'enemy' | 'region' | undefined;
   /** Bảng rơi mới (cờ `lootLive`): ngữ cảnh truyền cho rollLoot. */
-  let liveCtx: { difficulty?: string; first?: boolean; pityCount?: number; weaponType?: string | null } | undefined;
+  let liveCtx: { difficulty?: string; first?: boolean; pityCount?: number; weaponType?: string | null; pagesThisRun?: number } | undefined;
+  let runPg = '';
   const heroLevel = view.character.level;
   const stacks: Record<string, number> = {};
+  const liveLoot = content.loot.lootLive ? content.loot.live : undefined; // US-093-8: số vàng / sách mới chỉ khi cờ bật
   if (src.kind === 'enemy') {
     const def = content.enemies.get(src.enemyId);
     if (!def) return fail('BAD_REQUEST', `Quái lạ: ${src.enemyId}`);
     level = clampEnemyLevel(enemyRegion(content, def), src.level);
     exp = enemyExp(def, level);
     const scale = 1 + def.gold.perLevel * (level - 1);
-    gold = Math.round(ctx.rng.int(def.gold.min, def.gold.max) * scale);
+    gold = Math.round(ctx.rng.int(def.gold.min, def.gold.max) * scale * (liveLoot?.goldMultiplier ?? 1));
     lootKind = def.role === 'elite' || src.elite ? 'elite' : 'enemy';
     if (lootKind === 'elite') {
       exp = Math.round(exp * content.loot.elite.expMultiplier);
@@ -161,6 +164,13 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     }
     if (src.noLoot) lootKind = null;
     liveCtx = { difficulty: src.difficulty };
+    // Trần trang sách quái mỗi màn: đếm bằng dấu `runpg:<màn>:<n>` (khóa nhận thưởng `run:<màn>:<quái>`), lưu cùng giao dịch.
+    if (liveLoot && src.key.startsWith('run:')) {
+      runPg = `runpg:${src.key.split(':')[1]}:`;
+      let n = 0;
+      while (cs.isGranted(`${runPg}${n + 1}`)) n++;
+      liveCtx.pagesThisRun = n;
+    }
     // EXP-CAP-01: bé cấp CAO HƠN cấp quái → hạ quái chỉ +1 EXP (xét theo từng bé; không đụng sim).
     if (heroLevel > level && exp > EXP_CAPPED) {
       exp = EXP_CAPPED;
@@ -223,7 +233,7 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     const b = content.loot.boss;
     const bd = content.quests.difficulties.find((d) => d.id === (src.difficulty ?? 'medium'));
     exp = Math.round((b.exp.base + b.exp.perLevel * (level - 1)) * (bd?.rewardMul ?? 1));
-    gold = Math.round((b.gold.base + b.gold.perLevel * (level - 1)) * (bd?.goldMul ?? 1));
+    gold = Math.round((b.gold.base + b.gold.perLevel * (level - 1)) * (bd?.goldMul ?? 1) * (liveLoot?.goldMultiplier ?? 1));
     lootKind = 'boss';
     // Nguyên liệu bảo đảm: ≥ 2 mảnh + huy hiệu; lõi hiếm 20% độc lập với lượt rơi trang bị (Input 16.5).
     const mats = content.materialsByRegion.get(region.id);
@@ -330,6 +340,7 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
       if (piece) loot.equipment[0] = piece;
     }
   }
+  if (runPg && loot.stacks[PAGE_KEY]) cs.markGranted(`${runPg}${(liveCtx?.pagesThisRun ?? 0) + 1}`);
   for (const [k, q] of Object.entries(loot.stacks)) stacks[k] = (stacks[k] ?? 0) + q;
   for (const [k, q] of Object.entries(stacks)) cs.addStack(k, q);
 

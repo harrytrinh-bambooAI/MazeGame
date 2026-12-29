@@ -24,7 +24,10 @@
       "hard": { "min": 1, "bonusChance": 0.6, "w": { "uncommon": 38, "rare": 48, "legendary": 13, "mythic": 1 } },
       "very_hard": { "min": 1, "bonusChance": 0.7, "w": { "uncommon": 30, "rare": 52, "legendary": 16.5, "mythic": 1.5 } }
     },
-    "pity": { "medium": 5, "hard": 4, "very_hard": 3 }
+    "pity": { "medium": 5, "hard": 4, "very_hard": 3 },
+    "enemy": { "equipChance": 0.3, "consumableChance": 0.15 },
+    "page": { "enemy": 0.02, "elite": 0.25, "bossFirst": 1, "bossRepeat": 0, "maxPerRun": 2 },
+    "goldMultiplier": 1.5
   },
   "classBias": 0.7,
   "consumableDrops": [
