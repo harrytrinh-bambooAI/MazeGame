@@ -19,9 +19,10 @@ const HIT = (cls: string, tier: number) => `(async () => {
   const st = { ...engineStyleOf(window.__mca.app.content, '${cls}'), tier: ${tier} };
   const before = new Set(m.children.list);
   m.engineFx.hit({ uid: 1, damage: 10, x: 400, y: 400 }, st, performance.now());
+  // Clip T1+ của hệ không lặp (~500 ms) và tự huỷ khi xong: đọc ngay sau đòn, không chờ (K-251229-378).
+  const anims = m.children.list.filter((o) => o.type === 'Sprite' && !before.has(o)).map((o) => o.anims.currentAnim?.key ?? '');
   await new Promise((r) => setTimeout(r, 450));
   m.engineFx.update(performance.now());
-  const anims = m.children.list.filter((o) => o.type === 'Sprite' && !before.has(o)).map((o) => o.anims.currentAnim?.key ?? '');
   const texts = m.children.list.filter((o) => o.type === 'Text' && o.active && !before.has(o)).map((o) => o.text);
   return { st, anims, texts };
 })()`;

@@ -52,7 +52,7 @@ export class FxView {
   private coinList: { m: THREE.Mesh; v: THREE.Vector3; t: number }[] = [];
   private coinGeo: THREE.BufferGeometry;
   private coinMat: THREE.Material;
-  private nums: { el: HTMLElement; x: number; y: number; z: number; t: number; max: number }[] = [];
+  private nums: { el: HTMLElement; x: number; y: number; z: number; t: number; max: number; ox?: number; oy?: number; sx: number; sy: number; w: number; h: number }[] = [];
   private numLayer: HTMLElement;
   private bubble: THREE.Mesh;
   private projMat: THREE.Material;
@@ -284,7 +284,7 @@ export class FxView {
     el.textContent = text;
     el.style.color = color;
     this.numLayer.appendChild(el);
-    this.nums.push({ el, x: toX(px), y: 1.4, z: toZ(py), t: 0, max: big ? 1.1 : 0.85 });
+    this.nums.push({ el, x: toX(px), y: 1.4, z: toZ(py), t: 0, max: big ? 1.1 : 0.85, sx: 0, sy: 0, w: 0, h: 0 });
   }
 
   private updateNumbers(dt: number, camera: THREE.Camera, w: number, h: number) {
@@ -297,7 +297,28 @@ export class FxView {
         continue;
       }
       _v.set(n.x, n.y + n.t * 1.6, n.z).project(camera);
-      n.el.style.transform = `translate(${(((_v.x + 1) / 2) * w).toFixed(0)}px, ${(((1 - _v.y) / 2) * h).toFixed(0)}px) translate(-50%, -50%)`;
+      const px = ((_v.x + 1) / 2) * w, py = ((1 - _v.y) / 2) * h;
+      // K-251229-378 (luật 14): số mới xếp so le (ngang trước, rồi lên hàng) để không che số đang bay, như FxView 2D.
+      if (n.ox === undefined) {
+        n.w = n.el.offsetWidth;
+        n.h = n.el.offsetHeight;
+        const others = this.nums.filter((o) => o !== n && o.ox !== undefined);
+        n.ox = 0;
+        n.oy = 0;
+        slot: for (let r = 0; r < 6; r++) {
+          for (const c of [0, 1, -1, 2, -2, 3, -3]) {
+            const cx = px + c * (n.w + 6), cy = py - r * (n.h + 4);
+            if (others.every((o) => Math.abs(cx - o.sx) >= (n.w + o.w) / 2 + 4 || Math.abs(cy - o.sy) >= (n.h + o.h) / 2 + 2)) {
+              n.ox = cx - px;
+              n.oy = cy - py;
+              break slot;
+            }
+          }
+        }
+      }
+      n.sx = px + n.ox;
+      n.sy = py + n.oy!;
+      n.el.style.transform = `translate(${n.sx.toFixed(0)}px, ${n.sy.toFixed(0)}px) translate(-50%, -50%)`;
       n.el.style.opacity = String(Math.max(0, 1 - n.t / n.max));
     }
   }

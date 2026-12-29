@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Số sát thương nổi ở chế độ 3D xếp so le, không che nhau nữa (đo trước: chồng 100%); kiểm hiệu ứng tầng 4 theo hệ đọc ngay lúc đánh (K-251229-378)
 - Lối Khiên Dày Lên và Dấu Chồng: tầng đầu (cấp 1) nay nổ thật khi chặn đòn / bắn trúng (trước đó không bao giờ nổ nên không tăng ⭐); ⭐1 của 6 Lối nay đến sau khoảng 8–12 phút ở tầng đầu (Sét Nhảy, Giáo Xuyên Nảy, Hạ Một Nổ Nhiều, Khiên đến sớm hơn); chỉ chỉnh số liệu [K-251229-377, PD-545]
 - Lối Phép Kích Phép, Hạ Một Nổ Nhiều, Khiên Dày Lên: ⭐1 nay đến sau 8–12 phút chơi (trước: Phép 100 phút, Hạ 7 phút); chỉnh số liệu, không đổi cách chơi [K-251229-375, BUG-092-H-01]
 - Số sát thương nổi khi đánh đông quái không còn chồng lên nhau: số mới xếp so le sang bên hoặc lên hàng trên, đo ≥ 5 quái dồn một cụm đều 0 cặp che quá nửa (trước 16–27 cặp) [K-251229-373, BUG-092-T-01]
