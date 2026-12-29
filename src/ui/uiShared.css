@@ -106,3 +106,20 @@ html[data-pad-nav] .btn.close-x:focus { opacity: 1; text-shadow: 0 0 2px #000, 0
 .panel.station .btn.close-x.inbar { align-items: flex-start }
 .pc-panel .btn.pc-x { position: absolute; top: 0; right: 0; margin: 0; display: flex; align-items: center; justify-content: flex-end }
 .jn-top { position: relative }
+
+/* K-251230-416 (0.9.3 E1-1, SPEC-093-D1): Chơi tiếp là nút nổi bật nhất; Người chơi mới là nút phụ; ô tên có 🎲; tab Căn cứ đang chọn khác tab đang có focus. */
+.account .go { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 48px; min-width: 72px; padding: 0 14px; border: 2px solid var(--cyan); border-radius: 14px; background: #14122b; color: var(--cyan); font-weight: 800; flex: none }
+.account.hero .go { min-height: 64px; min-width: 112px; padding: 0 18px; border-color: #ffb054; border-radius: 18px; background: linear-gradient(180deg, #ffb054, var(--orange)); color: #2a1200; box-shadow: 0 4px 0 #a63a07; font-size: 1.15em }
+.accounts-foot > [data-testid='new-player'] { min-height: 44px; min-width: 44px; align-self: center }
+.name-wrap { display: flex; align-items: center; gap: 6px }
+.name-wrap > input.name { flex: 1; min-width: 0 }
+.name-dice { flex: none; width: 44px; height: 44px; min-width: 44px; padding: 0; border: 2px solid var(--cyan); border-radius: 12px; background: #1c2045; font-size: 24px; line-height: 1; cursor: pointer }
+.name-dice:disabled { opacity: .4; filter: grayscale(.7); cursor: not-allowed }
+.accounts-phone .account { position: relative }
+.accounts-phone .account .account-main { position: static }
+.accounts-phone .account .go { display: inline-flex; position: absolute; right: 10px; bottom: 10px }
+.accounts-phone .account.hero .account-info { padding-right: 128px }
+.accounts-phone .account:not(.hero) .account-info { padding-right: 84px }
+.base-tab.selected { background: color-mix(in srgb, var(--cyan) 20%, #1c2045); box-shadow: inset 0 -4px 0 var(--cyan) }
+.base-tab:focus-visible, html[data-pad-nav] .base-tab:focus { outline: 3px dashed #ffd84a; outline-offset: 3px; box-shadow: none }
+.base-tab.selected:focus-visible, html[data-pad-nav] .base-tab.selected:focus { box-shadow: inset 0 -4px 0 var(--cyan) }

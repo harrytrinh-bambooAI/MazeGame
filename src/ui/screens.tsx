@@ -358,6 +358,13 @@ function CharacterPicker({
   const accounts = useStore(app.store, (s) => s.accounts);
   const [removing, setRemoving] = useState<CharacterRecord | null>(null);
   const phone = usePhoneLand();
+  // DR-01: đúng một thẻ nổi bật = lần chơi gần nhất (bằng nhau / không có: thẻ đầu danh sách).
+  let heroId = characters[0]?.id;
+  let heroAt = accounts[heroId ?? '']?.lastPlayedAt ?? 0;
+  for (const c of characters) {
+    const at = accounts[c.id]?.lastPlayedAt ?? 0;
+    if (at > heroAt) (heroId = c.id), (heroAt = at);
+  }
   if (removing) return <DeleteAccount app={app} character={removing} onDone={() => setRemoving(null)} />;
   return (
     <div class="overlay center" ref={ref}>
@@ -370,8 +377,8 @@ function CharacterPicker({
             const a = accounts[c.id];
             const cls = app.content.classes.get(c.classId);
             return (
-              <div key={c.id} class="account" style={{ '--class-color': cls?.color ?? '#2de2ff' }}>
-                <button class="card-btn account-main" data-nav data-testid="continue" onClick={() => onPick(c)}>
+              <div key={c.id} class={`account${c.id === heroId ? ' hero' : ''}`} style={{ '--class-color': cls?.color ?? '#2de2ff' }}>
+                <button class="card-btn account-main" data-nav data-testid="continue" aria-label={`Chơi tiếp: ${c.name}`} onClick={() => onPick(c)}>
                   <span class={`portrait ${c.classId}`} data-testid="account-portrait">
                     <Icon atlas="icons_portraits" frame={`${c.classId}_${c.gender}`} size={60} title={`${cls?.name ?? ''} ${c.gender === 'female' ? 'nữ' : 'nam'}`} />
                     <span class="portrait-level">{c.level}</span>
@@ -389,7 +396,7 @@ function CharacterPicker({
                     )}
                   </span>
                   {(c.fireflies ?? 0) > 0 && <FireflyTotal n={c.fireflies ?? 0} testid="account-fireflies" />}
-                  <span class="go">Chơi tiếp ▶</span>
+                  <span class="go">{c.id === heroId ? '▶ Chơi' : '▶'}</span>
                 </button>
                 {a && (
                   <div class="account-info" data-testid="account-info">
@@ -427,10 +434,10 @@ function CharacterPicker({
             );
           })}
         </div>
-        <button class="btn primary" data-nav data-testid="new-player" onClick={onNew}>
-          + Người chơi mới
-        </button>
         <div class="row accounts-foot">
+          <button class="btn ghost" data-nav data-testid="new-player" onClick={onNew}>
+            + Người chơi mới
+          </button>
           <button class={`btn ${hasSavedSeat() ? 'primary' : 'ghost'}`} data-nav data-testid="open-lobby" aria-label="Chơi cùng bạn" onClick={onLobby}>
             {hasSavedSeat() ? <>↩ <CoopIcon size={28} /> Về đội</> : <><CoopIcon size={28} /> Chơi cùng</>}
           </button>
@@ -510,7 +517,11 @@ const HERO_PRESET: Record<string, { name: string; gender: Gender }> = {
 function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => void; onCreated?: (c: CharacterRecord) => void }) {
   const [classId, setClassId] = useState<ClassId>('guardian');
   const [gender, setGender] = useState<Gender>('male');
-  const [name, setName] = useState('');
+  // DR-02 / PD-561: tên điền sẵn theo nghề (tên còn trống đầu tiên), bé chưa gõ thì đổi nghề đổi tên theo; 🎲 chỉ lấy trong Sữa / Bơ / Kem.
+  const presetNames = Object.values(HERO_PRESET).map((p) => p.name);
+  const freeName = (first: string | undefined) => [first ?? '', ...presetNames].find((n) => n && !app.nameProblem(n)) ?? '';
+  const [name, setName] = useState(() => freeName(HERO_PRESET['guardian']?.name));
+  const [nameAuto, setNameAuto] = useState(true);
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -530,6 +541,15 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
       setBusy(false);
     }
   };
+  /** 🎲: tên kế tiếp còn trống trong danh sách (theo thứ tự, để lặp lại được). */
+  const dice = () => {
+    const at = presetNames.indexOf(name);
+    const next = presetNames.map((_, i) => presetNames[(at + 1 + i) % presetNames.length]!).find((n) => n !== name && !app.nameProblem(n));
+    if (!next) return;
+    setName(next);
+    setNameAuto(false);
+    setError('');
+  };
   const start = async () => {
     setTouched(true);
     if (busy || problem) return;
@@ -544,20 +564,35 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
         <h2>Bạn là ai trong Đội Thám Hiểm?</h2>
         <label class="register">
           <span>Tên người chơi</span>
-          <input
-            class="name"
-            data-nav
-            data-autofocus
-            data-testid="register-name"
-            maxLength={24}
-            placeholder={`Ví dụ: ${HERO_PRESET[classId]?.name ?? 'Sữa'}`}
-            value={name}
-            onInput={(e) => {
-              setName((e.target as HTMLInputElement).value);
-              setError('');
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && void start()}
-          />
+          <div class="name-wrap">
+            <input
+              class="name"
+              data-nav
+              data-autofocus
+              data-testid="register-name"
+              maxLength={24}
+              placeholder={`Ví dụ: ${HERO_PRESET[classId]?.name ?? 'Sữa'}`}
+              value={name}
+              onFocus={(e) => (e.target as HTMLInputElement).select()}
+              onInput={(e) => {
+                setName((e.target as HTMLInputElement).value);
+                setNameAuto(false);
+                setError('');
+              }}
+              onKeyDown={(e) => e.key === 'Enter' && void start()}
+            />
+            <button
+              type="button"
+              class="name-dice"
+              data-nav
+              data-testid="name-dice"
+              aria-label="Đổi tên ngẫu nhiên"
+              disabled={busy || presetNames.filter((n) => !app.nameProblem(n)).length < 2}
+              onClick={dice}
+            >
+              🎲
+            </button>
+          </div>
           <small class={msg ? 'warn' : name.trim() ? 'ok' : 'muted'} data-testid="register-msg">
             {msg ?? (name.trim() ? '✓ Tên dùng được' : '')}
           </small>
@@ -578,6 +613,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
                   setClassId(c.id);
                   const p = HERO_PRESET[c.id];
                   if (p) setGender(p.gender);
+                  if (nameAuto) setName(freeName(p?.name));
                 }}
               >
                 <AtlasSprite group={`${c.id}_${(HERO_PRESET[c.id]?.gender ?? gender) === 'female' ? 'f' : 'm'}`} names={['idle_down']} size={56} loop={false} />
