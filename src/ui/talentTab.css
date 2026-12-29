@@ -84,8 +84,11 @@
 .tp-head { min-width: 0 }
 .tp-pts { min-width: 0; flex: 1 1 auto; justify-content: flex-end; overflow: hidden; gap: 4px; padding: 0 8px }
 .tp-pips { gap: 3px }
-.tp-detail .tx small { white-space: normal; line-height: 13px; max-height: 26px }
-.tp-detail .tx b { white-space: nowrap }
+.tp-detail .tx small { white-space: normal; line-height: 13px; text-overflow: clip }
+.tp-detail .tx b { white-space: normal; text-overflow: clip; font-size: 13px; line-height: 14px }
+/* BUG-092-T-02: câu mô tả Lối xuống dòng (tối đa 2 dòng), không cắt "…". */
+.tp-loi-tx { flex: 1 1 auto }
+.tp-loi-tx small { white-space: normal; text-overflow: clip; line-height: 13px }
 .tp-btn { padding: 0 8px }
 @media (max-height: 400px) {
   .tp-book { gap: 3px }
