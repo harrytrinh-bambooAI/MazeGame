@@ -161,7 +161,8 @@ test('US-PARTY-18: chủ phòng ẩn/đóng băng → cả đội chờ, quay l�
     const vb = (await view(B))!;
     expect(vb.role).toBe('client');
     expect(vb.net).toBe('wait');
-    expect(await B.page.evaluate(() => (window.__mca!.hud() as unknown as { netText?: { visible: boolean; text: string } }).netText?.text)).toBe('⏸👑');
+    // Từ 0.4.2 (K-57) netText là icon (Image), không còn `.text`: ⏸👑 = icon 'crown' đang hiện.
+    expect(await B.page.evaluate(() => { const n = (window.__mca!.hud() as unknown as { netText?: { visible: boolean; getData(k: string): unknown } }).netText; return n && { visible: n.visible, glyph: n.getData('glyph') }; })).toEqual({ visible: true, glyph: 'crown' });
     expect(await noVScroll(B)).toBe(true);
     await shot(B, '1-wait-host');
     await cdp.send('Page.setWebLifecycleState', { state: 'active' });

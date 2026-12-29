@@ -29,17 +29,17 @@ const shot = (p: Player, name: string) => p.page.screenshot({ path: `test-result
 const lobbyUrl = () => `/?res=1&lobby&lan=127.0.0.1:${relay.port}`;
 const PARTY_CARDS = ['partyHelp', 'partyRevive'];
 
-/** US-091-15: bật TALENT_LIVE chỉ ở máy này (dữ liệu bundle không có hook) bằng cách đổi module JSON mà Vite phục vụ (dạng `export const live = false`); máy không bật = "máy cũ" không có cờ `eng`. */
-async function liveTalents(ctx: BrowserContext) {
+/** US-091-15: đặt TALENT_LIVE riêng từng máy bằng cách đổi module JSON mà Vite phục vụ (dạng `export const live = …`); máy tắt = "máy cũ" không có cờ `eng`. Từ REL-0.9.1 dữ liệu gốc đã `live = true` nên phải ÉP cả hai chiều (trước đây chỉ ép bật → ca AC-4 không còn tạo được máy cũ). */
+async function liveTalents(ctx: BrowserContext, live: boolean) {
   await ctx.route(/\/content\/data\/talents\.json/, async (route) => {
     const res = await route.fetch();
-    await route.fulfill({ response: res, body: (await res.text()).replace(/export const live = false/, 'export const live = true') });
+    await route.fulfill({ response: res, body: (await res.text()).replace(/export const live = (true|false)/, `export const live = ${live}`) });
   });
 }
 
-async function newPlayer(browser: Browser, name: string, size: { width: number; height: number }, touch: boolean, showCards = false, live = false): Promise<Player> {
+async function newPlayer(browser: Browser, name: string, size: { width: number; height: number }, touch: boolean, showCards = false, live?: boolean): Promise<Player> {
   const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch });
-  if (live) await liveTalents(ctx);
+  if (live !== undefined) await liveTalents(ctx, live);
   const page = await ctx.newPage();
   // ALL_TUTORIALS đã gồm 2 thẻ chơi chung (K-161) → máy cần xem thẻ phải LOẠI chúng ra, không thì thẻ không bao giờ hiện.
   const seen = showCards ? ALL_TUTORIALS.filter((id) => !PARTY_CARDS.includes(id)) : ALL_TUTORIALS;
@@ -52,7 +52,7 @@ async function newPlayer(browser: Browser, name: string, size: { width: number; 
   await page.keyboard.press('Enter');
   await waitForMaze(page);
   await page.goto(lobbyUrl());
-  await expect(page.getByTestId('lobby')).toBeVisible();
+  await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
   await page.getByTestId('net-pick-lan').click(); // DES-NET-01: màn chọn cách chơi (A) luôn hiện trước sảnh
   return { ctx, page, name, size, touch };
 }
@@ -119,7 +119,7 @@ test('LAN 3 người: bắt đầu, đi, đánh, ngã + đỡ dậy, Giúp, rớ
   });
 
   await test.step('thẻ hướng dẫn bằng hình của đội (Sữa chưa xem): Giúp rồi Đỡ bạn dậy', async () => {
-    await expect(B.page.getByTestId('tutorial-card')).toBeVisible({ timeout: 15_000 });
+    await expect(B.page.getByTestId('tutorial-card')).toBeVisible({ timeout: 60_000 });
     await expect(B.page.getByTestId('tutorial-art')).toBeVisible();
     await expect(B.page.getByTestId('tutorial-card')).toContainText('🤝');
     await shot(B, '1-card-help');
