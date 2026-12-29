@@ -13,7 +13,7 @@ import { LocalGameService } from '@/services/local/LocalGameService';
 import { IdbStorage } from '@/storage/idbStorage';
 import { MemoryStorage } from '@/storage/memoryStorage';
 import type { StorageAdapter } from '@/storage/types';
-import { mountUi } from '@/ui/mount';
+import { mountFatal, mountUi } from '@/ui/mount';
 import { shouldShowSplash } from '@/ui/splash';
 import { startGamepad } from '@/app/gamepad';
 import { installViewport } from '@/ui/viewport';
@@ -74,4 +74,7 @@ async function main() {
   });
 }
 
-void main();
+main().catch((e) => {
+  errorLog.add(e, 'error');
+  mountFatal(document.getElementById('ui'));
+});
