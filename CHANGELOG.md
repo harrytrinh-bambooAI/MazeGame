@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Trấn Phái: điểm kiếm được = 2 điểm mỗi mốc Thử Luyện đã xong, tính từ cờ nhiệm vụ (không lưu thêm, save cũ giữ điểm đã tiêu); đang TẮT bằng cờ earnLive nên vẫn 8 điểm như nay (Justin K-251230-425, E2-1).
 - Trấn Phái: hai nút loại trừ nhau không còn mua được cả hai (trạng thái 🚫 "Đã chọn nút kia"), nút nhỏ và nhánh phụ chưa có hiệu lực nên chưa mua được; Tẩy điểm gỡ khoá (Justin K-251230-425, E2-1).
 - Điện thoại ngang (≤ 700 px, hoặc ≤ 820 px có tai thỏ): nút Máu và đèn lồng dời lên hàng phía trên cụm nút kỹ năng, không còn nằm giữa vùng chơi (Hank K-251230-418, DR-20).
 - Nút kỹ năng trên điện thoại không còn in chữ J/K/L/␣; nút chưa mở hiện 🔒 và số cấp to, viền đứt (Hank K-251230-418, DR-08). Máy tính giữ chữ phím như cũ.

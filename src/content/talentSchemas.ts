@@ -137,6 +137,8 @@ export const TalentsSchema = z
     /** Khoá T4 riêng (PD-516, sửa PD-500): false = T4 không mua / không mở sớm, chiêu lớn T4 không vào kho, Lối dùng tối đa T3. Mở lại khi có Giáp Cỗ Máy (0.9.7). */
     t4Live: z.boolean().default(false),
     budget: z.number().int().min(1),
+    /** Điểm theo mốc Thử Luyện (E2-1): bật = điểm = max(2 × mốc xong, đã tiêu); tắt = ngân sách `budget` như 0.9.2. Bật cùng 4a. */
+    earnLive: z.boolean().default(false),
     trees: z.array(TalentTreeSchema),
   })
   .superRefine((v, ctx) => {

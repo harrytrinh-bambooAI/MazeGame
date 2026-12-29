@@ -1,7 +1,7 @@
 // Cây Trấn Phái (US-091-7, 091-8, 091-10): ngân sách 8, giá, cổng cấp / nhiệm vụ Thử Luyện. Hàm thuần; luật cây ở domain, sim chỉ nhận số đã tính.
 // Cờ `tal:<classId>:<nodeId>` = true (theo nghề, đổi nghề không mất). T0 (Lối đang chọn) miễn phí; mỗi nghề 2 Lối (US-092-4), ngân sách 8 dùng chung: một Lối trọn tốn 6, Lối kia chỉ còn 2.
 import type { ClassId, Content, StoryQuest, TalentNode, TalentTree } from '@/content';
-import { storyDone, storyStatus, type StoryStatus } from '../story/story';
+import { storyDone, storyFlag, storyStatus, type StoryStatus } from '../story/story';
 import { masteryStars } from './mastery';
 
 type Flags = Readonly<Record<string, true>>;
@@ -56,11 +56,16 @@ const nodeState = (content: Content, classId: ClassId, n: TalentNode, laneId: st
   return n.cost > left ? 'points' : 'open';
 };
 
+/** Điểm kiếm được = 2 × số mốc Thử Luyện TL-<nghề>-10/20/30/40 đã xong (cờ `story:*` theo bé và nghề). Không lưu; `talentSpend` đọc max(earned, spent) khi `talents.earnLive` bật, tắt thì ngân sách 8 như cũ. */
+export const talentEarned = (content: Content, classId: ClassId, flags: Flags): number => {
+  return 2 * [10, 20, 30, 40].filter((m) => content.storyById.has(`TL-${classId}-${m}`) && flags[storyFlag(`TL-${classId}-${m}`)]).length;
+};
+
 /** Điểm đã tiêu / còn lại và trạng thái từng nút. `owned` thường là `talentOwned(...)`. */
 export function talentSpend(content: Content, tree: TalentTree, owned: ReadonlySet<string>, level: number, flags: Flags) {
   const all = nodesOf(tree);
   const spent = all.filter(({ node }) => owned.has(node.id)).reduce((a, { node }) => a + node.cost, 0);
-  const left = content.talents.budget - spent;
+  const left = (content.talents.earnLive ? Math.max(talentEarned(content, tree.classId, flags), spent) : content.talents.budget) - spent;
   return { spent, left, nodes: all.map(({ node, laneId }) => ({ id: node.id, tier: node.tier, cost: node.cost, state: nodeState(content, tree.classId, node, laneId, owned, level, flags, left) })) };
 }
 
