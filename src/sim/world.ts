@@ -24,6 +24,7 @@ import { CREDIT_RADIUS, MAX_PARTY, NO_LOS_PENALTY, REVIVE_RANGE, partyScaleRow, 
 import { Engines } from './engines';
 import './engines/spread';
 import './engines/stack';
+import './engines/chain';
 import type { EnginesOptions } from './engines/types';
 import { NO_INPUT, type HeroInput, type SimEvent, type TelegraphShape } from './types';
 import { compactEvents, NetEncoder, type NetBase, type NetSnap } from './netSnapshot';
@@ -901,6 +902,7 @@ export class World {
       h.castUndo = null;
       getSkill(h.castSkill.behavior).release(this, h.castSkill, h);
       this.bonusSpell(h);
+      if (this.engines) this.engines.onCast(this, h, h.castSkill); // CHUỖI (US-092-2): móc tung chiêu, chỉ khi cờ cỗ máy bật
     }
 
     // Di chuyển.

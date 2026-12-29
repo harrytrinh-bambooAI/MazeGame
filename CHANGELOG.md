@@ -10,6 +10,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Khiên Dày Lên cấp 10 không còn mạnh hơn bé không Lối (chỉ số đo từ 107 xuống còn 99): Khiên Vững cần 4 lớp mới nổ, vòng nổ nhỏ hơn [K-251229-344]
 - Mỗi nghề có thêm Lối thứ hai trong cây Trấn Phái: Hộ vệ Giáo Xuyên Nảy, Pháp sư Phép Kích Phép, Xạ thủ Hạ Một Nổ Nhiều (dữ liệu 5 tầng, tầng 4 vẫn khoá; Phép Kích Phép và Hạ Một Nổ Nhiều chờ động cơ CHUỖI của Ben mới chạy) [K-251229-344]
 - Mỗi Lối có điểm gợi ý 👥 💥 🛡 trong dữ liệu để màn Gợi Ý Lối đọc sau (chưa có màn); bảng đo cỗ máy Lối lên bản v1.03 có 6 Lối và bảng trước/sau [K-251229-344]
+- Lối thứ hai Phép Kích Phép (Pháp sư) và Hạ Một Nổ Nhiều (Xạ thủ) giờ chạy thật: tung chiêu hoặc hạ quái thì chiêu khác của bé tự bắn, vẫn tốn mana và chờ hồi chiêu, vòng chiêu nối nhau tự dừng sau 4 lần [K-251229-345]
 - Vòng Khiên Bùng của Hộ vệ giờ có màu xanh lơ của hệ Kim trong ván thật (trước đó vẫn vàng) [B-K-251229-340]
 - Câu mô tả Sét Nhảy sửa cho đúng: "Sét nhảy sang quái gần, yếu dần" (số không đổi) [B-K-251229-340]
 - Bộ test case cho đợt 0.9.1 (Lối Chơi Bùng Nổ: cây Trấn Phái 3 nghề, cỗ máy Sét Nhảy / Khiên Dày Lên / Dấu Chồng, tẩy điểm ở Làng, chơi chung): 129 ca, mới viết, chưa chạy, game không đổi (Anna, B-K-251229-310).

@@ -1,5 +1,6 @@
 // Khung cỗ máy 0.9.1 (US-091-1..4): kiểu dùng chung. Sim chỉ nhận SỐ ĐÃ TÍNH (luật cây / ⭐ nằm ở domain, US-091-7/9).
 // Kiểu tạm theo thẻ B-314 (Charlie, dữ liệu Lối): `EngineLane` = { kind, params } cho từng chỗ; khi có engines.json chỉ cần đổ số vào đây.
+import type { SkillDef } from '@/content';
 import type { Enemy } from '../enemy';
 import type { Hero } from '../hero';
 import type { World } from '../world';
@@ -20,6 +21,10 @@ export interface LaneParams {
   burstMul?: number;
   /** TÍCH kiểu Khiên Dày Lên: > 0 = lớp chồng lên BÉ mỗi lần bé chặn đòn (không chồng lên quái); nổ quanh bé, sát thương = công của bé × burstMul. */
   onBlock?: number;
+  /** CHUỖI (US-092-2): > 0 = bé TUNG chiêu thì xếp hàng kích chiêu kế (ô K → L → SPACE, bỏ ô nguồn) của chính bé. */
+  onCast?: number;
+  /** CHUỖI (US-092-2): > 0 = bé HẠ quái thì xếp hàng kích chiêu (ô K → L → SPACE) nhắm quái kề gần nhất trong `range` ô (khoảng cách, uid). */
+  onKill?: number;
 }
 
 /** Cộng thêm theo ⭐ (`mastery.perStar`): chỉ cộng vào khoá ĐÃ có trong tham số; không đổi sát thương đòn đơn. */
@@ -48,6 +53,8 @@ export interface Activation {
   /** LAN: quái đã trúng trong chuỗi + số nhảy còn lại. */
   hit?: number[];
   left?: number;
+  /** CHUỖI: ô chiêu nguồn (tung chiêu); vắng = nguồn là hạ quái. */
+  key?: 'K' | 'L' | 'SPACE';
 }
 
 export interface EngineHooks {
@@ -55,6 +62,8 @@ export interface EngineHooks {
   onKill?(en: EngineCtx, w: World, e: Enemy): void;
   /** Bé chặn một đòn (heroBlock, đầy hoặc một phần). */
   onBlock?(en: EngineCtx, w: World, h: Hero, lane: EngineLane): void;
+  /** Bé vừa thả chiêu `skill` (đường tung chiêu thường, sau `castMs`). */
+  onCast?(en: EngineCtx, w: World, h: Hero, skill: SkillDef, lane: EngineLane): void;
   /** Chạy MỘT kích hoạt đã tới lượt (qua trần hàng đợi). */
   run?(en: EngineCtx, w: World, act: Activation, lane: EngineLane | null): void;
 }

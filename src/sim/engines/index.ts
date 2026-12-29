@@ -1,5 +1,6 @@
 // Khung cỗ máy (US-091-2): hàng đợi kích hoạt có trần, chọn mục tiêu tất định (khoảng cách, uid), KHÔNG rút `rng`.
 // Cờ tắt: `World.engines === null`, mọi móc ở world.ts là `if (this.engines)` → không vào nhánh, không cấp bộ nhớ.
+import type { SkillDef } from '@/content';
 import { TILE } from '../grid';
 import type { Enemy } from '../enemy';
 import type { Hero } from '../hero';
@@ -51,7 +52,8 @@ export class Engines implements EngineCtx {
 
   /** Xếp hàng; `from` = kích hoạt sinh ra nó (khác động cơ → depth + 1). Trả false nếu bị bỏ vì quá `maxDepth`. */
   enqueue(act: Activation, from?: Activation): boolean {
-    if (from) act.depth = from.depth + (from.kind === act.kind ? 0 : 1);
+    // CHUỖI luôn +1 (EST-092 R1): vòng A → B → A cùng loại `chain` phải chạm `maxDepth`; LAN/TÍCH giữ luật cũ.
+    if (from) act.depth = from.depth + (from.kind === act.kind && act.kind !== 'chain' ? 0 : 1);
     if (act.depth > ENGINE_CAP.maxDepth) {
       this.stats.dropped++;
       return false;
@@ -102,6 +104,11 @@ export class Engines implements EngineCtx {
   onHit(w: World, e: Enemy, seat: number, dmg: number, killed: boolean) {
     const lane = this.laneOf(seat);
     if (lane) registry.get(lane.kind)?.onHit?.(this, w, e, seat, dmg, killed, lane);
+  }
+
+  onCast(w: World, h: Hero, skill: SkillDef) {
+    const lane = this.laneOf(h.seat);
+    if (lane) registry.get(lane.kind)?.onCast?.(this, w, h, skill, lane);
   }
 
   onBlock(w: World, h: Hero) {

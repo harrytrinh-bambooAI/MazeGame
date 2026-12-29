@@ -31,7 +31,8 @@ const EXPECT = {
 /** Cấp 35 chưa mở T4 (⭐ < 4) vẫn là T3: khuôn §0.3 đặt ≥ 400 cho T4 ("Cấp 35–40 · T4 · 3đ"), T3 theo dòng cấp 30 (> 100). */
 const expectOf = (r) => EXPECT[r.level === 35 && r.tier < 4 ? 30 : r.level];
 const f = (x, n = 0) => x.toFixed(n);
-const NAME = { khien_day_len: 'Khiên Dày Lên', set_nhay: 'Sét Nhảy', dau_chong: 'Dấu Chồng', giao_xuyen_nay: 'Giáo Xuyên Nảy' };
+const NAME = { khien_day_len: 'Khiên Dày Lên', set_nhay: 'Sét Nhảy', dau_chong: 'Dấu Chồng', giao_xuyen_nay: 'Giáo Xuyên Nảy', phep_kich_phep: 'Phép Kích Phép (CHUỖI)', ha_mot_no_nhieu: 'Hạ Một Nổ Nhiều (CHUỖI)' };
+/** Lối CHUỖI (K-251229-345): bé bấm K mỗi 1 s ở cả hai lượt bật / tắt (cần tung chiêu); Lối khác không bấm. */
 const L = [];
 L.push('# Bảng đo cỗ máy Lối · AC-091-6-8', '', 'Phiên bản: v1.03 · ' + new Date().toLocaleDateString('sv') + ' · Justin (Dev BE) · thẻ K-251229-344 (v1.02 Ben B-K-251229-335, v1.01 Ben B-K-251229-329, v1.00 Will B-K-251229-328)', '');
 L.push('Mọi số là [tạm]. Công cụ CHỈ ĐO; số trong `engines.json` chỉnh tay ở B-K-251229-329, B-K-251229-335 và K-251229-344 (Khiên Dày Lên cấp 10, 3 Lối thứ 2). Dữ liệu thô: `bench-engine.json` (v1.00: `bench-engine.v1.00.json`, v1.01: `bench-engine.v1.01.json`, v1.02: `bench-engine.v1.02.json`). Chạy lại: `node tools/bench-engine.mjs`.', '');
@@ -50,7 +51,7 @@ for (const r of d.rows) {
   const [ok, txt] = expectOf(r);
   const good = ok(r.index);
   if (!good) dev.push(r);
-  L.push(`| ${NAME[r.lane]} | ${r.level} | T${r.tier} · ⭐${r.stars} | ${f(r.dpsOff, 1)} | ${f(r.dpsOn, 1)} | **${f(r.index)}** | ${f(r.idxMin)}–${f(r.idxMax)} | ${txt} | ${good ? 'khớp' : '**LỆCH**'} | ${f(r.engShare * 100)}% | ${f(r.engHits)} | ${f(r.blocks, 1)} | ${f(r.hitsPerKill, 1)} |`);
+  L.push(`| ${NAME[r.lane] ?? r.lane} | ${r.level} | T${r.tier} · ⭐${r.stars} | ${f(r.dpsOff, 1)} | ${f(r.dpsOn, 1)} | **${f(r.index)}** | ${f(r.idxMin)}–${f(r.idxMax)} | ${txt} | ${good ? 'khớp' : '**LỆCH**'} | ${f(r.engShare * 100)}% | ${f(r.engHits)} | ${f(r.blocks, 1)} | ${f(r.hitsPerKill, 1)} |`);
 }
 L.push('', `Ô lệch khuôn mẫu: ${dev.length} / ${d.rows.length}.`, '');
 /** Lý do ô còn lệch sau B-K-251229-329 (chỉ chỉnh số, không đổi logic cỗ máy); đề xuất cho 0.9.2. */
@@ -98,7 +99,7 @@ if (prev) {
   for (const r of d.rows) {
     const o = prev.rows.find((x) => x.lane === r.lane && x.level === r.level && x.tier === r.tier && x.stars === r.stars);
     const [ok, txt] = expectOf(r);
-    L.push(`| ${NAME[r.lane]} | ${r.level} | T${r.tier} · ⭐${r.stars} | ${txt} | ${o ? f(o.index) : '—'} | **${f(r.index)}** | ${ok(r.index) ? 'khớp' : '**LỆCH**'} |`);
+    L.push(`| ${NAME[r.lane] ?? r.lane} | ${r.level} | T${r.tier} · ⭐${r.stars} | ${txt} | ${o ? f(o.index) : '—'} | **${f(r.index)}** | ${ok(r.index) ? 'khớp' : '**LỆCH**'} |`);
   }
 }
 L.push('', '## Đơn mục tiêu theo ⭐ (cấp 40, T4, một quái máu rất lớn)', '');

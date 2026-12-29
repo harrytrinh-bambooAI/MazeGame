@@ -17,12 +17,16 @@ const SEEDS = ['b1', 'b2', 'b3', 'b4', 'b5'];
 const TICKS = 3600; // 60 s
 const FOES = 5;
 const WEAPON = { guardian: 'sword', ranger: 'bow', mage: 'wand' } as const;
+/** CHUỖI (US-092-2, K-251229-345): mọi Lối `chain` trong engines.json; bé bấm K khi đo (`cast`). */
+const chainData = content.engines.lanes.filter((l) => l.engine === 'chain').map((l) => ({ id: l.id, cls: l.classId, cast: true }));
 const LANES = [
-  { id: 'khien_day_len', cls: 'guardian' as ClassId },
-  { id: 'set_nhay', cls: 'mage' as ClassId },
-  { id: 'dau_chong', cls: 'ranger' as ClassId },
-  { id: 'giao_xuyen_nay', cls: 'guardian' as ClassId },
+  { id: 'khien_day_len', cls: 'guardian' as ClassId, cast: false },
+  { id: 'set_nhay', cls: 'mage' as ClassId, cast: false },
+  { id: 'dau_chong', cls: 'ranger' as ClassId, cast: false },
+  { id: 'giao_xuyen_nay', cls: 'guardian' as ClassId, cast: false },
+  ...chainData,
 ];
+const laneAt = (id: string, t: number, s: number): EngineLane => laneOfLoadout(content, { id, t, s })!;
 /** Cấp → tầng + ⭐ (T1 cấp 10, T2 cấp 20, T3 cấp 30, T4 cấp 40; cấp 35 mở sớm T4 khi ⭐ ≥ 4). */
 const ROWS = [
   { level: 1, t: 0, s: 0 },
@@ -38,7 +42,8 @@ const MAP = [ROW, ...Array.from({ length: 12 }, (_, i) => '#' + (i === 1 ? '.P' 
 const wolf = content.enemies.get('moss_wolf')!;
 
 /** Một ván 60 s: bé + quái thường cùng cấp (5 con, chết thì thế con mới), bé luôn đuổi quái gần nhất và đánh thường (nhịp cố định). */
-function run(cls: ClassId, level: number, lane: EngineLane | null, seed: string, foes: number, tank = false) {
+/** `cast`: bé bấm K mỗi 1 s (Lối CHUỖI cần tung chiêu; đo cả bật lẫn tắt cùng nhịp). Lối cũ không bấm → số y bản v1.02. */
+function run(cls: ClassId, level: number, lane: EngineLane | null, seed: string, foes: number, tank = false, cast = false) {
   const stats = referenceHeroStats(content, cls, level);
   const w = new World(parseAsciiLevel('t', 'forest', level, MAP), content, { seed, heroStats: stats, heroGear: referenceHeroGear(content, cls, level), ...(lane ? { engines: { lanes: [lane] } } : {}) });
   const h = w.heroes[0]!;
@@ -63,7 +68,7 @@ function run(cls: ClassId, level: number, lane: EngineLane | null, seed: string,
     const d = near ? Math.hypot(near.pos.x - h.pos.x, near.pos.y - h.pos.y) || 1 : 1;
     const mx = near && d > 30 ? (near.pos.x - h.pos.x) / d : 0;
     const my = near && d > 30 ? (near.pos.y - h.pos.y) / d : 0;
-    w.step({ ...NO_INPUT, mx, my, attack: t % (tank ? 120 : 30) === 0 });
+    w.step({ ...NO_INPUT, mx, my, attack: t % (tank ? 120 : 30) === 0, ...(cast && t % 60 === 0 ? { skill: 'K' as const } : {}) });
     for (const ev of w.drainEvents()) {
       if (ev.type === 'enemyHit') {
         total += ev.damage;
@@ -79,8 +84,8 @@ function run(cls: ClassId, level: number, lane: EngineLane | null, seed: string,
 }
 
 const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
-function measure(cls: ClassId, level: number, lane: EngineLane | null, foes: number, tank = false) {
-  const rs = SEEDS.map((s) => run(cls, level, lane, s, foes, tank));
+function measure(cls: ClassId, level: number, lane: EngineLane | null, foes: number, tank = false, cast = false) {
+  const rs = SEEDS.map((s) => run(cls, level, lane, s, foes, tank, cast));
   return { per: rs.map((r) => r.dps), hitsPerKill: avg(rs.map((r) => r.hitsPerKill)), engHits: avg(rs.map((r) => r.engHits)), dps: avg(rs.map((r) => r.dps)), directPerHit: avg(rs.map((r) => r.directPerHit)), engShare: avg(rs.map((r) => r.engShare)), blocks: avg(rs.map((r) => r.blocks)), kills: avg(rs.map((r) => r.kills)) };
 }
 
@@ -89,9 +94,9 @@ describe.runIf(process.env.BENCH_ENGINE === '1')('bench-engine', () => {
     const rows: unknown[] = [];
     for (const L of LANES)
       for (const r of ROWS) {
-        const lane = laneOfLoadout(content, { id: L.id, t: r.t, s: r.s })!;
-        const off = measure(L.cls, r.level, null, FOES);
-        const on = measure(L.cls, r.level, lane, FOES);
+        const lane = laneAt(L.id, r.t, r.s);
+        const off = measure(L.cls, r.level, null, FOES, false, L.cast);
+        const on = measure(L.cls, r.level, lane, FOES, false, L.cast);
         const idx = on.per.map((d, i) => (d / off.per[i]!) * 100); // cùng seed bật / tắt
         rows.push({ lane: L.id, cls: L.cls, level: r.level, tier: r.t, stars: r.s, dpsOff: off.dps, dpsOn: on.dps, index: (on.dps / off.dps) * 100, idxMin: Math.min(...idx), idxMax: Math.max(...idx), engShare: on.engShare, engHits: on.engHits, blocks: on.blocks, kills: on.kills, hitsPerKill: off.hitsPerKill });
       }
@@ -99,17 +104,17 @@ describe.runIf(process.env.BENCH_ENGINE === '1')('bench-engine', () => {
     const tiers: unknown[] = [];
     for (const L of LANES)
       for (const level of [1, 10, 20, 30, 35, 40]) {
-        const off = measure(L.cls, level, null, FOES);
+        const off = measure(L.cls, level, null, FOES, false, L.cast);
         for (const t of [0, 1, 2, 3]) {
-          const on = measure(L.cls, level, laneOfLoadout(content, { id: L.id, t, s: 0 })!, FOES);
+          const on = measure(L.cls, level, laneAt(L.id, t, 0), FOES, false, L.cast);
           tiers.push({ lane: L.id, level, tier: t, index: (on.dps / off.dps) * 100, engShare: on.engShare, engHits: on.engHits });
         }
       }
     const single: unknown[] = [];
     for (const L of LANES)
       for (const s of [0, 5]) {
-        const lane = laneOfLoadout(content, { id: L.id, t: 4, s })!;
-        const m = measure(L.cls, 40, lane, 1, true);
+        const lane = laneAt(L.id, 4, s);
+        const m = measure(L.cls, 40, lane, 1, true, L.cast);
         single.push({ lane: L.id, level: 40, tier: 4, stars: s, directPerHit: m.directPerHit, dps: m.dps, engShare: m.engShare, engHits: m.engHits, blocks: m.blocks });
       }
     writeFileSync(process.env.BENCH_ENGINE_OUT!, JSON.stringify({ seeds: SEEDS, ticks: TICKS, foes: FOES, rows, tiers, single }, null, 1));
