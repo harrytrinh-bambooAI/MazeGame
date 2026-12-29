@@ -41,6 +41,8 @@ import { KEY_SPRITE } from '../view/LevelView';
 import type { MazeScene } from './MazeScene';
 
 /** Màn đua cố định (không tính "Nhanh" — đó là mê cung thật, vẫn cần mục tiêu tìm cổng). */
+/** Nút DOM trong suốt phủ icon HUD (AC-E1-3-4/-17): nhận chạm, cạnh ≥ 44 CSS px. */
+const HUD_HIT_CSS = 'position:fixed;pointer-events:auto;background:transparent;border:0;padding:0;margin:0;-webkit-tap-highlight-color:transparent';
 const isRaceTrack = (levelId: string) => {
   const k = raceKindOf(levelId);
   return k === 'race' || k === 'trap' || k === 'cart';
@@ -96,8 +98,6 @@ export class HudScene extends Phaser.Scene {
   private powerKey = '';
   private powerVal = -1;
   private powerTween?: Phaser.Tweens.Tween;
-  private modeBase = '';
-  private modeBudget = 0;
   private goldText!: Phaser.GameObjects.Text;
   private keyText!: Phaser.GameObjects.Text;
   /** Vị trí ô chìa (toạ độ HUD) — chip nhặt của đội bay về đây (PD-475). */
@@ -109,6 +109,26 @@ export class HudScene extends Phaser.Scene {
   objFullText = '';
   private ariaGoal = '';
   private objHead!: Phaser.GameObjects.Text;
+  /** DR-03 (K-251230-417): hàng 1 của khung mục tiêu = icon chế độ · icon mục tiêu · chip 👾cấp · vòng ngày/đêm; chữ đầy đủ (bật) ở hàng 2 = `objective`. */
+  private goalRow!: Phaser.GameObjects.Text;
+  private mobLv: Phaser.GameObjects.Text | null = null;
+  /** Đơn vị khung mục tiêu: 1 px của mock Dom (khung 224 px) tính theo toạ độ HUD. */
+  private os = 1;
+  /** Vòng ngày / đêm: chỗ vẽ (toạ độ HUD) do bố cục đặt, nhãn đọc (mm:ss) cho lớp DOM `clock`. */
+  private ringAt: { x: number; y: number; r: number } | null = null;
+  private clockLabel = '';
+  /** Lớp DOM trong suốt: vòng ngày/đêm (img + aria-label), vùng chạm 44 px đồng hồ cỗ máy, hộp giải thích 1 câu. */
+  private hudDom: {
+    clock: HTMLButtonElement;
+    mob: HTMLButtonElement;
+    gauge: HTMLButtonElement;
+    cards: HTMLButtonElement[];
+    tip: HTMLElement;
+    root: HTMLElement;
+    show(owner: HTMLElement, rect: Rect, text: string, col: string, iconSrc?: string): void;
+    hitBtn(testid: string): HTMLButtonElement;
+  } | null = null;
+  private tipUntil = 0;
   private prompt!: Phaser.GameObjects.Text;
   private perfText!: Phaser.GameObjects.Text;
   private skillK!: Phaser.GameObjects.Container;
@@ -121,6 +141,10 @@ export class HudScene extends Phaser.Scene {
   private touchUi: TouchControls | null = null;
   private touchOn = false;
   private clockY = 112;
+  private clockOn = false;
+  /** AC-E1-3-9: số chìa lần trước (nhặt thêm → 🔑 phóng 1,3× trong 300 ms; giảm chuyển động → khung sáng 300 ms) và độ phóng hiện tại 0..1. */
+  private prevKeys = -1;
+  keyPulse = 0;
   /** Hàng icon vật bổ trợ (K-397): vòng rút dần (Graphics) + hình + lớp DOM trong suốt giữ aria-label / đo kích thước. */
   private buffGfx!: Phaser.GameObjects.Graphics;
   private buffImgs = new Map<BuffId, Phaser.GameObjects.Image>();
@@ -152,7 +176,6 @@ export class HudScene extends Phaser.Scene {
   private bigMap: { layer: Phaser.GameObjects.Container; img: { x: number; y: number }; dot: Phaser.GameObjects.Arc; goal: Phaser.GameObjects.Graphics; scale: number } | null = null;
   private clockIcon!: Phaser.GameObjects.Graphics;
   private bossBar?: { g: Phaser.GameObjects.Graphics; name: Phaser.GameObjects.Text; tip: Phaser.GameObjects.Text };
-  private clockText!: Phaser.GameObjects.Text;
   /** US-VIS-05: huy hiệu 🏮 + giây còn lại khi đèn lồng đang sáng (cùng hàng đồng hồ ngày/đêm). */
   private lanternText!: Phaser.GameObjects.Text;
   /** Không gian HUD (đơn vị vẽ) — xem chú thích đầu file. */
@@ -352,7 +375,72 @@ export class HudScene extends Phaser.Scene {
     this.buffImgs = new Map();
     this.buffGfx = this.add.graphics().setDepth(4);
     ensureBuffTextures(this);
+    // Lớp DOM trong suốt (US-093-6 + DR-03 + AC-E1-3-17): mỗi icon HUD là một nút ≥ 44 px có aria-label; chạm → hộp giải thích 1 câu ≤ 60 ký tự, chạm ngoài / sau 4 s → đóng.
+    // `clock` (vòng ngày/đêm), `mob-level` (chip 👾), `team-card` (thẻ đội), `machine-gauge` (đồng hồ cỗ máy), `machine-gauge-tip` (hộp giải thích).
+    const domRoot = document.createElement('div');
+    domRoot.dataset['testid'] = 'hud-dom';
+    domRoot.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:8;pointer-events:none';
+    const tipEl = document.createElement('div');
+    tipEl.dataset['testid'] = 'machine-gauge-tip';
+    tipEl.setAttribute('role', 'status');
+    tipEl.hidden = true;
+    const closeTip = () => {
+      tipEl.hidden = true;
+      tipEl.dataset['owner'] = '';
+      this.tipUntil = 0;
+    };
+    const show = (owner: HTMLElement, rect: Rect, text: string, col: string, iconSrc?: string) => {
+      if (!tipEl.hidden && tipEl.dataset['owner'] === owner.dataset['testid'] + (owner.dataset['i'] ?? '')) return closeTip();
+      const txt = document.createElement('span');
+      txt.textContent = text;
+      const kids: HTMLElement[] = [];
+      if (iconSrc) {
+        const icon = document.createElement('img');
+        icon.src = iconSrc;
+        icon.alt = '';
+        icon.style.cssText = 'width:24px;height:24px;flex:none';
+        kids.push(icon);
+      }
+      tipEl.replaceChildren(...kids, txt);
+      tipEl.style.cssText = `position:fixed;display:flex;align-items:center;gap:6px;box-sizing:border-box;max-width:260px;padding:6px 8px;background:#14122b;color:#f4f1e8;border:2px solid ${col};border-radius:10px;font:600 12px/1.25 var(--font);pointer-events:none;left:${Math.min(rect.x + rect.w + 8, innerWidth - 270)}px;top:${rect.y + rect.h / 2 - 20}px`;
+      tipEl.dataset['owner'] = owner.dataset['testid'] + (owner.dataset['i'] ?? '');
+      tipEl.hidden = false;
+      this.tipUntil = this.time.now + 4000;
+    };
+    const hitBtn = (testid: string) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.tabIndex = -1; // không chen vào thứ tự Tab của màn chơi
+      b.dataset['testid'] = testid;
+      b.hidden = true;
+      b.style.cssText = HUD_HIT_CSS;
+      domRoot.append(b);
+      return b;
+    };
+    const clockEl = hitBtn('clock');
+    const mobEl = hitBtn('mob-level');
+    const gaugeBtn = hitBtn('machine-gauge');
+    domRoot.append(tipEl);
+    document.body.append(domRoot);
+    this.hudDom = { clock: clockEl, mob: mobEl, gauge: gaugeBtn, cards: [], tip: tipEl, root: domRoot, show, hitBtn };
+    this.tipUntil = 0;
+    clockEl.addEventListener('click', () => this.ringAt && show(clockEl, this.toCss(this.ringAt.x - this.ringAt.r, this.ringAt.y - this.ringAt.r, this.ringAt.r * 2, this.ringAt.r * 2), this.clockLabel, '#8f96d8'));
+    mobEl.addEventListener('click', () => this.mobLv && show(mobEl, this.toCss(this.mobLv.x - this.mobLv.width, this.mobLv.y - this.mobLv.height / 2, this.mobLv.width, this.mobLv.height), mobEl.getAttribute('aria-label') ?? '', '#ffd23f'));
+    gaugeBtn.addEventListener('click', () => {
+      const m = this.maze.gauge();
+      const gi = this.gaugeInfo();
+      if (!m || !gi) return closeTip();
+      const desc = this.app.content.engines.lanes.find((l) => l.id === m.laneId)?.desc ?? '';
+      show(gaugeBtn, gi.rect, `${m.name} · ${desc}`, { kim: '#2de2ff', set: '#b266ff', tv: '#9bff3c' }[m.el], `${import.meta.env.BASE_URL}icons/talent/${m.laneId}_loi.svg`);
+    });
+    const tipAway = (e: PointerEvent) => {
+      if (!tipEl.hidden && !(e.target instanceof HTMLElement && e.target.closest('[data-testid="hud-dom"]'))) closeTip();
+    };
+    addEventListener('pointerdown', tipAway, true);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      removeEventListener('pointerdown', tipAway, true);
+      domRoot.remove();
+      this.hudDom = null;
       this.buffDom?.remove();
       this.buffDom = null;
       offSa();
@@ -399,34 +487,29 @@ export class HudScene extends Phaser.Scene {
     this.statusC = this.add.container(L - 20, T - 18, statusBits);
     if (this.maze.party) this.buildTeamStrip();
 
-    // Mục tiêu (phải trên). Màn nhỏ: thu 1 dòng, chạm để mở hết.
+    // Mục tiêu (phải trên) — DR-03: hàng 1 icon (chế độ · mục tiêu · 👾cấp · vòng ngày/đêm), hàng 2 chữ đầy đủ khi bật; bố cục đặt ở update().
     const ox = W - R - this.objW;
+    const os = (this.os = this.objW / 224);
+    this.prevKeys = -1;
+    this.keyPulse = 0;
     this.objPanel = this.add.rectangle(W - R, T, this.objW, 74, 0x14122b, 0.72).setOrigin(1, 0).setStrokeStyle(2, COLORS.orange, 0.6);
     this.objPanel.setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.touchOn && this.openQuestBoard()); // cảm ứng: vùng chạm DOM lo (tránh bấm đôi)
-    this.icon(ox + 24, T + 24, 'quest_marker', 24);
-    this.objHead = this.text(ox + 42, T + 10, 15, '#FF7A1A').setText('MỤC TIÊU  ·  G: gợi ý');
-    // IN-56: cấp của màn đang chơi (LevelDef.level — chính cấp sim dùng sinh quái); làng không có cấp.
-    if (this.maze.world.level.id !== 'village') this.text(W - R - 10, T + 10, 15, '#FFD23F', true).setOrigin(1, 0).setText(`Quái Lv ${this.maze.world.level.level}`);
-    this.objective = this.text(ox, T + 34, 15).setWordWrapWidth(this.objW - 20).setLineSpacing(4);
-    this.objKey = this.keyIcon(ox, T + 34, 24).setOrigin(0, 0.5).setVisible(false);
-    // IN-34: tên màn cốt truyện + "Màn x/y" của vùng (dòng dưới tiêu đề khung Mục tiêu; IN-57: thêm 🌀 tự do / 🏁 thử thách).
+    this.objHead = this.text(0, 0, 12 * os, '#C9C6E0').setOrigin(1, 0.5);
+    // IN-56: cấp của màn đang chơi (LevelDef.level — chính cấp sim dùng sinh quái); làng không có cấp. DR-03: chip 👾 + số, thay chữ "Quái Lv".
+    this.mobLv = this.maze.world.level.id !== 'village' ? this.text(0, 0, 14 * os, '#FFD23F', true).setOrigin(1, 0.5).setText(`👾${this.maze.world.level.level}`) : null;
+    this.objective = this.text(ox, T, 20 * os).setWordWrapWidth(this.objW - 16 * os).setLineSpacing(4);
+    this.goalRow = this.text(ox, T, 20 * os);
+    this.objKey = this.keyIcon(ox, T, 24).setOrigin(0, 0.5).setVisible(false);
+    // IN-34: tên màn cốt truyện + "Màn x/y" của vùng; IN-57: 🌀 tự do / 🏁 thử thách. DR-03: chỉ icon (cốt truyện: 📜 x/y), không chữ.
     const stage = playingStage(this.maze.world.content, this.maze.world.level.id);
     const lid = this.maze.world.level.id;
     const rk = raceKindOf(lid);
-    const modeLabel = stage
-      ? `📜 ${stage.no ? `${stage.no}/${stage.total} · ` : ''}${stage.title}`
-      : lid === 'village' ? '' : rk === 'quick' ? '⚡ Nhanh' : rk ? '🏁 Thử thách' : '🌀 Mê cung tự do';
+    const modeLabel = stage ? `📜${stage.no ? ` ${stage.no}/${stage.total}` : ''}` : lid === 'village' ? '' : rk === 'quick' ? '⚡' : rk ? '🏁' : '🌀';
     this.modeText = null; // HUD dựng lại (đổi cỡ / làng sau ván tự do) → bỏ tham chiếu dấu chế độ cũ
     this.powerVal = -1;
     this.powerTween = undefined;
     this.powerKey = ''; // chữ chiến lực mới trống sau dựng lại → buộc đặt lại số (lỗi chip ⚡ trống)
-    if (modeLabel) {
-      this.modeBudget = this.objW - 20; // dưới tiêu đề khung Mục tiêu (giữa trên là nút cảm ứng Dừng/Balo/Gợi ý)
-      this.modeBase = modeLabel;
-      this.objective.setY(T + 56);
-      this.modeText = this.text(ox, T + 34, 15, stage ? '#FFD23F' : '#7FE8FF').setData('testid', stage ? 'hud-stage' : 'hud-mode');
-      this.fitMode(modeLabel);
-    }
+    if (modeLabel) this.modeText = this.text(ox, T, 20 * os, stage ? '#FFD23F' : '#7FE8FF').setOrigin(0, 0.5).setText(modeLabel).setData('testid', stage ? 'hud-stage' : 'hud-mode');
     this.hintText = this.text(cx, H - B - 160, 17, '#FFD23F').setOrigin(0.5).setWordWrapWidth(Math.min(640, W * 0.5)).setAlign('center');
     this.hintGfx = this.add.graphics();
     const kb = this.input.keyboard!;
@@ -437,7 +520,6 @@ export class HudScene extends Phaser.Scene {
 
     // Đồng hồ ngày/đêm + bản đồ nhỏ (dưới khung mục tiêu; màn nhỏ: bản đồ sang trái, dưới khung trạng thái).
     this.clockIcon = this.add.graphics();
-    this.clockText = this.text(this.compact ? ox + 40 : W - R - 280, T + 84, 15, '#C9C6E0');
     this.lanternText = this.text(0, T + 84, 15, '#FFD27F');
     this.lanternImg = this.icon(0, T + 84, 'lantern', 16, 'icons_ui').setVisible(false);
     this.buildMinimap();
@@ -760,14 +842,14 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** Đặt hình chìa vào chỗ khoảng trống em ở dòng đầu của khung Mục tiêu (đo bề rộng "▸ " bằng canvas của Text). */
-  private placeObjKey(on: boolean) {
+  private placeObjKey(on: boolean, t: Phaser.GameObjects.Text) {
     this.objKey.setVisible(on);
     if (!on) return;
-    const t = this.objective;
     t.style.syncFont(t.canvas, t.context);
     const fs = parseFloat(String(t.style.fontSize));
     const em = t.context.measureText('\u2003').width;
-    this.objKey.setDisplaySize(fs, fs).setPosition(t.x + t.style.strokeThickness / 2 + t.context.measureText('▸ ').width + em / 2 - fs / 2, t.y + fs * 0.68);
+    const k = fs * (1 + 0.3 * this.keyPulse);
+    this.objKey.setDisplaySize(k, k).setPosition(t.x + t.style.strokeThickness / 2 + em / 2 - k / 2, t.y + fs * 0.68 - (k - fs) / 2);
   }
 
   /** Chạm khung mục tiêu: mở hết / thu 1 dòng. */
@@ -851,8 +933,8 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** Khung các mảng HUD (CSS px) — test kiểm nút cảm ứng không đè HUD. */
-  panelRects(): { id: string; r: Rect }[] {
-    const out: { id: string; r: Rect }[] = [
+  panelRects(): { id: string; r: Rect; cards?: number }[] {
+    const out: { id: string; r: Rect; cards?: number }[] = [
       { id: 'status', r: this.toCss(this.L, this.T, this.panelW, 128) },
       { id: 'objective', r: this.toCss(this.objPanel.x - this.objPanel.width, this.objPanel.y, this.objPanel.width, this.objPanel.height) },
     ];
@@ -861,7 +943,13 @@ export class HudScene extends Phaser.Scene {
     for (const k of this.t6?.tiles ?? []) out.push({ id: k.id, r: this.toCss(k.r.x, k.r.y, k.r.w, k.r.h) });
     if (this.mini) out.push({ id: 'minimap', r: this.toCss(this.mini.bg.x, this.mini.bg.y, this.mini.bg.width, this.mini.bg.height) });
     if (this.lanternText.text) out.push({ id: 'lantern', r: this.toCss(this.lanternText.x, this.lanternText.y, this.lanternText.width, this.lanternText.height) });
-    if (this.clockText.text) out.push({ id: 'clock', r: this.toCss(this.clockText.x - 28, this.clockText.y, this.clockText.width + 28, this.clockText.height) });
+    if (this.ringAt && this.clockLabel) out.push({ id: 'clock', r: this.toCss(this.ringAt.x - this.ringAt.r, this.ringAt.y - this.ringAt.r, this.ringAt.r * 2, this.ringAt.r * 2) });
+    // AC-E1-3-1/2: hàng thẻ đội (tổ 2–3 bé; HUD 6 bé có ô `team6-*` riêng). Chơi một mình: không có vùng.
+    if (this.team && !this.t6 && this.team.seats.length) {
+      const n = this.team.seats.length;
+      const cw = Math.min(150, (this.panelW - 6 * (n - 1)) / n);
+      out.push({ id: 'team-strip', r: this.toCss(this.L, this.T + 128 + 6, n * cw + 6 * (n - 1), 28), cards: n });
+    }
     if (this.bossBar?.g.visible) {
       const b = this.bossBarBox;
       out.push({ id: 'bossbar', r: this.toCss(b.x - 6, b.y - 6, b.w + 12, 26) });
@@ -873,7 +961,7 @@ export class HudScene extends Phaser.Scene {
   /** Chữ HUD nhỏ nhất đang hiện (CSS px) — test D3 chữ ≥ 11px. */
   minTextCss(): number {
     const sy = this.canvasRect.height / this.H;
-    const sizes = [this.hpText, this.expText, this.powerText, this.objective, this.objHead, this.goldText, this.clockText].filter((t) => t.visible && t.text).map((t) => parseFloat(String(t.style.fontSize)) * sy);
+    const sizes = [this.hpText, this.expText, this.powerText, this.objective, this.goalRow, this.objHead, this.mobLv, this.goldText].filter((t): t is Phaser.GameObjects.Text => !!t).filter((t) => t.visible && t.text).map((t) => parseFloat(String(t.style.fontSize)) * sy);
     return Math.min(...sizes);
   }
 
@@ -1151,32 +1239,40 @@ export class HudScene extends Phaser.Scene {
     );
   }
 
+  /** Vòng ngày / đêm trong hàng 1 khung mục tiêu (DR-03): lõi ☀ / 🌙, vòng rút dần tới lúc đổi pha; không chữ — thời gian còn lại nằm ở aria-label lớp DOM `clock`. */
   private updateClock() {
     const w = this.maze.world;
     const g = this.clockIcon.clear();
-    const cx = this.compact ? this.objPanel.x - this.objPanel.width + 22 : this.W - this.R - 298;
-    const cy = this.clockY;
-    // Màn đua (🏁 / ⚡ / 🛤️) không cần ngày/đêm — đồng hồ đua ở lớp DOM.
-    // ⏱ Nhanh có đồng hồ 3 phút riêng → không hiện thêm đồng hồ ngày/đêm (BUG-J-04: một đồng hồ).
-    if (!w.hasDayNight || isRaceTrack(w.level.id) || raceKindOf(w.level.id) === 'quick') {
-      this.clockText.setText('');
+    const ring = this.ringAt;
+    const el = this.hudDom?.clock;
+    // Màn đua (🏁 / ⚡ / 🛤️) không cần ngày/đêm — đồng hồ đua ở lớp DOM; ⏱ Nhanh có đồng hồ 3 phút riêng (BUG-J-04: một đồng hồ).
+    if (!ring) {
+      this.clockLabel = '';
+      if (el) el.hidden = true;
       return;
     }
     const c = w.clock;
-    // Biểu tượng theo độ tối THẬT (cùng thứ làm co/giãn tầm nhìn): trăng khi tối quá nửa, mặt trời khi sáng hơn.
-    const night = c.nightness >= 0.5;
+    const night = c.phase === 'night' || c.phase === 'dawn';
+    const total = c.phase === 'night' || c.phase === 'dusk' ? w.dayNight.nightMs : w.dayNight.dayMs;
+    const frac = Math.max(0, Math.min(1, c.untilSwitchMs / total));
+    const col = c.phase === 'night' ? 0x8f96d8 : c.phase === 'dusk' || c.nightSoon ? COLORS.orange : COLORS.gold;
+    g.fillStyle(0x14122b, 0.9).fillCircle(ring.x, ring.y, ring.r);
+    g.lineStyle(3 * this.os, 0xffffff, 0.2).strokeCircle(ring.x, ring.y, ring.r - 2 * this.os);
+    if (frac > 0) g.lineStyle(3 * this.os, col, 1).beginPath().arc(ring.x, ring.y, ring.r - 2 * this.os, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac, false).strokePath();
     if (night) {
-      g.fillStyle(0xc9d1ff).fillCircle(cx, cy, 9);
-      g.fillStyle(0x14122b).fillCircle(cx + 5, cy - 3, 8);
-    } else {
-      const blink = c.nightSoon && Math.floor(this.time.now / 400) % 2 === 0;
-      g.fillStyle(blink ? COLORS.orange : COLORS.gold).fillCircle(cx, cy, 8);
-    }
+      g.fillStyle(0xc9d1ff).fillCircle(ring.x, ring.y, 6 * this.os);
+      g.fillStyle(0x14122b).fillCircle(ring.x + 3 * this.os, ring.y - 2 * this.os, 5 * this.os);
+    } else g.fillStyle(col).fillCircle(ring.x, ring.y, 6 * this.os);
     const s = Math.ceil(c.untilSwitchMs / 1000);
     const mmss = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    const label =
-      c.phase === 'dusk' ? `Trời tối dần · tầm nhìn thu hẹp` : c.phase === 'dawn' ? `Trời sáng dần · tầm nhìn rộng ra` : c.phase === 'night' ? `Đêm · trời sáng sau ${mmss}` : c.nightSoon ? `Sắp tối · ${mmss}` : `Ngày · còn ${mmss}`;
-    this.clockText.setText(label);
+    this.clockLabel =
+      c.phase === 'dusk' ? `Trời tối dần · tầm nhìn thu hẹp · ${mmss}` : c.phase === 'dawn' ? `Trời sáng dần · tầm nhìn rộng ra · ${mmss}` : c.phase === 'night' ? `Đêm · trời sáng sau ${mmss}` : c.nightSoon ? `Sắp tối · ${mmss}` : `Ngày · còn ${mmss}`;
+    if (el) {
+      const r = this.toCss(ring.x - ring.r, ring.y - ring.r, ring.r * 2, ring.r * 2);
+      el.hidden = false;
+      el.style.cssText = `${HUD_HIT_CSS};left:${r.x + r.w / 2 - Math.max(22, r.w / 2)}px;top:${r.y + r.h / 2 - 22}px;width:${Math.max(44, r.w)}px;height:44px`;
+      if (el.getAttribute('aria-label') !== this.clockLabel) el.setAttribute('aria-label', this.clockLabel);
+    }
   }
 
   /**
@@ -1241,10 +1337,11 @@ export class HudScene extends Phaser.Scene {
     }
     const s = Math.ceil((h.visionBonusUntil - w.time) / 1000);
     this.lanternText.setText(`${s}s`);
-    const x = this.clockText.text ? this.clockText.x + this.clockText.width + 12 : this.clockText.x - 28;
+    const x = this.objPanel.x - this.objPanel.width + 12 * this.os;
+    const y = this.T + this.objPanel.height + 10;
     // ICON-01 #17: icon đèn 16 px (ảnh) + số giây (chữ)
-    this.lanternText.setPosition(x + 20, this.clockText.y);
-    this.lanternImg?.setPosition(x + 8, this.clockText.y + this.lanternText.height / 2).setVisible(true);
+    this.lanternText.setPosition(x + 20, y);
+    this.lanternImg?.setPosition(x + 8, y + this.lanternText.height / 2).setVisible(true);
   }
 
   /** Huy hiệu đèn lồng đang hiện (QA/e2e). */
@@ -1400,14 +1497,6 @@ export class HudScene extends Phaser.Scene {
     t.setHotspot('map', m ? this.toCss(m.bg.x, m.bg.y, m.bg.width, m.bg.height) : null);
   }
 
-  /** Dấu chế độ (IN-57): cắt chữ vừa chỗ giữa khung trạng thái và khung mục tiêu. */
-  private fitMode(txt: string) {
-    const lbl = this.modeText;
-    if (!lbl) return;
-    lbl.setText(txt);
-    while (lbl.width > this.modeBudget && lbl.text.length > 8) lbl.setText(lbl.text.slice(0, -2) + '…');
-  }
-
   /** Dòng nhắc tương tác: máy tính giữa dưới (như cũ); cảm ứng → đáy màn, giữa vòng cần ảo và cụm nút. */
   private placePrompt() {
     const p = this.prompt;
@@ -1492,6 +1581,48 @@ export class HudScene extends Phaser.Scene {
     const w = this.maze.world;
     if (!w) return;
     this.updateGauge();
+    const dom = this.hudDom;
+    if (dom) {
+      const gi = this.gaugeInfo();
+      dom.gauge.hidden = !gi;
+      if (gi) {
+        // vùng chạm ≥ 44 × 44 CSS px căn giữa viên thuốc (tràn ra khe trống, không đẩy bản đồ nhỏ)
+        const bw = Math.max(44, gi.rect.w);
+        const css = `${HUD_HIT_CSS};left:${gi.rect.x + gi.rect.w / 2 - bw / 2}px;top:${gi.rect.y + gi.rect.h / 2 - 22}px;width:${bw}px;height:44px`;
+        if (dom.gauge.dataset['css'] !== css) (dom.gauge.dataset['css'] = css), (dom.gauge.style.cssText = css);
+        if (dom.gauge.getAttribute('aria-label') !== gi.label) dom.gauge.setAttribute('aria-label', gi.label);
+      }
+      // AC-E1-3-17: chip 👾 và thẻ đội (hàng team-strip) cũng là nút ≥ 44 px có aria-label; chạm hiện hộp giải thích.
+      const place = (b: HTMLButtonElement, r: Rect | null, label: string) => {
+        b.hidden = !r;
+        if (!r) return;
+        const css = `${HUD_HIT_CSS};left:${r.x + r.w / 2 - Math.max(22, r.w / 2)}px;top:${r.y + r.h / 2 - 22}px;width:${Math.max(44, r.w)}px;height:44px`;
+        if (b.dataset['css'] !== css) (b.dataset['css'] = css), (b.style.cssText = css);
+        if (b.getAttribute('aria-label') !== label) b.setAttribute('aria-label', label);
+      };
+      const lv = this.mobLv;
+      place(dom.mob, lv ? this.toCss(lv.x - lv.width, lv.y - lv.height / 2, lv.width, lv.height) : null, lv ? `Cấp quái trong màn: ${lv.text.replace('👾', '')}` : '');
+      const seats = this.team && !this.t6 ? this.team.seats : [];
+      const cw = seats.length ? Math.min(150, (this.panelW - 6 * (seats.length - 1)) / seats.length) : 0;
+      while (dom.cards.length < seats.length) {
+        const b = dom.hitBtn('team-card');
+        b.dataset['i'] = String(dom.cards.length);
+        b.addEventListener('click', () => {
+          const r = b.getBoundingClientRect();
+          dom.show(b, { x: r.left, y: r.top, w: r.width, h: r.height }, b.getAttribute('aria-label') ?? '', '#7fe8ff');
+        });
+        dom.cards.push(b);
+      }
+      dom.cards.forEach((b, i) => {
+        const seat = seats[i];
+        const o = seat === undefined ? undefined : w.heroes[seat];
+        place(b, o ? this.toCss(this.L + i * (cw + 6), this.T + 128 + 6, cw, 28) : null, o ? `Bạn đồng đội ${i + 1}: máu ${Math.round(Math.max(0, Math.min(1, o.hp / (o.maxHp || 1))) * 100)}%` : '');
+      });
+      if (!dom.tip.hidden && (!gi || this.time.now > this.tipUntil)) {
+        dom.tip.hidden = true;
+        this.tipUntil = 0;
+      }
+    }
     const h = w.hero;
     const c = this.app.character;
     const level = c?.level ?? 1;
@@ -1562,18 +1693,22 @@ export class HudScene extends Phaser.Scene {
     const doorsLeft = w.doors.filter((d) => w.grid.get(d.tx, d.ty) === Tile.Door).length;
     const mainIcons = raceObjective(w.level.id) ?? (quick ? quickObjective(locked, w.partyKeys) : goalIcons({ village: w.level.id === 'village', boss: !!w.boss?.alive, locked: doorsLeft, keys: teamBag(w).keys }));
     // Mục tiêu dạng icon: 🔑 thay bằng khoảng trống em + hình chìa từ atlas đặt đúng chỗ (chữ không nhúng được ảnh).
-    const keyAtIcon = !full && mainIcons.includes('🔑');
-    const lines = [`▸ ${full ? mainFull : keyAtIcon ? mainIcons.replace('🔑', '\u2003') : mainIcons}`];
+    const keyAtIcon = mainIcons.includes('🔑');
+    const keysNow = teamBag(w).keys;
+    if (this.prevKeys >= 0 && keysNow > this.prevKeys) {
+      if (this.app.store.get().settings.reduceMotion) {
+        this.objPanel.setStrokeStyle(2, COLORS.gold, 1);
+        this.time.delayedCall(300, () => this.objPanel.active && this.objPanel.setStrokeStyle(2, COLORS.orange, 0.6));
+      } else this.tweens.addCounter({ from: 0, to: 1, duration: 150, yoyo: true, onUpdate: (t) => (this.keyPulse = t.getValue() ?? 0), onComplete: () => (this.keyPulse = 0) });
+    }
+    this.prevKeys = keysNow;
+    const iconsLine = keyAtIcon ? mainIcons.replace('🔑', '\u2003') : mainIcons;
+    const lines = [full ? mainFull : iconsLine];
     const chips = w.quests.map((q) => ({ done: q.step === 'Hoàn thành!', progress: q.progress, target: q.target }));
     if (!full && chips.length) lines.push(questChips(chips));
     // US-091-10 AC-4: đủ cấp mà chưa xong Thử Luyện của Trấn Phái → nhắc tên (cờ TALENT_LIVE tắt → không có).
     const trial = this.app.character ? talentPendingRitual(this.app.content, this.app.character.classId, this.app.character.level, this.app.character.flags) : null;
     if (trial) lines.push(`📜 ${trial}`);
-    if (this.modeText && !w.level.id.includes('|s=')) {
-      const done = chips.filter((q) => q.done).length;
-      const next = chips.length ? `${this.modeBase} · ✓${done}/${chips.length}` : this.modeBase;
-      if (this.modeText.getData('full') !== next) this.modeText.setData('full', next), this.fitMode(next);
-    }
     let lastStory = '';
     for (const q of full ? w.quests : []) {
       const done = q.step === 'Hoàn thành!';
@@ -1593,24 +1728,59 @@ export class HudScene extends Phaser.Scene {
       const prog = q.templateId === 'treasure' && q.revealed ? q.step : `${q.goal} · ${Math.min(q.progress, q.target)}/${q.target}`;
       lines.push(`${done ? '✓' : '◇'} ${q.name}${done ? ' — xong' : `: ${prog}`}`);
     }
-    // Khung mục tiêu thu gọn (màn nhỏ, mặc định): chỉ dòng chính + số việc còn lại; chạm để mở hết.
+    // Khung mục tiêu (DR-03): hàng 1 luôn là icon; chữ đầy đủ (công tắc) ở hàng 2, tối đa 2 dòng khi thu gọn, chạm để mở hết.
     const open = this.objectiveOpen;
     const more = lines.length - 1;
     const sum = questSummary(chips);
-    this.objective.setFontSize(full ? 15 : 24).setLineSpacing(full ? 4 : 6);
-    this.objective.setText(open || more === 0 ? lines.join('\n') : full ? `${lines[0]}  · +${more}` : `${lines[0]}  ${sum}${trial ? ' 📜' : ''}`);
-    this.placeObjKey(keyAtIcon && this.objective.visible);
-    const arrow = open ? '▲' : '▼';
-    this.objHead.setText(full ? (this.touchOn ? (more > 0 ? `MỤC TIÊU   ${open ? '▲ thu gọn' : '▼ xem hết'}` : 'MỤC TIÊU') : 'MỤC TIÊU  ·  G: gợi ý') : this.touchOn ? (more > 0 ? arrow : '') : '💡 G');
+    const os = this.os;
+    const pad = 6 * os; // viền 2 + đệm 4 (đo lại so 0.9.2: khung gọn ≤ 70 % diện tích khi bật chữ)
+    const rowH = 28 * os;
+    const minH = 44 * (this.W / this.canvasRect.width); // vùng chạm khung mục tiêu ≥ 44 px CSS
+    const cy = this.T + (full ? pad + rowH / 2 : Math.max(pad + rowH / 2, minH / 2));
+    const fs1 = 20 * os;
+    this.clockOn = w.hasDayNight && !isRaceTrack(w.level.id) && raceKindOf(w.level.id) !== 'quick';
+    this.goalRow.setVisible(full).setFontSize(fs1).setText(full ? iconsLine : '');
+    if (full) {
+      this.objective.setFontSize(13 * os).setLineSpacing(-4).setWordWrapWidth(this.objW - 2 * pad);
+      this.objective.setText(open || more === 0 ? lines.join('\n') : lines[0]!);
+      if (!open) {
+        const wl = this.objective.getWrappedText();
+        if (wl.length > 2) this.objective.setText(`${wl[0]}\n${wl[1]!.replace(/\s*\S?$/, '')}…`);
+      }
+    } else {
+      this.objective.setFontSize(fs1).setLineSpacing(6).setWordWrapWidth(this.objW - 2 * pad);
+      this.objective.setText(open || more === 0 ? lines.join('\n') : `${lines[0]}  ${sum}${trial ? ' 📜' : ''}`);
+    }
+    this.objHead.setText(this.touchOn ? (more > 0 ? (open ? '▲' : '▼') : '') : '💡 G');
+    // Bề ngang: chữ bật → đủ khung; chữ tắt → co theo hàng icon (hiện gợi ý thì đủ khung để chữ gợi ý không bị bóp).
+    const gap = 6 * os;
+    const rightW = (this.clockOn ? 26 * os + 4 * os : 0) + (this.objHead.text ? this.objHead.width + 4 * os : 0) + (this.mobLv ? this.mobLv.width + gap : 0);
+    const leftW = (this.modeText ? this.modeText.width + gap : 0) + (full ? this.goalRow.width : this.objective.width);
+    const hinting = this.hintText.visible && !!this.hintText.text;
+    const pw = full || hinting ? this.objW : Math.min(this.objW, Math.max(leftW + gap + rightW + 2 * pad, 90 * os));
+    const ox = this.W - this.R - pw;
+    // Hàng 1: từ phải qua trái = vòng ngày/đêm, mũi tên ▼/▲, chip 👾; từ trái = icon chế độ, icon mục tiêu.
+    let xr = this.W - this.R - pad;
+    this.ringAt = this.clockOn ? { x: xr - 13 * os, y: cy, r: 13 * os } : null;
+    if (this.clockOn) xr -= 30 * os;
+    this.objHead.setPosition(xr, cy);
+    if (this.objHead.text) xr -= this.objHead.width + 4 * os;
+    this.mobLv?.setPosition(xr, cy);
+    let xl = ox + pad;
+    if (this.modeText) this.modeText.setPosition(xl, cy), (xl += this.modeText.width + gap);
+    const row1Y = cy - fs1 * 0.68;
+    const iconT = full ? this.goalRow : this.objective;
+    iconT.setPosition(xl, row1Y);
+    this.placeObjKey(keyAtIcon && iconT.visible, iconT);
+    if (full) this.objective.setPosition(ox + pad, this.T + pad + rowH);
+    let objH = Math.max(minH, full ? this.objective.y + this.objective.height - this.T + pad : Math.max(2 * pad + rowH, row1Y + this.objective.height - this.T + pad));
     if (this.ariaGoal !== mainFull) {
       this.ariaGoal = mainFull;
       document.querySelector('[data-testid="touch-objective"]')?.setAttribute('aria-label', `Mục tiêu: ${mainFull}`);
     }
     this.updateHint();
     // Cảm ứng: gợi ý nằm trong khung mục tiêu (giữa màn dành cho nhân vật + nút).
-    let objH = (this.modeText ? 68 : 46) + this.objective.height;
     if (this.touchOn) {
-      const ox = this.objPanel.x - this.objPanel.width;
       this.hintText.setOrigin(0, 0).setAlign('left').setPosition(ox + 10, this.T + objH - 4);
       if (this.hintText.getData('ww') !== this.objW - 20) this.hintText.setData('ww', this.objW - 20).setWordWrapWidth(this.objW - 20);
       if (this.hintText.visible && this.hintText.text) objH += this.hintText.height + 4;
@@ -1618,14 +1788,13 @@ export class HudScene extends Phaser.Scene {
       this.hintText.setOrigin(0.5).setAlign('center').setPosition(this.cx, this.H - this.B - 160);
       if (this.hintText.getData('ww') !== -1) this.hintText.setData('ww', -1).setWordWrapWidth(Math.min(640, this.W * 0.5));
     }
-    this.objPanel.setSize(this.objW, objH);
-    (this.objPanel.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setTo(0, 0, this.objW, objH);
-    // Đồng hồ + bản đồ nhỏ luôn nằm dưới khung mục tiêu (khung dài ra khi có nhiều nhiệm vụ).
+    this.objPanel.setSize(pw, objH);
+    (this.objPanel.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setTo(0, 0, pw, objH);
+    // Bản đồ nhỏ luôn nằm dưới khung mục tiêu (khung dài ra khi có nhiều nhiệm vụ); hàng đèn lồng 🏮 (khi sáng) nằm giữa.
     const below = this.T + this.objPanel.height + 10;
-    this.clockText.setY(below);
     this.clockY = below + 10;
     if (this.mini) {
-      const my = this.miniLeft ? this.T + 128 + 24 + this.stripH : below + (w.hasDayNight ? 30 : 4);
+      const my = this.miniLeft ? this.T + 128 + 24 + this.stripH : below + (this.lanternText.text ? 26 : 4);
       this.mini.bg.setY(my - 6);
       this.mini.img.setY(my);
     }

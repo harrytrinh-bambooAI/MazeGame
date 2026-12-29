@@ -15,6 +15,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nhật ký nhiệm vụ chia 3 cột (cửa bên trái, bản đồ giữa, nhiệm vụ bên phải) và mỗi nhiệm vụ hiện đủ nơi ở, người giao, thưởng bằng icon (Charlie, K-251230-413)
 - Dọn nền kiểm tự động (không đổi game): 6 ca kiểm hay đỏ giả được chỉnh cho đúng điều kiện chờ và đúng chuẩn mới, thêm script rà mã kiểm mồ côi (Tiara, K-251230-405)
 - Chuẩn bị cây Trấn Phái mới: mỗi nghề thêm dữ liệu 20 nút (4 hướng, nút lớn và nhỏ, hai nút chọn một); chưa hiện ra và chưa đổi cách chơi (Will, K-251230-415)
+- HUD gọn hơn: khung mục tiêu chỉ còn một hàng icon (chế độ, chìa → cổng, cấp quái 👾, vòng ngày/đêm), thấp hơn khoảng 30 %; chạm vòng ngày/đêm, cấp quái, đồng hồ cỗ máy hoặc thẻ bạn đồng đội thì hiện một câu giải thích ngắn (Sven, K-251230-417)
 
 ## [0.9.2] · 2026-12-30
 - Bố mẹ lưu ý: sau khi cập nhật, đóng hẳn app (vuốt tắt) rồi mở lại để nhận bản mới; từ bản này mỗi ID chỉ đăng nhập được trên một máy cùng lúc, máy cũ sẽ được báo và tự lấy bản lưu mới nhất khi đăng nhập lại

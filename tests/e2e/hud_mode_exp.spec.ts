@@ -62,7 +62,7 @@ async function dump(page: Page) {
       hp: b(hud['hpText']!)!,
       obj: b(hud['objPanel']!)!,
       objHead: b(hud['objHead']!)!,
-      lvTexts: hud.children.list.filter((o) => /^Quái Lv \d+$/.test(o.text ?? '')).map((o) => o.text),
+      lvTexts: hud.children.list.filter((o) => /^👾\d+$/.test(o.text ?? '')).map((o) => o.text),
       cam: { w: (hud as unknown as { W: number }).W, h: (hud as unknown as { H: number }).H },
       scroll: [document.documentElement.scrollHeight, window.innerHeight],
       char: { exp: c.exp, level: c.level },
@@ -81,10 +81,10 @@ for (const v of SIZES) {
       else expect(d.mode, 'có dấu chế độ').not.toBeNull();
       if (kind === 'story') {
         expect(d.mode!.id).toBe('hud-stage');
-        expect(d.mode!.text).toMatch(/^📜 1\/8 · /);
+        expect(d.mode!.text).toMatch(/^📜 1\/8$/); // DR-03: chỉ icon + số, không tên màn
       } else if (kind === 'free') {
         expect(d.mode!.id).toBe('hud-mode');
-        expect(d.mode!.text).toMatch(/^🌀 Mê cung tự do/);
+        expect(d.mode!.text).toBe('🌀'); // DR-03: icon thay chữ "Mê cung tự do"
       }
       expect(d.power.text).toMatch(/^⚡ \d/);
       expect(d.portrait, 'chân dung').toBe(true);
