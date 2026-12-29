@@ -1,5 +1,5 @@
 # Trấn Phái kiểu Ascendancy: cây riêng cho từng nghề, từng bé (TRAN-PHAI-ASCENDANCY)
-Phiên bản: v1.01 · 2026-12-29 · (PO) Mia (PO-1) · thẻ K-251229-390 · nhánh docs/us-092
+Phiên bản: v1.02 · 2026-12-30 · (PO) Mia (PO-1) · thẻ K-251229-390 + K-251230-426 · nhánh docs/us-093
 Nguồn: lời Harry 29/12 "làm theo giống Ascendancy của PoE, cho từng class và nhân vật"; `src/content/data/talents.json`, `engines.json`, `src/domain/character/talents.ts` trên `origin/release/0.9.2` (đọc 29/12); GAMEPLAY-NEXT-PLAN §5.2–5.3 (TRAN-PHAI-01); US-093-HARRY-1229 mục 3–4 (4a, 4b); PD-504, PD-516, PD-551..554, PD-559.
 Loại: yêu cầu sản phẩm (PO), thay phần "cây" của US-093-4b. Chỉ tài liệu, game không đổi.
 Xếp bản: **0.9.3** (Jarvis dời từ 0.9.4 lên, 29/12). Cỡ: **L** (≈ 12 agent-ngày, Ben xác nhận, mục 8).
@@ -46,7 +46,7 @@ Kí hiệu: ● nút lớn · · nút nhỏ · (số) giá · 🔒 chọn 1 tron
 flowchart LR
   TAM((Tâm))
   TAM --> khien_day_len0["● Khiên Nhỏ (0)"] --> khien_day_len1["● Khiên Vững (1)"] --> khien_day_len2["● Khiên Chồng (1)"] --> khien_day_len3["● Khiên Nổ (1)"] --> khien_day_len4["● Khiên Bùng (3) T4 khoá"]
-  khien_day_len2 --> khien_day_lena(["· Lớp Dày (1)"])
+  khien_day_len2 --> khien_day_lena(["· Nổ Sớm (1)"])
   khien_day_len2 --> khien_day_lenb(["· Nổ Rộng (1)"])
   khien_day_lena -. chọn 1 .- khien_day_lenb
   TAM --> giao_xuyen_nay0["● Giáo Nhỏ (0)"] --> giao_xuyen_nay1["● Giáo Nảy (1)"] --> giao_xuyen_nay2["● Giáo Dài (1)"] --> giao_xuyen_nay3["● Giáo Lan (1)"] --> giao_xuyen_nay4["● Giáo Rền (3) T4 khoá"]
@@ -54,7 +54,7 @@ flowchart LR
   giao_xuyen_nay2 --> giao_xuyen_nayb(["· Nảy Xa (1)"])
   giao_xuyen_naya -. chọn 1 .- giao_xuyen_nayb
   TAM --> cuu_hoA["● Lao Cứu Bạn (1)"]
-  cuu_hoA --> cuu_ho1(["· Đỡ Nhanh (1)"])
+  cuu_hoA --> cuu_ho1(["· Lao Nhanh (1)"])
   cuu_hoA --> cuu_ho2(["· Lao Xa (1)"])
   TAM --> nui_tranA["● Núi Trấn (3)"]
   nui_tranA --> nui_tran1(["· Vùng Rộng (1)"])
@@ -65,17 +65,17 @@ flowchart LR
 | Nút | Hướng | Loại · giá | Cần · mốc | Hiệu lực [tạm] | Hành vi / chỉ số có sẵn |
 |---|---|---|---|---|---|
 | `khien_day_len.t0..t4` | Lối TÍCH | ● lớn · 0/1/1/1/3 | chuỗi như hiện tại · 1/10/20/30/40 | **không đổi** (id, giá, cổng, cỗ máy, ⭐) | engines.json |
-| `khien_day_len.m2a` Lớp Dày | Lối TÍCH | · nhỏ · 1 | `khien_day_len.t2` · cấp 20 · `excludes khien_day_len.m2b` | thêm 1 lớp khiên tối đa (cap +1) | tham số Lối |
+| `khien_day_len.m2a` Nổ Sớm | Lối TÍCH | · nhỏ · 1 | `khien_day_len.t2` · cấp 20 · `excludes khien_day_len.m2b` | khiên nổ sớm hơn 1 lớp (threshold −1, sàn 1; PD-574) | tham số Lối |
 | `khien_day_len.m2b` Nổ Rộng | Lối TÍCH | · nhỏ · 1 | `khien_day_len.t2` · cấp 20 · `excludes khien_day_len.m2a` | vùng nổ rộng thêm nửa ô (radius +0,5) | tham số Lối |
 | `giao_xuyen_nay.t0..t4` | Lối LAN | ● lớn · 0/1/1/1/3 | chuỗi như hiện tại · 1/10/20/30/40 | **không đổi** (id, giá, cổng, cỗ máy, ⭐) | engines.json |
 | `giao_xuyen_nay.m2a` Nảy Thêm | Lối LAN | · nhỏ · 1 | `giao_xuyen_nay.t2` · cấp 20 · `excludes giao_xuyen_nay.m2b` | nảy thêm 1 lần (jumps +1) | tham số Lối |
 | `giao_xuyen_nay.m2b` Nảy Xa | Lối LAN | · nhỏ · 1 | `giao_xuyen_nay.t2` · cấp 20 · `excludes giao_xuyen_nay.m2a` | nảy xa thêm nửa ô (range +0,5) | tham số Lối |
 | `cuu_ho.a` Lao Cứu Bạn | Cứu Hộ | ● lớn · 1 | Tâm · cấp 10 + TL-guardian-10 · `excludes nui_tran.a` | lao tới bạn ngã gần nhất ≤ 8 ô và đỡ dậy; một mình: lao + khiên nhẹ 2 s | `dash` + đỡ dậy có sẵn (⚑ Ben) |
-| `cuu_ho.b1` Đỡ Nhanh | Cứu Hộ | · nhỏ · 1 | `cuu_ho.a` · cấp 20 | đỡ dậy nhanh hơn ~30 % | tham số |
+| `cuu_ho.b1` Lao Nhanh | Cứu Hộ | · nhỏ · 1 | `cuu_ho.a` · cấp 20 | chiêu Lao Cứu hồi nhanh hơn 10 % (`cdr` riêng chiêu; PD-572) | tham số |
 | `cuu_ho.b2` Lao Xa | Cứu Hộ | · nhỏ · 1 | `cuu_ho.a` · cấp 20 | lao xa thêm 2 ô | tham số |
 | `nui_tran.a` Núi Trấn | Núi Trấn | ● lớn · 3 | Tâm · cấp 30 + TL-guardian-30 · `excludes cuu_ho.a` | vùng 4 ô 6 s: bạn trong vùng nhận ít sát thương hơn, quái chậm | `slow_zone` + `shield` (⚑ Ben) |
 | `nui_tran.b1` Vùng Rộng | Núi Trấn | · nhỏ · 1 | `nui_tran.a` · cấp 30 | vùng +1 ô | tham số |
-| `nui_tran.b2` Quái Chậm | Núi Trấn | · nhỏ · 1 | `nui_tran.a` · cấp 30 | quái trong vùng chậm thêm | tham số |
+| `nui_tran.b2` Quái Chậm | Núi Trấn | · nhỏ · 1 | `nui_tran.a` · cấp 30 | quái trong vùng chậm thêm (`slow` −0,1; PD-577) | tham số chiêu phụ |
 
 Phong cách (ART-SYNC-01): cuu_ho → 🏃🛡 Kim, vệt lao bạc nối tới bạn · nui_tran → ⛰️🏔️ Thổ, núi đá nâu vàng, đất rung nhẹ (tắt khi giảm chuyển động).
 **Build mẫu 8 điểm** (chưa T4): **"Khiên Núi"** Khiên T1–T3 (3) + Núi trọn (5) = 8, mốc 30 · **"Hai Lối"** Khiên T1–T3 (3) + Giáo T1–T3 (3) + Nảy Thêm + Lao Cứu Bạn (2) = 8 · **"Cứu Hộ Giáo"** Giáo T1–T3 + Nảy Xa (4) + Cứu Hộ trọn (3) + Khiên T1 (1) = 8
@@ -91,7 +91,7 @@ flowchart LR
   set_nhay2 --> set_nhayb(["· Sét Xa (1)"])
   set_nhaya -. chọn 1 .- set_nhayb
   TAM --> phep_kich_phep0["● Phép Nhỏ (0)"] --> phep_kich_phep1["● Phép Nối (1)"] --> phep_kich_phep2["● Phép Chuỗi (1)"] --> phep_kich_phep3["● Phép Dồn (1)"] --> phep_kich_phep4["● Phép Vòng (3) T4 khoá"]
-  phep_kich_phep2 --> phep_kich_phepa(["· Nối Nhanh (1)"])
+  phep_kich_phep2 --> phep_kich_phepa(["· Nối Mạnh (1)"])
   phep_kich_phep2 --> phep_kich_phepb(["· Nối Mạnh (1)"])
   phep_kich_phepa -. chọn 1 .- phep_kich_phepb
   TAM --> tuong_bangA["● Tường Băng (1)"]
@@ -99,7 +99,7 @@ flowchart LR
   tuong_bangA --> tuong_bang2(["· Tường Lâu (1)"])
   TAM --> mua_phepA["● Mưa Phép (3)"]
   mua_phepA --> mua_phep1(["· Mưa Rộng (1)"])
-  mua_phepA --> mua_phep2(["· Mưa Lâu (1)"])
+  mua_phepA --> mua_phep2(["· Mưa Nhanh (1)"])
   tuong_bangA -. 🔒 khoá nhau .- mua_phepA
 ```
 
@@ -109,14 +109,14 @@ flowchart LR
 | `set_nhay.m2a` Nhảy Thêm | Lối LAN | · nhỏ · 1 | `set_nhay.t2` · cấp 20 · `excludes set_nhay.m2b` | nhảy thêm 1 lần (jumps +1) | tham số Lối |
 | `set_nhay.m2b` Sét Xa | Lối LAN | · nhỏ · 1 | `set_nhay.t2` · cấp 20 · `excludes set_nhay.m2a` | nhảy xa thêm nửa ô (range +0,5) | tham số Lối |
 | `phep_kich_phep.t0..t4` | Lối CHUỖI | ● lớn · 0/1/1/1/3 | chuỗi như hiện tại · 1/10/20/30/40 | **không đổi** (id, giá, cổng, cỗ máy, ⭐) | engines.json |
-| `phep_kich_phep.m2a` Nối Nhanh | Lối CHUỖI | · nhỏ · 1 | `phep_kich_phep.t2` · cấp 20 · `excludes phep_kich_phep.m2b` | cần ít lần tung hơn để kích (threshold −1) | tham số Lối |
+| `phep_kich_phep.m2a` Nối Mạnh | Lối CHUỖI | · nhỏ · 1 | `phep_kich_phep.t2` · cấp 20 · `excludes phep_kich_phep.m2b` | nổ chuỗi mạnh hơn (burstMul +, số do E2-4, mọi tầng; PD-575) | tham số Lối |
 | `phep_kich_phep.m2b` Nối Mạnh | Lối CHUỖI | · nhỏ · 1 | `phep_kich_phep.t2` · cấp 20 · `excludes phep_kich_phep.m2a` | chiêu kích mạnh thêm ~10 % (burstMul) | tham số Lối |
 | `tuong_bang.a` Tường Băng | Tường Băng | ● lớn · 1 | Tâm · cấp 10 + TL-mage-10 · `excludes mua_phep.a` | dựng tường băng chặn / làm chậm quái 4 s; một mình: tường che bé | `ice_wall` (⚑ Ben) |
 | `tuong_bang.b1` Tường Dài | Tường Băng | · nhỏ · 1 | `tuong_bang.a` · cấp 20 | tường dài thêm 1 ô | tham số |
-| `tuong_bang.b2` Tường Lâu | Tường Băng | · nhỏ · 1 | `tuong_bang.a` · cấp 20 | tường lâu thêm 2 s | tham số |
+| `tuong_bang.b2` Tường Lâu | Tường Băng | · nhỏ · 1 | `tuong_bang.a` · cấp 20 | tường lâu thêm 2 s (`dur` +2000 ms; PD-571) | tham số chiêu phụ |
 | `mua_phep.a` Mưa Phép | Mưa Phép | ● lớn · 3 | Tâm · cấp 30 + TL-mage-30 · `excludes tuong_bang.a` | mưa phép rơi vùng 6 s | `rain` (⚑ Ben) |
 | `mua_phep.b1` Mưa Rộng | Mưa Phép | · nhỏ · 1 | `mua_phep.a` · cấp 30 | vùng +1 ô | tham số |
-| `mua_phep.b2` Mưa Lâu | Mưa Phép | · nhỏ · 1 | `mua_phep.a` · cấp 30 | lâu thêm 2 s | tham số |
+| `mua_phep.b2` Mưa Nhanh | Mưa Phép | · nhỏ · 1 | `mua_phep.a` · cấp 30 | Mưa hồi nhanh hơn 10 % (`cdr` riêng chiêu; Mưa không có thời lượng; PD-573) | tham số chiêu phụ |
 
 Phong cách (ART-SYNC-01): tuong_bang → 🧊 Băng-Nước xanh lơ, tinh thể + giọt nước · mua_phep → 🔥 Lửa cam, hạt lửa rơi (giảm chuyển động: bớt hạt).
 **Build mẫu 8 điểm** (chưa T4): **"Mưa Phép"** Phép T1–T3 (3) + Mưa trọn (5) = 8, mốc 30 · **"Hai Lối"** Sét T1–T3 (3) + Phép T1–T3 (3) + Nhảy Thêm + Tường Băng (2) = 8 · **"Tường Sét"** Sét T1–T3 + Sét Xa (4) + Tường trọn (3) + Phép T1 (1) = 8
@@ -153,7 +153,7 @@ flowchart LR
 | `ha_mot_no_nhieu.m2a` Hạ Xa | Lối CHUỖI | · nhỏ · 1 | `ha_mot_no_nhieu.t2` · cấp 20 · `excludes ha_mot_no_nhieu.m2b` | kích quái kề xa thêm nửa ô (range +0,5) | tham số Lối |
 | `ha_mot_no_nhieu.m2b` Hạ Mạnh | Lối CHUỖI | · nhỏ · 1 | `ha_mot_no_nhieu.t2` · cấp 20 · `excludes ha_mot_no_nhieu.m2a` | đạn kích mạnh thêm ~10 % (burstMul) | tham số Lối |
 | `bay_day.a` Bẫy Dây | Bẫy Dây | ● lớn · 1 | Tâm · cấp 10 + TL-ranger-10 · `excludes phat_xuyen.a` | bẫy dây trói quái 3 s; một mình: trói quái đang áp sát | `root_zone` (⚑ Ben) |
-| `bay_day.b1` Dây Lâu | Bẫy Dây | · nhỏ · 1 | `bay_day.a` · cấp 20 | trói lâu thêm 1 s | tham số |
+| `bay_day.b1` Dây Lâu | Bẫy Dây | · nhỏ · 1 | `bay_day.a` · cấp 20 | trói lâu thêm 1 s (`dur` +1000 ms; PD-571) | tham số chiêu phụ |
 | `bay_day.b2` Dây Rộng | Bẫy Dây | · nhỏ · 1 | `bay_day.a` · cấp 20 | vùng +1 ô | tham số |
 | `phat_xuyen.a` Phát Xuyên | Phát Xuyên | ● lớn · 3 | Tâm · cấp 30 + TL-ranger-30 · `excludes bay_day.a` | một phát bắn xuyên hàng quái, mạnh | `power_shot` xuyên (⚑ Ben) |
 | `phat_xuyen.b1` Xa Hơn | Phát Xuyên | · nhỏ · 1 | `phat_xuyen.a` · cấp 30 | tầm +30 % | tham số |
@@ -212,7 +212,7 @@ Phong cách (ART-SYNC-01): bay_day → 🌿🔗 Thực vật lục, dây leo · 
 | AC-TP-6 | Mua nút: từ chối khi thiếu nút trước, hết điểm, chưa đủ cấp / Thử Luyện; mỗi lý do trả đúng 1 icon ở bảng mục 7 |
 | AC-TP-7 | Tẩy: sau tẩy `spent = 0`, `earned` không đổi, không mất đồ / vàng; tẩy ngoài Làng bị từ chối với 🏘; cờ `mastery:*` và T0 không bị xoá |
 | AC-TP-8 | Theo bé: Bơ, Sữa, Kem cùng nghề Hộ vệ mua 3 bộ nút khác nhau ⇒ cờ và điểm không lẫn; đổi nghề rồi đổi lại ⇒ giữ nguyên; save 0.9.2 mở được: `spent`, cờ nút lớn cũ không đổi, **không hoàn điểm**, không mất điểm (test migration) |
-| AC-TP-9 | Nút lớn phụ chỉ dùng hành vi trong danh sách 10 hành vi có sẵn của `skills.json`; nút nhỏ chỉ đổi khoá có trong `characterStats` / `LaneParams`, và không vượt `cap` |
+| AC-TP-9 | Nút lớn phụ chỉ dùng hành vi trong danh sách 10 hành vi có sẵn của `skills.json`; nút nhỏ chỉ đổi khoá của Lối (`LaneParams` của đúng Lối đó) hoặc khoá của chiêu phụ (`range`, `radius`, `cdr`, `dur`, `slow`), không bao giờ đổi chỉ số cả nhân vật, và không vượt `cap` (PD-571) |
 | AC-TP-10 | Giao diện 667×375 và 932×430: 4 tab (`[data-testid=talent-tab]`) rộng ≥ 48 px, nút lớn ≥ 56 px, nút nhỏ vùng chạm ≥ 44 px; tab Trấn Phái **không cuộn dọc, không cuộn ngang**; tên nút chỉ hiện khi chạm; tôn trọng `--sa-*` |
 | AC-TP-11 | Tên + chữ: mọi tên nút ≤ 2 từ, 100 % tiếng Việt, không chứa `T.B.D` / `[tạm]`; không chứa danh sách từ cấm của PoE (QC lập, ví dụ tên nút / lớp gốc của game đó) |
 | AC-TP-12 | Cân bằng: 3 build mẫu 8 điểm mỗi nghề (mục 4–6) cho **Chiến lực** lệch nhau ≤ 12 % (QC chạy `vitest` mô hình; số ghi vào báo cáo) |
@@ -232,5 +232,6 @@ Phong cách (ART-SYNC-01): bay_day → 🌿🔗 Thực vật lục, dây leo · 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-30 | Chốt 6 điểm PO của Ben (EST-093 §8.5): thêm 2 khoá chiêu phụ `dur` / `slow` (PD-571); đổi tên 4 nút cho đúng nghĩa: Đỡ Nhanh → Lao Nhanh, Mưa Lâu → Mưa Nhanh, Lớp Dày → Nổ Sớm, Nối Nhanh → Nối Mạnh (PD-572..575); sửa chữ mô tả 8 nút; AC-TP-9 theo khoá của Lối / chiêu phụ; `earnLive` bật cùng 4a (PD-576); `fx` Núi Trấn tạm `ice` (PD-577); thẻ K-251230-426 | (PO) Mia (PO-1) |
 | v1.01 | 2026-12-29 | Theo Jarvis (Harry chê "không thấy nút to / nhỏ, không rẽ nhánh"): **2 Lối LIVE thêm nút nhỏ + ngã rẽ T2** (2 nút nhỏ chọn 1), cây 20 nút / 4 hướng, Lối trọn 7 ≤ 8, không hoàn điểm; sơ đồ mermaid ● to · nhỏ cho từng nghề; mục "Cho Ben" (B1 sim chiêu lớn phụ, B2 save theo bé); AC-TP-1..5, 8 sửa; PD-559 + PD-560 sửa | (PO) Mia (PO-1), K-251229-390 |
 | v1.00 | 2026-12-29 | Bản đầu (đã thay bằng v1.01): cây 16 nút / 4 hướng cho 3 nghề (2 Lối giữ nguyên + 2 tuyệt kỹ phụ khoá nhau), điểm 2/mốc, theo từng bé, tab giao diện, dữ liệu + cỡ L, tác động golden, AC-TP-1..14; PD-560 | (PO) Mia (PO-1), K-251229-390 |

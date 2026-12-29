@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chốt 6 điểm còn mở của cây Trấn Phái mới (PD-571..577): nút nhỏ của chiêu phụ được thêm "lâu thêm" và "quái chậm hơn" đúng nghĩa, 4 nút đổi tên cho bé dễ hiểu (Lao Nhanh, Mưa Nhanh, Nổ Sớm, Nối Mạnh), điểm Trấn Phái mới chỉ bật cùng boss tinh anh, hiệu ứng Núi Trấn tạm là băng.
 - Thiết kế kỹ thuật cây Trấn Phái mới đợt 2 (EST-093 bản 1.01): chốt cách nút nhỏ tăng chỉ số, cách điểm Trấn Phái được tính mà không phải chuyển bản lưu, và ghi 8 chỗ cần sửa trong dữ liệu cây vừa thêm (Ben, K-251230-424)
 - Rà lại bản giao việc đợt 1 của 0.9.3 (DEVREADY-093-D1 v1.01): mỗi dòng của yêu cầu gốc nay có bảng truy vết sang tiêu chí và trạng thái đã làm / chưa; thêm 9 tiêu chí còn thiếu (kinh nghiệm boss gấp rưỡi, boss rơi thêm 1 mảnh, kiểm vàng boss, nút cửa có cấp, bước ◇ / ✓, giải thích icon HUD, cổng cấp nút Trấn Phái) (Celine, K-251230-419).
 - Bản thiết kế đợt 1 bản 0.9.3 "Vào game dễ" (SPEC-093-D1): màn chọn người chơi có nút ▶ Chơi cam to, màn đăng ký điền sẵn tên để bé bấm Bắt đầu ngay, nút kỹ năng trên điện thoại bỏ chữ phím và nút khoá có 🔒 + số cấp, khung mục tiêu gọn thành một hàng hình; game không đổi, chỉ tài liệu (Dom, K-251230-412)
