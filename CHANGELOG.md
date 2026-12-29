@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bộ test case cho đợt 0.9.1 (Lối Chơi Bùng Nổ: cây Trấn Phái 3 nghề, cỗ máy Sét Nhảy / Khiên Dày Lên / Dấu Chồng, tẩy điểm ở Làng, chơi chung): 129 ca, mới viết, chưa chạy, game không đổi (Anna, B-K-251229-310).
 
 ## [0.9.1] · 2026-12-29
 - Tab Trấn Phái (Lối + hộp Tẩy) không còn cuộn dọc khi vùng an toàn dưới ≥ 21 px (iPhone ngang, tai thỏ); ô tầng 4 còn khoá chỉ hiện 🔒, không ghi "Cấp 35"; vòng khiên của chiêu Khiên Bùng lấy màu hệ (cyan) thay vì vàng cố định [B-K-251229-334]
