@@ -59,6 +59,8 @@ export interface RoomView {
   story: Record<number, number>;
   /** PARTY-NEXT-01: đếm số lần đội trưởng báo "cả đội về làng" (tin `home`). */
   homeCall: number;
+  /** Hàng chờ xoay vòng chọn bé vào ván khi tổ > 3 bé (PD-541): bé thường, đầu hàng vào trước. Chỉ trong bộ nhớ, không gửi đi. */
+  queue: number[];
 }
 
 export type RoomEvent =
@@ -75,7 +77,7 @@ export type RoomEvent =
   | { type: 'localStory'; n: number }
   | { type: 'localElig'; r: string; ok: boolean };
 
-export const initialRoom = (): RoomView => ({ phase: 'idle', code: null, me: -1, host: -1, members: [], max: MAX_MEMBERS, rooms: [], party: [], startInfo: null, locked: false, closeReason: null, error: null, emote: null, picks: {}, count: null, waiting: false, playRegion: null, errorSecs: null, elig: {}, story: {}, homeCall: 0 });
+export const initialRoom = (): RoomView => ({ phase: 'idle', code: null, me: -1, host: -1, members: [], max: MAX_MEMBERS, rooms: [], party: [], startInfo: null, locked: false, closeReason: null, error: null, emote: null, picks: {}, count: null, waiting: false, playRegion: null, errorSecs: null, elig: {}, story: {}, homeCall: 0, queue: [] });
 
 const sorted = (m: Member[]) => m.sort((a, b) => a.seat - b.seat);
 const upd = (v: RoomView, seat: number, f: (m: Member) => Member): RoomView => ({ ...v, members: v.members.map((m) => (m.seat === seat ? f(m) : m)) });
@@ -124,7 +126,7 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
     case 'rooms':
       return { ...v, rooms: msg.rooms };
     case 'created':
-      return { ...initialRoom(), phase: 'lobby', code: msg.code, me: msg.seat, host: msg.seat, max: msg.max, members: [{ seat: msg.seat, hero: null, ready: false, away: false }] };
+      return { ...initialRoom(), phase: 'lobby', code: msg.code, me: msg.seat, host: msg.seat, max: msg.max, members: [{ seat: msg.seat, hero: null, ready: false, away: false }], queue: [] };
     case 'joined': {
       const known = new Map(v.members.map((m) => [m.seat, m]));
       // Nối lại (rejoin): giữ hồ sơ/ready đã biết; vào mới: bắt đầu trống.
@@ -132,18 +134,19 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
       // Phòng đang chơi: chỗ trong `party` = nối lại giữa ván; ngoài `party` (vào muộn) = ở sảnh dạng chờ. Máy chủ cũ không gửi `party` = mọi chỗ trong ván.
       const waiting = msg.locked && !!msg.party && !msg.party.includes(msg.seat);
       const picks = Object.fromEntries(Object.entries(v.picks).filter(([k]) => members.some((m) => m.seat === Number(k))));
-      return { ...v, phase: msg.locked && !waiting ? 'started' : 'lobby', code: msg.code, me: msg.seat, host: msg.host, members, max: msg.max, locked: msg.locked, waiting, party: waiting && msg.party ? msg.party : v.party, picks, count: null, error: null, errorSecs: null, closeReason: null };
+      const queue = [...v.queue.filter((s) => s !== msg.host && members.some((m) => m.seat === s)), ...members.map((m) => m.seat).filter((s) => s !== msg.host && !v.queue.includes(s))];
+      return { ...v, queue, phase: msg.locked && !waiting ? 'started' : 'lobby', code: msg.code, me: msg.seat, host: msg.host, members, max: msg.max, locked: msg.locked, waiting, party: waiting && msg.party ? msg.party : v.party, picks, count: null, error: null, errorSecs: null, closeReason: null };
     }
     case 'join':
       if (v.members.some((m) => m.seat === msg.seat) || v.members.length >= v.max) return v;
-      return { ...v, members: sorted([...v.members, { seat: msg.seat, hero: null, ready: false, away: false }]) };
+      return { ...v, queue: [...v.queue.filter((s) => s !== msg.seat), msg.seat], members: sorted([...v.members, { seat: msg.seat, hero: null, ready: false, away: false }]) };
     case 'leave': {
       const members = v.members.filter((m) => m.seat !== msg.seat);
       const { [msg.seat]: _gone, ...picks } = v.picks;
       const { [msg.seat]: _el, ...elig } = v.elig;
       const { [msg.seat]: _st, ...story } = v.story;
       const party = v.count?.party.filter((x) => x !== msg.seat);
-      v = { ...v, picks, elig, story, count: v.count && party && party.length >= 2 ? { ...v.count, party } : null };
+      v = { ...v, queue: v.queue.filter((s) => s !== msg.seat), picks, elig, story, count: v.count && party && party.length >= 2 ? { ...v.count, party } : null };
       return { ...v, members };
     }
     case 'away':
@@ -155,7 +158,8 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
       return { ...v, phase: 'closed', closeReason: 'host' };
     case 'host':
       // Chuyển quyền chủ phòng giữa ván (relay chọn bạn còn nối có chỗ nhỏ nhất).
-      return v.phase === 'closed' ? v : { ...v, host: msg.seat, count: null };
+      // Chủ cũ (nếu còn trong phòng) thành bé thường xếp cuối hàng; chủ mới ra khỏi hàng (PD-541).
+      return v.phase === 'closed' ? v : { ...v, host: msg.seat, count: null, queue: [...v.queue.filter((s) => s !== msg.seat && s !== v.host), ...(v.members.some((m) => m.seat === v.host) && v.host !== msg.seat ? [v.host] : [])] };
     case 'closed':
       return v.phase === 'closed' ? v : { ...v, phase: 'closed', closeReason: msg.why === 'host' ? 'host' : msg.why === 'other' ? 'other' : msg.why === 'kick' ? 'kicked' : 'server' };
     case 'err': {
@@ -189,6 +193,8 @@ function reduceServer(v: RoomView, msg: ServerMsg): RoomView {
         case 'start':
           // Chỉ nghe lệnh Bắt đầu từ host. Ngoài nhóm → ở lại sảnh dạng chờ.
           if (msg.from !== v.host) return v;
+          // PD-541: phòng > 3 bé, ván mới bắt đầu → các bé thường vừa được chọn xuống cuối hàng (theo thứ tự hàng).
+          if (v.phase === 'lobby' && !v.locked && v.members.length > MAX_MEMBERS) v = { ...v, queue: [...v.queue.filter((s) => !d.party.includes(s)), ...v.queue.filter((s) => d.party.includes(s))] };
           if (d.party.includes(v.me)) return { ...v, elig: {}, phase: 'started', party: d.party, startInfo: d.g ?? v.startInfo, count: null, waiting: false, playRegion: d.r ?? v.playRegion };
           return v.phase === 'lobby' ? { ...v, waiting: true, locked: true, party: d.party, count: null, playRegion: d.r ?? v.playRegion } : v;
         case 'seat':
@@ -236,9 +242,11 @@ export function hostGroup(v: RoomView, needSum = false): number[] | null {
     ? v.members.filter((m) => c.party.includes(m.seat) && ok(m))
     : v.members.filter((m) => regionOf(v, m.seat) === r && ok(m));
   if (g.length < 2 || !g.some((m) => m.seat === v.host)) return null;
-  // Đường A (PD-538): ván tối đa 3 bé. Đội trưởng luôn vào, rồi chỗ nhỏ trước (cách `lock.party` chọn); bé thừa ở ⏳ (`begin` báo `wait`).
+  // Đường A (PD-538) + xoay vòng (PD-541): ván tối đa 3 bé. Đội trưởng luôn vào, rồi bé đầu hàng chờ (hàng khởi đầu = chỗ nhỏ trước); bé thừa ở ⏳ (`begin` báo `wait`).
   const seats = g.map((m) => m.seat).sort((a, b) => a - b);
-  return seats.length <= MAX_MEMBERS ? seats : [v.host, ...seats.filter((s) => s !== v.host)].slice(0, MAX_MEMBERS).sort((a, b) => a - b);
+  if (seats.length <= MAX_MEMBERS) return seats;
+  const rest = seats.filter((s) => s !== v.host);
+  return [v.host, ...v.queue.filter((s) => rest.includes(s)), ...rest.filter((s) => !v.queue.includes(s))].slice(0, MAX_MEMBERS).sort((a, b) => a - b);
 }
 
 export type CountPlan = { act: 'none' } | { act: 'cancel' } | { act: 'count'; r: string; party: number[]; at: number };

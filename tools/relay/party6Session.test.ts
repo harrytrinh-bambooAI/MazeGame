@@ -92,9 +92,9 @@ describe('LanSession · cờ party6', () => {
   });
   it('đội trưởng chỗ 4 (bé nhỏ chỗ khác chờ): host luôn trong ván, ván vẫn ≤ 3', async () => {
     const { host, all } = await team(ROOM_MAX_P6);
-    // Giả lập host chỗ 4: hostGroup chọn host trước rồi chỗ nhỏ (kiểm hàm thuần với RoomView thật của host).
+    // Giả lập host chỗ 4: hostGroup chọn host trước rồi 2 bé đầu hàng chờ (PD-541; chỗ 0 chưa từng vào hàng = sau cùng) (kiểm hàm thuần với RoomView thật của host).
     const view = { ...host.room, me: 4, host: 4, picks: Object.fromEntries(all.map((_, i) => [i, { r: 'forest' }])) };
     const { hostGroup } = await import('../../src/net/room');
-    expect(hostGroup(view)).toEqual([0, 1, 4]);
+    expect(hostGroup(view)).toEqual([1, 2, 4]);
   });
 });

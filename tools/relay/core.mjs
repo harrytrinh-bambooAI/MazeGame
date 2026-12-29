@@ -221,6 +221,7 @@ export function createRelayCore(options = {}) {
     if (!m) return;
     clearTimeout(m.timer);
     room.members.delete(seat);
+    room.queue = room.queue.filter((s) => s !== seat);
     // IN-57: đội trưởng hết ân hạn mà còn bạn đang nối → chuyển quyền (như bấm rời), đội không giải tán; hết người mới đóng phòng.
     if (seat === room.hostSeat && !transfer && ![...room.members.values()].some((x) => x.ws)) {
       // Không còn ai nối: host đi là hết phòng; các bạn còn lại được báo rồi phòng đóng.
@@ -272,6 +273,8 @@ export function createRelayCore(options = {}) {
       closeRoom(room, 'host');
       return false;
     }
+    // PD-541: chủ cũ (nếu còn trong phòng) thành bé thường xếp cuối hàng; chủ mới ra khỏi hàng.
+    room.queue = [...room.queue.filter((s) => s !== next.seat && s !== room.hostSeat), ...(room.members.has(room.hostSeat) && room.hostSeat !== next.seat ? [room.hostSeat] : [])];
     room.hostSeat = next.seat;
     broadcast(room, { t: 'host', seat: next.seat });
     return true;
@@ -357,6 +360,8 @@ export function createRelayCore(options = {}) {
         pinTries: new Map(),
         locked: false,
         party: null,
+        /** Hàng chờ xoay vòng chọn bé vào ván khi phòng > 3 bé (PD-541): chỗ bé thường, đầu hàng vào trước. Chỉ RAM, không gửi đi. */
+        queue: [],
         region: null,
         /** Sức chứa phòng xin lúc tạo: 6 chỉ cho chủ phòng v7 gửi `max: 6`. */
         max: c.v >= PROTOCOL_P6 && msg.max === ROOM_MAX_P6 ? ROOM_MAX_P6 : MAX_MEMBERS,
@@ -438,6 +443,7 @@ export function createRelayCore(options = {}) {
     if (seat >= cap) return send(ws, { t: 'err', c: 'full' });
     const token = randomBytes(8).toString('hex');
     room.members.set(seat, { seat, token, ws: null, timer: null, v: c.v });
+    room.queue.push(seat);
     attach(ws, room, seat);
     send(ws, joinedMsg(room, seat, token, c.v));
     broadcast(room, { t: 'join', seat }, seat);
@@ -510,13 +516,22 @@ export function createRelayCore(options = {}) {
       case 'lock':
         if (seat === room.hostSeat) {
           const on = !!msg.on;
+          const wasLocked = room.locked;
           room.locked = on;
           if (on) {
             // Nhóm chơi: `party` (chỗ hợp lệ, đang có trong phòng); không gửi thì mặc định = mọi người đang có mặt lúc khoá.
             const given = ws.ctx.v >= PROTOCOL_FEATURES && Array.isArray(msg.party) ? msg.party.filter((s) => isSeat(s) && room.members.has(s)) : [...room.members.keys()];
-            // Ván chiến đấu tối đa 3 bé (PD-538, đường A): chủ phòng luôn trong ván, rồi theo thứ tự đã gửi / chỗ nhỏ trước; bạn thừa ở lại chờ ⏳.
+            // Ván chiến đấu tối đa 3 bé (PD-538, đường A): chủ phòng luôn trong ván, rồi bé đầu hàng chờ (PD-541); bạn thừa ở lại chờ ⏳.
             const uniq = [...new Set(given)];
-            room.party = new Set(uniq.length <= MAX_MEMBERS ? uniq : [...(uniq.includes(seat) ? [seat] : []), ...uniq.filter((s) => s !== seat)].slice(0, MAX_MEMBERS));
+            const rest = uniq.filter((s) => s !== seat);
+            const ordered = [...room.queue.filter((s) => rest.includes(s)), ...rest.filter((s) => !room.queue.includes(s))];
+            const chosen = uniq.length <= MAX_MEMBERS ? uniq : [...(uniq.includes(seat) ? [seat] : []), ...ordered].slice(0, MAX_MEMBERS);
+            room.party = new Set(chosen);
+            // Ván mới (không phải khoá lại giữa ván) ở phòng > 3 bé: các bé thường vừa vào ván xuống cuối hàng.
+            if (!wasLocked && room.members.size > MAX_MEMBERS) {
+              const moved = ordered.filter((s) => chosen.includes(s));
+              room.queue = [...room.queue.filter((s) => !moved.includes(s)), ...moved];
+            }
             // Tùy chọn (PARTY-MAP-01): bản đồ của ván, hiện trên thẻ phòng LAN. Sai dạng → bỏ qua, không lỗi.
             room.region = typeof msg.r === 'string' && /^[\w-]{1,24}$/.test(msg.r) ? msg.r : null;
           } else {

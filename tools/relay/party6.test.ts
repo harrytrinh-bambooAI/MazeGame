@@ -227,6 +227,26 @@ describe('Relay tổ 6 · ván chiến đấu ≤ 3, bé thừa chờ ⏳ (PD-53
     await settle();
     expect([...roomOf(1).party!]).toEqual([0, 1, 2]);
   });
+  it('xoay vòng hàng chờ (PD-541): 3 ván đầu {0,1,2}, {0,3,4}, {0,5,1}; bé rời bỏ khỏi hàng; đổi chủ phòng chủ cũ xuống cuối', async () => {
+    const { all } = await room([V7, V7, V7, V7, V7, V7]);
+    const game = async (host: number, party?: number[]) => {
+      all[host]!.send({ t: 'lock', on: true, ...(party ? { party } : {}) });
+      await settle();
+      const got = [...roomOf().party!].sort((a, b) => a - b);
+      all[host]!.send({ t: 'lock', on: false });
+      await settle();
+      return got;
+    };
+    expect(await game(0)).toEqual([0, 1, 2]);
+    expect(await game(0)).toEqual([0, 3, 4]);
+    expect(await game(0, [0, 1, 2, 3, 4, 5])).toEqual([0, 1, 5]);
+    all[2]!.send({ t: 'bye' });
+    await settle();
+    expect(await game(0)).toEqual([0, 3, 4]); // hàng sau 3 ván: 2,3,4,5,1 − 2 rời = 3,4,5,1
+    all[0]!.send({ t: 'bye' });
+    await all[1]!.t('host');
+    expect(await game(1)).toEqual([1, 3, 5]); // hàng 5,1,3,4; chủ 0 rời, bé 1 lên chủ (ra khỏi hàng) → 5,3,4: lấy 5 và 3
+  });
   it('bé vào phòng đang chơi (ghế 4) ở dạng chờ: joined.party = 3 bé trong ván', async () => {
     const { code, all } = await room([V7, V7, V7, V7]);
     all[0]!.send({ t: 'lock', on: true, party: [0, 1, 2] });
