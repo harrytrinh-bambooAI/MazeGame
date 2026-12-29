@@ -210,7 +210,7 @@ for (const { w, h } of SIZES) {
 
     test('Dữ liệu Lối hỏng / cờ tắt: ẩn tab, Sách về kho chiêu (DQ-7, AC-091-1-1)', async ({ page }) => {
       await newGameByKeyboard(page, 'Bo');
-      const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: 'guardian', gender: 'male' }); return c.id;`);
+      const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: 'guardian', gender: 'male' }); app.content.talents.live = false; return c.id;`);
       await app(page, `await app.openBase('${id}', 'bag');`);
       await page.getByLabel('Sách kỹ năng').first().click();
       await expect(page.getByTestId('kit-vault')).toBeVisible();

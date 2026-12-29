@@ -61,7 +61,7 @@ for (const { w, h } of SIZES) {
     for (const [cls, tag] of [['guardian', 'Sữa'], ['ranger', 'Bơ'], ['mage', 'Kem']] as const) {
       test(`Vừa khung · ${tag}: mọi nút trong khung cắt, chạm trúng, ≥ 44, không cuộn (chưa chọn / bậc 1 / bậc 3 + 4 Ấn / đã gắn)`, async ({ page }) => {
         await newGameByKeyboard(page, 'Bo');
-        const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: '${cls}', gender: 'male' }); return c.id;`);
+        const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: '${cls}', gender: 'male' }); app.content.talents.live = false; return c.id;`);
         await app(page, `await app.openBase('${id}', 'bag'); await app.runCheat('level 50'); await app.runCheat('trang 10'); for (const r of ['stun','heal','thrift','wide']) await app.runCheat('an ' + r + ' 1');`);
         await page.getByLabel('Sách kỹ năng').first().click();
         await expect(page.getByTestId('kit-vault')).toBeVisible();
@@ -129,7 +129,7 @@ for (const { w, h } of SIZES) {
 
     test('Tai thỏ (trên 24, phải 44, dưới 20, trái 44): Kem cấp 50, mọi nút chiêu / ô nằm trong vùng an toàn, nhãn không cắt', async ({ page }) => {
       await newGameByKeyboard(page, 'Bo');
-      const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: 'mage', gender: 'male' }); return c.id;`);
+      const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: 'mage', gender: 'male' }); app.content.talents.live = false; return c.id;`);
       await app(page, `await app.openBase('${id}', 'bag'); await app.runCheat('level 50'); await app.runCheat('trang 10');`);
       await page.evaluate(() => (window as unknown as { __mcaSafeArea: (...a: number[]) => void }).__mcaSafeArea(24, 44, 20, 44));
       await page.getByLabel('Sách kỹ năng').first().click();
