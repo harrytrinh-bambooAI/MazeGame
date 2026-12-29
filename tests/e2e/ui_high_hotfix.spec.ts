@@ -95,7 +95,7 @@ for (const size of SIZES) {
       for (const c of await rects(page, '.kit-skill, .kit-slot')) expect(Math.min(c.w, c.h)).toBeGreaterThanOrEqual(43.5);
     });
 
-    test(`UR-11 HUD: số vàng 6 chữ số không đè chìa, nhãn CẤP dưới vòng cấp · ${size.id}`, async ({ page }) => {
+    test(`UR-11 HUD: số vàng 6 chữ số không đè chìa, nhãn Lv N gối mép dưới vòng chân dung · ${size.id}`, async ({ page }) => {
       await boot(page, size);
       await page.evaluate(async () => {
         const a = window.__mca!.app;
@@ -110,14 +110,15 @@ for (const size of SIZES) {
         let key: any = null; let cap: any = null; let ring: any = null;
         for (const o of h.children.list as any[]) if (o.type === 'Container') for (const c of o.list) {
           if (c.type === 'Image' && (c.name === 'hud-key' || c.frame?.name?.startsWith('key_leaf'))) key = c.getBounds();
-          if (c.type === 'Text' && c.text === 'CẤP') cap = c.getBounds();
-          if (c.type === 'Arc' && c.radius === 34) ring = c.getBounds();
+          if (c.type === 'Text' && /^Lv \d+$/.test(c.text)) cap = c.getBounds();
+          if (c.type === 'Arc' && c.radius === 32) ring = c.getBounds();
         }
-        return { goldR: gb.right, keyL: key?.x, capT: cap?.y, ringB: ring?.bottom };
+        return { goldR: gb.right, keyL: key?.x, capC: cap ? cap.y + cap.height / 2 : undefined, ringC: ring ? ring.y + ring.height / 2 : undefined };
       });
       expect(m.keyL, 'tìm thấy icon chìa').toBeGreaterThan(0);
       expect(m.goldR).toBeLessThanOrEqual(m.keyL - 2);
-      expect(m.capT, 'nhãn CẤP dưới vòng cấp').toBeGreaterThanOrEqual(m.ringB - 1);
+      expect(m.capC, 'thấy nhãn Lv N').toBeDefined();
+      expect(m.capC, 'nhãn Lv N nằm dưới tâm vòng chân dung (0.7.6: thay nhãn CẤP)').toBeGreaterThan(m.ringC!);
     });
 
     test(`UR-12 nút chiêu cảm ứng: các vòng cách nhau ≥ 5 px, ≥ 44 px · ${size.id}`, async ({ page }) => {

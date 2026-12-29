@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa bài kiểm HUD (UR-11): nhãn cấp đã đổi từ "CẤP" thành "Lv N" từ bản 0.7.6 nên bài kiểm tìm nhãn cũ báo đỏ giả; game không lỗi (K-251229-388)
 - Icon chìa ở ô nhân vật (× N), dòng mục tiêu và chip nhặt chìa của đội nay đúng hình chìa trên map của vùng đang chơi (Rừng / Mỏ / Đầm / Thành Cổ / Lâu Đài), trước đó luôn là chìa lá của Rừng (K-251229-385)
 - Số sát thương nổi ở chế độ 3D xếp so le, không che nhau nữa (đo trước: chồng 100%); kiểm hiệu ứng tầng 4 theo hệ đọc ngay lúc đánh (K-251229-378)
 - Đổi đồ: rà mọi đường huỷ (bé rớt mạng ở mọi lúc, công tắc phụ huynh, rời làng, chủ phòng đổi, hết giờ): vàng + đồ cả phòng đúng, không nhân vàng; ca e2e "rớt mạng" ngắt máy ngay khi bé thấy đếm thay vì chờ 3 giây (máy chậm làm đôi kia xong trước) [K-251229-379]
