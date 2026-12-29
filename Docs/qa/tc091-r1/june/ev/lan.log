@@ -1,0 +1,10 @@
+3M lanes host: [{"kind":"stack","params":{"threshold":4,"cap":6,"radius":2.2,"burstMul":1.2,"onBlock":1}},{"kind":"spread","params":{"jumps":6,"growMul":1.2,"range":3.6}},{"kind":"stack","params":{"threshold":4,"cap":4,"radius":2,"burstMul":1.2}}]
+3M ghế: 0,1,2
+3M host gửi 126 đòn trong 15.846s
+3M Kem: eng 47 sự kiện · tối đa 1/bé/snap · tối đa 4 toạ độ · tối đa 66 B · ghế 0,1,2 kind {"0":"stack","1":"spread","2":"stack"} · loại tin count,hello,pick,ping,snap,sp,start,tBusy
+3M Kem: engineFx.remote gọi 47 lần · tầng vẽ 0,2 · tổng n 188
+3M Bo: eng 47 sự kiện · tối đa 1/bé/snap · tối đa 4 toạ độ · tối đa 66 B · ghế 0,1,2 kind {"0":"stack","1":"spread","2":"stack"} · loại tin count,hello,pick,ping,snap,sp,start,tBusy
+3M Bo: engineFx.remote gọi 47 lần · tầng vẽ 0,2 · tổng n 188
+3M engHits (⭐): Sữa(A) 63 · Kem(B) 105 · Bơ(C) 20
+3M cờ Lối C trước tal:ranger:dau_chong.t1|tal:ranger:dau_chong.t2 → sau tal:ranger:dau_chong.t1|tal:ranger:dau_chong.t2
+3M cờ Lối A sau mastery:guardian:khien_day_len:2|tal:guardian:khien_day_len.t1|tal:guardian:khien_day_len.t2 · B sau mastery:mage:set_nhay:3|tal:mage:set_nhay.t1|tal:mage:set_nhay.t2

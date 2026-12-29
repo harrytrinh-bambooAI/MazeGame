@@ -1,0 +1,7 @@
+X-2 0.9.1 cờ tắt guardian: content.talents.live=false · tab Lối 0 · ván: engines=null đồng hồ=null 📜=false · lỗi trang 0
+X-2 0.9.0 thật    guardian: content.talents.live=khong-co · tab Lối 0 · ván: engines=undefined đồng hồ=n/a 📜=false · lỗi trang 0
+X-2 0.9.1 cờ tắt mage: content.talents.live=false · tab Lối 0 · ván: engines=null đồng hồ=null 📜=false · lỗi trang 0
+X-2 0.9.0 thật    mage: content.talents.live=khong-co · tab Lối 0 · ván: engines=undefined đồng hồ=n/a 📜=false · lỗi trang 0
+X-2 0.9.1 cờ tắt ranger: content.talents.live=false · tab Lối 0 · ván: engines=null đồng hồ=null 📜=false · lỗi trang 0
+X-2 0.9.0 thật    ranger: content.talents.live=khong-co · tab Lối 0 · ván: engines=undefined đồng hồ=n/a 📜=false · lỗi trang 0
+X-2 chơi chung cờ tắt: live=false · host party().eng=null · eng nhận ở B 0 · lỗi 0

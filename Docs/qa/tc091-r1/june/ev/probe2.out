@@ -1,0 +1,8 @@
+X-3 cờ trước=mastery:guardian:khien_day_len:3|tal:guardian:khien_day_len.t1|tal:guardian:khien_day_len.t2 · điểm tiêu 2→2 · ⭐ true
+X-6 SAVE_VERSION=2 · cờ Lối sau vòng tal:guardian:khien_day_len.t1 (trước tal:guardian:khien_day_len.t1)
+X-6 trường ngoài Lối khác giữa v1 và v3: [] 
+X-7 sau tẩy: điểm còn 8, vàng 0→0, cờ tal=tal:guardian:khien_day_len.t0
+X-8 guardian: tiêu 6 còn 2
+X-8 mage: tiêu 6 còn 2
+X-8 ranger: tiêu 6 còn 2
+X-14 guardian sau tải lại: mastery:guardian:khien_day_len:2|tal:guardian:khien_day_len.t1
