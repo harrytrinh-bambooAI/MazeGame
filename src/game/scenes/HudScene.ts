@@ -19,7 +19,7 @@ import { quickObjective, raceKindOf } from '@/domain/race';
 import { pathRegions, playingStage } from '@/domain/story/journeyView';
 import { goalIcons, questChips, questSummary } from '../hudGoals';
 import { questKeyText, regionKeyName } from '@/domain/regionKeys';
-import { questBoard } from '@/app/questBoardApi';
+import { questBoard, QUEST_REGION_ICON, type QuestBoardStory } from '@/app/questBoardApi';
 import { charPanel } from '@/app/charPanelApi';
 import { characterPower, powerOfStats } from '@/domain/character/power';
 import { SET_TIER_LIVE } from '@/domain/items/equipment';
@@ -673,11 +673,22 @@ export class HudScene extends Phaser.Scene {
   /** IN-22: chạm khung mục tiêu → bảng nhiệm vụ chính (ảnh chụp nhiệm vụ cốt truyện của màn này). */
   openQuestBoard() {
     const w = this.maze.world;
-    const stories = new Map<string, { id: string; name: string; steps: { text: string; done: boolean; progress: number; target: number }[] }>();
+    const stories = new Map<string, QuestBoardStory>();
     for (const q of w.quests) {
       if (!q.storyId) continue;
       const kt = (t: string) => questKeyText(t, q.group?.templateId, w.level.regionId);
-      const g = stories.get(q.storyId) ?? { id: q.storyId, name: kt(q.name), steps: [] };
+      const sq = w.content.storyById.get(q.storyId);
+      const rg = sq && w.content.regionById.get(sq.region);
+      const gv = sq && w.content.story.npcs[sq.giver]?.name;
+      const hasGrants = !!sq && Object.values(sq.grants).some((v) => v != null && !(typeof v === 'object' && Object.keys(v).length === 0));
+      const g: QuestBoardStory = stories.get(q.storyId) ?? {
+        id: q.storyId,
+        name: kt(q.name),
+        steps: [],
+        ...(rg ? { where: { icon: QUEST_REGION_ICON[rg.id] ?? '🗺️', name: rg.name } } : {}),
+        ...(gv ? { giver: gv } : {}),
+        ...(sq && (sq.exp > 0 || sq.gold > 0 || hasGrants) ? { reward: { exp: sq.exp, gold: sq.gold, grants: hasGrants } } : {}),
+      };
       g.steps.push({ text: kt(q.goal), done: q.step === 'Hoàn thành!', progress: q.progress, target: q.target });
       stories.set(q.storyId, g);
     }
@@ -686,7 +697,7 @@ export class HudScene extends Phaser.Scene {
     const c = this.app.character;
     const here = w.content.regionById.get(w.level.regionId);
     const stage = playingStage(w.content, w.level.id);
-    const doors = this.maze.party || !c ? [] : pathRegions(w.content).filter((r) => c.unlockedRegions.includes(r.id) && r.id !== here?.id).map((r) => ({ id: r.id, label: `Màn ${r.index} · ${r.levelRange![0]}–${r.levelRange![1]}` }));
+    const doors = this.maze.party || !c ? [] : pathRegions(w.content).filter((r) => c.unlockedRegions.includes(r.id) && r.id !== here?.id).map((r) => ({ id: r.id, label: `Màn ${r.index} · ${r.levelRange![0]}–${r.levelRange![1]}`, name: r.name }));
     const map = m
       ? {
           title: stage ? `${stage.no ? `${stage.no}/${stage.total} · ` : ''}${stage.title}` : (here?.name ?? ''),

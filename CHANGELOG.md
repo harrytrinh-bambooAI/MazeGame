@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Quái rơi nhiều hơn: quái thường có đồ 30% (trước 20%), bình 15% (trước 6%), thỉnh thoảng rơi trang sách kỹ năng (quái 2%, tinh anh 25%, tối đa 2 trang mỗi màn, boss lần đầu chắc có 1), vàng quái nhiều gấp rưỡi (Hank K-251230-414).
 - Tab Pet trên điện thoại ngang thấp (667×375, vùng an toàn dưới lớn) không còn cuộn: hình pet và thông số xếp cùng một hàng (Brian, BUG-R4-01)
+- Nhật ký nhiệm vụ chia 3 cột (cửa bên trái, bản đồ giữa, nhiệm vụ bên phải) và mỗi nhiệm vụ hiện đủ nơi ở, người giao, thưởng bằng icon (Charlie, K-251230-413)
 
 ## [0.9.2] · 2026-12-30
 - Bố mẹ lưu ý: sau khi cập nhật, đóng hẳn app (vuốt tắt) rồi mở lại để nhận bản mới; từ bản này mỗi ID chỉ đăng nhập được trên một máy cùng lúc, máy cũ sẽ được báo và tự lấy bản lưu mới nhất khi đăng nhập lại
