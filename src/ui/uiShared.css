@@ -29,6 +29,10 @@ button.btn.primary:disabled { background: #2a2d55; border-color: var(--line); co
 /* Đăng ký: thẻ nghề có hình nhân vật, không đoạn mô tả (R01-1, R01-2) */
 .register-panel .class-card { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; min-height: 64px }
 .register-panel .class-card .asprite { flex: none }
+/* K-403 (UX-REVIEW-093 DR fix): khung hình nhân vật có nhiều lề trong suốt nên hình chỉ cao ~30 px; phóng hình (không đổi bố cục) cho bé thấy rõ anh hùng mình chọn. */
+.register-panel .class-card .asprite { transform: scale(1.45); transform-origin: center 60% }
+/* K-403: nút ↻ (reload-chip, góc trái trên) không che chữ "Người chơi mới" ở khổ thấp — cùng cách B-280 của bảng Người chơi. */
+@media (max-height: 500px) { .register-panel > .eyebrow { padding-left: 48px } }
 .register-panel .register small:empty { display: none }
 
 /* Nút ✖ nằm trong thanh tiêu đề (Cài đặt, Cẩm nang, Trạm); tab chỉ icon 48×44 (R08-1) */
@@ -58,6 +62,8 @@ button.btn.primary:disabled { background: #2a2d55; border-color: var(--line); co
 .pet-row { display: flex; gap: 10px; justify-content: center }
 .pet-lock { opacity: .55 }
 .pet-tab .class-card .asprite { flex: none; align-self: center }
+/* K-403: hình pet chiếm ~40 % khung 48 px nên trông như chấm nhỏ giữa thẻ trống; phóng hình (không đổi bố cục). */
+.pet-tab .classes .class-card .asprite { transform: scale(1.5); transform-origin: center 85% }
 @media (min-width: 600px) {
   .base-tabs .base-tab { min-width: 48px; padding: 4px 8px }
   .base-tabs .bt-lbl { display: none }
