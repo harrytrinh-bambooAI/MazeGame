@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Kiểm thử 0.9.1 vòng 3 (chỉ thêm báo cáo và bằng chứng trong Docs/qa, game không đổi): 129 ca, 0 ca hỏng ở nhóm ưu tiên cao nhất, tab Lối không còn cuộn dọc ở mọi vùng an toàn 0/20/21/34 px; còn 1 lỗi nhỏ: vòng khiên Khiên Bùng vẫn màu vàng (Helen, B-K-251229-336).
 - Tab Trấn Phái (Lối + hộp Tẩy) không còn cuộn dọc khi vùng an toàn dưới ≥ 21 px (iPhone ngang, tai thỏ); ô tầng 4 còn khoá chỉ hiện 🔒, không ghi "Cấp 35"; vòng khiên của chiêu Khiên Bùng lấy màu hệ (cyan) thay vì vàng cố định [B-K-251229-334]
 - Tab Trấn Phái: khi tầng 4 còn khoá, hết hiện dòng "⭐4 → mở sớm ở cấp 35" ở ô tầng 4 [B-K-251229-331]
 - Trấn Phái mở cho bé ở bản 0.9.1 nhưng tầng 4 (chiêu cuối) còn khoá 🔒 cho tới khi có Giáp Cỗ Máy: chưa mua được, chưa mở sớm ở cấp 35, chiêu lớn tầng 4 chưa vào Kho chiêu, cỗ máy chỉ chạy tới tầng 3 (cả chơi chung) [B-K-251229-332]
