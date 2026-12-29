@@ -29,8 +29,10 @@ export function partyScaleVersion(combat: CombatDef): string {
   return v;
 }
 
-/** Số chỗ tối đa trong đội. */
+/** Số chỗ tối đa trong đội (mọi ván chiến đấu; làng khi cờ `party6` tắt). */
 export const MAX_PARTY = 3;
+/** 0.9.2b (US-092-11, PD-521): làng chung của tổ 6 bé khi cờ `party6` bật. Ván chiến đấu vẫn `MAX_PARTY`; `partyScale` không có hàng 4–6 (kẹp "3"). */
+export const MAX_VILLAGE_PARTY = 6;
 
 /** Bạn ngã chờ cứu bấy lâu (ms); hết giờ tự dậy ở dấu an toàn gần nhất, KHÔNG đặt lại quái/boss. */
 export const REVIVE_WINDOW_MS = 12000;

@@ -20,7 +20,8 @@ import { getSkill } from './skills';
 import { isComplete, newQuestState, questLogic, type QuestEventHook, type QuestState } from './quests';
 import { Hero } from './hero';
 import type { LevelDef, Spawn } from './level';
-import { CREDIT_RADIUS, MAX_PARTY, NO_LOS_PENALTY, REVIVE_RANGE, partyScaleRow, type PartyScaleRow } from './party';
+import { VILLAGE_ID } from './village';
+import { CREDIT_RADIUS, MAX_PARTY, MAX_VILLAGE_PARTY, NO_LOS_PENALTY, REVIVE_RANGE, partyScaleRow, type PartyScaleRow } from './party';
 import { Engines } from './engines';
 import './engines/spread';
 import './engines/stack';
@@ -202,6 +203,11 @@ export interface WorldOptions {
   castRefund?: boolean;
   /** Cỗ máy 0.9.1 (US-091-1): khung hàng đợi + động cơ LAN/TÍCH. Mặc định `undefined` → `world.engines = null`, mọi móc là nhánh chết → golden không đổi một bit. */
   engines?: EnginesOptions;
+  /**
+   * Tổ 6 bé (0.9.2b, US-092-11): CHỈ làng chung nhận tới `MAX_VILLAGE_PARTY` chỗ; mọi màn khác vẫn ≤ `MAX_PARTY` (PD-538).
+   * Mặc định TẮT → dựng/addSeat y như 0.9.1 (golden không đổi một bit).
+   */
+  party6?: boolean;
 }
 
 /** Quái tự hồi: ngưỡng còn sống (≤ 20 % số ban đầu), nhịp (ms), cách mọi bé (ô), trần mỗi lượt, tỉ lệ thưởng. Nhịp và trần tổng theo `partyScale` (foeRespawnRateMul/TotalMax). */
@@ -233,6 +239,8 @@ export class World {
   readonly heroes: Hero[];
   /** Số chỗ lúc bắt đầu màn — cố định suốt màn (dùng cho cân bằng theo số người ở Giai đoạn 3). */
   partyN: number;
+  /** Trần số chỗ của World này: `MAX_PARTY`, hoặc `MAX_VILLAGE_PARTY` ở làng chung khi cờ `party6` bật. */
+  private readonly maxSeats: number;
   /** Hàng `combat.partyScale[partyN]` — cố định cả màn (không đổi khi rớt/nối lại). n = 1: toàn số đơn vị. */
   scale: PartyScaleRow;
   /** Anh hùng "của máy này"/chỗ đầu — chỉ để mã n = 1 và giao diện cũ chạy tiếp; luật chơi KHÔNG được dựa vào nó. */
@@ -319,13 +327,14 @@ export class World {
     this.flow = new FlowField(this.grid);
     this.rng = new Rng(opts.seed);
     this.foeRespawn = !!opts.foeRespawn;
+    this.maxSeats = opts.party6 && level.regionId === VILLAGE_ID ? MAX_VILLAGE_PARTY : MAX_PARTY;
     this.classKit = !!opts.classKit;
     this.castRefund = !!opts.castRefund;
     this.engines = opts.engines ? new Engines(opts.engines) : null;
     const creepCfg = opts.creepLive ? content.combat.creepLiveScale : null;
     const heroSpawn = level.spawns.find((s) => s.kind === 'hero')!;
     const seats: readonly PartySeat[] = opts.party?.length
-      ? opts.party.slice(0, MAX_PARTY)
+      ? opts.party.slice(0, this.maxSeats)
       : [{ stats: opts.heroStats!, gear: opts.heroGear, petId: opts.petId, kit: opts.heroKit }];
     if (!seats[0]?.stats) throw new Error('World: thiếu heroStats / party');
     this.partyN = seats.length;
@@ -2145,10 +2154,10 @@ export class World {
   /**
    * Bạn vào giữa ván (PARTY-VILLAGE-MIDJOIN §3 2A): thêm một anh hùng ở dấu an toàn hiện tại của chỗ 0, bất tử ngắn như `rejoinSeat`.
    * `partyN`, `scale`, `creep` tính lại cho phần VỀ SAU (quái sinh sau, nhịp hồi quái); quái đang sống giữ hệ số cũ (Q2). Trả chỗ mới.
-   * Không đụng người đang chơi: không đổi vị trí/máu/trạng thái của họ. Ném lỗi khi đã đủ `MAX_PARTY`.
+   * Không đụng người đang chơi: không đổi vị trí/máu/trạng thái của họ. Ném lỗi khi đã đủ `MAX_PARTY` (làng chung cờ `party6`: `MAX_VILLAGE_PARTY`).
    */
   addSeat(seat: PartySeat): number {
-    if (this.heroes.length >= MAX_PARTY) throw new Error(`World.addSeat: đã đủ ${MAX_PARTY} chỗ`);
+    if (this.heroes.length >= this.maxSeats) throw new Error(`World.addSeat: đã đủ ${this.maxSeats} chỗ`);
     if (!seat.stats) throw new Error('World.addSeat: thiếu stats');
     const i = this.heroes.length;
     const hh = new Hero(this.seatStart(this.heroes[0]!.checkpoint, i), seat.stats, this.content.combat);

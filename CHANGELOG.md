@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tổ 6 bé (cờ `party6`, vẫn TẮT): làng chung giờ dựng được đủ 6 bé, ván chiến đấu vẫn tối đa 3, cờ tắt chơi y như cũ; relay giả để test hiểu bản 7; ảnh làng 6 bé thật đo 1677 byte (≤ 2 KB) [K-251229-356]
 - Thêm bài kiểm tự động chơi chung: bé đổi Lối ở Làng rồi vào ván thì cỗ máy của bé đó chạy đúng Lối mới, và có một máy cũ vào ván thì cỗ máy tắt cả ván (không đổi game) [K-251229-364]
 - Tổ 6 bé: bé nào vào ván thì xoay vòng công bằng, chủ phòng luôn vào, 2 chỗ còn lại lấy 2 bé đầu hàng chờ rồi các bé đó xuống cuối hàng (200 ván: mỗi bé 80 ván, không bé nào chờ quá 2 ván liền); tổ từ 3 bé trở xuống không đổi [K-251229-360]
 - Chọn Lối thứ 2 (Giáo Xuyên Nảy, Phép Kích Phép, Hạ Một Nổ Nhiều) không còn hiện "game trục trặc": mỗi Lối có icon riêng cho Lối và 5 tầng, to và rực dần theo tầng [B-K-251229-363]
