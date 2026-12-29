@@ -183,3 +183,18 @@ describe('động cơ TÍCH: Khiên Dày Lên (chồng lớp khi chặn)', () =>
     perSec.forEach((n) => expect(n).toBeLessThanOrEqual(64));
   });
 });
+
+describe('BUG-T091-2 · AC-091-9-1: đếm theo số kích hoạt đã xử, không theo số đòn', () => {
+  it('một lần nổ TÍCH trúng nhiều quái = 1 kích hoạt (sự kiện engRun), nhiều đòn eng', () => {
+    const w = mk({ threshold: 2, radius: 6, burstMul: 1 });
+    const e = addEnemy(w, 1, 300, 300);
+    for (let i = 2; i <= 6; i++) addEnemy(w, i, 300 + 20 * i, 300);
+    w.drainEvents();
+    strike(w, e);
+    strike(w, e);
+    idle(w);
+    const ev = w.drainEvents();
+    expect(ev.filter((x) => x.type === 'engRun' && x.seat === 0)).toHaveLength(1);
+    expect(ev.filter((x) => x.type === 'enemyHit' && x.eng).length).toBeGreaterThan(1);
+  });
+});

@@ -127,6 +127,7 @@ export class Engines implements EngineCtx {
       while (q && q.length && n < ENGINE_CAP.perTick && used < ENGINE_CAP.perSecond) {
         const act = q.shift()!;
         registry.get(act.kind)?.run?.(this, w, act, this.laneOf(seat));
+        w.emit({ type: 'engRun', seat });
         n++;
         used++;
       }

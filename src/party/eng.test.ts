@@ -223,3 +223,22 @@ describe('US-091-15 · host tính cho mọi ghế, khách phản chiếu', () =>
     expect(m.sum!.eng).toEqual(r.sums[1]!.eng);
   });
 });
+
+describe('BUG-T091-2 · fold: engRun → trường `a` (số kích hoạt) của sự kiện eng, khách đếm ⭐ theo đó', () => {
+  it('gộp engRun theo ghế vào `a`; ghế chỉ có engRun (nhảy không mục tiêu) vẫn có eng n=0', async () => {
+    const { foldEngEvents } = await import('./eng');
+    const out = foldEngEvents(
+      [
+        { type: 'enemyHit', eng: true, seat: 1, x: 64, y: 64 },
+        { type: 'enemyHit', eng: true, seat: 1, x: 128, y: 64 },
+        { type: 'engRun', seat: 1 },
+        { type: 'engRun', seat: 2 },
+        { type: 'engRun', seat: 2 },
+      ],
+      () => 'stack',
+    );
+    expect(out.some((e) => e['type'] === 'engRun')).toBe(false);
+    expect(out.find((e) => e['type'] === 'eng' && e['s'] === 1)).toMatchObject({ n: 2, a: 1 });
+    expect(out.find((e) => e['type'] === 'eng' && e['s'] === 2)).toMatchObject({ n: 0, a: 2 });
+  });
+});

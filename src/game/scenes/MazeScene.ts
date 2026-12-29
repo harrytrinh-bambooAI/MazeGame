@@ -841,7 +841,7 @@ export class MazeScene extends Phaser.Scene {
       const prof = this.party?.info.profiles[ev.s];
       const ch = app.character;
       const st = ev.s === this.mySeat && ch ? engineStyleOf(app.content, ch.classId, ch.flags) : prof ? engineStyleOf(app.content, prof.cls as ClassId) : null;
-      if (st) this.engineFx.remote(ev, st);
+      if (st && ev.n > 0) this.engineFx.remote(ev, st);
     } else this.feel.onEvent(ev, mine, actor);
     // Tiếng đánh / trúng / nhặt / cảnh báo theo sự kiện (US-AUD-03, hàm thuần `eventSfx`).
     // Vật nhiệm vụ chung đội (PD-475): mọi máy báo HUD vẽ chip "ai nhặt" (HUD tự lọc n=1 / sự kiện không phải nhặt).
@@ -952,7 +952,6 @@ export class MazeScene extends Phaser.Scene {
         sfx.step();
         break;
       case 'enemyHit':
-        if (ev.eng && ev.seat === this.mySeat) this.engHits++;
         if (ev.seat === undefined || ev.seat === this.mySeat) {
           if (ev.eng) this.gaugeHit.shown = ++this.gaugeHit.pending;
           else {
@@ -965,10 +964,13 @@ export class MazeScene extends Phaser.Scene {
         if (actor.weapon === 'sword' || actor.weapon === 'hammer') fx.skillClip(`${actor.weapon}_hit`, ev.x, ev.y - 20);
         break;
       case 'eng':
-        // B-K-251229-320: máy khách nhận đòn cỗ máy đã gộp (host bỏ enemyHit eng khỏi snap) → vẫn đếm ⭐ của chính bé.
-        if (ev.s === this.mySeat) this.engHits += ev.n;
+        // Máy khách nhận bản gộp (host bỏ enemyHit eng / engRun khỏi snap): đếm ⭐ của chính bé theo số kích hoạt `a`, không theo số đòn.
+        if (ev.s === this.mySeat) this.engHits += ev.a ?? 0;
         this.gaugeHit.engSeen = true;
         if (ev.s === this.mySeat) this.gaugeHit.shown = ev.n;
+        break;
+      case 'engRun':
+        if (ev.seat === this.mySeat) this.engHits++; // một kích hoạt cỗ máy của mình (solo / host)
         break;
       case 'blocked':
         if (this.world.boss?.armorOn && ev.uid === -1) fx.number(ev.x, ev.y - 40, '🛡', '#FFD23F', true);

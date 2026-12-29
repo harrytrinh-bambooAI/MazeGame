@@ -39,7 +39,9 @@ export type SimEvent =
   | { type: 'heroStep'; seat?: number }
   | { type: 'enemyHit'; uid: number; damage: number; x: number; y: number; killed: boolean; seat?: number; crit?: boolean; /** đòn của cỗ máy (US-091) */ eng?: true }
   /** Cỗ máy chơi chung (B-K-251229-319): host gộp mọi đòn `eng` của một bé trong một ảnh thành 1 sự kiện — `s` ghế, `k` loại động cơ, `n` tổng đòn, `p` ≤ 8 toạ độ (ô lưới, x,y xen kẽ). Chỉ có trên dây tới khách; sim không phát. */
-  | { type: 'eng'; s: number; k: string; n: number; p: number[] }
+  | { type: 'eng'; s: number; k: string; n: number; p: number[]; /** số kích hoạt đã xử (⭐ Thuần Thục đếm theo đây, AC-091-9-1); vắng = 0 */ a?: number }
+  /** Một kích hoạt cỗ máy vừa được xử (US-091-9): host/solo ghi, `foldEngEvents` gộp vào `eng.a` cho khách. Chỉ phát khi cỗ máy bật. */
+  | { type: 'engRun'; seat: number }
   | { type: 'blocked'; uid: number; x: number; y: number }
   /** `seat` = bé hạ gục; `credit` = các chỗ được ghi công/nhận EXP (còn sống, trong 14 ô, luôn gồm bé hạ gục) — mỗi máy chỉ nhận phần của mình. */
   | { type: 'enemyDefeated'; uid: number; enemyId: string; spawnId: string; level: number; x: number; y: number; elite: boolean; seat?: number; credit?: number[]; /** Quái hồi (`:r<k>`): chỉ nhận tỉ lệ này của EXP/vàng, không rơi đồ, không tính nhiệm vụ. */ rewardPct?: number; noLoot?: boolean }

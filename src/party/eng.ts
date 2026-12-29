@@ -5,16 +5,23 @@ import { TILE } from '@/sim/grid';
 export const ENG_MAX_COORDS = 8;
 
 export function foldEngEvents(ev: Record<string, unknown>[], kindOf: (seat: number) => string): Record<string, unknown>[] {
-  if (!ev.some((e) => e['type'] === 'enemyHit' && e['eng'])) return ev;
-  const per = new Map<number, { n: number; p: number[] }>();
+  if (!ev.some((e) => (e['type'] === 'enemyHit' && e['eng']) || e['type'] === 'engRun')) return ev;
+  const per = new Map<number, { n: number; a: number; p: number[] }>();
   const out: Record<string, unknown>[] = [];
   for (const e of ev) {
+    if (e['type'] === 'engRun') {
+      const rs = typeof e['seat'] === 'number' ? e['seat'] : 0;
+      const rg = per.get(rs) ?? { n: 0, a: 0, p: [] };
+      rg.a++;
+      per.set(rs, rg);
+      continue;
+    }
     if (e['type'] !== 'enemyHit' || !e['eng']) {
       out.push(e);
       continue;
     }
     const seat = typeof e['seat'] === 'number' ? e['seat'] : 0;
-    const g = per.get(seat) ?? { n: 0, p: [] };
+    const g = per.get(seat) ?? { n: 0, a: 0, p: [] };
     g.n++;
     const x = Math.floor(Number(e['x']) / TILE);
     const y = Math.floor(Number(e['y']) / TILE);
@@ -23,6 +30,6 @@ export function foldEngEvents(ev: Record<string, unknown>[], kindOf: (seat: numb
     if (!dup && g.p.length < ENG_MAX_COORDS * 2) g.p.push(x, y);
     per.set(seat, g);
   }
-  for (const [s, g] of [...per].sort((a, b) => a[0] - b[0])) out.push({ type: 'eng', s, k: kindOf(s), n: g.n, p: g.p });
+  for (const [s, g] of [...per].sort((a, b) => a[0] - b[0])) out.push({ type: 'eng', s, k: kindOf(s), n: g.n, a: g.a, p: g.p });
   return out;
 }
