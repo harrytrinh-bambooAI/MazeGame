@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Lập kế hoạch đợt 0.9.3 (chỉ tài liệu, game không đổi): xét 22 đề xuất của nhà thiết kế (nhận 9, gộp 3, hoãn 9, từ chối 1); chốt cho bé chưa biết gõ thì tên được điền sẵn và nút Bắt đầu sáng ngay, trên điện thoại ẩn chữ phím J/K/L; xếp 4 đợt chung với cây Trấn Phái và 6 góp ý của chủ dự án.
 - Soát hình chiêu theo vũ khí và theo hệ (chỉ tài liệu, game không đổi): đo máy thấy icon các vũ khí trong cùng hệ, cùng cấp đang là một hình gốc dán thêm vũ khí, 22 dạng 2 dùng nguyên hiệu ứng dạng 1, Xạ thủ cấp 10 Gió và Thực vật chỉ khác màu; lập luật khác đi theo hình dạng hệ và cách bay của vũ khí, ước 77 icon và 35 hiệu ứng cần vẽ lại, chia việc Dom và Heather (Dom, K-251229-391).
 - Sửa yêu cầu cây Trấn Phái (chỉ tài liệu, game không đổi): hai Lối hiện có cũng có nút nhỏ và ngã rẽ chọn một trong hai, cây mỗi nghề 20 nút / 4 hướng, bé đã mua không mất điểm; thêm sơ đồ từng nghề và chốt: mỗi boss tinh anh thưởng 2 điểm, chết thì làm lại màn đó nhưng giữ điểm đã có.
 - Viết yêu cầu cây Trấn Phái kiểu nhiều ngã rẽ cho từng nghề và từng bé (chỉ tài liệu, game không đổi): mỗi nghề 16 nút chia 4 hướng, 2 Lối hiện có giữ nguyên, thêm 2 tuyệt kỹ phụ chỉ chọn được 1; điểm có từ hạ boss tinh anh 4 mốc (2 điểm mỗi mốc); mỗi bé có điểm riêng; giao diện chia 4 tab biểu tượng, không cuộn.
