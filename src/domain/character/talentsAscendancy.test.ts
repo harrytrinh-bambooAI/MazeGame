@@ -17,3 +17,64 @@ describe('E1-6 · save cũ trên cây mới', () => {
     expect(talentFlag('mage', 'set_nhay.t1')).toBe('tal:mage:set_nhay.t1');
   });
 });
+
+// E2-1 · S1 (chặn mua sai khi live).
+import { buildContent, RAW_CONTENT, type Content } from '@/content';
+import { talentBuyCheck, talentRespecFlags } from './talents';
+import { storyFlag } from '../story/story';
+import { talentBuy } from '../commands/talentCommands';
+
+type F = Record<string, true>;
+const CLASSES = ['guardian', 'mage', 'ranger'] as const;
+const raw = RAW_CONTENT.talents as { trees: { classId: string; branches: { nodes: { id: string; kind?: string; excludes?: string[] }[] }[] }[] };
+const withTalents = (patch: object, mut?: (t: typeof raw) => void): Content => {
+  const t = structuredClone(RAW_CONTENT.talents) as typeof raw;
+  mut?.(t);
+  return buildContent({ ...RAW_CONTENT, talents: { ...t, live: true, ...patch } });
+};
+const live = withTalents({});
+// Nút loại trừ coi như nút lớn để thử riêng luật `excludes` (kind thật là minor → luôn khoá tới E2-2).
+const asMajor = withTalents({}, (t) => t.trees.forEach((tr) => tr.branches.forEach((b) => b.nodes.forEach((n) => { if (n.excludes) n.kind = 'major'; }))));
+const allDone = (c: string): F => Object.fromEntries([10, 20, 30, 40].map((m) => [storyFlag(`TL-${c}-${m}`), true as const]));
+const pairs = CLASSES.flatMap((c) => raw.trees.find((t) => t.classId === c)!.branches.flatMap((b) => b.nodes.filter((n) => n.excludes && n.id < n.excludes[0]!).map((n) => ({ c, a: n.id, b: n.excludes![0]! }))));
+const own = (c: string, ...ids: string[]): F => Object.fromEntries(ids.map((i) => [`tal:${c}:${i}`, true as const]));
+
+describe('E2-1 · S1 · lock theo excludes', () => {
+  it('có đủ cặp loại trừ của 3 nghề (6 cặp Lối + 3 cặp nhánh phụ)', () => expect(pairs.length).toBe(9));
+  it.each(pairs)('$c: $a ⟂ $b — chưa có nút kia thì mua được, có rồi thì lock (hai chiều)', ({ c, a, b }) => {
+    const base = { ...allDone(c), ...own(c, ...(a.includes('.m2') ? [a.replace('.m2a', '.t1'), a.replace('.m2a', '.t2')] : [])) };
+    // Cặp nhánh phụ không gắn Lối (a không có `.m2`) luôn lock tới E2-2; cặp Lối thì mua được khi chưa có nút kia.
+    if (a.includes('.m2')) expect(talentBuyCheck(asMajor, c, a, 40, base)).toEqual({ ok: true, node: expect.objectContaining({ id: a }) });
+    expect(talentBuyCheck(asMajor, c, b, 40, { ...base, ...own(c, a) })).toEqual({ ok: false, reason: 'lock' });
+    expect(talentBuyCheck(asMajor, c, a, 40, { ...base, ...own(c, b) })).toEqual({ ok: false, reason: 'lock' });
+  });
+  it('lock đứng trước requires: thiếu tầng trước mà nút kia đã có vẫn báo lock', () => {
+    expect(talentBuyCheck(asMajor, 'guardian', 'khien_day_len.m2a', 40, { ...allDone('guardian'), ...own('guardian', 'khien_day_len.m2b') })).toEqual({ ok: false, reason: 'lock' });
+  });
+  it('Tẩy điểm gỡ khoá: cờ nút loại trừ bị xoá → mua lại được', () => {
+    const f = { ...allDone('guardian'), ...own('guardian', 'khien_day_len.t1', 'khien_day_len.t2', 'khien_day_len.m2b') };
+    const removed = talentRespecFlags(asMajor, 'guardian', f);
+    expect(removed).toContain('tal:guardian:khien_day_len.m2b');
+    const after = Object.fromEntries(Object.entries(f).filter(([k]) => !removed.includes(k))) as F;
+    expect(talentBuyCheck(asMajor, 'guardian', 'khien_day_len.m2a', 40, after)).toEqual({ ok: false, reason: 'prev' });
+    expect(talentBuyCheck(asMajor, 'guardian', 'khien_day_len.m2a', 40, { ...after, ...own('guardian', 'khien_day_len.t1', 'khien_day_len.t2') }).ok).toBe(true);
+  });
+});
+
+describe('E2-1 · S1 · nút nhỏ / nhánh phụ chưa có hiệu lực', () => {
+  const nodes = CLASSES.flatMap((c) => raw.trees.find((t) => t.classId === c)!.branches.flatMap((b, i) => b.nodes.filter((n) => n.kind === 'minor' || !(live.talents.trees.find((t) => t.classId === c)!.branches[i]!.laneId)).map((n) => ({ c, id: n.id }))));
+  it('có nút nhỏ và nhánh phụ để kiểm', () => expect(nodes.length).toBeGreaterThan(20));
+  it.each(nodes)('$c · $id không mua được dù đủ cấp, nhiệm vụ, tầng trước (lock, không ghi cờ)', ({ c, id }) => {
+    const prereq = id.includes('.m2') ? own(c, id.replace(/\.m2[ab]$/, '.t1'), id.replace(/\.m2[ab]$/, '.t2')) : own(c, ...(id.match(/\.b[12]$/) ? [id.replace(/\.b[12]$/, '.a')] : []));
+    expect(talentBuyCheck(live, c, id, 40, { ...allDone(c), ...prereq })).toEqual({ ok: false, reason: 'lock' });
+  });
+  it('lệnh talent.buy trả LOCKED "Đã chọn nút kia." và không ghi cờ', () => {
+    const view = { character: { classId: 'guardian', level: 40, flags: { ...allDone('guardian'), ...own('guardian', 'khien_day_len.t1', 'khien_day_len.t2') } } } as never;
+    const r = talentBuy(view, { type: 'talent.buy', nodeId: 'khien_day_len.m2a' } as never, { content: live } as never) as { ok: boolean };
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).toContain('Đã chọn nút kia.');
+  });
+  it('mua 30 nút cũ y như 0.9.2 (không đổi)', () => {
+    expect(talentBuyCheck(live, 'guardian', 'khien_day_len.t1', 10, allDone('guardian')).ok).toBe(true);
+  });
+});

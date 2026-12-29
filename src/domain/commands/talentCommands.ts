@@ -34,6 +34,7 @@ const REASON: Record<string, [string, string]> = {
   level: ['LOCKED', 'Chưa đủ cấp.'],
   quest: ['LOCKED', 'Chưa xong nhiệm vụ Thử Luyện.'],
   points: ['LOCKED', 'Hết điểm.'],
+  lock: ['LOCKED', 'Đã chọn nút kia.'],
 };
 
 export const talentBuy: CommandHandler<TalentBuyCommand, { nodeId: string }> = (view, cmd, ctx) => {
