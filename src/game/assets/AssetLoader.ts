@@ -121,11 +121,11 @@ export function queueBundle(scene: Phaser.Scene, bundle: string, skinAtlas?: str
 }
 
 /** Nạp atlas anh hùng theo nghề_giới cần dùng (vd "ranger_f"); `all` (chơi chung: bạn vào giữa ván) = đủ 6 + mọi pet. Nghề / pet không cần mà đang nạp → trả lại. `petId` = pet đang theo (rỗng = không pet). */
-export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 'all', petId?: string | null) {
+export function queueHeroAtlases(scene: Phaser.Scene, want: readonly string[] | 'all', petId?: string | null | readonly (string | null | undefined)[]) {
   const m = getManifest(scene);
   if (!m) return;
   const scale = String(RES) as '1' | '2';
-  const need = (g: string) => want === 'all' || want.includes(g) || (g === 'fx_skills_ranger' && want.some((w) => w.startsWith('ranger_'))) || g === `pet_${petId}`;
+  const need = (g: string) => want === 'all' || want.includes(g) || (g === 'fx_skills_ranger' && want.some((w) => w.startsWith('ranger_'))) || (typeof petId === 'object' && petId ? petId.some((p) => g === `pet_${p}`) : g === `pet_${petId}`);
   // Trang fx_skills: có chiêu chung (không `kit_<nghề>_`) → luôn nạp; chỉ có chiêu riêng → nạp khi một nghề trong đó đang chơi.
   const pageNeeded = (key: string) => {
     if (want === 'all') return true;

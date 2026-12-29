@@ -236,12 +236,15 @@ export class MazeScene extends Phaser.Scene {
   preload() {
     // B-278: chỉ nạp anh hùng của nghề đang chơi (chơi chung: đủ 6 vì bạn có thể vào giữa ván); vùng cũ được trả lại trong queueBundle.
     const me = this.app.service.view(this.data_.charId)?.character;
-    const want = this.party || !me ? 'all' : [`${me.classId}_${me.gender === 'male' ? 'm' : 'f'}`];
+    const want = !me ? 'all' : [`${me.classId}_${me.gender === 'male' ? 'm' : 'f'}`];
+    // K-401: chơi chung chỉ nạp nghề / giới / pet của người thật trong tổ (người vào giữa ván: nạp thêm lúc họ vào, xem syncViews).
+    if (this.party && want !== 'all') for (const p of this.party.info.profiles) if (p && !want.includes(`${p.cls}_${p.g}`)) want.push(`${p.cls}_${p.g}`);
+    const pets = this.party ? [me?.petId, ...this.party.info.start.seats.map((b) => b.pet)] : me?.petId;
     // B-289: đua 🏁 có bóng ma của nhân vật khác nghề/giới cùng máy → nạp thêm atlas của chúng (RaceView chọn tối đa MAX_GHOSTS - 1 người nhanh nhất).
     if (want !== 'all' && me)
       for (const r of Object.entries(raceRecords(this.data_.levelId)).filter(([id, r]) => id !== me.id && r.ghost).sort((a, b) => a[1].ms - b[1].ms).slice(0, MAX_GHOSTS - 1))
         want.push(`${r[1].cls ?? 'guardian'}_${r[1].g ?? 'm'}`);
-    queueHeroAtlases(this, want, me?.petId);
+    queueHeroAtlases(this, want, pets);
     const region = levelRegion(this.app.content, this.data_.levelId);
     const skin = tileGroupFor(this.app.content, region, me?.flags ?? {}); // US-090: chỉ nạp atlas bộ map đang dùng của vùng này
     queueBundle(this, region, skin === `tiles_${region}` ? undefined : skin, !/^(gen|quick|race):/.test(this.data_.levelId)); // K-396: mê cung sinh / nhanh / đua không có boss → khỏi nạp atlas boss
@@ -717,6 +720,19 @@ export class MazeScene extends Phaser.Scene {
     // Camera: bám mình; mình ngã trong đội thì bám một bạn còn đứng (để còn xem trận và biết chỗ cứu mình).
     this.world.heroes.forEach((h, i) => {
       // Bạn vào giữa ván (World.addSeat): dựng hình khi chưa có (BUG-SOC8-02).
+      const prof = this.party?.info.profiles[i];
+      if (!this.heroViews[i] && prof && !this.textures.exists(`${prof.cls}_${prof.g}`) && !this.textures.exists(`${prof.cls}_${prof.g}-0`)) {
+        // K-401: bạn vào giữa ván mà atlas nghề của họ chưa nạp (chơi chung chỉ nạp nghề người đang trong tổ): hiện tạm hình lùi, nạp bổ sung rồi dựng lại đúng nghề.
+        const ch = this.app.character;
+        queueHeroAtlases(this, [...new Set([...(ch ? [`${ch.classId}_${ch.gender === 'male' ? 'm' : 'f'}`] : []), ...this.party!.info.profiles.flatMap((p) => (p ? [`${p.cls}_${p.g}`] : []))])], [ch?.petId, ...this.party!.info.start.seats.map((b) => b.pet)]);
+        this.load.once('complete', () => {
+          createAnimations(this);
+          this.heroViews[i]?.destroy();
+          this.heroViews[i] = this.mkHeroView!(h);
+          this.camSeat = -1; // buộc camera bám lại hình mới
+        });
+        if (!this.load.isLoading()) this.load.start();
+      }
       const v = (this.heroViews[i] ??= this.mkHeroView!(h));
       v.update(h, alpha, now);
       // Đường nhiều lớp: anh hùng trên cầu/cầu thang vẽ trên mặt cầu (view/mech/layers.ts).
@@ -814,7 +830,7 @@ export class MazeScene extends Phaser.Scene {
       const mate = w.nearestUp(me.pos);
       if (mate) seat = mate.seat;
     }
-    if (seat === this.camSeat) return;
+    if (seat === this.camSeat || !this.heroViews[seat]) return;
     this.camSeat = seat;
     this.cameras.main.startFollow(this.heroViews[seat]!.sprite, false, 0.14, 0.14, 0, 30);
   }

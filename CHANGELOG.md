@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Màn tạo người chơi: hình anh hùng trong 3 thẻ nghề to rõ hơn, nút ↻ không còn che chữ "Người chơi mới" trên điện thoại nhỏ; tab Pet: hình pet to hơn (Dom K-251230-403)
 - Khung chi tiết đồ trên điện thoại ngang: bảng chỉ số luôn thấy đủ (thẻ bộ và khung so sánh nằm dưới chỉ số, cuộn riêng), nhãn dài như "Giảm hồi chiêu" không vỡ 3 dòng (Hank, K-251230-402, BUG-R3-02)
+- Chơi tổ đội trên iPad nhẹ bộ nhớ hơn nhiều (từ ~401 MB xuống ~170 MB ở cả máy chủ lẫn máy khách): chỉ nạp hình của các bé thật sự trong tổ, bé vào giữa ván thì nạp thêm lúc đó (Will, K-251230-401)
 - Búa Lao Xa (Búa dạng 2 của Lao Kim) hiện đúng vệt lao riêng, và chiêu nảy sét dạng 2 của Gậy 2 tay dùng đúng dải nảy sét thay vì dải lửa
 - Hiệu ứng chiêu theo vũ khí khớp icon mới: 21 chiêu dạng 2 có hiệu ứng riêng (không mượn của dạng 1), Xạ thủ cấp 10 hệ Thực vật khác hình hẳn hệ Gió, và 15 hiệu ứng Búa / Gậy 2 tay / Súng / Nỏ / Pháo trước đây gần giống chiêu gốc được vẽ lại; đo lại 0 cặp trùng, 0 cặp giống nặng trong cùng ô (Dom K-251229-398)
 - Vật bổ trợ: hàng icon ở cột phải dưới đồng hồ (tối đa 3, mỗi cái to ≥ 44 px, vòng thời gian rút dần, không số đếm ngược), vật rơi trên map có hình riêng 8 loại thay emoji, bỏ vòng nhỏ trên đầu bé (Hank, K-251229-397)
