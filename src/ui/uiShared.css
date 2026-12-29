@@ -123,3 +123,8 @@ html[data-pad-nav] .btn.close-x:focus { opacity: 1; text-shadow: 0 0 2px #000, 0
 .base-tab.selected { background: color-mix(in srgb, var(--cyan) 20%, #1c2045); box-shadow: inset 0 -4px 0 var(--cyan) }
 .base-tab:focus-visible, html[data-pad-nav] .base-tab:focus { outline: 3px dashed #ffd84a; outline-offset: 3px; box-shadow: none }
 .base-tab.selected:focus-visible, html[data-pad-nav] .base-tab.selected:focus { box-shadow: inset 0 -4px 0 var(--cyan) }
+
+/* K-251230-434 (BUG-093-L1-03): khung chọn người chơi trừ cả lề an toàn của lớp phủ → trang không cuộn dọc ở 812×375 sa 21, danh sách tự cuộn trong khung. */
+@media (max-height: 500px) {
+  .overlay.center > .accounts-phone { max-height: calc(calc(100vh / var(--ui-z, 1)) - max(8px, var(--sa-t)) - max(8px, var(--sa-b))) }
+}

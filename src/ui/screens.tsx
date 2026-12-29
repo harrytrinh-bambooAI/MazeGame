@@ -519,7 +519,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
   const [gender, setGender] = useState<Gender>('male');
   // DR-02 / PD-561: tên điền sẵn theo nghề (tên còn trống đầu tiên), bé chưa gõ thì đổi nghề đổi tên theo; 🎲 chỉ lấy trong Sữa / Bơ / Kem.
   const presetNames = Object.values(HERO_PRESET).map((p) => p.name);
-  const freeName = (first: string | undefined) => [first ?? '', ...presetNames].find((n) => n && !app.nameProblem(n)) ?? '';
+  const freeName = (first: string | undefined) => [first ?? '', ...presetNames].find((n) => n && !app.nameProblem(n)) ?? first ?? ''; // hết tên trống: giữ tên nghề, nameProblem báo lý do (AC-E1-1-9)
   const [name, setName] = useState(() => freeName(HERO_PRESET['guardian']?.name));
   const [nameAuto, setNameAuto] = useState(true);
   const [touched, setTouched] = useState(false);
