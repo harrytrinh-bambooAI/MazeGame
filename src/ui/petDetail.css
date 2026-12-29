@@ -58,3 +58,16 @@
     animation: none;
   }
 }
+/* BUG-R4-01: điện thoại ngang thấp (667×375, sa dưới 21 px): hình pet và thông số cùng một hàng, không cuộn tab Pet. */
+@media (min-width: 600px) and (max-height: 400px) {
+  .pet-tab .pet-turn {
+    width: 60px;
+    height: 60px;
+  }
+  .pet-tab .pet-detail-info {
+    flex-basis: 96px;
+  }
+  .pet-tab .pet-detail-info > span {
+    white-space: normal;
+  }
+}
