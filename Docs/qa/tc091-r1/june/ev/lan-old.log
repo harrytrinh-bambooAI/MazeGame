@@ -1,0 +1,9 @@
+X-5 máy C phiên bản hiển thị: |0.9.0 · base http://localhost:5469
+X-5 phòng 4469 · 3 máy vào ván
+X-5 host party().eng=null · world.engines=null
+X-5 thời gian ván 767→10800 ms · net ok,ok,ok · số sự kiện eng nhận được A/B/C 0/0/0 · lỗi trang A:0 B:0 C:0
+X-5 cờ Lối sau ván: A mastery:guardian:khien_day_len:2|tal:guardian:khien_day_len.t1|tal:guardian:khien_day_len.t2 · B mastery:mage:set_nhay:2|tal:mage:set_nhay.t1|tal:mage:set_nhay.t2
+X-5 save nhân vật A (0.9.1): 3491 ký tự · khoá format,saveVersion,exportedAt,character,items,stacks,grants,sales,shops,mazes · version 2
+X-5 app 0.9.0 THẬT nhập save 0.9.1: ok · cờ đọc được mastery:guardian:khien_day_len:2|tal:guardian:khien_day_len.t1|tal:guardian:khien_day_len.t2
+X-5 app 0.9.0 xuất lại: khoá format,saveVersion,exportedAt,character,items,stacks,grants,sales,shops,mazes · version 2 · còn cờ T2 true · còn ⭐2 true
+X-5 cờ sau vòng 0.9.1 → 0.9.0 thật → 0.9.1: mastery:guardian:khien_day_len:2|tal:guardian:khien_day_len.t1|tal:guardian:khien_day_len.t2
