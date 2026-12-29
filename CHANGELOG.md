@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chốt đợt 0.9.3 sau ước lượng: dời Thử Đội chơi chung và Xe Mỏ sang 0.9.4 (còn khoảng 54 agent-ngày), giữ luật rơi đồ 15 % khi hạ quái và chỉ làm phần hiển thị phần thưởng, đặt tên 4 boss tinh anh Trấn Phái (Hổ Vuốt Thép, Bọ Cạp Pha Lê, Rắn Độc Sương, Nhện Máy Bánh Răng); chỉ tài liệu, game không đổi (Mia, K-251230-410)
 - Ước lượng đợt 0.9.3 (EST-093): 31 việc chia 4 đợt, tổng khoảng 58 agent-ngày, lịch chạy song song tối đa 6 agent, rủi ro lớn nhất là khung nhiệm vụ đội chạm phần mô phỏng; đề xuất dời Thử Đội chơi chung và nhiệm vụ Xe Mỏ sang 0.9.4 nếu quá tải; game không đổi (Ben, K-251230-409)
 - Bộ test case đợt 0.9.2 bản 1.03: sửa 12 ca theo 5 yêu cầu sửa của vòng 1 và bản yêu cầu 1.04 (ca xoay vòng 3 bé nhận tập không thứ tự, ca băng thông chỉ kiểm byte, ca kiểm cờ chạy đủ mọi spec, tên tệp kiểm thử thật, ca `lan_lobby` chạy khi máy tải dưới 8); số ca vẫn 132, không đổi kết quả đã chạy
 - Kết quả chạy lượt 1 bộ test case 0.9.2 phần Tiara (44 ca): 31 đạt, 11 đạt có ghi chú, 2 lỗi; mở 3 lỗi mới (số sát thương nổi chồng nhau, câu mô tả Lối bị cắt chữ, sảnh 6 bé nút chồng nhau); game không đổi, chỉ thêm tài liệu, ảnh và bài kiểm tự động
