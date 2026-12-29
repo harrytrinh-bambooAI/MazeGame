@@ -1,0 +1,104 @@
+
+Running 8 tests using 1 worker
+
+TRƯỚC ["mastery:guardian:khien_day_len:2","tal:guardian:khien_day_len.t1","tal:guardian:khien_day_len.t2","tal:guardian:khien_day_len.t3"] 500 undefined
+SAU TẨY ["mastery:guardian:khien_day_len:2"] 500 undefined
+LỆNH TRỰC TIẾP gen:forest:tiara-a null
+LỆNH TRỰC TIẾP gen:crystal_mine:tiara-b|0 null
+LỆNH TRỰC TIẾP boss:forest_a null
+  ✓  1 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:29:5 › 667x375 › TC-091-8-2/8-3 · tẩy: Làng có nút + tẩy miễn phí giữ T0/⭐/vàng; ván Rừng và ván Mỏ không nút, lệnh trực tiếp bị từ chối (18.9s)
+  ✓  2 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:70:5 › 667x375 › TC-091-8-3b · ván vùng Mỏ: không nút Tẩy (9.2s)
+VÀO ĐƯỢC VÁN LÀNG true
+  ✘  3 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:80:5 › 667x375 › TC-091-8-3c · ván Làng (village): có nút Tẩy (chốt Jarvis B311: Căn cứ hoặc ván Làng) (15.7s)
+CỜ TẮT giữ cờ: ["mastery:guardian:khien_day_len:2","tal:guardian:khien_day_len.t1"]
+  ✓  4 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:89:5 › 667x375 › TC-091-8-8 · cờ tắt: không UI Lối, không cỗ máy; lưu giữ cờ; bật lại hiệu lực trở lại (10.7s)
+TRƯỚC ["mastery:guardian:khien_day_len:2","tal:guardian:khien_day_len.t1","tal:guardian:khien_day_len.t2","tal:guardian:khien_day_len.t3"] 500 undefined
+SAU TẨY ["mastery:guardian:khien_day_len:2","tal:guardian:khien_day_len.t1","tal:guardian:khien_day_len.t2","tal:guardian:khien_day_len.t3"] 500 undefined
+  ✘  5 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:29:5 › 932x430 › TC-091-8-2/8-3 · tẩy: Làng có nút + tẩy miễn phí giữ T0/⭐/vàng; ván Rừng và ván Mỏ không nút, lệnh trực tiếp bị từ chối (11.2s)
+  ✓  6 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:70:5 › 932x430 › TC-091-8-3b · ván vùng Mỏ: không nút Tẩy (8.4s)
+VÀO ĐƯỢC VÁN LÀNG true
+  ✘  7 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:80:5 › 932x430 › TC-091-8-3c · ván Làng (village): có nút Tẩy (chốt Jarvis B311: Căn cứ hoặc ván Làng) (16.0s)
+CỜ TẮT giữ cờ: ["mastery:guardian:khien_day_len:2","tal:guardian:khien_day_len.t1"]
+  ✓  8 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:89:5 › 932x430 › TC-091-8-8 · cờ tắt: không UI Lối, không cỗ máy; lưu giữ cờ; bật lại hiệu lực trở lại (14.2s)
+
+
+  1) [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:80:5 › 667x375 › TC-091-8-3c · ván Làng (village): có nút Tẩy (chốt Jarvis B311: Căn cứ hoặc ván Làng) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('talent-reset')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('talent-reset') with timeout 5000ms
+      - waiting for getByTestId('talent-reset')
+
+
+      84 |       const has = await page.evaluate(() => !!window.__mca?.maze());
+      85 |       console.log('VÀO ĐƯỢC VÁN LÀNG', has);
+    > 86 |       if (has) { await app(page, `app.openBag();`); await openTab(page); await page.screenshot({ path: `${SHOTS}/8-3-van-lang-${tag}.png` }); await expect(page.getByTestId('talent-reset')).toBeVisible(); }
+         |                                                                                                                                                                                              ^
+      87 |     });
+      88 |
+      89 |     test(`TC-091-8-8 · cờ tắt: không UI Lối, không cỗ máy; lưu giữ cờ; bật lại hiệu lực trở lại`, async ({ page }) => {
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t325/Docs/qa/tc091-r1/tiara/tiara.spec.ts:86:190
+
+    Error Context: test-results/tiara-667x375-TC-091-8-3c--74d22--B311-Căn-cứ-hoặc-ván-Làng--chromium/error-context.md
+
+  2) [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:29:5 › 932x430 › TC-091-8-2/8-3 · tẩy: Làng có nút + tẩy miễn phí giữ T0/⭐/vàng; ván Rừng và ván Mỏ không nút, lệnh trực tiếp bị từ chối 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "tal:guardian:khien_day_len.t1",
+    +   "tal:guardian:khien_day_len.t2",
+    +   "tal:guardian:khien_day_len.t3",
+    + ]
+
+      42 |       expect(after.gold).toBe(before.gold);
+      43 |       expect(after.items).toBe(before.items);
+    > 44 |       expect(after.flags.filter((f) => /^tal:/.test(f) && !f.endsWith('.t0'))).toEqual([]);
+         |                                                                                ^
+      45 |       expect(after.flags.filter((f) => /\.t0$/.test(f)).length).toBeGreaterThanOrEqual(0);
+      46 |       expect(after.flags.filter((f) => /^mastery:/.test(f))).toEqual(before.flags.filter((f) => /^mastery:/.test(f)));
+      47 |       await expect(page.getByTestId('talent-points')).toHaveAttribute('aria-label', /đã dùng 0 trên 8, còn 6/);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t325/Docs/qa/tc091-r1/tiara/tiara.spec.ts:44:80
+
+    Error Context: test-results/tiara-932x430-TC-091-8-2-8-3ea5c-t-lệnh-trực-tiếp-bị-từ-chối-chromium/error-context.md
+
+  3) [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:80:5 › 932x430 › TC-091-8-3c · ván Làng (village): có nút Tẩy (chốt Jarvis B311: Căn cứ hoặc ván Làng) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('talent-reset')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('talent-reset') with timeout 5000ms
+      - waiting for getByTestId('talent-reset')
+
+
+      84 |       const has = await page.evaluate(() => !!window.__mca?.maze());
+      85 |       console.log('VÀO ĐƯỢC VÁN LÀNG', has);
+    > 86 |       if (has) { await app(page, `app.openBag();`); await openTab(page); await page.screenshot({ path: `${SHOTS}/8-3-van-lang-${tag}.png` }); await expect(page.getByTestId('talent-reset')).toBeVisible(); }
+         |                                                                                                                                                                                              ^
+      87 |     });
+      88 |
+      89 |     test(`TC-091-8-8 · cờ tắt: không UI Lối, không cỗ máy; lưu giữ cờ; bật lại hiệu lực trở lại`, async ({ page }) => {
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t325/Docs/qa/tc091-r1/tiara/tiara.spec.ts:86:190
+
+    Error Context: test-results/tiara-932x430-TC-091-8-3c--d9961--B311-Căn-cứ-hoặc-ván-Làng--chromium/error-context.md
+
+  3 failed
+    [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:80:5 › 667x375 › TC-091-8-3c · ván Làng (village): có nút Tẩy (chốt Jarvis B311: Căn cứ hoặc ván Làng) 
+    [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:29:5 › 932x430 › TC-091-8-2/8-3 · tẩy: Làng có nút + tẩy miễn phí giữ T0/⭐/vàng; ván Rừng và ván Mỏ không nút, lệnh trực tiếp bị từ chối 
+    [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:80:5 › 932x430 › TC-091-8-3c · ván Làng (village): có nút Tẩy (chốt Jarvis B311: Căn cứ hoặc ván Làng) 
+  5 passed (1.8m)

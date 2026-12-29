@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Lượt kiểm thử R1 cho Trấn Phái 0.9.1 (Tiara): chạy 44 ca cho điểm / mua / tẩy ở Làng, ⭐ Thuần Thục, Thử Luyện, chiêu lớn, tab Trấn Phái; ghi 2 lỗi cần sửa (chiêu lớn chưa chọn được ở Kho chiêu, ⭐ đếm theo từng đòn nổ) [B-K-251229-325]
 - Kiểm tra tự động Trấn Phái không còn phụ thuộc cờ bật trong dữ liệu: ca "cờ tắt" dùng bản nội dung riêng live:false, ca "cờ bật" dùng bản live:true [B-K-251229-323]
 - Bật Trấn Phái và Lối Chơi Bùng Nổ cho bản 0.9.1 (trước đó tắt sẵn để kiểm).
 - Sửa kiểu trong kiểm tra tự động hạt cỗ máy (không đổi hành vi) [B-K-251229-322]

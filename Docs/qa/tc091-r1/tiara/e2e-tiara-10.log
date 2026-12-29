@@ -1,0 +1,47 @@
+
+Running 12 tests using 1 worker
+
+LEVEL TL-guardian-10 "gen:forest:20b50edd|s=TL-guardian-10"
+BƯỚC TL-guardian-10 [{"tpl":"st_elite","goal":"Hạ tinh anh","target":1,"after":[]}]
+  ✓   1 [chromium] › Docs/qa/tc091-r1/tiara/trial.spec.ts:10:5 › Thử Luyện guardian cấp 10: chạy thật, bước trong ván (14.3s)
+KHÔNG THẤY NÚT Lên đường TL-guardian-20
+LEVEL TL-guardian-20 "forest_01"
+BƯỚC TL-guardian-20 []
+  ✓   2 [chromium] › Docs/qa/tc091-r1/tiara/trial.spec.ts:10:5 › Thử Luyện guardian cấp 20: chạy thật, bước trong ván (19.5s)
+LEVEL TL-guardian-30 "gen:mist_swamp:97e98043|s=TL-guardian-30"
+BƯỚC TL-guardian-30 [{"tpl":"st_defeat","goal":"Giữ cổng một mình","target":6,"after":[]}]
+  ✓   3 [chromium] › Docs/qa/tc091-r1/tiara/trial.spec.ts:10:5 › Thử Luyện guardian cấp 30: chạy thật, bước trong ván (14.8s)
+KHÔNG THẤY NÚT Lên đường TL-guardian-40
+LEVEL TL-guardian-40 "forest_01"
+BƯỚC TL-guardian-40 []
+  ✓   4 [chromium] › Docs/qa/tc091-r1/tiara/trial.spec.ts:10:5 › Thử Luyện guardian cấp 40: chạy thật, bước trong ván (20.0s)
+LEVEL TL-mage-10 "gen:forest:b8b1b6cf|s=TL-mage-10"
+BƯỚC TL-mage-10 [{"tpl":"st_elite","goal":"Hạ tinh anh","target":1,"after":[]}]
+  ✓   5 [chromium] › Docs/qa/tc091-r1/tiara/trial.spec.ts:10:5 › Thử Luyện mage cấp 10: chạy thật, bước trong ván (14.3s)
+KHÔNG THẤY NÚT Lên đường TL-mage-20
+LEVEL TL-mage-20 "forest_01"
+BƯỚC TL-mage-20 []
+  ✓   6 [chromium] › Docs/qa/tc091-r1/tiara/trial.spec.ts:10:5 › Thử Luyện mage cấp 20: chạy thật, bước trong ván (20.6s)
+LEVEL TL-mage-30 "gen:mist_swamp:7f18f101|s=TL-mage-30"
+BƯỚC TL-mage-30 [{"tpl":"st_defeat","goal":"Giữ cổng một mình","target":6,"after":[]}]
+  ✓   7 [chromium] › Docs/qa/tc091-r1/tiara/trial.spec.ts:10:5 › Thử Luyện mage cấp 30: chạy thật, bước trong ván (13.1s)
+KHÔNG THẤY NÚT Lên đường TL-mage-40
+LEVEL TL-mage-40 "forest_01"
+BƯỚC TL-mage-40 []
+  ✓   8 [chromium] › Docs/qa/tc091-r1/tiara/trial.spec.ts:10:5 › Thử Luyện mage cấp 40: chạy thật, bước trong ván (19.8s)
+LEVEL TL-ranger-10 "gen:forest:8294fd54|s=TL-ranger-10"
+BƯỚC TL-ranger-10 [{"tpl":"st_elite","goal":"Hạ tinh anh","target":1,"after":[]}]
+  ✓   9 [chromium] › Docs/qa/tc091-r1/tiara/trial.spec.ts:10:5 › Thử Luyện ranger cấp 10: chạy thật, bước trong ván (15.0s)
+KHÔNG THẤY NÚT Lên đường TL-ranger-20
+LEVEL TL-ranger-20 "forest_01"
+BƯỚC TL-ranger-20 []
+  ✓  10 [chromium] › Docs/qa/tc091-r1/tiara/trial.spec.ts:10:5 › Thử Luyện ranger cấp 20: chạy thật, bước trong ván (20.6s)
+LEVEL TL-ranger-30 "gen:mist_swamp:460bdee4|s=TL-ranger-30"
+BƯỚC TL-ranger-30 [{"tpl":"st_defeat","goal":"Giữ cổng một mình","target":6,"after":[]}]
+  ✓  11 [chromium] › Docs/qa/tc091-r1/tiara/trial.spec.ts:10:5 › Thử Luyện ranger cấp 30: chạy thật, bước trong ván (12.7s)
+KHÔNG THẤY NÚT Lên đường TL-ranger-40
+LEVEL TL-ranger-40 "forest_01"
+BƯỚC TL-ranger-40 []
+  ✓  12 [chromium] › Docs/qa/tc091-r1/tiara/trial.spec.ts:10:5 › Thử Luyện ranger cấp 40: chạy thật, bước trong ván (20.2s)
+
+  12 passed (3.5m)

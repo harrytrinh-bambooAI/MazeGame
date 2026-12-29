@@ -1,0 +1,87 @@
+
+Running 8 tests using 1 worker
+
+NÚT guardian ["tj-hint:111x111","touch-j:84x84","touch-k:56x56","touch-l:56x56","touch-space:56x56","touch-e:61x61","touch-potion:52x52","touch-pause:56x56","touch-bag:56x56","touch-hint:56x56"]
+SKILLS guardian {"K":{"id":"tal_khien_day_len_t4","manaCost":34,"cooldownMs":30000},"L":{"id":"kit_guardian_tho_40","manaCost":28,"cooldownMs":14000},"SPACE":{"id":"kit_guardian_kim_30","manaCost":20,"cooldownMs":8000}}
+HERO guardian trước {"mana":89,"hp":936,"keys":["hasShield","starShieldUntil","starShieldArcDeg","starShieldFx","starCounterHealPct","gearShieldPct","gearShieldCdMs","gearShield","gearShieldUntil","gearShieldReadyAt","attackBufferedAt","lastSkillHealAt"]}
+SAU K guardian {"mana":57.3333333333332,"maxMana":89,"skillState":{"K":{"id":"tal_khien_day_len_t4","cd":null},"L":{"id":"kit_guardian_tho_40","cd":null},"SPACE":{"id":"kit_guardian_kim_30","cd":null}},"shield":{"hasShield":true,"starShieldUntil":5516.666666666667,"starShieldArcDeg":360,"starShieldFx":"kit_guardian_kim_50","gearShieldPct":0,"gearShieldCdMs":0,"gearShield":0,"gearShieldUntil":0,"gearShieldReadyAt":0,"attackBufferedAt":null}}
+  ✓  1 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:165:5 › US-091-11 · 667x375 › TC-091-11-2/11-3/11-4 · guardian: 3 nút chiêu + 1 nút đánh (không nút thứ 4), chiêu lớn tung được một mình, hồi/mana (14.7s)
+NÚT mage ["tj-hint:111x111","touch-j:84x84","touch-k:56x56","touch-l:56x56","touch-space:56x56","touch-e:61x61","touch-potion:52x52","touch-pause:56x56","touch-bag:56x56","touch-hint:56x56"]
+SKILLS mage {"K":{"id":"tal_set_nhay_t4","manaCost":48,"cooldownMs":30000},"L":{"id":"kit_mage_bang_40","manaCost":34,"cooldownMs":14000},"SPACE":{"id":"kit_mage_set_40","manaCost":36,"cooldownMs":14000}}
+HERO mage trước {"mana":416,"hp":452,"keys":["hasShield","starShieldUntil","starShieldArcDeg","starShieldFx","starCounterHealPct","gearShieldPct","gearShieldCdMs","gearShield","gearShieldUntil","gearShieldReadyAt","attackBufferedAt","lastSkillHealAt"]}
+SAU K mage {"mana":371.35000000000076,"maxMana":416,"skillState":{"K":{"id":"tal_set_nhay_t4","cd":null},"L":{"id":"kit_mage_bang_40","cd":null},"SPACE":{"id":"kit_mage_set_40","cd":null}},"shield":{"hasShield":true,"starShieldUntil":0,"starShieldArcDeg":170,"starShieldFx":"","gearShieldPct":0,"gearShieldCdMs":0,"gearShield":0,"gearShieldUntil":0,"gearShieldReadyAt":0,"attackBufferedAt":null}}
+  ✓  2 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:165:5 › US-091-11 · 667x375 › TC-091-11-2/11-3/11-4 · mage: 3 nút chiêu + 1 nút đánh (không nút thứ 4), chiêu lớn tung được một mình, hồi/mana (11.9s)
+NÚT ranger ["tj-hint:111x111","touch-j:84x84","touch-k:56x56","touch-l:56x56","touch-space:56x56","touch-e:61x61","touch-potion:52x52","touch-pause:56x56","touch-bag:56x56","touch-hint:56x56"]
+SKILLS ranger {"K":{"id":"tal_dau_chong_t4","manaCost":46,"cooldownMs":30000},"L":{"id":"kit_ranger_gio_40","manaCost":34,"cooldownMs":14000},"SPACE":{"id":"kit_ranger_thucvat_30","manaCost":18,"cooldownMs":7000}}
+HERO ranger trước {"mana":197,"hp":529,"keys":["hasShield","starShieldUntil","starShieldArcDeg","starShieldFx","starCounterHealPct","gearShieldPct","gearShieldCdMs","gearShield","gearShieldUntil","gearShieldReadyAt","attackBufferedAt","lastSkillHealAt"]}
+SAU K ranger {"mana":153.6249999999994,"maxMana":197,"skillState":{"K":{"id":"tal_dau_chong_t4","cd":null},"L":{"id":"kit_ranger_gio_40","cd":null},"SPACE":{"id":"kit_ranger_thucvat_30","cd":null}},"shield":{"hasShield":false,"starShieldUntil":0,"starShieldArcDeg":170,"starShieldFx":"","gearShieldPct":0,"gearShieldCdMs":0,"gearShield":0,"gearShieldUntil":0,"gearShieldReadyAt":0,"attackBufferedAt":null}}
+  ✓  3 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:165:5 › US-091-11 · 667x375 › TC-091-11-2/11-3/11-4 · ranger: 3 nút chiêu + 1 nút đánh (không nút thứ 4), chiêu lớn tung được một mình, hồi/mana (15.4s)
+  ✘  4 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:192:5 › 11-2 / 12-9 · 667x375 › TC-091-11-2 · HUD: số nút và id giống cờ tắt (không nút thứ 4), không giao nhau (17.9s)
+  ✘  5 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:192:5 › 11-2 / 12-9 · 932x430 › TC-091-11-2 · HUD: số nút và id giống cờ tắt (không nút thứ 4), không giao nhau (23.8s)
+  ✓  6 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:215:5 › TC-091-12-9 / 11-8 · ảnh 3 thứ cạnh nhau 667x375 › ảnh guardian: (1) tab Lối + icon/mô tả, (2) icon+mô tả chiêu lớn T4, (3) hiệu ứng cỗ máy + chiêu lớn trong ván (23.2s)
+  ✓  7 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:215:5 › TC-091-12-9 / 11-8 · ảnh 3 thứ cạnh nhau 667x375 › ảnh mage: (1) tab Lối + icon/mô tả, (2) icon+mô tả chiêu lớn T4, (3) hiệu ứng cỗ máy + chiêu lớn trong ván (24.1s)
+  ✓  8 [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:215:5 › TC-091-12-9 / 11-8 · ảnh 3 thứ cạnh nhau 667x375 › ảnh ranger: (1) tab Lối + icon/mô tả, (2) icon+mô tả chiêu lớn T4, (3) hiệu ứng cỗ máy + chiêu lớn trong ván (27.6s)
+
+
+  1) [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:192:5 › 11-2 / 12-9 · 667x375 › TC-091-11-2 · HUD: số nút và id giống cờ tắt (không nút thứ 4), không giao nhau 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })
+
+
+       at ../../../../tests/e2e/helpers.ts:20
+
+      18 |   if (!opts.tutorials) await skipTutorials(page);
+      19 |   await page.goto(`/?res=1${opts.query ?? ''}`);
+    > 20 |   await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+         |                                                                                       ^
+      21 |   // Đăng ký chỉ cần tên: ô tên tự focus, nghề mặc định Hộ vệ → gõ tên, Enter.
+      22 |   await expect(page.getByTestId('register-name')).toBeFocused();
+      23 |   await page.keyboard.type(name);
+        at newGameByKeyboard (/Users/harry/.claude/jobs/51cfd598/tmp/t325/tests/e2e/helpers.ts:20:87)
+        at make (/Users/harry/.claude/jobs/51cfd598/tmp/t325/Docs/qa/tc091-r1/tiara/tiara.spec.ts:14:3)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t325/Docs/qa/tc091-r1/tiara/tiara.spec.ts:201:19
+
+    Error Context: test-results/tiara-11-2-12-9-·-667x375--89235-g-nút-thứ-4-không-giao-nhau-chromium/error-context.md
+
+  2) [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:192:5 › 11-2 / 12-9 · 932x430 › TC-091-11-2 · HUD: số nút và id giống cờ tắt (không nút thứ 4), không giao nhau 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })
+
+
+       at ../../../../tests/e2e/helpers.ts:20
+
+      18 |   if (!opts.tutorials) await skipTutorials(page);
+      19 |   await page.goto(`/?res=1${opts.query ?? ''}`);
+    > 20 |   await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+         |                                                                                       ^
+      21 |   // Đăng ký chỉ cần tên: ô tên tự focus, nghề mặc định Hộ vệ → gõ tên, Enter.
+      22 |   await expect(page.getByTestId('register-name')).toBeFocused();
+      23 |   await page.keyboard.type(name);
+        at newGameByKeyboard (/Users/harry/.claude/jobs/51cfd598/tmp/t325/tests/e2e/helpers.ts:20:87)
+        at make (/Users/harry/.claude/jobs/51cfd598/tmp/t325/Docs/qa/tc091-r1/tiara/tiara.spec.ts:14:3)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t325/Docs/qa/tc091-r1/tiara/tiara.spec.ts:201:19
+
+    Error Context: test-results/tiara-11-2-12-9-·-932x430--e7f10-g-nút-thứ-4-không-giao-nhau-chromium/error-context.md
+
+  2 failed
+    [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:192:5 › 11-2 / 12-9 · 667x375 › TC-091-11-2 · HUD: số nút và id giống cờ tắt (không nút thứ 4), không giao nhau 
+    [chromium] › Docs/qa/tc091-r1/tiara/tiara.spec.ts:192:5 › 11-2 / 12-9 · 932x430 › TC-091-11-2 · HUD: số nút và id giống cờ tắt (không nút thứ 4), không giao nhau 
+  6 passed (2.7m)

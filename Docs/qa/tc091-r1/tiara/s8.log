@@ -1,0 +1,17 @@
+stdout | Docs/qa/tc091-r1/tiara/s8.probe.test.ts > TC-091-8-6 · save 0.9.0 thật mở bằng 0.9.1 (TALENT_LIVE bật) > cây trống, 8 điểm, mọi tầng khoá (📜/prev) kể cả cấp 40+, ⭐ 0, mọi thứ khác nguyên
+STATES {"khien_day_len.t0":"owned","khien_day_len.t1":"quest","khien_day_len.t2":"prev","khien_day_len.t3":"prev","khien_day_len.t4":"prev"} spent 0 left 8 stars 0 cờ tal/mastery 0
+CỜ 0.9.1 ["mastery:guardian:khien_day_len:1","tal:guardian:khien_day_len.t0","tal:guardian:khien_day_len.t1","tal:guardian:khien_day_len.t2","tal:guardian:khien_day_len.t3"]
+CỜ SAU 0.9.0 ["mastery:guardian:khien_day_len:1","tal:guardian:khien_day_len.t0","tal:guardian:khien_day_len.t1","tal:guardian:khien_day_len.t2","tal:guardian:khien_day_len.t3"]
+stdout | Docs/qa/tc091-r1/tiara/s8.probe.test.ts > TC-091-8-9 · đồng bộ 2 máy cùng bé theo luật cờ hiện có > máy B (T1+T2, ⭐3) mới hơn máy A (T1, ⭐2): tal/mastery xử như cờ boss:*
+SYNC true {"tal":"pulled","boss":"pulled","flagsTal":5,"serverTal":5}
+⭐ máy A sau sync = 3 · server = 3
+stdout | Docs/qa/tc091-r1/tiara/s8.probe.test.ts > TC-091-8-9 · đồng bộ 2 máy cùng bé theo luật cờ hiện có > máy B (T1+T2, ⭐3) cũ hơn máy A (T1, ⭐2): tal/mastery xử như cờ boss:*
+SYNC false {"tal":"pushed","boss":"pushed","flagsTal":3,"serverTal":3}
+⭐ máy A sau sync = 2 · server = 2
+ ✓ Docs/qa/tc091-r1/tiara/s8.probe.test.ts > TC-091-8-6 · save 0.9.0 thật mở bằng 0.9.1 (TALENT_LIVE bật) > cây trống, 8 điểm, mọi tầng khoá (📜/prev) kể cả cấp 40+, ⭐ 0, mọi thứ khác nguyên 10ms
+ ✓ Docs/qa/tc091-r1/tiara/s8.probe.test.ts > TC-091-8-7 · round trip qua app 0.9.0 thật > bước A: tạo save 0.9.1 có tal t0..t2 + mastery (ghi save091.json) 7ms
+ ✓ Docs/qa/tc091-r1/tiara/s8.probe.test.ts > TC-091-8-7 · round trip qua app 0.9.0 thật > bước C (sau khi chạy gen090 bước 2 bằng 0.9.0): đọc lại bằng 0.9.1, diff cờ rỗng 2ms
+ ✓ Docs/qa/tc091-r1/tiara/s8.probe.test.ts > TC-091-8-9 · đồng bộ 2 máy cùng bé theo luật cờ hiện có > máy B (T1+T2, ⭐3) mới hơn máy A (T1, ⭐2): tal/mastery xử như cờ boss:* 2ms
+ ✓ Docs/qa/tc091-r1/tiara/s8.probe.test.ts > TC-091-8-9 · đồng bộ 2 máy cùng bé theo luật cờ hiện có > máy B (T1+T2, ⭐3) cũ hơn máy A (T1, ⭐2): tal/mastery xử như cờ boss:* 1ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)

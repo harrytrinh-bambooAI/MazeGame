@@ -1,0 +1,10 @@
+
+Running 1 test using 1 worker
+
+LEVEL TL-ranger-10 "gen:forest:83c0bc23|s=TL-ranger-10"
+BƯỚC TL-ranger-10 [{"tpl":"st_elite","goal":"Hạ tinh anh","target":1,"after":[]}]
+TÌM THẤY TINH ANH TL-ranger-10 true
+XONG THẬT TL-ranger-10 cờ trước false sau true [{"progress":1,"done":false}]
+  ✓  1 [chromium] › Docs/qa/tc091-r1/tiara/trial.spec.ts:10:5 › Thử Luyện ranger cấp 10: chạy thật, bước trong ván (18.2s)
+
+  1 passed (21.6s)
