@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Lối Phép Kích Phép, Hạ Một Nổ Nhiều, Khiên Dày Lên: ⭐1 nay đến sau 8–12 phút chơi (trước: Phép 100 phút, Hạ 7 phút); chỉnh số liệu, không đổi cách chơi [K-251229-375, BUG-092-H-01]
 - Tổ 6 bé (cờ `party6`, vẫn TẮT): đội trưởng chọn 🏡 để cả 6 bé vào làng chung thấy nhau; bé phải chờ ⏳ thì về làng riêng của mình (vẫn giữ phòng, thấy ⏳, tới lượt tự vào ván); sửa sảnh Internet 3 bé không còn tràn ngang ở màn 667×375 [K-251229-368, B-369]
 - Tổ 6 bé (cờ `party6`, làng chung): 6 bé vào làng không còn đứng chồng lên nhau, bé thứ 4–6 đứng ở ô trống kề bên; 1–3 bé hoặc cờ tắt y như cũ [K-251229-367]
 - Tổ 6 bé (cờ `party6`, vẫn TẮT): bắt đầu ván đi hai đường riêng, vào Làng chung thì cả 6 bé cùng vào và cùng thấy làng, vào ván chiến đấu thì vẫn tối đa 3 bé, các bé còn lại chờ ⏳ và không mất gì; cờ tắt hoặc có máy cũ trong phòng thì chơi y như cũ [K-251229-366]

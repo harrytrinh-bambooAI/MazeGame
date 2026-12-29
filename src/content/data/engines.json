@@ -1,5 +1,5 @@
 {
-  "_note": "Lối Chơi 0.9.2a (US-092-3, PD-518): 6 Lối, mỗi nghề 2. laneHints = điểm Gợi Ý Lối PD-526 (👥 💥 🛡: 2 / 1 / 0), thứ tự Lối trong nghề: Lối cũ trước (hòa → Lối cũ). starAt: starAt[0] riêng từng Lối theo PD-523 (⭐1 ≈ 10 phút ở T2 cấp 20; đo bot: Khiên 1,67 / Sét 140,7 / Dấu 46 / Giáo 195,7 kích hoạt mỗi phút; Phép Kích Phép và Hạ Một Nổ Nhiều CHƯA đo được (CHUỖI chưa có sự kiện đếm / bé bench chỉ có 1 chiêu) nên 1200 / 400 là [tạm] chờ Ben K-251229-345); capPerRun = 1 nên chỉ starAt[0] có tác dụng, các ngưỡng sau tăng theo cùng tỉ lệ 150:400:900:1800:3200 chỉ để mảng tăng dần (không tác dụng). chain (CHUỖI): onCast > 0 = tung chiêu kích chiêu kế; onKill > 0 = hạ quái kích chiêu nhắm quái kề trong range ô. CHUỖI theo tầng (K-251229-354): burstMul = hệ số sát thương chiêu kích qua chuỗi; threshold = số lần bé tự tung chiêu cho một lần kích (vắng = 1). params / mastery là [tạm] (Ben / QC đo bằng bot). spread = LAN (jumps, growMul, decay, range); stack = TÍCH (threshold, cap, radius, burstMul); range, radius tính bằng ô; khớp LaneParams của sim. Chiêu lớn T4 dùng hành vi sim có sẵn, hồi 30 s, mana cao hơn chiêu kho của nghề. perStar chỉ tăng quy mô, không tăng sát thương đơn.",
+  "_note": "Lối Chơi 0.9.2a (US-092-3, PD-518): 6 Lối, mỗi nghề 2. laneHints = điểm Gợi Ý Lối PD-526 (👥 💥 🛡: 2 / 1 / 0), thứ tự Lối trong nghề: Lối cũ trước (hòa → Lối cũ). starAt: starAt[0] riêng từng Lối theo PD-523 (⭐1 ≈ 10 phút ở T2 cấp 20; đo bot: Khiên 1,67 / Sét 140,7 / Dấu 46 / Giáo 195,7 kích hoạt mỗi phút; Phép Kích Phép 11–12 và Hạ Một Nổ Nhiều 35–57 kích hoạt mỗi phút (đo K-251229-375, T0..T3) nên Phép 102, Hạ 456, Khiên 19 để ⭐1 vào 8–12 phút ở các tầng đo được); capPerRun = 1 nên chỉ starAt[0] có tác dụng, các ngưỡng sau tăng theo cùng tỉ lệ 150:400:900:1800:3200 chỉ để mảng tăng dần (không tác dụng). chain (CHUỖI): onCast > 0 = tung chiêu kích chiêu kế; onKill > 0 = hạ quái kích chiêu nhắm quái kề trong range ô. CHUỖI theo tầng (K-251229-354): burstMul = hệ số sát thương chiêu kích qua chuỗi; threshold = số lần bé tự tung chiêu cho một lần kích (vắng = 1). params / mastery là [tạm] (Ben / QC đo bằng bot). spread = LAN (jumps, growMul, decay, range); stack = TÍCH (threshold, cap, radius, burstMul); range, radius tính bằng ô; khớp LaneParams của sim. Chiêu lớn T4 dùng hành vi sim có sẵn, hồi 30 s, mana cao hơn chiêu kho của nghề. perStar chỉ tăng quy mô, không tăng sát thương đơn.",
   "elementStyles": {
     "kim": {
       "colors": [
@@ -171,11 +171,11 @@
         "earlyT4Stars": 4,
         "capPerRun": 1,
         "starAt": [
-          17,
-          45,
-          102,
-          204,
-          363
+          19,
+          50,
+          114,
+          228,
+          406
         ]
       },
       "laneHints": {
@@ -619,11 +619,11 @@
         "earlyT4Stars": 4,
         "capPerRun": 1,
         "starAt": [
-          1200,
-          3200,
-          7200,
-          14400,
-          25600
+          102,
+          272,
+          612,
+          1224,
+          2176
         ]
       },
       "laneHints": {
@@ -732,11 +732,11 @@
         "earlyT4Stars": 4,
         "capPerRun": 1,
         "starAt": [
-          400,
-          1070,
-          2400,
-          4800,
-          8530
+          456,
+          1220,
+          2736,
+          5472,
+          9724
         ]
       },
       "laneHints": {
