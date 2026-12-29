@@ -1,0 +1,8 @@
+START 19:33:50 load averages: 8.88 6.61 9.16
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/lan_lobby.spec.ts:70:1 › LAN: 3 bạn vào phòng (thẻ phòng + bàn phím số), sẵn sàng, bắt đầu, rớt/nối lại, bạn thứ 4 bị chặn (1.4m)
+
+  1 passed (1.4m)
+EXIT 0 END 19:35:15 load averages: 7.85 6.84 9.00
