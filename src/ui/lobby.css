@@ -92,7 +92,11 @@
 .lb-started { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .lb-okline { font: 800 22px var(--font); color: var(--lime); }
 .lb-bottom { flex: none; display: flex; justify-content: center; min-height: 56px; }
-.lb-bottom .lb-btn.big { min-width: 260px; }
+.lb-bottom .lb-btn.big { flex: 1 1 0; min-width: 112px; max-width: 260px; }
+/* B-372: hàng nút dưới không tràn ngang khi nhiều vùng / có mức boss — vùng co tới 44 px, 🚀 co tới 112 px (trước đó cố định 260). */
+.lb-regions { flex: 0 1 auto; min-width: 0; }
+.lb-regions .lb-rthumb { flex: 0 1 56px; min-width: 44px; }
+.lb-story { white-space: nowrap; flex: none; }
 
 /* Mã Internet 6 số: mỗi ô ≥ 44 px (DES-BAG-01 §3.3), cả hàng vừa 667 px. */
 .lb-digits.six.big i { font-size: 34px; min-width: 44px; padding: 2px 2px; }
@@ -207,5 +211,17 @@
 /* B-369 (K-251229-368): sảnh Internet 667×375, 3 bé + nút đổi đồ tràn ngang ~49 px (mã 6 số 44 px/ô + hàng bé có 👢 + 🔁) → gọn khoảng cách, nút vẫn ≥ 44 px. */
 @media (max-width: 700px) {
   .lb-room { gap: 4px; }
-  .lb-members:not(.p6) .lb-member { gap: 2px; padding: 4px 4px; }
+  .lb-members:not(.p6) .lb-member { gap: 2px; padding: 4px 2px; }
+}
+
+/* B-372 (BUG-092-T-03): sảnh tổ 6 ở ≤700 px — mỗi ô bé gọn lại để 👢 + ⇄ không tràn sang cột bên / đè hàng nút dưới. Nút vẫn ≥ 44 px. */
+@media (max-width: 700px) {
+  .lb-room.p6 .lb-codehead { display: none; }
+  .lb-room.p6 .lb-hint { white-space: nowrap; }
+  .lb-members.p6 .lb-member { gap: 3px; padding: 2px 4px; }
+  .lb-members .lb-map.small { width: 26px; }
+  .lb-members .lb-status { width: 30px; height: 30px; font-size: 16px; }
+  .lb-members .lb-ping-n { display: none; }
+  .lb-digits.six.big { gap: 2px; }
+  .lb-digits.six.big i { box-sizing: border-box; } /* ô số mã vẫn 44 px nhưng tính cả viền + đệm (trước đó 52 px/ô → cột trái 330 px đẩy cột bé tràn ở vùng an toàn 59) */
 }

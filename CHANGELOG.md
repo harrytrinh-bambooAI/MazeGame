@@ -10,6 +10,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Số sát thương nổi khi đánh đông quái không còn chồng lên nhau: số mới xếp so le sang bên hoặc lên hàng trên, đo ≥ 5 quái dồn một cụm đều 0 cặp che quá nửa (trước 16–27 cặp) [K-251229-373, BUG-092-T-01]
 
 - Tab Trấn Phái: câu mô tả Lối và dòng chi tiết tầng hiện đủ, xuống dòng thay vì bị cắt "…" (sửa BUG-092-T-02, Charlie K-251229-374)
+- Sảnh chơi cùng 667×375: nút 👢 và ⇄ của bé thứ 4–6 không còn đè lên chân dung bên cạnh hay nút 🚀 Bắt đầu, hàng nút dưới (chế độ / bản đồ / mức boss / 🚀) co lại cho vừa chiều ngang nên không tràn khi nhiều bản đồ hoặc có mức boss; thêm bài đo giao nhau mọi khổ × vùng an toàn [K-251229-372, BUG-092-T-03]
 - Tổ 6 bé (cờ `party6`, vẫn TẮT): đội trưởng chọn 🏡 để cả 6 bé vào làng chung thấy nhau; bé phải chờ ⏳ thì về làng riêng của mình (vẫn giữ phòng, thấy ⏳, tới lượt tự vào ván); sửa sảnh Internet 3 bé không còn tràn ngang ở màn 667×375 [K-251229-368, B-369]
 - Tổ 6 bé (cờ `party6`, làng chung): 6 bé vào làng không còn đứng chồng lên nhau, bé thứ 4–6 đứng ở ô trống kề bên; 1–3 bé hoặc cờ tắt y như cũ [K-251229-367]
 - Tổ 6 bé (cờ `party6`, vẫn TẮT): bắt đầu ván đi hai đường riêng, vào Làng chung thì cả 6 bé cùng vào và cùng thấy làng, vào ván chiến đấu thì vẫn tối đa 3 bé, các bé còn lại chờ ⏳ và không mất gì; cờ tắt hoặc có máy cũ trong phòng thì chơi y như cũ [K-251229-366]
