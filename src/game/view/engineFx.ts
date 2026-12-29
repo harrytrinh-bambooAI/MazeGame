@@ -35,10 +35,10 @@ export class EngineParticleBudget {
   }
 }
 
-/** Tham số vẽ theo tầng T0 → T4: không giảm khi lên tầng, T4 lớn nhất (AC-091-13-4). */
+/** Tham số vẽ theo tầng T0 → T4 (PD-524): size 0,9 → 1,3 · glow (alpha hạt) 0,6 → 1,0 · hạt +4 → +16; tầng sau luôn lớn hơn tầng trước. */
 export function tierFx(tier: number): { size: number; glow: number; particles: number } {
   const t = Math.max(0, Math.min(4, Math.floor(tier)));
-  return { size: 1 + 0.3 * t, glow: 0.4 + 0.15 * t, particles: 4 + 3 * t };
+  return { size: 0.9 + 0.1 * t, glow: 0.6 + 0.1 * t, particles: 4 + 3 * t };
 }
 
 export interface MergedNumber {

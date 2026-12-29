@@ -50,7 +50,7 @@ export class EngineFxView {
 
   private spawn(x: number, y: number, style: { color: number; tier: number }, want = tierFx(style.tier).particles) {
     const n = this.budget.take(want);
-    if (n > 0) this.fx.burst(x, y, style.color, n);
+    if (n > 0) this.fx.burst(x, y, style.color, n, tierFx(style.tier));
     if (this.budget.overflow > 0) this.ring = { x, y, scale: 1 + Math.min(2, this.budget.overflow / this.budget.cap), color: style.color };
     this.lastDrawn += n;
     this.lastOverflow = this.budget.overflow;

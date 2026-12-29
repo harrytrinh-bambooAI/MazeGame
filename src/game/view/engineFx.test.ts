@@ -39,6 +39,14 @@ describe('engineFx (US-091-13, 15)', () => {
     }
     expect(tierFx(4).size).toBeGreaterThan(tierFx(3).size);
   });
+  it('x13 · PD-524: size 0,9→1,3 và glow 0,6→1,0, mỗi tầng lớn hơn tầng trước (T0..T4)', () => {
+    for (let t = 1; t <= 4; t++) {
+      expect(tierFx(t).size).toBeGreaterThan(tierFx(t - 1).size);
+      expect(tierFx(t).glow).toBeGreaterThan(tierFx(t - 1).glow);
+    }
+    expect([tierFx(0).size, tierFx(4).size]).toEqual([0.9, 1.3]);
+    expect([tierFx(0).glow, tierFx(4).glow]).toEqual([0.6, 1]);
+  });
   it('AC-091-15-1: sự kiện `eng` của khách quy ra hạt theo toạ độ + nhãn ×n, chung trần 60', () => {
     const r = remoteFx(12, 8, 4);
     expect(r.wants).toHaveLength(8);

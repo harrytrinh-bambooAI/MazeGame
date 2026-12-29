@@ -68,6 +68,30 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
       expect(reduced.max).toBeLessThanOrEqual(1.001);
     });
 
+    test('x13 · BUG-J2 / PD-524: hạt mới sinh T0→T3 có scale và alpha tăng dần theo tầng (kể cả giảm chuyển động)', async ({ page }) => {
+      await play(page, 'mage', 12);
+      const PROBE = `(async (t) => {
+        await new Promise((r) => setTimeout(r, 1600));
+        const m = window.__mca.maze();
+        const em = () => m.children.list.filter((o) => o.type === 'ParticleEmitter');
+        const before = em().map((e) => e.getAliveParticleCount());
+        m.engineFx.hit({ uid: 1, damage: 10, x: 400, y: 400 }, { color: 0x3fd0ff, tier: t }, performance.now());
+        const cnt = em().reduce((n, e, i) => n + e.getAliveParticleCount() - (before[i] ?? 0), 0);
+        const parts = em().flatMap((e, i) => e.alive.slice(e.getAliveParticleCount() - (before[i] ?? 0) > 0 ? -(e.getAliveParticleCount() - (before[i] ?? 0)) : e.alive.length));
+        return { cnt, scale: Math.max(...parts.map((p) => p.scaleX)), alpha: Math.max(...parts.map((p) => p.alpha)) };
+      })`;
+      for (const reduce of [false, true]) {
+        await app(page, `app.updateSettings({ reduceMotion: ${reduce} });`);
+        const rows: { cnt: number; scale: number; alpha: number }[] = [];
+        for (let t = 0; t <= 3; t++) rows.push(await page.evaluate(`${PROBE}(${t})`) as { cnt: number; scale: number; alpha: number });
+        for (let t = 1; t <= 3; t++) {
+          expect(rows[t]!.scale, `scale T${t} > T${t - 1} (reduce=${reduce})`).toBeGreaterThan(rows[t - 1]!.scale);
+          expect(rows[t]!.alpha, `alpha T${t} > T${t - 1} (reduce=${reduce})`).toBeGreaterThan(rows[t - 1]!.alpha);
+          expect(rows[t]!.cnt).toBeGreaterThan(rows[t - 1]!.cnt);
+        }
+      }
+    });
+
     for (const cls of ['mage', 'ranger']) {
       test(`AC-091-1-5 · cờ bật, bé ${cls} chưa tiêu điểm: ván chạy, có cỗ máy T0, không lỗi console`, async ({ page }) => {
         const errs: string[] = [];

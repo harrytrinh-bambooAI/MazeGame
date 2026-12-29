@@ -23,6 +23,8 @@ export class FxView {
   private telegraphs: TelegraphFx[] = [];
   private numbers: Phaser.GameObjects.Text[] = [];
   private sparks: Phaser.GameObjects.Particles.ParticleEmitter;
+  /** Hạt cỗ máy (BUG-J2): emitter riêng để cỡ / độ sáng theo tầng không đổi hạt của hiệu ứng khác. */
+  private engineSparks: Phaser.GameObjects.Particles.ParticleEmitter;
   /** Đợt 1A: mảnh vỡ có trọng lực (ốc vít/lá) khi trúng đòn. */
   private debrisFx: Phaser.GameObjects.Particles.ParticleEmitter;
   /** Trần hạt mỗi khung hình (đặt lại theo số khung của vòng lặp game). */
@@ -44,6 +46,15 @@ export class FxView {
     private reduceMotion: () => boolean = () => false,
   ) {
     this.sparks = scene.add
+      .particles(0, 0, 'ph_spark', {
+        speed: { min: 90, max: 260 },
+        lifespan: 380,
+        scale: { start: 0.9 / RES, end: 0 },
+        rotate: { min: 0, max: 360 },
+        emitting: false,
+      })
+      .setDepth(DEPTH.fx);
+    this.engineSparks = scene.add
       .particles(0, 0, 'ph_spark', {
         speed: { min: 90, max: 260 },
         lifespan: 380,
@@ -155,11 +166,17 @@ export class FxView {
     return this.numbers.filter((n) => n.active).length;
   }
 
-  burst(x: number, y: number, color: number, count = 10) {
+  burst(x: number, y: number, color: number, count = 10, tier?: { size: number; glow: number }) {
     const n = this.allow(count);
     if (!n) return;
-    this.sparks.setParticleTint(color);
-    this.sparks.explode(n, x, y - 24);
+    const em = tier ? this.engineSparks : this.sparks;
+    if (tier) {
+      em.ops.scaleX.start = tier.size / RES;
+      em.ops.scaleY.start = tier.size / RES;
+      em.setParticleAlpha(tier.glow);
+    }
+    em.setParticleTint(color);
+    em.explode(n, x, y - 24);
   }
 
   /** Đợt 1A: 4–8 mảnh rơi có trọng lực (màu theo vùng: lá/ốc vít/pha lê). */
