@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bản thiết kế đợt 1 bản 0.9.3 "Vào game dễ" (SPEC-093-D1): màn chọn người chơi có nút ▶ Chơi cam to, màn đăng ký điền sẵn tên để bé bấm Bắt đầu ngay, nút kỹ năng trên điện thoại bỏ chữ phím và nút khoá có 🔒 + số cấp, khung mục tiêu gọn thành một hàng hình; game không đổi, chỉ tài liệu (Dom, K-251230-412)
 - Chốt đợt 0.9.3 sau ước lượng: dời Thử Đội chơi chung và Xe Mỏ sang 0.9.4 (còn khoảng 54 agent-ngày), giữ luật rơi đồ 15 % khi hạ quái và chỉ làm phần hiển thị phần thưởng, đặt tên 4 boss tinh anh Trấn Phái (Hổ Vuốt Thép, Bọ Cạp Pha Lê, Rắn Độc Sương, Nhện Máy Bánh Răng); chỉ tài liệu, game không đổi (Mia, K-251230-410)
 - Bản giao việc cho Dev đợt 1 của 0.9.3 (DEVREADY-093-D1): 6 việc "vào game dễ" (nút Chơi to và tên điền sẵn, nút cảm ứng không chữ phím, HUD gọn, nhật ký nhiệm vụ 3 cột, tăng rơi đồ, dữ liệu cây Trấn Phái) có 73 tiêu chí kiểm bằng máy và 13 câu còn mở có người quyết.
 - Ước lượng đợt 0.9.3 (EST-093): 31 việc chia 4 đợt, tổng khoảng 58 agent-ngày, lịch chạy song song tối đa 6 agent, rủi ro lớn nhất là khung nhiệm vụ đội chạm phần mô phỏng; đề xuất dời Thử Đội chơi chung và nhiệm vụ Xe Mỏ sang 0.9.4 nếu quá tải; game không đổi (Ben, K-251230-409)
