@@ -9,6 +9,10 @@ describe('US-M4X-34 · Chơi tiếp mở mê cung phụ của vùng vừa chơi'
     expect(replayRegionOf(content, `gen:${r}:ab12cd34`, ALL)).toBe(r);
     expect(replayRegionOf(content, `boss:${r}|d=very_hard`, ALL)).toBe(r);
   });
+  it('K-386: màn Nhanh / Đường đua cũng mở mê cung cùng vùng (không về Rừng)', () => {
+    expect(replayRegionOf(content, 'quick:mist_swamp:ab12', ALL)).toBe('mist_swamp');
+    expect(replayRegionOf(content, 'race:gear_citadel:2|t=trap', ALL)).toBe('gear_citadel');
+  });
   it('màn cốt truyện Rừng, vùng chưa mở, id lạ → Rừng', () => {
     expect(replayRegionOf(content, 'forest_01', ALL)).toBe('forest');
     expect(replayRegionOf(content, 'gen:sun_moon_castle:x', ['village', 'forest'])).toBe('forest');

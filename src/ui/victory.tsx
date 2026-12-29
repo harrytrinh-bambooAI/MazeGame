@@ -10,8 +10,8 @@ import { FireflyCard } from './fireflyCard';
 import { TeamCardView } from './teamCard';
 import { replayRegionOf } from './replayRegion';
 import { mapBadge, playingRegion } from './mapBadge';
-import { mainDoneCount, mainQuests, nextCard } from '@/domain/story/journeyView';
-import { storyDone, storyStatus } from '@/domain/story/story';
+import { mainDoneCount, mainQuests } from '@/domain/story/journeyView';
+import { bossQuestFor, nextMain, storyDone, storyStatus } from '@/domain/story/story';
 import { MateStrip, useVictoryParty } from './victoryParty';
 import { ConfirmBtn } from './partyControls';
 import { useAutoRead } from './readAloud';
@@ -75,26 +75,41 @@ export function Victory({ app }: { app: App }) {
     }
     goHome();
   };
-  // IN34-ROOT: vừa xong màn cốt truyện chính → "Chơi tiếp" vào màn cốt truyện kế (đã mở); boss / chưa đủ điều kiện → về Hành trình (có chỉ rõ cần gì). Mê cung tự do giữ như cũ.
-  const nextStory = stageQ?.kind === 'main' && app.character && storyDone(app.content, app.character, stageQ) ? nextCard(app.content, app.character, stageQ.region, false).quest : undefined;
+  // K-386: xong màn cốt truyện (thường / phụ / boss, kể cả boss vào từ Hành trình) → "Chơi tiếp" vào màn chính kế của chiến dịch (qua cả vùng sau); boss / chưa đủ cấp / vùng chưa mở → Hành trình (thẻ chỉ rõ cần gì). Hết chiến dịch → Hành trình (thẻ "✓ Xong cốt truyện"). Mê cung tự do giữ như cũ.
+  const bossRegion = /^boss:([a-z0-9_]+)/.exec(levelId ?? '')?.[1];
+  const storyRun = stageQ ?? (bossRegion ? bossQuestFor(app.content, bossRegion) : undefined);
+  const nextStory = storyRun && app.character ? nextMain(app.content, app.character)?.quest : undefined;
   const playNextStory = (q: NonNullable<typeof nextStory>) => {
     if (!charId || !app.character) return;
-    const open = storyStatus(app.content, app.character, q) === 'available' && !q.stages.some((s) => s.type === 'boss');
+    const isBoss = q.stages.some((s) => s.type === 'boss');
+    const regionOpen = q.region === 'forest' || app.character.unlockedRegions.includes(q.region);
     app.restDismiss();
-    if (open) return app.startStory(charId, q.id);
-    if (!q.stages.some((s) => s.type === 'boss')) app.startStory(charId, q.id); // chỉ để báo "Cần cấp …" / "Hãy hoàn thành … trước"
-    app.openJourneys(q.region);
+    if (isBoss) return app.openJourneys(regionOpen ? q.region : undefined);
+    if (storyStatus(app.content, app.character, q) === 'available' && regionOpen) return app.startStory(charId, q.id);
+    if (regionOpen) app.startStory(charId, q.id); // chỉ để báo "Cần cấp …" / "Hãy hoàn thành … trước"
+    else app.toast('🔒', 'warn');
+    app.openJourneys(regionOpen ? q.region : undefined);
   };
-  // HOTFIX 0.7.7: một mình mà không có màn cốt truyện kế → nút dẫn tới mê cung tự do thì ghi "Mê cung nữa", không ghi Chơi tiếp / Đi tiếp.
-  const freeNext = !inParty && !nextStory;
+  // HOTFIX 0.7.7: một mình mà không phải màn cốt truyện → nút dẫn tới mê cung tự do thì ghi "Mê cung nữa", không ghi Chơi tiếp / Đi tiếp.
+  const freeNext = !inParty && !storyRun;
   const soloAgain = () => go('again', () => app.play(charId!, app.newMazeId(fallbackRegion)));
   const again = () => {
+    if (pk === 'guest') return; // IN-54: chỉ đội trưởng bấm Chơi tiếp; khách chờ, không tự rẽ chơi lẻ
+    if (!charId) return proceed();
+    // Một phiên mỗi ID (K-383): máy đã bị đá thì "Chơi tiếp" không vào ván mà về màn chọn người chơi → nhập lại ID (như `pick` ở screens.tsx).
+    void (app.accounts.needsLogin?.(charId) ?? Promise.resolve(false)).then((kicked) => {
+      if (!kicked) return proceed();
+      app.toast('🔒 📱', 'warn');
+      void app.quitToTitle();
+    });
+  };
+  const proceed = () => {
     if (pk === 'guest') return; // IN-54: chỉ đội trưởng bấm Chơi tiếp; khách chờ, không tự rẽ chơi lẻ
     if (pk === 'wait' || pk === 'blocked' || party.moving) {
       if (pk === 'blocked') app.toast('🔒', 'warn');
       return;
     }
-    if (pk !== 'ready') return nextStory ? playNextStory(nextStory) : soloAgain();
+    if (pk !== 'ready') return nextStory ? playNextStory(nextStory) : storyRun ? app.openJourneys(storyRun.region) : soloAgain();
     go('again', async () => {
       if (!party.next()) throw new Error('đội chưa sẵn sàng');
     });

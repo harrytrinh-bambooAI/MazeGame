@@ -4,7 +4,7 @@ import type { Content } from '@/content';
 
 export function replayRegionOf(content: Content, levelId: string | null | undefined, unlocked: readonly string[]): string {
   const id = levelId ?? '';
-  const m = /^(?:gen|boss):([a-z0-9_]+)/.exec(id);
+  const m = /^(?:gen|boss|quick|race):([a-z0-9_]+)/.exec(id);
   const regionId = m?.[1] ?? content.levels.get(id)?.regionId;
   return regionId && content.regionById.get(regionId)?.levelRange && unlocked.includes(regionId) ? regionId : 'forest';
 }
