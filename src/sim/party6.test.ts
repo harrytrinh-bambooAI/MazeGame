@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { getContent } from '@/content';
 import { referenceHeroGear, referenceHeroStats } from '@/domain/testing/heroes';
 import { Bot } from './bot';
+import { Grid, TILE } from './grid';
 import { MAX_PARTY, MAX_VILLAGE_PARTY, partyScaleRow } from './party';
 import { resolveLevel } from './resolveLevel';
 import { NO_INPUT, type HeroInput } from './types';
@@ -43,6 +44,19 @@ describe('World cờ party6 (US-092-11)', () => {
     for (let i = 0; i < 120; i++) w.step(walk(6, i));
     w.heroes.forEach((h, i) => expect(Math.hypot(h.pos.x - start[i]!.x, h.pos.y - start[i]!.y), `chỗ ${i}`).toBeGreaterThan(0));
     expect(Object.keys(w.netFull().h ?? {})).toHaveLength(6);
+  });
+
+  it('làng chung, cờ bật: 6 bé xuất phát ở 6 chỗ khác nhau, chỗ 3..5 mỗi bé một ô riêng, ô đi được (K-367)', () => {
+    for (const w of [village(6, true), (() => { const v = village(3, true); for (let s = 3; s < 6; s++) v.addSeat(seats(6)[s]!); return v; })()]) {
+      const ps = w.heroes.map((h) => ({ ...h.pos }));
+      const tiles = ps.map((p) => `${Grid.tileOf(p.x)},${Grid.tileOf(p.y)}`);
+      for (let a = 0; a < 6; a++) {
+        expect(w.grid.isSolid(Grid.tileOf(ps[a]!.x), Grid.tileOf(ps[a]!.y)), `chỗ ${a} ô đặc`).toBe(false);
+        for (let b = a + 1; b < 6; b++) expect(Math.hypot(ps[a]!.x - ps[b]!.x, ps[a]!.y - ps[b]!.y), `chỗ ${a}-${b}`).toBeGreaterThan(TILE * 0.4);
+      }
+      expect(new Set(tiles.slice(3)).size).toBe(3);
+      for (let s = 3; s < 6; s++) expect(tiles.slice(0, 3)).not.toContain(tiles[s]);
+    }
   });
 
   it('làng chung, cờ bật: addSeat tới 6 chỗ rồi mới ném lỗi', () => {

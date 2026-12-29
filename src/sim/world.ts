@@ -507,8 +507,19 @@ export class World {
     return { ...cfg, speed: this.partyN > 1 ? 1 : cfg.speed, ...(this.partyN > 1 ? { hp: cfg.hp * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1), minHits: cfg.minHits * (content.combat.liveRules.partyCreepMul[this.partyN - 2] ?? 1) } : {}), heroHit: Math.max(...this.heroes.map((h) => Math.round(h.atk * h.basicMul))), heroHp: this.heroes[0]!.maxHp, heroDef: this.heroes[0]!.def, heavyIds: content.combat.liveRules.heavyEnemies, heavyMul: content.combat.liveRules.heavyMul, eliteVsCreep: content.combat.liveRules.eliteVsCreep, teleMs: content.combat.liveRules.telegraphMs };
   }
 
-  /** Chỗ xuất phát của chỗ i ≥ 1: lệch nhẹ khỏi điểm sinh, ô trống đầu tiên (xác định); không có thì đứng chồng lên chỗ 0. */
+  /**
+   * Chỗ xuất phát của chỗ i ≥ 1: lệch nhẹ khỏi điểm sinh, ô trống đầu tiên (xác định); không có thì đứng chồng lên chỗ 0.
+   * Làng chung cờ `party6` (K-367): chỗ 3..5 sang ô kề trống đầu tiên chưa có chỗ nào đứng; chỗ 0..2 giữ nguyên (giống từng bit).
+   */
   private seatStart(start: Vec, i: number): Vec {
+    if (i >= MAX_PARTY && this.maxSeats === MAX_VILLAGE_PARTY) {
+      const taken = Array.from({ length: i }, (_, k) => (k === 0 ? start : this.seatStart(start, k)));
+      const near: [number, number][] = [[0, -TILE], [0, TILE], [TILE, 0], [-TILE, 0], [TILE, -TILE], [-TILE, -TILE], [TILE, TILE], [-TILE, TILE]];
+      for (const [ox, oy] of near) {
+        const p = { x: start.x + ox, y: start.y + oy };
+        if (!this.grid.isSolid(Grid.tileOf(p.x), Grid.tileOf(p.y)) && !taken.some((t) => t.x === p.x && t.y === p.y)) return p;
+      }
+    }
     const d = TILE * 0.45;
     const offs: [number, number][] = i === 1 ? [[d, 0], [-d, 0], [0, d], [0, -d]] : [[-d, 0], [d, 0], [0, -d], [0, d]];
     for (const [ox, oy] of offs) {
