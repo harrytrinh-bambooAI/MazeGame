@@ -9,6 +9,7 @@ const SIZES = [
 ];
 const OUT = 'Docs/qa/class-kit-ui';
 
+
 const app = <T = unknown>(page: Page, code: string) => page.evaluate(`(async () => { const app = window.__mca.app; ${code} })()`) as Promise<T>;
 
 
@@ -54,35 +55,37 @@ const fit = async (page: Page, label: string) => {
   expect(r.bad, label).toEqual([]);
 };
 
-for (const { w, h } of SIZES) {
-  test.describe(`Kho chiêu nghề mới ${w}x${h}`, () => {
+// Chạy CẢ cấu hình phát hành (cờ Trấn Phái bật: Sách có thanh tab con) lẫn cờ tắt (như 0.9.0).
+const LIVES = [true, false];
+for (const live of LIVES) for (const { w, h } of SIZES) {
+  test.describe(`Kho chiêu nghề mới ${w}x${h} · Trấn Phái ${live ? 'bật' : 'tắt'}`, () => {
     test.use({ viewport: { width: w, height: h } });
 
     for (const [cls, tag] of [['guardian', 'Sữa'], ['ranger', 'Bơ'], ['mage', 'Kem']] as const) {
       test(`Vừa khung · ${tag}: mọi nút trong khung cắt, chạm trúng, ≥ 44, không cuộn (chưa chọn / bậc 1 / bậc 3 + 4 Ấn / đã gắn)`, async ({ page }) => {
         await newGameByKeyboard(page, 'Bo');
-        const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: '${cls}', gender: 'male' }); app.content.talents.live = false; return c.id;`);
+        const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: '${cls}', gender: 'male' }); app.content.talents.live = ${live}; return c.id;`);
         await app(page, `await app.openBase('${id}', 'bag'); await app.runCheat('level 50'); await app.runCheat('trang 10'); for (const r of ['stun','heal','thrift','wide']) await app.runCheat('an ' + r + ' 1');`);
         await page.getByLabel('Sách kỹ năng').first().click();
         await expect(page.getByTestId('kit-vault')).toBeVisible();
         await page.waitForTimeout(6000);
         await fit(page, `${tag} ${w}x${h} chưa chọn`);
-        await page.screenshot({ path: `${OUT}/fit-${tag}-chua-${w}x${h}.png` });
+        await page.screenshot({ path: `${OUT}/fit-${tag}-chua-${w}x${h}${live ? "" : "-off"}.png` });
         // Chiêu mở ở dòng CUỐI (xa nhất).
         const last = page.locator('.kit-line').last().locator('.kit-skill:not(.locked)').first();
         await last.click();
         await expect(last).toHaveAttribute('aria-pressed', 'true');
         await fit(page, `${tag} ${w}x${h} bậc 1`);
-        await page.screenshot({ path: `${OUT}/fit-${tag}-bac1-${w}x${h}.png` });
+        await page.screenshot({ path: `${OUT}/fit-${tag}-bac1-${w}x${h}${live ? "" : "-off"}.png` });
         await page.getByTestId('kit-upgrade').click();
         await page.getByTestId('kit-upgrade').click();
         await expect(page.getByTestId('kit-book')).toHaveAttribute('data-tier', '3');
         await fit(page, `${tag} ${w}x${h} bậc 3 + 4 Ấn`);
-        await page.screenshot({ path: `${OUT}/fit-${tag}-bac3-${w}x${h}.png` });
+        await page.screenshot({ path: `${OUT}/fit-${tag}-bac3-${w}x${h}${live ? "" : "-off"}.png` });
         await page.getByTestId('kit-rune-stun').click();
         await expect(page.getByTestId('kit-rune')).toHaveText('Ấn: Ấn Choáng');
         await fit(page, `${tag} ${w}x${h} đã gắn Ấn (Tháo)`);
-        await page.screenshot({ path: `${OUT}/fit-${tag}-gan-${w}x${h}.png` });
+        await page.screenshot({ path: `${OUT}/fit-${tag}-gan-${w}x${h}${live ? "" : "-off"}.png` });
         // Bỏ chọn: chạm lại chiêu đang chọn.
         await last.click();
         await expect(last).toHaveAttribute('aria-pressed', 'false');
@@ -93,7 +96,7 @@ for (const { w, h } of SIZES) {
 
     test('Balo → Sách: kho theo dòng, chạm chiêu rồi ô 2 → ô 2 đổi, ô 1/3 giữ, không cuộn, nút ≥ 44', async ({ page }) => {
       await newGameByKeyboard(page, 'Bo');
-      const id = await app<string>(page, "app.updateSettings({ cheats: true }); await app.runCheat('level 30'); return app.store.get().charId;");
+      const id = await app<string>(page, `app.updateSettings({ cheats: true }); app.content.talents.live = ${live}; await app.runCheat('level 30'); return app.store.get().charId;`);
       await app(page, `await app.openBase('${id}', 'bag');`);
       await page.getByLabel('Sách kỹ năng').first().click();
       await expect(page.getByTestId('kit-vault')).toBeVisible();
@@ -112,24 +115,24 @@ for (const { w, h } of SIZES) {
         [...document.querySelectorAll('[data-testid^="kit-skill-"], [data-testid^="kit-slot-"]')].map((e) => e.getBoundingClientRect()).filter((r) => r.width < 44 || r.height < 44).length,
       );
       expect(small).toBe(0);
-      await page.screenshot({ path: `${OUT}/kho-${w}x${h}.png` });
+      await page.screenshot({ path: `${OUT}/kho-${w}x${h}${live ? "" : "-off"}.png` });
 
       const set10 = page.getByTestId('kit-skill-kit_guardian_tho_10');
       await set10.click();
       await expect(set10).toHaveAttribute('aria-pressed', 'true');
-      await page.screenshot({ path: `${OUT}/chon-${w}x${h}.png` });
+      await page.screenshot({ path: `${OUT}/chon-${w}x${h}${live ? "" : "-off"}.png` });
       await page.getByTestId('kit-slot-2').click();
       await expect(page.getByTestId('kit-slot-2')).toHaveAttribute('data-skill', 'kit_guardian_tho_10');
       expect(await slot(1)).toBe(before[0]);
       expect(await slot(3)).toBe(before[2]);
       expect(await app<boolean>(page, `return !!app.service.view('${id}').character.flags['kitslot:2:kit_guardian_tho_10'];`)).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1)).toBe(true);
-      await page.screenshot({ path: `${OUT}/sau-${w}x${h}.png` });
+      await page.screenshot({ path: `${OUT}/sau-${w}x${h}${live ? "" : "-off"}.png` });
     });
 
     test('Tai thỏ (trên 24, phải 44, dưới 20, trái 44): Kem cấp 50, mọi nút chiêu / ô nằm trong vùng an toàn, nhãn không cắt', async ({ page }) => {
       await newGameByKeyboard(page, 'Bo');
-      const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: 'mage', gender: 'male' }); app.content.talents.live = false; return c.id;`);
+      const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: 'mage', gender: 'male' }); app.content.talents.live = ${live}; return c.id;`);
       await app(page, `await app.openBase('${id}', 'bag'); await app.runCheat('level 50'); await app.runCheat('trang 10');`);
       await page.evaluate(() => (window as unknown as { __mcaSafeArea: (...a: number[]) => void }).__mcaSafeArea(24, 44, 20, 44));
       await page.getByLabel('Sách kỹ năng').first().click();
@@ -150,16 +153,16 @@ for (const { w, h } of SIZES) {
         expect(bad, label).toEqual([]);
       };
       await check(`Kem ${w}x${h} tai thỏ chưa chọn`);
-      await page.screenshot({ path: `${OUT}/taitho-Kem-chua-${w}x${h}.png` });
+      await page.screenshot({ path: `${OUT}/taitho-Kem-chua-${w}x${h}${live ? "" : "-off"}.png` });
       const last = page.locator('.kit-line').last().locator('.kit-skill:not(.locked)').first();
       await last.click();
       await check(`Kem ${w}x${h} tai thỏ bậc 1`);
-      await page.screenshot({ path: `${OUT}/taitho-Kem-bac1-${w}x${h}.png` });
+      await page.screenshot({ path: `${OUT}/taitho-Kem-bac1-${w}x${h}${live ? "" : "-off"}.png` });
     });
 
     test('Nâng bậc chiêu mốc: ⭐ tăng, trang trừ đúng; bậc 3 gắn Ấn → hiện đúng, tháo → trống', async ({ page }) => {
       await newGameByKeyboard(page, 'Bo');
-      const id = await app<string>(page, "app.updateSettings({ cheats: true }); await app.runCheat('level 30'); await app.runCheat('trang 10'); await app.runCheat('an stun 1'); return app.store.get().charId;");
+      const id = await app<string>(page, `app.updateSettings({ cheats: true }); app.content.talents.live = ${live}; await app.runCheat('level 30'); await app.runCheat('trang 10'); await app.runCheat('an stun 1'); return app.store.get().charId;`);
       const qty = (key: string) => app<number>(page, `return app.service.view('${id}').stacks.get('${key}')?.qty ?? 0;`);
       expect(await qty('page:skill')).toBe(10);
       await app(page, `await app.openBase('${id}', 'bag');`);
@@ -173,7 +176,7 @@ for (const { w, h } of SIZES) {
       const starCount = async () => ((await stars.innerText()).match(/⭐/g) ?? []).length;
       expect(await starCount()).toBe(1);
       await expect(page.getByText('Ô Ấn mở ở bậc 3')).toBeVisible();
-      await page.screenshot({ path: `${OUT}/bac1-${w}x${h}.png` });
+      await page.screenshot({ path: `${OUT}/bac1-${w}x${h}${live ? "" : "-off"}.png` });
       // Bậc 1→2 tốn 2 trang, 2→3 tốn 4 trang.
       await page.getByTestId('kit-upgrade').click();
       await expect(page.getByTestId('kit-book')).toHaveAttribute('data-tier', '2');
@@ -196,7 +199,7 @@ for (const { w, h } of SIZES) {
       );
       expect(small).toBe(0);
       expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1)).toBe(true);
-      await page.screenshot({ path: `${OUT}/an-${w}x${h}.png` });
+      await page.screenshot({ path: `${OUT}/an-${w}x${h}${live ? "" : "-off"}.png` });
       await page.getByTestId('kit-rune-off').click();
       await expect(page.getByTestId('kit-rune')).toHaveText('Ấn: trống');
       expect(await qty('rune:stun')).toBe(1);
