@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đòn cỗ máy giờ vẽ đúng họ hình của hệ (Kim / Sét / Thực Vật, to dần theo tầng) và số gộp có icon của hệ đứng trước; số đòn và sức mạnh không đổi [K-251229-349]
 - Hiệu ứng cỗ máy giờ to và sáng dần theo tầng (tầng 1 nhỏ và mờ nhất, tầng 5 to và rực nhất), không chỉ nhiều hạt hơn; số đòn và sức mạnh không đổi [K-251229-346]
 - Vòng Khiên Bùng của Hộ vệ giờ có màu xanh lơ của hệ Kim trong ván thật (trước đó vẫn vàng) [B-K-251229-340]
 - Câu mô tả Sét Nhảy sửa cho đúng: "Sét nhảy sang quái gần, yếu dần" (số không đổi) [B-K-251229-340]
