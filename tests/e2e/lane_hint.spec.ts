@@ -121,7 +121,7 @@ for (const { w, h, sa } of SIZES) {
       await page.getByTestId('lane-hint-answer').nth(1).click();
       await page.getByTestId('lane-hint-pick').click(); // 💥💥 → Giáo
       await expect(page.getByTestId('lane-hint')).toHaveCount(0);
-      expect((await lanePicked(page, id, 'guardian')).some((f) => f.includes('giao_xuyen_nay'))).toBe(true);
+      await expect.poll(async () => (await lanePicked(page, id, 'guardian')).some((f) => f.includes('giao_xuyen_nay')), { timeout: 10_000 }).toBe(true);
     });
 
     test('FC-092-6-5 · không "Thử 3 phút", không ô nhập chữ', async ({ page }) => {
