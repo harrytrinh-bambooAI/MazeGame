@@ -39,16 +39,16 @@ function Points({ v }: { v: LoiView }) {
   );
 }
 
-function Badge({ t }: { t: TierView }) {
+function Badge({ t, noLv }: { t: TierView; noLv: boolean }) {
   if (t.state === 'owned') return <span class="bd ok">✔</span>;
-  if (t.state === 'lock') return <span class="bd">🔒{t.lockLevel}</span>;
+  if (t.state === 'lock') return <span class="bd">🔒{noLv ? '' : t.lockLevel}</span>;
   if (t.state === 'quest') return <span class="bd q">📜</span>;
   if (t.state === 'prev') return <span class="bd">⬅</span>;
   return null;
 }
 
-const nodeLabel = (t: TierView) =>
-  `${t.name} · tầng ${t.idx} · ${t.state === 'owned' ? 'đã mở' : t.state === 'lock' ? `cần cấp ${t.lockLevel}` : t.state === 'quest' ? `cần ${t.trial}` : t.state === 'prev' ? 'cần tầng trước' : 'mở được'}`;
+const nodeLabel = (t: TierView, noLv: boolean) =>
+  `${t.name} · tầng ${t.idx} · ${t.state === 'owned' ? 'đã mở' : t.state === 'lock' ? (noLv ? 'chưa mở' : `cần cấp ${t.lockLevel}`) : t.state === 'quest' ? `cần ${t.trial}` : t.state === 'prev' ? 'cần tầng trước' : 'mở được'}`;
 
 function detailText(v: LoiView, t: TierView, t4Live: boolean): string {
   if (t.state === 'owned') return t.idx === 0 ? '🗡 Gắn vào đòn thường' : t.bigSkill ? '✨ Chiêu lớn · 📖 gắn ô K L ␣' : '⚙ Cỗ máy mạnh thêm';
@@ -103,6 +103,7 @@ function TalentBody({ app, c, v, inMaze }: { app: App; c: CharacterRecord; v: Lo
   const [toast, setToast] = useState<{ n: number; text: string; icon: string } | null>(null);
   const [confirm, setConfirm] = useState(false);
   const village = inVillageNow(app, inMaze);
+  const t4Live = talentT4Live(app.content);
   const sel = picked ?? (v.tiers.find((t) => t.state !== 'owned')?.idx ?? 4);
   const t = v.tiers[sel]!;
   useEffect(() => {
@@ -139,9 +140,9 @@ function TalentBody({ app, c, v, inMaze }: { app: App; c: CharacterRecord; v: Lo
         </div>
         {v.tiers.map((x) => (
           <div class="tp-cell" key={x.idx}>
-            <button type="button" class={`tp-node ${x.state}${x.idx === sel ? ' sel' : ''}`} data-nav data-testid={`talent-node-t${x.idx}`} aria-label={nodeLabel(x)} aria-pressed={x.idx === sel} onClick={() => setPicked(x.idx)}>
+            <button type="button" class={`tp-node ${x.state}${x.idx === sel ? ' sel' : ''}`} data-nav data-testid={`talent-node-t${x.idx}`} aria-label={nodeLabel(x, x.idx === 4 && !t4Live)} aria-pressed={x.idx === sel} onClick={() => setPicked(x.idx)}>
               <img src={loiIcon(v.key, `t${x.idx}`)} alt="" />
-              <Badge t={x} />
+              <Badge t={x} noLv={x.idx === 4 && !t4Live} />
               {x.bigSkill && <span class="big">✨</span>}
             </button>
             <span class={`tp-cost${x.price ? '' : ' zero'}`} aria-hidden="true">
@@ -154,10 +155,10 @@ function TalentBody({ app, c, v, inMaze }: { app: App; c: CharacterRecord; v: Lo
         <img src={loiIcon(v.key, `t${sel}`)} alt="" />
         <div class="tx">
           <b>{t.name}</b>
-          <small>{detailText(v, t, talentT4Live(app.content))}</small>
+          <small>{detailText(v, t, t4Live)}</small>
         </div>
         {t.state === 'owned' && <span class="tp-state ok">✔</span>}
-        {t.state === 'lock' && <span class="tp-state">🔒 Cấp {t.lockLevel}</span>}
+        {t.state === 'lock' && <span class="tp-state">{t.idx === 4 && !t4Live ? '🔒' : `🔒 Cấp ${t.lockLevel}`}</span>}
         {t.state === 'quest' && <span class="tp-state q">📜 {t.trial}</span>}
         {(t.state === 'can' || t.state === 'prev') && (
           <button type="button" class={`tp-btn buy${dim ? ' dim' : ''}`} data-nav data-testid="talent-buy" aria-label={t.state === 'prev' ? `Mở ${t.name}: cần tầng trước` : `Mở ${t.name}, tốn ${t.price} điểm`} onClick={buy}>

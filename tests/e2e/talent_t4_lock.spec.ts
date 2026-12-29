@@ -16,7 +16,9 @@ test('t4Live=false: ô T4 khoá 🔒, không có nút mua, chiêu lớn T4 khôn
   await expect(page.getByTestId('talent-tree')).toBeVisible();
   await page.getByTestId('talent-node-t4').click();
   await expect(page.getByTestId('talent-node-t4')).toHaveClass(/lock/);
-  await expect(page.getByTestId('talent-node-t4')).toHaveAttribute('aria-label', /cần cấp/);
+  await expect(page.getByTestId('talent-node-t4')).toHaveAttribute('aria-label', /chưa mở/);
+  await expect(page.getByTestId('talent-node-t4')).not.toContainText('35'); // B-334: khoá T4 chỉ hiện 🔒, không ghi điều kiện cấp
+  await expect(page.getByTestId('talent-detail')).not.toContainText('Cấp');
   await expect(page.getByTestId('talent-buy')).toHaveCount(0);
   await page.getByTestId('book-sub-kit').click();
   await expect(page.getByTestId('kit-vault')).toBeVisible();

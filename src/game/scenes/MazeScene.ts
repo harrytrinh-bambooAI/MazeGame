@@ -296,7 +296,12 @@ export class MazeScene extends Phaser.Scene {
     };
     this.mkHeroView = (h) => {
       const prof = party?.info.profiles[h.seat];
-      return new HeroView(this, h.seat === this.mySeat || !prof ? atlasOf(char.classId, char.gender === 'male' ? 'm' : 'f') : atlasOf(prof.cls, prof.g), h);
+      const v = new HeroView(this, h.seat === this.mySeat || !prof ? atlasOf(char.classId, char.gender === 'male' ? 'm' : 'f') : atlasOf(prof.cls, prof.g), h);
+      v.shieldTint = (fx) => {
+        const hex = !this.app.content.talents.live ? undefined : this.app.content.engines.elementStyles[/^kit_[a-z]+_([a-z]+)_\d+$/.exec(fx)?.[1] ?? '']?.colors[0];
+        return hex ? parseInt(hex.slice(1), 16) : null;
+      };
+      return v;
     };
     this.heroViews = this.world.heroes.map(this.mkHeroView);
     this.heroView = this.heroViews[this.mySeat]!;

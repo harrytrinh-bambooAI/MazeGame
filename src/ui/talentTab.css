@@ -92,5 +92,8 @@
   .tp-head { height: 44px }
   .tp-loi { min-height: 44px }
   .tp-loi-ic, .tp-loi-ic img { width: 40px; height: 40px }
-  .tp-detail { min-height: 46px }
+  .tp-detail { min-height: 46px; padding-top: 0; padding-bottom: 0 }
+  .tp-loi { padding-top: 1px; padding-bottom: 1px }
+  /* Tab Lối: bỏ lề dưới 16 px của .skill-books (chỉ để cách các sách, tab Lối chỉ có một khối) để vừa vùng an toàn dưới ≥ 21 px (iPhone ngang 21, tai thỏ 34). */
+  .skill-books:has(.tp-book) { margin-bottom: 0 }
 }

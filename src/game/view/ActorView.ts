@@ -116,6 +116,8 @@ export class HeroView extends BaseView {
   private auraGfx: Phaser.GameObjects.Graphics | null = null;
   private auraDrawn = '';
   private reduceMotion: () => boolean = () => false;
+  /** Màu hệ của chiêu khiên (từ elementStyles của nội dung) cho vòng khiên mặc định; null = giữ màu hình gốc. */
+  shieldTint: (fx: string) => number | null = () => null;
 
   constructor(scene: Phaser.Scene, atlas: string, hero: Hero) {
     super(scene, atlas, 'ph_actor', hero.pos.x, hero.pos.y);
@@ -257,7 +259,11 @@ export class HeroView extends BaseView {
       this.shieldFx = this.scene.anims.exists(key)
         ? this.scene.add.sprite(0, 0, 'fx_magic').play(key)
         : this.scene.add.sprite(0, 0, 'ph_dot').setTint(0x2de2ff).setAlpha(0.6).setScale(3);
-      if (this.scene.anims.exists(key)) this.shieldFx.setScale(1 / RES);
+      if (this.scene.anims.exists(key)) {
+        this.shieldFx.setScale(1 / RES);
+        const tint = this.shieldTint(h.starShieldFx);
+        if (tint !== null) this.shieldFx.setTintFill(tint);
+      }
     }
     const fx = this.shieldFx.setVisible(true);
     if (this.shieldKey) {

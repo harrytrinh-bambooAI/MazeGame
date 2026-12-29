@@ -15,8 +15,8 @@ const LANE: Record<string, string> = { guardian: 'khien_day_len', mage: 'set_nha
 const QLV = [0, 10, 20, 30, 40];
 
 /** Dựng nhân vật `cls` cấp `level`, bật cờ `content.talents.live`, đặt cờ (⭐, Thử Luyện xong, tầng đã mua), mở Căn cứ (ngoài ván = ở Làng) hoặc Balo trong ván. */
-async function open(page: Page, cls: string, level: number, patch: { stars?: number; quests?: number[]; bought?: number[] } = {}, where: 'base' | 'maze' = 'base') {
-  await newGameByKeyboard(page, 'Bo');
+async function open(page: Page, cls: string, level: number, patch: { stars?: number; quests?: number[]; bought?: number[] } = {}, where: 'base' | 'maze' = 'base', query = '') {
+  await newGameByKeyboard(page, 'Bo', query ? { query } : undefined);
   const lane = LANE[cls]!;
   const flags = [
     ...(patch.quests ?? []).map((i) => `story:TL-${cls}-${QLV[i]}`),
@@ -219,4 +219,29 @@ for (const { w, h } of SIZES) {
       await expect(page.getByTestId('book-sub-kit')).toHaveCount(0);
     });
   });
+}
+
+// B-K-251229-334 · BUG-H-091-R2-01: vùng an toàn dưới thật (?sa=) 0 / 20 / 21 / 34 px ở 3 khổ: tab Lối và hộp Tẩy không cuộn dọc, nút ≥ 44.
+for (const { w, h } of [...SIZES, { w: 812, h: 375 }]) {
+  for (const b of [0, 20, 21, 34]) {
+    test.describe(`Vùng an toàn dưới ${b} px · ${w}x${h}`, () => {
+      test.use({ viewport: { width: w, height: h }, hasTouch: true });
+      test('tab Lối + hộp Tẩy không cuộn dọc', async ({ page }) => {
+        await open(page, 'guardian', 22, { stars: 2, quests: [1, 2], bought: [1, 2] }, 'base', `&sa=0,59,${b},59`);
+        await page.getByTestId('talent-node-t3').click();
+        await fit(page, `tab Lối ${w}x${h} sa-b ${b}`);
+        await page.getByTestId('talent-reset').click();
+        await expect(page.getByTestId('talent-reset-confirm')).toBeVisible();
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(300);
+        const dlg = await page.evaluate(() => {
+          const right = document.querySelector('.bag-right') as HTMLElement;
+          return { over: right.scrollHeight - right.clientHeight, small: [...document.querySelectorAll('[data-testid^="talent-reset-"]')].filter((e) => e.tagName === 'BUTTON').map((e) => e.getBoundingClientRect()).filter((r) => r.width < 43.5 || r.height < 43.5).length, page: document.documentElement.scrollHeight - innerHeight };
+        });
+        expect(dlg.over, `hộp Tẩy ${w}x${h} sa-b ${b}: .bag-right cuộn dọc`).toBeLessThanOrEqual(1);
+        expect(dlg.small).toBe(0);
+        expect(dlg.page).toBeLessThanOrEqual(1);
+      });
+    });
+  }
 }
