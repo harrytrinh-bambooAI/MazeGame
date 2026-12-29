@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nút ✖ ở ô người chơi nay là "Gỡ khỏi máy này": chỉ xóa bản trên máy này, bản trên máy chủ còn nguyên, nhập ID là lấy lại; máy bị đá nhập lại ID thì nhận bản máy chủ, không đẩy bản cũ đè lên (K-251229-389)
 - Sửa bài kiểm HUD (UR-11): nhãn cấp đã đổi từ "CẤP" thành "Lv N" từ bản 0.7.6 nên bài kiểm tìm nhãn cũ báo đỏ giả; game không lỗi (K-251229-388)
 - Icon chìa ở ô nhân vật (× N), dòng mục tiêu và chip nhặt chìa của đội nay đúng hình chìa trên map của vùng đang chơi (Rừng / Mỏ / Đầm / Thành Cổ / Lâu Đài), trước đó luôn là chìa lá của Rừng (K-251229-385)
 - Một nhân vật chỉ chơi được trên MỘT máy: máy thứ hai nhập cùng ID thì máy cũ bị đá về màn chọn, hiện 🔒📱 và phải nhập lại ID, không ghi đè được nữa; hai bản lệch nhau (như Sữa) tự giữ bản mạnh hơn khi đăng nhập lại: cấp cao hơn, bằng cấp thì EXP cao hơn, bằng nữa thì bản lưu sau (K-251229-383, cần deploy Vercel)

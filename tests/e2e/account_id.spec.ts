@@ -225,6 +225,71 @@ test('ACC-ID · một phiên mỗi ID: B đăng nhập cùng ID → A bị đá 
   }
 });
 
+// K-251229-389: ✖ gỡ khỏi máy này: bản cục bộ mất, máy chủ còn nguyên; nhập ID lấy lại được. Máy bị đá nhập lại ID nhận bản máy chủ.
+test('ACC-ID · ✖ gỡ khỏi máy này (máy chủ còn) + máy bị đá nhập lại ID nhận bản máy chủ', async ({ browser }) => {
+  test.skip(!(process.env['VITE_RELAY_URL'] ?? '').includes(':5432'), 'cần VITE_RELAY_URL=ws://localhost:5432/lan');
+  const { spawn } = await import('node:child_process');
+  const { mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const relay = spawn('node', ['tools/relay/relay-server.mjs'], { env: { ...process.env, PORT: '5432', ACCOUNTS_DIR: mkdtempSync(join(tmpdir(), 'acc-')) }, stdio: 'ignore' });
+  try {
+    for (let i = 0; i < 50; i++) {
+      if (await fetch('http://localhost:5432/api/accounts/K0000').then((r) => r.status === 404, () => false)) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    const mk = async () => {
+      const ctx = await browser.newContext({ viewport: { width: 667, height: 375 } });
+      const page = await ctx.newPage();
+      await skipTutorials(page);
+      return { ctx, page };
+    };
+    const serverGold = async (id: string) => JSON.stringify((await (await fetch(`http://localhost:5432/api/accounts/${id}`)).json()).save).match(/"gold":(\d+)/)?.[1];
+    const A = await mk();
+    await A.page.goto(URL);
+    await A.page.getByTestId('register-name').fill('Kem');
+    await A.page.keyboard.press('Enter');
+    await expect(A.page.getByTestId('user-id')).toHaveText(/^K\d{4}$/);
+    const id = (await A.page.getByTestId('user-id').innerText()).trim();
+    await A.page.getByTestId('id-continue').click();
+    await waitForMaze(A.page);
+    await A.page.evaluate(async () => {
+      const app = window.__mca!.app;
+      await app.service.dispatch({ type: 'dev.grant', charId: app.store.get().charId!, requestId: crypto.randomUUID(), gold: 777 });
+    });
+    await A.page.reload();
+    await A.page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title');
+    await expect.poll(() => serverGold(id)).toBe('777');
+
+    await bigEnough(A.page, ['account-delete']);
+    await A.page.getByTestId('account-delete').click();
+    await A.page.getByTestId('delete-confirm-name').fill('kem');
+    await A.page.getByTestId('delete-confirm').click();
+    await expect(A.page.getByTestId('continue')).toHaveCount(0);
+    expect(await A.page.evaluate(() => window.__mca!.app.store.get().characters.length)).toBe(0);
+    expect(await serverGold(id)).toBe('777'); // máy chủ còn nguyên
+    await A.page.getByTestId('login-by-id').click();
+    await keys(A.page, id);
+    await A.page.waitForFunction(() => window.__mca?.app.character?.name === 'Kem');
+    expect(await gold(A.page)).toBe(777); // lấy lại từ máy chủ
+
+    // B đăng nhập → A (đang ở màn chọn người) bị đá.
+    await A.page.reload();
+    await A.page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title');
+    const B = await mk();
+    await B.page.goto(URL);
+    await B.page.getByTestId('login-by-id').click();
+    await keys(B.page, id);
+    await B.page.waitForFunction(() => window.__mca?.app.character?.name === 'Kem');
+    await A.page.evaluate(() => window.__mca!.app.syncAccounts());
+    await expect.poll(() => A.page.evaluate(() => window.__mca!.app.store.get().toasts.some((t) => t.text.includes('🔒')))).toBe(true);
+    await A.ctx.close();
+    await B.ctx.close();
+  } finally {
+    relay.kill();
+  }
+});
+
 // ACC-06: trang https trên tên miền thật (giả bằng route) → app gọi /api CÙNG domain, không cần relay.
 test('ACC-ID · host công khai: đăng ký gọi /api cùng domain, hiện ID máy chủ cấp', async ({ page }) => {
   const ORIGIN = 'https://mca-test.example.com';

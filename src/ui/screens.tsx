@@ -418,9 +418,11 @@ function CharacterPicker({
                     {c.flags['cheated'] && <span class="muted">· đã dùng cheat</span>}
                   </div>
                 )}
-                <button class="btn ghost small account-del" data-nav data-testid="account-delete" title={`Xóa người chơi ${c.name}`} onClick={() => setRemoving(c)}>
-                  Xóa
-                </button>
+                <div class="account-acts">
+                  <button class="btn ghost small account-del" data-nav data-testid="account-delete" aria-label={`Gỡ ${c.name} khỏi máy này`} title={`Gỡ ${c.name} khỏi máy này (bản trên máy chủ còn nguyên)`} onClick={() => setRemoving(c)}>
+                    ✖
+                  </button>
+                </div>
               </div>
             );
           })}
@@ -451,7 +453,7 @@ function CharacterPicker({
   );
 }
 
-/** Xác nhận xóa người chơi: gõ lại đúng tên (tránh bé bấm nhầm). Có sao lưu tự động trước khi xóa. */
+/** Gỡ người chơi khỏi MÁY NÀY (K-389): xoá bản cục bộ + khoá phiên ở máy này; bản trên máy chủ còn nguyên, nhập ID là lấy lại. Gõ lại đúng tên (tránh bé bấm nhầm); có sao lưu tự động. */
 function DeleteAccount({ app, character, onDone }: { app: App; character: CharacterRecord; onDone: () => void }) {
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
@@ -460,9 +462,9 @@ function DeleteAccount({ app, character, onDone }: { app: App; character: Charac
   return (
     <div class="overlay center" ref={ref}>
       <div class="panel">
-        <div class="eyebrow">Xóa người chơi</div>
-        <h2>Xóa "{character.name}"?</h2>
-        <p class="muted">Toàn bộ tiến độ của {character.name} (cấp {character.level}, nhiệm vụ, trang bị, vàng) sẽ bị xóa khỏi máy này. Gõ lại tên để xác nhận.</p>
+        <div class="eyebrow">✖ Gỡ khỏi máy này</div>
+        <h2>Gỡ "{character.name}" khỏi máy này?</h2>
+        <p class="muted">Bản lưu của {character.name} trên máy này sẽ bị xóa. Bản trên máy chủ vẫn còn: nhập ID là lấy lại được. Gõ lại tên để xác nhận.</p>
         <input
           class="name"
           data-nav
@@ -475,7 +477,7 @@ function DeleteAccount({ app, character, onDone }: { app: App; character: Charac
         />
         <div class="row end">
           <button class="btn ghost" data-nav onClick={onDone}>
-            Không xóa
+            Giữ lại
           </button>
           <button
             class="btn danger"
@@ -488,7 +490,7 @@ function DeleteAccount({ app, character, onDone }: { app: App; character: Charac
               onDone();
             }}
           >
-            Xóa vĩnh viễn
+            ✖ Gỡ khỏi máy này
           </button>
         </div>
       </div>

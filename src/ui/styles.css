@@ -826,12 +826,18 @@ kbd {
   flex-basis: 100%;
   color: var(--text);
 }
-.account-del {
+.account-acts {
   position: absolute;
   top: 10px;
   right: 120px;
+  display: flex;
+  gap: 6px;
+}
+.account-del {
+  min-width: 44px;
+  min-height: 44px;
   padding: 4px 10px;
-  font-size: 0.8em;
+  font-size: 0.9em;
   opacity: 0.7;
 }
 .account-del:hover,
@@ -864,7 +870,7 @@ kbd {
   .account-info {
     padding-left: 14px;
   }
-  .account-del {
+  .account-acts {
     position: static;
     margin: 6px 0 0 14px;
   }
@@ -2032,7 +2038,7 @@ body.touch-on .toasts {
     overflow: visible;
   }
   /* Nút Xóa nằm góc dưới phải (trên phần thông tin, không đè nút Chơi tiếp) */
-  .account-del {
+  .account-acts {
     top: auto;
     bottom: 8px;
     right: 10px;
@@ -2969,7 +2975,7 @@ body.touch-on .toasts {
   .accounts-phone .account-info .save-point {
     flex-basis: auto;
   }
-  .accounts-phone .account-del {
+  .accounts-phone .account-acts {
     top: 4px;
     bottom: auto;
     right: 6px;

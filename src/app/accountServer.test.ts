@@ -497,4 +497,64 @@ describe('K-251229-383 · một phiên mỗi ID', () => {
     expect(kicked).toEqual([]);
     expect(await m.s.needsLogin('c1')).toBe(false);
   });
+  it('K-389 hai máy lệch sẵn (A cấp 12, B cấp 10): đăng nhập lần lượt → cả hai cấp 12, máy chủ chỉ 1 bản; máy bị đá nhập lại NHẬN bản máy chủ', async () => {
+    const api = server();
+    api.save = sv(10); // máy chủ đang giữ bản B
+    api.updatedAt = 500;
+    const lA = { save: sv(12) };
+    const lB = { save: sv(10) };
+    const A = device(api, lA);
+    const B = device(api, lB);
+    await A.loc.adopt('c1', 'S4821'); // cả hai đã có ID, chưa có token (lần đầu sau phát hành)
+    await B.loc.adopt('c1', 'S4821');
+    clock.at = 600;
+    expect(await A.s.login('S4821')).toEqual({ ok: true, charId: 'c1' }); // A mạnh hơn → đẩy lên
+    expect(api.save).toEqual(sv(12));
+    clock.at = 700;
+    expect(await B.s.login('S4821')).toEqual({ ok: true, charId: 'c1' }); // B yếu hơn → nhận bản máy chủ, đá A
+    expect(lB.save).toEqual(sv(12));
+    expect(api.save).toEqual(sv(12));
+    clock.at = 800;
+    expect(await A.s.sync('c1')).toBe('kicked');
+    lA.save = sv(11); // bản cục bộ cũ của A (thấp hơn/khác) không được đè lên
+    clock.at = 900;
+    const before = api.writes.length;
+    expect(await A.s.login('S4821')).toEqual({ ok: true, charId: 'c1' });
+    expect(lA.save).toEqual(sv(12)); // A nhận bản máy chủ
+    expect(api.writes.length).toBe(before);
+    expect(api.save).toEqual(sv(12));
+    expect(await B.s.sync('c1')).toBe('kicked');
+  });
+
+  it('K-389 máy bị đá có bản cục bộ CAO hơn máy chủ vẫn nhận bản máy chủ khi nhập lại ID (không đẩy bản cũ lên)', async () => {
+    const api = server();
+    const lA = { save: sv(11) };
+    const A = device(api, lA);
+    await A.s.ensure('c1', 'Sữa');
+    const B = device(api, { save: sv(11) });
+    await B.loc.adopt('c1', 'S4821');
+    await B.s.login('S4821'); // đá A
+    expect(await A.s.sync('c1')).toBe('kicked');
+    lA.save = sv(40); // bản cục bộ cũ cao hơn
+    clock.at = 900;
+    const before = api.writes.length;
+    await A.s.login('S4821');
+    expect(lA.save).toEqual(sv(11));
+    expect(api.writes.length).toBe(before);
+  });
+
+  it('K-389 gỡ khỏi máy này (✖): bản cục bộ + token mất, bản máy chủ còn; nhập ID lấy lại được', async () => {
+    const api = server();
+    const m = device(api, { save: sv(12) });
+    await m.s.ensure('c1', 'Sữa');
+    const before = JSON.stringify(api.save);
+    await m.s.clear('c1');
+    expect(await m.s.idOf('c1')).toBeNull();
+    expect(await m.s.needsLogin('c1')).toBe(false);
+    expect(JSON.stringify(api.save)).toBe(before); // không đụng máy chủ
+    expect(api.writes).toEqual([]);
+    expect(await m.s.login('S4821')).toEqual({ ok: true, charId: 'new-char' }); // lấy lại từ máy chủ
+    expect(m.imported).toEqual([api.save]);
+    expect(await m.s.idOf('new-char')).toBe('S4821');
+  });
 });

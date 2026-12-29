@@ -179,8 +179,18 @@ export class SyncedAccountStore implements AccountStore {
   markShown(charId: string) {
     return this.local.markShown(charId);
   }
-  clear(charId: string) {
+  /** Gỡ nhân vật khỏi máy này (K-389): xoá bản cục bộ + token/cờ đá/mốc của ID này; KHÔNG gọi máy chủ (bản trên máy chủ còn nguyên, nhập ID lấy lại được). */
+  async clear(charId: string) {
+    const id = await this.local.idOf(charId);
+    if (id) for (const k of [TOKEN_KEY, KICKED_KEY]) this.dropKey(k, id);
+    this.dropKey(BASE_KEY, charId);
     return this.local.clear(charId);
+  }
+  private dropKey(key: string, k: string) {
+    const m = this.readMap<unknown>(key);
+    if (!(k in m)) return;
+    delete m[k];
+    this.kv.set(key, JSON.stringify(m));
   }
 
   /** Nhân vật chưa có ID: máy chủ cấp (kèm save hiện có). Mất mạng → null (KHÔNG tạo ID giả); có mạng lại thì gọi lại. */
@@ -223,6 +233,7 @@ export class SyncedAccountStore implements AccountStore {
       const snap = id ? await this.bridge.exportSave(charId) : null;
       if (!id || !snap || this.dead.has(id)) return 'offline';
       if (!login && this.readMap<boolean>(KICKED_KEY)[id]) return 'kicked'; // đã bị đá: không đụng máy chủ cho tới khi nhập lại ID
+      const wasKicked = !!this.readMap<boolean>(KICKED_KEY)[id];
       const had = this.token(id);
       const takeOver = login || !had; // chưa có token (đăng nhập lúc offline…) thì nhận phiên như một lần đăng nhập; đã bị đá thì đã dừng ở trên
       const r = await this.api.get(id, { token: had || undefined, login: takeOver });
@@ -246,6 +257,7 @@ export class SyncedAccountStore implements AccountStore {
         this.setBase(charId, after?.updatedAt ?? snap.updatedAt, x.updatedAt);
         return 'pulled';
       };
+      if (login && wasKicked && r.save) return pullFrom(r); // máy từng bị đá nhập lại ID: NHẬN bản máy chủ, bản cục bộ cũ không được đè lên (K-389)
       if (wins(r)) return pullFrom(r);
       if (localChanged || !r.save) {
         const sendAt = Math.max(localAt, r.updatedAt + 1);
