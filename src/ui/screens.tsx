@@ -52,6 +52,7 @@ import './talentTab.css';
 import { CharPanel } from './charPanel';
 import { PartyPing } from './partyPing';
 import { InfoCardHost } from './infoCard';
+import { FriendListHost } from './friendList';
 import { PartyInvite } from './partyInvite';
 import { TradeHost } from './trade';
 import { FireflyTotal } from './fireflyCard';
@@ -85,6 +86,7 @@ export function Root({ app }: { app: App }) {
       <CharPanel app={app} />
       <PartyPing app={app} />
       <InfoCardHost app={app} />
+      <FriendListHost app={app} />
       <PartyInvite app={app} />
       <TradeHost app={app} />
       <BossPick app={app} />

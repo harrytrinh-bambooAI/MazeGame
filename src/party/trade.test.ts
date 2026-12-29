@@ -1122,3 +1122,154 @@ describe('TradeEngine · B-262 mời chéo cùng lúc (AC-SOC-4-30)', () => {
     expect(runs).toBeGreaterThanOrEqual(20);
   });
 });
+
+// ───────────── US-092-14 · đổi đồ trong tổ 6 (AC-092-14-1, 14-2, 14-4): nhiều đôi song song trong một phòng, mỗi bé ≤ 1 giao dịch
+
+describe('TradeEngine · tổ 6 bé (US-092-14)', () => {
+  interface R6 {
+    net: Net;
+    bag: Bag[];
+    e: TradeEngine[];
+    ev: TradeEvent[][];
+    ids: Map<string, string>;
+  }
+  /** 6 bé, host = bé 0; bé i có W[i] + 100 vàng. `open` = các đôi (a, b) mở cửa sổ ngay. */
+  async function rig6(open: [number, number][]): Promise<R6> {
+    const net = new Net();
+    net.online = new Set([0, 1, 2, 3, 4, 5]);
+    const bag = [0, 1, 2, 3, 4, 5].map((i) => new Bag(new Set([itemKey(W[i]!)]), 100));
+    const ev: TradeEvent[][] = bag.map(() => []);
+    const e = bag.map((b, i) => {
+      const eng = new TradeEngine(net.port(i), b, content);
+      eng.on((x) => ev[i]!.push(x));
+      return eng;
+    });
+    const r: R6 = { net, bag, e, ev, ids: new Map() };
+    for (const [a, b] of open) {
+      expect(e[a]!.offer(b, emptySideT(), emptySideT())).toBe(true);
+      await flush();
+      const id = (ev[b]!.find((x) => x.type === 'offer') as Extract<TradeEvent, { type: 'offer' }>).id;
+      e[b]!.answer(id, true);
+      await flush();
+      r.ids.set(`${a}-${b}`, id);
+    }
+    return r;
+  }
+  const total6 = (r: R6) => ({ gold: r.bag.reduce((n, b) => n + b.gold, 0), all: [...r.bag.flatMap((b) => [...b.items])].sort().join() });
+  const lock = async (r: R6, a: number, b: number, give: number) => {
+    const id = r.ids.get(`${a}-${b}`)!;
+    expect(r.e[a]!.put(id, W[a]!)).toBe(true);
+    expect(r.e[b]!.gold(id, give, 100)).toBe(true);
+    await flush();
+    expect(r.e[a]!.lock(id, true)).toBe(true);
+    expect(r.e[b]!.lock(id, true)).toBe(true);
+    await flush();
+  };
+
+  it('AC-092-14-1: 3 đôi (0–1, 2–3, 4–5) đổi cùng lúc: mỗi đôi đủ hai pha, không lẫn escrow, tổng đồ + vàng bảo toàn, không nhân đôi', async () => {
+    const r = await rig6([[0, 1], [2, 3], [4, 5]]);
+    const before = total6(r);
+    await lock(r, 0, 1, 10);
+    await lock(r, 2, 3, 20);
+    await lock(r, 4, 5, 30);
+    expect(r.net.timers.filter((t) => !t.dead && t.at === TRADE_COUNT_MS)).toHaveLength(3); // mỗi đôi một bộ đếm riêng
+    await r.net.advance(TRADE_COUNT_MS);
+    for (const [a, b, g] of [[0, 1, 10], [2, 3, 20], [4, 5, 30]] as const) {
+      const id = r.ids.get(`${a}-${b}`)!;
+      expect([r.bag[a]!.state(id), r.bag[b]!.state(id)]).toEqual(['done', 'done']);
+      expect(r.bag[a]!.trades.size).toBe(1); // chỉ giao dịch của đôi mình
+      expect(r.bag[b]!.trades.size).toBe(1);
+      expect(r.bag[a]!.trades.get(id)!.peer).toBe(String(b));
+      expect(r.bag[b]!.trades.get(id)!.peer).toBe(String(a));
+      expect(r.bag[a]!.items.has(itemKey(W[a]!))).toBe(false); // món sang bé b, đúng một chỗ
+      expect(r.bag[b]!.items.has(itemKey(W[a]!))).toBe(true);
+      expect(r.bag[b]!.gold).toBe(100 - g);
+      expect(r.bag[a]!.gold).toBe(100 + g);
+    }
+    expect(total6(r)).toEqual(before);
+    for (const i of [0, 1, 2, 3, 4, 5]) expect(r.ev[i]!.at(-1)!.type).toBe('done');
+  });
+
+  it('AC-092-14-2: bé A đang đổi với B → C xin A bị từ chối, A xin D bị từ chối; đôi A–B không bị ảnh hưởng', async () => {
+    const r = await rig6([[0, 1]]);
+    expect(r.e[2]!.offer(0, emptySideT(), emptySideT())).toBe(true); // C gửi, host từ chối (A bận)
+    await flush();
+    expect(r.ev[2]!.filter((x) => x.type === 'stopped')).toEqual([{ type: 'stopped', id: expect.any(String), why: 'no' }]);
+    expect(r.ev[0]!.filter((x) => x.type === 'offer')).toHaveLength(0); // A không nhận lời nào thêm
+    expect(r.e[0]!.offer(3, emptySideT(), emptySideT())).toBe(false); // A đã có giao dịch: chính A cũng không mở thêm
+    expect(r.e[0]!.blockOf(1)).toBe('⏳');
+    expect(r.e[4]!.blockOf(0)).toBe('⏳'); // bé khác thấy 🔁 tới A xám ⏳
+    await r.net.advance(10); // tBusy tới nơi
+    expect(r.e[4]!.blockOf(5)).toBe(null); // bé rảnh vẫn bấm được
+    const before = total6(r);
+    await lock(r, 0, 1, 10);
+    await r.net.advance(TRADE_COUNT_MS);
+    expect(r.bag[0]!.state(r.ids.get('0-1')!)).toBe('done');
+    expect(total6(r)).toEqual(before);
+  });
+
+  it('AC-092-14-4: một bé rớt mạng giữa đếm 10 s → chỉ đôi đó hủy (chưa giữ chỗ), hai đôi kia vẫn xong; không mất / nhân đôi', async () => {
+    const r = await rig6([[0, 1], [2, 3], [4, 5]]);
+    const before = total6(r);
+    await lock(r, 0, 1, 10);
+    await lock(r, 2, 3, 20);
+    await lock(r, 4, 5, 30);
+    await r.net.advance(TRADE_COUNT_MS - 1); // chưa tới 10 s
+    expect(r.bag.every((b) => b.trades.size === 0)).toBe(true); // chưa giữ chỗ gì
+    r.net.online.delete(3);
+    r.net.roomChanged();
+    await flush();
+    await r.net.advance(1);
+    await r.net.advance(TRADE_COUNT_MS);
+    const idB = r.ids.get('2-3')!;
+    expect(r.ev[2]!.some((x) => x.type === 'stopped')).toBe(true);
+    expect(r.bag[2]!.state(idB)).toBe('none');
+    expect(r.bag[3]!.state(idB)).toBe('none');
+    expect(r.bag[2]!.items.has(itemKey(W[2]!))).toBe(true);
+    expect(r.bag[2]!.gold).toBe(100);
+    expect(r.bag[3]!.gold).toBe(100);
+    for (const [a, b] of [[0, 1], [4, 5]] as const) {
+      const id = r.ids.get(`${a}-${b}`)!;
+      expect([r.bag[a]!.state(id), r.bag[b]!.state(id)]).toEqual(['done', 'done']);
+    }
+    expect(r.ev[0]!.some((x) => x.type === 'stopped')).toBe(false);
+    expect(r.ev[4]!.some((x) => x.type === 'stopped')).toBe(false);
+    expect(total6(r)).toEqual(before);
+    // sau khi rớt, bé 2 mở lại được với bé còn mặt
+    expect(r.e[2]!.offer(1, emptySideT(), emptySideT())).toBe(true);
+  });
+
+  it('AC-092-14-4: rớt SAU khi đã giữ chỗ (prep): không hoàn mù, nối lại hỏi bạn / host → xong đúng một lần; đôi khác không bị ảnh hưởng', async () => {
+    const r = await rig6([[0, 1], [2, 3]]);
+    const before = total6(r);
+    await lock(r, 0, 1, 10);
+    await lock(r, 2, 3, 20);
+    r.net.intercept = (_f, to, k) => to === 3 && k === 'tDo'; // bé 3 (bên được mời, commit trước) mất tDo của đôi 2–3
+    await r.net.advance(TRADE_COUNT_MS);
+    const id01 = r.ids.get('0-1')!;
+    expect([r.bag[0]!.state(id01), r.bag[1]!.state(id01)]).toEqual(['done', 'done']);
+    const id23 = r.ids.get('2-3')!;
+    expect(r.bag[2]!.state(id23)).toBe('prep');
+    expect(r.bag[3]!.state(id23)).toBe('prep');
+    r.net.intercept = null;
+    r.net.roomChanged(); // nối lại: recover → tAsk → host trả tDo
+    await flush();
+    await r.net.advance(6000);
+    r.net.roomChanged();
+    await flush();
+    await r.net.advance(1000);
+    expect([r.bag[2]!.state(id23), r.bag[3]!.state(id23)]).toEqual(['done', 'done']);
+    expect(total6(r)).toEqual(before);
+    expect(r.bag.slice(0, 4).every((b) => b.trades.size === 1)).toBe(true); // mỗi bé trong đôi đúng 1 giao dịch (không nhân đôi)
+  });
+});
+
+describe('FC-092-14-8 · quét mã đổi đồ', () => {
+  it('không chat, không ô nhập chữ, không tiền thật / hộp may rủi, không dữ liệu cá nhân', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const f of ['./trade.ts', './tradeVault.ts', '../ui/trade.tsx', '../ui/tradeWindow.tsx', '../ui/friendList.tsx']) {
+      const code = readFileSync(new URL(f, import.meta.url), 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+      expect(code, f).not.toMatch(/<input|<textarea|contentEditable|\bgacha\b|capsule|streak|localStorage|\bemail\b|\bpayment\b|\bpurchase\b/i);
+    }
+  });
+});

@@ -70,7 +70,7 @@ import { PartyMarks } from '../view/partyMarks';
 import { MAX_GHOSTS, RaceView } from '../view/RaceView';
 import { PILLAR_BELL, purifyBursts, purifyToast } from '../view/bossPurify';
 import { clearCartLane, raceRecords } from '@/app/raceStore';
-import { infoCard } from '@/app/infoCardApi';
+import { friendPick, infoCard, type InfoCardTarget } from '@/app/infoCardApi';
 
 export interface MazeSceneData {
   app: App;
@@ -686,6 +686,7 @@ export class MazeScene extends Phaser.Scene {
     const pad = 22 * k;
     // Nhiều bạn chồng nhau: chọn người có tâm GẦN điểm chạm nhất (BUG-SOC8-03).
     let best: { h: World['heroes'][number]; lan: number; d: number } | null = null;
+    const hits: { h: World['heroes'][number]; lan: number; d: number }[] = [];
     for (const h of this.world.heroes) {
       const v = this.heroViews[h.seat];
       const lan = party.info.party[h.seat];
@@ -693,11 +694,17 @@ export class MazeScene extends Phaser.Scene {
       const b = v.sprite.getBounds();
       if (wx < b.left - pad || wx > b.right + pad || wy < b.top - pad || wy > b.bottom + pad) continue;
       const d = Math.hypot(wx - b.centerX, wy - b.centerY);
+      hits.push({ h, lan, d });
       if (!best || d < best.d) best = { h, lan, d };
     }
     if (!best) return;
-    const prof = party.info.profiles[best.h.seat];
-    infoCard.open({ lan: best.lan, cls: prof?.cls ?? 'guardian', g: prof?.g === 'f' ? 'f' : 'm' });
+    const target = (x: { h: World['heroes'][number]; lan: number }): InfoCardTarget => {
+      const prof = party.info.profiles[x.h.seat];
+      return { lan: x.lan, cls: prof?.cls ?? 'guardian', g: prof?.g === 'f' ? 'f' : 'm' };
+    };
+    // Tổ 6 (cờ party6): ≥ 2 bạn chồng nhau → danh sách bạn (AC-092-14-3). Cờ tắt: như 0.9.1 (bạn gần nhất).
+    if (party.session.party6 && hits.length >= 2) return friendPick.open(hits.sort((a, b) => a.d - b.d).map(target));
+    infoCard.open(target(best));
   }
 
   /** Đồng bộ hình ảnh với World (chuẩn hoặc phản chiếu). `alpha` nội suy giữa hai bước sim (client: 1, vì vị trí đã nội suy sẵn). */

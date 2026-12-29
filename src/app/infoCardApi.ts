@@ -25,5 +25,25 @@ export const infoCard = {
   },
 };
 
+/** Nhiều bạn đứng chồng (tổ 6, AC-092-14-3): danh sách ≤ 5 icon để chọn đúng một bạn rồi mở thẻ. Chỉ khi phiên bật `party6`. */
+let pick: InfoCardTarget[] | null = null;
+const pickSubs = new Set<() => void>();
+export const friendPick = {
+  current: (): InfoCardTarget[] | null => pick,
+  open(l: InfoCardTarget[]) {
+    pick = l;
+    pickSubs.forEach((f) => f());
+  },
+  close() {
+    if (!pick) return;
+    pick = null;
+    pickSubs.forEach((f) => f());
+  },
+  subscribe(f: () => void) {
+    pickSubs.add(f);
+    return () => void pickSubs.delete(f);
+  },
+};
+
 /** Việc của hai nút trên thẻ: MỘT chỗ duy nhất để luồng mời tổ (K-223 / SOC-7) và cửa sổ giao dịch (SOC-6) cắm vào. Chưa cắm → nút xám. */
 export const infoCardActions: { invite?: (lan: number) => void; trade?: (lan: number) => void } = {};
