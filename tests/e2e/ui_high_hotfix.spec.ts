@@ -64,9 +64,10 @@ for (const size of SIZES) {
         const d = document.querySelector<HTMLElement>('[data-testid=detail-pane] .detail')!;
         const fs = (s: string) => parseFloat(getComputedStyle(d.querySelector(s)!).fontSize);
         const btns = [...d.querySelectorAll<HTMLElement>('.actions .btn')].map((b) => { const r = b.getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, h: r.height, w: r.width, over: b.scrollWidth > b.clientWidth + 1 }; });
-        return { scroll: d.scrollHeight - d.clientHeight, head: d.querySelector('.detail-head')!.getBoundingClientRect().height, h3: fs('h3'), rarity: fs('.rarity'), btns };
+        return { scroll: d.querySelector('.stats-list')!.getBoundingClientRect().bottom - d.querySelector('.actions')!.getBoundingClientRect().top, head: d.querySelector('.detail-head')!.getBoundingClientRect().height, h3: fs('h3'), rarity: fs('.rarity'), btns };
       });
-      expect(m.scroll, 'khung chi tiết không cuộn: thấy đủ chỉ số').toBeLessThanOrEqual(1);
+      // 0.8.0+ thêm thẻ bộ + khung so sánh dưới chỉ số → khung được cuộn cho phần phụ; chỉ số phải thấy đủ khi chưa cuộn (đáy bảng chỉ số ≤ đỉnh dải nút)
+      expect(m.scroll, 'bảng chỉ số thấy đủ, không bị dải nút che').toBeLessThanOrEqual(1);
       expect(m.head).toBeLessThanOrEqual(96);
       expect(m.h3).toBeLessThanOrEqual(16.5);
       expect(m.rarity).toBeLessThanOrEqual(12.5);
