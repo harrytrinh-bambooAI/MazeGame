@@ -113,12 +113,12 @@ describe('engines.json', () => {
       seen.add(a.join(','));
     }
     expect(seen.size).toBe(lanes.length);
-    // PD-523: starAt[0] khởi điểm Khiên ≈ 20, Dấu Chồng ≈ 460, Sét Nhảy ≈ 1400 (đo lại ±25 %: bench K-251229-344).
+    // PD-545 (thay PD-523): ⭐1 8–12 phút tính ở T0–T1, đo kích hoạt/phút K-251229-377: Khiên 12, Dấu Chồng 460, Sét Nhảy 1050, Giáo Xuyên Nảy 1450.
     const at = (id: string) => lanes.find((l) => l.id === id)!.mastery.starAt[0]!;
-    expect(at('khien_day_len')).toBeGreaterThanOrEqual(15);
-    expect(at('khien_day_len')).toBeLessThanOrEqual(25);
+    expect(at('khien_day_len')).toBe(12);
     expect(at('dau_chong')).toBe(460);
-    expect(at('set_nhay')).toBe(1400);
+    expect(at('set_nhay')).toBe(1050);
+    expect(at('giao_xuyen_nay')).toBe(1450);
   });
 
   it('PD-526 · laneHints: mỗi Lối có điểm 2 / 1 / 0 cho 👥 💥 🛡; mỗi nghề 2 Lối khác nhau về biểu tượng điểm 2', () => {
