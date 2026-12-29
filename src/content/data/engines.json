@@ -3,7 +3,7 @@
   "elementStyles": {
     "kim": {
       "colors": [
-        "#b8c4d6"
+        "#2de2ff"
       ],
       "icons": [
         "🛡",
@@ -16,7 +16,7 @@
     },
     "set": {
       "colors": [
-        "#ffd84a"
+        "#b266ff"
       ],
       "icons": [
         "⚡",
@@ -30,7 +30,7 @@
     },
     "thucvat": {
       "colors": [
-        "#5cc46a"
+        "#9bff3c"
       ],
       "icons": [
         "🌿",
@@ -53,7 +53,7 @@
       "engine": "stack",
       "style": {
         "icon": "🛡➕",
-        "color": "#b8c4d6",
+        "color": "#2de2ff",
         "fx": "kit_guardian_kim_10",
         "sfx": "kit_guardian_kim_10"
       },
@@ -169,7 +169,7 @@
       "engine": "spread",
       "style": {
         "icon": "⚡↗",
-        "color": "#ffd84a",
+        "color": "#b266ff",
         "fx": "kit_mage_set_20",
         "sfx": "kit_mage_set_20"
       },
@@ -276,7 +276,7 @@
       "engine": "stack",
       "style": {
         "icon": "🌿🎯",
-        "color": "#5cc46a",
+        "color": "#9bff3c",
         "fx": "kit_ranger_thucvat_10",
         "sfx": "kit_ranger_thucvat_10"
       },

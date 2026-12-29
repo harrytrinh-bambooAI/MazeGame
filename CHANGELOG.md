@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Màu hiệu ứng 3 Lối khớp bảng thiết kế: Khiên Dày Lên xanh cyan, Sét Nhảy tím, Dấu Chồng xanh lá sáng (trước đó bạc / vàng / xanh lá dịu) [B-K-251229-330]
 - ⭐ Thuần Thục của Lối nay đếm theo số lần cỗ máy kích hoạt (một lần nổ = 1) thay vì theo từng quái bị trúng, cả chơi một mình lẫn chơi chung; ngưỡng ⭐ vẫn là số tạm [B-K-251229-330]
 - Chiêu lớn Trấn Phái (tầng 4) nay hiện trong Balo → Sách → Kho chiêu để bé gắn vào ô K / L / Space bằng tay (trước đó chỉ gắn được bằng lệnh) [B-K-251229-330]
 - Kiểm tra tự động: ca cờ Trấn Phái tắt (tab Trấn Phái ẩn; kho chiêu nghề vừa khung) tự tắt cờ thay vì tin vào dữ liệu đang bật [B-K-251229-327]
