@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Công cụ đo cỗ máy Lối (US-091 AC-091-6-8, B-K-251229-328). CHỈ ĐO, không đổi số trong engines.json.
+// Công cụ đo cỗ máy Lối (US-091 AC-091-6-8, B-K-251229-328; B-K-251229-329 Ben: dòng cấp 35 T3 ⭐0 xét theo khuôn T3, bảng trước/sau). CHỈ ĐO, không đổi số trong engines.json.
 // Dùng: node tools/bench-engine.mjs  →  Docs/qa/tc091-r1/bench-engine.{md,json}
 // Chạy tools/bench-engine.test.ts (vitest, sim headless tất định, 5 seed × 60 s) rồi dựng bảng so với khuôn mẫu Độc Lan.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +15,9 @@ const json = join(OUT, 'bench-engine.json');
 const r = spawnSync('npx', ['vitest', 'run', 'tools/bench-engine.test.ts'], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, BENCH_ENGINE: '1', BENCH_ENGINE_OUT: json } });
 if (r.status !== 0) process.exit(r.status ?? 1);
 const d = JSON.parse(readFileSync(json, 'utf8'));
+// Ảnh chụp lần đo v1.00 (trước khi chỉnh engines.json ở B-K-251229-329): có thì in bảng trước/sau.
+const prevPath = join(OUT, 'bench-engine.v1.00.json');
+const prev = existsSync(prevPath) ? JSON.parse(readFileSync(prevPath, 'utf8')) : null;
 
 /** Khuôn mẫu Độc Lan [tạm]: cấp 1 ≈ 90 (80–100), cấp 10 < 100, cấp 20 ≈ 100 (90–110), cấp 30 > 100, cấp 35–40 ≥ 400. */
 const EXPECT = {
@@ -25,29 +28,48 @@ const EXPECT = {
   35: [(x) => x >= 400, '≥ 400'],
   40: [(x) => x >= 400, '≥ 400'],
 };
+/** Cấp 35 chưa mở T4 (⭐ < 4) vẫn là T3: khuôn §0.3 đặt ≥ 400 cho T4 ("Cấp 35–40 · T4 · 3đ"), T3 theo dòng cấp 30 (> 100). */
+const expectOf = (r) => EXPECT[r.level === 35 && r.tier < 4 ? 30 : r.level];
 const f = (x, n = 0) => x.toFixed(n);
 const NAME = { khien_day_len: 'Khiên Dày Lên', set_nhay: 'Sét Nhảy', dau_chong: 'Dấu Chồng' };
 const L = [];
-L.push('# Bảng đo cỗ máy Lối · AC-091-6-8', '', 'Phiên bản: v1.00 · ' + new Date().toLocaleDateString('sv') + ' · Will (Dev FE) · thẻ B-K-251229-328', '');
-L.push('Mọi số là [tạm]. CHỈ ĐO, không chỉnh `engines.json`. Dữ liệu thô: `bench-engine.json`. Chạy lại: `node tools/bench-engine.mjs`.', '');
+L.push('# Bảng đo cỗ máy Lối · AC-091-6-8', '', 'Phiên bản: v1.01 · ' + new Date().toLocaleDateString('sv') + ' · Ben (Tech Lead) · thẻ B-K-251229-329 (v1.00 Will, B-K-251229-328)', '');
+L.push('Mọi số là [tạm]. CHỈ ĐO, không chỉnh `engines.json`. Dữ liệu thô: `bench-engine.json` (v1.00: `bench-engine.v1.00.json`). Chạy lại: `node tools/bench-engine.mjs`.', '');
 L.push('## Cách đo', '');
 L.push(`- Sim headless tất định (\`World\`), bé nghề của Lối với đồ tham chiếu \`referenceHeroStats/Gear\` đúng cấp; ${d.foes} quái thường (Sói Thép Rêu) cùng cấp quanh bé, chết thì thế con mới; bé đuổi quái gần nhất, đánh thường mỗi 0,5 s, không dùng chiêu; bé không ngã (godMode) để đủ ${d.ticks / 60} s.`);
-L.push(`- Mỗi ô: trung bình ${d.seeds.length} seed (${d.seeds.join(', ')}). DPS = tổng sát thương báo bởi \`enemyHit\` (gồm đòn cỗ máy) ÷ giây.`);
+L.push(`- Mỗi ô: trung bình ${d.seeds.length} seed (${d.seeds.join(', ')}). DPS = tổng sát thương báo bởi \`enemyHit\` (gồm đòn cỗ máy) ÷ giây; số này tính cả phần dư khi quái đã hết máu (overkill), nên chỉ số rất cao ở T3–T4 là trần trên, không phải tốc độ hạ quái.`);
 L.push('- **Chỉ số 100** = cùng bé, cấp, đồ, seed nhưng KHÔNG có Lối. Chỉ số = DPS có Lối ÷ DPS không Lối × 100 (min–max là chỉ số từng seed).');
 L.push('- Tầng theo cấp: 1→T0, 10→T1, 20→T2, 30→T3, 40→T4; cấp 35 đo hai dòng: T4 mở sớm (⭐4) và T3 (⭐0). Chiêu lớn T4 (phím K) không dùng, chỉ đo phần cỗ máy bị động.');
+L.push('- Dòng cấp 35 T3 ⭐0 (chưa mở T4 sớm) xét theo khuôn T3 (> 100), không theo ≥ 400: kế hoạch §0.3 đặt mốc ≥ 400 cho T4 ("Cấp 35–40 · T4 · 3đ"), T3 là 140. Theo luật cũ (≥ 400) thì dòng này thêm 2 ô lệch (Khiên, Dấu Chồng).');
 L.push('- Khiên Dày Lên chỉ nổ khi bé chặn (bé Hộ vệ cầm khiên, không đang đánh, đòn trực diện): có quái đánh vào bé, cột "chặn" là số lần chặn / 60 s.', '');
 L.push('## Bảng chỉ số', '');
 L.push('| Lối | Cấp | Tầng · ⭐ | DPS tắt | DPS bật | **Chỉ số** | min–max | Khuôn mẫu | Kết luận | % sát thương từ cỗ máy | Đòn cỗ máy / 60 s | Chặn / 60 s | Đòn thường / quái chết |');
 L.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
 const dev = [];
 for (const r of d.rows) {
-  const [ok, txt] = EXPECT[r.level];
+  const [ok, txt] = expectOf(r);
   const good = ok(r.index);
   if (!good) dev.push(r);
   L.push(`| ${NAME[r.lane]} | ${r.level} | T${r.tier} · ⭐${r.stars} | ${f(r.dpsOff, 1)} | ${f(r.dpsOn, 1)} | **${f(r.index)}** | ${f(r.idxMin)}–${f(r.idxMax)} | ${txt} | ${good ? 'khớp' : '**LỆCH**'} | ${f(r.engShare * 100)}% | ${f(r.engHits)} | ${f(r.blocks, 1)} | ${f(r.hitsPerKill, 1)} |`);
 }
 L.push('', `Ô lệch khuôn mẫu: ${dev.length} / ${d.rows.length}.`, '');
-for (const r of dev) L.push(`- ${NAME[r.lane]} cấp ${r.level} (T${r.tier}, ⭐${r.stars}): chỉ số ${f(r.index)}, mong đợi ${EXPECT[r.level][1]}.`);
+/** Lý do ô còn lệch sau B-K-251229-329 (chỉ chỉnh số, không đổi logic cỗ máy); đề xuất cho 0.9.2. */
+const WHY = {
+  'khien_day_len:10': 'Lối không có giá phải trả: chỉ số 100 = bé không Lối, mà mọi lần nổ khiên (dù rất nhỏ) đều làm quái khựng nên đòn thường tăng ~7–19%; tắt hẳn nổ thì đúng 100, không bao giờ < 100. Khuôn "< 100" so với bé đi rải, mà 0.9.1 mỗi nghề chỉ có 1 Lối nên chưa dựng được bé đi rải. 0.9.2: đo lại khi có Lối thứ 2 (bé đi rải thật).',
+  'khien_day_len:35': 'Cỗ máy chỉ nổ khi bé chặn (6–10 lần / 60 s với quái thường). Đạt ≥ 400 cần ngưỡng 1 + nổ ~12× công: thử thì đạt 445–662 nhưng đơn mục tiêu (quái đánh liên tục, 30 lần chặn / 60 s) lên 1705 DPS, gấp ~13 lần bản hiện tại (133) và trái mốc đánh boss ~130 của kế hoạch §0.3. 0.9.2: cho khiên thêm lớp từ nguồn tỉ lệ số quái (vd. mỗi quái trong vùng), cần đổi cỗ máy.',
+  'khien_day_len:40': 'Như cấp 35: chặn ít nên nổ ít; đẩy số lên để đạt ≥ 400 thì Khiên phá boss. Giữ T4 như v1.00 (đơn mục tiêu 133). 0.9.2: như trên.',
+};
+for (const r of dev) L.push(`- ${NAME[r.lane]} cấp ${r.level} (T${r.tier}, ⭐${r.stars}): chỉ số ${f(r.index)}, mong đợi ${expectOf(r)[1]}.${WHY[`${r.lane}:${r.level}`] ? ' Lý do: ' + WHY[`${r.lane}:${r.level}`] : ''}`);
+L.push('', 'Số đã chỉnh trong `engines.json` (B-K-251229-329): Khiên T0 cap 1 (lớp khiên, chưa nổ), T3 ngưỡng 2 · cap 2 · nổ 2,0×; Sét T0 1 nhảy · 0,02× (sét nhỏ, gần như không sát thương), T1 1 nhảy · tầm 1 ô · 0,02×, T2 2 nhảy · tầm 1,5 ô · 0,1×; Dấu Chồng T1–T4 ngưỡng 1 · cap 1 (quái thường chết sau 2–2,4 đòn nên ngưỡng ≥ 2 không bao giờ nổ), nổ 0,05 / 0,03 / 0,5 / 1,8×. Ô cấp 1–10 của Sét và cấp 10 của Dấu Chồng đạt ≤ 100 nhờ cỗ máy rất nhỏ (1–6% sát thương) và dao động sim; biên mỏng, đổi sim có thể lật.');
+if (prev) {
+  L.push('', '## Trước / sau (v1.00 → v1.01, chỉnh `engines.json` B-K-251229-329)', '');
+  L.push('| Lối | Cấp | Tầng · ⭐ | Khuôn mẫu | Chỉ số v1.00 | Chỉ số v1.01 | Kết luận v1.01 |', '|---|---|---|---|---|---|---|');
+  for (const r of d.rows) {
+    const o = prev.rows.find((x) => x.lane === r.lane && x.level === r.level && x.tier === r.tier && x.stars === r.stars);
+    const [ok, txt] = expectOf(r);
+    L.push(`| ${NAME[r.lane]} | ${r.level} | T${r.tier} · ⭐${r.stars} | ${txt} | ${o ? f(o.index) : '—'} | **${f(r.index)}** | ${ok(r.index) ? 'khớp' : '**LỆCH**'} |`);
+  }
+}
 L.push('', '## Đơn mục tiêu theo ⭐ (cấp 40, T4, một quái máu rất lớn)', '');
 L.push('| Lối | ⭐ | Sát thương mỗi đòn thường | DPS tổng (gồm cỗ máy) | % từ cỗ máy | Đòn cỗ máy / 60 s | Chặn / 60 s |', '|---|---|---|---|---|---|---|');
 for (const s of d.single) L.push(`| ${NAME[s.lane]} | ${s.stars} | ${f(s.directPerHit, 2)} | ${f(s.dps, 1)} | ${f(s.engShare * 100)}% | ${f(s.engHits)} | ${f(s.blocks, 1)} |`);
@@ -56,6 +78,6 @@ const same = ['khien_day_len', 'set_nhay', 'dau_chong'].every((id) => {
   return a.directPerHit === b.directPerHit;
 });
 L.push('', `Sát thương mỗi đòn thường giữa ⭐0 và ⭐5: ${same ? 'giống từng bit ở cả 3 Lối (khớp AC: ⭐ không tăng sát thương đơn)' : '**KHÁC** ở ít nhất một Lối'}.`, '');
-L.push('## Lịch sử', '', '- v1.00 · ' + new Date().toLocaleDateString('sv') + ' · tạo bằng `tools/bench-engine.mjs` · Will (Dev FE)', '');
+L.push('## Lịch sử', '', '- v1.01 · ' + new Date().toLocaleDateString('sv') + ' · đo lại sau khi chỉnh `engines.json`; dòng cấp 35 T3 xét theo khuôn T3; thêm bảng trước/sau · Ben (Tech Lead)', '- v1.00 · 2026-12-29 · tạo bằng `tools/bench-engine.mjs` · Will (Dev FE)', '');
 writeFileSync(join(OUT, 'bench-engine.md'), L.join('\n'));
 console.log(L.join('\n'));

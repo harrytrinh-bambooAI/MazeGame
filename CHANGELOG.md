@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Cân lại sức mạnh 3 Lối theo đường cong đã định (đầu yếu, cấp 35–40 bùng nổ): Sét Nhảy bớt mạnh ở cấp thấp, Dấu Chồng nay nổ được với quái thường, Khiên Dày Lên nổ đều hơn ở tầng 3; bảng đo còn 3/21 ô lệch (Khiên, có lý do) [B-K-251229-329]
 - Thêm công cụ đo cỗ máy Lối `node tools/bench-engine.mjs` (chỉ đo, không đổi số): chỉ số mỗi Lối theo cấp so với bé không Lối, ghi bảng ra Docs/qa/tc091-r1 [B-K-251229-328]
 - Kiểm tra tự động Trấn Phái không còn phụ thuộc cờ bật trong dữ liệu: ca "cờ tắt" dùng bản nội dung riêng live:false, ca "cờ bật" dùng bản live:true [B-K-251229-323]
 - Bật Trấn Phái và Lối Chơi Bùng Nổ cho bản 0.9.1 (trước đó tắt sẵn để kiểm).
