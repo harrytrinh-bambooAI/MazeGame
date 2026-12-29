@@ -203,7 +203,7 @@ for (const size of SIZES) {
       }
       for (const [f, t] of pairs) for (const p of [f, t]) await ps[p]!.page.getByTestId('trade-confirm').tap();
       for (const [f] of pairs) await expect(ps[f]!.page.getByTestId('trade-count')).toBeVisible({ timeout: 15_000 });
-      await ps[2]!.page.waitForTimeout(3000);
+      // K-251229-379: ngắt NGAY khi bé 3 thấy đếm (không chờ 3 s): đếm host chỉ 10 s, máy tải cao chờ 3 s + đóng context có thể quá hạn → đôi 3→1 xong trước khi rớt (June: bé 1 +20).
       await ps[3]!.ctx.close(); // bé 3 rớt mạng giữa đếm (đôi 3→1)
       // đôi 3→1 huỷ: bé 1 thấy đóng (không ok); đôi 2→0 vẫn xong
       await expect.poll(() => goldOf(ps[0]!.page), { timeout: 40_000 }).toBe(before[0]!.g + 20);
