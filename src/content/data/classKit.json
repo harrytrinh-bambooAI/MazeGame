@@ -2479,7 +2479,7 @@
    "params": {
     "durationMs": 1500,
     "frontArcDeg": 360,
-    "fx": "kit_guardian_kim_10_hammer"
+    "fx": "kit_guardian_kim_10_hammer_v1"
    },
    "desc": "Giáp quanh người ngắn hơn nhưng dùng lại rất nhanh.",
    "descShort": "Giáp ngắn, dùng lại nhanh.",
@@ -2504,7 +2504,7 @@
    "params": {
     "durationMs": 2800,
     "frontArcDeg": 360,
-    "fx": "kit_guardian_tho_10_hammer",
+    "fx": "kit_guardian_tho_10_hammer_v1",
     "healTeamPct": 0.04
    },
    "desc": "Giáp đá ngắn hơn, mỗi lần dựng hồi chút máu cho cả đội.",
@@ -2557,7 +2557,7 @@
     "radius": 136,
     "stunMs": 2800,
     "damageMul": 3.1,
-    "fx": "kit_guardian_tho_20_hammer"
+    "fx": "kit_guardian_tho_20_hammer_v1"
    },
    "desc": "Nện vòng nhỏ hơn nhưng choáng quái lâu hơn.",
    "descShort": "Nện vòng nhỏ, choáng lâu.",
@@ -2584,7 +2584,7 @@
     "projectileSpeed": 380,
     "rangeTiles": 8,
     "radius": 16,
-    "fx": "kit_mage_lua_10_scepter",
+    "fx": "kit_mage_lua_10_scepter_v1",
     "aoeRadius": 128,
     "aoeMul": 0.9,
     "count": 2,
@@ -2615,7 +2615,7 @@
     "projectileSpeed": 340,
     "rangeTiles": 8,
     "radius": 15,
-    "fx": "kit_mage_bang_10_scepter",
+    "fx": "kit_mage_bang_10_scepter_v1",
     "stunMs": 300,
     "pierce": 99
    },
@@ -2643,7 +2643,7 @@
     "projectileSpeed": 380,
     "rangeTiles": 8,
     "radius": 15,
-    "fx": "kit_mage_set_10_scepter",
+    "fx": "kit_mage_set_10_scepter_v1",
     "stunMs": 400,
     "aoeRadius": 128,
     "aoeMul": 0.6
@@ -2672,7 +2672,7 @@
     "projectileSpeed": 400,
     "rangeTiles": 8,
     "radius": 11,
-    "fx": "kit_mage_lua_20_scepter",
+    "fx": "kit_mage_lua_20_scepter_v1",
     "bounces": 4,
     "bounceMul": 0.6,
     "bounceRangeTiles": 6
@@ -2702,7 +2702,7 @@
     "radius": 128,
     "durationMs": 3500,
     "slowMul": 0.25,
-    "fx": "kit_mage_bang_20_scepter",
+    "fx": "kit_mage_bang_20_scepter_v1",
     "damageMul": 1.6
    },
    "desc": "Vùng băng nhỏ, quái gần như đứng yên, ngắn hơn.",
@@ -2730,7 +2730,7 @@
     "projectileSpeed": 520,
     "rangeTiles": 8,
     "radius": 11,
-    "fx": "kit_mage_set_20_scepter",
+    "fx": "kit_mage_set_20_scepter_v1",
     "bounces": 1,
     "bounceMul": 1.0,
     "bounceRangeTiles": 5
@@ -2759,7 +2759,7 @@
     "projectileSpeed": 820,
     "rangeTiles": 7,
     "radius": 8,
-    "fx": "kit_ranger_thucvat_10_gun",
+    "fx": "kit_ranger_thucvat_10_gun_v1",
     "pierce": 0,
     "count": 2,
     "spreadDeg": 6,
@@ -2791,7 +2791,7 @@
     "projectileSpeed": 820,
     "rangeTiles": 7,
     "radius": 8,
-    "fx": "kit_ranger_gio_10_gun",
+    "fx": "kit_ranger_gio_10_gun_v1",
     "pierce": 99,
     "count": 3,
     "spreadDeg": 14
@@ -2820,7 +2820,7 @@
     "radius": 96,
     "durationMs": 3500,
     "slowMul": 0.35,
-    "fx": "kit_ranger_thucvat_20_gun",
+    "fx": "kit_ranger_thucvat_20_gun_v1",
     "damageMul": 1.2,
     "rootMs": 1200
    },
@@ -2849,7 +2849,7 @@
     "projectileSpeed": 900,
     "rangeTiles": 9,
     "radius": 8,
-    "fx": "kit_ranger_gio_20_gun",
+    "fx": "kit_ranger_gio_20_gun_v1",
     "pierce": 99,
     "count": 1,
     "spreadDeg": 0
@@ -2879,7 +2879,7 @@
     "projectileSpeed": 780,
     "rangeTiles": 9,
     "radius": 11,
-    "fx": "kit_ranger_thucvat_10_crossbow",
+    "fx": "kit_ranger_thucvat_10_crossbow_v1",
     "pierce": 0,
     "aoeRadius": 120,
     "aoeMul": 0.7
@@ -2909,7 +2909,7 @@
     "projectileSpeed": 900,
     "rangeTiles": 10,
     "radius": 11,
-    "fx": "kit_ranger_gio_10_crossbow",
+    "fx": "kit_ranger_gio_10_crossbow_v1",
     "pierce": 99
    },
    "desc": "Bắn nhanh hơn nhưng mũi tên yếu hơn.",
@@ -2936,7 +2936,7 @@
     "radius": 136,
     "durationMs": 3500,
     "slowMul": 0.35,
-    "fx": "kit_ranger_thucvat_20_crossbow",
+    "fx": "kit_ranger_thucvat_20_crossbow_v1",
     "damageMul": 3.3
    },
    "desc": "Bẫy nhỏ gọn, gai đau hơn, ngắn hơn.",
@@ -2964,7 +2964,7 @@
     "projectileSpeed": 780,
     "rangeTiles": 9,
     "radius": 11,
-    "fx": "kit_ranger_gio_20_crossbow",
+    "fx": "kit_ranger_gio_20_crossbow_v1",
     "pierce": 99,
     "count": 3,
     "spreadDeg": 14
@@ -2994,7 +2994,7 @@
     "projectileSpeed": 520,
     "rangeTiles": 8,
     "radius": 13,
-    "fx": "kit_ranger_thucvat_10_beam_cannon",
+    "fx": "kit_ranger_thucvat_10_beam_cannon_v1",
     "pierce": 0,
     "aoeRadius": 160,
     "aoeMul": 0.8
@@ -3024,7 +3024,7 @@
     "projectileSpeed": 760,
     "rangeTiles": 8,
     "radius": 13,
-    "fx": "kit_ranger_gio_10_beam_cannon",
+    "fx": "kit_ranger_gio_10_beam_cannon_v1",
     "pierce": 99,
     "aoeRadius": 80,
     "aoeMul": 0.6
@@ -3053,7 +3053,7 @@
     "radius": 120,
     "durationMs": 2500,
     "slowMul": 0.4,
-    "fx": "kit_ranger_thucvat_20_beam_cannon",
+    "fx": "kit_ranger_thucvat_20_beam_cannon_v1",
     "damageMul": 2.6,
     "stunMs": 1100
    },
@@ -3082,7 +3082,7 @@
     "projectileSpeed": 600,
     "rangeTiles": 8,
     "radius": 13,
-    "fx": "kit_ranger_gio_20_beam_cannon",
+    "fx": "kit_ranger_gio_20_beam_cannon_v1",
     "pierce": 99,
     "count": 1,
     "spreadDeg": 0,

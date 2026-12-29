@@ -13,6 +13,7 @@
 import { pathToFileURL } from 'node:url';
 import { C, circle, cleanDir, ellipse, g, line, nn, path, poly, polyline, star, Svg, writeArt } from './lib.mjs';
 import { PAL } from './skill_vfx_lot1.mjs';
+import { addK398Ranger } from './skill_vfx_k398.mjs';
 
 const ATLAS = 'fx_skills_ranger';
 const CX = 64, CY = 64, GY = 112, ZR = 54;
@@ -714,6 +715,8 @@ export const WSKILL_GEN = {
   [`${T}40_beam_cannon`]: bcBigShell, [`${T}40_beam_cannon_hit`]: bcBigShellHit, [`${W}40_beam_cannon`]: bcBeamRain,
   [`${T}50_beam_cannon`]: bcHexField, [`${W}50_beam_cannon`]: bcEnergyStorm,
 };
+
+addK398Ranger(WSKILL_CLIPS, WSKILL_GEN); // K-251229-398: vẽ lại 8 clip trùng + 12 clip dạng 2 riêng
 
 // Ghi file khi chạy trực tiếp (import để soát sheet thì không ghi).
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

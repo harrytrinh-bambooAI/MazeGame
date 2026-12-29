@@ -9,6 +9,7 @@
 // KHÔNG sửa clip cũ / lô 1 / lô 2: chỉ THÊM mục vào CLIPS / GEN của skills_packs.mjs. 31 clip.
 import { C, bolt, circle, ellipse, g, line, ngon, path, poly, polyline, rect, rng, star, Svg } from './lib.mjs';
 import { PAL } from './skill_vfx_lot1.mjs';
+import { addK398HammerScepter } from './skill_vfx_k398.mjs';
 
 const ZR = 54, CX = 64, CY = 64, GY = 112;
 const rad = (d) => (d * Math.PI) / 180;
@@ -607,6 +608,8 @@ const GEN = {
   kit_mage_bang_50_scepter: scepterBlizzard,
   kit_mage_set_50_scepter: scepterHeavenOrb,
 };
+
+addK398HammerScepter(CLIPS, GEN); // K-251229-398: vẽ lại 5 clip trùng + 10 clip dạng 2 riêng
 
 /** Thêm clip chiêu Búa + Gậy 2 tay vào bảng clip / hàm vẽ của skills_packs.mjs (không ghi đè id đã có). */
 export function addSkillVfxHammerScepter(clips, gen) {

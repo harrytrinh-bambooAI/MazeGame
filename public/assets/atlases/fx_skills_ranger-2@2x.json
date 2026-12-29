@@ -1,9 +1,1161 @@
 {
  "frames": {
+  "kit_ranger_thucvat_20_beam_cannon_side/00": {
+   "frame": {
+    "x": 226,
+    "y": 1178,
+    "w": 204,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 26,
+    "y": 26,
+    "w": 204,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_side/01": {
+   "frame": {
+    "x": 1754,
+    "y": 954,
+    "w": 210,
+    "h": 210
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 23,
+    "y": 23,
+    "w": 210,
+    "h": 210
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_side/02": {
+   "frame": {
+    "x": 1316,
+    "y": 954,
+    "w": 212,
+    "h": 212
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 22,
+    "y": 22,
+    "w": 212,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_side/03": {
+   "frame": {
+    "x": 662,
+    "y": 954,
+    "w": 214,
+    "h": 214
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 21,
+    "y": 21,
+    "w": 214,
+    "h": 214
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_side/04": {
+   "frame": {
+    "x": 880,
+    "y": 954,
+    "w": 214,
+    "h": 214
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 21,
+    "y": 21,
+    "w": 214,
+    "h": 214
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_side/05": {
+   "frame": {
+    "x": 458,
+    "y": 262,
+    "w": 226,
+    "h": 226
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 15,
+    "w": 226,
+    "h": 226
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_side/06": {
+   "frame": {
+    "x": 688,
+    "y": 262,
+    "w": 226,
+    "h": 226
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 15,
+    "w": 226,
+    "h": 226
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_side/07": {
+   "frame": {
+    "x": 918,
+    "y": 262,
+    "w": 226,
+    "h": 226
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 15,
+    "w": 226,
+    "h": 226
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_v1_side/00": {
+   "frame": {
+    "x": 1602,
+    "y": 1874,
+    "w": 58,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 99,
+    "y": 97,
+    "w": 58,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_v1_side/01": {
+   "frame": {
+    "x": 1088,
+    "y": 1874,
+    "w": 94,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 81,
+    "y": 77,
+    "w": 94,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_v1_side/02": {
+   "frame": {
+    "x": 1010,
+    "y": 1572,
+    "w": 134,
+    "h": 142
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 61,
+    "y": 57,
+    "w": 134,
+    "h": 142
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_v1_side/03": {
+   "frame": {
+    "x": 746,
+    "y": 1386,
+    "w": 174,
+    "h": 178
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 41,
+    "y": 39,
+    "w": 174,
+    "h": 178
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_v1_side/04": {
+   "frame": {
+    "x": 442,
+    "y": 954,
+    "w": 216,
+    "h": 214
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 20,
+    "y": 21,
+    "w": 216,
+    "h": 214
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_v1_side/05": {
+   "frame": {
+    "x": 1532,
+    "y": 954,
+    "w": 218,
+    "h": 210
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 19,
+    "y": 23,
+    "w": 218,
+    "h": 210
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_v1_side/06": {
+   "frame": {
+    "x": 2,
+    "y": 1178,
+    "w": 220,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 18,
+    "y": 26,
+    "w": 220,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_beam_cannon_v1_side/07": {
+   "frame": {
+    "x": 626,
+    "y": 1178,
+    "w": 222,
+    "h": 200
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 17,
+    "y": 28,
+    "w": 222,
+    "h": 200
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_side/00": {
+   "frame": {
+    "x": 502,
+    "y": 2,
+    "w": 224,
+    "h": 230
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 10,
+    "w": 224,
+    "h": 230
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_side/01": {
+   "frame": {
+    "x": 730,
+    "y": 2,
+    "w": 224,
+    "h": 230
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 10,
+    "w": 224,
+    "h": 230
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_side/02": {
+   "frame": {
+    "x": 958,
+    "y": 2,
+    "w": 224,
+    "h": 230
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 10,
+    "w": 224,
+    "h": 230
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_side/03": {
+   "frame": {
+    "x": 1186,
+    "y": 2,
+    "w": 224,
+    "h": 230
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 10,
+    "w": 224,
+    "h": 230
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_side/04": {
+   "frame": {
+    "x": 1414,
+    "y": 2,
+    "w": 224,
+    "h": 230
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 10,
+    "w": 224,
+    "h": 230
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_side/05": {
+   "frame": {
+    "x": 1642,
+    "y": 2,
+    "w": 224,
+    "h": 230
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 10,
+    "w": 224,
+    "h": 230
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_side/06": {
+   "frame": {
+    "x": 2,
+    "y": 262,
+    "w": 224,
+    "h": 230
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 10,
+    "w": 224,
+    "h": 230
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_side/07": {
+   "frame": {
+    "x": 230,
+    "y": 262,
+    "w": 224,
+    "h": 230
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 10,
+    "w": 224,
+    "h": 230
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_v1_side/00": {
+   "frame": {
+    "x": 1530,
+    "y": 1874,
+    "w": 68,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 94,
+    "y": 90,
+    "w": 68,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_v1_side/01": {
+   "frame": {
+    "x": 1186,
+    "y": 1874,
+    "w": 94,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 81,
+    "y": 81,
+    "w": 94,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_v1_side/02": {
+   "frame": {
+    "x": 1148,
+    "y": 1572,
+    "w": 138,
+    "h": 138
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 59,
+    "y": 59,
+    "w": 138,
+    "h": 138
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_v1_side/03": {
+   "frame": {
+    "x": 1390,
+    "y": 1178,
+    "w": 182,
+    "h": 182
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 37,
+    "y": 37,
+    "w": 182,
+    "h": 182
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_v1_side/04": {
+   "frame": {
+    "x": 1148,
+    "y": 262,
+    "w": 226,
+    "h": 226
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 15,
+    "w": 226,
+    "h": 226
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_v1_side/05": {
+   "frame": {
+    "x": 1378,
+    "y": 262,
+    "w": 226,
+    "h": 226
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 15,
+    "w": 226,
+    "h": 226
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_v1_side/06": {
+   "frame": {
+    "x": 1608,
+    "y": 262,
+    "w": 226,
+    "h": 226
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 15,
+    "w": 226,
+    "h": 226
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_crossbow_v1_side/07": {
+   "frame": {
+    "x": 2,
+    "y": 496,
+    "w": 226,
+    "h": 226
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 15,
+    "w": 226,
+    "h": 226
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_side/00": {
+   "frame": {
+    "x": 232,
+    "y": 496,
+    "w": 224,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 16,
+    "w": 224,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_side/01": {
+   "frame": {
+    "x": 460,
+    "y": 496,
+    "w": 224,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 16,
+    "w": 224,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_side/02": {
+   "frame": {
+    "x": 688,
+    "y": 496,
+    "w": 224,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 16,
+    "w": 224,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_side/03": {
+   "frame": {
+    "x": 916,
+    "y": 496,
+    "w": 224,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 16,
+    "w": 224,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_side/04": {
+   "frame": {
+    "x": 1144,
+    "y": 496,
+    "w": 224,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 16,
+    "w": 224,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_side/05": {
+   "frame": {
+    "x": 1372,
+    "y": 496,
+    "w": 224,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 16,
+    "w": 224,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_side/06": {
+   "frame": {
+    "x": 1600,
+    "y": 496,
+    "w": 224,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 16,
+    "w": 224,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_side/07": {
+   "frame": {
+    "x": 2,
+    "y": 726,
+    "w": 224,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 16,
+    "y": 16,
+    "w": 224,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_v1_side/00": {
+   "frame": {
+    "x": 1664,
+    "y": 1874,
+    "w": 54,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 101,
+    "y": 113,
+    "w": 54,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_v1_side/01": {
+   "frame": {
+    "x": 1428,
+    "y": 1874,
+    "w": 98,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 79,
+    "y": 105,
+    "w": 98,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_v1_side/02": {
+   "frame": {
+    "x": 1284,
+    "y": 1874,
+    "w": 140,
+    "h": 83
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 58,
+    "y": 98,
+    "w": 140,
+    "h": 83
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_v1_side/03": {
+   "frame": {
+    "x": 1738,
+    "y": 1740,
+    "w": 184,
+    "h": 106
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 36,
+    "y": 87,
+    "w": 184,
+    "h": 106
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_v1_side/04": {
+   "frame": {
+    "x": 2,
+    "y": 1740,
+    "w": 226,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 75,
+    "w": 226,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_v1_side/05": {
+   "frame": {
+    "x": 232,
+    "y": 1740,
+    "w": 226,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 75,
+    "w": 226,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_v1_side/06": {
+   "frame": {
+    "x": 462,
+    "y": 1740,
+    "w": 226,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 75,
+    "w": 226,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
+  "kit_ranger_thucvat_20_gun_v1_side/07": {
+   "frame": {
+    "x": 692,
+    "y": 1740,
+    "w": 226,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 15,
+    "y": 75,
+    "w": 226,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.875
+   }
+  },
   "kit_ranger_thucvat_30_beam_cannon_side/00": {
    "frame": {
-    "x": 1024,
-    "y": 1174,
+    "x": 852,
+    "y": 1178,
     "w": 182,
     "h": 192
    },
@@ -26,8 +1178,8 @@
   },
   "kit_ranger_thucvat_30_beam_cannon_side/01": {
    "frame": {
-    "x": 1402,
-    "y": 1174,
+    "x": 1038,
+    "y": 1178,
     "w": 182,
     "h": 187
    },
@@ -50,8 +1202,8 @@
   },
   "kit_ranger_thucvat_30_beam_cannon_side/02": {
    "frame": {
-    "x": 168,
-    "y": 1390,
+    "x": 1576,
+    "y": 1178,
     "w": 182,
     "h": 182
    },
@@ -74,8 +1226,8 @@
   },
   "kit_ranger_thucvat_30_beam_cannon_side/03": {
    "frame": {
-    "x": 354,
-    "y": 1390,
+    "x": 1762,
+    "y": 1178,
     "w": 182,
     "h": 182
    },
@@ -98,8 +1250,8 @@
   },
   "kit_ranger_thucvat_30_beam_cannon_side/04": {
    "frame": {
-    "x": 540,
-    "y": 1390,
+    "x": 2,
+    "y": 1386,
     "w": 182,
     "h": 182
    },
@@ -122,8 +1274,8 @@
   },
   "kit_ranger_thucvat_30_beam_cannon_side/05": {
    "frame": {
-    "x": 726,
-    "y": 1390,
+    "x": 188,
+    "y": 1386,
     "w": 182,
     "h": 182
    },
@@ -146,8 +1298,8 @@
   },
   "kit_ranger_thucvat_30_beam_cannon_side/06": {
    "frame": {
-    "x": 912,
-    "y": 1390,
+    "x": 374,
+    "y": 1386,
     "w": 182,
     "h": 182
    },
@@ -170,8 +1322,8 @@
   },
   "kit_ranger_thucvat_30_beam_cannon_side/07": {
    "frame": {
-    "x": 1098,
-    "y": 1390,
+    "x": 560,
+    "y": 1386,
     "w": 182,
     "h": 182
    },
@@ -194,8 +1346,8 @@
   },
   "kit_ranger_thucvat_30_beam_cannon_wrap_side/00": {
    "frame": {
-    "x": 1617,
-    "y": 1906,
+    "x": 986,
+    "y": 1874,
     "w": 98,
     "h": 103
    },
@@ -218,8 +1370,8 @@
   },
   "kit_ranger_thucvat_30_beam_cannon_wrap_side/01": {
    "frame": {
-    "x": 1515,
-    "y": 1906,
+    "x": 884,
+    "y": 1874,
     "w": 98,
     "h": 104
    },
@@ -242,8 +1394,8 @@
   },
   "kit_ranger_thucvat_30_beam_cannon_wrap_side/02": {
    "frame": {
-    "x": 1413,
-    "y": 1906,
+    "x": 782,
+    "y": 1874,
     "w": 98,
     "h": 106
    },
@@ -266,8 +1418,8 @@
   },
   "kit_ranger_thucvat_30_beam_cannon_wrap_side/03": {
    "frame": {
-    "x": 532,
-    "y": 1906,
+    "x": 1637,
+    "y": 1740,
     "w": 97,
     "h": 107
    },
@@ -290,8 +1442,8 @@
   },
   "kit_ranger_thucvat_30_beam_cannon_wrap_side/04": {
    "frame": {
-    "x": 432,
-    "y": 1906,
+    "x": 1537,
+    "y": 1740,
     "w": 96,
     "h": 108
    },
@@ -314,8 +1466,8 @@
   },
   "kit_ranger_thucvat_30_beam_cannon_wrap_side/05": {
    "frame": {
-    "x": 1636,
-    "y": 1751,
+    "x": 922,
+    "y": 1740,
     "w": 95,
     "h": 111
    },
@@ -338,8 +1490,8 @@
   },
   "kit_ranger_thucvat_30_crossbow_side/00": {
    "frame": {
-    "x": 458,
-    "y": 722,
+    "x": 230,
+    "y": 726,
     "w": 220,
     "h": 220
    },
@@ -362,8 +1514,8 @@
   },
   "kit_ranger_thucvat_30_crossbow_side/01": {
    "frame": {
-    "x": 682,
-    "y": 722,
+    "x": 454,
+    "y": 726,
     "w": 220,
     "h": 220
    },
@@ -386,8 +1538,8 @@
   },
   "kit_ranger_thucvat_30_crossbow_side/02": {
    "frame": {
-    "x": 906,
-    "y": 722,
+    "x": 678,
+    "y": 726,
     "w": 220,
     "h": 220
    },
@@ -410,8 +1562,8 @@
   },
   "kit_ranger_thucvat_30_crossbow_side/03": {
    "frame": {
-    "x": 1130,
-    "y": 722,
+    "x": 902,
+    "y": 726,
     "w": 220,
     "h": 220
    },
@@ -434,8 +1586,8 @@
   },
   "kit_ranger_thucvat_30_crossbow_side/04": {
    "frame": {
-    "x": 1354,
-    "y": 722,
+    "x": 1126,
+    "y": 726,
     "w": 220,
     "h": 220
    },
@@ -458,8 +1610,8 @@
   },
   "kit_ranger_thucvat_30_crossbow_side/05": {
    "frame": {
-    "x": 1578,
-    "y": 722,
+    "x": 1350,
+    "y": 726,
     "w": 220,
     "h": 220
    },
@@ -482,8 +1634,8 @@
   },
   "kit_ranger_thucvat_30_crossbow_side/06": {
    "frame": {
-    "x": 2,
-    "y": 950,
+    "x": 1574,
+    "y": 726,
     "w": 220,
     "h": 220
    },
@@ -506,8 +1658,8 @@
   },
   "kit_ranger_thucvat_30_crossbow_side/07": {
    "frame": {
-    "x": 226,
-    "y": 950,
+    "x": 2,
+    "y": 954,
     "w": 220,
     "h": 220
    },
@@ -530,8 +1682,8 @@
   },
   "kit_ranger_thucvat_30_crossbow_wrap_side/00": {
    "frame": {
-    "x": 633,
-    "y": 1906,
+    "x": 2,
+    "y": 1874,
     "w": 126,
     "h": 106
    },
@@ -554,8 +1706,8 @@
   },
   "kit_ranger_thucvat_30_crossbow_wrap_side/01": {
    "frame": {
-    "x": 763,
-    "y": 1906,
+    "x": 132,
+    "y": 1874,
     "w": 126,
     "h": 106
    },
@@ -578,8 +1730,8 @@
   },
   "kit_ranger_thucvat_30_crossbow_wrap_side/02": {
    "frame": {
-    "x": 893,
-    "y": 1906,
+    "x": 262,
+    "y": 1874,
     "w": 126,
     "h": 106
    },
@@ -602,8 +1754,8 @@
   },
   "kit_ranger_thucvat_30_crossbow_wrap_side/03": {
    "frame": {
-    "x": 1023,
-    "y": 1906,
+    "x": 392,
+    "y": 1874,
     "w": 126,
     "h": 106
    },
@@ -626,8 +1778,8 @@
   },
   "kit_ranger_thucvat_30_crossbow_wrap_side/04": {
    "frame": {
-    "x": 1153,
-    "y": 1906,
+    "x": 522,
+    "y": 1874,
     "w": 126,
     "h": 106
    },
@@ -650,8 +1802,8 @@
   },
   "kit_ranger_thucvat_30_crossbow_wrap_side/05": {
    "frame": {
-    "x": 1283,
-    "y": 1906,
+    "x": 652,
+    "y": 1874,
     "w": 126,
     "h": 106
    },
@@ -674,8 +1826,8 @@
   },
   "kit_ranger_thucvat_30_gun_side/00": {
    "frame": {
-    "x": 882,
-    "y": 950,
+    "x": 1098,
+    "y": 954,
     "w": 214,
     "h": 214
    },
@@ -698,8 +1850,8 @@
   },
   "kit_ranger_thucvat_30_gun_side/01": {
    "frame": {
-    "x": 203,
-    "y": 1581,
+    "x": 1728,
+    "y": 1386,
     "w": 164,
     "h": 164
    },
@@ -722,8 +1874,8 @@
   },
   "kit_ranger_thucvat_30_gun_side/02": {
    "frame": {
-    "x": 371,
-    "y": 1581,
+    "x": 2,
+    "y": 1572,
     "w": 164,
     "h": 164
    },
@@ -746,8 +1898,8 @@
   },
   "kit_ranger_thucvat_30_gun_side/03": {
    "frame": {
-    "x": 539,
-    "y": 1581,
+    "x": 170,
+    "y": 1572,
     "w": 164,
     "h": 164
    },
@@ -770,8 +1922,8 @@
   },
   "kit_ranger_thucvat_30_gun_side/04": {
    "frame": {
-    "x": 707,
-    "y": 1581,
+    "x": 338,
+    "y": 1572,
     "w": 164,
     "h": 164
    },
@@ -794,8 +1946,8 @@
   },
   "kit_ranger_thucvat_30_gun_side/05": {
    "frame": {
-    "x": 875,
-    "y": 1581,
+    "x": 506,
+    "y": 1572,
     "w": 164,
     "h": 164
    },
@@ -818,8 +1970,8 @@
   },
   "kit_ranger_thucvat_30_gun_side/06": {
    "frame": {
-    "x": 1043,
-    "y": 1581,
+    "x": 674,
+    "y": 1572,
     "w": 164,
     "h": 164
    },
@@ -842,8 +1994,8 @@
   },
   "kit_ranger_thucvat_30_gun_side/07": {
    "frame": {
-    "x": 1211,
-    "y": 1581,
+    "x": 842,
+    "y": 1572,
     "w": 164,
     "h": 164
    },
@@ -866,8 +2018,8 @@
   },
   "kit_ranger_thucvat_30_gun_wrap_side/00": {
    "frame": {
-    "x": 1735,
-    "y": 1751,
+    "x": 1021,
+    "y": 1740,
     "w": 82,
     "h": 111
    },
@@ -890,8 +2042,8 @@
   },
   "kit_ranger_thucvat_30_gun_wrap_side/01": {
    "frame": {
-    "x": 2,
-    "y": 1906,
+    "x": 1107,
+    "y": 1740,
     "w": 82,
     "h": 111
    },
@@ -914,8 +2066,8 @@
   },
   "kit_ranger_thucvat_30_gun_wrap_side/02": {
    "frame": {
-    "x": 88,
-    "y": 1906,
+    "x": 1193,
+    "y": 1740,
     "w": 82,
     "h": 111
    },
@@ -938,8 +2090,8 @@
   },
   "kit_ranger_thucvat_30_gun_wrap_side/03": {
    "frame": {
-    "x": 174,
-    "y": 1906,
+    "x": 1279,
+    "y": 1740,
     "w": 82,
     "h": 111
    },
@@ -962,8 +2114,8 @@
   },
   "kit_ranger_thucvat_30_gun_wrap_side/04": {
    "frame": {
-    "x": 260,
-    "y": 1906,
+    "x": 1365,
+    "y": 1740,
     "w": 82,
     "h": 111
    },
@@ -986,8 +2138,8 @@
   },
   "kit_ranger_thucvat_30_gun_wrap_side/05": {
    "frame": {
-    "x": 346,
-    "y": 1906,
+    "x": 1451,
+    "y": 1740,
     "w": 82,
     "h": 111
    },
@@ -1010,8 +2162,8 @@
   },
   "kit_ranger_thucvat_40_beam_cannon_hit_side/00": {
    "frame": {
-    "x": 1210,
-    "y": 1751,
+    "x": 1290,
+    "y": 1572,
     "w": 138,
     "h": 138
    },
@@ -1034,8 +2186,8 @@
   },
   "kit_ranger_thucvat_40_beam_cannon_hit_side/01": {
    "frame": {
-    "x": 1588,
-    "y": 1174,
+    "x": 1224,
+    "y": 1178,
     "w": 162,
     "h": 187
    },
@@ -1058,8 +2210,8 @@
   },
   "kit_ranger_thucvat_40_beam_cannon_hit_side/02": {
    "frame": {
-    "x": 640,
-    "y": 1174,
+    "x": 434,
+    "y": 1178,
     "w": 188,
     "h": 203
    },
@@ -1082,8 +2234,8 @@
   },
   "kit_ranger_thucvat_40_beam_cannon_hit_side/03": {
    "frame": {
-    "x": 450,
-    "y": 950,
+    "x": 226,
+    "y": 954,
     "w": 212,
     "h": 218
    },
@@ -1106,7 +2258,7 @@
   },
   "kit_ranger_thucvat_40_beam_cannon_hit_side/04": {
    "frame": {
-    "x": 782,
+    "x": 262,
     "y": 2,
     "w": 236,
     "h": 236
@@ -1154,8 +2306,8 @@
   },
   "kit_ranger_thucvat_40_beam_cannon_side/00": {
    "frame": {
-    "x": 1284,
-    "y": 1390,
+    "x": 924,
+    "y": 1386,
     "w": 197,
     "h": 166
    },
@@ -1178,8 +2330,8 @@
   },
   "kit_ranger_thucvat_40_beam_cannon_side/01": {
    "frame": {
-    "x": 1485,
-    "y": 1390,
+    "x": 1125,
+    "y": 1386,
     "w": 197,
     "h": 166
    },
@@ -1202,8 +2354,8 @@
   },
   "kit_ranger_thucvat_40_beam_cannon_side/02": {
    "frame": {
-    "x": 1686,
-    "y": 1390,
+    "x": 1326,
+    "y": 1386,
     "w": 197,
     "h": 166
    },
@@ -1226,8 +2378,8 @@
   },
   "kit_ranger_thucvat_40_beam_cannon_side/03": {
    "frame": {
-    "x": 2,
-    "y": 1581,
+    "x": 1527,
+    "y": 1386,
     "w": 197,
     "h": 166
    },
@@ -1248,164 +2400,20 @@
     "y": 0.875
    }
   },
-  "kit_ranger_thucvat_40_crossbow_hit_side/00": {
-   "frame": {
-    "x": 1352,
-    "y": 1751,
-    "w": 138,
-    "h": 138
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 59,
-    "y": 59,
-    "w": 138,
-    "h": 138
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_40_crossbow_hit_side/01": {
-   "frame": {
-    "x": 2,
-    "y": 1390,
-    "w": 162,
-    "h": 187
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 47,
-    "y": 47,
-    "w": 162,
-    "h": 187
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_40_crossbow_hit_side/02": {
-   "frame": {
-    "x": 832,
-    "y": 1174,
-    "w": 188,
-    "h": 203
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 34,
-    "y": 34,
-    "w": 188,
-    "h": 203
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_40_crossbow_hit_side/03": {
-   "frame": {
-    "x": 666,
-    "y": 950,
-    "w": 212,
-    "h": 218
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 22,
-    "y": 22,
-    "w": 212,
-    "h": 218
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_40_crossbow_hit_side/04": {
-   "frame": {
-    "x": 1022,
-    "y": 2,
-    "w": 236,
-    "h": 236
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 10,
-    "y": 10,
-    "w": 236,
-    "h": 236
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_40_crossbow_hit_side/05": {
-   "frame": {
-    "x": 262,
-    "y": 2,
-    "w": 256,
-    "h": 256
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 256,
-    "h": 256
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
   "kit_ranger_thucvat_40_crossbow_side/00": {
    "frame": {
-    "x": 1545,
-    "y": 1581,
-    "w": 200,
-    "h": 151
+    "x": 1646,
+    "y": 1572,
+    "w": 99,
+    "h": 137
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 18,
-    "y": 80,
-    "w": 200,
-    "h": 151
+    "x": 108,
+    "y": 93,
+    "w": 99,
+    "h": 137
    },
    "sourceSize": {
     "w": 256,
@@ -1418,18 +2426,18 @@
   },
   "kit_ranger_thucvat_40_crossbow_side/01": {
    "frame": {
-    "x": 206,
-    "y": 1751,
-    "w": 190,
-    "h": 151
+    "x": 1432,
+    "y": 1572,
+    "w": 103,
+    "h": 137
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 28,
-    "y": 80,
-    "w": 190,
-    "h": 151
+    "x": 108,
+    "y": 93,
+    "w": 103,
+    "h": 137
    },
    "sourceSize": {
     "w": 256,
@@ -1442,18 +2450,18 @@
   },
   "kit_ranger_thucvat_40_crossbow_side/02": {
    "frame": {
-    "x": 2,
-    "y": 1751,
-    "w": 200,
-    "h": 151
+    "x": 1749,
+    "y": 1572,
+    "w": 99,
+    "h": 137
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 18,
-    "y": 80,
-    "w": 200,
-    "h": 151
+    "x": 108,
+    "y": 93,
+    "w": 99,
+    "h": 137
    },
    "sourceSize": {
     "w": 256,
@@ -1466,834 +2474,18 @@
   },
   "kit_ranger_thucvat_40_crossbow_side/03": {
    "frame": {
-    "x": 400,
-    "y": 1751,
-    "w": 190,
-    "h": 151
+    "x": 1539,
+    "y": 1572,
+    "w": 103,
+    "h": 137
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 28,
-    "y": 80,
-    "w": 190,
-    "h": 151
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_40_gun_hit_side/00": {
-   "frame": {
-    "x": 1494,
-    "y": 1751,
-    "w": 138,
-    "h": 138
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 59,
-    "y": 59,
-    "w": 138,
-    "h": 138
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_40_gun_hit_side/01": {
-   "frame": {
-    "x": 1379,
-    "y": 1581,
-    "w": 162,
-    "h": 162
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 47,
-    "y": 47,
-    "w": 162,
-    "h": 162
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_40_gun_hit_side/02": {
-   "frame": {
-    "x": 1210,
-    "y": 1174,
-    "w": 188,
-    "h": 188
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 34,
-    "y": 34,
-    "w": 188,
-    "h": 188
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_40_gun_hit_side/03": {
-   "frame": {
-    "x": 1536,
-    "y": 950,
-    "w": 212,
-    "h": 212
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 22,
-    "y": 22,
-    "w": 212,
-    "h": 212
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_40_gun_hit_side/04": {
-   "frame": {
-    "x": 1262,
-    "y": 2,
-    "w": 236,
-    "h": 236
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 10,
-    "y": 10,
-    "w": 236,
-    "h": 236
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_40_gun_hit_side/05": {
-   "frame": {
-    "x": 522,
-    "y": 2,
-    "w": 256,
-    "h": 256
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 256,
-    "h": 256
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_40_gun_side/00": {
-   "frame": {
-    "x": 594,
-    "y": 1751,
-    "w": 150,
-    "h": 141
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 58,
-    "y": 88,
-    "w": 150,
-    "h": 141
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_40_gun_side/01": {
-   "frame": {
-    "x": 748,
-    "y": 1751,
-    "w": 150,
-    "h": 141
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 58,
-    "y": 88,
-    "w": 150,
-    "h": 141
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_40_gun_side/02": {
-   "frame": {
-    "x": 902,
-    "y": 1751,
-    "w": 150,
-    "h": 141
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 58,
-    "y": 88,
-    "w": 150,
-    "h": 141
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_40_gun_side/03": {
-   "frame": {
-    "x": 1056,
-    "y": 1751,
-    "w": 150,
-    "h": 141
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 58,
-    "y": 88,
-    "w": 150,
-    "h": 141
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_beam_cannon_side/00": {
-   "frame": {
-    "x": 432,
-    "y": 1174,
-    "w": 204,
-    "h": 204
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 26,
-    "y": 26,
-    "w": 204,
-    "h": 204
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_beam_cannon_side/01": {
-   "frame": {
-    "x": 218,
-    "y": 1174,
-    "w": 210,
-    "h": 210
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 23,
-    "y": 23,
-    "w": 210,
-    "h": 210
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_beam_cannon_side/02": {
-   "frame": {
-    "x": 2,
-    "y": 1174,
-    "w": 212,
-    "h": 212
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 22,
-    "y": 22,
-    "w": 212,
-    "h": 212
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_beam_cannon_side/03": {
-   "frame": {
-    "x": 1100,
-    "y": 950,
-    "w": 214,
-    "h": 214
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 21,
-    "y": 21,
-    "w": 214,
-    "h": 214
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_beam_cannon_side/04": {
-   "frame": {
-    "x": 1318,
-    "y": 950,
-    "w": 214,
-    "h": 214
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 21,
-    "y": 21,
-    "w": 214,
-    "h": 214
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_beam_cannon_side/05": {
-   "frame": {
-    "x": 1502,
-    "y": 2,
-    "w": 226,
-    "h": 226
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 15,
-    "y": 15,
-    "w": 226,
-    "h": 226
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_beam_cannon_side/06": {
-   "frame": {
-    "x": 2,
-    "y": 262,
-    "w": 226,
-    "h": 226
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 15,
-    "y": 15,
-    "w": 226,
-    "h": 226
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_beam_cannon_side/07": {
-   "frame": {
-    "x": 232,
-    "y": 262,
-    "w": 226,
-    "h": 226
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 15,
-    "y": 15,
-    "w": 226,
-    "h": 226
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_crossbow_side/00": {
-   "frame": {
-    "x": 462,
-    "y": 262,
-    "w": 226,
-    "h": 226
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 15,
-    "y": 15,
-    "w": 226,
-    "h": 226
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_crossbow_side/01": {
-   "frame": {
-    "x": 692,
-    "y": 262,
-    "w": 226,
-    "h": 226
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 15,
-    "y": 15,
-    "w": 226,
-    "h": 226
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_crossbow_side/02": {
-   "frame": {
-    "x": 922,
-    "y": 262,
-    "w": 226,
-    "h": 226
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 15,
-    "y": 15,
-    "w": 226,
-    "h": 226
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_crossbow_side/03": {
-   "frame": {
-    "x": 1152,
-    "y": 262,
-    "w": 226,
-    "h": 226
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 15,
-    "y": 15,
-    "w": 226,
-    "h": 226
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_crossbow_side/04": {
-   "frame": {
-    "x": 1382,
-    "y": 262,
-    "w": 226,
-    "h": 226
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 15,
-    "y": 15,
-    "w": 226,
-    "h": 226
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_crossbow_side/05": {
-   "frame": {
-    "x": 1612,
-    "y": 262,
-    "w": 226,
-    "h": 226
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 15,
-    "y": 15,
-    "w": 226,
-    "h": 226
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_crossbow_side/06": {
-   "frame": {
-    "x": 2,
-    "y": 492,
-    "w": 226,
-    "h": 226
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 15,
-    "y": 15,
-    "w": 226,
-    "h": 226
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_crossbow_side/07": {
-   "frame": {
-    "x": 232,
-    "y": 492,
-    "w": 226,
-    "h": 226
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 15,
-    "y": 15,
-    "w": 226,
-    "h": 226
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_gun_side/00": {
-   "frame": {
-    "x": 462,
-    "y": 492,
-    "w": 224,
-    "h": 224
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 16,
-    "y": 16,
-    "w": 224,
-    "h": 224
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_gun_side/01": {
-   "frame": {
-    "x": 690,
-    "y": 492,
-    "w": 224,
-    "h": 224
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 16,
-    "y": 16,
-    "w": 224,
-    "h": 224
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_gun_side/02": {
-   "frame": {
-    "x": 918,
-    "y": 492,
-    "w": 224,
-    "h": 224
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 16,
-    "y": 16,
-    "w": 224,
-    "h": 224
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_gun_side/03": {
-   "frame": {
-    "x": 1146,
-    "y": 492,
-    "w": 224,
-    "h": 224
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 16,
-    "y": 16,
-    "w": 224,
-    "h": 224
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_gun_side/04": {
-   "frame": {
-    "x": 1374,
-    "y": 492,
-    "w": 224,
-    "h": 224
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 16,
-    "y": 16,
-    "w": 224,
-    "h": 224
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_gun_side/05": {
-   "frame": {
-    "x": 1602,
-    "y": 492,
-    "w": 224,
-    "h": 224
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 16,
-    "y": 16,
-    "w": 224,
-    "h": 224
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_gun_side/06": {
-   "frame": {
-    "x": 2,
-    "y": 722,
-    "w": 224,
-    "h": 224
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 16,
-    "y": 16,
-    "w": 224,
-    "h": 224
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 256
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.875
-   }
-  },
-  "kit_ranger_thucvat_50_gun_side/07": {
-   "frame": {
-    "x": 230,
-    "y": 722,
-    "w": 224,
-    "h": 224
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 16,
-    "y": 16,
-    "w": 224,
-    "h": 224
+    "x": 108,
+    "y": 93,
+    "w": 103,
+    "h": 137
    },
    "sourceSize": {
     "w": 256,
@@ -2311,8 +2503,8 @@
   "image": "fx_skills_ranger-2@2x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1888,
-   "h": 2019
+   "w": 1968,
+   "h": 1982
   },
   "scale": "2"
  }
