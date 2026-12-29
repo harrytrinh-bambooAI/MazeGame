@@ -916,7 +916,7 @@ export class MazeScene extends Phaser.Scene {
         break;
       case 'zoneOn':
         // Lao Kim (lô 2): vệt lao dài đúng quãng lao, mũi theo hướng nhìn (clip nhìn sang phải, trái = lật như vệt kiếm).
-        if (ev.fx === 'dash' && (this.lastCastId === 'kit_guardian_kim_20' || this.lastCastId === 'kit_guardian_kim_20_hammer')) {
+        if (ev.fx === 'dash' && this.lastCastId.startsWith('kit_guardian_kim_20')) {
           const f = actor.facing;
           const len = 3.2 * TILE;
           if (fx.skillClip(this.lastCastId, ev.x - (f.x * len) / 2, ev.y - (f.y * len) / 2 - 16, { radius: (len / 128) * 54, rot: Math.atan2(f.y, f.x), flipY: f.x < 0 })) break;

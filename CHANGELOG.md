@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Búa Lao Xa (Búa dạng 2 của Lao Kim) hiện đúng vệt lao riêng, và chiêu nảy sét dạng 2 của Gậy 2 tay dùng đúng dải nảy sét thay vì dải lửa
 - Hiệu ứng chiêu theo vũ khí khớp icon mới: 21 chiêu dạng 2 có hiệu ứng riêng (không mượn của dạng 1), Xạ thủ cấp 10 hệ Thực vật khác hình hẳn hệ Gió, và 15 hiệu ứng Búa / Gậy 2 tay / Súng / Nỏ / Pháo trước đây gần giống chiêu gốc được vẽ lại; đo lại 0 cặp trùng, 0 cặp giống nặng trong cùng ô (Dom K-251229-398)
 - Vật bổ trợ: hàng icon ở cột phải dưới đồng hồ (tối đa 3, mỗi cái to ≥ 44 px, vòng thời gian rút dần, không số đếm ngược), vật rơi trên map có hình riêng 8 loại thay emoji, bỏ vòng nhỏ trên đầu bé (Hank, K-251229-397)
 - ⭐ Hạ quái có 15% rơi vật bổ trợ thay cho Pin kỹ năng: ⭐ Vô địch 30 giây, ⚔️ đánh nhanh, 👟 chạy nhanh, ❤️ hồi máu, 💥 đánh mạnh, 🔄 hồi chiêu ngay, 🛡️ khiên, 🏮 đèn lồng; nhặt là có, trên đầu hiện icon kèm vòng thời gian; ván boss không rơi Vô địch / Hồi chiêu ngay; chơi tổ đội ai nhặt người đó được (Ben, K-251229-393)

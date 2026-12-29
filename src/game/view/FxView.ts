@@ -483,7 +483,7 @@ export class FxView {
   /** Lửa Nảy: vệt lửa hình cung (fireball_1_v, dải kéo giãn) từ quái vừa trúng sang quái kế tiếp. */
   bounceTrail(ev: { fromX: number; fromY: number; toX: number; toY: number; fx?: string }) {
     // Sét Chuỗi (đạn light_orb_big) có dải nảy riêng; chiêu nảy khác (Lửa Nảy) giữ vệt lửa cũ.
-    const own = ev.fx === 'light_orb_big' || ev.fx === 'kit_mage_set_20_scepter' ? 'fx_skills.kit_mage_set_20.side' : '';
+    const own = ev.fx === 'light_orb_big' || ev.fx?.startsWith('kit_mage_set_20_scepter') ? 'fx_skills.kit_mage_set_20.side' : '';
     // B-293: chiêu có clip riêng mà clip chưa có thì không vẽ, không mượn vệt lửa của chiêu khác.
     const key = own ? own : 'fx_skills.fireball_1_v.side';
     if (this.scene.anims.exists(key)) {
