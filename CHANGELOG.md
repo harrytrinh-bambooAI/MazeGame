@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa yêu cầu cây Trấn Phái (chỉ tài liệu, game không đổi): hai Lối hiện có cũng có nút nhỏ và ngã rẽ chọn một trong hai, cây mỗi nghề 20 nút / 4 hướng, bé đã mua không mất điểm; thêm sơ đồ từng nghề và chốt: mỗi boss tinh anh thưởng 2 điểm, chết thì làm lại màn đó nhưng giữ điểm đã có.
 - Viết yêu cầu cây Trấn Phái kiểu nhiều ngã rẽ cho từng nghề và từng bé (chỉ tài liệu, game không đổi): mỗi nghề 16 nút chia 4 hướng, 2 Lối hiện có giữ nguyên, thêm 2 tuyệt kỹ phụ chỉ chọn được 1; điểm có từ hạ boss tinh anh 4 mốc (2 điểm mỗi mốc); mỗi bé có điểm riêng; giao diện chia 4 tab biểu tượng, không cuộn.
 - Viết yêu cầu cho 6 góp ý của chủ dự án 29/12 (chỉ tài liệu, game không đổi): nhật ký nhiệm vụ đọc dễ hơn, thử luyện Trấn Phái có boss tinh anh và thưởng 2 điểm, cây Trấn Phái nhiều ngã rẽ, thấy rõ sức mạnh khi mở chiêu, gọn dãy icon dưới khung nhân vật, vật tăng sức trên bản đồ, quái rơi đồ nhiều hơn và hiện trước phần thưởng.
 - Cập nhật yêu cầu đợt 0.9.2 (chỉ tài liệu, game không đổi): mốc sao đầu 8–12 phút tính ở bé mới, chiêu lớn là nút SPACE, hiệu ứng riêng cho phép nối chuỗi dời sang đợt 0.9.3, khi đổi một cờ thì chạy đủ mọi bài test đọc cờ đó; kèm quyết định cho 5 góp ý của bộ test (Mia, K-251229-381).
