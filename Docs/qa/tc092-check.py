@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kiểm bao phủ TC-092 v1.02: mọi AC/FC ACTIVE của US-092 v1.03 (146 trừ 34 AC dời 0.9.3, PD-536 = 112) có TC, mọi TC có AC, TC chính khớp 1-1 mã, không trùng. Dùng: python3 Docs/qa/tc092-check.py [US-092.md] [TC-092.md]"""
+"""Kiểm bao phủ TC-092 v1.03: mọi AC/FC ACTIVE của US-092 v1.04 (146 trừ 34 AC dời 0.9.3, PD-536 = 112) có TC, mọi TC có AC, TC chính khớp 1-1 mã, không trùng. Dùng: python3 Docs/qa/tc092-check.py [US-092.md] [TC-092.md]"""
 import re, subprocess, sys
 us = open(sys.argv[1]).read() if len(sys.argv) > 1 else subprocess.check_output(
     ['git', 'show', 'origin/docs/us-092:Docs/product/US-092.md'], text=True)
