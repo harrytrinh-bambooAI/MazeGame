@@ -60,6 +60,12 @@ type Flags = Readonly<Record<string, true>>;
 export function talentModel(content: Content, c: { classId: ClassId; level: number; flags: Flags }, viewLane?: string | null): LoiView | null {
   if (!talentLive(content)) return null;
   const tree = talentTreeOf(content, c.classId);
+  // Nghề chưa có Lối trong engines.json (Sát Thủ, PD-648): mọi nhánh thường, không có laneId → chỉ dựng khung cho cây vòng tròn (không có thẻ Lối / tầng).
+  if (tree && !tree.branches.some((b) => b.laneId)) {
+    const sp = talentSpend(content, tree, talentOwned(content, c.classId, c.flags), c.level, c.flags);
+    const left = content.talents.budget - sp.spent;
+    return { laneId: '', chosen: true, lanes: [], key: c.classId, name: '', desc: '', el: 'kim', eng: 'TICH', stars: 0, tiers: [], spent: sp.spent, free: Math.max(0, left), later: 0 };
+  }
   const chosenId = talentLaneOf(content, c.classId, c.flags);
   const laneId = viewLane && tree?.branches.some((b) => b.laneId === viewLane) ? viewLane! : chosenId;
   const lane = content.engines.lanes.find((l) => l.id === laneId);
@@ -152,7 +158,8 @@ export function ringModel(content: Content, c: { classId: ClassId; level: number
   if (!tree || !tree.branches.some((b) => b.dir)) return null;
   const laneId = talentLaneOf(content, c.classId, c.flags);
   const lane = content.engines.lanes.find((l) => l.id === laneId);
-  if (!lane) return null;
+  // Nhánh không có laneId (Sát Thủ, PD-648) thì không có Lối: vẫn dựng cây, laneId / laneName rỗng, không có nút Đổi Lối.
+  if (!lane && tree.branches.some((b) => b.laneId)) return null;
   const owned = talentOwned(content, c.classId, c.flags);
   const sp = talentSpend(content, tree, owned, c.level, c.flags);
   const nodes: RingNode[] = tree.branches.flatMap((b) => {
@@ -205,8 +212,8 @@ export function ringModel(content: Content, c: { classId: ClassId; level: number
     free: Math.max(0, Math.min(sp.left, unowned)),
     total,
     groups: GAIN,
-    laneId: lane.id,
-    laneName: lane.name,
+    laneId: lane?.id ?? '',
+    laneName: lane?.name ?? '',
     ...(otherLane ? { otherLane: { laneId: otherLane.id, name: otherLane.name } } : {}),
   };
 }

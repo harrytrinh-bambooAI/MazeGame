@@ -6,6 +6,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 - Nền cho nghề Sát Thủ (bản thử, bật bằng `?cls2`): thêm nghề vào dữ liệu, bản lưu lên bản 4, máy báo cờ `cls2` khi vào phòng; chưa có chiêu và tàng hình.
 - Cây Trấn Phái vòng tròn 16 nút cho Sát Thủ (bản thử, dữ liệu và vị trí nút; chưa hiện trong Sách vì Lối riêng của nghề chưa có).
+- Sách của Sát Thủ nay hiện tab Trấn Phái với cây vòng tròn 16 nút (không có Lối), vũ khí mặc định Kiếm khi chưa cầm gì (Will, K-251231-582).
 
 ## [0.9.5] · 2026-12-31
 - Chơi nhóm: đang trong ván thì Balo, đổi chiêu, vũ khí và Trấn Phái bị khoá 🔒 (cả chủ phòng), đồ không còn tự mặc giữa ván; một mình vẫn đổi được (Charlie, K-251230-545)

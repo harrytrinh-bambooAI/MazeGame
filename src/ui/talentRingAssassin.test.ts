@@ -12,3 +12,30 @@ describe('Sát Thủ · layout vòng tròn', () => {
     expect(Object.keys(L.joints)).toEqual(['he1']);
   });
 });
+
+// PD-648 · nhánh không có laneId vẫn dựng được cây; 3 nghề có Lối giữ y hệt đường cũ.
+import { buildContent, RAW_CONTENT } from '@/content';
+import { ringModel, talentModel } from './talentModel';
+
+const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
+describe('PD-648 · talentModel / ringModel', () => {
+  it('Sát Thủ: không null, 16 nút, không có Lối, không có nút Đổi Lối', () => {
+    const c = { classId: 'assassin', level: 1, flags: {} } as const;
+    const v = talentModel(live, c)!;
+    expect([v.laneId, v.lanes.length, v.tiers.length]).toEqual(['', 0, 0]);
+    const rv = ringModel(live, c)!;
+    expect(rv.nodes).toHaveLength(16);
+    expect([rv.laneId, rv.otherLane]).toEqual(['', undefined]);
+  });
+  it('3 nghề có Lối: vẫn có Lối, 2 chip, nút Đổi Lối (đường cũ giữ nguyên)', () => {
+    for (const classId of ['guardian', 'mage', 'ranger'] as const) {
+      const c = { classId, level: 1, flags: {} };
+      const v = talentModel(live, c)!;
+      expect(v.laneId).not.toBe('');
+      expect(v.lanes).toHaveLength(2);
+      expect(v.tiers.length).toBeGreaterThan(0);
+      const rv = ringModel(live, c);
+      if (rv) expect([rv.laneId, !!rv.otherLane]).toEqual([v.laneId, true]);
+    }
+  });
+});
