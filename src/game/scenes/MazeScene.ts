@@ -969,7 +969,7 @@ export class MazeScene extends Phaser.Scene {
         sfx.clang();
         break;
       case 'rootOn':
-        fx.rootOn(ev, this.lastCastId.startsWith('kit_ranger_thucvat_30') ? this.lastCastId : undefined, app.content.classKit.weaponSkills.find((s) => s.id === this.lastCastId)?.params['rootMs'] as number | undefined);
+        fx.rootOn(ev, /^kit_ranger_thucvat_(30|20_gun_v1)/.test(this.lastCastId) ? this.lastCastId : undefined, app.content.classKit.weaponSkills.find((s) => s.id === this.lastCastId)?.params['rootMs'] as number | undefined);
         break;
       case 'rootOff':
         fx.rootOff(ev);

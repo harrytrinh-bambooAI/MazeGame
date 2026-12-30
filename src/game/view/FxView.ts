@@ -267,7 +267,7 @@ export class FxView {
         // IN-58/IN-60: đổi hình theo vũ khí ở lớp hình (tên fx trong combat.json giữ nguyên vì golden băm tên). Gậy 1 tay = light_orb;
         // light_orb_big bán kính 14: Pháo = cannon_shot, Quyền trượng = scepter_orb (chiêu dùng light_orb_big bán kính 11 giữ nguyên); Nỏ = arrow → crossbow_bolt (đóng DQ-WV-04).
         const wp = weaponOf(p.ownerSeat);
-        const fx = p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : p.fx;
+        const fx = p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'light_orb_big' && p.radius === 11 ? 'kit_mage_set_10' : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : p.fx;
         const atlas = ['fx_ranged', 'fx_magic', 'fx_skills', 'fx_skills_ranger', 'fx_weapons'].find((a) => this.scene.anims.exists(`${a}.${fx}.side`));
         // B-293: thiếu atlas (chưa tải xong / đã nhả khi đổi vùng) thì KHÔNG vẽ hình thay, khung sau thử lại tới khi có clip đúng.
         if (!atlas) continue;
@@ -467,7 +467,7 @@ export class FxView {
     this.roots.delete(ev.id);
     // Bẫy dựng bằng clip riêng của Dây Trói (lô 2) → trúng thì quấn clip _wrap 3 s (rootMs) lên quái.
     // Chiêu theo vũ khí (Súng/Nỏ/Pháo): clip quấn = <id chiêu>_wrap, thời gian trói lấy từ rootMs của chiêu.
-    const rootClip = g instanceof Phaser.GameObjects.Sprite ? /kit_ranger_thucvat_30\w*/.exec(g.anims.currentAnim?.key ?? '')?.[0] : undefined;
+    const rootClip = g instanceof Phaser.GameObjects.Sprite ? /kit_ranger_thucvat_\d+\w*/.exec(g.anims.currentAnim?.key ?? '')?.[0] : undefined;
     const wrap = rootClip ? { clip: `${rootClip}_wrap`, ms: Number(g?.getData('rootMs') ?? 3000) } : undefined;
     if (g) this.scene.tweens.add({ targets: g, alpha: 0, duration: 200, onComplete: () => g.destroy() });
     if (!ev.hit) return;

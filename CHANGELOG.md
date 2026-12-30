@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Quái ở Lâu Đài Nhật Nguyệt bớt dồn máu bé, Pháp sư và Xạ thủ không còn bị đánh đau hơn Hộ vệ ở các vùng khác; bảng đo trước/sau trong Docs/balance/k505/after.md (Hank, K-251230-514)
+- Sét Chuỗi bay bằng đạn tím hệ Sét thay vì quả cầu vàng, Lưới Dây Trói hiện lưới của Súng thay vì bẫy dây leo của Cung (Tommy, K-251230-518 · H-40 L02, L03; L01 Búa Lao Xa và L06 Balo đã sửa từ trước, thêm e2e giữ; L05 Giáp Búa Kim chờ Dom vẽ)
 
 ## [0.9.3] · 2026-12-30
 - Thẻ Thử Luyện mở trong Nhật ký nhiệm vụ gọn hơn, danh sách vừa khung điện thoại nhỏ (667×375), không còn phải cuộn (Sven, K-251230-511)
