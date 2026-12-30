@@ -1466,9 +1466,27 @@ export class HudScene extends Phaser.Scene {
       const next = kitNextLevel(this.app.content, ch.classId, ch.level);
       for (const s of slots) s[2] = next ? `Cấp ${next}` : '—';
     }
+    // US-096-6 (AC-096-6-7): chỉ khi cờ `elements` bật; hệ lấy từ CHIÊU, hệ số do sim (`elementMul`, chỉ đọc). Quái đang nhắm = quái gần nhất trong ±60° hướng nhìn (như ngắm hỗ trợ).
+    const w = this.maze.world;
+    let aim: (typeof w.enemies)[number] | null = null;
+    if (w.elements) {
+      let bd = Infinity;
+      for (const e of w.enemies) {
+        if (!e.targetable) continue;
+        const dx = e.pos.x - h.pos.x;
+        const dy = e.pos.y - h.pos.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 1 || d > 360 || (dx * h.facing.x + dy * h.facing.y) / d < 0.5 || d >= bd) continue;
+        bd = d;
+        aim = e;
+      }
+    }
     for (const [slot, key, locked] of slots) {
       const sk = h.skills[key];
       const label = slot.list[2] as Phaser.GameObjects.Text;
+      const advT = slot.getData('adv') as Phaser.GameObjects.Text;
+      const adv: -1 | 0 | 1 = sk && aim ? (Math.sign(w.elementMul(sk.element, aim) - 1) as -1 | 0 | 1) : 0;
+      advT.setText(adv > 0 ? '▲' : adv < 0 ? '▽' : '');
       if (!sk) {
         this.setSlotIcon(slot, null);
         slot.setAlpha(key === 'K' ? 0.45 : 0.3);
@@ -1482,10 +1500,10 @@ export class HudScene extends Phaser.Scene {
       const iconId = sk.variantOf && !frameSource(this, 'icons_skills', sk.id) ? sk.variantOf : kitIconFrame(sk, (f) => !!frameSource(this, 'icons_skills', f)); // biến thể có icon riêng → dùng, thiếu → icon gốc
       this.setSlotIcon(slot, iconId);
       const left = Math.max(0, (h.cooldownUntil[key] ?? 0) - now);
-      slot.setAlpha(h.mana < h.skillCost(sk) ? 0.6 : 1);
+      slot.setAlpha(adv < 0 ? 0.5 : h.mana < h.skillCost(sk) ? 0.6 : 1);
       if (left > 0) label.setData('want', null).setText(`${(left / 1000).toFixed(1)}s`);
       else this.fitLabel(label, sk.name.split(' ·')[0]!, ` · ${h.skillCost(sk)}`);
-      tv?.setSlot(key, { label: left > 0 ? `${(left / 1000).toFixed(1)}s` : sk.name.split(' ·')[0]!, icon: tv ? this.iconFrame(iconId) : null, cd: left > 0 ? left / Math.max(1, h.skillCooldown(sk)) : 0, dim: h.mana < h.skillCost(sk), locked: false });
+      tv?.setSlot(key, { label: left > 0 ? `${(left / 1000).toFixed(1)}s` : sk.name.split(' ·')[0]!, icon: tv ? this.iconFrame(iconId) : null, cd: left > 0 ? left / Math.max(1, h.skillCooldown(sk)) : 0, dim: h.mana < h.skillCost(sk), locked: false, adv });
       if (left > 0 && !this.touchOn) g.fillStyle(0x000000, 0.55).slice(slot.x, slot.y, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (left / Math.max(1, h.skillCooldown(sk)))).fillPath();
     }
   }
@@ -1510,7 +1528,9 @@ export class HudScene extends Phaser.Scene {
     const bg = frame ? this.add.image(0, 0, frame.key, frame.frame).setDisplaySize(64, 64) : this.add.circle(0, 0, 30, 0x1c2045);
     const k = this.text(0, -4, 24, '#FFFFFF', true).setText(key).setOrigin(0.5);
     const l = this.text(0, 40, 12, '#C9C6E0').setText(label).setOrigin(0.5);
-    const c = this.add.container(x, y, [bg, k, l]);
+    const adv = this.text(-24, -26, 16, '#FFD23F', true).setOrigin(0.5); // US-096-6: ▲ / ▽ (khắc hệ quái đang nhắm)
+    const c = this.add.container(x, y, [bg, k, l, adv]);
+    c.setData('adv', adv);
     c.setAlpha(enabled ? 1 : 0.45);
     // Máy tính: rê chuột lên ô chiêu ~0,4 s → pop-up mô tả (DES-SKILL-01); rời chuột → ẩn ngay.
     const skey = key === '␣' ? 'SPACE' : (key as 'J' | 'K' | 'L');

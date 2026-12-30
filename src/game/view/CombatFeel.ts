@@ -84,6 +84,16 @@ export class CombatFeel {
     h.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.setScale(1));
   }
 
+  /** US-096-5 (AC-096-5-7): quái bé này đang bị đánh hiểm nếu trúng (chụp TRƯỚC mỗi bước sim vì đòn làm hết ẩn; chỉ đọc `backstabFor`, 0 RNG). Nghề cũ (backstabMul 0): rỗng. */
+  private backstab = new Set<number>();
+  snapBackstab() {
+    this.backstab.clear();
+    const w = this.h.world();
+    const seat = this.h.mySeat();
+    if (!((w.heroes[seat]?.backstabMul ?? 0) > 0)) return;
+    for (const e of w.enemies) if (e.alive && w.backstabFor(seat, e) > 1) this.backstab.add(e.uid);
+  }
+
   // ───────────── sự kiện sim → hiệu ứng ─────────────
 
   /** Trả true nếu đã tự vẽ sự kiện này (MazeScene bỏ phần vẽ cũ). */
@@ -98,6 +108,7 @@ export class CombatFeel {
         fx.debris(ev.x, ev.y, this.debrisColor(), j.particles.hit);
         const v = this.h.enemyView(ev.uid);
         v?.flash(now, j.flashMs);
+        if (mine && this.backstab.has(ev.uid)) fx.number(ev.x, ev.y - 30, '★', '#FFD23F', true, 1.6); // đòn hiểm: sao vàng (glyph, atlas chưa có khung riêng); không chữ "giết", không máu
         if (v && !this.h.reduceMotion()) {
           const dx = ev.x - actor.pos.x;
           const dy = ev.y - actor.pos.y;

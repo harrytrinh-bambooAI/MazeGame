@@ -15,6 +15,8 @@ const VPS = [
   { name: '812x375-sa21', width: 812, height: 375, sa: [0, 47, 21, 47] },
 ];
 
+const SHOTS2 = '/Users/harry/.claude/jobs/51cfd598/tmp/c603shots'; // K-251231-603
+mkdirSync(SHOTS2, { recursive: true });
 const errs: string[] = []; // tạo bé Sát Thủ + vào ván không lỗi (applyWeapon có fallback assassin)
 for (const vp of VPS) {
   test.describe(`S96-11 ẩn · ${vp.name}`, () => {
@@ -91,6 +93,63 @@ for (const vp of VPS) {
       expect(r.ls).toBe(true);
       expect(r.hasEnemy).toBe(true);
       expect(r.lost).toBe(true);
+    });
+
+    // K-251231-603 · US-096-5 AC-096-5-7: đòn hiểm trúng → sao vàng ★ (không chữ "giết"); đánh thẳng mặt quái → không sao.
+    test('đòn hiểm: sao vàng khi đang ẩn, không sao khi không có đòn hiểm', async ({ page }) => {
+      await run(page, `
+        const fx = m.feel.h.fx(); window.__nums = []; const orig = fx.number.bind(fx);
+        fx.number = (x, y, t, ...r) => { window.__nums.push(String(t)); return orig(x, y, t, ...r); };
+        const w = m.world, h = w.hero; h.backstabMul = 2.5; h.setFacing(1, 0);
+        const near = w.enemies.filter((x) => x.alive).sort((a, b) => Math.hypot(a.pos.x - h.pos.x, a.pos.y - h.pos.y) - Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y));
+        for (const o of near.slice(1)) o.pos.x = o.pos.y = -9999;
+        const e = near[0]; window.__e = e.uid; e.hp = e.maxHp = 99999; e.stunUntil = w.time + 60000; h.stealthUntil = w.time + 5000; // đang ẩn: đòn đầu = đòn hiểm (AC-096-5-2); quái AI tự quay mặt về bé nên không dựa vào hướng
+        e.pos.x = h.pos.x + 40; e.pos.y = h.pos.y; e.prev.x = e.pos.x; e.prev.y = e.pos.y;`);
+      await page.keyboard.down('j');
+      await page.waitForFunction(() => (window as unknown as { __nums: string[] }).__nums.some((t) => t === '★'), null, { timeout: 8000 });
+      const t1 = await page.evaluate(() => (window as unknown as { __nums: string[] }).__nums);
+      expect(t1.filter((t) => t === '★').length).toBeGreaterThan(0);
+      expect(t1.some((t) => /giết|máu/i.test(t))).toBe(false);
+      expect(await page.evaluate(() => ({ dy: document.documentElement.scrollHeight - document.documentElement.clientHeight, dx: document.documentElement.scrollWidth - document.documentElement.clientWidth }))).toEqual({ dy: 0, dx: 0 });
+      await page.keyboard.up('j');
+      await page.waitForTimeout(600); // chờ hết đòn đang bay
+      // Hết ẩn + không có đòn hiểm (nghề khác, backstabMul 0) → hệ số 1 → không sao.
+      await run(page, `const e = m.world.enemies.find((x) => x.uid === window.__e); m.world.hero.stealthUntil = 0; m.world.hero.backstabMul = 0; e.hp = e.maxHp; window.__nums.length = 0;`);
+      await page.keyboard.down('j');
+      await page.waitForFunction(() => (window as unknown as { __nums: string[] }).__nums.some((t) => /^\d+!?$/.test(t)), null, { timeout: 8000 });
+      await page.keyboard.up('j');
+      expect(await page.evaluate(() => (window as unknown as { __nums: string[] }).__nums.includes('★'))).toBe(false);
+    });
+
+    // K-251231-603 · US-096-6 AC-096-6-7: ô chiêu hiện ▲ (khắc) / ▽ (bị khắc) theo hệ CHIÊU với quái đang nhắm; 0 chữ, 0 số; không cuộn dọc.
+    test('ô chiêu: ▲ khi chiêu Ám đánh quái Sét, ▽ khi quái Sinh Vật, không dấu khi không hệ / cờ tắt', async ({ page }) => {
+      const adv = () => page.evaluate(() => { const el = document.querySelector('[data-testid="touch-k"]'); const a = el?.querySelector<HTMLElement>('.tb-adv'); return { hidden: a?.hidden ?? true, text: a?.textContent ?? '', up: el?.classList.contains('adv-up') ?? false, down: el?.classList.contains('adv-down') ?? false }; });
+      const keepK = `m.world.hero.skills = { K: window.__mca.app.content.classKit.skills.find((s) => s.id === 'kit_assassin_am_10') }; m.world.hero.setFacing(1, 0);`;
+      const advK = async () => (await run(page, keepK), adv());
+      await run(page, `
+        const w = m.world, h = w.hero; h.setFacing(1, 0); h.mana = h.maxMana;
+        h.skills = { K: window.__mca.app.content.classKit.skills.find((s) => s.id === 'kit_assassin_am_10') };
+        window.__skEl = h.skills.K.element;
+        const near = w.enemies.filter((x) => x.alive).sort((a, b) => Math.hypot(a.pos.x - h.pos.x, a.pos.y - h.pos.y) - Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y));
+        for (const o of near.slice(1)) o.pos.x = o.pos.y = -9999;
+        const e = near[0]; window.__e = e.uid; e.stunUntil = w.time + 60000; e.pos.x = h.pos.x + 80; e.pos.y = h.pos.y; e.prev.x = e.pos.x; e.prev.y = e.pos.y;
+        e.def = { ...e.def, element: 'set' };`);
+      expect(await run(page, 'return window.__skEl;')).toBe('am');
+      await page.waitForTimeout(300);
+      expect(await advK()).toMatchObject({ hidden: true, text: '' }); // cờ elements tắt → không dấu
+      await run(page, 'm.world.elements = true;');
+      await expect.poll(advK).toMatchObject({ hidden: false, text: '▲', up: true, down: false });
+      await page.screenshot({ path: `${SHOTS2}/hud-${vp.name}-up.png` });
+      await run(page, `const e = m.world.enemies.find((x) => x.uid === window.__e); e.def = { ...e.def, element: 'sinhvat' };`);
+      await expect.poll(advK).toMatchObject({ hidden: false, text: '▽', up: false, down: true });
+      await page.screenshot({ path: `${SHOTS2}/hud-${vp.name}-down.png` });
+      await run(page, `const e = m.world.enemies.find((x) => x.uid === window.__e); e.def = { ...e.def, element: 'kim' };`);
+      await expect.poll(advK).toMatchObject({ hidden: true, text: '', up: false, down: false });
+      await run(page, `const e = m.world.enemies.find((x) => x.uid === window.__e); e.def = { ...e.def, element: 'set' };`);
+      await expect.poll(advK).toMatchObject({ text: '▲' });
+      expect(await page.evaluate(() => ({ dy: document.documentElement.scrollHeight - document.documentElement.clientHeight, dx: document.documentElement.scrollWidth - document.documentElement.clientWidth }))).toEqual({ dy: 0, dx: 0 });
+      await page.screenshot({ path: `${SHOTS2}/hud-${vp.name.slice(0, 3)}.png` });
+      expect(errs).toEqual([]);
     });
   });
 }
