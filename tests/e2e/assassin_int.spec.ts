@@ -22,14 +22,11 @@ for (const { w, h } of SIZES) {
       await app(page, "app.updateSettings({ cheats: true }); await app.runCheat('level 50');");
       await page.waitForTimeout(6500);
       await page.waitForFunction(() => (window as any).__mca.maze().world.hero.backstabMul > 0); // eslint-disable-line @typescript-eslint/no-explicit-any
-      // Hóa Bóng: tung bằng sim (chiêu kho am_10 dạng a) → ẩn + sprite mờ 50 %.
-      await sim(page, `w.hero.mana = w.hero.maxMana; const k = Object.values(w.hero.skills).find((s) => s && s.id.startsWith('kit_assassin_am_10')); window.__stealthId = k ? k.id : null;`);
-      const id = await page.evaluate(() => (window as any).__stealthId as string | null); // eslint-disable-line @typescript-eslint/no-explicit-any
-      expect(id, 'ô kỹ năng có Hóa Bóng').toBeTruthy();
-      const key = await sim<string>(page, `return Object.keys(w.hero.skills).find((k) => w.hero.skills[k].id === '${id}');`);
-      await page.keyboard.down(key === 'K' ? 'k' : key === 'L' ? 'l' : ' ');
+      // Hóa Bóng (dạng a) vào ô K (chọn ô trong Balo đã có assassin_kit_vault.spec), bấm phím K → ẩn + sprite mờ 50 %.
+      await sim(page, `w.hero.mana = w.hero.maxMana; w.hero.skills = { K: window.__mca.app.content.classKit.skills.find((s) => s.id === 'kit_assassin_am_10') }; w.hero.cooldownUntil.K = 0;`);
+      await page.keyboard.down('k');
       await page.waitForTimeout(300);
-      await page.keyboard.up(key === 'K' ? 'k' : key === 'L' ? 'l' : ' ');
+      await page.keyboard.up('k');
       await page.waitForFunction(() => { const x = (window as any).__mca.maze().world; return x.hero.stealthUntil > x.time; }, null, { timeout: 5000 }); // eslint-disable-line @typescript-eslint/no-explicit-any
       await page.waitForTimeout(400);
       const alpha = await sim<number>(page, 'return m.heroView.sprite.alpha;');
@@ -41,7 +38,7 @@ for (const { w, h } of SIZES) {
         const front = mk(90, { x: -1, y: 0 });
         const f0 = front.hp; w.hitEnemy(front, 100, h.pos, 0, 0, { seat: 0, noCrit: true }); const a = f0 - front.hp;
         const back = mk(90, { x: 1, y: 0 });
-        const b0 = back.hp; h.pos = { x: back.pos.x + 60, y: back.pos.y }; w.hitEnemy(back, 100, h.pos, 0, 0, { seat: 0, noCrit: true }); const c = b0 - back.hp;
+        const b0 = back.hp; h.pos = { x: back.pos.x - 60, y: back.pos.y }; w.hitEnemy(back, 100, h.pos, 0, 0, { seat: 0, noCrit: true }); const c = b0 - back.hp;
         return { front: a, back: c };`);
       expect(r.back / r.front).toBeGreaterThan(2.2);
       const sc = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
