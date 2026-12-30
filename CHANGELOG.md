@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Thiết kế 0.9.4: màn chào có logo + anh hùng lớn và một nút ▶ Chơi (3 khổ), HUD trên máy tính gọn lại để thấy mê cung rộng hơn (~87 → ~167 ô ở Full HD); điện thoại không đổi, game chưa đổi (Heather, K-251230-520)
 - Tài liệu: xếp các ý vui sau 1.0 vào từng bản 1.0.1 → 1.3, thêm ý «Giữ Cổng» (giữ cổng trước từng đợt quái) và màn tạo phòng luôn có danh sách chế độ kèm hình + giải thích; game không đổi (Mia, K-251230-523)
 - Tài liệu: xếp 11 ý vui sau 1.0 vào bản 1.0.1 / 1.1 / để sau, kèm điều kiện an toàn cho bé; game không đổi (Mia, K-251230-517)
 - Tài liệu 0.9.4: tìm ra vì sao Pháp sư bị hạ nhiều (quái đánh Pháp sư mạnh hơn theo % máu so với Hộ vệ), vì sao Lâu Đài Nhật Nguyệt khó (gấp đôi số quái, mỗi quái hạ được bé mất 44 % máu; không do tinh anh, boss hay cấp) và vì sao Thành chậm (bé đứng đánh quái sau tường); 9 cách sửa đã đo thử để chọn, game chưa đổi (Ben, K-251230-505)
