@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chốt ô thưởng 🎁 trên thẻ nhiệm vụ đội «Hai Đèn»: chỉ hiện icon 🎁, không in số EXP / vàng (thưởng thật tính theo cấp của bé nên số cố định sẽ sai); thẻ đã làm xong thì giữ nguyên, chỉ sửa chữ tài liệu yêu cầu.
 - Sửa chữ tài liệu yêu cầu Đợt 2 của 0.9.3 (D2 v1.03): bỏ số "42 ca" sai (đo thật 8/8), nói rõ cách đếm "≤ 12 từ" ở hộp cảnh báo thử luyện, nhiệm vụ đội chỉ thưởng EXP / vàng / danh hiệu lần đầu xong (làm lại vẫn chơi được, không cộng), icon 4 vai chốt ✋ 💡 🚩 👀; không đổi phạm vi.
 - Tìm ra vì sao bé cấp 1 chết liên tục ở bãi quái đầu màn Rừng (bug K469-01): lỗi có từ bản 0.7.9 khi quái thường được làm trâu và đau hơn (máu ×5, đòn ×2,6) cho mọi cấp, kể cả màn mở đầu; bản 0.9.2 đang chạy cũng bị. Có 3 cách sửa nhỏ để Mia chọn, không đổi kịch bản vàng (Ben K-251230-485).
 - Trả lời 3 câu của dev về nhiệm vụ đội «Hai Đèn»: thưởng chỉ lần đầu xong (làm lại vẫn chơi được, không cộng EXP / vàng), EXP / vàng tính theo cấp của bé bằng công thức hợp đồng có sẵn, thẻ nhiệm vụ hiện cho bé chơi một mình; hiện danh hiệu «Giữ Đèn» ở sưu tập dời sang 0.9.4 (Mia, K-251230-488)
