@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu 0.9.4: bảng hiệu ứng chiêu mạnh dần theo mốc 10–50 cho 7 hệ (cỡ, hạt, độ sáng, màu, thời gian), cách phân biệt 2 Lối cùng hệ, ảnh mock trước/sau; game chưa đổi (Dom, K-251230-458)
 - Tài liệu 0.9.4: chốt phạm vi sprint và ngưỡng đo cân bằng Lâu Đài Nhật Nguyệt / Pháp sư (số lần ngã, thời gian xong màn, thế nào là kẹt); game không đổi (Mia, K-251230-512)
 - Tài liệu 0.9.3 đợt 2: viết rõ «thua rồi về Làng, tiến độ về 0» chỉ khi chơi một mình; chơi tổ đội thì không vào Thử Luyện, thua ở tổ về điểm an toàn, game không đổi (Celine, K-251230-502)
 - Chốt rõ: nhóm chơi cùng không vào Thử Luyện (Thử Luyện chỉ cho một bé); thua khi đang chơi nhóm thì về điểm an toàn như hiện tại, chỉ khi chơi một mình mới về Làng; chỉ sửa chữ tài liệu yêu cầu, không đổi game (Mia, K-251230-501).
