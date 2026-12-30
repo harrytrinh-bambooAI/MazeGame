@@ -120,6 +120,8 @@ export const TalentNodeSchema = z.object({
   effect: TalentEffectSchema.optional(),
   /** Hành vi chiêu có sẵn trong skills.json (nút lớn của hướng phụ); khớp với skills.json ở bước nạp nội dung. */
   skillId: z.string().min(1).optional(),
+  /** Chiêu phụ [tạm] của nút lớn phụ (E2-2a): SkillDef như `tiers[4].skill` của Lối; `behavior` = `skillId`, id dạng `tal_<nút>`. */
+  skill: TalentSkillSchema.optional(),
   icon: z.string().min(1).optional(),
 });
 export type TalentNode = z.infer<typeof TalentNodeSchema>;
@@ -151,6 +153,9 @@ export const TalentsSchema = z
           const bad = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message: `nút ${n.id}: ${message}` });
           if (n.kind === 'minor' && n.cost !== 1) bad(at('cost'), 'nút nhỏ phải có cost = 1');
           if (n.kind === 'minor' && n.skillId) bad(at('skillId'), 'nút nhỏ không được đổi cơ chế (skillId)');
+          if (n.skill && n.kind === 'minor') bad(at('skill'), 'nút nhỏ không được mang chiêu (skill)');
+          if (n.skill && n.skill.behavior !== n.skillId) bad(at('skill', 'behavior'), `skill.behavior (${n.skill.behavior}) phải bằng skillId (${n.skillId ?? 'vắng'})`);
+          if (n.skill && n.skill.id !== `tal_${n.id.replace('.', '_')}`) bad(at('skill', 'id'), `skill.id phải là tal_${n.id.replace('.', '_')}`);
           for (const r of n.requires) if (!byId.has(r)) bad(at('requires'), `requires trỏ nút không tồn tại: ${r}`);
           for (const x of n.excludes ?? []) {
             const o = byId.get(x);

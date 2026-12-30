@@ -251,7 +251,25 @@
               "excludes": [
                 "nui_tran.a"
               ],
-              "skillId": "dash"
+              "skillId": "dash",
+              "skill": {
+                "id": "tal_cuu_ho_a",
+                "classId": "guardian",
+                "name": "Lao Cứu",
+                "key": "L",
+                "unlock": "talent_aux",
+                "manaCost": 18,
+                "cooldownMs": 6000,
+                "castMs": 120,
+                "behavior": "dash",
+                "params": {
+                  "tiles": 3.2,
+                  "pushRadius": 70,
+                  "pushForce": 380
+                },
+                "desc": "Lao ngắn theo hướng nhìn, đẩy quái sang hai bên; dừng trước tường.",
+                "descShort": "Lao nhanh tới trước, hất quái sang hai bên."
+              }
             },
             {
               "id": "cuu_ho.b1",
@@ -310,7 +328,27 @@
               "excludes": [
                 "cuu_ho.a"
               ],
-              "skillId": "slow_zone"
+              "skillId": "slow_zone",
+              "skill": {
+                "id": "tal_nui_tran_a",
+                "classId": "guardian",
+                "name": "Núi Trấn",
+                "key": "L",
+                "unlock": "talent_aux",
+                "manaCost": 22,
+                "cooldownMs": 8000,
+                "castMs": 300,
+                "behavior": "slow_zone",
+                "params": {
+                  "aheadTiles": 2,
+                  "radius": 104,
+                  "durationMs": 5000,
+                  "slowMul": 0.45,
+                  "fx": "ice"
+                },
+                "desc": "Đặt vòng băng trước mặt, quái bước vào bị làm chậm.",
+                "descShort": "Đặt vòng băng, quái bước vào bị chậm."
+              }
             },
             {
               "id": "nui_tran.b1",
@@ -602,7 +640,25 @@
               "excludes": [
                 "mua_phep.a"
               ],
-              "skillId": "ice_wall"
+              "skillId": "ice_wall",
+              "skill": {
+                "id": "tal_tuong_bang_a",
+                "classId": "mage",
+                "name": "Tường Băng",
+                "key": "L",
+                "unlock": "talent_aux",
+                "manaCost": 22,
+                "cooldownMs": 8500,
+                "castMs": 300,
+                "behavior": "ice_wall",
+                "params": {
+                  "aheadTiles": 2,
+                  "widthTiles": 3,
+                  "durationMs": 4000
+                },
+                "desc": "Dựng tường băng 3 ô trước mặt 4 giây: quái và đạn không qua được, riêng mình vẫn đi qua.",
+                "descShort": "Dựng tường băng, quái và đạn không qua."
+              }
             },
             {
               "id": "tuong_bang.b1",
@@ -661,7 +717,28 @@
               "excludes": [
                 "tuong_bang.a"
               ],
-              "skillId": "rain"
+              "skillId": "rain",
+              "skill": {
+                "id": "tal_mua_phep_a",
+                "classId": "mage",
+                "name": "Mưa Phép",
+                "key": "SPACE",
+                "unlock": "talent_aux",
+                "manaCost": 36,
+                "cooldownMs": 16000,
+                "castMs": 500,
+                "behavior": "rain",
+                "params": {
+                  "waves": 3,
+                  "intervalMs": 380,
+                  "radius": 118,
+                  "damageMul": 2.4,
+                  "aheadTiles": 3.5,
+                  "fx": "light"
+                },
+                "desc": "Ba đợt cột sáng giáng xuống vùng lớn trước mặt.",
+                "descShort": "Ba đợt cột sáng giáng xuống vùng lớn."
+              }
             },
             {
               "id": "mua_phep.b1",
@@ -952,7 +1029,27 @@
               "excludes": [
                 "phat_xuyen.a"
               ],
-              "skillId": "root_zone"
+              "skillId": "root_zone",
+              "skill": {
+                "id": "tal_bay_day_a",
+                "classId": "ranger",
+                "name": "Bẫy Dây",
+                "key": "L",
+                "unlock": "talent_aux",
+                "manaCost": 18,
+                "cooldownMs": 7000,
+                "castMs": 300,
+                "behavior": "root_zone",
+                "params": {
+                  "aheadTiles": 2,
+                  "radius": 44,
+                  "durationMs": 6000,
+                  "rootMs": 2000,
+                  "fx": "vine"
+                },
+                "desc": "Đặt bẫy dây nhỏ; quái đầu tiên giẫm vào bị trói đứng yên 2 giây.",
+                "descShort": "Bẫy dây trói quái đầu tiên hai giây."
+              }
             },
             {
               "id": "bay_day.b1",
@@ -1011,7 +1108,28 @@
               "excludes": [
                 "bay_day.a"
               ],
-              "skillId": "power_shot"
+              "skillId": "power_shot",
+              "skill": {
+                "id": "tal_phat_xuyen_a",
+                "classId": "ranger",
+                "name": "Phát Xuyên",
+                "key": "K",
+                "unlock": "talent_aux",
+                "manaCost": 16,
+                "cooldownMs": 4500,
+                "castMs": 333,
+                "behavior": "power_shot",
+                "params": {
+                  "damageMul": 2.6,
+                  "projectileSpeed": 720,
+                  "rangeTiles": 9,
+                  "radius": 10,
+                  "fx": "arrow_pierce",
+                  "pierce": 99
+                },
+                "desc": "Mũi tên xuyên mọi quái trên đường thẳng, dừng ở tường.",
+                "descShort": "Mũi tên xuyên mọi quái trên đường thẳng."
+              }
             },
             {
               "id": "phat_xuyen.b1",

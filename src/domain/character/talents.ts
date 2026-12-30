@@ -35,7 +35,7 @@ export function talentOwned(content: Content, classId: ClassId, flags: Flags): S
   return out;
 }
 
-/** open = mua được; level = 🔒 chưa đủ cấp; quest = 📜 chưa xong nhiệm vụ; prev = thiếu tầng trước cùng Lối; points = hết điểm; lock = 🚫 đã chọn nút loại trừ (`excludes`), hoặc nhánh phụ chưa có hiệu lực (tạm tới E2-2b). */
+/** open = mua được; level = 🔒 chưa đủ cấp; quest = 📜 chưa xong nhiệm vụ; prev = thiếu tầng trước cùng Lối; points = hết điểm; lock = 🚫 đã chọn nút loại trừ (`excludes`). */
 export type TalentState = 'owned' | 'open' | 'level' | 'quest' | 'prev' | 'points' | 'lock';
 
 const nodeState = (content: Content, classId: ClassId, n: TalentNode, laneId: string | undefined, owned: ReadonlySet<string>, level: number, flags: Flags, left: number): TalentState => {
@@ -43,8 +43,8 @@ const nodeState = (content: Content, classId: ClassId, n: TalentNode, laneId: st
   // T0 = "Lối đang chọn" (đổi bằng lệnh talent.pick ở Làng), không mua được bằng talent.buy (US-092-5).
   if (n.tier === 0) return 'prev';
   if (n.tier > talentMaxTier(content)) return 'level';
-  // Nút nhánh phụ (không Lối) chưa có hiệu lực (E2-2b) nên chưa mua được; nút nhỏ của Lối đã có hiệu lực (E2-2a). Nút đã loại trừ bởi nút kia đã có cũng khoá (Tẩy điểm xoá cờ nên gỡ khoá).
-  if (!laneId || (n.excludes ?? []).some((x) => owned.has(x))) return 'lock';
+  // Nút đã loại trừ bởi nút kia đã có thì khoá (Tẩy điểm xoá cờ nên gỡ khoá). Nhánh phụ (không Lối) đã có hiệu lực từ E2-2a (chiêu phụ trong talentSkillsOf), không còn khoá tạm.
+  if ((n.excludes ?? []).some((x) => owned.has(x))) return 'lock';
   // Yêu cầu T0 bỏ qua (miễn phí, ngầm có ở mọi Lối): mua T1 Lối kia không bắt buộc đổi sang Lối đó trước (AC-092-4-5). Tầng khác vẫn cần tầng trước cùng Lối.
   const t0 = new Set(talentTreeOf(content, classId)?.branches.find((b) => b.laneId === laneId)?.nodes.filter((x) => x.tier === 0).map((x) => x.id));
   if (!n.requires.every((r) => owned.has(r) || t0.has(r))) return 'prev';

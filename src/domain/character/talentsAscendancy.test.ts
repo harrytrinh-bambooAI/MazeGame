@@ -43,7 +43,7 @@ describe('E2-1 · S1 · lock theo excludes', () => {
   it('có đủ cặp loại trừ của 3 nghề (6 cặp Lối + 3 cặp nhánh phụ)', () => expect(pairs.length).toBe(9));
   it.each(pairs)('$c: $a ⟂ $b — chưa có nút kia thì mua được, có rồi thì lock (hai chiều)', ({ c, a, b }) => {
     const base = { ...allDone(c), ...own(c, ...(a.includes('.m2') ? [a.replace('.m2a', '.t1'), a.replace('.m2a', '.t2')] : [])) };
-    // Cặp nhánh phụ không gắn Lối (a không có `.m2`) luôn lock tới E2-2; cặp Lối thì mua được khi chưa có nút kia.
+    // Cặp nhánh phụ (a không có `.m2`) thử riêng ở talentsAux.test; cặp Lối thì mua được khi chưa có nút kia.
     if (a.includes('.m2')) expect(talentBuyCheck(asMajor, c, a, 40, base)).toEqual({ ok: true, node: expect.objectContaining({ id: a }) });
     expect(talentBuyCheck(asMajor, c, b, 40, { ...base, ...own(c, a) })).toEqual({ ok: false, reason: 'lock' });
     expect(talentBuyCheck(asMajor, c, a, 40, { ...base, ...own(c, b) })).toEqual({ ok: false, reason: 'lock' });
@@ -61,7 +61,7 @@ describe('E2-1 · S1 · lock theo excludes', () => {
   });
 });
 
-describe('E2-1 · S1 · nhánh phụ chưa có hiệu lực (nút nhỏ của Lối đã mua được từ E2-2a)', () => {
+describe('E2-1 · S1 · nhánh phụ (có hiệu lực từ E2-2a; nút nhỏ của Lối từ E2-2a trước đó)', () => {
   const nodes = CLASSES.flatMap((c) => raw.trees.find((t) => t.classId === c)!.branches.flatMap((b, i) => b.nodes.filter(() => !(live.talents.trees.find((t) => t.classId === c)!.branches[i]!.laneId)).map((n) => ({ c, id: n.id }))));
   it('có nút nhánh phụ để kiểm', () => expect(nodes.length).toBe(18));
   it.each(pairs.filter((p) => p.a.includes('.m2')))('E2-2a · $c · $a mua được khi đủ cấp, Thử Luyện, T1–T2 (nút nhỏ của Lối)', ({ c, a }) => {
@@ -69,9 +69,11 @@ describe('E2-1 · S1 · nhánh phụ chưa có hiệu lực (nút nhỏ của L�
     expect(talentBuyCheck(live, c, a, 40, base)).toEqual({ ok: true, node: expect.objectContaining({ id: a, kind: 'minor' }) });
     expect(talentBuyCheck(live, c, a, 40, { ...base, ...own(c, a.replace('.m2a', '.m2b')) })).toEqual({ ok: false, reason: 'lock' });
   });
-  it.each(nodes)('$c · $id không mua được dù đủ cấp, nhiệm vụ, tầng trước (lock, không ghi cờ)', ({ c, id }) => {
-    const prereq = own(c, ...(id.match(/\.b[12]$/) ? [id.replace(/\.b[12]$/, '.a')] : []));
-    expect(talentBuyCheck(live, c, id, 40, { ...allDone(c), ...prereq })).toEqual({ ok: false, reason: 'lock' });
+  it.each(nodes)('E2-2a · $c · $id (nhánh phụ) mua được khi đủ điều kiện: nút lớn ngay, nút nhỏ cần nút lớn trước', ({ c, id }) => {
+    const isMinor = /\.b[12]$/.test(id);
+    if (isMinor) expect(talentBuyCheck(live, c, id, 40, allDone(c))).toEqual({ ok: false, reason: 'prev' });
+    const prereq = own(c, ...(isMinor ? [id.replace(/\.b[12]$/, '.a')] : []));
+    expect(talentBuyCheck(live, c, id, 40, { ...allDone(c), ...prereq }).ok).toBe(true);
   });
   it('lệnh talent.buy trả LOCKED "Đã chọn nút kia." và không ghi cờ', () => {
     const view = { character: { classId: 'guardian', level: 40, flags: { ...allDone('guardian'), ...own('guardian', 'khien_day_len.t1', 'khien_day_len.t2', 'khien_day_len.m2b') } } } as never;

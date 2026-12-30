@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Sửa 4 bài kiểm Playwright đỏ do tải máy hoặc kỳ vọng cũ, không đổi game: khoảng cách ✕ tính theo px CSS (PC Full HD phóng 2,2×), chuỗi Lời Nhắn tách mỗi chuỗi một ca và chờ thắng ván 30 s, thông báo nổi phát lại ngay trước khi đo, đồng hồ cỗ máy chờ World có mặt (June K-251230-420).
+- Trấn Phái: 6 chiêu phụ tạm (Lao Cứu, Núi Trấn, Tường Băng, Mưa Phép, Bẫy Dây, Phát Xuyên) vào kho chiêu khi mua nút lớn phụ, nhánh phụ hết khoá tạm (chỉ còn khoá nhau); cờ tắt giữ nguyên từng bit (Justin K-251230-441, E2-2a).
 - Đăng ký: đủ 3 hồ sơ Sữa/Bơ/Kem thì ô tên giữ tên nghề và hiện lý do "đã có người chơi tên…" thay vì để trống; màn chọn người chơi trên điện thoại có tai thỏ không còn cuộn cả trang, danh sách tự cuộn trong khung (Mason, K-251230-434)
 - Bảng nhiệm vụ: nút cửa đọc đủ "tên vùng · Màn n · cấp", tên vùng xuống dòng thay vì bị cắt "…" ở 667, và bản đồ vừa khít cột giữa, không bị cắt viền phải (BUG-093-L1-02, K-251230-435)
 - Trấn Phái: điểm kiếm được = 2 điểm mỗi mốc Thử Luyện đã xong, tính từ cờ nhiệm vụ (không lưu thêm, save cũ giữ điểm đã tiêu); đang TẮT bằng cờ earnLive nên vẫn 8 điểm như nay (Justin K-251230-425, E2-1).

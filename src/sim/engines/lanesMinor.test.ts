@@ -81,6 +81,29 @@ describe('G4 · ván n=1 Rừng có engines từ save T1–T3, băm = giá trị
   });
 });
 
+describe('E2-2a · ván n=1 Rừng cờ Trấn Phái tắt: có cờ chiêu phụ cũng trùng bit (băm ghi ở 676b1a7a, cha của E2-2a)', () => {
+  const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
+  const EXPECT: Record<string, string> = { guardian: '2952a89a3ecab716:0', mage: '05209f5ebeb933b7:0', ranger: '6ed7ba705ae18fd5:0' };
+  const AUX_NODES: Record<string, string[]> = { guardian: ['cuu_ho.a', 'cuu_ho.b1'], mage: ['tuong_bang.a', 'tuong_bang.b2'], ranger: ['bay_day.a', 'bay_day.b1'] };
+  it.each(CLASSES)('%s', (cls) => {
+    const flags = Object.fromEntries(AUX_NODES[cls]!.map((id) => [talentFlag(cls, id), true as const]));
+    expect(engineOptionsFor(off, [{ classId: cls, flags }])).toBeNull();
+    const level = resolveLevel(off, 'gen:forest:g1', 10, undefined, 1).level;
+    const w = new World(level, off, { seed: 'a1', heroStats: referenceHeroStats(off, cls, 10), heroGear: referenceHeroGear(off, cls, 10), petId: null, engines: undefined });
+    w.heroes[0]!.skills = skillsFor(off, cls, 10);
+    const bot = new Bot(w);
+    let ev = 2166136261;
+    let hits = 0;
+    for (let i = 0; i < 1800; i++) {
+      w.step(bot.input());
+      const e = w.drainEvents();
+      hits += e.filter((x) => x.type === 'enemyHit' && (x as { eng?: boolean }).eng).length;
+      ev = Math.imul(ev ^ eventsKey(e).length, 16777619) >>> 0;
+    }
+    expect(createHash('sha256').update(`${stateKey(w)}|${ev}`).digest('hex').slice(0, 16) + ':' + hits).toBe(EXPECT[cls]);
+  });
+});
+
 describe('G5 · có nút nhỏ → đúng một khoá đổi, đúng δ, trong trần', () => {
   it('mọi nút nhỏ của Lối x tầng 2–3 x ⭐ 0–3', () => {
     let changed = 0;
@@ -114,7 +137,17 @@ describe('G5 · có nút nhỏ → đúng một khoá đổi, đúng δ, trong t
     expect(f(3).threshold).toBe(1);
   });
 
-  it('khoá vắng thì bỏ qua (S3): Nối Nhanh threshold −1 ở T3 Lối chuỗi không đổi gì, không NaN', () => {
+  it('Hạ Nối (PD-575, m2a Phép Kích Phép): onKill 0 → 1 ở T2–T4, mọi khoá khác y nguyên', () => {
+    for (let t = 2; t <= 4; t++) {
+      const base = engineLoadoutOf(live, 'mage', flagsFor('mage', 'phep_kich_phep', t, 0))!;
+      const got = engineLoadoutOf(live, 'mage', flagsFor('mage', 'phep_kich_phep', t, 0, ['phep_kich_phep.m2a']))!;
+      expect(base.params.onKill, `T${t}`).toBe(0);
+      expect(got.params, `T${t}`).toStrictEqual({ ...base.params, onKill: 1 });
+      expect(got.m).toBe('phep_kich_phep.m2a');
+    }
+  });
+
+  it('khoá vắng thì bỏ qua (S3): threshold −1 ở T3 Lối chuỗi không đổi gì, không NaN', () => {
     const e = { param: 'threshold', delta: -1, cap: 1 };
     expect(applyMinor({ onCast: 1, burstMul: 0.3 }, e)).toStrictEqual({ onCast: 1, burstMul: 0.3 });
     expect(applyMinor({ threshold: 1, burstMul: 1 }, e)).toStrictEqual({ threshold: 1, burstMul: 1 });
