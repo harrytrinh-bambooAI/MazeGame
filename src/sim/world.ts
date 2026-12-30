@@ -355,7 +355,10 @@ export class World {
     this.buffRng = opts.buffDrops && level.regionId !== VILLAGE_ID ? new Rng(`${opts.seed}:buff`) : null;
     if (this.buffRng) this.buffNext = this.buffRng.int(0, BUFF_IDS.length - 1);
     this.engines = opts.engines ? new Engines(opts.engines) : null;
-    const creepCfg = opts.creepLive && level.level >= content.combat.creepLiveScale.fromLevel ? content.combat.creepLiveScale : null;
+    const cls = content.combat.creepLiveScale;
+    // K-251230-514 (2A): bậc theo cấp màn (hp / atk / minHitPct riêng từ cấp `from`); không có bậc nào khớp thì giữ số gốc.
+    const tier = cls.tiers?.filter((t) => level.level >= t.from).sort((x, y) => y.from - x.from)[0];
+    const creepCfg = opts.creepLive && level.level >= cls.fromLevel ? (tier ? { ...cls, hp: tier.hp, atk: tier.atk, minHitPct: tier.minHitPct, minHits: tier.minHits ?? cls.minHits } : cls) : null;
     const heroSpawn = level.spawns.find((s) => s.kind === 'hero')!;
     const seats: readonly PartySeat[] = opts.party?.length
       ? opts.party.slice(0, this.maxSeats)
@@ -447,7 +450,7 @@ export class World {
           if (this.creep) {
             const cr = this.creep;
             const strongest = Math.max(0, ...[...content.enemies.values()].filter((e) => e.regionId === level.regionId && !e.support).map((e) => {
-              let a = Math.max(Math.round(enemyStats(e, level.level).atk * cr.atk), cr.heroHp && cr.minHitPct > 0 ? Math.ceil((cr.minHitPct * cr.heroHp * (50 + (cr.heroDef ?? 0))) / 50) : 0);
+              let a = cr.heroHp && cr.minHitPct > 0 ? Math.ceil((cr.minHitPct * cr.heroHp * (50 + (cr.heroDef ?? 0))) / 50) : Math.round(enemyStats(e, level.level).atk * cr.atk);
               if (cr.heavyIds?.includes(e.id) && cr.heavyMul) a = Math.round(a * cr.heavyMul);
               return Math.round(a * this.scale.enemyDamageMul);
             }));

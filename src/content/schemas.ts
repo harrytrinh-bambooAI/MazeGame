@@ -392,6 +392,8 @@ export const CombatSchema = z.object({
       minHitPct: z.number().min(0).max(1).default(0),
       /** K-251230-490: màn có cấp quái < fromLevel thì không áp creepLive (bé mới ở màn đầu không bị hạ liên tục). 0 = áp mọi cấp như cũ. */
       fromLevel: z.number().int().min(0).default(0),
+      /** K-251230-514 (2A): bậc theo cấp màn; màn cấp ≥ from lấy hp/atk/minHitPct của bậc cao nhất khớp. */
+      tiers: z.array(z.object({ from: z.number().int().min(1), hp: z.number().positive(), atk: z.number().positive(), minHitPct: z.number().min(0).max(1), minHits: z.number().min(0).optional() })).optional(),
     })
     .prefault({}),
   /**

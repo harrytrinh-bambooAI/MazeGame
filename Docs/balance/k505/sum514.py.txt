@@ -1,0 +1,14 @@
+import json,sys,glob,statistics as st
+D='/Users/harry/.claude/jobs/51cfd598/tmp/k514/'
+regs=['forest','crystal_mine','mist_swamp','gear_citadel','sun_moon_castle']
+for tag in sys.argv[1:]:
+  print('==',tag)
+  for r in regs:
+    try: rs=json.load(open(D+f'{tag}_{r}.json'))
+    except: print(r,'missing'); continue
+    row={}
+    for x in rs:
+      c=x['c']; row.setdefault(c['cls'],[]).append((len(x['downs']),x['why'],x['t']))
+    ts=[x['t'] for x in rs if x['why'] in('cleared','exit')]
+    stuck=sum(1 for x in rs if x['why']=='maxDowns'); slow=sum(1 for x in rs if x['why']=='timeout')
+    print(f"{r:16s} n={len(rs)} "+' '.join(f"{k[:3]}={[a for a,_,_ in v]}" for k,v in row.items())+f" stuck={stuck} timeout={slow} medT={st.median(ts) if ts else None}")
