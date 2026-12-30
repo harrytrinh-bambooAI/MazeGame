@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Hình nghề Sát Thủ (nam, nữ) với bộ Bóng Đêm Sao: mũ trùm tai nhọn, áo choàng khói điểm sao, Song Đoản Đao, Phi Tiêu Bóng, Móng Vuốt Bóng; đủ dáng đứng, chạy, đánh, trúng đòn (tan khói bóng), ngã, lên cấp; chưa bật trong game (Dom, K-251231-551)
 
 ## [0.9.5] · 2026-12-31
 - Chơi nhóm: đang trong ván thì Balo, đổi chiêu, vũ khí và Trấn Phái bị khoá 🔒 (cả chủ phòng), đồ không còn tự mặc giữa ván; một mình vẫn đổi được (Charlie, K-251230-545)
