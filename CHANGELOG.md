@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu: xếp 11 ý vui sau 1.0 vào bản 1.0.1 / 1.1 / để sau, kèm điều kiện an toàn cho bé; game không đổi (Mia, K-251230-517)
 - Tài liệu 0.9.4: tìm ra vì sao Pháp sư bị hạ nhiều (quái đánh Pháp sư mạnh hơn theo % máu so với Hộ vệ), vì sao Lâu Đài Nhật Nguyệt khó (gấp đôi số quái, mỗi quái hạ được bé mất 44 % máu; không do tinh anh, boss hay cấp) và vì sao Thành chậm (bé đứng đánh quái sau tường); 9 cách sửa đã đo thử để chọn, game chưa đổi (Ben, K-251230-505)
 - Tài liệu 0.9.4: bảng hiệu ứng chiêu mạnh dần theo mốc 10–50 cho 7 hệ (cỡ, hạt, độ sáng, màu, thời gian), cách phân biệt 2 Lối cùng hệ, ảnh mock trước/sau; game chưa đổi (Dom, K-251230-458)
 - Tài liệu 0.9.4: chốt phạm vi sprint và ngưỡng đo cân bằng Lâu Đài Nhật Nguyệt / Pháp sư (số lần ngã, thời gian xong màn, thế nào là kẹt); game không đổi (Mia, K-251230-512)
