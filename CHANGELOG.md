@@ -5,6 +5,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 
 - Tài liệu: lập bảng số 10 chiêu × 3 vũ khí cho nghề Sát Thủ (mana, hồi chiêu, tầm, sát thương, mốc 10–50, đều trong biên của 3 nghề cũ, số [tạm] chờ đo cân bằng); game không đổi (Kane, K-251231-550)
+- Tài liệu: viết User Story và tiêu chí nghiệm thu cho nghề Sát Thủ ở bản 0.9.6 (13 mục: chọn nghề, tàng hình, quái bỏ mục tiêu, lướt, đòn hiểm, hệ Ám, 3 vũ khí, 10 chiêu, bộ đồ, cây Trấn Phái, chơi nhóm, giao diện); game chưa đổi
 - Tài liệu: dời lộ trình nghề mới (0.9.6 Sát Thủ, 0.9.7 Dược Sĩ, 0.9.8 Gọi Thú, 1.0.0 ván đội) và lập kế hoạch sprint 0.9.6 cho Sát Thủ; giữ Pháp sư nguyên, chơi nhóm khoá Balo giữa ván; game chưa đổi (Mia, K-251231-547)
 - Tài liệu: rà 3 chỗ đổi đồ / lên cấp không áp lại chỉ số: chế độ 3D chỉ là bản thử, lên cấp vẫn đúng; chơi chung thì bé ở máy khách đổi đồ giữa ván chưa có tác dụng tới hết ván (mức vừa, chờ chọn cách sửa); game không đổi (Ben, K-251230-544)
 - Tài liệu: soát lại phần sửa cây Trấn Phái vòng tròn (nút lớn của Lối, 23 nút Vũ khí / Hỗ trợ, save cũ giữ ô chiêu): đủ điều kiện phát hành 0.9.5; còn một lỗi nhỏ khi đổi vũ khí giữa màn (chí mạng / đòn thường của nút Vũ khí chỉ đúng lại khi lên cấp); game không đổi (Ben, K-251230-535)
