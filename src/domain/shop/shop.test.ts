@@ -59,7 +59,7 @@ describe('cửa hàng — sinh hàng', () => {
     expect(r.stat).toBeLessThan(CHI2_CRIT_001[r.df]!);
     // Có ít nhất một bạch kim trong một lần mở ≈ 1 − 0,998^8 ≈ 1,59% (Input 15.3) — kiểm bằng tần suất ô.
     expect(counts[4]! / 1_000_000).toBeCloseTo(0.002, 3);
-  }, 60_000);
+  }, 180_000); // 1 triệu ô tốn 30–80 s khi máy tải ~40 → trần 180 s; số mẫu giữ nguyên (độ tin cậy χ² không đổi)
 
   it('giá = nền(ô, cấp) × hệ số hiếm × 1,15 nếu bộ; có cả món bộ trong quầy', () => {
     let sets = 0;
