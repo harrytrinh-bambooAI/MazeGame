@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu: chốt đặt trần quái khi chơi một mình ở Đầm (45) và Thành (55) để bé không bị kẹt ở màn quá đông; Rừng, Làng và các vùng khác không đổi; game chưa đổi (Mia, K-251230-531)
 - Tài liệu: đo số quái mê cung theo 200 seed mỗi vùng, đề xuất đặt trần quái khi chơi một mình ở Đầm (45) và Thành (55) để bé không bị kẹt ở bản đồ quá đông; game chưa đổi (Ben, K-251230-531)
 - Tài liệu: ước công cho 10 ý vui sau 1.0 (màn tạo phòng có danh sách chế độ, Giữ Cổng và 8 ý khác), máy bản cũ vẫn chơi chung được, không đổi cách chơi một mình; game không đổi (Ben, K-251230-524)
 - Thiết kế 0.9.4: màn chào có logo + anh hùng lớn và một nút ▶ Chơi (3 khổ), HUD trên máy tính gọn lại để thấy mê cung rộng hơn (~87 → ~167 ô ở Full HD); điện thoại không đổi, game chưa đổi (Heather, K-251230-520)
