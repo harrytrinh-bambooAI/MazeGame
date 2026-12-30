@@ -1,4 +1,4 @@
-Phiên bản: v1.07 · 2026-12-31
+Phiên bản: v1.08 · 2026-12-31
 
 # 0.9.6 · Nghề Sát Thủ (hệ Ám) · User Story + AC Dev-Ready
 
@@ -237,11 +237,11 @@ Khung classKit: 2 dòng (Ám, Gió) × 5 mốc 10 / 20 / 30 / 40 / 50 = **10 chi
 | 10 | Ám | Hóa Bóng 🌙👤 | tàng hình 3 s, quái bỏ mục tiêu | 14 · 8 s | để lại 1 bóng / bóng ném phi tiêu / bóng cào vùng |
 | 10 | Gió | Lướt Gió 💨🗡 | lướt 3 ô, chém đường đi | 14 · 4 s | 2 nhát / ném 2 phi tiêu khi lướt / vệt vùng |
 | 20 | Ám | Nhát Sau Lưng 🌙🗡 | lướt ra sau quái, ×2,5 | 18 · 6 s | nối thêm 1 nhát / ném sau lưng / xé vùng nhỏ |
-| 20 | Gió | Lướt Chẻ Đôi 💨🗡 | lướt 2 lần liền | 18 · 6 s | như Lướt Gió |
+| 20 | Gió | Lướt Chẻ Đôi 💨🗡 | lướt 2 lần liền | 18 · 6 s | như Lướt Gió (b: ném 1 lượt cho cả chuỗi) |
 | 30 | Ám | Bóng Đánh Theo 🌙👥 | bóng chạy theo đánh 6 s | 24 · 10 s | bóng 3 nhát / bóng ném / bóng cào |
 | 30 | Gió | Lốc Dao 💨🌀 | xoay vòng quanh mình, hút | 24 · 9 s | nhanh / tia ra xa / vùng lớn |
 | 40 | Ám | Màn Đêm 🌙⭕ | vùng bóng 5 s, bạn khó bị thấy | 34 · 14 s | vùng nhỏ / xa / rộng |
-| 40 | Gió | Lướt Liên Hoàn 💨🔗 | lướt qua tối đa 3 quái liên tiếp | 34 · 14 s | chém / ném / cào |
+| 40 | Gió | Lướt Liên Hoàn 💨🔗 | lướt qua tối đa 3 quái liên tiếp | 34 · 14 s | chém / ném 1 lượt cho cả chuỗi / cào |
 | 50 | Ám | Phân Thân Bóng 🌙✖2 | 2 bóng giả nhử quái 4 s rồi nổ choáng | 44 · 20 s | bóng chém / bóng ném / bóng cào |
 | 50 | Gió | Bão Dao 💨🌪 | 4 đợt dao gió vùng 3 ô | 44 · 20 s | a / b / c |
 
@@ -253,11 +253,11 @@ Khung classKit: 2 dòng (Ám, Gió) × 5 mốc 10 / 20 / 30 / 40 / 50 = **10 chi
 | AC-096-8-4 | SPRINT S96-01 · PLAN | **Hóa Bóng** (mốc 10) | Cast ở dạng a / b / c | Tàng hình 3000 ms (AC-096-2-1) + hiệu ứng theo dạng: a để lại 1 bóng; b bóng ném phi tiêu; c bóng cào vùng (G11); mỗi dạng chạy được | vitest 3 ca |
 | AC-096-8-5 | SPRINT S96-01 · PLAN | **Lướt Gió** (mốc 10) | Cast ở dạng a / b / c | Lướt 3 ô (AC-096-4-5) + a: 2 nhát / b: ném 2 phi tiêu khi lướt / c: vệt vùng; mỗi dạng chạy được | vitest 3 ca |
 | AC-096-8-6 | PLAN 0B.2 | **Nhát Sau Lưng** (mốc 20) | Cast dạng a / b / c | Lướt ra sau quái, ×2,5 (AC-096-4-1, 5-1); a nối thêm 1 nhát; b ném sau lưng; c xé vùng nhỏ | vitest 3 ca |
-| AC-096-8-7 | PLAN 0B.2 | **Lướt Chẻ Đôi** (mốc 20) | Cast | Lướt `repeat` **2** lần liền, số ô mỗi lần theo bảng số `SAT-THU-SKILL-NUMBERS.md` v1.02 (không ghi cứng ở đây); mana 18, hồi chiêu 6 s | vitest sim |
+| AC-096-8-7 | PLAN 0B.2 | **Lướt Chẻ Đôi** (mốc 20) | Cast | Lướt `repeat` **2** lần liền, số ô mỗi lần theo bảng số `SAT-THU-SKILL-NUMBERS.md` v1.03 (không ghi cứng ở đây); mana 18, hồi chiêu 6 s; dạng b ném **1 lượt** phi tiêu cho cả chuỗi lướt (không mỗi lần lướt) | vitest sim |
 | AC-096-8-8 | PLAN 0B.2 · TECH §7.3 | **Bóng Đánh Theo** (mốc 30) | Cast | Trong **6 s** (`shadowUntil` trên Sát Thủ), mỗi `intervalMs` (= 6000 / 3, nhát ở giây 2 / 4 / 6) đánh quái gần **Sát Thủ** nhất trong tầm chọn (dạng a: **96 px**, mỗi nhát là vùng `radius 48` đặt tại quái đã chọn; cần thông tầm nhìn) rồi tan; **không có quái thì bỏ nhát đó** (không dời sang tick sau, tối đa 3 nhát); a 3 nhát / b ném (tầm 6 ô) / c cào; "bóng" **không phải thực thể**: không làm mục tiêu cho quái, không có AI riêng; sát thương ghi công cho Sát Thủ; snapshot chỉ thêm `sdu` khi > 0; đòn của bóng không tính đòn hiểm và không làm hết tàng hình (AC-096-2-3, 5-1) | vitest sim |
 | AC-096-8-9 | PLAN 0B.2 · TECH §7.1 | **Lốc Dao** (mốc 30) | Cast | a / c: xoay quanh chỗ đứng lúc bấm (tâm cố định), **kéo** quái trúng lại gần tâm (`pull` 160 px/s [TẠM, theo dữ liệu], không kéo quá tâm: dừng ở bán kính quái + 16 px); khoảng cách tới tâm sau < trước; **boss và quái cầm khiên không bị kéo**; b: 3 tia dao ra xa, không kéo | vitest sim |
 | AC-096-8-10 | PLAN 0B.2 · G4 · TECH §7.2 | **Màn Đêm** (mốc 40) | Cast | Vùng bóng tồn tại **5 s**; **mọi bé** trong vùng (không riêng Sát Thủ) bị loại khỏi pool như tàng hình (sim đặt `veilUntil` +250 ms mỗi tick, trường riêng, không dùng `stealthUntil` của Hóa Bóng; ẩn = `stealthUntil > time` hoặc `veilUntil > time`, hai nguồn **không cộng dồn**, đòn hiểm tối đa ×2,5), **không hết khi đánh hoặc trúng đòn**; ra khỏi vùng thì 250 ms sau vào lại pool; boss chỉ giảm ưu tiên; không che đường đi / bẫy; a nhỏ / b xa (6 ô) / c rộng | vitest sim + e2e |
-| AC-096-8-11 | PLAN 0B.2 | **Lướt Liên Hoàn** (mốc 40) | Cast với ≥ 4 quái liên tiếp | Lướt `repeat` **3** lần, số ô mỗi lần theo bảng số `SAT-THU-SKILL-NUMBERS.md` v1.02 (không ghi cứng ở đây), qua tối đa **3** quái (quái thứ 4 không bị lướt qua); a chém / b ném / c cào | vitest sim |
+| AC-096-8-11 | PLAN 0B.2 | **Lướt Liên Hoàn** (mốc 40) | Cast với ≥ 4 quái liên tiếp | Lướt `repeat` **3** lần, số ô mỗi lần theo bảng số `SAT-THU-SKILL-NUMBERS.md` v1.03 (không ghi cứng ở đây), qua tối đa **3** quái (quái thứ 4 không bị lướt qua); a chém / b ném **1 lượt** cho cả chuỗi lướt (không mỗi lần lướt) / c cào | vitest sim |
 | AC-096-8-12 | PLAN 0B.2 · TECH §7.3 | **Phân Thân Bóng** (mốc 50) | Cast | **2** bóng (`count 2`) cách nhau 3 ô, tồn tại **4 s**, **chỉ là hình** (không phải thực thể, ở 0.9.6 quái **không** chọn bóng làm mục tiêu; theo TECH §7.3; phần bóng nhử quái là việc backlog K-564, ngoài 0.9.6); hết 4 s (giây 4) bóng nổ: **chỉ dạng a gây sát thương** (bán kính 160, 1,8 × `atk`) kèm choáng 1000 ms; **dạng b và c chỉ gây choáng**, không sát thương (b 800 ms, bán kính nổ 160 **[TẠM]**, bảng số chỉ ghi tầm ném 8 ô; c 1000 ms, bán kính 192; choáng nằm trong dữ liệu); b ném 2 phi tiêu mỗi bóng / c cào trước khi nổ; vụ nổ không tính đòn hiểm và không làm hết ẩn (TECH §8.3) | vitest sim |
 | AC-096-8-13 | PLAN 0B.2 | **Bão Dao** (mốc 50) | Cast | **4** đợt dao gió, vùng **3 ô**; a / b / c theo vũ khí | vitest sim |
 | AC-096-8-14 | SPRINT S96-10 | 10 chiêu × 3 vũ khí | Chạy test dữ liệu | 30 / 30 ca chạy được (không ném lỗi, có hiệu ứng, trừ đúng mana, hồi đúng chiêu) | vitest 30 ca |
@@ -428,6 +428,7 @@ Nguồn: SPRINT-096 (phạm vi và độ sẵn sàng), PLAN 0B.1 / 0B.2 / 3.1 / 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.08 | 2026-12-31 | AC-096-8-7 và AC-096-8-11 ghi rõ dạng b ném 1 lượt cho cả chuỗi lướt (Chẻ Đôi, Liên Hoàn), trỏ bảng số v1.03; khớp code (PD-650, K-251231-606) | Mia (PO-1) |
 | v1.07 | 2026-12-31 | Đổi màu Sát Thủ sang `#8676EA` (màu cũ tím sẫm) ở AC-096-1-3 và AC-096-11-10 (PD-649, K-251231-601; màu cũ chỉ ~1,9:1 trên nền tối, màu mới 4,6–5,0:1); bỏ nhãn [tạm] của màu | Mia (PO-1) |
 | v1.06 | 2026-12-31 | Làm rõ Q-PO-4 theo PD-648 (K-251231-580): `loi1` / `loi2` là nhánh thường, tab Trấn Phái hiện không cần Lối trong engines | Mia (PO-1) |
 | v1.05 | 2026-12-31 | Khớp TECH-SAT-THU-096 v1.01 mục 8 (K-251231-567): Q-Ben-3 đảo sang `dagger` / `shuriken` / `claw` (G8, AC-096-1-1, 7-1, 7-2); Bóng Đánh Theo tầm chọn 96, `radius 48`, giây 2/4/6, bỏ nhát khi không quái (AC-096-8-8); Phân Thân Bóng nổ giây 4, chỉ dạng a sát thương, b/c chỉ choáng, bán kính b [TẠM] 160 (AC-096-8-12); đòn của bóng không đòn hiểm, không phá ẩn (AC-096-2-3, 5-1); `veilUntil` riêng, không cộng dồn, tối đa ×2,5 (AC-096-8-10, 5-2); `Enemy.facing` (AC-096-4-1, 5-1); AC-096-8-2 26 ô tầm > 0 + 4 ô theo bảng 8.6; Q-Ben-1..5 đã trả lời | (BA) Celine |
