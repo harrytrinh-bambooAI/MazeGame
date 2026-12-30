@@ -1,0 +1,19274 @@
+[
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.9,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 49,
+"src": "nam_dam",
+"tx": 10,
+"ty": 33,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 195,
+"src": "nam_lao",
+"tx": 28,
+"ty": 40,
+"near3": [
+"nam_lao",
+"nam_dam",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 231,
+"src": "nam_bao_tu_shot",
+"tx": 30,
+"ty": 33,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 278,
+"src": "nam_lao",
+"tx": 38,
+"ty": 9,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 409,
+"src": "trap",
+"tx": 23,
+"ty": 39,
+"near3": [],
+"boss": false
+},
+{
+"t": 439,
+"src": "nam_lao",
+"tx": 5,
+"ty": 35,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 530,
+"src": "nam_lao",
+"tx": 25,
+"ty": 15,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+12,
+24,
+26,
+36,
+69,
+70,
+78,
+82,
+88,
+92,
+94,
+100,
+103,
+104,
+128,
+136,
+146,
+149,
+154,
+155,
+208,
+212,
+222,
+223,
+240,
+264,
+274,
+310,
+319,
+321,
+339,
+362,
+403,
+432,
+461,
+462,
+466,
+467,
+559,
+560,
+561,
+611
+],
+"why": "exit",
+"t": 616,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 4456,
+"nam_bao_tu_shot": 1872,
+"nam_dam": 2250,
+"trap": 445
+},
+"hits": {
+"nam_lao": 42,
+"nam_bao_tu_shot": 22,
+"nam_dam": 27,
+"trap": 6
+},
+"distTiles": 1592,
+"uniqTiles": 553,
+"fightS": 283,
+"idleS": 7,
+"bossAlive": false,
+"engS": {
+"nam_lao": 152,
+"nam_dam": 84,
+"nam_bao_tu": 29,
+"nam_den": 17
+},
+"losS": 30,
+"stuckS": 12,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.9,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 34,
+"src": "nam_bao_tu_shot",
+"tx": 14,
+"ty": 40,
+"near3": [],
+"boss": false
+},
+{
+"t": 143,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 31,
+"near3": [],
+"boss": false
+},
+{
+"t": 189,
+"src": "nam_dam",
+"tx": 17,
+"ty": 22,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 230,
+"src": "trap",
+"tx": 23,
+"ty": 17,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 275,
+"src": "nam_lao",
+"tx": 35,
+"ty": 10,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 316,
+"src": "nam_lao",
+"tx": 37,
+"ty": 11,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 386,
+"src": "nam_lao",
+"tx": 15,
+"ty": 9,
+"near3": [
+"nam_lao",
+"nam_den"
+],
+"boss": false
+},
+{
+"t": 434,
+"src": "nam_bao_tu_shot",
+"tx": 3,
+"ty": 38,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+28,
+29,
+34,
+53,
+55,
+62,
+63,
+70,
+75,
+83,
+85,
+109,
+109,
+158,
+179,
+181,
+201,
+206,
+212,
+221,
+243,
+245,
+261,
+274,
+284,
+308,
+314,
+384,
+385,
+397,
+423,
+432,
+433
+],
+"why": "maxDowns",
+"t": 434,
+"kills": 35,
+"potions": 3,
+"dmg": {
+"nam_lao": 4400,
+"nam_bao_tu_shot": 1938,
+"nam_dam": 2445,
+"trap": 14
+},
+"hits": {
+"nam_lao": 40,
+"nam_bao_tu_shot": 24,
+"nam_dam": 29,
+"trap": 1
+},
+"distTiles": 1138,
+"uniqTiles": 450,
+"fightS": 237,
+"idleS": 7,
+"bossAlive": false,
+"engS": {
+"nam_lao": 116,
+"nam_dam": 81,
+"nam_bao_tu": 31,
+"nam_den": 10
+},
+"losS": 21,
+"stuckS": 9,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.9,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 60,
+"src": "nam_dam",
+"tx": 2,
+"ty": 25,
+"near3": [
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 115,
+"src": "nam_bao_tu_shot",
+"tx": 6,
+"ty": 1,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 155,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 27,
+"near3": [
+"nam_bao_tu",
+"nam_den"
+],
+"boss": false
+},
+{
+"t": 196,
+"src": "nam_dam",
+"tx": 25,
+"ty": 14,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 281,
+"src": "nam_bao_tu_shot",
+"tx": 41,
+"ty": 12,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 334,
+"src": "nam_lao",
+"tx": 32,
+"ty": 7,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 398,
+"src": "nam_lao",
+"tx": 19,
+"ty": 10,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 443,
+"src": "nam_lao",
+"tx": 4,
+"ty": 35,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+22,
+25,
+26,
+42,
+51,
+52,
+77,
+85,
+93,
+94,
+111,
+138,
+168,
+172,
+178,
+179,
+215,
+245,
+249,
+250,
+259,
+308,
+313,
+368,
+372,
+413,
+414,
+442
+],
+"why": "maxDowns",
+"t": 443,
+"kills": 30,
+"potions": 3,
+"dmg": {
+"nam_lao": 3287,
+"nam_bao_tu_shot": 2463,
+"nam_dam": 2956,
+"trap": 84
+},
+"hits": {
+"nam_lao": 31,
+"nam_bao_tu_shot": 30,
+"nam_dam": 35,
+"trap": 1
+},
+"distTiles": 1206,
+"uniqTiles": 447,
+"fightS": 223,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 105,
+"nam_dam": 86,
+"nam_bao_tu": 26,
+"nam_den": 6
+},
+"losS": 16,
+"stuckS": 14,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1"
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.5,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 116,
+"src": "nam_bao_tu_shot",
+"tx": 16,
+"ty": 22,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 161,
+"src": "nam_dam",
+"tx": 16,
+"ty": 21,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 216,
+"src": "nam_dam",
+"tx": 26,
+"ty": 34,
+"near3": [
+"nam_dam",
+"nam_den",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 263,
+"src": "nam_lao",
+"tx": 35,
+"ty": 7,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 391,
+"src": "nam_lao",
+"tx": 5,
+"ty": 33,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+11,
+22,
+23,
+27,
+43,
+48,
+51,
+62,
+65,
+80,
+92,
+92,
+93,
+128,
+131,
+143,
+148,
+148,
+152,
+157,
+186,
+187,
+188,
+227,
+228,
+231,
+250,
+252,
+262,
+298,
+309,
+318,
+367,
+406,
+414,
+418,
+419,
+422,
+441,
+527
+],
+"why": "exit",
+"t": 533,
+"kills": 41,
+"potions": 3,
+"dmg": {
+"nam_lao": 3589,
+"nam_bao_tu_shot": 2032,
+"nam_dam": 2372,
+"trap": 396
+},
+"hits": {
+"nam_lao": 28,
+"nam_bao_tu_shot": 20,
+"nam_dam": 24,
+"trap": 4
+},
+"distTiles": 1588,
+"uniqTiles": 590,
+"fightS": 235,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 105,
+"nam_dam": 76,
+"nam_bao_tu": 31,
+"nam_den": 23
+},
+"losS": 31,
+"stuckS": 14,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2"
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.5,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 50,
+"src": "nam_dam",
+"tx": 3,
+"ty": 27,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 86,
+"src": "nam_bao_tu_shot",
+"tx": 2,
+"ty": 23,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 155,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 22,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 243,
+"src": "nam_dam",
+"tx": 33,
+"ty": 35,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 307,
+"src": "nam_lao",
+"tx": 34,
+"ty": 9,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 431,
+"src": "nam_bao_tu_shot",
+"tx": 3,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 476,
+"src": "nam_bao_tu_shot",
+"tx": 1,
+"ty": 2,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+11,
+11,
+23,
+24,
+30,
+46,
+67,
+70,
+76,
+85,
+104,
+108,
+114,
+118,
+165,
+174,
+179,
+180,
+182,
+200,
+202,
+207,
+209,
+236,
+238,
+239,
+251,
+264,
+270,
+295,
+299,
+400,
+448,
+452,
+456,
+456,
+458,
+492,
+519,
+572,
+579,
+580,
+587
+],
+"why": "exit",
+"t": 593,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 5030,
+"nam_bao_tu_shot": 3002,
+"nam_dam": 2958,
+"trap": 198
+},
+"hits": {
+"nam_lao": 38,
+"nam_bao_tu_shot": 31,
+"nam_dam": 30,
+"trap": 2
+},
+"distTiles": 1815,
+"uniqTiles": 570,
+"fightS": 272,
+"idleS": 5,
+"bossAlive": false,
+"engS": {
+"nam_lao": 144,
+"nam_dam": 74,
+"nam_bao_tu": 38,
+"nam_den": 16
+},
+"losS": 25,
+"stuckS": 15,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3"
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.5,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 32,
+"src": "nam_bao_tu_shot",
+"tx": 12,
+"ty": 41,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 68,
+"src": "nam_bao_tu_shot",
+"tx": 2,
+"ty": 25,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 187,
+"src": "nam_lao",
+"tx": 27,
+"ty": 31,
+"near3": [
+"nam_lao",
+"nam_dam",
+"nam_lao",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 235,
+"src": "nam_bao_tu_shot",
+"tx": 41,
+"ty": 11,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 279,
+"src": "nam_lao",
+"tx": 34,
+"ty": 6,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 319,
+"src": "nam_bao_tu_shot",
+"tx": 34,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 447,
+"src": "nam_bao_tu_shot",
+"tx": 4,
+"ty": 35,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 528,
+"src": "nam_lao",
+"tx": 27,
+"ty": 13,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+11,
+18,
+24,
+40,
+49,
+53,
+56,
+65,
+68,
+83,
+86,
+91,
+92,
+98,
+123,
+129,
+136,
+143,
+144,
+145,
+181,
+211,
+215,
+244,
+261,
+266,
+312,
+350,
+353,
+361,
+383,
+420,
+421,
+463,
+469,
+470,
+479,
+479
+],
+"why": "maxDowns",
+"t": 528,
+"kills": 39,
+"potions": 3,
+"dmg": {
+"nam_lao": 5391,
+"nam_bao_tu_shot": 2788,
+"nam_dam": 2575
+},
+"hits": {
+"nam_lao": 42,
+"nam_bao_tu_shot": 29,
+"nam_dam": 25
+},
+"distTiles": 1619,
+"uniqTiles": 537,
+"fightS": 239,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 130,
+"nam_dam": 63,
+"nam_bao_tu": 35,
+"nam_den": 12
+},
+"losS": 24,
+"stuckS": 12,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1"
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.2,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 58,
+"src": "nam_dam",
+"tx": 10,
+"ty": 28,
+"near3": [
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 173,
+"src": "nam_dam",
+"tx": 17,
+"ty": 23,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 228,
+"src": "nam_dam",
+"tx": 16,
+"ty": 22,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 271,
+"src": "trap",
+"tx": 24,
+"ty": 17,
+"near3": [],
+"boss": false
+},
+{
+"t": 352,
+"src": "nam_bao_tu_shot",
+"tx": 41,
+"ty": 13,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 413,
+"src": "nam_lao",
+"tx": 36,
+"ty": 3,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+18,
+19,
+26,
+29,
+41,
+54,
+73,
+76,
+86,
+96,
+97,
+107,
+114,
+128,
+170,
+185,
+192,
+192,
+205,
+206,
+239,
+251,
+252,
+260,
+292,
+294,
+300,
+305,
+348,
+374,
+385,
+390,
+441,
+454,
+503,
+533,
+533,
+533,
+533,
+563,
+576
+],
+"why": "exit",
+"t": 673,
+"kills": 41,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 4446,
+"nam_lao": 5583,
+"nam_dam": 4538,
+"trap": 204
+},
+"hits": {
+"nam_bao_tu_shot": 36,
+"nam_lao": 33,
+"nam_dam": 35,
+"trap": 5
+},
+"distTiles": 1849,
+"uniqTiles": 614,
+"fightS": 300,
+"idleS": 9,
+"bossAlive": false,
+"engS": {
+"nam_lao": 115,
+"nam_bao_tu": 84,
+"nam_dam": 77,
+"nam_den": 23
+},
+"losS": 23,
+"stuckS": 9,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2"
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.2,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 83,
+"src": "nam_dam",
+"tx": 4,
+"ty": 22,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 165,
+"src": "nam_dam",
+"tx": 17,
+"ty": 24,
+"near3": [
+"nam_dam",
+"nam_dam",
+"nam_dam",
+"nam_den"
+],
+"boss": false
+},
+{
+"t": 252,
+"src": "nam_dam",
+"tx": 28,
+"ty": 33,
+"near3": [
+"nam_lao",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 421,
+"src": "nam_lao",
+"tx": 3,
+"ty": 32,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 523,
+"src": "nam_lao",
+"tx": 28,
+"ty": 13,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+18,
+18,
+23,
+33,
+52,
+53,
+71,
+71,
+75,
+80,
+105,
+108,
+108,
+118,
+156,
+179,
+197,
+201,
+201,
+262,
+262,
+266,
+291,
+298,
+298,
+317,
+319,
+331,
+356,
+388,
+389,
+446,
+449,
+449,
+452,
+473,
+513,
+548,
+559
+],
+"why": "exit",
+"t": 619,
+"kills": 39,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 3953,
+"nam_lao": 4226,
+"nam_dam": 3913,
+"trap": 302
+},
+"hits": {
+"nam_bao_tu_shot": 32,
+"nam_lao": 27,
+"nam_dam": 30,
+"trap": 6
+},
+"distTiles": 1634,
+"uniqTiles": 617,
+"fightS": 295,
+"idleS": 6,
+"bossAlive": false,
+"engS": {
+"nam_lao": 137,
+"nam_bao_tu": 73,
+"nam_dam": 65,
+"nam_den": 20
+},
+"losS": 28,
+"stuckS": 11,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3"
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.2,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 53,
+"src": "nam_bao_tu_shot",
+"tx": 7,
+"ty": 29,
+"near3": [],
+"boss": false
+},
+{
+"t": 149,
+"src": "nam_dam",
+"tx": 17,
+"ty": 20,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 215,
+"src": "nam_bao_tu_shot",
+"tx": 29,
+"ty": 11,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 269,
+"src": "nam_lao",
+"tx": 35,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 317,
+"src": "nam_lao",
+"tx": 35,
+"ty": 10,
+"near3": [
+"nam_lao",
+"nam_bao_tu",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 438,
+"src": "nam_lao",
+"tx": 5,
+"ty": 32,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 546,
+"src": "nam_lao",
+"tx": 28,
+"ty": 10,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+18,
+18,
+27,
+35,
+35,
+50,
+52,
+66,
+72,
+88,
+88,
+90,
+97,
+108,
+116,
+164,
+177,
+182,
+190,
+196,
+200,
+224,
+229,
+237,
+289,
+300,
+306,
+349,
+358,
+367,
+413,
+459,
+459,
+465,
+468,
+470,
+528,
+567,
+571,
+576,
+577,
+596,
+635,
+642
+],
+"why": "exit",
+"t": 645,
+"kills": 44,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 4429,
+"nam_lao": 6621,
+"nam_dam": 2667,
+"trap": 527
+},
+"hits": {
+"nam_bao_tu_shot": 34,
+"nam_lao": 40,
+"nam_dam": 21,
+"trap": 9
+},
+"distTiles": 1756,
+"uniqTiles": 567,
+"fightS": 318,
+"idleS": 6,
+"bossAlive": false,
+"engS": {
+"nam_lao": 147,
+"nam_bao_tu": 77,
+"nam_dam": 70,
+"nam_den": 24
+},
+"losS": 24,
+"stuckS": 11,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.9,
+"hitPctHp": 9.9,
+"boss": null
+},
+"downs": [
+{
+"t": 101,
+"src": "nam_bao_tu_shot",
+"tx": 2,
+"ty": 19,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 184,
+"src": "nam_dam",
+"tx": 21,
+"ty": 18,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 233,
+"src": "nam_bao_tu_shot",
+"tx": 24,
+"ty": 15,
+"near3": [
+"nam_lao",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 300,
+"src": "nam_lao",
+"tx": 34,
+"ty": 5,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 421,
+"src": "nam_bao_tu_shot",
+"tx": 3,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 532,
+"src": "nam_bao_tu_shot",
+"tx": 27,
+"ty": 10,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+12,
+26,
+29,
+39,
+55,
+60,
+61,
+79,
+82,
+88,
+97,
+122,
+130,
+131,
+175,
+176,
+226,
+226,
+233,
+247,
+248,
+249,
+269,
+274,
+292,
+300,
+313,
+322,
+348,
+394,
+442,
+443,
+454,
+456,
+528,
+528
+],
+"why": "exit",
+"t": 568,
+"kills": 37,
+"potions": 3,
+"dmg": {
+"nam_lao": 4170,
+"nam_bao_tu_shot": 1704,
+"nam_dam": 2319,
+"trap": 168
+},
+"hits": {
+"nam_lao": 38,
+"nam_bao_tu_shot": 22,
+"nam_dam": 27,
+"trap": 2
+},
+"distTiles": 1518,
+"uniqTiles": 543,
+"fightS": 246,
+"idleS": 6,
+"bossAlive": false,
+"engS": {
+"nam_lao": 127,
+"nam_dam": 83,
+"nam_bao_tu": 21,
+"nam_den": 15
+},
+"losS": 26,
+"stuckS": 11,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.9,
+"hitPctHp": 9.9,
+"boss": null
+},
+"downs": [
+{
+"t": 55,
+"src": "nam_dam",
+"tx": 8,
+"ty": 33,
+"near3": [
+"nam_dam",
+"nam_dam",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 98,
+"src": "nam_dam",
+"tx": 4,
+"ty": 22,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 181,
+"src": "nam_dam",
+"tx": 17,
+"ty": 24,
+"near3": [
+"nam_dam",
+"nam_den"
+],
+"boss": false
+},
+{
+"t": 263,
+"src": "nam_dam",
+"tx": 31,
+"ty": 32,
+"near3": [
+"nam_den",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 306,
+"src": "nam_lao",
+"tx": 33,
+"ty": 5,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 349,
+"src": "nam_lao",
+"tx": 34,
+"ty": 5,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 452,
+"src": "nam_dam",
+"tx": 36,
+"ty": 37,
+"near3": [
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 494,
+"src": "nam_lao",
+"tx": 4,
+"ty": 40,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+26,
+29,
+39,
+73,
+76,
+83,
+84,
+89,
+119,
+125,
+127,
+132,
+180,
+195,
+214,
+221,
+232,
+272,
+276,
+279,
+300,
+338,
+341,
+342,
+377,
+386,
+442,
+475,
+480,
+489
+],
+"why": "maxDowns",
+"t": 494,
+"kills": 32,
+"potions": 3,
+"dmg": {
+"nam_lao": 4112,
+"nam_bao_tu_shot": 1634,
+"nam_dam": 2809,
+"trap": 336
+},
+"hits": {
+"nam_lao": 38,
+"nam_bao_tu_shot": 19,
+"nam_dam": 35,
+"trap": 4
+},
+"distTiles": 1311,
+"uniqTiles": 469,
+"fightS": 238,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 103,
+"nam_dam": 98,
+"nam_bao_tu": 24,
+"nam_den": 12
+},
+"losS": 17,
+"stuckS": 16,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.9,
+"hitPctHp": 9.9,
+"boss": null
+},
+"downs": [
+{
+"t": 49,
+"src": "nam_lao",
+"tx": 5,
+"ty": 33,
+"near3": [
+"nam_dam",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 94,
+"src": "nam_bao_tu_shot",
+"tx": 1,
+"ty": 19,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 179,
+"src": "nam_bao_tu_shot",
+"tx": 16,
+"ty": 21,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 233,
+"src": "nam_lao",
+"tx": 26,
+"ty": 13,
+"near3": [
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 285,
+"src": "nam_lao",
+"tx": 41,
+"ty": 12,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 335,
+"src": "nam_lao",
+"tx": 34,
+"ty": 7,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 448,
+"src": "trap",
+"tx": 25,
+"ty": 39,
+"near3": [],
+"boss": false
+},
+{
+"t": 469,
+"src": "nam_lao",
+"tx": 4,
+"ty": 37,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+22,
+25,
+46,
+58,
+67,
+77,
+78,
+82,
+117,
+122,
+125,
+126,
+175,
+197,
+198,
+213,
+221,
+224,
+243,
+245,
+249,
+269,
+279,
+315,
+321,
+367,
+374,
+441
+],
+"why": "maxDowns",
+"t": 469,
+"kills": 30,
+"potions": 3,
+"dmg": {
+"nam_lao": 3725,
+"nam_bao_tu_shot": 1898,
+"nam_dam": 2924,
+"trap": 289
+},
+"hits": {
+"nam_lao": 37,
+"nam_bao_tu_shot": 23,
+"nam_dam": 34,
+"trap": 4
+},
+"distTiles": 1252,
+"uniqTiles": 458,
+"fightS": 232,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 110,
+"nam_dam": 86,
+"nam_bao_tu": 26,
+"nam_den": 11
+},
+"losS": 19,
+"stuckS": 12,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1"
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.5,
+"hitPctHp": 9.9,
+"boss": null
+},
+"downs": [
+{
+"t": 133,
+"src": "nam_bao_tu_shot",
+"tx": 16,
+"ty": 20,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 204,
+"src": "nam_dam",
+"tx": 24,
+"ty": 33,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 317,
+"src": "nam_dam",
+"tx": 37,
+"ty": 39,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 410,
+"src": "nam_dam",
+"tx": 27,
+"ty": 18,
+"near3": [
+"nam_den",
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+12,
+21,
+24,
+30,
+39,
+47,
+55,
+58,
+60,
+67,
+69,
+72,
+89,
+122,
+146,
+150,
+163,
+166,
+168,
+212,
+216,
+220,
+233,
+241,
+249,
+250,
+253,
+263,
+285,
+335,
+336,
+341,
+345,
+351,
+409,
+425,
+430
+],
+"why": "exit",
+"t": 471,
+"kills": 38,
+"potions": 3,
+"dmg": {
+"nam_lao": 2709,
+"nam_bao_tu_shot": 1548,
+"nam_dam": 2388,
+"trap": 297
+},
+"hits": {
+"nam_lao": 21,
+"nam_bao_tu_shot": 16,
+"nam_dam": 24,
+"trap": 3
+},
+"distTiles": 1392,
+"uniqTiles": 594,
+"fightS": 202,
+"idleS": 5,
+"bossAlive": false,
+"engS": {
+"nam_lao": 91,
+"nam_dam": 69,
+"nam_den": 24,
+"nam_bao_tu": 19
+},
+"losS": 22,
+"stuckS": 10,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2"
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.5,
+"hitPctHp": 9.9,
+"boss": null
+},
+"downs": [
+{
+"t": 30,
+"src": "trap",
+"tx": 13,
+"ty": 41,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 120,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 22,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 171,
+"src": "nam_dam",
+"tx": 22,
+"ty": 16,
+"near3": [
+"nam_lao",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 291,
+"src": "nam_lao",
+"tx": 3,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 376,
+"src": "nam_lao",
+"tx": 24,
+"ty": 16,
+"near3": [
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+11,
+11,
+25,
+29,
+39,
+47,
+51,
+56,
+64,
+68,
+75,
+84,
+88,
+93,
+135,
+136,
+148,
+152,
+158,
+179,
+182,
+186,
+202,
+209,
+215,
+217,
+220,
+222,
+262,
+288,
+308,
+310,
+310,
+320,
+374,
+392,
+396,
+402,
+446,
+450
+],
+"why": "exit",
+"t": 455,
+"kills": 40,
+"potions": 3,
+"dmg": {
+"nam_lao": 3484,
+"nam_bao_tu_shot": 1801,
+"nam_dam": 2577,
+"trap": 213
+},
+"hits": {
+"nam_lao": 27,
+"nam_bao_tu_shot": 18,
+"nam_dam": 26,
+"trap": 3
+},
+"distTiles": 1331,
+"uniqTiles": 522,
+"fightS": 215,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 106,
+"nam_dam": 59,
+"nam_bao_tu": 29,
+"nam_den": 20
+},
+"losS": 23,
+"stuckS": 9,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3"
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.5,
+"hitPctHp": 9.9,
+"boss": null
+},
+"downs": [
+{
+"t": 49,
+"src": "nam_dam",
+"tx": 2,
+"ty": 25,
+"near3": [
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 137,
+"src": "nam_dam",
+"tx": 16,
+"ty": 22,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 217,
+"src": "nam_bao_tu_shot",
+"tx": 31,
+"ty": 33,
+"near3": [
+"nam_dam",
+"nam_den",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 255,
+"src": "nam_lao",
+"tx": 40,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 286,
+"src": "nam_lao",
+"tx": 35,
+"ty": 9,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 414,
+"src": "trap",
+"tx": 12,
+"ty": 41,
+"near3": [],
+"boss": false
+}
+],
+"killT": [
+9,
+12,
+20,
+21,
+39,
+42,
+43,
+44,
+65,
+70,
+77,
+78,
+84,
+96,
+132,
+147,
+161,
+166,
+178,
+179,
+184,
+184,
+228,
+229,
+233,
+276,
+286,
+308,
+317,
+317,
+352,
+363,
+397,
+404,
+435,
+435,
+436,
+439,
+440,
+524
+],
+"why": "exit",
+"t": 528,
+"kills": 40,
+"potions": 3,
+"dmg": {
+"nam_lao": 3886,
+"nam_bao_tu_shot": 2224,
+"nam_dam": 2911,
+"trap": 104
+},
+"hits": {
+"nam_lao": 30,
+"nam_bao_tu_shot": 22,
+"nam_dam": 29,
+"trap": 2
+},
+"distTiles": 1625,
+"uniqTiles": 582,
+"fightS": 216,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 93,
+"nam_dam": 78,
+"nam_bao_tu": 26,
+"nam_den": 19
+},
+"losS": 20,
+"stuckS": 13,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1"
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.2,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 49,
+"src": "nam_bao_tu_shot",
+"tx": 10,
+"ty": 26,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 90,
+"src": "nam_bao_tu_shot",
+"tx": 5,
+"ty": 19,
+"near3": [
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 257,
+"src": "nam_lao",
+"tx": 34,
+"ty": 5,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 406,
+"src": "nam_lao",
+"tx": 3,
+"ty": 40,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 447,
+"src": "nam_bao_tu_shot",
+"tx": 4,
+"ty": 40,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+18,
+19,
+24,
+42,
+45,
+46,
+57,
+67,
+73,
+79,
+89,
+108,
+112,
+117,
+151,
+156,
+160,
+170,
+179,
+207,
+207,
+214,
+217,
+234,
+250,
+251,
+252,
+267,
+298,
+302,
+324,
+362,
+364,
+403,
+403,
+430,
+435,
+465,
+551
+],
+"why": "exit",
+"t": 553,
+"kills": 39,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 3491,
+"nam_lao": 5301,
+"nam_dam": 2680,
+"trap": 263
+},
+"hits": {
+"nam_bao_tu_shot": 30,
+"nam_lao": 32,
+"nam_dam": 20,
+"trap": 4
+},
+"distTiles": 1477,
+"uniqTiles": 580,
+"fightS": 272,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 118,
+"nam_bao_tu": 65,
+"nam_dam": 62,
+"nam_den": 26
+},
+"losS": 24,
+"stuckS": 9,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2"
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.2,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 80,
+"src": "nam_bao_tu_shot",
+"tx": 5,
+"ty": 27,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 179,
+"src": "nam_dam",
+"tx": 15,
+"ty": 23,
+"near3": [
+"nam_dam",
+"nam_dam",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 229,
+"src": "nam_bao_tu_shot",
+"tx": 28,
+"ty": 9,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 310,
+"src": "nam_lao",
+"tx": 35,
+"ty": 5,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 412,
+"src": "nam_lao",
+"tx": 3,
+"ty": 36,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 439,
+"src": "nam_lao",
+"tx": 4,
+"ty": 40,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+18,
+18,
+30,
+33,
+69,
+69,
+71,
+76,
+93,
+105,
+111,
+111,
+113,
+209,
+209,
+228,
+250,
+256,
+263,
+265,
+287,
+297,
+297,
+300,
+335,
+345,
+389,
+390,
+450,
+460,
+478,
+479,
+514,
+570,
+577
+],
+"why": "exit",
+"t": 582,
+"kills": 35,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 4008,
+"nam_lao": 5642,
+"nam_dam": 2344,
+"trap": 227
+},
+"hits": {
+"nam_bao_tu_shot": 31,
+"nam_lao": 34,
+"nam_dam": 18,
+"trap": 5
+},
+"distTiles": 1563,
+"uniqTiles": 560,
+"fightS": 283,
+"idleS": 6,
+"bossAlive": false,
+"engS": {
+"nam_lao": 119,
+"nam_bao_tu": 77,
+"nam_dam": 63,
+"nam_den": 24
+},
+"losS": 24,
+"stuckS": 12,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3"
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.2,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 98,
+"src": "nam_bao_tu_shot",
+"tx": 5,
+"ty": 4,
+"near3": [
+"nam_den",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 199,
+"src": "nam_bao_tu_shot",
+"tx": 4,
+"ty": 20,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 281,
+"src": "nam_bao_tu_shot",
+"tx": 41,
+"ty": 11,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 364,
+"src": "nam_bao_tu_shot",
+"tx": 18,
+"ty": 9,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 410,
+"src": "nam_lao",
+"tx": 3,
+"ty": 36,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+18,
+18,
+24,
+30,
+37,
+51,
+55,
+55,
+69,
+80,
+84,
+97,
+114,
+114,
+130,
+135,
+144,
+164,
+218,
+223,
+244,
+252,
+256,
+290,
+305,
+315,
+332,
+332,
+335,
+363,
+375,
+409,
+435,
+438,
+439,
+442,
+506,
+508,
+509
+],
+"why": "exit",
+"t": 568,
+"kills": 39,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 2958,
+"nam_lao": 5306,
+"nam_dam": 3082,
+"trap": 264
+},
+"hits": {
+"nam_bao_tu_shot": 26,
+"nam_lao": 32,
+"nam_dam": 23,
+"trap": 5
+},
+"distTiles": 1549,
+"uniqTiles": 594,
+"fightS": 268,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 119,
+"nam_dam": 67,
+"nam_bao_tu": 64,
+"nam_den": 18
+},
+"losS": 20,
+"stuckS": 12,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 40,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 40,
+"floor": {
+"n": 40,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 40,
+"hitsToKill": 8.8,
+"hitPctHp": 9.9,
+"boss": null
+},
+"downs": [
+{
+"t": 56,
+"src": "nam_dam",
+"tx": 11,
+"ty": 31,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 177,
+"src": "nam_lao",
+"tx": 30,
+"ty": 38,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 209,
+"src": "nam_bao_tu_shot",
+"tx": 29,
+"ty": 34,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 248,
+"src": "nam_lao",
+"tx": 41,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 296,
+"src": "nam_bao_tu_shot",
+"tx": 34,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 409,
+"src": "nam_lao",
+"tx": 5,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 433,
+"src": "nam_lao",
+"tx": 6,
+"ty": 32,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 465,
+"src": "nam_lao",
+"tx": 4,
+"ty": 36,
+"near3": [
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+12,
+26,
+29,
+39,
+56,
+71,
+78,
+85,
+89,
+93,
+102,
+105,
+129,
+134,
+138,
+175,
+187,
+198,
+208,
+218,
+239,
+243,
+284,
+284,
+337,
+340,
+384,
+433,
+458,
+465
+],
+"why": "maxDowns",
+"t": 465,
+"kills": 31,
+"potions": 3,
+"dmg": {
+"nam_lao": 5552,
+"nam_bao_tu_shot": 1638,
+"nam_dam": 1648
+},
+"hits": {
+"nam_lao": 52,
+"nam_bao_tu_shot": 20,
+"nam_dam": 20
+},
+"distTiles": 1204,
+"uniqTiles": 465,
+"fightS": 239,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 136,
+"nam_dam": 65,
+"nam_bao_tu": 29,
+"nam_den": 8
+},
+"losS": 25,
+"stuckS": 15,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_dam",
+11
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 40,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 40,
+"floor": {
+"n": 40,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 40,
+"hitsToKill": 8.8,
+"hitPctHp": 9.9,
+"boss": null
+},
+"downs": [
+{
+"t": 55,
+"src": "nam_dam",
+"tx": 8,
+"ty": 33,
+"near3": [
+"nam_dam",
+"nam_dam",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 96,
+"src": "nam_bao_tu_shot",
+"tx": 2,
+"ty": 24,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 188,
+"src": "nam_bao_tu_shot",
+"tx": 16,
+"ty": 21,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 246,
+"src": "nam_dam",
+"tx": 27,
+"ty": 17,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 376,
+"src": "nam_dam",
+"tx": 37,
+"ty": 38,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 418,
+"src": "nam_lao",
+"tx": 4,
+"ty": 35,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 450,
+"src": "nam_bao_tu_shot",
+"tx": 3,
+"ty": 36,
+"near3": [],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+26,
+29,
+39,
+73,
+75,
+83,
+84,
+91,
+119,
+124,
+124,
+179,
+203,
+207,
+237,
+241,
+253,
+259,
+263,
+285,
+313,
+316,
+317,
+318,
+321,
+342,
+389,
+441,
+449,
+449,
+449,
+465,
+518,
+523,
+524,
+570
+],
+"why": "exit",
+"t": 575,
+"kills": 38,
+"potions": 3,
+"dmg": {
+"nam_lao": 3315,
+"nam_bao_tu_shot": 2353,
+"nam_dam": 2514,
+"trap": 504
+},
+"hits": {
+"nam_lao": 30,
+"nam_bao_tu_shot": 29,
+"nam_dam": 31,
+"trap": 6
+},
+"distTiles": 1533,
+"uniqTiles": 558,
+"fightS": 238,
+"idleS": 8,
+"bossAlive": false,
+"engS": {
+"nam_lao": 109,
+"nam_dam": 76,
+"nam_bao_tu": 36,
+"nam_den": 16
+},
+"losS": 24,
+"stuckS": 11,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_dam",
+11
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 40,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 40,
+"floor": {
+"n": 40,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 40,
+"hitsToKill": 8.8,
+"hitPctHp": 9.9,
+"boss": null
+},
+"downs": [
+{
+"t": 50,
+"src": "nam_dam",
+"tx": 8,
+"ty": 33,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 93,
+"src": "nam_bao_tu_shot",
+"tx": 1,
+"ty": 23,
+"near3": [],
+"boss": false
+},
+{
+"t": 211,
+"src": "nam_lao",
+"tx": 30,
+"ty": 39,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 276,
+"src": "nam_lao",
+"tx": 33,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 307,
+"src": "nam_lao",
+"tx": 41,
+"ty": 12,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 341,
+"src": "nam_lao",
+"tx": 40,
+"ty": 11,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 387,
+"src": "nam_lao",
+"tx": 34,
+"ty": 7,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 429,
+"src": "nam_bao_tu_shot",
+"tx": 33,
+"ty": 7,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+22,
+25,
+47,
+58,
+67,
+74,
+77,
+81,
+84,
+93,
+112,
+146,
+153,
+164,
+178,
+209,
+224,
+232,
+242,
+245,
+305,
+370,
+375,
+425
+],
+"why": "maxDowns",
+"t": 429,
+"kills": 26,
+"potions": 3,
+"dmg": {
+"nam_lao": 5162,
+"nam_bao_tu_shot": 1863,
+"nam_dam": 1581,
+"trap": 168
+},
+"hits": {
+"nam_lao": 49,
+"nam_bao_tu_shot": 22,
+"nam_dam": 19,
+"trap": 2
+},
+"distTiles": 1165,
+"uniqTiles": 353,
+"fightS": 219,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 129,
+"nam_dam": 53,
+"nam_bao_tu": 30,
+"nam_den": 6
+},
+"losS": 13,
+"stuckS": 14,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_dam",
+11
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 40,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1"
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 40,
+"floor": {
+"n": 40,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 40,
+"hitsToKill": 8.4,
+"hitPctHp": 9.9,
+"boss": null
+},
+"downs": [
+{
+"t": 58,
+"src": "nam_bao_tu_shot",
+"tx": 2,
+"ty": 21,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 150,
+"src": "nam_lao",
+"tx": 28,
+"ty": 39,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 178,
+"src": "nam_lao",
+"tx": 27,
+"ty": 31,
+"near3": [
+"nam_lao",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 218,
+"src": "nam_bao_tu_shot",
+"tx": 41,
+"ty": 11,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 252,
+"src": "nam_lao",
+"tx": 33,
+"ty": 7,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 293,
+"src": "nam_bao_tu_shot",
+"tx": 33,
+"ty": 9,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+12,
+21,
+24,
+30,
+39,
+45,
+54,
+71,
+82,
+83,
+84,
+86,
+111,
+117,
+121,
+175,
+191,
+195,
+199,
+199,
+239,
+242,
+288,
+288,
+289,
+325,
+351,
+371,
+373,
+376,
+381,
+381,
+433,
+434,
+435
+],
+"why": "exit",
+"t": 487,
+"kills": 36,
+"potions": 3,
+"dmg": {
+"nam_lao": 4792,
+"nam_bao_tu_shot": 2109,
+"nam_dam": 2266,
+"trap": 297
+},
+"hits": {
+"nam_lao": 37,
+"nam_bao_tu_shot": 22,
+"nam_dam": 22,
+"trap": 3
+},
+"distTiles": 1548,
+"uniqTiles": 525,
+"fightS": 202,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 108,
+"nam_dam": 54,
+"nam_bao_tu": 30,
+"nam_den": 10
+},
+"losS": 17,
+"stuckS": 12,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_dam",
+11
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 40,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2"
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 40,
+"floor": {
+"n": 40,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 40,
+"hitsToKill": 8.4,
+"hitPctHp": 9.9,
+"boss": null
+},
+"downs": [
+{
+"t": 30,
+"src": "trap",
+"tx": 13,
+"ty": 41,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 74,
+"src": "nam_bao_tu_shot",
+"tx": 3,
+"ty": 18,
+"near3": [],
+"boss": false
+},
+{
+"t": 191,
+"src": "nam_lao",
+"tx": 39,
+"ty": 6,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 303,
+"src": "nam_bao_tu_shot",
+"tx": 5,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 405,
+"src": "trap",
+"tx": 24,
+"ty": 34,
+"near3": [],
+"boss": false
+}
+],
+"killT": [
+11,
+11,
+25,
+29,
+39,
+47,
+49,
+51,
+57,
+61,
+71,
+74,
+90,
+118,
+123,
+132,
+154,
+154,
+161,
+162,
+182,
+199,
+226,
+227,
+233,
+237,
+241,
+274,
+299,
+301,
+319,
+323,
+329,
+379,
+386,
+445
+],
+"why": "exit",
+"t": 449,
+"kills": 36,
+"potions": 3,
+"dmg": {
+"nam_lao": 3480,
+"nam_bao_tu_shot": 2120,
+"nam_dam": 1957,
+"trap": 510
+},
+"hits": {
+"nam_lao": 26,
+"nam_bao_tu_shot": 21,
+"nam_dam": 19,
+"trap": 6
+},
+"distTiles": 1365,
+"uniqTiles": 519,
+"fightS": 198,
+"idleS": 5,
+"bossAlive": false,
+"engS": {
+"nam_lao": 113,
+"nam_dam": 48,
+"nam_bao_tu": 28,
+"nam_den": 9
+},
+"losS": 15,
+"stuckS": 4,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_dam",
+11
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 40,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3"
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 40,
+"floor": {
+"n": 40,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 40,
+"hitsToKill": 8.4,
+"hitPctHp": 9.9,
+"boss": null
+},
+"downs": [
+{
+"t": 54,
+"src": "nam_bao_tu_shot",
+"tx": 5,
+"ty": 22,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 163,
+"src": "nam_lao",
+"tx": 33,
+"ty": 38,
+"near3": [
+"nam_lao",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 214,
+"src": "nam_bao_tu_shot",
+"tx": 41,
+"ty": 14,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 251,
+"src": "nam_lao",
+"tx": 34,
+"ty": 5,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 286,
+"src": "nam_lao",
+"tx": 34,
+"ty": 1,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 401,
+"src": "nam_lao",
+"tx": 3,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 531,
+"src": "nam_lao",
+"tx": 13,
+"ty": 6,
+"near3": [
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+12,
+20,
+21,
+39,
+40,
+40,
+49,
+61,
+76,
+77,
+78,
+79,
+109,
+115,
+127,
+133,
+143,
+171,
+175,
+186,
+187,
+214,
+251,
+251,
+279,
+316,
+323,
+373,
+374,
+425,
+426,
+426,
+434,
+438,
+489,
+575,
+576
+],
+"why": "exit",
+"t": 580,
+"kills": 38,
+"potions": 3,
+"dmg": {
+"nam_lao": 6096,
+"nam_bao_tu_shot": 2475,
+"nam_dam": 1648,
+"trap": 297
+},
+"hits": {
+"nam_lao": 47,
+"nam_bao_tu_shot": 25,
+"nam_dam": 16,
+"trap": 3
+},
+"distTiles": 1855,
+"uniqTiles": 600,
+"fightS": 230,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 136,
+"nam_dam": 47,
+"nam_bao_tu": 30,
+"nam_den": 18
+},
+"losS": 29,
+"stuckS": 17,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_dam",
+11
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 40,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1"
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 40,
+"floor": {
+"n": 40,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 40,
+"hitsToKill": 8.2,
+"hitPctHp": 9.9,
+"boss": null
+},
+"downs": [
+{
+"t": 80,
+"src": "nam_dam",
+"tx": 3,
+"ty": 27,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 178,
+"src": "nam_lao",
+"tx": 22,
+"ty": 16,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 232,
+"src": "nam_lao",
+"tx": 34,
+"ty": 10,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 308,
+"src": "nam_lao",
+"tx": 15,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_den",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 352,
+"src": "nam_lao",
+"tx": 3,
+"ty": 36,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 373,
+"src": "nam_bao_tu_shot",
+"tx": 5,
+"ty": 35,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 404,
+"src": "nam_lao",
+"tx": 6,
+"ty": 32,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 500,
+"src": "nam_lao",
+"tx": 27,
+"ty": 10,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+18,
+18,
+24,
+36,
+47,
+59,
+66,
+71,
+101,
+115,
+118,
+124,
+128,
+173,
+177,
+194,
+195,
+201,
+218,
+241,
+246,
+269,
+272,
+275,
+319,
+395,
+429,
+434,
+434,
+439
+],
+"why": "maxDowns",
+"t": 500,
+"kills": 30,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 2976,
+"nam_lao": 8854,
+"nam_dam": 2174,
+"trap": 338
+},
+"hits": {
+"nam_bao_tu_shot": 23,
+"nam_lao": 53,
+"nam_dam": 17,
+"trap": 5
+},
+"distTiles": 1353,
+"uniqTiles": 477,
+"fightS": 274,
+"idleS": 5,
+"bossAlive": false,
+"engS": {
+"nam_lao": 151,
+"nam_bao_tu": 57,
+"nam_dam": 53,
+"nam_den": 13
+},
+"losS": 29,
+"stuckS": 13,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_dam",
+11
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 40,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2"
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 40,
+"floor": {
+"n": 40,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 40,
+"hitsToKill": 8.2,
+"hitPctHp": 9.9,
+"boss": null
+},
+"downs": [
+{
+"t": 77,
+"src": "nam_dam",
+"tx": 2,
+"ty": 24,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 168,
+"src": "nam_bao_tu_shot",
+"tx": 14,
+"ty": 18,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 232,
+"src": "nam_dam",
+"tx": 24,
+"ty": 16,
+"near3": [
+"nam_lao",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 396,
+"src": "nam_lao",
+"tx": 5,
+"ty": 40,
+"near3": [
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+18,
+18,
+30,
+35,
+46,
+55,
+59,
+66,
+94,
+100,
+105,
+110,
+124,
+187,
+191,
+193,
+205,
+211,
+224,
+231,
+242,
+268,
+277,
+281,
+301,
+308,
+324,
+356,
+391,
+391,
+394,
+413,
+421,
+475,
+476,
+477,
+528
+],
+"why": "exit",
+"t": 532,
+"kills": 37,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 2817,
+"nam_lao": 5074,
+"nam_dam": 2614,
+"trap": 76
+},
+"hits": {
+"nam_bao_tu_shot": 23,
+"nam_lao": 30,
+"nam_dam": 21,
+"trap": 2
+},
+"distTiles": 1392,
+"uniqTiles": 567,
+"fightS": 271,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 115,
+"nam_bao_tu": 70,
+"nam_dam": 64,
+"nam_den": 22
+},
+"losS": 19,
+"stuckS": 9,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_dam",
+11
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 40,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3"
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 40,
+"floor": {
+"n": 40,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 29,
+"atkFloorN": 40,
+"hitsToKill": 8.2,
+"hitPctHp": 9.9,
+"boss": null
+},
+"downs": [
+{
+"t": 62,
+"src": "nam_dam",
+"tx": 8,
+"ty": 26,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 166,
+"src": "nam_dam",
+"tx": 16,
+"ty": 20,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 223,
+"src": "nam_lao",
+"tx": 26,
+"ty": 13,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 271,
+"src": "nam_lao",
+"tx": 40,
+"ty": 7,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 410,
+"src": "nam_bao_tu_shot",
+"tx": 4,
+"ty": 36,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 506,
+"src": "nam_dam",
+"tx": 28,
+"ty": 9,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+18,
+19,
+26,
+40,
+49,
+77,
+80,
+91,
+97,
+104,
+110,
+111,
+130,
+183,
+195,
+199,
+233,
+236,
+243,
+259,
+305,
+308,
+308,
+314,
+323,
+370,
+375,
+402,
+404,
+435,
+441,
+446,
+549,
+555
+],
+"why": "exit",
+"t": 558,
+"kills": 34,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 2775,
+"nam_lao": 6614,
+"nam_dam": 3295,
+"trap": 113
+},
+"hits": {
+"nam_bao_tu_shot": 23,
+"nam_lao": 39,
+"nam_dam": 25,
+"trap": 2
+},
+"distTiles": 1508,
+"uniqTiles": 548,
+"fightS": 273,
+"idleS": 5,
+"bossAlive": false,
+"engS": {
+"nam_lao": 140,
+"nam_bao_tu": 59,
+"nam_dam": 57,
+"nam_den": 16
+},
+"losS": 19,
+"stuckS": 12,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_dam",
+11
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.9,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 150,
+"src": "nam_dam",
+"tx": 16,
+"ty": 22,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 196,
+"src": "nam_dam",
+"tx": 15,
+"ty": 22,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 251,
+"src": "nam_dam",
+"tx": 23,
+"ty": 33,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 294,
+"src": "nam_bao_tu_shot",
+"tx": 34,
+"ty": 10,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 411,
+"src": "nam_dam",
+"tx": 36,
+"ty": 37,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 468,
+"src": "nam_lao",
+"tx": 3,
+"ty": 34,
+"near3": [
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+12,
+23,
+24,
+30,
+45,
+50,
+52,
+64,
+67,
+75,
+81,
+83,
+88,
+102,
+142,
+147,
+169,
+170,
+190,
+195,
+211,
+231,
+231,
+233,
+260,
+265,
+267,
+286,
+329,
+340,
+340,
+358,
+363,
+424,
+452,
+454,
+463,
+489,
+494,
+549,
+573,
+609,
+622
+],
+"why": "exit",
+"t": 627,
+"kills": 44,
+"potions": 3,
+"dmg": {
+"nam_lao": 3735,
+"nam_bao_tu_shot": 2003,
+"nam_dam": 2462,
+"trap": 252
+},
+"hits": {
+"nam_lao": 44,
+"nam_bao_tu_shot": 24,
+"nam_dam": 31,
+"trap": 3
+},
+"distTiles": 1616,
+"uniqTiles": 545,
+"fightS": 286,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 139,
+"nam_dam": 90,
+"nam_bao_tu": 28,
+"nam_den": 28
+},
+"losS": 26,
+"stuckS": 11,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.9,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 27,
+"src": "trap",
+"tx": 13,
+"ty": 41,
+"near3": [
+"nam_bao_tu",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 60,
+"src": "nam_bao_tu_shot",
+"tx": 11,
+"ty": 30,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 110,
+"src": "nam_bao_tu_shot",
+"tx": 2,
+"ty": 20,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 185,
+"src": "nam_dam",
+"tx": 18,
+"ty": 17,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 237,
+"src": "nam_lao",
+"tx": 26,
+"ty": 14,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 290,
+"src": "nam_bao_tu_shot",
+"tx": 34,
+"ty": 7,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 426,
+"src": "nam_lao",
+"tx": 5,
+"ty": 32,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 575,
+"src": "nam_dam",
+"tx": 23,
+"ty": 35,
+"near3": [
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+26,
+40,
+47,
+79,
+80,
+86,
+88,
+95,
+99,
+105,
+131,
+133,
+143,
+176,
+177,
+180,
+200,
+201,
+228,
+231,
+249,
+250,
+252,
+275,
+275,
+329,
+330,
+344,
+347,
+402,
+450,
+455,
+457,
+459,
+464,
+533,
+537,
+538,
+552
+],
+"why": "maxDowns",
+"t": 575,
+"kills": 41,
+"potions": 3,
+"dmg": {
+"nam_lao": 3154,
+"nam_bao_tu_shot": 2352,
+"nam_dam": 2814,
+"trap": 670
+},
+"hits": {
+"nam_lao": 38,
+"nam_bao_tu_shot": 28,
+"nam_dam": 34,
+"trap": 8
+},
+"distTiles": 1505,
+"uniqTiles": 517,
+"fightS": 282,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 137,
+"nam_dam": 92,
+"nam_bao_tu": 34,
+"nam_den": 18
+},
+"losS": 29,
+"stuckS": 15,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.9,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 55,
+"src": "nam_dam",
+"tx": 3,
+"ty": 26,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 157,
+"src": "nam_dam",
+"tx": 14,
+"ty": 17,
+"near3": [
+"nam_dam",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 210,
+"src": "nam_dam",
+"tx": 17,
+"ty": 17,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 282,
+"src": "nam_dam",
+"tx": 29,
+"ty": 33,
+"near3": [
+"nam_lao",
+"nam_den",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 418,
+"src": "nam_dam",
+"tx": 38,
+"ty": 39,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 508,
+"src": "nam_lao",
+"tx": 26,
+"ty": 13,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+22,
+23,
+28,
+45,
+49,
+73,
+76,
+79,
+87,
+90,
+92,
+93,
+106,
+143,
+145,
+156,
+183,
+186,
+205,
+232,
+233,
+280,
+295,
+296,
+320,
+327,
+331,
+337,
+350,
+362,
+435,
+444,
+445,
+445,
+475,
+533,
+535,
+539
+],
+"why": "exit",
+"t": 602,
+"kills": 40,
+"potions": 3,
+"dmg": {
+"nam_lao": 2333,
+"nam_bao_tu_shot": 1462,
+"nam_dam": 3204,
+"trap": 756
+},
+"hits": {
+"nam_lao": 28,
+"nam_bao_tu_shot": 17,
+"nam_dam": 39,
+"trap": 9
+},
+"distTiles": 1575,
+"uniqTiles": 556,
+"fightS": 264,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 120,
+"nam_dam": 89,
+"nam_bao_tu": 29,
+"nam_den": 25
+},
+"losS": 28,
+"stuckS": 13,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.5,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 161,
+"src": "nam_bao_tu_shot",
+"tx": 27,
+"ty": 33,
+"near3": [
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 201,
+"src": "nam_lao",
+"tx": 39,
+"ty": 11,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 310,
+"src": "trap",
+"tx": 25,
+"ty": 39,
+"near3": [],
+"boss": false
+},
+{
+"t": 361,
+"src": "nam_lao",
+"tx": 1,
+"ty": 25,
+"near3": [
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+11,
+22,
+23,
+25,
+36,
+38,
+44,
+46,
+52,
+54,
+56,
+62,
+67,
+68,
+86,
+92,
+94,
+97,
+98,
+102,
+116,
+117,
+123,
+152,
+168,
+174,
+176,
+222,
+227,
+242,
+246,
+247,
+251,
+298,
+306,
+329,
+329,
+335,
+337,
+450,
+454
+],
+"why": "exit",
+"t": 459,
+"kills": 42,
+"potions": 3,
+"dmg": {
+"nam_lao": 3555,
+"nam_bao_tu_shot": 1900,
+"nam_dam": 1545,
+"trap": 96
+},
+"hits": {
+"nam_lao": 36,
+"nam_bao_tu_shot": 19,
+"nam_dam": 15,
+"trap": 1
+},
+"distTiles": 1339,
+"uniqTiles": 550,
+"fightS": 213,
+"idleS": 5,
+"bossAlive": false,
+"engS": {
+"nam_lao": 117,
+"nam_dam": 57,
+"nam_bao_tu": 30,
+"nam_den": 9
+},
+"losS": 17,
+"stuckS": 9,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.5,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 55,
+"src": "nam_dam",
+"tx": 3,
+"ty": 26,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 143,
+"src": "nam_bao_tu_shot",
+"tx": 16,
+"ty": 27,
+"near3": [
+"nam_bao_tu",
+"nam_den"
+],
+"boss": false
+},
+{
+"t": 202,
+"src": "nam_dam",
+"tx": 27,
+"ty": 11,
+"near3": [
+"nam_lao",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 259,
+"src": "nam_lao",
+"tx": 34,
+"ty": 9,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 372,
+"src": "nam_lao",
+"tx": 4,
+"ty": 37,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+11,
+11,
+22,
+27,
+37,
+47,
+50,
+68,
+74,
+79,
+84,
+87,
+95,
+97,
+114,
+157,
+159,
+169,
+174,
+179,
+183,
+184,
+201,
+209,
+212,
+215,
+229,
+232,
+243,
+245,
+282,
+291,
+308,
+344,
+370,
+387,
+389,
+389,
+397,
+448,
+450,
+451,
+501
+],
+"why": "exit",
+"t": 505,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 3131,
+"nam_bao_tu_shot": 1522,
+"nam_dam": 3198,
+"trap": 396
+},
+"hits": {
+"nam_lao": 32,
+"nam_bao_tu_shot": 15,
+"nam_dam": 32,
+"trap": 4
+},
+"distTiles": 1520,
+"uniqTiles": 571,
+"fightS": 222,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 105,
+"nam_dam": 75,
+"nam_bao_tu": 28,
+"nam_den": 15
+},
+"losS": 19,
+"stuckS": 11,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.5,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 55,
+"src": "nam_dam",
+"tx": 3,
+"ty": 27,
+"near3": [
+"nam_dam",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 92,
+"src": "nam_dam",
+"tx": 5,
+"ty": 23,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 158,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 23,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 235,
+"src": "nam_lao",
+"tx": 15,
+"ty": 17,
+"near3": [
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 369,
+"src": "nam_lao",
+"tx": 5,
+"ty": 33,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+11,
+18,
+25,
+35,
+46,
+74,
+75,
+79,
+86,
+106,
+111,
+112,
+113,
+125,
+157,
+157,
+174,
+178,
+196,
+216,
+221,
+221,
+242,
+244,
+247,
+260,
+268,
+283,
+284,
+284,
+302,
+346,
+383,
+388,
+389,
+393,
+399,
+448,
+452,
+454,
+503
+],
+"why": "exit",
+"t": 513,
+"kills": 42,
+"potions": 3,
+"dmg": {
+"nam_lao": 2674,
+"nam_bao_tu_shot": 2231,
+"nam_dam": 2978,
+"trap": 495
+},
+"hits": {
+"nam_lao": 27,
+"nam_bao_tu_shot": 22,
+"nam_dam": 30,
+"trap": 5
+},
+"distTiles": 1519,
+"uniqTiles": 603,
+"fightS": 232,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 115,
+"nam_dam": 71,
+"nam_bao_tu": 30,
+"nam_den": 15
+},
+"losS": 18,
+"stuckS": 11,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.2,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 79,
+"src": "nam_dam",
+"tx": 3,
+"ty": 24,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 141,
+"src": "nam_bao_tu_shot",
+"tx": 4,
+"ty": 1,
+"near3": [],
+"boss": false
+},
+{
+"t": 317,
+"src": "nam_lao",
+"tx": 33,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 428,
+"src": "nam_lao",
+"tx": 4,
+"ty": 35,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+18,
+19,
+26,
+29,
+43,
+49,
+62,
+64,
+95,
+100,
+105,
+114,
+123,
+135,
+141,
+191,
+196,
+206,
+210,
+225,
+229,
+230,
+264,
+269,
+274,
+294,
+312,
+315,
+316,
+317,
+325,
+355,
+364,
+368,
+400,
+401,
+447,
+454,
+454,
+464,
+491,
+528
+],
+"why": "exit",
+"t": 576,
+"kills": 42,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 3256,
+"nam_lao": 4064,
+"nam_dam": 3052,
+"trap": 264
+},
+"hits": {
+"nam_bao_tu_shot": 25,
+"nam_lao": 31,
+"nam_dam": 23,
+"trap": 5
+},
+"distTiles": 1564,
+"uniqTiles": 593,
+"fightS": 256,
+"idleS": 6,
+"bossAlive": false,
+"engS": {
+"nam_lao": 102,
+"nam_dam": 69,
+"nam_bao_tu": 66,
+"nam_den": 18
+},
+"losS": 22,
+"stuckS": 7,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.2,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 86,
+"src": "nam_dam",
+"tx": 4,
+"ty": 19,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 184,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 22,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 223,
+"src": "nam_dam",
+"tx": 17,
+"ty": 18,
+"near3": [
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 283,
+"src": "nam_lao",
+"tx": 29,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 456,
+"src": "nam_lao",
+"tx": 3,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 577,
+"src": "nam_bao_tu_shot",
+"tx": 27,
+"ty": 9,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+18,
+18,
+23,
+36,
+56,
+56,
+69,
+69,
+77,
+107,
+108,
+109,
+114,
+122,
+182,
+205,
+220,
+222,
+237,
+269,
+278,
+280,
+297,
+302,
+319,
+328,
+329,
+335,
+366,
+370,
+375,
+382,
+416,
+418,
+451,
+477,
+556,
+561,
+570
+],
+"why": "exit",
+"t": 615,
+"kills": 39,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 4725,
+"nam_lao": 5166,
+"nam_dam": 2927,
+"trap": 226
+},
+"hits": {
+"nam_bao_tu_shot": 37,
+"nam_lao": 39,
+"nam_dam": 23,
+"trap": 4
+},
+"distTiles": 1632,
+"uniqTiles": 592,
+"fightS": 318,
+"idleS": 6,
+"bossAlive": false,
+"engS": {
+"nam_lao": 133,
+"nam_bao_tu": 93,
+"nam_dam": 67,
+"nam_den": 25
+},
+"losS": 21,
+"stuckS": 9,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.2,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 55,
+"src": "nam_bao_tu_shot",
+"tx": 11,
+"ty": 35,
+"near3": [],
+"boss": false
+},
+{
+"t": 113,
+"src": "nam_bao_tu_shot",
+"tx": 5,
+"ty": 2,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 171,
+"src": "nam_dam",
+"tx": 28,
+"ty": 12,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 259,
+"src": "nam_lao",
+"tx": 32,
+"ty": 10,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 341,
+"src": "nam_bao_tu_shot",
+"tx": 32,
+"ty": 11,
+"near3": [],
+"boss": false
+},
+{
+"t": 449,
+"src": "nam_lao",
+"tx": 5,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 571,
+"src": "nam_dam",
+"tx": 22,
+"ty": 16,
+"near3": [
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+18,
+18,
+27,
+32,
+42,
+53,
+55,
+67,
+75,
+84,
+84,
+86,
+97,
+136,
+141,
+145,
+150,
+157,
+191,
+212,
+220,
+224,
+245,
+281,
+291,
+309,
+328,
+367,
+414,
+416,
+470,
+485,
+489,
+498,
+570,
+587,
+602,
+605,
+610,
+662,
+681
+],
+"why": "exit",
+"t": 685,
+"kills": 41,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 4214,
+"nam_lao": 5758,
+"nam_dam": 3740,
+"trap": 38
+},
+"hits": {
+"nam_bao_tu_shot": 34,
+"nam_lao": 44,
+"nam_dam": 29,
+"trap": 1
+},
+"distTiles": 1851,
+"uniqTiles": 599,
+"fightS": 345,
+"idleS": 7,
+"bossAlive": false,
+"engS": {
+"nam_lao": 158,
+"nam_bao_tu": 83,
+"nam_dam": 76,
+"nam_den": 28
+},
+"losS": 23,
+"stuckS": 11,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.9,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 51,
+"src": "nam_dam",
+"tx": 9,
+"ty": 28,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 196,
+"src": "nam_dam",
+"tx": 37,
+"ty": 37,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 246,
+"src": "nam_lao",
+"tx": 34,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 311,
+"src": "nam_bao_tu_shot",
+"tx": 16,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 460,
+"src": "nam_dam",
+"tx": 27,
+"ty": 34,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 519,
+"src": "nam_lao",
+"tx": 15,
+"ty": 6,
+"near3": [
+"nam_lao",
+"nam_den",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+12,
+23,
+31,
+35,
+50,
+66,
+73,
+75,
+81,
+89,
+90,
+92,
+94,
+125,
+129,
+134,
+149,
+151,
+180,
+191,
+194,
+204,
+209,
+211,
+232,
+281,
+323,
+351,
+356,
+356,
+370,
+371,
+433,
+497,
+515,
+547,
+554
+],
+"why": "exit",
+"t": 569,
+"kills": 38,
+"potions": 3,
+"dmg": {
+"nam_lao": 4266,
+"nam_bao_tu_shot": 1410,
+"nam_dam": 2344,
+"trap": 84
+},
+"hits": {
+"nam_lao": 51,
+"nam_bao_tu_shot": 17,
+"nam_dam": 29,
+"trap": 1
+},
+"distTiles": 1492,
+"uniqTiles": 532,
+"fightS": 274,
+"idleS": 5,
+"bossAlive": false,
+"engS": {
+"nam_lao": 153,
+"nam_dam": 75,
+"nam_bao_tu": 29,
+"nam_den": 17
+},
+"losS": 28,
+"stuckS": 12,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.9,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 28,
+"src": "trap",
+"tx": 13,
+"ty": 41,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 63,
+"src": "nam_bao_tu_shot",
+"tx": 11,
+"ty": 30,
+"near3": [
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 107,
+"src": "nam_dam",
+"tx": 1,
+"ty": 20,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 175,
+"src": "nam_bao_tu_shot",
+"tx": 15,
+"ty": 21,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 231,
+"src": "nam_bao_tu_shot",
+"tx": 27,
+"ty": 12,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 278,
+"src": "nam_lao",
+"tx": 40,
+"ty": 11,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 403,
+"src": "trap",
+"tx": 25,
+"ty": 39,
+"near3": [],
+"boss": false
+},
+{
+"t": 429,
+"src": "nam_bao_tu_shot",
+"tx": 3,
+"ty": 32,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+26,
+42,
+42,
+58,
+77,
+86,
+88,
+91,
+94,
+105,
+129,
+132,
+166,
+196,
+220,
+231,
+243,
+245,
+247,
+268,
+271,
+310,
+312,
+318,
+324,
+351,
+398
+],
+"why": "maxDowns",
+"t": 429,
+"kills": 29,
+"potions": 3,
+"dmg": {
+"nam_lao": 3379,
+"nam_bao_tu_shot": 2266,
+"nam_dam": 2746,
+"trap": 443
+},
+"hits": {
+"nam_lao": 40,
+"nam_bao_tu_shot": 28,
+"nam_dam": 32,
+"trap": 6
+},
+"distTiles": 1118,
+"uniqTiles": 434,
+"fightS": 225,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 105,
+"nam_dam": 93,
+"nam_bao_tu": 20,
+"nam_den": 7
+},
+"losS": 12,
+"stuckS": 10,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.9,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 75,
+"src": "nam_bao_tu_shot",
+"tx": 3,
+"ty": 19,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 239,
+"src": "nam_bao_tu_shot",
+"tx": 41,
+"ty": 12,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 292,
+"src": "nam_lao",
+"tx": 34,
+"ty": 7,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 396,
+"src": "nam_dam",
+"tx": 32,
+"ty": 37,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 452,
+"src": "nam_lao",
+"tx": 6,
+"ty": 31,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 549,
+"src": "nam_dam",
+"tx": 28,
+"ty": 14,
+"near3": [
+"nam_den",
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+22,
+23,
+27,
+42,
+43,
+49,
+65,
+65,
+70,
+71,
+93,
+97,
+131,
+137,
+145,
+147,
+190,
+192,
+212,
+213,
+219,
+265,
+271,
+324,
+326,
+335,
+346,
+409,
+415,
+450,
+479,
+483,
+484,
+488,
+571,
+573,
+625,
+626
+],
+"why": "exit",
+"t": 631,
+"kills": 40,
+"potions": 3,
+"dmg": {
+"nam_lao": 3057,
+"nam_bao_tu_shot": 2475,
+"nam_dam": 1932,
+"trap": 336
+},
+"hits": {
+"nam_lao": 37,
+"nam_bao_tu_shot": 30,
+"nam_dam": 23,
+"trap": 4
+},
+"distTiles": 1700,
+"uniqTiles": 566,
+"fightS": 269,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 142,
+"nam_dam": 73,
+"nam_bao_tu": 33,
+"nam_den": 21
+},
+"losS": 30,
+"stuckS": 12,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.5,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 58,
+"src": "nam_dam",
+"tx": 3,
+"ty": 26,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 156,
+"src": "nam_bao_tu_shot",
+"tx": 27,
+"ty": 10,
+"near3": [
+"nam_lao",
+"nam_dam",
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 186,
+"src": "nam_bao_tu_shot",
+"tx": 28,
+"ty": 34,
+"near3": [
+"nam_den",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 302,
+"src": "nam_dam",
+"tx": 38,
+"ty": 38,
+"near3": [
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+12,
+21,
+27,
+30,
+41,
+46,
+51,
+74,
+83,
+84,
+91,
+92,
+97,
+137,
+155,
+172,
+182,
+185,
+193,
+196,
+211,
+217,
+236,
+238,
+238,
+240,
+262,
+323,
+325,
+326,
+327,
+372,
+379,
+389,
+390,
+443
+],
+"why": "exit",
+"t": 447,
+"kills": 37,
+"potions": 3,
+"dmg": {
+"nam_lao": 2884,
+"nam_bao_tu_shot": 1663,
+"nam_dam": 2390,
+"trap": 297
+},
+"hits": {
+"nam_lao": 28,
+"nam_bao_tu_shot": 18,
+"nam_dam": 24,
+"trap": 3
+},
+"distTiles": 1357,
+"uniqTiles": 579,
+"fightS": 185,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 89,
+"nam_dam": 62,
+"nam_bao_tu": 21,
+"nam_den": 13
+},
+"losS": 17,
+"stuckS": 7,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.5,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 44,
+"src": "nam_dam",
+"tx": 10,
+"ty": 32,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 86,
+"src": "nam_bao_tu_shot",
+"tx": 3,
+"ty": 16,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 225,
+"src": "nam_lao",
+"tx": 35,
+"ty": 4,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 322,
+"src": "nam_dam",
+"tx": 38,
+"ty": 38,
+"near3": [
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+11,
+11,
+22,
+26,
+27,
+44,
+57,
+64,
+66,
+69,
+70,
+77,
+82,
+104,
+132,
+137,
+141,
+152,
+154,
+155,
+155,
+179,
+197,
+198,
+199,
+200,
+245,
+259,
+266,
+271,
+274,
+274,
+332,
+354,
+380,
+457,
+460
+],
+"why": "exit",
+"t": 464,
+"kills": 37,
+"potions": 3,
+"dmg": {
+"nam_lao": 2598,
+"nam_bao_tu_shot": 1952,
+"nam_dam": 2253,
+"trap": 297
+},
+"hits": {
+"nam_lao": 26,
+"nam_bao_tu_shot": 19,
+"nam_dam": 22,
+"trap": 3
+},
+"distTiles": 1438,
+"uniqTiles": 554,
+"fightS": 190,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 95,
+"nam_dam": 56,
+"nam_bao_tu": 26,
+"nam_den": 13
+},
+"losS": 19,
+"stuckS": 9,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.5,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 53,
+"src": "nam_bao_tu_shot",
+"tx": 5,
+"ty": 22,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 131,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 22,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 186,
+"src": "nam_dam",
+"tx": 28,
+"ty": 12,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 251,
+"src": "nam_lao",
+"tx": 34,
+"ty": 6,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 358,
+"src": "nam_lao",
+"tx": 3,
+"ty": 33,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+12,
+20,
+21,
+37,
+42,
+49,
+60,
+72,
+76,
+79,
+80,
+84,
+85,
+126,
+145,
+148,
+160,
+167,
+186,
+194,
+199,
+202,
+217,
+223,
+240,
+245,
+251,
+281,
+321,
+355,
+356,
+377,
+378,
+390,
+442,
+449,
+450,
+505,
+509
+],
+"why": "exit",
+"t": 514,
+"kills": 40,
+"potions": 3,
+"dmg": {
+"nam_lao": 3259,
+"nam_bao_tu_shot": 2560,
+"nam_dam": 2192,
+"trap": 198
+},
+"hits": {
+"nam_lao": 33,
+"nam_bao_tu_shot": 25,
+"nam_dam": 22,
+"trap": 2
+},
+"distTiles": 1549,
+"uniqTiles": 578,
+"fightS": 226,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 119,
+"nam_dam": 60,
+"nam_bao_tu": 28,
+"nam_den": 19
+},
+"losS": 25,
+"stuckS": 9,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.2,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 96,
+"src": "nam_bao_tu_shot",
+"tx": 5,
+"ty": 20,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 259,
+"src": "nam_dam",
+"tx": 33,
+"ty": 33,
+"near3": [
+"nam_den",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 335,
+"src": "nam_bao_tu_shot",
+"tx": 34,
+"ty": 7,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 448,
+"src": "nam_lao",
+"tx": 5,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+18,
+19,
+24,
+43,
+52,
+59,
+70,
+75,
+84,
+88,
+113,
+117,
+121,
+125,
+157,
+170,
+170,
+176,
+192,
+200,
+203,
+250,
+251,
+269,
+272,
+277,
+294,
+314,
+318,
+322,
+324,
+377,
+381,
+411,
+446,
+446,
+471,
+481,
+488,
+553
+],
+"why": "exit",
+"t": 588,
+"kills": 40,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 2902,
+"nam_lao": 4435,
+"nam_dam": 2324,
+"trap": 114
+},
+"hits": {
+"nam_bao_tu_shot": 23,
+"nam_lao": 34,
+"nam_dam": 18,
+"trap": 3
+},
+"distTiles": 1527,
+"uniqTiles": 560,
+"fightS": 286,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 128,
+"nam_bao_tu": 73,
+"nam_dam": 65,
+"nam_den": 20
+},
+"losS": 24,
+"stuckS": 10,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.2,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 85,
+"src": "nam_bao_tu_shot",
+"tx": 2,
+"ty": 22,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 184,
+"src": "nam_lao",
+"tx": 27,
+"ty": 13,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 342,
+"src": "nam_dam",
+"tx": 35,
+"ty": 38,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 400,
+"src": "nam_bao_tu_shot",
+"tx": 5,
+"ty": 37,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+18,
+18,
+25,
+32,
+52,
+62,
+68,
+81,
+97,
+109,
+110,
+111,
+116,
+123,
+158,
+162,
+173,
+174,
+201,
+207,
+211,
+238,
+243,
+256,
+259,
+260,
+265,
+273,
+341,
+351,
+388,
+389,
+389,
+394,
+424,
+424,
+430,
+519
+],
+"why": "exit",
+"t": 523,
+"kills": 38,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 2642,
+"nam_lao": 4000,
+"nam_dam": 2699,
+"trap": 38
+},
+"hits": {
+"nam_bao_tu_shot": 21,
+"nam_lao": 30,
+"nam_dam": 21,
+"trap": 1
+},
+"distTiles": 1359,
+"uniqTiles": 556,
+"fightS": 261,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 114,
+"nam_bao_tu": 73,
+"nam_dam": 56,
+"nam_den": 18
+},
+"losS": 16,
+"stuckS": 8,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 42,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3",
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+],
+"opt": "B1"
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 42,
+"floor": {
+"n": 42,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 29,
+"atkFloorN": 42,
+"hitsToKill": 8.2,
+"hitPctHp": 9,
+"boss": null
+},
+"downs": [
+{
+"t": 85,
+"src": "nam_dam",
+"tx": 5,
+"ty": 20,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 176,
+"src": "nam_dam",
+"tx": 13,
+"ty": 20,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 265,
+"src": "nam_dam",
+"tx": 31,
+"ty": 32,
+"near3": [
+"nam_den",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 310,
+"src": "nam_bao_tu_shot",
+"tx": 41,
+"ty": 9,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 368,
+"src": "nam_lao",
+"tx": 33,
+"ty": 11,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 481,
+"src": "nam_lao",
+"tx": 4,
+"ty": 36,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 515,
+"src": "nam_lao",
+"tx": 1,
+"ty": 31,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+18,
+18,
+24,
+30,
+48,
+51,
+57,
+65,
+73,
+82,
+93,
+106,
+111,
+121,
+161,
+166,
+202,
+206,
+225,
+238,
+273,
+274,
+307,
+307,
+320,
+345,
+350,
+409,
+415,
+419,
+451,
+453,
+507,
+513,
+534,
+543,
+546,
+594,
+600,
+617
+],
+"why": "exit",
+"t": 652,
+"kills": 40,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 6115,
+"nam_lao": 4735,
+"nam_dam": 2621,
+"trap": 301
+},
+"hits": {
+"nam_bao_tu_shot": 48,
+"nam_lao": 37,
+"nam_dam": 21,
+"trap": 5
+},
+"distTiles": 1750,
+"uniqTiles": 602,
+"fightS": 330,
+"idleS": 1,
+"bossAlive": false,
+"engS": {
+"nam_lao": 150,
+"nam_bao_tu": 86,
+"nam_dam": 73,
+"nam_den": 22
+},
+"losS": 30,
+"stuckS": 14,
+"kinds": [
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+13
+],
+[
+"nam_bao_tu",
+12
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"dmgMul": 0.8888888888888888,
+"opt": "C"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.9,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 145,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 23,
+"near3": [
+"nam_bao_tu",
+"nam_den"
+],
+"boss": false
+},
+{
+"t": 200,
+"src": "nam_dam",
+"tx": 16,
+"ty": 23,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 267,
+"src": "nam_dam",
+"tx": 29,
+"ty": 34,
+"near3": [
+"nam_den",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 315,
+"src": "other",
+"tx": 34,
+"ty": 7,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 459,
+"src": "other",
+"tx": 6,
+"ty": 31,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+12,
+23,
+24,
+30,
+45,
+50,
+52,
+64,
+67,
+75,
+81,
+83,
+90,
+107,
+164,
+169,
+172,
+187,
+193,
+194,
+219,
+223,
+238,
+267,
+275,
+280,
+282,
+299,
+353,
+353,
+357,
+362,
+363,
+390,
+448,
+449,
+453,
+480,
+482,
+537,
+541,
+593
+],
+"why": "exit",
+"t": 597,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"other": 2889,
+"nam_bao_tu_shot": 2304,
+"nam_dam": 2038
+},
+"hits": {
+"other": 31,
+"nam_bao_tu_shot": 31,
+"nam_dam": 28
+},
+"distTiles": 1558,
+"uniqTiles": 568,
+"fightS": 258,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 112,
+"nam_dam": 92,
+"nam_bao_tu": 36,
+"nam_den": 19
+},
+"losS": 21,
+"stuckS": 8,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"dmgMul": 0.8888888888888888,
+"opt": "C"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.9,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 28,
+"src": "other",
+"tx": 13,
+"ty": 41,
+"near3": [
+"nam_bao_tu",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 87,
+"src": "nam_bao_tu_shot",
+"tx": 3,
+"ty": 23,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 118,
+"src": "nam_bao_tu_shot",
+"tx": 1,
+"ty": 19,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 207,
+"src": "nam_bao_tu_shot",
+"tx": 16,
+"ty": 22,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 277,
+"src": "nam_dam",
+"tx": 28,
+"ty": 9,
+"near3": [
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 334,
+"src": "other",
+"tx": 34,
+"ty": 5,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 444,
+"src": "nam_dam",
+"tx": 36,
+"ty": 37,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 473,
+"src": "other",
+"tx": 8,
+"ty": 34,
+"near3": [
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+26,
+41,
+47,
+63,
+67,
+69,
+81,
+110,
+141,
+144,
+146,
+152,
+162,
+203,
+206,
+207,
+227,
+228,
+254,
+258,
+273,
+290,
+292,
+293,
+310,
+323,
+323,
+328,
+361,
+372,
+398,
+468,
+472
+],
+"why": "maxDowns",
+"t": 473,
+"kills": 35,
+"potions": 3,
+"dmg": {
+"other": 4050,
+"nam_bao_tu_shot": 2418,
+"nam_dam": 2388
+},
+"hits": {
+"other": 44,
+"nam_bao_tu_shot": 33,
+"nam_dam": 33
+},
+"distTiles": 1253,
+"uniqTiles": 463,
+"fightS": 238,
+"idleS": 6,
+"bossAlive": false,
+"engS": {
+"nam_lao": 107,
+"nam_dam": 90,
+"nam_bao_tu": 29,
+"nam_den": 12
+},
+"losS": 19,
+"stuckS": 11,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3",
+"dmgMul": 0.8888888888888888,
+"opt": "C"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.9,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 58,
+"src": "nam_dam",
+"tx": 3,
+"ty": 27,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 161,
+"src": "nam_dam",
+"tx": 16,
+"ty": 22,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 208,
+"src": "nam_dam",
+"tx": 17,
+"ty": 22,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 236,
+"src": "nam_bao_tu_shot",
+"tx": 16,
+"ty": 18,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 287,
+"src": "other",
+"tx": 24,
+"ty": 16,
+"near3": [
+"nam_den",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 327,
+"src": "nam_bao_tu_shot",
+"tx": 41,
+"ty": 12,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 372,
+"src": "other",
+"tx": 37,
+"ty": 7,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 418,
+"src": "other",
+"tx": 35,
+"ty": 5,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+22,
+23,
+28,
+45,
+49,
+76,
+79,
+83,
+97,
+98,
+99,
+102,
+113,
+185,
+189,
+220,
+226,
+230,
+252,
+257,
+283,
+287,
+301,
+302,
+304,
+360,
+360,
+412,
+417
+],
+"why": "maxDowns",
+"t": 418,
+"kills": 31,
+"potions": 3,
+"dmg": {
+"other": 3116,
+"nam_bao_tu_shot": 2513,
+"nam_dam": 3136
+},
+"hits": {
+"other": 33,
+"nam_bao_tu_shot": 34,
+"nam_dam": 43
+},
+"distTiles": 1113,
+"uniqTiles": 364,
+"fightS": 222,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 91,
+"nam_dam": 86,
+"nam_bao_tu": 29,
+"nam_den": 16
+},
+"losS": 19,
+"stuckS": 12,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D1",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.3,
+"hitPctHp": 8.7,
+"boss": null
+},
+"downs": [
+{
+"t": 53,
+"src": "nam_bao_tu_shot",
+"tx": 7,
+"ty": 25,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 142,
+"src": "nam_dam",
+"tx": 16,
+"ty": 23,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 186,
+"src": "nam_dam",
+"tx": 14,
+"ty": 19,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 221,
+"src": "nam_bao_tu_shot",
+"tx": 29,
+"ty": 17,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 357,
+"src": "nam_dam",
+"tx": 36,
+"ty": 37,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 399,
+"src": "nam_lao",
+"tx": 3,
+"ty": 40,
+"near3": [
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+26,
+27,
+49,
+53,
+68,
+76,
+79,
+86,
+88,
+88,
+90,
+100,
+102,
+127,
+134,
+142,
+154,
+161,
+214,
+214,
+220,
+231,
+235,
+238,
+256,
+262,
+279,
+283,
+292,
+298,
+380,
+383,
+384,
+393,
+414,
+420,
+425,
+503,
+504
+],
+"why": "exit",
+"t": 509,
+"kills": 41,
+"potions": 3,
+"dmg": {
+"nam_lao": 3152,
+"nam_bao_tu_shot": 1538,
+"nam_dam": 2763,
+"trap": 84
+},
+"hits": {
+"nam_lao": 32,
+"nam_bao_tu_shot": 21,
+"nam_dam": 38,
+"trap": 1
+},
+"distTiles": 1309,
+"uniqTiles": 509,
+"fightS": 247,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_dam": 103,
+"nam_lao": 100,
+"nam_bao_tu": 26,
+"nam_den": 18
+},
+"losS": 23,
+"stuckS": 14,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"opt": "D1",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.3,
+"hitPctHp": 8.7,
+"boss": null
+},
+"downs": [
+{
+"t": 27,
+"src": "trap",
+"tx": 13,
+"ty": 41,
+"near3": [
+"nam_bao_tu",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 64,
+"src": "nam_bao_tu_shot",
+"tx": 11,
+"ty": 31,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 109,
+"src": "nam_dam",
+"tx": 2,
+"ty": 16,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 202,
+"src": "nam_dam",
+"tx": 16,
+"ty": 21,
+"near3": [
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 246,
+"src": "nam_dam",
+"tx": 17,
+"ty": 22,
+"near3": [
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 288,
+"src": "nam_lao",
+"tx": 28,
+"ty": 14,
+"near3": [
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 344,
+"src": "nam_lao",
+"tx": 34,
+"ty": 8,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 468,
+"src": "nam_lao",
+"tx": 3,
+"ty": 37,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+26,
+40,
+47,
+63,
+78,
+82,
+89,
+92,
+108,
+131,
+140,
+144,
+153,
+198,
+217,
+221,
+259,
+263,
+271,
+274,
+296,
+302,
+306,
+321,
+323,
+342,
+342,
+343,
+384,
+438
+],
+"why": "maxDowns",
+"t": 468,
+"kills": 32,
+"potions": 3,
+"dmg": {
+"nam_lao": 2828,
+"nam_bao_tu_shot": 2723,
+"nam_dam": 2931,
+"trap": 410
+},
+"hits": {
+"nam_lao": 30,
+"nam_bao_tu_shot": 36,
+"nam_dam": 40,
+"trap": 5
+},
+"distTiles": 1246,
+"uniqTiles": 456,
+"fightS": 226,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_dam": 97,
+"nam_lao": 89,
+"nam_bao_tu": 27,
+"nam_den": 14
+},
+"losS": 21,
+"stuckS": 14,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3",
+"opt": "D1",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.3,
+"hitPctHp": 8.7,
+"boss": null
+},
+"downs": [
+{
+"t": 47,
+"src": "nam_dam",
+"tx": 4,
+"ty": 27,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 96,
+"src": "nam_bao_tu_shot",
+"tx": 2,
+"ty": 21,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 167,
+"src": "nam_dam",
+"tx": 16,
+"ty": 19,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 258,
+"src": "nam_lao",
+"tx": 28,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 302,
+"src": "nam_lao",
+"tx": 37,
+"ty": 10,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 377,
+"src": "nam_lao",
+"tx": 15,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_den",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+21,
+22,
+24,
+63,
+66,
+74,
+76,
+82,
+88,
+96,
+118,
+121,
+130,
+156,
+164,
+166,
+166,
+184,
+187,
+208,
+216,
+229,
+265,
+271,
+272,
+289,
+296,
+301,
+339,
+350,
+390,
+416,
+417,
+418,
+421,
+447,
+481,
+482,
+509,
+555,
+562,
+564
+],
+"why": "exit",
+"t": 569,
+"kills": 44,
+"potions": 3,
+"dmg": {
+"nam_lao": 3778,
+"nam_bao_tu_shot": 2120,
+"nam_dam": 2632,
+"trap": 84
+},
+"hits": {
+"nam_lao": 40,
+"nam_bao_tu_shot": 28,
+"nam_dam": 37,
+"trap": 1
+},
+"distTiles": 1479,
+"uniqTiles": 544,
+"fightS": 270,
+"idleS": 5,
+"bossAlive": false,
+"engS": {
+"nam_lao": 122,
+"nam_dam": 101,
+"nam_bao_tu": 29,
+"nam_den": 18
+},
+"losS": 23,
+"stuckS": 14,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p4",
+"opt": "D1",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.3,
+"hitPctHp": 8.7,
+"boss": null
+},
+"downs": [
+{
+"t": 33,
+"src": "nam_bao_tu_shot",
+"tx": 16,
+"ty": 41,
+"near3": [],
+"boss": false
+},
+{
+"t": 71,
+"src": "nam_bao_tu_shot",
+"tx": 2,
+"ty": 21,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 148,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 22,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 197,
+"src": "nam_dam",
+"tx": 17,
+"ty": 18,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 258,
+"src": "trap",
+"tx": 23,
+"ty": 34,
+"near3": [],
+"boss": false
+},
+{
+"t": 306,
+"src": "nam_bao_tu_shot",
+"tx": 34,
+"ty": 5,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 412,
+"src": "nam_dam",
+"tx": 36,
+"ty": 37,
+"near3": [
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+29,
+29,
+41,
+53,
+54,
+62,
+71,
+71,
+84,
+98,
+99,
+101,
+108,
+138,
+146,
+171,
+171,
+193,
+213,
+218,
+237,
+240,
+241,
+241,
+265,
+271,
+273,
+289,
+290,
+303,
+305,
+344,
+347,
+366,
+431,
+446,
+447,
+447,
+458,
+535,
+569
+],
+"why": "exit",
+"t": 574,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 3035,
+"nam_bao_tu_shot": 2260,
+"nam_dam": 3199,
+"trap": 310
+},
+"hits": {
+"nam_lao": 31,
+"nam_bao_tu_shot": 31,
+"nam_dam": 43,
+"trap": 4
+},
+"distTiles": 1512,
+"uniqTiles": 525,
+"fightS": 253,
+"idleS": 6,
+"bossAlive": false,
+"engS": {
+"nam_lao": 106,
+"nam_dam": 95,
+"nam_bao_tu": 33,
+"nam_den": 18
+},
+"losS": 22,
+"stuckS": 12,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p5",
+"opt": "D1",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.3,
+"hitPctHp": 8.7,
+"boss": null
+},
+"downs": [
+{
+"t": 52,
+"src": "nam_bao_tu_shot",
+"tx": 10,
+"ty": 34,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 156,
+"src": "nam_bao_tu_shot",
+"tx": 15,
+"ty": 20,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 218,
+"src": "nam_dam",
+"tx": 16,
+"ty": 21,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 284,
+"src": "nam_dam",
+"tx": 23,
+"ty": 34,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 323,
+"src": "nam_lao",
+"tx": 41,
+"ty": 14,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 443,
+"src": "nam_dam",
+"tx": 38,
+"ty": 37,
+"near3": [
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+23,
+27,
+27,
+48,
+49,
+69,
+72,
+76,
+83,
+90,
+94,
+95,
+113,
+149,
+179,
+181,
+199,
+208,
+213,
+240,
+240,
+256,
+260,
+261,
+291,
+297,
+298,
+344,
+360,
+360,
+364,
+377,
+380,
+403,
+456,
+486,
+488,
+491,
+491,
+495,
+598
+],
+"why": "exit",
+"t": 603,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 2714,
+"nam_bao_tu_shot": 1943,
+"nam_dam": 2880,
+"trap": 252
+},
+"hits": {
+"nam_lao": 28,
+"nam_bao_tu_shot": 26,
+"nam_dam": 39,
+"trap": 3
+},
+"distTiles": 1599,
+"uniqTiles": 568,
+"fightS": 249,
+"idleS": 7,
+"bossAlive": false,
+"engS": {
+"nam_dam": 99,
+"nam_lao": 97,
+"nam_den": 27,
+"nam_bao_tu": 26
+},
+"losS": 28,
+"stuckS": 12,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D1",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+]
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.8,
+"hitPctHp": 8.7,
+"boss": null
+},
+"downs": [
+{
+"t": 149,
+"src": "nam_lao",
+"tx": 28,
+"ty": 39,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 215,
+"src": "nam_lao",
+"tx": 40,
+"ty": 10,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 274,
+"src": "nam_lao",
+"tx": 18,
+"ty": 5,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 411,
+"src": "nam_dam",
+"tx": 28,
+"ty": 12,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+11,
+22,
+23,
+24,
+38,
+42,
+44,
+55,
+57,
+64,
+64,
+66,
+68,
+74,
+96,
+101,
+111,
+115,
+117,
+118,
+165,
+169,
+175,
+183,
+202,
+208,
+237,
+239,
+250,
+252,
+254,
+326,
+349,
+349,
+350,
+361,
+364,
+430,
+432,
+433,
+475
+],
+"why": "exit",
+"t": 484,
+"kills": 42,
+"potions": 3,
+"dmg": {
+"nam_lao": 4323,
+"nam_bao_tu_shot": 2002,
+"nam_dam": 1558,
+"trap": 198
+},
+"hits": {
+"nam_lao": 38,
+"nam_bao_tu_shot": 22,
+"nam_dam": 18,
+"trap": 2
+},
+"distTiles": 1474,
+"uniqTiles": 561,
+"fightS": 213,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 113,
+"nam_dam": 69,
+"nam_bao_tu": 22,
+"nam_den": 9
+},
+"losS": 21,
+"stuckS": 10,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"opt": "D1",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+]
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.8,
+"hitPctHp": 8.7,
+"boss": null
+},
+"downs": [
+{
+"t": 73,
+"src": "nam_dam",
+"tx": 1,
+"ty": 22,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 145,
+"src": "nam_dam",
+"tx": 17,
+"ty": 22,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 239,
+"src": "nam_lao",
+"tx": 41,
+"ty": 16,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 280,
+"src": "nam_lao",
+"tx": 35,
+"ty": 11,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 399,
+"src": "nam_lao",
+"tx": 5,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 423,
+"src": "nam_bao_tu_shot",
+"tx": 3,
+"ty": 37,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+11,
+24,
+24,
+25,
+40,
+42,
+43,
+55,
+61,
+73,
+91,
+95,
+95,
+108,
+135,
+141,
+141,
+144,
+161,
+162,
+181,
+185,
+208,
+211,
+213,
+238,
+258,
+263,
+274,
+277,
+310,
+334,
+336,
+372,
+419,
+421,
+422,
+439,
+447,
+493,
+495,
+495
+],
+"why": "exit",
+"t": 540,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 4787,
+"nam_bao_tu_shot": 2373,
+"nam_dam": 1940,
+"trap": 297
+},
+"hits": {
+"nam_lao": 42,
+"nam_bao_tu_shot": 27,
+"nam_dam": 23,
+"trap": 3
+},
+"distTiles": 1670,
+"uniqTiles": 538,
+"fightS": 225,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 118,
+"nam_dam": 66,
+"nam_bao_tu": 24,
+"nam_den": 17
+},
+"losS": 24,
+"stuckS": 14,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3",
+"opt": "D1",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+]
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.8,
+"hitPctHp": 8.7,
+"boss": null
+},
+"downs": [
+{
+"t": 50,
+"src": "nam_bao_tu_shot",
+"tx": 10,
+"ty": 31,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 140,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 22,
+"near3": [
+"nam_dam",
+"nam_dam",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 181,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 20,
+"near3": [
+"nam_dam",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 229,
+"src": "nam_lao",
+"tx": 27,
+"ty": 9,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 308,
+"src": "nam_lao",
+"tx": 16,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+11,
+18,
+21,
+28,
+46,
+47,
+61,
+67,
+69,
+76,
+78,
+81,
+86,
+104,
+151,
+158,
+176,
+176,
+191,
+192,
+201,
+222,
+227,
+227,
+234,
+237,
+240,
+259,
+264,
+280,
+285,
+317,
+335,
+337,
+340,
+347,
+350,
+405,
+453,
+459,
+461,
+462
+],
+"why": "exit",
+"t": 467,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 3610,
+"nam_bao_tu_shot": 2808,
+"nam_dam": 2275,
+"trap": 99
+},
+"hits": {
+"nam_lao": 32,
+"nam_bao_tu_shot": 32,
+"nam_dam": 25,
+"trap": 1
+},
+"distTiles": 1373,
+"uniqTiles": 548,
+"fightS": 221,
+"idleS": 5,
+"bossAlive": false,
+"engS": {
+"nam_lao": 106,
+"nam_dam": 64,
+"nam_bao_tu": 35,
+"nam_den": 15
+},
+"losS": 17,
+"stuckS": 9,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D1",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+]
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.5,
+"hitPctHp": 8.7,
+"boss": null
+},
+"downs": [
+{
+"t": 61,
+"src": "nam_bao_tu_shot",
+"tx": 4,
+"ty": 20,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 216,
+"src": "nam_lao",
+"tx": 31,
+"ty": 30,
+"near3": [
+"nam_lao",
+"nam_dam",
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 360,
+"src": "nam_lao",
+"tx": 3,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 455,
+"src": "nam_bao_tu_shot",
+"tx": 28,
+"ty": 13,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+14,
+19,
+26,
+27,
+52,
+54,
+71,
+81,
+87,
+90,
+103,
+110,
+111,
+116,
+151,
+161,
+161,
+176,
+188,
+204,
+229,
+230,
+233,
+235,
+257,
+266,
+266,
+268,
+275,
+283,
+331,
+331,
+356,
+377,
+387,
+390,
+397,
+475,
+484,
+490,
+495,
+552,
+566
+],
+"why": "exit",
+"t": 569,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 3847,
+"nam_lao": 5523,
+"nam_dam": 2499,
+"trap": 152
+},
+"hits": {
+"nam_bao_tu_shot": 35,
+"nam_lao": 36,
+"nam_dam": 21,
+"trap": 4
+},
+"distTiles": 1501,
+"uniqTiles": 587,
+"fightS": 272,
+"idleS": 6,
+"bossAlive": false,
+"engS": {
+"nam_lao": 117,
+"nam_bao_tu": 64,
+"nam_dam": 62,
+"nam_den": 29
+},
+"losS": 22,
+"stuckS": 7,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"opt": "D1",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+]
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.5,
+"hitPctHp": 8.7,
+"boss": null
+},
+"downs": [
+{
+"t": 64,
+"src": "nam_bao_tu_shot",
+"tx": 5,
+"ty": 21,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_dam",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 173,
+"src": "nam_dam",
+"tx": 16,
+"ty": 16,
+"near3": [
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 239,
+"src": "nam_dam",
+"tx": 28,
+"ty": 11,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam",
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 316,
+"src": "nam_lao",
+"tx": 17,
+"ty": 8,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 364,
+"src": "nam_lao",
+"tx": 5,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 457,
+"src": "nam_dam",
+"tx": 25,
+"ty": 15,
+"near3": [
+"nam_den",
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+17,
+18,
+27,
+36,
+42,
+59,
+61,
+81,
+88,
+91,
+94,
+96,
+99,
+106,
+121,
+154,
+163,
+193,
+200,
+203,
+247,
+275,
+277,
+278,
+282,
+297,
+297,
+327,
+328,
+353,
+359,
+381,
+388,
+393,
+433,
+439,
+456,
+472,
+480,
+491,
+494,
+547,
+549
+],
+"why": "exit",
+"t": 555,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 4197,
+"nam_lao": 4908,
+"nam_dam": 3058,
+"trap": 38
+},
+"hits": {
+"nam_bao_tu_shot": 36,
+"nam_lao": 32,
+"nam_dam": 27,
+"trap": 1
+},
+"distTiles": 1500,
+"uniqTiles": 565,
+"fightS": 297,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 105,
+"nam_dam": 86,
+"nam_bao_tu": 81,
+"nam_den": 25
+},
+"losS": 19,
+"stuckS": 10,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3",
+"opt": "D1",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+]
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.5,
+"hitPctHp": 8.7,
+"boss": null
+},
+"downs": [
+{
+"t": 86,
+"src": "nam_bao_tu_shot",
+"tx": 1,
+"ty": 21,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 175,
+"src": "nam_bao_tu_shot",
+"tx": 15,
+"ty": 20,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 284,
+"src": "nam_lao",
+"tx": 41,
+"ty": 11,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_dam",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 349,
+"src": "nam_lao",
+"tx": 17,
+"ty": 11,
+"near3": [
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+14,
+18,
+38,
+43,
+48,
+67,
+70,
+71,
+72,
+85,
+104,
+110,
+114,
+124,
+152,
+162,
+170,
+192,
+222,
+224,
+225,
+230,
+233,
+250,
+294,
+311,
+320,
+322,
+322,
+361,
+363,
+389,
+395,
+398,
+402,
+403,
+431,
+471,
+527
+],
+"why": "exit",
+"t": 541,
+"kills": 39,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 3483,
+"nam_lao": 3701,
+"nam_dam": 2856,
+"trap": 414
+},
+"hits": {
+"nam_bao_tu_shot": 31,
+"nam_lao": 26,
+"nam_dam": 24,
+"trap": 7
+},
+"distTiles": 1453,
+"uniqTiles": 557,
+"fightS": 274,
+"idleS": 5,
+"bossAlive": false,
+"engS": {
+"nam_lao": 93,
+"nam_dam": 79,
+"nam_bao_tu": 77,
+"nam_den": 24
+},
+"losS": 27,
+"stuckS": 7,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D2",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.3,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 51,
+"src": "nam_dam",
+"tx": 11,
+"ty": 36,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 235,
+"src": "nam_lao",
+"tx": 40,
+"ty": 10,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 301,
+"src": "nam_lao",
+"tx": 17,
+"ty": 8,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 405,
+"src": "nam_bao_tu_shot",
+"tx": 3,
+"ty": 38,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 506,
+"src": "nam_dam",
+"tx": 27,
+"ty": 13,
+"near3": [
+"nam_den",
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+26,
+28,
+30,
+51,
+65,
+73,
+85,
+86,
+86,
+88,
+90,
+92,
+98,
+126,
+128,
+135,
+140,
+142,
+149,
+175,
+180,
+184,
+203,
+204,
+208,
+230,
+267,
+271,
+279,
+283,
+287,
+367,
+397,
+398,
+431,
+443,
+443,
+528,
+530,
+581,
+585
+],
+"why": "exit",
+"t": 591,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 3037,
+"nam_bao_tu_shot": 1566,
+"nam_dam": 2248,
+"trap": 168
+},
+"hits": {
+"nam_lao": 41,
+"nam_bao_tu_shot": 21,
+"nam_dam": 31,
+"trap": 2
+},
+"distTiles": 1584,
+"uniqTiles": 529,
+"fightS": 252,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 118,
+"nam_dam": 83,
+"nam_bao_tu": 26,
+"nam_den": 24
+},
+"losS": 25,
+"stuckS": 13,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"opt": "D2",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.3,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 59,
+"src": "nam_bao_tu_shot",
+"tx": 1,
+"ty": 29,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 161,
+"src": "nam_dam",
+"tx": 17,
+"ty": 22,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 213,
+"src": "nam_dam",
+"tx": 28,
+"ty": 13,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 359,
+"src": "nam_dam",
+"tx": 34,
+"ty": 38,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 411,
+"src": "nam_lao",
+"tx": 3,
+"ty": 35,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 494,
+"src": "nam_dam",
+"tx": 17,
+"ty": 19,
+"near3": [
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+24,
+29,
+30,
+56,
+56,
+76,
+79,
+84,
+86,
+91,
+94,
+99,
+118,
+154,
+157,
+178,
+194,
+201,
+222,
+228,
+231,
+250,
+259,
+276,
+276,
+287,
+291,
+321,
+322,
+376,
+377,
+402,
+437,
+439,
+440,
+441,
+517,
+517,
+521,
+523,
+532
+],
+"why": "exit",
+"t": 586,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 2555,
+"nam_bao_tu_shot": 1857,
+"nam_dam": 3322,
+"trap": 84
+},
+"hits": {
+"nam_lao": 34,
+"nam_bao_tu_shot": 25,
+"nam_dam": 45,
+"trap": 1
+},
+"distTiles": 1528,
+"uniqTiles": 565,
+"fightS": 257,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 120,
+"nam_dam": 95,
+"nam_bao_tu": 26,
+"nam_den": 16
+},
+"losS": 28,
+"stuckS": 14,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3",
+"opt": "D2",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.3,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 65,
+"src": "nam_bao_tu_shot",
+"tx": 3,
+"ty": 25,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 169,
+"src": "nam_dam",
+"tx": 17,
+"ty": 21,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 242,
+"src": "trap",
+"tx": 23,
+"ty": 34,
+"near3": [],
+"boss": false
+},
+{
+"t": 293,
+"src": "nam_lao",
+"tx": 40,
+"ty": 9,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 364,
+"src": "nam_lao",
+"tx": 17,
+"ty": 10,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 409,
+"src": "nam_lao",
+"tx": 3,
+"ty": 35,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+21,
+22,
+24,
+46,
+47,
+52,
+82,
+86,
+93,
+99,
+99,
+105,
+122,
+168,
+168,
+187,
+187,
+210,
+214,
+215,
+216,
+249,
+255,
+257,
+278,
+290,
+327,
+330,
+362,
+377,
+406,
+433,
+433,
+433,
+433,
+498,
+502,
+509,
+536,
+584,
+588
+],
+"why": "exit",
+"t": 594,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 3590,
+"nam_bao_tu_shot": 2306,
+"nam_dam": 2148,
+"trap": 239
+},
+"hits": {
+"nam_lao": 48,
+"nam_bao_tu_shot": 31,
+"nam_dam": 30,
+"trap": 3
+},
+"distTiles": 1532,
+"uniqTiles": 552,
+"fightS": 281,
+"idleS": 8,
+"bossAlive": false,
+"engS": {
+"nam_lao": 130,
+"nam_dam": 98,
+"nam_bao_tu": 31,
+"nam_den": 22
+},
+"losS": 29,
+"stuckS": 11,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p4",
+"opt": "D2",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.3,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 36,
+"src": "nam_bao_tu_shot",
+"tx": 15,
+"ty": 41,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 78,
+"src": "nam_dam",
+"tx": 5,
+"ty": 21,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 155,
+"src": "nam_dam",
+"tx": 16,
+"ty": 22,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 256,
+"src": "nam_bao_tu_shot",
+"tx": 30,
+"ty": 33,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 371,
+"src": "nam_dam",
+"tx": 37,
+"ty": 38,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 400,
+"src": "nam_lao",
+"tx": 4,
+"ty": 35,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+26,
+28,
+44,
+54,
+56,
+64,
+66,
+77,
+91,
+98,
+104,
+105,
+115,
+141,
+147,
+155,
+169,
+171,
+184,
+190,
+207,
+208,
+208,
+212,
+233,
+241,
+251,
+265,
+285,
+292,
+310,
+310,
+316,
+320,
+398,
+423,
+426,
+439,
+472,
+550,
+561
+],
+"why": "exit",
+"t": 566,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 2693,
+"nam_bao_tu_shot": 2586,
+"nam_dam": 2241,
+"trap": 336
+},
+"hits": {
+"nam_lao": 36,
+"nam_bao_tu_shot": 35,
+"nam_dam": 31,
+"trap": 4
+},
+"distTiles": 1442,
+"uniqTiles": 546,
+"fightS": 261,
+"idleS": 8,
+"bossAlive": false,
+"engS": {
+"nam_lao": 123,
+"nam_dam": 87,
+"nam_bao_tu": 35,
+"nam_den": 17
+},
+"losS": 20,
+"stuckS": 10,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p5",
+"opt": "D2",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.3,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 38,
+"src": "nam_bao_tu_shot",
+"tx": 11,
+"ty": 27,
+"near3": [
+"nam_dam",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 96,
+"src": "nam_dam",
+"tx": 4,
+"ty": 23,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 169,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 22,
+"near3": [
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 214,
+"src": "nam_dam",
+"tx": 17,
+"ty": 19,
+"near3": [
+"nam_dam",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 308,
+"src": "nam_lao",
+"tx": 41,
+"ty": 14,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 388,
+"src": "nam_lao",
+"tx": 16,
+"ty": 8,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 438,
+"src": "nam_bao_tu_shot",
+"tx": 6,
+"ty": 32,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+23,
+24,
+48,
+63,
+65,
+67,
+82,
+84,
+86,
+119,
+123,
+124,
+132,
+163,
+184,
+185,
+199,
+208,
+227,
+231,
+235,
+247,
+282,
+287,
+288,
+293,
+293,
+332,
+334,
+351,
+355,
+360,
+383,
+401,
+425,
+426,
+438,
+438,
+454,
+551,
+551
+],
+"why": "exit",
+"t": 557,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 2377,
+"nam_bao_tu_shot": 1883,
+"nam_dam": 3637,
+"trap": 504
+},
+"hits": {
+"nam_lao": 32,
+"nam_bao_tu_shot": 26,
+"nam_dam": 49,
+"trap": 6
+},
+"distTiles": 1502,
+"uniqTiles": 518,
+"fightS": 260,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_dam": 120,
+"nam_lao": 93,
+"nam_bao_tu": 31,
+"nam_den": 17
+},
+"losS": 24,
+"stuckS": 13,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D2",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.8,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 146,
+"src": "nam_dam",
+"tx": 29,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 201,
+"src": "nam_lao",
+"tx": 34,
+"ty": 5,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 328,
+"src": "nam_lao",
+"tx": 3,
+"ty": 37,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+11,
+22,
+23,
+24,
+36,
+41,
+44,
+46,
+56,
+58,
+60,
+61,
+69,
+72,
+92,
+96,
+98,
+98,
+102,
+103,
+112,
+112,
+139,
+158,
+165,
+191,
+208,
+223,
+231,
+235,
+241,
+243,
+279,
+286,
+315,
+322,
+347,
+348,
+350,
+394,
+439,
+443
+],
+"why": "exit",
+"t": 447,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 2458,
+"nam_bao_tu_shot": 1547,
+"nam_dam": 1628,
+"trap": 198
+},
+"hits": {
+"nam_lao": 28,
+"nam_bao_tu_shot": 17,
+"nam_dam": 18,
+"trap": 2
+},
+"distTiles": 1340,
+"uniqTiles": 538,
+"fightS": 189,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 95,
+"nam_dam": 60,
+"nam_bao_tu": 22,
+"nam_den": 13
+},
+"losS": 21,
+"stuckS": 5,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"opt": "D2",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.8,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 41,
+"src": "nam_dam",
+"tx": 9,
+"ty": 34,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 137,
+"src": "nam_lao",
+"tx": 26,
+"ty": 13,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 196,
+"src": "nam_lao",
+"tx": 34,
+"ty": 7,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+11,
+25,
+25,
+25,
+40,
+52,
+53,
+60,
+66,
+66,
+67,
+70,
+76,
+85,
+109,
+117,
+118,
+121,
+124,
+149,
+153,
+162,
+163,
+165,
+185,
+216,
+223,
+231,
+233,
+235,
+271,
+293,
+298,
+303,
+304,
+307,
+354,
+362,
+363
+],
+"why": "exit",
+"t": 412,
+"kills": 40,
+"potions": 3,
+"dmg": {
+"nam_lao": 1976,
+"nam_bao_tu_shot": 1547,
+"nam_dam": 2263,
+"trap": 297
+},
+"hits": {
+"nam_lao": 22,
+"nam_bao_tu_shot": 17,
+"nam_dam": 25,
+"trap": 3
+},
+"distTiles": 1240,
+"uniqTiles": 553,
+"fightS": 182,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 85,
+"nam_dam": 59,
+"nam_bao_tu": 25,
+"nam_den": 14
+},
+"losS": 19,
+"stuckS": 8,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3",
+"opt": "D2",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.8,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 57,
+"src": "nam_bao_tu_shot",
+"tx": 3,
+"ty": 24,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 126,
+"src": "nam_dam",
+"tx": 17,
+"ty": 18,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 197,
+"src": "nam_dam",
+"tx": 28,
+"ty": 36,
+"near3": [
+"nam_dam",
+"nam_den",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 355,
+"src": "nam_lao",
+"tx": 3,
+"ty": 32,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 448,
+"src": "nam_dam",
+"tx": 26,
+"ty": 16,
+"near3": [
+"nam_den",
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+11,
+18,
+21,
+25,
+34,
+34,
+49,
+50,
+73,
+75,
+79,
+80,
+90,
+93,
+115,
+120,
+141,
+152,
+168,
+169,
+169,
+203,
+208,
+211,
+226,
+227,
+236,
+237,
+247,
+260,
+287,
+292,
+321,
+328,
+366,
+372,
+375,
+381,
+412,
+448,
+464,
+465
+],
+"why": "exit",
+"t": 507,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 2678,
+"nam_bao_tu_shot": 2212,
+"nam_dam": 2148,
+"trap": 396
+},
+"hits": {
+"nam_lao": 30,
+"nam_bao_tu_shot": 25,
+"nam_dam": 25,
+"trap": 4
+},
+"distTiles": 1527,
+"uniqTiles": 553,
+"fightS": 219,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 105,
+"nam_dam": 70,
+"nam_bao_tu": 27,
+"nam_den": 17
+},
+"losS": 25,
+"stuckS": 9,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D2",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.5,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 206,
+"src": "nam_bao_tu_shot",
+"tx": 41,
+"ty": 11,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+14,
+19,
+26,
+27,
+35,
+47,
+47,
+56,
+57,
+59,
+65,
+67,
+71,
+72,
+81,
+104,
+114,
+114,
+117,
+142,
+142,
+143,
+144,
+172,
+182,
+184,
+184,
+185,
+228,
+245,
+248,
+249,
+249,
+281,
+289,
+291,
+326,
+356,
+360,
+360,
+370,
+428,
+441
+],
+"why": "exit",
+"t": 479,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 1787,
+"nam_lao": 3451,
+"nam_dam": 1785,
+"trap": 76
+},
+"hits": {
+"nam_bao_tu_shot": 16,
+"nam_lao": 29,
+"nam_dam": 15,
+"trap": 2
+},
+"distTiles": 1252,
+"uniqTiles": 577,
+"fightS": 217,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 93,
+"nam_bao_tu": 60,
+"nam_dam": 44,
+"nam_den": 19
+},
+"losS": 13,
+"stuckS": 2,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"opt": "D2",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.5,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 70,
+"src": "nam_dam",
+"tx": 3,
+"ty": 25,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 169,
+"src": "nam_dam",
+"tx": 16,
+"ty": 21,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 231,
+"src": "nam_dam",
+"tx": 29,
+"ty": 10,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 405,
+"src": "nam_lao",
+"tx": 5,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+17,
+18,
+27,
+36,
+60,
+61,
+81,
+86,
+93,
+103,
+105,
+109,
+121,
+121,
+168,
+190,
+197,
+206,
+212,
+239,
+244,
+253,
+282,
+282,
+282,
+286,
+299,
+306,
+358,
+363,
+380,
+426,
+426,
+428,
+429,
+436,
+453,
+482,
+494,
+500,
+508,
+508,
+537
+],
+"why": "exit",
+"t": 573,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 4345,
+"nam_lao": 1991,
+"nam_dam": 3502,
+"trap": 226
+},
+"hits": {
+"nam_bao_tu_shot": 38,
+"nam_lao": 17,
+"nam_dam": 33,
+"trap": 4
+},
+"distTiles": 1532,
+"uniqTiles": 629,
+"fightS": 261,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 83,
+"nam_dam": 82,
+"nam_bao_tu": 79,
+"nam_den": 18
+},
+"losS": 24,
+"stuckS": 11,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3",
+"opt": "D2",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.5,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 83,
+"src": "nam_dam",
+"tx": 3,
+"ty": 18,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 126,
+"src": "nam_bao_tu_shot",
+"tx": 3,
+"ty": 5,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 232,
+"src": "nam_bao_tu_shot",
+"tx": 28,
+"ty": 12,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 307,
+"src": "nam_bao_tu_shot",
+"tx": 34,
+"ty": 6,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 510,
+"src": "nam_dam",
+"tx": 27,
+"ty": 17,
+"near3": [
+"nam_den",
+"nam_dam",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+14,
+18,
+35,
+35,
+48,
+61,
+63,
+75,
+101,
+110,
+115,
+117,
+140,
+151,
+166,
+191,
+202,
+218,
+218,
+249,
+254,
+263,
+264,
+278,
+288,
+289,
+305,
+352,
+354,
+383,
+388,
+410,
+410,
+415,
+416,
+426,
+439,
+506,
+522,
+530,
+536,
+543
+],
+"why": "exit",
+"t": 590,
+"kills": 42,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 4591,
+"nam_lao": 3035,
+"nam_dam": 2877,
+"trap": 451
+},
+"hits": {
+"nam_bao_tu_shot": 41,
+"nam_lao": 26,
+"nam_dam": 25,
+"trap": 7
+},
+"distTiles": 1627,
+"uniqTiles": 564,
+"fightS": 287,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_bao_tu": 106,
+"nam_lao": 83,
+"nam_dam": 76,
+"nam_den": 23
+},
+"losS": 21,
+"stuckS": 10,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p4",
+"opt": "A"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.9,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 50,
+"src": "nam_dam",
+"tx": 10,
+"ty": 31,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 89,
+"src": "nam_bao_tu_shot",
+"tx": 1,
+"ty": 23,
+"near3": [
+"nam_dam",
+"nam_dam",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 119,
+"src": "nam_bao_tu_shot",
+"tx": 3,
+"ty": 13,
+"near3": [],
+"boss": false
+},
+{
+"t": 183,
+"src": "nam_bao_tu_shot",
+"tx": 16,
+"ty": 22,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 223,
+"src": "nam_dam",
+"tx": 17,
+"ty": 23,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 247,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 23,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 315,
+"src": "nam_bao_tu_shot",
+"tx": 30,
+"ty": 33,
+"near3": [
+"nam_lao",
+"nam_den",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 443,
+"src": "nam_dam",
+"tx": 36,
+"ty": 37,
+"near3": [
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+12,
+13,
+26,
+27,
+42,
+67,
+69,
+78,
+87,
+116,
+118,
+119,
+133,
+149,
+155,
+200,
+204,
+235,
+240,
+259,
+266,
+277,
+287,
+322,
+329,
+331,
+355,
+356,
+363,
+367,
+373,
+392,
+401
+],
+"why": "maxDowns",
+"t": 443,
+"kills": 33,
+"potions": 3,
+"dmg": {
+"nam_lao": 1554,
+"nam_bao_tu_shot": 3405,
+"nam_dam": 3658,
+"trap": 252
+},
+"hits": {
+"nam_lao": 14,
+"nam_bao_tu_shot": 42,
+"nam_dam": 44,
+"trap": 3
+},
+"distTiles": 1139,
+"uniqTiles": 426,
+"fightS": 221,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_dam": 99,
+"nam_lao": 67,
+"nam_bao_tu": 40,
+"nam_den": 15
+},
+"losS": 19,
+"stuckS": 12,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p5",
+"opt": "A"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 31,
+"atkFloorN": 45,
+"hitsToKill": 8.9,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 47,
+"src": "nam_dam",
+"tx": 10,
+"ty": 32,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 81,
+"src": "nam_bao_tu_shot",
+"tx": 2,
+"ty": 23,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 119,
+"src": "nam_bao_tu_shot",
+"tx": 4,
+"ty": 18,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 213,
+"src": "nam_dam",
+"tx": 27,
+"ty": 12,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 237,
+"src": "nam_dam",
+"tx": 38,
+"ty": 38,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 285,
+"src": "nam_lao",
+"tx": 34,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 325,
+"src": "nam_lao",
+"tx": 40,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 362,
+"src": "nam_lao",
+"tx": 39,
+"ty": 7,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+12,
+25,
+26,
+27,
+64,
+66,
+75,
+80,
+94,
+104,
+110,
+115,
+138,
+145,
+176,
+185,
+189,
+191,
+194,
+203,
+232,
+235,
+244,
+249,
+251,
+273,
+360
+],
+"why": "maxDowns",
+"t": 362,
+"kills": 28,
+"potions": 3,
+"dmg": {
+"nam_lao": 3380,
+"nam_bao_tu_shot": 2666,
+"nam_dam": 2564,
+"trap": 84
+},
+"hits": {
+"nam_lao": 32,
+"nam_bao_tu_shot": 32,
+"nam_dam": 31,
+"trap": 1
+},
+"distTiles": 986,
+"uniqTiles": 327,
+"fightS": 196,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 79,
+"nam_dam": 78,
+"nam_bao_tu": 33,
+"nam_den": 6
+},
+"losS": 7,
+"stuckS": 11,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D3",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.07,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.3,
+"hitPctHp": 7,
+"boss": null
+},
+"downs": [
+{
+"t": 133,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 20,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 185,
+"src": "nam_dam",
+"tx": 29,
+"ty": 10,
+"near3": [
+"nam_den",
+"nam_dam",
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 248,
+"src": "nam_lao",
+"tx": 35,
+"ty": 7,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 371,
+"src": "nam_lao",
+"tx": 3,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 527,
+"src": "nam_dam",
+"tx": 28,
+"ty": 34,
+"near3": [
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+27,
+28,
+34,
+53,
+53,
+63,
+67,
+69,
+71,
+76,
+79,
+82,
+89,
+117,
+126,
+130,
+148,
+152,
+184,
+198,
+199,
+202,
+222,
+224,
+230,
+233,
+275,
+286,
+342,
+391,
+399,
+399,
+417,
+418,
+480,
+481,
+499,
+503,
+504,
+567,
+568
+],
+"why": "exit",
+"t": 573,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 2534,
+"nam_bao_tu_shot": 1605,
+"nam_dam": 2366,
+"trap": 336
+},
+"hits": {
+"nam_lao": 39,
+"nam_bao_tu_shot": 24,
+"nam_dam": 36,
+"trap": 4
+},
+"distTiles": 1505,
+"uniqTiles": 556,
+"fightS": 253,
+"idleS": 6,
+"bossAlive": false,
+"engS": {
+"nam_lao": 115,
+"nam_dam": 95,
+"nam_bao_tu": 28,
+"nam_den": 15
+},
+"losS": 22,
+"stuckS": 7,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"opt": "D3",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.07,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.3,
+"hitPctHp": 7,
+"boss": null
+},
+"downs": [
+{
+"t": 85,
+"src": "nam_bao_tu_shot",
+"tx": 2,
+"ty": 25,
+"near3": [
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 174,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 23,
+"near3": [
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 252,
+"src": "nam_dam",
+"tx": 22,
+"ty": 17,
+"near3": [
+"nam_den",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 389,
+"src": "trap",
+"tx": 13,
+"ty": 41,
+"near3": [],
+"boss": false
+},
+{
+"t": 519,
+"src": "nam_dam",
+"tx": 27,
+"ty": 34,
+"near3": [
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+24,
+30,
+32,
+54,
+54,
+60,
+72,
+103,
+108,
+111,
+116,
+116,
+125,
+174,
+191,
+193,
+208,
+220,
+223,
+225,
+242,
+251,
+259,
+265,
+269,
+286,
+297,
+304,
+309,
+311,
+314,
+337,
+377,
+413,
+418,
+418,
+450,
+451,
+491,
+496,
+554
+],
+"why": "exit",
+"t": 559,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 1809,
+"nam_bao_tu_shot": 2142,
+"nam_dam": 2147,
+"trap": 67
+},
+"hits": {
+"nam_lao": 27,
+"nam_bao_tu_shot": 33,
+"nam_dam": 33,
+"trap": 1
+},
+"distTiles": 1446,
+"uniqTiles": 570,
+"fightS": 236,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 96,
+"nam_dam": 84,
+"nam_bao_tu": 32,
+"nam_den": 23
+},
+"losS": 27,
+"stuckS": 11,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3",
+"opt": "D3",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.07,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.3,
+"hitPctHp": 7,
+"boss": null
+},
+"downs": [
+{
+"t": 44,
+"src": "nam_dam",
+"tx": 9,
+"ty": 31,
+"near3": [
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 149,
+"src": "nam_dam",
+"tx": 16,
+"ty": 25,
+"near3": [
+"nam_dam",
+"nam_den"
+],
+"boss": false
+},
+{
+"t": 202,
+"src": "nam_dam",
+"tx": 17,
+"ty": 25,
+"near3": [
+"nam_dam",
+"nam_den"
+],
+"boss": false
+},
+{
+"t": 301,
+"src": "nam_bao_tu_shot",
+"tx": 41,
+"ty": 14,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 434,
+"src": "nam_lao",
+"tx": 8,
+"ty": 34,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+21,
+22,
+24,
+44,
+59,
+67,
+71,
+75,
+79,
+84,
+94,
+94,
+106,
+144,
+166,
+171,
+187,
+193,
+201,
+217,
+231,
+233,
+234,
+239,
+267,
+270,
+275,
+279,
+325,
+334,
+334,
+352,
+356,
+357,
+411,
+456,
+457,
+457,
+462,
+465,
+563
+],
+"why": "exit",
+"t": 569,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 1900,
+"nam_bao_tu_shot": 2144,
+"nam_dam": 2455,
+"trap": 336
+},
+"hits": {
+"nam_lao": 29,
+"nam_bao_tu_shot": 32,
+"nam_dam": 38,
+"trap": 4
+},
+"distTiles": 1491,
+"uniqTiles": 541,
+"fightS": 239,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_dam": 100,
+"nam_lao": 97,
+"nam_bao_tu": 26,
+"nam_den": 17
+},
+"losS": 28,
+"stuckS": 10,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p4",
+"opt": "D3",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.07,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.3,
+"hitPctHp": 7,
+"boss": null
+},
+"downs": [
+{
+"t": 37,
+"src": "trap",
+"tx": 13,
+"ty": 41,
+"near3": [],
+"boss": false
+},
+{
+"t": 79,
+"src": "nam_bao_tu_shot",
+"tx": 5,
+"ty": 22,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 156,
+"src": "nam_dam",
+"tx": 17,
+"ty": 22,
+"near3": [
+"nam_dam",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 221,
+"src": "nam_dam",
+"tx": 17,
+"ty": 21,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 424,
+"src": "trap",
+"tx": 12,
+"ty": 41,
+"near3": [],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+24,
+27,
+37,
+55,
+57,
+64,
+66,
+70,
+102,
+103,
+104,
+107,
+118,
+144,
+146,
+179,
+180,
+203,
+209,
+238,
+241,
+264,
+267,
+274,
+279,
+287,
+305,
+310,
+318,
+331,
+332,
+339,
+403,
+413,
+446,
+448,
+458,
+464,
+541,
+545,
+550
+],
+"why": "exit",
+"t": 600,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 1608,
+"nam_bao_tu_shot": 2021,
+"nam_dam": 2990,
+"trap": 441
+},
+"hits": {
+"nam_lao": 24,
+"nam_bao_tu_shot": 31,
+"nam_dam": 45,
+"trap": 6
+},
+"distTiles": 1533,
+"uniqTiles": 561,
+"fightS": 270,
+"idleS": 7,
+"bossAlive": false,
+"engS": {
+"nam_lao": 117,
+"nam_dam": 109,
+"nam_bao_tu": 27,
+"nam_den": 18
+},
+"losS": 22,
+"stuckS": 7,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p5",
+"opt": "D3",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.07,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.3,
+"hitPctHp": 7,
+"boss": null
+},
+"downs": [
+{
+"t": 64,
+"src": "nam_dam",
+"tx": 2,
+"ty": 22,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 159,
+"src": "nam_dam",
+"tx": 28,
+"ty": 20,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 216,
+"src": "nam_bao_tu_shot",
+"tx": 41,
+"ty": 17,
+"near3": [
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 270,
+"src": "nam_lao",
+"tx": 37,
+"ty": 5,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 389,
+"src": "nam_lao",
+"tx": 3,
+"ty": 38,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+23,
+24,
+26,
+40,
+45,
+56,
+59,
+86,
+88,
+92,
+93,
+93,
+104,
+130,
+135,
+150,
+152,
+156,
+181,
+182,
+224,
+230,
+233,
+248,
+264,
+268,
+268,
+268,
+306,
+353,
+386,
+387,
+387,
+411,
+419,
+420,
+420,
+509,
+511
+],
+"why": "exit",
+"t": 516,
+"kills": 41,
+"potions": 3,
+"dmg": {
+"nam_lao": 2501,
+"nam_bao_tu_shot": 1316,
+"nam_dam": 2788,
+"trap": 168
+},
+"hits": {
+"nam_lao": 38,
+"nam_bao_tu_shot": 20,
+"nam_dam": 42,
+"trap": 2
+},
+"distTiles": 1386,
+"uniqTiles": 522,
+"fightS": 235,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 110,
+"nam_dam": 89,
+"nam_bao_tu": 20,
+"nam_den": 16
+},
+"losS": 20,
+"stuckS": 15,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D3",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.07,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.8,
+"hitPctHp": 7,
+"boss": null
+},
+"downs": [
+{
+"t": 203,
+"src": "nam_lao",
+"tx": 34,
+"ty": 6,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+11,
+22,
+23,
+24,
+38,
+39,
+39,
+46,
+48,
+54,
+55,
+59,
+64,
+67,
+88,
+91,
+95,
+99,
+101,
+112,
+116,
+117,
+119,
+143,
+156,
+156,
+161,
+184,
+202,
+202,
+203,
+231,
+245,
+284,
+289,
+307,
+311,
+315,
+325,
+331,
+419,
+425
+],
+"why": "exit",
+"t": 429,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 1455,
+"nam_bao_tu_shot": 880,
+"nam_dam": 1280,
+"trap": 495
+},
+"hits": {
+"nam_lao": 19,
+"nam_bao_tu_shot": 11,
+"nam_dam": 16,
+"trap": 5
+},
+"distTiles": 1262,
+"uniqTiles": 553,
+"fightS": 179,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 87,
+"nam_dam": 55,
+"nam_bao_tu": 24,
+"nam_den": 13
+},
+"losS": 16,
+"stuckS": 5,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"opt": "D3",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.07,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.8,
+"hitPctHp": 7,
+"boss": null
+},
+"downs": [
+{
+"t": 56,
+"src": "nam_dam",
+"tx": 2,
+"ty": 20,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 273,
+"src": "nam_lao",
+"tx": 2,
+"ty": 35,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+11,
+23,
+24,
+25,
+35,
+38,
+42,
+46,
+55,
+56,
+72,
+77,
+79,
+86,
+110,
+115,
+117,
+121,
+122,
+130,
+150,
+151,
+157,
+158,
+160,
+160,
+170,
+172,
+177,
+184,
+206,
+206,
+211,
+244,
+290,
+292,
+293,
+297,
+300,
+343,
+349,
+397
+],
+"why": "exit",
+"t": 401,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 1646,
+"nam_bao_tu_shot": 1098,
+"nam_dam": 1440,
+"trap": 396
+},
+"hits": {
+"nam_lao": 21,
+"nam_bao_tu_shot": 14,
+"nam_dam": 18,
+"trap": 4
+},
+"distTiles": 1206,
+"uniqTiles": 523,
+"fightS": 167,
+"idleS": 1,
+"bossAlive": false,
+"engS": {
+"nam_lao": 74,
+"nam_dam": 54,
+"nam_bao_tu": 23,
+"nam_den": 16
+},
+"losS": 20,
+"stuckS": 5,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D3",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.07,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.5,
+"hitPctHp": 7,
+"boss": null
+},
+"downs": [
+{
+"t": 209,
+"src": "nam_lao",
+"tx": 38,
+"ty": 6,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 278,
+"src": "nam_lao",
+"tx": 19,
+"ty": 11,
+"near3": [
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+14,
+19,
+26,
+27,
+35,
+43,
+48,
+51,
+58,
+62,
+67,
+70,
+72,
+74,
+83,
+106,
+111,
+115,
+117,
+119,
+129,
+131,
+132,
+135,
+159,
+163,
+169,
+174,
+179,
+204,
+231,
+248,
+249,
+250,
+263,
+288,
+316,
+325,
+325,
+325,
+327,
+423
+],
+"why": "exit",
+"t": 427,
+"kills": 42,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 1976,
+"nam_lao": 3343,
+"nam_dam": 1664,
+"trap": 38
+},
+"hits": {
+"nam_bao_tu_shot": 21,
+"nam_lao": 34,
+"nam_dam": 16,
+"trap": 1
+},
+"distTiles": 1134,
+"uniqTiles": 500,
+"fightS": 206,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 83,
+"nam_bao_tu": 59,
+"nam_dam": 51,
+"nam_den": 14
+},
+"losS": 17,
+"stuckS": 4,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"opt": "D3",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.07,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.5,
+"hitPctHp": 7,
+"boss": null
+},
+"downs": [
+{
+"t": 63,
+"src": "nam_dam",
+"tx": 3,
+"ty": 27,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 183,
+"src": "nam_dam",
+"tx": 16,
+"ty": 23,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 406,
+"src": "nam_lao",
+"tx": 1,
+"ty": 38,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+17,
+18,
+27,
+32,
+55,
+62,
+73,
+81,
+90,
+90,
+93,
+100,
+107,
+119,
+125,
+159,
+165,
+171,
+175,
+208,
+216,
+218,
+243,
+248,
+264,
+275,
+276,
+281,
+290,
+299,
+308,
+316,
+365,
+366,
+380,
+426,
+426,
+432,
+437,
+451,
+512
+],
+"why": "exit",
+"t": 571,
+"kills": 41,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 3328,
+"nam_lao": 2383,
+"nam_dam": 2430,
+"trap": 150
+},
+"hits": {
+"nam_bao_tu_shot": 34,
+"nam_lao": 23,
+"nam_dam": 25,
+"trap": 2
+},
+"distTiles": 1513,
+"uniqTiles": 596,
+"fightS": 257,
+"idleS": 6,
+"bossAlive": false,
+"engS": {
+"nam_lao": 90,
+"nam_dam": 75,
+"nam_bao_tu": 71,
+"nam_den": 20
+},
+"losS": 26,
+"stuckS": 5,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s40",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D3",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.07,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.1,
+"hitPctHp": 7,
+"boss": null
+},
+"downs": [
+{
+"t": 161,
+"src": "nam_lao",
+"tx": 10,
+"ty": 9,
+"near3": [
+"nam_lao",
+"nam_dam",
+"nam_den"
+],
+"boss": false
+},
+{
+"t": 226,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 16,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 278,
+"src": "nam_dam",
+"tx": 8,
+"ty": 1,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+3,
+18,
+30,
+55,
+61,
+71,
+78,
+79,
+80,
+82,
+96,
+97,
+98,
+102,
+149,
+150,
+176,
+178,
+180,
+183,
+193,
+197,
+199,
+216,
+225,
+247,
+252,
+253,
+258,
+305,
+309,
+312,
+370,
+385,
+387,
+393
+],
+"why": "exit",
+"t": 427,
+"kills": 36,
+"potions": 3,
+"dmg": {
+"nam_lao": 2132,
+"nam_dam": 1364,
+"nam_bao_tu_shot": 1438,
+"trap": 168
+},
+"hits": {
+"nam_lao": 32,
+"nam_dam": 21,
+"nam_bao_tu_shot": 22,
+"trap": 2
+},
+"distTiles": 1119,
+"uniqTiles": 483,
+"fightS": 168,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 76,
+"nam_dam": 47,
+"nam_bao_tu": 27,
+"nam_den": 18
+},
+"losS": 10,
+"stuckS": 8,
+"kinds": [
+[
+"nam_bao_tu",
+13
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+11
+],
+[
+"nam_den",
+8
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s90",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D3",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.07,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8.1,
+"hitPctHp": 7,
+"boss": null
+},
+"downs": [
+{
+"t": 212,
+"src": "nam_dam",
+"tx": 21,
+"ty": 7,
+"near3": [
+"nam_dam",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 263,
+"src": "nam_bao_tu_shot",
+"tx": 29,
+"ty": 16,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu",
+"nam_lao",
+"nam_den",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 356,
+"src": "nam_bao_tu_shot",
+"tx": 32,
+"ty": 21,
+"near3": [],
+"boss": false
+}
+],
+"killT": [
+12,
+14,
+21,
+40,
+41,
+52,
+66,
+72,
+76,
+83,
+83,
+84,
+92,
+94,
+97,
+114,
+117,
+135,
+155,
+163,
+173,
+177,
+185,
+235,
+244,
+249,
+262,
+282,
+288,
+288,
+290,
+304,
+306,
+324,
+328,
+330,
+345,
+349,
+354,
+365,
+367,
+380,
+385,
+457,
+510
+],
+"why": "cleared",
+"t": 510,
+"kills": 45,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 1902,
+"nam_dam": 2097,
+"nam_lao": 1541,
+"trap": 168
+},
+"hits": {
+"nam_bao_tu_shot": 30,
+"nam_dam": 32,
+"nam_lao": 23,
+"trap": 2
+},
+"distTiles": 1252,
+"uniqTiles": 506,
+"fightS": 230,
+"idleS": 5,
+"bossAlive": false,
+"engS": {
+"nam_lao": 93,
+"nam_dam": 74,
+"nam_bao_tu": 37,
+"nam_den": 25
+},
+"losS": 10,
+"stuckS": 7,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+12
+],
+[
+"nam_lao",
+11
+],
+[
+"nam_den",
+8
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s1",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D3",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.07,
+"minHits": 7
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 34,
+"floor": {
+"n": 34,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 8,
+"hitPctHp": 7,
+"boss": null
+},
+"downs": [
+{
+"t": 207,
+"src": "nam_dam",
+"tx": 24,
+"ty": 8,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 276,
+"src": "nam_bao_tu_shot",
+"tx": 33,
+"ty": 27,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+5,
+16,
+17,
+19,
+25,
+25,
+52,
+53,
+57,
+66,
+112,
+117,
+121,
+155,
+156,
+159,
+160,
+170,
+179,
+205,
+222,
+226,
+241,
+242,
+259,
+260,
+262,
+263,
+304,
+307,
+309,
+331,
+331,
+335
+],
+"why": "cleared",
+"t": 335,
+"kills": 34,
+"potions": 3,
+"dmg": {
+"nam_lao": 1675,
+"nam_dam": 1313,
+"nam_bao_tu_shot": 1736,
+"trap": 168
+},
+"hits": {
+"nam_lao": 25,
+"nam_dam": 20,
+"nam_bao_tu_shot": 26,
+"trap": 2
+},
+"distTiles": 828,
+"uniqTiles": 421,
+"fightS": 171,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 92,
+"nam_dam": 49,
+"nam_bao_tu": 25,
+"nam_den": 5
+},
+"losS": 6,
+"stuckS": 7,
+"kinds": [
+[
+"nam_bao_tu",
+13
+],
+[
+"nam_lao",
+10
+],
+[
+"nam_dam",
+8
+],
+[
+"nam_den",
+3
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s40",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "A"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 13,
+"hpFloor": 34,
+"atkFloorN": 45,
+"hitsToKill": 8.7,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 74,
+"src": "nam_lao",
+"tx": 18,
+"ty": 27,
+"near3": [
+"nam_lao",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 144,
+"src": "trap",
+"tx": 37,
+"ty": 34,
+"near3": [
+"nam_bao_tu",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 235,
+"src": "nam_dam",
+"tx": 9,
+"ty": 21,
+"near3": [
+"nam_dam",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 317,
+"src": "nam_dam",
+"tx": 22,
+"ty": 13,
+"near3": [
+"nam_dam",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 368,
+"src": "nam_dam",
+"tx": 11,
+"ty": 2,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 474,
+"src": "nam_dam",
+"tx": 11,
+"ty": 9,
+"near3": [
+"nam_den",
+"nam_den",
+"nam_dam",
+"nam_den"
+],
+"boss": false
+}
+],
+"killT": [
+3,
+22,
+27,
+67,
+72,
+108,
+112,
+116,
+118,
+131,
+135,
+144,
+171,
+178,
+257,
+257,
+277,
+281,
+282,
+304,
+305,
+309,
+333,
+338,
+350,
+399,
+400,
+459,
+497,
+504,
+507,
+510,
+537,
+555,
+557,
+562
+],
+"why": "exit",
+"t": 598,
+"kills": 36,
+"potions": 3,
+"dmg": {
+"nam_lao": 5071,
+"trap": 348,
+"nam_bao_tu_shot": 1376,
+"nam_dam": 2132
+},
+"hits": {
+"nam_lao": 46,
+"trap": 5,
+"nam_bao_tu_shot": 16,
+"nam_dam": 28
+},
+"distTiles": 1565,
+"uniqTiles": 520,
+"fightS": 250,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 132,
+"nam_dam": 64,
+"nam_bao_tu": 28,
+"nam_den": 26
+},
+"losS": 12,
+"stuckS": 11,
+"kinds": [
+[
+"nam_bao_tu",
+13
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+11
+],
+[
+"nam_den",
+8
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s90",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "A"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 11,
+"hpFloor": 33,
+"atkFloorN": 45,
+"hitsToKill": 8.7,
+"hitPctHp": 9.7,
+"boss": null
+},
+"downs": [
+{
+"t": 39,
+"src": "nam_dam",
+"tx": 14,
+"ty": 14,
+"near3": [
+"nam_lao",
+"nam_dam",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 85,
+"src": "nam_lao",
+"tx": 15,
+"ty": 17,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 199,
+"src": "nam_bao_tu_shot",
+"tx": 19,
+"ty": 30,
+"near3": [],
+"boss": false
+},
+{
+"t": 277,
+"src": "nam_dam",
+"tx": 28,
+"ty": 12,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu",
+"nam_dam",
+"nam_den",
+"nam_den",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 311,
+"src": "nam_bao_tu_shot",
+"tx": 26,
+"ty": 16,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_dam",
+"nam_den"
+],
+"boss": false
+},
+{
+"t": 394,
+"src": "nam_bao_tu_shot",
+"tx": 32,
+"ty": 21,
+"near3": [
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+12,
+15,
+21,
+66,
+70,
+82,
+116,
+117,
+123,
+126,
+136,
+136,
+146,
+150,
+152,
+160,
+161,
+168,
+178,
+222,
+225,
+260,
+262,
+291,
+309,
+309,
+310,
+326,
+333,
+335,
+337,
+362,
+367,
+384,
+384,
+391,
+404,
+414,
+417,
+434,
+435,
+493,
+555
+],
+"why": "exit",
+"t": 563,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 2626,
+"nam_dam": 3220,
+"nam_lao": 3468,
+"trap": 420
+},
+"hits": {
+"nam_bao_tu_shot": 32,
+"nam_dam": 38,
+"nam_lao": 32,
+"trap": 5
+},
+"distTiles": 1446,
+"uniqTiles": 522,
+"fightS": 261,
+"idleS": 3,
+"bossAlive": false,
+"engS": {
+"nam_lao": 117,
+"nam_dam": 80,
+"nam_bao_tu": 38,
+"nam_den": 26
+},
+"losS": 7,
+"stuckS": 10,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+12
+],
+[
+"nam_lao",
+11
+],
+[
+"nam_den",
+8
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D4",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 6
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.9,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 129,
+"src": "nam_dam",
+"tx": 17,
+"ty": 20,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 200,
+"src": "nam_lao",
+"tx": 15,
+"ty": 18,
+"near3": [
+"nam_lao",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 251,
+"src": "nam_lao",
+"tx": 33,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 333,
+"src": "nam_lao",
+"tx": 17,
+"ty": 9,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_den",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 379,
+"src": "nam_lao",
+"tx": 4,
+"ty": 35,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 491,
+"src": "nam_dam",
+"tx": 27,
+"ty": 13,
+"near3": [
+"nam_den",
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+23,
+28,
+33,
+52,
+56,
+56,
+66,
+71,
+73,
+77,
+81,
+84,
+89,
+119,
+124,
+125,
+141,
+146,
+169,
+169,
+173,
+207,
+214,
+216,
+232,
+249,
+283,
+291,
+346,
+398,
+402,
+407,
+414,
+422,
+490,
+512,
+513,
+576
+],
+"why": "exit",
+"t": 580,
+"kills": 40,
+"potions": 3,
+"dmg": {
+"nam_lao": 4267,
+"nam_bao_tu_shot": 1368,
+"nam_dam": 1792,
+"trap": 252
+},
+"hits": {
+"nam_lao": 57,
+"nam_bao_tu_shot": 18,
+"nam_dam": 25,
+"trap": 3
+},
+"distTiles": 1519,
+"uniqTiles": 547,
+"fightS": 285,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 159,
+"nam_dam": 85,
+"nam_bao_tu": 26,
+"nam_den": 16
+},
+"losS": 28,
+"stuckS": 11,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"opt": "D4",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 6
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.9,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 77,
+"src": "nam_dam",
+"tx": 1,
+"ty": 22,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 174,
+"src": "nam_dam",
+"tx": 17,
+"ty": 17,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 299,
+"src": "nam_bao_tu_shot",
+"tx": 41,
+"ty": 17,
+"near3": [],
+"boss": false
+},
+{
+"t": 346,
+"src": "nam_lao",
+"tx": 35,
+"ty": 6,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 455,
+"src": "nam_dam",
+"tx": 35,
+"ty": 37,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 499,
+"src": "nam_lao",
+"tx": 3,
+"ty": 36,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+22,
+24,
+29,
+42,
+43,
+46,
+59,
+64,
+71,
+98,
+102,
+106,
+165,
+174,
+185,
+200,
+205,
+209,
+209,
+218,
+240,
+240,
+241,
+271,
+271,
+273,
+276,
+325,
+331,
+381,
+385,
+400,
+406,
+466,
+494,
+495,
+523,
+524,
+528,
+636,
+639
+],
+"why": "exit",
+"t": 645,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 3373,
+"nam_bao_tu_shot": 1949,
+"nam_dam": 2524,
+"trap": 252
+},
+"hits": {
+"nam_lao": 45,
+"nam_bao_tu_shot": 26,
+"nam_dam": 34,
+"trap": 3
+},
+"distTiles": 1724,
+"uniqTiles": 538,
+"fightS": 272,
+"idleS": 7,
+"bossAlive": false,
+"engS": {
+"nam_lao": 136,
+"nam_dam": 101,
+"nam_bao_tu": 18,
+"nam_den": 17
+},
+"losS": 28,
+"stuckS": 12,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p3",
+"opt": "D4",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 6
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.9,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 77,
+"src": "nam_bao_tu_shot",
+"tx": 2,
+"ty": 19,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 146,
+"src": "nam_dam",
+"tx": 17,
+"ty": 21,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 201,
+"src": "nam_lao",
+"tx": 28,
+"ty": 11,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 269,
+"src": "nam_lao",
+"tx": 34,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 391,
+"src": "nam_dam",
+"tx": 35,
+"ty": 37,
+"near3": [
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+23,
+25,
+26,
+37,
+42,
+58,
+63,
+72,
+76,
+77,
+96,
+105,
+109,
+134,
+136,
+144,
+159,
+177,
+190,
+195,
+199,
+200,
+207,
+215,
+217,
+242,
+252,
+260,
+302,
+305,
+311,
+333,
+337,
+381,
+410,
+417,
+418,
+425,
+435,
+486
+],
+"why": "exit",
+"t": 536,
+"kills": 42,
+"potions": 3,
+"dmg": {
+"nam_lao": 2553,
+"nam_bao_tu_shot": 1573,
+"nam_dam": 2429,
+"trap": 84
+},
+"hits": {
+"nam_lao": 34,
+"nam_bao_tu_shot": 21,
+"nam_dam": 33,
+"trap": 1
+},
+"distTiles": 1410,
+"uniqTiles": 508,
+"fightS": 241,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 121,
+"nam_dam": 83,
+"nam_bao_tu": 20,
+"nam_den": 17
+},
+"losS": 22,
+"stuckS": 10,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p4",
+"opt": "D4",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 6
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.9,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 80,
+"src": "nam_bao_tu_shot",
+"tx": 2,
+"ty": 24,
+"near3": [],
+"boss": false
+},
+{
+"t": 164,
+"src": "nam_dam",
+"tx": 17,
+"ty": 20,
+"near3": [
+"nam_dam",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 209,
+"src": "nam_dam",
+"tx": 17,
+"ty": 27,
+"near3": [
+"nam_dam",
+"nam_dam",
+"nam_den"
+],
+"boss": false
+},
+{
+"t": 252,
+"src": "nam_dam",
+"tx": 27,
+"ty": 12,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 392,
+"src": "nam_dam",
+"tx": 36,
+"ty": 37,
+"near3": [
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 441,
+"src": "nam_lao",
+"tx": 3,
+"ty": 38,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+26,
+32,
+50,
+58,
+58,
+59,
+69,
+74,
+104,
+105,
+109,
+110,
+123,
+159,
+179,
+194,
+201,
+223,
+230,
+230,
+246,
+249,
+259,
+266,
+268,
+287,
+292,
+302,
+312,
+312,
+323,
+347,
+387,
+405,
+434,
+465,
+466,
+466,
+466,
+524,
+571
+],
+"why": "exit",
+"t": 576,
+"kills": 43,
+"potions": 3,
+"dmg": {
+"nam_lao": 2328,
+"nam_bao_tu_shot": 2199,
+"nam_dam": 2844,
+"trap": 420
+},
+"hits": {
+"nam_lao": 31,
+"nam_bao_tu_shot": 29,
+"nam_dam": 40,
+"trap": 5
+},
+"distTiles": 1517,
+"uniqTiles": 524,
+"fightS": 256,
+"idleS": 5,
+"bossAlive": false,
+"engS": {
+"nam_lao": 111,
+"nam_dam": 108,
+"nam_den": 20,
+"nam_bao_tu": 17
+},
+"losS": 25,
+"stuckS": 12,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p5",
+"opt": "D4",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 6
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.9,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 63,
+"src": "nam_dam",
+"tx": 2,
+"ty": 19,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 162,
+"src": "nam_dam",
+"tx": 28,
+"ty": 13,
+"near3": [
+"nam_den",
+"nam_lao",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 223,
+"src": "nam_lao",
+"tx": 41,
+"ty": 14,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 274,
+"src": "nam_lao",
+"tx": 33,
+"ty": 7,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 407,
+"src": "nam_lao",
+"tx": 4,
+"ty": 39,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+10,
+11,
+22,
+23,
+28,
+40,
+42,
+54,
+59,
+82,
+84,
+88,
+91,
+92,
+100,
+130,
+132,
+136,
+156,
+160,
+177,
+181,
+195,
+197,
+200,
+224,
+257,
+306,
+311,
+320,
+325,
+378,
+405,
+426,
+429,
+436,
+437,
+500,
+501,
+509,
+513,
+540
+],
+"why": "exit",
+"t": 574,
+"kills": 42,
+"potions": 3,
+"dmg": {
+"nam_lao": 2957,
+"nam_bao_tu_shot": 1824,
+"nam_dam": 2198
+},
+"hits": {
+"nam_lao": 40,
+"nam_bao_tu_shot": 24,
+"nam_dam": 30
+},
+"distTiles": 1554,
+"uniqTiles": 564,
+"fightS": 251,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 123,
+"nam_dam": 92,
+"nam_bao_tu": 27,
+"nam_den": 9
+},
+"losS": 18,
+"stuckS": 8,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D4",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 6
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.3,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 176,
+"src": "nam_lao",
+"tx": 41,
+"ty": 15,
+"near3": [
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 301,
+"src": "nam_lao",
+"tx": 3,
+"ty": 32,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_lao"
+],
+"boss": false
+}
+],
+"killT": [
+9,
+11,
+21,
+23,
+31,
+41,
+44,
+46,
+52,
+55,
+61,
+64,
+65,
+66,
+91,
+91,
+96,
+98,
+103,
+105,
+134,
+136,
+149,
+153,
+153,
+199,
+200,
+213,
+220,
+224,
+277,
+316,
+319,
+319,
+325,
+332,
+379,
+383,
+384,
+406,
+439,
+449
+],
+"why": "exit",
+"t": 455,
+"kills": 42,
+"potions": 3,
+"dmg": {
+"nam_lao": 3135,
+"nam_bao_tu_shot": 910,
+"nam_dam": 1456,
+"trap": 297
+},
+"hits": {
+"nam_lao": 35,
+"nam_bao_tu_shot": 10,
+"nam_dam": 16,
+"trap": 3
+},
+"distTiles": 1346,
+"uniqTiles": 561,
+"fightS": 199,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 114,
+"nam_dam": 58,
+"nam_bao_tu": 15,
+"nam_den": 11
+},
+"losS": 23,
+"stuckS": 6,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "ranger",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"opt": "D4",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 6
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 1141,
+"atk": 172,
+"def": 89,
+"heroHit": 172,
+"atkFloor": 286,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.3,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 134,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 22,
+"near3": [
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 183,
+"src": "nam_dam",
+"tx": 26,
+"ty": 18,
+"near3": [
+"nam_lao",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 302,
+"src": "trap",
+"tx": 13,
+"ty": 41,
+"near3": [],
+"boss": false
+}
+],
+"killT": [
+9,
+11,
+20,
+25,
+25,
+42,
+43,
+46,
+55,
+58,
+64,
+66,
+71,
+77,
+91,
+122,
+130,
+147,
+148,
+160,
+164,
+168,
+190,
+193,
+195,
+211,
+214,
+225,
+230,
+234,
+235,
+292,
+318,
+320,
+328,
+336,
+340,
+398,
+402,
+403,
+407,
+457
+],
+"why": "exit",
+"t": 462,
+"kills": 42,
+"potions": 3,
+"dmg": {
+"nam_lao": 2275,
+"nam_bao_tu_shot": 1511,
+"nam_dam": 1869,
+"trap": 395
+},
+"hits": {
+"nam_lao": 25,
+"nam_bao_tu_shot": 17,
+"nam_dam": 21,
+"trap": 4
+},
+"distTiles": 1341,
+"uniqTiles": 567,
+"fightS": 194,
+"idleS": 6,
+"bossAlive": false,
+"engS": {
+"nam_lao": 95,
+"nam_dam": 58,
+"nam_den": 24,
+"nam_bao_tu": 18
+},
+"losS": 28,
+"stuckS": 8,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D4",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 6
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 6.8,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 134,
+"src": "nam_dam",
+"tx": 14,
+"ty": 17,
+"near3": [
+"nam_dam",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 260,
+"src": "nam_bao_tu_shot",
+"tx": 34,
+"ty": 8,
+"near3": [
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+14,
+18,
+22,
+23,
+31,
+49,
+51,
+53,
+59,
+63,
+68,
+68,
+70,
+79,
+89,
+126,
+146,
+159,
+163,
+171,
+171,
+173,
+176,
+179,
+181,
+207,
+211,
+241,
+242,
+245,
+245,
+282,
+292,
+294,
+341,
+372,
+375,
+376,
+379,
+384,
+438,
+447,
+480,
+510
+],
+"why": "exit",
+"t": 515,
+"kills": 44,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 2211,
+"nam_lao": 2261,
+"nam_dam": 3161,
+"trap": 114
+},
+"hits": {
+"nam_bao_tu_shot": 20,
+"nam_lao": 19,
+"nam_dam": 27,
+"trap": 3
+},
+"distTiles": 1378,
+"uniqTiles": 592,
+"fightS": 224,
+"idleS": 6,
+"bossAlive": false,
+"engS": {
+"nam_dam": 72,
+"nam_lao": 64,
+"nam_bao_tu": 64,
+"nam_den": 24
+},
+"losS": 19,
+"stuckS": 4,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s3",
+"cls": "guardian",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p2",
+"opt": "D4",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 6
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 1487,
+"atk": 165,
+"def": 187,
+"heroHit": 190,
+"atkFloor": 635,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 6.8,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 66,
+"src": "nam_dam",
+"tx": 5,
+"ty": 18,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_dam",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 211,
+"src": "nam_dam",
+"tx": 30,
+"ty": 33,
+"near3": [
+"nam_den",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+14,
+18,
+33,
+37,
+37,
+47,
+59,
+62,
+63,
+85,
+90,
+91,
+92,
+98,
+105,
+135,
+141,
+141,
+141,
+143,
+161,
+165,
+165,
+170,
+209,
+210,
+219,
+225,
+226,
+241,
+248,
+253,
+255,
+262,
+281,
+312,
+331,
+331,
+341,
+344,
+349,
+442
+],
+"why": "exit",
+"t": 446,
+"kills": 42,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 2261,
+"nam_lao": 2261,
+"nam_dam": 2585,
+"trap": 75
+},
+"hits": {
+"nam_bao_tu_shot": 19,
+"nam_lao": 19,
+"nam_dam": 23,
+"trap": 1
+},
+"distTiles": 1173,
+"uniqTiles": 529,
+"fightS": 204,
+"idleS": 1,
+"bossAlive": false,
+"engS": {
+"nam_lao": 76,
+"nam_dam": 67,
+"nam_bao_tu": 44,
+"nam_den": 16
+},
+"losS": 16,
+"stuckS": 5,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+14
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_den",
+4
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s40",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D4",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 6
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.6,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 76,
+"src": "nam_bao_tu_shot",
+"tx": 32,
+"ty": 30,
+"near3": [
+"nam_dam",
+"nam_lao",
+"nam_dam",
+"nam_den",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 233,
+"src": "nam_bao_tu_shot",
+"tx": 17,
+"ty": 15,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 279,
+"src": "nam_dam",
+"tx": 6,
+"ty": 3,
+"near3": [
+"nam_dam",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+3,
+14,
+22,
+59,
+62,
+65,
+88,
+99,
+101,
+109,
+110,
+116,
+118,
+119,
+150,
+170,
+171,
+189,
+199,
+202,
+205,
+215,
+219,
+247,
+258,
+259,
+265,
+268,
+305,
+309,
+312,
+319,
+341,
+349,
+371,
+414,
+417,
+423,
+430
+],
+"why": "exit",
+"t": 466,
+"kills": 39,
+"potions": 3,
+"dmg": {
+"nam_lao": 3344,
+"nam_bao_tu_shot": 1558,
+"nam_dam": 1570,
+"trap": 168
+},
+"hits": {
+"nam_lao": 44,
+"nam_bao_tu_shot": 21,
+"nam_dam": 21,
+"trap": 2
+},
+"distTiles": 1181,
+"uniqTiles": 495,
+"fightS": 205,
+"idleS": 1,
+"bossAlive": false,
+"engS": {
+"nam_lao": 119,
+"nam_dam": 53,
+"nam_bao_tu": 20,
+"nam_den": 13
+},
+"losS": 13,
+"stuckS": 9,
+"kinds": [
+[
+"nam_bao_tu",
+13
+],
+[
+"nam_lao",
+13
+],
+[
+"nam_dam",
+11
+],
+[
+"nam_den",
+8
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s90",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D4",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 6
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 45,
+"floor": {
+"n": 45,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.6,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 124,
+"src": "nam_lao",
+"tx": 13,
+"ty": 34,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 213,
+"src": "nam_bao_tu_shot",
+"tx": 4,
+"ty": 25,
+"near3": [
+"nam_bao_tu",
+"nam_den"
+],
+"boss": false
+},
+{
+"t": 285,
+"src": "nam_bao_tu_shot",
+"tx": 28,
+"ty": 12,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 339,
+"src": "nam_dam",
+"tx": 35,
+"ty": 3,
+"near3": [
+"nam_dam"
+],
+"boss": false
+}
+],
+"killT": [
+12,
+14,
+19,
+34,
+36,
+38,
+53,
+74,
+80,
+89,
+95,
+96,
+107,
+149,
+156,
+158,
+179,
+182,
+212,
+234,
+237,
+260,
+264,
+270,
+278,
+285,
+292,
+296,
+297,
+306,
+310,
+333,
+354,
+355,
+369,
+373,
+374,
+378,
+382,
+382,
+421,
+476
+],
+"why": "exit",
+"t": 541,
+"kills": 42,
+"potions": 3,
+"dmg": {
+"nam_bao_tu_shot": 1801,
+"nam_dam": 2351,
+"nam_lao": 2263,
+"trap": 84
+},
+"hits": {
+"nam_bao_tu_shot": 25,
+"nam_dam": 31,
+"nam_lao": 30,
+"trap": 1
+},
+"distTiles": 1382,
+"uniqTiles": 519,
+"fightS": 234,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 108,
+"nam_dam": 73,
+"nam_bao_tu": 38,
+"nam_den": 15
+},
+"losS": 9,
+"stuckS": 6,
+"kinds": [
+[
+"nam_bao_tu",
+14
+],
+[
+"nam_dam",
+12
+],
+[
+"nam_lao",
+11
+],
+[
+"nam_den",
+8
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s1",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "D4",
+"tiers": [
+{
+"from": 21,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.08,
+"minHits": 6
+},
+{
+"from": 31,
+"hp": 3,
+"atk": 1.6,
+"minHitPct": 0.09,
+"minHits": 8
+},
+{
+"from": 41,
+"hp": 1.5,
+"atk": 1.2,
+"minHitPct": 0.04,
+"minHits": 6
+}
+],
+"heavy": [
+"golem_dam",
+"golem_thach_anh",
+"linh_cot",
+"linh_chot_bua",
+"long_giap",
+"long_vuot"
+]
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 34,
+"floor": {
+"n": 34,
+"elite": 0,
+"heavy": 0,
+"hpFloor": 0,
+"atkFloorN": 0,
+"hitsToKill": 7.6,
+"hitPctHp": 8,
+"boss": null
+},
+"downs": [
+{
+"t": 204,
+"src": "nam_dam",
+"tx": 25,
+"ty": 9,
+"near3": [
+"nam_bao_tu",
+"nam_dam"
+],
+"boss": false
+},
+{
+"t": 264,
+"src": "nam_bao_tu_shot",
+"tx": 33,
+"ty": 29,
+"near3": [
+"nam_lao",
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 314,
+"src": "nam_bao_tu_shot",
+"tx": 33,
+"ty": 27,
+"near3": [],
+"boss": false
+}
+],
+"killT": [
+5,
+9,
+15,
+16,
+35,
+37,
+37,
+41,
+64,
+64,
+67,
+103,
+109,
+131,
+146,
+149,
+150,
+162,
+178,
+220,
+223,
+231,
+240,
+241,
+243,
+245,
+290,
+307,
+307,
+311,
+339,
+355,
+361,
+361
+],
+"why": "cleared",
+"t": 361,
+"kills": 34,
+"potions": 3,
+"dmg": {
+"nam_lao": 2299,
+"nam_dam": 1298,
+"nam_bao_tu_shot": 1162,
+"trap": 252
+},
+"hits": {
+"nam_lao": 31,
+"nam_dam": 18,
+"nam_bao_tu_shot": 16,
+"trap": 3
+},
+"distTiles": 916,
+"uniqTiles": 398,
+"fightS": 176,
+"idleS": 2,
+"bossAlive": false,
+"engS": {
+"nam_lao": 100,
+"nam_dam": 47,
+"nam_bao_tu": 24,
+"nam_den": 5
+},
+"losS": 6,
+"stuckS": 4,
+"kinds": [
+[
+"nam_bao_tu",
+13
+],
+[
+"nam_lao",
+10
+],
+[
+"nam_dam",
+8
+],
+[
+"nam_den",
+3
+]
+]
+},
+{
+"c": {
+"level": "gen:mist_swamp:s1",
+"cls": "mage",
+"charLevel": 21,
+"soloCap": 45,
+"mode": "kidlos",
+"limit": 900000,
+"seed": "p1",
+"opt": "A"
+},
+"hp": 951,
+"atk": 152,
+"def": 86,
+"heroHit": 152,
+"atkFloor": 233,
+"enemyLv": 21,
+"alive0": 34,
+"floor": {
+"n": 34,
+"elite": 0,
+"heavy": 10,
+"hpFloor": 26,
+"atkFloorN": 34,
+"hitsToKill": 8.7,
+"hitPctHp": 9.8,
+"boss": null
+},
+"downs": [
+{
+"t": 61,
+"src": "nam_lao",
+"tx": 32,
+"ty": 23,
+"near3": [
+"nam_lao",
+"nam_lao",
+"nam_lao",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 183,
+"src": "nam_bao_tu_shot",
+"tx": 12,
+"ty": 3,
+"near3": [
+"nam_lao",
+"nam_den",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 254,
+"src": "nam_dam",
+"tx": 37,
+"ty": 7,
+"near3": [
+"nam_bao_tu",
+"nam_dam",
+"nam_bao_tu"
+],
+"boss": false
+},
+{
+"t": 312,
+"src": "nam_bao_tu_shot",
+"tx": 38,
+"ty": 23,
+"near3": [
+"nam_lao"
+],
+"boss": false
+},
+{
+"t": 359,
+"src": "nam_bao_tu_shot",
+"tx": 33,
+"ty": 31,
+"near3": [
+"nam_bao_tu",
+"nam_bao_tu",
+"nam_bao_tu"
+],
+"boss": false
+}
+],
+"killT": [
+6,
+13,
+14,
+28,
+30,
+33,
+38,
+80,
+88,
+88,
+91,
+129,
+136,
+156,
+161,
+179,
+201,
+203,
+231,
+237,
+240,
+281,
+285,
+285,
+287,
+341,
+353,
+359,
+359,
+386,
+401,
+410,
+410,
+481
+],
+"why": "cleared",
+"t": 481,
+"kills": 34,
+"potions": 3,
+"dmg": {
+"nam_lao": 3099,
+"nam_dam": 1269,
+"nam_bao_tu_shot": 2411,
+"trap": 252
+},
+"hits": {
+"nam_lao": 29,
+"nam_dam": 15,
+"nam_bao_tu_shot": 30,
+"trap": 3
+},
+"distTiles": 1303,
+"uniqTiles": 505,
+"fightS": 201,
+"idleS": 4,
+"bossAlive": false,
+"engS": {
+"nam_lao": 122,
+"nam_dam": 45,
+"nam_bao_tu": 28,
+"nam_den": 6
+},
+"losS": 8,
+"stuckS": 7,
+"kinds": [
+[
+"nam_bao_tu",
+13
+],
+[
+"nam_lao",
+10
+],
+[
+"nam_dam",
+8
+],
+[
+"nam_den",
+3
+]
+]
+}
+]
