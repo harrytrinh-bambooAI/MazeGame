@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Đầm Sương Mù nhẹ hơn cho chơi một mình: quái bớt đau và Nấm Lao Sương hết đòn nặng, nên bé ít bị hạ hơn (Rừng, Làng, Thành giữ nguyên) (Hank, K-251230-539, PD-635)
 - Soát lại phần báo lỗi khi gõ sai tên vùng (trần quái một mình, mẫu nhiệm vụ): đạt, không còn lỗi (Ben, K-251230-532, không đổi game)
 - Gõ sai tên vùng trong mẫu nhiệm vụ nay báo lỗi ngay khi tải dữ liệu thay vì lặng lẽ bỏ qua (Hank, K-251230-534, không đổi game)
 - Gõ sai tên vùng trong bảng trần quái một mình nay báo lỗi ngay khi tải dữ liệu thay vì lặng lẽ mất trần (Hank, K-251230-532, sửa L1 Ben soát, không đổi game)

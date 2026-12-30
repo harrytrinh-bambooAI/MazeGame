@@ -16,7 +16,7 @@ const floorAtk = (pct: number, st: { maxHp: number; def: number }) => Math.ceil(
 
 describe('CREEP-X3 quái cơ bản', () => {
   it('số chỉnh nằm trong combat.json', () => {
-    expect(K).toEqual({ hp: 3, atk: 1.6, speed: 1.4, react: 1.4, eliteHp: 2.6, eliteAtk: 3, minHits: 8, minHitPct: 0.09, fromLevel: 3, tiers: [{ from: 41, hp: 1.5, atk: 1.2, minHitPct: 0.04, minHits: 6 }] });
+    expect(K).toEqual({ hp: 3, atk: 1.6, speed: 1.4, react: 1.4, eliteHp: 2.6, eliteAtk: 3, minHits: 8, minHitPct: 0.09, fromLevel: 3, tiers: [{ from: 21, hp: 3, atk: 1.6, minHitPct: 0.07, minHits: 7 }, { from: 31, hp: 3, atk: 1.6, minHitPct: 0.09, minHits: 8 }, { from: 41, hp: 1.5, atk: 1.2, minHitPct: 0.04, minHits: 6 }] });
   });
   it('cờ bật: tốc + tầm phát hiện, hồi đòn theo creepLiveScale; máu/công ≥ hệ số (sàn chênh cấp chỉ nâng thêm)', () => {
     const off = mk(false).enemies.filter((e) => !e.elite);
@@ -122,7 +122,7 @@ describe('K-251230-490 fromLevel: bé mới ở màn đầu Rừng không bị q
     expect(Math.abs(pct('mage') - pct('guardian'))).toBeLessThan(0.01);
   });
   it('K-251230-514 2A: màn cấp 41 dùng bậc (minHits/minHitPct riêng), cấp 31 giữ số gốc', () => {
-    const T = K.tiers![0]!;
+    const T = K.tiers!.find((t) => t.from === 41)!;
     const mkW = (id: string, lvl: number) => new World(resolveLevel(content, id, lvl).level, content, { seed: 'x', heroStats: referenceHeroStats(content, 'guardian', lvl), creepLive: true });
     const hi = mkW('gen:sun_moon_castle:s1', 41);
     const e41 = hi.enemies.find((e) => !e.elite && !content.combat.liveRules.heavyEnemies.includes(e.def.id))!;
@@ -131,5 +131,16 @@ describe('K-251230-490 fromLevel: bé mới ở màn đầu Rừng không bị q
     const lo = mkW('gen:gear_citadel:s1', 31);
     const e31 = lo.enemies.find((e) => !e.elite && !content.combat.liveRules.heavyEnemies.includes(e.def.id))!;
     expect(e31.atk).toBe(floorAtk(K.minHitPct, lo.hero));
+  });
+  it('K-251230-539 PD-635: Đầm (cấp 21–30) dùng bậc 0,07; Thành (cấp 31) giữ đúng số gốc', () => {
+    const T21 = K.tiers!.find((t) => t.from === 21)!;
+    const T31 = K.tiers!.find((t) => t.from === 31)!;
+    expect([T21.minHitPct, T21.minHits]).toEqual([0.07, 7]);
+    expect([T31.hp, T31.atk, T31.minHitPct, T31.minHits]).toEqual([K.hp, K.atk, K.minHitPct, K.minHits]);
+    const mkW = (id: string, lvl: number) => new World(resolveLevel(content, id, lvl).level, content, { seed: 'x', heroStats: referenceHeroStats(content, 'guardian', lvl), creepLive: true });
+    const sw = mkW('gen:mist_swamp:s1', 21);
+    const e = sw.enemies.find((x) => !x.elite && !content.combat.liveRules.heavyEnemies.includes(x.def.id))!;
+    expect(e.atk).toBeGreaterThanOrEqual(floorAtk(T21.minHitPct, sw.hero));
+    expect(content.combat.liveRules.heavyEnemies).not.toContain('nam_lao');
   });
 });
