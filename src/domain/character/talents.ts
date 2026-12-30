@@ -56,9 +56,15 @@ const nodeState = (content: Content, classId: ClassId, n: TalentNode, laneId: st
   return n.cost > left ? 'points' : 'open';
 };
 
-/** Điểm kiếm được = 2 × số mốc Thử Luyện TL-<nghề>-10/20/30/40 đã xong (cờ `story:*` theo bé và nghề). Không lưu; `talentSpend` đọc max(earned, spent) khi `talents.earnLive` bật, tắt thì ngân sách 8 như cũ. */
+/** Điểm thưởng mỗi mốc Thử Luyện (TRAN-PHAI L3, H-49): +2 / +3 / +3 / +4 = 12. */
+export const TALENT_GAIN: Readonly<Record<number, number>> = { 10: 2, 20: 3, 30: 3, 40: 4 };
+/** Cờ hoàn 1 điểm cho Lối đã mở đủ T1–T3 trong save 0.9.2 (migrate một lần, H-49 mặc định 1). Cờ vừa là dấu "đã hoàn" vừa là điểm. */
+export const talentRefundFlag = (classId: ClassId, laneId: string) => `talrefund:${classId}:${laneId}`;
+
+/** Điểm kiếm được = tổng TALENT_GAIN các mốc Thử Luyện TL-<nghề>-10/20/30/40 đã xong (cờ `story:*` theo bé và nghề) + điểm hoàn của save 0.9.2. Không lưu; `talentSpend` đọc max(earned, spent) khi `talents.earnLive` bật, tắt thì ngân sách 8 như cũ. */
 export const talentEarned = (content: Content, classId: ClassId, flags: Flags): number => {
-  return 2 * [10, 20, 30, 40].filter((m) => content.storyById.has(`TL-${classId}-${m}`) && flags[storyFlag(`TL-${classId}-${m}`)]).length;
+  const refunds = Object.keys(flags).filter((k) => k.startsWith(`talrefund:${classId}:`)).length;
+  return refunds + [10, 20, 30, 40].filter((m) => content.storyById.has(`TL-${classId}-${m}`) && flags[storyFlag(`TL-${classId}-${m}`)]).reduce((a, m) => a + TALENT_GAIN[m]!, 0);
 };
 
 /** Điểm đã tiêu / còn lại và trạng thái từng nút. `owned` thường là `talentOwned(...)`. */

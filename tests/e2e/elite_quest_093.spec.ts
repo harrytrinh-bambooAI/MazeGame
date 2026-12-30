@@ -114,6 +114,20 @@ for (const { w, h, sa } of SIZES) {
       await intoQuest(page, 'TL-guardian-10');
     });
 
+    for (const [m, n] of [[20, 3], [30, 3], [40, 4]] as const) {
+      test(`K-477 · mốc ${m}: 🎁 +◆${n} và aria "${n} điểm" (lịch +2 / +3 / +3 / +4)`, async ({ page }) => {
+        test.setTimeout(120_000);
+        await open(page, m, true);
+        await page.getByTestId(`trial-guardian-${m}`).click();
+        await page.getByTestId('trial-go').click();
+        const box = page.getByTestId('talent-trial-warn');
+        await expect(box).toBeVisible();
+        await expect(box.locator('.tw-cell.ok .ic')).toHaveText(`🎁 +◆${n}`);
+        await expect(box).toHaveAttribute('aria-label', new RegExp(`được ${n} điểm Trấn Phái`));
+        await expect(box).toHaveAttribute('data-quest', `TL-guardian-${m}`);
+      });
+    }
+
     test('AC-14 · earnLive tắt: không hộp, trial-go vào thẳng', async ({ page }) => {
       await open(page, 10, false);
       await page.getByTestId('trial-guardian-10').click();

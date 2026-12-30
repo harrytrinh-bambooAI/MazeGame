@@ -50,6 +50,25 @@ export const MIGRATIONS: Migration[] = [
       };
     },
   },
+  {
+    // v2 → v3 (K-251230-477, H-49 mặc định 1): Lối đã mở đủ T1–T3 (cờ `tal:<nghề>:<lối>.t1..t3`) được hoàn 1 điểm Trấn Phái;
+    // cờ `talrefund:<nghề>:<lối>` đánh dấu đã hoàn (chạy lại không cộng thêm).
+    from: 2,
+    migrate(d) {
+      return {
+        ...d,
+        characters: (d['characters'] ?? []).map((c) => {
+          const ch = c as { flags?: Record<string, true> };
+          const flags = { ...(ch.flags ?? {}) };
+          for (const k of Object.keys(flags)) {
+            const m = /^tal:([^:]+):(.+)\.t1$/.exec(k);
+            if (m && flags[`tal:${m[1]}:${m[2]}.t2`] && flags[`tal:${m[1]}:${m[2]}.t3`]) flags[`talrefund:${m[1]}:${m[2]}`] = true;
+          }
+          return { ...ch, flags };
+        }),
+      };
+    },
+  },
 ];
 
 export function migrateData(data: Record<string, unknown[]>, fromVersion: number, migrations = MIGRATIONS) {
