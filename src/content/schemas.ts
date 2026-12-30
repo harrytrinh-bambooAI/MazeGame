@@ -396,8 +396,8 @@ export const CombatSchema = z.object({
       tiers: z.array(z.object({ from: z.number().int().min(1), hp: z.number().positive(), atk: z.number().positive(), minHitPct: z.number().min(0).max(1), minHits: z.number().min(0).optional() })).optional(),
     })
     .prefault({}),
-  /** K-251231-587: bản sắc 3 nghề chính, CHỈ áp khi cờ classKit (live). atkSpeed: chia thời gian vung/thu đòn thường; projSpeed: nhân tốc đạn; dmgMul: nhân mọi sát thương gây ra. Vắng = 1. */
-  classIdentity: z.record(z.string(), z.object({ atkSpeed: z.number().min(0.5).max(3).default(1), projSpeed: z.number().min(0.5).max(3).default(1), dmgMul: z.number().min(0.5).max(3).default(1) })).optional(),
+  /** K-251231-587: bản sắc 3 nghề chính, CHỈ áp khi cờ classKit (live). atkSpeed: chia thời gian vung/thu đòn thường; projSpeed: nhân tốc đạn; dmgMul: nhân mọi sát thương gây ra; dmgTakenMul (K-608): nhân sát thương NHẬN vào sau giáp (đòn chí tử không áp). Vắng = 1. */
+  classIdentity: z.record(z.string(), z.object({ atkSpeed: z.number().min(0.5).max(3).default(1), projSpeed: z.number().min(0.5).max(3).default(1), dmgMul: z.number().min(0.5).max(3).default(1), dmgTakenMul: z.number().min(0.2).max(1).default(1) })).optional(),
   /**
    * Luật người chơi + boss/tinh anh khi ván bật `WorldOptions.creepLive` (BAL-08 / MONSTER-MECHANICS, K-251227-214). Vắng = không đổi.
    * regenMul: nhân hồi máu nền nghề (Hộ vệ 1%/s → 0,5%/s); regenOtherPct: hồi nền nghề không có (%/s); cả hai CHỈ khi `regenIdleMs` không trúng đòn/đánh trúng.

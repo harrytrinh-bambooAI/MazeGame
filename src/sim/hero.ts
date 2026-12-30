@@ -94,6 +94,8 @@ export class Hero {
   kitAtkSpeed = 1;
   kitProjSpeed = 1;
   kitDmgMul = 1;
+  /** K-251231-608: nhân sát thương nhận vào (bản sắc Hộ vệ). */
+  kitDmgTaken = 1;
   /** Giảm hồi chiêu của nghề (cộng với đồ, tổng kẹp ở combat.gear.cdrCap) và phần từ đồ gần nhất. */
   kitCdr = 0;
   gearCdr = 0;
@@ -185,6 +187,7 @@ export class Hero {
     this.kitAtkSpeed = k.atkSpeed ?? 1;
     this.kitProjSpeed = k.projSpeed ?? 1;
     this.kitDmgMul = k.dmgMul ?? 1;
+    this.kitDmgTaken = k.dmgTakenMul ?? 1;
     this.kitCdr = k.cdr;
     this.manaRegenBase = k.manaRegen;
     this.applyGear(this.gearCur);

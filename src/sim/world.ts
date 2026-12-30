@@ -1972,6 +1972,7 @@ export class World {
     // Cầm khiên + không đang đánh + đòn trực diện → tự đỡ (clip block thay hurt), nhận ít sát thương hơn.
     const sb = this.content.combat.shieldBlock;
     if (h.hasShield && !h.attacking && h.facesToward(from, sb.frontArcDeg)) mul = this.heavyTurn && this.content.combat.liveRules.heavyShieldMul > 0 ? this.content.combat.liveRules.heavyShieldMul : sb.damageTaken;
+    mul *= h.kitDmgTaken; // K-251231-608: bản sắc nghề (Hộ vệ nhận ít hơn), chỉ khác 1 khi classKit
     // 0.7.11 (live): đòn boss trừ tối thiểu % máu tối đa của bé theo loại đòn (thường / chiêu / nặng 💨); khiên/giáp vẫn giảm sau đó.
     let floorDmg = 0;
     const bl = this.creep && this.bossTurn ? this.boss?.live : null;

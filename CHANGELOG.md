@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Hộ vệ bền và mạnh hơn khi chơi thật: nhận ít sát thương hơn nhiều, đánh mạnh hơn một chút nên ít ngã và qua màn nhanh ngang các nghề khác (K-608).
+
 - Ba nghề khác nhau rõ hơn: Hộ vệ vẫn trâu nhất (giáp, thủ, hồi máu), Xạ thủ chạy nhanh, đánh nhanh, đạn bay nhanh nhất; Pháp sư máu và thủ yếu nhất nhưng phép mạnh nhất (K-251231-587).
 - Sửa 3 bài kiểm tự động lỗi thời (không đổi game): chơi chung LAN theo hệ chiêu mới, chữ nổi hệ nhận đúng số mới, nút ▶ Chơi sáng khi tên điền sẵn (K-546).
 

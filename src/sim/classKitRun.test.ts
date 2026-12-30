@@ -28,7 +28,7 @@ interface Chk {
 
 function mk(cls: ClassId, level: number) {
   const stats = characterStats(content, { classId: cls, level, equipment: {}, flags: {}, classKit: true }, new Map());
-  const w = new World(parseAsciiLevel('t', 'forest', 1, ROWS), content, { seed: 'run', heroStats: { ...stats, mana: 9999, hp: 99999 }, classKit: true, heroKit: { ...kitCombat(content, cls, level)!, atkSpeed: 1, projSpeed: 1, dmgMul: 1 } });
+  const w = new World(parseAsciiLevel('t', 'forest', 1, ROWS), content, { seed: 'run', heroStats: { ...stats, mana: 9999, hp: 99999 }, classKit: true, heroKit: { ...kitCombat(content, cls, level)!, atkSpeed: 1, projSpeed: 1, dmgMul: 1, dmgTakenMul: 1 } });
   w.hero.weapon = content.classes.get(cls)!.starterWeapon as typeof w.hero.weapon; // chiêu mốc chỉ tung với đúng vũ khí của bộ
   w.hero.mana = 9999;
   w.hero.critRate = 0;
@@ -283,7 +283,7 @@ function check(cls: ClassId, sk: KitSkill): Chk[] {
       // Boss
       const a = bossArena('mist_swamp', 30)!;
       const stats = characterStats(content, { classId: cls, level: L, equipment: {}, flags: {}, classKit: true }, new Map());
-      const wb = new World(a.level, content, { seed: 'boss', heroStats: { ...stats, hp: 99999, mana: 9999 }, classKit: true, heroKit: { ...kitCombat(content, cls, L)!, atkSpeed: 1, projSpeed: 1, dmgMul: 1 } });
+      const wb = new World(a.level, content, { seed: 'boss', heroStats: { ...stats, hp: 99999, mana: 9999 }, classKit: true, heroKit: { ...kitCombat(content, cls, L)!, atkSpeed: 1, projSpeed: 1, dmgMul: 1, dmgTakenMul: 1 } });
       wb.hero.weapon = content.classes.get(cls)!.starterWeapon as typeof wb.hero.weapon; // chiêu mốc chỉ tung với đúng vũ khí của bộ
       const b = wb.boss!;
       b.set('idle', 0);

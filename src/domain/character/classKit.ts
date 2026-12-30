@@ -35,6 +35,8 @@ export interface KitCombat {
   atkSpeed?: number;
   projSpeed?: number;
   dmgMul?: number;
+  /** K-251231-608: nhân sát thương nhận vào (Hộ vệ < 1). Vắng = 1. */
+  dmgTakenMul?: number;
 }
 
 export function kitClassOf(content: Content, classId: ClassId): KitClassDef | undefined {
