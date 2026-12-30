@@ -160,6 +160,25 @@ export function talentLaneTier(content: Content, classId: ClassId, laneId: strin
   return Math.min(cap, gate, talentMaxTier(content));
 }
 
+/**
+ * Hiệu lực nút VŨ KHÍ (chỉ khi cầm đúng loại vũ khí của nhánh) và HỖ TRỢ (E2-4, K-535 M1): tổng `delta` (|δ| ≤ `cap`) của từng khoá `effect.param` trên mọi nút đã có.
+ * Nhánh DÒNG (sim, `lanes.ts`) và HỆ CHIÊU (chiêu phụ) không tính ở đây. Cờ TALENT_LIVE tắt / không cờ → rỗng. Thuần, không sửa dữ liệu.
+ */
+export function talentEffectsOf(content: Content, classId: ClassId, flags: Flags | undefined, weapon?: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  const tree = flags && talentLive(content) ? talentTreeOf(content, classId) : undefined;
+  if (!tree || !flags) return out;
+  const owned = talentOwned(content, classId, flags);
+  for (const b of tree.branches) {
+    if ((b.dir !== 'V' && b.dir !== 'H') || (b.dir === 'V' && b.weapon !== weapon)) continue;
+    for (const n of b.nodes) {
+      if (!n.effect || !owned.has(n.id) || n.tier > talentMaxTier(content)) continue;
+      out[n.effect.param] = (out[n.effect.param] ?? 0) + Math.sign(n.effect.delta) * Math.min(Math.abs(n.effect.delta), n.effect.cap);
+    }
+  }
+  return out;
+}
+
 /** Ô lưới (px) của sim (`src/sim/grid.ts` TILE); domain không import sim nên chép, test khoá hai nơi khớp nhau. */
 export const AUX_TILE_PX = 64;
 

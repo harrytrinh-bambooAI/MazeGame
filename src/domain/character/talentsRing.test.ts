@@ -31,7 +31,7 @@ describe('Hộ vệ · dữ liệu cây vòng tròn', () => {
     expect(f.map((b) => b.nodes.map((n) => n.gate.level))).toEqual([[20, 20], [30, 30]]);
     for (const b of f) for (const n of b.nodes) expect(b.nodes.find((x) => x.id !== n.id)!.excludes).toEqual([n.id]);
   });
-  it('tên ≤ 2 từ, không trùng; mỗi nút có icon và 1–3 dòng tác dụng; nút lớn rẽ có chiêu phụ id tal_<nút> = hành vi skillId', () => {
+  it('tên ≤ 2 từ, không trùng; mỗi nút có icon và 1–3 dòng tác dụng; nút lớn rẽ có chiêu phụ id tal_<nghề>_<nút> = hành vi skillId', () => {
     const names = nodes.map((n) => n.name!);
     expect(new Set(names).size).toBe(16);
     for (const n of nodes) {
@@ -40,7 +40,7 @@ describe('Hộ vệ · dữ liệu cây vòng tròn', () => {
       expect(n.fx!.length).toBeGreaterThanOrEqual(1);
     }
     for (const n of tree.branches.filter((b) => b.dir === 'F').flatMap((b) => b.nodes)) {
-      expect(n.skill!.id).toBe(`tal_${n.id.replace('.', '_')}`);
+      expect(n.skill!.id).toBe(`tal_${tree.classId}_${n.id.replace('.', '_')}`);
       expect(n.skill!.behavior).toBe(n.skillId);
     }
   });

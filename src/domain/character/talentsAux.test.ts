@@ -32,13 +32,13 @@ const AUX: [string, ClassId, string, string | null][] = [
   ['he2.f1', 'ranger', 'bounce_shot', null],
 ];
 const skillOf = (c: Content, cls: ClassId, flags: F, id: string) => talentSkillsOf(c, cls, flags).find((s) => s.id === id);
-const sid = (node: string) => `tal_${node.replace('.', '_')}`;
+const sid = (node: string, cls: ClassId) => `tal_${cls}_${node.replace('.', '_')}`;
 
 describe('A · trường `skill` ở nút HỆ CHIÊU + talentSkillsOf', () => {
-  it.each(AUX)('%s (%s) %s: có `skill` id tal_<nút>, behavior = skillId, số chép từ %s', (node, cls, behavior, src) => {
+  it.each(AUX)('%s (%s) %s: có `skill` id tal_<nghề>_<nút>, behavior = skillId, số chép từ %s', (node, cls, behavior, src) => {
     const n = on.talents.trees.find((t) => t.classId === cls)!.branches.flatMap((b) => b.nodes).find((x) => x.id === node)!;
     expect(n.skill, node).toBeDefined();
-    expect(n.skill!.id).toBe(sid(node));
+    expect(n.skill!.id).toBe(sid(node, cls));
     expect(n.skill!.behavior).toBe(behavior);
     expect(n.skill!.classId).toBe(cls);
     if (src) {
@@ -49,10 +49,10 @@ describe('A · trường `skill` ở nút HỆ CHIÊU + talentSkillsOf', () => {
     }
     expect(on.skills.has(n.skill!.id)).toBe(false); // không trùng chiêu kho
   });
-  it('PD-577: Núi Trấn mượn fx ice', () => expect(skillOf(on, 'guardian', own('guardian', 'he2.f0'), sid('he2.f0'))!.params['fx']).toBe('ice'));
+  it('PD-577: Núi Trấn mượn fx ice', () => expect(skillOf(on, 'guardian', own('guardian', 'he2.f0'), sid('he2.f0', 'guardian'))!.params['fx']).toBe('ice'));
   it.each(AUX)('%s (%s) %s: đã mua (cờ bật) → vào kho Trấn Phái; chưa mua → không', (node, cls, behavior) => {
-    expect(skillOf(on, cls, own(cls, node), sid(node))?.behavior).toBe(behavior);
-    expect(skillOf(on, cls, {}, sid(node))).toBeUndefined();
+    expect(skillOf(on, cls, own(cls, node), sid(node, cls))?.behavior).toBe(behavior);
+    expect(skillOf(on, cls, {}, sid(node, cls))).toBeUndefined();
   });
   it.each(AUX)('%s (%s) %s: cờ Trấn Phái tắt → không chiêu nào (trùng bit như nay)', (node, cls) => {
     expect(talentSkillsOf(off, cls, own(cls, node))).toEqual([]);

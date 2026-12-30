@@ -10,7 +10,7 @@ import type { HeroWeapon } from '@/sim/hero';
 import type { PartySeat } from '@/sim/world';
 import { COOP_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
 import type { RoomView } from '@/net/room';
-import { talentLive } from '@/domain/character/talents';
+import { talentEffectsOf, talentLive } from '@/domain/character/talents';
 import { engineLoadoutOf, laneOfLoadout } from '@/sim/engines/lanes';
 import type { EnginesOptions } from '@/sim/engines/types';
 import type { Stats } from '@/domain/character/stats';
@@ -46,7 +46,7 @@ export function buildSummary(content: Content, char: CharacterRecord, items: Rea
     skills: {},
     gear: { rangedDamage: gear.rangedDamage, skillCost: gear.skillCost, cdr: gear.cdr, manaRegen: gear.manaRegen, specials: gear.specials.slice(0, 6).map((s) => ({ id: s.id, value: s.value, cooldownMs: s.cooldownMs })) },
     potionPct: potionPct(content),
-    kit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level) : null,
+    kit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level, talentEffectsOf(content, char.classId, char.flags, kitWeaponOf(content, char, items))) : null,
   };
   if (talentLive(content)) {
     const l = engineLoadoutOf(content, char.classId, char.flags);

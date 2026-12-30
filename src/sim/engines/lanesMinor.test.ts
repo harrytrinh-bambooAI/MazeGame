@@ -15,6 +15,7 @@ import { eventsKey, stateKey } from '../golden/scenarios';
 import { resolveLevel } from '../resolveLevel';
 import { World } from '../world';
 import { applyMinor, engineLoadoutOf, engineOptionsFor, laneOfLoadout } from './lanes';
+import type { LaneParams } from './types';
 
 const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
 const snap = JSON.parse(readFileSync(fileURLToPath(new URL('./lanesMinor.fa718cd2.json', import.meta.url)), 'utf8')) as { loadouts: Record<string, unknown>; lanes: Record<string, unknown> };
@@ -30,7 +31,8 @@ function flagsFor(cls: ClassId, laneId: string, t: number, s: number, extra: str
   for (const id of extra) f[talentFlag(cls, id)] = true;
   return f;
 }
-const minorsOf = (cls: ClassId, laneId: string): TalentNode[] => talentTreeOf(live, cls)!.branches.find((b) => b.laneId === laneId)!.nodes.filter((n) => n.kind === 'minor');
+/** Nút có hiệu lực của Lối (nhỏ lẫn lớn, K-535 B1). */
+const effectNodes = (cls: ClassId, laneId: string): TalentNode[] => talentTreeOf(live, cls)!.branches.find((b) => b.laneId === laneId)!.nodes.filter((n) => n.effect);
 
 describe('G1 · bảng 6 Lối x tầng 0–3 x ⭐ 0–3, không nút nhỏ = ảnh chụp fa718cd2', () => {
   it('engineLoadoutOf toStrictEqual, không có khoá m', () => {
@@ -41,9 +43,10 @@ describe('G1 · bảng 6 Lối x tầng 0–3 x ⭐ 0–3, không nút nhỏ = �
           for (let s = 0; s <= 3; s++) {
             const got = engineLoadoutOf(live, cls, flagsFor(cls, b.laneId!, t, s))!;
             const want = snap.loadouts[`${cls}|${b.laneId}|${t}|${s}`] as { params: Record<string, number> };
-            // Cờ tầng t ≥ 1 cho thêm nút đầu chuỗi Lối (quy đổi cờ cũ): chỉ khác ảnh chụp đúng ở khoá `m` + một khoá của nút đó.
-            const node = got.m ? minorsOf(cls, b.laneId!).find((x) => x.id === got.m) : undefined;
-            const expected = node ? { ...want, m: node.id, params: applyMinor(want.params, node.effect!) } : want;
+            // Cờ tầng t ≥ 1 cho thêm các nút của chuỗi Lối (quy đổi cờ cũ, nhỏ lẫn lớn): chỉ khác ảnh chụp ở khoá `m` + khoá của các nút đó.
+            const ids = got.m ? got.m.split(',') : [];
+            const nodes = effectNodes(cls, b.laneId!).filter((x) => ids.includes(x.id));
+            const expected = ids.length ? { ...want, m: got.m, params: nodes.reduce((p, x) => applyMinor(p, x.effect!), want.params as LaneParams) } : want;
             expect(got, `${cls}|${b.laneId}|${t}|${s}`).toStrictEqual(expected);
             n++;
           }
@@ -115,46 +118,64 @@ describe('E2-2a · ván n=1 Rừng cờ Trấn Phái tắt: có cờ chiêu ph�
 it('E2-2a · AUX_TILE_PX (domain) khớp TILE của sim', () => expect(AUX_TILE_PX).toBe(TILE));
 
 describe('G5 · có nút nhỏ → đúng một khoá đổi, đúng δ, trong trần', () => {
-  it('mọi nút nhỏ của Lối x tầng 2–3 x ⭐ 0–3', () => {
+  it('mọi nút có hiệu lực của Lối (nhỏ lẫn lớn) x tầng 2–3 x ⭐ 0–3: đúng một khoá đổi, đúng δ, trong trần (đường host)', () => {
     let changed = 0;
+    const perKind = { minor: 0, major: 0 };
     for (const cls of CLASSES)
       for (const b of lanesOf(cls))
-        for (const m of minorsOf(cls, b.laneId!))
+        for (const m of effectNodes(cls, b.laneId!))
           for (let t = 2; t <= 3; t++)
             for (let s = 0; s <= 3; s++) {
-              const pure = laneOfLoadout(live, { id: b.laneId!, t, s })!;
-              const base = { ...engineLoadoutOf(live, cls, flagsFor(cls, b.laneId!, t, s))!, params: pure.params };
-              const got = engineLoadoutOf(live, cls, flagsFor(cls, b.laneId!, t, s, [m.id]))!;
+              const base = laneOfLoadout(live, { id: b.laneId!, t, s })!.params;
+              const got = laneOfLoadout(live, { id: b.laneId!, t, s, m: m.id })!.params;
               const e = m.effect!;
-              const key = e.param as keyof typeof base.params;
-              const has = base.params[key] !== undefined;
-              const want = { ...base.params };
-              if (has) want[key] = Math.max(['threshold', 'jumps', 'cap'].includes(e.param) ? 1 : -Infinity, base.params[key]! + e.delta);
-              expect(got.params, `${m.id}|${t}|${s}`).toStrictEqual(want);
-              expect(got.m).toBe(m.id);
-              expect(got.t).toBe(t);
-              if (has) {
-                expect(Object.keys(want).filter((k) => want[k as keyof typeof want] !== base.params[k as keyof typeof base.params])).toEqual([e.param]);
-                expect(Math.abs(got.params[key]! - base.params[key]!)).toBeLessThanOrEqual(e.cap + 1e-9);
+              const key = e.param as keyof typeof base;
+              if (m.tier > t) {
+                expect(got, `${m.id} tầng nút ${m.tier} > T${t}`).toStrictEqual(base);
+                continue;
+              }
+              const want = { ...base };
+              if (base[key] !== undefined) want[key] = Math.max(['threshold', 'jumps', 'cap'].includes(e.param) ? 1 : -Infinity, base[key]! + e.delta);
+              expect(got, `${m.id}|${t}|${s}`).toStrictEqual(want);
+              if (base[key] !== undefined) {
+                expect(Object.keys(want).filter((k) => want[k as keyof typeof want] !== base[k as keyof typeof base])).toEqual([e.param]);
+                expect(Math.abs(got[key]! - base[key]!)).toBeLessThanOrEqual(e.cap + 1e-9);
                 changed++;
+                perKind[m.kind]++;
               }
             }
     expect(changed).toBeGreaterThan(0);
+    expect(perKind.minor).toBeGreaterThan(0);
+    expect(perKind.major).toBeGreaterThan(0);
+  });
+
+  it('B1 (K-535): nút lớn của Lối có hiệu lực: Kích Phép loi2.1 Pháp sư onKill 0 → 1; Hộ vệ loi1.2 radius +1; Xạ thủ loi1.2 burstMul +0,2', () => {
+    const a = (_cls: ClassId, lane: string, t: number, m: string) => [laneOfLoadout(live, { id: lane, t, s: 0 })!.params, laneOfLoadout(live, { id: lane, t, s: 0, m })!.params] as const;
+    for (let t = 1; t <= 3; t++) {
+      const [b0, b1] = a('mage', 'phep_kich_phep', t, 'loi2.1');
+      expect([b0.onKill, b1.onKill], `T${t}`).toEqual([0, 1]);
+    }
+    const [g0, g1] = a('guardian', 'khien_day_len', 3, 'loi1.2');
+    expect(g1.radius).toBeCloseTo(g0.radius! + 1);
+    const [r0, r1] = a('ranger', 'dau_chong', 3, 'loi1.2');
+    expect(r1.burstMul).toBeCloseTo(r0.burstMul! + 0.2);
+    // Tải từ save: cờ nút lớn đã mua → loadout có `m`, số đã áp.
+    const l = engineLoadoutOf(live, 'mage', flagsFor('mage', 'phep_kich_phep', 3, 0, ['loi2.1']))!;
+    expect(l.m).toBe('loi2.1');
+    expect(l.params.onKill).toBe(1);
+  });
+
+  it('nhiều nút cùng Lối cộng dồn (Hộ vệ Khiên T3: loi1.1 threshold −1 và loi1.2 radius +1); m nối bằng dấu phẩy', () => {
+    const l = engineLoadoutOf(live, 'guardian', flagsFor('guardian', 'khien_day_len', 3, 0, ['loi1.1', 'loi1.2']))!;
+    const base = laneOfLoadout(live, { id: 'khien_day_len', t: 3, s: 0 })!.params;
+    expect(l.m).toBe('loi1.1,loi1.2');
+    expect([l.params.threshold, l.params.radius]).toEqual([Math.max(1, base.threshold! - 1), base.radius! + 1]);
   });
 
   it('Nổ Sớm (S2, loi1.1 Lối Khiên): threshold −1 thật, sàn 1; Khiên T2 3→2, T3 2→1', () => {
     const f = (t: number) => engineLoadoutOf(live, 'guardian', flagsFor('guardian', 'khien_day_len', t, 0, ['loi1.1']))!.params;
     expect(f(2).threshold).toBe(2);
     expect(f(3).threshold).toBe(1);
-  });
-
-  it('nút lớn của Lối (Kích Hạ loi2.1 Pháp sư, loi?.2…) chưa có hiệu lực trên sim (E2-4R, thẻ riêng): loadout không có `m`, tham số không đổi', () => {
-    for (let t = 2; t <= 4; t++) {
-      const base = laneOfLoadout(live, { id: 'phep_kich_phep', t, s: 0 })!;
-      const got = engineLoadoutOf(live, 'mage', flagsFor('mage', 'phep_kich_phep', t, 0, ['loi2.1']))!;
-      expect(got.m, `T${t}`).toBeUndefined();
-      expect(got.params, `T${t}`).toStrictEqual(base.params);
-    }
   });
 
   it('khoá vắng thì bỏ qua (S3): threshold −1 ở T3 Lối chuỗi không đổi gì, không NaN', () => {
@@ -177,8 +198,8 @@ describe('G5 · có nút nhỏ → đúng một khoá đổi, đúng δ, trong t
 
 describe('G6 · host kiểm lại m bằng dữ liệu của mình', () => {
   const noM = (id: string, t: number, s: number) => laneOfLoadout(live, { id, t, s });
-  it('m lạ / sai Lối / nút lớn / tầng chưa tới / nút phụ → như không có m', () => {
-    for (const m of ['', 'zzz.m2a', 'loi2.1', 'loi1.3', 'set_nhay.t2', 'set_nhay.t1', '__proto__', 'tal:mage:loi1.1']) expect(laneOfLoadout(live, { id: 'set_nhay', t: 2, s: 1, m }), `m="${m}"`).toStrictEqual(noM('set_nhay', 2, 1));
+  it('m lạ / sai Lối / tầng chưa tới / nút không effect → như không có m', () => {
+    for (const m of ['', 'zzz.m2a', 'loi2.1', 'loi1.3', 'set_nhay.t2', 'set_nhay.t1', '__proto__', 'tal:mage:loi1.1', ',,']) expect(laneOfLoadout(live, { id: 'set_nhay', t: 2, s: 1, m }), `m="${m}"`).toStrictEqual(noM('set_nhay', 2, 1));
     expect(laneOfLoadout(live, { id: 'set_nhay', t: 0, s: 1, m: 'loi1.1' })).toStrictEqual(noM('set_nhay', 0, 1));
     const side = talentTreeOf(live, 'mage')!.branches.find((b) => !b.laneId)!.nodes[0]!.id;
     expect(laneOfLoadout(live, { id: 'set_nhay', t: 3, s: 0, m: side })).toStrictEqual(noM('set_nhay', 3, 0));
@@ -186,8 +207,9 @@ describe('G6 · host kiểm lại m bằng dữ liệu của mình', () => {
   it('m hợp lệ → host tự áp bằng dữ liệu của mình, khớp loadout bên gửi', () => {
     const f = flagsFor('mage', 'set_nhay', 3, 2, ['loi1.1']);
     const l = engineLoadoutOf(live, 'mage', f)!;
-    expect(l.m).toBe('loi1.1');
+    expect(l.m).toBe('loi1.1,loi1.2,loi1.3'); // cờ tầng t1..t3 → cả chuỗi 3 nút (nhỏ + 2 lớn)
     expect(laneOfLoadout(live, { id: l.id, t: l.t, s: l.s, m: l.m })).toStrictEqual({ kind: l.kind, params: l.params });
+    expect(laneOfLoadout(live, { id: l.id, t: l.t, s: l.s, m: `zzz,${l.m},zzz` })).toStrictEqual({ kind: l.kind, params: l.params }); // id lạ trong danh sách bị bỏ, id hợp lệ vẫn áp
     expect(laneOfLoadout(live, { id: l.id, t: l.t, s: l.s, m: l.m })).not.toStrictEqual(noM('set_nhay', 3, 2));
   });
 });

@@ -95,14 +95,14 @@ describe('TRAN-PHAI v1.07 · cây vòng tròn của 3 nghề', () => {
     }
   });
 
-  it('nút nhánh HỆ CHIÊU có chiêu phụ: skillId ∈ hành vi có sẵn, id tal_<nút>, chiêu khác nhau trong cùng rẽ', () => {
+  it('nút nhánh HỆ CHIÊU có chiêu phụ: skillId ∈ hành vi có sẵn, id tal_<nghề>_<nút>, chiêu khác nhau trong cùng rẽ', () => {
     const forks = trees.flatMap((t) => t.branches.filter((b) => b.dir === 'F').map((b) => ({ t, b })));
     expect(forks).toHaveLength(5);
     for (const { t, b } of forks) {
       const ids = b.nodes.map((n) => n.skillId);
       for (const n of b.nodes) {
         expect(behaviors.has(n.skillId!), n.id).toBe(true);
-        expect(n.skill!.id).toBe(`tal_${n.id.replace('.', '_')}`);
+        expect(n.skill!.id).toBe(`tal_${t.classId}_${n.id.replace('.', '_')}`);
         expect(n.skill!.classId).toBe(t.classId);
       }
       expect(new Set(ids).size, `${t.classId} ${b.id}`).toBe(ids.length);

@@ -136,7 +136,7 @@ export const TalentNodeSchema = z.object({
   effect: TalentEffectSchema.optional(),
   /** Hành vi chiêu có sẵn trong skills.json (nút lớn của hướng phụ); khớp với skills.json ở bước nạp nội dung. */
   skillId: z.string().min(1).optional(),
-  /** Chiêu phụ [tạm] của nút lớn phụ (E2-2a): SkillDef như `tiers[4].skill` của Lối; `behavior` = `skillId`, id dạng `tal_<nút>`. */
+  /** Chiêu phụ [tạm] của nút lớn phụ (E2-2a): SkillDef như `tiers[4].skill` của Lối; `behavior` = `skillId`, id dạng `tal_<nghề>_<nút>` (không trùng giữa nghề, K-535 L1). */
   skill: TalentSkillSchema.optional(),
   icon: z.string().min(1).optional(),
   /** Tầng tự mở của Lối (cây vòng tròn): chỉ giữ cổng cấp + Thử Luyện của tầng, không mua được, không hiện trên cây (Ben D1). */
@@ -194,7 +194,7 @@ export const TalentsSchema = z
           if (n.kind === 'minor' && n.skillId) bad(at('skillId'), 'nút nhỏ không được đổi cơ chế (skillId)');
           if (n.skill && n.kind === 'minor') bad(at('skill'), 'nút nhỏ không được mang chiêu (skill)');
           if (n.skill && n.skill.behavior !== n.skillId) bad(at('skill', 'behavior'), `skill.behavior (${n.skill.behavior}) phải bằng skillId (${n.skillId ?? 'vắng'})`);
-          if (n.skill && n.skill.id !== `tal_${n.id.replace('.', '_')}`) bad(at('skill', 'id'), `skill.id phải là tal_${n.id.replace('.', '_')}`);
+          if (n.skill && n.skill.id !== `tal_${t.classId}_${n.id.replace('.', '_')}`) bad(at('skill', 'id'), `skill.id phải là tal_${t.classId}_${n.id.replace('.', '_')}`);
           // Nút nhỏ nhánh phụ: khoá là của chiêu phụ, theo bảng quy đổi hành vi của nút lớn trong nhánh (fail-loud).
           if (n.kind === 'minor' && n.effect && !b.laneId && !ring) {
             const behavior = b.nodes.find((x) => x.kind === 'major' && x.skillId)?.skillId;

@@ -99,7 +99,8 @@
               },
               "legacy": [
                 "khien_day_len.t1",
-                "khien_day_len.m2a"
+                "khien_day_len.m2a",
+                "khien_day_len.m2b"
               ],
               "icon": "🛡⏱",
               "fx": [
@@ -128,8 +129,7 @@
               "legacy": [
                 "khien_day_len.t2",
                 "khien_day_len.t3",
-                "khien_day_len.t4",
-                "khien_day_len.m2b"
+                "khien_day_len.t4"
               ],
               "icon": "🛡💥",
               "fx": [
@@ -230,7 +230,8 @@
               },
               "legacy": [
                 "giao_xuyen_nay.t1",
-                "giao_xuyen_nay.m2a"
+                "giao_xuyen_nay.m2a",
+                "giao_xuyen_nay.m2b"
               ],
               "icon": "⚔️➕",
               "fx": [
@@ -259,8 +260,7 @@
               "legacy": [
                 "giao_xuyen_nay.t2",
                 "giao_xuyen_nay.t3",
-                "giao_xuyen_nay.t4",
-                "giao_xuyen_nay.m2b"
+                "giao_xuyen_nay.t4"
               ],
               "icon": "⚔️↗",
               "fx": [
@@ -292,7 +292,7 @@
               ],
               "skillId": "dash",
               "skill": {
-                "id": "tal_he1_f0",
+                "id": "tal_guardian_he1_f0",
                 "classId": "guardian",
                 "name": "Lao Cứu",
                 "key": "L",
@@ -333,7 +333,7 @@
               ],
               "skillId": "anchor_shield",
               "skill": {
-                "id": "tal_he1_f1",
+                "id": "tal_guardian_he1_f1",
                 "classId": "guardian",
                 "name": "Neo Bạn",
                 "key": "L",
@@ -379,7 +379,7 @@
               ],
               "skillId": "slow_zone",
               "skill": {
-                "id": "tal_he2_f0",
+                "id": "tal_guardian_he2_f0",
                 "classId": "guardian",
                 "name": "Núi Trấn",
                 "key": "L",
@@ -422,7 +422,7 @@
               ],
               "skillId": "root_zone",
               "skill": {
-                "id": "tal_he2_f1",
+                "id": "tal_guardian_he2_f1",
                 "classId": "guardian",
                 "name": "Đất Trói",
                 "key": "L",
@@ -751,7 +751,8 @@
               },
               "legacy": [
                 "set_nhay.t1",
-                "set_nhay.m2a"
+                "set_nhay.m2a",
+                "set_nhay.m2b"
               ],
               "icon": "⚡➕",
               "fx": [
@@ -778,8 +779,7 @@
                 "cap": 0.5
               },
               "legacy": [
-                "set_nhay.t2",
-                "set_nhay.m2b"
+                "set_nhay.t2"
               ],
               "icon": "⚡📏",
               "fx": [
@@ -945,7 +945,7 @@
               ],
               "skillId": "ice_wall",
               "skill": {
-                "id": "tal_he1_f0",
+                "id": "tal_mage_he1_f0",
                 "classId": "mage",
                 "name": "Băng Chắn",
                 "key": "L",
@@ -987,7 +987,7 @@
               ],
               "skillId": "rain",
               "skill": {
-                "id": "tal_he1_f1",
+                "id": "tal_mage_he1_f1",
                 "classId": "mage",
                 "name": "Mưa Phép",
                 "key": "SPACE",
@@ -1032,7 +1032,7 @@
               ],
               "skillId": "bounce_shot",
               "skill": {
-                "id": "tal_he1_f2",
+                "id": "tal_mage_he1_f2",
                 "classId": "mage",
                 "name": "Cầu Nảy",
                 "key": "L",
@@ -1387,7 +1387,8 @@
               },
               "legacy": [
                 "dau_chong.t1",
-                "dau_chong.m2a"
+                "dau_chong.m2a",
+                "dau_chong.m2b"
               ],
               "icon": "🌿🎯",
               "fx": [
@@ -1416,8 +1417,7 @@
               "legacy": [
                 "dau_chong.t2",
                 "dau_chong.t3",
-                "dau_chong.t4",
-                "dau_chong.m2b"
+                "dau_chong.t4"
               ],
               "icon": "🌿💥",
               "fx": [
@@ -1518,7 +1518,8 @@
               },
               "legacy": [
                 "ha_mot_no_nhieu.t1",
-                "ha_mot_no_nhieu.m2a"
+                "ha_mot_no_nhieu.m2a",
+                "ha_mot_no_nhieu.m2b"
               ],
               "icon": "🌿🔗",
               "fx": [
@@ -1547,8 +1548,7 @@
               "legacy": [
                 "ha_mot_no_nhieu.t2",
                 "ha_mot_no_nhieu.t3",
-                "ha_mot_no_nhieu.t4",
-                "ha_mot_no_nhieu.m2b"
+                "ha_mot_no_nhieu.t4"
               ],
               "icon": "🌿➕",
               "fx": [
@@ -1580,7 +1580,7 @@
               ],
               "skillId": "root_zone",
               "skill": {
-                "id": "tal_he1_f0",
+                "id": "tal_ranger_he1_f0",
                 "classId": "ranger",
                 "name": "Bẫy Dây",
                 "key": "L",
@@ -1623,7 +1623,7 @@
               ],
               "skillId": "slow_zone",
               "skill": {
-                "id": "tal_he1_f1",
+                "id": "tal_ranger_he1_f1",
                 "classId": "ranger",
                 "name": "Gai Rào",
                 "key": "L",
@@ -1671,7 +1671,7 @@
               ],
               "skillId": "power_shot",
               "skill": {
-                "id": "tal_he2_f0",
+                "id": "tal_ranger_he2_f0",
                 "classId": "ranger",
                 "name": "Phát Xuyên",
                 "key": "K",
@@ -1715,7 +1715,7 @@
               ],
               "skillId": "bounce_shot",
               "skill": {
-                "id": "tal_he2_f1",
+                "id": "tal_ranger_he2_f1",
                 "classId": "ranger",
                 "name": "Tên Nảy",
                 "key": "K",
