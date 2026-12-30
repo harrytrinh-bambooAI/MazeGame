@@ -1,0 +1,65 @@
+{
+ "c": {
+  "id": "sun_moon_castle-L41-s2-guardian",
+  "level": "gen:sun_moon_castle:s2",
+  "cls": "guardian",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 41,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": -4,
+ "kills": 54,
+ "done": true,
+ "why": "exit",
+ "t0": 3183.3333333333267,
+ "hp": 2677,
+ "atk": 303,
+ "def": 346,
+ "enemyLv": 41,
+ "pot0": 3,
+ "dealt": 65345,
+ "taken": 2642,
+ "casts": 24,
+ "attacks": 486,
+ "alive0": 74,
+ "killT": [
+  917,
+  9783,
+  16900,
+  21317,
+  23033,
+  24917,
+  24917,
+  33100,
+  35667,
+  37400,
+  49050,
+  56233
+ ],
+ "t": 503333,
+ "setup": {
+  "ref": {
+   "hp": 2677,
+   "mana": 431,
+   "atk": 303,
+   "def": 346,
+   "speed": 200
+  },
+  "act": {
+   "hp": 2503,
+   "mana": 571,
+   "atk": 288,
+   "def": 344,
+   "speed": 216
+  },
+  "equipped": 10,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

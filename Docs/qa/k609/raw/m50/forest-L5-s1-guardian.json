@@ -1,0 +1,65 @@
+{
+ "c": {
+  "id": "forest-L5-s1-guardian",
+  "level": "gen:forest:s1",
+  "cls": "guardian",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 5,
+  "rarity": "uncommon",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": -2,
+ "kills": 12,
+ "done": true,
+ "why": "cleared",
+ "t0": 1783.3333333333358,
+ "hp": 405,
+ "atk": 36,
+ "def": 56,
+ "enemyLv": 5,
+ "pot0": 3,
+ "dealt": 3961,
+ "taken": 396,
+ "casts": 12,
+ "attacks": 135,
+ "alive0": 12,
+ "killT": [
+  4250,
+  9867,
+  16783,
+  22317,
+  28517,
+  31700,
+  42067,
+  44850,
+  60167,
+  61333,
+  69067,
+  86533
+ ],
+ "t": 86533,
+ "setup": {
+  "ref": {
+   "hp": 405,
+   "mana": 72,
+   "atk": 36,
+   "def": 56,
+   "speed": 200
+  },
+  "act": {
+   "hp": 394,
+   "mana": 77,
+   "atk": 43,
+   "def": 44,
+   "speed": 202
+  },
+  "equipped": 10,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

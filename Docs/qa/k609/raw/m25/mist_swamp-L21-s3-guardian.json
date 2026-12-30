@@ -1,0 +1,65 @@
+{
+ "c": {
+  "id": "mist_swamp-L21-s3-guardian",
+  "level": "gen:mist_swamp:s3",
+  "cls": "guardian",
+  "seed": "s3",
+  "mode": "kidlos",
+  "charLevel": 21,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": -3,
+ "kills": 43,
+ "done": true,
+ "why": "exit",
+ "t0": 1583.3333333333348,
+ "hp": 1487,
+ "atk": 165,
+ "def": 187,
+ "enemyLv": 21,
+ "pot0": 3,
+ "dealt": 45658,
+ "taken": 1668,
+ "casts": 36,
+ "attacks": 429,
+ "alive0": 45,
+ "killT": [
+  5717,
+  10417,
+  15450,
+  20233,
+  25333,
+  34333,
+  36533,
+  42683,
+  48900,
+  50083,
+  51650,
+  56800
+ ],
+ "t": 395333,
+ "setup": {
+  "ref": {
+   "hp": 1487,
+   "mana": 241,
+   "atk": 165,
+   "def": 187,
+   "speed": 200
+  },
+  "act": {
+   "hp": 1424,
+   "mana": 298,
+   "atk": 160,
+   "def": 190,
+   "speed": 213.39999999999998
+  },
+  "equipped": 10,
+  "slots": 10,
+  "afterTopup": null
+ }
+}
