@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nhiệm vụ đội (E2-9, chỉ hiện khi cờ đội bật): bé được giao vai thấy một icon nhỏ (🛡 Giữ Cửa, 💡 Thắp Đèn, 🧭 Dẫn Đường, ⭐ Canh Gác) dưới hàng Dừng / Balo / Gợi ý; không chữ, không đè nút (Charlie, K-251230-475).
 - Khung nhiệm vụ đội (E2-9, mặc định TẮT, chưa có nhiệm vụ nào dùng): bước "cùng gạt" (2 bé khác nhau trong 1,5 giây) và "mỗi bé một vai"; chơi một mình hoặc bạn rớt mạng 5 giây thì tự đổi sang gạt lần lượt, không kẹt, không phạt (K-251230-466)
 - Thêm bài kiểm vật bổ trợ khi chơi nhóm 2–3 bé: chỉ bé nhặt được buff, vật mất cho cả nhóm, một sự kiện nhặt, ván boss không rơi Vô địch / Hồi chiêu ngay (Justin, K-251230-464, không đổi game)
 - Thử Luyện Trấn Phái: mỗi mốc 10/20/30/40 kết bằng boss tinh anh có tên (Hổ Vuốt Thép, Bọ Cạp Pha Lê, Rắn Độc Sương, Nhện Máy Bánh Răng), có EXP + vàng; bấm ▶ Đi hiện hộp báo "thua là về Làng làm lại, hạ boss được điểm" (chỉ khi bật tính điểm), thua thì về Làng, đồ và vàng giữ nguyên (Charlie, K-251230-462)

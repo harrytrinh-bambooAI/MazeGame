@@ -30,6 +30,7 @@ import { getPotionPick, setPotionPick } from '@/app/potionPick';
 import { frameSource } from '../assets/AssetLoader';
 import { BUFFS, BUFF_IDS, type BuffId } from '@/sim/buffs';
 import { BUFF_LABEL, buffTexKey, ensureBuffTextures } from '../view/buffIcons';
+import { roleMarkOf } from '../view/roleMark';
 import { TouchControls, type Rect, type SlotView } from '../input/TouchControls';
 import { HUD_SHORTCUTS } from '../input/actions';
 import { COLORS, FONT, FONT_TITLE, LAYOUT_EVENT, RES, VIEW_H, ZOOM, layout } from '../config';
@@ -148,6 +149,7 @@ export class HudScene extends Phaser.Scene {
   private buffGfx!: Phaser.GameObjects.Graphics;
   private buffImgs = new Map<BuffId, Phaser.GameObjects.Image>();
   private buffDom: HTMLElement | null = null;
+  private roleDom: HTMLElement | null = null;
   /** Gợi ý tìm đường: 0 tắt · 1 nhắc mục tiêu · 2 đánh dấu bản đồ · 3 mũi tên chỉ hướng (Input 18.3). Giữ qua các màn. */
   private hintLevel = 1;
   /** Khung mục tiêu mở hết (null = mặc định theo cỡ màn: màn nhỏ thu 1 dòng). Giữ qua các màn. */
@@ -371,6 +373,8 @@ export class HudScene extends Phaser.Scene {
     this.scale.on(Phaser.Scale.Events.RESIZE, onScale);
     this.buffDom?.remove();
     this.buffDom = null;
+    this.roleDom?.remove();
+    this.roleDom = null;
     this.buffImgs = new Map();
     this.buffGfx = this.add.graphics().setDepth(4);
     ensureBuffTextures(this);
@@ -450,6 +454,8 @@ export class HudScene extends Phaser.Scene {
       this.hudDom = null;
       this.buffDom?.remove();
       this.buffDom = null;
+      this.roleDom?.remove();
+      this.roleDom = null;
       offSa();
       this.game.events.off(LAYOUT_EVENT, onLayout);
       this.scale.off(Phaser.Scale.Events.RESIZE, onScale);
@@ -1347,6 +1353,33 @@ export class HudScene extends Phaser.Scene {
     while (dom.children.length > shown.length) dom.lastElementChild?.remove();
   }
 
+  /**
+   * Dấu vai của bé máy này ở bước `role` nhiệm vụ đội (E2-9, AC-E2-9-11): một đĩa icon 46 px, không chữ, không nhận chạm; đứng giữa khe trên cùng,
+   * ngay dưới hàng Dừng · Balo · Gợi ý (khe trống giữa hai khung HUD, xa joystick và nút chiêu). Không hoạt ảnh → giảm chuyển động không đổi gì.
+   */
+  private updateRoleMark(w: MazeScene['world']) {
+    const m = roleMarkOf(w, this.maze.mySeat);
+    if (!m) {
+      this.roleDom?.remove();
+      this.roleDom = null;
+      return;
+    }
+    const top = [...document.querySelectorAll<HTMLElement>('.tb-top')].filter((e) => !e.hidden && e.offsetWidth > 0).map((e) => e.getBoundingClientRect());
+    const size = 46; // CSS px (≥ 44)
+    const c = top.length ? { x: (Math.min(...top.map((r) => r.left)) + Math.max(...top.map((r) => r.right))) / 2, y: Math.max(...top.map((r) => r.bottom)) + 6 } : { x: this.toCss(this.cx, 0).x, y: this.toCss(0, this.T).y };
+    if (!this.roleDom) {
+      this.roleDom = document.createElement('div');
+      this.roleDom.dataset['testid'] = 'role-mark';
+      this.roleDom.setAttribute('role', 'img');
+      document.body.append(this.roleDom);
+    }
+    const el = this.roleDom;
+    el.dataset['role'] = m.role;
+    el.setAttribute('aria-label', `Việc của bạn: ${m.label}`);
+    if (el.textContent !== m.icon) el.textContent = m.icon;
+    el.style.cssText = `position:fixed;pointer-events:none;z-index:5;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(20,18,43,.82);border:3px solid #2de2ff;font-size:${Math.round(size * 0.56)}px;line-height:1;left:${c.x - size / 2}px;top:${c.y}px;width:${size}px;height:${size}px`;
+  }
+
   /** US-VIS-05: 🏮 + giây còn lại khi đèn lồng sáng; ngay sau chữ đồng hồ (màn không có đồng hồ: đứng chỗ đồng hồ). */
   private updateLantern() {
     const w = this.maze.world;
@@ -1824,6 +1857,7 @@ export class HudScene extends Phaser.Scene {
     this.updateClock();
     this.updateLantern();
     this.updateBuffRow(w);
+    this.updateRoleMark(w);
     this.updateBossBar();
 
     const near = h.state !== 'down' ? w.nearbyInteractable() : null;
