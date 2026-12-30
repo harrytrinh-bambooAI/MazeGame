@@ -852,6 +852,7 @@ export class HudScene extends Phaser.Scene {
   /** IN-32: chạm khung nhân vật → bảng nhân vật; ván tạm dừng khi bảng mở, đóng thì tiếp tục + áp chiêu vừa đổi. */
   openCharPanel(form = false) {
     if (charPanel.isOpen() || this.bigMap || this.app.store.get().screen !== 'playing') return;
+    if (this.app.inGroup) return this.app.toast('🔒', 'warn'); // chơi nhóm: không đổi kit giữa ván (K-545)
     this.app.bus.emit('pause', undefined);
     charPanel.open(() => {
       this.app.bus.emit('resume', undefined);

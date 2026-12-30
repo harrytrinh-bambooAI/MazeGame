@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Chơi nhóm: đang trong ván thì Balo, đổi chiêu, vũ khí và Trấn Phái bị khoá 🔒 (cả chủ phòng), đồ không còn tự mặc giữa ván; một mình vẫn đổi được (Charlie, K-251230-545)
+
 ## [0.9.4] · 2026-12-30
 
 - Đầm Sương Mù nhẹ hơn cho chơi một mình: quái bớt đau và Nấm Lao Sương hết đòn nặng, nên bé ít bị hạ hơn (Rừng, Làng, Thành giữ nguyên) (Hank, K-251230-539, PD-635)
