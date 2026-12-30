@@ -801,6 +801,9 @@ export const StoryStageSchema = z.object({
   fakes: z.number().int().min(0).optional(),
   /** Bước đội `together` (E2-9): cửa sổ ms để N bé khác nhau cùng gạt; sim nâng lên tối thiểu 1500. */
   windowMs: z.number().int().min(1).optional(),
+  /** Bước elite của Thử Luyện Trấn Phái (US-093-4a, PD-570): tên + icon boss tinh anh, hiện ở thẻ Thử Luyện và hộp cảnh báo (`label` là câu "Hạ …"). */
+  bossName: z.string().optional(),
+  bossIcon: z.string().optional(),
 });
 export type StoryStage = z.infer<typeof StoryStageSchema>;
 

@@ -1,5 +1,7 @@
 // Bảng nhiệm vụ chính (IN-22): chạm dòng mục tiêu trên HUD → mở bảng. Cầu nối game (HudScene) ↔ ui (questBoard.tsx);
 // dữ liệu là ảnh chụp lúc mở, lấy từ nhiệm vụ cốt truyện có sẵn của World (tên/lời nguyên văn kịch bản).
+import type { App } from './App';
+
 export interface QuestBoardStep {
   text: string;
   done: boolean;
@@ -51,11 +53,17 @@ export interface QuestBoardTrial {
   tier: number;
   tierName: string;
   el: 'kim' | 'set' | 'tv';
+  /** Boss tinh anh cuối nhiệm vụ (US-093-4a, PD-570): đọc từ bước `elite` của dữ liệu. */
+  boss?: { name: string; icon: string; region: string };
+  /** `talents.earnLive` bật + có boss → `trial-go` mở hộp cảnh báo trước khi vào (AC-E2-5-9, -14). */
+  warn: boolean;
   onGo: () => void;
 }
 export interface QuestBoardData {
   stories: QuestBoardStory[];
   trials?: QuestBoardTrial[];
+  /** Chỉ để đọc to hộp cảnh báo Thử Luyện (`useAutoRead`). */
+  app?: App;
   map?: QuestBoardMap;
   /** Gọi khi bảng đóng (HUD tiếp tục ván). */
   onClose?: () => void;

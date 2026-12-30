@@ -1063,6 +1063,13 @@ export class MazeScene extends Phaser.Scene {
         sfx.rescued();
         if (!mine) break;
         app.noteRescue();
+        // US-093-4a (AC-E2-5-8, PD-583): thua Thử Luyện Trấn Phái (một mình, earnLive bật) → bỏ lượt dở (tiến độ về 0) rồi về Làng; đồ và vàng giữ nguyên.
+        if (!this.party && app.content.talents.earnLive && /\|s=TL-/.test(this.data_.levelId)) {
+          this.finished = true;
+          app.toast('Thua rồi! Về Làng làm lại nhé 🏘', 'warn');
+          void app.endMaze().then(() => app.enterVillage(this.data_.charId));
+          break;
+        }
         app.toast(this.party ? 'Bạn ngủ rồi 💤 — chờ bạn đỡ dậy!' : 'Đội cứu hộ đang tới đón bạn…', 'warn');
         break;
       case 'heroRespawn':

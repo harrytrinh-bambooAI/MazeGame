@@ -796,7 +796,7 @@ export class HudScene extends Phaser.Scene {
         }
       : undefined;
     this.maze.setMapPause(true);
-    questBoard.open({ stories: [...stories.values()], trials: this.trialRows(), fallback: this.objFullText, map, onClose: () => this.maze.setMapPause(false) });
+    questBoard.open({ stories: [...stories.values()], trials: this.trialRows(), app: this.app, fallback: this.objFullText, map, onClose: () => this.maze.setMapPause(false) });
   }
 
   /** Thử Luyện của bé (cờ TALENT_LIVE tắt / chưa đủ cấp → rỗng): đọc `talentQuestsFor`, dòng + thẻ ở Nhật ký (US-091-10). */
@@ -811,6 +811,8 @@ export class HudScene extends Phaser.Scene {
     return talentQuestsFor(content, c.classId, c.level, c.flags).flatMap(({ quest, status }) => {
       const node = tree?.branches.flatMap((b) => b.nodes).find((n) => n.gate.story === quest.id);
       if (!node || !lane || !el) return [];
+      const elite = quest.stages.find((s) => s.type === 'elite' && s.bossName);
+      const boss = elite ? { name: elite.bossName!, icon: elite.bossIcon ?? '', region: content.regionById.get(quest.region)?.name ?? '' } : undefined;
       return [
         {
           id: `trial-${c.classId}-${quest.minLevel}`,
@@ -824,6 +826,8 @@ export class HudScene extends Phaser.Scene {
           tier: node.tier,
           tierName: lane.tiers[node.tier]!.name,
           el,
+          ...(boss ? { boss } : {}),
+          warn: !!boss && content.talents.earnLive,
           onGo: () => void this.app.startStory(c.id, quest.id),
         },
       ];

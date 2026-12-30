@@ -1,5 +1,5 @@
 {
-  "_note": "12 nhiệm vụ Thử Luyện (US-091-10): 3 nghề x 4 mốc (cấp 10 Thử Gan, 20 Thử Trí, 30 Thử Đội, 40 Thử Lòng). StoryQuest kind side, chỉ dùng loại bước có sẵn; Thử Đội ở 0.9.1 là dạng một người (G10). Không thưởng, không thoại (T.B.D theo kịch bản). Mở tầng qua cờ story:<id> (talents.json gate.story).",
+  "_note": "12 nhiệm vụ Thử Luyện (US-091-10): 3 nghề x 4 mốc (cấp 10 Thử Gan, 20 Thử Trí, 30 Thử Đội, 40 Thử Lòng). StoryQuest kind side, chỉ dùng loại bước có sẵn; Thử Đội ở 0.9.1 là dạng một người (G10). Thưởng EXP = hợp đồng Trung bình cùng cấp, vàng = 50 % (PD-582); mốc nào cũng kết bằng 1 bước elite mang bossName / bossIcon (PD-570, US-093-4a); không thoại (T.B.D theo kịch bản). Mở tầng qua cờ story:<id> (talents.json gate.story).",
   "quests": [
     {
       "id": "TL-guardian-10",
@@ -11,16 +11,18 @@
       "giver": "lam",
       "minLevel": 10,
       "prereq": [],
-      "exp": 0,
-      "gold": 0,
+      "exp": 110,
+      "gold": 55,
       "steps": [
-        "Hạ tinh anh"
+        "Hạ Hổ Vuốt Thép"
       ],
       "stages": [
         {
           "type": "elite",
-          "label": "Hạ tinh anh",
-          "target": 1
+          "label": "Hạ Hổ Vuốt Thép",
+          "target": 1,
+          "bossName": "Hổ Vuốt Thép",
+          "bossIcon": "🐅⚔"
         }
       ],
       "grants": {}
@@ -35,11 +37,12 @@
       "giver": "lam",
       "minLevel": 20,
       "prereq": [],
-      "exp": 0,
-      "gold": 0,
+      "exp": 365,
+      "gold": 183,
       "steps": [
         "Xoay đúng hướng",
-        "Đánh quái canh giữ"
+        "Đánh quái canh giữ",
+        "Hạ Bọ Cạp Pha Lê"
       ],
       "stages": [
         {
@@ -55,6 +58,16 @@
           "after": [
             0
           ]
+        },
+        {
+          "type": "elite",
+          "label": "Hạ Bọ Cạp Pha Lê",
+          "target": 1,
+          "after": [
+            1
+          ],
+          "bossName": "Bọ Cạp Pha Lê",
+          "bossIcon": "🦂💎"
         }
       ],
       "grants": {}
@@ -69,18 +82,29 @@
       "giver": "lam",
       "minLevel": 30,
       "prereq": [],
-      "exp": 0,
-      "gold": 0,
+      "exp": 770,
+      "gold": 385,
       "steps": [
-        "Giữ cổng một mình"
+        "Đánh quái canh đầm",
+        "Hạ Rắn Độc Sương"
       ],
       "stages": [
         {
           "type": "defeat",
-          "label": "Giữ cổng một mình",
+          "label": "Đánh quái canh đầm",
           "target": 6,
           "waves": 2,
           "lanes": 2
+        },
+        {
+          "type": "elite",
+          "label": "Hạ Rắn Độc Sương",
+          "target": 1,
+          "after": [
+            0
+          ],
+          "bossName": "Rắn Độc Sương",
+          "bossIcon": "🐍☠"
         }
       ],
       "grants": {}
@@ -95,11 +119,11 @@
       "giver": "lam",
       "minLevel": 40,
       "prereq": [],
-      "exp": 0,
-      "gold": 0,
+      "exp": 1325,
+      "gold": 663,
       "steps": [
         "Mở đường vào phòng",
-        "Hạ chủ phòng nhỏ"
+        "Hạ Nhện Máy Bánh Răng"
       ],
       "stages": [
         {
@@ -109,11 +133,13 @@
         },
         {
           "type": "elite",
-          "label": "Hạ chủ phòng nhỏ",
+          "label": "Hạ Nhện Máy Bánh Răng",
           "target": 1,
           "after": [
             0
-          ]
+          ],
+          "bossName": "Nhện Máy Bánh Răng",
+          "bossIcon": "🕷⚙"
         }
       ],
       "grants": {}
@@ -128,16 +154,18 @@
       "giver": "lam",
       "minLevel": 10,
       "prereq": [],
-      "exp": 0,
-      "gold": 0,
+      "exp": 110,
+      "gold": 55,
       "steps": [
-        "Hạ tinh anh"
+        "Hạ Hổ Vuốt Thép"
       ],
       "stages": [
         {
           "type": "elite",
-          "label": "Hạ tinh anh",
-          "target": 1
+          "label": "Hạ Hổ Vuốt Thép",
+          "target": 1,
+          "bossName": "Hổ Vuốt Thép",
+          "bossIcon": "🐅⚔"
         }
       ],
       "grants": {}
@@ -152,11 +180,12 @@
       "giver": "lam",
       "minLevel": 20,
       "prereq": [],
-      "exp": 0,
-      "gold": 0,
+      "exp": 365,
+      "gold": 183,
       "steps": [
         "Xoay đúng hướng",
-        "Đánh quái canh giữ"
+        "Đánh quái canh giữ",
+        "Hạ Bọ Cạp Pha Lê"
       ],
       "stages": [
         {
@@ -172,6 +201,16 @@
           "after": [
             0
           ]
+        },
+        {
+          "type": "elite",
+          "label": "Hạ Bọ Cạp Pha Lê",
+          "target": 1,
+          "after": [
+            1
+          ],
+          "bossName": "Bọ Cạp Pha Lê",
+          "bossIcon": "🦂💎"
         }
       ],
       "grants": {}
@@ -186,18 +225,29 @@
       "giver": "lam",
       "minLevel": 30,
       "prereq": [],
-      "exp": 0,
-      "gold": 0,
+      "exp": 770,
+      "gold": 385,
       "steps": [
-        "Giữ cổng một mình"
+        "Đánh quái canh đầm",
+        "Hạ Rắn Độc Sương"
       ],
       "stages": [
         {
           "type": "defeat",
-          "label": "Giữ cổng một mình",
+          "label": "Đánh quái canh đầm",
           "target": 6,
           "waves": 2,
           "lanes": 2
+        },
+        {
+          "type": "elite",
+          "label": "Hạ Rắn Độc Sương",
+          "target": 1,
+          "after": [
+            0
+          ],
+          "bossName": "Rắn Độc Sương",
+          "bossIcon": "🐍☠"
         }
       ],
       "grants": {}
@@ -212,11 +262,11 @@
       "giver": "lam",
       "minLevel": 40,
       "prereq": [],
-      "exp": 0,
-      "gold": 0,
+      "exp": 1325,
+      "gold": 663,
       "steps": [
         "Mở đường vào phòng",
-        "Hạ chủ phòng nhỏ"
+        "Hạ Nhện Máy Bánh Răng"
       ],
       "stages": [
         {
@@ -226,11 +276,13 @@
         },
         {
           "type": "elite",
-          "label": "Hạ chủ phòng nhỏ",
+          "label": "Hạ Nhện Máy Bánh Răng",
           "target": 1,
           "after": [
             0
-          ]
+          ],
+          "bossName": "Nhện Máy Bánh Răng",
+          "bossIcon": "🕷⚙"
         }
       ],
       "grants": {}
@@ -245,16 +297,18 @@
       "giver": "lam",
       "minLevel": 10,
       "prereq": [],
-      "exp": 0,
-      "gold": 0,
+      "exp": 110,
+      "gold": 55,
       "steps": [
-        "Hạ tinh anh"
+        "Hạ Hổ Vuốt Thép"
       ],
       "stages": [
         {
           "type": "elite",
-          "label": "Hạ tinh anh",
-          "target": 1
+          "label": "Hạ Hổ Vuốt Thép",
+          "target": 1,
+          "bossName": "Hổ Vuốt Thép",
+          "bossIcon": "🐅⚔"
         }
       ],
       "grants": {}
@@ -269,11 +323,12 @@
       "giver": "lam",
       "minLevel": 20,
       "prereq": [],
-      "exp": 0,
-      "gold": 0,
+      "exp": 365,
+      "gold": 183,
       "steps": [
         "Xoay đúng hướng",
-        "Đánh quái canh giữ"
+        "Đánh quái canh giữ",
+        "Hạ Bọ Cạp Pha Lê"
       ],
       "stages": [
         {
@@ -289,6 +344,16 @@
           "after": [
             0
           ]
+        },
+        {
+          "type": "elite",
+          "label": "Hạ Bọ Cạp Pha Lê",
+          "target": 1,
+          "after": [
+            1
+          ],
+          "bossName": "Bọ Cạp Pha Lê",
+          "bossIcon": "🦂💎"
         }
       ],
       "grants": {}
@@ -303,18 +368,29 @@
       "giver": "lam",
       "minLevel": 30,
       "prereq": [],
-      "exp": 0,
-      "gold": 0,
+      "exp": 770,
+      "gold": 385,
       "steps": [
-        "Giữ cổng một mình"
+        "Đánh quái canh đầm",
+        "Hạ Rắn Độc Sương"
       ],
       "stages": [
         {
           "type": "defeat",
-          "label": "Giữ cổng một mình",
+          "label": "Đánh quái canh đầm",
           "target": 6,
           "waves": 2,
           "lanes": 2
+        },
+        {
+          "type": "elite",
+          "label": "Hạ Rắn Độc Sương",
+          "target": 1,
+          "after": [
+            0
+          ],
+          "bossName": "Rắn Độc Sương",
+          "bossIcon": "🐍☠"
         }
       ],
       "grants": {}
@@ -329,11 +405,11 @@
       "giver": "lam",
       "minLevel": 40,
       "prereq": [],
-      "exp": 0,
-      "gold": 0,
+      "exp": 1325,
+      "gold": 663,
       "steps": [
         "Mở đường vào phòng",
-        "Hạ chủ phòng nhỏ"
+        "Hạ Nhện Máy Bánh Răng"
       ],
       "stages": [
         {
@@ -343,11 +419,13 @@
         },
         {
           "type": "elite",
-          "label": "Hạ chủ phòng nhỏ",
+          "label": "Hạ Nhện Máy Bánh Răng",
           "target": 1,
           "after": [
             0
-          ]
+          ],
+          "bossName": "Nhện Máy Bánh Răng",
+          "bossIcon": "🕷⚙"
         }
       ],
       "grants": {}

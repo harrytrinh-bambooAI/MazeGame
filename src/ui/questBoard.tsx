@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { QUEST_REGION_ICON, questBoard, type QuestBoardMap, type QuestBoardTrial } from '@/app/questBoardApi';
 import { CloseX } from './closeX';
 import { useKeyboardNav } from './hooks';
+import { useAutoRead } from './readAloud';
 import './questBoard.css';
 import './talentTab.css';
 import './talentQuest.css';
@@ -61,8 +62,44 @@ function Doors({ m }: { m: QuestBoardMap }) {
 
 const trialIcon = (t: QuestBoardTrial, k = `t${t.tier}`) => `icons/talent/${t.laneId}_${k}.svg`;
 
+/** Hộp cảnh báo trước khi vào Thử Luyện (US-093-4a, SPEC-093-D2 §2 `warn`): thua là về Làng, hạ boss được +2 điểm; hiện mỗi lần. */
+function TrialWarn({ t, onGo, onNo }: { t: QuestBoardTrial; onGo: () => void; onNo: () => void }) {
+  const boss = t.boss!;
+  const say = `Thử luyện: thua là về Làng làm lại. Hạ ${boss.name} được 2 điểm Trấn Phái`;
+  const app = questBoard.get()?.app;
+  if (app) useAutoRead(app, say);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      onNo();
+    };
+    window.addEventListener('keydown', k, true);
+    return () => window.removeEventListener('keydown', k, true);
+  }, [onNo]);
+  return (
+    <div class={`tp-veil tw-veil el-${t.el}`} onPointerDown={(e) => e.target === e.currentTarget && onNo()}>
+      <div class="tp-dlg tw-dlg" role="dialog" aria-label={say} data-testid="talent-trial-warn" data-quest={`TL-${t.id.slice(6)}`}>
+        <div class="tw-boss">
+          <span class="tw-ic" role="img" aria-label={boss.name} data-testid="trial-warn-boss">{boss.icon}</span>
+          <span class="tx"><b>{boss.name}</b><small><span aria-hidden="true">👤</span> Một mình · {boss.region}</small></span>
+        </div>
+        <div class="tw-cells">
+          <div class="tw-cell bad"><span class="ic" aria-hidden="true">💀➜🏘</span><span>thua: làm lại</span></div>
+          <div class="tw-cell ok"><span class="ic" aria-hidden="true">🎁 +◆2</span><span>điểm Trấn Phái</span></div>
+        </div>
+        <div class="btns">
+          <button type="button" class="tp-btn buy tw-go" data-nav data-testid="trial-warn-go" aria-label="Vào thử luyện" onClick={onGo}>▶ Vào</button>
+          <button type="button" class="tp-btn tw-no" data-nav data-testid="trial-warn-no" aria-label="Thôi, chưa vào" onClick={onNo}>✖ Thôi</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Thẻ Thử Luyện (SPEC-091 mục 5): tên, "👤 Một mình · nghề", bước, dòng thưởng "🔓 [icon tầng] tên", nút ▶ Đi / ✔ Xong. */
 function TrialCard({ t }: { t: QuestBoardTrial }) {
+  const [warn, setWarn] = useState(false);
   return (
     <div class={`qj-card el-${t.el}`} data-testid="trial-card">
       <div class="hd">
@@ -86,9 +123,10 @@ function TrialCard({ t }: { t: QuestBoardTrial }) {
         {t.done ? (
           <span class="tp-state ok" data-testid="trial-done">✔ Xong</span>
         ) : (
-          <button class="tp-btn buy" data-nav data-testid="trial-go" aria-label={`Đi làm ${t.name}`} disabled={!t.available} onClick={() => { questBoard.close(); t.onGo(); }}>▶ Đi</button>
+          <button class="tp-btn buy" data-nav data-testid="trial-go" aria-label={`Đi làm ${t.name}${t.boss ? ` · hạ ${t.boss.name}` : ''}`} disabled={!t.available} onClick={() => (t.warn ? setWarn(true) : (questBoard.close(), t.onGo()))}>▶ Đi</button>
         )}
       </div>
+      {warn && <TrialWarn t={t} onGo={() => { questBoard.close(); t.onGo(); }} onNo={() => setWarn(false)} />}
     </div>
   );
 }
