@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu: soát lại phần sửa cây Trấn Phái vòng tròn (nút lớn của Lối, 23 nút Vũ khí / Hỗ trợ, save cũ giữ ô chiêu): đủ điều kiện phát hành 0.9.5; còn một lỗi nhỏ khi đổi vũ khí giữa màn (chí mạng / đòn thường của nút Vũ khí chỉ đúng lại khi lên cấp); game không đổi (Ben, K-251230-535)
 - Tài liệu: tìm vì sao Pháp sư vẫn bị quái đánh trúng gần gấp đôi Xạ thủ ở Đầm (Pháp sư hạ quái chậm hơn, không phải do đánh gần); Pháp sư đã đạt ngưỡng 5 lần hạ nên đề xuất giữ nguyên; game không đổi (Ben, K-251230-538)
 - Tài liệu: chốt giảm nhẹ đòn quái riêng ở Đầm (Nấm Lao Sương đánh như quái thường) để bé Pháp sư không bị hạ liên tục; Rừng, Làng, Thành và vùng khác không đổi; game chưa đổi (Mia, K-251230-536)
 - Tài liệu: tìm gốc vì sao Đầm vẫn làm Pháp sư bị hạ 8 lần sau khi đặt trần quái (do Nấm Lao Sương đánh mạnh đứng thành cụm, hạ trần thêm không đỡ); đề xuất giảm nhẹ đòn quái riêng ở Đầm; game chưa đổi (Ben, K-251230-536)
