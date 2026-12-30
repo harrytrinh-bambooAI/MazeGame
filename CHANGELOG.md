@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Làm lại cây Trấn Phái theo kiểu Ascendancy: vòng tròn 8 hướng (Dòng, Hệ chiêu, Vũ khí, Hỗ trợ), 16 nút, bé có 8 điểm để chọn; Lối lên tầng theo cấp, không còn tốn điểm chuỗi (bản yêu cầu chờ Harry duyệt; PD-590..595, Mia K-251230-451).
 - Chốt 11 câu mở của đợt 2 bản 0.9.3 (giữ 30 s cho Bất tử, rơi tinh anh / boss không giảm có đệm, chết trong thử luyện = thua màn sẵn có, vai Rừng xoay vòng, tên nút Trấn Phái chốt; PD-579..589, PO-DECISIONS v1.51, Mia K-251230-446).
 - Viết yêu cầu chi tiết đợt 2 của 0.9.3 (tab Trấn Phái, boss tinh anh +2 điểm, thấy sức mạnh nút, hiện thưởng khi chọn màn, nhiệm vụ đội Rừng + huy hiệu: 107 điều kiện kiểm được, 2 thẻ đã cắt sang 0.9.4) và sửa 4 điều kiện đợt 1 cho khớp mã đã làm (Celine K-251230-442 / K-251230-428).
 - Thiết kế đợt 2 của 0.9.3 (SPEC-093-D2): tab Trấn Phái 4 hướng có nút to / nút nhỏ / dấu 🚫 khi chọn nhánh kia, hộp báo trước khi vào thử luyện, so sánh chỉ số trước ➜ sau khi mở nút, dòng thưởng ở chọn nhiệm vụ phụ và boss, sảnh mất mạng, huy hiệu vai khi thắng cùng bạn; sửa spec đợt 1: ổ khoá + cấp chỉ hiện trên điện thoại (Dom K-251230-443, K-428).
