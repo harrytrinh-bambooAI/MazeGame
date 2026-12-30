@@ -4,6 +4,15 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu: chốt đặt trần quái khi chơi một mình ở Đầm (45) và Thành (55) để bé không bị kẹt ở màn quá đông; Rừng, Làng và các vùng khác không đổi; game chưa đổi (Mia, K-251230-531)
+- Tài liệu: đo số quái mê cung theo 200 seed mỗi vùng, đề xuất đặt trần quái khi chơi một mình ở Đầm (45) và Thành (55) để bé không bị kẹt ở bản đồ quá đông; game chưa đổi (Ben, K-251230-531)
+- Tài liệu: ước công cho 10 ý vui sau 1.0 (màn tạo phòng có danh sách chế độ, Giữ Cổng và 8 ý khác), máy bản cũ vẫn chơi chung được, không đổi cách chơi một mình; game không đổi (Ben, K-251230-524)
+- Thiết kế 0.9.4: màn chào có logo + anh hùng lớn và một nút ▶ Chơi (3 khổ), HUD trên máy tính gọn lại để thấy mê cung rộng hơn (~87 → ~167 ô ở Full HD); điện thoại không đổi, game chưa đổi (Heather, K-251230-520)
+- Tài liệu: xếp các ý vui sau 1.0 vào từng bản 1.0.1 → 1.3, thêm ý «Giữ Cổng» (giữ cổng trước từng đợt quái) và màn tạo phòng luôn có danh sách chế độ kèm hình + giải thích; game không đổi (Mia, K-251230-523)
+- Tài liệu: xếp 11 ý vui sau 1.0 vào bản 1.0.1 / 1.1 / để sau, kèm điều kiện an toàn cho bé; game không đổi (Mia, K-251230-517)
+- Tài liệu 0.9.4: tìm ra vì sao Pháp sư bị hạ nhiều (quái đánh Pháp sư mạnh hơn theo % máu so với Hộ vệ), vì sao Lâu Đài Nhật Nguyệt khó (gấp đôi số quái, mỗi quái hạ được bé mất 44 % máu; không do tinh anh, boss hay cấp) và vì sao Thành chậm (bé đứng đánh quái sau tường); 9 cách sửa đã đo thử để chọn, game chưa đổi (Ben, K-251230-505)
+- Tài liệu 0.9.4: bảng hiệu ứng chiêu mạnh dần theo mốc 10–50 cho 7 hệ (cỡ, hạt, độ sáng, màu, thời gian), cách phân biệt 2 Lối cùng hệ, ảnh mock trước/sau; game chưa đổi (Dom, K-251230-458)
+- Tài liệu 0.9.4: chốt phạm vi sprint và ngưỡng đo cân bằng Lâu Đài Nhật Nguyệt / Pháp sư (số lần ngã, thời gian xong màn, thế nào là kẹt); game không đổi (Mia, K-251230-512)
 - Tài liệu 0.9.3 đợt 2: viết rõ «thua rồi về Làng, tiến độ về 0» chỉ khi chơi một mình; chơi tổ đội thì không vào Thử Luyện, thua ở tổ về điểm an toàn, game không đổi (Celine, K-251230-502)
 - Chốt rõ: nhóm chơi cùng không vào Thử Luyện (Thử Luyện chỉ cho một bé); thua khi đang chơi nhóm thì về điểm an toàn như hiện tại, chỉ khi chơi một mình mới về Làng; chỉ sửa chữ tài liệu yêu cầu, không đổi game (Mia, K-251230-501).
 - Tìm ra vì sao bé mặc đồ đúng cấp vẫn chết nhiều ở màn đầu vùng 2–5 (bug K495-01): do quái thường bị làm trâu và đau hơn (máu ×5, đòn ×2,6, đòn mạnh ×2), tắt phần này hoặc bản 0.7.8 thì 0 lần chết; có 3 cách hạ số đã đo thử để Mia chọn, không đổi kịch bản vàng; Lâu Đài Nhật Nguyệt và Pháp sư còn nặng, cần thẻ riêng (Ben K-251230-496)
