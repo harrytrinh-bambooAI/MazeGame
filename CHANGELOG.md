@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chữ tên Hộ vệ / Xạ thủ / Pháp sư ở màn đăng ký sáng hơn cùng tông, đọc rõ (tương phản 3,0–4,4 → 5,4–5,5 trên nền sảnh/thẻ); màu nhận diện nghề (viền, quầng, chấm bản đồ, HUD) giữ nguyên (Heather, K-251231-600)
 - Chữ tên "Sát Thủ" ở màn đăng ký sáng hơn, đọc rõ như 3 nghề kia: màu nghề đổi sang tím Ám #8676EA (tương phản 2,0 → 5,1 trên nền thẻ); chấm bản đồ, viền thẻ, thẻ đội, 3D HUD đổi theo (Heather, K-251231-599)
 - Thẻ Sát Thủ ở màn đăng ký có phụ đề "Ninja Bóng Đêm", icon 🌙🗡 trước tên và hình Sát Thủ thật (không còn dùng hình Xạ thủ); chân dung Sát Thủ ở sảnh, thẻ đội, danh sách nhân vật cũng hiện hình thật thay vì ô trống (K-251231-596)
 - Sát Thủ sửa theo Ben vòng 2: nút Nhát Sâu làm Nhát Sau Lưng mạnh hơn (không còn tăng Phân Thân Bóng), Bóng Nổ làm vùng nổ Phân Thân Bóng rộng hơn, chữ nút Nhát Nhanh đúng là giảm hồi chiêu 3 %, Phi Tiêu lúc ẩn chỉ viên đầu nhân ×2,5; thêm test nút Trấn Phái đi đúng một lần vào chỉ số (Justin, K-251231-595)

@@ -34,10 +34,11 @@ import { AtlasSprite } from './atlasSprite';
 import { mapBadge, playingRegion } from './mapBadge';
 import { PACK_REVEAL_VARIANT, revealSteps } from '@/domain/character/packReveal';
 
-const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
-  guardian: { blurb: 'Cận chiến, khiên chắc, đẩy lùi quái.', ready: true },
-  ranger: { blurb: 'Bắn xa, cơ động, đặt bẫy.', ready: true },
-  mage: { blurb: 'Phép diện rộng, nhiều mana.', ready: true },
+// K-600: nameColor = màu CHỮ tên nghề (cùng tông, sáng hơn) để đạt tương phản ≥ 4,5 trên nền thẻ/sảnh; màu nhận diện (classes.json color) giữ nguyên.
+const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean; nameColor?: string }> = {
+  guardian: { blurb: 'Cận chiến, khiên chắc, đẩy lùi quái.', ready: true, nameColor: '#5485FF' },
+  ranger: { blurb: 'Bắn xa, cơ động, đặt bẫy.', ready: true, nameColor: '#349E63' },
+  mage: { blurb: 'Phép diện rộng, nhiều mana.', ready: true, nameColor: '#9777EF' },
   assassin: { blurb: 'Lướt nhanh, ẩn trong bóng đêm.', ready: true },
 };
 
@@ -627,7 +628,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
                 <button
                   key={c.id}
                   class={`class-card ${classId === c.id ? 'selected' : ''}`}
-                  style={{ '--class-color': c.color }}
+                  style={{ '--class-color': c.color, '--class-name-color': info.nameColor ?? c.color }}
                   data-nav
                   aria-label={`${c.name}: ${info.blurb}`}
                   title={info.blurb}

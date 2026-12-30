@@ -258,7 +258,7 @@ input:focus-visible {
   font-family: var(--font-title);
   font-size: 1.5em;
   font-weight: 800;
-  color: var(--class-color);
+  color: var(--class-name-color, var(--class-color)); /* K-600 */
 }
 .class-blurb {
   color: var(--muted);

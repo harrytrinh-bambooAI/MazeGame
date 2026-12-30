@@ -38,6 +38,10 @@ for (const s of SIZES) {
           expect(order.indexOf('class-ico')).toBeLessThan(order.indexOf('class-name'));
           expect(order.indexOf('class-ico')).toBeLessThan(order.indexOf('class-sub'));
           expect(await cards.nth(3).evaluate((e) => getComputedStyle(e).getPropertyValue('--class-color').trim().toLowerCase())).toBe('#8676ea');
+          // K-600: chữ tên 3 nghề cũ sáng hơn (≥ 4,5:1), màu nhận diện (--class-color) giữ nguyên
+          const names = await cards.evaluateAll((es) => es.map((e) => [getComputedStyle(e).getPropertyValue('--class-color').trim().toLowerCase(), getComputedStyle(e.querySelector('.class-name')!).color]));
+          expect(names.slice(0, 3)).toEqual([['#2f6bff', 'rgb(84, 133, 255)'], ['#2e8b57', 'rgb(52, 158, 99)'], ['#6a3de8', 'rgb(151, 119, 239)']]);
+          expect(names[3]![1]).toBe('rgb(134, 118, 234)');
           await expect(cards.nth(3)).not.toBeDisabled();
           await expect(cards.nth(3)).not.toContainText('Sắp có');
           await expect(cards.nth(3).getByTestId('head-assassin').locator('.asprite:not(.ph)')).toBeVisible();
