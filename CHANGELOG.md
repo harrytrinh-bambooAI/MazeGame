@@ -5,6 +5,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 ## [Chưa phát hành]
 - Bộ Bóng Đêm Sao (13 món) có icon riêng trong túi đồ (Dom, K-251231-579)
 - Sát Thủ chơi được: Hóa Bóng làm bé mờ đi, Nhát Sau Lưng ra đòn hiểm, Lốc Dao hút quái, lướt nhiều lần, Màn Đêm, bóng đánh không làm lộ; Song Đoản Đao 3 nhát, Phi Tiêu 2 viên nảy, Móng Vuốt xé vùng (Justin, K-251231-579)
+- Cây Trấn Phái Sát Thủ hiện hình thật cho 16 nút: nút vũ khí là Song Đoản Đao / Phi Tiêu Bóng / Móng Vuốt Bóng, không còn kiếm, cung, búa hay biểu tượng chữ (Will, K-251231-584)
+- Tab Trấn Phái của Sát Thủ có icon riêng (bóng mũ trùm trước trăng liềm, dao găm bạc), hết hình vỡ (Heather, K-251231-583)
 - Nghề Sát Thủ có bộ hình riêng: 3 vũ khí, 10 chiêu, 16 nút cây Trấn Phái, dấu 🌙 tàng hình và dấu "?" trên quái (trăng liềm, bóng mũ trùm, khói chàm; chưa nối vào game) (Heather, S96-05)
 - Sát Thủ có hiệu ứng chiêu hệ Ám mạnh dần từ cấp 10 tới 50 (vệt trăng, khói chàm, bóng mũ trùm không tai) và huy hiệu dòng Ám; chưa nối vào game (Heather, K-251231-558)
 - Chơi nhóm với Sát Thủ (bản thử `?cls2`): bạn tàng hình và quái mất dấu hiện đúng trên máy các bạn; phòng có Sát Thủ chỉ bắt đầu khi mọi máy đã có bản mới, máy cũ không bị sập ván (K-251231-575).
@@ -16,6 +18,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Sát Thủ (bản thử `?cls2`) có 10 chiêu × 3 vũ khí (Song Đoản Đao, Phi Tiêu Bóng, Móng Vuốt Bóng) và bộ đồ Bóng Đêm Sao (10 đồ + 3 vũ khí); chiêu Hóa Bóng, tàng hình, kéo quái, lướt sau lưng chờ phần mô phỏng của Hank (K-251231-571).
 - Hình nghề Sát Thủ (nam, nữ) với bộ Bóng Đêm Sao: mũ trùm tai nhọn, áo choàng khói điểm sao, Song Đoản Đao, Phi Tiêu Bóng, Móng Vuốt Bóng; đủ dáng đứng, chạy, đánh, trúng đòn (tan khói bóng), ngã, lên cấp; chưa bật trong game (Dom, K-251231-551)
 - Icon riêng cho 12 món bộ Bóng Đêm Sao (mũ trùm không tai, áo, đai, quần, bao tay móng bạc, giày, dây chuyền, nhẫn, áo choàng, Song Đoản Đao, Phi Tiêu, Móng Vuốt) trong túi đồ; không giống icon món nào khác (Dom, K-251231-577)
+- Cây Trấn Phái vòng tròn 16 nút cho Sát Thủ (bản thử, dữ liệu và vị trí nút; chưa hiện trong Sách vì Lối riêng của nghề chưa có).
+- Sách của Sát Thủ nay hiện tab Trấn Phái với cây vòng tròn 16 nút (không có Lối), vũ khí mặc định Kiếm khi chưa cầm gì (Will, K-251231-582).
 
 ## [0.9.5] · 2026-12-31
 - Chơi nhóm: đang trong ván thì Balo, đổi chiêu, vũ khí và Trấn Phái bị khoá 🔒 (cả chủ phòng), đồ không còn tự mặc giữa ván; một mình vẫn đổi được (Charlie, K-251230-545)
