@@ -1,0 +1,61 @@
+{
+ "c": {
+  "id": "sun_moon_castle-L41-s3-ranger",
+  "level": "gen:sun_moon_castle:s3",
+  "cls": "ranger",
+  "seed": "s3",
+  "mode": "kidlos",
+  "charLevel": 41,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": -6,
+ "kills": 107,
+ "done": true,
+ "why": "exit",
+ "t0": 2100.000000000003,
+ "hp": 2055,
+ "atk": 316,
+ "def": 166,
+ "enemyLv": 41,
+ "pot0": 3,
+ "alive0": 114,
+ "killT": [
+  5317,
+  5667,
+  11900,
+  15000,
+  17167,
+  20767,
+  26783,
+  32333,
+  36200,
+  51633,
+  56800,
+  61117
+ ],
+ "t": 591333,
+ "setup": {
+  "ref": {
+   "hp": 2055,
+   "mana": 646,
+   "atk": 316,
+   "def": 166,
+   "speed": 242.88000000000002
+  },
+  "act": {
+   "hp": 1913,
+   "mana": 684,
+   "atk": 314,
+   "def": 205,
+   "speed": 231.66
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

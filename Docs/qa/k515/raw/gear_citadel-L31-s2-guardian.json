@@ -1,0 +1,110 @@
+{
+ "c": {
+  "id": "gear_citadel-L31-s2-guardian",
+  "level": "gen:gear_citadel:s2",
+  "cls": "guardian",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 31,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [
+  {
+   "t": 87650,
+   "tx": 37,
+   "ty": 28,
+   "near": 1.2
+  },
+  {
+   "t": 150700,
+   "tx": 25,
+   "ty": 18,
+   "near": 1.5
+  },
+  {
+   "t": 204583,
+   "tx": 29,
+   "ty": 29,
+   "near": 1.6
+  },
+  {
+   "t": 267650,
+   "tx": 29,
+   "ty": 40,
+   "near": 1.5
+  },
+  {
+   "t": 330350,
+   "tx": 35,
+   "ty": 45,
+   "near": 1.6
+  },
+  {
+   "t": 524883,
+   "tx": 4,
+   "ty": 15,
+   "near": 1.9
+  },
+  {
+   "t": 579767,
+   "tx": 3,
+   "ty": 41,
+   "near": 0.6
+  },
+  {
+   "t": 664500,
+   "tx": 5,
+   "ty": 51,
+   "near": 2.9
+  }
+ ],
+ "potions": 3,
+ "kills": 41,
+ "done": true,
+ "why": "maxDowns",
+ "t0": 666.6666666666665,
+ "hp": 2081,
+ "atk": 236,
+ "def": 266,
+ "enemyLv": 31,
+ "pot0": 3,
+ "alive0": 64,
+ "killT": [
+  18133,
+  21000,
+  32167,
+  48400,
+  49133,
+  65183,
+  66283,
+  87167,
+  99950,
+  102733,
+  125633,
+  141017
+ ],
+ "t": 664500,
+ "setup": {
+  "ref": {
+   "hp": 2081,
+   "mana": 336,
+   "atk": 236,
+   "def": 266,
+   "speed": 200
+  },
+  "act": {
+   "hp": 1927,
+   "mana": 464,
+   "atk": 219,
+   "def": 268,
+   "speed": 212.8
+  },
+  "equipped": 10,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

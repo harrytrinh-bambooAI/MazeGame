@@ -1,0 +1,15 @@
+import json,glob,statistics as st
+rows=[]
+for f in glob.glob('h515out/res*/*.json'):
+    d=json.load(open(f)); c=d['c']
+    rows.append(dict(id=c['id'],z=c['level'].split(':')[1],s=c['seed'],cls=c['cls'],downs=len(d['downs']),why=d['why'],t=round(d.get('t',0)/1000),alive0=d.get('alive0'),kills=d.get('kills'),dt=[x['t']//1000 for x in d['downs']]))
+rows.sort(key=lambda r:(['forest','crystal_mine','mist_swamp','gear_citadel','sun_moon_castle'].index(r['z']),r['s'],r['cls']))
+json.dump(rows,open('h515rows.json','w'),ensure_ascii=False,indent=1)
+print(len(rows))
+for z in ['forest','crystal_mine','mist_swamp','gear_citadel','sun_moon_castle']:
+    R=[r for r in rows if r['z']==z]
+    if not R: continue
+    print(z,len(R),'seeds quái',{s:next((r['alive0'] for r in R if r['s']==s),None) for s in('s1','s2','s3')})
+    for cls in('guardian','ranger','mage'):
+        D=[r['downs'] for r in R if r['cls']==cls]; print('  ',cls,sorted(D),'med',st.median(D) if D else None)
+    print('   all med',st.median([r['downs'] for r in R]),'T med',st.median([r['t'] for r in R]),'maxT',max(r['t'] for r in R),'stuck8',sum(r['downs']>=8 for r in R),'timeout',sum(r['why']=='timeout' for r in R))

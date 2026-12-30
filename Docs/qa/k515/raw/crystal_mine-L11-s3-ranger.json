@@ -1,0 +1,61 @@
+{
+ "c": {
+  "id": "crystal_mine-L11-s3-ranger",
+  "level": "gen:crystal_mine:s3",
+  "cls": "ranger",
+  "seed": "s3",
+  "mode": "kidlos",
+  "charLevel": 11,
+  "rarity": "rare",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": 2,
+ "kills": 23,
+ "done": true,
+ "why": "cleared",
+ "t0": 1416.6666666666674,
+ "hp": 578,
+ "atk": 96,
+ "def": 46,
+ "enemyLv": 11,
+ "pot0": 3,
+ "alive0": 23,
+ "killT": [
+  3700,
+  7883,
+  11400,
+  22667,
+  22750,
+  34750,
+  36800,
+  38100,
+  39950,
+  54300,
+  57467,
+  75083
+ ],
+ "t": 114050,
+ "setup": {
+  "ref": {
+   "hp": 578,
+   "mana": 173,
+   "atk": 96,
+   "def": 46,
+   "speed": 226.16
+  },
+  "act": {
+   "hp": 560,
+   "mana": 195,
+   "atk": 85,
+   "def": 51,
+   "speed": 223.52
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}
