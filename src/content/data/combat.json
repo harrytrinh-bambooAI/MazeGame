@@ -172,6 +172,8 @@
   "liveRules": { "regenMul": 0.5, "regenOtherPct": 0.0025, "regenIdleMs": 5000, "iframesMs": 500, "gearShieldMax": 0.3, "bossHp": 2, "bossAtk": 1.6, "lethalMs": 1800, "bossPhaseMs": 1000, "potionCdMs": 25000, "bossHitPct": 0.6, "bossHitPctParty": 0.45, "exposedMs": 3000, "bossPhaseLethalRadius": 220,
     "heavyEnemies": ["golem_dam", "golem_thach_anh", "nam_lao", "linh_cot", "linh_chot_bua", "long_giap", "long_vuot"], "heavyMul": 1.3, "heavyShieldMul": 0.7, "partyCreepMul": [0.5, 0.33], "lethalCdMs": 12000,
     "telegraphMs": { "moss_wolf": 700, "leaf_beetle": 700, "leaf_pangolin": 700, "golem_dam": 1000, "tinh_the": 1000, "golem_khien": 700, "nam_dam": 700, "nam_bao_tu": 1000, "nam_lao": 1000, "linh_cot": 1100, "phao_banh_rang": 1000, "linh_khien": 700, "linh_chot_bua": 1000, "long_giap": 1000, "long_phun": 1000, "long_vuot": 1000, "long_khien": 700, "golem_thach_anh": 1000 }, "eliteLethalMs": 1500, "eliteLethalCdMs": 10000, "eliteLethalRadius": 120, "eliteShieldMs": 2500, "eliteShieldAt": [0.66, 0.33], "bossVsCreep": 1.5, "eliteVsCreep": 1.2 },
+  "_note_soloEnemyCap": "PD-634 (K-531): trần tổng quái thường khi chơi MỘT MÌNH theo vùng, dùng đúng đường trần của chơi nhóm (rng.fork cap). Vùng không có khoá = không trần (Rừng, Mỏ, Nhật Nguyệt).",
+  "soloEnemyCap": { "mist_swamp": 45, "gear_citadel": 55 },
   "partyScale": {
     "1": {
       "enemyCountMul": 1,

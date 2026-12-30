@@ -63,7 +63,9 @@ export function resolveLevel(content: Content, levelId: string, playerLevel: num
   if (!m || !region?.levelRange || !params) throw new Error(`Màn không tồn tại: ${levelId}`);
   const level = clampEnemyLevel(region, playerLevel);
   const quests = m[4] ? buildStoryPlans(content, m[4]) : buildQuestPlans(content, decodeQuests(m[3]));
-  const party = partyN > 1 ? partyScaleRow(content.combat, partyN) : undefined;
+  // PD-634: một mình có trần quái theo vùng (data `soloEnemyCap`) qua đúng đường trần của nhóm; hàng n = 1 là hàng đơn vị nên chỉ trần đổi.
+  const soloCap = partyN > 1 ? undefined : content.combat.soloEnemyCap[region.id];
+  const party = partyN > 1 ? partyScaleRow(content.combat, partyN) : soloCap ? { ...partyScaleRow(content.combat, 1), enemyCapLevel: soloCap } : undefined;
   const g = generateMaze({ id: levelId, regionId: region.id, seed: m[2]!, level, params, quests, party });
   const story = m[4] ? content.storyById.get(m[4]) : undefined;
   return { level: g.level, name: story ? `${region.name} · ${story.title}` : `${region.name} · Mê cung #${m[2]!.slice(0, 4).toUpperCase()}`, generated: true };

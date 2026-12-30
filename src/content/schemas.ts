@@ -474,6 +474,8 @@ export const CombatSchema = z.object({
     )
     .default({}),
   /** Cân bằng theo số người (khóa "1" "2" "3"). */
+  /** PD-634: trần tổng quái thường khi chơi một mình, theo id vùng (vắng = không trần). */
+  soloEnemyCap: z.record(z.string(), z.number().int().positive()).default({}),
   partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),
 });
 export type CombatDef = z.infer<typeof CombatSchema>;
