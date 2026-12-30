@@ -296,6 +296,8 @@ function MemberRow({ m, s, started, app, onTrade, tradeWhy }: { m: Member | unde
   const stateName = state === 'away' ? 'Mất sóng' : state === 'play' ? 'Đang trong ván' : 'Đang chờ ở sảnh';
   const mine = regionOf(room, m.seat);
   const split = !isHost && !started && !!mine && mine !== regionOf(room, room.host);
+  // AC-096-11-5/6: ghế Sát Thủ khi trong tổ có máy thiếu cờ `cls2` → 🔒🔄 (nhắc cập nhật), không im lặng.
+  const cls2Lock = m.hero?.cls === 'assassin' && !started && !cls2ForParty(room, s.cls2);
   return (
     <div class={`lb-member${m.away ? ' away' : ''}${m.seat === room.me ? ' me' : ''}`} data-testid={`member-${m.seat}`} data-away={m.away ? '1' : '0'} data-ready={m.ready || isHost ? '1' : '0'} data-state={state} data-host={isHost ? '1' : '0'} role="group" aria-label={`${m.hero?.n ?? `Bạn ${m.seat + 1}`}, ${mine ? (app.content.regions.find((x) => x.id === mine)?.name ?? mine) : 'chưa chọn bản đồ'}, ${stateName}`}>
       <span class="lb-pwrap">
@@ -312,6 +314,11 @@ function MemberRow({ m, s, started, app, onTrade, tradeWhy }: { m: Member | unde
       {split && (
         <span class="lb-split" data-testid={`member-split-${m.seat}`} role="img" aria-label="Khác bản đồ với chủ phòng">
           🔀
+        </span>
+      )}
+      {cls2Lock && (
+        <span class="lb-split" data-testid={`member-cls2-lock-${m.seat}`} role="img" aria-label="Cập nhật game để chơi Sát Thủ" title="Cập nhật game để chơi Sát Thủ">
+          🔒🔄
         </span>
       )}
       <span class={`lb-status ${state}`} data-testid={`member-status-${m.seat}`} role="img" aria-label={stateName}>
