@@ -58,9 +58,11 @@ describe.each(factories)('đợt 1B trên $name', ({ make }) => {
     expect(svc.view(c.id)!.stacks.get(shardKey)!.qty).toBe(before + 2);
     // đánh lại boss (khóa thưởng mới) vẫn không có lượt chọn thứ hai
     await svc.dispatch({ type: 'reward.claim', charId: c.id, requestId: 'cl2', source: { kind: 'boss', key: 'bk2', bossId: 'moss_bear', regionId: 'forest', level: 5 } });
+    // PD-569/587: claim boss lần đầu đã chắc 1 trang sách (loot live) → so trước/sau lượt chọn thứ hai
+    const pagesBefore = svc.view(c.id)!.stacks.get('page:skill')?.qty ?? 0;
     const again = await pick('pages', 'p3', 'bk2');
     expect(again.ok && again.value.duplicate).toBe(true);
-    expect(svc.view(c.id)!.stacks.get('page:skill')?.qty ?? 0).toBe(0);
+    expect(svc.view(c.id)!.stacks.get('page:skill')?.qty ?? 0).toBe(pagesBefore);
   });
   it('lượt chọn boss còn treo (đóng app trước khi chọn) được mời lại, chỉ một lần, không trùng', async () => {
     const { svc, c } = await setup();
@@ -75,9 +77,10 @@ describe.each(factories)('đợt 1B trên $name', ({ make }) => {
     const r = await pick('q1');
     expect(r.ok && r.value.duplicate).toBe(false);
     expect(pendingBossPicks(content, keys(), c.id)).toEqual([]);
+    const pagesBefore = svc.view(c.id)!.stacks.get('page:skill')?.qty ?? 0; // claim boss lần đầu đã chắc 1 trang (PD-569/587)
     const again = await pick('q2', 'pages');
     expect(again.ok && again.value.duplicate).toBe(true);
-    expect(svc.view(c.id)!.stacks.get('page:skill')?.qty ?? 0).toBe(0);
+    expect(svc.view(c.id)!.stacks.get('page:skill')?.qty ?? 0).toBe(pagesBefore);
     // đánh lại boss không tạo lượt chờ mới
     await svc.dispatch({ type: 'reward.claim', charId: c.id, requestId: 'cl2', source: { kind: 'boss', key: 'bk2', bossId: 'moss_bear', regionId: 'forest', level: 5 } });
     expect(pendingBossPicks(content, keys(), c.id)).toEqual([]);

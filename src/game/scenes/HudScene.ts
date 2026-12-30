@@ -1734,7 +1734,7 @@ export class HudScene extends Phaser.Scene {
     const sum = questSummary(chips);
     const os = this.os;
     const pad = 6 * os; // viền 2 + đệm 4 (đo lại so 0.9.2: khung gọn ≤ 70 % diện tích khi bật chữ)
-    const rowH = 28 * os;
+    const rowH = (this.touchOn ? 28 : 30) * os; // size/goal-row 30 px (SPEC-093-D1 tokens) cho PC (phóng theo --ui-z); cảm ứng giữ 28 để không đổi bố cục 667/932/812
     const minH = 44 * (this.W / this.canvasRect.width); // vùng chạm khung mục tiêu ≥ 44 px CSS
     const cy = this.T + (full ? pad + rowH / 2 : Math.max(pad + rowH / 2, minH / 2));
     const fs1 = 20 * os;
