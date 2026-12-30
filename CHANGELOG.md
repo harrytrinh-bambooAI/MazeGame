@@ -6,6 +6,12 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [0.9.4] · 2026-12-30
 
+- Đầm Sương Mù nhẹ hơn cho chơi một mình: quái bớt đau và Nấm Lao Sương hết đòn nặng, nên bé ít bị hạ hơn (Rừng, Làng, Thành giữ nguyên) (Hank, K-251230-539, PD-635)
+- Soát lại phần báo lỗi khi gõ sai tên vùng (trần quái một mình, mẫu nhiệm vụ): đạt, không còn lỗi (Ben, K-251230-532, không đổi game)
+- Gõ sai tên vùng trong mẫu nhiệm vụ nay báo lỗi ngay khi tải dữ liệu thay vì lặng lẽ bỏ qua (Hank, K-251230-534, không đổi game)
+- Gõ sai tên vùng trong bảng trần quái một mình nay báo lỗi ngay khi tải dữ liệu thay vì lặng lẽ mất trần (Hank, K-251230-532, sửa L1 Ben soát, không đổi game)
+- Soát kỹ thuật trần quái một mình: số quái và bản ghi kiểm tự động đúng, còn 1 chỗ cần báo lỗi khi gõ sai tên vùng trong dữ liệu (Ben, K-251230-532, không đổi game)
+- Chơi một mình ở Đầm Sương Mù và Thành Bánh Răng không còn gặp quá nhiều quái dồn một màn: tối đa 45 quái ở Đầm, 55 ở Thành (Rừng, Mỏ, Nhật Nguyệt và chơi nhóm giữ nguyên) (Hank, K-251230-532, PD-634)
 - Màn Đăng ký mới có logo và anh hùng lớn, 3 đầu nghề, nút ▶ Chơi to; máy tính (có chuột, không cảm ứng) HUD gọn, nút nhỏ lại, thấy mê cung rộng hơn ~70–90 % (Sven, K-251230-525, DR-04/DR-05)
 - Hai bài kiểm tự động hết chập chờn: ca tự bán đồ nhận thêm phần thưởng đến khi có món bị bán, ca độ hiếm quầy hàng có trần thời gian 180 giây khi máy bận (K-251230-529, không đổi game).
 - Giáp Búa Kim (Hộ vệ cầm Búa) giờ hiện 6 tấm giáp lục giác thép viền năng lượng xanh và vòng nện dưới chân, khớp icon, thay cho vòng tấm đá xám trước đây (Heather, K-251230-522 · H-40 L05)
