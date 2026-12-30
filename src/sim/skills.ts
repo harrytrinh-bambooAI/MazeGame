@@ -27,7 +27,8 @@ const num = (s: SkillDef, k: string, d = 0) => (typeof s.params[k] === 'number' 
  * - `stunMs`: quái trúng/chịu hiệu lực bị choáng chừng ấy ms (boss miễn nhiễm).
  * - `healPct`: đòn gây sát thương hồi % máu tối đa cho anh hùng, tối đa 1 lần/giây.
  */
-const mods = (s: SkillDef) => ({ stunMs: num(s, 'stunMs'), healPct: num(s, 'healPct') });
+const elOf = (s: SkillDef) => (s.element ? { element: s.element } : {});
+const mods = (s: SkillDef) => ({ stunMs: num(s, 'stunMs'), healPct: num(s, 'healPct'), ...elOf(s) });
 
 /** Điểm trước mặt `d` px; rơi vào tường thì về chỗ anh hùng. */
 function ahead(w: World, h: Hero, d: number) {
@@ -134,7 +135,7 @@ registerSkill('ice_wall', {
       const t = Math.max(0, Math.min(1, ((p.x - bar.a.x) * dx + (p.y - bar.a.y) * dy) / (dx * dx + dy * dy || 1)));
       return Math.hypot(p.x - (bar.a.x + dx * t), p.y - (bar.a.y + dy * t));
     };
-    for (const e of w.enemies) if (e.alive && reach(e.pos) <= e.radius + bar.half) w.hitEnemy(e, dmg, h.pos, 0, 60, { healPct, seat: h.seat });
+    for (const e of w.enemies) if (e.alive && reach(e.pos) <= e.radius + bar.half) w.hitEnemy(e, dmg, h.pos, 0, 60, { healPct, seat: h.seat, ...elOf(s) });
   },
 });
 
@@ -148,7 +149,7 @@ registerSkill('slam', {
     for (const e of w.enemies) {
       if (!e.alive || Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) > r + e.radius) continue;
       if (!w.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y)) continue;
-      if (dmg > 0) w.hitEnemy(e, dmg, h.pos, 0, 60, { healPct, seat: h.seat });
+      if (dmg > 0) w.hitEnemy(e, dmg, h.pos, 0, 60, { healPct, seat: h.seat, ...elOf(s) });
       w.stunEnemy(e, stun); // nện đất: choáng cả quái cầm khiên
     }
     const b = w.boss;
@@ -244,7 +245,7 @@ registerSkill('dash', {
         e.knock = { vx: -f.y * side * force, vy: f.x * side * force, until: w.time + 220 };
         if (dashDmg > 0 && !struck.has(e.uid)) {
           struck.add(e.uid);
-          w.hitEnemy(e, dashDmg, h.pos, 0, 60, { seat: h.seat });
+          w.hitEnemy(e, dashDmg, h.pos, 0, 60, { seat: h.seat, ...elOf(s) });
         }
         if (stun > 0 && !stunned.has(e.uid)) {
           stunned.add(e.uid);
@@ -285,7 +286,7 @@ registerSkill('slow_zone', {
       for (const e of w.enemies) {
         if (!e.alive || Math.hypot(e.pos.x - here.x, e.pos.y - here.y) > r + e.radius) continue;
         if (!w.grid.lineOfSight(here.x, here.y, e.pos.x, e.pos.y)) continue;
-        w.hitEnemy(e, dmg, here, 0, 60, { healPct, seat: h.seat });
+        w.hitEnemy(e, dmg, here, 0, 60, { healPct, seat: h.seat, ...elOf(s) });
       }
       const b = w.boss;
       if (b?.alive && !b.invulnerable && Math.hypot(b.pos.x - here.x, b.pos.y - here.y) <= r + b.radius) {

@@ -163,6 +163,8 @@ export const EnemySchema = z.object({
   role: EnemyRole,
   /** Khóa AI trong BehaviorRegistry của sim. */
   behavior: z.string(),
+  /** 0.9.6 S96-09: hệ của quái (id trong `combat.elements`); vắng = không hệ (×1). Chỉ đọc khi `WorldOptions.elements` bật. */
+  element: z.string().optional(),
   /** Atlas sprite (manifest); null = hình tạm. */
   atlas: z.string().nullable(),
   /** Tô màu hình tạm khi chưa có atlas. */
@@ -302,6 +304,8 @@ export type PartyScaleRowDef = z.infer<typeof PartyScaleRow>;
 export const CombatSchema = z.object({
   /** Mọi đòn quái phải báo trước ít nhất chừng này (Docs/PLAN 4.5) — kiểm khi nạp nội dung. */
   minTelegraphMs: z.number().int(),
+  /** 0.9.6 S96-09: vòng khắc chế hệ. `cycle[i]` mạnh với `cycle[i+1]` (vòng khép kín); `strongMul` khi mạnh, `weakMul` khi yếu (bị hệ đứng trước khắc). Hệ ngoài vòng / quái không hệ = ×1. */
+  elements: z.object({ cycle: z.array(z.string()).min(2), strongMul: z.number().gt(1), weakMul: z.number().gt(0).lt(1) }).optional(),
   hero: z.object({
     radius: z.number(),
     iframesMs: z.number().int(),
@@ -502,6 +506,8 @@ export const SkillSchema = z.object({
   descShort: z.string().optional(),
   /** Dạng biến thể (Sách biến thể, Docs/product/PROPOSAL-SACH.md): id kỹ năng gốc cùng phím/gói. Chỉ dùng khi người chơi chọn dạng này. */
   variantOf: z.string().optional(),
+  /** 0.9.6 S96-09: hệ của chiêu (id trong `combat.elements`); chỉ đọc khi `WorldOptions.elements` bật. */
+  element: z.string().optional(),
 });
 export type SkillDef = z.infer<typeof SkillSchema>;
 

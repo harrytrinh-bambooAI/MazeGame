@@ -95,6 +95,9 @@ export interface HeroShot {
   /** Ấn/biến thể (Docs/product/PROPOSAL-SACH.md): choáng khi trúng (ms), hồi máu theo % máu tối đa khi gây sát thương. */
   stunMs: number;
   healPct: number;
+  /** 0.9.6: hệ của chiêu bắn; đang ẩn lúc bắn (đòn hiểm giữ theo lúc bắn). */
+  element?: string;
+  stealthed?: boolean;
   /** Lửa Nảy: số lần nảy còn lại, sát thương mỗi lần nảy, tầm tìm quái kế tiếp (px). */
   bounceLeft: number;
   bounceDamage: number;
@@ -121,6 +124,10 @@ export interface HitMods {
   engine?: boolean;
   /** 0.9.6: đòn do bóng (Hóa Bóng b/c, Bóng Đánh Theo, Phân Thân) tự gây ra: không đòn hiểm, không làm hết tàng hình của chủ. */
   shadow?: boolean;
+  /** 0.9.6 S96-09: hệ của chiêu gây đòn (chỉ có tác dụng khi `elements` bật và quái có hệ). */
+  element?: string;
+  /** 0.9.6: đạn bắn ra lúc đang ẩn: đòn hiểm tính theo lúc bắn (tàng hình đã hết ngay lúc bắn). */
+  stealthed?: boolean;
 }
 
 /** Tường kỹ năng tạm (Khiên Neo, Tường Băng): đoạn thẳng a→b. Không đổi ô lưới → không bao giờ nhốt người chơi. */
@@ -198,6 +205,8 @@ export interface WorldOptions {
    * Mặc định TẮT → chơi một mình / bot / golden không đổi một bit (không gọi RNG thêm). Ván nhiều người: host quyết định (mọi máy cùng cờ).
    */
   classKit?: boolean;
+  /** 0.9.6 S96-09: bật hệ số khắc chế hệ (mặc định tắt = đường cũ, không đọc `element`). */
+  elements?: boolean;
   /** Chơi một mình + cờ classKit: phần chiến đấu nghề mới của anh hùng (domain `kitCombat`). Có `party` thì mỗi chỗ có `kit` riêng. */
   heroKit?: KitCombat | null;
   /** CREEP-X3 (IN-50): quái cơ bản mạnh hơn theo `combat.creepLiveScale`. Mặc định TẮT → bot / golden / cân bằng không đổi một bit. */
@@ -269,6 +278,8 @@ export class World {
   readonly targetPool: Hero[] = [];
   /** 0.9.6: có bé đang tàng hình (tính lại cùng `targetPool` mỗi tick). Nghề cũ: luôn false → đường chọn mục tiêu / quái cũ y nguyên. */
   anyStealth = false;
+  /** 0.9.6 S96-09: cờ `WorldOptions.elements`. */
+  readonly elements: boolean;
   readonly enemies: Enemy[] = [];
   /** Cỗ máy (cờ `WorldOptions.engines`); `null` khi tắt. */
   readonly engines: Engines | null;
@@ -311,7 +322,7 @@ export class World {
   private readonly stops: Spawn[] = [];
   /** Vùng làm chậm quái (kỹ năng gói II) và các đợt đòn đang chờ (gói III). */
   readonly slowZones: { x: number; y: number; r: number; until: number; mul: number }[] = [];
-  readonly strikes: { at: number; x: number; y: number; r: number; dmg: number; fx: string; seat?: number; stunMs?: number; healPct?: number }[] = [];
+  readonly strikes: { at: number; x: number; y: number; r: number; dmg: number; fx: string; seat?: number; stunMs?: number; healPct?: number; element?: string }[] = [];
   /** Tường kỹ năng tạm (biến thể Khiên Neo / Tường Băng). */
   readonly barriers: Barrier[] = [];
   /** Bẫy trói (Dây Trói): quái đầu tiên chạm bị trói `ms`, rồi bẫy mất. */
@@ -354,6 +365,7 @@ export class World {
     this.foeRespawn = !!opts.foeRespawn;
     this.maxSeats = opts.party6 && level.regionId === VILLAGE_ID ? MAX_VILLAGE_PARTY : MAX_PARTY;
     this.classKit = !!opts.classKit;
+    this.elements = !!opts.elements;
     this.coopQuests = !!opts.coopQuests;
     this.castRefund = !!opts.castRefund;
     this.buffRng = opts.buffDrops && level.regionId !== VILLAGE_ID ? new Rng(`${opts.seed}:buff`) : null;
@@ -663,10 +675,10 @@ export class World {
    * ×`backstabMul` (không nhân chồng) khi đang Hóa Bóng (`stealthUntil`, mọi hướng) hoặc trúng từ sau lưng (góc giữa hướng `target` nhìn và hướng target → bé
    * LỚN HƠN `combat.stealth.backstabArcDeg`); chỉ có `veilUntil` (Màn Đêm) thì chỉ tính sau lưng. Hướng quái nhìn: `facing` có sẵn, chỉ đọc.
    */
-  backstabFor(seat: number, target: { pos: Vec; facing: Vec }): number {
+  backstabFor(seat: number, target: { pos: Vec; facing: Vec }, stealthed = false): number {
     const h = this.heroes[seat];
     if (!h || h.backstabMul <= 0) return 1;
-    if (h.stealthUntil > this.time) return h.backstabMul;
+    if (stealthed || h.stealthUntil > this.time) return h.backstabMul;
     const dx = h.pos.x - target.pos.x;
     const dy = h.pos.y - target.pos.y;
     const len = Math.hypot(dx, dy);
@@ -1096,7 +1108,7 @@ export class World {
 
   fireHeroShot(
     dir: Vec,
-    o: { speed: number; rangeTiles: number; radius: number; damageMul: number; fx: string; pierce: number; pierceMul?: number; aoeRadius: number; aoeMul: number; stunMs?: number; healPct?: number; bounces?: number; bounceMul?: number; bounceRangeTiles?: number },
+    o: { speed: number; rangeTiles: number; radius: number; damageMul: number; fx: string; pierce: number; pierceMul?: number; aoeRadius: number; aoeMul: number; stunMs?: number; healPct?: number; element?: string; bounces?: number; bounceMul?: number; bounceRangeTiles?: number },
     h: Hero = this.hero,
   ): HeroShot {
     // Chỉ số phụ rangedDamage: mọi đạn của anh hùng (đánh thường + kỹ năng bắn).
@@ -1119,12 +1131,15 @@ export class World {
       aoeDamage: Math.round(atk * o.damageMul * o.aoeMul),
       stunMs: o.stunMs ?? 0,
       healPct: o.healPct ?? 0,
+      ...(o.element ? { element: o.element } : {}),
+      ...(h.stealthUntil > this.time ? { stealthed: true } : {}),
       bounceLeft: o.bounces ?? 0,
       bounceDamage: Math.round(atk * o.damageMul * (o.bounceMul ?? 0.7)),
       bounceRange: (o.bounceRangeTiles ?? 4) * TILE,
       pierceMul: o.pierceMul ?? 1,
       magic: h.weapon === 'wand' || h.weapon === 'scepter' || h.weapon === 'beam_cannon',
     };
+    this.breakStealth(h); // bắn (kể cả trượt) = hết Hóa Bóng ngay lúc bắn, đồng nhất với cận chiến; cast Hóa Bóng / Màn Đêm không đi qua đây
     this.heroShots.push(shot);
     this.emit({ type: 'heroShot', id: shot.id, fx: shot.fx, seat: h.seat });
     return shot;
@@ -1177,7 +1192,7 @@ export class World {
       let gone = false;
       let hitAt: Vec | null = null;
       let bounceAt: Vec | null = null;
-      const mods: HitMods = { stunMs: p.stunMs, healPct: p.healPct, seat: p.ownerSeat };
+      const mods: HitMods = { stunMs: p.stunMs, healPct: p.healPct, seat: p.ownerSeat, ...(p.element ? { element: p.element } : {}), ...(p.stealthed ? { stealthed: true } : {}) };
       if (!p.harmless) {
         for (const e of this.enemies) {
           if (!e.targetable || p.hit.has(e.uid)) continue;
@@ -1627,7 +1642,7 @@ export class World {
       if (st.at > this.time) continue;
       this.strikes.splice(i, 1);
       const at = { x: st.x, y: st.y };
-      const mods: HitMods = { stunMs: st.stunMs, healPct: st.healPct, seat: st.seat ?? 0 };
+      const mods: HitMods = { stunMs: st.stunMs, healPct: st.healPct, seat: st.seat ?? 0, ...(st.element ? { element: st.element } : {}) };
       for (const e of this.enemies) {
         if (e.targetable && Math.hypot(e.pos.x - st.x, e.pos.y - st.y) <= st.r + e.radius) this.hitEnemy(e, st.dmg, at, 140, 50, mods);
       }
@@ -1711,6 +1726,19 @@ export class World {
     return this.rng.next() < h.critRate ? h.critMul : 1;
   }
 
+  /** 0.9.6 S96-09: hệ số hệ của chiêu lên quái. Chỉ khi `elements` bật + chiêu có hệ + quái có hệ; còn lại ×1 (không RNG). */
+  elementMul(el: string | undefined, e: Enemy): number {
+    const cfg = this.content.combat.elements;
+    if (!this.elements || !cfg || !el || !e.def.element) return 1;
+    const n = cfg.cycle.length;
+    const a = cfg.cycle.indexOf(el);
+    const d = cfg.cycle.indexOf(e.def.element);
+    if (a < 0 || d < 0) return 1;
+    if (d === (a + 1) % n) return cfg.strongMul;
+    if (a === (d + 1) % n) return cfg.weakMul;
+    return 1;
+  }
+
   hitEnemy(e: Enemy, atk: number, from: Vec, knockback: number, hitstopMs: number, mods?: HitMods) {
     const now = this.time;
     if (!e.targetable) return; // đang chui đất / bay: đòn trượt
@@ -1730,8 +1758,9 @@ export class World {
     if (!mods?.engine && this.heroes[mods?.seat ?? 0]?.buffOn('damage', now)) atk *= 1 + BUFFS.damage.amount; // K-393 Tăng sát thương
     const variance = mods?.engine ? 1 : 0.9 + this.rng.next() * 0.2;
     const cm = mods?.noCrit || mods?.engine ? 1 : this.critMulFor(mods?.seat ?? 0);
-    const bs = mods?.engine || mods?.shadow ? 1 : this.backstabFor(mods?.seat ?? 0, e);
-    const dmg = mods?.engine ? Math.round(atk) : mitigate(Math.round(atk * variance * cm * bs), e.defense);
+    const bs = mods?.engine || mods?.shadow ? 1 : this.backstabFor(mods?.seat ?? 0, e, mods?.stealthed);
+    const em = mods?.engine ? 1 : this.elementMul(mods?.element, e);
+    const dmg = mods?.engine ? Math.round(atk) : mitigate(Math.round(atk * variance * cm * bs * em), e.defense);
     if (!mods?.engine) this.breakStealth(this.heroes[mods?.seat ?? 0], mods?.shadow); // đòn cỗ máy: số đã trừ giáp ở đòn gốc
     e.hp = Math.max(0, e.hp - dmg);
     e.aggro = true;

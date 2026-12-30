@@ -1,5 +1,10 @@
 {
   "minTelegraphMs": 600,
+  "elements": {
+    "cycle": ["Gió", "Độc dược", "Sinh Vật", "Ám", "Sét"],
+    "strongMul": 1.25,
+    "weakMul": 0.8
+  },
   "hero": {
     "radius": 14,
     "iframesMs": 1000,

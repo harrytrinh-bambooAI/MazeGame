@@ -46,6 +46,8 @@ export class Enemy {
   atk: number;
   defense: number;
   aggro = false;
+  /** 0.9.6: vừa mất mục tiêu vì bé ẩn (đứng yên, giữ hướng): UI hiện dấu "?". Tắt khi thấy lại bé / hết ẩn. Không RNG, không vào golden. */
+  lostSight = false;
   attackDir: Vec = { x: 0, y: 1 };
   attackOrigin: Vec = { x: 0, y: 0 };
   attackHit = false;
@@ -193,6 +195,7 @@ export class Enemy {
     this.prev = { ...this.home };
     this.hp = this.maxHp;
     this.aggro = false;
+    this.lostSight = false;
     this.knock.until = 0;
     this.freezeUntil = 0; // bỏ choáng/trói của kỹ năng
     this.hidden = false;
@@ -305,7 +308,10 @@ export function common(e: Enemy, w: World, dt: number): boolean {
     w.emit({ type: 'enemyFx', uid: e.uid, fx: 'transform', x: e.pos.x, y: e.pos.y });
     return true;
   }
+  const wasAggro = e.aggro;
   const lost = updateAggro(e, w);
+  if (!lost) e.lostSight = false;
+  else if (wasAggro) e.lostSight = true;
   if (!e.aggro && (e.state === 'chase' || e.state === 'idle' || e.state === 'return')) {
     // 0.9.6: mất mục tiêu vì bé tàng hình → đứng yên, giữ hướng nhìn / đi cuối cùng (mặc định nhìn xuống); không gọi `rng`, không phạt quái.
     if (lost) {
