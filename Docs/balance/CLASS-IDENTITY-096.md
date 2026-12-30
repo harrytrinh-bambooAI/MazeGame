@@ -1,5 +1,5 @@
 # Bản sắc 3 nghề chính (0.9.6) — Hộ vệ / Xạ thủ / Pháp sư
-Phiên bản: v1.00 · 2026-12-31 · thẻ K-251231-587 · (Dev FE) Hank
+Phiên bản: v1.01 · 2026-12-31 · thẻ K-251231-587, K-251231-608 · (Dev FE) Hank
 Nguồn: yêu cầu trực tiếp của Harry 31/12; thay PD-637 (giữ khoảng cách Pháp sư–Xạ thủ). Chỉ 3 nghề guardian / ranger / mage; Sát Thủ và nghề ẩn KHÔNG đụng.
 
 ## Cách làm (chỉ chạy khi cờ classKit = live; golden n=1 không đổi bit)
@@ -29,5 +29,20 @@ Nền 228 (+14% so với 200); cộng giày đồ tham chiếu cấp 50 là 255 
 ## Kiểm
 Ba thứ tự do `classIdentity.test.ts` kiểm ở cấp 30 và 50: (1) dps phép Pháp sư > 2 nghề, máu/thủ Pháp sư thấp nhất; (2) Xạ thủ cao nhất tốc đánh / tốc đạn / tốc chạy (tốc chạy ≤ +30%); (3) Hộ vệ nhận ít nhất (tuyệt đối và % máu) và hồi %/s cao nhất. Chưa đo 5 vùng (Helen bước sau). Chưa đo dps chiêu (chỉ đòn thường); dmgMul áp cho cả chiêu.
 
+## v1.01 · Chỉnh Hộ vệ (K-608, sau đo thực chiến K-588 của Helen)
+Vấn đề: thực chiến Hộ vệ nhận nhiều nhất (3761 so với 2249 / 1698), ngã nhiều nhất, qua màn chậm nhất (302 s so với 212 / 218). Giữ Pháp sư ×2,0 và Xạ thủ tốc 228.
+Cách làm: khoá mới `dmgTakenMul` trong `combat.classIdentity` (nhân sát thương nhận vào sau giáp, đòn chí tử không áp; qua KitCombat, KitWire, Hero). Hộ vệ: `dmgMul` 1 → 1,3 · `dmgTakenMul` 0,25. dmgMul chỉ 1,3 để dps đòn thường Hộ vệ (~1452 cấp 50) vẫn dưới Pháp sư (1568); thử 1,5 thì Hộ vệ vượt Pháp sư nên bỏ.
+Đo: headless sim, bot có sẵn (`Bot`), 5 vùng x 3 seed, đồ tham chiếu, cờ classKit + creepLive (bot đơn giản hơn bot Chromium của Helen nên số tuyệt đối khác; so tương đối).
+| Hộ vệ (15 lượt) | Ngã | Nhận vào TB | Qua màn trung vị |
+|---|---|---|---|
+| Trước (dmgMul 1, nhận x1) | 79 | 10830 | 447 s |
+| Thử 1,4 / 0,5 | 16 | 3343 | 367 s |
+| Thử 1,5 / 0,35 | 6 | 2139 | 333 s (bỏ: dps vượt Pháp sư) |
+| Thử 1,3 / 0,3 | 6 | 2356 | 341 s |
+| **Chốt 1,3 / 0,25** | **6** | **2021** | **341 s** |
+Đối chứng cùng bot: Xạ thủ 14 ngã · 2254 · 332 s; Pháp sư 9 ngã · 1517 · 359 s. Hộ vệ chốt: ngã ít hơn cả hai, nhận ít hơn Xạ thủ (nhiều hơn Pháp sư), thời gian trong ±25 % trung vị chung (341 so với 345).
+Lưu ý: bot đơn giản; cần Helen đo lại bằng bot Chromium để xác nhận. Golden 35/35, diff trống. `classIdentity.test.ts` thêm điều kiện (4).
+
 ## Lịch sử
+- v1.01 · 2026-12-31 · thêm dmgTakenMul, Hộ vệ 1,3 / 0,25 · Hank (K-608)
 - v1.00 · 2026-12-31 · tạo mới · Hank
