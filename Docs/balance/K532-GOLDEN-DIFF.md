@@ -1,5 +1,5 @@
 # K532 · Báo cáo khác biệt golden (trần quái một mình, PD-634)
-Phiên bản: v1.00 · 2026-12-30 · (Dev FE) Hank (FE-2) · thẻ K-251230-532 · sprint 0.9.5
+Phiên bản: v1.01 · 2026-12-30 · (Dev FE) Hank (FE-2); mục Ben soát: (Tech Lead) Ben (TL-1), K-251230-532 · thẻ K-251230-532 · sprint 0.9.5
 Nguồn: `Docs/product/US-K531-CAP-SOLO.md` v1.00 (Mia); `Docs/balance/ROOT-K531.md` v1.00 (Ben); công cụ `npm run golden:update-m4 -- citadel-gen-guardian-bot` (PD-418). Nền: `origin/release/0.9.4` a666cc0a.
 
 ## Thay đổi code
@@ -31,7 +31,25 @@ Trường đổi (16): hashes 36/36 mốc lệch, đầu tiên mốc 0 · final 
 
 Kẹt (8 hạ): 0/18; cao nhất 7 hạ (Đầm s3 Pháp sư, sát biên). Chromium chưa đo (Helen).
 
-Lý do / story đã duyệt / Ben soát / dòng PD: story US-K531 v1.00 đã duyệt (Mia, TẠM) · PD-634 · Ben soát: chờ.
+Lý do / story đã duyệt / Ben soát / dòng PD: story US-K531 v1.00 đã duyệt (Mia, TẠM) · PD-634 · Ben soát: xem mục dưới (CHƯA OK, 1 lỗi).
+
+## Ben soát
+Kết luận: **CHƯA OK, 1 lỗi phải sửa (L1)**; phần hành vi và golden đạt. Soát trên 50e10aca, worktree tách, probe tạm đã xoá.
+
+| # | Điểm soát | Kết quả | Bằng chứng |
+|---|---|---|---|
+| 1 | Trần chỉ áp một mình, Đầm/Thành; nhóm, Mỏ, NN, Rừng, Làng không đổi | Đạt | Probe so `resolveLevel` với `soloEnemyCap = {}` trong bộ nhớ (= hành vi 0.9.4): Rừng/Mỏ/NN 1000/1000 seed trùng JSON cả màn; nhóm n=2,3 × 100 seed × 5 vùng: 0 khác. Làng không đi qua `gen:` |
+| 2 | Màn dưới trần giữ từng bit | Đạt | Đầm 746/746, Thành 799/799 seed dưới trần trùng JSON cả màn (không chỉ `spawns`); hàng `partyScale[1]` mọi hệ số 1, `corridorWidthMin` 1 ⇒ không lệch rng; vượt trần: max sau = 45 / 55 |
+| 3 | Golden chỉ c2; 70→55; 16 trường | Đạt | Tự đếm: c2 70 → 55 (c1 45, s1 34, s2 17 không đổi, trùng JSON). Diff `baseline.json` 1 khối duy nhất nằm trong khoá `citadel-gen-guardian-bot`. 16 trường (36 hash + final + 14 sự kiện) khớp bảng trên; hướng hợp lý: ít quái ⇒ enemyDefeated/Hit/Attack, heroAttack, projectile giảm, heroStep tăng |
+| 4 | Fail-loud khi data sai | **Lỗi L1** | Xem dưới |
+| 5 | Gate | Đạt | golden 35/35 + bitparity 3/3 + soloCap 7/7 = 45/45; `tsc --noEmit` exit 0; `check-boundaries` OK |
+
+**L1 (Medium, phải sửa trước merge):** khoá vùng trong `combat.soloEnemyCap` không được đối chiếu với `regions`. Gõ sai (`mist_swam`) thì `content.combat.soloEnemyCap[region.id]` trả `undefined` ⇒ lặng lẽ không trần, không lỗi nào. Mọi dữ liệu theo vùng khác đều được kiểm ở `src/content/index.ts` (mapSkins :342, talentQuests :352, coopQuests :358, NPC :371). Sửa: thêm 1 dòng cùng mẫu, ví dụ `for (const r of Object.keys(combat.soloEnemyCap)) if (!regionById.has(r)) errors.push('soloEnemyCap: vùng ' + r + ' không tồn tại');` + 1 ca test data sai → lỗi. Test `soloCap` hiện chỉ khoá đúng giá trị hôm nay, không chặn lần sửa data sau.
+
+Ghi nhận, không phải lỗi: quái canh nhiệm vụ / quái thêm theo độ khó đặt trước hoặc sau trần nên màn có nhiệm vụ vẫn có thể vượt trần (US-K531 mục Rủi ro đã chấp nhận). Phòng nhóm chỉ 1 ghế nhận trần một mình (đúng nghĩa "một mình"). `quick:` (4×4 ô) không đi qua trần, số quái nhỏ hơn trần nhiều.
+
+Bước tiếp: Hank sửa L1 → Ben soát lại diff L1 (không cần chạy lại golden nếu không đổi `src/sim`).
 
 ## Lịch sử
+- v1.01 · 2026-12-30 · +mục Ben soát: hành vi/golden đạt, 1 lỗi L1 fail-loud khoá vùng soloEnemyCap · (Tech Lead) Ben
 - v1.00 · 2026-12-30 · tạo báo cáo K532 · Hank
