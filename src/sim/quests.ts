@@ -67,7 +67,7 @@ export type QuestEventHook = 'interact' | 'pickup' | 'enemyDefeated' | 'chestOpe
 export const TOGETHER_MIN_MS = 1500;
 /** E2-9: bạn vắng mặt từng này ms (world.time) thì bước đội hạ về dạng một người (PD-529: 5 s > 1,5 s + độ trễ). */
 export const COOP_AWAY_MS = 5000;
-/** E2-9: 4 vai hành động (theo hành động, không theo nghề) — danh sách vai HỢP LỆ; giao ghế theo danh sách vai của quest (`roleSeat`). */
+/** E2-9: 4 vai hành động (theo hành động, không theo nghề) — danh sách vai HỢP LỆ; giao ghế theo danh sách vai của quest (`seatHasRole`). */
 export { COOP_ROLES };
 /** E2-9: bước đội chỉ hoạt động khi `WorldOptions.coopQuests` bật. */
 export const COOP_TEMPLATES: ReadonlySet<string> = new Set(['st_together', 'st_role']);
@@ -80,7 +80,7 @@ export interface CoopCtx {
   time: number;
   /** Số ghế trong ván. */
   seats: number;
-  /** Vai của quest (theo thứ tự bước `role`, không trùng) — giao ghế theo `roleSeat`. */
+  /** Vai của quest (theo thứ tự bước `role`, không trùng) — giao ghế theo `seatHasRole`. */
   roles: readonly string[];
   /** Bước đã hạ về dạng một người (n = 1, đội thiếu người, hoặc bạn rớt mạng ≥ `COOP_AWAY_MS`). */
   solo: boolean;
@@ -474,7 +474,7 @@ registerQuestLogic('st_together', {
   },
 });
 
-/** E2-9: bước vai — vật chỉ bé được giao vai (`roleSeat`) gạt được; dạng một người: bé nào cũng gạt được. */
+/** E2-9: bước vai — vật chỉ bé được giao vai (`seatHasRole`) gạt được; dạng một người: bé nào cũng gạt được. */
 registerQuestLogic('st_role', {
   targetKey: '',
   place(ctx, q) {
@@ -498,12 +498,6 @@ export function seatHasRole(role: string, roles: readonly string[], seats: numbe
   const r = roles.indexOf(role);
   const k = Math.min(roles.length, seats);
   return r >= 0 && k >= 1 && seat >= 0 && r % k === seat % k;
-}
-
-/** Giữ nguyên chữ ký cũ chỉ cho `game/view/roleMark.ts` (K-475, Charlie): vai i trong 4 vai toàn cục → ghế i mod số bé. Sim KHÔNG dùng; K-475 chuyển sang `seatHasRole` (Q6) rồi xoá hàm này. */
-export function roleSeat(role: string, seats: number): number {
-  const i = (COOP_ROLES as readonly string[]).indexOf(role);
-  return i < 0 || seats < 1 ? -1 : i % seats;
 }
 
 /** Bước chỉ chờ sự kiện của thế giới (hạ boss, dùng kỹ năng) — không đặt vật thể. */

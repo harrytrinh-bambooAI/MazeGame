@@ -2457,7 +2457,7 @@ export class World {
   }
 
   /** Vai của quest: `mark` của các bước `role` cùng nhiệm vụ cốt truyện, theo thứ tự bước, không trùng. */
-  private coopRoles(q: QuestState): string[] {
+  coopRoles(q: QuestState): string[] {
     return [...new Set(this.quests.filter((x) => x.templateId === 'st_role' && x.storyId === q.storyId).map((x) => x.mark ?? ''))];
   }
 

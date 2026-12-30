@@ -12,7 +12,7 @@ type R = { x: number; y: number; w: number; h: number };
 const run = <T,>(page: Page, body: string) => page.evaluate(`(async () => { const app = window.__mca.app; const m = window.__mca.maze(); ${body} })()`) as Promise<T>;
 const hudRects = (page: Page) => page.evaluate(`window.__mca.hud().panelRects()`) as Promise<{ id: string; r: R }[]>;
 /** Tổ 2 bé (ghế 0 = máy này) + bước `role` vai `role` đặt ngay ô sát xuất phát; `coop` = cờ coopQuests. */
-const setupRole = (page: Page, role: string, coop = true) =>
+const setupRole = (page: Page, role: string, coop = true, extra?: { role: string; at: 'before' | 'after' }) =>
   run(page, `
     const Q = await import('/src/sim/quests.ts');
     const w = m.world;
@@ -21,9 +21,15 @@ const setupRole = (page: Page, role: string, coop = true) =>
     const h = w.hero;
     const tx = Math.floor(h.pos.x / 64), ty = Math.floor(h.pos.y / 64);
     w.level.spawns.push({ id: 'rm-b1', kind: 'beacon', tx, ty, questId: 'rm-q1', data: { label: 'Giữ cửa', mark: 'role', role: '${role}' } });
-    w.quests.push(Q.newQuestState({ id: 'rm-q1', difficulty: 'medium', name: 'Đội', goal: 'Việc của bạn', hint: '', target: 1, templateId: 'st_role', mark: '${role}' }));
+    const mk = (id, r, extra) => Q.newQuestState({ id, difficulty: 'medium', name: 'Đội', goal: 'Việc của bạn', hint: '', target: 1, templateId: 'st_role', mark: r, ...(${extra ? 'true' : 'false'} ? { storyId: 'rm-s' } : {}), ...(extra ? { progress: 1, step: 'Hoàn thành!' } : {}) });
+    const mine = mk('rm-q1', '${role}', false);
+    const ex = ${extra ? 'true' : 'false'} ? mk('rm-q2', '${extra?.role ?? ''}', true) : null;
+    // Q6: vai giao theo danh sách vai của cả nhiệm vụ (bước đã xong vẫn tính) — k = min(số vai, số bé).
+    if (ex && '${extra?.at}' === 'before') w.quests.push(ex);
+    w.quests.push(mine);
+    if (ex && '${extra?.at}' === 'after') w.quests.push(ex);
   `);
-const clearQuest = (page: Page) => run(page, `m.world.quests.splice(m.world.quests.findIndex((q) => q.id === 'rm-q1'), 1); m.world.level.spawns.splice(m.world.level.spawns.findIndex((s) => s.id === 'rm-b1'), 1);`);
+const clearQuest = (page: Page) => run(page, `m.world.quests = m.world.quests.filter((q) => q.id !== 'rm-q1' && q.id !== 'rm-q2'); m.world.level.spawns.splice(m.world.level.spawns.findIndex((s) => s.id === 'rm-b1'), 1);`);
 
 const VPS = [
   { name: '667x375', width: 667, height: 375, sa: [0, 0, 0, 0] },
@@ -45,13 +51,13 @@ for (const vp of VPS) {
     });
 
     test('AC-E2-9-11 · dấu vai của mình: icon (không chữ), ≥ 44 px, trong vùng an toàn, không giao khung / nút khác, không cuộn dọc', async ({ page }) => {
-      await setupRole(page, 'hold_door'); // 2 bé: Giữ Cửa = vai 1 → ghế 0 (máy này)
+      await setupRole(page, 'hold_door'); // 1 vai (k = 1): mọi bé đều có vai
       const mark = page.getByTestId('role-mark');
       await expect(mark).toHaveCount(1);
       await expect(mark).toHaveAttribute('data-role', 'hold_door');
       await expect(mark).toHaveAttribute('aria-label', 'Việc của bạn: Giữ Cửa');
       expect(await mark.getAttribute('role')).toBe('img');
-      expect(await mark.textContent(), 'chỉ một icon, không chữ').toBe('🛡');
+      expect(await mark.textContent(), 'chỉ một icon, không chữ').toBe('✋');
       expect(await mark.evaluate((e) => getComputedStyle(e).pointerEvents), 'không nhận chạm').toBe('none');
       const r = await mark.evaluate((e) => e.getBoundingClientRect().toJSON());
       expect(r.width).toBeGreaterThanOrEqual(44);
@@ -74,13 +80,13 @@ for (const vp of VPS) {
       await page.screenshot({ path: `${SHOTS}/role-mark-${vp.name}.png` });
     });
 
-    test('AC-E2-9-11 · 4 vai → icon riêng; vai của bé khác thì máy này không có dấu', async ({ page }) => {
-      await setupRole(page, 'light'); // vai 2 → ghế 1 (bé kia)
+    test('AC-E2-9-11 · icon riêng từng vai; 2 vai / 2 bé (Q6): vai của bé kia thì máy này không có dấu', async ({ page }) => {
+      await setupRole(page, 'light', true, { role: 'hold_door', at: 'before' }); // vai [Giữ Cửa, Thắp Đèn] → Thắp Đèn = ghế 1 (bé kia)
       await page.waitForTimeout(300);
       await expect(page.getByTestId('role-mark')).toHaveCount(0);
       await clearQuest(page);
-      for (const [role, icon] of [['hold_door', '🛡'], ['guide', '🧭']] as const) { // guide = vai 3 → 3 mod 2 = ghế 0
-        await setupRole(page, role);
+      for (const [role, icon] of [['hold_door', '✋'], ['guide', '🚩'], ['guard', '👀'], ['light', '💡']] as const) { // vai đứng đầu danh sách → ghế 0
+        await setupRole(page, role, true, { role: role === 'light' ? 'guide' : 'light', at: 'after' });
         await expect(page.getByTestId('role-mark')).toHaveText(icon);
         await clearQuest(page);
         await expect(page.getByTestId('role-mark')).toHaveCount(0);
