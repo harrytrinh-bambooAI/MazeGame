@@ -428,7 +428,7 @@ Nguồn: SPRINT-096 (phạm vi và độ sẵn sàng), PLAN 0B.1 / 0B.2 / 3.1 / 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
-| v1.07 | 2026-12-31 | Đổi màu Sát Thủ `#4B3B8F` → `#8676EA` ở AC-096-1-3 và AC-096-11-10 (PD-649, K-251231-601; màu cũ chỉ ~1,9:1 trên nền tối, màu mới 4,6–5,0:1); bỏ nhãn [tạm] của màu | Mia (PO-1) |
+| v1.07 | 2026-12-31 | Đổi màu Sát Thủ sang `#8676EA` (màu cũ tím sẫm) ở AC-096-1-3 và AC-096-11-10 (PD-649, K-251231-601; màu cũ chỉ ~1,9:1 trên nền tối, màu mới 4,6–5,0:1); bỏ nhãn [tạm] của màu | Mia (PO-1) |
 | v1.06 | 2026-12-31 | Làm rõ Q-PO-4 theo PD-648 (K-251231-580): `loi1` / `loi2` là nhánh thường, tab Trấn Phái hiện không cần Lối trong engines | Mia (PO-1) |
 | v1.05 | 2026-12-31 | Khớp TECH-SAT-THU-096 v1.01 mục 8 (K-251231-567): Q-Ben-3 đảo sang `dagger` / `shuriken` / `claw` (G8, AC-096-1-1, 7-1, 7-2); Bóng Đánh Theo tầm chọn 96, `radius 48`, giây 2/4/6, bỏ nhát khi không quái (AC-096-8-8); Phân Thân Bóng nổ giây 4, chỉ dạng a sát thương, b/c chỉ choáng, bán kính b [TẠM] 160 (AC-096-8-12); đòn của bóng không đòn hiểm, không phá ẩn (AC-096-2-3, 5-1); `veilUntil` riêng, không cộng dồn, tối đa ×2,5 (AC-096-8-10, 5-2); `Enemy.facing` (AC-096-4-1, 5-1); AC-096-8-2 26 ô tầm > 0 + 4 ô theo bảng 8.6; Q-Ben-1..5 đã trả lời | (BA) Celine |
 | v1.04 | 2026-12-31 | Khớp quyết định Jarvis (K-251231-563): dữ liệu `assassin` luôn nạp, `cls2` chỉ ẩn thẻ nghề và ghế (FC-096-1-13, AC-096-7-9, AC-096-8-16, AC-096-9-7, AC-096-10-3); số ô lướt AC-096-8-7 / 8-11 trỏ bảng số v1.02; AC-096-8-12 ghi phần nhử quái thuộc backlog K-564 | (BA) Celine |
