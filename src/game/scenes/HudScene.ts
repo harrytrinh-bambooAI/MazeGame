@@ -842,6 +842,7 @@ export class HudScene extends Phaser.Scene {
           el,
           ...(boss ? { boss } : {}),
           warn: !!boss && content.talents.earnLive,
+          locked: this.app.inGroup,
           onGo: () => void this.app.startStory(c.id, quest.id),
         },
       ];

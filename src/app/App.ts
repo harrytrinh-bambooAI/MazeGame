@@ -984,8 +984,14 @@ export class App {
   }
 
   /** Trạm nhiệm vụ vùng (B12): nhiệm vụ cốt truyện NPC này giao + hợp đồng vùng chọn loại/độ khó. */
+  /** Đang ở tổ từ 2 bé: các lối vào chế độ một mình (Thử Luyện, trạm vùng) bị khoá, không tách bé khỏi tổ (PD-620). */
+  get inGroup(): boolean {
+    return !!this.party && this.party.info.party.length >= 2;
+  }
+
   openStation(npcId: string) {
     if (!this.content.npcs.get(npcId)) return;
+    if (this.inGroup) return this.toast('🔒', 'warn');
     if (this.store.get().screen === 'playing') this.bus.emit('pause', undefined);
     this.store.set({ screen: 'station', station: npcId });
     setTimeout(() => this.tutorial('station'), 300);

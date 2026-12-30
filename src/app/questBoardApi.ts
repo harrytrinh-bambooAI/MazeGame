@@ -57,6 +57,8 @@ export interface QuestBoardTrial {
   boss?: { name: string; icon: string; region: string };
   /** `talents.earnLive` bật + có boss → `trial-go` mở hộp cảnh báo trước khi vào (AC-E2-5-9, -14). */
   warn: boolean;
+  /** Bé đang ở tổ từ 2 bé: Thử Luyện chỉ một mình → khoá (🔒), không tách tổ (PD-620). */
+  locked?: boolean;
   onGo: () => void;
 }
 export interface QuestBoardData {

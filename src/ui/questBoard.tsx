@@ -123,7 +123,7 @@ function TrialCard({ t }: { t: QuestBoardTrial }) {
         {t.done ? (
           <span class="tp-state ok" data-testid="trial-done">✔ Xong</span>
         ) : (
-          <button class="tp-btn buy" data-nav data-testid="trial-go" aria-label={`Đi làm ${t.name}${t.boss ? ` · hạ ${t.boss.name}` : ''}`} disabled={!t.available} onClick={() => (t.warn ? setWarn(true) : (questBoard.close(), t.onGo()))}>▶ Đi</button>
+          <button class="tp-btn buy" data-nav data-testid="trial-go" aria-label={`Đi làm ${t.name}${t.boss ? ` · hạ ${t.boss.name}` : ''}`} disabled={!t.available || !!t.locked} data-locked={t.locked ? '1' : '0'} onClick={() => (t.locked ? undefined : t.warn ? setWarn(true) : (questBoard.close(), t.onGo()))}>{t.locked ? '🔒' : '▶ Đi'}</button>
         )}
       </div>
       {warn && <TrialWarn t={t} onGo={() => { questBoard.close(); t.onGo(); }} onNo={() => setWarn(false)} />}

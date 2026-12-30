@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bé đang ở tổ từ 2 bé: nút Thử Luyện bị khoá (mờ + 🔒), bấm không còn tách bé khỏi tổ; trạm vùng của NPC cũng không mở khi ở tổ (Charlie, K-251230-509)
 - Quái từ Mỏ tới Thành bớt mạnh, bé mặc đồ đúng cấp không còn bị hạ liên tục (Hank, K-251230-504)
 - Kiểm thử tự động ổn định hơn khi máy tải cao: 3 bài kiểm (dấu vai, Hai Đèn, thẻ Hai Đèn một mình) chờ đúng trạng thái thay vì đợi cố định (Mason, K-251230-497)
 - Chữ mục tiêu trong khung HUD trên máy Android nhỏ 640×360 không còn bé hơn 10,9 px (đã to lên 14, giãn dòng gọn lại để khung vẫn gọn) (Sven, K-251230-498)
