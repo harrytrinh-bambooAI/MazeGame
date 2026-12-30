@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu: ước công cho 10 ý vui sau 1.0 (màn tạo phòng có danh sách chế độ, Giữ Cổng và 8 ý khác), máy bản cũ vẫn chơi chung được, không đổi cách chơi một mình; game không đổi (Ben, K-251230-524)
 - Thiết kế 0.9.4: màn chào có logo + anh hùng lớn và một nút ▶ Chơi (3 khổ), HUD trên máy tính gọn lại để thấy mê cung rộng hơn (~87 → ~167 ô ở Full HD); điện thoại không đổi, game chưa đổi (Heather, K-251230-520)
 - Tài liệu: xếp các ý vui sau 1.0 vào từng bản 1.0.1 → 1.3, thêm ý «Giữ Cổng» (giữ cổng trước từng đợt quái) và màn tạo phòng luôn có danh sách chế độ kèm hình + giải thích; game không đổi (Mia, K-251230-523)
 - Tài liệu: xếp 11 ý vui sau 1.0 vào bản 1.0.1 / 1.1 / để sau, kèm điều kiện an toàn cho bé; game không đổi (Mia, K-251230-517)
