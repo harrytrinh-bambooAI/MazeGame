@@ -1,0 +1,12 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/t483old
+
+stdout | src/probeX10make.test.ts > tạo save đợt 1
+PROBE-X10-MAKE {"Bơ":{"cls":"ranger","id":"61bcf411-45dc-41f4-bcd3-42f66b742736","level":20,"flags":["cheated","story:TL-ranger-10","tal:ranger:dau_chong.t1"],"talents":["dau_chong.t0:ALREADY","dau_chong.t1:ok","dau_chong.t2:LOCKED"],"earned":2,"earnLive":false,"spent":null},"Sữa":{"cls":"mage","id":"1348d699-056d-4216-b94d-55fd864fc67d","level":20,"flags":["cheated","story:TL-mage-10","tal:mage:set_nhay.t1"],"talents":["set_nhay.t0:ALREADY","set_nhay.t1:ok","set_nhay.t2:LOCKED"],"earned":2,"earnLive":false,"spent":null},"Kem":{"cls":"guardian","id":"4d11598b-b627-486c-8127-a58b1dd39886","level":20,"flags":["cheated","story:TL-guardian-10","tal:guardian:khien_day_len.t1"],"talents":["khien_day_len.t0:ALREADY","khien_day_len.t1:ok","khien_day_len.t2:LOCKED"],"earned":2,"earnLive":false,"spent":null}}
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  11:37:53
+   Duration  2.41s (transform 64%, tests 20%, import 16%, worker 1%)
+

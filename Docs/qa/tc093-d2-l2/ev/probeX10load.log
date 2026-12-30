@@ -1,0 +1,12 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/t483
+
+stdout | src/probeX10load.test.ts > nạp save đợt 1
+PROBE-X10-LOAD {"ranger":{"hashFlagsBeforeLoad":"e2f49d945f4b","hashFlagsAfterLoad":"e2f49d945f4b","same":true,"earnedAfterLoad":2,"earnedAfterRedo":2,"redo2":{"duplicate":true},"redo":{"duplicate":false,"exp":110},"dLevel":0,"dGold":55,"dExp":110,"flagsAfterRedo":true,"hasStory":true,"tal":["tal:ranger:dau_chong.t1"]},"mage":{"hashFlagsBeforeLoad":"34952ea99cb4","hashFlagsAfterLoad":"34952ea99cb4","same":true,"earnedAfterLoad":2,"earnedAfterRedo":2,"redo2":{"duplicate":true},"redo":{"duplicate":false,"exp":110},"dLevel":0,"dGold":55,"dExp":110,"flagsAfterRedo":true,"hasStory":true,"tal":["tal:mage:set_nhay.t1"]},"guardian":{"hashFlagsBeforeLoad":"951eb9c06938","hashFlagsAfterLoad":"951eb9c06938","same":true,"earnedAfterLoad":2,"earnedAfterRedo":2,"redo2":{"duplicate":true},"redo":{"duplicate":false,"exp":110},"dLevel":0,"dGold":55,"dExp":110,"flagsAfterRedo":true,"hasStory":true,"tal":["tal:guardian:khien_day_len.t1"]}}
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  11:38:19
+   Duration  1.66s (transform 37%, tests 34%, import 28%, worker 1%)
+

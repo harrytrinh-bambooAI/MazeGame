@@ -1,0 +1,14 @@
+GAUGE B932: ★/☆=0 · aria="Cỗ máy Sét Nhảy: nhảy 1 lần, 3 sao" · hotspot 56×44 · đáy dải 122.9 ≤ 122.9 (0.9.2) · cuộn 0
+GAUGE B932: hộp="Sét Nhảy · Sét nhảy sang quái gần, yếu dần" (42 ký tự) · chạm ngoài đóng=true
+GAUGE C812sa21: ★/☆=0 · aria="Cỗ máy Sét Nhảy: nhảy 1 lần, 3 sao" · hotspot 49×44 · đáy dải 107.8 ≤ 107.8 (0.9.2) · cuộn 0
+GAUGE C812sa21: hộp="Sét Nhảy · Sét nhảy sang quái gần, yếu dần" (42 ký tự) · chạm ngoài đóng=true
+CHIP: mê cung chip=1 hotspot=true "Quái Lv"=0 · Làng chip(text 👾 đang hiện)=0 hotspot=false mobLv=null "Quái Lv"=0
+RESIZE2 B932 objective: panel(656,15,259×86) hotspot(656,15,259×86) lệch tâm 0.3px
+RESIZE2 B932 clock: panel(878,23,30×30) hotspot(871,16,44×44) lệch tâm 0.0px
+RESIZE2 C812sa21 objective: panel(532,13,227×76) hotspot(532,13,227×76) lệch tâm 0.1px
+RESIZE2 C812sa21 clock: panel(727,20,26×26) hotspot(718,11,44×44) lệch tâm 0.0px
+RESIZE2 A667 objective: panel(429,13,224×75) hotspot(429,13,224×75) lệch tâm 0.5px
+RESIZE2 A667 clock: panel(620,20,26×26) hotspot(611,11,44×44) lệch tâm 0.0px
+PC1920 chữ bật: khung 651×217
+PC1920 chữ tắt: khung 651×116
+PC1920: bật 217 vs 232 (-6.5 %) · tắt 116 vs 132 (-11.9 %)

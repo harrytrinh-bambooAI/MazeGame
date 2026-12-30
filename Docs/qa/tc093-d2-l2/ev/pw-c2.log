@@ -1,0 +1,8 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/coop483.spec.ts:265:1 › T3b rớt 160 s (quá 150 s): seat bị relay bỏ, A làm xong một mình, không kẹt (9-7 / PD-613) (3.0m)
+  ✓  2 [chromium] › tests/e2e/coop483.spec.ts:412:1 › T6 buff trong tổ 3 bé qua relay: chỉ bé nhặt có buff, vật mất cho cả nhóm, HUD bé khác không có icon, 1 sự kiện (7-7, X-3) (25.3s)
+
+  2 passed (3.6m)
+EXIT 0

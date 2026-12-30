@@ -1,0 +1,8 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:151:3 › UR-19 hành trình · 932 (37.8s)
+  ✓  2 [chromium] › tests/e2e/ur_k245_iphone.spec.ts:151:3 › UR-19 hành trình · 667 (33.1s)
+
+  2 passed (1.3m)
+EXIT=0

@@ -1,0 +1,34 @@
+Số đo lô 2 (Tiara, 30/12/2026, release/0.9.3 dea66d56, vitest --reporter=default; chép nguyên dòng console)
+
+== src/domain/loot/lootE15.test.ts (Hank) ==
+AC-4 forest: đồ 0.3010 · bình 0.1551 · sách 0.0200 · hp+mana 0.801
+AC-4 crystal_mine: đồ 0.3055 · bình 0.1478 · sách 0.0197 · hp+mana 0.795
+AC-4 mist_swamp: đồ 0.2998 · bình 0.1495 · sách 0.0215 · hp+mana 0.787
+AC-4 gear_citadel: đồ 0.3053 · bình 0.1559 · sách 0.0215 · hp+mana 0.796
+AC-4 sun_moon_castle: đồ 0.2945 · bình 0.1564 · sách 0.0196 · hp+mana 0.802
+AC-6: lần đầu 1000/1000, lặp 0/1000
+AC-7 món/boss lặp { medium: 1.49, hard: 1.61, very_hard: 1.6938 }
+
+== src/services/local/lootE15.test.ts (Hank) ==
+AC-8 vàng 8000 quái: cũ 161731 · mới 245431 · tỉ lệ 1.518
+AC-5: tối đa 2 trang / màn, tổng 2000 (4 quái × 1000 màn, xác suất 1)
+AC-13 (cờ bật = round(EXP 0.9.2 × 1,5)): forest medium L1 400→600, L10 1480→2220; hard L1 500→750; very_hard L10 2220→3330; crystal_mine medium L20 2680→4020; mist_swamp very_hard L30 5820→8730 (18 dòng, 0 lệch)
+AC-15 forest: mảnh cũ TB 2.477 ∈[2,3] · mới TB 3.532 ∈[3,4] · huy hiệu 1000/1000
+
+== probe vitest tạm (Tiara, specs/probe_*.txt; không commit) ==
+PROBE-5-9 (10 000 lần mỗi ô, trung bình món, cờ tắt → cờ bật; rollLoot thật):
+  medium    : tinh anh 0.608→1.296 | boss lặp 1.251→1.506 | boss đầu 1.246→2.491
+  hard      : tinh anh 0.602→1.401 | boss lặp 1.247→1.597 | boss đầu 1.256→2.595
+  very_hard : tinh anh 0.609→1.498 | boss lặp 1.253→1.702 | boss đầu 1.250→2.748
+  Kỳ vọng theo loot.json (min + bonusChance): tinh anh 1,3 / 1,4 / 1,5 · boss lặp 1,5 / 1,6 / 1,7 · boss đầu 2,5 / 2,6 / 2,75
+PROBE-5-16 (10 000 quái thường mỗi cấp, rollLoot thật, tỉ lệ có trang sách):
+  forest L1 0.0226 · L10 0.0191 · crystal_mine L11 0.0204 · L20 0.0198 · mist_swamp L21 0.0200 · L30 0.0202 · gear_citadel L31 0.0209 · L40 0.0232 · sun_moon_castle L41 0.0192 · L50 0.0207 ; loot.json live không có khoá minLevel
+PROBE-5-14 (qua reward.claim, cờ tắt vs bật, cùng khoá): boss n=1000: lệch > 1 = 0 (max 0) so round(vàng 0.9.2 × 1,5) ; tinh anh n=1000: Σ cũ 43935, Σ mới 65176, tỉ số 1.4835 (đọc mã: round(round(int×scale×1,5)×2,5), id nhân vật khác nhau → hạt gold khác nên so tổng, không so từng lần)
+PROBE-X-11 (reward.claim, cờ bật, Rừng, key run:<màn>:<quái>, 60 màn × 20 quái thường): n=1200 đồ 0.313 · bình 0.159 · sách 0.0167 · tối đa/màn 2
+  (lần đầu chạy sai khoá: dùng chung 1 mã màn nên trần 2 trang áp cho cả 1 200 quái → sách 0.0033; đã sửa khoá rồi chạy lại)
+PROBE-6-13 (talents.json, 30 nút mới = id không dạng .t0..t4): gate.level + gate.story khớp nút cũ cùng tier của nghề: lệch 0 / 30; khoá lạ ngoài {id,tier,kind,cost,requires,gate,name,skillId,effect,excludes}: 0; gate chỉ có level + story: 30/30
+  nút nhỏ ≠ gate nút lớn cha: 6 nút (cuu_ho.b1/b2, tuong_bang.b1/b2, bay_day.b1/b2: tier 2 gate cấp 20, cha tier 1 gate cấp 10) — theo luật "cùng tier" thì đúng, theo câu "gate của nút lớn cha" thì lệch: AC tự mâu thuẫn, xem RUN mục 3
+
+== R-4 save 0.9.2 (probe_save_make chạy trên v0.9.2 tag 20566a5f, probe_save_load chạy trên tip) ==
+Tạo bằng mã 0.9.2: 3 hồ sơ (Bơ ranger, Sữa mage, Kem guardian), cấp 32, vàng ~6000, 10–14 đồ, 60 lần nhận thưởng, mua T1-T3 mỗi nghề (talent.buy ok).
+Nạp vào tip (replaceAll → init → openCharacter): băm hồ sơ giữ nguyên 3/3; đồ 14/14, 12/12, 10/10; spent 3; nút mới sở hữu 0; cờ tal 3/nghề; exportData giữ nguyên characters, items, stacks (băm trùng); nhận thưởng tiếp ok.

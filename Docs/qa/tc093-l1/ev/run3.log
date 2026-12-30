@@ -1,0 +1,8 @@
+ 6:03  up 27 days,  7:23, 1 user, load averages: 24.51 40.31 40.75
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/zz_h427_probe.spec.ts:344:1 › X-3b đổi chế độ bằng Cài đặt (on ↔ auto ↔ on) trên PC (10.8s)
+
+  1 passed (12.5s)
+ 6:03  up 27 days,  7:23, 1 user, load averages: 39.31 42.70 41.59

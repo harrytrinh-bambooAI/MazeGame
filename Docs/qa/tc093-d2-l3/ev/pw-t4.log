@@ -1,0 +1,11 @@
+
+Running 6 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/coop508.spec.ts:329:5 › T4 một mình A › T4 1 bé: thẻ trong Nhật ký ván (🎁 chỉ icon), hoàn thành lần 1 có thưởng, lần 2 không cộng (10-3, 10-4, 10-5, 10-10, 4-7) khổ A (18.1s)
+  ✓  2 [chromium] › tests/e2e/coop508.spec.ts:399:5 › T4 một mình A › T5 coop tắt: Nhật ký/hành trình không có Hai Đèn (10-6) khổ A (1.7s)
+  ✓  3 [chromium] › tests/e2e/coop508.spec.ts:329:5 › T4 một mình B › T4 1 bé: thẻ trong Nhật ký ván (🎁 chỉ icon), hoàn thành lần 1 có thưởng, lần 2 không cộng (10-3, 10-4, 10-5, 10-10, 4-7) khổ B (17.6s)
+  ✓  4 [chromium] › tests/e2e/coop508.spec.ts:399:5 › T4 một mình B › T5 coop tắt: Nhật ký/hành trình không có Hai Đèn (10-6) khổ B (1.9s)
+  ✓  5 [chromium] › tests/e2e/coop508.spec.ts:329:5 › T4 một mình C › T4 1 bé: thẻ trong Nhật ký ván (🎁 chỉ icon), hoàn thành lần 1 có thưởng, lần 2 không cộng (10-3, 10-4, 10-5, 10-10, 4-7) khổ C (17.8s)
+  ✓  6 [chromium] › tests/e2e/coop508.spec.ts:399:5 › T4 một mình C › T5 coop tắt: Nhật ký/hành trình không có Hai Đèn (10-6) khổ C (1.6s)
+
+  6 passed (1.0m)

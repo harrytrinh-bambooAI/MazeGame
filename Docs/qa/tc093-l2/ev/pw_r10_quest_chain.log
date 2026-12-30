@@ -1,0 +1,107 @@
+
+Running 7 tests using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/quest_chain.spec.ts:61:1 › TC-090-10-6/7/12 · làm L1..L5 từng bước (thắng ván): cờ qchain ghi tuần tự, thưởng một lần, cosmetic L5 (16.7s)
+  ✓  2 [chromium] › tests/e2e/quest_chain.spec.ts:87:1 › AC-090-8-4 · làm xong nhiệm vụ nhưng không thắng ván: không ghi cờ, bước vẫn mở lại (13.0s)
+  ✓  3 [chromium] › tests/e2e/quest_chain.spec.ts:100:1 › TC-090-X-16 · chuỗi mở dần theo mốc thật: MQ01-01 → hạ boss Rừng/Mỏ/Đầm/Thành Cổ (19.6s)
+  ✘  4 [chromium] › tests/e2e/quest_chain.spec.ts:124:1 › Ben b301 #2 · tải lại giữa ván rồi chơi tiếp: bước chuỗi (đã làm xong nhiệm vụ) vẫn nhận thưởng chuỗi (1.2m)
+  ✘  5 [chromium] › tests/e2e/quest_chain.spec.ts:155:3 › Trạm nhiệm vụ 667×375 · ô chuỗi: biểu tượng trước chữ, nút ≥ 44, không cuộn dọc, bấm vào ván có bước chuỗi (28.1s)
+  ✘  6 [chromium] › tests/e2e/quest_chain.spec.ts:155:3 › Trạm nhiệm vụ 932×430 · ô chuỗi: biểu tượng trước chữ, nút ≥ 44, không cuộn dọc, bấm vào ván có bước chuỗi (7.2s)
+  ✓  7 [chromium] › tests/e2e/quest_chain.spec.ts:248:3 › LAN › TC-090-11-1/11-2/X-7/10-8 · A, B có L1 và C chưa: A và B ghi qchain:L1:1, mỗi bé nhận đúng một thưởng chuỗi; C nhận thưởng hợp đồng thường, không cờ chuỗi (2.1m)
+
+
+  1) [chromium] › tests/e2e/quest_chain.spec.ts:61:1 › TC-090-10-6/7/12 · làm L1..L5 từng bước (thắng ván): cờ qchain ghi tuần tự, thưởng một lần, cosmetic L5 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "victory"
+    Received: "playing"
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      56 |   if (!win) return;
+      57 |   await page.evaluate(() => window.__mca!.app.bus.emit('cheat', { op: 'win' }));
+    > 58 |   await expect.poll(() => page.evaluate(() => window.__mca!.app.store.get().screen)).toBe('victory');
+         |                                                                                      ^
+      59 | }
+      60 |
+      61 | test('TC-090-10-6/7/12 · làm L1..L5 từng bước (thắng ván): cờ qchain ghi tuần tự, thưởng một lần, cosmetic L5', async ({ page }) => {
+        at finish (/Users/harry/.claude/jobs/51cfd598/tmp/t431/tests/e2e/quest_chain.spec.ts:58:86)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t431/tests/e2e/quest_chain.spec.ts:70:7
+
+    Error Context: ../t431out_r10/e2e-quest_chain-TC-090-10--c5d73--thưởng-một-lần-cosmetic-L5-chromium/error-context.md
+
+  2) [chromium] › tests/e2e/quest_chain.spec.ts:124:1 › Ben b301 #2 · tải lại giữa ván rồi chơi tiếp: bước chuỗi (đã làm xong nhiệm vụ) vẫn nhận thưởng chuỗi 
+
+    TimeoutError: page.waitForFunction: Timeout 60000ms exceeded.
+
+      138 |   });
+      139 |   await page.evaluate(() => window.__mca!.app.resumeMaze(window.__mca!.app.character!.id));
+    > 140 |   await page.waitForFunction(() => !!window.__mca?.maze()?.world.quests.length, null, { timeout: 60_000 });
+          |              ^
+      141 |   const before = await page.evaluate(() => window.__mca!.app.character!.gold);
+      142 |   await page.evaluate(() => window.__mca!.app.bus.emit('cheat', { op: 'win' }));
+      143 |   await expect.poll(() => page.evaluate(() => window.__mca!.app.store.get().screen)).toBe('victory');
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t431/tests/e2e/quest_chain.spec.ts:140:14
+
+    Error Context: ../t431out_r10/e2e-quest_chain-Ben-b301-2-68583-ệm-vụ-vẫn-nhận-thưởng-chuỗi-chromium/error-context.md
+
+  3) [chromium] › tests/e2e/quest_chain.spec.ts:155:3 › Trạm nhiệm vụ 667×375 · ô chuỗi: biểu tượng trước chữ, nút ≥ 44, không cuộn dọc, bấm vào ván có bước chuỗi 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "victory"
+    Received: "playing"
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      56 |   if (!win) return;
+      57 |   await page.evaluate(() => window.__mca!.app.bus.emit('cheat', { op: 'win' }));
+    > 58 |   await expect.poll(() => page.evaluate(() => window.__mca!.app.store.get().screen)).toBe('victory');
+         |                                                                                      ^
+      59 | }
+      60 |
+      61 | test('TC-090-10-6/7/12 · làm L1..L5 từng bước (thắng ván): cờ qchain ghi tuần tự, thưởng một lần, cosmetic L5', async ({ page }) => {
+        at finish (/Users/harry/.claude/jobs/51cfd598/tmp/t431/tests/e2e/quest_chain.spec.ts:58:86)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t431/tests/e2e/quest_chain.spec.ts:205:5
+
+    Error Context: ../t431out_r10/e2e-quest_chain-Trạm-nhiệm-2978f-c-bấm-vào-ván-có-bước-chuỗi-chromium/error-context.md
+
+  4) [chromium] › tests/e2e/quest_chain.spec.ts:155:3 › Trạm nhiệm vụ 932×430 · ô chuỗi: biểu tượng trước chữ, nút ≥ 44, không cuộn dọc, bấm vào ván có bước chuỗi 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })
+
+
+       at e2e/helpers.ts:20
+
+      18 |   if (!opts.tutorials) await skipTutorials(page);
+      19 |   await page.goto(`/?res=1${opts.query ?? ''}`);
+    > 20 |   await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+         |                                                                                       ^
+      21 |   // Đăng ký chỉ cần tên: ô tên tự focus, nghề mặc định Hộ vệ → gõ tên, Enter.
+      22 |   await expect(page.getByTestId('register-name')).toBeFocused();
+      23 |   await page.keyboard.type(name);
+        at newGameByKeyboard (/Users/harry/.claude/jobs/51cfd598/tmp/t431/tests/e2e/helpers.ts:20:87)
+        at start (/Users/harry/.claude/jobs/51cfd598/tmp/t431/tests/e2e/quest_chain.spec.ts:27:3)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t431/tests/e2e/quest_chain.spec.ts:157:20
+
+    Error Context: ../t431out_r10/e2e-quest_chain-Trạm-nhiệm-ca96a-c-bấm-vào-ván-có-bước-chuỗi-chromium/error-context.md
+
+  4 failed
+    [chromium] › tests/e2e/quest_chain.spec.ts:61:1 › TC-090-10-6/7/12 · làm L1..L5 từng bước (thắng ván): cờ qchain ghi tuần tự, thưởng một lần, cosmetic L5 
+    [chromium] › tests/e2e/quest_chain.spec.ts:124:1 › Ben b301 #2 · tải lại giữa ván rồi chơi tiếp: bước chuỗi (đã làm xong nhiệm vụ) vẫn nhận thưởng chuỗi 
+    [chromium] › tests/e2e/quest_chain.spec.ts:155:3 › Trạm nhiệm vụ 667×375 · ô chuỗi: biểu tượng trước chữ, nút ≥ 44, không cuộn dọc, bấm vào ván có bước chuỗi 
+    [chromium] › tests/e2e/quest_chain.spec.ts:155:3 › Trạm nhiệm vụ 932×430 · ô chuỗi: biểu tượng trước chữ, nút ≥ 44, không cuộn dọc, bấm vào ván có bước chuỗi 
+  3 passed (5.1m)
+EXIT=1

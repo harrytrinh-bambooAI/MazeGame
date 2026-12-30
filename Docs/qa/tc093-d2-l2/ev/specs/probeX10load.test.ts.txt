@@ -1,0 +1,32 @@
+// PROBE tạm Tiara K-251230-483 X-10: nạp save đợt 1 vào tip đợt 2, so sánh, làm lại mốc 10.
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { getContent } from '@/content';
+import { newRequestId } from '@/core/ids';
+import { talentEarned } from '@/domain/character/talents';
+import { LocalGameService } from '@/services/local/LocalGameService';
+import { MemoryStorage } from '@/storage/memoryStorage';
+const H = (o: unknown) => createHash('sha256').update(JSON.stringify(o)).digest('hex').slice(0, 12);
+it('nạp save đợt 1', async () => {
+  const data = JSON.parse(readFileSync('/Users/harry/.claude/jobs/51cfd598/tmp/t483data/save093d1.json', 'utf8'));
+  const st = new MemoryStorage();
+  await st.replaceAll(data);
+  const content = getContent();
+  const svc = new LocalGameService(st, content, { allowDev: true });
+  await svc.init();
+  const before = (await st.exportData()) as { characters: Array<{ id: string; classId: string; flags: Record<string, unknown>; level: number; gold: number; exp: number }> };
+  const out: Record<string, unknown> = {};
+  for (const c of before.characters) {
+    await svc.openCharacter(c.id);
+    const v1 = svc.view(c.id)!.character;
+    const snap1 = { flags: { ...v1.flags }, level: v1.level, gold: v1.gold, exp: v1.exp };
+    const earned1 = talentEarned(content, c.classId as never, v1.flags);
+    // làm lại mốc 10: nhận thưởng nhiệm vụ cốt truyện TL-<cls>-10 lần nữa (+ cheat story lần nữa)
+    const r = await svc.dispatch<{ duplicate?: boolean; exp?: number }>({ type: 'reward.claim', charId: c.id, requestId: newRequestId(), source: { kind: 'story', key: `story:TL-${c.classId}-10`, storyId: `TL-${c.classId}-10` } } as never);
+    const r2 = await svc.dispatch<{ duplicate?: boolean; exp?: number }>({ type: 'reward.claim', charId: c.id, requestId: newRequestId(), source: { kind: 'story', key: `story:TL-${c.classId}-10`, storyId: `TL-${c.classId}-10` } } as never);
+    const v2 = svc.view(c.id)!.character;
+    const snap2 = { flags: { ...v2.flags }, level: v2.level, gold: v2.gold, exp: v2.exp };
+    out[c.classId] = { hashFlagsBeforeLoad: H(c.flags), hashFlagsAfterLoad: H(snap1.flags), same: H(c.flags) === H(snap1.flags), earnedAfterLoad: earned1, earnedAfterRedo: talentEarned(content, c.classId as never, v2.flags), redo2: r2.ok ? { duplicate: r2.value.duplicate ?? null } : r2.error.code, redo: r.ok ? { duplicate: r.value.duplicate ?? null, exp: r.value.exp ?? null } : r.error.code, dLevel: snap2.level - snap1.level, dGold: snap2.gold - snap1.gold, dExp: snap2.exp - snap1.exp, flagsAfterRedo: Object.keys(snap2.flags).length === Object.keys(snap1.flags).length, hasStory: !!v2.flags[`story:TL-${c.classId}-10`], tal: Object.keys(v2.flags).filter((k) => k.startsWith('tal:')) };
+  }
+  console.log('PROBE-X10-LOAD', JSON.stringify(out));
+}, 120000);

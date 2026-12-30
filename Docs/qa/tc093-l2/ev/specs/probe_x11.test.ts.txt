@@ -1,0 +1,33 @@
+// PROBE TẠM Tiara K-251230-431 (không commit): X-11 qua reward.claim, màn = run:<màn>:<quái>.
+import { getContent } from '@/content';
+import { newRequestId } from '@/core/ids';
+import { LocalGameService } from '@/services/local/LocalGameService';
+import { MemoryStorage } from '@/storage/memoryStorage';
+const base = getContent();
+const on = { ...base, loot: { ...base.loot, lootLive: true } };
+it('X-11', async () => {
+  const svc = new LocalGameService(new MemoryStorage(), on, { allowDev: true });
+  await svc.init();
+  const c = await svc.createCharacter({ name: 'A', classId: 'mage', gender: 'female' });
+  await svc.openCharacter(c.id);
+  const forest = [...base.enemies.values()].filter((e) => e.role !== 'elite' && e.role !== 'boss' && (e as any).regionId === 'forest');
+  const pool = forest.length ? forest : [...base.enemies.values()].filter((e) => e.role !== 'elite' && e.role !== 'boss');
+  let eq = 0, pg = 0, cons = 0, n = 0, worst = 0, fields = '';
+  for (let run = 0; run < 60; run++) {
+    let rp = 0;
+    for (let k = 0; k < 20; k++) {
+      const e = pool[(run * 20 + k) % pool.length]!;
+      const r = await svc.dispatch<Record<string, any>>({ type: 'reward.claim', charId: c.id, requestId: newRequestId(), source: { kind: 'enemy', key: `run:m${run}:${k}`, enemyId: e.id, level: 5 } });
+      if (!r.ok) throw new Error(r.error.message);
+      if (!fields) fields = Object.keys(r.value).join(',');
+      n++;
+      const v = r.value;
+      const items = (v.items ?? v.equipment ?? v.itemIds ?? []) as unknown[];
+      if (items.length) eq++;
+      for (const s of v.stacks as { key: string; qty: number }[]) { if (s.key === 'page:skill') { pg += s.qty; rp += s.qty; } else cons += s.qty; }
+    }
+    worst = Math.max(worst, rp);
+  }
+  console.log(`PROBE-X-11 fields=${fields} pool=${pool.length} n=${n} đồ ${(eq / n).toFixed(3)} bình ${(cons / n).toFixed(3)} sách ${(pg / n).toFixed(4)} tối đa/màn ${worst}`);
+  expect(worst).toBeLessThanOrEqual(2);
+}, 120000);

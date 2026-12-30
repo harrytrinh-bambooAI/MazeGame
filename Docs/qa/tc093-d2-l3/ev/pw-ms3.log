@@ -1,0 +1,8 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/mobile_shell.spec.ts:179:3 › MOBILE · se 667x375: mọi bảng DOM vừa màn, nút ≥ 44px, không cuộn ngang (22.6s)
+  ✓  2 [chromium] › tests/e2e/mobile_shell.spec.ts:179:3 › MOBILE · se 667x375: mọi bảng DOM vừa màn, nút ≥ 44px, không cuộn ngang (20.1s)
+  ✓  3 [chromium] › tests/e2e/mobile_shell.spec.ts:179:3 › MOBILE · se 667x375: mọi bảng DOM vừa màn, nút ≥ 44px, không cuộn ngang (20.5s)
+
+  3 passed (1.2m)

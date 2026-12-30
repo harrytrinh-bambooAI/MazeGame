@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/coop508.spec.ts:104:3 › T2 3 bé coop khổ B 932x430: thẻ chủ phòng, vai Q6, dấu vai, hoàn thành, thưởng (27.8s)
+
+  1 passed (32.2s)

@@ -1,0 +1,40 @@
+// PROBE tạm Tiara K-251230-483: 7-6 (ván boss không rơi Vô địch / Hồi chiêu; Vô địch nhận 0 sát thương).
+import { getContent } from '@/content';
+import { baseStats } from '@/domain/character/stats';
+import { BUFF_IDS } from './buffs';
+import { parseAsciiLevel } from './level';
+import { NO_INPUT } from './types';
+import { World } from './world';
+const content = getContent();
+const ROWS = ['###########', '#.........#', '#.P.......#', '#.........#', '#.........#', '#.........#', '###########'];
+const BOSS_ROWS = ['###########', '#.........#', '#.P.......#', '#.........#', '#....G....#', '#.........#', '###########'];
+const mk = (rows: string[], seed: string) => new World(parseAsciiLevel('t', 'forest', 1, rows), content, { seed, party: [{ stats: baseStats(content.classes.get('guardian')!, content.progression, 5) }], buffDrops: true });
+const kill = (w: World, i: number) => (w as unknown as { maybeDropBuff(e: unknown): void }).maybeDropBuff({ spawnId: `enemy${i}`, pos: { x: 100, y: 100 } });
+it('7-6', () => {
+  const out: Record<string, unknown> = {};
+  for (const [name, rows] of [['thuong', ROWS], ['boss', BOSS_ROWS]] as const) {
+    const kinds: Record<string, number> = {};
+    for (const seed of ['a', 'b', 'c']) {
+      const w = mk(rows, seed);
+      w.step({ ...NO_INPUT });
+      for (let i = 0; i < 400; i++) kill(w, i);
+      for (const d of w.buffDrops) kinds[d.kind] = (kinds[d.kind] ?? 0) + 1;
+    }
+    out[name] = { isBoss: !!mk(rows, 'a').boss, total: Object.values(kinds).reduce((a, b) => a + b, 0), kinds, missing: BUFF_IDS.filter((k) => !kinds[k]) };
+  }
+  const w = mk(ROWS, 'v');
+  const h = w.hero;
+  w.step({ ...NO_INPUT });
+  h.iframesUntil = 0;
+  const hp0 = h.hp;
+  w.damageHero(120, { x: h.pos.x + 20, y: h.pos.y }, 0);
+  const lose = hp0 - h.hp;
+  h.hp = hp0; h.iframesUntil = 0;
+  w.buffDrops.push({ id: 1, kind: 'invincible', x: h.pos.x, y: h.pos.y });
+  w.step({ ...NO_INPUT });
+  h.iframesUntil = 0;
+  const hp1 = h.hp;
+  w.damageHero(120, { x: h.pos.x + 20, y: h.pos.y }, 0);
+  out['vodich'] = { khongBuff: lose, coBuff: hp1 - h.hp, buffOn: h.buffOn('invincible', w.time) };
+  console.log('P483B', JSON.stringify(out));
+});

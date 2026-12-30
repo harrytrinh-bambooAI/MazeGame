@@ -1,0 +1,85 @@
+// Probe K-495 (Helen): bé kiểu kid/runner, đếm số lần hạ. Tạm, không commit.
+import { test } from '@playwright/test';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { newGameByKeyboard } from './helpers';
+
+const OUT = '/Users/harry/.claude/jobs/51cfd598/tmp/h495out';
+const cases: any[] = JSON.parse(readFileSync(process.env.H495_CASES!, 'utf8'));
+
+for (const c of cases) {
+  test(`k495 ${c.id}`, async ({ page }) => {
+    test.setTimeout(900_000);
+    await newGameByKeyboard(page, 'Bot');
+    await page.evaluate(async (c) => {
+      const w = window as any;
+      const app = w.__mca.app;
+      const ch = await app.createCharacter({ name: 'Be' + c.cls.slice(0, 2), classId: c.cls, gender: 'male' });
+      if (c.setup) await c.setup_fn?.(app, ch);
+      w.__charId = ch.id;
+    }, c);
+    if (c.setupCode) await page.evaluate(`(async()=>{const app=window.__mca.app;const charId=window.__charId;${c.setupCode}})()`);
+    await page.evaluate(async (c) => {
+      const w = window as any;
+      w.__mca.app.nextRunSeed = c.seed;
+      await w.__mca.app.play(w.__charId, c.level);
+    }, c);
+    await page.waitForFunction((lv) => (window as any).__mca?.maze()?.world.level.id === lv, c.level);
+    await page.waitForTimeout(2500);
+    await page.evaluate(async (c) => {
+      const w = window as any;
+      const { Bot } = await import(/* @vite-ignore */ '/src/sim/bot.ts');
+      const m = w.__mca.maze(); const world = m.world; const h = world.hero;
+      const bot = new Bot(world);
+      const T = 64;
+      const R: any = { c, downs: [], potions: 0, kills: 0, done: false, why: '', t0: world.time, lv0: h.level ?? null, hp: h.maxHp, atk: h.atk ?? null, skills: Object.keys(h.skills ?? {}).join(',') };
+      w.__R = R;
+      const alive0 = world.enemies.filter((e: any) => e.alive).length;
+      R.alive0 = alive0;
+      let wasDown = false, retreatUntil = 0, potWait = 0, pot0 = m.potionCount(), killT: number[] = [];
+      let lastAlive = alive0;
+      const handler = () => {
+        if (R.done) return;
+        const t = world.time - R.t0;
+        const alive = world.enemies.filter((e: any) => e.alive);
+        if (alive.length < lastAlive) { for (let i = 0; i < lastAlive - alive.length; i++) killT.push(t); lastAlive = alive.length; }
+        R.kills = alive0 - alive.length; R.killT = killT;
+        const down = h.state === 'down';
+        if (down && !wasDown) {
+          const near = alive.map((e: any) => Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) / T).sort((a: number, b: number) => a - b);
+          R.downs.push({ t: Math.round(t), tx: Math.floor(h.pos.x / T), ty: Math.floor(h.pos.y / T), near: +(near[0] ?? 99).toFixed(1), chasing: alive.filter((e: any) => e.aggro).length });
+        }
+        wasDown = down;
+        let why = '';
+        if (R.downs.length >= (c.maxDowns ?? 8)) why = 'maxDowns';
+        else if (t >= c.limit) why = 'timeout';
+        else if (c.goal && Math.floor(h.pos.x / T) === c.goal[0] && Math.floor(h.pos.y / T) === c.goal[1]) why = 'goal';
+        else if (alive.length === 0) why = 'cleared';
+        else if (document.body.innerText.includes('Hoàn thành')) why = 'complete';
+        if (why) { R.done = true; R.why = why; R.t = Math.round(t); R.potions = pot0 - m.potionCount(); m.input2.override = null; m.timeScale = 0; return; }
+        const inp = bot.input();
+        if (down) { m.input2.override = inp; return; }
+        let near: any = null, nd = 1e9;
+        for (const e of alive) { const d = Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) / T; if (d < nd) { nd = d; near = e; } }
+        const away = () => { if (!near) return; const dx = h.pos.x - near.pos.x, dy = h.pos.y - near.pos.y, l = Math.hypot(dx, dy) || 1; inp.mx = dx / l; inp.my = dy / l; inp.attack = false; inp.skill = null; };
+        const toward = () => { const dx = near.pos.x - h.pos.x, dy = near.pos.y - h.pos.y, l = Math.hypot(dx, dy) || 1; inp.mx = dx / l; inp.my = dy / l; };
+        if (c.mode === 'runner') {
+          if (near && nd <= 7 && near.aggro) away(); else inp.attack = false;
+        } else {
+          const frac = h.hp / h.maxHp;
+          if (frac < 0.4 && t > retreatUntil + 3000) retreatUntil = t + 1500;
+          if (frac < 0.5 && m.potionCount() > 0 && m.potionCdFrac() <= 0 && t > potWait) { potWait = t + 1200; m.input2.onPotion?.(); }
+          if (t < retreatUntil && near && nd < 8) away();
+          else if (near && nd <= 3) { toward(); inp.attack = true; if (h.mana > h.maxMana * 0.3) inp.skill = 'K'; }
+        }
+        m.input2.override = inp;
+      };
+      m.events.on('prestep', handler);
+      m.timeScale = c.speed ?? 3;
+    }, c);
+    await page.waitForFunction(() => (window as any).__R?.done, null, { timeout: 800_000, polling: 1000 });
+    const R = await page.evaluate(() => (window as any).__R);
+    if (c.shot !== false) await page.screenshot({ path: `${OUT}/${c.id}.png` });
+    writeFileSync(`${OUT}/${c.id}.json`, JSON.stringify(R, null, 1));
+    console.log(`RESULT ${c.id}: downs=${R.downs.length} why=${R.why} t=${R.t} kills=${R.kills}/${R.alive0} potions=${R.potions}`);
+  });
+}

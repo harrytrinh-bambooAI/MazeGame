@@ -1,0 +1,13 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/t483
+
+stdout | src/sim/probe483b.test.ts > 7-6
+P483B {"thuong":{"isBoss":false,"total":180,"kinds":{"invincible":24,"atkSpeed":23,"speed":23,"regen":22,"damage":21,"cdReset":22,"shield":22,"lantern":23},"missing":[]},"boss":{"isBoss":true,"total":180,"kinds":{"atkSpeed":30,"speed":30,"regen":30,"damage":30,"shield":30,"lantern":30},"missing":["invincible","cdReset"]},"vodich":{"khongBuff":94,"coBuff":0,"buffOn":true}}
+
+ ✓ src/sim/probe483b.test.ts > 7-6 10ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  11:39:45
+   Duration  586ms (import 58%, transform 38%, tests 3%, worker 1%)
+

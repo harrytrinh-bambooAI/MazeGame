@@ -1,0 +1,195 @@
+
+Running 10 tests using 1 worker
+
+B280 xbox 1920 1080 {"touch-pause":{"btn":[161,161],"icon":[75,75],"kb":{"t":"Menu","w":71,"clipped":false},"badge":null,"kbOverIcon":false},"touch-bag":{"btn":[161,161],"icon":[75,75],"kb":{"t":"View","w":65,"clipped":false},"badge":null,"kbOverIcon":false},"touch-hint":{"btn":[161,161],"icon":[75,75],"kb":null,"badge":null,"kbOverIcon":false},"touch-lantern":{"btn":[146,146],"icon":[87,87],"kb":{"t":"LB","w":40,"clipped":false},"badge":{"t":"14","overKb":false,"br":[1178,1249],"kr":[1115,1155]},"kbOverIcon":false},"touch-potion":{"btn":[146,146],"icon":[87,87],"kb":{"t":"LT","w":40,"clipped":false},"badge":{"t":"60","overKb":false,"br":[1344,1415],"kr":[1281,1321]},"kbOverIcon":true},"touch-e":{"btn":[175,175],"icon":[98,98],"kb":{"t":"RB","w":44,"clipped":false},"badge":null,"kbOverIcon":true}}
+B280 toasts xbox 1920 1080 []
+  ✘   1 [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm xbox 1920×1080 (21.8s)
+B280 ps 1920 1080 {"touch-pause":{"btn":[161,161],"icon":[75,75],"kb":{"t":"Options","w":98,"clipped":false},"badge":null,"kbOverIcon":false},"touch-bag":{"btn":[161,161],"icon":[75,75],"kb":{"t":"Share","w":74,"clipped":false},"badge":null,"kbOverIcon":false},"touch-hint":{"btn":[161,161],"icon":[75,75],"kb":null,"badge":null,"kbOverIcon":false},"touch-lantern":{"btn":[146,146],"icon":[87,87],"kb":{"t":"L1","w":40,"clipped":false},"badge":{"t":"14","overKb":false,"br":[1178,1249],"kr":[1115,1155]},"kbOverIcon":false},"touch-potion":{"btn":[146,146],"icon":[87,87],"kb":{"t":"L2","w":40,"clipped":false},"badge":{"t":"60","overKb":false,"br":[1344,1415],"kr":[1281,1321]},"kbOverIcon":true},"touch-e":{"btn":[175,175],"icon":[98,98],"kb":{"t":"R1","w":44,"clipped":false},"badge":null,"kbOverIcon":true}}
+B280 toasts ps 1920 1080 []
+  ✘   2 [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm ps 1920×1080 (21.5s)
+B280 xbox 1440 900 {"touch-pause":{"btn":[106,106],"icon":[63,63],"kb":{"t":"Menu","w":61,"clipped":false},"badge":null,"kbOverIcon":true},"touch-bag":{"btn":[106,106],"icon":[63,63],"kb":{"t":"View","w":55,"clipped":false},"badge":null,"kbOverIcon":true},"touch-hint":{"btn":[106,106],"icon":[63,63],"kb":null,"badge":null,"kbOverIcon":false},"touch-lantern":{"btn":[122,122],"icon":[72,72],"kb":{"t":"LB","w":34,"clipped":false},"badge":{"t":"14","overKb":false,"br":[821,880],"kr":[768,802]},"kbOverIcon":false},"touch-potion":{"btn":[122,122],"icon":[72,72],"kb":{"t":"LT","w":34,"clipped":false},"badge":{"t":"60","overKb":false,"br":[959,1018],"kr":[906,940]},"kbOverIcon":true},"touch-e":{"btn":[146,146],"icon":[82,82],"kb":{"t":"RB","w":38,"clipped":false},"badge":null,"kbOverIcon":true}}
+B280 toasts xbox 1440 900 []
+  ✘   3 [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm xbox 1440×900 (23.5s)
+B280 ps 1440 900 {"touch-pause":{"btn":[106,106],"icon":[63,63],"kb":{"t":"Options","w":83,"clipped":false},"badge":null,"kbOverIcon":true},"touch-bag":{"btn":[106,106],"icon":[63,63],"kb":{"t":"Share","w":63,"clipped":false},"badge":null,"kbOverIcon":true},"touch-hint":{"btn":[106,106],"icon":[63,63],"kb":null,"badge":null,"kbOverIcon":false},"touch-lantern":{"btn":[122,122],"icon":[72,72],"kb":{"t":"L1","w":34,"clipped":false},"badge":{"t":"14","overKb":false,"br":[821,880],"kr":[768,802]},"kbOverIcon":false},"touch-potion":{"btn":[122,122],"icon":[72,72],"kb":{"t":"L2","w":34,"clipped":false},"badge":{"t":"60","overKb":false,"br":[959,1018],"kr":[906,940]},"kbOverIcon":true},"touch-e":{"btn":[146,146],"icon":[82,82],"kb":{"t":"R1","w":38,"clipped":false},"badge":null,"kbOverIcon":true}}
+B280 toasts ps 1440 900 []
+  ✘   4 [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm ps 1440×900 (17.0s)
+B280 xbox 932 430 {"touch-pause":{"btn":[65,65],"icon":[30,30],"kb":{"t":"Menu","w":35,"clipped":false},"badge":null,"kbOverIcon":true},"touch-bag":{"btn":[65,65],"icon":[30,30],"kb":{"t":"View","w":32,"clipped":false},"badge":null,"kbOverIcon":true},"touch-hint":{"btn":[65,65],"icon":[30,30],"kb":null,"badge":null,"kbOverIcon":false},"touch-lantern":{"btn":[58,58],"icon":[35,35],"kb":{"t":"LB","w":20,"clipped":false},"badge":{"t":"14","overKb":false,"br":[633,662],"kr":[608,628]},"kbOverIcon":false},"touch-potion":{"btn":[58,58],"icon":[35,35],"kb":{"t":"LT","w":20,"clipped":false},"badge":{"t":"60","overKb":false,"br":[698,727],"kr":[673,693]},"kbOverIcon":true},"touch-e":{"btn":[70,70],"icon":[39,39],"kb":{"t":"RB","w":24,"clipped":false},"badge":null,"kbOverIcon":true}}
+B280 toasts xbox 932 430 []
+  ✘   5 [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm xbox 932×430 (24.3s)
+B280 ps 932 430 {"touch-pause":{"btn":[65,65],"icon":[30,30],"kb":{"t":"Options","w":46,"clipped":false},"badge":null,"kbOverIcon":true},"touch-bag":{"btn":[65,65],"icon":[30,30],"kb":{"t":"Share","w":36,"clipped":false},"badge":null,"kbOverIcon":true},"touch-hint":{"btn":[65,65],"icon":[30,30],"kb":null,"badge":null,"kbOverIcon":false},"touch-lantern":{"btn":[58,58],"icon":[35,35],"kb":{"t":"L1","w":20,"clipped":false},"badge":{"t":"14","overKb":false,"br":[633,662],"kr":[608,628]},"kbOverIcon":false},"touch-potion":{"btn":[58,58],"icon":[35,35],"kb":{"t":"L2","w":20,"clipped":false},"badge":{"t":"60","overKb":false,"br":[698,727],"kr":[673,693]},"kbOverIcon":true},"touch-e":{"btn":[70,70],"icon":[39,39],"kb":{"t":"R1","w":24,"clipped":false},"badge":null,"kbOverIcon":true}}
+B280 toasts ps 932 430 []
+  ✘   6 [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm ps 932×430 (24.0s)
+B280 dsnv 1920 1080 {"chip":[17.828125,17.828125,124.859375,124.859375],"text":[174.5625,240.984375,673.46875,337.984375]}
+  ✓   7 [chromium] › tests/e2e/b280_web_pad.spec.ts:85:3 › danh sách nhân vật: ↻ không che tiêu đề 1920×1080 (13.5s)
+B280 dsnv 1440 900 {"chip":[13.359375,13.359375,93.515625,93.515625],"text":[131.8125,226.109375,505.4375,299.109375]}
+  ✓   8 [chromium] › tests/e2e/b280_web_pad.spec.ts:85:3 › danh sách nhân vật: ↻ không che tiêu đề 1440×900 (11.0s)
+B280 dsnv 932 430 {"chip":[8,8,56,56],"text":[114,80.015625,337.734375,123.015625]}
+  ✓   9 [chromium] › tests/e2e/b280_web_pad.spec.ts:85:3 › danh sách nhân vật: ↻ không che tiêu đề 932×430 (14.0s)
+B280 dsnv 667 375 {"chip":[8,8,56,56],"text":[68,25.515625,291.734375,68.515625]}
+  ✓  10 [chromium] › tests/e2e/b280_web_pad.spec.ts:85:3 › danh sách nhân vật: ↻ không che tiêu đề 667×375 (13.3s)
+
+
+  1) [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm xbox 1920×1080 ─────────────────
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      72 |       const toasts = await page.evaluate(() => [...document.querySelectorAll('.toast')].map((t) => { const r = t.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), fs: parseFloat(getComputedStyle(t).fontSize), t: t.textContent }; }));
+      73 |       console.log('B280 toasts', kind, w, h, JSON.stringify(toasts));
+    > 74 |       expect(toasts.length).toBeGreaterThan(0);
+         |                             ^
+      75 |       for (const t of toasts) {
+      76 |         expect(t.w, `toast "${t.t}" quá hẹp`).toBeGreaterThanOrEqual(Math.min(200, t.t!.length * 6));
+      77 |         expect(t.h * 2, `toast "${t.t}" dựng dọc (cao hơn nửa bề rộng)`).toBeLessThanOrEqual(Math.max(t.w, 100));
+        at /Users/harry/.claude/jobs/51cfd598/tmp/je432/tests/e2e/b280_web_pad.spec.ts:74:29
+
+    Error Context: ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-xbox-1920×1080-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-xbox-1920×1080-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-xbox-1920×1080-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm ps 1920×1080 ───────────────────
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      72 |       const toasts = await page.evaluate(() => [...document.querySelectorAll('.toast')].map((t) => { const r = t.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), fs: parseFloat(getComputedStyle(t).fontSize), t: t.textContent }; }));
+      73 |       console.log('B280 toasts', kind, w, h, JSON.stringify(toasts));
+    > 74 |       expect(toasts.length).toBeGreaterThan(0);
+         |                             ^
+      75 |       for (const t of toasts) {
+      76 |         expect(t.w, `toast "${t.t}" quá hẹp`).toBeGreaterThanOrEqual(Math.min(200, t.t!.length * 6));
+      77 |         expect(t.h * 2, `toast "${t.t}" dựng dọc (cao hơn nửa bề rộng)`).toBeLessThanOrEqual(Math.max(t.w, 100));
+        at /Users/harry/.claude/jobs/51cfd598/tmp/je432/tests/e2e/b280_web_pad.spec.ts:74:29
+
+    Error Context: ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-ps-1920×1080-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-ps-1920×1080-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-ps-1920×1080-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm xbox 1440×900 ──────────────────
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      72 |       const toasts = await page.evaluate(() => [...document.querySelectorAll('.toast')].map((t) => { const r = t.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), fs: parseFloat(getComputedStyle(t).fontSize), t: t.textContent }; }));
+      73 |       console.log('B280 toasts', kind, w, h, JSON.stringify(toasts));
+    > 74 |       expect(toasts.length).toBeGreaterThan(0);
+         |                             ^
+      75 |       for (const t of toasts) {
+      76 |         expect(t.w, `toast "${t.t}" quá hẹp`).toBeGreaterThanOrEqual(Math.min(200, t.t!.length * 6));
+      77 |         expect(t.h * 2, `toast "${t.t}" dựng dọc (cao hơn nửa bề rộng)`).toBeLessThanOrEqual(Math.max(t.w, 100));
+        at /Users/harry/.claude/jobs/51cfd598/tmp/je432/tests/e2e/b280_web_pad.spec.ts:74:29
+
+    Error Context: ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-xbox-1440×900-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-xbox-1440×900-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-xbox-1440×900-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm ps 1440×900 ────────────────────
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      72 |       const toasts = await page.evaluate(() => [...document.querySelectorAll('.toast')].map((t) => { const r = t.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), fs: parseFloat(getComputedStyle(t).fontSize), t: t.textContent }; }));
+      73 |       console.log('B280 toasts', kind, w, h, JSON.stringify(toasts));
+    > 74 |       expect(toasts.length).toBeGreaterThan(0);
+         |                             ^
+      75 |       for (const t of toasts) {
+      76 |         expect(t.w, `toast "${t.t}" quá hẹp`).toBeGreaterThanOrEqual(Math.min(200, t.t!.length * 6));
+      77 |         expect(t.h * 2, `toast "${t.t}" dựng dọc (cao hơn nửa bề rộng)`).toBeLessThanOrEqual(Math.max(t.w, 100));
+        at /Users/harry/.claude/jobs/51cfd598/tmp/je432/tests/e2e/b280_web_pad.spec.ts:74:29
+
+    Error Context: ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-ps-1440×900-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-ps-1440×900-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-ps-1440×900-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm xbox 932×430 ───────────────────
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      72 |       const toasts = await page.evaluate(() => [...document.querySelectorAll('.toast')].map((t) => { const r = t.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), fs: parseFloat(getComputedStyle(t).fontSize), t: t.textContent }; }));
+      73 |       console.log('B280 toasts', kind, w, h, JSON.stringify(toasts));
+    > 74 |       expect(toasts.length).toBeGreaterThan(0);
+         |                             ^
+      75 |       for (const t of toasts) {
+      76 |         expect(t.w, `toast "${t.t}" quá hẹp`).toBeGreaterThanOrEqual(Math.min(200, t.t!.length * 6));
+      77 |         expect(t.h * 2, `toast "${t.t}" dựng dọc (cao hơn nửa bề rộng)`).toBeLessThanOrEqual(Math.max(t.w, 100));
+        at /Users/harry/.claude/jobs/51cfd598/tmp/je432/tests/e2e/b280_web_pad.spec.ts:74:29
+
+    Error Context: ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-xbox-932×430-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-xbox-932×430-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-xbox-932×430-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm ps 932×430 ─────────────────────
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      72 |       const toasts = await page.evaluate(() => [...document.querySelectorAll('.toast')].map((t) => { const r = t.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), fs: parseFloat(getComputedStyle(t).fontSize), t: t.textContent }; }));
+      73 |       console.log('B280 toasts', kind, w, h, JSON.stringify(toasts));
+    > 74 |       expect(toasts.length).toBeGreaterThan(0);
+         |                             ^
+      75 |       for (const t of toasts) {
+      76 |         expect(t.w, `toast "${t.t}" quá hẹp`).toBeGreaterThanOrEqual(Math.min(200, t.t!.length * 6));
+      77 |         expect(t.h * 2, `toast "${t.t}" dựng dọc (cao hơn nửa bề rộng)`).toBeLessThanOrEqual(Math.max(t.w, 100));
+        at /Users/harry/.claude/jobs/51cfd598/tmp/je432/tests/e2e/b280_web_pad.spec.ts:74:29
+
+    Error Context: ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-ps-932×430-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-ps-932×430-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../je432out/pw_b280_web_pad/e2e-b280_web_pad-nút-tay-cầm-ps-932×430-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6 failed
+    [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm xbox 1920×1080 ──────────────────
+    [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm ps 1920×1080 ────────────────────
+    [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm xbox 1440×900 ───────────────────
+    [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm ps 1440×900 ─────────────────────
+    [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm xbox 932×430 ────────────────────
+    [chromium] › tests/e2e/b280_web_pad.spec.ts:23:5 › nút tay cầm ps 932×430 ──────────────────────
+  4 passed (3.6m)

@@ -1,0 +1,41 @@
+== grep Date.now src/sim (không test)
+(eval):1: no matches found: --include=*.ts
+(eval):1: no matches found: --include=*.ts
+n=       0
+== grep Math.random src/sim (không test)
+(eval):1: no matches found: --include=*.ts
+(eval):1: no matches found: --include=*.ts
+n=       0
+== grep kể cả test
+(eval):1: no matches found: --include=*.test.ts
+== boundaries
+boundaries: OK
+== diff --stat v0.9.2 src/sim/golden
+(rỗng nếu trống)
+== diff --stat v0.9.2 src/sim/quests*
+ src/sim/quests.ts                 | 86 +++++++++++++++++++++++++++++++++++++-
+ src/sim/quests/coopFlag.test.ts   | 48 +++++++++++++++++++++
+ src/sim/quests/coopForest.test.ts | 88 +++++++++++++++++++++++++++++++++++++++
+ src/sim/quests/coopKit.ts         | 33 +++++++++++++++
+ src/sim/quests/roles.test.ts      | 74 ++++++++++++++++++++++++++++++++
+ src/sim/quests/solo.test.ts       | 81 +++++++++++++++++++++++++++++++++++
+ src/sim/quests/together.test.ts   | 70 +++++++++++++++++++++++++++++++
+ 7 files changed, 479 insertions(+), 1 deletion(-)
+== PROTOCOL_VERSION
+src/net/social.test.ts:12:  it('PROTOCOL_VERSION = 6 và cờ tính năng là "soc"', () => {
+src/net/net.test.ts:417:  it('PROTOCOL_VERSION = 6; tin pick/count/wait hợp lệ, joined có party', () => {
+src/net/protocol.ts:15:export const PROTOCOL_VERSION = 6;
++/** Cờ `hello.f` (0.9.3, E2-9): máy này hiểu nhiệm vụ đội (`together` / `role`). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`: host bật `coopQuests` khi MỌI bé có cờ; một máy thiếu cờ → nhiệm vụ thường.
++export const COOP_FLAG = 'coop';
++  /** 0.9.3 (E2-2a): id nút nhỏ đã mua của Lối (tối đa 1); vắng = không có. Host kiểm lại bằng dữ liệu của MÌNH, không tin `params`. */
++  m: z.string().min(1).max(60).optional(),
+-import { Code, ENG_FLAG, LAN_PATH, P6_FLAG, PROTOCOL_VERSION_P6, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } from './proto
++import { Code, COOP_FLAG, ENG_FLAG, LAN_PATH, P6_FLAG, PROTOCOL_VERSION_P6, ROOM_MAX_P6, SOC_FLAG, parseAppMsg, Seat, type AppMsg, type ClientMsg, type SeatBase, type SeatSummary, type StartInfo } fr
++  /** Cờ `coop` (0.9.3, E2-9, mặc định TẮT): bật thì báo cờ `coop` trong `hello.f`. Tắt = y như 0.9.2 (không có cờ). */
++  coop?: boolean;
++  /** Cờ `coop` của phiên này (cố định lúc tạo). */
++  readonly coop: boolean;
++    this.coop = opts.coop === true;
+-    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid', 'vlg', SOC_FLAG, ...(this.summary?.eng !== undefined ? [ENG_FLAG] : []), ...(this.party6 ? [P6_FLA
++    return { k: 'hello', hero: this.hero, ...(this.summary ? { sum: this.summary } : {}), f: ['mid', 'vlg', SOC_FLAG, ...(this.coop ? [COOP_FLAG] : []), ...(this.summary?.eng !== undefined ? [ENG_FLA
+== relay diff

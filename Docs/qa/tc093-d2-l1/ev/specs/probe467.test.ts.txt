@@ -1,0 +1,65 @@
+// Probe Tiara K-251230-467 (không commit). In kết quả dạng JSON để làm bằng chứng.
+import { getContent } from '@/content';
+import { expToNext } from '@/domain/character/progression';
+import { talentEarned } from '@/domain/character/talents';
+import { rewardRowOf, sideQuests } from '@/domain/story/journeyView';
+import { storyFlag } from '@/domain/story/story';
+import { readFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+
+const content = getContent();
+const CL = ['guardian', 'mage', 'ranger'] as const;
+const MS = [10, 20, 30, 40];
+const out: Record<string, unknown> = {};
+const raw = JSON.parse(readFileSync('src/content/data/talentQuests.json', 'utf8'));
+const list: any[] = Array.isArray(raw) ? raw : raw.quests ?? raw.talentQuests;
+const Q = (c: string, m: number) => list.find((q) => q.id === `TL-${c}-${m}`);
+
+it('E2-5 dữ liệu 5-1..5-3, 5-7', () => {
+  const r: any = { total: list.length };
+  r.p51 = CL.flatMap((c) => MS.map((m) => { const q = Q(c, m); const e = q.stages.filter((s: any) => s.type === 'elite'); return [q.id, e.length, q.stages.at(-1).type]; }));
+  r.p52 = CL.map((c) => { const q = Q(c, 30); const ei = q.stages.findIndex((s: any) => s.type === 'elite'); return [q.id, q.region, q.stages.slice(0, ei).filter((s: any) => s.type === 'defeat').length, JSON.stringify(q).includes('Giữ cổng một mình')]; });
+  r.p53 = CL.flatMap((c) => MS.map((m) => { const q = Q(c, m); const e = q.stages.find((s: any) => s.type === 'elite'); return [q.id, e.bossName, q.region, e.bossName.split(/\s+/).length, q.steps.at(-1)]; }));
+  const med = content.quests.difficulties.find((d) => d.id === 'medium')!;
+  const rw = content.quests.reward; const f10 = (v: number) => Math.floor(v / 10) * 10;
+  r.p57 = CL.flatMap((c) => MS.map((m) => { const q = Q(c, m); const exp = Math.round(rw.expShare * f10(rw.expRate * expToNext(content.progression, q.minLevel) * med.rewardMul)); return [q.id, q.exp, exp, q.gold, +(q.gold / q.exp).toFixed(3)]; }));
+  r.grepHardcode = [] as string[];
+  for (const n of ['Hổ Vuốt Thép', 'Bọ Cạp Pha Lê', 'Rắn Độc Sương', 'Nhện Máy Bánh Răng']) {
+    let g = ''; try { g = execSync(`grep -rln --include=*.ts --include=*.tsx "${n}" src | grep -v test || true`).toString().trim(); } catch { /* */ }
+    r.grepHardcode.push([n, g || '0']);
+  }
+  out.e25 = r; console.log('PROBE_E25 ' + JSON.stringify(r));
+});
+
+it('E2-5 earned 5-5 / 5-6 / X-1', () => {
+  const r: any = {};
+  for (const c of CL) {
+    const fl: Record<string, true> = {};
+    const seq: number[] = [talentEarned(content, c, fl)];
+    for (const m of MS) { fl[storyFlag(`TL-${c}-${m}`)] = true; seq.push(talentEarned(content, c, fl)); }
+    const again = talentEarned(content, c, { ...fl });
+    r[c] = { seq, again };
+  }
+  out.earned = r; console.log('PROBE_EARNED ' + JSON.stringify(r));
+});
+
+it('E2-8 rewardRowOf 8-3 / 8-4 / 8-5 / X-4', () => {
+  const live: any = content.loot.live; const loot: any = content.loot; const r: any = {};
+  const forest = content.regionById.get('forest')!; const lr = forest.levelRange!;
+  const boss = (lv: number, flags: any = {}) => (['medium', 'hard', 'very_hard'] as const).map((d) => rewardRowOf(content, { level: lv, flags }, { kind: 'boss', regionId: 'forest', difficulty: d, level: lv }));
+  const exp = (lv: number, d: string) => { const dd = content.quests.difficulties.find((x) => x.id === d)!; const l = Math.max(lr[0], Math.min(lr[1], lv)); return Math.round(Math.round((loot.boss.exp.base + loot.boss.exp.perLevel * (l - 1)) * dd.rewardMul) * live.bossExpMultiplier); };
+  r.bossHigh = boss(lr[1]).map((ch, i) => ({ d: ['medium', 'hard', 'very_hard'][i], chips: ch.map((c) => `${c.kind}:${c.sure ? 1 : 0}:${c.n}`), expWant: exp(lr[1], ['medium', 'hard', 'very_hard'][i]), itemWant: live.bossFirst[['medium', 'hard', 'very_hard'][i]!].min }));
+  r.bossLow = boss(lr[0]).map((ch) => ch.find((c) => c.kind === 'exp')!.n);
+  r.bossHighExp = boss(lr[1]).map((ch) => ch.find((c) => c.kind === 'exp')!.n);
+  const side = sideQuests(content, 'forest').filter((q) => q.stages.some((s) => s.type === 'elite'));
+  r.sideElite = side.map((q) => ({ id: q.id, chips: rewardRowOf(content, { level: 20, flags: {} }, { kind: 'side', quest: q }).map((c) => `${c.kind}:${c.sure ? 1 : 0}:${c.n}`), eliteMin: live.elite.medium.min, bonus: live.elite.medium.bonusChance }));
+  r.sideAll = sideQuests(content, 'forest').map((q) => ({ id: q.id, gold: q.gold, exp: q.exp, chips: rewardRowOf(content, { level: 20, flags: {} }, { kind: 'side', quest: q }).map((c) => `${c.kind}:${c.sure ? 1 : 0}:${c.n}`) }));
+  loot.lootLive = false;
+  r.offBoss = boss(lr[1]).map((ch) => ch.map((c) => `${c.kind}:${c.sure ? 1 : 0}:${c.n}`));
+  r.offSide = side.map((q) => rewardRowOf(content, { level: 20, flags: {} }, { kind: 'side', quest: q }).map((c) => `${c.kind}:${c.sure ? 1 : 0}:${c.n}`));
+  r.offExpMatchesOld = boss(lr[1]).map((ch, i) => ch.find((c) => c.kind === 'exp')!.n === Math.round((loot.boss.exp.base + loot.boss.exp.perLevel * (lr[1] - 1)) * content.quests.difficulties.find((x) => x.id === ['medium', 'hard', 'very_hard'][i])!.rewardMul));
+  loot.lootLive = true;
+  r.hardcode = [] as string[];
+  for (const pat of ['1\\.2', '1,2', '1\\.5', '[^0-9]250[^0-9]']) { let g = ''; try { g = execSync(`grep -nE "${pat}" src/ui/journeys.tsx | head -3 || true`).toString().trim(); } catch { /* */ } r.hardcode.push([pat, g || '0']); }
+  out.rr = r; console.log('PROBE_RR ' + JSON.stringify(r));
+});

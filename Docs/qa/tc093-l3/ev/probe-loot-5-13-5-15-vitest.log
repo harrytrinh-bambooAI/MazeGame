@@ -1,0 +1,43 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/je432
+
+stdout | src/services/local/probe_je432.test.ts > PROBE 5-13/5-15 > 5-13 EXP boss: cờ tắt = công thức 0.9.2 cứng; hệ số trong loot.json; bốn độ khó × vài cấp
+5-13: 60 ca boss (vùng×4 độ khó×3 cấp): lệch 0; hệ số loot.json=1.5
+
+ ✓ src/services/local/probe_je432.test.ts > PROBE 5-13/5-15 > 5-13 EXP boss: cờ tắt = công thức 0.9.2 cứng; hệ số trong loot.json; bốn độ khó × vài cấp 161ms
+stdout | src/services/local/probe_je432.test.ts > PROBE 5-13/5-15 > 5-13 nguồn khác không đổi EXP (quái, tinh anh, rương, kho báu)
+5-13: 62 nguồn quái/tinh anh/rương/kho báu, EXP cờ tắt ≠ bật: 0
+
+ ✓ src/services/local/probe_je432.test.ts > PROBE 5-13/5-15 > 5-13 nguồn khác không đổi EXP (quái, tinh anh, rương, kho báu) 104ms
+stdout | src/services/local/probe_je432.test.ts > PROBE 5-13/5-15 > 5-13/5-15 zod: thiếu khoá / hệ số ≤ 0 → tải loot.json thất bại
+loot.json hợp lệ: true
+zod thiếu bossExpMultiplier: từ chối (đúng)
+zod bossExpMultiplier = 0: từ chối (đúng)
+zod bossExpMultiplier = -1: từ chối (đúng)
+zod thiếu bossShardBonus: từ chối (đúng)
+zod bossShardBonus = -1: từ chối (đúng)
+zod bossShardBonus = 1.5: từ chối (đúng)
+
+stdout | src/services/local/probe_je432.test.ts > PROBE 5-13/5-15 > 5-15 mảnh +1 mọi vùng; huy hiệu + lõi không đổi; cờ tắt = 0.9.2
+5-15 forest (index 1): tắt trong dải 0.9.2 300/300 · bật trong dải+1 300/300 · huy hiệu = 1: 300/300 · lõi tắt 85 bật 73 (cùng lượt 184/300)
+
+stdout | src/services/local/probe_je432.test.ts > PROBE 5-13/5-15 > 5-15 mảnh +1 mọi vùng; huy hiệu + lõi không đổi; cờ tắt = 0.9.2
+5-15 crystal_mine (index 2): tắt trong dải 0.9.2 300/300 · bật trong dải+1 300/300 · huy hiệu = 1: 300/300 · lõi tắt 70 bật 68 (cùng lượt 188/300)
+
+stdout | src/services/local/probe_je432.test.ts > PROBE 5-13/5-15 > 5-15 mảnh +1 mọi vùng; huy hiệu + lõi không đổi; cờ tắt = 0.9.2
+5-15 mist_swamp (index 3): tắt trong dải 0.9.2 300/300 · bật trong dải+1 300/300 · huy hiệu = 1: 300/300 · lõi tắt 68 bật 77 (cùng lượt 191/300)
+
+stdout | src/services/local/probe_je432.test.ts > PROBE 5-13/5-15 > 5-15 mảnh +1 mọi vùng; huy hiệu + lõi không đổi; cờ tắt = 0.9.2
+5-15 gear_citadel (index 4): tắt trong dải 0.9.2 300/300 · bật trong dải+1 300/300 · huy hiệu = 1: 300/300 · lõi tắt 76 bật 70 (cùng lượt 188/300)
+
+stdout | src/services/local/probe_je432.test.ts > PROBE 5-13/5-15 > 5-15 mảnh +1 mọi vùng; huy hiệu + lõi không đổi; cờ tắt = 0.9.2
+5-15 sun_moon_castle (index 5): tắt trong dải 0.9.2 300/300 · bật trong dải+1 300/300 · huy hiệu = 1: 300/300 · lõi tắt 70 bật 87 (cùng lượt 173/300)
+
+ ✓ src/services/local/probe_je432.test.ts > PROBE 5-13/5-15 > 5-13/5-15 zod: thiếu khoá / hệ số ≤ 0 → tải loot.json thất bại 5ms
+ ✓ src/services/local/probe_je432.test.ts > PROBE 5-13/5-15 > 5-15 mảnh +1 mọi vùng; huy hiệu + lõi không đổi; cờ tắt = 0.9.2 3695ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  06:25:14
+   Duration  5.58s (tests 76%, import 16%, transform 8%)
+

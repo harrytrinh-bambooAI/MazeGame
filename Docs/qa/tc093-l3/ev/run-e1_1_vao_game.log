@@ -1,0 +1,18 @@
+
+Running 13 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:52:5 › 667x375 › AC-1/2/3/4 · chọn người: thẻ nổi bật có ▶ Chơi lớn, Người chơi mới là nút phụ (9.4s)
+  ✓   2 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:79:5 › 667x375 › AC-3 · nhiều hồ sơ: đúng 1 thẻ nổi bật = lastPlayedAt lớn nhất; thẻ khác continue ≥ 44 (9.8s)
+  ✓   3 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:107:5 › 667x375 › AC-5/6/7/8/10/12 · đăng ký: tên điền sẵn, đổi nghề, 🎲, Bắt đầu 0 phím (14.7s)
+  ✓   4 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:170:5 › 667x375 › AC-9 · tên điền sẵn trùng hồ sơ có sẵn: lấy tên trống kế (DQ-6); gõ trùng thì xám + báo như cũ (7.4s)
+  ✓   5 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:52:5 › 932x430 › AC-1/2/3/4 · chọn người: thẻ nổi bật có ▶ Chơi lớn, Người chơi mới là nút phụ (8.4s)
+  ✓   6 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:79:5 › 932x430 › AC-3 · nhiều hồ sơ: đúng 1 thẻ nổi bật = lastPlayedAt lớn nhất; thẻ khác continue ≥ 44 (9.2s)
+  ✓   7 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:107:5 › 932x430 › AC-5/6/7/8/10/12 · đăng ký: tên điền sẵn, đổi nghề, 🎲, Bắt đầu 0 phím (19.4s)
+  ✓   8 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:170:5 › 932x430 › AC-9 · tên điền sẵn trùng hồ sơ có sẵn: lấy tên trống kế (DQ-6); gõ trùng thì xám + báo như cũ (8.8s)
+  ✓   9 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:52:5 › 812x375-sa21 › AC-1/2/3/4 · chọn người: thẻ nổi bật có ▶ Chơi lớn, Người chơi mới là nút phụ (9.2s)
+  ✓  10 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:79:5 › 812x375-sa21 › AC-3 · nhiều hồ sơ: đúng 1 thẻ nổi bật = lastPlayedAt lớn nhất; thẻ khác continue ≥ 44 (9.0s)
+  ✓  11 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:107:5 › 812x375-sa21 › AC-5/6/7/8/10/12 · đăng ký: tên điền sẵn, đổi nghề, 🎲, Bắt đầu 0 phím (17.6s)
+  ✓  12 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:170:5 › 812x375-sa21 › AC-9 · tên điền sẵn trùng hồ sơ có sẵn: lấy tên trống kế (DQ-6); gõ trùng thì xám + báo như cũ (7.5s)
+  ✓  13 [chromium] › tests/e2e/e1_1_vao_game.spec.ts:186:1 › AC-13 · tab Căn cứ: tab đang chọn khác tab đang có focus bàn phím (10.7s)
+
+  13 passed (2.4m)

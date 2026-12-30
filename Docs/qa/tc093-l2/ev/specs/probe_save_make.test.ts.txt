@@ -1,0 +1,27 @@
+// PROBE TẠM Tiara K-251230-431: tạo save bằng mã v0.9.2 rồi xuất JSON.
+import { writeFileSync } from 'node:fs';
+import { getContent } from '@/content';
+import { newRequestId } from '@/core/ids';
+import { LocalGameService } from '@/services/local/LocalGameService';
+import { MemoryStorage } from '@/storage/memoryStorage';
+it('tạo save 0.9.2', async () => {
+  const st = new MemoryStorage();
+  const content = getContent();
+  const svc = new LocalGameService(st, content, { allowDev: true });
+  await svc.init();
+  const out: Record<string, unknown> = {};
+  for (const [name, cls] of [['Bơ', 'ranger'], ['Sữa', 'mage'], ['Kem', 'guardian']] as const) {
+    const c = await svc.createCharacter({ name, classId: cls, gender: 'female' });
+    await svc.openCharacter(c.id);
+    const r0 = await svc.dispatch<unknown>({ type: 'cheat.apply', charId: c.id, requestId: newRequestId(), ops: [{ op: 'level', value: 32 }, { op: 'gold', value: 5000 }, { op: 'story', storyId: `TL-${cls}-10` }, { op: 'story', storyId: `TL-${cls}-20` }, { op: 'story', storyId: `TL-${cls}-30` }] as never });
+    const enemies = [...content.enemies.values()].filter((e) => e.role !== 'elite');
+    let n = 0;
+    for (let i = 0; i < 60; i++) { const e = enemies[i % enemies.length]!; const r = await svc.dispatch<unknown>({ type: 'reward.claim', charId: c.id, requestId: newRequestId(), source: { kind: 'enemy', key: `run:s:${name}:${i}`, enemyId: e.id, level: 5 } }); if (r.ok) n++; }
+    const t: string[] = [];
+    for (const nid of content.talents.trees.find((x) => x.classId === cls)!.branches[0]!.nodes.slice(0, 4).map((x) => x.id)) { const r = await svc.dispatch<unknown>({ type: 'talent.buy', charId: c.id, requestId: newRequestId(), nodeId: nid } as never); t.push(`${nid}:${r.ok ? 'ok' : r.error.code}`); }
+    out[name] = { cheat: (r0 as { ok: boolean }).ok, claims: n, talent: t };
+  }
+  const data = await st.exportData();
+  writeFileSync('/Users/harry/.claude/jobs/51cfd598/tmp/t431data/save092.json', JSON.stringify(data));
+  console.log('PROBE-SAVE092', JSON.stringify(out), Object.keys(data).map((k) => `${k}:${(data as any)[k]?.length ?? '-'}`).join(' '));
+}, 120000);

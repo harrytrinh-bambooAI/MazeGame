@@ -1,0 +1,77 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/t483
+
+ ✓ src/content/coopQuests.test.ts > E2-10 dữ liệu coop_forest (AC-E2-10-1) > đúng 1 nhiệm vụ đội, id coop_forest «Hai Đèn», side, Rừng, cờ coopQuests, qua zod 2ms
+ ✓ src/content/coopQuests.test.ts > E2-10 dữ liệu coop_forest (AC-E2-10-1) > 2 bước role song song: hold_door ×1, light ×3; không together; không windowMs 0ms
+ ✓ src/content/coopQuests.test.ts > E2-10 dữ liệu coop_forest (AC-E2-10-1) > thưởng (AC-E2-10-4): EXP/vàng = hợp đồng Trung bình ×1,0; cosmetic title:giu_den, không phạt 0ms
+ ✓ src/content/coopQuests.test.ts > E2-10 dữ liệu coop_forest (AC-E2-10-1) > thoại rỗng, không đếm ngược/xếp hạng (AC-E2-10-7/8) 0ms
+ ✓ src/content/coopQuests.test.ts > E2-10 dữ liệu coop_forest (AC-E2-10-1) > cosmetic không vào KEEPSAKES / bộ sưu tập kỷ vật 1ms
+ ✓ src/content/coopQuests.test.ts > R2: kiểm lúc nạp (StoryStageSchema) > role: mark phải thuộc COOP_ROLES 0ms
+ ✓ src/content/coopQuests.test.ts > R2: kiểm lúc nạp (StoryStageSchema) > windowMs chỉ cho together 0ms
+ ✓ src/content/coopQuests.test.ts > R2: kiểm lúc nạp (StoryStageSchema) > nạp dữ liệu có vai sai → lỗi rõ lúc nạp 200ms
+ ✓ src/sim/quests/together.test.ts > E2-9 together > hai bé khác nhau cùng gạt trong cửa sổ → bước hoàn thành 12ms
+ ✓ src/sim/quests/together.test.ts > E2-9 together > quá cửa sổ 1,5 s: bé kia gạt muộn → KHÔNG hoàn thành 35ms
+ ✓ src/sim/quests/together.test.ts > E2-9 together > một bé gạt hai lần không tính là hai bé 8ms
+ ✓ src/sim/quests/together.test.ts > E2-9 together > cửa sổ dữ liệu < 1500 ms bị nâng lên 1500 (AC-E2-9-4) 47ms
+ ✓ src/sim/quests/together.test.ts > E2-9 together > bước chờ theo world.time, không dùng đồng hồ thật (AC-E2-9-4) 8ms
+ ✓ src/sim/quests/together.test.ts > E2-9 together > bé ngã giữa bước: bước không thất bại, bé dậy làm tiếp (AC-E2-9-10) 23ms
+ ✓ src/sim/quests/solo.test.ts > E2-9 dạng một người > n = 1: together tự đổi sang gạt lần lượt, hoàn thành, không kẹt (AC-E2-9-6) 7ms
+ ✓ src/sim/quests/solo.test.ts > E2-9 dạng một người > role: vai lạ → ném lỗi lúc đặt vật (fail-loud) 1ms
+ ✓ src/sim/quests/solo.test.ts > E2-9 dạng một người > role + n = 1: vai gộp lại, bé duy nhất làm được 1ms
+ ✓ src/sim/quests/solo.test.ts > E2-9 dạng một người > bạn rớt mạng 5 s ở đầu bước together → hạ dạng một người, bé còn lại làm tiếp, 0 kẹt (AC-E2-9-7) 5ms
+ ✓ src/sim/quests/solo.test.ts > E2-9 dạng một người > bạn rớt mạng 5 s ở giữa bước together → hạ dạng một người, bé còn lại làm tiếp, 0 kẹt (AC-E2-9-7) 47ms
+ ✓ src/sim/quests/solo.test.ts > E2-9 dạng một người > bạn rớt mạng 5 s ở cuối bước together → hạ dạng một người, bé còn lại làm tiếp, 0 kẹt (AC-E2-9-7) 3ms
+ ✓ src/sim/quests/solo.test.ts > E2-9 dạng một người > bạn về trong 150 s: bước đang chạy KHÔNG quay lại dạng đôi; không phạt 5ms
+ ✓ src/sim/quests/solo.test.ts > E2-9 dạng một người > bạn rớt dưới 5 s rồi về: vẫn dạng đôi (AC-E2-9-3 biên) 7ms
+ ✓ src/sim/quests/coopFlag.test.ts > E2-9 cờ coopQuests > cờ tắt: bước together KHÔNG tiến dù hai bé cùng gạt (AC-E2-9-1) 14ms
+ ✓ src/sim/quests/coopFlag.test.ts > E2-9 cờ coopQuests > cờ tắt: ctx của QuestLogic.on không có `coop`; cờ bật: có `coop.seat` (AC-E2-9-1) 19ms
+ ✓ src/sim/quests/coopFlag.test.ts > E2-9 cờ coopQuests > cùng seed: cờ tắt và cờ bật (nhiệm vụ không có bước co-op) → ảnh mạng giống từng bit (AC-E2-9-2) 60ms
+ ✓ src/sim/buffsParty.test.ts > E2-7 buff trong tổ đội (AC-E2-7-7, X-3) > tổ 2 bé: một bé nhặt → chỉ bé đó có buff, vật mất cho cả nhóm, đúng 1 sự kiện buffTaken 8ms
+ ✓ src/sim/buffsParty.test.ts > E2-7 buff trong tổ đội (AC-E2-7-7, X-3) > tổ 3 bé: một bé nhặt → chỉ bé đó có buff, vật mất cho cả nhóm, đúng 1 sự kiện buffTaken 1ms
+ ✓ src/sim/buffsParty.test.ts > E2-7 buff trong tổ đội (AC-E2-7-7, X-3) > hai bé cùng đứng trong tầm nhặt: vẫn chỉ một bé được, một sự kiện 14ms
+ ✓ src/sim/buffsParty.test.ts > E2-7 buff trong tổ đội (AC-E2-7-7, X-3) > ảnh mạng: bản ghi từng bé chỉ chứa hạn buff của bé đó (host quyết, khách chỉ nhận) 42ms
+ ✓ src/sim/buffsParty.test.ts > E2-7 buff trong tổ đội (AC-E2-7-7, X-3) > zero-trust: input của bé không mang được buff (trường lạ bị bỏ qua) 1ms
+ ✓ src/sim/buffsParty.test.ts > E2-7 buff trong tổ đội (AC-E2-7-7, X-3) > X-3 ván boss tổ 3 bé: ≥ 4 buff chia cho 3 bé, mỗi bé giữ buff của mình, không rơi Vô địch / Hồi chiêu ngay 31ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > mã hóa id màn ↔ danh sách nhiệm vụ 70ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > không lặp loại vừa hoàn thành 50ms
+ ✓ src/sim/quests/coopForest.test.ts > R1: ván một mình (đường MazeScene) hoàn thành coop_forest > MazeScene ván một mình bật coopQuests (cùng nhánh với World dưới) 3ms
+ ✓ src/sim/quests/coopForest.test.ts > R1: ván một mình (đường MazeScene) hoàn thành coop_forest > 1 bé, cờ bật: gạt công tắc rồi 3 đèn lần lượt → xong, không kẹt 164ms
+ ✓ src/sim/quests/roles.test.ts > E2-10 Q6 giao vai theo danh sách vai của quest > 3 bé / 2 vai: ghế 0 và 2 Giữ Cửa, ghế 1 Thắp Đèn 26ms
+ ✓ src/sim/quests/roles.test.ts > E2-10 Q6 giao vai theo danh sách vai của quest > 2 bé / 4 vai: ghế 0 vai 0 + 2, ghế 1 vai 1 + 3 (giữ như cũ) 4ms
+ ✓ src/sim/quests/roles.test.ts > E2-10 Q6 giao vai theo danh sách vai của quest > 3 bé / 4 vai: ghế 0 vai 0 + 3, ghế 1 vai 1, ghế 2 vai 2 6ms
+ ✓ src/sim/quests/roles.test.ts > E2-10 Q6 giao vai theo danh sách vai của quest > 3 bé / 2 vai: ghế 0 rớt 5 s → ghế 2 vẫn giữ vai Giữ Cửa, KHÔNG hạ dạng một người nhầm 32ms
+ ✓ src/sim/quests/roles.test.ts > E2-10 Q6 giao vai theo danh sách vai của quest > 2 bé / 2 vai: ghế 1 rớt 5 s → vai Thắp Đèn hạ dạng một người (không còn ghế làm được) 61ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > MAZE-01 với nhiệm vụ: 300 mê cung (mọi mẫu × độ khó) đều giải được, đủ vật thể 789ms
+ ✓ src/sim/quests/coopForest.test.ts > E2-10 2 bé: mỗi bé một việc (AC-E2-10-2) > ghế 0 giữ công tắc, ghế 1 thắp đủ 3 đèn → hoàn thành; ghế sai không gạt được 6ms
+ ✓ src/sim/quests/coopForest.test.ts > PD-613: bạn rớt rồi về > rớt 6 s → dạng một người; về ≤ 150 s KHÔNG quay lại dạng đôi, bé còn lại làm tiếp 491ms
+ ✓ src/sim/quests/coopForest.test.ts > PD-613: bạn rớt rồi về > về sau > 150 s: vẫn dạng một người (không khôi phục vai cũ), không kẹt 473ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > bot hoàn thành light_maze (medium) rồi thoát 4801ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > bot hoàn thành light_maze (hard) rồi thoát 6272ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > bot hoàn thành light_maze (very_hard) rồi thoát 4707ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > bot hoàn thành rescue (medium) rồi thoát 3769ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > bot hoàn thành rescue (hard) rồi thoát 4828ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > bot hoàn thành rescue (very_hard) rồi thoát 7732ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > bot hoàn thành treasure (medium) rồi thoát 5561ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > bot hoàn thành treasure (hard) rồi thoát 4818ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > bot hoàn thành treasure (very_hard) rồi thoát 7361ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > bot hoàn thành supplies (medium) rồi thoát 5088ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > bot hoàn thành supplies (hard) rồi thoát 5232ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > bot hoàn thành supplies (very_hard) rồi thoát 4121ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > bot hoàn thành hunt_elite (medium) rồi thoát 3151ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > bot hoàn thành hunt_elite (hard) rồi thoát 3253ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > bot hoàn thành hunt_elite (very_hard) rồi thoát 1882ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > TC-M4X-13-1: quest vùng 2–5 sinh được đủ 5 loại (kho báu, giải cứu, săn thủ lĩnh, thu hồi vật tư, thắp sáng) ở cả 3 độ khó 772ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > TC-M4X-14-1: mỗi mê cung có nhiệm vụ: đúng 1 mục tiêu chính (lối thoát) + 1–3 nhiệm vụ phụ khác loại 221ms
+ ✓ src/sim/quests.test.ts > nhiệm vụ phụ > TC-M4X-15-1: vật phẩm nhiệm vụ (thùng tiếp tế) chỉ tăng tiến độ nhiệm vụ, không vào balo/chìa → không bán, vứt hay tiêu nhầm được 18ms
+ ✓ src/sim/quests.test.ts > pickQuests · US-090-9 > AC-090-9-1 / TC-090-9-1 · không chain: 200 seed × 6 vùng × 3 độ khó × 1/2/3 nhiệm vụ giống bản 0.8.4 (danh sách + RNG sau gọi), cờ bật và tắt 1766ms
+ ✓ src/sim/quests.test.ts > pickQuests · US-090-9 > FC-090-9-4 / TC-090-9-4 · chain không hợp lệ rơi về đường cũ, không ném lỗi 1ms
+ ✓ src/sim/quests.test.ts > pickQuests · US-090-9 > cờ tắt: chain hợp lệ cũng bị bỏ qua (giống 0.8.3) 0ms
+ ✓ src/sim/quests.test.ts > pickQuests · US-090-9 > AC-090-9-2 / TC-090-9-2 · chain hợp lệ: đúng 1 QuestSpec của bước kế, tổng số không đổi, không trùng mẫu 187ms
+ ✓ src/sim/quests.test.ts > pickQuests · US-090-9 > chain nhưng vùng chơi khác vùng của bước: đường cũ 2ms
+
+ Test Files  8 passed (8)
+      Tests  67 passed (67)
+   Start at  11:14:19
+   Duration  81.51s (tests 70%, transform 24%, import 6%)
+
+EXIT 0

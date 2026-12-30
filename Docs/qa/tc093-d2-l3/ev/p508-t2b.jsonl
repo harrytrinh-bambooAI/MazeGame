@@ -1,0 +1,11 @@
+{"k":"T2.B.lobbyBtn","v":{"w":48,"h":48,"text":"🔦","aria":"Hai Đèn"}}
+{"k":"T2.B.info","v":{"coop":true,"story":"coop_forest","n":2,"beacons":[{"id":"beacon1","role":"hold_door"},{"id":"beacon2","role":"light"},{"id":"beacon3","role":"light"},{"id":"beacon4","role":"light"}]}}
+{"k":"T2.B.diag.seat0","v":{"mySeat":0,"coop":true,"heroes":3,"quests":[{"id":"s1","t":"st_role","mark":"hold_door","prog":0},{"id":"s2","t":"st_role","mark":"light","prog":0}],"role":"host"}}
+{"k":"T2.B.diag.seat1","v":{"mySeat":1,"coop":true,"heroes":3,"quests":[{"id":"s1","t":"st_role","mark":"hold_door","prog":0},{"id":"s2","t":"st_role","mark":"light","prog":0}],"role":"client"}}
+{"k":"T2.B.diag.seat2","v":{"mySeat":2,"coop":true,"heroes":3,"quests":[{"id":"s1","t":"st_role","mark":"hold_door","prog":0},{"id":"s2","t":"st_role","mark":"light","prog":0}],"role":"client"}}
+{"k":"T2.B.marks","v":[{"seat":0,"n":1,"roles":["hold_door"],"text":["✋"],"aria":["Việc của bạn: Giữ Cửa"],"box":[[46,46,439,79]],"scroll":0},{"seat":1,"n":1,"roles":["light"],"text":["💡"],"aria":["Việc của bạn: Thắp Đèn"],"box":[[46,46,439,79]],"scroll":0},{"seat":2,"n":1,"roles":["hold_door"],"text":["✋"],"aria":["Việc của bạn: Giữ Cửa"],"box":[[46,46,439,79]],"scroll":0}]}
+{"k":"T2.B.forced.seat1","v":[{"role":"light","t":"💡"}]}
+{"k":"T2.B.forced.seat2","v":[{"role":"hold_door","t":"✋"}]}
+{"k":"T2.B.roles","v":{"seat1DoorProgress":0,"seat2DoorOk":true}}
+{"k":"T2.B.lamps","v":{"seat0LampProgress":0}}
+{"k":"T2.B.reward","v":{"before":[{"exp":0,"gold":0,"level":1,"title":false,"done":false},{"exp":0,"gold":0,"level":1,"title":false,"done":false},{"exp":0,"gold":0,"level":1,"title":false,"done":false}],"after":[{"exp":10,"gold":11,"level":1,"title":true,"done":true},{"exp":10,"gold":11,"level":1,"title":true,"done":true},{"exp":10,"gold":11,"level":1,"title":true,"done":true}]}}

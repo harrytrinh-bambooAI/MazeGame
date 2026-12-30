@@ -1,0 +1,26 @@
+// PROBE tạm Tiara K-251230-483 X-10: tạo save bằng mã đợt 1 (6e87d865) rồi xuất JSON + số liệu.
+import { writeFileSync } from 'node:fs';
+import { getContent } from '@/content';
+import { newRequestId } from '@/core/ids';
+import { talentEarned } from '@/domain/character/talents';
+import { LocalGameService } from '@/services/local/LocalGameService';
+import { MemoryStorage } from '@/storage/memoryStorage';
+it('tạo save đợt 1', async () => {
+  const st = new MemoryStorage();
+  const content = getContent();
+  const svc = new LocalGameService(st, content, { allowDev: true });
+  await svc.init();
+  const out: Record<string, unknown> = {};
+  for (const [name, cls] of [['Bơ', 'ranger'], ['Sữa', 'mage'], ['Kem', 'guardian']] as const) {
+    const c = await svc.createCharacter({ name, classId: cls, gender: 'female' });
+    await svc.openCharacter(c.id);
+    await svc.dispatch<unknown>({ type: 'cheat.apply', charId: c.id, requestId: newRequestId(), ops: [{ op: 'level', value: 20 }, { op: 'gold', value: 500 }, { op: 'story', storyId: `TL-${cls}-10` }] as never });
+    const t: string[] = [];
+    for (const nid of content.talents.trees.find((x) => x.classId === cls)!.branches[0]!.nodes.slice(0, 3).map((x) => x.id)) { const r = await svc.dispatch<unknown>({ type: 'talent.buy', charId: c.id, requestId: newRequestId(), nodeId: nid } as never); t.push(`${nid}:${r.ok ? 'ok' : r.error.code}`); }
+    const ch = svc.view(c.id)!.character;
+    out[name] = { cls, id: c.id, level: ch.level, flags: Object.keys(ch.flags).sort(), talents: t, earned: talentEarned(content, cls, ch.flags), earnLive: content.talents.earnLive, spent: (ch as any).talents ?? null };
+  }
+  const data = await st.exportData();
+  writeFileSync('/Users/harry/.claude/jobs/51cfd598/tmp/t483data/save093d1.json', JSON.stringify(data));
+  console.log('PROBE-X10-MAKE', JSON.stringify(out));
+}, 120000);

@@ -1,0 +1,30 @@
+{"k":"T4.A.row1","v":{"text":"◆ Hai Đèn▶","h":56}}
+{"k":"T4.A.r1.info","v":{"coop":true,"story":"coop_forest","n":2,"beacons":[{"id":"beacon1","role":"hold_door"},{"id":"beacon2","role":"light"},{"id":"beacon3","role":"light"},{"id":"beacon4","role":"light"}]}}
+{"k":"T4.A.board.r1","v":{"found":true,"reward":"🎁","gift":1,"star":0,"coin":0,"nums":[],"imgs":0,"html":"<span aria-hidden=\"true\">🎁</span>","title":"★ Hai Đèn0/2🌲 Rừng Đom Đóm🧑 Bác Lâm🎁◇ Giữ công tắc cổng◇ Thắp 3 đèn trụ · 0/3"}}
+{"k":"T4.A.boardDump.r1","v":{"text":"✖\n🗺️ Hai Đèn\nMàn 1 · Cấp 1–10\n📜\n★ Hai Đèn\n0/2\n🌲 Rừng Đom Đóm\n🧑 Bác Lâm\n🎁\n◇ Giữ công tắc cổng\n◇ Thắp 3 đèn trụ · 0/3","stories":[{"t":"★ Hai Đèn0/2🌲 Rừng Đom Đóm🧑 Bác Lâm🎁◇ Giữ công tắc cổng◇ Thắp 3 đèn trụ · 0/3","reward":"<span aria-hidden=\"true\">🎁</span>"}]}}
+{"k":"T4.A.r1.done","v":{"c0":{"exp":0,"gold":0,"level":1,"done":false,"title":false},"c1":{"exp":10,"gold":11,"level":1,"done":true,"title":true},"dExp":10,"dGold":11,"toasts":[{"cls":"toasts","t":"Hai Đèn: 2/3✓ Thắp 3 đèn trụHoàn thành \"Hai Đèn\"! +10 EXP · +11 vàng"},{"cls":"toast info","t":"Hai Đèn: 2/3"},{"cls":"toast info","t":"✓ Thắp 3 đèn trụ"},{"cls":"toast reward","t":"Hoàn thành \"Hai Đèn\"! +10 EXP · +11 vàng"}]}}
+{"k":"T4.A.row.after1","v":{"text":"◆ Hai Đèn✓","disabled":false}}
+{"k":"T4.A.r2.info","v":{"coop":true,"story":"coop_forest","n":2,"beacons":[{"id":"beacon1","role":"hold_door"},{"id":"beacon2","role":"light"},{"id":"beacon3","role":"light"},{"id":"beacon4","role":"light"}]}}
+{"k":"T4.A.r2.done","v":{"c0":{"exp":10,"gold":11,"level":1,"done":true,"title":true},"c1":{"exp":10,"gold":11,"level":1,"done":true,"title":true},"dExp":0,"dGold":0,"toasts":[{"cls":"toasts","t":"Hai Đèn: 2/3✓ Thắp 3 đèn trụ"},{"cls":"toast info","t":"Hai Đèn: 2/3"},{"cls":"toast info","t":"✓ Thắp 3 đèn trụ"}]}}
+{"k":"T4.A.row.after2","v":{"text":"◆ Hai Đèn✓","disabled":false}}
+{"k":"T5.A","v":{"rowCount":0,"bodyHasName":false}}
+{"k":"T4.B.row1","v":{"text":"◆ Hai Đèn▶","h":56}}
+{"k":"T4.B.r1.info","v":{"coop":true,"story":"coop_forest","n":2,"beacons":[{"id":"beacon1","role":"hold_door"},{"id":"beacon2","role":"light"},{"id":"beacon3","role":"light"},{"id":"beacon4","role":"light"}]}}
+{"k":"T4.B.board.r1","v":{"found":true,"reward":"🎁","gift":1,"star":0,"coin":0,"nums":[],"imgs":0,"html":"<span aria-hidden=\"true\">🎁</span>","title":"★ Hai Đèn0/2🌲 Rừng Đom Đóm🧑 Bác Lâm🎁◇ Giữ công tắc cổng◇ Thắp 3 đèn trụ · 0/3"}}
+{"k":"T4.B.boardDump.r1","v":{"text":"✖\n🗺️ Hai Đèn\nMàn 1 · Cấp 1–10\n📜\n★ Hai Đèn\n0/2\n🌲 Rừng Đom Đóm\n🧑 Bác Lâm\n🎁\n◇ Giữ công tắc cổng\n◇ Thắp 3 đèn trụ · 0/3","stories":[{"t":"★ Hai Đèn0/2🌲 Rừng Đom Đóm🧑 Bác Lâm🎁◇ Giữ công tắc cổng◇ Thắp 3 đèn trụ · 0/3","reward":"<span aria-hidden=\"true\">🎁</span>"}]}}
+{"k":"T4.B.r1.done","v":{"c0":{"exp":0,"gold":0,"level":1,"done":false,"title":false},"c1":{"exp":10,"gold":11,"level":1,"done":true,"title":true},"dExp":10,"dGold":11,"toasts":[{"cls":"toasts","t":"Hai Đèn: 2/3✓ Thắp 3 đèn trụHoàn thành \"Hai Đèn\"! +10 EXP · +11 vàng"},{"cls":"toast info","t":"Hai Đèn: 2/3"},{"cls":"toast info","t":"✓ Thắp 3 đèn trụ"},{"cls":"toast reward","t":"Hoàn thành \"Hai Đèn\"! +10 EXP · +11 vàng"}]}}
+{"k":"T4.B.row.after1","v":{"text":"◆ Hai Đèn✓","disabled":false}}
+{"k":"T4.B.r2.info","v":{"coop":true,"story":"coop_forest","n":2,"beacons":[{"id":"beacon1","role":"hold_door"},{"id":"beacon2","role":"light"},{"id":"beacon3","role":"light"},{"id":"beacon4","role":"light"}]}}
+{"k":"T4.B.r2.done","v":{"c0":{"exp":10,"gold":11,"level":1,"done":true,"title":true},"c1":{"exp":10,"gold":11,"level":1,"done":true,"title":true},"dExp":0,"dGold":0,"toasts":[{"cls":"toasts","t":"Hai Đèn: 2/3✓ Thắp 3 đèn trụ"},{"cls":"toast info","t":"Hai Đèn: 2/3"},{"cls":"toast info","t":"✓ Thắp 3 đèn trụ"}]}}
+{"k":"T4.B.row.after2","v":{"text":"◆ Hai Đèn✓","disabled":false}}
+{"k":"T5.B","v":{"rowCount":0,"bodyHasName":false}}
+{"k":"T4.C.row1","v":{"text":"◆ Hai Đèn▶","h":56}}
+{"k":"T4.C.r1.info","v":{"coop":true,"story":"coop_forest","n":2,"beacons":[{"id":"beacon1","role":"hold_door"},{"id":"beacon2","role":"light"},{"id":"beacon3","role":"light"},{"id":"beacon4","role":"light"}]}}
+{"k":"T4.C.board.r1","v":{"found":true,"reward":"🎁","gift":1,"star":0,"coin":0,"nums":[],"imgs":0,"html":"<span aria-hidden=\"true\">🎁</span>","title":"★ Hai Đèn0/2🌲 Rừng Đom Đóm🧑 Bác Lâm🎁◇ Giữ công tắc cổng◇ Thắp 3 đèn trụ · 0/3"}}
+{"k":"T4.C.boardDump.r1","v":{"text":"✖\n🗺️ Hai Đèn\nMàn 1 · Cấp 1–10\n📜\n★ Hai Đèn\n0/2\n🌲 Rừng Đom Đóm\n🧑 Bác Lâm\n🎁\n◇ Giữ công tắc cổng\n◇ Thắp 3 đèn trụ · 0/3","stories":[{"t":"★ Hai Đèn0/2🌲 Rừng Đom Đóm🧑 Bác Lâm🎁◇ Giữ công tắc cổng◇ Thắp 3 đèn trụ · 0/3","reward":"<span aria-hidden=\"true\">🎁</span>"}]}}
+{"k":"T4.C.r1.done","v":{"c0":{"exp":0,"gold":0,"level":1,"done":false,"title":false},"c1":{"exp":10,"gold":11,"level":1,"done":true,"title":true},"dExp":10,"dGold":11,"toasts":[{"cls":"toasts","t":"Hai Đèn: 2/3✓ Thắp 3 đèn trụHoàn thành \"Hai Đèn\"! +10 EXP · +11 vàng"},{"cls":"toast info","t":"Hai Đèn: 2/3"},{"cls":"toast info","t":"✓ Thắp 3 đèn trụ"},{"cls":"toast reward","t":"Hoàn thành \"Hai Đèn\"! +10 EXP · +11 vàng"}]}}
+{"k":"T4.C.row.after1","v":{"text":"◆ Hai Đèn✓","disabled":false}}
+{"k":"T4.C.r2.info","v":{"coop":true,"story":"coop_forest","n":2,"beacons":[{"id":"beacon1","role":"hold_door"},{"id":"beacon2","role":"light"},{"id":"beacon3","role":"light"},{"id":"beacon4","role":"light"}]}}
+{"k":"T4.C.r2.done","v":{"c0":{"exp":10,"gold":11,"level":1,"done":true,"title":true},"c1":{"exp":10,"gold":11,"level":1,"done":true,"title":true},"dExp":0,"dGold":0,"toasts":[{"cls":"toasts","t":"Hai Đèn: 2/3✓ Thắp 3 đèn trụ"},{"cls":"toast info","t":"Hai Đèn: 2/3"},{"cls":"toast info","t":"✓ Thắp 3 đèn trụ"}]}}
+{"k":"T4.C.row.after2","v":{"text":"◆ Hai Đèn✓","disabled":false}}
+{"k":"T5.C","v":{"rowCount":0,"bodyHasName":false}}

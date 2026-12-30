@@ -1,0 +1,110 @@
+{
+ "c": {
+  "id": "sun_moon_castle-L41-s1-ranger",
+  "level": "gen:sun_moon_castle:s1",
+  "cls": "ranger",
+  "seed": "s1",
+  "mode": "kid",
+  "charLevel": 41,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [
+  {
+   "t": 47000,
+   "tx": 43,
+   "ty": 25,
+   "near": 0.7
+  },
+  {
+   "t": 121100,
+   "tx": 52,
+   "ty": 41,
+   "near": 0.3
+  },
+  {
+   "t": 168167,
+   "tx": 51,
+   "ty": 45,
+   "near": 0.8
+  },
+  {
+   "t": 209983,
+   "tx": 56,
+   "ty": 42,
+   "near": 0.4
+  },
+  {
+   "t": 277850,
+   "tx": 56,
+   "ty": 36,
+   "near": 0.5
+  },
+  {
+   "t": 321900,
+   "tx": 56,
+   "ty": 29,
+   "near": 0.5
+  },
+  {
+   "t": 416300,
+   "tx": 2,
+   "ty": 41,
+   "near": 0.5
+  },
+  {
+   "t": 463950,
+   "tx": 2,
+   "ty": 47,
+   "near": 0.3
+  }
+ ],
+ "potions": 3,
+ "kills": 25,
+ "done": true,
+ "why": "maxDowns",
+ "t0": 3166.66666666666,
+ "hp": 2055,
+ "atk": 316,
+ "def": 166,
+ "enemyLv": 41,
+ "pot0": 3,
+ "alive0": 61,
+ "killT": [
+  13483,
+  25600,
+  25600,
+  78167,
+  81367,
+  87917,
+  88667,
+  97917,
+  111383,
+  163267,
+  245183,
+  248350
+ ],
+ "t": 463950,
+ "setup": {
+  "ref": {
+   "hp": 2055,
+   "mana": 646,
+   "atk": 316,
+   "def": 166,
+   "speed": 242.88000000000002
+  },
+  "act": {
+   "hp": 1922,
+   "mana": 614,
+   "atk": 298,
+   "def": 225,
+   "speed": 231.66
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

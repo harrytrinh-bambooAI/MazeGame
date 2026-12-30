@@ -1,0 +1,29 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/je432
+
+ ❯ src/domain/shop/shop.test.ts (4 tests | 1 failed | 3 skipped) 63143ms
+   ❯ cửa hàng — sinh hàng (4)
+     × SHOP-05 · độ hiếm mỗi ô hội tụ 55/30/12/2,8/0,2 (χ² trên 1.000.000 ô) 63142ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/domain/shop/shop.test.ts > cửa hàng — sinh hàng > SHOP-05 · độ hiếm mỗi ô hội tụ 55/30/12/2,8/0,2 (χ² trên 1.000.000 ô)
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/domain/shop/shop.test.ts:53:3
+     51|   });
+     52|
+     53|   it('SHOP-05 · độ hiếm mỗi ô hội tụ 55/30/12/2,8/0,2 (χ² trên 1.000.0…
+       |   ^
+     54|     const w = content.shop.rarityWeights;
+     55|     const counts = ids.map(() => 0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  07:29:18
+   Duration  64.37s (tests 99%, import 1%)
+
+exit 1

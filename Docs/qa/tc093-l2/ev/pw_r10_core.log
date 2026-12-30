@@ -1,0 +1,125 @@
+
+Running 7 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/core.spec.ts:4:1 › CORE-01 · tạo nhân vật, di chuyển, đánh, tạm dừng — chỉ bằng bàn phím (13.4s)
+  ✓  2 [chromium] › tests/e2e/core.spec.ts:31:1 › SAVE-01 · tải lại trang vẫn còn nhân vật và vàng (10.2s)
+  ✘  3 [chromium] › tests/e2e/core.spec.ts:48:1 › E3 · bot chơi hết forest_01 trong trình duyệt: thưởng được lưu, màn Hoàn thành hiện (3.4m)
+  ✘  4 [chromium] › tests/e2e/core.spec.ts:65:1 › E5 · mê cung ngẫu nhiên trong trình duyệt: bot chơi hết (3.4m)
+  ✘  5 [chromium] › tests/e2e/core.spec.ts:84:1 › E9 · boss Gấu Rêu: bot thắng, nhận nguyên liệu, mở xưởng (7.4s)
+  ✘  6 [chromium] › tests/e2e/core.spec.ts:118:1 › E5 · lưu giữa màn: tải lại trang → tiếp tục, rương đã mở giữ nguyên, không nhận thưởng trùng (7.7s)
+  ✓  7 [chromium] › tests/e2e/core.spec.ts:151:1 › E14 · hướng dẫn theo tình huống: hiện khi có tình huống, tạm dừng, Enter để đóng, không hiện lại (22.3s)
+
+
+  1) [chromium] › tests/e2e/core.spec.ts:48:1 › E3 · bot chơi hết forest_01 trong trình duyệt: thưởng được lưu, màn Hoàn thành hiện 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Hoàn thành')
+    Expected: visible
+    Timeout: 200000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Hoàn thành') with timeout 200000ms
+      - waiting for getByText('Hoàn thành')
+
+
+      55 |     window.__mca!.speed(4);
+      56 |   });
+    > 57 |   await expect(page.getByText('Hoàn thành')).toBeVisible({ timeout: 200_000 });
+         |                                              ^
+      58 |   await page.screenshot({ path: 'test-results/victory.png' });
+      59 |   const s = await state(page);
+      60 |   expect(s.gold).toBeGreaterThan(0);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t431/tests/e2e/core.spec.ts:57:46
+
+    Error Context: ../t431out_r10/e2e-core-E3-·-bot-chơi-hết-6fe01-ược-lưu-màn-Hoàn-thành-hiện-chromium/error-context.md
+
+  2) [chromium] › tests/e2e/core.spec.ts:65:1 › E5 · mê cung ngẫu nhiên trong trình duyệt: bot chơi hết 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Hoàn thành')
+    Expected: visible
+    Timeout: 200000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Hoàn thành') with timeout 200000ms
+      - waiting for getByText('Hoàn thành')
+
+
+      77 |     window.__mca!.speed(4);
+      78 |   });
+    > 79 |   await expect(page.getByText('Hoàn thành')).toBeVisible({ timeout: 200_000 });
+         |                                              ^
+      80 |   await page.screenshot({ path: 'test-results/victory-gen.png' });
+      81 |   expect(errors).toEqual([]);
+      82 | });
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t431/tests/e2e/core.spec.ts:79:46
+
+    Error Context: ../t431out_r10/e2e-core-E5-·-mê-cung-ngẫu-ecb06-ng-trình-duyệt-bot-chơi-hết-chromium/error-context.md
+
+  3) [chromium] › tests/e2e/core.spec.ts:84:1 › E9 · boss Gấu Rêu: bot thắng, nhận nguyên liệu, mở xưởng 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })
+
+
+       at e2e/helpers.ts:20
+
+      18 |   if (!opts.tutorials) await skipTutorials(page);
+      19 |   await page.goto(`/?res=1${opts.query ?? ''}`);
+    > 20 |   await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+         |                                                                                       ^
+      21 |   // Đăng ký chỉ cần tên: ô tên tự focus, nghề mặc định Hộ vệ → gõ tên, Enter.
+      22 |   await expect(page.getByTestId('register-name')).toBeFocused();
+      23 |   await page.keyboard.type(name);
+        at newGameByKeyboard (/Users/harry/.claude/jobs/51cfd598/tmp/t431/tests/e2e/helpers.ts:20:87)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t431/tests/e2e/core.spec.ts:88:3
+
+    Error Context: ../t431out_r10/e2e-core-E9-·-boss-Gấu-Rêu-071be-g-nhận-nguyên-liệu-mở-xưởng-chromium/error-context.md
+
+  4) [chromium] › tests/e2e/core.spec.ts:118:1 › E5 · lưu giữa màn: tải lại trang → tiếp tục, rương đã mở giữ nguyên, không nhận thưởng trùng 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })
+
+
+       at e2e/helpers.ts:20
+
+      18 |   if (!opts.tutorials) await skipTutorials(page);
+      19 |   await page.goto(`/?res=1${opts.query ?? ''}`);
+    > 20 |   await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+         |                                                                                       ^
+      21 |   // Đăng ký chỉ cần tên: ô tên tự focus, nghề mặc định Hộ vệ → gõ tên, Enter.
+      22 |   await expect(page.getByTestId('register-name')).toBeFocused();
+      23 |   await page.keyboard.type(name);
+        at newGameByKeyboard (/Users/harry/.claude/jobs/51cfd598/tmp/t431/tests/e2e/helpers.ts:20:87)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t431/tests/e2e/core.spec.ts:119:3
+
+    Error Context: ../t431out_r10/e2e-core-E5-·-lưu-giữa-màn-1fe34-yên-không-nhận-thưởng-trùng-chromium/error-context.md
+
+  4 failed
+    [chromium] › tests/e2e/core.spec.ts:48:1 › E3 · bot chơi hết forest_01 trong trình duyệt: thưởng được lưu, màn Hoàn thành hiện 
+    [chromium] › tests/e2e/core.spec.ts:65:1 › E5 · mê cung ngẫu nhiên trong trình duyệt: bot chơi hết 
+    [chromium] › tests/e2e/core.spec.ts:84:1 › E9 · boss Gấu Rêu: bot thắng, nhận nguyên liệu, mở xưởng 
+    [chromium] › tests/e2e/core.spec.ts:118:1 › E5 · lưu giữa màn: tải lại trang → tiếp tục, rương đã mở giữ nguyên, không nhận thưởng trùng 
+  3 passed (8.3m)
+EXIT=1

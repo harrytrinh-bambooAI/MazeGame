@@ -1,0 +1,2 @@
+11:19  up 27 days, 12:40, 1 user, load averages: 42.77 43.72 42.08
+11:20  up 27 days, 12:41, 1 user, load averages: 46.98 44.71 42.55

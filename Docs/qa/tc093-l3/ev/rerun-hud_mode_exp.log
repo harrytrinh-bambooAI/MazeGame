@@ -1,0 +1,9 @@
+
+Running 2 tests using 1 worker
+
+667 {"base":{"text":"⚡ 142","color":"#FFD23F","val":142},"down":{"text":"⚡ 114","color":"#FF5A5A","val":111},"downEnd":{"text":"⚡ 111","color":"#FFD23F","val":111},"up":{"text":"⚡ 133","color":"#3DDC84","val":137},"upEnd":{"text":"⚡ 137","color":"#FFD23F","val":137}}
+  ✓  1 [chromium] › tests/e2e/hud_mode_exp.spec.ts:165:3 › ⚡ số nhảy xanh/đỏ rồi về vàng @667x375 (48.2s)
+1920 {"base":{"text":"⚡ 132","color":"#FFD23F","val":132},"down":{"text":"⚡ 112","color":"#FF5A5A","val":111},"downEnd":{"text":"⚡ 111","color":"#FFD23F","val":111},"up":{"text":"⚡ 131","color":"#3DDC84","val":132},"upEnd":{"text":"⚡ 132","color":"#FFD23F","val":132}}
+  ✓  2 [chromium] › tests/e2e/hud_mode_exp.spec.ts:165:3 › ⚡ số nhảy xanh/đỏ rồi về vàng @1920x1080 (39.2s)
+
+  2 passed (1.5m)

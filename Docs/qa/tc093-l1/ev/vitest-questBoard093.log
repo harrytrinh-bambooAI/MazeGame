@@ -1,0 +1,11 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/h427
+
+ ✓ src/app/questBoard093.test.ts > Nhật ký nhiệm vụ: dữ liệu thẻ đủ 4 ô > 71 quest: giver có tên trong npcs, vùng có tên + icon 50ms
+ ✓ src/app/questBoard093.test.ts > Nhật ký nhiệm vụ: dữ liệu thẻ đủ 4 ô > 6 vùng đều có icon 5ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  06:24:28
+   Duration  1.12s (import 61%, transform 31%, tests 7%, worker 1%)
+

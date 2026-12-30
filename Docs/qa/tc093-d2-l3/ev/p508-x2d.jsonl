@@ -1,0 +1,5 @@
+{"k":"T7d.go","v":[{"dis":false,"label":"Đi làm Thử Gan · hạ Hổ Vuốt Thép"}]}
+{"k":"T7d.flagDiff","v":[]}
+{"k":"T7d.dialog","v":{"dlg":["story-dialog","dlg-close","dlg-who","dialogue-speak","story-next"],"txt":"10 ms\n✖\nTHỬ GAN · HỘ VỆ\nThử Gan · Hộ vệ\n🔊\n\nHạ Hổ Vuốt Thép\n\n1/1\nLên đường\nDEBUG ▸"}}
+{"k":"T7d.state","v":[{"level":"gen:forest:b033f0d3|q=energy_gem.medium","party":true,"net":"ok"},{"level":"gen:forest:b033f0d3|q=energy_gem.medium","party":true,"net":"ok"}]}
+{"k":"T7d.afterLenDuong","v":[{"level":"gen:forest:f7726058|s=TL-guardian-10","party":false,"net":null,"hasMaze":true,"toasts":[]},{"level":"gen:forest:b033f0d3|q=energy_gem.medium","party":true,"net":"ok","hasMaze":true,"toasts":[]}]}

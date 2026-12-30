@@ -1,0 +1,16 @@
+
+Running 9 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/party_hud6.spec.ts:79:5 › HUD 6 @667x375 › cờ BẬT, phòng 6 bé: lưới 2×3, mình 56 px, bạn ≥ 44 px, ≤ 20% rộng, không cuộn, bé chờ ⏳ (AC-12-1/2/3, 11-6, 11-11c) (4.6m)
+  ✓  2 [chromium] › tests/e2e/party_hud6.spec.ts:112:5 › HUD 6 @667x375 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) (2.6m)
+  ✓  3 [chromium] › tests/e2e/party_hud6.spec.ts:145:5 › HUD 6 @667x375 › thẻ tên của các bé đứng sát nhau không chồng chữ (luật 14, B-350) (1.6m)
+  ✓  4 [chromium] › tests/e2e/party_hud6.spec.ts:79:5 › HUD 6 @932x430 › cờ BẬT, phòng 6 bé: lưới 2×3, mình 56 px, bạn ≥ 44 px, ≤ 20% rộng, không cuộn, bé chờ ⏳ (AC-12-1/2/3, 11-6, 11-11c) (2.1m)
+  ✓  5 [chromium] › tests/e2e/party_hud6.spec.ts:112:5 › HUD 6 @932x430 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) (2.9m)
+  ✓  6 [chromium] › tests/e2e/party_hud6.spec.ts:145:5 › HUD 6 @932x430 › thẻ tên của các bé đứng sát nhau không chồng chữ (luật 14, B-350) (1.3m)
+  ✓  7 [chromium] › tests/e2e/party_hud6.spec.ts:79:5 › HUD 6 @812x375 sa21 › cờ BẬT, phòng 6 bé: lưới 2×3, mình 56 px, bạn ≥ 44 px, ≤ 20% rộng, không cuộn, bé chờ ⏳ (AC-12-1/2/3, 11-6, 11-11c) (1.7m)
+  ✓  8 [chromium] › tests/e2e/party_hud6.spec.ts:112:5 › HUD 6 @812x375 sa21 › cờ TẮT hoặc phòng ≤ 3 bé: HUD y như 0.9.1, không có ô team6 (AC-12-7) (2.5m)
+  ✓  9 [chromium] › tests/e2e/party_hud6.spec.ts:145:5 › HUD 6 @812x375 sa21 › thẻ tên của các bé đứng sát nhau không chồng chữ (luật 14, B-350) (1.1m)
+
+  Slow test file: [chromium] › tests/e2e/party_hud6.spec.ts (20.4m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  9 passed (20.5m)
