@@ -1,0 +1,155 @@
+// PROBE tạm của Tiara (K-251230-483) — không commit. Đo độc lập các AC E2-9 / E2-10 bằng cách khác với test Dev.
+import { getContent } from '@/content';
+import { characterPower } from '@/domain/character/power';
+import { keepsakes } from '@/domain/character/collection';
+import { expToNext } from '@/domain/character/progression';
+import { newRequestId } from '@/core/ids';
+import { LocalGameService } from '@/services/local/LocalGameService';
+import { MemoryStorage } from '@/storage/memoryStorage';
+import { baseStats } from '@/domain/character/stats';
+import { parseAsciiLevel } from '../level';
+import { World, type PartySeat } from '../world';
+import { COOP_AWAY_MS, TOGETHER_MIN_MS, type QuestPlan } from '../quests';
+import { at, content, idle, mkCoop, press, quest, seats } from './coopKit';
+
+const out = (k: string, v: unknown) => console.log(`P483 ${k} ${JSON.stringify(v)}`);
+const run = (w: World, n: number, ms: number) => { for (let t = 0; t < Math.round(ms / 16.6667); t++) w.step(idle(n)); };
+const ROWS = ['###############', '#.............#', '#.P...........#', '#.............#', '#.............#', '#.............#', '###############'];
+
+describe('probe E2-9', () => {
+  it('9-9 id nhiệm vụ đội không trùng id quest có sẵn', () => {
+    const coop = content.coopQuests.map((q) => q.id);
+    const all = [...content.story.quests.map((q) => q.id)];
+    const dup = coop.filter((id) => all.includes(id));
+    out('9-9.ids', { coop, nStory: all.length, dup });
+    expect(dup).toEqual([]);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('9-5 vai theo hành động: mọi cặp nghề (ghế 0 × ghế 1) hoàn thành 2 bước vai', () => {
+    const CLS = ['guardian', 'ranger', 'mage'];
+    const res: Record<string, boolean> = {};
+    for (const a of CLS) for (const b of CLS) {
+      const party: PartySeat[] = [a, b].map((c) => ({ stats: baseStats(content.classes.get(c)!, content.progression, 5) }));
+      const lv = parseAsciiLevel('t', 'forest', 1, ROWS);
+      const qs: QuestPlan[] = [
+        { id: 'q1', difficulty: 'medium', name: 'a', goal: 'g', hint: '', target: 1, templateId: 'st_role', mark: 'hold_door', storyId: 's' },
+        { id: 'q2', difficulty: 'medium', name: 'b', goal: 'g', hint: '', target: 1, templateId: 'st_role', mark: 'light', storyId: 's' },
+      ] as never;
+      lv.quests = qs;
+      lv.spawns.push({ id: 'b1', kind: 'beacon', tx: 4, ty: 4, questId: 'q1', data: { label: 'x', mark: 'role', role: 'hold_door' } });
+      lv.spawns.push({ id: 'b2', kind: 'beacon', tx: 7, ty: 4, questId: 'q2', data: { label: 'x', mark: 'role', role: 'light' } });
+      const w = new World(lv, content, { seed: 'r', party, coopQuests: true });
+      at(w, 0, 1); w.step(press(2, 0)); // ghế 0 = vai 0 (hold_door)
+      at(w, 1, 2); w.step(press(2, 1)); // ghế 1 = vai 1 (light)
+      res[`${a}+${b}`] = w.quests.every((q) => q.progress >= q.target);
+    }
+    out('9-5.matrix', res);
+    expect(Object.values(res).every(Boolean)).toBe(true);
+  });
+
+  it('X-6 biên 1499/1500/1501 ms + bạn rớt đúng lúc', () => {
+    const TG = { templateId: 'st_together', target: 2 } as const;
+    const r: Record<string, unknown> = {};
+    const tk = (ms: number) => Math.round(ms / 16.6667);
+    // a) A gạt; B rớt trước khi gạt (khoảng 1499 ms sau A): chỉ A gạt -> chưa đủ; không hạ trước 5 s
+    let w = mkCoop(2, TG);
+    at(w, 0, 1); at(w, 1, 2);
+    w.step(press(2, 0));
+    run(w, 2, 1499);
+    w.removeSeat(1);
+    r['a.progress@1499'] = quest(w).progress;
+    run(w, 2, 4800);
+    r['a.solo@rot4.8s'] = quest(w).vals?.['solo'] ?? null;
+    r['a.complete@rot4.8s'] = quest(w).progress >= quest(w).target;
+    run(w, 2, 400);
+    r['a.solo@rot5.2s'] = quest(w).vals?.['solo'] ?? null;
+    // b) B gạt sau A đúng N tick (1 tick = 16,667 ms): biên cửa sổ 1500
+    for (const n of [60, 89, 90, 91, 120]) {
+      const x = mkCoop(2, TG);
+      at(x, 0, 1); at(x, 1, 2);
+      x.step(press(2, 0));
+      for (let i = 0; i < n - 1; i++) x.step(idle(2));
+      x.step(press(2, 1));
+      r[`b.gap${Math.round(n * 16.6667)}ms(${n}tick)`] = quest(x).progress;
+    }
+    r.consts = { TOGETHER_MIN_MS, COOP_AWAY_MS, tk1500: tk(1500) };
+    out('X-6', r);
+    expect(r['a.progress@1499']).toBe(1);
+    expect(r['a.solo@rot4.8s']).toBeNull();
+    expect(r['a.solo@rot5.2s']).toBe(1);
+  });
+
+  it('9-7 bước kế: rớt 6 s giữa bước 1, về 106 s / 160 s', () => {
+    const r: Record<string, unknown> = {};
+    for (const back of [106, 160]) {
+      const lv = parseAsciiLevel('t', 'forest', 1, ROWS);
+      lv.quests = [
+        { id: 'q1', difficulty: 'medium', name: 'a', goal: 'g', hint: '', target: 2, templateId: 'st_together' },
+        { id: 'q2', difficulty: 'medium', name: 'b', goal: 'g', hint: '', target: 2, templateId: 'st_together', after: ['q1'] },
+      ] as never;
+      for (let i = 0; i < 2; i++) lv.spawns.push({ id: `b${i + 1}`, kind: 'beacon', tx: 4 + i * 3, ty: 4, questId: 'q1', data: { label: 'x', mark: 'together' } });
+      for (let i = 0; i < 2; i++) lv.spawns.push({ id: `c${i + 1}`, kind: 'beacon', tx: 4 + i * 3, ty: 2, questId: 'q2', data: { label: 'x', mark: 'together' } });
+      const w = new World(lv, content, { seed: 'x', party: seats(2), coopQuests: true });
+      w.removeSeat(1);
+      run(w, 2, 6000);
+      r[`back${back}.q1.solo@6s`] = w.quests[0]!.vals?.['solo'] ?? null;
+      run(w, 2, (back - 6) * 1000);
+      w.rejoinSeat(1);
+      run(w, 2, 500);
+      r[`back${back}.q1.solo@back`] = w.quests[0]!.vals?.['solo'] ?? null;
+      r[`back${back}.heroRemoved`] = w.heroes[1]!.removed ?? false;
+      // bé 0 xong bước 1 một mình
+      for (const id of ['b1', 'b2']) { const s = w.level.spawns.find((x) => x.id === id)!; w.heroes[0]!.pos = { x: s.tx * 64 + 32, y: s.ty * 64 + 32 }; w.heroes[0]!.prev = { ...w.heroes[0]!.pos }; w.step(press(2, 0)); }
+      r[`back${back}.q1.progress`] = w.quests[0]!.progress;
+      r[`back${back}.q2.solo@after1`] = w.quests[1]!.vals?.['solo'] ?? null;
+      // bước 2: 2 bé có mặt → cần cả hai gạt?
+      const s1 = w.level.spawns.find((x) => x.id === 'c1')!;
+      w.heroes[0]!.pos = { x: s1.tx * 64 + 32, y: s1.ty * 64 + 32 }; w.heroes[0]!.prev = { ...w.heroes[0]!.pos };
+      w.step(press(2, 0));
+      r[`back${back}.q2.progress.afterOnlyA`] = w.quests[1]!.progress;
+      r[`back${back}.q2.solo@end`] = w.quests[1]!.vals?.['solo'] ?? null;
+    }
+    out('9-7.next', r);
+  });
+});
+
+describe('probe E2-10 thưởng', () => {
+  const f10 = (v: number) => Math.floor(v / 10) * 10;
+  const med = (L: number) => { const r = content.quests.reward; const d = content.quests.difficulties.find((x) => x.id === 'medium')!; return { gold: Math.round(r.goldShare * f10((r.gold.a + r.gold.b * L + r.gold.c * L * L) * d.goldMul)), exp: Math.round(r.expShare * f10(r.expRate * expToNext(content.progression, L) * d.rewardMul)) }; };
+  const claim = (charId: string) => ({ type: 'reward.claim', charId, requestId: newRequestId(), source: { kind: 'story', key: 'story:coop_forest', storyId: 'coop_forest' } });
+  it('10-4/10-5 thưởng độc lập số bé, chỉ lần đầu, cosmetic không đổi Chiến lực / KEEPSAKES', async () => {
+    const r: Record<string, unknown> = {};
+    for (const L of [1, 5, 10]) {
+      for (const party of [1, 2, 3]) {
+        const svc = new LocalGameService(new MemoryStorage(), content, { allowDev: true });
+        await svc.init();
+        const c = await svc.createCharacter({ name: 'A', classId: 'guardian', gender: 'female' });
+        await svc.openCharacter(c.id);
+        for (let i = 0; i < 400 && svc.view(c.id)!.character.level < L; i++) await svc.dispatch({ type: 'dev.grant', charId: c.id, requestId: newRequestId(), exp: 50 });
+        const b0 = svc.view(c.id)!;
+        const b = { character: { exp: b0.character.exp, gold: b0.character.gold } };
+        const pw0 = characterPower(content, { ...b0.character, classKit: false }, b0.items);
+        const res = await svc.dispatch<{ exp: number; baseGold: number; duplicate: boolean }>({ ...claim(c.id), source: { kind: 'story', key: 'story:coop_forest', storyId: 'coop_forest', ...(party > 1 ? { party: true } : {}) } } as never);
+        const a1v = svc.view(c.id)!;
+        const a1 = { character: { exp: a1v.character.exp, gold: a1v.character.gold, flags: { ...a1v.character.flags } } };
+        const pw1 = characterPower(content, { ...a1v.character, classKit: false }, a1v.items);
+        const again = await svc.dispatch<{ duplicate: boolean }>(claim(c.id));
+        const a2 = svc.view(c.id)!; const a2c = { exp: a2.character.exp, gold: a2.character.gold };
+        r[`L${L}.party${party}`] = { ok: res.ok, exp: res.ok ? res.value.exp : null, gold: res.ok ? res.value.baseGold : null, med: med(L), title: !!a1.character.flags['title:giu_den'], dRaw: [a1.character.exp - b.character.exp, a1.character.gold - b.character.gold], pw: [pw0, pw1], again: again.ok ? again.value.duplicate : again, afterAgain: [a2c.exp - a1.character.exp, a2c.gold - a1.character.gold], keep: keepsakes(content, a1v.character).some((k) => k.id === 'title:giu_den') };
+      }
+    }
+    out('10-4', r);
+    // Mọi số bé cùng cấp → cùng thưởng
+    for (const L of [1, 5, 10]) {
+      const v = [1, 2, 3].map((p) => JSON.stringify([(r[`L${L}.party${p}`] as { exp: number }).exp, (r[`L${L}.party${p}`] as { gold: number }).gold]));
+      expect(new Set(v).size).toBe(1);
+    }
+  });
+  it('10-7 chữ hiển thị tiếng Việt, thoại rỗng', () => {
+    const q = content.coopQuests[0]!;
+    const text = [q.title, ...q.steps, ...q.stages.map((s) => s.label)];
+    out('10-7', { text, dialogue: content.story.dialogues['coop_forest'] ?? null, english: text.filter((t) => /\b(the|and|door|lamp|light|hold|quest|reward)\b/i.test(t)) });
+    expect(text.filter((t) => /\b(the|and|door|lamp|quest|reward)\b/i.test(t))).toEqual([]);
+  });
+});

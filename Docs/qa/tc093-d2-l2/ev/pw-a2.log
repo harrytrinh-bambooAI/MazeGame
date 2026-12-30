@@ -1,0 +1,16 @@
+
+Running 10 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/coop_card_solo.spec.ts:30:5 › thẻ quest đội một mình 667x375 › cờ coop bật: có thẻ Hai Đèn đủ khuôn (tên, ô thưởng, ▶), bấm được, không cuộn, nút ≥ 44px (6.2s)
+  ✓   2 [chromium] › tests/e2e/coop_card_solo.spec.ts:47:5 › thẻ quest đội một mình 667x375 › cờ coop tắt: không thấy thẻ (AC-E2-10-6) (3.5s)
+  ✓   3 [chromium] › tests/e2e/coop_card_solo.spec.ts:52:5 › thẻ quest đội một mình 667x375 › đã xong lần đầu: vẫn bấm được để làm lại (PD-616) (2.6s)
+  ✓   4 [chromium] › tests/e2e/coop_card_solo.spec.ts:30:5 › thẻ quest đội một mình 932x430 › cờ coop bật: có thẻ Hai Đèn đủ khuôn (tên, ô thưởng, ▶), bấm được, không cuộn, nút ≥ 44px (2.3s)
+  ✓   5 [chromium] › tests/e2e/coop_card_solo.spec.ts:47:5 › thẻ quest đội một mình 932x430 › cờ coop tắt: không thấy thẻ (AC-E2-10-6) (2.4s)
+  ✓   6 [chromium] › tests/e2e/coop_card_solo.spec.ts:52:5 › thẻ quest đội một mình 932x430 › đã xong lần đầu: vẫn bấm được để làm lại (PD-616) (2.7s)
+  ✓   7 [chromium] › tests/e2e/coop_card_solo.spec.ts:30:5 › thẻ quest đội một mình 812x375 sa 0,50,21,50 › cờ coop bật: có thẻ Hai Đèn đủ khuôn (tên, ô thưởng, ▶), bấm được, không cuộn, nút ≥ 44px (2.7s)
+  ✓   8 [chromium] › tests/e2e/coop_card_solo.spec.ts:47:5 › thẻ quest đội một mình 812x375 sa 0,50,21,50 › cờ coop tắt: không thấy thẻ (AC-E2-10-6) (3.4s)
+  ✓   9 [chromium] › tests/e2e/coop_card_solo.spec.ts:52:5 › thẻ quest đội một mình 812x375 sa 0,50,21,50 › đã xong lần đầu: vẫn bấm được để làm lại (PD-616) (3.2s)
+  ✓  10 [chromium] › tests/e2e/coop_forest.spec.ts:29:1 › Hai Đèn: 2 ghế, mỗi bé một việc, hoàn thành (18.6s)
+
+  10 passed (53.4s)
+EXIT 0

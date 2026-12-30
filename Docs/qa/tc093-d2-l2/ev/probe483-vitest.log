@@ -1,0 +1,33 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/t483
+
+stdout | src/sim/quests/probe483.test.ts > probe E2-9 > 9-9 id nhiệm vụ đội không trùng id quest có sẵn
+P483 9-9.ids {"coop":["coop_forest"],"nStory":71,"dup":[]}
+
+stdout | src/sim/quests/probe483.test.ts > probe E2-9 > 9-5 vai theo hành động: mọi cặp nghề (ghế 0 × ghế 1) hoàn thành 2 bước vai
+P483 9-5.matrix {"guardian+guardian":true,"guardian+ranger":true,"guardian+mage":true,"ranger+guardian":true,"ranger+ranger":true,"ranger+mage":true,"mage+guardian":true,"mage+ranger":true,"mage+mage":true}
+
+stdout | src/sim/quests/probe483.test.ts > probe E2-9 > X-6 biên 1499/1500/1501 ms + bạn rớt đúng lúc
+P483 X-6 {"a.progress@1499":1,"a.solo@rot4.8s":null,"a.complete@rot4.8s":false,"a.solo@rot5.2s":1,"b.gap1000ms(60tick)":2,"b.gap1483ms(89tick)":2,"b.gap1500ms(90tick)":1,"b.gap1517ms(91tick)":1,"b.gap2000ms(120tick)":1,"consts":{"TOGETHER_MIN_MS":1500,"COOP_AWAY_MS":5000,"tk1500":90}}
+
+stdout | src/sim/quests/probe483.test.ts > probe E2-9 > 9-7 bước kế: rớt 6 s giữa bước 1, về 106 s / 160 s
+P483 9-7.next {"back106.q1.solo@6s":1,"back106.q1.solo@back":1,"back106.heroRemoved":false,"back106.q1.progress":2,"back106.q2.solo@after1":null,"back106.q2.progress.afterOnlyA":1,"back106.q2.solo@end":null,"back160.q1.solo@6s":1,"back160.q1.solo@back":1,"back160.heroRemoved":false,"back160.q1.progress":2,"back160.q2.solo@after1":null,"back160.q2.progress.afterOnlyA":1,"back160.q2.solo@end":null}
+
+ ✓ src/sim/quests/probe483.test.ts > probe E2-9 > 9-9 id nhiệm vụ đội không trùng id quest có sẵn 4ms
+ ✓ src/sim/quests/probe483.test.ts > probe E2-9 > 9-5 vai theo hành động: mọi cặp nghề (ghế 0 × ghế 1) hoàn thành 2 bước vai 23ms
+ ✓ src/sim/quests/probe483.test.ts > probe E2-9 > X-6 biên 1499/1500/1501 ms + bạn rớt đúng lúc 14ms
+ ✓ src/sim/quests/probe483.test.ts > probe E2-9 > 9-7 bước kế: rớt 6 s giữa bước 1, về 106 s / 160 s 278ms
+stdout | src/sim/quests/probe483.test.ts > probe E2-10 thưởng > 10-4/10-5 thưởng độc lập số bé, chỉ lần đầu, cosmetic không đổi Chiến lực / KEEPSAKES
+P483 10-4 {"L1.party1":{"ok":true,"exp":10,"gold":11,"med":{"gold":11,"exp":10},"title":true,"dRaw":[10,11],"pw":[72,72],"again":true,"afterAgain":[0,0],"keep":false},"L1.party2":{"ok":true,"exp":10,"gold":11,"med":{"gold":11,"exp":10},"title":true,"dRaw":[10,11],"pw":[72,72],"again":true,"afterAgain":[0,0],"keep":false},"L1.party3":{"ok":true,"exp":10,"gold":11,"med":{"gold":11,"exp":10},"title":true,"dRaw":[10,11],"pw":[72,72],"again":true,"afterAgain":[0,0],"keep":false},"L5.party1":{"ok":true,"exp":40,"gold":39,"med":{"gold":39,"exp":40},"title":true,"dRaw":[40,39],"pw":[106,106],"again":true,"afterAgain":[0,0],"keep":false},"L5.party2":{"ok":true,"exp":40,"gold":39,"med":{"gold":39,"exp":40},"title":true,"dRaw":[40,39],"pw":[106,106],"again":true,"afterAgain":[0,0],"keep":false},"L5.party3":{"ok":true,"exp":40,"gold":39,"med":{"gold":39,"exp":40},"title":true,"dRaw":[40,39],"pw":[106,106],"again":true,"afterAgain":[0,0],"keep":false},"L10.party1":{"ok":true,"exp":110,"gold":105,"med":{"gold":105,"exp":110},"title":true,"dRaw":[110,105],"pw":[151,151],"again":true,"afterAgain":[0,0],"keep":false},"L10.party2":{"ok":true,"exp":110,"gold":105,"med":{"gold":105,"exp":110},"title":true,"dRaw":[110,105],"pw":[151,151],"again":true,"afterAgain":[0,0],"keep":false},"L10.party3":{"ok":true,"exp":110,"gold":105,"med":{"gold":105,"exp":110},"title":true,"dRaw":[110,105],"pw":[151,151],"again":true,"afterAgain":[0,0],"keep":false}}
+
+ ✓ src/sim/quests/probe483.test.ts > probe E2-10 thưởng > 10-4/10-5 thưởng độc lập số bé, chỉ lần đầu, cosmetic không đổi Chiến lực / KEEPSAKES 304ms
+stdout | src/sim/quests/probe483.test.ts > probe E2-10 thưởng > 10-7 chữ hiển thị tiếng Việt, thoại rỗng
+P483 10-7 {"text":["Hai Đèn","Giữ công tắc cổng","Thắp 3 đèn trụ","Giữ công tắc cổng","Thắp 3 đèn trụ"],"dialogue":null,"english":[]}
+
+ ✓ src/sim/quests/probe483.test.ts > probe E2-10 thưởng > 10-7 chữ hiển thị tiếng Việt, thoại rỗng 1ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  11:18:12
+   Duration  4.04s (import 43%, transform 38%, tests 18%)
+

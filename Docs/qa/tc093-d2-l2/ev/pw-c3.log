@@ -1,0 +1,8 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/coop483.spec.ts:412:1 › T6 buff trong tổ 3 bé qua relay: chỉ bé nhặt có buff, vật mất cho cả nhóm, HUD bé khác không có icon, 1 sự kiện (7-7, X-3) (26.8s)
+  ✓  2 [chromium] › tests/e2e/coop483.spec.ts:472:1 › T7 X-2: tổ 2 bé vào Thử Luyện (trial-go + hộp cảnh báo), bé ngã được đỡ, cả đội thua → về Làng (PD-583) (41.1s)
+
+  2 passed (1.3m)
+EXIT 0

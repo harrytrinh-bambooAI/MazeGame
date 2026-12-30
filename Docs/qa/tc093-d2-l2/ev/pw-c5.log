@@ -1,0 +1,8 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/coop483.spec.ts:329:5 › T4 một mình A › T4 1 bé: thẻ trong Nhật ký ván (🎁 chỉ icon), hoàn thành lần 1 có thưởng, lần 2 không cộng (10-3, 10-4, 10-5, 10-10, 4-7) khổ A (22.0s)
+  ✓  2 [chromium] › tests/e2e/coop483.spec.ts:399:5 › T4 một mình A › T5 coop tắt: Nhật ký/hành trình không có Hai Đèn (10-6) khổ A (2.7s)
+
+  2 passed (41.3s)
+EXIT 0

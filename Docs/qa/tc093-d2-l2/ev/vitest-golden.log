@@ -1,0 +1,9 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/t483
+
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  35 passed | 3 skipped (38)
+   Start at  11:49:00
+   Duration  88.21s (tests 97%, import 2%, transform 1%)
+

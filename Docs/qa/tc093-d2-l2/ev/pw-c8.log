@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/coop483.spec.ts:171:1 › T1 phòng 3 máy, 1 máy v6 (không coop): thẻ biến mất, nhiệm vụ thường, không treo (9-8, X-7, 10-3 phòng máy cũ) (16.3s)
+
+  1 passed (22.8s)

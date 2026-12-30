@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/coop483.spec.ts:506:1 › T7b X-2: tổ 2 bé, ván mang id Thử Luyện (|s=TL-…) + earnLive: thua cả đội theo luồng đội có sẵn, không nhánh "Về Làng một mình" (30.8s)
+
+  1 passed (59.6s)
+EXIT 0

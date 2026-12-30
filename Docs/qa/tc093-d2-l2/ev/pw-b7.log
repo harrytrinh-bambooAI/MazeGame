@@ -1,0 +1,9 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/coop483.spec.ts:329:5 › T4 một mình A › T4 1 bé: thẻ trong Nhật ký ván (🎁 chỉ icon), hoàn thành lần 1 có thưởng, lần 2 không cộng (10-3, 10-4, 10-5, 10-10, 4-7) khổ A (20.5s)
+  ✓  2 [chromium] › tests/e2e/coop483.spec.ts:329:5 › T4 một mình B › T4 1 bé: thẻ trong Nhật ký ván (🎁 chỉ icon), hoàn thành lần 1 có thưởng, lần 2 không cộng (10-3, 10-4, 10-5, 10-10, 4-7) khổ B (20.5s)
+  ✓  3 [chromium] › tests/e2e/coop483.spec.ts:329:5 › T4 một mình C › T4 1 bé: thẻ trong Nhật ký ván (🎁 chỉ icon), hoàn thành lần 1 có thưởng, lần 2 không cộng (10-3, 10-4, 10-5, 10-10, 4-7) khổ C (21.8s)
+
+  3 passed (1.1m)
+EXIT 0
