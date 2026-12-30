@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<!-- Mock tĩnh TRAN-PHAI-RING v1.01 (K-251230-465, Dom DES-1). Mở: mockup.html?c=<nghề>&st=b8|b12|grow&sel=<id nút>&sa=1
+<!-- Mock tĩnh TRAN-PHAI-RING v1.02 (K-251230-465, K-251230-479, Dom DES-1). Mở: mockup.html?c=<nghề>&st=b8|b12|grow&sel=<id nút>&sa=1[&tl=<cấp thử luyện đã qua>][&out=1 ngoài Làng]
      6 cây Ascendancy (TRAN-PHAI-ASCENDANCY v1.07, Mia): dữ liệu + toạ độ trong trees.js (sinh bằng gen.py từ data.py, không sửa tay).
-     st=b8: build mẫu 1 ở 8 điểm (cấp 30); st=b12: build đó ở 12 điểm (cấp 40); st=grow: Hộ vệ cấp 25, 5 điểm kiếm / 3 đã dùng (đủ 5 trạng thái).
+     st=b8: build mẫu 1 ở 8 điểm (cấp 30); st=b12: build đó ở 12 điểm (cấp 40); st=grow: Hộ vệ cấp 25, 5 điểm kiếm / 3 đã dùng (đủ 5 nhóm vẽ).
+     v1.02: data-state 7 giá trị (owned/can/prev/level/quest/points/excl, AC-E2-3-9), 5 nhóm vẽ v-owned/v-excl/v-gate/v-dim/v-can (chỉ là class CSS),
+     data-kind major/minor, data-reason + 1 icon đầu (📜 🔒 ◆ ⛓ 🚫 🏘), aria-label theo AC-E2-3-6 / -18.
      Chỉ để chụp ảnh spec; không phải mã game. -->
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mock TRAN-PHAI-RING v1.01</title>
+<title>Mock TRAN-PHAI-RING v1.02</title>
 <style>
 @font-face{font-family:'Baloo 2';font-weight:800;src:url(/__font/baloo-2-vietnamese-800-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
 @font-face{font-family:'Baloo 2';font-weight:800;src:url(/__font/baloo-2-latin-800-normal.woff2) format('woff2')}
@@ -89,19 +91,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .not .face .e1{font-size:calc(var(--not) * .40)}
 .face .e2{position:absolute;right:-5px;bottom:2px;font-size:13px;line-height:1;background:#0b0d22;border-radius:8px;padding:1px}
 .small .face .e2{display:none}
-/* trạng thái */
-.nd.owned .face{border-color:var(--el);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--el) 55%,#1c2045),color-mix(in srgb,var(--el) 18%,#14122b) 75%);
+/* 5 nhóm vẽ (class v-*, KHÔNG phải giá trị data-state; 7 data-state gộp vào 5 nhóm, §5a) */
+.nd.v-owned .face{border-color:var(--el);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--el) 55%,#1c2045),color-mix(in srgb,var(--el) 18%,#14122b) 75%);
  box-shadow:0 0 0 2px #0b0d22,0 0 14px color-mix(in srgb,var(--el) 75%,transparent)}
-.nd.owned.big .face::before{border-color:color-mix(in srgb,var(--el) 70%,transparent)}
-.nd.can .face{border-color:var(--el-main);border-style:dashed;animation:pulse 1.6s ease-in-out infinite}
+.nd.v-owned.big .face::before{border-color:color-mix(in srgb,var(--el) 70%,transparent)}
+.nd.v-can .face{border-color:var(--el-main);border-style:dashed;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 2px #0b0d22,0 0 14px color-mix(in srgb,var(--el-main) 70%,transparent)}}
-.nd.none .face img,.nd.none .face .e1{opacity:.55;filter:saturate(.6)}
-.nd.lock .face,.nd.ex .face{filter:grayscale(.85) brightness(.62)}
+.nd.v-dim .face img,.nd.v-dim .face .e1{opacity:.55;filter:saturate(.6)}
+.nd.v-gate .face,.nd.v-excl .face{filter:grayscale(.85) brightness(.62)}
 .nd.sel::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 10px #fff9}
 .bd{position:absolute;right:-7px;top:-7px;min-width:22px;height:22px;border-radius:999px;background:#0e1030;border:2px solid var(--line);
  font:800 11px/1 var(--font);display:flex;align-items:center;justify-content:center;gap:1px;padding:0 4px;white-space:nowrap}
 .bd.ok{background:var(--lime);color:#14122b;border-color:#14122b}
-.bd.ex{font-size:12px;background:#3a1420;border-color:#ff6b6b}
+.bd.no{font-size:12px;background:#3a1420;border-color:#ff6b6b}
 .bd.lv{border-color:var(--gold);color:var(--gold)}
 /* dấu "chung" của HỖ TRỢ (góc trái trên) */
 .ht{position:absolute;left:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:#2a2410;border:2px solid var(--gold);color:var(--gold);
@@ -110,9 +112,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cost{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);display:flex;gap:3px;padding:2px 4px;border-radius:6px;background:#0b0d22;border:1px solid #2f3566}
 .cost i{width:7px;height:7px;transform:rotate(45deg);background:var(--el-main);border-radius:1px}
 .not .cost{border-color:var(--gold)}.not .cost i{background:var(--gold);width:8px;height:8px}
-.nd.owned .cost i{background:var(--el)}
+.nd.v-owned .cost i{background:var(--el)}
 .xpair{position:absolute;transform:translate(-50%,-50%);font-size:12px;line-height:1;background:#0b0d22;border-radius:50%;padding:2px;border:2px solid #ff6b6b99}
-@media (prefers-reduced-motion:reduce){.nd.can .face{animation:none}}
+@media (prefers-reduced-motion:reduce){.nd.v-can .face{animation:none}}
 /* ---- thẻ chi tiết ---- */
 .detail{flex:none;width:clamp(196px,31vw,280px);display:flex;flex-direction:column;gap:6px;border-radius:16px;background:#171a3a;border:2px solid var(--line);padding:8px}
 .dh{display:flex;align-items:center;gap:8px}
@@ -163,25 +165,37 @@ else if(ST==='b12'){level=40;earned=12;owned=new Set(tree.build.b12);}
 else {level=25;earned=5;const f=tree.nodes.find(n=>n.fork&&n.lvl<=20&&!n.req);owned=new Set([...(f?[f.id]:[]),'loi1.1']);}   // grow: cấp 25, nút rẽ cấp 20 đầu tiên + Lối 1 (Hộ vệ: Lao Cứu + Nổ Sớm), đủ 5 trạng thái
 const spent=[...owned].reduce((s,id)=>s+byId[id].cost,0), free=earned-spent;
 const sel=Q.get('sel')||(ST==='grow'?'vk2.1':(tree.build.b8.find(id=>brOf[byId[id].b].type==='V')||tree.build.b8[0]));
+// tl = cấp của Thử Luyện cao nhất đã qua (mặc định: qua hết tới cấp hiện tại); out=1 = đang ngoài Làng
+const TL=Q.has('tl')?+Q.get('tl'):level, OUT=Q.get('out')==='1';
+// data-state = 7 giá trị map 1-1 từ domain nodeState (AC-E2-3-9); mock chỉ giả lập thứ tự xét của domain
 function stateOf(n){
  if(owned.has(n.id))return 'owned';
- if(n.ex&&n.ex.some(x=>owned.has(x)))return 'ex';
- if(level<n.lvl)return 'lock';
- if(n.req&&!owned.has(n.req))return 'none';
- if(free<n.cost)return 'none';
+ if(n.ex&&n.ex.some(x=>owned.has(x)))return 'excl';
+ if(level<n.lvl)return 'level';
+ if(TL<n.lvl)return 'quest';
+ if(n.req&&!owned.has(n.req))return 'prev';
+ if(free<n.cost)return 'points';
  return 'can';
 }
+// 5 nhóm vẽ (chỉ CSS, §5a)
+const VIS={owned:'v-owned',excl:'v-excl',level:'v-gate',quest:'v-gate',prev:'v-dim',points:'v-dim',can:'v-can'};
+const STATE_VI={owned:'đã mở',can:'mở được',prev:'thiếu nút trước',level:'thiếu cấp',quest:'thiếu thử luyện',points:'thiếu điểm',excl:'bị khoá'};
+// data-reason của talent-reason / talent-reject + icon đầu (AC-E2-3-13; lock = bị nút kia khoá)
+const REASON={excl:['lock','🚫'],level:['level','🔒'],quest:['quest','📜'],prev:['prev','⛓'],points:['points','◆'],village:['village','🏘']};
 const szCls=n=>n.cost===3?'not':n.size;
 function reason(n,st){
- if(st==='ex'){const o=byId[n.ex.find(x=>owned.has(x))];return `<div class="why" data-testid="talent-reason"><span class="ico">🚫</span>${ihtml(mainIcon(o),24)}<span class="ico">↺🏘</span></div>`;}
- if(st==='lock')return `<div class="why" data-testid="talent-reason"><span class="ico">🔒</span>${n.lvl}<span class="ico">👑</span></div>`;
- if(n.req&&!owned.has(n.req))return `<div class="why" data-testid="talent-reason"><span class="ico">⬅</span>${ihtml(mainIcon(byId[n.req]),24)}</div>`;
- return `<div class="why" data-testid="talent-reason"><span class="ico">◆</span>✖ hết điểm</div>`;
+ const [r,ic]=REASON[st], w=body=>`<div class="why" data-testid="talent-reason" data-reason="${r}"><span class="ico">${ic}</span>${body}</div>`;
+ if(st==='excl'){const o=byId[n.ex.find(x=>owned.has(x))];return w(`${ihtml(mainIcon(o),24)}<span class="ico">↺🏘</span>`);}
+ if(st==='level')return w(`${n.lvl}`);
+ if(st==='quest')return w(`${n.lvl}<span class="ico">👑</span>`);
+ if(st==='prev')return w(ihtml(mainIcon(byId[n.req]),24));
+ if(st==='village')return w('ở Làng');
+ return w('✖ hết điểm');
 }
 const pips=()=>{let i=0,h='';[[10,2],[20,3],[30,3],[40,4]].forEach(([lv,k])=>{let r='';for(let j=0;j<k;j++,i++)r+=`<span class="pip ${i<spent?'spent':i<earned?'free':'later'}"></span>`;h+=`<span class="grp ${level<lv?'later':''}"><span class="row">${r}</span><small>${lv}</small></span>`});return h};
 document.body.innerHTML=`<div class="screen c-${C}"><div class="basebar"><span class="bt">🎒</span><span class="bt">⚔️</span><span class="bt sel">📖</span><span class="bt">🐾</span><span class="bt">🏪</span><span class="grow"></span><button class="x" aria-label="Đóng">✖</button></div>
 <div class="book"><div class="tp-head"><div class="sub"><button aria-label="Sách chiêu">📖</button><button class="sel" aria-label="Trấn Phái" data-testid="book-sub-talent">🏯</button></div>
-<div class="pts" data-testid="talent-points" aria-label="Điểm Trấn Phái còn ${free} trên 12">${pips()}<b>◆${free}</b><span class="of">/12</span></div><span class="grow"></span>
+<div class="pts" data-testid="talent-points" aria-label="Điểm Trấn Phái: đã dùng ${spent} trên ${Math.max(earned,spent)}, còn ${free} điểm mở được">${pips()}<b>◆${free}</b><span class="of">/12</span></div><span class="grow"></span>
 <button class="hbtn" aria-label="Tẩy cây (ở Làng)" data-testid="talent-reset">↺</button></div>
 <div class="body"><div class="ring" data-testid="talent-ring" data-class="${C}" data-shape="${tree.shape}"><svg class="wires"></svg></div><div class="detail" data-testid="talent-detail"></div></div></div>
 <span class="mocktag">MOCK K-465 · ${tree.name}${tree.live?'':' [tạm]'} · cây "${tree.shape}" · ${ST==='grow'?'cấp 25 · 3/5 điểm':'build '+tree.build.name+' '+earned+'/12'}</span></div>`;
@@ -223,22 +237,23 @@ function layout(){
  svg.innerHTML=`<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`+wires;
  for(const n of tree.nodes){
   const at=P(n.pos), st=stateOf(n), br=brOf[n.b];
-  const bd= st==='owned'?'<span class="bd ok">✔</span>': st==='ex'?'<span class="bd ex">🚫</span>': st==='lock'?`<span class="bd lv">🔒${n.lvl}</span>`:'';
+  const bd= st==='owned'?'<span class="bd ok">✔</span>': st==='excl'?'<span class="bd no">🚫</span>': st==='level'?`<span class="bd lv">🔒${n.lvl}</span>`: st==='quest'?`<span class="bd lv">📜${n.lvl}</span>`:'';
   const e2=second(n);
-  html+=`<button class="nd ${szCls(n)} ${st} el-${n.el} ${n.id===sel?'sel':''}" style="left:${at[0]}px;top:${at[1]}px" data-testid="talent-node-${n.id}" data-state="${st}" data-cost="${n.cost}" data-type="${br.type}" data-lvl="${n.lvl}" data-weapon="${br.weapon||''}" aria-label="${n.name}, ${n.cost} điểm"><span class="face">${ihtml(mainIcon(n))}${e2?`<span class="e2">${e2}</span>`:''}</span>${br.type==='H'?'<span class="ht" aria-hidden="true">✦</span>':''}<span class="cost">${'<i></i>'.repeat(n.cost)}</span>${bd}</button>`;
+  html+=`<button class="nd ${szCls(n)} ${VIS[st]} el-${n.el} ${n.id===sel?'sel':''}" style="left:${at[0]}px;top:${at[1]}px" data-testid="talent-node-${n.id}" data-state="${st}" data-kind="${n.size==='small'?'minor':'major'}" data-cost="${n.cost}" data-type="${br.type}" data-lvl="${n.lvl}" data-weapon="${br.weapon||''}" aria-label="${n.name} · ${n.size==='small'?'nhỏ':'lớn'} · ${STATE_VI[st]} · giá ${n.cost}"><span class="face">${ihtml(mainIcon(n))}${e2?`<span class="e2">${e2}</span>`:''}</span>${br.type==='H'?'<span class="ht" aria-hidden="true">✦</span>':''}<span class="cost">${'<i></i>'.repeat(n.cost)}</span>${bd}</button>`;
  }
  html+= tree.live ? `<div class="core" style="left:${cx}px;top:${cy}px;background-image:url(icons/portrait_${C}.png)" aria-hidden="true"></div>`
   : `<div class="core tmp" style="left:${cx}px;top:${cy}px" aria-hidden="true"><span>${TMP_ICON[C]}</span><small>[tạm]</small></div>`;
  ring.insertAdjacentHTML('beforeend',html);
 }
 function detail(){
- const n=byId[sel], st=stateOf(n), br=brOf[n.b], dim=st==='ex'||st==='lock';
+ const n=byId[sel], st=stateOf(n), br=brOf[n.b], dim=st==='excl'||st==='level'||st==='quest';
  let rows=[];
  if(br.type==='V')rows.push(`<div class="wp${dim?' dim':''}"><span>${LIVE_W.has(br.weapon)?`<img src="icons/atk_${br.weapon}.png" alt="">`:emo(n.icon)[0]}</span><em>khi cầm ${tree.wname[br.weapon]}</em></div>`);
  if(br.type==='H')rows.push(`<div class="hc${dim?' dim':''}"><span>✦</span><em>mọi vũ khí</em></div>`);
  for(const [i,t] of n.fx)rows.push(`<div${dim?' class="dim"':''}><span>${i}</span><em>${t}</em></div>`);
  rows=rows.slice(0,3);
  const foot= st==='owned'?`<div class="done" data-testid="talent-owned">✔ Đã mở</div>`
+  : st==='can'&&OUT?reason(n,'village')
   : st==='can'?`<button class="buy" data-testid="talent-buy" aria-label="Mở ${n.name}, ${n.cost} điểm">◆${n.cost} Mở</button>`
   : reason(n,st);
  const d=document.querySelector('.detail'); d.className=`detail el-${n.el}`;
