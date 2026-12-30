@@ -1,5 +1,5 @@
 # Số liệu 10 chiêu × 3 vũ khí nghề Sát Thủ (S96-03)
-Phiên bản: v1.01 · 2026-12-31
+Phiên bản: v1.02 · 2026-12-31
 Tác giả: (BA) Kane (BA-2) · thẻ K-251231-550 · Nguồn: `GAMEPLAY-NEXT-PLAN.md` Mục 0B.1 (3 vũ khí) và 0B.2 (bảng 10 chiêu, 💧 · ⏱ gốc [tạm]); `SPRINT-096.md` v1.00 mục S96-03; mẫu số và biên: `src/content/data/classKit.json` trên `origin/release/0.9.6` (35 chiêu gốc + 77 chiêu theo vũ khí của Hộ vệ, Pháp sư, Xạ thủ); cách đặt biến thể theo vũ khí: `WEAPON-SKILL-VARIANTS.md` v1.00 (đọc bản của 27/12, chưa vào git)
 Trạng thái: đề xuất BA, chờ Ben soát (S96-03). v1.01 (K-251231-557): chốt số lần lướt `repeat` và đối chiếu TECH-SAT-THU-096 mục 7 (xem mục 6). **Mọi số là [TẠM]**: chưa có chiêu Sát Thủ nào trong code để đo; Helen đo cân bằng ở S96-15.
 
@@ -52,7 +52,7 @@ Chiêu chung: Hóa Bóng · tàng hình 3000 ms, quái bỏ mục tiêu; Lướt
 | 40 | Gió | Lướt Liên Hoàn 💨🔗 | b · Phi Tiêu Bóng | 36 | 14,5 s (14500) | 8 | 3,6 | `repeat` 3 × 2 ô; mỗi lần lướt ném 1 phi tiêu × 1,2; tầm ném 8 ô [TẠM] |
 | 40 | Gió | Lướt Liên Hoàn 💨🔗 | c · Móng Vuốt Bóng | 36 | 15 s (15000) | 6,0 | 3,75 | `repeat` 3 × 2 ô; mỗi lần lướt vệt vùng bán kính 96 × 1,25 [TẠM] |
 | 50 | Ám | Phân Thân Bóng 🌙✖2 | a · Song Đoản Đao | 44 | 20 s (20000) | 5,5 | 3,6 | 2 bóng đặt cách 3 ô; nổ bán kính 160 (2,5 ô) × 1,8 mỗi bóng; choáng 1000 ms [TẠM] |
-| 50 | Ám | Phân Thân Bóng 🌙✖2 | b · Phi Tiêu Bóng | 46 | 21 s (21000) | 8 | 3,6 | 2 bóng, mỗi bóng ném 2 phi tiêu × 0,9 trong 4 s; nổ choáng 800 ms (không sát thươn); tầm 8 ô [TẠM] |
+| 50 | Ám | Phân Thân Bóng 🌙✖2 | b · Phi Tiêu Bóng | 46 | 21 s (21000) | 8 | 3,6 | 2 bóng, mỗi bóng ném 2 phi tiêu × 0,9 trong 4 s; nổ choáng 800 ms (không sát thương); tầm 8 ô [TẠM] |
 | 50 | Ám | Phân Thân Bóng 🌙✖2 | c · Móng Vuốt Bóng | 46 | 22 s (22000) | 6,0 | 4,0 | 2 bóng, mỗi bóng cào 2 lần × 1,0; nổ bán kính 192 (3 ô) choáng 1000 ms [TẠM] |
 | 50 | Gió | Bão Dao 💨🌪 | a · Song Đoản Đao | 44 | 20 s (20000) | 4,5 | 5,2 | 4 × 1,3; vùng bán kính 192 (3 ô) đặt trước người 1,5 ô; cách 300 ms [TẠM] |
 | 50 | Gió | Bão Dao 💨🌪 | b · Phi Tiêu Bóng | 46 | 21 s (21000) | 6,0 | 4,4 | 4 × 1,1; dao bay ra: vùng bán kính 128 (2 ô) đặt trước người 4 ô [TẠM] |
@@ -98,5 +98,6 @@ Kết luận: 2 chỗ sửa (Lốc Dao `pull` + nhịp; Lướt Liên Hoàn `rep
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-31 | Sửa chính tả ô Phân Thân b: "sát thươn" → "sát thương" (K-251231-563) | (BA) Celine |
 | v1.01 | 2026-12-31 | Chốt `repeat` Lướt Liên Hoàn = 3 × 2 ô và Chẻ Đôi = 2; thêm `pull` 160 + nhịp 250 ms cho Lốc Dao; mục 6 đối chiếu TECH mục 7 (K-251231-557) | (BA) Kane |
 | v1.00 | 2026-12-31 | Bản đầu: biên 3 nghề cũ theo cấp 10–50, 30 ô (mana, hồi chiêu, tầm, sát thương, hiệu ứng), đối chiếu biên 30 / 30, đánh dấu [TẠM] (K-251231-550) | (BA) Kane |

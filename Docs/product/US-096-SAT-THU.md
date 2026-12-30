@@ -1,4 +1,4 @@
-Phiên bản: v1.03 · 2026-12-31
+Phiên bản: v1.04 · 2026-12-31
 
 # 0.9.6 · Nghề Sát Thủ (hệ Ám) · User Story + AC Dev-Ready
 
@@ -112,7 +112,7 @@ Bảng AC: **Mã · Gốc (nguồn) · Cho · Khi · Thì · Kiểm bằng.** "F
 | AC-096-1-10 | G10 · SPRINT S96-07 | `classKit.json` lớp `assassin` | Parse bằng zod | Đủ trường như 3 nghề cũ (`baseStats` hp/mana/atk/def, `growth`, `baseSpeed`, `manaRegen`, `hpRegenPct`, `cdr`, `crit`, `basicMul`), 2 dòng `lines`: Ám và Gió; 0 giá trị `NaN` / âm; `git diff v0.9.5 -- ` dữ liệu 3 nghề cũ = 0 dòng | vitest content + git diff |
 | AC-096-1-11 | SPRINT S96-04 | Atlas / hình Sát Thủ cho **mỗi giới** | Quét bảng clip | Đủ 5 trạng thái × 3 vũ khí = **15** hình cho mỗi giới (30 cho 2 giới): đứng, chạy, đánh, ngã, tàng hình mờ; thiếu **0** | script quét |
 | AC-096-1-12 | SPRINT S96-04 | Hình nghề ở 667×375 và 932×430 | Chụp | Nhìn rõ, không cắt viền; so mẫu Dom ≤ 3 % điểm ảnh lệch [tạm, QC chỉnh] | e2e ảnh chụp |
-| FC-096-1-13 | luật cứng 1 | `cls2` tắt hoặc máy cũ | Quét dữ liệu nạp | Không nạp lớp `assassin`, không nạp vũ khí / bộ đồ / cây Sát Thủ vào `app.content` | vitest |
+| FC-096-1-13 | luật cứng 1 | `cls2` tắt hoặc máy cũ | Quét dữ liệu nạp | Dữ liệu `assassin` (lớp, vũ khí, bộ đồ, cây) **luôn được nạp** vào `app.content`; cờ `cls2` chỉ ẩn thẻ nghề và ghế Sát Thủ trên giao diện | vitest |
 
 ### US-096-2 · Tàng hình (B)
 
@@ -221,7 +221,7 @@ Hệ Ám: `#1B1F3B` + viền `#B9A7FF`, icon 🌙, họ hình: bóng mờ, trăn
 | AC-096-7-6 | PLAN 0B.1 | Phi tiêu trúng quái | Trúng | **Nảy đúng 1 lần** sang quái gần nhất khác trong tầm; không nảy lần thứ 2; không quái khác thì tan bóng | vitest sim |
 | AC-096-7-7 | PLAN 0B.1 | Sát Thủ cầm Móng Vuốt Bóng | Bấm đánh thường | Quét vòng cung **120°** phía trước; khoảng giữa hai đòn thường **lớn hơn** của Song Đoản Đao và của Phi Tiêu Bóng (so dữ liệu) | vitest sim + content |
 | AC-096-7-8 | PLAN 0B.1 | Móng Vuốt Bóng | Đòn thứ **3** liên tiếp (3, 6, 9…) | Là đòn "xé bóng": đánh vùng (bán kính theo dữ liệu); đòn 1, 2 là đòn thường; bộ đếm về 0 khi đổi vũ khí hoặc ngã | vitest sim |
-| AC-096-7-9 | PLAN 0B.1 · luật cứng 1 | `cls2` tắt | Đổi / rơi / nạp vũ khí | 3 vũ khí không rơi, không nạp, không hiện trong Balo; tin `start` tới máy cũ không chứa vũ khí lạ | vitest + `src/net` |
+| AC-096-7-9 | PLAN 0B.1 · luật cứng 1 | `cls2` tắt | Đổi / rơi / nạp vũ khí | dữ liệu 3 vũ khí vẫn nạp, nhưng không rơi, không hiện trong Balo; tin `start` tới máy cũ không chứa vũ khí lạ | vitest + `src/net` |
 | AC-096-7-10 | PLAN 0B.1 | Đổi vũ khí giữa màn (n=1) | Cast chiêu kế | Dạng a / b / c của chiêu đổi theo vũ khí đang cầm (US-096-8) | vitest sim |
 | AC-096-7-11 | SPRINT S96-05 | Icon vũ khí | Quét ma trận | Đủ **3** icon (thay emoji [tạm]); thiếu **0** | script quét |
 | FC-096-7-12 | luật cứng 6 | Hình + hiệu ứng 3 vũ khí | Quét / xem | Không PvP; không máu; màu Ám; Móng Vuốt "ngầu như mèo đen", không dễ thương | review PO + Dom |
@@ -253,16 +253,16 @@ Khung classKit: 2 dòng (Ám, Gió) × 5 mốc 10 / 20 / 30 / 40 / 50 = **10 chi
 | AC-096-8-4 | SPRINT S96-01 · PLAN | **Hóa Bóng** (mốc 10) | Cast ở dạng a / b / c | Tàng hình 3000 ms (AC-096-2-1) + hiệu ứng theo dạng: a để lại 1 bóng; b bóng ném phi tiêu; c bóng cào vùng (G11); mỗi dạng chạy được | vitest 3 ca |
 | AC-096-8-5 | SPRINT S96-01 · PLAN | **Lướt Gió** (mốc 10) | Cast ở dạng a / b / c | Lướt 3 ô (AC-096-4-5) + a: 2 nhát / b: ném 2 phi tiêu khi lướt / c: vệt vùng; mỗi dạng chạy được | vitest 3 ca |
 | AC-096-8-6 | PLAN 0B.2 | **Nhát Sau Lưng** (mốc 20) | Cast dạng a / b / c | Lướt ra sau quái, ×2,5 (AC-096-4-1, 5-1); a nối thêm 1 nhát; b ném sau lưng; c xé vùng nhỏ | vitest 3 ca |
-| AC-096-8-7 | PLAN 0B.2 | **Lướt Chẻ Đôi** (mốc 20) | Cast | Lướt **2 lần** liền (mỗi lần 3 ô); mana 18, hồi chiêu 6 s | vitest sim |
+| AC-096-8-7 | PLAN 0B.2 | **Lướt Chẻ Đôi** (mốc 20) | Cast | Lướt `repeat` **2** lần liền, số ô mỗi lần theo bảng số `SAT-THU-SKILL-NUMBERS.md` v1.02 (không ghi cứng ở đây); mana 18, hồi chiêu 6 s | vitest sim |
 | AC-096-8-8 | PLAN 0B.2 · TECH §7.3 | **Bóng Đánh Theo** (mốc 30) | Cast | Trong **6 s** (`shadowUntil` trên Sát Thủ), mỗi `intervalMs` đánh quái gần **Sát Thủ** nhất trong tầm rồi tan; a 3 nhát / b ném (tầm 6 ô) / c cào; "bóng" **không phải thực thể**: không làm mục tiêu cho quái, không có AI riêng; sát thương ghi công cho Sát Thủ; snapshot chỉ thêm `sdu` khi > 0 | vitest sim |
 | AC-096-8-9 | PLAN 0B.2 · TECH §7.1 | **Lốc Dao** (mốc 30) | Cast | a / c: xoay quanh chỗ đứng lúc bấm (tâm cố định), **kéo** quái trúng lại gần tâm (`pull` 160 px/s [TẠM, theo dữ liệu], không kéo quá tâm: dừng ở bán kính quái + 16 px); khoảng cách tới tâm sau < trước; **boss và quái cầm khiên không bị kéo**; b: 3 tia dao ra xa, không kéo | vitest sim |
 | AC-096-8-10 | PLAN 0B.2 · G4 · TECH §7.2 | **Màn Đêm** (mốc 40) | Cast | Vùng bóng tồn tại **5 s**; **mọi bé** trong vùng (không riêng Sát Thủ) bị loại khỏi pool như tàng hình (sim đặt `stealthUntil` +250 ms mỗi tick), **không hết khi đánh hoặc trúng đòn**; ra khỏi vùng thì 250 ms sau vào lại pool; boss chỉ giảm ưu tiên; không che đường đi / bẫy; a nhỏ / b xa (6 ô) / c rộng | vitest sim + e2e |
-| AC-096-8-11 | PLAN 0B.2 | **Lướt Liên Hoàn** (mốc 40) | Cast với ≥ 4 quái liên tiếp | Lướt qua tối đa **3** quái (quái thứ 4 không bị lướt qua); a chém / b ném / c cào | vitest sim |
-| AC-096-8-12 | PLAN 0B.2 · TECH §7.3 | **Phân Thân Bóng** (mốc 50) | Cast | **2** bóng (`count 2`) cách nhau 3 ô, tồn tại **4 s**, **chỉ là hình** (không phải thực thể, quái **không** chọn bóng làm mục tiêu; theo TECH §7.3); hết 4 s bóng nổ **choáng** quái trong tầm (a 1000 / b 800 / c 1000 ms theo bảng Kane, nằm trong dữ liệu); a chém / b ném 2 phi tiêu mỗi bóng / c nổ rộng (bán kính 192) | vitest sim |
+| AC-096-8-11 | PLAN 0B.2 | **Lướt Liên Hoàn** (mốc 40) | Cast với ≥ 4 quái liên tiếp | Lướt `repeat` **3** lần, số ô mỗi lần theo bảng số `SAT-THU-SKILL-NUMBERS.md` v1.02 (không ghi cứng ở đây), qua tối đa **3** quái (quái thứ 4 không bị lướt qua); a chém / b ném / c cào | vitest sim |
+| AC-096-8-12 | PLAN 0B.2 · TECH §7.3 | **Phân Thân Bóng** (mốc 50) | Cast | **2** bóng (`count 2`) cách nhau 3 ô, tồn tại **4 s**, **chỉ là hình** (không phải thực thể, ở 0.9.6 quái **không** chọn bóng làm mục tiêu; theo TECH §7.3; phần bóng nhử quái là việc backlog K-564, ngoài 0.9.6); hết 4 s bóng nổ **choáng** quái trong tầm (a 1000 / b 800 / c 1000 ms theo bảng Kane, nằm trong dữ liệu); a chém / b ném 2 phi tiêu mỗi bóng / c nổ rộng (bán kính 192) | vitest sim |
 | AC-096-8-13 | PLAN 0B.2 | **Bão Dao** (mốc 50) | Cast | **4** đợt dao gió, vùng **3 ô**; a / b / c theo vũ khí | vitest sim |
 | AC-096-8-14 | SPRINT S96-10 | 10 chiêu × 3 vũ khí | Chạy test dữ liệu | 30 / 30 ca chạy được (không ném lỗi, có hiệu ứng, trừ đúng mana, hồi đúng chiêu) | vitest 30 ca |
 | AC-096-8-15 | SPRINT S96-05 | Icon 10 chiêu | Quét ma trận | Đủ **10** icon (thay emoji [tạm]); nút chiêu ≥ 44 px; thiếu **0** | script quét + e2e |
-| AC-096-8-16 | PD-505 · luật cứng 1 | `cls2` tắt | Quét kho chiêu | 10 chiêu không nạp; kho chiêu 3 nghề cũ y như 0.9.5 (35 chiêu) | vitest |
+| AC-096-8-16 | PD-505 · luật cứng 1 | `cls2` tắt | Quét kho chiêu | dữ liệu 10 chiêu vẫn nạp, nhưng 3 nghề cũ không thấy chiêu nào của Sát Thủ; kho chiêu 3 nghề cũ y như 0.9.5 (35 chiêu) | vitest |
 | FC-096-8-17 | luật cứng 6 | Mọi chiêu | Quét | Không chiêu nào gây sát thương lên bé khác (không PvP); tên / mô tả 0 chữ "giết" | vitest quét |
 
 ### US-096-9 · Bộ đồ Bóng Đêm Sao (E)
@@ -279,7 +279,7 @@ Bộ **Bóng Đêm Sao** (hệ Ám · Sát Thủ): mũ trùm viền neon tím nh
 | AC-096-9-4 | TECH v1.03 · luật cứng 2 | Mẫu đồ cũ, id `${prefix}_${slot}` của golden | Diff dữ liệu | 0 mẫu cũ bị đổi; không thêm thuộc tính phụ vào bảng dùng chung mà `craftItemSpec` đang rút | `git diff` + golden 35/35 |
 | AC-096-9-5 | SPRINT S96-10 | Sát Thủ | Rơi / mặc đồ bộ | Mẫu của bộ nằm trong bảng rơi (Q-PO-5 chốt tỉ lệ) → rơi được ≥ 1 mẫu mỗi ô; Sát Thủ mặc được; đồ hiện ở Balo / búp bê đúng ô | vitest drop + e2e |
 | AC-096-9-6 | SPRINT S96-10 · TECH v1.03 | Sát Thủ mặc bộ | Xem Chiến lực | `characterPower` đi qua `characterStats` + thưởng bộ; số hiển thị = số tính lại bằng hàm (sai số 0); thưởng "+% sát thương hệ" chỉ có hiệu lực khi `elements` bật | vitest |
-| AC-096-9-7 | TECH v1.03 | `cls2` tắt | Quét bảng rơi và Balo | Mẫu bộ Bóng Đêm Sao không rơi, không nạp | vitest |
+| AC-096-9-7 | TECH v1.03 | `cls2` tắt | Quét bảng rơi và Balo | Dữ liệu bộ Bóng Đêm Sao vẫn nạp, nhưng mẫu không rơi, không hiện trong Balo | vitest |
 | AC-096-9-8 | SPRINT S96-04, S96-05 | Hình + icon đồ | Quét | Đủ icon 10 ô + 3 vũ khí; hình đồ theo ý PLAN 3.4; icon 44 px đọc được ở Balo ở 667×375 | script quét + e2e |
 | FC-096-9-9 | luật cứng 6 · TECH v1.03 | Rơi bộ | Quét | Không hộp may rủi mới (dùng bảng rơi boss / vùng có sẵn); không ép nạp tiền | review PO |
 
@@ -314,7 +314,7 @@ Build mẫu (8 điểm đủ tới cấp 30; thêm ở mốc 40 đủ 12): **Bó
 |---|---|---|---|---|---|
 | AC-096-10-1 | SPRINT S96-12 · AC-TP-2 | `talents.json` | Quét nút Sát Thủ | Đúng **16** nút, id / giá / cổng cấp / Requires / Excludes **khớp từng dòng** bảng trên (0 lệch); tổng giá 27; tổng mở hết **23** (mỗi rẽ tính 1 nút) | script so bảng + vitest |
 | AC-096-10-2 | SPRINT S96-12 | Màn Trấn Phái của Sát Thủ | Mở (cờ `cls2` bật) | `[data-testid=talent-ring]` đúng **1**; số `[data-testid^=talent-node-]` = **16**; hình cây "Dao chéo" khác hình 5 cây nghề khác (AC-TP-2: 0 cặp cây cùng chuỗi cấu trúc) | e2e |
-| AC-096-10-3 | AC-TP-19 · SPRINT S96-12 | `cls2` **tắt** | Mở Trấn Phái / nạp `talents.json` | Cây Sát Thủ không hiện, không nạp; 3 cây cũ y như 0.9.5 | vitest + e2e |
+| AC-096-10-3 | AC-TP-19 · SPRINT S96-12 | `cls2` **tắt** | Mở Trấn Phái / nạp `talents.json` | Dữ liệu cây Sát Thủ vẫn nạp (`talents.json`), nhưng cây không hiện; 3 cây cũ y như 0.9.5 | vitest + e2e |
 | AC-096-10-4 | SPRINT S96-12 · TP lịch điểm | Sát Thủ ở cấp 10 / 20 / 30 / 40 | Đếm điểm | Điểm kiếm được theo lịch **2 / 3 / 3 / 4** (tổng 12); `earned ≤ 12`; 8 điểm đủ mở xong cấp 30; không kẹt điểm ở mốc 10 / 20 / 30 / 40 (còn ≥ 1 nút mở được cho mỗi mốc) | vitest |
 | AC-096-10-5 | SPRINT S96-12 | Build **Bóng Đông** | Mở lần lượt 6 nút | 8 điểm mở **đúng** 6 nút, mỗi nút qua đủ cổng cấp và Requires; không nút nào bị Excludes chặn; điểm còn lại = 0 | vitest + e2e |
 | AC-096-10-6 | SPRINT S96-12 | Build **Phi Tiêu Gió** | Mở 5 nút | 8 điểm mở đúng 5 nút, như trên | vitest + e2e |
@@ -428,6 +428,7 @@ Nguồn: SPRINT-096 (phạm vi và độ sẵn sàng), PLAN 0B.1 / 0B.2 / 3.1 / 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2026-12-31 | Khớp quyết định Jarvis (K-251231-563): dữ liệu `assassin` luôn nạp, `cls2` chỉ ẩn thẻ nghề và ghế (FC-096-1-13, AC-096-7-9, AC-096-8-16, AC-096-9-7, AC-096-10-3); số ô lướt AC-096-8-7 / 8-11 trỏ bảng số v1.02; AC-096-8-12 ghi phần nhử quái thuộc backlog K-564 | (BA) Celine |
 | v1.03 | 2026-12-31 | Khớp TECH-SAT-THU-096: AC-096-1-7/1-8/1-9 (`SAVE_VERSION` 4 toàn cục, migrate 3→4, đọc bản 4 bằng máy cũ báo cập nhật); cờ `?cls2` như `?coop` (luật cứng 1, thuật ngữ, G1, AC-096-1-2/1-3); AC-096-1-1 (3 bảng `Record<ClassId>`); AC-096-4-3 (tầm 3 / 2 / 2,5 ô); AC-096-8-8/8-9/8-10/8-12 (bóng không phải thực thể, `pull`, Màn Đêm mọi bé, Phân Thân Bóng không là mục tiêu); G11, Q-Ben-1/3/4 đã trả lời; thẻ K-251231-561 | (BA) Celine |
 | v1.02 | 2026-12-31 | Kane trả lời Q-Kane-1 và chốt số lần lướt Lướt Liên Hoàn (`repeat` 3) / Chẻ Đôi (`repeat` 2); bảng số lên v1.01; thẻ K-251231-557 | (BA) Kane |
 | v1.01 | 2026-12-31 | PO chốt 8 câu Q-PO (PD-639..646, nhận hết mặc định; Q-PO-8 đòn hiểm trong Màn Đêm chỉ tính sau lưng, +AC-096-5-9) + xác nhận 3 chỗ nguồn lệch (PD-647); mục 5 thành bảng chốt; Q-Ben, Q-Kane, Q-Dom giữ mở; thẻ K-251231-553 | (PO) Mia |
