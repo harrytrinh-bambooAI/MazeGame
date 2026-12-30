@@ -93,6 +93,10 @@ const KitWire = z.object({
   /** K-590: nút vũ khí Sát Thủ (Tiêu Nhanh: tốc đạn phi tiêu; Tiêu Nảy: nảy thêm). */
   projSpeed: z.number().finite().min(0).max(1).optional(),
   bounceAdd: z.number().int().min(0).max(3).optional(),
+  atkSpeed: z.number().finite().min(0.5).max(3).optional(),
+  projSpeedMul: z.number().finite().min(0.5).max(3).optional(),
+  dmgMul: z.number().finite().min(0.5).max(3).optional(),
+  dmgTakenMul: z.number().finite().min(0.2).max(1).optional(),
 });
 
 /** Loadout cỗ máy của một ghế (0.9.1): Lối `id`, tầng cao nhất đã mua `t`, ⭐ `s`, và số đã tính (`kind` + `params`) host đưa thẳng vào `WorldOptions.engines.lanes[ghế]`. */

@@ -36,6 +36,12 @@ export interface KitCombat {
   /** Nút vũ khí Sát Thủ (K-590): `projSpeed` = tốc đạn phi tiêu đánh thường +δ (Tiêu Nhanh); `bounceAdd` = nảy thêm (Tiêu Nảy). Vắng = 0. */
   projSpeed?: number;
   bounceAdd?: number;
+  /** K-251231-587 (combat.classIdentity): tốc đánh / tốc đạn (nhân) / hệ số sát thương của nghề. Vắng = 1. Tên `projSpeedMul` để không trùng `projSpeed` (+δ) của Sát Thủ ở trên. */
+  atkSpeed?: number;
+  projSpeedMul?: number;
+  dmgMul?: number;
+  /** K-251231-608: nhân sát thương nhận vào (Hộ vệ < 1). Vắng = 1. */
+  dmgTakenMul?: number;
 }
 
 export function kitClassOf(content: Content, classId: ClassId): KitClassDef | undefined {
@@ -66,6 +72,7 @@ export function kitCombat(content: Content, classId: ClassId, level: number, tal
     ...(k.backstabMul ? { backstabMul: k.backstabMul } : {}),
     ...(tal.projSpeed ? { projSpeed: tal.projSpeed } : {}),
     ...(tal.bounces ? { bounceAdd: tal.bounces } : {}),
+    ...(content.combat.classIdentity?.[classId] ? (({ projSpeed, ...r }) => ({ ...r, projSpeedMul: projSpeed }))(content.combat.classIdentity[classId]!) : {}),
   };
 }
 

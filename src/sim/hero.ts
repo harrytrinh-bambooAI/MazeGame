@@ -106,6 +106,12 @@ export class Hero {
   kitPierce = false;
   /** Hệ số sát thương đòn thường cận chiến (nội tại Hộ vệ). */
   basicMul = 1;
+  /** K-251231-587: bản sắc nghề (tốc đánh, tốc đạn, nhân sát thương); 1 = không đổi. */
+  kitAtkSpeed = 1;
+  kitProjSpeed = 1;
+  kitDmgMul = 1;
+  /** K-251231-608: nhân sát thương nhận vào (bản sắc Hộ vệ). */
+  kitDmgTaken = 1;
   /** Giảm hồi chiêu của nghề (cộng với đồ, tổng kẹp ở combat.gear.cdrCap) và phần từ đồ gần nhất. */
   kitCdr = 0;
   gearCdr = 0;
@@ -198,6 +204,10 @@ export class Hero {
     this.backstabMul = k.backstabMul ?? 0;
     this.projSpeed = k.projSpeed ?? 0;
     this.bounceAdd = k.bounceAdd ?? 0;
+    this.kitAtkSpeed = k.atkSpeed ?? 1;
+    this.kitProjSpeed = k.projSpeedMul ?? 1;
+    this.kitDmgMul = k.dmgMul ?? 1;
+    this.kitDmgTaken = k.dmgTakenMul ?? 1;
     this.kitCdr = k.cdr;
     this.manaRegenBase = k.manaRegen;
     this.applyGear(this.gearCur);

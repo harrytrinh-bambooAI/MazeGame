@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Gộp Sát Thủ và bản sắc 3 nghề vào bản 0.9.6: khoá tốc đạn nhân của bản sắc đổi tên `projSpeedMul` để không trùng tốc đạn cộng của Sát Thủ; Sát Thủ không chịu bản sắc nghề (có test) (Justin, K-251231-622).
 - Bộ Bóng Đêm Sao đủ 6 món: chiêu hệ Ám mạnh thêm 8 % khi bật hệ (không đổi theo màu đồ; chiến lực và 3 nghề cũ giữ nguyên) (Justin, K-251231-619, AC-096-9-6).
 - Sửa lỗi phát hành BUG-K607-01: test màu nấc bộ đồ chuyển sang lớp giao diện, lớp dữ liệu không còn import giao diện (K-251231-615).
 - Sát Thủ: sao vàng ★ khi đánh hiểm giờ hiện cả với boss, đạn bắn lúc ẩn và máy khách chơi nhóm (sim chỉ thêm cờ đọc, không đổi số) (Charlie, K-251231-612).
@@ -36,6 +37,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Cây Trấn Phái vòng tròn 16 nút cho Sát Thủ (bản thử, dữ liệu và vị trí nút; chưa hiện trong Sách vì Lối riêng của nghề chưa có).
 - Sách của Sát Thủ nay hiện tab Trấn Phái với cây vòng tròn 16 nút (không có Lối), vũ khí mặc định Kiếm khi chưa cầm gì (Will, K-251231-582).
 
+- Hộ vệ bớt "bất tử": nhận sát thương ×0,5 thay vì ×0,25 (đo thật thấy 0,25 quá trâu); vùng Thành Cổ Hộ vệ vẫn nhận nhiều, cần theo dõi (K-621).
+- Hộ vệ bền và mạnh hơn khi chơi thật: nhận ít sát thương hơn nhiều, đánh mạnh hơn một chút nên ít ngã và qua màn nhanh ngang các nghề khác (K-608).
+
+- Ba nghề khác nhau rõ hơn: Hộ vệ vẫn trâu nhất (giáp, thủ, hồi máu), Xạ thủ chạy nhanh, đánh nhanh, đạn bay nhanh nhất; Pháp sư máu và thủ yếu nhất nhưng phép mạnh nhất (K-251231-587).
 - Sửa 3 bài kiểm tự động lỗi thời (không đổi game): chơi chung LAN theo hệ chiêu mới, chữ nổi hệ nhận đúng số mới, nút ▶ Chơi sáng khi tên điền sẵn (K-546).
 
 ## [0.9.5] · 2026-12-31

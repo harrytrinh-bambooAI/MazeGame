@@ -205,6 +205,7 @@
     }
   },
   "_note_partyScale": "Cân bằng theo số người (Docs/platform/MULTIPLAYER.md §A, Docs/balance/BALANCE.md 'Tổ đội'). n=1 là hàng đơn vị: không đổi gì so với chơi một mình.",
+  "classIdentity": {"guardian": {"atkSpeed": 1, "projSpeed": 1, "dmgMul": 1.3, "dmgTakenMul": 0.5}, "ranger": {"atkSpeed": 1.3, "projSpeed": 1.3, "dmgMul": 0.85}, "mage": {"atkSpeed": 1, "projSpeed": 1, "dmgMul": 2}},
   "creepLiveScale": { "hp": 3, "atk": 1.6, "speed": 1.4, "react": 1.4, "eliteHp": 2.6, "eliteAtk": 3, "minHits": 8, "minHitPct": 0.09, "fromLevel": 3, "tiers": [{ "from": 21, "hp": 3, "atk": 1.6, "minHitPct": 0.07, "minHits": 7 }, { "from": 31, "hp": 3, "atk": 1.6, "minHitPct": 0.09, "minHits": 8 }, { "from": 41, "hp": 1.5, "atk": 1.2, "minHitPct": 0.04, "minHits": 6 }] },
   "bossDifficulty": {
     "medium": { "hp": 1, "atk": 1, "teleMul": 1, "lethalMs": 1800, "lethalCdMs": 12000, "exposedMs": 3000, "hitPct": 0.6, "hitPctParty": 0.45, "ults": [[1, 1], [1, 1], [1, 1]], "hitBasicPct": 0.06, "hitSkillPct": 0.2, "hitHeavyPct": 0.35, "healPct": 0.2, "comboEveryMs": 10000, "atkSpeed": 1.3, "moveSpeed": 1.15, "armorMs": 1000, "armorCdMs": 35000, "armorWarnMs": 800, "idleHealPct": 0.0025, "idleHealAfterMs": 4000 },
