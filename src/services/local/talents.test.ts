@@ -8,9 +8,10 @@ import { readBundle } from '@/storage/saveBundle';
 import { MemoryStorage } from '@/storage/memoryStorage';
 import { talentLaneOf, talentOwned, talentTreeOf } from '@/domain/character/talents';
 import { LocalGameService } from './LocalGameService';
+import { legacyTalents } from '@/content/legacyTalents';
 
-const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
-const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
+const live = buildContent({ ...RAW_CONTENT, talents: { ...(legacyTalents() as object), live: true, t4Live: true } });
+const off = buildContent({ ...RAW_CONTENT, talents: { ...(legacyTalents() as object), live: false } });
 const L = 'khien_day_len';
 const allQuests = [10, 20, 30, 40].map((x) => storyFlag(`TL-guardian-${x}`));
 

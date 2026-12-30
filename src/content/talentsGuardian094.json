@@ -1,0 +1,388 @@
+{
+  "classId": "guardian",
+  "kind": "class",
+  "branches": [
+    {
+      "id": "khien_day_len",
+      "laneId": "khien_day_len",
+      "nodes": [
+        {
+          "id": "khien_day_len.t0",
+          "tier": 0,
+          "kind": "major",
+          "cost": 0,
+          "requires": [],
+          "gate": {
+            "level": 1
+          }
+        },
+        {
+          "id": "khien_day_len.t1",
+          "tier": 1,
+          "kind": "major",
+          "cost": 1,
+          "requires": [
+            "khien_day_len.t0"
+          ],
+          "gate": {
+            "level": 10,
+            "story": "TL-guardian-10"
+          }
+        },
+        {
+          "id": "khien_day_len.t2",
+          "tier": 2,
+          "kind": "major",
+          "cost": 1,
+          "requires": [
+            "khien_day_len.t1"
+          ],
+          "gate": {
+            "level": 20,
+            "story": "TL-guardian-20"
+          }
+        },
+        {
+          "id": "khien_day_len.t3",
+          "tier": 3,
+          "kind": "major",
+          "cost": 1,
+          "requires": [
+            "khien_day_len.t2"
+          ],
+          "gate": {
+            "level": 30,
+            "story": "TL-guardian-30"
+          }
+        },
+        {
+          "id": "khien_day_len.t4",
+          "tier": 4,
+          "kind": "major",
+          "cost": 3,
+          "requires": [
+            "khien_day_len.t3"
+          ],
+          "gate": {
+            "level": 40,
+            "story": "TL-guardian-40",
+            "earlyLevel": 35
+          }
+        },
+        {
+          "id": "khien_day_len.m2a",
+          "name": "Nổ Sớm",
+          "tier": 2,
+          "kind": "minor",
+          "cost": 1,
+          "requires": [
+            "khien_day_len.t2"
+          ],
+          "gate": {
+            "level": 20,
+            "story": "TL-guardian-20"
+          },
+          "excludes": [
+            "khien_day_len.m2b"
+          ],
+          "effect": {
+            "param": "threshold",
+            "delta": -1,
+            "cap": 1
+          }
+        },
+        {
+          "id": "khien_day_len.m2b",
+          "name": "Nổ Rộng",
+          "tier": 2,
+          "kind": "minor",
+          "cost": 1,
+          "requires": [
+            "khien_day_len.t2"
+          ],
+          "gate": {
+            "level": 20,
+            "story": "TL-guardian-20"
+          },
+          "excludes": [
+            "khien_day_len.m2a"
+          ],
+          "effect": {
+            "param": "radius",
+            "delta": 0.5,
+            "cap": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "giao_xuyen_nay",
+      "laneId": "giao_xuyen_nay",
+      "nodes": [
+        {
+          "id": "giao_xuyen_nay.t0",
+          "tier": 0,
+          "kind": "major",
+          "cost": 0,
+          "requires": [],
+          "gate": {
+            "level": 1
+          }
+        },
+        {
+          "id": "giao_xuyen_nay.t1",
+          "tier": 1,
+          "kind": "major",
+          "cost": 1,
+          "requires": [
+            "giao_xuyen_nay.t0"
+          ],
+          "gate": {
+            "level": 10,
+            "story": "TL-guardian-10"
+          }
+        },
+        {
+          "id": "giao_xuyen_nay.t2",
+          "tier": 2,
+          "kind": "major",
+          "cost": 1,
+          "requires": [
+            "giao_xuyen_nay.t1"
+          ],
+          "gate": {
+            "level": 20,
+            "story": "TL-guardian-20"
+          }
+        },
+        {
+          "id": "giao_xuyen_nay.t3",
+          "tier": 3,
+          "kind": "major",
+          "cost": 1,
+          "requires": [
+            "giao_xuyen_nay.t2"
+          ],
+          "gate": {
+            "level": 30,
+            "story": "TL-guardian-30"
+          }
+        },
+        {
+          "id": "giao_xuyen_nay.t4",
+          "tier": 4,
+          "kind": "major",
+          "cost": 3,
+          "requires": [
+            "giao_xuyen_nay.t3"
+          ],
+          "gate": {
+            "level": 40,
+            "story": "TL-guardian-40",
+            "earlyLevel": 35
+          }
+        },
+        {
+          "id": "giao_xuyen_nay.m2a",
+          "name": "Nảy Thêm",
+          "tier": 2,
+          "kind": "minor",
+          "cost": 1,
+          "requires": [
+            "giao_xuyen_nay.t2"
+          ],
+          "gate": {
+            "level": 20,
+            "story": "TL-guardian-20"
+          },
+          "excludes": [
+            "giao_xuyen_nay.m2b"
+          ],
+          "effect": {
+            "param": "jumps",
+            "delta": 1,
+            "cap": 1
+          }
+        },
+        {
+          "id": "giao_xuyen_nay.m2b",
+          "name": "Nảy Xa",
+          "tier": 2,
+          "kind": "minor",
+          "cost": 1,
+          "requires": [
+            "giao_xuyen_nay.t2"
+          ],
+          "gate": {
+            "level": 20,
+            "story": "TL-guardian-20"
+          },
+          "excludes": [
+            "giao_xuyen_nay.m2a"
+          ],
+          "effect": {
+            "param": "range",
+            "delta": 0.5,
+            "cap": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "cuu_ho",
+      "nodes": [
+        {
+          "id": "cuu_ho.a",
+          "name": "Lao Cứu",
+          "tier": 1,
+          "kind": "major",
+          "cost": 1,
+          "requires": [],
+          "gate": {
+            "level": 10,
+            "story": "TL-guardian-10"
+          },
+          "excludes": [
+            "nui_tran.a"
+          ],
+          "skillId": "dash",
+          "skill": {
+            "id": "tal_cuu_ho_a",
+            "classId": "guardian",
+            "name": "Lao Cứu",
+            "key": "L",
+            "unlock": "talent_aux",
+            "manaCost": 18,
+            "cooldownMs": 6000,
+            "castMs": 120,
+            "behavior": "dash",
+            "params": {
+              "tiles": 3.2,
+              "pushRadius": 70,
+              "pushForce": 380
+            },
+            "desc": "Lao ngắn theo hướng nhìn, đẩy quái sang hai bên; dừng trước tường.",
+            "descShort": "Lao nhanh tới trước, hất quái sang hai bên."
+          }
+        },
+        {
+          "id": "cuu_ho.b1",
+          "name": "Đỡ Nhanh",
+          "tier": 2,
+          "kind": "minor",
+          "cost": 1,
+          "requires": [
+            "cuu_ho.a"
+          ],
+          "gate": {
+            "level": 20,
+            "story": "TL-guardian-20"
+          },
+          "effect": {
+            "param": "cdr",
+            "delta": 0.1,
+            "cap": 0.1
+          }
+        },
+        {
+          "id": "cuu_ho.b2",
+          "name": "Lao Xa",
+          "tier": 2,
+          "kind": "minor",
+          "cost": 1,
+          "requires": [
+            "cuu_ho.a"
+          ],
+          "gate": {
+            "level": 20,
+            "story": "TL-guardian-20"
+          },
+          "effect": {
+            "param": "range",
+            "delta": 2,
+            "cap": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "nui_tran",
+      "nodes": [
+        {
+          "id": "nui_tran.a",
+          "name": "Núi Trấn",
+          "tier": 3,
+          "kind": "major",
+          "cost": 3,
+          "requires": [],
+          "gate": {
+            "level": 30,
+            "story": "TL-guardian-30"
+          },
+          "excludes": [
+            "cuu_ho.a"
+          ],
+          "skillId": "slow_zone",
+          "skill": {
+            "id": "tal_nui_tran_a",
+            "classId": "guardian",
+            "name": "Núi Trấn",
+            "key": "L",
+            "unlock": "talent_aux",
+            "manaCost": 22,
+            "cooldownMs": 8000,
+            "castMs": 300,
+            "behavior": "slow_zone",
+            "params": {
+              "aheadTiles": 2,
+              "radius": 104,
+              "durationMs": 5000,
+              "slowMul": 0.45,
+              "fx": "ice"
+            },
+            "desc": "Đặt vòng băng trước mặt, quái bước vào bị làm chậm.",
+            "descShort": "Đặt vòng băng, quái bước vào bị chậm."
+          }
+        },
+        {
+          "id": "nui_tran.b1",
+          "name": "Vùng Rộng",
+          "tier": 3,
+          "kind": "minor",
+          "cost": 1,
+          "requires": [
+            "nui_tran.a"
+          ],
+          "gate": {
+            "level": 30,
+            "story": "TL-guardian-30"
+          },
+          "effect": {
+            "param": "radius",
+            "delta": 1,
+            "cap": 1
+          }
+        },
+        {
+          "id": "nui_tran.b2",
+          "name": "Quái Chậm",
+          "tier": 3,
+          "kind": "minor",
+          "cost": 1,
+          "requires": [
+            "nui_tran.a"
+          ],
+          "gate": {
+            "level": 30,
+            "story": "TL-guardian-30"
+          },
+          "effect": {
+            "param": "slow",
+            "delta": -0.1,
+            "cap": 0.1
+          }
+        }
+      ]
+    }
+  ]
+}

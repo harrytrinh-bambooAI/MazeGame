@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { buildContent, RAW_CONTENT } from '@/content';
 import { talentFlag } from '@/domain/character/talents';
 import { gaugeModel, jumpsText } from './engineGauge';
+import { legacyTalents } from '@/content/legacyTalents';
 
-const content = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
-const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
+const content = buildContent({ ...RAW_CONTENT, talents: { ...(legacyTalents() as object), live: true, t4Live: true } });
+const off = buildContent({ ...RAW_CONTENT, talents: { ...(legacyTalents() as object), live: false } });
 const base = { seat: 0, lastHitUid: 7, jumps: 3, engineOn: true };
 describe('engineGauge (US-091-13)', () => {
   it('cờ TALENT_LIVE tắt → không có đồng hồ', () => {

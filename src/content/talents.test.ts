@@ -1,7 +1,7 @@
 // US-091-7 · AC-091-7-1, 7-2, FC-091-7-10 (phần dữ liệu); US-091-10 · AC-091-10-1, 10-2, 10-8, FC-091-10-9.
-import { getContent } from '@/content';
+import { legacyContent } from '@/content/legacyTalents';
 
-const content = getContent();
+const content = legacyContent();
 const trees = content.talents.trees;
 
 describe('talents.json', () => {

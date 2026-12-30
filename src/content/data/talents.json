@@ -11,6 +11,8 @@
         {
           "id": "khien_day_len",
           "laneId": "khien_day_len",
+          "dir": "L",
+          "label": "Lối Khiên",
           "nodes": [
             {
               "id": "khien_day_len.t0",
@@ -26,46 +28,49 @@
               "id": "khien_day_len.t1",
               "tier": 1,
               "kind": "major",
-              "cost": 1,
+              "cost": 0,
               "requires": [
                 "khien_day_len.t0"
               ],
               "gate": {
                 "level": 10,
                 "story": "TL-guardian-10"
-              }
+              },
+              "auto": true
             },
             {
               "id": "khien_day_len.t2",
               "tier": 2,
               "kind": "major",
-              "cost": 1,
+              "cost": 0,
               "requires": [
                 "khien_day_len.t1"
               ],
               "gate": {
                 "level": 20,
                 "story": "TL-guardian-20"
-              }
+              },
+              "auto": true
             },
             {
               "id": "khien_day_len.t3",
               "tier": 3,
               "kind": "major",
-              "cost": 1,
+              "cost": 0,
               "requires": [
                 "khien_day_len.t2"
               ],
               "gate": {
                 "level": 30,
                 "story": "TL-guardian-30"
-              }
+              },
+              "auto": true
             },
             {
               "id": "khien_day_len.t4",
               "tier": 4,
               "kind": "major",
-              "cost": 3,
+              "cost": 0,
               "requires": [
                 "khien_day_len.t3"
               ],
@@ -73,57 +78,72 @@
                 "level": 40,
                 "story": "TL-guardian-40",
                 "earlyLevel": 35
-              }
+              },
+              "auto": true
             },
             {
-              "id": "khien_day_len.m2a",
+              "id": "loi1.1",
               "name": "Nổ Sớm",
-              "tier": 2,
+              "tier": 1,
               "kind": "minor",
               "cost": 1,
-              "requires": [
-                "khien_day_len.t2"
-              ],
+              "requires": [],
               "gate": {
-                "level": 20,
-                "story": "TL-guardian-20"
+                "level": 10,
+                "story": "TL-guardian-10"
               },
-              "excludes": [
-                "khien_day_len.m2b"
-              ],
               "effect": {
                 "param": "threshold",
                 "delta": -1,
                 "cap": 1
-              }
-            },
-            {
-              "id": "khien_day_len.m2b",
-              "name": "Nổ Rộng",
-              "tier": 2,
-              "kind": "minor",
-              "cost": 1,
-              "requires": [
-                "khien_day_len.t2"
-              ],
-              "gate": {
-                "level": 20,
-                "story": "TL-guardian-20"
               },
-              "excludes": [
+              "legacy": [
+                "khien_day_len.t1",
                 "khien_day_len.m2a"
               ],
+              "icon": "🛡⏱",
+              "fx": [
+                "⏱ nổ sớm −1",
+                "⭐ Lối lên T2"
+              ]
+            },
+            {
+              "id": "loi1.2",
+              "name": "Nổ Rộng",
+              "tier": 3,
+              "kind": "major",
+              "cost": 3,
+              "requires": [
+                "loi1.1"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-guardian-30"
+              },
               "effect": {
                 "param": "radius",
-                "delta": 0.5,
-                "cap": 0.5
-              }
+                "delta": 1,
+                "cap": 1
+              },
+              "legacy": [
+                "khien_day_len.t2",
+                "khien_day_len.t3",
+                "khien_day_len.t4",
+                "khien_day_len.m2b"
+              ],
+              "icon": "🛡💥",
+              "fx": [
+                "💥 rộng +1,0",
+                "⭐ Lối lên T3"
+              ]
             }
           ]
         },
         {
           "id": "giao_xuyen_nay",
           "laneId": "giao_xuyen_nay",
+          "dir": "L",
+          "label": "Lối Giáo",
           "nodes": [
             {
               "id": "giao_xuyen_nay.t0",
@@ -139,46 +159,49 @@
               "id": "giao_xuyen_nay.t1",
               "tier": 1,
               "kind": "major",
-              "cost": 1,
+              "cost": 0,
               "requires": [
                 "giao_xuyen_nay.t0"
               ],
               "gate": {
                 "level": 10,
                 "story": "TL-guardian-10"
-              }
+              },
+              "auto": true
             },
             {
               "id": "giao_xuyen_nay.t2",
               "tier": 2,
               "kind": "major",
-              "cost": 1,
+              "cost": 0,
               "requires": [
                 "giao_xuyen_nay.t1"
               ],
               "gate": {
                 "level": 20,
                 "story": "TL-guardian-20"
-              }
+              },
+              "auto": true
             },
             {
               "id": "giao_xuyen_nay.t3",
               "tier": 3,
               "kind": "major",
-              "cost": 1,
+              "cost": 0,
               "requires": [
                 "giao_xuyen_nay.t2"
               ],
               "gate": {
                 "level": 30,
                 "story": "TL-guardian-30"
-              }
+              },
+              "auto": true
             },
             {
               "id": "giao_xuyen_nay.t4",
               "tier": 4,
               "kind": "major",
-              "cost": 3,
+              "cost": 0,
               "requires": [
                 "giao_xuyen_nay.t3"
               ],
@@ -186,74 +209,90 @@
                 "level": 40,
                 "story": "TL-guardian-40",
                 "earlyLevel": 35
-              }
+              },
+              "auto": true
             },
             {
-              "id": "giao_xuyen_nay.m2a",
+              "id": "loi2.1",
               "name": "Nảy Thêm",
-              "tier": 2,
-              "kind": "minor",
-              "cost": 1,
-              "requires": [
-                "giao_xuyen_nay.t2"
-              ],
-              "gate": {
-                "level": 20,
-                "story": "TL-guardian-20"
-              },
-              "excludes": [
-                "giao_xuyen_nay.m2b"
-              ],
-              "effect": {
-                "param": "jumps",
-                "delta": 1,
-                "cap": 1
-              }
-            },
-            {
-              "id": "giao_xuyen_nay.m2b",
-              "name": "Nảy Xa",
-              "tier": 2,
-              "kind": "minor",
-              "cost": 1,
-              "requires": [
-                "giao_xuyen_nay.t2"
-              ],
-              "gate": {
-                "level": 20,
-                "story": "TL-guardian-20"
-              },
-              "excludes": [
-                "giao_xuyen_nay.m2a"
-              ],
-              "effect": {
-                "param": "range",
-                "delta": 0.5,
-                "cap": 0.5
-              }
-            }
-          ]
-        },
-        {
-          "id": "cuu_ho",
-          "nodes": [
-            {
-              "id": "cuu_ho.a",
-              "name": "Lao Cứu",
               "tier": 1,
-              "kind": "major",
+              "kind": "minor",
               "cost": 1,
               "requires": [],
               "gate": {
                 "level": 10,
                 "story": "TL-guardian-10"
               },
+              "effect": {
+                "param": "jumps",
+                "delta": 1,
+                "cap": 1
+              },
+              "legacy": [
+                "giao_xuyen_nay.t1",
+                "giao_xuyen_nay.m2a"
+              ],
+              "icon": "⚔️➕",
+              "fx": [
+                "➕ nảy thêm +1",
+                "⭐ Lối lên T2"
+              ]
+            },
+            {
+              "id": "loi2.2",
+              "name": "Nảy Xa",
+              "tier": 2,
+              "kind": "major",
+              "cost": 1,
+              "requires": [
+                "loi2.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-guardian-20"
+              },
+              "effect": {
+                "param": "range",
+                "delta": 0.5,
+                "cap": 0.5
+              },
+              "legacy": [
+                "giao_xuyen_nay.t2",
+                "giao_xuyen_nay.t3",
+                "giao_xuyen_nay.t4",
+                "giao_xuyen_nay.m2b"
+              ],
+              "icon": "⚔️↗",
+              "fx": [
+                "📏 xa +0,5",
+                "⭐ Lối lên T3"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "he1",
+          "dir": "F",
+          "label": "Hệ Kim",
+          "el": "kim",
+          "nodes": [
+            {
+              "id": "he1.f0",
+              "name": "Lao Cứu",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [],
+              "gate": {
+                "level": 20,
+                "story": "TL-guardian-20"
+              },
               "excludes": [
-                "nui_tran.a"
+                "he1.f1"
               ],
               "skillId": "dash",
               "skill": {
-                "id": "tal_cuu_ho_a",
+                "id": "tal_he1_f0",
                 "classId": "guardian",
                 "name": "Lao Cứu",
                 "key": "L",
@@ -269,68 +308,78 @@
                 },
                 "desc": "Lao ngắn theo hướng nhìn, đẩy quái sang hai bên; dừng trước tường.",
                 "descShort": "Lao nhanh tới trước, hất quái sang hai bên."
-              }
-            },
-            {
-              "id": "cuu_ho.b1",
-              "name": "Đỡ Nhanh",
-              "tier": 2,
-              "kind": "minor",
-              "cost": 1,
-              "requires": [
+              },
+              "legacy": [
                 "cuu_ho.a"
               ],
+              "icon": "🏃🛡",
+              "fx": [
+                "🛡 lao tới"
+              ]
+            },
+            {
+              "id": "he1.f1",
+              "name": "Neo Bạn",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [],
               "gate": {
                 "level": 20,
                 "story": "TL-guardian-20"
               },
-              "effect": {
-                "param": "cdr",
-                "delta": 0.1,
-                "cap": 0.1
-              }
-            },
-            {
-              "id": "cuu_ho.b2",
-              "name": "Lao Xa",
-              "tier": 2,
-              "kind": "minor",
-              "cost": 1,
-              "requires": [
-                "cuu_ho.a"
+              "excludes": [
+                "he1.f0"
               ],
-              "gate": {
-                "level": 20,
-                "story": "TL-guardian-20"
+              "skillId": "anchor_shield",
+              "skill": {
+                "id": "tal_he1_f1",
+                "classId": "guardian",
+                "name": "Neo Bạn",
+                "key": "L",
+                "unlock": "talent_aux",
+                "manaCost": 22,
+                "cooldownMs": 9200,
+                "castMs": 320,
+                "behavior": "anchor_shield",
+                "params": {
+                  "aheadTiles": 1,
+                  "widthTiles": 2.4,
+                  "durationMs": 3200
+                },
+                "desc": "Cắm khiên neo che bạn gần nhất trong chốc lát.",
+                "descShort": "Khiên neo che bạn."
               },
-              "effect": {
-                "param": "range",
-                "delta": 2,
-                "cap": 2
-              }
+              "icon": "⚓🛡",
+              "fx": [
+                "🛡 khiên neo che bạn gần nhất"
+              ]
             }
           ]
         },
         {
-          "id": "nui_tran",
+          "id": "he2",
+          "dir": "F",
+          "label": "Hệ Thổ",
+          "el": "tho",
           "nodes": [
             {
-              "id": "nui_tran.a",
+              "id": "he2.f0",
               "name": "Núi Trấn",
               "tier": 3,
               "kind": "major",
-              "cost": 3,
+              "cost": 2,
               "requires": [],
               "gate": {
                 "level": 30,
                 "story": "TL-guardian-30"
               },
               "excludes": [
-                "cuu_ho.a"
+                "he2.f1"
               ],
               "skillId": "slow_zone",
               "skill": {
-                "id": "tal_nui_tran_a",
+                "id": "tal_he2_f0",
                 "classId": "guardian",
                 "name": "Núi Trấn",
                 "key": "L",
@@ -348,16 +397,144 @@
                 },
                 "desc": "Đặt vòng băng trước mặt, quái bước vào bị làm chậm.",
                 "descShort": "Đặt vòng băng, quái bước vào bị chậm."
-              }
+              },
+              "legacy": [
+                "nui_tran.a"
+              ],
+              "icon": "⛰️🏔️",
+              "fx": [
+                "🏔 vùng 4 ô 6 s, quái chậm"
+              ]
             },
             {
-              "id": "nui_tran.b1",
-              "name": "Vùng Rộng",
+              "id": "he2.f1",
+              "name": "Đất Trói",
               "tier": 3,
+              "kind": "major",
+              "cost": 2,
+              "requires": [],
+              "gate": {
+                "level": 30,
+                "story": "TL-guardian-30"
+              },
+              "excludes": [
+                "he2.f0"
+              ],
+              "skillId": "root_zone",
+              "skill": {
+                "id": "tal_he2_f1",
+                "classId": "guardian",
+                "name": "Đất Trói",
+                "key": "L",
+                "unlock": "talent_aux",
+                "manaCost": 18,
+                "cooldownMs": 7000,
+                "castMs": 300,
+                "behavior": "root_zone",
+                "params": {
+                  "aheadTiles": 2,
+                  "radius": 44,
+                  "durationMs": 6000,
+                  "rootMs": 2000,
+                  "fx": "vine"
+                },
+                "desc": "Đặt bẫy đất; quái đầu tiên giẫm vào bị trói đứng yên 2 giây.",
+                "descShort": "Bẫy đất trói quái hai giây."
+              },
+              "icon": "⛰️🔗",
+              "fx": [
+                "🔗 trói quái 2 s"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vk1",
+          "dir": "V",
+          "label": "Vũ khí Kiếm",
+          "weapon": "sword",
+          "nodes": [
+            {
+              "id": "vk1.1",
+              "name": "Kiếm Sắc",
+              "tier": 1,
+              "kind": "minor",
+              "cost": 2,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-guardian-10"
+              },
+              "effect": {
+                "param": "basicMul",
+                "delta": 0.09,
+                "cap": 0.09
+              },
+              "icon": "⚔️✨",
+              "fx": [
+                "⚔️ đòn thường +9 %"
+              ]
+            },
+            {
+              "id": "vk1.2",
+              "name": "Kiếm Nhanh",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "vk1.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-guardian-20"
+              },
+              "effect": {
+                "param": "cdr",
+                "delta": 0.06,
+                "cap": 0.06
+              },
+              "icon": "⚔️⏱",
+              "fx": [
+                "⏱ hồi chiêu nhanh +6 %"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vk2",
+          "dir": "V",
+          "label": "Vũ khí Búa",
+          "weapon": "hammer",
+          "nodes": [
+            {
+              "id": "vk2.1",
+              "name": "Búa Nặng",
+              "tier": 1,
               "kind": "minor",
               "cost": 1,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-guardian-10"
+              },
+              "effect": {
+                "param": "basicMul",
+                "delta": 0.08,
+                "cap": 0.08
+              },
+              "icon": "🔨➕",
+              "fx": [
+                "⚔️ đòn thường +8 %"
+              ]
+            },
+            {
+              "id": "vk2.2",
+              "name": "Búa Dội",
+              "tier": 3,
+              "kind": "major",
+              "cost": 3,
               "requires": [
-                "nui_tran.a"
+                "vk2.1"
               ],
               "gate": {
                 "level": 30,
@@ -367,26 +544,113 @@
                 "param": "radius",
                 "delta": 1,
                 "cap": 1
-              }
-            },
+              },
+              "icon": "🔨💥",
+              "fx": [
+                "💥 chiêu theo vũ khí rộng +1,0"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ht1",
+          "dir": "H",
+          "label": "Hỗ trợ bền",
+          "nodes": [
             {
-              "id": "nui_tran.b2",
-              "name": "Quái Chậm",
-              "tier": 3,
+              "id": "ht1.1",
+              "name": "Da Dày",
+              "tier": 1,
               "kind": "minor",
-              "cost": 1,
-              "requires": [
-                "nui_tran.a"
-              ],
+              "cost": 2,
+              "requires": [],
               "gate": {
-                "level": 30,
-                "story": "TL-guardian-30"
+                "level": 10,
+                "story": "TL-guardian-10"
               },
               "effect": {
-                "param": "slow",
-                "delta": -0.1,
-                "cap": 0.1
-              }
+                "param": "hp",
+                "delta": 0.09,
+                "cap": 0.09
+              },
+              "icon": "❤️➕",
+              "fx": [
+                "❤️ máu +9 %"
+              ]
+            },
+            {
+              "id": "ht1.2",
+              "name": "Giáp Sắt",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "ht1.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-guardian-20"
+              },
+              "effect": {
+                "param": "def",
+                "delta": 0.15,
+                "cap": 0.15
+              },
+              "icon": "🛡🔩",
+              "fx": [
+                "🛡 giáp +15 %"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ht2",
+          "dir": "H",
+          "label": "Hỗ trợ chạy",
+          "nodes": [
+            {
+              "id": "ht2.1",
+              "name": "Chân Nhẹ",
+              "tier": 1,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-guardian-10"
+              },
+              "effect": {
+                "param": "baseSpeed",
+                "delta": 0.04,
+                "cap": 0.04
+              },
+              "icon": "👟",
+              "fx": [
+                "👟 chạy nhanh +4 %"
+              ]
+            },
+            {
+              "id": "ht2.2",
+              "name": "Hồi Sức",
+              "tier": 2,
+              "kind": "major",
+              "cost": 1,
+              "requires": [
+                "ht2.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-guardian-20"
+              },
+              "effect": {
+                "param": "hpRegenPct",
+                "delta": 0.005,
+                "cap": 0.005
+              },
+              "icon": "💖⏱",
+              "fx": [
+                "💖 tự hồi máu"
+              ]
             }
           ]
         }

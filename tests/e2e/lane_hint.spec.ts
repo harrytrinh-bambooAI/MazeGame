@@ -22,7 +22,7 @@ async function open(page: Page, cls: string, sa: readonly number[], mutate = '')
   }, sa);
   await page.getByLabel('Sách kỹ năng').first().click();
   await page.getByTestId('book-sub-talent').click();
-  await expect(page.getByTestId('talent-tree')).toBeVisible();
+  await expect(page.locator('[data-testid=talent-tree], [data-testid=talent-ring]').first()).toBeVisible();
   return id;
 }
 

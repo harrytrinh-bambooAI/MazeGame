@@ -1,5 +1,5 @@
 // Mô hình hiển thị Trấn Phái (US-091-12): đọc luật ở `domain/character/talents` + dữ liệu Lối, KHÔNG tự tính luật. Thuần, có vitest.
-import type { ClassId, Content } from '@/content';
+import type { BranchDir, ClassId, Content } from '@/content';
 import { masteryStars } from '@/domain/character/mastery';
 import { talentLaneOf, talentLive, talentOwned, talentSpend, talentTreeOf } from '@/domain/character/talents';
 
@@ -94,4 +94,119 @@ export function talentModel(content: Content, c: { classId: ClassId; level: numb
   const unowned = tree.branches.filter((b) => b.laneId).flatMap((b) => b.nodes).filter((n) => n.kind === 'major' && !owned.has(n.id)).reduce((a, n) => a + n.cost, 0);
   const free = Math.max(0, Math.min(left, unowned));
   return { laneId: lane.id, chosen: lane.id === chosenId, lanes, key: lane.id, name: lane.name, desc: lane.desc, el: elOf(lane.element), eng: lane.engine === 'spread' ? 'LAN' : 'TICH', stars, tiers, spent: sp.spent, free, later: left - free };
+}
+
+// ---------- Cây vòng tròn (TRAN-PHAI-RING v1.02 §5, §9): vẽ từ dữ liệu; luật ở domain, chỗ này chỉ đổi tên state và gom số hiển thị ----------
+
+/** 7 giá trị `data-state` = map 1-1 từ `TalentState` của domain (Ben B3): `open` → `can`, `lock` → `excl`, còn lại giữ chữ. */
+export type RingState = 'owned' | 'can' | 'prev' | 'level' | 'quest' | 'points' | 'excl';
+const RING_STATE: Record<string, RingState> = { owned: 'owned', open: 'can', prev: 'prev', level: 'level', quest: 'quest', points: 'points', lock: 'excl' };
+
+export interface RingNode {
+  id: string;
+  name: string;
+  /** Emoji tạm "<hệ/loại><hành vi>" của dữ liệu (icon thật theo thẻ ICON). */
+  icon: string;
+  kind: 'major' | 'minor';
+  cost: number;
+  type: BranchDir;
+  branchId: string;
+  branchLabel: string;
+  weapon?: string;
+  laneId?: string;
+  /** Màu hệ: kim / set / tv / tho… (DÒNG theo Lối, HỆ CHIÊU theo nhánh), `vk` VŨ KHÍ, `ht` HỖ TRỢ. */
+  el: string;
+  state: RingState;
+  /** Cấp cổng (🔒N / 📜N). */
+  lvl: number;
+  /** Nút phải có trước (nếu có) để vẽ đường nối và lý do `prev`. */
+  req?: string;
+  /** Nút khoá nhau (rẽ); `lockedBy` = nút trong số đó đã mua. */
+  excl: string[];
+  lockedBy?: string;
+  fx: string[];
+  /** Thứ tự chuỗi trong nhánh (1 = nút đầu). */
+  pos: number;
+}
+export interface RingView {
+  classId: ClassId;
+  nodes: RingNode[];
+  /** Dải điểm: tiêu / còn mở được / tổng = max(earned, spent). */
+  spent: number;
+  free: number;
+  total: number;
+  /** 4 nhóm kim cương theo mốc Thử Luyện: {mốc, số kim cương}. */
+  groups: { level: number; n: number }[];
+  /** Lối đang chạy cỗ máy + Lối còn lại (nút Đổi Lối). */
+  laneId: string;
+  laneName: string;
+  otherLane?: { laneId: string; name: string };
+}
+
+const GAIN = [{ level: 10, n: 2 }, { level: 20, n: 3 }, { level: 30, n: 3 }, { level: 40, n: 4 }];
+
+/** Cờ TALENT_LIVE tắt / nghề không có cây vòng tròn (`dir`) → null (dùng giao diện cũ hoặc ẩn tab). */
+export function ringModel(content: Content, c: { classId: ClassId; level: number; flags: Flags }): RingView | null {
+  if (!talentLive(content)) return null;
+  const tree = talentTreeOf(content, c.classId);
+  if (!tree || !tree.branches.some((b) => b.dir)) return null;
+  const laneId = talentLaneOf(content, c.classId, c.flags);
+  const lane = content.engines.lanes.find((l) => l.id === laneId);
+  if (!lane) return null;
+  const owned = talentOwned(content, c.classId, c.flags);
+  const sp = talentSpend(content, tree, owned, c.level, c.flags);
+  const nodes: RingNode[] = tree.branches.flatMap((b) => {
+    const bl = content.engines.lanes.find((l) => l.id === b.laneId);
+    return b.nodes.flatMap((n, i) => {
+      if (n.auto || n.tier === 0 || !b.dir) return [];
+      const st = sp.nodes.find((x) => x.id === n.id)!.state;
+      const ex = n.excludes ?? [];
+      const node: RingNode = {
+        id: n.id,
+        name: n.name ?? n.id,
+        icon: n.icon ?? '',
+        kind: n.kind,
+        cost: n.cost,
+        type: b.dir,
+        branchId: b.id,
+        branchLabel: b.label ?? b.id,
+        el: bl ? elOf(bl.element) : b.dir === 'V' ? 'vk' : b.dir === 'H' ? 'ht' : (b.el ?? 'kim'),
+        state: RING_STATE[st] ?? 'prev',
+        lvl: n.gate.level,
+        excl: ex,
+        fx: n.fx ?? [],
+        pos: i,
+      };
+      if (b.weapon) node.weapon = b.weapon;
+      if (b.laneId) node.laneId = b.laneId;
+      const req = n.requires.find((r) => !r.endsWith('.t0'));
+      if (req) node.req = req;
+      const by = ex.find((x) => owned.has(x));
+      if (by) node.lockedBy = by;
+      return [node];
+    });
+  });
+  // Điểm còn mở được = còn lại, nhưng không quá tổng giá nút chưa mua (mỗi bộ rẽ chưa chọn tính 1 nút, nút đã bị khoá không tính; AC-E2-3-17).
+  const seen = new Set<string>();
+  let unowned = 0;
+  for (const n of nodes) {
+    if (n.state === 'owned' || n.state === 'excl' || seen.has(n.id)) continue;
+    n.excl.forEach((x) => seen.add(x));
+    unowned += n.cost;
+  }
+  const total = sp.spent + sp.left;
+  const chips = tree.branches.filter((b) => b.laneId && b.dir === 'L');
+  const other = chips.find((b) => b.laneId !== laneId);
+  const otherLane = other && content.engines.lanes.find((l) => l.id === other.laneId);
+  return {
+    classId: c.classId,
+    nodes,
+    spent: sp.spent,
+    free: Math.max(0, Math.min(sp.left, unowned)),
+    total,
+    groups: GAIN,
+    laneId: lane.id,
+    laneName: lane.name,
+    ...(otherLane ? { otherLane: { laneId: otherLane.id, name: otherLane.name } } : {}),
+  };
 }

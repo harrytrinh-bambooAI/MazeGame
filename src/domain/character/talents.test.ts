@@ -3,10 +3,11 @@ import { buildContent, RAW_CONTENT, type Content } from '@/content';
 import { engineParamsAt, masteryAfterRun, masteryFlag, masteryFlagsToAdd, masteryStars } from './mastery';
 import { storyFlag } from '../story/story';
 import { talentBuyCheck, talentFlag, talentLaneOf, talentOwned, talentPendingRitual, talentQuestsFor, talentRespecFlags, talentRespecPlace, talentSpend, talentTreeOf, talentUnlockReady } from './talents';
+import { legacyTalents } from '@/content/legacyTalents';
 
-const on = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
-const t4off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: false } });
-const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
+const on = buildContent({ ...RAW_CONTENT, talents: { ...(legacyTalents() as object), live: true, t4Live: true } });
+const t4off = buildContent({ ...RAW_CONTENT, talents: { ...(legacyTalents() as object), live: true, t4Live: false } });
+const off = buildContent({ ...RAW_CONTENT, talents: { ...(legacyTalents() as object), live: false } });
 type F = Record<string, true>;
 const L = 'khien_day_len';
 const B = 'giao_xuyen_nay';
@@ -118,7 +119,7 @@ describe('talentBuyCheck / talentSpend', () => {
   });
 
   it('AC-091-7-9 · nút nhỏ của Lối (dữ liệu thử): giá 1; cần tầng trước; đã có hiệu lực (E2-2a) nên mua được', () => {
-    const raw = structuredClone(RAW_CONTENT.talents) as { live: boolean; trees: { classId: string; branches: { nodes: Record<string, unknown>[] }[] }[] };
+    const raw = structuredClone(legacyTalents()) as { live: boolean; trees: { classId: string; branches: { nodes: Record<string, unknown>[] }[] }[] };
     raw.live = true;
     const g = raw.trees.find((t) => t.classId === 'guardian')!.branches[0]!;
     // R2: mỗi Lối chỉ 1 nút nhỏ → nút thử loại trừ đối xứng với hai nút nhỏ có sẵn.
@@ -232,7 +233,7 @@ describe('Độ Thuần Thục ⭐', () => {
 
 describe('khoá T4 riêng t4Live=false (B-K-251229-332, sửa PD-500)', () => {
   it('dữ liệu thật: TALENT_LIVE bật, t4Live tắt', () => {
-    const t = RAW_CONTENT.talents as { live: boolean; t4Live: boolean };
+    const t = legacyTalents() as { live: boolean; t4Live: boolean };
     expect([t.live, t.t4Live]).toEqual([true, false]);
   });
 

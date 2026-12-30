@@ -14,8 +14,9 @@ import { eventsKey, stateKey } from '../golden/scenarios';
 import { resolveLevel } from '../resolveLevel';
 import { World } from '../world';
 import { applyMinor, engineLoadoutOf, engineOptionsFor, laneOfLoadout } from './lanes';
+import { legacyTalents } from '@/content/legacyTalents';
 
-const live = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
+const live = buildContent({ ...RAW_CONTENT, talents: { ...(legacyTalents() as object), live: true, t4Live: true } });
 const snap = JSON.parse(readFileSync(fileURLToPath(new URL('./lanesMinor.fa718cd2.json', import.meta.url)), 'utf8')) as { loadouts: Record<string, unknown>; lanes: Record<string, unknown> };
 const CLASSES: ClassId[] = ['guardian', 'ranger', 'mage'];
 const lanesOf = (cls: ClassId) => talentTreeOf(live, cls)!.branches.filter((b) => b.laneId);
@@ -83,7 +84,7 @@ describe('G4 · ván n=1 Rừng có engines từ save T1–T3, băm = giá trị
 });
 
 describe('E2-2a · ván n=1 Rừng cờ Trấn Phái tắt: có cờ chiêu phụ cũng trùng bit (băm ghi ở 676b1a7a, cha của E2-2a)', () => {
-  const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
+  const off = buildContent({ ...RAW_CONTENT, talents: { ...(legacyTalents() as object), live: false } });
   const EXPECT: Record<string, string> = { guardian: '2952a89a3ecab716:0', mage: '05209f5ebeb933b7:0', ranger: '6ed7ba705ae18fd5:0' };
   const AUX_NODES: Record<string, string[]> = { guardian: ['cuu_ho.a', 'cuu_ho.b1'], mage: ['tuong_bang.a', 'tuong_bang.b2'], ranger: ['bay_day.a', 'bay_day.b1'] };
   it.each(CLASSES)('%s', (cls) => {

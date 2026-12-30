@@ -7,11 +7,13 @@ import { talentBuyCheck, talentT4Live } from '@/domain/character/talents';
 import type { CharacterRecord } from '@/domain/records';
 import { hintSetOf } from './laneHintModel';
 import { LaneHint } from './laneHint';
-import { talentModel, type LaneChip, type LoiView, type TierView } from './talentModel';
+import { RingBook } from './talentRing';
+import { RING_LAYOUT } from './talentRingLayout';
+import { elClass, loiIcon, ResetDialog } from './talentShared';
+import { ringModel, talentModel, type LoiView, type TierView } from './talentModel';
 import './talentTab.css';
 
-export const loiIcon = (key: string, k: string) => `icons/talent/${key}_${k}.svg`;
-export const elClass = (el: string) => `el-${el}`;
+export { elClass, loiIcon };
 
 export function Stars({ n }: { n: number }) {
   return (
@@ -63,55 +65,6 @@ function detailText(v: LoiView, t: TierView, t4Live: boolean): string {
 
 /** Ở Làng (Căn cứ ngoài ván, hoặc Balo mở trong ván Làng) mới mua tầng / tẩy điểm (DQ-8). */
 const inVillageNow = (app: App, inMaze: boolean) => !inMaze || app.store.get().inVillage;
-
-/** Hộp xác nhận 1 bước: tẩy điểm (`to` rỗng) hoặc đổi Lối (`to` = Lối mới); cả hai miễn phí, giữ ⭐ và đồ (US-091-8, US-092-5). */
-function ResetDialog({ v, to, onOk, onCancel }: { v: LoiView; to?: LaneChip; onOk: () => void; onCancel: () => void }) {
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.stopPropagation();
-      onCancel();
-    };
-    window.addEventListener('keydown', k, true);
-    return () => window.removeEventListener('keydown', k, true);
-  }, [onCancel]);
-  const from = v.lanes.find((l) => l.chosen) ?? v.lanes[0]!;
-  return (
-    <div class={`tp-veil ${elClass(v.el)}`} onPointerDown={(e) => e.target === e.currentTarget && onCancel()}>
-      <div class="tp-dlg" role="dialog" aria-label={to ? 'Đổi Lối Trấn Phái' : 'Tẩy điểm Trấn Phái'} data-testid={to ? 'talent-swap-confirm' : 'talent-reset-confirm'}>
-        <div class="row">
-          {to ? (
-            <>
-              <img src={loiIcon(from.key, 'loi')} alt="" />
-              <span class="big" aria-hidden="true">⇄</span>
-              <img src={loiIcon(to.key, 'loi')} alt="" />
-            </>
-          ) : (
-            <>
-              <span class="big" aria-hidden="true">↺</span>
-              <img src={loiIcon(v.key, 'loi')} alt="" />
-              <span class="tp-pips" aria-hidden="true">
-                {Array.from({ length: Math.min(3, v.spent) }, (_, i) => <i key={i} class="tp-pip spent" />)}
-                <span class="arrow">→</span>
-                {Array.from({ length: Math.min(3, v.spent) }, (_, i) => <i key={i} class="tp-pip free" />)}
-              </span>
-            </>
-          )}
-        </div>
-        <h3>{to ? 'Đổi Lối?' : 'Tẩy điểm?'}</h3>
-        <div class="keep">
-          <span>🪙 Miễn phí</span>
-          <span>⭐ Giữ nguyên</span>
-          <span>🎒 Giữ đồ</span>
-        </div>
-        <div class="btns">
-          <button class="tp-btn buy" data-nav data-testid={to ? 'talent-swap-ok' : 'talent-reset-ok'} aria-label={to ? 'Đổi Lối' : 'Tẩy điểm'} onClick={onOk}>{to ? '⇄ Đổi' : '↺ Tẩy'}</button>
-          <button class="tp-btn" data-nav data-testid={to ? 'talent-swap-cancel' : 'talent-reset-cancel'} aria-label="Thôi" onClick={onCancel}>✖ Thôi</button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function TalentBody({ app, c, v, inMaze, onSwapped }: { app: App; c: CharacterRecord; v: LoiView; inMaze: boolean; onSwapped: () => void }) {
   const [picked, setPicked] = useState<number | null>(null);
@@ -231,15 +184,21 @@ export function BookWithTalent({ app, c, inMaze, children }: { app: App; c: Char
   const v = talentModel(app.content, c, view);
   if (!v) return <>{children}</>; // dữ liệu Lối hỏng / nghề không có Lối → ẩn tab (DQ-7)
   const on = sub === 'talent';
+  const subTabs = (
+    <div class="tp-sub" role="tablist" aria-label="Sách">
+      <button type="button" role="tab" aria-selected={!on} aria-label="Kho chiêu" data-nav data-testid="book-sub-kit" onClick={() => setSub('kit')}>📖</button>
+      <button type="button" role="tab" aria-selected={on} aria-label="Trấn Phái ⭐" data-nav data-testid="book-sub-talent" onClick={() => setSub('talent')}>
+        <img src={loiIcon(v.key, 'loi')} alt="" />⭐
+      </button>
+    </div>
+  );
+  // Cây vòng tròn (nghề có `dir` trong dữ liệu và có toạ độ): cả tab do RingBook vẽ; nghề chưa làm lại dùng giao diện cũ theo Lối.
+  const rv = on ? ringModel(app.content, c) : null;
+  if (rv && RING_LAYOUT[rv.classId]) return <RingBook app={app} c={c} v={v} rv={rv} village={inVillageNow(app, inMaze)} subTabs={subTabs} onSwapped={() => setView(null)} />;
   return (
     <div class={`tp-book ${elClass(v.el)}`}>
       <div class="tp-head">
-        <div class="tp-sub" role="tablist" aria-label="Sách">
-          <button type="button" role="tab" aria-selected={!on} aria-label="Kho chiêu" data-nav data-testid="book-sub-kit" onClick={() => setSub('kit')}>📖</button>
-          <button type="button" role="tab" aria-selected={on} aria-label="Trấn Phái ⭐" data-nav data-testid="book-sub-talent" onClick={() => setSub('talent')}>
-            <img src={loiIcon(v.key, 'loi')} alt="" />⭐
-          </button>
-        </div>
+        {subTabs}
         {on && v.lanes.length > 1 && (
           <div class="tp-lanes" role="tablist" aria-label="Lối" data-testid="talent-lanes">
             {v.lanes.map((l) => (

@@ -4,11 +4,12 @@ import { buildContent, RAW_CONTENT, type ClassId, type Content } from '@/content
 import { talentSkillsOf } from './classKit';
 import { applyAuxMinor, talentBuyCheck, talentFlag } from './talents';
 import { storyFlag } from '../story/story';
+import { legacyTalents } from '@/content/legacyTalents';
 
 type F = Record<string, true>;
 type Raw = { live?: boolean; trees: { classId: string; branches: { laneId?: string; nodes: { id: string; kind?: string; skill?: { behavior: string }; skillId?: string; effect?: { param: string; delta: number; cap: number } }[] }[] }[] };
 const build = (mut?: (t: Raw) => void, live = true): Content => {
-  const t = structuredClone(RAW_CONTENT.talents) as Raw;
+  const t = structuredClone(legacyTalents()) as Raw;
   mut?.(t);
   return buildContent({ ...RAW_CONTENT, talents: { ...t, live } });
 };
