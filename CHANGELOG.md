@@ -71,6 +71,18 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chốt 10 quyết định còn thiếu cho đợt 0.9.2 và điền số vào bản yêu cầu (gợi ý Lối bằng 3 biểu tượng, huy hiệu vai, thưởng nhiệm vụ đội, giây hạ bước khi rớt mạng, chia nhóm tổ 6 bé, số đích 4 khoản nợ): chỉ tài liệu, game không đổi (Mia, K-251229-342).
 - Viết yêu cầu đợt 0.9.2 (19 mục: chuỗi phép nối nhau, 3 Lối thứ hai, đổi Lối, gợi ý Lối, nhiệm vụ đội Hội Đom Đóm, huy hiệu vai, tổ 6 bé ở làng, 4 việc còn nợ từ 0.9.1): chỉ thêm tài liệu, game không đổi (Celine, K-251229-338).
 - Chốt phạm vi đợt 0.9.2 (chỉ tài liệu, game không đổi): tách 0.9.2a (Lối thứ hai cho 3 nghề, đổi Lối, gợi ý Lối) và 0.9.2b (tổ 6 bé ở làng, nhiệm vụ Hội Đom Đóm, huy hiệu vai), đặt mục tiêu đo cho 4 khoản nợ của 0.9.1, và sửa lại quyết định cũ: tính năng Lối đã bật từ 0.9.1, chỉ chiêu cuối tầng 4 còn khoá (Mia, B-K-251229-337)
+## [0.9.4] · 2026-12-30
+
+- Màn Đăng ký mới có logo và anh hùng lớn, 3 đầu nghề, nút ▶ Chơi to; máy tính (có chuột, không cảm ứng) HUD gọn, nút nhỏ lại, thấy mê cung rộng hơn ~70–90 % (Sven, K-251230-525, DR-04/DR-05)
+- Hai bài kiểm tự động hết chập chờn: ca tự bán đồ nhận thêm phần thưởng đến khi có món bị bán, ca độ hiếm quầy hàng có trần thời gian 180 giây khi máy bận (K-251230-529, không đổi game).
+- Giáp Búa Kim (Hộ vệ cầm Búa) giờ hiện 6 tấm giáp lục giác thép viền năng lượng xanh và vòng nện dưới chân, khớp icon, thay cho vòng tấm đá xám trước đây (Heather, K-251230-522 · H-40 L05)
+- 53 icon chiêu theo vũ khí còn lại (Búa, Gậy 2 tay, Súng, Nỏ, Pháo) vẽ lại cùng kiểu 24 icon trước: hình theo hệ, cách bay theo vũ khí, không còn icon nào trông na ná nhau (Dom, K-251230-519)
+- Điểm Trấn Phái không bao giờ vượt 12 dù save cũ được hoàn thêm điểm: hoàn chỉ giúp có điểm sớm hơn (Charlie, K-251230-527)
+- Hộp cảnh báo Thử Luyện ghi đúng điểm thưởng 2 / 3 / 3 / 4 theo mốc, tên chiêu cuối của Xạ thủ gọn hơn; save cũ có Lối mở đủ 3 tầng được hoàn 1 điểm Trấn Phái mỗi Lối, chỉ một lần (Charlie, K-251230-477)
+- Sửa 8 bài kiểm tra tự động (chiêu theo vũ khí, hiệu ứng chiêu, ô chiêu, icon, vật nhặt, chìa khóa) hay treo vì gọi vào game trước khi game dựng xong màn hình chính, và bài chiêu theo vũ khí gán nhầm chiêu của vũ khí khác; game không đổi (Will, K-251230-526)
+- Quái ở Lâu Đài Nhật Nguyệt bớt dồn máu bé, Pháp sư và Xạ thủ không còn bị đánh đau hơn Hộ vệ ở các vùng khác; bảng đo trước/sau trong Docs/balance/k505/after.md (Hank, K-251230-514)
+- Sét Chuỗi bay bằng đạn tím hệ Sét thay vì quả cầu vàng, Lưới Dây Trói hiện lưới của Súng thay vì bẫy dây leo của Cung (Tommy, K-251230-518 · H-40 L02, L03; L01 Búa Lao Xa và L06 Balo đã sửa từ trước, thêm e2e giữ; L05 Giáp Búa Kim chờ Dom vẽ)
+- Chiêu mạnh dần theo mốc 10–50: vòng sáng, mảnh vỡ, lớp sáng + chấm tâm, đuôi mờ dần; Lối T0–T4 rõ từng bậc, 2 Lối cùng hệ khác màu phụ và biểu tượng (Will, K-251230-513)
 
 ## [0.9.3] · 2026-12-30
 - Thẻ Thử Luyện mở trong Nhật ký nhiệm vụ gọn hơn, danh sách vừa khung điện thoại nhỏ (667×375), không còn phải cuộn (Sven, K-251230-511)

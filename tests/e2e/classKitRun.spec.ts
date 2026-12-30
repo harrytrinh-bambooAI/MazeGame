@@ -15,7 +15,7 @@ for (const { cls, ids } of CASES) {
     page.on('pageerror', (e) => errors.push(e.message));
     await skipTutorials(page);
     await page.goto('/?res=1');
-    await page.waitForFunction(() => !!window.__mca?.app);
+    await page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title'); // chờ boot xong: boot đặt screen='title' sau cùng, play sớm bị đè mất 'playing'
     await page.evaluate(
       async ([c, list]) => {
         const app = window.__mca!.app;

@@ -1,4 +1,5 @@
 // Kích thước khung logic + tỉ lệ vẽ (D2/D3/D9, Docs/platform/MOBILE.md). Hàm thuần — test được ngoài trình duyệt.
+import { deviceHasTouch } from '@/app/touch';
 export const VIEW_W = 1280;
 export const VIEW_H = 720;
 /** Trần 21:9 (Xperia/máy 21:9 lấp đầy); rộng hơn nữa (vd. màn ngoài Galaxy Z Fold ~2,5:1) → viền đen mỏng hai bên. */
@@ -47,11 +48,24 @@ export function isPhoneCanvas(_cssH: number): boolean {
   return true;
 }
 
+/** DR-05: PC = có chuột (hover + pointer fine) VÀ không có cảm ứng (iPad có chuột vẫn là HUD cảm ứng, DQ-3) VÀ cạnh ngắn cửa sổ ≥ 700 CSS px. */
+export function isPcLayout(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || deviceHasTouch() || (navigator.maxTouchPoints ?? 0) > 0) return false;
+  return Math.min(window.innerWidth, window.innerHeight) >= 700;
+}
+/** DR-05: trần HUD PC — 1,13 CSS px / đơn vị HUD, nút cảm ứng ≤ 88 px, hệ số lề ≤ 1,35; camera 1,1 (boss 1,23). */
+export const PC_HUD_PX = 1.13;
+export const PC_TB_MAX = 88;
+export const PC_MARGIN_MAX = 1.35;
+export const PC_ZOOM = { phone: 1.1, boss: 1.23 } as const;
+
 /**
  * Đợt 1A: hệ số phóng camera nhân thêm vào ZOOM (tỉ lệ vẽ). Điện thoại: `phone` (1,3×) mặc định, `boss` (1,45×) khi boss thức;
  * D11: iPad/web dùng cùng hệ số như điện thoại. Kết quả = ZOOM × hệ số.
  */
 export function cameraZoomFactor(cssH: number, bossRoom: boolean, zoom: { phone: number; boss: number }): number {
   if (!isPhoneCanvas(cssH)) return 1;
+  if (isPcLayout()) return bossRoom ? PC_ZOOM.boss : PC_ZOOM.phone;
   return bossRoom ? zoom.boss : zoom.phone;
 }

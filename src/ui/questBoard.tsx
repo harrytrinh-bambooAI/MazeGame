@@ -1,5 +1,6 @@
 // Bảng nhiệm vụ chính theo cốt truyện (IN-22): tên nhiệm vụ + tiến độ (vd 2/5) + từng bước cần làm. Có [X], nút ≥ 44 px.
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { TALENT_GAIN } from '@/domain/character/talents';
 import { QUEST_REGION_ICON, questBoard, type QuestBoardMap, type QuestBoardTrial } from '@/app/questBoardApi';
 import { CloseX } from './closeX';
 import { useKeyboardNav } from './hooks';
@@ -62,10 +63,11 @@ function Doors({ m }: { m: QuestBoardMap }) {
 
 const trialIcon = (t: QuestBoardTrial, k = `t${t.tier}`) => `icons/talent/${t.laneId}_${k}.svg`;
 
-/** Hộp cảnh báo trước khi vào Thử Luyện (US-093-4a, SPEC-093-D2 §2 `warn`): thua là về Làng, hạ boss được +2 điểm; hiện mỗi lần. */
+/** Hộp cảnh báo trước khi vào Thử Luyện (US-093-4a, SPEC-093-D2 §2 `warn`): thua là về Làng, hạ boss được +2 / +3 / +3 / +4 điểm theo mốc; hiện mỗi lần. */
 function TrialWarn({ t, onGo, onNo }: { t: QuestBoardTrial; onGo: () => void; onNo: () => void }) {
   const boss = t.boss!;
-  const say = `Thử luyện: thua là về Làng làm lại. Hạ ${boss.name} được 2 điểm Trấn Phái`;
+  const gain = TALENT_GAIN[Number(t.id.split('-').pop())] ?? 2;
+  const say = `Thử luyện: thua là về Làng làm lại. Hạ ${boss.name} được ${gain} điểm Trấn Phái`;
   const app = questBoard.get()?.app;
   if (app) useAutoRead(app, say);
   useEffect(() => {
@@ -86,7 +88,7 @@ function TrialWarn({ t, onGo, onNo }: { t: QuestBoardTrial; onGo: () => void; on
         </div>
         <div class="tw-cells">
           <div class="tw-cell bad"><span class="ic" aria-hidden="true">💀➜🏘</span><span>thua: làm lại</span></div>
-          <div class="tw-cell ok"><span class="ic" aria-hidden="true">🎁 +◆2</span><span>điểm Trấn Phái</span></div>
+          <div class="tw-cell ok"><span class="ic" aria-hidden="true">🎁 +◆{gain}</span><span>điểm Trấn Phái</span></div>
         </div>
         <div class="btns">
           <button type="button" class="tp-btn buy tw-go" data-nav data-testid="trial-warn-go" aria-label="Vào thử luyện" onClick={onGo}>▶ Vào</button>

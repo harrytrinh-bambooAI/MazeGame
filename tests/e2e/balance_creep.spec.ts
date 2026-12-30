@@ -8,7 +8,7 @@ test('BAL-08: Hộ vệ cấp 23 ở Rừng không giết quái bằng một đ�
   page.on('pageerror', (e) => errors.push(e.message));
   await skipTutorials(page);
   await page.goto('/?res=1');
-  await page.waitForFunction(() => !!window.__mca?.app);
+  await page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title'); // chờ boot xong: boot đặt screen='title' sau cùng, play sớm bị đè mất 'playing'
   await page.evaluate(async () => {
     const app = window.__mca!.app;
     const ch = await app.createCharacter({ name: 'Sua', classId: 'guardian', gender: 'female' });

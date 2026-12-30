@@ -7,6 +7,8 @@ import type { HeroShot, Projectile } from '@/sim/world';
 import { COLORS, DEPTH, FONT, RES } from '../config';
 import { ParticleBudget } from './juice';
 import { CASTLE_FX, isMoonOrb, moonOrbClip, moonOrbLook, moonTrail, mouthAt, mouthGlow, resetRing, slideMarks, turnRingAlpha } from './castleFx';
+import { SkillProgView } from './skillProgView';
+import type { SkillFxConfig } from '@/content/skillFxSchemas';
 import { SWAMP_FX, burstParticle, chargeFill, chargeRadius, shieldArc, shieldFlashAlpha, sporeTrail } from './swampFx';
 
 interface TelegraphFx {
@@ -38,6 +40,8 @@ export class FxView {
   private projectiles = new Map<number, Phaser.GameObjects.Sprite>();
   /** Vệt hồng sau quả bào tử Đầm (vẽ trên lớp sương để thấy trong sương, AC-M4SWAMP-10-1). */
   private trails = new Map<number, Phaser.GameObjects.Graphics>();
+  /** Chiêu mạnh dần theo mốc (FX-PROGRESSION-094): vòng, lớp sáng, lõi, hạt, đuôi mờ. */
+  readonly prog: SkillProgView;
 
   constructor(
     private scene: Phaser.Scene,
@@ -45,6 +49,7 @@ export class FxView {
     /** Giảm chuyển động (cài đặt): fx Đầm giữ hình tĩnh, không nhấp nháy. */
     private reduceMotion: () => boolean = () => false,
   ) {
+    this.prog = new SkillProgView(scene, (x, y, c, n) => this.burst(x, y, c, n), reduceMotion);
     this.sparks = scene.add
       .particles(0, 0, 'ph_spark', {
         speed: { min: 90, max: 260 },
@@ -74,6 +79,11 @@ export class FxView {
         emitting: false,
       })
       .setDepth(DEPTH.fx);
+  }
+
+  /** Nạp bảng hiệu ứng chiêu mạnh dần (content.skillFx); chưa nạp = không vẽ lớp thêm. */
+  setSkillFx(cfg: SkillFxConfig) {
+    this.prog.cfg = cfg;
   }
 
   /** Đặt trần hạt mỗi khung (120 trên điện thoại, 240 trên máy tính). */
@@ -267,7 +277,7 @@ export class FxView {
         // IN-58/IN-60: đổi hình theo vũ khí ở lớp hình (tên fx trong combat.json giữ nguyên vì golden băm tên). Gậy 1 tay = light_orb;
         // light_orb_big bán kính 14: Pháo = cannon_shot, Quyền trượng = scepter_orb (chiêu dùng light_orb_big bán kính 11 giữ nguyên); Nỏ = arrow → crossbow_bolt (đóng DQ-WV-04).
         const wp = weaponOf(p.ownerSeat);
-        const fx = p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : p.fx;
+        const fx = p.fx === 'light_orb' ? 'wand_bolt' : p.fx === 'light_orb_big' && p.radius === 14 ? (wp === 'beam_cannon' ? 'cannon_shot' : 'scepter_orb') : p.fx === 'light_orb_big' && p.radius === 11 ? 'kit_mage_set_10' : p.fx === 'arrow' && wp === 'crossbow' ? 'crossbow_bolt' : p.fx;
         const atlas = ['fx_ranged', 'fx_magic', 'fx_skills', 'fx_skills_ranger', 'fx_weapons'].find((a) => this.scene.anims.exists(`${a}.${fx}.side`));
         // B-293: thiếu atlas (chưa tải xong / đã nhả khi đổi vùng) thì KHÔNG vẽ hình thay, khung sau thử lại tới khi có clip đúng.
         if (!atlas) continue;
@@ -282,7 +292,12 @@ export class FxView {
       const q = shotPose(p.vel.x, p.vel.y, cx, cy);
       s.setRotation(q.rot).setFlipY(q.flipY).setPosition(q.x, q.y);
       s.setDepth(DEPTH.actors + p.pos.y + 1);
+      if (p.fx.startsWith('kit_')) {
+        const k = s.anims.currentAnim?.key;
+        if (k) this.prog.followShot(p.id, s, k, p.fx);
+      }
     }
+    this.prog.dropShots(alive);
     for (const [id, s] of this.shots) {
       if (!alive.has(id)) {
         s.destroy();
@@ -305,12 +320,12 @@ export class FxView {
    * nên dời xuống 48 px × tỉ lệ. `radius` (px thế giới) → phóng sao cho vòng vùng trong khung (54 px) khớp bán kính thật.
    * `holdMs` > 0: giữ khung cuối rồi mờ dần ở cuối (vùng làm chậm). Trả false nếu chưa có clip → bên gọi vẽ hình thay.
    */
-  skillClip(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; pivot?: [number, number]; flipY?: boolean } = {}): boolean {
+  skillClip(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; pivot?: [number, number]; flipY?: boolean; noProg?: boolean } = {}): boolean {
     return !!this.skillSprite(clip, x, y, o);
   }
 
   /** Như skillClip nhưng trả sprite (null nếu chưa có clip). `holdMs` < 0: giữ khung cuối tới khi bên gọi tự xóa. */
-  private skillSprite(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; depth?: number; pivot?: [number, number]; flipY?: boolean } = {}): Phaser.GameObjects.Sprite | null {
+  private skillSprite(clip: string, x: number, y: number, o: { radius?: number; rot?: number; holdMs?: number; depth?: number; pivot?: [number, number]; flipY?: boolean; noProg?: boolean } = {}): Phaser.GameObjects.Sprite | null {
     const key = ['fx_skills', 'fx_skills_ranger', 'fx_weapons'].map((a) => `${a}.${clip}.side`).find((k) => this.scene.anims.exists(k));
     if (!key) return null;
     const k = o.radius ? o.radius / 54 : 1;
@@ -338,6 +353,8 @@ export class FxView {
       if (o.holdMs < 0 || !s.active) return;
       this.scene.tweens.add({ targets: s, alpha: 0, delay: Math.max(0, o.holdMs - 300), duration: 300, onComplete: () => s.destroy() });
     });
+    // Chiêu kit_* theo mốc: thêm lớp mạnh dần chồng lên clip (không đổi clip / bán kính). Clip hình Lối (engineFxView) tắt bằng noProg.
+    if (!o.noProg) this.prog.layers(clip, x, y, { clone: s, key, hold: !!o.holdMs });
     return s;
   }
 
@@ -370,7 +387,8 @@ export class FxView {
         g.fillStyle(0xffe28a, 0.1).fillCircle(ev.x, ev.y, ev.radius);
         this.scene.tweens.add({ targets: g, alpha: 0, delay: Math.max(0, ev.ms - 300), duration: 300, onComplete: () => g.destroy() });
       }
-      return this.burst(ev.x, ev.y, 0xffd23f, 10);
+      if (!this.prog.has(ev.fx)) this.burst(ev.x, ev.y, 0xffd23f, 10); // có bảng mốc → hạt theo bảng, bỏ hạt cũ
+      return;
     }
     const clip = CLIP[ev.fx];
     const hasClip = !!clip && this.skillClip(clip, ev.x, ev.y, { radius: ev.fx === 'dash' ? 56 : ev.radius, holdMs: ev.fx === 'dash' ? 0 : ev.ms });
@@ -429,7 +447,8 @@ export class FxView {
       const g = this.scene.add.graphics().setDepth(DEPTH.actors + Math.max(ev.y1, ev.y2));
       g.lineStyle(10, col, 0.18).lineBetween(ev.x1, ev.y1 - 22, ev.x2, ev.y2 - 22);
       fade(g);
-      this.burst((ev.x1 + ev.x2) / 2, (ev.y1 + ev.y2) / 2, col, 10);
+      const pid = clip ?? (ev.fx === 'rock' ? 'kit_guardian_tho_30' : '');
+      if (!(pid && this.prog.layers(pid, (ev.x1 + ev.x2) / 2, (ev.y1 + ev.y2) / 2 - 22))) this.burst((ev.x1 + ev.x2) / 2, (ev.y1 + ev.y2) / 2, col, 10);
       return;
     }
     const g = this.scene.add.graphics().setDepth(DEPTH.actors + Math.max(ev.y1, ev.y2) + 2);
@@ -467,7 +486,7 @@ export class FxView {
     this.roots.delete(ev.id);
     // Bẫy dựng bằng clip riêng của Dây Trói (lô 2) → trúng thì quấn clip _wrap 3 s (rootMs) lên quái.
     // Chiêu theo vũ khí (Súng/Nỏ/Pháo): clip quấn = <id chiêu>_wrap, thời gian trói lấy từ rootMs của chiêu.
-    const rootClip = g instanceof Phaser.GameObjects.Sprite ? /kit_ranger_thucvat_30\w*/.exec(g.anims.currentAnim?.key ?? '')?.[0] : undefined;
+    const rootClip = g instanceof Phaser.GameObjects.Sprite ? /kit_ranger_thucvat_\d+\w*/.exec(g.anims.currentAnim?.key ?? '')?.[0] : undefined;
     const wrap = rootClip ? { clip: `${rootClip}_wrap`, ms: Number(g?.getData('rootMs') ?? 3000) } : undefined;
     if (g) this.scene.tweens.add({ targets: g, alpha: 0, duration: 200, onComplete: () => g.destroy() });
     if (!ev.hit) return;
@@ -514,7 +533,7 @@ export class FxView {
     const CLIP: Record<string, string> = { star: 'star_rain_3', light: 'light_storm_3' };
     const clip = CLIP[ev.fx] ?? (ev.fx.startsWith('kit_') ? ev.fx : undefined); // kit_*: clip riêng theo id chiêu (IN-41a)
     if (clip && this.skillClip(clip, ev.x, ev.y, { radius: ev.radius })) {
-      this.burst(ev.x, ev.y, col, 10);
+      if (!this.prog.has(clip)) this.burst(ev.x, ev.y, col, 10);
       return col;
     }
     this.burst(ev.x, ev.y, col, 22);

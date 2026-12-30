@@ -1,0 +1,91 @@
+/* DR-04 (K-251230-525): màn Đăng ký = màn chào có logo + anh hùng lớn (Docs/design/DR-04-05-SPEC.md §5). Chỉ đổi hình, không đổi hành vi. */
+.overlay.lobby-reg {
+  --cls: #2f6bff;
+  background:
+    radial-gradient(ellipse 38% 55% at 27% 62%, color-mix(in srgb, var(--cls) 38%, transparent), transparent 70%),
+    linear-gradient(180deg, #1b1840, #14122b 55%, #0b0a19);
+  transition: background 0.2s;
+  overflow: hidden;
+}
+.lobby-reg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(45, 226, 255, 0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(45, 226, 255, 0.16) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 40% 55% at 27% 62%, #000, transparent 75%);
+  mask-image: radial-gradient(ellipse 40% 55% at 27% 62%, #000, transparent 75%);
+}
+.lobby-reg > .lobby-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 12px;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  align-items: center;
+}
+.lobby-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 0 }
+.lobby-hero-img { width: min(calc(58vh / var(--ui-z, 1)), 300px); height: min(calc(58vh / var(--ui-z, 1)), 300px); object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55)) }
+.lobby-gender { display: flex; gap: 8px; justify-content: center; flex-wrap: nowrap }
+.lobby-gender .chip { min-height: 44px; min-width: 88px; background: #1a1d40cc; color: var(--text); font-size: 0.95em; white-space: nowrap }
+.lobby-gender .chip.selected { color: var(--cyan); border-color: var(--cyan) }
+.lobby-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; align-self: center; padding-right: 2px }
+.lobby-logo { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--font-title); font-weight: 800; font-size: 25px; line-height: 0.95; background: none }
+.lobby-panel:has(.lobby-corner > *) .lobby-logo { padding-right: 150px }
+.lobby-logo span { white-space: nowrap }
+.lobby-logo img { flex: none; width: 58px; height: 58px }
+.lobby-logo span { background: linear-gradient(180deg, #bff7ff, #2de2ff 55%, #ffd23f); -webkit-background-clip: text; background-clip: text; color: transparent }
+.lobby-reg .register { margin: 0; gap: 2px }
+.lobby-reg .register input.name { min-height: 44px; font-size: 1.05em; padding: 6px 12px; box-sizing: border-box; border-color: var(--cyan) }
+.lobby-reg .register small { font-size: 0.75em; min-height: 0 }
+.lobby-reg .register small:empty { display: none }
+.lobby-reg .classes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
+.lobby-reg .class-card {
+  min-height: 44px;
+  padding: 4px 2px;
+  gap: 3px;
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: none;
+  color: var(--muted);
+  text-align: center;
+}
+.lobby-reg .head-pic {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  background-color: #1a1d40;
+  background-repeat: no-repeat;
+  background-size: 190%;
+  background-position: 50% 12%;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.lobby-reg .class-card.selected { color: var(--text) }
+.lobby-reg .class-card.selected .head-pic { border-color: var(--class-color); box-shadow: 0 0 0 3px #14122b, 0 0 16px var(--class-color) }
+.lobby-reg .class-card:disabled { opacity: 0.5 }
+.lobby-reg .class-name { font-size: 12px; line-height: 1.1; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-title) }
+.lobby-reg .soon { font-size: 10px }
+.lobby-reg .lobby-play { width: 100%; min-width: 0; min-height: 64px; height: 64px; padding: 0 12px; font-size: 26px; border-radius: 16px }
+.lobby-reg .lobby-play:disabled { opacity: 0.4; animation: none; cursor: not-allowed }
+.lobby-corner { position: absolute; top: 0; right: 0; display: flex; gap: 6px; align-items: center }
+.lobby-corner .btn { min-width: 44px; min-height: 44px; padding: 0 10px; font-size: 20px }
+.lobby-reg .help { display: flex; position: absolute; right: 0; bottom: 0; max-width: 46%; font-size: 11px; color: var(--muted); gap: 4px 8px; flex-wrap: wrap; justify-content: flex-end; margin: 0 }
+body.touch-on .lobby-reg .help { display: none }
+@media (prefers-reduced-motion: reduce) {
+  .overlay.lobby-reg, .lobby-reg .head-pic { transition: none }
+  .lobby-reg .lobby-play { animation: none }
+}
+.lobby-reg .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0 }

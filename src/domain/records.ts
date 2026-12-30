@@ -3,8 +3,8 @@
 import { z } from 'zod';
 import { ClassId, RarityId, SlotId } from '@/content';
 
-/** v2 (E7–E9): item.affixes/paidPrice/junk, character.autosell, store mới sales/shops/mazes. */
-export const SAVE_VERSION = 2;
+/** v2 (E7–E9): item.affixes/paidPrice/junk, character.autosell, store mới sales/shops/mazes. v3 (K-477): cờ hoàn điểm Trấn Phái `talrefund:*`. */
+export const SAVE_VERSION = 3;
 
 export const Gender = z.enum(['male', 'female']);
 export type Gender = z.infer<typeof Gender>;

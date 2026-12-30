@@ -136,7 +136,8 @@ export class Enemy {
       this.hp = this.maxHp = Math.round(this.maxHp * (e ? creep.eliteHp : creep.hp));
       this.atk = Math.round(this.atk * (e ? creep.eliteAtk : creep.atk));
       if (creep.heroHit && creep.minHits > 0) this.hp = this.maxHp = Math.max(this.maxHp, Math.round(creep.minHits * (e ? creep.eliteHp : 1) * mitigate(creep.heroHit, this.defense)));
-      if (creep.heroHp && creep.minHitPct > 0) this.atk = Math.max(this.atk, Math.ceil((creep.minHitPct * creep.heroHp * (50 + (creep.heroDef ?? 0))) / 50));
+      // K-251230-514 (1A): đòn quái thường = đúng % máu bé (không còn max với đòn gốc), để nghề giòn không ăn nhiều % hơn nghề trâu.
+      if (creep.heroHp && creep.minHitPct > 0) this.atk = Math.ceil((creep.minHitPct * creep.heroHp * (50 + (creep.heroDef ?? 0))) / 50);
       if (!e) {
         this.speedMul = creep.speed;
         this.sightMul = creep.speed;
@@ -146,7 +147,7 @@ export class Enemy {
     // 0.7.11 (live): đòn tinh anh ≥ eliteVsCreep × đòn quái thường cùng loại (trước nhân theo số người, nhân như nhau nên giữ tỉ lệ).
     if (creep?.eliteVsCreep && this.elite) {
       let n = Math.round(enemyStats(this.def, this.level).atk * creep.atk);
-      if (creep.heroHp && creep.minHitPct > 0) n = Math.max(n, Math.ceil((creep.minHitPct * creep.heroHp * (50 + (creep.heroDef ?? 0))) / 50));
+      if (creep.heroHp && creep.minHitPct > 0) n = Math.ceil((creep.minHitPct * creep.heroHp * (50 + (creep.heroDef ?? 0))) / 50);
       if (creep.heavyIds?.includes(this.def.id) && creep.heavyMul) n = Math.round(n * creep.heavyMul);
       this.atk = Math.max(this.atk, Math.round(n * creep.eliteVsCreep));
     }

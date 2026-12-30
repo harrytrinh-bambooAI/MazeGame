@@ -32,14 +32,17 @@ for (const vp of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
     test.use({ viewport: vp, hasTouch: true });
 
     for (const [cls, el] of [['guardian', 'kim'], ['mage', 'set'], ['ranger', 'thucvat']] as const) {
-      test(`AC-092-17-3 · ${cls}: họ hình theo fxPrefix + icon của hệ ${el}, cỡ theo tầng`, async ({ page }) => {
+      test(`AC-092-17-3 · ${cls}: họ hình theo fxPrefix + icon Lối trong hệ ${el} từ T1, cỡ theo tầng`, async ({ page }) => {
         await play(page, cls);
         const es = await app<{ icons: string[]; fxPrefix: string }>(page, `return app.content.engines.elementStyles['${el}'];`);
         const t0 = await page.evaluate(HIT(cls, 0)) as { st: { icon: string; fxPrefix: string }; anims: string[]; texts: string[] };
+        const t1 = await page.evaluate(HIT(cls, 1)) as { texts: string[] };
         const t4 = await page.evaluate(HIT(cls, 4)) as { anims: string[]; texts: string[] };
         expect(t0.st.fxPrefix).toBe(es.fxPrefix);
-        expect(t0.st.icon).toBe(es.icons[0]);
-        expect(t0.texts.some((t) => t.startsWith(es.icons[0]!)), `số gộp ${t0.texts}`).toBe(true);
+        // FX-PROGRESSION-094 §4.1–4.2: icon theo Lối (một trong icon của hệ) và chỉ đứng trước số từ T1; T0 chỉ hạt.
+        expect(es.icons).toContain(t0.st.icon);
+        expect(t0.texts.some((t) => t.startsWith(t0.st.icon)), `T0 không icon: ${t0.texts}`).toBe(false);
+        expect(t1.texts.some((t) => t.startsWith(t0.st.icon)), `T1 có icon: ${t1.texts}`).toBe(true);
         expect(t0.anims.some((a) => a.includes(`${es.fxPrefix}10`)), `T0 clip ${t0.anims}`).toBe(true);
         expect(t4.anims.some((a) => a.includes(`${es.fxPrefix}50`)), `T4 clip ${t4.anims}`).toBe(true);
       });

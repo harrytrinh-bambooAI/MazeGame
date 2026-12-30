@@ -7,9 +7,10 @@ import { TILE } from '@/sim/grid';
 import { COLORS, DEPTH } from '../config';
 import { DamageMerger, EngineParticleBudget, mergedLabel, remoteFx, tierFx } from './engineFx';
 import type { FxView } from './FxView';
+import { planTier } from './skillProg';
 
 /** Kiểu vẽ cỗ máy: màu + tầng; `icon` / `fxPrefix` = của hệ (AC-092-17-3), vắng thì chỉ có hạt màu. */
-export type EngineStyle = { color: number; tier: number; icon?: string; fxPrefix?: string };
+export type EngineStyle = { color: number; tier: number; icon?: string; fxPrefix?: string; element?: string; lane?: { color2: string; shape: 'in' | 'out' } };
 
 /** Mã clip họ hình của hệ theo tầng: T0..T4 → `<fxPrefix>10..50`. */
 export const engineClipOf = (st: EngineStyle) => (st.fxPrefix ? `${st.fxPrefix}${(st.tier + 1) * 10}` : '');
@@ -26,7 +27,8 @@ export function engineStyleOf(content: Content, classId: ClassId, flags?: Readon
   const hex = el?.colors[0] ?? '#ffffff';
   const owned = flags ? talentOwned(content, classId, flags) : new Set<string>();
   const tier = Math.max(0, ...branch.nodes.filter((n) => owned.has(n.id)).map((n) => n.tier));
-  return { color: parseInt(hex.slice(1), 16), tier, icon: el?.icons[0], fxPrefix: el?.fxPrefix };
+  // Màu phụ + icon + hình dạng theo Lối (FX-PROGRESSION-094 §4.2): 2 Lối cùng hệ không còn giống nhau; vắng thì như hệ.
+  return { color: parseInt(hex.slice(1), 16), tier, icon: lane.fx?.icon ?? el?.icons[0], fxPrefix: el?.fxPrefix, element: lane.element, lane: lane.fx && { color2: lane.fx.color2, shape: lane.fx.shape } };
 }
 
 export class EngineFxView {
@@ -46,7 +48,9 @@ export class EngineFxView {
 
   /** Đòn cỗ máy của chính mình (enemyHit eng:true). */
   hit(ev: { uid: number; damage: number; x: number; y: number }, style: EngineStyle, now: number) {
-    this.icon = style.icon ?? '';
+    const cfg = this.fx.prog.cfg;
+    // Icon Lối đứng trước số từ T1 (T0 chỉ hạt).
+    this.icon = !cfg || planTier(cfg, style.tier, style.element ?? '', style.lane).icon ? style.icon ?? '' : '';
     this.merger.add(ev.uid, ev.damage, ev.x, ev.y, now);
     this.spawn(ev.x, ev.y, style);
   }
@@ -61,13 +65,40 @@ export class EngineFxView {
   private spawn(x: number, y: number, style: EngineStyle, want = tierFx(style.tier).particles) {
     const n = this.budget.take(want);
     if (n > 0) {
-      this.fx.burst(x, y, style.color, n, tierFx(style.tier));
+      const cfg = this.fx.prog.cfg;
+      const plan = cfg ? planTier(cfg, style.tier, style.element ?? '', style.lane) : null;
+      // T2+: nửa hạt tô màu phụ của Lối (màu chính vẫn theo hệ để nhận ra hệ).
+      const second = plan?.color2 != null ? Math.floor(n / 2) : 0;
+      this.fx.burst(x, y, style.color, n - second, tierFx(style.tier));
+      if (second > 0) this.fx.burst(x, y, plan!.color2!, second, tierFx(style.tier));
+      if (plan && (plan.rings > 0 || plan.core)) this.tierMarks(x, y, plan);
       const clip = engineClipOf(style); // họ hình của hệ, cỡ theo tầng (thiếu clip → chỉ còn hạt)
-      if (clip) this.fx.skillClip(clip, x, y - 24, { radius: 20 + 8 * style.tier });
+      if (clip) this.fx.skillClip(clip, x, y - 24, { radius: 20 + 8 * style.tier, noProg: true });
     }
     if (this.budget.overflow > 0) this.ring = { x, y, scale: 1 + Math.min(2, this.budget.overflow / this.budget.cap), color: style.color };
     this.lastDrawn += n;
     this.lastOverflow = this.budget.overflow;
+  }
+
+  private marksAt = 0;
+  /** Chi tiết theo tầng: T2 vòng mảnh 1 nét, T3 + lõi trắng, T4 vòng chia đoạn 2 nét. Co vào ('in') hoặc bắn ra ('out') theo Lối; tối đa 1 lần / 120 ms. */
+  private tierMarks(x: number, y: number, plan: ReturnType<typeof planTier>) {
+    const now = this.scene.time.now;
+    if (now - this.marksAt < 120) return;
+    this.marksAt = now;
+    const reduce = this.reduceMotion();
+    const g = this.scene.add.graphics().setDepth(DEPTH.fx).setPosition(x, y - 24);
+    const R = 18 * plan.size;
+    if (plan.rings === 1 && plan.ring1Color !== null) g.lineStyle(2, plan.ring1Color, 0.9).strokeCircle(0, 0, R);
+    if (plan.rings === 2 && plan.ring2Color !== null) {
+      for (const [r, w] of [[R, 4], [R * 0.78, 2]] as const) {
+        g.lineStyle(w, plan.ring2Color, 0.95);
+        for (let i = 0; i < 8; i++) g.beginPath().arc(0, 0, r, (i * Math.PI) / 4 + 0.12, ((i + 1) * Math.PI) / 4 - 0.12).strokePath();
+      }
+    }
+    if (plan.core) g.fillStyle(0xffffff, 0.95).fillCircle(0, 0, R * 0.3);
+    g.setScale(reduce ? 1 : plan.shape === 'in' ? 1.6 : 0.7);
+    this.scene.tweens.add({ targets: g, scale: reduce ? 1 : plan.shape === 'in' ? 0.7 : 1.6, alpha: 0, duration: 320, onComplete: () => g.destroy() });
   }
 
   /** Đầu mỗi khung: đặt lại trần, xả số đã gộp (mỗi quái một số), vẽ vòng gộp nếu có phần vượt. */

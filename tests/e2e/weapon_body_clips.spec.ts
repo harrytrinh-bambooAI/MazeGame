@@ -3,6 +3,7 @@ import { skipTutorials, waitForMaze } from './helpers';
 
 // Hank K-251227-159: Bơ (Xạ thủ) cầm Pháo / Nỏ dùng clip thân riêng (đứng / chạy / bắn).
 test.use({ viewport: { width: 667, height: 375 } });
+test.setTimeout(240_000); // sim chạy theo khung hình thật: máy tải nặng 90 s không đủ cho 2 vũ khí × (đứng, chạy, bắn)
 
 const seenClips = (page: Page) => page.evaluate(`[...window.__seen]`) as Promise<string[]>;
 
@@ -20,7 +21,7 @@ const wait = async (page: Page, ms: number) => {
 test('Bơ cầm Pháo và Nỏ: đứng / chạy / bắn dùng clip thân mới', async ({ page }) => {
   await skipTutorials(page);
   await page.goto('/?res=1');
-  await page.waitForFunction(() => !!window.__mca?.app);
+  await page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title'); // chờ boot xong: boot đặt screen='title' sau cùng, play sớm bị đè mất 'playing'
   await page.evaluate(async () => {
     const app = window.__mca!.app;
     const ch = await app.createCharacter({ name: 'Bo', classId: 'ranger', gender: 'male' });

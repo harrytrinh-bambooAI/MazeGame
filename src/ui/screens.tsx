@@ -11,8 +11,8 @@ import { isShortRun } from '@/domain/race';
 import { charPanel } from '@/app/charPanelApi';
 import { kitFormIds, kitWeaponOf } from '@/domain/character/classKit';
 import { SettingsScreen } from './settings';
-import { AtlasSprite } from './atlasSprite';
 import './uiShared.css';
+import './registerLobby.css';
 import { CloseX } from './closeX';
 import { ReloadButton } from './reloadButton';
 import { UpdateChip } from './updateChip';
@@ -557,81 +557,94 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
   };
   if (byId) return <IdLogin app={app} onBack={() => setById(false)} onOk={(id) => { const c = app.store.get().characters.find((x) => x.id === id); setById(false); if (c) (enterAppMode(), void app.enterVillage(c.id)); }} />;
   const msg = error || (name.trim() ? problem : touched ? problem : null);
+  const sx = gender === 'female' ? 'f' : 'm';
+  const cls = app.content.classes.get(classId);
   return (
-    <div class="overlay center" ref={ref}>
-      <div class="panel wide register-panel">
-        <div class="eyebrow">Người chơi mới</div>
-        <h2>Bạn là ai trong Đội Thám Hiểm?</h2>
-        <label class="register">
-          <span>Tên người chơi</span>
-          <div class="name-wrap">
-            <input
-              class="name"
-              data-nav
-              data-autofocus
-              data-testid="register-name"
-              maxLength={24}
-              placeholder={`Ví dụ: ${HERO_PRESET[classId]?.name ?? 'Sữa'}`}
-              value={name}
-              onFocus={(e) => (e.target as HTMLInputElement).select()}
-              onInput={(e) => {
-                setName((e.target as HTMLInputElement).value);
-                setNameAuto(false);
-                setError('');
-              }}
-              onKeyDown={(e) => e.key === 'Enter' && void start()}
-            />
-            <button
-              type="button"
-              class="name-dice"
-              data-nav
-              data-testid="name-dice"
-              aria-label="Đổi tên ngẫu nhiên"
-              disabled={busy || presetNames.filter((n) => !app.nameProblem(n)).length < 2}
-              onClick={dice}
-            >
-              🎲
-            </button>
-          </div>
-          <small class={msg ? 'warn' : name.trim() ? 'ok' : 'muted'} data-testid="register-msg">
-            {msg ?? (name.trim() ? '✓ Tên dùng được' : '')}
-          </small>
-        </label>
-        <div class="classes">
-          {[...app.content.classes.values()].map((c) => {
-            const info = CLASS_INFO[c.id];
-            return (
-              <button
-                key={c.id}
-                class={`class-card ${classId === c.id ? 'selected' : ''}`}
-                style={{ '--class-color': c.color }}
-                data-nav
-                aria-label={`${c.name}: ${info.blurb}`}
-                title={info.blurb}
-                disabled={!info.ready}
-                onClick={() => {
-                  setClassId(c.id);
-                  const p = HERO_PRESET[c.id];
-                  if (p) setGender(p.gender);
-                  if (nameAuto) setName(freeName(p?.name));
-                }}
-              >
-                <AtlasSprite group={`${c.id}_${(HERO_PRESET[c.id]?.gender ?? gender) === 'female' ? 'f' : 'm'}`} names={['idle_down']} size={56} loop={false} />
-                <span class="class-name">{c.name}</span>
-                {!info.ready && <span class="soon">Sắp có</span>}
+    <div class="overlay center lobby-reg" ref={ref} style={{ '--cls': cls?.color ?? '#2F6BFF' }}>
+      <div class="panel wide lobby-panel" role="dialog" aria-label="Người chơi mới. Bạn là ai trong Đội Thám Hiểm?">
+        <h2 class="sr-only">Bạn là ai trong Đội Thám Hiểm?</h2>
+        <div class="lobby-hero">
+          <img class="lobby-hero-img" src={`/ui/lobby/${classId}_${sx}.svg`} alt={`Anh hùng ${cls?.name ?? ''}`} onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} />
+          <div class="row lobby-gender">
+            {(['male', 'female'] as const).map((g) => (
+              <button key={g} class={`chip ${gender === g ? 'selected' : ''}`} data-nav onClick={() => setGender(g)}>
+                {g === 'male' ? '👦 Nam' : '👧 Nữ'}
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
-        <div class="register-foot">
-        <div class="row">
-          {(['male', 'female'] as const).map((g) => (
-            <button key={g} class={`chip ${gender === g ? 'selected' : ''}`} data-nav onClick={() => setGender(g)}>
-              {g === 'male' ? 'Nam' : 'Nữ'}
-            </button>
-          ))}
+        <div class="lobby-side">
+          <h1 class="lobby-logo">
+            <img src="/ui/logo-emblem.svg" alt="" aria-hidden="true" width={58} height={58} onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} />
+            <span>Mê Cung<br />Ánh Sáng</span>
+          </h1>
+          <label class="register">
+            <div class="name-wrap">
+              <input
+                class="name"
+                data-nav
+                data-autofocus
+                data-testid="register-name"
+                aria-label="Tên người chơi"
+                maxLength={24}
+                placeholder={`Ví dụ: ${HERO_PRESET[classId]?.name ?? 'Sữa'}`}
+                value={name}
+                onFocus={(e) => (e.target as HTMLInputElement).select()}
+                onInput={(e) => {
+                  setName((e.target as HTMLInputElement).value);
+                  setNameAuto(false);
+                  setError('');
+                }}
+                onKeyDown={(e) => e.key === 'Enter' && void start()}
+              />
+              <button
+                type="button"
+                class="name-dice"
+                data-nav
+                data-testid="name-dice"
+                aria-label="Đổi tên ngẫu nhiên"
+                disabled={busy || presetNames.filter((n) => !app.nameProblem(n)).length < 2}
+                onClick={dice}
+              >
+                🎲
+              </button>
+            </div>
+            <small class={msg ? 'warn' : name.trim() ? 'ok' : 'muted'} data-testid="register-msg">
+              {msg ?? (name.trim() ? '✓ Tên dùng được' : '')}
+            </small>
+          </label>
+          <div class="classes">
+            {[...app.content.classes.values()].map((c) => {
+              const info = CLASS_INFO[c.id];
+              const hg = (HERO_PRESET[c.id]?.gender ?? gender) === 'female' ? 'f' : 'm';
+              return (
+                <button
+                  key={c.id}
+                  class={`class-card ${classId === c.id ? 'selected' : ''}`}
+                  style={{ '--class-color': c.color }}
+                  data-nav
+                  aria-label={`${c.name}: ${info.blurb}`}
+                  title={info.blurb}
+                  disabled={!info.ready}
+                  onClick={() => {
+                    setClassId(c.id);
+                    const p = HERO_PRESET[c.id];
+                    if (p) setGender(p.gender);
+                    if (nameAuto) setName(freeName(p?.name));
+                  }}
+                >
+                  <span class="head-pic" style={{ backgroundImage: `url(/ui/lobby/${c.id}_${hg}_head.svg)` }} />
+                  <span class="class-name">{c.name}</span>
+                  {!info.ready && <span class="soon">Sắp có</span>}
+                </button>
+              );
+            })}
+          </div>
+          <button class="splash-start lobby-play" data-nav data-testid="start" disabled={busy || !!problem} onClick={() => void start()}>
+            ▶ Chơi
+          </button>
         </div>
-        <div class="row end actions-sticky">
+        <div class="lobby-corner">
           <InstallButton />
           {idFlowOn() && (
             <button class="btn ghost" data-nav data-testid="login-by-id" aria-label="Vào bằng ID" onClick={() => setById(true)}>
@@ -639,14 +652,10 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
             </button>
           )}
           {onBack && (
-            <button class="btn ghost" data-nav onClick={onBack}>
-              Quay lại
+            <button class="btn ghost" data-nav onClick={onBack} aria-label="Quay lại">
+              ←
             </button>
           )}
-          <button class="btn primary" data-nav data-testid="start" disabled={busy || !!problem} onClick={() => void start()}>
-            Bắt đầu phiêu lưu ▶
-          </button>
-        </div>
         </div>
         <Help />
       </div>

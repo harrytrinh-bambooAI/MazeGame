@@ -48,6 +48,8 @@ export const EngineLaneSchema = z.object({
   element: z.string().min(1),
   engine: EngineKind,
   style: z.object({ icon: z.string().min(1), color: z.string().min(1), fx: z.string().min(1), sfx: z.string().min(1) }),
+  /** Lớp vẽ riêng của Lối (FX-PROGRESSION-094 §4.2): màu phụ tô hạt + vòng T2+, icon trên số, hình dạng co vào ('in': tích / giữ) hoặc bắn ra ('out': nổ / lan). */
+  fx: z.object({ color2: z.string().regex(/^#[0-9a-fA-F]{6}$/), icon: z.string().min(1), shape: z.enum(['in', 'out']) }).optional(),
   /** Điểm Gợi Ý Lối (PD-526): điểm 2 / 1 / 0 cho mỗi biểu tượng câu trả lời (👥 💥 🛡). Dữ liệu, không mã cứng. */
   laneHints: z.record(z.string(), z.number().int().min(0).max(2)).optional(),
   tiers: z.array(EngineTierSchema).length(5),

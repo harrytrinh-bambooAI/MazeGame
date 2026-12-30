@@ -42,11 +42,11 @@ for (const v of SIZES) {
       const { ctx, page } = await phone(browser, v, { tutorialSeen: SEEN_BUT_MOVE, coachDone: ['*'] });
       await page.goto('/?res=1');
       await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
-      const cards = page.locator('.register-panel .class-card');
+      const cards = page.locator('.lobby-reg .class-card');
       expect(await cards.count()).toBeGreaterThanOrEqual(3);
-      await expect(page.locator('.register-panel .class-card .asprite:not(.ph)').first()).toBeVisible();
-      await expect(page.locator('.register-panel .class-blurb')).toHaveCount(0);
-      await expect(page.locator('.register-panel')).not.toContainText('Nhập tên của bạn rồi bấm');
+      await expect(page.locator('.lobby-reg .class-card .head-pic').first()).toBeVisible();
+      await expect(page.locator('.lobby-reg .class-blurb')).toHaveCount(0);
+      await expect(page.locator('.lobby-reg')).not.toContainText('Nhập tên của bạn rồi bấm');
       for (const c of await cards.all()) expect((await c.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       const start = page.getByTestId('start');
       await expect(start).toBeDisabled();

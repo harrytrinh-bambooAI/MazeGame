@@ -310,3 +310,6 @@ export function addWeaponSkillIconsK395(icon0) {
     s.add(mark('xbow'));
   });
 }
+
+// Dùng lại cho lô 2 (53 icon còn lại, Dom K-251230-519): cùng họ hình + ký hiệu vũ khí.
+export { rad, inkLine, inkPath, FIRE, ICE, VOLT, LEAF, WIND, ENERGY, v2Badge, mark, orbits, reticle, shortBolt, dot, flame, fireCore, crystal, iceShard, zap, node, leaf, vine, thornT, gust };

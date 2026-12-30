@@ -1,0 +1,534 @@
+{
+ "_note": "Bảng hiệu ứng chiêu mạnh dần theo mốc 10–50 và thang tầng T0–T4 của Lối (Docs/design/FX-PROGRESSION-094.md v1.00, Dom). Chỉ lớp vẽ: không đổi bán kính trúng đòn, art hay cân bằng. size = đường kính vòng hào quang (px thế giới, tỉ lệ vẽ 1); hat = mảnh vỡ; bright/hot/ms = số đo đích; glow = alpha lớp sáng ADD; colors = số bậc màu đang dùng; ring = có vẽ vòng; tail = ms đuôi mờ sau clip.",
+ "elements": {
+  "kim": {
+   "palette": [
+    "#7c8ca0",
+    "#b1c7d7",
+    "#ffffff",
+    "#ffd23f",
+    "#2de2ff"
+   ],
+   "rows": [
+    {
+     "level": 10,
+     "size": 96,
+     "hat": 8,
+     "bright": 75,
+     "hot": 11.7,
+     "ms": 429,
+     "glow": 0.25,
+     "colors": 1,
+     "ring": true,
+     "tail": 0
+    },
+    {
+     "level": 20,
+     "size": 128,
+     "hat": 12,
+     "bright": 85,
+     "hot": 13.7,
+     "ms": 459,
+     "glow": 0.35,
+     "colors": 2,
+     "ring": true,
+     "tail": 126
+    },
+    {
+     "level": 30,
+     "size": 176,
+     "hat": 18,
+     "bright": 138,
+     "hot": 15.7,
+     "ms": 489,
+     "glow": 0.45,
+     "colors": 3,
+     "ring": true,
+     "tail": 114
+    },
+    {
+     "level": 40,
+     "size": 432,
+     "hat": 24,
+     "bright": 146,
+     "hot": 30.7,
+     "ms": 519,
+     "glow": 0.55,
+     "colors": 4,
+     "ring": false,
+     "tail": 219
+    },
+    {
+     "level": 50,
+     "size": 432,
+     "hat": 32,
+     "bright": 154,
+     "hot": 36.8,
+     "ms": 550,
+     "glow": 0.7,
+     "colors": 5,
+     "ring": true,
+     "tail": 50
+    }
+   ]
+  },
+  "tho": {
+   "palette": [
+    "#6a513f",
+    "#d9a86c",
+    "#fff2d0",
+    "#ff7a1a",
+    "#ffb627"
+   ],
+   "rows": [
+    {
+     "level": 10,
+     "size": 96,
+     "hat": 8,
+     "bright": 75,
+     "hot": 3,
+     "ms": 500,
+     "glow": 0.25,
+     "colors": 1,
+     "ring": true,
+     "tail": 0
+    },
+    {
+     "level": 20,
+     "size": 292,
+     "hat": 12,
+     "bright": 85,
+     "hot": 5,
+     "ms": 530,
+     "glow": 0.35,
+     "colors": 2,
+     "ring": false,
+     "tail": 180
+    },
+    {
+     "level": 30,
+     "size": 292,
+     "hat": 18,
+     "bright": 95,
+     "hot": 8,
+     "ms": 560,
+     "glow": 0.45,
+     "colors": 3,
+     "ring": true,
+     "tail": 185
+    },
+    {
+     "level": 40,
+     "size": 552,
+     "hat": 24,
+     "bright": 110,
+     "hot": 12,
+     "ms": 590,
+     "glow": 0.55,
+     "colors": 4,
+     "ring": false,
+     "tail": 90
+    },
+    {
+     "level": 50,
+     "size": 552,
+     "hat": 32,
+     "bright": 125,
+     "hot": 16,
+     "ms": 620,
+     "glow": 0.7,
+     "colors": 5,
+     "ring": true,
+     "tail": 231
+    }
+   ]
+  },
+  "lua": {
+   "palette": [
+    "#cb3d1b",
+    "#ff7a1a",
+    "#fff2a8",
+    "#ffd23f",
+    "#ff4d2e"
+   ],
+   "rows": [
+    {
+     "level": 10,
+     "size": 96,
+     "hat": 8,
+     "bright": 83,
+     "hot": 3,
+     "ms": 300,
+     "glow": 0.25,
+     "colors": 1,
+     "ring": true,
+     "tail": 50
+    },
+    {
+     "level": 20,
+     "size": 128,
+     "hat": 12,
+     "bright": 91,
+     "hot": 5,
+     "ms": 350,
+     "glow": 0.35,
+     "colors": 2,
+     "ring": true,
+     "tail": 100
+    },
+    {
+     "level": 30,
+     "size": 260,
+     "hat": 18,
+     "bright": 99,
+     "hot": 8,
+     "ms": 400,
+     "glow": 0.45,
+     "colors": 3,
+     "ring": false,
+     "tail": 11
+    },
+    {
+     "level": 40,
+     "size": 260,
+     "hat": 24,
+     "bright": 110,
+     "hot": 12,
+     "ms": 450,
+     "glow": 0.55,
+     "colors": 4,
+     "ring": false,
+     "tail": 61
+    },
+    {
+     "level": 50,
+     "size": 564,
+     "hat": 32,
+     "bright": 125,
+     "hot": 16,
+     "ms": 550,
+     "glow": 0.7,
+     "colors": 5,
+     "ring": false,
+     "tail": 50
+    }
+   ]
+  },
+  "bang": {
+   "palette": [
+    "#448dc6",
+    "#7fe9ff",
+    "#ffffff",
+    "#c9f4ff",
+    "#2de2ff"
+   ],
+   "rows": [
+    {
+     "level": 10,
+     "size": 96,
+     "hat": 8,
+     "bright": 75,
+     "hot": 3,
+     "ms": 300,
+     "glow": 0.25,
+     "colors": 1,
+     "ring": true,
+     "tail": 50
+    },
+    {
+     "level": 20,
+     "size": 338,
+     "hat": 12,
+     "bright": 85,
+     "hot": 7.9,
+     "ms": 571,
+     "glow": 0.35,
+     "colors": 2,
+     "ring": false,
+     "tail": 0
+    },
+    {
+     "level": 30,
+     "size": 338,
+     "hat": 18,
+     "bright": 118,
+     "hot": 9.9,
+     "ms": 601,
+     "glow": 0.45,
+     "colors": 3,
+     "ring": true,
+     "tail": 226
+    },
+    {
+     "level": 40,
+     "size": 522,
+     "hat": 24,
+     "bright": 126,
+     "hot": 12,
+     "ms": 631,
+     "glow": 0.55,
+     "colors": 4,
+     "ring": false,
+     "tail": 193
+    },
+    {
+     "level": 50,
+     "size": 522,
+     "hat": 32,
+     "bright": 134,
+     "hot": 56.5,
+     "ms": 661,
+     "glow": 0.7,
+     "colors": 5,
+     "ring": true,
+     "tail": 272
+    }
+   ]
+  },
+  "set": {
+   "palette": [
+    "#7746c2",
+    "#b266ff",
+    "#ffffff",
+    "#2de2ff",
+    "#e0c8ff"
+   ],
+   "rows": [
+    {
+     "level": 10,
+     "size": 96,
+     "hat": 8,
+     "bright": 75,
+     "hot": 3,
+     "ms": 300,
+     "glow": 0.25,
+     "colors": 1,
+     "ring": true,
+     "tail": 50
+    },
+    {
+     "level": 20,
+     "size": 128,
+     "hat": 12,
+     "bright": 98,
+     "hot": 5,
+     "ms": 350,
+     "glow": 0.35,
+     "colors": 2,
+     "ring": false,
+     "tail": 100
+    },
+    {
+     "level": 30,
+     "size": 400,
+     "hat": 18,
+     "bright": 106,
+     "hot": 8,
+     "ms": 571,
+     "glow": 0.45,
+     "colors": 3,
+     "ring": false,
+     "tail": 0
+    },
+    {
+     "level": 40,
+     "size": 400,
+     "hat": 24,
+     "bright": 114,
+     "hot": 12,
+     "ms": 601,
+     "glow": 0.55,
+     "colors": 4,
+     "ring": true,
+     "tail": 212
+    },
+    {
+     "level": 50,
+     "size": 546,
+     "hat": 32,
+     "bright": 125,
+     "hot": 16,
+     "ms": 631,
+     "glow": 0.7,
+     "colors": 5,
+     "ring": false,
+     "tail": 131
+    }
+   ]
+  },
+  "gio": {
+   "palette": [
+    "#488685",
+    "#59c6b4",
+    "#ffffff",
+    "#bfffe8",
+    "#2de2ff"
+   ],
+   "rows": [
+    {
+     "level": 10,
+     "size": 96,
+     "hat": 8,
+     "bright": 80,
+     "hot": 3.0,
+     "ms": 300,
+     "glow": 0.25,
+     "colors": 1,
+     "ring": true,
+     "tail": 50
+    },
+    {
+     "level": 20,
+     "size": 128,
+     "hat": 12,
+     "bright": 110,
+     "hot": 5,
+     "ms": 350,
+     "glow": 0.35,
+     "colors": 2,
+     "ring": true,
+     "tail": 100
+    },
+    {
+     "level": 30,
+     "size": 400,
+     "hat": 18,
+     "bright": 118,
+     "hot": 8,
+     "ms": 571,
+     "glow": 0.45,
+     "colors": 3,
+     "ring": false,
+     "tail": 0
+    },
+    {
+     "level": 40,
+     "size": 400,
+     "hat": 24,
+     "bright": 126,
+     "hot": 12,
+     "ms": 601,
+     "glow": 0.55,
+     "colors": 4,
+     "ring": true,
+     "tail": 212
+    },
+    {
+     "level": 50,
+     "size": 400,
+     "hat": 32,
+     "bright": 134,
+     "hot": 42.4,
+     "ms": 631,
+     "glow": 0.7,
+     "colors": 5,
+     "ring": true,
+     "tail": 242
+    }
+   ]
+  },
+  "thucvat": {
+   "palette": [
+    "#29673a",
+    "#9bff3c",
+    "#f4ffd0",
+    "#ffd23f",
+    "#4fbf1f"
+   ],
+   "rows": [
+    {
+     "level": 10,
+     "size": 96,
+     "hat": 8,
+     "bright": 75,
+     "hot": 3,
+     "ms": 300,
+     "glow": 0.25,
+     "colors": 1,
+     "ring": true,
+     "tail": 14
+    },
+    {
+     "level": 20,
+     "size": 338,
+     "hat": 12,
+     "bright": 85,
+     "hot": 5,
+     "ms": 571,
+     "glow": 0.35,
+     "colors": 2,
+     "ring": false,
+     "tail": 0
+    },
+    {
+     "level": 30,
+     "size": 338,
+     "hat": 18,
+     "bright": 95,
+     "hot": 8,
+     "ms": 601,
+     "glow": 0.45,
+     "colors": 3,
+     "ring": true,
+     "tail": 30
+    },
+    {
+     "level": 40,
+     "size": 338,
+     "hat": 24,
+     "bright": 110,
+     "hot": 12,
+     "ms": 631,
+     "glow": 0.55,
+     "colors": 4,
+     "ring": true,
+     "tail": 345
+    },
+    {
+     "level": 50,
+     "size": 405,
+     "hat": 32,
+     "bright": 125,
+     "hot": 16,
+     "ms": 661,
+     "glow": 0.7,
+     "colors": 5,
+     "ring": false,
+     "tail": 90
+    }
+   ]
+  }
+ },
+ "tiers": [
+  {
+   "size": 0.8,
+   "glow": 0.5,
+   "particles": 3,
+   "extra": "none"
+  },
+  {
+   "size": 1.05,
+   "glow": 0.65,
+   "particles": 6,
+   "extra": "icon"
+  },
+  {
+   "size": 1.3,
+   "glow": 0.8,
+   "particles": 10,
+   "extra": "ring1"
+  },
+  {
+   "size": 1.55,
+   "glow": 0.9,
+   "particles": 15,
+   "extra": "core"
+  },
+  {
+   "size": 1.85,
+   "glow": 1,
+   "particles": 22,
+   "extra": "ring2"
+  }
+ ]
+}

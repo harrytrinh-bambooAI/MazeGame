@@ -9,6 +9,7 @@ import { joystickVector } from './joystick';
 import { mapEnd, mapMove, newMapGesture } from './mapGesture';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { TOUCH_PATHS } from './actions';
+import { isPcLayout, PC_MARGIN_MAX, PC_TB_MAX } from '../viewport';
 import { actLabel, type ControlMode } from '@/domain/input/controlHint';
 import type { InputMap } from './InputMap';
 import type { PotionKind } from '@/app/potionPick';
@@ -500,7 +501,8 @@ export class TouchControls {
   /** Lề nút = vùng an toàn (tai thỏ / thanh home / lỗ camera, nguồn chung `safeArea()`) + khoảng thở tối thiểu. */
   private margins() {
     const v = safeArea();
-    const m = Math.max(1, Math.min(window.innerWidth, window.innerHeight) / 430); // D11: lề phóng theo cạnh ngắn (điện thoại 430 → ×1)
+    let m = Math.max(1, Math.min(window.innerWidth, window.innerHeight) / 430); // D11: lề phóng theo cạnh ngắn (điện thoại 430 → ×1)
+    if (isPcLayout()) m = Math.min(m, PC_MARGIN_MAX); // DR-05
     return { t: Math.max(8 * m, v.t + 4), r: Math.max(14 * m, v.r + 6), b: Math.max(12 * m, v.b + 4), l: Math.max(14 * m, v.l + 6) };
   }
 
@@ -519,7 +521,8 @@ export class TouchControls {
     const sa = (this.sa = this.margins());
     const k = SIZE_K[this.opts.size] ?? 1;
     // Theo chiều cao màn; cửa sổ hẹp (iPad Split View/Stage Manager) thì theo chiều ngang để hai cụm không chạm nhau.
-    const tb = Math.max(TB_MIN, Math.min(H, W / (4 / 3)) * 0.15 * k); // D11: không còn trần 96px — iPad/web phóng theo cạnh ngắn như điện thoại
+    let tb = Math.max(TB_MIN, Math.min(H, W / (4 / 3)) * 0.15 * k); // D11: không còn trần 96px — iPad/web phóng theo cạnh ngắn như điện thoại
+    if (isPcLayout()) tb = Math.min(tb, PC_TB_MAX); // DR-05: nút ≤ 88 px trên PC
     const J = tb * 1.5;
     const gap = Math.max(6, tb * 0.12);
     const side = this.opts.lefty ? -1 : 1; // 1: cụm đánh bên phải

@@ -14,7 +14,7 @@ const CASES = [
 async function enter(page: Page, level: string) {
   await skipTutorials(page);
   await page.goto('/?res=1');
-  await page.waitForFunction(() => !!window.__mca?.app);
+  await page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title'); // chờ boot xong: boot đặt screen='title' sau cùng, play sớm bị đè mất 'playing'
   const charId = await page.evaluate(async () => (await window.__mca!.app.createCharacter({ name: 'Kem', classId: 'guardian', gender: 'male' })).id);
   // Lần vào đầu có lúc bị trả về màn chọn (Vite nạp lại khi tối ưu thư viện) → thử lại tối đa 3 lần.
   for (let i = 0; i < 3; i++) {

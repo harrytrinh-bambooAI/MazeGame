@@ -91,11 +91,19 @@ describe('E2-1 · earned', () => {
   const tree = (c: Content) => c.talents.trees.find((t) => t.classId === 'guardian')!;
   const left = (c: Content, f: F) => talentSpend(c, tree(c), talentOwned(c, 'guardian', f), 40, f).left;
   const on = withTalents({ earnLive: true });
-  it('talentEarned = 2 × mốc xong; theo nghề (nghề khác không tính)', () => {
+  it('talentEarned theo lịch +2 / +3 / +3 / +4 (H-49); theo nghề (nghề khác không tính)', () => {
     expect(talentEarned(live, 'guardian', {})).toBe(0);
-    expect(talentEarned(live, 'guardian', g(10, 30))).toBe(4);
-    expect(talentEarned(live, 'guardian', allDone('guardian'))).toBe(8);
+    expect(talentEarned(live, 'guardian', g(10, 30))).toBe(5);
+    expect(talentEarned(live, 'guardian', allDone('guardian'))).toBe(12);
+    expect(talentEarned(live, 'guardian', g(40))).toBe(4);
+    expect(talentEarned(live, 'guardian', { ...g(10), 'talrefund:guardian:khien_day_len': true })).toBe(3);
     expect(talentEarned(live, 'mage', g(10, 20))).toBe(0);
+  });
+  it('trần 12 (AC-E2-5-5): save cũ hoàn 2 điểm ở cấp 40 → 12 (không 14); ở cấp 10 → 2 + 2 = 4', () => {
+    const r = { 'talrefund:guardian:khien_day_len': true as const, 'talrefund:guardian:giao_xuyen_nay': true as const };
+    expect(talentEarned(live, 'guardian', { ...allDone('guardian'), ...r })).toBe(12);
+    expect(talentEarned(live, 'guardian', { ...g(10), ...r })).toBe(4);
+    expect(left(on, { ...allDone('guardian'), ...r })).toBe(12);
   });
   it('earnLive tắt (mặc định): ngân sách 8 như nay, mốc không đổi điểm', () => {
     expect(live.talents.earnLive).toBe(false);
@@ -105,7 +113,7 @@ describe('E2-1 · earned', () => {
   it('earnLive bật: left = earned − spent', () => {
     expect(left(on, {})).toBe(0);
     expect(left(on, g(10))).toBe(2);
-    expect(left(on, { ...g(10, 20), ...own('guardian', 'khien_day_len.t1') })).toBe(3);
+    expect(left(on, { ...g(10, 20), ...own('guardian', 'khien_day_len.t1') })).toBe(4);
   });
   it('max(earned, spent): save 0.9.2 đã tiêu 3 điểm, chưa có mốc nào → giữ spent, left 0, không âm', () => {
     const f = own('guardian', 'khien_day_len.t1', 'khien_day_len.t2', 'khien_day_len.t3');
@@ -115,14 +123,14 @@ describe('E2-1 · earned', () => {
   });
   it('mua: còn điểm thì mua được; hết earned thì points (save sửa tay đã tiêu 2 mà mới 1 mốc)', () => {
     const spent2 = own('guardian', 'khien_day_len.t1', 'khien_day_len.t2');
-    expect(talentBuyCheck(on, 'guardian', 'giao_xuyen_nay.t1', 20, { ...g(10, 20), ...spent2 }).ok).toBe(true); // earned 4, spent 2
+    expect(talentBuyCheck(on, 'guardian', 'giao_xuyen_nay.t1', 20, { ...g(10, 20), ...spent2 }).ok).toBe(true); // earned 5, spent 2
     expect(talentBuyCheck(on, 'guardian', 'giao_xuyen_nay.t1', 20, { ...g(10), ...spent2 })).toEqual({ ok: false, reason: 'points' }); // max(2, 2) − 2 = 0
   });
   it('Tẩy không đụng earned: cờ story giữ, điểm hoàn về earned', () => {
     const f = { ...g(10, 20), ...own('guardian', 'khien_day_len.t1', 'khien_day_len.t2') };
     const removed = talentRespecFlags(on, 'guardian', f);
     const after = Object.fromEntries(Object.entries(f).filter(([k]) => !removed.includes(k))) as F;
-    expect(left(on, after)).toBe(4);
+    expect(left(on, after)).toBe(5);
   });
   it('cờ tal: theo (bé, nghề): chỉ nghề đó đọc', () => {
     expect(talentOwned(on, 'mage', own('guardian', 'khien_day_len.t1')).has('khien_day_len.t1')).toBe(false);

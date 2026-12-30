@@ -39,9 +39,9 @@ const simWait = async (page: Page, ms: number) => {
 async function arm(page: Page, weapon: string) {
   await page.evaluate(`(() => { const m = window.__mca.maze(); const w = m.world; const h = w.hero;
     h.weapon = '${weapon}'; window.__w = '${weapon}'; h.hp = h.maxHp; h.maxMana = 999; h.mana = 999;
-    h.skills.K = window.__mca.app.content.classKit.skills.find((x) => x.id === 'kit_ranger_gio_20');
+    h.skills.K = { ...window.__mca.app.content.classKit.skills.find((x) => x.id === 'kit_ranger_gio_20'), weapon: '${weapon}' }; /* K-199: chiêu mốc khóa theo vũ khí, gắn đúng vũ khí đang ép */
     h.cooldownUntil.K = 0; h.state !== 'idle' && h.setState('idle', w.time); window.__seen = new Set();
-    if (!window.__hooked) { window.__hooked = true; m.events.on('postupdate', () => { const mm = window.__mca.maze(); mm.world.hero.weapon = window.__w;
+    if (!window.__hooked) { window.__hooked = true; m.events.on('postupdate', () => { const mm = window.__mca.maze(); if (!mm) return; mm.world.hero.weapon = window.__w;
       for (const o of mm.children.list) { const k = o.anims && o.anims.currentAnim && o.anims.currentAnim.key; if (k && /^(guardian|mage|ranger)_[mf]\\./.test(k)) window.__seen.add(k.replace(/^\\w+_[mf]\\./, '')); } }); } })()`);
 }
 
@@ -53,7 +53,7 @@ for (const { mode, w, h } of MODES) {
       await skipTutorials(page);
       if (mode === 'gamepad') await installPad(page);
       await page.goto('/?res=1');
-      await page.waitForFunction(() => !!window.__mca?.app);
+      await page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title'); // chờ boot xong: boot đặt screen='title' sau cùng, play sớm bị đè mất 'playing'
       let cls = '';
       for (const [classId, weapon, clip] of WEAPONS) {
         if (classId !== cls) {

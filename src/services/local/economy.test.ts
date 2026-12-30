@@ -101,7 +101,8 @@ describe.each(factories)('E7–E9 trên $name', ({ make }) => {
       for (const id of strong) await h.ok('item.equip', { itemId: id });
       await h.ok('autosell.setPolicy', { policy: AUTOSELL_ON });
       let autoSold = 0;
-      for (let i = 0; i < 40; i++) {
+      // Rơi đồ ngẫu nhiên: nhận tối thiểu 40 lần, nhận thêm (trần 400) đến khi có ít nhất một món bị tự bán → ca không còn tùy may rủi.
+      for (let i = 0; i < 400 && (i < 40 || autoSold === 0); i++) {
         const r = await h.ok<RewardResult>('reward.claim', i % 2 ? treasure(`t${i}`) : { source: { kind: 'chest', key: `c${i}`, regionId: 'forest', level: 10 } });
         for (const it of r.items) {
           const item = h.view().items.get(it.itemId)!;

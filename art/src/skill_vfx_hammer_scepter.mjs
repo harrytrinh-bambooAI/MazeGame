@@ -138,20 +138,40 @@ function bigBlast(P, i, n, kind) {
 }
 
 // ======================================================================= BÚA · KIM
-// Giáp Búa Kim (khiên 360°, lặp) — 6 tấm thép dày có đinh tán + đường nối giữa xoay quanh thân (phối cảnh elip), quầng cyan, vành cyan dưới chân.
+// Giáp Búa Kim (khiên 360°, lặp) — K-251230-522 (H-40 L05): khớp icon «khung lục giác năng lượng + búa».
+// H-Kim: 6 TẤM GIÁP LỤC GIÁC thép, viền năng lượng cyan, nối nhau bằng mạch cyan thành vòm giáp; K-Búa: vòng nện tròn dưới chân
+// (vành thép dày + sóng cyan lan theo khung). Vật chỉ nằm trên vành elip, tấm phía trước thấp/mờ hơn để không che bé ở tâm.
 function hammerKimShield(i) {
   const s = new Svg(128);
-  const R = 42;
-  s.add(s.glow(CX, CY + 4, R + 6, CYAN, 0.18));
-  s.add(ellipse(CX, CY + 30, R + 4, 9, K3, { op: 0.3 }), ellipse(CX, CY + 30, R + 4, 9, 'none', { sw: 2, stroke: CYAN, op: 0.7, dash: '6 4' }));
+  const R = 44, Y = CY + 6;
+  s.add(s.glow(CX, Y, R + 8, CYAN, 0.16));
+  // vòng nện dưới chân: vành thép + sóng cyan lan ra (2 nhịp trong 6 khung)
+  s.add(ellipse(CX, CY + 32, R + 2, 10, K3, { op: 0.35 }), ellipse(CX, CY + 32, R + 2, 10, 'none', { sw: 5, stroke: C.ink, op: 0.5 }), ellipse(CX, CY + 32, R + 2, 10, 'none', { sw: 2.6, stroke: K1 }));
+  const w = ((i % 3) + 1) / 3;
+  s.add(ellipse(CX, CY + 32, R * (0.55 + 0.5 * w), 10 * (0.55 + 0.5 * w), 'none', { sw: 2.2, stroke: CYAN, op: 1 - w * 0.75 }));
   const ps = [];
-  for (let k = 0; k < 6; k++) { const a = rad(k * 60 + i * 10); ps.push([CX + Math.cos(a) * R, CY + 6 + Math.sin(a) * R * 0.4, Math.sin(a), Math.cos(a)]); }
-  ps.sort((a, b) => a[2] - b[2]);
-  for (const [x, y, d, c] of ps) {
-    const w = (16 + Math.abs(d) * 10) * (d < 0 ? 0.85 : 1), h = 34 + d * 4;
-    s.add(plate(x, y, w, h, -c * 8, PAL.kim, d < 0 ? 0.7 : 1), line(x, y - h / 2 + 3, x, y + h / 2 - 4, K3, 1.4, { op: d < 0 ? 0.6 : 1 }));
+  for (let k = 0; k < 6; k++) { const a = rad(k * 60 + 30 + i * 10); ps.push([CX + Math.cos(a) * R, Y + Math.sin(a) * R * 0.42, Math.sin(a), Math.cos(a)]); }
+  // mạch năng lượng nối các tấm (vòm giáp), vẽ trước các tấm
+  const ring6 = [...ps].sort((p, q) => Math.atan2(p[2], p[3]) - Math.atan2(q[2], q[3]));
+  for (let k = 0; k < 6; k++) {
+    const [x0, y0, d0] = ring6[k], [x1, y1, d1] = ring6[(k + 1) % 6];
+    const op = d0 + d1 < 0 ? 0.45 : 0.9;
+    s.add(line(x0, y0 - 14, x1, y1 - 14, C.ink, 4, { op: op * 0.5 }), line(x0, y0 - 14, x1, y1 - 14, CYAN, 1.8, { op }));
   }
-  if (i % 3 === 0) s.add(poly(star(CX + 32, CY - 20, 5, 1.6, 4), C.white, { sw: 1 }));
+  ps.sort((p, q) => p[2] - q[2]);
+  for (const [x, y, d, c] of ps) {
+    const back = d < 0, op = back ? 0.62 : 0.92; // tấm phía trước hơi trong để bé vẫn đọc được
+    const rr = 15 + d * 3, sx = 0.55 + 0.45 * Math.abs(d); // nhìn nghiêng ở hai bên → hẹp lại
+    const hx = (r, rot = -90) => ngon(0, 0, r, 6, rot).map(([u, v]) => [u * sx, v]);
+    s.add(g(`translate(${x.toFixed(1)} ${(y - 10).toFixed(1)}) rotate(${(-c * 6).toFixed(1)})`,
+      poly(hx(rr + 3.2), 'none', { sw: 2.6, stroke: CYAN, op: op * 0.85 }),
+      poly(hx(rr), K2, { sw: 2.4, op }),
+      poly(hx(rr * 0.62), K1, { sw: 0, op }),
+      poly(hx(rr * 0.3), back ? K3 : C.white, { sw: 1.2, op })));
+  }
+  // chớp sao 4 cánh chạy quanh vòm (như dấu sao của icon)
+  const ga = rad(-60 + i * 60), gx = CX + Math.cos(ga) * R, gy = Y - 14 + Math.sin(ga) * R * 0.42;
+  s.add(s.glow(gx, gy, 8, CYAN, 0.6), poly(star(gx, gy, 6, 1.6, 4, -90), C.white, { sw: 1.2 }));
   return s.toString();
 }
 // Búa Lao (lao, 6 khung) — đầu búa thép to đi đầu sang phải, vạch tốc độ, vòng chấn ở mũi; khung 3–5 sao choáng.
