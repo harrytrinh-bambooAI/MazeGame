@@ -1,95 +1,65 @@
-// E1-6 (0.9.3 đợt 1) · AC-E1-6-1..11: dữ liệu 30 nút Trấn Phái kiểu Ascendancy + schema. Chỉ dữ liệu / nạp / kiểm: chưa có hiệu lực (E2).
+// E1-6 → TRAN-PHAI-ASCENDANCY v1.07 (0.9.5) · AC-TP-2: dữ liệu cây vòng tròn của 3 nghề có sẵn + schema. Chỉ dữ liệu / nạp / kiểm.
 import { describe, expect, it } from 'vitest';
-import { buildContent, RAW_CONTENT } from '@/content';
+import { buildContent, getContent, RAW_CONTENT } from '@/content';
 import { EFFECT_PARAMS, TalentsSchema } from '@/content/talentSchemas';
-import { legacyContent, legacyTalents } from '@/content/legacyTalents';
 
-const content = legacyContent();
+const content = getContent();
 const trees = content.talents.trees;
 
-/** Bản chụp giá trị 0.9.2 của 30 nút lớn cũ: id|tier|kind|cost|requires|gate.level|gate.story|gate.earlyLevel. */
-const OLD_092 = [
-  'khien_day_len.t0|0|major|0||1||',
-  'khien_day_len.t1|1|major|1|khien_day_len.t0|10|TL-guardian-10|',
-  'khien_day_len.t2|2|major|1|khien_day_len.t1|20|TL-guardian-20|',
-  'khien_day_len.t3|3|major|1|khien_day_len.t2|30|TL-guardian-30|',
-  'khien_day_len.t4|4|major|3|khien_day_len.t3|40|TL-guardian-40|35',
-  'giao_xuyen_nay.t0|0|major|0||1||',
-  'giao_xuyen_nay.t1|1|major|1|giao_xuyen_nay.t0|10|TL-guardian-10|',
-  'giao_xuyen_nay.t2|2|major|1|giao_xuyen_nay.t1|20|TL-guardian-20|',
-  'giao_xuyen_nay.t3|3|major|1|giao_xuyen_nay.t2|30|TL-guardian-30|',
-  'giao_xuyen_nay.t4|4|major|3|giao_xuyen_nay.t3|40|TL-guardian-40|35',
-  'set_nhay.t0|0|major|0||1||',
-  'set_nhay.t1|1|major|1|set_nhay.t0|10|TL-mage-10|',
-  'set_nhay.t2|2|major|1|set_nhay.t1|20|TL-mage-20|',
-  'set_nhay.t3|3|major|1|set_nhay.t2|30|TL-mage-30|',
-  'set_nhay.t4|4|major|3|set_nhay.t3|40|TL-mage-40|35',
-  'phep_kich_phep.t0|0|major|0||1||',
-  'phep_kich_phep.t1|1|major|1|phep_kich_phep.t0|10|TL-mage-10|',
-  'phep_kich_phep.t2|2|major|1|phep_kich_phep.t1|20|TL-mage-20|',
-  'phep_kich_phep.t3|3|major|1|phep_kich_phep.t2|30|TL-mage-30|',
-  'phep_kich_phep.t4|4|major|3|phep_kich_phep.t3|40|TL-mage-40|35',
-  'dau_chong.t0|0|major|0||1||',
-  'dau_chong.t1|1|major|1|dau_chong.t0|10|TL-ranger-10|',
-  'dau_chong.t2|2|major|1|dau_chong.t1|20|TL-ranger-20|',
-  'dau_chong.t3|3|major|1|dau_chong.t2|30|TL-ranger-30|',
-  'dau_chong.t4|4|major|3|dau_chong.t3|40|TL-ranger-40|35',
-  'ha_mot_no_nhieu.t0|0|major|0||1||',
-  'ha_mot_no_nhieu.t1|1|major|1|ha_mot_no_nhieu.t0|10|TL-ranger-10|',
-  'ha_mot_no_nhieu.t2|2|major|1|ha_mot_no_nhieu.t1|20|TL-ranger-20|',
-  'ha_mot_no_nhieu.t3|3|major|1|ha_mot_no_nhieu.t2|30|TL-ranger-30|',
-  'ha_mot_no_nhieu.t4|4|major|3|ha_mot_no_nhieu.t3|40|TL-ranger-40|35',];
-
 const nodesOf = (classId: string) => trees.find((t) => t.classId === classId)!.branches.flatMap((b) => b.nodes);
-const raw = () => structuredClone(legacyTalents()) as { trees: { classId: string; branches: { id: string; laneId?: string; nodes: Record<string, unknown>[] }[] }[] };
+/** Nút người chơi mua được (bỏ T0 và tầng tự mở của Lối). */
+const buyable = (classId: string) => nodesOf(classId).filter((n) => !n.auto && n.tier > 0);
+const raw = () => structuredClone(RAW_CONTENT.talents) as { trees: { classId: string; branches: { id: string; laneId?: string; nodes: Record<string, unknown>[] }[] }[] };
 const behaviors = new Set([...content.skills.values()].map((s) => s.behavior));
+/** [nghề, số nút, tổng mở hết (rẽ tính 1 nút), chuỗi dir các nhánh] theo TRAN-PHAI-ASCENDANCY v1.07 §3. */
+const SHAPE: [string, number, number, string][] = [
+  ['guardian', 16, 24, 'LLFFVVHH'],
+  ['mage', 16, 22, 'LLFVVHH'],
+  ['ranger', 14, 22, 'LLFFVVVVH'],
+];
+/** Tổng giá mở hết, mỗi rẽ chỉ tính một nút (chọn 1). */
+const fullCost = (classId: string) => {
+  const t = trees.find((x) => x.classId === classId)!;
+  return t.branches.reduce((a, b) => {
+    const ns = b.nodes.filter((n) => !n.auto && n.tier > 0);
+    return a + (b.dir === 'F' ? ns[0]!.cost : ns.reduce((c, n) => c + n.cost, 0));
+  }, 0);
+};
 
-describe('E1-6 · talents.json 20 nút / nghề', () => {
-  it('AC-E1-6-1 · mỗi nghề 20 nút = 12 lớn + 8 nhỏ, 4 nhánh (đúng 2 có laneId), tổng 60', () => {
-    for (const t of trees) {
-      const n = nodesOf(t.classId);
-      expect([n.length, n.filter((x) => x.kind === 'major').length, n.filter((x) => x.kind === 'minor').length]).toEqual([20, 12, 8]);
-      expect(t.branches).toHaveLength(4);
-      expect(t.branches.filter((b) => b.laneId)).toHaveLength(2);
+describe('TRAN-PHAI v1.07 · cây vòng tròn của 3 nghề', () => {
+  it('AC-TP-2 · mỗi nghề đúng 1 cây theo bảng §3: số nút, hình nhánh, tổng mở hết 22–24, 2 Lối có laneId', () => {
+    expect(trees.map((t) => t.classId).sort()).toEqual(['guardian', 'mage', 'ranger']);
+    for (const [c, count, total, dirs] of SHAPE) {
+      const t = trees.find((x) => x.classId === c)!;
+      expect(buyable(c), c).toHaveLength(count);
+      expect(fullCost(c), c).toBe(total);
+      expect(t.branches.map((b) => b.dir).join(''), c).toBe(dirs);
+      expect(t.branches.filter((b) => b.laneId), c).toHaveLength(2);
     }
-    expect(trees.flatMap((t) => nodesOf(t.classId))).toHaveLength(60);
     expect(content.talents.budget).toBe(8);
     expect(content.talents.t4Live).toBe(false);
   });
 
-  it('AC-E1-6-2 · 30 nút cũ trùng 100 % bản 0.9.2 (id, tier, kind, cost, requires, gate), không xoá / đổi id', () => {
-    const now = new Map(trees.flatMap((t) => nodesOf(t.classId)).map((n) => [n.id, n]));
-    expect(OLD_092).toHaveLength(30);
-    for (const row of OLD_092) {
-      const [id, tier, kind, cost, req, level, story, early] = row.split('|') as [string, string, string, string, string, string, string, string];
-      const n = now.get(id)!;
-      expect(n, id).toBeDefined();
-      expect({ tier: n.tier, kind: n.kind, cost: n.cost, requires: n.requires, level: n.gate.level, story: n.gate.story ?? '', early: n.gate.earlyLevel ?? '' }).toEqual({ tier: +tier, kind, cost: +cost, requires: req ? req.split(',') : [], level: +level, story, early: early ? +early : '' });
-    }
+  it('AC-TP-2 · 0 cặp cây cùng chuỗi cấu trúc (hình khác nhau)', () => {
+    const sig = SHAPE.map(([c]) => trees.find((t) => t.classId === c)!.branches.map((b) => `${b.dir}${b.nodes.filter((n) => !n.auto && n.tier > 0).map((n) => n.cost).join('')}`).join('|'));
+    expect(new Set(sig).size).toBe(3);
   });
 
-  it('AC-E1-6-3 · giá: lớn ∈ {0,1,3} (0 chỉ T0), nhỏ = 1, tổng cây 24 > 8, Lối trọn 7, nhánh phụ ∈ {3,5}', () => {
-    for (const t of trees) {
-      const all = nodesOf(t.classId);
-      for (const n of all) {
-        if (n.kind === 'major') {
-          expect([0, 1, 3]).toContain(n.cost);
-          if (n.cost === 0) expect(n.tier).toBe(0);
-        } else expect(n.cost).toBe(1);
+  it('giá nút 1 / 2 / 3; nút giá 3 cấp 30; tầng tự mở giá 0; cổng cấp theo vị trí (L4)', () => {
+    for (const [c] of SHAPE) {
+      for (const n of nodesOf(c).filter((x) => x.auto)) expect(n.cost).toBe(0);
+      for (const n of buyable(c)) {
+        expect([1, 2, 3], n.id).toContain(n.cost);
+        if (n.cost === 3) expect(n.gate.level, n.id).toBe(30);
+        expect([10, 20, 30], n.id).toContain(n.gate.level);
+        expect(n.gate.story, n.id).toBe(`TL-${c}-${n.gate.level}`);
       }
-      expect(all.reduce((a, n) => a + n.cost, 0)).toBe(24);
-      expect(24).toBeGreaterThan(content.talents.budget);
-      const sum = (b: (typeof t.branches)[number]) => b.nodes.reduce((a, n) => a + n.cost, 0);
-      // Lối trọn = T0..T4 (6) + 1 nút nhỏ rẽ T2 (chọn 1 trong 2)
-      for (const b of t.branches.filter((x) => x.laneId)) expect(sum(b) - b.nodes.filter((n) => n.kind === 'minor').length + 1).toBe(7);
-      expect(t.branches.filter((x) => !x.laneId).map((b) => b.nodes.reduce((a, n) => a + n.cost, 0)).sort()).toEqual([3, 5]);
     }
   });
 
-  it('AC-E1-6-4 · đồ thị requires: không vòng, mọi nút tới được từ Tâm, mỗi nhánh có ngã rẽ + ≥ 2 nút nhỏ, nút nhỏ cần nút lớn cùng nhánh', () => {
+  it('đồ thị requires: không vòng, mọi nút tới được từ Tâm; nút nhỏ có requires cùng nhánh', () => {
     for (const t of trees) {
       const byId = new Map(nodesOf(t.classId).map((n) => [n.id, n]));
-      // DFS ngược theo requires: gặp lại nút đang duyệt = vòng; nút requires rỗng = gốc (con của Tâm) → nút nào cũng tới được từ Tâm
       const state = new Map<string, 1 | 2>();
       const visit = (id: string) => {
         expect(state.get(id), `vòng tại ${id}`).not.toBe(1);
@@ -104,19 +74,13 @@ describe('E1-6 · talents.json 20 nút / nghề', () => {
       for (const id of byId.keys()) visit(id);
       for (const b of t.branches) {
         const ids = new Set(b.nodes.map((n) => n.id));
-        const majors = b.nodes.filter((n) => n.kind === 'major');
-        expect(b.nodes.filter((n) => n.kind === 'minor').length).toBeGreaterThanOrEqual(2);
-        expect(majors.some((m) => b.nodes.filter((n) => n.requires.includes(m.id)).length >= 2), b.id).toBe(true);
-        for (const m of b.nodes.filter((n) => n.kind === 'minor')) {
-          expect(m.requires.length).toBeGreaterThan(0);
-          for (const r of m.requires) expect(ids.has(r) && byId.get(r)!.kind === 'major').toBe(true);
-        }
+        for (const n of b.nodes) for (const r of n.requires) expect(ids.has(r), `${n.id} → ${r}`).toBe(true);
       }
-      expect([...byId.values()].filter((n) => n.requires.length === 0 && n.tier !== 0 && n.kind === 'minor')).toEqual([]);
     }
   });
 
-  it('AC-E1-6-5 · excludes: đúng 3 cặp mỗi nghề, đối xứng, id tồn tại cùng nghề, không tự loại', () => {
+  it('excludes: mỗi rẽ chọn 1, đối xứng, cùng nghề, không tự loại; số cặp = Hộ vệ 2, Pháp sư 3 (rẽ 3 nút), Xạ thủ 2', () => {
+    const PAIRS: Record<string, number> = { guardian: 2, mage: 3, ranger: 2 };
     for (const t of trees) {
       const byId = new Map(nodesOf(t.classId).map((n) => [n.id, n]));
       const pairs = new Set<string>();
@@ -127,61 +91,73 @@ describe('E1-6 · talents.json 20 nút / nghề', () => {
           expect(byId.get(x)!.excludes).toContain(n.id);
           pairs.add([n.id, x].sort().join('|'));
         }
-      expect(pairs.size).toBe(3);
+      expect(pairs.size, t.classId).toBe(PAIRS[t.classId]);
     }
   });
 
-  it('AC-E1-6-6 · 6 nút lớn phụ (2 / nghề): skillId ∈ hành vi có sẵn trong skills.json; Cứu Hộ = dash, Núi Trấn = slow_zone (Q12 mặc định)', () => {
-    const aux = trees.flatMap((t) => t.branches.filter((b) => !b.laneId).map((b) => ({ t, n: b.nodes.find((n) => n.kind === 'major')! })));
-    expect(aux).toHaveLength(6);
-    for (const { n } of aux) expect(behaviors.has(n.skillId!), n.id).toBe(true);
-    expect(behaviors.size).toBe(10);
-    expect(aux.find((a) => a.n.id === 'cuu_ho.a')!.n.skillId).toBe('dash');
-    expect(aux.find((a) => a.n.id === 'nui_tran.a')!.n.skillId).toBe('slow_zone');
-    for (const t of trees) expect(t.branches.filter((b) => !b.laneId).map((b) => b.nodes[0]!.skillId).length).toBe(2);
-  });
-
-  it('AC-E1-6-7 · 24 nút nhỏ: effect {param, delta, cap} hợp lệ, delta ≠ 0, |delta| ≤ cap, không nút nhỏ nào có skillId', () => {
-    const minors = trees.flatMap((t) => nodesOf(t.classId)).filter((n) => n.kind === 'minor');
-    expect(minors).toHaveLength(24);
-    for (const n of minors) {
-      expect(n.effect, n.id).toBeDefined();
-      expect(EFFECT_PARAMS).toContain(n.effect!.param);
-      expect(n.effect!.delta).not.toBe(0);
-      expect(Math.abs(n.effect!.delta)).toBeLessThanOrEqual(n.effect!.cap);
-      expect(n.skillId).toBeUndefined();
+  it('nút nhánh HỆ CHIÊU có chiêu phụ: skillId ∈ hành vi có sẵn, id tal_<nút>, chiêu khác nhau trong cùng rẽ', () => {
+    const forks = trees.flatMap((t) => t.branches.filter((b) => b.dir === 'F').map((b) => ({ t, b })));
+    expect(forks).toHaveLength(5);
+    for (const { t, b } of forks) {
+      const ids = b.nodes.map((n) => n.skillId);
+      for (const n of b.nodes) {
+        expect(behaviors.has(n.skillId!), n.id).toBe(true);
+        expect(n.skill!.id).toBe(`tal_${n.id.replace('.', '_')}`);
+        expect(n.skill!.classId).toBe(t.classId);
+      }
+      expect(new Set(ids).size, `${t.classId} ${b.id}`).toBe(ids.length);
     }
   });
 
-  it('AC-E1-6-10 · 30 nút mới có tên ≤ 2 từ, chỉ chữ tiếng Việt, không T.B.D / [tạm]; 30 nút cũ miễn', () => {
-    const old = new Set(OLD_092.map((r) => r.split('|')[0]));
-    const fresh = trees.flatMap((t) => nodesOf(t.classId)).filter((n) => !old.has(n.id));
-    expect(fresh).toHaveLength(30);
-    for (const n of fresh) {
+  it('nút VŨ KHÍ / HỖ TRỢ / Lối có effect {param, delta, cap} hợp lệ, delta ≠ 0, |delta| ≤ cap, không có skillId', () => {
+    for (const [c] of SHAPE) {
+      const t = trees.find((x) => x.classId === c)!;
+      for (const b of t.branches.filter((x) => x.dir !== 'F'))
+        for (const n of b.nodes.filter((x) => !x.auto && x.tier > 0)) {
+          expect(n.effect, n.id).toBeDefined();
+          expect(EFFECT_PARAMS).toContain(n.effect!.param);
+          expect(n.effect!.delta).not.toBe(0);
+          expect(Math.abs(n.effect!.delta)).toBeLessThanOrEqual(n.effect!.cap);
+          expect(n.skillId).toBeUndefined();
+        }
+    }
+  });
+
+  it('nhánh VŨ KHÍ đúng một loại vũ khí; Xạ thủ có 4 loại; mỗi cây có ≥ 1 nhánh HỖ TRỢ (AC-TP-18)', () => {
+    const W: Record<string, string[]> = { guardian: ['sword', 'hammer'], mage: ['wand', 'scepter'], ranger: ['bow', 'crossbow', 'beam_cannon', 'gun'] };
+    for (const t of trees) {
+      expect(t.branches.filter((b) => b.dir === 'V').map((b) => b.weapon), t.classId).toEqual(W[t.classId]);
+      expect(t.branches.filter((b) => b.dir === 'H').length, t.classId).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('tên nút ≤ 2 từ, chỉ chữ tiếng Việt, không T.B.D / [tạm]; không trùng giữa 46 nút', () => {
+    const all = SHAPE.flatMap(([c]) => buyable(c));
+    expect(all).toHaveLength(46);
+    for (const n of all) {
       expect(n.name, n.id).toBeDefined();
       expect(n.name!.trim().split(/\s+/).length).toBeLessThanOrEqual(2);
       expect(n.name).toMatch(/^[\p{L} ]+$/u);
-      expect(n.name).not.toMatch(/T\.B\.D|\[tạm\]/i);
     }
-    expect(JSON.stringify(legacyTalents())).not.toMatch(/T\.B\.D|\[tạm\]/i);
+    expect(JSON.stringify(RAW_CONTENT.talents)).not.toMatch(/T\.B\.D|\[tạm\]/i);
+    // Hộ vệ / Pháp sư / Xạ thủ không trùng tên trong cùng cây (3 nghề khác nhau được dùng chung tên nhánh hỗ trợ cũ)
+    for (const [c] of SHAPE) expect(new Set(buyable(c).map((n) => n.name)).size, c).toBe(buyable(c).length);
   });
 
-  it('AC-E1-6-11 · nút phụ tier 1 hoặc 3 (không 0, 4); nút nhỏ rẽ T2: tier 2, gate như T2, requires [<Lối>.t2]', () => {
-    for (const t of trees) {
-      for (const b of t.branches.filter((x) => !x.laneId)) for (const n of b.nodes) expect([1, 2, 3]).toContain(n.tier);
-      expect(t.branches.filter((x) => !x.laneId).map((b) => b.nodes[0]!.tier).sort()).toEqual([1, 3]);
-      for (const b of t.branches.filter((x) => x.laneId)) {
-        const t2 = b.nodes.find((n) => n.id === `${b.id}.t2`)!;
-        const m = b.nodes.filter((n) => n.kind === 'minor');
-        expect(m.map((n) => n.id)).toEqual([`${b.id}.m2a`, `${b.id}.m2b`]);
-        for (const n of m) expect([n.tier, n.requires, n.gate]).toEqual([2, [t2.id], t2.gate]);
-      }
-    }
+  it('mỗi cờ cũ 0.9.2 / 0.9.3 (`legacy`) chỉ thuộc nhóm nút cũ của chính nghề đó (Lối hoặc chiêu phụ cũ)', () => {
+    const OLD: Record<string, string[]> = {
+      guardian: ['khien_day_len', 'giao_xuyen_nay', 'cuu_ho', 'nui_tran'],
+      mage: ['set_nhay', 'phep_kich_phep', 'tuong_bang', 'mua_phep'],
+      ranger: ['dau_chong', 'ha_mot_no_nhieu', 'bay_day', 'phat_xuyen'],
+    };
+    for (const [c] of SHAPE)
+      for (const n of nodesOf(c))
+        for (const l of n.legacy ?? []) expect(OLD[c], `${n.id} ← ${l}`).toContain(l.split('.')[0]);
   });
 });
 
-describe('E1-6 · schema (zod) từ chối dữ liệu lỗi và nhận tệp 0.9.2', () => {
-  const find = (r: ReturnType<typeof raw>, id: string) => r.trees.flatMap((t) => t.branches.flatMap((b) => b.nodes)).find((n) => n.id === id)!;
+describe('TRAN-PHAI · schema (zod) từ chối dữ liệu lỗi', () => {
+  const find = (r: ReturnType<typeof raw>, classId: string, id: string) => r.trees.find((t) => t.classId === classId)!.branches.flatMap((b) => b.nodes).find((n) => n.id === id)!;
   const msg = (r: unknown) => {
     const x = TalentsSchema.safeParse(r);
     return x.success ? '' : x.error.issues.map((i) => i.message).join(' | ');
@@ -189,65 +165,65 @@ describe('E1-6 · schema (zod) từ chối dữ liệu lỗi và nhận tệp 0.
 
   it('AC-E1-6-8 · excludes trỏ nút không tồn tại → lỗi nêu nút', () => {
     const r = raw();
-    find(r, 'cuu_ho.a').excludes = ['khong_co.a'];
-    expect(msg(r)).toContain('cuu_ho.a');
+    find(r, 'guardian', 'he1.f0').excludes = ['khong_co.a'];
+    expect(msg(r)).toContain('he1.f0');
     expect(msg(r)).toContain('khong_co.a');
   });
-  it('AC-E1-6-8 · excludes không đối xứng / tự loại mình → lỗi', () => {
+  it('AC-E1-6-8 · excludes không đối xứng / tự loại mình → lỗi (cả Pháp sư rẽ 3)', () => {
     const r = raw();
-    find(r, 'nui_tran.a').excludes = [];
+    find(r, 'mage', 'he1.f1').excludes = [];
     expect(msg(r)).toContain('không đối xứng');
     const r2 = raw();
-    find(r2, 'cuu_ho.a').excludes = ['cuu_ho.a'];
+    find(r2, 'ranger', 'he2.f0').excludes = ['he2.f0'];
     expect(msg(r2)).toContain('tự loại');
   });
-  it('R2 · hai nút nhỏ cùng Lối không loại trừ nhau → nạp lỗi nêu Lối và hai nút', () => {
+  it('cây vòng tròn: giá nút ngoài 1 / 2 / 3, hoặc tầng tự mở giá ≠ 0 → lỗi nêu nút', () => {
     const r = raw();
-    find(r, 'khien_day_len.m2a').excludes = [];
-    find(r, 'khien_day_len.m2b').excludes = [];
-    expect(msg(r)).toContain('loại trừ nhau');
-    expect(msg(r)).toContain('khien_day_len.m2a');
-    expect(msg(r)).toContain('khien_day_len.m2b');
+    find(r, 'mage', 'vk1.1').cost = 4;
+    expect(msg(r)).toContain('vk1.1');
+    const r2 = raw();
+    find(r2, 'ranger', 'dau_chong.t1').cost = 1;
+    expect(msg(r2)).toContain('dau_chong.t1');
   });
-  it('AC-E1-6-8 · nút nhỏ có cost ≠ 1 → lỗi nêu nút', () => {
+  it('AC-E1-6-8 · effect thiếu cap / khoá lạ / |delta| > cap → lỗi', () => {
     const r = raw();
-    find(r, 'khien_day_len.m2a').cost = 3;
-    expect(msg(r)).toContain('khien_day_len.m2a');
-  });
-  it('AC-E1-6-8 · effect thiếu cap → lỗi', () => {
-    const r = raw();
-    find(r, 'khien_day_len.m2a').effect = { param: 'cap', delta: 1 };
+    find(r, 'mage', 'ht1.1').effect = { param: 'cap', delta: 1 };
     expect(msg(r)).not.toBe('');
     const r2 = raw();
-    find(r2, 'khien_day_len.m2a').effect = { param: 'khong_co', delta: 1, cap: 1 };
+    find(r2, 'mage', 'ht1.1').effect = { param: 'khong_co', delta: 1, cap: 1 };
     expect(msg(r2)).not.toBe('');
     const r3 = raw();
-    find(r3, 'khien_day_len.m2a').effect = { param: 'cap', delta: 2, cap: 1 };
+    find(r3, 'ranger', 'ht1.1').effect = { param: 'cap', delta: 2, cap: 1 };
     expect(msg(r3)).not.toBe('');
   });
   it('AC-E1-6-8 · skillId không có trong skills.json → nạp nội dung báo lỗi nêu nút', () => {
     const r = raw();
-    find(r, 'cuu_ho.a').skillId = 'khong_co';
-    expect(() => buildContent({ ...RAW_CONTENT, talents: r })).toThrow(/cuu_ho\.a.*khong_co/);
+    find(r, 'mage', 'he1.f0').skillId = 'khong_co';
+    expect(() => buildContent({ ...RAW_CONTENT, talents: r })).toThrow(/he1\.f0.*khong_co/);
   });
-  it('AC-E1-6-8 · nhánh không laneId mà nút có gate của Lối (T0 / T4 / earlyLevel) → lỗi', () => {
+  it('AC-E1-6-8 · nhánh không laneId mà nút có gate của Lối (T4) → lỗi', () => {
     const r = raw();
-    const b = r.trees[0]!.branches.find((x) => !x.laneId)!;
+    const b = r.trees.find((t) => t.classId === 'ranger')!.branches.find((x) => !x.laneId)!;
     b.nodes[0]!.tier = 4;
     expect(msg(r)).toContain('laneId');
   });
-  it('AC-E1-6-9 · laneId, excludes, effect, skillId, icon, name đều tuỳ chọn; tệp 0.9.2 (30 nút, không trường mới) vẫn tải được', () => {
+  it('AC-E1-6-9 · tệp 0.9.2 (30 nút lớn, không dir / legacy / fx) vẫn tải được', () => {
     const old = {
       live: true,
       t4Live: false,
       budget: 8,
-      trees: raw().trees.map((t) => ({ ...t, kind: 'class', branches: t.branches.filter((b) => b.laneId).map((b) => ({ ...b, nodes: b.nodes.filter((n) => n.kind === 'major') })) })),
+      trees: raw().trees.map((t) => ({
+        ...t,
+        kind: 'class',
+        branches: t.branches
+          .filter((b) => b.laneId)
+          .map((b) => ({ id: b.id, laneId: b.laneId, nodes: b.nodes.filter((n) => n['tier'] === 0 || n['auto']).map((n) => ({ ...n, auto: undefined, cost: (n['tier'] as number) === 0 ? 0 : (n['tier'] as number) === 4 ? 3 : 1 })) })),
+      })),
     };
     expect(msg(old)).toBe('');
-    expect(old.trees.flatMap((t) => t.branches.flatMap((b) => b.nodes))).toHaveLength(30);
     expect(() => buildContent({ ...RAW_CONTENT, talents: old })).not.toThrow();
     const r = raw();
-    find(r, 'cuu_ho.a').icon = 'x';
+    find(r, 'guardian', 'he1.f0').icon = 'x';
     expect(msg(r)).toBe('');
   });
 });

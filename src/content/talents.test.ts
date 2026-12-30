@@ -1,11 +1,10 @@
 // US-091-7 · AC-091-7-1, 7-2, FC-091-7-10 (phần dữ liệu); US-091-10 · AC-091-10-1, 10-2, 10-8, FC-091-10-9.
-import { legacyContent } from '@/content/legacyTalents';
-
-const content = legacyContent();
+import { getContent } from '@/content';
+const content = getContent();
 const trees = content.talents.trees;
 
 describe('talents.json', () => {
-  it('AC-091-7-1 / AC-092-3-1 · đúng 3 cây kind class, budget 8, mỗi cây 2 hướng = 2 Lối của nghề trong engines (Lối cũ trước)', () => {
+  it('AC-091-7-1 / AC-092-3-1 · đúng 3 cây kind class, budget 8 (điểm theo mốc tới 12), mỗi cây có 2 Lối của nghề trong engines (Lối cũ trước)', () => {
     expect(trees.map((t) => t.classId).sort()).toEqual(['guardian', 'mage', 'ranger']);
     for (const t of trees) {
       expect(t.kind).toBe('class');
@@ -21,12 +20,14 @@ describe('talents.json', () => {
     expect(typeof content.talents.live).toBe('boolean');
   });
 
-  it('AC-091-7-2 · giá T0 0, T1-T3 1, T4 3; tổng Lối 6 ≤ 8', () => {
+  it('AC-091-7-2 → TRAN-PHAI L2 · Lối: T0 + 4 tầng tự mở giá 0 (chỉ giữ cổng cấp + Thử Luyện); nút mua được giá 1 / 2 / 3, mở hết 22–24 (rẽ tính 1 nút)', () => {
     for (const t of trees) {
-      const nodes = t.branches[0]!.nodes.filter((n) => n.kind === 'major'); // 0.9.3: nút nhỏ rẽ T2 tính riêng (E1-6)
-      expect(nodes.map((n) => n.cost)).toEqual([0, 1, 1, 1, 3]);
-      expect(nodes.reduce((a, n) => a + n.cost, 0)).toBe(6);
-      expect(6).toBeLessThanOrEqual(content.talents.budget);
+      const nodes = t.branches[0]!.nodes.filter((n) => n.auto || n.tier === 0);
+      expect(nodes.map((n) => n.cost)).toEqual([0, 0, 0, 0, 0]);
+      const buy = t.branches.flatMap((b) => (b.dir === 'F' ? [b.nodes[0]!] : b.nodes)).filter((n) => !n.auto && n.tier > 0);
+      for (const n of buy) expect([1, 2, 3]).toContain(n.cost);
+      expect(buy.reduce((a, n) => a + n.cost, 0)).toBeGreaterThanOrEqual(22);
+      expect(buy.reduce((a, n) => a + n.cost, 0)).toBeLessThanOrEqual(24);
     }
   });
 

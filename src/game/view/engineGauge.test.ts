@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { buildContent, RAW_CONTENT } from '@/content';
 import { talentFlag } from '@/domain/character/talents';
+import { laneOfLoadout } from '@/sim/engines/lanes';
 import { gaugeModel, jumpsText } from './engineGauge';
-import { legacyTalents } from '@/content/legacyTalents';
 
-const content = buildContent({ ...RAW_CONTENT, talents: { ...(legacyTalents() as object), live: true, t4Live: true } });
-const off = buildContent({ ...RAW_CONTENT, talents: { ...(legacyTalents() as object), live: false } });
+const content = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: true } });
+const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 const base = { seat: 0, lastHitUid: 7, jumps: 3, engineOn: true };
 describe('engineGauge (US-091-13)', () => {
   it('cờ TALENT_LIVE tắt → không có đồng hồ', () => {
@@ -28,21 +28,22 @@ describe('engineGauge (US-091-13)', () => {
     }
   });
   // R1 (REVIEW-E2-2a): số max lấy cùng nguồn với sim, có nút nhỏ.
-  const tFlags = (cls: string, lane: string, t: number, minor?: string) => {
+  const tFlags = (cls: string, lane: string, t: number) => {
     const f: Record<string, true> = {};
     for (let i = 0; i <= t; i++) f[talentFlag(cls as never, `${lane}.t${i}`)] = true;
-    if (minor) f[talentFlag(cls as never, minor)] = true;
     return f;
   };
-  it('R1: Khiên T2 + Nổ Sớm → max thấp hơn 1 so với không mua (khớp sim)', () => {
-    const m0 = gaugeModel(content, { ...base, classId: 'guardian', flags: tFlags('guardian', 'khien_day_len', 2), stacks: null })!;
-    const m1 = gaugeModel(content, { ...base, classId: 'guardian', flags: tFlags('guardian', 'khien_day_len', 2, 'khien_day_len.m2a'), stacks: null })!;
-    expect(m0.max).toBe(3);
-    expect(m1.max).toBe(2);
+  // Cây vòng: cờ tầng cũ t1 đọc thành nút đầu chuỗi Lối (loi1.1), nên đồng hồ phải khớp sim kể cả nút đó: lấy chuẩn từ laneOfLoadout của chính sim.
+  it('R1: Khiên T2 + Nổ Sớm (loi1.1) → max thấp hơn 1 so với Lối thuần (khớp sim)', () => {
+    const m = gaugeModel(content, { ...base, classId: 'guardian', flags: tFlags('guardian', 'khien_day_len', 2), stacks: null })!;
+    const pure = laneOfLoadout(content, { id: 'khien_day_len', t: 2, s: 0 })!.params.threshold!;
+    expect(pure).toBe(3);
+    expect(m.max).toBe(laneOfLoadout(content, { id: 'khien_day_len', t: 2, s: 0, m: 'loi1.1' })!.params.threshold);
+    expect(m.max).toBe(pure - 1);
   });
-  it('R1: Nhảy Thêm (jumps +1) → max LAN cao hơn 1 so với không mua (khớp sim)', () => {
-    const m0 = gaugeModel(content, { ...base, classId: 'mage', flags: tFlags('mage', 'set_nhay', 2), stacks: null })!;
-    const m1 = gaugeModel(content, { ...base, classId: 'mage', flags: tFlags('mage', 'set_nhay', 2, 'set_nhay.m2a'), stacks: null })!;
-    expect(m1.max).toBe(m0.max + 1);
+  it('R1: Nảy Thêm (loi1.1, jumps +1) → max LAN cao hơn 1 so với Lối thuần (khớp sim)', () => {
+    const m = gaugeModel(content, { ...base, classId: 'mage', flags: tFlags('mage', 'set_nhay', 2), stacks: null })!;
+    const pure = laneOfLoadout(content, { id: 'set_nhay', t: 2, s: 0 })!.params.jumps!;
+    expect(m.max).toBe(pure + 1);
   });
 });

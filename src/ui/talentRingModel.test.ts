@@ -12,12 +12,12 @@ const view = (level: number, flags: F) => ringModel(content, { classId: 'guardia
 const st = (v: ReturnType<typeof view>, id: string) => v.nodes.find((n) => n.id === id)!.state;
 
 describe('ringModel · Hộ vệ', () => {
-  it('chỉ nghề có cây vòng tròn: Pháp sư / Xạ thủ → null (giao diện cũ); 16 nút, không có nút tầng tự mở / T0', () => {
-    expect(ringModel(content, { classId: 'mage', level: 1, flags: {} })).toBeNull();
-    expect(ringModel(content, { classId: 'ranger', level: 1, flags: {} })).toBeNull();
-    const v = view(1, {});
-    expect(v.nodes).toHaveLength(16);
-    expect(v.nodes.every((n) => !n.id.includes('.t'))).toBe(true);
+  it('cả 3 nghề có cây vòng tròn: Hộ vệ 16 nút, Pháp sư 16, Xạ thủ 14; không có nút tầng tự mở / T0', () => {
+    for (const [classId, n] of [['guardian', 16], ['mage', 16], ['ranger', 14]] as const) {
+      const v = ringModel(content, { classId, level: 1, flags: {} })!;
+      expect(v.nodes, classId).toHaveLength(n);
+      expect(v.nodes.every((x) => !x.id.includes('.t')), classId).toBe(true);
+    }
   });
   it('7 state theo domain: open → can, lock → excl, còn lại giữ chữ', () => {
     const f = { ...story(10, 20), ...own('he1.f0') };

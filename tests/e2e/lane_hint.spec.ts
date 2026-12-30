@@ -95,7 +95,7 @@ for (const { w, h, sa } of SIZES) {
 
     test('PD-526 · chưa có ánh xạ → không có nút Gợi ý', async ({ page }) => {
       await open(page, 'ranger', sa, `for (const l of app.content.engines.lanes) if (l.classId === 'ranger') delete l.laneHints;`);
-      await expect(page.getByTestId('talent-loi')).toBeVisible();
+      await expect(page.getByTestId('talent-ring')).toBeVisible();
       await expect(page.getByTestId('lane-hint-open')).toHaveCount(0);
     });
 
