@@ -183,7 +183,7 @@ document.body.innerHTML=`<div class="screen c-${C}"><div class="basebar"><span c
 <div class="book"><div class="tp-head"><div class="sub"><button aria-label="Sách chiêu">📖</button><button class="sel" aria-label="Trấn Phái" data-testid="book-sub-talent">🏯</button></div>
 <div class="pts" data-testid="talent-points" aria-label="Điểm Trấn Phái còn ${free} trên 12">${pips()}<b>◆${free}</b><span class="of">/12</span></div><span class="grow"></span>
 <button class="hbtn" aria-label="Tẩy cây (ở Làng)" data-testid="talent-reset">↺</button></div>
-<div class="body"><div class="ring" data-testid="talent-tree" data-class="${C}" data-shape="${tree.shape}"><svg class="wires"></svg></div><div class="detail" data-testid="talent-detail"></div></div></div>
+<div class="body"><div class="ring" data-testid="talent-ring" data-class="${C}" data-shape="${tree.shape}"><svg class="wires"></svg></div><div class="detail" data-testid="talent-detail"></div></div></div>
 <span class="mocktag">MOCK K-465 · ${tree.name}${tree.live?'':' [tạm]'} · cây "${tree.shape}" · ${ST==='grow'?'cấp 25 · 3/5 điểm':'build '+tree.build.name+' '+earned+'/12'}</span></div>`;
 const ring=document.querySelector('.ring'), svg=ring.querySelector('svg');
 const LIT={kim:'#2de2ff',set:'#b266ff',tv:'#9bff3c',tho:'#d9a441',lua:'#ff6a3d',gio:'#6ff0d2',am:'#9d8cff',sv:'#ffa94d',doc:'#c86bff',y:'#ff8fb1',ht:'#ffd23f'};
