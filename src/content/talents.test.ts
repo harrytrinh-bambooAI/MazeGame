@@ -1,7 +1,8 @@
 // US-091-7 · AC-091-7-1, 7-2, FC-091-7-10 (phần dữ liệu); US-091-10 · AC-091-10-1, 10-2, 10-8, FC-091-10-9.
 import { getContent } from '@/content';
 const content = getContent();
-const trees = content.talents.trees;
+// 3 nghề cũ (0.9.5); cây Sát Thủ (0.9.6) kiểm ở talentsAssassin.test.ts.
+const trees = content.talents.trees.filter((t) => t.classId !== 'assassin');
 
 describe('talents.json', () => {
   it('AC-091-7-1 / AC-092-3-1 · đúng 3 cây kind class, budget 8 (điểm theo mốc tới 12), mỗi cây có 2 Lối của nghề trong engines (Lối cũ trước)', () => {
@@ -38,7 +39,7 @@ describe('talents.json', () => {
 });
 
 describe('talentQuests.json (Thử Luyện)', () => {
-  const qs = content.talentQuests;
+  const qs = content.talentQuests.filter((q) => !q.id.startsWith('TL-assassin-'));
   const gates = trees.flatMap((t) => t.branches.flatMap((b) => b.nodes.map((n) => ({ classId: t.classId, node: n }))));
 
   it('AC-091-10-1 · đúng 12: 3 nghề × 4 mốc, kind side, gắn gate.story đúng tầng', () => {

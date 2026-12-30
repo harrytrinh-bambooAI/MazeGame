@@ -429,6 +429,149 @@
         }
       ],
       "grants": {}
+    },
+    {
+      "id": "TL-assassin-10",
+      "kind": "side",
+      "chapter": 1,
+      "episode": "0.0",
+      "region": "forest",
+      "title": "Thử Gan · Sát Thủ",
+      "giver": "lam",
+      "minLevel": 10,
+      "prereq": [],
+      "exp": 110,
+      "gold": 55,
+      "steps": [
+        "Hạ Hổ Vuốt Thép"
+      ],
+      "stages": [
+        {
+          "type": "elite",
+          "label": "Hạ Hổ Vuốt Thép",
+          "target": 1,
+          "bossName": "Hổ Vuốt Thép",
+          "bossIcon": "🐅⚔"
+        }
+      ],
+      "grants": {}
+    },
+    {
+      "id": "TL-assassin-20",
+      "kind": "side",
+      "chapter": 2,
+      "episode": "0.0",
+      "region": "crystal_mine",
+      "title": "Thử Trí · Sát Thủ",
+      "giver": "lam",
+      "minLevel": 20,
+      "prereq": [],
+      "exp": 365,
+      "gold": 183,
+      "steps": [
+        "Xoay đúng hướng",
+        "Đánh quái canh giữ",
+        "Hạ Bọ Cạp Pha Lê"
+      ],
+      "stages": [
+        {
+          "type": "rotate",
+          "label": "Xoay đúng hướng",
+          "target": 2,
+          "states": 4
+        },
+        {
+          "type": "defeat",
+          "label": "Đánh quái canh giữ",
+          "target": 4,
+          "after": [
+            0
+          ]
+        },
+        {
+          "type": "elite",
+          "label": "Hạ Bọ Cạp Pha Lê",
+          "target": 1,
+          "after": [
+            1
+          ],
+          "bossName": "Bọ Cạp Pha Lê",
+          "bossIcon": "🦂💎"
+        }
+      ],
+      "grants": {}
+    },
+    {
+      "id": "TL-assassin-30",
+      "kind": "side",
+      "chapter": 3,
+      "episode": "0.0",
+      "region": "mist_swamp",
+      "title": "Thử Đội · Sát Thủ",
+      "giver": "lam",
+      "minLevel": 30,
+      "prereq": [],
+      "exp": 770,
+      "gold": 385,
+      "steps": [
+        "Đánh quái canh đầm",
+        "Hạ Rắn Độc Sương"
+      ],
+      "stages": [
+        {
+          "type": "defeat",
+          "label": "Đánh quái canh đầm",
+          "target": 6,
+          "waves": 2,
+          "lanes": 2
+        },
+        {
+          "type": "elite",
+          "label": "Hạ Rắn Độc Sương",
+          "target": 1,
+          "after": [
+            0
+          ],
+          "bossName": "Rắn Độc Sương",
+          "bossIcon": "🐍☠"
+        }
+      ],
+      "grants": {}
+    },
+    {
+      "id": "TL-assassin-40",
+      "kind": "side",
+      "chapter": 4,
+      "episode": "0.0",
+      "region": "gear_citadel",
+      "title": "Thử Lòng · Sát Thủ",
+      "giver": "lam",
+      "minLevel": 40,
+      "prereq": [],
+      "exp": 1325,
+      "gold": 663,
+      "steps": [
+        "Mở đường vào phòng",
+        "Hạ Nhện Máy Bánh Răng"
+      ],
+      "stages": [
+        {
+          "type": "defeat",
+          "label": "Mở đường vào phòng",
+          "target": 4
+        },
+        {
+          "type": "elite",
+          "label": "Hạ Nhện Máy Bánh Răng",
+          "target": 1,
+          "after": [
+            0
+          ],
+          "bossName": "Nhện Máy Bánh Răng",
+          "bossIcon": "🕷⚙"
+        }
+      ],
+      "grants": {}
     }
   ]
 }
