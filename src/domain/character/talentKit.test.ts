@@ -68,7 +68,7 @@ describe('chiêu lớn Trấn Phái vào 3 ô', () => {
   });
 
   it('AC-091-11-6 · không nằm trong 35 chiêu kho, không biến thể / bậc; mua rồi tẩy thì kho y như cũ', () => {
-    expect(on.classKit.skills).toHaveLength(35);
+    expect(on.classKit.skills.filter((s) => s.classId !== 'assassin')).toHaveLength(35); // 35 chiêu 3 nghề cũ; Sát Thủ thêm 10 ở S96-10
     for (const c of classes) {
       const base = kitPool(on, c, 40).map((s) => s.id);
       const id = `tal_${LANE[c]}_t4`;

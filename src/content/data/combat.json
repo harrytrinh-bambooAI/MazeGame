@@ -45,6 +45,26 @@
     "hitstopMs": 90,
     "damageMul": 1.35
   },
+  "dagger": {
+    "range": 60,
+    "arcDeg": 150,
+    "windupMs": 140,
+    "recoverMs": 220,
+    "moveFactor": 0.35,
+    "knockback": 200,
+    "hitstopMs": 50,
+    "damageMul": 1.0
+  },
+  "claw": {
+    "range": 86,
+    "arcDeg": 120,
+    "windupMs": 400,
+    "recoverMs": 380,
+    "moveFactor": 0.3,
+    "knockback": 300,
+    "hitstopMs": 70,
+    "damageMul": 1.2
+  },
   "_note_ranged": "Đánh thường tầm xa theo vũ khí (bảng Hoạt ảnh: cung 6·14 nhả k3, súng 4·18 nhả k1, gậy 6·14 nhả k3, quyền trượng 8·12 nhả k4). Tốc độ đạn, tầm, hệ số sát thương [cân bằng]. Nỏ dùng thông số cung, pháo tia sáng dùng quyền trượng cho tới khi có art riêng.",
   "ranged": {
     "bow": {
@@ -55,6 +75,16 @@
       "rangeTiles": 7,
       "radius": 7,
       "damageMul": 1.0,
+      "fx": "arrow"
+    },
+    "shuriken": {
+      "windupMs": 180,
+      "recoverMs": 180,
+      "moveFactor": 0.5,
+      "projectileSpeed": 600,
+      "rangeTiles": 5,
+      "radius": 7,
+      "damageMul": 0.9,
       "fx": "arrow"
     },
     "crossbow": {

@@ -869,6 +869,7 @@ export class World {
     this.updateSpawners();
     this.updateWaves();
     this.updateFoeRespawn();
+    this.updateShadows();
     this.updateStrikes();
     if (this.engines) this.engines.tick(this);
     this.updateVision();
@@ -879,7 +880,7 @@ export class World {
   /** Thông số đòn đánh thường theo vũ khí (cận chiến hoặc tầm xa). */
   private swing(h: Hero) {
     const c = this.content.combat;
-    const sw = h.weapon === 'sword' || h.weapon === 'hammer' ? c[h.weapon] : c.ranged[h.weapon];
+    const sw = h.weapon === 'sword' || h.weapon === 'hammer' || h.weapon === 'dagger' || h.weapon === 'claw' ? c[h.weapon] : c.ranged[h.weapon];
     if (!h.buffOn('atkSpeed', this.time)) return sw;
     // K-393 Tăng tốc đánh: vung + thu đòn nhanh hơn.
     const k = 1 + BUFFS.atkSpeed.amount;
@@ -1346,7 +1347,7 @@ export class World {
   }
 
   private swordHit(h: Hero) {
-    const sw = this.content.combat[h.weapon === 'hammer' ? 'hammer' : 'sword'];
+    const sw = this.content.combat[h.weapon === 'hammer' || h.weapon === 'dagger' || h.weapon === 'claw' ? h.weapon : 'sword'];
     const atk = Math.round(h.atk * sw.damageMul * (h.basicMul === 1 ? 1 : h.basicMul)); // basicMul chỉ ≠ 1 khi cờ classKit (nội tại Hộ vệ +15%)
     const halfArc = Math.cos(((sw.arcDeg / 2) * Math.PI) / 180);
     for (const e of this.enemies) {
@@ -1581,6 +1582,27 @@ export class World {
     for (const m of this.mechs) m.inst.onAnchor?.(this, center(s));
   }
 
+  /** Bóng Đánh Theo / Phân Thân Bóng (TECH-SAT-THU-096 §8.2-8.3): tới giờ thì chọn quái gần thứ `rank` rồi đẩy 1 đòn vào `strikes` (không rút rng). Nghề cũ: danh sách rỗng. */
+  private updateShadows() {
+    for (const h of this.heroes) {
+      if (h.shadowJobs.length === 0) continue;
+      for (let i = 0; i < h.shadowJobs.length; i++) {
+        const j = h.shadowJobs[i]!;
+        if (j.at > this.time) continue;
+        h.shadowJobs.splice(i--, 1);
+        if (j.fromHero && h.hp <= 0) continue;
+        const o = j.fromHero ? h.pos : { x: j.ox, y: j.oy };
+        const cands: { uid: number; x: number; y: number; d: number }[] = [];
+        for (const e of this.enemies) cands.push({ uid: e.uid, x: e.pos.x, y: e.pos.y, d: Math.hypot(e.pos.x - o.x, e.pos.y - o.y) - e.radius });
+        const bs = this.boss;
+        if (bs?.alive && !bs.invulnerable) cands.push({ uid: -1, x: bs.pos.x, y: bs.pos.y, d: Math.hypot(bs.pos.x - o.x, bs.pos.y - o.y) - bs.radius });
+        const ok = cands.filter((c) => c.d <= j.rangePx && (c.uid < 0 || this.enemies.some((e) => e.uid === c.uid && e.targetable)) && this.grid.lineOfSight(o.x, o.y, c.x, c.y)).sort((a, b) => a.d - b.d || a.uid - b.uid);
+        const c = ok[j.rank];
+        if (c) this.strikes.push({ at: this.time, x: c.x, y: c.y, r: j.radius, dmg: j.dmg, fx: j.fx, seat: h.seat });
+      }
+    }
+  }
+
   private updateStrikes() {
     for (let i = this.strikes.length - 1; i >= 0; i--) {
       const st = this.strikes[i]!;
@@ -1589,10 +1611,12 @@ export class World {
       const at = { x: st.x, y: st.y };
       const mods: HitMods = { stunMs: st.stunMs, healPct: st.healPct, seat: st.seat ?? 0 };
       for (const e of this.enemies) {
-        if (e.targetable && Math.hypot(e.pos.x - st.x, e.pos.y - st.y) <= st.r + e.radius) this.hitEnemy(e, st.dmg, at, 140, 50, mods);
+        if (!e.targetable || Math.hypot(e.pos.x - st.x, e.pos.y - st.y) > st.r + e.radius) continue;
+        if (st.dmg === 0 && st.stunMs) this.stunEnemy(e, st.stunMs); // nổ Phân Thân Bóng b / c: chỉ choáng (mitigate luôn ≥ 1 nên không gọi hitEnemy)
+        else this.hitEnemy(e, st.dmg, at, 140, 50, mods);
       }
       const b = this.boss;
-      if (b?.alive && !b.invulnerable && Math.hypot(b.pos.x - st.x, b.pos.y - st.y) <= st.r + b.radius) {
+      if (st.dmg > 0 && b?.alive && !b.invulnerable && Math.hypot(b.pos.x - st.x, b.pos.y - st.y) <= st.r + b.radius) {
         const exposed = b.exposed;
         const cm = this.critMulFor(st.seat ?? 0);
         const dmg = b.takeHit(this, Math.round(st.dmg * cm), st.seat ?? 0);

@@ -45,7 +45,8 @@
    "mine_crystal": "def",
    "swamp_mist": "mana",
    "citadel_gear": "atk",
-   "castle_sunmoon": "hp"
+   "castle_sunmoon": "hp",
+   "shadow_star": "speed"
   },
   "pctByTier": {
    "uncommon": 0.02,
@@ -243,6 +244,30 @@
     "hp": 0.02,
     "mana": 0.02,
     "atk": 0.02
+   }
+  },
+  "shadow_star": {
+   "2": {
+    "speed": 0.04
+   },
+   "4": {
+    "atk": 0.06
+   },
+   "6": {
+    "skillCost": -0.05
+   },
+   "8": {
+    "speed": 0.03,
+    "atk": 0.03
+   },
+   "10": {
+    "atk": 0.04,
+    "speed": 0.03
+   },
+   "12": {
+    "atk": 0.02,
+    "speed": 0.02,
+    "skillCost": -0.02
    }
   }
  },

@@ -25,6 +25,6 @@
     "baseStats": { "hp": 90, "mana": 55, "atk": 13, "def": 4 },
     "growth": { "hp": 10, "mana": 3.5, "atk": 2.6, "def": 0.9 },
     "baseSpeed": 225,
-    "weapons": ["sword", "bow", "hammer"], "starterWeapon": "sword", "basicAttack": "slash"
+    "weapons": ["dagger", "shuriken", "claw"], "starterWeapon": "dagger", "basicAttack": "slash"
   }
 ]

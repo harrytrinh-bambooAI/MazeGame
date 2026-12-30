@@ -1678,8 +1678,8 @@ export class MazeScene extends Phaser.Scene {
     const weaponId = char?.equipment.weapon;
     const item = weaponId ? view?.items.get(weaponId) : undefined;
     const type = item ? this.app.content.itemTemplates.get(item.templateId)?.weaponType : undefined;
-    const map: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon' };
-    const fallback: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand' };
+    const map: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon', dagger: 'dagger', shuriken: 'shuriken', claw: 'claw' };
+    const fallback: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'dagger' };
     const h = this.world.hero;
     h.weapon = (type && map[type]) || fallback[char?.classId ?? 'guardian']!;
     h.hasShield = !!char?.equipment.shield && !!view?.items.get(char.equipment.shield);

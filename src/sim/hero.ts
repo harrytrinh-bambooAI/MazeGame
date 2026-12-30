@@ -8,8 +8,8 @@ import type { Facing4 } from './types';
 import type { BuffId } from './buffs';
 
 export type HeroState = 'idle' | 'run' | 'attack' | 'cast' | 'hurt' | 'block' | 'down';
-export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'crossbow' | 'gun' | 'wand' | 'scepter' | 'beam_cannon';
-export const RANGED_WEAPONS: readonly HeroWeapon[] = ['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon'];
+export type HeroWeapon = 'sword' | 'hammer' | 'bow' | 'crossbow' | 'gun' | 'wand' | 'scepter' | 'beam_cannon' | 'dagger' | 'shuriken' | 'claw';
+export const RANGED_WEAPONS: readonly HeroWeapon[] = ['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon', 'shuriken'];
 
 export class Hero {
   pos: Vec;
@@ -43,6 +43,8 @@ export class Hero {
   castDone = false;
   /** Cờ castRefund: mana đã trừ + hồi chiêu cũ của lần tung đang chờ thả; bị ngắt trước khi thả thì trả lại. */
   castUndo: { key: SkillDef['key']; mana: number; cd: number } | null = null;
+  /** Bóng Đánh Theo / Phân Thân Bóng (S96-10): các nhát bóng chờ tới giờ; rỗng với nghề cũ. Bóng không phải thực thể. */
+  shadowJobs: { at: number; ox: number; oy: number; fromHero: boolean; rank: number; rangePx: number; radius: number; dmg: number; fx: string }[] = [];
   /** Khiên Sao đang bật tới thời điểm này. */
   starShieldUntil = 0;
   starShieldArcDeg = 170;

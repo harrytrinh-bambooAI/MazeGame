@@ -25,7 +25,7 @@ describe('content', () => {
   it('quy tắc tay vũ khí theo DECISIONS', () => {
     const w = getContent().weaponTypes;
     const oneHand = [...w.values()].filter((x) => x.hands === 1).map((x) => x.id);
-    expect(oneHand.sort()).toEqual(['gun', 'sword', 'wand']);
+    expect(oneHand.sort()).toEqual(['gun', 'shuriken', 'sword', 'wand']); // + Phi Tiêu Bóng (Sát Thủ, S96-10)
   });
 
   it('báo lỗi tiếng Việt khi dữ liệu sai', () => {
@@ -56,8 +56,8 @@ describe('trang bị, loot, cửa hàng, chế tạo', () => {
   it('đủ mẫu đồ cho mọi ô × mọi cấp 1–50 (mọi độ hiếm), vũ khí cho mọi nghề', () => {
     const c = getContent();
     expect(c.itemTemplateList.length).toBeGreaterThan(100);
-    // 3 bộ nghề + 5 bộ vùng (B10); bộ chính gồm cả giày và dây chuyền (SLOT-01).
-    expect([...c.sets.values()].filter((s) => s.classAffinity).length).toBe(3);
+    // 3 bộ nghề cũ + Bóng Đêm Sao (S96-10) + 5 bộ vùng (B10); bộ chính gồm cả giày và dây chuyền (SLOT-01).
+    expect([...c.sets.values()].filter((s) => s.classAffinity).length).toBe(4);
     expect([...c.sets.values()].filter((s) => s.regionId).map((s) => s.regionId)).toEqual(['forest', 'crystal_mine', 'mist_swamp', 'gear_citadel', 'sun_moon_castle']);
     for (const s of c.sets.values()) expect(s.slots).toEqual(expect.arrayContaining(['boots', 'necklace']));
     expect(c.materialsByRegion.size).toBe(5);

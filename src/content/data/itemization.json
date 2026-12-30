@@ -23,7 +23,10 @@
     "beam_cannon": [{ "stat": "atk", "base": 5.5, "perLevel": 1.6 }],
     "gun": [{ "stat": "atk", "base": 4, "perLevel": 1.2 }],
     "wand": [{ "stat": "atk", "base": 3.5, "perLevel": 1.05 }, { "stat": "mana", "base": 4, "perLevel": 1.5 }],
-    "scepter": [{ "stat": "atk", "base": 4.8, "perLevel": 1.45 }, { "stat": "mana", "base": 6, "perLevel": 2.2 }]
+    "scepter": [{ "stat": "atk", "base": 4.8, "perLevel": 1.45 }, { "stat": "mana", "base": 6, "perLevel": 2.2 }],
+    "dagger": [{ "stat": "atk", "base": 4, "perLevel": 1.2 }],
+    "shuriken": [{ "stat": "atk", "base": 5, "perLevel": 1.5 }],
+    "claw": [{ "stat": "atk", "base": 5.5, "perLevel": 1.6 }]
   },
   "affixes": {
     "hp": { "name": "HP", "base": 5, "perLevel": 1.2, "decimals": 0 },

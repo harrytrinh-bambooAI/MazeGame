@@ -268,3 +268,32 @@ registerSkill('rain', {
     w.emit({ type: 'zoneOn', x: center.x, y: center.y, radius: num(s, 'radius', 100), ms: 200 + waves * num(s, 'intervalMs', 400), fx: 'telegraph' });
   },
 });
+
+/**
+ * Bóng Đánh Theo / Phân Thân Bóng (S96-10, TECH-SAT-THU-096 §8.2-8.3). Bóng KHÔNG phải thực thể: chỉ xếp việc vào `hero.shadowJobs` (World.updateShadows)
+ * và `strikes`. `spacingTiles` có = Phân Thân Bóng (2 bóng đứng cố định, nổ lúc t0 + durationMs); vắng = Bóng Đánh Theo (đánh quái gần Sát Thủ, nhát k lúc t0 + k × durationMs / hits).
+ */
+registerSkill('shadow', {
+  release(w, s, h) {
+    const t0 = w.time;
+    const dur = num(s, 'durationMs', 6000);
+    const hits = Math.max(0, Math.round(num(s, 'hits', 3)));
+    const rangePx = num(s, 'rangeTiles', 1.5) * TILE;
+    const dmg = Math.round(h.atk * num(s, 'damageMul', 1));
+    const job = (k: number, ox: number, oy: number, fromHero: boolean, rank: number) =>
+      h.shadowJobs.push({ at: t0 + (k * dur) / hits, ox, oy, fromHero, rank, rangePx, radius: num(s, 'radius', 0), dmg, fx: String(s.params['fx'] ?? 'kit_assassin_am_30') });
+    if (s.params['spacingTiles'] === undefined) {
+      const n = Math.max(1, Math.round(num(s, 'count', 1)));
+      for (let k = 1; k <= hits; k++) for (let r = 0; r < n; r++) job(k, 0, 0, true, r);
+      return;
+    }
+    const half = (num(s, 'spacingTiles', 3) * TILE) / 2;
+    const p = { x: -h.facing.y, y: h.facing.x };
+    for (const sign of [1, -1]) {
+      const cand = { x: h.pos.x + p.x * half * sign, y: h.pos.y + p.y * half * sign };
+      const at = w.grid.lineOfSight(h.pos.x, h.pos.y, cand.x, cand.y, true) ? cand : { ...h.pos };
+      for (let k = 1; k <= hits; k++) job(k, at.x, at.y, false, 0);
+      w.strikes.push({ at: t0 + dur, x: at.x, y: at.y, r: num(s, 'burstRadius', 160), dmg: Math.round(h.atk * num(s, 'burstMul', 0)), fx: String(s.params['fx'] ?? 'kit_assassin_am_50'), seat: h.seat, stunMs: num(s, 'stunMs') });
+    }
+  },
+});

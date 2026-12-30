@@ -104,6 +104,10 @@ const HERO_CLIPS: Record<HeroWeapon, [string, string, string, string]> = {
   scepter: ['idle_scepter', 'run_scepter', 'attack_scepter', 'skill_scepter'],
   crossbow: ['idle_crossbow', 'run_crossbow', 'attack_crossbow', 'skill_crossbow'],
   beam_cannon: ['idle_cannon', 'run_cannon', 'attack_cannon', 'skill_cannon'],
+  // Sát Thủ: tạm dùng bộ clip kiếm / cung / búa tới khi có hình riêng (S96-04)
+  dagger: ['idle', 'run', 'attack_sword', 'block'],
+  shuriken: ['idle', 'run', 'attack_bow', 'skill_bow'],
+  claw: ['idle_hammer', 'run_hammer', 'attack_hammer', 'skill_hammer'],
 };
 
 export class HeroView extends BaseView {

@@ -4,8 +4,7 @@ import { kitLoadoutIds, kitPool, kitSlotsAfter, kitVault, type KitSkill } from '
 
 const content = getContent();
 const MARKS = [10, 20, 30, 40, 50];
-// Sát Thủ chưa có kho chiêu (S96-10 thêm 10 chiêu + 30 ô): loại khỏi bảng này tới khi có.
-const cases = [...content.classes.values()].filter((c) => c.id !== 'assassin').flatMap((c) => c.weapons.map((w) => [c.id, w, c.starterWeapon] as const));
+const cases = [...content.classes.values()].flatMap((c) => c.weapons.map((w) => [c.id, w, c.starterWeapon] as const));
 
 describe('chiêu khóa theo vũ khí', () => {
   it.each(cases)('%s · %s: đủ mọi hệ × 5 mốc, không chiêu lạ', (cls, weapon, starter) => {

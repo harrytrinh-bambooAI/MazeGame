@@ -37,6 +37,10 @@ describe('FX-PROGRESSION-094 · chiêu mạnh dần theo mốc', () => {
         for (const k of AX) expect(r[k], `${k} mốc ${r.level}`).toBeGreaterThanOrEqual(floor[k][i]!);
       });
   });
+  it('kitFxOf: 30 ô Sát Thủ (hệ Ám / Gió, 3 vũ khí) đều nhận đúng hệ + mốc (S96-10)', () => {
+    for (const [k, el, lv] of [['am', 'am', 10], ['gio', 'gio', 20], ['am', 'am', 50], ['gio', 'gio', 40]] as const)
+      for (const suf of ['', '_shuriken', '_claw']) expect(kitFxOf(`kit_assassin_${k}_${lv}${suf}`)).toEqual({ element: el, level: lv });
+  });
   it('kitFxOf: nhận chiêu chính, biến thể vũ khí, _hit; bỏ _counter / _wrap / clip không phải kit', () => {
     expect(kitFxOf('kit_ranger_thucvat_40')).toEqual({ element: 'thucvat', level: 40 });
     expect(kitFxOf('kit_guardian_kim_30_hammer')).toEqual({ element: 'kim', level: 30 });
