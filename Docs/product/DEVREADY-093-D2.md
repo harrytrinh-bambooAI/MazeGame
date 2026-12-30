@@ -1,8 +1,8 @@
-Phiên bản: v1.01 · 2026-12-30
+Phiên bản: v1.02 · 2026-12-30
 
 # DEVREADY-093-D2 · Đợt 2 của 0.9.3 "Gameplay + Trấn Phái": 10 thẻ E2 thành Dev-Ready (AC · ma trận data × UI · testid đề xuất · ca biên)
 
-Thẻ K-251230-442 (v1.00), **K-251230-470 (v1.01)** · (BA) Celine (BA-1). Chỉ tài liệu: không đổi `src/`, test, golden, SPEC (Dom làm song song K-443), TC (K-444), quyết định PO. Không thêm tính năng ngoài PLAN-093 / EST-093 / US.
+Thẻ K-251230-442 (v1.00), K-251230-470 (v1.01), **K-251230-478 (v1.02)** · (BA) Celine (BA-1). Chỉ tài liệu: không đổi `src/`, test, golden, SPEC (Dom làm song song K-443), TC (K-444), quyết định PO. Không thêm tính năng ngoài PLAN-093 / EST-093 / US.
 Nguồn (đọc 30/12/2026, nhánh `origin/docs/us-093`, mã `origin/release/0.9.3` @ `2f4cd42d`): `Docs/product/EST-093.md` v1.01 (§2 đợt 2, §3 tệp nóng, §4 rủi ro, §6 cắt, §8 E2 Ascendancy) · `Docs/product/PLAN-093.md` v1.01 · `Docs/product/US-093-HARRY-1229.md` v1.01 (4a mục 3, 5 mục 5, 7 mục 7, 8 mục 8) · `Docs/product/TRAN-PHAI-ASCENDANCY.md` v1.03 (mục 3, 7, 10: AC-TP-4…10) · `Docs/product/US-092.md` (US-092-1, 7, 8, 9, 10, 18; dời 0.9.3 theo PD-536) · `Docs/product/PO-DECISIONS.md` v1.50 (PD-527/528/529, 551…553, 559, 568…570, 576) · `.claude/DECISIONS.md` (K410…K443) · `Docs/product/DEVREADY-093-D1.md` v1.02 (khổ đo, golden, mã đợt 1). Mã đọc bằng `git show origin/release/0.9.3:<tệp>` (grep có mục tiêu).
 **v1.01 (K-251230-470):** cập nhật theo cây Trấn Phái mới `TRAN-PHAI-ASCENDANCY` v1.07 (6 cây = 6 nghề, PD-590..609; 0.9.3 có 3 cây Hộ vệ / Pháp sư / Xạ thủ = 46 nút), `TRAN-PHAI-RING` v1.00 (testid vòng của Dom; Dom đang vẽ v1.01) và `REVIEW-TP-POE` v1.01 §7 (B1–B4 của Ben). Mọi AC thuộc cây ghi **[chờ Harry duyệt H-49]** ở cột Nguồn; bảng đổi AC (cũ → mới) ở mục Lịch sử. Không đổi phạm vi, không thêm AC.
 
@@ -68,7 +68,7 @@ Hiện trạng 0.9.3 (đọc `talentTab.tsx` 258 dòng, `talentModel.ts` 97 dòn
 | nút `kind: major` | nút tròn lớn `talent-node-<nodeId>` | `owned` · `can` · `prev` · `level` · `quest` · `points` · `excl` (domain; B3) | hitbox ≥ 56 px |
 | nút `kind: minor` | nút nhỏ `talent-node-<nodeId>` | như trên; **excl** khi một nút còn lại của cặp / bộ rẽ (2 hoặc 3 nút, từ Tâm hoặc cuối chuỗi) đã mua | hitbox ≥ 44 px |
 | `talentEarned`, `spent` | dải `talent-points` | earnLive tắt: tổng 8 (0.9.2); bật: `max(earned, spent)`, lịch 2 / 3 / 3 / 4, trần 12 **[chờ Harry duyệt H-49]** | pip + `◆ free` như 0.9.2; Dom: dải ◆ n / 12 |
-| `talentBuyCheck` reason | `talent-reject` + icon | `quest` 📜 · `level` 🔒 · `points` ⭐ · `prev` ⛓ · `lock` 🚫 · ngoài Làng 🏘 | 6 icon theo TRAN-PHAI mục 7 |
+| `talentBuyCheck` reason | `talent-reject` + icon | `quest` 📜 · `level` 🔒 · `points` ◆ · `prev` ⛓ · `lock` 🚫 · ngoài Làng 🏘 | 6 icon theo TRAN-PHAI mục 7; điểm = ◆ (PD-598); RING §7 gộp 🔒 + 👑 và ⬅: chọn bên AC, DQ D10 |
 
 Trạng thái `lock` của domain (có nút loại trừ đã mua) **khác** `TierState 'lock'` của `talentModel.ts` hiện tại (nghĩa "chưa đủ cấp", map từ `level`). Câu B3.
 
@@ -90,19 +90,19 @@ Trạng thái `lock` của domain (có nút loại trừ đã mua) **khác** `Ti
 | AC-E2-3-3 | mở tab lần đầu | đọc nút `aria-pressed=true` và `talent-detail` | `talent-detail` chọn sẵn nút `can` đầu tiên theo thứ tự hướng của dữ liệu, nếu không có thì nút `owned` đầu tiên; chạm nút khác chỉ đổi nút đang chọn, **không** đổi Lối đang chọn (đổi Lối vẫn chỉ bằng `talent-swap` ở Làng, như AC-092-5) | RING bảng chi tiết (hàng "chưa chạm nút nào"); US-092-5. **[chờ Harry duyệt H-49]** |
 | AC-E2-3-4 | 3 nghề × 3 khổ = 9 ca | đo `talent-ring` | `scrollHeight ≤ clientHeight` và `scrollWidth ≤ clientWidth` (cấm kéo, phóng, cuộn); mọi nút của cây (16 / 16 / 14) hiện đủ trong một màn; hitbox hai nút bất kỳ **không giao nhau**; không nút nào bị che bởi bảng chi tiết hay dải điểm | AC-TP-10, AC-093-4b-7 ("không cuộn dọc"); RING §9, §10. **[chờ Harry duyệt H-49]** (bố cục theo RING v1.01) |
 | AC-E2-3-5 | cây bất kỳ | đo hitbox từng nút | nút `major` ≥ **56 × 56**, nút `minor` ≥ **44 × 44** CSS px (hitbox, không phải hình vẽ); khoảng cách tâm giữa hai nút liền kề ≥ 44 | AC-TP-10 |
-| AC-E2-3-6 | chưa chạm nút nào | đọc `innerText` của `talent-ring` | **không** chứa tên nút (≤ 2 từ; tên chỉ hiện ở `talent-detail` khi chạm); mỗi nút có `aria-label` = `<tên> · <lớn/nhỏ> · <trạng thái> · giá <n>` (chữ cho trình đọc, không hiện) | AC-TP-10 ("tên nút chỉ hiện khi chạm"); AC-093-4b-7 |
-| AC-E2-3-7 | nút X chưa chọn | chạm X lần 1 | X `aria-pressed=true`; `talent-detail` hiện **tên (≤ 2 từ) + giá (icon ⭐ × số)**; **không** gọi lệnh mua; chạm nút Y rồi X lại vẫn là lần 1 | TRAN-PHAI mục 7 |
+| AC-E2-3-6 | chưa chạm nút nào | đọc `innerText` của `talent-ring` | **không** chứa tên nút (≤ 2 từ; tên chỉ hiện ở `talent-detail` khi chạm); mỗi nút có `aria-label` = `<tên> · <lớn/nhỏ> · <trạng thái> · giá <n>` (chữ cho trình đọc, không hiện); **chọn bên AC thay RING §5** ("<tên>, <giá> điểm"; D11) | AC-TP-10 ("tên nút chỉ hiện khi chạm"); AC-093-4b-7 |
+| AC-E2-3-7 | nút X chưa chọn | chạm X lần 1 | X `aria-pressed=true`; `talent-detail` hiện **tên (≤ 2 từ) + giá (icon ◆ × số)**; **không** gọi lệnh mua; chạm nút Y rồi X lại vẫn là lần 1 | TRAN-PHAI mục 7; PD-598 (◆ cho điểm Trấn Phái, ⭐ chỉ là tầng Lối); RING §5, §7 |
 | AC-E2-3-8 | X đang chọn, `can` | chạm X lần 2 **hoặc** `talent-buy` | gọi **đúng một** lệnh `TALENT_BUY` cho X (cả hai đường cùng lệnh, không mua hai lần); nút `owned` ✔ | TRAN-PHAI mục 7; 0.9.2 `talent-buy`. Câu D2 |
-| AC-E2-3-9 | nút ở mỗi trạng thái | đọc `data-state` | `data-state` ∈ {`owned` (sáng + ✔), `can` (viền nhấp nháy nhẹ), `prev` (⛓), `level` (🔒 + cấp), `quest` (📜), `points` (⭐ xám), `excl` (🚫 xám)}, **sinh 1-1 từ `nodeState` của domain** (`open` → `can`, `lock` → `excl`, còn lại giữ chữ; bỏ chữ `lock` khỏi UI; UI không tự suy luận luật; test đổi dữ liệu domain thì UI đổi). RING §5a gộp 5 nhóm hình (owned / ex / lock / none / can): 5 nhóm là **cách vẽ**, không phải giá trị `data-state` (D8) | EST E2-3; zero-trust DV3; **B3 (Ben, REVIEW-TP-POE §7)**: `TierState` = `owned / can / level / quest / prev / points / excl`; chỗ sửa `talentModel.ts` (2), `talentTab.tsx:46, 53, 59, 181`, `talentModel.test.ts:53, 62` |
+| AC-E2-3-9 | nút ở mỗi trạng thái | đọc `data-state` | `data-state` ∈ {`owned` (sáng + ✔), `can` (viền nhấp nháy nhẹ), `prev` (⛓), `level` (🔒 + cấp), `quest` (📜), `points` (◆ xám), `excl` (🚫 xám)}, **sinh 1-1 từ `nodeState` của domain** (`open` → `can`, `lock` → `excl`, còn lại giữ chữ; bỏ chữ `lock` khỏi UI; UI không tự suy luận luật; test đổi dữ liệu domain thì UI đổi). RING §5a gộp 5 nhóm hình (owned / ex / lock / none / can): 5 nhóm là **cách vẽ**, không phải giá trị `data-state` (D8) | EST E2-3; zero-trust DV3; **B3 (Ben, REVIEW-TP-POE §7)**: `TierState` = `owned / can / level / quest / prev / points / excl`; chỗ sửa `talentModel.ts` (2), `talentTab.tsx:46, 53, 59, 181`, `talentModel.test.ts:53, 62` |
 | AC-E2-3-10 | `reduceMotion` bật | đọc `getComputedStyle(nút can).animationName` | `none`; không hạt, không nhấp nháy; vẫn phân biệt `can` bằng viền cố định | AC-TP-10 ("tắt khi giảm chuyển động"); CLAUDE.md |
 | AC-E2-3-11 | mua A của cặp `excludes`, rồi chạm B | mua B | **không** trừ điểm; `talent-reject[data-reason=lock]` hiện icon 🚫 (đứng trước chữ); lý do domain `LOCKED` "Đã chọn nút kia."; B `data-state=excl` | AC-TP-4 |
 | AC-E2-3-12 | đã mua A (một nút của rẽ) | xem vòng | mọi nút còn lại của rẽ `data-state=excl` + hiện 🚫, màu xám tối (mờ hơn nút khác), **vẫn có mặt** trên vòng (không ẩn), vẫn chạm xem được (`talent-detail` hiện 🚫 + icon nút đã mua) | TRAN-PHAI L6; RING §5a. **[chờ Harry duyệt H-49]** |
-| AC-E2-3-13 | thử mua nút ở từng tình huống | đọc `talent-reject` | mỗi tình huống đúng 1 `data-reason` và icon đầu tiên: thiếu Thử Luyện `quest` **📜** · thiếu cấp `level` **🔒** · hết điểm `points` **⭐** · thiếu nút trước `prev` **⛓** · bị khoá `lock` **🚫** · ngoài Làng (tẩy / đổi Lối) `village` **🏘**; chữ kèm ≤ 4 từ hoặc không có | AC-TP-6; TRAN-PHAI mục 7 |
+| AC-E2-3-13 | thử mua nút ở từng tình huống | đọc `talent-reject` | mỗi tình huống đúng 1 `data-reason` và icon đầu tiên: thiếu Thử Luyện `quest` **📜** · thiếu cấp `level` **🔒** · hết điểm `points` **◆** · thiếu nút trước `prev` **⛓** · bị khoá `lock` **🚫** · ngoài Làng (tẩy / đổi Lối) `village` **🏘**; chữ kèm ≤ 4 từ hoặc không có; **chọn bên AC (6 icon tách) thay RING §7** (RING gộp thiếu Thử Luyện + thiếu cấp thành 🔒 + 👑, thiếu nút trước thành ⬅ + icon nút trước; xem D10) | AC-TP-6; TRAN-PHAI mục 7; PD-598 |
 | AC-E2-3-14 | một bộ rẽ bất kỳ của cây (2 hoặc 3 nút khoá nhau; rẽ từ Tâm hoặc ở cuối chuỗi; Hộ vệ 2 rẽ, Pháp sư 1 rẽ 3 nút, Xạ thủ 2 rẽ) | mua nút a của bộ | mọi nút khác của bộ `data-state=excl`; mua nút đó bị từ chối như AC-E2-3-11; **Tẩy** xong thì cả bộ `can` trở lại (khi đủ điều kiện khác) | AC-TP-4; TRAN-PHAI L6. **[chờ Harry duyệt H-49]** |
 | AC-E2-3-15 | `talents.earnLive` **tắt** | mở tab | `talent-points` tổng = **8** (0.9.2, PD-576, không đổi); `free = max(0, min(8 − spent, unowned))` | PD-576; AC-4a-10 |
 | AC-E2-3-16 | `earnLive` **bật**, đã xong k mốc TL (k = 0…4) | mở tab | tổng điểm hiển thị = `max(earned(k), spent)` với `earned(k)` = **0 / 2 / 5 / 8 / 12** cho k = 0…4 (lịch +2 / +3 / +3 / +4, trần 12); `left = max(earned, spent) − spent` **lấy từ hàm domain** (`talentEarned`), `talentModel` không còn dùng `content.talents.budget` làm `left`; test so sánh giá trị hiển thị với hàm domain trên 5 giá trị k | AC-TP-17 (lịch 2 / 3 / 3 / 4; `earned ≤ 12`); EST §8.2 Q-E2-3; K-425 ghi nợ; REVIEW-TP-POE §8 thẻ 1. **[chờ Harry duyệt H-49]** |
 | AC-E2-3-17 | mọi nghề | tính `free` | `unowned` = tổng giá (1 / 2 / 3) nút **chưa mua** của **mọi nhánh** và **mọi chuỗi** (major + minor), trừ nút `excl` (đã bị khoá bởi nút đã mua; mỗi bộ rẽ tính 1 nút); T4 xử lý như 0.9.2; test: nghề đã mua hết nút khả dụng ⇒ `free = 0`, `✔` hiện | yêu cầu thẻ ("free tính nút nhỏ / phụ"); PD-501; TRAN-PHAI L2. **[chờ Harry duyệt H-49]** |
-| AC-E2-3-18 | `talent-points` | đọc `aria-label` | "Điểm Trấn Phái: đã dùng X trên N, còn Y điểm mở được" với N = tổng ở AC-E2-3-15 / -16 | 0.9.2 + AC-E2-3-16 |
+| AC-E2-3-18 | `talent-points` | đọc `aria-label` | "Điểm Trấn Phái: đã dùng X trên N, còn Y điểm mở được" với N = tổng ở AC-E2-3-15 / -16; **chọn bên AC thay RING §5** ("Điểm Trấn Phái còn N trên 12"; D11) | 0.9.2 + AC-E2-3-16 |
 | AC-E2-3-19 | ở Làng, đã mua ≥ 1 nút | bấm `talent-reset` rồi `talent-reset-ok` | `spent = 0`; mọi `data-excl` biến mất; `earned` không đổi; **ngoài Làng**: `talent-reject[data-reason=village]` 🏘, không đổi gì | AC-TP-7; L10 |
 | AC-E2-3-20 | chạm giữa các nút (chọn) và đổi nghề | quan sát | không có lệnh mua nào được phát, không trừ điểm, không mất cờ (đếm `TALENT_BUY` = 0) | AC-TP-8 (UI phần "không lẫn") |
 | AC-E2-3-21 | `src/ui/talent*` | `grep -rn "temp1\|temp2\|tmp\b" src/ui/talent*` | **0** (không còn property tạm của BE sau INT); `git diff --stat -- src/sim src/content/data/talents.json` rỗng | EST E2-3 ("INT sau"); quy trình Dev FE |
@@ -309,7 +309,7 @@ Cửa đã xong (✔ / `done`) vẫn hiện thưởng làm lại (nếu làm l�
 
 ## 7. E2-10 · US-092-8: nhiệm vụ đội Rừng "Hai Đèn Một Cổng"
 
-**Phạm vi:** dữ liệu quest đội vùng Rừng + e2e 2 ghế (EST E2-10, 2,0 agent-ngày; chờ E2-9). Bước `together` (giữ công tắc cổng) + `light` (bật 3 đèn trụ); vai **Giữ Cửa** + **Thắp Đèn**; `kind: 'side'`. Điều kiện mở và thưởng theo **PD-528**. Lời thoại T.B.D.
+**Phạm vi:** dữ liệu quest đội vùng Rừng + e2e 2 ghế (EST E2-10, 2,0 agent-ngày; chờ E2-9). Hai bước `role` song song (`st_role`: `hold_door` giữ công tắc cổng, `light` bật 3 đèn trụ; không dùng `together`, PD-610); vai **Giữ Cửa** + **Thắp Đèn**; `kind: 'side'`. Điều kiện mở và thưởng theo **PD-528**. Lời thoại T.B.D.
 
 ### 7.1 Ma trận data × UI
 | Dữ liệu | UI | Ghi chú |
@@ -322,7 +322,7 @@ Cửa đã xong (✔ / `done`) vẫn hiện thưởng làm lại (nếu làm l�
 
 | Mã | Given | When | Then (kiểm bằng máy) | Nguồn |
 |---|---|---|---|---|
-| AC-E2-10-1 | dữ liệu | nạp (vitest `src/content/coopQuests.test.ts`) | **đúng 1** nhiệm vụ đội vùng Rừng, id mới, `kind: 'side'`, bước chỉ gồm `together`, `light` (và loại bước có sẵn); gắn cờ `coopQuests`; qua zod | AC-092-8-1 |
+| AC-E2-10-1 | dữ liệu | nạp (vitest `src/content/coopQuests.test.ts`) | **đúng 1** nhiệm vụ đội vùng Rừng, id mới, `kind: 'side'`, bước chỉ gồm `role` (Giữ Cửa, Thắp Đèn; `st_role`, `mark` = `hold_door` và `light`, 2 bước song song, `target` 1 và 3); **không** dùng `together`; gắn cờ `coopQuests`; qua zod | AC-092-8-1; PD-610, PD-614 |
 | AC-E2-10-2 | 2 bé cùng đội, mọi máy có `coop` | một bé giữ công tắc cổng, bé kia bật đủ 3 đèn trụ | cổng mở; nhiệm vụ hoàn thành (e2e `coop_forest.spec.ts`, 2 ghế) | AC-092-8-2 |
 | AC-E2-10-3 | 1 bé (hoặc có máy cũ trong phòng) | làm nhiệm vụ | **dạng một người**: giữ công tắc rồi tự bật 3 đèn lần lượt; hoàn thành được; không kẹt | AC-092-8-3 |
 | AC-E2-10-4 | hoàn thành ở 1, 2, 3 bé | so thưởng | EXP / vàng / vật **giống nhau từng đơn vị**; = `reward` hợp đồng Trung bình cùng vùng và cấp; kèm **1 vật cosmetic** không sức mạnh, nhận lần đầu, **không** vào `KEEPSAKES`; Chiến lực trước / sau cosmetic bằng nhau; **không** phạt chơi một mình | AC-092-8-4; PD-528 |
@@ -418,6 +418,10 @@ PD đã trả lời "cái gì thắng ở 0.9.3" nhưng **chưa trả lời** d�
 | **D1** | E2-3 | testid tab Trấn Phái: `talent-tab` hay `talent-lane-*` | **Dom** | **ĐÃ TRẢ LỜI (TRAN-PHAI-RING v1.00 §9):** bỏ `talent-tab[data-branch]`; vòng `talent-ring` + `talent-node-<id>` + `talent-detail`; Dom giữ tên khi vẽ v1.01; AC-E2-3-1, -2, -4, -6, -22 đã ghi | — |
 | **D2** | E2-3 | "Chạm lần 2 = mua" (TRAN-PHAI mục 7) hay giữ nút `talent-buy` của 0.9.2 | **Dom** | cả hai cùng gọi một lệnh | chỉ một đường: sửa AC-E2-3-8 |
 | **D8** (mới, K-470) | E2-3 | RING §5a có 5 nhóm hình (owned / ex / lock / none / can), Ben B3 chốt 7 giá trị `data-state` (owned / can / level / quest / prev / points / excl): giữ cả hai? | **Dom** | 7 giá trị là `data-state` (map 1-1 từ domain); 5 nhóm chỉ là cách vẽ | dùng 5 giá trị: sửa AC-E2-3-9 và `talentModel.ts` |
+| **D9** (mới, K-478) | E2-3 | `data-kind` = `major` / `minor` (AC-E2-3-5, -6 và testid §2) không có trong RING §9 (chỉ `data-cost`, `data-type` L / F / V / H, `data-class`): thêm vào RING? | **Dom** | giữ `data-kind` trong AC (cỡ hitbox 56 / 44 cần phân biệt; suy từ `aria-label` "lớn/nhỏ" nếu RING không thêm) | Dom thêm `data-kind` vào RING §9; nếu không: AC-E2-3-5 đo theo `data-cost` và bỏ `data-kind` |
+| **D10** (mới, K-478) | E2-3 | RING §7: thiếu Thử Luyện + thiếu cấp cùng "🔒 + 👑", thiếu nút trước "⬅ + icon nút trước"; AC-E2-3-13 tách 6 `data-reason` icon 📜 / 🔒 / ◆ / ⛓ / 🚫 / 🏘: Dom đổi RING §5a, §7 theo AC? | **Dom** | giữ AC (mỗi `data-reason` một icon đầu, kiểm được bằng máy; 🔒 + 👑 vẫn vẽ ở bảng chi tiết, icon đầu của `talent-reject` theo AC) | Dom sửa RING §7: thêm hàng thiếu Thử Luyện 📜, thiếu nút trước ⛓ (+ icon nút trước), hết điểm ◆ ✖ |
+| **D11** (mới, K-478) | E2-3 | `aria-label` RING §5 ("<tên>, <giá> điểm"; "Điểm Trấn Phái còn N trên 12") khác AC-E2-3-6, -18 ("<tên> · <lớn/nhỏ> · <trạng thái> · giá <n>"; "đã dùng X trên N, còn Y điểm mở được") | **Dom** | giữ AC (đủ loại + trạng thái cho trình đọc; N theo AC-E2-3-15 / -16, không cố định 12) | Dom sửa RING §5 cho khớp AC |
+| **D12** (mới, K-478) | E2-3 | RING §5a đặt tên 5 nhóm vẽ `ex` / `lock` / `none` trùng chữ với giá trị `data-state` (domain 7 giá trị): đổi tên cột RING? | **Dom** | giữ AC-E2-3-9 (7 giá trị; 5 nhóm là cách vẽ); Dev đọc AC | Dom đổi tên 5 nhóm (vd. `v-owned`, `v-excl`, `v-gate`, `v-dim`, `v-can`) cho khỏi nhầm |
 | **D3** | E2-6 | Bảng icon ↔ khoá cho `talent-stat-row` (⏳ 💥 ◎ …) và cách hiện "trước" của chiêu **mới** (chưa có trước) | **Dom** | ⏳ `cooldownMs` / `cdr`, 💥 `burstMul` / sát thương, ◎ `range` / `radius` / `rangeTiles` / `widthTiles`; chiêu mới chỉ hiện số "sau" | sửa AC-E2-6-6, -7 |
 | **D4** | E2-6 | Dải ▲ Chiến lực: vị trí, hiện bao lâu; cue âm nào của bộ có sẵn | **Dom** | hiện tới khi mua tiếp / đổi tab; cue mở khoá có sẵn | thêm số ms vào AC-E2-6-3 |
 | **D5** | E2-8 | "Khung chọn màn phụ / boss" ở những chỗ nào; nhãn hiếm 🎒 lấy từ đâu | **Dom** | cửa `quest-door-*` đích màn phụ / boss; nhãn = hiếm cao nhất có thể rơi theo bảng (màu viền chip) | thêm vị trí: AC-E2-8-1 mở rộng |
@@ -456,6 +460,7 @@ Nguồn: 8 tài liệu 30/12 trên `origin/docs/us-093` + DECISIONS K410…K443 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-30 | Sửa lệch nguồn (PD > RING > AC cũ): (1) ⭐ → ◆ cho điểm Trấn Phái (PD-598) ở AC-E2-3-7, -9, -13 và ma trận §1.1; (2) chọn bên AC cho icon từ chối, `aria-label`, `data-kind`, tên 5 nhóm vẽ, danh sách DQ D9–D12 cho Dom (không sửa RING); (3) PD-610 / PD-614: AC-E2-10-1 `together` → `role` (và Phạm vi §7). Bảng đổi v1.01 → v1.02 bên dưới | (BA) Celine (BA-1), K-251230-478 |
 | v1.01 | 2026-12-30 | Cập nhật theo cây Trấn Phái mới (TRAN-PHAI v1.07, PD-590..609; RING v1.00; REVIEW-TP-POE v1.01 §7). Không thêm AC (vẫn 107); AC thuộc cây đánh dấu chờ Harry duyệt H-49. Bảng đổi AC bên dưới | (BA) Celine (BA-1), K-251230-470 |
 | v1.00 | 2026-12-30 | Bản đầu: 10 thẻ đợt 2 (E2-3, 5, 6, 7, 8, 9, 10, 11, 12, 13) thành Dev-Ready, 107 AC (22 / 15 / 12 / 9 / 10 / 15 / 10 / 2 / 3 / 9), ma trận data × UI, testid đề xuất, phần đã xong ở đợt 1 / K-425 / K-429 / K-436 và K-441 đang làm, E2-11 và E2-12 cắt theo PD-568, 19 câu mở cho Mia / Dom / Ben; thẻ K-251230-442 | (BA) Celine (BA-1) |
 
@@ -485,3 +490,19 @@ Nguồn: 8 tài liệu 30/12 trên `origin/docs/us-093` + DECISIONS K410…K443 
 | AC-E2-12-2 | mốc 30 +2 điểm | mốc 30 +3 điểm | L3 | có |
 | AC-093-4b-7 (gốc, US-093-HARRY-1229) | tab hướng D2 | map vào AC-E2-3-4, -5, -6 trên `talent-ring` / `talent-node-<id>` (không cuộn dọc, ≥ 44 px, tên hiện khi chạm) | RING §9 | có |
 | AC-TP-12 / -16 / -17 / -18 / -19 | (mục 9 v1.07 Mia) | -17 → AC-E2-3-16, AC-E2-5-5; -19 → AC-E2-3-1; -12, -16, -18 ngoài D2 (thẻ E2-7R / E2-6R / E2-4R của Ben) | v1.07 mục 9, 10 | có |
+
+**Bảng đổi v1.01 → v1.02** (cũ → mới; theo PD > RING > AC cũ):
+
+| Chỗ | Cũ (v1.01) | Mới (v1.02) | Căn cứ / bên được chọn |
+|---|---|---|---|
+| AC-E2-3-7 | giá icon ⭐ × số | icon ◆ × số | PD-598 (thắng AC cũ); RING §5, §7 |
+| AC-E2-3-9 | `points` (⭐ xám) | `points` (◆ xám) | PD-598 |
+| AC-E2-3-13 | hết điểm `points` ⭐ | hết điểm `points` ◆; ghi rõ chọn 6 icon theo AC | PD-598 |
+| §1.1 hàng `talentBuyCheck` | `points` ⭐ | `points` ◆; thêm ghi chú RING §7 / D10 | PD-598 |
+| AC-E2-3-13 icon từ chối | AC 6 icon (📜 🔒 ⭐ ⛓ 🚫 🏘) ↔ RING §7 gộp 🔒 + 👑, ⬅ | **giữ AC (6 icon)**; lý do: mỗi `data-reason` (domain 6 giá trị) cần đúng 1 icon đầu kiểm được bằng máy, RING gộp hai lý do vào một icon; **D10 cho Dom** sửa RING | chọn AC; RING không đổi |
+| AC-E2-3-6, -18 `aria-label` | AC ↔ RING §5 chữ khác | **giữ AC**; lý do: đủ loại + trạng thái, N theo AC-E2-3-15 / -16 (không cố định 12); **D11 cho Dom** | chọn AC |
+| `data-kind` (AC-E2-3-5, -6, testid §2) | RING §9 không có | **giữ AC**; lý do: hitbox major 56 / minor 44 cần phân biệt; **D9 cho Dom** thêm vào RING | chọn AC |
+| AC-E2-3-9 tên 5 nhóm vẽ | RING §5a `ex` / `lock` / `none` trùng chữ `data-state` | **giữ AC** (7 giá trị, 5 nhóm là cách vẽ; B3 của Ben); **D12 cho Dom** đổi tên cột | chọn AC + B3 |
+| AC-E2-10-1 | bước chỉ gồm `together`, `light` | bước chỉ gồm `role` (Giữ Cửa, Thắp Đèn; `st_role`, `mark` `hold_door` / `light`, 2 bước song song); không dùng `together` | PD-610, PD-614 |
+| §7 Phạm vi | bước `together` + `light` | hai bước `role` song song | PD-610 |
+| US-092 AC-092-8-1 (tệp `US-092.md` v1.05) | bước chỉ gồm `together`, `light` | bước chỉ gồm `role` (Giữ Cửa, Thắp Đèn); không dùng `together`; cùng dòng "Kế hoạch" và G8 phần Rừng | PD-610, PD-614 |

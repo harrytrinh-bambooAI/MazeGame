@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa tài liệu yêu cầu Đợt 2 của 0.9.3 (D2 v1.02): điểm Trấn Phái ghi ◆ thay vì ⭐ (PD-598); nhiệm vụ đội «Hai Đèn» dùng 2 bước theo vai thay vì «cùng gạt» (PD-610); các chỗ bản vẽ vòng Trấn Phái khác tài liệu yêu cầu được ghi thành 4 câu hỏi cho Dom (Celine K-251230-478)
 - Chốt dữ liệu nhiệm vụ đội đầu tiên ở màn Rừng («Hai Đèn»: một bé giữ công tắc cổng, bé kia thắp 3 đèn trụ; chơi một mình tự làm cả hai, bạn rớt mạng hoặc về muộn thì nhiệm vụ vẫn xong, không kẹt) để Dev làm ngay (PO-DECISIONS v1.56)
 - Đợt 2 của 0.9.3 (tài liệu yêu cầu Dev-Ready D2 v1.01) đổi theo cây Trấn Phái 6 nghề: màn Trấn Phái là một vòng theo cây của nghề thay vì 4 tab hướng, điểm thưởng boss tinh anh +2 / +3 / +3 / +4 (đủ 12), tên boss nằm trong dữ liệu, cờ chơi chung `coop` không đổi bản giao thức; các chỗ thuộc cây ghi chờ Harry duyệt H-49 (Celine K-251230-470)
 - Tech Lead trả lời 3 câu kỹ thuật cho Thử Luyện và nhiệm vụ đội (tên boss nằm trong dữ liệu nhiệm vụ, cờ chơi chung `coop` không đổi bản giao thức, đổi tên trạng thái nút trong tab Trấn Phái) và ước lại cây Trấn Phái 6 nghề: phần 3 nghề có sẵn của 0.9.3 là 11,25 ngày công (+3,0), 3 nghề mới làm cùng lúc ra nghề (REVIEW-TP-POE v1.01, Ben K-251230-447)
