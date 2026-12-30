@@ -1,5 +1,5 @@
 # Soát E2-2a · nút nhỏ của Lối trong sim (commit 676b1a7a, Justin K-251230-429)
-Phiên bản: v1.00 · 2026-12-30
+Phiên bản: v1.01 · 2026-12-30
 
 Người soát: (Tech Lead) Ben (TL-1) · thẻ K-251230-433. Nguồn (30/12): `origin/release/0.9.3` @ 676b1a7a (cha a9d46a70; nền c8d0de8e, 6e455165, fa718cd2) · `origin/docs/us-093` @ ebc88611: `EST-093.md` v1.01 §8, `PO-DECISIONS.md` v1.49 (PD-571..577), `TRAN-PHAI-ASCENDANCY.md` v1.02. Đọc diff + chạy lệnh kiểm; không sửa `src/`.
 
@@ -93,5 +93,25 @@ Ba băm có cỗ máy khớp hằng `EXPECT` của G4 trong `lanesMinor.test.ts`
 - Độ tin cậy: kết luận sim / mạng cao (95 %, có lệnh kiểm); cân bằng của đề xuất `onKill` trung bình (70 %, chưa đo).
 - Mindset dev-core đã áp: DV3 (zero-trust ở host), DV7 (save cũ / máy cũ), DV8 (lỗi phải lộ ra, R2).
 
+## Soát K-436 (f034818d, f4bad4ab, 2f4cd42d · Justin) · thẻ K-251230-438
+
+Kết luận: **Nhận** cả 3 commit. Điều kiện PD-578 (PO-DECISIONS v1.50) đạt; không có lỗi chặn. Nguồn (30/12): `origin/release/0.9.3` @ 2f4cd42d, worktree tách rời; không sửa `src/`.
+
+| Điều kiện | Kết quả | Bằng chứng |
+|---|---|---|
+| Snapshot `lanesMinor.fa718cd2.json`: đúng 32 khoá đổi, chỉ thêm `"onKill":0` | ✅ | So cha f4bad4ab^ với con: `loadouts` 144 khoá (16 đổi), `lanes` 112 khoá (16 đổi) ⇒ 32 đổi, tất cả là `phep_kich_phep` t0–3 × s0–3; bỏ `onKill` ra thì trùng cha; tệp tăng đúng 352 byte = 32 × `,"onKill":0` (11 byte) |
+| Các khoá còn lại trùng byte | ✅ | 224/224 khoá còn lại (128 + 96) trùng chuỗi. Ghi chú: brief ghi "112 khoá còn lại"; thực tế tệp có 256 khoá (2 nhóm), 112 là cỡ nhóm `lanes` |
+| G4 băm Rừng không đổi | ✅ | `lanesMinor.test.ts` khối G4 (dòng 64) qua, 13/13; `src/sim/golden` không đổi trong 3 commit (`git diff --stat` rỗng) |
+| `onKill: 0` trùng bit với vắng khoá | ✅ | `chain.ts:24` `(onKill ?? 0) > 0` ⇒ 0 và vắng cùng nhánh return; `perStar` của Lối Phép là `{}` nên `withStars` (`index.ts:25`) không đẩy 0 lên; không chỗ nào duyệt khoá của params; `applyMinor` (`lanes.ts:14`) cần khoá có mặt mới áp ⇒ `onKill: 0` là bắt buộc để m2a có tác dụng |
+| R1 không đổi hành vi sim | ✅ | f034818d chỉ đụng `src/game/view/engineGauge.ts` (+ test), sim không đổi; gauge dùng đúng `engineLoadoutOf` như `engineOptionsFor` (`lanes.ts:55`), nên tầng chỉ tính nút lớn ≤ `talentMaxTier` như sim |
+| R2 không chặn dữ liệu hợp lệ | ✅ | `talentSchemas.ts:166-174` chỉ xét nhánh có `laneId`; dữ liệu thật nạp được (mọi test dựng `buildContent` qua); chiều ngược đã có kiểm đối xứng `talentSchemas.ts:159` |
+
+Lệnh kiểm (chạy riêng từng tệp, 30/12 07:4x): `golden.test.ts` 35/35 · `lanesMinor.test.ts` 13/13 · `engineGauge.test.ts` 4/4 · `talentsAscendancy.test.ts` 17/17 · `bitparity.test.ts` 3/3 · `talents.test.ts` 29/29 · `node tools/check-boundaries.mjs` OK.
+
+Lỗi (không chặn):
+- K1 · Thấp · Chưa có test khẳng định "Hạ Nối" thật sự cho `onKill` = 1 ở T2–T4 (ví dụ `engineLoadoutOf(mage, phep_kich_phep T2 + m2a).params.onKill === 1`). Hiện chỉ suy ra từ dữ liệu + `applyMinor`. Đề xuất thêm 1 ca vào `src/sim/engines/lanesMinor.test.ts` ở thẻ kế.
+- K2 · Thông tin · Tên ca test cũ `src/sim/engines/lanesMinor.test.ts:117` còn ghi "Nối Nhanh" (effect viết tay, không đọc dữ liệu nên vẫn đúng); đổi tên khi sửa tệp lần sau.
+
 ## Lịch sử
+- v1.01 · 2026-12-30 · thêm mục "Soát K-436": Nhận f034818d / f4bad4ab / 2f4cd42d; snapshot 32/256 khoá chỉ thêm `onKill:0`, 224 trùng byte; golden 35/35, G4 không đổi; 1 Thấp (K1 thiếu test Hạ Nối), 1 Thông tin · (Tech Lead) Ben (TL-1), K-251230-438
 - v1.00 · 2026-12-30 · tạo mới: Duyệt có điều kiện 676b1a7a; 1 Trung bình (R1 gauge), 2 Thấp, 2 Thông tin; đề xuất PD-575 m2a = `onKill` +1 (cần Mia đổi tên); probe băm Rừng cha = con 9/9 · (Tech Lead) Ben (TL-1), K-251230-433

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Soát kỹ thuật 3 sửa của Justin (đồng hồ cỗ máy, nút Hạ Nối, luật nút nhỏ): nhận cả 3, chơi một mình giữ nguyên từng bit (Ben K-251230-438).
 - Sửa cây Trấn Phái: hai nút nhỏ của Lối Phép Kích Phép không còn trùng nhau; nút thứ nhất đổi tên "Hạ Nối" ⛓💀 (hạ quái cũng kích chiêu), nút kia vẫn "Nối Mạnh" (kích mạnh hơn) (PD-575 sửa, PD-578, Mia K-251230-437).
 - Soát kỹ thuật nút nhỏ Trấn Phái trong lõi game (E2-2a): duyệt có điều kiện, chơi một mình giữ nguyên từng bit; còn đồng hồ cỗ máy hiện sai số lớp khi mua Nổ Sớm, và đề xuất cho hai nút "Nối Mạnh" bị trùng (Ben K-251230-433).
 - Chốt 6 điểm còn mở của cây Trấn Phái mới (PD-571..577): nút nhỏ của chiêu phụ được thêm "lâu thêm" và "quái chậm hơn" đúng nghĩa, 4 nút đổi tên cho bé dễ hiểu (Lao Nhanh, Mưa Nhanh, Nổ Sớm, Nối Mạnh), điểm Trấn Phái mới chỉ bật cùng boss tinh anh, hiệu ứng Núi Trấn tạm là băng.
