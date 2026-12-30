@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Khung nhiệm vụ đội (E2-9, mặc định TẮT, chưa có nhiệm vụ nào dùng): bước "cùng gạt" (2 bé khác nhau trong 1,5 giây) và "mỗi bé một vai"; chơi một mình hoặc bạn rớt mạng 5 giây thì tự đổi sang gạt lần lượt, không kẹt, không phạt (K-251230-466)
 - Thêm bài kiểm vật bổ trợ khi chơi nhóm 2–3 bé: chỉ bé nhặt được buff, vật mất cho cả nhóm, một sự kiện nhặt, ván boss không rơi Vô địch / Hồi chiêu ngay (Justin, K-251230-464, không đổi game)
 - Hàng vật bổ trợ trên màn hình: đọc to thêm "còn N giây", nằm sát dưới khung mục tiêu và tự lùi sang trái khi gần nút bình máu để không đè nhau; thêm bài kiểm đo 4 khổ máy (K-251230-456, không đổi luật rơi hay số giây)
 - Sửa 2 chỗ lệch nhỏ: bài kiểm phần thưởng boss tính cả 1 trang sách chắc có lần đầu (luật rơi mới PD-569/587, không đổi game) và khung mục tiêu trên máy tính cao đúng 30 px mỗi hàng như bản thiết kế (Hank, K-251230-452)

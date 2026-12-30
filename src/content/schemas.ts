@@ -764,7 +764,7 @@ export const RecipeSchema = z.object({
 export type RecipeDef = z.infer<typeof RecipeSchema>;
 
 // ---------------------------------------------------------------- Nhiệm vụ cốt truyện (Story/02_de_cuong_150_trang.md)
-export const StageType = z.enum(['defeat', 'light', 'visit', 'pickup', 'rescue', 'clue', 'elite', 'treasure', 'escort', 'boss', 'skill', 'rotate', 'sequence', 'spawner', 'anchor']);
+export const StageType = z.enum(['defeat', 'light', 'visit', 'pickup', 'rescue', 'clue', 'elite', 'treasure', 'escort', 'boss', 'skill', 'rotate', 'sequence', 'spawner', 'anchor', 'together', 'role']);
 export type StageType = z.infer<typeof StageType>;
 
 export const StoryStageSchema = z.object({
@@ -799,6 +799,8 @@ export const StoryStageSchema = z.object({
   ambush: z.number().int().min(0).optional(),
   /** Theo dấu: số dấu giả thêm vào (đi dấu giả không tiến bước) — US-M4SWAMP-21. */
   fakes: z.number().int().min(0).optional(),
+  /** Bước đội `together` (E2-9): cửa sổ ms để N bé khác nhau cùng gạt; sim nâng lên tối thiểu 1500. */
+  windowMs: z.number().int().min(1).optional(),
 });
 export type StoryStage = z.infer<typeof StoryStageSchema>;
 
