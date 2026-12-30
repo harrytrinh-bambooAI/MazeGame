@@ -2,6 +2,7 @@
 // Không đụng golden: World dựng riêng, cờ classKit bật. Đặt KITRUN_OUT=<tệp.jsonl> để ghi bằng chứng từng chiêu.
 import { appendFileSync, readFileSync } from 'node:fs';
 import { getContent, type ClassId } from '@/content';
+// K-251231-587: bản sắc nghề (combat.classIdentity) tắt trong test cơ chế chiêu để kỳ vọng sát thương không đổi; bản sắc có test riêng ở classIdentity.test.ts.
 import { kitCombat, kitPool, kitSkillsFor, kitSkillsOf, kitSlotFlag, kitUnlocked, kitVault, type KitSkill } from '@/domain/character/classKit';
 import { characterStats } from '@/domain/items/equipment';
 import { bossArena } from './bossArenas';
@@ -27,7 +28,7 @@ interface Chk {
 
 function mk(cls: ClassId, level: number) {
   const stats = characterStats(content, { classId: cls, level, equipment: {}, flags: {}, classKit: true }, new Map());
-  const w = new World(parseAsciiLevel('t', 'forest', 1, ROWS), content, { seed: 'run', heroStats: { ...stats, mana: 9999, hp: 99999 }, classKit: true, heroKit: kitCombat(content, cls, level) });
+  const w = new World(parseAsciiLevel('t', 'forest', 1, ROWS), content, { seed: 'run', heroStats: { ...stats, mana: 9999, hp: 99999 }, classKit: true, heroKit: { ...kitCombat(content, cls, level)!, atkSpeed: 1, projSpeed: 1, dmgMul: 1 } });
   w.hero.weapon = content.classes.get(cls)!.starterWeapon as typeof w.hero.weapon; // chiêu mốc chỉ tung với đúng vũ khí của bộ
   w.hero.mana = 9999;
   w.hero.critRate = 0;
@@ -282,7 +283,7 @@ function check(cls: ClassId, sk: KitSkill): Chk[] {
       // Boss
       const a = bossArena('mist_swamp', 30)!;
       const stats = characterStats(content, { classId: cls, level: L, equipment: {}, flags: {}, classKit: true }, new Map());
-      const wb = new World(a.level, content, { seed: 'boss', heroStats: { ...stats, hp: 99999, mana: 9999 }, classKit: true, heroKit: kitCombat(content, cls, L) });
+      const wb = new World(a.level, content, { seed: 'boss', heroStats: { ...stats, hp: 99999, mana: 9999 }, classKit: true, heroKit: { ...kitCombat(content, cls, L)!, atkSpeed: 1, projSpeed: 1, dmgMul: 1 } });
       wb.hero.weapon = content.classes.get(cls)!.starterWeapon as typeof wb.hero.weapon; // chiêu mốc chỉ tung với đúng vũ khí của bộ
       const b = wb.boss!;
       b.set('idle', 0);

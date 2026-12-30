@@ -31,6 +31,10 @@ export interface KitCombat {
   manaRegen: number;
   pierce: boolean;
   basicMul: number;
+  /** K-251231-587 (combat.classIdentity): tốc đánh / tốc đạn / hệ số sát thương của nghề. Vắng = 1. */
+  atkSpeed?: number;
+  projSpeed?: number;
+  dmgMul?: number;
 }
 
 export function kitClassOf(content: Content, classId: ClassId): KitClassDef | undefined {
@@ -58,6 +62,7 @@ export function kitCombat(content: Content, classId: ClassId, level: number, tal
     manaRegen: k.manaRegen,
     pierce: k.pierce,
     basicMul: k.basicMul + (tal.basicMul ?? 0),
+    ...content.combat.classIdentity?.[classId],
   };
 }
 

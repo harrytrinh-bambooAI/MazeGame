@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Ba nghề khác nhau rõ hơn: Hộ vệ vẫn trâu nhất (giáp, thủ, hồi máu), Xạ thủ chạy nhanh, đánh nhanh, đạn bay nhanh nhất; Pháp sư máu và thủ yếu nhất nhưng phép mạnh nhất (K-251231-587).
 - Sửa 3 bài kiểm tự động lỗi thời (không đổi game): chơi chung LAN theo hệ chiêu mới, chữ nổi hệ nhận đúng số mới, nút ▶ Chơi sáng khi tên điền sẵn (K-546).
 
 ## [0.9.5] · 2026-12-31

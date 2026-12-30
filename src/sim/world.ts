@@ -880,9 +880,10 @@ export class World {
   private swing(h: Hero) {
     const c = this.content.combat;
     const sw = h.weapon === 'sword' || h.weapon === 'hammer' ? c[h.weapon] : c.ranged[h.weapon];
-    if (!h.buffOn('atkSpeed', this.time)) return sw;
+    // K-251231-587: tốc đánh theo nghề (kitAtkSpeed = 1 khi cờ classKit tắt).
+    const k = (h.buffOn('atkSpeed', this.time) ? 1 + BUFFS.atkSpeed.amount : 1) * h.kitAtkSpeed;
+    if (k === 1) return sw;
     // K-393 Tăng tốc đánh: vung + thu đòn nhanh hơn.
-    const k = 1 + BUFFS.atkSpeed.amount;
     return { ...sw, windupMs: sw.windupMs / k, recoverMs: sw.recoverMs / k };
   }
 
@@ -1069,7 +1070,7 @@ export class World {
       ownerSeat: h.seat,
       pos: { x: h.pos.x + dir.x * (h.radius + 6), y: h.pos.y + dir.y * (h.radius + 6) },
       prev: { x: h.pos.x, y: h.pos.y },
-      vel: { x: dir.x * o.speed, y: dir.y * o.speed },
+      vel: { x: dir.x * o.speed * h.kitProjSpeed, y: dir.y * o.speed * h.kitProjSpeed },
       radius: o.radius,
       damage: Math.round(atk * o.damageMul),
       rangeLeft: o.rangeTiles * TILE,
@@ -1168,7 +1169,7 @@ export class World {
           else {
             const exposed = b.exposed;
             const cm = this.critMulFor(p.ownerSeat);
-            const dmg = b.takeHit(this, Math.round(p.damage * cm), p.ownerSeat);
+            const dmg = b.takeHit(this, Math.round(p.damage * cm * (this.heroes[p.ownerSeat]?.kitDmgMul ?? 1)), p.ownerSeat);
             if (dmg > 0) this.skillHeal(p.healPct, this.heroes[p.ownerSeat]);
             this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: p.ownerSeat, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
           }
@@ -1370,7 +1371,7 @@ export class World {
           const exposed = b.exposed;
           const vr = 0.9 + this.rng.next() * 0.2;
           const cm = this.critMulFor(h.seat);
-          const dmg = b.takeHit(this, Math.round(atk * vr * cm), h.seat);
+          const dmg = b.takeHit(this, Math.round(atk * vr * cm * h.kitDmgMul), h.seat);
           this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
         }
       }
@@ -1595,7 +1596,7 @@ export class World {
       if (b?.alive && !b.invulnerable && Math.hypot(b.pos.x - st.x, b.pos.y - st.y) <= st.r + b.radius) {
         const exposed = b.exposed;
         const cm = this.critMulFor(st.seat ?? 0);
-        const dmg = b.takeHit(this, Math.round(st.dmg * cm), st.seat ?? 0);
+        const dmg = b.takeHit(this, Math.round(st.dmg * cm * (this.heroes[st.seat ?? 0]?.kitDmgMul ?? 1)), st.seat ?? 0);
         if (dmg > 0) this.skillHeal(st.healPct, this.heroes[st.seat ?? 0]);
         this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: st.seat ?? 0, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
       }
@@ -1688,6 +1689,7 @@ export class World {
       return;
     }
     if (!mods?.engine && this.heroes[mods?.seat ?? 0]?.buffOn('damage', now)) atk *= 1 + BUFFS.damage.amount; // K-393 Tăng sát thương
+    if (!mods?.engine) atk *= this.heroes[mods?.seat ?? 0]?.kitDmgMul ?? 1; // K-251231-587
     const variance = mods?.engine ? 1 : 0.9 + this.rng.next() * 0.2;
     const cm = mods?.noCrit || mods?.engine ? 1 : this.critMulFor(mods?.seat ?? 0);
     const dmg = mods?.engine ? Math.round(atk) : mitigate(Math.round(atk * variance * cm), e.defense); // đòn cỗ máy: số đã trừ giáp ở đòn gốc

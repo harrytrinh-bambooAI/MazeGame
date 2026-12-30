@@ -87,6 +87,9 @@ const KitWire = z.object({
   manaRegen: z.number().finite().min(0).max(999),
   pierce: z.boolean(),
   basicMul: z.number().finite().min(0).max(10),
+  atkSpeed: z.number().finite().min(0.5).max(3).optional(),
+  projSpeed: z.number().finite().min(0.5).max(3).optional(),
+  dmgMul: z.number().finite().min(0.5).max(3).optional(),
 });
 
 /** Loadout cỗ máy của một ghế (0.9.1): Lối `id`, tầng cao nhất đã mua `t`, ⭐ `s`, và số đã tính (`kind` + `params`) host đưa thẳng vào `WorldOptions.engines.lanes[ghế]`. */
