@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sửa lỗi phát hành BUG-K607-01: test màu nấc bộ đồ chuyển sang lớp giao diện, lớp dữ liệu không còn import giao diện (K-251231-615).
 - Sát Thủ: sao vàng ★ khi đánh hiểm giờ hiện cả với boss, đạn bắn lúc ẩn và máy khách chơi nhóm (sim chỉ thêm cờ đọc, không đổi số) (Charlie, K-251231-612).
 - Bộ Bóng Đêm Sao (Sát Thủ) đổi màu theo hệ Ám qua 4 bậc: dấu bậc, chấm mốc và nhãn bậc hiện tím Ám sáng dần (#8676EA → #A399FF → #C6BFFF → #EEEBFF), hình bậc ◆ ⬢ ★ 👑 giữ nguyên; bộ của 3 nghề cũ giữ màu cũ (Heather, K-251231-611)
 - Sát Thủ: đòn hiểm hiện sao vàng ★ trên quái lúc trúng; ô chiêu hiện ▲ (khắc) / ▽ (bị khắc) theo hệ chiêu với quái đang nhắm, khi bật hệ Ám (Charlie, K-251231-603)
