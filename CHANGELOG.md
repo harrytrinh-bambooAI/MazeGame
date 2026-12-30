@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Xác nhận sửa lỗi bé cấp 1 bị hạ liên tục ở camp đầu rừng: bé biết đánh và uống máu không còn bị hạ lần nào ở 3 nghề × 3 hạt giống (trước đó 6–8 lần); riêng bé chỉ chạy không đánh vẫn bị hạ 5–8 lần, và ở màn đầu các vùng 2–5 bé biết đánh vẫn bị hạ trên 5 lần ở hầu hết lượt đo (Helen, K-251230-495).
 - Bộ test case 0.9.3 khớp bản story mới: thẻ nhiệm vụ đội «Hai Đèn» chỉ hiện biểu tượng 🎁, không in số kinh nghiệm / vàng (test case đợt 2 lên 1.04, đợt 1 lên 1.02; không thêm ca, vẫn 107 / 107 và 82 / 82 yêu cầu có ca) (June, K-251230-494)
 - Bộ test case 0.9.3 đợt 2 lên bản 1.03, khớp bản story mới: ca đếm chữ hộp cảnh báo boss, bảng nhiệm vụ 8 ca, thưởng nhiệm vụ đội chỉ lần đầu (làm lại không cộng, không phạt), và 4 biểu tượng vai ✋ 💡 🚩 👀 (June, K-251230-491)
 - Chạy thử đợt 2 của 0.9.3 phần boss tinh anh, bảng buff trên màn hình và dòng thưởng ở khung chọn màn: 38 / 41 ca đã chạy, 0 lỗi game, 2 ca điểm Trấn Phái chờ chủ dự án duyệt, 1 ca nhiều bé chờ lượt sau (Tiara, K-251230-467).
