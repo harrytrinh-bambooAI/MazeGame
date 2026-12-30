@@ -20,7 +20,14 @@ export function applyMinor(params: LaneParams, effect: NonNullable<TalentNode['e
 /** Nút có hiệu lực của Lối `laneId` ở tầng `t` theo dữ liệu của máy này, theo thứ tự nhánh (K-535 B1: nút NHỎ lẫn LỚN; id thuộc nhánh Lối, có `effect`, tầng nút ≤ t, không lặp). */
 function laneNodesOf(content: Content, classId: ClassId, laneId: string, ids: readonly string[], t: number): TalentNode[] {
   const nodes = talentTreeOf(content, classId)?.branches.find((b) => b.laneId === laneId)?.nodes ?? [];
-  return nodes.filter((n) => ids.includes(n.id) && n.effect && n.tier <= t);
+  const effectIds = new Set(nodes.filter((n) => n.effect).map((n) => n.id));
+  const kept = new Set<string>();
+  // Theo thứ tự nhánh: nút chỉ có hiệu lực khi các nút `requires` có effect đã có hiệu lực (K-542 L-B: khách không nhảy cóc chuỗi).
+  return nodes.filter((n) => {
+    const ok = ids.includes(n.id) && n.effect && n.tier <= t && n.requires.every((r) => !effectIds.has(r) || kept.has(r));
+    if (ok) kept.add(n.id);
+    return !!ok;
+  });
 }
 
 const applyAll = (params: LaneParams, nodes: readonly TalentNode[]): LaneParams => nodes.reduce((p, n) => applyMinor(p, n.effect!), params);

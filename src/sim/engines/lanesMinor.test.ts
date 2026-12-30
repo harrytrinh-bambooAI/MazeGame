@@ -32,6 +32,15 @@ function flagsFor(cls: ClassId, laneId: string, t: number, s: number, extra: str
   return f;
 }
 /** Nút có hiệu lực của Lối (nhỏ lẫn lớn, K-535 B1). */
+/** Nút có effect phải đi sau các nút `requires` có effect (K-542 L-B): khách gửi `m` đủ chuỗi, nút `id` đứng cuối. */
+const preOf = (cls: ClassId, laneId: string, id: string): string[] => {
+  const nodes = talentTreeOf(live, cls)!.branches.find((b) => b.laneId === laneId)!.nodes;
+  const eff = new Set(nodes.filter((n) => n.effect).map((n) => n.id));
+  const out = new Set<string>();
+  const walk = (x: string) => nodes.find((n) => n.id === x)!.requires.forEach((r) => (eff.has(r) ? (walk(r), out.add(r)) : walk(r)));
+  walk(id);
+  return [...out];
+};
 const effectNodes = (cls: ClassId, laneId: string): TalentNode[] => talentTreeOf(live, cls)!.branches.find((b) => b.laneId === laneId)!.nodes.filter((n) => n.effect);
 
 describe('G1 · bảng 6 Lối x tầng 0–3 x ⭐ 0–3, không nút nhỏ = ảnh chụp fa718cd2', () => {
@@ -126,8 +135,9 @@ describe('G5 · có nút nhỏ → đúng một khoá đổi, đúng δ, trong t
         for (const m of effectNodes(cls, b.laneId!))
           for (let t = 2; t <= 3; t++)
             for (let s = 0; s <= 3; s++) {
-              const base = laneOfLoadout(live, { id: b.laneId!, t, s })!.params;
-              const got = laneOfLoadout(live, { id: b.laneId!, t, s, m: m.id })!.params;
+              const pre = preOf(cls, b.laneId!, m.id);
+              const base = laneOfLoadout(live, { id: b.laneId!, t, s, ...(pre.length ? { m: pre.join(',') } : {}) })!.params;
+              const got = laneOfLoadout(live, { id: b.laneId!, t, s, m: [...pre, m.id].join(',') })!.params;
               const e = m.effect!;
               const key = e.param as keyof typeof base;
               if (m.tier > t) {
@@ -150,7 +160,10 @@ describe('G5 · có nút nhỏ → đúng một khoá đổi, đúng δ, trong t
   });
 
   it('B1 (K-535): nút lớn của Lối có hiệu lực: Kích Phép loi2.1 Pháp sư onKill 0 → 1; Hộ vệ loi1.2 radius +1; Xạ thủ loi1.2 burstMul +0,2', () => {
-    const a = (_cls: ClassId, lane: string, t: number, m: string) => [laneOfLoadout(live, { id: lane, t, s: 0 })!.params, laneOfLoadout(live, { id: lane, t, s: 0, m })!.params] as const;
+    const a = (cls: ClassId, lane: string, t: number, m: string) => {
+      const pre = preOf(cls, lane, m);
+      return [laneOfLoadout(live, { id: lane, t, s: 0, ...(pre.length ? { m: pre.join(',') } : {}) })!.params, laneOfLoadout(live, { id: lane, t, s: 0, m: [...pre, m].join(',') })!.params] as const;
+    };
     for (let t = 1; t <= 3; t++) {
       const [b0, b1] = a('mage', 'phep_kich_phep', t, 'loi2.1');
       expect([b0.onKill, b1.onKill], `T${t}`).toEqual([0, 1]);
@@ -211,5 +224,13 @@ describe('G6 · host kiểm lại m bằng dữ liệu của mình', () => {
     expect(laneOfLoadout(live, { id: l.id, t: l.t, s: l.s, m: l.m })).toStrictEqual({ kind: l.kind, params: l.params });
     expect(laneOfLoadout(live, { id: l.id, t: l.t, s: l.s, m: `zzz,${l.m},zzz` })).toStrictEqual({ kind: l.kind, params: l.params }); // id lạ trong danh sách bị bỏ, id hợp lệ vẫn áp
     expect(laneOfLoadout(live, { id: l.id, t: l.t, s: l.s, m: l.m })).not.toStrictEqual(noM('set_nhay', 3, 2));
+  });
+});
+
+describe('K-542 L-B · host kiểm thứ tự chuỗi `m`', () => {
+  it('khách gửi loi1.2 (cần loi1.1) mà thiếu loi1.1 → bỏ; đủ chuỗi thì cộng', () => {
+    const base = laneOfLoadout(live, { id: 'khien_day_len', t: 3, s: 0 })!.params;
+    expect(laneOfLoadout(live, { id: 'khien_day_len', t: 3, s: 0, m: 'loi1.2' })!.params).toStrictEqual(base);
+    expect(laneOfLoadout(live, { id: 'khien_day_len', t: 3, s: 0, m: 'loi1.1,loi1.2' })!.params.radius).toBeCloseTo(laneOfLoadout(live, { id: 'khien_day_len', t: 3, s: 0, m: 'loi1.1' })!.params.radius! + 1);
   });
 });
