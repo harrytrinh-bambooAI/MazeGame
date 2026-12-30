@@ -1,0 +1,13 @@
+
+Running 8 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/in22_questboard.spec.ts:13:3 › bảng nhiệm vụ · 667x375 (6.3s)
+  ✓  2 [chromium] › tests/e2e/in22_questboard.spec.ts:13:3 › bảng nhiệm vụ · 932x430 (3.6s)
+  ✓  3 [chromium] › tests/e2e/quest_board_093.spec.ts:87:5 › US-093-2 667x375 › bản thật: 3 cột, nút ≥ 44, thẻ 4 ô, thưởng khớp dữ liệu, đổi màn (4.2s)
+  ✓  4 [chromium] › tests/e2e/quest_board_093.spec.ts:132:5 › US-093-2 667x375 › dữ liệu giả: 12 nhiệm vụ cuộn trong cột, không thưởng thì ẩn, tên dài 2 dòng, thẻ Thử Luyện giữ bản đồ, giảm chuyển động (3.9s)
+  ✓  5 [chromium] › tests/e2e/quest_board_093.spec.ts:87:5 › US-093-2 932x430 › bản thật: 3 cột, nút ≥ 44, thẻ 4 ô, thưởng khớp dữ liệu, đổi màn (7.0s)
+  ✓  6 [chromium] › tests/e2e/quest_board_093.spec.ts:132:5 › US-093-2 932x430 › dữ liệu giả: 12 nhiệm vụ cuộn trong cột, không thưởng thì ẩn, tên dài 2 dòng, thẻ Thử Luyện giữ bản đồ, giảm chuyển động (4.7s)
+  ✓  7 [chromium] › tests/e2e/quest_board_093.spec.ts:87:5 › US-093-2 812x375 sa 0,50,21,50 › bản thật: 3 cột, nút ≥ 44, thẻ 4 ô, thưởng khớp dữ liệu, đổi màn (5.1s)
+  ✓  8 [chromium] › tests/e2e/quest_board_093.spec.ts:132:5 › US-093-2 812x375 sa 0,50,21,50 › dữ liệu giả: 12 nhiệm vụ cuộn trong cột, không thưởng thì ẩn, tên dài 2 dòng, thẻ Thử Luyện giữ bản đồ, giảm chuyển động (4.6s)
+
+  8 passed (49.3s)

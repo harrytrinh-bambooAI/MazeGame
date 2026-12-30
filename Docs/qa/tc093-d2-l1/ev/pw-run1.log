@@ -1,0 +1,154 @@
+
+Running 40 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/buffDrop.spec.ts:17:3 › vật bổ trợ 667×375: nhặt 4 → HUD 3 icon ≥ 44 px có aria-label, hết giờ → tắt (11.2s)
+  ✓   2 [chromium] › tests/e2e/buffDrop.spec.ts:17:3 › vật bổ trợ 932×430: nhặt 4 → HUD 3 icon ≥ 44 px có aria-label, hết giờ → tắt (7.1s)
+  ✓   3 [chromium] › tests/e2e/buffDrop.spec.ts:17:3 › vật bổ trợ 812×375 sa 0,50,21,50: nhặt 4 → HUD 3 icon ≥ 44 px có aria-label, hết giờ → tắt (12.4s)
+  ✓   4 [chromium] › tests/e2e/elite_quest_093.spec.ts:42:5 › E2-5 hộp cảnh báo thử luyện 667x375 › AC-4 + AC-9..12 · tên boss ở thẻ, trial-go mở hộp trước khi đổi màn, đo khổ, Thôi đóng, hiện lại mỗi lần, Vào đổi màn (10.0s)
+  ✓   5 [chromium] › tests/e2e/elite_quest_093.spec.ts:108:5 › E2-5 hộp cảnh báo thử luyện 667x375 › AC-14 · earnLive tắt: không hộp, trial-go vào thẳng (7.5s)
+  ✓   6 [chromium] › tests/e2e/elite_quest_093.spec.ts:117:5 › E2-5 hộp cảnh báo thử luyện 667x375 › AC-8 · thua màn thử luyện: về Làng, lượt dở bỏ (tiến độ về 0), không cờ xong, không mất vàng / đồ (10.3s)
+  ✓   7 [chromium] › tests/e2e/elite_quest_093.spec.ts:42:5 › E2-5 hộp cảnh báo thử luyện 932x430 › AC-4 + AC-9..12 · tên boss ở thẻ, trial-go mở hộp trước khi đổi màn, đo khổ, Thôi đóng, hiện lại mỗi lần, Vào đổi màn (12.0s)
+  ✓   8 [chromium] › tests/e2e/elite_quest_093.spec.ts:108:5 › E2-5 hộp cảnh báo thử luyện 932x430 › AC-14 · earnLive tắt: không hộp, trial-go vào thẳng (8.7s)
+  ✘   9 [chromium] › tests/e2e/elite_quest_093.spec.ts:117:5 › E2-5 hộp cảnh báo thử luyện 932x430 › AC-8 · thua màn thử luyện: về Làng, lượt dở bỏ (tiến độ về 0), không cờ xong, không mất vàng / đồ (12.5s)
+  ✓  10 [chromium] › tests/e2e/elite_quest_093.spec.ts:42:5 › E2-5 hộp cảnh báo thử luyện 812x375 sa 0,50,21,50 › AC-4 + AC-9..12 · tên boss ở thẻ, trial-go mở hộp trước khi đổi màn, đo khổ, Thôi đóng, hiện lại mỗi lần, Vào đổi màn (9.2s)
+  ✓  11 [chromium] › tests/e2e/elite_quest_093.spec.ts:108:5 › E2-5 hộp cảnh báo thử luyện 812x375 sa 0,50,21,50 › AC-14 · earnLive tắt: không hộp, trial-go vào thẳng (10.7s)
+  ✓  12 [chromium] › tests/e2e/elite_quest_093.spec.ts:117:5 › E2-5 hộp cảnh báo thử luyện 812x375 sa 0,50,21,50 › AC-8 · thua màn thử luyện: về Làng, lượt dở bỏ (tiến độ về 0), không cờ xong, không mất vàng / đồ (7.4s)
+  ✓  13 [chromium] › tests/e2e/hud_buff_093.spec.ts:38:5 › E2-7 HUD buff · 667x375 › AC-E2-7-1/-3/-4 · 4 buff → 3 đĩa lâu nhất ≥ 44 px, trong vùng an toàn, không giao khung khác, dưới cột phải, không chữ, không cuộn (7.2s)
+  ✘  14 [chromium] › tests/e2e/hud_buff_093.spec.ts:78:5 › E2-7 HUD buff · 667x375 › AC-E2-7-2 · 8 loại buff: role=img, nhãn tiếng Việt + "còn N giây" (10.9s)
+  ✓  15 [chromium] › tests/e2e/hud_buff_093.spec.ts:98:5 › E2-7 HUD buff · 667x375 › AC-E2-7-4 · vòng xanh lá → cam khi còn < 25 % (6.7s)
+  ✓  16 [chromium] › tests/e2e/hud_buff_093.spec.ts:119:5 › E2-7 HUD buff · 667x375 › AC-E2-7-8 · giảm chuyển động: đĩa không nhấp nháy (0 animation CSS, alpha cố định) (5.8s)
+  ✓  17 [chromium] › tests/e2e/hud_buff_093.spec.ts:38:5 › E2-7 HUD buff · 932x430 › AC-E2-7-1/-3/-4 · 4 buff → 3 đĩa lâu nhất ≥ 44 px, trong vùng an toàn, không giao khung khác, dưới cột phải, không chữ, không cuộn (5.6s)
+  ✓  18 [chromium] › tests/e2e/hud_buff_093.spec.ts:78:5 › E2-7 HUD buff · 932x430 › AC-E2-7-2 · 8 loại buff: role=img, nhãn tiếng Việt + "còn N giây" (9.4s)
+  ✓  19 [chromium] › tests/e2e/hud_buff_093.spec.ts:98:5 › E2-7 HUD buff · 932x430 › AC-E2-7-4 · vòng xanh lá → cam khi còn < 25 % (7.1s)
+  ✓  20 [chromium] › tests/e2e/hud_buff_093.spec.ts:119:5 › E2-7 HUD buff · 932x430 › AC-E2-7-8 · giảm chuyển động: đĩa không nhấp nháy (0 animation CSS, alpha cố định) (7.9s)
+  ✓  21 [chromium] › tests/e2e/hud_buff_093.spec.ts:38:5 › E2-7 HUD buff · 812x375-sa21 › AC-E2-7-1/-3/-4 · 4 buff → 3 đĩa lâu nhất ≥ 44 px, trong vùng an toàn, không giao khung khác, dưới cột phải, không chữ, không cuộn (11.2s)
+  ✘  22 [chromium] › tests/e2e/hud_buff_093.spec.ts:78:5 › E2-7 HUD buff · 812x375-sa21 › AC-E2-7-2 · 8 loại buff: role=img, nhãn tiếng Việt + "còn N giây" (9.4s)
+  ✓  23 [chromium] › tests/e2e/hud_buff_093.spec.ts:98:5 › E2-7 HUD buff · 812x375-sa21 › AC-E2-7-4 · vòng xanh lá → cam khi còn < 25 % (5.5s)
+  ✓  24 [chromium] › tests/e2e/hud_buff_093.spec.ts:119:5 › E2-7 HUD buff · 812x375-sa21 › AC-E2-7-8 · giảm chuyển động: đĩa không nhấp nháy (0 animation CSS, alpha cố định) (9.6s)
+  ✘  25 [chromium] › tests/e2e/hud_buff_093.spec.ts:38:5 › E2-7 HUD buff · 1920x1080 › AC-E2-7-1/-3/-4 · 4 buff → 3 đĩa lâu nhất ≥ 44 px, trong vùng an toàn, không giao khung khác, dưới cột phải, không chữ, không cuộn (12.5s)
+  ✓  26 [chromium] › tests/e2e/hud_buff_093.spec.ts:78:5 › E2-7 HUD buff · 1920x1080 › AC-E2-7-2 · 8 loại buff: role=img, nhãn tiếng Việt + "còn N giây" (12.4s)
+  ✓  27 [chromium] › tests/e2e/hud_buff_093.spec.ts:98:5 › E2-7 HUD buff · 1920x1080 › AC-E2-7-4 · vòng xanh lá → cam khi còn < 25 % (10.5s)
+  ✓  28 [chromium] › tests/e2e/hud_buff_093.spec.ts:119:5 › E2-7 HUD buff · 1920x1080 › AC-E2-7-8 · giảm chuyển động: đĩa không nhấp nháy (0 animation CSS, alpha cố định) (6.7s)
+  ✓  29 [chromium] › tests/e2e/reward_row_093.spec.ts:70:5 › E2-8 reward-row 667x375 › nhiệm vụ phụ: mỗi hàng 1 reward-row (kể cả xong / khoá), ≥ 2 chip icon + số, số = story.json, đo khổ (6.6s)
+  ✓  30 [chromium] › tests/e2e/reward_row_093.spec.ts:113:5 › E2-8 reward-row 667x375 › boss: mỗi thẻ độ khó 1 reward-row, ⭐ đã × bossExpMultiplier, 🎒 = loot.json, đo khổ (7.7s)
+  ✓  31 [chromium] › tests/e2e/reward_row_093.spec.ts:162:5 › E2-8 reward-row 667x375 › lootLive tắt: số bảng cũ, không lỗi; bật lại: số mới (6.1s)
+  ✓  32 [chromium] › tests/e2e/reward_row_093.spec.ts:174:5 › E2-8 reward-row 667x375 › không có reward-row ở Mê cung tự do và lưới Hành trình (5.1s)
+  ✓  33 [chromium] › tests/e2e/reward_row_093.spec.ts:70:5 › E2-8 reward-row 932x430 › nhiệm vụ phụ: mỗi hàng 1 reward-row (kể cả xong / khoá), ≥ 2 chip icon + số, số = story.json, đo khổ (4.9s)
+  ✓  34 [chromium] › tests/e2e/reward_row_093.spec.ts:113:5 › E2-8 reward-row 932x430 › boss: mỗi thẻ độ khó 1 reward-row, ⭐ đã × bossExpMultiplier, 🎒 = loot.json, đo khổ (8.2s)
+  ✓  35 [chromium] › tests/e2e/reward_row_093.spec.ts:162:5 › E2-8 reward-row 932x430 › lootLive tắt: số bảng cũ, không lỗi; bật lại: số mới (10.1s)
+  ✓  36 [chromium] › tests/e2e/reward_row_093.spec.ts:174:5 › E2-8 reward-row 932x430 › không có reward-row ở Mê cung tự do và lưới Hành trình (8.6s)
+  ✓  37 [chromium] › tests/e2e/reward_row_093.spec.ts:70:5 › E2-8 reward-row 812x375 sa 0,50,21,50 › nhiệm vụ phụ: mỗi hàng 1 reward-row (kể cả xong / khoá), ≥ 2 chip icon + số, số = story.json, đo khổ (8.8s)
+  ✓  38 [chromium] › tests/e2e/reward_row_093.spec.ts:113:5 › E2-8 reward-row 812x375 sa 0,50,21,50 › boss: mỗi thẻ độ khó 1 reward-row, ⭐ đã × bossExpMultiplier, 🎒 = loot.json, đo khổ (8.3s)
+  ✓  39 [chromium] › tests/e2e/reward_row_093.spec.ts:162:5 › E2-8 reward-row 812x375 sa 0,50,21,50 › lootLive tắt: số bảng cũ, không lỗi; bật lại: số mới (8.8s)
+  ✓  40 [chromium] › tests/e2e/reward_row_093.spec.ts:174:5 › E2-8 reward-row 812x375 sa 0,50,21,50 › không có reward-row ở Mê cung tự do và lưới Hành trình (8.5s)
+
+
+  1) [chromium] › tests/e2e/elite_quest_093.spec.ts:117:5 › E2-5 hộp cảnh báo thử luyện 932x430 › AC-8 · thua màn thử luyện: về Làng, lượt dở bỏ (tiến độ về 0), không cờ xong, không mất vàng / đồ 
+
+    Error: page.evaluate: TypeError: Cannot read properties of null (reading 'openQuestBoard')
+        at eval (eval at evaluate (:370:30), <anonymous>:3:63)
+        at UtilityScript.evaluate (<anonymous>:372:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at eval (eval at evaluate (:370:30), <anonymous>:3:63)
+        at UtilityScript.evaluate (<anonymous>:372:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t467/tests/e2e/elite_quest_093.spec.ts:120:18
+
+    Error Context: ../t467out/e2e-elite_quest_093-E2-5-h-4b468-g-cờ-xong-không-mất-vàng-đồ-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../t467out/e2e-elite_quest_093-E2-5-h-4b468-g-cờ-xong-không-mất-vàng-đồ-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../t467out/e2e-elite_quest_093-E2-5-h-4b468-g-cờ-xong-không-mất-vàng-đồ-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests/e2e/hud_buff_093.spec.ts:78:5 › E2-7 HUD buff · 667x375 › AC-E2-7-2 · 8 loại buff: role=img, nhãn tiếng Việt + "còn N giây" 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "speed"
+    Received: "atkSpeed"
+
+      85 |         await expect(icon).toHaveCount(1);
+      86 |         expect(await icon.getAttribute('role')).toBe('img');
+    > 87 |         expect(await icon.getAttribute('data-kind')).toBe(id);
+         |                                                      ^
+      88 |         const label = (await icon.getAttribute('aria-label'))!;
+      89 |         expect(label, id).toMatch(new RegExp(`^${LABEL[id]}, còn \\d+ giây$`));
+      90 |         const sec = Number(/còn (\d+) giây/.exec(label)![1]);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t467/tests/e2e/hud_buff_093.spec.ts:87:54
+
+    Error: ENOSPC: no space left on device, write
+
+    Error Context: ../t467out/e2e-hud_buff_093-E2-7-HUD--ae135-nhãn-tiếng-Việt-còn-N-giây--chromium/error-context.md
+
+  3) [chromium] › tests/e2e/hud_buff_093.spec.ts:78:5 › E2-7 HUD buff · 812x375-sa21 › AC-E2-7-2 · 8 loại buff: role=img, nhãn tiếng Việt + "còn N giây" 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "regen"
+    Received: "speed"
+
+      85 |         await expect(icon).toHaveCount(1);
+      86 |         expect(await icon.getAttribute('role')).toBe('img');
+    > 87 |         expect(await icon.getAttribute('data-kind')).toBe(id);
+         |                                                      ^
+      88 |         const label = (await icon.getAttribute('aria-label'))!;
+      89 |         expect(label, id).toMatch(new RegExp(`^${LABEL[id]}, còn \\d+ giây$`));
+      90 |         const sec = Number(/còn (\d+) giây/.exec(label)![1]);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t467/tests/e2e/hud_buff_093.spec.ts:87:54
+
+    Error Context: ../t467out/e2e-hud_buff_093-E2-7-HUD--038f5-nhãn-tiếng-Việt-còn-N-giây--chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../t467out/e2e-hud_buff_093-E2-7-HUD--038f5-nhãn-tiếng-Việt-còn-N-giây--chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../t467out/e2e-hud_buff_093-E2-7-HUD--038f5-nhãn-tiếng-Việt-còn-N-giây--chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › tests/e2e/hud_buff_093.spec.ts:38:5 › E2-7 HUD buff · 1920x1080 › AC-E2-7-1/-3/-4 · 4 buff → 3 đĩa lâu nhất ≥ 44 px, trong vùng an toàn, không giao khung khác, dưới cột phải, không chữ, không cuộn 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })
+
+
+       at e2e/helpers.ts:20
+
+      18 |   if (!opts.tutorials) await skipTutorials(page);
+      19 |   await page.goto(`/?res=1${opts.query ?? ''}`);
+    > 20 |   await expect(page.getByRole('heading', { name: 'Bạn là ai trong Đội Thám Hiểm?' })).toBeVisible();
+         |                                                                                       ^
+      21 |   // Đăng ký chỉ cần tên: ô tên tự focus, nghề mặc định Hộ vệ → gõ tên, Enter.
+      22 |   await expect(page.getByTestId('register-name')).toBeFocused();
+      23 |   await page.keyboard.type(name);
+        at newGameByKeyboard (/Users/harry/.claude/jobs/51cfd598/tmp/t467/tests/e2e/helpers.ts:20:87)
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t467/tests/e2e/hud_buff_093.spec.ts:31:7
+
+    Error Context: ../t467out/e2e-hud_buff_093-E2-7-HUD--f4559-t-phải-không-chữ-không-cuộn-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../t467out/e2e-hud_buff_093-E2-7-HUD--f4559-t-phải-không-chữ-không-cuộn-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../t467out/e2e-hud_buff_093-E2-7-HUD--f4559-t-phải-không-chữ-không-cuộn-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [chromium] › tests/e2e/elite_quest_093.spec.ts:117:5 › E2-5 hộp cảnh báo thử luyện 932x430 › AC-8 · thua màn thử luyện: về Làng, lượt dở bỏ (tiến độ về 0), không cờ xong, không mất vàng / đồ 
+    [chromium] › tests/e2e/hud_buff_093.spec.ts:78:5 › E2-7 HUD buff · 667x375 › AC-E2-7-2 · 8 loại buff: role=img, nhãn tiếng Việt + "còn N giây" 
+    [chromium] › tests/e2e/hud_buff_093.spec.ts:78:5 › E2-7 HUD buff · 812x375-sa21 › AC-E2-7-2 · 8 loại buff: role=img, nhãn tiếng Việt + "còn N giây" 
+    [chromium] › tests/e2e/hud_buff_093.spec.ts:38:5 › E2-7 HUD buff · 1920x1080 › AC-E2-7-1/-3/-4 · 4 buff → 3 đĩa lâu nhất ≥ 44 px, trong vùng an toàn, không giao khung khác, dưới cột phải, không chữ, không cuộn 
+  36 passed (6.4m)

@@ -1,0 +1,120 @@
+// Probe Tiara K-251230-467 (không commit). Ảnh có khung chữ nhật đỏ + mũi tên.
+import { mkdirSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { newGameByKeyboard } from './helpers';
+
+const SHOTS = '/Users/harry/.claude/jobs/51cfd598/tmp/t467shots';
+mkdirSync(SHOTS, { recursive: true });
+const SIZES = [
+  { w: 667, h: 375, sa: '', n: 'A667' },
+  { w: 932, h: 430, sa: '', n: 'B932' },
+  { w: 812, h: 375, sa: '0,50,21,50', n: 'C812sa21' },
+] as const;
+const app = <T = unknown>(page: Page, code: string) => page.evaluate(`(async () => { const app = window.__mca.app; ${code} })()`) as Promise<T>;
+
+/** Vẽ khung đỏ quanh phần tử + mũi tên + nhãn ngắn (DOM overlay) rồi chụp. */
+async function shot(page: Page, name: string, marks: { sel: string; note: string }[]) {
+  await page.evaluate((ms) => {
+    const old = document.getElementById('t467-ov'); old?.remove();
+    const ov = document.createElement('div'); ov.id = 't467-ov'; ov.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483647';
+    ms.forEach((m, i) => {
+      const el = document.querySelector(m.sel) as HTMLElement | null; if (!el) return;
+      const r = el.getBoundingClientRect();
+      const b = document.createElement('div'); b.style.cssText = `position:absolute;left:${r.left - 2}px;top:${r.top - 2}px;width:${r.width + 4}px;height:${r.height + 4}px;border:2px solid #f00;box-sizing:border-box`;
+      const lab = document.createElement('div'); const above = r.top > 40;
+      lab.textContent = '➜ ' + m.note; lab.style.cssText = `position:absolute;left:${Math.max(2, r.left)}px;top:${above ? r.top - 18 : r.bottom + 2}px;font:bold 11px sans-serif;color:#fff;background:#d00;padding:1px 3px;white-space:nowrap;max-width:60%`;
+      ov.append(b, lab);
+    });
+    document.body.append(ov);
+  }, marks);
+  await page.screenshot({ path: `${SHOTS}/${name}.png` });
+  await page.evaluate(() => document.getElementById('t467-ov')?.remove());
+}
+const hudReady = (page: Page) => page.waitForFunction(() => !!window.__mca?.maze()?.world && !!window.__mca?.hud(), undefined, { timeout: 60_000 });
+
+for (const { w, h, sa, n } of SIZES) {
+  test.describe(`probe ${n}`, () => {
+    test.use({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+    test.describe.configure({ retries: 1 });
+
+    test(`E2-5 hộp cảnh báo + 5-13 + 5-8 ${n}`, async ({ page }) => {
+      test.setTimeout(150_000);
+      await newGameByKeyboard(page, 'Bo', sa ? { query: `&sa=${sa}` } : {});
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: 'guardian', gender: 'male' }); app.content.talents.live = true; app.content.talents.earnLive = true; return c.id;`);
+      await app(page, `await app.openBase('${id}', 'bag'); await app.runCheat('level 10');`);
+      await app(page, `await app.play('${id}', 'gen:forest:t467-a');`);
+      await hudReady(page);
+      await page.evaluate(() => (window.__mca!.hud() as unknown as { openQuestBoard(): void }).openQuestBoard());
+      await expect(page.getByTestId('quest-board')).toBeVisible();
+      await page.getByTestId('trial-guardian-10').click();
+      const levelId = () => app<string>(page, 'return app.store.get().levelId');
+      const before = await levelId();
+      const res: Record<string, unknown> = { n };
+      for (let i = 0; i < 3; i++) {
+        await page.getByTestId('trial-go').click();
+        await expect(page.getByTestId('talent-trial-warn')).toBeVisible();
+        res['lvUnchanged' + i] = (await levelId()) === before;
+        if (i === 0) {
+          res['m'] = await page.evaluate(() => {
+            const d = document.querySelector('[data-testid=talent-trial-warn]') as HTMLElement;
+            const bt = ['trial-warn-go', 'trial-warn-no'].map((t) => document.querySelector(`[data-testid=${t}]`) as HTMLElement);
+            const rr = bt.map((b) => b.getBoundingClientRect());
+            const text = d.innerText;
+            return {
+              btn: rr.map((q) => [Math.round(q.width), Math.round(q.height), Math.round(q.left), Math.round(q.right), Math.round(q.bottom)]),
+              aria: bt.map((b) => b.getAttribute('aria-label')),
+              scroll: [d.scrollHeight - d.clientHeight, document.documentElement.scrollHeight - innerHeight],
+              icons: [...d.querySelectorAll('[data-testid=trial-warn-boss], .tw-cell .ic')].map((e) => e.textContent!.trim()),
+              text: text.replace(/\n+/g, ' / '),
+              words: text.replace(/[^\p{L}\s]/gu, ' ').split(/\s+/).filter(Boolean).length,
+              chk: d.querySelectorAll('input[type=checkbox]').length + [...d.querySelectorAll('button')].filter((b) => /đừng/i.test(b.textContent ?? '')).length,
+              eng: (text.match(/\b[A-Za-z]{3,}\b/g) ?? []),
+            };
+          });
+          await shot(page, `5-9_5-10_5-11-${n}`, [{ sel: '[data-testid=talent-trial-warn]', note: '5-9/5-11 hộp, 0 cuộn, 4 icon' }, { sel: '[data-testid=trial-warn-go]', note: '5-10 Vào ≥44' }, { sel: '[data-testid=trial-warn-no]', note: '5-10 Thôi ≥44' }]);
+        }
+        if (i < 2) { await page.getByTestId('trial-warn-no').click(); await expect(page.getByTestId('talent-trial-warn')).toHaveCount(0); }
+      }
+      res['questStepText'] = await page.evaluate(() => { const c = document.querySelector('[data-testid=trial-card]') as HTMLElement | null; return c?.innerText.replace(/\n+/g, ' / ') ?? null; });
+      // 5-8: thua màn
+      await page.getByTestId('trial-warn-go').click();
+      for (let i = 0; i < 8 && (await page.getByTestId('story-next').count()); i++) await page.getByTestId('story-next').click();
+      await expect.poll(levelId, { timeout: 60_000 }).toContain('|s=TL-guardian-10');
+      await hudReady(page);
+      const snap = () => app<string>(page, `const c = app.service.view('${id}').character; return JSON.stringify({ gold: c.gold, inv: JSON.stringify(c.inventory ?? null).length, flag: !!c.flags['story:TL-guardian-10'], earned: 0 });`);
+      const b = await snap();
+      await page.evaluate(() => { const wd = window.__mca!.maze()!.world; wd.hero.hp = 1; wd.damageHero(1e9, { x: wd.hero.pos.x + 10, y: wd.hero.pos.y }, 0); });
+      await expect.poll(levelId, { timeout: 40_000 }).toBe('village');
+      res['lose'] = { before: b, after: await snap(), activeMaze: await app<boolean>(page, `return !!app.activeMaze('${id}')`) };
+      console.log('PROBE_E25UI ' + JSON.stringify(res));
+      expect(res['lvUnchanged0'] && res['lvUnchanged1'] && res['lvUnchanged2']).toBe(true);
+    });
+
+    test(`E2-7 buff HUD 7-1/7-2 ${n}`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await newGameByKeyboard(page, 'Bo', sa ? { query: `&sa=${sa.split(',').map((v, i) => (i === 1 || i === 3 ? 47 : v)).join(',')}` } : {});
+      await app(page, "await app.play(app.store.get().charId, 'gen:forest:t467-b');");
+      await hudReady(page);
+      await page.evaluate(() => { window.__mca!.maze()!.god = true; });
+      await page.waitForTimeout(500);
+      const BUFFS = ['invincible', 'atkSpeed', 'speed', 'regen', 'damage', 'cdReset', 'shield', 'lantern'];
+      const set = (ms: Record<string, number>) => page.evaluate(([b, m]) => { const wd = window.__mca!.maze()!.world; const t = wd.time; for (const k of b as string[]) (wd.hero.buffUntil as any)[k] = 0; for (const k in m as any) (wd.hero.buffUntil as any)[k] = t + (m as any)[k]; }, [BUFFS, ms] as const);
+      await set({ speed: 5000, damage: 9000, regen: 14000, lantern: 50000 });
+      await expect(page.getByTestId('buff-icon')).toHaveCount(3);
+      const info = await page.getByTestId('buff-icon').evaluateAll((els) => els.map((e) => ({ k: e.getAttribute('data-kind'), r: e.getBoundingClientRect().toJSON(), txt: e.textContent, role: e.getAttribute('role') })));
+      await shot(page, `7-1-${n}`, [{ sel: '[data-testid=buff-icon]', note: '7-1 icon buff ≥44, 3 đĩa' }]);
+      // 7-2: 8 loại, poll data-kind (tránh race khung hình)
+      const labels: Record<string, string> = {};
+      for (const id of BUFFS.filter((x) => x !== 'cdReset')) {
+        await set({ [id]: 20000 });
+        await expect.poll(() => page.getByTestId('buff-icon').getAttribute('data-kind'), { timeout: 8000 }).toBe(id);
+        labels[id] = (await page.getByTestId('buff-icon').getAttribute('aria-label')) ?? '';
+        expect(await page.getByTestId('buff-icon').getAttribute('role')).toBe('img');
+      }
+      const lab = await page.evaluate(async () => (await import('/src/game/view/buffIcons.ts' as string)).BUFF_LABEL);
+      console.log('PROBE_E27 ' + JSON.stringify({ n, info, labels, lab, sc: await page.evaluate(() => document.documentElement.scrollHeight - innerHeight) }));
+      for (const i of info) { expect(i.r.width).toBeGreaterThanOrEqual(44); expect(i.r.height).toBeGreaterThanOrEqual(44); expect(i.txt).toBe(''); }
+    });
+  });
+}

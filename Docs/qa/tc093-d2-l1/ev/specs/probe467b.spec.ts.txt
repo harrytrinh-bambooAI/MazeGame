@@ -1,0 +1,98 @@
+// Probe Tiara K-251230-467 (không commit). Ảnh có khung chữ nhật đỏ + mũi tên.
+import { mkdirSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { newGameByKeyboard } from './helpers';
+
+const SHOTS = '/Users/harry/.claude/jobs/51cfd598/tmp/t467shots';
+mkdirSync(SHOTS, { recursive: true });
+const SIZES = [
+  { w: 667, h: 375, sa: '', n: 'A667' },
+  { w: 932, h: 430, sa: '', n: 'B932' },
+  { w: 812, h: 375, sa: '0,50,21,50', n: 'C812sa21' },
+] as const;
+const app = <T = unknown>(page: Page, code: string) => page.evaluate(`(async () => { const app = window.__mca.app; ${code} })()`) as Promise<T>;
+
+/** Vẽ khung đỏ quanh phần tử + mũi tên + nhãn ngắn (DOM overlay) rồi chụp. */
+async function shot(page: Page, name: string, marks: { sel: string; note: string }[]) {
+  await page.evaluate((ms) => {
+    const old = document.getElementById('t467-ov'); old?.remove();
+    const ov = document.createElement('div'); ov.id = 't467-ov'; ov.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483647';
+    ms.forEach((m, i) => {
+      const el = document.querySelector(m.sel) as HTMLElement | null; if (!el) return;
+      const r = el.getBoundingClientRect();
+      const b = document.createElement('div'); b.style.cssText = `position:absolute;left:${r.left - 2}px;top:${r.top - 2}px;width:${r.width + 4}px;height:${r.height + 4}px;border:2px solid #f00;box-sizing:border-box`;
+      const lab = document.createElement('div'); const above = r.top > 40;
+      lab.textContent = '➜ ' + m.note; lab.style.cssText = `position:absolute;left:${Math.max(2, r.left)}px;top:${above ? r.top - 18 : r.bottom + 2}px;font:bold 11px sans-serif;color:#fff;background:#d00;padding:1px 3px;white-space:nowrap;max-width:60%`;
+      ov.append(b, lab);
+    });
+    document.body.append(ov);
+  }, marks);
+  await page.screenshot({ path: `${SHOTS}/${name}.png` });
+  await page.evaluate(() => document.getElementById('t467-ov')?.remove());
+}
+const hudReady = (page: Page) => page.waitForFunction(() => !!window.__mca?.maze()?.world && !!window.__mca?.hud(), undefined, { timeout: 60_000 });
+
+
+type Where = 'side' | 'boss' | 'maze' | 'grid';
+async function openJ(page: Page, where: Where, lootLive?: boolean) {
+  await page.evaluate(async (ll) => {
+    const app = window.__mca!.app; const charId = app.store.get().charId!;
+    const mains = app.content.story.quests.filter((q) => q.region === 'forest' && q.kind === 'main' && !q.stages.some((s) => s.type === 'boss'));
+    await app.service.dispatch({ type: 'dev.grant', charId, requestId: crypto.randomUUID(), exp: 0, flags: [...mains.map((q) => `story:${q.id}`), 'story:SQ-THU-01'] });
+    await app.endMaze();
+    if (ll !== undefined) (app.content.loot as { lootLive: boolean }).lootLive = ll;
+    app.openJourneys('forest');
+  }, lootLive);
+  await expect(page.getByTestId('journey-next')).toBeVisible();
+  if (where === 'side') await page.getByTestId('journey-side').click();
+  if (where === 'boss') await page.getByTestId('journey-boss').click();
+  if (where === 'maze') await page.getByTestId('journey-maze').click();
+}
+for (const { w, h, sa, n } of SIZES) {
+  test.describe(`probe8 ${n}`, () => {
+    test.use({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+    test.describe.configure({ retries: 1 });
+    test(`E2-8 ${n}`, async ({ page }) => {
+      test.setTimeout(150_000);
+      await newGameByKeyboard(page, 'Bo', sa ? { query: `&sa=${sa}` } : {});
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const res: Record<string, unknown> = { n };
+      const m = () => page.evaluate(() => {
+        const panel = document.querySelector('.jn-sub') as HTMLElement;
+        const rows = [...document.querySelectorAll<HTMLElement>('[data-testid=reward-row]')];
+        const chips = rows.flatMap((r) => [...r.querySelectorAll<HTMLElement>('[data-testid=reward-chip]')]);
+        const btn = [...document.querySelectorAll<HTMLElement>('[data-testid^=story-start-], [data-testid^=journey-diff-]:not([data-testid=journey-diff-panel])')];
+        return {
+          rows: rows.length, chipsPerRow: rows.map((r) => r.querySelectorAll('[data-testid=reward-chip]').length),
+          scroll: [document.documentElement, panel].map((e) => e.scrollHeight - e.clientHeight),
+          minChipFont: Math.min(...chips.flatMap((c) => [...c.querySelectorAll<HTMLElement>('i, b')].map((e) => parseFloat(getComputedStyle(e).fontSize)))),
+          minBtn: Math.min(...btn.flatMap((b) => { const q = b.getBoundingClientRect(); return [q.width, q.height]; })),
+          panelBottom: Math.round(panel.getBoundingClientRect().bottom),
+          dimmed: chips.filter((c) => c.dataset['sure'] === '0').map((c) => [c.dataset['kind'], getComputedStyle(c).opacity]),
+          forbidden: /%|tỉ lệ|may mắn|nạp|mở quà/i.test(panel.innerText),
+          doorHas: document.querySelectorAll('[data-testid^=quest-door] [data-testid=reward-row]').length,
+          aria: rows.slice(0, 2).map((r) => r.getAttribute('aria-label')),
+        };
+      });
+      await openJ(page, 'side');
+      res['side'] = await m();
+      res['sideCount'] = await page.locator('[data-testid^=story-start-]').count();
+      res['sideRowsPerStory'] = await page.locator('[data-testid^=story-start-]').evaluateAll((els) => els.map((e) => e.querySelectorAll('[data-testid=reward-row]').length));
+      await shot(page, `8-1_8-6-side-${n}`, [{ sel: '.jn-sub', note: '8-1/8-6 khung Nhiệm vụ phụ: mỗi hàng 1 reward-row, 0 cuộn' }, { sel: '[data-testid=reward-row]', note: 'reward-row (chip icon+số)' }]);
+      await page.getByTestId('journey-sub-back').dispatchEvent('click');
+      await page.getByTestId('journey-boss').click();
+      await expect(page.getByTestId('journey-diff-panel')).toBeVisible();
+      res['boss'] = await m();
+      res['bossCards'] = await page.locator('[data-testid^=journey-diff-]:not([data-testid=journey-diff-panel])').count();
+      await shot(page, `8-1_8-3_8-6-boss-${n}`, [{ sel: '[data-testid=journey-diff-panel]', note: '8-1/8-3 bảng độ khó Boss' }, { sel: '[data-testid=reward-row]', note: 'thẻ boss: 🪙 ⭐ 🎒' }]);
+      await page.getByTestId('journey-sub-back').dispatchEvent('click');
+      await page.getByTestId('journey-maze').click();
+      await page.waitForTimeout(300);
+      res['maze'] = await page.getByTestId('reward-row').count();
+      await page.getByTestId('journey-sub-back').dispatchEvent('click');
+      res['grid'] = await page.getByTestId('reward-row').count();
+      res['gridBossCard'] = await page.getByTestId('journey-boss').count();
+      console.log('PROBE_E28 ' + JSON.stringify(res));
+    });
+  });
+}
