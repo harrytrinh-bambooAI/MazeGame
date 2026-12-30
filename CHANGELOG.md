@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Chạy thử đợt 2 của 0.9.3 phần boss tinh anh, bảng buff trên màn hình và dòng thưởng ở khung chọn màn: 38 / 41 ca đã chạy, 0 lỗi game, 2 ca điểm Trấn Phái chờ chủ dự án duyệt, 1 ca nhiều bé chờ lượt sau (Tiara, K-251230-467).
+- Báo cáo bé cấp 1 ở camp đầu rừng đầu tiên: bé chơi biết lùi và uống máu vẫn bị hạ 6–8 lần trong chưa tới 3 phút ở cả 3 hạt giống và 3 nghề, không qua được camp; hồi sinh ở cách quái 8 ô, bất tử 2 giây, quái được đặt lại đầy máu; ghi bug để Mia cân bằng (Helen, K-251230-469).
 - Bộ test case 0.9.3 đợt 2 bản 1.02 đã được trưởng nhóm kiểm thử duyệt (June): đối chiếu 34 ca cây Trấn Phái với bản vẽ cây mới, chốt tổng điểm mở hết 24 / 22 / 22 và ngưỡng 1 % khác biệt ảnh, ghi 5 chỗ lệch chữ giữa bản vẽ và yêu cầu để sửa; vẫn chờ chủ dự án duyệt nên chưa chạy (K-251230-476).
 - Báo cáo dò sàn kiểm thử 0.9.3: các ca đỏ là do kỳ vọng/đo của bài kiểm và tải máy, không phải lỗi game; còn bot E3 chập chờn từ 0.9.2 (June K-251230-420).
 - Bộ test case 0.9.3 đợt 2 bản 1.01 (khớp yêu cầu bản 1.01: sửa 13 ca theo yêu cầu đã đổi, viết 34 ca cho cây Trấn Phái vòng 1 cây mỗi nghề và bảng so sánh chỉ số, đánh dấu chờ chủ dự án duyệt nên chưa chạy, thêm ca chạy lại bài kiểm HUD buff; còn 138 ca, 107/107 yêu cầu có ca, game không đổi) (Anna, K-251230-471).
