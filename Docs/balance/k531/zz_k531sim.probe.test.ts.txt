@@ -1,0 +1,135 @@
+// Probe K-531 (Ben, từ probe K-505): thêm trần quái/params trong bộ nhớ; mở rộng probe K-495/K-496: ghi nguồn sát thương lên bé, sàn quái, quãng đi, thời gian đánh. Tạm, không commit.
+import { test } from 'vitest';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { getContent } from '@/content';
+import { resolveLevel } from '@/sim/resolveLevel';
+import { World } from '@/sim/world';
+import { Bot } from '@/sim/bot';
+import { newCharacter } from '@/domain/character/character';
+import { characterStats } from '@/domain/items/equipment';
+import { mitigate } from '@/domain/character/stats';
+import { craftItemSpec, makeItemRecord } from '@/domain/items/items';
+import { kitCombat, kitSkillsFor, CLASS_KIT_LIVE } from '@/domain/character/classKit';
+import { clampEnemyLevel } from '@/domain/combat/enemyStats';
+import { generateMaze } from '@/sim/maze/generate';
+import { REGION_MAZE_PARAMS } from '@/sim/maze/params';
+const IDP = (cap: any) => ({ enemyCountMul: 1, groupSizeAdd: 0, guardCountMul: 1, enemyCapLevel: cap, hazardRateMul: 1, trapChanceMul: 1, mazeSizeMul: 1, cellSizeAdd: 0, corridorWidthMin: 1, mergeChanceMul: 1 });
+function buildLevel(c: any, L: number, char: any) {
+  if (c.cap == null && !c.params) return resolveLevel(content, c.level, c.enemyLevel ?? L, char).level;
+  const [, r, seed] = /^gen:([a-z_]+):(.+)$/.exec(c.level)!;
+  const params = { ...REGION_MAZE_PARAMS[r!]!, ...(c.params ?? {}) };
+  return generateMaze({ id: c.level, regionId: r!, seed: seed!, level: clampEnemyLevel(content.regionById.get(r), c.enemyLevel ?? L), params, quests: [], party: IDP(c.cap ?? null) }).level;
+}
+
+const content: any = getContent();
+const CL = process.env.B505_CL !== '0';
+if (process.env.B505_SCALE) Object.assign(content.combat.creepLiveScale, JSON.parse(process.env.B505_SCALE));
+if (process.env.B505_LR) Object.assign(content.combat.liveRules, JSON.parse(process.env.B505_LR));
+const WEAPON: any = { guardian: 'sword', ranger: 'bow', mage: 'wand' };
+const PREFIX = ['forest', 'mine', 'swamp', 'citadel', 'castle'];
+function refRarity(level: number) { return level <= 10 ? 'uncommon' : level <= 20 ? 'rare' : 'legendary'; }
+function refStats(cls: any, L: number) {
+  const items = new Map<string, any>(); const equipment: any = {};
+  const prefix = PREFIX[Math.min(4, Math.floor((Math.max(1, L) - 1) / 10))];
+  const slots = ['helmet', 'armor', 'belt', 'pants', 'gloves', 'boots', 'ring', 'necklace', 'weapon']; if (cls === 'guardian') slots.push('shield');
+  for (const slot of slots) {
+    const t = content.itemTemplates.get(slot === 'weapon' ? `${prefix}_${WEAPON[cls]}` : `${prefix}_${slot}`); if (!t) continue;
+    const lv = Math.max(t.minLevel, Math.min(t.maxLevel, L));
+    const spec = craftItemSpec(content, { template: t, level: lv, rarity: refRarity(L) as any, forClass: cls, variant: content.itemization.defaultVariant[cls] });
+    const rec: any = makeItemRecord(spec, { id: `ref-${slot}`, charId: 'ref', source: 'CRAFT', now: 0 }); items.set(rec.id, rec); equipment[slot] = rec.id;
+  }
+  return characterStats(content, { classId: cls, level: L, equipment, flags: {}, classKit: true, setTier: true } as any, items);
+}
+const cases: any[] = JSON.parse(readFileSync(process.env.B505_CASES!, 'utf8'));
+const T = 64;
+const out: any[] = [];
+const heavy: string[] = content.combat.liveRules.heavyEnemies;
+test('k531 sim', () => {
+  for (const c of cases) {
+    const char: any = newCharacter(content, { classId: c.cls, name: 'Be', gender: 'male' }, 'c1', 0);
+    const L = c.charLevel ?? 1; char.level = L;
+    const level = buildLevel(c, L, char) as any;
+    const stats: any = { ...refStats(c.cls, L) };
+    if (c.statsFrom) { const o: any = refStats(c.statsFrom, L); stats.hp = o.hp; stats.def = o.def; }
+    const w: any = new World(level, content, { seed: c.seed, heroStats: stats, petId: null, classKit: CLASS_KIT_LIVE, castRefund: true, creepLive: CL, buffDrops: true, heroKit: kitCombat(content, c.cls, L) } as any);
+    const h = w.hero;
+    h.weapon = WEAPON[c.cls]; if (c.cls === 'guardian') h.hasShield = true;
+    h.skills = (kitSkillsFor as any)(content, c.cls, L, {}, undefined);
+    // Sàn quái: số con bị sàn minHits (máu) / minHitPct (đòn) quyết định.
+    const heroHit = Math.round(h.atk * h.basicMul);
+    const atkFloor = Math.ceil((content.combat.creepLiveScale.minHitPct * h.maxHp * (50 + h.def)) / 50);
+    const en = w.enemies as any[];
+    const floor = { n: en.length, elite: en.filter((e) => e.elite).length, heavy: en.filter((e) => heavy.includes(e.def.id)).length,
+      hpFloor: en.filter((e) => !e.elite && e.maxHp === Math.round(content.combat.creepLiveScale.minHits * mitigate(heroHit, e.defense))).length,
+      atkFloorN: en.filter((e) => !e.elite && (e.atk === atkFloor || e.atk === Math.round(atkFloor * (heavy.includes(e.def.id) ? content.combat.liveRules.heavyMul : 1)))).length,
+      hitsToKill: +(en.reduce((s, e) => s + e.maxHp / mitigate(heroHit, e.defense), 0) / Math.max(1, en.length)).toFixed(1),
+      hitPctHp: +(en.reduce((s, e) => s + mitigate(e.atk, h.def) / h.maxHp, 0) / Math.max(1, en.length) * 100).toFixed(1),
+      boss: w.boss ? { hp: w.boss.maxHp ?? w.boss.hp, atk: w.boss.atk } : null };
+    // Nguồn sát thương lên bé.
+    const dmg: any = {}; const hits: any = {};
+    let lastSrc = '';
+    const add = (k: string, v: number) => { dmg[k] = (dmg[k] ?? 0) + v; hits[k] = (hits[k] ?? 0) + 1; lastSrc = k; };
+    const srcOf = (from: any, atk: number) => {
+      if (w.bossTurn) return 'boss';
+      if (atk === Math.round(h.maxHp * content.combat.trap.damagePctMaxHp * 2)) return 'trap';
+      let e = en.find((x) => x.pos === from);
+      if (!e && !w.projectiles.some((x: any) => x.prev === from)) { let bd = 6 * T; for (const x of en) { if (x.atk !== atk || !x.alive) continue; const d = Math.hypot(x.pos.x - from.x, x.pos.y - from.y); if (d < bd) { bd = d; e = x; } } }
+      const p = !e && w.projectiles.find((x: any) => x.prev === from);
+      const ee = e || (p && en.find((x) => x.uid === p.ownerUid));
+      if (ee) return (ee.elite ? 'elite' : heavy.includes(ee.def.id) ? 'heavy' : 'creep') + (p ? '_shot' : '');
+      return 'other';
+    };
+    const dh = w.damageHero.bind(w);
+    const CAP = Number(process.env.B505_CAP ?? 0);
+    w.damageHero = (atk: number, from: any, kb: number, tg: any = h) => { const b = tg.hp; if (CAP > 0 && !w.bossTurn) atk = Math.min(atk, Math.ceil((CAP * tg.maxHp * (50 + tg.def)) / 50)); dh(atk, from, kb, tg); if (tg.hp < b) add(srcOf(from, atk), b - tg.hp); };
+    const lh = w.lethalHit.bind(w);
+    w.lethalHit = (hh: any, now: number) => { const b = hh.hp; lh(hh, now); add(w.bossTurn ? 'boss_lethal' : 'elite_lethal', b - Math.max(0, hh.hp)); };
+    const bot = new Bot(w);
+    const alive0 = en.filter((e) => e.alive).length;
+    const R: any = { c, hp: h.maxHp, atk: h.atk, def: h.def, heroHit, atkFloor, enemyLv: level.level, alive0, floor, downs: [], killT: [], why: '' };
+    let wasDown = false, retreatUntil = -1e9, potLeft = 3, potReadyAt = 0, lastAlive = alive0, exit = false;
+    const eng: any = {}; let losMs = 0, stuckMs = 0; let dist = 0, px = h.pos.x, py = h.pos.y, fightMs = 0, idleMs = 0; const seen = new Set<string>(); let visits = 0;
+    const potCd = content.combat.liveRules?.potionCdMs ?? 25000;
+    while (true) {
+      const t = w.time;
+      const alive = en.filter((e) => e.alive);
+      for (let i = 0; i < lastAlive - alive.length; i++) R.killT.push(Math.round(t / 1000));
+      lastAlive = alive.length;
+      const down = h.state === 'down';
+      if (down && !wasDown) R.downs.push({ t: Math.round(t / 1000), src: lastSrc, boss: !!w.boss?.alive && w.boss.state !== 'dormant' });
+      wasDown = down;
+      if (exit) R.why = 'exit';
+      else if (R.downs.length >= (c.maxDowns ?? 8)) R.why = 'maxDowns';
+      else if (t >= c.limit) R.why = 'timeout';
+      else if (alive.length === 0) R.why = 'cleared';
+      if (R.why) { R.t = Math.round(t / 1000); R.kills = alive0 - alive.length; R.potions = 3 - potLeft; break; }
+      const inp: any = bot.input();
+      let nd = 1e9, near: any = null;
+      for (const e of alive) { const d = Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) / T; if (d < nd) { nd = d; near = e; } }
+      if (!down && c.mode !== 'bot') {
+        const away = () => { const dx = h.pos.x - near.pos.x, dy = h.pos.y - near.pos.y, l = Math.hypot(dx, dy) || 1; inp.mx = dx / l; inp.my = dy / l; inp.attack = false; inp.skill = null; };
+        const toward = () => { const dx = near.pos.x - h.pos.x, dy = near.pos.y - h.pos.y, l = Math.hypot(dx, dy) || 1; inp.mx = dx / l; inp.my = dy / l; };
+        const frac = h.hp / h.maxHp;
+        if (frac < 0.4 && t > retreatUntil + 3000) retreatUntil = t + 1500;
+        if (frac < 0.5 && potLeft > 0 && t >= potReadyAt) { potLeft--; potReadyAt = t + potCd; h.hp = Math.min(h.maxHp, h.hp + Math.round(h.maxHp * 0.35)); }
+        const reach = c.mode === 'kite' && c.cls !== 'guardian' ? 5 : 3;
+        if (t < retreatUntil && near && nd < 8) away();
+        else if (c.mode === 'kite' && c.cls !== 'guardian' && near && nd < 2.5) away();
+        else if (near && nd <= reach && (c.mode !== 'kidlos' || w.grid.lineOfSight(h.pos.x, h.pos.y, near.pos.x, near.pos.y))) { toward(); inp.attack = true; if (!c.noSkill && h.mana > h.maxMana * 0.3) inp.skill = 'K'; }
+      }
+      w.step(inp);
+      for (const e of w.drainEvents()) if (e.type === 'exitReached') exit = true;
+      const d = Math.hypot(h.pos.x - px, h.pos.y - py); dist += d; px = h.pos.x; py = h.pos.y;
+      const dt = w.time - t;
+      if (nd <= 3) fightMs += dt; else if (d < 0.5) idleMs += dt;
+      if (nd <= 3 && near) { const id = near.def.id; eng[id] = (eng[id] ?? 0) + dt; if (!w.grid.lineOfSight(h.pos.x, h.pos.y, near.pos.x, near.pos.y)) losMs += dt; if (d < 0.5) stuckMs += dt; }
+      const k = `${Math.floor(h.pos.x / T)},${Math.floor(h.pos.y / T)}`; if (!seen.has(k)) seen.add(k); visits++;
+    }
+    R.dmg = Object.fromEntries(Object.entries(dmg).map(([k, v]: any) => [k, Math.round(v)])); R.hits = hits;
+    R.distTiles = Math.round(dist / T); R.uniqTiles = seen.size; R.fightS = Math.round(fightMs / 1000); R.idleS = Math.round(idleMs / 1000);
+    R.bossAlive = !!w.boss?.alive; R.engS = Object.fromEntries(Object.entries(eng).map(([k, v]: any) => [k, Math.round(v / 1000)]).sort((a: any, b: any) => b[1] - a[1]).slice(0, 5)); R.losS = Math.round(losMs / 1000); R.stuckS = Math.round(stuckMs / 1000);
+    R.kinds = Object.entries(en.reduce((m: any, e: any) => { m[e.def.id] = (m[e.def.id] ?? 0) + 1; return m; }, {})).sort((a: any, b: any) => b[1] - a[1]);
+    out.push(R);
+    writeFileSync(process.env.B505_OUT!, JSON.stringify(out, null, 1));
+  }
+}, 3_000_000);
