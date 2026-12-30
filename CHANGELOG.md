@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+## [0.9.3] · 2026-12-30
 - Thẻ Thử Luyện mở trong Nhật ký nhiệm vụ gọn hơn, danh sách vừa khung điện thoại nhỏ (667×375), không còn phải cuộn (Sven, K-251230-511)
 - Bé đang ở tổ từ 2 bé: nút Thử Luyện bị khoá (mờ + 🔒), bấm không còn tách bé khỏi tổ; trạm vùng của NPC cũng không mở khi ở tổ (Charlie, K-251230-509)
 - Quái từ Mỏ tới Thành bớt mạnh, bé mặc đồ đúng cấp không còn bị hạ liên tục (Hank, K-251230-504)
