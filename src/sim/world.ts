@@ -1810,6 +1810,11 @@ export class World {
     return 1;
   }
 
+  /** PD-652: thưởng 6 món Bóng Đêm Sao = +% sát thương chiêu hệ Ám; chỉ khi `elements` bật, không theo bậc màu. */
+  elementGearMul(mods?: HitMods): number {
+    return this.elements && mods?.element === 'am' ? this.heroes[mods.seat ?? 0]?.elementMul ?? 1 : 1;
+  }
+
   hitEnemy(e: Enemy, atk: number, from: Vec, knockback: number, hitstopMs: number, mods?: HitMods) {
     const now = this.time;
     if (!e.targetable) return; // đang chui đất / bay: đòn trượt
@@ -1830,7 +1835,7 @@ export class World {
     const variance = mods?.engine ? 1 : 0.9 + this.rng.next() * 0.2;
     const cm = mods?.noCrit || mods?.engine ? 1 : this.critMulFor(mods?.seat ?? 0);
     const bs = mods?.engine || mods?.shadow ? 1 : this.backstabFor(mods?.seat ?? 0, e, mods?.stealthed);
-    const em = mods?.engine ? 1 : this.elementMul(mods?.element, e);
+    const em = mods?.engine ? 1 : this.elementMul(mods?.element, e) * this.elementGearMul(mods);
     const dmg = mods?.engine ? Math.round(atk) : mitigate(Math.round(atk * variance * cm * bs * em), e.defense);
     e.hp = Math.max(0, e.hp - dmg);
     e.aggro = true;

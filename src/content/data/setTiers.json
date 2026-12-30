@@ -262,7 +262,8 @@
     "atk": 0.06
    },
    "6": {
-    "skillCost": -0.05
+    "skillCost": -0.05,
+    "elementDamage": 0.08
    },
    "8": {
     "speed": 0.03,

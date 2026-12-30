@@ -68,6 +68,8 @@ export class Hero {
   // --- Trang bị chiến đấu (chỉ số phụ + hiệu ứng 6 món bộ nghề), đặt qua applyGear — đã kẹp trần.
   /** Hệ số sát thương đạn (1 + rangedDamage). */
   rangedMul = 1;
+  /** Hệ số sát thương chiêu hệ Ám (1 + elementDamage, kẹp rangedDamageCap); PD-652. */
+  elementMul = 1;
   /** Hệ số mana kỹ năng (1 + skillCost, ≥ 1 − skillCostCap). */
   costMul = 1;
   /** Hệ số hồi chiêu kỹ năng (1 − cdr, cdr ≤ cdrCap). */
@@ -169,6 +171,7 @@ export class Hero {
     const caps = this.cfg.gear;
     const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : 0));
     this.rangedMul = 1 + clamp(g.rangedDamage, -0.5, caps.rangedDamageCap);
+    this.elementMul = 1 + clamp(g.elementDamage ?? 0, 0, caps.rangedDamageCap);
     this.costMul = 1 + clamp(g.skillCost, -caps.skillCostCap, 1);
     this.gearCdr = clamp(g.cdr, 0, caps.cdrCap);
     // kitCdr = 0 (cờ tắt): 1 − min(cap, 0 + đồ) = 1 − đồ, giống hệt cũ.

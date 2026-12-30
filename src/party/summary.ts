@@ -44,7 +44,7 @@ export function buildSummary(content: Content, char: CharacterRecord, items: Rea
     shield,
     pet: char.petId ?? null,
     skills: {},
-    gear: { rangedDamage: gear.rangedDamage, skillCost: gear.skillCost, cdr: gear.cdr, manaRegen: gear.manaRegen, specials: gear.specials.slice(0, 6).map((s) => ({ id: s.id, value: s.value, cooldownMs: s.cooldownMs })) },
+    gear: { rangedDamage: gear.rangedDamage, skillCost: gear.skillCost, elementDamage: gear.elementDamage, cdr: gear.cdr, manaRegen: gear.manaRegen, specials: gear.specials.slice(0, 6).map((s) => ({ id: s.id, value: s.value, cooldownMs: s.cooldownMs })) },
     potionPct: potionPct(content),
     kit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level, talentEffectsOf(content, char.classId, char.flags, kitWeaponOf(content, char, items))) : null,
   };
@@ -69,7 +69,7 @@ export function baseOf(sum: SeatSummary): SeatBase {
 export function seatFromSummary(sum: SeatSummary): PartySeat {
   return {
     stats: sum.stats as Stats,
-    gear: { rangedDamage: sum.gear.rangedDamage, skillCost: sum.gear.skillCost, cdr: sum.gear.cdr, manaRegen: sum.gear.manaRegen, specials: sum.gear.specials },
+    gear: { rangedDamage: sum.gear.rangedDamage, skillCost: sum.gear.skillCost, elementDamage: sum.gear.elementDamage ?? 0, cdr: sum.gear.cdr, manaRegen: sum.gear.manaRegen, specials: sum.gear.specials },
     petId: sum.pet,
     weapon: sum.weapon,
     hasShield: sum.shield,

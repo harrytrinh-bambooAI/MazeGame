@@ -116,6 +116,7 @@ export const SeatSummary = SeatBase.extend({
   gear: z.object({
     rangedDamage: z.number().finite(),
     skillCost: z.number().finite(),
+    elementDamage: z.number().finite().optional(),
     cdr: z.number().finite(),
     manaRegen: z.number().finite(),
     specials: z.array(z.object({ id: z.string().max(32), value: z.number().finite(), cooldownMs: z.number().finite() })).max(6),

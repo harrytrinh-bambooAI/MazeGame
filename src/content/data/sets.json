@@ -68,7 +68,7 @@
     "bonuses": [
       {"pieces": 2, "text": "Chân nhẹ như bóng", "effects": [{"stat": "speed", "kind": "pct", "value": 0.04}]},
       {"pieces": 4, "text": "Đòn đau hơn", "effects": [{"stat": "atk", "kind": "pct", "value": 0.06}]},
-      {"pieces": 6, "text": "Giảm tiêu hao chiêu", "effects": [{"stat": "skillCost", "kind": "pct", "value": -0.05}]}
+      {"pieces": 6, "text": "Giảm tiêu hao chiêu, chiêu Ám mạnh hơn", "effects": [{"stat": "skillCost", "kind": "pct", "value": -0.05}, {"stat": "elementDamage", "kind": "pct", "value": 0.08}]}
     ]
   }
 ]
