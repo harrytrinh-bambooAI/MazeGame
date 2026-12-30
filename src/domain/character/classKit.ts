@@ -5,7 +5,7 @@
 import type { ClassDef, ClassId, Content, KitClassDef, KitSkillDef, SkillDef } from '@/content';
 import { applySkillProgress, formFlag, ownsVariant, runeFlagPrefix, runeOf, tierFlag, variantFlag, variantOfSkill } from './skillBooks';
 import { unlockLevel, type SkillKey } from './skills';
-import { talentOwned, talentLive, talentMaxTier, talentTreeOf } from './talents';
+import { applyAuxMinor, talentOwned, talentLive, talentMaxTier, talentTreeOf } from './talents';
 
 type Flags = Readonly<Record<string, true>>;
 
@@ -163,8 +163,16 @@ export function talentSkillsOf(content: Content, classId: ClassId, flags?: Flags
   for (const b of tree.branches) {
     const lane = content.engines.lanes.find((l) => l.id === b.laneId);
     for (const n of b.nodes) {
-      const sk = owned.has(n.id) && n.tier <= talentMaxTier(content) ? lane?.tiers[n.tier]?.skill : undefined;
-      if (sk) out.push(sk);
+      if (!owned.has(n.id) || n.tier > talentMaxTier(content)) continue;
+      if (b.laneId) {
+        const sk = lane?.tiers[n.tier]?.skill;
+        if (sk) out.push(sk);
+      } else if (n.skill) {
+        // Nhánh phụ (E2-2a): chiêu phụ đã áp các nút nhỏ phụ đã mua, theo thứ tự nút trong cây.
+        let sk: SkillDef = n.skill;
+        for (const m of b.nodes) if (m.kind === 'minor' && m.effect && owned.has(m.id) && m.tier <= talentMaxTier(content)) sk = applyAuxMinor(sk, m.effect);
+        out.push(sk);
+      }
     }
   }
   return out;

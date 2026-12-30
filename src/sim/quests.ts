@@ -1,6 +1,7 @@
 // Nhiệm vụ phụ trong mê cung (Input 11). Mỗi mẫu = một "logic mục tiêu" đăng ký ở đây (ObjectiveRegistry);
 // bộ sinh mê cung đặt vật thể (spawn có questId), World gọi các hook khi người chơi tương tác / hạ quái / nhặt.
 // Thêm loại nhiệm vụ mới: thêm mẫu trong content/quests.json + một logic + cách đặt vật thể trong maze/questPlacement.
+import { COOP_ROLES } from '@/core/coop';
 import type { QuestDifficulty } from '@/content';
 import type { QuestSpec } from '@/domain/quest/specs';
 import type { Spawn } from './level';
@@ -45,6 +46,8 @@ export interface QuestPlan {
   waves?: number;
   lanes?: number;
   rotate?: boolean;
+  /** Bước `together` (E2-9): cửa sổ (ms, theo world.time) để N bé khác nhau cùng gạt; thấp hơn `TOGETHER_MIN_MS` thì nâng lên. */
+  windowMs?: number;
 }
 
 export interface QuestState extends QuestPlan {
@@ -59,6 +62,29 @@ export interface QuestState extends QuestPlan {
 }
 
 export type QuestEventHook = 'interact' | 'pickup' | 'enemyDefeated' | 'chestOpened';
+
+/** E2-9: cửa sổ tối thiểu của bước `together` (ms) — dài hơn độ trễ mạng 100–200 ms (PD-529). */
+export const TOGETHER_MIN_MS = 1500;
+/** E2-9: bạn vắng mặt từng này ms (world.time) thì bước đội hạ về dạng một người (PD-529: 5 s > 1,5 s + độ trễ). */
+export const COOP_AWAY_MS = 5000;
+/** E2-9: 4 vai hành động (theo hành động, không theo nghề) — danh sách vai HỢP LỆ; giao ghế theo danh sách vai của quest (`seatHasRole`). */
+export { COOP_ROLES };
+/** E2-9: bước đội chỉ hoạt động khi `WorldOptions.coopQuests` bật. */
+export const COOP_TEMPLATES: ReadonlySet<string> = new Set(['st_together', 'st_role']);
+
+/** Bối cảnh đội — CHỈ có khi cờ `coopQuests` bật (cờ tắt: `QuestLogic.on` nhận đúng như 0.9.1). */
+export interface CoopCtx {
+  /** Ghế của bé làm việc này (−1 = không rõ). */
+  seat: number;
+  /** world.time lúc đó (ms). */
+  time: number;
+  /** Số ghế trong ván. */
+  seats: number;
+  /** Vai của quest (theo thứ tự bước `role`, không trùng) — giao ghế theo `seatHasRole`. */
+  roles: readonly string[];
+  /** Bước đã hạ về dạng một người (n = 1, đội thiếu người, hoặc bạn rớt mạng ≥ `COOP_AWAY_MS`). */
+  solo: boolean;
+}
 
 /** Bối cảnh đặt vật thể nhiệm vụ trong bộ sinh mê cung (mỗi vật 1 ô lớn riêng). */
 export interface QuestPlaceCtx {
@@ -102,7 +128,7 @@ export interface QuestLogic {
     q: QuestState,
     hook: QuestEventHook,
     spawn: Spawn,
-    ctx: { done: Set<string>; guardsAlive: (spawn: Spawn) => number; /** id vật thể thuộc bước (bước thứ tự cần tắt lại). */ nodesOf?: (q: QuestState) => string[] },
+    ctx: { done: Set<string>; guardsAlive: (spawn: Spawn) => number; /** id vật thể thuộc bước (bước thứ tự cần tắt lại). */ nodesOf?: (q: QuestState) => string[]; /** E2-9: chỉ khi cờ `coopQuests` bật. */ coop?: CoopCtx },
   ): boolean;
 }
 
@@ -422,6 +448,58 @@ registerQuestLogic('st_anchor', {
   },
 });
 
+/** E2-9: N bé KHÁC NHAU cùng gạt (E) trong cửa sổ; dạng một người: gạt lần lượt từng vật (mỗi vật một lần). */
+registerQuestLogic('st_together', {
+  targetKey: '',
+  place(ctx, q) {
+    for (const c of ctx.spread(q.target)) ctx.put('beacon', c, { data: { label: q.goal, mark: q.mark ?? 'together' } });
+  },
+  pending: (q, spawns, done) => mine(q, spawns, 'beacon').filter((s) => !done.has(s.id)),
+  on(q, h, spawn, ctx) {
+    const c = ctx.coop;
+    if (!c || h !== 'interact' || spawn.kind !== 'beacon' || c.seat < 0 || ctx.done.has(spawn.id)) return false;
+    if (c.solo) {
+      ctx.done.add(spawn.id);
+      q.progress++;
+      return true;
+    }
+    const vals = (q.vals ??= {});
+    vals[`p${c.seat}`] = c.time + 1; // +1: 0 = chưa gạt
+    const win = Math.max(TOGETHER_MIN_MS, q.windowMs ?? 0);
+    let n = 0;
+    for (const k of Object.keys(vals)) if (k[0] === 'p' && c.time + 1 - vals[k]! <= win) n++;
+    q.progress = Math.min(n, q.target);
+    if (q.progress >= q.target) for (const id of ctx.nodesOf?.(q) ?? []) ctx.done.add(id);
+    return true;
+  },
+});
+
+/** E2-9: bước vai — vật chỉ bé được giao vai (`seatHasRole`) gạt được; dạng một người: bé nào cũng gạt được. */
+registerQuestLogic('st_role', {
+  targetKey: '',
+  place(ctx, q) {
+    const role = q.mark ?? '';
+    if (!(COOP_ROLES as readonly string[]).includes(role)) throw new Error(`Bước vai: vai không hợp lệ "${role}" (${COOP_ROLES.join(', ')})`);
+    for (const c of ctx.spread(q.target)) ctx.put('beacon', c, { data: { label: q.goal, mark: 'role', role } });
+  },
+  pending: (q, spawns, done) => mine(q, spawns, 'beacon').filter((s) => !done.has(s.id)),
+  on(q, h, spawn, ctx) {
+    const c = ctx.coop;
+    if (!c || h !== 'interact' || spawn.kind !== 'beacon' || c.seat < 0 || ctx.done.has(spawn.id)) return false;
+    if (!c.solo && !seatHasRole(String(spawn.data?.role ?? ''), c.roles, c.seats, c.seat)) return false;
+    ctx.done.add(spawn.id);
+    q.progress++;
+    return true;
+  },
+});
+
+/** Ghế `seat` làm được vai `role` không: k = min(số vai, số bé); vai thứ r (trong `roles` của quest) giao cho ghế g khi r mod k == g mod k (PD-611, Q6). Vai lạ → false. */
+export function seatHasRole(role: string, roles: readonly string[], seats: number, seat: number): boolean {
+  const r = roles.indexOf(role);
+  const k = Math.min(roles.length, seats);
+  return r >= 0 && k >= 1 && seat >= 0 && r % k === seat % k;
+}
+
 /** Bước chỉ chờ sự kiện của thế giới (hạ boss, dùng kỹ năng) — không đặt vật thể. */
 const eventLogic: QuestLogic = { targetKey: '', place() {}, pending: () => [], on: () => false };
 registerQuestLogic('st_boss', eventLogic);
@@ -445,6 +523,7 @@ export function buildStoryPlans(content: import('@/content').Content, storyId: s
     mark: st.mark,
     ...(st.states ? { states: st.states } : {}),
     ...(st.goal !== undefined ? { goalState: st.goal } : {}),
+    ...(st.windowMs ? { windowMs: st.windowMs } : {}),
   }));
 }
 
@@ -474,6 +553,10 @@ function stageHint(type: string): string {
       return 'Bật theo số 1 → 2 → 3… Bật sai số thì làm lại từ số 1 — không cần vội.';
     case 'spawner':
       return 'Cổng tím còn mở thì quái cứ kéo ra — tới sát cổng, nhấn E để đóng.';
+    case 'together':
+      return 'Cùng bạn gạt cùng lúc: mỗi bé một vật, bấm E gần nhau. Chơi một mình thì gạt lần lượt.';
+    case 'role':
+      return 'Mỗi bé một việc: tới vật có dấu của mình và nhấn E.';
     case 'anchor':
       return 'Nhấn E ở điểm neo: các tường đổi chỗ quanh đó sẽ đứng yên, giữ lối an toàn.';
     default:
@@ -519,6 +602,7 @@ export function buildQuestPlans(content: import('@/content').Content, specs: Que
         ...(st.junction ? { junction: st.junction } : {}),
         ...(st.trapsOf !== undefined ? { trapsOf: `${gid}s${st.trapsOf + 1}` } : {}),
         ...(st.waves ? { waves: st.waves, lanes: st.lanes ?? 1, ...(st.rotate ? { rotate: true } : {}) } : {}),
+        ...(st.windowMs ? { windowMs: st.windowMs } : {}),
         group: { id: gid, templateId: t.id },
       }));
     }

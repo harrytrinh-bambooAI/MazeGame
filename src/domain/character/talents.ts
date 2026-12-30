@@ -1,7 +1,7 @@
 // Cây Trấn Phái (US-091-7, 091-8, 091-10): ngân sách 8, giá, cổng cấp / nhiệm vụ Thử Luyện. Hàm thuần; luật cây ở domain, sim chỉ nhận số đã tính.
 // Cờ `tal:<classId>:<nodeId>` = true (theo nghề, đổi nghề không mất). T0 (Lối đang chọn) miễn phí; mỗi nghề 2 Lối (US-092-4), ngân sách 8 dùng chung: một Lối trọn tốn 6, Lối kia chỉ còn 2.
-import type { ClassId, Content, StoryQuest, TalentNode, TalentTree } from '@/content';
-import { storyDone, storyStatus, type StoryStatus } from '../story/story';
+import { AUX_PARAM_OF, type AuxKey, type ClassId, type Content, type SkillDef, type StoryQuest, type TalentNode, type TalentTree } from '@/content';
+import { storyDone, storyFlag, storyStatus, type StoryStatus } from '../story/story';
 import { masteryStars } from './mastery';
 
 type Flags = Readonly<Record<string, true>>;
@@ -35,30 +35,37 @@ export function talentOwned(content: Content, classId: ClassId, flags: Flags): S
   return out;
 }
 
-/** open = mua được; level = 🔒 chưa đủ cấp; quest = 📜 chưa xong nhiệm vụ; prev = thiếu tầng trước cùng Lối; points = hết điểm. */
-export type TalentState = 'owned' | 'open' | 'level' | 'quest' | 'prev' | 'points';
+/** open = mua được; level = 🔒 chưa đủ cấp; quest = 📜 chưa xong nhiệm vụ; prev = thiếu tầng trước cùng Lối; points = hết điểm; lock = 🚫 đã chọn nút loại trừ (`excludes`). */
+export type TalentState = 'owned' | 'open' | 'level' | 'quest' | 'prev' | 'points' | 'lock';
 
-const nodeState = (content: Content, classId: ClassId, n: TalentNode, laneId: string, owned: ReadonlySet<string>, level: number, flags: Flags, left: number): TalentState => {
+const nodeState = (content: Content, classId: ClassId, n: TalentNode, laneId: string | undefined, owned: ReadonlySet<string>, level: number, flags: Flags, left: number): TalentState => {
   if (owned.has(n.id)) return 'owned';
   // T0 = "Lối đang chọn" (đổi bằng lệnh talent.pick ở Làng), không mua được bằng talent.buy (US-092-5).
   if (n.tier === 0) return 'prev';
   if (n.tier > talentMaxTier(content)) return 'level';
+  // Nút đã loại trừ bởi nút kia đã có thì khoá (Tẩy điểm xoá cờ nên gỡ khoá). Nhánh phụ (không Lối) đã có hiệu lực từ E2-2a (chiêu phụ trong talentSkillsOf), không còn khoá tạm.
+  if ((n.excludes ?? []).some((x) => owned.has(x))) return 'lock';
   // Yêu cầu T0 bỏ qua (miễn phí, ngầm có ở mọi Lối): mua T1 Lối kia không bắt buộc đổi sang Lối đó trước (AC-092-4-5). Tầng khác vẫn cần tầng trước cùng Lối.
   const t0 = new Set(talentTreeOf(content, classId)?.branches.find((b) => b.laneId === laneId)?.nodes.filter((x) => x.tier === 0).map((x) => x.id));
   if (!n.requires.every((r) => owned.has(r) || t0.has(r))) return 'prev';
   const lane = content.engines.lanes.find((l) => l.id === laneId);
-  const early = n.gate.earlyLevel !== undefined && !!lane && masteryStars(flags, classId, laneId) >= lane.mastery.earlyT4Stars;
+  const early = n.gate.earlyLevel !== undefined && !!lane && masteryStars(flags, classId, lane.id) >= lane.mastery.earlyT4Stars;
   if (level < (early ? n.gate.earlyLevel! : n.gate.level)) return 'level';
   const q = n.gate.story ? content.storyById.get(n.gate.story) : undefined;
   if (q && !storyDone(content, { level, flags }, q)) return 'quest';
   return n.cost > left ? 'points' : 'open';
 };
 
+/** Điểm kiếm được = 2 × số mốc Thử Luyện TL-<nghề>-10/20/30/40 đã xong (cờ `story:*` theo bé và nghề). Không lưu; `talentSpend` đọc max(earned, spent) khi `talents.earnLive` bật, tắt thì ngân sách 8 như cũ. */
+export const talentEarned = (content: Content, classId: ClassId, flags: Flags): number => {
+  return 2 * [10, 20, 30, 40].filter((m) => content.storyById.has(`TL-${classId}-${m}`) && flags[storyFlag(`TL-${classId}-${m}`)]).length;
+};
+
 /** Điểm đã tiêu / còn lại và trạng thái từng nút. `owned` thường là `talentOwned(...)`. */
 export function talentSpend(content: Content, tree: TalentTree, owned: ReadonlySet<string>, level: number, flags: Flags) {
   const all = nodesOf(tree);
   const spent = all.filter(({ node }) => owned.has(node.id)).reduce((a, { node }) => a + node.cost, 0);
-  const left = content.talents.budget - spent;
+  const left = (content.talents.earnLive ? Math.max(talentEarned(content, tree.classId, flags), spent) : content.talents.budget) - spent;
   return { spent, left, nodes: all.map(({ node, laneId }) => ({ id: node.id, tier: node.tier, cost: node.cost, state: nodeState(content, tree.classId, node, laneId, owned, level, flags, left) })) };
 }
 
@@ -118,4 +125,22 @@ export function talentQuestsFor(content: Content, classId: ClassId, level: numbe
     if (q && level >= q.minLevel && !out.some((x) => x.quest.id === q.id)) out.push({ quest: q, status: storyStatus(content, { level, flags }, q) });
   }
   return out;
+}
+
+/** Ô lưới (px) của sim (`src/sim/grid.ts` TILE); domain không import sim nên chép, test khoá hai nơi khớp nhau. */
+export const AUX_TILE_PX = 64;
+
+/**
+ * Nút nhỏ của nhánh phụ (E2-2a, EST-093 §8.2 bảng quy đổi): trả chiêu phụ đã cộng `effect` vào ĐÚNG một tham số.
+ * `range` = ô, `radius` = ô × 64 px, `dur` = ms, `slow` = hệ số (sàn 0,1), `cdr` = cooldownMs × (1 − δ) làm tròn ms. |δ| ≤ `cap`.
+ * Khoá không áp cho hành vi này / tham số vắng → trả NGUYÊN chiêu (không tạo khoá, không NaN). Thuần, không sửa chiêu gốc.
+ */
+export function applyAuxMinor(skill: SkillDef, effect: NonNullable<TalentNode['effect']>): SkillDef {
+  const d = Math.sign(effect.delta) * Math.min(Math.abs(effect.delta), effect.cap);
+  if (effect.param === 'cdr') return Object.hasOwn(AUX_PARAM_OF, skill.behavior) ? { ...skill, cooldownMs: Math.round(skill.cooldownMs * (1 - d)) } : skill;
+  const key = Object.hasOwn(AUX_PARAM_OF, skill.behavior) ? AUX_PARAM_OF[skill.behavior]![effect.param as AuxKey] : undefined;
+  const cur = key === undefined ? undefined : skill.params[key];
+  if (key === undefined || typeof cur !== 'number') return skill;
+  const v = effect.param === 'radius' ? cur + d * AUX_TILE_PX : effect.param === 'slow' ? Math.max(0.1, cur + d) : cur + d;
+  return { ...skill, params: { ...skill.params, [key]: v } };
 }

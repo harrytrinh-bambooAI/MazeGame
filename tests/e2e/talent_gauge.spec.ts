@@ -7,7 +7,11 @@ const OUT = '/Users/harry/.claude/jobs/51cfd598/tmp/m315shots';
 type R = { x: number; y: number; w: number; h: number };
 const overlap = (a: R, b: R) => a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
 const app = <T = unknown>(page: Page, code: string) => page.evaluate(`(async () => { const app = window.__mca.app; ${code} })()`) as Promise<T>;
-const sim = <T = unknown>(page: Page, code: string) => page.evaluate(`(() => { const w = window.__mca.maze().world; ${code} })()`) as Promise<T>;
+// Chờ World có mặt ngay trước mỗi lần chạm sim: tải máy cao thì cảnh dựng lại/đổi khung làm maze() tạm null ("Cannot read properties of null (reading 'world')") dù ván đang chạy bình thường.
+const sim = async <T = unknown>(page: Page, code: string) => {
+  await page.waitForFunction(() => !!window.__mca?.maze()?.world);
+  return page.evaluate(`(() => { const w = window.__mca.maze().world; ${code} })()`) as Promise<T>;
+};
 
 async function play(page: Page, cls: string, flags: string[], live: boolean) {
   await newGameByKeyboard(page, 'Bo');

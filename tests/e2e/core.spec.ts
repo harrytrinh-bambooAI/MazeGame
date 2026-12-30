@@ -45,22 +45,37 @@ test('SAVE-01 · tải lại trang vẫn còn nhân vật và vàng', async ({ p
   expect((await state(page)).gold).toBe(123);
 });
 
-test('E3 · bot chơi hết forest_01 trong trình duyệt: thưởng được lưu, màn Hoàn thành hiện', async ({ page }) => {
-  test.setTimeout(240_000);
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await newGameByKeyboard(page, 'Bot');
-  await page.evaluate(() => {
-    window.__mca!.autoplay(true);
-    window.__mca!.speed(4);
+// K-251230-468 + K-251230-490: seed cố định (không còn phụ thuộc Date.now) và bé mới ở forest_01 chỉ bị hạ ≤ 5 lần (creepLive bật từ cấp fromLevel).
+for (const seed of ['a7', 's1']) {
+  test(`E3 · bot chơi hết forest_01 (seed ${seed}) trong trình duyệt: thưởng được lưu, màn Hoàn thành hiện, hạ ≤ 5 lần`, async ({ page }) => {
+    test.setTimeout(240_000);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await newGameByKeyboard(page, 'Bot');
+    await page.evaluate(async (sd) => {
+      const app = window.__mca!.app as unknown as { nextRunSeed: string; play: (id: string, level: string) => Promise<void>; store: { get(): { charId: string | null } } };
+      app.nextRunSeed = sd;
+      await app.play(app.store.get().charId!, 'forest_01');
+    }, seed);
+    await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'forest_01');
+    await page.evaluate(() => {
+      window.__mca!.autoplay(true);
+      window.__mca!.speed(4);
+    });
+    const rescues = () => page.evaluate(() => (window.__mca!.app as unknown as { run: { rescues: number } }).run.rescues);
+    // Fail sớm: hạ > 5 lần thì dừng ngay, không chờ hết giờ.
+    await expect
+      .poll(async () => (await rescues()) > 5 || (await page.getByText('Hoàn thành').isVisible()), { timeout: 200_000, intervals: [1000] })
+      .toBe(true);
+    expect(await rescues()).toBeLessThanOrEqual(5);
+    await expect(page.getByText('Hoàn thành')).toBeVisible();
+    await page.screenshot({ path: 'test-results/victory.png' });
+    const s = await state(page);
+    expect(s.gold).toBeGreaterThan(0);
+    expect(s.level).toBeGreaterThanOrEqual(2);
+    expect(errors).toEqual([]);
   });
-  await expect(page.getByText('Hoàn thành')).toBeVisible({ timeout: 200_000 });
-  await page.screenshot({ path: 'test-results/victory.png' });
-  const s = await state(page);
-  expect(s.gold).toBeGreaterThan(0);
-  expect(s.level).toBeGreaterThanOrEqual(2);
-  expect(errors).toEqual([]);
-});
+}
 
 test('E5 · mê cung ngẫu nhiên trong trình duyệt: bot chơi hết', async ({ page }) => {
   test.setTimeout(240_000);

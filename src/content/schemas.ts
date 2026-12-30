@@ -2,6 +2,7 @@
 // (lúc khởi động bản dev và trong CI). Số liệu đánh dấu "[cân bằng]" là phương án cơ sở theo Input,
 // chỉnh ở file dữ liệu, không sửa code.
 import { z } from 'zod';
+import { COOP_ROLES } from '@/core/coop';
 
 export const StatId = z.enum(['hp', 'mana', 'atk', 'def', 'speed']);
 export type StatId = z.infer<typeof StatId>;
@@ -389,6 +390,8 @@ export const CombatSchema = z.object({
       eliteAtk: z.number().positive().default(1),
       minHits: z.number().min(0).default(0),
       minHitPct: z.number().min(0).max(1).default(0),
+      /** K-251230-490: màn có cấp quái < fromLevel thì không áp creepLive (bé mới ở màn đầu không bị hạ liên tục). 0 = áp mọi cấp như cũ. */
+      fromLevel: z.number().int().min(0).default(0),
     })
     .prefault({}),
   /**
@@ -680,6 +683,7 @@ const liveTier = z.object({
   /** Bảng độ hiếm các món còn lại. */
   w: liveWeights,
 });
+const prob = z.number().min(0).max(1);
 const liveByDiff = z.record(z.string(), liveTier);
 export const LootLiveSchema = z.object({
   elite: liveByDiff,
@@ -687,6 +691,16 @@ export const LootLiveSchema = z.object({
   bossRepeat: liveByDiff,
   /** N lần hạ boss chưa rơi Huyền thoại+ thì món 1 chắc là Huyền thoại. */
   pity: z.record(z.string(), z.number().int().min(1)),
+  /** US-093-8 (0.9.3): quái thường có đồ / vật tiêu hao nhiều hơn (chỉ khi cờ bật; cờ tắt = `sources.enemy`). Thiếu khoá = tải lỗi. */
+  enemy: z.object({ equipChance: prob, consumableChance: prob }),
+  /** Trang sách kỹ năng từ quái (cùng luật `page:skill`): xác suất mỗi quái / tinh anh, số trang boss lần đầu, boss lần lặp, trần mỗi màn. */
+  page: z.object({ enemy: prob, elite: prob, bossFirst: z.number().int().min(0), bossRepeat: prob, maxPerRun: z.number().int().min(0) }),
+  /** Hệ số vàng quái / tinh anh / boss (không sửa `enemies.json`). */
+  goldMultiplier: z.number().positive(),
+  /** AC-E1-5-13: hệ số EXP boss (chỉ khi cờ bật). */
+  bossExpMultiplier: z.number().positive(),
+  /** AC-E1-5-15: số mảnh `shards` cộng thêm mỗi lần hạ boss (chỉ khi cờ bật). */
+  bossShardBonus: z.number().int().min(0),
 });
 export type LootLive = z.infer<typeof LootLiveSchema>;
 
@@ -753,10 +767,10 @@ export const RecipeSchema = z.object({
 export type RecipeDef = z.infer<typeof RecipeSchema>;
 
 // ---------------------------------------------------------------- Nhiệm vụ cốt truyện (Story/02_de_cuong_150_trang.md)
-export const StageType = z.enum(['defeat', 'light', 'visit', 'pickup', 'rescue', 'clue', 'elite', 'treasure', 'escort', 'boss', 'skill', 'rotate', 'sequence', 'spawner', 'anchor']);
+export const StageType = z.enum(['defeat', 'light', 'visit', 'pickup', 'rescue', 'clue', 'elite', 'treasure', 'escort', 'boss', 'skill', 'rotate', 'sequence', 'spawner', 'anchor', 'together', 'role']);
 export type StageType = z.infer<typeof StageType>;
 
-export const StoryStageSchema = z.object({
+const StoryStageBase = z.object({
   type: StageType,
   /** Câu mục tiêu hiện trên HUD. */
   label: z.string(),
@@ -788,6 +802,16 @@ export const StoryStageSchema = z.object({
   ambush: z.number().int().min(0).optional(),
   /** Theo dấu: số dấu giả thêm vào (đi dấu giả không tiến bước) — US-M4SWAMP-21. */
   fakes: z.number().int().min(0).optional(),
+  /** Bước đội `together` (E2-9): cửa sổ ms để N bé khác nhau cùng gạt; sim nâng lên tối thiểu 1500. */
+  windowMs: z.number().int().min(1).optional(),
+  /** Bước elite của Thử Luyện Trấn Phái (US-093-4a, PD-570): tên + icon boss tinh anh, hiện ở thẻ Thử Luyện và hộp cảnh báo (`label` là câu "Hạ …"). */
+  bossName: z.string().optional(),
+  bossIcon: z.string().optional(),
+});
+/** R2 (Ben REVIEW-E2-9): vai sai chính tả / `windowMs` ở bước không phải `together` lộ lúc nạp dữ liệu, không đợi bé vào màn. */
+export const StoryStageSchema = StoryStageBase.superRefine((st, ctx) => {
+  if (st.type === 'role' && !(COOP_ROLES as readonly string[]).includes(st.mark ?? '')) ctx.addIssue({ code: 'custom', path: ['mark'], message: `bước role: vai "${st.mark ?? ''}" không hợp lệ (${COOP_ROLES.join(', ')})` });
+  if (st.windowMs !== undefined && st.type !== 'together') ctx.addIssue({ code: 'custom', path: ['windowMs'], message: 'windowMs chỉ dùng cho bước together' });
 });
 export type StoryStage = z.infer<typeof StoryStageSchema>;
 
@@ -911,6 +935,10 @@ export const StoryQuestSchema = z.object({
   grants: StoryGrantsSchema,
 });
 export type StoryQuest = z.infer<typeof StoryQuestSchema>;
+
+/** Nhiệm vụ đội (E2-10, PD-610): như nhiệm vụ cốt truyện, kèm cờ tính năng `coopQuests` (chỉ hiện khi mọi bé trong ván có cờ `coop`). */
+export const CoopQuestSchema = StoryQuestSchema.extend({ flag: z.literal('coopQuests') });
+export type CoopQuest = z.infer<typeof CoopQuestSchema>;
 
 export const StoryLineSchema = z.object({ who: z.string(), text: z.string() });
 export type StoryLine = z.infer<typeof StoryLineSchema>;

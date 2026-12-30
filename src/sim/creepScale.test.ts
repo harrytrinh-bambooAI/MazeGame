@@ -5,6 +5,7 @@ import { mitigate } from '@/domain/character/stats';
 import { referenceHeroStats } from '@/domain/testing/heroes';
 import { bossArena } from './bossArenas';
 import { resolveLevel } from './resolveLevel';
+import { Bot } from './bot';
 import { World } from './world';
 
 const content = getContent();
@@ -14,7 +15,7 @@ const K = content.combat.creepLiveScale;
 
 describe('CREEP-X3 quái cơ bản', () => {
   it('số chỉnh nằm trong combat.json', () => {
-    expect(K).toEqual({ hp: 5, atk: 2.6, speed: 1.4, react: 1.4, eliteHp: 2.6, eliteAtk: 3, minHits: 8, minHitPct: 0.09 });
+    expect(K).toEqual({ hp: 3, atk: 1.6, speed: 1.4, react: 1.4, eliteHp: 2.6, eliteAtk: 3, minHits: 8, minHitPct: 0.09, fromLevel: 3 });
   });
   it('cờ bật: tốc + tầm phát hiện, hồi đòn theo creepLiveScale; máu/công ≥ hệ số (sàn chênh cấp chỉ nâng thêm)', () => {
     const off = mk(false).enemies.filter((e) => !e.elite);
@@ -74,5 +75,37 @@ describe('CREEP-X3 quái cơ bản', () => {
     const b0 = new World(arena, content, { seed: 'b', heroStats }).boss!;
     const b1 = new World(arena, content, { seed: 'b', heroStats, creepLive: true }).boss!;
     expect(b1.maxHp).toBe(Math.round(b0.maxHp * content.combat.liveRules.bossHp)); // 0.7.9: boss dày máu theo liveRules
+  });
+});
+
+describe('K-251230-490 fromLevel: bé mới ở màn đầu Rừng không bị quái nhân liên tục hạ', () => {
+  const stats = referenceHeroStats(content, 'guardian', 1);
+  const downsOf = (levelId: string, seed: string, ms: number) => {
+    const w = new World(resolveLevel(content, levelId, 1).level, content, { seed, heroStats: stats, creepLive: true, castRefund: true });
+    const bot = new Bot(w);
+    let downs = 0;
+    let was = false;
+    while (w.time < ms && downs < 8) {
+      w.step(bot.input());
+      const d = w.hero.state === 'down';
+      if (d && !was) downs++;
+      was = d;
+    }
+    return downs;
+  };
+  it('forest_01 (cấp 2 < fromLevel): quái giữ số gốc, bé cấp 1 bị hạ ≤ 2 lần', () => {
+    expect(K.fromLevel).toBeGreaterThan(2);
+    const lv = resolveLevel(content, 'forest_01', 1).level;
+    const off = new World(lv, content, { seed: 'x', heroStats });
+    const on = new World(lv, content, { seed: 'x', heroStats, creepLive: true });
+    expect(on.enemies.map((e) => e.maxHp)).toEqual(off.enemies.map((e) => e.maxHp));
+    expect(downsOf('forest_01', 's1', 90000)).toBeLessThanOrEqual(2);
+  });
+  it('màn cấp ≥ fromLevel giữ số creepLive cũ (máu ×hp)', () => {
+    const lv = resolveLevel(content, 'gen:forest:s1', K.fromLevel).level;
+    expect(lv.level).toBeGreaterThanOrEqual(K.fromLevel);
+    const off = new World(lv, content, { seed: 'x', heroStats }).enemies.filter((e) => !e.elite);
+    const on = new World(lv, content, { seed: 'x', heroStats, creepLive: true }).enemies.filter((e) => !e.elite);
+    on.forEach((e, i) => expect(e.maxHp).toBeGreaterThanOrEqual(Math.round(off[i]!.maxHp * K.hp)));
   });
 });

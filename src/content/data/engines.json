@@ -546,6 +546,7 @@
           "icon": "🔥",
           "params": {
             "onCast": 1,
+            "onKill": 0,
             "threshold": 3,
             "burstMul": 0.1
           }
@@ -557,6 +558,7 @@
           "icon": "🔥🔗",
           "params": {
             "onCast": 1,
+            "onKill": 0,
             "threshold": 2,
             "burstMul": 0.15
           }
@@ -568,6 +570,7 @@
           "icon": "🔥➕",
           "params": {
             "onCast": 1,
+            "onKill": 0,
             "threshold": 2,
             "burstMul": 0.3
           }
@@ -579,6 +582,7 @@
           "icon": "🔥💥",
           "params": {
             "onCast": 1,
+            "onKill": 0,
             "burstMul": 2
           }
         },
@@ -589,6 +593,7 @@
           "icon": "🔥✨",
           "params": {
             "onCast": 1,
+            "onKill": 0,
             "burstMul": 2
           },
           "skill": {

@@ -21,6 +21,50 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Viết yêu cầu đợt 0.9.2 (19 mục: chuỗi phép nối nhau, 3 Lối thứ hai, đổi Lối, gợi ý Lối, nhiệm vụ đội Hội Đom Đóm, huy hiệu vai, tổ 6 bé ở làng, 4 việc còn nợ từ 0.9.1): chỉ thêm tài liệu, game không đổi (Celine, K-251229-338).
 - Chốt phạm vi đợt 0.9.2 (chỉ tài liệu, game không đổi): tách 0.9.2a (Lối thứ hai cho 3 nghề, đổi Lối, gợi ý Lối) và 0.9.2b (tổ 6 bé ở làng, nhiệm vụ Hội Đom Đóm, huy hiệu vai), đặt mục tiêu đo cho 4 khoản nợ của 0.9.1, và sửa lại quyết định cũ: tính năng Lối đã bật từ 0.9.1, chỉ chiêu cuối tầng 4 còn khoá (Mia, B-K-251229-337)
 
+## [0.9.3] · 2026-12-30
+- Thẻ Thử Luyện mở trong Nhật ký nhiệm vụ gọn hơn, danh sách vừa khung điện thoại nhỏ (667×375), không còn phải cuộn (Sven, K-251230-511)
+- Bé đang ở tổ từ 2 bé: nút Thử Luyện bị khoá (mờ + 🔒), bấm không còn tách bé khỏi tổ; trạm vùng của NPC cũng không mở khi ở tổ (Charlie, K-251230-509)
+- Quái từ Mỏ tới Thành bớt mạnh, bé mặc đồ đúng cấp không còn bị hạ liên tục (Hank, K-251230-504)
+- Kiểm thử tự động ổn định hơn khi máy tải cao: 3 bài kiểm (dấu vai, Hai Đèn, thẻ Hai Đèn một mình) chờ đúng trạng thái thay vì đợi cố định (Mason, K-251230-497)
+- Chữ mục tiêu trong khung HUD trên máy Android nhỏ 640×360 không còn bé hơn 10,9 px (đã to lên 14, giãn dòng gọn lại để khung vẫn gọn) (Sven, K-251230-498)
+- Nhiệm vụ đội «Hai Đèn»: bé vào phòng (không phải chủ phòng) giờ cũng thấy dấu vai ✋/💡 trong ván, và thẻ «Hai Đèn» ở Nhật ký có ô thưởng 🎁 (Charlie, K-251230-499)
+- Bé mới không còn bị quái Rừng hạ liên tục: quái chỉ mạnh thêm từ màn cấp 3 trở đi, màn đầu Rừng đánh nhẹ nhàng như trước (Hank, K-251230-490)
+- Nhiệm vụ đội «Hai Đèn»: thưởng EXP/vàng theo cấp của bé (bé cao hơn Rừng nhận EXP +1), chỉ lần đầu; chơi một mình thấy thẻ «Hai Đèn» ở bảng nhiệm vụ phụ và làm lại được (Justin, K-251230-489)
+- Dấu vai nhiệm vụ đội: đổi icon theo Dom (✋ Giữ Cửa, 💡 Thắp Đèn, 🚩 Dẫn Đường, 👀 Canh Gác) và giao vai theo luật mới (số vai ít hơn số bé thì nhiều bé cùng một vai) (Charlie, K-251230-487)
+- Nhiệm vụ đội Rừng «Hai Đèn» (bật thử bằng ?coop): một bé giữ công tắc cổng, bé kia thắp 3 đèn; chủ phòng bấm thẻ 🔦 để chọn; chơi một mình vẫn xong được; bé thứ 3 làm lại một trong hai việc; thưởng danh hiệu «Giữ Đèn» (Justin, K-251230-474)
+- Nhiệm vụ đội (E2-9, chỉ hiện khi cờ đội bật): bé được giao vai thấy một icon nhỏ (🛡 Giữ Cửa, 💡 Thắp Đèn, 🧭 Dẫn Đường, ⭐ Canh Gác) dưới hàng Dừng / Balo / Gợi ý; không chữ, không đè nút (Charlie, K-251230-475).
+- Sửa bài kiểm tự động của HUD buff, Thử Luyện, nút ◀/✖ và bảng nhiệm vụ: chờ đúng trạng thái thay vì đọc ngay, hết lỗi đỏ giả khi máy tải nặng (Mason, K-251230-481, không đổi game)
+- Bài kiểm giao diện điện thoại ngang: ca "mọi bảng DOM" được thêm giờ chạy (máy bận cắt giữa chừng, không phải lỗi game) và bài kiểm hàng thưởng bấm nút quay lại thật thay vì giả lập (không đổi game, Sven, K-251230-480)
+- Khung nhiệm vụ đội (E2-9, mặc định TẮT, chưa có nhiệm vụ nào dùng): bước "cùng gạt" (2 bé khác nhau trong 1,5 giây) và "mỗi bé một vai"; chơi một mình hoặc bạn rớt mạng 5 giây thì tự đổi sang gạt lần lượt, không kẹt, không phạt (K-251230-466)
+- Thêm bài kiểm vật bổ trợ khi chơi nhóm 2–3 bé: chỉ bé nhặt được buff, vật mất cho cả nhóm, một sự kiện nhặt, ván boss không rơi Vô địch / Hồi chiêu ngay (Justin, K-251230-464, không đổi game)
+- Thử Luyện Trấn Phái: mỗi mốc 10/20/30/40 kết bằng boss tinh anh có tên (Hổ Vuốt Thép, Bọ Cạp Pha Lê, Rắn Độc Sương, Nhện Máy Bánh Răng), có EXP + vàng; bấm ▶ Đi hiện hộp báo "thua là về Làng làm lại, hạ boss được điểm" (chỉ khi bật tính điểm), thua thì về Làng, đồ và vàng giữ nguyên (Charlie, K-251230-462)
+- Sửa lỗi nút ◀ / ✖ của các bảng mở giữa ván (Hành trình, Balo, Trấn Phái, Sổ Quái, Cài đặt, Tạm dừng…) đôi khi bị đồng hồ ngày/đêm hoặc đồng hồ cỗ máy trên màn chơi đè lên nên bấm không được: nay các nút chạm của HUD tự ẩn khi có bảng mở; thêm bài kiểm 3 khổ máy (Sven, K-251230-463)
+- Hàng vật bổ trợ trên màn hình: đọc to thêm "còn N giây", nằm sát dưới khung mục tiêu và tự lùi sang trái khi gần nút bình máu để không đè nhau; thêm bài kiểm đo 4 khổ máy (K-251230-456, không đổi luật rơi hay số giây)
+- Sửa 2 chỗ lệch nhỏ: bài kiểm phần thưởng boss tính cả 1 trang sách chắc có lần đầu (luật rơi mới PD-569/587, không đổi game) và khung mục tiêu trên máy tính cao đúng 30 px mỗi hàng như bản thiết kế (Hank, K-251230-452)
+- Khung chọn nhiệm vụ phụ và bảng độ khó Boss hiện dòng phần thưởng (🪙 vàng · ⭐ kinh nghiệm · 🎒 số món + độ hiếm · 📖 · 🧪 mờ nếu "có thể có"), số lấy thẳng từ bảng rơi, không đổi luật rơi (Charlie, K-251230-453)
+- Sửa 4 bài kiểm Playwright đỏ do tải máy hoặc kỳ vọng cũ, không đổi game: khoảng cách ✕ tính theo px CSS (PC Full HD phóng 2,2×), chuỗi Lời Nhắn tách mỗi chuỗi một ca và chờ thắng ván 30 s, thông báo nổi phát lại ngay trước khi đo, đồng hồ cỗ máy chờ World có mặt (June K-251230-420).
+- Trấn Phái: 12 nút nhỏ nhánh phụ đã có hiệu lực trên chiêu phụ (tầm, vùng, thời lượng, làm chậm, hồi chiêu riêng chiêu); Tường Lâu / Dây Lâu / Quái Chậm dùng đúng khoá thời lượng và làm chậm (Justin K-251230-441, E2-2a nối).
+- Trấn Phái: 6 chiêu phụ tạm (Lao Cứu, Núi Trấn, Tường Băng, Mưa Phép, Bẫy Dây, Phát Xuyên) vào kho chiêu khi mua nút lớn phụ, nhánh phụ hết khoá tạm (chỉ còn khoá nhau); cờ tắt giữ nguyên từng bit (Justin K-251230-441, E2-2a).
+- Đăng ký: đủ 3 hồ sơ Sữa/Bơ/Kem thì ô tên giữ tên nghề và hiện lý do "đã có người chơi tên…" thay vì để trống; màn chọn người chơi trên điện thoại có tai thỏ không còn cuộn cả trang, danh sách tự cuộn trong khung (Mason, K-251230-434)
+- Bảng nhiệm vụ: nút cửa đọc đủ "tên vùng · Màn n · cấp", tên vùng xuống dòng thay vì bị cắt "…" ở 667, và bản đồ vừa khít cột giữa, không bị cắt viền phải (BUG-093-L1-02, K-251230-435)
+- Trấn Phái: điểm kiếm được = 2 điểm mỗi mốc Thử Luyện đã xong, tính từ cờ nhiệm vụ (không lưu thêm, save cũ giữ điểm đã tiêu); đang TẮT bằng cờ earnLive nên vẫn 8 điểm như nay (Justin K-251230-425, E2-1).
+- Trấn Phái: hai nút loại trừ nhau không còn mua được cả hai (trạng thái 🚫 "Đã chọn nút kia"), nút nhỏ và nhánh phụ chưa có hiệu lực nên chưa mua được; Tẩy điểm gỡ khoá (Justin K-251230-425, E2-1).
+- Trấn Phái: 12 nút nhỏ của Lối đã có hiệu lực và mua được (cộng một chỉ số của Lối, có trần; chưa mua thì y như cũ); Lớp Dày đổi thành Nổ Sớm (khiên nổ sớm hơn 1 lớp); chơi chung gửi kèm nút nhỏ, máy chủ phòng tự tính lại (Justin K-251230-429, E2-2a).
+- Trấn Phái: đồng hồ cỗ máy cạnh chân dung đọc số lớp / số nhảy tối đa cùng nguồn với ván chơi nên đúng cả khi đã mua Nổ Sớm hoặc Nhảy Thêm (Justin K-251230-436, soát R1).
+- Trấn Phái: nút nhỏ Lối Phép "Nối Nhanh" đổi thành "Hạ Nối" ⛓💀 (hạ quái cũng kích chiêu nối; chưa mua thì chơi y như cũ) (Justin K-251230-436, PD-575/578).
+- Trấn Phái: nạp dữ liệu báo lỗi nếu một Lối có hai nút nhỏ không loại trừ nhau (mỗi Lối chỉ áp một nút nhỏ) (Justin K-251230-436, soát R2).
+- Điện thoại ngang (≤ 700 px, hoặc ≤ 820 px có tai thỏ): nút Máu và đèn lồng dời lên hàng phía trên cụm nút kỹ năng, không còn nằm giữa vùng chơi (Hank K-251230-418, DR-20).
+
+- Hạ boss nhận thêm 50% kinh nghiệm và 1 mảnh nguyên liệu (chỉ khi bảng rơi mới bật) (Hank, K-251230-421)- Điện thoại ngang (≤ 700 px, hoặc ≤ 820 px có tai thỏ): nút Máu và đèn lồng dời lên hàng phía trên cụm nút kỹ năng, không còn nằm giữa vùng chơi (Hank K-251230-418, DR-20).
+- Nút kỹ năng trên điện thoại không còn in chữ J/K/L/␣; nút chưa mở hiện 🔒 và số cấp to, viền đứt (Hank K-251230-418, DR-08). Máy tính giữ chữ phím như cũ.
+- Quái rơi nhiều hơn: quái thường có đồ 30% (trước 20%), bình 15% (trước 6%), thỉnh thoảng rơi trang sách kỹ năng (quái 2%, tinh anh 25%, tối đa 2 trang mỗi màn, boss lần đầu chắc có 1), vàng quái nhiều gấp rưỡi (Hank K-251230-414).
+- Vào game một chạm: thẻ chơi gần nhất có nút ▶ Chơi to màu cam, "Người chơi mới" thành nút phụ; đăng ký điền sẵn tên theo nghề (Sữa/Bơ/Kem), bấm Bắt đầu là vào ngay, có nút 🎲 đổi tên; tab Căn cứ đang có focus bàn phím viền đứt vàng, khác tab đang mở (Mason, K-251230-416)
+- Tab Pet trên điện thoại ngang thấp (667×375, vùng an toàn dưới lớn) không còn cuộn: hình pet và thông số xếp cùng một hàng (Brian, BUG-R4-01)
+- Nhật ký nhiệm vụ chia 3 cột (cửa bên trái, bản đồ giữa, nhiệm vụ bên phải) và mỗi nhiệm vụ hiện đủ nơi ở, người giao, thưởng bằng icon (Charlie, K-251230-413)
+- Dọn nền kiểm tự động (không đổi game): 6 ca kiểm hay đỏ giả được chỉnh cho đúng điều kiện chờ và đúng chuẩn mới, thêm script rà mã kiểm mồ côi (Tiara, K-251230-405)
+- Chuẩn bị cây Trấn Phái mới: mỗi nghề thêm dữ liệu 20 nút (4 hướng, nút lớn và nhỏ, hai nút chọn một); chưa hiện ra và chưa đổi cách chơi (Will, K-251230-415)
+- HUD gọn hơn: khung mục tiêu chỉ còn một hàng icon (chế độ, chìa → cổng, cấp quái 👾, vòng ngày/đêm), thấp hơn khoảng 30 %; chạm vòng ngày/đêm, cấp quái, đồng hồ cỗ máy hoặc thẻ bạn đồng đội thì hiện một câu giải thích ngắn (Sven, K-251230-417)
+
 ## [0.9.2] · 2026-12-30
 - Bố mẹ lưu ý: sau khi cập nhật, đóng hẳn app (vuốt tắt) rồi mở lại để nhận bản mới; từ bản này mỗi ID chỉ đăng nhập được trên một máy cùng lúc, máy cũ sẽ được báo và tự lấy bản lưu mới nhất khi đăng nhập lại
 - Sửa 2 bài kiểm tự động (không đổi game): bài hiệu ứng chiêu giờ tạo đúng nghề của chiêu và đợi bé dựng xong, bài đăng nhập ID đợi xoá nhân vật xong rồi mới đếm (Helen, K-251230-406, BUG-R3-01/04)

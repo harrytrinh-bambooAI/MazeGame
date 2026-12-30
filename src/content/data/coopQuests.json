@@ -1,0 +1,41 @@
+{
+ "quests": [
+  {
+   "id": "coop_forest",
+   "kind": "side",
+   "chapter": 1,
+   "episode": "0.0",
+   "region": "forest",
+   "title": "Hai Đèn",
+   "giver": "lam",
+   "minLevel": 1,
+   "prereq": [],
+   "exp": 40,
+   "gold": 39,
+   "steps": [
+    "Giữ công tắc cổng",
+    "Thắp 3 đèn trụ"
+   ],
+   "stages": [
+    {
+     "type": "role",
+     "label": "Giữ công tắc cổng",
+     "target": 1,
+     "mark": "hold_door"
+    },
+    {
+     "type": "role",
+     "label": "Thắp 3 đèn trụ",
+     "target": 3,
+     "mark": "light"
+    }
+   ],
+   "grants": {
+    "flags": [
+     "title:giu_den"
+    ]
+   },
+   "flag": "coopQuests"
+  }
+ ]
+}

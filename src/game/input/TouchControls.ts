@@ -547,13 +547,19 @@ export class TouchControls {
     // Bình máu: ngay trên E (trong tầm ngón cái, không đè cung K/L/Space).
     const P = Math.max(TB_MIN, tb * 0.9);
     const potionY = jy + (J - E) / 2 - tb * 0.08 - E / 2 - gap - P / 2;
-    rs.push(this.box(this.potionEl, ex, potionY, P));
+    // DR-20 (DQ-5): khổ hẹp (≤ 700 px, hoặc ≤ 820 px khi có vùng an toàn bên) → Máu + đèn thành hàng trên cụm nút, mép ngoài thẳng nút ␣, Máu ngoài cùng; không nằm giữa vùng chơi.
+    const narrow = side > 0 && (W <= 700 || (W <= 820 && sa.l + sa.r > 0)); // tay trái: cụm ở góc trái dưới bản đồ nhỏ + khung HUD → giữ chỗ cũ (spec chỉ định mép phải)
+    const rowY = S.y - tb / 2 - 10 - P / 2;
+    const rowEdge = S.x + (side * tb) / 2;
+    const px = narrow ? rowEdge - (side * P) / 2 : ex;
+    const py = narrow ? rowY : potionY;
+    rs.push(this.box(this.potionEl, px, py, P));
     // Nút Giúp (chỉ đội): cột ngay trên bình máu, cùng x — ngoài cung K/L/Space, ngoài cần ảo, dưới hàng Dừng/Balo/Gợi ý. ≥ 56 px.
     const HB = Math.max(56, tb);
     const hr = this.box(this.helpEl, ex, potionY - P / 2 - gap - HB / 2, HB);
     if (this.party) rs.push(hr);
     // Đèn lồng: cùng hàng bình máu, phía ngoài (xa cung kỹ năng, chưa tới nửa màn của cần ảo). ≥ 52 px.
-    const lr = this.box(this.lanternEl, ex - side * (P / 2 + gap + P / 2), potionY, P);
+    const lr = this.box(this.lanternEl, narrow ? px - side * (P + 8) : ex - side * (P / 2 + gap + P / 2), py, P);
     if (this.lanternCount > 0) rs.push(lr);
     // 📖 đổi dạng chiêu (chỉ làng): ngay trên đèn lồng, cùng cột, ngoài cung K/L/Space.
     const sr = this.box(this.swapEl, ex - side * (P / 2 + gap + P / 2), potionY - P - gap, P);
@@ -660,14 +666,14 @@ export class TouchControls {
     this.placeHotspots();
   }
 
-  /** Nhãn phím theo chế độ điều khiển: bàn phím → J K L ␣ E H Esc Tab G; tay cầm → nút theo loại; cảm ứng → như cũ, cần ảo hiện. */
+  /** Nhãn phím theo chế độ điều khiển: bàn phím → J K L ␣ E H Esc Tab G; tay cầm → nút theo loại; cảm ứng → không chữ phím (PD-562), cần ảo hiện. */
   setHints(mode: ControlMode) {
     const changed = this.root.dataset['mode'] !== mode;
     this.root.dataset['mode'] = mode;
     if (changed) this.layout(); // khe thông báo phụ thuộc cần ảo có hiện hay không
     for (const [key, act, glyph] of [['J', 'attack', 'J'], ['K', 'K', 'K'], ['L', 'L', 'L'], ['SPACE', 'SPACE', '␣']] as const) {
       const k = this.slots.get(key)!.el.querySelector('.tb-key')!;
-      const t = mode === 'touch' ? glyph : actLabel(act, mode) || glyph;
+      const t = mode === 'touch' ? '' : actLabel(act, mode) || glyph; // PD-562: cảm ứng không in J/K/L/␣
       if (k.textContent !== t) k.textContent = t;
     }
     for (const [act, el] of this.kb) {
@@ -694,9 +700,20 @@ export class TouchControls {
 
   setSlot(key: SlotKey, v: SlotView) {
     const s = this.slots.get(key)!;
-    if (s.label.textContent !== v.label) s.label.textContent = v.label;
+    if (this.root.dataset['mode'] !== 'touch' && s.label.textContent !== v.label) s.label.textContent = v.label;
     s.el.classList.toggle('dim', v.dim);
     s.el.classList.toggle('locked', v.locked);
+    if (this.root.dataset['mode'] === 'touch') {
+      // PD-562: nút khoá = 🔒 + số cấp mở (nghi thức = 📜), không chữ phím.
+      const lv = /(\d+)/.exec(v.label)?.[1];
+      const shown = v.locked ? (v.label === 'Nghi thức' ? '📜' : lv ?? v.label) : v.label;
+      if (s.label.textContent !== shown) s.label.textContent = shown;
+      const kt = s.el.querySelector('.tb-key')!;
+      const want = v.locked ? '🔒' : '';
+      if (kt.textContent !== want) kt.textContent = want;
+    }
+    const aria = v.locked ? (v.label === 'Nghi thức' ? 'Khoá · làm nghi thức' : /(\d+)/.test(v.label) ? `Khoá · mở ở cấp ${/(\d+)/.exec(v.label)![1]}` : 'Khoá') : (s.el.dataset['testid'] ?? '');
+    if (s.el.getAttribute('aria-label') !== aria) s.el.setAttribute('aria-label', aria);
     const cd = Math.round(v.cd * 360);
     if (cd !== s.cd) {
       s.cd = cd;

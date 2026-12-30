@@ -1,5 +1,5 @@
 {
-  "_note": "Cây Trấn Phái 0.9.1 (US-091-7), 0.9.2a thêm Lối thứ 2 mỗi nghề (US-092-3, cùng cổng cấp / Thử Luyện, ngân sách 8 dùng chung): live = cờ TALENT_LIVE (bật khi phát hành); t4Live = khoá T4 riêng, tắt tới Giáp Cỗ Máy 0.9.7 (PD-516 sửa PD-500). budget 8; mỗi Lối T0 0 / T1-T3 1 / T4 3 = 6 (còn 2 điểm chưa có chỗ tiêu, PD-501). T0 là Lối mặc định, miễn phí, không cần mua. gate.story = nhiệm vụ Thử Luyện trong talentQuests.json.",
+  "_note": "Cây Trấn Phái 0.9.1 (US-091-7), 0.9.2a thêm Lối thứ 2 mỗi nghề (US-092-3, cùng cổng cấp / Thử Luyện, ngân sách 8 dùng chung): live = cờ TALENT_LIVE (bật khi phát hành); t4Live = khoá T4 riêng, tắt tới Giáp Cỗ Máy 0.9.7 (PD-516 sửa PD-500). budget 8; mỗi Lối T0 0 / T1-T3 1 / T4 3 = 6 (còn 2 điểm chưa có chỗ tiêu, PD-501). T0 là Lối mặc định, miễn phí, không cần mua. gate.story = nhiệm vụ Thử Luyện trong talentQuests.json. 0.9.3 (E1-6): thêm 30 nút kiểu Ascendancy: mỗi nghề 20 nút = 12 lớn + 8 nhỏ, 4 hướng (2 Lối có laneId + 2 hướng phụ không laneId), 3 cặp excludes, tổng giá 24 (> budget 8). `name` tuỳ chọn (30 nút mới); `effect {param, delta, cap}` chỉ ở nút nhỏ (chưa có hiệu lực, E2); `skillId` = hành vi có sẵn trong skills.json (nút lớn phụ). Tên 30 nút mới là tên tạm (TRAN-PHAI-ASCENDANCY L11).",
   "live": true,
   "t4Live": false,
   "budget": 8,
@@ -74,6 +74,50 @@
                 "story": "TL-guardian-40",
                 "earlyLevel": 35
               }
+            },
+            {
+              "id": "khien_day_len.m2a",
+              "name": "Nổ Sớm",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "khien_day_len.t2"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-guardian-20"
+              },
+              "excludes": [
+                "khien_day_len.m2b"
+              ],
+              "effect": {
+                "param": "threshold",
+                "delta": -1,
+                "cap": 1
+              }
+            },
+            {
+              "id": "khien_day_len.m2b",
+              "name": "Nổ Rộng",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "khien_day_len.t2"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-guardian-20"
+              },
+              "excludes": [
+                "khien_day_len.m2a"
+              ],
+              "effect": {
+                "param": "radius",
+                "delta": 0.5,
+                "cap": 0.5
+              }
             }
           ]
         },
@@ -142,6 +186,206 @@
                 "level": 40,
                 "story": "TL-guardian-40",
                 "earlyLevel": 35
+              }
+            },
+            {
+              "id": "giao_xuyen_nay.m2a",
+              "name": "Nảy Thêm",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "giao_xuyen_nay.t2"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-guardian-20"
+              },
+              "excludes": [
+                "giao_xuyen_nay.m2b"
+              ],
+              "effect": {
+                "param": "jumps",
+                "delta": 1,
+                "cap": 1
+              }
+            },
+            {
+              "id": "giao_xuyen_nay.m2b",
+              "name": "Nảy Xa",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "giao_xuyen_nay.t2"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-guardian-20"
+              },
+              "excludes": [
+                "giao_xuyen_nay.m2a"
+              ],
+              "effect": {
+                "param": "range",
+                "delta": 0.5,
+                "cap": 0.5
+              }
+            }
+          ]
+        },
+        {
+          "id": "cuu_ho",
+          "nodes": [
+            {
+              "id": "cuu_ho.a",
+              "name": "Lao Cứu",
+              "tier": 1,
+              "kind": "major",
+              "cost": 1,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-guardian-10"
+              },
+              "excludes": [
+                "nui_tran.a"
+              ],
+              "skillId": "dash",
+              "skill": {
+                "id": "tal_cuu_ho_a",
+                "classId": "guardian",
+                "name": "Lao Cứu",
+                "key": "L",
+                "unlock": "talent_aux",
+                "manaCost": 18,
+                "cooldownMs": 6000,
+                "castMs": 120,
+                "behavior": "dash",
+                "params": {
+                  "tiles": 3.2,
+                  "pushRadius": 70,
+                  "pushForce": 380
+                },
+                "desc": "Lao ngắn theo hướng nhìn, đẩy quái sang hai bên; dừng trước tường.",
+                "descShort": "Lao nhanh tới trước, hất quái sang hai bên."
+              }
+            },
+            {
+              "id": "cuu_ho.b1",
+              "name": "Đỡ Nhanh",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "cuu_ho.a"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-guardian-20"
+              },
+              "effect": {
+                "param": "cdr",
+                "delta": 0.1,
+                "cap": 0.1
+              }
+            },
+            {
+              "id": "cuu_ho.b2",
+              "name": "Lao Xa",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "cuu_ho.a"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-guardian-20"
+              },
+              "effect": {
+                "param": "range",
+                "delta": 2,
+                "cap": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "nui_tran",
+          "nodes": [
+            {
+              "id": "nui_tran.a",
+              "name": "Núi Trấn",
+              "tier": 3,
+              "kind": "major",
+              "cost": 3,
+              "requires": [],
+              "gate": {
+                "level": 30,
+                "story": "TL-guardian-30"
+              },
+              "excludes": [
+                "cuu_ho.a"
+              ],
+              "skillId": "slow_zone",
+              "skill": {
+                "id": "tal_nui_tran_a",
+                "classId": "guardian",
+                "name": "Núi Trấn",
+                "key": "L",
+                "unlock": "talent_aux",
+                "manaCost": 22,
+                "cooldownMs": 8000,
+                "castMs": 300,
+                "behavior": "slow_zone",
+                "params": {
+                  "aheadTiles": 2,
+                  "radius": 104,
+                  "durationMs": 5000,
+                  "slowMul": 0.45,
+                  "fx": "ice"
+                },
+                "desc": "Đặt vòng băng trước mặt, quái bước vào bị làm chậm.",
+                "descShort": "Đặt vòng băng, quái bước vào bị chậm."
+              }
+            },
+            {
+              "id": "nui_tran.b1",
+              "name": "Vùng Rộng",
+              "tier": 3,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "nui_tran.a"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-guardian-30"
+              },
+              "effect": {
+                "param": "radius",
+                "delta": 1,
+                "cap": 1
+              }
+            },
+            {
+              "id": "nui_tran.b2",
+              "name": "Quái Chậm",
+              "tier": 3,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "nui_tran.a"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-guardian-30"
+              },
+              "effect": {
+                "param": "slow",
+                "delta": -0.1,
+                "cap": 0.1
               }
             }
           ]
@@ -218,6 +462,50 @@
                 "story": "TL-mage-40",
                 "earlyLevel": 35
               }
+            },
+            {
+              "id": "set_nhay.m2a",
+              "name": "Nhảy Thêm",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "set_nhay.t2"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-mage-20"
+              },
+              "excludes": [
+                "set_nhay.m2b"
+              ],
+              "effect": {
+                "param": "jumps",
+                "delta": 1,
+                "cap": 1
+              }
+            },
+            {
+              "id": "set_nhay.m2b",
+              "name": "Sét Xa",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "set_nhay.t2"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-mage-20"
+              },
+              "excludes": [
+                "set_nhay.m2a"
+              ],
+              "effect": {
+                "param": "range",
+                "delta": 0.5,
+                "cap": 0.5
+              }
             }
           ]
         },
@@ -286,6 +574,208 @@
                 "level": 40,
                 "story": "TL-mage-40",
                 "earlyLevel": 35
+              }
+            },
+            {
+              "id": "phep_kich_phep.m2a",
+              "name": "Hạ Nối",
+              "icon": "⛓💀",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "phep_kich_phep.t2"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-mage-20"
+              },
+              "excludes": [
+                "phep_kich_phep.m2b"
+              ],
+              "effect": {
+                "param": "onKill",
+                "delta": 1,
+                "cap": 1
+              }
+            },
+            {
+              "id": "phep_kich_phep.m2b",
+              "name": "Nối Mạnh",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "phep_kich_phep.t2"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-mage-20"
+              },
+              "excludes": [
+                "phep_kich_phep.m2a"
+              ],
+              "effect": {
+                "param": "burstMul",
+                "delta": 0.1,
+                "cap": 0.1
+              }
+            }
+          ]
+        },
+        {
+          "id": "tuong_bang",
+          "nodes": [
+            {
+              "id": "tuong_bang.a",
+              "name": "Tường Băng",
+              "tier": 1,
+              "kind": "major",
+              "cost": 1,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-mage-10"
+              },
+              "excludes": [
+                "mua_phep.a"
+              ],
+              "skillId": "ice_wall",
+              "skill": {
+                "id": "tal_tuong_bang_a",
+                "classId": "mage",
+                "name": "Tường Băng",
+                "key": "L",
+                "unlock": "talent_aux",
+                "manaCost": 22,
+                "cooldownMs": 8500,
+                "castMs": 300,
+                "behavior": "ice_wall",
+                "params": {
+                  "aheadTiles": 2,
+                  "widthTiles": 3,
+                  "durationMs": 4000
+                },
+                "desc": "Dựng tường băng 3 ô trước mặt 4 giây: quái và đạn không qua được, riêng mình vẫn đi qua.",
+                "descShort": "Dựng tường băng, quái và đạn không qua."
+              }
+            },
+            {
+              "id": "tuong_bang.b1",
+              "name": "Tường Dài",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "tuong_bang.a"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-mage-20"
+              },
+              "effect": {
+                "param": "range",
+                "delta": 1,
+                "cap": 1
+              }
+            },
+            {
+              "id": "tuong_bang.b2",
+              "name": "Tường Lâu",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "tuong_bang.a"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-mage-20"
+              },
+              "effect": {
+                "param": "dur",
+                "delta": 2000,
+                "cap": 2000
+              }
+            }
+          ]
+        },
+        {
+          "id": "mua_phep",
+          "nodes": [
+            {
+              "id": "mua_phep.a",
+              "name": "Mưa Phép",
+              "tier": 3,
+              "kind": "major",
+              "cost": 3,
+              "requires": [],
+              "gate": {
+                "level": 30,
+                "story": "TL-mage-30"
+              },
+              "excludes": [
+                "tuong_bang.a"
+              ],
+              "skillId": "rain",
+              "skill": {
+                "id": "tal_mua_phep_a",
+                "classId": "mage",
+                "name": "Mưa Phép",
+                "key": "SPACE",
+                "unlock": "talent_aux",
+                "manaCost": 36,
+                "cooldownMs": 16000,
+                "castMs": 500,
+                "behavior": "rain",
+                "params": {
+                  "waves": 3,
+                  "intervalMs": 380,
+                  "radius": 118,
+                  "damageMul": 2.4,
+                  "aheadTiles": 3.5,
+                  "fx": "light"
+                },
+                "desc": "Ba đợt cột sáng giáng xuống vùng lớn trước mặt.",
+                "descShort": "Ba đợt cột sáng giáng xuống vùng lớn."
+              }
+            },
+            {
+              "id": "mua_phep.b1",
+              "name": "Mưa Rộng",
+              "tier": 3,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "mua_phep.a"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-mage-30"
+              },
+              "effect": {
+                "param": "radius",
+                "delta": 1,
+                "cap": 1
+              }
+            },
+            {
+              "id": "mua_phep.b2",
+              "name": "Mưa Lâu",
+              "tier": 3,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "mua_phep.a"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-mage-30"
+              },
+              "effect": {
+                "param": "cdr",
+                "delta": 0.1,
+                "cap": 0.1
               }
             }
           ]
@@ -362,6 +852,50 @@
                 "story": "TL-ranger-40",
                 "earlyLevel": 35
               }
+            },
+            {
+              "id": "dau_chong.m2a",
+              "name": "Dấu Rộng",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "dau_chong.t2"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-ranger-20"
+              },
+              "excludes": [
+                "dau_chong.m2b"
+              ],
+              "effect": {
+                "param": "radius",
+                "delta": 0.5,
+                "cap": 0.5
+              }
+            },
+            {
+              "id": "dau_chong.m2b",
+              "name": "Dấu Mạnh",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "dau_chong.t2"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-ranger-20"
+              },
+              "excludes": [
+                "dau_chong.m2a"
+              ],
+              "effect": {
+                "param": "burstMul",
+                "delta": 0.1,
+                "cap": 0.1
+              }
             }
           ]
         },
@@ -430,6 +964,209 @@
                 "level": 40,
                 "story": "TL-ranger-40",
                 "earlyLevel": 35
+              }
+            },
+            {
+              "id": "ha_mot_no_nhieu.m2a",
+              "name": "Hạ Xa",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "ha_mot_no_nhieu.t2"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-ranger-20"
+              },
+              "excludes": [
+                "ha_mot_no_nhieu.m2b"
+              ],
+              "effect": {
+                "param": "range",
+                "delta": 0.5,
+                "cap": 0.5
+              }
+            },
+            {
+              "id": "ha_mot_no_nhieu.m2b",
+              "name": "Hạ Mạnh",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "ha_mot_no_nhieu.t2"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-ranger-20"
+              },
+              "excludes": [
+                "ha_mot_no_nhieu.m2a"
+              ],
+              "effect": {
+                "param": "burstMul",
+                "delta": 0.1,
+                "cap": 0.1
+              }
+            }
+          ]
+        },
+        {
+          "id": "bay_day",
+          "nodes": [
+            {
+              "id": "bay_day.a",
+              "name": "Bẫy Dây",
+              "tier": 1,
+              "kind": "major",
+              "cost": 1,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-ranger-10"
+              },
+              "excludes": [
+                "phat_xuyen.a"
+              ],
+              "skillId": "root_zone",
+              "skill": {
+                "id": "tal_bay_day_a",
+                "classId": "ranger",
+                "name": "Bẫy Dây",
+                "key": "L",
+                "unlock": "talent_aux",
+                "manaCost": 18,
+                "cooldownMs": 7000,
+                "castMs": 300,
+                "behavior": "root_zone",
+                "params": {
+                  "aheadTiles": 2,
+                  "radius": 44,
+                  "durationMs": 6000,
+                  "rootMs": 2000,
+                  "fx": "vine"
+                },
+                "desc": "Đặt bẫy dây nhỏ; quái đầu tiên giẫm vào bị trói đứng yên 2 giây.",
+                "descShort": "Bẫy dây trói quái đầu tiên hai giây."
+              }
+            },
+            {
+              "id": "bay_day.b1",
+              "name": "Dây Lâu",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "bay_day.a"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-ranger-20"
+              },
+              "effect": {
+                "param": "dur",
+                "delta": 1000,
+                "cap": 1000
+              }
+            },
+            {
+              "id": "bay_day.b2",
+              "name": "Dây Rộng",
+              "tier": 2,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "bay_day.a"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-ranger-20"
+              },
+              "effect": {
+                "param": "radius",
+                "delta": 1,
+                "cap": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "phat_xuyen",
+          "nodes": [
+            {
+              "id": "phat_xuyen.a",
+              "name": "Phát Xuyên",
+              "tier": 3,
+              "kind": "major",
+              "cost": 3,
+              "requires": [],
+              "gate": {
+                "level": 30,
+                "story": "TL-ranger-30"
+              },
+              "excludes": [
+                "bay_day.a"
+              ],
+              "skillId": "power_shot",
+              "skill": {
+                "id": "tal_phat_xuyen_a",
+                "classId": "ranger",
+                "name": "Phát Xuyên",
+                "key": "K",
+                "unlock": "talent_aux",
+                "manaCost": 16,
+                "cooldownMs": 4500,
+                "castMs": 333,
+                "behavior": "power_shot",
+                "params": {
+                  "damageMul": 2.6,
+                  "projectileSpeed": 720,
+                  "rangeTiles": 9,
+                  "radius": 10,
+                  "fx": "arrow_pierce",
+                  "pierce": 99
+                },
+                "desc": "Mũi tên xuyên mọi quái trên đường thẳng, dừng ở tường.",
+                "descShort": "Mũi tên xuyên mọi quái trên đường thẳng."
+              }
+            },
+            {
+              "id": "phat_xuyen.b1",
+              "name": "Xa Hơn",
+              "tier": 3,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "phat_xuyen.a"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-ranger-30"
+              },
+              "effect": {
+                "param": "range",
+                "delta": 2,
+                "cap": 2
+              }
+            },
+            {
+              "id": "phat_xuyen.b2",
+              "name": "Hồi Nhanh",
+              "tier": 3,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [
+                "phat_xuyen.a"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-ranger-30"
+              },
+              "effect": {
+                "param": "cdr",
+                "delta": 0.1,
+                "cap": 0.1
               }
             }
           ]

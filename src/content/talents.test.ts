@@ -9,9 +9,10 @@ describe('talents.json', () => {
     expect(trees.map((t) => t.classId).sort()).toEqual(['guardian', 'mage', 'ranger']);
     for (const t of trees) {
       expect(t.kind).toBe('class');
-      expect(t.branches).toHaveLength(2);
-      for (const b of t.branches) expect(content.engines.lanes.some((l) => l.id === b.laneId && l.classId === t.classId)).toBe(true);
-      expect(t.branches.map((b) => b.laneId)).toEqual(content.engines.lanes.filter((l) => l.classId === t.classId).map((l) => l.id));
+      const lanes = t.branches.filter((b) => b.laneId); // 0.9.3: thêm 2 hướng phụ không có Lối (E1-6)
+      expect(lanes).toHaveLength(2);
+      for (const b of lanes) expect(content.engines.lanes.some((l) => l.id === b.laneId && l.classId === t.classId)).toBe(true);
+      expect(lanes.map((b) => b.laneId)).toEqual(content.engines.lanes.filter((l) => l.classId === t.classId).map((l) => l.id));
     }
     expect(content.talents.budget).toBe(8);
   });
@@ -22,7 +23,7 @@ describe('talents.json', () => {
 
   it('AC-091-7-2 · giá T0 0, T1-T3 1, T4 3; tổng Lối 6 ≤ 8', () => {
     for (const t of trees) {
-      const nodes = t.branches[0]!.nodes;
+      const nodes = t.branches[0]!.nodes.filter((n) => n.kind === 'major'); // 0.9.3: nút nhỏ rẽ T2 tính riêng (E1-6)
       expect(nodes.map((n) => n.cost)).toEqual([0, 1, 1, 1, 3]);
       expect(nodes.reduce((a, n) => a + n.cost, 0)).toBe(6);
       expect(6).toBeLessThanOrEqual(content.talents.budget);
@@ -54,13 +55,13 @@ describe('talentQuests.json (Thử Luyện)', () => {
     expect(content.story.quests.some((q) => q.id.startsWith('TL-'))).toBe(false);
   });
 
-  it('AC-091-10-2 · chỉ dùng loại bước có sẵn; Gan = tinh anh, Trí = xoay + đánh, Đội = một người, Lòng = phòng boss nhỏ', () => {
+  it('AC-091-10-2 · chỉ dùng loại bước có sẵn; mốc nào cũng kết bằng tinh anh (US-093-4a): Gan = tinh anh, Trí = xoay + đánh + tinh anh, Đội = quái canh + tinh anh, Lòng = phòng + tinh anh', () => {
     const existing = new Set(content.story.quests.flatMap((q) => q.stages.map((s) => s.type)));
     for (const q of qs) for (const s of q.stages) expect(existing.has(s.type)).toBe(true);
     const types = (lv: number) => qs.filter((q) => q.minLevel === lv).map((q) => q.stages.map((s) => s.type));
     for (const t of types(10)) expect(t).toEqual(['elite']);
-    for (const t of types(20)) expect(t).toEqual(['rotate', 'defeat']);
-    for (const t of types(30)) expect(t).toEqual(['defeat']); // dạng một người: không escort / rescue cần đồng đội (G10)
+    for (const t of types(20)) expect(t).toEqual(['rotate', 'defeat', 'elite']);
+    for (const t of types(30)) expect(t).toEqual(['defeat', 'elite']); // dạng một người: không escort / rescue cần đồng đội (G10)
     for (const t of types(40)) expect(t).toEqual(['defeat', 'elite']);
   });
 
@@ -68,10 +69,8 @@ describe('talentQuests.json (Thử Luyện)', () => {
     for (const q of qs) expect(content.story.dialogues[q.id]).toBeUndefined();
   });
 
-  it('FC-091-10-9 · không giờ giới hạn, không thưởng / phạt', () => {
+  it('FC-091-10-9 · không giờ giới hạn, không phạt (thưởng EXP / vàng > 0 từ US-093-4a: xem talentQuests093.test.ts)', () => {
     for (const q of qs) {
-      expect(q.exp).toBe(0);
-      expect(q.gold).toBe(0);
       expect(JSON.stringify(q)).not.toMatch(/timer|timeLimit|penalty|streak|rank/i);
     }
   });

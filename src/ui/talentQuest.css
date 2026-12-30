@@ -28,6 +28,23 @@
 .qb-list .qj-item { min-height: 44px; width: 100%; margin-top: 4px; text-align: left; color: inherit; font: inherit; cursor: pointer }
 .qb-list .qj-ic { width: 36px; height: 36px; font-size: 20px }
 .qb-list .qj-ic img { width: 20px; height: 20px; right: -6px; bottom: -6px }
+/* Thẻ Thử Luyện mở trong danh sách: khoảng cách gọn để vừa 667×375 (không cuộn dọc). */
+.qb-list .qj-card { gap: 3px }
 .qj-sub { color: var(--muted, #c9c6e0) }
 .tp-unlock { z-index: 70 }
 @media (prefers-reduced-motion: reduce) { .qj-item { transition: none } }
+/* Hộp cảnh báo trước khi vào Thử Luyện (US-093-4a, SPEC-093-D2 §2): viền cam, 2 ô thua / thưởng, 2 nút ≥ 52 px. */
+.tw-dlg { width: min(440px, 100%); border: 3px solid var(--eyebrow, #ffc857); gap: 8px; max-height: 100%; overflow: hidden }
+.tw-boss { display: flex; align-items: center; gap: 10px; align-self: stretch }
+.tw-ic { width: 64px; height: 64px; flex: none; border-radius: 14px; background: #14122b; border: 2px solid var(--el, var(--line)); display: grid; place-items: center; font-size: 26px; white-space: nowrap }
+.tw-boss .tx { display: flex; flex-direction: column; min-width: 0 }
+.tw-boss .tx b { font: 800 19px/1.15 var(--font-title) }
+.tw-boss .tx small { font-size: 13px; color: var(--muted) }
+.tw-cells { display: flex; gap: 8px; align-self: stretch }
+.tw-cell { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px; border-radius: 12px; background: #14122b; border: 2px solid; font-size: 13px; font-weight: 700; text-align: center }
+.tw-cell .ic { font-size: 20px; line-height: 1.2 }
+.tw-cell.bad { border-color: #ff5d6c }
+.tw-cell.ok { border-color: var(--lime, #9bff3c) }
+.tw-dlg .btns { align-self: stretch }
+.tw-dlg .btns .tw-go { flex: 1.4; min-height: 52px }
+.tw-dlg .btns .tw-no { flex: 1; min-width: 0; min-height: 52px }

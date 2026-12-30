@@ -1327,6 +1327,23 @@ kbd {
 .tb.locked .tb-key {
   opacity: 0.6;
 }
+/* PD-562 (DR-08): cảm ứng — nút khoá = 🔒 + số cấp to, viền đứt (không nhấp nháy). */
+.touch-controls[data-mode=touch] .tb.locked {
+  outline: 3px dashed #f4f1e8;
+  outline-offset: -7px;
+}
+.touch-controls[data-mode=touch] .tb-skill.locked .tb-key {
+  position: static;
+  font-size: max(14px, calc(var(--tb) * 0.26));
+  opacity: 0.9;
+}
+.touch-controls[data-mode=touch] .tb-skill.locked .tb-label {
+  position: static;
+  max-width: 90%;
+  font-size: max(16px, calc(var(--tb) * 0.34));
+  font-family: var(--font-title);
+  color: #f4f1e8;
+}
 .tb.cooling::after {
   content: '';
   position: absolute;

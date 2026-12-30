@@ -1,8 +1,8 @@
 // Đồng hồ cỗ máy cạnh chân dung (US-091-13, SPEC-091 mục 5): TÍCH = chấm lớp trên quái bé vừa đánh trúng gần nhất (DQ-3), LAN = ↗×N của chuỗi mới nhất, kèm ⭐.
 // Thuần: nhận số, trả mô hình; HudScene chỉ vẽ. Cờ TALENT_LIVE tắt / bé không có Lối / cỗ máy tắt cả ván → null (đồng hồ ẩn).
 import type { ClassId, Content } from '@/content';
-import { engineParamsAt, masteryStars } from '@/domain/character/mastery';
-import { talentLaneOf, talentLive, talentOwned, talentTreeOf } from '@/domain/character/talents';
+import { talentLive } from '@/domain/character/talents';
+import { engineLoadoutOf } from '@/sim/engines/lanes';
 
 export interface GaugeModel {
   laneId: string;
@@ -33,14 +33,12 @@ export interface GaugeInput {
 
 export function gaugeModel(content: Content, g: GaugeInput): GaugeModel | null {
   if (!g.engineOn || !talentLive(content)) return null;
-  const laneId = talentLaneOf(content, g.classId, g.flags);
-  const lane = content.engines.lanes.find((l) => l.id === laneId);
-  const branch = talentTreeOf(content, g.classId)?.branches.find((b) => b.laneId === laneId);
-  if (!lane || !branch) return null;
-  const owned = talentOwned(content, g.classId, g.flags);
-  const tier = Math.max(0, ...branch.nodes.filter((n) => owned.has(n.id)).map((n) => n.tier));
-  const stars = masteryStars(g.flags, g.classId, lane.id);
-  const params = engineParamsAt(content, lane.id, tier, stars);
+  // Cùng nguồn số với sim (kể cả nút nhỏ Nổ Sớm / Nhảy Thêm): lấy từ engineLoadoutOf.
+  const ld = engineLoadoutOf(content, g.classId, g.flags);
+  const lane = ld && content.engines.lanes.find((l) => l.id === ld.id);
+  if (!ld || !lane) return null;
+  const stars = ld.s;
+  const params = ld.params as Record<string, number | undefined>;
   const kind = lane.engine === 'spread' ? 'chain' : 'stack';
   const max = Math.max(0, Math.round((kind === 'chain' ? params['jumps'] : params['threshold']) ?? 0));
   const layers = kind === 'stack' ? Math.min(max, g.stacks?.get(g.lastHitUid)?.[g.seat] ?? 0) : 0;

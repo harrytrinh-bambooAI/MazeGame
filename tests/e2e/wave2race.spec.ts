@@ -151,8 +151,8 @@ for (const { w, h } of SIZES) {
       // BUG-J-04: chỉ một đồng hồ (⏱ 3 phút), không thêm "Ngày · còn 5:00"; mục tiêu ngắn dạng icon.
       await page.waitForTimeout(300);
       const hud = await page.evaluate(() => {
-        const s = window.__mca!.hud() as unknown as { clockText: { text: string }; objective: { text: string } };
-        return { clock: s.clockText.text, obj: s.objective.text.split('\n')[0] ?? '' };
+        const s = window.__mca!.hud() as unknown as { clockLabel: string; objective: { text: string } };
+        return { clock: s.clockLabel, obj: s.objective.text.split('\n')[0] ?? '' };
       });
       expect(hud.clock).toBe('');
       expect(hud.obj).not.toContain('Tìm chìa');

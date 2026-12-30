@@ -46,7 +46,7 @@ async function enter(page: Page, region: string) {
   return id;
 }
 
-/** Làm xong nhiệm vụ đầu của ván (sự kiện questComplete như sim phát) rồi thắng ván. */
+/** Làm xong nhiệm vụ đầu của ván (sự kiện questComplete như sim phát) rồi thắng ván. Sự kiện exitReached chỉ được xử lý ở khung hình kế tiếp: máy tải 35+ khung thưa, đo 5–11 s (cả nền v0.9.2) → chờ 30 s như waitForMaze. */
 async function finish(page: Page, win: boolean) {
   await page.evaluate(() => {
     const w = window.__mca!.maze()!.world;
@@ -55,34 +55,40 @@ async function finish(page: Page, win: boolean) {
   });
   if (!win) return;
   await page.evaluate(() => window.__mca!.app.bus.emit('cheat', { op: 'win' }));
-  await expect.poll(() => page.evaluate(() => window.__mca!.app.store.get().screen)).toBe('victory');
+  await expect.poll(() => page.evaluate(() => window.__mca!.app.store.get().screen), { timeout: 30_000 }).toBe('victory');
 }
 
-test('TC-090-10-6/7/12 · làm L1..L5 từng bước (thắng ván): cờ qchain ghi tuần tự, thưởng một lần, cosmetic L5', async ({ page }) => {
-  const errors = await start(page);
-  await cheat(page, [{ op: 'flag', flag: 'story:MQ01-01' }, { op: 'regions' }]);
-  for (const id of Object.keys(PLAY)) {
+// Mỗi chuỗi một ca (3 ván/ca, ≈ 1–2 phút): bản cũ làm cả 15 ván trong MỘT ca 240 s, tải máy 40+ (mỗi thắng ván chờ khung hình 5–11 s) thì hết giờ dù không có lỗi.
+// Ca L(n) bật sẵn cờ qchain của các chuỗi trước (cheat flag), nên chuỗi L(n) mở đúng như khi làm tuần tự; cờ danh hiệu (title:) KHÔNG bật sẵn — phải do ván cuối L5 cấp.
+const IDS = Object.keys(PLAY);
+for (const [n, id] of IDS.entries()) {
+  test(`TC-090-10-6/7/12 · làm ${id} từng bước (thắng ván): cờ qchain ghi tuần tự, thưởng một lần${id === 'L5' ? ', cosmetic L5, làm lại không có bước chuỗi' : ''}`, async ({ page }) => {
+    const errors = await start(page);
+    const prior = IDS.slice(0, n).flatMap((p) => [1, 2, 3].map((st) => ({ op: 'flag', flag: `qchain:${p}:${st}` })));
+    await cheat(page, [{ op: 'flag', flag: 'story:MQ01-01' }, { op: 'regions' }, ...prior]);
     for (let step = 1; step <= 3; step++) {
       await enter(page, PLAY[id]![step - 1]!);
       const first = await page.evaluate(() => window.__mca!.maze()!.world.quests[0]!.group?.templateId ?? window.__mca!.maze()!.world.quests[0]!.templateId);
       expect(first, `${id}:${step} mẫu bước`).toBe(VARIANT[id]![step - 1]);
       const before = await page.evaluate(() => window.__mca!.app.character!.gold);
       await finish(page, true);
-      await expect.poll(() => flags(page), `${id}:${step} cờ`).toContain(`qchain:${id}:${step}`);
+      await expect.poll(() => flags(page), { message: `${id}:${step} cờ`, timeout: 30_000 }).toContain(`qchain:${id}:${step}`);
       expect(await page.evaluate(() => window.__mca!.app.character!.gold)).toBeGreaterThan(before);
       if (step < 3) expect(await flags(page)).not.toContain(`qchain:${id}:${step + 1}`);
     }
-  }
-  const f = await flags(page);
-  expect(f.filter((x) => x.startsWith('qchain:')).sort()).toEqual(Object.keys(PLAY).flatMap((id) => [1, 2, 3].map((s) => `qchain:${id}:${s}`)).sort());
-  expect(f).toContain('title:nguoi_chuyen_thu');
-  // Làm lại: không còn bước chuỗi nào, không cờ mới.
-  await enter(page, 'forest');
-  const names = await page.evaluate(() => window.__mca!.maze()!.world.quests.map((q) => q.group?.templateId ?? q.templateId));
-  expect(names.length).toBeGreaterThan(0);
-  expect(await flags(page)).toEqual(f);
-  expect(errors).toEqual([]);
-});
+    if (id === 'L5') {
+      const f = await flags(page);
+      expect(f.filter((x) => x.startsWith('qchain:')).sort()).toEqual(IDS.flatMap((c) => [1, 2, 3].map((st) => `qchain:${c}:${st}`)).sort());
+      expect(f).toContain('title:nguoi_chuyen_thu');
+      // Làm lại: không còn bước chuỗi nào, không cờ mới.
+      await enter(page, 'forest');
+      const names = await page.evaluate(() => window.__mca!.maze()!.world.quests.map((q) => q.group?.templateId ?? q.templateId));
+      expect(names.length).toBeGreaterThan(0);
+      expect(await flags(page)).toEqual(f);
+    }
+    expect(errors).toEqual([]);
+  });
+}
 
 test('AC-090-8-4 · làm xong nhiệm vụ nhưng không thắng ván: không ghi cờ, bước vẫn mở lại', async ({ page }) => {
   const errors = await start(page);
@@ -140,8 +146,8 @@ test('Ben b301 #2 · tải lại giữa ván rồi chơi tiếp: bước chuỗi
   await page.waitForFunction(() => !!window.__mca?.maze()?.world.quests.length, null, { timeout: 60_000 });
   const before = await page.evaluate(() => window.__mca!.app.character!.gold);
   await page.evaluate(() => window.__mca!.app.bus.emit('cheat', { op: 'win' }));
-  await expect.poll(() => page.evaluate(() => window.__mca!.app.store.get().screen)).toBe('victory');
-  await expect.poll(() => flags(page)).toContain('qchain:L1:1');
+  await expect.poll(() => page.evaluate(() => window.__mca!.app.store.get().screen), { timeout: 30_000 }).toBe('victory');
+  await expect.poll(() => flags(page), { timeout: 30_000 }).toContain('qchain:L1:1');
   expect(await page.evaluate(() => window.__mca!.app.character!.gold)).toBeGreaterThan(before);
   expect(errors).toEqual([]);
 });
@@ -203,7 +209,7 @@ for (const size of SIZES) {
     });
     expect(q0).toEqual({ t: 'find_key', d: 'medium' });
     await finish(page, true);
-    await expect.poll(() => flags(page)).toContain('qchain:L1:1');
+    await expect.poll(() => flags(page), { timeout: 30_000 }).toContain('qchain:L1:1');
     // Về Trạm: chuỗi sang bước 2.
     await page.evaluate(() => window.__mca!.app.enterVillage(window.__mca!.app.character!.id));
     await page.waitForFunction(() => window.__mca?.app.store.get().inVillage === true, null, { timeout: 30_000 });

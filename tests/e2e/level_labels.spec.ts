@@ -16,12 +16,13 @@ async function dump(page: Page) {
   return page.evaluate(() => {
     const hud = window.__mca!.hud() as unknown as Sc;
     const maze = hud.scene.get('Maze');
-    const lv = (s: Sc) => s.children.list.filter((t) => typeof t.text === 'string' && /^(Quái )?Lv \d+$/.test(t.text) && t.visible).map((t) => ({ text: t.text, b: t.getBounds() }));
+    // DR-03 (K-251230-417): cấp quái của màn trên HUD là chip "👾N" (thay "Quái Lv N"); nhãn quái trong màn vẫn "Lv N".
+    const lv = (s: Sc, re: RegExp) => s.children.list.filter((t) => typeof t.text === 'string' && re.test(t.text) && t.visible).map((t) => ({ text: t.text, b: t.getBounds() }));
     const head = (hud as unknown as { objHead: TxtLike }).objHead.getBounds();
     const w = (maze as unknown as { world: { level: { level: number }; enemies: { level: number; alive: boolean }[] } }).world;
     return {
-      hud: lv(hud),
-      enemies: lv(maze),
+      hud: lv(hud, /^👾\d+$/),
+      enemies: lv(maze, /^Lv \d+$/),
       head,
       mapLevel: w.level.level,
       enemyLevels: w.enemies.filter((e) => e.alive).map((e) => e.level),
@@ -52,17 +53,18 @@ for (const v of SIZES) {
       w.world.hero.pos = { x: e.pos.x - 70, y: e.pos.y };
       w.world.hero.prev = { ...w.world.hero.pos };
     });
+    await page.waitForFunction(() => !!window.__mca?.hud()); // HUD dựng lại sau load: máy tải nặng có lúc chưa kịp
     await page.waitForTimeout(600);
     const d = await dump(page);
     // Lv của màn = cấp sim dùng sinh quái.
-    expect(d.hud.map((t) => t.text)).toContain(`Quái Lv ${d.mapLevel}`);
+    expect(d.hud.map((t) => t.text)).toContain(`👾${d.mapLevel}`);
     // Mỗi quái sống (đang hiện) có nhãn; số nhãn ≤ số quái, nhãn khớp cấp quái.
     expect(d.enemyLevels.length).toBeGreaterThan(0);
     expect(d.enemies.length).toBeGreaterThan(0);
     for (const t of d.enemies) expect(d.enemyLevels).toContain(Number(t.text.slice(3)));
-    // Chữ Lv của màn không đè chữ "MỤC TIÊU".
-    const m = d.hud.find((t) => t.text === `Quái Lv ${d.mapLevel}`)!.b;
-    expect(m.x).toBeGreaterThanOrEqual(d.head.x + d.head.width - 1);
+    // Chip 👾 của màn không đè mũi tên ▼/▲ (hoặc 💡 G) cạnh vòng ngày/đêm (khi mũi tên rỗng, hộp 4 px của nó không tính).
+    const m = d.hud.find((t) => t.text === `👾${d.mapLevel}`)!.b;
+    if (d.head.width > 8) expect(m.x + m.width <= d.head.x + 1 || m.x >= d.head.x + d.head.width - 1).toBe(true);
     expect(d.scroll[0]).toBeLessThanOrEqual(d.scroll[1]);
     await page.screenshot({ path: `Docs/qa/level-labels/lv-${v.w}x${v.h}.png` });
     console.log(v.w, JSON.stringify({ map: d.mapLevel, hud: d.hud.length, enemyLabels: d.enemies.length, enemies: d.enemyLevels.length }));

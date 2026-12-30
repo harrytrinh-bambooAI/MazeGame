@@ -23,6 +23,8 @@ export const ROOM_MAX_P6 = 6;
 export const VILLAGE_REGION = 'village';
 /** Cờ `hello.f` (0.9.1): máy này hiểu cỗ máy chơi chung và đang bật TALENT_LIVE. Một máy trong phòng thiếu cờ → host tắt cỗ máy cho cả ván. */
 export const ENG_FLAG = 'eng';
+/** Cờ `hello.f` (0.9.3, E2-9): máy này hiểu nhiệm vụ đội (`together` / `role`). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`: host bật `coopQuests` khi MỌI bé có cờ; một máy thiếu cờ → nhiệm vụ thường. */
+export const COOP_FLAG = 'coop';
 /** Cờ tính năng trong `hello.f`: máy này hiểu thẻ thông tin, lời mời và cửa sổ đổi đồ (v6). Máy không có cờ → các nút xã hội xám, không gửi tin mới. */
 export const SOC_FLAG = 'soc';
 /** Thẻ thông tin: tối đa 10 ô đồ (10 loại ô, Dom chốt nới 9 → 10). */
@@ -92,6 +94,8 @@ export const EngLoadout = z.object({
   id: z.string().min(1).max(40),
   t: z.number().int().min(0).max(4),
   s: z.number().int().min(0).max(99),
+  /** 0.9.3 (E2-2a): id nút nhỏ đã mua của Lối (tối đa 1); vắng = không có. Host kiểm lại bằng dữ liệu của MÌNH, không tin `params`. */
+  m: z.string().min(1).max(60).optional(),
   kind: z.string().min(1).max(16),
   params: z.record(z.string().max(24), z.number().finite()).refine((r) => Object.keys(r).length <= 16),
 });

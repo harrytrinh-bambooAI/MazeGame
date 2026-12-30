@@ -59,7 +59,7 @@ for (const v of SIZES) {
       await ctx.close();
     });
 
-    test('#3 #9 cài đặt: tab chỉ icon có tên truy cập, công tắc role=switch ≥ 44, nút đóng ✖ 48', async ({ browser }) => {
+    test('#3 #9 cài đặt: tab chỉ icon có tên truy cập, công tắc role=switch ≥ 44, nút đóng ✖ ≥ 44 (hotfix 0.7.8)', async ({ browser }) => {
       const { ctx, page } = await phone(browser, v, { tutorialSeen: ALL_TUTORIALS, coachDone: ['*'] });
       await create(page);
       await page.evaluate(() => window.__mca!.app.pause());
@@ -86,8 +86,8 @@ for (const v of SIZES) {
       await expect(sw).toHaveAttribute('aria-checked', 'true');
       expect(await page.locator('.settings-pane input[type=checkbox]').count()).toBe(0);
       const x = (await page.getByTestId('settings-close').boundingBox())!;
-      expect(x.width).toBeGreaterThanOrEqual(48);
-      expect(x.height).toBeGreaterThanOrEqual(48);
+      expect(x.width).toBeGreaterThanOrEqual(44);
+      expect(x.height).toBeGreaterThanOrEqual(44);
       await page.screenshot({ path: `${OUT}/after-08-cai-dat-${v.w}x${v.h}.png` });
       await page.getByTestId('settings-close').tap();
       await expect(page.getByTestId('settings-close')).toHaveCount(0);
@@ -97,7 +97,8 @@ for (const v of SIZES) {
     test('#5 coach: bong bóng ≥ 200 px, chữ không bị ép, không đè thông báo', async ({ browser }) => {
       const { ctx, page } = await phone(browser, v, { tutorialSeen: SEEN_BUT_MOVE, coachDone: [] });
       await create(page);
-      await expect(page.getByTestId('coach')).toBeVisible();
+      // Coach bật sau 600 ms theo đồng hồ Phaser (MazeScene.create): máy tải cao khung hình thưa nên 5 s mặc định của expect không đủ → chờ đúng điều kiện (coach hiện), cùng mức chờ 30 s như waitForMaze.
+      await expect(page.getByTestId('coach')).toBeVisible({ timeout: 30_000 });
       await page.evaluate(() => {
         window.__mca!.app.toast('Mở khóa kỹ năng K!', 'level');
         window.__mca!.app.toast('Lên cấp 16!', 'level');

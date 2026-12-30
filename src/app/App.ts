@@ -251,6 +251,8 @@ export class App {
   private lobbySess: LanSession | null = null;
   /** Cờ `party6` (0.9.2b, PD-538/540): tổ 6 bé ở làng / sảnh (ván vẫn ≤ 3). Mặc định TẮT = y như 0.9.1; bật thử bằng `?party6`. */
   readonly party6 = typeof location !== 'undefined' && new URLSearchParams(location.search).has('party6');
+  /** Cờ `coop` (0.9.3, E2-9/E2-10): nhiệm vụ đội — máy báo cờ `coop` cho phòng + chủ phòng thấy thẻ «Hai Đèn». Mặc định TẮT; bật thử bằng `?coop`. */
+  readonly coop = typeof location !== 'undefined' && new URLSearchParams(location.search).has('coop');
   private lobbyKeepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Chỉ hook test (`__mca.load`): hạt giống cho màn kế tiếp (dùng một lần) — cùng hạt giống + cùng input → cùng ván. */
   nextRunSeed: string | null = null;
@@ -982,8 +984,14 @@ export class App {
   }
 
   /** Trạm nhiệm vụ vùng (B12): nhiệm vụ cốt truyện NPC này giao + hợp đồng vùng chọn loại/độ khó. */
+  /** Đang ở tổ từ 2 bé: các lối vào chế độ một mình (Thử Luyện, trạm vùng) bị khoá, không tách bé khỏi tổ (PD-620). */
+  get inGroup(): boolean {
+    return !!this.party && this.party.info.party.length >= 2;
+  }
+
   openStation(npcId: string) {
     if (!this.content.npcs.get(npcId)) return;
+    if (this.inGroup) return this.toast('🔒', 'warn');
     if (this.store.get().screen === 'playing') this.bus.emit('pause', undefined);
     this.store.set({ screen: 'station', station: npcId });
     setTimeout(() => this.tutorial('station'), 300);
@@ -1315,7 +1323,7 @@ export class App {
     if (!q || !c) return;
     const st = storyStatus(this.content, c, q);
     if (st === 'need_level') return this.toast(`Cần đạt cấp ${q.minLevel} để nhận "${q.title}" (bạn đang cấp ${c.level}).`, 'warn');
-    if (st !== 'available') {
+    if (st !== 'available' && !('flag' in q && st === 'done')) { // quest đội làm lại được (PD-616)
       const need = missingPrereqs(this.content, c, q)[0];
       return this.toast(need ? `Hãy hoàn thành "${need.title}" trước.` : 'Nhiệm vụ này đã xong.', 'warn');
     }

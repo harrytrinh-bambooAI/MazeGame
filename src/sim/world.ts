@@ -17,7 +17,7 @@ import './enemyAttacks'; // đăng ký đòn riêng quái vùng 2–5
 import { FlowField } from './flowField';
 import { Grid, Tile, TILE, type Vec } from './grid';
 import { getSkill } from './skills';
-import { isComplete, newQuestState, questLogic, type QuestEventHook, type QuestState } from './quests';
+import { COOP_AWAY_MS, COOP_TEMPLATES, isComplete, newQuestState, questLogic, seatHasRole, type CoopCtx, type QuestEventHook, type QuestState } from './quests';
 import { Hero } from './hero';
 import type { LevelDef, Spawn } from './level';
 import { VILLAGE_ID } from './village';
@@ -214,6 +214,11 @@ export interface WorldOptions {
    * Mặc định TẮT → không gọi RNG, không thêm vật (golden không đổi một bit). Ván nhiều người: host quyết định, khách nhận qua ảnh (`bd`, `bf`).
    */
   buffDrops?: boolean;
+  /**
+   * E2-9 nhiệm vụ đội (US-092-7): bật bước `together` / `role` + `coop` trong ctx của `QuestLogic.on`. Mặc định TẮT → bước đội không hoạt động,
+   * `on` nhận đúng như 0.9.1, không thêm việc mỗi tick (golden không đổi một bit). Host bật khi MỌI bé trong ván có cờ `coop`.
+   */
+  coopQuests?: boolean;
 }
 
 /** Quái tự hồi: ngưỡng còn sống (≤ 20 % số ban đầu), nhịp (ms), cách mọi bé (ô), trần mỗi lượt, tỉ lệ thưởng. Nhịp và trần tổng theo `partyScale` (foeRespawnRateMul/TotalMax). */
@@ -269,6 +274,10 @@ export class World {
   readonly keysOnGround: Spawn[] = [];
   /** K-393: vật bổ trợ đang nằm trên map (rỗng khi cờ `buffDrops` tắt). */
   readonly buffDrops: BuffDrop[] = [];
+  /** E2-9: cờ nhiệm vụ đội (xem `WorldOptions.coopQuests`). */
+  readonly coopQuests: boolean;
+  /** E2-9: world.time lúc mỗi ghế bị gỡ (rớt mạng); chỉ ghi khi cờ `coopQuests` bật. */
+  private readonly seatGoneAt = new Map<number, number>();
   /** RNG + loại kế tiếp + id kế tiếp của vật bổ trợ (null = cờ tắt). */
   private readonly buffRng: Rng | null;
   private buffNext = 0;
@@ -341,11 +350,12 @@ export class World {
     this.foeRespawn = !!opts.foeRespawn;
     this.maxSeats = opts.party6 && level.regionId === VILLAGE_ID ? MAX_VILLAGE_PARTY : MAX_PARTY;
     this.classKit = !!opts.classKit;
+    this.coopQuests = !!opts.coopQuests;
     this.castRefund = !!opts.castRefund;
     this.buffRng = opts.buffDrops && level.regionId !== VILLAGE_ID ? new Rng(`${opts.seed}:buff`) : null;
     if (this.buffRng) this.buffNext = this.buffRng.int(0, BUFF_IDS.length - 1);
     this.engines = opts.engines ? new Engines(opts.engines) : null;
-    const creepCfg = opts.creepLive ? content.combat.creepLiveScale : null;
+    const creepCfg = opts.creepLive && level.level >= content.combat.creepLiveScale.fromLevel ? content.combat.creepLiveScale : null;
     const heroSpawn = level.spawns.find((s) => s.kind === 'hero')!;
     const seats: readonly PartySeat[] = opts.party?.length
       ? opts.party.slice(0, this.maxSeats)
@@ -852,6 +862,7 @@ export class World {
     this.updateTraps();
     this.updateCart(dt);
     this.updateRepairCart();
+    if (this.coopQuests) this.updateCoopQuests();
     this.updateSpawners();
     this.updateWaves();
     this.updateFoeRespawn();
@@ -2177,6 +2188,7 @@ export class World {
     const h = this.heroes[seat];
     if (!h || h.removed) return;
     h.removed = true;
+    if (this.coopQuests) this.seatGoneAt.set(seat, this.time);
     h.castSkill = null;
     h.knock.until = 0;
     if (h.state !== 'down') h.setState('idle', this.time);
@@ -2230,6 +2242,7 @@ export class World {
     const h = this.heroes[seat];
     if (!h || !h.removed) return;
     h.removed = false;
+    this.seatGoneAt.delete(seat);
     h.pos = { ...h.checkpoint };
     h.prev = { ...h.checkpoint };
     h.hp = Math.max(1, Math.round(h.maxHp * this.scale.riseHpPct));
@@ -2417,11 +2430,49 @@ export class World {
       done: this.questDone,
       guardsAlive: (s) => this.guardsAlive(s),
       nodesOf: (qq) => this.level.spawns.filter((x) => x.questId === qq.id).map((x) => x.id),
+      ...(this.coopQuests ? { coop: this.coopCtx(q, seat) } : {}),
     });
     if (spawn.kind === 'anchor' && this.questDone.has(spawn.id)) this.applyAnchor(spawn);
     // US-M4SWAMP-21: dấu giả — tắt dấu, báo "dấu giả", không tiến bước.
     if (!changed && spawn.data?.fake && this.questDone.has(spawn.id)) this.emit({ type: 'hint', text: 'fake_clue' });
     if (changed) this.afterQuestChange(q, wasRevealed, seat, center(spawn));
+  }
+
+  /** E2-9: ghế còn "có mặt": chưa bị gỡ, hoặc mới bị gỡ chưa đủ `COOP_AWAY_MS` (world.time). */
+  private seatPresent(i: number): boolean {
+    const h = this.heroes[i];
+    if (!h) return false;
+    if (!h.removed) return true;
+    return this.time - (this.seatGoneAt.get(i) ?? this.time) < COOP_AWAY_MS;
+  }
+
+  /** E2-9: bước đội đã (hoặc phải) hạ về dạng một người: đã chốt, hoặc thiếu bé có mặt (n = 1, đội thiếu người, rớt ≥ 5 s). */
+  private coopSolo(q: QuestState): boolean {
+    if (q.vals?.['solo']) return true;
+    const present = this.heroes.reduce((n, _h, i) => n + (this.seatPresent(i) ? 1 : 0), 0);
+    if (q.templateId === 'st_together') return present < q.target;
+    const role = String(this.level.spawns.find((x) => x.questId === q.id)?.data?.['role'] ?? '');
+    const roles = this.coopRoles(q);
+    return present < 2 || !this.heroes.some((_h, i) => this.seatPresent(i) && seatHasRole(role, roles, this.heroes.length, i));
+  }
+
+  /** Vai của quest: `mark` của các bước `role` cùng nhiệm vụ cốt truyện, theo thứ tự bước, không trùng. */
+  coopRoles(q: QuestState): string[] {
+    return [...new Set(this.quests.filter((x) => x.templateId === 'st_role' && x.storyId === q.storyId).map((x) => x.mark ?? ''))];
+  }
+
+  private coopCtx(q: QuestState, seat: number): CoopCtx {
+    return { seat, time: this.time, seats: this.heroes.length, roles: this.coopRoles(q), solo: this.coopSolo(q) };
+  }
+
+  /** E2-9 (mỗi tick, chỉ khi cờ bật): chốt dạng một người cho bước đội đang chạy — bạn về lại giữa bước cũng KHÔNG quay lại dạng đôi. */
+  private updateCoopQuests() {
+    for (const q of this.quests) {
+      if (!COOP_TEMPLATES.has(q.templateId) || isComplete(q) || q.vals?.['solo'] || this.stageLocked(q)) continue;
+      if (!this.coopSolo(q)) continue;
+      q.vals = { solo: 1 };
+      q.progress = this.level.spawns.filter((x) => x.questId === q.id && this.questDone.has(x.id)).length;
+    }
   }
 
   /**

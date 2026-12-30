@@ -109,3 +109,21 @@
   .jn-mode { font-size: 12px; padding: 2px 8px }
   .jn-mfoot small { display: none }
 }
+
+/* E2-8 · dòng thưởng (SPEC-093-D2 §5c): icon trước, chữ ≥ 13 px; chip "có thể có" mờ 50 %. */
+.reward-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 2px 8px; font-size: 13px; font-weight: 700; line-height: 1.2; min-width: 0; max-width: 100%; overflow: hidden }
+.reward-chip { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap }
+.reward-chip i { font-style: normal; font-size: 13px }
+.reward-chip b { font-weight: 800 }
+.reward-chip[data-sure='0'] { opacity: .5 }
+.reward-chip em { font-style: normal; font-size: 11px; padding: 0 5px; border-radius: 6px; background: #6a2bd9; color: #fff; margin-left: 2px }
+.reward-chip em.rr-common { background: #4a5068 }
+.reward-chip em.rr-uncommon { background: #1f7a43 }
+.reward-chip em.rr-legendary { background: #b86a00 }
+.reward-chip em.rr-mythic { background: #b0286a }
+.jn-rl { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; flex: 1 }
+.jn-rl .jn-rt { max-width: 100% }
+.jn-rows .jn-go-sm, .jn-diff:has(.reward-row) .jn-go-sm { height: 44px; min-width: 44px; border-radius: 12px; background: linear-gradient(180deg, #ffb054, #ff7a1a); color: #2a1200 }
+.jn-diff:has(.reward-row) .jn-go-sm { width: 100% }
+.jn-diff:has(.reward-row) .reward-row { justify-content: center; padding: 0 4px }
+.jn-diff:has(.reward-row) { min-height: 0; padding: 6px }

@@ -177,7 +177,7 @@ describe('save cũ ⇄ mới (migration, round-trip)', () => {
     const { talentSpend, talentTreeOf, talentOwned } = await import('@/domain/character/talents');
     const s = talentSpend(live, talentTreeOf(live, 'guardian')!, talentOwned(live, 'guardian', v.character.flags), v.character.level, v.character.flags);
     expect([s.spent, s.left]).toEqual([0, 8]);
-    expect(s.nodes.filter((n) => n.tier > 0).every((n) => n.state === 'quest' || n.state === 'prev')).toBe(true);
+    expect(s.nodes.filter((n) => n.tier > 0).every((n) => n.state === 'quest' || n.state === 'prev' || n.state === 'lock')).toBe(true);
     expect(s.nodes.find((n) => n.id === `${L}.t1`)!.state).toBe('quest'); // cấp 40+ vẫn không tự mở
   });
 

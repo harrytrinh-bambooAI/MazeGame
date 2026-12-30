@@ -23,7 +23,7 @@ import type { HeroWeapon } from '@/sim/hero';
 import type { Pet } from '@/sim/pet';
 import type { PartyContext } from '@/party/context';
 import type { ClientLink, HostLink } from '@/party/link';
-import { enginesForParty, seatFromBase, seatFromSummary } from '@/party/summary';
+import { coopForParty, enginesForParty, seatFromBase, seatFromSummary } from '@/party/summary';
 import { REVIVE_RANGE } from '@/sim/party';
 import type { WorldTrace } from '@/sim/trace';
 import { NO_INPUT, type HeroInput } from '@/sim/types';
@@ -451,13 +451,14 @@ export class MazeScene extends Phaser.Scene {
         creepLive: true, // CREEP-X3 (IN-50) + BAL-08: chơi thật một mình; chơi chung bật cùng cờ ở nhánh party
         buffDrops: BUFF_DROPS_LIVE, // K-393: hạ quái rơi vật bổ trợ (thay Pin kỹ năng)
         heroKit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level) : null,
+        coopQuests: true, // E2-10 R1: một mình cũng bật cờ để bước đội tự hạ dạng một người (không có bước đội thì trùng bit, AC-E2-9-2)
       });
     }
     const start = party.info.start;
     const seats = start.seats.map((b, i) => (party.isHost && party.sums[i] ? seatFromSummary(party.sums[i]!) : seatFromBase(b)));
     // foeRespawn: ván chơi chung (PARTY-MAP-01, US-PARTY-24); chơi một mình / golden không truyền cờ → giữ nguyên.
     const engines = party.isHost ? enginesForParty(content, party.sums, party.info.party, party.session.room) : null; // US-091-15: host tính cỗ máy cho mọi ghế; máy cũ trong phòng / TALENT_LIVE tắt → null
-    const w = new World(level, content, { seed: start.seed, party: seats, ...(engines ? { engines } : {}), foeRespawn: true, classKit: CLASS_KIT_LIVE, creepLive: true, castRefund: true, buffDrops: BUFF_DROPS_LIVE, ...(party.session.party6 ? { party6: true } : {}) }); // BAL-08: chơi chung cũng quái live (máu theo số người đã chia sẵn trong partyScale)
+    const w = new World(level, content, { seed: start.seed, party: seats, ...(engines ? { engines } : {}), foeRespawn: true, classKit: CLASS_KIT_LIVE, creepLive: true, castRefund: true, buffDrops: BUFF_DROPS_LIVE, ...(party.session.party6 ? { party6: true } : {}), ...(coopForParty(party.info.party, party.session.room, party.session.coop) ? { coopQuests: true } : {}) }); // BAL-08: chơi chung cũng quái live (máu theo số người đã chia sẵn trong partyScale)
     if (party.host) party.host.attach(w);
     else party.client!.attach(w);
     this.unsubs.push(
@@ -1063,6 +1064,13 @@ export class MazeScene extends Phaser.Scene {
         sfx.rescued();
         if (!mine) break;
         app.noteRescue();
+        // US-093-4a (AC-E2-5-8, PD-583): thua Thử Luyện Trấn Phái (một mình, earnLive bật) → bỏ lượt dở (tiến độ về 0) rồi về Làng; đồ và vàng giữ nguyên.
+        if (!this.party && app.content.talents.earnLive && /\|s=TL-/.test(this.data_.levelId)) {
+          this.finished = true;
+          app.toast('Thua rồi! Về Làng làm lại nhé 🏘', 'warn');
+          void app.endMaze().then(() => app.enterVillage(this.data_.charId));
+          break;
+        }
         app.toast(this.party ? 'Bạn ngủ rồi 💤 — chờ bạn đỡ dậy!' : 'Đội cứu hộ đang tới đón bạn…', 'warn');
         break;
       case 'heroRespawn':

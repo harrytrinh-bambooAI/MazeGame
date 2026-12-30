@@ -2,6 +2,7 @@
 // dùng lượt tính riêng (nhánh RNG riêng) — không bị một món trang bị thay thế.
 import type { ClassId, Content, LootSourceKind, RarityId, RarityWeights } from '@/content';
 import type { Rng } from '@/core/rng';
+import { PAGE_KEY } from '../character/skillBooks';
 import { useKey } from '../inventory/keys';
 import { pickTemplate, rollItemSpec, usableByClass, type ItemSpec } from '../items/items';
 
@@ -40,6 +41,8 @@ export interface LiveLootInput {
   first?: boolean;
   pityCount?: number;
   weaponType?: string | null;
+  /** Số trang sách quái đã rơi trong màn này (trần `live.page.maxPerRun`). */
+  pagesThisRun?: number;
 }
 
 const isTop = (r: RarityId) => r === 'legendary' || r === 'mythic';
@@ -55,6 +58,7 @@ export function rollLoot(
   const out: LootRoll = { equipment: [], stacks: {} };
 
   const live = content.loot.lootLive ? content.loot.live : undefined;
+  const mine = live && input.kind === 'enemy' ? live.enemy : src; // US-093-8: quái thường theo bảng mới khi cờ bật
   if (live && (input.kind === 'elite' || input.kind === 'boss')) {
     const diff = input.live?.difficulty && live.pity[input.live.difficulty] ? input.live.difficulty : 'medium';
     const tier = input.kind === 'elite' ? live.elite[diff]! : (input.live?.first ? live.bossFirst[diff]! : live.bossRepeat[diff]!);
@@ -75,16 +79,24 @@ export function rollLoot(
     }
   }
 
-  const drops = out.equipment.length > 0 ? 0 : input.kind === 'boss' ? 1 + (eqRng.chance(content.loot.boss.bonusEquipChance) ? 1 : 0) : eqRng.chance(src.equipChance) ? 1 : 0;
+  const drops = out.equipment.length > 0 ? 0 : input.kind === 'boss' ? 1 + (eqRng.chance(content.loot.boss.bonusEquipChance) ? 1 : 0) : eqRng.chance(mine.equipChance) ? 1 : 0;
   for (let i = 0; i < drops; i++) {
     const rarity = rollRarity(content, eqRng, src.rarityWeights);
     // Boss: món bảo đảm luôn hợp nghề.
     out.equipment.push(rollEquipment(content, eqRng, { level: input.level, rarity, classId: input.classId, forceClass: input.kind === 'boss' && i === 0 }));
   }
-  if (useRng.chance(src.consumableChance)) {
+  if (useRng.chance(mine.consumableChance)) {
     const list = content.loot.consumableDrops;
     const pick = list[useRng.weightedIndex(list.map((d) => d.weight))]!;
     out.stacks[useKey(pick.id)] = (out.stacks[useKey(pick.id)] ?? 0) + 1;
+  }
+  // Trang sách từ quái (US-093-8): nhánh RNG riêng 'page', không chen vào equip / consumable / live-*.
+  if (live) {
+    const pg = live.page;
+    const pageRng = rng.fork('page');
+    const room = (input.live?.pagesThisRun ?? 0) < pg.maxPerRun;
+    const n = input.kind === 'boss' ? (input.live?.first ? pg.bossFirst : pageRng.chance(pg.bossRepeat) ? 1 : 0) : input.kind === 'elite' || input.kind === 'enemy' ? (room && pageRng.chance(pg[input.kind]) ? 1 : 0) : 0;
+    if (n > 0) out.stacks[PAGE_KEY] = (out.stacks[PAGE_KEY] ?? 0) + n;
   }
   return out;
 }

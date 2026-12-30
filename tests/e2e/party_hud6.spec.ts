@@ -62,6 +62,8 @@ async function team(browser: Browser, v: (typeof SIZES)[number], n: number, part
   }
   await expect(ps[0]!.page.getByTestId('lobby-start')).toHaveAttribute('data-alone', '0', { timeout: 30_000 });
   await expect.poll(() => ps[0]!.page.evaluate(() => (window as unknown as { __s: { room: { members: unknown[] } } }).__s.room.members.length), { timeout: 30_000 }).toBe(n);
+  // Chủ phòng chỉ nhận bé vào ván khi đã có hồ sơ của bé (hello + tóm tắt) và bé không `away` (hostGroup, room.ts). Tải cao: hồ sơ bé thứ 3 đến muộn → bé bị gạt ra hàng chờ ⏳, trang bé đứng ở sảnh, party() không bao giờ có. Chờ đúng điều kiện đó rồi mới bấm 🚀.
+  await expect.poll(() => ps[0]!.page.evaluate(() => (window as unknown as { __s: { room: { members: { away?: boolean; hero: unknown; sum?: unknown }[] } } }).__s.room.members.filter((m) => !m.away && m.hero !== null && !!m.sum).length), { timeout: 60_000, message: 'chủ phòng đã nhận hồ sơ đủ n bé' }).toBe(n);
   await ps[0]!.page.getByTestId('lobby-start').tap();
   for (const p of ps.slice(0, Math.min(n, 3))) await p.page.waitForFunction(() => !!window.__mca?.maze() && !!window.__mca.party(), null, { timeout: 90_000 });
   for (const p of ps.slice(0, Math.min(n, 3))) await p.page.waitForTimeout(800);

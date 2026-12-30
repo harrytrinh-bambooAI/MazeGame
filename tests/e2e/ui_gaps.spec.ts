@@ -95,9 +95,9 @@ test('VIS-06 · HUD hiện đúng pha ngày/đêm và nhạc vùng đổi bài t
   await page.evaluate(() => window.__mca!.god(true));
   const clock = () =>
     page.evaluate(() => {
-      const hud = window.__mca!.hud() as unknown as { clockText: { text: string } } | null;
+      const hud = window.__mca!.hud() as unknown as { clockLabel: string } | null;
       const w = window.__mca!.maze()!.world;
-      return { label: hud?.clockText.text ?? '', phase: w.clock.phase, track: window.__mca!.music()?.track ?? null };
+      return { label: hud?.clockLabel ?? '', phase: w.clock.phase, track: window.__mca!.music()?.track ?? null };
     });
   await expect.poll(async () => (await clock()).label).toMatch(/^Ngày · còn \d+:\d\d$/);
   await expect.poll(async () => (await clock()).track).toBe('forest_day');

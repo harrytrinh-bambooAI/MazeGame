@@ -8,7 +8,7 @@ import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { ItemRecord } from '@/domain/records';
 import type { HeroWeapon } from '@/sim/hero';
 import type { PartySeat } from '@/sim/world';
-import { ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
+import { COOP_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
 import type { RoomView } from '@/net/room';
 import { talentLive } from '@/domain/character/talents';
 import { engineLoadoutOf, laneOfLoadout } from '@/sim/engines/lanes';
@@ -92,4 +92,12 @@ export function enginesForParty(content: Content, sums: readonly (SeatSummary | 
   const has = party.map((ls, i) => (ls === room.me ? sums[i]?.eng !== undefined : !!room.members.find((m) => m.seat === ls)?.f?.includes(ENG_FLAG)));
   if (!has.length || !has.every(Boolean)) return null;
   return { lanes: sums.map((s) => (s?.eng ? laneOfLoadout(content, s.eng) : null)) };
+}
+
+/**
+ * Nhiệm vụ đội (E2-9, host): bật `WorldOptions.coopQuests` khi MỌI bé khác trong nhóm có cờ `coop` ở `hello.f` (máy này — host — phải bật `session.coop`).
+ * Một máy cũ (v6 không cờ) → false, chơi nhiệm vụ thường, không treo.
+ */
+export function coopForParty(party: readonly number[], room: Pick<RoomView, 'me' | 'members'>, meCoop: boolean): boolean {
+  return meCoop && party.every((ls) => ls === room.me || !!room.members.find((m) => m.seat === ls)?.f?.includes(COOP_FLAG));
 }

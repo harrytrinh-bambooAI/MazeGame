@@ -32,7 +32,7 @@ export function resolveLevel(content: Content, levelId: string, playerLevel: num
   const hand = content.levels.get(levelId);
   if (hand) return { level: parseAsciiLevel(hand.id, hand.regionId, hand.level, hand.rows), name: hand.name, generated: false };
   // `boss:<vùng>[|s=<nhiệm vụ>][|d=hard|very_hard]` — d = biến thể độ khó cao (Hành trình chọn Khó / Rất khó).
-  const boss = /^boss:([a-z_]+)(?:\|s=([A-Za-z0-9-]+))?(?:\|d=(hard|very_hard))?$/.exec(levelId);
+  const boss = /^boss:([a-z_]+)(?:\|s=([A-Za-z0-9_-]+))?(?:\|d=(hard|very_hard))?$/.exec(levelId);
   if (boss) {
     const region = content.regionById.get(boss[1]!);
     const arena = region?.levelRange ? bossArena(region.id, region.levelRange[1]) : null;
@@ -57,7 +57,7 @@ export function resolveLevel(content: Content, levelId: string, playerLevel: num
   }
   const short = resolveShortRun(content, levelId, playerLevel);
   if (short) return short;
-  const m = /^gen:([a-z_]+):([^|]+)(?:\|q=([^|]*))?(?:\|s=([A-Za-z0-9-]+))?$/.exec(levelId);
+  const m = /^gen:([a-z_]+):([^|]+)(?:\|q=([^|]*))?(?:\|s=([A-Za-z0-9_-]+))?$/.exec(levelId);
   const region = m ? content.regionById.get(m[1]!) : undefined;
   const params = m ? REGION_MAZE_PARAMS[m[1]!] : undefined;
   if (!m || !region?.levelRange || !params) throw new Error(`Màn không tồn tại: ${levelId}`);

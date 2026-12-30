@@ -1,7 +1,7 @@
 // Schema Lối Chơi / cây Trấn Phái (US-091-6, 091-7, 091-10). Tách khỏi schemas.ts để không đụng tệp chung.
 // Mọi số trong `params` / `mastery` là [tạm] (Ben / QC đo bằng bot); kiểu `params` = `LaneParams` của sim (B-313).
 import { z } from 'zod';
-import { ClassId, SkillSchema } from './schemas';
+import { ClassId, ItemStatId, SkillSchema } from './schemas';
 
 /** Loại cỗ máy. 0.9.1 có Lối `spread` (LAN) và `stack` (TÍCH); các loại còn lại có trong schema nhưng chưa có Lối (dời 0.9.2+). */
 export const EngineKind = z.enum(['spread', 'stack', 'chain', 'clone', 'bless', 'refund', 'charge']);
@@ -87,13 +87,40 @@ export const EnginesSchema = z
   });
 export type EnginesConfig = z.infer<typeof EnginesSchema>;
 
-/** Nút trong cây: T0 miễn phí, T1–T3 giá 1, T4 giá 3 (minor: giá 1, cần T1 cùng Lối; 0.9.1 chưa có). */
+/** Khoá `effect.param` hợp lệ: chỉ số nhân vật (`characterStats`, kể cả manaRegen / cdr của ItemStatId) hoặc tham số Lối (`LaneParams`). */
+export const EFFECT_PARAMS: readonly string[] = [...ItemStatId.options, ...Params.keyof().options, 'dur', 'slow'];
+
+/**
+ * Nút nhỏ của nhánh phụ (E2-2a, EST-093 §8.2 Q-E1 bảng quy đổi, PD-571): khoá là tham số của CHIÊU PHỤ, không bao giờ là chỉ số nhân vật.
+ * Hành vi → tên tham số của chiêu: `range` (ô), `radius` (ô, đổi sang px ở domain), `dur` (ms), `slow` (hệ số); `cdr` áp cho mọi hành vi (cooldownMs). Khoá vắng = từ chối lúc nạp.
+ */
+export type AuxKey = 'range' | 'radius' | 'dur' | 'slow' | 'cdr';
+export const AUX_PARAM_OF: Readonly<Record<string, Readonly<Partial<Record<AuxKey, string>>>>> = {
+  dash: { range: 'tiles' },
+  slow_zone: { radius: 'radius', dur: 'durationMs', slow: 'slowMul' },
+  ice_wall: { range: 'widthTiles', dur: 'durationMs' },
+  rain: { radius: 'radius' },
+  root_zone: { radius: 'radius', dur: 'rootMs' },
+  power_shot: { range: 'rangeTiles' },
+};
+
+/** Hiệu lực nút nhỏ (0.9.3, E1-6): cộng `delta` vào `param`, tổng không vượt `cap`. Chưa có hiệu lực tới khi E2 nối domain. */
+export const TalentEffectSchema = z
+  .object({ param: z.string().refine((k) => EFFECT_PARAMS.includes(k), { message: 'param không có trong characterStats / LaneParams' }), delta: z.number(), cap: z.number().positive() })
+  .superRefine((e, ctx) => {
+    if (e.delta === 0) ctx.addIssue({ code: 'custom', path: ['delta'], message: 'delta phải khác 0' });
+    if (Math.abs(e.delta) > e.cap) ctx.addIssue({ code: 'custom', path: ['delta'], message: '|delta| vượt cap' });
+  });
+
+/** Nút trong cây: T0 miễn phí, T1–T3 giá 1, T4 giá 3 (nút lớn); nút nhỏ (`minor`) giá 1, có `effect`; nút lớn phụ có `skillId` (hành vi có sẵn). */
 export const TalentNodeSchema = z.object({
   id: z.string().min(1),
+  /** Tên hiển thị (≤ 2 từ, tiếng Việt); 30 nút cũ chưa có. */
+  name: z.string().min(1).optional(),
   tier: z.number().int().min(0).max(4),
   kind: z.enum(['major', 'minor']).default('major'),
   cost: z.number().int().min(0),
-  /** Nút phải có trước, cùng Lối. */
+  /** Nút phải có trước, cùng nhánh. */
   requires: z.array(z.string()).default([]),
   gate: z.object({
     level: z.number().int().min(1),
@@ -102,20 +129,77 @@ export const TalentNodeSchema = z.object({
     /** Nhiệm vụ Thử Luyện phải xong (id trong talentQuests). */
     story: z.string().optional(),
   }),
+  /** Khoá nhau: mua nút này thì không mua được các nút này (đối xứng). */
+  excludes: z.array(z.string()).optional(),
+  effect: TalentEffectSchema.optional(),
+  /** Hành vi chiêu có sẵn trong skills.json (nút lớn của hướng phụ); khớp với skills.json ở bước nạp nội dung. */
+  skillId: z.string().min(1).optional(),
+  /** Chiêu phụ [tạm] của nút lớn phụ (E2-2a): SkillDef như `tiers[4].skill` của Lối; `behavior` = `skillId`, id dạng `tal_<nút>`. */
+  skill: TalentSkillSchema.optional(),
+  icon: z.string().min(1).optional(),
 });
 export type TalentNode = z.infer<typeof TalentNodeSchema>;
 
-export const TalentBranchSchema = z.object({ id: z.string().min(1), laneId: z.string().min(1), nodes: z.array(TalentNodeSchema).min(1) });
+/** `laneId` tuỳ chọn: hướng phụ không gắn Lối cỗ máy. */
+export const TalentBranchSchema = z.object({ id: z.string().min(1), laneId: z.string().min(1).optional(), nodes: z.array(TalentNodeSchema).min(1) });
 export const TalentTreeSchema = z.object({ classId: ClassId, kind: z.enum(['class', 'element']), branches: z.array(TalentBranchSchema) });
 export type TalentTree = z.infer<typeof TalentTreeSchema>;
 
-export const TalentsSchema = z.object({
-  _note: z.string().optional(),
-  /** Cờ TALENT_LIVE (G3): tắt = game y như 0.9.0. */
-  live: z.boolean().default(false),
-  /** Khoá T4 riêng (PD-516, sửa PD-500): false = T4 không mua / không mở sớm, chiêu lớn T4 không vào kho, Lối dùng tối đa T3. Mở lại khi có Giáp Cỗ Máy (0.9.7). */
-  t4Live: z.boolean().default(false),
-  budget: z.number().int().min(1),
-  trees: z.array(TalentTreeSchema),
-});
+export const TalentsSchema = z
+  .object({
+    _note: z.string().optional(),
+    /** Cờ TALENT_LIVE (G3): tắt = game y như 0.9.0. */
+    live: z.boolean().default(false),
+    /** Khoá T4 riêng (PD-516, sửa PD-500): false = T4 không mua / không mở sớm, chiêu lớn T4 không vào kho, Lối dùng tối đa T3. Mở lại khi có Giáp Cỗ Máy (0.9.7). */
+    t4Live: z.boolean().default(false),
+    budget: z.number().int().min(1),
+    /** Điểm theo mốc Thử Luyện (E2-1): bật = điểm = max(2 × mốc xong, đã tiêu); tắt = ngân sách `budget` như 0.9.2. Bật cùng 4a. */
+    earnLive: z.boolean().default(false),
+    trees: z.array(TalentTreeSchema),
+  })
+  .superRefine((v, ctx) => {
+    v.trees.forEach((t, ti) => {
+      const nodes = t.branches.flatMap((b) => b.nodes);
+      const byId = new Map(nodes.map((n) => [n.id, n]));
+      t.branches.forEach((b, bi) =>
+        b.nodes.forEach((n, ni) => {
+          const at = (...k: (string | number)[]) => ['trees', ti, 'branches', bi, 'nodes', ni, ...k];
+          const bad = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message: `nút ${n.id}: ${message}` });
+          if (n.kind === 'minor' && n.cost !== 1) bad(at('cost'), 'nút nhỏ phải có cost = 1');
+          if (n.kind === 'minor' && n.skillId) bad(at('skillId'), 'nút nhỏ không được đổi cơ chế (skillId)');
+          if (n.skill && n.kind === 'minor') bad(at('skill'), 'nút nhỏ không được mang chiêu (skill)');
+          if (n.skill && n.skill.behavior !== n.skillId) bad(at('skill', 'behavior'), `skill.behavior (${n.skill.behavior}) phải bằng skillId (${n.skillId ?? 'vắng'})`);
+          if (n.skill && n.skill.id !== `tal_${n.id.replace('.', '_')}`) bad(at('skill', 'id'), `skill.id phải là tal_${n.id.replace('.', '_')}`);
+          // Nút nhỏ nhánh phụ: khoá là của chiêu phụ, theo bảng quy đổi hành vi của nút lớn trong nhánh (fail-loud).
+          if (n.kind === 'minor' && n.effect && !b.laneId) {
+            const behavior = b.nodes.find((x) => x.kind === 'major' && x.skillId)?.skillId;
+            const p = n.effect.param;
+            const ok = p === 'cdr' ? !!behavior && Object.hasOwn(AUX_PARAM_OF, behavior) : !!behavior && !!AUX_PARAM_OF[behavior]?.[p as AuxKey];
+            if (!ok) bad(at('effect', 'param'), `khoá ${p} không áp cho chiêu phụ ${behavior ?? '(không có nút lớn)'} (bảng quy đổi nhánh phụ)`);
+          }
+          // Nút nhỏ của Lối: khoá là LaneParams của chính Lối (không dur / slow / chỉ số nhân vật).
+          if (n.kind === 'minor' && n.effect && b.laneId && !(Params.keyof().options as readonly string[]).includes(n.effect.param)) bad(at('effect', 'param'), `khoá ${n.effect.param} không phải tham số Lối`);
+          for (const r of n.requires) if (!byId.has(r)) bad(at('requires'), `requires trỏ nút không tồn tại: ${r}`);
+          for (const x of n.excludes ?? []) {
+            const o = byId.get(x);
+            if (!o) bad(at('excludes'), `excludes trỏ nút không tồn tại: ${x}`);
+            else if (x === n.id) bad(at('excludes'), 'tự loại chính mình');
+            else if (!(o.excludes ?? []).includes(n.id)) bad(at('excludes'), `excludes không đối xứng với ${x}`);
+          }
+          // Hướng phụ (không laneId) không dùng phần chỉ của Lối: T0 (Lối đang chọn), T4 (khoá tới 0.9.7), mở sớm theo ⭐ Lối.
+          if (!b.laneId && (n.tier === 0 || n.tier === 4 || n.gate.earlyLevel !== undefined)) bad(at('tier'), 'nhánh không có laneId nhưng nút có gate của Lối (T0 / T4 / earlyLevel)');
+        }),
+      );
+      // Mỗi Lối chỉ áp 1 nút nhỏ (R2): hai nút nhỏ cùng nhánh có laneId phải loại trừ nhau, nếu không thì nút thứ hai mua được mà vô tác dụng.
+      t.branches.forEach((b, bi) => {
+        if (!b.laneId) return;
+        const minors = b.nodes.filter((n) => n.kind === 'minor');
+        minors.forEach((a, i) =>
+          minors.slice(i + 1).forEach((c) => {
+            if (!(a.excludes ?? []).includes(c.id)) ctx.addIssue({ code: 'custom', path: ['trees', ti, 'branches', bi, 'nodes'], message: `Lối ${b.laneId}: hai nút nhỏ ${a.id} và ${c.id} phải loại trừ nhau (mỗi Lối chỉ áp 1 nút nhỏ)` });
+          }),
+        );
+      });
+    });
+  });
 export type TalentsConfig = z.infer<typeof TalentsSchema>;
