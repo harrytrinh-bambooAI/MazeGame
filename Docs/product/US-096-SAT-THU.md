@@ -1,4 +1,4 @@
-Phiên bản: v1.04 · 2026-12-31
+Phiên bản: v1.05 · 2026-12-31
 
 # 0.9.6 · Nghề Sát Thủ (hệ Ám) · User Story + AC Dev-Ready
 
@@ -70,7 +70,7 @@ Nguồn (đọc 31/12/2026, nhánh `origin/docs/us-093` @ d140496f):
 | G5 | Bản thân Sát Thủ tàng hình cũng hiện mờ **50 %** (giống bạn thấy) + viền bóng + 🌙 để bé không "mất mình" | PLAN 3.1 (rủi ro cho bé), TECH 50 % | 60 % |
 | G6 | Vòng phụ khai **đủ 5 hệ** trong `combat.elements` (Gió → Độc dược → Sinh Vật → Ám → Sét → Gió); hệ chưa có chiêu thì chưa xuất hiện trong ván | PLAN 3.2 đã chốt vòng; thêm sau không phải sửa bảng | 65 % |
 | G7 | 0.9.6 **chưa gán hệ cho quái** (không có thẻ nào gán); vòng khắc chế kiểm bằng dữ liệu thử + test, chưa thấy trong ván | SPRINT-096 không có thẻ "gán hệ quái" | 60 % |
-| G8 | Vũ khí là **3 loại riêng** theo PLAN 0B.1 (Song Đoản Đao, Phi Tiêu Bóng, Móng Vuốt Bóng); PLAN 3.1 / 3.4 còn ghi 2 vũ khí (Đoản Đao Bóng, Song Đao Dài) là bản cũ, **bỏ** | 0B.1 ghi "tên loại chính thức là bảng này" | 80 % |
+| G8 | Vũ khí là **3 loại riêng** theo PLAN 0B.1 (Song Đoản Đao `dagger`, Phi Tiêu Bóng `shuriken`, Móng Vuốt Bóng `claw`; TECH-SAT-THU-096 §8.1 đảo Q-Ben-3, không dùng lại `sword` / `bow` / `hammer`); PLAN 3.1 / 3.4 còn ghi 2 vũ khí (Đoản Đao Bóng, Song Đao Dài) là bản cũ, **bỏ** | 0B.1 ghi "tên loại chính thức là bảng này" | 80 % |
 | G9 | Nhát Sau Lưng lướt tối đa **3 ô** tới quái (bằng Lướt Gió); không có quái trong 3 ô thì không cast, không trừ mana (AC-096-4-3) | nguồn không ghi tầm và ca không mục tiêu; theo mẫu chiêu lướt có sẵn | 50 % |
 | G10 | Chỉ số gốc Sát Thủ (hp, mana, atk, def, tăng trưởng) do Ben / Kane điền; AC chỉ kiểm đủ trường và bảng cân bằng S96-15 | nguồn không có số | 70 % |
 | G11 | "Bóng" của Hóa Bóng, Bóng Đánh Theo, Phân Thân Bóng **không phải thực thể mới**: behavior `shadow` trên Hero (`shadowUntil`, đánh quái gần Sát Thủ nhất) + hình vẽ; bóng nhử chỉ là hình (Ben đã trả lời Q-Ben-1 ở TECH-SAT-THU-096 §7.3) | TECH-SAT-THU-096 v1.00 §7.3 | 85 % |
@@ -124,7 +124,7 @@ Chiêu **Hóa Bóng** (mốc 10, Ám): tàng hình **3 s**, quái bỏ mục ti�
 |---|---|---|---|---|---|
 | AC-096-2-1 | PLAN 0B.2 · SPRINT S96-01 | Sát Thủ có chiêu Hóa Bóng | Cast | `stealthUntil = time + 3000` ms; mana trừ 14; hồi chiêu 8000 ms (8 s) bắt đầu | vitest sim |
 | AC-096-2-2 | SPRINT S96-01 · G2 | Sát Thủ đang tàng hình | Đủ 3000 ms | `stealthUntil <= time`; trạng thái tàng hình tắt đúng ở tick đó | vitest sim |
-| AC-096-2-3 | SPRINT S96-01 · G2 | Đang tàng hình | Sát Thủ ra **đòn thường** hoặc **chiêu gây sát thương** | `stealthUntil = 0` ngay ở tick ra đòn (đòn đó vẫn là đòn hiểm, AC-096-5-2) | vitest sim |
+| AC-096-2-3 | SPRINT S96-01 · G2 | Đang tàng hình | Sát Thủ ra **đòn thường** hoặc **chiêu gây sát thương** | `stealthUntil = 0` ngay ở tick ra đòn (đòn đó vẫn là đòn hiểm, AC-096-5-2). Ẩn chỉ mất khi bé tự ra đòn, cast chiêu, hoặc bị đánh; đòn của bóng (Bóng Đánh Theo, nổ Phân Thân Bóng, bóng của Hóa Bóng b / c) **không** làm hết ẩn (TECH §8.5); cast Bóng Đánh Theo / Phân Thân Bóng là hành động của bé nên làm hết ẩn, cast Hóa Bóng thì không | vitest sim |
 | AC-096-2-4 | SPRINT S96-01 · G2 | Đang tàng hình | Sát Thủ **nhận sát thương** (quái, boss, bẫy) | `stealthUntil = 0` ngay ở tick bị trúng | vitest sim |
 | AC-096-2-5 | G2 | Đang tàng hình | Cast chiêu **không** gây sát thương (Màn Đêm) hoặc di chuyển | Vẫn tàng hình tới hết 3000 ms | vitest sim |
 | AC-096-2-6 | G2 | Đang tàng hình | Cast lại Hóa Bóng khi còn hồi chiêu | Không cast được (đang hồi 8 s); `stealthUntil` không đổi | vitest sim |
@@ -159,7 +159,7 @@ Tham số mới `behind: 1` cho behavior `dash` có sẵn. Chiêu dùng: **Nhát
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-096-4-1 | TECH v1.02 | `dash` có `behind: 1`, quái nhìn hướng `f` (vector quái → mục tiêu của nó) | Cast Nhát Sau Lưng lên quái Q | Điểm đến = vị trí Q + **1 ô** theo hướng ngược `f` (đứng sau lưng Q) | vitest sim |
+| AC-096-4-1 | TECH v1.02 | `dash` có `behind: 1`, quái nhìn hướng `f`: quái có mục tiêu thì `f` = vector quái → mục tiêu; quái không có mục tiêu thì `f` = hướng di chuyển cuối (`Enemy.facing`), chưa từng đi thì nhìn xuống (0, +1) (TECH §8.5) | Cast Nhát Sau Lưng lên quái Q | Điểm đến = vị trí Q + **1 ô** theo hướng ngược `f` (đứng sau lưng Q) | vitest sim |
 | AC-096-4-2 | TECH v1.02 | Điểm đến bị tường chắn (`grid.clearPath` sai) | Cast | Không có chỗ sau lưng → **lướt thường** tới Q; không xuyên tường, không kẹt | vitest sim |
 | AC-096-4-3 | G9 · Q-Kane-1 · TECH §7.3 | Quái gần nhất trong tầm Nhát Sau Lưng: dạng a **3 ô**, b **2 ô**, c **2,5 ô** | Cast Nhát Sau Lưng | Chọn quái gần nhất (hòa thì `uid` nhỏ); không quái trong tầm thì không cast, **không trừ mana**, không bắt đầu hồi chiêu | vitest sim |
 | AC-096-4-4 | PLAN 0B.2 | Nhát Sau Lưng tới nơi | Đến đích | Gây sát thương ×2,5 (đòn hiểm, AC-096-5-1); mana 18, hồi chiêu 6000 ms | vitest sim |
@@ -173,8 +173,8 @@ Tham số mới `behind: 1` cho behavior `dash` có sẵn. Chiêu dùng: **Nhát
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-096-5-1 | SPRINT S96-01 · PLAN 0B.2 | Sát Thủ trúng quái từ **sau lưng** (góc hướng quái nhìn ↔ hướng quái → bé **> 120°**) | Tính sát thương | Sát thương nhân `backstabMul` **×2,5** | vitest sim |
-| AC-096-5-2 | TECH v1.02 | Sát sau lưng **hoặc** đang tàng hình | Đòn đầu tiên trúng | Nhân ×2,5; đòn này làm hết tàng hình (AC-096-2-3) | vitest sim |
+| AC-096-5-1 | SPRINT S96-01 · PLAN 0B.2 | Sát Thủ trúng quái từ **sau lưng** (góc hướng quái nhìn `f` ↔ hướng quái → bé **> 120°**; `f` theo AC-096-4-1, quái không có mục tiêu thì `f` = `Enemy.facing`) | Tính sát thương | Sát thương nhân `backstabMul` **×2,5**; đòn của bóng (Bóng Đánh Theo, nổ Phân Thân Bóng, Hóa Bóng c) **không** tính đòn hiểm (hệ số 1, TECH §8.3) | vitest sim |
+| AC-096-5-2 | TECH v1.02 | Sát sau lưng **hoặc** đang tàng hình | Đòn đầu tiên trúng | Nhân ×2,5; đòn này làm hết tàng hình (AC-096-2-3). Hai nguồn ẩn không nhân chồng: đòn hiểm tối đa **×2,5** (không ×6,25) | vitest sim |
 | AC-096-5-3 | TECH v1.02 | Góc đúng **120°** hoặc nhỏ hơn, không tàng hình | Trúng | **Không** nhân ×2,5 (hệ số 1) | vitest biên 120° / 121° |
 | AC-096-5-4 | SPRINT S96-01 · luật cứng 3 | Đòn hiểm | Tính sát thương | **Không RNG**: cùng đầu vào cho cùng sát thương ở 100 % lần chạy; đường tính ×2,5 không rút `rng` (bộ đếm `rng` trước / sau đường này bằng nhau) | vitest 2 lần chạy |
 | AC-096-5-5 | G3 | Đòn hiểm trúng **chí mạng** (luật chí mạng `classKit` giữ nguyên, vẫn rút `rng` như cũ) | Tính sát thương | Sát thương = cơ sở × 2,5 × hệ số chí mạng; chí mạng không đổi cách rút `rng` | vitest sim |
@@ -213,8 +213,8 @@ Hệ Ám: `#1B1F3B` + viền `#B9A7FF`, icon 🌙, họ hình: bóng mờ, trăn
 
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
-| AC-096-7-1 | PLAN 0B.1 · SPRINT S96-10 | Dữ liệu vũ khí | Quét | Có đúng 3 vũ khí Sát Thủ với loại tay 1 / 1 / 2; mỗi vũ khí có tên, icon, hình, chỉ số đánh thường > 0 | vitest content |
-| AC-096-7-2 | PLAN 0B.1 | Hộ vệ / Pháp sư / Xạ thủ | Thử mặc 3 vũ khí Sát Thủ | Không mặc được; vũ khí 3 nghề cũ không đổi (dữ liệu và golden) | vitest + golden |
+| AC-096-7-1 | PLAN 0B.1 · SPRINT S96-10 | Dữ liệu vũ khí | Quét | Có đúng 3 vũ khí Sát Thủ với loại tay 1 / 1 / 2 và loại vũ khí mới `dagger` / `shuriken` / `claw` (thêm vào `WeaponType`, `HeroWeapon`, `SeatBase.weapon`); mỗi vũ khí có tên, icon, hình, chỉ số đánh thường > 0 | vitest content |
+| AC-096-7-2 | PLAN 0B.1 | Hộ vệ / Pháp sư / Xạ thủ | Thử mặc 3 vũ khí Sát Thủ | Không mặc được (`WRONG_CLASS`): `weapons` của Sát Thủ chỉ gồm `dagger` / `shuriken` / `claw`, 3 nghề cũ không có 3 loại này trong `weapons`; vũ khí 3 nghề cũ không đổi (dữ liệu và golden) | vitest + golden |
 | AC-096-7-3 | PLAN 0B.1 | Sát Thủ cầm Song Đoản Đao | Bấm đánh thường 1 lần | Ra đúng **3** nhát, hai nhát liền cách nhau **120 ms**, tầm **60** (đơn vị như tầm của kiếm trong `combat.json`) | vitest sim |
 | AC-096-7-4 | PLAN 0B.1 · Q-Ben-3 | Song Đoản Đao | Đọc dữ liệu | Sát thương mỗi nhát > 0 và nằm trong dữ liệu (không cứng trong mã); tổng 3 nhát do S96-03 / S96-15 chốt | vitest content |
 | AC-096-7-5 | PLAN 0B.1 | Sát Thủ cầm Phi Tiêu Bóng | Bấm đánh thường 1 lần | Ra đúng **2** phi tiêu, bay quạt hẹp (góc mở theo dữ liệu), tầm tối đa **5 ô** | vitest sim |
@@ -248,17 +248,17 @@ Khung classKit: 2 dòng (Ám, Gió) × 5 mốc 10 / 20 / 30 / 40 / 50 = **10 chi
 | Mã | Gốc | Cho | Khi | Thì | Kiểm bằng |
 |---|---|---|---|---|---|
 | AC-096-8-1 | PLAN 0B.2 · SPRINT S96-10 | `classKit.json` lớp `assassin` | Quét | Đúng **10** chiêu kho: 5 dòng Ám + 5 dòng Gió, mốc 10 / 20 / 30 / 40 / 50 mỗi dòng 1 chiêu; `unlock` = `kit_10` … `kit_50`; tên, icon, mana, hồi chiêu khớp bảng trên (mana và hồi chiêu là [tạm]) | vitest content |
-| AC-096-8-2 | S96-03 · SPRINT S96-10 | `weaponSkills` Sát Thủ | Quét | **30** ô (10 chiêu × 3 vũ khí), mỗi ô có mana, hồi chiêu, tầm > 0; ô trống **0** | vitest content |
+| AC-096-8-2 | S96-03 · SPRINT S96-10 | `weaponSkills` Sát Thủ | Quét | **30** ô (10 chiêu × 3 vũ khí), mỗi ô có mana và hồi chiêu; **26 ô gây sát thương** có tầm > 0; **4 ô không sát thương** (Hóa Bóng a, Màn Đêm a / b / c) kiểm theo bảng 8.6 của `TECH-SAT-THU-096.md` (Hóa Bóng a: `durationMs 3000`, `damageMul` vắng hoặc 0, tầm 0; Màn Đêm a: `radius 128`, `durationMs 5000`, `veil 1`; Màn Đêm b: `aheadTiles 6`, `radius 128`; Màn Đêm c: `radius 224`); ô trống **0** | vitest content |
 | AC-096-8-3 | SPRINT S96-10 | Sát Thủ cấp ≥ mốc | Mở bảng chiêu | Chiêu mốc 10 mở ở cấp 10 … mốc 50 ở cấp 50; dưới mốc chiêu bị khoá 🔒; chọn tự do vào 3 ô như 3 nghề cũ | vitest + e2e |
 | AC-096-8-4 | SPRINT S96-01 · PLAN | **Hóa Bóng** (mốc 10) | Cast ở dạng a / b / c | Tàng hình 3000 ms (AC-096-2-1) + hiệu ứng theo dạng: a để lại 1 bóng; b bóng ném phi tiêu; c bóng cào vùng (G11); mỗi dạng chạy được | vitest 3 ca |
 | AC-096-8-5 | SPRINT S96-01 · PLAN | **Lướt Gió** (mốc 10) | Cast ở dạng a / b / c | Lướt 3 ô (AC-096-4-5) + a: 2 nhát / b: ném 2 phi tiêu khi lướt / c: vệt vùng; mỗi dạng chạy được | vitest 3 ca |
 | AC-096-8-6 | PLAN 0B.2 | **Nhát Sau Lưng** (mốc 20) | Cast dạng a / b / c | Lướt ra sau quái, ×2,5 (AC-096-4-1, 5-1); a nối thêm 1 nhát; b ném sau lưng; c xé vùng nhỏ | vitest 3 ca |
 | AC-096-8-7 | PLAN 0B.2 | **Lướt Chẻ Đôi** (mốc 20) | Cast | Lướt `repeat` **2** lần liền, số ô mỗi lần theo bảng số `SAT-THU-SKILL-NUMBERS.md` v1.02 (không ghi cứng ở đây); mana 18, hồi chiêu 6 s | vitest sim |
-| AC-096-8-8 | PLAN 0B.2 · TECH §7.3 | **Bóng Đánh Theo** (mốc 30) | Cast | Trong **6 s** (`shadowUntil` trên Sát Thủ), mỗi `intervalMs` đánh quái gần **Sát Thủ** nhất trong tầm rồi tan; a 3 nhát / b ném (tầm 6 ô) / c cào; "bóng" **không phải thực thể**: không làm mục tiêu cho quái, không có AI riêng; sát thương ghi công cho Sát Thủ; snapshot chỉ thêm `sdu` khi > 0 | vitest sim |
+| AC-096-8-8 | PLAN 0B.2 · TECH §7.3 | **Bóng Đánh Theo** (mốc 30) | Cast | Trong **6 s** (`shadowUntil` trên Sát Thủ), mỗi `intervalMs` (= 6000 / 3, nhát ở giây 2 / 4 / 6) đánh quái gần **Sát Thủ** nhất trong tầm chọn (dạng a: **96 px**, mỗi nhát là vùng `radius 48` đặt tại quái đã chọn; cần thông tầm nhìn) rồi tan; **không có quái thì bỏ nhát đó** (không dời sang tick sau, tối đa 3 nhát); a 3 nhát / b ném (tầm 6 ô) / c cào; "bóng" **không phải thực thể**: không làm mục tiêu cho quái, không có AI riêng; sát thương ghi công cho Sát Thủ; snapshot chỉ thêm `sdu` khi > 0; đòn của bóng không tính đòn hiểm và không làm hết tàng hình (AC-096-2-3, 5-1) | vitest sim |
 | AC-096-8-9 | PLAN 0B.2 · TECH §7.1 | **Lốc Dao** (mốc 30) | Cast | a / c: xoay quanh chỗ đứng lúc bấm (tâm cố định), **kéo** quái trúng lại gần tâm (`pull` 160 px/s [TẠM, theo dữ liệu], không kéo quá tâm: dừng ở bán kính quái + 16 px); khoảng cách tới tâm sau < trước; **boss và quái cầm khiên không bị kéo**; b: 3 tia dao ra xa, không kéo | vitest sim |
-| AC-096-8-10 | PLAN 0B.2 · G4 · TECH §7.2 | **Màn Đêm** (mốc 40) | Cast | Vùng bóng tồn tại **5 s**; **mọi bé** trong vùng (không riêng Sát Thủ) bị loại khỏi pool như tàng hình (sim đặt `stealthUntil` +250 ms mỗi tick), **không hết khi đánh hoặc trúng đòn**; ra khỏi vùng thì 250 ms sau vào lại pool; boss chỉ giảm ưu tiên; không che đường đi / bẫy; a nhỏ / b xa (6 ô) / c rộng | vitest sim + e2e |
+| AC-096-8-10 | PLAN 0B.2 · G4 · TECH §7.2 | **Màn Đêm** (mốc 40) | Cast | Vùng bóng tồn tại **5 s**; **mọi bé** trong vùng (không riêng Sát Thủ) bị loại khỏi pool như tàng hình (sim đặt `veilUntil` +250 ms mỗi tick, trường riêng, không dùng `stealthUntil` của Hóa Bóng; ẩn = `stealthUntil > time` hoặc `veilUntil > time`, hai nguồn **không cộng dồn**, đòn hiểm tối đa ×2,5), **không hết khi đánh hoặc trúng đòn**; ra khỏi vùng thì 250 ms sau vào lại pool; boss chỉ giảm ưu tiên; không che đường đi / bẫy; a nhỏ / b xa (6 ô) / c rộng | vitest sim + e2e |
 | AC-096-8-11 | PLAN 0B.2 | **Lướt Liên Hoàn** (mốc 40) | Cast với ≥ 4 quái liên tiếp | Lướt `repeat` **3** lần, số ô mỗi lần theo bảng số `SAT-THU-SKILL-NUMBERS.md` v1.02 (không ghi cứng ở đây), qua tối đa **3** quái (quái thứ 4 không bị lướt qua); a chém / b ném / c cào | vitest sim |
-| AC-096-8-12 | PLAN 0B.2 · TECH §7.3 | **Phân Thân Bóng** (mốc 50) | Cast | **2** bóng (`count 2`) cách nhau 3 ô, tồn tại **4 s**, **chỉ là hình** (không phải thực thể, ở 0.9.6 quái **không** chọn bóng làm mục tiêu; theo TECH §7.3; phần bóng nhử quái là việc backlog K-564, ngoài 0.9.6); hết 4 s bóng nổ **choáng** quái trong tầm (a 1000 / b 800 / c 1000 ms theo bảng Kane, nằm trong dữ liệu); a chém / b ném 2 phi tiêu mỗi bóng / c nổ rộng (bán kính 192) | vitest sim |
+| AC-096-8-12 | PLAN 0B.2 · TECH §7.3 | **Phân Thân Bóng** (mốc 50) | Cast | **2** bóng (`count 2`) cách nhau 3 ô, tồn tại **4 s**, **chỉ là hình** (không phải thực thể, ở 0.9.6 quái **không** chọn bóng làm mục tiêu; theo TECH §7.3; phần bóng nhử quái là việc backlog K-564, ngoài 0.9.6); hết 4 s (giây 4) bóng nổ: **chỉ dạng a gây sát thương** (bán kính 160, 1,8 × `atk`) kèm choáng 1000 ms; **dạng b và c chỉ gây choáng**, không sát thương (b 800 ms, bán kính nổ 160 **[TẠM]**, bảng số chỉ ghi tầm ném 8 ô; c 1000 ms, bán kính 192; choáng nằm trong dữ liệu); b ném 2 phi tiêu mỗi bóng / c cào trước khi nổ; vụ nổ không tính đòn hiểm và không làm hết ẩn (TECH §8.3) | vitest sim |
 | AC-096-8-13 | PLAN 0B.2 | **Bão Dao** (mốc 50) | Cast | **4** đợt dao gió, vùng **3 ô**; a / b / c theo vũ khí | vitest sim |
 | AC-096-8-14 | SPRINT S96-10 | 10 chiêu × 3 vũ khí | Chạy test dữ liệu | 30 / 30 ca chạy được (không ném lỗi, có hiệu ứng, trừ đúng mana, hồi đúng chiêu) | vitest 30 ca |
 | AC-096-8-15 | SPRINT S96-05 | Icon 10 chiêu | Quét ma trận | Đủ **10** icon (thay emoji [tạm]); nút chiêu ≥ 44 px; thiếu **0** | script quét + e2e |
@@ -401,17 +401,17 @@ HUD là canvas Phaser (kiểm qua vùng / hotspot và ảnh chụp); hook kiểm
 
 **3 chỗ nguồn lệch Celine chọn theo PLAN mới nhất: PO xác nhận cả 3 (PD-647):** (1) Sát Thủ dùng **3 vũ khí** (Song Đoản Đao, Phi Tiêu Bóng, Móng Vuốt Bóng; PLAN 0B.1), bản 2 vũ khí ở PLAN 3.1 / 3.4 bỏ (G8); (2) **Ám khắc Sét**, hệ Ánh Sáng đã bỏ (SPRINT-096 mục 2 ghi "Ám khắc Sáng" là chữ cũ); (3) **Cây Trấn Phái 16 nút** theo TRAN-PHAI-ASCENDANCY v1.07, thay cây 5 hướng cũ.
 
-Còn mở: Q-Ben-2, Q-Ben-5 (Ben); Q-Ben-1, 3, 4 đã được TECH-SAT-THU-096 trả lời (v1.03, xem cột Mặc định), Q-Dom-1 (Dom). **Q-Kane-1 đã trả lời (v1.02)**, xem bảng dưới.
+Còn mở: Q-Dom-1 (Dom). Q-Ben-1..5 đã trả lời (TECH-SAT-THU-096 v1.01 mục 8; Q-Ben-3 đảo lại sang 3 loại vũ khí mới). **Q-Kane-1 đã trả lời (v1.02)**, xem bảng dưới.
 
 **Cho Ben (Tech Lead): kỹ thuật và công sức (S96-02)**
 
 | # | Câu | Mặc định đề xuất |
 |---|---|---|
 | Q-Ben-1 (**đã trả lời**, TECH §7.3: bóng không phải thực thể, behavior `shadow`) | Thực thể "bóng" của Hóa Bóng (a/b/c), Bóng Đánh Theo, Phân Thân Bóng: TECH v1.02 phần Sát Thủ không liệt kê thực thể; dựng bằng thực thể mới hay ghép hành vi có sẵn (G11)? Phần này chưa được tính vào ước 4–5 agent-ngày của Sát Thủ | AC viết theo hành vi bé thấy; Ben chọn cách dựng và ước lại |
-| Q-Ben-2 | Tham số boss giảm ưu tiên khi Sát Thủ tàng hình (`combat.json`): giá trị? | Ben điền; AC-096-3-6 chỉ kiểm "boss không bỏ mục tiêu" |
-| Q-Ben-3 (**đã trả lời**, TECH §1 S96-07: dùng lại loại sim `sword` / `bow` / `hammer`, mẫu đồ mới; số trong dữ liệu) | Vũ khí: PLAN 0B.1 (9 loại riêng, nới `HeroWeapon`, `SeatBase.weapon`) khác TECH §3.4 / SPRINT-096 ("dùng lại loại sim `sword` / `wand`, mẫu đồ mới"). Chọn đường nào? Sát thương mỗi nhát Song Đoản Đao, góc quạt Phi Tiêu, bán kính "xé bóng" | AC viết theo hành vi, không phụ thuộc enum; số trong dữ liệu |
+| Q-Ben-2 (**đã trả lời**, K-251231-567: số trong `combat.json`) | Tham số boss giảm ưu tiên khi Sát Thủ tàng hình (`combat.json`): giá trị? | Ben điền; AC-096-3-6 chỉ kiểm "boss không bỏ mục tiêu" |
+| Q-Ben-3 (**đã trả lời, ĐẢO LẠI** ở TECH-SAT-THU-096 v1.01 §8.1: 3 loại vũ khí mới `dagger` / `shuriken` / `claw`, không dùng lại `sword` / `bow` / `hammer`; số trong dữ liệu) | Vũ khí: PLAN 0B.1 (9 loại riêng, nới `HeroWeapon`, `SeatBase.weapon`) khác TECH §3.4 / SPRINT-096 ("dùng lại loại sim `sword` / `wand`, mẫu đồ mới"). Chọn đường nào? Sát thương mỗi nhát Song Đoản Đao, góc quạt Phi Tiêu, bán kính "xé bóng" | AC viết theo hành vi, không phụ thuộc enum; số trong dữ liệu |
 | Q-Ben-4 (**đã trả lời**, TECH §7.1, 7.3: `pull 160`; choáng 1000 / 800 / 1000 ms; tầm Nhát Sau Lưng 3 / 2 / 2,5 ô) | Thời gian choáng khi Phân Thân Bóng nổ; lực kéo Lốc Dao; tầm lướt Nhát Sau Lưng (G9) | Dữ liệu do Kane / Ben điền ở S96-03; mặc định tầm Nhát Sau Lưng 3 ô |
-| Q-Ben-5 | `combat.elements` khai đủ vòng phụ 5 hệ hay chỉ hệ đã có nghề (G6) | Khai đủ 5 hệ |
+| Q-Ben-5 (**đã trả lời**, K-251231-567: giữ mặc định) | `combat.elements` khai đủ vòng phụ 5 hệ hay chỉ hệ đã có nghề (G6) | Khai đủ 5 hệ |
 
 **Cho Kane (BA) / Dom / Heather**
 
@@ -428,6 +428,7 @@ Nguồn: SPRINT-096 (phạm vi và độ sẵn sàng), PLAN 0B.1 / 0B.2 / 3.1 / 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-31 | Khớp TECH-SAT-THU-096 v1.01 mục 8 (K-251231-567): Q-Ben-3 đảo sang `dagger` / `shuriken` / `claw` (G8, AC-096-7-1, 7-2); Bóng Đánh Theo tầm chọn 96, `radius 48`, giây 2/4/6, bỏ nhát khi không quái (AC-096-8-8); Phân Thân Bóng nổ giây 4, chỉ dạng a sát thương, b/c chỉ choáng, bán kính b [TẠM] 160 (AC-096-8-12); đòn của bóng không đòn hiểm, không phá ẩn (AC-096-2-3, 5-1); `veilUntil` riêng, không cộng dồn, tối đa ×2,5 (AC-096-8-10, 5-2); `Enemy.facing` (AC-096-4-1, 5-1); AC-096-8-2 26 ô tầm > 0 + 4 ô theo bảng 8.6; Q-Ben-1..5 đã trả lời | (BA) Celine |
 | v1.04 | 2026-12-31 | Khớp quyết định Jarvis (K-251231-563): dữ liệu `assassin` luôn nạp, `cls2` chỉ ẩn thẻ nghề và ghế (FC-096-1-13, AC-096-7-9, AC-096-8-16, AC-096-9-7, AC-096-10-3); số ô lướt AC-096-8-7 / 8-11 trỏ bảng số v1.02; AC-096-8-12 ghi phần nhử quái thuộc backlog K-564 | (BA) Celine |
 | v1.03 | 2026-12-31 | Khớp TECH-SAT-THU-096: AC-096-1-7/1-8/1-9 (`SAVE_VERSION` 4 toàn cục, migrate 3→4, đọc bản 4 bằng máy cũ báo cập nhật); cờ `?cls2` như `?coop` (luật cứng 1, thuật ngữ, G1, AC-096-1-2/1-3); AC-096-1-1 (3 bảng `Record<ClassId>`); AC-096-4-3 (tầm 3 / 2 / 2,5 ô); AC-096-8-8/8-9/8-10/8-12 (bóng không phải thực thể, `pull`, Màn Đêm mọi bé, Phân Thân Bóng không là mục tiêu); G11, Q-Ben-1/3/4 đã trả lời; thẻ K-251231-561 | (BA) Celine |
 | v1.02 | 2026-12-31 | Kane trả lời Q-Kane-1 và chốt số lần lướt Lướt Liên Hoàn (`repeat` 3) / Chẻ Đôi (`repeat` 2); bảng số lên v1.01; thẻ K-251231-557 | (BA) Kane |

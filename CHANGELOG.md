@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Tài liệu: kế hoạch kỹ thuật Sát Thủ v1.01 chốt luật còn trống: 3 loại vũ khí riêng để nghề khác không mặc nhầm, bóng đánh theo chọn quái gần nhất, Phân Thân Bóng nổ sau 4 s, Hóa Bóng và Màn Đêm không cộng dồn, đòn của bóng không làm hết tàng hình; game không đổi (Ben, K-251231-568).
+- Tài liệu: cập nhật tiêu chí nghề Sát Thủ theo luật cố định của kế hoạch kỹ thuật (3 loại vũ khí riêng, Bóng Đánh Theo, nổ Phân Thân Bóng chỉ dạng a gây sát thương, đòn của bóng không phá ẩn, Màn Đêm tính riêng, hướng nhìn quái, 26 ô chiêu có tầm) (K-251231-567).
 - Tài liệu: sửa chữ tiêu chí nghề Sát Thủ (v1.04): dữ liệu Sát Thủ luôn được nạp, cờ chỉ ẩn thẻ nghề và ghế; số ô lướt theo bảng số; sửa lỗi chính tả bảng số (K-251231-563).
 - Tài liệu: sửa tiêu chí nghề Sát Thủ cho khớp kế hoạch kỹ thuật (khoá lưu lên bản 4 có chuyển từ bản 3 không mất dữ liệu, nghề Sát Thủ bật bằng `?cls2` giống `?coop`, bóng không phải thực thể, Phân Thân Bóng chỉ là hình); game không đổi (Celine, K-251231-561)
 - Tài liệu: chốt số lần lướt của Lướt Liên Hoàn (3 lần) và đối chiếu bảng số Sát Thủ với kế hoạch kỹ thuật của Ben (K-251231-557).
