@@ -18,6 +18,7 @@ import { addWeaponSkillIconsK519 } from './weapon_skill_icons_k519.mjs';
 import { addAssassinIcons } from './assassin_icons_s96.mjs';
 import { addSkillVfxLot2 } from './skill_vfx_lot2.mjs';
 import { addSkillVfxHammerScepter } from './skill_vfx_hammer_scepter.mjs';
+import { addSkillVfxAssassinAm } from './skill_vfx_assassin_am.mjs';
 
 const ICONS = 'icons_skills';
 const FX = 'fx_skills';
@@ -880,6 +881,9 @@ addSkillVfxLot2(CLIPS, GEN);
 
 // Hiệu ứng chiêu theo vũ khí Búa + Gậy 2 tay (K-251227-169, Heather): 31 clip cho 25 chiêu <id>_hammer / <id>_scepter, vẽ ở skill_vfx_hammer_scepter.mjs.
 addSkillVfxHammerScepter(CLIPS, GEN);
+
+// Hiệu ứng chiêu hệ Ám của Sát Thủ (K-251231-558, Heather): 5 clip kit_assassin_am_<mốc> (vệt trăng, khói chàm, bóng mũ trùm không tai), vẽ ở skill_vfx_assassin_am.mjs.
+addSkillVfxAssassinAm(CLIPS, GEN);
 
 // ----------------------------------------------------------------------- ghi file
 cleanDir(`icons/${ICONS}`);

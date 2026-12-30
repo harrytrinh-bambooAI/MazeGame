@@ -289,6 +289,18 @@ export function addAssassinIcons(icon0) {
     s.add(plus(52, 14, 7, '#7CFF8A'));
   });
 
+  // ============================================================ ICON DÒNG Ám (huy hiệu kit_line_am, cùng khung 7 dòng cũ ở class_kit_icons.mjs)
+  // Trăng liềm bạc lớn ôm lưỡi đoản đao chéo, khói chàm dưới đáy; không dùng mặt nạ / tai.
+  icon('kit_line_am', (s) => {
+    s.add(circle(32, 32, 28, '#1A1650', { sw: 4 }));
+    s.add(circle(32, 32, 23, 'none', { sw: 2, stroke: AM.c }));
+    s.add(path('M12 22 A22 22 0 0 1 28 10', 'none', { sw: 2, stroke: C.white, op: 0.6 }));
+    s.add(smoke(32, 47, 6, AM.m, 0.95));
+    s.add(moon(32, 26, 16, 90, 0.5));
+    s.add(blade(18, 40, -20, 32));
+    s.add(spark(46, 16, 4.5, AM.e));
+  });
+
   // ============================================================ DẤU
   // 🌙 Tàng hình (HUD / trên đầu Sát Thủ): trăng liềm lớn, quầng chàm, 2 sao.
   icon('mark_stealth', (s) => {
