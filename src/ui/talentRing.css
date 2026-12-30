@@ -1,0 +1,104 @@
+/* Tab Trấn Phái dạng cây vòng tròn (TRAN-PHAI-RING v1.02): chép từ mockup.html, token theo styles.css. Nút ≥ 44 px, không cuộn, tôn trọng --sa-*. */
+.tr-book { --small: 44px; --big: 56px; --not: 62px; --core: 60px; flex: 1; min-height: 0 }
+@media (min-height: 420px) { .tr-book { --small: 48px; --big: 64px; --not: 72px; --core: 68px } }
+.c-guardian { --cls: #2F6BFF; --cls-hi: #7fa6ff }
+.c-mage { --cls: #6A3DE8; --cls-hi: #a98bff }
+.c-ranger { --cls: #2E8B57; --cls-hi: #5fd892 }
+.tr-book .el-kim { --el: #2de2ff; --el-main: #dde6f5 }
+.tr-book .el-set { --el: #b266ff; --el-main: #d9b8ff }
+.tr-book .el-tv { --el: #9bff3c; --el-main: #e6ffb0 }
+.tr-book .el-tho { --el: #d9a441; --el-main: #f3dfae }
+.tr-book .el-vk { --el: var(--cls-hi); --el-main: #e4e8ff }
+.tr-book .el-ht { --el: #ffd23f; --el-main: #fff0b0 }
+.tr-book .tp-head .grow { flex: 1 }
+.tr-book .hbtn { width: 44px; height: 44px; flex: none; border-radius: 12px; border: 2px solid var(--line); background: #1c2045; font-size: 19px; display: grid; place-items: center; padding: 0 }
+.tr-book .hbtn[aria-disabled=true] { opacity: .55 }
+/* dải ◆ n / 12: 4 nhóm theo mốc boss tinh anh 10 / 20 / 30 / 40 (+2 / +3 / +3 / +4) */
+.tr-pts { display: flex; align-items: center; gap: 7px; height: 42px; padding: 0 10px; border-radius: 999px; background: #1c2045; border: 2px solid color-mix(in srgb, var(--cls-hi) 50%, var(--line)); flex: none }
+.tr-pts .grp { display: flex; flex-direction: column; align-items: center; gap: 1px }
+.tr-pts .row { display: flex; gap: 4px; height: 13px; align-items: center }
+.tr-pts small { font: 700 9px/1 var(--font); color: var(--muted) }
+.tr-pts .pip { width: 10px; height: 10px; transform: rotate(45deg); border-radius: 2px; display: inline-block }
+.tr-pts .pip.spent { background: var(--cls-hi); box-shadow: 0 0 6px var(--cls-hi) }
+.tr-pts .pip.free { border: 2px solid #fff; box-shadow: 0 0 6px #fff8 }
+.tr-pts .pip.later { background: #3a3f6e }
+.tr-pts b { font: 800 20px/1 var(--font-title); color: #fff; margin-left: 2px }
+.tr-pts .of { font: 700 13px var(--font); color: var(--muted) }
+.tr-body { flex: 1; min-height: 0; display: flex; gap: 8px }
+/* ---- khung cây ---- */
+.tr-ring { flex: 1; min-width: 0; position: relative; border-radius: 16px; border: 2px solid var(--line); overflow: hidden; background: radial-gradient(closest-side, color-mix(in srgb, var(--cls) 30%, #14122b) 0%, #15183a 62%, #101230 100%) }
+.tr-ring svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.tr-ring .wires .rim { fill: none; stroke: var(--cls-hi); stroke-opacity: .14; stroke-width: 2; stroke-dasharray: 2 9 }
+.tr-ring .wires .rimcore { fill: none; stroke: var(--cls-hi); stroke-opacity: .35; stroke-width: 2 }
+.tr-ring .wires .w { stroke: #3a3f6e; stroke-width: 4; stroke-linecap: round }
+.tr-ring .wires .w.on { stroke: var(--el); stroke-width: 5; filter: drop-shadow(0 0 3px var(--el)) }
+.tr-ring .wires .dot { fill: #3a3f6e }
+.tr-ring .wires .dot.on { fill: var(--el) }
+.tr-ring .wires .excl { stroke: #ff6b6b; stroke-opacity: .7; stroke-width: 3; stroke-dasharray: 4 5 }
+.tr-ring .core { position: absolute; width: var(--core); height: var(--core); transform: translate(-50%, -50%); border-radius: 50%; border: 4px solid var(--cls-hi); box-shadow: 0 0 0 3px #0b0d22, 0 0 18px var(--cls), inset 0 0 12px #000a; overflow: hidden; background: #0b0d22; display: grid; place-items: center }
+.tr-ring .core .icon { width: 100% !important; height: 100% !important }
+.tr-ring .nd { border-radius: 50%; position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer }
+.tr-ring .nd.small { width: var(--small); height: var(--small) }
+.tr-ring .nd.big { width: var(--big); height: var(--big) }
+.tr-ring .nd.not { width: var(--not); height: var(--not) }
+.tr-ring .face { position: relative; border-radius: 50%; display: grid; place-items: center; width: 100%; height: 100%; background: radial-gradient(circle at 35% 30%, #2b3166, #161936 70%); border: 3px solid #4a507e; box-shadow: 0 0 0 2px #0b0d22, inset 0 -3px 0 #0006 }
+.tr-ring .small .face { width: 82%; height: 82%; border-width: 2px }
+.tr-ring .big .face, .tr-ring .not .face { border-width: 4px; background: radial-gradient(circle at 35% 30%, #323a78, #161936 70%) }
+.tr-ring .big .face::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid #4a507e66 }
+.tr-ring .not .face::before { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 3px double color-mix(in srgb, var(--gold) 75%, transparent) }
+.tr-ring .face img { width: 64%; height: 64%; display: block; object-fit: contain }
+.tr-ring .face .icon { flex: none }
+.tr-ring .face .e1 { font-size: calc(var(--big) * .40); line-height: 1 }
+.tr-ring .small .face .e1 { font-size: calc(var(--small) * .38) }
+.tr-ring .not .face .e1 { font-size: calc(var(--not) * .40) }
+.tr-ring .face .e2 { position: absolute; right: -5px; bottom: 2px; font-size: 13px; line-height: 1; background: #0b0d22; border-radius: 8px; padding: 1px }
+.tr-ring .small .face .e2 { display: none }
+/* 5 nhóm vẽ (class v-*, KHÔNG phải giá trị data-state) */
+.tr-ring .nd.v-owned .face { border-color: var(--el); background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--el) 55%, #1c2045), color-mix(in srgb, var(--el) 18%, #14122b) 75%); box-shadow: 0 0 0 2px #0b0d22, 0 0 14px color-mix(in srgb, var(--el) 75%, transparent) }
+.tr-ring .nd.v-owned.big .face::before { border-color: color-mix(in srgb, var(--el) 70%, transparent) }
+.tr-ring .nd.v-can .face { border-color: var(--el-main); border-style: dashed; animation: tr-pulse 1.6s ease-in-out infinite }
+@keyframes tr-pulse { 50% { box-shadow: 0 0 0 2px #0b0d22, 0 0 14px color-mix(in srgb, var(--el-main) 70%, transparent) } }
+.tr-ring .nd.v-dim .face img, .tr-ring .nd.v-dim .face .e1, .tr-ring .nd.v-dim .face .icon { opacity: .55; filter: saturate(.6) }
+.tr-ring .nd.v-gate .face, .tr-ring .nd.v-excl .face { filter: grayscale(.85) brightness(.62) }
+.tr-ring .nd.sel::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 10px #fff9; pointer-events: none }
+.tr-ring .bd { position: absolute; right: -7px; top: -7px; min-width: 22px; height: 22px; border-radius: 999px; background: #0e1030; border: 2px solid var(--line); font: 800 11px/1 var(--font); display: flex; align-items: center; justify-content: center; gap: 1px; padding: 0 4px; white-space: nowrap }
+.tr-ring .bd.ok { background: var(--lime); color: #14122b; border-color: #14122b }
+.tr-ring .bd.no { font-size: 12px; background: #3a1420; border-color: #ff6b6b }
+.tr-ring .bd.lv { border-color: var(--gold); color: var(--gold) }
+.tr-ring .ht { position: absolute; left: -6px; top: -6px; width: 18px; height: 18px; border-radius: 50%; background: #2a2410; border: 2px solid var(--gold); color: var(--gold); font: 800 11px/14px var(--font); text-align: center }
+.tr-ring .cost { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); display: flex; gap: 3px; padding: 2px 4px; border-radius: 6px; background: #0b0d22; border: 1px solid #2f3566 }
+.tr-ring .cost i { width: 7px; height: 7px; transform: rotate(45deg); background: var(--el-main); border-radius: 1px }
+.tr-ring .not .cost { border-color: var(--gold) }
+.tr-ring .not .cost i { background: var(--gold); width: 8px; height: 8px }
+.tr-ring .nd.v-owned .cost i { background: var(--el) }
+.tr-ring .xpair { position: absolute; transform: translate(-50%, -50%); font-size: 12px; line-height: 1; background: #0b0d22; border-radius: 50%; padding: 2px; border: 2px solid #ff6b6b99; pointer-events: none }
+@media (prefers-reduced-motion: reduce) { .tr-ring .nd.v-can .face { animation: none } }
+/* ---- bảng chi tiết ---- */
+.tr-detail { box-sizing: border-box; flex: none; width: clamp(196px, 31vw, 280px); display: flex; flex-direction: column; gap: 6px; border-radius: 16px; background: #171a3a; border: 2px solid var(--line); padding: 8px; min-height: 0 }
+.tr-detail .dh { display: flex; align-items: center; gap: 8px }
+.tr-detail .ic { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; border: 3px solid var(--el); background: color-mix(in srgb, var(--el) 20%, #1c2045); font-size: 20px }
+.tr-detail .ic img { width: 30px; height: 30px; object-fit: contain }
+.tr-detail .nm { min-width: 0; flex: 1; display: flex; flex-direction: column }
+.tr-detail .nm b { font: 800 17px/1.1 var(--font-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.tr-detail .nm small { font: 700 12px/1.2 var(--font); color: var(--el-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.tr-detail .price { font: 800 18px/1 var(--font-title); color: #fff; white-space: nowrap }
+.tr-detail .price.ok { color: var(--lime) }
+.tr-detail .fx { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; overflow: hidden }
+.tr-detail .fx div { display: flex; gap: 6px; align-items: center; font: 700 13px/1.2 var(--font); color: var(--text); min-height: 24px; padding: 2px 6px; border-radius: 8px; background: #0f1230 }
+.tr-detail .fx div em { font-style: normal; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.tr-detail .fx div span { flex: none; width: 20px; text-align: center; font-size: 15px }
+.tr-detail .fx div.wp { background: color-mix(in srgb, var(--cls-hi) 18%, #0f1230) }
+.tr-detail .fx div.hc { background: #2a2410; color: #fff0b0 }
+.tr-detail .fx div.dim { color: var(--muted); font-weight: 500 }
+.tr-detail .buy { flex: none; min-height: 48px; border-radius: 14px; border: 2px solid #ffb36b; background: linear-gradient(180deg, #ffb054, var(--orange)); color: #2a1200; font: 800 18px/1 var(--font-title); display: flex; align-items: center; justify-content: center; gap: 6px }
+.tr-detail .why { flex: none; min-height: 48px; border-radius: 14px; border: 2px dashed #5d6390; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 8px; font: 800 16px/1 var(--font-title); padding: 0 8px }
+.tr-detail .why .ico { font-size: 20px }
+.tr-detail .why .mini { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center }
+.tr-detail .why .mini img { width: 24px; height: 24px; object-fit: contain }
+.tr-detail .done { flex: none; min-height: 48px; border-radius: 14px; border: 2px solid var(--lime); color: var(--lime); display: flex; align-items: center; justify-content: center; gap: 6px; font: 800 17px/1 var(--font-title); background: #16301f }
+/* Khi tab Trấn Phái dạng vòng đang mở: chiếm cả thân Balo (ẩn búp bê, hàng nhóm và cột chi tiết món; về 📖 để thấy lại), như bản vẽ RING. */
+.overlay.base .base-body.bag-doll-body:has(.tr-book) { grid-template-columns: minmax(0, 1fr) !important }
+.overlay.base .base-body.bag-doll-body:has(.tr-book) > :not(.bag-right) { display: none !important }
+.overlay.base .base-body.bag-doll-body:has(.tr-book) .bag-groups-row { display: none }
+.overlay.base .base-body.bag-doll-body:has(.tr-book) .skill-books { flex: 1; min-height: 0; margin-bottom: 0 }
+.overlay.base .base-body.bag-doll-body:has(.tr-book) .bag-right { padding: 2px 4px !important }

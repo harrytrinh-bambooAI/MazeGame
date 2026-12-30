@@ -1,9 +1,10 @@
 // E1-6 (0.9.3 đợt 1) · AC-E1-6-1..11: dữ liệu 30 nút Trấn Phái kiểu Ascendancy + schema. Chỉ dữ liệu / nạp / kiểm: chưa có hiệu lực (E2).
 import { describe, expect, it } from 'vitest';
-import { buildContent, getContent, RAW_CONTENT } from '@/content';
+import { buildContent, RAW_CONTENT } from '@/content';
 import { EFFECT_PARAMS, TalentsSchema } from '@/content/talentSchemas';
+import { legacyContent, legacyTalents } from '@/content/legacyTalents';
 
-const content = getContent();
+const content = legacyContent();
 const trees = content.talents.trees;
 
 /** Bản chụp giá trị 0.9.2 của 30 nút lớn cũ: id|tier|kind|cost|requires|gate.level|gate.story|gate.earlyLevel. */
@@ -40,7 +41,7 @@ const OLD_092 = [
   'ha_mot_no_nhieu.t4|4|major|3|ha_mot_no_nhieu.t3|40|TL-ranger-40|35',];
 
 const nodesOf = (classId: string) => trees.find((t) => t.classId === classId)!.branches.flatMap((b) => b.nodes);
-const raw = () => structuredClone(RAW_CONTENT.talents) as { trees: { classId: string; branches: { id: string; laneId?: string; nodes: Record<string, unknown>[] }[] }[] };
+const raw = () => structuredClone(legacyTalents()) as { trees: { classId: string; branches: { id: string; laneId?: string; nodes: Record<string, unknown>[] }[] }[] };
 const behaviors = new Set([...content.skills.values()].map((s) => s.behavior));
 
 describe('E1-6 · talents.json 20 nút / nghề', () => {
@@ -162,7 +163,7 @@ describe('E1-6 · talents.json 20 nút / nghề', () => {
       expect(n.name).toMatch(/^[\p{L} ]+$/u);
       expect(n.name).not.toMatch(/T\.B\.D|\[tạm\]/i);
     }
-    expect(JSON.stringify(RAW_CONTENT.talents)).not.toMatch(/T\.B\.D|\[tạm\]/i);
+    expect(JSON.stringify(legacyTalents())).not.toMatch(/T\.B\.D|\[tạm\]/i);
   });
 
   it('AC-E1-6-11 · nút phụ tier 1 hoặc 3 (không 0, 4); nút nhỏ rẽ T2: tier 2, gate như T2, requires [<Lối>.t2]', () => {

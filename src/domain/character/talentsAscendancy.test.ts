@@ -1,9 +1,9 @@
 // E1-6 · save 0.9.2: cờ `tal:<nghề>:<nút>` của 30 nút cũ vẫn hợp lệ trên cây 20 nút, điểm đã tiêu không đổi, không hoàn điểm (AC-E1-6-2 / §6.3; `earned` thuộc E2-1).
 import { describe, expect, it } from 'vitest';
-import { getContent } from '@/content';
 import { talentFlag, talentOwned, talentSpend, talentTreeOf } from './talents';
+import { legacyContent, legacyTalents } from '@/content/legacyTalents';
 
-const content = getContent();
+const content = legacyContent();
 
 describe('E1-6 · save cũ trên cây mới', () => {
   it('Lối trọn T1-T3 của save 0.9.2: spent 3, left 5, nút đã mua còn đủ; nút mới chưa ai có', () => {
@@ -26,9 +26,9 @@ import { talentBuy } from '../commands/talentCommands';
 
 type F = Record<string, true>;
 const CLASSES = ['guardian', 'mage', 'ranger'] as const;
-const raw = RAW_CONTENT.talents as { trees: { classId: string; branches: { nodes: { id: string; kind?: string; excludes?: string[] }[] }[] }[] };
+const raw = legacyTalents() as { trees: { classId: string; branches: { nodes: { id: string; kind?: string; excludes?: string[] }[] }[] }[] };
 const withTalents = (patch: object, mut?: (t: typeof raw) => void): Content => {
-  const t = structuredClone(RAW_CONTENT.talents) as typeof raw;
+  const t = structuredClone(legacyTalents()) as typeof raw;
   mut?.(t);
   return buildContent({ ...RAW_CONTENT, talents: { ...t, live: true, ...patch } });
 };

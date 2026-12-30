@@ -1,7 +1,7 @@
 // Nối dữ liệu Lối vào sim (B-K-251229-317): chọn Lối + tầng cao nhất đã có + ⭐ → `WorldOptions.engines.lanes[chỗ]`. Cờ TALENT_LIVE tắt → null.
 import type { ClassId, Content, TalentNode } from '@/content';
 import { engineParamsAt, masteryStars } from '@/domain/character/mastery';
-import { talentLaneOf, talentLive, talentMaxTier, talentOwned, talentTreeOf } from '@/domain/character/talents';
+import { talentLaneOf, talentLaneTier, talentLive, talentMaxTier, talentOwned, talentTreeOf } from '@/domain/character/talents';
 import { withStars } from './index';
 import type { EngineLane, EnginesOptions, LaneParams } from './types';
 
@@ -31,7 +31,7 @@ export function engineLoadoutOf(content: Content, classId: ClassId, flags: Reado
   const branch = talentTreeOf(content, classId)?.branches.find((b) => b.laneId === laneId);
   if (!lane || !branch) return null;
   const owned = talentOwned(content, classId, flags);
-  const tier = Math.max(0, ...branch.nodes.filter((n) => owned.has(n.id) && n.kind === 'major' && n.tier <= talentMaxTier(content)).map((n) => n.tier));
+  const tier = talentLaneTier(content, classId, lane.id, flags) ?? Math.max(0, ...branch.nodes.filter((n) => owned.has(n.id) && n.kind === 'major' && n.tier <= talentMaxTier(content)).map((n) => n.tier));
   const stars = masteryStars(flags, classId, lane.id);
   const params = withStars(lane.tiers[tier]!.params, lane.mastery.perStar, stars);
   const minor = branch.nodes.find((n) => owned.has(n.id) && minorOf(content, classId, lane.id, n.id, tier));
