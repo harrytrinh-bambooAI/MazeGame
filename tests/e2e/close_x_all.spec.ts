@@ -82,6 +82,7 @@ function measure(page: Page, sel: string, boxSel?: string) {
       }
       const xr = x.getBoundingClientRect();
       const cs = getComputedStyle(x);
+      const k = xr.width / (parseFloat(cs.width) || xr.width || 1); // hệ số phóng UI (1 ở điện thoại)
       const glyph = x.querySelector('span') ?? x;
       const gr = document.createRange();
       gr.selectNodeContents(glyph);
@@ -127,7 +128,8 @@ function measure(page: Page, sel: string, boxSel?: string) {
         found: true,
         hasBox: !!box,
         xw: Math.round(xr.width), xh: Math.round(xr.height),
-        gapR: Math.round(br.right - g.right), gapT: Math.round(g.top - br.top),
+        // Khoảng cách tính theo px CSS: PC Full HD phóng UI ~2,2× (0.9.2) nên đo màn hình 17/18 px = 8/9 px CSS như điện thoại.
+        gapR: Math.round((br.right - g.right) / k), gapT: Math.round((g.top - br.top) / k),
         inside: g.left >= br.left - 1 && g.right <= br.right + 1 && g.top >= br.top - 1 && g.bottom <= br.bottom + 1,
         hitArea: xr.left >= br.left - 1 && xr.right <= br.right + 1 && xr.top >= br.top - 1 && xr.bottom <= br.bottom + 1,
         opacity: Number(cs.opacity), border: parseFloat(cs.borderTopWidth) * (cs.borderTopStyle === 'none' ? 0 : 1), bgAlpha,

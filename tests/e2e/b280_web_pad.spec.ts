@@ -69,7 +69,16 @@ for (const { w, h } of SIZES) {
         if (m.badge && m.kb) expect(m.badge.overKb, `${id} số đếm bị nhãn đè`).toBe(false);
       }
       // 2) Thông báo nổi nằm ngang: mỗi toast rộng đủ và nằm ngang (cao ≤ nửa bề rộng).
-      const toasts = await page.evaluate(() => [...document.querySelectorAll('.toast')].map((t) => { const r = t.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), fs: parseFloat(getComputedStyle(t).fontSize), t: t.textContent }; }));
+      // Thông báo nổi hết hạn sau 3,2 s (App.toast); tải máy cao thì ảnh + đo nút ở trên đã tốn quá giờ → phát lại ngay trước khi đo, đo ngay sau 2 khung hình.
+      const toasts = await page.evaluate(async () => {
+        const app = window.__mca!.app;
+        app.toast('Bạn được đưa về điểm an toàn. Đồ và vàng vẫn còn nguyên!', 'info');
+        app.toast('Đội cứu hộ đang tới đón bạn…', 'warn');
+        app.toast('Đã nhặt 1 món · Giữ 0 · Tự bán 1 · +43 vàng', 'reward');
+        app.toast('EXP +1 🔼👑', 'info');
+        await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+        return [...document.querySelectorAll('.toast')].map((t) => { const r = t.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), fs: parseFloat(getComputedStyle(t).fontSize), t: t.textContent }; });
+      });
       console.log('B280 toasts', kind, w, h, JSON.stringify(toasts));
       expect(toasts.length).toBeGreaterThan(0);
       for (const t of toasts) {
