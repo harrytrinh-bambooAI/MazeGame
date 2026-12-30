@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: Ben soát lại phần sửa Sát Thủ: các lỗi lớn đã sửa đúng, nhưng lần sửa hồi chiêu / hồi mana mới làm nút cây Trấn Phái tính gấp đôi (cả Hộ vệ, Pháp sư), phải hoàn tác trước khi QC chạy (K-251231-594).
 - Tài liệu: Ben soát code Sát Thủ trước khi gộp: đạt có điều kiện, còn 3 lỗi phải sửa (dùng chiêu khi đang ẩn chưa làm hiện hình, Nhát Sau Lưng không có quái vẫn lướt và mất mana, nút vũ khí của cây Trấn Phái Sát Thủ chưa có tác dụng) (K-251231-586).
 - Tài liệu: chốt Sát Thủ vẫn chưa có Lối riêng; cây Trấn Phái của Sát Thủ phải hiện được mà không cần Lối, 2 nhánh Bóng và Nhát là nhánh thường (PD-648, US-096 v1.06, K-251231-580).
 - Tài liệu: kế hoạch kỹ thuật Sát Thủ v1.01 chốt luật còn trống: 3 loại vũ khí riêng để nghề khác không mặc nhầm, bóng đánh theo chọn quái gần nhất, Phân Thân Bóng nổ sau 4 s, Hóa Bóng và Màn Đêm không cộng dồn, đòn của bóng không làm hết tàng hình; game không đổi (Ben, K-251231-568).
