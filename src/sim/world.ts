@@ -355,7 +355,7 @@ export class World {
     this.buffRng = opts.buffDrops && level.regionId !== VILLAGE_ID ? new Rng(`${opts.seed}:buff`) : null;
     if (this.buffRng) this.buffNext = this.buffRng.int(0, BUFF_IDS.length - 1);
     this.engines = opts.engines ? new Engines(opts.engines) : null;
-    const creepCfg = opts.creepLive ? content.combat.creepLiveScale : null;
+    const creepCfg = opts.creepLive && level.level >= content.combat.creepLiveScale.fromLevel ? content.combat.creepLiveScale : null;
     const heroSpawn = level.spawns.find((s) => s.kind === 'hero')!;
     const seats: readonly PartySeat[] = opts.party?.length
       ? opts.party.slice(0, this.maxSeats)

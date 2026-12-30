@@ -15,7 +15,7 @@ const H = 13;
 const ROWS = Array.from({ length: H }, (_, y) => (y === 0 || y === H - 1 ? '#'.repeat(W) : '#' + Array.from({ length: W - 2 }, (_, x) => (y === 6 && x === 2 ? 'P' : '.')).join('') + '#'));
 const room = (live: boolean) => {
   const stats = referenceHeroStats(content, 'guardian', 23, undefined, undefined, true);
-  return new World(parseAsciiLevel('t', 'forest', 1, ROWS), content, { seed: 'lr', heroStats: stats, heroKit: kitCombat(content, 'guardian', 23), classKit: true, creepLive: live });
+  return new World(parseAsciiLevel('t', 'forest', 3, ROWS), content, { seed: 'lr', heroStats: stats, heroKit: kitCombat(content, 'guardian', 23), classKit: true, creepLive: live });
 };
 const run = (w: World, ms: number, inp = NO_INPUT) => {
   const evs: any[] = [];
