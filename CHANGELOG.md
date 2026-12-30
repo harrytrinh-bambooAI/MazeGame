@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bộ test case 0.9.3 đợt 2 bản 1.02 đã được trưởng nhóm kiểm thử duyệt (June): đối chiếu 34 ca cây Trấn Phái với bản vẽ cây mới, chốt tổng điểm mở hết 24 / 22 / 22 và ngưỡng 1 % khác biệt ảnh, ghi 5 chỗ lệch chữ giữa bản vẽ và yêu cầu để sửa; vẫn chờ chủ dự án duyệt nên chưa chạy (K-251230-476).
 - Báo cáo dò sàn kiểm thử 0.9.3: các ca đỏ là do kỳ vọng/đo của bài kiểm và tải máy, không phải lỗi game; còn bot E3 chập chờn từ 0.9.2 (June K-251230-420).
 - Bộ test case 0.9.3 đợt 2 bản 1.01 (khớp yêu cầu bản 1.01: sửa 13 ca theo yêu cầu đã đổi, viết 34 ca cho cây Trấn Phái vòng 1 cây mỗi nghề và bảng so sánh chỉ số, đánh dấu chờ chủ dự án duyệt nên chưa chạy, thêm ca chạy lại bài kiểm HUD buff; còn 138 ca, 107/107 yêu cầu có ca, game không đổi) (Anna, K-251230-471).
 - Bộ test case 0.9.3 đợt 2 bản 1.00 (73 yêu cầu → 102 ca: 73 ca theo từng yêu cầu, 10 ca chéo, 13 ca hồi quy, 6 ca cổng phát hành; chia 3 lô): 4 boss tinh anh và hộp cảnh báo thử luyện, HUD buff, dòng thưởng ở khung chọn màn phụ / boss, nhiệm vụ đội, nhiệm vụ Rừng, huy hiệu vai, kiểm không rò phần dời 0.9.4; phần tab Trấn Phái và so sánh chỉ số chờ thiết kế cây mới; sửa bộ test case đợt 1 lên bản 1.01 (6 ca theo góp ý vòng chạy lô 1 và các quyết định mới); game không đổi, chỉ thêm tài liệu
