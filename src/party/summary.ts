@@ -8,7 +8,7 @@ import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { ItemRecord } from '@/domain/records';
 import type { HeroWeapon } from '@/sim/hero';
 import type { PartySeat } from '@/sim/world';
-import { COOP_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
+import { CLS2_FLAG, COOP_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
 import type { RoomView } from '@/net/room';
 import { talentEffectsOf, talentLive } from '@/domain/character/talents';
 import { engineLoadoutOf, laneOfLoadout } from '@/sim/engines/lanes';
@@ -100,4 +100,13 @@ export function enginesForParty(content: Content, sums: readonly (SeatSummary | 
  */
 export function coopForParty(party: readonly number[], room: Pick<RoomView, 'me' | 'members'>, meCoop: boolean): boolean {
   return meCoop && party.every((ls) => ls === room.me || !!room.members.find((m) => m.seat === ls)?.f?.includes(COOP_FLAG));
+}
+
+/**
+ * Ghế Sát Thủ (0.9.6, S96-07): phòng có bé chọn nghề `assassin` chỉ bắt đầu được khi MỌI máy (kể cả host) có cờ `cls2` ở `hello.f`.
+ * Máy cũ (0.9.5, không cờ) gặp `stealth` sẽ ném lỗi hành vi chưa đăng ký → chặn từ sảnh. Không có Sát Thủ → luôn true.
+ */
+export function cls2ForParty(room: Pick<RoomView, 'me' | 'members'>, meCls2: boolean): boolean {
+  if (!room.members.some((m) => m.hero?.cls === 'assassin')) return true;
+  return room.members.every((m) => (m.seat === room.me ? meCls2 : !!m.f?.includes(CLS2_FLAG)));
 }

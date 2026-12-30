@@ -127,6 +127,19 @@
      "name": "Gió"
     }
    ]
+  },
+  {
+   "id": "assassin",
+   "baseStats": {"hp": 90, "mana": 55, "atk": 13, "def": 4},
+   "growth": {"hp": 10, "mana": 3.5, "atk": 2.6, "def": 0.9},
+   "baseSpeed": 225,
+   "manaRegen": 2.5,
+   "hpRegenPct": 0,
+   "cdr": 0.1,
+   "crit": {"rate": [0.15, 0.3], "mul": [2.0, 3.0]},
+   "pierce": false,
+   "basicMul": 1,
+   "lines": [{"id": "am", "name": "Ám"}, {"id": "gio", "name": "Gió"}]
   }
  ],
  "skills": [

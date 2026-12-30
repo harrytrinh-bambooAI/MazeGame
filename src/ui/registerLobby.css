@@ -48,7 +48,7 @@
 .lobby-reg .register input.name { min-height: 44px; font-size: 1.05em; padding: 6px 12px; box-sizing: border-box; border-color: var(--cyan) }
 .lobby-reg .register small { font-size: 0.75em; min-height: 0 }
 .lobby-reg .register small:empty { display: none }
-.lobby-reg .classes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
+.lobby-reg .classes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px } /* 3 nghề = 3 cột như 0.9.5; ?cls2 = 4 cột cùng hàng (S96-07) */
 .lobby-reg .class-card {
   min-height: 44px;
   padding: 4px 2px;

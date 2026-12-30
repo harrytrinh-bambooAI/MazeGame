@@ -37,6 +37,7 @@ const CLASS_INFO: Record<ClassId, { blurb: string; ready: boolean }> = {
   guardian: { blurb: 'Cận chiến, khiên chắc, đẩy lùi quái.', ready: true },
   ranger: { blurb: 'Bắn xa, cơ động, đặt bẫy.', ready: true },
   mage: { blurb: 'Phép diện rộng, nhiều mana.', ready: true },
+  assassin: { blurb: 'Lướt nhanh, ẩn trong bóng đêm.', ready: true },
 };
 
 import { Splash } from './splash';
@@ -614,7 +615,7 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
             </small>
           </label>
           <div class="classes">
-            {[...app.content.classes.values()].map((c) => {
+            {[...app.content.classes.values()].filter((c) => c.id !== 'assassin' || app.cls2).map((c) => {
               const info = CLASS_INFO[c.id];
               const hg = (HERO_PRESET[c.id]?.gender ?? gender) === 'female' ? 'f' : 'm';
               return (
@@ -633,7 +634,8 @@ function CreateCharacter({ app, onBack, onCreated }: { app: App; onBack?: () => 
                     if (nameAuto) setName(freeName(p?.name));
                   }}
                 >
-                  <span class="head-pic" style={{ backgroundImage: `url(/ui/lobby/${c.id}_${hg}_head.svg)` }} />
+                  {/* S96-07: hình đầu Sát Thủ dùng tạm hình Xạ thủ, Dom thay bằng hình thật ở thẻ khác */}
+                  <span class="head-pic" style={{ backgroundImage: `url(/ui/lobby/${c.id === 'assassin' ? 'ranger' : c.id}_${hg}_head.svg)` }} />
                   <span class="class-name">{c.name}</span>
                   {!info.ready && <span class="soon">Sắp có</span>}
                 </button>

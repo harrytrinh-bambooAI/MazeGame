@@ -25,6 +25,8 @@ export const VILLAGE_REGION = 'village';
 export const ENG_FLAG = 'eng';
 /** Cờ `hello.f` (0.9.3, E2-9): máy này hiểu nhiệm vụ đội (`together` / `role`). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`: host bật `coopQuests` khi MỌI bé có cờ; một máy thiếu cờ → nhiệm vụ thường. */
 export const COOP_FLAG = 'coop';
+/** Cờ `hello.f` (0.9.6, S96-07): máy này hiểu nghề Sát Thủ (`assassin`: hành vi `stealth`/`shadow`, hình). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`; phòng có ghế Sát Thủ chỉ nhận máy có cờ này. */
+export const CLS2_FLAG = 'cls2';
 /** Cờ tính năng trong `hello.f`: máy này hiểu thẻ thông tin, lời mời và cửa sổ đổi đồ (v6). Máy không có cờ → các nút xã hội xám, không gửi tin mới. */
 export const SOC_FLAG = 'soc';
 /** Thẻ thông tin: tối đa 10 ô đồ (10 loại ô, Dom chốt nới 9 → 10). */

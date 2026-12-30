@@ -20,7 +20,7 @@ describe('classKit: bảng nghề + 35 chiêu mốc', () => {
     for (const s of all.filter((x) => !x.kitOnly)) expect(content.skills.has(s.from!), s.id).toBe(true);
     for (const s of all) expect(content.skills.has(s.id), s.id).toBe(false);
     // mỗi dòng có đúng 1 chiêu ở mỗi mốc 10..50
-    for (const c of content.classKit.classes)
+    for (const c of content.classKit.classes.filter((k) => k.id !== 'assassin')) // Sát Thủ: kho chiêu ở S96-10
       for (const l of c.lines) expect(all.filter((s) => s.classId === c.id && s.line === l.id).map((s) => s.level).sort((a, b) => a - b), `${c.id}/${l.id}`).toEqual([10, 20, 30, 40, 50]);
   });
 

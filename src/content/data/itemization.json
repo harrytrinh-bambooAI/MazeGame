@@ -51,7 +51,8 @@
   "classStats": {
     "guardian": ["hp", "mana", "atk", "def", "speed", "cdr"],
     "ranger": ["hp", "mana", "atk", "def", "speed", "cdr", "manaRegen"],
-    "mage": ["hp", "mana", "atk", "def", "speed", "cdr", "manaRegen"]
+    "mage": ["hp", "mana", "atk", "def", "speed", "cdr", "manaRegen"],
+    "assassin": ["hp", "mana", "atk", "def", "speed", "cdr", "manaRegen"]
   },
   "craftVariants": {
     "attack": { "name": "Tấn công", "affixes": ["atk", "cdr", "speed", "hp", "mana"] },
@@ -59,7 +60,7 @@
     "energy": { "name": "Năng lượng", "affixes": ["mana", "manaRegen", "cdr", "atk", "hp"] }
   },
   "setRarityScale": [1.0, 1.4],
-  "defaultVariant": { "guardian": "defense", "ranger": "attack", "mage": "energy" },
+  "defaultVariant": { "guardian": "defense", "ranger": "attack", "mage": "energy", "assassin": "attack" },
   "price": {
     "base": 40,
     "perLevel": 14,

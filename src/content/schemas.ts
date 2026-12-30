@@ -9,7 +9,7 @@ export type StatId = z.infer<typeof StatId>;
 
 const statBlock = z.object({ hp: z.number(), mana: z.number(), atk: z.number(), def: z.number() });
 
-export const ClassId = z.enum(['guardian', 'ranger', 'mage']);
+export const ClassId = z.enum(['guardian', 'ranger', 'mage', 'assassin']);
 export type ClassId = z.infer<typeof ClassId>;
 
 export const WeaponType = z.enum(['sword', 'hammer', 'bow', 'crossbow', 'beam_cannon', 'gun', 'wand', 'scepter']);
