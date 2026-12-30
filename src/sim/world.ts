@@ -1035,10 +1035,8 @@ export class World {
         const pierce = h.pierceMul > 0 ? 1 : 0;
         const dir = this.aimRanged(r.rangeTiles, h);
         const n = r.count ?? 1;
-        const hid = h.stealthUntil; // đánh ẩn: mọi phi tiêu của lần này đều là đòn hiểm (phi tiêu đầu làm hết ẩn)
         for (let i = 0; i < n; i++) {
           const a = ((i - (n - 1) / 2) * (r.spreadDeg ?? 0) * Math.PI) / 180;
-          if (i > 0) h.stealthUntil = hid;
           this.fireHeroShot({ x: dir.x * Math.cos(a) - dir.y * Math.sin(a), y: dir.x * Math.sin(a) + dir.y * Math.cos(a) }, { speed: h.projSpeed ? r.projectileSpeed * (1 + h.projSpeed) : r.projectileSpeed, rangeTiles: r.rangeTiles, radius: r.radius, damageMul: r.damageMul, fx: r.fx, pierce, pierceMul: pierce ? h.pierceMul : 1, aoeRadius: 0, aoeMul: 0, ...(r.bounces ? { bounces: r.bounces + h.bounceAdd } : {}) }, h);
         }
       } else {

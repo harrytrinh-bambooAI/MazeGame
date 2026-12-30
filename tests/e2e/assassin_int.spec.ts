@@ -32,14 +32,15 @@ for (const { w, h } of SIZES) {
       const alpha = await sim<number>(page, 'return m.heroView.sprite.alpha;');
       expect(alpha).toBeCloseTo(0.5, 1);
       // Nhát Sau Lưng (đòn hiểm): quái quay mặt về bé, bé lướt ra sau → sát thương ≈ ×2,5 so với đòn trước mặt.
-      const r = await sim<{ front: number; back: number }>(page, `
+      const r = await sim<{ front: number; back: number; mul: number }>(page, `
         const h = w.hero; h.stealthUntil = 0;
         const mk = (dx, facing) => { const e = w.spawnEnemy('moss_wolf', Math.floor((h.pos.x + dx) / 64), Math.floor(h.pos.y / 64)); e.pos = { x: h.pos.x + dx, y: h.pos.y }; e.prev = { ...e.pos }; e.home = { ...e.pos }; e.hp = 1e9; e.defense = 0; e.freezeUntil = 1e9; e.facing = facing; return e; };
         const front = mk(90, { x: -1, y: 0 });
         const f0 = front.hp; w.hitEnemy(front, 100, h.pos, 0, 0, { seat: 0, noCrit: true }); const a = f0 - front.hp;
         const back = mk(90, { x: 1, y: 0 });
         const b0 = back.hp; h.pos = { x: back.pos.x - 60, y: back.pos.y }; w.hitEnemy(back, 100, h.pos, 0, 0, { seat: 0, noCrit: true }); const c = b0 - back.hp;
-        return { front: a, back: c };`);
+        return { front: a, back: c, mul: w.backstabFor(0, back) };`);
+      expect(r.mul).toBe(2.5); // N4 (K-595): khoá đúng ×2,5, ngưỡng dưới không phân biệt được ×2,0–2,2
       expect(r.back / r.front).toBeGreaterThan(2.0); // ×2,5 với dao động ±10 % mỗi đòn: tối thiểu 2,5 × 0,9 / 1,1 ≈ 2,045 (K-590: hạ từ 2,2 vì chập chờn theo rng)
       const sc = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       expect(sc).toBeLessThanOrEqual(1);

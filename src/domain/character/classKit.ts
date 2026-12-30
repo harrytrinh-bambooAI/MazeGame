@@ -271,16 +271,18 @@ function weaponFx(skill: SkillDef, tal: Readonly<Record<string, number>>): Skill
 }
 
 /**
- * Nút Dòng của Sát Thủ (K-585 M9, TECH §7.3): chỉ chiêu `shadow`: `jumps` → `count` +δ (thêm bóng), `dur` → `durationMs` +δ (Bóng Lâu), `radius` → `radius` +δ ô (khi chiêu đã có vùng),
- * `burstMul` +δ (khi chiêu có nổ cuối). Khoá vắng / chiêu không thuộc loại này → nguyên chiêu.
+ * Nút Dòng của Sát Thủ (K-585 M9, TECH §7.3): chiêu `shadow`: `jumps` → `count` +δ (thêm bóng), `dur` → `durationMs` +δ (Bóng Lâu), `radius` → `radius` và `burstRadius` +δ ô (khi chiêu đã có vùng / vùng nổ cuối).
+ * `burstMul` (loi2.2 Nhát Sâu, US-096 v1.06) chỉ áp cho Nhát Sau Lưng (`dash` có `behind`): `damageMul` +δ; không áp cho Phân Thân Bóng (K-595 N2). Khoá vắng / chiêu khác → nguyên chiêu.
  */
 function lineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDef {
-  if (skill.classId !== 'assassin' || skill.behavior !== 'shadow' || (!tal.jumps && !tal.dur && !tal.radius && !tal.burstMul)) return skill;
+  if (skill.classId !== 'assassin') return skill;
+  if (skill.behavior === 'dash' && tal.burstMul && Number(skill.params.behind ?? 0) > 0) return { ...skill, params: { ...skill.params, damageMul: (typeof skill.params.damageMul === 'number' ? skill.params.damageMul : 0) + tal.burstMul } };
+  if (skill.behavior !== 'shadow' || (!tal.jumps && !tal.dur && !tal.radius)) return skill;
   const p = { ...skill.params };
   if (tal.jumps) p.count = (typeof p.count === 'number' ? p.count : 1) + tal.jumps;
   if (tal.radius && typeof p.radius === 'number' && p.radius > 0) p.radius += tal.radius * AUX_TILE_PX;
+  if (tal.radius && typeof p.burstRadius === 'number' && p.burstRadius > 0) p.burstRadius += tal.radius * AUX_TILE_PX; // loi1.f0 Bóng Nổ: bóng hết giờ nổ rộng thêm (K-595 M9)
   if (tal.dur && typeof p.durationMs === 'number') p.durationMs += tal.dur;
-  if (tal.burstMul && typeof p.burstMul === 'number' && p.burstMul > 0) p.burstMul += tal.burstMul;
   return { ...skill, params: p };
 }
 

@@ -149,13 +149,18 @@ describe('K-251231-585 · nút Dòng Sát Thủ có tác dụng lên chiêu bón
     const flags = { ...tl(10, 20, 30), ...own(...nodes), [kitSlotFlag(1, id)]: true as const };
     return kitLoadout(content, 'assassin', 50, flags, 'dagger')[0]!.params as Record<string, number>;
   };
-  it('loi1.1 (+1 bóng: count), loi1.f1 (Bóng Lâu: durationMs +1000), loi1.f0 (radius +0,5 ô), loi2.2 (burstMul +0,1)', () => {
+  it('loi1.1 (+1 bóng: count), loi1.f1 (Bóng Lâu: durationMs +1000), loi1.f0 (radius +0,5 ô), loi2.2 (burstMul +0,1 vào damageMul của Nhát Sau Lưng, không vào Phân Thân Bóng)', () => {
     expect(sh('kit_assassin_am_30')['count']).toBeUndefined();
     expect(sh('kit_assassin_am_30', 'loi1.1')['count']).toBe(2);
     expect(sh('kit_assassin_am_50', 'loi1.1')['count']).toBe(3);
     expect(sh('kit_assassin_am_30', 'loi1.1', 'loi1.f1')['durationMs']).toBe(7000);
     expect(sh('kit_assassin_am_30', 'loi1.1', 'loi1.f0')['radius']).toBe(48 + 32);
-    expect(sh('kit_assassin_am_50', 'loi2.1', 'loi2.2')['burstMul']).toBeCloseTo(1.9, 5);
+    expect(sh('kit_assassin_am_50', 'loi1.1', 'loi1.f0')['burstRadius']).toBe(160 + 32); // M9: Bóng Nổ cũng rộng vùng nổ cuối của Phân Thân Bóng
+    expect(sh('kit_assassin_am_50', 'loi2.1', 'loi2.2')['burstMul']).toBe(1.8); // K-595 N2: Phân Thân Bóng không nhận burstMul
+    const dash = (id: string) => kitLoadout(content, 'assassin', 50, { ...tl(10, 20, 30), ...own('loi2.1', 'loi2.2'), [kitSlotFlag(1, 'kit_assassin_am_20')]: true as const }, id.includes('shuriken') ? 'shuriken' : id.includes('claw') ? 'claw' : 'dagger')[0]!.params as Record<string, number>;
+    expect(dash('kit_assassin_am_20')['damageMul']).toBeCloseTo(1.42, 5); // 1,32 + 0,1
+    expect(dash('kit_assassin_am_20_shuriken')['damageMul']).toBeCloseTo(0.7, 5);
+    expect(dash('kit_assassin_am_20_claw')['damageMul']).toBeCloseTo(1.22, 5);
   });
   it('loi2.1 (cdr 3 %) vào talentEffectsOf', () => {
     expect(talentEffectsOf(content, 'assassin', { ...tl(10), ...own('loi2.1') }, 'dagger')).toEqual({ cdr: 0.03 });

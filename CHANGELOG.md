@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sát Thủ sửa theo Ben vòng 2: nút Nhát Sâu làm Nhát Sau Lưng mạnh hơn (không còn tăng Phân Thân Bóng), Bóng Nổ làm vùng nổ Phân Thân Bóng rộng hơn, chữ nút Nhát Nhanh đúng là giảm hồi chiêu 3 %, Phi Tiêu lúc ẩn chỉ viên đầu nhân ×2,5; thêm test nút Trấn Phái đi đúng một lần vào chỉ số (Justin, K-251231-595)
 - Chơi nhóm: vào phòng có chủ phòng chưa cập nhật (thiếu cờ cls2) thì thẻ Sát Thủ khoá 🔒, đang cầm Sát Thủ sẽ tự đổi sang bé khác, không làm máy chủ cũ sập (Justin, K-251231-591)
 - Hoàn tác K-592: nút giảm hồi chiêu / hồi mana của cây Trấn Phái đã được tính một lần qua đồ, cộng thêm ở bộ chiêu làm số gấp đôi (Justin, K-251231-595)
 - Sảnh chơi nhóm: ghế Sát Thủ hiện 🔒🔄 khi trong tổ có máy chưa cập nhật (thiếu cờ cls2), kể cả host cũ; bot Sát Thủ có test dùng Hóa Bóng (Charlie, K-251231-589)
