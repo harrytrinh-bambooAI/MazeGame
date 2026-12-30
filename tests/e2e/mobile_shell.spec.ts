@@ -177,7 +177,7 @@ const app = (page: Page, fn: string) => page.evaluate(fn);
 
 for (const ph of PHONES) {
   test(`MOBILE · ${ph.id} ${ph.w}x${ph.h}: mọi bảng DOM vừa màn, nút ≥ 44px, không cuộn ngang`, async ({ browser }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(400_000); // ca đi ~25 bảng + chụp ảnh: máy tải 40+ tốn ~190–290 s (đo K-251230-480), 150 s cắt ngang giữa chừng
     const { page, errors, close } = await phonePage(browser, { width: ph.w, height: ph.h });
     // Splash
     await page.goto('/?res=1&splash');

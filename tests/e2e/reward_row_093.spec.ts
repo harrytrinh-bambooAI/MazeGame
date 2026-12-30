@@ -174,7 +174,7 @@ for (const { w, h, sa } of SIZES) {
     test('không có reward-row ở Mê cung tự do và lưới Hành trình', async ({ page }) => {
       await open(page, 'maze');
       await expect(page.getByTestId('reward-row')).toHaveCount(0);
-      await page.getByTestId('journey-sub-back').dispatchEvent('click'); // HUD ván dở có thể phủ nút ở khổ nhỏ (không thuộc E2-8)
+      await page.getByTestId('journey-sub-back').click();
       await expect(page.getByTestId('journey-boss')).toBeVisible();
       await expect(page.getByTestId('reward-row')).toHaveCount(0);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/after-${w}x${h}-grid.png` });
