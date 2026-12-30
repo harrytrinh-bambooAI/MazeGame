@@ -1,0 +1,33 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/coop508.spec.ts:104:3 › T2 3 bé coop khổ A 667x375: thẻ chủ phòng, vai Q6, dấu vai, hoàn thành, thưởng (26.2s)
+  ✘  2 [chromium] › tests/e2e/coop508.spec.ts:104:3 › T2 3 bé coop khổ B 932x430: thẻ chủ phòng, vai Q6, dấu vai, hoàn thành, thưởng (41.9s)
+  ✓  3 [chromium] › tests/e2e/coop508.spec.ts:104:3 › T2 3 bé coop khổ C 812x375: thẻ chủ phòng, vai Q6, dấu vai, hoàn thành, thưởng (28.1s)
+
+
+  1) [chromium] › tests/e2e/coop508.spec.ts:104:3 › T2 3 bé coop khổ B 932x430: thẻ chủ phòng, vai Q6, dấu vai, hoàn thành, thưởng 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      157 |       const s0 = (await quests(A)).find((q) => q.mark === 'light')!.progress;
+      158 |       for (const l of lamps) await pressAt(A, B, 1, l.id);
+    > 159 |       await expect.poll(async () => (await quests(A)).every((q) => q.progress >= q.target), { timeout: 15_000 }).toBe(true);
+          |                                                                                                                  ^
+      160 |       rec(`T2.${key}.lamps`, { seat0LampProgress: s0 });
+      161 |       await A.waitForTimeout(1500);
+      162 |       const after = await Promise.all(pages.map(chr));
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t508/tests/e2e/coop508.spec.ts:159:114
+
+    Error Context: ../t508ev/out-t2/e2e-coop508-T2-3-bé-coop-k-fd8dd-6-dấu-vai-hoàn-thành-thưởng-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/e2e/coop508.spec.ts:104:3 › T2 3 bé coop khổ B 932x430: thẻ chủ phòng, vai Q6, dấu vai, hoàn thành, thưởng 
+  2 passed (1.7m)
+EXIT 1

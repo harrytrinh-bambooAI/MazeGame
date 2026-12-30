@@ -1,0 +1,4 @@
+import base from './playwright.config';
+import { defineConfig } from '@playwright/test';
+const CH = '/Users/harry/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing';
+export default defineConfig({ ...base, projects: [{ name: 'chromium', testMatch: 'e2e/**/*.spec.ts', use: { ...(base.projects as any)[0].use, launchOptions: { executablePath: CH } } }] });

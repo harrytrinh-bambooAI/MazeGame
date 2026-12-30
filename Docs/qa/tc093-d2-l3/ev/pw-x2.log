@@ -1,0 +1,8 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/coop508.spec.ts:472:1 › T7 X-2: tổ 2 bé vào Thử Luyện (trial-go + hộp cảnh báo), bé ngã được đỡ, cả đội thua → về Làng (PD-583) (15.7s)
+  ✓  2 [chromium] › tests/e2e/coop508.spec.ts:506:1 › T7b X-2: tổ 2 bé, ván mang id Thử Luyện (|s=TL-…) + earnLive: thua cả đội theo luồng đội có sẵn, không nhánh "Về Làng một mình" (22.9s)
+  ✓  3 [chromium] › tests/e2e/coop508.spec.ts:584:1 › T7c X-2 bước 1: sảnh tổ 2 bé chỉ có quest chính + Hai Đèn, không đường vào Thử Luyện (PD-620) (24.1s)
+
+  3 passed (1.1m)

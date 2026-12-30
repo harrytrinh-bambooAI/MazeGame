@@ -1,5 +1,5 @@
 # Bug · TC-093-D2 lô 2 · Tiara (QT-3)
-Phiên bản: v1.00 · 2026-12-30 · (Tester) Tiara · thẻ K-251230-483 · nền `origin/release/0.9.3` 502982f3
+Phiên bản: v1.01 · 2026-12-30 · (Tester) Tiara · thẻ K-251230-483, đóng bug ở K-251230-508 · nền `origin/release/0.9.3` 502982f3 (bug) → 391cd6ae (verify)
 
 Probe: `Docs/qa/tc093-d2-l2/ev/specs/coop483.spec.ts.txt` (đổi tên thành `tests/e2e/coop483.spec.ts` trong worktree 0.9.3, cần `pw.t483.config.ts.txt` làm config nếu cần chromium khác; chạy `RELAY_PORT=5343 VITE_RELAY_URL=ws://127.0.0.1:5343/lan PW_PORT=5341 npx playwright test --project=chromium --workers=1 --trace=off tests/e2e/coop483.spec.ts -g "<tên ca>"`; không commit vào `tests/`). Chưa tạo thẻ bằng `queue.py bug` (chờ main / QC lead phân PIC và story, như BUGS-093-L1 / L3).
 
@@ -15,5 +15,12 @@ Probe: `Docs/qa/tc093-d2-l2/ev/specs/coop483.spec.ts.txt` (đổi tên thành `t
 - **Info** · TC 9-14 cần bản ghi Ben đã soát diff golden / sim; không thấy trong repo.
 - **Info** · giới hạn 150 s do relay / session (`readSavedSeat` `reserveMs` 150 000), `World.rejoinSeat` không tự giới hạn; rớt 160 s thật: B rời tổ, A làm xong một mình.
 
+## Trạng thái sau verify (K-251230-508, tip 391cd6ae)
+| ID | Trạng thái | Bằng chứng verify |
+|---|---|---|
+| BUG-093-D2-L2-01 | **Closed** | 3 context + relay LAN thật, 3 khổ: ghế 0 ✋, ghế 1 💡, ghế 2 ✋ trên CẢ máy khách, 46×46, 0 cuộn (`tc093-d2-l3/ev/p508-t2.jsonl` `T2.A/B/C.marks`; khổ B chạy lại riêng xanh `p508-t2b.jsonl`). Test Dev `role_mark_relay_093` 3/3 xanh (667, 932, 812 sa21) |
+| BUG-093-D2-L2-02 | **Closed** | `quest-reward` của «Hai Đèn» = đúng 1 `🎁`, 0 `⭐`, 0 `🪙`, 0 số, 3 khổ (`p508-t4.jsonl` `T4.*.board.r1`) |
+
 ## Lịch sử
+- v1.01 · 2026-12-30 · +mục Trạng thái sau verify: L2-01, L2-02 Closed trên 391cd6ae · (Tester) Tiara, K-251230-508
 - v1.00 · 2026-12-30 · tạo · (Tester) Tiara, K-251230-483

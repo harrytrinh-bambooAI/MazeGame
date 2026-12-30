@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/coop508.spec.ts:617:1 › T7d X-2: tổ thường 2 bé (không coop) trial-go: nút, cờ đổi, hộp thoại, tổ có bị đổi màn không (22.8s)
+
+  1 passed (28.9s)
