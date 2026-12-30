@@ -172,11 +172,57 @@ registerSkill('root_zone', {
   },
 });
 
+/**
+ * Hóa Bóng (Sát Thủ): tàng hình `durationMs` (mặc định 3000). Quái bỏ mục tiêu ở tick kế tiếp (`World.pickTarget`, `updateAggro`); hết ẩn khi đủ giờ,
+ * khi đánh / gây sát thương, hoặc khi bị trúng (`World.breakStealth`). Cast không tự làm hết ẩn.
+ */
+registerSkill('stealth', {
+  release(w, s, h) {
+    h.stealthUntil = w.time + num(s, 'durationMs', 3000);
+  },
+});
+
+/**
+ * Lướt sau lưng (`behind: 1`): chọn quái sống gần nhất trong tầm lướt (có đường nhìn; hòa theo thứ tự mảng), lướt tới điểm CÁCH quái 1 ô ngược hướng quái nhìn.
+ * Điểm đó đặc / bị tường chắn → lướt thường tới quái. Không có quái trong tầm → null (lướt theo hướng nhìn như cũ).
+ */
+function behindPlan(w: World, h: Hero, reach: number): { dir: { x: number; y: number }; len: number; face: { x: number; y: number } } | null {
+  let q: (typeof w.enemies)[number] | null = null;
+  let qd = Infinity;
+  for (const e of w.enemies) {
+    if (!e.alive || !e.targetable) continue;
+    const d = Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y);
+    if (d > reach + e.radius || d >= qd || !w.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y)) continue;
+    q = e;
+    qd = d;
+  }
+  if (!q) return null;
+  const dest = { x: q.pos.x - q.facing.x * TILE, y: q.pos.y - q.facing.y * TILE };
+  const norm = (dx: number, dy: number) => {
+    const l = Math.hypot(dx, dy) || 1;
+    return { x: dx / l, y: dy / l };
+  };
+  const face = norm(q.pos.x - dest.x, q.pos.y - dest.y);
+  if (!w.grid.isSolid(Grid.tileOf(dest.x), Grid.tileOf(dest.y)) && w.grid.clearPath(h.pos, dest, h.radius)) {
+    return { dir: norm(dest.x - h.pos.x, dest.y - h.pos.y), len: Math.hypot(dest.x - h.pos.x, dest.y - h.pos.y), face };
+  }
+  return { dir: norm(q.pos.x - h.pos.x, q.pos.y - h.pos.y), len: Math.max(0, qd - q.radius - h.radius), face: norm(q.pos.x - h.pos.x, q.pos.y - h.pos.y) };
+}
+
 /** Bước Chân Sấm: lao ngắn theo hướng nhìn, dừng trước tường; đẩy quái dọc đường sang hai bên. */
 registerSkill('dash', {
   release(w, s, h) {
-    const total = num(s, 'tiles', 3) * TILE;
-    const f = { ...h.facing };
+    let total = num(s, 'tiles', 3) * TILE;
+    let f = { ...h.facing };
+    let faceAfter: { x: number; y: number } | null = null;
+    if (num(s, 'behind') > 0) {
+      const plan = behindPlan(w, h, total);
+      if (plan) {
+        f = plan.dir;
+        total = plan.len;
+        faceAfter = plan.face;
+      }
+    }
     const push = num(s, 'pushRadius', 70);
     const force = num(s, 'pushForce', 380);
     const stun = num(s, 'stunMs');
@@ -215,6 +261,7 @@ registerSkill('dash', {
         w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
       }
     }
+    if (faceAfter) h.setFacing(faceAfter.x, faceAfter.y); // lướt sau lưng: quay mặt về quái để đánh ngay
     h.prev = { ...h.pos };
     h.iframesUntil = Math.max(h.iframesUntil, w.time + 350);
     w.emit({ type: 'zoneOn', x: h.pos.x, y: h.pos.y, radius: 48, ms: 300, fx: 'dash' });

@@ -224,25 +224,35 @@ export function getBehavior(key: string): Behavior {
 
 export const dist = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** Phát hiện / bỏ đuổi người chơi: thấy BẤT KỲ bé còn đứng trong tầm nhìn thì đuổi; bỏ đuổi khi bé gần nhất đã xa. */
-function updateAggro(e: Enemy, w: World) {
+/**
+ * Phát hiện / bỏ đuổi người chơi: thấy BẤT KỲ bé còn đứng trong tầm nhìn thì đuổi; bỏ đuổi khi bé gần nhất đã xa.
+ * 0.9.6: bé đang tàng hình không được thấy / đuổi (chỉ khi `w.anyStealth`). Trả true khi quái không còn mục tiêu CHỈ vì mọi bé còn đứng đều đang ẩn.
+ */
+function updateAggro(e: Enemy, w: World): boolean {
   const pool = w.targetPool;
+  const hide = w.anyStealth;
+  let hiddenOnly = false;
   const sight = e.def.sightTiles * e.sightMul * TILE;
   let nearest = Infinity;
   let seen = false;
   for (let i = 0; i < pool.length; i++) {
     const h = pool[i]!;
     if (h.state === 'down') continue;
+    if (hide && w.isHidden(h)) {
+      hiddenOnly = true;
+      continue;
+    }
     const d = dist(e.pos, h.pos);
     if (d < nearest) nearest = d;
     if (!e.aggro && !seen && d <= sight && w.grid.lineOfSight(e.pos.x, e.pos.y, h.pos.x, h.pos.y)) seen = true;
   }
   if (nearest === Infinity) {
     e.aggro = false;
-    return;
+    return hiddenOnly;
   }
   if (!e.aggro && seen) e.aggro = true;
   else if (e.aggro && (nearest > sight * 2 || dist(e.pos, e.home) > 14 * TILE)) e.aggro = false;
+  return false;
 }
 
 /** Đi về phía điểm đích: thẳng nếu đường trống, ngược lại theo trường dòng chảy. */
@@ -295,8 +305,13 @@ export function common(e: Enemy, w: World, dt: number): boolean {
     w.emit({ type: 'enemyFx', uid: e.uid, fx: 'transform', x: e.pos.x, y: e.pos.y });
     return true;
   }
-  updateAggro(e, w);
+  const lost = updateAggro(e, w);
   if (!e.aggro && (e.state === 'chase' || e.state === 'idle' || e.state === 'return')) {
+    // 0.9.6: mất mục tiêu vì bé tàng hình → đứng yên, giữ hướng nhìn / đi cuối cùng (mặc định nhìn xuống); không gọi `rng`, không phạt quái.
+    if (lost) {
+      e.state = 'idle';
+      return true;
+    }
     if (dist(e.pos, e.home) > TILE * 2) {
       e.state = 'return';
       moveToward(e, w, e.home, e.def.speed * 1.4, dt, true);

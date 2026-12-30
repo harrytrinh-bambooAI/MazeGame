@@ -476,6 +476,8 @@ export const CombatSchema = z.object({
   /** Cân bằng theo số người (khóa "1" "2" "3"). */
   /** PD-634: trần tổng quái thường khi chơi một mình, theo id vùng (vắng = không trần). */
   soloEnemyCap: z.record(z.string(), z.number().int().positive()).default({}),
+  /** 0.9.6 (S96-08): tàng hình — boss chỉ giảm ưu tiên bé đang ẩn (hệ số nhân lên đe dọa); đòn hiểm tính khi góc quái nhìn ↔ quái → bé lớn hơn `backstabArcDeg`. */
+  stealth: z.object({ bossPriorityMul: z.number().gt(0).max(1), backstabArcDeg: z.number().min(90).max(180) }).default({ bossPriorityMul: 0.5, backstabArcDeg: 120 }),
   partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),
 });
 export type CombatDef = z.infer<typeof CombatSchema>;
