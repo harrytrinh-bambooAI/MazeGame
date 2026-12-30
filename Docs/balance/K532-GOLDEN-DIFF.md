@@ -1,5 +1,5 @@
 # K532 · Báo cáo khác biệt golden (trần quái một mình, PD-634)
-Phiên bản: v1.01 · 2026-12-30 · (Dev FE) Hank (FE-2); mục Ben soát: (Tech Lead) Ben (TL-1), K-251230-532 · thẻ K-251230-532 · sprint 0.9.5
+Phiên bản: v1.02 · 2026-12-30 · (Dev FE) Hank (FE-2); mục Ben soát: (Tech Lead) Ben (TL-1), K-251230-532 · thẻ K-251230-532 · sprint 0.9.5
 Nguồn: `Docs/product/US-K531-CAP-SOLO.md` v1.00 (Mia); `Docs/balance/ROOT-K531.md` v1.00 (Ben); công cụ `npm run golden:update-m4 -- citadel-gen-guardian-bot` (PD-418). Nền: `origin/release/0.9.4` a666cc0a.
 
 ## Thay đổi code
@@ -31,7 +31,7 @@ Trường đổi (16): hashes 36/36 mốc lệch, đầu tiên mốc 0 · final 
 
 Kẹt (8 hạ): 0/18; cao nhất 7 hạ (Đầm s3 Pháp sư, sát biên). Chromium chưa đo (Helen).
 
-Lý do / story đã duyệt / Ben soát / dòng PD: story US-K531 v1.00 đã duyệt (Mia, TẠM) · PD-634 · Ben soát: xem mục dưới (CHƯA OK, 1 lỗi).
+Lý do / story đã duyệt / Ben soát / dòng PD: story US-K531 v1.00 đã duyệt (Mia, TẠM) · PD-634 · Ben soát: xem mục dưới (OK sau sửa L1, soát lại 30/12).
 
 ## Ben soát
 Kết luận: **CHƯA OK, 1 lỗi phải sửa (L1)**; phần hành vi và golden đạt. Soát trên 50e10aca, worktree tách, probe tạm đã xoá.
@@ -50,6 +50,17 @@ Ghi nhận, không phải lỗi: quái canh nhiệm vụ / quái thêm theo đ�
 
 Bước tiếp: Hank sửa L1 → Ben soát lại diff L1 (không cần chạy lại golden nếu không đổi `src/sim`).
 
+## Ben soát lại L1 + K-534 (v1.02)
+Kết luận: **OK, không lỗi**. L1 đã đóng. Soát `e3812782..c2cf5a0b` (597d142e L1, c2cf5a0b K-534) trên worktree tách.
+
+| # | Điểm soát | Kết quả | Bằng chứng |
+|---|---|---|---|
+| 1 | Phạm vi diff | Đạt | 4 tệp: `src/content/index.ts` +2, `content.test.ts` +7, `soloCap.test.ts` +6/−1, `CHANGELOG.md` +2; không đụng `src/sim` ngoài test, không đụng golden |
+| 2 | Đúng mẫu có sẵn | Đạt | `index.ts:343` (`combat.soloEnemyCap`), `:344` (`quests.templates[].regions`) cùng mẫu `:342` mapSkins: `regionById.has` → `errors.push`, gom và ném `ContentError` ở `:405`. `combat` (:247), `quests` (:324) parse trước, `regionById` (:280) có trước; `soloEnemyCap` mặc định `{}` nên không lỗi khi trống. Không có kiểm `templates` trùng ở chỗ khác |
+| 3 | Test chặn data sai | Đạt | `mist_swam` → `ContentError` + `/soloEnemyCap: vùng mist_swam không tồn tại/`; `forrest` → `ContentError` + `/vùng forrest không tồn tại/`; data thật vẫn tải xanh (mọi test content) |
+| 4 | Gate | Đạt | `vitest run golden.test.ts + src/content + soloCap.test.ts`: 12 tệp, 131/131 (gồm golden 35 kịch bản + 3 ca nhóm, soloCap 8 ca); `tsc --noEmit` exit 0; `check-boundaries` OK |
+
 ## Lịch sử
+- v1.02 · 2026-12-30 · +mục Ben soát lại: L1 (597d142e) và K-534 (c2cf5a0b) OK, gate 131/131, tsc 0, boundaries OK · (Tech Lead) Ben
 - v1.01 · 2026-12-30 · +mục Ben soát: hành vi/golden đạt, 1 lỗi L1 fail-loud khoá vùng soloEnemyCap · (Tech Lead) Ben
 - v1.00 · 2026-12-30 · tạo báo cáo K532 · Hank
