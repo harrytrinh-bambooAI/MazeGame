@@ -1,4 +1,4 @@
-Phiên bản: v1.00 · 2026-12-31
+Phiên bản: v1.01 · 2026-12-31
 
 # 0.9.6 · Nghề Sát Thủ (hệ Ám) · User Story + AC Dev-Ready
 
@@ -181,6 +181,7 @@ Tham số mới `behind: 1` cho behavior `dash` có sẵn. Chiêu dùng: **Nhát
 | AC-096-5-6 | G3 | Boss, tinh anh | Sát Thủ đánh từ sau lưng | Cũng ×2,5 | vitest sim |
 | AC-096-5-7 | TECH v1.02 (trẻ em) | Đòn hiểm trúng | Hiển thị | Hiện **sao vàng**; quái bị đánh văng như mọi nghề; không chữ "giết", không máu | e2e ảnh chụp + quét chuỗi |
 | AC-096-5-8 | luật cứng 2 | Hero không phải Sát Thủ | Trúng từ sau lưng | Hệ số 1 (không `backstabMul`); golden không đổi | golden 35/35 |
+| AC-096-5-9 | PD-646 · Q-PO-8 | Sát Thủ đứng trong vùng **Màn Đêm** (không tàng hình) | Trúng quái **không** từ sau lưng (góc ≤ 120°) | Hệ số 1 (không `backstabMul`); trúng từ sau lưng (> 120°) vẫn ×2,5 như AC-096-5-1; Màn Đêm không tự cho ×2,5 | vitest biên 120° / 121° trong vùng |
 
 ### US-096-6 · Hệ Ám + vòng khắc chế (C)
 
@@ -385,17 +386,22 @@ HUD là canvas Phaser (kiểm qua vùng / hotspot và ảnh chụp); hook kiểm
 
 ## 5. Câu hỏi mở (BA không tự đặt; mỗi câu có mặc định, không chặn)
 
-**Cho Mia (PO): chốt**
+**Mia (PO) đã chốt 8 / 8 (31/12, PD-639..646; TẠM; nhận hết mặc định vì không trái lộ trình đã duyệt, không trái luật trẻ em). Các AC đã viết theo mặc định nay là AC chính thức.**
 
-| # | Câu | Mặc định đề xuất (đã viết vào AC) |
-|---|---|---|
-| Q-PO-1 | Tàng hình hết khi nào: đòn thường, mọi chiêu gây sát thương, nhận sát thương từ bẫy? (G2) | Đòn thường + chiêu gây sát thương + bất kỳ sát thương nhận; Hóa Bóng / Màn Đêm không làm hết |
-| Q-PO-2 | Thẻ nghề Sát Thủ khi `cls2` tắt: ẩn hay hiện "Sắp có"? (G1) | Ẩn (3 thẻ như 0.9.5) |
-| Q-PO-3 | 0.9.6 có gán hệ cho quái 5 vùng không (SPRINT-096 không có thẻ)? Nếu không, vòng khắc chế chỉ kiểm bằng dữ liệu thử (G7). **SPRINT-096 mục 2 ghi "Ám khắc Sáng" nhưng PLAN 3.2 đã bỏ hệ Ánh Sáng; vòng chốt là Ám mạnh với Sét, Sinh Vật mạnh với Ám** | Không gán; Ám mạnh với Sét, yếu với Sinh Vật (theo PLAN 3.2) |
-| Q-PO-4 | Sát Thủ có Lối / cỗ máy riêng ở 0.9.6 không? PLAN 0.10 nói mỗi nghề mới ra "3 Lối đủ 4 tầng", nhưng SPRINT-096 không có thẻ Lối; PLAN 0B.2 có cột "Cỗ máy" | Không ở 0.9.6; 10 chiêu chạy độc lập, không cần động cơ; Lối của Sát Thủ là thẻ riêng sau (PO tạo nếu muốn) |
-| Q-PO-5 | Bộ Bóng Đêm Sao: PLAN 3.4 nói "đủ 12 món" (10 ô đồ + vũ khí tay chính + tay phụ), nhưng nay có 3 vũ khí: bộ có 10 đồ + 3 vũ khí (13 mẫu)? Tỉ lệ rơi? | 10 đồ + 3 vũ khí; dùng bảng rơi boss / vùng có sẵn, tỉ lệ như bộ nghề hiện có |
-| Q-PO-6 | Màn Đêm "bạn khó bị thấy" (G4): coi như tàng hình (loại khỏi pool) hay chỉ giảm tầm phát hiện? | Loại khỏi pool, không hết khi đánh, 5 s |
-| Q-PO-7 | Bản thân Sát Thủ tàng hình mờ bao nhiêu (G5)? | 50 % + viền bóng + 🌙 |
+| # | Chốt | PD | AC chính thức |
+|---|---|---|---|
+| Q-PO-1 | Tàng hình hết khi: đủ 3 s, đòn thường, chiêu gây sát thương, hoặc nhận bất kỳ sát thương (quái / boss / bẫy). Hóa Bóng và Màn Đêm không làm hết | PD-639 | AC-096-2-2..2-5 |
+| Q-PO-2 | Thẻ Sát Thủ **ẩn** khi `cls2` tắt (3 thẻ như 0.9.5), không hiện "Sắp có" | PD-640 | AC-096-1-2, 1-3 |
+| Q-PO-3 | 0.9.6 **không** gán hệ cho quái; vòng chốt Ám mạnh với Sét, Sinh Vật mạnh với Ám (PLAN 3.2); kiểm bằng dữ liệu thử; báo cáo phát hành ghi "vòng khắc chế chưa hiện trong ván". Gán hệ quái = thẻ riêng sau | PD-641 | AC-096-6-2..6-4, 6-9 |
+| Q-PO-4 | Sát Thủ **không** có Lối / cỗ máy riêng ở 0.9.6; 10 chiêu chạy độc lập. Lối Sát Thủ là thẻ riêng sau (đề xuất Jarvis xếp backlog) | PD-642 | mục 0 "Không làm" |
+| Q-PO-5 | Bộ Bóng Đêm Sao = 10 đồ + 3 vũ khí (13 mẫu); rơi theo bảng boss / vùng có sẵn, tỉ lệ như bộ nghề hiện có; không thêm nguồn rơi mới | PD-643 | AC-096-9-1, 9-2, 9-5 |
+| Q-PO-6 | Màn Đêm = loại khỏi pool như tàng hình, không hết khi đánh, 5 s | PD-644 | AC-096-8-10 |
+| Q-PO-7 | Sát Thủ tàng hình hiện mờ 50 % + viền bóng + 🌙 (kích thước Dom chốt ở Q-Dom-1) | PD-645 | AC-096-12-1, 12-2 |
+| Q-PO-8 (từ TECH-SAT-THU-096, Ben `740de10f`) | Đòn hiểm khi đứng trong vùng Màn Đêm: **chỉ tính khi đánh từ sau lưng** (góc > 120°); Màn Đêm **không** cho ×2,5 mọi hướng (chỉ tàng hình thật mới cho, AC-096-5-2) | PD-646 | AC-096-5-9 (mới) |
+
+**3 chỗ nguồn lệch Celine chọn theo PLAN mới nhất: PO xác nhận cả 3 (PD-647):** (1) Sát Thủ dùng **3 vũ khí** (Song Đoản Đao, Phi Tiêu Bóng, Móng Vuốt Bóng; PLAN 0B.1), bản 2 vũ khí ở PLAN 3.1 / 3.4 bỏ (G8); (2) **Ám khắc Sét**, hệ Ánh Sáng đã bỏ (SPRINT-096 mục 2 ghi "Ám khắc Sáng" là chữ cũ); (3) **Cây Trấn Phái 16 nút** theo TRAN-PHAI-ASCENDANCY v1.07, thay cây 5 hướng cũ.
+
+Còn mở: Q-Ben-1..5 (Ben), Q-Kane-1 và số lần lướt của Lướt Liên Hoàn (Kane), Q-Dom-1 (Dom).
 
 **Cho Ben (Tech Lead): kỹ thuật và công sức (S96-02)**
 
@@ -422,4 +428,5 @@ Nguồn: SPRINT-096 (phạm vi và độ sẵn sàng), PLAN 0B.1 / 0B.2 / 3.1 / 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-31 | PO chốt 8 câu Q-PO (PD-639..646, nhận hết mặc định; Q-PO-8 đòn hiểm trong Màn Đêm chỉ tính sau lưng, +AC-096-5-9) + xác nhận 3 chỗ nguồn lệch (PD-647); mục 5 thành bảng chốt; Q-Ben, Q-Kane, Q-Dom giữ mở; thẻ K-251231-553 | (PO) Mia |
 | v1.00 | 2026-12-31 | Bản đầu: 13 US, AC Gherkin dạng bảng (Cho / Khi / Thì), 11 giả định G1–G11, 14 câu mở (Q-PO 7, Q-Ben 5, Q-Kane/Dom 2); thẻ K-251231-548 (S96-01) | (BA) Celine |

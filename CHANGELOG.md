@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Tài liệu: chủ sản phẩm chốt 8 câu mở của nghề Sát Thủ (tàng hình hết khi nào, ẩn thẻ khi chưa bật, chưa gán hệ cho quái, chưa có Lối riêng, bộ Bóng Đêm Sao 10 đồ + 3 vũ khí, đòn hiểm trong Màn Đêm chỉ tính từ sau lưng); game không đổi (Mia, K-251231-553)
 - Tài liệu: kế hoạch kỹ thuật nghề Sát Thủ cho 0.9.6 (tệp cần sửa, thứ tự làm, ước khoảng 17,5 ngày công, giữ nguyên golden, máy cũ không vào phòng có Sát Thủ) và cách làm lực hút Lốc Dao, vùng Màn Đêm, chiêu bóng.
 - Tài liệu: lập bảng số 10 chiêu × 3 vũ khí cho nghề Sát Thủ (mana, hồi chiêu, tầm, sát thương, mốc 10–50, đều trong biên của 3 nghề cũ, số [tạm] chờ đo cân bằng); game không đổi (Kane, K-251231-550)
 - Tài liệu: viết User Story và tiêu chí nghiệm thu cho nghề Sát Thủ ở bản 0.9.6 (13 mục: chọn nghề, tàng hình, quái bỏ mục tiêu, lướt, đòn hiểm, hệ Ám, 3 vũ khí, 10 chiêu, bộ đồ, cây Trấn Phái, chơi nhóm, giao diện); game chưa đổi
