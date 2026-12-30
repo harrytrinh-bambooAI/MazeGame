@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { App } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
 import { kitIconFrame, LOCK_COLOR, popupAtk, skillPopupInfo, type PopupInfo } from '@/app/skillPopupApi';
+import { talentEffectsOf } from '@/domain/character/talents';
 import { kitCombat, kitLoadout, kitLoadoutIds, kitProgressFlags, kitResolve, kitVault, kitWeaponOf, type KitSlot } from '@/domain/character/classKit';
 import { bookFits, ownsVariant, PAGE_KEY, runeFlagPrefix, runeKey, runeOf, tierFlag, tierOf, usesVariant, variantOfSkill } from '@/domain/character/skillBooks';
 import { hasSkillIcon, Icon, stackIconFrame } from './icons';
@@ -50,7 +51,7 @@ export function KitVault({ app, c, inMaze, qty, initialPick }: { app: App; c: Ch
   const vault = kitVault(app.content, c.classId, c.level, c.flags, weapon).map((l) => ({ ...l, skills: l.skills.map((x) => ({ ...x, iconId: x.skill.id, skill: x.skill.variantOf ? { ...x.skill, id: x.skill.variantOf } : x.skill })) }));
   const ids = kitLoadoutIds(app.content, c.classId, c.level, c.flags, weapon);
   const slots = kitLoadout(app.content, c.classId, c.level, c.flags, weapon);
-  const combat = kitCombat(app.content, c.classId, c.level);
+  const combat = kitCombat(app.content, c.classId, c.level, talentEffectsOf(app.content, c.classId, c.flags, weapon));
   const picked = pick ? vault.flatMap((l) => l.skills).find((s) => s.skill.id === pick) : undefined;
   const cfg = app.content.progression.skillBooks;
   const atk = popupAtk(app.content, c, app.service.view(c.id)!.items);

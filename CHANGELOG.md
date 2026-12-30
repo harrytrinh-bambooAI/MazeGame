@@ -9,6 +9,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Trấn Phái của Hộ vệ thành cây hình khiên: 8 nhánh (2 Lối, 2 hệ chiêu chọn 1, 2 vũ khí, 2 hỗ trợ), nút giá 1 / 2 / 3, điểm 2 / 3 / 3 / 4 tối đa 12; save cũ tự chuyển sang nút mới, không mất điểm, tẩy xoá cả nút cũ (Brian, K-251230-521 đợt 1 · H-49)
 - Trấn Phái của Pháp sư (16 nút, hệ chiêu chọn 1 trong 3) và Xạ thủ (14 nút, 4 nhánh vũ khí) cũng thành cây vòng tròn riêng của từng nghề, tối đa 12 điểm; save cũ tự chuyển, không mất điểm; kiểm tự động chuyển hết sang cây mới (Brian, K-251230-521 đợt 2 · H-49)
 - Nút Trấn Phái giờ có tác dụng thật: nút lớn của Lối (Kích Phép Pháp sư, Nổ Rộng Hộ vệ…), 23 nút Vũ khí / Hỗ trợ (cầm đúng vũ khí mới sáng); chiêu Trấn Phái đổi tên id theo nghề, save cũ giữ chiêu ở đúng ô, cờ cũ chỉ đếm tầng 1–3 (Brian, K-251230-535 · sửa lỗi Ben K-521)
+- Chỉ số chí mạng hiện ở Balo và Sách kỹ năng giờ cộng cả nút Trấn Phái (Xạ thủ cầm Cung có nút Cung Căng thấy +4,5 %), khớp số trong trận (K-251230-541).
 - Giáp Búa Kim (Hộ vệ cầm Búa) giờ hiện 6 tấm giáp lục giác thép viền năng lượng xanh và vòng nện dưới chân, khớp icon, thay cho vòng tấm đá xám trước đây (Heather, K-251230-522 · H-40 L05)
 - 53 icon chiêu theo vũ khí còn lại (Búa, Gậy 2 tay, Súng, Nỏ, Pháo) vẽ lại cùng kiểu 24 icon trước: hình theo hệ, cách bay theo vũ khí, không còn icon nào trông na ná nhau (Dom, K-251230-519)
 - Điểm Trấn Phái không bao giờ vượt 12 dù save cũ được hoàn thêm điểm: hoàn chỉ giúp có điểm sớm hơn (Charlie, K-251230-527)
