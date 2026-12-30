@@ -59,7 +59,16 @@ for (const size of SIZES) {
           await guest.waitForTimeout(1500);
           await expect(lock(guest)).toHaveCount(0);
           await expect(lock(host)).toHaveCount(0);
+          await expect(guest.locator('[data-testid^="char-cls2-lock-"]')).toHaveCount(0);
         } else {
+          // K-591: thẻ nghề Sát Thủ của khách khoá 🔒 (disabled, nút ≥ 44 px); host không có thẻ khoá.
+          const cardLock = guest.locator('[data-testid^="char-cls2-lock-"]');
+          await expect(cardLock).toHaveCount(1, { timeout: 15_000 });
+          await expect(cardLock).toBeDisabled();
+          const bb = (await cardLock.boundingBox())!;
+          expect(bb.width).toBeGreaterThanOrEqual(44);
+          expect(bb.height).toBeGreaterThanOrEqual(44);
+          await expect(host.locator('[data-testid^="char-cls2-lock-"]')).toHaveCount(0);
           for (const p of [guest, host]) {
             await expect(lock(p)).toHaveCount(1, { timeout: 15_000 });
             await expect(lock(p)).toHaveAttribute('aria-label', /Cập nhật/);

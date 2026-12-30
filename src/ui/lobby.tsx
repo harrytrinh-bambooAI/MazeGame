@@ -9,7 +9,7 @@ import { defaultLanUrl, LAN_ENABLED, LanSession, LAST_KIND_KEY, netChoices, prob
 import { CODE_LEN, CODE_LEN_INTERNET, VILLAGE_REGION, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
 import { pingLevel, PING_BARS } from '@/party/pingLevel';
-import { baseOf, buildSummary, cls2ForParty, coopForParty } from '@/party/summary';
+import { baseOf, buildSummary, cls2ForParty, cls2HostLock, coopForParty } from '@/party/summary';
 import { regionOf, type Member, type RoomError } from '@/net/room';
 import { partyStoryQuest, stageOf, storyIndex } from '@/domain/story/partyStory';
 import { useKeyboardNav, useStore } from './hooks';
@@ -533,6 +533,12 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
     sref.current = app.takeLobbySession(endpoint.kind) ?? new LanSession({ url: endpoint.url, kind: endpoint.kind, WebSocketCtor: WebSocket as never, hero, storage, party6: app.party6, coop: app.coop, cls2: app.cls2 });
   }
   const s = sref.current;
+  // K-591: host thiếu cờ `cls2` → thẻ Sát Thủ khoá 🔒 trong phòng; đang cầm Sát Thủ thì tự đổi sang nhân vật khác (không có thì vẫn bị chặn bắt đầu ở starter).
+  const cls2Locked = s.room.phase === 'lobby' && cls2HostLock(s.room);
+  const swapFrom = cls2Locked && char?.classId === 'assassin' ? mine.find((c) => c.classId !== 'assassin') : undefined;
+  useEffect(() => {
+    if (swapFrom) (setCharId(swapFrom.id), app.toast('🔒🔄', 'info'));
+  }, [swapFrom?.id]);
   const len = codeLen(endpoint.kind);
 
   // Không nối được máy chủ (PD-474): sau 3 lần hỏng LanConnection dừng (state 'idle' sau khi đã thử) → báo rõ, không quay mãi.
@@ -789,13 +795,17 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
           </span>
         )}
         <span class="grow" />
-        {mine.length > 1 && room.phase === 'browsing' && (
+        {((mine.length > 1 && room.phase === 'browsing') || (cls2Locked && mine.some((c) => c.classId === 'assassin'))) && (
           <span class="lb-chars">
-            {mine.slice(0, 4).map((c) => (
-              <button data-nav key={c.id} class={`lb-btn icon${c.id === char?.id ? ' on' : ''}`} onClick={() => setCharId(c.id)} aria-label={c.name}>
-                <Portrait cls={c.classId} g={c.gender === 'female' ? 'f' : 'm'} size={30} />
-              </button>
-            ))}
+            {mine.slice(0, 4).map((c) => {
+              const lock = cls2Locked && c.classId === 'assassin';
+              return (
+                <button data-nav key={c.id} class={`lb-btn icon${c.id === char?.id ? ' on' : ''}`} data-testid={lock ? `char-cls2-lock-${c.id}` : undefined} disabled={lock} onClick={() => !lock && setCharId(c.id)} aria-label={lock ? `${c.name}, cập nhật game để chơi Sát Thủ` : c.name}>
+                  <Portrait cls={c.classId} g={c.gender === 'female' ? 'f' : 'm'} size={30} />
+                  {lock && <i aria-hidden="true">🔒</i>}
+                </button>
+              );
+            })}
           </span>
         )}
         {inRoom && (

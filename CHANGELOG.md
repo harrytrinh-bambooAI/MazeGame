@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chơi nhóm: vào phòng có chủ phòng chưa cập nhật (thiếu cờ cls2) thì thẻ Sát Thủ khoá 🔒, đang cầm Sát Thủ sẽ tự đổi sang bé khác, không làm máy chủ cũ sập (Justin, K-251231-591)
 - Sát Thủ: nút Đao Nhanh (cầm dao găm) giảm hồi chiêu 6 % thật sự; nút giảm hồi chiêu / hồi mana của nghề khác cũng được cộng thay vì bị bỏ qua (Justin, K-251231-592)
 - Sảnh chơi nhóm: ghế Sát Thủ hiện 🔒🔄 khi trong tổ có máy chưa cập nhật (thiếu cờ cls2), kể cả host cũ; bot Sát Thủ có test dùng Hóa Bóng (Charlie, K-251231-589)
 - Sát Thủ sửa nốt lỗi Ben soát: Song Đoản Đao chỉ nhát đầu là đòn hiểm, quái nhìn về mục tiêu khi tính đòn hiểm, Tiêu Nhanh tăng tốc phi tiêu, Tiêu Xa / Tiêu Nảy / Móng Xé có tác dụng thật, hệ Ám / Gió đồng nhất id, màu Sát Thủ cho chế độ 3D (Justin, K-251231-590)

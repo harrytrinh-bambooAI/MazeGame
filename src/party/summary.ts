@@ -110,3 +110,13 @@ export function cls2ForParty(room: Pick<RoomView, 'me' | 'members'>, meCls2: boo
   if (!room.members.some((m) => m.hero?.cls === 'assassin')) return true;
   return room.members.every((m) => (m.seat === room.me ? meCls2 : !!m.f?.includes(CLS2_FLAG)));
 }
+
+/**
+ * K-251231-591 (M7): máy KHÁCH vào phòng mà host đã hello nhưng thiếu cờ `cls2` → không chọn được Sát Thủ trong phòng đó (host 0.9.5 gặp `stealth` sẽ sập).
+ * Host chưa hello (chưa biết cờ) hoặc mình là host → false (host tự có cờ của mình, `cls2ForParty` vẫn chặn bắt đầu).
+ */
+export function cls2HostLock(room: Pick<RoomView, 'me' | 'host' | 'members'>): boolean {
+  if (room.me < 0 || room.me === room.host) return false;
+  const h = room.members.find((m) => m.seat === room.host);
+  return !!h?.hero && !h.f?.includes(CLS2_FLAG);
+}
