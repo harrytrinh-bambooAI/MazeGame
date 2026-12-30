@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { buildContent, RAW_CONTENT, type ClassId, type TalentNode } from '@/content';
 import { masteryFlag } from '@/domain/character/mastery';
 import { skillsFor } from '@/domain/character/skills';
-import { talentFlag, talentTreeOf } from '@/domain/character/talents';
+import { AUX_TILE_PX, talentFlag, talentTreeOf } from '@/domain/character/talents';
+import { TILE } from '../grid';
 import { referenceHeroGear, referenceHeroStats } from '@/domain/testing/heroes';
 import { Bot } from '../bot';
 import { eventsKey, stateKey } from '../golden/scenarios';
@@ -103,6 +104,8 @@ describe('E2-2a · ván n=1 Rừng cờ Trấn Phái tắt: có cờ chiêu ph�
     expect(createHash('sha256').update(`${stateKey(w)}|${ev}`).digest('hex').slice(0, 16) + ':' + hits).toBe(EXPECT[cls]);
   });
 });
+
+it('E2-2a · AUX_TILE_PX (domain) khớp TILE của sim', () => expect(AUX_TILE_PX).toBe(TILE));
 
 describe('G5 · có nút nhỏ → đúng một khoá đổi, đúng δ, trong trần', () => {
   it('mọi nút nhỏ của Lối x tầng 2–3 x ⭐ 0–3', () => {

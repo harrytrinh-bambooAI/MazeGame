@@ -1,6 +1,6 @@
 // Cây Trấn Phái (US-091-7, 091-8, 091-10): ngân sách 8, giá, cổng cấp / nhiệm vụ Thử Luyện. Hàm thuần; luật cây ở domain, sim chỉ nhận số đã tính.
 // Cờ `tal:<classId>:<nodeId>` = true (theo nghề, đổi nghề không mất). T0 (Lối đang chọn) miễn phí; mỗi nghề 2 Lối (US-092-4), ngân sách 8 dùng chung: một Lối trọn tốn 6, Lối kia chỉ còn 2.
-import type { ClassId, Content, StoryQuest, TalentNode, TalentTree } from '@/content';
+import { AUX_PARAM_OF, type AuxKey, type ClassId, type Content, type SkillDef, type StoryQuest, type TalentNode, type TalentTree } from '@/content';
 import { storyDone, storyFlag, storyStatus, type StoryStatus } from '../story/story';
 import { masteryStars } from './mastery';
 
@@ -125,4 +125,22 @@ export function talentQuestsFor(content: Content, classId: ClassId, level: numbe
     if (q && level >= q.minLevel && !out.some((x) => x.quest.id === q.id)) out.push({ quest: q, status: storyStatus(content, { level, flags }, q) });
   }
   return out;
+}
+
+/** Ô lưới (px) của sim (`src/sim/grid.ts` TILE); domain không import sim nên chép, test khoá hai nơi khớp nhau. */
+export const AUX_TILE_PX = 64;
+
+/**
+ * Nút nhỏ của nhánh phụ (E2-2a, EST-093 §8.2 bảng quy đổi): trả chiêu phụ đã cộng `effect` vào ĐÚNG một tham số.
+ * `range` = ô, `radius` = ô × 64 px, `dur` = ms, `slow` = hệ số (sàn 0,1), `cdr` = cooldownMs × (1 − δ) làm tròn ms. |δ| ≤ `cap`.
+ * Khoá không áp cho hành vi này / tham số vắng → trả NGUYÊN chiêu (không tạo khoá, không NaN). Thuần, không sửa chiêu gốc.
+ */
+export function applyAuxMinor(skill: SkillDef, effect: NonNullable<TalentNode['effect']>): SkillDef {
+  const d = Math.sign(effect.delta) * Math.min(Math.abs(effect.delta), effect.cap);
+  if (effect.param === 'cdr') return Object.hasOwn(AUX_PARAM_OF, skill.behavior) ? { ...skill, cooldownMs: Math.round(skill.cooldownMs * (1 - d)) } : skill;
+  const key = Object.hasOwn(AUX_PARAM_OF, skill.behavior) ? AUX_PARAM_OF[skill.behavior]![effect.param as AuxKey] : undefined;
+  const cur = key === undefined ? undefined : skill.params[key];
+  if (key === undefined || typeof cur !== 'number') return skill;
+  const v = effect.param === 'radius' ? cur + d * AUX_TILE_PX : effect.param === 'slow' ? Math.max(0.1, cur + d) : cur + d;
+  return { ...skill, params: { ...skill.params, [key]: v } };
 }

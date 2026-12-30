@@ -2,7 +2,7 @@
 // Domain-only: sim / golden / giao thức không đổi.
 import { buildContent, RAW_CONTENT, type ClassId, type Content } from '@/content';
 import { talentSkillsOf } from './classKit';
-import { talentBuyCheck, talentFlag } from './talents';
+import { applyAuxMinor, talentBuyCheck, talentFlag } from './talents';
 import { storyFlag } from '../story/story';
 
 type F = Record<string, true>;
@@ -75,3 +75,82 @@ describe('A · luật khoá theo nhánh: nhánh phụ hết lock, excludes còn'
   });
 });
 
+// B · 12 nút nhỏ phụ → chiêu phụ. [nút nhỏ, nút lớn, nghề, id chiêu nguồn, kiểm]
+/** radius đổi ô → px: 1 ô = 64 px (khớp TILE của sim, khoá ở lanesMinor.test). */
+const BASE = (id: string) => on.skills.get(id)!;
+const MINORS: [string, string, ClassId, string, (s: { cooldownMs: number; params: Record<string, number | string> }) => void][] = [
+  ['cuu_ho.b1', 'cuu_ho.a', 'guardian', 'thunder_step_2', (s) => expect(s.cooldownMs).toBe(5400)], // cdr 0,1: 6000 × 0,9
+  ['cuu_ho.b2', 'cuu_ho.a', 'guardian', 'thunder_step_2', (s) => expect(s.params['tiles']).toBeCloseTo(5.2)], // range +2 ô
+  ['nui_tran.b1', 'nui_tran.a', 'guardian', 'ice_ring_2', (s) => expect(s.params['radius']).toBe(104 + 64)], // radius +1 ô = +64 px
+  ['nui_tran.b2', 'nui_tran.a', 'guardian', 'ice_ring_2', (s) => expect(s.params['slowMul']).toBeCloseTo(0.35)], // slow −0,1
+  ['tuong_bang.b1', 'tuong_bang.a', 'mage', 'ice_ring_2_v', (s) => expect(s.params['widthTiles']).toBe(4)],
+  ['tuong_bang.b2', 'tuong_bang.a', 'mage', 'ice_ring_2_v', (s) => expect(s.params['durationMs']).toBe(6000)], // dur +2000
+  ['mua_phep.b1', 'mua_phep.a', 'mage', 'light_storm_3', (s) => expect(s.params['radius']).toBe(118 + 64)],
+  ['mua_phep.b2', 'mua_phep.a', 'mage', 'light_storm_3', (s) => expect(s.cooldownMs).toBe(14400)],
+  ['bay_day.b1', 'bay_day.a', 'ranger', 'vine_trap_2_v', (s) => expect(s.params['rootMs']).toBe(3000)], // dur +1000 → rootMs
+  ['bay_day.b2', 'bay_day.a', 'ranger', 'vine_trap_2_v', (s) => expect(s.params['radius']).toBe(44 + 64)],
+  ['phat_xuyen.b1', 'phat_xuyen.a', 'ranger', 'leaf_arrow_1', (s) => expect(s.params['rangeTiles']).toBe(11)],
+  ['phat_xuyen.b2', 'phat_xuyen.a', 'ranger', 'leaf_arrow_1', (s) => expect(s.cooldownMs).toBe(4050)],
+];
+
+describe('B · nút nhỏ phụ đổi đúng một khoá của chiêu phụ', () => {
+  it.each(MINORS)('%s trên %s: đúng khoá, đúng δ; mọi khoá khác y nguyên', (minor, major, cls, src, check) => {
+    const id = `tal_${major.replace('.', '_')}`;
+    const base = skillOf(on, cls, own(cls, major), id)!;
+    const got = skillOf(on, cls, own(cls, major, minor), id)!;
+    check(got);
+    const diff = Object.keys(got.params).filter((k) => got.params[k] !== base.params[k]);
+    expect(diff.length + (got.cooldownMs !== base.cooldownMs ? 1 : 0), minor).toBe(1);
+    expect({ ...got, params: undefined, cooldownMs: undefined }).toEqual({ ...base, params: undefined, cooldownMs: undefined });
+    expect(base.params).toEqual(BASE(src).params); // bản không nút nhỏ giữ số chép
+  });
+  it('không đổi object gốc trong nội dung (thuần)', () => {
+    const before = JSON.stringify(on.talents);
+    skillOf(on, 'guardian', own('guardian', 'cuu_ho.a', 'cuu_ho.b1', 'cuu_ho.b2'), 'tal_cuu_ho_a');
+    expect(JSON.stringify(on.talents)).toBe(before);
+  });
+  it('hai nút nhỏ cùng mua: áp cả hai, thứ tự theo cây (không phụ thuộc thứ tự cờ)', () => {
+    const a = skillOf(on, 'guardian', own('guardian', 'cuu_ho.a', 'cuu_ho.b1', 'cuu_ho.b2'), 'tal_cuu_ho_a')!;
+    const b = skillOf(on, 'guardian', own('guardian', 'cuu_ho.b2', 'cuu_ho.b1', 'cuu_ho.a'), 'tal_cuu_ho_a')!;
+    expect(a).toEqual(b);
+    expect([a.cooldownMs, a.params['tiles']]).toEqual([5400, 5.2]);
+  });
+  it('có cờ nút nhỏ mà không có nút lớn phụ (save sửa tay) → không chiêu', () => {
+    expect(talentSkillsOf(on, 'guardian', own('guardian', 'cuu_ho.b1'))).toEqual([]);
+  });
+  it('cờ Trấn Phái tắt → không đổi gì', () => expect(talentSkillsOf(off, 'guardian', own('guardian', 'cuu_ho.a', 'cuu_ho.b1'))).toEqual([]));
+});
+
+describe('B · applyAuxMinor (zero-trust)', () => {
+  const sk = (b: string, params: Record<string, number | string>, cooldownMs = 1000) => ({ id: 'x', classId: 'mage', name: 'x', key: 'K', unlock: 'u', manaCost: 1, cooldownMs, castMs: 1, behavior: b, params, desc: 'd' }) as never;
+  const eff = (param: string, delta: number, cap: number) => ({ param, delta, cap });
+  it('|δ| kẹp theo cap', () => expect(applyAuxMinor(sk('dash', { tiles: 3 }), eff('range', 5, 2)).params['tiles']).toBe(5));
+  it('slow có sàn 0,1', () => expect(applyAuxMinor(sk('slow_zone', { slowMul: 0.15 }), eff('slow', -0.1, 0.1)).params['slowMul']).toBeCloseTo(0.1));
+  it('cdr làm tròn ms nguyên', () => expect(applyAuxMinor(sk('dash', {}, 6001), eff('cdr', 0.1, 0.1)).cooldownMs).toBe(5401));
+  it('khoá không áp cho hành vi này ("—" trong bảng) hoặc khoá lạ → trả nguyên chiêu', () => {
+    const s = sk('power_shot', { rangeTiles: 9 });
+    expect(applyAuxMinor(s, eff('dur', 1000, 1000))).toBe(s);
+    expect(applyAuxMinor(s, eff('def', 5, 5))).toBe(s);
+    const r = sk('rain', { radius: 100 });
+    expect(applyAuxMinor(r, eff('range', 1, 1))).toBe(r);
+  });
+  it('khoá vắng trong params của chiêu → bỏ qua, không NaN', () => {
+    const s = sk('slow_zone', {});
+    expect(applyAuxMinor(s, eff('slow', -0.1, 0.1))).toBe(s);
+  });
+});
+
+describe('B · nạp nội dung: khoá nhánh phụ fail-loud', () => {
+  const minor = (t: Raw, id: string) => t.trees.flatMap((x) => x.branches).flatMap((b) => b.nodes).find((n) => n.id === id)!;
+  it('nút nhỏ phụ không được đổi chỉ số cả nhân vật (def)', () => {
+    expect(() => build((t) => { minor(t, 'cuu_ho.b1').effect = { param: 'def', delta: 5, cap: 5 }; })).toThrow(/cuu_ho\.b1/);
+  });
+  it('khoá không có trong bảng quy đổi của hành vi (dur trên power_shot) → từ chối', () => {
+    expect(() => build((t) => { minor(t, 'phat_xuyen.b1').effect = { param: 'dur', delta: 1000, cap: 1000 }; })).toThrow(/phat_xuyen\.b1/);
+  });
+  it('dur và slow là khoá hợp lệ (PD-571): Tường Lâu dur +2000, Quái Chậm slow −0,1, Dây Lâu dur +1000', () => {
+    expect(minor(on.talents as unknown as Raw, 'tuong_bang.b2').effect).toEqual({ param: 'dur', delta: 2000, cap: 2000 });
+    expect(minor(on.talents as unknown as Raw, 'nui_tran.b2').effect).toEqual({ param: 'slow', delta: -0.1, cap: 0.1 });
+    expect(minor(on.talents as unknown as Raw, 'bay_day.b1').effect).toEqual({ param: 'dur', delta: 1000, cap: 1000 });
+  });
+});

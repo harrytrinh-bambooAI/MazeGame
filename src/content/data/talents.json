@@ -383,9 +383,9 @@
                 "story": "TL-guardian-30"
               },
               "effect": {
-                "param": "def",
-                "delta": 5,
-                "cap": 5
+                "param": "slow",
+                "delta": -0.1,
+                "cap": 0.1
               }
             }
           ]
@@ -693,9 +693,9 @@
                 "story": "TL-mage-20"
               },
               "effect": {
-                "param": "cdr",
-                "delta": 0.1,
-                "cap": 0.1
+                "param": "dur",
+                "delta": 2000,
+                "cap": 2000
               }
             }
           ]
@@ -1065,9 +1065,9 @@
                 "story": "TL-ranger-20"
               },
               "effect": {
-                "param": "cdr",
-                "delta": 0.1,
-                "cap": 0.1
+                "param": "dur",
+                "delta": 1000,
+                "cap": 1000
               }
             },
             {

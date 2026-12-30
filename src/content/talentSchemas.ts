@@ -88,7 +88,21 @@ export const EnginesSchema = z
 export type EnginesConfig = z.infer<typeof EnginesSchema>;
 
 /** Khoá `effect.param` hợp lệ: chỉ số nhân vật (`characterStats`, kể cả manaRegen / cdr của ItemStatId) hoặc tham số Lối (`LaneParams`). */
-export const EFFECT_PARAMS: readonly string[] = [...ItemStatId.options, ...Params.keyof().options];
+export const EFFECT_PARAMS: readonly string[] = [...ItemStatId.options, ...Params.keyof().options, 'dur', 'slow'];
+
+/**
+ * Nút nhỏ của nhánh phụ (E2-2a, EST-093 §8.2 Q-E1 bảng quy đổi, PD-571): khoá là tham số của CHIÊU PHỤ, không bao giờ là chỉ số nhân vật.
+ * Hành vi → tên tham số của chiêu: `range` (ô), `radius` (ô, đổi sang px ở domain), `dur` (ms), `slow` (hệ số); `cdr` áp cho mọi hành vi (cooldownMs). Khoá vắng = từ chối lúc nạp.
+ */
+export type AuxKey = 'range' | 'radius' | 'dur' | 'slow' | 'cdr';
+export const AUX_PARAM_OF: Readonly<Record<string, Readonly<Partial<Record<AuxKey, string>>>>> = {
+  dash: { range: 'tiles' },
+  slow_zone: { radius: 'radius', dur: 'durationMs', slow: 'slowMul' },
+  ice_wall: { range: 'widthTiles', dur: 'durationMs' },
+  rain: { radius: 'radius' },
+  root_zone: { radius: 'radius', dur: 'rootMs' },
+  power_shot: { range: 'rangeTiles' },
+};
 
 /** Hiệu lực nút nhỏ (0.9.3, E1-6): cộng `delta` vào `param`, tổng không vượt `cap`. Chưa có hiệu lực tới khi E2 nối domain. */
 export const TalentEffectSchema = z
@@ -156,6 +170,15 @@ export const TalentsSchema = z
           if (n.skill && n.kind === 'minor') bad(at('skill'), 'nút nhỏ không được mang chiêu (skill)');
           if (n.skill && n.skill.behavior !== n.skillId) bad(at('skill', 'behavior'), `skill.behavior (${n.skill.behavior}) phải bằng skillId (${n.skillId ?? 'vắng'})`);
           if (n.skill && n.skill.id !== `tal_${n.id.replace('.', '_')}`) bad(at('skill', 'id'), `skill.id phải là tal_${n.id.replace('.', '_')}`);
+          // Nút nhỏ nhánh phụ: khoá là của chiêu phụ, theo bảng quy đổi hành vi của nút lớn trong nhánh (fail-loud).
+          if (n.kind === 'minor' && n.effect && !b.laneId) {
+            const behavior = b.nodes.find((x) => x.kind === 'major' && x.skillId)?.skillId;
+            const p = n.effect.param;
+            const ok = p === 'cdr' ? !!behavior && Object.hasOwn(AUX_PARAM_OF, behavior) : !!behavior && !!AUX_PARAM_OF[behavior]?.[p as AuxKey];
+            if (!ok) bad(at('effect', 'param'), `khoá ${p} không áp cho chiêu phụ ${behavior ?? '(không có nút lớn)'} (bảng quy đổi nhánh phụ)`);
+          }
+          // Nút nhỏ của Lối: khoá là LaneParams của chính Lối (không dur / slow / chỉ số nhân vật).
+          if (n.kind === 'minor' && n.effect && b.laneId && !(Params.keyof().options as readonly string[]).includes(n.effect.param)) bad(at('effect', 'param'), `khoá ${n.effect.param} không phải tham số Lối`);
           for (const r of n.requires) if (!byId.has(r)) bad(at('requires'), `requires trỏ nút không tồn tại: ${r}`);
           for (const x of n.excludes ?? []) {
             const o = byId.get(x);
