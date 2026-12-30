@@ -31,7 +31,8 @@ export function talentOwned(content: Content, classId: ClassId, flags: Flags): S
   const out = new Set<string>();
   if (!tree) return out;
   const lane = talentLaneOf(content, classId, flags);
-  for (const { node, laneId } of nodesOf(tree)) if (flags[talentFlag(classId, node.id)] || (node.tier === 0 && laneId === lane)) out.add(node.id);
+  // Cờ cũ (0.9.2 / 0.9.3) cho nút mới của cây vòng tròn: đọc, không ghi (REVIEW-TP-POE D3); tẩy xoá luôn cờ cũ (D4).
+  for (const { node, laneId } of nodesOf(tree)) if (flags[talentFlag(classId, node.id)] || (node.legacy ?? []).some((l) => flags[talentFlag(classId, l)]) || (node.tier === 0 && laneId === lane)) out.add(node.id);
   return out;
 }
 
@@ -41,7 +42,7 @@ export type TalentState = 'owned' | 'open' | 'level' | 'quest' | 'prev' | 'point
 const nodeState = (content: Content, classId: ClassId, n: TalentNode, laneId: string | undefined, owned: ReadonlySet<string>, level: number, flags: Flags, left: number): TalentState => {
   if (owned.has(n.id)) return 'owned';
   // T0 = "Lối đang chọn" (đổi bằng lệnh talent.pick ở Làng), không mua được bằng talent.buy (US-092-5).
-  if (n.tier === 0) return 'prev';
+  if (n.tier === 0 || n.auto) return 'prev';
   if (n.tier > talentMaxTier(content)) return 'level';
   // Nút đã loại trừ bởi nút kia đã có thì khoá (Tẩy điểm xoá cờ nên gỡ khoá). Nhánh phụ (không Lối) đã có hiệu lực từ E2-2a (chiêu phụ trong talentSkillsOf), không còn khoá tạm.
   if ((n.excludes ?? []).some((x) => owned.has(x))) return 'lock';
@@ -72,7 +73,9 @@ export const talentEarned = (content: Content, classId: ClassId, flags: Flags): 
 export function talentSpend(content: Content, tree: TalentTree, owned: ReadonlySet<string>, level: number, flags: Flags) {
   const all = nodesOf(tree);
   const spent = all.filter(({ node }) => owned.has(node.id)).reduce((a, { node }) => a + node.cost, 0);
-  const left = (content.talents.earnLive ? Math.max(talentEarned(content, tree.classId, flags), spent) : content.talents.budget) - spent;
+  // Cây vòng tròn (có `dir`) luôn tính điểm theo mốc Thử Luyện (TRAN-PHAI L3), không phụ thuộc cờ `earnLive` của cây kiểu cũ.
+  const byMilestone = content.talents.earnLive || tree.branches.some((b) => b.dir);
+  const left = (byMilestone ? Math.max(talentEarned(content, tree.classId, flags), spent) : content.talents.budget) - spent;
   return { spent, left, nodes: all.map(({ node, laneId }) => ({ id: node.id, tier: node.tier, cost: node.cost, state: nodeState(content, tree.classId, node, laneId, owned, level, flags, left) })) };
 }
 
@@ -88,11 +91,13 @@ export function talentBuyCheck(content: Content, classId: ClassId, nodeId: strin
   return st === 'open' ? { ok: true, node } : { ok: false, reason: st };
 }
 
-/** Cờ phải xoá khi tẩy: mọi nút giá ≥ 1 của nghề. Cờ T0 và `mastery:*` không bao giờ bị xoá. */
+/** Cờ phải xoá khi tẩy: mọi nút giá ≥ 1 của nghề và cờ cũ quy đổi. Cờ T0 và `mastery:*` không bao giờ bị xoá. */
 export function talentRespecFlags(content: Content, classId: ClassId, flags: Flags): string[] {
   const tree = talentTreeOf(content, classId);
   if (!tree) return [];
-  return nodesOf(tree).filter(({ node }) => node.cost >= 1 && flags[talentFlag(classId, node.id)]).map(({ node }) => talentFlag(classId, node.id));
+  // Cờ cũ (`legacy`, kể cả nút không còn trong cây) cũng xoá, nếu không tẩy xong vẫn quy đổi lại thành nút mới (REVIEW-TP-POE D4).
+  const ids = new Set(nodesOf(tree).flatMap(({ node }) => (node.cost >= 1 ? [node.id] : []).concat(node.legacy ?? [])));
+  return [...ids].filter((id) => flags[talentFlag(classId, id)]).map((id) => talentFlag(classId, id));
 }
 
 /** Tẩy chỉ ở Làng (vùng `village`); `levelId` là id nơi đang đứng ("village", "gen:forest:…|…", "boss:…"). */
@@ -130,6 +135,46 @@ export function talentQuestsFor(content: Content, classId: ClassId, level: numbe
     const q = node.gate.story ? content.storyById.get(node.gate.story) : undefined;
     // Hai Lối cùng nghề dùng chung nhiệm vụ Thử Luyện của nghề (US-092-3): mỗi nhiệm vụ chỉ một lần.
     if (q && level >= q.minLevel && !out.some((x) => x.quest.id === q.id)) out.push({ quest: q, status: storyStatus(content, { level, flags }, q) });
+  }
+  return out;
+}
+
+/**
+ * Tầng thật của Lối theo cây vòng tròn (TRAN-PHAI L5): chưa mua nút = T0; ≥ 1 nút = trần T2; ≥ 2 nút hoặc 1 nút giá ≥ 2 = trần T3;
+ * tầng thật = min(trần theo nút, tầng theo cổng Thử Luyện của `t1..t3`, tầng tối đa). Chỉ xét Thử Luyện (cờ story), không cần cấp: Thử Luyện chỉ nhận khi đủ cấp.
+ * Nhánh Lối không có `dir` (cây kiểu cũ) → `undefined`, chỗ gọi dùng cách cũ (tầng cao nhất của nút lớn đã có).
+ */
+export function talentLaneTier(content: Content, classId: ClassId, laneId: string, flags: Flags): number | undefined {
+  const branch = talentTreeOf(content, classId)?.branches.find((b) => b.laneId === laneId);
+  if (!branch?.dir) return undefined;
+  const owned = talentOwned(content, classId, flags);
+  const mine = branch.nodes.filter((n) => !n.auto && n.tier > 0 && owned.has(n.id));
+  const cap = mine.length >= 2 || mine.some((n) => n.cost >= 2) ? 3 : mine.length >= 1 ? 2 : 0;
+  let gate = 0;
+  for (const n of branch.nodes.filter((x) => x.auto && x.tier <= 3).sort((a, b) => a.tier - b.tier)) {
+    const q = n.gate.story ? content.storyById.get(n.gate.story) : undefined;
+    // Save cũ: cờ của tầng tự mở (`t1..t3`) cho biết cổng đã qua dù chưa có cờ Thử Luyện (cheat / dữ liệu cũ).
+    if (q && !owned.has(n.id) && !storyDone(content, { level: 0, flags }, q)) break;
+    gate = n.tier;
+  }
+  return Math.min(cap, gate, talentMaxTier(content));
+}
+
+/**
+ * Hiệu lực nút VŨ KHÍ (chỉ khi cầm đúng loại vũ khí của nhánh) và HỖ TRỢ (E2-4, K-535 M1): tổng `delta` (|δ| ≤ `cap`) của từng khoá `effect.param` trên mọi nút đã có.
+ * Nhánh DÒNG (sim, `lanes.ts`) và HỆ CHIÊU (chiêu phụ) không tính ở đây. Cờ TALENT_LIVE tắt / không cờ → rỗng. Thuần, không sửa dữ liệu.
+ */
+export function talentEffectsOf(content: Content, classId: ClassId, flags: Flags | undefined, weapon?: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  const tree = flags && talentLive(content) ? talentTreeOf(content, classId) : undefined;
+  if (!tree || !flags) return out;
+  const owned = talentOwned(content, classId, flags);
+  for (const b of tree.branches) {
+    if ((b.dir !== 'V' && b.dir !== 'H') || (b.dir === 'V' && b.weapon !== weapon)) continue;
+    for (const n of b.nodes) {
+      if (!n.effect || !owned.has(n.id) || n.tier > talentMaxTier(content)) continue;
+      out[n.effect.param] = (out[n.effect.param] ?? 0) + Math.sign(n.effect.delta) * Math.min(Math.abs(n.effect.delta), n.effect.cap);
+    }
   }
   return out;
 }

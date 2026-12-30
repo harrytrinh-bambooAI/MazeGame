@@ -7,7 +7,8 @@ import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
 import { petStage } from '@/domain/album';
 import { skillsFor } from '@/domain/character/skills';
-import { CLASS_KIT_LIVE, kitCombat, kitSkillsFor } from '@/domain/character/classKit';
+import { CLASS_KIT_LIVE, kitCombat, kitSkillsFor, kitWeaponOf } from '@/domain/character/classKit';
+import { talentEffectsOf } from '@/domain/character/talents';
 import { characterGear, characterStats, SET_TIER_LIVE } from '@/domain/items/equipment';
 import type { HeroWeapon } from '@/sim/hero';
 import { Grid, TILE } from '@/sim/grid';
@@ -100,7 +101,7 @@ export class Render3dRun {
       classKit: CLASS_KIT_LIVE,
       creepLive: true, // CREEP-X3 (IN-50)
       castRefund: true,
-      heroKit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level) : null,
+      heroKit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level, talentEffectsOf(content, char.classId, char.flags, kitWeaponOf(content, char, view.items))) : null,
     });
     // Vũ khí/khiên/kỹ năng như MazeScene.applyWeapon.
     const weaponId = char.equipment.weapon;

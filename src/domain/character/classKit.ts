@@ -5,7 +5,7 @@
 import type { ClassDef, ClassId, Content, KitClassDef, KitSkillDef, SkillDef } from '@/content';
 import { applySkillProgress, formFlag, ownsVariant, runeFlagPrefix, runeOf, tierFlag, variantFlag, variantOfSkill } from './skillBooks';
 import { unlockLevel, type SkillKey } from './skills';
-import { applyAuxMinor, talentOwned, talentLive, talentMaxTier, talentTreeOf } from './talents';
+import { applyAuxMinor, AUX_TILE_PX, talentEffectsOf, talentOwned, talentLive, talentMaxTier, talentTreeOf } from './talents';
 
 type Flags = Readonly<Record<string, true>>;
 
@@ -45,18 +45,19 @@ export function kitClassDef(content: Content, cls: ClassDef): ClassDef {
 
 const lerp = (pair: readonly [number, number], level: number, maxLevel: number) => pair[0] + ((pair[1] - pair[0]) * (Math.max(1, Math.min(level, maxLevel)) - 1)) / Math.max(1, maxLevel - 1);
 
-export function kitCombat(content: Content, classId: ClassId, level: number): KitCombat | null {
+/** `tal` = `talentEffectsOf(...)` (nút VŨ KHÍ / HỖ TRỢ của Trấn Phái, K-535 M1): cộng vào chí mạng, hồi máu, đòn thường; vắng = như cũ. */
+export function kitCombat(content: Content, classId: ClassId, level: number, tal: Readonly<Record<string, number>> = {}): KitCombat | null {
   const k = kitClassOf(content, classId);
   if (!k) return null;
   const max = content.progression.maxLevel;
   return {
-    critRate: lerp(k.crit.rate, level, max),
-    critMul: lerp(k.crit.mul, level, max),
-    hpRegenPct: k.hpRegenPct,
+    critRate: lerp(k.crit.rate, level, max) + (tal['crit.rate'] ?? 0),
+    critMul: lerp(k.crit.mul, level, max) + (tal['crit.mul'] ?? 0),
+    hpRegenPct: k.hpRegenPct + (tal.hpRegenPct ?? 0),
     cdr: k.cdr,
     manaRegen: k.manaRegen,
     pierce: k.pierce,
-    basicMul: k.basicMul,
+    basicMul: k.basicMul + (tal.basicMul ?? 0),
   };
 }
 
@@ -208,6 +209,13 @@ function defaultOrder(content: Content, classId: ClassId, pool: SkillDef[]): str
   return [...picks, ...rest];
 }
 
+/** Id chiêu Trấn Phái cũ (0.9.2 / 0.9.3: `tal_<nút cũ>`) → id mới `tal_<nghề>_<nút>` theo `legacy` của nút (K-535 M2). Cờ ô `kitslot:N:<id cũ>` được đọc thành id mới, không ghi lại. */
+function legacySkillIds(content: Content, classId: ClassId): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const b of talentTreeOf(content, classId)?.branches ?? []) for (const n of b.nodes) if (n.skill) for (const l of n.legacy ?? []) out.set(`tal_${l.replace('.', '_')}`, n.skill.id);
+  return out;
+}
+
 /** Ba ô chiêu hiện tại (id), theo cờ `kitslot:*` hợp lệ (chiêu có trong kho, không lặp); ô chưa chọn tự điền gợi ý mặc định; hết chiêu thì null. */
 export function kitLoadoutIds(content: Content, classId: ClassId, level: number, flags?: Flags, weapon?: string): (string | null)[] {
   const pool = kitPool(content, classId, level, weapon, flags);
@@ -215,12 +223,14 @@ export function kitLoadoutIds(content: Content, classId: ClassId, level: number,
   const ids = new Set(byCanon.keys());
   const out: (string | null)[] = [null, null, null];
   const used = new Set<string>();
+  const legacy = legacySkillIds(content, classId);
   for (const slot of [1, 2, 3] as KitSlot[]) {
     const pre = SLOT_PREFIX(slot);
-    const f = flags ? Object.keys(flags).find((x) => x.startsWith(pre) && ids.has(x.slice(pre.length)) && !used.has(x.slice(pre.length))) : undefined;
+    const idOf = (x: string) => legacy.get(x.slice(pre.length)) ?? x.slice(pre.length);
+    const f = flags ? Object.keys(flags).find((x) => x.startsWith(pre) && ids.has(idOf(x)) && !used.has(idOf(x))) : undefined;
     if (f) {
-      out[slot - 1] = byCanon.get(f.slice(pre.length))!;
-      used.add(f.slice(pre.length));
+      out[slot - 1] = byCanon.get(idOf(f))!;
+      used.add(idOf(f));
     }
   }
   const usedIds = new Set(out.filter((x): x is string => !!x));
@@ -233,7 +243,21 @@ export function kitLoadoutIds(content: Content, classId: ClassId, level: number,
 /** Ba ô chiêu (đã áp bậc sách) cho giao diện. */
 export function kitLoadout(content: Content, classId: ClassId, level: number, flags?: Flags, weapon?: string): (SkillDef | null)[] {
   const pool = new Map(kitPool(content, classId, level, weapon, flags).map((s) => [s.id, s]));
-  return kitLoadoutIds(content, classId, level, flags, weapon).map((id) => (id ? kitResolve(content, pool.get(id)!, flags) : null));
+  const tal = talentEffectsOf(content, classId, flags, weapon);
+  return kitLoadoutIds(content, classId, level, flags, weapon).map((id) => (id ? weaponFx(kitResolve(content, pool.get(id)!, flags), tal) : null));
+}
+
+/** Hành vi mà `radius` của chiêu là vùng nổ / vùng đặt (px); `power_shot` / `bounce_shot` thì vùng nổ là `aoeRadius` (nếu có), `radius` của đạn không đổi. */
+const ZONE_BEHAVIORS: readonly string[] = ['slam', 'shield_slam', 'slow_zone', 'root_zone', 'rain'];
+
+/** Nút VŨ KHÍ của Trấn Phái (K-535 M1): chiêu theo vũ khí `radius` + δ ô (vùng nổ / vùng đặt), `range` + δ × tầm bắn (`rangeTiles`). Khoá vắng → giữ nguyên chiêu. */
+function weaponFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDef {
+  if (!(skill as KitSkill).weapon || (!tal.radius && !tal.range)) return skill;
+  const params = { ...skill.params };
+  const aoe = typeof params.aoeRadius === 'number' ? 'aoeRadius' : ZONE_BEHAVIORS.includes(skill.behavior) && typeof params.radius === 'number' ? 'radius' : undefined;
+  if (tal.radius && aoe) params[aoe] = (params[aoe] as number) + tal.radius * AUX_TILE_PX;
+  if (tal.range && typeof params.rangeTiles === 'number') params.rangeTiles = params.rangeTiles * (1 + tal.range);
+  return { ...skill, params };
 }
 
 /** Chiêu gắn phím cho sim (ô 1/2/3 → K/L/Space; `key` của chiêu được đặt theo ô). Thay cho `skillsFor` khi cờ classKit bật. */

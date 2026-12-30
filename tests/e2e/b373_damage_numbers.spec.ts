@@ -21,13 +21,9 @@ async function open(page: Page, cls: string, t4Live = false) {
   await app(page, `await app.runCheat('level 40'); for (const f of ${JSON.stringify(flags)}) await app.runCheat('flag ' + f);`);
   await page.getByLabel('Sách kỹ năng').first().click();
   await page.getByTestId('book-sub-talent').click();
-  await expect(page.getByTestId('talent-tree')).toBeVisible();
+  await expect(page.getByTestId('talent-ring')).toBeVisible();
   return id;
 }
-const buy = async (page: Page, t: number) => {
-  await page.getByTestId(`talent-node-t${t}`).click();
-  await page.getByTestId('talent-buy').click();
-};
 async function frameShot(page: Page, name: string, boxes: { x: number; y: number; w: number; h: number }[]) {
   await page.evaluate((bs) => { for (const q of bs) { const d = document.createElement('div'); d.className = '__frame'; d.style.cssText = `position:fixed;left:${q.x - 3}px;top:${q.y - 3}px;width:${q.w + 6}px;height:${q.h + 6}px;border:3px solid #ff2d2d;z-index:99999;pointer-events:none`; document.body.appendChild(d); } }, boxes);
   await page.screenshot({ path: `${OUT}/${name}.png`, timeout: 30_000, animations: 'disabled' });
@@ -42,12 +38,9 @@ test.describe('B-373 · X-19 số sát thương nổi chồng nhau', () => {
       const cls = 'mage';
       const [A, B] = LANES[cls]!;
       const id = await open(page, cls, false);
-      // Kem có Sét Nhảy và Phép Kích Phép: mua T1–T3 cả hai, đang chọn Phép Kích Phép
-      for (const t of [1, 2, 3]) await buy(page, t);
-      await page.getByTestId(`talent-lane-${B}`).click();
-      for (const t of [1, 2, 3]) await buy(page, t);
-      await page.getByTestId('talent-swap').click();
-      await page.getByTestId('talent-swap-ok').click();
+      // Kem có Sét Nhảy và Phép Kích Phép: cờ tầng T1–T3 cả hai Lối (cây vòng đọc cờ cũ thành nút mới, TRAN-PHAI v1.07), đang chọn Phép Kích Phép
+      const have = [1, 2, 3].flatMap((t) => [`tal:${cls}:${A}.t${t}`, `tal:${cls}:${B}.t${t}`]).concat([`tal:${cls}:${B}.t0`]);
+      await app(page, `for (const f of ${JSON.stringify(have)}) await app.runCheat('flag ' + f);`);
       void A;
       await app(page, `await app.play('${id}', 'gen:forest:x19-667');`);
       await page.waitForFunction(() => !!window.__mca?.maze()?.world, null, { timeout: 60_000 });

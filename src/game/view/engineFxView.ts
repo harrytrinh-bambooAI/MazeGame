@@ -2,7 +2,7 @@
 // Mọi hạt đi qua trần 60 / khung (engineFx.ts); phần vượt thành MỘT vòng to hơn. Giảm chuyển động: giữ kích cỡ, không nhấp nháy.
 import Phaser from 'phaser';
 import type { ClassId, Content } from '@/content';
-import { talentLaneOf, talentLive, talentOwned, talentTreeOf } from '@/domain/character/talents';
+import { talentLaneOf, talentLaneTier, talentLive, talentOwned, talentTreeOf } from '@/domain/character/talents';
 import { TILE } from '@/sim/grid';
 import { COLORS, DEPTH } from '../config';
 import { DamageMerger, EngineParticleBudget, mergedLabel, remoteFx, tierFx } from './engineFx';
@@ -26,7 +26,7 @@ export function engineStyleOf(content: Content, classId: ClassId, flags?: Readon
   const el = content.engines.elementStyles[lane.element];
   const hex = el?.colors[0] ?? '#ffffff';
   const owned = flags ? talentOwned(content, classId, flags) : new Set<string>();
-  const tier = Math.max(0, ...branch.nodes.filter((n) => owned.has(n.id)).map((n) => n.tier));
+  const tier = (flags && lane && talentLaneTier(content, classId, lane.id, flags)) ?? Math.max(0, ...branch.nodes.filter((n) => owned.has(n.id)).map((n) => n.tier));
   // Màu phụ + icon + hình dạng theo Lối (FX-PROGRESSION-094 §4.2): 2 Lối cùng hệ không còn giống nhau; vắng thì như hệ.
   return { color: parseInt(hex.slice(1), 16), tier, icon: lane.fx?.icon ?? el?.icons[0], fxPrefix: el?.fxPrefix, element: lane.element, lane: lane.fx && { color2: lane.fx.color2, shape: lane.fx.shape } };
 }

@@ -7,8 +7,8 @@ import type { App, BaseTab } from '@/app/App';
 import type { CharacterRecord } from '@/domain/records';
 import type { ItemStatId, RarityId, SlotId } from '@/content';
 import { powerOfStats } from '@/domain/character/power';
-import { CLASS_KIT_LIVE, kitCombat } from '@/domain/character/classKit';
-import { talentLive } from '@/domain/character/talents';
+import { CLASS_KIT_LIVE, kitCombat, kitWeaponOf } from '@/domain/character/classKit';
+import { talentEffectsOf, talentLive } from '@/domain/character/talents';
 import { BookWithTalent } from './talentTab';
 import { KEEP_REASON_TEXT, protection } from '@/domain/autosell/autosell';
 import type { CraftResult } from '@/domain/commands/craftCommands';
@@ -466,7 +466,7 @@ function BagLand({ app, inMaze }: { app: App; inMaze: boolean }) {
         recSlots={recSlots}
         stats={stats}
         power={powerOfStats(stats, CLASS_KIT_LIVE)}
-        kit={CLASS_KIT_LIVE ? kitCombat(app.content, c.classId, c.level) : null}
+        kit={CLASS_KIT_LIVE ? kitCombat(app.content, c.classId, c.level, talentEffectsOf(app.content, c.classId, c.flags, kitWeaponOf(app.content, c, view.items))) : null}
         setPieces={best > 0 ? `⭐ ${best}/6` : ''}
         setInfo={bonuses.sets}
         setOpen={showSet}
@@ -566,7 +566,7 @@ function BagTabClassic({ app, inMaze }: { app: App; inMaze: boolean }) {
   const worn = equippedItems(c, view.items);
   const stats = characterStats(app.content, { ...c, classKit: CLASS_KIT_LIVE, setTier: SET_TIER_LIVE }, view.items);
   const bonuses = equipmentBonuses(app.content, c, view.items, SET_TIER_LIVE);
-  const kit = CLASS_KIT_LIVE ? kitCombat(app.content, c.classId, c.level) : null;
+  const kit = CLASS_KIT_LIVE ? kitCombat(app.content, c.classId, c.level, talentEffectsOf(app.content, c.classId, c.flags, kitWeaponOf(app.content, c, view.items))) : null;
   const page = useMemo(
     () =>
       group === 'equipment' || group === 'favorite'

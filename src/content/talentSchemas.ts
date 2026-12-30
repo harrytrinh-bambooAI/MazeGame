@@ -90,7 +90,7 @@ export const EnginesSchema = z
 export type EnginesConfig = z.infer<typeof EnginesSchema>;
 
 /** Khoá `effect.param` hợp lệ: chỉ số nhân vật (`characterStats`, kể cả manaRegen / cdr của ItemStatId) hoặc tham số Lối (`LaneParams`). */
-export const EFFECT_PARAMS: readonly string[] = [...ItemStatId.options, ...Params.keyof().options, 'dur', 'slow'];
+export const EFFECT_PARAMS: readonly string[] = [...ItemStatId.options, ...Params.keyof().options, 'dur', 'slow', 'basicMul', 'hpRegenPct', 'baseSpeed', 'rangedDamage', 'crit.rate', 'crit.mul'];
 
 /**
  * Nút nhỏ của nhánh phụ (E2-2a, EST-093 §8.2 Q-E1 bảng quy đổi, PD-571): khoá là tham số của CHIÊU PHỤ, không bao giờ là chỉ số nhân vật.
@@ -136,14 +136,34 @@ export const TalentNodeSchema = z.object({
   effect: TalentEffectSchema.optional(),
   /** Hành vi chiêu có sẵn trong skills.json (nút lớn của hướng phụ); khớp với skills.json ở bước nạp nội dung. */
   skillId: z.string().min(1).optional(),
-  /** Chiêu phụ [tạm] của nút lớn phụ (E2-2a): SkillDef như `tiers[4].skill` của Lối; `behavior` = `skillId`, id dạng `tal_<nút>`. */
+  /** Chiêu phụ [tạm] của nút lớn phụ (E2-2a): SkillDef như `tiers[4].skill` của Lối; `behavior` = `skillId`, id dạng `tal_<nghề>_<nút>` (không trùng giữa nghề, K-535 L1). */
   skill: TalentSkillSchema.optional(),
   icon: z.string().min(1).optional(),
+  /** Tầng tự mở của Lối (cây vòng tròn): chỉ giữ cổng cấp + Thử Luyện của tầng, không mua được, không hiện trên cây (Ben D1). */
+  auto: z.boolean().optional(),
+  /** Nút cũ (0.9.2 / 0.9.3) mà cờ của nó cho nút này: đọc cờ cũ thành nút mới lúc đọc, không ghi (Ben D3). */
+  legacy: z.array(z.string()).optional(),
+  /** Dòng tác dụng cho bé ở bảng chi tiết: "<icon> <chữ ngắn>" (≤ 3 dòng, TRAN-PHAI-RING §5). */
+  fx: z.array(z.string()).max(3).optional(),
 });
 export type TalentNode = z.infer<typeof TalentNodeSchema>;
 
 /** `laneId` tuỳ chọn: hướng phụ không gắn Lối cỗ máy. */
-export const TalentBranchSchema = z.object({ id: z.string().min(1), laneId: z.string().min(1).optional(), nodes: z.array(TalentNodeSchema).min(1) });
+/** Loại nhánh của cây vòng tròn (TRAN-PHAI L1): L DÒNG · F HỆ CHIÊU (rẽ) · V VŨ KHÍ · H HỖ TRỢ. Vắng `dir` = cây kiểu cũ (Pháp sư, Xạ thủ tới khi làm lại). */
+export const BranchDir = z.enum(['L', 'F', 'V', 'H']);
+export type BranchDir = z.infer<typeof BranchDir>;
+export const TalentBranchSchema = z.object({
+  id: z.string().min(1),
+  laneId: z.string().min(1).optional(),
+  dir: BranchDir.optional(),
+  /** Tên nhánh cho bé ("Lối Khiên", "Vũ khí Kiếm"). */
+  label: z.string().min(1).optional(),
+  /** VŨ KHÍ: đúng một loại vũ khí (id trong weaponTypes). */
+  weapon: z.string().min(1).optional(),
+  /** Màu hệ của nhánh HỆ CHIÊU ("kim", "tho"); DÒNG lấy theo Lối. */
+  el: z.string().min(1).optional(),
+  nodes: z.array(TalentNodeSchema).min(1),
+});
 export const TalentTreeSchema = z.object({ classId: ClassId, kind: z.enum(['class', 'element']), branches: z.array(TalentBranchSchema) });
 export type TalentTree = z.infer<typeof TalentTreeSchema>;
 
@@ -165,15 +185,18 @@ export const TalentsSchema = z
       const byId = new Map(nodes.map((n) => [n.id, n]));
       t.branches.forEach((b, bi) =>
         b.nodes.forEach((n, ni) => {
+          const ring = b.dir !== undefined;
           const at = (...k: (string | number)[]) => ['trees', ti, 'branches', bi, 'nodes', ni, ...k];
           const bad = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message: `nút ${n.id}: ${message}` });
-          if (n.kind === 'minor' && n.cost !== 1) bad(at('cost'), 'nút nhỏ phải có cost = 1');
+          if (!ring && n.kind === 'minor' && n.cost !== 1) bad(at('cost'), 'nút nhỏ phải có cost = 1');
+          if (ring && !n.auto && n.tier > 0 && (n.cost < 1 || n.cost > 3)) bad(at('cost'), 'cây vòng tròn: giá nút 1 / 2 / 3');
+          if (ring && n.auto && n.cost !== 0) bad(at('cost'), 'tầng tự mở phải có cost = 0');
           if (n.kind === 'minor' && n.skillId) bad(at('skillId'), 'nút nhỏ không được đổi cơ chế (skillId)');
           if (n.skill && n.kind === 'minor') bad(at('skill'), 'nút nhỏ không được mang chiêu (skill)');
           if (n.skill && n.skill.behavior !== n.skillId) bad(at('skill', 'behavior'), `skill.behavior (${n.skill.behavior}) phải bằng skillId (${n.skillId ?? 'vắng'})`);
-          if (n.skill && n.skill.id !== `tal_${n.id.replace('.', '_')}`) bad(at('skill', 'id'), `skill.id phải là tal_${n.id.replace('.', '_')}`);
+          if (n.skill && n.skill.id !== `tal_${t.classId}_${n.id.replace('.', '_')}`) bad(at('skill', 'id'), `skill.id phải là tal_${t.classId}_${n.id.replace('.', '_')}`);
           // Nút nhỏ nhánh phụ: khoá là của chiêu phụ, theo bảng quy đổi hành vi của nút lớn trong nhánh (fail-loud).
-          if (n.kind === 'minor' && n.effect && !b.laneId) {
+          if (n.kind === 'minor' && n.effect && !b.laneId && !ring) {
             const behavior = b.nodes.find((x) => x.kind === 'major' && x.skillId)?.skillId;
             const p = n.effect.param;
             const ok = p === 'cdr' ? !!behavior && Object.hasOwn(AUX_PARAM_OF, behavior) : !!behavior && !!AUX_PARAM_OF[behavior]?.[p as AuxKey];
@@ -194,7 +217,7 @@ export const TalentsSchema = z
       );
       // Mỗi Lối chỉ áp 1 nút nhỏ (R2): hai nút nhỏ cùng nhánh có laneId phải loại trừ nhau, nếu không thì nút thứ hai mua được mà vô tác dụng.
       t.branches.forEach((b, bi) => {
-        if (!b.laneId) return;
+        if (!b.laneId || b.dir) return;
         const minors = b.nodes.filter((n) => n.kind === 'minor');
         minors.forEach((a, i) =>
           minors.slice(i + 1).forEach((c) => {

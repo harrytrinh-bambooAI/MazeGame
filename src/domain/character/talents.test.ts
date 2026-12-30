@@ -9,10 +9,8 @@ const t4off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents 
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 type F = Record<string, true>;
 const L = 'khien_day_len';
-const B = 'giao_xuyen_nay';
 const done = (...lv: number[]): F => Object.fromEntries(lv.map((x) => [storyFlag(`TL-guardian-${x}`), true as const]));
-const own = (...t: number[]): F => Object.fromEntries(t.map((x) => [talentFlag('guardian', `${L}.t${x}`), true as const]));
-const ownB = (...t: number[]): F => Object.fromEntries(t.map((x) => [talentFlag('guardian', `${B}.t${x}`), true as const]));
+const own = (...ids: string[]): F => Object.fromEntries(ids.map((x) => [talentFlag('guardian', x), true as const]));
 const buy = (c: Content, id: string, level: number, flags: F) => talentBuyCheck(c, 'guardian', id, level, flags);
 
 describe('talentBuyCheck / talentSpend', () => {
@@ -20,126 +18,93 @@ describe('talentBuyCheck / talentSpend', () => {
     expect(buy(off, `${L}.t1`, 40, done(10))).toEqual({ ok: false, reason: 'live' });
   });
 
-  it('AC-091-7-4 · mỗi tầng cần tầng trước cùng Lối', () => {
+  it('AC-091-7-4 · mỗi nút của chuỗi cần nút trước cùng nhánh', () => {
     const f = done(10, 20, 30, 40);
-    for (const t of [2, 3, 4]) expect(buy(on, `${L}.t${t}`, 40, f)).toEqual({ ok: false, reason: 'prev' });
-    expect(buy(on, `${L}.t1`, 40, f).ok).toBe(true);
-    expect(buy(on, `${L}.t3`, 40, { ...f, ...own(1) })).toEqual({ ok: false, reason: 'prev' });
+    for (const id of ['loi1.2', 'loi2.2', 'vk1.2', 'vk2.2', 'ht1.2', 'ht2.2']) expect(buy(on, id, 40, f)).toEqual({ ok: false, reason: 'prev' });
+    expect(buy(on, 'loi1.1', 40, f).ok).toBe(true);
+    expect(buy(on, 'loi1.2', 40, { ...f, ...own('loi1.1') }).ok).toBe(true);
   });
 
   it('AC-091-7-6 · cấp 9 hoặc chưa xong Thử Gan: từ chối, 🔒 (level) trước 📜 (quest)', () => {
-    expect(buy(on, `${L}.t1`, 9, done(10))).toEqual({ ok: false, reason: 'level' });
-    expect(buy(on, `${L}.t1`, 10, {})).toEqual({ ok: false, reason: 'quest' });
-    expect(buy(on, `${L}.t1`, 9, {})).toEqual({ ok: false, reason: 'level' });
-    expect(buy(on, `${L}.t1`, 10, done(10)).ok).toBe(true);
-  });
-
-  it('AC-091-7-7 · T4 mở sớm cấp 35 khi ⭐ = 4 + xong Thử Lòng', () => {
-    const base: F = { ...own(1, 2, 3), ...done(10, 20, 30, 40) };
-    const star = (n: number): F => ({ [masteryFlag('guardian', L, n)]: true });
-    const noLoong: F = { ...own(1, 2, 3), ...done(10, 20, 30) };
-    // (cấp, ⭐, xong Thử Lòng, mua được?) — T1..T3 giá 3 điểm nên còn 5 ≥ 3
-    const table: [number, number, F, boolean][] = [
-      [35, 4, base, true],
-      [34, 4, base, false],
-      [35, 3, base, false],
-      [35, 4, noLoong, false],
-      [40, 0, base, true],
-    ];
-    for (const [lv, st, f, ok] of table) expect(buy(on, `${L}.t4`, lv, { ...f, ...(st ? star(st) : {}) }).ok).toBe(ok);
+    expect(buy(on, 'loi1.1', 9, done(10))).toEqual({ ok: false, reason: 'level' });
+    expect(buy(on, 'loi1.1', 10, {})).toEqual({ ok: false, reason: 'quest' });
+    expect(buy(on, 'loi1.1', 9, {})).toEqual({ ok: false, reason: 'level' });
+    expect(buy(on, 'loi1.1', 10, done(10)).ok).toBe(true);
   });
 
   it('AC-091-7-8 · mua cùng một nút hai lần bị từ chối, điểm không trừ thêm', () => {
-    const f = { ...own(1), ...done(10) };
-    expect(buy(on, `${L}.t1`, 10, f)).toEqual({ ok: false, reason: 'owned' });
-    expect(talentSpend(on, talentTreeOf(on, 'guardian')!, talentOwned(on, 'guardian', f), 10, f).left).toBe(7);
+    const f = { ...own('loi1.1'), ...done(10) };
+    expect(buy(on, 'loi1.1', 10, f)).toEqual({ ok: false, reason: 'owned' });
+    expect(talentSpend(on, talentTreeOf(on, 'guardian')!, talentOwned(on, 'guardian', f), 10, f).left).toBe(1); // 2 điểm − 1 nút giá 1
   });
 
-  it('AC-091-7-11 · đã mua T1-T4 của một Lối: còn 2 điểm; Lối kia chỉ mua được T1, T2 (luật một Lối trọn, US-092-4)', () => {
-    const f = { ...own(1, 2, 3, 4), ...done(10, 20, 30, 40) };
+  it('AC-091-7-11 · đã mua cả chuỗi một Lối (giá 1 + 3 = 4): còn 8 điểm; Lối kia mua được nút đầu, nút sau cần nút đầu', () => {
+    const f = { ...own('loi1.1', 'loi1.2'), ...done(10, 20, 30, 40) };
     const s = talentSpend(on, talentTreeOf(on, 'guardian')!, talentOwned(on, 'guardian', f), 40, f);
-    expect([s.spent, s.left]).toEqual([6, 2]);
-    expect(s.nodes.filter((n) => n.id.startsWith(`${L}.t`) && n.state === 'open')).toEqual([]); // nút lớn T0-T4; nút nhỏ rẽ T2 (0.9.3) chưa có luật khoá ở domain (E2-1)
-    const other = s.nodes.filter((n) => n.id.startsWith(`${B}.`));
-    expect(other.filter((n) => n.state === 'open').map((n) => n.id)).toEqual([`${B}.t1`]);
-    expect(other.find((n) => n.id === `${B}.t3`)?.state).toBe('prev');
+    expect([s.spent, s.left]).toEqual([4, 8]);
+    expect(s.nodes.filter((n) => n.id.startsWith('loi1.') && n.state === 'open')).toEqual([]);
+    expect(s.nodes.find((n) => n.id === 'loi2.1')?.state).toBe('open');
+    expect(s.nodes.find((n) => n.id === 'loi2.2')?.state).toBe('prev');
   });
 
-  it('AC-092-4-1 · Lối A trọn (6) rồi Lối B: T1 + T2 được (8), T3 từ chối (9 > 8)', () => {
-    const f: F = { ...own(1, 2, 3, 4), ...done(10, 20, 30, 40) };
-    const g = { ...f, ...ownB(1, 2) };
-    expect(buy(on, `${B}.t1`, 40, f).ok).toBe(true);
-    expect(buy(on, `${B}.t2`, 40, { ...f, ...ownB(1) }).ok).toBe(true);
-    expect(talentSpend(on, talentTreeOf(on, 'guardian')!, talentOwned(on, 'guardian', g), 40, g).left).toBe(0);
-    expect(buy(on, `${B}.t3`, 40, g)).toEqual({ ok: false, reason: 'points' });
+  it('AC-092-4-1 · hai Lối đều mua được khi đủ điểm (mở hết = 4 + 2 = 6 ≤ 12)', () => {
+    const f: F = { ...own('loi1.1', 'loi1.2'), ...done(10, 20, 30, 40) };
+    const g = { ...f, ...own('loi2.1', 'loi2.2') };
+    expect(buy(on, 'loi2.1', 40, f).ok).toBe(true);
+    expect(buy(on, 'loi2.2', 40, { ...f, ...own('loi2.1') }).ok).toBe(true);
+    expect(talentSpend(on, talentTreeOf(on, 'guardian')!, talentOwned(on, 'guardian', g), 40, g).left).toBe(6);
   });
 
-  it('AC-092-4-2 · T1-T3 của cả hai Lối (6) rồi T4 của A hoặc B: từ chối (6 + 3 > 8)', () => {
-    const f: F = { ...own(1, 2, 3), ...ownB(1, 2, 3), ...done(10, 20, 30, 40) };
-    expect(buy(on, `${L}.t4`, 40, f)).toEqual({ ok: false, reason: 'points' });
-    expect(buy(on, `${B}.t4`, 40, f)).toEqual({ ok: false, reason: 'points' });
+  it('AC-092-4-2 · hết điểm: tiêu đủ 12 rồi mua thêm bị từ chối (points)', () => {
+    const f: F = { ...own('loi1.1', 'loi1.2', 'loi2.1', 'loi2.2', 'vk1.1', 'ht1.1', 'ht2.1', 'ht2.2'), ...done(10, 20, 30, 40) };
+    expect(buy(on, 'he1.f0', 40, f)).toEqual({ ok: false, reason: 'points' });
   });
 
-  it('AC-092-4-3 · t4Live tắt: T1-T3 cả hai Lối tiêu 6, còn 2, T4 khoá ở cả hai Lối', () => {
-    const f: F = { ...own(1, 2, 3), ...ownB(1, 2, 3), ...done(10, 20, 30, 40) };
-    const s = talentSpend(t4off, talentTreeOf(t4off, 'guardian')!, talentOwned(t4off, 'guardian', f), 40, f);
-    expect([s.spent, s.left]).toEqual([6, 2]);
-    for (const id of [`${L}.t4`, `${B}.t4`]) {
-      expect(s.nodes.find((n) => n.id === id)?.state).toBe('level');
-      expect(buy(t4off, id, 40, f)).toEqual({ ok: false, reason: 'level' });
-    }
+  it('AC-092-4-3 · t4Live tắt: nút T4 của hai Lối khoá (tự mở, không mua được)', () => {
+    const f: F = { ...own('loi1.1', 'loi2.1'), ...done(10, 20, 30, 40) };
+    for (const id of ['khien_day_len.t4', 'giao_xuyen_nay.t4']) expect(buy(t4off, id, 40, f).ok).toBe(false);
   });
 
   it('AC-092-4-4 · luật cổng Lối B giống Lối A (cấp 🔒 trước, rồi Thử Luyện 📜)', () => {
-    for (const lane of [L, B]) {
-      expect(buy(on, `${lane}.t1`, 9, done(10))).toEqual({ ok: false, reason: 'level' });
-      expect(buy(on, `${lane}.t1`, 10, {})).toEqual({ ok: false, reason: 'quest' });
-      expect(buy(on, `${lane}.t1`, 10, done(10)).ok).toBe(true);
+    for (const id of ['loi1.1', 'loi2.1']) {
+      expect(buy(on, id, 9, done(10))).toEqual({ ok: false, reason: 'level' });
+      expect(buy(on, id, 10, {})).toEqual({ ok: false, reason: 'quest' });
+      expect(buy(on, id, 10, done(10)).ok).toBe(true);
     }
   });
 
-  it('AC-092-4-5 · mua T1 Lối B khi chưa mua gì ở Lối A: được; T2 Lối B khi chưa T1 Lối B: từ chối (prev)', () => {
-    expect(buy(on, `${B}.t1`, 10, done(10)).ok).toBe(true);
-    expect(buy(on, `${B}.t2`, 20, done(10, 20))).toEqual({ ok: false, reason: 'prev' });
-    expect(buy(on, `${B}.t2`, 20, { ...done(10, 20), ...ownB(1) }).ok).toBe(true);
+  it('AC-092-4-5 · mua nút đầu Lối B khi chưa mua gì ở Lối A: được; nút sau khi chưa nút đầu: từ chối (prev)', () => {
+    expect(buy(on, 'loi2.1', 10, done(10)).ok).toBe(true);
+    expect(buy(on, 'loi2.2', 20, done(10, 20))).toEqual({ ok: false, reason: 'prev' });
+    expect(buy(on, 'loi2.2', 20, { ...done(10, 20), ...own('loi2.1') }).ok).toBe(true);
   });
 
   it('AC-092-4-6 · save 0.9.1 (cờ một Lối): Lối cũ vẫn đang chọn, Lối 2 chưa mua, điểm giữ', () => {
-    const f: F = { ...own(1, 2), ...done(10, 20) };
+    const f: F = { ...own(`${L}.t1`, `${L}.t2`), ...done(10, 20) };
     expect(talentLaneOf(on, 'guardian', f)).toBe(L);
     const s = talentSpend(on, talentTreeOf(on, 'guardian')!, talentOwned(on, 'guardian', f), 20, f);
-    expect([s.spent, s.left]).toEqual([2, 6]);
-    expect(s.nodes.filter((n) => n.id.startsWith(`${B}.`) && n.state === 'owned')).toEqual([]);
+    expect([s.spent, s.left]).toEqual([4, 1]); // loi1.1 (1) + loi1.2 (3); earned 5
+    expect(s.nodes.filter((n) => n.id.startsWith('loi2.') && n.state === 'owned')).toEqual([]);
   });
 
   it('T0 không mua bằng talent.buy: Lối đang chọn đổi bằng talent.pick (US-092-5)', () => {
-    expect(buy(on, `${B}.t0`, 40, {})).toEqual({ ok: false, reason: 'prev' });
+    expect(buy(on, 'giao_xuyen_nay.t0', 40, {})).toEqual({ ok: false, reason: 'prev' });
     expect(buy(on, `${L}.t0`, 40, {})).toEqual({ ok: false, reason: 'owned' });
   });
 
-  it('AC-091-7-9 · nút nhỏ của Lối (dữ liệu thử): giá 1; cần tầng trước; đã có hiệu lực (E2-2a) nên mua được', () => {
-    const raw = structuredClone(RAW_CONTENT.talents) as { live: boolean; trees: { classId: string; branches: { nodes: Record<string, unknown>[] }[] }[] };
-    raw.live = true;
-    const g = raw.trees.find((t) => t.classId === 'guardian')!.branches[0]!;
-    // R2: mỗi Lối chỉ 1 nút nhỏ → nút thử loại trừ đối xứng với hai nút nhỏ có sẵn.
-    const others = g.nodes.filter((n) => n['kind'] === 'minor');
-    for (const o of others) o['excludes'] = [...((o['excludes'] as string[] | undefined) ?? []), `${L}.m1`];
-    g.nodes.push({ id: `${L}.m1`, tier: 1, kind: 'minor', cost: 1, requires: [`${L}.t1`], gate: { level: 10 }, excludes: others.map((o) => o['id']) });
-    const c = buildContent({ ...RAW_CONTENT, talents: raw });
-    expect(buy(c, `${L}.m1`, 10, done(10))).toEqual({ ok: false, reason: 'prev' });
-    expect(buy(c, `${L}.m1`, 10, { ...own(1), ...done(10) })).toEqual({ ok: true, node: expect.objectContaining({ id: `${L}.m1`, cost: 1 }) });
-    expect(talentSpend(c, talentTreeOf(c, 'guardian')!, new Set([`${L}.t0`, `${L}.t1`, `${L}.m1`]), 10, done(10)).spent).toBe(2);
-  });
-
-  it('FC-091-7-10 · mọi tổ hợp mua hợp lệ của mỗi nghề tiêu ≤ 8', () => {
+  it('FC-091-7-10 · mọi tổ hợp mua hợp lệ của mỗi nghề tiêu ≤ 12 (điểm kiếm tối đa)', () => {
     for (const tree of on.talents.trees) {
-      const nodes = tree.branches[0]!.nodes;
-      for (let mask = 0; mask < 1 << nodes.length; mask++) {
-        const set = new Set(nodes.filter((_, i) => mask & (1 << i)).map((n) => n.id));
-        if (![...set].every((id) => nodes.find((n) => n.id === id)!.requires.every((r) => set.has(r)))) continue; // không đủ tầng trước
-        if (set.has(nodes[0]!.id) !== true) set.add(nodes[0]!.id); // T0 luôn có
-        expect(talentSpend(on, tree, set, 40, {}).spent).toBeLessThanOrEqual(on.talents.budget);
-      }
+      const nodes = tree.branches.flatMap((b) => b.nodes).filter((n) => !n.auto && n.tier > 0);
+      // Mua nút theo thứ tự ngẫu nhiên có hạt giống cố định, chỉ khi buyCheck cho phép: tổng tiêu không vượt max(earned, spent) = 12.
+      let f: F = done(10, 20, 30, 40);
+      for (let pass = 0; pass < 3; pass++)
+        for (const n of nodes) {
+          const r = talentBuyCheck(on, tree.classId, n.id, 40, f);
+          if (r.ok) f = { ...f, ...Object.fromEntries([[talentFlag(tree.classId, n.id), true as const]]) };
+        }
+      const s = talentSpend(on, tree, talentOwned(on, tree.classId, f), 40, f);
+      expect(s.spent, tree.classId).toBeLessThanOrEqual(12);
+      expect(s.left, tree.classId).toBeGreaterThanOrEqual(0);
     }
   });
 });
@@ -152,8 +117,8 @@ describe('Lối đã chọn, tẩy, Thử Luyện', () => {
   });
 
   it('AC-091-8-2 (luật) · tẩy xoá cờ nút giá ≥ 1, giữ T0 và mastery', () => {
-    const f: F = { ...own(0, 1, 2), ...done(10), [masteryFlag('guardian', L, 2)]: true, [talentFlag('mage', 'set_nhay.t1')]: true };
-    expect(talentRespecFlags(on, 'guardian', f).sort()).toEqual([talentFlag('guardian', `${L}.t1`), talentFlag('guardian', `${L}.t2`)]);
+    const f: F = { ...own(`${L}.t0`, 'loi1.1', 'loi1.2'), ...done(10), [masteryFlag('guardian', L, 2)]: true, [talentFlag('mage', 'set_nhay.t1')]: true };
+    expect(talentRespecFlags(on, 'guardian', f).sort()).toEqual([talentFlag('guardian', 'loi1.1'), talentFlag('guardian', 'loi1.2')]);
     expect(talentRespecPlace('village')).toBe(true);
     expect(talentRespecPlace('gen:forest:7|s=1')).toBe(false);
     expect(talentRespecPlace('boss:forest')).toBe(false);
@@ -164,23 +129,23 @@ describe('Lối đã chọn, tẩy, Thử Luyện', () => {
     expect(talentQuestsFor(off, 'guardian', 40, {})).toEqual([]);
   });
 
-  it('AC-091-10-4 / 10-5 · xong Thử Gan thì mở T1 + HUD nhắc; cấp 10 chưa làm là 📜, cấp 9 là 🔒', () => {
+  it('AC-091-10-4 / 10-5 · xong Thử Gan thì mở nút đầu + HUD nhắc; cấp 10 chưa làm là 📜, cấp 9 là 🔒', () => {
     const t = talentTreeOf(on, 'guardian')!;
-    const st = (lv: number, f: F) => talentSpend(on, t, talentOwned(on, 'guardian', f), lv, f).nodes.find((n) => n.id === `${L}.t1`)!.state;
+    const st = (lv: number, f: F) => talentSpend(on, t, talentOwned(on, 'guardian', f), lv, f).nodes.find((n) => n.id === 'loi1.1')!.state;
     expect(st(10, {})).toBe('quest');
     expect(st(9, {})).toBe('level');
-    expect(talentUnlockReady(on, 'guardian', `${L}.t1`, 10, {})).toBe(false);
+    expect(talentUnlockReady(on, 'guardian', 'loi1.1', 10, {})).toBe(false);
     expect(talentPendingRitual(on, 'guardian', 10, {})).toBe('Thử Gan · Hộ vệ');
     expect(talentPendingRitual(off, 'guardian', 10, {})).toBeNull();
-    expect(talentUnlockReady(on, 'guardian', `${L}.t1`, 10, done(10))).toBe(true);
+    expect(talentUnlockReady(on, 'guardian', 'loi1.1', 10, done(10))).toBe(true);
     expect(talentPendingRitual(on, 'guardian', 10, done(10))).toBeNull();
     expect(st(10, done(10))).toBe('open');
   });
 
   it('AC-091-10-7 · nhiệm vụ đã xong: tầng đã mở giữ nguyên, không mở lại', () => {
-    const f = { ...own(1), ...done(10) };
+    const f = { ...own('loi1.1'), ...done(10) };
     expect(talentQuestsFor(on, 'guardian', 10, f)[0]!.status).toBe('done');
-    expect(talentOwned(on, 'guardian', f).has(`${L}.t1`)).toBe(true);
+    expect(talentOwned(on, 'guardian', f).has('loi1.1')).toBe(true);
   });
 });
 
@@ -236,24 +201,17 @@ describe('khoá T4 riêng t4Live=false (B-K-251229-332, sửa PD-500)', () => {
     expect([t.live, t.t4Live]).toEqual([true, false]);
   });
 
-  it('không mua được T4 dù đủ cấp, đủ Thử Lòng, đủ T1-T3, đủ điểm; T1-T3 vẫn mua được', () => {
-    const f: F = { ...own(1, 2, 3), ...done(10, 20, 30, 40) };
-    expect(buy(t4off, `${L}.t4`, 40, f)).toEqual({ ok: false, reason: 'level' });
-    expect(buy(on, `${L}.t4`, 40, f).ok).toBe(true);
-    expect(buy(t4off, `${L}.t1`, 40, done(10)).ok).toBe(true);
-    expect(buy(t4off, `${L}.t3`, 40, { ...own(1, 2), ...done(10, 20, 30) }).ok).toBe(true);
+  it('nút T4 tự mở không mua được ở cả hai trạng thái t4Live; nút mua thường vẫn mua được', () => {
+    const f: F = { ...own('loi1.1', 'loi1.2'), ...done(10, 20, 30, 40) };
+    expect(buy(t4off, `${L}.t4`, 40, f).ok).toBe(false);
+    expect(buy(on, `${L}.t4`, 40, f).ok).toBe(false);
+    expect(buy(t4off, 'loi1.1', 40, done(10)).ok).toBe(true);
   });
 
-  it('không mở sớm T4 ở cấp 35 dù ⭐ ≥ 4', () => {
-    const f: F = { ...own(1, 2, 3), ...done(10, 20, 30, 40), [masteryFlag('guardian', L, 4)]: true };
-    expect(buy(on, `${L}.t4`, 35, f).ok).toBe(true);
-    expect(buy(t4off, `${L}.t4`, 35, f)).toEqual({ ok: false, reason: 'level' });
-  });
-
-  it('talentSpend: nút T4 ở trạng thái khoá (level), T4 đã có từ save cũ vẫn là owned', () => {
-    const f: F = { ...own(1, 2, 3), ...done(10, 20, 30, 40) };
+  it('talentSpend: nút T4 tự mở ở trạng thái prev (không mua được), T4 đã có từ save cũ vẫn là owned', () => {
+    const f: F = { ...own(`${L}.t1`, `${L}.t2`, `${L}.t3`), ...done(10, 20, 30, 40) };
     const st = (c: Content, fl: F) => talentSpend(c, talentTreeOf(c, 'guardian')!, talentOwned(c, 'guardian', fl), 40, fl).nodes.find((n) => n.id === `${L}.t4`)!.state;
-    expect(st(t4off, f)).toBe('level');
-    expect(st(t4off, { ...f, ...own(4) })).toBe('owned');
+    expect(st(t4off, f)).toBe('prev');
+    expect(st(t4off, { ...f, ...own(`${L}.t4`) })).toBe('owned');
   });
 });

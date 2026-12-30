@@ -81,10 +81,23 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Chốt 10 quyết định còn thiếu cho đợt 0.9.2 và điền số vào bản yêu cầu (gợi ý Lối bằng 3 biểu tượng, huy hiệu vai, thưởng nhiệm vụ đội, giây hạ bước khi rớt mạng, chia nhóm tổ 6 bé, số đích 4 khoản nợ): chỉ tài liệu, game không đổi (Mia, K-251229-342).
 - Viết yêu cầu đợt 0.9.2 (19 mục: chuỗi phép nối nhau, 3 Lối thứ hai, đổi Lối, gợi ý Lối, nhiệm vụ đội Hội Đom Đóm, huy hiệu vai, tổ 6 bé ở làng, 4 việc còn nợ từ 0.9.1): chỉ thêm tài liệu, game không đổi (Celine, K-251229-338).
 - Chốt phạm vi đợt 0.9.2 (chỉ tài liệu, game không đổi): tách 0.9.2a (Lối thứ hai cho 3 nghề, đổi Lối, gợi ý Lối) và 0.9.2b (tổ 6 bé ở làng, nhiệm vụ Hội Đom Đóm, huy hiệu vai), đặt mục tiêu đo cho 4 khoản nợ của 0.9.1, và sửa lại quyết định cũ: tính năng Lối đã bật từ 0.9.1, chỉ chiêu cuối tầng 4 còn khoá (Mia, B-K-251229-337)
+## [0.9.5] · 2026-12-31
+
 ## [0.9.4] · 2026-12-30
 
+- Đầm Sương Mù nhẹ hơn cho chơi một mình: quái bớt đau và Nấm Lao Sương hết đòn nặng, nên bé ít bị hạ hơn (Rừng, Làng, Thành giữ nguyên) (Hank, K-251230-539, PD-635)
+- Soát lại phần báo lỗi khi gõ sai tên vùng (trần quái một mình, mẫu nhiệm vụ): đạt, không còn lỗi (Ben, K-251230-532, không đổi game)
+- Gõ sai tên vùng trong mẫu nhiệm vụ nay báo lỗi ngay khi tải dữ liệu thay vì lặng lẽ bỏ qua (Hank, K-251230-534, không đổi game)
+- Gõ sai tên vùng trong bảng trần quái một mình nay báo lỗi ngay khi tải dữ liệu thay vì lặng lẽ mất trần (Hank, K-251230-532, sửa L1 Ben soát, không đổi game)
+- Soát kỹ thuật trần quái một mình: số quái và bản ghi kiểm tự động đúng, còn 1 chỗ cần báo lỗi khi gõ sai tên vùng trong dữ liệu (Ben, K-251230-532, không đổi game)
+- Chơi một mình ở Đầm Sương Mù và Thành Bánh Răng không còn gặp quá nhiều quái dồn một màn: tối đa 45 quái ở Đầm, 55 ở Thành (Rừng, Mỏ, Nhật Nguyệt và chơi nhóm giữ nguyên) (Hank, K-251230-532, PD-634)
 - Màn Đăng ký mới có logo và anh hùng lớn, 3 đầu nghề, nút ▶ Chơi to; máy tính (có chuột, không cảm ứng) HUD gọn, nút nhỏ lại, thấy mê cung rộng hơn ~70–90 % (Sven, K-251230-525, DR-04/DR-05)
 - Hai bài kiểm tự động hết chập chờn: ca tự bán đồ nhận thêm phần thưởng đến khi có món bị bán, ca độ hiếm quầy hàng có trần thời gian 180 giây khi máy bận (K-251230-529, không đổi game).
+- Trấn Phái của Hộ vệ thành cây hình khiên: 8 nhánh (2 Lối, 2 hệ chiêu chọn 1, 2 vũ khí, 2 hỗ trợ), nút giá 1 / 2 / 3, điểm 2 / 3 / 3 / 4 tối đa 12; save cũ tự chuyển sang nút mới, không mất điểm, tẩy xoá cả nút cũ (Brian, K-251230-521 đợt 1 · H-49)
+- Trấn Phái của Pháp sư (16 nút, hệ chiêu chọn 1 trong 3) và Xạ thủ (14 nút, 4 nhánh vũ khí) cũng thành cây vòng tròn riêng của từng nghề, tối đa 12 điểm; save cũ tự chuyển, không mất điểm; kiểm tự động chuyển hết sang cây mới (Brian, K-251230-521 đợt 2 · H-49)
+- Nút Trấn Phái giờ có tác dụng thật: nút lớn của Lối (Kích Phép Pháp sư, Nổ Rộng Hộ vệ…), 23 nút Vũ khí / Hỗ trợ (cầm đúng vũ khí mới sáng); chiêu Trấn Phái đổi tên id theo nghề, save cũ giữ chiêu ở đúng ô, cờ cũ chỉ đếm tầng 1–3 (Brian, K-251230-535 · sửa lỗi Ben K-521)
+- Chỉ số chí mạng hiện ở Balo và Sách kỹ năng giờ cộng cả nút Trấn Phái (Xạ thủ cầm Cung có nút Cung Căng thấy +4,5 %), khớp số trong trận (K-251230-541).
+- Đổi vũ khí giữa màn giờ cập nhật ngay đòn thường / chí mạng của nút Trấn Phái Vũ khí (trước đó phải đợi lên cấp), và máy chủ chơi chung bỏ nút Lối nhảy cóc chuỗi (K-251230-542).
 - Giáp Búa Kim (Hộ vệ cầm Búa) giờ hiện 6 tấm giáp lục giác thép viền năng lượng xanh và vòng nện dưới chân, khớp icon, thay cho vòng tấm đá xám trước đây (Heather, K-251230-522 · H-40 L05)
 - 53 icon chiêu theo vũ khí còn lại (Búa, Gậy 2 tay, Súng, Nỏ, Pháo) vẽ lại cùng kiểu 24 icon trước: hình theo hệ, cách bay theo vũ khí, không còn icon nào trông na ná nhau (Dom, K-251230-519)
 - Điểm Trấn Phái không bao giờ vượt 12 dù save cũ được hoàn thêm điểm: hoàn chỉ giúp có điểm sớm hơn (Charlie, K-251230-527)
