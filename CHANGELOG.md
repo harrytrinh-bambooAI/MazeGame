@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nghề Sát Thủ có bộ hình riêng: 3 vũ khí, 10 chiêu, 16 nút cây Trấn Phái, dấu 🌙 tàng hình và dấu "?" trên quái (trăng liềm, bóng mũ trùm, khói chàm; chưa nối vào game) (Heather, S96-05)
 
 ## [0.9.5] · 2026-12-31
 - Chơi nhóm: đang trong ván thì Balo, đổi chiêu, vũ khí và Trấn Phái bị khoá 🔒 (cả chủ phòng), đồ không còn tự mặc giữa ván; một mình vẫn đổi được (Charlie, K-251230-545)

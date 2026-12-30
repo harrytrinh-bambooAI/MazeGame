@@ -15,6 +15,7 @@ import { addClassKitIconsOwn } from './class_kit_icons_own.mjs';
 import { addWeaponSkillIcons, addWeaponSkillVariantIcons } from './weapon_skill_icons.mjs';
 import { addWeaponSkillIconsK395 } from './weapon_skill_icons_k395.mjs';
 import { addWeaponSkillIconsK519 } from './weapon_skill_icons_k519.mjs';
+import { addAssassinIcons } from './assassin_icons_s96.mjs';
 import { addSkillVfxLot2 } from './skill_vfx_lot2.mjs';
 import { addSkillVfxHammerScepter } from './skill_vfx_hammer_scepter.mjs';
 
@@ -869,6 +870,7 @@ addWeaponSkillIcons(icon);
 addWeaponSkillVariantIcons(icon); // 22 icon biến thể dạng 2 `<id chiêu vũ khí>_v1` (K-251227-182)
 addWeaponSkillIconsK395(icon); // vẽ lại 24 icon trùng hình theo SKILL-VISUAL-AUDIT (K-251229-395), ghi đè cùng tên
 addWeaponSkillIconsK519(icon); // vẽ lại 53 icon vũ khí còn lại cùng luật K-395 (H-46, K-251230-519), ghi đè cùng tên
+addAssassinIcons(icon); // 31 icon nghề Sát Thủ: 3 vũ khí atk_*, 10 chiêu kit_assassin_*, 16 nút tp_assassin_*, dấu mark_stealth / mark_lost (S96-05, Heather)
 
 // Hiệu ứng chiêu riêng lô 1 (IN-41a, K-251227-132): 23 clip mới tên theo id chiêu kit_*, vẽ ở skill_vfx_lot1.mjs.
 addSkillVfxLot1(CLIPS, GEN);
