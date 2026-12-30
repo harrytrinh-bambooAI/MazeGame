@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đồng bộ bộ ca kiểm tra nghề Sát Thủ lên v1.03 (nay 180 ca, vẫn phủ 141/141 dòng yêu cầu, 30/30 ô chiêu khớp bảng số) theo yêu cầu v1.05 và kế hoạch kỹ thuật mới: 3 vũ khí riêng (dao đôi, phi tiêu, móng vuốt), bóng đánh theo, nổ phân thân, màn đêm ẩn riêng, hướng nhìn của quái; thêm ca khoá vũ khí cho 3 nghề cũ (9 cặp đều bị từ chối); chưa chạy test (K-251231-572)
 - Sửa bộ ca kiểm tra nghề Sát Thủ lên v1.02 (nay 179 ca, vẫn phủ 141/141 dòng yêu cầu) theo 16 điểm soát độc lập: quái không có mục tiêu giữ hướng đi cuối (chưa đi thì nhìn xuống), sát thương do bóng của Hóa Bóng không làm hết tàng hình, thêm ca đòn hiểm khi quái đã bỏ rượt; chưa chạy (K-251231-566)
 - Soát độc lập bộ 178 ca kiểm tra nghề Sát Thủ: phủ đủ 141/141 dòng yêu cầu và 30/30 ô chiêu đúng bảng số; tìm 16 điểm cần sửa (2 nặng: hướng quái nhìn khi quái đã bỏ rượt, tàng hình có bị chính bóng của chiêu làm hết không), kết luận đạt có điều kiện (K-251231-565)
 - Cập nhật ca kiểm tra nghề Sát Thủ lên v1.01 (nay 178 ca, phủ 141/141 dòng yêu cầu): bỏ các câu đã chốt, thêm ca đòn hiểm trong vùng Màn Đêm, bản lưu lên số 4, số 30 ô chiêu theo bảng số mới; chưa chạy (K-251231-562)
