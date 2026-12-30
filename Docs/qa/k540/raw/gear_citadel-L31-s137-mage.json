@@ -1,0 +1,68 @@
+{
+ "c": {
+  "id": "gear_citadel-L31-s137-mage",
+  "level": "gen:gear_citadel:s137",
+  "cls": "mage",
+  "seed": "s137",
+  "mode": "kidlos",
+  "charLevel": 31,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [
+  {
+   "t": 40383,
+   "tx": 23,
+   "ty": 28,
+   "near": 0.7
+  }
+ ],
+ "potions": 3,
+ "kills": 49,
+ "done": true,
+ "why": "exit",
+ "t0": 1800.0000000000025,
+ "hp": 1327,
+ "atk": 217,
+ "def": 123,
+ "enemyLv": 31,
+ "pot0": 3,
+ "alive0": 55,
+ "killT": [
+  11450,
+  13217,
+  18083,
+  24583,
+  33100,
+  58567,
+  62733,
+  67500,
+  71217,
+  77150,
+  87583,
+  88517
+ ],
+ "t": 525333,
+ "setup": {
+  "ref": {
+   "hp": 1327,
+   "mana": 841,
+   "atk": 217,
+   "def": 123,
+   "speed": 204.4
+  },
+  "act": {
+   "hp": 1489,
+   "mana": 727,
+   "atk": 224,
+   "def": 143,
+   "speed": 209
+  },
+  "equipped": 9,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

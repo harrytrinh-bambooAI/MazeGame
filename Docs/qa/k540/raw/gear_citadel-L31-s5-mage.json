@@ -1,0 +1,80 @@
+{
+ "c": {
+  "id": "gear_citadel-L31-s5-mage",
+  "level": "gen:gear_citadel:s5",
+  "cls": "mage",
+  "seed": "s5",
+  "mode": "kidlos",
+  "charLevel": 31,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [
+  {
+   "t": 148983,
+   "tx": 31,
+   "ty": 20,
+   "near": 0.4
+  },
+  {
+   "t": 212017,
+   "tx": 15,
+   "ty": 25,
+   "near": 0.7
+  },
+  {
+   "t": 294200,
+   "tx": 19,
+   "ty": 11,
+   "near": 0.4
+  }
+ ],
+ "potions": 3,
+ "kills": 42,
+ "done": true,
+ "why": "exit",
+ "t0": 1683.3333333333353,
+ "hp": 1327,
+ "atk": 217,
+ "def": 123,
+ "enemyLv": 31,
+ "pot0": 3,
+ "alive0": 55,
+ "killT": [
+  10917,
+  47900,
+  50950,
+  73567,
+  76567,
+  80117,
+  83883,
+  94467,
+  106267,
+  136883,
+  148050,
+  169667
+ ],
+ "t": 590000,
+ "setup": {
+  "ref": {
+   "hp": 1327,
+   "mana": 841,
+   "atk": 217,
+   "def": 123,
+   "speed": 204.4
+  },
+  "act": {
+   "hp": 1514,
+   "mana": 783,
+   "atk": 199,
+   "def": 154,
+   "speed": 213.39999999999998
+  },
+  "equipped": 9,
+  "slots": 10,
+  "afterTopup": null
+ }
+}
