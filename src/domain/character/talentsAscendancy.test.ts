@@ -99,6 +99,12 @@ describe('E2-1 · earned', () => {
     expect(talentEarned(live, 'guardian', { ...g(10), 'talrefund:guardian:khien_day_len': true })).toBe(3);
     expect(talentEarned(live, 'mage', g(10, 20))).toBe(0);
   });
+  it('trần 12 (AC-E2-5-5): save cũ hoàn 2 điểm ở cấp 40 → 12 (không 14); ở cấp 10 → 2 + 2 = 4', () => {
+    const r = { 'talrefund:guardian:khien_day_len': true as const, 'talrefund:guardian:giao_xuyen_nay': true as const };
+    expect(talentEarned(live, 'guardian', { ...allDone('guardian'), ...r })).toBe(12);
+    expect(talentEarned(live, 'guardian', { ...g(10), ...r })).toBe(4);
+    expect(left(on, { ...allDone('guardian'), ...r })).toBe(12);
+  });
   it('earnLive tắt (mặc định): ngân sách 8 như nay, mốc không đổi điểm', () => {
     expect(live.talents.earnLive).toBe(false);
     expect(left(live, {})).toBe(8);

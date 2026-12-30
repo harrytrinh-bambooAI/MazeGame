@@ -64,7 +64,8 @@ export const talentRefundFlag = (classId: ClassId, laneId: string) => `talrefund
 /** Điểm kiếm được = tổng TALENT_GAIN các mốc Thử Luyện TL-<nghề>-10/20/30/40 đã xong (cờ `story:*` theo bé và nghề) + điểm hoàn của save 0.9.2. Không lưu; `talentSpend` đọc max(earned, spent) khi `talents.earnLive` bật, tắt thì ngân sách 8 như cũ. */
 export const talentEarned = (content: Content, classId: ClassId, flags: Flags): number => {
   const refunds = Object.keys(flags).filter((k) => k.startsWith(`talrefund:${classId}:`)).length;
-  return refunds + [10, 20, 30, 40].filter((m) => content.storyById.has(`TL-${classId}-${m}`) && flags[storyFlag(`TL-${classId}-${m}`)]).reduce((a, m) => a + TALENT_GAIN[m]!, 0);
+  // Trần 12 (AC-E2-5-5): điểm hoàn chỉ giúp có điểm sớm, không vượt trần cuối game.
+  return Math.min(12, refunds + [10, 20, 30, 40].filter((m) => content.storyById.has(`TL-${classId}-${m}`) && flags[storyFlag(`TL-${classId}-${m}`)]).reduce((a, m) => a + TALENT_GAIN[m]!, 0));
 };
 
 /** Điểm đã tiêu / còn lại và trạng thái từng nút. `owned` thường là `talentOwned(...)`. */
