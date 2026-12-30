@@ -22,3 +22,11 @@ describe('icon mẫu trang bị', () => {
     expect(plain).toEqual([]);
   });
 });
+
+describe('icon bộ Bóng Đêm Sao (0.9.6)', () => {
+  it('mọi món set_shadow_star_* có icon và khung đó có trong atlas icons_items', () => {
+    const items = [...getContent().itemTemplates.values()].filter((t) => t.id.startsWith('set_shadow_star_'));
+    expect(items).toHaveLength(13); // 12 khung (ring2 dùng chung khung của ring)
+    for (const t of items) expect(atlas.frames[t.icon ?? ''], t.id).toBeTruthy();
+  });
+});

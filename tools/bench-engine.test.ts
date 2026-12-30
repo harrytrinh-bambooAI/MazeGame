@@ -17,7 +17,7 @@ const content = getContent();
 const SEEDS = ['b1', 'b2', 'b3', 'b4', 'b5'];
 const TICKS = 3600; // 60 s
 const FOES = 5;
-const WEAPON = { guardian: 'sword', ranger: 'bow', mage: 'wand' } as const;
+const WEAPON = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'sword' } as const;
 /** CHUỖI (US-092-2, K-251229-345): mọi Lối `chain` trong engines.json; bé bấm K khi đo (`cast`). */
 const chainData = content.engines.lanes.filter((l) => l.engine === 'chain').map((l) => ({ id: l.id, cls: l.classId, cast: true }));
 const LANES = [

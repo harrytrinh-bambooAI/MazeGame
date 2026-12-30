@@ -258,7 +258,7 @@ input:focus-visible {
   font-family: var(--font-title);
   font-size: 1.5em;
   font-weight: 800;
-  color: var(--class-color);
+  color: var(--class-name-color, var(--class-color)); /* K-600 */
 }
 .class-blurb {
   color: var(--muted);
@@ -1320,6 +1320,21 @@ kbd {
 .tb.dim {
   filter: saturate(0.4) brightness(0.8);
 }
+/* US-096-6 (AC-096-6-7): chiêu khắc hệ quái đang nhắm = viền sáng + ▲; bị khắc = mờ + ▽. Tĩnh (không hoạt ảnh), 0 chữ, 0 số. */
+.tb .tb-adv {
+  position: absolute;
+  top: 2%;
+  left: 12%;
+  font-size: calc(var(--tb) * 0.26);
+  line-height: 1;
+  color: #ffd23f;
+  text-shadow: 0 0 4px #000, 0 1px 2px #000;
+  pointer-events: none;
+}
+.tb .tb-adv[hidden] { display: none }
+.tb.adv-up { box-shadow: 0 0 0 3px #ffd23f, 0 0 10px #ffd23f }
+.tb.adv-down { opacity: calc(var(--tb-alpha) * 0.55) }
+.tb.adv-down .tb-adv { color: #c9c6e0 }
 .tb.locked {
   filter: grayscale(0.9) brightness(0.7);
   opacity: calc(var(--tb-alpha) * 0.6);

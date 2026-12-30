@@ -182,6 +182,7 @@ export interface PickInput {
 export function pickTemplate(content: Content, rng: Rng, q: PickInput): ItemTemplate | null {
   const ok = (t: ItemTemplate) =>
     !t.craftOnly &&
+    (!t.cls2Only || q.classId === 'assassin') &&
     !t.questOnly &&
     !t.quest &&
     t.minLevel <= q.level &&

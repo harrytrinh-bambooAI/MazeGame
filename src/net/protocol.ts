@@ -25,6 +25,8 @@ export const VILLAGE_REGION = 'village';
 export const ENG_FLAG = 'eng';
 /** Cờ `hello.f` (0.9.3, E2-9): máy này hiểu nhiệm vụ đội (`together` / `role`). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`: host bật `coopQuests` khi MỌI bé có cờ; một máy thiếu cờ → nhiệm vụ thường. */
 export const COOP_FLAG = 'coop';
+/** Cờ `hello.f` (0.9.6, S96-07): máy này hiểu nghề Sát Thủ (`assassin`: hành vi `stealth`/`shadow`, hình). CHỈ THÊM cờ, không đổi `PROTOCOL_VERSION`; phòng có ghế Sát Thủ chỉ nhận máy có cờ này. */
+export const CLS2_FLAG = 'cls2';
 /** Cờ tính năng trong `hello.f`: máy này hiểu thẻ thông tin, lời mời và cửa sổ đổi đồ (v6). Máy không có cờ → các nút xã hội xám, không gửi tin mới. */
 export const SOC_FLAG = 'soc';
 /** Thẻ thông tin: tối đa 10 ô đồ (10 loại ô, Dom chốt nới 9 → 10). */
@@ -57,7 +59,7 @@ export type HeroProfile = z.infer<typeof HeroProfile>;
 /** Phần của một chỗ mà MỌI máy cần để dựng cùng một ván (World phản chiếu): chỉ số + kiểu đánh + pet. Không có tên, không có đồ. */
 export const SeatBase = z.object({
   stats: z.record(z.string().max(16), z.number().finite()).refine((r) => Object.keys(r).length <= 24),
-  weapon: z.enum(['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon']),
+  weapon: z.enum(['sword', 'hammer', 'bow', 'gun', 'wand', 'scepter', 'crossbow', 'beam_cannon', 'dagger', 'shuriken', 'claw']),
   shield: z.boolean(),
   pet: z.string().max(24).nullable(),
 });
@@ -87,6 +89,10 @@ const KitWire = z.object({
   manaRegen: z.number().finite().min(0).max(999),
   pierce: z.boolean(),
   basicMul: z.number().finite().min(0).max(10),
+  backstabMul: z.number().finite().min(0).max(10).optional(),
+  /** K-590: nút vũ khí Sát Thủ (Tiêu Nhanh: tốc đạn phi tiêu; Tiêu Nảy: nảy thêm). */
+  projSpeed: z.number().finite().min(0).max(1).optional(),
+  bounceAdd: z.number().int().min(0).max(3).optional(),
 });
 
 /** Loadout cỗ máy của một ghế (0.9.1): Lối `id`, tầng cao nhất đã mua `t`, ⭐ `s`, và số đã tính (`kind` + `params`) host đưa thẳng vào `WorldOptions.engines.lanes[ghế]`. */
@@ -110,6 +116,7 @@ export const SeatSummary = SeatBase.extend({
   gear: z.object({
     rangedDamage: z.number().finite(),
     skillCost: z.number().finite(),
+    elementDamage: z.number().finite().optional(),
     cdr: z.number().finite(),
     manaRegen: z.number().finite(),
     specials: z.array(z.object({ id: z.string().max(32), value: z.number().finite(), cooldownMs: z.number().finite() })).max(6),

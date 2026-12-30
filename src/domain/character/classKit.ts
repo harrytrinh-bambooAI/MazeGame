@@ -31,6 +31,11 @@ export interface KitCombat {
   manaRegen: number;
   pierce: boolean;
   basicMul: number;
+  /** Đòn hiểm (Sát Thủ); vắng = 0. */
+  backstabMul?: number;
+  /** Nút vũ khí Sát Thủ (K-590): `projSpeed` = tốc đạn phi tiêu đánh thường +δ (Tiêu Nhanh); `bounceAdd` = nảy thêm (Tiêu Nảy). Vắng = 0. */
+  projSpeed?: number;
+  bounceAdd?: number;
 }
 
 export function kitClassOf(content: Content, classId: ClassId): KitClassDef | undefined {
@@ -58,6 +63,9 @@ export function kitCombat(content: Content, classId: ClassId, level: number, tal
     manaRegen: k.manaRegen,
     pierce: k.pierce,
     basicMul: k.basicMul + (tal.basicMul ?? 0),
+    ...(k.backstabMul ? { backstabMul: k.backstabMul } : {}),
+    ...(tal.projSpeed ? { projSpeed: tal.projSpeed } : {}),
+    ...(tal.bounces ? { bounceAdd: tal.bounces } : {}),
   };
 }
 
@@ -244,7 +252,7 @@ export function kitLoadoutIds(content: Content, classId: ClassId, level: number,
 export function kitLoadout(content: Content, classId: ClassId, level: number, flags?: Flags, weapon?: string): (SkillDef | null)[] {
   const pool = new Map(kitPool(content, classId, level, weapon, flags).map((s) => [s.id, s]));
   const tal = talentEffectsOf(content, classId, flags, weapon);
-  return kitLoadoutIds(content, classId, level, flags, weapon).map((id) => (id ? weaponFx(kitResolve(content, pool.get(id)!, flags), tal) : null));
+  return kitLoadoutIds(content, classId, level, flags, weapon).map((id) => (id ? lineFx(weaponFx(kitResolve(content, pool.get(id)!, flags), tal), tal) : null));
 }
 
 /** Hành vi mà `radius` của chiêu là vùng nổ / vùng đặt (px); `power_shot` / `bounce_shot` thì vùng nổ là `aoeRadius` (nếu có), `radius` của đạn không đổi. */
@@ -252,12 +260,30 @@ const ZONE_BEHAVIORS: readonly string[] = ['slam', 'shield_slam', 'slow_zone', '
 
 /** Nút VŨ KHÍ của Trấn Phái (K-535 M1): chiêu theo vũ khí `radius` + δ ô (vùng nổ / vùng đặt), `range` + δ × tầm bắn (`rangeTiles`). Khoá vắng → giữ nguyên chiêu. */
 function weaponFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDef {
-  if (!(skill as KitSkill).weapon || (!tal.radius && !tal.range)) return skill;
+  if (!(skill as KitSkill).weapon || (!tal.radius && !tal.range && !tal.projSpeed)) return skill;
   const params = { ...skill.params };
   const aoe = typeof params.aoeRadius === 'number' ? 'aoeRadius' : ZONE_BEHAVIORS.includes(skill.behavior) && typeof params.radius === 'number' ? 'radius' : undefined;
   if (tal.radius && aoe) params[aoe] = (params[aoe] as number) + tal.radius * AUX_TILE_PX;
   if (tal.range && typeof params.rangeTiles === 'number') params.rangeTiles = params.rangeTiles * (1 + tal.range);
+  if (tal.radius && typeof params.burstRadius === 'number') params.burstRadius += tal.radius * AUX_TILE_PX; // Sát Thủ: Móng Xé rộng cả vùng xé cuối (stealth / dash b, c)
+  if (tal.projSpeed && typeof params.projectileSpeed === 'number') params.projectileSpeed = params.projectileSpeed * (1 + tal.projSpeed); // Tiêu Nhanh: tốc đạn chiêu phi tiêu
   return { ...skill, params };
+}
+
+/**
+ * Nút Dòng của Sát Thủ (K-585 M9, TECH §7.3): chiêu `shadow`: `jumps` → `count` +δ (thêm bóng), `dur` → `durationMs` +δ (Bóng Lâu), `radius` → `radius` và `burstRadius` +δ ô (khi chiêu đã có vùng / vùng nổ cuối).
+ * `burstMul` (loi2.2 Nhát Sâu, US-096 v1.06) chỉ áp cho Nhát Sau Lưng (`dash` có `behind`): `damageMul` +δ; không áp cho Phân Thân Bóng (K-595 N2). Khoá vắng / chiêu khác → nguyên chiêu.
+ */
+function lineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDef {
+  if (skill.classId !== 'assassin') return skill;
+  if (skill.behavior === 'dash' && tal.burstMul && Number(skill.params.behind ?? 0) > 0) return { ...skill, params: { ...skill.params, damageMul: (typeof skill.params.damageMul === 'number' ? skill.params.damageMul : 0) + tal.burstMul } };
+  if (skill.behavior !== 'shadow' || (!tal.jumps && !tal.dur && !tal.radius)) return skill;
+  const p = { ...skill.params };
+  if (tal.jumps) p.count = (typeof p.count === 'number' ? p.count : 1) + tal.jumps;
+  if (tal.radius && typeof p.radius === 'number' && p.radius > 0) p.radius += tal.radius * AUX_TILE_PX;
+  if (tal.radius && typeof p.burstRadius === 'number' && p.burstRadius > 0) p.burstRadius += tal.radius * AUX_TILE_PX; // loi1.f0 Bóng Nổ: bóng hết giờ nổ rộng thêm (K-595 M9)
+  if (tal.dur && typeof p.durationMs === 'number') p.durationMs += tal.dur;
+  return { ...skill, params: p };
 }
 
 /** Chiêu gắn phím cho sim (ô 1/2/3 → K/L/Space; `key` của chiêu được đặt theo ô). Thay cho `skillsFor` khi cờ classKit bật. */

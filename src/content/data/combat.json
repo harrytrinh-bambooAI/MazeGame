@@ -1,5 +1,10 @@
 {
   "minTelegraphMs": 600,
+  "elements": {
+    "cycle": ["gio", "doc", "sinhvat", "am", "set"],
+    "strongMul": 1.25,
+    "weakMul": 0.8
+  },
   "hero": {
     "radius": 14,
     "iframesMs": 1000,
@@ -45,6 +50,30 @@
     "hitstopMs": 90,
     "damageMul": 1.35
   },
+  "dagger": {
+    "range": 60,
+    "arcDeg": 150,
+    "windupMs": 140,
+    "recoverMs": 220,
+    "moveFactor": 0.35,
+    "knockback": 200,
+    "hitstopMs": 50,
+    "damageMul": 1.0,
+    "hits": 3,
+    "hitGapMs": 120
+  },
+  "claw": {
+    "range": 86,
+    "arcDeg": 120,
+    "windupMs": 400,
+    "recoverMs": 380,
+    "moveFactor": 0.3,
+    "knockback": 300,
+    "hitstopMs": 70,
+    "damageMul": 1.2,
+    "rendEvery": 3,
+    "rendRadius": 96
+  },
   "_note_ranged": "Đánh thường tầm xa theo vũ khí (bảng Hoạt ảnh: cung 6·14 nhả k3, súng 4·18 nhả k1, gậy 6·14 nhả k3, quyền trượng 8·12 nhả k4). Tốc độ đạn, tầm, hệ số sát thương [cân bằng]. Nỏ dùng thông số cung, pháo tia sáng dùng quyền trượng cho tới khi có art riêng.",
   "ranged": {
     "bow": {
@@ -56,6 +85,19 @@
       "radius": 7,
       "damageMul": 1.0,
       "fx": "arrow"
+    },
+    "shuriken": {
+      "windupMs": 180,
+      "recoverMs": 180,
+      "moveFactor": 0.5,
+      "projectileSpeed": 600,
+      "rangeTiles": 5,
+      "radius": 7,
+      "damageMul": 0.9,
+      "fx": "arrow",
+      "count": 2,
+      "spreadDeg": 8,
+      "bounces": 1
     },
     "crossbow": {
       "windupMs": 214,
@@ -174,6 +216,7 @@
     "telegraphMs": { "moss_wolf": 700, "leaf_beetle": 700, "leaf_pangolin": 700, "golem_dam": 1000, "tinh_the": 1000, "golem_khien": 700, "nam_dam": 700, "nam_bao_tu": 1000, "nam_lao": 1000, "linh_cot": 1100, "phao_banh_rang": 1000, "linh_khien": 700, "linh_chot_bua": 1000, "long_giap": 1000, "long_phun": 1000, "long_vuot": 1000, "long_khien": 700, "golem_thach_anh": 1000 }, "eliteLethalMs": 1500, "eliteLethalCdMs": 10000, "eliteLethalRadius": 120, "eliteShieldMs": 2500, "eliteShieldAt": [0.66, 0.33], "bossVsCreep": 1.5, "eliteVsCreep": 1.2 },
   "_note_soloEnemyCap": "PD-634 (K-531): trần tổng quái thường khi chơi MỘT MÌNH theo vùng, dùng đúng đường trần của chơi nhóm (rng.fork cap). Vùng không có khoá = không trần (Rừng, Mỏ, Nhật Nguyệt).",
   "soloEnemyCap": { "mist_swamp": 45, "gear_citadel": 55 },
+  "stealth": { "bossPriorityMul": 0.5, "backstabArcDeg": 120 },
   "partyScale": {
     "1": {
       "enemyCountMul": 1,

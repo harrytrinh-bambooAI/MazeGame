@@ -11,6 +11,54 @@
   },
   "atlases": [
     {
+      "key": "assassin_f-0",
+      "group": "assassin_f",
+      "png": {
+        "1": "atlases/assassin_f-0.png",
+        "2": "atlases/assassin_f-0@2x.png"
+      },
+      "json": {
+        "1": "atlases/assassin_f-0.json",
+        "2": "atlases/assassin_f-0@2x.json"
+      }
+    },
+    {
+      "key": "assassin_f-1",
+      "group": "assassin_f",
+      "png": {
+        "1": "atlases/assassin_f-1.png",
+        "2": "atlases/assassin_f-1@2x.png"
+      },
+      "json": {
+        "1": "atlases/assassin_f-1.json",
+        "2": "atlases/assassin_f-1@2x.json"
+      }
+    },
+    {
+      "key": "assassin_m-0",
+      "group": "assassin_m",
+      "png": {
+        "1": "atlases/assassin_m-0.png",
+        "2": "atlases/assassin_m-0@2x.png"
+      },
+      "json": {
+        "1": "atlases/assassin_m-0.json",
+        "2": "atlases/assassin_m-0@2x.json"
+      }
+    },
+    {
+      "key": "assassin_m-1",
+      "group": "assassin_m",
+      "png": {
+        "1": "atlases/assassin_m-1.png",
+        "2": "atlases/assassin_m-1@2x.png"
+      },
+      "json": {
+        "1": "atlases/assassin_m-1.json",
+        "2": "atlases/assassin_m-1@2x.json"
+      }
+    },
+    {
       "key": "boss_crystal_crab-0",
       "group": "boss_crystal_crab",
       "png": {
@@ -548,6 +596,18 @@
       "json": {
         "1": "atlases/fx_skills-6.json",
         "2": "atlases/fx_skills-6@2x.json"
+      }
+    },
+    {
+      "key": "fx_skills-7",
+      "group": "fx_skills",
+      "png": {
+        "1": "atlases/fx_skills-7.png",
+        "2": "atlases/fx_skills-7@2x.png"
+      },
+      "json": {
+        "1": "atlases/fx_skills-7.json",
+        "2": "atlases/fx_skills-7@2x.json"
       }
     },
     {
@@ -1236,6 +1296,1326 @@
     }
   ],
   "clips": [
+    {
+      "key": "assassin_f.attack_gun.down",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "attack_gun_down/00",
+        "attack_gun_down/01",
+        "attack_gun_down/02",
+        "attack_gun_down/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "assassin_f.attack_gun.side",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "attack_gun_side/00",
+        "attack_gun_side/01",
+        "attack_gun_side/02",
+        "attack_gun_side/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "assassin_f.attack_gun.up",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "attack_gun_up/00",
+        "attack_gun_up/01",
+        "attack_gun_up/02",
+        "attack_gun_up/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "assassin_f.attack_hammer.down",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "attack_hammer_down/00",
+        "attack_hammer_down/01",
+        "attack_hammer_down/02",
+        "attack_hammer_down/03",
+        "attack_hammer_down/04",
+        "attack_hammer_down/05",
+        "attack_hammer_down/06",
+        "attack_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "assassin_f.attack_hammer.side",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "attack_hammer_side/00",
+        "attack_hammer_side/01",
+        "attack_hammer_side/02",
+        "attack_hammer_side/03",
+        "attack_hammer_side/04",
+        "attack_hammer_side/05",
+        "attack_hammer_side/06",
+        "attack_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "assassin_f.attack_hammer.up",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "attack_hammer_up/00",
+        "attack_hammer_up/01",
+        "attack_hammer_up/02",
+        "attack_hammer_up/03",
+        "attack_hammer_up/04",
+        "attack_hammer_up/05",
+        "attack_hammer_up/06",
+        "attack_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "assassin_f.attack_sword.down",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "attack_sword_down/00",
+        "attack_sword_down/01",
+        "attack_sword_down/02",
+        "attack_sword_down/03",
+        "attack_sword_down/04",
+        "attack_sword_down/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "assassin_f.attack_sword.side",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "attack_sword_side/00",
+        "attack_sword_side/01",
+        "attack_sword_side/02",
+        "attack_sword_side/03",
+        "attack_sword_side/04",
+        "attack_sword_side/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "assassin_f.attack_sword.up",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "attack_sword_up/00",
+        "attack_sword_up/01",
+        "attack_sword_up/02",
+        "attack_sword_up/03",
+        "attack_sword_up/04",
+        "attack_sword_up/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "assassin_f.block.down",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "block_down/00",
+        "block_down/01",
+        "block_down/02",
+        "block_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "assassin_f.block.side",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "block_side/00",
+        "block_side/01",
+        "block_side/02",
+        "block_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "assassin_f.block.up",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "block_up/00",
+        "block_up/01",
+        "block_up/02",
+        "block_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "assassin_f.hurt.down",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "assassin_f.hurt.side",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "assassin_f.hurt.up",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "assassin_f.idle.down",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_f.idle.side",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_f.idle.up",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_f.idle_gun.down",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "idle_gun_down/00",
+        "idle_gun_down/01",
+        "idle_gun_down/02",
+        "idle_gun_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_f.idle_gun.side",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "idle_gun_side/00",
+        "idle_gun_side/01",
+        "idle_gun_side/02",
+        "idle_gun_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_f.idle_gun.up",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "idle_gun_up/00",
+        "idle_gun_up/01",
+        "idle_gun_up/02",
+        "idle_gun_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_f.idle_hammer.down",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "idle_hammer_down/00",
+        "idle_hammer_down/01",
+        "idle_hammer_down/02",
+        "idle_hammer_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_f.idle_hammer.side",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "idle_hammer_side/00",
+        "idle_hammer_side/01",
+        "idle_hammer_side/02",
+        "idle_hammer_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_f.idle_hammer.up",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "idle_hammer_up/00",
+        "idle_hammer_up/01",
+        "idle_hammer_up/02",
+        "idle_hammer_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_f.levelup.down",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "levelup_down/00",
+        "levelup_down/01",
+        "levelup_down/02",
+        "levelup_down/03",
+        "levelup_down/04",
+        "levelup_down/05",
+        "levelup_down/06",
+        "levelup_down/07"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "assassin_f.rescued.down",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "rescued_down/00",
+        "rescued_down/01",
+        "rescued_down/02",
+        "rescued_down/03",
+        "rescued_down/04",
+        "rescued_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "assassin_f.run.down",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "run_down/00",
+        "run_down/01",
+        "run_down/02",
+        "run_down/03",
+        "run_down/04",
+        "run_down/05",
+        "run_down/06",
+        "run_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_f.run.side",
+      "atlas": "assassin_f-0",
+      "frames": [
+        "run_side/00",
+        "run_side/01",
+        "run_side/02",
+        "run_side/03",
+        "run_side/04",
+        "run_side/05",
+        "run_side/06",
+        "run_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_f.run.up",
+      "atlas": "assassin_f-1",
+      "frames": [
+        "run_up/00",
+        "run_up/01",
+        "run_up/02",
+        "run_up/03",
+        "run_up/04",
+        "run_up/05",
+        "run_up/06",
+        "run_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_f.run_gun.down",
+      "atlas": "assassin_f-1",
+      "frames": [
+        "run_gun_down/00",
+        "run_gun_down/01",
+        "run_gun_down/02",
+        "run_gun_down/03",
+        "run_gun_down/04",
+        "run_gun_down/05",
+        "run_gun_down/06",
+        "run_gun_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_f.run_gun.side",
+      "atlas": "assassin_f-1",
+      "frames": [
+        "run_gun_side/00",
+        "run_gun_side/01",
+        "run_gun_side/02",
+        "run_gun_side/03",
+        "run_gun_side/04",
+        "run_gun_side/05",
+        "run_gun_side/06",
+        "run_gun_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_f.run_gun.up",
+      "atlas": "assassin_f-1",
+      "frames": [
+        "run_gun_up/00",
+        "run_gun_up/01",
+        "run_gun_up/02",
+        "run_gun_up/03",
+        "run_gun_up/04",
+        "run_gun_up/05",
+        "run_gun_up/06",
+        "run_gun_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_f.run_hammer.down",
+      "atlas": "assassin_f-1",
+      "frames": [
+        "run_hammer_down/00",
+        "run_hammer_down/01",
+        "run_hammer_down/02",
+        "run_hammer_down/03",
+        "run_hammer_down/04",
+        "run_hammer_down/05",
+        "run_hammer_down/06",
+        "run_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_f.run_hammer.side",
+      "atlas": "assassin_f-1",
+      "frames": [
+        "run_hammer_side/00",
+        "run_hammer_side/01",
+        "run_hammer_side/02",
+        "run_hammer_side/03",
+        "run_hammer_side/04",
+        "run_hammer_side/05",
+        "run_hammer_side/06",
+        "run_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_f.run_hammer.up",
+      "atlas": "assassin_f-1",
+      "frames": [
+        "run_hammer_up/00",
+        "run_hammer_up/01",
+        "run_hammer_up/02",
+        "run_hammer_up/03",
+        "run_hammer_up/04",
+        "run_hammer_up/05",
+        "run_hammer_up/06",
+        "run_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_f.skill_gun.down",
+      "atlas": "assassin_f-1",
+      "frames": [
+        "skill_gun_down/00",
+        "skill_gun_down/01",
+        "skill_gun_down/02",
+        "skill_gun_down/03",
+        "skill_gun_down/04",
+        "skill_gun_down/05",
+        "skill_gun_down/06",
+        "skill_gun_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "assassin_f.skill_gun.side",
+      "atlas": "assassin_f-1",
+      "frames": [
+        "skill_gun_side/00",
+        "skill_gun_side/01",
+        "skill_gun_side/02",
+        "skill_gun_side/03",
+        "skill_gun_side/04",
+        "skill_gun_side/05",
+        "skill_gun_side/06",
+        "skill_gun_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "assassin_f.skill_gun.up",
+      "atlas": "assassin_f-1",
+      "frames": [
+        "skill_gun_up/00",
+        "skill_gun_up/01",
+        "skill_gun_up/02",
+        "skill_gun_up/03",
+        "skill_gun_up/04",
+        "skill_gun_up/05",
+        "skill_gun_up/06",
+        "skill_gun_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "assassin_f.skill_hammer.down",
+      "atlas": "assassin_f-1",
+      "frames": [
+        "skill_hammer_down/00",
+        "skill_hammer_down/01",
+        "skill_hammer_down/02",
+        "skill_hammer_down/03",
+        "skill_hammer_down/04",
+        "skill_hammer_down/05",
+        "skill_hammer_down/06",
+        "skill_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "assassin_f.skill_hammer.side",
+      "atlas": "assassin_f-1",
+      "frames": [
+        "skill_hammer_side/00",
+        "skill_hammer_side/01",
+        "skill_hammer_side/02",
+        "skill_hammer_side/03",
+        "skill_hammer_side/04",
+        "skill_hammer_side/05",
+        "skill_hammer_side/06",
+        "skill_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "assassin_f.skill_hammer.up",
+      "atlas": "assassin_f-1",
+      "frames": [
+        "skill_hammer_up/00",
+        "skill_hammer_up/01",
+        "skill_hammer_up/02",
+        "skill_hammer_up/03",
+        "skill_hammer_up/04",
+        "skill_hammer_up/05",
+        "skill_hammer_up/06",
+        "skill_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "assassin_m.attack_gun.down",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "attack_gun_down/00",
+        "attack_gun_down/01",
+        "attack_gun_down/02",
+        "attack_gun_down/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "assassin_m.attack_gun.side",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "attack_gun_side/00",
+        "attack_gun_side/01",
+        "attack_gun_side/02",
+        "attack_gun_side/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "assassin_m.attack_gun.up",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "attack_gun_up/00",
+        "attack_gun_up/01",
+        "attack_gun_up/02",
+        "attack_gun_up/03"
+      ],
+      "fps": 18,
+      "loop": false,
+      "events": {
+        "1": "release"
+      }
+    },
+    {
+      "key": "assassin_m.attack_hammer.down",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "attack_hammer_down/00",
+        "attack_hammer_down/01",
+        "attack_hammer_down/02",
+        "attack_hammer_down/03",
+        "attack_hammer_down/04",
+        "attack_hammer_down/05",
+        "attack_hammer_down/06",
+        "attack_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "assassin_m.attack_hammer.side",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "attack_hammer_side/00",
+        "attack_hammer_side/01",
+        "attack_hammer_side/02",
+        "attack_hammer_side/03",
+        "attack_hammer_side/04",
+        "attack_hammer_side/05",
+        "attack_hammer_side/06",
+        "attack_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "assassin_m.attack_hammer.up",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "attack_hammer_up/00",
+        "attack_hammer_up/01",
+        "attack_hammer_up/02",
+        "attack_hammer_up/03",
+        "attack_hammer_up/04",
+        "attack_hammer_up/05",
+        "attack_hammer_up/06",
+        "attack_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "assassin_m.attack_sword.down",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "attack_sword_down/00",
+        "attack_sword_down/01",
+        "attack_sword_down/02",
+        "attack_sword_down/03",
+        "attack_sword_down/04",
+        "attack_sword_down/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "assassin_m.attack_sword.side",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "attack_sword_side/00",
+        "attack_sword_side/01",
+        "attack_sword_side/02",
+        "attack_sword_side/03",
+        "attack_sword_side/04",
+        "attack_sword_side/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "assassin_m.attack_sword.up",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "attack_sword_up/00",
+        "attack_sword_up/01",
+        "attack_sword_up/02",
+        "attack_sword_up/03",
+        "attack_sword_up/04",
+        "attack_sword_up/05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "events": {
+        "2": "hit"
+      }
+    },
+    {
+      "key": "assassin_m.block.down",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "block_down/00",
+        "block_down/01",
+        "block_down/02",
+        "block_down/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "assassin_m.block.side",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "block_side/00",
+        "block_side/01",
+        "block_side/02",
+        "block_side/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "assassin_m.block.up",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "block_up/00",
+        "block_up/01",
+        "block_up/02",
+        "block_up/03"
+      ],
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "2": "block"
+      }
+    },
+    {
+      "key": "assassin_m.hurt.down",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "hurt_down/00",
+        "hurt_down/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "assassin_m.hurt.side",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "hurt_side/00",
+        "hurt_side/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "assassin_m.hurt.up",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "hurt_up/00",
+        "hurt_up/01"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "assassin_m.idle.down",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "idle_down/00",
+        "idle_down/01",
+        "idle_down/02",
+        "idle_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_m.idle.side",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "idle_side/00",
+        "idle_side/01",
+        "idle_side/02",
+        "idle_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_m.idle.up",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "idle_up/00",
+        "idle_up/01",
+        "idle_up/02",
+        "idle_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_m.idle_gun.down",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "idle_gun_down/00",
+        "idle_gun_down/01",
+        "idle_gun_down/02",
+        "idle_gun_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_m.idle_gun.side",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "idle_gun_side/00",
+        "idle_gun_side/01",
+        "idle_gun_side/02",
+        "idle_gun_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_m.idle_gun.up",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "idle_gun_up/00",
+        "idle_gun_up/01",
+        "idle_gun_up/02",
+        "idle_gun_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_m.idle_hammer.down",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "idle_hammer_down/00",
+        "idle_hammer_down/01",
+        "idle_hammer_down/02",
+        "idle_hammer_down/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_m.idle_hammer.side",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "idle_hammer_side/00",
+        "idle_hammer_side/01",
+        "idle_hammer_side/02",
+        "idle_hammer_side/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_m.idle_hammer.up",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "idle_hammer_up/00",
+        "idle_hammer_up/01",
+        "idle_hammer_up/02",
+        "idle_hammer_up/03"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "key": "assassin_m.levelup.down",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "levelup_down/00",
+        "levelup_down/01",
+        "levelup_down/02",
+        "levelup_down/03",
+        "levelup_down/04",
+        "levelup_down/05",
+        "levelup_down/06",
+        "levelup_down/07"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "assassin_m.rescued.down",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "rescued_down/00",
+        "rescued_down/01",
+        "rescued_down/02",
+        "rescued_down/03",
+        "rescued_down/04",
+        "rescued_down/05"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "key": "assassin_m.run.down",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "run_down/00",
+        "run_down/01",
+        "run_down/02",
+        "run_down/03",
+        "run_down/04",
+        "run_down/05",
+        "run_down/06",
+        "run_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_m.run.side",
+      "atlas": "assassin_m-0",
+      "frames": [
+        "run_side/00",
+        "run_side/01",
+        "run_side/02",
+        "run_side/03",
+        "run_side/04",
+        "run_side/05",
+        "run_side/06",
+        "run_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_m.run.up",
+      "atlas": "assassin_m-1",
+      "frames": [
+        "run_up/00",
+        "run_up/01",
+        "run_up/02",
+        "run_up/03",
+        "run_up/04",
+        "run_up/05",
+        "run_up/06",
+        "run_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_m.run_gun.down",
+      "atlas": "assassin_m-1",
+      "frames": [
+        "run_gun_down/00",
+        "run_gun_down/01",
+        "run_gun_down/02",
+        "run_gun_down/03",
+        "run_gun_down/04",
+        "run_gun_down/05",
+        "run_gun_down/06",
+        "run_gun_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_m.run_gun.side",
+      "atlas": "assassin_m-1",
+      "frames": [
+        "run_gun_side/00",
+        "run_gun_side/01",
+        "run_gun_side/02",
+        "run_gun_side/03",
+        "run_gun_side/04",
+        "run_gun_side/05",
+        "run_gun_side/06",
+        "run_gun_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_m.run_gun.up",
+      "atlas": "assassin_m-1",
+      "frames": [
+        "run_gun_up/00",
+        "run_gun_up/01",
+        "run_gun_up/02",
+        "run_gun_up/03",
+        "run_gun_up/04",
+        "run_gun_up/05",
+        "run_gun_up/06",
+        "run_gun_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_m.run_hammer.down",
+      "atlas": "assassin_m-1",
+      "frames": [
+        "run_hammer_down/00",
+        "run_hammer_down/01",
+        "run_hammer_down/02",
+        "run_hammer_down/03",
+        "run_hammer_down/04",
+        "run_hammer_down/05",
+        "run_hammer_down/06",
+        "run_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_m.run_hammer.side",
+      "atlas": "assassin_m-1",
+      "frames": [
+        "run_hammer_side/00",
+        "run_hammer_side/01",
+        "run_hammer_side/02",
+        "run_hammer_side/03",
+        "run_hammer_side/04",
+        "run_hammer_side/05",
+        "run_hammer_side/06",
+        "run_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_m.run_hammer.up",
+      "atlas": "assassin_m-1",
+      "frames": [
+        "run_hammer_up/00",
+        "run_hammer_up/01",
+        "run_hammer_up/02",
+        "run_hammer_up/03",
+        "run_hammer_up/04",
+        "run_hammer_up/05",
+        "run_hammer_up/06",
+        "run_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": true,
+      "events": {
+        "0": "step",
+        "4": "step"
+      }
+    },
+    {
+      "key": "assassin_m.skill_gun.down",
+      "atlas": "assassin_m-1",
+      "frames": [
+        "skill_gun_down/00",
+        "skill_gun_down/01",
+        "skill_gun_down/02",
+        "skill_gun_down/03",
+        "skill_gun_down/04",
+        "skill_gun_down/05",
+        "skill_gun_down/06",
+        "skill_gun_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "assassin_m.skill_gun.side",
+      "atlas": "assassin_m-1",
+      "frames": [
+        "skill_gun_side/00",
+        "skill_gun_side/01",
+        "skill_gun_side/02",
+        "skill_gun_side/03",
+        "skill_gun_side/04",
+        "skill_gun_side/05",
+        "skill_gun_side/06",
+        "skill_gun_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "assassin_m.skill_gun.up",
+      "atlas": "assassin_m-1",
+      "frames": [
+        "skill_gun_up/00",
+        "skill_gun_up/01",
+        "skill_gun_up/02",
+        "skill_gun_up/03",
+        "skill_gun_up/04",
+        "skill_gun_up/05",
+        "skill_gun_up/06",
+        "skill_gun_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "release"
+      }
+    },
+    {
+      "key": "assassin_m.skill_hammer.down",
+      "atlas": "assassin_m-1",
+      "frames": [
+        "skill_hammer_down/00",
+        "skill_hammer_down/01",
+        "skill_hammer_down/02",
+        "skill_hammer_down/03",
+        "skill_hammer_down/04",
+        "skill_hammer_down/05",
+        "skill_hammer_down/06",
+        "skill_hammer_down/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "assassin_m.skill_hammer.side",
+      "atlas": "assassin_m-1",
+      "frames": [
+        "skill_hammer_side/00",
+        "skill_hammer_side/01",
+        "skill_hammer_side/02",
+        "skill_hammer_side/03",
+        "skill_hammer_side/04",
+        "skill_hammer_side/05",
+        "skill_hammer_side/06",
+        "skill_hammer_side/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
+    {
+      "key": "assassin_m.skill_hammer.up",
+      "atlas": "assassin_m-1",
+      "frames": [
+        "skill_hammer_up/00",
+        "skill_hammer_up/01",
+        "skill_hammer_up/02",
+        "skill_hammer_up/03",
+        "skill_hammer_up/04",
+        "skill_hammer_up/05",
+        "skill_hammer_up/06",
+        "skill_hammer_up/07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "4": "hit"
+      }
+    },
     {
       "key": "boss_crystal_crab.attack.down",
       "atlas": "boss_crystal_crab-0",
@@ -8819,6 +10199,81 @@
       "loop": false
     },
     {
+      "key": "fx_skills.kit_assassin_am_10.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_assassin_am_10_side/00",
+        "kit_assassin_am_10_side/01",
+        "kit_assassin_am_10_side/02",
+        "kit_assassin_am_10_side/03",
+        "kit_assassin_am_10_side/04",
+        "kit_assassin_am_10_side/05"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_assassin_am_20.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_assassin_am_20_side/00",
+        "kit_assassin_am_20_side/01",
+        "kit_assassin_am_20_side/02",
+        "kit_assassin_am_20_side/03",
+        "kit_assassin_am_20_side/04",
+        "kit_assassin_am_20_side/05"
+      ],
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_assassin_am_30.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_assassin_am_30_side/00",
+        "kit_assassin_am_30_side/01",
+        "kit_assassin_am_30_side/02",
+        "kit_assassin_am_30_side/03",
+        "kit_assassin_am_30_side/04",
+        "kit_assassin_am_30_side/05",
+        "kit_assassin_am_30_side/06"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_assassin_am_40.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_assassin_am_40_side/00",
+        "kit_assassin_am_40_side/01",
+        "kit_assassin_am_40_side/02",
+        "kit_assassin_am_40_side/03",
+        "kit_assassin_am_40_side/04",
+        "kit_assassin_am_40_side/05",
+        "kit_assassin_am_40_side/06",
+        "kit_assassin_am_40_side/07"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "key": "fx_skills.kit_assassin_am_50.side",
+      "atlas": "fx_skills-0",
+      "frames": [
+        "kit_assassin_am_50_side/00",
+        "kit_assassin_am_50_side/01",
+        "kit_assassin_am_50_side/02",
+        "kit_assassin_am_50_side/03",
+        "kit_assassin_am_50_side/04",
+        "kit_assassin_am_50_side/05",
+        "kit_assassin_am_50_side/06",
+        "kit_assassin_am_50_side/07"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    {
       "key": "fx_skills.kit_guardian_kim_10.side",
       "atlas": "fx_skills-0",
       "frames": [
@@ -8944,7 +10399,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_kim_40.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "kit_guardian_kim_40_side/00",
         "kit_guardian_kim_40_side/01",
@@ -8958,7 +10413,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_kim_40_hammer.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "kit_guardian_kim_40_hammer_side/00",
         "kit_guardian_kim_40_hammer_side/01",
@@ -8974,7 +10429,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_kim_50.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "kit_guardian_kim_50_side/00",
         "kit_guardian_kim_50_side/01",
@@ -8988,7 +10443,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_kim_50_hammer.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "kit_guardian_kim_50_hammer_side/00",
         "kit_guardian_kim_50_hammer_side/01",
@@ -9002,7 +10457,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_tho_10.side",
-      "atlas": "fx_skills-0",
+      "atlas": "fx_skills-1",
       "frames": [
         "kit_guardian_tho_10_side/00",
         "kit_guardian_tho_10_side/01",
@@ -9166,7 +10621,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_tho_50_hammer.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "kit_guardian_tho_50_hammer_side/00",
         "kit_guardian_tho_50_hammer_side/01",
@@ -9182,7 +10637,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_tho_50_hammer_shield.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "kit_guardian_tho_50_hammer_shield_side/00",
         "kit_guardian_tho_50_hammer_shield_side/01",
@@ -9196,7 +10651,7 @@
     },
     {
       "key": "fx_skills.kit_guardian_tho_50_shield.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "kit_guardian_tho_50_shield_side/00",
         "kit_guardian_tho_50_shield_side/01",
@@ -9210,7 +10665,7 @@
     },
     {
       "key": "fx_skills.kit_mage_bang_10.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "kit_mage_bang_10_side/00",
         "kit_mage_bang_10_side/01",
@@ -9222,7 +10677,7 @@
     },
     {
       "key": "fx_skills.kit_mage_bang_10_hit.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "kit_mage_bang_10_hit_side/00",
         "kit_mage_bang_10_hit_side/01",
@@ -9235,7 +10690,7 @@
     },
     {
       "key": "fx_skills.kit_mage_bang_10_scepter.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "kit_mage_bang_10_scepter_side/00",
         "kit_mage_bang_10_scepter_side/01",
@@ -9247,7 +10702,7 @@
     },
     {
       "key": "fx_skills.kit_mage_bang_10_scepter_hit.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "kit_mage_bang_10_scepter_hit_side/00",
         "kit_mage_bang_10_scepter_hit_side/01",
@@ -9261,7 +10716,7 @@
     },
     {
       "key": "fx_skills.kit_mage_bang_10_scepter_v1.side",
-      "atlas": "fx_skills-1",
+      "atlas": "fx_skills-2",
       "frames": [
         "kit_mage_bang_10_scepter_v1_side/00",
         "kit_mage_bang_10_scepter_v1_side/01",
@@ -9408,7 +10863,7 @@
     },
     {
       "key": "fx_skills.kit_mage_bang_50_scepter.side",
-      "atlas": "fx_skills-2",
+      "atlas": "fx_skills-3",
       "frames": [
         "kit_mage_bang_50_scepter_side/00",
         "kit_mage_bang_50_scepter_side/01",
@@ -9424,7 +10879,7 @@
     },
     {
       "key": "fx_skills.kit_mage_lua_10.side",
-      "atlas": "fx_skills-2",
+      "atlas": "fx_skills-3",
       "frames": [
         "kit_mage_lua_10_side/00",
         "kit_mage_lua_10_side/01",
@@ -9436,7 +10891,7 @@
     },
     {
       "key": "fx_skills.kit_mage_lua_10_hit.side",
-      "atlas": "fx_skills-2",
+      "atlas": "fx_skills-3",
       "frames": [
         "kit_mage_lua_10_hit_side/00",
         "kit_mage_lua_10_hit_side/01",
@@ -9450,7 +10905,7 @@
     },
     {
       "key": "fx_skills.kit_mage_lua_10_scepter.side",
-      "atlas": "fx_skills-2",
+      "atlas": "fx_skills-3",
       "frames": [
         "kit_mage_lua_10_scepter_side/00",
         "kit_mage_lua_10_scepter_side/01",
@@ -9462,7 +10917,7 @@
     },
     {
       "key": "fx_skills.kit_mage_lua_10_scepter_hit.side",
-      "atlas": "fx_skills-2",
+      "atlas": "fx_skills-3",
       "frames": [
         "kit_mage_lua_10_scepter_hit_side/00",
         "kit_mage_lua_10_scepter_hit_side/01",
@@ -9477,7 +10932,7 @@
     },
     {
       "key": "fx_skills.kit_mage_lua_10_scepter_v1.side",
-      "atlas": "fx_skills-2",
+      "atlas": "fx_skills-3",
       "frames": [
         "kit_mage_lua_10_scepter_v1_side/00",
         "kit_mage_lua_10_scepter_v1_side/01",
@@ -9489,7 +10944,7 @@
     },
     {
       "key": "fx_skills.kit_mage_lua_10_scepter_v1_hit.side",
-      "atlas": "fx_skills-2",
+      "atlas": "fx_skills-3",
       "frames": [
         "kit_mage_lua_10_scepter_v1_hit_side/00",
         "kit_mage_lua_10_scepter_v1_hit_side/01",
@@ -9504,7 +10959,7 @@
     },
     {
       "key": "fx_skills.kit_mage_lua_20.side",
-      "atlas": "fx_skills-2",
+      "atlas": "fx_skills-3",
       "frames": [
         "kit_mage_lua_20_side/00",
         "kit_mage_lua_20_side/01",
@@ -9625,7 +11080,7 @@
     },
     {
       "key": "fx_skills.kit_mage_lua_40_scepter.side",
-      "atlas": "fx_skills-3",
+      "atlas": "fx_skills-4",
       "frames": [
         "kit_mage_lua_40_scepter_side/00",
         "kit_mage_lua_40_scepter_side/01",
@@ -9641,7 +11096,7 @@
     },
     {
       "key": "fx_skills.kit_mage_lua_50.side",
-      "atlas": "fx_skills-3",
+      "atlas": "fx_skills-4",
       "frames": [
         "kit_mage_lua_50_side/00",
         "kit_mage_lua_50_side/01",
@@ -9657,7 +11112,7 @@
     },
     {
       "key": "fx_skills.kit_mage_lua_50_scepter.side",
-      "atlas": "fx_skills-3",
+      "atlas": "fx_skills-4",
       "frames": [
         "kit_mage_lua_50_scepter_side/00",
         "kit_mage_lua_50_scepter_side/01",
@@ -9673,7 +11128,7 @@
     },
     {
       "key": "fx_skills.kit_mage_set_10.side",
-      "atlas": "fx_skills-3",
+      "atlas": "fx_skills-4",
       "frames": [
         "kit_mage_set_10_side/00",
         "kit_mage_set_10_side/01",
@@ -9685,7 +11140,7 @@
     },
     {
       "key": "fx_skills.kit_mage_set_10_hit.side",
-      "atlas": "fx_skills-3",
+      "atlas": "fx_skills-4",
       "frames": [
         "kit_mage_set_10_hit_side/00",
         "kit_mage_set_10_hit_side/01",
@@ -9698,7 +11153,7 @@
     },
     {
       "key": "fx_skills.kit_mage_set_10_scepter.side",
-      "atlas": "fx_skills-3",
+      "atlas": "fx_skills-4",
       "frames": [
         "kit_mage_set_10_scepter_side/00",
         "kit_mage_set_10_scepter_side/01",
@@ -9710,7 +11165,7 @@
     },
     {
       "key": "fx_skills.kit_mage_set_10_scepter_hit.side",
-      "atlas": "fx_skills-3",
+      "atlas": "fx_skills-4",
       "frames": [
         "kit_mage_set_10_scepter_hit_side/00",
         "kit_mage_set_10_scepter_hit_side/01",
@@ -9845,7 +11300,7 @@
     },
     {
       "key": "fx_skills.kit_mage_set_40.side",
-      "atlas": "fx_skills-4",
+      "atlas": "fx_skills-5",
       "frames": [
         "kit_mage_set_40_side/00",
         "kit_mage_set_40_side/01",
@@ -9860,7 +11315,7 @@
     },
     {
       "key": "fx_skills.kit_mage_set_40_scepter.side",
-      "atlas": "fx_skills-4",
+      "atlas": "fx_skills-5",
       "frames": [
         "kit_mage_set_40_scepter_side/00",
         "kit_mage_set_40_scepter_side/01",
@@ -9876,7 +11331,7 @@
     },
     {
       "key": "fx_skills.kit_mage_set_50.side",
-      "atlas": "fx_skills-4",
+      "atlas": "fx_skills-5",
       "frames": [
         "kit_mage_set_50_side/00",
         "kit_mage_set_50_side/01",
@@ -9892,7 +11347,7 @@
     },
     {
       "key": "fx_skills.kit_mage_set_50_scepter.side",
-      "atlas": "fx_skills-4",
+      "atlas": "fx_skills-5",
       "frames": [
         "kit_mage_set_50_scepter_side/00",
         "kit_mage_set_50_scepter_side/01",
@@ -9908,7 +11363,7 @@
     },
     {
       "key": "fx_skills.kit_ranger_gio_10.side",
-      "atlas": "fx_skills-4",
+      "atlas": "fx_skills-5",
       "frames": [
         "kit_ranger_gio_10_side/00",
         "kit_ranger_gio_10_side/01",
@@ -9920,7 +11375,7 @@
     },
     {
       "key": "fx_skills.kit_ranger_gio_10_hit.side",
-      "atlas": "fx_skills-4",
+      "atlas": "fx_skills-5",
       "frames": [
         "kit_ranger_gio_10_hit_side/00",
         "kit_ranger_gio_10_hit_side/01",
@@ -9933,7 +11388,7 @@
     },
     {
       "key": "fx_skills.kit_ranger_gio_20.side",
-      "atlas": "fx_skills-4",
+      "atlas": "fx_skills-5",
       "frames": [
         "kit_ranger_gio_20_side/00",
         "kit_ranger_gio_20_side/01",
@@ -10032,7 +11487,7 @@
     },
     {
       "key": "fx_skills.kit_ranger_thucvat_30.side",
-      "atlas": "fx_skills-5",
+      "atlas": "fx_skills-6",
       "frames": [
         "kit_ranger_thucvat_30_side/00",
         "kit_ranger_thucvat_30_side/01",
@@ -10048,7 +11503,7 @@
     },
     {
       "key": "fx_skills.kit_ranger_thucvat_30_wrap.side",
-      "atlas": "fx_skills-5",
+      "atlas": "fx_skills-6",
       "frames": [
         "kit_ranger_thucvat_30_wrap_side/00",
         "kit_ranger_thucvat_30_wrap_side/01",
@@ -10062,7 +11517,7 @@
     },
     {
       "key": "fx_skills.kit_ranger_thucvat_40.side",
-      "atlas": "fx_skills-5",
+      "atlas": "fx_skills-6",
       "frames": [
         "kit_ranger_thucvat_40_side/00",
         "kit_ranger_thucvat_40_side/01",
@@ -10074,7 +11529,7 @@
     },
     {
       "key": "fx_skills.kit_ranger_thucvat_40_hit.side",
-      "atlas": "fx_skills-5",
+      "atlas": "fx_skills-6",
       "frames": [
         "kit_ranger_thucvat_40_hit_side/00",
         "kit_ranger_thucvat_40_hit_side/01",
@@ -10088,7 +11543,7 @@
     },
     {
       "key": "fx_skills.kit_ranger_thucvat_50.side",
-      "atlas": "fx_skills-5",
+      "atlas": "fx_skills-6",
       "frames": [
         "kit_ranger_thucvat_50_side/00",
         "kit_ranger_thucvat_50_side/01",
@@ -10104,7 +11559,7 @@
     },
     {
       "key": "fx_skills.leaf_arrow_1.side",
-      "atlas": "fx_skills-5",
+      "atlas": "fx_skills-6",
       "frames": [
         "leaf_arrow_1_side/00",
         "leaf_arrow_1_side/01",
@@ -10118,7 +11573,7 @@
     },
     {
       "key": "fx_skills.leaf_arrow_1_v.side",
-      "atlas": "fx_skills-5",
+      "atlas": "fx_skills-6",
       "frames": [
         "leaf_arrow_1_v_side/00",
         "leaf_arrow_1_v_side/01",
@@ -10132,7 +11587,7 @@
     },
     {
       "key": "fx_skills.light_dome_3.side",
-      "atlas": "fx_skills-5",
+      "atlas": "fx_skills-6",
       "frames": [
         "light_dome_3_side/00",
         "light_dome_3_side/01",
@@ -10221,7 +11676,7 @@
     },
     {
       "key": "fx_skills.thunder_step_2_v.side",
-      "atlas": "fx_skills-6",
+      "atlas": "fx_skills-7",
       "frames": [
         "thunder_step_2_v_side/00",
         "thunder_step_2_v_side/01",
@@ -10236,7 +11691,7 @@
     },
     {
       "key": "fx_skills.vine_trap_2.side",
-      "atlas": "fx_skills-6",
+      "atlas": "fx_skills-7",
       "frames": [
         "vine_trap_2_side/00",
         "vine_trap_2_side/01",
@@ -10252,7 +11707,7 @@
     },
     {
       "key": "fx_skills.vine_trap_2_v.side",
-      "atlas": "fx_skills-6",
+      "atlas": "fx_skills-7",
       "frames": [
         "vine_trap_2_v_side/00",
         "vine_trap_2_v_side/01",
@@ -10266,7 +11721,7 @@
     },
     {
       "key": "fx_skills.vine_trap_2_v_bind.side",
-      "atlas": "fx_skills-6",
+      "atlas": "fx_skills-7",
       "frames": [
         "vine_trap_2_v_bind_side/00",
         "vine_trap_2_v_bind_side/01",
@@ -16185,6 +17640,10 @@
   ],
   "bundles": {
     "core": [
+      "assassin_f-0",
+      "assassin_f-1",
+      "assassin_m-0",
+      "assassin_m-1",
       "fx_enemies",
       "fx_magic",
       "fx_ranged",
@@ -16195,6 +17654,7 @@
       "fx_skills-4",
       "fx_skills-5",
       "fx_skills-6",
+      "fx_skills-7",
       "fx_skills_ranger-0",
       "fx_skills_ranger-1",
       "fx_skills_ranger-2",

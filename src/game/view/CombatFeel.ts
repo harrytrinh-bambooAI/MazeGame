@@ -98,6 +98,7 @@ export class CombatFeel {
         fx.debris(ev.x, ev.y, this.debrisColor(), j.particles.hit);
         const v = this.h.enemyView(ev.uid);
         v?.flash(now, j.flashMs);
+        if (mine && ev.backstab) fx.number(ev.x, ev.y - 30, '★', '#FFD23F', true, 1.6); // đòn hiểm: sao vàng (glyph, atlas chưa có khung riêng); không chữ "giết", không máu
         if (v && !this.h.reduceMotion()) {
           const dx = ev.x - actor.pos.x;
           const dy = ev.y - actor.pos.y;
@@ -109,6 +110,7 @@ export class CombatFeel {
       }
       case 'bossHit':
         if (mine) this.onMyHit(now, ev.killed);
+        if (mine && ev.backstab) fx.number(ev.x + 34, ev.y - 40, '★', '#FFD23F', true, 1.6); // đòn hiểm lên boss (cờ từ sim, đi qua mạng trong `ev`)
         fx.debris(ev.x, ev.y - 20, this.debrisColor(), j.particles.hit);
         return false;
       case 'enemyDefeated':

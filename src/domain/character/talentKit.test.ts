@@ -9,7 +9,7 @@ const on = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as 
 const t4off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: true, t4Live: false } });
 const off = buildContent({ ...RAW_CONTENT, talents: { ...(RAW_CONTENT.talents as object), live: false } });
 type F = Record<string, true>;
-const LANE: Record<ClassId, string> = { guardian: 'khien_day_len', mage: 'set_nhay', ranger: 'dau_chong' };
+const LANE: Record<ClassId, string> = { guardian: 'khien_day_len', mage: 'set_nhay', ranger: 'dau_chong', assassin: 'khien_day_len' };
 const flagsOf = (c: ClassId, tiers: number[]): F => ({
   ...Object.fromEntries(tiers.map((t) => [talentFlag(c, `${LANE[c]}.t${t}`), true as const])),
   ...Object.fromEntries([10, 20, 30, 40].map((l) => [storyFlag(`TL-${c}-${l}`), true as const])),
@@ -68,7 +68,7 @@ describe('chiêu lớn Trấn Phái vào 3 ô', () => {
   });
 
   it('AC-091-11-6 · không nằm trong 35 chiêu kho, không biến thể / bậc; mua rồi tẩy thì kho y như cũ', () => {
-    expect(on.classKit.skills).toHaveLength(35);
+    expect(on.classKit.skills.filter((s) => s.classId !== 'assassin')).toHaveLength(35); // 35 chiêu 3 nghề cũ; Sát Thủ thêm 10 ở S96-10
     for (const c of classes) {
       const base = kitPool(on, c, 40).map((s) => s.id);
       const id = `tal_${LANE[c]}_t4`;

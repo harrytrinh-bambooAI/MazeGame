@@ -121,7 +121,7 @@ export function setBonusTable(content: Content, set: EquipmentSetDef, setTier: b
     const tier = tierBy[k] ?? low;
     const mult = st.tiers[tier]?.mult ?? 1;
     // v1.02: mọi mốc = bySet[bộ][mốc] (mốc 2/4/6 = số của sets.json cũ) × hệ số nấc; mốc 2 cộng thêm thưởng nấc 2–5% vào chỉ số đặc trưng.
-    const base: SetEffect[] = Object.entries(st.bySet[set.id]?.[String(k)] ?? {}).map(([stat, value]) => ({ stat, kind: 'pct' as const, value: value * mult }));
+    const base: SetEffect[] = Object.entries(st.bySet[set.id]?.[String(k)] ?? {}).map(([stat, value]) => ({ stat, kind: 'pct' as const, value: stat === 'elementDamage' ? value : value * mult })); // PD-652: elementDamage không nhân theo bậc màu
     if (k === 2) {
       // Cùng chỉ số thì cộng vào một dòng (finalStats chỉ nhận mỗi nguồn|chỉ số một lần).
       const stat = st.pieces2.stat[set.id] ?? 'hp';
@@ -227,7 +227,7 @@ function applySetEffect(
     out.specials.push({ id: e.special, value: e.value * mult, cooldownMs: e.cooldownMs, source });
     return;
   }
-  const value = e.value * mult;
+  const value = e.stat === 'elementDamage' ? e.value : e.value * mult; // PD-652: không nhân theo bậc màu/độ hiếm
   if (['hp', 'mana', 'atk', 'def', 'speed'].includes(e.stat)) out.mods.push({ stat: e.stat as StatId, kind: e.kind, value, source });
   else addExtra(e.stat, value);
 }
@@ -241,6 +241,8 @@ export interface CombatGear {
   rangedDamage: number;
   /** % thay đổi mana kỹ năng (−0,1 = rẻ hơn 10%). */
   skillCost: number;
+  /** +% sát thương chiêu hệ Ám (PD-652; chỉ 6 món Bóng Đêm Sao, chỉ đọc khi `elements` bật). */
+  elementDamage: number;
   /** % giảm hồi chiêu kỹ năng. */
   cdr: number;
   /** Mana hồi thêm mỗi giây. */
@@ -248,13 +250,14 @@ export interface CombatGear {
   specials: { id: string; value: number; cooldownMs: number }[];
 }
 
-export const NO_GEAR: CombatGear = { rangedDamage: 0, skillCost: 0, cdr: 0, manaRegen: 0, specials: [] };
+export const NO_GEAR: CombatGear = { rangedDamage: 0, skillCost: 0, elementDamage: 0, cdr: 0, manaRegen: 0, specials: [] };
 
 export function combatGear(b: Pick<EquipmentBonuses, 'extras' | 'specials'>): CombatGear {
   const x = (k: string) => b.extras[k] ?? 0;
   return {
     rangedDamage: x('rangedDamage'),
     skillCost: x('skillCost'),
+    elementDamage: x('elementDamage'),
     cdr: x('cdr'),
     manaRegen: x('manaRegen'),
     specials: b.specials.map((s) => ({ id: s.id, value: s.value, cooldownMs: s.cooldownMs })),

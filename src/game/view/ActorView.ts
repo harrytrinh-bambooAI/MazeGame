@@ -6,6 +6,7 @@ import type { Pet } from '@/sim/pet';
 import type { Hero, HeroWeapon } from '@/sim/hero';
 import type { Facing4 } from '@/sim/types';
 import { DEPTH, RES } from '../config';
+import { frameSource } from '../assets/AssetLoader';
 import { bossViewTint } from './bossPurify';
 import { CASTLE_FX, clawHooks, crouchFrame, crouchScale, enemyAtlas, enemyLook } from './castleFx';
 import { auraFrame, auraKey, type SetAura } from './setAura';
@@ -104,6 +105,10 @@ const HERO_CLIPS: Record<HeroWeapon, [string, string, string, string]> = {
   scepter: ['idle_scepter', 'run_scepter', 'attack_scepter', 'skill_scepter'],
   crossbow: ['idle_crossbow', 'run_crossbow', 'attack_crossbow', 'skill_crossbow'],
   beam_cannon: ['idle_cannon', 'run_cannon', 'attack_cannon', 'skill_cannon'],
+  // Sát Thủ: tạm dùng bộ clip kiếm / cung / búa tới khi có hình riêng (S96-04)
+  dagger: ['idle', 'run', 'attack_sword', 'block'],
+  shuriken: ['idle', 'run', 'attack_bow', 'skill_bow'],
+  claw: ['idle_hammer', 'run_hammer', 'attack_hammer', 'skill_hammer'],
 };
 
 export class HeroView extends BaseView {
@@ -144,8 +149,34 @@ export class HeroView extends BaseView {
     g.fillStyle(0xffffff, 0.25).fillRect(x, y, 48 * frac, 2);
   }
 
+  private stealthRing: Phaser.GameObjects.Graphics | null = null;
+  private stealthKey = '';
+  private stealthMax = 0; // thời lượng ẩn đã thấy (ms): lớn nhất của phần còn lại; không ghi cứng 3000 (K-590 L7)
+
+  /** Vòng bóng quanh bé đang ẩn: cung tím cạn dần theo thời lượng Hóa Bóng; chỉ Màn Đêm thì vòng đầy. Không chữ, không nhấp nháy. */
+  private updateStealthRing(h: Hero, now: number, on: boolean) {
+    if (!on) {
+      this.stealthRing?.setVisible(false);
+      this.stealthKey = '';
+      this.stealthMax = 0;
+      return;
+    }
+    const g = (this.stealthRing ??= this.scene.add.graphics());
+    this.stealthMax = Math.max(this.stealthMax, h.stealthUntil - now);
+    const frac = h.stealthUntil > now ? Math.min(1, (h.stealthUntil - now) / this.stealthMax) : 1;
+    const x = Math.round(this.sprite.x);
+    const y = Math.round(this.sprite.y - (this.atlas ? 6 : 0));
+    const key = `${x},${y},${frac.toFixed(2)}`;
+    g.setVisible(true).setDepth(this.sprite.depth + 1);
+    if (key === this.stealthKey) return;
+    this.stealthKey = key;
+    g.clear().lineStyle(8, 0x1b1f3b, 0.85).strokeCircle(x, y, 44);
+    g.lineStyle(4, 0xb9a7ff, 1).beginPath().arc(x, y, 44, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac, false).strokePath();
+  }
+
   override destroy() {
     this.hpBar.destroy();
+    this.stealthRing?.destroy();
     this.shieldFx?.destroy();
     this.auraGfx?.destroy();
     super.destroy();
@@ -184,7 +215,10 @@ export class HeroView extends BaseView {
     }
     // Nhấp nháy khi đang bất tử sau trúng đòn.
     const blinking = now < h.iframesUntil && h.state !== 'down';
-    this.sprite.setAlpha(blinking ? (Math.floor(now / 80) % 2 ? 0.45 : 1) : 1);
+    // 0.9.6 Sát Thủ ẩn (Hóa Bóng hoặc Màn Đêm): mờ 50 %, vòng bóng đếm 3 s quanh bé (chỉ hình, sim không đổi).
+    const hidden = h.stealthUntil > now || h.veilUntil > now;
+    this.sprite.setAlpha((hidden ? 0.5 : 1) * (blinking && Math.floor(now / 80) % 2 ? 0.45 : 1));
+    this.updateStealthRing(h, now, hidden && h.state !== 'down');
     this.updateShield(h, now);
     this.updateAura(h, now);
     this.updateHpBar(h);
@@ -358,6 +392,7 @@ export class EnemyView extends BaseView {
     this.shown = stepEnemyFade(this.shown, enemyTargetAlpha(e.hidden, visible, e.state));
     this.sprite.setAlpha(this.shown);
     this.updateLook(e, now);
+    this.updateLost(e, visible);
     if (!e.alive) {
       this.dying = true;
       this.claws?.setVisible(false);
@@ -446,6 +481,23 @@ export class EnemyView extends BaseView {
     if (this.shellSwap?.visible) this.shellSwap.setPosition(this.sprite.x, this.sprite.y + 48 - 40).setDepth(this.sprite.depth + 1);
   }
 
+  private lostMark: Phaser.GameObjects.Image | Phaser.GameObjects.Text | null = null;
+
+  /** 0.9.6: quái mất dấu bé ẩn (`lostSight`) thì hiện đúng 1 dấu "?" trên đầu (khung `mark_lost` của Dom; thiếu atlas thì chữ "?"); không chữ khác. */
+  private updateLost(e: Enemy, visible: boolean) {
+    if (!e.lostSight || !e.alive || e.hidden || !visible) {
+      this.lostMark?.setVisible(false);
+      return;
+    }
+    if (!this.lostMark) {
+      const src = frameSource(this.scene, 'icons_skills', 'mark_lost');
+      this.lostMark = src
+        ? this.scene.add.image(0, 0, src.key, src.frame).setOrigin(0.5, 1).setDisplaySize(40, 40)
+        : this.scene.add.text(0, 0, '?', { fontFamily: 'sans-serif', fontSize: '30px', fontStyle: '900', color: '#B9A7FF', stroke: '#1B1F3B', strokeThickness: 6 }).setOrigin(0.5, 1).setResolution(RES);
+    }
+    this.lostMark.setVisible(true).setPosition(this.sprite.x, this.sprite.y - (this.atlas ? 100 : 70)).setDepth(this.sprite.depth + 2);
+  }
+
   /** Khiên pha lê (Trụ Cộng Hưởng) bọc quái: lục giác tím quanh thân khi còn khiên. */
   private updateWard(e: Enemy, visible: boolean) {
     const on = e.ward > 0 && visible && !e.hidden;
@@ -466,6 +518,7 @@ export class EnemyView extends BaseView {
     this.hpBar.destroy();
     this.lvText.destroy();
     this.nameText.destroy();
+    this.lostMark?.destroy();
     this.claws?.destroy();
     this.wardFx?.destroy();
     this.shellBadge?.destroy();

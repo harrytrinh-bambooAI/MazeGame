@@ -23,6 +23,8 @@ export interface SlotView {
   cd: number;
   dim: boolean;
   locked: boolean;
+  /** 0.9.6 US-096-6 (AC-096-6-7): hệ chiêu khắc quái đang nhắm → 1 = ▲ (sáng viền), -1 = ▽ (mờ), 0/vắng = không dấu. */
+  adv?: -1 | 0 | 1;
 }
 
 export interface TouchOptions {
@@ -170,7 +172,11 @@ export class TouchControls {
       k.textContent = glyph;
       const label = document.createElement('span');
       label.className = 'tb-label';
-      el.append(canvas, k, label);
+      const adv = document.createElement('span');
+      adv.className = 'tb-adv';
+      adv.hidden = true;
+      adv.setAttribute('aria-hidden', 'true');
+      el.append(canvas, k, label, adv);
       this.slots.set(key, { el, label, canvas, icon: '', cd: -1 });
       if (key === 'J') this.hold(el, () => ((this.input.touch.attackHeld = true), this.input.press('attack')), () => (this.input.touch.attackHeld = false), 12);
       else this.holdSkill(el, key, 16);
@@ -706,6 +712,13 @@ export class TouchControls {
     if (this.root.dataset['mode'] !== 'touch' && s.label.textContent !== v.label) s.label.textContent = v.label;
     s.el.classList.toggle('dim', v.dim);
     s.el.classList.toggle('locked', v.locked);
+    const adv = v.locked ? 0 : (v.adv ?? 0);
+    s.el.classList.toggle('adv-up', adv > 0);
+    s.el.classList.toggle('adv-down', adv < 0);
+    const advEl = s.el.querySelector<HTMLElement>('.tb-adv')!;
+    advEl.hidden = adv === 0;
+    const advTxt = adv > 0 ? '▲' : adv < 0 ? '▽' : '';
+    if (advEl.textContent !== advTxt) advEl.textContent = advTxt;
     if (this.root.dataset['mode'] === 'touch') {
       // PD-562: nút khoá = 🔒 + số cấp mở (nghi thức = 📜), không chữ phím.
       const lv = /(\d+)/.exec(v.label)?.[1];

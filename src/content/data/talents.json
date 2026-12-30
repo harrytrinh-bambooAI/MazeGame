@@ -1912,6 +1912,424 @@
           ]
         }
       ]
+    },
+    {
+      "classId": "assassin",
+      "kind": "class",
+      "branches": [
+        {
+          "id": "loi1",
+          "dir": "L",
+          "label": "Lối Bóng",
+          "nodes": [
+            {
+              "id": "loi1.1",
+              "name": "Bóng Phụ",
+              "tier": 1,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-assassin-10"
+              },
+              "effect": {
+                "param": "jumps",
+                "delta": 1,
+                "cap": 1
+              },
+              "icon": "🌙👥",
+              "fx": [
+                "➕ thêm 1 bóng đánh theo"
+              ]
+            },
+            {
+              "id": "loi1.f0",
+              "name": "Bóng Nổ",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "loi1.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-assassin-20"
+              },
+              "excludes": [
+                "loi1.f1"
+              ],
+              "effect": {
+                "param": "radius",
+                "delta": 0.5,
+                "cap": 0.5
+              },
+              "icon": "🌙💥",
+              "fx": [
+                "💥 bóng hết giờ nổ nhỏ"
+              ]
+            },
+            {
+              "id": "loi1.f1",
+              "name": "Bóng Lâu",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "loi1.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-assassin-20"
+              },
+              "excludes": [
+                "loi1.f0"
+              ],
+              "effect": {
+                "param": "dur",
+                "delta": 1000,
+                "cap": 1000
+              },
+              "icon": "🌙⏱",
+              "fx": [
+                "⏱ bóng ở lâu +1 s"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "loi2",
+          "dir": "L",
+          "label": "Lối Nhát",
+          "nodes": [
+            {
+              "id": "loi2.1",
+              "name": "Nhát Nhanh",
+              "tier": 1,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-assassin-10"
+              },
+              "effect": {
+                "param": "cdr",
+                "delta": 0.03,
+                "cap": 0.03
+              },
+              "icon": "🌙🗡",
+              "fx": [
+                "⏱ hồi chiêu nhanh +3 %"
+              ]
+            },
+            {
+              "id": "loi2.2",
+              "name": "Nhát Sâu",
+              "tier": 2,
+              "kind": "major",
+              "cost": 1,
+              "requires": [
+                "loi2.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-assassin-20"
+              },
+              "effect": {
+                "param": "burstMul",
+                "delta": 0.1,
+                "cap": 0.1
+              },
+              "icon": "🌙🗡➕",
+              "fx": [
+                "💥 nhát lớn mạnh hơn"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "he1",
+          "dir": "F",
+          "label": "Hệ Ám / Gió",
+          "el": "am",
+          "nodes": [
+            {
+              "id": "he1.f0",
+              "name": "Hóa Bóng",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [],
+              "gate": {
+                "level": 20,
+                "story": "TL-assassin-20"
+              },
+              "excludes": [
+                "he1.f1"
+              ],
+              "icon": "🌙👤",
+              "fx": [
+                "🌙 tàng hình, quái bỏ mục tiêu"
+              ]
+            },
+            {
+              "id": "he1.f1",
+              "name": "Lướt Gió",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [],
+              "gate": {
+                "level": 20,
+                "story": "TL-assassin-20"
+              },
+              "excludes": [
+                "he1.f0"
+              ],
+              "icon": "💨🗡",
+              "fx": [
+                "💨 lướt qua tối đa 3 quái"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vk1",
+          "dir": "V",
+          "label": "Vũ khí Song Đoản Đao",
+          "weapon": "dagger",
+          "nodes": [
+            {
+              "id": "vk1.1",
+              "name": "Đao Sắc",
+              "tier": 1,
+              "kind": "minor",
+              "cost": 2,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-assassin-10"
+              },
+              "effect": {
+                "param": "basicMul",
+                "delta": 0.09,
+                "cap": 0.09
+              },
+              "icon": "⚔️🌙",
+              "fx": [
+                "⚔️ đòn thường +9 %"
+              ]
+            },
+            {
+              "id": "vk1.2",
+              "name": "Đao Nhanh",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "vk1.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-assassin-20"
+              },
+              "effect": {
+                "param": "cdr",
+                "delta": 0.06,
+                "cap": 0.06
+              },
+              "icon": "⚔️⏱",
+              "fx": [
+                "⏱ hồi chiêu nhanh +6 %"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vk2",
+          "dir": "V",
+          "label": "Vũ khí Phi Tiêu Bóng",
+          "weapon": "shuriken",
+          "nodes": [
+            {
+              "id": "vk2.1",
+              "name": "Tiêu Nhanh",
+              "tier": 1,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-assassin-10"
+              },
+              "effect": {
+                "param": "projSpeed",
+                "delta": 0.05,
+                "cap": 0.05
+              },
+              "icon": "⭐⏱",
+              "fx": [
+                "⏱ phi tiêu nhanh +5 %"
+              ]
+            },
+            {
+              "id": "vk2.2",
+              "name": "Tiêu Xa",
+              "tier": 2,
+              "kind": "major",
+              "cost": 1,
+              "requires": [
+                "vk2.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-assassin-20"
+              },
+              "effect": {
+                "param": "range",
+                "delta": 0.5,
+                "cap": 0.5
+              },
+              "icon": "⭐📏",
+              "fx": [
+                "📏 xa +0,5"
+              ]
+            },
+            {
+              "id": "vk2.3",
+              "name": "Tiêu Nảy",
+              "tier": 3,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "vk2.2"
+              ],
+              "gate": {
+                "level": 30,
+                "story": "TL-assassin-30"
+              },
+              "effect": {
+                "param": "bounces",
+                "delta": 1,
+                "cap": 1
+              },
+              "icon": "⭐⤴",
+              "fx": [
+                "➕ nảy thêm 1 lần"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vk3",
+          "dir": "V",
+          "label": "Vũ khí Móng Vuốt Bóng",
+          "weapon": "claw",
+          "nodes": [
+            {
+              "id": "vk3.1",
+              "name": "Móng Xé",
+              "tier": 3,
+              "kind": "major",
+              "cost": 3,
+              "requires": [],
+              "gate": {
+                "level": 30,
+                "story": "TL-assassin-30"
+              },
+              "effect": {
+                "param": "radius",
+                "delta": 1.0,
+                "cap": 1.0
+              },
+              "icon": "🐾🌙",
+              "fx": [
+                "💥 chiêu theo vũ khí rộng +1,0"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ht1",
+          "dir": "H",
+          "label": "Hỗ trợ áo",
+          "nodes": [
+            {
+              "id": "ht1.1",
+              "name": "Áo Chàm",
+              "tier": 1,
+              "kind": "major",
+              "cost": 2,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-assassin-10"
+              },
+              "effect": {
+                "param": "def",
+                "delta": 0.15,
+                "cap": 0.15
+              },
+              "icon": "🧥",
+              "fx": [
+                "🛡 giáp +15 %"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ht2",
+          "dir": "H",
+          "label": "Hỗ trợ bước",
+          "nodes": [
+            {
+              "id": "ht2.1",
+              "name": "Bước Nhẹ",
+              "tier": 1,
+              "kind": "minor",
+              "cost": 1,
+              "requires": [],
+              "gate": {
+                "level": 10,
+                "story": "TL-assassin-10"
+              },
+              "effect": {
+                "param": "baseSpeed",
+                "delta": 0.04,
+                "cap": 0.04
+              },
+              "icon": "👟",
+              "fx": [
+                "👟 chạy nhanh +4 %"
+              ]
+            },
+            {
+              "id": "ht2.2",
+              "name": "Hồi Bóng",
+              "tier": 2,
+              "kind": "major",
+              "cost": 2,
+              "requires": [
+                "ht2.1"
+              ],
+              "gate": {
+                "level": 20,
+                "story": "TL-assassin-20"
+              },
+              "effect": {
+                "param": "hpRegenPct",
+                "delta": 0.0075,
+                "cap": 0.0075
+              },
+              "icon": "💖🌙",
+              "fx": [
+                "💖 tự hồi máu"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

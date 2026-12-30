@@ -69,6 +69,11 @@ export const MIGRATIONS: Migration[] = [
       };
     },
   },
+  {
+    // v3 → v4 (S96-07): thêm nghề Sát Thủ `assassin`; dữ liệu cũ không có nghề này nên bước rỗng (không đổi khoá nào).
+    from: 3,
+    migrate: (d) => d,
+  },
 ];
 
 export function migrateData(data: Record<string, unknown[]>, fromVersion: number, migrations = MIGRATIONS) {

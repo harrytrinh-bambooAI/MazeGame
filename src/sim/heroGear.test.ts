@@ -70,7 +70,7 @@ const shootRight = (w: World, o: Partial<Parameters<World['fireHeroShot']>[1]> =
 describe('combatGear (domain → sim)', () => {
   it('gom chỉ số phụ + hiệu ứng bộ từ equipmentBonuses', () => {
     const g = combatGear({ extras: { cdr: 0.1, manaRegen: 1.5, rangedDamage: 0.12, skillCost: -0.1 }, specials: [{ id: 'pierce', value: 0.6, cooldownMs: 0, source: 'set:x:6' }] });
-    expect(g).toEqual({ rangedDamage: 0.12, skillCost: -0.1, cdr: 0.1, manaRegen: 1.5, specials: [{ id: 'pierce', value: 0.6, cooldownMs: 0 }] });
+    expect(g).toEqual({ rangedDamage: 0.12, skillCost: -0.1, elementDamage: 0, cdr: 0.1, manaRegen: 1.5, specials: [{ id: 'pierce', value: 0.6, cooldownMs: 0 }] });
   });
 });
 

@@ -37,7 +37,7 @@ export type TelegraphShape =
 export type SimEvent =
   | { type: 'heroAttack'; facing: Vec; seat?: number }
   | { type: 'heroStep'; seat?: number }
-  | { type: 'enemyHit'; uid: number; damage: number; x: number; y: number; killed: boolean; seat?: number; crit?: boolean; /** đòn của cỗ máy (US-091) */ eng?: true }
+  | { type: 'enemyHit'; uid: number; damage: number; x: number; y: number; killed: boolean; seat?: number; crit?: boolean; /** đòn hiểm 0.9.6 (chỉ đọc, chỉ khi ×backstabMul > 1) */ backstab?: true; /** đòn của cỗ máy (US-091) */ eng?: true }
   /** Cỗ máy chơi chung (B-K-251229-319): host gộp mọi đòn `eng` của một bé trong một ảnh thành 1 sự kiện — `s` ghế, `k` loại động cơ, `n` tổng đòn, `p` ≤ 8 toạ độ (ô lưới, x,y xen kẽ). Chỉ có trên dây tới khách; sim không phát. */
   | { type: 'eng'; s: number; k: string; n: number; p: number[]; /** số kích hoạt đã xử (⭐ Thuần Thục đếm theo đây, AC-091-9-1); vắng = 0 */ a?: number }
   /** Một kích hoạt cỗ máy vừa được xử (US-091-9): host/solo ghi, `foldEngEvents` gộp vào `eng.a` cho khách. Chỉ phát khi cỗ máy bật. */
@@ -114,7 +114,7 @@ export type SimEvent =
   /** Khiên định kỳ (bộ Vệ Binh 6 món): bật (absorbed 0) / hút đòn (`amount` còn lại, on=false khi vỡ). */
   | { type: 'gearShield'; on: boolean; amount: number; absorbed: number; x: number; y: number; seat?: number }
   | { type: 'bossAwake'; name: string }
-  | { type: 'bossHit'; damage: number; x: number; y: number; exposed: boolean; killed: boolean; seat?: number; crit?: boolean }
+  | { type: 'bossHit'; damage: number; x: number; y: number; exposed: boolean; killed: boolean; seat?: number; crit?: boolean; backstab?: true }
   | { type: 'bossPhase'; phase: number }
   | { type: 'bossStunned'; x: number; y: number }
   | { type: 'bossSlam'; x: number; y: number }

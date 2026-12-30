@@ -8,15 +8,15 @@ import { characterGear, characterStats } from '@/domain/items/equipment';
 import type { ItemRecord } from '@/domain/records';
 import type { HeroWeapon } from '@/sim/hero';
 import type { PartySeat } from '@/sim/world';
-import { COOP_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
+import { CLS2_FLAG, COOP_FLAG, ENG_FLAG, SeatBase, SeatSummary } from '@/net/protocol';
 import type { RoomView } from '@/net/room';
 import { talentEffectsOf, talentLive } from '@/domain/character/talents';
 import { engineLoadoutOf, laneOfLoadout } from '@/sim/engines/lanes';
 import type { EnginesOptions } from '@/sim/engines/types';
 import type { Stats } from '@/domain/character/stats';
 
-const WEAPON_OF: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon' };
-const FALLBACK_WEAPON: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand' };
+const WEAPON_OF: Record<string, HeroWeapon> = { sword: 'sword', hammer: 'hammer', bow: 'bow', crossbow: 'crossbow', gun: 'gun', wand: 'wand', scepter: 'scepter', beam_cannon: 'beam_cannon', dagger: 'dagger', shuriken: 'shuriken', claw: 'claw' };
+const FALLBACK_WEAPON: Record<string, HeroWeapon> = { guardian: 'sword', ranger: 'bow', mage: 'wand', assassin: 'dagger' };
 
 /** Vũ khí/khiên của nhân vật (cùng luật với MazeScene.applyWeapon). */
 export function weaponOf(content: Content, char: Pick<CharacterRecord, 'classId' | 'equipment'>, items: ReadonlyMap<string, ItemRecord>): { weapon: HeroWeapon; shield: boolean } {
@@ -44,7 +44,7 @@ export function buildSummary(content: Content, char: CharacterRecord, items: Rea
     shield,
     pet: char.petId ?? null,
     skills: {},
-    gear: { rangedDamage: gear.rangedDamage, skillCost: gear.skillCost, cdr: gear.cdr, manaRegen: gear.manaRegen, specials: gear.specials.slice(0, 6).map((s) => ({ id: s.id, value: s.value, cooldownMs: s.cooldownMs })) },
+    gear: { rangedDamage: gear.rangedDamage, skillCost: gear.skillCost, elementDamage: gear.elementDamage, cdr: gear.cdr, manaRegen: gear.manaRegen, specials: gear.specials.slice(0, 6).map((s) => ({ id: s.id, value: s.value, cooldownMs: s.cooldownMs })) },
     potionPct: potionPct(content),
     kit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level, talentEffectsOf(content, char.classId, char.flags, kitWeaponOf(content, char, items))) : null,
   };
@@ -69,7 +69,7 @@ export function baseOf(sum: SeatSummary): SeatBase {
 export function seatFromSummary(sum: SeatSummary): PartySeat {
   return {
     stats: sum.stats as Stats,
-    gear: { rangedDamage: sum.gear.rangedDamage, skillCost: sum.gear.skillCost, cdr: sum.gear.cdr, manaRegen: sum.gear.manaRegen, specials: sum.gear.specials },
+    gear: { rangedDamage: sum.gear.rangedDamage, skillCost: sum.gear.skillCost, elementDamage: sum.gear.elementDamage ?? 0, cdr: sum.gear.cdr, manaRegen: sum.gear.manaRegen, specials: sum.gear.specials },
     petId: sum.pet,
     weapon: sum.weapon,
     hasShield: sum.shield,
@@ -100,4 +100,23 @@ export function enginesForParty(content: Content, sums: readonly (SeatSummary | 
  */
 export function coopForParty(party: readonly number[], room: Pick<RoomView, 'me' | 'members'>, meCoop: boolean): boolean {
   return meCoop && party.every((ls) => ls === room.me || !!room.members.find((m) => m.seat === ls)?.f?.includes(COOP_FLAG));
+}
+
+/**
+ * Ghế Sát Thủ (0.9.6, S96-07): phòng có bé chọn nghề `assassin` chỉ bắt đầu được khi MỌI máy (kể cả host) có cờ `cls2` ở `hello.f`.
+ * Máy cũ (0.9.5, không cờ) gặp `stealth` sẽ ném lỗi hành vi chưa đăng ký → chặn từ sảnh. Không có Sát Thủ → luôn true.
+ */
+export function cls2ForParty(room: Pick<RoomView, 'me' | 'members'>, meCls2: boolean): boolean {
+  if (!room.members.some((m) => m.hero?.cls === 'assassin')) return true;
+  return room.members.every((m) => (m.seat === room.me ? meCls2 : !!m.f?.includes(CLS2_FLAG)));
+}
+
+/**
+ * K-251231-591 (M7): máy KHÁCH vào phòng mà host đã hello nhưng thiếu cờ `cls2` → không chọn được Sát Thủ trong phòng đó (host 0.9.5 gặp `stealth` sẽ sập).
+ * Host chưa hello (chưa biết cờ) hoặc mình là host → false (host tự có cờ của mình, `cls2ForParty` vẫn chặn bắt đầu).
+ */
+export function cls2HostLock(room: Pick<RoomView, 'me' | 'host' | 'members'>): boolean {
+  if (room.me < 0 || room.me === room.host) return false;
+  const h = room.members.find((m) => m.seat === room.host);
+  return !!h?.hero && !h.f?.includes(CLS2_FLAG);
 }

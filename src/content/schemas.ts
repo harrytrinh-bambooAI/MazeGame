@@ -9,10 +9,10 @@ export type StatId = z.infer<typeof StatId>;
 
 const statBlock = z.object({ hp: z.number(), mana: z.number(), atk: z.number(), def: z.number() });
 
-export const ClassId = z.enum(['guardian', 'ranger', 'mage']);
+export const ClassId = z.enum(['guardian', 'ranger', 'mage', 'assassin']);
 export type ClassId = z.infer<typeof ClassId>;
 
-export const WeaponType = z.enum(['sword', 'hammer', 'bow', 'crossbow', 'beam_cannon', 'gun', 'wand', 'scepter']);
+export const WeaponType = z.enum(['sword', 'hammer', 'bow', 'crossbow', 'beam_cannon', 'gun', 'wand', 'scepter', 'dagger', 'shuriken', 'claw']);
 export type WeaponType = z.infer<typeof WeaponType>;
 
 export const SlotId = z.enum([
@@ -163,6 +163,8 @@ export const EnemySchema = z.object({
   role: EnemyRole,
   /** Khóa AI trong BehaviorRegistry của sim. */
   behavior: z.string(),
+  /** 0.9.6 S96-09: hệ của quái (id trong `combat.elements`); vắng = không hệ (×1). Chỉ đọc khi `WorldOptions.elements` bật. */
+  element: z.string().optional(),
   /** Atlas sprite (manifest); null = hình tạm. */
   atlas: z.string().nullable(),
   /** Tô màu hình tạm khi chưa có atlas. */
@@ -239,6 +241,12 @@ const meleeSwing = z.object({
   hitstopMs: z.number().int(),
   /** Hệ số sát thương so với chỉ số Tấn công [cân bằng]. */
   damageMul: z.number().positive(),
+  /** 0.9.6 Song Đoản Đao: số nhát mỗi lần đánh và khoảng cách giữa hai nhát (ms). */
+  hits: z.number().int().min(1).optional(),
+  hitGapMs: z.number().int().min(0).optional(),
+  /** 0.9.6 Móng Vuốt Bóng: cứ `rendEvery` đòn thì đòn đó xé vùng bán kính `rendRadius` (px) quanh người. */
+  rendEvery: z.number().int().min(2).optional(),
+  rendRadius: z.number().positive().optional(),
 });
 
 /**
@@ -302,6 +310,8 @@ export type PartyScaleRowDef = z.infer<typeof PartyScaleRow>;
 export const CombatSchema = z.object({
   /** Mọi đòn quái phải báo trước ít nhất chừng này (Docs/PLAN 4.5) — kiểm khi nạp nội dung. */
   minTelegraphMs: z.number().int(),
+  /** 0.9.6 S96-09: vòng khắc chế hệ. `cycle[i]` mạnh với `cycle[i+1]` (vòng khép kín); `strongMul` khi mạnh, `weakMul` khi yếu (bị hệ đứng trước khắc). Hệ ngoài vòng / quái không hệ = ×1. */
+  elements: z.object({ cycle: z.array(z.string()).min(2), strongMul: z.number().gt(1), weakMul: z.number().gt(0).lt(1) }).optional(),
   hero: z.object({
     radius: z.number(),
     iframesMs: z.number().int(),
@@ -313,6 +323,9 @@ export const CombatSchema = z.object({
   /** Đánh thường cận chiến theo loại vũ khí (kiếm 6 khung·14 fps hit k2; búa 8·12 hit k4 — bảng Hoạt ảnh). */
   sword: meleeSwing,
   hammer: meleeSwing,
+  /** Sát Thủ (S96-10, số tạm sao chép kiếm / búa; cơ chế 3 nhát, quét 120° do thẻ vũ khí). */
+  dagger: meleeSwing,
+  claw: meleeSwing,
   enemyHurtStunMs: z.number().int(),
   enemyKnockbackMs: z.number().int(),
   trap: z.object({
@@ -326,7 +339,7 @@ export const CombatSchema = z.object({
   chestExp: scaled,
   /** Đánh thường tầm xa theo vũ khí. */
   ranged: z.record(
-    z.enum(['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon']),
+    z.enum(['bow', 'crossbow', 'gun', 'wand', 'scepter', 'beam_cannon', 'shuriken']),
     z.object({
       windupMs: z.number().int(),
       recoverMs: z.number().int(),
@@ -336,6 +349,10 @@ export const CombatSchema = z.object({
       radius: z.number().positive(),
       damageMul: z.number().positive(),
       fx: z.string(),
+      /** 0.9.6 Phi Tiêu Bóng: số phi tiêu mỗi lần, góc mở giữa hai phi tiêu (độ), số lần nảy. */
+      count: z.number().int().min(1).optional(),
+      spreadDeg: z.number().min(0).optional(),
+      bounces: z.number().int().min(0).optional(),
     }),
   ),
   shieldBlock: z.object({ frontArcDeg: z.number(), damageTaken: z.number().min(0).max(1) }),
@@ -476,6 +493,8 @@ export const CombatSchema = z.object({
   /** Cân bằng theo số người (khóa "1" "2" "3"). */
   /** PD-634: trần tổng quái thường khi chơi một mình, theo id vùng (vắng = không trần). */
   soloEnemyCap: z.record(z.string(), z.number().int().positive()).default({}),
+  /** 0.9.6 (S96-08): tàng hình — boss chỉ giảm ưu tiên bé đang ẩn (hệ số nhân lên đe dọa); đòn hiểm tính khi góc quái nhìn ↔ quái → bé lớn hơn `backstabArcDeg`. */
+  stealth: z.object({ bossPriorityMul: z.number().gt(0).max(1), backstabArcDeg: z.number().min(90).max(180) }).default({ bossPriorityMul: 0.5, backstabArcDeg: 120 }),
   partyScale: z.object({ '1': PartyScaleRow, '2': PartyScaleRow, '3': PartyScaleRow }),
 });
 export type CombatDef = z.infer<typeof CombatSchema>;
@@ -500,6 +519,8 @@ export const SkillSchema = z.object({
   descShort: z.string().optional(),
   /** Dạng biến thể (Sách biến thể, Docs/product/PROPOSAL-SACH.md): id kỹ năng gốc cùng phím/gói. Chỉ dùng khi người chơi chọn dạng này. */
   variantOf: z.string().optional(),
+  /** 0.9.6 S96-09: hệ của chiêu (id trong `combat.elements`); chỉ đọc khi `WorldOptions.elements` bật. */
+  element: z.string().optional(),
 });
 export type SkillDef = z.infer<typeof SkillSchema>;
 
@@ -525,6 +546,8 @@ export const KitClassSchema = z.object({
   pierce: z.boolean(),
   /** Hệ số sát thương đòn thường (nội tại Hộ vệ +15% = 1,15). */
   basicMul: z.number().min(0.1).max(3),
+  /** 0.9.6 Sát Thủ: hệ số đòn hiểm (×2,5); vắng = không có đòn hiểm. */
+  backstabMul: z.number().min(1).max(10).optional(),
   lines: z.array(KitLineSchema).min(1),
 });
 export const KitSkillSchema = SkillSchema.omit({ variantOf: true }).extend({
@@ -576,6 +599,8 @@ export const ItemTemplateSchema = z.object({
   maxLevel: z.number().int().min(1),
   /** Chỉ là đầu ra công thức — không rơi, không bán ở quầy ngẫu nhiên. */
   craftOnly: z.boolean(),
+  /** Mẫu của nghề cờ `cls2` (Sát Thủ): chỉ được chọn khi người nhận là Sát Thủ, nên bảng rơi / cửa hàng của 3 nghề cũ y như 0.9.5. */
+  cls2Only: z.boolean().optional(),
   /** Chỉ nhận qua quà mốc nhiệm vụ (Vũ Khí Dẫn Lối) — không rơi, không bán, không craft. */
   questOnly: z.boolean().default(false),
   /** Vật phẩm nhiệm vụ (US-M4X-15, PD-426): không bán / vứt / tự bán / rơi ngẫu nhiên — chặn ở tầng nghiệp vụ. */
@@ -626,6 +651,8 @@ export const EquipmentSetSchema = z.object({
   name: z.string(),
   /** Bộ nghề (quà mốc/rương "món bộ" chọn theo nghề). Bộ vùng không có. */
   classAffinity: ClassId.optional(),
+  /** Hệ của bộ (Bóng Đêm Sao = 'am'); chỉ nhãn, S96-09 mới đọc. */
+  element: z.string().optional(),
   /** Bộ vùng (B10): rơi/rèn ở vùng này; boss vùng có `loot.boss.regionSetChance` ra món bộ vùng. */
   regionId: z.string().optional(),
   slots: z.array(SlotId).min(2),
@@ -638,6 +665,8 @@ const StatPctMap = z.record(z.string(), z.number());
 export const SetTiersSchema = z.object({
   tierOrder: z.array(z.string()),
   tiers: z.record(z.string(), z.object({ name: z.string(), unit: z.number(), mult: z.number().positive(), icon: z.string(), color: z.string() })),
+  /** K-251231-611: màu nấc theo hệ của bộ (sets.element), ghi đè tiers[nấc].color. */
+  colorByElement: z.record(z.string(), z.record(z.string(), z.string())).optional(),
   pieces2: z.object({ stat: z.record(z.string(), z.string()), pctByTier: StatPctMap }),
   bySet: z.record(z.string(), z.record(z.string(), StatPctMap)),
   extras12: z.record(z.string(), StatPctMap),
