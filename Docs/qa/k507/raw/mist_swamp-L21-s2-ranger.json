@@ -1,0 +1,68 @@
+{
+ "c": {
+  "id": "mist_swamp-L21-s2-ranger",
+  "level": "gen:mist_swamp:s2",
+  "cls": "ranger",
+  "seed": "s2",
+  "mode": "kid",
+  "charLevel": 21,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [
+  {
+   "t": 79950,
+   "tx": 1,
+   "ty": 2,
+   "near": 1.2
+  }
+ ],
+ "potions": 3,
+ "kills": 17,
+ "done": true,
+ "why": "cleared",
+ "t0": 1450.000000000001,
+ "hp": 1141,
+ "atk": 172,
+ "def": 89,
+ "enemyLv": 21,
+ "pot0": 3,
+ "alive0": 17,
+ "killT": [
+  50217,
+  52050,
+  56283,
+  62267,
+  65117,
+  70017,
+  111050,
+  111817,
+  123200,
+  146367,
+  151067,
+  152900
+ ],
+ "t": 204217,
+ "setup": {
+  "ref": {
+   "hp": 1141,
+   "mana": 368,
+   "atk": 172,
+   "def": 89,
+   "speed": 235.84
+  },
+  "act": {
+   "hp": 1140,
+   "mana": 354,
+   "atk": 150,
+   "def": 107,
+   "speed": 232.98
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

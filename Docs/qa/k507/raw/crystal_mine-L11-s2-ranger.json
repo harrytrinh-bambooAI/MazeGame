@@ -1,0 +1,92 @@
+{
+ "c": {
+  "id": "crystal_mine-L11-s2-ranger",
+  "level": "gen:crystal_mine:s2",
+  "cls": "ranger",
+  "seed": "s2",
+  "mode": "kid",
+  "charLevel": 11,
+  "rarity": "rare",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [
+  {
+   "t": 32750,
+   "tx": 9,
+   "ty": 16,
+   "near": 0.6
+  },
+  {
+   "t": 48183,
+   "tx": 10,
+   "ty": 10,
+   "near": 0.4
+  },
+  {
+   "t": 66467,
+   "tx": 8,
+   "ty": 11,
+   "near": 1.5
+  },
+  {
+   "t": 131700,
+   "tx": 27,
+   "ty": 9,
+   "near": 4.6
+  },
+  {
+   "t": 232217,
+   "tx": 15,
+   "ty": 12,
+   "near": 0.5
+  }
+ ],
+ "potions": 3,
+ "kills": 29,
+ "done": true,
+ "why": "exit",
+ "t0": 1583.3333333333348,
+ "hp": 578,
+ "atk": 96,
+ "def": 46,
+ "enemyLv": 11,
+ "pot0": 3,
+ "alive0": 35,
+ "killT": [
+  4317,
+  6233,
+  9100,
+  24367,
+  25900,
+  38700,
+  53183,
+  56483,
+  60817,
+  66183,
+  73617,
+  78750
+ ],
+ "t": 276000,
+ "setup": {
+  "ref": {
+   "hp": 578,
+   "mana": 173,
+   "atk": 96,
+   "def": 46,
+   "speed": 226.16
+  },
+  "act": {
+   "hp": 612,
+   "mana": 222,
+   "atk": 84,
+   "def": 49,
+   "speed": 223.29999999999998
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

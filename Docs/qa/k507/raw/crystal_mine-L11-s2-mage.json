@@ -1,0 +1,110 @@
+{
+ "c": {
+  "id": "crystal_mine-L11-s2-mage",
+  "level": "gen:crystal_mine:s2",
+  "cls": "mage",
+  "seed": "s2",
+  "mode": "kid",
+  "charLevel": 11,
+  "rarity": "rare",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [
+  {
+   "t": 29283,
+   "tx": 19,
+   "ty": 25,
+   "near": 0.5
+  },
+  {
+   "t": 64017,
+   "tx": 10,
+   "ty": 14,
+   "near": 2.5
+  },
+  {
+   "t": 77500,
+   "tx": 10,
+   "ty": 12,
+   "near": 0.5
+  },
+  {
+   "t": 95100,
+   "tx": 7,
+   "ty": 11,
+   "near": 0.5
+  },
+  {
+   "t": 116433,
+   "tx": 6,
+   "ty": 11,
+   "near": 2.3
+  },
+  {
+   "t": 179517,
+   "tx": 20,
+   "ty": 15,
+   "near": 3.3
+  },
+  {
+   "t": 220083,
+   "tx": 24,
+   "ty": 7,
+   "near": 0.4
+  },
+  {
+   "t": 326383,
+   "tx": 15,
+   "ty": 11,
+   "near": 0.4
+  }
+ ],
+ "potions": 3,
+ "kills": 29,
+ "done": true,
+ "why": "maxDowns",
+ "t0": 1600.0000000000016,
+ "hp": 519,
+ "atk": 77,
+ "def": 41,
+ "enemyLv": 11,
+ "pot0": 3,
+ "alive0": 35,
+ "killT": [
+  8150,
+  12933,
+  15817,
+  42633,
+  43500,
+  60067,
+  61417,
+  70483,
+  85617,
+  89567,
+  103483,
+  110867
+ ],
+ "t": 326383,
+ "setup": {
+  "ref": {
+   "hp": 519,
+   "mana": 361,
+   "atk": 77,
+   "def": 41,
+   "speed": 200
+  },
+  "act": {
+   "hp": 558,
+   "mana": 306,
+   "atk": 78,
+   "def": 49,
+   "speed": 200
+  },
+  "equipped": 9,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

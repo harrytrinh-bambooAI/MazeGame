@@ -1,0 +1,40 @@
+{
+ "c": {
+  "id": "reg-forest01-L1-s1-guardian",
+  "level": "forest_01",
+  "cls": "guardian",
+  "seed": "s1",
+  "mode": "kid",
+  "charLevel": 1,
+  "ref": false,
+  "limit": 180000,
+  "maxDowns": 8,
+  "speed": 10,
+  "goal": [
+   20,
+   11
+  ]
+ },
+ "downs": [],
+ "potions": -1,
+ "kills": 3,
+ "done": true,
+ "why": "goal",
+ "t0": 666.6666666666665,
+ "hp": 156,
+ "atk": 16,
+ "def": 13,
+ "enemyLv": 2,
+ "pot0": 3,
+ "alive0": 10,
+ "killT": [
+  5750,
+  13067,
+  26233
+ ],
+ "t": 27283,
+ "setup": {
+  "ref": null,
+  "act": null
+ }
+}

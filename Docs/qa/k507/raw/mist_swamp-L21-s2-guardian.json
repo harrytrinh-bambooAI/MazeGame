@@ -1,0 +1,61 @@
+{
+ "c": {
+  "id": "mist_swamp-L21-s2-guardian",
+  "level": "gen:mist_swamp:s2",
+  "cls": "guardian",
+  "seed": "s2",
+  "mode": "kid",
+  "charLevel": 21,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": 1,
+ "kills": 17,
+ "done": true,
+ "why": "cleared",
+ "t0": 1516.6666666666679,
+ "hp": 1487,
+ "atk": 165,
+ "def": 187,
+ "enemyLv": 21,
+ "pot0": 3,
+ "alive0": 17,
+ "killT": [
+  61333,
+  64800,
+  72500,
+  76717,
+  86567,
+  94017,
+  104233,
+  110067,
+  114133,
+  143033,
+  146433,
+  151150
+ ],
+ "t": 205983,
+ "setup": {
+  "ref": {
+   "hp": 1487,
+   "mana": 241,
+   "atk": 165,
+   "def": 187,
+   "speed": 200
+  },
+  "act": {
+   "hp": 1347,
+   "mana": 337,
+   "atk": 150,
+   "def": 187,
+   "speed": 210
+  },
+  "equipped": 10,
+  "slots": 10,
+  "afterTopup": null
+ }
+}
