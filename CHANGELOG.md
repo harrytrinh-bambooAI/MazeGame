@@ -3,6 +3,8 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+
+- Màn Đăng ký mới có logo và anh hùng lớn, 3 đầu nghề, nút ▶ Chơi to; máy tính (có chuột, không cảm ứng) HUD gọn, nút nhỏ lại, thấy mê cung rộng hơn ~70–90 % (Sven, K-251230-525, DR-04/DR-05)
 - Giáp Búa Kim (Hộ vệ cầm Búa) giờ hiện 6 tấm giáp lục giác thép viền năng lượng xanh và vòng nện dưới chân, khớp icon, thay cho vòng tấm đá xám trước đây (Heather, K-251230-522 · H-40 L05)
 - 53 icon chiêu theo vũ khí còn lại (Búa, Gậy 2 tay, Súng, Nỏ, Pháo) vẽ lại cùng kiểu 24 icon trước: hình theo hệ, cách bay theo vũ khí, không còn icon nào trông na ná nhau (Dom, K-251230-519)
 - Điểm Trấn Phái không bao giờ vượt 12 dù save cũ được hoàn thêm điểm: hoàn chỉ giúp có điểm sớm hơn (Charlie, K-251230-527)

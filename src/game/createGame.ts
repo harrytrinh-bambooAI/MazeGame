@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { App } from '@/app/App';
 import { COLORS, LAYOUT_EVENT, ZOOM, layout } from './config';
-import { canvasCssHeight, hudScaleFor, logicalWidth, VIEW_H } from './viewport';
+import { canvasCssHeight, hudScaleFor, isPcLayout, logicalWidth, PC_HUD_PX, VIEW_H } from './viewport';
 import { AudioDirector } from './audio/AudioDirector';
 import { BootScene } from './scenes/BootScene';
 import { HudScene } from './scenes/HudScene';
@@ -15,7 +15,8 @@ function measure(parent: HTMLElement | null): boolean {
   const w = logicalWidth(cw, ch);
   const cssH = canvasCssHeight(cw, ch, w);
   // D6/D11: khung 4:3 (logic 960) hẹp hơn điện thoại → giảm hệ số HUD để bề rộng HUD luôn ≥ ~880 đơn vị (như 16:9 ×1,4): hai khung + hàng nút giữa vẫn vừa.
-  const hudK = Math.min(hudScaleFor(cssH), w / 880);
+  let hudK = Math.min(hudScaleFor(cssH), w / 880);
+  if (isPcLayout()) hudK = Math.min(hudK, (PC_HUD_PX * VIEW_H) / cssH); // DR-05: HUD PC ≤ 1,13 px / đơn vị
   const changed = w !== layout.w || Math.abs(hudK - layout.hudK) > 0.01;
   layout.w = w;
   layout.cssH = cssH;
