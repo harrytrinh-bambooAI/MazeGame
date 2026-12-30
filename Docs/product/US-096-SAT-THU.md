@@ -1,4 +1,4 @@
-Phiên bản: v1.09 · 2026-12-31
+Phiên bản: v1.10 · 2026-12-31
 
 # 0.9.6 · Nghề Sát Thủ (hệ Ám) · User Story + AC Dev-Ready
 
@@ -278,7 +278,7 @@ Bộ **Bóng Đêm Sao** (hệ Ám · Sát Thủ): mũ trùm viền neon tím nh
 | AC-096-9-3 | TECH v1.03 | `setTiers.json` | Quét | Có mục `bySet` + `display` cho bộ, màu theo hệ Ám qua 4 bậc (uncommon, rare, legendary, mythic); 4 / 4 bậc có màu | vitest content |
 | AC-096-9-4 | TECH v1.03 · luật cứng 2 | Mẫu đồ cũ, id `${prefix}_${slot}` của golden | Diff dữ liệu | 0 mẫu cũ bị đổi; không thêm thuộc tính phụ vào bảng dùng chung mà `craftItemSpec` đang rút | `git diff` + golden 35/35 |
 | AC-096-9-5 | SPRINT S96-10 | Sát Thủ | Rơi / mặc đồ bộ | Mẫu của bộ nằm trong bảng rơi (Q-PO-5 chốt tỉ lệ) → rơi được ≥ 1 mẫu mỗi ô; Sát Thủ mặc được; đồ hiện ở Balo / búp bê đúng ô | vitest drop + e2e |
-| AC-096-9-6 | SPRINT S96-10 · TECH v1.03 | Sát Thủ mặc bộ | Xem Chiến lực | `characterPower` đi qua `characterStats` + thưởng bộ; số hiển thị = số tính lại bằng hàm (sai số 0); thưởng "+% sát thương hệ" chỉ có hiệu lực khi `elements` bật | vitest |
+| AC-096-9-6 | SPRINT S96-10 · TECH v1.03 | Sát Thủ mặc bộ | Xem Chiến lực | `characterPower` đi qua `characterStats` + thưởng bộ; số hiển thị = số tính lại bằng hàm (sai số 0); thưởng bộ Bóng Đêm Sao mốc **6 món** có thêm **+8% sát thương hệ Ám** (khoá `elementDamage` = 0,08, dòng hiệu ứng cùng mốc 6 với `skillCost` −0,05; PD-652, [TẠM]): `elements` bật → 0,08; `elements` tắt, hoặc dưới 6 món → 0 (Chiến lực không đổi so với trước khi có dòng này) | vitest |
 | AC-096-9-7 | TECH v1.03 | `cls2` tắt | Quét bảng rơi và Balo | Dữ liệu bộ Bóng Đêm Sao vẫn nạp, nhưng mẫu không rơi, không hiện trong Balo | vitest |
 | AC-096-9-8 | SPRINT S96-04, S96-05 | Hình + icon đồ | Quét | Đủ icon 10 ô + 3 vũ khí; hình đồ theo ý PLAN 3.4; icon 44 px đọc được ở Balo ở 667×375 | script quét + e2e |
 | FC-096-9-9 | luật cứng 6 · TECH v1.03 | Rơi bộ | Quét | Không hộp may rủi mới (dùng bảng rơi boss / vùng có sẵn); không ép nạp tiền | review PO |
@@ -428,6 +428,7 @@ Nguồn: SPRINT-096 (phạm vi và độ sẵn sàng), PLAN 0B.1 / 0B.2 / 3.1 / 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.10 | 2026-12-31 | AC-096-9-6 có số: Bóng Đêm Sao mốc 6 món +8% sát thương hệ Ám (`elementDamage` 0,08), chỉ hiệu lực khi `elements` bật; thang theo bộ cũ (PD-652, K-251231-618) | Mia (PO-1) |
 | v1.09 | 2026-12-31 | AC-096-11-1 sửa chữ cho khớp TECH (`st = [stealthUntil, veilUntil]`, chỉ gửi khi > 0); AC-096-13-1 cho phép đúng 1 dòng kiểu dữ liệu `scenarios.ts:15` (PD-651, K-251231-616); AC-096-12-6 giữ nguyên | Mia (PO-1) |
 | v1.08 | 2026-12-31 | AC-096-8-7 và AC-096-8-11 ghi rõ dạng b ném 1 lượt cho cả chuỗi lướt (Chẻ Đôi, Liên Hoàn), trỏ bảng số v1.03; khớp code (PD-650, K-251231-606) | Mia (PO-1) |
 | v1.07 | 2026-12-31 | Đổi màu Sát Thủ sang `#8676EA` (màu cũ tím sẫm) ở AC-096-1-3 và AC-096-11-10 (PD-649, K-251231-601; màu cũ chỉ ~1,9:1 trên nền tối, màu mới 4,6–5,0:1); bỏ nhãn [tạm] của màu | Mia (PO-1) |

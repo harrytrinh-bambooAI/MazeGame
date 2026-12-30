@@ -1,5 +1,5 @@
 # Số liệu 10 chiêu × 3 vũ khí nghề Sát Thủ (S96-03)
-Phiên bản: v1.03 · 2026-12-31
+Phiên bản: v1.04 · 2026-12-31
 Tác giả: (BA) Kane (BA-2) · thẻ K-251231-550 · Nguồn: `GAMEPLAY-NEXT-PLAN.md` Mục 0B.1 (3 vũ khí) và 0B.2 (bảng 10 chiêu, 💧 · ⏱ gốc [tạm]); `SPRINT-096.md` v1.00 mục S96-03; mẫu số và biên: `src/content/data/classKit.json` trên `origin/release/0.9.6` (35 chiêu gốc + 77 chiêu theo vũ khí của Hộ vệ, Pháp sư, Xạ thủ); cách đặt biến thể theo vũ khí: `WEAPON-SKILL-VARIANTS.md` v1.00 (đọc bản của 27/12, chưa vào git)
 Trạng thái: đề xuất BA, chờ Ben soát (S96-03). v1.01 (K-251231-557): chốt số lần lướt `repeat` và đối chiếu TECH-SAT-THU-096 mục 7 (xem mục 6). **Mọi số là [TẠM]**: chưa có chiêu Sát Thủ nào trong code để đo; Helen đo cân bằng ở S96-15.
 
@@ -95,9 +95,20 @@ Nguồn: `Docs/tech/TECH-SAT-THU-096.md` v1.00 (Ben, commit `740de10f`) mục 7;
 | Hóa Bóng | a bóng nhử hình 1,5 s; b `power_shot` `count 2`; c `slam` `radius 144` | a nhử 1,5 s; b 2 phi tiêu; c bán kính 144 | Khớp |
 Kết luận: 2 chỗ sửa (Lốc Dao `pull` + nhịp; Lướt Liên Hoàn `repeat`), 1 chỗ làm rõ (tầm 1,5 ô so với `radius 48`). Không còn lệch.
 
+## 7. Thưởng bộ Bóng Đêm Sao: "+% sát thương hệ" (v1.04, PD-652, [TẠM])
+Nguồn thang: `src/content/data/setTiers.json` và `sets.json` trên `origin/feat/sat-thu-096` @ 773078fc (đọc 31/12/2026).
+| Mục | Số chốt | Mẫu bộ cũ (khoá dữ liệu) |
+|---|---|---|
+| Mốc | **6 món** (bộ có 11 ô nên đạt được) | mốc thưởng nhiều chỉ số của bộ cũ: `sets.json` `forest_moss`/`mine_crystal`/`citadel_gear` mốc `pieces: 6`; mốc 2/4/6 + `setTiers.bySet.<id>."6"` |
+| Giá trị | **+0,08** (8%) vào khoá phụ `elementDamage`, cộng thêm 1 dòng hiệu ứng vào mốc 6 sẵn có (cạnh `skillCost` −0,05) | `forest_moss` mốc 6 `hp 0,08 + atk 0,05`; `wind_traveler` mốc 4 `rangedDamage 0,10` (khoá phụ cùng dạng, nhóm `extras` của `equipmentBonuses`) |
+| Điều kiện | `elements` bật → 0,08; tắt hoặc < 6 món → 0 | cờ `combat.elements` (TECH mục ELEM-GEAR-01) |
+| Bậc màu | Không nhân theo bậc (không đổi số khi nâng bậc) | mốc 2..6 của bộ cũ cũng không nhân; chỉ mốc 8–12 nhân `tiers.mult` |
+Lý do: thưởng 6 món của bộ cũ cộng 8–12% sức mạnh (cao nhất 3 chỉ số +10%); +8% nằm ở đáy thang, vì sát thương hệ chỉ ăn thêm khi trúng hệ khắc (`strongMul` 1,25) nên tổng không vượt mốc 6 của bộ cũ. Không tạo cơ chế mốc mới. Việc cho Dev: `elementDamage` là khoá phụ MỚI, đi cùng đường với `rangedDamage` (cộng gộp, trần dùng chung kiểu `rangedDamageCap`); chỉ nhân vào sát thương gây ra bằng chiêu có hệ Ám khi `elements` bật. Helen đo ở S96-15.
+
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.04 | 2026-12-31 | +mục 7: bộ Bóng Đêm Sao mốc 6 món +8% sát thương hệ Ám (`elementDamage` 0,08), theo thang bộ cũ (PD-652, K-251231-618) | (PO) Mia |
 | v1.03 | 2026-12-31 | Chẻ Đôi b và Liên Hoàn b là 1 lượt phi tiêu cho cả chuỗi lướt: tổng hệ số 2,2 → 1,1 và 3,6 → 1,2; sửa biên mục 4 và mục 6 cho khớp (PD-650, K-251231-606) | (PO) Mia |
 | v1.02 | 2026-12-31 | Sửa chính tả ô Phân Thân b: "sát thươn" → "sát thương" (K-251231-563) | (BA) Celine |
 | v1.01 | 2026-12-31 | Chốt `repeat` Lướt Liên Hoàn = 3 × 2 ô và Chẻ Đôi = 2; thêm `pull` 160 + nhịp 250 ms cho Lốc Dao; mục 6 đối chiếu TECH mục 7 (K-251231-557) | (BA) Kane |
