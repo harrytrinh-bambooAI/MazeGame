@@ -1,0 +1,50 @@
+// Probe K-251230-485 (Ben): bé cấp 1 ở forest_01, chạy Bot như Hank, đếm số lần hạ. Tạm, không commit.
+import { test } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { getContent } from '@/content';
+import { resolveLevel } from '@/sim/resolveLevel';
+import { World } from '@/sim/world';
+import { Bot } from '@/sim/bot';
+
+async function opt<T = any>(p: string): Promise<T | null> { try { return (await import(/* @vite-ignore */ p)) as T; } catch { return null; } }
+
+test('b485 forest_01 lv1', async () => {
+  const content: any = getContent();
+  const chm: any = await import('@/domain/character/character');
+  const eq: any = await import('@/domain/items/equipment');
+  const sk: any = await import('@/domain/character/skills');
+  const ck: any = await opt('@/domain/character/classKit');
+  const kitOn = !!ck?.CLASS_KIT_LIVE;
+  const out: any[] = [];
+  const mode = process.env.B485_MODE ?? 'live';
+  for (const cls of ['guardian', 'ranger', 'mage']) for (const seed of ['s1', 's2', 'r7']) {
+    const char = chm.newCharacter(content, { classId: cls, name: 'Be', gender: 'male' }, 'c1', 0);
+    const level = resolveLevel(content, 'forest_01', 1, char).level;
+    const stats = eq.characterStats(content, { ...char, classKit: kitOn, setTier: eq.SET_TIER_LIVE }, new Map());
+    const live = mode !== 'nocreep';
+    const w: any = new World(level as any, content, {
+      seed, heroStats: stats, petId: null,
+      ...(kitOn ? { classKit: true, heroKit: ck.kitCombat ? ck.kitCombat(content, cls, 1) : null } : {}),
+      castRefund: true, creepLive: live, buffDrops: true,
+    } as any);
+    const h = w.hero;
+    h.weapon = ({ guardian: 'sword', ranger: 'bow', mage: 'wand' } as any)[cls];
+    h.skills = kitOn && ck.kitSkillsFor ? ck.kitSkillsFor(content, cls, 1, {}, undefined) : sk.skillsFor(content, cls, 1, {});
+    const bot = new Bot(w);
+    const foes0 = w.enemies.map((e: any) => ({ k: e.kind ?? e.def?.id ?? e.type, hp: e.hp, lv: e.level, atk: e.atk ?? e.def?.atk }));
+    let downs = 0, wasDown = false, maxTx = 0, kills = 0; const alive0 = w.enemies.length;
+    let reached = false;
+    while (w.time < 180000 && downs < 8) {
+      w.step(bot.input());
+      const d = h.state === 'down';
+      if (d && !wasDown) downs++;
+      wasDown = d;
+      const tx = Math.floor(h.pos.x / 64), ty = Math.floor(h.pos.y / 64);
+      maxTx = Math.max(maxTx, tx + ty);
+      if (tx === 20 && ty === 11) reached = true;
+    }
+    kills = alive0 - w.enemies.filter((e: any) => e.hp > 0 && !e.dead).length;
+    out.push({ cls, seed, mode, kit: kitOn, hp: stats.hp, atk: stats.atk, skills: Object.keys(h.skills ?? {}).join(','), downs, t: Math.round(w.time / 1000), kills, reached, levelLv: (level as any).level, foes: foes0.slice(0, 4) });
+  }
+  writeFileSync(process.env.B485_OUT ?? '/tmp/b485.json', JSON.stringify(out, null, 1));
+}, 600000);
