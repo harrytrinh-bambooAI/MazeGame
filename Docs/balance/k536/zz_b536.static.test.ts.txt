@@ -1,0 +1,29 @@
+// Probe K-536 tĩnh (Ben): phân bố 200 seed Đầm theo trần, golden Đầm đổi hay không, thành phần Đầm s3. Tạm, không commit.
+import { test } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { getContent } from '@/content';
+import { resolveLevel } from '@/sim/resolveLevel';
+const content: any = getContent();
+const CAP0 = { ...content.combat.soloEnemyCap };
+function lv(id: string, cap: number | null, L = 21) { content.combat.soloEnemyCap = cap === null ? {} : { ...CAP0, mist_swamp: cap }; const r = resolveLevel(content, id, L).level as any; content.combat.soloEnemyCap = { ...CAP0 }; return r; }
+const en = (l: any) => l.spawns.filter((s: any) => s.kind === 'enemy');
+test('k536 static', () => {
+  const out: any = { dist: {}, golden: {}, s3: {} };
+  for (const cap of [null, 45, 42, 40, 38]) {
+    const n: number[] = []; let changedVs45 = 0;
+    for (let i = 1; i <= 200; i++) { const id = `gen:mist_swamp:s${i}`; const a = lv(id, cap); n.push(en(a).length); if (cap !== 45 && JSON.stringify(a) !== JSON.stringify(lv(id, 45))) changedVs45++; }
+    const s = [...n].sort((x, y) => x - y); const q = (p: number) => s[Math.min(199, Math.floor(p * 199))];
+    out.dist[String(cap)] = { p50: q(0.5), p90: q(0.9), max: s[199], overCap: cap ? n.filter((x, i) => x >= cap).length : null, changedVs45 };
+  }
+  for (const id of ['gen:mist_swamp:s1', 'gen:mist_swamp:s2', 'gen:mist_swamp:q4|s=MQ05-02', 'gen:mist_swamp:s3']) {
+    out.golden[id] = {};
+    const base = JSON.stringify(lv(id, 45, 30));
+    for (const cap of [null, 45, 42, 40, 38]) { const a = lv(id, cap, 30); out.golden[id][String(cap)] = { n: en(a).length, sameAs45: JSON.stringify(a) === base }; }
+  }
+  for (const cap of [45, 42, 40]) {
+    const a = lv('gen:mist_swamp:s3', cap); const k: any = {};
+    for (const e of en(a)) { const key = (e.enemyId ?? e.id ?? e.def) + (e.elite ? '*' : ''); k[key] = (k[key] ?? 0) + 1; }
+    out.s3[cap] = { n: en(a).length, kinds: k, sample: en(a)[0] };
+  }
+  writeFileSync('/Users/harry/.claude/jobs/51cfd598/tmp/k536/static.json', JSON.stringify(out, null, 1));
+}, 900_000);
