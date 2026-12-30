@@ -28,6 +28,8 @@
 .qb-list .qj-item { min-height: 44px; width: 100%; margin-top: 4px; text-align: left; color: inherit; font: inherit; cursor: pointer }
 .qb-list .qj-ic { width: 36px; height: 36px; font-size: 20px }
 .qb-list .qj-ic img { width: 20px; height: 20px; right: -6px; bottom: -6px }
+/* Thẻ Thử Luyện mở trong danh sách: khoảng cách gọn để vừa 667×375 (không cuộn dọc). */
+.qb-list .qj-card { gap: 3px }
 .qj-sub { color: var(--muted, #c9c6e0) }
 .tp-unlock { z-index: 70 }
 @media (prefers-reduced-motion: reduce) { .qj-item { transition: none } }
