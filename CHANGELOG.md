@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Trả lời 3 câu của dev về nhiệm vụ đội «Hai Đèn»: thưởng chỉ lần đầu xong (làm lại vẫn chơi được, không cộng EXP / vàng), EXP / vàng tính theo cấp của bé bằng công thức hợp đồng có sẵn, thẻ nhiệm vụ hiện cho bé chơi một mình; hiện danh hiệu «Giữ Đèn» ở sưu tập dời sang 0.9.4 (Mia, K-251230-488)
 - Bản vẽ vòng Trấn Phái (v1.02) khớp tài liệu yêu cầu: mỗi lý do không mở được nút có đúng một icon (📜 thiếu thử luyện, 🔒 thiếu cấp, ◆ hết điểm, ⛓ thiếu nút trước, 🚫 bị khoá, 🏘 ngoài Làng), nút ghi rõ lớn / nhỏ và trạng thái cho máy đọc; bố cục, số nút, giá không đổi (Dom K-251230-479)
 - Sửa tài liệu yêu cầu Đợt 2 của 0.9.3 (D2 v1.02): điểm Trấn Phái ghi ◆ thay vì ⭐ (PD-598); nhiệm vụ đội «Hai Đèn» dùng 2 bước theo vai thay vì «cùng gạt» (PD-610); các chỗ bản vẽ vòng Trấn Phái khác tài liệu yêu cầu được ghi thành 4 câu hỏi cho Dom (Celine K-251230-478)
 - Chốt dữ liệu nhiệm vụ đội đầu tiên ở màn Rừng («Hai Đèn»: một bé giữ công tắc cổng, bé kia thắp 3 đèn trụ; chơi một mình tự làm cả hai, bạn rớt mạng hoặc về muộn thì nhiệm vụ vẫn xong, không kẹt) để Dev làm ngay (PO-DECISIONS v1.56)
