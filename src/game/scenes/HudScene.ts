@@ -150,6 +150,7 @@ export class HudScene extends Phaser.Scene {
   private buffImgs = new Map<BuffId, Phaser.GameObjects.Image>();
   private buffDom: HTMLElement | null = null;
   private roleDom: HTMLElement | null = null;
+  private stealthDom: HTMLElement | null = null;
   /** Gợi ý tìm đường: 0 tắt · 1 nhắc mục tiêu · 2 đánh dấu bản đồ · 3 mũi tên chỉ hướng (Input 18.3). Giữ qua các màn. */
   private hintLevel = 1;
   /** Khung mục tiêu mở hết (null = mặc định theo cỡ màn: màn nhỏ thu 1 dòng). Giữ qua các màn. */
@@ -375,6 +376,8 @@ export class HudScene extends Phaser.Scene {
     this.buffDom = null;
     this.roleDom?.remove();
     this.roleDom = null;
+    this.stealthDom?.remove();
+    this.stealthDom = null;
     this.buffImgs = new Map();
     this.buffGfx = this.add.graphics().setDepth(4);
     ensureBuffTextures(this);
@@ -456,6 +459,8 @@ export class HudScene extends Phaser.Scene {
       this.buffDom = null;
       this.roleDom?.remove();
       this.roleDom = null;
+      this.stealthDom?.remove();
+      this.stealthDom = null;
       offSa();
       this.game.events.off(LAYOUT_EVENT, onLayout);
       this.scale.off(Phaser.Scale.Events.RESIZE, onScale);
@@ -1382,6 +1387,32 @@ export class HudScene extends Phaser.Scene {
     el.style.cssText = `position:fixed;pointer-events:none;z-index:5;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(20,18,43,.82);border:3px solid #2de2ff;font-size:${Math.round(size * 0.56)}px;line-height:1;left:${c.x - size / 2}px;top:${c.y}px;width:${size}px;height:${size}px`;
   }
 
+  /**
+   * 0.9.6 US-096-12: dấu 🌙 khi bé máy này đang ẩn (Hóa Bóng / Màn Đêm). Một đĩa 46 px, chỉ icon, không số, không hoạt ảnh, không nhận chạm;
+   * đứng dưới hàng `.tb-top` giữa khe trên (lệch phải khi đang có dấu vai). Atlas chưa có khung `mark_stealth` → emoji tạm.
+   */
+  private updateStealthMark(w: MazeScene['world']) {
+    const h = w.heroes[this.maze.mySeat];
+    if (!h || !(h.stealthUntil > w.time || h.veilUntil > w.time) || h.state === 'down') {
+      this.stealthDom?.remove();
+      this.stealthDom = null;
+      return;
+    }
+    const top = [...document.querySelectorAll<HTMLElement>('.tb-top')].filter((e) => !e.hidden && e.offsetWidth > 0).map((e) => e.getBoundingClientRect());
+    const size = 46; // CSS px (≥ 44)
+    const c = top.length ? { x: (Math.min(...top.map((r) => r.left)) + Math.max(...top.map((r) => r.right))) / 2, y: Math.max(...top.map((r) => r.bottom)) + 6 } : { x: this.toCss(this.cx, 0).x, y: this.toCss(0, this.T).y };
+    const x = c.x - size / 2 + (this.roleDom ? size + 8 : 0);
+    if (!this.stealthDom) {
+      this.stealthDom = document.createElement('div');
+      this.stealthDom.dataset['testid'] = 'stealth-mark';
+      this.stealthDom.setAttribute('role', 'img');
+      this.stealthDom.setAttribute('aria-label', 'Đang ẩn');
+      this.stealthDom.textContent = '🌙';
+      document.body.append(this.stealthDom);
+    }
+    this.stealthDom.style.cssText = `position:fixed;pointer-events:none;z-index:5;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(27,31,59,.88);border:3px solid #b9a7ff;font-size:${Math.round(size * 0.56)}px;line-height:1;left:${x}px;top:${c.y}px;width:${size}px;height:${size}px`;
+  }
+
   /** US-VIS-05: 🏮 + giây còn lại khi đèn lồng sáng; ngay sau chữ đồng hồ (màn không có đồng hồ: đứng chỗ đồng hồ). */
   private updateLantern() {
     const w = this.maze.world;
@@ -1860,6 +1891,7 @@ export class HudScene extends Phaser.Scene {
     this.updateLantern();
     this.updateBuffRow(w);
     this.updateRoleMark(w);
+    this.updateStealthMark(w);
     this.updateBossBar();
 
     const near = h.state !== 'down' ? w.nearbyInteractable() : null;
