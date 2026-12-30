@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chốt rõ: nhóm chơi cùng không vào Thử Luyện (Thử Luyện chỉ cho một bé); thua khi đang chơi nhóm thì về điểm an toàn như hiện tại, chỉ khi chơi một mình mới về Làng; chỉ sửa chữ tài liệu yêu cầu, không đổi game (Mia, K-251230-501).
 - Tài liệu yêu cầu: ghi ngoại lệ thẻ nhiệm vụ đội «Hai Đèn» chỉ hiện icon 🎁, không số (D2 v1.04, D1 v1.03); chỉ sửa chữ, không đổi game.
 - Chốt ô thưởng 🎁 trên thẻ nhiệm vụ đội «Hai Đèn»: chỉ hiện icon 🎁, không in số EXP / vàng (thưởng thật tính theo cấp của bé nên số cố định sẽ sai); thẻ đã làm xong thì giữ nguyên, chỉ sửa chữ tài liệu yêu cầu.
 - Sửa chữ tài liệu yêu cầu Đợt 2 của 0.9.3 (D2 v1.03): bỏ số "42 ca" sai (đo thật 8/8), nói rõ cách đếm "≤ 12 từ" ở hộp cảnh báo thử luyện, nhiệm vụ đội chỉ thưởng EXP / vàng / danh hiệu lần đầu xong (làm lại vẫn chơi được, không cộng), icon 4 vai chốt ✋ 💡 🚩 👀; không đổi phạm vi.
