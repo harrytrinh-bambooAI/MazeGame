@@ -3,18 +3,17 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bộ Bóng Đêm Sao (13 món) có icon riêng trong túi đồ (Dom, K-251231-579)
 - Sát Thủ chơi được: Hóa Bóng làm bé mờ đi, Nhát Sau Lưng ra đòn hiểm, Lốc Dao hút quái, lướt nhiều lần, Màn Đêm, bóng đánh không làm lộ; Song Đoản Đao 3 nhát, Phi Tiêu 2 viên nảy, Móng Vuốt xé vùng (Justin, K-251231-579)
 - Nghề Sát Thủ có bộ hình riêng: 3 vũ khí, 10 chiêu, 16 nút cây Trấn Phái, dấu 🌙 tàng hình và dấu "?" trên quái (trăng liềm, bóng mũ trùm, khói chàm; chưa nối vào game) (Heather, S96-05)
 - Sát Thủ có hiệu ứng chiêu hệ Ám mạnh dần từ cấp 10 tới 50 (vệt trăng, khói chàm, bóng mũ trùm không tai) và huy hiệu dòng Ám; chưa nối vào game (Heather, K-251231-558)
-
 - Chơi nhóm với Sát Thủ (bản thử `?cls2`): bạn tàng hình và quái mất dấu hiện đúng trên máy các bạn; phòng có Sát Thủ chỉ bắt đầu khi mọi máy đã có bản mới, máy cũ không bị sập ván (K-251231-575).
-
 - Hệ Ám cho Sát Thủ (cơ chế, chưa gán hệ cho quái nên chưa thấy trong ván): Ám mạnh hơn Sét, yếu trước Sinh Vật; bắn ra là hết tàng hình ngay kể cả bắn trượt; quái mất mục tiêu vì bé ẩn có cờ để hiện dấu "?" (K-251231-573).
-
 - Nghề Sát Thủ (cơ chế, chưa có giao diện): tàng hình 3 giây khiến quái bỏ đuổi và đứng yên, lướt ra sau lưng quái, đòn hiểm gấp 2,5 lần khi đánh từ sau lưng hoặc lúc đang ẩn (K-251231-569).
-
 - Nền cho nghề Sát Thủ (bản thử, bật bằng `?cls2`): thêm nghề vào dữ liệu, bản lưu lên bản 4, máy báo cờ `cls2` khi vào phòng; chưa có chiêu và tàng hình.
 - Sát Thủ (bản thử `?cls2`) có 10 chiêu × 3 vũ khí (Song Đoản Đao, Phi Tiêu Bóng, Móng Vuốt Bóng) và bộ đồ Bóng Đêm Sao (10 đồ + 3 vũ khí); chiêu Hóa Bóng, tàng hình, kéo quái, lướt sau lưng chờ phần mô phỏng của Hank (K-251231-571).
+- Hình nghề Sát Thủ (nam, nữ) với bộ Bóng Đêm Sao: mũ trùm tai nhọn, áo choàng khói điểm sao, Song Đoản Đao, Phi Tiêu Bóng, Móng Vuốt Bóng; đủ dáng đứng, chạy, đánh, trúng đòn (tan khói bóng), ngã, lên cấp; chưa bật trong game (Dom, K-251231-551)
+- Icon riêng cho 12 món bộ Bóng Đêm Sao (mũ trùm không tai, áo, đai, quần, bao tay móng bạc, giày, dây chuyền, nhẫn, áo choàng, Song Đoản Đao, Phi Tiêu, Móng Vuốt) trong túi đồ; không giống icon món nào khác (Dom, K-251231-577)
 
 ## [0.9.5] · 2026-12-31
 - Chơi nhóm: đang trong ván thì Balo, đổi chiêu, vũ khí và Trấn Phái bị khoá 🔒 (cả chủ phòng), đồ không còn tự mặc giữa ván; một mình vẫn đổi được (Charlie, K-251230-545)
