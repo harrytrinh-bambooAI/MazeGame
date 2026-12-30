@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Viết yêu cầu chi tiết đợt 2 của 0.9.3 (tab Trấn Phái, boss tinh anh +2 điểm, thấy sức mạnh nút, hiện thưởng khi chọn màn, nhiệm vụ đội Rừng + huy hiệu: 107 điều kiện kiểm được, 2 thẻ đã cắt sang 0.9.4) và sửa 4 điều kiện đợt 1 cho khớp mã đã làm (Celine K-251230-442 / K-251230-428).
 - Soát kỹ thuật 3 sửa của Justin (đồng hồ cỗ máy, nút Hạ Nối, luật nút nhỏ): nhận cả 3, chơi một mình giữ nguyên từng bit (Ben K-251230-438).
 - Sửa cây Trấn Phái: hai nút nhỏ của Lối Phép Kích Phép không còn trùng nhau; nút thứ nhất đổi tên "Hạ Nối" ⛓💀 (hạ quái cũng kích chiêu), nút kia vẫn "Nối Mạnh" (kích mạnh hơn) (PD-575 sửa, PD-578, Mia K-251230-437).
 - Soát kỹ thuật nút nhỏ Trấn Phái trong lõi game (E2-2a): duyệt có điều kiện, chơi một mình giữ nguyên từng bit; còn đồng hồ cỗ máy hiện sai số lớp khi mua Nổ Sớm, và đề xuất cho hai nút "Nối Mạnh" bị trùng (Ben K-251230-433).
