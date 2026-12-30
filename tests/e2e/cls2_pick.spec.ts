@@ -32,6 +32,7 @@ for (const s of SIZES) {
           await cards.nth(3).click();
           await expect(cards.nth(3)).toHaveClass(/selected/);
           await expect(page.getByTestId('start')).toBeEnabled();
+          await page.screenshot({ path: `${process.env['SHOTS'] ?? '/tmp'}/pick-${s.w}.png` });
         } else {
           await expect(page.locator('.lobby-reg, .overlay.center')).not.toContainText('Sát Thủ');
         }

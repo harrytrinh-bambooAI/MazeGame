@@ -2098,7 +2098,7 @@
           "id": "vk1",
           "dir": "V",
           "label": "Vũ khí Song Đoản Đao",
-          "weapon": "sword",
+          "weapon": "dagger",
           "nodes": [
             {
               "id": "vk1.1",
@@ -2150,7 +2150,7 @@
           "id": "vk2",
           "dir": "V",
           "label": "Vũ khí Phi Tiêu Bóng",
-          "weapon": "bow",
+          "weapon": "shuriken",
           "nodes": [
             {
               "id": "vk2.1",
@@ -2225,7 +2225,7 @@
           "id": "vk3",
           "dir": "V",
           "label": "Vũ khí Móng Vuốt Bóng",
-          "weapon": "hammer",
+          "weapon": "claw",
           "nodes": [
             {
               "id": "vk3.1",

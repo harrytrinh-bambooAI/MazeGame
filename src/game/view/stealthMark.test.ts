@@ -11,9 +11,9 @@ describe('US-096-12 dấu ẩn', () => {
   it('dấu 🌙 chỉ icon (không số giây), "?" là chữ duy nhất của quái mất dấu', () => {
     const hud = src('../scenes/HudScene.ts');
     const body = hud.slice(hud.indexOf('private updateStealthMark'), hud.indexOf('private updateLantern'));
-    expect(body).toContain("textContent = '🌙'");
+    expect(body).toContain("domIcon('icons_skills', 'mark_stealth'");
     expect(body).not.toMatch(/Math\.ceil|\/ 1000/);
-    expect(src('./ActorView.ts')).toContain("text(0, 0, '?'");
+    expect(src('./ActorView.ts')).toContain("'mark_lost'");
   });
   it('mờ đúng 50 %', () => {
     expect(src('./ActorView.ts')).toContain('hidden ? 0.5 : 1');

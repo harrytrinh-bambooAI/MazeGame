@@ -49,7 +49,8 @@ for (const vp of VPS) {
       const b = (await mark.boundingBox())!;
       expect(b.width).toBeGreaterThanOrEqual(44);
       expect(b.height).toBeGreaterThanOrEqual(44);
-      expect((await mark.textContent())!.trim()).toBe('🌙'); // chỉ icon, 0 số
+      expect((await mark.textContent())!.trim()).toBe(''); // chỉ icon (khung `mark_stealth` của atlas), không emoji, 0 số
+      await expect(mark.locator('span.icon:not(.ph)')).toHaveCount(1);
       const st = await run<{ a: number; ring: boolean; lost: boolean; hasEnemy: boolean }>(page, `
         const v = m.heroViews[m.world.mySeat ?? 0] ?? m.heroViews[0];
         const ev = m.enemyViews.get(window.__e);
@@ -70,6 +71,26 @@ for (const vp of VPS) {
       expect(off.lost).toBe(false);
       await page.screenshot({ path: `${SHOTS}/${vp.name}-het.png` });
       expect(errs).toEqual([]);
+    });
+
+    // K-251231-585: khách co-op nhận `ls` qua ảnh (NetMirror.apply, Hank) → ActorView của khách hiện "?" (khung `mark_lost`).
+    test('khách: ls qua snapshot → quái hiện "?"', async ({ page }) => {
+      await run(page, `
+        const { NetMirror, mergeSnap, emptyFrame } = await import('/src/sim/netSnapshot.ts');
+        const w = m.world; w.hero.stealthUntil = w.time + 5000; const e = w.enemies.find((x) => x.alive); window.__g = e.uid; // ẩn: sim không tự xoá lostSight
+        e.pos.x = w.hero.pos.x + 90; e.pos.y = w.hero.pos.y; e.prev.x = e.pos.x; e.prev.y = e.pos.y;
+        e.lostSight = true;
+        const full = JSON.parse(JSON.stringify(w.netFull()));
+        e.lostSight = false; // khách chưa biết
+        const frame = mergeSnap(emptyFrame(), full);
+        new NetMirror(w).apply(frame, null, 0, frame.t);`);
+      await page.waitForTimeout(300);
+      const r = await run<{ ls: boolean; lost: boolean; hasEnemy: boolean }>(page, `
+        const e = m.world.enemies.find((x) => x.uid === window.__g); const ev = m.enemyViews.get(window.__g);
+        return { ls: e.lostSight, lost: !!ev?.lostMark?.visible, hasEnemy: !!ev };`);
+      expect(r.ls).toBe(true);
+      expect(r.hasEnemy).toBe(true);
+      expect(r.lost).toBe(true);
     });
   });
 }

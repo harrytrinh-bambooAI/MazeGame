@@ -192,7 +192,7 @@ registerSkill('stealth', {
  * Lướt sau lưng (`behind: 1`): chọn quái sống gần nhất trong tầm lướt (có đường nhìn; hòa theo thứ tự mảng), lướt tới điểm CÁCH quái 1 ô ngược hướng quái nhìn.
  * Điểm đó đặc / bị tường chắn → lướt thường tới quái. Không có quái trong tầm → null (lướt theo hướng nhìn như cũ).
  */
-function behindPlan(w: World, h: Hero, reach: number): { dir: { x: number; y: number }; len: number; face: { x: number; y: number }; q: (typeof w.enemies)[number] } | null {
+export function behindPlan(w: World, h: Hero, reach: number): { dir: { x: number; y: number }; len: number; face: { x: number; y: number }; q: (typeof w.enemies)[number] } | null {
   let q: (typeof w.enemies)[number] | null = null;
   let qd = Infinity;
   for (const e of w.enemies) {
@@ -238,6 +238,7 @@ registerSkill('dash', {
     total *= Math.max(1, Math.round(num(s, 'repeat', 1))); // Chẻ Đôi / Liên Hoàn: lướt `repeat` lần liền, mỗi lần `tiles` ô
     const ranged = num(s, 'throwCount') > 0 || num(s, 'burstRadius') > 0; // dạng b / c: sát thương `damageMul` thuộc phần ném / xé cuối, không thuộc đoạn lướt
     const dashDmg = ranged ? 0 : Math.round(h.atk * num(s, 'damageMul', 0)); // Lao Kim (chiêu mốc): sát thương mỗi quái trên đường, 1 lần; vắng = không (Bước Chân Sấm cũ)
+    const maxT = num(s, 'maxTargets', 0); // Lướt Liên Hoàn a: trúng tối đa `maxTargets` quái (0 = không giới hạn)
     const struck = new Set<number>();
     let moved = 0;
     while (moved < total) {
@@ -252,7 +253,7 @@ registerSkill('dash', {
         // Đẩy sang bên (vuông góc hướng lao), phía quái đang đứng.
         const side = Math.sign((e.pos.x - h.pos.x) * -f.y + (e.pos.y - h.pos.y) * f.x) || 1;
         e.knock = { vx: -f.y * side * force, vy: f.x * side * force, until: w.time + 220 };
-        if (dashDmg > 0 && !behindQ && !struck.has(e.uid)) {
+        if (dashDmg > 0 && !behindQ && !struck.has(e.uid) && (maxT <= 0 || struck.size < maxT)) {
           struck.add(e.uid);
           w.hitEnemy(e, dashDmg, h.pos, 0, 60, { seat: h.seat, ...elOf(s) });
         }
@@ -263,7 +264,7 @@ registerSkill('dash', {
       }
       // Lao Kim trúng boss 1 lần khi lao ngang qua (boss không bị đẩy / choáng).
       const b = w.boss;
-      if (dashDmg > 0 && !behindQ && b?.alive && !b.invulnerable && !struck.has(-1) && Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y) <= push + b.radius) {
+      if (dashDmg > 0 && !behindQ && b?.alive && !b.invulnerable && !struck.has(-1) && (maxT <= 0 || struck.size < maxT) && Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y) <= push + b.radius) {
         struck.add(-1);
         const exposed = b.exposed;
         const cm = w.critMulFor(h.seat);

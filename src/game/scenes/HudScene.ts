@@ -28,6 +28,7 @@ import { actLabel, hintText } from '@/domain/input/controlHint';
 import { onSafeAreaChange, safeArea } from '@/app/safeArea';
 import { getPotionPick, setPotionPick } from '@/app/potionPick';
 import { frameSource } from '../assets/AssetLoader';
+import { domIcon } from '@/assets/iconFrames';
 import { BUFFS, BUFF_IDS, type BuffId } from '@/sim/buffs';
 import { BUFF_LABEL, buffTexKey, ensureBuffTextures } from '../view/buffIcons';
 import { roleMarkOf } from '../view/roleMark';
@@ -1389,7 +1390,7 @@ export class HudScene extends Phaser.Scene {
 
   /**
    * 0.9.6 US-096-12: dấu 🌙 khi bé máy này đang ẩn (Hóa Bóng / Màn Đêm). Một đĩa 46 px, chỉ icon, không số, không hoạt ảnh, không nhận chạm;
-   * đứng dưới hàng `.tb-top` giữa khe trên (lệch phải khi đang có dấu vai). Atlas chưa có khung `mark_stealth` → emoji tạm.
+   * đứng dưới hàng `.tb-top` giữa khe trên (lệch phải khi đang có dấu vai). Icon = khung `mark_stealth` (atlas icons_skills).
    */
   private updateStealthMark(w: MazeScene['world']) {
     const h = w.heroes[this.maze.mySeat];
@@ -1407,7 +1408,7 @@ export class HudScene extends Phaser.Scene {
       this.stealthDom.dataset['testid'] = 'stealth-mark';
       this.stealthDom.setAttribute('role', 'img');
       this.stealthDom.setAttribute('aria-label', 'Đang ẩn');
-      this.stealthDom.textContent = '🌙';
+      this.stealthDom.append(domIcon('icons_skills', 'mark_stealth', Math.round(size * 0.78))); // khung `mark_stealth` của Dom (atlas icons_skills)
       document.body.append(this.stealthDom);
     }
     this.stealthDom.style.cssText = `position:fixed;pointer-events:none;z-index:5;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(27,31,59,.88);border:3px solid #b9a7ff;font-size:${Math.round(size * 0.56)}px;line-height:1;left:${x}px;top:${c.y}px;width:${size}px;height:${size}px`;

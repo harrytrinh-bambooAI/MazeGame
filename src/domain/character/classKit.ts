@@ -247,7 +247,7 @@ export function kitLoadoutIds(content: Content, classId: ClassId, level: number,
 export function kitLoadout(content: Content, classId: ClassId, level: number, flags?: Flags, weapon?: string): (SkillDef | null)[] {
   const pool = new Map(kitPool(content, classId, level, weapon, flags).map((s) => [s.id, s]));
   const tal = talentEffectsOf(content, classId, flags, weapon);
-  return kitLoadoutIds(content, classId, level, flags, weapon).map((id) => (id ? weaponFx(kitResolve(content, pool.get(id)!, flags), tal) : null));
+  return kitLoadoutIds(content, classId, level, flags, weapon).map((id) => (id ? lineFx(weaponFx(kitResolve(content, pool.get(id)!, flags), tal), tal) : null));
 }
 
 /** Hành vi mà `radius` của chiêu là vùng nổ / vùng đặt (px); `power_shot` / `bounce_shot` thì vùng nổ là `aoeRadius` (nếu có), `radius` của đạn không đổi. */
@@ -261,6 +261,20 @@ function weaponFx(skill: SkillDef, tal: Readonly<Record<string, number>>): Skill
   if (tal.radius && aoe) params[aoe] = (params[aoe] as number) + tal.radius * AUX_TILE_PX;
   if (tal.range && typeof params.rangeTiles === 'number') params.rangeTiles = params.rangeTiles * (1 + tal.range);
   return { ...skill, params };
+}
+
+/**
+ * Nút Dòng của Sát Thủ (K-585 M9, TECH §7.3): chỉ chiêu `shadow`: `jumps` → `count` +δ (thêm bóng), `dur` → `durationMs` +δ (Bóng Lâu), `radius` → `radius` +δ ô (khi chiêu đã có vùng),
+ * `burstMul` +δ (khi chiêu có nổ cuối). Khoá vắng / chiêu không thuộc loại này → nguyên chiêu.
+ */
+function lineFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDef {
+  if (skill.classId !== 'assassin' || skill.behavior !== 'shadow' || (!tal.jumps && !tal.dur && !tal.radius && !tal.burstMul)) return skill;
+  const p = { ...skill.params };
+  if (tal.jumps) p.count = (typeof p.count === 'number' ? p.count : 1) + tal.jumps;
+  if (tal.radius && typeof p.radius === 'number' && p.radius > 0) p.radius += tal.radius * AUX_TILE_PX;
+  if (tal.dur && typeof p.durationMs === 'number') p.durationMs += tal.dur;
+  if (tal.burstMul && typeof p.burstMul === 'number' && p.burstMul > 0) p.burstMul += tal.burstMul;
+  return { ...skill, params: p };
 }
 
 /** Chiêu gắn phím cho sim (ô 1/2/3 → K/L/Space; `key` của chiêu được đặt theo ô). Thay cho `skillsFor` khi cờ classKit bật. */

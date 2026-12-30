@@ -1,6 +1,7 @@
 // S96-12 (K-251231-570) · cây Trấn Phái Sát Thủ 16 nút "Dao chéo" (US-096 v1.04 mục US-096-10, TRAN-PHAI-ASCENDANCY v1.07): dữ liệu khớp bảng, luật mua, 3 build, hiệu lực theo vũ khí, layout.
 import { describe, expect, it } from 'vitest';
 import { getContent } from '@/content';
+import { kitLoadout, kitSlotFlag } from './classKit';
 import { storyFlag } from '../story/story';
 import { talentBuyCheck, talentEarned, talentEffectsOf, talentFlag, talentOwned, talentRespecFlags, talentSpend, talentTreeOf } from './talents';
 
@@ -67,7 +68,7 @@ describe('Sát Thủ · dữ liệu cây khớp bảng US-096-10 (AC-096-10-1)',
     expect(tree.branches.map((b) => b.dir).join('')).toBe('LLFVVVHH');
     const sig = (c: string) => talentTreeOf(content, c as 'guardian')!.branches.map((b) => `${b.dir}${b.nodes.filter((n) => !n.auto && n.tier > 0).map((n) => n.cost).join('')}`).join('|');
     expect(new Set(['guardian', 'mage', 'ranger', 'assassin'].map(sig)).size).toBe(4);
-    expect(tree.branches.filter((b) => b.dir === 'V').map((b) => b.weapon)).toEqual(['sword', 'bow', 'hammer']);
+    expect(tree.branches.filter((b) => b.dir === 'V').map((b) => b.weapon)).toEqual(['dagger', 'shuriken', 'claw']);
     const w = content.classes.get('assassin')!.weapons;
     for (const b of tree.branches.filter((x) => x.dir === 'V')) expect(w).toContain(b.weapon);
     expect(tree.branches.filter((b) => b.dir === 'H')).toHaveLength(2);
@@ -119,13 +120,20 @@ describe('Sát Thủ · rẽ chọn 1 (AC-096-10-8)', () => {
 describe('Sát Thủ · nút VŨ KHÍ chỉ hiệu lực khi cầm đúng loại, HỖ TRỢ mọi vũ khí (AC-096-10-9)', () => {
   const flags = { ...tl(10, 20, 30), ...own('vk1.1', 'vk2.1', 'ht1.1', 'ht2.1', 'loi1.1') };
   it('cầm sword / bow / hammer', () => {
-    expect(talentEffectsOf(content, 'assassin', flags, 'sword')).toEqual({ basicMul: 0.09, def: 0.15, baseSpeed: 0.04 });
-    expect(talentEffectsOf(content, 'assassin', flags, 'bow')).toEqual({ cdr: 0.05, def: 0.15, baseSpeed: 0.04 });
-    expect(talentEffectsOf(content, 'assassin', flags, 'hammer')).toEqual({ def: 0.15, baseSpeed: 0.04 });
+    expect(talentEffectsOf(content, 'assassin', flags, 'dagger')).toEqual({ jumps: 1, basicMul: 0.09, def: 0.15, baseSpeed: 0.04 });
+    expect(talentEffectsOf(content, 'assassin', flags, 'shuriken')).toEqual({ jumps: 1, cdr: 0.05, def: 0.15, baseSpeed: 0.04 });
+    expect(talentEffectsOf(content, 'assassin', flags, 'claw')).toEqual({ jumps: 1, def: 0.15, baseSpeed: 0.04 });
   });
-  it('chưa mua nút nào → rỗng; nút Lối (loi1.1 jumps) không vào talentEffectsOf (thuộc sim)', () => {
-    expect(talentEffectsOf(content, 'assassin', { ...tl(10, 20, 30) }, 'sword')).toEqual({});
-    expect(talentEffectsOf(content, 'assassin', own('loi1.1'), 'sword')).toEqual({});
+  it('K-585: cầm dagger/shuriken/claw thì nút vũ khí áp đúng; cầm sword/bow/hammer (vũ khí 3 nghề cũ) thì KHÔNG áp', () => {
+    const f = { ...tl(10, 20, 30), ...own('vk1.1', 'vk2.1', 'vk3.1') };
+    expect(talentEffectsOf(content, 'assassin', f, 'dagger')).toMatchObject({ basicMul: 0.09 });
+    expect(talentEffectsOf(content, 'assassin', f, 'shuriken')).toMatchObject({ cdr: 0.05 });
+    expect(talentEffectsOf(content, 'assassin', f, 'claw')).toMatchObject({ radius: 1 });
+    for (const w of ['sword', 'bow', 'hammer']) expect(Object.keys(talentEffectsOf(content, 'assassin', f, w)), w).not.toContain('basicMul');
+  });
+  it('chưa mua nút nào → rỗng; nút Dòng không Lối (loi1.1 jumps) vào talentEffectsOf (K-585 M9)', () => {
+    expect(talentEffectsOf(content, 'assassin', { ...tl(10, 20, 30) }, 'dagger')).toEqual({});
+    expect(talentEffectsOf(content, 'assassin', { ...tl(10), ...own('loi1.1') }, 'dagger')).toEqual({ jumps: 1 });
   });
 });
 
@@ -133,5 +141,23 @@ describe('Sát Thủ · 3 cây cũ không đổi', () => {
   it('guardian / mage / ranger giữ 16 / 16 / 14 nút mua được', () => {
     const n = (c: 'guardian' | 'mage' | 'ranger') => talentTreeOf(content, c)!.branches.flatMap((b) => b.nodes).filter((x) => !x.auto && x.tier > 0).length;
     expect([n('guardian'), n('mage'), n('ranger')]).toEqual([16, 16, 14]);
+  });
+});
+
+describe('K-251231-585 · nút Dòng Sát Thủ có tác dụng lên chiêu bóng (M9)', () => {
+  const sh = (id: string, ...nodes: string[]) => {
+    const flags = { ...tl(10, 20, 30), ...own(...nodes), [kitSlotFlag(1, id)]: true as const };
+    return kitLoadout(content, 'assassin', 50, flags, 'dagger')[0]!.params as Record<string, number>;
+  };
+  it('loi1.1 (+1 bóng: count), loi1.f1 (Bóng Lâu: durationMs +1000), loi1.f0 (radius +0,5 ô), loi2.2 (burstMul +0,1)', () => {
+    expect(sh('kit_assassin_am_30')['count']).toBeUndefined();
+    expect(sh('kit_assassin_am_30', 'loi1.1')['count']).toBe(2);
+    expect(sh('kit_assassin_am_50', 'loi1.1')['count']).toBe(3);
+    expect(sh('kit_assassin_am_30', 'loi1.1', 'loi1.f1')['durationMs']).toBe(7000);
+    expect(sh('kit_assassin_am_30', 'loi1.1', 'loi1.f0')['radius']).toBe(48 + 32);
+    expect(sh('kit_assassin_am_50', 'loi2.1', 'loi2.2')['burstMul']).toBeCloseTo(1.9, 5);
+  });
+  it('loi2.1 (cdr 3 %) vào talentEffectsOf', () => {
+    expect(talentEffectsOf(content, 'assassin', { ...tl(10), ...own('loi2.1') }, 'dagger')).toEqual({ cdr: 0.03 });
   });
 });

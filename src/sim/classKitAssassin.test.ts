@@ -108,6 +108,7 @@ describe('S96-10 · dữ liệu 10 chiêu + 30 ô (AC-096-8-1, 8-2, 8-16)', () =
 describe('S96-10 · 30 ô tung được (AC-096-8-14)', () => {
   it.each(CELLS)('%s · tung không lỗi, trừ đúng mana, vào hồi chiêu', (id, k, i) => {
     const { w } = setup(id);
+    if (k === 'am_20') w.enemies[0]!.pos = { x: w.hero.pos.x + 100, y: w.hero.pos.y }; // Nhát Sau Lưng cần quái trong tầm (AC-096-4-3)
     const before = w.hero.mana;
     run(w, 400, true);
     expect(w.hero.mana).toBeLessThanOrEqual(before - TABLE[k]!.mana[i] + 3); // + hồi mana trong 0,4 s
@@ -222,5 +223,66 @@ describe('S96-10 · bộ Bóng Đêm Sao (AC-096-9-1..3)', () => {
     const got = new Set<string>();
     for (let i = 0; i < 400; i++) got.add(pickTemplate(content, new Rng(`a${i}`), { level: 30, classId: 'assassin' })!.id);
     expect([...got].some((id) => id.startsWith('set_shadow_star'))).toBe(true);
+  });
+});
+
+describe('K-251231-585 · Lướt Liên Hoàn a trúng tối đa 3 quái (AC-096-8-11)', () => {
+  const hits = (id: string, n: number) => {
+    const { w } = setup(id);
+    w.enemies.slice(0, n).forEach((e, i) => {
+      e.pos = { x: w.hero.pos.x + 80 + i * 50, y: w.hero.pos.y };
+      e.freezeUntil = 0;
+      e.cooldownUntil = 1e9;
+    });
+    const hp0 = w.enemies.slice(0, n).map((e) => e.hp);
+    run(w, 600, true);
+    return w.enemies.slice(0, n).filter((e, i) => e.hp < hp0[i]!).length;
+  };
+  it('5 quái xếp dọc đường lướt: chỉ 3 quái mất máu; 2 quái: cả 2 mất máu', () => {
+    expect(hits('kit_assassin_gio_40', 5)).toBe(3);
+    expect(hits('kit_assassin_gio_40', 2)).toBe(2);
+  });
+});
+
+describe('K-251231-585 · luật ẩn theo Ben (H1, H2, M1-M3)', () => {
+  it('H1: chiêu gây sát thương phá Hóa Bóng NGAY LÚC CAST, kể cả khi trượt; Bóng Đánh Theo cũng phá; Hóa Bóng / Màn Đêm không phá', () => {
+    for (const id of ['kit_assassin_gio_20', 'kit_assassin_am_30', 'kit_assassin_gio_30']) {
+      const { w } = setup(id);
+      w.hero.stealthUntil = w.time + 3000;
+      run(w, 1 * STEP_MS, true); // đúng tick cast, quái ở xa 1100 px → trượt
+      expect(w.hero.stealthUntil, id).toBe(0);
+    }
+    for (const id of ['kit_assassin_am_10', 'kit_assassin_am_40']) {
+      const { w } = setup(id);
+      w.hero.stealthUntil = w.time + 3000;
+      run(w, 1 * STEP_MS, true);
+      expect(w.hero.stealthUntil, id).toBeGreaterThan(w.time);
+    }
+  });
+  it('H2: Nhát Sau Lưng không có quái trong tầm → không lướt, không trừ mana, không hồi chiêu', () => {
+    const { w } = setup('kit_assassin_am_20');
+    const mana = w.hero.mana;
+    const pos = { ...w.hero.pos };
+    run(w, 600, true);
+    expect(w.hero.mana).toBeGreaterThanOrEqual(mana);
+    expect(w.hero.cooldownUntil.K ?? 0).toBeLessThanOrEqual(w.time);
+    expect(Math.hypot(w.hero.pos.x - pos.x, w.hero.pos.y - pos.y)).toBeLessThan(1);
+  });
+  it('M5: 30 chiêu Sát Thủ đều có hệ (Ám cho dòng am, Gió cho dòng gio)', () => {
+    const all = [...content.classKit.skills, ...content.classKit.weaponSkills].filter((s) => s.id.startsWith('kit_assassin_'));
+    expect(all).toHaveLength(30);
+    for (const s of all) expect(s.element, s.id).toBe(s.id.includes('_am_') ? 'Ám' : 'Gió');
+  });
+  it('M2: strike thường (xé vùng) không đòn hiểm dù bé đứng sau lưng quái', () => {
+    const { w } = setup('kit_assassin_gio_20');
+    w.hero.backstabMul = 2.5;
+    const e = w.enemies[0]!;
+    e.pos = { x: w.hero.pos.x + 60, y: w.hero.pos.y };
+    e.facing = { x: 1, y: 0 }; // quái nhìn ra xa bé → bé ở sau lưng
+    const hp0 = e.hp;
+    w.strikes.push({ at: w.time, x: e.pos.x, y: e.pos.y, r: 40, dmg: 100, fx: 'slash', seat: 0 });
+    w.step(NO);
+    const withBs = hp0 - e.hp;
+    expect(withBs).toBeLessThan(200); // không ×2,5 (đòn 100 trừ giáp 0, dao động ±10 %)
   });
 });

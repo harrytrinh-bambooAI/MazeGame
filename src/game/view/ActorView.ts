@@ -6,6 +6,7 @@ import type { Pet } from '@/sim/pet';
 import type { Hero, HeroWeapon } from '@/sim/hero';
 import type { Facing4 } from '@/sim/types';
 import { DEPTH, RES } from '../config';
+import { frameSource } from '../assets/AssetLoader';
 import { bossViewTint } from './bossPurify';
 import { CASTLE_FX, clawHooks, crouchFrame, crouchScale, enemyAtlas, enemyLook } from './castleFx';
 import { auraFrame, auraKey, type SetAura } from './setAura';
@@ -477,15 +478,20 @@ export class EnemyView extends BaseView {
     if (this.shellSwap?.visible) this.shellSwap.setPosition(this.sprite.x, this.sprite.y + 48 - 40).setDepth(this.sprite.depth + 1);
   }
 
-  private lostMark: Phaser.GameObjects.Text | null = null;
+  private lostMark: Phaser.GameObjects.Image | Phaser.GameObjects.Text | null = null;
 
-  /** 0.9.6: quái mất dấu bé ẩn (`lostSight`) thì hiện đúng 1 dấu "?" trên đầu; không chữ khác. */
+  /** 0.9.6: quái mất dấu bé ẩn (`lostSight`) thì hiện đúng 1 dấu "?" trên đầu (khung `mark_lost` của Dom; thiếu atlas thì chữ "?"); không chữ khác. */
   private updateLost(e: Enemy, visible: boolean) {
     if (!e.lostSight || !e.alive || e.hidden || !visible) {
       this.lostMark?.setVisible(false);
       return;
     }
-    this.lostMark ??= this.scene.add.text(0, 0, '?', { fontFamily: 'sans-serif', fontSize: '30px', fontStyle: '900', color: '#B9A7FF', stroke: '#1B1F3B', strokeThickness: 6 }).setOrigin(0.5, 1).setResolution(RES);
+    if (!this.lostMark) {
+      const src = frameSource(this.scene, 'icons_skills', 'mark_lost');
+      this.lostMark = src
+        ? this.scene.add.image(0, 0, src.key, src.frame).setOrigin(0.5, 1).setDisplaySize(40, 40)
+        : this.scene.add.text(0, 0, '?', { fontFamily: 'sans-serif', fontSize: '30px', fontStyle: '900', color: '#B9A7FF', stroke: '#1B1F3B', strokeThickness: 6 }).setOrigin(0.5, 1).setResolution(RES);
+    }
     this.lostMark.setVisible(true).setPosition(this.sprite.x, this.sprite.y - (this.atlas ? 100 : 70)).setDepth(this.sprite.depth + 2);
   }
 

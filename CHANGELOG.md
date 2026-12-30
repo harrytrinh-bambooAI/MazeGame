@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Sát Thủ gộp thành một bản chơi được: nút vũ khí trong cây Trấn Phái có tác dụng, chiêu gây sát thương làm lộ ngay lúc tung, Nhát Sau Lưng không tung khi không có quái, Lướt Liên Hoàn trúng tối đa 3 quái, các nút Dòng thêm bóng / kéo dài / tăng sức nổ, dấu trăng và dấu hỏi dùng hình của Dom (K-251231-585)
 - Bộ Bóng Đêm Sao (13 món) có icon riêng trong túi đồ (Dom, K-251231-579)
 - Sát Thủ chơi được: Hóa Bóng làm bé mờ đi, Nhát Sau Lưng ra đòn hiểm, Lốc Dao hút quái, lướt nhiều lần, Màn Đêm, bóng đánh không làm lộ; Song Đoản Đao 3 nhát, Phi Tiêu 2 viên nảy, Móng Vuốt xé vùng (Justin, K-251231-579)
 - Cây Trấn Phái Sát Thủ hiện hình thật cho 16 nút: nút vũ khí là Song Đoản Đao / Phi Tiêu Bóng / Móng Vuốt Bóng, không còn kiếm, cung, búa hay biểu tượng chữ (Will, K-251231-584)

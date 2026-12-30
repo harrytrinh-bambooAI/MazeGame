@@ -48,7 +48,7 @@ export const HOVER_MS = 400;
 export const HOLD_MS = 500;
 export const GRACE_MS = 300;
 export const HIDE_AFTER_HOLD_MS = 1500;
-const CLASS_COLOR: Record<string, string> = { guardian: '#2de2ff', ranger: '#9bff3c', mage: '#ffd23f' };
+const CLASS_COLOR: Record<string, string> = { guardian: '#2de2ff', ranger: '#9bff3c', mage: '#ffd23f', assassin: '#b9a7ff' };
 export const LOCK_COLOR = '#8C97AD';
 
 /** Công của nhân vật theo đồ đang mặc (cho số sát thương trong pop-up ở màn kỹ năng / balo). */

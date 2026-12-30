@@ -153,11 +153,11 @@ export interface RingView {
   otherLane?: { laneId: string; name: string };
 }
 
-/** Sát Thủ dùng 3 loại vũ khí sẵn có của sim (sword / bow / hammer) nhưng vẽ và gọi tên theo Song Đoản Đao / Phi Tiêu Bóng / Móng Vuốt Bóng. */
+/** Sát Thủ dùng 3 loại vũ khí sẵn có của sim (dagger / shuriken / claw, TECH v1.01), vẽ và gọi tên theo Song Đoản Đao / Phi Tiêu Bóng / Móng Vuốt Bóng. */
 const ASSASSIN_WEAPON: Record<string, { frame: string; name: string }> = {
-  sword: { frame: 'atk_twin_dagger', name: 'Song Đoản Đao' },
-  bow: { frame: 'atk_shadow_star', name: 'Phi Tiêu Bóng' },
-  hammer: { frame: 'atk_shadow_claw', name: 'Móng Vuốt Bóng' },
+  dagger: { frame: 'atk_twin_dagger', name: 'Song Đoản Đao' },
+  shuriken: { frame: 'atk_shadow_star', name: 'Phi Tiêu Bóng' },
+  claw: { frame: 'atk_shadow_claw', name: 'Móng Vuốt Bóng' },
 };
 
 const GAIN = [{ level: 10, n: 2 }, { level: 20, n: 3 }, { level: 30, n: 3 }, { level: 40, n: 4 }];

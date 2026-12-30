@@ -7,7 +7,7 @@ const SIZES = [
   { name: '667', w: 667, h: 375 },
   { name: '932', w: 932, h: 430 },
 ] as const;
-const SHOTS = '/Users/harry/.claude/jobs/51cfd598/tmp/w570shots';
+const SHOTS = process.env['SHOTS'] ?? '/Users/harry/.claude/jobs/51cfd598/tmp/w570shots';
 const IDS = ['loi1.1', 'loi1.f0', 'loi1.f1', 'loi2.1', 'loi2.2', 'he1.f0', 'he1.f1', 'vk1.1', 'vk1.2', 'vk2.1', 'vk2.2', 'vk2.3', 'vk3.1', 'ht1.1', 'ht2.1', 'ht2.2'];
 const BOUGHT = ['loi1.1', 'loi1.f0', 'loi2.1', 'loi2.2', 'he1.f0', 'ht2.1', 'vk1.1', 'ht1.1'];
 

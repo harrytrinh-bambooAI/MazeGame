@@ -16,7 +16,7 @@ import { Enemy, getBehavior, type CreepScale } from './enemy';
 import './enemyAttacks'; // đăng ký đòn riêng quái vùng 2–5
 import { FlowField } from './flowField';
 import { Grid, Tile, TILE, type Vec } from './grid';
-import { getSkill } from './skills';
+import { behindPlan, getSkill } from './skills';
 import { COOP_AWAY_MS, COOP_TEMPLATES, isComplete, newQuestState, questLogic, seatHasRole, type CoopCtx, type QuestEventHook, type QuestState } from './quests';
 import { Hero } from './hero';
 import type { LevelDef, Spawn } from './level';
@@ -1093,6 +1093,8 @@ export class World {
     if (now < (h.cooldownUntil[key] ?? 0)) return this.emit({ type: 'skillFail', key, reason: 'cooldown', seat: h.seat });
     const cost = h.skillCost(skill);
     if (h.mana < cost) return this.emit({ type: 'skillFail', key, reason: 'mana', seat: h.seat });
+    // AC-096-4-3 (K-585, H2): Nhát Sau Lưng không có quái trong tầm thì bỏ lần bấm: không lướt, không trừ mana, không hồi chiêu.
+    if (Number(skill.params['behind'] ?? 0) > 0 && !behindPlan(this, h, Number(skill.params['tiles'] ?? 3) * TILE)) return;
     if (this.castRefund) h.castUndo = { key, mana: cost, cd: h.cooldownUntil[key] ?? 0 };
     h.mana -= cost;
     h.cooldownUntil[key] = now + h.skillCooldown(skill);
@@ -1102,6 +1104,8 @@ export class World {
     h.castDone = false;
     h.setState('cast', now);
     this.emit({ type: 'skillCast', key, skillId: skill.id, behavior: skill.behavior, seat: h.seat });
+    // 0.9.6 (K-585, H1): chiêu GÂY SÁT THƯƠNG phá Hóa Bóng ngay lúc cast (kể cả trượt, kể cả Bóng Đánh Theo / Phân Thân); Hóa Bóng và Màn Đêm không phá.
+    if (skill.behavior !== 'stealth' && (skill.behavior === 'shadow' || ['damageMul', 'burstMul', 'throwCount'].some((k) => Number(skill.params[k] ?? 0) > 0))) this.breakStealth(h);
   }
 
   /** Hướng bắn hỗ trợ: quái/boss gần nhất trong tầm, ±50° hướng nhìn, không bị tường chặn (Input 3.2). */
@@ -1244,7 +1248,7 @@ export class World {
           else {
             const exposed = b.exposed;
             const cm = this.critMulFor(p.ownerSeat);
-            const dmg = b.takeHit(this, Math.round(p.damage * cm), p.ownerSeat, p.shadow);
+            const dmg = b.takeHit(this, Math.round(p.damage * cm), p.ownerSeat, p.shadow, p.stealthed);
             if (dmg > 0) this.skillHeal(p.healPct, this.heroes[p.ownerSeat]);
             this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: p.ownerSeat, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
           }
@@ -1686,7 +1690,7 @@ export class World {
       if (st.at > this.time) continue;
       this.strikes.splice(i, 1);
       const at = { x: st.x, y: st.y };
-      const mods: HitMods = { stunMs: st.stunMs, healPct: st.healPct, seat: st.seat ?? 0, ...(st.element ? { element: st.element } : {}), ...(st.shadow ? { shadow: true } : {}) };
+      const mods: HitMods = { stunMs: st.stunMs, healPct: st.healPct, seat: st.seat ?? 0, ...(st.element ? { element: st.element } : {}), shadow: true }; // TECH §8.3: strike không đòn hiểm, không phá ẩn
       for (const e of this.enemies) {
         if (!e.targetable || Math.hypot(e.pos.x - st.x, e.pos.y - st.y) > st.r + e.radius) continue;
         if (st.dmg === 0 && st.stunMs) this.stunEnemy(e, st.stunMs); // nổ Phân Thân Bóng b / c: chỉ choáng (mitigate luôn ≥ 1 nên không gọi hitEnemy)
@@ -1705,7 +1709,7 @@ export class World {
       if (st.dmg > 0 && b?.alive && !b.invulnerable && Math.hypot(b.pos.x - st.x, b.pos.y - st.y) <= st.r + b.radius) {
         const exposed = b.exposed;
         const cm = this.critMulFor(st.seat ?? 0);
-        const dmg = b.takeHit(this, Math.round(st.dmg * cm), st.seat ?? 0, st.shadow);
+        const dmg = b.takeHit(this, Math.round(st.dmg * cm), st.seat ?? 0, true);
         if (dmg > 0) this.skillHeal(st.healPct, this.heroes[st.seat ?? 0]);
         this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: st.seat ?? 0, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
       }
@@ -1816,7 +1820,6 @@ export class World {
     const bs = mods?.engine || mods?.shadow ? 1 : this.backstabFor(mods?.seat ?? 0, e, mods?.stealthed);
     const em = mods?.engine ? 1 : this.elementMul(mods?.element, e);
     const dmg = mods?.engine ? Math.round(atk) : mitigate(Math.round(atk * variance * cm * bs * em), e.defense);
-    if (!mods?.engine) this.breakStealth(this.heroes[mods?.seat ?? 0], mods?.shadow); // đòn cỗ máy: số đã trừ giáp ở đòn gốc
     e.hp = Math.max(0, e.hp - dmg);
     e.aggro = true;
     const killed = e.hp <= 0;

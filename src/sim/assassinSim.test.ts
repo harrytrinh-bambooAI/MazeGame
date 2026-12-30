@@ -73,7 +73,7 @@ describe('S96-08 tàng hình', () => {
     for (let i = 0; i < 30 && w.hero.stealthUntil > 0; i++) w.step({ ...NO_INPUT });
     expect(w.hero.stealthUntil).toBe(0);
   });
-  it('chiêu gây sát thương (hitEnemy) → hết ẩn; đòn đó vẫn là đòn hiểm', () => {
+  it('K-585 M1: hitEnemy KHÔNG phá ẩn (TECH §8.5: chỉ đánh thường / bắn / cast / bị trúng); đòn vẫn là đòn hiểm', () => {
     const w = mk(1);
     step(w);
     w.hero.backstabMul = 2.5;
@@ -81,7 +81,7 @@ describe('S96-08 tàng hình', () => {
     hide(w, 0);
     const hp = e.hp;
     w.hitEnemy(e, 10, w.hero.pos, 0, 0, { seat: 0 });
-    expect(w.hero.stealthUntil).toBe(0);
+    expect(w.hero.stealthUntil).toBeGreaterThan(w.time);
     expect(hp - e.hp).toBeGreaterThan(0);
   });
   it('bé nhận sát thương → hết ẩn', () => {
@@ -117,8 +117,7 @@ describe('S96-08 tàng hình', () => {
     hide(w, 0);
     w.hero.veilUntil = w.time + 5000;
     w.hero.iframesUntil = 0;
-    const e = foe(w, 0, 60);
-    w.hitEnemy(e, 10, w.hero.pos, 0, 0, { seat: 0 });
+    w.breakStealth(w.hero);
     expect(w.hero.stealthUntil).toBe(0);
     expect(w.isHidden(w.hero)).toBe(true);
     expect(w.hero.veilUntil).toBeGreaterThan(w.time);
