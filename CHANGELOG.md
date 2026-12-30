@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Bộ Bóng Đêm Sao (Sát Thủ) đổi màu theo hệ Ám qua 4 bậc: dấu bậc, chấm mốc và nhãn bậc hiện tím Ám sáng dần (#8676EA → #A399FF → #C6BFFF → #EEEBFF), hình bậc ◆ ⬢ ★ 👑 giữ nguyên; bộ của 3 nghề cũ giữ màu cũ (Heather, K-251231-611)
 - Sát Thủ: đòn hiểm hiện sao vàng ★ trên quái lúc trúng; ô chiêu hiện ▲ (khắc) / ▽ (bị khắc) theo hệ chiêu với quái đang nhắm, khi bật hệ Ám (Charlie, K-251231-603)
 - Chữ tên Hộ vệ / Xạ thủ / Pháp sư ở màn đăng ký sáng hơn cùng tông, đọc rõ (tương phản 3,0–4,4 → 5,4–5,5 trên nền sảnh/thẻ); màu nhận diện nghề (viền, quầng, chấm bản đồ, HUD) giữ nguyên (Heather, K-251231-600)
 - Sát Thủ sửa 4 lỗi QC: Nhát Sau Lưng luôn tính đánh sau lưng (×2,5) cả khi quái đang nhìn về bé, Song Đoản Đao là vũ khí 1 tay, Phi Tiêu trúng quái đứng thẳng ở 4–5 ô (góc mở 12° → 8°), Bóng Đánh Theo có hạn bóng gửi qua mạng (Justin, K-251231-602)

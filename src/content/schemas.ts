@@ -665,6 +665,8 @@ const StatPctMap = z.record(z.string(), z.number());
 export const SetTiersSchema = z.object({
   tierOrder: z.array(z.string()),
   tiers: z.record(z.string(), z.object({ name: z.string(), unit: z.number(), mult: z.number().positive(), icon: z.string(), color: z.string() })),
+  /** K-251231-611: màu nấc theo hệ của bộ (sets.element), ghi đè tiers[nấc].color. */
+  colorByElement: z.record(z.string(), z.record(z.string(), z.string())).optional(),
   pieces2: z.object({ stat: z.record(z.string(), z.string()), pctByTier: StatPctMap }),
   bySet: z.record(z.string(), z.record(z.string(), StatPctMap)),
   extras12: z.record(z.string(), StatPctMap),

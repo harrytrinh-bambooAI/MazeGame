@@ -1,5 +1,5 @@
 {
- "_note": "SET-TIER-COLOR v1.02. Mốc k của bộ = bySet[bộ][k] × tiers[nấc].mult; riêng mốc 2 cộng thêm pieces2.pctByTier[nấc] vào pieces2.stat[bộ]. 2/4/6 lấy từ sets.json (luật cũ) nên không thấp hơn luật cũ khi cùng màu.",
+ "_note": "SET-TIER-COLOR v1.02. Mốc k của bộ = bySet[bộ][k] × tiers[nấc].mult; riêng mốc 2 cộng thêm pieces2.pctByTier[nấc] vào pieces2.stat[bộ]. 2/4/6 lấy từ sets.json (luật cũ) nên không thấp hơn luật cũ khi cùng màu. colorByElement (K-251231-611, AC-096-9-3): bộ có hệ (sets.json element) dùng màu nấc của hệ thay tiers[nấc].color; Ám sáng dần quanh #8676EA, nấc vẫn khác hình.",
  "tierOrder": [
   "uncommon",
   "rare",
@@ -34,6 +34,14 @@
    "mult": 1.4,
    "icon": "👑",
    "color": "#F2FBFF"
+  }
+ },
+ "colorByElement": {
+  "am": {
+   "uncommon": "#8676EA",
+   "rare": "#A399FF",
+   "legendary": "#C6BFFF",
+   "mythic": "#EEEBFF"
   }
  },
  "pieces2": {

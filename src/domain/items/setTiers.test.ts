@@ -151,3 +151,24 @@ describe('SET-TIER-COLOR v1.02 · không chỉ số nào lùi so với luật c�
     expect(cells).toBe(8 * 4 * 11 + 4 * 10); // 8 bộ 12 ô + Bóng Đêm Sao 11 ô (n = 2..11)
   });
 });
+
+// K-251231-611 (AC-096-9-3): Bóng Đêm Sao đổi màu theo hệ Ám qua 4 nấc; bộ khác (gồm 3 bộ nghề cũ) giữ màu nấc chung.
+describe('K-251231-611 · màu nấc theo hệ Ám', async () => {
+  const { tierColor } = await import('@/ui/setBenefits');
+  const app = { content } as unknown as Parameters<typeof tierColor>[0];
+  const order = content.setTiers.tierOrder;
+  it('Bóng Đêm Sao: 4 màu Ám riêng, khác nhau, khác màu chung', () => {
+    const am = order.map((t) => tierColor(app, t, 'shadow_star'));
+    expect(am).toEqual(['#8676EA', '#A399FF', '#C6BFFF', '#EEEBFF']);
+    expect(new Set(am).size).toBe(4);
+    order.forEach((t, i) => expect(am[i]).not.toBe(content.setTiers.tiers[t]!.color));
+  });
+  it('3 bộ nghề cũ + mọi bộ không hệ giữ nguyên màu nấc chung', () => {
+    for (const set of content.sets.values()) {
+      if (set.id === 'shadow_star') continue;
+      for (const t of order) expect(tierColor(app, t, set.id)).toBe(content.setTiers.tiers[t]!.color);
+    }
+    for (const id of ['dawn_guard', 'wind_traveler', 'starlight']) expect(tierColor(app, 'rare', id)).toBe('#B266FF');
+    expect(tierColor(app, 'mythic')).toBe('#F2FBFF');
+  });
+});
