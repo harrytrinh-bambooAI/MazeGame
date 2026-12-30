@@ -158,6 +158,7 @@
    },
    "pierce": false,
    "basicMul": 1,
+   "backstabMul": 2.5,
    "lines": [
     {
      "id": "am",
@@ -1042,7 +1043,7 @@
    "castMs": 300,
    "behavior": "stealth",
    "params": {
-    "stealthMs": 3000,
+    "durationMs": 3000,
     "decoyMs": 1500,
     "fx": "kit_assassin_am_10"
    },
@@ -3384,7 +3385,7 @@
    "castMs": 300,
    "behavior": "stealth",
    "params": {
-    "stealthMs": 3000,
+    "durationMs": 3000,
     "throwCount": 2,
     "damageMul": 0.9,
     "rangeTiles": 7,
@@ -3409,7 +3410,7 @@
    "castMs": 300,
    "behavior": "stealth",
    "params": {
-    "stealthMs": 3000,
+    "durationMs": 3000,
     "burstRadius": 144,
     "damageMul": 1.8,
     "fx": "kit_assassin_am_10_claw"

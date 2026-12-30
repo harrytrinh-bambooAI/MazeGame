@@ -241,6 +241,12 @@ const meleeSwing = z.object({
   hitstopMs: z.number().int(),
   /** Hệ số sát thương so với chỉ số Tấn công [cân bằng]. */
   damageMul: z.number().positive(),
+  /** 0.9.6 Song Đoản Đao: số nhát mỗi lần đánh và khoảng cách giữa hai nhát (ms). */
+  hits: z.number().int().min(1).optional(),
+  hitGapMs: z.number().int().min(0).optional(),
+  /** 0.9.6 Móng Vuốt Bóng: cứ `rendEvery` đòn thì đòn đó xé vùng bán kính `rendRadius` (px) quanh người. */
+  rendEvery: z.number().int().min(2).optional(),
+  rendRadius: z.number().positive().optional(),
 });
 
 /**
@@ -343,6 +349,10 @@ export const CombatSchema = z.object({
       radius: z.number().positive(),
       damageMul: z.number().positive(),
       fx: z.string(),
+      /** 0.9.6 Phi Tiêu Bóng: số phi tiêu mỗi lần, góc mở giữa hai phi tiêu (độ), số lần nảy. */
+      count: z.number().int().min(1).optional(),
+      spreadDeg: z.number().min(0).optional(),
+      bounces: z.number().int().min(0).optional(),
     }),
   ),
   shieldBlock: z.object({ frontArcDeg: z.number(), damageTaken: z.number().min(0).max(1) }),
@@ -536,6 +546,8 @@ export const KitClassSchema = z.object({
   pierce: z.boolean(),
   /** Hệ số sát thương đòn thường (nội tại Hộ vệ +15% = 1,15). */
   basicMul: z.number().min(0.1).max(3),
+  /** 0.9.6 Sát Thủ: hệ số đòn hiểm (×2,5); vắng = không có đòn hiểm. */
+  backstabMul: z.number().min(1).max(10).optional(),
   lines: z.array(KitLineSchema).min(1),
 });
 export const KitSkillSchema = SkillSchema.omit({ variantOf: true }).extend({

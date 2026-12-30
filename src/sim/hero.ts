@@ -44,6 +44,9 @@ export class Hero {
   /** Cờ castRefund: mana đã trừ + hồi chiêu cũ của lần tung đang chờ thả; bị ngắt trước khi thả thì trả lại. */
   castUndo: { key: SkillDef['key']; mana: number; cd: number } | null = null;
   /** Bóng Đánh Theo / Phân Thân Bóng (S96-10): các nhát bóng chờ tới giờ; rỗng với nghề cũ. Bóng không phải thực thể. */
+  /** Song Đoản Đao: giờ các nhát còn lại của một lần đánh; Móng Vuốt: số đòn liên tiếp (xé vùng mỗi `rendEvery` đòn). Nghề cũ: rỗng / 0. */
+  extraHits: number[] = [];
+  clawStreak = 0;
   shadowJobs: { at: number; ox: number; oy: number; fromHero: boolean; rank: number; rangePx: number; radius: number; dmg: number; fx: string }[] = [];
   /** Khiên Sao đang bật tới thời điểm này. */
   starShieldUntil = 0;
@@ -184,6 +187,7 @@ export class Hero {
     this.hpRegenPct = k.hpRegenPct;
     this.kitPierce = k.pierce;
     this.basicMul = k.basicMul;
+    this.backstabMul = k.backstabMul ?? 0;
     this.kitCdr = k.cdr;
     this.manaRegenBase = k.manaRegen;
     this.applyGear(this.gearCur);

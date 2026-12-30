@@ -1,5 +1,5 @@
 // S96-10 (K-251231-571): 10 chiêu × 3 vũ khí của Sát Thủ + bộ Bóng Đêm Sao. Số theo SAT-THU-SKILL-NUMBERS v1.02 (mọi số [TẠM]).
-// Hóa Bóng (behavior `stealth`) thuộc S96-08 (Hank): dữ liệu có đủ 3 ô nhưng chưa tung được, ghi it.todo bên dưới.
+// Hóa Bóng (behavior `stealth`, S96-08 của Hank) đã nối ở K-251231-579 (S96-14).
 import { getContent, type ClassId } from '@/content';
 import { kitCombat, kitSkillsFor, kitSkillsOf, kitSlotFlag, kitVault, type KitSkill } from '@/domain/character/classKit';
 import { pickTemplate, usableByClass } from '@/domain/items/items';
@@ -106,7 +106,7 @@ describe('S96-10 · dữ liệu 10 chiêu + 30 ô (AC-096-8-1, 8-2, 8-16)', () =
 });
 
 describe('S96-10 · 30 ô tung được (AC-096-8-14)', () => {
-  it.each(CELLS.filter(([, k]) => k !== 'am_10'))('%s · tung không lỗi, trừ đúng mana, vào hồi chiêu', (id, k, i) => {
+  it.each(CELLS)('%s · tung không lỗi, trừ đúng mana, vào hồi chiêu', (id, k, i) => {
     const { w } = setup(id);
     const before = w.hero.mana;
     run(w, 400, true);
@@ -114,7 +114,12 @@ describe('S96-10 · 30 ô tung được (AC-096-8-14)', () => {
     expect(w.hero.mana).toBeGreaterThan(before - TABLE[k]!.mana[i] - 1);
     expect(w.hero.cooldownUntil.K ?? 0).toBeGreaterThan(w.time);
   });
-  it.todo('Hóa Bóng a / b / c: tung được khi S96-08 đăng ký behavior `stealth` (hiện getSkill ném "chưa đăng ký")');
+  it.each([0, 1, 2].map((i) => idOf('am_10', i)))('%s · tung xong thì ẩn 3000 ms; cast không làm hết ẩn', (id) => {
+    const { w } = setup(id);
+    run(w, 400, true);
+    expect(w.hero.stealthUntil).toBeGreaterThan(w.time);
+    expect(w.hero.stealthUntil - w.hero.castAt).toBe(3000 + w.hero.castSkill!.castMs);
+  });
 });
 
 describe('S96-10 · bóng (shadow): không phải thực thể, chỉ xếp đòn vào strikes (TECH §8.2-8.3)', () => {

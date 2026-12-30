@@ -188,7 +188,7 @@ export class HeroView extends BaseView {
     }
     // Nhấp nháy khi đang bất tử sau trúng đòn.
     const blinking = now < h.iframesUntil && h.state !== 'down';
-    this.sprite.setAlpha(blinking ? (Math.floor(now / 80) % 2 ? 0.45 : 1) : 1);
+    this.sprite.setAlpha(blinking ? (Math.floor(now / 80) % 2 ? 0.45 : 1) : h.stealthUntil > now || h.veilUntil > now ? 0.5 : 1); // Sát Thủ ẩn (Hóa Bóng / Màn Đêm): vẽ mờ 50 %
     this.updateShield(h, now);
     this.updateAura(h, now);
     this.updateHpBar(h);

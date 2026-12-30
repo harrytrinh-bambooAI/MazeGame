@@ -98,6 +98,8 @@ export interface HeroShot {
   /** 0.9.6: hệ của chiêu bắn; đang ẩn lúc bắn (đòn hiểm giữ theo lúc bắn). */
   element?: string;
   stealthed?: boolean;
+  /** Đạn của bóng (Hóa Bóng b): không đòn hiểm, không làm hết ẩn. */
+  shadow?: boolean;
   /** Lửa Nảy: số lần nảy còn lại, sát thương mỗi lần nảy, tầm tìm quái kế tiếp (px). */
   bounceLeft: number;
   bounceDamage: number;
@@ -321,8 +323,8 @@ export class World {
   private repairCartGo: { at: number; x: number; y: number } | null = null;
   private readonly stops: Spawn[] = [];
   /** Vùng làm chậm quái (kỹ năng gói II) và các đợt đòn đang chờ (gói III). */
-  readonly slowZones: { x: number; y: number; r: number; until: number; mul: number }[] = [];
-  readonly strikes: { at: number; x: number; y: number; r: number; dmg: number; fx: string; seat?: number; stunMs?: number; healPct?: number; element?: string }[] = [];
+  readonly slowZones: { x: number; y: number; r: number; until: number; mul: number; veil?: boolean }[] = [];
+  readonly strikes: { at: number; x: number; y: number; r: number; dmg: number; fx: string; seat?: number; stunMs?: number; healPct?: number; element?: string; shadow?: boolean; pull?: number }[] = [];
   /** Tường kỹ năng tạm (biến thể Khiên Neo / Tường Băng). */
   readonly barriers: Barrier[] = [];
   /** Bẫy trói (Dây Trói): quái đầu tiên chạm bị trói `ms`, rồi bẫy mất. */
@@ -583,6 +585,7 @@ export class World {
     const pool = this.targetPool;
     pool.length = 0;
     const hs = this.heroes;
+    for (const z of this.slowZones) if (z.veil && z.until > this.time) for (const h of hs) if (Math.hypot(h.pos.x - z.x, h.pos.y - z.y) <= z.r) h.veilUntil = Math.max(h.veilUntil, this.time + 250); // Màn Đêm: ẩn riêng, mọi bé trong vùng
     this.anyStealth = false;
     for (const h of hs) if (this.isHidden(h)) this.anyStealth = true;
     if (hs.length === 1) {
@@ -987,6 +990,14 @@ export class World {
     }
     if (h.state === 'hurt' && now >= h.knock.until) h.setState('idle', now);
     if (h.state === 'block' && now >= h.blockUntil) h.setState('idle', now);
+    if (h.extraHits.length > 0) {
+      if (h.hp <= 0 || h.weapon !== 'dagger') h.extraHits.length = 0;
+      else while (h.extraHits.length > 0 && h.extraHits[0]! <= now) {
+        h.extraHits.shift();
+        this.swordHit(h);
+      }
+    }
+    if (h.weapon !== 'claw' || h.hp <= 0) h.clawStreak = 0; // đổi vũ khí hoặc ngã: bộ đếm xé về 0
     const busy = h.state === 'attack' || h.state === 'cast' || h.state === 'hurt';
 
     // Kỹ năng (K / L / Space).
@@ -1008,8 +1019,18 @@ export class World {
         const r = cfg.ranged[h.weapon as keyof typeof cfg.ranged];
         // Bộ Lữ Khách Gió 6 món: đạn đánh thường xuyên thêm 1 quái (sát thương sau xuyên × pierceMul).
         const pierce = h.pierceMul > 0 ? 1 : 0;
-        this.fireHeroShot(this.aimRanged(r.rangeTiles, h), { speed: r.projectileSpeed, rangeTiles: r.rangeTiles, radius: r.radius, damageMul: r.damageMul, fx: r.fx, pierce, pierceMul: pierce ? h.pierceMul : 1, aoeRadius: 0, aoeMul: 0 }, h);
-      } else this.swordHit(h);
+        const dir = this.aimRanged(r.rangeTiles, h);
+        const n = r.count ?? 1;
+        const hid = h.stealthUntil; // đánh ẩn: mọi phi tiêu của lần này đều là đòn hiểm (phi tiêu đầu làm hết ẩn)
+        for (let i = 0; i < n; i++) {
+          const a = ((i - (n - 1) / 2) * (r.spreadDeg ?? 0) * Math.PI) / 180;
+          if (i > 0) h.stealthUntil = hid;
+          this.fireHeroShot({ x: dir.x * Math.cos(a) - dir.y * Math.sin(a), y: dir.x * Math.sin(a) + dir.y * Math.cos(a) }, { speed: r.projectileSpeed, rangeTiles: r.rangeTiles, radius: r.radius, damageMul: r.damageMul, fx: r.fx, pierce, pierceMul: pierce ? h.pierceMul : 1, aoeRadius: 0, aoeMul: 0, ...(r.bounces ? { bounces: r.bounces } : {}) }, h);
+        }
+      } else {
+        this.swordHit(h);
+        if (h.weapon === 'dagger') for (let k = 1; k < (cfg.dagger.hits ?? 1); k++) h.extraHits.push(now + k * (cfg.dagger.hitGapMs ?? 0)); // Song Đoản Đao: các nhát sau
+      }
     }
     if (h.state === 'cast' && h.castSkill && !h.castDone && now - h.castAt >= h.castSkill.castMs) {
       h.castDone = true;
@@ -1109,7 +1130,7 @@ export class World {
 
   fireHeroShot(
     dir: Vec,
-    o: { speed: number; rangeTiles: number; radius: number; damageMul: number; fx: string; pierce: number; pierceMul?: number; aoeRadius: number; aoeMul: number; stunMs?: number; healPct?: number; element?: string; bounces?: number; bounceMul?: number; bounceRangeTiles?: number },
+    o: { speed: number; rangeTiles: number; radius: number; damageMul: number; fx: string; pierce: number; pierceMul?: number; aoeRadius: number; aoeMul: number; stunMs?: number; healPct?: number; element?: string; shadow?: boolean; bounces?: number; bounceMul?: number; bounceRangeTiles?: number },
     h: Hero = this.hero,
   ): HeroShot {
     // Chỉ số phụ rangedDamage: mọi đạn của anh hùng (đánh thường + kỹ năng bắn).
@@ -1133,14 +1154,14 @@ export class World {
       stunMs: o.stunMs ?? 0,
       healPct: o.healPct ?? 0,
       ...(o.element ? { element: o.element } : {}),
-      ...(h.stealthUntil > this.time ? { stealthed: true } : {}),
+      ...(o.shadow ? { shadow: true } : h.stealthUntil > this.time ? { stealthed: true } : {}),
       bounceLeft: o.bounces ?? 0,
       bounceDamage: Math.round(atk * o.damageMul * (o.bounceMul ?? 0.7)),
       bounceRange: (o.bounceRangeTiles ?? 4) * TILE,
       pierceMul: o.pierceMul ?? 1,
       magic: h.weapon === 'wand' || h.weapon === 'scepter' || h.weapon === 'beam_cannon',
     };
-    this.breakStealth(h); // bắn (kể cả trượt) = hết Hóa Bóng ngay lúc bắn, đồng nhất với cận chiến; cast Hóa Bóng / Màn Đêm không đi qua đây
+    this.breakStealth(h, o.shadow); // bắn (kể cả trượt) = hết Hóa Bóng ngay lúc bắn, đồng nhất với cận chiến; cast Hóa Bóng / Màn Đêm không đi qua đây
     this.heroShots.push(shot);
     this.emit({ type: 'heroShot', id: shot.id, fx: shot.fx, seat: h.seat });
     return shot;
@@ -1193,7 +1214,7 @@ export class World {
       let gone = false;
       let hitAt: Vec | null = null;
       let bounceAt: Vec | null = null;
-      const mods: HitMods = { stunMs: p.stunMs, healPct: p.healPct, seat: p.ownerSeat, ...(p.element ? { element: p.element } : {}), ...(p.stealthed ? { stealthed: true } : {}) };
+      const mods: HitMods = { stunMs: p.stunMs, healPct: p.healPct, seat: p.ownerSeat, ...(p.element ? { element: p.element } : {}), ...(p.stealthed ? { stealthed: true } : {}), ...(p.shadow ? { shadow: true } : {}) };
       if (!p.harmless) {
         for (const e of this.enemies) {
           if (!e.targetable || p.hit.has(e.uid)) continue;
@@ -1223,7 +1244,7 @@ export class World {
           else {
             const exposed = b.exposed;
             const cm = this.critMulFor(p.ownerSeat);
-            const dmg = b.takeHit(this, Math.round(p.damage * cm), p.ownerSeat);
+            const dmg = b.takeHit(this, Math.round(p.damage * cm), p.ownerSeat, p.shadow);
             if (dmg > 0) this.skillHeal(p.healPct, this.heroes[p.ownerSeat]);
             this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: p.ownerSeat, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
           }
@@ -1430,6 +1451,7 @@ export class World {
         }
       }
     }
+    if (sw.rendEvery && ++h.clawStreak % sw.rendEvery === 0) this.strikes.push({ at: this.time, x: h.pos.x, y: h.pos.y, r: sw.rendRadius ?? 0, dmg: atk, fx: 'claw_rend', seat: h.seat }); // đòn thứ 3, 6, 9…: xé vùng quanh người
     this.breakStealth(h); // đánh thường (kể cả vung trượt): hết ẩn sau khi tính đòn hiểm
   }
 
@@ -1653,7 +1675,7 @@ export class World {
         if (bs?.alive && !bs.invulnerable) cands.push({ uid: -1, x: bs.pos.x, y: bs.pos.y, d: Math.hypot(bs.pos.x - o.x, bs.pos.y - o.y) - bs.radius });
         const ok = cands.filter((c) => c.d <= j.rangePx && (c.uid < 0 || this.enemies.some((e) => e.uid === c.uid && e.targetable)) && this.grid.lineOfSight(o.x, o.y, c.x, c.y)).sort((a, b) => a.d - b.d || a.uid - b.uid);
         const c = ok[j.rank];
-        if (c) this.strikes.push({ at: this.time, x: c.x, y: c.y, r: j.radius, dmg: j.dmg, fx: j.fx, seat: h.seat });
+        if (c) this.strikes.push({ at: this.time, x: c.x, y: c.y, r: j.radius, dmg: j.dmg, fx: j.fx, seat: h.seat, shadow: true });
       }
     }
   }
@@ -1664,17 +1686,26 @@ export class World {
       if (st.at > this.time) continue;
       this.strikes.splice(i, 1);
       const at = { x: st.x, y: st.y };
-      const mods: HitMods = { stunMs: st.stunMs, healPct: st.healPct, seat: st.seat ?? 0, ...(st.element ? { element: st.element } : {}) };
+      const mods: HitMods = { stunMs: st.stunMs, healPct: st.healPct, seat: st.seat ?? 0, ...(st.element ? { element: st.element } : {}), ...(st.shadow ? { shadow: true } : {}) };
       for (const e of this.enemies) {
         if (!e.targetable || Math.hypot(e.pos.x - st.x, e.pos.y - st.y) > st.r + e.radius) continue;
         if (st.dmg === 0 && st.stunMs) this.stunEnemy(e, st.stunMs); // nổ Phân Thân Bóng b / c: chỉ choáng (mitigate luôn ≥ 1 nên không gọi hitEnemy)
         else this.hitEnemy(e, st.dmg, at, 140, 50, mods);
+        if (st.pull && e.alive && !e.def.shield) {
+          // Lốc Dao: hút về tâm, dừng ở bán kính quái + 16 px (không kéo quá tâm); boss và quái cầm khiên không bị hút
+          const dx = st.x - e.pos.x;
+          const dy = st.y - e.pos.y;
+          const d = Math.hypot(dx, dy);
+          const ms = this.content.combat.enemyKnockbackMs;
+          const v = Math.min(st.pull, (Math.max(0, d - e.radius - 16) * 1000) / ms);
+          if (d > 1e-6 && v > 0) e.knock = { vx: (dx / d) * v, vy: (dy / d) * v, until: this.time + ms };
+        }
       }
       const b = this.boss;
       if (st.dmg > 0 && b?.alive && !b.invulnerable && Math.hypot(b.pos.x - st.x, b.pos.y - st.y) <= st.r + b.radius) {
         const exposed = b.exposed;
         const cm = this.critMulFor(st.seat ?? 0);
-        const dmg = b.takeHit(this, Math.round(st.dmg * cm), st.seat ?? 0);
+        const dmg = b.takeHit(this, Math.round(st.dmg * cm), st.seat ?? 0, st.shadow);
         if (dmg > 0) this.skillHeal(st.healPct, this.heroes[st.seat ?? 0]);
         this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: st.seat ?? 0, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
       }

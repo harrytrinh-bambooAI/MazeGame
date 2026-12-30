@@ -31,6 +31,8 @@ export interface KitCombat {
   manaRegen: number;
   pierce: boolean;
   basicMul: number;
+  /** Đòn hiểm (Sát Thủ); vắng = 0. */
+  backstabMul?: number;
 }
 
 export function kitClassOf(content: Content, classId: ClassId): KitClassDef | undefined {
@@ -58,6 +60,7 @@ export function kitCombat(content: Content, classId: ClassId, level: number, tal
     manaRegen: k.manaRegen,
     pierce: k.pierce,
     basicMul: k.basicMul + (tal.basicMul ?? 0),
+    ...(k.backstabMul ? { backstabMul: k.backstabMul } : {}),
   };
 }
 

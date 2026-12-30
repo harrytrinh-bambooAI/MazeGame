@@ -28,7 +28,7 @@ const num = (s: SkillDef, k: string, d = 0) => (typeof s.params[k] === 'number' 
  * - `healPct`: đòn gây sát thương hồi % máu tối đa cho anh hùng, tối đa 1 lần/giây.
  */
 const elOf = (s: SkillDef) => (s.element ? { element: s.element } : {});
-const mods = (s: SkillDef) => ({ stunMs: num(s, 'stunMs'), healPct: num(s, 'healPct'), ...elOf(s) });
+const mods = (s: SkillDef) => ({ stunMs: num(s, 'stunMs'), healPct: num(s, 'healPct'), ...elOf(s), ...(num(s, 'shadow') > 0 ? { shadow: true } : {}) });
 
 /** Điểm trước mặt `d` px; rơi vào tường thì về chỗ anh hùng. */
 function ahead(w: World, h: Hero, d: number) {
@@ -180,6 +180,11 @@ registerSkill('root_zone', {
 registerSkill('stealth', {
   release(w, s, h) {
     h.stealthUntil = w.time + num(s, 'durationMs', 3000);
+    // Hóa Bóng b / c: bóng ném `throwCount` phi tiêu / cào vùng `burstRadius`; đòn của bóng không đòn hiểm, không làm hết ẩn.
+    const n = num(s, 'throwCount');
+    if (n > 0) getSkill('power_shot').release(w, { ...s, params: { rangeTiles: num(s, 'rangeTiles', 7), count: n, spreadDeg: 12, damageMul: num(s, 'damageMul', 1), fx: s.params['fx'] ?? 'arrow', shadow: 1 } }, h);
+    const r = num(s, 'burstRadius');
+    if (r > 0) w.strikes.push({ at: w.time, x: h.pos.x, y: h.pos.y, r, dmg: Math.round(h.atk * num(s, 'damageMul', 1)), fx: String(s.params['fx'] ?? 'slash'), seat: h.seat, shadow: true });
   },
 });
 
@@ -187,7 +192,7 @@ registerSkill('stealth', {
  * Lướt sau lưng (`behind: 1`): chọn quái sống gần nhất trong tầm lướt (có đường nhìn; hòa theo thứ tự mảng), lướt tới điểm CÁCH quái 1 ô ngược hướng quái nhìn.
  * Điểm đó đặc / bị tường chắn → lướt thường tới quái. Không có quái trong tầm → null (lướt theo hướng nhìn như cũ).
  */
-function behindPlan(w: World, h: Hero, reach: number): { dir: { x: number; y: number }; len: number; face: { x: number; y: number } } | null {
+function behindPlan(w: World, h: Hero, reach: number): { dir: { x: number; y: number }; len: number; face: { x: number; y: number }; q: (typeof w.enemies)[number] } | null {
   let q: (typeof w.enemies)[number] | null = null;
   let qd = Infinity;
   for (const e of w.enemies) {
@@ -205,9 +210,9 @@ function behindPlan(w: World, h: Hero, reach: number): { dir: { x: number; y: nu
   };
   const face = norm(q.pos.x - dest.x, q.pos.y - dest.y);
   if (!w.grid.isSolid(Grid.tileOf(dest.x), Grid.tileOf(dest.y)) && w.grid.clearPath(h.pos, dest, h.radius)) {
-    return { dir: norm(dest.x - h.pos.x, dest.y - h.pos.y), len: Math.hypot(dest.x - h.pos.x, dest.y - h.pos.y), face };
+    return { dir: norm(dest.x - h.pos.x, dest.y - h.pos.y), len: Math.hypot(dest.x - h.pos.x, dest.y - h.pos.y), face, q };
   }
-  return { dir: norm(q.pos.x - h.pos.x, q.pos.y - h.pos.y), len: Math.max(0, qd - q.radius - h.radius), face: norm(q.pos.x - h.pos.x, q.pos.y - h.pos.y) };
+  return { dir: norm(q.pos.x - h.pos.x, q.pos.y - h.pos.y), len: Math.max(0, qd - q.radius - h.radius), face: norm(q.pos.x - h.pos.x, q.pos.y - h.pos.y), q };
 }
 
 /** Bước Chân Sấm: lao ngắn theo hướng nhìn, dừng trước tường; đẩy quái dọc đường sang hai bên. */
@@ -216,19 +221,23 @@ registerSkill('dash', {
     let total = num(s, 'tiles', 3) * TILE;
     let f = { ...h.facing };
     let faceAfter: { x: number; y: number } | null = null;
+    let behindQ: (typeof w.enemies)[number] | null = null; // lướt sau lưng: đòn tính khi tới nơi (đứng sau lưng), không tính giữa đường
     if (num(s, 'behind') > 0) {
       const plan = behindPlan(w, h, total);
       if (plan) {
         f = plan.dir;
         total = plan.len;
         faceAfter = plan.face;
+        behindQ = plan.q;
       }
     }
     const push = num(s, 'pushRadius', 70);
     const force = num(s, 'pushForce', 380);
     const stun = num(s, 'stunMs');
     const stunned = new Set<number>();
-    const dashDmg = Math.round(h.atk * num(s, 'damageMul', 0)); // Lao Kim (chiêu mốc): sát thương mỗi quái trên đường, 1 lần; vắng = không (Bước Chân Sấm cũ)
+    total *= Math.max(1, Math.round(num(s, 'repeat', 1))); // Chẻ Đôi / Liên Hoàn: lướt `repeat` lần liền, mỗi lần `tiles` ô
+    const ranged = num(s, 'throwCount') > 0 || num(s, 'burstRadius') > 0; // dạng b / c: sát thương `damageMul` thuộc phần ném / xé cuối, không thuộc đoạn lướt
+    const dashDmg = ranged ? 0 : Math.round(h.atk * num(s, 'damageMul', 0)); // Lao Kim (chiêu mốc): sát thương mỗi quái trên đường, 1 lần; vắng = không (Bước Chân Sấm cũ)
     const struck = new Set<number>();
     let moved = 0;
     while (moved < total) {
@@ -243,7 +252,7 @@ registerSkill('dash', {
         // Đẩy sang bên (vuông góc hướng lao), phía quái đang đứng.
         const side = Math.sign((e.pos.x - h.pos.x) * -f.y + (e.pos.y - h.pos.y) * f.x) || 1;
         e.knock = { vx: -f.y * side * force, vy: f.x * side * force, until: w.time + 220 };
-        if (dashDmg > 0 && !struck.has(e.uid)) {
+        if (dashDmg > 0 && !behindQ && !struck.has(e.uid)) {
           struck.add(e.uid);
           w.hitEnemy(e, dashDmg, h.pos, 0, 60, { seat: h.seat, ...elOf(s) });
         }
@@ -254,7 +263,7 @@ registerSkill('dash', {
       }
       // Lao Kim trúng boss 1 lần khi lao ngang qua (boss không bị đẩy / choáng).
       const b = w.boss;
-      if (dashDmg > 0 && b?.alive && !b.invulnerable && !struck.has(-1) && Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y) <= push + b.radius) {
+      if (dashDmg > 0 && !behindQ && b?.alive && !b.invulnerable && !struck.has(-1) && Math.hypot(b.pos.x - h.pos.x, b.pos.y - h.pos.y) <= push + b.radius) {
         struck.add(-1);
         const exposed = b.exposed;
         const cm = w.critMulFor(h.seat);
@@ -263,6 +272,11 @@ registerSkill('dash', {
       }
     }
     if (faceAfter) h.setFacing(faceAfter.x, faceAfter.y); // lướt sau lưng: quay mặt về quái để đánh ngay
+    if (behindQ?.alive && dashDmg > 0) w.hitEnemy(behindQ, dashDmg, h.pos, 0, 60, { seat: h.seat, ...elOf(s) });
+    const n = num(s, 'throwCount');
+    if (n > 0) getSkill('power_shot').release(w, { ...s, params: { rangeTiles: num(s, 'rangeTiles', 7), count: n, spreadDeg: 12, damageMul: num(s, 'damageMul', 1), fx: s.params['fx'] ?? 'arrow' } }, h);
+    const br = num(s, 'burstRadius');
+    if (br > 0) w.strikes.push({ at: w.time, x: h.pos.x, y: h.pos.y, r: br, dmg: Math.round(h.atk * num(s, 'damageMul', 1)), fx: String(s.params['fx'] ?? 'slash'), seat: h.seat });
     h.prev = { ...h.pos };
     h.iframesUntil = Math.max(h.iframesUntil, w.time + 350);
     w.emit({ type: 'zoneOn', x: h.pos.x, y: h.pos.y, radius: 48, ms: 300, fx: 'dash' });
@@ -297,7 +311,7 @@ registerSkill('slow_zone', {
         w.emit(got > 0 || !b.alive ? { type: 'bossHit', damage: got, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
       }
     }
-    w.slowZones.push({ x: here.x, y: here.y, r: num(s, 'radius', 96), until: w.time + ms, mul: num(s, 'slowMul', 0.5) });
+    w.slowZones.push({ x: here.x, y: here.y, r: num(s, 'radius', 96), until: w.time + ms, mul: num(s, 'slowMul', 0.5), ...(num(s, 'veil') > 0 ? { veil: true } : {}) });
     w.emit({ type: 'zoneOn', x: here.x, y: here.y, radius: num(s, 'radius', 96), ms, fx: String(s.params['fx'] ?? 'ice') });
   },
 });
@@ -311,7 +325,7 @@ registerSkill('rain', {
     const center = w.grid.isSolid(Grid.tileOf(c.x), Grid.tileOf(c.y)) ? { ...h.pos } : c;
     const waves = num(s, 'waves', 3);
     for (let i = 0; i < waves; i++) {
-      w.strikes.push({ at: w.time + 200 + i * num(s, 'intervalMs', 400), x: center.x, y: center.y, r: num(s, 'radius', 100), dmg: Math.round(h.atk * num(s, 'damageMul', 2)), fx: String(s.params['fx'] ?? 'light'), seat: h.seat, ...mods(s) });
+      w.strikes.push({ at: w.time + 200 + i * num(s, 'intervalMs', 400), x: center.x, y: center.y, r: num(s, 'radius', 100), dmg: Math.round(h.atk * num(s, 'damageMul', 2)), fx: String(s.params['fx'] ?? 'light'), seat: h.seat, ...(num(s, 'pull') > 0 ? { pull: num(s, 'pull') } : {}), ...mods(s) });
     }
     w.emit({ type: 'zoneOn', x: center.x, y: center.y, radius: num(s, 'radius', 100), ms: 200 + waves * num(s, 'intervalMs', 400), fx: 'telegraph' });
   },
@@ -341,7 +355,7 @@ registerSkill('shadow', {
       const cand = { x: h.pos.x + p.x * half * sign, y: h.pos.y + p.y * half * sign };
       const at = w.grid.lineOfSight(h.pos.x, h.pos.y, cand.x, cand.y, true) ? cand : { ...h.pos };
       for (let k = 1; k <= hits; k++) job(k, at.x, at.y, false, 0);
-      w.strikes.push({ at: t0 + dur, x: at.x, y: at.y, r: num(s, 'burstRadius', 160), dmg: Math.round(h.atk * num(s, 'burstMul', 0)), fx: String(s.params['fx'] ?? 'kit_assassin_am_50'), seat: h.seat, stunMs: num(s, 'stunMs') });
+      w.strikes.push({ at: t0 + dur, x: at.x, y: at.y, r: num(s, 'burstRadius', 160), dmg: Math.round(h.atk * num(s, 'burstMul', 0)), fx: String(s.params['fx'] ?? 'kit_assassin_am_50'), seat: h.seat, stunMs: num(s, 'stunMs'), shadow: true });
     }
   },
 });
