@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tìm ra vì sao bé cấp 1 chết liên tục ở bãi quái đầu màn Rừng (bug K469-01): lỗi có từ bản 0.7.9 khi quái thường được làm trâu và đau hơn (máu ×5, đòn ×2,6) cho mọi cấp, kể cả màn mở đầu; bản 0.9.2 đang chạy cũng bị. Có 3 cách sửa nhỏ để Mia chọn, không đổi kịch bản vàng (Ben K-251230-485).
 - Trả lời 3 câu của dev về nhiệm vụ đội «Hai Đèn»: thưởng chỉ lần đầu xong (làm lại vẫn chơi được, không cộng EXP / vàng), EXP / vàng tính theo cấp của bé bằng công thức hợp đồng có sẵn, thẻ nhiệm vụ hiện cho bé chơi một mình; hiện danh hiệu «Giữ Đèn» ở sưu tập dời sang 0.9.4 (Mia, K-251230-488)
 - Chốt dấu vai trong ván nhiệm vụ đội (bản vẽ D2 v1.01): đĩa icon 46 px giữa trên, dưới hàng Dừng · Balo · Gợi ý, đo 3 khổ máy không chồng nút nào; icon 4 vai ✋ Giữ Cửa · 💡 Thắp Đèn · 🚩 Dẫn Đường · 👀 Canh Gác (đổi 3 icon tạm vì trùng icon nghề Hộ vệ, EXP và nút Gợi ý), dùng chung cho huy hiệu màn Thắng (Dom K-251230-484)
 - Bản vẽ vòng Trấn Phái (v1.02) khớp tài liệu yêu cầu: mỗi lý do không mở được nút có đúng một icon (📜 thiếu thử luyện, 🔒 thiếu cấp, ◆ hết điểm, ⛓ thiếu nút trước, 🚫 bị khoá, 🏘 ngoài Làng), nút ghi rõ lớn / nhỏ và trạng thái cho máy đọc; bố cục, số nút, giá không đổi (Dom K-251230-479)
