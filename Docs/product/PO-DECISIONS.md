@@ -1,5 +1,5 @@
 # PO-DECISIONS · Mê Cung Ánh Sáng (vòng test 0.4.0)
-Phiên bản: v1.66 · 2026-12-31 · Mia (PO-1) ghi PD-639..647 (K-553: chốt 8 câu Q-PO của US-096 Sát Thủ + 3 chỗ nguồn lệch) · các mục trước xem Lịch sử
+Phiên bản: v1.67 · 2026-12-31 · Mia (PO-1) ghi PD-648 (K-251231-580: Sát Thủ không có Lối trong engines, cây hiện không cần Lối) · các mục trước xem Lịch sử
 
 Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho trẻ 5–10 tuổi trước; không đổi n=1 và không tạo lại `src/sim/golden/*`; điểm nào "sửa game" đều ghi ảnh hưởng golden.
 
@@ -229,6 +229,7 @@ Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho t
 | PD-645 (K-553 Q-PO-7) | 2026-12-31 | Sát Thủ tàng hình mờ bao nhiêu? | **50 % + viền bóng + 🌙**; kích thước / viền do Dom chốt (Q-Dom-1). | Bé thấy mình, không "mất nhân vật"; chỉ icon, 0 số đếm ngược. | Trung bình | AC-096-12-1, 12-2 · TẠM · Mia (PO-1) · đã trao đổi: Celine (US-096 `c9e60612`) |
 | PD-646 (K-553 Q-PO-8, TECH-SAT-THU-096 `740de10f`) | 2026-12-31 | Đòn hiểm trong vùng Màn Đêm: chỉ sau lưng hay mọi hướng? | **Chỉ khi đánh từ sau lưng (góc > 120°).** Màn Đêm không cho ×2,5 mọi hướng; chỉ tàng hình thật mới cho (AC-096-5-2). Số lần lướt của Lướt Liên Hoàn thuộc Kane, giữ mở. | Mặc định của Ben; Màn Đêm chỉ loại khỏi pool, không phải tàng hình; ×2,5 mọi hướng làm Sát Thủ quá mạnh và mơ hồ với bé. | Trung bình | AC-096-5-9 (mới); Ben soát số · TẠM · Mia (PO-1) · đã trao đổi: Celine (US-096 `c9e60612`) |
 | PD-647 (K-553 nguồn lệch) | 2026-12-31 | 3 chỗ nguồn lệch Celine chọn theo PLAN mới nhất có đúng không? | **Xác nhận cả 3:** (1) Sát Thủ dùng 3 vũ khí (PLAN 0B.1, bỏ bản 2 vũ khí); (2) Ám khắc Sét, hệ Ánh Sáng đã bỏ (chữ "Ám khắc Sáng" ở SPRINT-096 mục 2 là cũ, sửa ở lần sửa SPRINT sau); (3) Cây Trấn Phái 16 nút theo TRAN-PHAI-ASCENDANCY v1.07. | Cùng chọn tài liệu mới nhất; không trái lộ trình / luật trẻ em. | Cao | US-096 v1.01; Q-Ben, Q-Kane, Q-Dom giữ mở · TẠM · Mia (PO-1) · đã trao đổi: Celine (US-096 `c9e60612`) |
+| PD-648 (K-251231-580 mâu thuẫn Q-PO-4 / cây 16 nút) | 2026-12-31 | PD-642 nói Sát Thủ chưa có Lối, nhưng cây 16 nút có nhánh `loi1` (Bóng), `loi2` (Nhát), mà tab Trấn Phái chỉ hiện khi nghề có Lối trong `engines.json`. Chọn A (thêm 2 Lối vào engines) hay B (giữ PD-642, đổi UI)? | **Chọn B.** Giữ PD-642 nguyên nghĩa: Sát Thủ không có Lối trong `engines.json`. Cây Sát Thủ hiện không cần Lối: `loi1` / `loi2` là nhánh (nút thường, không có `laneId`), chữ "Lối Bóng / Lối Nhát" chỉ là tên nhánh trong cây. Việc code cho Will: `talentModel` / `ringModel` (`src/ui/talentModel.ts`) khi nhánh không có `laneId` thì vẫn dựng cây (không trả null); không thêm dữ liệu engines, không đổi sim, golden 0 bit. | "Lối" ở `engines.json` là cả một cỗ máy: loại engine (stack / spread / chain), 5 bậc có thông số, chiêu lớn bậc 4, sao tinh thông, và sim cùng golden chạy theo nó. Phương án A không "tối thiểu": phải thiết kế 2 cỗ máy mới (cần Ben / Kane số), đúng thứ PD-642 và "Không làm" của US-096 loại ra, lại chạm sim. B chỉ sửa chỗ hiển thị (đang đòi Lối mà nghề không cần) và đúng lộ trình đã duyệt (Lối Sát Thủ là thẻ backlog sau). | Cao | US-096 v1.06; Will sửa UI (thẻ riêng, ghi Remark K-251231-580); Ben soát · TẠM · Mia (PO-1) · đã trao đổi: Jarvis (thẻ K-251231-580), đọc `engines.json` + `talentModel` trên `release/0.9.6` |
 
 ## Chốt điểm mơ hồ TC-041 (M-1..M-8, Helen 26/12) · PM-1..PM-8 (Mia, TẠM)
 | Mã | Quyết định | Lý do | AC đã sửa |
@@ -254,6 +255,7 @@ Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho t
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.67 | 2026-12-31 | +PD-648 (K-251231-580: chọn B, giữ PD-642; nhánh `loi1` / `loi2` là nút thường, UI cây không đòi Lối) | Mia (PO-1) |
 | v1.66 | 2026-12-31 | +PD-639..646 (K-251231-553: chốt 8 câu Q-PO của US-096 Sát Thủ, nhận hết mặc định; PD-646 đòn hiểm trong Màn Đêm chỉ sau lưng), PD-647 (xác nhận 3 chỗ nguồn lệch: 3 vũ khí, Ám khắc Sét, cây 16 nút) | Mia (PO-1) |
 | v1.65 | 2026-12-31 | +PD-636 (dời lộ trình: 0.9.6 Sát Thủ → 0.9.7 Dược Sĩ → 0.9.8 Gọi Thú → 1.0.0), PD-637 (K-538 chốt PA-1 giữ nguyên Pháp sư), PD-638 (K-544 chọn B khoá Balo khi chơi nhóm); `SPRINT-096.md` v1.00 (K-251231-547) | Mia (PO-1) |
 | v1.64 | 2026-12-30 | +PD-635 (K-251230-536): chốt phương án D của Ben (bậc Đầm 0,07/7 + bỏ 💨 Nấm Lao Sương, chỉ data, golden 0 bit); US-K531 v1.01; AC-4 giữ 0/18 + max ≤ 6 | Mia (PO-1) |

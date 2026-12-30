@@ -1,4 +1,4 @@
-Phiên bản: v1.05 · 2026-12-31
+Phiên bản: v1.06 · 2026-12-31
 
 # 0.9.6 · Nghề Sát Thủ (hệ Ám) · User Story + AC Dev-Ready
 
@@ -393,7 +393,7 @@ HUD là canvas Phaser (kiểm qua vùng / hotspot và ảnh chụp); hook kiểm
 | Q-PO-1 | Tàng hình hết khi: đủ 3 s, đòn thường, chiêu gây sát thương, hoặc nhận bất kỳ sát thương (quái / boss / bẫy). Hóa Bóng và Màn Đêm không làm hết | PD-639 | AC-096-2-2..2-5 |
 | Q-PO-2 | Thẻ Sát Thủ **ẩn** khi `cls2` tắt (3 thẻ như 0.9.5), không hiện "Sắp có" | PD-640 | AC-096-1-2, 1-3 |
 | Q-PO-3 | 0.9.6 **không** gán hệ cho quái; vòng chốt Ám mạnh với Sét, Sinh Vật mạnh với Ám (PLAN 3.2); kiểm bằng dữ liệu thử; báo cáo phát hành ghi "vòng khắc chế chưa hiện trong ván". Gán hệ quái = thẻ riêng sau | PD-641 | AC-096-6-2..6-4, 6-9 |
-| Q-PO-4 | Sát Thủ **không** có Lối / cỗ máy riêng ở 0.9.6; 10 chiêu chạy độc lập. Lối Sát Thủ là thẻ riêng sau (đề xuất Jarvis xếp backlog) | PD-642 | mục 0 "Không làm" |
+| Q-PO-4 | Sát Thủ **không** có Lối / cỗ máy riêng ở 0.9.6; 10 chiêu chạy độc lập. Lối Sát Thủ là thẻ riêng sau (đề xuất Jarvis xếp backlog). **Làm rõ (PD-648):** `loi1` / `loi2` trong cây 16 nút chỉ là tên 2 nhánh (nút thường, không `laneId`), không phải Lối trong `engines.json`; tab Trấn Phái của Sát Thủ phải hiện được mà không cần Lối (Will sửa `talentModel` / `ringModel`, không đụng engines / sim) | PD-642; làm rõ PD-648 | mục 0 "Không làm" |
 | Q-PO-5 | Bộ Bóng Đêm Sao = 10 đồ + 3 vũ khí (13 mẫu); rơi theo bảng boss / vùng có sẵn, tỉ lệ như bộ nghề hiện có; không thêm nguồn rơi mới | PD-643 | AC-096-9-1, 9-2, 9-5 |
 | Q-PO-6 | Màn Đêm = loại khỏi pool như tàng hình, không hết khi đánh, 5 s | PD-644 | AC-096-8-10 |
 | Q-PO-7 | Sát Thủ tàng hình hiện mờ 50 % + viền bóng + 🌙 (kích thước Dom chốt ở Q-Dom-1) | PD-645 | AC-096-12-1, 12-2 |
@@ -428,6 +428,7 @@ Nguồn: SPRINT-096 (phạm vi và độ sẵn sàng), PLAN 0B.1 / 0B.2 / 3.1 / 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.06 | 2026-12-31 | Làm rõ Q-PO-4 theo PD-648 (K-251231-580): `loi1` / `loi2` là nhánh thường, tab Trấn Phái hiện không cần Lối trong engines | Mia (PO-1) |
 | v1.05 | 2026-12-31 | Khớp TECH-SAT-THU-096 v1.01 mục 8 (K-251231-567): Q-Ben-3 đảo sang `dagger` / `shuriken` / `claw` (G8, AC-096-1-1, 7-1, 7-2); Bóng Đánh Theo tầm chọn 96, `radius 48`, giây 2/4/6, bỏ nhát khi không quái (AC-096-8-8); Phân Thân Bóng nổ giây 4, chỉ dạng a sát thương, b/c chỉ choáng, bán kính b [TẠM] 160 (AC-096-8-12); đòn của bóng không đòn hiểm, không phá ẩn (AC-096-2-3, 5-1); `veilUntil` riêng, không cộng dồn, tối đa ×2,5 (AC-096-8-10, 5-2); `Enemy.facing` (AC-096-4-1, 5-1); AC-096-8-2 26 ô tầm > 0 + 4 ô theo bảng 8.6; Q-Ben-1..5 đã trả lời | (BA) Celine |
 | v1.04 | 2026-12-31 | Khớp quyết định Jarvis (K-251231-563): dữ liệu `assassin` luôn nạp, `cls2` chỉ ẩn thẻ nghề và ghế (FC-096-1-13, AC-096-7-9, AC-096-8-16, AC-096-9-7, AC-096-10-3); số ô lướt AC-096-8-7 / 8-11 trỏ bảng số v1.02; AC-096-8-12 ghi phần nhử quái thuộc backlog K-564 | (BA) Celine |
 | v1.03 | 2026-12-31 | Khớp TECH-SAT-THU-096: AC-096-1-7/1-8/1-9 (`SAVE_VERSION` 4 toàn cục, migrate 3→4, đọc bản 4 bằng máy cũ báo cập nhật); cờ `?cls2` như `?coop` (luật cứng 1, thuật ngữ, G1, AC-096-1-2/1-3); AC-096-1-1 (3 bảng `Record<ClassId>`); AC-096-4-3 (tầm 3 / 2 / 2,5 ô); AC-096-8-8/8-9/8-10/8-12 (bóng không phải thực thể, `pull`, Màn Đêm mọi bé, Phân Thân Bóng không là mục tiêu); G11, Q-Ben-1/3/4 đã trả lời; thẻ K-251231-561 | (BA) Celine |

@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: chốt Sát Thủ vẫn chưa có Lối riêng; cây Trấn Phái của Sát Thủ phải hiện được mà không cần Lối, 2 nhánh Bóng và Nhát là nhánh thường (PD-648, US-096 v1.06, K-251231-580).
 - Tài liệu: kế hoạch kỹ thuật Sát Thủ v1.01 chốt luật còn trống: 3 loại vũ khí riêng để nghề khác không mặc nhầm, bóng đánh theo chọn quái gần nhất, Phân Thân Bóng nổ sau 4 s, Hóa Bóng và Màn Đêm không cộng dồn, đòn của bóng không làm hết tàng hình; game không đổi (Ben, K-251231-568).
 - Tài liệu: cập nhật tiêu chí nghề Sát Thủ theo luật cố định của kế hoạch kỹ thuật (3 loại vũ khí riêng, Bóng Đánh Theo, nổ Phân Thân Bóng chỉ dạng a gây sát thương, đòn của bóng không phá ẩn, Màn Đêm tính riêng, hướng nhìn quái, 26 ô chiêu có tầm) (K-251231-567).
 - Tài liệu: sửa chữ tiêu chí nghề Sát Thủ (v1.04): dữ liệu Sát Thủ luôn được nạp, cờ chỉ ẩn thẻ nghề và ghế; số ô lướt theo bảng số; sửa lỗi chính tả bảng số (K-251231-563).
