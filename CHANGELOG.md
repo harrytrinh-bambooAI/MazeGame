@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Sửa 3 bài kiểm tự động lỗi thời (không đổi game): chơi chung LAN theo hệ chiêu mới, chữ nổi hệ nhận đúng số mới, nút ▶ Chơi sáng khi tên điền sẵn (K-546).
+
 ## [0.9.5] · 2026-12-31
 - Chơi nhóm: đang trong ván thì Balo, đổi chiêu, vũ khí và Trấn Phái bị khoá 🔒 (cả chủ phòng), đồ không còn tự mặc giữa ván; một mình vẫn đổi được (Charlie, K-251230-545)
 

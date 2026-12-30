@@ -359,7 +359,7 @@ test.describe('REG e2e 667x375', () => {
 });
 
 // KIT-REG-08: chơi chung LAN 3 người, Sữa cấp 30 → đường cũ (CLASS-PARTY-A)
-test('KIT-REG-08 chơi chung LAN: Sữa cấp 30 trong phòng dùng bộ cũ', async ({ browser }) => {
+test('KIT-REG-08 chơi chung LAN: Sữa cấp 30 trong phòng dùng bộ chiêu mới kit_*', async ({ browser }) => {
   test.setTimeout(240_000);
   const relay = await startLanServer({ port: 0, host: '127.0.0.1' });
   try {
@@ -370,6 +370,7 @@ test('KIT-REG-08 chơi chung LAN: Sữa cấp 30 trong phòng dùng bộ cũ', a
       page.on('pageerror', (e) => errs.push(e.message));
       await page.addInitScript((ids) => { localStorage.setItem('mca.settings.v1', JSON.stringify({ tutorialSeen: ids, coachDone: ['*'] })); localStorage.setItem('mca.partyGuide.seen', '1'); }, [...ALL_TUTORIALS, 'partyHelp', 'partyRevive']);
       await page.goto('/?res=1');
+      await expect(page.getByTestId('register-name')).toBeVisible({ timeout: 30_000 }); // máy tải cao: chờ đúng trạng thái
       await page.getByTestId('register-name').fill(name);
       await page.keyboard.press('Enter');
       await waitForMaze(page);
@@ -378,7 +379,7 @@ test('KIT-REG-08 chơi chung LAN: Sữa cấp 30 trong phòng dùng bộ cũ', a
       await toLevel(page, id, 'gen:forest:reg08solo');
       const solo = await heroInfo(page);
       await page.goto(`/?res=1&lobby&lan=127.0.0.1:${relay.port}`);
-      await expect(page.getByTestId('lobby')).toBeVisible();
+      await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
       await page.getByTestId('net-pick-lan').click();
       return { page, errs, solo };
     };
@@ -404,7 +405,8 @@ test('KIT-REG-08 chơi chung LAN: Sữa cấp 30 trong phòng dùng bộ cũ', a
     log('KIT-REG-08', '3 người', out);
     for (const o of out as { solo: { maxHp: number; K?: string }; party: { n: number; maxHp: number[]; K?: string; L?: string; SPACE?: string }; errs: string[] }[]) {
       expect(o.party.n).toBe(3);
-      expect([o.party.K, o.party.L, o.party.SPACE].some((x) => x?.startsWith('kit_'))).toBe(false);
+      // Từ 0.7.10 (d2dc5c5a, IN-61) ván đội dùng hệ chiêu mới `kit_*`: cả K, L và SPACE phải là chiêu kit_ (K-251231-546, BUG-K543-01).
+      expect([o.party.K, o.party.L, o.party.SPACE].every((x) => x?.startsWith('kit_')), `K/L/SPACE: ${o.party.K} ${o.party.L} ${o.party.SPACE}`).toBe(true);
       expect(o.errs).toEqual([]);
     }
   } finally {
