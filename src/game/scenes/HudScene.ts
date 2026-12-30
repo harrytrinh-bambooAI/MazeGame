@@ -436,7 +436,15 @@ export class HudScene extends Phaser.Scene {
       if (!tipEl.hidden && !(e.target instanceof HTMLElement && e.target.closest('[data-testid="hud-dom"]'))) closeTip();
     };
     addEventListener('pointerdown', tipAway, true);
+    // Có bảng DOM che màn chơi (Hành trình, Balo, Cài đặt, Tạm dừng, hội thoại…): lớp nút HUD (z-index 8) không được nằm trên nút ◀ / ✖ của bảng (K-251230-463).
+    const syncCover = () => {
+      const st = this.app.store.get();
+      domRoot.style.visibility = st.screen === 'playing' && !st.dialogue && !st.tutorial ? '' : 'hidden';
+    };
+    syncCover();
+    const offCover = this.app.store.subscribe(syncCover);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      offCover();
       removeEventListener('pointerdown', tipAway, true);
       domRoot.remove();
       this.hudDom = null;
