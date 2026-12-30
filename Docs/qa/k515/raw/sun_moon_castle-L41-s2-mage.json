@@ -1,0 +1,68 @@
+{
+ "c": {
+  "id": "sun_moon_castle-L41-s2-mage",
+  "level": "gen:sun_moon_castle:s2",
+  "cls": "mage",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 41,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [
+  {
+   "t": 48417,
+   "tx": 56,
+   "ty": 32,
+   "near": 0.5
+  }
+ ],
+ "potions": 0,
+ "kills": 56,
+ "done": true,
+ "why": "exit",
+ "t0": 1800.0000000000025,
+ "hp": 1705,
+ "atk": 280,
+ "def": 161,
+ "enemyLv": 41,
+ "pot0": 3,
+ "alive0": 74,
+ "killT": [
+  7050,
+  11217,
+  19933,
+  32200,
+  36483,
+  55333,
+  60783,
+  64083,
+  64517,
+  74733,
+  74733,
+  78417
+ ],
+ "t": 552667,
+ "setup": {
+  "ref": {
+   "hp": 1705,
+   "mana": 1073,
+   "atk": 280,
+   "def": 161,
+   "speed": 205.20000000000002
+  },
+  "act": {
+   "hp": 1994,
+   "mana": 939,
+   "atk": 255,
+   "def": 187,
+   "speed": 210.2
+  },
+  "equipped": 9,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

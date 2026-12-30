@@ -1,0 +1,61 @@
+{
+ "c": {
+  "id": "crystal_mine-L11-s2-guardian",
+  "level": "gen:crystal_mine:s2",
+  "cls": "guardian",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 11,
+  "rarity": "rare",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": 1,
+ "kills": 31,
+ "done": true,
+ "why": "exit",
+ "t0": 3066.666666666661,
+ "hp": 831,
+ "atk": 73,
+ "def": 101,
+ "enemyLv": 11,
+ "pot0": 3,
+ "alive0": 35,
+ "killT": [
+  7133,
+  7867,
+  11833,
+  23083,
+  23550,
+  35683,
+  36483,
+  39617,
+  48167,
+  49267,
+  49633,
+  53867
+ ],
+ "t": 290000,
+ "setup": {
+  "ref": {
+   "hp": 831,
+   "mana": 123,
+   "atk": 73,
+   "def": 101,
+   "speed": 200
+  },
+  "act": {
+   "hp": 782,
+   "mana": 192,
+   "atk": 76,
+   "def": 83,
+   "speed": 200
+  },
+  "equipped": 10,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

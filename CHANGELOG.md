@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Đo lại bản cân bằng 0.9.4 trên trình duyệt thật (45 lượt, bé chỉ đánh quái nhìn thấy): Nhật Nguyệt hạ trung vị 0/0/1 (trước 8/7/8), Thành hết chậm, mọi ngưỡng số hạ và thời gian đạt; còn 3 lượt kẹt 8 hạ ở hai mê cung quái dày (Đầm s3, Thành s2) nên chưa đạt cổng.
 - Xác nhận sửa quái Mỏ→Thành bớt mạnh trên trình duyệt thật (30 lượt bé biết đánh, đồ đúng cấp): số lần bị hạ trung vị Mỏ 0,5, Đầm 1,5, Thành 2,5, Rừng cấp 5: 1 (trước đó 4–8); còn 6 lượt chưa xong màn, Nhật Nguyệt vẫn 8 (chuyển thẻ 0.9.4); bé cấp 1 ở rừng vẫn 0 lần bị hạ.
 - Bộ test case 0.9.3 đợt 2 lên bản 1.06: chốt theo quyết định mới của chủ sản phẩm, tổ nhiều bé không vào Thử Luyện, thua ở tổ thì về điểm an toàn, chỉ chơi một mình mới về Làng và tiến độ về 0 (bỏ chỗ chờ trả lời).
 - Bộ test case 0.9.3 đợt 2 lên bản 1.05: ca thua màn của tổ 2 bé ghi theo quan sát thật (tổ chưa vào được Thử Luyện, thua thì về điểm an toàn, chỉ chơi một mình mới về Làng; đích cuối chờ Mia chốt), ca golden 9-14 trỏ đúng bản ghi Ben soát; vẫn 107 / 107, không thêm ca (June, K-251230-500).

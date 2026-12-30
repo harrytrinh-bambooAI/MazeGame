@@ -1,0 +1,61 @@
+{
+ "c": {
+  "id": "gear_citadel-L31-s1-ranger",
+  "level": "gen:gear_citadel:s1",
+  "cls": "ranger",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 31,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": -1,
+ "kills": 34,
+ "done": true,
+ "why": "exit",
+ "t0": 1600.0000000000016,
+ "hp": 1597,
+ "atk": 246,
+ "def": 127,
+ "enemyLv": 31,
+ "pot0": 3,
+ "alive0": 39,
+ "killT": [
+  3667,
+  5750,
+  8933,
+  18783,
+  21817,
+  27183,
+  28617,
+  29283,
+  37933,
+  41033,
+  43267,
+  66267
+ ],
+ "t": 367333,
+ "setup": {
+  "ref": {
+   "hp": 1597,
+   "mana": 507,
+   "atk": 246,
+   "def": 127,
+   "speed": 239.36
+  },
+  "act": {
+   "hp": 1626,
+   "mana": 504,
+   "atk": 233,
+   "def": 144,
+   "speed": 229.01999999999998
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}
