@@ -29,6 +29,7 @@ import mapSkinsJson from './data/mapSkins.json';
 import albumJson from './data/album.json';
 import questChainsJson from './data/questChains.json';
 import enginesJson from './data/engines.json';
+import skillFxJson from './data/skillFx.json';
 import talentsJson from './data/talents.json';
 import talentQuestsJson from './data/talentQuests.json';
 import coopQuestsJson from './data/coopQuests.json';
@@ -104,6 +105,7 @@ import {
 
 export * from './schemas';
 export * from './talentSchemas';
+import { SkillFxSchema, type SkillFxConfig } from './skillFxSchemas';
 import { EnginesSchema, TalentsSchema, type EnginesConfig, type TalentsConfig } from './talentSchemas';
 export { templateClasses } from './validateEconomy';
 
@@ -142,6 +144,8 @@ export interface RawContent {
   questChains?: unknown;
   /** US-091-6/7/10: Lối Chơi, cây Trấn Phái, nhiệm vụ Thử Luyện; vắng = dữ liệu gốc. */
   engines?: unknown;
+  /** K-513: bảng hiệu ứng chiêu theo mốc + thang tầng Lối; vắng = dữ liệu gốc. */
+  skillFx?: unknown;
   talents?: unknown;
   talentQuests?: unknown;
   /** E2-10: nhiệm vụ đội (cờ `coopQuests`); vắng = dữ liệu gốc. */
@@ -190,6 +194,8 @@ export interface Content {
   questChains: QuestChainsConfig;
   /** Lối Chơi (US-091-6) và cây Trấn Phái (US-091-7); `talents.live` = cờ TALENT_LIVE (tắt = như 0.9.0). */
   engines: EnginesConfig;
+  /** Hiệu ứng chiêu mạnh dần (FX-PROGRESSION-094): chỉ lớp vẽ. */
+  skillFx: SkillFxConfig;
   talents: TalentsConfig;
   /** 12 nhiệm vụ Thử Luyện (US-091-10); có trong `storyById` nhưng KHÔNG trong `story.quests`. */
   talentQuests: readonly StoryQuest[];
@@ -337,6 +343,7 @@ export function buildContent(raw: RawContent): Content {
   const album = parse('album', AlbumSchema, raw.album ?? albumJson);
   const questChains = parse('questChains', QuestChainsSchema, raw.questChains ?? questChainsJson);
   const engines = parse('engines', EnginesSchema, raw.engines ?? enginesJson);
+  const skillFx = parse('skillFx', SkillFxSchema, raw.skillFx ?? skillFxJson);
   const talents = parse('talents', TalentsSchema, raw.talents ?? talentsJson);
   const talentQuests = parse('talentQuests', z.object({ quests: z.array(StoryQuestSchema) }), raw.talentQuests ?? talentQuestsJson).quests;
   for (const q of talentQuests) {
@@ -432,6 +439,7 @@ export function buildContent(raw: RawContent): Content {
     album,
     questChains,
     engines,
+    skillFx,
     talents,
     talentQuests,
     coopQuests,
@@ -471,6 +479,7 @@ export const RAW_CONTENT: RawContent = {
   juice: juiceJson,
   questChains: questChainsJson,
   engines: enginesJson,
+  skillFx: skillFxJson,
   talents: talentsJson,
   talentQuests: talentQuestsJson,
   coopQuests: coopQuestsJson,

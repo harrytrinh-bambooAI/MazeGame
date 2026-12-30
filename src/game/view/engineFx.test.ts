@@ -39,13 +39,14 @@ describe('engineFx (US-091-13, 15)', () => {
     }
     expect(tierFx(4).size).toBeGreaterThan(tierFx(3).size);
   });
-  it('x13 · PD-524: size 0,9→1,3 và glow 0,6→1,0, mỗi tầng lớn hơn tầng trước (T0..T4)', () => {
+  it('x13 · FX-PROGRESSION-094 §4.1: size 0,8→1,85 và glow 0,5→1,0, mỗi tầng lớn hơn tầng trước (T0..T4)', () => {
     for (let t = 1; t <= 4; t++) {
       expect(tierFx(t).size).toBeGreaterThan(tierFx(t - 1).size);
       expect(tierFx(t).glow).toBeGreaterThan(tierFx(t - 1).glow);
     }
-    expect([tierFx(0).size, tierFx(4).size]).toEqual([0.9, 1.3]);
-    expect([tierFx(0).glow, tierFx(4).glow]).toEqual([0.6, 1]);
+    expect([tierFx(0).size, tierFx(4).size]).toEqual([0.8, 1.85]);
+    expect([tierFx(0).glow, tierFx(4).glow]).toEqual([0.5, 1]);
+    expect([0, 1, 2, 3, 4].map((t) => tierFx(t).particles)).toEqual([3, 6, 10, 15, 22]);
   });
   it('AC-091-15-1: sự kiện `eng` của khách quy ra hạt theo toạ độ + nhãn ×n, chung trần 60', () => {
     const r = remoteFx(12, 8, 4);

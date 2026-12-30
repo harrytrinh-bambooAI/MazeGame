@@ -324,6 +324,7 @@ export class MazeScene extends Phaser.Scene {
     for (const e of this.world.enemies) this.enemyViews.set(e.uid, new EnemyView(this, e));
     const shooter = this.world.enemies.find((e) => e.def.attack.projectileSpeed)?.def.atlas ?? null;
     this.fx = new FxView(this, shooter, () => !!app.store.get().settings.reduceMotion);
+    this.fx.setSkillFx(app.content.skillFx); // chiêu mạnh dần theo mốc (FX-PROGRESSION-094)
     this.engineFx = new EngineFxView(this, this.fx, () => !!app.store.get().settings.reduceMotion);
     this.fog = new FogView(this, this.world);
     this.bossView = null;
@@ -916,6 +917,7 @@ export class MazeScene extends Phaser.Scene {
       case 'heroShotGone':
         // Chiêu có clip "trúng" riêng (<fx>_hit trong fx_skills, IN-41a): nổ vùng phóng theo bán kính nổ; không có → hiệu ứng cũ.
         if (fx.skillClip(`${ev.fx}_hit`, ev.x, ev.aoe > 0 ? ev.y : ev.y - 20, { radius: ev.aoe > 0 ? ev.aoe : undefined })) break;
+        fx.prog.layers(ev.fx, ev.x, ev.y - 20); // chiêu kit_* chưa có clip trúng riêng: thêm vòng + lõi + hạt theo mốc tại chỗ trúng (hình trúng cũ vẫn giữ)
         // IN-58/IN-60: vũ khí có clip trúng riêng, tra theo tên clip đang bay (không mặc định).
         const flying = fx.shots.get(ev.id)?.anims.currentAnim?.key;
         if (flying?.startsWith('fx_weapons.')) {
@@ -929,6 +931,9 @@ export class MazeScene extends Phaser.Scene {
         sfx.levelUp();
         if (mine) haptic(app.store.get().settings, 18);
         fx.skillCast(ev.skillId, actor.pos.x, actor.pos.y, actor.facing);
+        // Khiên quanh bé / chiêu bắn tại nòng: vòng + lớp sáng + lõi + hạt theo mốc (chiêu bắn có thể dùng đạn tên khác kit_*, nên vẽ lúc tung chứ không chờ đạn).
+        if (ev.behavior === 'shield' || ev.behavior === 'shield_slam') fx.prog.layers(ev.skillId, actor.pos.x, actor.pos.y - 28);
+        else if (ev.behavior === 'power_shot' || ev.behavior === 'bounce_shot') fx.prog.layers(ev.skillId, actor.pos.x + actor.facing.x * 28, actor.pos.y - 28 + actor.facing.y * 18);
         this.lastCastId = ev.skillId; // sự kiện dash / tường / bẫy trói không mang id chiêu (golden băm) → lớp hình nhớ chiêu vừa tung
         break;
       case 'zoneOn':

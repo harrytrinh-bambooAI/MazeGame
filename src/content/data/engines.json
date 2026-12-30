@@ -76,6 +76,11 @@
         "fx": "kit_guardian_kim_10",
         "sfx": "kit_guardian_kim_10"
       },
+      "fx": {
+        "color2": "#ffffff",
+        "icon": "🛡",
+        "shape": "in"
+      },
       "tiers": [
         {
           "id": "khien_day_len.t0",
@@ -197,6 +202,11 @@
         "fx": "kit_mage_set_20",
         "sfx": "kit_mage_set_20"
       },
+      "fx": {
+        "color2": "#2de2ff",
+        "icon": "⚡",
+        "shape": "out"
+      },
       "tiers": [
         {
           "id": "set_nhay.t0",
@@ -308,6 +318,11 @@
         "color": "#9bff3c",
         "fx": "kit_ranger_thucvat_10",
         "sfx": "kit_ranger_thucvat_10"
+      },
+      "fx": {
+        "color2": "#f4ffd0",
+        "icon": "🌿🎯",
+        "shape": "in"
       },
       "tiers": [
         {
@@ -428,6 +443,11 @@
         "fx": "kit_guardian_kim_20",
         "sfx": "kit_guardian_kim_20"
       },
+      "fx": {
+        "color2": "#ffd23f",
+        "icon": "⚔️",
+        "shape": "out"
+      },
       "tiers": [
         {
           "id": "giao_xuyen_nay.t0",
@@ -537,6 +557,11 @@
         "color": "#ff7a1a",
         "fx": "kit_mage_lua_20",
         "sfx": "kit_mage_lua_20"
+      },
+      "fx": {
+        "color2": "#fff2a8",
+        "icon": "🔥",
+        "shape": "in"
       },
       "tiers": [
         {
@@ -649,6 +674,11 @@
         "color": "#9bff3c",
         "fx": "kit_ranger_thucvat_20",
         "sfx": "kit_ranger_thucvat_20"
+      },
+      "fx": {
+        "color2": "#ffb627",
+        "icon": "🌿💥",
+        "shape": "out"
       },
       "tiers": [
         {

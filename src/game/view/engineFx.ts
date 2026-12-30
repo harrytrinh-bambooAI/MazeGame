@@ -1,5 +1,7 @@
 // Lớp vẽ cỗ máy 0.9.1 (US-091-13): trần 60 hạt mỗi khung (phần vượt gộp thành vòng to), gộp số sát thương "×N" mỗi 250 ms theo quái,
 // kích cỡ / độ sáng / số hạt không giảm khi lên tầng. TOÀN BỘ ở lớp vẽ: sim không biết trần hạt, kết quả sim không đổi (AC-091-13-3).
+import skillFxJson from '@/content/data/skillFx.json';
+
 export const ENGINE_PARTICLE_CAP = 60;
 export const MERGE_MS = 250;
 
@@ -35,10 +37,10 @@ export class EngineParticleBudget {
   }
 }
 
-/** Tham số vẽ theo tầng T0 → T4 (PD-524): size 0,9 → 1,3 · glow (alpha hạt) 0,6 → 1,0 · hạt +4 → +16; tầng sau luôn lớn hơn tầng trước. */
-export function tierFx(tier: number): { size: number; glow: number; particles: number } {
-  const t = Math.max(0, Math.min(4, Math.floor(tier)));
-  return { size: 0.9 + 0.1 * t, glow: 0.6 + 0.1 * t, particles: 4 + 3 * t };
+/** Tham số vẽ theo tầng T0 → T4 (FX-PROGRESSION-094 §4.1, số ở skillFx.json `tiers`): size 0,8 → 1,85 · glow (alpha hạt) 0,5 → 1,0 · hạt 3 → 22; tầng sau luôn lớn hơn tầng trước. */
+export function tierFx(tier: number, tiers: readonly { size: number; glow: number; particles: number }[] = skillFxJson.tiers): { size: number; glow: number; particles: number } {
+  const t = tiers[Math.max(0, Math.min(4, Math.floor(tier)))]!;
+  return { size: t.size, glow: t.glow, particles: t.particles };
 }
 
 export interface MergedNumber {
