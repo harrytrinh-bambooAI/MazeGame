@@ -1,0 +1,78 @@
+{
+ "c": {
+  "id": "gear_citadel-L31-s1-guardian",
+  "level": "gen:gear_citadel:s1",
+  "cls": "guardian",
+  "seed": "s1",
+  "mode": "kidlos",
+  "charLevel": 31,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [
+  {
+   "t": 99850,
+   "tx": 34,
+   "ty": 36,
+   "near": 0.8
+  },
+  {
+   "t": 239667,
+   "tx": 7,
+   "ty": 34,
+   "near": 4.5
+  }
+ ],
+ "potions": -1,
+ "kills": 34,
+ "done": true,
+ "why": "exit",
+ "t0": 933.3333333333326,
+ "hp": 2081,
+ "atk": 236,
+ "def": 266,
+ "enemyLv": 31,
+ "pot0": 3,
+ "dealt": 49626,
+ "taken": 10852,
+ "casts": 36,
+ "attacks": 448,
+ "alive0": 39,
+ "killT": [
+  4300,
+  10183,
+  13217,
+  23450,
+  25650,
+  33767,
+  37217,
+  47733,
+  48100,
+  61817,
+  72000,
+  91450
+ ],
+ "t": 575333,
+ "setup": {
+  "ref": {
+   "hp": 2081,
+   "mana": 336,
+   "atk": 236,
+   "def": 266,
+   "speed": 200
+  },
+  "act": {
+   "hp": 2032,
+   "mana": 490,
+   "atk": 215,
+   "def": 240,
+   "speed": 214.2
+  },
+  "equipped": 10,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

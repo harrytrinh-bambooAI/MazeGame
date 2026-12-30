@@ -1,0 +1,65 @@
+{
+ "c": {
+  "id": "forest-L5-s2-mage",
+  "level": "gen:forest:s2",
+  "cls": "mage",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 5,
+  "rarity": "uncommon",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": 0,
+ "kills": 15,
+ "done": true,
+ "why": "cleared",
+ "t0": 1333.3333333333337,
+ "hp": 253,
+ "atk": 43,
+ "def": 19,
+ "enemyLv": 5,
+ "pot0": 3,
+ "dealt": 5366,
+ "taken": 326,
+ "casts": 15,
+ "attacks": 52,
+ "alive0": 15,
+ "killT": [
+  2917,
+  8350,
+  14667,
+  15183,
+  18883,
+  22700,
+  41167,
+  48250,
+  53750,
+  57033,
+  62183,
+  70100
+ ],
+ "t": 99333,
+ "setup": {
+  "ref": {
+   "hp": 253,
+   "mana": 222,
+   "atk": 43,
+   "def": 19,
+   "speed": 200
+  },
+  "act": {
+   "hp": 273,
+   "mana": 183,
+   "atk": 43,
+   "def": 28,
+   "speed": 200
+  },
+  "equipped": 9,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

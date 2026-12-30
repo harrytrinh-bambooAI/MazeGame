@@ -1,0 +1,45 @@
+// Probe K-588 (Helen), tạm, không commit: dps đòn thường + chiêu + vòng chiêu lên quái bất động.
+import { getContent, type ClassId } from '@/content';
+import { kitCombat } from '@/domain/character/classKit';
+import { skillsFor } from '@/domain/character/skills';
+import { referenceHeroStats } from '@/domain/testing/heroes';
+import { parseAsciiLevel } from './level';
+import { NO_INPUT, type HeroInput } from './types';
+import { STEP_MS, World } from './world';
+import { writeFileSync } from 'node:fs';
+
+const content = getContent();
+const ROWS = ['#################', '#...............#', '#.P...W.........#', '#...............#', '#################'];
+const CLS: ClassId[] = ['guardian', 'ranger', 'mage'];
+function run(cls: ClassId, L: number, seed: string, mode: 'basic' | 'K' | 'L' | 'rot' | 'rotReal') {
+  const stats = referenceHeroStats(content, cls, L, undefined, undefined, true);
+  const w = new World(parseAsciiLevel('t', 'forest', 1, ROWS), content, { seed, heroStats: stats, heroKit: kitCombat(content, cls, L), classKit: true });
+  w.hero.weapon = content.classes.get(cls)!.starterWeapon as never;
+  w.hero.skills = skillsFor(content, cls, L) as never;
+  const e = w.enemies[0]!;
+  w.hero.pos = { x: w.hero.pos.x + 400, y: w.hero.pos.y };
+  const home = { x: w.hero.pos.x + 56, y: w.hero.pos.y };
+  let dmg = 0, casts = 0;
+  for (let t = 0; t < 30000; t += STEP_MS) {
+    e.hp = e.maxHp = 1e9; e.cooldownUntil = 1e9; e.pos = { ...home };
+    if (mode !== 'rotReal' && mode !== 'basic') w.hero.mana = w.hero.maxMana;
+    w.hero.setFacing(1, 0);
+    const inp: HeroInput = { ...NO_INPUT, attack: mode === 'basic' || mode === 'rot' || mode === 'rotReal', skill: mode === 'K' ? 'K' : mode === 'L' ? 'L' : mode === 'rot' || mode === 'rotReal' ? 'K' : null };
+    w.step(inp);
+    for (const ev of w.drainEvents()) { if (ev.type === 'enemyHit') dmg += ev.damage; if (ev.type === 'skillCast') casts++; }
+  }
+  return { dps: dmg / 30, casts };
+}
+it('probe', () => {
+  const out: any[] = [];
+  for (const L of [5, 11, 21, 31, 41, 50]) for (const c of CLS) {
+    const row: any = { lv: L, c, keys: Object.entries(skillsFor(content, c, L)).map(([k, v]: any) => k + '=' + v.id + '/' + v.behavior).join(' ') };
+    for (const m of ['basic', 'K', 'L', 'rot', 'rotReal'] as const) {
+      const rs = ['a', 'b', 'c'].map((s) => run(c, L, s, m));
+      row[m] = +(rs.reduce((a, r) => a + r.dps, 0) / 3).toFixed(1);
+      row[m + 'Casts'] = rs[0]!.casts;
+    }
+    out.push(row);
+  }
+  writeFileSync(process.env.H588_PROBE_OUT!, JSON.stringify(out, null, 1));
+});

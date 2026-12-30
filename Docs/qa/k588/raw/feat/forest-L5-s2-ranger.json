@@ -1,0 +1,72 @@
+{
+ "c": {
+  "id": "forest-L5-s2-ranger",
+  "level": "gen:forest:s2",
+  "cls": "ranger",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 5,
+  "rarity": "uncommon",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [
+  {
+   "t": 28283,
+   "tx": 21,
+   "ty": 3,
+   "near": 2.1
+  }
+ ],
+ "potions": 0,
+ "kills": 15,
+ "done": true,
+ "why": "cleared",
+ "t0": 1550.0000000000014,
+ "hp": 285,
+ "atk": 51,
+ "def": 24,
+ "enemyLv": 5,
+ "pot0": 3,
+ "dealt": 6251,
+ "taken": 671,
+ "casts": 19,
+ "attacks": 104,
+ "alive0": 15,
+ "killT": [
+  4367,
+  10700,
+  18700,
+  21550,
+  22933,
+  42783,
+  49550,
+  53017,
+  56250,
+  62483,
+  75800,
+  78900
+ ],
+ "t": 104433,
+ "setup": {
+  "ref": {
+   "hp": 285,
+   "mana": 110,
+   "atk": 51,
+   "def": 24,
+   "speed": 228
+  },
+  "act": {
+   "hp": 314,
+   "mana": 118,
+   "atk": 39,
+   "def": 23,
+   "speed": 230.05199999999996
+  },
+  "equipped": 9,
+  "slots": 9,
+  "afterTopup": null
+ }
+}

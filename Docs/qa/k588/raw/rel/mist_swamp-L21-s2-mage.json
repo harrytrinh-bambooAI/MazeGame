@@ -1,0 +1,72 @@
+{
+ "c": {
+  "id": "mist_swamp-L21-s2-mage",
+  "level": "gen:mist_swamp:s2",
+  "cls": "mage",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 21,
+  "rarity": "legendary",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [
+  {
+   "t": 99000,
+   "tx": 3,
+   "ty": 3,
+   "near": 0.5
+  }
+ ],
+ "potions": 0,
+ "kills": 17,
+ "done": true,
+ "why": "cleared",
+ "t0": 649.9999999999999,
+ "hp": 951,
+ "atk": 152,
+ "def": 86,
+ "enemyLv": 21,
+ "pot0": 3,
+ "dealt": 17118,
+ "taken": 3252,
+ "casts": 31,
+ "attacks": 184,
+ "alive0": 17,
+ "killT": [
+  60500,
+  63867,
+  77767,
+  79067,
+  89317,
+  96233,
+  97533,
+  133400,
+  137533,
+  167717,
+  171483,
+  183550
+ ],
+ "t": 251000,
+ "setup": {
+  "ref": {
+   "hp": 951,
+   "mana": 609,
+   "atk": 152,
+   "def": 86,
+   "speed": 203.6
+  },
+  "act": {
+   "hp": 1007,
+   "mana": 569,
+   "atk": 159,
+   "def": 112,
+   "speed": 204.2
+  },
+  "equipped": 9,
+  "slots": 10,
+  "afterTopup": null
+ }
+}

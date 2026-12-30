@@ -1,0 +1,131 @@
+// Probe K-515 (kidlos 3A) (Helen): Chromium thật, bé "kid", đồ tham chiếu đúng cấp (cheat item + cheatStats bù cho khớp referenceHeroStats). Tạm, không commit.
+import { test } from '@playwright/test';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { newGameByKeyboard } from './helpers';
+
+const OUT = '/Users/harry/.claude/jobs/51cfd598/tmp/h588out/res';
+const cases: any[] = JSON.parse(readFileSync(process.env.H588_CASES!, 'utf8'));
+
+for (const c of cases) {
+  test(`k588 ${c.id}`, async ({ page }) => {
+    test.setTimeout(1_500_000);
+    await newGameByKeyboard(page, 'Bot');
+    const setup = await page.evaluate(async (c) => {
+      const w = window as any;
+      const app = w.__mca.app;
+      app.updateSettings({ cheats: true });
+      const ch = await app.createCharacter({ name: 'Be' + c.cls.slice(0, 2), classId: c.cls, gender: 'male' });
+      w.__charId = ch.id;
+      app.store.set({ charId: ch.id });
+      const info: any = { ref: null, act: null };
+      if (c.ref) {
+        const { getContent } = await import(/* @vite-ignore */ '/src/content/index.ts');
+        const { referenceHeroStats } = await import(/* @vite-ignore */ '/src/domain/testing/heroes.ts');
+        const { characterStats } = await import(/* @vite-ignore */ '/src/domain/items/equipment.ts');
+        const content = getContent();
+        const L = c.charLevel;
+        await app.cmd('cheat.apply', { ops: [{ op: 'level', value: L }] });
+        const prefix = ['forest', 'mine', 'swamp', 'citadel', 'castle'][Math.min(4, Math.floor((L - 1) / 10))];
+        const WEAPON: any = { guardian: 'sword', ranger: 'bow', mage: 'wand' };
+        const slots = ['helmet', 'armor', 'belt', 'pants', 'gloves', 'boots', 'ring', 'necklace', 'weapon'];
+        if (c.cls === 'guardian') slots.push('shield');
+        const ids: string[] = [];
+        for (const s of slots) {
+          const tid = s === 'weapon' ? `${prefix}_${WEAPON[c.cls]}` : `${prefix}_${s}`;
+          if (!content.itemTemplates.has(tid)) continue;
+          const r: any = await app.cmd('cheat.apply', { ops: [{ op: 'item', templateId: tid, level: L, rarity: c.rarity, count: 1 }] });
+          for (const id of r?.itemIds ?? []) { ids.push(id); await app.cmd('item.equip', { itemId: id }); }
+        }
+        const view = app.service.view(ch.id);
+        const stats = (extra: any) => characterStats(content, { ...view.character, classKit: true, setTier: true, ...(extra ?? {}) }, view.items);
+        const act = stats(null);
+        const ref = referenceHeroStats(content, c.cls, L, c.rarity, L, true);
+        info.ref = { hp: ref.hp, mana: ref.mana, atk: ref.atk, def: ref.def, speed: ref.speed };
+        info.act = { hp: act.hp, mana: act.mana, atk: act.atk, def: act.def, speed: act.speed };
+        info.equipped = ids.length; info.slots = Object.keys(view.character.equipment ?? {}).length;
+        const ops: any[] = [];
+        for (const k of ['hp', 'mana', 'atk', 'def', 'speed']) { const d = Math.round((ref as any)[k] - (act as any)[k]); if (d !== 0) ops.push({ op: 'stat', stat: k, mode: 'add', value: d }); }
+        if (ops.length) await app.cmd('cheat.apply', { ops });
+        const after = stats({ cheatStats: view.character.cheatStats });
+        info.afterTopup = null;
+      }
+      return info;
+    }, c);
+    await page.evaluate(async (c) => {
+      const w = window as any;
+      w.__mca.app.nextRunSeed = c.seed;
+      await w.__mca.app.play(w.__charId, c.level);
+    }, c);
+    await page.waitForFunction((lv) => { const id = (window as any).__mca?.maze()?.world.level.id as string | undefined; return !!id && (id === lv || id.startsWith(lv.split('+')[0]!)); }, c.level, { timeout: 120_000 }).catch(async () => { const id = await page.evaluate(() => (window as any).__mca?.maze()?.world.level.id); throw new Error('level id mismatch: want ' + c.level + ' got ' + id); });
+    await page.waitForTimeout(2500);
+    await page.evaluate(async (c) => {
+      const w = window as any;
+      const { Bot } = await import(/* @vite-ignore */ '/src/sim/bot.ts');
+      const m = w.__mca.maze(); const world = m.world; const h = world.hero;
+      const bot = new Bot(world);
+      const T = 64;
+      const R: any = { c, downs: [], potions: 0, kills: 0, done: false, why: '', t0: world.time, hp: h.maxHp, atk: h.atk ?? null, def: h.def ?? null, enemyLv: world.level.level, pot0: m.potionCount() };
+      w.__R = R;
+      R.dealt = 0; R.taken = 0; R.casts = 0; R.attacks = 0; let prevHp = h.hp;
+      const origEmit = world.emit.bind(world);
+      world.emit = (ev: any) => { if (!R.done) { if (ev.type === 'enemyHit' && (ev.seat ?? 0) === 0) R.dealt += ev.damage; else if (ev.type === 'skillCast') R.casts++; else if (ev.type === 'heroAttack') R.attacks++; } return origEmit(ev); };
+      const alive0 = world.enemies.filter((e: any) => e.alive).length;
+      R.alive0 = alive0;
+      let wasDown = false, retreatUntil = 0, potWait = 0, pot0 = m.potionCount(), killT: number[] = [];
+      let lastAlive = alive0;
+      const handler = () => {
+        if (R.done) return;
+        const t = world.time - R.t0;
+        if (h.hp < prevHp) R.taken += prevHp - h.hp; prevHp = h.hp;
+        const alive = world.enemies.filter((e: any) => e.alive);
+        if (alive.length < lastAlive) { for (let i = 0; i < lastAlive - alive.length; i++) killT.push(Math.round(t)); lastAlive = alive.length; }
+        R.kills = alive0 - alive.length; R.killT = killT.slice(0, 12);
+        const down = h.state === 'down';
+        if (down && !wasDown) {
+          const near = alive.map((e: any) => Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) / T).sort((a: number, b: number) => a - b);
+          R.downs.push({ t: Math.round(t), tx: Math.floor(h.pos.x / T), ty: Math.floor(h.pos.y / T), near: +(near[0] ?? 99).toFixed(1) });
+        }
+        wasDown = down;
+        let why = '';
+        if (R.downs.length >= (c.maxDowns ?? 8)) why = 'maxDowns';
+        else if (t >= c.limit) why = 'timeout';
+        else if (c.goal && Math.floor(h.pos.x / T) === c.goal[0] && Math.floor(h.pos.y / T) === c.goal[1]) why = 'goal';
+        else if (alive.length === 0) why = 'cleared';
+        else if (document.body.innerText.includes('Hoàn thành')) why = 'complete';
+        if (why) { R.done = true; R.why = why; R.t = Math.round(t); R.potions = pot0 - m.potionCount(); m.input2.override = null; m.timeScale = 0; return; }
+        const inp = bot.input();
+        if (down) { m.input2.override = inp; return; }
+        let near: any = null, nd = 1e9;
+        for (const e of alive) { const d = Math.hypot(e.pos.x - h.pos.x, e.pos.y - h.pos.y) / T; if (d < nd) { nd = d; near = e; } }
+        const away = () => { if (!near) return; const dx = h.pos.x - near.pos.x, dy = h.pos.y - near.pos.y, l = Math.hypot(dx, dy) || 1; inp.mx = dx / l; inp.my = dy / l; inp.attack = false; inp.skill = null; };
+        const toward = () => { const dx = near.pos.x - h.pos.x, dy = near.pos.y - h.pos.y, l = Math.hypot(dx, dy) || 1; inp.mx = dx / l; inp.my = dy / l; };
+        const frac = h.hp / h.maxHp;
+        if (frac < 0.4 && t > retreatUntil + 3000) retreatUntil = t + 1500;
+        if (frac < 0.5 && m.potionCount() > 0 && m.potionCdFrac() <= 0 && t > potWait) { potWait = t + 1200; m.input2.onPotion?.(); }
+        if (t < retreatUntil && near && nd < 8) away();
+        else if (near && nd <= 3 && world.grid.lineOfSight(h.pos.x, h.pos.y, near.pos.x, near.pos.y)) { toward(); inp.attack = true; if (h.mana > h.maxMana * 0.3) inp.skill = 'K'; }
+        m.input2.override = inp;
+      };
+      m.events.on('prestep', handler);
+      m.timeScale = c.speed ?? 3;
+    }, c);
+    {
+      let lastT = -1, same = 0; const t0 = Date.now();
+      for (;;) {
+        const st = await page.evaluate(() => { const w = window as any; const m = w.__mca?.maze(); return { done: !!w.__R?.done, t: m?.world?.time ?? -1, screen: w.__mca?.app?.store?.get()?.screen, ts: m?.timeScale, downs: w.__R?.downs?.length, kills: w.__R?.kills, txt: document.body.innerText.slice(0, 120).replace(/\n/g, ' | ') }; });
+        if (st.done) break;
+        if (st.screen === 'victory') { await page.evaluate(() => { const w = window as any; const R = w.__R; const m = w.__mca.maze(); if (!R.done) { R.done = true; R.why = 'exit'; R.t = Math.round(m.world.time - R.t0); R.potions = R.pot0 - m.potionCount(); } }); break; }
+        same = st.t === lastT ? same + 1 : 0; lastT = st.t;
+        if (same === 6) { console.log(`STALL ${c.id}: ${JSON.stringify(st)}`); await page.screenshot({ path: `${OUT}/${c.id}-STALL.png` }); }
+        if (same === 12) { await page.evaluate(() => { const w = window as any; w.__mca.app.bus.emit('resume', undefined); }); console.log(`RESUME-TRY ${c.id}`); }
+        if (Date.now() - t0 > 1_400_000) throw new Error('hard timeout');
+        await page.waitForTimeout(10_000);
+      }
+    }
+    const R = await page.evaluate(() => (window as any).__R);
+    R.setup = setup;
+    await page.screenshot({ path: `${OUT}/${c.id}.png` });
+    writeFileSync(`${OUT}/${c.id}.json`, JSON.stringify(R, null, 1));
+    console.log(`RESULT ${c.id}: dealt=${Math.round(R.dealt)} taken=${Math.round(R.taken)} casts=${R.casts} downs=${R.downs.length} why=${R.why} t=${R.t} kills=${R.kills}/${R.alive0} potions=${R.potions}/${R.pot0} hp=${R.hp} atk=${R.atk} def=${R.def} lv=${R.enemyLv}`);
+  });
+}

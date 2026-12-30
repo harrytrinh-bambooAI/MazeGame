@@ -1,0 +1,65 @@
+{
+ "c": {
+  "id": "crystal_mine-L11-s2-mage",
+  "level": "gen:crystal_mine:s2",
+  "cls": "mage",
+  "seed": "s2",
+  "mode": "kidlos",
+  "charLevel": 11,
+  "rarity": "rare",
+  "ref": true,
+  "limit": 900000,
+  "maxDowns": 8,
+  "speed": 10
+ },
+ "downs": [],
+ "potions": -2,
+ "kills": 30,
+ "done": true,
+ "why": "exit",
+ "t0": 1733.3333333333355,
+ "hp": 494,
+ "atk": 80,
+ "def": 39,
+ "enemyLv": 11,
+ "pot0": 3,
+ "dealt": 18264,
+ "taken": 862,
+ "casts": 24,
+ "attacks": 101,
+ "alive0": 35,
+ "killT": [
+  1883,
+  3917,
+  5250,
+  11717,
+  13717,
+  22267,
+  24750,
+  27733,
+  29183,
+  31933,
+  34450,
+  35550
+ ],
+ "t": 195333,
+ "setup": {
+  "ref": {
+   "hp": 494,
+   "mana": 361,
+   "atk": 80,
+   "def": 39,
+   "speed": 200
+  },
+  "act": {
+   "hp": 529,
+   "mana": 317,
+   "atk": 75,
+   "def": 52,
+   "speed": 208.4
+  },
+  "equipped": 9,
+  "slots": 10,
+  "afterTopup": null
+ }
+}
