@@ -66,8 +66,9 @@ export function bossMissing(content: Content, c: StoryActor, regionId: string): 
 }
 
 /** Nhiệm vụ phụ: trạng thái hiển thị + lý do khoá (cấp / nhiệm vụ cần làm trước). */
-export function sideRows(content: Content, c: StoryActor, regionId: string) {
-  return sideQuests(content, regionId).map((q) => {
+export function sideRows(content: Content, c: StoryActor, regionId: string, coop = false) {
+  // PD-618a: thẻ quest đội («Hai Đèn») chỉ hiện khi cờ coop bật, ở đúng vùng; làm lại được (PD-616) nên đã xong vẫn bấm được.
+  return [...sideQuests(content, regionId), ...(coop ? content.coopQuests.filter((q) => q.region === regionId) : [])].map((q) => {
     const status = storyStatus(content, c, q);
     return { quest: q, status, need: status === 'need_prereq' ? missingPrereqs(content, c, q)[0]?.title : undefined };
   });
@@ -106,7 +107,8 @@ export function rewardRowOf(content: Content, c: StoryActor, target: RewardTarge
   if (target.kind === 'side') {
     const q = target.quest;
     const g = q.grants;
-    out.push({ kind: 'gold', sure: true, n: q.gold }, { kind: 'exp', sure: true, n: q.exp });
+    // Quest đội: EXP/vàng theo cấp bé lúc nhận (PD-617), số trong JSON chỉ giữ chỗ → không hiện số sai.
+    if (!('flag' in q)) out.push({ kind: 'gold', sure: true, n: q.gold }, { kind: 'exp', sure: true, n: q.exp });
     const stacks = Object.keys(g.stacks ?? {});
     const sureItems = (g.gear?.slots.length ?? 0) + (g.milestone ? g.milestone.set.length + g.milestone.other.length : 0) + (g.chest ? 1 : 0);
     const rars = [g.gear?.rarity, g.milestone?.rarity, g.chest?.rarity].filter((r): r is string => !!r);

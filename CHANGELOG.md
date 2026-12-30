@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Nhiệm vụ đội «Hai Đèn»: thưởng EXP/vàng theo cấp của bé (bé cao hơn Rừng nhận EXP +1), chỉ lần đầu; chơi một mình thấy thẻ «Hai Đèn» ở bảng nhiệm vụ phụ và làm lại được (Justin, K-251230-489)
 - Nhiệm vụ đội Rừng «Hai Đèn» (bật thử bằng ?coop): một bé giữ công tắc cổng, bé kia thắp 3 đèn; chủ phòng bấm thẻ 🔦 để chọn; chơi một mình vẫn xong được; bé thứ 3 làm lại một trong hai việc; thưởng danh hiệu «Giữ Đèn» (Justin, K-251230-474)
 - Nhiệm vụ đội (E2-9, chỉ hiện khi cờ đội bật): bé được giao vai thấy một icon nhỏ (🛡 Giữ Cửa, 💡 Thắp Đèn, 🧭 Dẫn Đường, ⭐ Canh Gác) dưới hàng Dừng / Balo / Gợi ý; không chữ, không đè nút (Charlie, K-251230-475).
 - Khung nhiệm vụ đội (E2-9, mặc định TẮT, chưa có nhiệm vụ nào dùng): bước "cùng gạt" (2 bé khác nhau trong 1,5 giây) và "mỗi bé một vai"; chơi một mình hoặc bạn rớt mạng 5 giây thì tự đổi sang gạt lần lượt, không kẹt, không phạt (K-251230-466)

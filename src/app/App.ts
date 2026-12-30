@@ -1317,7 +1317,7 @@ export class App {
     if (!q || !c) return;
     const st = storyStatus(this.content, c, q);
     if (st === 'need_level') return this.toast(`Cần đạt cấp ${q.minLevel} để nhận "${q.title}" (bạn đang cấp ${c.level}).`, 'warn');
-    if (st !== 'available') {
+    if (st !== 'available' && !('flag' in q && st === 'done')) { // quest đội làm lại được (PD-616)
       const need = missingPrereqs(this.content, c, q)[0];
       return this.toast(need ? `Hãy hoàn thành "${need.title}" trước.` : 'Nhiệm vụ này đã xong.', 'warn');
     }

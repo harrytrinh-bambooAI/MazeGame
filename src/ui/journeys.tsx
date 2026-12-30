@@ -205,7 +205,7 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
   }
 
   if (sub?.k === 'side') {
-    const rows = sideRows(content, character, region.id);
+    const rows = sideRows(content, character, region.id, app.coop);
     return (
       <div class="overlay center" ref={ref}>
         <div class="jn jn-sub" style={jstyle} data-testid="journey-side-panel">
@@ -218,7 +218,7 @@ export function Journeys({ app, character, onBack, onRace, onParty, partyLive }:
             {rows.map(({ quest: q, status, need }) => {
               const target: RewardTarget = { kind: 'side', quest: q };
               return (
-                <button key={q.id} class={`jn-row ${status}`} data-nav data-testid={`story-start-${q.id}`} disabled={status !== 'available'} title={need ? `Xong "${need}" trước` : undefined} aria-label={`${q.title} · ${rewardShort(rewardRowOf(content, character, target))}${status === 'need_level' ? ` · cần cấp ${q.minLevel}` : need ? ` · xong ${need} trước` : ''}`} onClick={() => app.startStory(character.id, q.id)}>
+                <button key={q.id} class={`jn-row ${status}`} data-nav data-testid={`story-start-${q.id}`} disabled={status !== 'available' && !('flag' in q && status === 'done')} title={need ? `Xong "${need}" trước` : undefined} aria-label={`${q.title} · ${rewardShort(rewardRowOf(content, character, target))}${status === 'need_level' ? ` · cần cấp ${q.minLevel}` : need ? ` · xong ${need} trước` : ''}`} onClick={() => app.startStory(character.id, q.id)}>
                   <span class="jn-rl">
                     <span class="jn-rt"><i aria-hidden="true">◆</i> {q.title}</span>
                     <RewardRow content={content} character={character} target={target} />

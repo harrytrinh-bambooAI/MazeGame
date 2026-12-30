@@ -273,6 +273,11 @@ export const claimReward: CommandHandler<ClaimRewardCommand, RewardResult> = (vi
     level = q.minLevel;
     exp = q.exp;
     gold = q.gold;
+    if ('flag' in q && q.flag === 'coopQuests') {
+      // PD-617: quest đội thưởng theo cấp bé = hợp đồng Trung bình của vùng (exp/gold trong JSON chỉ giữ chỗ cho zod).
+      const region = content.regionById.get(q.region)!;
+      ({ gold, exp, expCapped } = contractReward(content, content.quests.difficulties.find((d) => d.id === 'medium')!, { levelRange: region.levelRange! }, clampEnemyLevel(region, heroLevel), heroLevel));
+    }
     lootKind = null; // thưởng cố định, không có lượt rơi ngẫu nhiên
     const g = q.grants;
     cs.setFlags([storyFlag(q.id), ...(g.flags ?? [])]);

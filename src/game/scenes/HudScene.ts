@@ -782,7 +782,7 @@ export class HudScene extends Phaser.Scene {
         steps: [],
         ...(rg ? { where: { icon: QUEST_REGION_ICON[rg.id] ?? '🗺️', name: rg.name } } : {}),
         ...(gv ? { giver: gv } : {}),
-        ...(sq && (sq.exp > 0 || sq.gold > 0 || hasGrants) ? { reward: { exp: sq.exp, gold: sq.gold, grants: hasGrants } } : {}),
+        ...(sq && !('flag' in sq) && (sq.exp > 0 || sq.gold > 0 || hasGrants) ? { reward: { exp: sq.exp, gold: sq.gold, grants: hasGrants } } : {}),
       };
       g.steps.push({ text: kt(q.goal), done: q.step === 'Hoàn thành!', progress: q.progress, target: q.target });
       stories.set(q.storyId, g);
