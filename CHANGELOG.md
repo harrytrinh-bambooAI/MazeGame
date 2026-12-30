@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Hộ vệ bớt "bất tử": nhận sát thương ×0,5 thay vì ×0,25 (đo thật thấy 0,25 quá trâu); vùng Thành Cổ Hộ vệ vẫn nhận nhiều, cần theo dõi (K-621).
 - Hộ vệ bền và mạnh hơn khi chơi thật: nhận ít sát thương hơn nhiều, đánh mạnh hơn một chút nên ít ngã và qua màn nhanh ngang các nghề khác (K-608).
 
 - Ba nghề khác nhau rõ hơn: Hộ vệ vẫn trâu nhất (giáp, thủ, hồi máu), Xạ thủ chạy nhanh, đánh nhanh, đạn bay nhanh nhất; Pháp sư máu và thủ yếu nhất nhưng phép mạnh nhất (K-251231-587).

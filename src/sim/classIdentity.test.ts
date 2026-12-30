@@ -91,7 +91,7 @@ describe.each([30, 50])('bản sắc 3 nghề ở cấp %i', (L) => {
   });
   it('(4) K-608: Hộ vệ nhận ít hơn rõ (dmgTakenMul < 1) và gây nhiều hơn bản cũ (dmgMul > 1); nghề khác không giảm nhận', () => {
     const id = content.combat.classIdentity!;
-    expect(id.guardian!.dmgTakenMul).toBeLessThan(1);
+    expect(id.guardian!.dmgTakenMul).toBe(0.5);
     expect(id.guardian!.dmgMul).toBeGreaterThan(1);
     expect(id.ranger!.dmgTakenMul).toBe(1);
     expect(id.mage!.dmgTakenMul).toBe(1);
