@@ -1,0 +1,19 @@
+# Bug · TC-093-D1 lô 3 · Jennie (QT-5)
+Phiên bản: v1.00 · 2026-12-30 · (Tester) Jennie · thẻ K-251230-432 · nền `origin/release/0.9.3` a9d46a70
+
+Probe: `Docs/qa/tc093-l3/specs/` (chép vào `tests/e2e/` của worktree 0.9.3, chạy `PW_PORT=<cổng> npx playwright test --project=chromium --workers=1 tests/e2e/probe4_je432 -g "R-8b"`; không commit vào `tests/`). Chưa tạo thẻ bằng `queue.py bug` (chờ main / QC lead phân PIC và story, như Helen ở BUGS-093-L1).
+
+| ID | Mức | Mô tả | Bước tái hiện | Bằng chứng |
+|---|---|---|---|---|
+| BUG-093-L3-01 | Low | TC-093-R-8 (SPEC-093-D1 §10: HUD 1920×1080 khung mục tiêu 338 → 232 / 132). Chữ đầy đủ TẮT: khung mục tiêu cao **116** px, mock **132**, lệch **−11,9 %** (ngưỡng ±10 %); chữ bật cao 217 so 232 (−6,5 %, đạt). Khung gọn hơn mock, đọc được, không che vùng chơi. Gợi ý: Sven chỉnh hàng icon ở 1920 (`size/goal-row` × `--ui-z`), hoặc Dom / QC đổi mock hoặc dung sai | Bản dev 1920×1080, `touchControls = off`, cài đặt `fullGoalText = false`, `goalTextV2 = true`, vào ván Kem mới; đọc `__mca.hud().panelRects()` mục `objective` | `Docs/qa/tc093-l3/img/pc1920-hud.jpg` (chữ bật), `ev/probe4-gauge-chip-resize-pc.log` dòng `PC1920`, `specs/probe4_je432.spec.ts` ca `R-8b` |
+| BUG-093-L3-02 | Medium (**đỏ mới**, ngoài slot E1) | G-3 vitest related. `src/services/local/talents.test.ts` ca "AC-091-8-6 · save 0.9.0 mở với TALENT_LIVE bật" đỏ: dòng 180 `expect(s.nodes.filter((n) => n.tier > 0).every((n) => n.state === 'quest' \|\| n.state === 'prev')).toBe(true)` nhận `false` vì E2-1 thêm trạng thái `lock` (nút loại trừ / nút nhỏ / nhánh phụ chưa hiệu lực). **v0.9.2 xanh 12/12, fa718cd2 (E1-6) xanh 12/12, c8d0de8e đỏ 11/12, tip đỏ 11/12.** Có thể chỉ là assertion cũ cần mở rộng (`lock`) hoặc `lock` bị gán nhầm cho nút tier > 0 của save 0.9.0; Justin xác nhận | `npx vitest run src/services/local/talents.test.ts` ở `c8d0de8e` hoặc `a9d46a70` | `ev/vitest-related-partial.log`, `ev/vitest-talents-tip-vs-base.txt`, `ev/vitest-talents-tip.log` |
+| BUG-093-L3-03 | Medium (**đỏ mới**, do E1-5) | G-3 vitest related. `src/services/local/wave1b.test.ts` 4 ca đỏ (2 ca × MemoryStorage + IdbStorage): "chọn thưởng boss: cần đã thanh tẩy, một lần mỗi (nhân vật, boss), nhận đúng món" (dòng 63) và "lượt chọn boss còn treo … không trùng" (dòng 80) nhận `page:skill` = **1**, kỳ vọng 0. Nguyên nhân: bảng rơi mới của E1-5 (`dad0b0bd`, boss lần đầu chắc 1 trang sách, `loot.json` `lootLive: true` đã có từ 0.9.2) làm `reward.claim` nguồn boss cho 1 trang; assertion cũ không biết. **v0.9.2 xanh 13/13, f3d4f8f8 (cha của dad0b0bd) xanh 13/13, dad0b0bd và dea66d56 đỏ 4/13.** K421-DONE ghi "wave1b 4 ca đỏ sẵn → K-430": **không đúng** (đỏ do E1-5, không có từ 0.9.2). Hank sửa assertion theo thiết kế mới, và PO / Hank xác nhận trang sách của claim boss lần đầu có cộng dồn với lựa chọn `pages` của `boss.pick` hay không | `npx vitest run src/services/local/wave1b.test.ts` ở `dad0b0bd` hoặc `a9d46a70` | `ev/vitest-wave1b-bisect.txt`, `ev/vitest-wave1b-tip.log` |
+
+## Quan sát (không có TC riêng, không tính bug)
+- **Low** · `aria-label` nút chiêu mở `touch-j` / `touch-k` / `touch-l` = id kỹ thuật (TouchControls.ts:255, sau DR-08 không còn glyph); giống 0.9.2. Helen đã nêu ở 2-5.
+- **Low** · CHANGELOG `[Chưa phát hành]` dòng 10 dính hai dòng: "Hạ boss … (Hank, K-251230-421)- Điện thoại ngang (≤ 700 px …" trùng dòng DR-20 ở trên.
+- **Low** · TC-093-3-8 chữ tắt 44,7 % so ngưỡng 45 %: biên mỏng.
+- **Info** · SHOP-05 (`src/domain/shop/shop.test.ts`, χ² trên 1 000 000 ô) hết 60 s ở tip dưới tải 60–70 (64 s); v0.9.2 cùng ca xanh nhưng 47 s cùng tải; `src/domain/shop` và `shop.json` không đổi từ v0.9.2; **chạy lại ở tải 32: xanh 19,8 s** (`ev/vitest-shop05-tip-load32.log`) → do tải, không phải hồi quy.
+
+## Lịch sử
+- v1.00 · 2026-12-30 · tạo · (Tester) Jennie, K-251230-432

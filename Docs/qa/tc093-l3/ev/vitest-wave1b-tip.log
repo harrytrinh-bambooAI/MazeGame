@@ -1,0 +1,95 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/je432
+
+ ❯ src/services/local/wave1b.test.ts (13 tests | 4 failed) 126ms
+   ❯ đợt 1B trên MemoryStorage (6)
+     × chọn thưởng boss: cần đã thanh tẩy, một lần mỗi (nhân vật, boss), nhận đúng món 50ms
+     × lượt chọn boss còn treo (đóng app trước khi chọn) được mời lại, chỉ một lần, không trùng 2ms
+   ❯ đợt 1B trên IdbStorage (6)
+     × chọn thưởng boss: cần đã thanh tẩy, một lần mỗi (nhân vật, boss), nhận đúng món 14ms
+     × lượt chọn boss còn treo (đóng app trước khi chọn) được mời lại, chỉ một lần, không trùng 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/services/local/wave1b.test.ts > đợt 1B trên MemoryStorage > chọn thưởng boss: cần đã thanh tẩy, một lần mỗi (nhân vật, boss), nhận đúng món
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/services/local/wave1b.test.ts:63:64
+     61|     const again = await pick('pages', 'p3', 'bk2');
+     62|     expect(again.ok && again.value.duplicate).toBe(true);
+     63|     expect(svc.view(c.id)!.stacks.get('page:skill')?.qty ?? 0).toBe(0);
+       |                                                                ^
+     64|   });
+     65|   it('lượt chọn boss còn treo (đóng app trước khi chọn) được mời lại, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/services/local/wave1b.test.ts > đợt 1B trên MemoryStorage > lượt chọn boss còn treo (đóng app trước khi chọn) được mời lại, chỉ một lần, không trùng
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/services/local/wave1b.test.ts:80:64
+     78|     const again = await pick('q2', 'pages');
+     79|     expect(again.ok && again.value.duplicate).toBe(true);
+     80|     expect(svc.view(c.id)!.stacks.get('page:skill')?.qty ?? 0).toBe(0);
+       |                                                                ^
+     81|     // đánh lại boss không tạo lượt chờ mới
+     82|     await svc.dispatch({ type: 'reward.claim', charId: c.id, requestId…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/services/local/wave1b.test.ts > đợt 1B trên IdbStorage > chọn thưởng boss: cần đã thanh tẩy, một lần mỗi (nhân vật, boss), nhận đúng món
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/services/local/wave1b.test.ts:63:64
+     61|     const again = await pick('pages', 'p3', 'bk2');
+     62|     expect(again.ok && again.value.duplicate).toBe(true);
+     63|     expect(svc.view(c.id)!.stacks.get('page:skill')?.qty ?? 0).toBe(0);
+       |                                                                ^
+     64|   });
+     65|   it('lượt chọn boss còn treo (đóng app trước khi chọn) được mời lại, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/services/local/wave1b.test.ts > đợt 1B trên IdbStorage > lượt chọn boss còn treo (đóng app trước khi chọn) được mời lại, chỉ một lần, không trùng
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/services/local/wave1b.test.ts:80:64
+     78|     const again = await pick('q2', 'pages');
+     79|     expect(again.ok && again.value.duplicate).toBe(true);
+     80|     expect(svc.view(c.id)!.stacks.get('page:skill')?.qty ?? 0).toBe(0);
+       |                                                                ^
+     81|     // đánh lại boss không tạo lượt chờ mới
+     82|     await svc.dispatch({ type: 'reward.claim', charId: c.id, requestId…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 9 passed (13)
+   Start at  07:50:19
+   Duration  877ms (import 52%, transform 30%, tests 18%, worker 1%)
+

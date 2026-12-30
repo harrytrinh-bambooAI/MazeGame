@@ -1,0 +1,62 @@
+
+Running 21 tests using 1 worker
+
+story 667 {"mode":"📜 1/8","power":"⚡ 84","exp":"⭐ EXP 0/150","level":"Lv 1"}
+  ✓   1 [chromium] › tests/e2e/hud_mode_exp.spec.ts:77:5 › HUD chế độ/EXP · story @667x375 (18.8s)
+free 667 {"mode":"🌀","power":"⚡ 84","exp":"⭐ EXP 0/150","level":"Lv 1"}
+  ✓   2 [chromium] › tests/e2e/hud_mode_exp.spec.ts:77:5 › HUD chế độ/EXP · free @667x375 (19.9s)
+village 667 {"mode":"","power":"⚡ 84","exp":"⭐ EXP 0/150","level":"Lv 1"}
+  ✓   3 [chromium] › tests/e2e/hud_mode_exp.spec.ts:77:5 › HUD chế độ/EXP · village @667x375 (16.2s)
+story 932 {"mode":"📜 1/8","power":"⚡ 84","exp":"⭐ EXP 0/150","level":"Lv 1"}
+  ✓   4 [chromium] › tests/e2e/hud_mode_exp.spec.ts:77:5 › HUD chế độ/EXP · story @932x430 (21.2s)
+free 932 {"mode":"🌀","power":"⚡ 84","exp":"⭐ EXP 0/150","level":"Lv 1"}
+  ✓   5 [chromium] › tests/e2e/hud_mode_exp.spec.ts:77:5 › HUD chế độ/EXP · free @932x430 (18.9s)
+village 932 {"mode":"","power":"⚡ 84","exp":"⭐ EXP 0/150","level":"Lv 1"}
+  ✓   6 [chromium] › tests/e2e/hud_mode_exp.spec.ts:77:5 › HUD chế độ/EXP · village @932x430 (15.6s)
+story 1920 {"mode":"📜 1/8","power":"⚡ 84","exp":"⭐ EXP 0/150","level":"Lv 1"}
+  ✓   7 [chromium] › tests/e2e/hud_mode_exp.spec.ts:77:5 › HUD chế độ/EXP · story @1920x1080 (17.1s)
+free 1920 {"mode":"🌀","power":"⚡ 84","exp":"⭐ EXP 0/150","level":"Lv 1"}
+  ✓   8 [chromium] › tests/e2e/hud_mode_exp.spec.ts:77:5 › HUD chế độ/EXP · free @1920x1080 (15.8s)
+village 1920 {"mode":"","power":"⚡ 84","exp":"⭐ EXP 0/150","level":"Lv 1"}
+  ✓   9 [chromium] › tests/e2e/hud_mode_exp.spec.ts:77:5 › HUD chế độ/EXP · village @1920x1080 (18.7s)
+  ✓  10 [chromium] › tests/e2e/hud_mode_exp.spec.ts:146:5 › ⚡ chiến lực luôn có số sau dựng lại · chuột @667x375 (27.7s)
+  ✓  11 [chromium] › tests/e2e/hud_mode_exp.spec.ts:146:5 › ⚡ chiến lực luôn có số sau dựng lại · cảm ứng @667x375 (32.0s)
+  ✓  12 [chromium] › tests/e2e/hud_mode_exp.spec.ts:146:5 › ⚡ chiến lực luôn có số sau dựng lại · chuột @932x430 (34.8s)
+  ✓  13 [chromium] › tests/e2e/hud_mode_exp.spec.ts:146:5 › ⚡ chiến lực luôn có số sau dựng lại · cảm ứng @932x430 (35.5s)
+  ✓  14 [chromium] › tests/e2e/hud_mode_exp.spec.ts:146:5 › ⚡ chiến lực luôn có số sau dựng lại · chuột @1920x1080 (35.9s)
+  ✓  15 [chromium] › tests/e2e/hud_mode_exp.spec.ts:146:5 › ⚡ chiến lực luôn có số sau dựng lại · cảm ứng @1920x1080 (28.6s)
+  ✘  16 [chromium] › tests/e2e/hud_mode_exp.spec.ts:165:3 › ⚡ số nhảy xanh/đỏ rồi về vàng @667x375 (52.3s)
+1920 {"base":{"text":"⚡ 140","color":"#FFD23F","val":140},"down":{"text":"⚡ 113","color":"#FF5A5A","val":111},"downEnd":{"text":"⚡ 111","color":"#FFD23F","val":111},"up":{"text":"⚡ 138","color":"#3DDC84","val":140},"upEnd":{"text":"⚡ 140","color":"#FFD23F","val":140}}
+  ✓  17 [chromium] › tests/e2e/hud_mode_exp.spec.ts:165:3 › ⚡ số nhảy xanh/đỏ rồi về vàng @1920x1080 (39.7s)
+  ✓  18 [chromium] › tests/e2e/hud_mode_exp.spec.ts:206:5 › Chân dung mở bảng nhân vật · cảm ứng · mê cung @667x375 (23.8s)
+  ✓  19 [chromium] › tests/e2e/hud_mode_exp.spec.ts:206:5 › Chân dung mở bảng nhân vật · cảm ứng · làng @667x375 (23.2s)
+  ✓  20 [chromium] › tests/e2e/hud_mode_exp.spec.ts:206:5 › Chân dung mở bảng nhân vật · chuột · mê cung @1920x1080 (23.0s)
+  ✓  21 [chromium] › tests/e2e/hud_mode_exp.spec.ts:206:5 › Chân dung mở bảng nhân vật · chuột · làng @1920x1080 (20.8s)
+
+
+  1) [chromium] › tests/e2e/hud_mode_exp.spec.ts:165:3 › ⚡ số nhảy xanh/đỏ rồi về vàng @667x375 ────
+
+    TimeoutError: page.waitForFunction: Timeout 5000ms exceeded.
+
+      181 |     // Mặc lại → tăng.
+      182 |     await app("const id = app.store.get().charId; const v = app.service.view(id); for (const i of v.items.values()) if (i.state === 'OWNED') await app.service.dispatch({ type: 'item.equip', charId: id, requestId: 'pe-' + i.id, itemId: i.id });");
+    > 183 |     const up = await (await page.waitForFunction(() => {
+          |                                  ^
+      184 |       const h = window.__mca!.hud() as unknown as { powerText: { text: string; style: { color: string } }; powerVal: number };
+      185 |       const color = h.powerText.style.color.toUpperCase();
+      186 |       return color !== '#FFD23F' ? { text: h.powerText.text, color, val: h.powerVal } : null; // chụp ngay lúc đang đếm
+        at /Users/harry/.claude/jobs/51cfd598/tmp/je432/tests/e2e/hud_mode_exp.spec.ts:183:34
+
+    Error Context: ../je432out/pw_hud_mode_exp/e2e-hud_mode_exp-⚡-số-nhảy-xanh-đỏ-rồi-về-vàng-667x375-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../je432out/pw_hud_mode_exp/e2e-hud_mode_exp-⚡-số-nhảy-xanh-đỏ-rồi-về-vàng-667x375-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../je432out/pw_hud_mode_exp/e2e-hud_mode_exp-⚡-số-nhảy-xanh-đỏ-rồi-về-vàng-667x375-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/hud_mode_exp.spec.ts:165:3 › ⚡ số nhảy xanh/đỏ rồi về vàng @667x375 ─────
+  20 passed (9.1m)

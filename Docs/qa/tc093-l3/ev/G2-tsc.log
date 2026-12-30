@@ -1,0 +1,2 @@
+npx tsc --noEmit  7.40s user 0.76s system 96% cpu 8.465 total
+tsc exit 0

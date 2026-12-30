@@ -1,0 +1,40 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/dr08_touch_keys.spec.ts:38:3 › DR-08 cảm ứng 667×375 (18.6s)
+  ✘  2 [chromium] › tests/e2e/dr08_touch_keys.spec.ts:38:3 › DR-08 cảm ứng 932×430 (14.6s)
+  ✓  3 [chromium] › tests/e2e/dr08_touch_keys.spec.ts:38:3 › DR-08 cảm ứng 812×375 (18.1s)
+  ✓  4 [chromium] › tests/e2e/dr08_touch_keys.spec.ts:100:1 › PC 1920×1080: chữ phím J/K/L/␣ giữ như cũ (AC-E1-2-7), ảnh (12.3s)
+
+
+  1) [chromium] › tests/e2e/dr08_touch_keys.spec.ts:38:3 › DR-08 cảm ứng 932×430 ───────────────────
+
+    Error: touch-k
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "🔒"
+    Received string:    "3"
+
+      63 |     expect(locked.length, 'có nút khoá').toBeGreaterThan(0);
+      64 |     for (const l of locked) {
+    > 65 |       expect(l!.text, l!.id).toContain('🔒');
+         |                              ^
+      66 |       expect(l!.text, l!.id).toMatch(/\d/);
+      67 |       expect(l!.numPx, l!.id).toBeGreaterThanOrEqual(16);
+      68 |       expect(l!.numPx, l!.id).toBeGreaterThan(l!.keyPx - 0.01 > 0 ? 0 : 0);
+        at /Users/harry/.claude/jobs/51cfd598/tmp/je432/tests/e2e/dr08_touch_keys.spec.ts:65:30
+
+    Error Context: ../je432out/pw_dr08_touch_keys/e2e-dr08_touch_keys-DR-08-cảm-ứng-932×430-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../je432out/pw_dr08_touch_keys/e2e-dr08_touch_keys-DR-08-cảm-ứng-932×430-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../je432out/pw_dr08_touch_keys/e2e-dr08_touch_keys-DR-08-cảm-ứng-932×430-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/dr08_touch_keys.spec.ts:38:3 › DR-08 cảm ứng 932×430 ────────────────────
+  3 passed (1.3m)

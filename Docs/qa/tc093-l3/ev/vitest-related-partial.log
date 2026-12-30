@@ -1,0 +1,24 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/je432
+
+ ❯ src/services/local/talents.test.ts (12 tests | 1 failed) 359ms
+   ❯ save cũ ⇄ mới (migration, round-trip) (2)
+     × AC-091-8-6 · save 0.9.0 (không cờ tal / mastery) mở với TALENT_LIVE bật: cây trống, 8 điểm, mọi tầng khoá tới khi xong Thử Luyện, ⭐ 0, đồ giữ nguyên 242ms
+ ❯ src/domain/shop/shop.test.ts (4 tests | 1 failed) 72608ms
+   ❯ cửa hàng — sinh hàng (4)
+     × SHOP-05 · độ hiếm mỗi ô hội tụ 55/30/12/2,8/0,2 (χ² trên 1.000.000 ô) 66774ms
+ ❯ src/sim/layers.test.ts (5 tests | 1 failed) 501357ms
+   ❯ đường nhiều lớp Lâu Đài Nhật Nguyệt (5)
+     × bot đi hết mê cung Lâu Đài có cầu (mở rương, tới lối thoát) 500538ms
+
+[NET-LAG-02 đo] bấm→thấy đi: không đoán 20 khung (334 ms) · tự đoán 2 khung (33 ms)
+ ❯ src/services/local/wave1b.test.ts (13 tests | 4 failed) 411ms
+   ❯ đợt 1B trên MemoryStorage (6)
+     × chọn thưởng boss: cần đã thanh tẩy, một lần mỗi (nhân vật, boss), nhận đúng món 111ms
+     × lượt chọn boss còn treo (đóng app trước khi chọn) được mời lại, chỉ một lần, không trùng 2ms
+   ❯ đợt 1B trên IdbStorage (6)
+     × chọn thưởng boss: cần đã thanh tẩy, một lần mỗi (nhân vật, boss), nhận đúng món 170ms
+     × lượt chọn boss còn treo (đóng app trước khi chọn) được mời lại, chỉ một lần, không trùng 50ms
+ ❯ src/sim/sunmoon.test.ts (3 tests | 1 failed) 681042ms
+   ❯ Lâu Đài · đĩa Nhật/Nguyệt (3)
+     × bot hết được mê cung Lâu Đài (biết đổi pha khi bị chắn) 677785ms

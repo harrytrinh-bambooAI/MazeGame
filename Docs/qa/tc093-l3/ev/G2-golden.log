@@ -1,0 +1,10 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/je432
+
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  35 passed | 3 skipped (38)
+   Start at  06:49:21
+   Duration  216.59s (tests 94%, transform 5%, import 2%)
+
+golden exit 0

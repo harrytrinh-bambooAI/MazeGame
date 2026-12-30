@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/dr08_touch_keys.spec.ts:38:3 › DR-08 cảm ứng 932×430 (13.6s)
+
+  1 passed (16.0s)

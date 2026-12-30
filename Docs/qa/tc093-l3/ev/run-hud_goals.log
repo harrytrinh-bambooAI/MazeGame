@@ -1,0 +1,11 @@
+
+Running 6 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/hud_goals.spec.ts:55:5 › HUD mục tiêu · 667x375 › mê cung: hàng icon + số, không chữ dài, không đè cần ảo/nút; bật "chữ đầy đủ" thì có chữ (23.8s)
+  ✓  2 [chromium] › tests/e2e/hud_goals.spec.ts:78:5 › HUD mục tiêu · 667x375 › làng: hàng icon 🌲⬆️; chữ đầy đủ khi bật công tắc (20.8s)
+  ✓  3 [chromium] › tests/e2e/hud_goals.spec.ts:99:5 › HUD mục tiêu · 667x375 › công tắc "chữ đầy đủ" có trong Cài đặt, mặc định tắt (21.5s)
+  ✓  4 [chromium] › tests/e2e/hud_goals.spec.ts:55:5 › HUD mục tiêu · 932x430 › mê cung: hàng icon + số, không chữ dài, không đè cần ảo/nút; bật "chữ đầy đủ" thì có chữ (17.8s)
+  ✓  5 [chromium] › tests/e2e/hud_goals.spec.ts:78:5 › HUD mục tiêu · 932x430 › làng: hàng icon 🌲⬆️; chữ đầy đủ khi bật công tắc (21.2s)
+  ✓  6 [chromium] › tests/e2e/hud_goals.spec.ts:99:5 › HUD mục tiêu · 932x430 › công tắc "chữ đầy đủ" có trong Cài đặt, mặc định tắt (22.3s)
+
+  6 passed (2.2m)

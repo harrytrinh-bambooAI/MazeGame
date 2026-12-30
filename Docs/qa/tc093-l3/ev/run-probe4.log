@@ -1,0 +1,53 @@
+
+Running 5 tests using 1 worker
+
+P4| GAUGE B932: ★/☆=0 · aria="Cỗ máy Sét Nhảy: nhảy 1 lần, 3 sao" · hotspot 56×44 · đáy dải 122.9 ≤ 122.9 (0.9.2) · cuộn 0
+P4| GAUGE B932: hộp="Sét Nhảy · Sét nhảy sang quái gần, yếu dần" (42 ký tự) · chạm ngoài đóng=true
+  ✓  1 [chromium] › tests/e2e/probe4_je432.spec.ts:38:5 › probe4 B932 › B932 · 3-3/3-4/3-5/3-6 đồng hồ cỗ máy (37.9s)
+P4| GAUGE C812sa21: ★/☆=0 · aria="Cỗ máy Sét Nhảy: nhảy 1 lần, 3 sao" · hotspot 49×44 · đáy dải 107.8 ≤ 107.8 (0.9.2) · cuộn 0
+P4| GAUGE C812sa21: hộp="Sét Nhảy · Sét nhảy sang quái gần, yếu dần" (42 ký tự) · chạm ngoài đóng=true
+  ✓  2 [chromium] › tests/e2e/probe4_je432.spec.ts:38:5 › probe4 C812sa21 › C812sa21 · 3-3/3-4/3-5/3-6 đồng hồ cỗ máy (35.5s)
+P4| CHIP: mê cung chip=1 hotspot=true "Quái Lv"=0 · Làng chip(text 👾 đang hiện)=0 hotspot=false mobLv=null "Quái Lv"=0
+  ✓  3 [chromium] › tests/e2e/probe4_je432.spec.ts:78:3 › probe4 A667 › 3-12 · Làng không chip 👾; rừng có chip; không "Quái Lv" (20.6s)
+P4| RESIZE2 B932 objective: panel(656,15,259×86) hotspot(656,15,259×86) lệch tâm 0.3px
+P4| RESIZE2 B932 clock: panel(878,23,30×30) hotspot(871,16,44×44) lệch tâm 0.0px
+P4| RESIZE2 C812sa21 objective: panel(532,13,227×76) hotspot(532,13,227×76) lệch tâm 0.1px
+P4| RESIZE2 C812sa21 clock: panel(727,20,26×26) hotspot(718,11,44×44) lệch tâm 0.0px
+P4| RESIZE2 A667 objective: panel(429,13,224×75) hotspot(429,13,224×75) lệch tâm 0.5px
+P4| RESIZE2 A667 clock: panel(620,20,26×26) hotspot(611,11,44×44) lệch tâm 0.0px
+  ✓  4 [chromium] › tests/e2e/probe4_je432.spec.ts:96:3 › probe4 A667 › X-6 · đổi A → B → C giữa ván (C = 812 + vùng an toàn sa21): hotspot trùng hình vẽ (28.1s)
+P4| PC1920 chữ bật: khung 651×217
+P4| PC1920 chữ tắt: khung 651×116
+P4| PC1920: bật 217 vs 232 (-6.5 %) · tắt 116 vs 132 (-11.9 %)
+  ✘  5 [chromium] › tests/e2e/probe4_je432.spec.ts:123:3 › probe4 PC › R-8b · 1920×1080: khung mục tiêu chữ bật ≈ 232, chữ tắt ≈ 132 (±10 %) (18.4s)
+
+
+  1) [chromium] › tests/e2e/probe4_je432.spec.ts:123:3 › probe4 PC › R-8b · 1920×1080: khung mục tiêu chữ bật ≈ 232, chữ tắt ≈ 132 (±10 %) 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0.1
+    Received:    0.11931818181818188
+
+      141 |     say(`PC1920: bật ${f.toFixed(0)} vs 232 (${((f / 232 - 1) * 100).toFixed(1)} %) · tắt ${i.toFixed(0)} vs 132 (${((i / 132 - 1) * 100).toFixed(1)} %)`);
+      142 |     expect(Math.abs(f / 232 - 1)).toBeLessThanOrEqual(0.1);
+    > 143 |     expect(Math.abs(i / 132 - 1)).toBeLessThanOrEqual(0.1);
+          |                                   ^
+      144 |   });
+      145 | });
+      146 |
+        at /Users/harry/.claude/jobs/51cfd598/tmp/je432/tests/e2e/probe4_je432.spec.ts:143:35
+
+    Error Context: ../je432out/pw_probe4/e2e-probe4_je432-probe4-PC-51867-ật-≈-232-chữ-tắt-≈-132-±10--chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../je432out/pw_probe4/e2e-probe4_je432-probe4-PC-51867-ật-≈-232-chữ-tắt-≈-132-±10--chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../je432out/pw_probe4/e2e-probe4_je432-probe4-PC-51867-ật-≈-232-chữ-tắt-≈-132-±10--chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/probe4_je432.spec.ts:123:3 › probe4 PC › R-8b · 1920×1080: khung mục tiêu chữ bật ≈ 232, chữ tắt ≈ 132 (±10 %) 
+  4 passed (2.4m)

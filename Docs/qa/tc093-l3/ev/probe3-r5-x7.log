@@ -1,0 +1,19 @@
+R5 A667: nút hiện=touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-lantern,touch-pause,touch-bag,touch-hint · thiếu=- · cạnh<44=- · hit-test hỏng=- · khung chồng=[touch-j×touch-l(khung chồng 11×11, tâm cách 83 so bán kính tổng 70)]
+R5 A667: aria=touch-j="touch-j" | touch-k="touch-k" | touch-l="touch-l" | touch-space="Khoá · mở ở cấp 20" | touch-e="Dùng" | touch-potion="Máu" | touch-lantern="Đèn lồng" | touch-pause="Dừng" | touch-bag="Balo" | touch-hint="Gợi ý"
+R5 A667: Máu chạm → hp 112 → 247
+R5 A667: chiêu touch-j[touch-j] → attack>idle | touch-k[touch-k] → cast+cd>idle+cd | touch-l[touch-l] → cast+cd>idle+cd | touch-space[Khoá · mở ở cấp 20] → idle
+R5 A667: chạy bình thường Δt=233ms · sau Dừng Δt=0ms · screen=paused
+R5 B932: nút hiện=touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-lantern,touch-pause,touch-bag,touch-hint · thiếu=- · cạnh<44=- · hit-test hỏng=- · khung chồng=[touch-j×touch-l(khung chồng 15×15, tâm cách 93 so bán kính tổng 81)]
+R5 B932: aria=touch-j="touch-j" | touch-k="touch-k" | touch-l="touch-l" | touch-space="Khoá · mở ở cấp 20" | touch-e="Dùng" | touch-potion="Máu" | touch-lantern="Đèn lồng" | touch-pause="Dừng" | touch-bag="Balo" | touch-hint="Gợi ý"
+R5 B932: Máu chạm → hp 112 → 245
+R5 B932: chiêu touch-j[touch-j] → attack>idle | touch-k[touch-k] → cast+cd>idle+cd | touch-l[touch-l] → cast+cd>idle+cd | touch-space[Khoá · mở ở cấp 20] → idle
+R5 B932: chạy bình thường Δt=100ms · sau Dừng Δt=0ms · screen=paused
+R5 C812sa21: nút hiện=touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-lantern,touch-pause,touch-bag,touch-hint · thiếu=- · cạnh<44=- · hit-test hỏng=- · khung chồng=[touch-j×touch-l(khung chồng 11×11, tâm cách 83 so bán kính tổng 70)]
+R5 C812sa21: aria=touch-j="touch-j" | touch-k="touch-k" | touch-l="touch-l" | touch-space="Khoá · mở ở cấp 20" | touch-e="Dùng" | touch-potion="Máu" | touch-lantern="Đèn lồng" | touch-pause="Dừng" | touch-bag="Balo" | touch-hint="Gợi ý"
+R5 C812sa21: Máu chạm → hp 112 → 244
+R5 C812sa21: chiêu touch-j[touch-j] → attack>idle | touch-k[touch-k] → cast+cd>idle+cd | touch-l[touch-l] → cast+cd>idle+cd | touch-space[Khoá · mở ở cấp 20] → idle
+R5 C812sa21: chạy bình thường Δt=100ms · sau Dừng Δt=0ms · screen=paused
+X7b (talents.live=false): gaugeInfo=null · hotspot gauge hiện=false · panel=status,objective,minimap,clock · nút HUD hiện không tên=0 · lỗi console=0 
+R5 A667: nút hiện=touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-lantern,touch-pause,touch-bag,touch-hint · thiếu=- · cạnh<44=- · hit-test hỏng=- · khung chồng=[touch-j×touch-l(khung chồng 11×11, tâm cách 83 so bán kính tổng 70)]
+R5 A667: aria=touch-j="touch-j" | touch-k="touch-k" | touch-l="touch-l" | touch-space="touch-space" | touch-e="Dùng" | touch-potion="Máu" | touch-lantern="Đèn lồng" | touch-pause="Dừng" | touch-bag="Balo" | touch-hint="Gợi ý"
+R5 A667: Máu chạm → hp 190 → 421

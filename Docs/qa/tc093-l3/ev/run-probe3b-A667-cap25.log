@@ -1,0 +1,11 @@
+
+Running 1 test using 1 worker
+
+P3| R5 A667: nút hiện=touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-lantern,touch-pause,touch-bag,touch-hint · thiếu=- · cạnh<44=- · hit-test hỏng=- · khung chồng=[touch-j×touch-l(khung chồng 11×11, tâm cách 83 so bán kính tổng 70)]
+P3| R5 A667: aria=touch-j="touch-j" | touch-k="touch-k" | touch-l="touch-l" | touch-space="touch-space" | touch-e="Dùng" | touch-potion="Máu" | touch-lantern="Đèn lồng" | touch-pause="Dừng" | touch-bag="Balo" | touch-hint="Gợi ý"
+P3| R5 A667: Máu chạm → hp 190 → 421
+P3| R5 A667: chiêu touch-j[touch-j] → attack>idle | touch-k[touch-k] → idle+cd | touch-l[touch-l] → cast+cd>idle+cd | touch-space[touch-space] → cast+cd>idle+cd
+P3| R5 A667: chạy bình thường Δt=633ms · sau Dừng Δt=0ms · screen=paused
+  ✓  1 [chromium] › tests/e2e/probe3_je432.spec.ts:36:5 › probe3 A667 › A667 · R-5: 10 nút chạm: hit-test, không giao, tác dụng (1.4m)
+
+  1 passed (1.4m)

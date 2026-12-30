@@ -1,0 +1,56 @@
+SCAN A667: 18 phần tử tương tác · ids=touch-controls,touch-joystick,touch-map,touch-objective,touch-status,touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-pause,touch-bag,touch-hint,debug-toggle,clock,mob-level,machine-gauge
+SCAN A667: không tên=[touch-joystick] · cạnh<44=[] · ngoài vùng an toàn=[] · cuộn dọc=0 · lỗi console=0
+NAMES A667: touch-controls="Chém🔒3🔒3🔒3DùngMáu330📖ĐổiDừngBaloGợi " | touch-joystick="" | touch-map="Bản đồ lớn" | touch-objective="Mục tiêu: Tìm chìa khóa hình lá mở cổng " | touch-status="Bảng nhân vật" | touch-j="touch-j" | touch-k="Khoá · mở ở cấp 3" | touch-l="Khoá · mở ở cấp 3" | touch-space="Khoá · mở ở cấp 3" | touch-e="Dùng" | touch-potion="Máu" | touch-pause="Dừng" | touch-bag="Balo" | touch-hint="Gợi ý" | debug-toggle="DEBUG ▸" | clock="Ngày · còn 5:00" | mob-level="Cấp quái trong màn: 2" | machine-gauge="Cỗ máy Khiên Dày Lên: 0 trên 4 lớp, 0 sa"
+PANELS A667: status[15,13,220×94] objective[429,13,224×75] engine-gauge[18,108,57×13] minimap[15,120,119×119] clock[620,20,26×26]
+OBJ A667 Làng [village] load=true: hàng1="🌲 ⬆️" · hàng2="Làng Đom Đóm · đi tới cổng Rừng (phía trên) để lên đường" · aria="Mục tiêu: Làng Đom Đóm · đi tới cổng Rừng (phía trên) để lên đường" · rỗng=false
+OBJ A667 Rừng chìa/cổng [gen:forest:je432] load=true: hàng1="  0/2 → 🚪" · hàng2="Tìm chìa khóa hình lá mở cổng · còn 2 cửa · có 0 chìa" · aria="Mục tiêu: Tìm chìa khóa hình lá mở cổng · còn 2 cửa · có 0 chìa" · rỗng=false
+OBJ A667 Boss [boss:forest] load=true: hàng1="⚔️ → 🚪" · hàng2="Thanh tẩy Gấu Rêu, rồi ra cổng" · aria="Mục tiêu: Thanh tẩy Gấu Rêu, rồi ra cổng" · rỗng=false
+OBJ A667 Đua [race:forest:2] load=true: hàng1="🏁 Về đích" · hàng2="🏁 Về đích" · aria="Mục tiêu: 🏁 Về đích" · rỗng=false
+OBJ A667 Đua xe mỏ [race:crystal_mine:1|t=cart] load=true: hàng1="🛤️ Né đá → 🏁" · hàng2="🛤️ Né đá → 🏁" · aria="Mục tiêu: 🛤️ Né đá → 🏁" · rỗng=false
+OBJ A667 Đua bẫy [race:forest:1|t=trap] load=true: hàng1="⚡ Canh nhịp → 🏁" · hàng2="⚡ Canh nhịp → 🏁" · aria="Mục tiêu: ⚡ Canh nhịp → 🏁" · rỗng=false
+OBJ A667 Nhanh [quick:forest:je432] load=true: hàng1="  → 🚪 → 🏁" · hàng2="🔑 → 🚪 → 🏁" · aria="Mục tiêu: 🔑 → 🚪 → 🏁" · rỗng=false
+OBJ A667: lỗi console=0 
+SCAN B932: 18 phần tử tương tác · ids=touch-controls,touch-joystick,touch-map,touch-objective,touch-status,touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-pause,touch-bag,touch-hint,debug-toggle,clock,mob-level,machine-gauge
+SCAN B932: không tên=[touch-joystick] · cạnh<44=[] · ngoài vùng an toàn=[] · cuộn dọc=0 · lỗi console=0
+NAMES B932: touch-controls="Chém🔒3🔒3🔒3DùngMáu330📖ĐổiDừngBaloGợi " | touch-joystick="" | touch-map="Bản đồ lớn" | touch-objective="Mục tiêu: Tìm chìa khóa hình lá mở cổng " | touch-status="Bảng nhân vật" | touch-j="touch-j" | touch-k="Khoá · mở ở cấp 3" | touch-l="Khoá · mở ở cấp 3" | touch-space="Khoá · mở ở cấp 3" | touch-e="Dùng" | touch-potion="Máu" | touch-pause="Dừng" | touch-bag="Balo" | touch-hint="Gợi ý" | debug-toggle="DEBUG ▸" | clock="Ngày · còn 5:00" | mob-level="Cấp quái trong màn: 2" | machine-gauge="Cỗ máy Khiên Dày Lên: 0 trên 4 lớp, 0 sa"
+PANELS B932: status[17,15,251×107] objective[656,15,259×86] engine-gauge[20,123,65×15] minimap[17,137,135×135] clock[878,23,30×30]
+OBJ B932 Làng [village] load=true: hàng1="🌲 ⬆️" · hàng2="Làng Đom Đóm · đi tới cổng Rừng (phía trên) để lên đường" · aria="Mục tiêu: Làng Đom Đóm · đi tới cổng Rừng (phía trên) để lên đường" · rỗng=false
+OBJ B932 Rừng chìa/cổng [gen:forest:je432] load=true: hàng1="  0/2 → 🚪" · hàng2="Tìm chìa khóa hình lá mở cổng · còn 2 cửa · có 0 chìa" · aria="Mục tiêu: Tìm chìa khóa hình lá mở cổng · còn 2 cửa · có 0 chìa" · rỗng=false
+OBJ B932 Boss [boss:forest] load=true: hàng1="⚔️ → 🚪" · hàng2="Thanh tẩy Gấu Rêu, rồi ra cổng" · aria="Mục tiêu: Thanh tẩy Gấu Rêu, rồi ra cổng" · rỗng=false
+OBJ B932 Đua [race:forest:2] load=true: hàng1="🏁 Về đích" · hàng2="🏁 Về đích" · aria="Mục tiêu: 🏁 Về đích" · rỗng=false
+OBJ B932 Đua xe mỏ [race:crystal_mine:1|t=cart] load=true: hàng1="🛤️ Né đá → 🏁" · hàng2="🛤️ Né đá → 🏁" · aria="Mục tiêu: 🛤️ Né đá → 🏁" · rỗng=false
+OBJ B932 Đua bẫy [race:forest:1|t=trap] load=true: hàng1="⚡ Canh nhịp → 🏁" · hàng2="⚡ Canh nhịp → 🏁" · aria="Mục tiêu: ⚡ Canh nhịp → 🏁" · rỗng=false
+OBJ B932 Nhanh [quick:forest:je432] load=true: hàng1="  → 🚪 → 🏁" · hàng2="🔑 → 🚪 → 🏁" · aria="Mục tiêu: 🔑 → 🚪 → 🏁" · rỗng=false
+OBJ B932: lỗi console=0 
+SCAN C812sa21: 18 phần tử tương tác · ids=touch-controls,touch-joystick,touch-map,touch-objective,touch-status,touch-j,touch-k,touch-l,touch-space,touch-e,touch-potion,touch-pause,touch-bag,touch-hint,debug-toggle,clock,mob-level,machine-gauge
+SCAN C812sa21: không tên=[touch-joystick] · cạnh<44=[] · ngoài vùng an toàn=[touch-controls(x0..812, y..375); touch-joystick(x0..406, y..375); debug-toggle(x372..440, y..371)] · cuộn dọc=0 · lỗi console=0
+NAMES C812sa21: touch-controls="Chém🔒3🔒3🔒3DùngMáu330📖ĐổiDừngBaloGợi " | touch-joystick="" | touch-map="Bản đồ lớn" | touch-objective="Mục tiêu: Tìm chìa khóa hình lá mở cổng " | touch-status="Bảng nhân vật" | touch-j="touch-j" | touch-k="Khoá · mở ở cấp 3" | touch-l="Khoá · mở ở cấp 3" | touch-space="Khoá · mở ở cấp 3" | touch-e="Dùng" | touch-potion="Máu" | touch-pause="Dừng" | touch-bag="Balo" | touch-hint="Gợi ý" | debug-toggle="DEBUG ▸" | clock="Ngày · còn 5:00" | mob-level="Cấp quái trong màn: 2" | machine-gauge="Cỗ máy Khiên Dày Lên: 0 trên 4 lớp, 0 sa"
+PANELS C812sa21: status[53,13,220×94] objective[532,13,227×76] engine-gauge[56,108,57×13] minimap[53,120,100×100] clock[727,20,26×26]
+OBJ C812sa21 Làng [village] load=true: hàng1="🌲 ⬆️" · hàng2="Làng Đom Đóm · đi tới cổng Rừng (phía trên) để lên đường" · aria="Mục tiêu: Làng Đom Đóm · đi tới cổng Rừng (phía trên) để lên đường" · rỗng=false
+OBJ C812sa21 Rừng chìa/cổng [gen:forest:je432] load=true: hàng1="  0/2 → 🚪" · hàng2="Tìm chìa khóa hình lá mở cổng · còn 2 cửa · có 0 chìa" · aria="Mục tiêu: Tìm chìa khóa hình lá mở cổng · còn 2 cửa · có 0 chìa" · rỗng=false
+OBJ C812sa21 Boss [boss:forest] load=true: hàng1="⚔️ → 🚪" · hàng2="Thanh tẩy Gấu Rêu, rồi ra cổng" · aria="Mục tiêu: Thanh tẩy Gấu Rêu, rồi ra cổng" · rỗng=false
+OBJ C812sa21 Đua [race:forest:2] load=true: hàng1="🏁 Về đích" · hàng2="🏁 Về đích" · aria="Mục tiêu: 🏁 Về đích" · rỗng=false
+OBJ C812sa21 Đua xe mỏ [race:crystal_mine:1|t=cart] load=true: hàng1="🛤️ Né đá → 🏁" · hàng2="🛤️ Né đá → 🏁" · aria="Mục tiêu: 🛤️ Né đá → 🏁" · rỗng=false
+OBJ C812sa21 Đua bẫy [race:forest:1|t=trap] load=true: hàng1="⚡ Canh nhịp → 🏁" · hàng2="⚡ Canh nhịp → 🏁" · aria="Mục tiêu: ⚡ Canh nhịp → 🏁" · rỗng=false
+OBJ C812sa21 Nhanh [quick:forest:je432] load=true: hàng1="  → 🚪 → 🏁" · hàng2="🔑 → 🚪 → 🏁" · aria="Mục tiêu: 🔑 → 🚪 → 🏁" · rỗng=false
+OBJ C812sa21: lỗi console=0 
+CLOCK rect 611,11 44×44
+PHA ngay time=1000: phase=day nightSoon=false aria="Ngày · còn 4:59"
+PHA hoanghon time=290000: phase=day nightSoon=true aria="Sắp tối · 0:10"
+PHA dem time=400000: phase=night nightSoon=false aria="Đêm · trời sáng sau 3:20"
+PHA binhminh time=610000: phase=dawn nightSoon=false aria="Trời sáng dần · tầm nhìn rộng ra · 4:50"
+REDUCE: trước dom=0 tween=0 · 10 mẫu (dom+tween)=0,0,0,0,0,0,0,0,0,0 · keyPulse max=0 · phần tử có CSS animation=0
+RESIZE B932 objective: panel(656,15,259×86) hotspot(656,15,259×86) lệch tâm 0.3px
+RESIZE B932 clock: panel(878,23,30×30) hotspot(871,16,44×44) lệch tâm 0.0px
+RESIZE B932: không tên=[touch-joystick] · <44=[]
+RESIZE A667 objective: panel(429,13,224×75) hotspot(429,13,224×75) lệch tâm 0.5px
+RESIZE A667 clock: panel(620,20,26×26) hotspot(611,11,44×44) lệch tâm 0.0px
+RESIZE A667: không tên=[touch-joystick] · <44=[]
+RESIZE B932 objective: panel(656,15,259×86) hotspot(656,15,259×86) lệch tâm 0.3px
+RESIZE B932 clock: panel(878,23,30×30) hotspot(871,16,44×44) lệch tâm 0.0px
+RESIZE B932: không tên=[touch-joystick] · <44=[]
+X7: gauge hotspot=1 · panel gauge=1 · gaugeInfo={"label":"Cỗ máy Khiên Dày Lên: 0 trên 4 lớp, 0 sao","rect":{"x":17.599999999999998,"y":107.79885309298476,"w":57.199999999999996,"h":13.199859562406298}} · hotspot rỗng(w/h=0 hoặc không tên)=1 · lỗi console=0
+LEFTY phải: potion={"x":587,"y":148,"w":52,"h":52} ␣={"x":583,"y":210,"w":56,"h":56} E={"x":432,"y":298,"w":61,"h":61}
+LEFTY trái: potion={"x":179,"y":239,"w":52,"h":52} ␣={"x":28,"y":210,"w":56,"h":56} E={"x":174,"y":298,"w":61,"h":61}
+LEFTY: Máu trái nằm trên hàng ␣ (bottom 291 ≤ ␣.y 210): false
+PC1920: objective=651×217 · cuộn=0 · cạnh<44=[] · chữ phím trong HUD=[] · phần tử=4

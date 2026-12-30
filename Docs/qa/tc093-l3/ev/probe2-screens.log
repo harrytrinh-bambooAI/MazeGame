@@ -1,0 +1,62 @@
+A667 · 1-dangky: phần tử=9 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[register-name] · chữ tạm=false
+A667 · đăng ký: animation đang chạy (giảm chuyển động=true)=[] (0)
+A667 · 2-chonnguoi: phần tử=8 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+A667 · chọn người: animation đang chạy=0
+A667 · 3-canct-bag: phần tử=30 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+A667 · 3-canct-shop: phần tử=20 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[item-line (20..200,465); item-line (206..386,465)] · chuỗi cấm=[] · input=[] · chữ tạm=false
+A667 · 3-canct-craft: phần tử=9 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+A667 · 3-canct-pet: phần tử=8 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+A667 · 3-canct-mapskin: phần tử=17 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+A667 · 3-canct-collection: phần tử=13 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+A667 · 4-van: phần tử=18 · cuộn(doc=0, khối=0) · không tên=[touch-joystick] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+A667 · ván: animation DOM=0 · tween HUD=0
+A667 · nhật ký: KHÔNG mở được bằng chạm khung (TimeoutError: locator.tap: Timeout 4000ms exceeded.
+Call log:
+[2m  - waiting fo)
+A667 · lỗi trang=0
+B932 · 1-dangky: phần tử=9 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[register-name] · chữ tạm=false
+B932 · đăng ký: animation đang chạy (giảm chuyển động=true)=[] (0)
+B932 · 2-chonnguoi: phần tử=8 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+B932 · chọn người: animation đang chạy=0
+B932 · 3-canct-bag: phần tử=30 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+B932 · 3-canct-shop: phần tử=20 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+B932 · 3-canct-craft: phần tử=9 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+B932 · 3-canct-pet: phần tử=8 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+B932 · 3-canct-mapskin: phần tử=17 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+B932 · 3-canct-collection: phần tử=13 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+B932 · 4-van: phần tử=18 · cuộn(doc=0, khối=0) · không tên=[touch-joystick] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+B932 · ván: animation DOM=0 · tween HUD=0
+B932 · nhật ký: KHÔNG mở được bằng chạm khung (TimeoutError: locator.tap: Timeout 4000ms exceeded.
+Call log:
+[2m  - waiting fo)
+B932 · lỗi trang=0
+C812sa21 · 1-dangky: phần tử=9 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[register-name] · chữ tạm=false
+C812sa21 · đăng ký: animation đang chạy (giảm chuyển động=true)=[] (0)
+C812sa21 · 2-chonnguoi: phần tử=8 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+C812sa21 · chọn người: animation đang chạy=0
+C812sa21 · 3-canct-bag: phần tử=30 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+C812sa21 · 3-canct-shop: phần tử=20 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[item-line (59..259,389); item-line (265..465,389); item-line (59..259,482); item-line (265..465,482)] · chuỗi cấm=[] · input=[] · chữ tạm=false
+C812sa21 · 3-canct-craft: phần tử=9 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+C812sa21 · 3-canct-pet: phần tử=8 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+C812sa21 · 3-canct-mapskin: phần tử=17 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+C812sa21 · 3-canct-collection: phần tử=13 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+C812sa21 · 4-van: phần tử=18 · cuộn(doc=0, khối=0) · không tên=[touch-joystick] · cạnh<44=[] · ngoài vùng an toàn=[touch-controls(0..812,375); touch-joystick(0..406,375); debug-toggle(372..440,371)] · chuỗi cấm=[] · input=[] · chữ tạm=false
+C812sa21 · ván: animation DOM=0 · tween HUD=0
+C812sa21 · nhật ký: KHÔNG mở được bằng chạm khung (TimeoutError: locator.tap: Timeout 4000ms exceeded.
+Call log:
+[2m  - waiting fo)
+C812sa21 · lỗi trang=0
+D1920 · 1-dangky: phần tử=9 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[register-name] · chữ tạm=false
+D1920 · đăng ký: animation đang chạy (giảm chuyển động=false)=[] (0)
+D1920 · 2-chonnguoi: phần tử=8 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+D1920 · chọn người: animation đang chạy=0
+D1920 · 3-canct-bag: phần tử=30 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+D1920 · 3-canct-shop: phần tử=20 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+D1920 · 3-canct-craft: phần tử=9 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+D1920 · 3-canct-pet: phần tử=8 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+D1920 · 3-canct-mapskin: phần tử=17 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+D1920 · 3-canct-collection: phần tử=13 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+D1920 · 4-van: phần tử=17 · cuộn(doc=0, khối=0) · không tên=[] · cạnh<44=[] · ngoài vùng an toàn=[] · chuỗi cấm=[] · input=[] · chữ tạm=false
+D1920 · ván: animation DOM=0 · tween HUD=0
+D1920 · nhật ký: KHÔNG mở được bằng chạm khung (Error: locator.tap: The page does not support tap. Use hasTouch context option t)
+D1920 · lỗi trang=0

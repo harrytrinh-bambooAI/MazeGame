@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/dr20_potion_row.spec.ts:39:3 › DR-20 Máu 667×375 (11.6s)
+  ✓  2 [chromium] › tests/e2e/dr20_potion_row.spec.ts:39:3 › DR-20 Máu 932×430 (16.7s)
+  ✓  3 [chromium] › tests/e2e/dr20_potion_row.spec.ts:39:3 › DR-20 Máu 812×375 (16.5s)
+  ✓  4 [chromium] › tests/e2e/dr20_potion_row.spec.ts:59:1 › DR-20 đèn lồng: cạnh Máu, cùng hàng, không giao (667×375) (15.6s)
+
+  4 passed (1.1m)

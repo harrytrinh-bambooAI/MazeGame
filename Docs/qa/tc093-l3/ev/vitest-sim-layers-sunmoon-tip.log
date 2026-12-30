@@ -1,0 +1,28 @@
+
+ RUN  v5.0.4 /Users/harry/.claude/jobs/51cfd598/tmp/je432
+
+ ❯ src/sim/sunmoon.test.ts (3 tests | 1 failed) 344912ms
+   ❯ Lâu Đài · đĩa Nhật/Nguyệt (3)
+     × bot hết được mê cung Lâu Đài (biết đổi pha khi bị chắn) 344407ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sim/sunmoon.test.ts > Lâu Đài · đĩa Nhật/Nguyệt > bot hết được mê cung Lâu Đài (biết đổi pha khi bị chắn)
+Error: Test timed out in 300000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/sim/sunmoon.test.ts:46:3
+     44|   });
+     45|
+     46|   it('bot hết được mê cung Lâu Đài (biết đổi pha khi bị chắn)', () => {
+       |   ^
+     47|     for (const seed of ['sb-1', 'sb-2', 'sb-3']) {
+     48|       const g = gen(seed);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 7 passed (8)
+   Start at  07:51:14
+   Duration  345.46s (tests 100%)
+

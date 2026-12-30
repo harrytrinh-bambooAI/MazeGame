@@ -1,0 +1,6 @@
+# talents.test.ts AC-091-8-6 bisect (Jennie K-251230-432, 30/12)
+v0.9.2 (20566a5f):  Tests 12 passed (12)
+fa718cd2 (E1-6): Tests 12 passed (12)
+c8d0de8e (E2-1 S1 lock): Tests 1 failed | 11 passed (12)
+tip a9d46a70: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯ AssertionError: expected false to be true // Object.is equality  Tests 1 failed | 11 passed (12) 
+dòng lỗi: src/services/local/talents.test.ts:180 (every(state quest|prev))
