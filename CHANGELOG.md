@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tài liệu: chốt số lần lướt của Lướt Liên Hoàn (3 lần) và đối chiếu bảng số Sát Thủ với kế hoạch kỹ thuật của Ben (K-251231-557).
 
 - Tài liệu: chủ sản phẩm chốt 8 câu mở của nghề Sát Thủ (tàng hình hết khi nào, ẩn thẻ khi chưa bật, chưa gán hệ cho quái, chưa có Lối riêng, bộ Bóng Đêm Sao 10 đồ + 3 vũ khí, đòn hiểm trong Màn Đêm chỉ tính từ sau lưng); game không đổi (Mia, K-251231-553)
 - Tài liệu: kế hoạch kỹ thuật nghề Sát Thủ cho 0.9.6 (tệp cần sửa, thứ tự làm, ước khoảng 17,5 ngày công, giữ nguyên golden, máy cũ không vào phòng có Sát Thủ) và cách làm lực hút Lốc Dao, vùng Màn Đêm, chiêu bóng.

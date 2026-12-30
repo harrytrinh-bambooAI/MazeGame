@@ -1,4 +1,4 @@
-Phiên bản: v1.01 · 2026-12-31
+Phiên bản: v1.02 · 2026-12-31
 
 # 0.9.6 · Nghề Sát Thủ (hệ Ám) · User Story + AC Dev-Ready
 
@@ -401,7 +401,7 @@ HUD là canvas Phaser (kiểm qua vùng / hotspot và ảnh chụp); hook kiểm
 
 **3 chỗ nguồn lệch Celine chọn theo PLAN mới nhất: PO xác nhận cả 3 (PD-647):** (1) Sát Thủ dùng **3 vũ khí** (Song Đoản Đao, Phi Tiêu Bóng, Móng Vuốt Bóng; PLAN 0B.1), bản 2 vũ khí ở PLAN 3.1 / 3.4 bỏ (G8); (2) **Ám khắc Sét**, hệ Ánh Sáng đã bỏ (SPRINT-096 mục 2 ghi "Ám khắc Sáng" là chữ cũ); (3) **Cây Trấn Phái 16 nút** theo TRAN-PHAI-ASCENDANCY v1.07, thay cây 5 hướng cũ.
 
-Còn mở: Q-Ben-1..5 (Ben), Q-Kane-1 và số lần lướt của Lướt Liên Hoàn (Kane), Q-Dom-1 (Dom).
+Còn mở: Q-Ben-1..5 (Ben), Q-Dom-1 (Dom). **Q-Kane-1 đã trả lời (v1.02)**, xem bảng dưới.
 
 **Cho Ben (Tech Lead): kỹ thuật và công sức (S96-02)**
 
@@ -417,7 +417,7 @@ Còn mở: Q-Ben-1..5 (Ben), Q-Kane-1 và số lần lướt của Lướt Liên
 
 | # | Câu | Mặc định đề xuất |
 |---|---|---|
-| Q-Kane-1 | Số mana / hồi chiêu / tầm 30 ô `weaponSkills` (S96-03): bảng này dùng số PLAN 0B.2 cho 10 chiêu gốc; 20 ô dạng b / c còn trống | Kane điền, Ben soát |
+| Q-Kane-1 | Số mana / hồi chiêu / tầm 30 ô `weaponSkills` (S96-03): bảng này dùng số PLAN 0B.2 cho 10 chiêu gốc; 20 ô dạng b / c còn trống | **Đã trả lời (Kane, v1.02, [TẠM], Ben soát ở S96-03):** 30 ô đã đủ số (mana, hồi chiêu, tầm, sát thương) trong `SAT-THU-SKILL-NUMBERS.md` v1.01, nằm trong biên 3 nghề cũ cùng cấp, Helen đo S96-15; 20 ô dạng b / c không còn trống. Số lần lướt: Lướt Liên Hoàn `repeat` 3 × 2 ô (tổng 6 ô, mỗi lần ×1,3 / 1,2 / 1,25), Lướt Chẻ Đôi `repeat` 2 × 2,4 ô. Lốc Dao `pull` 160 theo TECH 7.1. Đã đối chiếu TECH mục 7 (bóng = `shadow`, Màn Đêm = `slow_zone` + `veil`): khớp, xem SAT-THU-SKILL-NUMBERS mục 6 |
 | Q-Dom-1 | Kích thước và vị trí dấu "?" trên quái; viền bóng và độ mờ tàng hình ở 667×375 | Dom chốt ở spec S96-04 |
 
 ## Tư duy phía sau
@@ -428,5 +428,6 @@ Nguồn: SPRINT-096 (phạm vi và độ sẵn sàng), PLAN 0B.1 / 0B.2 / 3.1 / 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.02 | 2026-12-31 | Kane trả lời Q-Kane-1 và chốt số lần lướt Lướt Liên Hoàn (`repeat` 3) / Chẻ Đôi (`repeat` 2); bảng số lên v1.01; thẻ K-251231-557 | (BA) Kane |
 | v1.01 | 2026-12-31 | PO chốt 8 câu Q-PO (PD-639..646, nhận hết mặc định; Q-PO-8 đòn hiểm trong Màn Đêm chỉ tính sau lưng, +AC-096-5-9) + xác nhận 3 chỗ nguồn lệch (PD-647); mục 5 thành bảng chốt; Q-Ben, Q-Kane, Q-Dom giữ mở; thẻ K-251231-553 | (PO) Mia |
 | v1.00 | 2026-12-31 | Bản đầu: 13 US, AC Gherkin dạng bảng (Cho / Khi / Thì), 11 giả định G1–G11, 14 câu mở (Q-PO 7, Q-Ben 5, Q-Kane/Dom 2); thẻ K-251231-548 (S96-01) | (BA) Celine |

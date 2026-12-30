@@ -1,7 +1,7 @@
 # Số liệu 10 chiêu × 3 vũ khí nghề Sát Thủ (S96-03)
-Phiên bản: v1.00 · 2026-12-31
+Phiên bản: v1.01 · 2026-12-31
 Tác giả: (BA) Kane (BA-2) · thẻ K-251231-550 · Nguồn: `GAMEPLAY-NEXT-PLAN.md` Mục 0B.1 (3 vũ khí) và 0B.2 (bảng 10 chiêu, 💧 · ⏱ gốc [tạm]); `SPRINT-096.md` v1.00 mục S96-03; mẫu số và biên: `src/content/data/classKit.json` trên `origin/release/0.9.6` (35 chiêu gốc + 77 chiêu theo vũ khí của Hộ vệ, Pháp sư, Xạ thủ); cách đặt biến thể theo vũ khí: `WEAPON-SKILL-VARIANTS.md` v1.00 (đọc bản của 27/12, chưa vào git)
-Trạng thái: đề xuất BA, chờ Ben soát (S96-03). **Mọi số là [TẠM]**: chưa có chiêu Sát Thủ nào trong code để đo; Helen đo cân bằng ở S96-15.
+Trạng thái: đề xuất BA, chờ Ben soát (S96-03). v1.01 (K-251231-557): chốt số lần lướt `repeat` và đối chiếu TECH-SAT-THU-096 mục 7 (xem mục 6). **Mọi số là [TẠM]**: chưa có chiêu Sát Thủ nào trong code để đo; Helen đo cân bằng ở S96-15.
 
 ## 1. Phạm vi và cách đọc
 - Chỉ dùng 10 chiêu và 3 vũ khí đã có trong PLAN 0B (Song Đoản Đao, Phi Tiêu Bóng, Móng Vuốt Bóng). Không thêm chiêu, vũ khí hay hành vi mới. Khoá tham số mới nhắc tới (`stealthMs`, `dash.behind`, `backstabMul`, bóng) đã nằm trong thẻ S96-08 / S96-10; cách ánh xạ bóng sang `behavior` do Ben chốt ở S96-02.
@@ -36,21 +36,21 @@ Chiêu chung: Hóa Bóng · tàng hình 3000 ms, quái bỏ mục tiêu; Lướt
 | 20 | Ám | Nhát Sau Lưng 🌙🗡 | a · Song Đoản Đao | 18 | 6 s (6000) | 3,0 | 3,3 | lướt 3 ô; nhát sau lưng 1,2 × 2,5 = 3,0 + nối thêm 1 nhát 0,3 [TẠM] |
 | 20 | Ám | Nhát Sau Lưng 🌙🗡 | b · Phi Tiêu Bóng | 20 | 6,6 s (6600) | 8 | 3,0 | lướt 2 ô ra sau rồi ném 2 phi tiêu: 2 × 0,6 × 2,5 = 3,0; tầm ném 8 ô [TẠM] |
 | 20 | Ám | Nhát Sau Lưng 🌙🗡 | c · Móng Vuốt Bóng | 20 | 6,8 s (6800) | 2,5 | 2,8 | lướt 2,5 ô; xé vùng nhỏ bán kính 112 (1,75 ô): 1,12 × 2,5 = 2,8, đánh mọi quái trong vùng [TẠM] |
-| 20 | Gió | Lướt Chẻ Đôi 💨🗡 | a · Song Đoản Đao | 18 | 6 s (6000) | 4,8 | 2,0 | mỗi lần lướt chém 1 nhát × 1,0 [TẠM] |
+| 20 | Gió | Lướt Chẻ Đôi 💨🗡 | a · Song Đoản Đao | 18 | 6 s (6000) | 4,8 | 2,0 | `repeat` 2 × 2,4 ô; mỗi lần lướt chém 1 nhát × 1,0 [TẠM] |
 | 20 | Gió | Lướt Chẻ Đôi 💨🗡 | b · Phi Tiêu Bóng | 20 | 6,6 s (6600) | 8 | 2,2 | mỗi lần lướt ném 1 phi tiêu × 1,1; tầm ném 8 ô [TẠM] |
 | 20 | Gió | Lướt Chẻ Đôi 💨🗡 | c · Móng Vuốt Bóng | 20 | 6,8 s (6800) | 4,8 | 2,4 | mỗi lần lướt để vệt vùng bán kính 96 × 1,2 [TẠM] |
 | 30 | Ám | Bóng Đánh Theo 🌙👥 | a · Song Đoản Đao | 24 | 10 s (10000) | 1,5 | 2,4 | bóng chém 3 nhát × 0,8, tầm 1,5 ô [TẠM] |
 | 30 | Ám | Bóng Đánh Theo 🌙👥 | b · Phi Tiêu Bóng | 26 | 10,5 s (10500) | 6,0 | 2,7 | bóng ném 3 phi tiêu × 0,9, tầm 6 ô [TẠM] |
 | 30 | Ám | Bóng Đánh Theo 🌙👥 | c · Móng Vuốt Bóng | 26 | 10,8 s (10800) | 2,0 | 2,7 | bóng cào 3 lần vùng bán kính 128 (2 ô) × 0,9 [TẠM] |
-| 30 | Gió | Lốc Dao 💨🌀 | a · Song Đoản Đao | 24 | 9 s (9000) | 1,5 | 2,8 | 4 vòng × 0,7, bán kính 96 (1,5 ô), nhanh [TẠM] |
+| 30 | Gió | Lốc Dao 💨🌀 | a · Song Đoản Đao | 24 | 9 s (9000) | 1,5 | 2,8 | 4 vòng × 0,7, bán kính 96 (1,5 ô), cách 250 ms, hút `pull` 160 [TẠM] |
 | 30 | Gió | Lốc Dao 💨🌀 | b · Phi Tiêu Bóng | 26 | 9,5 s (9500) | 6,0 | 2,7 | 3 tia dao ra xa × 0,9, tầm 6 ô [TẠM] |
-| 30 | Gió | Lốc Dao 💨🌀 | c · Móng Vuốt Bóng | 26 | 10 s (10000) | 3,0 | 2,8 | 2 vòng × 1,4, bán kính 192 (3 ô), vùng lớn [TẠM] |
+| 30 | Gió | Lốc Dao 💨🌀 | c · Móng Vuốt Bóng | 26 | 10 s (10000) | 3,0 | 2,8 | 2 vòng × 1,4, bán kính 192 (3 ô), vùng lớn, hút `pull` 160 [TẠM] |
 | 40 | Ám | Màn Đêm 🌙⭕ | a · Song Đoản Đao | 34 | 14 s (14000) | — | — | vùng nhỏ bán kính 128 (2 ô) quanh người [TẠM] |
 | 40 | Ám | Màn Đêm 🌙⭕ | b · Phi Tiêu Bóng | 36 | 14 s (14000) | — | — | đặt vùng cách người 6 ô, bán kính 128 (2 ô) [TẠM] |
 | 40 | Ám | Màn Đêm 🌙⭕ | c · Móng Vuốt Bóng | 36 | 15 s (15000) | — | — | vùng rộng bán kính 224 (3,5 ô) quanh người [TẠM] |
-| 40 | Gió | Lướt Liên Hoàn 💨🔗 | a · Song Đoản Đao | 34 | 14 s (14000) | 6,0 | 3,9 | mỗi lần lướt chém × 1,3 [TẠM] |
-| 40 | Gió | Lướt Liên Hoàn 💨🔗 | b · Phi Tiêu Bóng | 36 | 14,5 s (14500) | 8 | 3,6 | mỗi lần lướt ném 1 phi tiêu × 1,2; tầm ném 8 ô [TẠM] |
-| 40 | Gió | Lướt Liên Hoàn 💨🔗 | c · Móng Vuốt Bóng | 36 | 15 s (15000) | 6,0 | 3,75 | mỗi lần lướt vệt vùng bán kính 96 × 1,25 [TẠM] |
+| 40 | Gió | Lướt Liên Hoàn 💨🔗 | a · Song Đoản Đao | 34 | 14 s (14000) | 6,0 | 3,9 | `repeat` 3 × 2 ô; mỗi lần lướt chém × 1,3 [TẠM] |
+| 40 | Gió | Lướt Liên Hoàn 💨🔗 | b · Phi Tiêu Bóng | 36 | 14,5 s (14500) | 8 | 3,6 | `repeat` 3 × 2 ô; mỗi lần lướt ném 1 phi tiêu × 1,2; tầm ném 8 ô [TẠM] |
+| 40 | Gió | Lướt Liên Hoàn 💨🔗 | c · Móng Vuốt Bóng | 36 | 15 s (15000) | 6,0 | 3,75 | `repeat` 3 × 2 ô; mỗi lần lướt vệt vùng bán kính 96 × 1,25 [TẠM] |
 | 50 | Ám | Phân Thân Bóng 🌙✖2 | a · Song Đoản Đao | 44 | 20 s (20000) | 5,5 | 3,6 | 2 bóng đặt cách 3 ô; nổ bán kính 160 (2,5 ô) × 1,8 mỗi bóng; choáng 1000 ms [TẠM] |
 | 50 | Ám | Phân Thân Bóng 🌙✖2 | b · Phi Tiêu Bóng | 46 | 21 s (21000) | 8 | 3,6 | 2 bóng, mỗi bóng ném 2 phi tiêu × 0,9 trong 4 s; nổ choáng 800 ms (không sát thươn); tầm 8 ô [TẠM] |
 | 50 | Ám | Phân Thân Bóng 🌙✖2 | c · Móng Vuốt Bóng | 46 | 22 s (22000) | 6,0 | 4,0 | 2 bóng, mỗi bóng cào 2 lần × 1,0; nổ bán kính 192 (3 ô) choáng 1000 ms [TẠM] |
@@ -71,9 +71,32 @@ Script kiểm 30 / 30 ô: mana, hồi chiêu, sát thương (khi có) nằm tron
 ## 5. [TẠM] và việc cho Helen (S96-15)
 - Số lấy từ PLAN (chưa đo): mana + hồi chiêu dạng a của cả 10 chiêu (14·8 s … 44·20 s). Số BA đặt theo khuôn (chưa đo): mọi dạng b / c, mọi hệ số sát thương, tầm, bán kính, thời gian choáng. Cả 30 ô đều giữ [TẠM] tới khi Helen đo.
 - Helen đo: (1) chiêu Ám cấp 10 / 20 so với chiêu Gió cùng mốc, số lần hạ quái cùng 1 cú; (2) dạng c (vùng) có mạnh hơn dạng a ở nhóm quái đông không; (3) Phân Thân Bóng và Bão Dao với boss (boss chỉ giảm ưu tiên, theo S96-01); (4) hồi chiêu dạng b / c không vượt trần 2 chiêu cùng lúc của 3 nghề cũ.
-- Câu cho Ben (không chặn): Lốc Dao cần "hút nhẹ", số lực hút Ben chọn theo mức 3 nghề cũ; Màn Đêm cần luật "khó thấy" khớp US S96-01 (Celine); ánh xạ bóng (Bóng Đánh Theo, Phân Thân Bóng) sang `behavior` của S96-08 / S96-10.
+- Ba câu cho Ben ở v1.00 (lực hút Lốc Dao, luật "khó thấy" Màn Đêm, ánh xạ bóng sang `behavior`) đã được Ben trả lời ở TECH-SAT-THU-096 v1.00 mục 7; đối chiếu ở mục 6.
+
+## 6. Số lần lướt và đối chiếu TECH-SAT-THU-096 mục 7 (v1.01)
+Nguồn: `Docs/tech/TECH-SAT-THU-096.md` v1.00 (Ben, commit `740de10f`) mục 7; đọc 31/12.
+
+**6.1 Số lần lướt `repeat` (Q-Kane-1 phần Lướt Liên Hoàn, Ben hỏi ở TECH 7.3) [TẠM]**
+- Lướt Liên Hoàn (cấp 40, cả 3 dạng): `repeat` = **3**, mỗi lần lướt **2 ô** (`tiles` 2), tổng 6 ô đúng cột Tầm của bảng (a, c). Nhận đề xuất "3 × 2 ô" của Ben. Hệ số mỗi lần = hệ số bảng ÷ 3 (1,3 / 1,2 / 1,25), tổng giữ 3,9 / 3,6 / 3,75. Khớp mô tả "lướt qua tối đa 3 quái".
+- Lướt Chẻ Đôi (cấp 20, cả 3 dạng): `repeat` = **2**, mỗi lần 2,4 ô, tổng 4,8 ô đúng bảng (đã có trong TECH 7.3, ghi lại cho khớp).
+- Biên 3 nghề cũ: cấp 40 sát thương 3,6–10,5, tầm gần/vùng 3,0–7,5, nên 3,6–3,9 và 6 ô nằm trong biên. Chạy lại kiểm biên: vi phạm **0** / 30 ô.
+
+**6.2 Trả lời Q-Kane-1 (ghi cả ở US-096 v1.02)**
+30 ô `weaponSkills` đã đủ số mana, hồi chiêu, tầm, sát thương (mục 3); 20 ô dạng b / c không còn trống từ v1.00. Tất cả [TẠM], nằm trong biên 3 nghề cũ cùng cấp (mục 4), Helen đo ở S96-15, Ben soát ở S96-03.
+
+**6.3 Đối chiếu bảng số với TECH mục 7**
+| Điểm | TECH | Bảng số | Kết quả |
+|---|---|---|---|
+| Bóng = `behavior` `shadow` (không thực thể mới) | `shadow` `hits 3` (a `radius 48`, c `radius 128`), Phân Thân `count 2`, `spacingTiles 3`, nổ `stunMs` 1000 / 800 / 1000 | Bóng Đánh Theo 3 nhát / 3 phi tiêu / 3 lần cào bán kính 128; Phân Thân 2 bóng cách 3 ô, choáng 1000 / 800 / 1000 | Khớp. Chỗ cần rõ: Bóng Đánh Theo a có "tầm 1,5 ô" (96 px) là tầm bóng chọn quái; `radius 48` là bán kính một nhát chém. Giữ cả hai, không đổi số |
+| Lốc Dao dùng `pull` 160 px/s | `rain` `aheadTiles 0`, `pull` 160, `waves` a 4 / c 2, `intervalMs` 250, bán kính 96 / 192; dạng b `power_shot` `count 3`, `spreadDeg` 30, tầm 6 | a 4 × 0,7 bán kính 96; c 2 × 1,4 bán kính 192; b 3 tia × 0,9 tầm 6 | Lệch nhẹ ở v1.00 (bảng chưa ghi hút, chưa ghi nhịp): **đã sửa** thêm `pull` 160 và cách 250 ms vào hai ô a, c. b không hút, khớp |
+| Màn Đêm = `slow_zone` + `veil` | `slow_zone` `veil 1` (`slowMul` 1); b `aheadTiles 6`; c `radius 224`; ẩn 5 s, đánh không hết ẩn | a bán kính 128, b đặt cách 6 ô bán kính 128, c bán kính 224; 5 s | Khớp. Tầm đánh "—" là đúng (không sát thương) |
+| Lướt Liên Hoàn | `dash` `repeat N` | tầm 6 ô, 3 quái | **Chốt N = 3** (6.1), trước đó bảng thiếu số lần |
+| Các chiêu `dash` / `rain` còn lại | Lướt Gió `tiles 3` / `throwCount 2` / `pushRadius 128`; Nhát Sau Lưng `behind 1`, `backstabMul 2,5`, `burstRadius 112`; Chẻ Đôi `repeat 2`; Bão Dao `waves 4` `intervalMs 300`, b `aheadTiles 4`, c `radius 224` `aheadTiles 2` | cùng số ở mục 3 | Khớp, không sửa |
+| Hóa Bóng | a bóng nhử hình 1,5 s; b `power_shot` `count 2`; c `slam` `radius 144` | a nhử 1,5 s; b 2 phi tiêu; c bán kính 144 | Khớp |
+Kết luận: 2 chỗ sửa (Lốc Dao `pull` + nhịp; Lướt Liên Hoàn `repeat`), 1 chỗ làm rõ (tầm 1,5 ô so với `radius 48`). Không còn lệch.
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-31 | Chốt `repeat` Lướt Liên Hoàn = 3 × 2 ô và Chẻ Đôi = 2; thêm `pull` 160 + nhịp 250 ms cho Lốc Dao; mục 6 đối chiếu TECH mục 7 (K-251231-557) | (BA) Kane |
 | v1.00 | 2026-12-31 | Bản đầu: biên 3 nghề cũ theo cấp 10–50, 30 ô (mana, hồi chiêu, tầm, sát thương, hiệu ứng), đối chiếu biên 30 / 30, đánh dấu [TẠM] (K-251231-550) | (BA) Kane |
