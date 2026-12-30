@@ -30,14 +30,14 @@ for (const s of SIZES) {
         expect(sc.doc).toBeLessThanOrEqual(0);
         if (on) {
           await expect(cards.nth(3)).toContainText('Sát Thủ');
-          // AC-096-1-3: phụ đề, icon 🌙🗡 đứng trước chữ trong DOM, màu #4B3B8F, hình đầu là atlas thật (không phải hình Xạ thủ)
+          // AC-096-1-3: phụ đề, icon 🌙🗡 đứng trước chữ trong DOM, màu #8676EA (K-599, tương phản ≥ 4,5), hình đầu là atlas thật (không phải hình Xạ thủ)
           await expect(cards.nth(3).locator('.class-sub')).toHaveText('Ninja Bóng Đêm');
           await expect(cards.nth(3).locator('.class-ico')).toHaveText('🌙🗡');
           const order = await cards.nth(3).evaluate((e) => [...e.children].map((c) => c.className));
           expect(order.indexOf('class-ico')).toBeGreaterThanOrEqual(0);
           expect(order.indexOf('class-ico')).toBeLessThan(order.indexOf('class-name'));
           expect(order.indexOf('class-ico')).toBeLessThan(order.indexOf('class-sub'));
-          expect(await cards.nth(3).evaluate((e) => getComputedStyle(e).getPropertyValue('--class-color').trim().toLowerCase())).toBe('#4b3b8f');
+          expect(await cards.nth(3).evaluate((e) => getComputedStyle(e).getPropertyValue('--class-color').trim().toLowerCase())).toBe('#8676ea');
           await expect(cards.nth(3)).not.toBeDisabled();
           await expect(cards.nth(3)).not.toContainText('Sắp có');
           await expect(cards.nth(3).getByTestId('head-assassin').locator('.asprite:not(.ph)')).toBeVisible();

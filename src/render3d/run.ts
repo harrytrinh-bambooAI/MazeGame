@@ -30,7 +30,7 @@ const AUTOSAVE_MS = 30_000;
 const MAX_STEPS = 6;
 const MAX_STEPS_FAST = 40;
 const CLASS_NAME: Record<string, string> = { guardian: 'Hộ vệ', ranger: 'Xạ thủ', mage: 'Pháp sư', assassin: 'Sát Thủ' };
-const CLASS_COLOR: Record<string, string> = { guardian: '#2F6BFF', ranger: '#2E8B57', mage: '#6A3DE8', assassin: '#4B3B8F' };
+const CLASS_COLOR: Record<string, string> = { guardian: '#2F6BFF', ranger: '#2E8B57', mage: '#6A3DE8', assassin: '#8676EA' };
 
 export interface RunData {
   charId: string;

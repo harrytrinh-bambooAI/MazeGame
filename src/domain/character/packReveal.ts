@@ -17,7 +17,7 @@ export const PACK_REVEAL_FRAMES = 12;
 export const PACK_REVEAL_HOLD_MS = 1200;
 
 /** Màu nghề (art/src/skills_packs.mjs): Hộ vệ lam, Xạ thủ lime, Pháp sư vàng/cam. */
-export const CLASS_COLOR: Record<ClassId, string> = { guardian: '#2F6BFF', ranger: '#9BFF3C', mage: '#FFB020', assassin: '#4B3B8F' };
+export const CLASS_COLOR: Record<ClassId, string> = { guardian: '#2F6BFF', ranger: '#9BFF3C', mage: '#FFB020', assassin: '#8676EA' };
 
 export interface PackReveal {
   skillId: string;
