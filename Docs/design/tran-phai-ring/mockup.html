@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<!-- Mock tĩnh TRAN-PHAI-RING v1.00 (K-251230-454, Dom DES-1). Mở: mockup.html?c=guardian|mage|ranger&st=build|grow&sel=<id nút>&sa=1
+     st=build: build mẫu 8 điểm (TRAN-PHAI-ASCENDANCY v1.04 §10); st=grow: Hộ vệ cấp 25, 4 điểm kiếm / 3 đã dùng (đủ 5 trạng thái nút).
+     Chỉ để chụp ảnh spec; không phải mã game. Số liệu nút chép từ TRAN-PHAI-ASCENDANCY v1.04 §7 (Mia). -->
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mock TRAN-PHAI-RING</title>
+<style>
+@font-face{font-family:'Baloo 2';font-weight:800;src:url(/__font/baloo-2-vietnamese-800-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Baloo 2';font-weight:800;src:url(/__font/baloo-2-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Be Vietnam Pro';font-weight:500;src:url(/__font/be-vietnam-pro-vietnamese-500-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-weight:500;src:url(/__font/be-vietnam-pro-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Be Vietnam Pro';font-weight:700;src:url(/__font/be-vietnam-pro-vietnamese-700-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-weight:700;src:url(/__font/be-vietnam-pro-latin-700-normal.woff2) format('woff2')}
+:root{--bg:#14122b;--card:#222750;--surface:#1c2045;--line:#2f3566;--text:#f4f1e8;--muted:#c9c6e0;--cyan:#2de2ff;--orange:#ff7a1a;--lime:#9bff3c;--gold:#ffd23f;--wire:#3a3f6e;
+ --font:'Be Vietnam Pro',system-ui,sans-serif;--font-title:'Baloo 2',sans-serif;--sa-l:0px;--sa-r:0px;--sa-b:0px;--sa-t:0px;
+ --big:56px;--small:44px;--core:60px}
+html.sa{--sa-l:44px;--sa-r:44px;--sa-b:21px}
+@media (min-height:420px){:root{--big:64px;--small:48px;--core:68px}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0d22;color:var(--text);font:500 14px/1.25 var(--font)}
+/* màu nghề (classes.json) + bản sáng cho đường / viền */
+.c-guardian{--cls:#2F6BFF;--cls-hi:#7fa6ff}
+.c-mage{--cls:#6A3DE8;--cls-hi:#a98bff}
+.c-ranger{--cls:#2E8B57;--cls-hi:#5fd892}
+/* màu hướng: DÒNG / HỆ CHIÊU theo hệ (talentTab.css .el-*), VŨ KHÍ theo màu nghề, HỖ TRỢ vàng */
+.el-kim{--el:#2de2ff;--el-main:#dde6f5}
+.el-set{--el:#b266ff;--el-main:#d9b8ff}
+.el-tv{--el:#9bff3c;--el-main:#e6ffb0}
+.el-tho{--el:#d9a441;--el-main:#f3dfae}
+.el-lua{--el:#ff6a3d;--el-main:#ffc2a8}
+.el-gio{--el:#6ff0d2;--el-main:#d2fff4}
+.el-vk{--el:var(--cls-hi);--el-main:#e4e8ff}
+.el-ht{--el:#ffd23f;--el-main:#fff0b0}
+.screen{position:fixed;inset:0;padding:var(--sa-t) var(--sa-r) var(--sa-b) var(--sa-l);display:flex;flex-direction:column}
+.mocktag{position:fixed;left:calc(var(--sa-l) + 4px);bottom:calc(var(--sa-b) + 2px);font:700 9px var(--font);color:#ff5c8a;opacity:.85;z-index:99}
+button{font:inherit;color:inherit;cursor:pointer}
+.basebar{flex:none;height:48px;display:flex;gap:6px;align-items:center;padding:0 6px;background:#181b3c;border-bottom:2px solid var(--line)}
+.basebar .bt{width:52px;height:40px;border-radius:12px;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:20px}
+.basebar .bt.sel{background:color-mix(in srgb,var(--cyan) 20%,var(--surface));box-shadow:inset 0 -4px 0 var(--cyan)}
+.basebar .grow{flex:1}.basebar .x{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-size:18px}
+.book{flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 8px 6px}
+.tp-head{flex:none;display:flex;align-items:center;gap:8px;height:46px}
+.sub{display:flex;gap:4px}.sub button{width:48px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-size:18px;display:grid;place-items:center}
+.sub button.sel{background:color-mix(in srgb,var(--cyan) 20%,var(--surface));box-shadow:inset 0 -4px 0 var(--cyan)}
+.pts{display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:999px;background:var(--surface);border:2px solid color-mix(in srgb,var(--cls-hi) 50%,var(--line))}
+.pip{width:11px;height:11px;transform:rotate(45deg);border-radius:2px;display:inline-block}
+.pip.spent{background:var(--cls-hi);box-shadow:0 0 6px var(--cls-hi)}.pip.free{border:2px solid #fff;box-shadow:0 0 6px #fff8}.pip.later{background:#3a3f6e}
+.pts .sep{width:4px}.pts b{font:800 20px/1 var(--font-title);color:#fff;margin-left:4px}.pts small{font:700 13px var(--font);color:var(--muted)}
+.grow{flex:1}
+.hbtn{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-size:19px;display:grid;place-items:center}
+.body{flex:1;min-height:0;display:flex;gap:8px}
+/* ---- vòng ---- */
+.ring{flex:1;min-width:0;position:relative;border-radius:16px;border:2px solid var(--line);overflow:hidden;
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--cls) 30%,#14122b) 0%,#15183a 62%,#101230 100%)}
+.ring svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.core{position:absolute;width:var(--core);height:var(--core);transform:translate(-50%,-50%);border-radius:50%;
+ border:4px solid var(--cls-hi);box-shadow:0 0 0 3px #0b0d22,0 0 18px var(--cls),inset 0 0 12px #000a;overflow:hidden;
+ background:#0b0d22 url(/public/assets/atlases/icons_portraits@2x.png) no-repeat}
+.core::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px #ffffff30}
+.nd{position:absolute;transform:translate(-50%,-50%);padding:0;border:0;background:none;display:grid;place-items:center}
+.nd.big{width:var(--big);height:var(--big)}
+.nd.small{width:var(--small);height:var(--small)}
+/* mặt nút: viền kim loại tối + lõi */
+.face{position:relative;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 35% 30%,#2b3166,#161936 70%);
+ border:3px solid #4a507e;box-shadow:0 0 0 2px #0b0d22,inset 0 -3px 0 #0006}
+.big .face{width:100%;height:100%}
+.small .face{width:78%;height:78%;border-width:2px}
+.face img{width:66%;height:66%;display:block}
+.face .e1{font-size:calc(var(--big) * .42);line-height:1}
+.small .face .e1{font-size:calc(var(--small) * .38)}
+.face .e2{position:absolute;right:-4px;bottom:-3px;font-size:14px;line-height:1;background:#0b0d22;border-radius:8px;padding:1px}
+.small .face .e2{display:none}
+.big .face{border-width:4px;
+ background:radial-gradient(circle at 35% 30%,#323a78,#161936 70%)}
+.big .face::before{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #4a507e66}
+/* trạng thái */
+.nd.owned .face{border-color:var(--el);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--el) 55%,#1c2045),color-mix(in srgb,var(--el) 18%,#14122b) 75%);
+ box-shadow:0 0 0 2px #0b0d22,0 0 14px color-mix(in srgb,var(--el) 75%,transparent)}
+.nd.owned.big .face::before{border-color:color-mix(in srgb,var(--el) 70%,transparent)}
+.nd.can .face{border-color:var(--el-main);border-style:dashed;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 2px #0b0d22,0 0 14px color-mix(in srgb,var(--el-main) 70%,transparent)}}
+.nd.none .face img,.nd.none .face .e1{opacity:.55;filter:saturate(.6)}
+.nd.lock .face,.nd.ex .face{filter:grayscale(.85) brightness(.62)}
+.nd.sel::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 10px #fff9}
+.bd{position:absolute;right:-7px;top:-7px;min-width:22px;height:22px;border-radius:999px;background:#0e1030;border:2px solid var(--line);
+ font:800 11px/1 var(--font);display:flex;align-items:center;justify-content:center;gap:1px;padding:0 4px;white-space:nowrap}
+.bd.ok{background:var(--lime);color:#14122b;border-color:#14122b}
+.bd.ex{font-size:12px;background:#3a1420;border-color:#ff6b6b}
+.bd.lv{border-color:var(--gold);color:var(--gold)}
+.cost{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);display:flex;gap:3px;padding:2px 4px;border-radius:6px;background:#0b0d22}
+.cost i{width:7px;height:7px;transform:rotate(45deg);background:var(--el-main);border-radius:1px}
+.small .cost{bottom:-4px}
+.nd.owned .cost{display:none}
+.xpair{position:absolute;transform:translate(-50%,-50%);font-size:15px;line-height:1;background:#0b0d22;border-radius:50%;padding:3px;border:2px solid #ff6b6b99}
+@media (prefers-reduced-motion:reduce){.nd.can .face{animation:none}}
+/* ---- thẻ chi tiết ---- */
+.detail{flex:none;width:clamp(196px,31vw,280px);display:flex;flex-direction:column;gap:6px;border-radius:16px;background:#171a3a;border:2px solid var(--line);padding:8px}
+.dh{display:flex;align-items:center;gap:8px}
+.dh .ic{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;border:3px solid var(--el);background:color-mix(in srgb,var(--el) 20%,#1c2045);font-size:20px}
+.dh .ic img{width:30px;height:30px}
+.dh .nm{min-width:0;flex:1;display:flex;flex-direction:column}
+.dh .nm b{font:800 17px/1.1 var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh .nm small{font:700 12px/1.2 var(--font);color:var(--el-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{font:800 18px/1 var(--font-title);color:#fff;white-space:nowrap}
+.price.ok{color:var(--lime)}
+.fx{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px}
+.fx div{display:flex;gap:6px;align-items:center;font:700 13px/1.2 var(--font);color:var(--text);min-height:24px;padding:2px 6px;border-radius:8px;background:#0f1230}
+.fx div span{flex:none;width:20px;text-align:center;font-size:15px}
+.fx div.dim{color:var(--muted);font-weight:500}
+.buy{flex:none;min-height:48px;border-radius:14px;border:2px solid #ffb36b;background:linear-gradient(180deg,#ffb054,var(--orange));color:#2a1200;font:800 18px/1 var(--font-title);display:flex;align-items:center;justify-content:center;gap:6px}
+.why{flex:none;min-height:48px;border-radius:14px;border:2px dashed #5d6390;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px;font:800 16px/1 var(--font-title);padding:0 8px}
+.why .ico{font-size:20px}
+.done{flex:none;min-height:48px;border-radius:14px;border:2px solid var(--lime);color:var(--lime);display:flex;align-items:center;justify-content:center;gap:6px;font:800 17px/1 var(--font-title);background:#16301f}
+</style></head><body>
+<script>
+const Q=new URLSearchParams(location.search);
+const C=Q.get('c')||'guardian', ST=Q.get('st')||'build';
+if(Q.get('sa')==='1')document.documentElement.classList.add('sa');
+const IC=(f)=>`<img src="/public/icons/talent/${f}.svg" alt="">`;
+// Vị trí theo hướng (phần của nửa rộng a, nửa cao b của khung vòng). 8 nan, 4 vùng: HỆ CHIÊU trên, HỖ TRỢ phải, VŨ KHÍ dưới, DÒNG trái.
+const POS={
+ D1:{s:[-.52,-.30],b:[-.95,-.34]}, D2:{s:[-.52,.30],b:[-.95,.34]},
+ HT1:{s:[.52,-.30],b:[.95,-.34]},  HT2:{s:[.52,.30],b:[.95,.34]},
+ VK1:{s:[-.20,.55],b:[-.50,.95]},  VK2:{s:[.20,.55],b:[.50,.95]},
+ HC1:{f:[-.38,-.52],a:[-.62,-1],b:[-.26,-1]}, HC2:{f:[.38,-.52],a:[.26,-1],b:[.62,-1]}
+};
+const TYPE={D1:'DÒNG',D2:'DÒNG',HC1:'HỆ CHIÊU',HC2:'HỆ CHIÊU',VK1:'VŨ KHÍ',VK2:'VŨ KHÍ',HT1:'HỖ TRỢ',HT2:'HỖ TRỢ'};
+// Dữ liệu 3 nghề (TRAN-PHAI-ASCENDANCY v1.04 §7). n: [id, tên, icon (svg:<tệp> hoặc emoji), icon phụ, các dòng tác dụng [icon, chữ]]
+const T={
+ guardian:{name:'Hộ vệ',port:[-124,-2],dirs:{
+  D1:{el:'kim',tag:'🛡 Lối Khiên',s:['khien_day_len.s','Nổ Sớm','svg:khien_day_len_t2','⏱',[['🛡','Lối Khiên'],['⏱','khiên nổ sớm hơn'],['⭐','tầng Lối tới T2']]],
+                    b:['khien_day_len.b','Nổ Rộng','svg:khien_day_len_t3','💥',[['🛡','Lối Khiên'],['💥','nổ rộng +0,5 ô'],['⭐','tầng Lối tới T3']]]},
+  D2:{el:'kim',tag:'⚔️ Lối Giáo',s:['giao_xuyen_nay.s','Nảy Thêm','svg:giao_xuyen_nay_t2','➕',[['⚔️','Lối Giáo'],['➕','nảy thêm 1 lần'],['⭐','tầng Lối tới T2']]],
+                    b:['giao_xuyen_nay.b','Nảy Xa','svg:giao_xuyen_nay_t3','↗',[['⚔️','Lối Giáo'],['📏','nảy xa +0,5 ô'],['⭐','tầng Lối tới T3']]]},
+  HC1:{el:'kim',tag:'🛡 Kim',a:['he_kim.a','Lao Cứu','🏃','🛡',[['🏃','lao tới bạn, đỡ dậy'],['🛡','khiên nhẹ 2 s']]],
+                    b:['he_kim.b','Neo Bạn','⚓','🛡',[['⚓','khiên neo che bạn gần']]]},
+  HC2:{el:'tho',tag:'⛰️ Thổ',a:['he_tho.a','Núi Trấn','⛰️','🏔️',[['⛰️','vùng 4 ô làm chậm'],['🛡','có khiên'],['⏱','6 s']]],
+                    b:['he_tho.b','Đất Trói','⛰️','🔗',[['🔗','trói quái 2 s']]]},
+  VK1:{el:'vk',tag:'⚔️ Kiếm',s:['vk_kiem.s','Kiếm Sắc','⚔️','✨',[['⚔️','khi cầm Kiếm'],['✨','đòn thường +6 %']]],
+                    b:['vk_kiem.b','Kiếm Nhanh','⚔️','⏱',[['⚔️','khi cầm Kiếm'],['⏱','hồi chiêu nhanh 4 %']]]},
+  VK2:{el:'vk',tag:'🔨 Búa',s:['vk_bua.s','Búa Nặng','🔨','➕',[['🔨','khi cầm Búa'],['⚔️','đòn thường +8 %']]],
+                    b:['vk_bua.b','Búa Dội','🔨','💥',[['🔨','khi cầm Búa'],['💥','chiêu búa rộng +0,5 ô']]]},
+  HT1:{el:'ht',tag:'❤️ Bền',s:['ht_ben.s','Da Dày','❤️','➕',[['❤️','máu +6 %']]],
+                    b:['ht_ben.b','Giáp Sắt','🛡','🔩',[['🛡','giáp +10 %']]]},
+  HT2:{el:'ht',tag:'👟 Chạy',s:['ht_chay.s','Chân Nhẹ','👟','',[['👟','chạy nhanh +4 %']]],
+                    b:['ht_chay.b','Hồi Sức','💖','⏱',[['💖','tự hồi máu']]]}},
+  build:['he_tho.a','vk_bua.s','vk_bua.b','khien_day_len.s','khien_day_len.b','ht_ben.s','ht_ben.b'], bname:'Núi Búa', sel:'he_tho.a'},
+ mage:{name:'Pháp sư',port:[-2,-134],dirs:{
+  D1:{el:'set',tag:'⚡ Lối Sét',s:['set_nhay.s','Nhảy Thêm','svg:set_nhay_t2','➕',[['⚡','Lối Sét'],['➕','sét nhảy thêm 1'],['⭐','tầng Lối tới T2']]],
+                    b:['set_nhay.b','Sét Xa','svg:set_nhay_t3','📏',[['⚡','Lối Sét'],['📏','sét xa +0,5 ô'],['⭐','tầng Lối tới T3']]]},
+  D2:{el:'lua',tag:'⛓ Lối Phép',s:['phep_kich_phep.s','Kích Hạ','svg:phep_kich_phep_t2','💀',[['⛓','Lối Phép'],['💀','hạ quái cũng kích'],['⭐','tầng Lối tới T2']]],
+                    b:['phep_kich_phep.b','Nối Mạnh','svg:phep_kich_phep_t3','💥',[['⛓','Lối Phép'],['💥','nổ nối mạnh hơn'],['⭐','tầng Lối tới T3']]]},
+  HC1:{el:'kim',tag:'🧊 Băng',a:['he_bang.a','Băng Chắn','🧊','🧱',[['🧱','tường băng chặn'],['⏱','4 s']]],
+                    b:['he_bang.b','Vùng Lạnh','🧊','🌀',[['🌀','vùng lạnh, quái chậm'],['⏱','5 s']]]},
+  HC2:{el:'lua',tag:'🔥 Lửa',a:['he_lua.a','Mưa Phép','🔥','🌧',[['🌧','mưa lửa một vùng'],['⏱','6 s']]],
+                    b:['he_lua.b','Cầu Nảy','🔥','⤴',[['⤴','cầu lửa nảy qua quái']]]},
+  VK1:{el:'vk',tag:'🪄 Gậy',s:['vk_gay.s','Gậy Nhanh','🪄','⏱',[['🪄','khi cầm Gậy'],['⚔️','đòn thường +6 %']]],
+                    b:['vk_gay.b','Gậy Tinh','🪄','✨',[['🪄','khi cầm Gậy'],['🔷','hồi phép nhanh hơn']]]},
+  VK2:{el:'vk',tag:'🔱 Trượng',s:['vk_truong.s','Trượng Nặng','🔱','➕',[['🔱','khi cầm Trượng'],['⚔️','đòn thường +8 %']]],
+                    b:['vk_truong.b','Trượng Rộng','🔱','💥',[['🔱','khi cầm Trượng'],['💥','chiêu trượng rộng +0,5 ô']]]},
+  HT1:{el:'ht',tag:'🔷 Phép',s:['ht_phep.s','Nguồn Phép','🔷','➕',[['🔷','hồi phép +0,5']]],
+                    b:['ht_phep.b','Phép Nhanh','🔷','⏱',[['⏱','hồi chiêu nhanh 3 %']]]},
+  HT2:{el:'ht',tag:'👘 Áo',s:['ht_ao.s','Áo Phép','👘','',[['❤️','máu +6 %']]],
+                    b:['ht_ao.b','Gót Gió','👟','💨',[['👟','chạy nhanh +4 %']]]}},
+  build:['he_bang.a','vk_truong.s','vk_truong.b','set_nhay.s','set_nhay.b','ht_ao.s','ht_ao.b'], bname:'Băng Trượng', sel:'he_bang.a'},
+ ranger:{name:'Xạ thủ',port:[-246,-134],dirs:{
+  D1:{el:'tv',tag:'🌿 Lối Dấu',s:['dau_chong.s','Dấu Rộng','svg:dau_chong_t2','🎯',[['🌿','Lối Dấu'],['🎯','dấu rộng +0,5 ô'],['⭐','tầng Lối tới T2']]],
+                    b:['dau_chong.b','Dấu Mạnh','svg:dau_chong_t3','💥',[['🌿','Lối Dấu'],['💥','nổ dấu mạnh hơn'],['⭐','tầng Lối tới T3']]]},
+  D2:{el:'tv',tag:'🌿 Lối Hạ',s:['ha_mot_no_nhieu.s','Hạ Xa','svg:ha_mot_no_nhieu_t2','🔗',[['🌿','Lối Hạ'],['📏','lan xa +0,5 ô'],['⭐','tầng Lối tới T2']]],
+                    b:['ha_mot_no_nhieu.b','Hạ Mạnh','svg:ha_mot_no_nhieu_t3','➕',[['🌿','Lối Hạ'],['💥','nổ lan mạnh hơn'],['⭐','tầng Lối tới T3']]]},
+  HC1:{el:'tv',tag:'🌿 Cây',a:['he_thucvat.a','Bẫy Dây','🌿','🪢',[['🪢','trói quái 3 s']]],
+                    b:['he_thucvat.b','Gai Rào','🌵','🌿',[['🌵','bãi gai làm chậm'],['⏱','5 s']]]},
+  HC2:{el:'gio',tag:'🌪 Gió',a:['he_gio.a','Phát Xuyên','🌪','🏹',[['🏹','tên xuyên hàng quái']]],
+                    b:['he_gio.b','Tên Nảy','🌪','⤴',[['⤴','tên nảy qua quái']]]},
+  VK1:{el:'vk',tag:'🏹 Cung',s:['vk_cung.s','Cung Căng','🏹','✨',[['🏹','khi cầm Cung / Nỏ'],['✨','chí mạng +3 %']]],
+                    b:['vk_cung.b','Tên Dài','🏹','📏',[['🏹','khi cầm Cung / Nỏ'],['📏','chiêu bắn xa +10 %']]]},
+  VK2:{el:'vk',tag:'🔫 Súng',s:['vk_sung.s','Đạn Nhanh','🔫','⏱',[['🔫','khi cầm Pháo / Súng'],['⚔️','đòn thường +6 %']]],
+                    b:['vk_sung.b','Đạn Sáng','🔫','✨',[['🔫','khi cầm Pháo / Súng'],['✨','chí mạng mạnh hơn']]]},
+  HT1:{el:'ht',tag:'👟 Chạy',s:['ht_chan.s','Chân Nhanh','👟','',[['👟','chạy nhanh +5 %']]],
+                    b:['ht_chan.b','Áo Nhẹ','🧥','',[['🛡','giáp +10 %']]]},
+  HT2:{el:'ht',tag:'❤️ Bền',s:['ht_sucben.s','Sức Bền','❤️','➕',[['❤️','máu +6 %']]],
+                    b:['ht_sucben.b','Hồi Lực','💖','',[['💖','tự hồi máu']]]}},
+  build:['he_gio.a','vk_sung.s','vk_sung.b','dau_chong.s','dau_chong.b','ht_sucben.s','ht_sucben.b'], bname:'Súng Gió', sel:'he_gio.a'}
+};
+const tree=T[C];const ATW=368;
+// Danh sách nút phẳng
+const nodes=[];
+for(const [k,d] of Object.entries(tree.dirs)){
+ const split=k.startsWith('HC');
+ const lvl= split ? (k==='HC1'?20:30) : null;
+ for(const part of (split?['a','b']:['s','b'])){
+  const [id,name,ico,ico2,fx]=d[part];
+  nodes.push({k,part,id,name,ico,ico2,fx,el:d.el,tag:d.tag,split,
+   size: part==='s'?'small':'big', cost: split?2:1,
+   lvl: split?lvl:(part==='s'?10:20),
+   req: split?null:(part==='b'?d.s[0]:null),
+   ex: split?(part==='a'?d.b[0]:d.a[0]):null});
+ }
+}
+const byId=Object.fromEntries(nodes.map(n=>[n.id,n]));
+// Kịch bản
+let level, earned, owned;
+if(ST==='build'){level=40;earned=8;owned=new Set(tree.build);}
+else {level=25;earned=4;owned=new Set(['he_kim.a','khien_day_len.s']);}  // grow: chỉ cho Hộ vệ
+const spent=[...owned].reduce((s,id)=>s+byId[id].cost,0), free=earned-spent;
+const sel=Q.get('sel')||(ST==='build'?tree.sel:'vk_bua.s');
+function stateOf(n){
+ if(owned.has(n.id))return 'owned';
+ if(n.ex&&owned.has(n.ex))return 'ex';
+ if(level<n.lvl)return 'lock';
+ if(n.req&&!owned.has(n.req))return 'none';
+ if(free<n.cost)return 'none';
+ return 'can';
+}
+function reason(n,st){
+ if(st==='ex')return `<div class="why" data-testid="talent-reason"><span class="ico">🚫</span>${icoHtml(byId[n.ex],1)}<span class="ico">↺🏘</span></div>`;
+ if(st==='lock')return `<div class="why" data-testid="talent-reason"><span class="ico">🔒</span>${n.lvl}<span class="ico">👑</span></div>`;
+ if(n.req&&!owned.has(n.req))return `<div class="why" data-testid="talent-reason"><span class="ico">⬅</span>${icoHtml(byId[n.req],1)}</div>`;
+ return `<div class="why" data-testid="talent-reason"><span class="ico">◆</span>✖ hết điểm</div>`;
+}
+function icoHtml(n,small){
+ if(n.ico.startsWith('svg:'))return `<span class="ico">${IC(n.ico.slice(4)).replace('<img','<img style="width:'+(small?24:30)+'px;height:'+(small?24:30)+'px;vertical-align:middle"')}</span>`;
+ return `<span class="ico">${n.ico}</span>`;
+}
+function faceHtml(n){
+ const main=n.ico.startsWith('svg:')?IC(n.ico.slice(4)):`<span class="e1">${n.ico}</span>`;
+ return main+(n.ico2?`<span class="e2">${n.ico2}</span>`:'');
+}
+document.body.innerHTML=`<div class="screen c-${C}"><div class="basebar"><span class="bt">🎒</span><span class="bt">⚔️</span><span class="bt sel">📖</span><span class="bt">🐾</span><span class="bt">🏪</span><span class="grow"></span><button class="x" aria-label="Đóng">✖</button></div>
+<div class="book"><div class="tp-head"><div class="sub"><button aria-label="Sách chiêu">📖</button><button class="sel" aria-label="Trấn Phái" data-testid="book-sub-talent">🏯</button></div>
+<div class="pts" data-testid="talent-points" aria-label="Điểm Trấn Phái còn ${free} trên 8">${
+ Array.from({length:8},(_,i)=>`<span class="pip ${i<spent?'spent':i<earned?'free':'later'}"></span>${i===earned-1&&earned<8?'<span class="sep"></span>':''}`).join('')
+}<b>◆${free}</b><small>/8</small></div><span class="grow"></span>
+<button class="hbtn" aria-label="Tẩy cây (ở Làng)" data-testid="talent-reset">↺</button></div>
+<div class="body"><div class="ring" data-testid="talent-ring"><svg class="wires"></svg></div><div class="detail" data-testid="talent-detail"></div></div></div>
+<span class="mocktag">MOCK K-454 · ${tree.name} · ${ST==='build'?'build '+tree.bname+' 8/8':'cấp 25 · 3/4 điểm'}</span></div>`;
+const ring=document.querySelector('.ring'), svg=ring.querySelector('svg');
+function layout(){
+ const W=ring.clientWidth,H=ring.clientHeight;const cx=W/2,cy=H/2;
+ const big=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--big'));
+ const b=H/2-big/2-6, a=Math.min(W/2-big/2-6,b*2);
+ const P=([x,y])=>[cx+x*a,cy+y*b];
+ let wires='', html='';
+ // vòng trang trí (rune): 2 elip qua lớp nút nhỏ và nút lớn + 8 nan mờ
+ wires+=`<ellipse cx="${cx}" cy="${cy}" rx="${a*.45}" ry="${b*.46}" fill="none" stroke="var(--cls-hi)" stroke-opacity=".18" stroke-width="2" stroke-dasharray="3 7"/>`;
+ wires+=`<ellipse cx="${cx}" cy="${cy}" rx="${a*.92}" ry="${b*.9}" fill="none" stroke="var(--cls-hi)" stroke-opacity=".22" stroke-width="2"/>`;
+ wires+=`<ellipse cx="${cx}" cy="${cy}" rx="${a*.92+6}" ry="${b*.9+6}" fill="none" stroke="var(--cls-hi)" stroke-opacity=".08" stroke-width="6"/>`;
+ const line=(p,q,on,el)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${on?`var(--lit-${el})`:'#3a3f6e'}" stroke-width="${on?5:4}" stroke-linecap="round" ${on?`filter="url(#glow)"`:''}/>`;
+ const C0=[cx,cy];
+ for(const [k,p] of Object.entries(POS)){
+  const d=tree.dirs[k];
+  if(k.startsWith('HC')){
+   const f=P(p.f), A=P(p.a), B=P(p.b);
+   const oa=owned.has(d.a[0]), ob=owned.has(d.b[0]);
+   wires+=line(C0,f,oa||ob,d.el)+line(f,A,oa,d.el)+line(f,B,ob,d.el);
+   wires+=`<circle cx="${f[0]}" cy="${f[1]}" r="5" fill="${oa||ob?`var(--lit-${d.el})`:'#3a3f6e'}"/>`;
+   const m=[(A[0]+B[0])/2,(A[1]+B[1])/2];
+   html+=`<span class="xpair" aria-hidden="true" style="left:${m[0]}px;top:${m[1]}px">🚫</span>`;
+  } else {
+   const S=P(p.s), Bg=P(p.b);
+   wires+=line(C0,S,owned.has(d.s[0]),d.el)+line(S,Bg,owned.has(d.b[0]),d.el);
+  }
+ }
+ svg.innerHTML=`<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`+wires;
+ for(const n of nodes){
+  const p=POS[n.k], at=P(n.split?p[n.part]:p[n.part]);
+  const st=stateOf(n);
+  const bd= st==='owned'?'<span class="bd ok">✔</span>': st==='ex'?'<span class="bd ex">🚫</span>': st==='lock'?`<span class="bd lv">🔒${n.lvl}</span>`:'';
+  const cost=`<span class="cost">${'<i></i>'.repeat(n.cost)}</span>`;
+  html+=`<button class="nd ${n.size} ${st} el-${n.el} ${n.id===sel?'sel':''}" style="left:${at[0]}px;top:${at[1]}px" data-testid="talent-node-${n.id}" data-state="${st}" aria-label="${n.name}, ${n.cost} điểm"><span class="face">${faceHtml(n)}</span>${cost}${bd}</button>`;
+ }
+ const core=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--core')), k=core/112;
+ html+=`<div class="core" style="left:${cx}px;top:${cy}px;background-position:${tree.port[0]*k-3*k}px ${tree.port[1]*k-4*k}px;background-size:${ATW*k}px auto" aria-hidden="true"></div>`;
+ ring.insertAdjacentHTML('beforeend',html);
+}
+// màu đường sáng theo hướng
+const lit=document.createElement('style');
+lit.textContent=':root{'+['kim:#2de2ff','set:#b266ff','tv:#9bff3c','tho:#d9a441','lua:#ff6a3d','gio:#6ff0d2','ht:#ffd23f'].map(s=>{const [k,v]=s.split(':');return `--lit-${k}:${v}`}).join(';')+'}.c-guardian{--lit-vk:#7fa6ff}.c-mage{--lit-vk:#a98bff}.c-ranger{--lit-vk:#5fd892}';
+document.head.appendChild(lit);
+function detail(){
+ const n=byId[sel], st=stateOf(n);
+ const fx=n.fx.slice(0,3).map(([i,t])=>`<div${st==='ex'||st==='lock'?' class="dim"':''}><span>${i}</span>${t}</div>`).join('');
+ const foot= st==='owned'?`<div class="done" data-testid="talent-owned">✔ Đã mở</div>`
+  : st==='can'?`<button class="buy" data-testid="talent-buy" aria-label="Mở ${n.name}, ${n.cost} điểm">◆${n.cost} Mở</button>`
+  : reason(n,st);
+ const typeIco={'DÒNG':'⚙','HỆ CHIÊU':'✨','VŨ KHÍ':'🗡','HỖ TRỢ':'💠'}[TYPE[n.k]];
+ document.querySelector('.detail').className=`detail el-${n.el}`;
+ document.querySelector('.detail').innerHTML=`<div class="dh"><span class="ic">${n.ico.startsWith('svg:')?IC(n.ico.slice(4)):n.ico}</span><span class="nm"><b data-testid="talent-node-name">${n.name}</b><small>${n.tag}${n.split?' · chọn 1':''}</small></span><span class="price ${st==='owned'?'ok':''}">${st==='owned'?'✔':'◆'+n.cost}</span></div>
+ <div class="fx" data-testid="talent-fx">${fx}</div>${foot}`;
+}
+layout();detail();
+Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>document.body.dataset.ready='1');
+</script></body></html>
