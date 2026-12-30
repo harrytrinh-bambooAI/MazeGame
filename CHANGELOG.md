@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Giáp Búa Kim (Hộ vệ cầm Búa) giờ hiện 6 tấm giáp lục giác thép viền năng lượng xanh và vòng nện dưới chân, khớp icon, thay cho vòng tấm đá xám trước đây (Heather, K-251230-522 · H-40 L05)
 - 53 icon chiêu theo vũ khí còn lại (Búa, Gậy 2 tay, Súng, Nỏ, Pháo) vẽ lại cùng kiểu 24 icon trước: hình theo hệ, cách bay theo vũ khí, không còn icon nào trông na ná nhau (Dom, K-251230-519)
 - Điểm Trấn Phái không bao giờ vượt 12 dù save cũ được hoàn thêm điểm: hoàn chỉ giúp có điểm sớm hơn (Charlie, K-251230-527)
 - Hộp cảnh báo Thử Luyện ghi đúng điểm thưởng 2 / 3 / 3 / 4 theo mốc, tên chiêu cuối của Xạ thủ gọn hơn; save cũ có Lối mở đủ 3 tầng được hoàn 1 điểm Trấn Phái mỗi Lối, chỉ một lần (Charlie, K-251230-477)
