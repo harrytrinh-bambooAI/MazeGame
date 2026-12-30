@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Tech Lead trả lời 3 câu kỹ thuật cho Thử Luyện và nhiệm vụ đội (tên boss nằm trong dữ liệu nhiệm vụ, cờ chơi chung `coop` không đổi bản giao thức, đổi tên trạng thái nút trong tab Trấn Phái) và ước lại cây Trấn Phái 6 nghề: phần 3 nghề có sẵn của 0.9.3 là 11,25 ngày công (+3,0), 3 nghề mới làm cùng lúc ra nghề (REVIEW-TP-POE v1.01, Ben K-251230-447)
 - Cây Trấn Phái đổi thành 6 cây cho 6 nghề (Hộ vệ, Pháp sư, Xạ thủ, Sát Thủ, Người Gọi Thú, Dược Sĩ), mỗi cây một hình riêng; mỗi nhánh hỗ trợ một loại vũ khí của nghề hoặc hỗ trợ chung; bé vẫn có 8 → 12 điểm (bản yêu cầu v1.07 chờ Harry duyệt H-49; PD-604..609, Mia K-251230-461)
 - Sửa cây Trấn Phái theo góp ý Harry: các nhánh giá không giống nhau (có nhánh 1 + 1, nhánh 1 + 3 nút cuối mạnh gấp đôi, nhánh 2 + 2), mở hết cây tốn 24 điểm; bé có 8 điểm ở mốc 30 và đủ 12 điểm ở mốc 40 (+2 / +3 / +3 / +4); mỗi nghề 3 mẫu chọn nút ở 8 và 12 điểm (bản yêu cầu v1.06 chờ Harry duyệt; PD-600..603, Mia K-251230-459).
 - Chốt các điểm mở của cây Trấn Phái vòng 8 hướng để Dev làm ngay khi Harry duyệt: 3 nút vũ khí bắn xa tăng sát thương đạn (không sửa lõi game), đổi tên Gậy Mạnh / Đạn Mạnh, Lao Cứu và Núi Trấn chỉ 1 hành vi, dải điểm ghi ◆, hệ chiêu xếp cùng phía trên vòng, tên nút không trùng (PD-596..599, Mia K-251230-448; màu Lửa / Gió chờ Harry).
