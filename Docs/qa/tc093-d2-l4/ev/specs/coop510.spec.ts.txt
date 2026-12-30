@@ -1,0 +1,175 @@
+// PROBE tạm của Tiara (K-251230-510) — KHÔNG commit. Đo E2-9 / E2-10 nhiều bé qua relay LAN cục bộ + ảnh có khung đỏ / mũi tên.
+// Chạy: RELAY_PORT=5342 VITE_RELAY_URL=ws://127.0.0.1:5342/lan PW_PORT=5341 npx playwright test -c pw.t483.config.ts --workers=1 --trace=off -g "<tên>" coop483
+import { mkdirSync, appendFileSync } from 'node:fs';
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { startRelayServer } from '../../tools/relay/relay-server.mjs';
+import { skipTutorials, waitForMaze, newGameByKeyboard } from './helpers';
+
+const RELAY_URL = process.env['VITE_RELAY_URL'] ?? '';
+const RELAY_PORT = Number(process.env['RELAY_PORT'] ?? 5342);
+const SHOTS = process.env['SHOTS'] ?? '/Users/harry/.claude/jobs/51cfd598/tmp/t510shots';
+const LOG = process.env['P510LOG'] ?? '/Users/harry/.claude/jobs/51cfd598/tmp/t510ev/p510.jsonl';
+mkdirSync(SHOTS, { recursive: true });
+mkdirSync(LOG.replace(/\/[^/]*$/, ''), { recursive: true });
+test.skip(!RELAY_URL, 'cần VITE_RELAY_URL');
+const rec = (k: string, v: unknown) => appendFileSync(LOG, JSON.stringify({ k, v }) + '\n');
+
+const VPS = { A: { w: 667, h: 375, sa: '' }, B: { w: 932, h: 430, sa: '' }, C: { w: 812, h: 375, sa: '0,47,21,47' } } as const;
+type Q = { id: string; progress: number; target: number; mark?: string; vals?: Record<string, number> };
+const quests = (A: Page) => A.evaluate(() => (window.__mca!.maze()!.world.quests as unknown as Q[]).map((q) => ({ id: q.id, progress: q.progress, target: q.target, mark: q.mark, vals: q.vals })));
+
+/** Vẽ khung đỏ quanh `sel` + mũi tên + nhãn rồi chụp. */
+async function shot(page: Page, name: string, sel: string | null, label: string) {
+  await page.evaluate(([s, l]) => {
+    document.getElementById('p510-ov')?.remove();
+    const ov = document.createElement('div');
+    ov.id = 'p510-ov';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:none;font:bold 12px sans-serif';
+    const el = s ? document.querySelector<HTMLElement>(s) : null;
+    if (el) {
+      const r = el.getBoundingClientRect();
+      const b = document.createElement('div');
+      b.style.cssText = `position:fixed;left:${r.left - 3}px;top:${r.top - 3}px;width:${r.width + 6}px;height:${r.height + 6}px;border:3px solid red;box-sizing:border-box`;
+      ov.appendChild(b);
+      const a = document.createElement('div');
+      a.textContent = '➜';
+      a.style.cssText = `position:fixed;left:${Math.max(0, r.left - 26)}px;top:${r.top + r.height / 2 - 14}px;color:red;font-size:26px;line-height:28px`;
+      ov.appendChild(a);
+    }
+    const t = document.createElement('div');
+    t.textContent = l as string;
+    t.style.cssText = 'position:fixed;left:4px;bottom:4px;background:#fffd;color:#c00;padding:2px 6px;border:1px solid red';
+    ov.appendChild(t);
+    document.body.appendChild(ov);
+  }, [sel, label] as const);
+  await page.screenshot({ path: `${SHOTS}/${name}.png` });
+  await page.evaluate(() => document.getElementById('p510-ov')?.remove());
+}
+
+async function openLobbyPage(browser: Browser, name: string, coop: boolean, vp: { w: number; h: number; sa: string }, extra = '') {
+  const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await skipTutorials(page);
+  const sa = vp.sa ? `&sa=${vp.sa}` : '';
+  await page.goto(`/?res=1${sa}`);
+  await page.getByTestId('register-name').fill(name);
+  await page.keyboard.press('Enter');
+  await waitForMaze(page);
+  await page.goto(`/?res=1&lobby${coop ? '&coop' : ''}${sa}${extra}`);
+  await expect(page.getByTestId('lobby')).toBeVisible({ timeout: 30_000 });
+  await expect(async () => {
+    if (await page.getByTestId('net-pick-internet').isVisible()) await page.getByTestId('net-pick-internet').click();
+    await expect(page.getByTestId('lobby-create')).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 60_000 });
+  return page;
+}
+async function join(host: Page, guest: Page) {
+  const code = (await host.getByTestId('lobby-code').textContent())!.replace(/\D/g, '');
+  await guest.getByTestId('lobby-enter-code').tap();
+  for (const d of code) await guest.getByTestId(`key-${d}`).tap();
+  await guest.getByTestId('key-ok').tap();
+  await expect(guest.getByTestId('lobby-code')).toBeVisible();
+}
+async function room(browser: Browser, spec: { name: string; coop: boolean }[], vp: { w: number; h: number; sa: string }) {
+  const pages: Page[] = [];
+  for (const s of spec) pages.push(await openLobbyPage(browser, s.name, s.coop, vp));
+  await pages[0]!.getByTestId('lobby-create').tap();
+  await pages[0]!.getByTestId('create-ok').tap();
+  await expect(pages[0]!.getByTestId('lobby-code')).toBeVisible();
+  for (const g of pages.slice(1)) await join(pages[0]!, g);
+  return pages;
+}
+
+const startAndWait = async (pages: Page[]) => {
+  await pages[0]!.getByTestId('lobby-start').tap();
+  for (const p of pages) await p.waitForFunction(() => !!window.__mca?.maze(), null, { timeout: 60_000 });
+  for (const p of pages) await p.waitForFunction(() => window.__mca!.party()?.net === 'ok', null, { timeout: 30_000 });
+};
+const st = (p: Page) => p.evaluate(() => { const a = window.__mca!.app; return { level: a.store.get().levelId, screen: (a.store.get() as { screen?: string }).screen, party: !!window.__mca!.party(), inGroup: (a as unknown as { inGroup: boolean }).inGroup, warn: document.querySelectorAll('[data-testid=talent-trial-warn]').length }; });
+
+for (const key of ['A', 'B', 'C'] as const) for (const coop of [false, true]) {
+  test(`X-2 L4 ${coop ? 'coop Hai Đèn' : 'tổ thường'} khổ ${key}`, async ({ browser }) => {
+    test.setTimeout(400_000);
+    const vp = VPS[key]; const tag = `${coop ? 'coop' : 'thuong'}-${key}`;
+    const relay = await startRelayServer({ port: RELAY_PORT, host: '127.0.0.1', allowedOrigins: ['*'], lockMs: 20_000 });
+    let pages: Page[] = [];
+    try {
+      pages = await room(browser, [{ name: 'Bo', coop }, { name: 'Sua', coop }], vp);
+      const [A, B] = pages as [Page, Page];
+      if (coop) { await expect(A.getByTestId('lobby-coop-quest')).toBeVisible({ timeout: 10_000 }); await A.getByTestId('lobby-coop-quest').tap(); }
+      await startAndWait(pages);
+      await A.evaluate(() => window.__mca!.partyCalm());
+      await A.evaluate(async () => { const a = window.__mca!.app; a.updateSettings({ cheats: true }); a.content.talents.live = true; a.content.talents.earnLive = true; await a.runCheat('level 10'); });
+      await A.waitForTimeout(500);
+      const before = await Promise.all(pages.map(st));
+      rec(`${tag}.before`, before);
+      rec(`${tag}.coopQuests`, await Promise.all(pages.map((p) => p.evaluate(() => window.__mca!.maze()!.world.coopQuests))));
+      // chuỗi thao tác trên A (chủ) rồi B (khách): Nhật ký -> hàng -> trial-go (bấm thật) -> hộp cảnh báo? -> Lên đường?
+      for (const [nm, P] of [['A', A], ['B', B]] as const) {
+        if (nm === 'B') { await B.evaluate(async () => { const a = window.__mca!.app; a.updateSettings({ cheats: true }); a.content.talents.live = true; a.content.talents.earnLive = true; await a.runCheat('level 10'); }); await B.waitForTimeout(500); }
+        await P.evaluate(() => (window.__mca!.hud() as unknown as { openQuestBoard(): void }).openQuestBoard());
+        const rows = await P.evaluate(() => [...document.querySelectorAll('[data-testid^=trial-]')].map((e) => e.getAttribute('data-testid')));
+        rec(`${tag}.${nm}.rows`, rows);
+        const row = P.getByTestId('trial-guardian-10');
+        if (!(await row.count())) { rec(`${tag}.${nm}.noRow`, true); await shot(P, `X-2L4_${tag}_${nm}_khong-hang`, null, `${tag} ${nm}: không có hàng Thử Luyện trong Nhật ký`); continue; }
+        await row.click();
+        const go = P.getByTestId('trial-go');
+        const info = await go.evaluate((e: HTMLButtonElement) => ({ disabled: e.disabled, locked: e.getAttribute('data-locked'), txt: e.textContent }));
+        rec(`${tag}.${nm}.go`, info);
+        await shot(P, `X-2L4_${tag}_${nm}_trial-go-khoa`, '[data-testid=trial-go]', `${tag} ${nm}: trial-go khoá 🔒 (disabled=${info.disabled}, locked=${info.locked})`);
+        await go.click({ force: true, timeout: 5_000 }).catch((e) => rec(`${tag}.${nm}.clickErr`, String(e).slice(0, 120)));
+        await go.dispatchEvent('click');
+        await P.keyboard.press('Enter').catch(() => {});
+        await P.waitForTimeout(2500);
+        const after = await Promise.all(pages.map(st));
+        rec(`${tag}.${nm}.afterGo`, after);
+        const sh = P.getByTestId('trial-warn-go'); rec(`${tag}.${nm}.warnGoCount`, await sh.count());
+        await shot(P, `X-2L4_${tag}_${nm}_sau-bam`, '[data-testid=trial-go]', `${tag} ${nm}: sau khi bấm trial-go: vẫn ở tổ, không hộp cảnh báo`);
+        await P.evaluate(() => (window.__mca!.hud() as unknown as { closeQuestBoard?(): void }).closeQuestBoard?.());
+      }
+      // trạm vùng ở tổ
+      const sres = await A.evaluate(() => { const a = window.__mca!.app; const ids = [...(a.content.npcs as unknown as Map<string, { service?: string }>).entries()].filter(([, n]) => n.service === "region").map(([k]) => k); const id = ids[0] ?? 'bear'; a.openStation(id); return { id, ids: ids.length, screen: (a.store.get() as { screen?: string }).screen, toasts: [...document.querySelectorAll('.toast')].map((e) => e.textContent) }; });
+      await A.waitForTimeout(400);
+      const toastsAfter = await A.evaluate(() => [...document.querySelectorAll('.toast')].map((e) => e.textContent));
+      rec(`${tag}.station`, { ...sres, toastsAfter, screenAfter: await A.evaluate(() => (window.__mca!.app.store.get() as { screen?: string }).screen), party: await A.evaluate(() => !!window.__mca!.party()) });
+      await shot(A, `X-2L4_${tag}_tram-khoa`, '.toast', `${tag}: trạm vùng ở tổ → toast 🔒, không mở (screen=${sres.screen})`);
+      rec(`${tag}.final`, await Promise.all(pages.map(st)));
+    } finally {
+      for (const p of pages) await p.context().close().catch(() => {});
+      await relay.close();
+    }
+  });
+}
+
+for (const key of ['A', 'B', 'C'] as const) test(`X-2 L4 một mình khổ ${key}: trạm vùng mở, trial-go dùng được`, async ({ browser }) => {
+  test.setTimeout(200_000);
+  const vp = VPS[key];
+  const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  try {
+    await skipTutorials(page);
+    await page.goto(`/?res=1${vp.sa ? `&sa=${vp.sa}` : ''}`);
+    await page.getByTestId('register-name').fill('Bo');
+    await page.keyboard.press('Enter');
+    await waitForMaze(page);
+    await page.evaluate(async () => { const a = window.__mca!.app; a.updateSettings({ cheats: true }); a.content.talents.live = true; a.content.talents.earnLive = true; await a.runCheat('level 10'); });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => (window.__mca!.hud() as unknown as { openQuestBoard(): void }).openQuestBoard());
+    const row = page.getByTestId('trial-guardian-10');
+    rec(`solo-${key}.row`, await row.count());
+    await row.click();
+    const go = page.getByTestId('trial-go');
+    const info = await go.evaluate((e: HTMLButtonElement) => ({ disabled: e.disabled, locked: e.getAttribute('data-locked'), txt: e.textContent }));
+    rec(`solo-${key}.go`, info);
+    await shot(page, `X-2L4_solo-${key}_trial-go-mo`, '[data-testid=trial-go]', `một mình ${key}: trial-go dùng được (disabled=${info.disabled})`);
+    await go.click();
+    await page.waitForTimeout(800);
+    rec(`solo-${key}.warn`, await page.getByTestId('talent-trial-warn').count());
+    await page.getByTestId('talent-trial-warn').count() && await shot(page, `X-2L4_solo-${key}_hop-canh-bao`, '[data-testid=talent-trial-warn]', `một mình ${key}: hộp cảnh báo hiện`);
+    await page.evaluate(() => (window.__mca!.hud() as unknown as { closeQuestBoard?(): void }).closeQuestBoard?.());
+    const s = await page.evaluate(() => { const a = window.__mca!.app; const ids = [...(a.content.npcs as unknown as Map<string, { service?: string }>).entries()].filter(([, n]) => n.service === "region").map(([k]) => k); const id = ids[0] ?? 'bear'; a.openStation(id); return { id, screen: (a.store.get() as { screen?: string }).screen, inGroup: (a as unknown as { inGroup: boolean }).inGroup }; });
+    rec(`solo-${key}.station`, s);
+    await page.waitForTimeout(500);
+    await shot(page, `X-2L4_solo-${key}_tram-mo`, null, `một mình ${key}: trạm vùng mở (screen=${s.screen})`);
+  } finally { await ctx.close(); }
+});

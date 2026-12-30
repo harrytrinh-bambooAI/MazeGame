@@ -1,0 +1,15 @@
+
+Running 9 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/coop510.spec.ts:91:3 › X-2 L4 tổ thường khổ A (22.7s)
+  ✓  2 [chromium] › tests/e2e/coop510.spec.ts:91:3 › X-2 L4 coop Hai Đèn khổ A (23.7s)
+  ✓  3 [chromium] › tests/e2e/coop510.spec.ts:91:3 › X-2 L4 tổ thường khổ B (22.5s)
+  ✓  4 [chromium] › tests/e2e/coop510.spec.ts:91:3 › X-2 L4 coop Hai Đèn khổ B (28.0s)
+  ✓  5 [chromium] › tests/e2e/coop510.spec.ts:91:3 › X-2 L4 tổ thường khổ C (26.7s)
+  ✓  6 [chromium] › tests/e2e/coop510.spec.ts:91:3 › X-2 L4 coop Hai Đèn khổ C (25.7s)
+  ✓  7 [chromium] › tests/e2e/coop510.spec.ts:144:45 › X-2 L4 một mình khổ A: trạm vùng mở, trial-go dùng được (6.3s)
+  ✓  8 [chromium] › tests/e2e/coop510.spec.ts:144:45 › X-2 L4 một mình khổ B: trạm vùng mở, trial-go dùng được (5.7s)
+  ✓  9 [chromium] › tests/e2e/coop510.spec.ts:144:45 › X-2 L4 một mình khổ C: trạm vùng mở, trial-go dùng được (5.1s)
+
+  9 passed (2.9m)
+EXIT 0

@@ -1,0 +1,65 @@
+
+Running 33 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/coop_card_solo.spec.ts:30:5 › thẻ quest đội một mình 667x375 › cờ coop bật: có thẻ Hai Đèn đủ khuôn (tên, ô thưởng, ▶), bấm được, không cuộn, nút ≥ 44px (8.0s)
+  ✓   2 [chromium] › tests/e2e/coop_card_solo.spec.ts:47:5 › thẻ quest đội một mình 667x375 › cờ coop tắt: không thấy thẻ (AC-E2-10-6) (8.2s)
+  ✓   3 [chromium] › tests/e2e/coop_card_solo.spec.ts:52:5 › thẻ quest đội một mình 667x375 › đã xong lần đầu: vẫn bấm được để làm lại (PD-616) (5.0s)
+  ✓   4 [chromium] › tests/e2e/coop_card_solo.spec.ts:30:5 › thẻ quest đội một mình 932x430 › cờ coop bật: có thẻ Hai Đèn đủ khuôn (tên, ô thưởng, ▶), bấm được, không cuộn, nút ≥ 44px (4.1s)
+  ✓   5 [chromium] › tests/e2e/coop_card_solo.spec.ts:47:5 › thẻ quest đội một mình 932x430 › cờ coop tắt: không thấy thẻ (AC-E2-10-6) (3.4s)
+  ✓   6 [chromium] › tests/e2e/coop_card_solo.spec.ts:52:5 › thẻ quest đội một mình 932x430 › đã xong lần đầu: vẫn bấm được để làm lại (PD-616) (4.3s)
+  ✓   7 [chromium] › tests/e2e/coop_card_solo.spec.ts:30:5 › thẻ quest đội một mình 812x375 sa 0,50,21,50 › cờ coop bật: có thẻ Hai Đèn đủ khuôn (tên, ô thưởng, ▶), bấm được, không cuộn, nút ≥ 44px (3.7s)
+  ✓   8 [chromium] › tests/e2e/coop_card_solo.spec.ts:47:5 › thẻ quest đội một mình 812x375 sa 0,50,21,50 › cờ coop tắt: không thấy thẻ (AC-E2-10-6) (5.5s)
+  ✓   9 [chromium] › tests/e2e/coop_card_solo.spec.ts:52:5 › thẻ quest đội một mình 812x375 sa 0,50,21,50 › đã xong lần đầu: vẫn bấm được để làm lại (PD-616) (3.2s)
+  ✓  10 [chromium] › tests/e2e/coop_forest.spec.ts:34:1 › Hai Đèn: 2 ghế, mỗi bé một việc, hoàn thành (25.1s)
+  ✓  11 [chromium] › tests/e2e/elite_quest_093.spec.ts:50:5 › E2-5 hộp cảnh báo thử luyện 667x375 › AC-4 + AC-9..12 · tên boss ở thẻ, trial-go mở hộp trước khi đổi màn, đo khổ, Thôi đóng, hiện lại mỗi lần, Vào đổi màn (6.9s)
+  ✓  12 [chromium] › tests/e2e/elite_quest_093.spec.ts:117:5 › E2-5 hộp cảnh báo thử luyện 667x375 › AC-14 · earnLive tắt: không hộp, trial-go vào thẳng (4.7s)
+  ✓  13 [chromium] › tests/e2e/elite_quest_093.spec.ts:126:5 › E2-5 hộp cảnh báo thử luyện 667x375 › AC-8 · thua màn thử luyện: về Làng, lượt dở bỏ (tiến độ về 0), không cờ xong, không mất vàng / đồ (4.6s)
+  ✓  14 [chromium] › tests/e2e/elite_quest_093.spec.ts:50:5 › E2-5 hộp cảnh báo thử luyện 932x430 › AC-4 + AC-9..12 · tên boss ở thẻ, trial-go mở hộp trước khi đổi màn, đo khổ, Thôi đóng, hiện lại mỗi lần, Vào đổi màn (8.7s)
+  ✓  15 [chromium] › tests/e2e/elite_quest_093.spec.ts:117:5 › E2-5 hộp cảnh báo thử luyện 932x430 › AC-14 · earnLive tắt: không hộp, trial-go vào thẳng (7.2s)
+  ✓  16 [chromium] › tests/e2e/elite_quest_093.spec.ts:126:5 › E2-5 hộp cảnh báo thử luyện 932x430 › AC-8 · thua màn thử luyện: về Làng, lượt dở bỏ (tiến độ về 0), không cờ xong, không mất vàng / đồ (5.6s)
+  ✓  17 [chromium] › tests/e2e/elite_quest_093.spec.ts:50:5 › E2-5 hộp cảnh báo thử luyện 812x375 sa 0,50,21,50 › AC-4 + AC-9..12 · tên boss ở thẻ, trial-go mở hộp trước khi đổi màn, đo khổ, Thôi đóng, hiện lại mỗi lần, Vào đổi màn (5.9s)
+  ✓  18 [chromium] › tests/e2e/elite_quest_093.spec.ts:117:5 › E2-5 hộp cảnh báo thử luyện 812x375 sa 0,50,21,50 › AC-14 · earnLive tắt: không hộp, trial-go vào thẳng (7.3s)
+  ✓  19 [chromium] › tests/e2e/elite_quest_093.spec.ts:126:5 › E2-5 hộp cảnh báo thử luyện 812x375 sa 0,50,21,50 › AC-8 · thua màn thử luyện: về Làng, lượt dở bỏ (tiến độ về 0), không cờ xong, không mất vàng / đồ (6.7s)
+  ✘  20 [chromium] › tests/e2e/talent_trial.spec.ts:37:5 › Thử Luyện 667x375 › AC-091-10-3 · cấp 10 thấy Thử Gan, chưa thấy Thử Trí / Đội / Lòng; không cuộn, nút ≥ 44 (4.6s)
+  ✓  21 [chromium] › tests/e2e/talent_trial.spec.ts:49:5 › Thử Luyện 667x375 › AC-091-10-3 · cấp 40: đủ 4 dòng Thử Luyện vẫn vừa khung, không cuộn (3.6s)
+  ✓  22 [chromium] › tests/e2e/talent_trial.spec.ts:55:5 › Thử Luyện 667x375 › AC-091-1-1 · cờ tắt: không có Thử Luyện nào trong Nhật ký (2.9s)
+  ✓  23 [chromium] › tests/e2e/talent_trial.spec.ts:60:5 › Thử Luyện 667x375 › AC-091-10-4 · xong Thử Gan: thẻ ✔ Xong, thông báo mở tầng hiện rồi tự ẩn (6.6s)
+  ✓  24 [chromium] › tests/e2e/talent_trial.spec.ts:37:5 › Thử Luyện 932x430 › AC-091-10-3 · cấp 10 thấy Thử Gan, chưa thấy Thử Trí / Đội / Lòng; không cuộn, nút ≥ 44 (4.6s)
+  ✓  25 [chromium] › tests/e2e/talent_trial.spec.ts:49:5 › Thử Luyện 932x430 › AC-091-10-3 · cấp 40: đủ 4 dòng Thử Luyện vẫn vừa khung, không cuộn (4.0s)
+  ✓  26 [chromium] › tests/e2e/talent_trial.spec.ts:55:5 › Thử Luyện 932x430 › AC-091-1-1 · cờ tắt: không có Thử Luyện nào trong Nhật ký (4.4s)
+  ✓  27 [chromium] › tests/e2e/talent_trial.spec.ts:60:5 › Thử Luyện 932x430 › AC-091-10-4 · xong Thử Gan: thẻ ✔ Xong, thông báo mở tầng hiện rồi tự ẩn (6.6s)
+  ✓  28 [chromium] › tests/e2e/trial_lock_relay_093.spec.ts:28:5 › tổ thường · trial-go khoá 🔒, bấm không tách tổ · 667x375 (20.9s)
+  ✓  29 [chromium] › tests/e2e/trial_lock_relay_093.spec.ts:28:5 › tổ thường · trial-go khoá 🔒, bấm không tách tổ · 932x430 (21.3s)
+  ✓  30 [chromium] › tests/e2e/trial_lock_relay_093.spec.ts:28:5 › tổ thường · trial-go khoá 🔒, bấm không tách tổ · 812x375 (23.0s)
+  ✓  31 [chromium] › tests/e2e/trial_lock_relay_093.spec.ts:28:5 › tổ Hai Đèn · trial-go khoá 🔒, bấm không tách tổ · 667x375 (21.1s)
+  ✓  32 [chromium] › tests/e2e/trial_lock_relay_093.spec.ts:28:5 › tổ Hai Đèn · trial-go khoá 🔒, bấm không tách tổ · 932x430 (19.5s)
+  ✓  33 [chromium] › tests/e2e/trial_lock_relay_093.spec.ts:28:5 › tổ Hai Đèn · trial-go khoá 🔒, bấm không tách tổ · 812x375 (16.9s)
+
+
+  1) [chromium] › tests/e2e/talent_trial.spec.ts:37:5 › Thử Luyện 667x375 › AC-091-10-3 · cấp 10 thấy Thử Gan, chưa thấy Thử Trí / Đội / Lòng; không cuộn, nút ≥ 44 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "danh sách tràn 328>323",
+    + ]
+
+      43 |       await expect(page.getByTestId('trial-card')).toContainText('Một mình');
+      44 |       await expect(page.getByTestId('trial-go')).toBeVisible();
+    > 45 |       expect(await page.evaluate(MEASURE)).toEqual([]);
+         |                                            ^
+      46 |       await page.screenshot({ path: `${OUT}/m315-11-thu-luyen-${vp.width}x${vp.height}.png` });
+      47 |     });
+      48 |
+        at /Users/harry/.claude/jobs/51cfd598/tmp/t510/tests/e2e/talent_trial.spec.ts:45:44
+
+    Error Context: ../t510ev/out3/e2e-talent_trial-Thử-Luyện-1e5ab-ội-Lòng-không-cuộn-nút-≥-44-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/e2e/talent_trial.spec.ts:37:5 › Thử Luyện 667x375 › AC-091-10-3 · cấp 10 thấy Thử Gan, chưa thấy Thử Trí / Đội / Lòng; không cuộn, nút ≥ 44 
+  32 passed (5.0m)
+EXIT 1
