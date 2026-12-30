@@ -1,5 +1,5 @@
 // PD-634 (US-K531): trần tổng quái thường khi chơi một mình (`combat.soloEnemyCap`): Đầm 45, Thành 55; vùng khác không trần.
-import { getContent } from '@/content';
+import { buildContent, ContentError, getContent, RAW_CONTENT } from '@/content';
 import { generateMaze } from './maze/generate';
 import { REGION_MAZE_PARAMS } from './maze/params';
 import { resolveLevel } from './resolveLevel';
@@ -14,6 +14,11 @@ const now = (r: string, s: string) => resolveLevel(content, `gen:${r}:${s}`, LV[
 describe('trần quái một mình (PD-634)', () => {
   it('data: Đầm 45, Thành 55, không vùng khác', () => {
     expect(content.combat.soloEnemyCap).toEqual({ mist_swamp: 45, gear_citadel: 55 });
+  });
+  it('data gõ sai tên vùng (mist_swam) thì ném lỗi, không lặng lẽ mất trần', () => {
+    const combat = { ...(RAW_CONTENT.combat as object), soloEnemyCap: { mist_swam: 45 } };
+    expect(() => buildContent({ ...RAW_CONTENT, combat })).toThrow(ContentError);
+    expect(() => buildContent({ ...RAW_CONTENT, combat })).toThrow(/soloEnemyCap: vùng mist_swam không tồn tại/);
   });
   for (const [r, cap] of [['mist_swamp', 45], ['gear_citadel', 55]] as const) {
     it(`${r}: 200 seed đều ≤ ${cap} quái; seed không vượt trần giữ nguyên từng bit`, () => {
