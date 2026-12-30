@@ -1,35 +1,60 @@
 # Ý tưởng vui sau 1.0 · xếp bản · Mê Cung Ánh Sáng
-Phiên bản: v1.00 · 2026-12-30 · Mia (PO-1) · thẻ K-251230-517 (Harry giao PO tự quyết H-42)
+Phiên bản: v1.01 · 2026-12-30 · Mia (PO-1) · thẻ K-251230-523 (Harry giao 30/12: xếp từng ý vào bản; thêm «Giữ Cổng»; thêm «Chọn chế độ khi tạo phòng»)
 
-Nguồn: 8 ý mới = dòng `[Ý TƯỞNG · 29/12]` trong `.claude/inbox.md` (chỉ có tên một dòng, chưa có mô tả dài, chưa có ước của Ben); 3 ý cũ = `GAMEPLAY-NEXT-PLAN.md` §1.1 (#7, #10, #11), ước công sức = `GAMEPLAY-NEXT-TECH.md` (Ben). Ngoài phạm vi: không viết story, không sửa code, không thêm tính năng ngoài 11 ý này.
+Nguồn: 8 ý mới = dòng `[Ý TƯỞNG · 29/12]` trong `.claude/inbox.md` (chỉ có tên một dòng); 3 ý cũ = `GAMEPLAY-NEXT-PLAN.md` §1.1 (#7, #10, #11), lộ trình §7 (0.9.4 → 1.0.0), chế độ Giữ Đèn = G8 (§6) + PD-618b; ước công sức = `GAMEPLAY-NEXT-TECH.md` (Ben). Ngoài phạm vi: không viết story / AC, không sửa code, không vẽ ảnh (Designer làm sau), không thêm tính năng ngoài 11 ý cũ + 2 mục Harry nêu (Giữ Cổng, Chọn chế độ khi tạo phòng).
 
-## 1. Bảng xếp (một ý một dòng)
+## 1. Bảng bản → ý (không còn «để sau»)
 
-| Ý | Bản | Vui cho bé chưa biết đọc | Ước Ben | An toàn trẻ em | Lý do ngắn |
+| Bản | Ý | Cỡ TẠM | Ben ước? | Vui cho bé chưa biết đọc | An toàn trẻ em (PD-629 giữ nguyên) |
 |---|---|---|---|---|---|
-| Phòng Đố Vui | **1.0.1** | Cao: xoay gương, bật đèn bằng icon, không đánh quái | S · 2 | Sạch | Rẻ nhất, dữ liệu sẵn (`rotate`/`sequence`/`light`), cho bé không thích đánh nhau |
-| Bản Đồ Kho Báu (ghép mảnh) | **1.1** | Cao: ghép mảnh bằng hình, tìm rương | TBD (Ben chưa ước; mẫu "ghép 3 mảnh bản đồ" đã có ở M4-REGIONS) | Sạch nếu rương chỉ thưởng cố định, không xác suất | Dùng lại mẫu quest có sẵn |
-| Pet đi nhặt | **1.1** | Cao: thú cưng "làm việc" | M · 4 | Sạch (không lấy vật nhiệm vụ, sau cờ) | Vui, vừa sức, cần cờ vì pet là thực thể sim |
-| Truyện tranh theo chặng | **1.1** | Cao: xem hình, không cần đọc | S code · 1 + vẽ L | Sạch (phần thưởng để xem, không phải sức mạnh) | Chờ họa sĩ, code nhỏ |
-| Đom Đóm Vàng | **1.1** (có điều kiện) | Cao: tìm con đom đóm sáng | TBD | Chỉ khi chỗ xuất hiện cố định theo màn, không tỉ lệ may rủi, không đếm ngược | "Hiếm" dễ trượt thành quay thưởng; xếp 1.1 nếu giữ cố định |
-| Cưỡi Thú | Để sau | Cao | TBD (nặng: đổi tốc độ/đường đi, đụng cân bằng + golden) | Sạch | Nên sau Pet đi nhặt và sau đo cân bằng 1.0 |
-| Bé Hoá Boss | Để sau | Trung bình | TBD (nặng: mẫu đòn boss cho bé, đo bot) | Sạch | Cần boss chia vai mọi vùng trước |
-| Thời Tiết Đổi Trận | Để sau | Trung bình | TBD (đụng sim tất định, golden n=1) | Sạch | Rủi ro đổi kết quả sim, đắt hơn giá trị |
-| Lễ Hội Theo Mùa | Để sau | Trung bình | TBD (nhiều nội dung + vẽ) | Rủi ro: theo mùa thật = đếm ngược, bỏ lỡ | Chỉ làm bản «đèn lồng giữ mãi, không ép» như ghi 29/12 |
-| Chụp Ảnh Tổ | Để sau | Trung bình | TBD | Rủi ro dữ liệu cá nhân: chỉ ảnh màn game lưu trên máy, không camera, không đăng | Chưa có mô tả; cần Harry/Dom nêu rõ |
-| Mê Cung Tự Xây | Để sau | Thấp: xây cần thao tác phức tạp | TBD (L) | Rủi ro: chia sẻ cho người lạ = cấm; chỉ chơi trên máy mình | Phụ thuộc bộ sinh màn; chưa rõ cách bé không đọc dùng |
+| **1.0.1** | **Chọn chế độ khi tạo phòng** (mục 3) | M | Cần | Cao: thẻ ảnh + icon, chạm là chọn | Sạch; không thêm dữ liệu cá nhân |
+| **1.0.1** | Phòng Đố Vui | S (Ben đã ước 2) | Có rồi | Cao: xoay gương, bật đèn bằng icon, không đánh quái | Sạch |
+| **1.0.2** | **Giữ Cổng** (mục 2) | L | Cần | Cao: cùng giữ cổng, icon đợt quái | Không PvP; thua thì thử lại, không mất đồ; không đếm ngược giành thưởng |
+| **1.0.3** | Pet đi nhặt | M (Ben đã ước 4) | Có rồi | Cao: thú cưng «làm việc» | Sạch; không lấy vật nhiệm vụ, sau cờ |
+| **1.0.3** | Truyện tranh theo chặng | S code (Ben ước 1) + vẽ L | Có rồi | Cao: xem hình, không cần đọc | Thưởng để xem, không phải sức mạnh |
+| **1.1** | Bản Đồ Kho Báu (ghép mảnh) | M | Cần | Cao: ghép mảnh bằng hình, tìm rương | Rương chỉ thưởng cố định, không xác suất |
+| **1.1** | Đom Đóm Vàng | S–M | Cần | Cao: tìm con đom đóm sáng | Chỗ xuất hiện cố định theo màn, không tỉ lệ may rủi, không đếm ngược |
+| **1.2** | Cưỡi Thú | L | Cần | Cao | Sạch; sau khi đo cân bằng 1.0 và sau Pet đi nhặt |
+| **1.2** | Lễ Hội Theo Mùa | M | Cần | Trung bình | Chỉ bản «đèn lồng giữ mãi»: không theo mùa thật, không đếm ngược, không bỏ lỡ |
+| **1.2** | Chụp Ảnh Tổ | S | Cần | Trung bình | Chỉ ảnh màn game lưu trên máy: không camera, không đăng |
+| **1.3** | Bé Hoá Boss | L | Cần | Trung bình | Sạch; sau khi Boss chia vai xong mọi vùng |
+| **1.3** | Thời Tiết Đổi Trận | M–L | Cần (đụng sim?) | Trung bình | Sạch; n=1 giữ giống từng bit, nếu đụng sim thì sau cờ, không tạo lại golden |
+| **1.3** | Mê Cung Tự Xây | L | Cần | Thấp: xây cần thao tác phức tạp | Chỉ chơi trên máy mình, không chia sẻ cho người lạ |
 
-Tổng: 1.0.1 = 1 · 1.1 = 4 · để sau = 6 · loại = 0.
+Tổng: 1.0.1 = 2 · 1.0.2 = 1 · 1.0.3 = 2 · 1.1 = 2 · 1.2 = 3 · 1.3 = 3 (13 mục = 11 ý cũ + 2 mục Harry nêu) · để sau = 0 · loại = 0.
+Cỡ TẠM: S ≤ 2 agent-ngày, M 3–5, L ≥ 6 (Ben thay bằng số thật khi ước). Ý nào đụng giao thức / sim thì Ben nói rõ để PO xếp lại một dòng ghi PD, không tự đổi bản.
+Thứ tự lập: lối vào (1.0.1) → chế độ mới đắt nhất nhưng đã có động cơ (1.0.2) → ý dùng lại mẫu có sẵn (1.0.3, 1.1) → ý đụng cân bằng / vẽ nhiều / sim (1.2, 1.3).
 
-## 2. Điều kiện chung (mọi ý trên)
-- Không hộp quà may rủi (trừ COS-05), không ép nạp, không streak/điểm danh, không chat chữ, không dữ liệu cá nhân, không đếm ngược giành thưởng.
-- Icon trước, chữ ngắn, nút ≥ 44 px; làm sau cờ riêng; n=1 giữ giống từng bit (không tạo lại golden).
+## 2. Ý mới «Giữ Cổng» (map tuỳ chỉnh kiểu thủ thành)
+- 🏰 Một map riêng: quái đến theo từng đợt, các bé giữ cổng trước mỗi đợt.
+- 👆 Bé chọn chỗ đứng quanh cổng (icon vai: 🛡 chặn, ⚔️ bắn, 💚 giúp); đợt tới thì đánh.
+- 🌊 3–4 đợt, mỗi đợt một icon quái; cuối có boss nhỏ.
+- 🚪 Cổng có thanh sáng; quái tới cổng thì thanh tụt; còn sáng hết đợt cuối = thắng.
+- 🙋 Chơi một mình được (cổng phụ tự giữ, số quái vừa sức); chơi tổ 2–3 bé được (6 bé khi có ván đội 1.0.0).
+- 🔁 Thua = «cổng tối, thử lại» ngay, không mất đồ; thưởng cố định + hình trang trí.
+- Chỉ mượn thể loại thủ thành; không chép luật, tên hay hình của game nào.
+- **Quan hệ với Giữ Đèn (PD-618b / G8): TÁCH thành hai map, dùng chung động cơ đợt quái.** Giữ Đèn = giữ một Đèn Trụ giữa map; Giữ Cổng = giữ lối vào, có chỗ đứng chọn trước. Lý do: Giữ Đèn ra ở 1.0.0 và đã có cờ, gộp sẽ làm lùi 1.0.0; tách thì 1.0.2 tái dùng `spawner` / `light` / `elite` có sẵn (Ben đã xác nhận ở G8). Giữ Đèn chỉ có thể «là một kiểu Giữ Cổng» nếu Ben ước thấy gộp rẻ hơn rõ rệt (nêu trong ước, PO ghi PD).
+- Xếp **1.0.2**; cỡ TẠM L; **Ben ước**; Designer: ảnh minh hoạ + icon đợt (sau).
 
-## 3. Còn mở (không chặn)
-- Ben ước 6 ý TBD trước khi Jarvis đưa vào sprint 1.1 (giả định tạm: Bản Đồ Kho Báu M, Đom Đóm Vàng S–M).
-- 8 ý mới chưa có mô tả dài: xếp theo tên + inbox 29/12, độ tin cậy 65 %.
+## 3. Yêu cầu «Chọn chế độ khi tạo phòng»
+**Yêu cầu:** màn tạo phòng LUÔN có danh sách chế độ / kiểu map để chơi cùng. Mỗi mục có: ảnh minh hoạ cách chơi, giải thích bằng icon + chữ ngắn (bé chưa biết đọc hiểu bằng icon), nút ≥ 44 px, không cuộn dọc ở 667×375 (và 932×430). Danh sách thêm mục khi chế độ ra mắt: Cốt truyện, Tự do, Giữ Đèn (1.0.0), Phòng Đố Vui (1.0.1), Giữ Cổng (1.0.2), Bản Đồ Kho Báu (1.1), Mê Cung Tự Xây (1.3, chỉ máy mình).
+**Hiện trạng (grep `src/ui/lobby.tsx` nhánh docs/us-093, 30/12):**
+- Màn tạo phòng `CreateRoom` (dòng ~233) chỉ có 🔓 Mở / 🔒 Khoá + mật khẩu 4 số; không có chế độ.
+- Chế độ chỉ có 2 cái, 📜 Cốt truyện và 🌀 Tự do (dòng ~585–593, ~991), nằm TRONG phòng, đội trưởng bấm sau khi tạo; chỉ icon, không ảnh minh hoạ, không giải thích.
+- Chưa có chế độ nào khác, chưa có chỗ cho chế độ mới.
+**Mức thay đổi:** M. Thêm vùng chọn chế độ vào `CreateRoom` (lưới thẻ ảnh + icon + chữ ngắn, chọn một); chế độ chọn lúc tạo được phòng nhớ (Ben cho biết có đụng giao thức phòng không); 📜/🌀 hiện có chuyển vào danh sách mới, hành vi giữ nguyên; thêm mục mới = thêm dữ liệu, không sửa màn. Không cuộn dọc: chia trang ngang hoặc lưới ≤ 4 thẻ một trang (Designer / BA chọn).
+**Bản: 1.0.1** — vì là cửa vào mọi chế độ mới; Giữ Đèn (1.0.0) vào danh sách ngay khi màn này ra, trước đó vẫn vào bằng cách hiện có. Cờ riêng; `PROTOCOL_VERSION` giữ nguyên nếu Ben xác nhận chế độ gói trong dữ liệu phòng sẵn có.
+
+## 4. Điều kiện chung (mọi ý trên)
+- Không hộp quà may rủi (trừ COS-05), không ép nạp, không streak / điểm danh, không chat chữ, không dữ liệu cá nhân, không đếm ngược giành thưởng, không PvP.
+- Icon trước, chữ ngắn, nút ≥ 44 px, không cuộn dọc ở 667×375 và 932×430; làm sau cờ riêng; n=1 giữ giống từng bit (không tạo lại golden).
+
+## 5. Còn mở (không chặn)
+- Ben ước 10 mục «Cần» ở bảng §1 (ưu tiên: Chọn chế độ, Giữ Cổng, vì 1.0.1 / 1.0.2 sắp tới). Giả định tạm = cột «Cỡ TẠM»; độ tin cậy 60 % (chưa có mô tả dài cho 8 ý mới).
+- Ảnh minh hoạ từng chế độ: Designer làm sau, chưa giao thẻ.
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.01 | 2026-12-30 | Xếp từng ý vào bản 1.0.1 → 1.3 (bỏ «để sau»); +ý «Giữ Cổng» (1.0.2, tách khỏi Giữ Đèn); +yêu cầu «Chọn chế độ khi tạo phòng» (1.0.1); cỡ TẠM S/M/L; PD-630..633 | Mia (PO-1), K-251230-523 |
 | v1.00 | 2026-12-30 | Tạo: xếp 11 ý (1.0.1 / 1.1 / để sau), điều kiện an toàn; PD-626..629 | Mia (PO-1), K-251230-517 |

@@ -1,5 +1,5 @@
 # PO-DECISIONS · Mê Cung Ánh Sáng (vòng test 0.4.0)
-Phiên bản: v1.61 · 2026-12-30 · Mia (PO-1) ghi PD-626..629 (xếp 11 ý vui sau 1.0: 1.0.1 / 1.1 / để sau) và sửa typo PD-622 · các mục trước xem Lịch sử
+Phiên bản: v1.62 · 2026-12-30 · Mia (PO-1) ghi PD-630..633 (xếp 11 ý vào 1.0.1–1.3, Giữ Cổng, Chọn chế độ khi tạo phòng) · các mục trước xem Lịch sử
 
 Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho trẻ 5–10 tuổi trước; không đổi n=1 và không tạo lại `src/sim/golden/*`; điểm nào "sửa game" đều ghi ảnh hưởng golden.
 
@@ -211,6 +211,10 @@ Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho t
 | PD-627 (K-517: ý vào 1.1) | 2026-12-30 | Ý nào vào 1.1? | **Bản Đồ Kho Báu** (dùng mẫu ghép mảnh sẵn), **Pet đi nhặt** (M · 4), **Truyện tranh theo chặng** (code S + vẽ L), **Đom Đóm Vàng** (chỉ khi chỗ cố định, không xác suất) | Vui, vừa sức, an toàn nếu giữ điều kiện | Cao (70 %) | Ben ước 6 ý TBD; Harry nếu muốn đổi bản · TẠM · Mia (PO-1) · K-251230-517 · đã trao đổi: Harry giao PO tự quyết H-42 |
 | PD-628 (K-517: ý để sau) | 2026-12-30 | Ý nào để sau 1.1, có loại ý nào không? | **Để sau**: Cưỡi Thú, Bé Hoá Boss, Thời Tiết Đổi Trận, Lễ Hội Theo Mùa, Chụp Ảnh Tổ, Mê Cung Tự Xây. **Loại: 0** | Nặng (đụng sim/golden/cân bằng) hoặc có rủi ro an toàn, chưa có mô tả + ước Ben | Cao (70 %) | Ben ước 6 ý TBD; Harry nếu muốn đổi bản · TẠM · Mia (PO-1) · K-251230-517 · đã trao đổi: Harry giao PO tự quyết H-42 |
 | PD-629 (K-517: điều kiện an toàn) | 2026-12-30 | Ý có rủi ro an toàn làm dạng nào? | Lễ hội: bản «đèn lồng giữ mãi», không theo mùa thật, không đếm ngược. Chụp ảnh: chỉ ảnh màn game lưu máy, không camera, không đăng. Mê Cung Tự Xây: chỉ chơi máy mình, không chia sẻ cho người lạ. Đom Đóm Vàng: vị trí cố định | Luật an toàn trẻ em; chi tiết ở `FUN-IDEAS-POST10.md` v1.00 | Cao (70 %) | Ben ước 6 ý TBD; Harry nếu muốn đổi bản · TẠM · Mia (PO-1) · K-251230-517 · đã trao đổi: Harry giao PO tự quyết H-42 |
+| PD-630 (K-523: xếp lại 11 ý vào bản) | 2026-12-30 | Bỏ mục «để sau»: mỗi ý một bản cụ thể? | Có: 1.0.1 Đố Vui; 1.0.3 Pet đi nhặt + Truyện tranh; 1.1 Kho Báu + Đom Đóm Vàng; 1.2 Cưỡi Thú + Lễ Hội đèn lồng + Chụp Ảnh Tổ; 1.3 Bé Hoá Boss + Thời Tiết + Mê Cung Tự Xây. Điều kiện an toàn PD-629 giữ nguyên | Harry 30/12 «lần lượt sắp xếp vào các revision tiếp theo»; ý đụng cân bằng / sim / vẽ nhiều xếp sau ý dùng lại mẫu có sẵn | Trung bình (60 %) | Ben ước; Jarvis xếp sprint · TẠM · Mia (PO-1) · K-251230-523 · đã trao đổi: Harry (yêu cầu gốc) |
+| PD-631 (K-523: «Giữ Cổng») | 2026-12-30 | Map thủ thành tuỳ chỉnh: gộp hay tách khỏi Giữ Đèn (G8 / PD-618b)? | TÁCH hai map, dùng chung động cơ đợt quái (`spawner` / `light` / `elite`); xếp 1.0.2, cỡ TẠM L; một mình và tổ đều chơi được; không PvP, thua thử lại không mất đồ; chỉ mượn thể loại | Giữ Đèn ra 1.0.0 đã có cờ, gộp làm lùi 1.0.0; tái dùng động cơ giữ chi phí | Trung bình (60 %) | Ben ước, nêu nếu gộp rẻ hơn rõ rệt · TẠM · Mia (PO-1) · K-251230-523 · đã trao đổi: Harry (yêu cầu gốc) |
+| PD-632 (K-523: «Chọn chế độ khi tạo phòng») | 2026-12-30 | Màn tạo phòng có danh sách chế độ khi nào? | Bản 1.0.1, cỡ TẠM M: màn tạo phòng LUÔN có danh sách chế độ / kiểu map, mỗi mục ảnh + icon + chữ ngắn, nút ≥ 44 px, không cuộn dọc 667×375. Hiện trạng: `CreateRoom` chỉ 🔓/🔒; 📜/🌀 nằm trong phòng, chỉ icon. Chế độ mới thêm vào danh sách khi ra mắt | Là cửa vào mọi chế độ mới nên xếp sớm | Cao (75 %) | Ben ước + nói có đụng giao thức phòng không; Dom/Heather vẽ ảnh sau · TẠM · Mia (PO-1) · K-251230-523 · đã trao đổi: Harry (yêu cầu gốc) |
+| PD-633 (K-523: ước sơ bộ) | 2026-12-30 | Ý nào cần Ben ước? | 10 mục chưa có ước (Chọn chế độ, Giữ Cổng, Kho Báu, Đom Đóm Vàng, Cưỡi Thú, Lễ Hội, Chụp Ảnh Tổ, Bé Hoá Boss, Thời Tiết, Mê Cung Tự Xây); cỡ TẠM S/M/L ghi ở `FUN-IDEAS-POST10.md` v1.01 §1. Đã có ước: Đố Vui, Pet đi nhặt, Truyện tranh | Harry yêu cầu ghi rõ; không bịa số agent-ngày | Trung bình (60 %) | Ben · TẠM · Mia (PO-1) · K-251230-523 · đã trao đổi: Harry (yêu cầu gốc) |
 
 ## Chốt điểm mơ hồ TC-041 (M-1..M-8, Helen 26/12) · PM-1..PM-8 (Mia, TẠM)
 | Mã | Quyết định | Lý do | AC đã sửa |
@@ -236,6 +240,7 @@ Tất cả là chốt TẠM (Harry xem lại sau). Nguyên tắc: an toàn cho t
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.62 | 2026-12-30 | +PD-630..633 (K-251230-523): xếp 11 ý vào 1.0.1–1.3 (không còn «để sau»), «Giữ Cổng» tách khỏi Giữ Đèn ở 1.0.2, «Chọn chế độ khi tạo phòng» ở 1.0.1, ước Ben cho 10 mục | Mia (PO-1) |
 | v1.61 | 2026-12-30 | +PD-626..629 (K-251230-517): xếp 11 ý vui sau 1.0 (Phòng Đố Vui 1.0.1; Bản Đồ Kho Báu, Pet đi nhặt, Truyện tranh, Đom Đóm Vàng 1.1; 6 ý để sau; 0 loại); sửa typo «ththêm» ở PD-622 | Mia (PO-1) |
 | v1.60 | 2026-12-30 | +PD-621..625 (K-251230-512): phạm vi sprint 0.9.4, ngưỡng K-505 (hạ theo vùng × nghề, thời gian xong màn, kẹt = 8 hạ), K-477 chờ H-49; `SPRINT-094.md` v1.00 | Mia (PO-1) |
 | v1.59 | 2026-12-30 | +PD-620 (K-251230-501): tổ không vào Thử Luyện, thua ở tổ về điểm an toàn; Celine sửa AC-E2-5-8, June sửa Expected X-2; 0 việc Dev | Mia (PO-1) |
