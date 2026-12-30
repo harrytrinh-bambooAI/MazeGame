@@ -9,7 +9,7 @@ import { defaultLanUrl, LAN_ENABLED, LanSession, LAST_KIND_KEY, netChoices, prob
 import { CODE_LEN, CODE_LEN_INTERNET, VILLAGE_REGION, type HeroProfile, type RoomCard, type SeatSummary, type StartInfo } from '@/net/protocol';
 import { createPartyContext } from '@/party/context';
 import { pingLevel, PING_BARS } from '@/party/pingLevel';
-import { baseOf, buildSummary, coopForParty } from '@/party/summary';
+import { baseOf, buildSummary, cls2ForParty, coopForParty } from '@/party/summary';
 import { regionOf, type Member, type RoomError } from '@/net/room';
 import { partyStoryQuest, stageOf, storyIndex } from '@/domain/story/partyStory';
 import { useKeyboardNav, useStore } from './hooks';
@@ -621,6 +621,7 @@ function LobbyBody({ app, onClose, initialRegion, onBackToMaze, endpoint, otherO
       const { char: c, sum: me } = hostRef.current;
       const members = s.room.members.filter((m) => party.includes(m.seat)).sort((a, b) => a.seat - b.seat);
       if (!c || !me || members.some((m) => !m.sum)) return null;
+      if (!cls2ForParty({ me: s.room.me, members }, s.cls2)) return null; // S96-13: có ghế Sát Thủ mà host/khách thiếu cờ `cls2` thì không bắt đầu (máy cũ sẽ ném lỗi hành vi chưa đăng ký)
       // Cốt truyện: màn = nhiệm vụ chính thấp nhất trong các bé SẼ vào ván (mỗi máy tự nhận thưởng nhiệm vụ khi xong).
       const sq = hostRef.current.story ? partyStoryQuest(app.content, members.map((m) => s.room.story[m.seat]).filter((n): n is number => n !== undefined)) : null;
       return {

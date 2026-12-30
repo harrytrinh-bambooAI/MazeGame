@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+- Chơi nhóm với Sát Thủ (bản thử `?cls2`): bạn tàng hình và quái mất dấu hiện đúng trên máy các bạn; phòng có Sát Thủ chỉ bắt đầu khi mọi máy đã có bản mới, máy cũ không bị sập ván (K-251231-575).
+
 - Hệ Ám cho Sát Thủ (cơ chế, chưa gán hệ cho quái nên chưa thấy trong ván): Ám mạnh hơn Sét, yếu trước Sinh Vật; bắn ra là hết tàng hình ngay kể cả bắn trượt; quái mất mục tiêu vì bé ẩn có cờ để hiện dấu "?" (K-251231-573).
 
 - Nghề Sát Thủ (cơ chế, chưa có giao diện): tàng hình 3 giây khiến quái bỏ đuổi và đứng yên, lướt ra sau lưng quái, đòn hiểm gấp 2,5 lần khi đánh từ sau lưng hoặc lúc đang ẩn (K-251231-569).
