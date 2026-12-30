@@ -1,4 +1,4 @@
-Phiên bản: v1.06 · 2026-12-31
+Phiên bản: v1.07 · 2026-12-31
 
 # 0.9.6 · Nghề Sát Thủ (hệ Ám) · User Story + AC Dev-Ready
 
@@ -102,7 +102,7 @@ Bảng AC: **Mã · Gốc (nguồn) · Cho · Khi · Thì · Kiểm bằng.** "F
 |---|---|---|---|---|---|
 | AC-096-1-1 | TECH §2.3 (1) · SPRINT S96-07 | Mã nguồn | `ClassId` thêm giá trị `assassin` | `npx tsc --noEmit` 0 lỗi (mọi `Record<ClassId, …>` có khoá `assassin`: `itemization.json` `classStats` + `defaultVariant`, `recipes.json` mọi `byClass` có dòng Sát Thủ, nếu thiếu thì nạp content lỗi); `classes.json` (`weapons: ["dagger","shuriken","claw"]` (TECH §8.1, hết [TẠM])) + `classKit.json` có lớp `assassin` | tsc + vitest content |
 | AC-096-1-2 | G1 · AC-TP-19 | Không có `?cls2` (mặc định, giống `?coop` tắt) | Mở màn đăng ký | Có đúng **3** `.class-card` (Hộ vệ, Pháp sư, Xạ thủ), không thẻ "Sắp có" mới; ảnh màn y như 0.9.5 | e2e `e1_1_vao_game` + ảnh chụp |
-| AC-096-1-3 | PLAN 3.1 | Có `?cls2` (giống `?coop`) | Mở màn đăng ký | Có **4** `.class-card`; thẻ thứ 4: tên "Sát Thủ", phụ đề "Ninja Bóng Đêm", icon 🌙🗡 đứng **trước** chữ trong DOM, màu `--class-color` `#4B3B8F` [tạm], không `disabled`, không nhãn "Sắp có" | e2e |
+| AC-096-1-3 | PLAN 3.1 | Có `?cls2` (giống `?coop`) | Mở màn đăng ký | Có **4** `.class-card`; thẻ thứ 4: tên "Sát Thủ", phụ đề "Ninja Bóng Đêm", icon 🌙🗡 đứng **trước** chữ trong DOM, màu `--class-color` `#8676EA`, không `disabled`, không nhãn "Sắp có" | e2e |
 | AC-096-1-4 | mới (theo mã `screens.tsx`) | Bé bấm thẻ Sát Thủ | Chọn | `classId = assassin`; giới tính giữ giá trị đang chọn (nghề này không có preset tên / giới); nút Chơi bật theo luật tên có sẵn | e2e |
 | AC-096-1-5 | luật cứng 5 | `cls2` bật, 4 thẻ nghề ở 667×375 (kể cả vùng an toàn dưới 21 px) và 932×430 | Mở màn đăng ký | Không cuộn dọc (`scrollHeight <= clientHeight`); mỗi thẻ ≥ 44 × 44 px | e2e |
 | AC-096-1-6 | luật cứng 6 | Chuỗi hiển thị của thẻ nghề (tên, phụ đề, `aria-label`, mô tả ngắn) | Quét | Mô tả ngắn ≤ 12 từ; **0** lần chữ "giết" (không phân biệt hoa thường) | vitest quét chuỗi |
@@ -346,7 +346,7 @@ Cờ `cls2` trong `hello.f`; snapshot thêm cờ tùy chọn `st` cho bé tàng 
 | AC-096-11-7 | TECH (6) | Host chọn tính năng theo giao của mọi bé | Gửi tin `start` | Máy không có `cls2` **không bao giờ** nhận nghề / vũ khí lạ (0 tin `start` chứa `assassin` hoặc vũ khí mới tới máy cũ) | vitest `src/net`, `src/party` |
 | AC-096-11-8 | G2 · mọi bé tàng hình | Phòng 2 Sát Thủ | Cả hai tàng hình | Mỗi bé có `stealthUntil` riêng; hai bạn thấy nhau mờ 50 %; quái lang thang (US-096-3, AC-096-3-4) | e2e / vitest n=2 |
 | AC-096-11-9 | PD-638 | Sát Thủ ở ván nhóm | Mở Balo, đổi chiêu, đổi vũ khí, Trấn Phái giữa ván | Khoá 🔒 như 3 nghề cũ; đồ không tự mặc giữa ván | e2e `coop` |
-| AC-096-11-10 | SPRINT S96-13 | Mọi chỗ hiện nghề trong sảnh / HUD đội / thẻ thông tin / màn kết quả | Quét với bé Sát Thủ | Hiện icon nghề + màu `#4B3B8F` [tạm] + tên "Sát Thủ"; 0 lỗi console; 0 chỗ rơi về nghề mặc định | e2e + quét console |
+| AC-096-11-10 | SPRINT S96-13 | Mọi chỗ hiện nghề trong sảnh / HUD đội / thẻ thông tin / màn kết quả | Quét với bé Sát Thủ | Hiện icon nghề + màu `#8676EA` + tên "Sát Thủ"; 0 lỗi console; 0 chỗ rơi về nghề mặc định | e2e + quét console |
 | AC-096-11-11 | SPRINT S96-13 | Bot đo cân bằng nghề Sát Thủ | Chạy ván bot solo / 2–3 bé | Bot dùng Hóa Bóng ≥ 1 lần mỗi ván; 0 ngoại lệ khi bạn tàng hình; bench `BENCH=1` chạy xong | vitest bot + bench |
 | AC-096-11-12 | luật cứng 6 | Co-op Sát Thủ | Quét | Không chiêu / hiệu ứng nào gây sát thương lên bé khác; không chat chữ; emote là icon | vitest quét + review PO |
 
@@ -428,6 +428,7 @@ Nguồn: SPRINT-096 (phạm vi và độ sẵn sàng), PLAN 0B.1 / 0B.2 / 3.1 / 
 
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.07 | 2026-12-31 | Đổi màu Sát Thủ `#4B3B8F` → `#8676EA` ở AC-096-1-3 và AC-096-11-10 (PD-649, K-251231-601; màu cũ chỉ ~1,9:1 trên nền tối, màu mới 4,6–5,0:1); bỏ nhãn [tạm] của màu | Mia (PO-1) |
 | v1.06 | 2026-12-31 | Làm rõ Q-PO-4 theo PD-648 (K-251231-580): `loi1` / `loi2` là nhánh thường, tab Trấn Phái hiện không cần Lối trong engines | Mia (PO-1) |
 | v1.05 | 2026-12-31 | Khớp TECH-SAT-THU-096 v1.01 mục 8 (K-251231-567): Q-Ben-3 đảo sang `dagger` / `shuriken` / `claw` (G8, AC-096-1-1, 7-1, 7-2); Bóng Đánh Theo tầm chọn 96, `radius 48`, giây 2/4/6, bỏ nhát khi không quái (AC-096-8-8); Phân Thân Bóng nổ giây 4, chỉ dạng a sát thương, b/c chỉ choáng, bán kính b [TẠM] 160 (AC-096-8-12); đòn của bóng không đòn hiểm, không phá ẩn (AC-096-2-3, 5-1); `veilUntil` riêng, không cộng dồn, tối đa ×2,5 (AC-096-8-10, 5-2); `Enemy.facing` (AC-096-4-1, 5-1); AC-096-8-2 26 ô tầm > 0 + 4 ô theo bảng 8.6; Q-Ben-1..5 đã trả lời | (BA) Celine |
 | v1.04 | 2026-12-31 | Khớp quyết định Jarvis (K-251231-563): dữ liệu `assassin` luôn nạp, `cls2` chỉ ẩn thẻ nghề và ghế (FC-096-1-13, AC-096-7-9, AC-096-8-16, AC-096-9-7, AC-096-10-3); số ô lướt AC-096-8-7 / 8-11 trỏ bảng số v1.02; AC-096-8-12 ghi phần nhử quái thuộc backlog K-564 | (BA) Celine |
