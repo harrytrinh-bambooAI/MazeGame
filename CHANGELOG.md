@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+## [0.9.5] · 2026-12-31
+
 ## [0.9.4] · 2026-12-30
 
 - Đầm Sương Mù nhẹ hơn cho chơi một mình: quái bớt đau và Nấm Lao Sương hết đòn nặng, nên bé ít bị hạ hơn (Rừng, Làng, Thành giữ nguyên) (Hank, K-251230-539, PD-635)
