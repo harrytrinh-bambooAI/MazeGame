@@ -19,7 +19,7 @@ for (const { cls, ids } of CLS) {
     await page.setViewportSize({ width: 932, height: 430 });
     await skipTutorials(page);
     await page.goto('/?res=1');
-    await page.waitForFunction(() => !!window.__mca?.app);
+    await page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title'); // chờ boot xong: boot đặt screen='title' sau cùng, play sớm bị đè mất 'playing'
     await page.evaluate(
       async ([c, list]) => {
         const app = window.__mca!.app;

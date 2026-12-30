@@ -10,6 +10,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - 53 icon chiêu theo vũ khí còn lại (Búa, Gậy 2 tay, Súng, Nỏ, Pháo) vẽ lại cùng kiểu 24 icon trước: hình theo hệ, cách bay theo vũ khí, không còn icon nào trông na ná nhau (Dom, K-251230-519)
 - Điểm Trấn Phái không bao giờ vượt 12 dù save cũ được hoàn thêm điểm: hoàn chỉ giúp có điểm sớm hơn (Charlie, K-251230-527)
 - Hộp cảnh báo Thử Luyện ghi đúng điểm thưởng 2 / 3 / 3 / 4 theo mốc, tên chiêu cuối của Xạ thủ gọn hơn; save cũ có Lối mở đủ 3 tầng được hoàn 1 điểm Trấn Phái mỗi Lối, chỉ một lần (Charlie, K-251230-477)
+- Sửa 8 bài kiểm tra tự động (chiêu theo vũ khí, hiệu ứng chiêu, ô chiêu, icon, vật nhặt, chìa khóa) hay treo vì gọi vào game trước khi game dựng xong màn hình chính, và bài chiêu theo vũ khí gán nhầm chiêu của vũ khí khác; game không đổi (Will, K-251230-526)
 - Quái ở Lâu Đài Nhật Nguyệt bớt dồn máu bé, Pháp sư và Xạ thủ không còn bị đánh đau hơn Hộ vệ ở các vùng khác; bảng đo trước/sau trong Docs/balance/k505/after.md (Hank, K-251230-514)
 - Sét Chuỗi bay bằng đạn tím hệ Sét thay vì quả cầu vàng, Lưới Dây Trói hiện lưới của Súng thay vì bẫy dây leo của Cung (Tommy, K-251230-518 · H-40 L02, L03; L01 Búa Lao Xa và L06 Balo đã sửa từ trước, thêm e2e giữ; L05 Giáp Búa Kim chờ Dom vẽ)
 - Chiêu mạnh dần theo mốc 10–50: vòng sáng, mảnh vỡ, lớp sáng + chấm tâm, đuôi mờ dần; Lối T0–T4 rõ từng bậc, 2 Lối cùng hệ khác màu phụ và biểu tượng (Will, K-251230-513)

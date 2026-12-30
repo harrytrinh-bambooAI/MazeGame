@@ -98,7 +98,7 @@ for (const { mode, w, h } of MODES) {
         await skipTutorials(page);
         if (mode === 'gamepad') await installPad(page);
         await page.goto('/?res=1');
-        await page.waitForFunction(() => !!window.__mca?.app);
+        await page.waitForFunction(() => window.__mca?.app.store.get().screen === 'title'); // chờ boot xong: boot đặt screen='title' sau cùng, play sớm bị đè mất 'playing'
         const id = await mkChar(page, c.cls, `Fx${c.weapon.slice(0, 3)}${mode.slice(0, 3)}`, [c.weapon]);
         await equip(page, id, c.weapon);
         await enter(page, id, `gen:forest:b2001-${c.weapon}-${mode}`);
