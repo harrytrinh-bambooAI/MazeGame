@@ -33,6 +33,9 @@ export interface KitCombat {
   basicMul: number;
   /** Đòn hiểm (Sát Thủ); vắng = 0. */
   backstabMul?: number;
+  /** Nút vũ khí Sát Thủ (K-590): `projSpeed` = tốc đạn phi tiêu đánh thường +δ (Tiêu Nhanh); `bounceAdd` = nảy thêm (Tiêu Nảy). Vắng = 0. */
+  projSpeed?: number;
+  bounceAdd?: number;
 }
 
 export function kitClassOf(content: Content, classId: ClassId): KitClassDef | undefined {
@@ -61,6 +64,8 @@ export function kitCombat(content: Content, classId: ClassId, level: number, tal
     pierce: k.pierce,
     basicMul: k.basicMul + (tal.basicMul ?? 0),
     ...(k.backstabMul ? { backstabMul: k.backstabMul } : {}),
+    ...(tal.projSpeed ? { projSpeed: tal.projSpeed } : {}),
+    ...(tal.bounces ? { bounceAdd: tal.bounces } : {}),
   };
 }
 
@@ -255,11 +260,13 @@ const ZONE_BEHAVIORS: readonly string[] = ['slam', 'shield_slam', 'slow_zone', '
 
 /** Nút VŨ KHÍ của Trấn Phái (K-535 M1): chiêu theo vũ khí `radius` + δ ô (vùng nổ / vùng đặt), `range` + δ × tầm bắn (`rangeTiles`). Khoá vắng → giữ nguyên chiêu. */
 function weaponFx(skill: SkillDef, tal: Readonly<Record<string, number>>): SkillDef {
-  if (!(skill as KitSkill).weapon || (!tal.radius && !tal.range)) return skill;
+  if (!(skill as KitSkill).weapon || (!tal.radius && !tal.range && !tal.projSpeed)) return skill;
   const params = { ...skill.params };
   const aoe = typeof params.aoeRadius === 'number' ? 'aoeRadius' : ZONE_BEHAVIORS.includes(skill.behavior) && typeof params.radius === 'number' ? 'radius' : undefined;
   if (tal.radius && aoe) params[aoe] = (params[aoe] as number) + tal.radius * AUX_TILE_PX;
   if (tal.range && typeof params.rangeTiles === 'number') params.rangeTiles = params.rangeTiles * (1 + tal.range);
+  if (tal.radius && typeof params.burstRadius === 'number') params.burstRadius += tal.radius * AUX_TILE_PX; // Sát Thủ: Móng Xé rộng cả vùng xé cuối (stealth / dash b, c)
+  if (tal.projSpeed && typeof params.projectileSpeed === 'number') params.projectileSpeed = params.projectileSpeed * (1 + tal.projSpeed); // Tiêu Nhanh: tốc đạn chiêu phi tiêu
   return { ...skill, params };
 }
 

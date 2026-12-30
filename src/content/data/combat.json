@@ -1,7 +1,7 @@
 {
   "minTelegraphMs": 600,
   "elements": {
-    "cycle": ["Gió", "Độc dược", "Sinh Vật", "Ám", "Sét"],
+    "cycle": ["gio", "doc", "sinhvat", "am", "set"],
     "strongMul": 1.25,
     "weakMul": 0.8
   },

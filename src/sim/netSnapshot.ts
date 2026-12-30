@@ -186,7 +186,7 @@ function diffRec(prev: Rec | undefined, cur: Rec): Rec | null {
   return out;
 }
 
-function heroRec(h: Hero): Rec {
+function heroRec(h: Hero, time: number): Rec {
   return {
     x: qi(h.pos.x),
     y: qi(h.pos.y),
@@ -218,8 +218,8 @@ function heroRec(h: Hero): Rec {
     cp: [qi(h.checkpoint.x), qi(h.checkpoint.y)],
     // K-393: hạn vật bổ trợ theo thứ tự BUFF_IDS — chỉ khi cờ `buffDrops` (cờ tắt: bản ghi y như cũ).
     ...(h.buffLive ? { bf: BUFF_IDS.map((id) => q2(h.buffUntil[id] ?? 0)) } : {}),
-    // S96-13: Sát Thủ — hạn ẩn thân + hạn Màn Đêm; CHỈ khi > 0 (nghề cũ: bản ghi y như 0.9.5). Hết hạn gửi [0,0] một lần (xem build).
-    ...(h.stealthUntil > 0 || h.veilUntil > 0 ? { st: [q2(h.stealthUntil), q2(h.veilUntil)] } : {}),
+    // S96-13: Sát Thủ — hạn ẩn thân + hạn Màn Đêm; CHỈ khi còn hạn (> time; K-590 L3, nghề cũ: bản ghi y như 0.9.5). Hết hạn gửi [0,0] một lần (xem build).
+    ...(h.stealthUntil > time || h.veilUntil > time ? { st: [q2(h.stealthUntil), q2(h.veilUntil)] } : {}),
   };
 }
 
@@ -311,7 +311,7 @@ export class NetEncoder {
     // Anh hùng / quái / pet: bản ghi theo trường, chỉ trường đổi.
     const h: Record<string, Rec> = {};
     for (const x of w.heroes) {
-      const cur = heroRec(x);
+      const cur = heroRec(x, w.time);
       if (!cur['st'] && L.h.get(x.seat)?.['st']) cur['st'] = [0, 0];
       const d = full ? cur : diffRec(L.h.get(x.seat), cur);
       if (d) h[x.seat] = d;

@@ -151,16 +151,19 @@ export class HeroView extends BaseView {
 
   private stealthRing: Phaser.GameObjects.Graphics | null = null;
   private stealthKey = '';
+  private stealthMax = 0; // thời lượng ẩn đã thấy (ms): lớn nhất của phần còn lại; không ghi cứng 3000 (K-590 L7)
 
-  /** Vòng bóng quanh bé đang ẩn: cung tím cạn dần trong 3 s (Hóa Bóng); chỉ Màn Đêm thì vòng đầy. Không chữ, không nhấp nháy. */
+  /** Vòng bóng quanh bé đang ẩn: cung tím cạn dần theo thời lượng Hóa Bóng; chỉ Màn Đêm thì vòng đầy. Không chữ, không nhấp nháy. */
   private updateStealthRing(h: Hero, now: number, on: boolean) {
     if (!on) {
       this.stealthRing?.setVisible(false);
       this.stealthKey = '';
+      this.stealthMax = 0;
       return;
     }
     const g = (this.stealthRing ??= this.scene.add.graphics());
-    const frac = h.stealthUntil > now ? Math.min(1, (h.stealthUntil - now) / 3000) : 1;
+    this.stealthMax = Math.max(this.stealthMax, h.stealthUntil - now);
+    const frac = h.stealthUntil > now ? Math.min(1, (h.stealthUntil - now) / this.stealthMax) : 1;
     const x = Math.round(this.sprite.x);
     const y = Math.round(this.sprite.y - (this.atlas ? 6 : 0));
     const key = `${x},${y},${frac.toFixed(2)}`;

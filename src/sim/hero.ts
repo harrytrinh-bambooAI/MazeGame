@@ -92,6 +92,9 @@ export class Hero {
   stealthUntil = 0;
   veilUntil = 0;
   backstabMul = 0;
+  /** K-590 nút vũ khí Sát Thủ: tốc đạn đánh thường +`projSpeed`, nảy thêm `bounceAdd` (chỉ phi tiêu có nảy). Nghề cũ: 0. */
+  projSpeed = 0;
+  bounceAdd = 0;
   /** Hồi máu: tỉ lệ HP tối đa mỗi giây; phần lẻ cộng dồn tới khi đủ 1 máu. */
   hpRegenPct = 0;
   hpRegenAcc = 0;
@@ -188,6 +191,8 @@ export class Hero {
     this.kitPierce = k.pierce;
     this.basicMul = k.basicMul;
     this.backstabMul = k.backstabMul ?? 0;
+    this.projSpeed = k.projSpeed ?? 0;
+    this.bounceAdd = k.bounceAdd ?? 0;
     this.kitCdr = k.cdr;
     this.manaRegenBase = k.manaRegen;
     this.applyGear(this.gearCur);

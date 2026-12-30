@@ -271,7 +271,8 @@ describe('K-251231-585 · luật ẩn theo Ben (H1, H2, M1-M3)', () => {
   it('M5: 30 chiêu Sát Thủ đều có hệ (Ám cho dòng am, Gió cho dòng gio)', () => {
     const all = [...content.classKit.skills, ...content.classKit.weaponSkills].filter((s) => s.id.startsWith('kit_assassin_'));
     expect(all).toHaveLength(30);
-    for (const s of all) expect(s.element, s.id).toBe(s.id.includes('_am_') ? 'Ám' : 'Gió');
+    for (const s of all) expect(s.element, s.id).toBe(s.id.includes('_am_') ? 'am' : 'gio');
+    for (const s of all) expect(content.combat.elements!.cycle, s.id).toContain(s.element!); // K-590 L4: id hệ ASCII khớp vòng khắc chế
   });
   it('M2: strike thường (xé vùng) không đòn hiểm dù bé đứng sau lưng quái', () => {
     const { w } = setup('kit_assassin_gio_20');

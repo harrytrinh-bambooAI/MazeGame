@@ -152,6 +152,7 @@ export class HudScene extends Phaser.Scene {
   private buffDom: HTMLElement | null = null;
   private roleDom: HTMLElement | null = null;
   private stealthDom: HTMLElement | null = null;
+  private anchorCache: { key: string; c: { x: number; y: number } } | null = null;
   /** Gợi ý tìm đường: 0 tắt · 1 nhắc mục tiêu · 2 đánh dấu bản đồ · 3 mũi tên chỉ hướng (Input 18.3). Giữ qua các màn. */
   private hintLevel = 1;
   /** Khung mục tiêu mở hết (null = mặc định theo cỡ màn: màn nhỏ thu 1 dòng). Giữ qua các màn. */
@@ -1372,9 +1373,8 @@ export class HudScene extends Phaser.Scene {
       this.roleDom = null;
       return;
     }
-    const top = [...document.querySelectorAll<HTMLElement>('.tb-top')].filter((e) => !e.hidden && e.offsetWidth > 0).map((e) => e.getBoundingClientRect());
     const size = 46; // CSS px (≥ 44)
-    const c = top.length ? { x: (Math.min(...top.map((r) => r.left)) + Math.max(...top.map((r) => r.right))) / 2, y: Math.max(...top.map((r) => r.bottom)) + 6 } : { x: this.toCss(this.cx, 0).x, y: this.toCss(0, this.T).y };
+    const c = this.markAnchor();
     if (!this.roleDom) {
       this.roleDom = document.createElement('div');
       this.roleDom.dataset['testid'] = 'role-mark';
@@ -1388,6 +1388,16 @@ export class HudScene extends Phaser.Scene {
     el.style.cssText = `position:fixed;pointer-events:none;z-index:5;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(20,18,43,.82);border:3px solid #2de2ff;font-size:${Math.round(size * 0.56)}px;line-height:1;left:${c.x - size / 2}px;top:${c.y}px;width:${size}px;height:${size}px`;
   }
 
+  /** Điểm đặt dấu vai / dấu 🌙 (CSS px) dưới hàng `.tb-top`; chỉ đọc DOM lại khi kích thước màn đổi (K-590 L7: không truy vấn DOM mỗi khung hình). */
+  private markAnchor(): { x: number; y: number } {
+    const key = `${window.innerWidth}x${window.innerHeight}`;
+    if (this.anchorCache?.key === key) return this.anchorCache.c;
+    const top = [...document.querySelectorAll<HTMLElement>('.tb-top')].filter((e) => !e.hidden && e.offsetWidth > 0).map((e) => e.getBoundingClientRect());
+    const c = top.length ? { x: (Math.min(...top.map((r) => r.left)) + Math.max(...top.map((r) => r.right))) / 2, y: Math.max(...top.map((r) => r.bottom)) + 6 } : { x: this.toCss(this.cx, 0).x, y: this.toCss(0, this.T).y };
+    if (top.length) this.anchorCache = { key, c };
+    return c;
+  }
+
   /**
    * 0.9.6 US-096-12: dấu 🌙 khi bé máy này đang ẩn (Hóa Bóng / Màn Đêm). Một đĩa 46 px, chỉ icon, không số, không hoạt ảnh, không nhận chạm;
    * đứng dưới hàng `.tb-top` giữa khe trên (lệch phải khi đang có dấu vai). Icon = khung `mark_stealth` (atlas icons_skills).
@@ -1399,9 +1409,8 @@ export class HudScene extends Phaser.Scene {
       this.stealthDom = null;
       return;
     }
-    const top = [...document.querySelectorAll<HTMLElement>('.tb-top')].filter((e) => !e.hidden && e.offsetWidth > 0).map((e) => e.getBoundingClientRect());
     const size = 46; // CSS px (≥ 44)
-    const c = top.length ? { x: (Math.min(...top.map((r) => r.left)) + Math.max(...top.map((r) => r.right))) / 2, y: Math.max(...top.map((r) => r.bottom)) + 6 } : { x: this.toCss(this.cx, 0).x, y: this.toCss(0, this.T).y };
+    const c = this.markAnchor();
     const x = c.x - size / 2 + (this.roleDom ? size + 8 : 0);
     if (!this.stealthDom) {
       this.stealthDom = document.createElement('div');

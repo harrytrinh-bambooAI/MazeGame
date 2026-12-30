@@ -182,7 +182,7 @@ registerSkill('stealth', {
     h.stealthUntil = w.time + num(s, 'durationMs', 3000);
     // Hóa Bóng b / c: bóng ném `throwCount` phi tiêu / cào vùng `burstRadius`; đòn của bóng không đòn hiểm, không làm hết ẩn.
     const n = num(s, 'throwCount');
-    if (n > 0) getSkill('power_shot').release(w, { ...s, params: { rangeTiles: num(s, 'rangeTiles', 7), count: n, spreadDeg: 12, damageMul: num(s, 'damageMul', 1), fx: s.params['fx'] ?? 'arrow', shadow: 1 } }, h);
+    if (n > 0) getSkill('power_shot').release(w, { ...s, params: { rangeTiles: num(s, 'rangeTiles', 7), count: n, spreadDeg: num(s, 'spreadDeg', 12), damageMul: num(s, 'damageMul', 1), fx: s.params['fx'] ?? 'arrow', shadow: 1 } }, h);
     const r = num(s, 'burstRadius');
     if (r > 0) w.strikes.push({ at: w.time, x: h.pos.x, y: h.pos.y, r, dmg: Math.round(h.atk * num(s, 'damageMul', 1)), fx: String(s.params['fx'] ?? 'slash'), seat: h.seat, shadow: true });
   },
@@ -203,7 +203,8 @@ export function behindPlan(w: World, h: Hero, reach: number): { dir: { x: number
     qd = d;
   }
   if (!q) return null;
-  const dest = { x: q.pos.x - q.facing.x * TILE, y: q.pos.y - q.facing.y * TILE };
+  const look = w.lookDirOf(q); // K-590 M4: quái có mục tiêu nhìn về mục tiêu, không thì hướng đi cuối
+  const dest = { x: q.pos.x - look.x * TILE, y: q.pos.y - look.y * TILE };
   const norm = (dx: number, dy: number) => {
     const l = Math.hypot(dx, dy) || 1;
     return { x: dx / l, y: dy / l };
@@ -275,7 +276,7 @@ registerSkill('dash', {
     if (faceAfter) h.setFacing(faceAfter.x, faceAfter.y); // lướt sau lưng: quay mặt về quái để đánh ngay
     if (behindQ?.alive && dashDmg > 0) w.hitEnemy(behindQ, dashDmg, h.pos, 0, 60, { seat: h.seat, ...elOf(s) });
     const n = num(s, 'throwCount');
-    if (n > 0) getSkill('power_shot').release(w, { ...s, params: { rangeTiles: num(s, 'rangeTiles', 7), count: n, spreadDeg: 12, damageMul: num(s, 'damageMul', 1), fx: s.params['fx'] ?? 'arrow' } }, h);
+    if (n > 0) getSkill('power_shot').release(w, { ...s, params: { rangeTiles: num(s, 'rangeTiles', 7), count: n, spreadDeg: num(s, 'spreadDeg', 12), damageMul: num(s, 'damageMul', 1), fx: s.params['fx'] ?? 'arrow' } }, h);
     const br = num(s, 'burstRadius');
     if (br > 0) w.strikes.push({ at: w.time, x: h.pos.x, y: h.pos.y, r: br, dmg: Math.round(h.atk * num(s, 'damageMul', 1)), fx: String(s.params['fx'] ?? 'slash'), seat: h.seat });
     h.prev = { ...h.pos };

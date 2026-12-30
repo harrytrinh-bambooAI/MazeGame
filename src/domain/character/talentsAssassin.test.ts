@@ -24,9 +24,9 @@ const TABLE: [string, 'major' | 'minor', number, number, string[], string[], str
   ['he1.f1', 'major', 2, 20, [], ['he1.f0'], null, null],
   ['vk1.1', 'minor', 2, 10, [], [], 'basicMul', 0.09],
   ['vk1.2', 'major', 2, 20, ['vk1.1'], [], 'cdr', 0.06],
-  ['vk2.1', 'minor', 1, 10, [], [], 'cdr', 0.05],
+  ['vk2.1', 'minor', 1, 10, [], [], 'projSpeed', 0.05],
   ['vk2.2', 'major', 1, 20, ['vk2.1'], [], 'range', 0.5],
-  ['vk2.3', 'major', 2, 30, ['vk2.2'], [], 'jumps', 1],
+  ['vk2.3', 'major', 2, 30, ['vk2.2'], [], 'bounces', 1],
   ['vk3.1', 'major', 3, 30, [], [], 'radius', 1],
   ['ht1.1', 'major', 2, 10, [], [], 'def', 0.15],
   ['ht2.1', 'minor', 1, 10, [], [], 'baseSpeed', 0.04],
@@ -121,13 +121,13 @@ describe('Sát Thủ · nút VŨ KHÍ chỉ hiệu lực khi cầm đúng loại
   const flags = { ...tl(10, 20, 30), ...own('vk1.1', 'vk2.1', 'ht1.1', 'ht2.1', 'loi1.1') };
   it('cầm sword / bow / hammer', () => {
     expect(talentEffectsOf(content, 'assassin', flags, 'dagger')).toEqual({ jumps: 1, basicMul: 0.09, def: 0.15, baseSpeed: 0.04 });
-    expect(talentEffectsOf(content, 'assassin', flags, 'shuriken')).toEqual({ jumps: 1, cdr: 0.05, def: 0.15, baseSpeed: 0.04 });
+    expect(talentEffectsOf(content, 'assassin', flags, 'shuriken')).toEqual({ jumps: 1, projSpeed: 0.05, def: 0.15, baseSpeed: 0.04 });
     expect(talentEffectsOf(content, 'assassin', flags, 'claw')).toEqual({ jumps: 1, def: 0.15, baseSpeed: 0.04 });
   });
   it('K-585: cầm dagger/shuriken/claw thì nút vũ khí áp đúng; cầm sword/bow/hammer (vũ khí 3 nghề cũ) thì KHÔNG áp', () => {
     const f = { ...tl(10, 20, 30), ...own('vk1.1', 'vk2.1', 'vk3.1') };
     expect(talentEffectsOf(content, 'assassin', f, 'dagger')).toMatchObject({ basicMul: 0.09 });
-    expect(talentEffectsOf(content, 'assassin', f, 'shuriken')).toMatchObject({ cdr: 0.05 });
+    expect(talentEffectsOf(content, 'assassin', f, 'shuriken')).toMatchObject({ projSpeed: 0.05 });
     expect(talentEffectsOf(content, 'assassin', f, 'claw')).toMatchObject({ radius: 1 });
     for (const w of ['sword', 'bow', 'hammer']) expect(Object.keys(talentEffectsOf(content, 'assassin', f, w)), w).not.toContain('basicMul');
   });

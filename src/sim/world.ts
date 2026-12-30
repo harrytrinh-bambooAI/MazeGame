@@ -678,7 +678,7 @@ export class World {
    * ×`backstabMul` (không nhân chồng) khi đang Hóa Bóng (`stealthUntil`, mọi hướng) hoặc trúng từ sau lưng (góc giữa hướng `target` nhìn và hướng target → bé
    * LỚN HƠN `combat.stealth.backstabArcDeg`); chỉ có `veilUntil` (Màn Đêm) thì chỉ tính sau lưng. Hướng quái nhìn: `facing` có sẵn, chỉ đọc.
    */
-  backstabFor(seat: number, target: { pos: Vec; facing: Vec }, stealthed = false): number {
+  backstabFor(seat: number, target: { pos: Vec; facing: Vec; aggro?: boolean; targetSeat?: number; targetUntil?: number }, stealthed = false): number {
     const h = this.heroes[seat];
     if (!h || h.backstabMul <= 0) return 1;
     if (stealthed || h.stealthUntil > this.time) return h.backstabMul;
@@ -686,8 +686,22 @@ export class World {
     const dy = h.pos.y - target.pos.y;
     const len = Math.hypot(dx, dy);
     if (len < 1e-6) return 1;
-    const cos = Math.max(-1, Math.min(1, (dx * target.facing.x + dy * target.facing.y) / len));
+    const f = this.lookDirOf(target);
+    const cos = Math.max(-1, Math.min(1, (dx * f.x + dy * f.y) / len));
     return (Math.acos(cos) * 180) / Math.PI > this.content.combat.stealth.backstabArcDeg + 1e-9 ? h.backstabMul : 1;
+  }
+
+  /**
+   * Hướng quái nhìn khi tính đòn hiểm (K-590 M4): đang có mục tiêu (aggro, còn dính, còn trong `targetPool`) → hướng về mục tiêu; không thì `facing` (hướng đi cuối, chưa đi = xuống).
+   * Chỉ đọc, không RNG, không gọi `targetOf`.
+   */
+  lookDirOf(e: { pos: Vec; facing: Vec; aggro?: boolean; targetSeat?: number; targetUntil?: number }): Vec {
+    const t = e.aggro && (e.targetSeat ?? -1) >= 0 && this.time < (e.targetUntil ?? 0) ? this.heroes[e.targetSeat!] : undefined;
+    if (!t || !this.targetPool.includes(t)) return e.facing;
+    const dx = t.pos.x - e.pos.x;
+    const dy = t.pos.y - e.pos.y;
+    const l = Math.hypot(dx, dy);
+    return l < 1e-6 ? e.facing : { x: dx / l, y: dy / l };
   }
 
   /** Mục tiêu hiện tại của quái. */
@@ -994,7 +1008,7 @@ export class World {
       if (h.hp <= 0 || h.weapon !== 'dagger') h.extraHits.length = 0;
       else while (h.extraHits.length > 0 && h.extraHits[0]! <= now) {
         h.extraHits.shift();
-        this.swordHit(h);
+        this.swordHit(h, false); // Song Đoản Đao: nhát 2, 3 tính thường (K-590 L2, chỉ nhát đầu có đòn hiểm)
       }
     }
     if (h.weapon !== 'claw' || h.hp <= 0) h.clawStreak = 0; // đổi vũ khí hoặc ngã: bộ đếm xé về 0
@@ -1025,7 +1039,7 @@ export class World {
         for (let i = 0; i < n; i++) {
           const a = ((i - (n - 1) / 2) * (r.spreadDeg ?? 0) * Math.PI) / 180;
           if (i > 0) h.stealthUntil = hid;
-          this.fireHeroShot({ x: dir.x * Math.cos(a) - dir.y * Math.sin(a), y: dir.x * Math.sin(a) + dir.y * Math.cos(a) }, { speed: r.projectileSpeed, rangeTiles: r.rangeTiles, radius: r.radius, damageMul: r.damageMul, fx: r.fx, pierce, pierceMul: pierce ? h.pierceMul : 1, aoeRadius: 0, aoeMul: 0, ...(r.bounces ? { bounces: r.bounces } : {}) }, h);
+          this.fireHeroShot({ x: dir.x * Math.cos(a) - dir.y * Math.sin(a), y: dir.x * Math.sin(a) + dir.y * Math.cos(a) }, { speed: h.projSpeed ? r.projectileSpeed * (1 + h.projSpeed) : r.projectileSpeed, rangeTiles: r.rangeTiles, radius: r.radius, damageMul: r.damageMul, fx: r.fx, pierce, pierceMul: pierce ? h.pierceMul : 1, aoeRadius: 0, aoeMul: 0, ...(r.bounces ? { bounces: r.bounces + h.bounceAdd } : {}) }, h);
         }
       } else {
         this.swordHit(h);
@@ -1425,7 +1439,7 @@ export class World {
     if (best) h.setFacing(best.pos.x - h.pos.x, best.pos.y - h.pos.y);
   }
 
-  private swordHit(h: Hero) {
+  private swordHit(h: Hero, first = true) {
     const sw = this.content.combat[h.weapon === 'hammer' || h.weapon === 'dagger' || h.weapon === 'claw' ? h.weapon : 'sword'];
     const atk = Math.round(h.atk * sw.damageMul * (h.basicMul === 1 ? 1 : h.basicMul)); // basicMul chỉ ≠ 1 khi cờ classKit (nội tại Hộ vệ +15%)
     const halfArc = Math.cos(((sw.arcDeg / 2) * Math.PI) / 180);
@@ -1437,7 +1451,7 @@ export class World {
       if (d > sw.range + e.radius) continue;
       if (d > e.radius && (dx * h.facing.x + dy * h.facing.y) / d < halfArc) continue;
       if (!this.grid.lineOfSight(h.pos.x, h.pos.y, e.pos.x, e.pos.y)) continue;
-      this.hitEnemy(e, atk, h.pos, sw.knockback, sw.hitstopMs, h.seat ? { seat: h.seat } : undefined);
+      this.hitEnemy(e, atk, h.pos, sw.knockback, sw.hitstopMs, !first ? { seat: h.seat, shadow: true } : h.seat ? { seat: h.seat } : undefined);
     }
     const b = this.boss;
     if (b?.alive) {
@@ -1450,7 +1464,7 @@ export class World {
           const exposed = b.exposed;
           const vr = 0.9 + this.rng.next() * 0.2;
           const cm = this.critMulFor(h.seat);
-          const dmg = b.takeHit(this, Math.round(atk * vr * cm), h.seat);
+          const dmg = b.takeHit(this, Math.round(atk * vr * cm), h.seat, !first);
           this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
         }
       }

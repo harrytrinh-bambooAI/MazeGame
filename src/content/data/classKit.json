@@ -1031,7 +1031,7 @@
   },
   {
    "id": "kit_assassin_am_10",
-   "element": "Ám",
+   "element": "am",
    "classId": "assassin",
    "name": "Hóa Bóng",
    "line": "am",
@@ -1053,7 +1053,7 @@
   },
   {
    "id": "kit_assassin_gio_10",
-   "element": "Gió",
+   "element": "gio",
    "classId": "assassin",
    "name": "Lướt Gió",
    "line": "gio",
@@ -1075,7 +1075,7 @@
   },
   {
    "id": "kit_assassin_am_20",
-   "element": "Ám",
+   "element": "am",
    "classId": "assassin",
    "name": "Nhát Sau Lưng",
    "line": "am",
@@ -1099,7 +1099,7 @@
   },
   {
    "id": "kit_assassin_gio_20",
-   "element": "Gió",
+   "element": "gio",
    "classId": "assassin",
    "name": "Lướt Chẻ Đôi",
    "line": "gio",
@@ -1122,7 +1122,7 @@
   },
   {
    "id": "kit_assassin_am_30",
-   "element": "Ám",
+   "element": "am",
    "classId": "assassin",
    "name": "Bóng Đánh Theo",
    "line": "am",
@@ -1147,7 +1147,7 @@
   },
   {
    "id": "kit_assassin_gio_30",
-   "element": "Gió",
+   "element": "gio",
    "classId": "assassin",
    "name": "Lốc Dao",
    "line": "gio",
@@ -1173,7 +1173,7 @@
   },
   {
    "id": "kit_assassin_am_40",
-   "element": "Ám",
+   "element": "am",
    "classId": "assassin",
    "name": "Màn Đêm",
    "line": "am",
@@ -1198,7 +1198,7 @@
   },
   {
    "id": "kit_assassin_gio_40",
-   "element": "Gió",
+   "element": "gio",
    "classId": "assassin",
    "name": "Lướt Liên Hoàn",
    "line": "gio",
@@ -1222,7 +1222,7 @@
   },
   {
    "id": "kit_assassin_am_50",
-   "element": "Ám",
+   "element": "am",
    "classId": "assassin",
    "name": "Phân Thân Bóng",
    "line": "am",
@@ -1250,7 +1250,7 @@
   },
   {
    "id": "kit_assassin_gio_50",
-   "element": "Gió",
+   "element": "gio",
    "classId": "assassin",
    "name": "Bão Dao",
    "line": "gio",
@@ -3384,7 +3384,7 @@
   },
   {
    "id": "kit_assassin_am_10_shuriken",
-   "element": "Ám",
+   "element": "am",
    "classId": "assassin",
    "name": "Hóa Bóng Phi Tiêu",
    "line": "am",
@@ -3410,7 +3410,7 @@
   },
   {
    "id": "kit_assassin_am_10_claw",
-   "element": "Ám",
+   "element": "am",
    "classId": "assassin",
    "name": "Hóa Bóng Móng Vuốt",
    "line": "am",
@@ -3435,7 +3435,7 @@
   },
   {
    "id": "kit_assassin_gio_10_shuriken",
-   "element": "Gió",
+   "element": "gio",
    "classId": "assassin",
    "name": "Lướt Gió Phi Tiêu",
    "line": "gio",
@@ -3461,7 +3461,7 @@
   },
   {
    "id": "kit_assassin_gio_10_claw",
-   "element": "Gió",
+   "element": "gio",
    "classId": "assassin",
    "name": "Lướt Gió Móng Vuốt",
    "line": "gio",
@@ -3486,7 +3486,7 @@
   },
   {
    "id": "kit_assassin_am_20_shuriken",
-   "element": "Ám",
+   "element": "am",
    "classId": "assassin",
    "name": "Nhát Sau Lưng Phi Tiêu",
    "line": "am",
@@ -3514,7 +3514,7 @@
   },
   {
    "id": "kit_assassin_am_20_claw",
-   "element": "Ám",
+   "element": "am",
    "classId": "assassin",
    "name": "Nhát Sau Lưng Móng Vuốt",
    "line": "am",
@@ -3541,7 +3541,7 @@
   },
   {
    "id": "kit_assassin_gio_20_shuriken",
-   "element": "Gió",
+   "element": "gio",
    "classId": "assassin",
    "name": "Lướt Chẻ Đôi Phi Tiêu",
    "line": "gio",
@@ -3568,7 +3568,7 @@
   },
   {
    "id": "kit_assassin_gio_20_claw",
-   "element": "Gió",
+   "element": "gio",
    "classId": "assassin",
    "name": "Lướt Chẻ Đôi Móng Vuốt",
    "line": "gio",
@@ -3594,7 +3594,7 @@
   },
   {
    "id": "kit_assassin_am_30_shuriken",
-   "element": "Ám",
+   "element": "am",
    "classId": "assassin",
    "name": "Bóng Đánh Theo Phi Tiêu",
    "line": "am",
@@ -3621,7 +3621,7 @@
   },
   {
    "id": "kit_assassin_am_30_claw",
-   "element": "Ám",
+   "element": "am",
    "classId": "assassin",
    "name": "Bóng Đánh Theo Móng Vuốt",
    "line": "am",
@@ -3648,7 +3648,7 @@
   },
   {
    "id": "kit_assassin_gio_30_shuriken",
-   "element": "Gió",
+   "element": "gio",
    "classId": "assassin",
    "name": "Lốc Dao Phi Tiêu",
    "line": "gio",
@@ -3677,7 +3677,7 @@
   },
   {
    "id": "kit_assassin_gio_30_claw",
-   "element": "Gió",
+   "element": "gio",
    "classId": "assassin",
    "name": "Lốc Dao Móng Vuốt",
    "line": "gio",
@@ -3705,7 +3705,7 @@
   },
   {
    "id": "kit_assassin_am_40_shuriken",
-   "element": "Ám",
+   "element": "am",
    "classId": "assassin",
    "name": "Màn Đêm Phi Tiêu",
    "line": "am",
@@ -3732,7 +3732,7 @@
   },
   {
    "id": "kit_assassin_am_40_claw",
-   "element": "Ám",
+   "element": "am",
    "classId": "assassin",
    "name": "Màn Đêm Móng Vuốt",
    "line": "am",
@@ -3759,7 +3759,7 @@
   },
   {
    "id": "kit_assassin_gio_40_shuriken",
-   "element": "Gió",
+   "element": "gio",
    "classId": "assassin",
    "name": "Lướt Liên Hoàn Phi Tiêu",
    "line": "gio",
@@ -3786,7 +3786,7 @@
   },
   {
    "id": "kit_assassin_gio_40_claw",
-   "element": "Gió",
+   "element": "gio",
    "classId": "assassin",
    "name": "Lướt Liên Hoàn Móng Vuốt",
    "line": "gio",
@@ -3812,7 +3812,7 @@
   },
   {
    "id": "kit_assassin_am_50_shuriken",
-   "element": "Ám",
+   "element": "am",
    "classId": "assassin",
    "name": "Phân Thân Bóng Phi Tiêu",
    "line": "am",
@@ -3844,7 +3844,7 @@
   },
   {
    "id": "kit_assassin_am_50_claw",
-   "element": "Ám",
+   "element": "am",
    "classId": "assassin",
    "name": "Phân Thân Bóng Móng Vuốt",
    "line": "am",
@@ -3876,7 +3876,7 @@
   },
   {
    "id": "kit_assassin_gio_50_shuriken",
-   "element": "Gió",
+   "element": "gio",
    "classId": "assassin",
    "name": "Bão Dao Phi Tiêu",
    "line": "gio",
@@ -3903,7 +3903,7 @@
   },
   {
    "id": "kit_assassin_gio_50_claw",
-   "element": "Gió",
+   "element": "gio",
    "classId": "assassin",
    "name": "Bão Dao Móng Vuốt",
    "line": "gio",

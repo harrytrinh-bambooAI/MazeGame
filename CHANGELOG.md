@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Sảnh chơi nhóm: ghế Sát Thủ hiện 🔒🔄 khi trong tổ có máy chưa cập nhật (thiếu cờ cls2), kể cả host cũ; bot Sát Thủ có test dùng Hóa Bóng (Charlie, K-251231-589)
+- Sát Thủ sửa nốt lỗi Ben soát: Song Đoản Đao chỉ nhát đầu là đòn hiểm, quái nhìn về mục tiêu khi tính đòn hiểm, Tiêu Nhanh tăng tốc phi tiêu, Tiêu Xa / Tiêu Nảy / Móng Xé có tác dụng thật, hệ Ám / Gió đồng nhất id, màu Sát Thủ cho chế độ 3D (Justin, K-251231-590)
 - Sát Thủ gộp thành một bản chơi được: nút vũ khí trong cây Trấn Phái có tác dụng, chiêu gây sát thương làm lộ ngay lúc tung, Nhát Sau Lưng không tung khi không có quái, Lướt Liên Hoàn trúng tối đa 3 quái, các nút Dòng thêm bóng / kéo dài / tăng sức nổ, dấu trăng và dấu hỏi dùng hình của Dom (K-251231-585)
 - Bộ Bóng Đêm Sao (13 món) có icon riêng trong túi đồ (Dom, K-251231-579)
 - Sát Thủ chơi được: Hóa Bóng làm bé mờ đi, Nhát Sau Lưng ra đòn hiểm, Lốc Dao hút quái, lướt nhiều lần, Màn Đêm, bóng đánh không làm lộ; Song Đoản Đao 3 nhát, Phi Tiêu 2 viên nảy, Móng Vuốt xé vùng (Justin, K-251231-579)

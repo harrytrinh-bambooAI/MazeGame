@@ -41,32 +41,32 @@ const dmgOf = (elements: boolean, el: string | undefined, target: string | undef
 describe('S96-09 hệ Ám', () => {
   it('dữ liệu: vòng Gió → Độc dược → Sinh Vật → Ám → Sét, ×1,25 / ×0,8', () => {
     const el = content.combat.elements!;
-    expect(el.cycle).toEqual(['Gió', 'Độc dược', 'Sinh Vật', 'Ám', 'Sét']);
+    expect(el.cycle).toEqual(['gio', 'doc', 'sinhvat', 'am', 'set']);
     expect([el.strongMul, el.weakMul]).toEqual([1.25, 0.8]);
   });
   it('cờ bật: Ám đánh Sét ×1,25 (PD-647), Ám đánh Sinh Vật ×0,8, hệ ngoài cặp ×1', () => {
-    const base = dmgOf(true, 'Ám', undefined);
-    expect(dmgOf(true, 'Ám', 'Sét')).toBe(Math.round(base * 1.25));
-    expect(dmgOf(true, 'Ám', 'Sinh Vật')).toBe(Math.round(base * 0.8));
-    expect(dmgOf(true, 'Ám', 'Lửa')).toBe(base);
-    expect(dmgOf(true, 'Ám', 'Ám')).toBe(base);
+    const base = dmgOf(true, 'am', undefined);
+    expect(dmgOf(true, 'am', 'set')).toBe(Math.round(base * 1.25));
+    expect(dmgOf(true, 'am', 'sinhvat')).toBe(Math.round(base * 0.8));
+    expect(dmgOf(true, 'am', 'lua')).toBe(base);
+    expect(dmgOf(true, 'am', 'am')).toBe(base);
   });
   it('quái không hệ (mặc định 0.9.6) hoặc chiêu không hệ: ×1 đường cũ', () => {
     const plain = dmgOf(false, undefined, undefined);
-    expect(dmgOf(true, 'Ám', undefined)).toBe(plain);
-    expect(dmgOf(true, undefined, 'Sét')).toBe(plain);
+    expect(dmgOf(true, 'am', undefined)).toBe(plain);
+    expect(dmgOf(true, undefined, 'set')).toBe(plain);
   });
   it('cờ tắt: không đọc element, sát thương giống từng bit dù quái có hệ', () => {
     const plain = dmgOf(false, undefined, undefined);
-    expect(dmgOf(false, 'Ám', 'Sét')).toBe(plain);
-    expect(dmgOf(false, 'Ám', 'Sinh Vật')).toBe(plain);
+    expect(dmgOf(false, 'am', 'set')).toBe(plain);
+    expect(dmgOf(false, 'am', 'sinhvat')).toBe(plain);
     const w = mk(false);
-    expect(w.elementMul('Ám', foe(w, 3 * TILE, 'Sét'))).toBe(1);
+    expect(w.elementMul('am', foe(w, 3 * TILE, 'set'))).toBe(1);
   });
   it('nguồn hệ: chiêu có element chuyển xuống đòn (strike) và đạn', () => {
     const w = mk(true);
-    const sh = w.fireHeroShot({ x: 1, y: 0 }, { speed: 600, rangeTiles: 8, radius: 8, damageMul: 1, fx: 'arrow', pierce: 0, aoeRadius: 0, aoeMul: 0, element: 'Ám' }, w.hero);
-    expect(sh.element).toBe('Ám');
+    const sh = w.fireHeroShot({ x: 1, y: 0 }, { speed: 600, rangeTiles: 8, radius: 8, damageMul: 1, fx: 'arrow', pierce: 0, aoeRadius: 0, aoeMul: 0, element: 'am' }, w.hero);
+    expect(sh.element).toBe('am');
   });
 });
 

@@ -90,7 +90,7 @@ export const EnginesSchema = z
 export type EnginesConfig = z.infer<typeof EnginesSchema>;
 
 /** Khoá `effect.param` hợp lệ: chỉ số nhân vật (`characterStats`, kể cả manaRegen / cdr của ItemStatId) hoặc tham số Lối (`LaneParams`). */
-export const EFFECT_PARAMS: readonly string[] = [...ItemStatId.options, ...Params.keyof().options, 'dur', 'slow', 'basicMul', 'hpRegenPct', 'baseSpeed', 'rangedDamage', 'crit.rate', 'crit.mul'];
+export const EFFECT_PARAMS: readonly string[] = [...ItemStatId.options, ...Params.keyof().options, 'dur', 'slow', 'basicMul', 'hpRegenPct', 'baseSpeed', 'rangedDamage', 'crit.rate', 'crit.mul', 'projSpeed', 'bounces'];
 
 /**
  * Nút nhỏ của nhánh phụ (E2-2a, EST-093 §8.2 Q-E1 bảng quy đổi, PD-571): khoá là tham số của CHIÊU PHỤ, không bao giờ là chỉ số nhân vật.

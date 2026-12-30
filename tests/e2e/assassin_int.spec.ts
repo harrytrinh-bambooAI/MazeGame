@@ -40,7 +40,7 @@ for (const { w, h } of SIZES) {
         const back = mk(90, { x: 1, y: 0 });
         const b0 = back.hp; h.pos = { x: back.pos.x - 60, y: back.pos.y }; w.hitEnemy(back, 100, h.pos, 0, 0, { seat: 0, noCrit: true }); const c = b0 - back.hp;
         return { front: a, back: c };`);
-      expect(r.back / r.front).toBeGreaterThan(2.2);
+      expect(r.back / r.front).toBeGreaterThan(2.0); // ×2,5 với dao động ±10 % mỗi đòn: tối thiểu 2,5 × 0,9 / 1,1 ≈ 2,045 (K-590: hạ từ 2,2 vì chập chờn theo rng)
       const sc = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       expect(sc).toBeLessThanOrEqual(1);
       await page.screenshot({ path: `Docs/qa/s96-14-assassin-int-${w}x${h}.png` });
