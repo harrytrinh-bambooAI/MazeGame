@@ -6,6 +6,10 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 - Nghề Sát Thủ có bộ hình riêng: 3 vũ khí, 10 chiêu, 16 nút cây Trấn Phái, dấu 🌙 tàng hình và dấu "?" trên quái (trăng liềm, bóng mũ trùm, khói chàm; chưa nối vào game) (Heather, S96-05)
 - Sát Thủ có hiệu ứng chiêu hệ Ám mạnh dần từ cấp 10 tới 50 (vệt trăng, khói chàm, bóng mũ trùm không tai) và huy hiệu dòng Ám; chưa nối vào game (Heather, K-251231-558)
 
+- Hệ Ám cho Sát Thủ (cơ chế, chưa gán hệ cho quái nên chưa thấy trong ván): Ám mạnh hơn Sét, yếu trước Sinh Vật; bắn ra là hết tàng hình ngay kể cả bắn trượt; quái mất mục tiêu vì bé ẩn có cờ để hiện dấu "?" (K-251231-573).
+
+- Nghề Sát Thủ (cơ chế, chưa có giao diện): tàng hình 3 giây khiến quái bỏ đuổi và đứng yên, lướt ra sau lưng quái, đòn hiểm gấp 2,5 lần khi đánh từ sau lưng hoặc lúc đang ẩn (K-251231-569).
+
 - Nền cho nghề Sát Thủ (bản thử, bật bằng `?cls2`): thêm nghề vào dữ liệu, bản lưu lên bản 4, máy báo cờ `cls2` khi vào phòng; chưa có chiêu và tàng hình.
 - Sát Thủ (bản thử `?cls2`) có 10 chiêu × 3 vũ khí (Song Đoản Đao, Phi Tiêu Bóng, Móng Vuốt Bóng) và bộ đồ Bóng Đêm Sao (10 đồ + 3 vũ khí); chiêu Hóa Bóng, tàng hình, kéo quái, lướt sau lưng chờ phần mô phỏng của Hank (K-251231-571).
 

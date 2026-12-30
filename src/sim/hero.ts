@@ -85,6 +85,10 @@ export class Hero {
   /** Chí mạng: tỉ lệ (0 = không roll RNG) và hệ số sát thương. */
   critRate = 0;
   critMul = 1;
+  /** 0.9.6 Sát Thủ: tàng hình tới world.time này (0 = không; nghề cũ luôn 0); đòn hiểm ×`backstabMul` (0 = không có); `veilUntil` > time = đang trong vùng Màn Đêm (ẩn riêng, không hết khi đánh/trúng; đòn hiểm chỉ từ sau lưng). */
+  stealthUntil = 0;
+  veilUntil = 0;
+  backstabMul = 0;
   /** Hồi máu: tỉ lệ HP tối đa mỗi giây; phần lẻ cộng dồn tới khi đủ 1 máu. */
   hpRegenPct = 0;
   hpRegenAcc = 0;

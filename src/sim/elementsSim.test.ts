@@ -1,0 +1,144 @@
+// 0.9.6 S96-09: hệ Ám (khắc Sét, yếu trước Sinh Vật; PD-647), cờ `elements` tắt = đường cũ; bắn trượt vẫn hết ẩn; cờ lostSight cho dấu "?".
+import { describe, expect, it } from 'vitest';
+import { getContent, type SkillDef } from '@/content';
+import { baseStats } from '@/domain/character/stats';
+import { Enemy } from './enemy';
+import { TILE } from './grid';
+import { parseAsciiLevel } from './level';
+import { getSkill } from './skills';
+import { NO_INPUT } from './types';
+import { World } from './world';
+
+const content = getContent();
+const stats = baseStats(content.classes.get('guardian')!, content.progression, 5);
+const MAP = ['###################', '#.................#', '#.................#', '#.................#', '#........P........#', '#.................#', '#.................#', '#.................#', '###################'];
+const mk = (elements: boolean) => new World(parseAsciiLevel('t', 'forest', 1, MAP), content, { seed: 's', heroStats: stats, ...(elements ? { elements: true } : {}) });
+const step = (w: World, n = 1) => {
+  for (let i = 0; i < n; i++) w.step(NO_INPUT);
+  w.drainEvents();
+};
+function foe(w: World, dx: number, element?: string): Enemy {
+  const h = w.hero;
+  const e = w.spawnEnemy('moss_wolf', Math.floor((h.pos.x + dx) / TILE), Math.floor(h.pos.y / TILE));
+  e.pos.x = h.pos.x + dx;
+  e.pos.y = h.pos.y;
+  e.prev = { ...e.pos };
+  e.home = { ...e.pos };
+  e.hp = e.maxHp = 1e9;
+  e.defense = 0;
+  (e as { def: unknown }).def = { ...e.def, ...(element ? { element } : {}) };
+  return e;
+}
+const hide = (w: World) => getSkill('stealth').release(w, { id: 'x', key: 'K', behavior: 'stealth', params: { durationMs: 3000 }, castMs: 0 } as unknown as SkillDef, w.hero);
+/** Sát thương một đòn hệ `el` lên quái hệ `target` (cùng seed → cùng dao động ±10 %). */
+const dmgOf = (elements: boolean, el: string | undefined, target: string | undefined) => {
+  const w = mk(elements);
+  const e = foe(w, 3 * TILE, target);
+  w.hitEnemy(e, 100000, w.hero.pos, 0, 0, el ? { element: el } : undefined);
+  return e.maxHp - e.hp;
+};
+
+describe('S96-09 hệ Ám', () => {
+  it('dữ liệu: vòng Gió → Độc dược → Sinh Vật → Ám → Sét, ×1,25 / ×0,8', () => {
+    const el = content.combat.elements!;
+    expect(el.cycle).toEqual(['Gió', 'Độc dược', 'Sinh Vật', 'Ám', 'Sét']);
+    expect([el.strongMul, el.weakMul]).toEqual([1.25, 0.8]);
+  });
+  it('cờ bật: Ám đánh Sét ×1,25 (PD-647), Ám đánh Sinh Vật ×0,8, hệ ngoài cặp ×1', () => {
+    const base = dmgOf(true, 'Ám', undefined);
+    expect(dmgOf(true, 'Ám', 'Sét')).toBe(Math.round(base * 1.25));
+    expect(dmgOf(true, 'Ám', 'Sinh Vật')).toBe(Math.round(base * 0.8));
+    expect(dmgOf(true, 'Ám', 'Lửa')).toBe(base);
+    expect(dmgOf(true, 'Ám', 'Ám')).toBe(base);
+  });
+  it('quái không hệ (mặc định 0.9.6) hoặc chiêu không hệ: ×1 đường cũ', () => {
+    const plain = dmgOf(false, undefined, undefined);
+    expect(dmgOf(true, 'Ám', undefined)).toBe(plain);
+    expect(dmgOf(true, undefined, 'Sét')).toBe(plain);
+  });
+  it('cờ tắt: không đọc element, sát thương giống từng bit dù quái có hệ', () => {
+    const plain = dmgOf(false, undefined, undefined);
+    expect(dmgOf(false, 'Ám', 'Sét')).toBe(plain);
+    expect(dmgOf(false, 'Ám', 'Sinh Vật')).toBe(plain);
+    const w = mk(false);
+    expect(w.elementMul('Ám', foe(w, 3 * TILE, 'Sét'))).toBe(1);
+  });
+  it('nguồn hệ: chiêu có element chuyển xuống đòn (strike) và đạn', () => {
+    const w = mk(true);
+    const sh = w.fireHeroShot({ x: 1, y: 0 }, { speed: 600, rangeTiles: 8, radius: 8, damageMul: 1, fx: 'arrow', pierce: 0, aoeRadius: 0, aoeMul: 0, element: 'Ám' }, w.hero);
+    expect(sh.element).toBe('Ám');
+  });
+});
+
+describe('S96-08/09 bắn phá ẩn ngay lúc bắn', () => {
+  it('bắn (trượt, không có quái) làm hết Hóa Bóng ngay lúc bắn', () => {
+    const w = mk(false);
+    step(w);
+    hide(w);
+    expect(w.isHidden(w.hero)).toBe(true);
+    w.fireHeroShot({ x: 1, y: 0 }, { speed: 600, rangeTiles: 8, radius: 8, damageMul: 1, fx: 'arrow', pierce: 0, aoeRadius: 0, aoeMul: 0 }, w.hero);
+    expect(w.hero.stealthUntil).toBe(0);
+    expect(w.isHidden(w.hero)).toBe(false);
+  });
+  it('cast Hóa Bóng không tự hết ẩn; Màn Đêm (veilUntil) giữ nguyên khi bắn', () => {
+    const w = mk(false);
+    step(w);
+    hide(w);
+    step(w, 5);
+    expect(w.hero.stealthUntil).toBeGreaterThan(w.time);
+    w.hero.veilUntil = w.time + 5000;
+    w.fireHeroShot({ x: 1, y: 0 }, { speed: 600, rangeTiles: 8, radius: 8, damageMul: 1, fx: 'arrow', pierce: 0, aoeRadius: 0, aoeMul: 0 }, w.hero);
+    expect(w.hero.stealthUntil).toBe(0);
+    expect(w.isHidden(w.hero)).toBe(true); // vẫn ẩn nhờ Màn Đêm
+  });
+  it('đạn bắn lúc ẩn giữ đòn hiểm ×2,5 theo lúc bắn dù tàng hình đã hết', () => {
+    const w = mk(false);
+    step(w);
+    w.hero.backstabMul = 2.5;
+    hide(w);
+    const sh = w.fireHeroShot({ x: 1, y: 0 }, { speed: 600, rangeTiles: 8, radius: 8, damageMul: 1, fx: 'arrow', pierce: 0, aoeRadius: 0, aoeMul: 0 }, w.hero);
+    expect(sh.stealthed).toBe(true);
+    const dummy = { pos: { x: w.hero.pos.x + 100, y: w.hero.pos.y }, facing: { x: -1, y: 0 } };
+    expect(w.backstabFor(0, dummy)).toBe(1); // đã hết ẩn
+    expect(w.backstabFor(0, dummy, sh.stealthed)).toBe(2.5);
+  });
+  it('bắn không ẩn: không gắn stealthed', () => {
+    const w = mk(false);
+    const sh = w.fireHeroShot({ x: 1, y: 0 }, { speed: 600, rangeTiles: 8, radius: 8, damageMul: 1, fx: 'arrow', pierce: 0, aoeRadius: 0, aoeMul: 0 }, w.hero);
+    expect(sh.stealthed).toBeUndefined();
+  });
+});
+
+describe('S96-08 cờ lostSight cho dấu "?"', () => {
+  it('quái đang đuổi mất mục tiêu vì bé ẩn → lostSight = true; hết ẩn → false', () => {
+    const w = mk(false);
+    step(w);
+    const e = foe(w, 5 * TILE);
+    e.aggro = true;
+    expect(e.lostSight).toBe(false);
+    hide(w);
+    step(w, 3);
+    expect(e.aggro).toBe(false);
+    expect(e.lostSight).toBe(true);
+    step(w, 30);
+    expect(e.lostSight).toBe(true); // giữ cờ suốt lúc còn ẩn
+    w.hero.stealthUntil = 0;
+    step(w, 5);
+    expect(e.aggro).toBe(true);
+    expect(e.lostSight).toBe(false);
+  });
+  it('quái chưa từng đuổi: bé ẩn không bật "?"', () => {
+    const w = mk(false);
+    step(w);
+    const e = foe(w, 12 * TILE);
+    hide(w);
+    step(w, 10);
+    expect(e.lostSight).toBe(false);
+  });
+  it('không bé ẩn: cờ luôn false', () => {
+    const w = mk(false);
+    const e = foe(w, 3 * TILE);
+    step(w, 20);
+    expect(e.lostSight).toBe(false);
+  });
+});

@@ -370,7 +370,7 @@ export abstract class BossBase {
 
   /** Mục tiêu hiện tại của boss (một mình = anh hùng duy nhất). Đòn nhắm (húc, mưa, tia) hướng vào bé này; đòn vùng trúng MỌI bé trong hình. */
   target(w: World): Hero {
-    return w.pickTarget(this.pos, this, 0);
+    return w.pickTarget(this.pos, this, 0, true);
   }
 
   faceHero(w: World) {
@@ -389,13 +389,15 @@ export abstract class BossBase {
   }
 
   /** Nhận đòn; trả về sát thương thực (0 nếu bất tử). */
-  takeHit(w: World, atk: number, seat = 0): number {
+  takeHit(w: World, atk: number, seat = 0, shadow = false): number {
     if (this.invulnerable) return 0;
     if (this.shieldBlocks(w, w.heroes[seat] ?? w.hero)) {
       w.emit({ type: 'bossFx', fx: 'shield_block', x: this.pos.x + this.facing.x * this.radius, y: this.pos.y + this.facing.y * this.radius });
       return 0; // nơi gọi phát 'blocked'
     }
     if (w.heroes[seat]?.buffOn('damage', w.time)) atk *= 1 + BUFFS.damage.amount; // K-393 Tăng sát thương
+    if (!shadow) atk *= w.backstabFor(seat, this); // 0.9.6 đòn hiểm (backstabMul = 0 → ×1)
+    w.breakStealth(w.heroes[seat], shadow);
     const dmg = Math.round(mitigate(atk, this.def) * (this.exposed || w.time < this.liveExposedUntil ? this.spec.exposedDamageMul : 1) * (this.trial?.damageMul(w, this) ?? 1));
     this.hp = Math.max(0, this.hp - dmg);
     if (dmg > 0) this.lastDamagedAt = w.time;
