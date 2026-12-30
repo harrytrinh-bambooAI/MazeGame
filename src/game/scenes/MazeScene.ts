@@ -9,7 +9,7 @@ import { uuidFrom } from '@/core/ids';
 import { Rng } from '@/core/rng';
 import { petStage } from '@/domain/album';
 import { lockedSkillHint, skillsFor } from '@/domain/character/skills';
-import { talentLaneOf } from '@/domain/character/talents';
+import { talentEffectsOf, talentLaneOf } from '@/domain/character/talents';
 import { engineOptionsFor } from '@/sim/engines/lanes';
 import type { ClassId } from '@/content';
 import { EngineFxView, engineStyleOf } from '../view/engineFxView';
@@ -451,7 +451,7 @@ export class MazeScene extends Phaser.Scene {
         castRefund: true, // B-K-251227-200-1: chiêu bị đòn ngắt thì hoàn mana + hồi chiêu
         creepLive: true, // CREEP-X3 (IN-50) + BAL-08: chơi thật một mình; chơi chung bật cùng cờ ở nhánh party
         buffDrops: BUFF_DROPS_LIVE, // K-393: hạ quái rơi vật bổ trợ (thay Pin kỹ năng)
-        heroKit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level) : null,
+        heroKit: CLASS_KIT_LIVE ? kitCombat(content, char.classId, char.level, talentEffectsOf(content, char.classId, char.flags, kitWeaponOf(content, char, app.service.view(this.data_.charId)?.items ?? new Map()))) : null,
         coopQuests: true, // E2-10 R1: một mình cũng bật cờ để bước đội tự hạ dạng một người (không có bước đội thì trùng bit, AC-E2-9-2)
       });
     }
@@ -1687,6 +1687,11 @@ export class MazeScene extends Phaser.Scene {
     this.feel?.applyTrial(h); // Pin kỹ năng đang dùng thử: giữ qua lần dựng lại bộ kỹ năng
     // Chỉ số phụ (cdr, mana kỹ năng, hồi mana, sát thương đạn) + hiệu ứng 6 món bộ nghề → sim.
     if (char && view) h.applyGear(characterGear(this.app.content, char, view.items, SET_TIER_LIVE));
+    // K-542 M-A: đổi vũ khí giữa màn → áp lại nút VŨ KHÍ phần kitCombat (đòn thường / chí mạng), như onLevelUp.
+    if (char && this.classKitOn()) {
+      const k = kitCombat(this.app.content, char.classId, char.level, talentEffectsOf(this.app.content, char.classId, char.flags, kitWeaponOf(this.app.content, char, view?.items ?? new Map())));
+      if (k) h.applyKit(k);
+    }
     this.syncAura();
   }
 
@@ -1799,7 +1804,7 @@ export class MazeScene extends Phaser.Scene {
     Object.assign(h, { maxHp: s.hp, hp: s.hp, maxMana: s.mana, mana: s.mana, atk: s.atk, def: s.def, speed: s.speed });
     h.skills = this.heroSkills(char);
     if (this.classKitOn()) {
-      const k = kitCombat(this.app.content, char.classId, char.level);
+      const k = kitCombat(this.app.content, char.classId, char.level, talentEffectsOf(this.app.content, char.classId, char.flags, kitWeaponOf(this.app.content, char, this.app.service.view(char.id)?.items ?? new Map())));
       if (k) h.applyKit(k); // chí mạng tăng theo cấp
     }
     this.fx.burst(h.pos.x, h.pos.y, 0xffd23f, 24);

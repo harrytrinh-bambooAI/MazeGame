@@ -4,6 +4,7 @@ import type { ClassId, Content, EquipmentSetDef, SetEffect, SlotId, StatId } fro
 import { achievementMods } from '../character/collection';
 import { unlockedSet } from '../character/skills';
 import { kitClassDef } from '../character/classKit';
+import { talentEffectsOf } from '../character/talents';
 import { finalStats, type StatModifier, type Stats } from '../character/stats';
 import type { CharacterRecord, ItemRecord } from '../records';
 import { isTwoHanded, rarityTier, totalStats, usableByClass } from './items';
@@ -159,7 +160,10 @@ export interface EquipmentBonuses {
 
 const MAIN_FLAT: readonly string[] = ['hp', 'mana', 'atk', 'def'];
 
-export function equipmentBonuses(content: Content, character: Pick<CharacterRecord, 'equipment'>, items: ItemLookup, setTier = false): EquipmentBonuses {
+/** Nghề + cờ (tuỳ chọn): có thì cộng thêm hiệu lực nút VŨ KHÍ / HỖ TRỢ của Trấn Phái (K-535 M1); vắng = chỉ đồ + bộ như cũ. */
+type TalentWho = { classId?: ClassId; flags?: CharacterRecord['flags'] };
+
+export function equipmentBonuses(content: Content, character: Pick<CharacterRecord, 'equipment'> & TalentWho, items: ItemLookup, setTier = false): EquipmentBonuses {
   const out: EquipmentBonuses = { mods: [], extras: {}, sets: [], specials: [] };
   const worn = equippedItems(character, items);
   const addExtra = (k: string, v: number) => (out.extras[k] = (out.extras[k] ?? 0) + v);
@@ -201,6 +205,13 @@ export function equipmentBonuses(content: Content, character: Pick<CharacterReco
       const source = `set:${set.id}:${b.pieces}`;
       for (const e of b.effects) applySetEffect(out, e, multiplier, source, addExtra);
     }
+  }
+  // Trấn Phái: HỖ TRỢ (hp / def / tốc chạy %) vào chỉ số; VŨ KHÍ + HỖ TRỢ (sát thương đạn, hồi chiêu, hồi mana) vào chỉ số phụ để sim kẹp trần như đồ.
+  if (character.classId && character.flags) {
+    const w = worn.get('weapon');
+    const tal = talentEffectsOf(content, character.classId, character.flags, w ? content.itemTemplates.get(w.templateId)?.weaponType ?? undefined : undefined);
+    for (const [param, stat] of [['hp', 'hp'], ['def', 'def'], ['baseSpeed', 'speed']] as const) if (tal[param]) out.mods.push({ stat, kind: 'pct', value: tal[param], source: `talent:${param}` });
+    for (const k of ['rangedDamage', 'cdr', 'manaRegen']) if (tal[k]) addExtra(k, tal[k]);
   }
   return out;
 }
@@ -251,7 +262,7 @@ export function combatGear(b: Pick<EquipmentBonuses, 'extras' | 'specials'>): Co
 }
 
 /** Trang bị chiến đấu của nhân vật (đưa vào World qua `heroGear`). */
-export function characterGear(content: Content, character: Pick<CharacterRecord, 'equipment'>, items: ItemLookup, setTier = false): CombatGear {
+export function characterGear(content: Content, character: Pick<CharacterRecord, 'equipment'> & TalentWho, items: ItemLookup, setTier = false): CombatGear {
   return combatGear(equipmentBonuses(content, character, items, setTier));
 }
 
