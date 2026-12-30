@@ -1,0 +1,10 @@
+import json,sys,statistics as st
+D='/Users/harry/.claude/jobs/51cfd598/tmp/k505/'
+for k in sys.argv[1:]:
+  try: rs=json.load(open(D+k+'.json'))
+  except Exception as e: print(k,'missing'); continue
+  print('==',k,len(rs))
+  for r in rs:
+    c=r['c']; f=r['floor']; tot=sum(r['dmg'].values()) or 1
+    src=' '.join(f"{a}:{round(100*b/tot)}%/{r['hits'][a]}" for a,b in sorted(r['dmg'].items(),key=lambda x:-x[1]))
+    print(f"{c['id']:40s} dn={len(r['downs'])} {r['why']:8s} t={r['t']:4d} k={r['kills']}/{r['alive0']} hp/atk/def={r['hp']}/{r['atk']}/{r['def']} hit={r['heroHit']} fl:hp{f['hpFloor']} atk{f['atkFloorN']} el{f['elite']} hv{f['heavy']} htk={f['hitsToKill']} hit%={f['hitPctHp']} dist={r['distTiles']} uniq={r['uniqTiles']} fight={r['fightS']} idle={r['idleS']} pot={r['potions']} | {src} | dsrc={[d['src'] for d in r['downs']]}")
