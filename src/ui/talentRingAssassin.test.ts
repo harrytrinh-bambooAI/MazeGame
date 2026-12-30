@@ -27,6 +27,13 @@ describe('PD-648 · talentModel / ringModel', () => {
     expect(rv.nodes).toHaveLength(16);
     expect([rv.laneId, rv.otherLane]).toEqual(['', undefined]);
   });
+  it('16 nút Sát Thủ có khung icon riêng; nút vũ khí hiện dao / phi tiêu / vuốt; 3 nghề cũ không đổi', () => {
+    const rv = ringModel(live, { classId: 'assassin', level: 1, flags: {} })!;
+    expect(rv.nodes.every((n) => !!n.frame)).toBe(true);
+    expect(rv.nodes.filter((n) => n.type === 'V').map((n) => n.frame)).toEqual(['atk_twin_dagger', 'atk_twin_dagger', 'atk_shadow_star', 'atk_shadow_star', 'atk_shadow_star', 'atk_shadow_claw']);
+    expect(rv.nodes.find((n) => n.id === 'loi1.f0')!.frame).toBe('tp_assassin_loi1_f0');
+    for (const classId of ['guardian', 'mage', 'ranger'] as const) expect(ringModel(live, { classId, level: 1, flags: {} })?.nodes.some((n) => n.frame)).toBeFalsy();
+  });
   it('3 nghề có Lối: vẫn có Lối, 2 chip, nút Đổi Lối (đường cũ giữ nguyên)', () => {
     for (const classId of ['guardian', 'mage', 'ranger'] as const) {
       const c = { classId, level: 1, flags: {} };

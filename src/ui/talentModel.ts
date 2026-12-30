@@ -119,6 +119,10 @@ export interface RingNode {
   branchId: string;
   branchLabel: string;
   weapon?: string;
+  /** Khung icon riêng trong atlas icons_skills (Sát Thủ: `atk_<vũ khí>` / `tp_assassin_<id>`); vắng = icon chung. */
+  frame?: string;
+  /** Tên vũ khí hiển thị riêng của nghề (Sát Thủ), vắng = tên theo loại vũ khí. */
+  weaponName?: string;
   laneId?: string;
   /** Màu hệ: kim / set / tv / tho… (DÒNG theo Lối, HỆ CHIÊU theo nhánh), `vk` VŨ KHÍ, `ht` HỖ TRỢ. */
   el: string;
@@ -148,6 +152,13 @@ export interface RingView {
   laneName: string;
   otherLane?: { laneId: string; name: string };
 }
+
+/** Sát Thủ dùng 3 loại vũ khí sẵn có của sim (sword / bow / hammer) nhưng vẽ và gọi tên theo Song Đoản Đao / Phi Tiêu Bóng / Móng Vuốt Bóng. */
+const ASSASSIN_WEAPON: Record<string, { frame: string; name: string }> = {
+  sword: { frame: 'atk_twin_dagger', name: 'Song Đoản Đao' },
+  bow: { frame: 'atk_shadow_star', name: 'Phi Tiêu Bóng' },
+  hammer: { frame: 'atk_shadow_claw', name: 'Móng Vuốt Bóng' },
+};
 
 const GAIN = [{ level: 10, n: 2 }, { level: 20, n: 3 }, { level: 30, n: 3 }, { level: 40, n: 4 }];
 
@@ -186,6 +197,11 @@ export function ringModel(content: Content, c: { classId: ClassId; level: number
       };
       if (b.weapon) node.weapon = b.weapon;
       if (b.laneId) node.laneId = b.laneId;
+      if (c.classId === 'assassin') {
+        const w = b.dir === 'V' && b.weapon ? ASSASSIN_WEAPON[b.weapon] : undefined;
+        node.frame = w ? w.frame : `tp_assassin_${n.id.replace('.', '_')}`;
+        if (w) node.weaponName = w.name;
+      }
       const req = n.requires.find((r) => !r.endsWith('.t0'));
       if (req) node.req = req;
       const by = ex.find((x) => owned.has(x));

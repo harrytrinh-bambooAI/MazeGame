@@ -39,12 +39,14 @@ const sizeOf = (n: RingNode, z: Sizes) => (n.cost === 3 ? z.not : n.kind === 'mi
 const sizeClass = (n: RingNode) => (n.cost === 3 ? 'not' : n.kind === 'minor' ? 'small' : 'big');
 
 function NodeIcon({ n, px }: { n: RingNode; px?: number }) {
+  if (n.frame) return <Icon atlas="icons_skills" frame={n.frame} size={px ?? 36} />;
   if (n.laneId) return <img src={loiIcon(n.laneId, n.kind === 'minor' ? 't2' : 't3')} alt="" style={px ? { width: px, height: px } : undefined} />;
   if (n.type === 'V' && n.weapon) return <Icon atlas="icons_skills" frame={`atk_${n.weapon}`} size={px ?? 36} />;
   return <span class="e1">{graphemes(n.icon)[0]}</span>;
 }
 const secondIcon = (n: RingNode) => {
   const g = graphemes(n.icon);
+  if (n.frame) return '';
   return n.laneId || (n.type === 'V' && n.weapon) ? g[g.length - 1] : (g[1] ?? '');
 };
 
@@ -134,8 +136,8 @@ function Detail({ v, n, village, onBuy }: { v: RingView; n: RingNode; village: b
   if (n.type === 'V') {
     rows.push(
       <div class={`wp${dim ? ' dim' : ''}`} key="wp">
-        <span>{n.weapon ? <Icon atlas="icons_skills" frame={`atk_${n.weapon}`} size={20} /> : graphemes(n.icon)[0]}</span>
-        <em>khi cầm {WEAPON_NAME[n.weapon ?? ''] ?? ''}</em>
+        <span>{n.weapon ? <Icon atlas="icons_skills" frame={n.frame ?? `atk_${n.weapon}`} size={20} /> : graphemes(n.icon)[0]}</span>
+        <em>khi cầm {n.weaponName ?? WEAPON_NAME[n.weapon ?? ''] ?? ''}</em>
       </div>,
     );
   }
