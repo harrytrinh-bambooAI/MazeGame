@@ -4,6 +4,7 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 - Bản vẽ cây Trấn Phái mới dạng vòng tròn: Tâm là chân dung anh hùng, 8 nan toả ra, nút sáng khi mở, 2 chiêu phụ chọn 1 có dấu cấm; vừa màn điện thoại không cuộn, ảnh mẫu cho cả 3 nghề (TRAN-PHAI-RING v1.00, chờ Harry duyệt cùng H-49)
+- Soát kỹ thuật cây Trấn Phái kiểu Ascendancy: làm được mà không đổi lõi game, chơi một mình giữ nguyên từng bit; nhận 2 phần Justin đã làm; ước làm lại khoảng 8,25 ngày công; 6 điểm cần chốt (Ben K-251230-455).
 - Làm lại cây Trấn Phái theo kiểu Ascendancy: vòng tròn 8 hướng (Dòng, Hệ chiêu, Vũ khí, Hỗ trợ), 16 nút, bé có 8 điểm để chọn; Lối lên tầng theo cấp, không còn tốn điểm chuỗi (bản yêu cầu chờ Harry duyệt; PD-590..595, Mia K-251230-451).
 - Chốt 11 câu mở của đợt 2 bản 0.9.3 (giữ 30 s cho Bất tử, rơi tinh anh / boss không giảm có đệm, chết trong thử luyện = thua màn sẵn có, vai Rừng xoay vòng, tên nút Trấn Phái chốt; PD-579..589, PO-DECISIONS v1.51, Mia K-251230-446).
 - Viết yêu cầu chi tiết đợt 2 của 0.9.3 (tab Trấn Phái, boss tinh anh +2 điểm, thấy sức mạnh nút, hiện thưởng khi chọn màn, nhiệm vụ đội Rừng + huy hiệu: 107 điều kiện kiểm được, 2 thẻ đã cắt sang 0.9.4) và sửa 4 điều kiện đợt 1 cho khớp mã đã làm (Celine K-251230-442 / K-251230-428).
