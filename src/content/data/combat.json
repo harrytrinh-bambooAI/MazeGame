@@ -96,7 +96,7 @@
       "damageMul": 0.9,
       "fx": "arrow",
       "count": 2,
-      "spreadDeg": 12,
+      "spreadDeg": 8,
       "bounces": 1
     },
     "crossbow": {

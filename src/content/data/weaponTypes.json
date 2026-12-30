@@ -7,7 +7,7 @@
   { "id": "gun", "name": "Súng ánh sáng", "hands": 1, "ranged": true, "descShort": "Bắn đạn sáng nhanh." },
   { "id": "wand", "name": "Gậy phép", "hands": 1, "ranged": true, "descShort": "Phóng cầu phép." },
   { "id": "scepter", "name": "Quyền trượng", "hands": 2, "ranged": true, "descShort": "Phóng phép mạnh từ xa." },
-  { "id": "dagger", "name": "Song Đoản Đao", "hands": 2, "ranged": false, "descShort": "Chém gần, nhanh." },
+  { "id": "dagger", "name": "Song Đoản Đao", "hands": 1, "ranged": false, "descShort": "Chém gần, nhanh." },
   { "id": "shuriken", "name": "Phi Tiêu Bóng", "hands": 1, "ranged": true, "descShort": "Ném phi tiêu xa." },
   { "id": "claw", "name": "Móng Vuốt Bóng", "hands": 2, "ranged": false, "descShort": "Cào vùng, nặng." }
 ]

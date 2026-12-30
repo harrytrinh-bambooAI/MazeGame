@@ -47,6 +47,8 @@ export class Hero {
   /** Song Đoản Đao: giờ các nhát còn lại của một lần đánh; Móng Vuốt: số đòn liên tiếp (xé vùng mỗi `rendEvery` đòn). Nghề cũ: rỗng / 0. */
   extraHits: number[] = [];
   clawStreak = 0;
+  /** Bóng Đánh Theo: hạn của bóng (t0 + durationMs; 0 = không có). Chỉ snapshot `sdu` khi > time. */
+  shadowUntil = 0;
   shadowJobs: { at: number; ox: number; oy: number; fromHero: boolean; rank: number; rangePx: number; radius: number; dmg: number; fx: string }[] = [];
   /** Khiên Sao đang bật tới thời điểm này. */
   starShieldUntil = 0;

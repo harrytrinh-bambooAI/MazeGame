@@ -81,6 +81,7 @@ registerSkill('power_shot', {
         radius: num(s, 'radius', 9),
         damageMul: num(s, 'damageMul', 2),
         fx: String(s.params['fx'] ?? 'arrow'),
+        ...(num(s, 'backstab') > 0 ? { stealthed: true } : {}),
         pierce: num(s, 'pierce', 0),
         aoeRadius: num(s, 'aoeRadius', 0),
         aoeMul: num(s, 'aoeMul', 0),
@@ -274,11 +275,12 @@ registerSkill('dash', {
       }
     }
     if (faceAfter) h.setFacing(faceAfter.x, faceAfter.y); // lướt sau lưng: quay mặt về quái để đánh ngay
-    if (behindQ?.alive && dashDmg > 0) w.hitEnemy(behindQ, dashDmg, h.pos, 0, 60, { seat: h.seat, ...elOf(s) });
+    // K-602 BUG-05: hướng quái đã chốt lúc bắt đầu lướt (behindPlan) → mọi đòn của lần lướt này tính là đánh sau lưng, không đọc lại hướng nhìn sau khi đã đứng sau lưng
+    if (behindQ?.alive && dashDmg > 0) w.hitEnemy(behindQ, dashDmg, h.pos, 0, 60, { seat: h.seat, stealthed: true, ...elOf(s) });
     const n = num(s, 'throwCount');
-    if (n > 0) getSkill('power_shot').release(w, { ...s, params: { rangeTiles: num(s, 'rangeTiles', 7), count: n, spreadDeg: num(s, 'spreadDeg', 12), damageMul: num(s, 'damageMul', 1), fx: s.params['fx'] ?? 'arrow' } }, h);
+    if (n > 0) getSkill('power_shot').release(w, { ...s, params: { rangeTiles: num(s, 'rangeTiles', 7), count: n, spreadDeg: num(s, 'spreadDeg', 12), damageMul: num(s, 'damageMul', 1), fx: s.params['fx'] ?? 'arrow', ...(behindQ ? { backstab: 1 } : {}) } }, h);
     const br = num(s, 'burstRadius');
-    if (br > 0) w.strikes.push({ at: w.time, x: h.pos.x, y: h.pos.y, r: br, dmg: Math.round(h.atk * num(s, 'damageMul', 1)), fx: String(s.params['fx'] ?? 'slash'), seat: h.seat });
+    if (br > 0) w.strikes.push({ at: w.time, x: h.pos.x, y: h.pos.y, r: br, dmg: Math.round(h.atk * num(s, 'damageMul', 1)), fx: String(s.params['fx'] ?? 'slash'), seat: h.seat, ...(behindQ ? { behind: true } : {}) });
     h.prev = { ...h.pos };
     h.iframesUntil = Math.max(h.iframesUntil, w.time + 350);
     w.emit({ type: 'zoneOn', x: h.pos.x, y: h.pos.y, radius: 48, ms: 300, fx: 'dash' });
@@ -349,6 +351,7 @@ registerSkill('shadow', {
     if (s.params['spacingTiles'] === undefined) {
       const n = Math.max(1, Math.round(num(s, 'count', 1)));
       for (let k = 1; k <= hits; k++) for (let r = 0; r < n; r++) job(k, 0, 0, true, r);
+      h.shadowUntil = t0 + dur; // TECH §8.2 / K-602 BUG-06: hạn bóng (snapshot `sdu`)
       return;
     }
     const half = (num(s, 'spacingTiles', 3) * TILE) / 2;

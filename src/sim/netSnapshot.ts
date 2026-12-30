@@ -220,6 +220,8 @@ function heroRec(h: Hero, time: number): Rec {
     ...(h.buffLive ? { bf: BUFF_IDS.map((id) => q2(h.buffUntil[id] ?? 0)) } : {}),
     // S96-13: Sát Thủ — hạn ẩn thân + hạn Màn Đêm; CHỈ khi còn hạn (> time; K-590 L3, nghề cũ: bản ghi y như 0.9.5). Hết hạn gửi [0,0] một lần (xem build).
     ...(h.stealthUntil > time || h.veilUntil > time ? { st: [q2(h.stealthUntil), q2(h.veilUntil)] } : {}),
+    // K-602 (TECH §8.2): hạn bóng Bóng Đánh Theo, CHỈ khi còn hạn; hết hạn gửi 0 một lần (xem build). Máy cũ bỏ qua khoá lạ.
+    ...(h.shadowUntil > time ? { sdu: q2(h.shadowUntil) } : {}),
   };
 }
 
@@ -313,6 +315,7 @@ export class NetEncoder {
     for (const x of w.heroes) {
       const cur = heroRec(x, w.time);
       if (!cur['st'] && L.h.get(x.seat)?.['st']) cur['st'] = [0, 0];
+      if (!cur['sdu'] && L.h.get(x.seat)?.['sdu']) cur['sdu'] = 0;
       const d = full ? cur : diffRec(L.h.get(x.seat), cur);
       if (d) h[x.seat] = d;
       if (commit) L.h.set(x.seat, cur);
@@ -632,6 +635,7 @@ export class NetMirror {
       const st = arr<number>(ra['st'], [0, 0]); // S96-13: thiếu/rác = không ẩn (máy cũ gửi ảnh không có `st`)
       hero.stealthUntil = num(st[0]);
       hero.veilUntil = num(st[1]);
+      hero.shadowUntil = num(ra['sdu']); // K-602: thiếu = không có bóng
       if (Array.isArray(ra['bf'])) {
         const bf = ra['bf'] as unknown[];
         hero.buffLive = true;

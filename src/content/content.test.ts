@@ -25,7 +25,7 @@ describe('content', () => {
   it('quy tắc tay vũ khí theo DECISIONS', () => {
     const w = getContent().weaponTypes;
     const oneHand = [...w.values()].filter((x) => x.hands === 1).map((x) => x.id);
-    expect(oneHand.sort()).toEqual(['gun', 'shuriken', 'sword', 'wand']); // + Phi Tiêu Bóng (Sát Thủ, S96-10)
+    expect(oneHand.sort()).toEqual(['dagger', 'gun', 'shuriken', 'sword', 'wand']); // + Song Đoản Đao 1 tay × 2 lưỡi và Phi Tiêu Bóng (Sát Thủ, S96-10; K-602 BUG-01)
   });
 
   it('báo lỗi tiếng Việt khi dữ liệu sai', () => {
