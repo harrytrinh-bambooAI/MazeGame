@@ -4,6 +4,8 @@ Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt
 
 ## [Chưa phát hành]
 
+## [0.9.4] · 2026-12-30
+
 - Màn Đăng ký mới có logo và anh hùng lớn, 3 đầu nghề, nút ▶ Chơi to; máy tính (có chuột, không cảm ứng) HUD gọn, nút nhỏ lại, thấy mê cung rộng hơn ~70–90 % (Sven, K-251230-525, DR-04/DR-05)
 - Hai bài kiểm tự động hết chập chờn: ca tự bán đồ nhận thêm phần thưởng đến khi có món bị bán, ca độ hiếm quầy hàng có trần thời gian 180 giây khi máy bận (K-251230-529, không đổi game).
 - Giáp Búa Kim (Hộ vệ cầm Búa) giờ hiện 6 tấm giáp lục giác thép viền năng lượng xanh và vòng nện dưới chân, khớp icon, thay cho vòng tấm đá xám trước đây (Heather, K-251230-522 · H-40 L05)
