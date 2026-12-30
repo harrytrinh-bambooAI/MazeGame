@@ -130,6 +130,8 @@ export interface HitMods {
   element?: string;
   /** 0.9.6: đạn bắn ra lúc đang ẩn: đòn hiểm tính theo lúc bắn (tàng hình đã hết ngay lúc bắn). */
   stealthed?: boolean;
+  /** K-624 R3-M2: không nhân `kitDmgMul` bản sắc (đòn pet: bản sắc là của nhân vật, không của pet). */
+  noKit?: boolean;
 }
 
 /** Tường kỹ năng tạm (Khiên Neo, Tường Băng): đoạn thẳng a→b. Không đổi ô lưới → không bao giờ nhốt người chơi. */
@@ -1833,7 +1835,7 @@ export class World {
       return;
     }
     if (!mods?.engine && this.heroes[mods?.seat ?? 0]?.buffOn('damage', now)) atk *= 1 + BUFFS.damage.amount; // K-393 Tăng sát thương
-    if (!mods?.engine) atk *= this.heroes[mods?.seat ?? 0]?.kitDmgMul ?? 1; // K-251231-587
+    if (!mods?.engine && !mods?.noKit) atk *= this.heroes[mods?.seat ?? 0]?.kitDmgMul ?? 1; // K-251231-587
     const variance = mods?.engine ? 1 : 0.9 + this.rng.next() * 0.2;
     const cm = mods?.noCrit || mods?.engine ? 1 : this.critMulFor(mods?.seat ?? 0);
     const bs = mods?.engine || mods?.shadow ? 1 : this.backstabFor(mods?.seat ?? 0, e, mods?.stealthed);
@@ -2118,6 +2120,7 @@ export class World {
     // Cầm khiên + không đang đánh + đòn trực diện → tự đỡ (clip block thay hurt), nhận ít sát thương hơn.
     const sb = this.content.combat.shieldBlock;
     if (h.hasShield && !h.attacking && h.facesToward(from, sb.frontArcDeg)) mul = this.heavyTurn && this.content.combat.liveRules.heavyShieldMul > 0 ? this.content.combat.liveRules.heavyShieldMul : sb.damageTaken;
+    const blocked = mul < 1; // K-624 R3-H1: cờ đỡ đòn chỉ do khiên, tính TRƯỚC hệ số bản sắc
     mul *= h.kitDmgTaken; // K-251231-608: bản sắc nghề (Hộ vệ nhận ít hơn), chỉ khác 1 khi classKit
     // 0.7.11 (live): đòn boss trừ tối thiểu % máu tối đa của bé theo loại đòn (thường / chiêu / nặng 💨); khiên/giáp vẫn giảm sau đó.
     let floorDmg = 0;
@@ -2171,7 +2174,7 @@ export class World {
     }
     const cfg = this.content.combat.hero;
     h.iframesUntil = now + (this.creep ? (this.content.combat.liveRules.iframesMs ?? cfg.iframesMs) : cfg.iframesMs);
-    if (mul < 1) {
+    if (blocked) {
       this.emit({ type: 'heroBlock', x: h.pos.x, y: h.pos.y, full: false, seat: h.seat });
       if (this.engines) this.engines.onBlock(this, h);
       h.blockUntil = now + 250;

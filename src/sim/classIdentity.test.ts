@@ -103,3 +103,44 @@ describe.each([30, 50])('bản sắc 3 nghề ở cấp %i', (L) => {
     for (const key of ['atkSpeed', 'projSpeedMul', 'dmgMul', 'dmgTakenMul'] as const) expect(k[key]).toBeUndefined();
   });
 });
+
+// K-251231-624 R3-H1: dmgTakenMul của bản sắc KHÔNG được biến mọi đòn thành "đỡ đòn" (khiên); không khiên thì phải bị đẩy lùi / hurt như thường.
+describe('Hộ vệ live: đòn không đỡ vẫn là hurt (R3-H1)', () => {
+  const hit = (shield: boolean) => {
+    const { w } = mk('guardian', 30);
+    for (const e of w.enemies) e.cooldownUntil = 1e9;
+    w.hero.hasShield = shield;
+    w.hero.setFacing(1, 0);
+    w.hero.iframesUntil = 0;
+    w.drainEvents();
+    w.damageHero(100, { x: w.hero.pos.x + 20, y: w.hero.pos.y }, 0);
+    return { w, ev: w.drainEvents() };
+  };
+  it('không khiên: không heroBlock, state hurt, bị đẩy lùi', () => {
+    const { w, ev } = hit(false);
+    expect(w.hero.kitDmgTaken).toBe(0.5);
+    expect(ev.some((e) => e.type === 'heroBlock')).toBe(false);
+    expect(w.hero.state).toBe('hurt');
+    expect(w.hero.knock.until).toBeGreaterThan(w.time);
+  });
+  it('có khiên, đòn trực diện: vẫn heroBlock, không đẩy lùi', () => {
+    const { w, ev } = hit(true);
+    expect(ev.some((e) => e.type === 'heroBlock')).toBe(true);
+    expect(w.hero.state).toBe('block');
+  });
+});
+
+// K-251231-624 R3-M2: đòn pet (noKit) không nhận dmgMul bản sắc của chủ; đòn của chủ thì có.
+describe('dmgMul bản sắc: pet không thừa hưởng (R3-M2)', () => {
+  it('Pháp sư: hitEnemy thường ×dmgMul, noKit ×1', () => {
+    const dmgOf = (noKit: boolean) => {
+      const { w } = mk('mage', 30);
+      const e = w.enemies[0]!;
+      e.hp = e.maxHp = 1e9;
+      w.drainEvents();
+      w.hitEnemy(e, 100, { x: e.pos.x - 10, y: e.pos.y }, 0, 0, { seat: 0, noCrit: true, noKit });
+      return 1e9 - e.hp;
+    };
+    expect(dmgOf(false)).toBeGreaterThan(dmgOf(true) * 1.5);
+  });
+});
