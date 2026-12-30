@@ -1466,7 +1466,7 @@ export class HudScene extends Phaser.Scene {
       const next = kitNextLevel(this.app.content, ch.classId, ch.level);
       for (const s of slots) s[2] = next ? `Cấp ${next}` : '—';
     }
-    // US-096-6 (AC-096-6-7): chỉ khi cờ `elements` bật; hệ lấy từ CHIÊU, hệ số do sim (`elementMul`, chỉ đọc). Quái đang nhắm = quái gần nhất trong ±60° hướng nhìn (như ngắm hỗ trợ).
+    // US-096-6 (AC-096-6-7): chỉ khi cờ `elements` bật; hệ lấy từ CHIÊU, hệ số do sim (`elementMul`, chỉ đọc). Quái đang nhắm = quái gần nhất trong ±60° hướng nhìn và ≤ 360 px (Jarvis duyệt cách hiểu "đang nhắm"; như ngắm hỗ trợ).
     const w = this.maze.world;
     let aim: (typeof w.enemies)[number] | null = null;
     if (w.elements) {

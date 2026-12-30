@@ -15,6 +15,8 @@ const VPS = [
   { name: '812x375-sa21', width: 812, height: 375, sa: [0, 47, 21, 47] },
 ];
 
+const SHOTS612 = '/Users/harry/.claude/jobs/51cfd598/tmp/c612shots'; // K-251231-612
+mkdirSync(SHOTS612, { recursive: true });
 const SHOTS2 = '/Users/harry/.claude/jobs/51cfd598/tmp/c603shots'; // K-251231-603
 mkdirSync(SHOTS2, { recursive: true });
 const errs: string[] = []; // tạo bé Sát Thủ + vào ván không lỗi (applyWeapon có fallback assassin)
@@ -119,6 +121,23 @@ for (const vp of VPS) {
       await page.waitForFunction(() => (window as unknown as { __nums: string[] }).__nums.some((t) => /^\d+!?$/.test(t)), null, { timeout: 8000 });
       await page.keyboard.up('j');
       expect(await page.evaluate(() => (window as unknown as { __nums: string[] }).__nums.includes('★'))).toBe(false);
+    });
+
+    // K-251231-612 · AC-096-5-7: đòn hiểm lên BOSS cũng có sao vàng ★ (cờ backstab của bossHit từ sim).
+    test('đòn hiểm lên boss: sao vàng ★ (cờ bossHit.backstab)', async ({ page }) => {
+      await page.evaluate("window.__mca.app.play(window.__mca.app.store.get().charId, 'boss:forest')");
+      await page.waitForFunction(() => !!window.__mca?.maze()?.world.boss && !!window.__mca?.hud());
+      await run(page, `
+        m.god = true;
+        const fx = m.feel.h.fx(); window.__nums = []; const orig = fx.number.bind(fx);
+        fx.number = (x, y, t, ...r) => { window.__nums.push(String(t)); return orig(x, y, t, ...r); };
+        const w = m.world, h = w.hero, b = w.boss; h.backstabMul = 2.5; h.stealthUntil = w.time + 8000;
+        b.hp = b.maxHp = 9999999; h.pos.x = b.pos.x + b.radius + 30; h.pos.y = b.pos.y; h.setFacing(-1, 0);`);
+      await page.keyboard.down('j');
+      await page.waitForFunction(() => (window as unknown as { __nums: string[] }).__nums.some((t) => t === '★'), null, { timeout: 8000 });
+      await page.screenshot({ path: `${SHOTS612}/boss-star-${vp.name}.png` });
+      await page.keyboard.up('j');
+      expect(await run(page, 'return !!m.world.boss && m.world.boss.hp < m.world.boss.maxHp;')).toBe(true);
     });
 
     // K-251231-603 · US-096-6 AC-096-6-7: ô chiêu hiện ▲ (khắc) / ▽ (bị khắc) theo hệ CHIÊU với quái đang nhắm; 0 chữ, 0 số; không cuộn dọc.

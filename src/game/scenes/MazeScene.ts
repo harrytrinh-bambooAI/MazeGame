@@ -598,7 +598,6 @@ export class MazeScene extends Phaser.Scene {
         if (this.god) this.world.hero.hp = this.world.hero.maxHp;
         this.world.godMode = this.god;
         this.events.emit('prestep');
-        this.feel.snapBackstab();
         const raw = this.party ? this.partyInput(this.input2.consume()) : this.input2.consume();
         const input = this.race ? this.race.input(raw) : raw;
         if (input.interact) this.app.coach.signal('interact');

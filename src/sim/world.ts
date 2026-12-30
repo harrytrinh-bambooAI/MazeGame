@@ -1262,7 +1262,7 @@ export class World {
             const cm = this.critMulFor(p.ownerSeat);
             const dmg = b.takeHit(this, Math.round(p.damage * cm), p.ownerSeat, p.shadow, p.stealthed);
             if (dmg > 0) this.skillHeal(p.healPct, this.heroes[p.ownerSeat]);
-            this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: p.ownerSeat, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+            this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: p.ownerSeat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
           }
           hitAt = { ...b.pos };
           gone = true;
@@ -1463,7 +1463,7 @@ export class World {
           const vr = 0.9 + this.rng.next() * 0.2;
           const cm = this.critMulFor(h.seat);
           const dmg = b.takeHit(this, Math.round(atk * vr * cm), h.seat, !first);
-          this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+          this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: h.seat, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
         }
       }
     }
@@ -1723,7 +1723,7 @@ export class World {
         const cm = this.critMulFor(st.seat ?? 0);
         const dmg = b.takeHit(this, Math.round(st.dmg * cm), st.seat ?? 0, !st.behind, !!st.behind);
         if (dmg > 0) this.skillHeal(st.healPct, this.heroes[st.seat ?? 0]);
-        this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: st.seat ?? 0, ...(cm > 1 ? { crit: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
+        this.emit(dmg > 0 || !b.alive ? { type: 'bossHit', damage: dmg, x: b.pos.x, y: b.pos.y, exposed, killed: !b.alive, seat: st.seat ?? 0, ...(cm > 1 ? { crit: true } : {}), ...(b.backstab ? { backstab: true } : {}) } : { type: 'blocked', uid: -1, x: b.pos.x, y: b.pos.y });
       }
       this.emit({ type: 'strike', x: st.x, y: st.y, radius: st.r, fx: st.fx });
     }
@@ -1837,7 +1837,7 @@ export class World {
     const killed = e.hp <= 0;
     const seat = mods?.seat ?? 0;
     this.heroes[seat]!.lastCombatAt = now;
-    this.emit({ type: 'enemyHit', uid: e.uid, damage: dmg, x: e.pos.x, y: e.pos.y, killed, seat, ...(cm > 1 ? { crit: true } : {}), ...(mods?.engine ? { eng: true } : {}) });
+    this.emit({ type: 'enemyHit', uid: e.uid, damage: dmg, x: e.pos.x, y: e.pos.y, killed, seat, ...(cm > 1 ? { crit: true } : {}), ...(bs > 1 ? { backstab: true } : {}), ...(mods?.engine ? { eng: true } : {}) });
     if (this.engines && !mods?.engine) this.engines.onHit(this, e, seat, dmg, killed);
     if (dmg > 0 && mods?.healPct) this.skillHeal(mods.healPct, this.heroes[seat]);
     if (killed) {

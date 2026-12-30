@@ -291,6 +291,24 @@ describe('S96-08 đòn hiểm ×2,5', () => {
     w.backstabFor(0, target);
     expect(calls()).toBe(0);
   });
+  it('sự kiện enemyHit mang cờ backstab chỉ khi đòn hiểm (sau lưng); trước mặt / nghề cũ không có cờ', () => {
+    const flag = (mul: number, behind: boolean) => {
+      const w = mk(1);
+      step(w);
+      w.hero.backstabMul = mul;
+      const e = foe(w, 0, TILE);
+      e.defense = 0;
+      e.hp = e.maxHp = 100000;
+      e.facing = behind ? { x: 0, y: 1 } : { x: 0, y: -1 };
+      w.drainEvents();
+      w.hitEnemy(e, 100, w.hero.pos, 0, 0, { seat: 0, noCrit: true });
+      const ev = w.drainEvents().find((x) => x.type === 'enemyHit');
+      return ev && 'backstab' in ev ? ev.backstab : undefined;
+    };
+    expect(flag(2.5, true)).toBe(true);
+    expect(flag(2.5, false)).toBeUndefined();
+    expect(flag(0, true)).toBeUndefined();
+  });
   it('trong hitEnemy: từ sau lưng sát thương gấp 2,5 (giáp 0), trước mặt thì không; nghề cũ (backstabMul 0) không đổi', () => {
     const run = (mul: number, behind: boolean) => {
       const w = mk(1);
