@@ -21,7 +21,8 @@ async function openReal(page: Page) {
   });
   await page.waitForFunction(() => (window.__mca!.app.store.get().levelId ?? '').endsWith('|s=MQ01-01'));
   await page.waitForFunction(() => !!window.__mca?.maze()?.world);
-  await page.waitForTimeout(700);
+  await page.waitForFunction(() => !!window.__mca?.hud());
+  await expect(page.getByTestId('touch-objective')).toBeVisible();
   await page.getByTestId('touch-objective').tap();
   await expect(page.getByTestId('quest-map')).toBeVisible();
 }

@@ -32,7 +32,7 @@ for (const vp of VPS) {
       await run(page, "await app.play(app.store.get().charId, 'gen:forest:b456-1');");
       await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:b456-1' && !!window.__mca?.hud());
       await run(page, 'm.god = true;');
-      await page.waitForTimeout(600);
+      await page.waitForFunction(() => (window.__mca?.hud()?.panelRects().length ?? 0) > 0); // HUD đã dựng xong khung
     });
 
     test('AC-E2-7-1/-3/-4 · 4 buff → 3 đĩa lâu nhất ≥ 44 px, trong vùng an toàn, không giao khung khác, dưới cột phải, không chữ, không cuộn', async ({ page }) => {
@@ -83,10 +83,10 @@ for (const vp of VPS) {
         await setBuffs(page, { [id]: 20000 });
         const icon = page.getByTestId('buff-icon');
         await expect(icon).toHaveCount(1);
-        expect(await icon.getAttribute('role')).toBe('img');
-        expect(await icon.getAttribute('data-kind')).toBe(id);
+        await expect(icon).toHaveAttribute('role', 'img');
+        await expect(icon, 'đĩa đã đổi sang buff này (đếm 1 có thể là đĩa buff trước)').toHaveAttribute('data-kind', id);
+        await expect(icon).toHaveAttribute('aria-label', new RegExp(`^${LABEL[id]}, còn \\d+ giây$`));
         const label = (await icon.getAttribute('aria-label'))!;
-        expect(label, id).toMatch(new RegExp(`^${LABEL[id]}, còn \\d+ giây$`));
         const sec = Number(/còn (\d+) giây/.exec(label)![1]);
         expect(sec, 'giây còn ≈ 20 (có thể lệch 1 khung)').toBeGreaterThanOrEqual(18);
         expect(sec).toBeLessThanOrEqual(20);
@@ -107,13 +107,10 @@ for (const vp of VPS) {
         });
       const dur = await run<number>(page, 'return (await import("/src/sim/buffs.ts")).BUFFS.speed.durationMs;');
       await setBuffs(page, { speed: dur * 0.8 });
-      await page.waitForTimeout(150);
-      expect(await ring(), 'còn 80 %').toContain(0x9bff3c);
+      await expect.poll(ring, { message: 'còn 80 %' }).toContain(0x9bff3c);
       await setBuffs(page, { speed: dur * 0.18 });
-      await page.waitForTimeout(150);
-      const c = await ring();
-      expect(c, 'còn 18 %').toContain(0xff7a1a);
-      expect(c).not.toContain(0x9bff3c);
+      await expect.poll(ring, { message: 'còn 18 %' }).toContain(0xff7a1a);
+      expect(await ring()).not.toContain(0x9bff3c);
     });
 
     test('AC-E2-7-8 · giảm chuyển động: đĩa không nhấp nháy (0 animation CSS, alpha cố định)', async ({ page }) => {

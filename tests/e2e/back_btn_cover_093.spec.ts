@@ -59,13 +59,17 @@ for (const { w, h, sa } of SIZES) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await run(page, "await app.play(app.store.get().charId, 'gen:forest:b463-1');");
       await page.waitForFunction(() => window.__mca?.maze()?.world.level.id === 'gen:forest:b463-1' && !!window.__mca?.hud());
-      await page.waitForTimeout(800);
+      await page.waitForFunction(() => (window.__mca?.hud()?.panelRects().length ?? 0) > 0); // HUD đã dựng xong khung
     });
     for (const s of SCN) {
       test(`${s.id}: tâm mọi nút đóng / quay lại = chính nút`, async ({ page }) => {
         await s.open(page);
-        await page.waitForTimeout(500);
-        const res = await scan(page);
+        // Chờ bảng + HUD ổn định: có nút đóng và không nút nào bị phủ; hết giờ thì các expect dưới báo chi tiết.
+        let res: Awaited<ReturnType<typeof scan>> = [];
+        await expect
+          .poll(async () => ((res = await scan(page)), res.length > 0 && res.every((r) => r.ok)), { timeout: 10_000 })
+          .toBe(true)
+          .catch(() => undefined);
         expect(res.length, `${s.id} có ít nhất 1 nút đóng/quay lại`).toBeGreaterThan(0);
         const bad = res.filter((r) => !r.ok);
         expect(bad, `bị phủ: ${JSON.stringify(bad)}`).toEqual([]);

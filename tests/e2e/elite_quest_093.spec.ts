@@ -12,14 +12,22 @@ const SIZES = [
 ] as const;
 const app = <T = unknown>(page: Page, code: string) => page.evaluate(`(async () => { const app = window.__mca.app; ${code} })()`) as Promise<T>;
 
+/** Mở bảng nhiệm vụ khi HUD đã có (hud() có thể null thoáng qua lúc dựng lại cảnh). */
+const openBoard = (page: Page) =>
+  page.waitForFunction(() => {
+    const h = window.__mca?.hud() as unknown as { openQuestBoard?(): void } | null | undefined;
+    if (!h?.openQuestBoard) return false;
+    h.openQuestBoard();
+    return true;
+  });
+
 /** Bé Hộ vệ cấp `level`, vào màn Rừng, mở Nhật ký. `earnLive` đặt theo test. */
 async function open(page: Page, level: number, earnLive: boolean) {
   await newGameByKeyboard(page, 'Bo', {});
   const id = await app<string>(page, `app.updateSettings({ cheats: true }); const c = await app.createCharacter({ name: 'Kem', classId: 'guardian', gender: 'male' }); app.content.talents.live = true; app.content.talents.earnLive = ${earnLive}; return c.id;`);
   await app(page, `await app.openBase('${id}', 'bag'); await app.runCheat('level ${level}');`);
   await app(page, `await app.play('${id}', 'gen:forest:c462-t');`);
-  await page.waitForFunction(() => !!window.__mca?.maze()?.world && !!window.__mca?.hud());
-  await page.evaluate(() => (window.__mca!.hud() as unknown as { openQuestBoard(): void }).openQuestBoard());
+  await openBoard(page);
   await expect(page.getByTestId('quest-board')).toBeVisible();
   return id;
 }
@@ -40,6 +48,7 @@ for (const { w, h, sa } of SIZES) {
     });
 
     test('AC-4 + AC-9..12 · tên boss ở thẻ, trial-go mở hộp trước khi đổi màn, đo khổ, Thôi đóng, hiện lại mỗi lần, Vào đổi màn', async ({ page }) => {
+      test.setTimeout(150_000); // 3 lần mở hộp + đo khổ + vào màn: dài hơn mặc định 90 s khi máy tải
       await open(page, 10, true);
       const before = await levelId(page);
       await page.getByTestId('trial-guardian-10').click();
@@ -117,7 +126,7 @@ for (const { w, h, sa } of SIZES) {
     test('AC-8 · thua màn thử luyện: về Làng, lượt dở bỏ (tiến độ về 0), không cờ xong, không mất vàng / đồ', async ({ page }) => {
       test.setTimeout(120_000);
       const id = await open(page, 10, true);
-      await page.evaluate(() => (window.__mca!.hud() as unknown as { openQuestBoard(): void }).openQuestBoard?.()); // giữ nguyên trạng thái
+      await openBoard(page); // giữ nguyên trạng thái
       await app(page, `app.endMaze(); await app.play('${id}', app.storyLevelId(app.content.storyById.get('TL-guardian-10')));`);
       await page.waitForFunction(() => !!window.__mca?.maze()?.world);
       const snap = () => app<string>(page, `const c = app.service.view('${id}').character; return JSON.stringify({ gold: c.gold, inv: c.inventory ?? null, flag: !!c.flags['story:TL-guardian-10'] });`);
