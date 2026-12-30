@@ -1,5 +1,5 @@
 # Trấn Phái kiểu Ascendancy: vòng tròn 8 hướng, 16 nút, bé chọn 8 điểm (TRAN-PHAI-ASCENDANCY)
-Phiên bản: v1.04 · 2026-12-30 · (PO) Mia (PO-1) · thẻ K-251230-451 · nhánh docs/us-093 · **chờ Harry duyệt (H-49)**
+Phiên bản: v1.05 · 2026-12-30 · (PO) Mia (PO-1) · thẻ K-251230-451, K-251230-448 · nhánh docs/us-093 · **chờ Harry duyệt (H-49)**
 Nguồn: lời Harry 30/12 ("trấn phái gồm 16 point, bé select 8 point; nhiều dòng, nhiều hệ skill, nhiều vũ khí; hỗ trợ tổng quát" + "làm y hệt ascendancy tree của PoE"); khung Jarvis TP-POE-RESET (DECISIONS, chốt TẠM 30/12); bản v1.03 cùng tệp; US-093-HARRY-1229 §4; PO-DECISIONS v1.51; EST-093 v1.01 §8; dữ liệu `origin/release/0.9.3` (`talents.json`, `engines.json`, `classKit.json`, `weaponTypes.json`, `classes.json`, đọc 30/12); nghiên cứu PoE mục 2.
 Loại: yêu cầu sản phẩm (PO), **thay hẳn v1.03** (20 nút / 4 hướng). Chỉ tài liệu, game không đổi. Xếp bản: 0.9.3 (giữ PD-559: 4 mốc +2 điểm).
 
@@ -39,12 +39,12 @@ Khung Jarvis (TP-POE-RESET): vòng tròn, Tâm miễn phí, 16 nút = 8 hướng
 | L2 | Giá: nhỏ **1**; lớn thẳng **1**; lớn rẽ **2**. Mỗi hướng = **2 điểm** ⇒ mở hết = **16**; bé có **8** ⇒ 4 hướng (hoặc 1 hướng rẽ = 1 hướng thẳng). |
 | L3 | Điểm: 4 mốc boss tinh anh (cấp 10 / 20 / 30 / 40) × **2** (PD-559), `spent ≤ earned ≤ 8`. |
 | L4 | **Cổng cấp** (kèm Thử Luyện `TL-<nghề>-<cấp>`, như hiện tại): nút nhỏ cấp **10**; nút lớn thẳng cấp **20**; hướng rẽ HỆ CHIÊU 1 cấp **20**, HỆ CHIÊU 2 cấp **30**. Mốc 40 không có nút riêng: điểm mốc 40 tiêu vào nút còn lại ⇒ tổng nút mở được theo cấp ≥ 8 mọi lúc (không kẹt điểm). |
-| L5 | **Tầng Lối** (thay chuỗi T1–T4): chưa mua gì = T0; có nút nhỏ Lối = tối đa **T2**; có nút lớn Lối = tối đa **T3**; tầng thật = min(trần theo nút, tầng theo cấp 10 / 20 / 30 như `engines.json`). **T4** vẫn khoá tới 0.9.7 (PD-516), **không tốn điểm** khi mở (mở theo cấp 40 + Thử Luyện, cho Lối đã có nút lớn). |
+| L5 | **Tầng Lối** (thay chuỗi T1–T4): chưa mua gì = T0; có nút nhỏ Lối = tối đa **T2**; có nút lớn Lối = tối đa **T3**; tầng thật = min(trần theo nút, tầng theo cổng cấp + Thử Luyện của nút `t1..t4` trong `talents.json`, cấp 10 / 20 / 30). **T4** vẫn khoá tới 0.9.7 (PD-516), **không tốn điểm** khi mở (mở theo cấp 40 + Thử Luyện, cho Lối đã có nút lớn). |
 | L6 | **Khoá nhau**: đúng **2 cặp** mỗi nghề (2 hướng HỆ CHIÊU). Tẩy là gỡ khoá. |
-| L7 | **Hai Lối**: Lối đang chọn (T0, miễn phí, đổi bằng `talent.pick` ở Làng); cả hai Lối đều có thể mua nút nhỏ + lớn. |
-| L8 | **Hiệu ứng chỉ dùng tham số / hành vi có sẵn**, có **trần**: (a) DÒNG = `LaneParams` của Lối; (b) HỆ CHIÊU = hành vi có sẵn của `skills.json`; (c) VŨ KHÍ = tham số có sẵn của nghề / chiêu theo vũ khí, **chỉ có tác dụng khi đang cầm đúng loại vũ khí**; (d) HỖ TRỢ = chỉ số nghề có sẵn trong `classKit.json` (`hp`, `def`, `baseSpeed`, `manaRegen`, `hpRegenPct`, `cdr`). Không thêm hệ thống mới. |
+| L7 | **Hai Lối**: Lối đang chọn (T0, miễn phí, đổi bằng `talent.pick` ở Làng); cả hai Lối đều có thể mua nút nhỏ + lớn. **Chỉ Lối đang chọn chạy cỗ máy**: nút của Lối kia chỉ có tác dụng khi bé đổi Lối ở Làng (PD-597); mô tả nút và giao diện phải nói rõ (dòng "đang chạy" / "chờ đổi Lối"). |
+| L8 | **Hiệu ứng chỉ dùng tham số / hành vi có sẵn**, có **trần**: (a) DÒNG = `LaneParams` của Lối; (b) HỆ CHIÊU = hành vi có sẵn của `skills.json`; (c) VŨ KHÍ = tham số có sẵn của nghề / chiêu theo vũ khí, **chỉ có tác dụng khi đang cầm đúng loại vũ khí**; "đòn thường +x %" của vũ khí bắn xa (Gậy, Quyền trượng, Pháo / Súng) dùng chỉ số đồ `rangedDamage` có trần `rangedDamageCap` (PD-596), vũ khí cận chiến (Kiếm, Búa) vẫn `basicMul`; "radius / range +x" chỉ cộng cho **chiêu đang dùng khi cầm loại đó** và chỉ chiêu có thông số ấy, dòng tác dụng nói rõ chiêu nào (PD-597); (d) HỖ TRỢ = chỉ số nghề có sẵn trong `classKit.json` (`hp`, `def`, `baseSpeed`, `manaRegen`, `hpRegenPct`, `cdr`). Không thêm hệ thống mới. |
 | L9 | Tẩy và đổi điểm **chỉ ở Làng**, miễn phí, `earned` không đổi (như hiện tại). Điểm và cây theo **(bé, nghề)** (PD-560). |
-| L10 | Tên ≤ 2 từ, 100 % tiếng Việt, không trùng tên nút / chiêu đang có (đã quét 589 tên trong `src/content/data` + `public/config`, 0 trùng); tên là "tạm" **ở tài liệu**, không `T.B.D` trong dữ liệu (PD-503, PD-549). |
+| L10 | Tên ≤ 2 từ, 100 % tiếng Việt, không trùng tên nút / chiêu đang có (quét lại 30/12 bằng script trên mọi `name` của `src/content/data` + `public/config` ở `origin/release/0.9.3` (1095 tên, trừ `talents.json` cũ sẽ bị viết lại) và 48 tên bảng mục 7: 0 trùng, PD-599); tên là "tạm" **ở tài liệu**, không `T.B.D` trong dữ liệu (PD-503, PD-549). |
 
 ## 5. Điểm có được và tiêu
 | Mốc | Điều kiện | Điểm | Tích luỹ | Mở được (ví dụ) |
@@ -56,22 +56,22 @@ Khung Jarvis (TP-POE-RESET): vòng tròn, Tâm miễn phí, 16 nút = 8 hướng
 Save đã tiêu nhiều hơn điểm kiếm: `earned = max(earned, spent)`. Cách kiếm điểm giống PoE (đợt thử thách × 2) và đã có ở 4a: không đổi.
 
 ## 6. Sơ đồ chữ một nghề (cho Dom vẽ): Hộ vệ
-Vòng tròn, Tâm ở giữa, 8 nan đều nhau 45°. ● lớn · nhỏ · (số) giá · ⟷ chọn 1. Cấp mở ghi cạnh nút.
+Vòng tròn, Tâm ở giữa, 8 nan đều nhau 45°. ● lớn · nhỏ · (số) giá · ⟷ chọn 1. Cấp mở ghi cạnh nút. **Bố cục theo DQ-R-2 (PD-598): 4 vùng, hướng cùng loại đứng cạnh nhau.**
 ```
-                      HỆ CHIÊU 1 (rẽ, cấp 20)
-                  ●Lao Cứu (2)  ⟷  ●Neo Bạn (2)
-                              \      /
-   DÒNG 1                      \    /                       HỖ TRỢ 1
- ·Nổ Sớm ─ ●Nổ Rộng  ──────────( TÂM )──────────  ·Da Dày ─ ●Giáp Sắt
-  c10        c20               /  |  \               c10        c20
-   DÒNG 2                     /   |   \                      HỖ TRỢ 2
- ·Nảy Thêm ─ ●Nảy Xa         /    |    \              ·Chân Nhẹ ─ ●Hồi Sức
-  c10         c20       VŨ KHÍ 1  |  VŨ KHÍ 2             c10        c20
-                       ·Kiếm Sắc  |  ·Búa Nặng
-                       ●Kiếm Nhanh|  ●Búa Dội          HỆ CHIÊU 2 (rẽ, cấp 30)
-                          c10/c20 |   c10/c20        ●Núi Trấn (2) ⟷ ●Đất Trói (2)
+        HỆ CHIÊU 1 (rẽ, cấp 20)        HỆ CHIÊU 2 (rẽ, cấp 30)
+      ●Lao Cứu (2) ⟷ ●Neo Bạn (2)     ●Núi Trấn (2) ⟷ ●Đất Trói (2)
+                         \                /
+   DÒNG 1                  \            /                     HỖ TRỢ 1
+ ·Nổ Sớm ─ ●Nổ Rộng  ───────( TÂM )───────  ·Da Dày ─ ●Giáp Sắt
+  c10        c20          /      \             c10        c20
+   DÒNG 2                /        \                        HỖ TRỢ 2
+ ·Nảy Thêm ─ ●Nảy Xa    /          \          ·Chân Nhẹ ─ ●Hồi Sức
+  c10         c20     VŨ KHÍ 1    VŨ KHÍ 2        c10        c20
+                    ·Kiếm Sắc    ·Búa Nặng
+                    ●Kiếm Nhanh  ●Búa Dội
+                      c10 / c20    c10 / c20
 ```
-Thứ tự vòng (kim đồng hồ từ trên): HỆ CHIÊU 1 → HỖ TRỢ 1 → HỖ TRỢ 2 → HỆ CHIÊU 2 → VŨ KHÍ 2 → VŨ KHÍ 1 → DÒNG 2 → DÒNG 1 (sơ đồ chữ chỉ để hình dung vị trí, Dom đặt đúng 8 nan đều nhau). Hướng cùng loại **đứng cạnh nhau** để bé nhìn ra "vùng": DÒNG bên trái, VŨ KHÍ ở dưới, HỖ TRỢ bên phải, HỆ CHIÊU ở trên. Nút nhỏ gần Tâm, nút lớn ở vòng ngoài (to hơn, có viền màu hệ). Hướng rẽ vẽ **hai nút lớn song song** nối chung vào Tâm, có dấu ⟷ 🚫 giữa hai nút.
+Thứ tự vòng (kim đồng hồ, từ trên trái): HỆ CHIÊU 1 → HỆ CHIÊU 2 → HỖ TRỢ 1 → HỖ TRỢ 2 → VŨ KHÍ 2 → VŨ KHÍ 1 → DÒNG 2 → DÒNG 1 (sơ đồ chữ chỉ để hình dung vị trí; Dom đặt đúng 8 nan đều nhau như `TRAN-PHAI-RING` v1.00). **HỆ CHIÊU ở trên, HỖ TRỢ bên phải, VŨ KHÍ ở dưới, DÒNG bên trái** để bé nhìn ra "vùng". Nút nhỏ gần Tâm, nút lớn ở vòng ngoài (to hơn, có viền màu hệ). Hướng rẽ vẽ **hai nút lớn song song** nối chung vào Tâm, có dấu ⟷ 🚫 giữa hai nút. **Dải điểm ghi ◆ (không ⭐; ⭐ chỉ là tầng Lối), ví dụ "◆1 / 8" (PD-598, theo PD-501).**
 
 ## 7. Bảng 48 nút (3 nghề × 16)
 Ghi chú chung: nhỏ → `requires` Tâm; lớn thẳng → `requires` nút nhỏ cùng hướng; lớn rẽ → `requires` Tâm + `excludes` nút kia. Nút DÒNG đổi id từ `m2a/m2b` (v1.03) thành `<lối>.s / .b`; id `<lối>.t0..t4` **giữ nguyên** (mục 8). Hiệu lực số là [tạm], QC / Ben đo.
@@ -101,9 +101,9 @@ flowchart LR
 | `khien_day_len.b` | DÒNG 1 | ● lớn · 1 | **Nổ Rộng** | 🛡💥 | Lối Khiên: `radius` +0,5; tầng Lối lên tới T3 theo cấp | cấp 20 + TL-guardian-20 | `khien_day_len.s` |  |
 | `giao_xuyen_nay.s` | DÒNG 2 | · nhỏ · 1 | **Nảy Thêm** | ⚔️➕ | Lối Giáo: `jumps` +1; tầng tới T2 | cấp 10 + TL-guardian-10 | Tâm |  |
 | `giao_xuyen_nay.b` | DÒNG 2 | ● lớn · 1 | **Nảy Xa** | ⚔️↗ | Lối Giáo: `range` +0,5; tầng tới T3 | cấp 20 + TL-guardian-20 | `giao_xuyen_nay.s` |  |
-| `he_kim.a` | HỆ CHIÊU 1 | ● lớn (rẽ) · 2 | **Lao Cứu** | 🏃🛡 | chiêu phụ `dash` + đỡ bạn dậy (hệ Kim); một mình: lao + khiên nhẹ 2 s | cấp 20 + TL-guardian-20 | Tâm | `he_kim.b` |
+| `he_kim.a` | HỆ CHIÊU 1 | ● lớn (rẽ) · 2 | **Lao Cứu** | 🏃🛡 | chiêu phụ `dash` thuần (hệ Kim): lao tới; bỏ "đỡ bạn dậy" (luật hero `reviveMs`, không phải hành vi chiêu; PD-597) | cấp 20 + TL-guardian-20 | Tâm | `he_kim.b` |
 | `he_kim.b` | HỆ CHIÊU 1 | ● lớn (rẽ) · 2 | **Neo Bạn** | ⚓🛡 | chiêu phụ `anchor_shield` (hệ Kim): khiên neo che bạn gần nhất | cấp 20 + TL-guardian-20 | Tâm | `he_kim.a` |
-| `he_tho.a` | HỆ CHIÊU 2 | ● lớn (rẽ) · 2 | **Núi Trấn** | ⛰️🏔️ | chiêu phụ `slow_zone` + `shield` (hệ Thổ): vùng 4 ô 6 s | cấp 30 + TL-guardian-30 | Tâm | `he_tho.b` |
+| `he_tho.a` | HỆ CHIÊU 2 | ● lớn (rẽ) · 2 | **Núi Trấn** | ⛰️🏔️ | chiêu phụ `slow_zone` thuần (hệ Thổ): vùng 4 ô 6 s, quái chậm; bỏ `shield` (PD-588, PD-597) | cấp 30 + TL-guardian-30 | Tâm | `he_tho.b` |
 | `he_tho.b` | HỆ CHIÊU 2 | ● lớn (rẽ) · 2 | **Đất Trói** | ⛰️🔗 | chiêu phụ `root_zone` (hệ Thổ): trói quái 2 s | cấp 30 + TL-guardian-30 | Tâm | `he_tho.a` |
 | `vk_kiem.s` | VŨ KHÍ 1 | · nhỏ · 1 | **Kiếm Sắc** | ⚔️✨ | khi cầm Kiếm: đòn thường `basicMul` +6 % | cấp 10 + TL-guardian-10 | Tâm |  |
 | `vk_kiem.b` | VŨ KHÍ 1 | ● lớn · 1 | **Kiếm Nhanh** | ⚔️⏱ | khi cầm Kiếm: `cdr` +4 % | cấp 20 + TL-guardian-20 | `vk_kiem.s` |  |
@@ -126,7 +126,7 @@ flowchart LR
   TAM --> he_lua_a["● Mưa Phép (2)"]
   TAM --> he_lua_b["● Cầu Nảy (2)"]
   he_lua_a -. chọn 1 .- he_lua_b
-  TAM --> vk_gay_s(["· Gậy Nhanh (1)"]) --> vk_gay_b["● Gậy Tinh (1)"]
+  TAM --> vk_gay_s(["· Gậy Mạnh (1)"]) --> vk_gay_b["● Gậy Tinh (1)"]
   TAM --> vk_truong_s(["· Trượng Nặng (1)"]) --> vk_truong_b["● Trượng Rộng (1)"]
   TAM --> ht_phep_s(["· Nguồn Phép (1)"]) --> ht_phep_b["● Phép Nhanh (1)"]
   TAM --> ht_ao_s(["· Áo Phép (1)"]) --> ht_ao_b["● Gót Gió (1)"]
@@ -142,9 +142,9 @@ flowchart LR
 | `he_bang.b` | HỆ CHIÊU 1 | ● lớn (rẽ) · 2 | **Vùng Lạnh** | 🧊🌀 | chiêu phụ `slow_zone` (hệ Băng-Nước): vùng lạnh 5 s, quái chậm | cấp 20 + TL-mage-20 | Tâm | `he_bang.a` |
 | `he_lua.a` | HỆ CHIÊU 2 | ● lớn (rẽ) · 2 | **Mưa Phép** | 🔥🌧 | chiêu phụ `rain` (hệ Lửa): mưa lửa vùng 6 s | cấp 30 + TL-mage-30 | Tâm | `he_lua.b` |
 | `he_lua.b` | HỆ CHIÊU 2 | ● lớn (rẽ) · 2 | **Cầu Nảy** | 🔥⤴ | chiêu phụ `bounce_shot` (hệ Lửa): cầu lửa nảy qua quái | cấp 30 + TL-mage-30 | Tâm | `he_lua.a` |
-| `vk_gay.s` | VŨ KHÍ 1 | · nhỏ · 1 | **Gậy Nhanh** | 🪄⏱ | khi cầm Gậy: đòn thường `basicMul` +6 % | cấp 10 + TL-mage-10 | Tâm |  |
+| `vk_gay.s` | VŨ KHÍ 1 | · nhỏ · 1 | **Gậy Mạnh** | 🪄➕ | khi cầm Gậy: `rangedDamage` +6 % (mọi đạn, trần `rangedDamageCap`; PD-596) | cấp 10 + TL-mage-10 | Tâm |  |
 | `vk_gay.b` | VŨ KHÍ 1 | ● lớn · 1 | **Gậy Tinh** | 🪄✨ | khi cầm Gậy: `manaRegen` +0,5 | cấp 20 + TL-mage-20 | `vk_gay.s` |  |
-| `vk_truong.s` | VŨ KHÍ 2 | · nhỏ · 1 | **Trượng Nặng** | 🔱➕ | khi cầm Quyền trượng: đòn thường `basicMul` +8 % | cấp 10 + TL-mage-10 | Tâm |  |
+| `vk_truong.s` | VŨ KHÍ 2 | · nhỏ · 1 | **Trượng Nặng** | 🔱➕ | khi cầm Quyền trượng: `rangedDamage` +8 % (PD-596) | cấp 10 + TL-mage-10 | Tâm |  |
 | `vk_truong.b` | VŨ KHÍ 2 | ● lớn · 1 | **Trượng Rộng** | 🔱💥 | khi cầm Quyền trượng: chiêu theo vũ khí `radius` +0,5 | cấp 20 + TL-mage-20 | `vk_truong.s` |  |
 | `ht_phep.s` | HỖ TRỢ 1 | · nhỏ · 1 | **Nguồn Phép** | 🔷➕ | `manaRegen` +0,5 | cấp 10 + TL-mage-10 | Tâm |  |
 | `ht_phep.b` | HỖ TRỢ 1 | ● lớn · 1 | **Phép Nhanh** | 🔷⏱ | `cdr` +3 % | cấp 20 + TL-mage-20 | `ht_phep.s` |  |
@@ -164,7 +164,7 @@ flowchart LR
   TAM --> he_gio_b["● Tên Nảy (2)"]
   he_gio_a -. chọn 1 .- he_gio_b
   TAM --> vk_cung_s(["· Cung Căng (1)"]) --> vk_cung_b["● Tên Dài (1)"]
-  TAM --> vk_sung_s(["· Đạn Nhanh (1)"]) --> vk_sung_b["● Đạn Sáng (1)"]
+  TAM --> vk_sung_s(["· Đạn Mạnh (1)"]) --> vk_sung_b["● Đạn Sáng (1)"]
   TAM --> ht_chan_s(["· Chân Nhanh (1)"]) --> ht_chan_b["● Áo Nhẹ (1)"]
   TAM --> ht_sucben_s(["· Sức Bền (1)"]) --> ht_sucben_b["● Hồi Lực (1)"]
 ```
@@ -181,7 +181,7 @@ flowchart LR
 | `he_gio.b` | HỆ CHIÊU 2 | ● lớn (rẽ) · 2 | **Tên Nảy** | 🌪⤴ | chiêu phụ `bounce_shot` (hệ Gió): tên nảy qua quái | cấp 30 + TL-ranger-30 | Tâm | `he_gio.a` |
 | `vk_cung.s` | VŨ KHÍ 1 | · nhỏ · 1 | **Cung Căng** | 🏹✨ | khi cầm Cung / Nỏ: `crit.rate` +3 % | cấp 10 + TL-ranger-10 | Tâm |  |
 | `vk_cung.b` | VŨ KHÍ 1 | ● lớn · 1 | **Tên Dài** | 🏹📏 | khi cầm Cung / Nỏ: chiêu theo vũ khí `range` +10 % | cấp 20 + TL-ranger-20 | `vk_cung.s` |  |
-| `vk_sung.s` | VŨ KHÍ 2 | · nhỏ · 1 | **Đạn Nhanh** | 🔫⏱ | khi cầm Pháo / Súng: đòn thường `basicMul` +6 % | cấp 10 + TL-ranger-10 | Tâm |  |
+| `vk_sung.s` | VŨ KHÍ 2 | · nhỏ · 1 | **Đạn Mạnh** | 🔫➕ | khi cầm Pháo / Súng: `rangedDamage` +6 % (PD-596) | cấp 10 + TL-ranger-10 | Tâm |  |
 | `vk_sung.b` | VŨ KHÍ 2 | ● lớn · 1 | **Đạn Sáng** | 🔫✨ | khi cầm Pháo / Súng: `crit.mul` +0,2 | cấp 20 + TL-ranger-20 | `vk_sung.s` |  |
 | `ht_chan.s` | HỖ TRỢ 1 | · nhỏ · 1 | **Chân Nhanh** | 👟 | `baseSpeed` +5 % | cấp 10 + TL-ranger-10 | Tâm |  |
 | `ht_chan.b` | HỖ TRỢ 1 | ● lớn · 1 | **Áo Nhẹ** | 🧥 | `def` +10 % | cấp 20 + TL-ranger-20 | `ht_chan.s` |  |
@@ -224,11 +224,11 @@ Tổng làm lại ≈ **+7,5 ng-ngày** so với v1.03 (Ben xác nhận; nếu b
 | AC-TP-2 | Giá: nhỏ 1, lớn thẳng 1, lớn rẽ 2; mỗi hướng tổng 2; tổng cây **16 > 8** |
 | AC-TP-3 | Đồ thị: không vòng; mọi nút tới được từ Tâm; nút lớn thẳng `requires` đúng 1 nút nhỏ cùng hướng |
 | AC-TP-4 | Khoá nhau: đúng **2 cặp** `excludes` / nghề, đối xứng; mua nút này rồi mua nút kia ⇒ `lock` 🚫; tẩy rồi mua được |
-| AC-TP-9 | DÒNG chỉ đổi `LaneParams` của đúng Lối; HỆ CHIÊU chỉ dùng hành vi trong `skills.json`; VŨ KHÍ chỉ có tác dụng khi cầm đúng loại (test: đổi vũ khí ⇒ hiệu ứng tắt / bật); HỖ TRỢ chỉ đổi chỉ số trong danh sách L8(d); mọi nút ≤ `cap` |
+| AC-TP-9 | DÒNG chỉ đổi `LaneParams` của đúng Lối; HỆ CHIÊU chỉ dùng hành vi trong `skills.json`; VŨ KHÍ chỉ có tác dụng khi cầm đúng loại (test: đổi vũ khí ⇒ hiệu ứng tắt / bật; 3 nút "đòn thường" của Gậy / Quyền trượng / Pháo-Súng đo qua `rangedDamage`, không sửa sim); HỖ TRỢ chỉ đổi chỉ số trong danh sách L8(d); mọi nút ≤ `cap` |
 | AC-TP-10 | Giao diện vòng 8 nan ở 667×375 và 932×430: không cuộn; nút lớn ≥ 56 px, nhỏ ≥ 44 px; tôn trọng `--sa-*` (Dom chốt bố cục) |
 | AC-TP-12 | 3 build mẫu 8 điểm mỗi nghề (mục 10) lệch **Chiến lực ≤ 12 %** (QC đo) |
 | AC-TP-15 | Tầng Lối: không mua ⇒ T0; có `.s` ⇒ ≤ T2; có `.b` ⇒ ≤ T3; T4 không tốn điểm, khoá khi `t4Live=false` |
-| AC-TP-16 | Quy đổi save 0.9.2: Lối `t1..t3` đủ ⇒ có `.s` + `.b`, `spent` giảm đúng 1 / Lối, `earned` không đổi, tầng Lối hiện tại không giảm |
+| AC-TP-16 | Quy đổi save 0.9.2: Lối `t1..t3` đủ ⇒ có `.s` + `.b`, `spent` giảm đúng 1 / Lối, `earned` không đổi, tầng Lối hiện tại không giảm; biên: save `spent > earned` thì `earned = max(earned, spent)` rồi hoàn theo công thức, **không có "+2 điểm chọn lại"** (chấp nhận, PD-597) |
 
 ## 10. Build mẫu 8 điểm (chưa T4)
 **Hộ vệ (Sữa)**
@@ -243,7 +243,7 @@ Lệch Chiến lực lớn nhất = **10.7 %** ≤ 12 % (ước: nút nhỏ Lố
 **Pháp sư**
 | Build | Nút | Điểm | Chiến lực ước |
 |---|---|---|---|
-| **Hai Lối** | Nhảy Thêm · Sét Xa · Kích Hạ · Nối Mạnh · Gậy Nhanh · Gậy Tinh · Nguồn Phép · Phép Nhanh | 8 | +28 % |
+| **Hai Lối** | Nhảy Thêm · Sét Xa · Kích Hạ · Nối Mạnh · Gậy Mạnh · Gậy Tinh · Nguồn Phép · Phép Nhanh | 8 | +28 % |
 | **Băng Trượng** | Băng Chắn · Trượng Nặng · Trượng Rộng · Nhảy Thêm · Sét Xa · Áo Phép · Gót Gió | 8 | +26 % |
 | **Mưa Lửa** | Mưa Phép · Vùng Lạnh · Kích Hạ · Nối Mạnh · Nguồn Phép · Phép Nhanh | 8 | +25 % |
 
@@ -253,7 +253,7 @@ Lệch Chiến lực lớn nhất = **10.7 %** ≤ 12 % (ước: nút nhỏ Lố
 | Build | Nút | Điểm | Chiến lực ước |
 |---|---|---|---|
 | **Hai Lối** | Dấu Rộng · Dấu Mạnh · Hạ Xa · Hạ Mạnh · Cung Căng · Tên Dài · Chân Nhanh · Áo Nhẹ | 8 | +28 % |
-| **Súng Gió** | Phát Xuyên · Đạn Nhanh · Đạn Sáng · Dấu Rộng · Dấu Mạnh · Sức Bền · Hồi Lực | 8 | +26 % |
+| **Súng Gió** | Phát Xuyên · Đạn Mạnh · Đạn Sáng · Dấu Rộng · Dấu Mạnh · Sức Bền · Hồi Lực | 8 | +26 % |
 | **Thợ Bẫy** | Bẫy Dây · Tên Nảy · Hạ Xa · Hạ Mạnh · Chân Nhanh · Áo Nhẹ | 8 | +25 % |
 
 Lệch Chiến lực lớn nhất = **10.7 %** ≤ 12 % (ước: nút nhỏ Lối +3, lớn Lối +5, nhỏ vũ khí +3, lớn vũ khí +4, nhỏ hỗ trợ +2, lớn hỗ trợ +3, chiêu phụ +6; QC đo thật bằng vitest ở AC-TP-12).
@@ -268,10 +268,13 @@ Lệch Chiến lực lớn nhất = **10.7 %** ≤ 12 % (ước: nút nhỏ Lố
 | Q4 | Hệ Sét / Gió / Kim / Thổ chỉ có ở Lối hoặc hướng rẽ (Pháp sư 3 hệ, Hộ vệ 2, Xạ thủ 2) | Pháp sư: Sét ở Lối Sét, Băng-Nước + Lửa ở 2 hướng rẽ; Xạ thủ: Thực vật + Gió | 65 % |
 | Q5 | VŨ KHÍ chỉ tác dụng khi cầm đúng vũ khí | Có (⚑ Ben); nếu quá tốn thì đổi sang cộng cho cả nghề | 65 % |
 | Q6 | Chiến lực ước (+3 / +5 …) | Ước PO; QC đo thật, lệch > 12 % thì chỉnh số, không đổi cấu trúc | 60 % |
+| Q7 | (v1.05) `rangedDamage` áp cả chiêu bắn, không chỉ đòn thường (P1-i của Ben) | Chấp nhận, số giữ +6 / +8 / +6 % [tạm], trần `rangedDamageCap`; QC đo ở AC-TP-12 | 70 % |
+| Q8 | (v1.05) Màu Lửa / Gió (DQ-R-3) | **Không chốt**: để Harry duyệt thẩm mỹ cùng H-49 | — |
 
 ## Lịch sử
 | Phiên bản | Ngày | Thay đổi | Ai |
 |---|---|---|---|
+| v1.05 | 2026-12-30 | Chốt P1–P6 của Ben (3 nút vũ khí bắn xa sang `rangedDamage`, đổi tên Gậy Nhanh → Gậy Mạnh, Đạn Nhanh → Đạn Mạnh; Lao Cứu = `dash`, Núi Trấn = `slow_zone` thuần; sửa L5, L7, L8, AC-TP-9, AC-TP-16), DQ-R-1 (◆) + DQ-R-2 (HỆ CHIÊU hai nan trên cùng) vào §6; quét trùng tên 0 (PD-596..599); DQ-R-3 để Harry · K-251230-448 | Mia (PO-1) |
 | v1.04 | 2026-12-30 | **Thay hẳn v1.03** theo lời Harry 30/12 "16 điểm, bé chọn 8, nhiều dòng / hệ / vũ khí, y hệt Ascendancy PoE": nghiên cứu cấu trúc PoE (mục 2, có nguồn); vòng tròn 8 hướng × (nhỏ → lớn), 2 hướng rẽ; 16 nút / nghề, mở hết 16 điểm; bỏ chuỗi Lối T1–T4 tốn điểm; bảng 48 nút; 3 build / nghề lệch ≤ 12 % (ước); ảnh hưởng + việc Dev làm lại; PD-590..595 (đề xuất); chờ Harry duyệt H-49; thẻ K-251230-451 | (PO) Mia (PO-1) |
 | v1.03 | 2026-12-30 | Nút `phep_kich_phep.m2a` đổi thành "Hạ Nối" (PD-575 sửa, PD-578) | (PO) Mia (PO-1) |
 | v1.02 | 2026-12-30 | Chốt 6 điểm PO của Ben (PD-571..577) | (PO) Mia (PO-1) |

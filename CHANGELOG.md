@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Chốt các điểm mở của cây Trấn Phái vòng 8 hướng để Dev làm ngay khi Harry duyệt: 3 nút vũ khí bắn xa tăng sát thương đạn (không sửa lõi game), đổi tên Gậy Mạnh / Đạn Mạnh, Lao Cứu và Núi Trấn chỉ 1 hành vi, dải điểm ghi ◆, hệ chiêu xếp cùng phía trên vòng, tên nút không trùng (PD-596..599, Mia K-251230-448; màu Lửa / Gió chờ Harry).
 - Bản vẽ cây Trấn Phái mới dạng vòng tròn: Tâm là chân dung anh hùng, 8 nan toả ra, nút sáng khi mở, 2 chiêu phụ chọn 1 có dấu cấm; vừa màn điện thoại không cuộn, ảnh mẫu cho cả 3 nghề (TRAN-PHAI-RING v1.00, chờ Harry duyệt cùng H-49)
 - Soát kỹ thuật cây Trấn Phái kiểu Ascendancy: làm được mà không đổi lõi game, chơi một mình giữ nguyên từng bit; nhận 2 phần Justin đã làm; ước làm lại khoảng 8,25 ngày công; 6 điểm cần chốt (Ben K-251230-455).
 - Làm lại cây Trấn Phái theo kiểu Ascendancy: vòng tròn 8 hướng (Dòng, Hệ chiêu, Vũ khí, Hỗ trợ), 16 nút, bé có 8 điểm để chọn; Lối lên tầng theo cấp, không còn tốn điểm chuỗi (bản yêu cầu chờ Harry duyệt; PD-590..595, Mia K-251230-451).
