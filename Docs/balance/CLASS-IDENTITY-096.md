@@ -1,5 +1,5 @@
 # Bản sắc 3 nghề chính (0.9.6) — Hộ vệ / Xạ thủ / Pháp sư
-Phiên bản: v1.01 · 2026-12-31 · thẻ K-251231-587, K-251231-608 · (Dev FE) Hank
+Phiên bản: v1.02 · 2026-12-31 · thẻ K-251231-587, K-251231-608, K-251231-621 · (Dev FE) Hank
 Nguồn: yêu cầu trực tiếp của Harry 31/12; thay PD-637 (giữ khoảng cách Pháp sư–Xạ thủ). Chỉ 3 nghề guardian / ranger / mage; Sát Thủ và nghề ẩn KHÔNG đụng.
 
 ## Cách làm (chỉ chạy khi cờ classKit = live; golden n=1 không đổi bit)
@@ -43,6 +43,17 @@ Cách làm: khoá mới `dmgTakenMul` trong `combat.classIdentity` (nhân sát t
 Đối chứng cùng bot: Xạ thủ 14 ngã · 2254 · 332 s; Pháp sư 9 ngã · 1517 · 359 s. Hộ vệ chốt: ngã ít hơn cả hai, nhận ít hơn Xạ thủ (nhiều hơn Pháp sư), thời gian trong ±25 % trung vị chung (341 so với 345).
 Lưu ý: bot đơn giản; cần Helen đo lại bằng bot Chromium để xác nhận. Golden 35/35, diff trống. `classIdentity.test.ts` thêm điều kiện (4).
 
+## v1.02 · Hộ vệ nhận x0,5 (K-621, sau đo bot Chromium của Helen)
+Số mới: `combat.classIdentity.guardian.dmgTakenMul` 0,25 → **0,5**; `dmgMul` giữ 1,3; Pháp sư và Xạ thủ không đổi.
+Đo (Helen, bot Chromium, 5 vùng x 3 seed):
+| Mức | Kết quả |
+|---|---|
+| 0,25 | Hộ vệ gần như bất tử: 0 hạ, nhận trung vị 799 (Pháp sư 1698) |
+| **0,5** | Đạt: 0 hạ, nhận 2054 (Xạ thủ 2249), qua màn +7 %, kẹt 0 |
+Cảnh báo vùng Thành (Thành Cổ) ở 0,5: Hộ vệ nhận 4119, Xạ thủ 3085, tức Hộ vệ nhận nhiều hơn Xạ thủ ở vùng này. Chưa chỉnh; cần theo dõi, nếu muốn giảm thì cân riêng vùng Thành, không hạ hệ số chung.
+Kiểm: `classIdentity.test.ts` điều kiện (4) ghim `dmgTakenMul` Hộ vệ = 0,5; golden 35/35, diff trống.
+
 ## Lịch sử
+- v1.02 · 2026-12-31 · Hộ vệ dmgTakenMul 0,25 → 0,5, số đo Helen, cảnh báo vùng Thành · Hank (K-621)
 - v1.01 · 2026-12-31 · thêm dmgTakenMul, Hộ vệ 1,3 / 0,25 · Hank (K-608)
 - v1.00 · 2026-12-31 · tạo mới · Hank
