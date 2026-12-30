@@ -140,7 +140,6 @@ export class HudScene extends Phaser.Scene {
   private showPerf = false;
   private touchUi: TouchControls | null = null;
   private touchOn = false;
-  private clockY = 112;
   private clockOn = false;
   /** AC-E1-3-9: số chìa lần trước (nhặt thêm → 🔑 phóng 1,3× trong 300 ms; giảm chuyển động → khung sáng 300 ms) và độ phóng hiện tại 0..1. */
   private prevKeys = -1;
@@ -1292,9 +1291,19 @@ export class HudScene extends Phaser.Scene {
     const kx = this.W / this.canvasRect.width;
     const size = 46 * kx;
     const gap = 6 * kx;
-    const top = this.mini && !this.miniLeft ? this.mini.bg.y + this.mini.bg.height + 6 * kx : this.clockY + 18 * kx;
+    // SPEC-093-D2 §9b: ngay dưới khối thấp nhất của cột phải (bản đồ nhỏ nếu ở bên phải, không thì khung mục tiêu; hàng 🏮 khi sáng) + 6 px.
+    const top = this.mini && !this.miniLeft ? this.mini.bg.y + this.mini.bg.height + 6 * kx : this.T + this.objPanel.height + (this.lanternText.text ? 30 : 6) * kx;
     const cy = top + size / 2;
-    const x0 = this.W - this.R - shown.length * size - (shown.length - 1) * gap;
+    // AC-E2-7-1: không giao nút bình máu (cảm ứng, cột phải): nếu hàng rơi vào tầm nút thì lùi sang trái nút 6 px.
+    let right = this.W - this.R;
+    const pot = document.querySelector<HTMLElement>('.tb-potion');
+    if (pot && !pot.hidden && pot.offsetWidth > 0) {
+      const pr = pot.getBoundingClientRect();
+      const cr = this.canvasRect;
+      const pl = (pr.left - cr.left) * kx;
+      if (top < (pr.bottom - cr.top) * kx && top + size > (pr.top - cr.top) * kx && right > pl) right = pl - 6 * kx;
+    }
+    const x0 = right - shown.length * size - (shown.length - 1) * gap;
     if (!this.buffDom) {
       this.buffDom = document.createElement('div');
       this.buffDom.dataset['testid'] = 'buff-hud';
@@ -1320,7 +1329,7 @@ export class HudScene extends Phaser.Scene {
       }
       const r = this.toCss(cx - size / 2, cy - size / 2, size, size);
       el.dataset['kind'] = id;
-      el.setAttribute('aria-label', BUFF_LABEL[id]);
+      el.setAttribute('aria-label', `${BUFF_LABEL[id]}, còn ${Math.ceil(((me.buffUntil[id] ?? 0) - w.time) / 1000)} giây`);
       el.style.cssText = `position:fixed;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
     });
     while (dom.children.length > shown.length) dom.lastElementChild?.remove();
@@ -1792,7 +1801,6 @@ export class HudScene extends Phaser.Scene {
     (this.objPanel.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setTo(0, 0, pw, objH);
     // Bản đồ nhỏ luôn nằm dưới khung mục tiêu (khung dài ra khi có nhiều nhiệm vụ); hàng đèn lồng 🏮 (khi sáng) nằm giữa.
     const below = this.T + this.objPanel.height + 10;
-    this.clockY = below + 10;
     if (this.mini) {
       const my = this.miniLeft ? this.T + 128 + 24 + this.stripH : below + (this.lanternText.text ? 26 : 4);
       this.mini.bg.setY(my - 6);
