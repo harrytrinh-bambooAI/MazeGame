@@ -3,6 +3,7 @@
 Theo [SemVer](https://semver.org/lang/vi/): `MINOR` khi thêm tính năng/đợt mới, `PATCH` khi chỉ sửa lỗi. Chi tiết kỹ thuật ở `Docs/PROGRESS.md`.
 
 ## [Chưa phát hành]
+- Viết 177 ca kiểm tra cho nghề Sát Thủ (tàng hình, quái bỏ rượt, lướt sau lưng, đòn hiểm, hệ Ám, 3 vũ khí × 10 chiêu, bộ đồ, cây 16 nút, chơi nhóm, giao diện): phủ đủ 140/140 dòng yêu cầu, chưa chạy vì chưa có mã (K-251231-554)
 - Chạy thử hồi quy bản 0.9.5 trước phát hành: trần quái chơi một mình (Đầm đúng 45 con), cây Trấn Phái vòng của Hộ vệ, Pháp sư, Xạ thủ, mua nút lớn đổi chỉ số trong Balo, golden 35/35 giữ nguyên: không có lỗi mới, phát hành được; 2 ca đỏ có sẵn từ bản trước, đã ghi để sửa (Tiara, K-251230-543)
 - Đo lại trần quái chơi một mình (Đầm 45, Thành 55) trên trình duyệt thật (20 lượt, bé chỉ đánh quái nhìn thấy): không lượt nào kẹt, bị hạ nhiều nhất 6 (trước đó có lượt hạ 8), nên mục AC-4 đạt (K540).
 - Đo lại bản cân bằng 0.9.4 trên trình duyệt thật (45 lượt, bé chỉ đánh quái nhìn thấy): Nhật Nguyệt hạ trung vị 0/0/1 (trước 8/7/8), Thành hết chậm, mọi ngưỡng số hạ và thời gian đạt; còn 3 lượt kẹt 8 hạ ở hai mê cung quái dày (Đầm s3, Thành s2) nên chưa đạt cổng.
